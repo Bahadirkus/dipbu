@@ -21,15 +21,23 @@ jobs:
         with: { node-version: 22 }
       - name: Mağazaları oku ve ürün dosyasını yaz
         run: node tools/scrape/run.js
-      - name: Doğrula (hata varsa yayınlanmaz)
-        run: node tools/validate.js
-      - name: Sayfa dosyalarını yenile
-        run: node tools/build-pages.js
-      - name: Yayınla
+      # Okuma 8-9 dakika sürer; bu sırada depoya başka değişiklik gelmiş olabilir. Birleştirme yapılmaz:
+      # en güncel hâl alınır, yalnızca yeni ürün verisi üstüne konur, sayfalar o hâlden yeniden üretilir.
+      - name: Doğrula, sayfaları üret ve yayınla
         run: |
           git config user.name "dipbu-bot"
           git config user.email "dipbu-bot@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Ürünler $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M'): otomatik yenileme" || exit 0
-          git pull --rebase -q origin main
-          git push -q origin HEAD:main
+          mkdir -p /tmp/yeni && cp data/products.js tools/scrape/last-run.json /tmp/yeni/
+          for deneme in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp /tmp/yeni/products.js data/products.js
+            cp /tmp/yeni/last-run.json tools/scrape/last-run.json
+            node tools/validate.js
+            node tools/build-pages.js
+            git add -A
+            git commit -q -m "Ürünler $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M'): otomatik yenileme" || exit 0
+            if git push -q origin HEAD:main; then exit 0; fi
+            echo "Depo bu sırada değişti, yeniden deneniyor ($deneme)"; sleep 5
+          done
+          echo "Yayınlanamadı"; exit 1
