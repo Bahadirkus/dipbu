@@ -119,7 +119,7 @@
   function refresh() {
     const now = new Date(), t0 = today0();
     CTX = { now, t0 };
-    ALL = RAW.map(c => ({ ...c, key: keyOf(c), b: BRANDS[c.brand] || { name: c.brand, color: "#444", kind: "giyim", url: "#" }, st: statusOf(c, now, t0) }));
+    ALL = RAW.map(c => Object.assign({}, c, { key: keyOf(c), b: BRANDS[c.brand] || { name: c.brand, color: "#444", kind: "giyim", url: "#" }, st: statusOf(c, now, t0) }));
     BYKEY = Object.fromEntries(ALL.map(c => [c.key, c]));
     ITEMS = ALL.filter(c => c.st.kind !== "expired");
   }
@@ -1434,7 +1434,7 @@
     if (d.clearLikes !== undefined) { findsRaw(); const ok = new Set(FINDS.map(x => x.u)); likes = new Set([...likes].filter(u => ok.has(u))); save("ir-like", [...likes]); soft(); return; }
     if (d.deck) { deckDo(d.deck); return; }
     if (d.deckReset !== undefined) { swiped = new Set(); save("ir-swiped", []); render({ scroll: 0 }); return; }
-    if (d.gal) { const g = document.getElementById("it-gal"); if (g) g.scrollTo({ left: +d.gal * g.clientWidth, behavior: "smooth" }); return; }
+    if (d.gal) { const g = document.getElementById("it-gal"); if (g) { try { g.scrollTo({ left: +d.gal * g.clientWidth, behavior: "smooth" }); } catch (er) { g.scrollLeft = +d.gal * g.clientWidth; } } return; }
     if (d.itemSz) { itemSz[d.id] = itemSz[d.id] === d.itemSz ? "" : d.itemSz; soft(); return; }
     if (d.itemAdd) {       // ürün detayındaki düğme: bedenli üründe önce beden seçilir
       const x = FBYID[d.itemAdd]; if (!x) return;
