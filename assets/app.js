@@ -425,7 +425,7 @@
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
       '<span class="pct fig">' + fig("%" + x.pct) + '</span></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       '<span class="p-price"><s>' + tl(x.old) + "</s> <b>" + tl(x.eff) + "</b></span>" +
-      (x.eff < x.now ? '<span class="pbk">' + esc(/sepet/i.test(x.bl) ? x.bl : "Sepette " + x.bl) + ". Etiket fiyatı " + tl(x.now) + "</span>" : "") + szRow(x, selSize) + "</a>";
+      (x.eff < x.now ? '<span class="pbk">' + esc(!/[a-zçğıöşü0-9]/i.test(x.bl) ? "Sepet fiyatı" : /sepet/i.test(x.bl) ? x.bl : "Sepette " + x.bl) + ". Etiket fiyatı " + tl(x.now) + "</span>" : "") + szRow(x, selSize) + "</a>";
   }
   // Mağazada stokta görülen bedenler; seçili bedenler koyu ve önde gösterilir
   function szRow(x, sels) {
