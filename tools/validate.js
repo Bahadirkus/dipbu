@@ -137,6 +137,7 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
     if (x.bp !== undefined && !(x.bp > 0 && x.bp < x.now && typeof x.bl === "string" && x.bl.trim().length > 0)) err(`${id}: sepet fiyatı (bp) etiket fiyatından düşük olmalı ve teklif adı (bl) yazmalı`);
     if (W.PRODUCT_COLLECT && !W.PRODUCT_COLLECT[x.s]) err(`${id}: mağaza otomatik doğrulanan mağazalar arasında değil`);
     if (x.sz !== undefined && (!Array.isArray(x.sz) || !x.sz.length || x.sz.some(v => typeof v !== "string" || !v || v.length > 12))) err(`${id}: sz (stoktaki bedenler) geçersiz`);
+    if (x.q !== undefined && !(Number.isInteger(x.q) && x.q >= 1 && x.q <= 5)) err(`${id}: q (kalan adet) 1-5 arası tam sayı olmalı`);
     if (x.age !== undefined && (!Array.isArray(x.age) || x.age.some(v => !["0-2", "3-6", "7-10", "11-14"].includes(v)) || !x.g.includes("cocuk") || !x.sz)) err(`${id}: age yalnızca bedeni olan çocuk ürününde ve bilinen aralıklarla olur`);
     if (!isDate(x.seen)) err(`${id}: seen tarihi geçersiz`);
     else if (x.seen > today) err(`${id}: seen tarihi gelecekte`);
@@ -147,6 +148,35 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
   const every = (W.SITE && W.SITE.updateEveryDays) || 1;
   const fresh = D.filter(x => isDate(x.seen) && (Date.parse(today) - Date.parse(x.seen)) / 864e5 <= every + 1).length;
   if (D.length && !fresh) warn("Ürünlerin hepsi eski tarihli: uygulamada Dipbu sekmesi boş görünür");
+  // Detay dosyaları (data/detay/<mağaza>.js): her kayıt listedeki bir ürüne ait olmalı; stok adedi yalnızca stoktaki bedenler için
+  const ddir = path.join(__dirname, "..", "data", "detay");
+  if (fs.existsSync(ddir)) {
+    const byU = {}; D.forEach(x => { byU[x.u] = x; });
+    fs.readdirSync(ddir).filter(f => f.endsWith(".js")).forEach(f => {
+      const s = f.slice(0, -3); delete W.PDETAIL;
+      try { delete require.cache[require.resolve(path.join(ddir, f))]; require(path.join(ddir, f)); } catch (e) { return err(`detay/${f}: okunamadı (${e.message})`); }
+      const P = (W.PDETAIL || {})[s];
+      if (!P || typeof P.items !== "object") return err(`detay/${f}: biçim geçersiz`);
+      if (!(W.PRODUCT_COLLECT || {})[s]) return warn(`detay/${f}: mağaza artık okunmuyor`);
+      if (P.base && !/^https:\/\/[^/]+\/.*\/$/.test(P.base) && !/^https:\/\/[^/]+\/$/.test(P.base)) err(`detay/${f}: base geçersiz`);
+      let orphan = 0;
+      Object.entries(P.items).forEach(([u, d]) => {
+        const x = byU[u], id = `detay/${f} ${u.slice(-40)}`;
+        if (!x || x.s !== s) { orphan++; return; }
+        if (d.im !== undefined && (!Array.isArray(d.im) || d.im.length < 2 || d.im.length > 6 || d.im.some(v => typeof v !== "string" || !v || /^https?:/.test(v) !== !P.base || /[<>"\s]/.test(v)))) err(`${id}: im geçersiz`);
+        if (d.d !== undefined && (typeof d.d !== "string" || d.d.length < 40 || d.d.length > 330 || /<[a-z]/i.test(d.d))) err(`${id}: açıklama geçersiz`);
+        if (d.f !== undefined && (typeof d.f !== "string" || d.f.length < 3 || d.f.length > 220 || /<[a-z]/i.test(d.f))) err(`${id}: kumaş geçersiz`);
+        if (d.o !== undefined && (typeof d.o !== "string" || d.o.length < 3 || d.o.length > 30)) err(`${id}: üretim yeri geçersiz`);
+        if (d.st !== undefined) {
+          const ks = Object.keys(d.st);
+          if (!ks.length || ks.some(k => !(Number.isInteger(d.st[k]) && d.st[k] > 0) || (k === "" ? !!x.sz : !(x.sz || []).includes(k)))) err(`${id}: stok adedi stokta olmayan bir bedene ait ya da geçersiz`);
+          if (x.q !== undefined && ks.reduce((t, k) => t + d.st[k], 0) !== x.q) err(`${id}: q ile stok adetleri tutmuyor`);
+        } else if (x.q !== undefined) err(`${id}: q var ama stok adedi yok`);
+      });
+      if (orphan) err(`detay/${f}: listede olmayan ${orphan} ürün kaydı var`);
+      D.filter(x => x.s === s && x.q !== undefined && !P.items[x.u]).forEach(x => err(`${x.u.slice(-40)}: q var ama detay kaydı yok`));
+    });
+  }
   console.log(`${D.length} ürün (${fresh} güncel) · ${Object.keys(per).length} mağaza`);
 })();
 

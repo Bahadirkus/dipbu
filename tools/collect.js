@@ -153,7 +153,16 @@
         const inS = o => o.product ? (o.product.in_stock !== false && !(typeof o.product.stock === "number" && o.product.stock <= 0)) : (o.in_stock !== undefined ? !!o.in_stock : o.is_selectable !== false);
         r.sza = v.options.map(o => String(o.label));
         r.sz = v.options.filter(o => o.is_selectable !== false && inS(o)).map(o => String(o.label));
-      }
+        // Beden başına stok adedi: yalnızca mağaza sayıyı kendisi veriyorsa
+        const stk = {}; v.options.forEach(o => { if (o.product && typeof o.product.stock === "number" && o.product.stock > 0 && r.sz.includes(String(o.label))) stk[String(o.label)] = Math.floor(o.product.stock); });
+        if (Object.keys(stk).length) r.stk = stk;
+      } else if (!(d.variants || []).length && typeof pr.stock === "number" && pr.stock > 0) r.stk = { "": Math.floor(pr.stock) };
+      // Detay sayfası için: mağazanın ürün verisindeki fotoğraflar, açıklama, kumaş/materyal ve üretim yeri (alan yoksa hiçbiri yazılmaz)
+      const ims = (pr.productimage_set || []).filter(i => i && i.image && (i.status === undefined || i.status === "active")).sort((x, y) => (x.order || 0) - (y.order || 0)).map(i => String(i.image));
+      if (ims.length) r.ims = ims.slice(0, 6);
+      const A = pr.attributes || {}, firstOf = keys => { for (const k of [].concat(keys || [])) { const t = A[k]; if (t != null && String(t).trim()) return String(t); } return ""; };
+      const ds = firstOf(cfg.desc), fb = firstOf(cfg.fab), og = firstOf(cfg.made);
+      if (ds) r.ds = ds.slice(0, 4000); if (fb) r.fb = fb.slice(0, 1500); if (og) r.og = og.slice(0, 40);
       r.d = 1;
     });
     return { total: rows.length, rows: sel.filter(r => !r.out && r.pct >= MIN_PCT) };
@@ -180,6 +189,8 @@
             r.sza = uniq((p.variants || []).map(v => String(v[k]))); r.sz = uniq(av.map(v => String(v[k])));
             r.vid = {}; av.forEach(v => { if (!r.vid[String(v[k])]) r.vid[String(v[k])] = v.id; }); }   // beden → mağazadaki varyant numarası
           else r.vid = { "": v0.id };
+          const ims = (p.images || []).map(i => i && i.src).filter(Boolean); if (ims.length) r.ims = ims.slice(0, 6);
+          if (p.body_html) r.ds = String(p.body_html).slice(0, 4000);
           rows.push(r);
         }
         if (P.length < 250) break; await sleep(300);

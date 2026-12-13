@@ -58,6 +58,48 @@ function agesOf(sizes, shoe) {   // etiketinde "Yaş" ya da "Ay" yazan bedenler;
 const THUMB = { converse: "_size640x800", pierre: "_size378_quality70", gap: "_size576x832_cropCenter", mudo: "_size500x750_cropCenter", uspolo: "_size408x612_cropCenter", intersport: "_size740x740_cropCenter", superstep: "_size384x384_cropCenter", flormar: "" };
 const num = v => Math.round(+v * 100) / 100;
 
+/* ---- Detay bilgisi (data/detay/<mağaza>.js): yalnızca mağazanın ürün verisinde olan fotoğraf, açıklama, kumaş, üretim yeri ve stok adedi ---- */
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "-", hellip: "…",
+  ccedil: "ç", Ccedil: "Ç", ouml: "ö", Ouml: "Ö", uuml: "ü", Uuml: "Ü", deg: "°", reg: "", trade: "", eacute: "é" };
+const unEnt = t => t.replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-zA-Z]+);/g, (m, n) => ENT[n] !== undefined ? ENT[n] : " ");
+// HTML'den düz metin parçaları (paragraf ve madde başına bir parça)
+const segs = h => unEnt(String(h || "").replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<\/(p|li|div|h\d|ul|ol|tr)>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, " ")).split("\n").map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+const DESC_MAX = 320;
+// Açıklama: mağazanın metninden kısa bir alıntı (tamamı mağazanın sayfasındadır). Ürün adını yineleyen ilk satır atlanır.
+function descOf(h, name) {
+  const nn = String(name).toLocaleLowerCase("tr").trim();
+  const parts = segs(h).filter((x, i) => { const l = x.toLocaleLowerCase("tr"); return x.length > 3 && !(i === 0 && l.length > 5 && (l === nn || nn.includes(l) || l.includes(nn)) && l.length < nn.length + 12); });
+  let t = parts.join(" ");
+  if (t.length < 40 || /https?:|www\./i.test(t)) return "";
+  if (t.length > DESC_MAX) {
+    const cut = t.slice(0, DESC_MAX), i = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "));
+    t = i > 120 ? cut.slice(0, i + 1) : cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "") + "…";
+  }
+  return t;
+}
+// Kumaş / materyal: alan HTML ise yalnızca yüzde içeren maddeler alınır (bakım ve kalıp notları değil)
+function fabOf(h) {
+  const html = /<[a-z]/i.test(String(h)), parts = segs(h);
+  let t = (html ? parts.filter(x => /%\s?\d/.test(x)) : parts).join(" ");
+  t = t.replace(/(\d)(?=[A-ZÇĞİÖŞÜ][a-zçğıöşü])/g, "$1 · ").replace(/\s+/g, " ").trim();
+  if (t.length < 3 || t.length > 220 || /https?:|www\./i.test(t) || /^(na|n\/a|-|yok|diğer|diger|0)$/i.test(t)) return "";
+  return t;
+}
+const CC = { TR: "Türkiye", CN: "Çin", VN: "Vietnam", BD: "Bangladeş", IN: "Hindistan", ID: "Endonezya", KH: "Kamboçya", PK: "Pakistan", EG: "Mısır", IT: "İtalya", PT: "Portekiz", MA: "Fas", TN: "Tunus", LK: "Sri Lanka", MM: "Myanmar", TH: "Tayland", PH: "Filipinler", ES: "İspanya", BG: "Bulgaristan", RO: "Romanya", UZ: "Özbekistan", JO: "Ürdün", GT: "Guatemala", MX: "Meksika", BR: "Brezilya", TW: "Tayvan", KR: "Güney Kore", JP: "Japonya", DE: "Almanya", FR: "Fransa", GB: "Birleşik Krallık", US: "ABD" };
+function madeOf(v) {
+  const t = String(v || "").replace(/\s+/g, " ").trim();
+  if (/^[A-Za-z]{2}$/.test(t)) return CC[t.toUpperCase()] || "";
+  if (!/^[A-Za-zÇĞİÖŞÜçğıöşü .\-]{3,30}$/.test(t)) return "";
+  return t.toLocaleLowerCase("tr").replace(/(^|[ \-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));
+}
+const thumbed = (img, type, th) => {
+  if (!img) return "";
+  if (type === "akinon" && th && !/_size\d+x\d+/.test(img)) img = img.replace(/\.(jpe?g|png|webp)$/i, th + ".$1");
+  if (type === "shopify" && !/[?&]width=/.test(img)) img += (img.includes("?") ? "&" : "?") + "width=600";
+  return /^https:\/\//.test(img) && !/[<>"\s]/.test(img) ? img : "";
+};
+const DETAIL = {};   // mağaza → { ürün adresi → detay }
+
 // Yalnızca toplayıcının okuduğu mağazalar listede kalır: otomatik doğrulanamayan mağazanın ürünü tutulmaz
 const AUTO = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "scrape", "stores.json"), "utf8")).map(c => c.store));
 const keep = {}; (W.DEALS || []).filter(x => AUTO.has(x.s)).forEach(x => (keep[x.s] = keep[x.s] || []).push(x));
@@ -85,19 +127,36 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
     // seg: ürünün okunduğu mağaza bölümü (KADIN / ERKEK / ÇOCUK); cinsiyet verisi yoksa bölümden anlaşılır
     const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s); if (!g) { drop.cinsiyet++; return; }
     const u = /^https?:/.test(r.u) ? r.u : d.origin + r.u; if (urls.has(u)) { drop.tekrar++; return; } urls.add(u);
-    let img = r.img || "";
     const th = THUMB[s] !== undefined ? THUMB[s] : d.thumb;
-    if (img && d.type === "akinon" && th && !/_size\d+x\d+/.test(img)) img = img.replace(/\.(jpe?g|png|webp)$/i, th + ".$1");
-    if (img && d.type === "shopify") img += (img.includes("?") ? "&" : "?") + "width=600";
+    const img = thumbed(r.img || "", d.type, th);
     const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? r.br : "") || BRANDS[s].name, n: String(r.n).replace(/\s+/g, " ").trim(), now, old, p: r.p, g, seen, u };
-    if (/^https:\/\//.test(img)) e.img = img;
+    if (img) e.img = img;
     // v: beden → mağazadaki varyant numarası (yalnızca bağlantıyla sepete eklemeye izin veren mağazalarda)
     if (r.vid && d.type === "shopify") { const v = {}; Object.entries(r.vid).forEach(([k, id]) => { const n = k === "" ? "" : normSize(k); if ((n || k === "") && /^\d+$/.test(String(id)) && (k === "" || (sz || []).includes(n))) v[n] = String(id); }); if (Object.keys(v).length) e.v = v; }
     const bp = num(r.bp);
     if (bp > 0 && bp < now && r.bl) { e.bp = bp; e.bl = sentence(r.bl); }   // mağazanın kendi hesapladığı sepet fiyatı ve teklifin mağazadaki adı
     if (sz) { e.sz = sz; if (g.includes("cocuk")) { const a = agesOf(sz, r.p === "ayakkabi" || r.p === "bot"); if (a.length) e.age = a; } }
+    // Detay: fotoğraflar (ilk sıra listedeki fotoğraf), açıklama alıntısı, kumaş, üretim yeri, beden başına stok adedi
+    const det = {};
+    const ims = [...new Set([img].concat((r.ims || []).map(x => thumbed(x, d.type, th))).filter(Boolean))].slice(0, 6);
+    if (ims.length > 1) det.im = ims;
+    const ds = r.ds ? descOf(r.ds, e.n) : "", fb = r.fb ? fabOf(r.fb) : "", og = r.og ? madeOf(r.og) : "";
+    if (ds) det.d = ds; if (fb) det.f = fb; if (og) det.o = og;
+    if (r.stk) {
+      const st = {};
+      Object.entries(r.stk).forEach(([k, n]) => { const key = k === "" ? "" : normSize(k); n = Math.floor(+n); if (!(n > 0)) return; if (key === "" ? !sz : (sz || []).includes(key)) st[key] = (st[key] || 0) + n; });
+      const keys = Object.keys(st);
+      if (keys.length) {
+        det.st = st;
+        // q: stoktaki her bedenin adedi biliniyorsa ve toplam 5 ya da daha azsa kartta "son N adet" gösterilir
+        const tot = keys.reduce((t, k) => t + st[k], 0);
+        if ((sz ? sz.every(v => st[v] > 0) : st[""] > 0) && tot <= 5) e.q = tot;
+      }
+    }
+    if (Object.keys(det).length) (DETAIL[s] = DETAIL[s] || {})[u] = det;
     out.push(e);
   });
+  DETAIL[s] = DETAIL[s] || {};
   keep[s] = out; ats.push(d.at); COLLECT[s] = { type: d.type, list: d.lists }; SEEN[s] = ist(d.at);
   stats.push(s + ": " + out.length + " ürün (" + out.filter(x => x.sz).length + " bedenli; atılan: " + Object.entries(drop).filter(x => x[1]).map(x => x[0] + " " + x[1]).join(", ") + ")");
 });
@@ -107,7 +166,7 @@ const seenAt = ats.length ? ist(ats.sort()[0]) : (W.PRODUCTS_SEEN_AT || "");
 const upd = all.map(x => x.seen).sort().pop();
 const j = v => JSON.stringify(v);
 const line = x => "  { s:" + j(x.s) + ", b:" + j(x.b) + ", n:" + j(x.n) + ", now:" + x.now + ", old:" + x.old + ", p:" + j(x.p) + ", g:" + j(x.g) + ", seen:" + j(x.seen) + ", u:" + j(x.u) +
-  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img ? ", img:" + j(x.img) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.age ? ", age:" + j(x.age) : "") + (x.aff ? ", aff:" + j(x.aff) : "") + " }";
+  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img ? ", img:" + j(x.img) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.q ? ", q:" + x.q : "") + (x.age ? ", age:" + j(x.age) : "") + (x.aff ? ", aff:" + j(x.aff) : "") + " }";
 const txt = `/* Dipbu — "Dipbu'da buldum" ürün listesi (en yüksek indirimli ürünler)
    Bu dosya tools/build-products.js tarafından yazılır; elle düzenlenmez.
    - Yalnızca mağazanın kendi sitesinde GÖRÜLEN ürün, fiyat, bağlantı ve stoktaki bedenler yazılır; uydurma yok.
@@ -116,6 +175,7 @@ const txt = `/* Dipbu — "Dipbu'da buldum" ürün listesi (en yüksek indirimli
    Alanlar: s mağaza anahtarı (BRANDS), b ürünün markası, n ad, now/old TL, u ürün sayfası, p kategori (PRODUCTS), g cinsiyet,
             bp mağazanın ürün sayfasında kendi hesapladığı sepet fiyatı, bl o teklifin mağazadaki adı (yalnızca mağaza tutarı verdiyse),
             img ürün fotoğrafının mağaza sunucusundaki adresi (kopyalanmaz), sz mağazada STOKTA görülen bedenler (yoksa beden okunamadı ya da tek ebat),
+            q stoktaki toplam adet (yalnızca mağaza her bedenin adedini verdiyse ve toplam 5 ya da azsa),
             age çocuk ürününde stoktaki bedenlerin yaş aralıkları (yalnızca etiketinde yaş yazan bedenlerden). */
 window.PRODUCTS_UPDATED = ${j(upd)};
 window.PRODUCTS_SEEN_AT = ${j(seenAt)};   // stok ve fiyatın okunduğu an (İstanbul saati)
@@ -137,6 +197,20 @@ ${all.map(line).join(",\n")}
 ];
 `;
 fs.writeFileSync(path.join(ROOT, "data", "products.js"), txt);
+// Detay dosyaları: yalnızca bu çalışmada okunan mağazalar yeniden yazılır. Fotoğraf adreslerinin ortak başı bir kez yazılır.
+const DDIR = path.join(ROOT, "data", "detay"); fs.mkdirSync(DDIR, { recursive: true });
+let dKB = 0;
+Object.entries(DETAIL).forEach(([s, items]) => {
+  const urls = Object.values(items).flatMap(x => x.im || []);
+  let base = urls[0] || "";
+  urls.forEach(x => { while (base && !x.startsWith(base)) base = base.slice(0, -1); });
+  base = base.slice(0, base.lastIndexOf("/") + 1); if (!/^https:\/\/[^/]+\//.test(base)) base = "";
+  const rows = Object.entries(items).map(([u, x]) => { const o = Object.assign({}, x); if (o.im) o.im = o.im.map(v => v.slice(base.length)); return "  " + j(u) + ": " + j(o); });
+  const out = "/* Dipbu ürün detayları (" + s + "): tools/build-products.js yazar; elle düzenlenmez.\n   im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */\n" +
+    "(window.PDETAIL = window.PDETAIL || {})[" + j(s) + "] = { at: " + j(SEEN[s] || "") + ", base: " + j(base) + ", items: {\n" + rows.join(",\n") + "\n} };\n";
+  fs.writeFileSync(path.join(DDIR, s + ".js"), out); dKB += out.length / 1024;
+  console.log("detay " + s + ": " + rows.length + " ürün, " + Object.values(items).filter(x => x.im).length + " çok fotoğraflı, " + Object.values(items).filter(x => x.d).length + " açıklamalı, " + Object.values(items).filter(x => x.f).length + " kumaşlı, " + Object.values(items).filter(x => x.st).length + " stok adetli · " + Math.round(out.length / 1024) + " KB");
+});
 const per = {}; all.forEach(x => { per[x.p] = (per[x.p] || 0) + 1; });
 console.log(stats.join("\n")); console.log("TOPLAM " + all.length + " ürün, " + all.filter(x => x.sz).length + " bedenli, " + all.filter(x => x.bp).length + " sepet fiyatlı, " + all.filter(x => x.img).length + " görselli, " + new Set(all.map(x => x.s)).size + " mağaza · " + Math.round(txt.length / 1024) + " KB");
 console.log("kategori: " + Object.entries(per).sort((a, b) => b[1] - a[1]).map(x => x[0] + " " + x[1]).join(", "));

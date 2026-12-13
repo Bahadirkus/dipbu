@@ -22,17 +22,18 @@ jobs:
       - name: Mağazaları oku ve ürün dosyasını yaz
         run: node tools/scrape/run.js
       # Okuma 8-9 dakika sürer; bu sırada depoya başka değişiklik gelmiş olabilir. Birleştirme yapılmaz:
-      # en güncel hâl alınır, yalnızca yeni ürün verisi üstüne konur, sayfalar o hâlden yeniden üretilir.
+      # en güncel hâl alınır, yalnızca yeni ürün verisi (products.js ve detay dosyaları) üstüne konur, sayfalar o hâlden yeniden üretilir.
       - name: Doğrula, sayfaları üret ve yayınla
         run: |
           git config user.name "dipbu-bot"
           git config user.email "dipbu-bot@users.noreply.github.com"
-          mkdir -p /tmp/yeni && cp data/products.js tools/scrape/last-run.json /tmp/yeni/
+          mkdir -p /tmp/yeni && cp data/products.js tools/scrape/last-run.json /tmp/yeni/ && cp -r data/detay /tmp/yeni/detay
           for deneme in 1 2 3 4; do
             git fetch -q origin main
             git reset -q --hard origin/main
             cp /tmp/yeni/products.js data/products.js
             cp /tmp/yeni/last-run.json tools/scrape/last-run.json
+            mkdir -p data/detay && cp /tmp/yeni/detay/*.js data/detay/
             node tools/validate.js
             node tools/build-pages.js
             git add -A
