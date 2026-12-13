@@ -728,3 +728,54 @@ body.sheet-open{overflow:hidden}
 .pbk{white-space:nowrap;max-width:100%}
 .rail .pbk b{font-size:15px}
 .rail .pbk i{font-size:11.5px}
+
+/* ===== v42: Dipbu ana ekran, favori, sırayla keşfet ===== */
+.plike{position:absolute;right:8px;bottom:8px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.plike svg{width:20px;height:20px;stroke-width:2.2}
+.plike.on svg{fill:var(--red);stroke:var(--red)}
+.plike:active{transform:scale(.92)}
+.hello.dip{padding-top:14px}
+.hello.dip h2{font-size:28px}
+.hello.dip p{margin-top:6px;font-size:14px;color:var(--muted)}
+.dkt{display:flex;align-items:center;gap:14px;margin:14px 16px 2px;padding:10px 10px 10px 12px;min-height:76px;border-radius:18px;background:var(--ink);color:#fff}
+.dkt:active{opacity:.9}
+.dkt-im{position:relative;flex:0 0 58px;height:58px}
+.dkt-im img,.dkt-im i{position:absolute;top:2px;left:8px;width:42px;height:54px;border-radius:9px;object-fit:cover;background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.dkt-im :nth-child(1){transform:rotate(-12deg) translateX(-7px)}
+.dkt-im :nth-child(2){transform:rotate(9deg) translateX(7px)}
+.dkt-im :nth-child(3){transform:none}
+.dkt .b-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dkt .b-tx b{font-family:var(--display);font-size:18px;font-weight:600;letter-spacing:-.01em}
+.dkt .b-tx span{font-size:12.5px;line-height:1.35;color:#c9c9cf}
+.dkt > svg{width:22px;height:22px;flex-shrink:0;color:#c9c9cf}
+.deck-wrap{display:flex;flex-direction:column;max-width:460px;margin:0 auto;padding:12px 16px 0;height:calc(100vh - 57px - var(--safe-t));height:calc(100dvh - 57px - var(--safe-t));overscroll-behavior:contain}
+.app.no-tabbar:has(.deck-wrap){padding-bottom:0}
+.deck{position:relative;flex:1;min-height:260px}
+.dk{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:22px;background:var(--paper);box-shadow:0 2px 18px rgba(0,0,0,.16);overflow:hidden;user-select:none;-webkit-user-select:none}
+.dk:not(.top){transform:scale(.955) translateY(12px);box-shadow:0 1px 8px rgba(0,0,0,.1)}
+.dk.top{touch-action:none;cursor:grab;will-change:transform}
+.dk-im{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:var(--fog)}
+.dk-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff;pointer-events:none}
+.dk-im .pct{position:absolute;left:14px;top:14px;z-index:1;background:var(--red);color:#fff;font-size:27px;line-height:1;padding:8px 10px 6px;border-radius:11px;transform:rotate(-3deg)}
+.dk-im .plow{left:14px;bottom:12px}
+.dk-b{display:flex;flex-direction:column;gap:3px;padding:12px 16px 14px}
+.dk-b .pb{font-size:16px}
+.dk-b .pn{font-size:14.5px;-webkit-line-clamp:2}
+.dk-b .p-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:3px;font-size:15px}
+.dk-b .p-price b{font-size:22px;margin-left:0}
+.dk-b .pbk{margin-top:0}
+.dk-st{position:absolute;top:50%;left:50%;z-index:2;padding:9px 16px 7px;border-radius:14px;font-family:var(--display);font-size:24px;font-weight:700;line-height:1;color:#fff;opacity:0;transform:translate(-50%,-50%) rotate(-6deg);pointer-events:none}
+.dk-st.like{background:var(--red)}
+.dk-st.pass{background:var(--ink)}
+.dk-st.cart{background:var(--ok)}
+.dk.like .dk-st.like,.dk.pass .dk-st.pass,.dk.cart .dk-st.cart{opacity:1}
+.deck-hint{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.4}
+.deck-act{display:flex;justify-content:center;align-items:flex-start;gap:22px;padding:10px 0 calc(12px + var(--safe-b))}
+.dbtn{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:72px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.dbtn svg{box-sizing:border-box;width:58px;height:58px;padding:17px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--fog-2);stroke-width:2.2}
+.dbtn.cart svg{background:var(--ink);color:#fff;box-shadow:none}
+.dbtn.like svg{color:var(--red)}
+.dbtn:active svg{transform:scale(.93)}
+@media (max-height:600px){.deck-hint{display:none}.dbtn svg{width:50px;height:50px;padding:14px}}
+.it-share{display:flex;margin-top:0}
+.it-share svg{width:17px;height:17px}
