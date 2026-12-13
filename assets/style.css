@@ -546,3 +546,5 @@ body.sheet-open{overflow:hidden}
 .pn{font-size:13.5px;color:var(--ink-2);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rail .pcard{flex:0 0 42%;max-width:176px;scroll-snap-align:start}
 @media (min-width:600px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.rail .pcard{flex-basis:23%}}
+
+.why a{display:inline-block;padding:14px 0;margin:-14px 0;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
