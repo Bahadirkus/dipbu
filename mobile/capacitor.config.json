@@ -1,0 +1,21 @@
+{
+  "appId": "app.dipbu",
+  "appName": "Dipbu",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "ios": {
+    "contentInset": "never",
+    "scheme": "Dipbu"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#ffffff",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#d6143f"
+    }
+  }
+}
