@@ -21,7 +21,7 @@ Bu dosya otomatik (zamanlanmış) güncellemenin ve elle güncellemenin kuralıd
 7. `window.DATA_UPDATED` = bugün (İstanbul saatiyle).
 8. `node tools/validate.js` → **hata olmamalı**. Hata varsa düzelt; düzeltilemiyorsa yayınlama.
 9. `node --check assets/app.js` (kod değişmediyse zaten geçer).
-10. `index.html` içindeki üç `?v=N` değerini 1 artır (tarayıcı önbelleği için).
+10. `index.html` içindeki `?v=N` (style.css) ve `var V = "N"` değerlerini 1 artır (tarayıcı önbelleği için; ikisi aynı sayı olsun).
 11. Commit: yazar `Bahadır Kuş <99639247+Bahadirkus@users.noreply.github.com>`, mesaj `Veri YYYY-MM-DD: +X yeni, -Y biten, Z mağaza okunamadı`. Gönder: `git -c push.negotiate=true push origin main`.
 
 ## Veri kuralları (değişmez)

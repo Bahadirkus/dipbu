@@ -27,7 +27,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/style.css?v=18">
+  <link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
   <div id="app" class="app"></div>
@@ -43,8 +43,39 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/campaigns.js?v=18"></script>
-  <script src="assets/app.js?v=18"></script>
+  <script>
+    // Veri + uygulama yükleyici. Sitede: data/campaigns.js → app.js.
+    // iOS/Android uygulamasında: en güncel veri dipbu.app'ten çekilir; internet yoksa son kopya, o da yoksa paket içindeki veri.
+    (function () {
+      var V = "19";
+      var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      function add(src, text, cb) {
+        var s = document.createElement("script");
+        if (text != null) { s.text = text; document.body.appendChild(s); if (cb) cb(); return; }
+        s.src = src; s.onload = s.onerror = function () { if (cb) cb(); }; document.body.appendChild(s);
+      }
+      function app() { add("assets/app.js?v=" + V); }
+      function local() { add("data/campaigns.js?v=" + V, null, app); }
+      if (!native) { local(); return; }
+      var done = false, ctl = window.AbortController ? new AbortController() : null;
+      function fallback() {
+        if (done) return; done = true; clearTimeout(t);
+        var c = null; try { c = localStorage.getItem("ir-remote-data"); } catch (e) {}
+        if (c) add(null, c, app); else local();
+      }
+      var t = setTimeout(function () { if (ctl) ctl.abort(); fallback(); }, 4000);
+      fetch("https://dipbu.app/data/campaigns.js?t=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-store" } : { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("http"); return r.text(); })
+        .then(function (txt) {
+          if (done) return;
+          if (txt.indexOf("window.CAMPAIGNS") < 0) throw new Error("bad");
+          done = true; clearTimeout(t);
+          try { localStorage.setItem("ir-remote-data", txt); } catch (e) {}
+          add(null, txt, app);
+        })
+        .catch(fallback);
+    })();
+  </script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });

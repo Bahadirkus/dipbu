@@ -60,7 +60,7 @@ Canlı: https://dipbu.app/
 ```js
 { brand:"koton", title:"…", badge:"%30", pct:30, type:"indirim", gen:["kadin","erkek"], prod:["mont"], channel:"online", end:"2026-12-31" }
 ```
-Sonra `window.DATA_UPDATED` ve markanın `checked` tarihini güncelle, `index.html` içindeki `?v=` numarasını artır.
+Sonra `window.DATA_UPDATED` ve markanın `checked` tarihini güncelle, `index.html` içindeki `?v=` ve `var V` numarasını artır.
 
 ## Dosyalar
 `index.html` · `assets/app.js` · `assets/style.css` · `data/campaigns.js` · `manifest.webmanifest` · `assets/icon-*.png`

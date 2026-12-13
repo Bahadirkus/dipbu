@@ -53,6 +53,9 @@
   };
 
   /* ================= Kalıcı tercihler (sadece bu cihazda) ================= */
+  // Uygulama (iOS/Android) içinde mi çalışıyoruz? Sitede bu değer false olur, davranış değişmez.
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const NP = NATIVE ? (window.Capacitor.Plugins || {}) : {};
   const LS_KEYS = ["ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent"];
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -821,7 +824,7 @@
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
-        "<h3>Takvim hatırlatmaları</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Hatırlatma senin takviminde tutulur; biz göremeyiz.</p>" +
+        "<h3>Hatırlatmalar ve bildirimler</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Dipbu uygulamasında ise hatırlatma, izin verirsen telefonunda yerel bildirim olarak kurulur. Hatırlatmalar yalnızca senin cihazında tutulur; biz göremeyiz ve sana sunucudan bildirim göndermeyiz.</p>" +
         (SITE.email ? '<h3>İletişim</h3><p><a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       kosullar: ["Kullanım koşulları",
         "<p>Son güncelleme: " + upd + "</p>" +
@@ -888,6 +891,13 @@
   }
   function remindSheet(c) {
     const r = remindInfo(c); if (!r) return;
+    if (NATIVE && NP.LocalNotifications) {
+      openSheet('<h2 id="sheet-t">' + I.bell + esc(r.label) + "</h2><p>" + esc(c.b.name) + " · " + esc(c.badge) + "<br>Hatırlatma: <b>" + esc(r.when) + "</b></p>" +
+        '<button class="btn block" data-notify="' + c.key + '">Bildirimle hatırlat</button>' +
+        '<a class="btn block line" href="' + esc(gcalFor(c, r)) + '" target="_blank" rel="noopener" data-gcal="' + c.key + '">Google Takvim\'e ekle</a>' +
+        '<button class="btn block ghost" data-close-sheet>Vazgeç</button><small>Bildirim bu telefonda kurulur; biz göremeyiz.</small>');
+      return;
+    }
     openSheet('<h2 id="sheet-t">' + I.bell + esc(r.label) + "</h2><p>" + esc(c.b.name) + " · " + esc(c.badge) + "<br>Hatırlatma: <b>" + esc(r.when) + "</b></p>" +
       '<a class="btn block" href="' + esc(gcalFor(c, r)) + '" target="_blank" rel="noopener" data-gcal="' + c.key + '">Google Takvim\'e ekle</a>' +
       '<button class="btn block line" data-ics="' + c.key + '">' + (isIOS() ? "iPhone takvimine ekle" : "Telefon takvimine ekle (.ics)") + "</button>" +
@@ -968,7 +978,7 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -981,6 +991,7 @@
     if (d.gcal) { track("reminder_add", { method: "google", campaign: d.gcal }); toast("Google Takvim açılıyor…"); setTimeout(() => closeSheet(), 300); return; }
     if (d.ics) { const c = BYKEY[d.ics], r = c && remindInfo(c); if (r) { downloadICS(c, r); track("reminder_add", { method: "ics", campaign: d.ics }); toast("Takvim dosyası hazırlandı"); } closeSheet(); return; }
     if (d.remind) { const c = BYKEY[d.remind]; if (c) remindSheet(c); return; }
+    if (d.notify) { const c = BYKEY[d.notify], r = c && remindInfo(c); if (r) nativeRemind(c, r); closeSheet(); return; }
     if (d.back !== undefined) { goBack(d.back); return; }
     if (d.go) { location.hash = d.go; return; }
     if (d.step) { welcomeStep = Number(d.step); window.scrollTo(0, 0); soft(); return; }
@@ -1089,8 +1100,9 @@
     else fallback();
     function fallback() { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (er) {} ta.remove(); cb(); }
   }
-  const siteUrl = () => location.href.split("#")[0];
+  const siteUrl = () => NATIVE ? "https://dipbu.app/" : location.href.split("#")[0];
   function share(title, text, url) {
+    if (NATIVE && NP.Share) { NP.Share.share({ title, text, url, dialogTitle: "Paylaş" }).catch(() => {}); return; }
     if (navigator.share) { navigator.share({ title, text, url }).catch(() => {}); return; }
     window.open("https://wa.me/?text=" + encodeURIComponent(text + (url ? "\n" + url : "")), "_blank", "noopener");
   }
@@ -1111,6 +1123,39 @@
   let toastT;
   window.addEventListener("offline", () => toast("İnternet yok · son kaydedilen kampanyalar gösteriliyor"));
   function toast(m) { const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2200); }
+
+  /* ================= Uygulama (iOS/Android) ================= */
+  async function nativeRemind(c, r) {
+    const LN = NP.LocalNotifications;
+    try {
+      let p = await LN.checkPermissions();
+      if (p.display !== "granted") p = await LN.requestPermissions();
+      if (p.display !== "granted") { toast("Bildirim izni kapalı · Ayarlar > Dipbu > Bildirimler"); return; }
+      const at = new Date(r.date.getFullYear(), r.date.getMonth(), r.date.getDate(), r.hour, 0, 0);
+      if (at <= new Date()) { toast("Bu kampanya için hatırlatma saati geçti"); return; }
+      let id = 7; for (const ch of c.key + isoDay(r.date)) id = (id * 31 + ch.charCodeAt(0)) | 0;
+      id = (Math.abs(id) % 2000000000) || 1;
+      await LN.schedule({ notifications: [{ id, title: r.title, body: c.b.name + " · " + c.badge, schedule: { at, allowWhileIdle: true }, extra: { key: c.key } }] });
+      track("reminder_add", { method: "notification", campaign: c.key });
+      toast("Hatırlatma kuruldu · " + r.when);
+    } catch (e) { toast("Hatırlatma kurulamadı"); }
+  }
+  if (NATIVE) {
+    document.documentElement.classList.add("native");
+    // Bildirime dokununca ilgili kampanyayı aç
+    if (NP.LocalNotifications) NP.LocalNotifications.addListener("localNotificationActionPerformed", a => {
+      const k = a && a.notification && a.notification.extra && a.notification.extra.key;
+      if (k && BYKEY[k]) location.hash = "#/kampanya/" + k;
+    });
+    // Mağaza bağlantıları uygulama içi tarayıcıda açılır (Bitti ile Dipbu'ya dönülür)
+    document.addEventListener("click", e => {
+      const a = e.target.closest('a[target="_blank"]');
+      if (!a || e.defaultPrevented || !/^https?:/.test(a.href)) return;
+      e.preventDefault();
+      if (NP.Browser) NP.Browser.open({ url: a.href }).catch(() => window.open(a.href, "_blank"));
+      else window.open(a.href, "_blank");
+    });
+  }
 
   /* ================= Başlat ================= */
   refresh();
