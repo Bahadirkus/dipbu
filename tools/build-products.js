@@ -55,7 +55,7 @@ function agesOf(sizes, shoe) {   // etiketinde "Yaş" ya da "Ay" yazan bedenler;
   return BUCKETS.map(x => x[0]).filter(k => out.has(k));
 }
 // Liste sayfasından okunan küçük görsel eki uygun değilse (ör. afiş boyutu) mağazaya özel ek
-const THUMB = { converse: "_size640x800", pierre: "_size408x612_cropCenter" };
+const THUMB = { converse: "_size640x800", pierre: "_size378_quality70", gap: "_size576x832_cropCenter" };
 const num = v => Math.round(+v * 100) / 100;
 
 const keep = {}; (W.DEALS || []).forEach(x => (keep[x.s] = keep[x.s] || []).push(x));
