@@ -45,9 +45,12 @@
   // Kategori ve cinsiyet başına sınır: her kategoride yeterli ürün olsun, tek kategori listeyi doldurmasın
   function pick(rows, capCat, capStore) {
     rows.sort((a, b) => b.pct - a.pct || a.now - b.now);
-    const per = {}, out = [];
-    for (const r of rows) { if (out.length >= capStore) break; const k = r.p + "|" + (gKey(r.gr) || gKey(r.seg)); per[k] = per[k] || 0; if (per[k] >= capCat) continue; per[k]++; out.push(r); }
-    return out;
+    const key = r => r.p + "|" + (gKey(r.gr) || gKey(r.seg)), per = {}, out = [], taken = new Set();
+    // Önce her cinsiyet + kategori birleşiminden birkaç ürün: az ürünlü birleşimler, çok ürünlülerin yüksek indirimleri arasında kaybolmasın
+    const FIRST = Math.min(10, capCat);
+    for (const r of rows) { const k = key(r); per[k] = per[k] || 0; if (per[k] >= FIRST || out.length >= capStore) continue; per[k]++; out.push(r); taken.add(r); }
+    for (const r of rows) { if (out.length >= capStore) break; if (taken.has(r)) continue; const k = key(r); if (per[k] >= capCat) continue; per[k]++; out.push(r); }
+    return out.sort((a, b) => b.pct - a.pct || a.now - b.now);
   }
   // Ağ hatasında iki kez daha dener (kısa beklemeyle)
   const J = async u => {
@@ -117,7 +120,7 @@
         dbg.push("bölüm: " + segs.map(c => c.label).join("/") + "; az kalan birleşimler için " + tried + " ek arama");
       } else if (segs.length) dbg.push("bölüm: " + segs.map(c => c.label).join("/"));
     }
-    const sel = pick(rows, cfg.capCat || 24, cfg.capStore || 400);
+    const sel = pick(rows, cfg.capCat || 24, cfg.capStore || 480);
     await pool(sel, 4, async r => {
       const d = await J(r.u + (r.u.includes("?") ? "&" : "?") + "format=json");
       if (d.in_stock === false) { r.out = 1; return; }
