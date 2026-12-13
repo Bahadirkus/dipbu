@@ -2,7 +2,8 @@
 /* Dipbu otomatik ürün yenileme (GitHub Actions'ta çalışır)
    tools/scrape/stores.json içindeki her mağazanın herkese açık ürün listesini tools/collect.js ile okur,
    sonra tools/build-products.js ile data/products.js dosyasını yazar. Okunamayan mağazanın eski ürünlerine dokunulmaz
-   (uygulama eski tarihli ürünleri kendiliğinden gizler). Özet tools/scrape/last-run.json dosyasına yazılır. */
+   (uygulama eski tarihli ürünleri kendiliğinden gizler). Özet tools/scrape/last-run.json dosyasına yazılır.
+   Doğrulayıcı (tools/validate.js) hata verirse hiçbir şey yayınlanmaz. */
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
 const ROOT = path.join(__dirname, "..", "..");
