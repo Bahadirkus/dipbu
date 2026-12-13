@@ -1,54 +1,58 @@
 {
- "at": "2026-12-13T16:32:36.450Z",
+ "at": "2026-12-13T17:05:10.622Z",
  "stores": [
   {
    "store": "pierre",
    "ok": true,
-   "rows": 300,
-   "eligible": 1338,
+   "rows": 400,
+   "eligible": 889,
    "noDetail": 0,
-   "secs": 65,
+   "secs": 72,
    "dbg": [
-    "/c/yeni-yil-kampanyasi/: 6237 ürün, 63 sayfa"
+    "/c/yeni-yil-kampanyasi/: 6233 ürün, 63 sayfa",
+    "bölüm: Erkek/Kadın; az kalan birleşimler için 18 ek arama"
    ]
   },
   {
    "store": "uspolo",
    "ok": true,
-   "rows": 300,
-   "eligible": 811,
+   "rows": 400,
+   "eligible": 746,
    "noDetail": 0,
-   "secs": 55,
+   "secs": 83,
    "dbg": [
-    "/kasim-festivali/: 15396 ürün, 154 sayfa"
+    "/kasim-festivali/: 15382 ürün, 154 sayfa",
+    "bölüm: Kadın/Erkek/Erkek Çocuk/Kız Çocuk/Bebek; az kalan birleşimler için 36 ek arama"
    ]
   },
   {
    "store": "mudo",
    "ok": true,
-   "rows": 153,
-   "eligible": 153,
+   "rows": 125,
+   "eligible": 125,
    "noDetail": 0,
-   "secs": 30,
+   "secs": 25,
    "dbg": [
-    "/outlet-tum-urunler: 381 ürün, 4 sayfa"
+    "/outlet-tum-urunler: 310 ürün, 4 sayfa",
+    "bölüm: Kadın/Erkek"
    ]
   },
   {
    "store": "gap",
    "ok": true,
-   "rows": 260,
+   "rows": 310,
    "eligible": 366,
    "noDetail": 0,
-   "secs": 50,
+   "secs": 71,
    "dbg": [
-    "/midseason/: 1261 ürün, 13 sayfa"
+    "/midseason/: 1261 ürün, 13 sayfa",
+    "bölüm: Kadın/Erkek/Kız Çocuk/Erkek Çocuk/Bebek/Yenidoğan"
    ]
   },
   {
    "store": "kip",
    "ok": true,
-   "rows": 260,
+   "rows": 281,
    "eligible": 1293,
    "noDetail": 0,
    "secs": 4,
@@ -59,34 +63,37 @@
   {
    "store": "converse",
    "ok": true,
-   "rows": 179,
-   "eligible": 464,
+   "rows": 170,
+   "eligible": 467,
    "noDetail": 0,
-   "secs": 20,
+   "secs": 65,
    "dbg": [
-    "/sezon-indirimi/: 1018 ürün, 11 sayfa"
+    "/sezon-indirimi/: 1018 ürün, 11 sayfa",
+    "bölüm: Kadın/Erkek/Çocuk; az kalan birleşimler için 60 ek arama"
    ]
   },
   {
    "store": "intersport",
    "ok": true,
-   "rows": 213,
-   "eligible": 559,
+   "rows": 400,
+   "eligible": 864,
    "noDetail": 0,
-   "secs": 27,
+   "secs": 82,
    "dbg": [
-    "/indirimli-urunler/: 6341 ürün, 64 sayfa"
+    "/indirimli-urunler/: 6340 ürün, 64 sayfa",
+    "bölüm: KADIN/ERKEK/ÇOCUK; az kalan birleşimler için 60 ek arama"
    ]
   },
   {
    "store": "superstep",
    "ok": true,
-   "rows": 260,
-   "eligible": 724,
+   "rows": 400,
+   "eligible": 914,
    "noDetail": 0,
-   "secs": 35,
+   "secs": 90,
    "dbg": [
-    "/yil-sonu-indirimi/: 1410 ürün, 15 sayfa"
+    "/yil-sonu-indirimi/: 1407 ürün, 15 sayfa",
+    "bölüm: KADIN/ERKEK/ÇOCUK; az kalan birleşimler için 57 ek arama"
    ]
   },
   {
