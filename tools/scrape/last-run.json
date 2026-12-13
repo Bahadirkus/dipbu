@@ -1,37 +1,37 @@
 {
- "at": "2026-12-13T17:05:10.622Z",
+ "at": "2026-12-13T17:29:22.958Z",
  "stores": [
   {
    "store": "pierre",
    "ok": true,
-   "rows": 400,
-   "eligible": 889,
+   "rows": 480,
+   "eligible": 890,
    "noDetail": 0,
-   "secs": 72,
+   "secs": 80,
    "dbg": [
-    "/c/yeni-yil-kampanyasi/: 6233 ürün, 63 sayfa",
+    "/c/yeni-yil-kampanyasi/: 6230 ürün, 63 sayfa",
     "bölüm: Erkek/Kadın; az kalan birleşimler için 18 ek arama"
    ]
   },
   {
    "store": "uspolo",
    "ok": true,
-   "rows": 400,
+   "rows": 480,
    "eligible": 746,
    "noDetail": 0,
-   "secs": 83,
+   "secs": 94,
    "dbg": [
-    "/kasim-festivali/: 15382 ürün, 154 sayfa",
-    "bölüm: Kadın/Erkek/Erkek Çocuk/Kız Çocuk/Bebek; az kalan birleşimler için 36 ek arama"
+    "/kasim-festivali/: 15373 ürün, 154 sayfa",
+    "bölüm: Kadın/Erkek/Erkek Çocuk/Kız Çocuk/Bebek; az kalan birleşimler için 37 ek arama"
    ]
   },
   {
    "store": "mudo",
    "ok": true,
-   "rows": 125,
-   "eligible": 125,
+   "rows": 120,
+   "eligible": 120,
    "noDetail": 0,
-   "secs": 25,
+   "secs": 26,
    "dbg": [
     "/outlet-tum-urunler: 310 ürün, 4 sayfa",
     "bölüm: Kadın/Erkek"
@@ -43,9 +43,9 @@
    "rows": 310,
    "eligible": 366,
    "noDetail": 0,
-   "secs": 71,
+   "secs": 72,
    "dbg": [
-    "/midseason/: 1261 ürün, 13 sayfa",
+    "/midseason/: 1258 ürün, 13 sayfa",
     "bölüm: Kadın/Erkek/Kız Çocuk/Erkek Çocuk/Bebek/Yenidoğan"
    ]
   },
@@ -66,7 +66,7 @@
    "rows": 170,
    "eligible": 467,
    "noDetail": 0,
-   "secs": 65,
+   "secs": 70,
    "dbg": [
     "/sezon-indirimi/: 1018 ürün, 11 sayfa",
     "bölüm: Kadın/Erkek/Çocuk; az kalan birleşimler için 60 ek arama"
@@ -75,10 +75,10 @@
   {
    "store": "intersport",
    "ok": true,
-   "rows": 400,
+   "rows": 471,
    "eligible": 864,
    "noDetail": 0,
-   "secs": 82,
+   "secs": 94,
    "dbg": [
     "/indirimli-urunler/: 6340 ürün, 64 sayfa",
     "bölüm: KADIN/ERKEK/ÇOCUK; az kalan birleşimler için 60 ek arama"
@@ -87,12 +87,12 @@
   {
    "store": "superstep",
    "ok": true,
-   "rows": 400,
-   "eligible": 914,
+   "rows": 455,
+   "eligible": 916,
    "noDetail": 0,
-   "secs": 90,
+   "secs": 98,
    "dbg": [
-    "/yil-sonu-indirimi/: 1407 ürün, 15 sayfa",
+    "/yil-sonu-indirimi/: 1403 ürün, 15 sayfa",
     "bölüm: KADIN/ERKEK/ÇOCUK; az kalan birleşimler için 57 ek arama"
    ]
   },
@@ -102,7 +102,7 @@
    "rows": 21,
    "eligible": 21,
    "noDetail": 0,
-   "secs": 5,
+   "secs": 6,
    "dbg": [
     "/firsat-urunleri/: 84 ürün, 1 sayfa"
    ]
