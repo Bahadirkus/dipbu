@@ -36,7 +36,7 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function pool(items, n, fn) {
     let i = 0;
-    await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; try { await fn(items[k], k); } catch (e) { items[k].err = String(e).slice(0, 80); } await sleep(120); } }));
+    await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; try { await fn(items[k], k); } catch (e) { items[k].err = String(e).slice(0, 80); } await sleep(60); } }));
   }
   // Kategori ve cinsiyet başına sınır: her kategoride yeterli ürün olsun, tek kategori listeyi doldurmasın
   function pick(rows, capCat, capStore) {
@@ -45,7 +45,16 @@
     for (const r of rows) { if (out.length >= capStore) break; const k = r.p + "|" + (r.gr || ""); per[k] = per[k] || 0; if (per[k] >= capCat) continue; per[k]++; out.push(r); }
     return out;
   }
-  const J = async u => { const r = await fetch(u, { credentials: "omit", headers: { Accept: "application/json" } }); if (!r.ok) throw new Error("http " + r.status); return r.json(); };
+  // Ağ hatasında iki kez daha dener (kısa beklemeyle)
+  const J = async u => {
+    let last;
+    for (let k = 0; k < 3; k++) {
+      try { const r = await fetch(u, { credentials: "omit", headers: { Accept: "application/json" } }); if (r.ok) return await r.json(); last = new Error("http " + r.status); if (r.status === 404) break; }
+      catch (e) { last = e; }
+      await sleep(900 * (k + 1));
+    }
+    throw last;
+  };
 
   async function akinon(cfg, dbg) {
     const rows = [], seen = new Set();
