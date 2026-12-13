@@ -779,3 +779,21 @@ body.sheet-open{overflow:hidden}
 @media (max-height:600px){.deck-hint{display:none}.dbtn svg{width:50px;height:50px;padding:14px}}
 .it-share{display:flex;margin-top:0}
 .it-share svg{width:17px;height:17px}
+
+/* ===== v43: kampanya ve kuponlar tek sayfa ===== */
+.camps.cg{margin-top:8px}
+.camps.cg summary .logo{flex-shrink:0}
+.camps.cg summary b{white-space:nowrap}
+.cg-codes{padding:6px 14px 4px;border-top:1px solid var(--line)}
+.camps.cg .note a{display:inline-flex;align-items:center;min-height:44px}
+#camp-list{padding-bottom:4px}
+.cg-t{display:flex;flex-direction:column;gap:1px;padding:8px 0}
+.cg-n{overflow-wrap:anywhere}
+.cg-t small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.ccrow{flex-wrap:wrap}
+.ccrow a{flex:1 1 150px}
+.cccode{max-width:100%}
+.cccode code{overflow-wrap:anywhere}
+.camps.cg summary .logo{flex:0 0 auto}
+.camps.cg summary .cg-t{flex:1;min-width:0}
+.camps.cg summary .cg-n{flex:none}

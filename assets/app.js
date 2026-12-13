@@ -677,6 +677,30 @@
     if (!ids.length || ids.some(v => !v)) return "";
     return new URL(rows[0].x.u).origin + "/cart/" + ids.map(v => v + ":1").join(",");
   }
+  /* Sepette yalnızca o sepetin kapsamına girdiği veriden anlaşılabilen kupon ve kampanyalar gösterilir:
+     - internetten alışverişte geçen (yalnızca mağaza / yalnızca uygulama olanlar değil),
+     - sepetin geneline uygulanan (kupon kodu ya da "tüm ürünlerde / sitede / … alışverişe" diye duyurulan); "seçili", "varan", "etiketli" gibi
+       hangi ürünü kapsadığı bilinemeyenler gösterilmez,
+     - kategorisi ve cinsiyeti sepetteki ürünlerle örtüşen,
+     - alt tutar koşulu varsa mağaza ara toplamı o tutara ulaşmış, adet koşulu varsa ("2 ürün alana", "3 al 2 öde") o kadar ürün sepette olan. */
+  const tlNum = t => parseFloat(String(t).replace(/\./g, "").replace(",", "."));
+  function campNeeds(c) {
+    const t = c.title, m = t.match(/(\d{1,3}(?:\.\d{3})+|\d{3,6})(?:,\d+)?\s*TL\s*(?:ve\s*)?(?:üzeri|üzerinde|üzerine|üstü)/i);
+    let n = 1, q;
+    if ((q = t.match(/(\d)\s*alana\s*(\d)\b/i))) n = +q[1] + +q[2];
+    else if ((q = t.match(/(\d)\s*al\s*\d\s*öde/i)) || (q = t.match(/(\d)\s*(?:ürün\s*)?alana/i)) || (q = t.match(/(\d)\s*\.\s*ürüne/i)) || (q = t.match(/(\d)\s*ve\s*üzeri\s*ürün/i))) n = +q[1];
+    return { min: m ? tlNum(m[1]) : 0, n };
+  }
+  function cartCamps(s, rows) {
+    const sum = rows.reduce((t, r) => t + r.x.eff, 0);
+    return ITEMS.filter(c => c.brand === s && isLive(c) && perkOK(c) && c.channel !== "magaza" && c.channel !== "uygulama" &&
+        (c.code || /tüm ürünlerde|sitede|alışveri[şs]/i.test(c.title)) && !/seçili|varan|etiketli/i.test(c.title))
+      .filter(c => {
+        const hit = rows.filter(r => ((c.prod || []).includes("genel") || (c.prod || []).includes(r.x.p)) && (c.gen || []).some(g => (r.x.g || []).includes(g)));
+        const need = campNeeds(c);
+        return hit.length >= need.n && sum >= need.min;
+      }).sort((a, b) => (!!b.code - !!a.code) || byPct(a, b));
+  }
   function scrCart() {
     const rows = cartRows(), groups = {};
     rows.forEach(r => { const s = r.x ? r.x.s : "_"; (groups[s] = groups[s] || []).push(r); });
@@ -684,15 +708,12 @@
     const gone = groups._ || [];
     const head = '<header class="appbar"><div class="appbar-in"><h1>Sepetim</h1>' + profBtn() + "</div></header>";
     if (!cart.length) return { tab: "sepet", html: head + empty("", "Sepetin boş", "Ürünün sayfasında bedenini seçip sepete ekle. Ürünler mağazalarına göre gruplanır, ödemeyi her mağazanın kendi sitesinde yaparsın.", "#/", "Ürünlere göz at") };
-    // Mağazanın internetten alışverişte geçebilecek kampanya ve kuponları (yalnızca mağazada ya da yalnızca uygulamada geçenler hariç); kuponlar önce
-    const campBox = s => {
-      const cs = liveFor(s).filter(c => c.channel !== "magaza" && c.channel !== "uygulama").sort((a, b) => (!!b.code - !!a.code) || byPct(a, b));
-      if (!cs.length) return "";
-      return '<div class="ccamp"><h4>' + esc(BRANDS[s].name) + " kampanya ve kuponları</h4>" + cs.slice(0, 4).map(c =>
+    const campBox = (s, rows) => {
+      const cs = cartCamps(s, rows); if (!cs.length) return "";
+      return '<div class="ccamp"><h4>Bu sepette geçebilecek kupon ve kampanyalar</h4>' + cs.map(c =>
         '<div class="ccrow">' + (c.code ? '<span class="cccode"><code>' + esc(c.code) + '</code><button class="copy-btn" data-copy="' + esc(c.code) + '">Kopyala</button></span>' : '<span class="ccb">' + esc(c.badge) + "</span>") +
         '<a href="#/kampanya/' + c.key + '">' + esc(c.title) + "</a></div>").join("") +
-        (cs.length > 4 ? '<a class="sec-link" href="#/marka/' + s + '">Tümünü gör (' + cs.length + ")</a>" : "") +
-        "<small>Duyurulara dayanır; kodun ya da indirimin geçip geçmediğini mağazanın ödeme sayfası gösterir.</small></div>";
+        "<small>Duyurulara dayanır; ürün fiyatına zaten yansımış olabilir. Geçip geçmediğini ve kesin tutarı mağazanın ödeme sayfası gösterir.</small></div>";
     };
     const row = r => '<div class="crow' + (r.ok ? "" : " off") + '">' +
       (r.x ? '<a class="cimg" href="' + itemHref(r.x) + '" aria-label="Ürün detayını aç">' + (r.x.img ? '<img src="' + esc(r.x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</a>" : '<span class="cimg"></span>') +
@@ -706,7 +727,7 @@
       keys.map(s => {
         const g = groups[s], okRows = g.filter(r => r.ok), sum = okRows.reduce((t, r) => t + r.x.eff, 0), link = cartLink(s, okRows);
         return '<section class="cgroup"><h3>' + logoOpen(s, " sm") + "</span>" + esc(BRANDS[s].name) + ' <span class="n">' + g.length + " ürün</span></h3>" + g.map(row).join("") +
-          (okRows.length ? campBox(s) + '<div class="csum"><span>Ara toplam</span><b>' + tlx(Math.round(sum * 100) / 100) + "</b></div>" +
+          (okRows.length ? campBox(s, okRows) + '<div class="csum"><span>Ara toplam</span><b>' + tlx(Math.round(sum * 100) / 100) + "</b></div>" +
             (link ? '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>" +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
               : '<button class="btn block" data-cart-go="' + s + '">' + esc(BRANDS[s].name) + " sitesinde tamamla</button>" +
@@ -802,7 +823,7 @@
   }
 
   function footerLinks() {
-    return '<div class="foot-brand"><img src="assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Dipbu\'da buldum.</span></div><nav class="foot-social" aria-label="Sosyal medya"><a href="https://www.instagram.com/dipbu.app/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@dipbu.app" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/dipbuapp" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/profile.php?id=61597221013801" target="_blank" rel="noopener">Facebook</a></nav><nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
+    return '<div class="foot-brand"><img src="assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Dipbu\'da buldum.</span></div><nav class="foot-social" aria-label="Sosyal medya"><a href="https://www.instagram.com/dipbu.app/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@dipbu.app" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/dipbuapp" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/profile.php?id=61597221013801" target="_blank" rel="noopener">Facebook</a></nav><nav class="foot-links" aria-label="Site bilgileri"><a href="#/kampanyalar">Kampanyalar ve kuponlar</a><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
   }
 
   /* ================= Ekranlar ================= */
@@ -1078,16 +1099,25 @@
         '<p class="count" style="padding-top:14px"><b>' + l.length + "</b> kampanyanın son günü " + fLong(d) + ". Favori mağazaların önce.</p>" +
         (l.length ? list(l) : empty("🗓️", "Bu güne biten kampanya yok", "", "#/takvim", "Takvime dön")) };
     }
-    const t = params.t || "all", s = params.s === "pct" ? "pct" : "end";
-    const base = ITEMS.filter(c => vis(c));
-    const l = base.filter(c => inTime(c, t)).sort(s === "pct" ? byPct : byEnd);
-    const href = (o) => "#/kampanyalar?" + new URLSearchParams(Object.assign({ t, s }, o)).toString();
-    return { tab: "kesfet", html: appbarBack("Tüm kampanyalar", "#/") +
-      '<div class="chips">' + timeChips(t, base, x => href({ t: x })) + "</div>" +
-      '<div class="chips" style="padding-top:0">' + genderSelect() +
-        '<label class="chip-select"><span class="sr">Sırala</span><select data-sort-select><option value="end"' + (s === "end" ? " selected" : "") + '>Bitişi en yakın</option><option value="pct"' + (s === "pct" ? " selected" : "") + ">En yüksek indirim</option></select></label></div>" +
-      '<p class="count"><b>' + l.length + "</b> kampanya, " + brandsOf(l).length + " mağazada</p>" +
-      (l.length ? list(l) : empty("🔍", "Bu filtrede kampanya yok", "Zaman filtresini “Tümü” yap ya da “Herkes için”i seç.")) };
+    const only = params.t === "kupon";
+    const live = ITEMS.filter(c => genOK(c) && (isLive(c) || c.st.kind === "soon") && (!only || c.code));
+    const by = {}; live.forEach(c => { (by[c.brand] = by[c.brand] || []).push(c); });
+    const keys = Object.keys(by).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+    const nCode = ITEMS.filter(c => genOK(c) && isLive(c) && c.code).length, hasProd = new Set(findsRaw().map(x => x.s));
+    const group = k => {
+      const l = by[k].slice().sort((a, b) => (!!b.code - !!a.code) || byPct(a, b)), codes = l.filter(c => c.code), rest = l.filter(c => !c.code);
+      return '<details class="camps cg" data-name="' + esc(norm(BRANDS[k].name)) + '"><summary>' + logoOpen(k, " sm") + '</span><span class="cg-t"><span class="cg-n">' + esc(BRANDS[k].name) + "</span><small>" +
+        (rest.length ? rest.length + " kampanya" : "") + (rest.length && codes.length ? ", " : "") + (codes.length ? codes.length + " kupon" : "") + "</small></span>" + I.chev + "</summary>" +
+        (codes.length ? '<div class="cg-codes">' + codes.map(c => '<div class="ccrow"><span class="cccode"><code>' + esc(c.code) + '</code><button class="copy-btn" data-copy="' + esc(c.code) + '">Kopyala</button></span><a href="#/kampanya/' + c.key + '">' + esc(c.title) + "</a></div>").join("") + "</div>" : "") +
+        list(rest, { noLogo: true }) +
+        '<p class="note"><a href="#/marka/' + k + '">' + (hasProd.has(k) ? esc(BRANDS[k].name) + " ürünlerini gör" : esc(BRANDS[k].name) + " sayfası") + "</a></p></details>";
+    };
+    return { tab: "", html: appbarBack("Kampanyalar ve kuponlar", "#/profil") +
+      '<div class="psearch"><label class="search-field">' + I.search + '<span class="sr">Mağaza ara</span><input type="search" id="camp-filter" placeholder="Mağaza ara" autocomplete="off" enterkeyhint="search"></label></div>' +
+      '<div class="chips"><a class="chip' + (only ? "" : " on") + '" href="#/kampanyalar">Tümü <span class="n">' + ITEMS.filter(c => genOK(c) && (isLive(c) || c.st.kind === "soon")).length + '</span></a><a class="chip' + (only ? " on" : "") + '" href="#/kampanyalar?t=kupon">Yalnızca kupon kodları <span class="n">' + nCode + "</span></a></div>" +
+      '<p class="count"><b>' + keys.length + "</b> mağaza. Mağazaya dokun, kampanya ve kuponlarını gör.</p>" +
+      (keys.length ? '<div id="camp-list">' + keys.map(group).join("") + '</div><div id="camp-empty" hidden>' + empty("", "Mağaza bulunamadı", "Farklı bir yazım dene.") + "</div>" : empty("", "Şu an listelenen kampanya yok", "")) +
+      '<p class="note">Kampanya ve kupon bilgileri mağazaların duyurularına dayanır, ' + dataDate() + " tarihinde kontrol edildi. Geçerliliğini mağazanın sitesinde doğrula.</p>" };
   }
 
   // --- İndirim takvimi ---
@@ -1176,12 +1206,8 @@
     return { tab: "", html: appbarBack("Profilim", "#/") +
       '<section class="section" style="margin-top:18px">' + secHead("Kimin için bakıyorsun?", "Listeler buna göre süzülür") + '<div class="options">' +
         GENDERS.map(([k, l]) => '<button class="opt' + (gender === k ? " on" : "") + '" data-set-gender="' + k + '" aria-pressed="' + (gender === k) + '">' + l + "</button>").join("") + "</div></section>" +
-      '<section class="section">' + secHead("Kampanyalar ve kuponlar", "Mağazaların duyurduğu kampanyalar") + '<div class="p-card" style="padding:0">' +
-        '<a class="p-row" href="#/kampanyalar"><span>Tüm kampanyalar</span>' + I.chev + "</a>" +
-        '<a class="p-row" href="#/kuponlar"><span>Kupon kodları</span>' + I.chev + "</a>" +
-        '<a class="p-row" href="#/takvim"><span>İndirim takvimi</span>' + I.chev + "</a>" +
-        '<a class="p-row" href="#/sana-ozel"><span>Kartıma ve operatörüme özel</span>' + I.chev + "</a>" +
-        '<a class="p-row" href="#/favoriler?s=kampanya"><span>Kaydettiğim kampanyalar</span>' + I.chev + "</a>" +
+      '<section class="section"><div class="p-card" style="padding:0">' +
+        '<a class="p-row" href="#/kampanyalar"><span>Mağaza kampanyaları ve kuponları</span>' + I.chev + "</a>" +
       "</div></section>" +
       '<section class="section"><div class="p-card" style="padding:0">' +
         '<a class="p-row" href="#/hakkinda"><span>Hakkımızda' + (SITE.email ? " ve iletişim" : "") + "</span>" + I.chev + "</a>" +
@@ -1535,6 +1561,11 @@
   document.addEventListener("input", e => {
     if (e.target.id === "q") { clearTimeout(qTimer); qTimer = setTimeout(() => runSearch(false), 180); }
     if (e.target.id === "pq") { clearTimeout(qTimer); qTimer = setTimeout(() => findsSet({ q: e.target.value.trim(), n: 0 }), 220); }
+    if (e.target.id === "camp-filter") {
+      const v = norm(e.target.value.trim()); let shown = 0;
+      document.querySelectorAll("#camp-list .cg").forEach(r => { const ok = !v || r.dataset.name.includes(v); r.hidden = !ok; if (ok) shown++; });
+      const em = document.getElementById("camp-empty"); if (em) em.hidden = shown > 0;
+    }
     if (e.target.id === "store-filter") {
       const v = norm(e.target.value.trim());
       let shown = 0;
