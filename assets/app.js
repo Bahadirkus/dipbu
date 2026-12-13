@@ -186,6 +186,8 @@
   /* ================= Haftanın akıllı alışverişleri ================= */
   const TACTICS_RAW = window.TACTICS || [];
   const tl = n => Math.round(n).toLocaleString("tr-TR") + " TL";
+  // Ürün fiyatı mağazadaki gibi yazılır: kuruş varsa yuvarlanmaz (466,65 TL)
+  const tlx = v => Number(v).toLocaleString("tr-TR", Number.isInteger(+v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
   function tacticsAll() {
     return TACTICS_RAW.map(t => {
       const steps = t.steps.map(x => Object.assign({}, x, { c: BYKEY[keyOf({ brand: x.b, title: x.t })] }));
@@ -424,8 +426,8 @@
     return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
       '<span class="pct fig">' + fig("%" + x.pct) + '</span></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
-      '<span class="p-price"><s>' + tl(x.old) + "</s> <b>" + tl(x.eff) + "</b></span>" +
-      (x.eff < x.now ? '<span class="pbk">' + esc(!/[a-zçğıöşü0-9]/i.test(x.bl) ? "Sepet fiyatı" : /sepet/i.test(x.bl) ? x.bl : "Sepette " + x.bl) + ". Etiket fiyatı " + tl(x.now) + "</span>" : "") + szRow(x, selSize) + "</a>";
+      '<span class="p-price"><s>' + tlx(x.old) + "</s> <b>" + tlx(x.eff) + "</b></span>" +
+      (x.eff < x.now ? '<span class="pbk">' + esc(!/[a-zçğıöşü0-9]/i.test(x.bl) ? "Sepet fiyatı" : /sepet/i.test(x.bl) ? x.bl : "Sepette " + x.bl) + ". Etiket fiyatı " + tlx(x.now) + "</span>" : "") + szRow(x, selSize) + "</a>";
   }
   // Mağazada stokta görülen bedenler; seçili bedenler koyu ve önde gösterilir
   function szRow(x, sels) {
@@ -439,7 +441,7 @@
   // Doğrulanmış birleşik öneri yoksa ana sayfadaki büyük alan günün en yüksek indirimli ürününü gösterir
   function findHero(x) {
     return '<a class="hero" ' + findAttrs(x) + '><span class="hero-k">Dipbu\'da buldum: günün fırsatı</span>' +
-      '<span class="hero-top"><span class="hero-fig fig">' + fig("%" + x.pct) + '</span><span class="hero-x"><s>' + tl(x.old) + "</s><b>" + tl(x.eff) + "</b></span></span>" +
+      '<span class="hero-top"><span class="hero-fig fig">' + fig("%" + x.pct) + '</span><span class="hero-x"><s>' + tlx(x.old) + "</s><b>" + tlx(x.eff) + "</b></span></span>" +
       '<span class="hero-b">' + logoOpen(x.s, " sm") + "</span><b>" + esc(x.b) + '</b></span><span class="hero-t">' + esc(x.n) + (x.eff < x.now ? " (sepet fiyatı)" : "") + "</span></a>";
   }
   /* Süzgeçler adreste tutulur: k kimin için, y yaş, u kategori, b beden, m marka (çoklu olanlar ~ ile ayrılır), i en az indirim, f en çok fiyat, s sıralama, q arama */
