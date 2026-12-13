@@ -1,0 +1,133 @@
+/* Dipbu ürün toplayıcı
+   Mağazanın KENDİ sitesi açıkken tarayıcıda çalışır; mağazanın herkese açık ürün listesinden
+   indirimli ürünleri, fiyatı, fotoğraf adresini ve STOKTA OLAN BEDENLERİ okur. Hiçbir şey tahmin edilmez:
+   okunamayan alan boş bırakılır, kategorisi addan anlaşılmayan ürün alınmaz.
+   Kullanım (mağaza sayfasında):
+     await __dipbuCollect({ store:"mudo", type:"akinon", list:["/outlet-tum-urunler"] })
+     await __dipbuCollect({ store:"kip",  type:"shopify", list:["/collections/indirim"] })
+   Sonuç JSON metnidir; tools/build-products.js bunu data/products.js'e çevirir. */
+(function () {
+  "use strict";
+  const MIN_PCT = 30;
+  // Ad → kategori (data/campaigns.js içindeki PRODUCTS anahtarları). Sıra önemlidir.
+  const CATS = [
+    ["kozmetik", /\b(ruj|maskara|rimel|parfüm|parfum|edt|edp|far\b|far paleti|fondöten|oje|allık|kapatıcı|pudra|eyeliner|dudak|kaş kalemi|göz kalemi|highlighter|aydınlatıcı|şampuan|losyon|deodorant|krem|serum|tonik|makyaj)/],
+    ["taki", /\b(yüzük|kolye|küpe|bileklik|bilezik|pırlanta|charm|kol saati|saat\b)/],
+    ["corap", /çorap/],
+    ["pijama", /(pijama|gecelik|sabahlık|robdöşambr|ev terliği|panduf)/],
+    ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içlik|iç çamaşır|bustiyer|büstiyer)/],
+    ["canta", /(çanta|valiz|portföy|clutch)/],
+    ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşarp|cüzdan|kartlık|gözlük|şemsiye|kol düğmesi|anahtarlık|bandana|boyunluk|mendil)/],
+    ["bot", /\b(bot|botu|çizme|çizmesi|postal)\b/],
+    ["ayakkabi", /(ayakkabı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen)/],
+    ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
+    ["takim", /(takım elbise|smokin|damatlık)/],
+    ["mont", /(mont|kaban|parka|trençkot|trenckot|yağmurluk|palto|puffer|anorak|şişme yelek|kürk)/],
+    ["ceket", /(ceket|blazer|yelek|overshirt)/],
+    ["elbise", /(elbise|etek|tulum|jile)/],
+    ["triko", /(kazak|hırka|triko|süveter)/],
+    ["sweat", /(sweatshirt|sweat\b|hoodie|polar)/],
+    ["gomlek", /gömlek/],
+    ["bluz", /(bluz|crop|body\b|tunik)/],
+    ["tisort", /(tişört|t-shirt|tshirt|polo yaka|polo\b)/],
+    ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger)/]
+  ];
+  const catOf = name => { const n = String(name || "").toLocaleLowerCase("tr"); for (const [k, re] of CATS) if (re.test(n)) return k; return null; };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function pool(items, n, fn) {
+    let i = 0;
+    await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; try { await fn(items[k], k); } catch (e) { items[k].err = String(e).slice(0, 80); } await sleep(120); } }));
+  }
+  // Kategori ve cinsiyet başına sınır: her kategoride yeterli ürün olsun, tek kategori listeyi doldurmasın
+  function pick(rows, capCat, capStore) {
+    rows.sort((a, b) => b.pct - a.pct || a.now - b.now);
+    const per = {}, out = [];
+    for (const r of rows) { if (out.length >= capStore) break; const k = r.p + "|" + (r.gr || ""); per[k] = per[k] || 0; if (per[k] >= capCat) continue; per[k]++; out.push(r); }
+    return out;
+  }
+  const J = async u => { const r = await fetch(u, { credentials: "omit", headers: { Accept: "application/json" } }); if (!r.ok) throw new Error("http " + r.status); return r.json(); };
+
+  async function akinon(cfg, dbg) {
+    const rows = [], seen = new Set();
+    for (const L of [].concat(cfg.list)) {
+      let page = 1, pages = 1;
+      while (page <= pages && page <= (cfg.maxPages || 10)) {
+        let j;
+        try { j = await J(L + (L.includes("?") ? "&" : "?") + "format=json&page_size=100&sorter=discount&page=" + page); } catch (e) { dbg.push(L + " s" + page + ": " + e.message); break; }
+        pages = (j.pagination && j.pagination.num_pages) || 1;
+        if (page === 1) dbg.push(L + ": " + (j.pagination ? j.pagination.total_count : "?") + " ürün, " + pages + " sayfa");
+        let low = 0;
+        for (const p of j.products || []) {
+          const now = +p.price, old = +p.retail_price;
+          if (!(now > 0 && old > now)) { low++; continue; }
+          const pct = Math.round((1 - now / old) * 100);
+          if (pct < MIN_PCT) { low++; continue; }
+          if (p.in_stock === false) continue;
+          const key = p.base_code || p.sku || p.pk; if (seen.has(key)) continue; seen.add(key);   // aynı modelin renkleri tek satır
+          const c = catOf(p.name); if (!c) { dbg.skip = (dbg.skip || 0) + 1; continue; }
+          const A = p.attributes || {}, K = p.attributes_kwargs || {};
+          const lab = k => (K[k] && K[k].label) || A[k] || "";
+          const im = p.productimage_set && p.productimage_set[0] && p.productimage_set[0].image;
+          rows.push({ n: String(p.name).trim(), now, old, pct, u: p.absolute_url, img: im || "", p: c,
+            gr: String(lab("cinsiyet") || lab("erp_Cinsiyet") || lab("gender") || lab("integration_cinsiyet") || lab("integration_gender") || lab("filterable_gender") || ""),
+            br: String(lab("marka") || lab("brand") || lab("integration_marka") || lab("erp_Marka") || lab("filterable_brand") || "") });
+          if (!dbg.keys) dbg.keys = Object.keys(A).filter(k => /marka|brand|cins|gender|yas|age|kategori|categ|tip|type/i.test(k)).map(k => k + "=" + String(lab(k)).slice(0, 30));
+        }
+        if ((j.products || []).length && low >= (j.products || []).length) break;   // indirime göre sıralı: kalanlar %30'un altında
+        page++; await sleep(250);
+      }
+    }
+    const sel = pick(rows, cfg.capCat || 30, cfg.capStore || 260);
+    await pool(sel, 4, async r => {
+      const d = await J(r.u + (r.u.includes("?") ? "&" : "?") + "format=json");
+      if (d.in_stock === false) { r.out = 1; return; }
+      const pr = d.product || {};
+      if (+pr.price > 0 && +pr.retail_price > 0) { r.now = +pr.price; r.old = +pr.retail_price; r.pct = Math.round((1 - r.now / r.old) * 100); }
+      const v = (d.variants || []).find(x => /beden|numara|size|boy$|ebat/i.test(x.attribute_key || ""));
+      if (v && v.options && v.options.length) {
+        const inS = o => o.product ? (o.product.in_stock !== false && !(typeof o.product.stock === "number" && o.product.stock <= 0)) : (o.in_stock !== undefined ? !!o.in_stock : o.is_selectable !== false);
+        r.sza = v.options.map(o => String(o.label));
+        r.sz = v.options.filter(o => o.is_selectable !== false && inS(o)).map(o => String(o.label));
+      }
+      r.d = 1;
+    });
+    return { total: rows.length, rows: sel.filter(r => !r.out && r.pct >= MIN_PCT) };
+  }
+
+  async function shopify(cfg, dbg) {
+    const rows = [], seen = new Set();
+    for (const L of [].concat(cfg.list)) {
+      for (let page = 1; page <= (cfg.maxPages || 6); page++) {
+        let j; try { j = await J(L.replace(/\/$/, "") + "/products.json?limit=250&page=" + page); } catch (e) { dbg.push(L + " s" + page + ": " + e.message); break; }
+        const P = j.products || []; if (!P.length) break;
+        if (page === 1) dbg.push(L + ": ilk sayfada " + P.length + " ürün");
+        for (const p of P) {
+          if (seen.has(p.id)) continue; seen.add(p.id);
+          const av = (p.variants || []).filter(v => v.available); if (!av.length) continue;
+          const v0 = av.slice().sort((a, b) => +a.price - +b.price)[0];
+          const now = +v0.price, old = +v0.compare_at_price;
+          if (!(now > 0 && old > now)) continue;
+          const pct = Math.round((1 - now / old) * 100); if (pct < MIN_PCT) continue;
+          const c = catOf(p.title); if (!c) { dbg.skip = (dbg.skip || 0) + 1; continue; }
+          const oi = (p.options || []).findIndex(o => /beden|size|numara|boy/i.test(o.name || ""));
+          const r = { n: String(p.title).trim(), now, old, pct, u: "/products/" + p.handle, img: (p.images && p.images[0] && p.images[0].src) || "", p: c, gr: "", br: String(p.vendor || ""), tags: (Array.isArray(p.tags) ? p.tags : String(p.tags || "").split(",")).join("|").slice(0, 200), d: 1 };
+          if (oi >= 0) { const k = "option" + (oi + 1), uniq = a => [...new Set(a)];
+            r.sza = uniq((p.variants || []).map(v => String(v[k]))); r.sz = uniq(av.filter(v => +v.price === now || true).map(v => String(v[k]))); }
+          rows.push(r);
+        }
+        if (P.length < 250) break; await sleep(300);
+      }
+    }
+    return { total: rows.length, rows: pick(rows, cfg.capCat || 30, cfg.capStore || 260) };
+  }
+
+  window.__dipbuCollect = async function (cfg) {
+    const dbg = [], t0 = Date.now();
+    let res;
+    try { res = cfg.type === "shopify" ? await shopify(cfg, dbg) : await akinon(cfg, dbg); }
+    catch (e) { return JSON.stringify({ store: cfg.store, error: String(e), dbg }); }
+    const out = JSON.stringify({ store: cfg.store, type: cfg.type, origin: location.origin, at: new Date().toISOString(), lists: [].concat(cfg.list),
+      total: res.total, n: res.rows.length, noDetail: res.rows.filter(r => !r.d).length, skip: dbg.skip || 0, keys: dbg.keys || [], dbg: dbg.slice(0, 20), secs: Math.round((Date.now() - t0) / 1000), rows: res.rows });
+    return cfg.pad ? out + " ".repeat(Math.max(0, cfg.pad - out.length)) : out;
+  };
+})();
