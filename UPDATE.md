@@ -33,3 +33,19 @@ Bu dosya otomatik (zamanlanmış) güncellemenin ve elle güncellemenin kuralıd
 
 ## Rapor
 Her çalışmanın sonunda kısa özet: eklenen / silinen / güncellenen kampanya sayısı, okunamayan mağazalar, doğrulama sonucu, yayınlanan commit.
+
+## Ürünler: "Dipbu'da buldum" (data/products.js)
+Kampanyalardan sonra, aynı oturumda yapılır. Amaç: üst segment mağazaların kendi indirim sayfalarından günün en kelepir ürünlerini seçmek.
+
+1. `data/products.js` içindeki `PRODUCT_SOURCES` adreslerini tek tek oku (WebFetch). İstenecek alanlar: ürün adı, ürünün markası, şimdiki fiyat, eski fiyat, ürün sayfasının tam adresi.
+2. **Sayfa bugün ya da dün alınmış olmalı.** WebFetch sonucu "stored copy" notunda daha eski bir tarih gösteriyorsa o mağazayı atla. Okunamayan ya da eski kalan mağazanın önceki ürünlerine dokunma (`seen` tarihi eskiyince uygulama onları kendiliğinden gizler).
+3. Başarıyla okunan mağazanın eski ürünlerini sil, yerine bugün gördüklerini yaz. Seçim kuralları:
+   - Yalnızca sayfada GÖRÜLEN ürün; fiyat, ad ya da adres uydurulmaz, tahmin edilmez. Ürün adresi yoksa ürün alınmaz.
+   - `old > now` ve indirim en az %30. "Sepette" fiyatı varsa `now` olarak liste fiyatı değil sepette fiyatı yazılabilir, ama emin değilsen ürünü alma.
+   - Tükendi / yakında yazan ürün alınmaz.
+   - Mağaza başına en fazla 8 ürün (iki kaynak sayfası olan mağazada en fazla 10). Aynı modelin renk seçenekleri tek satır.
+   - Önce indirimi yüksek ve bilinen modeller; çeşitlilik için aynı kategoriden üst üste çok ürün seçme.
+4. Alanlar: `s` mağaza anahtarı, `b` ürünün markası (çok markalı mağazada Nike, Columbia gibi), `n` ad (mağaza adını ve gereksiz tekrarları at), `now`/`old` TL sayı, `u` ürün adresi, `p` kategori anahtarı (campaigns.js PRODUCTS), `g` cinsiyet dizisi (unisex ise kadin ve erkek), `seen` bugünün tarihi.
+5. `PRODUCTS_UPDATED` değerini bugüne çek. `node tools/validate.js` ürünleri de denetler; hata varsa products.js değişikliğini geri al, kampanya güncellemesini yine de gönder.
+6. Yeni mağaza eklemek: indirim sayfası ürün, iki fiyat ve ürün adresi veriyorsa `PRODUCT_SOURCES`'a ekle (mağaza BRANDS içinde olmalı). Ürün görseli kullanılmaz.
+7. Commit mesajına ekle: `, ürün: N (M mağaza)`.

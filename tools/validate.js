@@ -101,6 +101,46 @@ const every = W.SITE.updateEveryDays;
 if (every != null && !(Number.isInteger(every) && every >= 1 && every <= 7)) err("SITE.updateEveryDays 1–7 arası tam sayı olmalı");
 
 console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIGNS.length} kampanya (${live} aktif) · ${codes} kod · ${(W.TACTICS || []).length} taktik`);
+// --- Dipbu'da buldum: ürünler (data/products.js)
+(function products() {
+  const pf = path.join(__dirname, "..", "data", "products.js");
+  if (!fs.existsSync(pf)) { warn("data/products.js yok: ürün sekmesi boş kalır"); return; }
+  try { new Function(fs.readFileSync(pf, "utf8")); } catch (e) { err("products.js SÖZDİZİMİ HATASI: " + e.message); return; }
+  require(pf);
+  const D = W.DEALS, S = W.PRODUCT_SOURCES || {};
+  if (!Array.isArray(D)) { err("window.DEALS dizi değil"); return; }
+  if (!isDate(W.PRODUCTS_UPDATED)) err("PRODUCTS_UPDATED geçerli bir tarih değil");
+  Object.entries(S).forEach(([k, l]) => { if (!B[k]) err(`PRODUCT_SOURCES: bilinmeyen mağaza "${k}"`); (l || []).forEach(u => { if (!urlOk(u)) err(`PRODUCT_SOURCES ${k}: adres https olmalı`); }); });
+  const seenU = new Set(), per = {};
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+  const base = h => h.split(".").slice(-3).join(".");
+  D.forEach((x, i) => {
+    const id = `Ürün #${i + 1} (${x.s} · ${String(x.n).slice(0, 40)})`;
+    if (!B[x.s]) { err(`${id}: bilinmeyen mağaza`); return; }
+    if (!x.b || !x.n) err(`${id}: marka (b) ya da ad (n) yok`);
+    if (!(x.now > 0 && x.old > x.now)) err(`${id}: fiyatlar geçersiz (old > now > 0 olmalı)`);
+    else if (Math.round((1 - x.now / x.old) * 100) < 30) err(`${id}: indirim %30'un altında`);
+    else if (x.now / x.old < 0.1) warn(`${id}: indirim %90'ın üstünde, fiyatı kontrol et`);
+    if (!urlOk(x.u)) err(`${id}: ürün adresi https olmalı`);
+    else {
+      const ok = [B[x.s].url].concat(S[x.s] || []).some(u => base(host(u)) === base(host(x.u)) || host(x.u).endsWith(host(u)));
+      if (!ok) err(`${id}: ürün adresi mağazanın alan adında değil (${host(x.u)})`);
+      if (seenU.has(x.u)) err(`${id}: aynı ürün adresi iki kez`);
+      seenU.add(x.u);
+    }
+    if (!PRODS.has(x.p) || x.p === "genel") err(`${id}: geçersiz kategori "${x.p}"`);
+    if (!Array.isArray(x.g) || !x.g.length || x.g.some(g => !GENS.has(g))) err(`${id}: geçersiz cinsiyet`);
+    if (!isDate(x.seen)) err(`${id}: seen tarihi geçersiz`);
+    else if (x.seen > today) err(`${id}: seen tarihi gelecekte`);
+    per[x.s] = (per[x.s] || 0) + 1;
+  });
+  Object.entries(per).forEach(([k, n]) => { if (n > 10) err(`Ürünler: ${k} için ${n} ürün var (en fazla 10)`); });
+  const every = (W.SITE && W.SITE.updateEveryDays) || 1;
+  const fresh = D.filter(x => isDate(x.seen) && (Date.parse(today) - Date.parse(x.seen)) / 864e5 <= every + 1).length;
+  if (D.length && !fresh) warn("Ürünlerin hepsi eski tarihli: uygulamada Dipbu sekmesi boş görünür");
+  console.log(`${D.length} ürün (${fresh} güncel) · ${Object.keys(per).length} mağaza`);
+})();
+
 finish();
 
 function finish() {

@@ -525,3 +525,12 @@ body.sheet-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .hero .tag.mine{background:#fff;color:var(--ink)}
+
+/* ===== Dipbu'da buldum (ürünler) ===== */
+.p-price{font-size:14px;color:var(--muted);margin-top:1px}
+.p-price b{font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.01em;margin-left:3px}
+.d-brand .via{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.chev.ext{width:16px;height:16px;margin-left:4px}
+.dcard.prod .p-price{margin-top:auto}
+.tabbar a[data-tab=dipbu] svg{stroke:var(--red);stroke-width:2.3}
+.tabbar a[data-tab=dipbu]{color:var(--ink)}

@@ -364,6 +364,44 @@
       (nn ? ' <span class="tag new">' + nn + " yeni</span>" : "") + '</span><br><span class="s-sub">' + (n ? "<b>" + n + "</b> mağazada indirim" + (d ? ", " + d + " doğrudan" : "") : "Şu an kampanya yok") + "</span></span></a>" +
       '<button class="star-btn bell on" data-watch="' + k + '" aria-pressed="true" aria-label="' + esc(p.name) + ' takibini bırak">' + I.bell + "</button></div>";
   }
+  /* ===== Dipbu'da buldum: mağazaların indirim sayfalarından seçilmiş kelepir ürünler ===== */
+  // Yalnızca yakın zamanda mağazada görülen ürünler gösterilir; eski tarihli fiyat yanıltmasın diye kendiliğinden gizlenir.
+  function finds(cat) {
+    const t0 = today0();
+    return (window.DEALS || []).filter(x => BRANDS[x.s] && x.old > x.now && x.u && dDiff(parseDay(x.seen), t0) <= EVERY + 1 && genOK({ gen: x.g }) && (!cat || x.p === cat))
+      .map(x => Object.assign({ pct: Math.round((1 - x.now / x.old) * 100) }, x)).sort((a, b) => b.pct - a.pct || a.now - b.now);
+  }
+  function findsMixed(n) {   // ana sayfa için: önce her mağazadan en iyisi
+    const all = finds(), seenS = new Set(), out = all.filter(x => seenS.has(x.s) ? false : seenS.add(x.s));
+    all.forEach(x => { if (out.length < n && !out.includes(x)) out.push(x); });
+    return out.slice(0, n);
+  }
+  const findAttrs = x => 'href="' + esc(x.aff || x.u) + '" target="_blank" rel="' + relOut(x.aff) + '" data-out="' + x.s + '" data-ck="urun"';
+  const viaTxt = x => norm(x.b) === norm(BRANDS[x.s].name) ? "" : '<span class="via">' + esc(BRANDS[x.s].name) + "</span>";
+  function findRow(x) {
+    return '<a class="deal prod" ' + findAttrs(x) + ">" + logoOpen(x.s, "") + '</span><span class="d-main"><span class="d-brand"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + "</span>" +
+      '<span class="d-title">' + esc(x.n) + '</span><span class="p-price"><s>' + tl(x.old) + "</s> <b>" + tl(x.now) + '</b></span></span>' +
+      '<span class="d-side"><span class="d-badge fig">' + fig("%" + x.pct) + "</span>" + I.ext.replace("<svg", '<svg class="chev ext"') + "</span></a>";
+  }
+  function findCard(x) {
+    return '<a class="dcard prod" ' + findAttrs(x) + '><span class="top">' + logoOpen(x.s, " sm") + '</span><span class="nm">' + esc(x.b) + '</span></span><span class="bd fig">' + fig("%" + x.pct) + '</span><span class="tt">' + esc(x.n) + "</span>" +
+      '<span class="p-price"><s>' + tl(x.old) + "</s> <b>" + tl(x.now) + "</b></span></a>";
+  }
+  function scrFinds(params) {
+    const all = finds(), cats = {};
+    all.forEach(x => { cats[x.p] = (cats[x.p] || 0) + 1; });
+    const sel = params.u && cats[params.u] ? params.u : "", l = sel ? all.filter(x => x.p === sel) : all;
+    const keys = Object.keys(cats).filter(k => PMAP[k]).sort((a, b) => cats[b] - cats[a]);
+    const seenD = window.PRODUCTS_UPDATED ? fLong(parseDay(window.PRODUCTS_UPDATED)) : "";
+    return { tab: "dipbu", html: appbarRoot("Dipbu") +
+      '<div class="hello"><h2>Dipbu\'da buldum</h2><p>' + (all.length ? brandsOf(all.map(x => ({ brand: x.s }))).length + " mağazanın indirim sayfalarından seçilmiş " + all.length + " ürün. En yüksek indirim en üstte; dokununca mağazadaki ürün sayfası açılır." : "Mağazaların indirim sayfalarından seçilmiş ürünler burada listelenir.") + "</p></div>" +
+      (all.length ? '<div class="chips"><a class="chip' + (sel ? "" : " on") + '" href="#/dipbu">Tümü <span class="n">' + all.length + "</span></a>" +
+        keys.map(k => '<a class="chip' + (sel === k ? " on" : "") + '" href="#/dipbu?u=' + k + '">' + esc(PMAP[k].name) + ' <span class="n">' + cats[k] + "</span></a>").join("") +
+        '<span class="divider-v"></span>' + genderSelect() + "</div>" + '<div class="list">' + l.map(findRow).join("") + "</div>" +
+        '<p class="note">Fiyatlar ' + seenD + " tarihinde mağazanın kendi sitesinde görüldü; fiyat ve stok o günden sonra değişmiş olabilir, son fiyat mağazanın sayfasındadır. Yalnızca en az %30 indirimli ürünler listelenir. Dipbu ürün satmaz.</p>"
+        : empty("", "Bugün listelenecek ürün yok", (gender !== "all" ? "“" + GENDER_LABEL[gender] + "” seçili; Profil'den “Hepsi”ni seçersen daha fazla ürün görürsün. " : "") + "Liste her gün yenilenir.", "#/", "Kampanyalara göz at")) };
+  }
+
   function footerLinks() {
     return '<div class="foot-brand"><img src="assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Fiyatın dibi bu.</span></div><nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
   }
@@ -441,6 +479,7 @@
         (tactics.length > 1 ? '<div class="list">' + tactics.slice(1).map((t, i) => tacticRow(t, i + 1)).join("") + "</div>" : "") +
         '<a class="sec-link hero-more" href="#/taktikler">Nasıl seçiyoruz?</a></section>' : "") +
       quick +
+      (findsMixed(1).length ? '<section class="section" style="margin-top:26px">' + secHead("Dipbu'da buldum", "Bugünün en kelepir ürünleri", "#/dipbu", "Tümü") + '<div class="rail">' + findsMixed(10).map(findCard).join("") + "</div></section>" : "") +
       (watchList.length ? '<section class="section" style="margin-top:12px">' + secHead("Takip ettiklerin", "Her açışta önce bunlar", "#/favoriler?s=urun", "Düzenle") + '<div class="list">' + watchList.map(watchRow).join("") + "</div></section>" : "") +
       '<section class="section" style="margin-top:' + (watchList.length ? "26px" : "6px") + '"><div class="tiles">' + tiles + "</div></section>" +
       (!watchList.length && !load("ir-hint", false) ? '<div class="hint"><span class="b-ic">' + I.bell + '</span><span class="b-tx"><b>Aradığın ürünü takip et</b><span>Bir kategoriyi açıp “Takip et”e dokun; her girişte en üstte, yenileriyle birlikte görünsün.</span></span><button class="hint-x" data-hide-hint aria-label="İpucunu kapat">' + I.x + '</button></div>' : "") +
@@ -483,7 +522,8 @@
     return { tab: "kategoriler", html: appbarBack(p.name, "#/kategoriler",
         '<button class="watch-btn' + (w ? " on" : "") + '" data-watch="' + k + '" aria-pressed="' + w + '">' + I.bell + "<span>" + (w ? "Takipte" : "Takip et") + "</span></button>") +
       '<div class="chips">' + timeChips(t, base, href) + '<span class="divider-v"></span>' + genderSelect() + "</div>" +
-      '<section class="section" style="margin-top:6px">' + secHead("Doğrudan " + esc(lower) + " indirimi", spec.length ? brandsOf(spec).length + " mağazada " + spec.length + " kampanya" : "") +
+      (finds(k).length ? '<section class="section" style="margin-top:6px">' + secHead("İndirimli ürünler", "Dokununca mağazadaki ürün sayfası açılır", "#/dipbu?u=" + k, "Tümü " + finds(k).length) + '<div class="list">' + finds(k).slice(0, 4).map(findRow).join("") + "</div></section>" : "") +
+      '<section class="section" style="margin-top:' + (finds(k).length ? "30px" : "6px") + '">' + secHead("Doğrudan " + esc(lower) + " indirimi", spec.length ? brandsOf(spec).length + " mağazada " + spec.length + " kampanya" : "") +
         (spec.length ? list(spec) : empty("🔍", "Bu filtrede doğrudan " + esc(lower) + " kampanyası yok", "Aşağıda tüm ürünlerinde indirim yapan mağazalara bak; " + esc(lower) + " de dahil olabilir.")) + "</section>" +
       (gen.length ? '<section class="section">' + secHead("Mağazanın tamamında indirim", esc(p.name) + " de dahil olabilir. Mağaza başına en iyi kampanya.") +
         '<div class="list">' + gen.map(r => dealRow(r.best, { extra: r.more ? "+" + r.more + " kampanya" : "" })).join("") + "</div></section>" : "") };
@@ -667,7 +707,7 @@
   function scrCoupons() {
     const codes = ITEMS.filter(c => c.code && isLive(c) && genOK(c)).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byEnd(a, b));
     const welcome = ITEMS.filter(c => !c.code && isLive(c) && vis(c) && (c.type === "kupon" || WELCOME_RE.test(c.title))).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byEnd(a, b));
-    return { tab: "kuponlar", html: appbarRoot("Kuponlar") +
+    return { tab: "kesfet", html: appbarBack("Kuponlar", "#/") +
       (topTactics().length ? '<div class="section" style="margin-top:14px"><a class="banner" href="#/taktikler"><span class="b-ic">' + I.bulb + '</span><span class="b-tx"><b>Kodu indirimle birleştir</b><span>Günün en akıllı alışverişi: birlikte geçerli kampanyalar</span></span>' + I.chev + "</a></div>" : "") +
       '<p class="count" style="padding-top:14px"><b>' + codes.length + "</b> kupon kodu, " + brandsOf(codes).length + " mağazada. Kodu kopyala, mağazanın sepetindeki “indirim kodu” alanına yapıştır.</p>" +
       '<section class="section" style="margin-top:6px">' + secHead("Kod ile indirim", "Favori mağazaların en üstte, sonra bitişi en yakın olan") +
@@ -943,7 +983,7 @@
     return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
-  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: kelepir ürünler", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
     const { parts, params } = parse(location.hash);
@@ -956,6 +996,7 @@
       case "urun": r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; break;
       case "magazalar": r = scrStores(params); break;
       case "kuponlar": r = scrCoupons(); break;
+      case "dipbu": r = scrFinds(params); break;
       case "taktikler": r = scrTactics(); break;
       case "taktik": r = scrTactic(parts[1]); break;
       case "marka": r = scrBrand(parts[1], params); if (BRANDS[parts[1]]) title = BRANDS[parts[1]].name + " indirimleri ve kampanyaları"; break;
