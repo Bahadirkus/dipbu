@@ -535,7 +535,7 @@
   }
 
   function footerLinks() {
-    return '<div class="foot-brand"><img src="assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Fiyatın dibi bu.</span></div><nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
+    return '<div class="foot-brand"><img src="assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Dipbu\'da buldum.</span></div><nav class="foot-social" aria-label="Sosyal medya"><a href="https://www.instagram.com/dipbu.app/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@dipbu.app" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/dipbuapp" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/profile.php?id=61597221013801" target="_blank" rel="noopener">Facebook</a></nav><nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
   }
 
   /* ================= Ekranlar ================= */

@@ -375,6 +375,8 @@ body.sheet-open{overflow:hidden}
 .legal a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .foot-brand{display:flex;align-items:center;gap:10px;margin:48px 16px 0;padding-top:22px;border-top:1px solid var(--line);font-family:var(--display);font-size:16px;font-weight:500;color:var(--ink-2)}
 .foot-brand img{height:24px;width:auto}
+.foot-social{display:flex;flex-wrap:wrap;gap:8px;margin:14px 16px 0}
+.foot-social a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:var(--fog);font-size:14px;font-weight:500;color:var(--ink-2)}
 .foot-links{display:flex;flex-wrap:wrap;gap:0 18px;margin:4px 16px 0}
 .foot-links a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 

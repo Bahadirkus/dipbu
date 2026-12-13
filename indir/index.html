@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dipbu'yu indir</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>
+/* Sosyal medya biyografilerindeki tek link: dipbu.app/indir
+   Uygulama mağazalara çıkınca sadece aşağıdaki iki adresi doldurmak yeterli.
+   Adres boşken herkes siteye gider. */
+var IOS_URL = "";      // örnek: https://apps.apple.com/tr/app/dipbu/id0000000000
+var ANDROID_URL = "";  // örnek: https://play.google.com/store/apps/details?id=app.dipbu
+var WEB_URL = "/";
+(function () {
+  var ua = navigator.userAgent || "";
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
+  var android = /Android/i.test(ua);
+  var to = (ios && IOS_URL) || (android && ANDROID_URL) || WEB_URL;
+  location.replace(to + (to === WEB_URL ? location.search : ""));
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/"></noscript>
+</head>
+<body><p style="font-family:system-ui,sans-serif;padding:24px"><a href="/">Dipbu'ya git</a></p></body>
+</html>
