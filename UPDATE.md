@@ -35,7 +35,7 @@ Bu dosya otomatik (zamanlanmış) güncellemenin ve elle güncellemenin kuralıd
 Her çalışmanın sonunda kısa özet: eklenen / silinen / güncellenen kampanya sayısı, okunamayan mağazalar, doğrulama sonucu, yayınlanan commit.
 
 ## Ürünler: "Dipbu'da buldum" (data/products.js)
-Kampanyalardan sonra, aynı oturumda yapılır. Amaç: üst segment mağazaların kendi indirim sayfalarından günün en kelepir ürünlerini seçmek.
+Kampanyalardan sonra, aynı oturumda yapılır. Amaç: üst segment mağazaların kendi indirim sayfalarından günün en yüksek indirimli ürünlerini seçmek.
 
 1. `data/products.js` içindeki `PRODUCT_SOURCES` adreslerini tek tek oku (WebFetch). İstenecek alanlar: ürün adı, ürünün markası, şimdiki fiyat, eski fiyat, ürün sayfasının tam adresi.
 2. **Sayfa bugün ya da dün alınmış olmalı.** WebFetch sonucu "stored copy" notunda daha eski bir tarih gösteriyorsa o mağazayı atla. Okunamayan ya da eski kalan mağazanın önceki ürünlerine dokunma (`seen` tarihi eskiyince uygulama onları kendiliğinden gizler).
@@ -56,3 +56,10 @@ Kampanyalardan sonra, aynı oturumda yapılır. Amaç: üst segment mağazaları
 - Her taktikte `proof:{ url, text, checked }` zorunludur. Her gece `url` yeniden okunur; ifade hâlâ sayfadaysa `checked` bugüne çekilir, yoksa taktik silinir. 7 günden eski kanıtlı taktik uygulamada kendiliğinden gizlenir.
 - "Varan" oranlar birbiriyle çarpılmaz, toplam oran gösterilmez (`calc.pct` en fazla bir oran içerir).
 - Mağazanın kendi sayfası bir kampanyamızla çelişiyorsa (oran, alt limit, tarih) kampanyayı sayfadaki haline getir; sayfada yoksa ve başka doğrulama da yoksa sil.
+
+## Sayfa dosyaları (her veri değişikliğinden sonra, zorunlu)
+Sitede her sayfanın kendi adresi ve kendi HTML dosyası vardır (dipbu.app/kuponlar, dipbu.app/marka/boyner, dipbu.app/urun/mont). Adreslerde `#` kullanılmaz.
+- Veri dosyaları güncellenip `node tools/validate.js` hatasız geçtikten sonra **`node tools/build-pages.js`** çalıştır. Bu komut kökteki sayfa dosyalarını, `marka/`, `urun/`, `kampanya/`, `taktik/` klasörlerini, `404.html` ve `sitemap.xml` dosyasını baştan yazar; biten kampanyaların sayfaları kendiliğinden silinir.
+- `index.html` içindeki `?v=` ve `var V` sayılarını **önce** artır, sonra build-pages çalıştır (sayfalar index.html'den kopyalanır).
+- Üretilen dosyalar elle düzenlenmez; hepsi commit'e eklenir (`git add -A`).
+- Uygulama içinde bağlantılar `#/...` biçiminde yazılmaya devam eder; site bunları kendisi gerçek adrese çevirir. Yeni bir ekran eklenirse `tools/build-pages.js` içine de sayfası eklenmelidir.

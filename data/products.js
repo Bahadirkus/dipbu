@@ -1,4 +1,4 @@
-/* Dipbu — "Dipbu'da buldum" ürün listesi (kelepir ürünler)
+/* Dipbu — "Dipbu'da buldum" ürün listesi (en yüksek indirimli ürünler)
    Her gece UPDATE.md'deki "Ürünler" bölümüne göre yenilenir. Kurallar kısaca:
    - Yalnızca mağazanın kendi indirim sayfasında GÖRÜLEN ürün, fiyat ve bağlantı yazılır; uydurma yok.
    - old > now olmalı, indirim en az %30. Mağaza başına en fazla 8 ürün (birden çok kaynak sayfası olan mağazada 12), aynı modelin renkleri tek satır.

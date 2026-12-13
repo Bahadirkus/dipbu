@@ -10,6 +10,12 @@ Canlı: https://dipbu.app/
 - PNG: `icon-192/512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`
 - `assets/og-image.png` (1200×630): WhatsApp / Instagram / X'te link önizlemesi
 
+## Adres yapısı ve SEO
+- Her sayfanın gerçek adresi var: `/kuponlar`, `/kategoriler`, `/marka/<mağaza>`, `/urun/<kategori>`, `/dipbu`, `/takvim`. `#` yalnızca iOS/Android uygulamasının içinde kullanılır.
+- `node tools/build-pages.js`: `index.html`'i şablon alıp her adres için ayrı HTML (başlık, açıklama, canonical, JavaScript'siz okunabilen özet) ve `sitemap.xml` üretir. Veri değişince yeniden çalıştırılır.
+- Arama motoruna açık: ana sayfa, kategoriler, mağazalar, kuponlar, Dipbu'da buldum, takvim, her mağaza ve her ürün kategorisi. Kapalı (noindex): tek tek kampanyalar, favoriler, sana özel, arama, profil.
+- Eski `/#/...` bağlantıları açılınca gerçek adrese taşınır.
+
 ## Otomatik güncelleme
 - Kurallar: `UPDATE.md`. Doğrulama: `node tools/validate.js` (hata varsa yayınlanmaz).
 - Sıklık: `SITE.updateEveryDays` (1–7) ve zamanlanmış görevin takvimi birlikte değiştirilir.

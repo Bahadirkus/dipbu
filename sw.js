@@ -1,8 +1,8 @@
 /* Dipbu service worker
    Kural: önce ağ (her zaman en güncel kampanya), ağ yoksa son kaydedilen kopya.
    Böylece eski veri yalnızca internet olmadığında gösterilir. */
-const CACHE = "dipbu-v7";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "assets/style.css", "assets/app.js", "data/campaigns.js", "data/products.js",
+const CACHE = "dipbu-v8";
+const SHELL = ["./", "index.html", "404.html", "manifest.webmanifest", "assets/style.css", "assets/app.js", "data/campaigns.js", "data/products.js",
   "assets/logo.svg", "assets/favicon.svg", "assets/icon-192.png", "assets/fonts/outfit-latin.woff2", "assets/fonts/outfit-latin-ext.woff2"];
 
 self.addEventListener("install", e => {
@@ -18,6 +18,6 @@ self.addEventListener("fetch", e => {
     fetch(req).then(res => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === "navigate" ? caches.match("index.html") : Response.error())))
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === "navigate" ? caches.match(url.pathname === "/" ? "index.html" : "404.html") : Response.error())))
   );
 });

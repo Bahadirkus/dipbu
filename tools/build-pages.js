@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+/* Dipbu sayfa üretici
+   Her sayfanın kendi adresi ve kendi HTML dosyası olsun diye (dipbu.app/kuponlar, dipbu.app/marka/boyner …)
+   index.html'i şablon alıp sayfa başlığı, açıklaması, canonical adresi ve JavaScript'siz okunabilen özet içerikle
+   ayrı dosyalar yazar; sitemap.xml'i de yeniler. Veri her değiştiğinde çalıştırılır:
+       node tools/build-pages.js            (bugünün tarihiyle)
+       node tools/build-pages.js 2026-12-20 (belirli bir günle)
+   Üretilen dosyalar: *.html (kök), marka/, urun/, kampanya/, taktik/, 404.html, sitemap.xml. Elle düzenlenmez. */
+"use strict";
+const fs = require("fs"), path = require("path");
+const ROOT = path.join(__dirname, "..");
+const ORIGIN = "https://dipbu.app";
+const today = process.argv[2] || new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); // İstanbul günü
+
+global.window = {};
+require(path.join(ROOT, "data", "campaigns.js"));
+require(path.join(ROOT, "data", "products.js"));
+const W = global.window;
+const BRANDS = W.BRANDS, PRODUCTS = W.PRODUCTS, PGROUPS = W.PRODUCT_GROUPS || [], DEALS = W.DEALS || [], TACTICS = W.TACTICS || [];
+const PMAP = Object.fromEntries(PRODUCTS.map(p => [p.k, p]));
+
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const fDay = iso => { const [y, m, d] = iso.split("-").map(Number); return d + " " + MONTHS[m - 1] + " " + y; };
+const tl = n => Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " TL";
+function keyOf(c) {   // assets/app.js içindeki keyOf ile aynı olmalı
+  let h = 0; const s = c.brand + "|" + c.title;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return c.brand + "-" + (h >>> 0).toString(36);
+}
+const live = W.CAMPAIGNS.filter(c => BRANDS[c.brand] && (!c.end || c.end >= today)).map(c => Object.assign({}, c, { key: keyOf(c), b: BRANDS[c.brand] }));
+const started = c => !c.start || c.start <= today;
+const when = c => !started(c) ? fDay(c.start) + " tarihinde başlıyor" : c.end ? "son gün " + fDay(c.end) : "bitiş tarihi açıklanmamış";
+const byBrand = {}; live.forEach(c => (byBrand[c.brand] = byBrand[c.brand] || []).push(c));
+const brandIds = Object.keys(BRANDS).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+const nStores = brandIds.length, nLive = live.length;
+const deals = DEALS.filter(x => BRANDS[x.s] && x.old > x.now && x.u).map(x => Object.assign({ pct: Math.round((1 - x.now / x.old) * 100) }, x)).sort((a, b) => b.pct - a.pct);
+
+const cLine = c => "<li><a href=\"/marka/" + c.brand + "\">" + esc(c.b.name) + "</a>: " + esc(c.title) + (c.code ? " Kod: <b>" + esc(c.code) + "</b>." : "") + " (" + esc(when(c)) + ")</li>";
+const ul = (items, max) => items.length ? "<ul>" + items.slice(0, max || 400).join("") + "</ul>" : "<p>Şu anda listelenecek kayıt yok.</p>";
+const NAV = '<p><a href="/">Ana sayfa</a> · <a href="/kategoriler">Kategoriler</a> · <a href="/magazalar">Mağazalar</a> · <a href="/kuponlar">İndirim kodları</a> · <a href="/dipbu">Dipbu\'da buldum</a> · <a href="/takvim">İndirim takvimi</a> · <a href="/hakkinda">Hakkımızda</a></p>';
+const crumbsLd = list => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x[0], item: ORIGIN + x[1] })) });
+
+/* ---------- sayfalar ---------- */
+const pages = [];
+const add = p => pages.push(p);
+const HOME_T = "Giyim, ayakkabı ve takı indirimleri tek yerde";
+const HOME_D = nStores + " giyim, ayakkabı, spor, tesettür, takı ve kozmetik mağazasının güncel kampanyaları. Ne almak istediğini seç; nerede indirimde olduğunu, ne zaman bittiğini ve kartına özel fırsatları gör.";
+
+add({ url: "/", file: "index.html", title: HOME_T, desc: HOME_D, index: true, prio: "1.0",
+  ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Dipbu", url: ORIGIN + "/", inLanguage: "tr" }],
+  body: "<h1>" + HOME_T + "</h1><p>" + esc(HOME_D) + "</p>" + NAV +
+    "<h2>Mağazalar</h2>" + ul(brandIds.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + " indirimleri</a> (" + (byBrand[k] || []).length + " kampanya)</li>")) +
+    "<h2>Kategoriler</h2>" + ul(PRODUCTS.map(p => '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a></li>")) });
+
+add({ url: "/kategoriler", title: "Kategoriler", index: true, prio: "0.8",
+  desc: "Mont, bot, triko, takı, parfüm ve diğer " + PRODUCTS.length + " ürün kategorisinde hangi mağazada indirim olduğunu gör.",
+  body: "<h1>Kategoriler</h1>" + NAV + PGROUPS.map(g => "<h2>" + esc(g.name) + "</h2>" + ul(PRODUCTS.filter(p => p.g === g.k).map(p =>
+    '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a> (" + live.filter(c => (c.prod || []).includes(p.k)).length + " kampanya)</li>"))).join("") });
+
+add({ url: "/magazalar", title: "Mağazalar", index: true, prio: "0.8",
+  desc: nStores + " mağazanın güncel indirim, kupon ve kart kampanyaları. Mağazanı seç, geçerli kampanyaları ve bitiş tarihlerini gör.",
+  body: "<h1>Mağazalar</h1>" + NAV + ul(brandIds.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + "</a> (" + (byBrand[k] || []).length + " kampanya)</li>")) });
+
+const coupons = live.filter(c => c.code && started(c));
+add({ url: "/kuponlar", title: "İndirim kodları ve kuponlar", index: true, prio: "0.9",
+  desc: "Giyim, ayakkabı ve kozmetik mağazalarında bugün geçerli " + coupons.length + " indirim kodu. Kodu kopyala, mağazada sepette uygula.",
+  body: "<h1>İndirim kodları ve kuponlar</h1>" + NAV + ul(coupons.map(cLine)) });
+
+add({ url: "/dipbu", title: "Dipbu'da buldum: en yüksek indirimli ürünler", index: true, prio: "0.9",
+  desc: new Set(deals.map(x => x.s)).size + " mağazanın indirim sayfalarından seçilmiş " + deals.length + " ürün. En yüksek indirim en üstte; ürün mağazanın kendi sitesinde açılır.",
+  body: "<h1>Dipbu'da buldum</h1><p>Mağazaların kendi indirim sayfalarından seçilmiş, en yüksek indirimli ürünler. Fiyatlar " + fDay(W.PRODUCTS_UPDATED || today) + " tarihinde mağaza sitesinde görüldü.</p>" + NAV +
+    ul(deals.map(x => '<li><a href="' + esc(x.u) + '" rel="nofollow noopener">' + esc(x.b) + " " + esc(x.n) + "</a>: " + tl(x.now) + " (önceki fiyat " + tl(x.old) + ", %" + x.pct + " indirim)</li>")) });
+
+const soon = live.filter(c => !started(c)).sort((a, b) => a.start.localeCompare(b.start));
+const ending = live.filter(c => started(c) && c.end).sort((a, b) => a.end.localeCompare(b.end));
+add({ url: "/takvim", title: "İndirim takvimi", index: true, prio: "0.7",
+  desc: "Önümüzdeki günlerde başlayacak ve bitecek indirimler: hangi mağazada kampanya ne zaman başlıyor, ne zaman bitiyor.",
+  body: "<h1>İndirim takvimi</h1>" + NAV + "<h2>Yakında başlayacak</h2>" + ul(soon.map(cLine)) + "<h2>İlk bitecek kampanyalar</h2>" + ul(ending.map(cLine), 60) });
+
+add({ url: "/kampanyalar", title: "Tüm kampanyalar", index: true, prio: "0.7",
+  desc: nStores + " mağazada bugün geçerli " + nLive + " kampanya: indirimler, kupon kodları, kart ve operatör avantajları.",
+  body: "<h1>Tüm kampanyalar</h1>" + NAV + ul(live.slice().sort((a, b) => (b.pct || 0) - (a.pct || 0)).map(cLine), 150) });
+
+PRODUCTS.forEach(p => {
+  const list = live.filter(c => (c.prod || []).includes(p.k));
+  const stores = new Set(list.map(c => c.brand)).size;
+  add({ url: "/urun/" + p.k, title: p.name + " indirimleri", index: true, prio: "0.8",
+    desc: p.name + " için bugün " + stores + " mağazada " + list.length + " kampanya var. Bitiş tarihlerini ve kupon kodlarını karşılaştır.",
+    ld: [crumbsLd([["Dipbu", "/"], ["Kategoriler", "/kategoriler"], [p.name, "/urun/" + p.k]])],
+    body: "<h1>" + esc(p.name) + " indirimleri</h1>" + NAV + ul(list.map(cLine)) +
+      (deals.some(x => x.p === p.k) ? "<h2>Dipbu'da buldum</h2>" + ul(deals.filter(x => x.p === p.k).map(x => '<li><a href="' + esc(x.u) + '" rel="nofollow noopener">' + esc(x.b) + " " + esc(x.n) + "</a>: " + tl(x.now) + " (önceki fiyat " + tl(x.old) + ")</li>")) : "") });
+});
+
+brandIds.forEach(k => {
+  const b = BRANDS[k], list = (byBrand[k] || []).slice().sort((a, c) => (c.pct || 0) - (a.pct || 0));
+  const codes = list.filter(c => c.code).length;
+  add({ url: "/marka/" + k, title: b.name + " indirimleri ve kampanyaları", index: true, prio: "0.8",
+    desc: b.name + " için bugün geçerli " + list.length + " kampanya" + (codes ? " ve " + codes + " indirim kodu" : "") + ". Bitiş tarihleri, kupon kodları, kart ve operatör avantajları.",
+    ld: [crumbsLd([["Dipbu", "/"], ["Mağazalar", "/magazalar"], [b.name, "/marka/" + k]])],
+    body: "<h1>" + esc(b.name) + " indirimleri ve kampanyaları</h1>" + NAV + ul(list.map(c => "<li>" + esc(c.title) + (c.code ? " Kod: <b>" + esc(c.code) + "</b>." : "") + " (" + esc(when(c)) + ")</li>")) +
+      '<p>Mağazanın sitesi: <a href="' + esc(b.url) + '" rel="nofollow noopener">' + esc(b.url.replace(/^https?:\/\/(www\.)?/, "")) + "</a></p>" });
+});
+
+// Tek tek kampanyalar: paylaşılan bağlantılar açılsın diye üretilir; kısa ömürlü oldukları için arama motoruna kapalıdır
+live.forEach(c => add({ url: "/kampanya/" + c.key, title: c.b.name + ": " + c.badge, index: false,
+  desc: c.b.name + ": " + c.title + " (" + when(c) + ").",
+  body: "<h1>" + esc(c.b.name) + ": " + esc(c.title) + "</h1><p>" + esc(when(c)) + (c.code ? ". Kod: <b>" + esc(c.code) + "</b>" : "") + '.</p><p><a href="/marka/' + c.brand + '">' + esc(c.b.name) + " kampanyalarının tümü</a></p>" + NAV }));
+
+TACTICS.forEach(t => add({ url: "/taktik/" + t.id, title: "Akıllı alışveriş", index: false, desc: HOME_D, body: "<h1>" + esc(t.title) + "</h1>" + NAV }));
+
+add({ url: "/hakkinda", title: "Hakkımızda", index: true, prio: "0.3", desc: "Dipbu nedir, veriler nereden gelir, nasıl para kazanır: mağaza kampanyalarını tek yerde toplayan bağımsız rehber.",
+  body: "<h1>Hakkımızda</h1><p>Dipbu; giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmaz; bağlantılar mağazanın kendi sitesine götürür.</p>" + NAV });
+add({ url: "/kosullar", title: "Kullanım koşulları", index: true, prio: "0.2", desc: "Dipbu kullanım koşulları: kampanya bilgileri bilgilendirme amaçlıdır; fiyat, stok ve koşullarda son söz mağazanındır.",
+  body: "<h1>Kullanım koşulları</h1><p>Dipbu'daki kampanya bilgileri bilgilendirme amaçlıdır. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" + NAV });
+[["/taktikler", "Günün en akıllı alışverişi"], ["/sana-ozel", "Sana özel"], ["/favoriler", "Favoriler"], ["/ara", "Ara"], ["/profil", "Profilim"], ["/hosgeldin", HOME_T]]
+  .forEach(([url, title]) => add({ url, title, index: false, desc: HOME_D, body: "<h1>" + esc(title) + "</h1>" + NAV }));
+
+/* ---------- yazım ---------- */
+const tplPath = path.join(ROOT, "index.html");
+let tpl = fs.readFileSync(tplPath, "utf8");
+const between = (s, a, b, v) => { const i = s.indexOf(a), j = s.indexOf(b); if (i < 0 || j < i) throw new Error("index.html içinde işaret yok: " + a); return s.slice(0, i + a.length) + v + s.slice(j); };
+const setTag = (s, re, v) => { if (!re.test(s)) throw new Error("index.html içinde bulunamadı: " + re); return s.replace(re, v); };
+const ldTags = p => (p.ld || []).map(x => '<script type="application/ld+json">' + JSON.stringify(x).replace(/</g, "\\u003c") + "</script>").join("");
+const seoBlock = p => '<div class="seo">' + p.body + "</div>";
+
+// 1) Ana sayfa: yalnızca özet içerik, açıklama ve yapısal veri yenilenir (adresler # ile kalır; uygulama paketi de bu dosyayı kullanır)
+const home = pages[0];
+tpl = between(tpl, "<!--seo-->", "<!--/seo-->", seoBlock(home));
+tpl = between(tpl, "<!--ld-->", "<!--/ld-->", ldTags(home));
+tpl = setTag(tpl, /<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(home.desc) + '">');
+fs.writeFileSync(tplPath, tpl);
+
+// 2) Diğer sayfalar
+["marka", "urun", "kampanya", "taktik"].forEach(d => fs.rmSync(path.join(ROOT, d), { recursive: true, force: true }));
+function pageHtml(p, is404) {
+  let h = tpl;
+  const full = p.title + " · Dipbu";
+  h = h.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n  <base href="/">' + (p.index ? "" : '\n  <meta name="robots" content="noindex,follow">'));
+  h = setTag(h, /<title>[^<]*<\/title>/, "<title>" + esc(full) + "</title>");
+  h = setTag(h, /<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(p.desc) + '">');
+  h = setTag(h, /\s*<link rel="canonical" href="[^"]*">/, is404 ? "" : '\n  <link rel="canonical" href="' + ORIGIN + p.url + '">');
+  h = setTag(h, /<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="' + ORIGIN + (is404 ? "/" : p.url) + '">');
+  h = setTag(h, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(full) + '">');
+  h = setTag(h, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(p.desc) + '">');
+  h = between(h, "<!--seo-->", "<!--/seo-->", seoBlock(p));
+  h = between(h, "<!--ld-->", "<!--/ld-->", ldTags(p));
+  return h.replace(/href="#\//g, 'href="/');
+}
+let n = 0;
+pages.slice(1).forEach(p => {
+  const f = path.join(ROOT, p.url.slice(1) + ".html");
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, pageHtml(p)); n++;
+});
+fs.writeFileSync(path.join(ROOT, "404.html"), pageHtml({ url: "/", title: "Sayfa bulunamadı", index: false, desc: HOME_D,
+  body: "<h1>Sayfa bulunamadı</h1><p>Aradığın sayfa kaldırılmış ya da kampanya bitmiş olabilir.</p>" + NAV }, true));
+
+// 3) Site haritası: yalnızca arama motoruna açık sayfalar
+const lastmod = W.DATA_UPDATED || today;
+const urls = pages.filter(p => p.index).map(p => "  <url><loc>" + ORIGIN + p.url + "</loc><lastmod>" + lastmod + "</lastmod><changefreq>daily</changefreq><priority>" + (p.prio || "0.5") + "</priority></url>");
+urls.push("  <url><loc>" + ORIGIN + "/gizlilik.html</loc></url>", "  <url><loc>" + ORIGIN + "/destek.html</loc></url>");
+fs.writeFileSync(path.join(ROOT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join("\n") + "\n</urlset>\n");
+
+console.log(n + " sayfa yazıldı (" + pages.filter(p => p.index).length + " arama motoruna açık), sitemap.xml: " + urls.length + " adres");

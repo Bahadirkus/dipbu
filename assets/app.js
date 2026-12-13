@@ -56,6 +56,22 @@
   // Uygulama (iOS/Android) içinde mi çalışıyoruz? Sitede bu değer false olur, davranış değişmez.
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const NP = NATIVE ? (window.Capacitor.Plugins || {}) : {};
+  /* Adresler: sitede her sayfanın gerçek adresi var (dipbu.app/kuponlar). Uygulamada ve dosyadan açılınca # kullanılır.
+     İçeride rota her iki durumda da "#/kuponlar?x=1" biçiminde tutulur; routeNow / urlOf çevirir. */
+  const PATHS = !NATIVE && /^https?:$/.test(location.protocol);
+  const STATIC_PAGES = /^\/(gizlilik|destek)(\.html)?$/;   // kendi HTML dosyası olan sayfalar: tam sayfa açılır
+  const routeNow = () => {
+    if (!PATHS) return location.hash || "#/";
+    let p = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+    if (p.length > 1) p = p.replace(/\/+$/, "");
+    return "#" + (p || "/") + location.search;
+  };
+  const urlOf = h => PATHS ? (h.slice(1) || "/") : h;
+  // Paylaşılan bağlantılar: sitede ve uygulamada gerçek adres
+  const pageUrl = h => NATIVE ? "https://dipbu.app" + (h.slice(1) || "/") : PATHS ? location.origin + (h.slice(1) || "/") : location.href.split("#")[0] + h;
+  // Eski "#/..." bağlantıları gerçek adrese taşınır
+  if (PATHS && /^#\//.test(location.hash)) { try { history.replaceState(null, "", location.hash.slice(1) || "/"); } catch (e) {} }
+  if (PATHS && "scrollRestoration" in history) history.scrollRestoration = "manual";
   const LS_KEYS = ["ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent"];
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -368,7 +384,7 @@
       (nn ? ' <span class="tag new">' + nn + " yeni</span>" : "") + '</span><br><span class="s-sub">' + (n ? "<b>" + n + "</b> mağazada indirim" + (d ? ", " + d + " doğrudan" : "") : "Şu an kampanya yok") + "</span></span></a>" +
       '<button class="star-btn bell on" data-watch="' + k + '" aria-pressed="true" aria-label="' + esc(p.name) + ' takibini bırak">' + I.bell + "</button></div>";
   }
-  /* ===== Dipbu'da buldum: mağazaların indirim sayfalarından seçilmiş kelepir ürünler ===== */
+  /* ===== Dipbu'da buldum: mağazaların indirim sayfalarından seçilmiş, en yüksek indirimli ürünler ===== */
   // Yalnızca yakın zamanda mağazada görülen ürünler gösterilir; eski tarihli fiyat yanıltmasın diye kendiliğinden gizlenir.
   function finds(cat) {
     const t0 = today0();
@@ -388,9 +404,9 @@
       '<span class="pct fig">' + fig("%" + x.pct) + '</span></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       '<span class="p-price"><s>' + tl(x.old) + "</s> <b>" + tl(x.now) + "</b></span></a>";
   }
-  // Doğrulanmış birleşik öneri yoksa ana sayfadaki büyük alan günün en kelepir ürününü gösterir
+  // Doğrulanmış birleşik öneri yoksa ana sayfadaki büyük alan günün en yüksek indirimli ürününü gösterir
   function findHero(x) {
-    return '<a class="hero" ' + findAttrs(x) + '><span class="hero-k">Dipbu\'da buldum: günün kelepiri</span>' +
+    return '<a class="hero" ' + findAttrs(x) + '><span class="hero-k">Dipbu\'da buldum: günün fırsatı</span>' +
       '<span class="hero-top"><span class="hero-fig fig">' + fig("%" + x.pct) + '</span><span class="hero-x"><s>' + tl(x.old) + "</s><b>" + tl(x.now) + "</b></span></span>" +
       '<span class="hero-b">' + logoOpen(x.s, " sm") + "</span><b>" + esc(x.b) + '</b></span><span class="hero-t">' + esc(x.n) + "</span></a>";
   }
@@ -487,7 +503,7 @@
         '<a class="sec-link hero-more" href="#/taktikler">Nasıl seçiyoruz?</a></section>'
         : findsMixed(1).length ? '<section class="section hero-sec">' + findHero(findsMixed(1)[0]) + "</section>" : "") +
       quick +
-      (findsMixed(1).length ? '<section class="section" style="margin-top:26px">' + secHead("Dipbu'da buldum", "Bugünün en kelepir ürünleri", "#/dipbu", "Tümü") + '<div class="rail">' + findsMixed(10).map(findCard).join("") + "</div></section>" : "") +
+      (findsMixed(1).length ? '<section class="section" style="margin-top:26px">' + secHead("Dipbu'da buldum", "Bugünün en yüksek indirimli ürünleri", "#/dipbu", "Tümü") + '<div class="rail">' + findsMixed(10).map(findCard).join("") + "</div></section>" : "") +
       (watchList.length ? '<section class="section" style="margin-top:12px">' + secHead("Takip ettiklerin", "Her açışta önce bunlar", "#/favoriler?s=urun", "Düzenle") + '<div class="list">' + watchList.map(watchRow).join("") + "</div></section>" : "") +
       '<section class="section" style="margin-top:' + (watchList.length ? "26px" : "6px") + '"><div class="tiles">' + tiles + "</div></section>" +
       (!watchList.length && !load("ir-hint", false) ? '<div class="hint"><span class="b-ic">' + I.bell + '</span><span class="b-tx"><b>Aradığın ürünü takip et</b><span>Bir kategoriyi açıp “Takip et”e dokun; her girişte en üstte, yenileriyle birlikte görünsün.</span></span><button class="hint-x" data-hide-hint aria-label="İpucunu kapat">' + I.x + '</button></div>' : "") +
@@ -839,7 +855,7 @@
     const others = ITEMS.filter(x => x.brand === c.brand && x.key !== c.key && vis(x)).length;
     const aff = c.aff || b.aff;
     const toSale = !aff && !c.code && c.type === "indirim" && (c.prod || []).includes("genel") && c.channel !== "magaza" && isLive(c) && !!saleUrl(c.brand);
-    const report = SITE.email ? ' <a href="mailto:' + esc(SITE.email) + "?subject=" + encodeURIComponent("Hata bildirimi: " + b.name) + "&body=" + encodeURIComponent(c.title + "\n" + siteUrl() + "#/kampanya/" + c.key + "\n\nSorun: ") + '">Hata bildir</a>' : "";
+    const report = SITE.email ? ' <a href="mailto:' + esc(SITE.email) + "?subject=" + encodeURIComponent("Hata bildirimi: " + b.name) + "&body=" + encodeURIComponent(c.title + "\n" + pageUrl("#/kampanya/" + c.key) + "\n\nSorun: ") + '">Hata bildir</a>' : "";
     return { noTab: true, html: appbarBack(b.name, "#/marka/" + c.brand, '<button class="icon-btn" data-share="' + c.key + '" aria-label="Paylaş">' + I.share + "</button>") +
       '<div class="dt"><a class="dt-head" href="#/marka/' + c.brand + '">' + logoOpen(c.brand, " lg") + '</span><span><span class="h-nm">' + esc(b.name) + '</span><br><span class="h-sub">' + TYPE[c.type] + "</span></span></a>" +
       '<div class="dt-badge fig">' + fig(c.badge) + '</div><h2 class="dt-title">' + esc(c.title) + "</h2></div>" +
@@ -922,7 +938,7 @@
   const icsLocal = (d, h, m) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "T" + p2(h) + p2(m) + "00";
   const icsEsc = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
   function icsFor(c, r) {
-    const url = siteUrl() + "#/kampanya/" + c.key, n = new Date();
+    const url = pageUrl("#/kampanya/" + c.key), n = new Date();
     const stamp = n.getUTCFullYear() + p2(n.getUTCMonth() + 1) + p2(n.getUTCDate()) + "T" + p2(n.getUTCHours()) + p2(n.getUTCMinutes()) + p2(n.getUTCSeconds()) + "Z";
     return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Dipbu//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
       "UID:" + c.key + "-" + isoDay(r.date) + "@dipbu", "DTSTAMP:" + stamp,
@@ -931,7 +947,7 @@
       "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(r.title), "TRIGGER:-PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   }
   function gcalFor(c, r) {
-    const url = siteUrl() + "#/kampanya/" + c.key;
+    const url = pageUrl("#/kampanya/" + c.key);
     return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(r.title + " · " + c.badge) +
       "&dates=" + icsLocal(r.date, r.hour, 0) + "/" + icsLocal(r.date, r.hour, 30) + "&ctz=Europe/Istanbul&details=" + encodeURIComponent(c.title + "\n" + url);
   }
@@ -981,9 +997,9 @@
   }
 
   /* ================= Yönlendirme, geri tuşu, kaydırma konumu ================= */
-  const stack = [location.hash || "#/"];
+  const stack = [routeNow()];
   const scrollPos = {};
-  let current = location.hash || "#/";
+  let current = routeNow();
 
   function parse(h) {
     const raw = (h || "#/").replace(/^#/, "") || "/";
@@ -991,11 +1007,11 @@
     return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
-  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: kelepir ürünler", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
-    const { parts, params } = parse(location.hash);
-    if (!onboarded && !parts.length) { history.replaceState(null, "", "#/hosgeldin"); return render(opts); }
+    const { parts, params } = parse(routeNow());
+    if (!onboarded && !parts.length) { history.replaceState(null, "", urlOf("#/hosgeldin")); return render(opts); }
     let r, title = "";
     switch (parts[0]) {
       case undefined: r = scrHome(); break;
@@ -1035,9 +1051,9 @@
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
   }
 
-  window.addEventListener("hashchange", () => {
+  function onRoute() {
     closeSheet(true);
-    const h = location.hash || "#/";
+    const h = routeNow();
     scrollPos[current] = window.scrollY;
     let back = false;
     if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; } else stack.push(h);
@@ -1045,11 +1061,21 @@
     current = h;
     if (h.startsWith("#/hosgeldin")) { welcomeStep = 1; tmpPerks = null; }
     render({ scroll: back && scrollPos[h] != null ? scrollPos[h] : 0 });
-  });
+  }
+  window.addEventListener(PATHS ? "popstate" : "hashchange", onRoute);
+  function go(h) {            // yeni sayfaya git (geçmişe eklenir)
+    if (!PATHS) { location.hash = h; return; }
+    if (routeNow() === h) return;
+    history.pushState(null, "", urlOf(h)); onRoute();
+  }
+  function goReplace(h) {     // geçmişe eklemeden git
+    if (!PATHS) { location.replace(h); return; }
+    history.replaceState(null, "", urlOf(h)); onRoute();
+  }
 
   function goBack(parent) {
     if (stack.length > 1) history.back();
-    else { stack.length = 0; location.hash = parent || "#/"; }
+    else { stack.length = 0; go(parent || "#/"); }
   }
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
@@ -1069,7 +1095,7 @@
     if (d.remind) { const c = BYKEY[d.remind]; if (c) remindSheet(c); return; }
     if (d.notify) { const c = BYKEY[d.notify], r = c && remindInfo(c); if (r) nativeRemind(c, r); closeSheet(); return; }
     if (d.back !== undefined) { goBack(d.back); return; }
-    if (d.go) { location.hash = d.go; return; }
+    if (d.go) { go(d.go); return; }
     if (d.step) { welcomeStep = Number(d.step); window.scrollTo(0, 0); soft(); return; }
     if (d.consent) {
       save("ir-consent", d.consent); const cb = document.getElementById("consent"); if (cb) cb.remove();
@@ -1103,7 +1129,7 @@
       const k = d.perk, on = !userPerks.has(k);
       on ? userPerks.add(k) : userPerks.delete(k); save("ir-perks", [...userPerks]);
       toast(PERKS[k].name + (on ? " eklendi" : " çıkarıldı"));
-      if (location.hash.includes("goster=" + k) && on) { history.replaceState(null, "", "#/sana-ozel"); stack[stack.length - 1] = "#/sana-ozel"; current = "#/sana-ozel"; }
+      if (routeNow().includes("goster=" + k) && on) { history.replaceState(null, "", urlOf("#/sana-ozel")); stack[stack.length - 1] = "#/sana-ozel"; current = "#/sana-ozel"; }
       soft(); return;
     }
     if (d.tperk) {
@@ -1117,7 +1143,7 @@
     if (d.finish) {
       if (d.finish === "save" && tmpPerks) { userPerks = tmpPerks; save("ir-perks", [...userPerks]); }
       tmpPerks = null; onboarded = true; save("ir-onb", true);
-      welcomeStep = 1; stack.length = 0; location.replace("#/");
+      welcomeStep = 1; stack.length = 0; goReplace("#/");
       return;
     }
     if (d.setGender) { gender = d.setGender; save("ir-gender", gender); toast("Listeler: " + GENDER_LABEL[gender] + " için"); soft(); return; }
@@ -1130,7 +1156,7 @@
       if (!t.dataset.armed) { t.dataset.armed = "1"; lbl.textContent = "Emin misin? Silmek için tekrar dokun"; return; }
       LS_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
       favs = new Set(); saved = new Set(); watch = new Set(); gender = "all"; userPerks = new Set(); onboarded = false; recent = []; seen = null; trackSeen();
-      stack.length = 0; location.replace("#/hosgeldin"); return;
+      stack.length = 0; goReplace("#/hosgeldin"); return;
     }
   });
 
@@ -1143,8 +1169,8 @@
     const t = e.target;
     if (t.matches("[data-gender-select]")) { gender = t.value; save("ir-gender", gender); soft(); }
     if (t.matches("[data-sort-select]")) {
-      const { params } = parse(location.hash); params.s = t.value;
-      history.replaceState(null, "", "#/kampanyalar?" + new URLSearchParams(params).toString()); stack[stack.length - 1] = location.hash; current = location.hash; soft();
+      const { params } = parse(routeNow()); params.s = t.value;
+      history.replaceState(null, "", urlOf("#/kampanyalar?" + new URLSearchParams(params).toString())); stack[stack.length - 1] = routeNow(); current = routeNow(); soft();
     }
   });
 
@@ -1153,7 +1179,7 @@
     const el = document.getElementById("q"); if (!el) return;
     const v = el.value;
     const h = "#/ara" + (v ? "?q=" + encodeURIComponent(v) : "");
-    history.replaceState(null, "", h); stack[stack.length - 1] = h; current = h;
+    history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h;
     refresh();
     document.getElementById("results").innerHTML = searchResults(v);
     const cb = document.querySelector("[data-clear-q]"); if (cb) cb.hidden = !v;
@@ -1176,7 +1202,6 @@
     else fallback();
     function fallback() { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (er) {} ta.remove(); cb(); }
   }
-  const siteUrl = () => NATIVE ? "https://dipbu.app/" : location.href.split("#")[0];
   function share(title, text, url) {
     if (NATIVE && NP.Share) { NP.Share.share({ title, text, url, dialogTitle: "Paylaş" }).catch(() => {}); return; }
     if (navigator.share) { navigator.share({ title, text, url }).catch(() => {}); return; }
@@ -1186,14 +1211,14 @@
     if (!c) return;
     const w = whenText(c).t;
     track("share", { content_type: "campaign", item_id: c.key });
-    share(c.b.name + " · " + c.badge, c.b.name + ": " + c.title + " (" + w + ") · Dipbu'da gördüm", siteUrl() + "#/kampanya/" + c.key);
+    share(c.b.name + " · " + c.badge, c.b.name + ": " + c.title + " (" + w + ") · Dipbu'da gördüm", pageUrl("#/kampanya/" + c.key));
   }
   function shareList() {
     const l = [...saved].map(k => BYKEY[k]).filter(c => c && c.st.kind !== "expired").sort(byEnd);
     if (!l.length) return;
     const text = "İndirim listem:\n" + l.map(c => "• " + c.b.name + " — " + c.badge + " — " + whenText(c).t).join("\n");
     track("share", { content_type: "list" });
-    share("Dipbu · indirim listem", text, siteUrl());
+    share("Dipbu · indirim listem", text, pageUrl("#/"));
   }
 
   let toastT;
@@ -1221,7 +1246,7 @@
     // Bildirime dokununca ilgili kampanyayı aç
     if (NP.LocalNotifications) NP.LocalNotifications.addListener("localNotificationActionPerformed", a => {
       const k = a && a.notification && a.notification.extra && a.notification.extra.key;
-      if (k && BYKEY[k]) location.hash = "#/kampanya/" + k;
+      if (k && BYKEY[k]) go("#/kampanya/" + k);
     });
     // Mağaza bağlantıları uygulama içi tarayıcıda açılır (Bitti ile Dipbu'ya dönülür)
     document.addEventListener("click", e => {
@@ -1230,6 +1255,31 @@
       e.preventDefault();
       if (NP.Browser) NP.Browser.open({ url: a.href }).catch(() => window.open(a.href, "_blank"));
       else window.open(a.href, "_blank");
+    });
+  }
+
+  if (PATHS) {
+    const fixLinks = root => { if (root.querySelectorAll) root.querySelectorAll('a[href^="#/"]').forEach(a => a.setAttribute("href", a.getAttribute("href").slice(1))); };
+    fixLinks(document);
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      if (n.matches('a[href^="#/"]')) n.setAttribute("href", n.getAttribute("href").slice(1));
+      fixLinks(n);
+    }))).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("click", e => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest("a[href]");
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      const raw = a.getAttribute("href");
+      let h;
+      if (raw.startsWith("#/")) h = raw;
+      else if (raw.startsWith("#")) return;
+      else {
+        let u; try { u = new URL(a.href, location.href); } catch (er) { return; }
+        if (u.origin !== location.origin || STATIC_PAGES.test(u.pathname) || /\.[a-z0-9]+$/i.test(u.pathname)) return;
+        h = "#" + u.pathname + u.search;
+      }
+      e.preventDefault(); go(h);
     });
   }
 
@@ -1243,7 +1293,7 @@
     const a = document.activeElement;
     if (a && (a.tagName === "INPUT" || a.tagName === "SELECT")) return;
     if (document.getElementById("sheet")) return;
-    if (/^#\/(hosgeldin|ara)/.test(location.hash)) return;
+    if (/^#\/(hosgeldin|ara)/.test(routeNow())) return;
     soft();
   }, 60000);
 })();
