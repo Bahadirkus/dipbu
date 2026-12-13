@@ -195,19 +195,21 @@
     all.forEach(t => { if (out.length < 3 && !out.includes(t)) out.push(t); });
     return out.sort((a, b2) => b2.total - a.total);
   }
-  const pctTxt = t => "En fazla %" + Math.round(t.total * 100);
+  const flat = t => !t.calc.pct.length && t.calc.tl;   // oran yok, sabit tutar: yüzde ve örnek sepet uydurulmaz
+  const pctTxt = t => flat(t) ? "Ek " + t.calc.tl.off.toLocaleString("tr-TR") + " TL" : "En fazla %" + Math.round(t.total * 100);
+  const exTxt = (t, v) => flat(t) ? "" : "<s>" + tl(t.calc.base) + "</s> <b>" + tl(v) + "</b>";
   const perkTag = t => t.perk ? '<span class="tag mine">' + I.check + esc(t.perk.map(p => PERKS[p] ? PERKS[p].name : p).join(", ")) + "</span>" : "";
   function tacticRow(t, i) {   // sıralı liste: 1 en iyisi; üç öneri de kaydırmadan görünür
     const w = tacticWhen(t);
     return '<a class="trow' + (i === 0 ? " best" : "") + '" href="#/taktik/' + t.id + '"><span class="rank">' + (i + 1) + '</span><span class="tr-main"><span class="tr-top"><span class="nm">' + esc(t.b.name) + "</span>" +
       (i === 0 ? '<span class="tag best">Günün en iyisi</span>' : "") + perkTag(t) + (t.code ? '<span class="tag code">Kod</span>' : "") + '</span><span class="tr-tt">' + esc(t.short) + "</span>" +
-      '<span class="tr-ex"><s>' + tl(t.calc.base) + "</s> <b>" + tl(t.price - t.back) + '</b></span><span class="d-when ' + w.cls + '">' + w.t + '</span></span><span class="tr-side"><span class="tr-pct fig">' + fig(pctTxt(t)) + "</span>" + I.chev + "</span></a>";
+      '<span class="tr-ex">' + exTxt(t, t.price - t.back) + '</span><span class="d-when ' + w.cls + '">' + w.t + '</span></span><span class="tr-side"><span class="tr-pct fig">' + fig(pctTxt(t)) + "</span>" + I.chev + "</span></a>";
   }
   // Günün 1. önerisi: sayfadaki tek büyük kırmızı alan
   function tacticHero(t, label) {
     const e = t.soonest, st = !e ? "" : e.daysLeft === 0 ? "Bugün bitiyor" : e.daysLeft === 1 ? "Yarın bitiyor" : "Son gün " + fDay(e.endDate);
     return '<a class="hero" href="#/taktik/' + t.id + '"><span class="hero-k">' + (label || "Günün en akıllı alışverişi") + "</span>" +
-      '<span class="hero-top"><span class="hero-fig fig">' + fig(pctTxt(t)) + '</span><span class="hero-x"><s>' + tl(t.calc.base) + "</s><b>" + tl(t.price - t.back) + "</b></span></span>" +
+      '<span class="hero-top"><span class="hero-fig fig">' + fig(pctTxt(t)) + '</span><span class="hero-x">' + exTxt(t, t.price - t.back).replace("</s> <b>", "</s><b>") + "</span></span>" +
       '<span class="hero-b">' + logoOpen(t.brand, " sm") + "</span><b>" + esc(t.b.name) + "</b>" + perkTag(t) + (t.code ? '<span class="tag code">Kod</span>' : "") + "</span>" +
       '<span class="hero-t">' + esc(t.short) + "</span>" + (st ? '<span class="sticker">' + st + "</span>" : "") + "</a>";
   }
@@ -221,7 +223,7 @@
     const w = tacticWhen(t);
     return '<a class="dcard tcard" href="#/taktik/' + t.id + '"><span class="top">' + logoOpen(t.brand, " sm") + '</span><span class="nm">' + esc(t.b.name) + "</span>" +
       (t.code ? '<span class="tag code">Kod</span>' : "") + '</span><span class="bd fig">' + fig(pctTxt(t)) + '</span><span class="tt">' + esc(t.short) + "</span>" +
-      '<span class="t-ex"><s>' + tl(t.calc.base) + "</s> <b>" + tl(t.price) + '</b></span><span class="d-when ' + w.cls + '">' + w.t + "</span></a>";
+      '<span class="t-ex">' + exTxt(t, t.price) + '</span><span class="d-when ' + w.cls + '">' + w.t + "</span></a>";
   }
 
   /* ================= Ölçüm (Google Analytics yalnızca izinle) ================= */
@@ -740,17 +742,17 @@
     return { noTab: true, html: appbarBack("Akıllı alışveriş", "#/taktikler") +
       '<div class="dt"><a class="dt-head" href="#/marka/' + t.brand + '">' + logoOpen(t.brand, " lg") + '</span><span><span class="h-nm">' + esc(t.b.name) + '</span><br><span class="h-sub">' + t.steps.length + " adımlık taktik</span> " + perkTag(t) + "</span></a>" +
       '<div class="dt-badge fig">' + fig(pctTxt(t)) + '</div><h2 class="dt-title">' + esc(t.title) + "</h2></div>" +
-      '<div class="calc"><div class="calc-h">Örnek hesap</div>' + (() => {
+      (flat(t) ? "" : '<div class="calc"><div class="calc-h">Örnek hesap</div>' + (() => {
         const pr = t.lines.filter(x => !x.back), bk = t.lines.find(x => x.back);
         return pr.map((x, i) => '<div class="calc-row' + (i === pr.length - 1 ? " fin" : "") + '"><span>' + esc(i === pr.length - 1 ? (pr.length > 1 ? x.l + " (ödeyeceğin)" : "Ödeyeceğin") : x.l) + "</span><b>" + tl(x.v) + "</b></div>").join("") +
           (bk ? '<div class="calc-row back"><span>' + esc(bk.l) + "</span><b>+" + tl(bk.v) + '</b></div><div class="calc-row"><span>Net maliyet</span><b>' + tl(t.price - t.back) + "</b></div>" : "");
-      })() + "</div>" +
+      })() + "</div>") +
       '<section class="section">' + secHead("Nasıl yapılır?", w.t) + '<ol class="steps">' + t.steps.map((x, i) =>
         '<li class="step"><span class="step-n">' + (i + 1) + '</span><div class="step-b"><p>' + esc(x.do) + "</p>" +
         (x.c.code ? '<div class="cp-code"><code>' + esc(x.c.code) + '</code><button class="copy-btn" data-copy="' + esc(x.c.code) + '">Kopyala</button></div>' : "") +
         '<a class="step-c" href="#/kampanya/' + x.c.key + '">' + esc(x.c.badge) + ": " + esc(x.c.title) + " (" + whenText(x.c).t + ")</a></div></li>").join("") + "</ol></section>" +
-      '<div class="why"><b>Neden birlikte geçerli?</b>' + esc(t.proof.text) + " Son kontrol: " + fDay(parseDay(t.proof.checked)) + ".</div>" +
-      '<p class="note">' + esc(t.warn) + " Hesap örnektir ve “varan” oranların en iyi durumunu gösterir; son tutarı mağazanın sepeti belirler. Kampanyalar mağaza tarafından değiştirilebilir.</p>" +
+      '<div class="why"><b>Neden birlikte geçerli?</b>' + esc(t.proof.text) + " Son kontrol: " + fDay(parseDay(t.proof.checked)) + '. <a href="' + esc(t.proof.url) + '" target="_blank" rel="noopener">Kaynağı gör</a></div>' +
+      '<p class="note">' + esc(t.warn) + (flat(t) ? "" : " Hesap örnektir ve “varan” oranların en iyi durumunu gösterir; son tutarı mağazanın sepeti belirler.") + " Kampanyalar mağaza tarafından değiştirilebilir.</p>" +
       '<div class="actionbar"><div class="actionbar-in">' + (t.code ? '<button class="btn line" data-copy="' + esc(t.code) + '">Kodu kopyala</button>' : "") +
       '<a class="btn accent" href="' + esc(outUrl(t.first)) + '" target="_blank" rel="' + relOut(aff) + '"' + (t.code ? ' data-copygo="' + esc(t.code) + '"' : "") + ' data-out="' + t.brand + '" data-ck="' + t.id + '">Mağazaya git ' + I.ext + "</a></div></div>" };
   }

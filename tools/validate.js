@@ -131,6 +131,7 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
       if (seenU.has(x.u)) err(`${id}: aynı ürün adresi iki kez`);
       seenU.add(x.u);
     }
+    if (x.img !== undefined && !urlOk(x.img)) err(`${id}: img https ile başlamalı`);
     if (!PRODS.has(x.p) || x.p === "genel") err(`${id}: geçersiz kategori "${x.p}"`);
     if (!Array.isArray(x.g) || !x.g.length || x.g.some(g => !GENS.has(g))) err(`${id}: geçersiz cinsiyet`);
     if (!isDate(x.seen)) err(`${id}: seen tarihi geçersiz`);

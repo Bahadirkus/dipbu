@@ -47,5 +47,12 @@ Kampanyalardan sonra, aynı oturumda yapılır. Amaç: üst segment mağazaları
    - Önce indirimi yüksek ve bilinen modeller; çeşitlilik için aynı kategoriden üst üste çok ürün seçme.
 4. Alanlar: `s` mağaza anahtarı, `b` ürünün markası (çok markalı mağazada Nike, Columbia gibi), `n` ad (mağaza adını ve gereksiz tekrarları at), `now`/`old` TL sayı, `u` ürün adresi, `p` kategori anahtarı (campaigns.js PRODUCTS), `g` cinsiyet dizisi (unisex ise kadin ve erkek), `seen` bugünün tarihi.
 5. `PRODUCTS_UPDATED` değerini bugüne çek. `node tools/validate.js` ürünleri de denetler; hata varsa products.js değişikliğini geri al, kampanya güncellemesini yine de gönder.
-6. Yeni mağaza eklemek: indirim sayfası ürün, iki fiyat ve ürün adresi veriyorsa `PRODUCT_SOURCES`'a ekle (mağaza BRANDS içinde olmalı). Ürün görseli kullanılmaz.
+6. Yeni mağaza eklemek: indirim sayfası ürün, iki fiyat ve ürün adresi veriyorsa `PRODUCT_SOURCES`'a ekle (mağaza BRANDS içinde olmalı).
+6b. **Görsel (`img`)**: Seçtiğin her ürünün kendi sayfasını WebFetch ile aç; fiyatı orada da doğrula (uyuşmuyorsa ürün sayfasındaki fiyatı yaz, indirim %30'un altına düşüyorsa ürünü alma) ve sayfadaki ana ürün fotoğrafının adresini (og:image ya da ana görsel) `img` alanına yaz. Adres bulunamazsa `img` yazma; uygulama mağaza logosunu gösterir. Görsel dosyası depoya kopyalanmaz, adres uydurulmaz, çok büyük (2000 pikselden geniş) görsel adresi yazılmaz. Dün yazılmış ve ürünü hâlâ listede olan `img` aynen korunabilir.
 7. Commit mesajına ekle: `, ürün: N (M mağaza)`.
+
+## Birleşik öneriler (TACTICS): kesin kural
+- Birleşim yalnızca, birlikte kullanılabildiği **mağazanın ya da kart/operatörün kendi sayfasında açıkça yazıyorsa** eklenir ("tüm indirimlere ek" gibi). Kupon sitesi, haber ya da tahmin kanıt değildir.
+- Her taktikte `proof:{ url, text, checked }` zorunludur. Her gece `url` yeniden okunur; ifade hâlâ sayfadaysa `checked` bugüne çekilir, yoksa taktik silinir. 7 günden eski kanıtlı taktik uygulamada kendiliğinden gizlenir.
+- "Varan" oranlar birbiriyle çarpılmaz, toplam oran gösterilmez (`calc.pct` en fazla bir oran içerir).
+- Mağazanın kendi sayfası bir kampanyamızla çelişiyorsa (oran, alt limit, tarih) kampanyayı sayfadaki haline getir; sayfada yoksa ve başka doğrulama da yoksa sil.
