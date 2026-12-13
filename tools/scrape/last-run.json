@@ -1,0 +1,105 @@
+{
+ "at": "2026-12-13T16:32:36.450Z",
+ "stores": [
+  {
+   "store": "pierre",
+   "ok": true,
+   "rows": 300,
+   "eligible": 1338,
+   "noDetail": 0,
+   "secs": 65,
+   "dbg": [
+    "/c/yeni-yil-kampanyasi/: 6237 ürün, 63 sayfa"
+   ]
+  },
+  {
+   "store": "uspolo",
+   "ok": true,
+   "rows": 300,
+   "eligible": 811,
+   "noDetail": 0,
+   "secs": 55,
+   "dbg": [
+    "/kasim-festivali/: 15396 ürün, 154 sayfa"
+   ]
+  },
+  {
+   "store": "mudo",
+   "ok": true,
+   "rows": 153,
+   "eligible": 153,
+   "noDetail": 0,
+   "secs": 30,
+   "dbg": [
+    "/outlet-tum-urunler: 381 ürün, 4 sayfa"
+   ]
+  },
+  {
+   "store": "gap",
+   "ok": true,
+   "rows": 260,
+   "eligible": 366,
+   "noDetail": 0,
+   "secs": 50,
+   "dbg": [
+    "/midseason/: 1261 ürün, 13 sayfa"
+   ]
+  },
+  {
+   "store": "kip",
+   "ok": true,
+   "rows": 260,
+   "eligible": 1293,
+   "noDetail": 0,
+   "secs": 4,
+   "dbg": [
+    "/collections/indirim: ilk sayfada 250 ürün"
+   ]
+  },
+  {
+   "store": "converse",
+   "ok": true,
+   "rows": 179,
+   "eligible": 464,
+   "noDetail": 0,
+   "secs": 20,
+   "dbg": [
+    "/sezon-indirimi/: 1018 ürün, 11 sayfa"
+   ]
+  },
+  {
+   "store": "intersport",
+   "ok": true,
+   "rows": 213,
+   "eligible": 559,
+   "noDetail": 0,
+   "secs": 27,
+   "dbg": [
+    "/indirimli-urunler/: 6341 ürün, 64 sayfa"
+   ]
+  },
+  {
+   "store": "superstep",
+   "ok": true,
+   "rows": 260,
+   "eligible": 724,
+   "noDetail": 0,
+   "secs": 35,
+   "dbg": [
+    "/yil-sonu-indirimi/: 1410 ürün, 15 sayfa"
+   ]
+  },
+  {
+   "store": "flormar",
+   "ok": true,
+   "rows": 21,
+   "eligible": 21,
+   "noDetail": 0,
+   "secs": 5,
+   "dbg": [
+    "/firsat-urunleri/: 84 ürün, 1 sayfa"
+   ]
+  }
+ ],
+ "okStores": 9
+}
