@@ -426,8 +426,9 @@
     return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
       '<span class="pct fig">' + fig("%" + x.pct) + '</span></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
-      '<span class="p-price"><s>' + tlx(x.old) + "</s> <b>" + tlx(x.eff) + "</b></span>" +
-      (x.eff < x.now ? '<span class="pbk">' + esc(!/[a-zçğıöşü0-9]/i.test(x.bl) ? "Sepet fiyatı" : /sepet/i.test(x.bl) ? x.bl : "Sepette " + x.bl) + ". Etiket fiyatı " + tlx(x.now) + "</span>" : "") + szRow(x, selSize) + "</a>";
+      (x.eff < x.now
+        ? '<span class="p-price"><s>' + tlx(x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
+        : '<span class="p-price"><s>' + tlx(x.old) + "</s> <b>" + tlx(x.eff) + "</b></span>") + szRow(x, selSize) + "</a>";
   }
   // Mağazada stokta görülen bedenler; seçili bedenler koyu ve önde gösterilir
   function szRow(x, sels) {
@@ -442,7 +443,7 @@
   function findHero(x) {
     return '<a class="hero" ' + findAttrs(x) + '><span class="hero-k">Dipbu\'da buldum: günün fırsatı</span>' +
       '<span class="hero-top"><span class="hero-fig fig">' + fig("%" + x.pct) + '</span><span class="hero-x"><s>' + tlx(x.old) + "</s><b>" + tlx(x.eff) + "</b></span></span>" +
-      '<span class="hero-b">' + logoOpen(x.s, " sm") + "</span><b>" + esc(x.b) + '</b></span><span class="hero-t">' + esc(x.n) + (x.eff < x.now ? " (sepet fiyatı)" : "") + "</span></a>";
+      '<span class="hero-b">' + logoOpen(x.s, " sm") + "</span><b>" + esc(x.b) + '</b></span><span class="hero-t">' + esc(x.n) + (x.eff < x.now ? " (sepette " + tlx(x.eff) + ", sitede " + tlx(x.now) + ")" : "") + "</span></a>";
   }
   /* Süzgeçler adreste tutulur: k kimin için, y yaş, u kategori, b beden, m marka (çoklu olanlar ~ ile ayrılır), i en az indirim, f en çok fiyat, s sıralama, q arama */
   const FSEP = "~", F_DISC = [50, 60, 70], F_PRICE = [500, 1000, 2500, 5000], F_SORT = [["", "Önce en yüksek indirim"], ["ucuz", "Önce en ucuz"], ["pahali", "Önce en pahalı"]];
@@ -532,7 +533,7 @@
         ? '<p class="fcount"><b>' + l.length.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length ? ", seçtiğin beden stokta" : "") + "</p>" +
           '<div class="pgrid">' + l.slice(0, shown).map(x => findCard(x, F.b)).join("") + "</div>" +
           (l.length > shown ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster (' + (l.length - shown).toLocaleString("tr-TR") + " ürün daha)</button></div>" : "") +
-          '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepet fiyatı” yazan üründe tutarı mağaza kendi sayfasında hesaplayıp verir; indirim sepette uygulanır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Yalnızca ürün sayfası okunabilen ve en az %30 indirimli ürünler listelenir. Dipbu ürün satmaz.</p>"
+          '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepette” yazan tutar, mağazanın ürün sayfasında kendi hesaplayıp gösterdiği sepet fiyatıdır; üstündeki tutar sitedeki etiket fiyatıdır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Yalnızca ürün sayfası okunabilen ve en az %30 indirimli ürünler listelenir. Dipbu ürün satmaz.</p>"
         : empty("", "Bu seçimlere uyan ürün yok", (F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + "Bir süzgeci kaldır ya da aramayı değiştir.", findsLink({ k: F.k }), "Süzgeçleri temizle"));
     return { html, total, stores: brandsOf(findsRaw().map(x => ({ brand: x.s }))).length, q: F.q };
   }
