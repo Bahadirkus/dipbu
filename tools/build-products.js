@@ -77,7 +77,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
       if (!all.length && !(r.sz || []).length) { drop.stok++; return; } // tek ebat ve stokta değil
       if (inS.length) sz = inS;
     }
-    const g = genderOf(r.gr, r.n, s); if (!g) { drop.cinsiyet++; return; }
+    const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s);   // seg: ürünün okunduğu mağaza bölümü (KADIN / ERKEK / ÇOCUK) if (!g) { drop.cinsiyet++; return; }
     const u = /^https?:/.test(r.u) ? r.u : d.origin + r.u; if (urls.has(u)) { drop.tekrar++; return; } urls.add(u);
     let img = r.img || "";
     const th = THUMB[s] !== undefined ? THUMB[s] : d.thumb;

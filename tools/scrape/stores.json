@@ -1,11 +1,11 @@
 [
-  { "store": "pierre",     "type": "akinon",  "origin": "https://www.pierrecardin.com.tr", "list": ["/c/yeni-yil-kampanyasi/"], "maxPages": 40, "capCat": 28, "capStore": 300 },
-  { "store": "uspolo",     "type": "akinon",  "origin": "https://tr.uspoloassn.com",       "list": ["/kasim-festivali/"],       "maxPages": 40, "capCat": 28, "capStore": 300 },
-  { "store": "mudo",       "type": "akinon",  "origin": "https://www.mudo.com.tr",         "list": ["/outlet-tum-urunler"] },
-  { "store": "gap",        "type": "akinon",  "origin": "https://gap.com.tr",              "list": ["/midseason/"],             "maxPages": 30 },
-  { "store": "kip",        "type": "shopify", "origin": "https://www.kip.com.tr",          "list": ["/collections/indirim"] },
-  { "store": "converse",   "type": "akinon",  "origin": "https://www.converse.com.tr",     "list": ["/sezon-indirimi/"] },
-  { "store": "intersport", "type": "akinon",  "origin": "https://www.intersport.com.tr",   "list": ["/indirimli-urunler/"] },
-  { "store": "superstep",  "type": "akinon",  "origin": "https://www.superstep.com.tr",    "list": ["/yil-sonu-indirimi/"] },
-  { "store": "flormar",    "type": "akinon",  "origin": "https://www.flormar.com.tr",      "list": ["/firsat-urunleri/"], "kozmetik": true, "capCat": 80, "capStore": 80 }
+  {"store": "pierre", "type": "akinon", "origin": "https://www.pierrecardin.com.tr", "list": ["/c/yeni-yil-kampanyasi/"], "maxPages": 20},
+  {"store": "uspolo", "type": "akinon", "origin": "https://tr.uspoloassn.com", "list": ["/kasim-festivali/"], "maxPages": 20},
+  {"store": "mudo", "type": "akinon", "origin": "https://www.mudo.com.tr", "list": ["/outlet-tum-urunler"]},
+  {"store": "gap", "type": "akinon", "origin": "https://gap.com.tr", "list": ["/midseason/"], "maxPages": 15},
+  {"store": "kip", "type": "shopify", "origin": "https://www.kip.com.tr", "list": ["/collections/indirim"]},
+  {"store": "converse", "type": "akinon", "origin": "https://www.converse.com.tr", "list": ["/sezon-indirimi/"]},
+  {"store": "intersport", "type": "akinon", "origin": "https://www.intersport.com.tr", "list": ["/indirimli-urunler/"]},
+  {"store": "superstep", "type": "akinon", "origin": "https://www.superstep.com.tr", "list": ["/yil-sonu-indirimi/"]},
+  {"store": "flormar", "type": "akinon", "origin": "https://www.flormar.com.tr", "list": ["/firsat-urunleri/"], "kozmetik": true, "capCat": 80, "capStore": 80}
 ]

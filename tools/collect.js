@@ -36,6 +36,8 @@
   let KOZ = false;
   const catOf = name => { const n = String(name || "").toLocaleLowerCase("tr"); for (const [k, re] of CATS) { if (k === "kozmetik" && !KOZ) continue; if (re.test(n)) return k; } return null; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // Cinsiyet anahtarı: c çocuk, k kadın, e erkek, u unisex ("" bilinmiyor)
+  const gKey = t => { t = String(t || "").toLocaleLowerCase("tr"); return /(çocuk|cocuk|bebek|kız|kiz|genç|junior|kids|yenidoğan)/.test(t) ? "c" : /unisex/.test(t) ? "u" : /(kadın|kadin|bayan|women)/.test(t) ? "k" : /(erkek|\bmen\b)/.test(t) ? "e" : ""; };
   async function pool(items, n, fn) {
     let i = 0;
     await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; try { await fn(items[k], k); } catch (e) { items[k].err = String(e).slice(0, 80); } await sleep(60); } }));
@@ -44,7 +46,7 @@
   function pick(rows, capCat, capStore) {
     rows.sort((a, b) => b.pct - a.pct || a.now - b.now);
     const per = {}, out = [];
-    for (const r of rows) { if (out.length >= capStore) break; const k = r.p + "|" + (r.gr || ""); per[k] = per[k] || 0; if (per[k] >= capCat) continue; per[k]++; out.push(r); }
+    for (const r of rows) { if (out.length >= capStore) break; const k = r.p + "|" + (gKey(r.gr) || gKey(r.seg)); per[k] = per[k] || 0; if (per[k] >= capCat) continue; per[k]++; out.push(r); }
     return out;
   }
   // Ağ hatasında iki kez daha dener (kısa beklemeyle)
@@ -60,13 +62,15 @@
 
   async function akinon(cfg, dbg) {
     const rows = [], seen = new Set();
-    for (const L of [].concat(cfg.list)) {
-      let page = 1, pages = 1;
-      while (page <= pages && page <= (cfg.maxPages || 10)) {
+    // Bir liste adresini indirime göre sıralı okur; satırları ekler, ilk sayfanın verisini döndürür
+    async function readList(U, maxPages, seg) {
+      let page = 1, pages = 1, first = null;
+      while (page <= pages && page <= maxPages) {
         let j;
-        try { j = await J(L + (L.includes("?") ? "&" : "?") + "format=json&page_size=100&sorter=discount&page=" + page); } catch (e) { dbg.push(L + " s" + page + ": " + e.message); break; }
+        try { j = await J(U + (U.includes("?") ? "&" : "?") + "format=json&page_size=100&sorter=discount&page=" + page); } catch (e) { dbg.push(U + " s" + page + ": " + e.message); break; }
+        if (!first) first = j;
         pages = (j.pagination && j.pagination.num_pages) || 1;
-        if (page === 1) dbg.push(L + ": " + (j.pagination ? j.pagination.total_count : "?") + " ürün, " + pages + " sayfa");
+        if (page === 1 && !seg) dbg.push(U + ": " + (j.pagination ? j.pagination.total_count : "?") + " ürün, " + pages + " sayfa");
         let low = 0;
         for (const p of j.products || []) {
           const now = +p.price, old = +p.retail_price;
@@ -79,16 +83,41 @@
           const A = p.attributes || {}, K = p.attributes_kwargs || {};
           const lab = k => (K[k] && K[k].label) || A[k] || "";
           const im = p.productimage_set && p.productimage_set[0] && p.productimage_set[0].image;
-          rows.push({ n: String(p.name).trim(), now, old, pct, u: p.absolute_url, img: im || "", p: c,
-            gr: String(lab("cinsiyet") || lab("erp_Cinsiyet") || lab("gender") || lab("integration_cinsiyet") || lab("integration_gender") || lab("filterable_gender") || ""),
+          rows.push({ n: String(p.name).trim(), now, old, pct, u: p.absolute_url, img: im || "", p: c, seg: seg || "",
+            gr: String(lab("cinsiyet") || lab("erp_Cinsiyet") || lab("gender") || lab("integration_cinsiyet") || lab("integration_gender") || lab("filterable_gender") || lab("filterable_cinsiyet") || ""),
             br: String(lab("marka") || lab("brand") || lab("integration_marka") || lab("erp_Marka") || lab("filterable_brand") || "") });
-          if (!dbg.keys) dbg.keys = Object.keys(A).filter(k => /marka|brand|cins|gender|yas|age|kategori|categ|tip|type/i.test(k)).map(k => k + "=" + String(lab(k)).slice(0, 30));
         }
         if ((j.products || []).length && low >= (j.products || []).length) break;   // indirime göre sıralı: kalanlar %30'un altında
         page++; await sleep(250);
       }
+      return first;
     }
-    const sel = pick(rows, cfg.capCat || 30, cfg.capStore || 260);
+    for (const L of [].concat(cfg.list)) {
+      const first = await readList(L, cfg.maxPages || 10, "");
+      if (!first || cfg.fill === false) continue;
+      const sep = L.includes("?") ? "&" : "?", F = first.facets || [], ch = f => (f && f.data && f.data.choices) || [];
+      // 1) Kadın / erkek / çocuk bölümleri ayrı ayrı okunur: en yüksek indirimler tek bir bölümden gelmesin
+      const segs = ch(F.find(f => f.key === "category_ids")).filter(c => gKey(c.label) && gKey(c.label) !== "u");
+      for (const c of segs) await readList(L + sep + "category_ids=" + encodeURIComponent(c.value), cfg.segPages || 5, c.label);
+      // 2) Hâlâ az ürünü olan cinsiyet + kategori birleşimleri mağazanın ürün tipi süzgeciyle tek tek aranır
+      const typeF = F.find(f => f.key !== "category_ids" && /alt_grup|product_base_type|urun_tip|product_type/i.test(f.key || "") && ch(f).length > 3);
+      if (typeF && segs.length) {
+        const cnt = {}; rows.forEach(r => { const k = (gKey(r.gr) || gKey(r.seg)) + "|" + r.p; cnt[k] = (cnt[k] || 0) + 1; });
+        // En az ürünü olan birleşimden başlanır; toplam ek arama sayısı sınırlıdır
+        const cand = [];
+        for (const c of segs) for (const t of ch(typeF)) { const p = catOf(t.label); if (p && (cnt[gKey(c.label) + "|" + p] || 0) < (cfg.fillMin || 12)) cand.push({ c, t, k: gKey(c.label) + "|" + p }); }
+        cand.sort((x, y) => (cnt[x.k] || 0) - (cnt[y.k] || 0));
+        let tried = 0;
+        for (const x of cand.slice(0, cfg.fillBudget || 60)) {
+          if ((cnt[x.k] || 0) >= (cfg.fillMin || 12)) continue;
+          tried++; const before = rows.length;
+          await readList(L + sep + "category_ids=" + encodeURIComponent(x.c.value) + "&" + (typeF.search_key || "attributes_" + typeF.key) + "=" + encodeURIComponent(x.t.value), 1, x.c.label);
+          cnt[x.k] = (cnt[x.k] || 0) + rows.length - before;
+        }
+        dbg.push("bölüm: " + segs.map(c => c.label).join("/") + "; az kalan birleşimler için " + tried + " ek arama");
+      } else if (segs.length) dbg.push("bölüm: " + segs.map(c => c.label).join("/"));
+    }
+    const sel = pick(rows, cfg.capCat || 24, cfg.capStore || 400);
     await pool(sel, 4, async r => {
       const d = await J(r.u + (r.u.includes("?") ? "&" : "?") + "format=json");
       if (d.in_stock === false) { r.out = 1; return; }
@@ -129,7 +158,7 @@
         if (P.length < 250) break; await sleep(300);
       }
     }
-    return { total: rows.length, rows: pick(rows, cfg.capCat || 30, cfg.capStore || 260) };
+    return { total: rows.length, rows: pick(rows, cfg.capCat || 30, cfg.capStore || 300) };
   }
 
   window.__dipbuCollect = async function (cfg) {
@@ -140,6 +169,7 @@
     catch (e) { return JSON.stringify({ store: cfg.store, error: String(e), dbg }); }
     // Mağazanın liste sayfasında kullandığı küçük görsel eki (ör. _size500x750_cropCenter): aynı ek ürün fotoğraflarına uygulanır
     const th = [...document.querySelectorAll("img")].map(i => (i.currentSrc || i.src || "").match(/products\/.*?(_size\d+(?:x\d+)?(?:_[A-Za-z]+\d*)*)\.(?:jpe?g|png|webp)/)).filter(Boolean).map(m => m[1]);
+    res.rows.forEach(r => { if (!r.seg) delete r.seg; });
     const out = JSON.stringify({ store: cfg.store, type: cfg.type, origin: location.origin, at: new Date().toISOString(), lists: [].concat(cfg.list), thumb: th[0] || "",
       total: res.total, n: res.rows.length, noDetail: res.rows.filter(r => !r.d).length, skip: dbg.skip || 0, keys: dbg.keys || [], dbg: dbg.slice(0, 20), secs: Math.round((Date.now() - t0) / 1000), rows: res.rows });
     return cfg.pad ? out + " ".repeat(Math.max(0, cfg.pad - out.length)) : out;

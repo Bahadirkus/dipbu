@@ -558,6 +558,7 @@ body.sheet-open{overflow:hidden}
 .fbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .fbtn.on{background:var(--ink);color:#fff}
 .fbtn b{font-family:var(--display);display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:13px}
+.fcats{padding-top:2px;padding-bottom:8px}
 .fact{padding-top:0;padding-bottom:6px}
 .chip.act{min-height:38px;padding:0 9px 0 14px;gap:5px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink);font-size:14px}
 .chip.act svg{width:15px;height:15px;stroke-width:2.6}
