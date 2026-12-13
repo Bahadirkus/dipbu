@@ -174,6 +174,8 @@
     return TACTICS_RAW.map(t => {
       const steps = t.steps.map(x => Object.assign({}, x, { c: BYKEY[keyOf({ brand: x.b, title: x.t })] }));
       if (steps.some(x => !x.c || !isLive(x.c))) return null;            // biri bittiyse taktik yok
+      // Kanıt şart: birlikte geçerli olduğu mağazanın/kartın kendi sayfasında son 7 günde doğrulanmamış birleşim gösterilmez
+      if (!t.proof || !t.proof.url || !t.proof.checked || dDiff(parseDay(t.proof.checked), today0()) > 7) return null;
       if (gender !== "all" && !t.gen.includes(gender)) return null;
       if (t.perk && !t.perk.some(p => userPerks.has(p))) return null;    // kart/üyelik taktiği yalnız sahibine
       const k = t.calc; let price = k.base; const lines = [{ l: k.baseLabel || "Etiket fiyatı", v: price }];
@@ -378,14 +380,17 @@
   }
   const findAttrs = x => 'href="' + esc(x.aff || x.u) + '" target="_blank" rel="' + relOut(x.aff) + '" data-out="' + x.s + '" data-ck="urun"';
   const viaTxt = x => norm(x.b) === norm(BRANDS[x.s].name) ? "" : '<span class="via">' + esc(BRANDS[x.s].name) + "</span>";
-  function findRow(x) {
-    return '<a class="deal prod" ' + findAttrs(x) + ">" + logoOpen(x.s, "") + '</span><span class="d-main"><span class="d-brand"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + "</span>" +
-      '<span class="d-title">' + esc(x.n) + '</span><span class="p-price"><s>' + tl(x.old) + "</s> <b>" + tl(x.now) + '</b></span></span>' +
-      '<span class="d-side"><span class="d-badge fig">' + fig("%" + x.pct) + "</span>" + I.ext.replace("<svg", '<svg class="chev ext"') + "</span></a>";
-  }
-  function findCard(x) {
-    return '<a class="dcard prod" ' + findAttrs(x) + '><span class="top">' + logoOpen(x.s, " sm") + '</span><span class="nm">' + esc(x.b) + '</span></span><span class="bd fig">' + fig("%" + x.pct) + '</span><span class="tt">' + esc(x.n) + "</span>" +
+  function findCard(x) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
+    return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
+      (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+      '<span class="pct fig">' + fig("%" + x.pct) + '</span></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       '<span class="p-price"><s>' + tl(x.old) + "</s> <b>" + tl(x.now) + "</b></span></a>";
+  }
+  // Doğrulanmış birleşik öneri yoksa ana sayfadaki büyük alan günün en kelepir ürününü gösterir
+  function findHero(x) {
+    return '<a class="hero" ' + findAttrs(x) + '><span class="hero-k">Dipbu\'da buldum: günün kelepiri</span>' +
+      '<span class="hero-top"><span class="hero-fig fig">' + fig("%" + x.pct) + '</span><span class="hero-x"><s>' + tl(x.old) + "</s><b>" + tl(x.now) + "</b></span></span>" +
+      '<span class="hero-b">' + logoOpen(x.s, " sm") + "</span><b>" + esc(x.b) + '</b></span><span class="hero-t">' + esc(x.n) + "</span></a>";
   }
   function scrFinds(params) {
     const all = finds(), cats = {};
@@ -397,7 +402,7 @@
       '<div class="hello"><h2>Dipbu\'da buldum</h2><p>' + (all.length ? brandsOf(all.map(x => ({ brand: x.s }))).length + " mağazanın indirim sayfalarından seçilmiş " + all.length + " ürün. En yüksek indirim en üstte; dokununca mağazadaki ürün sayfası açılır." : "Mağazaların indirim sayfalarından seçilmiş ürünler burada listelenir.") + "</p></div>" +
       (all.length ? '<div class="chips"><a class="chip' + (sel ? "" : " on") + '" href="#/dipbu">Tümü <span class="n">' + all.length + "</span></a>" +
         keys.map(k => '<a class="chip' + (sel === k ? " on" : "") + '" href="#/dipbu?u=' + k + '">' + esc(PMAP[k].name) + ' <span class="n">' + cats[k] + "</span></a>").join("") +
-        '<span class="divider-v"></span>' + genderSelect() + "</div>" + '<div class="list">' + l.map(findRow).join("") + "</div>" +
+        '<span class="divider-v"></span>' + genderSelect() + "</div>" + '<div class="pgrid">' + l.map(findCard).join("") + "</div>" +
         '<p class="note">Fiyatlar ' + seenD + " tarihinde mağazanın kendi sitesinde görüldü; fiyat ve stok o günden sonra değişmiş olabilir, son fiyat mağazanın sayfasındadır. Yalnızca en az %30 indirimli ürünler listelenir. Dipbu ürün satmaz.</p>"
         : empty("", "Bugün listelenecek ürün yok", (gender !== "all" ? "“" + GENDER_LABEL[gender] + "” seçili; Profil'den “Hepsi”ni seçersen daha fazla ürün görürsün. " : "") + "Liste her gün yenilenir.", "#/", "Kampanyalara göz at")) };
   }
@@ -477,7 +482,8 @@
       (dataAge() > EVERY + 1 ? '<div class="warn-box">Kampanyalar en son ' + dataDate() + " tarihinde kontrol edildi. Bazıları bitmiş olabilir; satın almadan önce mağazada doğrula.</div>" : "") +
       (tactics.length ? '<section class="section hero-sec">' + tacticHero(tactics[0]) +
         (tactics.length > 1 ? '<div class="list">' + tactics.slice(1).map((t, i) => tacticRow(t, i + 1)).join("") + "</div>" : "") +
-        '<a class="sec-link hero-more" href="#/taktikler">Nasıl seçiyoruz?</a></section>' : "") +
+        '<a class="sec-link hero-more" href="#/taktikler">Nasıl seçiyoruz?</a></section>'
+        : findsMixed(1).length ? '<section class="section hero-sec">' + findHero(findsMixed(1)[0]) + "</section>" : "") +
       quick +
       (findsMixed(1).length ? '<section class="section" style="margin-top:26px">' + secHead("Dipbu'da buldum", "Bugünün en kelepir ürünleri", "#/dipbu", "Tümü") + '<div class="rail">' + findsMixed(10).map(findCard).join("") + "</div></section>" : "") +
       (watchList.length ? '<section class="section" style="margin-top:12px">' + secHead("Takip ettiklerin", "Her açışta önce bunlar", "#/favoriler?s=urun", "Düzenle") + '<div class="list">' + watchList.map(watchRow).join("") + "</div></section>" : "") +
@@ -522,7 +528,7 @@
     return { tab: "kategoriler", html: appbarBack(p.name, "#/kategoriler",
         '<button class="watch-btn' + (w ? " on" : "") + '" data-watch="' + k + '" aria-pressed="' + w + '">' + I.bell + "<span>" + (w ? "Takipte" : "Takip et") + "</span></button>") +
       '<div class="chips">' + timeChips(t, base, href) + '<span class="divider-v"></span>' + genderSelect() + "</div>" +
-      (finds(k).length ? '<section class="section" style="margin-top:6px">' + secHead("İndirimli ürünler", "Dokununca mağazadaki ürün sayfası açılır", "#/dipbu?u=" + k, "Tümü " + finds(k).length) + '<div class="list">' + finds(k).slice(0, 4).map(findRow).join("") + "</div></section>" : "") +
+      (finds(k).length ? '<section class="section" style="margin-top:6px">' + secHead("İndirimli ürünler", "Dokununca mağazadaki ürün sayfası açılır", "#/dipbu?u=" + k, "Tümü " + finds(k).length) + '<div class="rail">' + finds(k).slice(0, 10).map(findCard).join("") + "</div></section>" : "") +
       '<section class="section" style="margin-top:' + (finds(k).length ? "30px" : "6px") + '">' + secHead("Doğrudan " + esc(lower) + " indirimi", spec.length ? brandsOf(spec).length + " mağazada " + spec.length + " kampanya" : "") +
         (spec.length ? list(spec) : empty("🔍", "Bu filtrede doğrudan " + esc(lower) + " kampanyası yok", "Aşağıda tüm ürünlerinde indirim yapan mağazalara bak; " + esc(lower) + " de dahil olabilir.")) + "</section>" +
       (gen.length ? '<section class="section">' + secHead("Mağazanın tamamında indirim", esc(p.name) + " de dahil olabilir. Mağaza başına en iyi kampanya.") +
@@ -723,7 +729,7 @@
       '<div class="hello"><h2>Günün en akıllı alışverişi</h2><p>' + fLong(t0) + ", " + (gender !== "all" ? GENDER_LABEL[gender] + " için" : "herkes için") + "</p></div>" +
       (l.length ? '<div class="hero-sec" style="margin-top:14px">' + tacticHero(l[0], "Bugün en çok kazandıran") + (l.length > 1 ? '<div class="list">' + l.slice(1).map((t, i) => tacticRow(t, i + 1)).join("") + "</div>" : "") + "</div>" : empty("", "Bugün uygun öneri yok", "Birlikte geçerli kampanya bulunca burada göstereceğiz.")) +
       (!userPerks.size ? '<div class="section" style="margin-top:14px"><a class="banner" href="#/sana-ozel"><span class="b-ic">' + I.card + '</span><span class="b-tx"><b>Turkcell, Hopi, kart avantajını da kat</b><span>Seçersen, birlikte geçerli olanlar önerilere eklenir</span></span>' + I.chev + "</a></div>" : "") +
-      '<div class="why" style="margin-top:18px"><b>Nasıl seçiyoruz?</b>Yalnızca koşullarında birlikte geçerli olduğu açıkça yazan kampanyaları birleştiriyoruz (“ek indirim”, “tüm indirimlere ek” gibi). Birlikte kullanılıp kullanılamadığı belli olmayan kampanyaları asla birleştirmiyoruz. İçindeki bir kampanya bittiğinde taktik listeden kalkar. Sıralama örnek sepetteki toplam indirime göredir; 1. öneri en çok kazandıranıdır. Sana özel bölümünde seçtiğin kart ve üyeliklerden (Turkcell, Hopi…) yalnızca koşullarında “tüm indirimlere ek” yazanlar önerilere girer.</div>' +
+      '<div class="why" style="margin-top:18px"><b>Nasıl seçiyoruz?</b>Yalnızca mağazanın ya da kartın kendi sayfasında birlikte geçerli olduğu açıkça yazan kampanyaları birleştiriyoruz (“tüm indirimlere ek” gibi) ve bunu en geç 7 günde bir yeniden kontrol ediyoruz. “Varan” oranları birbiriyle çarpıp toplam oran göstermiyoruz. Birlikte kullanılıp kullanılamadığı belli olmayan kampanyaları asla birleştirmiyoruz. İçindeki bir kampanya bittiğinde taktik listeden kalkar. Sıralama örnek sepetteki toplam indirime göredir; 1. öneri en çok kazandıranıdır. Sana özel bölümünde seçtiğin kart ve üyeliklerden (Turkcell, Hopi…) yalnızca koşullarında “tüm indirimlere ek” yazanlar önerilere girer.</div>' +
       '<p class="note">Hesaplar örnektir ve “varan” oranların en iyi durumunu gösterir; son tutarı mağazanın sepeti belirler.</p>' };
   }
   function scrTactic(id) {
@@ -743,7 +749,7 @@
         '<li class="step"><span class="step-n">' + (i + 1) + '</span><div class="step-b"><p>' + esc(x.do) + "</p>" +
         (x.c.code ? '<div class="cp-code"><code>' + esc(x.c.code) + '</code><button class="copy-btn" data-copy="' + esc(x.c.code) + '">Kopyala</button></div>' : "") +
         '<a class="step-c" href="#/kampanya/' + x.c.key + '">' + esc(x.c.badge) + ": " + esc(x.c.title) + " (" + whenText(x.c).t + ")</a></div></li>").join("") + "</ol></section>" +
-      '<div class="why"><b>Neden birlikte geçerli?</b>' + esc(t.why) + "</div>" +
+      '<div class="why"><b>Neden birlikte geçerli?</b>' + esc(t.proof.text) + " Son kontrol: " + fDay(parseDay(t.proof.checked)) + ".</div>" +
       '<p class="note">' + esc(t.warn) + " Hesap örnektir ve “varan” oranların en iyi durumunu gösterir; son tutarı mağazanın sepeti belirler. Kampanyalar mağaza tarafından değiştirilebilir.</p>" +
       '<div class="actionbar"><div class="actionbar-in">' + (t.code ? '<button class="btn line" data-copy="' + esc(t.code) + '">Kodu kopyala</button>' : "") +
       '<a class="btn accent" href="' + esc(outUrl(t.first)) + '" target="_blank" rel="' + relOut(aff) + '"' + (t.code ? ' data-copygo="' + esc(t.code) + '"' : "") + ' data-out="' + t.brand + '" data-ck="' + t.id + '">Mağazaya git ' + I.ext + "</a></div></div>" };

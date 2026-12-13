@@ -76,6 +76,9 @@ function daysAgo(d) { return Math.round((Date.parse(today) - Date.parse(d)) / 86
 
 // --- taktikler (günün en akıllı alışverişi)
 (W.TACTICS || []).forEach(t => {
+  if (!t.proof || !urlOk(t.proof.url) || !t.proof.text || !isDate(t.proof.checked)) err(`Taktik ${t.id}: proof yok (mağazanın/kartın kendi sayfası, oradaki ifade ve kontrol tarihi şart)`);
+  else if ((Date.parse(today) - Date.parse(t.proof.checked)) / 864e5 > 7) warn(`Taktik ${t.id}: kanıt 7 günden eski, uygulamada gizlenir; yeniden doğrula`);
+  if (t.calc && Array.isArray(t.calc.pct) && t.calc.pct.length > 1) err(`Taktik ${t.id}: birden çok oran çarpılamaz ("varan" oranlarla toplam hesaplanmaz)`);
   if (!B[t.brand]) err(`Taktik ${t.id}: mağaza tanımlı değil`);
   (t.steps || []).forEach(s => {
     const c = keys.get(s.b + "|" + s.t);
@@ -134,7 +137,7 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
     else if (x.seen > today) err(`${id}: seen tarihi gelecekte`);
     per[x.s] = (per[x.s] || 0) + 1;
   });
-  Object.entries(per).forEach(([k, n]) => { if (n > 10) err(`Ürünler: ${k} için ${n} ürün var (en fazla 10)`); });
+  Object.entries(per).forEach(([k, n]) => { if (n > 12) err(`Ürünler: ${k} için ${n} ürün var (en fazla 12)`); });
   const every = (W.SITE && W.SITE.updateEveryDays) || 1;
   const fresh = D.filter(x => isDate(x.seen) && (Date.parse(today) - Date.parse(x.seen)) / 864e5 <= every + 1).length;
   if (D.length && !fresh) warn("Ürünlerin hepsi eski tarihli: uygulamada Dipbu sekmesi boş görünür");

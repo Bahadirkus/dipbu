@@ -366,12 +366,11 @@ window.CAMPAIGNS = [
   { brand:"beymen", title:"Beymen Club üyelerine 2026 Sonbahar-Kış ürünlerinde %45 indirim", badge:"%45", pct:45, type:"kart", gen:KE, prod:["genel"], channel:"online", end:"2026-12-13" },
 
   /* ===== Boyner ===== */
-  { brand:"boyner", title:"Yılın olayı indirimi: sepette %75'e varan indirim", badge:"%75'e varan", pct:75, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-14" },
   { brand:"boyner", title:"Benetton ve Pierre Cardin ayakkabılarında sepette %75 indirim", badge:"%75", pct:75, type:"indirim", gen:KE, prod:["ayakkabi"], channel:"online", end:"2026-12-20" },
   { brand:"boyner", title:"DeFacto ürünlerinde %70'e varan indirim + 900 TL ve üzeri sepete 300 TL kupon", badge:"%70 + 300 TL", pct:70, type:"kupon", code:"DEFACTO300", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-21" },
   { brand:"boyner", title:"Kozmetik ürünlerinde 2.000 TL ve üzeri alışverişe 750 TL indirim", badge:"750 TL", pct:0, type:"kupon", code:"KOZMO750", gen:KE, prod:["kozmetik"], channel:"online", end:"2026-12-22" },
   { brand:"boyner", title:"Alışverişte %10 indirim kuponu (bazı ürünler hariç)", badge:"%10", pct:10, type:"kupon", code:"AGAC10", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-27" },
-  { brand:"boyner", title:"Boyner satıcılı ürünlerde tüm indirimlere ek 200 TL indirim", badge:"Ek 200 TL", pct:0, type:"kupon", code:"BOYNERDEN200", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-14" },
+  { brand:"boyner", title:"Kupon koduyla 1.000 TL ve üzeri alışverişe 200 TL indirim", badge:"200 TL", pct:0, type:"kupon", code:"BOYNERDEN200", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-14" },
   { brand:"boyner", title:"U.S. Polo Assn. ürünlerinde sepette %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-15" },
   { brand:"boyner", title:"Converse'te %60 indirim + 3.000 TL sepete ek 400 TL", badge:"%60 + 400 TL", pct:60, type:"indirim", gen:ALL, prod:["ayakkabi"], channel:"online", end:"2026-12-19" },
   { brand:"boyner", title:"DKNY, Armani Exchange ve Guess ayakkabı ve çantalarında %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"online", end:"2026-12-18" },
@@ -504,7 +503,6 @@ window.CAMPAIGNS = [
   /* ===== Aker ===== */
   { brand:"aker", title:"Etiketin Yarısı: seçili ürünlerde %50 indirim, sepette ek %30", badge:"%50 + %30", pct:50, type:"indirim", gen:K, prod:["tesettur"], channel:"online", end:"2026-12-22" },
   { brand:"aker", title:"Eşarp ve şallarda %40 indirim", badge:"%40", pct:40, type:"indirim", gen:K, prod:["tesettur","aksesuar"], channel:"online", end:"2026-12-22" },
-  { brand:"aker", title:"%70 indirimli ürünlerde sepette ek %30 indirim", badge:"%70 + %30", pct:70, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
   { brand:"aker", title:"Giyimde 2. ve üzeri ürüne %25 indirim", badge:"2.'ye %25", pct:25, type:"indirim", gen:K, prod:["tesettur"], channel:"online", end:"2026-12-22" },
   { brand:"aker", title:"7.500 TL'ye 1.000 TL, 10.000 TL'ye 2.000 TL indirim", badge:"2.000 TL'ye varan", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
 
@@ -639,56 +637,14 @@ window.CAMPAIGNS = [
          back: fiyattan düşmeyen geri kazanım (Paracık vb.), ayrı satırda gösterilir.
    perk: varsa taktik sadece o kartı/üyeliği seçen kullanıcıya gösterilir (Sana özel seçimleri). */
 window.TACTICS = [
-  { id:"altinyildiz-festival", brand:"altinyildiz", gen:["erkek"],
-    title:"Festival indirimi + yeni yıl sepet fırsatı", short:"%60'a varan, üstüne sepette ek %50'ye varan",
-    steps:[ { b:"altinyildiz", t:"Festival indirimi: %60'a varan indirim", do:"Festival indirimindeki ürünleri seç." },
-            { b:"altinyildiz", t:"Yeni yıl sepet fırsatı: %50'ye varan ek indirim", do:"Ek indirim sepette kendiliğinden düşer, kod gerekmez." } ],
-    calc:{ base:1000, pct:[60,50] },
-    why:"Yeni yıl sepet fırsatı kaynakta “ek indirim” olarak geçiyor; indirimli fiyatın üzerine uygulanıyor.",
-    warn:"İki oran da “varan” olduğu için hesap en iyi durumdur; ek indirim oranı ürüne göre değişir." },
-  { id:"aker-ozel-fiyat", brand:"aker", gen:["kadin"],
-    title:"Özel Fiyatlar: %70 indirimli ürüne sepette ek %30", short:"%70 indirimli ürün, sepette ek %30",
-    steps:[ { b:"aker", t:"%70 indirimli ürünlerde sepette ek %30 indirim", do:"“Özel Fiyatlar” bölümündeki %70 indirimli ürünleri sepete ekle; ek %30 sepette düşer." } ],
-    calc:{ base:1000, pct:[70,30] },
-    why:"Tek kampanya: %70 indirimli ürünlere sepette ek %30 uygulanıyor.",
-    warn:"Yalnızca %70 indirim etiketli ürünlerde geçerli; stok sınırlı olabilir." },
-  { id:"boyner-ek200", brand:"boyner", gen:["kadin","erkek","cocuk"],
-    title:"Yılın olayı indirimi + BOYNERDEN200", short:"%75'e varan, üstüne kodla ek 200 TL",
-    steps:[ { b:"boyner", t:"Yılın olayı indirimi: sepette %75'e varan indirim", do:"İndirimdeki ürünleri seç; ürün sayfasında satıcının “Boyner” olduğunu kontrol et." },
-            { b:"boyner", t:"Boyner satıcılı ürünlerde tüm indirimlere ek 200 TL indirim", do:"Sepette BOYNERDEN200 kodunu gir." } ],
-    calc:{ base:4000, pct:[75], tl:{ off:200, min:0 } },
-    why:"BOYNERDEN200 kaynakta “tüm indirimlere ek” olarak geçiyor.",
-    warn:"Ek 200 TL yalnızca satıcısı Boyner olan ürünlerde geçerli; pazaryeri satıcılarının ürünleri hariç." },
-  { id:"mango-extra10", brand:"mango", gen:["kadin"],
-    title:"İndirim bölümü + EXTRA10", short:"%70'e varan, üstüne kodla ek %10",
-    steps:[ { b:"mango", t:"Kadın indirim bölümünde %70'e varan indirim (elbise, pantolon, üst giyim, ayakkabı, çanta)", do:"Kadın indirim bölümünden ürünlerini seç." },
-            { b:"mango", t:"Promosyonlu ürünlerde ek %10 indirim", do:"Sepette EXTRA10 kodunu gir." } ],
-    calc:{ base:1000, pct:[70,10] },
-    why:"EXTRA10 kodu kaynakta promosyonlu (indirimli) ürünlerde “ek %10” olarak geçiyor; indirimli fiyatın üzerine uygulanıyor.",
-    warn:"Kod sepette düşmezse o ürün kampanya kapsamında değildir." },
-  { id:"boyner-defacto300", brand:"boyner", gen:["kadin","erkek","cocuk"],
-    title:"Boyner'de DeFacto: %70'e varan + 300 TL kupon", short:"%70'e varan, 900 TL üstüne kodla 300 TL",
-    steps:[ { b:"boyner", t:"DeFacto ürünlerinde %70'e varan indirim + 900 TL ve üzeri sepete 300 TL kupon", do:"Boyner'deki DeFacto ürünlerinden en az 900 TL'lik sepet yap, sepette DEFACTO300 kodunu gir." } ],
-    calc:{ base:3000, pct:[70], tl:{ off:300, min:900 } },
-    why:"Tek kampanya: indirim ve 300 TL kupon birlikte sunuluyor.",
-    warn:"900 TL alt limit indirimli sepet tutarına göredir." },
-  { id:"pierre-50-1000", brand:"pierre", gen:["kadin","erkek"],
-    title:"Net %50 + 7.500 TL'ye 1.000 TL", short:"Seçili ürünlerde net %50, 7.500 TL üstüne 1.000 TL",
-    steps:[ { b:"pierre", t:"Seçili ürünlerde net %50 + 7.500 TL ve üzerine 1.000 TL indirim", do:"Net %50 indirimli ürünlerle sepeti 7.500 TL'nin üzerine çıkar; 1.000 TL sepette düşer." } ],
-    calc:{ base:15000, pct:[50], tl:{ off:1000, min:7500 } },
-    why:"Tek kampanya: net %50 ve 7.500 TL üstüne 1.000 TL birlikte sunuluyor.",
-    warn:"1.000 TL için indirimli sepet 7.500 TL ve üzeri olmalı." },
+  // KURAL: Buraya yalnızca, birlikte kullanılabildiği mağazanın ya da kart/operatörün KENDİ sayfasında açıkça yazan
+  // birleşimler girer ve her birinde proof (adres, o sayfadaki ifade, kontrol tarihi) bulunur. Kupon sitelerindeki
+  // bilgiyle ya da tahminle birleşim yazılmaz. "Varan" oranlar birbiriyle çarpılıp toplam oran gösterilmez.
   { id:"defacto-turkcell", brand:"defacto", gen:["kadin","erkek","cocuk"], perk:["turkcell"],
     title:"İndirimli ürünler + Turkcell'e özel ek 500 TL", short:"Sitedeki indirimli fiyatın üstüne Turkcell'le ek 500 TL",
     steps:[ { b:"defacto", t:"Turkcell'lilere özel tüm indirimlere ek 500 TL indirim", do:"Turkcell uygulamasındaki Marka Kampanyaları'ndan DeFacto avantajını al, defacto.com.tr'de indirimli ürünlerle sepet yap ve ödemede uygula." } ],
     calc:{ base:2000, pct:[], tl:{ off:500, min:0 }, baseLabel:"İndirimli sepet tutarı (örnek)" },
+    proof:{ url:"https://www.turkcell.com.tr/kampanyalar/marka-kampanyalari", text:"Turkcell'in kampanya sayfasında “tüm indirimlere ek 500 TL indirim” yazıyor.", checked:"2026-12-13" },
     why:"Turkcell'in sayfasında bu avantaj “tüm indirimlere ek” olarak geçiyor; sitedeki indirimli fiyatların üzerine uygulanıyor.",
-    warn:"Alt limit ve son kullanma tarihi Turkcell uygulamasında yazar; Turkcell sayfasında bitiş tarihi açıklanmamış. Başka bir kupon koduyla birlikte kullanılamayabilir." },
-  { id:"mavi-hopi", brand:"mavi", gen:["kadin","erkek","cocuk"], perk:["hopi"],
-    title:"E-bülten %10 + Hopi'den %2,5 Paracık", short:"Bültene kaydol %10, Hopi'den ayrıca %2,5 Paracık geri",
-    steps:[ { b:"mavi", t:"E-bülten kaydına sonraki siparişte %10 indirim", do:"mavi.com'da e-bültene kaydol; %10 indirim sonraki siparişinde geçerli." },
-            { b:"mavi", t:"Hopi Tıkla Kazan ile tüm indirimlere ek %2,5 Paracık", do:"Siparişi Hopi uygulamasındaki “Tıkla Kazan” ile mavi.com'a girerek ver." } ],
-    calc:{ base:1000, pct:[10], back:{ pct:2.5, label:"Hopi Paracık (geri kazanım)" } },
-    why:"Hopi Paracık kaynakta “tüm indirimlere ek” olarak geçiyor.",
-    warn:"Tutarın tamamını indirim kodu ya da hediye çekiyle ödersen Paracık verilmez." }
+    warn:"Alt limit ve son kullanma tarihi Turkcell uygulamasında yazar; Turkcell sayfasında bitiş tarihi açıklanmamış. Başka bir kupon koduyla birlikte kullanılamayabilir." }
 ];
