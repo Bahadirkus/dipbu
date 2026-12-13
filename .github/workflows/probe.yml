@@ -1,0 +1,22 @@
+name: Erişim denemesi
+on:
+  push:
+    paths: ["tools/scrape/probe.js", ".github/workflows/probe.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/scrape/probe.js
+      - run: |
+          git config user.name "dipbu-bot"
+          git config user.email "dipbu-bot@users.noreply.github.com"
+          git add tools/scrape/probe.json
+          git commit -m "Erişim denemesi sonucu" || exit 0
+          git pull --rebase -q origin main
+          git push -q origin HEAD:main
