@@ -126,7 +126,9 @@
     let res;
     try { res = cfg.type === "shopify" ? await shopify(cfg, dbg) : await akinon(cfg, dbg); }
     catch (e) { return JSON.stringify({ store: cfg.store, error: String(e), dbg }); }
-    const out = JSON.stringify({ store: cfg.store, type: cfg.type, origin: location.origin, at: new Date().toISOString(), lists: [].concat(cfg.list),
+    // Mağazanın liste sayfasında kullandığı küçük görsel eki (ör. _size500x750_cropCenter): aynı ek ürün fotoğraflarına uygulanır
+    const th = [...document.querySelectorAll("img")].map(i => (i.currentSrc || i.src || "").match(/(_size\d+x\d+(?:_crop[A-Za-z]+)?)\.(?:jpe?g|png|webp)/)).filter(Boolean).map(m => m[1]);
+    const out = JSON.stringify({ store: cfg.store, type: cfg.type, origin: location.origin, at: new Date().toISOString(), lists: [].concat(cfg.list), thumb: th[0] || "",
       total: res.total, n: res.rows.length, noDetail: res.rows.filter(r => !r.d).length, skip: dbg.skip || 0, keys: dbg.keys || [], dbg: dbg.slice(0, 20), secs: Math.round((Date.now() - t0) / 1000), rows: res.rows });
     return cfg.pad ? out + " ".repeat(Math.max(0, cfg.pad - out.length)) : out;
   };
