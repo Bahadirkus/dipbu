@@ -72,7 +72,7 @@
   // Eski "#/..." bağlantıları gerçek adrese taşınır
   if (PATHS && /^#\//.test(location.hash)) { try { history.replaceState(null, "", location.hash.slice(1) || "/"); } catch (e) {} }
   if (PATHS && "scrollRestoration" in history) history.scrollRestoration = "manual";
-  const LS_KEYS = ["ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent"];
+  const LS_KEYS = ["ir-cart","ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent"];
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let favs = new Set(load("ir-fav", []));          // favori mağazalar
@@ -83,6 +83,7 @@
   let onboarded = load("ir-onb", false);
   let recent = load("ir-recent", []);
   let seen = load("ir-seen", null);                // kampanya anahtarı → ilk görüldüğü an (ms); 0 = kurulumda vardı
+  let cart = load("ir-cart", []);                  // Dipbu sepeti: [{ u: ürün adresi, sz: beden }] (yalnızca bu cihazda)
   let tmpPerks = null;
   let welcomeStep = 1;   // karşılama adımları aynı adreste; geri tuşu tanıtıma dönmesin
 
@@ -280,6 +281,8 @@
     ext: sv('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
     x: sv('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
     check: sv('<path d="M20 6 9 17l-5-5"/>'),
+    plus: sv('<path d="M5 12h14"/><path d="M12 5v14"/>'),
+    bag: sv('<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>'),
     card: sv('<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/><path d="M6 14h2"/>'),
     bulb: sv('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'),
     grid: sv('<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>')
@@ -304,6 +307,7 @@
       (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="assets/logo.svg" alt="Dipbu" width="77" height="34"></a>') +
       (extra || "") +
       (title && title !== "Kategoriler" ? '<a class="icon-btn" href="#/ara" aria-label="Ara">' + I.search + "</a>" : "") +
+      '<a class="icon-btn cart-btn" href="#/sepet" aria-label="Sepetim' + (cart.length ? ", " + cart.length + " ürün" : "") + '">' + I.bag + (cart.length ? '<i class="cart-n">' + cart.length + "</i>" : "") + "</a>" +
       '<a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a></div>" +
       (title && title !== "Kategoriler" ? "" : '<div class="appbar-sub"><a class="search-pill" href="#/ara">' + I.search + "<span>Mont, bot, takı, mağaza ara…</span></a></div>") + "</header>";
   }
@@ -425,7 +429,8 @@
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
     return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-      '<span class="pct fig">' + fig("%" + x.pct) + '</span></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
+      '<span class="pct fig">' + fig("%" + x.pct) + '</span>' +
+      '<button class="padd' + (cart.some(c => c.u === x.u) ? " on" : "") + '" data-cart-add="' + esc(x.u) + '" aria-label="' + (cart.some(c => c.u === x.u) ? "Sepette, bir beden daha ekle" : "Sepete ekle") + '">' + (cart.some(c => c.u === x.u) ? I.check : I.plus) + '</button></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
         ? '<span class="p-price"><s>' + tlx(x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
         : '<span class="p-price"><s>' + tlx(x.old) + "</s> <b>" + tlx(x.eff) + "</b></span>") + szRow(x, selSize) + "</a>";
@@ -536,6 +541,64 @@
           '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepette” yazan tutar, mağazanın ürün sayfasında kendi hesaplayıp gösterdiği sepet fiyatıdır; üstündeki tutar sitedeki etiket fiyatıdır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Yalnızca ürün sayfası okunabilen ve en az %30 indirimli ürünler listelenir. Dipbu ürün satmaz.</p>"
         : empty("", "Bu seçimlere uyan ürün yok", (F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + "Bir süzgeci kaldır ya da aramayı değiştir.", findsLink({ k: F.k }), "Süzgeçleri temizle"));
     return { html, total, stores: brandsOf(findsRaw().map(x => ({ brand: x.s }))).length, q: F.q };
+  }
+  /* ===== Dipbu sepeti: ürünler mağazalarına göre gruplanır, ödeme her mağazanın kendi sitesinde yapılır ===== */
+  const cartSave = () => save("ir-cart", cart);
+  function cartRows() {      // sepetteki her satır güncel veriyle eşleştirilir; ürün ya da beden artık stokta görünmüyorsa ok=false
+    const by = {}; findsRaw().forEach(x => { by[x.u] = x; });
+    return cart.map(c => { const x = by[c.u]; return { c, x, ok: !!x && (c.sz ? (x.sz || []).includes(c.sz) : !(x.sz && x.sz.length)) }; });
+  }
+  function cartPut(u, sz) {
+    sz = sz || "";
+    if (!cart.some(c => c.u === u && (c.sz || "") === sz)) { cart.push(sz ? { u, sz } : { u }); cartSave(); track("add_to_cart", { product: u }); }
+  }
+  function cartSheet(x) {    // beden seçimi: yalnızca mağazada stokta görülen bedenler
+    openSheet('<h2 id="sheet-t">Beden seç</h2><p>' + esc(x.b) + ", " + esc(x.n) + '</p><div class="fopts">' +
+      sortSizes(x.sz).map(v => '<button class="fo sq' + (cart.some(c => c.u === x.u && c.sz === v) ? " on" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '">' + esc(v) + "</button>").join("") +
+      '</div><small>Yalnızca mağazada stokta görülen bedenler listelenir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
+  }
+  // Mağazada otomatik sepet: bağlantıyla sepete eklemeye izin veren mağazada (Shopify) tek dokunuşla ödeme sayfası açılır
+  function cartLink(s, rows) {
+    const cfg = (window.PRODUCT_COLLECT || {})[s];
+    if (!cfg || cfg.type !== "shopify") return "";
+    const ids = rows.map(r => r.x.v && r.x.v[r.c.sz || ""]);
+    if (!ids.length || ids.some(v => !v)) return "";
+    return new URL(rows[0].x.u).origin + "/cart/" + ids.map(v => v + ":1").join(",");
+  }
+  function scrCart() {
+    const rows = cartRows(), groups = {};
+    rows.forEach(r => { const s = r.x ? r.x.s : "_"; (groups[s] = groups[s] || []).push(r); });
+    const keys = Object.keys(groups).filter(k => k !== "_").sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+    const gone = groups._ || [];
+    if (!cart.length) return { tab: "dipbu", html: appbarBack("Sepetim", "#/dipbu") + empty("", "Sepetin boş", "Ürünlerin üzerindeki + düğmesiyle sepete ekle. Ürünler mağazalarına göre gruplanır, ödemeyi her mağazanın kendi sitesinde yaparsın.", "#/dipbu", "Ürünlere göz at") };
+    const row = r => '<div class="crow' + (r.ok ? "" : " off") + '">' +
+      (r.x ? '<a class="cimg" href="' + esc(r.x.u) + '" target="_blank" rel="noopener" aria-label="Ürünü mağazada aç">' + (r.x.img ? '<img src="' + esc(r.x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</a>" : '<span class="cimg"></span>') +
+      '<span class="cbody"><b>' + esc(r.x ? r.x.n : "Bu ürün artık listede yok") + "</b>" +
+      (r.x ? '<span class="cmeta">' + (r.c.sz ? "Beden " + esc(r.c.sz) : "Tek ebat") + (r.ok ? "" : ' <em>Stokta görünmüyor</em>') + "</span>" +
+        '<span class="cprice">' + (r.x.eff < r.x.now ? "Sepette " : "") + tlx(r.x.eff) + "</span>" : "") + "</span>" +
+      '<button class="clear-btn" data-cart-del="' + esc(r.c.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="Sepetten çıkar">' + I.x + "</button></div>";
+    const nOk = rows.filter(r => r.ok).length;
+    return { tab: "dipbu", html: appbarBack("Sepetim", "#/dipbu") +
+      '<div class="hello"><p>' + nOk + " ürün, " + keys.filter(k => groups[k].some(r => r.ok)).length + " mağaza. Ödemeyi her mağazanın kendi sitesinde yaparsın; satıcı mağazadır, Dipbu para almaz.</p></div>" +
+      keys.map(s => {
+        const g = groups[s], okRows = g.filter(r => r.ok), sum = okRows.reduce((t, r) => t + r.x.eff, 0), link = cartLink(s, okRows);
+        return '<section class="cgroup"><h3>' + logoOpen(s, " sm") + "</span>" + esc(BRANDS[s].name) + ' <span class="n">' + g.length + " ürün</span></h3>" + g.map(row).join("") +
+          (okRows.length ? '<div class="csum"><span>Ara toplam</span><b>' + tlx(Math.round(sum * 100) / 100) + "</b></div>" +
+            (link ? '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>" +
+                '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
+              : '<button class="btn block" data-cart-go="' + s + '">' + esc(BRANDS[s].name) + " sitesinde tamamla</button>" +
+                '<p class="cnote">Bu mağaza, sepetine dışarıdan bağlantıyla ürün eklemeye izin vermiyor. Ürünlerini sırayla açarız; bedenini seçip mağazanın sepetine sen eklersin.</p>')
+            : '<p class="cnote">Bu mağazadaki ürünlerin hiçbiri şu an stokta görünmüyor.</p>') + "</section>";
+      }).join("") +
+      (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
+      '<p class="note">Fiyat ve stok mağazada son okunduğu andaki durumdur; kesin tutarı ve kargo ücretini mağazanın ödeme sayfası gösterir.</p>' };
+  }
+  // Sitede (uygulama dışında) otomatik ekleyemediğimiz mağaza: ürünler sırayla açılır
+  function cartGuide(s) {
+    const rows = cartRows().filter(r => r.ok && r.x.s === s);
+    openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + '</h2><p>Ürünleri sırayla aç, bedenini seçip mağazanın sepetine ekle. Sonuncudan sonra mağazada ödemeye geç.</p><ol class="steps">' +
+      rows.map((r, i) => '<li class="step"><span class="step-n">' + (i + 1) + '</span><div class="step-b"><p>' + esc(r.x.n) + (r.c.sz ? ", beden " + esc(r.c.sz) : "") + '</p><a class="step-link" href="' + esc(r.x.u) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">Ürünü mağazada aç</a></div></li>').join("") +
+      '</ol><button class="btn block ghost" data-close-sheet>Kapat</button>');
   }
   function scrFinds(params) {
     const v = findsView(params);
@@ -1129,7 +1192,7 @@
     return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
-  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
     const { parts, params } = parse(routeNow());
@@ -1143,6 +1206,7 @@
       case "magazalar": r = scrStores(params); break;
       case "kuponlar": r = scrCoupons(); break;
       case "dipbu": r = scrFinds(params); break;
+      case "sepet": r = scrCart(); break;
       case "taktikler": r = scrTactics(); break;
       case "taktik": r = scrTactic(parts[1]); break;
       case "marka": r = scrBrand(parts[1], params); if (BRANDS[parts[1]]) title = BRANDS[parts[1]].name + " indirimleri ve kampanyaları"; break;
@@ -1202,7 +1266,7 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-more],[data-fopen],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-more],[data-fopen],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -1219,6 +1283,15 @@
     if (d.back !== undefined) { goBack(d.back); return; }
     if (d.go) { go(d.go); return; }
     if (d.more) { findsSet({ n: +d.more }); return; }
+    if (d.cartAdd) {       // karttaki + düğmesi: bedenli üründe beden sorulur
+      e.preventDefault(); e.stopPropagation();
+      const x = findsRaw().find(y => y.u === d.cartAdd); if (!x) return;
+      if (x.sz && x.sz.length) cartSheet(x); else { cartPut(x.u, ""); toast("Sepete eklendi"); soft(); }
+      return;
+    }
+    if (d.cartPut) { cartPut(d.cartPut, d.sz); closeSheet(true); toast("Sepete eklendi, beden " + d.sz); soft(); return; }
+    if (d.cartDel) { cart = cart.filter(c => !(c.u === d.cartDel && (c.sz || "") === (d.sz || ""))); cartSave(); soft(); return; }
+    if (d.cartGo) { cartGuide(d.cartGo); return; }
     if (d.fopen !== undefined) { openFilters(); return; }
     if (d.f && FD) {
       const k = d.f, v = d.v;

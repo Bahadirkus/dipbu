@@ -177,7 +177,9 @@
           const oi = (p.options || []).findIndex(o => /beden|size|numara|boy/i.test(o.name || ""));
           const r = { n: String(p.title).trim(), now, old, pct, u: "/products/" + p.handle, img: (p.images && p.images[0] && p.images[0].src) || "", p: c, gr: "", br: String(p.vendor || ""), tags: (Array.isArray(p.tags) ? p.tags : String(p.tags || "").split(",")).join("|").slice(0, 200), d: 1 };
           if (oi >= 0) { const k = "option" + (oi + 1), uniq = a => [...new Set(a)];
-            r.sza = uniq((p.variants || []).map(v => String(v[k]))); r.sz = uniq(av.filter(v => +v.price === now || true).map(v => String(v[k]))); }
+            r.sza = uniq((p.variants || []).map(v => String(v[k]))); r.sz = uniq(av.map(v => String(v[k])));
+            r.vid = {}; av.forEach(v => { if (!r.vid[String(v[k])]) r.vid[String(v[k])] = v.id; }); }   // beden → mağazadaki varyant numarası
+          else r.vid = { "": v0.id };
           rows.push(r);
         }
         if (P.length < 250) break; await sleep(300);

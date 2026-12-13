@@ -91,6 +91,8 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
     if (img && d.type === "shopify") img += (img.includes("?") ? "&" : "?") + "width=600";
     const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? r.br : "") || BRANDS[s].name, n: String(r.n).replace(/\s+/g, " ").trim(), now, old, p: r.p, g, seen, u };
     if (/^https:\/\//.test(img)) e.img = img;
+    // v: beden → mağazadaki varyant numarası (yalnızca bağlantıyla sepete eklemeye izin veren mağazalarda)
+    if (r.vid && d.type === "shopify") { const v = {}; Object.entries(r.vid).forEach(([k, id]) => { const n = k === "" ? "" : normSize(k); if ((n || k === "") && /^\d+$/.test(String(id)) && (k === "" || (sz || []).includes(n))) v[n] = String(id); }); if (Object.keys(v).length) e.v = v; }
     const bp = num(r.bp);
     if (bp > 0 && bp < now && r.bl) { e.bp = bp; e.bl = sentence(r.bl); }   // mağazanın kendi hesapladığı sepet fiyatı ve teklifin mağazadaki adı
     if (sz) { e.sz = sz; if (g.includes("cocuk")) { const a = agesOf(sz, r.p === "ayakkabi" || r.p === "bot"); if (a.length) e.age = a; } }
@@ -105,7 +107,7 @@ const seenAt = ats.length ? ist(ats.sort()[0]) : (W.PRODUCTS_SEEN_AT || "");
 const upd = all.map(x => x.seen).sort().pop();
 const j = v => JSON.stringify(v);
 const line = x => "  { s:" + j(x.s) + ", b:" + j(x.b) + ", n:" + j(x.n) + ", now:" + x.now + ", old:" + x.old + ", p:" + j(x.p) + ", g:" + j(x.g) + ", seen:" + j(x.seen) + ", u:" + j(x.u) +
-  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img ? ", img:" + j(x.img) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.age ? ", age:" + j(x.age) : "") + (x.aff ? ", aff:" + j(x.aff) : "") + " }";
+  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img ? ", img:" + j(x.img) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.age ? ", age:" + j(x.age) : "") + (x.aff ? ", aff:" + j(x.aff) : "") + " }";
 const txt = `/* Dipbu — "Dipbu'da buldum" ürün listesi (en yüksek indirimli ürünler)
    Bu dosya tools/build-products.js tarafından yazılır; elle düzenlenmez.
    - Yalnızca mağazanın kendi sitesinde GÖRÜLEN ürün, fiyat, bağlantı ve stoktaki bedenler yazılır; uydurma yok.

@@ -114,7 +114,7 @@ add({ url: "/hakkinda", title: "Hakkımızda", index: true, prio: "0.3", desc: "
   body: "<h1>Hakkımızda</h1><p>Dipbu; giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmaz; bağlantılar mağazanın kendi sitesine götürür.</p>" + NAV });
 add({ url: "/kosullar", title: "Kullanım koşulları", index: true, prio: "0.2", desc: "Dipbu kullanım koşulları: kampanya bilgileri bilgilendirme amaçlıdır; fiyat, stok ve koşullarda son söz mağazanındır.",
   body: "<h1>Kullanım koşulları</h1><p>Dipbu'daki kampanya bilgileri bilgilendirme amaçlıdır. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" + NAV });
-[["/taktikler", "Günün en akıllı alışverişi"], ["/sana-ozel", "Sana özel"], ["/favoriler", "Favoriler"], ["/ara", "Ara"], ["/profil", "Profilim"], ["/hosgeldin", HOME_T]]
+[["/sepet", "Sepetim"], ["/taktikler", "Günün en akıllı alışverişi"], ["/sana-ozel", "Sana özel"], ["/favoriler", "Favoriler"], ["/ara", "Ara"], ["/profil", "Profilim"], ["/hosgeldin", HOME_T]]
   .forEach(([url, title]) => add({ url, title, index: false, desc: HOME_D, body: "<h1>" + esc(title) + "</h1>" + NAV }));
 
 /* ---------- yazım ---------- */
