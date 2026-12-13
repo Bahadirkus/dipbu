@@ -134,11 +134,14 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
     if (x.img !== undefined && !urlOk(x.img)) err(`${id}: img https ile başlamalı`);
     if (!PRODS.has(x.p) || x.p === "genel") err(`${id}: geçersiz kategori "${x.p}"`);
     if (!Array.isArray(x.g) || !x.g.length || x.g.some(g => !GENS.has(g))) err(`${id}: geçersiz cinsiyet`);
+    if (x.sz !== undefined && (!Array.isArray(x.sz) || !x.sz.length || x.sz.some(v => typeof v !== "string" || !v || v.length > 12))) err(`${id}: sz (stoktaki bedenler) geçersiz`);
+    if (x.age !== undefined && (!Array.isArray(x.age) || x.age.some(v => !["0-2", "3-6", "7-10", "11-14"].includes(v)) || !x.g.includes("cocuk") || !x.sz)) err(`${id}: age yalnızca bedeni olan çocuk ürününde ve bilinen aralıklarla olur`);
     if (!isDate(x.seen)) err(`${id}: seen tarihi geçersiz`);
     else if (x.seen > today) err(`${id}: seen tarihi gelecekte`);
     per[x.s] = (per[x.s] || 0) + 1;
   });
-  Object.entries(per).forEach(([k, n]) => { if (n > 12) err(`Ürünler: ${k} için ${n} ürün var (en fazla 12)`); });
+  Object.entries(per).forEach(([k, n]) => { if (n > 400) err(`Ürünler: ${k} için ${n} ürün var (en fazla 400)`); });
+  if (W.PRODUCTS_SEEN_AT !== undefined && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(W.PRODUCTS_SEEN_AT)) err("PRODUCTS_SEEN_AT biçimi YYYY-MM-DDTHH:MM olmalı");
   const every = (W.SITE && W.SITE.updateEveryDays) || 1;
   const fresh = D.filter(x => isDate(x.seen) && (Date.parse(today) - Date.parse(x.seen)) / 864e5 <= every + 1).length;
   if (D.length && !fresh) warn("Ürünlerin hepsi eski tarihli: uygulamada Dipbu sekmesi boş görünür");

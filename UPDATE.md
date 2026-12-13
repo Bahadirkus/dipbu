@@ -34,22 +34,13 @@ Bu dosya otomatik (zamanlanmış) güncellemenin ve elle güncellemenin kuralıd
 ## Rapor
 Her çalışmanın sonunda kısa özet: eklenen / silinen / güncellenen kampanya sayısı, okunamayan mağazalar, doğrulama sonucu, yayınlanan commit.
 
-## Ürünler: "Dipbu'da buldum" (data/products.js)
-Kampanyalardan sonra, aynı oturumda yapılır. Amaç: üst segment mağazaların kendi indirim sayfalarından günün en yüksek indirimli ürünlerini seçmek.
-
-1. `data/products.js` içindeki `PRODUCT_SOURCES` adreslerini tek tek oku (WebFetch). İstenecek alanlar: ürün adı, ürünün markası, şimdiki fiyat, eski fiyat, ürün sayfasının tam adresi.
-2. **Sayfa bugün ya da dün alınmış olmalı.** WebFetch sonucu "stored copy" notunda daha eski bir tarih gösteriyorsa o mağazayı atla. Okunamayan ya da eski kalan mağazanın önceki ürünlerine dokunma (`seen` tarihi eskiyince uygulama onları kendiliğinden gizler).
-3. Başarıyla okunan mağazanın eski ürünlerini sil, yerine bugün gördüklerini yaz. Seçim kuralları:
-   - Yalnızca sayfada GÖRÜLEN ürün; fiyat, ad ya da adres uydurulmaz, tahmin edilmez. Ürün adresi yoksa ürün alınmaz.
-   - `old > now` ve indirim en az %30. "Sepette" fiyatı varsa `now` olarak liste fiyatı değil sepette fiyatı yazılabilir, ama emin değilsen ürünü alma.
-   - Tükendi / yakında yazan ürün alınmaz.
-   - Mağaza başına en fazla 8 ürün (iki kaynak sayfası olan mağazada en fazla 10). Aynı modelin renk seçenekleri tek satır.
-   - Önce indirimi yüksek ve bilinen modeller; çeşitlilik için aynı kategoriden üst üste çok ürün seçme.
-4. Alanlar: `s` mağaza anahtarı, `b` ürünün markası (çok markalı mağazada Nike, Columbia gibi), `n` ad (mağaza adını ve gereksiz tekrarları at), `now`/`old` TL sayı, `u` ürün adresi, `p` kategori anahtarı (campaigns.js PRODUCTS), `g` cinsiyet dizisi (unisex ise kadin ve erkek), `seen` bugünün tarihi.
-5. `PRODUCTS_UPDATED` değerini bugüne çek. `node tools/validate.js` ürünleri de denetler; hata varsa products.js değişikliğini geri al, kampanya güncellemesini yine de gönder.
-6. Yeni mağaza eklemek: indirim sayfası ürün, iki fiyat ve ürün adresi veriyorsa `PRODUCT_SOURCES`'a ekle (mağaza BRANDS içinde olmalı).
-6b. **Görsel (`img`)**: Seçtiğin her ürünün kendi sayfasını WebFetch ile aç; fiyatı orada da doğrula (uyuşmuyorsa ürün sayfasındaki fiyatı yaz, indirim %30'un altına düşüyorsa ürünü alma) ve sayfadaki ana ürün fotoğrafının adresini (og:image ya da ana görsel) `img` alanına yaz. Adres bulunamazsa `img` yazma; uygulama mağaza logosunu gösterir. Görsel dosyası depoya kopyalanmaz, adres uydurulmaz, çok büyük (2000 pikselden geniş) görsel adresi yazılmaz. Dün yazılmış ve ürünü hâlâ listede olan `img` aynen korunabilir.
-7. Commit mesajına ekle: `, ürün: N (M mağaza)`.
+## Ürünler ("Dipbu'da buldum", data/products.js)
+**Bu dosyayı gece güncellemesi DEĞİŞTİRMEZ.** Ürünler, stoktaki bedenleriyle birlikte, mağazanın kendi sitesi açıkken tarayıcıda çalışan toplayıcıyla okunur:
+1. `window.PRODUCT_COLLECT` içindeki her mağaza için mağazanın indirim sayfası tarayıcıda açılır ve sayfada `tools/collect.js` çalıştırılır (`__dipbuCollect({ store, type, list })`). Toplayıcı ürün adını, iki fiyatı, ürün adresini, fotoğraf adresini ve **stokta olan bedenleri** mağazanın herkese açık ürün verisinden okur; ürün sayfası okunamayan ürünü işaretler.
+2. Çıktılar bir klasöre mağaza başına bir JSON olarak kaydedilir ve `node tools/build-products.js <klasör>` çalıştırılır. Bu komut ürün sayfası okunamayan, stokta bedeni kalmayan, cinsiyeti ya da kategorisi anlaşılamayan ürünleri atar; klasörde dosyası olmayan mağazanın mevcut ürünlerine dokunmaz.
+3. Kurallar: en az %30 indirim; fiyat, ad, adres, beden asla tahmin edilmez; yaş aralığı yalnızca etiketinde yaş yazan (ya da çocuk giyimde 5/6 biçimindeki) bedenlerden çıkarılır; yetişkin ürününe yaş yazılmaz.
+4. Uygulama, `seen` tarihi güncelleme aralığından bir gün eski olan ürünleri kendiliğinden gizler: toplayıcı çalışmazsa eski stok bilgisi gösterilmez, sekme boşalır.
+5. `PRODUCT_SOURCES` içindeki diğer mağazaların (toplayıcının okuyamadığı siteler) ürünlerinde beden bilgisi yoktur; beden süzgeci seçilince bu ürünler gösterilmez.
 
 ## Birleşik öneriler (TACTICS): kesin kural
 - Birleşim yalnızca, birlikte kullanılabildiği **mağazanın ya da kart/operatörün kendi sayfasında açıkça yazıyorsa** eklenir ("tüm indirimlere ek" gibi). Kupon sitesi, haber ya da tahmin kanıt değildir.
