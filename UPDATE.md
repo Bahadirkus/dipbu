@@ -40,6 +40,7 @@ Her çalışmanın sonunda kısa özet: eklenen / silinen / güncellenen kampany
 - Okunamayan ya da 10'dan az ürün dönen mağaza atlanır, eski ürünlerine dokunulmaz; uygulama `seen` tarihi eski olan ürünleri kendiliğinden gizler. Her çalışmanın özeti `tools/scrape/last-run.json` dosyasındadır: bir mağaza art arda atlanıyorsa indirim sayfasının adresi değişmiştir, `stores.json` içindeki `list` güncellenir.
 - Kurallar: en az %30 indirim; ürün sayfası okunamayan, stokta bedeni kalmayan, cinsiyeti ya da kategorisi anlaşılamayan ürün alınmaz; fiyat, ad, adres, beden asla tahmin edilmez; yaş aralığı yalnızca etiketinde yaş yazan (ya da çocuk giyimde 5/6 biçimindeki) bedenlerden çıkarılır.
 - Yeni mağaza eklemek: mağaza BRANDS içinde olmalı; `stores.json`'a satır eklenir (`type`: akinon ya da shopify). Liste fiyatında indirim göstermeyen (indirimi sepette uygulayan) mağazalar alınamaz.
+- Ürün detayı ve sepet: karta dokununca `/dipbu?p=<kimlik>` açılır (kimlik ürünün mağazadaki adresinden türetilir, ayrı dosya üretilmez). Detayda yalnızca veride olan bilgi gösterilir: fotoğraf, ad, fiyatlar, stoktaki bedenler, son okuma anı. Sepet (`/sepet`) yalnızca cihazda tutulur; ödeme mağazanın sitesinde yapılır, Dipbu para almaz.
 - `PRODUCT_SOURCES` içindeki eski mağazaların ürünlerinde beden bilgisi yoktur ve yenilenmezler; tarihleri eskiyince gizlenirler.
 
 ## Birleşik öneriler (TACTICS): kesin kural
