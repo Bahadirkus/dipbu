@@ -626,7 +626,7 @@ body.sheet-open{overflow:hidden}
 .it-img{position:relative;aspect-ratio:4/5;background:var(--fog);display:grid;place-items:center;overflow:hidden}
 .it-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 .it-img.ld{aspect-ratio:auto;background:var(--paper)}
-.it-img.ld img{position:relative;display:block;height:auto;max-height:72vh;object-fit:contain}
+.it-img.ld img{position:relative;display:block;height:auto;max-height:78vh;object-fit:cover}
 .it-img.ld .logo{display:none}
 .it-img .pct{position:absolute;left:14px;top:14px;z-index:1;background:var(--red);color:#fff;font-size:27px;line-height:1;padding:8px 10px 6px;border-radius:11px;transform:rotate(-3deg)}
 .it-main{padding:18px 16px 0}
