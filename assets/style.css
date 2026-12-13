@@ -567,6 +567,7 @@ body.sheet-open{overflow:hidden}
 .chip.clr{min-height:38px;background:none;padding:0 8px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .fcount{margin:4px 16px 12px;font-size:14px;color:var(--ink-2)}
 .fcount b{font-family:var(--display);font-size:16px;color:var(--ink)}
+.pbk{font-size:12px;line-height:1.3;color:var(--red);font-weight:600}
 .psz{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .psz i{font-style:normal;font-family:var(--display);font-size:12px;font-weight:600;line-height:1;padding:5px 6px 4px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2);white-space:nowrap}
 .psz i.on{background:var(--ink);color:#fff;box-shadow:none}

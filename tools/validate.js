@@ -134,6 +134,8 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
     if (x.img !== undefined && !urlOk(x.img)) err(`${id}: img https ile başlamalı`);
     if (!PRODS.has(x.p) || x.p === "genel") err(`${id}: geçersiz kategori "${x.p}"`);
     if (!Array.isArray(x.g) || !x.g.length || x.g.some(g => !GENS.has(g))) err(`${id}: geçersiz cinsiyet`);
+    if (x.bp !== undefined && !(x.bp > 0 && x.bp < x.now && typeof x.bl === "string" && x.bl.length > 3)) err(`${id}: sepet fiyatı (bp) etiket fiyatından düşük olmalı ve teklif adı (bl) yazmalı`);
+    if (W.PRODUCT_COLLECT && !W.PRODUCT_COLLECT[x.s]) err(`${id}: mağaza otomatik doğrulanan mağazalar arasında değil`);
     if (x.sz !== undefined && (!Array.isArray(x.sz) || !x.sz.length || x.sz.some(v => typeof v !== "string" || !v || v.length > 12))) err(`${id}: sz (stoktaki bedenler) geçersiz`);
     if (x.age !== undefined && (!Array.isArray(x.age) || x.age.some(v => !["0-2", "3-6", "7-10", "11-14"].includes(v)) || !x.g.includes("cocuk") || !x.sz)) err(`${id}: age yalnızca bedeni olan çocuk ürününde ve bilinen aralıklarla olur`);
     if (!isDate(x.seen)) err(`${id}: seen tarihi geçersiz`);

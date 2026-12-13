@@ -14,7 +14,7 @@
     // Kozmetik yalnızca kozmetik mağazasında aranır (cfg.kozmetik): "krem", "pudra" giyimde renk adıdır
     ["kozmetik", /(ruj|maskara|rimel|parfüm|parfum|\bedt\b|\bedp\b|far\b|fondöten|oje|allık|kapatıcı|pudra|eyeliner|dudak|kalemi|highlighter|aydınlatıcı|şampuan|losyon|deodorant|krem|serum|tonik|makyaj|fırça|palet)/],
     ["taki", /\b(yüzük|kolye|küpe|bileklik|bilezik|pırlanta|charm|kol saati|saat\b)/],
-    ["corap", /çorap/],
+    ["corap", /çora[pb]/],
     ["pijama", /(pijama|gecelik|sabahlık|robdöşambr|ev terliği|panduf)/],
     ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içlik|iç çamaşır|bustiyer|büstiyer)/],
     ["canta", /(çanta|valiz|portföy|clutch)/],
@@ -34,7 +34,24 @@
     ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger)/]
   ];
   let KOZ = false;
-  const catOf = name => { const n = String(name || "").toLocaleLowerCase("tr"); for (const [k, re] of CATS) { if (k === "kozmetik" && !KOZ) continue; if (re.test(n)) return k; } return null; };
+  // Türkçe ürün adında ürünün ne olduğu en sonda yazar: "Ceket Yaka Elbise" elbisedir, "Triko Kaban" kabandır.
+  // Bu yüzden adda en SONDA geçen ürün sözcüğünün kategorisi alınır; hiçbiri geçmiyorsa ürün alınmaz.
+  const catOf = name => {
+    const n = String(name || "").toLocaleLowerCase("tr"); let best = null, end = -1, len = 0;
+    for (const [k, re] of CATS) {
+      if (k === "kozmetik" && !KOZ) continue;
+      const g = new RegExp(re.source, "g"); let m;
+      while ((m = g.exec(n))) {
+        if (m.index === g.lastIndex) g.lastIndex++;
+        const e = m.index + m[0].length;
+        // "gömlek yaka", "ceket görünümlü", "kemer detaylı" ürünün kendisi değil, tarifidir
+        if (/^[a-zçğıöşü]*\s+(yaka|yakalı|görünümlü|detaylı|desenli|baskılı|kesim)/.test(n.slice(e))) continue;
+        // en sonda biten sözcük kazanır; aynı yerde bitiyorsa uzun olan ("sweatshirt", "tshirt"i; "takım elbise", "elbise"yi geçer)
+        if (e > end || (e === end && m[0].length > len)) { end = e; len = m[0].length; best = k; }
+      }
+    }
+    return best;
+  };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Cinsiyet anahtarı: c çocuk, k kadın, e erkek, u unisex ("" bilinmiyor)
   const gKey = t => { t = String(t || "").toLocaleLowerCase("tr"); return /(çocuk|cocuk|bebek|kız|kiz|genç|junior|kids|yenidoğan)/.test(t) ? "c" : /unisex/.test(t) ? "u" : /(kadın|kadin|bayan|women)/.test(t) ? "k" : /(erkek|\bmen\b)/.test(t) ? "e" : ""; };
@@ -126,6 +143,11 @@
       if (d.in_stock === false) { r.out = 1; return; }
       const pr = d.product || {};
       if (+pr.price > 0 && +pr.retail_price > 0) { r.now = +pr.price; r.old = +pr.retail_price; r.pct = Math.round((1 - r.now / r.old) * 100); }
+      // Sepet fiyatı: mağaza ürün sayfasında "sepette şu fiyata gelir" diye kendi hesapladığı tutarı veriyorsa alınır.
+      // Koşullu (alt limit, kod, çoklu alım) ya da tutarı hesaplanmamış teklifler alınmaz; tahmin yapılmaz.
+      const bo = (pr.basket_offers || []).map(o => { const k = o.listing_kwargs || {}; return { l: String(o.label || "").trim(), t: +k.discounted_total_price, q: k.quantity, p: +k.price }; })
+        .filter(o => o.l && o.q === 1 && o.t > 0 && o.t < r.now && Math.abs(o.p - r.now) < 0.01).sort((x, y) => x.t - y.t)[0];
+      if (bo) { r.bp = Math.round(bo.t * 100) / 100; r.bl = bo.l.slice(0, 60); }
       const v = (d.variants || []).find(x => /beden|numara|size|boy$|ebat/i.test(x.attribute_key || ""));
       if (v && v.options && v.options.length) {
         const inS = o => o.product ? (o.product.in_stock !== false && !(typeof o.product.stock === "number" && o.product.stock <= 0)) : (o.in_stock !== undefined ? !!o.in_stock : o.is_selectable !== false);

@@ -388,13 +388,22 @@
   // Yalnızca yakın zamanda mağazada görülen ürünler gösterilir; eski tarihli fiyat yanıltmasın diye kendiliğinden gizlenir.
   let FINDS = null, FINDS_DAY = "";
   const szGroup = x => (x.p === "ayakkabi" || x.p === "bot") ? "a" : ((x.g || []).includes("cocuk") ? "c" : "g");
-  function findsRaw() {       // güncel ve geçerli tüm ürünler (cinsiyet süzgeci yok); gün içinde bir kez hesaplanır
-    const t0 = today0(), day = isoDay(t0);
-    if (FINDS && FINDS_DAY === day) return FINDS;
-    FINDS_DAY = day;
-    FINDS = (window.DEALS || []).filter(x => BRANDS[x.s] && PMAP[x.p] && x.old > x.now && x.u && dDiff(parseDay(x.seen), t0) <= EVERY + 1)
-      .map(x => { const o = Object.assign({ pct: Math.round((1 - x.now / x.old) * 100) }, x); if (o.sz) { const gr = szGroup(o); o.szt = o.sz.map(v => gr + ":" + v); } return o; })
-      .sort((a, b) => b.pct - a.pct || a.now - b.now);
+  // Stok bilgisi çabuk eskir: mağazası 14 saatten uzun süredir okunamayan ürün gösterilmez (günde 4 okuma yapılır)
+  const STALE_MS = 14 * 3600e3;
+  function findsRaw() {       // güncel ve geçerli tüm ürünler (cinsiyet süzgeci yok); saatte bir yeniden hesaplanır
+    const t0 = today0(), now = Date.now(), key = isoDay(t0) + "-" + new Date().getHours();
+    if (FINDS && FINDS_DAY === key) return FINDS;
+    FINDS_DAY = key;
+    const seenAt = window.PRODUCT_SEEN || {};
+    const fresh = x => seenAt[x.s] ? now - new Date(seenAt[x.s] + ":00+03:00").getTime() <= STALE_MS : dDiff(parseDay(x.seen), t0) <= EVERY + 1;
+    FINDS = (window.DEALS || []).filter(x => BRANDS[x.s] && PMAP[x.p] && x.old > x.now && x.u && fresh(x))
+      .map(x => {
+        // eff: ödenecek tutar. Mağaza ürün sayfasında sepet fiyatını kendisi hesaplayıp veriyorsa o, yoksa etiket fiyatı
+        const o = Object.assign({}, x); o.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now; o.pct = Math.round((1 - o.eff / x.old) * 100);
+        if (o.sz) { const gr = szGroup(o); o.szt = o.sz.map(v => gr + ":" + v); }
+        return o;
+      })
+      .sort((a, b) => b.pct - a.pct || a.eff - b.eff);
     return FINDS;
   }
   function finds(cat) { return findsRaw().filter(x => genOK({ gen: x.g }) && (!cat || x.p === cat)); }
@@ -415,7 +424,8 @@
     return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
       '<span class="pct fig">' + fig("%" + x.pct) + '</span></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
-      '<span class="p-price"><s>' + tl(x.old) + "</s> <b>" + tl(x.now) + "</b></span>" + szRow(x, selSize) + "</a>";
+      '<span class="p-price"><s>' + tl(x.old) + "</s> <b>" + tl(x.eff) + "</b></span>" +
+      (x.eff < x.now ? '<span class="pbk">' + esc(x.bl) + ", sepet fiyatı. Etiket " + tl(x.now) + "</span>" : "") + szRow(x, selSize) + "</a>";
   }
   // Mağazada stokta görülen bedenler; seçili bedenler koyu ve önde gösterilir
   function szRow(x, sels) {
@@ -429,8 +439,8 @@
   // Doğrulanmış birleşik öneri yoksa ana sayfadaki büyük alan günün en yüksek indirimli ürününü gösterir
   function findHero(x) {
     return '<a class="hero" ' + findAttrs(x) + '><span class="hero-k">Dipbu\'da buldum: günün fırsatı</span>' +
-      '<span class="hero-top"><span class="hero-fig fig">' + fig("%" + x.pct) + '</span><span class="hero-x"><s>' + tl(x.old) + "</s><b>" + tl(x.now) + "</b></span></span>" +
-      '<span class="hero-b">' + logoOpen(x.s, " sm") + "</span><b>" + esc(x.b) + '</b></span><span class="hero-t">' + esc(x.n) + "</span></a>";
+      '<span class="hero-top"><span class="hero-fig fig">' + fig("%" + x.pct) + '</span><span class="hero-x"><s>' + tl(x.old) + "</s><b>" + tl(x.eff) + "</b></span></span>" +
+      '<span class="hero-b">' + logoOpen(x.s, " sm") + "</span><b>" + esc(x.b) + '</b></span><span class="hero-t">' + esc(x.n) + (x.eff < x.now ? " (sepet fiyatı)" : "") + "</span></a>";
   }
   /* Süzgeçler adreste tutulur: k kimin için, y yaş, u kategori, b beden, m marka (çoklu olanlar ~ ile ayrılır), i en az indirim, f en çok fiyat, s sıralama, q arama */
   const FSEP = "~", F_DISC = [50, 60, 70], F_PRICE = [500, 1000, 2500, 5000], F_SORT = [["", "Önce en yüksek indirim"], ["ucuz", "Önce en ucuz"], ["pahali", "Önce en pahalı"]];
@@ -457,7 +467,7 @@
     if (skip !== "b" && F.b.length) l = l.filter(x => (x.szt || []).some(t => F.b.includes(t)));   // seçili bedenlerden biri stokta olmalı; beden bilgisi olmayan ürün gösterilmez
     if (skip !== "m" && F.m.length) l = l.filter(x => F.m.includes(x.b));
     if (skip !== "i" && F.i) l = l.filter(x => x.pct >= F.i);
-    if (skip !== "f" && F.f) l = l.filter(x => x.now <= F.f);
+    if (skip !== "f" && F.f) l = l.filter(x => x.eff <= F.f);
     return l;
   }
   const fCount = F => (F.k === "cocuk" ? F.y.length : 0) + F.u.length + F.b.length + F.m.length + (F.i ? 1 : 0) + (F.f ? 1 : 0);
@@ -478,7 +488,7 @@
       sec("Kategori", "", Object.keys(cU).sort((a, b) => cU[b] - cU[a]).map(k => opt("u", k, PMAP[k].name, cU[k], F.u.includes(k))).join("")) +
       sec("Beden", "birden çok seçebilirsin", sizes("g")) + sec("Ayakkabı numarası", "", sizes("a")) + sec("Çocuk bedeni", "", sizes("c")) +
       sec("İndirim", "", F_DISC.map(v => opt("i", v, "%" + v + " ve üzeri", lI.filter(x => x.pct >= v).length, F.i === v)).join("")) +
-      sec("Fiyat", "", F_PRICE.map(v => opt("f", v, tl(v) + " ve altı", lF.filter(x => x.now <= v).length, F.f === v)).join("")) +
+      sec("Fiyat", "", F_PRICE.map(v => opt("f", v, tl(v) + " ve altı", lF.filter(x => x.eff <= v).length, F.f === v)).join("")) +
       sec("Marka", "", Object.keys(cM).sort((a, b) => cM[b] - cM[a] || a.localeCompare(b, "tr")).map(k => opt("m", k, k, cM[k], F.m.includes(k))).join(""));
   }
   let FD = null;   // Filtrele sayfasındaki taslak seçim; "ürünü göster"e basınca uygulanır
@@ -497,8 +507,8 @@
   function findsView(params) {
     const F = fNorm(params), total = findsRaw().length;
     let l = fApply(F);
-    if (F.s === "ucuz") l = l.slice().sort((a, b) => a.now - b.now || b.pct - a.pct);
-    if (F.s === "pahali") l = l.slice().sort((a, b) => b.now - a.now || b.pct - a.pct);
+    if (F.s === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
+    if (F.s === "pahali") l = l.slice().sort((a, b) => b.eff - a.eff || b.pct - a.pct);
     const shown = Math.min(l.length, Math.max(60, F.n || 60)), nF = fCount(F);
     const cU = {}; fApply(F, "u").forEach(x => { cU[x.p] = (cU[x.p] || 0) + 1; });
     const catKeys = Object.keys(cU).concat(F.u.filter(k => !cU[k])).sort((a, b) => (cU[b] || 0) - (cU[a] || 0)); F.u.forEach(k => { cU[k] = cU[k] || 0; });
@@ -520,7 +530,7 @@
         ? '<p class="fcount"><b>' + l.length.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length ? ", seçtiğin beden stokta" : "") + "</p>" +
           '<div class="pgrid">' + l.slice(0, shown).map(x => findCard(x, F.b)).join("") + "</div>" +
           (l.length > shown ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster (' + (l.length - shown).toLocaleString("tr-TR") + " ürün daha)</button></div>" : "") +
-          '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. Beden kutusu olmayan üründe beden bilgisi okunamamıştır. Yalnızca en az %30 indirimli ürünler listelenir. Dipbu ürün satmaz.</p>"
+          '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepet fiyatı” yazan üründe tutarı mağaza kendi sayfasında hesaplayıp verir; indirim sepette uygulanır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Yalnızca ürün sayfası okunabilen ve en az %30 indirimli ürünler listelenir. Dipbu ürün satmaz.</p>"
         : empty("", "Bu seçimlere uyan ürün yok", (F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + "Bir süzgeci kaldır ya da aramayı değiştir.", findsLink({ k: F.k }), "Süzgeçleri temizle"));
     return { html, total, stores: brandsOf(findsRaw().map(x => ({ brand: x.s }))).length, q: F.q };
   }

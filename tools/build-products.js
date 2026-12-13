@@ -58,7 +58,11 @@ function agesOf(sizes, shoe) {   // etiketinde "Yaş" ya da "Ay" yazan bedenler;
 const THUMB = { converse: "_size640x800", pierre: "_size378_quality70", gap: "_size576x832_cropCenter", mudo: "_size500x750_cropCenter", uspolo: "_size408x612_cropCenter", intersport: "_size740x740_cropCenter", superstep: "_size384x384_cropCenter", flormar: "" };
 const num = v => Math.round(+v * 100) / 100;
 
-const keep = {}; (W.DEALS || []).forEach(x => (keep[x.s] = keep[x.s] || []).push(x));
+// Yalnızca toplayıcının okuduğu mağazalar listede kalır: otomatik doğrulanamayan mağazanın ürünü tutulmaz
+const AUTO = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "scrape", "stores.json"), "utf8")).map(c => c.store));
+const keep = {}; (W.DEALS || []).filter(x => AUTO.has(x.s)).forEach(x => (keep[x.s] = keep[x.s] || []).push(x));
+const SEEN = {}; Object.entries(W.PRODUCT_SEEN || {}).forEach(([k, v]) => { if (AUTO.has(k)) SEEN[k] = v; });
+const sentence = v => { const x = String(v).replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"); return x.charAt(0).toLocaleUpperCase("tr") + x.slice(1); };
 const COLLECT = Object.assign({}, W.PRODUCT_COLLECT || {});
 const stats = [], ats = [];
 fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
@@ -75,6 +79,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
       const all = r.sza.map(normSize).filter(Boolean);
       if (all.length && !inS.length) { drop.stok++; return; }      // bedenli ürün ve stokta beden yok
       if (!all.length && !(r.sz || []).length) { drop.stok++; return; } // tek ebat ve stokta değil
+      if (!all.length && !r.sza.every(v => ONE.test(String(v).trim()))) { drop.beden = (drop.beden || 0) + 1; return; } // beden etiketi okunamadı: ürün alınmaz
       if (inS.length) sz = inS;
     }
     // seg: ürünün okunduğu mağaza bölümü (KADIN / ERKEK / ÇOCUK); cinsiyet verisi yoksa bölümden anlaşılır
@@ -86,39 +91,43 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
     if (img && d.type === "shopify") img += (img.includes("?") ? "&" : "?") + "width=600";
     const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? r.br : "") || BRANDS[s].name, n: String(r.n).replace(/\s+/g, " ").trim(), now, old, p: r.p, g, seen, u };
     if (/^https:\/\//.test(img)) e.img = img;
+    const bp = num(r.bp);
+    if (bp > 0 && bp < now && r.bl) { e.bp = bp; e.bl = sentence(r.bl); }   // mağazanın kendi hesapladığı sepet fiyatı ve teklifin mağazadaki adı
     if (sz) { e.sz = sz; if (g.includes("cocuk")) { const a = agesOf(sz, r.p === "ayakkabi" || r.p === "bot"); if (a.length) e.age = a; } }
     out.push(e);
   });
-  keep[s] = out; ats.push(d.at); COLLECT[s] = { type: d.type, list: d.lists };
+  keep[s] = out; ats.push(d.at); COLLECT[s] = { type: d.type, list: d.lists }; SEEN[s] = ist(d.at);
   stats.push(s + ": " + out.length + " ürün (" + out.filter(x => x.sz).length + " bedenli; atılan: " + Object.entries(drop).filter(x => x[1]).map(x => x[0] + " " + x[1]).join(", ") + ")");
 });
 
 const all = Object.keys(BRANDS).filter(k => keep[k] && keep[k].length).flatMap(k => keep[k]);
 const seenAt = ats.length ? ist(ats.sort()[0]) : (W.PRODUCTS_SEEN_AT || "");
 const upd = all.map(x => x.seen).sort().pop();
-const SRC = W.PRODUCT_SOURCES || {};
 const j = v => JSON.stringify(v);
 const line = x => "  { s:" + j(x.s) + ", b:" + j(x.b) + ", n:" + j(x.n) + ", now:" + x.now + ", old:" + x.old + ", p:" + j(x.p) + ", g:" + j(x.g) + ", seen:" + j(x.seen) + ", u:" + j(x.u) +
-  (x.img ? ", img:" + j(x.img) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.age ? ", age:" + j(x.age) : "") + (x.aff ? ", aff:" + j(x.aff) : "") + " }";
+  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img ? ", img:" + j(x.img) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.age ? ", age:" + j(x.age) : "") + (x.aff ? ", aff:" + j(x.aff) : "") + " }";
 const txt = `/* Dipbu — "Dipbu'da buldum" ürün listesi (en yüksek indirimli ürünler)
    Bu dosya tools/build-products.js tarafından yazılır; elle düzenlenmez.
    - Yalnızca mağazanın kendi sitesinde GÖRÜLEN ürün, fiyat, bağlantı ve stoktaki bedenler yazılır; uydurma yok.
    - old > now, indirim en az %30. Aynı modelin renkleri tek satır.
    - seen: mağazada görüldüğü gün. Uygulama eski tarihli ürünleri kendiliğinden gizler.
    Alanlar: s mağaza anahtarı (BRANDS), b ürünün markası, n ad, now/old TL, u ürün sayfası, p kategori (PRODUCTS), g cinsiyet,
+            bp mağazanın ürün sayfasında kendi hesapladığı sepet fiyatı, bl o teklifin mağazadaki adı (yalnızca mağaza tutarı verdiyse),
             img ürün fotoğrafının mağaza sunucusundaki adresi (kopyalanmaz), sz mağazada STOKTA görülen bedenler (yoksa beden okunamadı ya da tek ebat),
             age çocuk ürününde stoktaki bedenlerin yaş aralıkları (yalnızca etiketinde yaş yazan bedenlerden). */
 window.PRODUCTS_UPDATED = ${j(upd)};
 window.PRODUCTS_SEEN_AT = ${j(seenAt)};   // stok ve fiyatın okunduğu an (İstanbul saati)
+// Mağaza başına son okuma anı: uygulama 14 saatten eski okunmuş mağazanın ürünlerini göstermez
+window.PRODUCT_SEEN = ${j(SEEN)};
 
 // Toplayıcıyla (tools/collect.js) okunan mağazalar
 window.PRODUCT_COLLECT = {
-${Object.entries(COLLECT).map(([k, v]) => "  " + k + ": " + j(v)).join(",\n")}
+${Object.entries(COLLECT).filter(([k]) => AUTO.has(k)).map(([k, v]) => "  " + k + ": " + j(v)).join(",\n")}
 };
 
-// Diğer indirim sayfaları (mağaza anahtarı → adresler)
+// Toplayıcı dışı kaynak kullanılmaz (doğrulanamayan ürün listeye girmez)
 window.PRODUCT_SOURCES = {
-${Object.entries(SRC).map(([k, v]) => "  " + k + ": " + j(v)).join(",\n")}
+
 };
 
 window.DEALS = [
@@ -127,6 +136,6 @@ ${all.map(line).join(",\n")}
 `;
 fs.writeFileSync(path.join(ROOT, "data", "products.js"), txt);
 const per = {}; all.forEach(x => { per[x.p] = (per[x.p] || 0) + 1; });
-console.log(stats.join("\n")); console.log("TOPLAM " + all.length + " ürün, " + all.filter(x => x.sz).length + " bedenli, " + all.filter(x => x.img).length + " görselli, " + new Set(all.map(x => x.s)).size + " mağaza · " + Math.round(txt.length / 1024) + " KB");
+console.log(stats.join("\n")); console.log("TOPLAM " + all.length + " ürün, " + all.filter(x => x.sz).length + " bedenli, " + all.filter(x => x.bp).length + " sepet fiyatlı, " + all.filter(x => x.img).length + " görselli, " + new Set(all.map(x => x.s)).size + " mağaza · " + Math.round(txt.length / 1024) + " KB");
 console.log("kategori: " + Object.entries(per).sort((a, b) => b[1] - a[1]).map(x => x[0] + " " + x[1]).join(", "));
 const gg = {}; all.forEach(x => x.g.forEach(g => { gg[g] = (gg[g] || 0) + 1; })); console.log("cinsiyet: " + JSON.stringify(gg) + " · yaş bilgili: " + all.filter(x => x.age).length);
