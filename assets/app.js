@@ -43,7 +43,7 @@
     kozmetik: ["kozmetik"]
   };
   const SYN = {
-    mont:"mont kaban parka dış giyim kışlık", triko:"triko kazak hırka kaşmir yün yelek", ayakkabi:"ayakkabı sneaker spor ayakkabı topuklu",
+    mont:"mont kaban parka dış giyim kışlık", triko:"triko kazak hırka kaşmir yün yelek süveter süeter", ayakkabi:"ayakkabı sneaker spor ayakkabı topuklu",
     bot:"bot çizme", icgiyim:"iç giyim sütyen külot boxer", tisort:"tişört t-shirt tshirt polo atlet", sweat:"sweatshirt sweat hoodie",
     pijama:"pijama ev giyim", spor:"spor eşofman koşu fitness outdoor", gomlek:"gömlek", canta:"çanta valiz", ceket:"ceket blazer deri ceket",
     takim:"takım elbise smokin damatlık", elbise:"elbise etek abiye", bluz:"bluz", pantolon:"pantolon jean kot denim", corap:"çorap",
@@ -279,7 +279,7 @@
   /* ================= Bileşenler ================= */
   function appbarRoot(title, extra) {
     return '<header class="appbar"><div class="appbar-in">' +
-      (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="assets/logo.svg" alt="Dipbu" width="76" height="28"></a>') +
+      (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="assets/logo.svg" alt="Dipbu" width="77" height="34"></a>') +
       (extra || "") +
       (title && title !== "Kategoriler" ? '<a class="icon-btn" href="#/ara" aria-label="Ara">' + I.search + "</a>" : "") +
       '<a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a></div>" +
@@ -365,7 +365,7 @@
       '<button class="star-btn bell on" data-watch="' + k + '" aria-pressed="true" aria-label="' + esc(p.name) + ' takibini bırak">' + I.bell + "</button></div>";
   }
   function footerLinks() {
-    return '<div class="foot-brand"><img src="assets/logo.svg" alt="Dipbu" width="60" height="22"><span>Fiyatın dibi bu.</span></div><nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
+    return '<div class="foot-brand"><img src="assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Fiyatın dibi bu.</span></div><nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
   }
 
   /* ================= Ekranlar ================= */
