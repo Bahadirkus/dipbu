@@ -72,7 +72,7 @@
   // Eski "#/..." bağlantıları gerçek adrese taşınır
   if (PATHS && /^#\//.test(location.hash)) { try { history.replaceState(null, "", location.hash.slice(1) || "/"); } catch (e) {} }
   if (PATHS && "scrollRestoration" in history) history.scrollRestoration = "manual";
-  const LS_KEYS = ["ir-cart","ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent"];
+  const LS_KEYS = ["ir-addr","ir-like","ir-swiped","ir-cart","ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent"];
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let favs = new Set(load("ir-fav", []));          // favori mağazalar
@@ -86,6 +86,7 @@
   let cart = load("ir-cart", []);                  // Dipbu sepeti: [{ u: ürün adresi, sz: beden }] (yalnızca bu cihazda)
   let likes = new Set(load("ir-like", []));       // favori ürünler (ürün adresi)
   let swiped = new Set(load("ir-swiped", []));    // "Sırayla keşfet"te bakılan ürünler (ürün kimliği)
+  let addr = load("ir-addr", null);                // teslimat adresi (yalnızca bu cihazda; sunucuya ve istatistiklere gönderilmez)
   let tmpPerks = null;
   let welcomeStep = 1;   // karşılama adımları aynı adreste; geri tuşu tanıtıma dönmesin
 
@@ -677,30 +678,6 @@
     if (!ids.length || ids.some(v => !v)) return "";
     return new URL(rows[0].x.u).origin + "/cart/" + ids.map(v => v + ":1").join(",");
   }
-  /* Sepette yalnızca o sepetin kapsamına girdiği veriden anlaşılabilen kupon ve kampanyalar gösterilir:
-     - internetten alışverişte geçen (yalnızca mağaza / yalnızca uygulama olanlar değil),
-     - sepetin geneline uygulanan (kupon kodu ya da "tüm ürünlerde / sitede / … alışverişe" diye duyurulan); "seçili", "varan", "etiketli" gibi
-       hangi ürünü kapsadığı bilinemeyenler gösterilmez,
-     - kategorisi ve cinsiyeti sepetteki ürünlerle örtüşen,
-     - alt tutar koşulu varsa mağaza ara toplamı o tutara ulaşmış, adet koşulu varsa ("2 ürün alana", "3 al 2 öde") o kadar ürün sepette olan. */
-  const tlNum = t => parseFloat(String(t).replace(/\./g, "").replace(",", "."));
-  function campNeeds(c) {
-    const t = c.title, m = t.match(/(\d{1,3}(?:\.\d{3})+|\d{3,6})(?:,\d+)?\s*TL\s*(?:ve\s*)?(?:üzeri|üzerinde|üzerine|üstü)/i);
-    let n = 1, q;
-    if ((q = t.match(/(\d)\s*alana\s*(\d)\b/i))) n = +q[1] + +q[2];
-    else if ((q = t.match(/(\d)\s*al\s*\d\s*öde/i)) || (q = t.match(/(\d)\s*(?:ürün\s*)?alana/i)) || (q = t.match(/(\d)\s*\.\s*ürüne/i)) || (q = t.match(/(\d)\s*ve\s*üzeri\s*ürün/i))) n = +q[1];
-    return { min: m ? tlNum(m[1]) : 0, n };
-  }
-  function cartCamps(s, rows) {
-    const sum = rows.reduce((t, r) => t + r.x.eff, 0);
-    return ITEMS.filter(c => c.brand === s && isLive(c) && perkOK(c) && c.channel !== "magaza" && c.channel !== "uygulama" &&
-        (c.code || /tüm ürünlerde|sitede|alışveri[şs]/i.test(c.title)) && !/seçili|varan|etiketli/i.test(c.title))
-      .filter(c => {
-        const hit = rows.filter(r => ((c.prod || []).includes("genel") || (c.prod || []).includes(r.x.p)) && (c.gen || []).some(g => (r.x.g || []).includes(g)));
-        const need = campNeeds(c);
-        return hit.length >= need.n && sum >= need.min;
-      }).sort((a, b) => (!!b.code - !!a.code) || byPct(a, b));
-  }
   function scrCart() {
     const rows = cartRows(), groups = {};
     rows.forEach(r => { const s = r.x ? r.x.s : "_"; (groups[s] = groups[s] || []).push(r); });
@@ -708,13 +685,6 @@
     const gone = groups._ || [];
     const head = '<header class="appbar"><div class="appbar-in"><h1>Sepetim</h1>' + profBtn() + "</div></header>";
     if (!cart.length) return { tab: "sepet", html: head + empty("", "Sepetin boş", "Ürünün sayfasında bedenini seçip sepete ekle. Ürünler mağazalarına göre gruplanır, ödemeyi her mağazanın kendi sitesinde yaparsın.", "#/", "Ürünlere göz at") };
-    const campBox = (s, rows) => {
-      const cs = cartCamps(s, rows); if (!cs.length) return "";
-      return '<div class="ccamp"><h4>Bu sepette geçebilecek kupon ve kampanyalar</h4>' + cs.map(c =>
-        '<div class="ccrow">' + (c.code ? '<span class="cccode"><code>' + esc(c.code) + '</code><button class="copy-btn" data-copy="' + esc(c.code) + '">Kopyala</button></span>' : '<span class="ccb">' + esc(c.badge) + "</span>") +
-        '<a href="#/kampanya/' + c.key + '">' + esc(c.title) + "</a></div>").join("") +
-        "<small>Duyurulara dayanır; ürün fiyatına zaten yansımış olabilir. Geçip geçmediğini ve kesin tutarı mağazanın ödeme sayfası gösterir.</small></div>";
-    };
     const row = r => '<div class="crow' + (r.ok ? "" : " off") + '">' +
       (r.x ? '<a class="cimg" href="' + itemHref(r.x) + '" aria-label="Ürün detayını aç">' + (r.x.img ? '<img src="' + esc(r.x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</a>" : '<span class="cimg"></span>') +
       '<span class="cbody"><b>' + esc(r.x ? r.x.n : "Bu ürün artık listede yok") + "</b>" +
@@ -727,7 +697,7 @@
       keys.map(s => {
         const g = groups[s], okRows = g.filter(r => r.ok), sum = okRows.reduce((t, r) => t + r.x.eff, 0), link = cartLink(s, okRows);
         return '<section class="cgroup"><h3>' + logoOpen(s, " sm") + "</span>" + esc(BRANDS[s].name) + ' <span class="n">' + g.length + " ürün</span></h3>" + g.map(row).join("") +
-          (okRows.length ? campBox(s, okRows) + '<div class="csum"><span>Ara toplam</span><b>' + tlx(Math.round(sum * 100) / 100) + "</b></div>" +
+          (okRows.length ? '<div class="csum"><span>Ara toplam</span><b>' + tlx(Math.round(sum * 100) / 100) + "</b></div>" +
             (link ? '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>" +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
               : '<button class="btn block" data-cart-go="' + s + '">' + esc(BRANDS[s].name) + " sitesinde tamamla</button>" +
@@ -742,7 +712,9 @@
     const rows = cartRows().filter(r => r.ok && r.x.s === s);
     openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + '</h2><p>Ürünleri sırayla aç, bedenini seçip mağazanın sepetine ekle. Sonuncudan sonra mağazada ödemeye geç.</p><ol class="steps">' +
       rows.map((r, i) => '<li class="step"><span class="step-n">' + (i + 1) + '</span><div class="step-b"><p>' + esc(r.x.n) + (r.c.sz ? ", beden " + esc(r.c.sz) : "") + '</p><a class="step-link" href="' + esc(r.x.u) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">Ürünü mağazada aç</a></div></li>').join("") +
-      '</ol><button class="btn block ghost" data-close-sheet>Kapat</button>');
+      "</ol>" + (addr ? '<div class="addr-card sm"><p>' + addrLines(addr).map(esc).join("<br>") + '</p><button class="btn line block" data-copy-addr>Adresi kopyala</button></div>'
+        : '<p class="cnote">Adresini <a href="#/adres">profiline eklersen</a> mağazanın ödeme sayfasına kopyalayıp yapıştırabilirsin.</p>') +
+      '<button class="btn block ghost" data-close-sheet>Kapat</button>');
   }
   // Arama kutusu + süzgeçli ürün listesi (bağlam FCTX'te)
   function listing(params, ph) {
@@ -1202,10 +1174,17 @@
   }
 
   // --- Profil ---
+  const ILLER = "Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkâri,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kilis,Kırıkkale,Kırklareli,Kırşehir,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak".split(",");
+  // Adres alanları: ad (anahtar), etiket, tür, tarayıcının kendi otomatik doldurması için ad, zorunlu mu
+  const ADDR_F = [["ad", "Ad", "text", "given-name", 1], ["soyad", "Soyad", "text", "family-name", 1], ["tel", "Cep telefonu", "tel", "tel", 1], ["eposta", "E-posta", "email", "email", 0],
+    ["il", "İl", "il", "address-level1", 1], ["ilce", "İlçe", "text", "address-level2", 1], ["mahalle", "Mahalle", "text", "address-level3", 0], ["adres", "Adres (cadde, sokak, bina ve daire no)", "area", "street-address", 1], ["pk", "Posta kodu", "text", "postal-code", 0]];
+  const addrLines = a => [a.ad + " " + a.soyad, a.tel + (a.eposta ? ", " + a.eposta : ""), (a.mahalle ? a.mahalle + ", " : "") + a.adres, a.ilce + " / " + a.il + (a.pk ? " " + a.pk : "")];
   function scrProfile() {
     return { tab: "", html: appbarBack("Profilim", "#/") +
-      '<section class="section" style="margin-top:18px">' + secHead("Kimin için bakıyorsun?", "Listeler buna göre süzülür") + '<div class="options">' +
-        GENDERS.map(([k, l]) => '<button class="opt' + (gender === k ? " on" : "") + '" data-set-gender="' + k + '" aria-pressed="' + (gender === k) + '">' + l + "</button>").join("") + "</div></section>" +
+      '<section class="section" style="margin-top:18px">' + secHead("Teslimat adresim", "Mağazanın ödeme sayfasında yeniden yazmaman için") +
+        (addr ? '<div class="addr-card"><p>' + addrLines(addr).map(esc).join("<br>") + '</p><div class="btn-row" style="padding:0"><a class="btn line" href="#/adres">Düzenle</a><button class="btn ghost" data-addr-del>Sil</button></div></div>'
+              : '<div class="pad"><a class="btn block" href="#/adres">' + I.plus + "Adres ekle</a></div>") +
+        '<p class="note">Adresin yalnızca bu cihazda saklanır; Dipbu\'ya ya da başka bir yere gönderilmez.</p></section>' +
       '<section class="section"><div class="p-card" style="padding:0">' +
         '<a class="p-row" href="#/kampanyalar"><span>Mağaza kampanyaları ve kuponları</span>' + I.chev + "</a>" +
       "</div></section>" +
@@ -1213,9 +1192,34 @@
         '<a class="p-row" href="#/hakkinda"><span>Hakkımızda' + (SITE.email ? " ve iletişim" : "") + "</span>" + I.chev + "</a>" +
         '<a class="p-row" href="#/gizlilik"><span>Gizlilik ve çerezler</span>' + I.chev + "</a>" +
         '<a class="p-row" href="#/kosullar"><span>Kullanım koşulları</span>' + I.chev + "</a>" +
-        '<button class="p-row danger" data-reset><span id="reset-label">Bu cihazdaki tüm tercihlerimi sil</span></button>' +
+        '<button class="p-row danger" data-reset><span id="reset-label">Bu cihazdaki tüm bilgilerimi sil</span></button>' +
       "</div></section>" +
-      '<p class="note">Hesap ve giriş yok: tercihlerin, favorilerin ve kayıtların sadece bu cihazın tarayıcısında saklanır. Kampanya verileri ' + dataDate() + " tarihinde kontrol edildi.</p>" };
+      '<p class="note">Hesap ve giriş yok: adresin, favorilerin ve sepetin sadece bu cihazın tarayıcısında saklanır.</p>' };
+  }
+  function scrAddr() {
+    const a = addr || {};
+    const field = ([k, l, t, ac, req]) => '<label class="fld"><span>' + l + (req ? "" : " <i>isteğe bağlı</i>") + "</span>" +
+      (t === "il" ? '<select name="' + k + '" autocomplete="' + ac + '"' + (req ? " required" : "") + '><option value="">Seç</option>' + ILLER.map(n => '<option' + (a[k] === n ? " selected" : "") + ">" + n + "</option>").join("") + "</select>"
+       : t === "area" ? '<textarea name="' + k + '" rows="3" autocomplete="' + ac + '" maxlength="240"' + (req ? " required" : "") + ">" + esc(a[k] || "") + "</textarea>"
+       : '<input name="' + k + '" type="' + t + '" value="' + esc(a[k] || "") + '" autocomplete="' + ac + '" maxlength="' + (k === "eposta" ? 120 : 60) + '"' + (k === "tel" ? ' inputmode="tel" placeholder="05xx xxx xx xx"' : k === "pk" ? ' inputmode="numeric"' : "") + (req ? " required" : "") + ">") + "</label>";
+    return { noTab: true, html: appbarBack(addr ? "Adresi düzenle" : "Adres ekle", "#/profil") +
+      '<form class="addr-form" id="addr-form" novalidate>' + ADDR_F.map(field).join("") +
+      '<p class="fld-err" id="addr-err" role="alert" hidden></p>' +
+      '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır; Dipbu\'ya gönderilmez. Kimlik numarası ya da kart bilgisi istemiyoruz.</p></form>' +
+      '<div class="actionbar"><div class="actionbar-in"><button class="btn accent" data-addr-save>Kaydet</button></div></div>' };
+  }
+  function addrSave() {
+    const f = document.getElementById("addr-form"); if (!f) return;
+    const v = {}; ADDR_F.forEach(([k]) => { v[k] = String(f.elements[k].value || "").replace(/\s+/g, " ").trim(); });
+    const digits = v.tel.replace(/\D/g, "");
+    let bad = "", err = "";
+    ADDR_F.forEach(([k, l, t, ac, req]) => { if (!bad && req && !v[k]) { bad = k; err = l.replace(/ \(.*/, "") + " alanını doldur."; } });
+    if (!bad && (digits.length < 10 || digits.length > 13)) { bad = "tel"; err = "Cep telefonunu alan koduyla yaz (ör. 05xx xxx xx xx)."; }
+    if (!bad && v.eposta && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.eposta)) { bad = "eposta"; err = "E-posta adresini kontrol et."; }
+    if (!bad && v.pk && !/^\d{5}$/.test(v.pk)) { bad = "pk"; err = "Posta kodu 5 rakam olmalı."; }
+    const box = document.getElementById("addr-err");
+    if (bad) { box.textContent = err; box.hidden = false; try { f.elements[bad].focus(); } catch (e) {} return; }
+    addr = v; save("ir-addr", addr); toast("Adres kaydedildi"); goBack("#/profil");
   }
 
   // --- Bilgi sayfaları ---
@@ -1231,8 +1235,8 @@
         (SITE.email ? '<h3>İletişim</h3><p>Öneri, hata bildirimi ya da kampanya eklemek için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       gizlilik: ["Gizlilik ve çerezler",
         "<p>Son güncelleme: " + upd + "</p>" +
-        "<h3>Kişisel veri istemiyoruz</h3><p>Sitede hesap ya da giriş yoktur. Adını, telefonunu, e-postanı ya da kart numaranı istemiyoruz.</p>" +
-        "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori mağazaların, kaydettiğin kampanyalar, takip ettiğin ürünler ve son aramaların yalnızca senin cihazındaki tarayıcı hafızasında (localStorage) saklanır; sunucumuza gönderilmez. Profil sayfasındaki “Bu cihazdaki tüm tercihlerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
+        "<h3>Hesap yok, veri bizde durmaz</h3><p>Sitede hesap ya da giriş yoktur. Kart numaranı ve kimlik numaranı istemiyoruz. İstersen Profil'e teslimat adresini (ad, telefon, e-posta, adres) ekleyebilirsin; bu bilgi yalnızca senin cihazında saklanır, sunucumuza gönderilmez ve kullanım istatistiklerine girmez. Mağazanın ödeme sayfasında adresini yeniden yazmaman için kullanılır.</p>" +
+        "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, sepetin, teslimat adresin, kaydettiğin kampanyalar ve son aramaların yalnızca senin cihazındaki tarayıcı hafızasında (localStorage) saklanır; sunucumuza gönderilmez. Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Kendi çerezimizi kullanmıyoruz ve reklam ya da analiz amaçlı takip yapmıyoruz.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
@@ -1329,7 +1333,7 @@
     return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
-  const TITLES = { kaydir:"Sırayla keşfet", kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  const TITLES = { adres:"Teslimat adresi", kaydir:"Sırayla keşfet", kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
     const { parts, params } = parse(routeNow());
@@ -1354,6 +1358,7 @@
       case "takvim": r = scrCalendar(); break;
       case "kampanya": r = scrDeal(parts[1]); if (BYKEY[parts[1]]) title = BYKEY[parts[1]].b.name + ": " + BYKEY[parts[1]].badge; break;
       case "profil": r = scrProfile(); break;
+      case "adres": r = scrAddr(); break;
       case "hakkinda": case "gizlilik": case "kosullar": r = scrInfo(parts[0]); break;
       default: r = scrNotFound();
     }
@@ -1403,7 +1408,7 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-more],[data-fopen],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-more],[data-fopen],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -1426,6 +1431,12 @@
       if (x.sz && x.sz.length) cartSheet(x); else { cartPut(x.u, ""); toast("Sepete eklendi"); soft(); }
       return;
     }
+    if (d.addrSave !== undefined) { e.preventDefault(); addrSave(); return; }
+    if (d.addrDel !== undefined) {
+      if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "Silmek için tekrar dokun"; return; }
+      addr = null; try { localStorage.removeItem("ir-addr"); } catch (er) {} toast("Adres silindi"); soft(); return;
+    }
+    if (d.copyAddr !== undefined) { if (addr) copyText(addrLines(addr).join("\n"), () => toast("Adres kopyalandı")); return; }
     if (d.like) {          // favori: kartta ve ürün detayında
       e.preventDefault(); e.stopPropagation();
       const on = !likes.has(d.like); on ? likes.add(d.like) : likes.delete(d.like); save("ir-like", [...likes]);
@@ -1519,16 +1530,19 @@
       const lbl = document.getElementById("reset-label");
       if (!t.dataset.armed) { t.dataset.armed = "1"; lbl.textContent = "Emin misin? Silmek için tekrar dokun"; return; }
       LS_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
-      favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); cart = []; gender = "all"; userPerks = new Set(); onboarded = false; recent = []; seen = null; trackSeen();
-      stack.length = 0; goReplace("#/hosgeldin"); return;
+      favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); cart = []; addr = null; gender = "all"; userPerks = new Set(); onboarded = false; recent = []; seen = null; trackSeen();
+      stack.length = 0; goReplace("#/"); return;
     }
   });
 
+  // Adres formu sayfayı yeniden yükleyerek gönderilmez (bilgiler adrese yazılmasın diye); Enter'a basınca yalnızca cihaza kaydedilir
+  document.addEventListener("submit", e => { if (e.target && e.target.id === "addr-form") { e.preventDefault(); addrSave(); } });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && document.getElementById("sheet")) { closeSheet(); return; }
     if (document.getElementById("deck") && !document.getElementById("sheet")) { const a = { ArrowRight: "like", ArrowLeft: "pass", ArrowDown: "cart" }[e.key]; if (a) { e.preventDefault(); deckDo(a); return; } }
     if (e.key === "Enter" && e.target.id === "q") { e.preventDefault(); runSearch(true); e.target.blur(); }
     if (e.key === "Enter" && e.target.id === "pq") { e.preventDefault(); e.target.blur(); }
+    if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && e.target.closest && e.target.closest("#addr-form")) { e.preventDefault(); addrSave(); }
   });
 
   document.addEventListener("change", e => {

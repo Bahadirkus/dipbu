@@ -807,3 +807,20 @@ body.sheet-open{overflow:hidden}
   .it-img.ld{height:auto;padding-top:0}
   .it-gal{height:125vw;max-height:78vh}
 }
+
+/* ===== v45: teslimat adresi ===== */
+.addr-card{margin:0 16px;padding:14px 16px 12px;border-radius:16px;background:var(--fog)}
+.addr-card p{margin:0 0 12px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.addr-card .btn{min-height:46px}
+.addr-card.sm{margin:14px 0 4px}
+.addr-form{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding:18px 16px 0}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0;grid-column:1 / -1}
+.fld:nth-child(1),.fld:nth-child(2),.fld:nth-child(5),.fld:nth-child(6){grid-column:auto}
+.fld span{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.fld span i{font-style:normal;font-weight:500;color:var(--muted)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font:inherit;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.fld textarea{padding:12px 14px;line-height:1.4;resize:vertical}
+.fld select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 14px) 22px;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--ink)}
+.fld-err{grid-column:1 / -1;margin:0;padding:10px 12px;border-radius:10px;background:var(--red-soft);color:var(--red);font-size:14px;font-weight:600}
+.addr-form .note{grid-column:1 / -1}

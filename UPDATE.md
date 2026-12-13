@@ -46,7 +46,8 @@ Her çalışmanın sonunda kısa özet: eklenen / silinen / güncellenen kampany
 - Listede sepete ekleme yoktur; kartta yalnızca favori (kalp) vardır, sepete ekleme ürün detayından yapılır. Favori ürünler cihazda `ir-like` anahtarında tutulur.
 - Sırayla keşfet (`/kaydir`): ürünler önerilen sırada tek tek gelir; sağa kaydırma favori, sola geç, aşağı sepet (bedenli üründe beden sorulur), dokunma ürün detayı. Bakılan ürünler `ir-swiped` anahtarında tutulur ve yeniden gösterilmez.
 - Kampanyalar arka plandadır: tüm mağazaların kampanya ve kuponları tek sayfadadır (`/kampanyalar`, mağazaya göre gruplu; giriş Profil'de tek satır ve sayfa altındaki bağlantı). Kategori ve mağaza sayfalarının altında kapalı bilgi kutusu vardır.
-- Sepette kupon/kampanya yalnızca o sepetin kapsamına girdiği veriden anlaşılabiliyorsa gösterilir (`cartCamps`): internetten geçen, sepet geneline uygulanan (kupon kodu ya da başlığında "tüm ürünlerde / sitede / alışverişe" geçen), başlığında "seçili / varan / etiketli" olmayan, kategorisi ve cinsiyeti sepetle örtüşen, başlıktaki alt tutara ("2.500 TL ve üzeri") ve adet koşuluna ("2 ürün alana", "3 al 2 öde") sepetin ulaştığı kampanyalar. Kampanya başlıkları bu kurala göre okunur: alt tutar ve adet koşulu başlıkta bu kalıplarla yazılmalıdır.
+- Sepette yalnızca ürünler gösterilir; kupon ve kampanya kutusu yoktur (kampanyalar `/kampanyalar` sayfasındadır).
+- Teslimat adresi (`/adres`, Profil'den): ad, soyad, telefon, e-posta, il, ilçe, mahalle, adres, posta kodu. Yalnızca cihazda `ir-addr` anahtarında saklanır; sunucuya, istatistiklere ya da adres çubuğuna yazılmaz, kimlik ve kart bilgisi istenmez. Sitede mağazaya geçiş penceresinde "Adresi kopyala" olarak kullanılır; ödeme sayfasına otomatik doldurma uygulamada yapılacaktır.
 - `PRODUCT_SOURCES` içindeki eski mağazaların ürünlerinde beden bilgisi yoktur ve yenilenmezler; tarihleri eskiyince gizlenirler.
 
 ## Birleşik öneriler (TACTICS): kesin kural
