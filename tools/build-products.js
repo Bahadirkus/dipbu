@@ -83,7 +83,7 @@ function fabOf(h) {
   let t = (html ? parts.filter(x => /%\s?\d/.test(x)) : parts).join(" ");
   t = t.replace(/(\d)(?=[A-ZÇĞİÖŞÜ][a-zçğıöşü])/g, "$1 · ").replace(/\s+/g, " ").trim();
   // Üretim sistemi notu gibi görünen (gramaj, işlem kodu) ya da %0 içeren değerler gösterilmez
-  if (t.length < 3 || t.length > 220 || /https?:|www\./i.test(t) || /^(na|n\/a|-|yok|diğer|diger|0)$/i.test(t) || /g\/m²|\(FUN\/|finishing|piece dyed|parça boyalı/i.test(t) || /(^|[^\d.,])(%\s?0|0\s?%)(?![\d.,])/.test(t)) return "";
+  if (t.length < 3 || t.length > 220 || /https?:|www\./i.test(t) || /^(na|n\/a|-|yok|diğer|diger|0)$/i.test(t) || /g\/m²|\(FUN\/|finishing|piece dyed|parça boyalı/i.test(t) || /(^|[^\d.,])(%\s?0|0\s?%)(?![\d.,])/.test(t) || /\d,\s?%\s?\d/.test(t)) return "";
   return t;
 }
 const CC = { TR: "Türkiye", CN: "Çin", VN: "Vietnam", BD: "Bangladeş", IN: "Hindistan", ID: "Endonezya", KH: "Kamboçya", PK: "Pakistan", EG: "Mısır", IT: "İtalya", PT: "Portekiz", MA: "Fas", TN: "Tunus", LK: "Sri Lanka", MM: "Myanmar", TH: "Tayland", PH: "Filipinler", ES: "İspanya", BG: "Bulgaristan", RO: "Romanya", UZ: "Özbekistan", JO: "Ürdün", GT: "Guatemala", MX: "Meksika", BR: "Brezilya", TW: "Tayvan", KR: "Güney Kore", JP: "Japonya", DE: "Almanya", FR: "Fransa", GB: "Birleşik Krallık", US: "ABD", MY: "Malezya", NL: "Hollanda", AL: "Arnavutluk", GE: "Gürcistan", SV: "El Salvador", HN: "Honduras", NI: "Nikaragua", PE: "Peru", ET: "Etiyopya", MD: "Moldova", RS: "Sırbistan", MK: "Kuzey Makedonya", UA: "Ukrayna", PL: "Polonya", LA: "Laos" };
