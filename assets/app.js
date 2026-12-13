@@ -700,12 +700,137 @@
           (okRows.length ? '<div class="csum"><span>Ara toplam</span><b>' + tlx(Math.round(sum * 100) / 100) + "</b></div>" +
             (link ? '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>" +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
+              : AUTO(s) ? '<button class="btn accent block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
+                '<p class="cnote">Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme sayfasına geçilir. ' + (addr ? "Kayıtlı adresin forma yazılır. " : 'Adresini <a href="#/adres">profiline eklersen</a> forma yazılır. ') + "Sözleşme onayı ve ödeme sende.</p>"
               : '<button class="btn block" data-cart-go="' + s + '">' + esc(BRANDS[s].name) + " sitesinde tamamla</button>" +
                 '<p class="cnote">Bu mağaza, sepetine dışarıdan bağlantıyla ürün eklemeye izin vermiyor. Ürünlerini sırayla açarız; bedenini seçip mağazanın sepetine sen eklersin.</p>')
             : '<p class="cnote">Bu mağazadaki ürünlerin hiçbiri şu an stokta görünmüyor.</p>') + "</section>";
       }).join("") +
       (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
       '<p class="note">Fiyat ve stok mağazada son okunduğu andaki durumdur; kesin tutarı ve kargo ücretini mağazanın ödeme sayfası gösterir.</p>' };
+  }
+  /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
+     aşağıdaki iki işlev o sayfada çalışır. Sitede (tarayıcıda) bu yol yoktur; başka sitenin sepetine yazılamaz. */
+  // Yalnızca gerçek mağazada sepete ekleme ve geri çıkarma denenmiş olanlar (14.12.2026). Flormar yok: ürünleri renk seçimi istiyor, renk bilgisini okumuyoruz.
+  const AUTO_STORES = ["pierre", "uspolo", "mudo", "gap", "converse", "intersport", "superstep"];
+  const AUTO = s => NATIVE && !!NP.StoreCart && AUTO_STORES.indexOf(s) >= 0 && ((window.PRODUCT_COLLECT || {})[s] || {}).type === "akinon";
+  // Mağaza sayfasında çalışır: her ürünün seçilen bedenini mağazanın kendi verisinden bulur, stoktaysa sepete ekler. Bulamadığını eklemez.
+  const INJ_CART = async function (items) {
+    const ck = n => (document.cookie.split("; ").find(c => c.indexOf(n + "=") === 0) || "").split("=")[1] || "";
+    const H = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" };
+    const J = async (u, o) => { const r = await fetch(u, Object.assign({ credentials: "same-origin", headers: H }, o || {})); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {} return { s: r.status, j }; };
+    const norm = v => String(v == null ? "" : v).trim().toUpperCase().replace(",", ".");
+    const pks = r => ((r.j && r.j.basket && r.j.basket.basketitem_set) || []).map(i => i.product.pk);
+    const out = [];
+    let P = "", b = await J("/baskets/basket/");        // mağazanın sepet adresi iki türden biridir
+    if (!(b.j && b.j.basket)) { P = "/api/client"; b = await J(P + "/baskets/basket/"); }
+    if (!(b.j && b.j.basket)) return JSON.stringify({ items: items.map(it => ({ u: it.u, sz: it.sz || "", err: "Mağazanın sepeti okunamadı" })), count: null, total: null });
+    const W = P + "/baskets/basket/" + (P ? "?options=" + encodeURIComponent(JSON.stringify({ contentType: "application/json" })) : "");
+    const have = new Set(pks(b));
+    for (const it of items) {
+      const res = { u: it.u, sz: it.sz || "" };
+      try {
+        const d = await J(it.u + "?format=json");
+        if (!d.j || !d.j.product) { res.err = "Ürün mağazada bulunamadı"; out.push(res); continue; }
+        let pk = d.j.product.pk, ok = d.j.product.in_stock !== false;
+        if (it.sz) {
+          const v = (d.j.variants || []).find(x => /beden|numara|size|boy$|ebat/i.test(x.attribute_key || ""));
+          const o = v && v.options.find(o => norm(o.label) === norm(it.sz));
+          if (!o || !o.product) { res.err = "Beden mağazada bulunamadı"; out.push(res); continue; }
+          pk = o.product.pk; ok = o.is_selectable !== false && o.product.in_stock !== false && !(typeof o.product.stock === "number" && o.product.stock <= 0);
+        } else if ((d.j.variants || []).length) { res.err = "Beden seçilmemiş"; out.push(res); continue; }
+        if (!ok) { res.err = "Stokta kalmamış"; out.push(res); continue; }
+        res.pk = pk;
+        if (!have.has(pk)) {
+          const hd = Object.assign({ "Content-Type": "application/json" }, H), tk = ck("csrftoken"); if (tk) hd["X-CSRFToken"] = tk;
+          const a = await J(W, { method: "POST", headers: hd, body: JSON.stringify({ product: pk, quantity: 1, attributes: {} }) });
+          if (a.s >= 200 && a.s < 300 && a.j && a.j.basket) have.add(pk); else { res.err = "Mağaza sepete eklemedi (" + a.s + ")"; delete res.pk; }
+        }
+      } catch (e) { res.err = "Bağlantı hatası"; delete res.pk; }
+      out.push(res);
+    }
+    // Son denetim: yalnızca mağazanın sepetinde gerçekten görünen ürün "eklendi" sayılır
+    b = await J(P + "/baskets/basket/"); const bk = b.j && b.j.basket, inb = new Set(pks(b));
+    out.forEach(r => { if (r.pk != null) { if (inb.has(r.pk)) r.ok = true; else r.err = "Mağazanın sepetinde görünmüyor"; delete r.pk; } });
+    return JSON.stringify({ api: P, items: out, count: bk ? bk.total_quantity : null, total: bk ? bk.total_amount : null });
+  };
+  // Mağazanın ödeme sayfasında çalışır: boş alanlara kayıtlı adresi yazar. Onay kutusu işaretlemez, hiçbir formu göndermez, dolu alana dokunmaz.
+  const INJ_FILL = function (a) {
+    if (window.__dipbuFill) return; window.__dipbuFill = 1;
+    var post = function (c) { try { window.webkit.messageHandlers.dipbu.postMessage(c); } catch (e) {} };
+    var vis = function (e) { return !!(e && e.offsetParent !== null); };
+    var fold = function (s) { return String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a").replace(/[^a-z0-9]+/g, " ").trim().replace(/ (mahallesi|mah|mh)$/, ""); };
+    var d10 = String(a.tel || "").replace(/\D/g, "").replace(/^(90|0)/, ""), tel11 = d10.length === 10 ? "0" + d10 : "";
+    var telFor = function (el) { var w = el.closest("[mask]"), m = w && w.getAttribute("mask"); if (!m) return tel11; var q = tel11.split(""), o = ""; for (var i = 0; i < m.length && q.length; i++) o += /\d/.test(m.charAt(i)) ? q.shift() : m.charAt(i); return o; };
+    var done = new WeakMap();
+    var set = function (el, v) {
+      if (!el || !v || !vis(el) || el.disabled || el.readOnly || done.get(el) || document.activeElement === el) return false;
+      done.set(el, 1);
+      if (String(el.value || "").replace(/\D/g, "").length > 2 || /[a-zçğıöşü@]/i.test(el.value || "")) return false;
+      var st = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
+      st.call(el, v);
+      ["input", "change", "blur"].forEach(function (t) { el.dispatchEvent(new Event(t, { bubbles: true })); });
+      return true;
+    };
+    var pick = function (el, name) {
+      if (!el || !name || !vis(el.closest("[name]") || el) || done.get(el)) return false;
+      var os = el.options ? [].slice.call(el.options) : [].slice.call(el.querySelectorAll("option")), want = fold(name), hit = null;
+      os.forEach(function (o) { if (o.value && fold(o.text || o.textContent) === want) hit = o; });
+      if (!hit) return false;
+      done.set(el, 1);
+      if (String(el.value) === String(hit.value)) return true;
+      el.value = hit.value;
+      var w = el.parentElement && el.parentElement.closest("[name='" + el.getAttribute("name") + "']");
+      if (w && "value" in w) { try { w.value = hit.value; } catch (e) {} }
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    };
+    var q = function (root, sel) { var l = [].slice.call(root.querySelectorAll(sel)); for (var i = 0; i < l.length; i++) if (vis(l[i])) return l[i]; return null; };
+    var said = {}, n = 0;
+    var tick = function () {
+      if (++n > 1700) return clearInterval(tm);
+      // Üyeliksiz devam: yalnızca formu açar (gönderme ve onay müşteride)
+      var g = q(document, ".js-guest-form");
+      if (g && !said.g0 && !q(document, "input[name=user_email]")) { said.g0 = 1; g.click(); }
+      var ge = q(document, "input[name=user_email]"), gp = q(document, "input[name=phone]");
+      var f1 = set(ge, a.eposta), f2 = gp ? set(gp, telFor(gp)) : false;
+      if ((f1 || f2) && !said.g) { said.g = 1; post("guest"); }
+      // Adres formu
+      var F = q(document, ".js-address-form") || q(document, "form[action*='address']");
+      if (!F) { if (said.f) { said.f = 0; done = new WeakMap(); } return; }
+      said.f = 1;
+      var k = 0, i1 = function (nm, v) { if (set(q(F, "input[name=" + nm + "],textarea[name=" + nm + "]"), v)) k++; };
+      i1("title", "Adresim"); i1("first_name", a.ad); i1("last_name", a.soyad); i1("email", a.eposta); i1("email_repeat", a.eposta);
+      var ph = q(F, "input[name=phone_number]"); if (ph && set(ph, telFor(ph))) k++;
+      i1("line", a.adres); i1("postcode", a.pk);
+      var s1 = function (nm, v) { if (pick(F.querySelector("select[name=" + nm + "]") || F.querySelector("[name=" + nm + "]"), v)) k++; };
+      s1("city", a.il); s1("township", a.ilce); s1("district", a.mahalle);
+      if (k && !said.a) { said.a = 1; post("addr"); }
+    };
+    var tm = setInterval(tick, 700); tick();
+  };
+  let autoRes = null, autoStore = "";
+  function cartAuto(s) {
+    const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length) return;
+    const base = new URL(rows[0].x.u).origin, items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: r.c.sz || "" }));
+    autoRes = null; autoStore = s;
+    NP.StoreCart.open({ url: base + "/", checkout: base + "/orders/checkout/", title: BRANDS[s].name,
+      cart: "return await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + ");",
+      fill: addr ? "(" + INJ_FILL.toString() + ")(" + JSON.stringify(addr) + ");0" : "" })
+      .catch(() => toast("Mağaza sayfası açılamadı"));
+    track("begin_checkout", { store: s, items: items.length });
+  }
+  function autoDone() {      // mağaza ekranı kapanınca: neyin eklendiğini, neyin eklenemediğini olduğu gibi göster
+    const s = autoStore, r = autoRes; autoStore = ""; if (!s || !r || !r.items) return;
+    const by = {}; findsRaw().forEach(x => { if (x.s === s) by[new URL(x.u).pathname] = x; });
+    const bad = r.items.filter(i => !i.ok), ok = r.items.length - bad.length;
+    openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>" + r.items.length + " üründen " + ok + " tanesi mağazanın sepetine eklendi." + (r.total != null && ok ? " Mağaza sepet tutarı: " + tlx(+r.total) + "." : "") + "</p>" +
+      (bad.length ? '<ol class="steps">' + bad.map(i => '<li class="step"><div class="step-b"><p>' + esc(by[i.u] ? by[i.u].n : i.u) + (i.sz ? ", beden " + esc(i.sz) : "") + "</p><small>" + esc(i.err || "Eklenemedi") + "</small></div></li>").join("") + "</ol>" : "") +
+      '<p class="cnote">Sipariş verdiysen ürünleri Dipbu sepetinden kendin çıkarabilirsin; ödemeni göremediğimiz için sepetine dokunmuyoruz.</p><button class="btn block ghost" data-close-sheet>Kapat</button>');
+  }
+  if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
+    NP.StoreCart.addListener("cart", e => { try { autoRes = JSON.parse(e.json); } catch (er) { autoRes = null; } });
+    NP.StoreCart.addListener("closed", autoDone);
   }
   // Sitede (uygulama dışında) otomatik ekleyemediğimiz mağaza: ürünler sırayla açılır
   function cartGuide(s) {
@@ -1184,7 +1309,7 @@
       '<section class="section" style="margin-top:18px">' + secHead("Teslimat adresim", "Mağazanın ödeme sayfasında yeniden yazmaman için") +
         (addr ? '<div class="addr-card"><p>' + addrLines(addr).map(esc).join("<br>") + '</p><div class="btn-row" style="padding:0"><a class="btn line" href="#/adres">Düzenle</a><button class="btn ghost" data-addr-del>Sil</button></div></div>'
               : '<div class="pad"><a class="btn block" href="#/adres">' + I.plus + "Adres ekle</a></div>") +
-        '<p class="note">Adresin yalnızca bu cihazda saklanır; Dipbu\'ya ya da başka bir yere gönderilmez.</p></section>' +
+        '<p class="note">Adresin yalnızca bu cihazda saklanır; Dipbu\'ya gönderilmez. Uygulamada bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır.</p></section>' +
       '<section class="section"><div class="p-card" style="padding:0">' +
         '<a class="p-row" href="#/kampanyalar"><span>Mağaza kampanyaları ve kuponları</span>' + I.chev + "</a>" +
       "</div></section>" +
@@ -1205,7 +1330,7 @@
     return { noTab: true, html: appbarBack(addr ? "Adresi düzenle" : "Adres ekle", "#/profil") +
       '<form class="addr-form" id="addr-form" novalidate>' + ADDR_F.map(field).join("") +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p>' +
-      '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır; Dipbu\'ya gönderilmez. Kimlik numarası ya da kart bilgisi istemiyoruz.</p></form>' +
+      '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır; Dipbu\'ya gönderilmez. Uygulamada bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kimlik numarası ya da kart bilgisi istemiyoruz.</p></form>' +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent" data-addr-save>Kaydet</button></div></div>' };
   }
   function addrSave() {
@@ -1235,7 +1360,7 @@
         (SITE.email ? '<h3>İletişim</h3><p>Öneri, hata bildirimi ya da kampanya eklemek için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       gizlilik: ["Gizlilik ve çerezler",
         "<p>Son güncelleme: " + upd + "</p>" +
-        "<h3>Hesap yok, veri bizde durmaz</h3><p>Sitede hesap ya da giriş yoktur. Kart numaranı ve kimlik numaranı istemiyoruz. İstersen Profil'e teslimat adresini (ad, telefon, e-posta, adres) ekleyebilirsin; bu bilgi yalnızca senin cihazında saklanır, sunucumuza gönderilmez ve kullanım istatistiklerine girmez. Mağazanın ödeme sayfasında adresini yeniden yazmaman için kullanılır.</p>" +
+        "<h3>Hesap yok, veri bizde durmaz</h3><p>Sitede hesap ya da giriş yoktur. Kart numaranı ve kimlik numaranı istemiyoruz. İstersen Profil'e teslimat adresini (ad, telefon, e-posta, adres) ekleyebilirsin; bu bilgi yalnızca senin cihazında saklanır, sunucumuza gönderilmez ve kullanım istatistiklerine girmez. Mağazanın ödeme sayfasında adresini yeniden yazmaman için kullanılır. Uygulamada bir mağazanın sepetini hazırlattığında adresin yalnızca o mağazanın ödeme formuna yazılır; formu gönderen sensin.</p>" +
         "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, sepetin, teslimat adresin, kaydettiğin kampanyalar ve son aramaların yalnızca senin cihazındaki tarayıcı hafızasında (localStorage) saklanır; sunucumuza gönderilmez. Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Kendi çerezimizi kullanmıyoruz ve reklam ya da analiz amaçlı takip yapmıyoruz.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
@@ -1408,7 +1533,7 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-more],[data-fopen],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-more],[data-fopen],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -1460,6 +1585,7 @@
       return;
     }
     if (d.cartDel) { cart = cart.filter(c => !(c.u === d.cartDel && (c.sz || "") === (d.sz || ""))); cartSave(); soft(); return; }
+    if (d.cartAuto) { cartAuto(d.cartAuto); return; }
     if (d.cartGo) { cartGuide(d.cartGo); return; }
     if (d.fopen !== undefined) { openFilters(); return; }
     if (d.f && FD) {

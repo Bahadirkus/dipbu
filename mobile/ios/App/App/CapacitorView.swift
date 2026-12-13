@@ -1,10 +1,264 @@
 import SwiftUI
+import UIKit
+import WebKit
 import Capacitor
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
-        CAPBridgeViewController()
+        DipbuBridgeViewController()
     }
 
     public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {}
+}
+
+// Uygulamaya özel eklentiler burada tanıtılır (npm paketi değil, bu dosyada duruyor).
+class DipbuBridgeViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(StoreCartPlugin())
+    }
+}
+
+// MARK: - Mağaza sepeti
+// Mağazanın kendi sitesini uygulama içinde açar; Dipbu'nun verdiği betik o sayfada çalışır:
+// ürünleri mağazanın sepetine ekler, sonra ödeme sayfasına geçer ve kayıtlı adresi boş alanlara yazar.
+// Onay kutusu işaretlenmez, form gönderilmez, ödeme yapılmaz; bunlar kullanıcıdadır.
+
+@objc(StoreCartPlugin)
+public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "StoreCartPlugin"
+    public let jsName = "StoreCart"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "close", returnType: CAPPluginReturnPromise)
+    ]
+
+    private weak var shown: StoreCartViewController?
+
+    @objc func open(_ call: CAPPluginCall) {
+        guard let start = call.getString("url"), let startURL = URL(string: start), startURL.scheme == "https", let host = startURL.host,
+              let checkout = call.getString("checkout"), let checkoutURL = URL(string: checkout), checkoutURL.scheme == "https", checkoutURL.host == host,
+              let cart = call.getString("cart"), !cart.isEmpty else {
+            call.reject("Eksik ya da geçersiz bilgi")
+            return
+        }
+        let title = call.getString("title") ?? host
+        let fill = call.getString("fill") ?? ""
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, let top = self.bridge?.viewController else { call.reject("Ekran açılamadı"); return }
+            if self.shown != nil { call.reject("Mağaza ekranı zaten açık"); return }
+            let vc = StoreCartViewController(startURL: startURL, checkoutURL: checkoutURL, host: host, storeTitle: title, cartScript: cart, fillScript: fill)
+            vc.onEvent = { [weak self] name, data in self?.notifyListeners(name, data: data) }
+            vc.modalPresentationStyle = .fullScreen
+            self.shown = vc
+            top.present(vc, animated: true) { call.resolve() }
+        }
+    }
+
+    @objc func close(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            self?.shown?.closeTapped()
+            call.resolve()
+        }
+    }
+}
+
+final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+    private let startURL: URL
+    private let checkoutURL: URL
+    private let host: String
+    private let storeTitle: String
+    private let cartScript: String
+    private let fillScript: String
+    private var web: WKWebView!
+    private let status = UILabel()
+    private let spinner = UIActivityIndicatorView(style: .medium)
+    // 0: mağaza sayfası yükleniyor, 1: sepete ekleniyor, 2: ödeme sayfası, 3: otomatik işlem yok
+    private var phase = 0
+    private var closed = false
+    var onEvent: ((String, [String: Any]) -> Void)?
+
+    init(startURL: URL, checkoutURL: URL, host: String, storeTitle: String, cartScript: String, fillScript: String) {
+        self.startURL = startURL
+        self.checkoutURL = checkoutURL
+        self.host = host
+        self.storeTitle = storeTitle
+        self.cartScript = cartScript
+        self.fillScript = fillScript
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) kullanılmıyor") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+
+        let cfg = WKWebViewConfiguration()
+        cfg.applicationNameForUserAgent = "Version/17.0 Mobile/15E148 Safari/604.1"
+        cfg.userContentController.add(self, name: "dipbu")
+        web = WKWebView(frame: .zero, configuration: cfg)
+        web.navigationDelegate = self
+        web.uiDelegate = self
+        web.allowsBackForwardNavigationGestures = true
+
+        let close = UIButton(type: .system)
+        close.setTitle("Kapat", for: .normal)
+        close.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
+        close.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+        close.setContentHuggingPriority(.required, for: .horizontal)
+
+        let name = UILabel()
+        name.text = storeTitle
+        name.font = .systemFont(ofSize: 17, weight: .semibold)
+        name.textAlignment = .center
+
+        spinner.hidesWhenStopped = true
+        spinner.setContentHuggingPriority(.required, for: .horizontal)
+
+        let head = UIStackView(arrangedSubviews: [close, name, spinner])
+        head.axis = .horizontal
+        head.alignment = .center
+        head.spacing = 12
+        head.isLayoutMarginsRelativeArrangement = true
+        head.layoutMargins = UIEdgeInsets(top: 6, left: 16, bottom: 6, right: 16)
+
+        status.font = .systemFont(ofSize: 13)
+        status.textColor = .secondaryLabel
+        status.numberOfLines = 3
+        let statusBox = UIStackView(arrangedSubviews: [status])
+        statusBox.isLayoutMarginsRelativeArrangement = true
+        statusBox.layoutMargins = UIEdgeInsets(top: 0, left: 16, bottom: 8, right: 16)
+
+        let all = UIStackView(arrangedSubviews: [head, statusBox, web])
+        all.axis = .vertical
+        all.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(all)
+        NSLayoutConstraint.activate([
+            all.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            all.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            all.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            all.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            head.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
+        ])
+
+        say("Mağaza sitesi açılıyor…", busy: true)
+        web.load(URLRequest(url: startURL))
+    }
+
+    private func say(_ text: String, busy: Bool = false) {
+        status.text = text
+        if busy { spinner.startAnimating() } else { spinner.stopAnimating() }
+    }
+
+    // Betikler yalnızca mağazanın kendi alan adında çalışır (banka ya da başka site açıldığında çalışmaz).
+    private func onStore(_ url: URL?) -> Bool {
+        guard let h = url?.host?.lowercased(), url?.scheme == "https" else { return false }
+        let base = host.lowercased().hasPrefix("www.") ? String(host.lowercased().dropFirst(4)) : host.lowercased()
+        return h == base || h.hasSuffix("." + base)
+    }
+
+    @objc func closeTapped() {
+        if closed { return }
+        closed = true
+        web.stopLoading()
+        web.configuration.userContentController.removeScriptMessageHandler(forName: "dipbu")
+        dismiss(animated: true) { [weak self] in self?.onEvent?("closed", [:]) }
+    }
+
+    // MARK: Sepete ekleme
+
+    private func runCart() {
+        say("Ürünler mağazanın sepetine ekleniyor…", busy: true)
+        web.callAsyncJavaScript(cartScript, arguments: [:], in: nil, in: .page) { [weak self] result in
+            guard let self = self, !self.closed else { return }
+            var json = ""
+            if case .success(let value) = result, let s = value as? String { json = s }
+            var added = 0, total = 0
+            if let data = json.data(using: .utf8), let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let items = obj["items"] as? [[String: Any]] {
+                total = items.count
+                added = items.filter { ($0["ok"] as? Bool) == true }.count
+            } else {
+                json = ""
+            }
+            self.onEvent?("cart", ["json": json])
+            if added > 0 {
+                self.phase = 2
+                self.say("\(total) üründen \(added) tanesi sepete eklendi. Ödeme sayfası açılıyor…", busy: true)
+                self.web.load(URLRequest(url: self.checkoutURL))
+            } else {
+                self.phase = 3
+                self.say(json.isEmpty ? "Sepete ekleme yapılamadı. Mağaza sitesi açık; ürünleri buradan kendin ekleyebilirsin." : "Ürünler sepete eklenemedi (stok ya da beden değişmiş olabilir). Mağaza sitesi açık; buradan kendin devam edebilirsin.")
+            }
+        }
+    }
+
+    private func runFill() {
+        if fillScript.isEmpty {
+            say("Ürünler sepette. Kayıtlı adresin olmadığı için bilgileri sen yazacaksın; onay ve ödeme sende.")
+            return
+        }
+        say("Ürünler sepette. Kayıtlı bilgilerin boş alanlara yazılır; kontrol et. Sözleşme onayı ve ödeme sende.")
+        web.evaluateJavaScript(fillScript, completionHandler: nil)
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        // Sayfadan yalnızca bilinen kısa kodlar kabul edilir; sayfanın gönderdiği metin ekrana yazılmaz.
+        guard phase == 2, let code = message.body as? String, onStore(message.frameInfo.request.url ?? web.url) else { return }
+        if code == "guest" { say("E-posta ve telefonun yazıldı. Kontrol et, onay kutusunu sen işaretle ve devam et.") }
+        if code == "addr" { say("Adres bilgilerin yazıldı. Kontrol et; eksik kalan alan varsa sen tamamla. Onay ve ödeme sende.") }
+    }
+
+    // MARK: WKNavigationDelegate
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard !closed, onStore(webView.url) else { spinner.stopAnimating(); return }
+        if phase == 0 {
+            phase = 1
+            runCart()
+        } else if phase == 2 {
+            spinner.stopAnimating()
+            runFill()
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if (error as NSError).code == NSURLErrorCancelled { return }
+        if phase == 0 { phase = 3 }
+        say("Sayfa açılamadı. İnternet bağlantını kontrol edip yeniden dene.")
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        let scheme = navigationAction.request.url?.scheme?.lowercased() ?? ""
+        if ["https", "http", "about", "blob", "data"].contains(scheme) {
+            decisionHandler(.allow)
+        } else {
+            decisionHandler(.cancel)
+        }
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
+    }
+
+    // MARK: WKUIDelegate
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if navigationAction.targetFrame == nil { webView.load(navigationAction.request) }
+        return nil
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        guard !closed, presentedViewController == nil else { completionHandler(); return }
+        let a = UIAlertController(title: storeTitle, message: message, preferredStyle: .alert)
+        a.addAction(UIAlertAction(title: "Tamam", style: .default) { _ in completionHandler() })
+        present(a, animated: true)
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        guard !closed, presentedViewController == nil else { completionHandler(false); return }
+        let a = UIAlertController(title: storeTitle, message: message, preferredStyle: .alert)
+        a.addAction(UIAlertAction(title: "Vazgeç", style: .cancel) { _ in completionHandler(false) })
+        a.addAction(UIAlertAction(title: "Tamam", style: .default) { _ in completionHandler(true) })
+        present(a, animated: true)
+    }
 }

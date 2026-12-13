@@ -62,3 +62,11 @@ Sitede her sayfanın kendi adresi ve kendi HTML dosyası vardır (dipbu.app/kupo
 - `index.html` içindeki `?v=` ve `var V` sayılarını **önce** artır, sonra build-pages çalıştır (sayfalar index.html'den kopyalanır).
 - Üretilen dosyalar elle düzenlenmez; hepsi commit'e eklenir (`git add -A`).
 - Uygulama içinde bağlantılar `#/...` biçiminde yazılmaya devam eder; site bunları kendisi gerçek adrese çevirir. Yeni bir ekran eklenirse `tools/build-pages.js` içine de sayfası eklenmelidir.
+
+## Uygulamada otomatik sepet (v46, yalnızca iOS/Android uygulaması)
+
+- Sitede (tarayıcıda) başka mağazanın sepetine yazılamaz; bu yol yalnızca uygulamada vardır. `assets/app.js` içinde `AUTO_STORES` listesindeki mağazalar için sepette "… sepetini hazırla" düğmesi çıkar.
+- Düğme, uygulamadaki `StoreCart` eklentisini (`mobile/ios/App/App/CapacitorView.swift`) açar: mağazanın kendi sitesi uygulama içinde yüklenir, `INJ_CART` o sayfada çalışıp ürünleri mağazanın sepetine ekler, ardından `/orders/checkout/` açılır ve `INJ_FILL` kayıtlı adresi boş alanlara yazar.
+- Kurallar: onay kutusu işaretlenmez, form gönderilmez, ödeme yapılmaz. Beden ya da stok mağazada bulunamazsa ürün eklenmez ve nedeni kullanıcıya gösterilir. "Eklendi" yalnızca ürün mağazanın sepetinde gerçekten görünüyorsa denir.
+- `AUTO_STORES` listesine yalnızca gerçek mağazada sepete ekleme ve geri çıkarma denenmiş mağaza eklenir (14.12.2026: pierre, uspolo, mudo, gap, converse, intersport, superstep). İki tür Akinon sitesi var: eski tür `/baskets/basket/`, yeni tür `/api/client/baskets/basket/?options={"contentType":"application/json"}`; betik ikisini de tanır.
+- Adres yalnızca mağazanın kendi alan adındaki sayfaya yazılır; Dipbu sunucusuna, istatistiğe ya da adres satırına gitmez.
