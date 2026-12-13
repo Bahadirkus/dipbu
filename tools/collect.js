@@ -11,7 +11,8 @@
   const MIN_PCT = 30;
   // Ad → kategori (data/campaigns.js içindeki PRODUCTS anahtarları). Sıra önemlidir.
   const CATS = [
-    ["kozmetik", /\b(ruj|maskara|rimel|parfüm|parfum|edt|edp|far\b|far paleti|fondöten|oje|allık|kapatıcı|pudra|eyeliner|dudak|kaş kalemi|göz kalemi|highlighter|aydınlatıcı|şampuan|losyon|deodorant|krem|serum|tonik|makyaj)/],
+    // Kozmetik yalnızca kozmetik mağazasında aranır (cfg.kozmetik): "krem", "pudra" giyimde renk adıdır
+    ["kozmetik", /(ruj|maskara|rimel|parfüm|parfum|\bedt\b|\bedp\b|far\b|fondöten|oje|allık|kapatıcı|pudra|eyeliner|dudak|kalemi|highlighter|aydınlatıcı|şampuan|losyon|deodorant|krem|serum|tonik|makyaj|fırça|palet)/],
     ["taki", /\b(yüzük|kolye|küpe|bileklik|bilezik|pırlanta|charm|kol saati|saat\b)/],
     ["corap", /çorap/],
     ["pijama", /(pijama|gecelik|sabahlık|robdöşambr|ev terliği|panduf)/],
@@ -29,10 +30,11 @@
     ["sweat", /(sweatshirt|sweat\b|hoodie|polar)/],
     ["gomlek", /gömlek/],
     ["bluz", /(bluz|crop|body\b|tunik)/],
-    ["tisort", /(tişört|t-shirt|tshirt|polo yaka|polo\b)/],
+    ["tisort", /(tişört|t-shirt|tshirt|polo yaka)/],
     ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger)/]
   ];
-  const catOf = name => { const n = String(name || "").toLocaleLowerCase("tr"); for (const [k, re] of CATS) if (re.test(n)) return k; return null; };
+  let KOZ = false;
+  const catOf = name => { const n = String(name || "").toLocaleLowerCase("tr"); for (const [k, re] of CATS) { if (k === "kozmetik" && !KOZ) continue; if (re.test(n)) return k; } return null; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function pool(items, n, fn) {
     let i = 0;
@@ -132,6 +134,7 @@
 
   window.__dipbuCollect = async function (cfg) {
     const dbg = [], t0 = Date.now();
+    KOZ = !!cfg.kozmetik;
     let res;
     try { res = cfg.type === "shopify" ? await shopify(cfg, dbg) : await akinon(cfg, dbg); }
     catch (e) { return JSON.stringify({ store: cfg.store, error: String(e), dbg }); }
