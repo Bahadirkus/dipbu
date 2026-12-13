@@ -82,15 +82,20 @@ function fabOf(h) {
   const html = /<[a-z]/i.test(String(h)), parts = segs(h);
   let t = (html ? parts.filter(x => /%\s?\d/.test(x)) : parts).join(" ");
   t = t.replace(/(\d)(?=[A-ZÇĞİÖŞÜ][a-zçğıöşü])/g, "$1 · ").replace(/\s+/g, " ").trim();
-  if (t.length < 3 || t.length > 220 || /https?:|www\./i.test(t) || /^(na|n\/a|-|yok|diğer|diger|0)$/i.test(t)) return "";
+  // Üretim sistemi notu gibi görünen (gramaj, işlem kodu) ya da %0 içeren değerler gösterilmez
+  if (t.length < 3 || t.length > 220 || /https?:|www\./i.test(t) || /^(na|n\/a|-|yok|diğer|diger|0)$/i.test(t) || /g\/m²|\(FUN\/|finishing|piece dyed|parça boyalı/i.test(t) || /(^|[^\d.,])(%\s?0|0\s?%)(?![\d.,])/.test(t)) return "";
   return t;
 }
-const CC = { TR: "Türkiye", CN: "Çin", VN: "Vietnam", BD: "Bangladeş", IN: "Hindistan", ID: "Endonezya", KH: "Kamboçya", PK: "Pakistan", EG: "Mısır", IT: "İtalya", PT: "Portekiz", MA: "Fas", TN: "Tunus", LK: "Sri Lanka", MM: "Myanmar", TH: "Tayland", PH: "Filipinler", ES: "İspanya", BG: "Bulgaristan", RO: "Romanya", UZ: "Özbekistan", JO: "Ürdün", GT: "Guatemala", MX: "Meksika", BR: "Brezilya", TW: "Tayvan", KR: "Güney Kore", JP: "Japonya", DE: "Almanya", FR: "Fransa", GB: "Birleşik Krallık", US: "ABD" };
+const CC = { TR: "Türkiye", CN: "Çin", VN: "Vietnam", BD: "Bangladeş", IN: "Hindistan", ID: "Endonezya", KH: "Kamboçya", PK: "Pakistan", EG: "Mısır", IT: "İtalya", PT: "Portekiz", MA: "Fas", TN: "Tunus", LK: "Sri Lanka", MM: "Myanmar", TH: "Tayland", PH: "Filipinler", ES: "İspanya", BG: "Bulgaristan", RO: "Romanya", UZ: "Özbekistan", JO: "Ürdün", GT: "Guatemala", MX: "Meksika", BR: "Brezilya", TW: "Tayvan", KR: "Güney Kore", JP: "Japonya", DE: "Almanya", FR: "Fransa", GB: "Birleşik Krallık", US: "ABD", MY: "Malezya", NL: "Hollanda", AL: "Arnavutluk", GE: "Gürcistan", SV: "El Salvador", HN: "Honduras", NI: "Nikaragua", PE: "Peru", ET: "Etiyopya", MD: "Moldova", RS: "Sırbistan", MK: "Kuzey Makedonya", UA: "Ukrayna", PL: "Polonya", LA: "Laos" };
+// Ülke adları mağazada farklı yazımlarla gelir (BÜYÜK HARF, İngilizce, Türkçe karaktersiz). Yalnızca bilinen adlar, doğru yazımıyla gösterilir; bilinmeyen gösterilmez.
+const foldTR = t => String(t).replace(/[çÇ]/g, "C").replace(/[ğĞ]/g, "G").replace(/[ıİiI]/g, "I").replace(/[öÖ]/g, "O").replace(/[şŞ]/g, "S").replace(/[üÜ]/g, "U").toUpperCase().replace(/[^A-Z]+/g, " ").trim();
+const CN = {};
+Object.values(CC).forEach(n => { CN[foldTR(n)] = n; });
+Object.entries({ TURKEY: "Türkiye", CHINA: "Çin", INDIA: "Hindistan", INDONESIA: "Endonezya", CAMBODIA: "Kamboçya", EGYPT: "Mısır", ITALY: "İtalya", PORTUGAL: "Portekiz", MOROCCO: "Fas", TUNISIA: "Tunus", THAILAND: "Tayland", PHILIPPINES: "Filipinler", SPAIN: "İspanya", BULGARIA: "Bulgaristan", ROMANIA: "Romanya", UZBEKISTAN: "Özbekistan", JORDAN: "Ürdün", MEXICO: "Meksika", BRAZIL: "Brezilya", TAIWAN: "Tayvan", "SOUTH KOREA": "Güney Kore", KOREA: "Güney Kore", JAPAN: "Japonya", GERMANY: "Almanya", FRANCE: "Fransa", "UNITED KINGDOM": "Birleşik Krallık", INGILTERE: "Birleşik Krallık", ENGLAND: "Birleşik Krallık", USA: "ABD", "UNITED STATES": "ABD", "AMERIKA BIRLESIK DEVLETLERI": "ABD", "BIRLESIK DEVLETLER": "ABD", MALAYSIA: "Malezya", NETHERLANDS: "Hollanda", ALBANIA: "Arnavutluk", GEORGIA: "Gürcistan", BURMA: "Myanmar", BANGLADESH: "Bangladeş", "VIET NAM": "Vietnam", ETHIOPIA: "Etiyopya", POLAND: "Polonya", UKRAINE: "Ukrayna", SERBIA: "Sırbistan" }).forEach(([k, v]) => { CN[k] = v; });
 function madeOf(v) {
   const t = String(v || "").replace(/\s+/g, " ").trim();
   if (/^[A-Za-z]{2}$/.test(t)) return CC[t.toUpperCase()] || "";
-  if (!/^[A-Za-zÇĞİÖŞÜçğıöşü .\-]{3,30}$/.test(t)) return "";
-  return t.toLocaleLowerCase("tr").replace(/(^|[ \-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));
+  return CN[foldTR(t)] || "";
 }
 const thumbed = (img, type, th) => {
   if (!img) return "";
