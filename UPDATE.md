@@ -35,12 +35,12 @@ Bu dosya otomatik (zamanlanmış) güncellemenin ve elle güncellemenin kuralıd
 Her çalışmanın sonunda kısa özet: eklenen / silinen / güncellenen kampanya sayısı, okunamayan mağazalar, doğrulama sonucu, yayınlanan commit.
 
 ## Ürünler ("Dipbu'da buldum", data/products.js)
-**Bu dosyayı gece güncellemesi DEĞİŞTİRMEZ.** Ürünler, stoktaki bedenleriyle birlikte, mağazanın kendi sitesi açıkken tarayıcıda çalışan toplayıcıyla okunur:
-1. `window.PRODUCT_COLLECT` içindeki her mağaza için mağazanın indirim sayfası tarayıcıda açılır ve sayfada `tools/collect.js` çalıştırılır (`__dipbuCollect({ store, type, list })`). Toplayıcı ürün adını, iki fiyatı, ürün adresini, fotoğraf adresini ve **stokta olan bedenleri** mağazanın herkese açık ürün verisinden okur; ürün sayfası okunamayan ürünü işaretler.
-2. Çıktılar bir klasöre mağaza başına bir JSON olarak kaydedilir ve `node tools/build-products.js <klasör>` çalıştırılır. Bu komut ürün sayfası okunamayan, stokta bedeni kalmayan, cinsiyeti ya da kategorisi anlaşılamayan ürünleri atar; klasörde dosyası olmayan mağazanın mevcut ürünlerine dokunmaz.
-3. Kurallar: en az %30 indirim; fiyat, ad, adres, beden asla tahmin edilmez; yaş aralığı yalnızca etiketinde yaş yazan (ya da çocuk giyimde 5/6 biçimindeki) bedenlerden çıkarılır; yetişkin ürününe yaş yazılmaz.
-4. Uygulama, `seen` tarihi güncelleme aralığından bir gün eski olan ürünleri kendiliğinden gizler: toplayıcı çalışmazsa eski stok bilgisi gösterilmez, sekme boşalır.
-5. `PRODUCT_SOURCES` içindeki diğer mağazaların (toplayıcının okuyamadığı siteler) ürünlerinde beden bilgisi yoktur; beden süzgeci seçilince bu ürünler gösterilmez.
+**Bu dosyayı gece güncellemesi DEĞİŞTİRMEZ.** Ürünler ve stoktaki bedenler GitHub'daki otomatik işle yenilenir:
+- `.github/workflows/products.yml` günde 4 kez (İstanbul 01:17, 07:17, 13:17, 19:17) `node tools/scrape/run.js` çalıştırır. Bu komut `tools/scrape/stores.json` içindeki her mağazanın herkese açık ürün listesini `tools/collect.js` ile okur (ad, iki fiyat, ürün adresi, fotoğraf adresi, **stokta olan bedenler**), `tools/build-products.js` ile `data/products.js` dosyasını yazar, doğrular, sayfa dosyalarını yeniler ve yayınlar.
+- Okunamayan ya da 10'dan az ürün dönen mağaza atlanır, eski ürünlerine dokunulmaz; uygulama `seen` tarihi eski olan ürünleri kendiliğinden gizler. Her çalışmanın özeti `tools/scrape/last-run.json` dosyasındadır: bir mağaza art arda atlanıyorsa indirim sayfasının adresi değişmiştir, `stores.json` içindeki `list` güncellenir.
+- Kurallar: en az %30 indirim; ürün sayfası okunamayan, stokta bedeni kalmayan, cinsiyeti ya da kategorisi anlaşılamayan ürün alınmaz; fiyat, ad, adres, beden asla tahmin edilmez; yaş aralığı yalnızca etiketinde yaş yazan (ya da çocuk giyimde 5/6 biçimindeki) bedenlerden çıkarılır.
+- Yeni mağaza eklemek: mağaza BRANDS içinde olmalı; `stores.json`'a satır eklenir (`type`: akinon ya da shopify). Liste fiyatında indirim göstermeyen (indirimi sepette uygulayan) mağazalar alınamaz.
+- `PRODUCT_SOURCES` içindeki eski mağazaların ürünlerinde beden bilgisi yoktur ve yenilenmezler; tarihleri eskiyince gizlenirler.
 
 ## Birleşik öneriler (TACTICS): kesin kural
 - Birleşim yalnızca, birlikte kullanılabildiği **mağazanın ya da kart/operatörün kendi sayfasında açıkça yazıyorsa** eklenir ("tüm indirimlere ek" gibi). Kupon sitesi, haber ya da tahmin kanıt değildir.

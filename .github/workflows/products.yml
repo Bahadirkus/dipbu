@@ -1,0 +1,35 @@
+name: Ürün ve stok yenileme
+# Mağazaların herkese açık ürün listelerinden indirimli ürünleri ve stoktaki bedenleri okur, data/products.js'i yeniler.
+on:
+  schedule:
+    - cron: "17 4,10,16,22 * * *"   # İstanbul 07:17, 13:17, 19:17, 01:17
+  push:
+    paths: ["tools/scrape/stores.json", "tools/scrape/run.js", "tools/collect.js", "tools/build-products.js", ".github/workflows/products.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: products
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Mağazaları oku ve ürün dosyasını yaz
+        run: node tools/scrape/run.js
+      - name: Doğrula (hata varsa yayınlanmaz)
+        run: node tools/validate.js
+      - name: Sayfa dosyalarını yenile
+        run: node tools/build-pages.js
+      - name: Yayınla
+        run: |
+          git config user.name "dipbu-bot"
+          git config user.email "dipbu-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Ürünler $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M'): otomatik yenileme" || exit 0
+          git pull --rebase -q origin main
+          git push -q origin HEAD:main

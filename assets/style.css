@@ -549,18 +549,44 @@ body.sheet-open{overflow:hidden}
 
 .why a{display:inline-block;padding:14px 0;margin:-14px 0;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
 
-/* Dipbu'da buldum: süzgeçler, arama, stoktaki bedenler */
+/* Dipbu'da buldum: arama, Filtrele çubuğu ve sayfası, stoktaki bedenler */
 .psearch{padding:4px 16px 2px}
 .psearch .search-field{width:100%}
-.frow{display:flex;align-items:center;min-width:0}
-.frow .flabel{flex-shrink:0;width:88px;padding-left:16px;font-size:13px;font-weight:600;color:var(--muted)}
-.frow .chips{flex:1;min-width:0;padding:5px 16px 5px 0}
-.chip.sz{min-width:48px;justify-content:center;padding:0 13px;font-family:var(--display)}
-.fhint{margin:6px 16px 0;font-size:13px;color:var(--muted)}
-.fcount{margin:12px 16px 12px;font-size:14px;color:var(--ink-2)}
+.fbar{position:sticky;top:calc(56px + var(--safe-t));z-index:20;display:flex;align-items:center;gap:8px;overflow-x:auto;padding:10px 16px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);scrollbar-width:none}
+.fbar::-webkit-scrollbar{display:none}
+.fbtn{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 15px;border-radius:22px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink);font-size:15px;font-weight:700}
+.fbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.fbtn.on{background:var(--ink);color:#fff}
+.fbtn b{font-family:var(--display);display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:13px}
+.fact{padding-top:0;padding-bottom:6px}
+.chip.act{min-height:38px;padding:0 9px 0 14px;gap:5px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink);font-size:14px}
+.chip.act svg{width:15px;height:15px;stroke-width:2.6}
+.chip.clr{min-height:38px;background:none;padding:0 8px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.fcount{margin:4px 16px 12px;font-size:14px;color:var(--ink-2)}
 .fcount b{font-family:var(--display);font-size:16px;color:var(--ink)}
 .psz{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .psz i{font-style:normal;font-family:var(--display);font-size:12px;font-weight:600;line-height:1;padding:5px 6px 4px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2);white-space:nowrap}
 .psz i.on{background:var(--ink);color:#fff;box-shadow:none}
 .psz i.more{box-shadow:none;color:var(--muted);padding-left:2px}
 .more-row{padding:22px 16px 0}
+.sheet.filters{height:92dvh;max-height:92dvh;padding:8px 0 0;gap:0}
+.fs-head{display:flex;align-items:center;gap:4px;padding:0 8px 8px 20px;border-bottom:1px solid var(--line)}
+.fs-head h2{flex:1;margin:0}
+.fs-clear{min-height:44px;padding:0 10px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.fs-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 20px}
+.fsec{padding:18px 0 4px}
+.fsec + .fsec{border-top:1px solid var(--line)}
+.fsec h3{margin:0 0 12px;font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-.01em}
+.fsec h3 span{font-family:var(--body,inherit);font-size:13px;font-weight:500;color:var(--muted);margin-left:6px}
+.fopts{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
+.fo{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 15px;border-radius:12px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;font-weight:600}
+.fo .n{font-family:var(--display);font-size:13px;font-weight:600;color:var(--muted)}
+.fo.sq{min-width:52px;justify-content:center;padding:0 10px;font-family:var(--display)}
+.fo.on{background:var(--ink);color:#fff;box-shadow:none}
+.fo.on .n{color:#c9c9cf}
+.fo[disabled]{opacity:.35}
+.fseg{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:4px;margin-bottom:14px;border-radius:14px;background:var(--fog)}
+.fseg button{min-height:44px;border-radius:10px;font-size:15px;font-weight:600}
+.fseg button.on{background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.fs-foot{padding:12px 16px calc(12px + var(--safe-b));border-top:1px solid var(--line);background:var(--paper)}
+.fs-foot .btn[disabled]{background:var(--fog-2);color:var(--muted)}
