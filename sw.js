@@ -1,9 +1,9 @@
 /* Dipbu service worker
    Kural: önce ağ (her zaman en güncel kampanya), ağ yoksa son kaydedilen kopya.
    Böylece eski veri yalnızca internet olmadığında gösterilir. */
-const CACHE = "dipbu-v1";
+const CACHE = "dipbu-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "assets/style.css", "assets/app.js", "data/campaigns.js",
-  "assets/logo.svg", "assets/favicon.svg", "assets/icon-192.png"];
+  "assets/logo.svg", "assets/favicon.svg", "assets/icon-192.png", "assets/fonts/outfit-latin.woff2", "assets/fonts/outfit-latin-ext.woff2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
