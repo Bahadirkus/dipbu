@@ -692,16 +692,23 @@
     superstep:  { fee: 99,    free: 0,    at: "14.12.2026", src: "superstep.com.tr/faq/kargo" },
     flormar:    { fee: 0,     free: 999,  at: "14.12.2026", src: "flormar.com.tr" }
   };
-  // Sepette mağaza başına kargo satırı: yalnızca mağazanın kendi yazdığı bilgiyle
-  function shipNote(s, sum) {
-    const k = KARGO[s]; if (!k) return "";
-    const kay = '<small class="cship-src">Kaynak: ' + esc(k.src) + ", " + k.at + ".</small>";
-    if (k.camp) return '<p class="cship">' + esc(k.camp) + kay + "</p>";
-    if (k.free && sum >= k.free) return '<p class="cship ok">Kargo ücretsiz: ' + tlx(k.free) + " ve üzeri alışverişte kargo alınmıyor." + kay + "</p>";
-    if (k.free) return '<p class="cship"><b>' + tlx(Math.round((k.free - sum) * 100) / 100) + "</b> daha eklersen kargo ücretsiz (" + tlx(k.free) + " ve üzeri)." +
-      (k.fee ? " Şu an kargo " + tlx(k.fee) + ", kargo dahil " + tlx(Math.round((sum + k.fee) * 100) / 100) + "." : "") + kay + "</p>";
-    if (k.fee) return '<p class="cship">Kargo ' + tlx(k.fee) + " (standart teslimat), kargo dahil " + tlx(Math.round((sum + k.fee) * 100) / 100) + "." + kay + "</p>";
-    return "";
+  // Sepette mağaza başına kargo: yalnızca mağazanın kendi yazdığı bilgiyle
+  // Döner: { kargo: kargo satırının sağı, toplam: ödenecek toplam, bar: ücretsiz kargo şeridi, src: kaynak }
+  function shipInfo(s, sum) {
+    const k = KARGO[s], r2 = v => Math.round(v * 100) / 100;
+    if (!k) return { kargo: "Ödeme sayfasında görünür", toplam: tlx(sum) + " + kargo", bar: "", src: "" };
+    const src = '<p class="cship-src">Kargo bilgisi: ' + esc(k.src) + ", " + k.at + ". Kesin tutarı mağazanın ödeme sayfası gösterir.</p>";
+    const link = '<a class="cfree" href="' + esc(pageUrl("#/marka/" + s)) + '">';
+    if (k.camp) return { kargo: "Mağaza duyurusuna bağlı", toplam: tlx(sum) + " + kargo", bar: '<p class="cfree">' + esc(k.camp) + "</p>", src: src };
+    if (k.free && sum >= k.free) return { kargo: "Ücretsiz", toplam: tlx(sum), bar: '<p class="cfree ok">Kargo bedava — ' + tlx(k.free) + " ve üzeri alışverişte kargo alınmıyor.</p>", src: src };
+    if (k.free) {
+      const kalan = r2(k.free - sum);
+      return { kargo: k.fee ? tlx(k.fee) : "Ödeme sayfasında görünür",
+        toplam: k.fee ? tlx(r2(sum + k.fee)) : tlx(sum) + " + kargo",
+        bar: link + '<span class="cfree-t"><b>' + tlx(kalan) + "</b> daha ekle, kargo bedava</span><span class=\"cfree-b\">" + esc(BRANDS[s].name) + " ürünlerine bak" + I.chev + "</span></a>", src: src };
+    }
+    if (k.fee) return { kargo: tlx(k.fee), toplam: tlx(r2(sum + k.fee)), bar: "", src: src };
+    return { kargo: "Ödeme sayfasında görünür", toplam: tlx(sum) + " + kargo", bar: "", src: src };
   }
   function scrCart() {
     const rows = cartRows(), groups = {};
@@ -721,8 +728,12 @@
       '<div class="hello"><p>' + nOk + " ürün, " + keys.filter(k => groups[k].some(r => r.ok)).length + " mağaza. Ödemeyi her mağazanın kendi sitesinde yaparsın; satıcı mağazadır, Dipbu para almaz.</p></div>" +
       keys.map(s => {
         const g = groups[s], okRows = g.filter(r => r.ok), sum = okRows.reduce((t, r) => t + r.x.eff, 0), link = cartLink(s, okRows);
-        return '<section class="cgroup"><h3>' + logoOpen(s, " sm") + "</span>" + esc(BRANDS[s].name) + ' <span class="n">' + g.length + " ürün</span></h3>" + g.map(row).join("") +
-          (okRows.length ? '<div class="csum"><span>Ara toplam</span><b>' + tlx(Math.round(sum * 100) / 100) + "</b></div>" + shipNote(s, Math.round(sum * 100) / 100) +
+        const sm = Math.round(sum * 100) / 100, si = okRows.length ? shipInfo(s, sm) : null;
+        return '<section class="cgroup"><h3><a class="cstore" href="' + esc(pageUrl("#/marka/" + s)) + '">' + logoOpen(s, " sm") + "</span>" + esc(BRANDS[s].name) + I.chev + '</a><span class="n">' + g.length + " ürün</span></h3>" + g.map(row).join("") +
+          (okRows.length ? si.bar +
+            '<div class="csum"><span>Ara toplam</span><span>' + tlx(sm) + "</span></div>" +
+            '<div class="csum"><span>Kargo</span><span>' + si.kargo + "</span></div>" +
+            '<div class="csum tot"><span>Ödenecek toplam</span><b>' + si.toplam + "</b></div>" + si.src +
             (link ? '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>" +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
               : AUTO(s) ? '<button class="btn accent block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
@@ -732,7 +743,7 @@
             : '<p class="cnote">Bu mağazadaki ürünlerin hiçbiri şu an stokta görünmüyor.</p>') + "</section>";
       }).join("") +
       (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
-      '<p class="note">Fiyat ve stok mağazada son okunduğu andaki durumdur; kesin tutarı ve kargo ücretini mağazanın ödeme sayfası gösterir.</p>' };
+      '<p class="note">Fiyat ve stok mağazada son okunduğu andaki durumdur.</p>' };
   }
   /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
      aşağıdaki iki işlev o sayfada çalışır. Sitede (tarayıcıda) bu yol yoktur; başka sitenin sepetine yazılamaz. */
