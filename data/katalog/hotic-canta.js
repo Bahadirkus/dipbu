@@ -1,0 +1,6 @@
+/* Dipbu katalog: hotic · canta · 2 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı] */
+(window.KATALOG = window.KATALOG || {})["hotic|canta"] = {ub:"https://www.hotic.com.tr/",ib:"https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/",ab:"https://ad.reklm.com/",at:"2026-12-15T01:19",r:[
+["Unisex Deri Haki Çapraz Telefon Çantası",2499,0,"haki-unisex-deri-haki-capraz-telefon-cantasi-04cah326140a880-p-37106","04CAH326140A880-0-261015124520831.jpg","ke",["STD"],"HOTİÇ","aff_c?offer_id=60315&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.hotic.com.tr%2Fhaki-unisex-deri-haki-capraz-telefon-cantasi-04cah326140a880-p-37106%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"],
+["Unisex Deri Taba Çapraz Telefon Çantası",2499,0,"taba-unisex-deri-taba-capraz-telefon-cantasi-04cah326140a370-p-37104","04CAH326140A370-0-261015124520735.jpg","ke",["STD"],"HOTİÇ","aff_c?offer_id=60315&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.hotic.com.tr%2Ftaba-unisex-deri-taba-capraz-telefon-cantasi-04cah326140a370-p-37104%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"]
+]};
