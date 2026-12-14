@@ -51,10 +51,14 @@ async function one(br, cfg) {
       for (let k = 0; k < (cfg.rounds || 40); k++) {
         const c = await page.locator(cfg.card).count();
         if (c >= (cfg.max || 600)) break;
-        if (c === n) { if (++sabit >= 3) break; } else { sabit = 0; n = c; }
-        if (cfg.more) { try { await page.click(cfg.more, { timeout: 2500 }); await sleep(1800); continue; } catch (e) {} }
-        await page.mouse.wheel(0, 4200);
-        await sleep(1500);
+        if (c === n) { if (++sabit >= 5) break; } else { sabit = 0; n = c; }
+        await page.mouse.wheel(0, 6000);
+        await sleep(900);
+        // "Daha fazla ürün gör" düğmesi varsa görünür olunca tıkla
+        if (cfg.more) {
+          try { const b = page.locator(cfg.more).first(); if (await b.count()) { await b.scrollIntoViewIfNeeded({ timeout: 3000 }); await b.click({ timeout: 4000 }); await sleep(2200); continue; } } catch (e) {}
+        }
+        await sleep(900);
       }
       const got = await page.evaluate(readCards, lcfg);
       for (const r of got) { if (seen.has(r.u)) continue; seen.add(r.u); rows.push(r); }

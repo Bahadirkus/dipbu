@@ -200,30 +200,5 @@
     "rounds": 40,
     "capCat": 44,
     "capStore": 700
-  },
-  {
-    "store": "swarovski",
-    "type": "dom",
-    "origin": "https://www.swarovski.com",
-    "list": [
-      {
-        "u": "/tr-TR/c-swa-root/Kategoriler/f/fg-shopby/fl-outlet/target-audience-gender/target-audience-gender-female/",
-        "gender": "kadın"
-      },
-      {
-        "u": "/tr-TR/c-swa-root/Kategoriler/f/fg-shopby/fl-outlet/target-audience-gender/target-audience-gender-male/",
-        "gender": "erkek"
-      }
-    ],
-    "card": ".swa-product-tile-plp",
-    "link": "a[href*=\"/p-\"]",
-    "name": ".swa-product-tile-plp__information__title",
-    "old": "[class*=price-old]",
-    "now": "[class*=price-current]",
-    "cookie": "#onetrust-reject-all-handler",
-    "max": 200,
-    "rounds": 40,
-    "capCat": 44,
-    "capStore": 200
   }
 ]

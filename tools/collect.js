@@ -23,8 +23,8 @@
     ["ayakkabi", /(ayakkabı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen)/],
     ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
     ["takim", /(takım elbise|smokin|damatlık)/],
-    ["mont", /(mont|kaban|parka|trençkot|trenckot|yağmurluk|palto|puffer|anorak|şişme yelek|kürk|\bcoat\b|\bpuffa\b)/],
-    ["ceket", /(ceket|blazer|yelek|overshirt|\bjacket\b|\bvest\b)/],
+    ["mont", /(mont|kaban|parka|trençkot|trenckot|yağmurluk|palto|manto|pardösü|pardesü|puffer|anorak|şişme yelek|kürk|\bcoat\b|\bpuffa\b)/],
+    ["ceket", /(ceket|blazer|yelek|overshirt|panço|pelerin|\bjacket\b|\bvest\b)/],
     ["elbise", /(elbise|etek|tulum|jile|\bdress\b|\bskirt\b|jumpsuit)/],
     ["triko", /(kazak|hırka|triko|süveter|\bsweater\b|\bcardigan\b|\bknit\b|\bjumper\b)/],
     ["sweat", /(sweatshirt|sweat\b|hoodie|polar)/],
@@ -37,17 +37,22 @@
   // Türkçe ürün adında ürünün ne olduğu en sonda yazar: "Ceket Yaka Elbise" elbisedir, "Triko Kaban" kabandır.
   // Bu yüzden adda en SONDA geçen ürün sözcüğünün kategorisi alınır; hiçbiri geçmiyorsa ürün alınmaz.
   const catOf = name => {
-    const n = String(name || "").toLocaleLowerCase("tr"); let best = null, end = -1, len = 0;
+    // Türkçe küçültmede I → ı olur: büyük harfle yazılmış İngilizce adlarda ("T-SHIRT") sözcük bulunamasın diye
+    // ı harfi i'ye çevrilmiş bir kopya üzerinde de aranır. İki kopyanın harf sayısı aynıdır, konumlar şaşmaz.
+    const n = String(name || "").toLocaleLowerCase("tr"), ni = n.replace(/ı/g, "i");
+    let best = null, end = -1, len = 0;
     for (const [k, re] of CATS) {
       if (k === "kozmetik" && !KOZ) continue;
+      for (const metin of (ni === n ? [n] : [n, ni])) {
       const g = new RegExp(re.source, "g"); let m;
-      while ((m = g.exec(n))) {
+      while ((m = g.exec(metin))) {
         if (m.index === g.lastIndex) g.lastIndex++;
         const e = m.index + m[0].length;
         // "gömlek yaka", "ceket görünümlü", "kemer detaylı" ürünün kendisi değil, tarifidir
-        if (/^[a-zçğıöşü]*\s+(yaka|yakalı|görünümlü|detaylı|desenli|baskılı|kesim)/.test(n.slice(e))) continue;
+        if (/^[a-zçğıöşü]*\s+(yaka|yakalı|görünümlü|detaylı|desenli|baskılı|kesim)/.test(metin.slice(e))) continue;
         // en sonda biten sözcük kazanır; aynı yerde bitiyorsa uzun olan ("sweatshirt", "tshirt"i; "takım elbise", "elbise"yi geçer)
         if (e > end || (e === end && m[0].length > len)) { end = e; len = m[0].length; best = k; }
+      }
       }
     }
     return best;
