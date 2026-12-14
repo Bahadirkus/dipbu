@@ -1,0 +1,118 @@
+{
+ "at": "2026-12-14T14:35:38.983Z",
+ "stores": [
+  {
+   "store": "colins",
+   "ok": false,
+   "items": 15434,
+   "products": 5434,
+   "rows": 0,
+   "secs": 1
+  },
+  {
+   "store": "sportive",
+   "ok": true,
+   "items": 20798,
+   "products": 4185,
+   "rows": 825,
+   "secs": 1
+  },
+  {
+   "store": "columbia",
+   "ok": true,
+   "items": 1458,
+   "products": 1458,
+   "rows": 595,
+   "secs": 0
+  },
+  {
+   "store": "puma",
+   "ok": true,
+   "items": 14536,
+   "products": 3219,
+   "rows": 446,
+   "secs": 1
+  },
+  {
+   "store": "sporthink",
+   "ok": true,
+   "items": 36009,
+   "products": 8559,
+   "rows": 900,
+   "secs": 1
+  },
+  {
+   "store": "hatemoglu",
+   "ok": true,
+   "items": 8093,
+   "products": 3341,
+   "rows": 289,
+   "secs": 0
+  },
+  {
+   "store": "hotic",
+   "ok": true,
+   "items": 5943,
+   "products": 5943,
+   "rows": 29,
+   "secs": 0
+  },
+  {
+   "store": "koton",
+   "ok": true,
+   "items": 68574,
+   "products": 22886,
+   "rows": 1,
+   "secs": 3
+  },
+  {
+   "store": "ayakkabidunyasi",
+   "ok": false,
+   "items": 7806,
+   "products": 5927,
+   "rows": 0,
+   "secs": 1
+  },
+  {
+   "store": "dagi",
+   "ok": true,
+   "items": 16062,
+   "products": 3551,
+   "rows": 894,
+   "secs": 1
+  },
+  {
+   "store": "jeanslab",
+   "ok": true,
+   "items": 4562,
+   "products": 4562,
+   "rows": 900,
+   "secs": 0
+  },
+  {
+   "store": "gap",
+   "ok": true,
+   "items": 36031,
+   "products": 4879,
+   "rows": 900,
+   "secs": 1
+  },
+  {
+   "store": "ms",
+   "ok": true,
+   "items": 39061,
+   "products": 7019,
+   "rows": 900,
+   "secs": 1
+  },
+  {
+   "store": "saatsaat",
+   "ok": false,
+   "items": 25802,
+   "products": 25802,
+   "rows": 0,
+   "secs": 1
+  }
+ ],
+ "okStores": 11
+}

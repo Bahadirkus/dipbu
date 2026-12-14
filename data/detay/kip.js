@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (kip): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["kip"] = { at: "2026-12-14T17:29", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["kip"] = { at: "2026-12-14T16:40", base: "", items: {
   "https://www.kip.com.tr/products/ekru-bisiklet-yaka-sweatshirt-10161827-520": {"d":"Online mağazamıza özel koleksiyon ürünüdür. Fiziksel mağazalarımızda satışta değildir. KİP’in zamansız tasarım anlayışını yansıtan ekru bisiklet yaka sweatshirt, gardırobunuzun en joker parçası olmaya aday. %100 dönüşüm pamuk içeriğiyle hem doğaya duyarlı hem de cildinize dost bir kullanım sunar."},
   "https://www.kip.com.tr/products/lacivert-bisiklet-yaka-sweatshirt-10161827-200": {"d":"Online mağazamıza özel koleksiyon ürünüdür. Fiziksel mağazalarımızda satışta değildir. KİP’in zamansız tasarım anlayışını yansıtan lacivert bisiklet yaka sweatshirt, gardırobunuzun en joker parçası olmaya aday. %100 dönüşüm pamuk içeriğiyle hem doğaya duyarlı hem de cildinize dost bir kullanım sunar."},
   "https://www.kip.com.tr/products/gri-kapusonlu-sweatshirt-10151519-150": {"d":"İhtiyacına göre kullan, stiline göre çıkar. Fermuarlı yapısı sayesinde kapüşon kolayca çıkarılıp takılabilir. Böylece ürün, kapüşonlu kullanıldığında daha fonksiyonel ve sportif bir görünüm sunarken, kapüşon çıkarıldığında daha sade ve basic bir görünüme kolayca adapte olur."},
