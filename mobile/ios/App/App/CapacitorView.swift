@@ -274,42 +274,27 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         }
     }
 
-    private func stopText() -> String {
-        switch stopCode {
-        case "guest": return "Mağaza e-posta ya da telefonu kabul etmedi"
-        case "noguest": return "Bu mağaza üyeliksiz alışverişe izin vermiyor"
-        case "city": return "İl mağazanın listesinde bulunamadı"
-        case "town": return "İlçe mağazanın listesinde bulunamadı"
-        case "dist": return "Mahalle mağazanın listesinde bulunamadı"
-        case "addr": return "Mağaza adresi kaydetmedi"
-        case "addrsel": return "Mağaza adres seçimini kabul etmedi"
-        case "ship": return "Kargo seçilemedi"
-        case "delivery": return "Teslimat türü seçilemedi"
-        case "tel": return "Telefon numarası eksik"
-        default: return "Bir adım tamamlanamadı"
-        }
-    }
-
     private func runFill() {
         if fillScript.isEmpty {
             say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende.")
             return
         }
-        if stepsDone {
-            say("Adres ve kargo girildi. Kontrol et ve ödemeni yap.")
-        } else if !checkoutScript.isEmpty {
-            say("\(stopText()). Buradan sen devam et; boş alanlara bilgilerin yazılır.")
-        } else {
-            say("Ürünler sepette. Kayıtlı bilgilerin boş alanlara yazılır; kontrol et. Onay ve ödeme sende.")
-        }
+        say(stepsDone ? "Adres ve kargo girildi, kontrol ediliyor…" : "Bilgilerin giriliyor, ödeme adımına geçiliyor…", busy: true)
         web.evaluateJavaScript(fillScript, completionHandler: nil)
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         // Sayfadan yalnızca bilinen kısa kodlar kabul edilir; sayfanın gönderdiği metin ekrana yazılmaz.
         guard phase == 2, let code = message.body as? String, onStore(message.frameInfo.request.url ?? web.url) else { return }
-        if code == "guest" { say("E-posta ve telefonun yazıldı. Kontrol et, onay kutusunu sen işaretle ve devam et.") }
-        if code == "addr" { say("Adres bilgilerin yazıldı. Kontrol et; eksik kalan alan varsa sen tamamla. Onay ve ödeme sende.") }
+        switch code {
+        case "guest": say("E-posta ve telefonun giriliyor…", busy: true)
+        case "addr": say("Adres bilgilerin giriliyor…", busy: true)
+        case "addrsel": say("Teslimat adresi seçiliyor…", busy: true)
+        case "ship": say("Kargo seçiliyor…", busy: true)
+        case "pay": say("Hazır. Bilgileri kontrol edip ödemeni yapabilirsin."); uncover()
+        case "manual": say("Bir alan mağazanın listesinde bulunamadı. Kalan alanı sen seçip kaydet."); uncover()
+        default: break
+        }
     }
 
     // MARK: WKNavigationDelegate
@@ -323,7 +308,8 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         } else if phase == 2 {
             spinner.stopAnimating()
             runFill()
-            uncover(after: 0.8)
+            // Adımlar sürerken sayfa kapalı kalır; en geç 25 saniye sonra açılır
+            DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in self?.uncover() }
         }
     }
 
