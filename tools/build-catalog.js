@@ -49,15 +49,18 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
   });
   zaman[s] = ist(d.at);
   Object.entries(kat).forEach(([p, rows]) => {
-    rows.sort((a, b) => a.now - b.now);
+    // Sıra ürün adresine göre sabittir: fiyatlar değiştiğinde dosyanın yalnızca değişen satırları değişir (depo şişmesin).
+    // Kullanıcıya gösterilen sıralamayı site kendisi yapar.
+    rows.sort((a, b) => a.u < b.u ? -1 : a.u > b.u ? 1 : 0);
     // Yer kazanmak için ortak adres başları bir kez yazılır
     const ub = ortakBas(rows.map(x => x.u)), ib = ortakBas(rows.filter(x => x.img).map(x => x.img));
     const ab = ortakBas(rows.filter(x => x.aff).map(x => x.aff));
     const dizi = rows.map(x => [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : ""]);
     const out = "/* Dipbu katalog: " + s + " · " + p + " · " + rows.length + " ürün · tools/build-catalog.js yazar, elle düzenlenmez.\n" +
       "   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı] */\n" +
-      "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(s + "|" + p) + "] = " +
-      JSON.stringify({ ub, ib, ab, at: zaman[s], r: dizi }) + ";\n";
+      "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(s + "|" + p) + "] = {" +
+      "ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",at:" + JSON.stringify(zaman[s]) + ",r:[\n" +
+      dizi.map(x => JSON.stringify(x)).join(",\n") + "\n]};\n";   // satır başına bir ürün: fiyat değişince dosyanın yalnızca o satırı değişir
     const fn = path.join(DIR, s + "-" + p + ".js");
     fs.writeFileSync(fn, out);
     (index[s] = index[s] || {})[p] = rows.length;

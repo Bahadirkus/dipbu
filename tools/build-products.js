@@ -113,7 +113,7 @@ const SEEN = {}; Object.entries(W.PRODUCT_SEEN || {}).forEach(([k, v]) => { if (
 const sentence = v => { const x = String(v).replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"); return x.charAt(0).toLocaleUpperCase("tr") + x.slice(1); };
 const COLLECT = Object.assign({}, W.PRODUCT_COLLECT || {});
 const stats = [], ats = [];
-fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
+fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.json")).forEach(f => {
   const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")), s = d.store;
   if (!BRANDS[s]) { console.error("Bilinmeyen mağaza: " + s); return; }
   const seen = ist(d.at).slice(0, 10), out = [], drop = { detay: 0, stok: 0, cinsiyet: 0, oran: 0, tekrar: 0 }, urls = new Set();

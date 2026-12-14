@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, "..", "..");
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
 const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150;
 // Katalog: mağazanın stoktaki tüm ürünleri (kategori sayfaları, mağaza sayfası ve sepete ek ürün için)
-const CAP_KATALOG = +(process.env.CAP_KATALOG || 2500), CAP_KATALOG_CAT = 600;
+const CAP_KATALOG = +(process.env.CAP_KATALOG || 1500), CAP_KATALOG_CAT = 400;
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };
 require(path.join(ROOT, "tools", "collect.js"));
 const catOf = global.window.__dipbuCat;
