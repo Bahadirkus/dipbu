@@ -678,6 +678,31 @@
     if (!ids.length || ids.some(v => !v)) return "";
     return new URL(rows[0].x.u).origin + "/cart/" + ids.map(v => v + ":1").join(",");
   }
+  /* Mağazaların kendi sayfalarından okunan kargo kuralları (14.12.2026).
+     fee: standart teslimat ücreti, free: bu tutarın üzerinde kargo alınmıyor, src: okunduğu sayfa.
+     Mağaza sayfasında yazmayan alan boş bırakılır; tahmin yazılmaz. camp: süreli duyuru varsa onu gösteririz. */
+  const KARGO = {
+    mudo:       { fee: 89.99, free: 2000, at: "14.12.2026", src: "mudo.com.tr/destek/teslimat" },
+    pierre:     { fee: 0,     free: 1750, at: "14.12.2026", src: "pierrecardin.com.tr" },
+    uspolo:     { fee: 0,     free: 1500, at: "14.12.2026", src: "tr.uspoloassn.com" },
+    gap:        { fee: 99.99, free: 3500, at: "14.12.2026", src: "gap.com.tr/teslimat-ucretleri" },
+    kip:        { fee: 99,    free: 2950, at: "14.12.2026", src: "kip.com.tr/pages/teslimat-kargo", camp: "Mağaza şu an \u201csınırlı süre ücretsiz kargo\u201d duyurusu yapıyor; kesin tutarı ödeme sayfasında görürsün." },
+    converse:   { fee: 99.90, free: 0,    at: "14.12.2026", src: "converse.com.tr/faq" },
+    intersport: { fee: 99.90, free: 0,    at: "14.12.2026", src: "intersport.com.tr/yardim" },
+    superstep:  { fee: 99,    free: 0,    at: "14.12.2026", src: "superstep.com.tr/faq/kargo" },
+    flormar:    { fee: 0,     free: 999,  at: "14.12.2026", src: "flormar.com.tr" }
+  };
+  // Sepette mağaza başına kargo satırı: yalnızca mağazanın kendi yazdığı bilgiyle
+  function shipNote(s, sum) {
+    const k = KARGO[s]; if (!k) return "";
+    const kay = '<small class="cship-src">Kaynak: ' + esc(k.src) + ", " + k.at + ".</small>";
+    if (k.camp) return '<p class="cship">' + esc(k.camp) + kay + "</p>";
+    if (k.free && sum >= k.free) return '<p class="cship ok">Kargo ücretsiz: ' + tlx(k.free) + " ve üzeri alışverişte kargo alınmıyor." + kay + "</p>";
+    if (k.free) return '<p class="cship"><b>' + tlx(Math.round((k.free - sum) * 100) / 100) + "</b> daha eklersen kargo ücretsiz (" + tlx(k.free) + " ve üzeri)." +
+      (k.fee ? " Şu an kargo " + tlx(k.fee) + ", kargo dahil " + tlx(Math.round((sum + k.fee) * 100) / 100) + "." : "") + kay + "</p>";
+    if (k.fee) return '<p class="cship">Kargo ' + tlx(k.fee) + " (standart teslimat), kargo dahil " + tlx(Math.round((sum + k.fee) * 100) / 100) + "." + kay + "</p>";
+    return "";
+  }
   function scrCart() {
     const rows = cartRows(), groups = {};
     rows.forEach(r => { const s = r.x ? r.x.s : "_"; (groups[s] = groups[s] || []).push(r); });
@@ -697,7 +722,7 @@
       keys.map(s => {
         const g = groups[s], okRows = g.filter(r => r.ok), sum = okRows.reduce((t, r) => t + r.x.eff, 0), link = cartLink(s, okRows);
         return '<section class="cgroup"><h3>' + logoOpen(s, " sm") + "</span>" + esc(BRANDS[s].name) + ' <span class="n">' + g.length + " ürün</span></h3>" + g.map(row).join("") +
-          (okRows.length ? '<div class="csum"><span>Ara toplam</span><b>' + tlx(Math.round(sum * 100) / 100) + "</b></div>" +
+          (okRows.length ? '<div class="csum"><span>Ara toplam</span><b>' + tlx(Math.round(sum * 100) / 100) + "</b></div>" + shipNote(s, Math.round(sum * 100) / 100) +
             (link ? '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>" +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
               : AUTO(s) ? '<button class="btn accent block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
