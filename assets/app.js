@@ -1787,6 +1787,10 @@
   }
   if (NATIVE) {
     document.documentElement.classList.add("native");
+    // Uygulamada yakınlaştırma yok: çift dokunuş, iki parmak ve yazı alanına dokununca büyüme kapalı
+    try { const vp = document.querySelector('meta[name="viewport"]'); if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"); } catch (e) {}
+    // Uygulamada yakınlaştırma yok (çift dokunuş, iki parmak, alana odaklanınca büyüme)
+    const vp = document.querySelector('meta[name="viewport"]'); if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
     // Bildirime dokununca ilgili kampanyayı aç
     if (NP.LocalNotifications) NP.LocalNotifications.addListener("localNotificationActionPerformed", a => {
       const k = a && a.notification && a.notification.extra && a.notification.extra.key;

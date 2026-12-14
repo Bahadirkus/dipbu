@@ -15,6 +15,9 @@ public struct CapacitorView: UIViewControllerRepresentable {
 class DipbuBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(StoreCartPlugin())
+        // Uygulamanın kendi ekranında iki parmakla yakınlaştırma ve kenardan taşma yok.
+        webView?.scrollView.pinchGestureRecognizer?.isEnabled = false
+        webView?.scrollView.bouncesZoom = false
     }
 }
 
@@ -74,6 +77,8 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private var web: WKWebView!
     private let status = UILabel()
     private let spinner = UIActivityIndicatorView(style: .medium)
+    // Hazırlık bitene kadar mağaza sayfasının üstünü kapatır; kullanıcı sayfaya dokunamaz.
+    private let cover = UIView()
     // 0: mağaza sayfası yükleniyor, 1: sepete ekleniyor, 2: ödeme sayfası, 3: otomatik işlem yok
     private var phase = 0
     private var closed = false
@@ -102,6 +107,12 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         // Gömülü üçüncü taraf içeriklerin "çerezlere ve web sitesi verilerine erişim" isteği sorulmadan reddedilir.
         let deny = "try{var d=function(){return Promise.reject(new DOMException('denied','NotAllowedError'))};Document.prototype.requestStorageAccess=d;if('requestStorageAccessFor' in Document.prototype){Document.prototype.requestStorageAccessFor=d}}catch(e){}"
         cfg.userContentController.addUserScript(WKUserScript(source: deny, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        // Mağaza sayfasında çift dokunuşla ya da yazı alanına dokununca yakınlaştırma olmasın.
+        let noZoom = "try{var s=document.createElement('style');s.textContent='html,body{touch-action:manipulation!important}';document.documentElement.appendChild(s);var m=document.querySelector('meta[name=viewport]');if(!m&&document.head){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}if(m){m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')}}catch(e){}"
+        cfg.userContentController.addUserScript(WKUserScript(source: noZoom, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        // Mağaza sayfasında çift dokunuşla yakınlaştırma olmaz.
+        let noZoom = "try{var s=document.createElement('style');s.textContent='html{touch-action:manipulation}';document.documentElement.appendChild(s)}catch(e){}"
+        cfg.userContentController.addUserScript(WKUserScript(source: noZoom, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -147,8 +158,47 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             head.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
         ])
 
+        cover.backgroundColor = .systemBackground
+        cover.translatesAutoresizingMaskIntoConstraints = false
+        let big = UIActivityIndicatorView(style: .large)
+        big.startAnimating()
+        let coverTitle = UILabel()
+        coverTitle.text = "\(storeTitle) sepetin hazırlanıyor"
+        coverTitle.font = .systemFont(ofSize: 19, weight: .semibold)
+        coverTitle.textAlignment = .center
+        coverTitle.numberOfLines = 0
+        let coverText = UILabel()
+        coverText.text = "Ürünler mağazanın sepetine ekleniyor, ardından ödeme sayfası açılacak. Birkaç saniye sürer."
+        coverText.font = .systemFont(ofSize: 15)
+        coverText.textColor = .secondaryLabel
+        coverText.textAlignment = .center
+        coverText.numberOfLines = 0
+        let coverStack = UIStackView(arrangedSubviews: [big, coverTitle, coverText])
+        coverStack.axis = .vertical
+        coverStack.alignment = .center
+        coverStack.spacing = 14
+        coverStack.translatesAutoresizingMaskIntoConstraints = false
+        cover.addSubview(coverStack)
+        view.addSubview(cover)
+        NSLayoutConstraint.activate([
+            cover.topAnchor.constraint(equalTo: web.topAnchor),
+            cover.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            cover.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            cover.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            coverStack.centerYAnchor.constraint(equalTo: cover.centerYAnchor, constant: -40),
+            coverStack.leadingAnchor.constraint(equalTo: cover.leadingAnchor, constant: 32),
+            coverStack.trailingAnchor.constraint(equalTo: cover.trailingAnchor, constant: -32)
+        ])
+        // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 45) { [weak self] in self?.uncover() }
+
         say("Mağaza sitesi açılıyor…", busy: true)
         web.load(URLRequest(url: startURL))
+    }
+
+    private func uncover(after delay: TimeInterval = 0) {
+        if cover.isHidden { return }
+        UIView.animate(withDuration: 0.25, delay: delay, options: [], animations: { self.cover.alpha = 0 }, completion: { _ in self.cover.isHidden = true })
     }
 
     private func say(_ text: String, busy: Bool = false) {
@@ -193,6 +243,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 self.web.load(URLRequest(url: self.checkoutURL))
             } else {
                 self.phase = 3
+                self.uncover()
                 self.say(json.isEmpty ? "Sepete ekleme yapılamadı. Mağaza sitesi açık; ürünleri buradan kendin ekleyebilirsin." : "Ürünler sepete eklenemedi (stok ya da beden değişmiş olabilir). Mağaza sitesi açık; buradan kendin devam edebilirsin.")
             }
         }
@@ -217,7 +268,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     // MARK: WKNavigationDelegate
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        guard !closed, onStore(webView.url) else { spinner.stopAnimating(); return }
+        guard !closed, onStore(webView.url) else { spinner.stopAnimating(); if phase >= 2 { uncover() }; return }
         if !prepScript.isEmpty { webView.evaluateJavaScript(prepScript, completionHandler: nil) }
         if phase == 0 {
             phase = 1
@@ -225,12 +276,14 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         } else if phase == 2 {
             spinner.stopAnimating()
             runFill()
+            uncover(after: 0.8)
         }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if (error as NSError).code == NSURLErrorCancelled { return }
         if phase == 0 { phase = 3 }
+        uncover()
         say("Sayfa açılamadı. İnternet bağlantını kontrol edip yeniden dene.")
     }
 
