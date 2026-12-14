@@ -461,10 +461,24 @@
     KS[name] = "load";
     const el = document.createElement("script");
     el.src = (NATIVE ? "https://dipbu.app/" : "") + "data/katalog/" + name + ".js?v=" + katKey();
-    el.onload = () => { KS[name] = "ok"; soft(); };
-    el.onerror = () => { KS[name] = "bad"; soft(); };
+    const yenile = () => { clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); }, 180); };
+    el.onload = () => { KS[name] = "ok"; yenile(); };
+    el.onerror = () => { KS[name] = "bad"; yenile(); };
     document.body.appendChild(el);
     return false;
+  }
+  // Bir kategorinin bütün mağazalardaki ürünleri: dip fiyatlı olanlar Dipbu listesindeki kaydıyla (ölçümleriyle) gelir
+  let KCAT = { k: "", n: -1, rows: [] };
+  function katCatRows(k) {
+    const ms = Object.keys(katIndex().m || {}).filter(s2 => BRANDS[s2] && (katIndex().m[s2] || {})[k]);
+    let hazir = 0; ms.forEach(s2 => { if (katLoad(s2 + "-" + k)) hazir++; });
+    if (KCAT.k === k && KCAT.n === hazir) return KCAT.rows;
+    const dip = {}; findsRaw().forEach(x => { if (x.p === k) dip[x.u] = x; });
+    const rows = [], gor = new Set();
+    ms.forEach(s2 => katRows(s2, k).forEach(x => { if (gor.has(x.u)) return; gor.add(x.u); rows.push(dip[x.u] || x); }));
+    Object.keys(dip).forEach(u => { if (!gor.has(u)) rows.push(dip[u]); });
+    KCAT = { k, n: hazir, rows, bekleyen: ms.length - hazir - ms.filter(s2 => KS[s2 + "-" + k] === "bad").length };
+    return rows;
   }
   const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, at: {} }; };
   const katCats = s2 => Object.entries((katIndex().m || {})[s2] || {}).filter(x => PMAP[x[0]]).sort((a, b) => b[1] - a[1]);
@@ -558,12 +572,13 @@
     ["y", "u", "b", "m"].forEach(k => { if (k === "u" && FCTX.cat) return; const v = fList(o[k]); if (v.length) q.push(k + "=" + encodeURIComponent(v.join(FSEP))); });
     if (o.i) q.push("i=" + o.i); if (o.f) q.push("f=" + o.f); if (o.d) q.push("d=1"); if (o.s) q.push("s=" + o.s);
     if (o.q) q.push("q=" + encodeURIComponent(o.q)); if (o.n) q.push("n=" + o.n);
+    if (FCTX.keep) q.unshift(FCTX.keep);
     return FCTX.base + (q.length ? "?" + q.join("&") : "");
   }
   // skip: sayısı hesaplanan süzgecin kendisi uygulanmaz (seçenek sayıları diğer seçimlere göre gösterilir)
   function fApply(F, skip) {
-    let l = FCTX.store || FCTX.br ? findsRaw().filter(x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.br || bslug(x.b) === FCTX.br)) : findsRaw();
-    if (F.k !== "all") l = l.filter(x => (x.g || []).includes(F.k));
+    let l = FCTX.src ? FCTX.src() : FCTX.store || FCTX.br ? findsRaw().filter(x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.br || bslug(x.b) === FCTX.br)) : findsRaw();
+    if (F.k !== "all") l = l.filter(x => (x.kat && !(x.g || []).length) || (x.g || []).includes(F.k));
     if (skip !== "y" && F.y.length && F.k === "cocuk") l = l.filter(x => (x.age || []).some(a => F.y.includes(a)));
     if (F.q) { const ws = norm(F.q).split(/\s+/).filter(Boolean); l = l.filter(x => { const t = norm(x.b + " " + x.n + " " + BRANDS[x.s].name + " " + PMAP[x.p].name); return ws.every(w => t.includes(w)); }); }
     if (skip !== "u" && F.u.length) l = l.filter(x => F.u.includes(x.p));
@@ -584,18 +599,37 @@
     const sec = (t, sub, inner) => inner ? '<section class="fsec"><h3>' + t + (sub ? ' <span>' + sub + "</span>" : "") + '</h3><div class="fopts">' + inner + "</div></section>" : "";
     const cU = cnt(fApply(F, "u"), x => [x.p]), cB = cnt(fApply(F, "b"), x => x.szt || []), cM = cnt(fApply(F, "m"), x => [x.b]);
     const cY = F.k === "cocuk" ? cnt(fApply(F, "y"), x => x.age || []) : {};
-    const sizes = g => sortSizes(Object.keys(cB).filter(t => t.slice(0, 2) === g + ":" && (cB[t] >= 3 || F.b.includes(t))).concat(F.b.filter(t => t.slice(0, 2) === g + ":" && !cB[t])).filter((v, i, a) => a.indexOf(v) === i).map(t => t.slice(2)))
-      .map(v => opt("b", g + ":" + v, v, null, F.b.includes(g + ":" + v), " sq" + (cB[g + ":" + v] ? "" : " zero"))).join("");
+    /* Bedenler: önce herkesin tanıdığı bedenler (XS–3XL, 34–56 gibi) ve yeterince ürünü olanlar gösterilir.
+       Mağazaya özgü kodlar (6PET, 10LNG, 12-18 Ay...) "Tüm bedenler"e basınca açılır; seçili olan her zaman görünür. */
+    const anaBeden = v => SZ_ORDER.includes(v) || /^\d{2}(\.5)?$/.test(v) || /^\d{2}[-\/]\d{2}$/.test(v);
+    const sizes = g => {
+      const hepsi = sortSizes(Object.keys(cB).filter(t => t.slice(0, 2) === g + ":" && (cB[t] >= 3 || F.b.includes(t))).concat(F.b.filter(t => t.slice(0, 2) === g + ":" && !cB[t])).filter((v, i, a) => a.indexOf(v) === i).map(t => t.slice(2)));
+      const top = hepsi.reduce((n, v) => n + (cB[g + ":" + v] || 0), 0), esik = Math.max(5, top * 0.012);
+      const acik = FOPEN["b" + g], ana = hepsi.filter(v => F.b.includes(g + ":" + v) || (anaBeden(v) && (cB[g + ":" + v] || 0) >= esik));
+      const liste = acik || ana.length < 3 ? hepsi : ana;
+      return liste.map(v => opt("b", g + ":" + v, v, null, F.b.includes(g + ":" + v), " sq" + (cB[g + ":" + v] ? "" : " zero"))).join("") +
+        (hepsi.length > ana.length && ana.length >= 3 ? '<button class="fmore" data-fmore="b' + g + '">' + (acik ? "Daha az göster" : "Tüm bedenler (" + hepsi.length + ")") + "</button>" : "");
+    };
+    // Hangi beden türü gösterilecek: seçili kategori ve "kimin için" belirler (ayakkabı seçiliyken giyim bedeni sorulmaz)
+    const secKat = FCTX.cat ? [FCTX.cat] : F.u, ayk = k2 => k2 === "ayakkabi" || k2 === "bot";
+    const gosterA = !secKat.length || secKat.some(ayk), gosterG = F.k !== "cocuk" && (!secKat.length || secKat.some(k2 => !ayk(k2))), gosterC = F.k === "cocuk" || (F.k === "all" && FOPEN.bc);
+    // Markalar: en çok ürünü olan 12 marka; "Tüm markalar"da arama kutusu ve alfabetik liste
+    const mAcik = FOPEN.m, mHepsi = Object.keys(cM), mTop = mHepsi.slice().sort((a, b) => cM[b] - cM[a] || a.localeCompare(b, "tr")).slice(0, 12);
+    const mListe = (mAcik ? mHepsi.slice().sort((a, b) => a.localeCompare(b, "tr")) : mTop.concat(F.m.filter(k2 => !mTop.includes(k2) && cM[k2])));
+    const markalar = (mAcik ? '<label class="search-field fq">' + I.search + '<span class="sr">Marka ara</span><input type="search" data-fq placeholder="Marka ara" autocomplete="off"></label>' : "") +
+      mListe.map(k2 => opt("m", k2, k2, cM[k2], F.m.includes(k2))).join("") +
+      (mHepsi.length > 12 ? '<button class="fmore" data-fmore="m">' + (mAcik ? "Daha az göster" : "Tüm markalar (" + mHepsi.length + ")") + "</button>" : "");
     const lI = fApply(F, "i"), lF = fApply(F, "f");
     return '<section class="fsec"><h3>Kimin için</h3><div class="fseg">' + WHO.map(w => '<button class="' + (F.k === w[0] ? "on" : "") + '" data-f="k" data-v="' + w[0] + '" aria-pressed="' + (F.k === w[0]) + '">' + w[1] + "</button>").join("") + "</div></section>" +
       (F.k === "cocuk" ? sec("Yaş", "", AGES.filter(a => cY[a[0]] || F.y.includes(a[0])).map(a => opt("y", a[0], a[1], cY[a[0]] || 0, F.y.includes(a[0]))).join("")) : "") +
       (FCTX.cat ? "" : sec("Kategori", "", Object.keys(cU).sort((a, b) => cU[b] - cU[a]).map(k => opt("u", k, PMAP[k].name, cU[k], F.u.includes(k))).join(""))) +
-      sec("Beden", "birden çok seçebilirsin", sizes("g")) + sec("Ayakkabı numarası", "", sizes("a")) + sec("Çocuk bedeni", "", sizes("c")) +
+      (gosterG ? sec("Beden", "birden çok seçebilirsin", sizes("g")) : "") + (gosterA ? sec("Ayakkabı numarası", "", sizes("a")) : "") + (gosterC ? sec("Çocuk bedeni", "", sizes("c")) : "") +
       sec("İndirim", "", F_DISC.map(v => opt("i", v, "%" + v + " ve üzeri", lI.filter(x => x.pct >= v).length, F.i === v)).join("") +
         opt("d", 1, "Fiyat düşüşü ölçümle doğrulanmış", fApply(F, "d").filter(x => x.ger).length, !!F.d)) +
       sec("Fiyat", "", F_PRICE.map(v => opt("f", v, tl(v) + " ve altı", lF.filter(x => x.eff <= v).length, F.f === v)).join("")) +
-      sec("Marka", "", Object.keys(cM).sort((a, b) => cM[b] - cM[a] || a.localeCompare(b, "tr")).map(k => opt("m", k, k, cM[k], F.m.includes(k))).join(""));
+      sec("Marka", "", markalar);
   }
+  const FOPEN = {};   // Filtrele sayfasında açılmış uzun listeler (tüm bedenler, tüm markalar)
   let FD = null;   // Filtrele sayfasındaki taslak seçim; "ürünü göster"e basınca uygulanır
   function fCta(F) { const n = fApply(F).length; return n ? n.toLocaleString("tr-TR") + " ürünü göster" : "Uyan ürün yok"; }
   function openFilters() {
@@ -610,7 +644,7 @@
     const c = document.getElementById("fs-apply"), n = fApply(FD).length; c.textContent = fCta(FD); c.disabled = !n;
   }
   function findsView(params) {
-    const F = fNorm(params), total = findsRaw().filter(inCtx).length;
+    const F = fNorm(params), total = (FCTX.src ? FCTX.src() : findsRaw()).filter(inCtx).length;
     let l = fApply(F);
     if (!F.s) l = reco(l);
     if (F.s === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
@@ -1305,19 +1339,24 @@
   }
 
   // --- Kategori detayı ---
+  /* Kategori sayfası: varsayılan olarak bütün mağazaların o kategorideki TÜM ürünleri (indirimsizler dahil).
+     Dip fiyatlar zaten Dipbu sekmesinde; burada yalnızca istenirse ayrı sekmede gösterilir. */
   function scrProduct(k, params) {
     const p = PMAP[k]; if (!p) return scrNotFound();
-    FCTX = { base: "#/urun/" + k, store: "", cat: k };
+    const dipMod = params.dip === "1", varKat = Object.values(katIndex().m || {}).some(o => o[k]);
+    const tum = !dipMod && (varKat || !window.KATINDEX);
+    FCTX = { base: "#/urun/" + k, store: "", cat: k, keep: dipMod ? "dip=1" : "" };
+    if (tum) FCTX.src = () => katCatRows(k);
     const L = listing(params, "");
     const camps = specificFor(k).sort(byEnd);
-    // Bu kategoride mağazaların tüm ürünleri (indirimsizler dahil): istenen mağazanın katalog sayfasına götürür
-    const km = Object.entries(katIndex().m || {}).filter(x => x[1][k]).sort((a2, b2) => b2[1][k] - a2[1][k]);
-    const tumu = km.length ? '<section class="section"><h2 class="sec-h">' + esc(p.name) + ' — mağazaların tüm ürünleri</h2><div class="fbar wrap">' +
-      km.map(x => '<a class="chip" href="#/marka/' + x[0] + '?tum=1&u=' + k + '">' + esc(BRANDS[x[0]].name) + ' <span class="n">' + x[1][k].toLocaleString("tr-TR") + "</span></a>").join("") +
-      '</div><p class="note">Dipbu listesinde yalnızca ölçümle doğrulanmış dip fiyatlar vardır. Mağazanın indirimsiz ürünlerini de görmek, sepette kargo eşiğine ulaşmak için buradan girebilirsin.</p></section>' : "";
-    return { tab: "kategoriler", html: appbarBack(p.name, "#/kategoriler") +
-      (L.v.total ? L.html : '<p class="count" style="padding-top:18px">Bu kategoride şu an dip fiyatlı ürün yok.</p>') + tumu +
-      campNote(esc(p.name) + " kampanyası olan mağazalar", camps, null, !L.v.total) };
+    const nDip = findsRaw().filter(x => x.p === k).length;
+    const seg = '<div class="seg" role="tablist" aria-label="' + esc(p.name) + '"><a class="seg-b' + (dipMod ? "" : " on") + '" role="tab" aria-selected="' + !dipMod + '" href="#/urun/' + k + '">Tüm ürünler</a>' +
+      '<a class="seg-b' + (dipMod ? " on" : "") + '" role="tab" aria-selected="' + dipMod + '" href="#/urun/' + k + '?dip=1">Dip fiyatlar' + (nDip ? ' <span class="n">' + nDip.toLocaleString("tr-TR") + "</span>" : "") + "</a></div>";
+    const bekle = tum && (!window.KATINDEX ? KS.index !== "bad" : KCAT.k === k && KCAT.bekleyen > 0);
+    return { tab: "kategoriler", html: appbarBack(p.name, "#/kategoriler") + seg +
+      (L.v.total ? L.html : '<p class="count" style="padding-top:18px">' + (bekle ? "Ürünler yükleniyor…" : dipMod ? "Bu kategoride şu an dip fiyatlı ürün yok." : "Bu kategoride şu an ürün yok.") + "</p>") +
+      (bekle && L.v.total ? '<p class="count">Diğer mağazaların ürünleri yükleniyor…</p>' : "") +
+      campNote(esc(p.name) + " kampanyası olan mağazalar", camps, null, false) };
   }
 
   // --- Mağazalar ---
@@ -1926,7 +1965,7 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -1982,6 +2021,7 @@
     if (d.cartShop) { const g = cartRows().filter(r => r.ok && r.x.s === d.cartShop); cartShop(d.cartShop, cartLink(d.cartShop, g)); return; }
     if (d.cartGo) { cartGuide(d.cartGo); return; }
     if (d.fopen !== undefined) { openFilters(); return; }
+    if (d.fmore !== undefined && FD) { FOPEN[d.fmore] = !FOPEN[d.fmore]; fRefresh(); return; }
     if (d.f && FD) {
       const k = d.f, v = d.v;
       if (k === "k") { FD.k = v; FD.y = []; }
@@ -2094,6 +2134,11 @@
     if (commit && v.trim().length >= 2) { recent = [v.trim()].concat(recent.filter(r => norm(r) !== norm(v.trim()))).slice(0, 6); save("ir-recent", recent); track("search", { search_term: v.trim() }); }
   }
   document.addEventListener("input", e => {
+    if (e.target.matches && e.target.matches("[data-fq]")) {   // Filtrele: marka arama (yalnızca görünürlüğü değiştirir)
+      const w = norm(e.target.value), sec = e.target.closest(".fopts");
+      if (sec) sec.querySelectorAll('.fo[data-f="m"]').forEach(b2 => { b2.hidden = !!w && !norm(b2.dataset.v).includes(w); });
+      return;
+    }
     if (e.target.id === "q") { clearTimeout(qTimer); qTimer = setTimeout(() => runSearch(false), 180); }
     if (e.target.id === "pq") { clearTimeout(qTimer); qTimer = setTimeout(() => findsSet({ q: e.target.value.trim(), n: 0 }), 220); }
     if (e.target.id === "camp-filter") {
