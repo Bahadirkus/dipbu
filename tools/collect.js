@@ -271,7 +271,7 @@
       st.kat++;
       if (!r.img) continue;
       seen.add(path);
-      rows.push({ n: name, now, old, pct, u: path, img: String(r.img), p: c, gr: gKey(r.g || name), br: String(r.br || ""), tags: "", d: 1 });
+      rows.push({ n: name, now, old, pct, u: path, img: String(r.img), p: c, gr: String(r.g || ""), br: String(r.br || ""), tags: "", d: 1 });
     }
     dbg.push("tarayıcı: ham " + st.ham + " · oran " + st.oran + " · kategori " + st.kat + " → " + rows.length + (ornek ? " | " + ornek : ""));
     if (Array.isArray(cfg.domDbg)) cfg.domDbg.forEach(d => dbg.push(d));

@@ -29,7 +29,7 @@ function readCards(cfg) {
     const n = txt(c, cfg.name) || String(i.getAttribute("alt") || "").trim();
     const old = money(txt(c, cfg.old)), now = money(txt(c, cfg.now));
     if (!u || !n || !img || !(now > 0 && old > now)) continue;
-    out.push({ n, now, old, u, img, g: cfg.genderFrom === "url" ? u : (cfg.gender || "") });
+    out.push({ n, now, old, u, img, g: cfg.gender || (cfg.genderFrom === "url" ? u : "") });
   }
   return out;
 }
@@ -38,11 +38,15 @@ async function one(br, cfg) {
   const ctx = await br.newContext({ locale: "tr-TR", viewport: { width: 1360, height: 1800 }, timezoneId: "Europe/Istanbul" });
   const page = await ctx.newPage();
   const rows = [], seen = new Set(), dbg = [];
-  for (const L of [].concat(cfg.list)) {
+  for (const L0 of [].concat(cfg.list)) {
+    const L = typeof L0 === "string" ? { u: L0 } : L0;              // liste: adres, varsa o listenin cinsiyeti
+    const lcfg = Object.assign({}, cfg, { gender: L.gender || cfg.gender || "" });
     try {
-      await page.goto(cfg.origin + L, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.goto(cfg.origin + L.u, { waitUntil: "domcontentloaded", timeout: 90000 });
       if (cfg.cookie) { try { await page.click(cfg.cookie, { timeout: 6000 }); } catch (e) {} }
-      await page.waitForSelector(cfg.card, { timeout: 45000 });
+      // Bazı mağazalar ürünleri ancak sayfa kaydırılınca çizer: beklemeden önce biraz kaydır
+      for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 1500); await sleep(1200); }
+      await page.waitForSelector(cfg.card, { timeout: 60000 });
       let n = 0, sabit = 0;
       for (let k = 0; k < (cfg.rounds || 40); k++) {
         const c = await page.locator(cfg.card).count();
@@ -52,11 +56,17 @@ async function one(br, cfg) {
         await page.mouse.wheel(0, 4200);
         await sleep(1500);
       }
-      const got = await page.evaluate(readCards, cfg);
+      const got = await page.evaluate(readCards, lcfg);
       for (const r of got) { if (seen.has(r.u)) continue; seen.add(r.u); rows.push(r); }
-      dbg.push(L + ": " + got.length + " kart okundu");
+      dbg.push(L.u + ": " + got.length + " kart okundu");
     } catch (e) {
-      dbg.push(L + ": " + String(e.message || e).slice(0, 120));
+      let ek = "";
+      try {
+        ek = await page.evaluate(() => " | " + location.pathname + " · " + document.title.slice(0, 40) +
+          " · metin " + (document.body ? document.body.innerText.length : 0) +
+          " · kart benzeri " + document.querySelectorAll("[class*=product-tile],[class*=product-item]").length);
+      } catch (e2) {}
+      dbg.push(L.u + ": " + String(e.message || e).split("\n")[0].slice(0, 110) + ek);
     }
   }
   await ctx.close();

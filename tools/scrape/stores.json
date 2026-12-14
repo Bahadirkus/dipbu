@@ -164,37 +164,66 @@
     "type": "dom",
     "origin": "https://www.vakko.com",
     "list": [
-      "/outlet-c-312"
+      {
+        "u": "/outlet/kadin-c-31201",
+        "gender": "kadın"
+      },
+      {
+        "u": "/outlet/kadin-ayakkabi-canta-c-3120301",
+        "gender": "kadın"
+      },
+      {
+        "u": "/outlet/v2k-designers-kadin-c-3120601",
+        "gender": "kadın"
+      },
+      {
+        "u": "/outlet/erkek-c-31202",
+        "gender": "erkek"
+      },
+      {
+        "u": "/outlet/erkek-ayakkabi-c-3120302",
+        "gender": "erkek"
+      },
+      {
+        "u": "/outlet/outlet-cocuk-c-3120603",
+        "gender": "çocuk"
+      }
     ],
     "card": "div.plp-item.product-item",
-    "link": "a[href*=-p-]",
+    "link": "a[href*=\"-p-\"]",
     "name": ".product-item-content__info h3",
     "old": ".old-price",
     "now": ".price",
     "more": "button.load-more",
     "cookie": "#onetrust-reject-all-handler",
-    "max": 900,
+    "max": 400,
     "rounds": 40,
-    "genderFrom": "url",
     "capCat": 44,
-    "capStore": 600
+    "capStore": 700
   },
   {
     "store": "swarovski",
     "type": "dom",
     "origin": "https://www.swarovski.com",
     "list": [
-      "/tr-TR/c-swa-root/Categories/f/fg-shopby/fl-outlet/"
+      {
+        "u": "/tr-TR/c-swa-root/Kategoriler/f/fg-shopby/fl-outlet/target-audience-gender/target-audience-gender-female/",
+        "gender": "kadın"
+      },
+      {
+        "u": "/tr-TR/c-swa-root/Kategoriler/f/fg-shopby/fl-outlet/target-audience-gender/target-audience-gender-male/",
+        "gender": "erkek"
+      }
     ],
     "card": ".swa-product-tile-plp",
-    "link": "a[href*=/p-]",
+    "link": "a[href*=\"/p-\"]",
     "name": ".swa-product-tile-plp__information__title",
     "old": "[class*=price-old]",
     "now": "[class*=price-current]",
     "cookie": "#onetrust-reject-all-handler",
-    "max": 600,
+    "max": 200,
     "rounds": 40,
     "capCat": 44,
-    "capStore": 400
+    "capStore": 200
   }
 ]
