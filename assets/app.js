@@ -1365,13 +1365,13 @@
   const KSORT = [["ucuz", "Önce en ucuz"], ["pahali", "Önce en pahalı"], ["indirim", "Önce en yüksek indirim"]];
   function katView(k, params) {
     const cats = katCats(k);
-    if (!window.KATINDEX) return '<p class="count" style="padding-top:18px">Ürünler yükleniyor…</p>';
+    if (!window.KATINDEX) return '<p class="count" style="padding-top:18px">' + (KS.index === "bad" ? "Ürün listesi şu an açılamadı. Birazdan yeniden dene." : "Ürünler yükleniyor…") + "</p>";
     if (!cats.length) return '<p class="count" style="padding-top:18px">Bu mağazanın tüm ürün listesi henüz hazır değil.</p>';
     const kat = cats.some(c => c[0] === params.u) ? params.u : cats[0][0];
     const sort = KSORT.some(x => x[0] === params.ks) ? params.ks : "ucuz";
     const bag = (over) => { const o = Object.assign({ tum: "1", u: kat, ks: sort }, over); return "#/marka/" + k + "?" + Object.keys(o).filter(x => o[x]).map(x => x + "=" + encodeURIComponent(o[x])).join("&"); };
     const chips = '<div class="fbar wrap">' + cats.map(c => '<a class="chip' + (c[0] === kat ? " on" : "") + '" href="' + bag({ u: c[0], n: 0 }) + '">' + esc(PMAP[c[0]].name) + ' <span class="n">' + c[1].toLocaleString("tr-TR") + "</span></a>").join("") + "</div>";
-    if (!katLoad(k + "-" + kat)) return chips + '<p class="count">' + esc(PMAP[kat].name) + " ürünleri yükleniyor…</p>";
+    if (!katLoad(k + "-" + kat)) return chips + '<p class="count">' + (KS[k + "-" + kat] === "bad" ? esc(PMAP[kat].name) + " ürünleri şu an açılamadı." : esc(PMAP[kat].name) + " ürünleri yükleniyor…") + "</p>";
     let rows = katRows(k, kat).filter(x => !x.g.length || genOK({ gen: x.g }));
     if (sort === "ucuz") rows = rows.slice().sort((a, b2) => a.now - b2.now);
     if (sort === "pahali") rows = rows.slice().sort((a, b2) => b2.now - a.now);
