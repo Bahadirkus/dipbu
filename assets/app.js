@@ -701,7 +701,7 @@
             (link ? '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>" +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
               : AUTO(s) ? '<button class="btn accent block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
-                '<p class="cnote">Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme sayfasına geçilir. ' + (addrOk(addr) ? "Kayıtlı bilgilerin forma yazılır. " : "İlk seferde bilgilerini bir kez girersin. ") + "Çerez penceresinde yalnızca zorunlu çerezler seçilir. Sözleşme onayı ve ödeme sende.</p>"
+                '<p class="cnote">Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme sayfasına geçilir. ' + (addrOk(addr) ? "Kayıtlı bilgilerin forma yazılır. " : "İlk seferde bilgilerini bir kez girersin. ") + "E-posta, adres ve kargo adımları senin yerine tamamlanır; sana ödeme kalır.</p>"
               : '<button class="btn block" data-cart-go="' + s + '">' + esc(BRANDS[s].name) + " sitesinde tamamla</button>" +
                 '<p class="cnote">Bu mağaza, sepetine dışarıdan bağlantıyla ürün eklemeye izin vermiyor. Ürünlerini sırayla açarız; bedenini seçip mağazanın sepetine sen eklersin.</p>')
             : '<p class="cnote">Bu mağazadaki ürünlerin hiçbiri şu an stokta görünmüyor.</p>') + "</section>";
@@ -827,6 +827,93 @@
     };
     var tm = setInterval(tick, 700); tick();
   };
+  /* Mağazanın ödeme adımlarını mağazanın kendi adresleri üzerinden ilerletir: üyeliksiz giriş (e-posta, telefon),
+     teslimat adresi, kargo seçimi. Her adım mağazanın yanıtıyla doğrulanır; doğrulanamayan adımda durur ve nedenini kodla bildirir.
+     Ödeme seçmez, kart yazmaz, sipariş vermez. Kargo için mağazanın kendi sayfasının da varsayılan aldığı ilk seçenek seçilir. */
+  const INJ_CHECKOUT = async function (a) {
+    const log = [], out = (done, stop) => JSON.stringify({ done: done, stop: stop || "", log: log });
+    try {
+      const ck = n => (document.cookie.split("; ").find(c => c.indexOf(n + "=") === 0) || "").split("=")[1] || "";
+      const H = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" };
+      const J = async (u, o) => { const r = await fetch(u, Object.assign({ credentials: "same-origin", headers: H }, o || {})); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {} return { s: r.status, j: j }; };
+      let P = "", c = await J("/orders/checkout/");
+      if (!(c.j && c.j.context_list)) { P = "/api/client"; c = await J(P + "/orders/checkout/"); }
+      if (!(c.j && c.j.context_list)) return out(false, "read");
+      const post = (path, fields, json) => {
+        const hd = Object.assign({}, H), tk = ck("csrftoken"); if (tk) hd["X-CSRFToken"] = tk;
+        let url = P + path, body;
+        if (P) { hd["Content-Type"] = "application/json"; body = JSON.stringify(fields); url += (url.indexOf("?") >= 0 ? "&" : "?") + "options=" + encodeURIComponent(JSON.stringify(json ? { contentType: "application/json" } : { useFormData: true })); }
+        else if (json) { hd["Content-Type"] = "application/json"; body = JSON.stringify(fields); }
+        else { hd["Content-Type"] = "application/x-www-form-urlencoded"; body = new URLSearchParams(fields).toString(); }
+        return J(url, { method: "POST", headers: hd, body: body });
+      };
+      const pages = r => ((r.j && r.j.context_list) || []).map(x => x.page_name);
+      const ctx = (r, n) => { const x = ((r.j && r.j.context_list) || []).find(x => x.page_name === n); return (x && x.page_context) || null; };
+      const bad = r => !(r.s >= 200 && r.s < 300) || !r.j || (r.j.errors && Object.keys(r.j.errors).length > 0);
+      const note = (step, r) => { log.push(step + ":" + r.s + ":" + pages(r).join(",") + (r.j && r.j.errors ? ":" + JSON.stringify(r.j.errors).slice(0, 140) : (r.j && !r.j.context_list ? ":" + JSON.stringify(r.j).slice(0, 140) : ""))); };
+      const fold = s => String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a").replace(/[^a-z0-9]+/g, " ").trim().replace(/ (mahallesi|mah|mh)$/, "");
+      const d10 = String(a.tel || "").replace(/\D/g, "").replace(/^(90|0)/, ""); if (d10.length !== 10) return out(false, "tel");
+      const tels = ["0" + d10, d10];
+      note("start", c);
+      for (let turn = 0; turn < 8; turn++) {
+        const pg = pages(c);
+        if (pg.indexOf("IndexPage") >= 0) {
+          const x = ctx(c, "IndexPage");
+          if (x && x.is_user_logged_in) { c = await J(P + "/orders/checkout/"); note("member", c); if (pages(c).indexOf("IndexPage") >= 0) return out(false, "read"); continue; }
+          if (x && x.can_guest_purchase === false) return out(false, "noguest");
+          let r = null;
+          for (let i = 0; i < tels.length; i++) { r = await post("/orders/checkout/?page=IndexPage", { user_email: a.eposta, phone_number: tels[i], phone: tels[i] }); note("guest" + i, r); if (!bad(r)) break; }
+          if (bad(r)) return out(false, "guest");
+          c = pages(r).length && pages(r).indexOf("IndexPage") < 0 ? r : await J(P + "/orders/checkout/"); note("afterguest", c);
+          if (pages(c).indexOf("IndexPage") >= 0) return out(false, "guest");
+          continue;
+        }
+        if (pg.indexOf("DeliveryOptionSelectionPage") >= 0 && pg.indexOf("AddressSelectionPage") < 0) {
+          const x = ctx(c, "DeliveryOptionSelectionPage"), l = (x && x.delivery_options) || [];
+          const d = l.find(o => o.delivery_option_type === "customer") || (l.length === 1 ? l[0] : null);
+          if (!d) return out(false, "delivery");
+          const r = await post("/orders/checkout/?page=DeliveryOptionSelectionPage", { delivery_option: d.pk }); note("delivery", r);
+          if (bad(r)) return out(false, "delivery");
+          c = pages(r).length ? r : await J(P + "/orders/checkout/"); continue;
+        }
+        if (pg.indexOf("AddressSelectionPage") >= 0) {
+          const x = ctx(c, "AddressSelectionPage") || {}, have = x.addresses || [];
+          let adr = have.find(o => fold(o.line) === fold(a.adres) && fold(o.first_name) === fold(a.ad) && fold(o.last_name) === fold(a.soyad)) || null;
+          if (!adr) {
+            const country = (x.country && x.country.pk) || 1;
+            const list = async u => { const r = await J(P + u); return (r.j && (r.j.results || r.j)) || []; };
+            const pick = (l, name) => { const w = fold(name), h = (Array.isArray(l) ? l : []).filter(o => fold(o.name) === w); return h.length === 1 ? h[0] : null; };
+            const city = pick(await list("/address/city/?country=" + country + "&limit=9999"), a.il); if (!city) return out(false, "city");
+            const town = pick(await list("/address/township/?city=" + city.pk + "&limit=9999"), a.ilce); if (!town) return out(false, "town");
+            const dist = pick(await list("/address/district/?township=" + town.pk + "&limit=9999"), a.mahalle); if (!dist) return out(false, "dist");
+            let r = null;
+            for (let i = 0; i < tels.length; i++) {
+              r = await post("/address/", { country: country, is_corporate: false, type: "customer", title: "Adresim", first_name: a.ad, last_name: a.soyad, phone_number: tels[i], city: city.pk, township: town.pk, district: dist.pk, line: a.adres, postcode: a.pk || "", company_name: "", tax_no: "", tax_office: "", e_bill_taxpayer: false }, true);
+              log.push("addr" + i + ":" + r.s + ":" + (r.j && r.j.pk ? "pk" : JSON.stringify(r.j || "").slice(0, 160)));
+              if (r.s >= 200 && r.s < 300 && r.j && r.j.pk) break;
+            }
+            if (!(r.j && r.j.pk)) return out(false, "addr");
+            adr = r.j;
+          }
+          const r2 = await post("/orders/checkout/?page=AddressSelectionPage", { shipping_address: adr.pk, billing_address: adr.pk }); note("addrsel", r2);
+          if (bad(r2)) return out(false, "addrsel");
+          c = pages(r2).length && pages(r2).indexOf("AddressSelectionPage") < 0 ? r2 : await J(P + "/orders/checkout/");
+          if (pages(c).indexOf("AddressSelectionPage") >= 0 && !(c.j.pre_order && c.j.pre_order.shipping_address)) return out(false, "addrsel");
+          if (pages(c).indexOf("AddressSelectionPage") >= 0) { const s0 = ctx(c, "ShippingOptionSelectionPage"); if (!s0) return out(true, ""); c = { s: 200, j: { context_list: c.j.context_list.filter(q => q.page_name !== "AddressSelectionPage" && q.page_name !== "DeliveryOptionSelectionPage"), pre_order: c.j.pre_order } }; }
+          continue;
+        }
+        if (pg.indexOf("ShippingOptionSelectionPage") >= 0) {
+          const x = ctx(c, "ShippingOptionSelectionPage"), l = (x && x.shipping_options) || [];
+          if (!l.length) return out(false, "ship");
+          const r = await post("/orders/checkout/?page=ShippingOptionSelectionPage", { shipping_option: l[0].pk }); note("ship", r);
+          if (bad(r)) return out(false, "ship");
+          return out(true, "");
+        }
+        return out(pg.some(n => /Payment|Installment|CreditCard|Wallet|Masterpass|FundsTransfer|PayOnDelivery/.test(n)), pg.length ? "" : "read");
+      }
+      return out(false, "loop");
+    } catch (e) { log.push("x:" + String(e).slice(0, 120)); return out(false, "err"); }
+  };
   let autoRes = null, autoStore = "";
   function cartAuto(s) {
     const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length) return;
@@ -836,6 +923,7 @@
     NP.StoreCart.open({ url: base + "/", checkout: base + "/orders/checkout/", title: BRANDS[s].name,
       cart: "return await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + ");",
       prep: "(" + INJ_PREP.toString() + ")();0",
+      checkoutScript: addr.izin ? "return await (" + INJ_CHECKOUT.toString() + ")(" + JSON.stringify(addr) + ");" : "",
       fill: "(" + INJ_FILL.toString() + ")(" + JSON.stringify(addr) + ");0" })
       .catch(() => toast("Mağaza sayfası açılamadı"));
     track("begin_checkout", { store: s, items: items.length });
@@ -1324,7 +1412,7 @@
   const ADDR_F = [["ad", "Ad", "text", "given-name", 1], ["soyad", "Soyad", "text", "family-name", 1], ["tel", "Cep telefonu", "tel", "tel", 1], ["eposta", "E-posta", "email", "email", 1],
     ["il", "İl", "il", "address-level1", 1], ["ilce", "İlçe", "text", "address-level2", 1], ["mahalle", "Mahalle", "text", "address-level3", 1], ["adres", "Adres (cadde, sokak, bina ve daire no)", "area", "street-address", 1], ["pk", "Posta kodu", "text", "postal-code", 0]];
   // Üyelik bilgileri tam mı: mağazanın ödeme formunu doldurmak için gereken her alan
-  const addrOk = a => !!a && ADDR_F.every(f => !f[4] || !!a[f[0]]) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.eposta || "");
+  const addrOk = a => !!a && (!NATIVE || !!a.izin) && ADDR_F.every(f => !f[4] || !!a[f[0]]) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.eposta || "");
   const addrLines = a => [a.ad + " " + a.soyad, a.tel + (a.eposta ? ", " + a.eposta : ""), (a.mahalle ? a.mahalle + ", " : "") + a.adres, a.ilce + " / " + a.il + (a.pk ? " " + a.pk : "")];
   function scrProfile() {
     return { tab: "", html: appbarBack("Profilim", "#/") +
@@ -1352,6 +1440,7 @@
     return { noTab: true, html: appbarBack(d ? "Üye ol" : addr ? "Bilgilerimi düzenle" : "Üye ol", d ? "#/sepet" : "#/profil") +
       (d ? '<div class="hello"><p>Ödemeye geçmeden önce bilgilerini bir kez gir. ' + esc(BRANDS[d].name) + " ödeme formunu senin yerine doldururuz; sana yalnızca onay ve ödeme kalır.</p></div>" : "") +
       '<form class="addr-form" id="addr-form" novalidate' + (d ? ' data-next="' + d + '"' : "") + ">" + ADDR_F.map(field).join("") +
+      (NATIVE ? '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazaya e-postamı, telefonumu ve adresimi ilet; mağazanın üyeliksiz alışveriş için istediği zorunlu bilgilendirme onayını benim adıma ver. Pazarlama izinlerine dokunma.</span></label>' : "") +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p>' +
       '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır; Dipbu\'ya gönderilmez. Uygulamada bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kimlik numarası ya da kart bilgisi istemiyoruz.</p></form>' +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent" data-addr-save>' + (d ? "Kaydet ve ödemeye geç" : "Kaydet") + "</button></div></div>" };
@@ -1365,6 +1454,8 @@
     if (!bad && (digits.length < 10 || digits.length > 13)) { bad = "tel"; err = "Cep telefonunu alan koduyla yaz (ör. 05xx xxx xx xx)."; }
     if (!bad && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.eposta)) { bad = "eposta"; err = "E-posta adresini kontrol et."; }
     if (!bad && v.pk && !/^\d{5}$/.test(v.pk)) { bad = "pk"; err = "Posta kodu 5 rakam olmalı."; }
+    if (!bad && NATIVE && f.elements.izin && !f.elements.izin.checked) { bad = "izin"; err = "Ödeme adımlarını senin yerine doldurabilmemiz için izin kutusunu işaretle."; }
+    if (NATIVE && f.elements.izin && f.elements.izin.checked) v.izin = 1;
     const box = document.getElementById("addr-err");
     if (bad) { box.textContent = err; box.hidden = false; try { f.elements[bad].focus(); } catch (e) {} return; }
     addr = v; save("ir-addr", addr); toast("Bilgilerin kaydedildi");

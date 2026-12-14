@@ -824,3 +824,7 @@ body.sheet-open{overflow:hidden}
 .fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--ink)}
 .fld-err{grid-column:1 / -1;margin:0;padding:10px 12px;border-radius:10px;background:var(--red-soft);color:var(--red);font-size:14px;font-weight:600}
 .addr-form .note{grid-column:1 / -1}
+
+/* v49: üyelik formunda izin kutusu */
+.fld-chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:14px;line-height:1.4}
+.fld-chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent,#d6143f)}

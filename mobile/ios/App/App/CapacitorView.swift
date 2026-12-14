@@ -47,10 +47,11 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
         let title = call.getString("title") ?? host
         let fill = call.getString("fill") ?? ""
         let prep = call.getString("prep") ?? ""
+        let checkoutScript = call.getString("checkoutScript") ?? ""
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let top = self.bridge?.viewController else { call.reject("Ekran açılamadı"); return }
             if self.shown != nil { call.reject("Mağaza ekranı zaten açık"); return }
-            let vc = StoreCartViewController(startURL: startURL, checkoutURL: checkoutURL, host: host, storeTitle: title, cartScript: cart, fillScript: fill, prepScript: prep)
+            let vc = StoreCartViewController(startURL: startURL, checkoutURL: checkoutURL, host: host, storeTitle: title, cartScript: cart, fillScript: fill, prepScript: prep, checkoutScript: checkoutScript)
             vc.onEvent = { [weak self] name, data in self?.notifyListeners(name, data: data) }
             vc.modalPresentationStyle = .fullScreen
             self.shown = vc
@@ -74,6 +75,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private let cartScript: String
     private let fillScript: String
     private let prepScript: String
+    private let checkoutScript: String
+    private var stopCode = ""
+    private var stepsDone = false
     private var web: WKWebView!
     private let status = UILabel()
     private let spinner = UIActivityIndicatorView(style: .medium)
@@ -84,7 +88,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private var closed = false
     var onEvent: ((String, [String: Any]) -> Void)?
 
-    init(startURL: URL, checkoutURL: URL, host: String, storeTitle: String, cartScript: String, fillScript: String, prepScript: String) {
+    init(startURL: URL, checkoutURL: URL, host: String, storeTitle: String, cartScript: String, fillScript: String, prepScript: String, checkoutScript: String) {
         self.startURL = startURL
         self.checkoutURL = checkoutURL
         self.host = host
@@ -92,6 +96,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         self.cartScript = cartScript
         self.fillScript = fillScript
         self.prepScript = prepScript
+        self.checkoutScript = checkoutScript
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -235,9 +240,8 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             }
             self.onEvent?("cart", ["json": json])
             if added > 0 {
-                self.phase = 2
-                self.say("\(total) üründen \(added) tanesi sepete eklendi. Ödeme sayfası açılıyor…", busy: true)
-                self.web.load(URLRequest(url: self.checkoutURL))
+                self.say("\(total) üründen \(added) tanesi sepete eklendi. Bilgilerin mağazaya giriliyor…", busy: true)
+                self.runCheckout()
             } else {
                 self.phase = 3
                 self.uncover()
@@ -246,12 +250,58 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         }
     }
 
+    // Üyeliksiz giriş, adres ve kargo adımları mağazanın kendi adresleri üzerinden tamamlanır; sonra ödeme sayfası açılır.
+    private func runCheckout() {
+        let goCheckout = { [weak self] in
+            guard let self = self, !self.closed else { return }
+            self.phase = 2
+            self.web.load(URLRequest(url: self.checkoutURL))
+        }
+        if checkoutScript.isEmpty { goCheckout(); return }
+        web.callAsyncJavaScript(checkoutScript, arguments: [:], in: nil, in: .page) { [weak self] result in
+            guard let self = self, !self.closed else { return }
+            var json = ""
+            if case .success(let value) = result, let s = value as? String { json = s }
+            if let data = json.data(using: .utf8), let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                self.stepsDone = (obj["done"] as? Bool) == true
+                self.stopCode = (obj["stop"] as? String) ?? ""
+            } else {
+                self.stopCode = "err"
+            }
+            print("DIPBU-CHECKOUT \(json)")
+            self.onEvent?("checkout", ["json": json])
+            goCheckout()
+        }
+    }
+
+    private func stopText() -> String {
+        switch stopCode {
+        case "guest": return "Mağaza e-posta ya da telefonu kabul etmedi"
+        case "noguest": return "Bu mağaza üyeliksiz alışverişe izin vermiyor"
+        case "city": return "İl mağazanın listesinde bulunamadı"
+        case "town": return "İlçe mağazanın listesinde bulunamadı"
+        case "dist": return "Mahalle mağazanın listesinde bulunamadı"
+        case "addr": return "Mağaza adresi kaydetmedi"
+        case "addrsel": return "Mağaza adres seçimini kabul etmedi"
+        case "ship": return "Kargo seçilemedi"
+        case "delivery": return "Teslimat türü seçilemedi"
+        case "tel": return "Telefon numarası eksik"
+        default: return "Bir adım tamamlanamadı"
+        }
+    }
+
     private func runFill() {
         if fillScript.isEmpty {
             say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende.")
             return
         }
-        say("Ürünler sepette. Kayıtlı bilgilerin boş alanlara yazılır; kontrol et. Sözleşme onayı ve ödeme sende.")
+        if stepsDone {
+            say("Adres ve kargo girildi. Kontrol et ve ödemeni yap.")
+        } else if !checkoutScript.isEmpty {
+            say("\(stopText()). Buradan sen devam et; boş alanlara bilgilerin yazılır.")
+        } else {
+            say("Ürünler sepette. Kayıtlı bilgilerin boş alanlara yazılır; kontrol et. Onay ve ödeme sende.")
+        }
         web.evaluateJavaScript(fillScript, completionHandler: nil)
     }
 
