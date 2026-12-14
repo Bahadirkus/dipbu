@@ -1,20 +1,20 @@
 {
- "at": "2026-12-14T14:35:38.983Z",
+ "at": "2026-12-14T21:41:13.052Z",
  "stores": [
   {
    "store": "colins",
    "ok": false,
-   "items": 15434,
-   "products": 5434,
+   "items": 15622,
+   "products": 5474,
    "rows": 0,
    "secs": 1
   },
   {
    "store": "sportive",
    "ok": true,
-   "items": 20798,
-   "products": 4185,
-   "rows": 825,
+   "items": 20903,
+   "products": 4192,
+   "rows": 827,
    "secs": 1
   },
   {
@@ -28,88 +28,88 @@
   {
    "store": "puma",
    "ok": true,
-   "items": 14536,
-   "products": 3219,
-   "rows": 446,
+   "items": 14415,
+   "products": 3202,
+   "rows": 444,
    "secs": 1
   },
   {
    "store": "sporthink",
    "ok": true,
-   "items": 36009,
-   "products": 8559,
+   "items": 36353,
+   "products": 8629,
    "rows": 900,
    "secs": 1
   },
   {
    "store": "hatemoglu",
    "ok": true,
-   "items": 8093,
-   "products": 3341,
+   "items": 8058,
+   "products": 3334,
    "rows": 289,
    "secs": 0
   },
   {
    "store": "hotic",
    "ok": true,
-   "items": 5943,
-   "products": 5943,
-   "rows": 29,
+   "items": 5944,
+   "products": 5944,
+   "rows": 26,
    "secs": 0
   },
   {
    "store": "koton",
    "ok": true,
-   "items": 68574,
-   "products": 22886,
-   "rows": 1,
+   "items": 68969,
+   "products": 22996,
+   "rows": 2,
    "secs": 3
   },
   {
    "store": "ayakkabidunyasi",
    "ok": false,
-   "items": 7806,
-   "products": 5927,
+   "items": 7808,
+   "products": 5929,
    "rows": 0,
    "secs": 1
   },
   {
    "store": "dagi",
    "ok": true,
-   "items": 16062,
-   "products": 3551,
-   "rows": 894,
+   "items": 16444,
+   "products": 3647,
+   "rows": 900,
    "secs": 1
   },
   {
    "store": "jeanslab",
    "ok": true,
-   "items": 4562,
-   "products": 4562,
+   "items": 4550,
+   "products": 4550,
    "rows": 900,
    "secs": 0
   },
   {
    "store": "gap",
    "ok": true,
-   "items": 36031,
-   "products": 4879,
+   "items": 35869,
+   "products": 4855,
    "rows": 900,
    "secs": 1
   },
   {
    "store": "ms",
    "ok": true,
-   "items": 39061,
-   "products": 7019,
+   "items": 38938,
+   "products": 7001,
    "rows": 900,
    "secs": 1
   },
   {
    "store": "saatsaat",
    "ok": false,
-   "items": 25802,
-   "products": 25802,
+   "items": 25805,
+   "products": 25805,
    "rows": 0,
    "secs": 1
   }
