@@ -15,6 +15,7 @@ global.window = {}; global.document = { querySelectorAll: () => [] }; global.loc
 require(path.join(ROOT, "tools", "collect.js"));
 const catOf = global.window.__dipbuCat;
 
+let H = { v: 1, seen: {}, p: {} };   // fiyat geçmişi (hYukle ile doldurulur)
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const unEnt = t => { for (let i = 0; i < 3 && /&[#a-z0-9]+;/i.test(t); i++) t = t.replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] !== undefined ? ENT[n.toLowerCase()] : m); return t; };
 const val = v => unEnt(String(v).replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1")).replace(/\s+/g, " ").trim();
@@ -80,54 +81,113 @@ async function readStore(cfg) {
     rows.push({ d: true, n, now, old, p, gr, u: g.u, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
       sza: [...new Set(g.v.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))] });
   }
-  // İndirimi en yüksek ürünler önce; kategori başına ve mağaza başına üst sınır
-  const pct = r => r.old > r.now ? 1 - r.now / r.old : 0, perCat = {}, out = [];
-  rows.filter(r => pct(r) >= 0.3).sort((a, z) => pct(z) - pct(a)).forEach(r => { if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) out.push(r); });
-  return { items, groups: groups.size, rows: out, prices };
+  /* ---- Gerçek indirim ölçümü
+     Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den
+     beri uyguladığı kuraldır: indirimden önceki fiyat = indirim başlamadan önceki 30 gün içinde uygulanan EN DÜŞÜK fiyat.
+     Bu yüzden önce bugünün fiyatları geçmişe yazılır, sonra her ürün kendi geçmişine göre ölçülür. */
+  hEkle(H, cfg.store, prices, gun);
+  const sayac = { gercek: 0, sahte: 0, yeni: 0 };
+  for (const r of rows) {
+    const o = hOlcu(H, cfg.store, r.u, gun, r.now); if (!o) continue;
+    r.tk = o.takip; r.dip = o.dip; r.sbt = o.sabit; if (o.zam30) r.zam = 1;
+    if (o.ref30 > 0) r.r30 = o.ref30;
+  }
+  const magPct = r => r.old > r.now ? 1 - r.now / r.old : 0;
+  const gercekPct = r => r.r30 > 0 ? (r.r30 > r.now ? 1 - r.now / r.r30 : 0) : null;
+  const secilir = r => {
+    const g = gercekPct(r);
+    if (g !== null) return g >= 0.15 || (r.dip >= r.now && g > 0);   // kendi ölçümümüzde gerçek düşüş
+    return magPct(r) >= 0.3;                                         // geçmiş birikmemişse mağazanın yazdığı indirim
+  };
+  const puan = r => {
+    const g = gercekPct(r), p = g === null ? magPct(r) : g;
+    let s = 50 * Math.min(p, 0.7) / 0.7;                             // gerçek düşüşün derinliği
+    if (r.dip >= r.now) s += 12; else if (r.dip > 0 && r.now <= r.dip * 1.02) s += 6;   // gördüğümüz en düşük fiyat
+    if (r.sbt >= 0 && r.sbt <= 3 && r.tk >= 3) s += 12;              // fiyat yeni düştü
+    s += 10 * Math.min(1, Math.log10(1 + Math.max(0, (r.r30 || r.old) - r.now)) / Math.log10(5001));   // TL olarak tasarruf
+    s += 6 * Math.min(1, (r.sz || []).length / 5);                   // stokta beden çeşidi
+    s += r.tk >= 30 ? 10 : r.tk >= 14 ? 6 : r.tk >= 7 ? 3 : 0;       // ölçüm ne kadar uzunsa o kadar güvenilir
+    if (r.zam) s -= 15;                                              // son 30 günde zam gördük
+    if (r.sbt >= 45) s -= 8;                                         // aylardır aynı fiyat: indirim değil
+    return Math.max(0, Math.round(s));
+  };
+  const perCat = {}, out = [];
+  rows.forEach(r => { r.pz = puan(r); const g = gercekPct(r); if (g === null) sayac.yeni++; else if (g > 0) sayac.gercek++; else sayac.sahte++; });
+  rows.filter(secilir).sort((a, z) => z.pz - a.pz).forEach(r => { if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) out.push(r); });
+  return { items, groups: groups.size, rows: out, prices, sayac };
 }
 
 /* Fiyat geçmişi (HISTORY_FILE): mağaza → ürün adresi → [[gün, fiyat], ...]; gün = 2026-12-01'den beri geçen gün.
-   Yalnızca fiyat değişince yeni kayıt eklenir. 180 günden eski kayıtlar silinir (en son kayıt kalır); 60 gündür görülmeyen ürün çıkarılır.
+   Yalnızca fiyat değişince yeni kayıt eklenir; iki kayıt arasında fiyat sabit kabul edilir (basamak eğrisi).
+   180 günden eski kayıtlar silinir (en son kayıt kalır); 60 gündür görülmeyen ürün çıkarılır.
    Dosya depoda değil, "fiyat-gecmisi" dalında tek commit olarak durur (workflow her seferinde üzerine yazar). */
-const allPrices = {};
-function history(file, today) {
-  const D0 = Date.UTC(2026, 11, 1), day = Math.floor((Date.now() + 3 * 3600e3 - D0) / 864e5);
+const D0 = Date.UTC(2026, 11, 1);
+const gun = Math.floor((Date.now() + 3 * 3600e3 - D0) / 864e5);
+function hYukle(file) {
   let H = {}; try { H = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) {}
-  const H2 = H.v === 1 ? H : { v: 1, seen: {}, p: {} };
-  let added = 0;
-  for (const [s, ps] of Object.entries(today)) {
-    const P = H2.p[s] = H2.p[s] || {}, S = H2.seen[s] = H2.seen[s] || {};
-    for (const [u, price] of Object.entries(ps)) {
-      const a = P[u] = P[u] || [];
-      if (!a.length || a[a.length - 1][1] !== price) { if (a.length && a[a.length - 1][0] === day) a.pop(); a.push([day, price]); added++; }
-      S[u] = day;
+  return H && H.v === 1 ? H : { v: 1, seen: {}, p: {} };
+}
+function hEkle(H, store, prices, day) {
+  const P = H.p[store] = H.p[store] || {}, S = H.seen[store] = H.seen[store] || {};
+  let yeni = 0;
+  for (const [u, price] of Object.entries(prices)) {
+    if (!(price > 0)) continue;
+    const a = P[u] = P[u] || [];
+    if (!a.length || a[a.length - 1][1] !== price) { if (a.length && a[a.length - 1][0] === day) a.pop(); a.push([day, price]); yeni++; }
+    S[u] = day;
+  }
+  return yeni;
+}
+/* Ürünün kendi geçmişinden çıkan ölçüler (bugünün ölçümü hariç tutulur):
+     takip kaç gündür ölçüyoruz · ref30 son 30 günde uygulanan en düşük fiyat · dip gördüğümüz en düşük
+     sabit bugünkü fiyat kaç gündür değişmedi · zam30 son 30 günde fiyat yükseldi mi */
+function hOlcu(H, store, u, day, simdi) {
+  const a = (H.p[store] || {})[u]; if (!a || !a.length) return null;
+  const son = Math.min(day, ((H.seen[store] || {})[u]) || day);
+  const seg = [];
+  for (let i = 0; i < a.length; i++) {
+    const bas = a[i][0], bit = i + 1 < a.length ? a[i + 1][0] : son + 1;
+    if (bas < day) seg.push([bas, Math.min(bit, day), a[i][1]]);
+  }
+  const o = { takip: day - a[0][0], n: a.length, dip: Math.min(simdi, ...a.map(x => x[1])) };
+  if (seg.length) {
+    const p30 = seg.filter(x => x[1] > day - 30);
+    if (p30.length) {
+      o.ref30 = Math.min(...p30.map(x => x[2]));
+      let enDusuk = Infinity; for (const x of p30) { if (x[2] > enDusuk) o.zam30 = true; enDusuk = Math.min(enDusuk, x[2]); }
     }
   }
-  for (const s of Object.keys(H2.p)) for (const u of Object.keys(H2.p[s])) {
-    if (day - (H2.seen[s] || {})[u] > 60) { delete H2.p[s][u]; delete H2.seen[s][u]; continue; }
-    const a = H2.p[s][u]; while (a.length > 1 && a[1][0] <= day - 180) a.shift();
+  const sonK = a[a.length - 1];
+  o.sabit = sonK[1] === simdi ? day - sonK[0] : 0;
+  return o;
+}
+function hYaz(file, H, day) {
+  for (const s of Object.keys(H.p)) for (const u of Object.keys(H.p[s])) {
+    if (day - ((H.seen[s] || {})[u] || 0) > 60) { delete H.p[s][u]; if (H.seen[s]) delete H.seen[s][u]; continue; }
+    const a = H.p[s][u]; while (a.length > 1 && a[1][0] <= day - 180) a.shift();
   }
-  H2.at = new Date().toISOString();
+  H.at = new Date().toISOString();
   fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(H2));
-  console.log("fiyat geçmişi: " + Object.values(H2.p).reduce((n, P) => n + Object.keys(P).length, 0) + " ürün, bugün " + added + " yeni kayıt");
+  fs.writeFileSync(file, JSON.stringify(H));
+  console.log("fiyat geçmişi: " + Object.values(H.p).reduce((n, P) => n + Object.keys(P).length, 0) + " ürün, " + gun + ". gün");
 }
 
 (async () => {
   if (!/^https:\/\/feed\.reklamaction\.com\/\d+\/[0-9a-f]+\/$/.test(BASE)) { console.error("FEED_BASE tanımlı değil ya da biçimi yanlış (GitHub → Settings → Secrets → FEED_BASE)."); process.exit(1); }
   const stores = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8"));
   const raw = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-feed-")), report = { at: new Date().toISOString(), stores: [] };
+  const HF = process.env.HISTORY_FILE || path.join(os.tmpdir(), "dipbu-history.json");
+  H = hYukle(HF);
   for (const cfg of stores) {
     const t0 = Date.now(); let r;
     try { r = await readStore(cfg); } catch (e) { r = { error: String(e.message || e) }; }
     const ok = !r.error && r.rows.length >= MIN_ROWS;
-    if (!r.error) allPrices[cfg.store] = r.prices;
-    report.stores.push({ store: cfg.store, ok, items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, secs: Math.round((Date.now() - t0) / 1000), error: r.error });
-    console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, %30+ indirimli " + r.rows.length)));
+    report.stores.push({ store: cfg.store, ok, items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, secs: Math.round((Date.now() - t0) / 1000), error: r.error });
+    console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", indirim değil " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : ""))));
     if (ok) fs.writeFileSync(path.join(raw, cfg.store + ".json"), JSON.stringify({ store: cfg.store, type: "feed", origin: new URL(r.rows[0].u).origin, at: report.at, lists: [cfg.slug], thumb: "", n: r.rows.length, rows: r.rows }));
   }
   report.okStores = report.stores.filter(s => s.ok).length;
-  if (process.env.HISTORY_FILE) history(process.env.HISTORY_FILE, allPrices);
+  hYaz(HF, H, gun);
   fs.writeFileSync(path.join(__dirname, "last-run.json"), JSON.stringify(report, null, 1));
   if (!report.okStores) { console.error("Hiçbir feed okunamadı; dosyalar değiştirilmedi."); process.exit(1); }
   console.log(execFileSync("node", [path.join(ROOT, "tools", "build-products.js"), raw], { encoding: "utf8" }));

@@ -851,3 +851,12 @@ p.cfree{margin:4px 0 10px;padding:10px 14px;border-radius:12px;font-size:14px;li
 p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);color:#1a7f37}
 .cship-src{margin:6px 0 0;font-size:11px;line-height:1.45;color:var(--muted);opacity:.75}
 @supports not (color: color-mix(in srgb,red 10%,transparent)){a.cfree{background:#fdeef1;border-color:#f3c2cd}}
+
+/* ===== Fiyat takibi: Dipbu'nun kendi ölçümüne dayanan rozet ve kutu (v57) ===== */
+.pver{position:absolute;left:8px;top:8px;z-index:1;padding:5px 8px 4px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-family:var(--display);font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
+.pver.dip{background:var(--ok);color:#fff}
+.it-track{margin:18px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--fog)}
+.it-track h3{margin:0 0 8px;font-family:var(--display);font-size:14px;font-weight:700}
+.it-track ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:13.5px;line-height:1.55}
+.it-track li+li{margin-top:3px}
+.it-track b{color:var(--ink);font-weight:650}
