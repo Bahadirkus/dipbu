@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T22:22:57.873Z",
+ "at": "2026-12-14T22:36:26.730Z",
  "stores": [
   {
    "store": "colins",
@@ -12,7 +12,7 @@
     "sahte": 0,
     "yeni": 5455
    },
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "sportive",
@@ -77,7 +77,7 @@
     "sahte": 0,
     "yeni": 1879
    },
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "hotic",
@@ -168,7 +168,7 @@
     "sahte": 0,
     "yeni": 6106
    },
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "saatsaat",
