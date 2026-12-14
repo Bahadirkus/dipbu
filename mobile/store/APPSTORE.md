@@ -5,10 +5,12 @@ açıklamadaki rakamlar güncellenmelidir; sayılar data/products.js içindeki s
 
 | Alan | Değer |
 |---|---|
-| Ad (30) | Dipbu: İndirimli Ürünler |
-| Alt başlık (30) | Giyim indirimleri tek yerde |
+| Ad (30) | Dipbu |
+| Alt başlık (30) | İndirimli ürünler tek listede |
 | Paket kimliği (Bundle ID / applicationId) | app.dipbu |
 | SKU | dipbu-ios-1 |
+| App Store app ID | 6847328441 |
+| Apple Team ID | FATVGSLD8H (Bahadır KUŞ) |
 | Birincil dil | Türkçe |
 | Kategori | Alışveriş · ikincil: Yaşam Tarzı |
 | Fiyat | Ücretsiz, uygulama içi satın alma yok |
