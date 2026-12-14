@@ -650,3 +650,21 @@ window.TACTICS = [
     why:"Turkcell'in sayfasında bu avantaj “tüm indirimlere ek” olarak geçiyor; sitedeki indirimli fiyatların üzerine uygulanıyor.",
     warn:"Alt limit ve son kullanma tarihi Turkcell uygulamasında yazar; Turkcell sayfasında bitiş tarihi açıklanmamış. Başka bir kupon koduyla birlikte kullanılamayabilir." }
 ];
+
+/* ===== Görsel izni ve gizlenen markalar =====
+   IMG_OK: ürün fotoğrafını göstermek için mağazanın İZNİ olan markalar (affiliate ürün feed'i ya da yazılı izin).
+           Listede olmayan markanın ürünleri fotoğrafsız gösterilir (ad, fiyat, beden, mağaza bağlantısı kalır)
+           ve ürün okuması fotoğraf adresi yazmaz. İzin geldikçe buraya  anahtar:true  eklenir.
+   HIDDEN_BRANDS: affiliate programı onaylanana kadar sitede HİÇ görünmeyen markalar
+           (kampanya, ürün, mağaza sayfası, arama). Onay gelince listeden çıkarılır.
+   Bu blok dosyanın sonunda durur: aşağıdaki süzme, veriyi kullanan her yerde (site, uygulama, sayfa üretici) aynı sonucu verir. */
+window.IMG_OK = {
+  // puma: true,          // Admitad · Puma TR (başvuru yapılacak; feed/görsel izni istenecek)
+};
+window.HIDDEN_BRANDS = ["zara", "pullbear", "bershka", "stradivarius", "massimo", "oysho"];   // Inditex: Tradedoubler onayı bekleniyor
+(function () {
+  const W = typeof window !== "undefined" ? window : globalThis, H = new Set(W.HIDDEN_BRANDS || []);
+  H.forEach(k => { delete W.BRANDS[k]; });
+  W.CAMPAIGNS = (W.CAMPAIGNS || []).filter(c => !H.has(c.brand));
+  W.TACTICS = (W.TACTICS || []).filter(t => !H.has(t.brand) && !(t.steps || []).some(s => H.has(s.b)));
+})();

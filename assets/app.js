@@ -10,6 +10,7 @@
   const SITE = Object.assign({ name: "Dipbu", email: "", ga4: "", logos: true, updateEveryDays: 1 }, window.SITE || {});
   const EVERY = Math.min(7, Math.max(1, parseInt(SITE.updateEveryDays, 10) || 1));
   const BRANDS = window.BRANDS || {};
+  const IMG_OK = window.IMG_OK || {};   // ürün fotoğrafı izni olan mağazalar (data/campaigns.js sonu)
   const RAW = window.CAMPAIGNS || [];
   const PRODUCTS = window.PRODUCTS || [];
   const PGROUPS = window.PRODUCT_GROUPS || [];
@@ -417,6 +418,7 @@
         const o = Object.assign({}, x); o.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now; o.pct = Math.round((1 - o.eff / x.old) * 100);
         if (o.sz) { const gr = szGroup(o); o.szt = o.sz.map(v => gr + ":" + v); }
         o.id = pidOf(x.u);
+        if (!IMG_OK[x.s]) delete o.img;   // görsel izni olmayan mağazanın fotoğrafı gösterilmez
         return o;
       })
       .sort((a, b) => b.pct - a.pct || a.eff - b.eff);
@@ -578,7 +580,7 @@
     const P = (window.PDETAIL || {})[x.s], seen = (window.PRODUCT_SEEN || {})[x.s];
     if (!P || !P.items || (P.at && seen && P.at !== seen)) return null;
     const d = P.items[x.u]; if (!d) return null;
-    return { im: Array.isArray(d.im) && d.im.length > 1 ? d.im.map(v => (P.base || "") + v) : null, d: d.d || "", f: d.f || "", o: d.o || "", st: d.st || null };
+    return { im: IMG_OK[x.s] && Array.isArray(d.im) && d.im.length > 1 ? d.im.map(v => (P.base || "") + v) : null, d: d.d || "", f: d.f || "", o: d.o || "", st: d.st || null };
   }
   function loadDetail(s) {
     if (DSTATE[s]) return; DSTATE[s] = "load";

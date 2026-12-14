@@ -11,7 +11,7 @@ if (!RAW || !fs.existsSync(RAW)) { console.error("Kullanım: node tools/build-pr
 global.window = {};
 require(path.join(ROOT, "data", "campaigns.js"));
 require(path.join(ROOT, "data", "products.js"));
-const W = global.window, BRANDS = W.BRANDS;
+const W = global.window, BRANDS = W.BRANDS, IMG_OK = W.IMG_OK || {};
 const ist = iso => new Date(new Date(iso).getTime() + 3 * 3600e3).toISOString().slice(0, 16);   // İstanbul saati
 
 // Mağazanın varsayılan cinsiyeti (ürün verisinde yazmıyorsa); boşsa ve veride de yoksa ürün alınmaz
@@ -135,7 +135,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
     const th = THUMB[s] !== undefined ? THUMB[s] : d.thumb;
     const img = thumbed(r.img || "", d.type, th);
     const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? r.br : "") || BRANDS[s].name, n: String(r.n).replace(/\s+/g, " ").trim(), now, old, p: r.p, g, seen, u };
-    if (img) e.img = img;
+    if (img && IMG_OK[s]) e.img = img;   // görsel izni olmayan mağazanın fotoğraf adresi yazılmaz (data/campaigns.js · IMG_OK)
     // v: beden → mağazadaki varyant numarası (yalnızca bağlantıyla sepete eklemeye izin veren mağazalarda)
     if (r.vid && d.type === "shopify") { const v = {}; Object.entries(r.vid).forEach(([k, id]) => { const n = k === "" ? "" : normSize(k); if ((n || k === "") && /^\d+$/.test(String(id)) && (k === "" || (sz || []).includes(n))) v[n] = String(id); }); if (Object.keys(v).length) e.v = v; }
     const bp = num(r.bp);
@@ -144,7 +144,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
     // Detay: fotoğraflar (ilk sıra listedeki fotoğraf), açıklama alıntısı, kumaş, üretim yeri, beden başına stok adedi
     const det = {};
     const ims = [...new Set([img].concat((r.ims || []).map(x => thumbed(x, d.type, th))).filter(Boolean))].slice(0, 6);
-    if (ims.length > 1) det.im = ims;
+    if (ims.length > 1 && IMG_OK[s]) det.im = ims;
     const ds = r.ds ? descOf(r.ds, e.n) : "", fb = r.fb ? fabOf(r.fb) : "", og = r.og ? madeOf(r.og) : "";
     if (ds) det.d = ds; if (fb) det.f = fb; if (og) det.o = og;
     if (r.stk) {
@@ -171,7 +171,7 @@ const seenAt = ats.length ? ist(ats.sort()[0]) : (W.PRODUCTS_SEEN_AT || "");
 const upd = all.map(x => x.seen).sort().pop();
 const j = v => JSON.stringify(v);
 const line = x => "  { s:" + j(x.s) + ", b:" + j(x.b) + ", n:" + j(x.n) + ", now:" + x.now + ", old:" + x.old + ", p:" + j(x.p) + ", g:" + j(x.g) + ", seen:" + j(x.seen) + ", u:" + j(x.u) +
-  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img ? ", img:" + j(x.img) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.q ? ", q:" + x.q : "") + (x.age ? ", age:" + j(x.age) : "") + (x.aff ? ", aff:" + j(x.aff) : "") + " }";
+  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img && IMG_OK[x.s] ? ", img:" + j(x.img) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.q ? ", q:" + x.q : "") + (x.age ? ", age:" + j(x.age) : "") + (x.aff ? ", aff:" + j(x.aff) : "") + " }";
 const txt = `/* Dipbu — "Dipbu'da buldum" ürün listesi (en yüksek indirimli ürünler)
    Bu dosya tools/build-products.js tarafından yazılır; elle düzenlenmez.
    - Yalnızca mağazanın kendi sitesinde GÖRÜLEN ürün, fiyat, bağlantı ve stoktaki bedenler yazılır; uydurma yok.
@@ -217,6 +217,6 @@ Object.entries(DETAIL).forEach(([s, items]) => {
   console.log("detay " + s + ": " + rows.length + " ürün, " + Object.values(items).filter(x => x.im).length + " çok fotoğraflı, " + Object.values(items).filter(x => x.d).length + " açıklamalı, " + Object.values(items).filter(x => x.f).length + " kumaşlı, " + Object.values(items).filter(x => x.st).length + " stok adetli · " + Math.round(out.length / 1024) + " KB");
 });
 const per = {}; all.forEach(x => { per[x.p] = (per[x.p] || 0) + 1; });
-console.log(stats.join("\n")); console.log("TOPLAM " + all.length + " ürün, " + all.filter(x => x.sz).length + " bedenli, " + all.filter(x => x.bp).length + " sepet fiyatlı, " + all.filter(x => x.img).length + " görselli, " + new Set(all.map(x => x.s)).size + " mağaza · " + Math.round(txt.length / 1024) + " KB");
+console.log(stats.join("\n")); console.log("TOPLAM " + all.length + " ürün, " + all.filter(x => x.sz).length + " bedenli, " + all.filter(x => x.bp).length + " sepet fiyatlı, " + all.filter(x => x.img && IMG_OK[x.s]).length + " görselli, " + new Set(all.map(x => x.s)).size + " mağaza · " + Math.round(txt.length / 1024) + " KB");
 console.log("kategori: " + Object.entries(per).sort((a, b) => b[1] - a[1]).map(x => x[0] + " " + x[1]).join(", "));
 const gg = {}; all.forEach(x => x.g.forEach(g => { gg[g] = (gg[g] || 0) + 1; })); console.log("cinsiyet: " + JSON.stringify(gg) + " · yaş bilgili: " + all.filter(x => x.age).length);
