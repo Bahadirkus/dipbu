@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T21:41:13.052Z",
+ "at": "2026-12-14T22:04:10.631Z",
  "stores": [
   {
    "store": "colins",
@@ -7,6 +7,11 @@
    "items": 15622,
    "products": 5474,
    "rows": 0,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 5455
+   },
    "secs": 1
   },
   {
@@ -15,6 +20,11 @@
    "items": 20903,
    "products": 4192,
    "rows": 827,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 3945
+   },
    "secs": 1
   },
   {
@@ -23,6 +33,11 @@
    "items": 1458,
    "products": 1458,
    "rows": 595,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 1431
+   },
    "secs": 0
   },
   {
@@ -31,6 +46,11 @@
    "items": 14415,
    "products": 3202,
    "rows": 444,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 3031
+   },
    "secs": 1
   },
   {
@@ -39,7 +59,12 @@
    "items": 36353,
    "products": 8629,
    "rows": 900,
-   "secs": 1
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 8260
+   },
+   "secs": 2
   },
   {
    "store": "hatemoglu",
@@ -47,6 +72,11 @@
    "items": 8058,
    "products": 3334,
    "rows": 289,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 1879
+   },
    "secs": 0
   },
   {
@@ -55,6 +85,11 @@
    "items": 5944,
    "products": 5944,
    "rows": 26,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 2406
+   },
    "secs": 0
   },
   {
@@ -63,6 +98,11 @@
    "items": 68969,
    "products": 22996,
    "rows": 2,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 21943
+   },
    "secs": 3
   },
   {
@@ -71,6 +111,11 @@
    "items": 7808,
    "products": 5929,
    "rows": 0,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 5527
+   },
    "secs": 1
   },
   {
@@ -79,6 +124,11 @@
    "items": 16444,
    "products": 3647,
    "rows": 900,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 3510
+   },
    "secs": 1
   },
   {
@@ -87,6 +137,11 @@
    "items": 4550,
    "products": 4550,
    "rows": 900,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 4401
+   },
    "secs": 0
   },
   {
@@ -95,6 +150,11 @@
    "items": 35869,
    "products": 4855,
    "rows": 900,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 4728
+   },
    "secs": 1
   },
   {
@@ -103,6 +163,11 @@
    "items": 38938,
    "products": 7001,
    "rows": 900,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 6106
+   },
    "secs": 1
   },
   {
@@ -111,6 +176,11 @@
    "items": 25805,
    "products": 25805,
    "rows": 0,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 12757
+   },
    "secs": 1
   }
  ],
