@@ -449,6 +449,51 @@
   const findAttrs = x => 'href="' + itemHref(x) + '" data-pu="' + esc(x.u) + '"';          // Dipbu'daki ürün detayı
   const storeAttrs = x => 'href="' + esc(x.aff || x.u) + '" target="_blank" rel="' + relOut(x.aff) + '" data-out="' + x.s + '" data-ck="urun"';   // mağazadaki ürün sayfası
   const viaTxt = x => norm(x.b) === norm(BRANDS[x.s].name) ? "" : '<span class="via">' + esc(BRANDS[x.s].name) + "</span>";
+  /* ===== Mağaza kataloğu =====
+     Dipbu sekmesi yalnızca ölçümle doğrulanmış dip fiyatları gösterir. Mağazanın stoktaki BÜTÜN ürünleri
+     data/katalog/<mağaza>-<kategori>.js dosyalarındadır; bu dosyalar yalnızca gerektiğinde yüklenir
+     (mağaza sayfasındaki "Tüm ürünler", kategori sayfası ve sepette eşiğe ulaşmak için ürün eklerken). */
+  const KS = {}, KBYID = {};
+  let katSnap = load("ir-katsnap", {});   // sepete eklenen katalog ürünlerinin küçük kopyası (dosya yüklü olmasa da sepet çalışsın)
+  const katKey = () => String(window.PRODUCTS_SEEN_AT || "").replace(/\D/g, "") || "1";
+  function katLoad(name) {
+    if (KS[name]) return KS[name] === "ok";
+    KS[name] = "load";
+    const el = document.createElement("script");
+    el.src = (NATIVE ? "https://dipbu.app/" : "") + "data/katalog/" + name + ".js?v=" + katKey();
+    el.onload = () => { KS[name] = "ok"; soft(); };
+    el.onerror = () => { KS[name] = "bad"; soft(); };
+    document.body.appendChild(el);
+    return false;
+  }
+  const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, at: {} }; };
+  const katCats = s2 => Object.entries((katIndex().m || {})[s2] || {}).filter(x => PMAP[x[0]]).sort((a, b) => b[1] - a[1]);
+  const katTotal = s2 => katCats(s2).reduce((n, x) => n + x[1], 0);
+  const KATG = { k: "kadin", e: "erkek", c: "cocuk" };
+  function katRows(s2, p) {
+    const d = (window.KATALOG || {})[s2 + "|" + p]; if (!d) return [];
+    if (!d._x) d._x = d.r.map(a => {
+      const u = d.ub + a[3];
+      const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], old: a[2] || a[1], p,
+        g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean), u, img: a[4] && IMG_OK[s2] ? d.ib + a[4] : "",
+        sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1 };
+      x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
+      x.id = pidOf(u);
+      if (x.sz.length) { const gr = szGroup(x); x.szt = x.sz.map(v => gr + ":" + v); }
+      KBYID[x.id] = x;
+      return x;
+    });
+    return d._x;
+  }
+  // Sepete eklenen katalog ürününün küçük kopyası saklanır: dosya yüklenmemişken de sepette görünsün
+  function katNot(x) {
+    if (!x || !x.kat) return;
+    katSnap[x.u] = { s: x.s, b: x.b, n: x.n, now: x.now, old: x.old, p: x.p, g: x.g, img: x.img || "", sz: x.sz || [], aff: x.aff || "", seen: x.seen, kat: 1 };
+    const ks = Object.keys(katSnap); if (ks.length > 120) delete katSnap[ks[0]];
+    save("ir-katsnap", katSnap);
+  }
+  const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0; x.id = pidOf(u); return x; };
+
   /* Fiyat takibi kutusu: yalnızca Dipbu'nun kendi ölçümleri yazılır, mağazanın iddiası değil. */
   function takipKutu(x) {
     if (!(x.tk >= 0)) return "";
@@ -464,11 +509,11 @@
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
     return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-      '<span class="pct fig">' + fig("%" + x.pct) + '</span>' + (x.dipmi ? '<span class="pver dip">Dip fiyat</span>' : x.ger ? '<span class="pver">Düşüş doğrulandı</span>' : "") + (x.q ? '<span class="plow">Son ' + x.q + " adet</span>" : "") +
+      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + (x.dipmi ? '<span class="pver dip">Dip fiyat</span>' : x.ger ? '<span class="pver">Düşüş doğrulandı</span>' : "") + (x.q ? '<span class="plow">Son ' + x.q + " adet</span>" : "") +
       '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + '</button></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
         ? '<span class="p-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
-        : '<span class="p-price"><s>' + tlx(x.ref || x.old) + "</s> <b>" + tlx(x.eff) + "</b></span>") + szRow(x, selSize) + "</a>";
+        : '<span class="p-price">' + ((x.ref || x.old) > x.eff ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + "<b>" + tlx(x.eff) + "</b></span>") + szRow(x, selSize) + "</a>";
   }
   // Mağazada stokta görülen bedenler; seçili bedenler koyu ve önde gösterilir
   function szRow(x, sels) {
@@ -615,7 +660,7 @@
     document.body.appendChild(el);
   }
   function scrItem(id) {
-    findsRaw(); const x = FBYID[id];
+    findsRaw(); const x = FBYID[id] || KBYID[id] || null;
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir. Liste günde 4 kez mağazaların sitesinden yeniden okunur.", "#/dipbu", "İndirimli ürünlere dön") };
     loadDetail(x.s);
     const D = detailOf(x) || {}, st = D.st || {};
@@ -686,10 +731,12 @@
   const cartSave = () => save("ir-cart", cart);
   function cartRows() {      // sepetteki her satır güncel veriyle eşleştirilir; ürün ya da beden artık stokta görünmüyorsa ok=false
     const by = {}; findsRaw().forEach(x => { by[x.u] = x; });
-    return cart.map(c => { const x = by[c.u]; return { c, x, ok: !!x && (c.sz ? (x.sz || []).includes(c.sz) : !(x.sz && x.sz.length)) }; });
+    Object.keys(KBYID).forEach(id => { const x = KBYID[id]; if (!by[x.u]) by[x.u] = x; });
+    return cart.map(c => { const x = by[c.u] || katSnapRow(c.u); return { c, x, ok: !!x && (c.sz ? (x.sz || []).includes(c.sz) : !(x.sz && x.sz.length)) }; });
   }
   function cartPut(u, sz) {
     sz = sz || "";
+    const kx = Object.values(KBYID).find(x => x.u === u); if (kx) katNot(kx);
     if (!cart.some(c => c.u === u && (c.sz || "") === sz)) { cart.push(sz ? { u, sz } : { u }); cartSave(); track("add_to_cart", { product: u }); }
   }
   function cartSheet(x) {    // beden seçimi: yalnızca mağazada stokta görülen bedenler
@@ -761,6 +808,7 @@
         const sm = Math.round(sum * 100) / 100, si = okRows.length ? shipInfo(s, sm) : null;
         return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + esc(BRANDS[s].name) + I.chev + '</a><span class="n">' + g.length + " ürün</span></h3>" + g.map(row).join("") +
           (okRows.length ? si.bar +
+            (katTotal(s) ? '<a class="btn block cadd" href="#/marka/' + esc(s) + '?tum=1&ks=ucuz">' + esc(BRANDS[s].name) + " ürünlerinden ekle</a>" : "") +
             '<div class="csum"><span>Ara toplam</span><span>' + tlx(sm) + "</span></div>" +
             '<div class="csum"><span>Kargo</span><span>' + si.kargo + "</span></div>" +
             '<div class="csum tot"><span>Ödenecek toplam</span><b>' + si.toplam + "</b></div>" + si.src +
@@ -1258,8 +1306,13 @@
     FCTX = { base: "#/urun/" + k, store: "", cat: k };
     const L = listing(params, "");
     const camps = specificFor(k).sort(byEnd);
+    // Bu kategoride mağazaların tüm ürünleri (indirimsizler dahil): istenen mağazanın katalog sayfasına götürür
+    const km = Object.entries(katIndex().m || {}).filter(x => x[1][k]).sort((a2, b2) => b2[1][k] - a2[1][k]);
+    const tumu = km.length ? '<section class="section"><h2 class="sec-h">' + esc(p.name) + ' — mağazaların tüm ürünleri</h2><div class="fbar wrap">' +
+      km.map(x => '<a class="chip" href="#/marka/' + x[0] + '?tum=1&u=' + k + '">' + esc(BRANDS[x[0]].name) + ' <span class="n">' + x[1][k].toLocaleString("tr-TR") + "</span></a>").join("") +
+      '</div><p class="note">Dipbu listesinde yalnızca ölçümle doğrulanmış dip fiyatlar vardır. Mağazanın indirimsiz ürünlerini de görmek, sepette kargo eşiğine ulaşmak için buradan girebilirsin.</p></section>' : "";
     return { tab: "kategoriler", html: appbarBack(p.name, "#/kategoriler") +
-      (L.v.total ? L.html : '<p class="count" style="padding-top:18px">Bu kategoride şu an listelenen ürün yok.</p>') +
+      (L.v.total ? L.html : '<p class="count" style="padding-top:18px">Bu kategoride şu an dip fiyatlı ürün yok.</p>') + tumu +
       campNote(esc(p.name) + " kampanyası olan mağazalar", camps, null, !L.v.total) };
   }
 
@@ -1303,18 +1356,47 @@
     if (!v) return "";
     return typeof v === "string" ? v : (gender !== "all" && v[gender]) || "";
   }
+  /* Mağazanın tüm ürünleri: katalog dosyasından, kategori kategori. Dipbu listesinden ayrıdır;
+     burada indirimsiz ürünler de vardır (sepette kargo/kampanya eşiğine ulaşmak için). */
+  const KSORT = [["ucuz", "Önce en ucuz"], ["pahali", "Önce en pahalı"], ["indirim", "Önce en yüksek indirim"]];
+  function katView(k, params) {
+    const cats = katCats(k);
+    if (!window.KATINDEX) return '<p class="count" style="padding-top:18px">Ürünler yükleniyor…</p>';
+    if (!cats.length) return '<p class="count" style="padding-top:18px">Bu mağazanın tüm ürün listesi henüz hazır değil.</p>';
+    const kat = cats.some(c => c[0] === params.u) ? params.u : cats[0][0];
+    const sort = KSORT.some(x => x[0] === params.ks) ? params.ks : "ucuz";
+    const bag = (over) => { const o = Object.assign({ tum: "1", u: kat, ks: sort }, over); return "#/marka/" + k + "?" + Object.keys(o).filter(x => o[x]).map(x => x + "=" + encodeURIComponent(o[x])).join("&"); };
+    const chips = '<div class="fbar wrap">' + cats.map(c => '<a class="chip' + (c[0] === kat ? " on" : "") + '" href="' + bag({ u: c[0], n: 0 }) + '">' + esc(PMAP[c[0]].name) + ' <span class="n">' + c[1].toLocaleString("tr-TR") + "</span></a>").join("") + "</div>";
+    if (!katLoad(k + "-" + kat)) return chips + '<p class="count">' + esc(PMAP[kat].name) + " ürünleri yükleniyor…</p>";
+    let rows = katRows(k, kat).filter(x => genOK({ gen: x.g }));
+    if (sort === "ucuz") rows = rows.slice().sort((a, b2) => a.now - b2.now);
+    if (sort === "pahali") rows = rows.slice().sort((a, b2) => b2.now - a.now);
+    if (sort === "indirim") rows = rows.slice().sort((a, b2) => b2.pct - a.pct || a.now - b2.now);
+    const n = Math.max(60, parseInt(params.n, 10) || 60), show = rows.slice(0, n);
+    return chips +
+      '<div class="fbar"><label class="chip-select"><span class="sr">Sırala</span><select data-ksort data-k="' + esc(k) + '">' + KSORT.map(x => '<option value="' + x[0] + '"' + (sort === x[0] ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select></label>" +
+        '<span class="count">' + rows.length.toLocaleString("tr-TR") + " ürün</span></div>" +
+      (show.length ? '<div class="pgrid">' + show.map(x => findCard(x)).join("") + "</div>" : '<p class="count">Seçili filtrede ürün yok.</p>') +
+      (rows.length > show.length ? '<div class="more-wrap"><a class="btn block" href="' + bag({ n: n + 60 }) + '">Daha fazla göster</a></div>' : "") +
+      '<p class="note">Bu liste mağazanın stoktaki ürünleridir; indirimli olmayanlar da vardır. Fiyatlar ' + esc(seenText(k) || "son okumada") + ' alınmıştır. Dipbu sekmesinde yalnızca ölçümle doğrulanmış dip fiyatlar listelenir.</p>';
+  }
   function scrBrand(k, params) {
     const b = BRANDS[k]; if (!b) return scrNotFound();
     FCTX = { base: "#/marka/" + k, store: k, cat: "" };
-    const L = listing(params, "");
+    const tum = params.tum === "1";
+    const L = tum ? { v: { total: 0 }, html: "" } : listing(params, "");
     const camps = ITEMS.filter(c => c.brand === k && vis(c)).sort(byPct);
     const hidden = ITEMS.filter(c => c.brand === k && genOK(c) && !perkOK(c)).length;
     return { tab: "magaza", html: appbarBack(b.name, "#/magazalar",
         '<button class="icon-btn' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="Favorilere ekle">' + I.star + "</button>") +
       '<div class="store-head">' + logoOpen(k, " lg") + '</span><div><div class="h-nm">' + esc(b.name) + '</div><div class="h-sub">' +
-        (L.v.total ? L.v.total.toLocaleString("tr-TR") + " indirimli ürün" + (seenText(k) ? ", son kontrol " + seenText(k) : "") : "Bu mağazanın ürünleri Dipbu'da listelenmiyor") + "</div></div></div>" +
-      (L.v.total ? L.html : "") +
-      campNote(esc(b.name) + " kampanya ve kuponları", camps, { noLogo: true }, !L.v.total) +
+        (L.v.total ? L.v.total.toLocaleString("tr-TR") + " dip fiyatlı ürün" + (seenText(k) ? ", son kontrol " + seenText(k) : "")
+          : tum ? (katTotal(k) ? katTotal(k).toLocaleString("tr-TR") + " ürün" + (seenText(k) ? ", son kontrol " + seenText(k) : "") : "")
+          : "Bu mağazada şu an doğrulanmış dip fiyat yok") + "</div></div></div>" +
+      '<div class="seg" role="tablist" aria-label="' + esc(b.name) + '"><a class="seg-b' + (tum ? "" : " on") + '" role="tab" aria-selected="' + !tum + '" href="#/marka/' + k + '">Dip fiyatlar</a>' +
+        '<a class="seg-b' + (tum ? " on" : "") + '" role="tab" aria-selected="' + tum + '" href="#/marka/' + k + '?tum=1">Tüm ürünler' + (katTotal(k) ? ' <span class="n">' + katTotal(k).toLocaleString("tr-TR") + "</span>" : "") + "</a></div>" +
+      (tum ? katView(k, params) : (L.v.total ? L.html : "")) +
+      campNote(esc(b.name) + " kampanya ve kuponları", camps, { noLogo: true }, !L.v.total && !tum) +
       (hidden ? '<p class="note">Bu mağazanın ' + hidden + ' kart/üyelik kampanyası daha var. <a href="#/sana-ozel">Kartını seçersen</a> görünür.</p>' : "") +
       '<p class="note"><a href="' + esc(brandUrl(k)) + '" target="_blank" rel="' + relOut(b.aff) + '" data-out="' + k + '">' + esc(b.name) + " sitesine git</a></p>" };
   }
@@ -1983,6 +2065,7 @@
     const t = e.target;
     if (t.matches("[data-gender-select]")) { gender = t.value; save("ir-gender", gender); soft(); }
     if (t.matches("[data-fsort]")) { go(findsLink(fNorm(parse(routeNow()).params), { s: t.value, n: 0 })); return; }
+    if (t.matches("[data-ksort]")) { const P = parse(routeNow()).params; go("#/marka/" + t.dataset.k + "?tum=1&u=" + encodeURIComponent(P.u || "") + "&ks=" + t.value); return; }
     if (t.matches("[data-sort-select]")) {
       const { params } = parse(routeNow()); params.s = t.value;
       history.replaceState(null, "", urlOf("#/kampanyalar?" + new URLSearchParams(params).toString())); stack[stack.length - 1] = routeNow(); current = routeNow(); soft();

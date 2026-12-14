@@ -36,13 +36,14 @@ jobs:
         run: |
           git config user.name "dipbu-bot"
           git config user.email "dipbu-bot@users.noreply.github.com"
-          mkdir -p /tmp/yeni && cp data/products.js tools/feed/last-run.json /tmp/yeni/ && cp -r data/detay /tmp/yeni/detay
+          mkdir -p /tmp/yeni && cp data/products.js tools/feed/last-run.json /tmp/yeni/ && cp -r data/detay /tmp/yeni/detay && cp -r data/katalog /tmp/yeni/katalog
           for deneme in 1 2 3 4; do
             git fetch -q origin main
             git reset -q --hard origin/main
             cp /tmp/yeni/products.js data/products.js
             cp /tmp/yeni/last-run.json tools/feed/last-run.json
             mkdir -p data/detay && cp /tmp/yeni/detay/*.js data/detay/
+            rm -rf data/katalog && mkdir -p data/katalog && cp /tmp/yeni/katalog/*.js data/katalog/
             node tools/validate.js
             node tools/build-pages.js
             git add -A

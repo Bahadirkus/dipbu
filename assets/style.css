@@ -860,3 +860,7 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .it-track ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:13.5px;line-height:1.55}
 .it-track li+li{margin-top:3px}
 .it-track b{color:var(--ink);font-weight:650}
+.fbar.wrap{position:static;flex-wrap:wrap;overflow:visible}
+.btn.cadd{margin:6px 0 2px;background:var(--fog);color:var(--ink);border:1px solid var(--line)}
+.more-wrap{padding:18px 16px 4px}
+.seg .n{opacity:.6;font-weight:600}

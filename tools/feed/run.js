@@ -11,6 +11,8 @@ const fs = require("fs"), os = require("os"), path = require("path"), { execFile
 const ROOT = path.join(__dirname, "..", "..");
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
 const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150;
+// Katalog: mağazanın stoktaki tüm ürünleri (kategori sayfaları, mağaza sayfası ve sepete ek ürün için)
+const CAP_KATALOG = +(process.env.CAP_KATALOG || 2500), CAP_KATALOG_CAT = 600;
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };
 require(path.join(ROOT, "tools", "collect.js"));
 const catOf = global.window.__dipbuCat;
@@ -114,7 +116,13 @@ async function readStore(cfg) {
   const perCat = {}, out = [];
   rows.forEach(r => { r.pz = puan(r); const g = gercekPct(r); if (g === null) sayac.yeni++; else if (g > 0) sayac.gercek++; else sayac.sahte++; });
   rows.filter(secilir).sort((a, z) => z.pz - a.pz).forEach(r => { if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) out.push(r); });
-  return { items, groups: groups.size, rows: out, prices, sayac };
+  /* Katalog: mağazanın stoktaki bütün ürünleri. Dipbu listesi yalnızca dip fiyatları gösterir;
+     kategori ve mağaza sayfalarında kullanıcı mağazanın tüm ürünlerini görebilsin, sepette eşiğe ulaşmak için
+     oradan ürün ekleyebilsin diye ayrı dosyalara yazılır. Sıra: indirim oranı yüksek olan ve ucuz olan önce. */
+  const kPer = {}, kat = [];
+  rows.slice().sort((a, z) => (magPct(z) - magPct(a)) || a.now - z.now)
+    .forEach(r => { if (kat.length < CAP_KATALOG && (kPer[r.p] = (kPer[r.p] || 0) + 1) <= CAP_KATALOG_CAT) kat.push(r); });
+  return { items, groups: groups.size, rows: out, katalog: kat, prices, sayac };
 }
 
 /* Fiyat geçmişi (HISTORY_FILE): mağaza → ürün adresi → [[gün, fiyat], ...]; gün = 2026-12-01'den beri geçen gün.
@@ -184,11 +192,17 @@ function hYaz(file, H, day) {
     const ok = !r.error && r.rows.length >= MIN_ROWS;
     report.stores.push({ store: cfg.store, ok, items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, secs: Math.round((Date.now() - t0) / 1000), error: r.error });
     console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", indirim değil " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : ""))));
-    if (ok) fs.writeFileSync(path.join(raw, cfg.store + ".json"), JSON.stringify({ store: cfg.store, type: "feed", origin: new URL(r.rows[0].u).origin, at: report.at, lists: [cfg.slug], thumb: "", n: r.rows.length, rows: r.rows }));
+    if (ok) {
+      fs.writeFileSync(path.join(raw, cfg.store + ".json"), JSON.stringify({ store: cfg.store, type: "feed", origin: new URL(r.rows[0].u).origin, at: report.at, lists: [cfg.slug], thumb: "", n: r.rows.length, rows: r.rows }));
+      fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: report.at, rows: r.katalog }));
+    } else if (r.katalog && r.katalog.length) {
+      fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: report.at, rows: r.katalog }));
+    }
   }
   report.okStores = report.stores.filter(s => s.ok).length;
   hYaz(HF, H, gun);
   fs.writeFileSync(path.join(__dirname, "last-run.json"), JSON.stringify(report, null, 1));
   if (!report.okStores) { console.error("Hiçbir feed okunamadı; dosyalar değiştirilmedi."); process.exit(1); }
   console.log(execFileSync("node", [path.join(ROOT, "tools", "build-products.js"), raw], { encoding: "utf8" }));
+  console.log(execFileSync("node", [path.join(ROOT, "tools", "build-catalog.js"), raw], { encoding: "utf8" }));
 })();
