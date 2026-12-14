@@ -40,7 +40,8 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
   const kat = {};
   d.rows.forEach(r => {
     if (!(r.now > 0) || !r.u || !r.n || !r.p) return;
-    const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s); if (!g) return;
+    // Katalogda cinsiyeti anlaşılmayan ürün de kalır (ör. saat): hiçbir şey uydurulmaz, cinsiyet alanı boş geçilir
+    const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s) || [];
     (kat[r.p] = kat[r.p] || []).push({
       n: String(r.n).replace(/\s+/g, " ").trim(), now: r.now, old: r.old > r.now ? r.old : 0,
       u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join(""),

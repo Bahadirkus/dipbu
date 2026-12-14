@@ -1171,7 +1171,7 @@
     const dk = deckList(), teaser = dk.length ? '<a class="dkt" href="#/kaydir"><span class="dkt-im">' + dk.slice(0, 3).reverse().map(x => x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "<i></i>").join("") +
       '</span><span class="b-tx"><b>Sırayla keşfet</b><span>Ürünler tek tek gelsin: sağa kaydır beğen, sola geç, aşağı çek sepete at</span></span>' + I.chev + "</a>" : "";
     return { tab: "dipbu", html: head +
-      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın indirimdeki " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede.</p></div>" + teaser + L.html + footerLinks(),
+      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın dip fiyatlı " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede. Fiyatları günde iki kez ölçüyoruz.</p></div>" + teaser + L.html + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
   }
 
@@ -1261,7 +1261,11 @@
   const mixBy = (l, n) => { const by = {}, order = [], out = []; l.forEach(x => { if (!by[x.s]) { by[x.s] = []; order.push(x.s); } by[x.s].push(x); });
     for (let i = 0; out.length < n && order.some(s => by[s][i]); i++) order.forEach(s => { if (by[s][i] && out.length < n) out.push(by[s][i]); });
     return out; };
-  const prodStores = () => { const c = {}; finds().forEach(x => { c[x.s] = (c[x.s] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => [k, c[k]]); };
+  const prodStores = () => {
+    const c = {}; finds().forEach(x => { c[x.s] = (c[x.s] || 0) + 1; });
+    Object.keys((katIndex().m || {})).forEach(k => { if (BRANDS[k] && !c[k]) c[k] = 0; });   // dip fiyatı olmayan ama ürün listesi olan mağaza da burada
+    return Object.keys(c).sort((a, b) => (c[b] - c[a]) || katTotal(b) - katTotal(a)).map(k => [k, c[k]]);
+  };
   const whoChips = () => '<div class="chips who" role="group" aria-label="Kimin için">' + GENDERS.map(([k, l]) => '<button class="chip' + (gender === k ? " on" : "") + '" data-set-gender="' + k + '" aria-pressed="' + (gender === k) + '">' + l + "</button>").join("") + "</div>";
   // --- Kategoriler (gruplu) ---
   function scrCategories() {
@@ -1339,7 +1343,7 @@
     finds().forEach(x => { maxP[x.s] = Math.max(maxP[x.s] || 0, x.pct); });
     const others = Object.keys(BRANDS).filter(k => !pset.has(k) && ALL.some(c => c.brand === k)).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
     const prow = ([k, n]) => '<div class="store" data-name="' + esc(norm(BRANDS[k].name)) + '"><a href="#/marka/' + k + '" style="display:contents">' + logoOpen(k, "") + '</span><span class="s-main"><span class="s-nm">' + esc(BRANDS[k].name) +
-      '</span><br><span class="s-sub"><b>' + n.toLocaleString("tr-TR") + "</b> ürün, en yüksek indirim %" + maxP[k] + "</span></span>" + I.chev + "</a></div>";
+      '</span><br><span class="s-sub">' + (n ? "<b>" + n.toLocaleString("tr-TR") + "</b> dip fiyat, en yüksek indirim %" + maxP[k] : katTotal(k) ? "<b>" + katTotal(k).toLocaleString("tr-TR") + "</b> ürün, şu an dip fiyat yok" : "") + "</span></span>" + I.chev + "</a></div>";
     return { tab: "magaza", html:
       '<header class="appbar"><div class="appbar-in"><h1>Mağazalar</h1>' + profBtn() + "</div>" +
       '<div class="appbar-sub"><label class="search-field">' + I.search + '<span class="sr">Mağaza ara</span><input type="search" id="store-filter" placeholder="Mağaza ara" autocomplete="off" enterkeyhint="search"></label></div></header>' +
@@ -1368,7 +1372,7 @@
     const bag = (over) => { const o = Object.assign({ tum: "1", u: kat, ks: sort }, over); return "#/marka/" + k + "?" + Object.keys(o).filter(x => o[x]).map(x => x + "=" + encodeURIComponent(o[x])).join("&"); };
     const chips = '<div class="fbar wrap">' + cats.map(c => '<a class="chip' + (c[0] === kat ? " on" : "") + '" href="' + bag({ u: c[0], n: 0 }) + '">' + esc(PMAP[c[0]].name) + ' <span class="n">' + c[1].toLocaleString("tr-TR") + "</span></a>").join("") + "</div>";
     if (!katLoad(k + "-" + kat)) return chips + '<p class="count">' + esc(PMAP[kat].name) + " ürünleri yükleniyor…</p>";
-    let rows = katRows(k, kat).filter(x => genOK({ gen: x.g }));
+    let rows = katRows(k, kat).filter(x => !x.g.length || genOK({ gen: x.g }));
     if (sort === "ucuz") rows = rows.slice().sort((a, b2) => a.now - b2.now);
     if (sort === "pahali") rows = rows.slice().sort((a, b2) => b2.now - a.now);
     if (sort === "indirim") rows = rows.slice().sort((a, b2) => b2.pct - a.pct || a.now - b2.now);
@@ -1383,7 +1387,7 @@
   function scrBrand(k, params) {
     const b = BRANDS[k]; if (!b) return scrNotFound();
     FCTX = { base: "#/marka/" + k, store: k, cat: "" };
-    const tum = params.tum === "1";
+    const tum = params.tum === "1" || (params.tum !== "0" && !findsRaw().some(x => x.s === k) && katTotal(k) > 0);
     const L = tum ? { v: { total: 0 }, html: "" } : listing(params, "");
     const camps = ITEMS.filter(c => c.brand === k && vis(c)).sort(byPct);
     const hidden = ITEMS.filter(c => c.brand === k && genOK(c) && !perkOK(c)).length;
@@ -1393,7 +1397,7 @@
         (L.v.total ? L.v.total.toLocaleString("tr-TR") + " dip fiyatlı ürün" + (seenText(k) ? ", son kontrol " + seenText(k) : "")
           : tum ? (katTotal(k) ? katTotal(k).toLocaleString("tr-TR") + " ürün" + (seenText(k) ? ", son kontrol " + seenText(k) : "") : "")
           : "Bu mağazada şu an doğrulanmış dip fiyat yok") + "</div></div></div>" +
-      '<div class="seg" role="tablist" aria-label="' + esc(b.name) + '"><a class="seg-b' + (tum ? "" : " on") + '" role="tab" aria-selected="' + !tum + '" href="#/marka/' + k + '">Dip fiyatlar</a>' +
+      '<div class="seg" role="tablist" aria-label="' + esc(b.name) + '"><a class="seg-b' + (tum ? "" : " on") + '" role="tab" aria-selected="' + !tum + '" href="#/marka/' + k + '?tum=0">Dip fiyatlar</a>' +
         '<a class="seg-b' + (tum ? " on" : "") + '" role="tab" aria-selected="' + tum + '" href="#/marka/' + k + '?tum=1">Tüm ürünler' + (katTotal(k) ? ' <span class="n">' + katTotal(k).toLocaleString("tr-TR") + "</span>" : "") + "</a></div>" +
       (tum ? katView(k, params) : (L.v.total ? L.html : "")) +
       campNote(esc(b.name) + " kampanya ve kuponları", camps, { noLogo: true }, !L.v.total && !tum) +
