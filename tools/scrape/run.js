@@ -12,7 +12,7 @@ const MIN_ROWS = 10;   // bundan az ürün dönerse liste adresi değişmiş say
 const realFetch = globalThis.fetch;
 // collect.js tarayıcı için yazıldı; burada aynı kod, mağaza adresine göre çözülen fetch ile çalışır
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };
-global.fetch = (u, o) => realFetch(new URL(u, global.location.origin), { headers: { "User-Agent": UA, Accept: "application/json", "Accept-Language": "tr-TR,tr;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(30000) });
+global.fetch = (u, o) => realFetch(new URL(u, global.location.origin), { headers: { "User-Agent": UA, Accept: ((o && o.headers && o.headers.Accept) || "application/json"), "Accept-Language": "tr-TR,tr;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(30000) });
 require(path.join(ROOT, "tools", "collect.js"));
 
 (async () => {

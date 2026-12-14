@@ -1,11 +1,162 @@
 [
-  {"store": "pierre", "type": "akinon", "origin": "https://www.pierrecardin.com.tr", "list": ["/c/yeni-yil-kampanyasi/"], "maxPages": 20, "desc": ["editor_note_new"], "fab": ["integration_fabric_fiber"], "made": ["mensei"]},
-  {"store": "uspolo", "type": "akinon", "origin": "https://tr.uspoloassn.com", "list": ["/kasim-festivali/"], "maxPages": 20, "desc": ["editor_note_new"], "fab": ["integration_fabric_fiber"], "made": ["mensei"]},
-  {"store": "mudo", "type": "akinon", "origin": "https://www.mudo.com.tr", "list": ["/outlet-tum-urunler"], "desc": ["erp_AciklayiciBilgi", "integration_AciklayiciBilgi"], "fab": ["erp_TeknikDetay", "integration_TeknikDetay"], "made": ["erp_UretimYeri", "integration_UretimYeri"]},
-  {"store": "gap", "type": "akinon", "origin": "https://gap.com.tr", "list": ["/midseason/"], "maxPages": 15, "desc": ["integration_description7"], "fab": ["integration_description5"], "made": ["Mensei"]},
-  {"store": "kip", "type": "shopify", "origin": "https://www.kip.com.tr", "list": ["/collections/indirim"]},
-  {"store": "converse", "type": "akinon", "origin": "https://www.converse.com.tr", "list": ["/sezon-indirimi/"], "desc": ["integration_kalem_icerik"], "fab": ["integration_erp_icerik"], "made": ["integration_erp_mensei"]},
-  {"store": "intersport", "type": "akinon", "origin": "https://www.intersport.com.tr", "list": ["/indirimli-urunler/"], "desc": ["integration_kalem_icerik"], "fab": ["integration_erp_icerik"], "made": ["integration_erp_mensei"]},
-  {"store": "superstep", "type": "akinon", "origin": "https://www.superstep.com.tr", "list": ["/yil-sonu-indirimi/"], "desc": ["integration_kalem_icerik"], "fab": ["integration_erp_icerik"], "made": ["integration_erp_mensei"]},
-  {"store": "flormar", "type": "akinon", "origin": "https://www.flormar.com.tr", "list": ["/firsat-urunleri/"], "kozmetik": true, "capCat": 80, "capStore": 80}
+ {
+  "store": "pierre",
+  "type": "akinon",
+  "origin": "https://www.pierrecardin.com.tr",
+  "list": [
+   "/c/yeni-yil-kampanyasi/"
+  ],
+  "maxPages": 20,
+  "desc": [
+   "editor_note_new"
+  ],
+  "fab": [
+   "integration_fabric_fiber"
+  ],
+  "made": [
+   "mensei"
+  ]
+ },
+ {
+  "store": "uspolo",
+  "type": "akinon",
+  "origin": "https://tr.uspoloassn.com",
+  "list": [
+   "/kasim-festivali/"
+  ],
+  "maxPages": 20,
+  "desc": [
+   "editor_note_new"
+  ],
+  "fab": [
+   "integration_fabric_fiber"
+  ],
+  "made": [
+   "mensei"
+  ]
+ },
+ {
+  "store": "mudo",
+  "type": "akinon",
+  "origin": "https://www.mudo.com.tr",
+  "list": [
+   "/outlet-tum-urunler"
+  ],
+  "desc": [
+   "erp_AciklayiciBilgi",
+   "integration_AciklayiciBilgi"
+  ],
+  "fab": [
+   "erp_TeknikDetay",
+   "integration_TeknikDetay"
+  ],
+  "made": [
+   "erp_UretimYeri",
+   "integration_UretimYeri"
+  ]
+ },
+ {
+  "store": "gap",
+  "type": "akinon",
+  "origin": "https://gap.com.tr",
+  "list": [
+   "/midseason/"
+  ],
+  "maxPages": 15,
+  "desc": [
+   "integration_description7"
+  ],
+  "fab": [
+   "integration_description5"
+  ],
+  "made": [
+   "Mensei"
+  ]
+ },
+ {
+  "store": "kip",
+  "type": "shopify",
+  "origin": "https://www.kip.com.tr",
+  "list": [
+   "/collections/indirim"
+  ]
+ },
+ {
+  "store": "converse",
+  "type": "akinon",
+  "origin": "https://www.converse.com.tr",
+  "list": [
+   "/sezon-indirimi/"
+  ],
+  "desc": [
+   "integration_kalem_icerik"
+  ],
+  "fab": [
+   "integration_erp_icerik"
+  ],
+  "made": [
+   "integration_erp_mensei"
+  ]
+ },
+ {
+  "store": "intersport",
+  "type": "akinon",
+  "origin": "https://www.intersport.com.tr",
+  "list": [
+   "/indirimli-urunler/"
+  ],
+  "desc": [
+   "integration_kalem_icerik"
+  ],
+  "fab": [
+   "integration_erp_icerik"
+  ],
+  "made": [
+   "integration_erp_mensei"
+  ]
+ },
+ {
+  "store": "superstep",
+  "type": "akinon",
+  "origin": "https://www.superstep.com.tr",
+  "list": [
+   "/yil-sonu-indirimi/"
+  ],
+  "desc": [
+   "integration_kalem_icerik"
+  ],
+  "fab": [
+   "integration_erp_icerik"
+  ],
+  "made": [
+   "integration_erp_mensei"
+  ]
+ },
+ {
+  "store": "flormar",
+  "type": "akinon",
+  "origin": "https://www.flormar.com.tr",
+  "list": [
+   "/firsat-urunleri/"
+  ],
+  "kozmetik": true,
+  "capCat": 80,
+  "capStore": 80
+ },
+ {
+  "store": "calvinklein",
+  "type": "html",
+  "origin": "https://tr.calvinklein.com",
+  "list": [
+   "/secili-urunlerde-sezon-sonu-indirimi"
+  ],
+  "pageParam": "p",
+  "maxPages": 30,
+  "card": "p-item-inside",
+  "reLink": "href=\"([^\"]*-p_\\\\d+)\"",
+  "reOld": "old-price[^>]*>([^<]+)",
+  "reNew": "new-price[^>]*>([^<]+)",
+  "capCat": 44,
+  "capStore": 600
+ }
 ]

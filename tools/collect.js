@@ -14,24 +14,24 @@
     // Kozmetik yalnızca kozmetik mağazasında aranır (cfg.kozmetik): "krem", "pudra" giyimde renk adıdır
     ["kozmetik", /(ruj|maskara|rimel|parfüm|parfum|\bedt\b|\bedp\b|far\b|fondöten|oje|allık|kapatıcı|pudra|eyeliner|dudak|kalemi|highlighter|aydınlatıcı|şampuan|losyon|deodorant|krem|serum|tonik|makyaj|fırça|palet)/],
     ["taki", /\b(yüzük|kolye|küpe|bileklik|bilezik|pırlanta|charm|kol saati|saat\b)/],
-    ["corap", /çora[pb]/],
+    ["corap", /(çora[pb]|\bsocks?\b)/],
     ["pijama", /(pijama|gecelik|sabahlık|robdöşambr|ev terliği|panduf)/],
     ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içlik|iç çamaşır|bustiyer|büstiyer)/],
-    ["canta", /(çanta|valiz|portföy|clutch)/],
+    ["canta", /(çanta|valiz|portföy|clutch|\bbags?\b|backpack|tote\b|crossbody)/],
     ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşarp|cüzdan|kartlık|gözlük|şemsiye|kol düğmesi|anahtarlık|bandana|boyunluk|mendil)/],
-    ["bot", /\b(bot|botu|çizme|çizmesi|postal)\b/],
+    ["bot", /\b(bot|botu|çizme|çizmesi|postal|boots?)\b/],
     ["ayakkabi", /(ayakkabı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen)/],
     ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
     ["takim", /(takım elbise|smokin|damatlık)/],
-    ["mont", /(mont|kaban|parka|trençkot|trenckot|yağmurluk|palto|puffer|anorak|şişme yelek|kürk)/],
-    ["ceket", /(ceket|blazer|yelek|overshirt)/],
-    ["elbise", /(elbise|etek|tulum|jile)/],
-    ["triko", /(kazak|hırka|triko|süveter)/],
+    ["mont", /(mont|kaban|parka|trençkot|trenckot|yağmurluk|palto|puffer|anorak|şişme yelek|kürk|\bcoat\b|\bpuffa\b)/],
+    ["ceket", /(ceket|blazer|yelek|overshirt|\bjacket\b|\bvest\b)/],
+    ["elbise", /(elbise|etek|tulum|jile|\bdress\b|\bskirt\b|jumpsuit)/],
+    ["triko", /(kazak|hırka|triko|süveter|\bsweater\b|\bcardigan\b|\bknit\b|\bjumper\b)/],
     ["sweat", /(sweatshirt|sweat\b|hoodie|polar)/],
-    ["gomlek", /gömlek/],
-    ["bluz", /(bluz|crop|body\b|tunik)/],
+    ["gomlek", /(gömlek|\bshirt\b)/],
+    ["bluz", /(bluz|crop|body\b|tunik|\bblouse\b|\btop\b)/],
     ["tisort", /(tişört|t-shirt|tshirt|polo yaka)/],
-    ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger)/]
+    ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger|trousers|\bpants\b|\bshorts?\b|cargo)/]
   ];
   let KOZ = false;
   // Türkçe ürün adında ürünün ne olduğu en sonda yazar: "Ceket Yaka Elbise" elbisedir, "Triko Kaban" kabandır.
@@ -168,6 +168,82 @@
     return { total: rows.length, rows: sel.filter(r => !r.out && r.pct >= MIN_PCT) };
   }
 
+  /* HTML listesi okuyucu: ürünlerini sayfanın kendi HTML'inde yayınlayan mağazalar için
+     (Akinon/Shopify gibi bir ürün JSON'u yok). Kart bloklarından bağlantı ve iki fiyat,
+     ad/görsel/cinsiyet ise sayfadaki schema.org ItemList verisinden okunur. Okunamayan alan boş kalır. */
+  const TXT = async u => {
+    let last;
+    for (let k = 0; k < 3; k++) {
+      try { const r = await fetch(u, { credentials: "omit", headers: { Accept: "text/html" } }); if (r.ok) return await r.text(); last = new Error("http " + r.status); if (r.status === 404) break; }
+      catch (e) { last = e; }
+      await sleep(600 * (k + 1));
+    }
+    throw last || new Error("okunamadı");
+  };
+  const money = s => {                       // "8.049,00 TL" → 8049 ; "₺ 17.790" → 17790
+    const m = String(s || "").replace(/&nbsp;| /g, " ").match(/(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?/);
+    if (!m) return 0;
+    return +(m[1].replace(/\./g, "") + (m[2] ? "." + m[2] : ""));
+  };
+  const unent = s => String(s || "").replace(/&#(\d+);/g, (x, d) => String.fromCharCode(+d)).replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+  // Sayfadaki schema.org ItemList: ürün adı, görseli, adresi ve varsa cinsiyeti
+  function ldItems(h) {
+    const out = {};
+    const blocks = [...h.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+    for (const b of blocks) {
+      let j; try { j = JSON.parse(b); } catch (e) { continue; }
+      const list = j && j["@type"] === "ItemList" ? (j.itemListElement || []) : [];
+      for (const it of list) {
+        const p = it.item || it; if (!p || p["@type"] !== "Product") continue;
+        const url = String(p.url || it.url || "");
+        if (!url) continue;
+        let path = url; try { path = new URL(url, location.origin).pathname; } catch (e) {}
+        out[path] = { n: unent(p.name), img: String(p.image || ""), g: unent(p.audience && p.audience.name ? p.audience.name : p.audience || ""), br: unent(p.brand && p.brand.name ? p.brand.name : p.brand || "") };
+      }
+    }
+    return out;
+  }
+  async function htmlList(cfg, dbg) {
+    const rows = [], seen = new Set();
+    const reLink = new RegExp(cfg.reLink, "i"), reOld = new RegExp(cfg.reOld, "i"), reNew = new RegExp(cfg.reNew, "i");
+    const reName = cfg.reName ? new RegExp(cfg.reName, "i") : null, reImg = cfg.reImg ? new RegExp(cfg.reImg, "i") : null;
+    for (const L of [].concat(cfg.list)) {
+      let total = 0;
+      for (let page = 1; page <= (cfg.maxPages || 30); page++) {
+        const u = page === 1 ? L : L + (L.includes("?") ? "&" : "?") + (cfg.pageParam || "p") + "=" + page;
+        let h; try { h = await TXT(u); } catch (e) { dbg.push(L + " s" + page + ": " + e.message); break; }
+        const ld = ldItems(h);
+        const parts = h.split(cfg.card); parts.shift();
+        if (!parts.length) { dbg.push(L + " s" + page + ": kart bulunamadı"); break; }
+        let added = 0;
+        for (const blk0 of parts) {
+          const blk = blk0.slice(0, cfg.cardLen || 4000);
+          const ml = blk.match(reLink); if (!ml) continue;
+          let path = unent(ml[1]); try { path = new URL(path, location.origin).pathname; } catch (e) {}
+          if (seen.has(path)) continue;
+          const mo = blk.match(reOld), mn = blk.match(reNew);
+          if (!mo || !mn) continue;
+          const old = money(mo[1]), now = money(mn[1]);
+          if (!(now > 0 && old > now)) continue;
+          const pct = Math.round((1 - now / old) * 100); if (pct < MIN_PCT) continue;
+          const info = ld[path] || {};
+          const name = info.n || (reName && blk.match(reName) ? unent(blk.match(reName)[1]) : "");
+          if (!name) continue;
+          const c = catOf(name); if (!c) { dbg.skip = (dbg.skip || 0) + 1; continue; }
+          const img = info.img || (reImg && blk.match(reImg) ? unent(blk.match(reImg)[1]) : "");
+          if (!img) continue;
+          seen.add(path);
+          rows.push({ n: name, now, old, pct, u: path, img, p: c, gr: gKey(info.g || cfg.gender || name), br: info.br || "", tags: "", d: 1 });
+          added++; total++;
+        }
+        if (page === 1) dbg.push(L + ": sayfada " + parts.length + " kart");
+        if (!added && page > 1) break;
+        await sleep(400);
+      }
+      if (!total) dbg.push(L + ": indirimli ürün bulunamadı");
+    }
+    return { total: rows.length, rows: pick(rows, cfg.capCat || 44, cfg.capStore || 600) };
+  }
   async function shopify(cfg, dbg) {
     const rows = [], seen = new Set();
     for (const L of [].concat(cfg.list)) {
@@ -203,7 +279,7 @@
     const dbg = [], t0 = Date.now();
     KOZ = !!cfg.kozmetik;
     let res;
-    try { res = cfg.type === "shopify" ? await shopify(cfg, dbg) : await akinon(cfg, dbg); }
+    try { res = cfg.type === "shopify" ? await shopify(cfg, dbg) : cfg.type === "html" ? await htmlList(cfg, dbg) : await akinon(cfg, dbg); }
     catch (e) { return JSON.stringify({ store: cfg.store, error: String(e), dbg }); }
     // Mağazanın liste sayfasında kullandığı küçük görsel eki (ör. _size500x750_cropCenter): aynı ek ürün fotoğraflarına uygulanır
     const th = [...document.querySelectorAll("img")].map(i => (i.currentSrc || i.src || "").match(/products\/.*?(_size\d+(?:x\d+)?(?:_[A-Za-z]+\d*)*)\.(?:jpe?g|png|webp)/)).filter(Boolean).map(m => m[1]);
