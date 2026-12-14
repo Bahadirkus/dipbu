@@ -673,7 +673,9 @@ Object.entries(window.AFF_OFFERS).forEach(([k, id]) => { if (window.BRANDS[k]) w
 
 // ReklamStore feed'i ürün görsellerini yayıncıların kullanması için veriyor: feed mağazalarının görselleri gösterilir
 window.IMG_OK = Object.fromEntries(Object.keys(window.AFF_OFFERS).map(k => [k, true]));
-window.HIDDEN_BRANDS = ["zara", "pullbear", "bershka", "stradivarius", "massimo", "oysho"];   // Inditex: Tradedoubler onayı bekleniyor
+// Dipbu'da yalnızca ortaklık anlaşması olan (komisyon alınan, verisi feed'den yasal olarak gelen) mağazalar yer alır.
+// Diğer mağazalar, onların kampanyaları ve taktikleri listeden çıkarılır.
+window.HIDDEN_BRANDS = Object.keys(window.BRANDS).filter(k => !window.AFF_OFFERS[k]);
 (function () {
   const W = typeof window !== "undefined" ? window : globalThis, H = new Set(W.HIDDEN_BRANDS || []);
   H.forEach(k => { delete W.BRANDS[k]; });

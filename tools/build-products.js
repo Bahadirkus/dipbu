@@ -173,8 +173,26 @@ const all = Object.keys(BRANDS).filter(k => keep[k] && keep[k].length).flatMap(k
 const seenAt = ats.length ? ist(ats.sort()[0]) : (W.PRODUCTS_SEEN_AT || "");
 const upd = all.map(x => x.seen).sort().pop();
 const j = v => JSON.stringify(v);
+// Ortaklık bağlantıları mağaza başına tek kalıptan üretilir (dosya küçük kalsın): aff = kalıp başı + encode(ürün adresi + kalıp sonu)
+const affEnc = d => encodeURIComponent(d).replace(/%7B/g, "{").replace(/%7D/g, "}");
+const AFF_TPL = {};
+Object.keys(BRANDS).forEach(k => {
+  const xs = all.filter(x => x.s === k && x.aff); if (!xs.length) return;
+  const parts = xs.map(x => { const i = x.aff.indexOf("&url="); if (i < 0) return null; let d; try { d = decodeURIComponent(x.aff.slice(i + 5)); } catch (e) { return null; } return d.startsWith(x.u) ? [x.aff.slice(0, i + 5), d.slice(x.u.length)] : null; });
+  const cnt = {}; parts.forEach(p => { if (p) { const t = j(p); cnt[t] = (cnt[t] || 0) + 1; } });
+  const best = Object.entries(cnt).sort((a, z) => z[1] - a[1])[0]; if (best) AFF_TPL[k] = JSON.parse(best[0]);
+});
+// Ürün fotoğrafı adreslerinin mağazaya göre ortak başı bir kez yazılır
+const IMG_BASE = {};
+Object.keys(BRANDS).forEach(k => {
+  const us = all.filter(x => x.s === k && x.img && IMG_OK[k]).map(x => x.img); if (us.length < 2) return;
+  let b = us[0]; us.forEach(u => { while (b && !u.startsWith(b)) b = b.slice(0, -1); });
+  b = b.slice(0, b.lastIndexOf("/") + 1); if (/^https:\/\/[^/]+\/.+/.test(b)) IMG_BASE[k] = b;
+});
+const imgOf = x => IMG_BASE[x.s] && x.img.startsWith(IMG_BASE[x.s]) ? x.img.slice(IMG_BASE[x.s].length) : x.img;
+const affOf = x => AFF_TPL[x.s] && x.aff === AFF_TPL[x.s][0] + affEnc(x.u + AFF_TPL[x.s][1]) ? "" : x.aff;
 const line = x => "  { s:" + j(x.s) + ", b:" + j(x.b) + ", n:" + j(x.n) + ", now:" + x.now + ", old:" + x.old + ", p:" + j(x.p) + ", g:" + j(x.g) + ", seen:" + j(x.seen) + ", u:" + j(x.u) +
-  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img && IMG_OK[x.s] ? ", img:" + j(x.img) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.q ? ", q:" + x.q : "") + (x.age ? ", age:" + j(x.age) : "") + (x.aff ? ", aff:" + j(x.aff) : "") + " }";
+  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img && IMG_OK[x.s] ? ", img:" + j(imgOf(x)) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.q ? ", q:" + x.q : "") + (x.age ? ", age:" + j(x.age) : "") + (affOf(x) ? ", aff:" + j(x.aff) : "") + " }";
 const txt = `/* Dipbu — "Dipbu'da buldum" ürün listesi (en yüksek indirimli ürünler)
    Bu dosya tools/build-products.js tarafından yazılır; elle düzenlenmez.
    - Yalnızca mağazanın kendi sitesinde GÖRÜLEN ürün, fiyat, bağlantı ve stoktaki bedenler yazılır; uydurma yok.
@@ -203,6 +221,12 @@ window.PRODUCT_SOURCES = {
 window.DEALS = [
 ${all.map(line).join(",\n")}
 ];
+
+// Ortaklık bağlantısı kalıpları (mağaza → [başı, ürün adresinden sonra gelen kısım]); aff yazmayan ürünün bağlantısı buradan kurulur
+window.AFF_TPL = ${j(AFF_TPL)};
+window.IMG_BASE = ${j(IMG_BASE)};
+window.DEALS.forEach(x => { if (x.img && !/^https:/.test(x.img)) x.img = (window.IMG_BASE[x.s] || "") + x.img; });
+window.DEALS.forEach(x => { const t = window.AFF_TPL[x.s]; if (t && !x.aff) x.aff = t[0] + encodeURIComponent(x.u + t[1]).replace(/%7B/g, "{").replace(/%7D/g, "}"); });
 `;
 fs.writeFileSync(path.join(ROOT, "data", "products.js"), txt);
 // Detay dosyaları: yalnızca bu çalışmada okunan mağazalar yeniden yazılır. Fotoğraf adreslerinin ortak başı bir kez yazılır.
