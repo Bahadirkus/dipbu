@@ -43,10 +43,11 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         let title = call.getString("title") ?? host
         let fill = call.getString("fill") ?? ""
+        let prep = call.getString("prep") ?? ""
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let top = self.bridge?.viewController else { call.reject("Ekran açılamadı"); return }
             if self.shown != nil { call.reject("Mağaza ekranı zaten açık"); return }
-            let vc = StoreCartViewController(startURL: startURL, checkoutURL: checkoutURL, host: host, storeTitle: title, cartScript: cart, fillScript: fill)
+            let vc = StoreCartViewController(startURL: startURL, checkoutURL: checkoutURL, host: host, storeTitle: title, cartScript: cart, fillScript: fill, prepScript: prep)
             vc.onEvent = { [weak self] name, data in self?.notifyListeners(name, data: data) }
             vc.modalPresentationStyle = .fullScreen
             self.shown = vc
@@ -69,6 +70,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private let storeTitle: String
     private let cartScript: String
     private let fillScript: String
+    private let prepScript: String
     private var web: WKWebView!
     private let status = UILabel()
     private let spinner = UIActivityIndicatorView(style: .medium)
@@ -77,13 +79,14 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private var closed = false
     var onEvent: ((String, [String: Any]) -> Void)?
 
-    init(startURL: URL, checkoutURL: URL, host: String, storeTitle: String, cartScript: String, fillScript: String) {
+    init(startURL: URL, checkoutURL: URL, host: String, storeTitle: String, cartScript: String, fillScript: String, prepScript: String) {
         self.startURL = startURL
         self.checkoutURL = checkoutURL
         self.host = host
         self.storeTitle = storeTitle
         self.cartScript = cartScript
         self.fillScript = fillScript
+        self.prepScript = prepScript
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -96,6 +99,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         let cfg = WKWebViewConfiguration()
         cfg.applicationNameForUserAgent = "Version/17.0 Mobile/15E148 Safari/604.1"
         cfg.userContentController.add(self, name: "dipbu")
+        // Gömülü üçüncü taraf içeriklerin "çerezlere ve web sitesi verilerine erişim" isteği sorulmadan reddedilir.
+        let deny = "try{var d=function(){return Promise.reject(new DOMException('denied','NotAllowedError'))};Document.prototype.requestStorageAccess=d;if('requestStorageAccessFor' in Document.prototype){Document.prototype.requestStorageAccessFor=d}}catch(e){}"
+        cfg.userContentController.addUserScript(WKUserScript(source: deny, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -194,7 +200,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     private func runFill() {
         if fillScript.isEmpty {
-            say("Ürünler sepette. Kayıtlı adresin olmadığı için bilgileri sen yazacaksın; onay ve ödeme sende.")
+            say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende.")
             return
         }
         say("Ürünler sepette. Kayıtlı bilgilerin boş alanlara yazılır; kontrol et. Sözleşme onayı ve ödeme sende.")
@@ -212,6 +218,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard !closed, onStore(webView.url) else { spinner.stopAnimating(); return }
+        if !prepScript.isEmpty { webView.evaluateJavaScript(prepScript, completionHandler: nil) }
         if phase == 0 {
             phase = 1
             runCart()

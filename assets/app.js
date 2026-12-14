@@ -701,7 +701,7 @@
             (link ? '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>" +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
               : AUTO(s) ? '<button class="btn accent block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
-                '<p class="cnote">Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme sayfasına geçilir. ' + (addr ? "Kayıtlı adresin forma yazılır. " : 'Adresini <a href="#/adres">profiline eklersen</a> forma yazılır. ') + "Sözleşme onayı ve ödeme sende.</p>"
+                '<p class="cnote">Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme sayfasına geçilir. ' + (addrOk(addr) ? "Kayıtlı bilgilerin forma yazılır. " : "İlk seferde bilgilerini bir kez girersin. ") + "Çerez penceresinde yalnızca zorunlu çerezler seçilir. Sözleşme onayı ve ödeme sende.</p>"
               : '<button class="btn block" data-cart-go="' + s + '">' + esc(BRANDS[s].name) + " sitesinde tamamla</button>" +
                 '<p class="cnote">Bu mağaza, sepetine dışarıdan bağlantıyla ürün eklemeye izin vermiyor. Ürünlerini sırayla açarız; bedenini seçip mağazanın sepetine sen eklersin.</p>')
             : '<p class="cnote">Bu mağazadaki ürünlerin hiçbiri şu an stokta görünmüyor.</p>') + "</section>";
@@ -753,6 +753,24 @@
     b = await J(P + "/baskets/basket/"); const bk = b.j && b.j.basket, inb = new Set(pks(b));
     out.forEach(r => { if (r.pk != null) { if (inb.has(r.pk)) r.ok = true; else r.err = "Mağazanın sepetinde görünmüyor"; delete r.pk; } });
     return JSON.stringify({ api: P, items: out, count: bk ? bk.total_quantity : null, total: bk ? bk.total_amount : null });
+  };
+  // Mağazanın her sayfasında çalışır: çerez penceresinde "tümünü reddet / yalnızca zorunlu" seçeneğine basar (kabul etmez)
+  const INJ_PREP = function () {
+    if (window.__dipbuPrep) return; window.__dipbuPrep = 1;
+    var RX = /^(tüm çerezleri reddet|tümünü reddet|hepsini reddet|sadece zorunlu( çerezler(i kabul et)?)?|yalnızca zorunlu( çerezler)?|zorunlu çerezler(le devam et)?|reject all( cookies)?)$/;
+    var n = 0, tm = setInterval(function () {
+      if (++n > 40) return clearInterval(tm);
+      var roots = [document], hit = null;
+      document.querySelectorAll("*").forEach(function (e) { if (e.shadowRoot) roots.push(e.shadowRoot); });
+      for (var r = 0; r < roots.length && !hit; r++) {
+        var c = roots[r].querySelectorAll("[data-name],button,a,[role=button]");
+        for (var i = 0; i < c.length; i++) {
+          var e = c[i], t = String(e.innerText || e.textContent || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("tr");
+          if ((e.getAttribute("data-name") === "Tümünü Reddet" || RX.test(t)) && e.getClientRects().length) { hit = e; break; }
+        }
+      }
+      if (hit) { clearInterval(tm); hit.click(); }
+    }, 500);
   };
   // Mağazanın ödeme sayfasında çalışır: boş alanlara kayıtlı adresi yazar. Onay kutusu işaretlemez, hiçbir formu göndermez, dolu alana dokunmaz.
   const INJ_FILL = function (a) {
@@ -812,11 +830,13 @@
   let autoRes = null, autoStore = "";
   function cartAuto(s) {
     const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length) return;
+    if (!addrOk(addr)) { go("#/adres?d=" + s); return; }      // üye değilse önce bilgilerini girer
     const base = new URL(rows[0].x.u).origin, items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: r.c.sz || "" }));
     autoRes = null; autoStore = s;
     NP.StoreCart.open({ url: base + "/", checkout: base + "/orders/checkout/", title: BRANDS[s].name,
       cart: "return await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + ");",
-      fill: addr ? "(" + INJ_FILL.toString() + ")(" + JSON.stringify(addr) + ");0" : "" })
+      prep: "(" + INJ_PREP.toString() + ")();0",
+      fill: "(" + INJ_FILL.toString() + ")(" + JSON.stringify(addr) + ");0" })
       .catch(() => toast("Mağaza sayfası açılamadı"));
     track("begin_checkout", { store: s, items: items.length });
   }
@@ -1301,15 +1321,17 @@
   // --- Profil ---
   const ILLER = "Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkâri,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kilis,Kırıkkale,Kırklareli,Kırşehir,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak".split(",");
   // Adres alanları: ad (anahtar), etiket, tür, tarayıcının kendi otomatik doldurması için ad, zorunlu mu
-  const ADDR_F = [["ad", "Ad", "text", "given-name", 1], ["soyad", "Soyad", "text", "family-name", 1], ["tel", "Cep telefonu", "tel", "tel", 1], ["eposta", "E-posta", "email", "email", 0],
-    ["il", "İl", "il", "address-level1", 1], ["ilce", "İlçe", "text", "address-level2", 1], ["mahalle", "Mahalle", "text", "address-level3", 0], ["adres", "Adres (cadde, sokak, bina ve daire no)", "area", "street-address", 1], ["pk", "Posta kodu", "text", "postal-code", 0]];
+  const ADDR_F = [["ad", "Ad", "text", "given-name", 1], ["soyad", "Soyad", "text", "family-name", 1], ["tel", "Cep telefonu", "tel", "tel", 1], ["eposta", "E-posta", "email", "email", 1],
+    ["il", "İl", "il", "address-level1", 1], ["ilce", "İlçe", "text", "address-level2", 1], ["mahalle", "Mahalle", "text", "address-level3", 1], ["adres", "Adres (cadde, sokak, bina ve daire no)", "area", "street-address", 1], ["pk", "Posta kodu", "text", "postal-code", 0]];
+  // Üyelik bilgileri tam mı: mağazanın ödeme formunu doldurmak için gereken her alan
+  const addrOk = a => !!a && ADDR_F.every(f => !f[4] || !!a[f[0]]) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.eposta || "");
   const addrLines = a => [a.ad + " " + a.soyad, a.tel + (a.eposta ? ", " + a.eposta : ""), (a.mahalle ? a.mahalle + ", " : "") + a.adres, a.ilce + " / " + a.il + (a.pk ? " " + a.pk : "")];
   function scrProfile() {
     return { tab: "", html: appbarBack("Profilim", "#/") +
-      '<section class="section" style="margin-top:18px">' + secHead("Teslimat adresim", "Mağazanın ödeme sayfasında yeniden yazmaman için") +
-        (addr ? '<div class="addr-card"><p>' + addrLines(addr).map(esc).join("<br>") + '</p><div class="btn-row" style="padding:0"><a class="btn line" href="#/adres">Düzenle</a><button class="btn ghost" data-addr-del>Sil</button></div></div>'
-              : '<div class="pad"><a class="btn block" href="#/adres">' + I.plus + "Adres ekle</a></div>") +
-        '<p class="note">Adresin yalnızca bu cihazda saklanır; Dipbu\'ya gönderilmez. Uygulamada bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır.</p></section>' +
+      '<section class="section" style="margin-top:18px">' + secHead("Üyelik bilgilerim", "Mağazanın ödeme formunu senin yerine doldurmamız için") +
+        (addr ? '<div class="addr-card"><p>' + addrLines(addr).map(esc).join("<br>") + "</p>" + (addrOk(addr) ? "" : '<p class="fld-err">Eksik bilgi var; ödemeye geçmeden önce tamamlaman gerekir.</p>') + '<div class="btn-row" style="padding:0"><a class="btn line" href="#/adres">Düzenle</a><button class="btn ghost" data-addr-del>Sil</button></div></div>'
+              : '<div class="pad"><a class="btn block" href="#/adres">' + I.plus + "Üye ol</a></div>") +
+        '<p class="note">Şifre ve hesap yok: bilgilerin yalnızca bu cihazda saklanır, Dipbu\'ya gönderilmez. Uygulamada bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır.</p></section>' +
       '<section class="section"><div class="p-card" style="padding:0">' +
         '<a class="p-row" href="#/kampanyalar"><span>Mağaza kampanyaları ve kuponları</span>' + I.chev + "</a>" +
       "</div></section>" +
@@ -1321,17 +1343,18 @@
       "</div></section>" +
       '<p class="note">Hesap ve giriş yok: adresin, favorilerin ve sepetin sadece bu cihazın tarayıcısında saklanır.</p>' };
   }
-  function scrAddr() {
-    const a = addr || {};
+  function scrAddr(params) {
+    const a = addr || {}, d = params && AUTO(params.d) ? params.d : "";
     const field = ([k, l, t, ac, req]) => '<label class="fld"><span>' + l + (req ? "" : " <i>isteğe bağlı</i>") + "</span>" +
       (t === "il" ? '<select name="' + k + '" autocomplete="' + ac + '"' + (req ? " required" : "") + '><option value="">Seç</option>' + ILLER.map(n => '<option' + (a[k] === n ? " selected" : "") + ">" + n + "</option>").join("") + "</select>"
        : t === "area" ? '<textarea name="' + k + '" rows="3" autocomplete="' + ac + '" maxlength="240"' + (req ? " required" : "") + ">" + esc(a[k] || "") + "</textarea>"
        : '<input name="' + k + '" type="' + t + '" value="' + esc(a[k] || "") + '" autocomplete="' + ac + '" maxlength="' + (k === "eposta" ? 120 : 60) + '"' + (k === "tel" ? ' inputmode="tel" placeholder="05xx xxx xx xx"' : k === "pk" ? ' inputmode="numeric"' : "") + (req ? " required" : "") + ">") + "</label>";
-    return { noTab: true, html: appbarBack(addr ? "Adresi düzenle" : "Adres ekle", "#/profil") +
-      '<form class="addr-form" id="addr-form" novalidate>' + ADDR_F.map(field).join("") +
+    return { noTab: true, html: appbarBack(d ? "Üye ol" : addr ? "Bilgilerimi düzenle" : "Üye ol", d ? "#/sepet" : "#/profil") +
+      (d ? '<div class="hello"><p>Ödemeye geçmeden önce bilgilerini bir kez gir. ' + esc(BRANDS[d].name) + " ödeme formunu senin yerine doldururuz; sana yalnızca onay ve ödeme kalır.</p></div>" : "") +
+      '<form class="addr-form" id="addr-form" novalidate' + (d ? ' data-next="' + d + '"' : "") + ">" + ADDR_F.map(field).join("") +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p>' +
       '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır; Dipbu\'ya gönderilmez. Uygulamada bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kimlik numarası ya da kart bilgisi istemiyoruz.</p></form>' +
-      '<div class="actionbar"><div class="actionbar-in"><button class="btn accent" data-addr-save>Kaydet</button></div></div>' };
+      '<div class="actionbar"><div class="actionbar-in"><button class="btn accent" data-addr-save>' + (d ? "Kaydet ve ödemeye geç" : "Kaydet") + "</button></div></div>" };
   }
   function addrSave() {
     const f = document.getElementById("addr-form"); if (!f) return;
@@ -1340,11 +1363,13 @@
     let bad = "", err = "";
     ADDR_F.forEach(([k, l, t, ac, req]) => { if (!bad && req && !v[k]) { bad = k; err = l.replace(/ \(.*/, "") + " alanını doldur."; } });
     if (!bad && (digits.length < 10 || digits.length > 13)) { bad = "tel"; err = "Cep telefonunu alan koduyla yaz (ör. 05xx xxx xx xx)."; }
-    if (!bad && v.eposta && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.eposta)) { bad = "eposta"; err = "E-posta adresini kontrol et."; }
+    if (!bad && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.eposta)) { bad = "eposta"; err = "E-posta adresini kontrol et."; }
     if (!bad && v.pk && !/^\d{5}$/.test(v.pk)) { bad = "pk"; err = "Posta kodu 5 rakam olmalı."; }
     const box = document.getElementById("addr-err");
     if (bad) { box.textContent = err; box.hidden = false; try { f.elements[bad].focus(); } catch (e) {} return; }
-    addr = v; save("ir-addr", addr); toast("Adres kaydedildi"); goBack("#/profil");
+    addr = v; save("ir-addr", addr); toast("Bilgilerin kaydedildi");
+    const nx = f.getAttribute("data-next");
+    if (nx && AUTO(nx)) { goReplace("#/sepet"); setTimeout(() => cartAuto(nx), 350); } else goBack("#/profil");
   }
 
   // --- Bilgi sayfaları ---
@@ -1483,7 +1508,7 @@
       case "takvim": r = scrCalendar(); break;
       case "kampanya": r = scrDeal(parts[1]); if (BYKEY[parts[1]]) title = BYKEY[parts[1]].b.name + ": " + BYKEY[parts[1]].badge; break;
       case "profil": r = scrProfile(); break;
-      case "adres": r = scrAddr(); break;
+      case "adres": r = scrAddr(params); break;
       case "hakkinda": case "gizlilik": case "kosullar": r = scrInfo(parts[0]); break;
       default: r = scrNotFound();
     }
