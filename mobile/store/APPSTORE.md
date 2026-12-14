@@ -11,6 +11,9 @@ açıklamadaki rakamlar güncellenmelidir; sayılar data/products.js içindeki s
 | SKU | dipbu-ios-1 |
 | App Store app ID | 6847328441 |
 | Apple Team ID | FATVGSLD8H (Bahadır KUŞ) |
+| Google Play geliştirici adı | Dipbu |
+| Google Play hesap kimliği | 7856411591031926705 (kişisel hesap, dipbu.app@gmail.com) |
+| Google Play satıcı statüsü | Satıcı (tacir) — komisyon geliri olduğu için |
 | Birincil dil | Türkçe |
 | Kategori | Alışveriş · ikincil: Yaşam Tarzı |
 | Fiyat | Ücretsiz, uygulama içi satın alma yok |
