@@ -698,7 +698,7 @@
     const k = KARGO[s], r2 = v => Math.round(v * 100) / 100;
     if (!k) return { kargo: "Ödeme sayfasında görünür", toplam: tlx(sum) + " + kargo", bar: "", src: "" };
     const src = '<p class="cship-src">Kargo bilgisi: ' + esc(k.src) + ", " + k.at + ". Kesin tutarı mağazanın ödeme sayfası gösterir.</p>";
-    const link = '<a class="cfree" href="' + esc(pageUrl("#/marka/" + s)) + '">';
+    const link = '<a class="cfree" href="#/marka/' + esc(s) + '">';   // uygulama içinde açılır (pageUrl değil)
     if (k.camp) return { kargo: "Mağaza duyurusuna bağlı", toplam: tlx(sum) + " + kargo", bar: '<p class="cfree">' + esc(k.camp) + "</p>", src: src };
     if (k.free && sum >= k.free) return { kargo: "Ücretsiz", toplam: tlx(sum), bar: '<p class="cfree ok">Kargo bedava — ' + tlx(k.free) + " ve üzeri alışverişte kargo alınmıyor.</p>", src: src };
     if (k.free) {
@@ -729,12 +729,14 @@
       keys.map(s => {
         const g = groups[s], okRows = g.filter(r => r.ok), sum = okRows.reduce((t, r) => t + r.x.eff, 0), link = cartLink(s, okRows);
         const sm = Math.round(sum * 100) / 100, si = okRows.length ? shipInfo(s, sm) : null;
-        return '<section class="cgroup"><h3><a class="cstore" href="' + esc(pageUrl("#/marka/" + s)) + '">' + logoOpen(s, " sm") + "</span>" + esc(BRANDS[s].name) + I.chev + '</a><span class="n">' + g.length + " ürün</span></h3>" + g.map(row).join("") +
+        return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + esc(BRANDS[s].name) + I.chev + '</a><span class="n">' + g.length + " ürün</span></h3>" + g.map(row).join("") +
           (okRows.length ? si.bar +
             '<div class="csum"><span>Ara toplam</span><span>' + tlx(sm) + "</span></div>" +
             '<div class="csum"><span>Kargo</span><span>' + si.kargo + "</span></div>" +
             '<div class="csum tot"><span>Ödenecek toplam</span><b>' + si.toplam + "</b></div>" + si.src +
-            (link ? '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>" +
+            (link ? (NATIVE && NP.StoreCart
+                ? '<button class="btn accent block" data-cart-shop="' + s + '">' + esc(BRANDS[s].name) + " ödeme sayfasına geç</button>"
+                : '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>") +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
               : AUTO(s) ? '<button class="btn accent block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
                 '<p class="cnote">Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme sayfasına geçilir. ' + (addrOk(addr) ? "Kayıtlı bilgilerin forma yazılır. " : "İlk seferde bilgilerini bir kez girersin. ") + "E-posta, adres ve kargo adımları senin yerine tamamlanır; sana ödeme kalır.</p>"
@@ -1036,6 +1038,17 @@
       fill: addr.izin ? "(" + INJ_UI.toString() + ")(" + JSON.stringify(addr) + ");0" : "" })
       .catch(() => toast("Mağaza sayfası açılamadı"));
     track("begin_checkout", { store: s, items: items.length });
+  }
+  // Bağlantıyla sepet kuran mağaza (Shopify): uygulamada ödeme sayfası yine uygulama içinde açılır
+  function cartShop(s, link) {
+    const rows = cartRows().filter(r => r.ok && r.x.s === s);
+    if (!rows.length || !NATIVE || !NP.StoreCart) return;
+    autoRes = null; autoStore = "";     // sepete ekleme mağazanın bağlantısıyla olur; sonuç raporu yazmayız
+    NP.StoreCart.open({ url: new URL(rows[0].x.u).origin + "/", checkout: link, title: BRANDS[s].name,
+      cart: "return JSON.stringify({ items: [{ ok: true }], count: " + rows.length + ", total: null });",
+      prep: "(" + INJ_PREP.toString() + ")();0", fill: "" })
+      .catch(() => toast("Mağaza sayfası açılamadı"));
+    track("begin_checkout", { store: s, items: rows.length });
   }
   function autoDone() {      // mağaza ekranı kapanınca: neyin eklendiğini, neyin eklenemediğini olduğu gibi göster
     const s = autoStore, r = autoRes; autoStore = ""; if (!s || !r || !r.items) return;
@@ -1768,7 +1781,7 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-more],[data-fopen],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -1821,6 +1834,7 @@
     }
     if (d.cartDel) { cart = cart.filter(c => !(c.u === d.cartDel && (c.sz || "") === (d.sz || ""))); cartSave(); soft(); return; }
     if (d.cartAuto) { cartAuto(d.cartAuto); return; }
+    if (d.cartShop) { const g = cartRows().filter(r => r.ok && r.x.s === d.cartShop); cartShop(d.cartShop, cartLink(d.cartShop, g)); return; }
     if (d.cartGo) { cartGuide(d.cartGo); return; }
     if (d.fopen !== undefined) { openFilters(); return; }
     if (d.f && FD) {

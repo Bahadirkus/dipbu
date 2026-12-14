@@ -289,6 +289,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private func runFill() {
         if fillScript.isEmpty {
             say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende.")
+            uncover()
             return
         }
         say(stepsDone ? "Adres ve kargo girildi, kontrol ediliyor…" : "Bilgilerin giriliyor, ödeme adımına geçiliyor…", busy: true)
