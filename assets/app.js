@@ -86,6 +86,31 @@
   let seen = load("ir-seen", null);                // kampanya anahtarı → ilk görüldüğü an (ms); 0 = kurulumda vardı
   let cart = load("ir-cart", []);                  // Dipbu sepeti: [{ u: ürün adresi, sz: beden }] (yalnızca bu cihazda)
   let likes = new Set(load("ir-like", []));       // favori ürünler (ürün adresi)
+  let likeP = load("ir-likep", {});               // favoriye eklendiği andaki fiyat (fiyat düşünce haber vermek için)
+  let seenP = load("ir-seenp", []);               // son bakılan ürünler (adres), en yeni başta
+  /* Zevk: kullanıcıya soru sorulmaz; baktığı, beğendiği, sepete attığı ürünlerden öğrenilir (kategori, marka, fiyat bandı, beden).
+     Yalnızca bu cihazda durur, hiçbir yere gönderilmez. Zamanla söner: eski ilgi yenisinin önüne geçmesin. */
+  let taste = load("ir-taste", { c: {}, b: {}, z: {}, f: [], t: 0 });
+  (function () { const gun = taste.t ? (Date.now() - taste.t) / 864e5 : 0; if (gun >= 1) { const k = Math.pow(0.97, Math.min(gun, 120)); ["c", "b"].forEach(a => Object.keys(taste[a]).forEach(x => { taste[a][x] *= k; if (Math.abs(taste[a][x]) < 0.05) delete taste[a][x]; })); } })();
+  function tasteAdd(x, w) {
+    if (!x || !x.p) return;
+    taste.c[x.p] = (taste.c[x.p] || 0) + w; taste.b[x.b] = (taste.b[x.b] || 0) + w;
+    if (w >= 3 && x.eff > 0) { taste.f.push(Math.round(x.eff)); if (taste.f.length > 40) taste.f.shift(); }
+    taste.t = Date.now(); save("ir-taste", taste);
+  }
+  function tasteSize(tok) { if (!tok) return; taste.z[tok] = (taste.z[tok] || 0) + 1; taste.t = Date.now(); save("ir-taste", taste); }
+  const tasteSizes = () => { const o = {}; Object.keys(taste.z).filter(t => taste.z[t] >= 2).sort((a, b) => taste.z[b] - taste.z[a]).forEach(t => { const g = t.slice(0, 1); (o[g] = o[g] || []).length < 2 && o[g].push(t); }); return [].concat(o.g || [], o.a || [], o.c || []); };
+  function tasteScorer() {   // ürüne zevk puanı (0..~30) veren işlev; yeterli işaret yoksa hep 0
+    const cs = Object.values(taste.c).filter(v => v > 0), mc = Math.max(1, ...cs), mb = Math.max(1, ...Object.values(taste.b).filter(v => v > 0));
+    if (cs.reduce((a, v) => a + v, 0) < 6) return () => 0;
+    const f = taste.f.slice().sort((a, b) => a - b), med = f.length >= 4 ? f[Math.floor(f.length / 2)] : 0, mine = tasteSizes();
+    return x => {
+      let p = 14 * Math.max(-0.5, (taste.c[x.p] || 0) / mc) + 10 * Math.max(-0.5, (taste.b[x.b] || 0) / mb);
+      if (med && x.eff >= med * 0.5 && x.eff <= med * 1.8) p += 4;
+      if (mine.length && x.szt && x.szt.length) { const g = x.szt[0].slice(0, 2), benim = mine.filter(t => t.slice(0, 2) === g); if (benim.length) p += benim.some(t => x.szt.includes(t)) ? 5 : -6; }
+      return p;
+    };
+  }
   let swiped = new Set(load("ir-swiped", []));    // "Sırayla keşfet"te bakılan ürünler (ürün kimliği)
   let addr = load("ir-addr", null);                // teslimat adresi (yalnızca bu cihazda; sunucuya ve istatistiklere gönderilmez)
   let tmpPerks = null;
@@ -516,14 +541,15 @@
     else r.push("<li>Fiyatı <b>" + x.tk + " gündür</b> günde iki kez ölçüyoruz.</li>");
     if (x.r30 > 0) r.push("<li>" + (x.tk >= 30 ? "Son 30 günün en düşük fiyatı" : "Ölçtüğümüz " + x.tk + " günün en düşük fiyatı") + ": <b>" + tlx(x.r30) + "</b></li>");
     if (x.dip > 0) r.push("<li>Ölçtüğümüz en düşük fiyat: <b>" + tlx(x.dip) + "</b>" + (x.dipmi ? " — şu an o fiyatta" : "") + "</li>");
-    if (x.sbt >= 7) r.push("<li>Fiyat " + x.sbt + " gündür değişmedi.</li>");
+    if (x.dd >= 0 && x.onc > x.now) r.push("<li>Fiyat <b>" + (x.dd === 0 ? "bugün" : x.dd + " gün önce") + "</b> düştü; öncesinde " + tlx(x.onc) + " idi.</li>");
+    else if (x.sbt >= 7) r.push("<li>Fiyat " + x.sbt + " gündür değişmedi.</li>");
     if (x.zam) r.push("<li>Son 30 günde bu üründe fiyat artışı gördük.</li>");
     return '<div class="it-track"><h3>Fiyat takibi</h3><ul>' + r.join("") + "</ul></div>";
   }
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
     return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + (x.dipmi ? '<span class="pver dip">Dip fiyat</span>' : x.ger ? '<span class="pver">Düşüş doğrulandı</span>' : "") + (x.q ? '<span class="plow">Son ' + x.q + " adet</span>" : "") +
+      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + (x.dipmi ? '<span class="pver dip">Dip fiyat</span>' : x.dd >= 0 && x.dd <= 3 ? '<span class="pver yeni">' + (x.dd === 0 ? "Bugün düştü" : "Yeni düştü") + "</span>" : x.ger ? '<span class="pver">Düşüş doğrulandı</span>' : "") + (x.q ? '<span class="plow">Son ' + x.q + " adet</span>" : "") +
       '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + '</button></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
         ? '<span class="p-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
@@ -552,9 +578,11 @@
     const qs = [...by.values()], out = []; for (let i = 0; out.length < items.length; i++) qs.forEach(q => { if (q[i]) out.push(q[i]); }); return out; };
   function reco(l) {
     const by = new Map(); l.forEach(x => { if (!by.has(x.s)) by.set(x.s, []); by.get(x.s).push(x); });
-    const mixed = []; by.forEach(v => { turn(v, x => x.p).forEach((x, i) => mixed.push([i, x])); });
-    // i: ürünün kendi mağazasındaki sırası. Aynı sıradakiler indirim oranına göre dizilir.
-    return mixed.sort((a, b) => a[0] - b[0] || (b[1].pz || 0) - (a[1].pz || 0) || b[1].pct - a[1].pct || a[1].eff - b[1].eff).map(a => a[1]);
+    /* Önce her ürüne puan: Dipbu puanı (gerçek düşüş) + zevk puanı (kullanıcının ilgisi). Mağaza içi sıra bu puana göredir;
+       mağazalar yine dönüşümlü gelir ki tek mağaza ya da tek ilgi alanı listeyi kapatmasın (keşif payı kalır). */
+    const zv = tasteScorer(), puan = new Map(); l.forEach(x => puan.set(x, (x.pz || 0) + zv(x)));
+    const mixed = []; by.forEach(v => { v.sort((a, b) => puan.get(b) - puan.get(a) || b.pct - a.pct); turn(v, x => x.p).forEach((x, i) => mixed.push([i, x])); });
+    return mixed.sort((a, b) => a[0] - b[0] || puan.get(b[1]) - puan.get(a[1]) || b[1].pct - a[1].pct || a[1].eff - b[1].eff).map(a => a[1]);
   }
   const fList = v => Array.isArray(v) ? v.slice() : (v ? String(v).split(FSEP).filter(Boolean) : []);
   // Ürün listesinin bağlamı: tüm ürünler (/dipbu), tek mağaza (/marka/x) ya da tek kategori (/urun/x). Süzgeçler hepsinde aynı çalışır.
@@ -564,13 +592,13 @@
   const inCtx = x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.cat || x.p === FCTX.cat) && (!FCTX.br || bslug(x.b) === FCTX.br);
   function fNorm(P) {
     return { k: WHO.some(w => w[0] === P.k) ? P.k : gender, y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: fList(P.b), m: fList(P.m),
-      i: F_DISC.includes(+P.i) ? +P.i : 0, f: F_PRICE.includes(+P.f) ? +P.f : 0, d: P.d === "1" ? 1 : 0, s: F_SORT.some(x => x[0] === P.s) ? P.s : "", q: String(P.q || "").trim(), n: parseInt(P.n, 10) || 0 };
+      i: F_DISC.includes(+P.i) ? +P.i : 0, f: F_PRICE.includes(+P.f) ? +P.f : 0, d: P.d === "1" ? 1 : 0, z: ["h", "a", "d"].includes(P.z) ? P.z : "", s: F_SORT.some(x => x[0] === P.s) ? P.s : "", q: String(P.q || "").trim(), n: parseInt(P.n, 10) || 0 };
   }
   function findsLink(F, over) {
     const o = Object.assign({}, F, over), q = [];
     if (o.k && o.k !== gender) q.push("k=" + o.k);
     ["y", "u", "b", "m"].forEach(k => { if (k === "u" && FCTX.cat) return; const v = fList(o[k]); if (v.length) q.push(k + "=" + encodeURIComponent(v.join(FSEP))); });
-    if (o.i) q.push("i=" + o.i); if (o.f) q.push("f=" + o.f); if (o.d) q.push("d=1"); if (o.s) q.push("s=" + o.s);
+    if (o.i) q.push("i=" + o.i); if (o.f) q.push("f=" + o.f); if (o.d) q.push("d=1"); if (o.z) q.push("z=" + o.z); if (o.s) q.push("s=" + o.s);
     if (o.q) q.push("q=" + encodeURIComponent(o.q)); if (o.n) q.push("n=" + o.n);
     if (FCTX.keep) q.unshift(FCTX.keep);
     return FCTX.base + (q.length ? "?" + q.join("&") : "");
@@ -587,6 +615,7 @@
     if (skip !== "i" && F.i) l = l.filter(x => x.pct >= F.i);
     if (skip !== "f" && F.f) l = l.filter(x => x.eff <= F.f);
     if (skip !== "d" && F.d) l = l.filter(x => x.ger);
+    if (skip !== "z" && F.z) l = l.filter(x => F.z === "d" ? x.dipmi : x.dd >= 0 && x.dd <= (F.z === "h" ? 7 : 30));
     return l;
   }
   const fCount = F => (F.k === "cocuk" ? F.y.length : 0) + (FCTX.cat ? 0 : F.u.length) + F.b.length + F.m.length + (F.i ? 1 : 0) + (F.f ? 1 : 0) + (F.d ? 1 : 0);
@@ -660,6 +689,16 @@
     const html =
       '<div class="fbar"><button class="fbtn' + (nF ? " on" : "") + '" data-fopen aria-haspopup="dialog">' + I_FILTER + "Filtrele" + (nF ? ' <b>' + nF + "</b>" : "") + "</button>" +
         '<label class="chip-select' + (F.s ? " on" : "") + '"><span class="sr">Sırala</span><select data-fsort>' + F_SORT.map(x => '<option value="' + x[0] + '"' + (F.s === x[0] ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select></label>" +
+        (function () {   // öğrenilen bedenler: tek dokunuşla "bana uyanlar"
+          const mine = tasteSizes().filter(t => fApply(F, "b").some(x => (x.szt || []).includes(t))); if (!mine.length) return "";
+          const on = mine.every(t => F.b.includes(t));
+          return '<a class="chip' + (on ? " on" : "") + '" href="' + findsLink(F, { b: on ? F.b.filter(t => !mine.includes(t)) : [...new Set(F.b.concat(mine))], n: 0 }) + '">Bedenim: ' + esc(mine.map(t => t.slice(2)).join(", ")) + "</a>";
+        })() +
+        (function () {   // ne zaman düştü: kendi ölçümümüzden
+          const zl = fApply(F, "z"), nH = zl.filter(x => x.dd >= 0 && x.dd <= 7).length, nA = zl.filter(x => x.dd >= 0 && x.dd <= 30).length, nD = zl.filter(x => x.dipmi).length;
+          const c = (k, ad, n) => n || F.z === k ? '<a class="chip' + (F.z === k ? " on" : "") + '" href="' + findsLink(F, { z: F.z === k ? "" : k, n: 0 }) + '">' + ad + ' <span class="n">' + n.toLocaleString("tr-TR") + "</span></a>" : "";
+          return c("h", "Bu hafta düşenler", nH) + (nA > nH || F.z === "a" ? c("a", "Bu ay düşenler", nA) : "") + c("d", "Dip fiyat", nD);
+        })() +
         '<span class="divider-v"></span>' + WHO.slice(1).map(w => '<a class="chip' + (F.k === w[0] ? " on" : "") + '" href="' + findsLink(F, { k: F.k === w[0] ? "all" : w[0], y: [], n: 0 }) + '"' + (F.k === w[0] ? ' aria-current="true"' : "") + ">" + w[1] + "</a>").join("") + "</div>" +
       // Kategoriler her zaman görünür: dokununca eklenir, yeniden dokununca çıkar (birden çok seçilebilir)
       (catKeys.length && !FCTX.cat ? '<div class="chips fcats"><a class="chip' + (F.u.length ? "" : " on") + '" href="' + findsLink(F, { u: [], b: [], n: 0 }) + '">Tümü</a>' +
@@ -695,6 +734,7 @@
   }
   function scrItem(id) {
     findsRaw(); const x = FBYID[id] || KBYID[id] || null;
+    if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir. Liste günde 4 kez mağazaların sitesinden yeniden okunur.", "#/dipbu", "İndirimli ürünlere dön") };
     loadDetail(x.s);
     const D = detailOf(x) || {}, st = D.st || {};
@@ -771,6 +811,7 @@
   function cartPut(u, sz) {
     sz = sz || "";
     const kx = Object.values(KBYID).find(x => x.u === u); if (kx) katNot(kx);
+    { const cx = kx || (FINDS || []).find(x => x.u === u); if (cx) { tasteAdd(cx, 5); if (sz) tasteSize(szGroup(cx) + ":" + sz); } }
     if (!cart.some(c => c.u === u && (c.sz || "") === sz)) { cart.push(sz ? { u, sz } : { u }); cartSave(); track("add_to_cart", { product: u }); }
   }
   function cartSheet(x) {    // beden seçimi: yalnızca mağazada stokta görülen bedenler
@@ -1204,8 +1245,14 @@
     // Sırayla keşfet: ürünler tek tek gelir (ayrı bölüm; dokununca açılır)
     const dk = deckList(), teaser = dk.length ? '<a class="dkt" href="#/kaydir"><span class="dkt-im">' + dk.slice(0, 3).reverse().map(x => x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "<i></i>").join("") +
       '</span><span class="b-tx"><b>Sırayla keşfet</b><span>Ürünler tek tek gelsin: sağa kaydır beğen, sola geç, aşağı çek sepete at</span></span>' + I.chev + "</a>" : "";
-    return { tab: "dipbu", html: head +
-      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın dip fiyatlı " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede. Fiyatları günde iki kez ölçüyoruz.</p></div>" + teaser + L.html + footerLinks(),
+    // Favorilerde fiyatı düşenler: favoriye eklendiği andaki fiyata göre (kullanıcıyı geri getiren en güçlü neden)
+    const byU = {}; findsRaw().forEach(x => { byU[x.u] = x; });
+    const dusen = [...likes].map(u => byU[u]).filter(x => x && likeP[x.u] > 0 && x.eff <= likeP[x.u] * 0.99);
+    const favNot = dusen.length ? '<a class="favdrop" href="#/favoriler"><b>Favorilerindeki ' + dusen.length + " üründe fiyat düştü</b><span>" + esc(dusen[0].b + " " + dusen[0].n).slice(0, 60) + ": " + tlx(likeP[dusen[0].u]) + " → " + tlx(dusen[0].eff) + "</span>" + I.chev + "</a>" : "";
+    const sonB = seenP.map(u => byU[u]).filter(Boolean).slice(0, 10);
+    const sonRail = sonB.length >= 3 && !params.q && !Object.keys(params).some(k => ["u", "b", "m", "i", "f", "d", "z"].includes(k)) ? '<section class="section seenrail">' + secHead("Son baktıkların", "", "", "") + '<div class="rail">' + sonB.map(y => findCard(y)).join("") + "</div></section>" : "";
+    return { tab: "dipbu", html: head + favNot +
+      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın dip fiyatlı " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede. Fiyatları günde iki kez ölçüyoruz.</p></div>" + teaser + sonRail + L.html + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
   }
 
@@ -1245,7 +1292,7 @@
       if (sizes.length > 1) { card.style.transition = "transform .18s"; card.style.transform = ""; card.className = "dk top"; cartSheet(x); return; }   // beden seçilince eklenir ve sıradaki ürüne geçilir
       cartPut(x.u, sizes[0] || ""); deckMark(x.id); toast("Sepete eklendi" + (sizes[0] ? ", beden " + sizes[0] : "")); fly("translateY(110vh)"); return;
     }
-    if (act === "like") { if (!likes.has(x.u)) { likes.add(x.u); save("ir-like", [...likes]); track("like_product", { product: x.u, via: "deck" }); } deckMark(x.id); fly("translate(130vw,-4vh) rotate(18deg)"); return; }
+    if (act === "like") { if (!likes.has(x.u)) { likes.add(x.u); save("ir-like", [...likes]); likeP[x.u] = x.eff; save("ir-likep", likeP); tasteAdd(x, 3); track("like_product", { product: x.u, via: "deck" }); } deckMark(x.id); fly("translate(130vw,-4vh) rotate(18deg)"); return; }
     deckMark(x.id); fly("translate(-130vw,-4vh) rotate(-18deg)");
   }
   function deckBind() {
@@ -1997,6 +2044,7 @@
     if (d.like) {          // favori: kartta ve ürün detayında
       e.preventDefault(); e.stopPropagation();
       const on = !likes.has(d.like); on ? likes.add(d.like) : likes.delete(d.like); save("ir-like", [...likes]);
+      { const lx = (FINDS || []).find(y => y.u === d.like) || Object.values(KBYID).find(y => y.u === d.like); if (on) { if (lx) { likeP[d.like] = lx.eff; tasteAdd(lx, 3); } } else delete likeP[d.like]; save("ir-likep", likeP); }
       track(on ? "like_product" : "unlike_product", { product: d.like }); toast(on ? "Favorilere eklendi" : "Favorilerden çıkarıldı"); soft(); return;
     }
     if (d.clearLikes !== undefined) { findsRaw(); const ok = new Set(FINDS.map(x => x.u)); likes = new Set([...likes].filter(u => ok.has(u))); save("ir-like", [...likes]); soft(); return; }

@@ -93,6 +93,7 @@ async function readStore(cfg) {
     const o = hOlcu(H, cfg.store, r.u, gun, r.now); if (!o) continue;
     r.tk = o.takip; r.dip = o.dip; r.sbt = o.sabit; if (o.zam30) r.zam = 1;
     if (o.ref30 > 0) r.r30 = o.ref30;
+    if (o.dusGun >= 0 && o.onceki > 0) { r.dd = o.dusGun; r.onc = o.onceki; }
   }
   const magPct = r => r.old > r.now ? 1 - r.now / r.old : 0;
   const gercekPct = r => r.r30 > 0 ? (r.r30 > r.now ? 1 - r.now / r.r30 : 0) : null;
@@ -167,6 +168,8 @@ function hOlcu(H, store, u, day, simdi) {
   }
   const sonK = a[a.length - 1];
   o.sabit = sonK[1] === simdi ? day - sonK[0] : 0;
+  // Son fiyat değişimi bir düşüşse: kaç gün önce düştü ve düşmeden önce kaçtı (kendi kaydımızdan)
+  if (a.length >= 2 && sonK[1] === simdi && a[a.length - 2][1] > sonK[1]) { o.dusGun = day - sonK[0]; o.onceki = a[a.length - 2][1]; }
   return o;
 }
 function hYaz(file, H, day) {
