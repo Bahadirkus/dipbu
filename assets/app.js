@@ -420,7 +420,7 @@
            ölçüm varsa indirim, son 30 günde uygulanan en düşük fiyata göre hesaplanır (Fiyat Etiketi Yönetmeliği'nin ölçütü). */
         o.ref = x.r30 > 0 ? Math.min(x.r30, x.old) : x.old;
         o.pct = Math.round((1 - o.eff / o.ref) * 100);
-        o.ger = x.r30 > 0 && x.tk >= 7 && o.eff < x.r30;          // ölçümle doğrulanmış düşüş
+        o.ger = x.r30 > 0 && x.tk >= 2 && o.eff < x.r30;          // ölçümle doğrulanmış düşüş (kendi kaydımızda fiyat düştü)
         o.dipmi = x.dip > 0 && x.tk >= 14 && o.eff <= x.dip;      // ölçtüğümüz en düşük fiyat
         if (o.sz) { const gr = szGroup(o); o.szt = o.sz.map(v => gr + ":" + v); }
         o.id = pidOf(x.u);
@@ -514,7 +514,7 @@
     const r = [];
     if (x.tk < 7) r.push("<li>Bu ürünün fiyatını " + (x.tk < 1 ? "bugün ölçmeye başladık" : x.tk + " gündür ölçüyoruz") + "; indirim bilgisi şimdilik mağazanın yazdığı eski fiyata dayanıyor.</li>");
     else r.push("<li>Fiyatı <b>" + x.tk + " gündür</b> günde iki kez ölçüyoruz.</li>");
-    if (x.r30 > 0) r.push("<li>Son 30 günün en düşük fiyatı: <b>" + tlx(x.r30) + "</b></li>");
+    if (x.r30 > 0) r.push("<li>" + (x.tk >= 30 ? "Son 30 günün en düşük fiyatı" : "Ölçtüğümüz " + x.tk + " günün en düşük fiyatı") + ": <b>" + tlx(x.r30) + "</b></li>");
     if (x.dip > 0) r.push("<li>Ölçtüğümüz en düşük fiyat: <b>" + tlx(x.dip) + "</b>" + (x.dipmi ? " — şu an o fiyatta" : "") + "</li>");
     if (x.sbt >= 7) r.push("<li>Fiyat " + x.sbt + " gündür değişmedi.</li>");
     if (x.zam) r.push("<li>Son 30 günde bu üründe fiyat artışı gördük.</li>");
@@ -670,7 +670,7 @@
         ? '<p class="fcount"><b>' + l.length.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length ? ", seçtiğin beden stokta" : "") + "</p>" +
           '<div class="pgrid">' + l.slice(0, shown).map(x => findCard(x, F.b)).join("") + "</div>" +
           (l.length > shown ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster (' + (l.length - shown).toLocaleString("tr-TR") + " ürün daha)</button></div>" : "") +
-          '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepette” yazan tutar, mağazanın ürün sayfasında kendi hesaplayıp gösterdiği sepet fiyatıdır; üstündeki tutar sitedeki etiket fiyatıdır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Dipbu her ürünün fiyatını günde iki kez kendi ölçer; ölçüm biriktiğinde indirim oranı, mağazanın yazdığı eski fiyata göre değil, son 30 günde uygulanan en düşük fiyata göre hesaplanır. Son 30 günde aynı ya da daha ucuza satılmış ürün bu listeye girmez. Ölçümü yeni başlayan üründe mağazanın kendi indirim bilgisi kullanılır. Dipbu ürün satmaz.</p>"
+          '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepette” yazan tutar, mağazanın ürün sayfasında kendi hesaplayıp gösterdiği sepet fiyatıdır; üstündeki tutar sitedeki etiket fiyatıdır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Dipbu her ürünün fiyatını günde iki kez kendi ölçer; ölçüm biriktiğinde indirim oranı, mağazanın yazdığı eski fiyata göre değil, kendi ölçtüğümüz en düşük fiyata göre hesaplanır (30 günlük ölçüm birikince yönetmeliğin ölçütü olan “son 30 günün en düşük fiyatı” uygulanır). Son 30 günde aynı ya da daha ucuza satılmış ürün bu listeye girmez. Ölçümü yeni başlayan üründe mağazanın kendi indirim bilgisi kullanılır. Dipbu ürün satmaz.</p>"
         : empty("", "Bu seçimlere uyan ürün yok", (F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + "Bir süzgeci kaldır ya da aramayı değiştir.", findsLink({ k: F.k }), "Süzgeçleri temizle"));
     return { html, total, stores: brandsOf(findsRaw().map(x => ({ brand: x.s }))).length, q: F.q };
   }
@@ -718,7 +718,7 @@
         (x.eff < x.now
           ? '<p class="it-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></p><p class="pbk it-bk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></p>"
           : '<p class="it-price"><s>' + tlx(x.ref || x.old) + "</s> <b>" + tlx(x.eff) + "</b></p>") +
-        '<p class="it-save">' + (x.ger ? "Son 30 günün en düşük fiyatına göre " : "Mağazanın yazdığı eski fiyata göre ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" +
+        '<p class="it-save">' + (x.ger ? (x.tk >= 30 ? "Son 30 günün en düşük fiyatına göre " : "Ölçtüğümüz " + x.tk + " günün en düşük fiyatına göre ") : "Mağazanın yazdığı eski fiyata göre ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" +
         takipKutu(x) +
         (sizes.length
           ? '<div class="it-sz" id="it-sz"><h3>Beden' + (sel ? ' <span>' + esc(sel) + "</span>" : "") + '</h3><div class="fopts">' +
