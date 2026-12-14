@@ -36,9 +36,30 @@ const brandIds = Object.keys(BRANDS).sort((a, b) => BRANDS[a].name.localeCompare
 const nStores = brandIds.length, nLive = live.length;
 const deals = DEALS.filter(x => BRANDS[x.s] && x.old > x.now && x.u).map(x => Object.assign({ pct: Math.round((1 - x.now / x.old) * 100) }, x)).sort((a, b) => b.pct - a.pct);
 
+// Ürün markasının adresteki adı: assets/app.js içindeki bslug ile aynı olmalı
+const TRMAP = { "ı":"i","ş":"s","ğ":"g","ü":"u","ö":"o","ç":"c","â":"a","î":"i","û":"u" };
+const norm = s => String(s).toLocaleLowerCase("tr-TR").replace(/[ışğüöçâîû]/g, ch => TRMAP[ch]).replace(/['’`]/g, "");
+const bslug = s => norm(s).replace(/&/g, " ve ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const GEN = { kadin: "Kadın", erkek: "Erkek", cocuk: "Çocuk" };
+const low = s => s.toLocaleLowerCase("tr-TR");
+// Ürün markaları: aynı markanın farklı yazımları (PUMA / Puma) tek adda toplanır, en sık yazım gösterilir
+const PB = {};
+deals.forEach(x => { const k = bslug(x.b); if (!k) return; const e = PB[k] || (PB[k] = { k, names: {}, list: [] }); e.names[x.b] = (e.names[x.b] || 0) + 1; e.list.push(x); });
+Object.values(PB).forEach(e => { e.name = Object.keys(e.names).sort((a, b) => e.names[b] - e.names[a] || (a === a.toUpperCase()) - (b === b.toUpperCase()))[0]; });
+const pbIds = Object.keys(PB).sort((a, b) => PB[b].list.length - PB[a].list.length || PB[a].name.localeCompare(PB[b].name, "tr"));
+// Ürün satırı ve özet: fiyatlar ürün dosyasındaki son okumadan
+const dLine = x => '<li><a href="' + esc(x.aff || x.u) + '" rel="sponsored nofollow noopener">' + esc(x.b) + " " + esc(x.n) + "</a>: " + tl(x.now) + " (önceki fiyat " + tl(x.old) + ", %" + x.pct + " indirim, " + esc(BRANDS[x.s].name) + ")</li>";
+const storesOf = l => [...new Set(l.map(x => BRANDS[x.s].name))];
+const joinTr = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " ve " + a[a.length - 1];
+const summ = l => { const mx = Math.max(...l.map(x => x.pct)), mn = Math.min(...l.map(x => x.now)); return { mx, mn, st: storesOf(l) }; };
+const itemLd = (name, url, l) => ({ "@context": "https://schema.org", "@type": "ItemList", name, url: ORIGIN + url, numberOfItems: l.length,
+  itemListElement: l.slice(0, 30).map((x, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Product", name: x.b + " " + x.n, brand: { "@type": "Brand", name: x.b }, ...(x.img ? { image: x.img } : {}),
+    offers: { "@type": "Offer", price: x.now, priceCurrency: "TRY", availability: "https://schema.org/InStock", url: x.u, seller: { "@type": "Organization", name: BRANDS[x.s].name } } } })) });
+const updated = fDay((W.PRODUCTS_SEEN_AT || W.PRODUCTS_UPDATED || today).slice(0, 10));
+
 const cLine = c => "<li><a href=\"/marka/" + c.brand + "\">" + esc(c.b.name) + "</a>: " + esc(c.title) + (c.code ? " Kod: <b>" + esc(c.code) + "</b>." : "") + " (" + esc(when(c)) + ")</li>";
 const ul = (items, max) => items.length ? "<ul>" + items.slice(0, max || 400).join("") + "</ul>" : "<p>Şu anda listelenecek kayıt yok.</p>";
-const NAV = '<p><a href="/">Ana sayfa</a> · <a href="/kategoriler">Kategoriler</a> · <a href="/magazalar">Mağazalar</a> · <a href="/kuponlar">İndirim kodları</a> · <a href="/dipbu">Dipbu\'da buldum</a> · <a href="/takvim">İndirim takvimi</a> · <a href="/hakkinda">Hakkımızda</a></p>';
+const NAV = '<p><a href="/">Ana sayfa</a> · <a href="/kategoriler">Kategoriler</a> · <a href="/markalar">Markalar</a> · <a href="/magazalar">Mağazalar</a> · <a href="/kuponlar">İndirim kodları</a> · <a href="/dipbu">Dipbu\'da buldum</a> · <a href="/takvim">İndirim takvimi</a> · <a href="/hakkinda">Hakkımızda</a></p>';
 const crumbsLd = list => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x[0], item: ORIGIN + x[1] })) });
 
@@ -52,7 +73,8 @@ add({ url: "/", file: "index.html", title: HOME_T, desc: HOME_D, index: true, pr
   ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Dipbu", url: ORIGIN + "/", inLanguage: "tr" }],
   body: "<h1>" + HOME_T + "</h1><p>" + esc(HOME_D) + "</p>" + NAV +
     "<h2>Mağazalar</h2>" + ul(brandIds.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + " indirimleri</a> (" + (byBrand[k] || []).length + " kampanya)</li>")) +
-    "<h2>Kategoriler</h2>" + ul(PRODUCTS.map(p => '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a></li>")) });
+    "<h2>Kategoriler</h2>" + ul(PRODUCTS.map(p => '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a></li>")) +
+    "<h2>Markalar</h2>" + ul(pbIds.filter(k => PB[k].list.length >= 3).slice(0, 40).map(k => '<li><a href="/indirim/' + k + '">' + esc(PB[k].name) + " indirimleri</a></li>")) });
 
 add({ url: "/kategoriler", title: "Kategoriler", index: true, prio: "0.8",
   desc: "Mont, bot, triko, takı, parfüm ve diğer " + PRODUCTS.length + " ürün kategorisinde hangi mağazada indirim olduğunu gör.",
@@ -83,8 +105,29 @@ add({ url: "/kampanyalar", title: "Tüm kampanyalar", index: true, prio: "0.7",
   desc: nStores + " mağazada bugün geçerli " + nLive + " kampanya: indirimler, kupon kodları, kart ve operatör avantajları.",
   body: "<h1>Tüm kampanyalar</h1>" + NAV + ul(live.slice().sort((a, b) => (b.pct || 0) - (a.pct || 0)).map(cLine), 150) });
 
+const MIN_BRAND = 3, MIN_SUB = 4;
 PRODUCTS.forEach(p => {
   const list = live.filter(c => (c.prod || []).includes(p.k));
+  const dl = deals.filter(x => x.p === p.k);
+  if (dl.length) {
+    const subs = Object.keys(GEN).map(g => [g, dl.filter(x => (x.g || []).includes(g))]).filter(a => a[1].length >= MIN_SUB);
+    const brs = pbIds.map(k => [k, dl.filter(x => bslug(x.b) === k)]).filter(a => a[1].length >= MIN_SUB);
+    const S = summ(dl);
+    add({ url: "/urun/" + p.k, title: p.name + " indirimleri: " + dl.length + " ürün, en fazla %" + S.mx + " indirim", index: true, prio: "0.9",
+      desc: joinTr(S.st.slice(0, 4)) + (S.st.length > 4 ? " ve diğer mağazalarda" : "") + " indirimdeki " + dl.length + " " + low(p.name) + " ürünü tek listede. En düşük fiyat " + tl(S.mn) + ", en fazla %" + S.mx + " indirim. " + updated + " güncel fiyatlar.",
+      ld: [crumbsLd([["Dipbu", "/"], ["Kategoriler", "/kategoriler"], [p.name, "/urun/" + p.k]]), itemLd(p.name + " indirimleri", "/urun/" + p.k, dl)],
+      body: "<h1>" + esc(p.name) + " indirimleri</h1><p>" + esc(joinTr(S.st)) + " sitelerinde en az %30 indirimli " + dl.length + " " + esc(low(p.name)) + " ürünü. Fiyatlar " + updated + " tarihinde mağazaların ürün listelerinden alındı.</p>" + NAV +
+        (subs.length ? "<h2>Kime</h2>" + ul(subs.map(([g, l]) => '<li><a href="/urun/' + p.k + "/" + g + '">' + GEN[g] + " " + esc(low(p.name)) + " indirimleri</a> (" + l.length + " ürün)</li>")) : "") +
+        (brs.length ? "<h2>Markalar</h2>" + ul(brs.map(([k, l]) => '<li><a href="/indirim/' + k + "/" + p.k + '">' + esc(PB[k].name) + " " + esc(low(p.name)) + "</a> (" + l.length + " ürün)</li>")) : "") +
+        "<h2>En yüksek indirimler</h2>" + ul(dl.map(dLine), 60) + (list.length ? "<h2>Kampanyalar</h2>" + ul(list.map(cLine)) : "") });
+    subs.forEach(([g, l]) => { const T = GEN[g] + " " + low(p.name), S2 = summ(l);
+      add({ url: "/urun/" + p.k + "/" + g, title: T + " indirimleri: " + l.length + " ürün, en fazla %" + S2.mx + " indirim", index: true, prio: "0.8",
+        desc: T + " indirimleri: " + joinTr(S2.st.slice(0, 4)) + " sitelerinde " + l.length + " ürün, en düşük fiyat " + tl(S2.mn) + ". " + updated + " güncel fiyatlar.",
+        ld: [crumbsLd([["Dipbu", "/"], [p.name, "/urun/" + p.k], [T, "/urun/" + p.k + "/" + g]]), itemLd(T + " indirimleri", "/urun/" + p.k + "/" + g, l)],
+        body: "<h1>" + esc(T) + " indirimleri</h1><p>" + esc(joinTr(S2.st)) + " sitelerinde en az %30 indirimli " + l.length + " ürün. Fiyatlar " + updated + " tarihinde alındı.</p>" + NAV +
+          '<p><a href="/urun/' + p.k + '">Tüm ' + esc(low(p.name)) + " indirimleri</a></p>" + ul(l.map(dLine), 80) }); });
+    return;
+  }
   const stores = new Set(list.map(c => c.brand)).size;
   add({ url: "/urun/" + p.k, title: p.name + " indirimleri", index: true, prio: "0.8",
     desc: p.name + " için bugün " + stores + " mağazada " + list.length + " kampanya var. Bitiş tarihlerini ve kupon kodlarını karşılaştır.",
@@ -101,6 +144,28 @@ brandIds.forEach(k => {
     ld: [crumbsLd([["Dipbu", "/"], ["Mağazalar", "/magazalar"], [b.name, "/marka/" + k]])],
     body: "<h1>" + esc(b.name) + " indirimleri ve kampanyaları</h1>" + NAV + ul(list.map(c => "<li>" + esc(c.title) + (c.code ? " Kod: <b>" + esc(c.code) + "</b>." : "") + " (" + esc(when(c)) + ")</li>")) +
       '<p>Mağazanın sitesi: <a href="' + esc(b.url) + '" rel="nofollow noopener">' + esc(b.url.replace(/^https?:\/\/(www\.)?/, "")) + "</a></p>" });
+});
+
+const pbShown = pbIds.filter(k => PB[k].list.length >= MIN_BRAND);
+add({ url: "/markalar", title: "Markalar: indirimdeki ürünler marka marka", index: true, prio: "0.8",
+  desc: pbShown.length + " markanın indirimli ürünleri: " + pbShown.slice(0, 8).map(k => PB[k].name).join(", ") + " ve diğerleri. Marka seç, mağazalardaki indirimli ürünleri tek listede gör.",
+  body: "<h1>Markalar</h1><p>Mağazalarda indirimde olan ürünlerin markaları. Bir markaya dokun; o markanın farklı mağazalardaki indirimli ürünleri tek listede.</p>" + NAV +
+    ul(pbShown.map(k => '<li><a href="/indirim/' + k + '">' + esc(PB[k].name) + " indirimleri</a> (" + PB[k].list.length + " ürün)</li>")) });
+pbShown.forEach(k => {
+  const e = PB[k], l = e.list, S = summ(l);
+  const cats = Object.entries(l.reduce((m, x) => (m[x.p] = (m[x.p] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);
+  add({ url: "/indirim/" + k, title: e.name + " indirimleri: " + l.length + " ürün, en fazla %" + S.mx + " indirim", index: true, prio: "0.9",
+    desc: e.name + " indirimleri tek listede: " + joinTr(S.st.slice(0, 4)) + " sitelerinde " + l.length + " ürün, en düşük fiyat " + tl(S.mn) + ", en fazla %" + S.mx + " indirim. " + updated + " güncel fiyatlar.",
+    ld: [crumbsLd([["Dipbu", "/"], ["Markalar", "/markalar"], [e.name, "/indirim/" + k]]), itemLd(e.name + " indirimleri", "/indirim/" + k, l)],
+    body: "<h1>" + esc(e.name) + " indirimleri</h1><p>" + esc(joinTr(S.st)) + " sitelerinde en az %30 indirimli " + l.length + " " + esc(e.name) + " ürünü. Fiyatlar " + updated + " tarihinde mağazaların ürün listelerinden alındı.</p>" + NAV +
+      "<h2>Kategoriler</h2>" + ul(cats.map(([c, n]) => n >= MIN_SUB ? '<li><a href="/indirim/' + k + "/" + c + '">' + esc(e.name) + " " + esc(low(PMAP[c].name)) + "</a> (" + n + " ürün)</li>" : "<li>" + esc(PMAP[c].name) + " (" + n + " ürün)</li>")) +
+      "<h2>En yüksek indirimler</h2>" + ul(l.map(dLine), 80) });
+  cats.filter(c => c[1] >= MIN_SUB).forEach(([c]) => { const l2 = l.filter(x => x.p === c), S2 = summ(l2), T = e.name + " " + low(PMAP[c].name);
+    add({ url: "/indirim/" + k + "/" + c, title: T + " indirimleri: " + l2.length + " ürün, en fazla %" + S2.mx + " indirim", index: true, prio: "0.8",
+      desc: T + " indirimleri: " + joinTr(S2.st.slice(0, 4)) + " sitelerinde " + l2.length + " ürün, en düşük fiyat " + tl(S2.mn) + ". " + updated + " güncel fiyatlar.",
+      ld: [crumbsLd([["Dipbu", "/"], [e.name, "/indirim/" + k], [T, "/indirim/" + k + "/" + c]]), itemLd(T + " indirimleri", "/indirim/" + k + "/" + c, l2)],
+      body: "<h1>" + esc(T) + " indirimleri</h1><p>" + esc(joinTr(S2.st)) + " sitelerinde en az %30 indirimli " + l2.length + " ürün. Fiyatlar " + updated + " tarihinde alındı.</p>" + NAV +
+        '<p><a href="/indirim/' + k + '">Tüm ' + esc(e.name) + ' indirimleri</a> · <a href="/urun/' + c + '">Tüm ' + esc(low(PMAP[c].name)) + " indirimleri</a></p>" + ul(l2.map(dLine), 80) }); });
 });
 
 // Tek tek kampanyalar: paylaşılan bağlantılar açılsın diye üretilir; kısa ömürlü oldukları için arama motoruna kapalıdır
@@ -133,7 +198,7 @@ tpl = setTag(tpl, /<meta name="description" content="[^"]*">/, '<meta name="desc
 fs.writeFileSync(tplPath, tpl);
 
 // 2) Diğer sayfalar
-["marka", "urun", "kampanya", "taktik"].forEach(d => fs.rmSync(path.join(ROOT, d), { recursive: true, force: true }));
+["marka", "urun", "kampanya", "taktik", "indirim"].forEach(d => fs.rmSync(path.join(ROOT, d), { recursive: true, force: true }));
 function pageHtml(p, is404) {
   let h = tpl;
   const full = p.title + " · Dipbu";
