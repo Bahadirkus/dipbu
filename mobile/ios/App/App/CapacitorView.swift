@@ -110,9 +110,6 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         // Mağaza sayfasında çift dokunuşla ya da yazı alanına dokununca yakınlaştırma olmasın.
         let noZoom = "try{var s=document.createElement('style');s.textContent='html,body{touch-action:manipulation!important}';document.documentElement.appendChild(s);var m=document.querySelector('meta[name=viewport]');if(!m&&document.head){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}if(m){m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')}}catch(e){}"
         cfg.userContentController.addUserScript(WKUserScript(source: noZoom, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-        // Mağaza sayfasında çift dokunuşla yakınlaştırma olmaz.
-        let noZoom = "try{var s=document.createElement('style');s.textContent='html{touch-action:manipulation}';document.documentElement.appendChild(s)}catch(e){}"
-        cfg.userContentController.addUserScript(WKUserScript(source: noZoom, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
         web.uiDelegate = self
