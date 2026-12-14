@@ -19,10 +19,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Fiyat geçmişini al ("fiyat-gecmisi" dalı)
+        run: git fetch -q --depth 1 origin fiyat-gecmisi && git show FETCH_HEAD:history.json > /tmp/history.json || echo "Fiyat geçmişi yok, yeni başlıyor"
       - name: Feed'leri oku ve ürün dosyasını yaz
         env:
           FEED_BASE: ${{ secrets.FEED_BASE }}
+          HISTORY_FILE: /tmp/history.json
         run: node tools/feed/run.js
+      - name: Fiyat geçmişini kaydet (tek commit, üzerine yazılır; ana dal şişmez)
+        run: |
+          rm -rf /tmp/hg && mkdir /tmp/hg && cp /tmp/history.json /tmp/hg/ && cd /tmp/hg
+          git init -q && git add history.json
+          git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Fiyat geçmişi $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:fiyat-gecmisi
       - name: Doğrula, sayfaları üret ve yayınla
         run: |
           git config user.name "dipbu-bot"
