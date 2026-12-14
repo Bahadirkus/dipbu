@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T22:36:26.730Z",
+ "at": "2026-12-14T22:39:11.501Z",
  "stores": [
   {
    "store": "colins",
@@ -12,7 +12,7 @@
     "sahte": 0,
     "yeni": 5455
    },
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "sportive",
@@ -64,7 +64,7 @@
     "sahte": 0,
     "yeni": 8260
    },
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "hatemoglu",
@@ -77,7 +77,7 @@
     "sahte": 0,
     "yeni": 1879
    },
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "hotic",
@@ -103,7 +103,7 @@
     "sahte": 0,
     "yeni": 21943
    },
-   "secs": 4
+   "secs": 3
   },
   {
    "store": "ayakkabidunyasi",
@@ -168,7 +168,7 @@
     "sahte": 0,
     "yeni": 6106
    },
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "saatsaat",
