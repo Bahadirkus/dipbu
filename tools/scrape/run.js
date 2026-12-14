@@ -8,7 +8,7 @@
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
 const ROOT = path.join(__dirname, "..", "..");
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const MIN_ROWS = 10;   // bundan az ürün dönerse liste adresi değişmiş sayılır ve mağaza atlanır (mağaza başına üst sınır: toplayıcıda 480, doğrulayıcıda 500)
+const MIN_ROWS = 10;   // bundan az ürün dönerse liste adresi değişmiş sayılır ve mağaza atlanır (mağaza başına üst sınır: toplayıcıda 900, doğrulayıcıda 950)
 const realFetch = globalThis.fetch;
 // collect.js tarayıcı için yazıldı; burada aynı kod, mağaza adresine göre çözülen fetch ile çalışır
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };

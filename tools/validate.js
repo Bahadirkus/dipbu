@@ -143,7 +143,7 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
     else if (x.seen > today) err(`${id}: seen tarihi gelecekte`);
     per[x.s] = (per[x.s] || 0) + 1;
   });
-  Object.entries(per).forEach(([k, n]) => { if (n > 500) err(`Ürünler: ${k} için ${n} ürün var (en fazla 500)`); });
+  Object.entries(per).forEach(([k, n]) => { if (n > 950) err(`Ürünler: ${k} için ${n} ürün var (en fazla 950)`); });
   if (W.PRODUCTS_SEEN_AT !== undefined && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(W.PRODUCTS_SEEN_AT)) err("PRODUCTS_SEEN_AT biçimi YYYY-MM-DDTHH:MM olmalı");
   const every = (W.SITE && W.SITE.updateEveryDays) || 1;
   const fresh = D.filter(x => isDate(x.seen) && (Date.parse(today) - Date.parse(x.seen)) / 864e5 <= every + 1).length;

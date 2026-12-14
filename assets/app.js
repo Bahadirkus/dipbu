@@ -1441,7 +1441,8 @@
     };
     return { tab: "", html: appbarBack("Kampanyalar ve kuponlar", "#/profil") +
       '<div class="psearch"><label class="search-field">' + I.search + '<span class="sr">Mağaza ara</span><input type="search" id="camp-filter" placeholder="Mağaza ara" autocomplete="off" enterkeyhint="search"></label></div>' +
-      '<div class="chips"><a class="chip' + (only ? "" : " on") + '" href="#/kampanyalar">Tümü <span class="n">' + ITEMS.filter(c => genOK(c) && (isLive(c) || c.st.kind === "soon")).length + '</span></a><a class="chip' + (only ? " on" : "") + '" href="#/kampanyalar?t=kupon">Yalnızca kupon kodları <span class="n">' + nCode + "</span></a></div>" +
+      '<div class="chips"><a class="chip' + (only ? "" : " on") + '" href="#/kampanyalar">Tümü <span class="n">' + ITEMS.filter(c => genOK(c) && (isLive(c) || c.st.kind === "soon")).length + '</span></a><a class="chip' + (only ? " on" : "") + '" href="#/kampanyalar?t=kupon">Yalnızca kupon kodları <span class="n">' + nCode + "</span></a>" +
+      '<a class="chip" href="#/takvim">Takvim <span class="n">' + ITEMS.filter(c => genOK(c) && (c.st.kind === "soon" || (c.st.kind === "active" && c.st.endDate))).length + "</span></a></div>" +
       '<p class="count"><b>' + keys.length + "</b> mağaza. Mağazaya dokun, kampanya ve kuponlarını gör.</p>" +
       (keys.length ? '<div id="camp-list">' + keys.map(group).join("") + '</div><div id="camp-empty" hidden>' + empty("", "Mağaza bulunamadı", "Farklı bir yazım dene.") + "</div>" : empty("", "Şu an listelenen kampanya yok", "")) +
       '<p class="note">Kampanya ve kupon bilgileri mağazaların duyurularına dayanır, ' + dataDate() + " tarihinde kontrol edildi. Geçerliliğini mağazanın sitesinde doğrula.</p>" };
@@ -1471,7 +1472,7 @@
           rest.length + " kampanya bitiyor</b><span>" + esc(restBrands.slice(0, 3).map(k => BRANDS[k].name).join(", ")) + (restBrands.length > 3 ? " ve " + (restBrands.length - 3) + " mağaza daha" : "") + "</span></span>" + I.chev + "</a>" : "") +
         "</div></section>";
     }
-    return { tab: "kesfet", html: appbarBack("İndirim takvimi", "#/") +
+    return { tab: "", html: appbarBack("İndirim takvimi", "#/kampanyalar") +
       '<p class="count" style="padding-top:14px">Önümüzdeki 30 gün: hangi indirim ne zaman başlıyor, hangisi ne zaman bitiyor. Zile dokun, hatırlatma kur.</p>' +
       (started.length ? '<section class="section" style="margin-top:8px">' + secHead("Şu an süren sezon indirimleri", "") + list(started) + "</section>" : "") +
       (shown ? '<div style="margin-top:16px">' + out + "</div>" : empty("🗓️", "Önümüzdeki günlerde kayıtlı tarih yok", "Yeni tarih açıklandığında burada görünecek.")) +

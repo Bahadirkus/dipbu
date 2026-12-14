@@ -137,7 +137,7 @@
         dbg.push("bölüm: " + segs.map(c => c.label).join("/") + "; az kalan birleşimler için " + tried + " ek arama");
       } else if (segs.length) dbg.push("bölüm: " + segs.map(c => c.label).join("/"));
     }
-    const sel = pick(rows, cfg.capCat || 24, cfg.capStore || 480);
+    const sel = pick(rows, cfg.capCat || 44, cfg.capStore || 900);
     await pool(sel, 4, async r => {
       const d = await J(r.u + (r.u.includes("?") ? "&" : "?") + "format=json");
       if (d.in_stock === false) { r.out = 1; return; }
@@ -196,7 +196,7 @@
         if (P.length < 250) break; await sleep(300);
       }
     }
-    return { total: rows.length, rows: pick(rows, cfg.capCat || 30, cfg.capStore || 300) };
+    return { total: rows.length, rows: pick(rows, cfg.capCat || 50, cfg.capStore || 600) };
   }
 
   window.__dipbuCollect = async function (cfg) {
