@@ -690,7 +690,10 @@
     converse:   { fee: 99.90, free: 0,    at: "14.12.2026", src: "converse.com.tr/faq" },
     intersport: { fee: 99.90, free: 0,    at: "14.12.2026", src: "intersport.com.tr/yardim" },
     superstep:  { fee: 99,    free: 0,    at: "14.12.2026", src: "superstep.com.tr/faq/kargo" },
-    flormar:    { fee: 0,     free: 999,  at: "14.12.2026", src: "flormar.com.tr" }
+    flormar:    { fee: 0,     free: 999,  at: "14.12.2026", src: "flormar.com.tr" },
+    calvinklein:{ fee: 79.90, free: 3500, at: "14.12.2026", src: "tr.calvinklein.com/kurumsal/sss-teslimat" },
+    vakko:      { fee: 99,    free: 3000, at: "14.12.2026", src: "vakko.com/teslimat" },
+    swarovski:  { fee: 99,    free: 4000, at: "14.12.2026", src: "swarovski.com/tr-TR/s-faq-shipping" }
   };
   // Sepette mağaza başına kargo: yalnızca mağazanın kendi yazdığı bilgiyle
   // Döner: { kargo: kargo satırının sağı, toplam: ödenecek toplam, bar: ücretsiz kargo şeridi, src: kaynak }
