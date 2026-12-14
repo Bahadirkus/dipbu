@@ -1,0 +1,42 @@
+name: Siteyi yayınla
+# Site artık daldan değil, bu iş akışının ürettiği paketten yayınlanır:
+# ana daldaki dosyalar + "katalog" dalındaki ürün katalogu bir araya getirilip GitHub Pages'e gönderilir.
+# Katalog depoya hiç girmez; böylece 100 binden fazla ürün yayınlansa da depo büyümez.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Ürün yenileme (ReklamStore feed)"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Katalogu al ("katalog" dalı)
+        run: |
+          rm -rf data/katalog && mkdir -p data/katalog
+          if git fetch -q --depth 1 origin katalog; then
+            git archive FETCH_HEAD | tar -x -C data/katalog
+            echo "katalog: $(ls data/katalog | wc -l) dosya"
+          else
+            echo "Katalog dalı yok; site katalogsuz yayınlanıyor."
+          fi
+      - name: Yayınlanmayacak dosyaları çıkar
+        run: rm -rf mobile node_modules .github tools
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: "." }
+      - id: deploy
+        uses: actions/deploy-pages@v4

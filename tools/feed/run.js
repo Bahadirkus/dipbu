@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, "..", "..");
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
 const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150;
 // Katalog: mağazanın stoktaki tüm ürünleri (kategori sayfaları, mağaza sayfası ve sepete ek ürün için)
-const CAP_KATALOG = +(process.env.CAP_KATALOG || 1500), CAP_KATALOG_CAT = 400;
+const CAP_KATALOG = +(process.env.CAP_KATALOG || 0), CAP_KATALOG_CAT = +(process.env.CAP_KATALOG_CAT || 1500);   // 0 = mağaza başına sınır yok
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };
 require(path.join(ROOT, "tools", "collect.js"));
 const catOf = global.window.__dipbuCat;
@@ -121,7 +121,7 @@ async function readStore(cfg) {
      oradan ürün ekleyebilsin diye ayrı dosyalara yazılır. Sıra: indirim oranı yüksek olan ve ucuz olan önce. */
   const kPer = {}, kat = [];
   rows.slice().sort((a, z) => (magPct(z) - magPct(a)) || a.now - z.now)
-    .forEach(r => { if (kat.length < CAP_KATALOG && (kPer[r.p] = (kPer[r.p] || 0) + 1) <= CAP_KATALOG_CAT) kat.push(r); });
+    .forEach(r => { if ((!CAP_KATALOG || kat.length < CAP_KATALOG) && (kPer[r.p] = (kPer[r.p] || 0) + 1) <= CAP_KATALOG_CAT) kat.push(r); });
   return { items, groups: groups.size, rows: out, katalog: kat, prices, sayac };
 }
 

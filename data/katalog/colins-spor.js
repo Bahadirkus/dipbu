@@ -1,6 +1,0 @@
-/* Dipbu katalog: colins · spor · 2 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
-   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı] */
-(window.KATALOG = window.KATALOG || {})["colins|spor"] = {ub:"https://www.colins.com.tr/p/",ib:"https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/",ab:"https://ad.reklm.com/",at:"2026-12-15T01:22",r:[
-["Regular Fit Orta Bel Düz Cepli Kadın Bej Eşofman Altı",299.99,0,"regular-fit-orta-bel-duz-cepli-kadin-bej-esofman-alti-40370","184041_0.jpeg","k",["S","XS"],"COLIN'S","aff_c?offer_id=3678&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.colins.com.tr%2Fp%2Fregular-fit-orta-bel-duz-cepli-kadin-bej-esofman-alti-40370%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"],
-["Regular Fit Yüksek Bel Kadın Beyaz Eşofman Altı",299.99,0,"regular-fit-yuksek-bel-kadin-beyaz-esofman-alti-26622","262513_0.jpeg","k",["S","XS"],"COLIN'S","aff_c?offer_id=3678&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.colins.com.tr%2Fp%2Fregular-fit-yuksek-bel-kadin-beyaz-esofman-alti-26622%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"]
-]};

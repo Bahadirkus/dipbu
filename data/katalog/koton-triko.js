@@ -1,6 +1,0 @@
-/* Dipbu katalog: koton · triko · 2 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
-   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı] */
-(window.KATALOG = window.KATALOG || {})["koton|triko"] = {ub:"https://www.koton.com/",ib:"https://ktnimg2.mncdn.com/products/",ab:"https://ad.reklm.com/",at:"2026-12-15T01:22",r:[
-["Kadın Örgü Triko Saç Bandı",299.99,0,"orgu-triko-sac-bandi-kahve-4173928/","2025/11/24/3159194/644e4249-3320-41a1-9288-ab264de46758_size870x1142.jpg","k",["STD"],"Koton","aff_c?offer_id=5533&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.koton.com%2Forgu-triko-sac-bandi-kahve-4173928%2F%3Futm_source%3Dreklamstore%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"],
-["Kadın Triko Saç Bandı",279.99,0,"triko-sac-bandi-siyah-4048762/","2024/07/09/2950143/e7751231-00ea-494e-9e14-6734010b1975_size870x1142.jpg","k",["STD"],"Koton","aff_c?offer_id=5533&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.koton.com%2Ftriko-sac-bandi-siyah-4048762%2F%3Futm_source%3Dreklamstore%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"]
-]};

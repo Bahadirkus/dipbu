@@ -1,7 +1,0 @@
-/* Dipbu katalog: colins · canta · 3 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
-   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı] */
-(window.KATALOG = window.KATALOG || {})["colins|canta"] = {ub:"https://www.colins.com.tr/p/",ib:"https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/",ab:"https://ad.reklm.com/",at:"2026-12-15T01:22",r:[
-["Erkek Kahverengi Çanta",299.99,0,"erkek-kahverengi-canta-43419","267827_0.jpeg","e",["STND"],"COLIN'S","aff_c?offer_id=3678&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.colins.com.tr%2Fp%2Ferkek-kahverengi-canta-43419%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"],
-["Erkek Yeşil Çanta",299.99,0,"erkek-yesil-canta-41893","185592_0.jpeg","e",["STND"],"COLIN'S","aff_c?offer_id=3678&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.colins.com.tr%2Fp%2Ferkek-yesil-canta-41893%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"],
-["Kadın Siyah Çanta",299.99,0,"kadin-siyah-canta-40497","179687_0.jpeg","k",["STND"],"COLIN'S","aff_c?offer_id=3678&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.colins.com.tr%2Fp%2Fkadin-siyah-canta-40497%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"]
-]};
