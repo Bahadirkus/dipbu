@@ -1,0 +1,44 @@
+name: Ürün yenileme (ReklamStore feed)
+# Ürünler, fiyatlar, stok ve görseller yalnızca ReklamStore'un yayıncılara verdiği ürün feed'lerinden okunur.
+# Feed'ler 00:00 ve 12:00'de yenilenir; bu iş 40 dakika sonra çalışır (feed başına günde 2 istek, sınır 15).
+# FEED_BASE kişiye özel feed adresidir: Settings → Secrets and variables → Actions → "FEED_BASE".
+on:
+  schedule:
+    - cron: "40 21,9 * * *"   # İstanbul 00:40 ve 12:40
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: products
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Feed'leri oku ve ürün dosyasını yaz
+        env:
+          FEED_BASE: ${{ secrets.FEED_BASE }}
+        run: node tools/feed/run.js
+      - name: Doğrula, sayfaları üret ve yayınla
+        run: |
+          git config user.name "dipbu-bot"
+          git config user.email "dipbu-bot@users.noreply.github.com"
+          mkdir -p /tmp/yeni && cp data/products.js tools/feed/last-run.json /tmp/yeni/ && cp -r data/detay /tmp/yeni/detay
+          for deneme in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp /tmp/yeni/products.js data/products.js
+            cp /tmp/yeni/last-run.json tools/feed/last-run.json
+            mkdir -p data/detay && cp /tmp/yeni/detay/*.js data/detay/
+            node tools/validate.js
+            node tools/build-pages.js
+            git add -A
+            git commit -q -m "Ürünler $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M'): feed yenileme" || exit 0
+            if git push -q origin HEAD:main; then exit 0; fi
+            echo "Depo bu sırada değişti, yeniden deneniyor ($deneme)"; sleep 5
+          done
+          echo "Yayınlanamadı"; exit 1

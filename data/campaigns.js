@@ -164,6 +164,13 @@ window.BRANDS = {
   converse:   { name:"Converse",             kind:"ayakkabi", url:"https://www.converse.com.tr",          color:"#18181b", src:SRC+"converse-indirim-kodu",     checked:"2026-12-13", sale:"https://www.converse.com.tr/sezon-indirimi/" },
   /* Spor */
   uspolo:     { name:"U.S. Polo Assn.",      kind:"giyim",    url:"https://tr.uspoloassn.com",            color:"#0b2545", src:SRC+"us-polo-assn-indirim-kodu", checked:"2026-12-13", logo:"uspoloassn.com", sale:"https://tr.uspoloassn.com/indirim-festivali/" },
+  columbia:   { name:"Columbia",             kind:"spor",     url:"https://www.columbia.com.tr",          color:"#1e40af", checked:"2026-12-14" },
+  sporthink:  { name:"Sporthink",            kind:"spor",     url:"https://www.sporthink.com.tr",         color:"#111827", checked:"2026-12-14" },
+  hatemoglu:  { name:"Hatemoğlu",            kind:"giyim",    url:"https://www.hatemoglu.com",            color:"#1f2937", checked:"2026-12-14" },
+  dagi:       { name:"DAGİ",                 kind:"icgiyim",  url:"https://www.dagi.com.tr",              color:"#be185d", checked:"2026-12-14" },
+  jeanslab:   { name:"JeansLab",             kind:"giyim",    url:"https://www.jeanslab.com",             color:"#1e3a8a", checked:"2026-12-14" },
+  ms:         { name:"Marks & Spencer",      kind:"giyim",    url:"https://www.marksandspencer.com.tr",   color:"#14532d", checked:"2026-12-14" },
+  saatsaat:   { name:"Saat&Saat",            kind:"taki",     url:"https://www.saatvesaat.com.tr",        color:"#78350f", checked:"2026-12-14" },
   sportive:   { name:"Sportive",             kind:"spor",     url:"https://www.sportive.com.tr",          color:"#e4002b", src:SRC+"sportive-indirim-kodu",     checked:"2026-12-13" },
   nike:       { name:"Nike",                 kind:"spor",     url:"https://www.nike.com/tr/",             color:"#111111", src:SRC+"nike-indirim-kodu",         checked:"2026-12-12" },
   adidas:     { name:"adidas",               kind:"spor",     url:"https://www.adidas.com.tr",            color:"#27272a", src:SRC+"adidas-indirim-kodu",       checked:"2026-12-13", sale:{ kadin:"https://www.adidas.com.tr/tr/kadin-sezon_sonu_indirimi", erkek:"https://www.adidas.com.tr/tr/erkek-sezon_sonu_indirimi", cocuk:"https://www.adidas.com.tr/tr/cocuk-sezon_sonu_indirimi" } },
@@ -658,9 +665,14 @@ window.TACTICS = [
    HIDDEN_BRANDS: affiliate programı onaylanana kadar sitede HİÇ görünmeyen markalar
            (kampanya, ürün, mağaza sayfası, arama). Onay gelince listeden çıkarılır.
    Bu blok dosyanın sonunda durur: aşağıdaki süzme, veriyi kullanan her yerde (site, uygulama, sayfa üretici) aynı sonucu verir. */
-window.IMG_OK = {
-  // puma: true,          // Admitad · Puma TR (başvuru yapılacak; feed/görsel izni istenecek)
-};
+// ReklamStore ortaklık (affiliate) bağlantıları: mağazaya giden her bağlantı bu takip linkinden geçer, satıştan komisyon alınır.
+// Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
+window.AFF_OFFERS = { colins: 3678, sportive: 1603, columbia: 2487, puma: 56351, sporthink: 60536, hatemoglu: 62033, hotic: 60315,
+  koton: 5533, ayakkabidunyasi: 61684, dagi: 61267, jeanslab: 62074, gap: 55899, ms: 56329, saatsaat: 4363 };
+Object.entries(window.AFF_OFFERS).forEach(([k, id]) => { if (window.BRANDS[k]) window.BRANDS[k].aff = "https://ad.reklm.com/aff_c?offer_id=" + id + "&aff_id=44037"; });
+
+// ReklamStore feed'i ürün görsellerini yayıncıların kullanması için veriyor: feed mağazalarının görselleri gösterilir
+window.IMG_OK = Object.fromEntries(Object.keys(window.AFF_OFFERS).map(k => [k, true]));
 window.HIDDEN_BRANDS = ["zara", "pullbear", "bershka", "stradivarius", "massimo", "oysho"];   // Inditex: Tradedoubler onayı bekleniyor
 (function () {
   const W = typeof window !== "undefined" ? window : globalThis, H = new Set(W.HIDDEN_BRANDS || []);

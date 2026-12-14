@@ -56,24 +56,6 @@
     ]
   },
   {
-    "store": "gap",
-    "type": "akinon",
-    "origin": "https://gap.com.tr",
-    "list": [
-      "/midseason/"
-    ],
-    "maxPages": 15,
-    "desc": [
-      "integration_description7"
-    ],
-    "fab": [
-      "integration_description5"
-    ],
-    "made": [
-      "Mensei"
-    ]
-  },
-  {
     "store": "kip",
     "type": "shopify",
     "origin": "https://www.kip.com.tr",

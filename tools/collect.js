@@ -19,8 +19,9 @@
     ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içlik|iç çamaşır|bustiyer|büstiyer)/],
     ["canta", /(çanta|valiz|portföy|clutch|\bbags?\b|backpack|tote\b|crossbody)/],
     ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşarp|cüzdan|kartlık|gözlük|şemsiye|kol düğmesi|anahtarlık|bandana|boyunluk|mendil)/],
-    ["bot", /\b(bot|botu|çizme|çizmesi|postal|boots?)\b/],
-    ["ayakkabi", /(ayakkabı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen)/],
+    // \b Türkçe harflerde (ç, ş) çalışmaz: sözcük sınırı harf sınıfıyla aranır
+    ["bot", /(?<![a-zçğıöşü])(bot|botu|çizme|çizmesi|postal|boots?)(?![a-zçğıöşü])/],
+    ["ayakkabi", /(ayakkabı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen|oxford|kalın topuk|\btopuk$)/],
     ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
     ["takim", /(takım elbise|smokin|damatlık)/],
     ["mont", /(mont|kaban|parka|trençkot|trenckot|yağmurluk|palto|manto|pardösü|pardesü|puffer|anorak|şişme yelek|kürk|\bcoat\b|\bpuffa\b)/],
@@ -326,4 +327,6 @@
       total: res.total, n: res.rows.length, noDetail: res.rows.filter(r => !r.d).length, skip: dbg.skip || 0, keys: dbg.keys || [], dbg: dbg.slice(0, 20), secs: Math.round((Date.now() - t0) / 1000), rows: res.rows });
     return cfg.pad ? out + " ".repeat(Math.max(0, cfg.pad - out.length)) : out;
   };
+  // Ürün adından kategori (tools/feed/run.js de kullanır)
+  window.__dipbuCat = (name, koz) => { KOZ = !!koz; return catOf(name); };
 })();

@@ -106,7 +106,8 @@ const thumbed = (img, type, th) => {
 const DETAIL = {};   // mağaza → { ürün adresi → detay }
 
 // Yalnızca toplayıcının okuduğu mağazalar listede kalır: otomatik doğrulanamayan mağazanın ürünü tutulmaz
-const AUTO = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "scrape", "stores.json"), "utf8")).map(c => c.store));
+// tools/feed/stores.json: ReklamStore feed'inden okunan mağazalar (tools/feed/run.js)
+const AUTO = new Set([].concat(...["scrape", "feed"].map(d => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, d, "stores.json"), "utf8")); } catch (e) { return []; } })).map(c => c.store));
 const keep = {}; (W.DEALS || []).filter(x => AUTO.has(x.s)).forEach(x => (keep[x.s] = keep[x.s] || []).push(x));
 const SEEN = {}; Object.entries(W.PRODUCT_SEEN || {}).forEach(([k, v]) => { if (AUTO.has(k)) SEEN[k] = v; });
 const sentence = v => { const x = String(v).replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"); return x.charAt(0).toLocaleUpperCase("tr") + x.slice(1); };
@@ -136,6 +137,8 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json")).forEach(f => {
     const img = thumbed(r.img || "", d.type, th);
     const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? r.br : "") || BRANDS[s].name, n: String(r.n).replace(/\s+/g, " ").trim(), now, old, p: r.p, g, seen, u };
     if (img && IMG_OK[s]) e.img = img;   // görsel izni olmayan mağazanın fotoğraf adresi yazılmaz (data/campaigns.js · IMG_OK)
+    // aff: ürünün ortaklık (affiliate) bağlantısı; yalnızca feed'den gelir
+    if (/^https:\/\/[^\s<>"]+$/.test(r.aff || "")) e.aff = r.aff;
     // v: beden → mağazadaki varyant numarası (yalnızca bağlantıyla sepete eklemeye izin veren mağazalarda)
     if (r.vid && d.type === "shopify") { const v = {}; Object.entries(r.vid).forEach(([k, id]) => { const n = k === "" ? "" : normSize(k); if ((n || k === "") && /^\d+$/.test(String(id)) && (k === "" || (sz || []).includes(n))) v[n] = String(id); }); if (Object.keys(v).length) e.v = v; }
     const bp = num(r.bp);

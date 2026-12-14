@@ -1071,7 +1071,7 @@
   function cartGuide(s) {
     const rows = cartRows().filter(r => r.ok && r.x.s === s);
     openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + '</h2><p>Ürünleri sırayla aç, bedenini seçip mağazanın sepetine ekle. Sonuncudan sonra mağazada ödemeye geç.</p><ol class="steps">' +
-      rows.map((r, i) => '<li class="step"><span class="step-n">' + (i + 1) + '</span><div class="step-b"><p>' + esc(r.x.n) + (r.c.sz ? ", beden " + esc(r.c.sz) : "") + '</p><a class="step-link" href="' + esc(r.x.u) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">Ürünü mağazada aç</a></div></li>').join("") +
+      rows.map((r, i) => '<li class="step"><span class="step-n">' + (i + 1) + '</span><div class="step-b"><p>' + esc(r.x.n) + (r.c.sz ? ", beden " + esc(r.c.sz) : "") + '</p><a class="step-link" href="' + esc(r.x.aff || r.x.u) + '" target="_blank" rel="' + relOut(r.x.aff) + '" data-out="' + s + '" data-ck="sepet">Ürünü mağazada aç</a></div></li>').join("") +
       "</ol>" + (addr ? '<div class="addr-card sm"><p>' + addrLines(addr).map(esc).join("<br>") + '</p><button class="btn line block" data-copy-addr>Adresi kopyala</button></div>'
         : '<p class="cnote">Adresini <a href="#/adres">profiline eklersen</a> mağazanın ödeme sayfasına kopyalayıp yapıştırabilirsin.</p>') +
       '<button class="btn block ghost" data-close-sheet>Kapat</button>');
