@@ -1,6 +1,6 @@
 /* Dipbu katalog: puma · bluz · 2 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
    Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı] */
-(window.KATALOG = window.KATALOG || {})["puma|bluz"] = {ub:"https://tr.puma.com/",ib:"https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/629765/",ab:"https://ad.reklm.com/",at:"2026-12-15T01:19",r:[
+(window.KATALOG = window.KATALOG || {})["puma|bluz"] = {ub:"https://tr.puma.com/",ib:"https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/629765/",ab:"https://ad.reklm.com/",at:"2026-12-15T01:22",r:[
 ["WARDROBE ESS Kadın Nervürlü Crop Üst",1574,2099,"wardrobe-ess-kadin-nervurlu-crop-ust-629765-02.html","02/mod01/fnd/TUR/w/1000/h/1000/fmt/png","k",["L","XS"],"PUMA","aff_c?offer_id=56351&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Ftr.puma.com%2Fwardrobe-ess-kadin-nervurlu-crop-ust-629765-02.html%3Futm_source%3DREK_COM%26utm_medium%3DAFF%26utm_campaign%3D{affiliate_id}_Reklamstore%26transaction_id%3D{transaction_id}"],
 ["WARDROBE ESS Kadın Nervürlü Crop Üst",1364,2099,"wardrobe-ess-kadin-nervurlu-crop-ust-629765-93.html","93/mod01/fnd/TUR/w/1000/h/1000/fmt/png","k",["XS"],"PUMA","aff_c?offer_id=56351&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Ftr.puma.com%2Fwardrobe-ess-kadin-nervurlu-crop-ust-629765-93.html%3Futm_source%3DREK_COM%26utm_medium%3DAFF%26utm_campaign%3D{affiliate_id}_Reklamstore%26transaction_id%3D{transaction_id}"]
 ]};

@@ -1,6 +1,6 @@
 /* Dipbu katalog: puma · corap · 2 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
    Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı] */
-(window.KATALOG = window.KATALOG || {})["puma|corap"] = {ub:"https://tr.puma.com/",ib:"https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/787640/",ab:"https://ad.reklm.com/",at:"2026-12-15T01:19",r:[
+(window.KATALOG = window.KATALOG || {})["puma|corap"] = {ub:"https://tr.puma.com/",ib:"https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/787640/",ab:"https://ad.reklm.com/",at:"2026-12-15T01:22",r:[
 ["AC Milan x Slam Jam Erkek Futbol Çorabı",1124,1499,"ac-milan-x-slam-jam-erkek-futbol-corabi-787640-01.html","01/fnd/TUR/w/1000/h/1000/fmt/png","e",["43-46","39-42"],"PUMA","aff_c?offer_id=56351&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Ftr.puma.com%2Fac-milan-x-slam-jam-erkek-futbol-corabi-787640-01.html%3Futm_source%3DREK_COM%26utm_medium%3DAFF%26utm_campaign%3D{affiliate_id}_Reklamstore%26transaction_id%3D{transaction_id}"],
 ["AC Milan x Slam Jam Erkek Futbol Çorabı",1124,1499,"ac-milan-x-slam-jam-erkek-futbol-corabi-787640-02.html","02/fnd/TUR/w/1000/h/1000/fmt/png","e",["43-46","39-42"],"PUMA","aff_c?offer_id=56351&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Ftr.puma.com%2Fac-milan-x-slam-jam-erkek-futbol-corabi-787640-02.html%3Futm_source%3DREK_COM%26utm_medium%3DAFF%26utm_campaign%3D{affiliate_id}_Reklamstore%26transaction_id%3D{transaction_id}"]
 ]};
