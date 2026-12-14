@@ -162,7 +162,19 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
         cover.backgroundColor = .systemBackground
         cover.translatesAutoresizingMaskIntoConstraints = false
-        let big = UIActivityIndicatorView(style: .large)
+        let mark = UIImageView(image: UIImage(named: "Logo"))
+        mark.contentMode = .scaleAspectFit
+        mark.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        // Hafif nefes alan logo: beklerken bir şeyin sürdüğü belli olsun
+        let pulse = CABasicAnimation(keyPath: "opacity")
+        pulse.fromValue = 1.0
+        pulse.toValue = 0.45
+        pulse.duration = 0.9
+        pulse.autoreverses = true
+        pulse.repeatCount = .infinity
+        pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        mark.layer.add(pulse, forKey: "dipbuPulse")
+        let big = UIActivityIndicatorView(style: .medium)
         big.startAnimating()
         let coverTitle = UILabel()
         coverTitle.text = "\(storeTitle) sepetin hazırlanıyor"
@@ -175,10 +187,10 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         coverText.textColor = .secondaryLabel
         coverText.textAlignment = .center
         coverText.numberOfLines = 0
-        let coverStack = UIStackView(arrangedSubviews: [big, coverTitle, coverText])
+        let coverStack = UIStackView(arrangedSubviews: [mark, coverTitle, coverText, big])
         coverStack.axis = .vertical
         coverStack.alignment = .center
-        coverStack.spacing = 14
+        coverStack.spacing = 16
         coverStack.translatesAutoresizingMaskIntoConstraints = false
         cover.addSubview(coverStack)
         view.addSubview(cover)

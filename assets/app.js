@@ -726,6 +726,11 @@
     if (!(b.j && b.j.basket)) { P = "/api/client"; b = await J(P + "/baskets/basket/"); }
     if (!(b.j && b.j.basket)) return JSON.stringify({ items: items.map(it => ({ u: it.u, sz: it.sz || "", err: "Mağazanın sepeti okunamadı" })), count: null, total: null });
     const W = P + "/baskets/basket/" + (P ? "?options=" + encodeURIComponent(JSON.stringify({ contentType: "application/json" })) : "");
+    const hd0 = () => { const h = Object.assign({ "Content-Type": "application/json" }, H), tk = ck("csrftoken"); if (tk) h["X-CSRFToken"] = tk; return h; };
+    // Mağazanın sepeti önce boşaltılır: aynı ürüne birkaç kez girilince adet artmasın
+    const old = pks(b);
+    for (const pk of old) await J(W, { method: "PUT", headers: hd0(), body: JSON.stringify({ product: pk, quantity: 0, attributes: {} }) });
+    if (old.length) { b = await J(P + "/baskets/basket/"); if (pks(b).length) return JSON.stringify({ items: items.map(it => ({ u: it.u, sz: it.sz || "", err: "Mağazanın sepeti boşaltılamadı" })), count: null, total: null }); }
     const have = new Set(pks(b));
     for (const it of items) {
       const res = { u: it.u, sz: it.sz || "" };
@@ -742,8 +747,7 @@
         if (!ok) { res.err = "Stokta kalmamış"; out.push(res); continue; }
         res.pk = pk;
         if (!have.has(pk)) {
-          const hd = Object.assign({ "Content-Type": "application/json" }, H), tk = ck("csrftoken"); if (tk) hd["X-CSRFToken"] = tk;
-          const a = await J(W, { method: "POST", headers: hd, body: JSON.stringify({ product: pk, quantity: 1, attributes: {} }) });
+          const a = await J(W, { method: "POST", headers: hd0(), body: JSON.stringify({ product: pk, quantity: 1, attributes: {} }) });
           if (a.s >= 200 && a.s < 300 && a.j && a.j.basket) have.add(pk); else { res.err = "Mağaza sepete eklemedi (" + a.s + ")"; delete res.pk; }
         }
       } catch (e) { res.err = "Bağlantı hatası"; delete res.pk; }
@@ -1523,6 +1527,16 @@
     if (!bad && (digits.length < 10 || digits.length > 13)) { bad = "tel"; err = "Cep telefonunu alan koduyla yaz (ör. 05xx xxx xx xx)."; }
     if (!bad && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.eposta)) { bad = "eposta"; err = "E-posta adresini kontrol et."; }
     if (!bad && v.pk && !/^\d{5}$/.test(v.pk)) { bad = "pk"; err = "Posta kodu 5 rakam olmalı."; }
+    // Mağazaların çoğu kısa ya da eksik adresi kabul etmiyor: baştan burada engelle
+    const AD_RX = /^[A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'’.-]*( [A-Za-zÇĞİÖŞÜçğıöşü'’.-]+)*$/;
+    if (!bad && (v.ad.length < 2 || !AD_RX.test(v.ad))) { bad = "ad"; err = "Adını olduğu gibi yaz (en az 2 harf, rakam ve işaret olmadan)."; }
+    if (!bad && (v.soyad.length < 2 || !AD_RX.test(v.soyad))) { bad = "soyad"; err = "Soyadını olduğu gibi yaz (en az 2 harf, rakam ve işaret olmadan)."; }
+    if (!bad && v.ilce.length < 2) { bad = "ilce"; err = "İlçeyi tam yaz."; }
+    if (!bad && v.mahalle.replace(/\s*(mahallesi|mah\.?|mh\.?)\s*$/i, "").trim().length < 3) { bad = "mahalle"; err = "Mahalleyi mağazanın listesindeki gibi tam yaz (örn. Yeşiltepe)."; }
+    if (!bad && v.adres.length < 15) { bad = "adres"; err = "Adres çok kısa. Cadde/sokak, bina ve daire numarasını yaz (en az 15 karakter)."; }
+    if (!bad && !/\d/.test(v.adres)) { bad = "adres"; err = "Adrese bina ya da daire numarasını da ekle."; }
+    if (!bad && v.adres.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, "").length < 8) { bad = "adres"; err = "Adresi açık yaz: cadde ya da sokak adı eksik görünüyor."; }
+    if (!bad && v.adres.split(/\s+/).filter(w => w.length > 1).length < 3) { bad = "adres"; err = "Adresi açık yaz: cadde/sokak, bina ve daire numarası."; }
     if (!bad && NATIVE && f.elements.izin && !f.elements.izin.checked) { bad = "izin"; err = "Ödeme adımlarını senin yerine doldurabilmemiz için izin kutusunu işaretle."; }
     if (NATIVE && f.elements.izin && f.elements.izin.checked) v.izin = 1;
     const box = document.getElementById("addr-err");
