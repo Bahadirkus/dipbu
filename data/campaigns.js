@@ -183,6 +183,8 @@ window.BRANDS = {
   gratis:     { name:"Gratis",               kind:"kozmetik", url:"https://www.gratis.com",               color:"#c026d3", src:SRC+"gratis-indirim-kodu",       checked:"2026-12-12" },
   flormar:    { name:"Flormar",              kind:"kozmetik", url:"https://www.flormar.com.tr",           color:"#be185d", src:SRC+"flormar-indirim-kodu",      checked:"2026-12-12", sale:"https://www.flormar.com.tr/firsat-urunleri/" },
   calvinklein:{ name:"Calvin Klein",          kind:"giyim",    url:"https://tr.calvinklein.com",          color:"#1d1d1b", checked:"2026-12-14", sale:"https://tr.calvinklein.com/secili-urunlerde-sezon-sonu-indirimi" },
+  vakko:{       name:"Vakko",                 kind:"giyim",    url:"https://www.vakko.com",               color:"#000000", checked:"2026-12-14", sale:"https://www.vakko.com/outlet-c-312" },
+  swarovski:{   name:"Swarovski",             kind:"taki",     url:"https://www.swarovski.com/tr-TR/",    color:"#0a2240", checked:"2026-12-14", sale:"https://www.swarovski.com/tr-TR/c-swa-root/Categories/f/fg-shopby/fl-outlet/" },
 };
 
 const K = ["kadin"], E = ["erkek"], C = ["cocuk"], KE = ["kadin","erkek"], ALL = ["kadin","erkek","cocuk"];

@@ -158,5 +158,43 @@
     "reNew": "new-price[^>]*>([^<]+)",
     "capCat": 44,
     "capStore": 600
+  },
+  {
+    "store": "vakko",
+    "type": "dom",
+    "origin": "https://www.vakko.com",
+    "list": [
+      "/outlet-c-312"
+    ],
+    "card": "div.plp-item.product-item",
+    "link": "a[href*=-p-]",
+    "name": ".product-item-content__info h3",
+    "old": ".old-price",
+    "now": ".price",
+    "more": "button.load-more",
+    "cookie": "#onetrust-reject-all-handler",
+    "max": 900,
+    "rounds": 40,
+    "genderFrom": "url",
+    "capCat": 44,
+    "capStore": 600
+  },
+  {
+    "store": "swarovski",
+    "type": "dom",
+    "origin": "https://www.swarovski.com",
+    "list": [
+      "/tr-TR/c-swa-root/Categories/f/fg-shopby/fl-outlet/"
+    ],
+    "card": ".swa-product-tile-plp",
+    "link": "a[href*=/p-]",
+    "name": ".swa-product-tile-plp__information__title",
+    "old": "[class*=price-old]",
+    "now": "[class*=price-current]",
+    "cookie": "#onetrust-reject-all-handler",
+    "max": 600,
+    "rounds": 40,
+    "capCat": 44,
+    "capStore": 400
   }
 ]

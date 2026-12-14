@@ -13,7 +13,7 @@
   const CATS = [
     // Kozmetik yalnızca kozmetik mağazasında aranır (cfg.kozmetik): "krem", "pudra" giyimde renk adıdır
     ["kozmetik", /(ruj|maskara|rimel|parfüm|parfum|\bedt\b|\bedp\b|far\b|fondöten|oje|allık|kapatıcı|pudra|eyeliner|dudak|kalemi|highlighter|aydınlatıcı|şampuan|losyon|deodorant|krem|serum|tonik|makyaj|fırça|palet)/],
-    ["taki", /\b(yüzük|kolye|küpe|bileklik|bilezik|pırlanta|charm|kol saati|saat\b)/],
+    ["taki", /\b(yüzük|kolye|küpe|bileklik|bilezik|pırlanta|charm|kol saati|saat\b|necklace|pendant|earring|bracelet|bangle|brooch|ring\b|cufflink|watch\b)/],
     ["corap", /(çora[pb]|\bsocks?\b)/],
     ["pijama", /(pijama|gecelik|sabahlık|robdöşambr|ev terliği|panduf)/],
     ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içlik|iç çamaşır|bustiyer|büstiyer)/],
@@ -252,6 +252,31 @@
     }
     return { total: rows.length, rows: pick(rows, cfg.capCat || 44, cfg.capStore || 600) };
   }
+  // Tarayıcıda okunan mağazalar: satırlar tools/scrape/dom.js ile toplanıp cfg.rows içinde verilir.
+  // Burada yalnızca eleme yapılır: indirim oranı, addan anlaşılan kategori, görsel ve sınırlar.
+  function domRows(cfg, dbg) {
+    const rows = [], seen = new Set();
+    const st = { ham: 0, oran: 0, kat: 0 };
+    let ornek = "";
+    for (const r of [].concat(cfg.rows || [])) {
+      st.ham++;
+      const path = String(r.u || "").split("#")[0];
+      if (!path || seen.has(path)) continue;
+      const now = +r.now, old = +r.old;
+      if (!(now > 0 && old > now)) continue;
+      const pct = Math.round((1 - now / old) * 100); if (pct < MIN_PCT) continue;
+      st.oran++;
+      const name = String(r.n || "").replace(/\s+/g, " ").trim(); if (!name) continue;
+      const c = catOf(name); if (!c) { if (!ornek) ornek = "kategori yok: " + name; continue; }
+      st.kat++;
+      if (!r.img) continue;
+      seen.add(path);
+      rows.push({ n: name, now, old, pct, u: path, img: String(r.img), p: c, gr: gKey(r.g || name), br: String(r.br || ""), tags: "", d: 1 });
+    }
+    dbg.push("tarayıcı: ham " + st.ham + " · oran " + st.oran + " · kategori " + st.kat + " → " + rows.length + (ornek ? " | " + ornek : ""));
+    if (Array.isArray(cfg.domDbg)) cfg.domDbg.forEach(d => dbg.push(d));
+    return { total: rows.length, rows: pick(rows, cfg.capCat || 44, cfg.capStore || 600) };
+  }
   async function shopify(cfg, dbg) {
     const rows = [], seen = new Set();
     for (const L of [].concat(cfg.list)) {
@@ -287,7 +312,7 @@
     const dbg = [], t0 = Date.now();
     KOZ = !!cfg.kozmetik;
     let res;
-    try { res = cfg.type === "shopify" ? await shopify(cfg, dbg) : cfg.type === "html" ? await htmlList(cfg, dbg) : await akinon(cfg, dbg); }
+    try { res = cfg.type === "shopify" ? await shopify(cfg, dbg) : cfg.type === "html" ? await htmlList(cfg, dbg) : cfg.type === "dom" ? domRows(cfg, dbg) : await akinon(cfg, dbg); }
     catch (e) { return JSON.stringify({ store: cfg.store, error: String(e), dbg }); }
     // Mağazanın liste sayfasında kullandığı küçük görsel eki (ör. _size500x750_cropCenter): aynı ek ürün fotoğraflarına uygulanır
     const th = [...document.querySelectorAll("img")].map(i => (i.currentSrc || i.src || "").match(/products\/.*?(_size\d+(?:x\d+)?(?:_[A-Za-z]+\d*)*)\.(?:jpe?g|png|webp)/)).filter(Boolean).map(m => m[1]);

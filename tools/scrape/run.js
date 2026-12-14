@@ -17,9 +17,18 @@ require(path.join(ROOT, "tools", "collect.js"));
 
 (async () => {
   const stores = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8"));
+  // Tarayıcı gerektiren mağazalar: aynı işte önce tools/scrape/dom.js çalışır ve satırları dom-rows.json'a yazar.
+  // Dosya bu çalışmaya ait değilse (eski kalmışsa) kullanılmaz: eski fiyat gösterilmesindense mağaza atlanır.
+  let DOM = { stores: {} };
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, "dom-rows.json"), "utf8"));
+    const yas = (Date.now() - (d.time || 0)) / 3600000;
+    if (yas <= 2) DOM = d; else console.log("dom-rows.json " + yas.toFixed(1) + " saat eski; tarayıcı mağazaları atlanıyor");
+  } catch (e) {}
   const raw = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-raw-")), report = { at: new Date().toISOString(), stores: [] };
   for (const cfg of stores) {
     global.location.origin = cfg.origin;
+    if (cfg.type === "dom") { const d = DOM.stores[cfg.store] || {}; cfg.rows = d.rows || []; cfg.domDbg = d.dbg || ["dom-rows.json yok"]; }
     let r;
     try { r = JSON.parse(await global.window.__dipbuCollect(cfg)); } catch (e) { r = { error: String(e) }; }
     const ok = !r.error && r.n >= MIN_ROWS && r.rows.filter(x => x.d && !x.err).length >= MIN_ROWS;
