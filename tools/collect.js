@@ -198,7 +198,7 @@
         const url = String(p.url || it.url || "");
         if (!url) continue;
         let path = url; try { path = new URL(url, location.origin).pathname; } catch (e) {}
-        out[path] = { n: unent(p.name), img: String(p.image || ""), g: unent(p.audience && p.audience.name ? p.audience.name : p.audience || ""), br: unent(p.brand && p.brand.name ? p.brand.name : p.brand || "") };
+        out[path] = { n: unent(p.name), img: String(Array.isArray(p.image) ? (p.image[0] || "") : (p.image || "")), g: unent(p.audience && p.audience.name ? p.audience.name : p.audience || ""), br: unent(p.brand && p.brand.name ? p.brand.name : p.brand || "") };
       }
     }
     return out;
@@ -216,27 +216,35 @@
         const parts = h.split(cfg.card); parts.shift();
         if (!parts.length) { dbg.push(L + " s" + page + ": kart bulunamadı"); break; }
         let added = 0;
+        const st = { bag: 0, fiyat: 0, oran: 0, ad: 0, kat: 0, gor: 0 };
+        let ornek = "";
         for (const blk0 of parts) {
-          const blk = blk0.slice(0, cfg.cardLen || 4000);
+          const blk = blk0.slice(0, cfg.cardLen || 20000);
           const ml = blk.match(reLink); if (!ml) continue;
+          st.bag++;
           let path = unent(ml[1]); try { path = new URL(path, location.origin).pathname; } catch (e) {}
           if (seen.has(path)) continue;
           const mo = blk.match(reOld), mn = blk.match(reNew);
-          if (!mo || !mn) continue;
+          if (!mo || !mn) { if (!ornek) ornek = path + " fiyat yok"; continue; }
+          st.fiyat++;
           const old = money(mo[1]), now = money(mn[1]);
-          if (!(now > 0 && old > now)) continue;
+          if (!(now > 0 && old > now)) { if (!ornek) ornek = path + " fiyat okunmadı: " + mo[1] + "/" + mn[1]; continue; }
           const pct = Math.round((1 - now / old) * 100); if (pct < MIN_PCT) continue;
+          st.oran++;
           const info = ld[path] || {};
           const name = info.n || (reName && blk.match(reName) ? unent(blk.match(reName)[1]) : "");
-          if (!name) continue;
-          const c = catOf(name); if (!c) { dbg.skip = (dbg.skip || 0) + 1; continue; }
+          if (!name) { if (!ornek) ornek = path + " ad yok (ld " + Object.keys(ld).length + ")"; continue; }
+          st.ad++;
+          const c = catOf(name); if (!c) { if (!ornek) ornek = "kategori yok: " + name; continue; }
+          st.kat++;
           const img = info.img || (reImg && blk.match(reImg) ? unent(blk.match(reImg)[1]) : "");
-          if (!img) continue;
+          if (!img) { if (!ornek) ornek = path + " görsel yok"; continue; }
+          st.gor++;
           seen.add(path);
           rows.push({ n: name, now, old, pct, u: path, img, p: c, gr: gKey(info.g || cfg.gender || name), br: info.br || "", tags: "", d: 1 });
           added++; total++;
         }
-        if (page === 1) dbg.push(L + ": sayfada " + parts.length + " kart");
+        if (page === 1 || !added) dbg.push(L + " s" + page + ": kart " + parts.length + " · bağ " + st.bag + " · fiyat " + st.fiyat + " · oran " + st.oran + " · ad " + st.ad + " · kategori " + st.kat + " · görsel " + st.gor + " → " + added + (ornek ? " | " + ornek : ""));
         if (!added && page > 1) break;
         await sleep(400);
       }
