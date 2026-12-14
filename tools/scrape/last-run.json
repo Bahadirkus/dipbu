@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T12:35:06.946Z",
+ "at": "2026-12-14T12:53:03.690Z",
  "stores": [
   {
    "store": "pierre",
@@ -7,31 +7,31 @@
    "rows": 838,
    "eligible": 915,
    "noDetail": 0,
-   "secs": 86,
+   "secs": 98,
    "dbg": [
-    "/c/yeni-yil-kampanyasi/: 6407 ürün, 65 sayfa",
+    "/c/yeni-yil-kampanyasi/: 6408 ürün, 65 sayfa",
     "bölüm: Erkek/Kadın; az kalan birleşimler için 19 ek arama"
    ]
   },
   {
    "store": "uspolo",
    "ok": true,
-   "rows": 668,
-   "eligible": 707,
+   "rows": 714,
+   "eligible": 753,
    "noDetail": 0,
-   "secs": 86,
+   "secs": 102,
    "dbg": [
-    "/kasim-festivali/: 15211 ürün, 153 sayfa",
+    "/kasim-festivali/: 15213 ürün, 153 sayfa",
     "bölüm: Kadın/Erkek/Erkek Çocuk/Kız Çocuk/Bebek; az kalan birleşimler için 37 ek arama"
    ]
   },
   {
    "store": "mudo",
    "ok": true,
-   "rows": 141,
-   "eligible": 141,
+   "rows": 142,
+   "eligible": 142,
    "noDetail": 0,
-   "secs": 25,
+   "secs": 28,
    "dbg": [
     "/outlet-tum-urunler: 369 ürün, 4 sayfa",
     "bölüm: Kadın/Erkek"
@@ -40,12 +40,12 @@
   {
    "store": "gap",
    "ok": true,
-   "rows": 358,
-   "eligible": 358,
+   "rows": 359,
+   "eligible": 359,
    "noDetail": 0,
-   "secs": 72,
+   "secs": 70,
    "dbg": [
-    "/midseason/: 1240 ürün, 13 sayfa",
+    "/midseason/: 1241 ürün, 13 sayfa",
     "bölüm: Kadın/Erkek/Kız Çocuk/Erkek Çocuk/Bebek/Yenidoğan"
    ]
   },
@@ -53,7 +53,7 @@
    "store": "kip",
    "ok": true,
    "rows": 700,
-   "eligible": 1284,
+   "eligible": 1291,
    "noDetail": 0,
    "secs": 4,
    "dbg": [
@@ -66,7 +66,7 @@
    "rows": 265,
    "eligible": 469,
    "noDetail": 0,
-   "secs": 61,
+   "secs": 71,
    "dbg": [
     "/sezon-indirimi/: 1025 ürün, 11 sayfa",
     "bölüm: Kadın/Erkek/Çocuk; az kalan birleşimler için 60 ek arama"
@@ -78,21 +78,21 @@
    "rows": 691,
    "eligible": 813,
    "noDetail": 0,
-   "secs": 100,
+   "secs": 116,
    "dbg": [
-    "/indirimli-urunler/: 7022 ürün, 71 sayfa",
+    "/indirimli-urunler/: 7017 ürün, 71 sayfa",
     "bölüm: KADIN/ERKEK/ÇOCUK; az kalan birleşimler için 60 ek arama"
    ]
   },
   {
    "store": "superstep",
    "ok": true,
-   "rows": 665,
-   "eligible": 896,
+   "rows": 666,
+   "eligible": 899,
    "noDetail": 0,
-   "secs": 105,
+   "secs": 116,
    "dbg": [
-    "/yil-sonu-indirimi/: 1356 ürün, 14 sayfa",
+    "/yil-sonu-indirimi/: 1353 ürün, 14 sayfa",
     "bölüm: KADIN/ERKEK/ÇOCUK; az kalan birleşimler için 57 ek arama"
    ]
   },
@@ -102,7 +102,7 @@
    "rows": 21,
    "eligible": 21,
    "noDetail": 0,
-   "secs": 4,
+   "secs": 6,
    "dbg": [
     "/firsat-urunleri/: 84 ürün, 1 sayfa"
    ]
@@ -113,7 +113,7 @@
    "rows": 554,
    "eligible": 1315,
    "noDetail": 0,
-   "secs": 70,
+   "secs": 58,
    "dbg": [
     "/secili-urunlerde-sezon-sonu-indirimi s1: kart 48 · bağ 48 · fiyat 48 · oran 32 · ad 32 · kategori 32 · görsel 32 → 32"
    ]
@@ -121,31 +121,18 @@
   {
    "store": "vakko",
    "ok": true,
-   "rows": 284,
-   "eligible": 284,
+   "rows": 296,
+   "eligible": 296,
    "noDetail": 0,
    "secs": 0,
    "dbg": [
-    "tarayıcı: ham 475 · oran 400 · kategori 284 → 284 | kategori yok: SİYAH PANÇO",
-    "/outlet/kadin-c-31201: 143 kart okundu",
-    "/outlet/kadin-ayakkabi-canta-c-3120301: 144 kart okundu",
-    "/outlet/v2k-designers-kadin-c-3120601: 142 kart okundu",
-    "/outlet/erkek-c-31202: 142 kart okundu",
-    "/outlet/erkek-ayakkabi-c-3120302: 128 kart okundu",
+    "tarayıcı: ham 475 · oran 400 · kategori 296 → 296 | kategori yok: SİYAH DERİ ÇİZME",
+    "/outlet/kadin-c-31201: 95 kart okundu",
+    "/outlet/kadin-ayakkabi-canta-c-3120301: 96 kart okundu",
+    "/outlet/v2k-designers-kadin-c-3120601: 95 kart okundu",
+    "/outlet/erkek-c-31202: 94 kart okundu",
+    "/outlet/erkek-ayakkabi-c-3120302: 80 kart okundu",
     "/outlet/outlet-cocuk-c-3120603: 15 kart okundu"
-   ]
-  },
-  {
-   "store": "swarovski",
-   "ok": false,
-   "rows": 0,
-   "eligible": 0,
-   "noDetail": 0,
-   "secs": 0,
-   "dbg": [
-    "tarayıcı: ham 0 · oran 0 · kategori 0 → 0",
-    "/tr-TR/c-swa-root/Kategoriler/f/fg-shopby/fl-outlet/target-audience-gender/target-audience-gender-female/: page.waitForSelector: Timeout 60000ms exceeded. | /tr-TR/c-swa-root/Kategoriler/f/fg-shopby/fl-outlet/target-audience-gender/target-audience-gender-female/ · Access Denied · metin 301 · kart benzeri 0",
-    "/tr-TR/c-swa-root/Kategoriler/f/fg-shopby/fl-outlet/target-audience-gender/target-audience-gender-male/: page.waitForSelector: Timeout 60000ms exceeded. | /tr-TR/c-swa-root/Kategoriler/f/fg-shopby/fl-outlet/target-audience-gender/target-audience-gender-male/ · Access Denied · metin 299 · kart benzeri 0"
    ]
   }
  ],
