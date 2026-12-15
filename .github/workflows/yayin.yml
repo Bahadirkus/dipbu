@@ -33,6 +33,21 @@ jobs:
           else
             echo "Katalog dalı yok; site katalogsuz yayınlanıyor."
           fi
+      # Süzgeç dizini: katalogdaki bütün ürünlerin yalnızca süzmeye yarayan alanları, tek dosyada.
+      # "Tüm ürünler"de süzgeç açılınca 220 dosya yerine bu dosya iner (tools/build-suzgec.js).
+      - name: Süzgeç dizinini üret
+        run: node tools/build-suzgec.js data/katalog data/products.js
+      # Yayın kapısı: site gerçek bir tarayıcı motorunda açılıp denenir. Bir test bile kalırsa yayın durur,
+      # canlıdaki sürüm olduğu gibi kalır. (jsdom kurulamazsa tarayıcı testleri atlanır; veri yayını beklemesin.)
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Testler (biri kalırsa yayın durur)
+        run: |
+          node --check assets/app.js
+          node --check sw.js
+          node tools/validate.js
+          npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
+          KAT=data/katalog node tools/yayin-testi.js
       - name: Yayınlanmayacak dosyaları çıkar
         run: rm -rf mobile node_modules .github tools
       - uses: actions/configure-pages@v5

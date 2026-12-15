@@ -216,9 +216,10 @@
 
   /* ================= Haftanın akıllı alışverişleri ================= */
   const TACTICS_RAW = window.TACTICS || [];
-  const tl = n => Math.round(n).toLocaleString("tr-TR") + " TL";
+  const NF0 = new Intl.NumberFormat("tr-TR"), NF2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const tl = n => NF0.format(Math.round(n)) + " TL";
   // Ürün fiyatı mağazadaki gibi yazılır: kuruş varsa yuvarlanmaz (466,65 TL)
-  const tlx = v => Number(v).toLocaleString("tr-TR", Number.isInteger(+v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+  const tlx = v => (Number.isInteger(+v) ? NF0 : NF2).format(Number(v)) + " TL";
   function tacticsAll() {
     return TACTICS_RAW.map(t => {
       const steps = t.steps.map(x => Object.assign({}, x, { c: BYKEY[keyOf({ brand: x.b, title: x.t })] }));
@@ -647,6 +648,53 @@
     KTUM = { imza, rows, bekleyen };
     return rows;
   }
+  /* ===== Süzgeç dizini =====
+     Süzgeç ya da sıralama açıkken katalogun tamamı gerekir; 220 dosyayı indirmek yerine sunucuda hazırlanan
+     tek dosyalık dizin (yalnızca fiyat, cinsiyet, beden, marka, kategori) kullanılır. Sayım ve sıra dizinden
+     KESİN olarak çıkar; kartlar için yalnızca görünen sayfadaki ürünlerin dosyaları istenir. */
+  let SUZ = null, DIPMAP = { f: null, m: {} };
+  const dipMap = () => { const f = findsRaw(); if (DIPMAP.f !== f) { const m = {}; f.forEach(x => { m[x.u] = x; }); DIPMAP = { f, m }; } return DIPMAP.m; };
+  function suzRows() {        // dizi: hazır · null: yükleniyor · false: dizin yok ya da güvenilmez (eski yola dönülür)
+    if (SUZ === false || KS.suzgec === "bad") return false;
+    const Z = window.KATSUZ;
+    if (!Z) { katLoad("suzgec"); return KS.suzgec === "bad" ? false : null; }
+    if (SUZ) return SUZ;
+    try {
+      const dip = dipMap(), D = window.DEALS || [];
+      const dkOK = Z.dk === String(window.PRODUCTS_SEEN_AT || "") + "|" + D.length;   // dip sırası yalnızca aynı veriyle güvenilir
+      const rows = [], gO = {}; let ord = 0;
+      Object.keys(Z.m).sort().forEach(s2 => {
+        const o = Z.m[s2]; let bas = 0;
+        o.p.forEach(e => {
+          const p = e[0], part = e[1], n = e[2]; ord++;
+          if (BRANDS[s2] && PMAP[p]) for (let i = 0; i < n; i++) {
+            const a = o.r[bas + i];
+            if (dkOK && a[5] != null) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { rows.push(dx); continue; } }
+            const gk = a[2] || "", g = gO[gk] || (gO[gk] = gk.split("").map(c => KATG[c]).filter(Boolean));
+            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, _k: s2, _p: part, _i: i, _n: ord };
+            x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
+            if (x.sz.length) { const gr = szGroup(x); x.szt = x.sz.map(v => gr + ":" + v); }
+            rows.push(x);
+          }
+          bas += n;
+        });
+      });
+      SUZ = rows;
+    } catch (e) { SUZ = false; return false; }
+    return SUZ;
+  }
+  /* Dizindeki hafif satırın tam kaydı (ad, adres, görsel). Dosyası yoksa istenir ve null döner;
+     dosya bozuksa false döner (kart hiç gösterilmez). Dizin ile dosya uyuşmuyorsa dizin bırakılır:
+     yanlış ürünü göstermektense eski (yavaş ama kesin) yola dönülür. */
+  function katCoz(x) {
+    if (!x || !x.hafif) return x;
+    const ad = katAd(x._k, x.p, x._p), d = katVar(x._k, x.p, x._p);
+    if (!d) { if (KS[ad] === "bad") return false; katLoad(ad); return null; }
+    const tam = katPart(x._k, x.p, d)[x._i];
+    if (!tam || tam.now !== x.now) { SUZ = false; setTimeout(soft, 0); return null; }
+    return dipMap()[tam.u] || tam;
+  }
+  const ISK_KART = '<div class="isk-k" aria-hidden="true"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div>';
   const katTumBekliyor = () => KTUM.bekleyen > 0;
   const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, k: {}, at: {} }; };
   const katParca = (s2, p) => ((katIndex().k || {})[s2] || {})[p] || 1;            // kategori kaç parçaya bölünmüş
@@ -912,11 +960,26 @@
      arasındaki sırayı değiştirir; aynı ürünler hep aynı yerde durmaz, sıralamanın mantığı bozulmaz. */
   let TOHUM = Math.floor(Math.random() * 1e9);
   const rastgele = x => {                   // ürüne ve oturuma bağlı, 0–1 arası sabit bir sayı
-    let h = TOHUM; const u = x.u || "";
+    let h = TOHUM;
+    if (x.hafif) { h = (h ^ Math.imul(x._n * 4099 + x._i + 1, 2654435761)) >>> 0; return (h % 10007) / 10007; }   // dizin satırında adres yok
+    const u = x.u || "";
     for (let i = 0; i < u.length; i++) { h = (h * 31 + u.charCodeAt(i)) >>> 0; }
     return (h % 10007) / 10007;
   };
   const KUSAK = 12;                         // bu kadar puanlık aralıklar aynı kalitede sayılır
+  /* Önerilen sıranın saklı hâli. Anahtar: süzgeç + liste bağlamı + oturumun rastgelelik tohumu + liste boyu.
+     Zevk puanı ve sepet oturum içinde değişse de sıra oynamaz (ürüne bakıp geri dönünce liste aynı kalmalı);
+     yeni sıra "yenile" hareketinde ya da sonraki açılışta kurulur. */
+  const RECO = new Map();
+  function recoSakli(l, F) {
+    const k = [TOHUM, FCTX.base, FCTX.store || "", FCTX.cat || "", FCTX.br || "", FCTX.src ? "k" : "d", F.k, F.y, F.u, F.b, F.m, F.i, F.f, F.d, F.z, F.q, l.length].join("|");
+    const h = RECO.get(k);
+    if (h && h.length === l.length) return h;
+    const r = reco(l);
+    if (RECO.size > 8) RECO.delete(RECO.keys().next().value);
+    RECO.set(k, r);
+    return r;
+  }
   function reco(l) {
     const by = new Map(); l.forEach(x => { if (!by.has(x.s)) by.set(x.s, []); by.get(x.s).push(x); });
     /* Önce her ürüne puan: Dipbu puanı (gerçek düşüş) + zevk puanı (kullanıcının ilgisi). Mağaza içi sıra bu puana göredir;
@@ -1017,8 +1080,26 @@
     return FCTX.base + (q.length ? "?" + q.join("&") : "");
   }
   // skip: sayısı hesaplanan süzgecin kendisi uygulanmaz (seçenek sayıları diğer seçimlere göre gösterilir)
+  /* Dizin yolunda (84 bin satır) aynı süzgeç bir çizimde birkaç kez, parça geldikçe de yeniden istenir:
+     sonuç saklanır. Dönen dizi değiştirilmez (sıralayanlar kopyasını alır). */
+  const FMEMO = new Map();
   function fApply(F, skip) {
-    let l = FCTX.src ? FCTX.src() : FCTX.store || FCTX.br ? findsRaw().filter(x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.br || bslug(x.b) === FCTX.br)) : findsRaw();
+    if (FCTX.dizin) {
+      const src = FCTX.src();
+      if (src === SUZ && Array.isArray(SUZ)) {
+        const key = [skip || "", F.k, F.y, F.q, F.u, F.b, F.m, F.i, F.f, F.d, F.z].join("|"), h = FMEMO.get(key);
+        if (h && h.src === SUZ) return h.l;
+        const l2 = fApplyHam(F, skip, src);
+        if (FMEMO.size > 24) FMEMO.clear();
+        FMEMO.set(key, { src: SUZ, l: l2 });
+        return l2;
+      }
+      return fApplyHam(F, skip, src);
+    }
+    return fApplyHam(F, skip, null);
+  }
+  function fApplyHam(F, skip, hazir) {
+    let l = hazir ? hazir : FCTX.src ? FCTX.src() : FCTX.store || FCTX.br ? findsRaw().filter(x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.br || bslug(x.b) === FCTX.br)) : findsRaw();
     if (F.k !== "all") l = l.filter(x => (x.kat && !(x.g || []).length) || (x.g || []).includes(F.k));
     if (skip !== "y" && F.y.length && F.k === "cocuk") l = l.filter(x => (x.age || []).some(a => F.y.includes(a)));
     if (F.q) l = qApply(l, qParse(F.q));
@@ -1091,13 +1172,19 @@
     /* Tüm ürünler listesi: süzgeç/arama/sıralama yokken yalnızca görünen sayfa kadarı indirilir ve sıra
        sabit kalır. Süzgeç varken katalogun tamamı gerekir, yoksa eksik liste yanıltır. */
     if (FCTX.katTum) {
-      const hepsi = !!(F.q || F.s || F.b.length || F.m.length || F.i || F.f || F.y.length);
-      FCTX.gerek = hepsi ? Infinity : Math.max(60, F.n || 60) + 60;
-      FCTX.sabit = !hepsi;
+      /* Üç yol: (1) hiç süzgeç yok → sabit sıralı liste, yalnızca görünen sayfa kadar dosya;
+         (2) süzgeç/sıralama var, metin araması yok → süzgeç dizini (tek dosya, kesin sayım);
+         (3) metin araması var → ürün adları gerekir, katalog kademeli yüklenir.
+         Cinsiyet ve kategori de süzgeçtir: sabit listede sayı dizinin toplamından yazıldığı için
+         onlarla birlikte kullanılamaz (sayı yanlış çıkardı). */
+      const suz = !!(F.q || F.s || F.b.length || F.m.length || F.i || F.f || F.y.length || F.k !== "all" || F.u.length);
+      FCTX.sabit = !suz;
+      FCTX.dizin = suz && !qParse(F.q).words.length;
+      FCTX.gerek = suz ? Infinity : Math.max(60, F.n || 60) + 60;
     }
     const total = (FCTX.src ? FCTX.src() : findsRaw()).filter(inCtx).length;
     let l = fApply(F);
-    if (!F.s && !FCTX.sabit) l = reco(l);
+    if (!F.s && !FCTX.sabit) l = recoSakli(l, F);
     if (F.s === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
     if (F.s === "pahali") l = l.slice().sort((a, b) => b.eff - a.eff || b.pct - a.pct);
     if (F.s === "indirim") l = l.slice().sort((a, b) => b.pct - a.pct || a.eff - b.eff);
@@ -1149,9 +1236,10 @@
       (act.length || (F.u.length && !FCTX.cat) ? '<div class="chips fact">' + act.map(a => '<a class="chip act" href="' + a[1] + '" aria-label="' + esc(a[0]) + ' süzgecini kaldır">' + esc(a[0]) + I.x + "</a>").join("") +
         '<a class="chip clr" href="' + findsLink({ k: F.k, q: F.q, s: F.s }) + '">Temizle</a></div>' : "") +
       qSaw +
-      (l.length
+      (FCTX.yukleniyor ? '<div class="pgrid" style="margin-top:14px">' + ISK_KART.repeat(6) + "</div>" : l.length
         ? '<p class="fcount"><b>' + sayi.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length || Q.sz.length ? ", " + (Q.sz.length && !F.b.length ? "aradığın" : "seçtiğin") + " beden stokta" : "") + "</p>" +
-          '<div class="pgrid">' + l.slice(0, shown).map(x => findCard(x, F.b)).join("") + "</div>" +
+          '<div class="pgrid">' + l.slice(0, shown).map(x => { const t = katCoz(x); return t ? findCard(t, F.b) : t === null ? ISK_KART : ""; }).join("") + "</div>" +
+          (l.slice(shown, shown + 24).forEach(x => { if (x.hafif) katCoz(x); }), "") +   // sonraki sayfanın dosyaları önden istenir
           (sayi > shown ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster (' + (sayi - shown).toLocaleString("tr-TR") + " ürün daha)</button></div>" : "") +
           qKopru +
           '<p class="note">Fiyat ve stok mağazada değişebilir; geçerli olan mağazanın kendi sayfasıdır. Ürünü mağaza satar ve gönderir. <a href="#/hakkinda">İndirimi nasıl ölçüyoruz?</a></p>'
@@ -1268,7 +1356,7 @@
       return { c, x, ok: !!x && !yok && (c.sz ? (x.sz || []).includes(c.sz) : !(x.sz && x.sz.length)) };
     });
   }
-  const cartStores = () => { const by = {}; (FINDS || []).forEach(x => { by[x.u] = x; }); return new Set(cart.map(c => by[c.u] || Object.values(KBYID).find(x => x.u === c.u) || katSnap[c.u]).filter(Boolean).map(x => x.s)); };
+  const cartStores = () => { if (!cart.length) return new Set(); const by = {}; (FINDS || []).forEach(x => { by[x.u] = x; }); return new Set(cart.map(c => by[c.u] || Object.values(KBYID).find(x => x.u === c.u) || katSnap[c.u]).filter(Boolean).map(x => x.s)); };
   function cartPut(u, sz) {
     sz = sz || "";
     const kx = Object.values(KBYID).find(x => x.u === u); if (kx) katNot(kx);
@@ -1758,14 +1846,18 @@
     /* Ekranda ne kadarı gerekiyorsa o kadarı indirilir. Gereken miktar her çizimde findsView içinde
        hesaplanır: "Daha fazla göster" yalnızca listeyi yeniden çizer, bu ekranı baştan kurmaz. */
     FCTX.katTum = tumMod && !olcumSuzgeci && !katVar;
-    FCTX.src = tumMod && !olcumSuzgeci ? (katVar ? () => katCatRows(seciliKat[0], KFULL) : () => katAllRows(FCTX.gerek || 120)) : null;
+    FCTX.src = tumMod && !olcumSuzgeci ? (katVar ? () => katCatRows(seciliKat[0], KFULL) : () => {
+      FCTX.yukleniyor = false;
+      if (FCTX.dizin) { const r = suzRows(); if (r) return r; if (r === null) { FCTX.yukleniyor = true; return []; } }   // false: dizin yok, eski yol
+      return katAllRows(FCTX.gerek || 120);
+    }) : null;
     if (!FCTX.src) delete FCTX.src;
     const L = listing(params);
     const head = appbarFind("Bu listede ara", L.v.q, "");
     const modLink = t => { const k = FCTX.keep; FCTX.keep = t ? "tum=1" : "tum=0"; const h = findsLink(fNorm(params), { n: 0 }); FCTX.keep = k; return h; };
     const mod = '<div class="seg" role="tablist" aria-label="Liste"><a class="seg-b' + (tumMod ? "" : " on") + '" role="tab" aria-selected="' + !tumMod + '" href="' + modLink(0) + '">Dip fiyatlar</a>' +
       '<a class="seg-b' + (tumMod ? " on" : "") + '" role="tab" aria-selected="' + tumMod + '" href="' + modLink(1) + '">Tüm ürünler</a></div>';
-    if (!L.v.total) return { tab: "dipbu", html: head + empty("", "Bugün listelenecek ürün yok", "Liste yenilendiğinde ürünler burada görünür.") + footerLinks() };
+    if (!L.v.total && !FCTX.yukleniyor) return { tab: "dipbu", html: head + empty("", "Bugün listelenecek ürün yok", "Liste yenilendiğinde ürünler burada görünür.") + footerLinks() };
     // Sırayla keşfet: ürünler tek tek gelir (ayrı bölüm; dokununca açılır)
     const dk = deckList(), teaser = dk.length ? '<a class="dkt" href="#/kaydir"><span class="dkt-im">' + dk.slice(0, 3).reverse().map(x => x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "<i></i>").join("") +
       '</span><span class="b-tx"><b>Sırayla keşfet</b><span>Sağa beğen, sola geç</span></span>' + I.chev + "</a>" : "";
@@ -1796,7 +1888,13 @@
   }
 
   /* ===== Sırayla keşfet: ürünler önerilen sırada tek tek gelir. Sağa: favori, sola: geç, aşağı: sepet. Bakılan ürün yeniden gelmez. ===== */
-  function deckList() { return reco(finds()).filter(x => !swiped.has(x.id)); }
+  // "Sırayla keşfet" destesi: sıra oturumda bir kez kurulur (her liste çiziminde 6 bin ürünü yeniden sıralamak gereksizdi)
+  let DECK = { k: "", l: [] };
+  function deckList() {
+    const f = finds(), k = TOHUM + "|" + gender + "|" + f.length;
+    if (DECK.k !== k) DECK = { k, l: reco(f) };
+    return DECK.l.filter(x => !swiped.has(x.id));
+  }
   function deckMark(id) { swiped.add(id); findsRaw(); save("ir-swiped", [...swiped].filter(k => FBYID[k])); }
   function deckCard(x, top) {
     return '<article class="dk' + (top ? " top" : "") + '" data-id="' + x.id + '"' + (top ? ' tabindex="0" aria-label="' + esc(x.b + " " + x.n) + '"' : ' aria-hidden="true"') + '><div class="dk-im">' + logoOpen(x.s, " lg") + "</span>" +
@@ -2539,7 +2637,27 @@
   }
 
   const TITLES = { kisi:"Beden profili", adres:"Teslimat adresi", kaydir:"Sırayla keşfet", kategoriler:"Kategoriler", markalar:"Markalar", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  /* Çizim sırasında beklenmeyen bir hata olursa ekran boş ya da yarım kalmaz: kısa bir açıklama ve
+     çıkış yolları gösterilir, hata da (ölçüm açıksa) bildirilir. */
   function render(opts) {
+    try { renderHam(opts); }
+    catch (e) {
+      try { console.error(e); } catch (e2) {}
+      hataBildir("render", e);
+      const app = document.getElementById("app"); if (!app) return;
+      app.classList.remove("no-tabbar"); const tb = document.getElementById("tabbar"); if (tb) tb.classList.remove("hidden");
+      app.innerHTML = '<div class="hata-ekrani" role="alert"><h2>Bu ekran açılamadı</h2><p>Beklenmeyen bir sorun oluştu. Yeniden deneyebilir ya da ana sayfaya dönebilirsin.</p>' +
+        '<div class="hata-dugme"><button class="btn" onclick="location.reload()">Yeniden dene</button><a class="btn line" href="' + (PATHS ? "/" : "#/") + '">Ana sayfa</a></div></div>';
+    }
+  }
+  let HATA_SAYI = 0;
+  function hataBildir(yer, e) {
+    if (HATA_SAYI++ > 4) return;                 // aynı oturumda en çok 5 bildirim
+    try { track("js_error", { where: yer, message: String((e && e.message) || e).slice(0, 140), route: String(location.pathname + location.hash).split("?")[0].slice(0, 60), v: (document.querySelector('script[src*="app.js"]') || { src: "" }).src.split("v=")[1] || "" }); } catch (e2) {}
+  }
+  window.addEventListener("error", ev => { if (ev && ev.message && !/Script error/i.test(ev.message)) hataBildir("window", ev.error || ev.message); });
+  window.addEventListener("unhandledrejection", ev => hataBildir("promise", ev && ev.reason));
+  function renderHam(opts) {
     refresh();
     const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app .chips, #app .fbar")].map(e => e.scrollLeft) : null;
     const { parts, params } = parse(routeNow());

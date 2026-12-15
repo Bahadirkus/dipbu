@@ -987,3 +987,8 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .zoom-mercek{position:fixed;z-index:61;border:1.5px solid rgba(0,0,0,.4);background:rgba(255,255,255,.2);border-radius:6px;pointer-events:none}
 /* Geri hareketinde arkadaki sayfanın kendi alt menüsü */
 #geriarka .ga-tab{position:absolute;left:0;right:0;bottom:0;z-index:1}
+/* Çizim hatasında gösterilen kurtarma ekranı */
+.hata-ekrani{max-width:420px;margin:0 auto;padding:72px 24px 40px;text-align:center}
+.hata-ekrani h2{font-family:var(--display);font-size:22px;margin:0 0 8px}
+.hata-ekrani p{color:var(--muted);margin:0 0 20px;line-height:1.5}
+.hata-dugme{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
