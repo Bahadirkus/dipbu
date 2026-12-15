@@ -1018,7 +1018,7 @@
                 : '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>") +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
               : AUTO(s) ? '<button class="btn accent block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
-                '<p class="cnote">Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme sayfasına geçilir. ' + (addrOk(addr) ? "Kayıtlı bilgilerin forma yazılır. " : "İlk seferde bilgilerini bir kez girersin. ") + "E-posta, adres ve kargo adımları senin yerine tamamlanır; sana ödeme kalır.</p>"
+                '<p class="cnote">Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme adımına geçilir. ' + (addrOk(addr) ? "Kayıtlı bilgilerin forma yazılır. " : "İlk seferde bilgilerini bir kez girersin. ") + "Mağaza üyeliksiz alışverişe izin veriyorsa e-posta, adres ve kargo adımları senin yerine yazılır; üyelik istiyorsa giriş adımı sende kalır. Kart bilgisi ve ödeme her zaman sende.</p>"
               : '<button class="btn block" data-cart-go="' + s + '">' + esc(BRANDS[s].name) + " sitesinde tamamla</button>" +
                 '<p class="cnote">Bu mağaza, sepetine dışarıdan bağlantıyla ürün eklemeye izin vermiyor. Ürünlerini sırayla açarız; bedenini seçip mağazanın sepetine sen eklersin.</p>')
             : '<p class="cnote">Bu mağazadaki ürünlerin hiçbiri şu an stokta görünmüyor.</p>') + "</section>";
@@ -1029,8 +1029,24 @@
   /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
      aşağıdaki iki işlev o sayfada çalışır. Sitede (tarayıcıda) bu yol yoktur; başka sitenin sepetine yazılamaz. */
   // Yalnızca gerçek mağazada sepete ekleme ve geri çıkarma denenmiş olanlar (14.12.2026). Flormar yok: ürünleri renk seçimi istiyor, renk bilgisini okumuyoruz.
-  const AUTO_STORES = ["pierre", "uspolo", "mudo", "gap", "converse", "intersport", "superstep"];
-  const AUTO = s => NATIVE && !!NP.StoreCart && AUTO_STORES.indexOf(s) >= 0 && ((window.PRODUCT_COLLECT || {})[s] || {}).type === "akinon";
+  /* Uygulamada her mağazanın sepeti hazırlanır. İki yol var:
+     1) Akinon altyapılı mağazalar: mağazanın kendi sepet servisine yazılır (hızlı ve kesin).
+     2) Diğer hepsi ve (1) hiç ürün ekleyemezse: assets/sepet-surucu.js — ürün sayfasını açıp bedeni seçen, sepete ekleyip denetleyen,
+        ödeme adımında adresi yazıp kart adımında duran genel sürücü. */
+  const SEPET_AKINON = ["gap", "koton", "ms", "sportive"];
+  const SEPET_YOL = { dagi: "/cart", colins: "/cart", columbia: "/basket", puma: "/checkout/cart/", sporthink: "/sepet", hatemoglu: "/sepet", koton: "/baskets/basket/", gap: "/baskets/basket/", ms: "/baskets/basket/",
+    sportive: "/baskets/basket/", ayakkabidunyasi: "/cart", jeanslab: "/sepetim", hotic: "/sepetim", saatsaat: "/checkout/cart/index/" };
+  const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s];
+  // Sürücü önce siteden okunur (mağaza sayfası değişince uygulama güncellemesi beklemeden düzeltilebilsin), olmazsa paketteki kopya kullanılır
+  let DRV = "", drvP = null;
+  function drvSrc() {
+    if (DRV) return Promise.resolve(DRV);
+    if (drvP) return drvP;
+    const get = (u, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error("zaman")), ms); fetch(u, { cache: "no-store" }).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))).then(x => { clearTimeout(t); /DIPBU_DRV/.test(x) ? ok(x) : no(new Error("icerik")); }, e => { clearTimeout(t); no(e); }); });
+    drvP = get("https://dipbu.app/assets/sepet-surucu.js", 3500).catch(() => get("assets/sepet-surucu.js", 3500)).then(x => { DRV = x; drvP = null; return x; }, e => { drvP = null; throw e; });
+    return drvP;
+  }
+  if (NATIVE && NP.StoreCart) setTimeout(() => drvSrc().catch(() => {}), 2500);
   // Mağaza sayfasında çalışır: her ürünün seçilen bedenini mağazanın kendi verisinden bulur, stoktaysa sepete ekler. Bulamadığını eklemez.
   const INJ_CART = async function (items) {
     const ck = n => (document.cookie.split("; ").find(c => c.indexOf(n + "=") === 0) || "").split("=")[1] || "";
@@ -1309,15 +1325,29 @@
   function cartAuto(s) {
     const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length) return;
     if (!addrOk(addr)) { go("#/adres?d=" + s); return; }      // üye değilse önce bilgilerini girer
-    const base = new URL(rows[0].x.u).origin, items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: r.c.sz || "" }));
+    drvSrc().then(src => cartAutoGo(s, rows, src), () => toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."));
+  }
+  function cartAutoGo(s, rows, src) {
+    const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
+    const cfg = { run: "r" + Date.now(), store: s, cart: SEPET_YOL[s] || "", items: rows.map(r => ({ u: r.x.u, sz: r.c.sz || "", n: r.x.n })), addr: addr.izin ? addr : null };
+    const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
+    const prep = "(" + INJ_PREP.toString() + ")();0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
+    const entry = rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
     autoRes = null; autoStore = s;
-    NP.StoreCart.open({ url: base + "/", checkout: base + "/orders/checkout/", title: BRANDS[s].name,
-      cart: "return await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + ");",
-      prep: "(" + INJ_PREP.toString() + ")();0",
-      checkoutScript: addr.izin ? "return await (" + INJ_CHECKOUT.toString() + ")(" + JSON.stringify(addr) + ");" : "",
-      fill: addr.izin ? "(" + INJ_UI.toString() + ")(" + JSON.stringify(addr) + ");0" : "" })
-      .catch(() => toast("Mağaza sayfası açılamadı"));
-    track("begin_checkout", { store: s, items: items.length });
+    let o;
+    if (aki) {
+      const items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: r.c.sz || "" }));
+      o = { url: base + "/", checkout: base + "/orders/checkout/", cover: 150,
+        // Servis hiç ürün ekleyemezse sürücüye düşülür: aynı ekranda ürünler tek tek açılıp eklenir
+        cart: "var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
+        checkoutScript: "if (sessionStorage.getItem('dipbuUseDrv')) return JSON.stringify({ done: false, stop: 'drv' }); " + (addr.izin ? "return await (" + INJ_CHECKOUT.toString() + ")(" + JSON.stringify(addr) + ");" : "return JSON.stringify({ done: false, stop: 'self' });"),
+        fill: "if (sessionStorage.getItem('dipbuUseDrv')) {" + drv + "} else {" + (addr.izin ? "(" + INJ_UI.toString() + ")(" + JSON.stringify(addr) + ");" : "try { window.webkit.messageHandlers.dipbu.postMessage('self'); } catch (e) {}") + "}0" };
+    } else {
+      o = { url: base + "/", checkout: rows[0].x.u, cover: 150, cart: bos, checkoutScript: "", fill: drv };
+    }
+    o.title = BRANDS[s].name; o.prep = prep; if (entry) o.entry = entry;
+    NP.StoreCart.open(o).catch(() => toast("Mağaza sayfası açılamadı"));
+    track("begin_checkout", { store: s, items: rows.length });
   }
   // Bağlantıyla sepet kuran mağaza (Shopify): uygulamada ödeme sayfası yine uygulama içinde açılır
   function cartShop(s, link) {
@@ -1332,14 +1362,17 @@
   }
   function autoDone() {      // mağaza ekranı kapanınca: neyin eklendiğini, neyin eklenemediğini olduğu gibi göster
     const s = autoStore, r = autoRes; autoStore = ""; if (!s || !r || !r.items) return;
-    const by = {}; findsRaw().forEach(x => { if (x.s === s) by[new URL(x.u).pathname] = x; });
+    const kf = u => { try { return decodeURIComponent(new URL(u, "https://x").pathname).toLowerCase().replace(/\/+$/, ""); } catch (e) { return String(u); } };
+    const by = {}; cartRows().forEach(c => { if (c.x && c.x.s === s) by[kf(c.x.u)] = c.x; });
+    r.items.forEach(i => { i.u = kf(i.u); });
     const bad = r.items.filter(i => !i.ok), ok = r.items.length - bad.length;
     openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>" + r.items.length + " üründen " + ok + " tanesi mağazanın sepetine eklendi." + (r.total != null && ok ? " Mağaza sepet tutarı: " + tlx(+r.total) + "." : "") + "</p>" +
       (bad.length ? '<ol class="steps">' + bad.map(i => '<li class="step"><div class="step-b"><p>' + esc(by[i.u] ? by[i.u].n : i.u) + (i.sz ? ", beden " + esc(i.sz) : "") + "</p><small>" + esc(i.err || "Eklenemedi") + "</small></div></li>").join("") + "</ol>" : "") +
       '<p class="cnote">Sipariş verdiysen ürünleri Dipbu sepetinden kendin çıkarabilirsin; ödemeni göremediğimiz için sepetine dokunmuyoruz.</p><button class="btn block ghost" data-close-sheet>Kapat</button>');
   }
   if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
-    NP.StoreCart.addListener("cart", e => { try { autoRes = JSON.parse(e.json); } catch (er) { autoRes = null; } });
+    // Sürücüye devredilen denemenin ilk (boş) sonucu rapor sayılmaz; sürücünün kendi raporu gelince o yazılır
+    NP.StoreCart.addListener("cart", e => { let j = null; try { j = JSON.parse(e.json); } catch (er) {} if (j && j.fallback) return; autoRes = j; });
     NP.StoreCart.addListener("closed", autoDone);
   }
   // Sitede (uygulama dışında) otomatik ekleyemediğimiz mağaza: ürünler sırayla açılır
