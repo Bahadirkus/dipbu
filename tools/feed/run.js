@@ -47,6 +47,8 @@ const G = { female: "kadın", male: "erkek", unisex: "unisex", kadin: "kadın", 
 async function eachItem(url, fn) {
   const r = await fetch(url, { headers: { "User-Agent": "Dipbu feed okuyucu (dipbu.app)" }, signal: AbortSignal.timeout(300000) });
   if (!r.ok) throw new Error("HTTP " + r.status);
+  /* Feed dosyasının sunucudaki üretim zamanı: okuma sıklığını belirlemek için kayda geçer (ek istek maliyeti yok) */
+  global.__feedTazelik = { lm: r.headers.get("last-modified") || "", etag: (r.headers.get("etag") || "").slice(0, 24), age: r.headers.get("age") || "" };
   const dec = new TextDecoder(); let buf = "", n = 0;
   const rd = r.body.getReader();
   for (;;) {
@@ -226,6 +228,8 @@ function hYaz(file, H, day) {
     const t0 = Date.now(); let r;
     try { r = await readStore(cfg); } catch (e) { r = { error: String(e.message || e) }; }
     const ok = !r.error && r.rows.length >= MIN_ROWS;
+    const tz = global.__feedTazelik || {};                     // feed dosyasının sunucudaki üretim zamanı
+    if (tz.lm || tz.etag) console.log("     feed üretim: " + (tz.lm || "-") + (tz.age ? " · age " + tz.age + "sn" : "") + (tz.etag ? " · etag " + tz.etag : ""));
     report.stores.push({ store: cfg.store, ok, items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, kesik: r.kesik, secs: Math.round((Date.now() - t0) / 1000), error: r.error });
     console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", indirim değil " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : "") +
       (r.kesik && Object.keys(r.kesik).length ? ", katalog sınırına takılan: " + Object.entries(r.kesik).sort((x, y) => y[1] - x[1]).map(x => x[0] + " " + x[1]).join(", ") : ""))));
