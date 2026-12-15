@@ -708,6 +708,28 @@
       : x.ger ? '<span class="pver onay">' + I.dmark + "Dipbu onaylı</span>"
       : x.dd >= 0 && x.dd <= 3 ? '<span class="pver yeni">' + (x.dd === 0 ? "Bugün düştü" : "Yeni düştü") + "</span>" : "";
   }
+  /* Bir mağazanın detay dosyası geldiğinde o mağazanın görünen kartlarına fotoğraf galerisi eklenir.
+     Yalnızca ilgili kartın fotoğraf kutusu değişir; liste yeniden çizilmez, ekran titremez. */
+  function kartGaleri(s) {
+    document.querySelectorAll('#app .pcard[data-s="' + s.replace(/"/g, "") + '"]').forEach(a => {
+      const kutu = a.querySelector(".pimg"); if (!kutu || kutu.classList.contains("gal")) return;
+      const x = (FINDS || []).find(y => y.u === a.dataset.pu) || Object.values(KBYID).find(y => y.u === a.dataset.pu);
+      if (!x) return;
+      const D = detailOf(x); const ims = D && D.im && D.im.length > 1 ? D.im.slice(0, 5) : null; if (!ims) return;
+      const eski = kutu.querySelector("img");
+      if (eski && ims[0] !== eski.src) ims[0] = eski.src;        // yüklü olan ilk fotoğraf korunur, yeniden indirilmez
+      const gal = document.createElement("span"); gal.className = "cgal";
+      gal.innerHTML = ims.map((u, i) => '<img src="' + esc(u) + '" alt=""' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("");
+      const nok = document.createElement("span"); nok.className = "cdots";
+      nok.innerHTML = ims.map((u, i) => "<i" + (i ? "" : ' class="on"') + "></i>").join("");
+      if (eski) eski.remove();
+      kutu.appendChild(gal); kutu.appendChild(nok); kutu.classList.add("gal");
+      gal.addEventListener("scroll", () => {
+        const n = Math.round(gal.scrollLeft / Math.max(1, gal.clientWidth));
+        nok.querySelectorAll("i").forEach((e, i) => e.classList.toggle("on", i === n));
+      }, { passive: true });
+    });
+  }
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
     const D = detailOf(x), ims = D && D.im && D.im.length > 1 ? D.im.slice(0, 5) : null;
     return '<a class="pcard" data-s="' + esc(x.s) + '" ' + findAttrs(x) + '><span class="pimg' + (ims ? " gal" : "") + '">' + logoOpen(x.s, " lg") + "</span>" +
@@ -982,11 +1004,11 @@
     const d = P.items[x.u]; if (!d) return null;
     return { im: IMG_OK[x.s] && Array.isArray(d.im) && d.im.length > 1 ? d.im.map(v => (P.base || "") + v) : null, d: d.d || "", f: d.f || "", o: d.o || "", st: d.st || null };
   }
-  function loadDetail(s) {
-    if (DSTATE[s]) return; DSTATE[s] = "load";
+  function loadDetail(s, bitince) {
+    if (DSTATE[s]) { if (bitince && DSTATE[s] === "ok") bitince(); return; } DSTATE[s] = "load";
     const el = document.createElement("script"), key = String((window.PRODUCT_SEEN || {})[s] || "").replace(/\D/g, "");
     el.src = (NATIVE ? "https://dipbu.app/" : "") + "data/detay/" + s + ".js?v=" + key;
-    el.onload = () => { DSTATE[s] = "ok"; const id = parse(routeNow()).params.p; if (id && FBYID[id] && FBYID[id].s === s) soft(); };
+    el.onload = () => { DSTATE[s] = "ok"; if (bitince) bitince(); const id = parse(routeNow()).params.p; if (id && FBYID[id] && FBYID[id].s === s) soft(); };
     el.onerror = () => { DSTATE[s] = "bad"; };
     document.body.appendChild(el);
   }
@@ -2440,14 +2462,14 @@
       const c = navigator.connection || {};
       if (c.saveData || /2g/.test(c.effectiveType || "") || !window.IntersectionObserver) return;
       const kartlar = app.querySelectorAll(".pcard[data-s]"); if (!kartlar.length) return;
-      let bekleyen = null;
       const io = new IntersectionObserver(gir => {
         gir.forEach(g => {
           if (!g.isIntersecting) return;
           const s2 = g.target.dataset.s; io.unobserve(g.target);
-          if (!s2 || DSTATE[s2]) return;
-          loadDetail(s2);
-          clearTimeout(bekleyen); bekleyen = setTimeout(() => { if (DSTATE[s2] === "ok") soft(); }, 900);
+          if (!s2) return;
+          if (DSTATE[s2] === "ok") { kartGaleri(s2); return; }
+          if (DSTATE[s2]) return;
+          loadDetail(s2, () => kartGaleri(s2));
         });
       }, { rootMargin: "300px" });
       kartlar.forEach(k => io.observe(k));
