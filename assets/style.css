@@ -543,7 +543,8 @@ body.sheet-open{overflow:hidden}
 .pimg.gal{display:block}
 .cgal{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .cgal::-webkit-scrollbar{display:none}
-.cgal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;background:var(--fog)}
+/* .pimg img mutlak konumlu: galeri içinde hepsi üst üste biniyor ve kaydırma oluşmuyordu */
+.cgal img{position:static;flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;background:#fff}
 .cdots{position:absolute;left:0;right:0;bottom:7px;z-index:1;display:flex;justify-content:center;gap:4px;pointer-events:none}
 .cdots i{width:5px;height:5px;border-radius:50%;background:#ffffffb8;box-shadow:0 0 2px #0000004d}
 .cdots i.on{background:var(--ink)}
