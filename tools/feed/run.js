@@ -61,7 +61,9 @@ async function eachItem(url, fn) {
 
 async function readStore(cfg) {
   const groups = new Map();
+  let alanlar = "";   // feed'in ilk satırındaki alan adları: stok adedi gibi kullanmadığımız bir alan var mı, logdan görülür
   const items = await eachItem(BASE + cfg.slug + ".xml", b => {
+    if (!alanlar) alanlar = [...new Set([...b.matchAll(/<(?:g:)?([a-z_0-9]+)>/g)].map(m => m[1]))].join(" ");
     const { u, aff } = links(one(b, "link")); if (!u) return;
     const key = one(b, "item_group_id") || u;
     let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b });
@@ -168,7 +170,7 @@ async function readStore(cfg) {
       if ((!CAP_KATALOG || kat.length < CAP_KATALOG) && (!CAP_KATALOG_CAT || (kPer[r.p] = (kPer[r.p] || 0) + 1) <= CAP_KATALOG_CAT)) kat.push(r);
       else kKesik[r.p] = (kKesik[r.p] || 0) + 1;   // sınıra takılıp listeye girmeyen ürünler (kaç tane olduğunu bilelim diye)
     });
-  return { items, groups: groups.size, rows: out, katalog: kat, kesik: kKesik, prices, sayac };
+  return { items, groups: groups.size, rows: out, katalog: kat, kesik: kKesik, prices, sayac, alanlar };
 }
 
 /* Fiyat geçmişi (HISTORY_FILE): mağaza → ürün adresi → [[gün, fiyat], ...]; gün = 2026-12-01'den beri geçen gün.
@@ -245,6 +247,7 @@ function hYaz(file, H, day) {
     const ok = !r.error && r.rows.length >= MIN_ROWS;
     const tz = global.__feedTazelik || {};                     // feed dosyasının sunucudaki üretim zamanı
     if (tz.lm || tz.etag) console.log("     feed üretim: " + (tz.lm || "-") + (tz.etag ? " · etag " + tz.etag : ""));
+    if (r.alanlar) console.log("     feed alanları: " + r.alanlar);
     report.stores.push({ store: cfg.store, ok, etag: tz.etag || "", lm: tz.lm || "", items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, kesik: r.kesik, secs: Math.round((Date.now() - t0) / 1000), error: r.error });
     console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", indirim değil " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : "") +
       (r.kesik && Object.keys(r.kesik).length ? ", katalog sınırına takılan: " + Object.entries(r.kesik).sort((x, y) => y[1] - x[1]).map(x => x[0] + " " + x[1]).join(", ") : ""))));
