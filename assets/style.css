@@ -992,3 +992,4 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .hata-ekrani h2{font-family:var(--display);font-size:22px;margin:0 0 8px}
 .hata-ekrani p{color:var(--muted);margin:0 0 20px;line-height:1.5}
 .hata-dugme{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.falt{padding-top:0;padding-bottom:8px}

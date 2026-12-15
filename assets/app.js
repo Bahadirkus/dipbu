@@ -675,9 +675,9 @@
           if (!y) return;
           for (let i = 0; i < y[1]; i++) {
             const a = o.r[y[0] + i];
-            if (dkOK && a[5] != null) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { h.push(dx); continue; } }
+            if (dkOK && a[5] != null && a[5] >= 0) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { dx.at = a[6] || 0; h.push(dx); continue; } }
             const gk = a[2] || "", g = gO[gk] || (gO[gk] = gk.split("").map(c => KATG[c]).filter(Boolean));
-            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, _k: s2, _p: part, _i: i, _n: ord };
+            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, _k: s2, _p: part, _i: i, _n: ord };
             x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
             if (x.sz.length) { const gr = szGroup(x); x.szt = x.sz.map(v => gr + ":" + v); }
             h.push(x);
@@ -690,6 +690,10 @@
     } catch (e) { SUZ = false; return false; }
     return SUZ;
   }
+  /* Alt tür (Saat, Kolye, Sneaker, Şort…): yalnızca tek kategori seçiliyken ve dizin hazırken kullanılır.
+     Türü dizin belirler (ürün adında açıkça yazıyorsa); istemci tahmin yürütmez. */
+  const altListe = F => (F.u.length === 1 && window.KATSUZ && (window.KATSUZ.t || {})[F.u[0]]) || null;
+  const altKod = F => { const l = F.t && altListe(F); if (!l) return 0; const i = l.findIndex(e => e[0] === F.t); return i < 0 ? 0 : i + 1; };
   /* Dizindeki hafif satırın tam kaydı (ad, adres, görsel). Dosyası yoksa istenir ve null döner;
      dosya bozuksa false döner (kart hiç gösterilmez). Dizin ile dosya uyuşmuyorsa dizin bırakılır:
      yanlış ürünü göstermektense eski (yavaş ama kesin) yola dönülür. */
@@ -1014,7 +1018,7 @@
      yeni sıra "yenile" hareketinde ya da sonraki açılışta kurulur. */
   const RECO = new Map();
   function recoSakli(l, F) {
-    const k = [TOHUM, FCTX.base, FCTX.store || "", FCTX.cat || "", FCTX.br || "", FCTX.src ? "k" : "d", F.k, F.y, F.u, F.b, F.m, F.i, F.f, F.d, F.z, F.q, l.length].join("|");
+    const k = [TOHUM, FCTX.base, FCTX.store || "", FCTX.cat || "", FCTX.br || "", FCTX.src ? "k" : "d", F.k, F.y, F.u, F.t, F.b, F.m, F.i, F.f, F.d, F.z, F.q, l.length].join("|");
     const h = RECO.get(k);
     if (h && h.length === l.length) return h;
     const r = reco(l);
@@ -1110,14 +1114,14 @@
   function fNorm(P) {
     const q = String(P.q || "").trim(), Q = qParse(q);   // aramada yazan cinsiyet seçili süzgecin önüne geçer; sıralama elle seçilmediyse aramadaki geçerlidir
     return { k: Q.g || (WHO.some(w => w[0] === P.k) ? P.k : gender), y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: fList(P.b), m: fList(P.m),
-      i: F_DISC.includes(+P.i) ? +P.i : 0, f: F_PRICE.includes(+P.f) ? +P.f : 0, d: P.d === "1" ? 1 : 0, z: ["h", "a", "d"].includes(P.z) ? P.z : "", s: (F_SORT.some(x => x[0] === P.s) && P.s) || Q.sort || "", q: q, n: parseInt(P.n, 10) || 0 };
+      i: F_DISC.includes(+P.i) ? +P.i : 0, f: F_PRICE.includes(+P.f) ? +P.f : 0, d: P.d === "1" ? 1 : 0, z: ["h", "a", "d"].includes(P.z) ? P.z : "", s: (F_SORT.some(x => x[0] === P.s) && P.s) || Q.sort || "", q: q, n: parseInt(P.n, 10) || 0, t: /^[a-z0-9-]{1,24}$/.test(P.t || "") ? P.t : "" };
   }
   function findsLink(F, over) {
     const o = Object.assign({}, F, over), q = [], Q = qParse(o.q);
     if (o.k && o.k !== gender && !Q.g) q.push("k=" + o.k);   // aramadan çıkan cinsiyet ve sıralama adrese yazılmaz: arama değişince onlar da değişir
     ["y", "u", "b", "m"].forEach(k => { if (k === "u" && FCTX.cat) return; const v = fList(o[k]); if (v.length) q.push(k + "=" + encodeURIComponent(v.join(FSEP))); });
     if (o.i) q.push("i=" + o.i); if (o.f) q.push("f=" + o.f); if (o.d) q.push("d=1"); if (o.z) q.push("z=" + o.z); if (o.s && o.s !== Q.sort) q.push("s=" + o.s);
-    if (o.q) q.push("q=" + encodeURIComponent(o.q)); if (o.n) q.push("n=" + o.n);
+    if (o.q) q.push("q=" + encodeURIComponent(o.q)); if (o.t && fList(o.u).length === 1) q.push("t=" + o.t); if (o.n) q.push("n=" + o.n);
     if (FCTX.keep) q.unshift(FCTX.keep);
     return FCTX.base + (q.length ? "?" + q.join("&") : "");
   }
@@ -1129,7 +1133,7 @@
     if (FCTX.dizin || FCTX.sheetDizin) {
       const src = FCTX.src();
       if (src === SUZ && Array.isArray(SUZ)) {
-        const key = [skip || "", F.k, F.y, F.q, F.u, F.b, F.m, F.i, F.f, F.d, F.z].join("|"), h = FMEMO.get(key);
+        const key = [skip || "", F.k, F.y, F.q, F.u, F.t, F.b, F.m, F.i, F.f, F.d, F.z].join("|"), h = FMEMO.get(key);
         if (h && h.src === SUZ) return h.l;
         const l2 = fApplyHam(F, skip, src);
         if (FMEMO.size > 24) FMEMO.clear();
@@ -1146,6 +1150,7 @@
     if (skip !== "y" && F.y.length && F.k === "cocuk") l = l.filter(x => (x.age || []).some(a => F.y.includes(a)));
     if (F.q) l = qApply(l, qParse(F.q));
     if (skip !== "u" && F.u.length) l = l.filter(x => F.u.includes(x.p));
+    if (skip !== "t" && F.t && (FCTX.dizin || FCTX.sheetDizin)) { const kod = altKod(F); if (kod) l = l.filter(x => x.at === kod); }
     if (skip !== "b" && F.b.length) l = l.filter(x => (x.szt || []).some(t => F.b.includes(t)));   // seçili bedenlerden biri stokta olmalı; beden bilgisi olmayan ürün gösterilmez
     if (skip !== "m" && F.m.length) l = l.filter(x => F.m.includes(x.b));
     if (skip !== "i" && F.i) l = l.filter(x => x.pct >= F.i);
@@ -1228,7 +1233,7 @@
          (3) metin araması var → ürün adları gerekir, katalog kademeli yüklenir.
          Cinsiyet ve kategori de süzgeçtir: sabit listede sayı dizinin toplamından yazıldığı için
          onlarla birlikte kullanılamaz (sayı yanlış çıkardı). */
-      const suz = !!(F.q || F.s || F.b.length || F.m.length || F.i || F.f || F.y.length || F.k !== "all" || F.u.length);
+      const suz = !!(F.q || F.s || F.b.length || F.m.length || F.i || F.f || F.y.length || F.k !== "all" || F.u.length || F.t);
       FCTX.sabit = !suz;
       FCTX.dizin = suz && !qParse(F.q).words.length;
       FCTX.gerek = suz ? Infinity : Math.max(60, F.n || 60) + 60;
@@ -1287,8 +1292,14 @@
           return c("h", "Bu hafta düşenler", nH) + (nA > nH || F.z === "a" ? c("a", "Bu ay düşenler", nA) : "") + c("d", "Dip fiyat", nD);
         })() + "</div>" +
       // Kategoriler her zaman görünür: dokununca eklenir, yeniden dokununca çıkar (birden çok seçilebilir)
-      (catKeys.length && !FCTX.cat ? '<div class="chips fcats"><a class="chip' + (F.u.length ? "" : " on") + '" href="' + findsLink(F, { u: [], b: [], n: 0 }) + '">Tümü</a>' +
-        catKeys.map(k => '<a class="chip' + (F.u.includes(k) ? " on" : "") + '" href="' + findsLink(F, { u: F.u.includes(k) ? F.u.filter(x => x !== k) : F.u.concat(k), n: 0 }) + '"' + (F.u.includes(k) ? ' aria-current="true"' : "") + ">" + esc(PMAP[k].name) + ' <span class="n">' + cU[k] + "</span></a>").join("") + "</div>" : "") +
+      (catKeys.length && !FCTX.cat ? '<div class="chips fcats"><a class="chip' + (F.u.length ? "" : " on") + '" href="' + findsLink(F, { u: [], b: [], t: "", n: 0 }) + '">Tümü</a>' +
+        catKeys.map(k => '<a class="chip' + (F.u.includes(k) ? " on" : "") + '" href="' + findsLink(F, { u: F.u.includes(k) ? F.u.filter(x => x !== k) : F.u.concat(k), t: "", n: 0 }) + '"' + (F.u.includes(k) ? ' aria-current="true"' : "") + ">" + esc(PMAP[k].name) + ' <span class="n">' + cU[k] + "</span></a>").join("") + "</div>" : "") +
+      (function () {   // Alt türler: tek kategori seçiliyken, dizin hazırsa. Sayılar diğer süzgeçlerle birlikte kesin hesaplanır.
+        const al = FCTX.dizin && Array.isArray(SUZ) ? altListe(F) : null; if (!al) return "";
+        const say = {}; fApply(F, "t").forEach(x => { if (x.at) say[x.at] = (say[x.at] || 0) + 1; });
+        const cip = al.map((e, i) => say[i + 1] || F.t === e[0] ? '<a class="chip' + (F.t === e[0] ? " on" : "") + '" href="' + findsLink(F, { t: F.t === e[0] ? "" : e[0], n: 0 }) + '"' + (F.t === e[0] ? ' aria-current="true"' : "") + ">" + esc(e[1]) + ' <span class="n">' + (say[i + 1] || 0) + "</span></a>" : "").join("");
+        return cip ? '<div class="chips falt"><a class="chip' + (F.t ? "" : " on") + '" href="' + findsLink(F, { t: "", n: 0 }) + '">Hepsi</a>' + cip + "</div>" : "";
+      })() +
       (act.length || (F.u.length && !FCTX.cat) ? '<div class="chips fact">' + act.map(a => '<a class="chip act" href="' + a[1] + '" aria-label="' + esc(a[0]) + ' süzgecini kaldır">' + esc(a[0]) + I.x + "</a>").join("") +
         '<a class="chip clr" href="' + findsLink({ k: F.k, q: F.q, s: F.s }) + '">Temizle</a></div>' : "") +
       qSaw +

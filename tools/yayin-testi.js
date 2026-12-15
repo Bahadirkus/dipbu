@@ -125,6 +125,23 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       bak("süzgeç: sayı sabit", s.adet() === a2 && a2 > 0 && a2 < a1, a2 + " ürün");
       bak("süzgeç: JS hatası yok", s.hatalar.length === 0, s.hatalar.join(" · "));
       s.w.close();
+      // Alt türler (Saat, Kolye, Küpe…): sayılar tutarlı, dokununca çıkan liste yalnızca o türden
+      {
+        const t = await ac("/?tum=1&u=taki");
+        const cipler = [...t.d.querySelectorAll(".falt a.chip")].filter(x => x.querySelector(".n"));
+        const top = cipler.reduce((x, y) => x + +y.querySelector(".n").textContent.replace(/\D/g, ""), 0);
+        bak("alt türler: takıda çipler var, toplamları kategoriyi aşmıyor", cipler.length >= 3 && top > 0 && top <= t.adet(), cipler.length + " tür, " + top + " / " + t.adet());
+        const kupe = cipler.find(x => /Küpe/.test(x.textContent));
+        if (kupe) {
+          const yazan = +kupe.querySelector(".n").textContent.replace(/\D/g, "");
+          kupe.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await t.durul();
+          const adlar = [...t.d.querySelectorAll(".pcard")].map(x => x.textContent.toLocaleLowerCase("tr-TR"));
+          bak("alt tür Küpe: sayı çiple aynı", t.adet() === yazan, yazan + " / " + t.adet());
+          bak("alt tür Küpe: gösterilen her ürünün adında küpe geçiyor", adlar.length === Math.min(60, yazan) && adlar.every(x => /küpe/.test(x)), adlar.length + " kart");
+        } else bak("alt tür Küpe çipi var", false);
+        bak("alt türler: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+        t.w.close();
+      }
       // Filtrele sayfası (süzgeçsiz tüm ürünlerde): seçenek sayıları dizinden gelmeli, listede çıkanla aynı olmalı
       {
         const f = await ac("/?tum=1");

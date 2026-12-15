@@ -19,6 +19,21 @@ if (fs.existsSync(PJS)) {
   (pw.DEALS || []).forEach((x, i) => { if (x && x.u) dipSira.set(x.u, i); });
   dk = String(pw.PRODUCTS_SEEN_AT || "") + "|" + (pw.DEALS || []).length;
 }
+/* Alt türler: çok büyük kategorilerde (takı & saat 12 bin, ayakkabı 11 bin, pantolon 9 bin ürün) aranan
+   şeyi bulmak için ürün adından okunan tür. Kural: yalnızca adında türü AÇIKÇA yazan ürün etiketlenir
+   ("Kadın Kol Saati" → Saat); adı belirsiz olan ("Siyah Deri Erkek Ayakkabı") etiketsiz kalır ve yalnızca
+   "Hepsi"nde görünür — tahminle tür yazılmaz. Sıra önemlidir: ilk uyan kural geçerlidir
+   ("Jean Şort" → Şort, "Kol Saati ve Kolye Seti" → Saat). 50 üründen azı olan tür hiç gösterilmez. */
+const duz = s2 => String(s2).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, " ");
+const ALT = {
+  taki: [["saat", "Saat", { test: t => /\bkol saati\b/.test(t) || (/\bsaat(i)?\b/.test(t) && !/\b(kordon|kayis)/.test(t)) }], ["kolye", "Kolye", /\bkolye\b/], ["kupe", "Küpe", /\bkupe\b/], ["bileklik", "Bileklik", /\b(bileklik|bilezik)\b/], ["yuzuk", "Yüzük", /\byuzuk\b/]],
+  ayakkabi: [["krampon", "Krampon & halı saha", /\b(krampon|hali saha)\b/], ["terlik", "Terlik & sandalet", /\b(terlik|sandalet|parmak arasi)\b/], ["topuklu", "Topuklu", /\b(topuklu|stiletto)\b/],
+    ["babet", "Babet", /\bbabet\b/], ["loafer", "Loafer & klasik", /\b(loafer|makosen|oxford|klasik ayakkabi)/], ["outdoor", "Outdoor", /\b(outdoor|trekking)\b/],
+    ["sneaker", "Sneaker & spor", /\b(sneaker|spor ayakkabi|kosu ayakkabi|yuruyus ayakkabi|basketbol ayakkabi|tenis ayakkabi)/]],
+  pantolon: [["sort", "Şort", /\b(sort|bermuda)\b/], ["jean", "Jean", /\b(jean|kot|denim)\b/], ["esofman", "Eşofman altı", /\besofman\b/], ["tayt", "Tayt", /\btayt\b/], ["kargo", "Kargo", /\bkargo\b/], ["chino", "Chino", /\bchino\b/]]
+};
+const altSay = {};   // kategori → tür sırası → adet
+const altBul = (p, ad) => { const k = ALT[p]; if (!k) return 0; const t = duz(ad); for (let i = 0; i < k.length; i++) if (k[i][2].test(t)) return i + 1; return 0; };
 const m = {}; let toplam = 0, dipli = 0;
 Object.keys(K).sort().forEach(k => {
   const [s, p, i] = k.split("|"), d = K[k], part = +(i || 1);
@@ -29,7 +44,10 @@ Object.keys(K).sort().forEach(k => {
     const marka = a[7] || "";
     let bi = o.b.indexOf(marka); if (bi < 0) { bi = o.b.length; o.b.push(marka); }
     const row = [a[1], a[2] || 0, a[5] || "", (a[6] || []).join("|"), bi];
-    const di = dipSira.get(d.ub + a[3]); if (di != null) { row.push(di); dipli++; }
+    const di = dipSira.get(d.ub + a[3]), at = altBul(p, a[0]);
+    if (di != null) dipli++;
+    if (di != null || at) row.push(di != null ? di : -1);      // 6. alan: dip sırası (yoksa -1)
+    if (at) { row.push(at); row._p = p; (altSay[p] = altSay[p] || {})[at] = ((altSay[p] || {})[at] || 0) + 1; }   // 7. alan: alt tür sırası
     o.r.push(row); toplam++;
   });
 });
@@ -39,7 +57,17 @@ Object.values(m).forEach(o => {
   dil.sort((a, b) => a.e[0] < b.e[0] ? -1 : a.e[0] > b.e[0] ? 1 : a.e[1] - b.e[1]);
   o.p = dil.map(d => d.e); o.r = [].concat.apply([], dil.map(d => d.r));
 });
+// 50 üründen az türler kaldırılır; kalanlar yeniden numaralanır
+const t = {};
+Object.keys(ALT).forEach(p => {
+  const kalan = ALT[p].map((k, i) => ({ k, eski: i + 1, n: (altSay[p] || {})[i + 1] || 0 })).filter(e => e.n >= 50);
+  const yeni = {}; kalan.forEach((e, i) => { yeni[e.eski] = i + 1; });
+  if (kalan.length >= 2) t[p] = kalan.map(e => [e.k[0], e.k[1]]);
+  Object.values(m).forEach(o => o.r.forEach(r => { if (r._p === p && r.length === 7) { const y = kalan.length >= 2 ? yeni[r[6]] : 0; if (y) r[6] = y; else { r.pop(); if (r[5] === -1) r.pop(); } } }));
+});
+Object.values(m).forEach(o => o.r.forEach(r => { delete r._p; }));
 const js = "/* Dipbu süzgeç dizini · " + toplam + " ürün · tools/build-suzgec.js yazar, elle düzenlenmez. */\nwindow.KATSUZ = " +
-  JSON.stringify({ n: toplam, dk, m }) + ";\n";
+  JSON.stringify({ n: toplam, dk, t, m }) + ";\n";
 fs.writeFileSync(path.join(DIR, "suzgec.js"), js);
+console.log("alt türler: " + Object.keys(t).map(p => p + " → " + t[p].map((e, i) => e[1] + " " + ((altSay[p] || {})[ALT[p].findIndex(k => k[0] === e[0]) + 1] || 0)).join(", ")).join(" · "));
 console.log("süzgeç dizini: " + toplam + " ürün, " + Object.keys(m).length + " mağaza, dip eşleşen " + dipli + ", " + Math.round(js.length / 1024) + " KB (gzip ~" + Math.round(require("zlib").gzipSync(js, { level: 9 }).length / 1024) + " KB)");
