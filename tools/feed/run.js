@@ -132,10 +132,13 @@ async function readStore(cfg) {
   /* Katalog: mağazanın stoktaki bütün ürünleri. Dipbu listesi yalnızca dip fiyatları gösterir;
      kategori ve mağaza sayfalarında kullanıcı mağazanın tüm ürünlerini görebilsin, sepette eşiğe ulaşmak için
      oradan ürün ekleyebilsin diye ayrı dosyalara yazılır. Sıra: indirim oranı yüksek olan ve ucuz olan önce. */
-  const kPer = {}, kat = [];
+  const kPer = {}, kat = [], kKesik = {};
   rows.slice().sort((a, z) => (magPct(z) - magPct(a)) || a.now - z.now)
-    .forEach(r => { if ((!CAP_KATALOG || kat.length < CAP_KATALOG) && (kPer[r.p] = (kPer[r.p] || 0) + 1) <= CAP_KATALOG_CAT) kat.push(r); });
-  return { items, groups: groups.size, rows: out, katalog: kat, prices, sayac };
+    .forEach(r => {
+      if ((!CAP_KATALOG || kat.length < CAP_KATALOG) && (kPer[r.p] = (kPer[r.p] || 0) + 1) <= CAP_KATALOG_CAT) kat.push(r);
+      else kKesik[r.p] = (kKesik[r.p] || 0) + 1;   // sınıra takılıp listeye girmeyen ürünler (kaç tane olduğunu bilelim diye)
+    });
+  return { items, groups: groups.size, rows: out, katalog: kat, kesik: kKesik, prices, sayac };
 }
 
 /* Fiyat geçmişi (HISTORY_FILE): mağaza → ürün adresi → [[gün, fiyat], ...]; gün = 2026-12-01'den beri geçen gün.
@@ -205,8 +208,9 @@ function hYaz(file, H, day) {
     const t0 = Date.now(); let r;
     try { r = await readStore(cfg); } catch (e) { r = { error: String(e.message || e) }; }
     const ok = !r.error && r.rows.length >= MIN_ROWS;
-    report.stores.push({ store: cfg.store, ok, items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, secs: Math.round((Date.now() - t0) / 1000), error: r.error });
-    console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", indirim değil " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : ""))));
+    report.stores.push({ store: cfg.store, ok, items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, kesik: r.kesik, secs: Math.round((Date.now() - t0) / 1000), error: r.error });
+    console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", indirim değil " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : "") +
+      (r.kesik && Object.keys(r.kesik).length ? ", katalog sınırına takılan: " + Object.entries(r.kesik).sort((x, y) => y[1] - x[1]).map(x => x[0] + " " + x[1]).join(", ") : ""))));
     if (ok) {
       fs.writeFileSync(path.join(raw, cfg.store + ".json"), JSON.stringify({ store: cfg.store, type: "feed", origin: new URL(r.rows[0].u).origin, at: report.at, lists: [cfg.slug], thumb: "", n: r.rows.length, rows: r.rows }));
       fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: report.at, rows: r.katalog }));
