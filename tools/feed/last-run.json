@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T13:17:49.845Z",
+ "at": "2026-12-15T13:31:39.164Z",
  "stores": [
   {
    "store": "colins",
@@ -12,7 +12,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5454
+    "yeni": 5465
    },
    "kesik": {},
    "secs": 1
@@ -24,11 +24,11 @@
    "lm": "Mon, 14 Dec 2026 21:17:54 GMT",
    "items": 20903,
    "products": 4192,
-   "rows": 814,
+   "rows": 870,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4003
+    "yeni": 4114
    },
    "kesik": {},
    "secs": 1
@@ -56,11 +56,11 @@
    "lm": "Tue, 15 Dec 2026 09:17:48 GMT",
    "items": 14304,
    "products": 3181,
-   "rows": 445,
+   "rows": 465,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3013
+    "yeni": 3055
    },
    "kesik": {},
    "secs": 1
@@ -76,7 +76,7 @@
    "sayac": {
     "gercek": 3,
     "sahte": 0,
-    "yeni": 8240
+    "yeni": 8324
    },
    "kesik": {},
    "secs": 1
@@ -140,7 +140,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5685
+    "yeni": 5681
    },
    "kesik": {},
    "secs": 1
@@ -156,7 +156,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3491
+    "yeni": 3498
    },
    "kesik": {},
    "secs": 1
@@ -172,7 +172,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4397
+    "yeni": 4314
    },
    "kesik": {},
    "secs": 0
@@ -188,7 +188,7 @@
    "sayac": {
     "gercek": 1,
     "sahte": 0,
-    "yeni": 4798
+    "yeni": 4840
    },
    "kesik": {},
    "secs": 1
@@ -204,7 +204,7 @@
    "sayac": {
     "gercek": 5,
     "sahte": 0,
-    "yeni": 4794
+    "yeni": 4796
    },
    "kesik": {},
    "secs": 1
