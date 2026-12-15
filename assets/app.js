@@ -556,6 +556,29 @@
     KCAT = { k: anahtar, n: hazir, rows, bekleyen: ms.length - hazir - ms.filter(s2 => KS[s2 + "-" + k] === "bad").length };
     return rows;
   }
+  /* "Tüm ürünler": kategori seçilmemişken bütün katalog. 220 dosya / 38 MB tek seferde indirilemez, bu yüzden
+     her çizimde en çok BUTCE kadar yeni parça istenir; parça gelince sayfa kendini tazeler ve liste büyür.
+     Süzgeç ve sıralama o ana kadar yüklenmiş ürünlere uygulanır, liste yüklendikçe tamamlanır. */
+  let KTUM = { n: -1, rows: [] };
+  function katAllRows(butce) {
+    const m = katIndex().m || {}, say = {};
+    Object.values(m).forEach(o => Object.keys(o).forEach(k => { if (PMAP[k]) say[k] = (say[k] || 0) + o[k]; }));
+    const sira = Object.keys(say).sort((a2, b2) => say[b2] - say[a2]);
+    const dip = {}; findsRaw().forEach(x => { dip[x.u] = x; });
+    let istek = 0, hazir = 0;
+    const rows = [], gor = new Set();
+    for (const k of sira) for (const s2 of Object.keys(m)) {
+      if (!BRANDS[s2] || !m[s2][k]) continue;
+      if (!katVar(s2, k, 1)) { if (istek < butce) { istek++; katNeed(s2, k, 1); } continue; }
+      hazir++;
+      katRows(s2, k).forEach(x => { if (!gor.has(x.u)) { gor.add(x.u); rows.push(dip[x.u] || x); } });
+    }
+    Object.keys(dip).forEach(u => { if (!gor.has(u)) { gor.add(u); rows.push(dip[u]); } });
+    if (KTUM.n === hazir) return KTUM.rows;                      // yeni parça gelmediyse aynı dizi (gereksiz sıralama olmasın)
+    KTUM = { n: hazir, rows, bekleyen: istek };
+    return rows;
+  }
+  const katTumBekliyor = () => KTUM.bekleyen > 0;
   const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, k: {}, at: {} }; };
   const katParca = (s2, p) => ((katIndex().k || {})[s2] || {})[p] || 1;            // kategori kaç parçaya bölünmüş
   const katAd = (s2, p, i) => s2 + "-" + p + (i > 1 ? "-" + i : "");               // dosya adı
@@ -645,6 +668,12 @@
     if (x.sz[0] === "STD" || x.sz[0] === "TEK EBAT") return "";
     return '<span class="plow">Son beden: ' + esc(x.sz[0]) + "</span>";
   }
+  /* Fotoğrafın sol altındaki rozetler tek bir sütunda durur (onay üstte, stok altta): ayrı ayrı
+     konumlandırıldıklarında aynı köşeye denk gelip üst üste biniyorlardı. */
+  function rozetler(x) {
+    const a = verBadge(x), b = sonBeden(x);
+    return a || b ? '<span class="pbadges">' + a + b + "</span>" : "";
+  }
   // Doğrulama rozeti (tek kaynak): dip fiyat > Dipbu onaylı > yeni düştü
   function verBadge(x) {
     return x.dipmi ? '<span class="pver dip">Dip fiyat</span>'
@@ -654,7 +683,7 @@
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
     return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + verBadge(x) + sonBeden(x) +
+      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + rozetler(x) +
       '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + '</button></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
         ? '<span class="p-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
@@ -1494,7 +1523,8 @@
     const tumMod = params.tum === "1", seciliKat = fNorm(params).u;
     const katVar = tumMod && seciliKat.length === 1 && Object.values(katIndex().m || {}).some(o => o[seciliKat[0]]);
     FCTX = { base: "#/", store: "", cat: "", keep: tumMod ? "tum=1" : "" };
-    if (katVar) FCTX.src = () => katCatRows(seciliKat[0], KFULL);
+    FCTX.src = tumMod ? (katVar ? () => katCatRows(seciliKat[0], KFULL) : () => katAllRows(8)) : null;
+    if (!FCTX.src) delete FCTX.src;
     const L = listing(params);
     const head = appbarFind("Bu listede ara", L.v.q, "");
     const modLink = t => { const k = FCTX.keep; FCTX.keep = t ? "tum=1" : ""; const h = findsLink(fNorm(params), { n: 0 }); FCTX.keep = k; return h; };
@@ -1515,7 +1545,7 @@
     const sonRail = sonB.length >= 3 && !params.q && !Object.keys(params).some(k => ["u", "b", "m", "i", "f", "d", "z"].includes(k)) ? '<section class="section seenrail">' + secHead("Son baktıkların", "", "", "") + '<div class="rail">' + sonB.map(y => findCard(y)).join("") + "</div></section>" : "";
     /* Tüm ürünler modunda kategori seçilmediyse ürün listesi yerine kategori ızgarası gelir: katalog tek
        seferde yüklenemeyecek kadar büyük, kullanıcı da zaten bir kategoriden giriyor. */
-    const katIzgara = tumMod && !katVar ? katGrid(k => findsLink(fNorm(params), { u: [k], n: 0 })) : "";
+    const katIzgara = "";
     /* Mağaza şeridi: alt menüde ayrı sekme yok, mağaza listesi buradan tek dokunuşla açılır. */
     const magK = Object.keys(BRANDS).filter(k => katTotal(k) > 0 || findsRaw().some(x => x.s === k));
     const magRail = magK.length >= 3 && !tumMod && !L.v.q ? '<section class="section">' + secHead("Mağazalar", "", "#/magazalar", "Tümü") +
@@ -1523,7 +1553,7 @@
     /* Başlık altında sayı yazılmaz: ürün sayısı zaten listenin üstünde duruyor, mağaza sayısı kullanıcının
        kararını değiştirmiyor. Kalan tek satır gerçekten işe yarayan şey: onayın ne demek olduğu. */
     const baslik = tumMod
-      ? '<div class="hello dip"><h2>' + (katVar ? esc(PMAP[seciliKat[0]].name) : "Tüm ürünler") + "</h2>" + (katVar ? "" : "<p>Kategori seç.</p>") + "</div>"
+      ? '<div class="hello dip"><h2>' + (katVar ? esc(PMAP[seciliKat[0]].name) : "Tüm ürünler") + "</h2>" + (!katVar && katTumBekliyor() ? '<p class="yukleniyor">Ürünler yükleniyor…</p>' : "") + "</div>"
       : '<div class="hello dip"><h2>Dip fiyatlar</h2><p><a href="#/hakkinda">Dipbu onayı nedir?</a></p></div>';
     return { tab: "dipbu", html: head + favNot + baslik + mod +
       (katIzgara || (tumMod ? "" : teaser) + L.html + (tumMod ? "" : magRail + sepRail + sonRail)) + footerLinks(),
@@ -1536,7 +1566,7 @@
   function deckCard(x, top) {
     return '<article class="dk' + (top ? " top" : "") + '" data-id="' + x.id + '"' + (top ? ' tabindex="0" aria-label="' + esc(x.b + " " + x.n) + '"' : ' aria-hidden="true"') + '><div class="dk-im">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" draggable="false" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + verBadge(x) + sonBeden(x) +
+      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + rozetler(x) +
       '<span class="dk-st like">Beğendim</span><span class="dk-st pass">Geç</span><span class="dk-st cart">Sepete</span></div>' +
       '<div class="dk-b"><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
@@ -2270,6 +2300,7 @@
   const TITLES = { adres:"Teslimat adresi", kaydir:"Sırayla keşfet", kategoriler:"Kategoriler", markalar:"Markalar", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
+    const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app .chips, #app .fbar")].map(e => e.scrollLeft) : null;
     const { parts, params } = parse(routeNow());
     let r, title = "";
     switch (parts[0]) {
@@ -2312,20 +2343,24 @@
     document.getElementById("toast").classList.toggle("high", !!r.noTab);
     const cb = document.getElementById("consent"); if (cb) cb.classList.toggle("high", !!r.noTab);
     if (r.after) r.after();
-    app.querySelectorAll(".chips").forEach(row => { const on = row.querySelector(".chip.on"); if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 16; });
+    const satirlar = [...app.querySelectorAll(".chips, .fbar")];
+    if (cipYer) satirlar.forEach((row, i) => { if (cipYer[i] != null) row.scrollLeft = cipYer[i]; });
+    else satirlar.forEach(row => { const on = row.querySelector(".chip.on"); if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 16; });
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
   }
 
+  const yol = h => String(h).split("?")[0];
   function onRoute() {
     closeSheet(true);
     const h = routeNow();
+    const ayniEkran = yol(h) === yol(current);
     scrollPos[current] = window.scrollY;
     let back = false;
     if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; } else stack.push(h);
     if (stack.length > 60) stack.splice(0, stack.length - 60);
     current = h;
     if (h.startsWith("#/hosgeldin")) { welcomeStep = 1; tmpPerks = null; }
-    render({ scroll: back && scrollPos[h] != null ? scrollPos[h] : 0 });
+    render({ scroll: ayniEkran ? window.scrollY : back && scrollPos[h] != null ? scrollPos[h] : 0, keepChips: ayniEkran });
   }
   window.addEventListener(PATHS ? "popstate" : "hashchange", onRoute);
   function go(h) {            // yeni sayfaya git (geçmişe eklenir)
