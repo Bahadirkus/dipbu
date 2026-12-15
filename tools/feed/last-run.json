@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T11:25:26.206Z",
+ "at": "2026-12-15T11:34:28.219Z",
  "stores": [
   {
    "store": "colins",
@@ -12,7 +12,8 @@
     "sahte": 0,
     "yeni": 5454
    },
-   "secs": 1
+   "kesik": {},
+   "secs": 2
   },
   {
    "store": "sportive",
@@ -25,6 +26,7 @@
     "sahte": 0,
     "yeni": 4003
    },
+   "kesik": {},
    "secs": 1
   },
   {
@@ -38,6 +40,7 @@
     "sahte": 0,
     "yeni": 1431
    },
+   "kesik": {},
    "secs": 0
   },
   {
@@ -51,6 +54,7 @@
     "sahte": 0,
     "yeni": 3013
    },
+   "kesik": {},
    "secs": 1
   },
   {
@@ -64,7 +68,11 @@
     "sahte": 0,
     "yeni": 8243
    },
-   "secs": 1
+   "kesik": {
+    "ayakkabi": 1092,
+    "tisort": 71
+   },
+   "secs": 2
   },
   {
    "store": "hatemoglu",
@@ -77,7 +85,8 @@
     "sahte": 0,
     "yeni": 1876
    },
-   "secs": 0
+   "kesik": {},
+   "secs": 1
   },
   {
    "store": "hotic",
@@ -90,6 +99,7 @@
     "sahte": 0,
     "yeni": 2397
    },
+   "kesik": {},
    "secs": 0
   },
   {
@@ -103,7 +113,16 @@
     "sahte": 0,
     "yeni": 21976
    },
-   "secs": 2
+   "kesik": {
+    "aksesuar": 382,
+    "tisort": 1034,
+    "pantolon": 1945,
+    "bluz": 279,
+    "elbise": 1513,
+    "triko": 227,
+    "ceket": 33
+   },
+   "secs": 4
   },
   {
    "store": "ayakkabidunyasi",
@@ -115,6 +134,9 @@
     "gercek": 0,
     "sahte": 0,
     "yeni": 5685
+   },
+   "kesik": {
+    "ayakkabi": 2181
    },
    "secs": 1
   },
@@ -129,6 +151,7 @@
     "sahte": 0,
     "yeni": 3491
    },
+   "kesik": {},
    "secs": 1
   },
   {
@@ -142,7 +165,8 @@
     "sahte": 0,
     "yeni": 4397
    },
-   "secs": 0
+   "kesik": {},
+   "secs": 1
   },
   {
    "store": "gap",
@@ -155,7 +179,8 @@
     "sahte": 0,
     "yeni": 4799
    },
-   "secs": 1
+   "kesik": {},
+   "secs": 2
   },
   {
    "store": "ms",
@@ -168,7 +193,8 @@
     "sahte": 0,
     "yeni": 4799
    },
-   "secs": 1
+   "kesik": {},
+   "secs": 2
   },
   {
    "store": "saatsaat",
@@ -181,7 +207,10 @@
     "sahte": 0,
     "yeni": 12725
    },
-   "secs": 1
+   "kesik": {
+    "taki": 11199
+   },
+   "secs": 2
   }
  ],
  "okStores": 10

@@ -9,9 +9,9 @@
             q stoktaki toplam adet (yalnızca mağaza her bedenin adedini verdiyse ve toplam 5 ya da azsa),
             age çocuk ürününde stoktaki bedenlerin yaş aralıkları (yalnızca etiketinde yaş yazan bedenlerden). */
 window.PRODUCTS_UPDATED = "2026-12-15";
-window.PRODUCTS_SEEN_AT = "2026-12-15T14:25";   // stok ve fiyatın okunduğu an (İstanbul saati)
+window.PRODUCTS_SEEN_AT = "2026-12-15T14:34";   // stok ve fiyatın okunduğu an (İstanbul saati)
 // Mağaza başına son okuma anı: uygulama 14 saatten eski okunmuş mağazanın ürünlerini göstermez
-window.PRODUCT_SEEN = {"gap":"2026-12-15T14:25","columbia":"2026-12-15T14:25","dagi":"2026-12-15T14:25","hatemoglu":"2026-12-15T14:25","hotic":"2026-12-15T14:25","jeanslab":"2026-12-15T14:25","koton":"2026-12-15T01:39","ms":"2026-12-15T14:25","puma":"2026-12-15T14:25","sporthink":"2026-12-15T14:25","sportive":"2026-12-15T14:25"};
+window.PRODUCT_SEEN = {"gap":"2026-12-15T14:34","columbia":"2026-12-15T14:34","dagi":"2026-12-15T14:34","hatemoglu":"2026-12-15T14:34","hotic":"2026-12-15T14:34","jeanslab":"2026-12-15T14:34","koton":"2026-12-15T01:39","ms":"2026-12-15T14:34","puma":"2026-12-15T14:34","sporthink":"2026-12-15T14:34","sportive":"2026-12-15T14:34"};
 
 // Toplayıcıyla (tools/collect.js) okunan mağazalar
 window.PRODUCT_COLLECT = {
