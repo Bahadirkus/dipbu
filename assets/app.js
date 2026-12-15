@@ -554,7 +554,7 @@
     KS[name] = "load";
     const el = document.createElement("script");
     el.src = (NATIVE ? "https://dipbu.app/" : "") + "data/katalog/" + name + ".js?v=" + katKey();
-    const yenile = () => { clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); }, 180); };
+    const yenile = () => { clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); else if (name === "suzgec" && FD && document.getElementById("fs-body")) fRefresh(); }, 180); };
     el.onload = () => { KS[name] = "ok"; yenile(); };
     el.onerror = () => { KS[name] = "bad"; yenile(); };
     document.body.appendChild(el);
@@ -659,6 +659,7 @@
     const Z = window.KATSUZ;
     if (!Z) { katLoad("suzgec"); return KS.suzgec === "bad" ? false : null; }
     if (SUZ) return SUZ;
+    if (!window.KATINDEX) { katLoad("index"); return KS.index === "bad" ? false : null; }   // sıra katalog dizininden okunur; o gelmeden kurulursa liste boş kalırdı
     try {
       const dip = dipMap(), D = window.DEALS || [];
       const dkOK = Z.dk === String(window.PRODUCTS_SEEN_AT || "") + "|" + D.length;   // dip sırası yalnızca aynı veriyle güvenilir
@@ -701,6 +702,17 @@
     return dipMap()[tam.u] || tam;
   }
   const ISK_KART = '<div class="isk-k" aria-hidden="true"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div>';
+  /* Katalog listesinin kaynağı: ana liste ve kategori sayfası ortak kullanır.
+     tekKat: dizin kullanılamazsa yalnızca o kategorinin dosyaları (tamamı) yüklenir. */
+  function katKaynakKur(tekKat) {
+    FCTX.katTum = true; FCTX.tekKat = tekKat || "";
+    FCTX.src = () => {
+      FCTX.yukleniyor = false;
+      if (FCTX.sheetDizin) { const r = suzRows(); if (r) return r; }                                                        // Filtrele sayfası sayımı
+      else if (FCTX.dizin) { const r = suzRows(); if (r) return r; if (r === null) { FCTX.yukleniyor = true; return []; } }   // false: dizin yok, eski yol
+      return FCTX.tekKat ? katCatRows(FCTX.tekKat, true) : katAllRows(FCTX.gerek || 120);
+    };
+  }
   const katTumBekliyor = () => KTUM.bekleyen > 0;
   const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, k: {}, at: {} }; };
   const katParca = (s2, p) => ((katIndex().k || {})[s2] || {})[p] || 1;            // kategori kaç parçaya bölünmüş
@@ -1114,7 +1126,7 @@
      sonuç saklanır. Dönen dizi değiştirilmez (sıralayanlar kopyasını alır). */
   const FMEMO = new Map();
   function fApply(F, skip) {
-    if (FCTX.dizin) {
+    if (FCTX.dizin || FCTX.sheetDizin) {
       const src = FCTX.src();
       if (src === SUZ && Array.isArray(SUZ)) {
         const key = [skip || "", F.k, F.y, F.q, F.u, F.b, F.m, F.i, F.f, F.d, F.z].join("|"), h = FMEMO.get(key);
@@ -1146,7 +1158,15 @@
   const szLabel = t => { const g = t.slice(0, 1), v = t.slice(2); return g === "a" ? v + " numara" : /[a-zğüşöçı]/i.test(v) && v.length > 4 ? v : v + " beden"; };
   const I_FILTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></svg>';
   // Filtrele sayfasının gövdesi: her seçeneğin yanında, diğer seçimlerle birlikte kaç ürün kaldığı yazar
+  /* Filtrele sayfası "Tüm ürünler"deyken seçenek sayıları ve "N ürünü göster" her zaman süzgeç dizininden
+     hesaplanır (ekranda yüklü birkaç sayfadan değil). Metin araması varken dizin yetmez (ürün adları yok). */
+  const sheetIcin = (F, fn) => { const e = FCTX.sheetDizin; FCTX.sheetDizin = !!FCTX.katTum && !qParse(F.q).words.length; try { return fn(); } finally { FCTX.sheetDizin = e; } };
+  const sheetBekliyor = F => !!FCTX.katTum && !qParse(F.q).words.length && suzRows() === null;
   function fSheetBody(F) {
+    if (sheetBekliyor(F)) return '<p class="count" style="padding:22px 0">Seçenekler yükleniyor…</p>';
+    return sheetIcin(F, () => fSheetBodyHam(F));
+  }
+  function fSheetBodyHam(F) {
     const cnt = (l, f) => { const m = {}; l.forEach(x => f(x).forEach(v => { m[v] = (m[v] || 0) + 1; })); return m; };
     const opt = (k, v, label, n, on, cls) => '<button class="fo' + (cls || "") + (on ? " on" : "") + '" data-f="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '"' + (n === 0 && !on ? " disabled" : "") + ">" + esc(label) + (n != null ? ' <span class="n">' + n + "</span>" : "") + "</button>";
     const sec = (t, sub, inner) => inner ? '<section class="fsec"><h3>' + t + (sub ? ' <span>' + sub + "</span>" : "") + '</h3><div class="fopts">' + inner + "</div></section>" : "";
@@ -1184,7 +1204,8 @@
   }
   const FOPEN = {};   // Filtrele sayfasında açılmış uzun listeler (tüm bedenler, tüm markalar)
   let FD = null;   // Filtrele sayfasındaki taslak seçim; "ürünü göster"e basınca uygulanır
-  function fCta(F) { const n = fApply(F).length; return n ? n.toLocaleString("tr-TR") + " ürünü göster" : "Uyan ürün yok"; }
+  const fSayi = F => sheetBekliyor(F) ? -1 : sheetIcin(F, () => fApply(F).length);
+  function fCta(F) { const n = fSayi(F); return n < 0 ? "Yükleniyor…" : n ? n.toLocaleString("tr-TR") + " ürünü göster" : "Uyan ürün yok"; }
   function openFilters() {
     FD = fNorm(parse(routeNow()).params); FD.n = 0;
     openSheet('<div class="fs-head"><h2 id="sheet-t">Filtrele</h2><button class="fs-clear" data-fclear>Temizle</button><button class="clear-btn" data-close-sheet aria-label="Kapat">' + I.x + "</button></div>" +
@@ -1194,7 +1215,7 @@
   function fRefresh() {
     const b = document.getElementById("fs-body"); if (!b) return;
     const y = b.scrollTop; b.innerHTML = fSheetBody(FD); b.scrollTop = y;
-    const c = document.getElementById("fs-apply"), n = fApply(FD).length; c.textContent = fCta(FD); c.disabled = !n;
+    const c = document.getElementById("fs-apply"), n = fSayi(FD); c.textContent = fCta(FD); c.disabled = !n;
   }
   function findsView(params) {
     const F = fNorm(params);
@@ -1229,7 +1250,12 @@
     const shown = Math.min(l.length, Math.max(60, F.n || 60)), nF = fCount(F);
     /* Yazılan ürün sayısı sunucuda hazırlanan dizinden okunur: yüklendikçe değişmez. */
     const sayi = FCTX.sabit ? katToplamTumu() : l.length;
-    const cU = {}; fApply(F, "u").forEach(x => { cU[x.p] = (cU[x.p] || 0) + 1; });
+    /* Sayılar ekranda yüklü olan satırlardan çıkarılmaz: süzgeçsiz "Tüm ürünler"de yalnızca ilk sayfalar
+       yüklüdür (eskiden çipte "Ayakkabı 45" yazıyor, dokununca 7.935 çıkıyordu). Kategori sayıları
+       sunucuda hazırlanan dizinden okunur. */
+    const cU = {};
+    if (FCTX.sabit) { const m = katIndex().m || {}; Object.keys(m).forEach(s2 => { if (BRANDS[s2]) Object.keys(m[s2]).forEach(k => { if (PMAP[k] && m[s2][k]) cU[k] = (cU[k] || 0) + m[s2][k]; }); }); }
+    else fApply(F, "u").forEach(x => { cU[x.p] = (cU[x.p] || 0) + 1; });
     const catKeys = Object.keys(cU).concat(F.u.filter(k => !cU[k])).sort((a, b) => (cU[b] || 0) - (cU[a] || 0)); F.u.forEach(k => { cU[k] = cU[k] || 0; });
     // Hangi kayıtlı kişi seçili: cinsiyeti ve bedenleri o kişiyle birebir aynıysa
     const aktifKisi = (KISILER.find(k => k.k === F.k && F.b.length && kisiBedenler(k).length === F.b.length && kisiBedenler(k).every(t => F.b.includes(t))) || {}).id || "";
@@ -1248,7 +1274,7 @@
         '<button class="fbtn' + (nF ? " on" : "") + '" data-fopen aria-haspopup="dialog">' + I_FILTER + "Filtrele" + (nF ? ' <b>' + nF + "</b>" : "") + "</button>" +
         '<label class="chip-select' + (F.s ? " on" : "") + '"><span class="sr">Sırala</span><select data-fsort>' + F_SORT.map(x => '<option value="' + x[0] + '"' + (F.s === x[0] ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select></label>" +
         (function () {   // Dipbu onaylı: düşüşü kendi ölçümümüzde gördüklerimiz
-          const n = fApply(F, "d").filter(x => x.ger).length;
+          const n = (FCTX.sabit ? findsRaw() : fApply(F, "d")).filter(x => x.ger).length;
           // Dipbu onaylı ile "ne zaman düştü" çipleri birbirini kapatır: ikisi birden seçilince aynı listeyi verip
           // kullanıcıyı şaşırtıyordu. İkisi de görünür kalır, yalnızca basılan işaretlenir.
           // Sonuç yoksa da gösterilir (sönük ve tıklanamaz): kategoriye girince çipin yok olması tutarsız duruyordu
@@ -1875,13 +1901,9 @@
     const olcumSuzgeci = !!(fNorm(params).d || fNorm(params).z);
     /* Ekranda ne kadarı gerekiyorsa o kadarı indirilir. Gereken miktar her çizimde findsView içinde
        hesaplanır: "Daha fazla göster" yalnızca listeyi yeniden çizer, bu ekranı baştan kurmaz. */
-    FCTX.katTum = tumMod && !olcumSuzgeci && !katVar;
-    FCTX.src = tumMod && !olcumSuzgeci ? (katVar ? () => katCatRows(seciliKat[0], KFULL) : () => {
-      FCTX.yukleniyor = false;
-      if (FCTX.dizin) { const r = suzRows(); if (r) return r; if (r === null) { FCTX.yukleniyor = true; return []; } }   // false: dizin yok, eski yol
-      return katAllRows(FCTX.gerek || 120);
-    }) : null;
-    if (!FCTX.src) delete FCTX.src;
+    /* Tek kategori seçimi de bir süzgeçtir ve aynı dizin yolundan geçer. Eskiden o kategorinin yalnızca
+       ilk dosyaları yüklenip sayı onlardan yazılıyordu (çipte 12.895, listede 1.696). */
+    if (tumMod && !olcumSuzgeci) katKaynakKur(katVar ? seciliKat[0] : "");
     const L = listing(params);
     const head = appbarFind("Bu listede ara", L.v.q, "");
     const modLink = t => { const k = FCTX.keep; FCTX.keep = t ? "tum=1" : "tum=0"; const h = findsLink(fNorm(params), { n: 0 }); FCTX.keep = k; return h; };
@@ -2075,15 +2097,15 @@
     const tum = params.tum === "1" && (Object.values(katIndex().m || {}).some(o => o[k]) || !window.KATINDEX);
     const dipMod = !tum;
     FCTX = { base: "#/urun/" + k, store: "", cat: k, keep: tum ? "tum=1" : "" };
-    if (tum) FCTX.src = () => katCatRows(k, KFULL);
+    if (tum) katKaynakKur(k);
     const L = listing(params);
     const camps = specificFor(k).sort(byEnd);
     const nDip = findsRaw().filter(x => x.p === k).length;
     const seg = '<div class="seg" role="tablist" aria-label="' + esc(p.name) + '"><a class="seg-b' + (dipMod ? " on" : "") + '" role="tab" aria-selected="' + dipMod + '" href="#/urun/' + k + '">Dip fiyatlar' + (nDip ? ' <span class="n">' + nDip.toLocaleString("tr-TR") + "</span>" : "") + "</a>" +
       '<a class="seg-b' + (tum ? " on" : "") + '" role="tab" aria-selected="' + tum + '" href="#/urun/' + k + '?tum=1">Tüm ürünler</a></div>';
-    const bekle = tum && (!window.KATINDEX ? KS.index !== "bad" : (KCAT.k === k || KCAT.k === k + "+") && KCAT.bekleyen > 0);
+    const bekle = tum && !FCTX.yukleniyor && (!window.KATINDEX ? KS.index !== "bad" : (KCAT.k === k || KCAT.k === k + "+") && KCAT.bekleyen > 0);
     return { tab: "kategoriler", html: appbarFind(p.name + " içinde ara", L.v.q, "#/kategoriler") + seg +
-      (L.v.total ? L.html : '<p class="count" style="padding-top:18px">' + (bekle ? "Ürünler yükleniyor…" : dipMod ? "Bu kategoride şu an dip fiyatlı ürün yok." : "Bu kategoride şu an ürün yok.") + "</p>") +
+      (L.v.total || FCTX.yukleniyor ? L.html : '<p class="count" style="padding-top:18px">' + (bekle ? "Ürünler yükleniyor…" : dipMod ? "Bu kategoride şu an dip fiyatlı ürün yok." : "Bu kategoride şu an ürün yok.") + "</p>") +
       (bekle && L.v.total ? '<p class="count">Diğer mağazaların ürünleri yükleniyor…</p>' : "") +
       campNote(esc(p.name) + " kampanyası olan mağazalar", camps, null, false) };
   }

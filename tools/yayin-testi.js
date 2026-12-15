@@ -83,6 +83,36 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("tüm ürünler: daha fazla göster 120 kart, sıra bozulmuyor", sonra.length === 120 && once.every((h, i) => h === sonra[i]), sonra.length + " kart");
     bak("tüm ürünler: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
+    // Kategori çiplerindeki sayılar: toplamları ürün sayısına eşit olmalı; çipe dokununca çıkan sayı çipte yazanla aynı olmalı
+    {
+      const c = await ac("/?tum=1");
+      const cipler = [...c.d.querySelectorAll(".fcats a.chip")].filter(x => x.querySelector(".n"));
+      const sayilar = cipler.map(x => +x.querySelector(".n").textContent.replace(/\D/g, ""));
+      const top = sayilar.reduce((x, y) => x + y, 0);
+      bak("kategori çipleri: sayıların toplamı ürün sayısına eşit", cipler.length > 5 && top === c.adet(), cipler.length + " çip, toplam " + top + " / " + c.adet());
+      const ilk = cipler[0], yazan = sayilar[0], ad = ilk.textContent.trim();
+      ilk.dispatchEvent(new c.w.MouseEvent("click", { bubbles: true, cancelable: true })); await c.durul();
+      bak("kategori çipi: dokununca çıkan sayı çipte yazanla aynı", c.adet() === yazan, ad + " → " + c.adet() + " ürün");
+      bak("kategori çipleri: JS hatası yok", c.hatalar.length === 0, c.hatalar.join(" · "));
+      // HER çip: kendi listesinde çıkan sayı çipte yazanla aynı olmalı (yalnızca ilki değil)
+      const hepsi = cipler.map((x, i) => [((x.getAttribute("href") || "").match(/[?&]u=([^&]+)/) || [])[1], sayilar[i], x.textContent.trim()]).filter(e => e[0]);
+      c.w.close();
+      const tutmayan = [];
+      for (const [anahtar, yazan2, ad2] of hepsi) {
+        const k = await ac("/?tum=1&u=" + anahtar);
+        if (k.adet() !== yazan2 || k.kart() !== Math.min(60, yazan2) || k.hatalar.length) tutmayan.push(ad2 + " → " + k.adet() + " ürün, " + k.kart() + " kart");
+        k.w.close();
+      }
+      bak("kategori çipleri: " + hepsi.length + " kategorinin hepsinde liste sayısı çiple aynı", hepsi.length > 5 && !tutmayan.length, tutmayan.join(" · "));
+      // Kategori sayfasının "Tüm ürünler" sekmesi de aynı sayıyı vermeli
+      const tutmayan2 = [];
+      for (const [anahtar, yazan2, ad2] of hepsi.slice(0, 4)) {
+        const k = await ac("/urun/" + decodeURIComponent(anahtar) + "?tum=1");
+        if (k.adet() !== yazan2 || k.hatalar.length) tutmayan2.push(ad2 + " → " + k.adet());
+        k.w.close();
+      }
+      bak("kategori sayfası (tüm ürünler): sayı çiple aynı", !tutmayan2.length, tutmayan2.join(" · "));
+    }
     // 5) Süzgeç dizini
     if (fs.existsSync(path.join(KAT, "suzgec.js"))) {
       const s = await ac("/?tum=1&f=500");
@@ -95,6 +125,17 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       bak("süzgeç: sayı sabit", s.adet() === a2 && a2 > 0 && a2 < a1, a2 + " ürün");
       bak("süzgeç: JS hatası yok", s.hatalar.length === 0, s.hatalar.join(" · "));
       s.w.close();
+      // Filtrele sayfası (süzgeçsiz tüm ürünlerde): seçenek sayıları dizinden gelmeli, listede çıkanla aynı olmalı
+      {
+        const f = await ac("/?tum=1");
+        f.d.querySelector("[data-fopen]").dispatchEvent(new f.w.MouseEvent("click", { bubbles: true, cancelable: true }));
+        let n500 = -1; for (let i = 0; i < 24 && n500 < 0; i++) { await bekle(500); const o = f.d.querySelector('#fs-body [data-f="f"][data-v="500"] .n'); if (o) n500 = +o.textContent.replace(/\D/g, ""); }
+        bak("filtrele sayfası: \"500 TL ve altı\" sayısı listedekiyle aynı", n500 === a2, n500 + " / " + a2);
+        const cta = (f.d.getElementById("fs-apply") || {}).textContent || "";
+        bak("filtrele sayfası: düğmede toplam ürün sayısı", +cta.replace(/\D/g, "") === a1, cta);
+        bak("filtrele sayfası: JS hatası yok", f.hatalar.length === 0, f.hatalar.join(" · "));
+        f.w.close();
+      }
       // Cinsiyet de süzgeçtir: sayı toplamdan küçük olmalı (eskiden toplam yazıyor, liste kısa kalıyordu)
       const e = await ac("/?tum=1&k=erkek");
       bak("cinsiyet süzgeci: sayı doğru, 60 kart", e.adet() > 0 && e.adet() < a1 && e.kart() === 60 && e.d.querySelectorAll("#pres .isk-k").length === 0, e.adet() + " ürün, " + e.kart() + " kart, " + e.istenen.length + " dosya");
