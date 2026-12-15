@@ -2129,8 +2129,11 @@
     const T = TASLAK;
     const varBeden = {}; findsRaw().forEach(x => (x.szt || []).forEach(t => { varBeden[t] = (varBeden[t] || 0) + 1; }));
     const grup = (g, baslik) => {
+      /* Yalnızca standart bedenler: mağazaların "24LONG", "STD", "TEK EBAT" gibi kendi kodları profil
+         seçiminde yer kaplıyor ve kimse onu kendi bedeni diye seçmiyor. */
+      const standart = v => SZ_ORDER.includes(v) || /^\d{2}(\.5)?$/.test(v) || /^\d{2}[-\/]\d{2}$/.test(v) || /^\d{1,2}[-\/]\d{1,2} ?(yaş|ay)$/i.test(v);
       const liste = sortSizes(Object.keys(varBeden).filter(t => t.slice(0, 2) === g + ":").map(t => t.slice(2)))
-        .filter(v => (varBeden[g + ":" + v] || 0) >= 5);
+        .filter(v => standart(v) && (varBeden[g + ":" + v] || 0) >= 20);
       if (!liste.length) return "";
       return '<section class="fsec"><h3>' + baslik + "</h3><div class=\"fopts\">" + liste.map(v => {
         const t = g + ":" + v, on = (T[g] || []).includes(t);
