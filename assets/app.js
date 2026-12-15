@@ -1057,7 +1057,8 @@
         let pk = d.j.product.pk, ok = d.j.product.in_stock !== false;
         if (it.sz) {
           const v = (d.j.variants || []).find(x => /beden|numara|size|boy$|ebat/i.test(x.attribute_key || ""));
-          const o = v && v.options.find(o => norm(o.label) === norm(it.sz));
+          const alt = l => { const m = String(l || "").trim().match(/^(.+?)\s*\(\s*(?:UK|EU|US|TR|EUR)?\s*([^)]+?)\s*\)$/i); return m ? [norm(m[1]), norm(m[2])] : []; };   // "37 (UK 4)" gibi iki adlı beden
+          const o = v && (v.options.find(o => norm(o.label) === norm(it.sz)) || v.options.find(o => alt(o.label).includes(norm(it.sz))));
           if (!o || !o.product) { res.err = "Beden mağazada bulunamadı"; out.push(res); continue; }
           pk = o.product.pk; ok = o.is_selectable !== false && o.product.in_stock !== false && !(typeof o.product.stock === "number" && o.product.stock <= 0);
         } else if ((d.j.variants || []).length) { res.err = "Beden seçilmemiş"; out.push(res); continue; }

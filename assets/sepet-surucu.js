@@ -104,24 +104,29 @@ window.DIPBU_DRV = function (CFG) {
       var tg = p.tagName; if (tg === "HEADER" || tg === "FOOTER" || tg === "NAV" || tg === "TABLE") sc -= 10;
       if (!lab && d > 0 && d < 6) {
         var tt = (p.textContent || "").replace(/\s+/g, " ").slice(0, 260);       // innerText büyük sayfalarda çok yavaş
-        if (tt.length < 260 ? /beden|numara|size/i.test(tt) : d < 5 && p.childElementCount < 12 && [].slice.call(p.children).some(function (ch) { var x = (ch.textContent || "").trim(); return x.length < 40 && /^(beden|numara|size)\b/i.test(x); })) { lab = true; sc += 3; }
+        if (tt.length < 260 ? /beden|numara|size/i.test(tt) : d < 5 && p.childElementCount < 30 && [].slice.call(p.children).some(function (ch) { var x = (ch.textContent || "").trim(); return x.length < 40 && /^(beden|numara|size)\b/i.test(x); })) { lab = true; sc += 3; }
       }
     }
     return { sc: sc, off: off };
   }
+  var szSame = function (t, want) {
+    if (nz(t) === want) return 2;
+    var m = String(t).trim().match(/^(.+?)\s*\(\s*(?:UK|EU|US|TR|EUR)?\s*([^)]+?)\s*\)$/i);
+    return m && (nz(m[1]) === want || nz(m[2]) === want) ? 1 : 0;
+  };
   function sizeCands(want) {
     var out = [], seen = [];
     [].slice.call(document.querySelectorAll("option,input[type=radio],input[type=button],button,a,li,label,span,div,p")).forEach(function (el) {
       var t = "", tg = el.tagName;
       if (tg === "INPUT") { var lb = (el.labels && el.labels[0]) || (el.id && document.querySelector('label[for="' + el.id + '"]')) || el.closest("label"); t = (lb && lb.textContent) || el.getAttribute("aria-label") || el.getAttribute("data-value") || el.value || ""; }
       else { if (el.childElementCount > 3) return; t = (el.textContent || "").trim(); if (t.length > 24) return; if (!t) t = el.getAttribute("aria-label") || el.getAttribute("data-value") || el.getAttribute("title") || ""; }
-      if (nz(t) !== want) return;
+      var same = szSame(t, want); if (!same) return;
       // en içteki eşleşmeyi al, tıklanacak hedef olarak en yakın tıklanabilir atayı seç
       var target = el;
-      if (tg !== "OPTION" && tg !== "INPUT") { var c = el.closest("button,a,label,li,[role=radio],[role=option],[role=button]"); if (c && nz(c.textContent || "") === want) target = c; }
+      if (tg !== "OPTION" && tg !== "INPUT") { var c = el.closest("button,a,label,li,[role=radio],[role=option],[role=button]"); if (c && szSame(c.textContent || "", want)) target = c; }
       if (seen.indexOf(target) >= 0 || seen.length > 80) return; seen.push(target);
       var cs = ctxScore(target), v = tg === "OPTION" ? vis(el.closest("select")) || true : vis(target) || (tg === "INPUT" && vis(el.closest("label") || el.parentElement));
-      out.push({ el: target, sc: cs.sc + (v ? 2 : -6) + (/^(OPTION|INPUT|BUTTON|LABEL)$/.test(target.tagName) ? 1 : 0), off: cs.off || (tg === "OPTION" && el.disabled) });
+      out.push({ el: target, sc: cs.sc + (v ? 2 : -6) + (/^(OPTION|INPUT|BUTTON|LABEL)$/.test(target.tagName) ? 1 : 0) + (same === 2 ? 1 : 0), off: cs.off || (tg === "OPTION" && el.disabled) });
     });
     out.sort(function (a, b) { return b.sc - a.sc; });
     return out;
@@ -179,10 +184,13 @@ window.DIPBU_DRV = function (CFG) {
 
   /* ---------- sepete ekle ---------- */
   var ADD = /^(sepete ekle|sepete at|sepete ekleyin|sepetime ekle|hemen sepete ekle|add to cart|add to bag|add to basket|sepete ekle \+)$/;
+  var ADDID = /add-?to-?cart|addtocart|add-?to-?basket|addtobasket|add-?basket|sepete-?ekle|btn-?basket/i;
   function findAdd(near) {
     var l = [].slice.call(document.querySelectorAll("button,a,input[type=submit],input[type=button],[role=button],pz-button")).filter(function (b) {
       if (b.closest("header,footer,nav")) return false;
-      var t = txt(b); return t.length < 40 && ADD.test(t) && ctxScore(b).sc > -10;
+      var t = txt(b); if (t.length >= 40) return false;
+      var byId = ADDID.test(String(b.id || "") + " " + String(b.className && b.className.baseVal != null ? b.className.baseVal : b.className || "")) && /^(satin al|hemen al|sepete ekle.*|ekle|)$/.test(t);
+      return (ADD.test(t) || byId) && ctxScore(b).sc > -10;
     });
     if (!l.length) return null;
     var score = function (b) { var r = b.getBoundingClientRect(), s = vis(b) ? 10 : 0; s += Math.min(8, r.width * r.height / 4000); if (near) { var p = near, d = 0; while (p && !p.contains(b) && d < 12) { p = p.parentElement; d++; } s += 12 - d; } if (b.disabled) s -= 4; return s; };
