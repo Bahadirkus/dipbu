@@ -982,3 +982,8 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 /* İki parmakla yakınlaştırma: fotoğraf tam ekran katmana kaldırılır, çerçevesiyle sınırlı kalmaz */
 .zoom-perde{position:fixed;inset:0;z-index:94;background:#000;opacity:0;pointer-events:none}
 .zoom-klon{position:fixed;z-index:95;pointer-events:none;background:#fff;will-change:transform;-webkit-user-drag:none;-webkit-touch-callout:none}
+/* Bilgisayarda fotoğraf merceği: fotoğrafın yanında büyütülmüş pencere */
+.zoomp{position:fixed;z-index:60;background-repeat:no-repeat;background-color:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--line),0 14px 44px rgba(0,0,0,.18);pointer-events:none}
+.zoom-mercek{position:fixed;z-index:61;border:1.5px solid rgba(0,0,0,.4);background:rgba(255,255,255,.2);border-radius:6px;pointer-events:none}
+/* Geri hareketinde arkadaki sayfanın kendi alt menüsü */
+#geriarka .ga-tab{position:absolute;left:0;right:0;bottom:0;z-index:1}
