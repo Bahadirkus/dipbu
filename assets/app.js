@@ -437,7 +437,7 @@
     FINDS_DAY = key;
     const seenAt = window.PRODUCT_SEEN || {};
     const fresh = x => seenAt[x.s] ? now - new Date(seenAt[x.s] + ":00+03:00").getTime() <= STALE_MS : dDiff(parseDay(x.seen), t0) <= EVERY + 1;
-    FINDS = (window.DEALS || []).filter(x => BRANDS[x.s] && PMAP[x.p] && x.old > x.now && x.u && fresh(x))
+    FINDS = (window.DEALS || []).filter(x => BRANDS[x.s] && PMAP[x.p] && x.u && fresh(x))
       .map(x => {
         // eff: ödenecek tutar. Mağaza ürün sayfasında sepet fiyatını kendisi hesaplayıp veriyorsa o, yoksa etiket fiyatı
         const o = Object.assign({}, x); o.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now;
@@ -455,7 +455,8 @@
         return o;
       })
       // Ölçümümüzde son 30 günde bu fiyattan ucuz görülmüşse ve düşüş de görmediysek ortada indirim yoktur: listeden çıkar
-      .filter(o => o.ger || !(o.r30 > 0 && o.tk >= 7 && o.eff >= o.r30))
+      // Mağaza eski fiyat yazmasa bile kendi ölçümümüzde düşüş gördüysek ürün listede kalır; görmediysek eski fiyat şart
+      .filter(o => o.ger || (o.old > o.eff && !(o.r30 > 0 && o.tk >= 7 && o.eff >= o.r30)))
       .sort((a, b) => (b.pz || 0) - (a.pz || 0) || b.pct - a.pct || a.eff - b.eff);
     FBYID = {}; FINDS.forEach(x => { FBYID[x.id] = x; });
     return FINDS;

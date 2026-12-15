@@ -140,7 +140,11 @@ async function readStore(cfg) {
   };
   const perCat = {}, out = [];
   rows.forEach(r => { r.pz = puan(r); if (olculen(r)) sayac.gercek++; else if (yargila(r)) sayac.sahte++; else sayac.yeni++; });
-  rows.filter(secilir).sort((a, z) => z.pz - a.pz).forEach(r => { if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) out.push(r); });
+  /* Dipbu onaylı ürünler (düşüşü kendi ölçümümüzde gördüklerimiz) hiçbir kotaya takılmadan listeye girer: işimizin aslı budur.
+     Mağazanın kendi indirim iddiasıyla gelen adaylar kalan kontenjanı doldurur (mağaza başına CAP_STORE, kategori başına CAP_CAT). */
+  const sirala = (a, z) => z.pz - a.pz;
+  rows.filter(r => secilir(r) && olculen(r)).sort(sirala).forEach(r => { perCat[r.p] = (perCat[r.p] || 0) + 1; out.push(r); });
+  rows.filter(r => secilir(r) && !olculen(r)).sort(sirala).forEach(r => { if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) out.push(r); });
   /* Katalog: mağazanın stoktaki bütün ürünleri. Dipbu listesi yalnızca dip fiyatları gösterir;
      kategori ve mağaza sayfalarında kullanıcı mağazanın tüm ürünlerini görebilsin, sepette eşiğe ulaşmak için
      oradan ürün ekleyebilsin diye ayrı dosyalara yazılır. Sıra: indirim oranı yüksek olan ve ucuz olan önce. */

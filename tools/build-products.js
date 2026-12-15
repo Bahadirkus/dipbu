@@ -120,7 +120,10 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
   d.rows.forEach(r => {
     if (!r.d || r.err) { drop.detay++; return; }
     const now = num(r.now), old = num(r.old);
-    if (!(now > 0 && old > now) || Math.round((1 - now / old) * 100) < 30) { drop.oran++; return; }
+    /* Dipbu onaylı ürün (düşüşü kendi ölçümümüzde gördüğümüz) oranına bakılmadan alınır — 1 TL'lik düşüş de gerçektir.
+       Ölçümümüz olmayan üründe eskisi gibi mağazanın yazdığı en az %30 indirim aranır. */
+    const olculen = (num(r.r30) > now) || (num(r.onc) > now && r.dd >= 0 && r.dd <= 30);
+    if (!(now > 0) || (!olculen && (!(old > now) || Math.round((1 - now / old) * 100) < 30))) { drop.oran++; return; }
     let sz;
     if (r.sza && r.sza.length) {
       const inS = [...new Set((r.sz || []).map(normSize).filter(Boolean))];
