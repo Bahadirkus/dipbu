@@ -5,6 +5,7 @@ return (async () => {
   const items = u === "" ? [{ u: location.href.split("?")[0], sz: sz, n: document.title.split(/[|–]/)[0].trim() }] : prev;
   if (u === "") sessionStorage.setItem("dipbuT", JSON.stringify(items));
   window.__dipbuLog = []; window.__dipbuEnd = 0; window.__dipbuDrvOn = 0;
+  if (u !== "") { try { run = JSON.parse(sessionStorage.getItem("dipbuDrv")).run; } catch (e) {} await new Promise(r => setTimeout(r, 2500)); }
   window.DIPBU_DRV({ run: run, store: "t", hold: 1, dry: 1, items: items, addr: null });
   for (let i = 0; i < 56 && !window.__dipbuEnd; i++) await new Promise(r => setTimeout(r, 500));
   const S = window.__dipbuState;

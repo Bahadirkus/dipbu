@@ -46,6 +46,7 @@ window.DIPBU_DRV = function (CFG) {
 
   /* ---------- ağ izleme: sayfanın sepete ekleme isteğinin yanıtını görmek için ---------- */
   var NET = [], NRX = /cart|basket|sepet|bag|addproduct|add-to|additem|add_to/i;
+  var nrx = function (u) { try { return NRX.test(new URL(u, location.href).pathname); } catch (e) { return false; } };
   var mine = function (u) { try { var h = new URL(u, location.href).host.replace(/^www\./, ""), b = location.host.replace(/^www\./, ""); return h === b || h.endsWith("." + b) || b.endsWith("." + h); } catch (e) { return false; } };
   function hookNet() {
     if (window.__dipbuNet) { NET = window.__dipbuNet; return; } window.__dipbuNet = NET;
@@ -53,14 +54,14 @@ window.DIPBU_DRV = function (CFG) {
       var of = window.fetch;
       if (of) window.fetch = function (u, o) {
         var m = String((o && o.method) || (u && u.method) || "GET").toUpperCase(), url = String((u && u.url) || u), p = of.apply(this, arguments);
-        if (m !== "GET" && NRX.test(url) && mine(url)) p.then(function (r) { var rec = { u: url, s: r.status, t: "" }; NET.push(rec); try { r.clone().text().then(function (t) { rec.t = String(t).slice(0, 800); }); } catch (e) {} }, function () { NET.push({ u: url, s: 0, t: "" }); });
+        if (m !== "GET" && nrx(url) && mine(url)) p.then(function (r) { var rec = { u: url, s: r.status, t: "" }; NET.push(rec); try { r.clone().text().then(function (t) { rec.t = String(t).slice(0, 800); }); } catch (e) {} }, function () { NET.push({ u: url, s: 0, t: "" }); });
         return p;
       };
       var xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
       XMLHttpRequest.prototype.open = function (m, u) { this.__d = { m: String(m).toUpperCase(), u: String(u) }; return xo.apply(this, arguments); };
       XMLHttpRequest.prototype.send = function () {
         var x = this, d = x.__d;
-        if (d && d.m !== "GET" && NRX.test(d.u) && mine(d.u)) x.addEventListener("loadend", function () { var t = ""; try { t = String(x.responseText || "").slice(0, 800); } catch (e) {} NET.push({ u: d.u, s: x.status, t: t }); });
+        if (d && d.m !== "GET" && nrx(d.u) && mine(d.u)) x.addEventListener("loadend", function () { var t = ""; try { t = String(x.responseText || "").slice(0, 800); } catch (e) {} NET.push({ u: d.u, s: x.status, t: t }); });
         return xs.apply(this, arguments);
       };
     } catch (e) {}
@@ -222,9 +223,15 @@ window.DIPBU_DRV = function (CFG) {
     var fail = function (why) { st.st = "err"; st.err = why; note("eklenemedi #" + S.i + ": " + why); S.i++; save(); return ""; };
     if (st.st === "sent") { st.st = "ok?"; note("sayfa yenilendi, sepette denetlenecek #" + S.i); S.i++; save(); return ""; }   // form gönderimiyle ekleyen mağaza
     var same = here() === pathOf(it.u) || (lastSeg(it.u).length > 5 && here().indexOf(lastSeg(it.u)) >= 0);
+    if (!same && st.went && !CART_RX.test(here()) && here().length > 1) {
+      for (var w0 = 0; w0 < 10 && !findAdd(null); w0++) await sleep(400);
+      if (findAdd(null)) { same = true; note("yonlendirilen urun sayfasi kabul edildi"); }
+    }
+    st.went = 0;
+    if (same) st.seg = lastSeg(location.href);
     if (!same) {
       if (st.nav >= 2) return fail("Ürün sayfası mağazada açılmadı (kaldırılmış olabilir)");
-      st.nav++; save(); post("add");
+      st.nav++; st.went = 1; save(); post("add");
       var nu = S.i === 0 && st.nav === 1 && it.aff ? it.aff : it.u;               // ilk ürün ortaklık bağlantısıyla açılır
       if (CFG.hold) { window.__dipbuNext = nu; return "end"; }
       location.assign(nu); return "nav";
@@ -296,7 +303,7 @@ window.DIPBU_DRV = function (CFG) {
     for (var w = 0; w < 10; w++) { if (document.querySelectorAll("a[href]").length > 5) break; await sleep(500); }
     var links = [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href]")).map(function (a) { return pathOf(a.href || a.getAttribute("data-url") || a.getAttribute("data-href") || ""); });
     var body = fold((document.body && document.body.innerText) || ""), empty = EMPTY.test(body), any = false;
-    var seen = CFG.items.map(function (it) { var tk = lastSeg(it.u); var f = tk.length > 5 && links.some(function (p) { return p.indexOf(tk) >= 0; }); if (!f && it.n) { var nm = fold(it.n); f = nm.length > 12 && body.indexOf(nm) >= 0; } if (f) any = true; return f; });
+    var seen = CFG.items.map(function (it, i) { var tk = lastSeg(it.u), t2 = S.it[i].seg || ""; var f = (tk.length > 5 && links.some(function (p) { return p.indexOf(tk) >= 0; })) || (t2.length > 5 && links.some(function (p) { return p.indexOf(t2) >= 0; })); if (!f && it.n) { var nm = fold(it.n); f = nm.length > 12 && body.indexOf(nm) >= 0; } if (f) any = true; return f; });
     CFG.items.forEach(function (it, i) {
       var s = S.it[i];
       if (seen[i]) { if (s.st !== "err" || s.soft) { s.st = "var"; s.err = ""; } }                        // eklenemeyen ürün, aynı ürünün başka bedeni sepette diye "eklendi" sayılmaz
