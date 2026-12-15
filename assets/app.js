@@ -1527,7 +1527,7 @@
       ? '<div class="hello dip"><h2>' + (katVar ? esc(PMAP[seciliKat[0]].name) : "Tüm ürünler") + "</h2>" + (katVar ? "" : "<p>Kategori seç.</p>") + "</div>"
       : '<div class="hello dip"><h2>Dip fiyatlar</h2><p><a href="#/hakkinda">Dipbu onayı nedir?</a></p></div>';
     return { tab: "dipbu", html: head + favNot + baslik + mod +
-      (katIzgara || (tumMod ? "" : teaser + magRail) + L.html + (tumMod ? "" : sepRail + sonRail)) + footerLinks(),
+      (katIzgara || (tumMod ? "" : teaser) + L.html + (tumMod ? "" : magRail + sepRail + sonRail)) + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
   }
 
