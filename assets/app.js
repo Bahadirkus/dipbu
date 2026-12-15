@@ -734,7 +734,7 @@
         const im = document.createElement("img");
         im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.alt = "";
         im.onerror = () => { const i = [...gal.children].indexOf(im); im.remove(); const d = nok.querySelectorAll("i"); if (d[i]) d[i].remove(); };
-        im.src = u; gal.appendChild(im);
+        im.src = kucukGorsel(u); gal.appendChild(im);
       });
       const nok = document.createElement("span"); nok.className = "cdots";
       nok.innerHTML = gal.children.length > 1 ? [...gal.children].map((u, i) => "<i" + (i ? "" : ' class="on"') + "></i>").join("") : "";
@@ -747,13 +747,30 @@
       galeriDokunus(gal, a);
     });
   }
+  /* Liste görselleri küçük boy istenir: kartta 170 piksel yer kaplayan fotoğrafı 1080 piksel indirmek
+     listeyi yavaşlatıyordu. Yalnızca gerçekten küçük boy verdiği denenmiş adresler dönüştürülür;
+     diğerleri (akinon, hatemoglu) olduğu gibi kalır. Ürün sayfasında tam çözünürlük kullanılır. */
+  const KUCUK_W = 400;
+  function kucukGorsel(u) {
+    if (!u) return u;
+    try {
+      const a = new URL(u);
+      if (/\.mncdn\.com$/.test(a.host)) {
+        const yol = a.pathname.replace(/^\/mnresize\/\d+\/\d+\//, "/");
+        return a.origin + "/mnresize/" + KUCUK_W + "/" + Math.round(KUCUK_W * 1.3) + yol + a.search;
+      }
+      if (a.host === "cdn.shopify.com") { a.searchParams.set("width", String(KUCUK_W)); return a.toString(); }
+      if (a.host === "images.puma.com") return u.replace(/\/w\/\d+\/h\/\d+\//, "/w/" + KUCUK_W + "/h/" + KUCUK_W + "/");
+    } catch (e) {}
+    return u;
+  }
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
     const D = IMG_OK[x.s] ? detailOf(x) : null, ims = D && D.im && D.im.length > 1 ? D.im.slice(0, 5) : null;
     return '<a class="pcard" data-s="' + esc(x.s) + '" ' + findAttrs(x) + '><span class="pimg' + (ims ? " gal" : "") + '">' + logoOpen(x.s, " lg") + "</span>" +
       (ims
-        ? '<span class="cgal">' + ims.map((u, i) => '<img src="' + esc(u) + '" alt=""' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("") + "</span>" +
+        ? '<span class="cgal">' + ims.map((u, i) => '<img src="' + esc(kucukGorsel(u)) + '" alt=""' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("") + "</span>" +
           '<span class="cdots">' + ims.map((u, i) => '<i' + (i ? "" : ' class="on"') + "></i>").join("") + "</span>"
-        : x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+        : x.img ? '<img src="' + esc(kucukGorsel(x.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
       (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") +
       '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + "</button></span>" + rozetler(x) + '<span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
