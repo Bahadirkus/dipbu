@@ -777,11 +777,19 @@
      Böylece indirim oranı en yüksek tek mağaza listenin başını doldurmaz; her turda her mağazanın o anki en iyisi görünür. */
   const turn = (items, key) => { const by = new Map(); items.forEach(x => { const k = key(x); if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
     const qs = [...by.values()], out = []; for (let i = 0; out.length < items.length; i++) qs.forEach(q => { if (q[i]) out.push(q[i]); }); return out; };
+  /* Oturum tohumu: her uygulama açılışında (ve "yenile" çekilişinde) değişir. Puanı yakın ürünler
+     arasındaki sırayı değiştirir; aynı ürünler hep aynı yerde durmaz, sıralamanın mantığı bozulmaz. */
+  let TOHUM = Math.floor(Math.random() * 1e9);
+  const karis = x => {
+    let h = TOHUM; const u = x.u || "";
+    for (let i = 0; i < u.length; i++) { h = (h * 31 + u.charCodeAt(i)) >>> 0; }
+    return (h % 1000) / 1000 * 6;          // 0–6 puanlık oynama: güçlü sinyalleri bastırmaz
+  };
   function reco(l) {
     const by = new Map(); l.forEach(x => { if (!by.has(x.s)) by.set(x.s, []); by.get(x.s).push(x); });
     /* Önce her ürüne puan: Dipbu puanı (gerçek düşüş) + zevk puanı (kullanıcının ilgisi). Mağaza içi sıra bu puana göredir;
        mağazalar yine dönüşümlü gelir ki tek mağaza ya da tek ilgi alanı listeyi kapatmasın (keşif payı kalır). */
-    const zv = tasteScorer(), sm = cartStores(), puan = new Map(); l.forEach(x => puan.set(x, (x.pz || 0) + zv(x) + (sm.has(x.s) ? 8 : 0)));
+    const zv = tasteScorer(), sm = cartStores(), puan = new Map(); l.forEach(x => puan.set(x, (x.pz || 0) + zv(x) + (sm.has(x.s) ? 8 : 0) + karis(x)));
     const mixed = []; by.forEach(v => { v.sort((a, b) => puan.get(b) - puan.get(a) || b.pct - a.pct); turn(v, x => x.p).forEach((x, i) => mixed.push([i, x])); });
     return mixed.sort((a, b) => a[0] - b[0] || puan.get(b[1]) - puan.get(a[1]) || b[1].pct - a[1].pct || a[1].eff - b[1].eff).map(a => a[1]);
   }
@@ -2194,13 +2202,13 @@
       }).join("") + "</div></section>";
     };
     const cocuk = T.k === "cocuk";
-    return { tab: "", noTab: true, html: appbarBack(yeni ? "Yeni beden profili" : esc(T.ad || "Beden profili"), "#/profil") +
+    return { tab: "", noTab: true, html: appbarBack(yeni ? "Yeni beden profili" : esc(T.ad || "Beden profili"), "#/profil") + '<div class="kisi-duzen">' +
       '<section class="fsec"><h3>Ad</h3><div class="pad"><label class="fld"><input id="kisi-ad" type="text" maxlength="24" value="' + esc(T.ad) + '" placeholder="Örn. Ben, Eşim, Kızım" autocomplete="off"></label></div></section>' +
       '<section class="fsec"><h3>Kimin için</h3><div class="fseg">' + WHO.filter(w => w[0] !== "all").map(w => '<button class="' + (T.k === w[0] ? "on" : "") + '" data-kk="' + w[0] + '" aria-pressed="' + (T.k === w[0]) + '">' + w[1] + "</button>").join("") + "</div></section>" +
       (cocuk ? grup("c", "Çocuk bedeni") : grup("g", "Beden")) + grup("a", "Ayakkabı numarası") +
       '<div class="actionbar"><div class="actionbar-in">' +
         (yeni ? "" : '<button class="btn line" data-kisi-sil="' + esc(T.id) + '">Sil</button>') +
-        '<button class="btn accent block" data-kisi-kaydet="' + esc(T.id) + '">Kaydet</button></div></div>',
+        '<button class="btn accent block" data-kisi-kaydet="' + esc(T.id) + '">Kaydet</button></div></div></div>',
       after: () => { const el = document.getElementById("kisi-ad"); if (el && !T.ad) setTimeout(() => el.focus(), 80); } };
   }
   let TASLAK = null;
@@ -2525,6 +2533,33 @@
     else { stack.length = 0; go(parent || "#/"); }
   }
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
+
+  /* Yukarıdan aşağı çekince listeyi yenile: sıra tohumu değişir, liste baştan dizilir.
+     Yalnızca sayfanın en üstündeyken ve ürün listesi olan ekranlarda çalışır. */
+  (function () {
+    let y0 = -1, aktif = false;
+    const bar = document.createElement("div"); bar.className = "ptr"; bar.innerHTML = "<span></span>";
+    document.body.appendChild(bar);
+    const bitir = (yenile) => {
+      bar.classList.remove("cek"); bar.style.transform = "";
+      if (yenile) { TOHUM = Math.floor(Math.random() * 1e9); KTUM = { n: -1, rows: [] }; render({ scroll: 0 }); toast("Liste yenilendi"); }
+      y0 = -1; aktif = false;
+    };
+    addEventListener("touchstart", e => {
+      if (window.scrollY > 2 || !document.querySelector("#pres")) return;
+      y0 = e.touches[0].clientY; aktif = true;
+    }, { passive: true });
+    addEventListener("touchmove", e => {
+      if (!aktif || y0 < 0) return;
+      const d = e.touches[0].clientY - y0;
+      if (d <= 0) { bar.style.transform = ""; bar.classList.remove("cek"); return; }
+      const g = Math.min(70, d * 0.5);
+      bar.style.transform = "translateY(" + g + "px)";
+      bar.classList.toggle("cek", g >= 60);
+    }, { passive: true });
+    addEventListener("touchend", () => { if (!aktif) return; bitir(bar.classList.contains("cek")); }, { passive: true });
+    addEventListener("touchcancel", () => bitir(false), { passive: true });
+  })();
 
   /* ================= Etkileşimler ================= */
   const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-big],[data-kk],[data-kz],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
