@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (puma): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["puma"] = { at: "2026-12-15T17:06", base: "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/", items: {
+(window.PDETAIL = window.PDETAIL || {})["puma"] = { at: "2026-12-15T17:09", base: "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/", items: {
   "https://tr.puma.com/play-uv-graphic-cocuk-tisort-846964-02.html": {"im":["846964/02/fnd/TUR/w/1000/h/1000/fmt/png","846964/02/bv/fnd/TUR/w/1000/h/1000/fmt/png"]},
   "https://tr.puma.com/play-uv-graphic-cocuk-tisort-846964-01.html": {"im":["846964/01/fnd/TUR/w/1000/h/1000/fmt/png","846964/01/bv/fnd/TUR/w/1000/h/1000/fmt/png"]},
   "https://tr.puma.com/essentials-logo-genc-tayt-688352-01.html": {"im":["688352/01/fnd/TUR/w/1000/h/1000/fmt/png","688352/01/bv/fnd/TUR/w/1000/h/1000/fmt/png"],"d":"ÜRÜN HİKAYESİ Bu tayt, şık bir PUMA logosu ve güvenli bir uyum için rahat, elastik bir bel bandına sahiptir. Aktif günler için mükemmeldir ve nereye giderseniz gidin sizinle birlikte hareket eder."},
