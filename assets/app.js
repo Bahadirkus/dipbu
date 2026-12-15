@@ -1085,8 +1085,7 @@
     return { noTab: true, title: x.b + " " + x.n, html: appbarBack(b.name, "#/", '<button class="icon-btn' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + "</button>" + cartBtn) +
       '<article class="it">' + (D.im
         ? '<div class="it-media"><div class="it-gal" id="it-gal" data-id="' + x.id + '" tabindex="0" aria-label="Ürün fotoğrafları, ' + D.im.length + ' adet">' +
-            D.im.map((u, i) => '<img src="' + esc(u) + '" alt="' + esc(x.b + " " + x.n) + ", fotoğraf " + (i + 1) + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" data-big="' + i + '" onerror="this.remove()">').join("") + "</div>" +
-            '<button class="it-zoom" data-big="0" aria-label="Fotoğrafı büyüt">' + I.zoom + "</button>" +
+            D.im.map((u, i) => '<img src="' + esc(u) + '" alt="' + esc(x.b + " " + x.n) + ", fotoğraf " + (i + 1) + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("") + "</div>" +
             (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") +
             '<span class="it-cnt" id="it-cnt" aria-hidden="true">1 / ' + D.im.length + "</span>" +
             '<div class="it-thumbs">' + D.im.map((u, i) => '<button data-gal="' + i + '" aria-label="Fotoğraf ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>').join("") + "</div></div>"
@@ -2375,42 +2374,6 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   let lastFocus = null;
-  /* Tam ekran fotoğraf: parmakla kaydırarak gezilir, çift dokunuşla (ya da çift tıkla) yakınlaştırılır,
-     yakınken sürüklenerek dolaşılır. Kapanış: çarpı, Esc ya da aşağı çekme. */
-  let BUYUK = null;
-  function closeBig() {
-    if (!BUYUK) return;
-    document.removeEventListener("keydown", BUYUK.esc);
-    BUYUK.el.remove(); document.body.classList.remove("no-scroll"); BUYUK = null;
-  }
-  function openBig(urls, i, alt) {
-    closeBig();
-    const el = document.createElement("div");
-    el.className = "bigwrap"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Fotoğraf");
-    el.innerHTML = '<div class="bigbar"><span class="bigcnt">' + (i + 1) + " / " + urls.length + '</span><button class="bigx" aria-label="Kapat">' + I.x + "</button></div>" +
-      '<div class="bigrail">' + urls.map(u => '<div class="bigcell"><img src="' + esc(u) + '" alt="' + esc(alt || "") + '" draggable="false" referrerpolicy="no-referrer"></div>').join("") + "</div>";
-    document.body.appendChild(el); document.body.classList.add("no-scroll");
-    const rail = el.querySelector(".bigrail"), cnt = el.querySelector(".bigcnt");
-    rail.scrollLeft = i * rail.clientWidth;
-    rail.addEventListener("scroll", () => {
-      const n = Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth));
-      cnt.textContent = (n + 1) + " / " + urls.length;
-    }, { passive: true });
-    // Çift dokunuş: yakınlaştır / eski haline döndür. Yakınken o fotoğrafın kendi kaydırması devreye girer.
-    let son = 0;
-    rail.addEventListener("click", ev => {
-      const im = ev.target.closest("img"); const t = Date.now();
-      if (im && t - son < 320) {
-        const h = im.parentNode; const acik = h.classList.toggle("zoomed");
-        rail.classList.toggle("locked", acik);
-        if (acik) { h.scrollLeft = (h.scrollWidth - h.clientWidth) / 2; h.scrollTop = (h.scrollHeight - h.clientHeight) / 2; }
-      }
-      son = t;
-    });
-    el.querySelector(".bigx").addEventListener("click", closeBig);
-    BUYUK = { el, esc: ev => { if (ev.key === "Escape") closeBig(); } };
-    document.addEventListener("keydown", BUYUK.esc);
-  }
   function openSheet(html) {
     closeSheet(true);
     lastFocus = document.activeElement;
@@ -2624,7 +2587,7 @@
     let x0 = -1, y0 = 0, izle = false;
     addEventListener("touchstart", e => {
       const t = e.touches[0];
-      izle = t.clientX <= 28 && !document.querySelector(".bigwrap, .sheet.open") && stack.length > 1;
+      izle = t.clientX <= 28 && !document.querySelector(".sheet.open") && stack.length > 1;
       x0 = t.clientX; y0 = t.clientY;
     }, { passive: true });
     addEventListener("touchend", e => {
@@ -2636,7 +2599,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-big],[data-kk],[data-kz],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -2697,14 +2660,6 @@
       toast("Profil silindi"); go("#/profil"); return;
     }
     if (d.deckReset !== undefined) { swiped = new Set(); save("ir-swiped", []); render({ scroll: 0 }); return; }
-    // Galeri fotoğrafına ya da büyüteç düğmesine dokunuş: tam ekran görüntüleyici (o an görünen fotoğraftan başlar)
-    if (d.big !== undefined) {
-      const g = document.getElementById("it-gal"); if (!g) return;
-      const urls = [...g.querySelectorAll("img")].map(im => im.src);
-      const n = Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
-      openBig(urls, Math.min(urls.length - 1, Math.max(0, n)), (g.querySelector("img") || {}).alt || "");
-      return;
-    }
     if (d.gal) { const g = document.getElementById("it-gal"); if (g) { try { g.scrollTo({ left: +d.gal * g.clientWidth, behavior: "smooth" }); } catch (er) { g.scrollLeft = +d.gal * g.clientWidth; } } return; }
     if (d.itemSz) { itemSz[d.id] = itemSz[d.id] === d.itemSz ? "" : d.itemSz; soft(); return; }
     if (d.itemAdd) {       // ürün detayındaki düğme: bedenli üründe önce beden seçilir
@@ -2957,6 +2912,42 @@
       e.preventDefault(); go(h);
     });
   }
+
+  /* Ürün fotoğrafı: iki parmakla yakınlaştır, bırakınca eski haline döner. Tam ekran görüntüleyici yerine
+     doğrudan fotoğrafın üstünde çalışır; yakınken parmakları gezdirerek fotoğrafta dolaşılır. */
+  (function () {
+    const EN_COK = 4;
+    let im = null, kap = null, d0 = 0, o0 = null, m0 = null, k = 1;
+    const uzaklik = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const orta = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+    function bitir() {
+      if (!im) return;
+      const g = im, c = kap; im = null; kap = null;
+      g.style.transition = "transform .18s ease-out"; g.style.transform = "";
+      setTimeout(() => { g.style.transition = ""; g.style.zIndex = ""; if (c) c.style.overflowY = ""; }, 200);
+    }
+    document.addEventListener("touchstart", e => {
+      if (e.touches.length !== 2) { if (im) bitir(); return; }
+      const hedef = e.target.closest(".it-gal img"); if (!hedef) return;
+      im = hedef; kap = hedef.closest(".it-gal");
+      d0 = uzaklik(e.touches) || 1; m0 = orta(e.touches); k = 1;
+      const r = im.getBoundingClientRect();
+      o0 = { x: ((m0.x - r.left) / r.width) * 100, y: ((m0.y - r.top) / r.height) * 100 };
+      im.style.transition = ""; im.style.transformOrigin = o0.x + "% " + o0.y + "%"; im.style.zIndex = "3";
+      if (kap) kap.style.overflowY = "hidden";
+    }, { passive: true });
+    document.addEventListener("touchmove", e => {
+      if (!im || e.touches.length !== 2) return;
+      e.preventDefault();                                    // sayfanın kendi yakınlaştırması/kaydırması devreye girmesin
+      k = Math.min(EN_COK, Math.max(1, uzaklik(e.touches) / d0));
+      const m = orta(e.touches);
+      im.style.transform = "translate(" + (m.x - m0.x) + "px," + (m.y - m0.y) + "px) scale(" + k + ")";
+    }, { passive: false });
+    document.addEventListener("touchend", e => { if (im && e.touches.length < 2) bitir(); }, { passive: true });
+    document.addEventListener("touchcancel", bitir, { passive: true });
+    /* iOS Safari'nin kendi sayfa yakınlaştırması fotoğrafın üstünde devreye girmesin */
+    document.addEventListener("gesturestart", e => { if (e.target.closest && e.target.closest(".it-gal img")) e.preventDefault(); });
+  })();
 
   /* Alt menüde bulunduğun sekmeye yeniden dokunmak sayfanın başına götürür. Yönlendirici biçiminden
      (adres ya da #) bağımsız çalışsın diye ayrı dinleyici; süzgeçliyken önce süzgeçsiz köke gider. */
