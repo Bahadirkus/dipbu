@@ -954,4 +954,5 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 /* Geri kaydırma: öndeki sayfa parmakla kayar, arkasında bir önceki sayfa durur */
 #app.kayiyor{position:relative;z-index:2;background:var(--bg);min-height:100vh;box-shadow:-14px 0 28px rgba(0,0,0,.18);will-change:transform}
 #geriarka{position:fixed;inset:0;z-index:1;overflow:hidden;background:var(--bg);pointer-events:none}
-#geriarka .ga-in{position:absolute;left:0;right:0;top:0;transform-origin:top left}
+#geriarka .ga-in{position:absolute;left:0;right:0;top:0;will-change:transform}
+#geriarka .ga-dim{position:absolute;inset:0;background:#000;opacity:.16;will-change:opacity}

@@ -717,9 +717,11 @@
      anlaşıldığı anda kaydırma elle yapılır, dikey hareketse sayfaya bırakılır. */
   function galeriDokunus(gal, a) {
     let x0 = 0, y0 = 0, s0 = 0, yon = 0, kaydi = false;   // yon: 0 belirsiz, 1 yatay, 2 dikey
+    let sx = 0, st = 0, hiz = 0;                         // son hareketin hızı (px/ms)
     gal.addEventListener("touchstart", e => {
       if (e.touches.length !== 1) { yon = 2; return; }
       const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; s0 = gal.scrollLeft; yon = 0; kaydi = false;
+      sx = t.clientX; st = performance.now(); hiz = 0;
     }, { passive: true });
     gal.addEventListener("touchmove", e => {
       if (yon === 2 || e.touches.length !== 1) return;
@@ -731,15 +733,37 @@
       gal.style.scrollSnapType = "none";        // sürüklerken oturtma karışmasın, bırakınca biz oturtuyoruz
       const en = gal.scrollWidth - gal.clientWidth;
       gal.scrollLeft = Math.max(0, Math.min(en, s0 - dx));
+      const simdi = performance.now(), gecen = simdi - st;
+      if (gecen > 8) { hiz = (t.clientX - sx) / gecen; sx = t.clientX; st = simdi; }
     }, { passive: false });
     const son = () => {
-      if (yon === 1) {                          // en yakın fotoğrafa oturt
-        const w = Math.max(1, gal.clientWidth), n = Math.round(gal.scrollLeft / w);
-        try { gal.scrollTo({ left: n * w, behavior: "smooth" }); } catch (er) { gal.scrollLeft = n * w; }
-        setTimeout(() => { gal.style.scrollSnapType = ""; }, 400);
+      if (yon === 1) {
+        /* Hassas geçiş: sonuna kadar itmeye gerek yok. Genişliğin %12'si kadar bir itiş ya da
+           hızlıca bir fiske bir sonraki fotoğrafa geçirir. */
+        const w = Math.max(1, gal.clientWidth), son2 = gal.children.length - 1;
+        const bas = Math.round(s0 / w), ilerleme = gal.scrollLeft - s0;
+        const esik = Math.min(38, w * 0.12), fiske = Math.abs(hiz) > 0.25;
+        let n = bas;
+        if (ilerleme > esik || (fiske && hiz < 0 && ilerleme > 4)) n = bas + 1;
+        else if (ilerleme < -esik || (fiske && hiz > 0 && ilerleme < -4)) n = bas - 1;
+        kaydir(Math.max(0, Math.min(son2, n)) * w);
       }
       yon = 0;
     };
+    /* Oturtma elle canlandırılır: tarayıcının yumuşak kaydırması uygulama içi görünümde ya hiç
+       çalışmıyor ya da takılıyordu. */
+    let tween = 0;
+    function kaydir(hedef) {
+      cancelAnimationFrame(tween);
+      const bas = gal.scrollLeft, fark = hedef - bas, t0 = performance.now(), sure = 220;
+      if (!fark) { gal.style.scrollSnapType = ""; return; }
+      const adim = t => {
+        const o = Math.min(1, (t - t0) / sure), e = 1 - Math.pow(1 - o, 3);
+        gal.scrollLeft = bas + fark * e;
+        if (o < 1) tween = requestAnimationFrame(adim); else gal.style.scrollSnapType = "";
+      };
+      tween = requestAnimationFrame(adim);
+    }
     gal.addEventListener("touchend", son, { passive: true });
     gal.addEventListener("touchcancel", son, { passive: true });
     if (a) a.addEventListener("click", e => { if (kaydi) { e.preventDefault(); e.stopPropagation(); kaydi = false; } }, true);
@@ -2626,12 +2650,18 @@
       const onc = stack[stack.length - 2]; const c = onc && ONBELLEK[onc]; if (!c) return null;
       const el = document.createElement("div"); el.id = "geriarka"; el.setAttribute("aria-hidden", "true");
       const ic = document.createElement("div"); ic.className = "ga-in"; ic.innerHTML = c.html;
-      ic.style.transform = "translateY(" + -(c.y || 0) + "px)";
-      el.appendChild(ic); document.body.appendChild(el); return el;
+      ic.dataset.y = String(c.y || 0);
+      ic.style.transform = "translate3d(" + (-0.3 * (window.innerWidth || 390)) + "px," + -(c.y || 0) + "px,0)";
+      const kar = document.createElement("div"); kar.className = "ga-dim";
+      el.appendChild(ic); el.appendChild(kar); document.body.appendChild(el); return el;
     };
     const yerlestir = oran => {                    // oran: 0 kapalı, 1 tam geri
-      app.style.transform = "translateX(" + (oran * en) + "px)";
-      if (arka) arka.firstChild.style.opacity = String(0.55 + 0.45 * oran);
+      app.style.transform = "translate3d(" + (oran * en) + "px,0,0)";
+      if (arka) {
+        const ic = arka.firstChild;                 // arkadaki sayfa iPhone'daki gibi yavaşça yerine gelir
+        ic.style.transform = "translate3d(" + (-0.3 * en * (1 - oran)) + "px," + -(+ic.dataset.y || 0) + "px,0)";
+        arka.lastChild.style.opacity = String(0.16 * (1 - oran));
+      }
     };
     const temizle = () => {
       if (app) { app.style.transition = ""; app.style.transform = ""; app.classList.remove("kayiyor"); }
@@ -2661,12 +2691,20 @@
       if (!cekiyor) { izle = false; return; }
       const t = (e.changedTouches || [])[0], dx = t ? t.clientX - x0 : 0;
       const git = dx > en * 0.28;
-      app.style.transition = "transform .2s ease-out";
+      const sure = git ? Math.max(130, Math.min(260, (en - dx) * 1.1)) : 180;
+      app.style.transition = "transform " + sure + "ms cubic-bezier(.22,.61,.36,1)";
+      if (arka) { const ic = arka.firstChild; ic.style.transition = app.style.transition; arka.lastChild.style.transition = "opacity " + sure + "ms linear"; }
       yerlestir(git ? 1 : 0);
+      if (!git) { setTimeout(temizle, sure + 20); return; }
       setTimeout(() => {
-        if (git) { app.style.transition = ""; history.back(); }   // yeni sayfa çizilir, sonra perde kalkar
-        temizle();
-      }, git ? 190 : 210);
+        /* Önce yeni sayfa çizilir, ANCAK ONDAN SONRA perde kalkar. Eskiden perde hemen kalktığı,
+           sayfa ise sonraki turda çizildiği için arada beyaz bir kare görünüyordu. */
+        let kapandi = false;
+        const kapat = () => { if (kapandi) return; kapandi = true; requestAnimationFrame(() => requestAnimationFrame(temizle)); };
+        addEventListener(PATHS ? "popstate" : "hashchange", kapat, { once: true });
+        app.style.transition = ""; history.back();
+        setTimeout(kapat, 500);                   // güvenlik: olay gelmezse de perde kalksın
+      }, sure);
     };
     addEventListener("touchend", bitir, { passive: true });
     addEventListener("touchcancel", () => temizle(), { passive: true });
