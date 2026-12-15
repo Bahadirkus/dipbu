@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T22:28:58.365Z",
+ "at": "2026-12-15T22:34:30.927Z",
  "stores": [
   {
    "store": "colins",
@@ -16,7 +16,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "sportive",
@@ -33,7 +33,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "columbia",
@@ -101,7 +101,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "hotic",
@@ -135,7 +135,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5
+   "secs": 3
   },
   {
    "store": "ayakkabidunyasi",

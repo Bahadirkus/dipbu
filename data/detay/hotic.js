@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (hotic): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["hotic"] = { at: "2026-12-16T01:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["hotic"] = { at: "2026-12-16T01:34", base: "", items: {
   "https://www.hotic.com.tr/siyah-kadin-deri-siyah-topuklu-bot-01boh294430a100-p-2202": {"d":"Deri siyah topuklu bot 01boh294430a10035 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/ekru-kadin-deri-ekru-omuz-cantasi-03cah290350a400-p-8195": {"d":"Deri ekru omuz çantası 03cah290350a400standart hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/lacivert-erkek-deri-lacivert-sirt-cantasi-04cah302490a680-p-8492": {"d":"Deri lacivert sırt çantası 04cah302490a680standart hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
