@@ -97,8 +97,8 @@ window.DIPBU_DRV = function (CFG) {
   function ctxScore(el) {
     var sc = 0, lab = false, ctx = false, off = false, p = el;
     for (var d = 0; p && p.nodeType === 1 && d < 8; d++, p = p.parentElement) {
-      var sig = (p.className && p.className.baseVal != null ? p.className.baseVal : String(p.className || "")) + " " + (p.id || "") + " " + (p.getAttribute("aria-label") || "") + " " + (p.getAttribute("data-testid") || "") + " " + (p.getAttribute("name") || "");
-      if (d < 3 && (p.disabled || p.getAttribute("aria-disabled") === "true" || OFF.test(sig))) off = true;
+      var sig = (p.className && p.className.baseVal != null ? p.className.baseVal : String(p.className || "")).split(/\s+/).filter(function (t) { return t.indexOf(":") < 0 && t.indexOf("[") < 0; }).join(" ") + " " + (p.id || "") + " " + (p.getAttribute("aria-label") || "") + " " + (p.getAttribute("data-testid") || "") + " " + (p.getAttribute("name") || "");
+      if (d < 3 && (p.disabled || p.getAttribute("aria-disabled") === "true" || OFF.test(sig) || /^(0|false)$/.test(p.getAttribute("data-instock") || p.getAttribute("data-in-stock") || p.getAttribute("data-stock") || ""))) off = true;
       if (!ctx && SZ_CTX.test(sig)) { ctx = true; sc += 5; }
       if (CARD.test(sig)) sc -= 10;
       var tg = p.tagName; if (tg === "HEADER" || tg === "FOOTER" || tg === "NAV" || tg === "TABLE") sc -= 10;
