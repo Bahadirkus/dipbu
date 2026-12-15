@@ -583,20 +583,27 @@
     const sira = Object.keys(say).sort((a2, b2) => say[b2] - say[a2]);
     const dip = {}; findsRaw().forEach(x => { dip[x.u] = x; });
     let istek = 0, hazir = 0, eksik = 0;
-    const rows = [], gor = new Set();
+    /* Önce yalnızca hangi parçaların hazır olduğu sayılır (ucuz). Liste ancak yeni bir parça
+       geldiyse yeniden kurulur: her çizimde 84 bin satırı baştan birleştirmek saniyelik
+       donmalara yol açıyordu. */
     for (const k of sira) for (const s2 of Object.keys(m)) {
       if (!BRANDS[s2] || !m[s2][k]) continue;
-      // Kategorinin bütün parçaları istenir (yalnızca ilki değil), yoksa büyük kategorilerin pahalı ucu hiç gelmez
       const toplam = katParca(s2, k);
       for (let i = 1; i <= toplam; i++) {
         if (katVar(s2, k, i)) { hazir++; continue; }
         eksik++;
         if (istek < butce && KS[katAd(s2, k, i)] !== "bad") { istek++; katLoad(katAd(s2, k, i)); }
       }
+    }
+    const dipSayi = Object.keys(dip).length;
+    if (KTUM.n === hazir && KTUM.dip === dipSayi && KTUM.rows.length) { KTUM.bekleyen = eksik; return KTUM.rows; }
+    const rows = [], gor = new Set();
+    for (const k of sira) for (const s2 of Object.keys(m)) {
+      if (!BRANDS[s2] || !m[s2][k]) continue;
       katRows(s2, k).forEach(x => { if (!gor.has(x.u)) { gor.add(x.u); rows.push(dip[x.u] || x); } });
     }
     Object.keys(dip).forEach(u => { if (!gor.has(u)) { gor.add(u); rows.push(dip[u]); } });
-    KTUM = { n: hazir, rows: KTUM.n === hazir ? KTUM.rows : rows, bekleyen: eksik };
+    KTUM = { n: hazir, dip: dipSayi, rows, bekleyen: eksik };
     return KTUM.rows;
   }
   const katTumBekliyor = () => KTUM.bekleyen > 0;
