@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T12:17:18.056Z",
+ "at": "2026-12-15T12:28:45.638Z",
  "stores": [
   {
    "store": "colins",
@@ -69,7 +69,7 @@
     "yeni": 8243
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "hatemoglu",
@@ -111,7 +111,7 @@
     "yeni": 21976
    },
    "kesik": {},
-   "secs": 3
+   "secs": 4
   },
   {
    "store": "ayakkabidunyasi",
