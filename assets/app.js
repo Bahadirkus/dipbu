@@ -714,15 +714,23 @@
     document.querySelectorAll('#app .pcard[data-s="' + s.replace(/"/g, "") + '"]').forEach(a => {
       const kutu = a.querySelector(".pimg"); if (!kutu || kutu.classList.contains("gal")) return;
       const x = (FINDS || []).find(y => y.u === a.dataset.pu) || Object.values(KBYID).find(y => y.u === a.dataset.pu);
-      if (!x) return;
+      if (!x || !IMG_OK[x.s]) return;                            // fotoğraf izni olmayan mağazada galeri de yok
       const D = detailOf(x); const ims = D && D.im && D.im.length > 1 ? D.im.slice(0, 5) : null; if (!ims) return;
-      const eski = kutu.querySelector("img");
-      if (eski && ims[0] !== eski.src) ims[0] = eski.src;        // yüklü olan ilk fotoğraf korunur, yeniden indirilmez
+      const eski = kutu.querySelector("img:not(.lg-img)");
       const gal = document.createElement("span"); gal.className = "cgal";
-      gal.innerHTML = ims.map((u, i) => '<img src="' + esc(u) + '" alt=""' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("");
+      /* Ekrandaki fotoğraf SİLİNMEZ, galerinin ilk karesine taşınır: silip yeniden oluşturmak
+         kısa bir boşluk bırakıyor ve arkadaki mağaza logosu görünüyordu. */
+      let kalan = ims;
+      if (eski) { const su = eski.getAttribute("src"); gal.appendChild(eski); kalan = ims.filter(u => u !== su).slice(0, 4); }
+      kalan.forEach(u => {
+        const im = document.createElement("img");
+        im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.alt = "";
+        im.onerror = () => { const i = [...gal.children].indexOf(im); im.remove(); const d = nok.querySelectorAll("i"); if (d[i]) d[i].remove(); };
+        im.src = u; gal.appendChild(im);
+      });
       const nok = document.createElement("span"); nok.className = "cdots";
-      nok.innerHTML = ims.map((u, i) => "<i" + (i ? "" : ' class="on"') + "></i>").join("");
-      if (eski) eski.remove();
+      nok.innerHTML = gal.children.length > 1 ? [...gal.children].map((u, i) => "<i" + (i ? "" : ' class="on"') + "></i>").join("") : "";
+      if (gal.children.length < 2) return;
       kutu.appendChild(gal); kutu.appendChild(nok); kutu.classList.add("gal");
       gal.addEventListener("scroll", () => {
         const n = Math.round(gal.scrollLeft / Math.max(1, gal.clientWidth));
@@ -731,7 +739,7 @@
     });
   }
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
-    const D = detailOf(x), ims = D && D.im && D.im.length > 1 ? D.im.slice(0, 5) : null;
+    const D = IMG_OK[x.s] ? detailOf(x) : null, ims = D && D.im && D.im.length > 1 ? D.im.slice(0, 5) : null;
     return '<a class="pcard" data-s="' + esc(x.s) + '" ' + findAttrs(x) + '><span class="pimg' + (ims ? " gal" : "") + '">' + logoOpen(x.s, " lg") + "</span>" +
       (ims
         ? '<span class="cgal">' + ims.map((u, i) => '<img src="' + esc(u) + '" alt=""' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("") + "</span>" +
