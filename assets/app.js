@@ -662,23 +662,29 @@
     try {
       const dip = dipMap(), D = window.DEALS || [];
       const dkOK = Z.dk === String(window.PRODUCTS_SEEN_AT || "") + "|" + D.length;   // dip sırası yalnızca aynı veriyle güvenilir
-      const rows = [], gO = {}; let ord = 0;
-      Object.keys(Z.m).sort().forEach(s2 => {
-        const o = Z.m[s2]; let bas = 0;
-        o.p.forEach(e => {
-          const p = e[0], part = e[1], n = e[2]; ord++;
-          if (BRANDS[s2] && PMAP[p]) for (let i = 0; i < n; i++) {
-            const a = o.r[bas + i];
-            if (dkOK && a[5] != null) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { rows.push(dx); continue; } }
+      /* Satırlar, süzgeçsiz "Tüm ürünler" listesiyle AYNI sırada dizilir: her mağazanın dosyaları
+         katKaynakSirasi sırasıyla, mağazalar dönüşümlü. Böylece süzgeç yalnızca ürün eler, sırayı
+         değiştirmez; ilk sayfanın ürünleri de çoğunlukla zaten inmiş dosyalardan çıkar. */
+      const gO = {}, kaynak = katKaynakSirasi(), magazalar = Object.keys(kaynak), dizi = {}; let ord = 0;
+      magazalar.forEach(s2 => {
+        const o = Z.m[s2], h = dizi[s2] = []; if (!o) return;
+        const yer = {}; let bas = 0; o.p.forEach(e => { yer[e[0] + "|" + e[1]] = [bas, e[2]]; bas += e[2]; });
+        kaynak[s2].forEach(pk => {
+          const p = pk[0], part = pk[1], y = yer[p + "|" + part]; ord++;
+          if (!y) return;
+          for (let i = 0; i < y[1]; i++) {
+            const a = o.r[y[0] + i];
+            if (dkOK && a[5] != null) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { h.push(dx); continue; } }
             const gk = a[2] || "", g = gO[gk] || (gO[gk] = gk.split("").map(c => KATG[c]).filter(Boolean));
             const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, _k: s2, _p: part, _i: i, _n: ord };
             x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
             if (x.sz.length) { const gr = szGroup(x); x.szt = x.sz.map(v => gr + ":" + v); }
-            rows.push(x);
+            h.push(x);
           }
-          bas += n;
         });
       });
+      const rows = [], ptr = {}; magazalar.forEach(s2 => { ptr[s2] = 0; });
+      for (let eklendi = 1; eklendi;) { eklendi = 0; for (const s2 of magazalar) if (ptr[s2] < dizi[s2].length) { rows.push(dizi[s2][ptr[s2]++]); eklendi++; } }
       SUZ = rows;
     } catch (e) { SUZ = false; return false; }
     return SUZ;
@@ -887,8 +893,15 @@
         const im = document.createElement("img");
         im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.alt = "";
         im.onerror = () => { const i = [...gal.children].indexOf(im); im.remove(); const d = nok.querySelectorAll("i"); if (d[i]) d[i].remove(); };
-        im.src = kucukGorsel(u); gal.appendChild(im);
+        im.dataset.src = kucukGorsel(u); gal.appendChild(im);
       });
+      /* Galerinin diğer fotoğrafları kart ekrana gelince DEĞİL, kullanıcı o karta dokununca (ya da fareyle
+         üstüne gelince) indirilir. Eskiden görünen her kart 5 fotoğraf indiriyordu (tarayıcı yandaki
+         fotoğrafları "yakın" sayıyor); yavaş bağlantıda listenin ve verinin önünü kesen buydu. */
+      const yukle = () => { gal.querySelectorAll("img[data-src]").forEach(im => { im.src = im.dataset.src; im.removeAttribute("data-src"); }); };
+      gal.addEventListener("touchstart", yukle, { passive: true, once: true });
+      gal.addEventListener("pointerenter", yukle, { once: true });
+      gal.addEventListener("scroll", yukle, { passive: true, once: true });
       const nok = document.createElement("span"); nok.className = "cdots";
       nok.innerHTML = gal.children.length > 1 ? [...gal.children].map((u, i) => "<i" + (i ? "" : ' class="on"') + "></i>").join("") : "";
       if (gal.children.length < 2) return;
@@ -1184,7 +1197,7 @@
     }
     const total = (FCTX.src ? FCTX.src() : findsRaw()).filter(inCtx).length;
     let l = fApply(F);
-    if (!F.s && !FCTX.sabit) l = recoSakli(l, F);
+    if (!F.s && !FCTX.sabit && !FCTX.dizin) l = recoSakli(l, F);   // katalog listeleri sabit sırayla gelir (süzgeçli olanı da)
     if (F.s === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
     if (F.s === "pahali") l = l.slice().sort((a, b) => b.eff - a.eff || b.pct - a.pct);
     if (F.s === "indirim") l = l.slice().sort((a, b) => b.pct - a.pct || a.eff - b.eff);
