@@ -505,7 +505,10 @@
   /* ===== Mağaza kataloğu =====
      Dipbu sekmesi yalnızca ölçümle doğrulanmış dip fiyatları gösterir. Mağazanın stoktaki BÜTÜN ürünleri
      data/katalog/<mağaza>-<kategori>.js dosyalarındadır; bu dosyalar yalnızca gerektiğinde yüklenir
-     (mağaza sayfasındaki "Tüm ürünler", kategori sayfası ve sepette eşiğe ulaşmak için ürün eklerken). */
+     (mağaza sayfasındaki "Tüm ürünler", kategori sayfası ve sepette eşiğe ulaşmak için ürün eklerken).
+     Büyük kategoriler parçalara bölünmüştür (-2, -3 …) ve parçalar ucuzdan pahalıya sıralıdır: ilk parça
+     o kategorinin en ucuz ürünleridir. Telefon yalnızca gösterilen kadarını indirir; "daha fazla göster",
+     süzgeç ya da ucuzdan başka bir sıralama gerektiğinde kalan parçalar yüklenir. Hiçbir ürün listeden düşmez. */
   const KS = {}, KBYID = {};
   let katSnap = load("ir-katsnap", {});   // sepete eklenen katalog ürünlerinin küçük kopyası (dosya yüklü olmasa da sepet çalışsın)
   const katKey = () => String(window.PRODUCTS_SEEN_AT || "").replace(/\D/g, "") || "1";
@@ -522,23 +525,48 @@
   }
   // Bir kategorinin bütün mağazalardaki ürünleri: dip fiyatlı olanlar Dipbu listesindeki kaydıyla (ölçümleriyle) gelir
   let KCAT = { k: "", n: -1, rows: [] };
-  function katCatRows(k) {
+  function katCatRows(k, hepsi) {
     const ms = Object.keys(katIndex().m || {}).filter(s2 => BRANDS[s2] && (katIndex().m[s2] || {})[k]);
-    let hazir = 0; ms.forEach(s2 => { if (katLoad(s2 + "-" + k)) hazir++; });
-    if (KCAT.k === k && KCAT.n === hazir) return KCAT.rows;
+    let hazir = 0; ms.forEach(s2 => { if (katNeed(s2, k, hepsi ? 0 : 1)) hazir++; });
+    const anahtar = k + (hepsi ? "+" : "");
+    if (KCAT.k === anahtar && KCAT.n === hazir) return KCAT.rows;
     const dip = {}; findsRaw().forEach(x => { if (x.p === k) dip[x.u] = x; });
     const rows = [], gor = new Set();
     ms.forEach(s2 => katRows(s2, k).forEach(x => { if (gor.has(x.u)) return; gor.add(x.u); rows.push(dip[x.u] || x); }));
     Object.keys(dip).forEach(u => { if (!gor.has(u)) rows.push(dip[u]); });
-    KCAT = { k, n: hazir, rows, bekleyen: ms.length - hazir - ms.filter(s2 => KS[s2 + "-" + k] === "bad").length };
+    KCAT = { k: anahtar, n: hazir, rows, bekleyen: ms.length - hazir - ms.filter(s2 => KS[s2 + "-" + k] === "bad").length };
     return rows;
   }
-  const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, at: {} }; };
+  const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, k: {}, at: {} }; };
+  const katParca = (s2, p) => ((katIndex().k || {})[s2] || {})[p] || 1;            // kategori kaç parçaya bölünmüş
+  const katAd = (s2, p, i) => s2 + "-" + p + (i > 1 ? "-" + i : "");               // dosya adı
+  const katVar = (s2, p, i) => (window.KATALOG || {})[s2 + "|" + p + (i > 1 ? "|" + i : "")];
+  /* Gereken parçaları sırayla yükler. n = en az kaç ürün gerektiği (0 = hepsi).
+     Döner: istenen kadarı hazırsa true. Bir çağrıda yalnızca bir parça istenir; yüklenince sayfa kendini tazeler. */
+  function katNeed(s2, p, n) {
+    const toplam = katParca(s2, p);
+    let kac = 0;
+    for (let i = 1; i <= toplam; i++) {
+      const d = katVar(s2, p, i);
+      if (!d) return katLoad(katAd(s2, p, i)) ? katNeed(s2, p, n) : false;
+      kac += d.r.length;
+      if (n && kac >= n) return true;
+    }
+    return true;
+  }
+  // Bu kategorinin bütün parçaları yüklü mü (süzgeç ve sıralama tam listede doğru çalışsın diye)
+  const katTam = (s2, p) => { for (let i = 1; i <= katParca(s2, p); i++) if (!katVar(s2, p, i)) return false; return true; };
+  const katYukleniyor = (s2, p) => { for (let i = 1; i <= katParca(s2, p); i++) { const ad = katAd(s2, p, i); if (!katVar(s2, p, i)) return KS[ad] !== "bad"; } return false; };
   const katCats = s2 => Object.entries((katIndex().m || {})[s2] || {}).filter(x => PMAP[x[0]]).sort((a, b) => b[1] - a[1]);
   const katTotal = s2 => katCats(s2).reduce((n, x) => n + x[1], 0);
   const KATG = { k: "kadin", e: "erkek", c: "cocuk" };
+  // Yüklü parçaların ürünleri (ucuzdan pahalıya sıralı); eksik parçanın yerinde durulur, atlanmaz
   function katRows(s2, p) {
-    const d = (window.KATALOG || {})[s2 + "|" + p]; if (!d) return [];
+    const h = [];
+    for (let i = 1; i <= katParca(s2, p); i++) { const d = katVar(s2, p, i); if (!d) break; h.push(katPart(s2, p, d)); }
+    return h.length === 1 ? h[0] : [].concat.apply([], h);
+  }
+  function katPart(s2, p, d) {
     if (!d._x) d._x = d.r.map(a => {
       const u = d.ub + a[3];
       const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], old: a[2] || a[1], p,
@@ -560,8 +588,8 @@
     save("ir-katsnap", katSnap);
   }
   // Kopyası duran ürünün GÜNCEL hâli: katalog dosyası yüklenir, ürün hâlâ oradaysa canlı kayıt döner (kopyadaki fiyat gösterilmez)
-  function katCanli(u) { const v = katSnap[u]; if (!v || !v.p || !BRANDS[v.s]) return null; if (!katLoad(v.s + "-" + v.p)) return null; katRows(v.s, v.p); return KBYID[pidOf(u)] || null; }
-  const katBekliyor = u => { const v = katSnap[u]; return !!v && !!v.p && KS[v.s + "-" + v.p] !== "ok" && KS[v.s + "-" + v.p] !== "bad"; };
+  function katCanli(u) { const v = katSnap[u]; if (!v || !v.p || !BRANDS[v.s]) return null; if (!katNeed(v.s, v.p, 0)) return null; katRows(v.s, v.p); return KBYID[pidOf(u)] || null; }
+  const katBekliyor = u => { const v = katSnap[u]; return !!v && !!v.p && katYukleniyor(v.s, v.p); };
   const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0; x.id = pidOf(u); return x; };
 
   /* Fiyat takibi kutusu: yalnızca Dipbu'nun kendi ölçümleri yazılır, mağazanın iddiası değil. */
@@ -618,6 +646,8 @@
   const fList = v => Array.isArray(v) ? v.slice() : (v ? String(v).split(FSEP).filter(Boolean) : []);
   // Ürün listesinin bağlamı: tüm ürünler (/dipbu), tek mağaza (/marka/x) ya da tek kategori (/urun/x). Süzgeçler hepsinde aynı çalışır.
   let FCTX = { base: "#/dipbu", store: "", cat: "", br: "" };
+  // Kategori sayfasında süzgeç/arama/sıralama varken katalogun bütün parçaları gerekir (eksik listede süzgeç yanıltır)
+  let KFULL = false;
   // Ürün markasının adresteki adı (Nike → nike, Levi's → levis); tools/build-pages.js içindeki bslug ile aynı olmalı
   const bslug = s => norm(s).replace(/&/g, " ve ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const inCtx = x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.cat || x.p === FCTX.cat) && (!FCTX.br || bslug(x.b) === FCTX.br);
@@ -766,7 +796,9 @@
     const c = document.getElementById("fs-apply"), n = fApply(FD).length; c.textContent = fCta(FD); c.disabled = !n;
   }
   function findsView(params) {
-    const F = fNorm(params), total = (FCTX.src ? FCTX.src() : findsRaw()).filter(inCtx).length;
+    const F = fNorm(params);
+    KFULL = !!(F.q || F.s || F.b.length || F.m.length || F.i || F.f || F.d || F.z || F.y.length);
+    const total = (FCTX.src ? FCTX.src() : findsRaw()).filter(inCtx).length;
     let l = fApply(F);
     if (!F.s) l = reco(l);
     if (F.s === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
@@ -1557,13 +1589,13 @@
     const dipMod = params.dip === "1", varKat = Object.values(katIndex().m || {}).some(o => o[k]);
     const tum = !dipMod && (varKat || !window.KATINDEX);
     FCTX = { base: "#/urun/" + k, store: "", cat: k, keep: dipMod ? "dip=1" : "" };
-    if (tum) FCTX.src = () => katCatRows(k);
+    if (tum) FCTX.src = () => katCatRows(k, KFULL);
     const L = listing(params, p.name + " içinde ara: 1000 TL altı, L beden");
     const camps = specificFor(k).sort(byEnd);
     const nDip = findsRaw().filter(x => x.p === k).length;
     const seg = '<div class="seg" role="tablist" aria-label="' + esc(p.name) + '"><a class="seg-b' + (dipMod ? "" : " on") + '" role="tab" aria-selected="' + !dipMod + '" href="#/urun/' + k + '">Tüm ürünler</a>' +
       '<a class="seg-b' + (dipMod ? " on" : "") + '" role="tab" aria-selected="' + dipMod + '" href="#/urun/' + k + '?dip=1">Dip fiyatlar' + (nDip ? ' <span class="n">' + nDip.toLocaleString("tr-TR") + "</span>" : "") + "</a></div>";
-    const bekle = tum && (!window.KATINDEX ? KS.index !== "bad" : KCAT.k === k && KCAT.bekleyen > 0);
+    const bekle = tum && (!window.KATINDEX ? KS.index !== "bad" : (KCAT.k === k || KCAT.k === k + "+") && KCAT.bekleyen > 0);
     return { tab: "kategoriler", html: appbarBack(p.name, "#/kategoriler") + seg +
       (L.v.total ? L.html : '<p class="count" style="padding-top:18px">' + (bekle ? "Ürünler yükleniyor…" : dipMod ? "Bu kategoride şu an dip fiyatlı ürün yok." : "Bu kategoride şu an ürün yok.") + "</p>") +
       (bekle && L.v.total ? '<p class="count">Diğer mağazaların ürünleri yükleniyor…</p>' : "") +
@@ -1621,17 +1653,24 @@
     const sort = KSORT.some(x => x[0] === params.ks) ? params.ks : "ucuz";
     const bag = (over) => { const o = Object.assign({ tum: "1", u: kat, ks: sort }, over); return "#/marka/" + k + "?" + Object.keys(o).filter(x => o[x]).map(x => x + "=" + encodeURIComponent(o[x])).join("&"); };
     const chips = '<div class="fbar wrap">' + cats.map(c => '<a class="chip' + (c[0] === kat ? " on" : "") + '" href="' + bag({ u: c[0], n: 0 }) + '">' + esc(PMAP[c[0]].name) + ' <span class="n">' + c[1].toLocaleString("tr-TR") + "</span></a>").join("") + "</div>";
-    if (!katLoad(k + "-" + kat)) return chips + '<p class="count">' + (KS[k + "-" + kat] === "bad" ? esc(PMAP[kat].name) + " ürünleri şu an açılamadı." : esc(PMAP[kat].name) + " ürünleri yükleniyor…") + "</p>";
+    const n = Math.max(60, parseInt(params.n, 10) || 60);
+    /* Ucuzdan sıralamada dosyalar zaten ucuzdan pahalıya yazıldığı için yalnızca gösterilecek kadarı indirilir.
+       Başka sıralamada (en pahalı / en yüksek indirim) doğru sonuç için kategorinin bütün parçaları gerekir.
+       Cinsiyet süzgeci satırları eleyeceği için biraz fazlası istenir. */
+    const toplam = ((katIndex().m || {})[k] || {})[kat] || 0;
+    if (!katNeed(k, kat, sort === "ucuz" ? Math.min(toplam, n * 3) : 0))
+      return chips + '<p class="count">' + (KS[katAd(k, kat, 1)] === "bad" ? esc(PMAP[kat].name) + " ürünleri şu an açılamadı." : esc(PMAP[kat].name) + " ürünleri yükleniyor…") +
+        (katParca(k, kat) > 1 ? " (" + toplam.toLocaleString("tr-TR") + " ürün)" : "") + "</p>";
     let rows = katRows(k, kat).filter(x => !x.g.length || genOK({ gen: x.g }));
     if (sort === "ucuz") rows = rows.slice().sort((a, b2) => a.now - b2.now);
     if (sort === "pahali") rows = rows.slice().sort((a, b2) => b2.now - a.now);
     if (sort === "indirim") rows = rows.slice().sort((a, b2) => b2.pct - a.pct || a.now - b2.now);
-    const n = Math.max(60, parseInt(params.n, 10) || 60), show = rows.slice(0, n);
+    const show = rows.slice(0, n);
     return chips +
       '<div class="fbar"><label class="chip-select"><span class="sr">Sırala</span><select data-ksort data-k="' + esc(k) + '">' + KSORT.map(x => '<option value="' + x[0] + '"' + (sort === x[0] ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select></label>" +
-        '<span class="count">' + rows.length.toLocaleString("tr-TR") + " ürün</span></div>" +
+        '<span class="count">' + (katTam(k, kat) ? rows.length.toLocaleString("tr-TR") + " ürün" : toplam.toLocaleString("tr-TR") + " ürün") + "</span></div>" +
       (show.length ? '<div class="pgrid">' + show.map(x => findCard(x)).join("") + "</div>" : '<p class="count">Seçili filtrede ürün yok.</p>') +
-      (rows.length > show.length ? '<div class="more-wrap"><a class="btn block" href="' + bag({ n: n + 60 }) + '">Daha fazla göster</a></div>' : "") +
+      (rows.length > show.length || !katTam(k, kat) ? '<div class="more-wrap"><a class="btn block" href="' + bag({ n: n + 60 }) + '">Daha fazla göster</a></div>' : "") +
       '<p class="note">Bu liste mağazanın stoktaki ürünleridir; indirimli olmayanlar da vardır. Fiyatlar ' + esc(seenText(k) || "son okumada") + ' alınmıştır. Dipbu sekmesinde yalnızca ölçümle doğrulanmış dip fiyatlar listelenir.</p>';
   }
   function scrBrand(k, params) {

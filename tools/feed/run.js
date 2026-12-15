@@ -12,7 +12,9 @@ const ROOT = path.join(__dirname, "..", "..");
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
 const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150;
 // Katalog: mağazanın stoktaki tüm ürünleri (kategori sayfaları, mağaza sayfası ve sepete ek ürün için)
-const CAP_KATALOG = +(process.env.CAP_KATALOG || 0), CAP_KATALOG_CAT = +(process.env.CAP_KATALOG_CAT || 1500);   // 0 = mağaza başına sınır yok
+// Katalogda sınır yok: mağazanın stoktaki bütün ürünleri yazılır. Dosyaları build-catalog.js parçalara böler,
+// site de yalnızca gösterdiği parçayı indirir. (0 = sınırsız; sınır koyulursa kaç ürünün elendiği günlüğe yazılır.)
+const CAP_KATALOG = +(process.env.CAP_KATALOG || 0), CAP_KATALOG_CAT = +(process.env.CAP_KATALOG_CAT || 0);
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };
 require(path.join(ROOT, "tools", "collect.js"));
 const catOf = global.window.__dipbuCat;
@@ -135,7 +137,7 @@ async function readStore(cfg) {
   const kPer = {}, kat = [], kKesik = {};
   rows.slice().sort((a, z) => (magPct(z) - magPct(a)) || a.now - z.now)
     .forEach(r => {
-      if ((!CAP_KATALOG || kat.length < CAP_KATALOG) && (kPer[r.p] = (kPer[r.p] || 0) + 1) <= CAP_KATALOG_CAT) kat.push(r);
+      if ((!CAP_KATALOG || kat.length < CAP_KATALOG) && (!CAP_KATALOG_CAT || (kPer[r.p] = (kPer[r.p] || 0) + 1) <= CAP_KATALOG_CAT)) kat.push(r);
       else kKesik[r.p] = (kKesik[r.p] || 0) + 1;   // sınıra takılıp listeye girmeyen ürünler (kaç tane olduğunu bilelim diye)
     });
   return { items, groups: groups.size, rows: out, katalog: kat, kesik: kKesik, prices, sayac };

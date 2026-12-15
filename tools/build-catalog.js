@@ -2,7 +2,10 @@
 /* Dipbu katalog üretici
    Mağazaların stoktaki BÜTÜN ürünlerini (indirimli olsun olmasın) kategori kategori dosyalara yazar:
        node tools/build-catalog.js <ham-klasör>
-   Çıktı: data/katalog/<mağaza>-<kategori>.js  +  data/katalog/index.js (hangi mağazada hangi kategoride kaç ürün var)
+   Çıktı: data/katalog/<mağaza>-<kategori>.js (+ büyük kategorilerde -2, -3 … parçaları)
+          data/katalog/index.js (hangi mağazada hangi kategoride kaç ürün var ve kaç parçaya bölündüğü)
+   Parçalar ucuzdan pahalıya sıralıdır: ilk parça o kategorinin en ucuz PARCA ürünüdür. Site "daha fazla göster"
+   denince ya da sıralama/süzgeç gerektirince sonraki parçaları yükler; böylece hiçbir ürün listeden düşmez.
    Site bu dosyaları yalnızca gerektiğinde (mağaza sayfası, kategori sayfası, sepete ek ürün) yükler.
    Dipbu sekmesi bu dosyaları kullanmaz: orada yalnızca ölçümle doğrulanmış dip fiyatlar vardır. */
 "use strict";
@@ -31,7 +34,8 @@ const GK = { kadin: "k", erkek: "e", cocuk: "c" };
 const ortakBas = (list) => { if (list.length < 2) return ""; let b = list[0]; list.forEach(u => { while (b && !u.startsWith(b)) b = b.slice(0, -1); }); return b.slice(0, b.lastIndexOf("/") + 1); };
 
 fs.mkdirSync(DIR, { recursive: true });
-const index = {}, zaman = {};
+const PARCA = +(process.env.KATALOG_PARCA || 1500);   // bir dosyadaki en çok ürün
+const index = {}, parca = {}, zaman = {};
 let toplam = 0, dosya = 0, bayt = 0;
 
 fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
@@ -50,22 +54,27 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
   });
   zaman[s] = ist(d.at);
   Object.entries(kat).forEach(([p, rows]) => {
-    // Sıra ürün adresine göre sabittir: fiyatlar değiştiğinde dosyanın yalnızca değişen satırları değişir (depo şişmesin).
-    // Kullanıcıya gösterilen sıralamayı site kendisi yapar.
-    rows.sort((a, b) => a.u < b.u ? -1 : a.u > b.u ? 1 : 0);
-    // Yer kazanmak için ortak adres başları bir kez yazılır
-    const ub = ortakBas(rows.map(x => x.u)), ib = ortakBas(rows.filter(x => x.img).map(x => x.img));
-    const ab = ortakBas(rows.filter(x => x.aff).map(x => x.aff));
-    const dizi = rows.map(x => [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : ""]);
-    const out = "/* Dipbu katalog: " + s + " · " + p + " · " + rows.length + " ürün · tools/build-catalog.js yazar, elle düzenlenmez.\n" +
-      "   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı] */\n" +
-      "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(s + "|" + p) + "] = {" +
-      "ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",at:" + JSON.stringify(zaman[s]) + ",r:[\n" +
-      dizi.map(x => JSON.stringify(x)).join(",\n") + "\n]};\n";   // satır başına bir ürün: fiyat değişince dosyanın yalnızca o satırı değişir
-    const fn = path.join(DIR, s + "-" + p + ".js");
-    fs.writeFileSync(fn, out);
+    // Önce ucuzdan pahalıya: parçalara bölününce ilk parça o kategorinin en ucuz ürünleri olur.
+    // Aynı fiyattakiler adrese göre sıralanır; böylece fiyatlar değişmediği sürece dosya aynı kalır (depo şişmesin).
+    rows.sort((a, b) => a.now - b.now || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0));
+    const n = Math.max(1, Math.ceil(rows.length / PARCA));
+    for (let i = 1; i <= n; i++) {
+      const bolum = rows.slice((i - 1) * PARCA, i * PARCA);
+      // Yer kazanmak için ortak adres başları bir kez yazılır
+      const ub = ortakBas(bolum.map(x => x.u)), ib = ortakBas(bolum.filter(x => x.img).map(x => x.img));
+      const ab = ortakBas(bolum.filter(x => x.aff).map(x => x.aff));
+      const dizi = bolum.map(x => [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : ""]);
+      const out = "/* Dipbu katalog: " + s + " · " + p + " · " + i + ". parça (" + n + " parçanın) · " + bolum.length + " ürün · tools/build-catalog.js yazar, elle düzenlenmez.\n" +
+        "   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı] */\n" +
+        "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(s + "|" + p + (i > 1 ? "|" + i : "")) + "] = {" +
+        "ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",at:" + JSON.stringify(zaman[s]) + ",r:[\n" +
+        dizi.map(x => JSON.stringify(x)).join(",\n") + "\n]};\n";   // satır başına bir ürün: fiyat değişince dosyanın yalnızca o satırı değişir
+      fs.writeFileSync(path.join(DIR, s + "-" + p + (i > 1 ? "-" + i : "") + ".js"), out);
+      dosya++; bayt += out.length;
+    }
     (index[s] = index[s] || {})[p] = rows.length;
-    toplam += rows.length; dosya++; bayt += out.length;
+    if (n > 1) (parca[s] = parca[s] || {})[p] = n;
+    toplam += rows.length;
   });
 });
 
@@ -73,9 +82,9 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
 const mevcut = {};
 try { global.window.KATINDEX = undefined; require(path.join(DIR, "index.js")); mevcut.eski = global.window.KATINDEX; } catch (e) {}
 const eski = (mevcut.eski || {}).m || {};
-Object.keys(eski).forEach(s => { if (!index[s] && fs.existsSync(path.join(DIR, s + "-" + Object.keys(eski[s])[0] + ".js"))) { index[s] = eski[s]; zaman[s] = (mevcut.eski.at || {})[s] || ""; } });
+Object.keys(eski).forEach(s => { if (!index[s] && fs.existsSync(path.join(DIR, s + "-" + Object.keys(eski[s])[0] + ".js"))) { index[s] = eski[s]; parca[s] = (mevcut.eski.k || {})[s]; if (!parca[s]) delete parca[s]; zaman[s] = (mevcut.eski.at || {})[s] || ""; } });
 
 fs.writeFileSync(path.join(DIR, "index.js"),
   "/* Dipbu katalog dizini: hangi mağazada hangi kategoride kaç ürün var (dosyalar istendiğinde yüklenir) */\n" +
-  "window.KATINDEX = " + JSON.stringify({ m: index, at: zaman }) + ";\n");
+  "window.KATINDEX = " + JSON.stringify({ m: index, k: parca, at: zaman }) + ";\n");
 console.log("katalog: " + dosya + " dosya, " + toplam.toLocaleString("tr-TR") + " ürün, " + Math.round(bayt / 1024) + " KB");
