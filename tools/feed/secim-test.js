@@ -9,6 +9,8 @@ const T=[
  ["40 gün önce düşmüş, sabit", {now:700,old:1000,r30:700,onc:1000,dd:40,tk:60,sz:["M"]}, false],
  ["mağaza %50 diyor ama fiyat hiç düşmedi", {now:1000,old:2000,r30:1000,tk:20,sz:["M"]}, false],
  ["mağaza %50, ölçümümüz yok", {now:1000,old:2000,sz:["M"]}, true],
+ ["mağaza %50, ölçüm 3 günlük ve düşüş yok", {now:1000,old:2000,r30:1000,tk:3,sz:["M"]}, true],
+ ["mağaza %50, ölçüm 9 günlük ve düşüş yok", {now:1000,old:2000,r30:1000,tk:9,sz:["M"]}, false],
  ["mağaza %20, ölçümümüz yok", {now:1600,old:2000,sz:["M"]}, false],
  ["bugün gün içinde düştü", {now:800,old:1000,onc:1000,dd:0,tk:0,sz:["M"]}, true],
  ["fiyat yükselmiş", {now:1200,old:1500,r30:1000,onc:900,dd:5,tk:9,zam:true,sz:["M"]}, false],

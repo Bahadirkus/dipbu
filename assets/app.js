@@ -447,7 +447,7 @@
         o.pct = o.ref > o.eff ? Math.round((1 - o.eff / o.ref) * 100) : 0;
         /* Dipbu onayı: fiyatın düştüğünü kendi ölçümümüzde gördük — ister son 30 günün en düşüğünün altına insin,
            ister gün içinde düşsün. Miktarı önemli değil: 1 TL de olsa gerçek düşüştür. Büyüklüğü yüzdede yazar. */
-        o.ger = (x.r30 > 0 && o.eff < x.r30) || (x.onc > o.eff && x.dd >= 0 && x.dd <= 30);
+        o.ger = (x.r30 > 0 && x.tk >= 1 && o.eff < x.r30) || (x.onc > o.eff && x.dd >= 0 && x.dd <= 30);
         o.dipmi = x.dip > 0 && x.tk >= 14 && o.eff <= x.dip;      // ölçtüğümüz en düşük fiyat
         if (o.sz) { const gr = szGroup(o); o.szt = o.sz.map(v => gr + ":" + v); }
         o.id = pidOf(x.u);

@@ -116,7 +116,10 @@ async function readStore(cfg) {
   /* Ölçülmüş düşüş: ya fiyat bizim ölçtüğümüz son 30 günün en düşüğünün altında, ya da düşüşü son 30 gün içinde
      kendi kaydımızda gördük ve fiyat o günden beri yükselmedi (3 gün önce düşüp sabit duran ürün de indirimlidir). */
   const olculen = r => (r.r30 > 0 && r.now < r.r30) || (r.onc > r.now && r.dd >= 0 && r.dd <= 30);
-  const olcumVar = r => r.r30 > 0 || r.onc > 0;
+  /* Hangi ürünü ölçümümüzle yargılayabiliriz: düşüşü gördüysek (onc) ya da en az 7 gündür ölçüyorsak.
+     Ölçüm daha yeniyken "fiyat düşmedi" demek haksızlık olur — indirim biz ölçmeye başlamadan önce başlamış olabilir;
+     o ürünler mağazanın kendi indirimiyle aday kalır ama "Dipbu onaylı" sayılmaz. */
+  const olcumVar = r => (r.r30 > 0 && r.tk >= 7) || r.onc > 0;
   const secilir = r => olcumVar(r) ? olculen(r) : magPct(r) >= 0.3;
   const puan = r => {
     /* Kıyas fiyatı = savunabildiğimiz en yüksek referans: önce düşüşten önceki kendi ölçümümüz (onc),
