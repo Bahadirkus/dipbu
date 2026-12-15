@@ -4,17 +4,17 @@
 "use strict";
 const imza = x => x.etag || x.lm || "";
 function ayniMi(yeni, eski, zorla) {
-  const okunan = yeni.filter(x => x.ok);
+  const okunan = yeni.filter(x => !x.error && x.items > 0);
   const a = okunan.map(x => x.store + "=" + imza(x)).join(" ");
-  const b = eski.filter(x => x.ok).map(x => x.store + "=" + imza(x)).join(" ");
+  const b = eski.filter(x => !x.error && x.items > 0).map(x => x.store + "=" + imza(x)).join(" ");
   const kimlikTam = okunan.length > 0 && okunan.every(x => imza(x));
   return !zorla && kimlikTam && a === b;
 }
-const A = [{ store: "koton", ok: true, etag: "x1" }, { store: "gap", ok: true, etag: "y1" }];
-const B = [{ store: "koton", ok: true, etag: "x2" }, { store: "gap", ok: true, etag: "y1" }];
-const C = [{ store: "koton", ok: true, etag: "" }, { store: "gap", ok: true, etag: "" }];
-const L = [{ store: "koton", ok: true, etag: "", lm: "Tue, 15 Dec 2026 09:06" }, { store: "gap", ok: true, etag: "", lm: "Tue, 15 Dec 2026 09:17" }];
-const D = [{ store: "koton", ok: true, etag: "x1" }, { store: "gap", ok: false, etag: "" }];
+const A = [{ store: "koton", ok: true, items: 100, etag: "x1" }, { store: "gap", ok: true, items: 100, etag: "y1" }];
+const B = [{ store: "koton", ok: true, items: 100, etag: "x2" }, { store: "gap", ok: true, items: 100, etag: "y1" }];
+const C = [{ store: "koton", ok: true, items: 100, etag: "" }, { store: "gap", ok: true, items: 100, etag: "" }];
+const L = [{ store: "koton", ok: true, items: 100, etag: "", lm: "Tue, 15 Dec 2026 09:06" }, { store: "gap", ok: true, items: 100, etag: "", lm: "Tue, 15 Dec 2026 09:17" }];
+const D = [{ store: "koton", ok: true, items: 100, etag: "x1" }, { store: "gap", ok: false, items: 0, etag: "", error: "HTTP 503" }];
 const testler = [
   ["hiçbir feed yenilenmemiş: atlanır", ayniMi(A, A, 0), true],
   ["bir feed yenilenmiş: çalışır", ayniMi(B, A, 0), false],
@@ -23,6 +23,9 @@ const testler = [
   ["ETag yok ama Last-Modified var: atlanır", ayniMi(L, L, 0), true],
   ["hiçbir feed okunamadı: çalışır", ayniMi([], A, 0), false],
   ["okunamayan feed karşılaştırmayı bozmaz", ayniMi(D, D, 0), true],
+  ["listeye ürün vermeyen mağazanın feed'i yenilendi: çalışır", ayniMi(
+    [{ store: "koton", ok: false, items: 23008, etag: "k2" }, { store: "gap", ok: true, items: 100, etag: "y1" }],
+    [{ store: "koton", ok: false, items: 23008, etag: "k1" }, { store: "gap", ok: true, items: 100, etag: "y1" }], 0), false],
 ];
 let hata = 0;
 for (const [ad, sonuc, beklenen] of testler) {

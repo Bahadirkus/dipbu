@@ -256,9 +256,11 @@ function hYaz(file, H, day) {
      bir öncekiyle birebir aynıdır: ağır adımlar (geçmiş ve katalog dalına zorla gönderim) boşuna çalışmasın diye
      işaret dosyası bırakılır. ZORLA=1 ile (elle tetiklenen çalışmalarda) bu kontrol atlanır. */
   const imza = x => x.etag || x.lm || "";
-  const okunan = report.stores.filter(x => x.ok);
+  /* Listeye ürün vermeyen mağaza da (koton, saatsaat gibi) katalogda duruyor: feed'i okunabilen HER mağaza sayılır,
+     yoksa yalnızca onun feed'i yenilendiğinde yayın yanlışlıkla atlanırdı. */
+  const okunan = report.stores.filter(x => !x.error && x.items > 0);
   const yeniEtag = okunan.map(x => x.store + "=" + imza(x)).join(" ");
-  const eskiEtag = (ONCEKI.stores || []).filter(x => x.ok).map(x => x.store + "=" + imza(x)).join(" ");
+  const eskiEtag = (ONCEKI.stores || []).filter(x => !x.error && x.items > 0).map(x => x.store + "=" + imza(x)).join(" ");
   const kimlikTam = okunan.length > 0 && okunan.every(x => imza(x));   // tek bir feed bile kimliksizse karşılaştırma yapılmaz
   const ayni = !process.env.ZORLA && kimlikTam && yeniEtag === eskiEtag;
   report.feedDegisti = !ayni;
