@@ -2144,7 +2144,7 @@
       if (!liste.length) return "";
       return '<section class="fsec"><h3>' + baslik + "</h3><div class=\"fopts\">" + liste.map(v => {
         const t = g + ":" + v, on = (T[g] || []).includes(t);
-        return '<button class="fopt sq' + (on ? " on" : "") + '" data-kz="' + esc(t) + '" aria-pressed="' + on + '">' + esc(v) + "</button>";
+        return '<button class="fo sq' + (on ? " on" : "") + '" data-kz="' + esc(t) + '" aria-pressed="' + on + '">' + esc(v) + "</button>";
       }).join("") + "</div></section>";
     };
     const cocuk = T.k === "cocuk";

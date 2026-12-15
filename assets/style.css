@@ -894,9 +894,10 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 /* Rozet sütunu: onay rozeti ve stok uyarısı alt alta, asla üst üste değil */
 .yukleniyor{color:var(--muted);font-size:13px}
 .chip.off{opacity:.45;cursor:default;pointer-events:none}
-.pbadges{position:absolute;left:8px;bottom:8px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:calc(100% - 64px)}
+/* Rozetler sağ üstte: sol üst indirim yüzdesinin, sağ alt beğeni düğmesinin yeri. Tek sütun, alt alta. */
+.pbadges{position:absolute;right:8px;top:8px;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:calc(100% - 76px)}
 .pbadges .pver,.pbadges .plow{position:static;left:auto;bottom:auto;max-width:100%}
-.dk-im .pbadges{left:14px;bottom:12px}
+.dk-im .pbadges{right:14px;top:14px}
 .pver{position:absolute;left:8px;bottom:8px;z-index:1;padding:5px 8px 4px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-family:var(--display);font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
 .pver.dip{background:var(--ok);color:#fff}
 .it-track{margin:18px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--fog)}
