@@ -1,0 +1,27 @@
+name: Feed tanı (elle)
+# Bir mağazanın feed'inde hangi alanlar var ve indirim oranları nasıl dağılıyor: sadece elle çalıştırılır.
+# Feed adresi gizli değişkenden okunur, log'a yazılmaz.
+on:
+  workflow_dispatch:
+    inputs:
+      magazalar:
+        description: "Mağaza adları (boşlukla ayrılmış), örn: colins saatsaat ayakkabidunyasi"
+        required: true
+        default: "colins saatsaat ayakkabidunyasi gap"
+      limit:
+        description: "Her feed'den incelenecek satır sayısı"
+        required: false
+        default: "4000"
+jobs:
+  tani:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Feed alanlarını incele
+        env:
+          FEED_BASE: ${{ secrets.FEED_BASE }}
+          LIMIT: ${{ inputs.limit }}
+        run: node tools/feed/alanlar.js ${{ inputs.magazalar }}
