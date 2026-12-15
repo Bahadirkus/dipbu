@@ -46,20 +46,21 @@ window.DIPBU_DRV = function (CFG) {
 
   /* ---------- ağ izleme: sayfanın sepete ekleme isteğinin yanıtını görmek için ---------- */
   var NET = [], NRX = /cart|basket|sepet|bag|addproduct|add-to|additem|add_to/i;
+  var mine = function (u) { try { var h = new URL(u, location.href).host.replace(/^www\./, ""), b = location.host.replace(/^www\./, ""); return h === b || h.endsWith("." + b) || b.endsWith("." + h); } catch (e) { return false; } };
   function hookNet() {
     if (window.__dipbuNet) { NET = window.__dipbuNet; return; } window.__dipbuNet = NET;
     try {
       var of = window.fetch;
       if (of) window.fetch = function (u, o) {
         var m = String((o && o.method) || (u && u.method) || "GET").toUpperCase(), url = String((u && u.url) || u), p = of.apply(this, arguments);
-        if (m !== "GET" && NRX.test(url)) p.then(function (r) { var rec = { u: url, s: r.status, t: "" }; NET.push(rec); try { r.clone().text().then(function (t) { rec.t = String(t).slice(0, 800); }); } catch (e) {} }, function () { NET.push({ u: url, s: 0, t: "" }); });
+        if (m !== "GET" && NRX.test(url) && mine(url)) p.then(function (r) { var rec = { u: url, s: r.status, t: "" }; NET.push(rec); try { r.clone().text().then(function (t) { rec.t = String(t).slice(0, 800); }); } catch (e) {} }, function () { NET.push({ u: url, s: 0, t: "" }); });
         return p;
       };
       var xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
       XMLHttpRequest.prototype.open = function (m, u) { this.__d = { m: String(m).toUpperCase(), u: String(u) }; return xo.apply(this, arguments); };
       XMLHttpRequest.prototype.send = function () {
         var x = this, d = x.__d;
-        if (d && d.m !== "GET" && NRX.test(d.u)) x.addEventListener("loadend", function () { var t = ""; try { t = String(x.responseText || "").slice(0, 800); } catch (e) {} NET.push({ u: d.u, s: x.status, t: t }); });
+        if (d && d.m !== "GET" && NRX.test(d.u) && mine(d.u)) x.addEventListener("loadend", function () { var t = ""; try { t = String(x.responseText || "").slice(0, 800); } catch (e) {} NET.push({ u: d.u, s: x.status, t: t }); });
         return xs.apply(this, arguments);
       };
     } catch (e) {}
@@ -181,7 +182,8 @@ window.DIPBU_DRV = function (CFG) {
   async function waitAdded(n0, base, ms) {
     for (var t = 0; t < ms; t += 250) {
       await sleep(250);
-      if (NET.length > n0) { await sleep(450); var v = netVerdict(NET[n0]); for (var i = n0 + 1; i < NET.length && v.ok; i++) v = netVerdict(NET[i]); return v.ok ? { r: "ok" } : { r: "err", why: v.why }; }
+      var live = NET.slice(n0).filter(function (x) { return x.s > 0; });            // yarıda kesilen istek (0) sonuç sayılmaz
+      if (live.length) { await sleep(450); var vs = live.map(netVerdict), good = vs.filter(function (v) { return v.ok; }); if (good.length) return { r: "ok" }; if (t > 1500) return { r: "err", why: vs[0].why, soft: true }; }
       var s = pageSignal(base); if (s === "ok") return { r: "ok" }; if (s === "size") return { r: "size" }; if (s === "stock") return { r: "err", why: "Mağazada stokta kalmamış" };
     }
     return { r: "?" };
@@ -215,7 +217,7 @@ window.DIPBU_DRV = function (CFG) {
       var r = await waitAdded(n0, base, 8000);
       if (r.r === "size" && !round) { st.st = ""; var okk = sz.none ? await pickOnly() : false; if (!okk && sz.el) { clickEl(sz.el.querySelector("input,button,a,span") || sz.el); await sleep(600); okk = true; } if (okk) { btn = findAdd(sz.el) || btn; continue; } return fail("Mağaza beden seçimini kabul etmedi"); }
       if (r.r === "size") return fail("Mağaza beden seçimini kabul etmedi");
-      if (r.r === "err") return fail(r.why);
+      if (r.r === "err") { st.soft = !!r.soft; return fail(r.why); }
       st.st = r.r === "ok" ? "ok" : "ok?"; note("sonuc #" + S.i + ": " + st.st);
       break;
     }
@@ -269,7 +271,7 @@ window.DIPBU_DRV = function (CFG) {
     var seen = CFG.items.map(function (it) { var tk = lastSeg(it.u); var f = tk.length > 5 && links.some(function (p) { return p.indexOf(tk) >= 0; }); if (!f && it.n) { var nm = fold(it.n); f = nm.length > 12 && body.indexOf(nm) >= 0; } if (f) any = true; return f; });
     CFG.items.forEach(function (it, i) {
       var s = S.it[i];
-      if (seen[i]) { if (s.st !== "err") s.st = "var"; }                        // eklenemeyen ürün, aynı ürünün başka bedeni sepette diye "eklendi" sayılmaz
+      if (seen[i]) { if (s.st !== "err" || s.soft) { s.st = "var"; s.err = ""; } }                        // eklenemeyen ürün, aynı ürünün başka bedeni sepette diye "eklendi" sayılmaz
       else if (empty || any) { if (s.st !== "err") { s.st = "err"; s.err = "Mağazanın sepetinde görünmüyor"; } }       // sepet okunabiliyor ama bu ürün yok
     });
     note("sepet: " + S.it.map(function (s) { return s.st; }).join(",") + (empty ? " bos" : "") + (any ? "" : " (baglanti ile dogrulanamadi)"));
