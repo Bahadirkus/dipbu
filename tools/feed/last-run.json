@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T12:31:17.896Z",
+ "at": "2026-12-15T12:38:17.987Z",
  "stores": [
   {
    "store": "colins",
@@ -64,9 +64,9 @@
    "products": 8597,
    "rows": 900,
    "sayac": {
-    "gercek": 0,
+    "gercek": 3,
     "sahte": 0,
-    "yeni": 8243
+    "yeni": 8240
    },
    "kesik": {},
    "secs": 1
@@ -111,7 +111,7 @@
     "yeni": 21976
    },
    "kesik": {},
-   "secs": 4
+   "secs": 3
   },
   {
    "store": "ayakkabidunyasi",
@@ -162,9 +162,9 @@
    "products": 4873,
    "rows": 900,
    "sayac": {
-    "gercek": 0,
+    "gercek": 1,
     "sahte": 0,
-    "yeni": 4799
+    "yeni": 4798
    },
    "kesik": {},
    "secs": 1
@@ -174,11 +174,11 @@
    "ok": true,
    "items": 33022,
    "products": 5452,
-   "rows": 882,
+   "rows": 885,
    "sayac": {
-    "gercek": 0,
+    "gercek": 5,
     "sahte": 0,
-    "yeni": 4799
+    "yeni": 4794
    },
    "kesik": {},
    "secs": 1
