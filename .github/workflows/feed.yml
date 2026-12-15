@@ -1,10 +1,13 @@
 name: Ürün yenileme (ReklamStore feed)
 # Ürünler, fiyatlar, stok ve görseller yalnızca ReklamStore'un yayıncılara verdiği ürün feed'lerinden okunur.
-# Feed'ler 00:00 ve 12:00'de yenilenir; bu iş 40 dakika sonra çalışır (feed başına günde 2 istek, sınır 15).
+# ÖLÇÜM (15 Aralık 2026): ReklamStore feed dosyaları günde ~2 kez üretiliyor (TR 00:15 ve 12:10 civarı); arada dosya
+# hiç değişmiyor, 87 dakikada 84.289 üründe 0 fiyat değişimi görüldü. Bu yüzden daha sık okumanın faydası yok.
+# Üretim gecikirse döngüyü kaçırmamak için her üretimden sonra iki okuma yapılır (00:40 + 02:40, 12:40 + 14:40):
+# feed başına günde 4 istek, sınır 15. ETag'ler bir öncekiyle aynıysa ağır yayın adımları atlanır.
 # FEED_BASE kişiye özel feed adresidir: Settings → Secrets and variables → Actions → "FEED_BASE".
 on:
   schedule:
-    - cron: "40 21,9 * * *"   # İstanbul 00:40 ve 12:40
+    - cron: "40 9,11,21,23 * * *"   # İstanbul 00:40 · 02:40 · 12:40 · 14:40
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,10 +25,12 @@ jobs:
       - name: Fiyat geçmişini al ("fiyat-gecmisi" dalı)
         run: git fetch -q --depth 1 origin fiyat-gecmisi && git show FETCH_HEAD:history.json > /tmp/history.json || echo "Fiyat geçmişi yok, yeni başlıyor"
       - name: Feed'leri oku ve ürün dosyasını yaz
+        id: feed
         env:
           FEED_BASE: ${{ secrets.FEED_BASE }}
           HISTORY_FILE: /tmp/history.json
           DUSEN_FILE: /tmp/dusenler.json
+          ZORLA: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: node tools/feed/run.js
       # Favorideki ürünün fiyatı düştüyse telefona bildirim. FCM_SERVICE_ACCOUNT gizli değişkeni yoksa hiçbir şey yapmaz.
       - name: Fiyatı düşenler için bildirim gönder
@@ -35,18 +40,21 @@ jobs:
           DUSEN_FILE: /tmp/dusenler.json
         run: node tools/feed/bildir.js
       - name: Fiyat geçmişini kaydet (tek commit, üzerine yazılır; ana dal şişmez)
+        if: ${{ steps.feed.outputs.degisti != '0' }}
         run: |
           rm -rf /tmp/hg && mkdir /tmp/hg && cp /tmp/history.json /tmp/hg/ && cd /tmp/hg
           git init -q && git add history.json
           git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Fiyat geçmişi $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:fiyat-gecmisi
       - name: Katalogu "katalog" dalına yaz (tek commit, üzerine yazılır; ana dal şişmez)
+        if: ${{ steps.feed.outputs.degisti != '0' }}
         run: |
           rm -rf /tmp/kat && mkdir /tmp/kat && cp -r data/katalog/. /tmp/kat/ && cd /tmp/kat
           git init -q && git add -A
           git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Katalog $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:katalog
       - name: Doğrula, sayfaları üret ve yayınla
+        if: ${{ steps.feed.outputs.degisti != '0' }}
         run: |
           git config user.name "dipbu-bot"
           git config user.email "dipbu-bot@users.noreply.github.com"

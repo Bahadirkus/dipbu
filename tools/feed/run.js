@@ -222,15 +222,18 @@ function hYaz(file, H, day) {
   if (!/^https:\/\/feed\.reklamaction\.com\/\d+\/[0-9a-f]+\/$/.test(BASE)) { console.error("FEED_BASE tanımlı değil ya da biçimi yanlış (GitHub → Settings → Secrets → FEED_BASE)."); process.exit(1); }
   const stores = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8"));
   const raw = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-feed-")), report = { at: new Date().toISOString(), stores: [] };
+  let ONCEKI = {};
+  try { ONCEKI = JSON.parse(fs.readFileSync(path.join(__dirname, "last-run.json"), "utf8")); } catch (e) {}
   const HF = process.env.HISTORY_FILE || path.join(os.tmpdir(), "dipbu-history.json");
   H = hYukle(HF);
   for (const cfg of stores) {
     const t0 = Date.now(); let r;
+    global.__feedTazelik = null;                               // bir önceki mağazanın bilgisi buraya sızmasın
     try { r = await readStore(cfg); } catch (e) { r = { error: String(e.message || e) }; }
     const ok = !r.error && r.rows.length >= MIN_ROWS;
     const tz = global.__feedTazelik || {};                     // feed dosyasının sunucudaki üretim zamanı
-    if (tz.lm || tz.etag) console.log("     feed üretim: " + (tz.lm || "-") + (tz.age ? " · age " + tz.age + "sn" : "") + (tz.etag ? " · etag " + tz.etag : ""));
-    report.stores.push({ store: cfg.store, ok, items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, kesik: r.kesik, secs: Math.round((Date.now() - t0) / 1000), error: r.error });
+    if (tz.lm || tz.etag) console.log("     feed üretim: " + (tz.lm || "-") + (tz.etag ? " · etag " + tz.etag : ""));
+    report.stores.push({ store: cfg.store, ok, etag: tz.etag || "", lm: tz.lm || "", items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, kesik: r.kesik, secs: Math.round((Date.now() - t0) / 1000), error: r.error });
     console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", indirim değil " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : "") +
       (r.kesik && Object.keys(r.kesik).length ? ", katalog sınırına takılan: " + Object.entries(r.kesik).sort((x, y) => y[1] - x[1]).map(x => x[0] + " " + x[1]).join(", ") : ""))));
     if (ok) {
@@ -249,6 +252,18 @@ function hYaz(file, H, day) {
   report.dusen = DUSENLER.length;
   report.dusenler = DUSENLER.slice().sort((x, y) => (y.once - y.simdi) / y.once - (x.once - x.simdi) / x.once).slice(0, 50)
     .map(d => ({ s: d.s, n: d.n.slice(0, 60), u: d.u, once: d.once, simdi: d.simdi }));
+  /* Feed dosyaları ReklamStore'da günde ~2 kez üretiliyor. Hiçbir feed'in ETag'i değişmediyse elimizdeki veri
+     bir öncekiyle birebir aynıdır: ağır adımlar (geçmiş ve katalog dalına zorla gönderim) boşuna çalışmasın diye
+     işaret dosyası bırakılır. ZORLA=1 ile (elle tetiklenen çalışmalarda) bu kontrol atlanır. */
+  const imza = x => x.etag || x.lm || "";
+  const okunan = report.stores.filter(x => x.ok);
+  const yeniEtag = okunan.map(x => x.store + "=" + imza(x)).join(" ");
+  const eskiEtag = (ONCEKI.stores || []).filter(x => x.ok).map(x => x.store + "=" + imza(x)).join(" ");
+  const kimlikTam = okunan.length > 0 && okunan.every(x => imza(x));   // tek bir feed bile kimliksizse karşılaştırma yapılmaz
+  const ayni = !process.env.ZORLA && kimlikTam && yeniEtag === eskiEtag;
+  report.feedDegisti = !ayni;
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "degisti=" + (ayni ? "0" : "1") + "\n");
+  if (ayni) console.log("Feed dosyalarının hiçbiri yenilenmemiş (ETag'ler bir öncekiyle aynı) — ağır yayın adımları atlanacak.");
   fs.writeFileSync(path.join(__dirname, "last-run.json"), JSON.stringify(report, null, 1));
   if (!report.okStores) { console.error("Hiçbir feed okunamadı; dosyalar değiştirilmedi."); process.exit(1); }
   console.log(execFileSync("node", [path.join(ROOT, "tools", "build-products.js"), raw], { encoding: "utf8" }));
