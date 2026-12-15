@@ -2619,7 +2619,8 @@
      Sayfa parmakla sürüklenir, arkasında bir önceki sayfa ANINDA görünür: geri dönüşte önce boş ekran
      gelmesinin sebebi, arkadaki sayfanın ancak parmak kalkınca yeniden çizilmesiydi. */
   (function () {
-    if (!NATIVE) return;
+    /* kaydirma=1 adres eki: aynı hareketi tarayıcıda deneyebilmek için (sitede görünür bir etkisi yok) */
+    if (!NATIVE && !/[?&]kaydirma=1/.test(location.search)) return;
     let x0 = -1, y0 = 0, izle = false, cekiyor = false, arka = null, app = null, en = 1;
     const perde = () => {
       const onc = stack[stack.length - 2]; const c = onc && ONBELLEK[onc]; if (!c) return null;
