@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (hotic): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["hotic"] = { at: "2026-12-15T01:39", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["hotic"] = { at: "2026-12-15T14:11", base: "", items: {
   "https://www.hotic.com.tr/siyah-kadin-siyah-kalin-tabanli-spor-ayakkabi-01ayy307780a100-p-16517": {"d":"Siyah kalın tabanlı spor ayakkabı 01ayy307780a10035 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/siyah-erkek-deri-siyah-gunluk-ayakkabi-02ayh285670a100-p-7253": {"d":"Deri siyah günlük ayakkabı 02ayh285670a10040 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/siyah-kadin-deri-siyah-loafer-01ayh291480a100-p-258": {"d":"Deri siyah loafer 01ayh291480a10035 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
@@ -17,7 +17,6 @@
   "https://www.hotic.com.tr/lacivert-erkek-deri-lacivert-gunluk-ayakkabi-02ayh296460a680-p-4380": {"d":"Deri lacivert günlük ayakkabı 02ayh296460a68040 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/ekru-kadin-deri-bej-loafer-01ayh289180a310-p-5874": {"d":"Deri bej loafer 01ayh289180a31035 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/siyah-erkek-deri-siyah-gunluk-ayakkabi-02ayh296300a100-p-7577": {"d":"Deri siyah günlük ayakkabı 02ayh296300a10040 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
-  "https://www.hotic.com.tr/siyah-erkek-deri-siyah-ultra-hafif-tabanli-spor-ayakkabi-02ayh306090a100-p-7907": {"d":"Deri siyah ultra hafif tabanlı spor ayakkabı 02ayh306090a10040 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/siyah-erkek-deri-siyah-hafif-tabanli-spor-ayakkabi-02ayh305910a100-p-10769": {"d":"Deri siyah hafif tabanlı spor ayakkabı 02ayh305910a10040 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/taba-erkek-suet-deri-taba-gunluk-loafer-02ayh305500a370-p-10931": {"d":"Süet deri taba günlük loafer 02ayh305500a37040 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/siyah-kadin-deri-siyah-ayarlanabilir-comfort-sandalet-01sah306850a100-p-11964": {"d":"Deri siyah ayarlanabilir comfort sandalet 01sah306850a10035 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},

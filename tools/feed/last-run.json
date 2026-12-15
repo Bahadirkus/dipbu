@@ -1,16 +1,16 @@
 {
- "at": "2026-12-14T22:39:11.501Z",
+ "at": "2026-12-15T11:11:42.726Z",
  "stores": [
   {
    "store": "colins",
    "ok": false,
-   "items": 15622,
-   "products": 5474,
+   "items": 15569,
+   "products": 5473,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5455
+    "yeni": 5454
    },
    "secs": 1
   },
@@ -19,11 +19,11 @@
    "ok": true,
    "items": 20903,
    "products": 4192,
-   "rows": 827,
+   "rows": 813,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3945
+    "yeni": 3949
    },
    "secs": 1
   },
@@ -43,130 +43,130 @@
   {
    "store": "puma",
    "ok": true,
-   "items": 14415,
-   "products": 3202,
-   "rows": 444,
+   "items": 14304,
+   "products": 3181,
+   "rows": 445,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3031
+    "yeni": 3010
    },
    "secs": 1
   },
   {
    "store": "sporthink",
    "ok": true,
-   "items": 36353,
-   "products": 8629,
+   "items": 36226,
+   "products": 8597,
    "rows": 900,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 8260
+    "yeni": 8234
    },
    "secs": 1
   },
   {
    "store": "hatemoglu",
    "ok": true,
-   "items": 8058,
-   "products": 3334,
-   "rows": 289,
+   "items": 8053,
+   "products": 3338,
+   "rows": 284,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1879
+    "yeni": 1876
    },
    "secs": 0
   },
   {
    "store": "hotic",
    "ok": true,
-   "items": 5944,
-   "products": 5944,
-   "rows": 26,
+   "items": 6077,
+   "products": 6077,
+   "rows": 25,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 2406
+    "yeni": 2397
    },
    "secs": 0
   },
   {
    "store": "koton",
-   "ok": true,
-   "items": 68969,
-   "products": 22996,
-   "rows": 2,
+   "ok": false,
+   "items": 69005,
+   "products": 23008,
+   "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 21943
+    "yeni": 21966
    },
    "secs": 3
   },
   {
    "store": "ayakkabidunyasi",
    "ok": false,
-   "items": 7808,
-   "products": 5929,
+   "items": 7801,
+   "products": 5922,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5527
+    "yeni": 5685
    },
    "secs": 1
   },
   {
    "store": "dagi",
    "ok": true,
-   "items": 16444,
-   "products": 3647,
+   "items": 16279,
+   "products": 3620,
    "rows": 900,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3510
+    "yeni": 3488
    },
    "secs": 1
   },
   {
    "store": "jeanslab",
    "ok": true,
-   "items": 4550,
-   "products": 4550,
+   "items": 4546,
+   "products": 4546,
    "rows": 900,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4401
+    "yeni": 4397
    },
    "secs": 0
   },
   {
    "store": "gap",
    "ok": true,
-   "items": 35869,
-   "products": 4855,
+   "items": 36356,
+   "products": 4873,
    "rows": 900,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4728
+    "yeni": 4799
    },
    "secs": 1
   },
   {
    "store": "ms",
    "ok": true,
-   "items": 38938,
-   "products": 7001,
-   "rows": 900,
+   "items": 33022,
+   "products": 5452,
+   "rows": 881,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 6106
+    "yeni": 4791
    },
    "secs": 1
   },
@@ -179,10 +179,10 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 12757
+    "yeni": 12725
    },
    "secs": 1
   }
  ],
- "okStores": 11
+ "okStores": 10
 }
