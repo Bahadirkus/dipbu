@@ -61,6 +61,7 @@ window.PRODUCTS = [
   { k:"corap",    name:"Çorap",              icon:"🧦", g:"icgiyim" },
   { k:"pijama",   name:"Pijama & ev",        icon:"🛌", g:"icgiyim" },
   { k:"spor",     name:"Spor & eşofman",     icon:"🏃", g:"spor" },
+  { k:"malzeme",  name:"Spor malzemesi",     icon:"⚽", g:"spor" },
   { k:"taki",     name:"Takı & saat",        icon:"💍", g:"taki" },
   { k:"aksesuar", name:"Aksesuar & kemer",   icon:"🕶️", g:"taki" },
   { k:"kozmetik", name:"Kozmetik & parfüm",  icon:"💄", g:"guzellik" }

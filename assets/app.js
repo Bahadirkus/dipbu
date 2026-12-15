@@ -31,7 +31,7 @@
     altinbas:"AB", atasay:"AT", pandora:"PA", gratis:"GR", flormar:"FM", yargici:"YG" };
   const HOME_TILES = ["mont","ayakkabi","bot","triko","pantolon","taki","kozmetik"];
   const POPULAR = ["Mont","Bot","Kazak","Jean","Ayakkabı","Takı","Parfüm","Koton","%50"];
-  const NON_APPAREL = ["tesettur","taki","kozmetik"];
+  const NON_APPAREL = ["tesettur","taki","kozmetik","malzeme"];   // giyim değil: beden süzgeci ve giyim listeleri dışında kalır
   const KIND_LABEL = { giyim:"Giyim", ayakkabi:"Ayakkabı", spor:"Spor", icgiyim:"İç giyim", tesettur:"Tesettür", taki:"Takı", kozmetik:"Kozmetik", coklu:"Çok markalı" };
   const KIND_PRODS = {
     coklu: null,
@@ -39,14 +39,15 @@
     ayakkabi: ["ayakkabi","bot","canta","aksesuar"],
     icgiyim: ["icgiyim","corap","pijama","spor"],
     tesettur: ["tesettur","elbise","bluz","pantolon","mont","triko"],
-    spor: ["spor","ayakkabi","mont","tisort","sweat","pantolon","corap","canta"],
+    spor: ["spor","malzeme","ayakkabi","mont","tisort","sweat","pantolon","corap","canta"],
     taki: ["taki"],
     kozmetik: ["kozmetik"]
   };
   const SYN = {
     mont:"mont kaban parka dış giyim kışlık", triko:"triko kazak hırka kaşmir yün yelek süveter süeter", ayakkabi:"ayakkabı sneaker spor ayakkabı topuklu",
     bot:"bot çizme", icgiyim:"iç giyim sütyen külot boxer", tisort:"tişört t-shirt tshirt polo atlet", sweat:"sweatshirt sweat hoodie",
-    pijama:"pijama ev giyim", spor:"spor eşofman koşu fitness outdoor", gomlek:"gömlek", canta:"çanta valiz", ceket:"ceket blazer deri ceket",
+    pijama:"pijama ev giyim", spor:"spor eşofman koşu fitness outdoor",
+    malzeme:"spor malzemesi top futbol topu raket kaleci eldiveni dambıl yoga mat antrenman ekipman", gomlek:"gömlek", canta:"çanta valiz", ceket:"ceket blazer deri ceket",
     takim:"takım elbise smokin damatlık", elbise:"elbise etek abiye", bluz:"bluz", pantolon:"pantolon jean kot denim", corap:"çorap",
     aksesuar:"aksesuar kemer gözlük kravat şal eşarp", tesettur:"tesettür modest şal eşarp ferace tunik",
     taki:"takı mücevher pırlanta altın gümüş kolye küpe yüzük bileklik bilezik saat kol saati",
@@ -441,7 +442,7 @@
       .map(x => {
         // eff: ödenecek tutar. Mağaza ürün sayfasında sepet fiyatını kendisi hesaplayıp veriyorsa o, yoksa etiket fiyatı
         const o = Object.assign({}, x); o.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now;
-        /* Kıyas fiyatı: mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Dipbu her ürünün fiyatını günde iki kez kendi ölçer;
+        /* Kıyas fiyatı: mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Dipbu her ürünün fiyatını günde dört kez kendi ölçer;
            ölçüm varsa indirim, son 30 günde uygulanan en düşük fiyata göre hesaplanır (Fiyat Etiketi Yönetmeliği'nin ölçütü). */
         o.ref = x.onc > o.eff ? x.onc : x.r30 > o.eff ? x.r30 : x.old;
         o.pct = o.ref > o.eff ? Math.round((1 - o.eff / o.ref) * 100) : 0;
@@ -602,21 +603,21 @@
     // Onayın ne olduğu ürün sayfasında birebir yazar: neyi, neye göre, ne zaman ölçtük
     if (x.ger) {
       const once = x.onc > x.eff ? x.onc : x.r30;
-      r.push("<li><b>Dipbu onaylı:</b> fiyatın düştüğünü kendi ölçümümüzde gördük" +
+      r.push("<li><b>Dipbu onaylı:</b> fiyat düşüşü kendi ölçümümüzle doğrulandı" +
         (once > x.eff ? " — " + tlx(once) + " iken " + tlx(x.eff) + " oldu" : "") +
-        (x.dd === 0 ? " (bugün)" : x.dd > 0 ? " (" + x.dd + " gün önce)" : "") + ". Düşüşün büyüklüğü ne olursa olsun gerçek olduğunu doğruladık.</li>");
+        (x.dd === 0 ? ", bugün" : x.dd > 0 ? ", " + x.dd + " gün önce" : "") + ".</li>");
     } else if (x.old > x.eff) {
-      r.push("<li>Bu üründe <b>mağazanın kendi indirimi</b> yazılı; fiyat düşüşünü biz henüz ölçmedik. Ölçüm biriktikçe burada yazacağız.</li>");
+      r.push("<li><b>Mağaza indirimi:</b> indirim mağazanın kendi bildirimidir, Dipbu ölçümüyle doğrulanmamıştır.</li>");
     }
     // Onaylı üründe indirim bizim ölçümümüze dayanır; mağazanın eski fiyatına dayandığını yazmak yanlış olur
-    if (x.ger) r.push("<li>Fiyatı " + (x.tk < 1 ? "bugün ölçmeye başladık; düşüşü iki ölçümümüz arasında gördük" : "<b>" + x.tk + " gündür</b> günde iki kez ölçüyoruz") + ".</li>");
-    else if (x.tk < 7) r.push("<li>Bu ürünün fiyatını " + (x.tk < 1 ? "bugün ölçmeye başladık" : x.tk + " gündür ölçüyoruz") + "; indirim bilgisi şimdilik mağazanın yazdığı eski fiyata dayanıyor.</li>");
-    else r.push("<li>Fiyatı <b>" + x.tk + " gündür</b> günde iki kez ölçüyoruz.</li>");
-    if (x.r30 > 0) r.push("<li>" + (x.tk >= 30 ? "Son 30 günün en düşük fiyatı" : "Ölçtüğümüz " + x.tk + " günün en düşük fiyatı") + ": <b>" + tlx(x.r30) + "</b></li>");
-    if (x.dip > 0) r.push("<li>Ölçtüğümüz en düşük fiyat: <b>" + tlx(x.dip) + "</b>" + (x.dipmi ? " — şu an o fiyatta" : "") + "</li>");
+    // Takip süresi: gün sayısı verilebiliyorsa yazılır, verilemiyorsa cümle hiç kurulmaz
+    if (x.tk >= 1) r.push("<li>Fiyat takibi: <b>" + x.tk + " gün</b></li>");
+    if (!x.ger && x.old > x.eff && x.tk < 7) r.push("<li>İndirim oranı mağazanın bildirdiği eski fiyata göre hesaplanmıştır.</li>");
+    if (x.r30 > 0 && x.tk >= 1) r.push("<li>" + (x.tk >= 30 ? "Son 30 günün en düşük fiyatı" : "Takip süresindeki en düşük fiyat") + ": <b>" + tlx(x.r30) + "</b></li>");
+    if (x.dip > 0 && x.tk >= 1) r.push("<li>Kayıtlardaki en düşük fiyat: <b>" + tlx(x.dip) + "</b>" + (x.dipmi ? " (güncel fiyat)" : "") + "</li>");
     if (x.dd >= 0 && x.onc > x.now) r.push("<li>Fiyat <b>" + (x.dd === 0 ? "bugün" : x.dd + " gün önce") + "</b> düştü; öncesinde " + tlx(x.onc) + " idi.</li>");
     else if (x.sbt >= 7) r.push("<li>Fiyat " + x.sbt + " gündür değişmedi.</li>");
-    if (x.zam) r.push("<li>Son 30 günde bu üründe fiyat artışı gördük.</li>");
+    if (x.zam) r.push("<li>Son 30 gün içinde fiyat artışı kaydedilmiştir.</li>");
     return '<div class="it-track"><h3>Fiyat takibi</h3><ul>' + r.join("") + "</ul></div>";
   }
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
@@ -863,7 +864,7 @@
           '<div class="pgrid">' + l.slice(0, shown).map(x => findCard(x, F.b)).join("") + "</div>" +
           (l.length > shown ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster (' + (l.length - shown).toLocaleString("tr-TR") + " ürün daha)</button></div>" : "") +
           qKopru +
-          '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepette” yazan tutar, mağazanın ürün sayfasında kendi hesaplayıp gösterdiği sepet fiyatıdır; üstündeki tutar sitedeki etiket fiyatıdır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Dipbu her ürünün fiyatını günde iki kez kendi ölçer; ölçüm biriktiğinde indirim oranı, mağazanın yazdığı eski fiyata göre değil, kendi ölçtüğümüz en düşük fiyata göre hesaplanır (30 günlük ölçüm birikince yönetmeliğin ölçütü olan “son 30 günün en düşük fiyatı” uygulanır). Son 30 günde aynı ya da daha ucuza satılmış ürün bu listeye girmez. Ölçümü yeni başlayan üründe mağazanın kendi indirim bilgisi kullanılır. Dipbu ürün satmaz.</p>"
+          '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepette” yazan tutar, mağazanın ürün sayfasında kendi hesaplayıp gösterdiği sepet fiyatıdır; üstündeki tutar sitedeki etiket fiyatıdır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Dipbu her ürünün fiyatını günde dört kez kendi ölçer; ölçüm biriktiğinde indirim oranı, mağazanın yazdığı eski fiyata göre değil, kendi ölçtüğümüz en düşük fiyata göre hesaplanır (30 günlük ölçüm birikince yönetmeliğin ölçütü olan “son 30 günün en düşük fiyatı” uygulanır). Son 30 günde aynı ya da daha ucuza satılmış ürün bu listeye girmez. Ölçümü yeni başlayan üründe mağazanın kendi indirim bilgisi kullanılır. Dipbu ürün satmaz.</p>"
         : empty("", "Bu seçimlere uyan ürün yok", (F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + (qKopru ? "Dip fiyatlı ürünlerde bulunamadı; aşağıdan tüm ürünlere bakabilirsin." : "Bir süzgeci kaldır ya da aramayı değiştir."), findsLink({ k: F.k }), "Süzgeçleri temizle") + qKopru);
     return { html, total, stores: brandsOf(findsRaw().map(x => ({ brand: x.s }))).length, q: F.q };
   }
@@ -1465,7 +1466,7 @@
     const sonB = seenP.map(u => byU[u]).filter(Boolean).slice(0, 10);
     const sonRail = sonB.length >= 3 && !params.q && !Object.keys(params).some(k => ["u", "b", "m", "i", "f", "d", "z"].includes(k)) ? '<section class="section seenrail">' + secHead("Son baktıkların", "", "", "") + '<div class="rail">' + sonB.map(y => findCard(y)).join("") + "</div></section>" : "";
     return { tab: "dipbu", html: head + favNot +
-      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın dip fiyatlı " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede. Fiyatları günde iki kez ölçüyoruz; düşüşü kendi kaydımızda gördüğümüz ürünlere <b>Dipbu onaylı</b> diyoruz. Onay, indirimin büyük olduğunu değil gerçek olduğunu söyler.</p></div>" + teaser + sepRail + sonRail + L.html + footerLinks(),
+      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın dip fiyatlı " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede. Fiyatlar günde dört kez kaydedilir; düşüşü kendi kayıtlarımızla doğrulanan ürünler <b>Dipbu onaylı</b> olarak işaretlenir. Onay, indirimin gerçek olduğunu gösterir; büyüklüğünü değil.</p></div>" + teaser + sepRail + sonRail + L.html + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
   }
 

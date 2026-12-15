@@ -82,8 +82,12 @@ async function readStore(cfg) {
         ayakkabı yolunda durduğu için Dipbu'da ayakkabı kategorisine düşüyordu.) */
     const p = catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
     const gen = one(b, "gender").toLowerCase(), age = one(b, "age_group").toLowerCase();
-    // Mağazanın kategori yolu cinsiyeti söylüyorsa o alınır; söylemiyorsa feed'in gender alanı
-    let gr = pt.join(" "); if (!/(kadın|kadin|erkek|çocuk|cocuk|kız|bebek|unisex|women|\bmen\b)/i.test(gr.toLocaleLowerCase("tr"))) gr += " " + (G[gen] || "");
+    /* Cinsiyet de ÖNCE ürünün kendi adından okunur (kategoride olduğu gibi): "Erkek Deri Kemer" mağazanın
+       kadın yolunda dursa bile erkektir. Ad söylemiyorsa mağazanın kategori yolu, o da söylemiyorsa feed'in
+       gender alanı kullanılır. */
+    const adCins = n.toLocaleLowerCase("tr").match(/(kadın|bayan|erkek|çocuk|kız|bebek|unisex|women|\bmen\b)/g);
+    let gr = adCins ? adCins.join(" ") : pt.join(" ");
+    if (!/(kadın|kadin|erkek|çocuk|cocuk|kız|bebek|unisex|women|\bmen\b)/i.test(gr.toLocaleLowerCase("tr"))) gr += " " + (G[gen] || "");
     if (/(kids|infant|toddler|newborn)/.test(age)) gr += " çocuk";
     const sizeOf = x => x.size || "STD";
     let ds = one(b, "description"); if (/^.{0,120}Ürünü\s+\S+\.com['’]da\.?$/i.test(ds)) ds = "";
@@ -176,7 +180,7 @@ function hEkle(H, store, prices, day) {
     if (!(price > 0)) continue;
     const a = P[u] = P[u] || [];
     // Fiyat her değiştiğinde yeni kayıt eklenir — aynı gün içinde bile. (Önceden aynı günün kaydı silinip üzerine
-    // yazılıyordu; günde iki kez okuduğumuz için gün içinde düşen fiyatın ÖNCEKİ değeri kayboluyordu.)
+    // yazılıyordu; günde dört kez okuduğumuz için gün içinde düşen fiyatın ÖNCEKİ değeri kayboluyordu.)
     if (!a.length || a[a.length - 1][1] !== price) { a.push([day, price]); yeni++; }
     S[u] = day;
   }
