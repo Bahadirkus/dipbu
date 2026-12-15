@@ -877,6 +877,26 @@
     gal.addEventListener("touchcancel", son, { passive: true });
     if (a) a.addEventListener("click", e => { if (kaydi) { e.preventDefault(); e.stopPropagation(); kaydi = false; } }, true);
   }
+  /* Listedeki hazır galerilere davranış bağlanır: nokta göstergesi, sürükleme, fotoğrafların dokununca inmesi.
+     Hem tam çizimde hem listenin yerinde yenilendiği durumda ("Daha fazla göster", süzgeç) çağrılır;
+     eskiden ikincisinde bağlanmıyor, yeni gelen kartların galerisi tepkisiz kalıyordu. */
+  function galeriBagla(kok) {
+    kok.querySelectorAll(".cgal").forEach(g => {
+      if (g._b) return; g._b = 1;
+      g.addEventListener("scroll", () => {
+        const n = Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+        g.parentNode.querySelectorAll(".cdots i").forEach((e, i) => e.classList.toggle("on", i === n));
+      }, { passive: true });
+      galeriDokunus(g, g.closest("a")); galeriTembel(g);
+    });
+  }
+  // Galerinin bekleyen fotoğrafları ilk dokunuşta ya da fare üstüne gelince indirilir
+  function galeriTembel(gal) {
+    if (!gal.querySelector("img[data-src]")) return;
+    const yukle = () => { gal.querySelectorAll("img[data-src]").forEach(im => { im.src = im.dataset.src; im.removeAttribute("data-src"); }); };
+    gal.addEventListener("touchstart", yukle, { passive: true, once: true });
+    gal.addEventListener("pointerenter", yukle, { once: true });
+  }
   function kartGaleri(s) {
     document.querySelectorAll('#app .pcard[data-s="' + s.replace(/"/g, "") + '"]').forEach(a => {
       const kutu = a.querySelector(".pimg"); if (!kutu || kutu.classList.contains("gal")) return;
@@ -898,9 +918,7 @@
       /* Galerinin diğer fotoğrafları kart ekrana gelince DEĞİL, kullanıcı o karta dokununca (ya da fareyle
          üstüne gelince) indirilir. Eskiden görünen her kart 5 fotoğraf indiriyordu (tarayıcı yandaki
          fotoğrafları "yakın" sayıyor); yavaş bağlantıda listenin ve verinin önünü kesen buydu. */
-      const yukle = () => { gal.querySelectorAll("img[data-src]").forEach(im => { im.src = im.dataset.src; im.removeAttribute("data-src"); }); };
-      gal.addEventListener("touchstart", yukle, { passive: true, once: true });
-      gal.addEventListener("pointerenter", yukle, { once: true });   // (scroll olayı kullanılmaz: tarayıcı galeri kurulurken de tetikliyor)
+      galeriTembel(gal);
       const nok = document.createElement("span"); nok.className = "cdots";
       nok.innerHTML = gal.children.length > 1 ? [...gal.children].map((u, i) => "<i" + (i ? "" : ' class="on"') + "></i>").join("") : "";
       if (gal.children.length < 2) return;
@@ -909,7 +927,7 @@
         const n = Math.round(gal.scrollLeft / Math.max(1, gal.clientWidth));
         nok.querySelectorAll("i").forEach((e, i) => e.classList.toggle("on", i === n));
       }, { passive: true });
-      galeriDokunus(gal, a);
+      galeriDokunus(gal, a); gal._b = 1;
     });
   }
   /* Liste görselleri küçük boy istenir: kartta 170 piksel yer kaplayan fotoğrafı 1080 piksel indirmek
@@ -933,7 +951,7 @@
     const D = IMG_OK[x.s] ? detailOf(x) : null, ims = D && D.im && D.im.length > 1 ? D.im.slice(0, 5) : null;
     return '<a class="pcard" data-s="' + esc(x.s) + '" ' + findAttrs(x) + '><span class="pimg' + (ims ? " gal" : "") + '">' + logoOpen(x.s, " lg") + "</span>" +
       (ims
-        ? '<span class="cgal">' + ims.map((u, i) => '<img src="' + esc(kucukGorsel(u)) + '" alt=""' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("") + "</span>" +
+        ? '<span class="cgal">' + ims.map((u, i) => "<img " + (i ? "data-src" : "src") + '="' + esc(kucukGorsel(u)) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("") + "</span>" +   // diğer fotoğraflar dokununca iner (galeriTembel)
           '<span class="cdots">' + ims.map((u, i) => '<i' + (i ? "" : ' class="on"') + "></i>").join("") + "</span>"
         : x.img ? '<img src="' + esc(kucukGorsel(x.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
       (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") +
@@ -2741,15 +2759,7 @@
         ilk.slice(0, 4).forEach(iste);
       }, 1200);
     })();
-    // Kart galerisinde kaydırdıkça nokta göstergesi güncellenir
-    app.querySelectorAll(".cgal").forEach(g => {
-      g.addEventListener("scroll", () => {
-        const n = Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
-        const d = g.parentNode.querySelectorAll(".cdots i");
-        d.forEach((e, i) => e.classList.toggle("on", i === n));
-      }, { passive: true });
-      const a = g.closest("a"); galeriDokunus(g, a);
-    });
+    galeriBagla(app);
     const itg = document.getElementById("it-gal"); if (itg) galeriDokunus(itg, null);
     const satirlar = [...app.querySelectorAll(".chips, .fbar")];
     if (cipYer) satirlar.forEach((row, i) => { if (cipYer[i] != null) row.scrollLeft = cipYer[i]; });
@@ -3127,7 +3137,7 @@
     const P = Object.assign({}, parse(routeNow()).params); if ("q" in over) P.q = over.q;   // arama değiştiyse süzgeç yeni aramaya göre kurulur
     const F = Object.assign(fNorm(P), over), h = findsLink(F);
     history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h;
-    const box = document.getElementById("pres"), y = window.scrollY; if (box) { box.innerHTML = findsView(parse(h).params).html; window.scrollTo(0, y); }
+    const box = document.getElementById("pres"), y = window.scrollY; if (box) { box.innerHTML = findsView(parse(h).params).html; galeriBagla(box); window.scrollTo(0, y); }
   }
   let qTimer;
   function runSearch(commit) {
