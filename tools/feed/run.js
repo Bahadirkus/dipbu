@@ -73,7 +73,10 @@ async function readStore(cfg) {
     const brand = one(b, "brand"), pt = one(b, "product_type").split(/\s*>\s*/).filter(Boolean);
     let n = one(b, "title"); if (brand && n.toLocaleLowerCase("tr").startsWith(brand.toLocaleLowerCase("tr") + " ")) n = n.slice(brand.length + 1);
     n = n.replace(/\s+[A-Z0-9-]*\d[A-Z0-9-]{5,}$/, "");   // sondaki stok kodu ("... Şort 010908900")
-    const p = catOf(n + " " + (pt[pt.length - 1] || "")); if (!p || !n) continue;
+    /* Kategori ÖNCE ürünün kendi adından çıkar; ad hiçbir şey söylemiyorsa mağazanın kendi kategori yoluna bakılır.
+       (Önce yola bakılırsa mağazanın geniş kovaları adı eziyordu: M&S'in "Cars Pamuklu Şapka"sı mağazada
+        ayakkabı yolunda durduğu için Dipbu'da ayakkabı kategorisine düşüyordu.) */
+    const p = catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
     const gen = one(b, "gender").toLowerCase(), age = one(b, "age_group").toLowerCase();
     // Mağazanın kategori yolu cinsiyeti söylüyorsa o alınır; söylemiyorsa feed'in gender alanı
     let gr = pt.join(" "); if (!/(kadın|kadin|erkek|çocuk|cocuk|kız|bebek|unisex|women|\bmen\b)/i.test(gr.toLocaleLowerCase("tr"))) gr += " " + (G[gen] || "");

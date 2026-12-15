@@ -16,7 +16,7 @@
     ["taki", /\b(yüzük|kolye|küpe|bileklik|bilezik|pırlanta|charm|kol saati|saat\b|necklace|pendant|earring|bracelet|bangle|brooch|ring\b|cufflink|watch\b)/],
     ["corap", /(çora[pb]|\bsocks?\b)/],
     ["pijama", /(pijama|gecelik|sabahlık|robdöşambr|ev terliği|panduf)/],
-    ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içlik|iç çamaşır|bustiyer|büstiyer)/],
+    ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içlik|iç çamaşır|bustiyer|büstiyer|deniz şortu|deniz şort|yüzme şortu|mayo şortu)/],
     ["canta", /(çanta|valiz|portföy|clutch|\bbags?\b|backpack|tote\b|crossbody)/],
     ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşarp|cüzdan|kartlık|gözlük|şemsiye|kol düğmesi|anahtarlık|bandana|boyunluk|mendil)/],
     // \b Türkçe harflerde (ç, ş) çalışmaz: sözcük sınırı harf sınıfıyla aranır
