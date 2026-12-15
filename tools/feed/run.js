@@ -115,12 +115,13 @@ async function readStore(cfg) {
      aday olarak alınır, ama o ürün "Dipbu onaylı" sayılmaz. */
   /* Ölçülmüş düşüş: ya fiyat bizim ölçtüğümüz son 30 günün en düşüğünün altında, ya da düşüşü son 30 gün içinde
      kendi kaydımızda gördük ve fiyat o günden beri yükselmedi (3 gün önce düşüp sabit duran ürün de indirimlidir). */
-  const olculen = r => (r.r30 > 0 && r.now < r.r30) || (r.onc > r.now && r.dd >= 0 && r.dd <= 30);
+  const olculen = r => (r.r30 > r.now && r.tk >= 1) || (r.onc > r.now && r.dd >= 0 && r.dd <= 30);
   /* Hangi ürünü ölçümümüzle yargılayabiliriz: düşüşü gördüysek (onc) ya da en az 7 gündür ölçüyorsak.
      Ölçüm daha yeniyken "fiyat düşmedi" demek haksızlık olur — indirim biz ölçmeye başlamadan önce başlamış olabilir;
      o ürünler mağazanın kendi indirimiyle aday kalır ama "Dipbu onaylı" sayılmaz. */
-  const olcumVar = r => (r.r30 > 0 && r.tk >= 7) || r.onc > 0;
-  const secilir = r => olcumVar(r) ? olculen(r) : magPct(r) >= 0.3;
+  const yargila = r => (r.r30 > 0 && r.tk >= 7) || r.onc > 0;
+  // Onaylı ürün her hâlükârda girer; onaysız ürün yalnızca henüz yargılayamadığımız ve mağazanın %30+ indirim yazdığı üründür
+  const secilir = r => olculen(r) || (!yargila(r) && magPct(r) >= 0.3);
   const puan = r => {
     /* Kıyas fiyatı = savunabildiğimiz en yüksek referans: önce düşüşten önceki kendi ölçümümüz (onc),
        sonra son 30 günün en düşüğü (r30), en son mağazanın yazdığı eski fiyat. */
@@ -138,7 +139,7 @@ async function readStore(cfg) {
     return Math.max(0, Math.round(s));
   };
   const perCat = {}, out = [];
-  rows.forEach(r => { r.pz = puan(r); if (!olcumVar(r)) sayac.yeni++; else if (olculen(r)) sayac.gercek++; else sayac.sahte++; });
+  rows.forEach(r => { r.pz = puan(r); if (olculen(r)) sayac.gercek++; else if (yargila(r)) sayac.sahte++; else sayac.yeni++; });
   rows.filter(secilir).sort((a, z) => z.pz - a.pz).forEach(r => { if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) out.push(r); });
   /* Katalog: mağazanın stoktaki bütün ürünleri. Dipbu listesi yalnızca dip fiyatları gösterir;
      kategori ve mağaza sayfalarında kullanıcı mağazanın tüm ürünlerini görebilsin, sepette eşiğe ulaşmak için

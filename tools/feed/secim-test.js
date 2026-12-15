@@ -2,7 +2,7 @@
 // Seçim kuralı: hangi ürün Dipbu listesine girer, hangisi "Dipbu onaylı" olur
 const fs=require("fs");const src=fs.readFileSync("/home/claude/dipbu/tools/feed/run.js","utf8");
 const kod=src.slice(src.indexOf("  const magPct"), src.indexOf("  const perCat"));
-const F=new Function("return (function(){"+kod+"\nreturn {secilir,olculen,olcumVar,puan,magPct};})()")();
+const F=new Function("return (function(){"+kod+"\nreturn {secilir,olculen,yargila,puan,magPct};})()")();
 const T=[
  ["1 TL düşüş, ölçümümüzde", {now:1298,old:1500,r30:1299,tk:5,sz:["M"]}, true],
  ["3 gün önce düşmüş, sabit", {now:700,old:1000,r30:700,onc:1000,dd:3,tk:10,sz:["M"]}, true],
