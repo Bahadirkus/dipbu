@@ -2911,7 +2911,16 @@
         if (u.origin !== location.origin || STATIC_PAGES.test(u.pathname) || /\.[a-z0-9]+$/i.test(u.pathname)) return;
         h = "#" + u.pathname + u.search;
       }
-      e.preventDefault(); go(h);
+      e.preventDefault();
+      /* Zaten bulunduğun sekmeye yeniden dokunmak sayfanın başına götürür (uygulamalarda alışılmış davranış).
+         Süzgeçli listedeyken aynı sekme süzgeçsiz köke gider, ikinci dokunuşta başa sarar. */
+      const kok = yol(h) === yol(routeNow());
+      if (kok && a.closest("#tabbar")) {
+        if (routeNow() !== h) { go(h); return; }
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (er) { window.scrollTo(0, 0); }
+        return;
+      }
+      go(h);
     });
   }
 
