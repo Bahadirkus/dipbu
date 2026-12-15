@@ -280,7 +280,9 @@ window.DIPBU_DRV = function (CFG) {
     return cand[Math.min(S.cnav, cand.length - 1)];
   }
   function payReady() {
-    var l = [].slice.call(document.querySelectorAll('input[autocomplete="cc-number"],input[name*="cardnumber" i],input[name*="card_number" i],input[name*="card-number" i],input[name*="cardno" i],input[name*="kartno" i],input[name*="kart_no" i],input[name*="kartnumara" i],input[id*="cardnumber" i],input[id*="card-number" i],input[id*="kartno" i],input[placeholder*="kart num" i],[data-name="card-number"],iframe[src*="iyzi"],iframe[src*="masterpass"],iframe[src*="craftgate"],iframe[src*="paytr"],iframe[src*="shopifycs"],iframe[name*="card-fields"],iframe[title*="kart num" i],iframe[src*="payment" i]'));
+    var l = [].slice.call(document.querySelectorAll('input[autocomplete="cc-number"],input[name*="cardnumber" i],input[name*="card_number" i],input[name*="card-number" i],input[name*="cardno" i],input[name*="kartno" i],input[name*="kart_no" i],input[name*="kartnumara" i],input[id*="cardnumber" i],input[id*="card-number" i],input[id*="kartno" i],input[placeholder*="kart num" i],[data-name="card-number"],iframe[src*="iyzi"],iframe[src*="masterpass"],iframe[src*="craftgate"],iframe[src*="paytr"],iframe[src*="shopifycs"],iframe[name*="card-fields"],iframe[title*="kart num" i]'));
+    // Giriş sayfası hiçbir koşulda "kart adımı" sayılmaz
+    if (/giris|login|signin|sign-in|uye-?ol|register|kayit/.test(here()) || [].slice.call(document.querySelectorAll("input[type=password]")).some(vis)) return false;
     if (l.some(vis)) return true;
     var b = fold((document.body && document.body.innerText) || "");
     return /kart numarasi/.test(b) && /son kullanma|cvv|cvc|guvenlik kodu/.test(b);
