@@ -28,7 +28,7 @@ window.DATA_UPDATED = "2026-12-13";
 window.SITE = {
   name: "Dipbu",
   email: "info@dipbu.app", // iletişim e-postası — doldurulunca İletişim ve "Hata bildir" görünür
-  ga4: "",          // Google Analytics 4 ölçüm kimliği (G-XXXX) — doldurulunca çerez onayı çıkar
+  ga4: "G-DDTZQGWCMH", // Google Analytics 4 ölçüm kimliği ("Dipbu web" akışı, dipbu.app@gmail.com hesabı). Yalnızca web sitesinde ve kullanıcı izin verirse yüklenir; uygulamada yüklenmez
   updateEveryDays: 1, // kampanyalar kaç günde bir yenileniyor (1–7). Otomatik güncelleme sıklığıyla aynı tutulmalı; "eski veri" uyarısı buna göre çıkar
   logos: true       // mağaza logoları (mağazanın kendi site simgesi); false yapılırsa harf kutuları kalır
 };

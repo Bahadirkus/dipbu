@@ -59,6 +59,21 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak(ad + " ekranı çiziliyor", !!t.d.querySelector("#app " + sec) && !t.d.querySelector(".iskelet") && !t.d.querySelector("#app-fail") && t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
   }
+  // Kullanım ölçümü: izin verilmeden hiçbir Google betiği yüklenmemeli; "Kabul" denince yüklenmeli, "Reddet" denince asla
+  {
+    const t = await ac("/?tum=0");
+    const gt = () => t.d.querySelectorAll('script[src*="googletagmanager"]').length;
+    const bar = t.d.getElementById("consent");
+    bak("ölçüm: izin sorusu çıkıyor, izin verilmeden Google betiği yok", !!bar && gt() === 0 && typeof t.w.gtag !== "function");
+    const red = bar && bar.querySelector('[data-consent="no"]'); if (red) red.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(300);
+    bak("ölçüm: Reddet → soru kalkıyor, Google betiği yüklenmiyor", !t.d.getElementById("consent") && gt() === 0 && typeof t.w.gtag !== "function");
+    t.w.close();
+    const k = await ac("/?tum=0");
+    const kabul = (k.d.getElementById("consent") || { querySelector: () => null }).querySelector('[data-consent="yes"]');
+    if (kabul) kabul.dispatchEvent(new k.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(300);
+    bak("ölçüm: Kabul → Google betiği doğru kimlikle yükleniyor", k.d.querySelectorAll('script[src*="googletagmanager.com/gtag/js?id=G-"]').length === 1 && typeof k.w.gtag === "function");
+    k.w.close();
+  }
   // Çizim hatası olursa ekran boş kalmamalı: fiyat yazımı bilerek bozulur, kurtarma ekranı beklenir
   {
     const t = await ac("/?tum=0");

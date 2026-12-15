@@ -278,8 +278,11 @@
 
   /* ================= Ölçüm (Google Analytics yalnızca izinle) ================= */
   function track(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {} }
+  /* Kullanım ölçümü YALNIZCA web sitesinde ve yalnızca kullanıcı izin verirse çalışır. iPhone/Android uygulamasında
+     hiç yüklenmez: App Store'daki "veri toplanmıyor" beyanı doğru kalsın. */
+  const OLCUM = !!SITE.ga4 && !NATIVE;
   function loadAnalytics() {
-    if (!SITE.ga4 || window.gtag) return;
+    if (!OLCUM || window.gtag) return;
     const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(SITE.ga4);
     document.head.appendChild(s);
     window.dataLayer = window.dataLayer || [];
@@ -287,7 +290,7 @@
     window.gtag("js", new Date()); window.gtag("config", SITE.ga4, { anonymize_ip: true });
   }
   function consentBar() {
-    if (!SITE.ga4) return;
+    if (!OLCUM) return;
     const c = load("ir-consent", null);
     if (c === "yes") { loadAnalytics(); return; }
     if (c === "no") return;
@@ -2614,7 +2617,7 @@
         "<p>Son güncelleme: " + upd + "</p>" +
         "<h3>Hesap yok, veri bizde durmaz</h3><p>Sitede hesap ya da giriş yoktur. Kart numaranı ve kimlik numaranı istemiyoruz. İstersen Profil'e teslimat adresini (ad, telefon, e-posta, adres) ekleyebilirsin; bu bilgi yalnızca senin cihazında saklanır, sunucumuza gönderilmez ve kullanım istatistiklerine girmez. Mağazanın ödeme sayfasında adresini yeniden yazmaman için kullanılır. Uygulamada bir mağazanın sepetini hazırlattığında adresin yalnızca o mağazanın ödeme formuna yazılır; formu gönderen sensin.</p>" +
         "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, sepetin, teslimat adresin, kaydettiğin kampanyalar ve son aramaların yalnızca senin cihazındaki tarayıcı hafızasında (localStorage) saklanır; sunucumuza gönderilmez. Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
-        "<h3>Çerezler</h3><p>" + (SITE.ga4 ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Kendi çerezimizi kullanmıyoruz ve reklam ya da analiz amaçlı takip yapmıyoruz.") + "</p>" +
+        "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Kendi çerezimizi kullanmıyoruz ve reklam ya da analiz amaçlı takip yapmıyoruz.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
