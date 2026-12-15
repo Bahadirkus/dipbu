@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T14:24:12.787Z",
+ "at": "2026-12-15T15:02:55.720Z",
  "stores": [
   {
    "store": "colins",
@@ -31,7 +31,7 @@
     "yeni": 4114
    },
    "kesik": {},
-   "secs": 2
+   "secs": 4
   },
   {
    "store": "columbia",
@@ -47,7 +47,7 @@
     "yeni": 1431
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "puma",
@@ -63,7 +63,7 @@
     "yeni": 3055
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "sporthink",
@@ -79,7 +79,7 @@
     "yeni": 8324
    },
    "kesik": {},
-   "secs": 2
+   "secs": 7
   },
   {
    "store": "hatemoglu",
@@ -95,7 +95,7 @@
     "yeni": 1876
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "hotic",
@@ -111,7 +111,7 @@
     "yeni": 2397
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "koton",
@@ -127,7 +127,7 @@
     "yeni": 21976
    },
    "kesik": {},
-   "secs": 4
+   "secs": 50
   },
   {
    "store": "ayakkabidunyasi",
@@ -143,7 +143,7 @@
     "yeni": 5681
    },
    "kesik": {},
-   "secs": 2
+   "secs": 4
   },
   {
    "store": "dagi",
@@ -159,7 +159,7 @@
     "yeni": 3498
    },
    "kesik": {},
-   "secs": 1
+   "secs": 3
   },
   {
    "store": "jeanslab",
@@ -191,7 +191,7 @@
     "yeni": 4840
    },
    "kesik": {},
-   "secs": 2
+   "secs": 12
   },
   {
    "store": "ms",
@@ -207,7 +207,7 @@
     "yeni": 4796
    },
    "kesik": {},
-   "secs": 2
+   "secs": 3
   },
   {
    "store": "saatsaat",
