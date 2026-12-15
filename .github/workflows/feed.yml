@@ -22,6 +22,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # Gerçek feed okunmadan önce hat sahte bir feed'le denenir: kod bozuksa okuma hakkı harcanmaz, eski veri yerinde kalır.
+      - name: Hat testi (sahte feed, okuma hakkı harcamaz)
+        run: node tools/feed/uctan-uca-test.js
       - name: Fiyat geçmişini al ("fiyat-gecmisi" dalı)
         run: git fetch -q --depth 1 origin fiyat-gecmisi && git show FETCH_HEAD:history.json > /tmp/history.json || echo "Fiyat geçmişi yok, yeni başlıyor"
       - name: Feed'leri oku ve ürün dosyasını yaz

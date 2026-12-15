@@ -67,7 +67,7 @@ async function readStore(cfg) {
     const { u, aff } = links(one(b, "link")); if (!u) return;
     const key = one(b, "item_group_id") || u;
     let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b });
-    g.v.push({ old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), stock: /^in[ _]stock$/i.test(one(b, "availability")) });
+    g.v.push({ old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: one(b, "color"), stock: /^in[ _]stock$/i.test(one(b, "availability")) });
   });
   const rows = [], prices = {};
   for (const g of groups.values()) {
@@ -98,7 +98,10 @@ async function readStore(cfg) {
     ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
     const img = https(one(b, "image_link"));
     rows.push({ d: true, n, now, old, p, gr, u: g.u, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
-      sza: [...new Set(g.v.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))] });
+      sza: [...new Set(g.v.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))],
+      /* Renk: feed'in kendi "color" alanı, stoktaki seçeneklerden (ham hâliyle; yorumlamayı dizin üretimi yapar).
+         Birçok mağazanın ürün adında renk yazmıyor (Koton, M&S, Columbia, Puma: %0–1), renk süzgeci bu alana dayanır. */
+      rk: [...new Set(inS.map(x => x.color).filter(Boolean))].slice(0, 6).join("|").slice(0, 90) });
   }
   /* ---- Gerçek indirim ölçümü
      Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den

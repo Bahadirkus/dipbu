@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+/* Feed hattının uçtan uca testi: gerçek feed okunmaz (gizli adres ve okuma hakkı harcanmaz).
+   Deponun geçici bir kopyasında sahte bir feed'le (sahte-feed.js) bütün hat çalıştırılır:
+   run.js → build-products.js → build-catalog.js. Hat çökmemeli, katalog satırları beklenen alanları taşımalı. */
+const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
+const ROOT = path.join(__dirname, "..", ".."), T = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-e2e-"));
+for (const d of ["tools", "data", "assets"]) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true, filter: s => !/[\\/]data[\\/]katalog([\\/]|$)/.test(s) });
+fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true });
+let cikti = "";
+try {
+  cikti = execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
+    env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }) });
+} catch (e) { console.log("KALDI: feed hattı çöktü\n" + String(e.stdout || "").slice(-600) + String(e.stderr || "").slice(-600)); process.exit(1); }
+const w = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^koton-/.test(f)).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w));
+const K = w.KATALOG || {}, satir = k => ((K[k] || {}).r || [])[0] || [];
+const T2 = [
+  ["hat 14 mağazayı da işledi", /14 mağaza/.test(cikti)],
+  ["tişört: renk feed'den geliyor", satir("koton|tisort")[9] === "SİYAH"],
+  ["tişört: stoktaki iki beden", JSON.stringify(satir("koton|tisort")[6]) === '["S","M"]'],
+  ["bot: stoktaki iki renk var, stokta olmayan renk yok", satir("koton|bot")[9] === "Kahverengi|Taba"],
+  ["kazak: feed'de renk yoksa alan hiç yazılmıyor", satir("koton|triko").length === 9],
+  ["gömlek: indirimsiz ürün katalogda, eski fiyat 0", satir("koton|gomlek")[1] === 900 && satir("koton|gomlek")[2] === 0],
+  ["ürün adresi ortaklık bağlantısından çıkarılıyor", /^https:\/\/www\.koton\.com\/urun-1$/.test(((K["koton|tisort"] || {}).ub || "") + satir("koton|tisort")[3])]
+];
+let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
+fs.rmSync(T, { recursive: true, force: true });
+console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T2.length + ")");
+process.exit(kalan ? 1 : 0);
