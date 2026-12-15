@@ -1089,7 +1089,8 @@
   function cartSheet(x) {    // beden seçimi: yalnızca mağazada stokta görülen bedenler
     openSheet('<h2 id="sheet-t">Beden seç</h2><p>' + esc(x.b) + ", " + esc(x.n) + '</p><div class="fopts">' +
       sortSizes(x.sz).map(v => '<button class="fo sq' + (cart.some(c => c.u === x.u && c.sz === v) ? " on" : "") + (v === benimBeden(x) ? " benim" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '">' + esc(v) + "</button>").join("") +
-      '</div><small>' + (benimBeden(x) ? "Senin bedenin <b>" + esc(benimBeden(x)) + "</b> işaretli. " : "") + "Yalnızca mağazada stokta görülen bedenler listelenir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
+      '</div><small>' + (benimBeden(x) ? "Senin bedenin <b>" + esc(benimBeden(x)) + "</b> işaretli. " : "") +
+      'Yalnızca mağazada stokta görülen bedenler listelenir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
   }
   // Mağazada otomatik sepet: bağlantıyla sepete eklemeye izin veren mağazada (Shopify) tek dokunuşla ödeme sayfası açılır
   function cartLink(s, rows) {
