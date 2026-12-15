@@ -615,7 +615,8 @@
     if (!x.ger && x.old > x.eff && x.tk < 7) r.push("<li>İndirim oranı mağazanın bildirdiği eski fiyata göre hesaplanmıştır.</li>");
     if (x.r30 > 0 && x.tk >= 1) r.push("<li>" + (x.tk >= 30 ? "Son 30 günün en düşük fiyatı" : "Takip süresindeki en düşük fiyat") + ": <b>" + tlx(x.r30) + "</b></li>");
     if (x.dip > 0 && x.tk >= 1) r.push("<li>Kayıtlardaki en düşük fiyat: <b>" + tlx(x.dip) + "</b>" + (x.dipmi ? " (güncel fiyat)" : "") + "</li>");
-    if (x.dd >= 0 && x.onc > x.now) r.push("<li>Fiyat <b>" + (x.dd === 0 ? "bugün" : x.dd + " gün önce") + "</b> düştü; öncesinde " + tlx(x.onc) + " idi.</li>");
+    // Onay satırı eski fiyatı ve tarihi zaten yazdıysa aynı bilgi ikinci kez yazılmaz
+    if (!x.ger && x.dd >= 0 && x.onc > x.now) r.push("<li>Fiyat <b>" + (x.dd === 0 ? "bugün" : x.dd + " gün önce") + "</b> düştü; öncesinde " + tlx(x.onc) + " idi.</li>");
     else if (x.sbt >= 7) r.push("<li>Fiyat " + x.sbt + " gündür değişmedi.</li>");
     if (x.zam) r.push("<li>Son 30 gün içinde fiyat artışı kaydedilmiştir.</li>");
     return '<div class="it-track"><h3>Fiyat takibi</h3><ul>' + r.join("") + "</ul></div>";
