@@ -91,6 +91,9 @@ async function readStore(cfg) {
     if (/(kids|infant|toddler|newborn)/.test(age)) gr += " çocuk";
     const sizeOf = x => x.size || "STD";
     let ds = one(b, "description"); if (/^.{0,120}Ürünü\s+\S+\.com['’]da\.?$/i.test(ds)) ds = "";
+    // Bazı feed'ler açıklamanın başına kendi başlığını koyuyor; sayfada "Ürün açıklaması" başlığı zaten var
+    // (büyük harfte I → i olduğu için ı ve i birlikte aranır)
+    ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
     const img = https(one(b, "image_link"));
     rows.push({ d: true, n, now, old, p, gr, u: g.u, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
       sza: [...new Set(g.v.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))] });
