@@ -102,7 +102,10 @@ window.DIPBU_DRV = function (CFG) {
       if (!ctx && SZ_CTX.test(sig)) { ctx = true; sc += 5; }
       if (CARD.test(sig)) sc -= 10;
       var tg = p.tagName; if (tg === "HEADER" || tg === "FOOTER" || tg === "NAV" || tg === "TABLE") sc -= 10;
-      if (!lab && d > 0 && d < 6) { var tt = (p.innerText || "").slice(0, 260); if (tt.length < 260 && /beden|numara|size/i.test(tt)) { lab = true; sc += 3; } }
+      if (!lab && d > 0 && d < 6) {
+        var tt = (p.innerText || "").slice(0, 260);
+        if (tt.length < 260 ? /beden|numara|size/i.test(tt) : d < 5 && p.childElementCount < 12 && [].slice.call(p.children).some(function (ch) { var x = (ch.textContent || "").trim(); return x.length < 40 && /^(beden|numara|size)\b/i.test(x); })) { lab = true; sc += 3; }
+      }
     }
     return { sc: sc, off: off };
   }
@@ -125,7 +128,15 @@ window.DIPBU_DRV = function (CFG) {
   }
   function clickEl(el) {
     try { el.scrollIntoView({ block: "center" }); } catch (e) {}
-    if (el.tagName === "OPTION") { var s = el.closest("select"); if (s) { s.value = el.value; el.selected = true; ["input", "change"].forEach(function (t) { s.dispatchEvent(new Event(t, { bubbles: true })); }); } return; }
+    if (el.tagName === "OPTION") {
+      var s = el.closest("select");
+      if (s) {
+        s.value = el.value; el.selected = true; ["input", "change"].forEach(function (t) { s.dispatchEvent(new Event(t, { bubbles: true })); });
+        var w = s.parentElement && s.parentElement.closest("pz-select,[name='" + (s.getAttribute("name") || "-") + "']");       // özel seçim bileşeni kendi değerini ayrı tutuyorsa
+        if (w && w !== s && "value" in w) { try { w.value = el.value; w.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {} }
+      }
+      return;
+    }
     if (el.tagName === "INPUT" && !vis(el)) { var lb = (el.labels && el.labels[0]) || el.closest("label"); if (lb) { lb.click(); return; } }
     el.click();
   }
@@ -158,8 +169,8 @@ window.DIPBU_DRV = function (CFG) {
     // sınıf adları anlamsızsa: "Beden" yazısının yanındaki tek seçenek
     var labs = [].slice.call(document.querySelectorAll("span,label,p,div,legend,b,strong")).filter(function (e) { return !e.children.length && vis(e) && /^(beden|numara|beden secimi|beden seciniz|size)$/.test(txt(e)) && !e.closest("header,footer,nav"); });
     for (var j = 0; j < labs.length; j++) {
-      var box = labs[j].parentElement && labs[j].parentElement.parentElement; if (!box) continue;
-      var op = [].slice.call(box.querySelectorAll("button,[role=button],[role=radio],li,label,a")).filter(function (o) { var t = (o.textContent || "").trim(); return vis(o) && t.length > 0 && t.length < 10 && !/tablo|rehber|guide/i.test(t) && !ctxScore(o).off; });
+      var box = labs[j].parentElement, op = [];
+      for (var up = 0; box && up < 4 && !op.length; up++, box = box.parentElement) op = [].slice.call(box.querySelectorAll("button,[role=button],[role=radio],li,label,a")).filter(function (o) { var t = (o.textContent || "").trim(); return vis(o) && o !== labs[j] && t.length > 0 && t.length < 10 && !/tablo|rehber|guide|sepet/i.test(t) && !ctxScore(o).off; });
       var u2 = []; op.forEach(function (o) { var t = nz(o.textContent); if (u2.indexOf(t) < 0) u2.push(t); });
       if (u2.length === 1) { clickEl(op[0]); note("tek secenek secildi (etiket)"); await sleep(700); return true; }
     }
