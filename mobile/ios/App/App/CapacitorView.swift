@@ -48,10 +48,17 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
         let fill = call.getString("fill") ?? ""
         let prep = call.getString("prep") ?? ""
         let checkoutScript = call.getString("checkoutScript") ?? ""
+        // entry: mağazaya ortaklık bağlantısı üzerinden girilecekse ilk açılacak adres (başka alan adı olabilir, mağazaya yönlenir).
+        var entryURL: URL? = nil
+        if let e = call.getString("entry"), let u = URL(string: e), u.scheme == "https" { entryURL = u }
+        // cover: hazırlık ekranının en uzun kalacağı süre (saniye). Ürünleri tek tek açan mağazalarda uzun tutulur.
+        let coverMax = min(max(call.getDouble("cover") ?? 45, 20), 180)
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let top = self.bridge?.viewController else { call.reject("Ekran açılamadı"); return }
             if self.shown != nil { call.reject("Mağaza ekranı zaten açık"); return }
             let vc = StoreCartViewController(startURL: startURL, checkoutURL: checkoutURL, host: host, storeTitle: title, cartScript: cart, fillScript: fill, prepScript: prep, checkoutScript: checkoutScript)
+            vc.entryURL = entryURL
+            vc.coverMax = coverMax
             vc.onEvent = { [weak self] name, data in self?.notifyListeners(name, data: data) }
             vc.modalPresentationStyle = .fullScreen
             self.shown = vc
@@ -86,6 +93,11 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     // 0: mağaza sayfası yükleniyor, 1: sepete ekleniyor, 2: ödeme sayfası, 3: otomatik işlem yok
     private var phase = 0
     private var closed = false
+    // Her sayfa yüklenişinde artar; "son yüklemeden beri bir şey olmadı" denetimi için
+    private var loadGen = 0
+    private var lastCode = ""
+    var entryURL: URL?
+    var coverMax: TimeInterval = 45
     var onEvent: ((String, [String: Any]) -> Void)?
 
     init(startURL: URL, checkoutURL: URL, host: String, storeTitle: String, cartScript: String, fillScript: String, prepScript: String, checkoutScript: String) {
@@ -204,10 +216,17 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             coverStack.trailingAnchor.constraint(equalTo: cover.trailingAnchor, constant: -32)
         ])
         // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 45) { [weak self] in self?.uncover() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + coverMax) { [weak self] in self?.uncover() }
 
         say("Mağaza sitesi açılıyor…", busy: true)
-        web.load(URLRequest(url: startURL))
+        web.load(URLRequest(url: entryURL ?? startURL))
+        // Ortaklık bağlantısı mağazaya ulaşmazsa mağazanın kendi adresinden devam et
+        if entryURL != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 9) { [weak self] in
+                guard let self = self, !self.closed, self.phase == 0, !self.onStore(self.web.url) else { return }
+                self.web.load(URLRequest(url: self.startURL))
+            }
+        }
     }
 
     private func uncover(after delay: TimeInterval = 0) {
@@ -299,7 +318,21 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         // Sayfadan yalnızca bilinen kısa kodlar kabul edilir; sayfanın gönderdiği metin ekrana yazılmaz.
         guard phase == 2, let code = message.body as? String, onStore(message.frameInfo.request.url ?? web.url) else { return }
+        // Sürücünün sonuç raporu: ekrana yazılmaz, yalnızca Dipbu'nun kendi ekranına iletilir
+        if code.hasPrefix("res:") {
+            onEvent?("cart", ["json": String(code.dropFirst(4))])
+            return
+        }
+        let before = lastCode
+        lastCode = code
+        // "manual" eski sürümlerle uyum için her devirde ayrıca gönderilir; daha açıklayıcı bir ileti yazıldıysa onu ezme
+        if code == "manual" && ["login", "self", "stuck"].contains(before) { lastCode = before; uncover(); return }
         switch code {
+        case "add": say("Ürünler mağazanın sepetine ekleniyor…", busy: true)
+        case "tocart": say("Mağazanın sepeti denetleniyor…", busy: true)
+        case "login": say("Bu mağaza ödeme için üyelik istiyor. Ürünlerin sepette; giriş yapıp devam edebilirsin."); uncover()
+        case "self": say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende."); uncover()
+        case "stuck": say("Buradan sonrası otomatik ilerletilemedi. Kaldığın yerden sen sürdürebilirsin."); uncover()
         case "guest": say("E-posta ve telefonun giriliyor…", busy: true)
         case "addr": say("Adres bilgilerin giriliyor…", busy: true)
         case "addrsel": say("Teslimat adresi seçiliyor…", busy: true)
@@ -313,7 +346,19 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     // MARK: WKNavigationDelegate
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        guard !closed, onStore(webView.url) else { spinner.stopAnimating(); if phase >= 2 { uncover() }; return }
+        loadGen += 1
+        let gen = loadGen
+        guard !closed, onStore(webView.url) else {
+            spinner.stopAnimating()
+            // Mağaza dışı bir sayfa (ortaklık yönlendirmesi olabilir): birkaç saniye sonra hâlâ oradaysak ekranı aç
+            if phase >= 2 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+                    guard let self = self, gen == self.loadGen, !self.onStore(self.web.url) else { return }
+                    self.uncover()
+                }
+            }
+            return
+        }
         if !prepScript.isEmpty { webView.evaluateJavaScript(prepScript, completionHandler: nil) }
         if phase == 0 {
             phase = 1
@@ -321,8 +366,11 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         } else if phase == 2 {
             spinner.stopAnimating()
             runFill()
-            // Adımlar sürerken sayfa kapalı kalır; en geç 25 saniye sonra açılır
-            DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in self?.uncover() }
+            // Adımlar sürerken sayfa kapalı kalır; son sayfa yüklenişinden 25 saniye sonra hâlâ bitmediyse açılır
+            DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in
+                guard let self = self, gen == self.loadGen else { return }
+                self.uncover()
+            }
         }
     }
 

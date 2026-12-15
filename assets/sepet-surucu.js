@@ -229,7 +229,7 @@ window.DIPBU_DRV = function (CFG) {
   var CART_RX = /(^|\/)(sepet(im)?|cart|basket|baskets\/basket|shopping-?cart|alisveris-?sepeti(m)?|bag|checkout\/cart)(\/index)?(\.html|\.aspx)?$/;
   var EMPTY = /sepetiniz(de)? (su an(da)? )?(bos|urun bulunm|urun yok)|sepetinizde urun bulunm|alisveris sepetiniz bos|your (cart|bag|basket) is( currently)? empty|sepetin bos/;
   var TOPAY = /^(alisverisi tamamla|siparisi tamamla|sepeti onayla|odemeye gec|odeme adimina gec|odemeye ilerle|guvenli odeme|alisverisi bitir|sepeti tamamla|satin almaya devam et|devam et|devam|checkout|proceed to checkout|alisverisi tamamla \d.*)$/;
-  var NEVER = /(odemeyi tamamla|odeme yap|hemen al|onayla ve ode|kart ile ode|3d secure|siparisi onayla|siparis ver|satin al$)/;
+  var NEVER = /(odemeyi tamamla|odeme yap|hemen al|onayla ve ode|kart ile ode|3d secure|siparisi onayla|siparis ver|satin al$|simdi ode|simdi satin al|odemeyi onayla|siparisi gonder|complete order|pay now|place order)/;
   function cartUrl() {
     var l = [].slice.call(document.querySelectorAll("a[href]")).filter(function (a) { try { var u = new URL(a.href); return u.host === location.host && CART_RX.test(pathOf(a.href)); } catch (e) { return false; } });
     var cand = [];
@@ -239,7 +239,7 @@ window.DIPBU_DRV = function (CFG) {
     return cand[Math.min(S.cnav, cand.length - 1)];
   }
   function payReady() {
-    var l = [].slice.call(document.querySelectorAll('input[autocomplete="cc-number"],input[name*="cardnumber" i],input[name*="card_number" i],input[name*="card-number" i],input[name*="cardno" i],input[name*="kartno" i],input[name*="kart_no" i],input[name*="kartnumara" i],input[id*="cardnumber" i],input[id*="card-number" i],input[id*="kartno" i],input[placeholder*="kart num" i],[data-name="card-number"],iframe[src*="iyzi"],iframe[src*="masterpass"],iframe[src*="craftgate"],iframe[src*="paytr"]'));
+    var l = [].slice.call(document.querySelectorAll('input[autocomplete="cc-number"],input[name*="cardnumber" i],input[name*="card_number" i],input[name*="card-number" i],input[name*="cardno" i],input[name*="kartno" i],input[name*="kart_no" i],input[name*="kartnumara" i],input[id*="cardnumber" i],input[id*="card-number" i],input[id*="kartno" i],input[placeholder*="kart num" i],[data-name="card-number"],iframe[src*="iyzi"],iframe[src*="masterpass"],iframe[src*="craftgate"],iframe[src*="paytr"],iframe[src*="shopifycs"],iframe[name*="card-fields"],iframe[title*="kart num" i],iframe[src*="payment" i]'));
     if (l.some(vis)) return true;
     var b = fold((document.body && document.body.innerText) || "");
     return /kart numarasi/.test(b) && /son kullanma|cvv|cvc|guvenlik kodu/.test(b);
@@ -283,7 +283,6 @@ window.DIPBU_DRV = function (CFG) {
       var b = findBtn(document, TOPAY);
       if (b) {
         S.step = "pay"; save(); note("odemeye gec: " + txt(b) + " [" + b.tagName + "]");
-        if (CFG.hold && b.href && !/^javascript/i.test(b.getAttribute("href") || "")) { window.__dipbuNext = b.href; return "end"; }      // deneme: bağlantıyı bildir, basma
         (b.querySelector(".pz-button__text") || b).click(); await sleep(2500); return "";
       }
       await sleep(500);
@@ -301,13 +300,16 @@ window.DIPBU_DRV = function (CFG) {
   function descOf(el) {
     var lb = (el.labels && el.labels[0] && el.labels[0].textContent) || "";
     if (!lb && el.id) { var l2 = document.querySelector('label[for="' + el.id + '"]'); lb = l2 ? l2.textContent : ""; }
-    if (!lb) { var w = el.closest("label,.form-group,.form-row,.field,.input-wrapper,[class*=form-item],[class*=input],[class*=field],li,div"); var l3 = w && w.querySelector("label,.label,[class*=label]"); lb = l3 ? l3.textContent : ""; }
+    if (!lb && el.getAttribute("aria-labelledby")) { var l4 = document.getElementById(el.getAttribute("aria-labelledby").split(" ")[0]); lb = l4 ? l4.textContent : ""; }
+    if (!lb) { var w = el.parentElement; for (var d = 0; w && d < 4; d++, w = w.parentElement) { if (w.querySelectorAll("input:not([type=hidden]),select,textarea").length > 1) break; var l3 = w.querySelector("label,.label,[class*=label],legend"); if (l3 && l3.textContent.trim().length < 60) { lb = l3.textContent; break; } } }
     var first = el.tagName === "SELECT" && el.options && el.options[0] ? el.options[0].text : "";
     return { lab: fold(lb + " " + (el.getAttribute("placeholder") || "") + " " + (el.getAttribute("aria-label") || "") + " " + first), nm: fold((el.getAttribute("name") || "") + " " + (el.id || "") + " " + (el.getAttribute("autocomplete") || "")) };
   }
   function kindOf(el) {
     var tp = (el.getAttribute("type") || "").toLowerCase(), d = descOf(el), L = d.lab, N = d.nm, B = L + " | " + N;
     if (/^(hidden|password|checkbox|radio|file|search|submit|button|image)$/.test(tp)) return "";
+    if (el.getAttribute("aria-hidden") === "true" || el.getAttribute("tabindex") === "-1" || el.closest("[aria-hidden=true]")) return "";       // mağazanın gizli tuttuğu yardımcı alan
+    var rc = el.getBoundingClientRect(); if (rc.width < 12 || rc.height < 8 || +getComputedStyle(el).opacity === 0) return "";
     if (SKIP.test(L) || /coupon|promo|gift|search|card|cvv|password|identity|tax|company|captcha|otp/.test(N)) return "";
     if (el.tagName === "SELECT") {
       if (/mahalle|semt/.test(L) || /mahalle|neighbou?rhood|quarter/.test(N)) return "mahalle";
@@ -325,6 +327,8 @@ window.DIPBU_DRV = function (CFG) {
     if (/soyad|soyisim|last ?name|surname|family/.test(B)) return "soyad";
     if (/(^| )(ad|adi|adiniz|isim|isminiz)( |$)/.test(L) || /first ?name|given|(^| )(name|ad|adi)( |$)/.test(N)) return "ad";
     if (/mahalle/.test(L) && el.tagName !== "TEXTAREA") return "mahalleyazi";
+    if (/ilce|semt/.test(L) || /township|county|ilce/.test(N)) return "ilceyazi";
+    if (/(^| )(il|sehir)( |$)/.test(L) || /(^| )(city|province|sehir)( |$)/.test(N)) return /ilce/.test(L) ? "ilceyazi" : "ilyazi";
     if (/adres|address|sokak|cadde|(^| )line( |$)/.test(B)) return "adres";
     return "";
   }
@@ -371,7 +375,8 @@ window.DIPBU_DRV = function (CFG) {
     var say = function (c) { if (said !== c) { said = c; post(c); } };
     for (var n = 0; n < 260; n++) {
       await sleep(700);
-      if (payReady()) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); return; }
+      var pr = payReady(), left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return vis(el) && !done.get(el) && kindOf(el) && !el.value; }).length : 0;
+      if (pr && (!left || n > 40)) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
       if (EMPTY.test(fold((document.body && document.body.innerText) || "").slice(0, 3000)) && CART_RX.test(here())) { say("manual"); banner("Mağazanın sepeti boş görünüyor.", "bad"); return; }
       if (n === 2 || n === 8) closeOverlays();
       var acted = false;
@@ -391,9 +396,9 @@ window.DIPBU_DRV = function (CFG) {
         if (!vis(el) || done.get(el)) return;
         if (pw && el.form && pw.form === el.form) return;                 // giriş formuna yazma
         var kd = kindOf(el); if (!kd) return;
-        if (CFG.dry) { done.set(el, 1); dry.push(kd + " <- " + (el.getAttribute("name") || el.id || descOf(el).lab.slice(0, 24))); return; }
+        if (CFG.dry) { done.set(el, 1); dry.push(kd + "<" + (el.getAttribute("name") || el.id || descOf(el).lab).slice(0, 16)); return; }
         if (el.tagName === "SELECT") { var r = pickSel(el, kd === "il" ? a.il : kd === "ilce" ? a.ilce : a.mahalle, kd === "mahalle"); if (r === 1) k++; else if (r === 0) wait = true; else unknown++; return; }
-        var v = kd === "eposta" ? a.eposta : kd === "tel" ? telFor(el) : kd === "pk" ? a.pk : kd === "baslik" ? "Ev" : kd === "adsoyad" ? a.ad + " " + a.soyad : kd === "soyad" ? a.soyad : kd === "ad" ? a.ad : kd === "mahalleyazi" ? a.mahalle : kd === "adres" ? a.adres : "";
+        var v = kd === "eposta" ? a.eposta : kd === "tel" ? telFor(el) : kd === "pk" ? a.pk : kd === "baslik" ? "Ev" : kd === "adsoyad" ? a.ad + " " + a.soyad : kd === "soyad" ? a.soyad : kd === "ad" ? a.ad : kd === "mahalleyazi" ? a.mahalle : kd === "ilceyazi" ? a.ilce : kd === "ilyazi" ? a.il : kd === "adres" ? a.adres : "";
         if (setVal(el, v)) k++;
       });
       if (CFG.dry) { if (n > 6) break; continue; }
