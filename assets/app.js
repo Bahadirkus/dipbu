@@ -2511,17 +2511,24 @@
       const c = navigator.connection || {};
       if (c.saveData || /2g/.test(c.effectiveType || "") || !window.IntersectionObserver) return;
       const kartlar = app.querySelectorAll(".pcard[data-s]"); if (!kartlar.length) return;
+      const iste = s2 => {
+        if (!s2) return;
+        if (DSTATE[s2] === "ok") { kartGaleri(s2); return; }
+        if (DSTATE[s2]) return;
+        loadDetail(s2, () => kartGaleri(s2));
+      };
       const io = new IntersectionObserver(gir => {
-        gir.forEach(g => {
-          if (!g.isIntersecting) return;
-          const s2 = g.target.dataset.s; io.unobserve(g.target);
-          if (!s2) return;
-          if (DSTATE[s2] === "ok") { kartGaleri(s2); return; }
-          if (DSTATE[s2]) return;
-          loadDetail(s2, () => kartGaleri(s2));
-        });
+        gir.forEach(g => { if (!g.isIntersecting) return; io.unobserve(g.target); iste(g.target.dataset.s); });
       }, { rootMargin: "300px" });
       kartlar.forEach(k => io.observe(k));
+      /* Yedek: bazı ortamlarda (sekme arka planda, eski tarayıcı) gözlemci hiç tetiklenmiyor.
+         Kısa bir süre sonra hiçbir dosya istenmediyse listenin başındaki mağazalar doğrudan istenir. */
+      setTimeout(() => {
+        if (Object.keys(DSTATE).length) return;
+        const ilk = [];
+        [...kartlar].slice(0, 24).forEach(k => { const s2 = k.dataset.s; if (s2 && !ilk.includes(s2)) ilk.push(s2); });
+        ilk.slice(0, 4).forEach(iste);
+      }, 1200);
     })();
     // Kart galerisinde kaydırdıkça nokta göstergesi güncellenir
     app.querySelectorAll(".cgal").forEach(g => {
