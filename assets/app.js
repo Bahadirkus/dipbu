@@ -691,6 +691,13 @@
   }
   /* Fotoğrafın sol altındaki rozetler tek bir sütunda durur (onay üstte, stok altta): ayrı ayrı
      konumlandırıldıklarında aynı köşeye denk gelip üst üste biniyorlardı. */
+  // Kullanıcının öğrenilmiş bedenlerinden bu üründe stokta olan ilki
+  function benimBeden(x) {
+    if (!x || !x.sz || !x.sz.length) return "";
+    const gr = szGroup(x);
+    const m = tasteSizes().filter(t => t.slice(0, 2) === gr + ":").map(t => t.slice(2)).filter(v => x.sz.includes(v));
+    return m[0] || "";
+  }
   function rozetler(x) {
     const a = verBadge(x), b = sonBeden(x);
     return a || b ? '<span class="pbadges">' + a + b + "</span>" : "";
@@ -987,7 +994,9 @@
     loadDetail(x.s);
     const D = detailOf(x) || {}, st = D.st || {};
     const b = BRANDS[x.s], sizes = x.sz && x.sz.length ? sortSizes(x.sz) : [];
-    let sel = sizes.length === 1 ? sizes[0] : (itemSz[id] || ""); if (sel && !sizes.includes(sel)) sel = "";
+    /* Kullanıcının kendi bedeni stoktaysa önceden seçili gelir: kartta "L" yazarken sepete M eklenmesi
+       karışıklığının kaynağı, seçimin boş başlayıp listedeki ilk bedene dokunulmasıydı. */
+    let sel = sizes.length === 1 ? sizes[0] : (itemSz[id] || benimBeden(x) || ""); if (sel && !sizes.includes(sel)) sel = "";
     const inCart = cart.some(c => c.u === x.u && (c.sz || "") === sel), need = sizes.length && !sel;
     const seen = (window.PRODUCT_SEEN || {})[x.s], seenTxt = seen ? fDay(parseDay(seen.slice(0, 10))) + " " + seen.slice(11, 16) : fLong(parseDay(x.seen));
     const genTxt = (x.g || []).length >= 3 ? "Herkes" : (x.g || []).map(g => GENDER_LABEL[g]).join(", ");
@@ -1079,8 +1088,8 @@
   }
   function cartSheet(x) {    // beden seçimi: yalnızca mağazada stokta görülen bedenler
     openSheet('<h2 id="sheet-t">Beden seç</h2><p>' + esc(x.b) + ", " + esc(x.n) + '</p><div class="fopts">' +
-      sortSizes(x.sz).map(v => '<button class="fo sq' + (cart.some(c => c.u === x.u && c.sz === v) ? " on" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '">' + esc(v) + "</button>").join("") +
-      '</div><small>Yalnızca mağazada stokta görülen bedenler listelenir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
+      sortSizes(x.sz).map(v => '<button class="fo sq' + (cart.some(c => c.u === x.u && c.sz === v) ? " on" : "") + (v === benimBeden(x) ? " benim" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '">' + esc(v) + "</button>").join("") +
+      '</div><small>' + (benimBeden(x) ? "Senin bedenin <b>" + esc(benimBeden(x)) + "</b> işaretli. " : "") + "Yalnızca mağazada stokta görülen bedenler listelenir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
   }
   // Mağazada otomatik sepet: bağlantıyla sepete eklemeye izin veren mağazada (Shopify) tek dokunuşla ödeme sayfası açılır
   function cartLink(s, rows) {
