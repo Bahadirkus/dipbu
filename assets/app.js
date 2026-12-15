@@ -3125,39 +3125,52 @@
     });
   }
 
-  /* Ürün fotoğrafı: iki parmakla yakınlaştır, bırakınca eski haline döner. Tam ekran görüntüleyici yerine
-     doğrudan fotoğrafın üstünde çalışır; yakınken parmakları gezdirerek fotoğrafta dolaşılır. */
+  /* Ürün fotoğrafı: iki parmakla yakınlaştırma. Fotoğraf kendi çerçevesinde büyümez — tam ekran bir
+     katmana kaldırılır (kopyası, aynı kaynakla; yeniden indirilmez, bu yüzden titremez) ve parmakların
+     arasında bütün ekranı kaplayacak şekilde büyür. Parmaklar kalkınca kendi yerine geri oturur.
+     Büyütürken galeri kaymaz: iki parmak varken yan kaydırma zaten devre dışı kalıyor. */
   (function () {
-    const EN_COK = 4;
-    let im = null, kap = null, d0 = 0, o0 = null, m0 = null, k = 1;
+    const EN_COK = 4.5;
+    let im = null, kap = null, klon = null, perde = null, d0 = 0, m0 = null, k = 1;
     const uzaklik = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const orta = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
     function hareket(e) {
-      if (!im || e.touches.length !== 2) return;
-      e.preventDefault();                                    // sayfanın kendi yakınlaştırması/kaydırması devreye girmesin
+      if (!klon || e.touches.length !== 2) return;
+      e.preventDefault();                                    // sayfanın kendi yakınlaştırması/kaydırması girmesin
       k = Math.min(EN_COK, Math.max(1, uzaklik(e.touches) / d0));
       const m = orta(e.touches);
-      im.style.transform = "translate(" + (m.x - m0.x) + "px," + (m.y - m0.y) + "px) scale(" + k + ")";
+      klon.style.transform = "translate(" + (m.x - m0.x) + "px," + (m.y - m0.y) + "px) scale(" + k + ")";
+      perde.style.opacity = String(Math.min(1, (k - 1) / 1.5) * 0.94);
     }
     function bitir() {
-      if (!im) return;
-      const g = im, c = kap; im = null; kap = null;
+      if (!klon) return;
+      const g = klon, p = perde, o = im, c = kap;
+      klon = null; perde = null; im = null; kap = null;
       if (c) c.removeEventListener("touchmove", hareket, { passive: false });
-      g.style.transition = "transform .18s ease-out"; g.style.transform = "";
-      setTimeout(() => { g.style.transition = ""; g.style.zIndex = ""; if (c) c.style.overflowY = ""; }, 200);
+      g.style.transition = "transform .22s cubic-bezier(.22,.61,.36,1)";
+      p.style.transition = "opacity .22s linear";
+      requestAnimationFrame(() => { g.style.transform = "translate(0px,0px) scale(1)"; p.style.opacity = "0"; });
+      const kapat = () => { g.remove(); p.remove(); if (o) o.style.visibility = ""; };
+      setTimeout(kapat, 240);
     }
     document.addEventListener("touchstart", e => {
-      if (e.touches.length !== 2) { if (im) bitir(); return; }
-      const hedef = e.target.closest(".it-gal img"); if (!hedef) return;
+      if (e.touches.length !== 2) { if (klon) bitir(); return; }
+      const hedef = e.target.closest(".it-gal img"); if (!hedef || klon) return;
+      const r = hedef.getBoundingClientRect(); if (!r.width) return;
       im = hedef; kap = hedef.closest(".it-gal");
       d0 = uzaklik(e.touches) || 1; m0 = orta(e.touches); k = 1;
-      const r = im.getBoundingClientRect();
-      o0 = { x: ((m0.x - r.left) / r.width) * 100, y: ((m0.y - r.top) / r.height) * 100 };
-      im.style.transition = ""; im.style.transformOrigin = o0.x + "% " + o0.y + "%"; im.style.zIndex = "3";
-      if (kap) { kap.style.overflowY = "hidden"; kap.addEventListener("touchmove", hareket, { passive: false }); }
+      perde = document.createElement("div"); perde.className = "zoom-perde";
+      klon = document.createElement("img");
+      klon.className = "zoom-klon"; klon.src = hedef.currentSrc || hedef.src; klon.alt = "";
+      klon.referrerPolicy = "no-referrer"; klon.draggable = false;
+      klon.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;" +
+        "object-fit:" + (getComputedStyle(hedef).objectFit || "contain") + ";" +
+        "transform-origin:" + (((m0.x - r.left) / r.width) * 100) + "% " + (((m0.y - r.top) / r.height) * 100) + "%";
+      document.body.appendChild(perde); document.body.appendChild(klon);
+      hedef.style.visibility = "hidden";                     // altta ikinci bir kopya görünmesin
+      kap.addEventListener("touchmove", hareket, { passive: false });
     }, { passive: true });
-
-    document.addEventListener("touchend", e => { if (im && e.touches.length < 2) bitir(); }, { passive: true });
+    document.addEventListener("touchend", e => { if (klon && e.touches.length < 2) bitir(); }, { passive: true });
     document.addEventListener("touchcancel", bitir, { passive: true });
     /* iOS Safari'nin kendi sayfa yakınlaştırması fotoğrafın üstünde devreye girmesin */
     document.addEventListener("gesturestart", e => { if (e.target.closest && e.target.closest(".it-gal img")) e.preventDefault(); });

@@ -956,3 +956,29 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 #geriarka{position:fixed;inset:0;z-index:1;overflow:hidden;background:var(--bg);pointer-events:none}
 #geriarka .ga-in{position:absolute;left:0;right:0;top:0;will-change:transform}
 #geriarka .ga-dim{position:absolute;inset:0;background:#000;opacity:.16;will-change:opacity}
+/* Açılış iskeleti: sayfa açılır açılmaz (JS beklenmeden) listenin düzeni görünür, boş ekran kalmaz.
+   İlk çizimde #app içeriği değiştiği için kendiliğinden kaybolur. Arama motorları için gizli kalır. */
+.iskelet{display:none}
+.js .iskelet{display:block;padding-bottom:20px}
+.isk-b,.isk-im,.isk-s{display:block;background:var(--fog);border-radius:8px;position:relative;overflow:hidden}
+.isk-bar{min-height:52px;display:flex;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.isk-ara{height:38px;width:100%;border-radius:19px}
+.isk-seg{display:flex;gap:24px;margin:10px 16px 8px}
+.isk-seg .isk-b{height:17px;width:88px}
+.isk-fbar{display:flex;gap:8px;padding:4px 16px 14px}
+.isk-fbar .isk-b{height:34px;width:96px;border-radius:17px}
+.isk-fbar .isk-b:nth-child(2){width:84px}
+.isk-fbar .isk-b:nth-child(3){width:72px}
+.isk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px;padding:0 16px}
+.isk-k{display:flex;flex-direction:column;gap:7px;min-width:0}
+.isk-im{aspect-ratio:4/5;border-radius:16px}
+.isk-s{height:12px}
+.isk-s.kisa{width:52%}
+@media (min-width:600px){.isk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:no-preference){
+  .isk-b::after,.isk-im::after,.isk-s::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:iskParla 1.25s infinite}
+  @keyframes iskParla{100%{transform:translateX(100%)}}
+}
+/* İki parmakla yakınlaştırma: fotoğraf tam ekran katmana kaldırılır, çerçevesiyle sınırlı kalmaz */
+.zoom-perde{position:fixed;inset:0;z-index:94;background:#000;opacity:0;pointer-events:none}
+.zoom-klon{position:fixed;z-index:95;pointer-events:none;background:#fff;will-change:transform;-webkit-user-drag:none;-webkit-touch-callout:none}
