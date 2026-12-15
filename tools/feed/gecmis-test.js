@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+/* Fiyat geçmişi birim testi: node tools/feed/gecmis-test.js */
 const fs=require("fs"); const src=fs.readFileSync("/home/claude/dipbu/tools/feed/run.js","utf8");
 const kod=src.slice(src.indexOf("function hEkle"), src.indexOf("function hYaz"));
 const { hEkle, hOlcu } = new Function(kod + "; return { hEkle, hOlcu };")();
@@ -12,7 +14,8 @@ const T=[];
  const o=hOlcu(H,"x","/a",14,1200);T.push(["zam yakalanıyor",o.zam30===true&&o.ref30===700]);}
 // 4) 30 gün ölçüm: ref30 son 30 gün, dip en düşük
 {const H={v:1,seen:{},p:{}};hEkle(H,"x",{"/a":500},1);hEkle(H,"x",{"/a":900},20);
- const o=hOlcu(H,"x","/a",40,900);T.push(["30 gün penceresi",o.ref30===500&&o.dip===500&&o.takip===39&&o.zam30===true]);   // 10-20. günlerde fiyat 500'du: son 30 günün en düşüğü 500}
+ const o=hOlcu(H,"x","/a",40,900);// 10-20. günlerde fiyat 500 idi: son 30 günün en düşüğü 500
+ T.push(["30 gün penceresi",o.ref30===500&&o.dip===500&&o.takip===39&&o.zam30===true]);}
 // 5) bugünkü ölçüm referansa karışmamalı
 {const H={v:1,seen:{},p:{}};hEkle(H,"x",{"/a":1000},13);hEkle(H,"x",{"/a":400},14);
  const o=hOlcu(H,"x","/a",14,400);T.push(["bugün referansa girmiyor",o.ref30===1000]);}
