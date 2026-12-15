@@ -103,7 +103,7 @@ window.DIPBU_DRV = function (CFG) {
       if (CARD.test(sig)) sc -= 10;
       var tg = p.tagName; if (tg === "HEADER" || tg === "FOOTER" || tg === "NAV" || tg === "TABLE") sc -= 10;
       if (!lab && d > 0 && d < 6) {
-        var tt = (p.innerText || "").slice(0, 260);
+        var tt = (p.textContent || "").replace(/\s+/g, " ").slice(0, 260);       // innerText büyük sayfalarda çok yavaş
         if (tt.length < 260 ? /beden|numara|size/i.test(tt) : d < 5 && p.childElementCount < 12 && [].slice.call(p.children).some(function (ch) { var x = (ch.textContent || "").trim(); return x.length < 40 && /^(beden|numara|size)\b/i.test(x); })) { lab = true; sc += 3; }
       }
     }
@@ -119,7 +119,7 @@ window.DIPBU_DRV = function (CFG) {
       // en içteki eşleşmeyi al, tıklanacak hedef olarak en yakın tıklanabilir atayı seç
       var target = el;
       if (tg !== "OPTION" && tg !== "INPUT") { var c = el.closest("button,a,label,li,[role=radio],[role=option],[role=button]"); if (c && nz(c.textContent || "") === want) target = c; }
-      if (seen.indexOf(target) >= 0) return; seen.push(target);
+      if (seen.indexOf(target) >= 0 || seen.length > 80) return; seen.push(target);
       var cs = ctxScore(target), v = tg === "OPTION" ? vis(el.closest("select")) || true : vis(target) || (tg === "INPUT" && vis(el.closest("label") || el.parentElement));
       out.push({ el: target, sc: cs.sc + (v ? 2 : -6) + (/^(OPTION|INPUT|BUTTON|LABEL)$/.test(target.tagName) ? 1 : 0), off: cs.off || (tg === "OPTION" && el.disabled) });
     });
