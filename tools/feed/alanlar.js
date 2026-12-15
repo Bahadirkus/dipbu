@@ -16,7 +16,7 @@ async function bak(store, limit) {
   let n = 0, saleVar = 0, saleFarkli = 0;
   const kova = { "0": 0, "1-9": 0, "10-19": 0, "20-29": 0, "30-39": 0, "40-49": 0, "50+": 0 };
   const ornek = [];
-  const r = await fetch(BASE + slugOf(store) + ".xml", { headers: { "User-Agent": "Dipbu feed tanı (dipbu.app)" }, signal: AbortSignal.timeout(300000) });
+  const r = await fetch(BASE + slugOf(store) + ".xml", { headers: { "User-Agent": "Dipbu feed diagnostic (dipbu.app)" }, signal: AbortSignal.timeout(300000) });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const dec = new TextDecoder(); let buf = "";
   const rd = r.body.getReader();
