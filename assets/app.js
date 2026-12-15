@@ -30,7 +30,7 @@
     ayakkabidunyasi:"AD", milla:"TM", ltb:"LTB", gap:"GAP", flo:"FLO", kip:"KİP", dsdamat:"DS", adidas:"adi", nike:"NK", puma:"PU", decathlon:"DEC",
     altinbas:"AB", atasay:"AT", pandora:"PA", gratis:"GR", flormar:"FM", yargici:"YG" };
   const HOME_TILES = ["mont","ayakkabi","bot","triko","pantolon","taki","kozmetik"];
-  const POPULAR = ["Mont","Bot","Kazak","Jean","Ayakkabı","Takı","Parfüm","Koton","%50"];
+  const POPULAR = ["Mont","Jean","Ayakkabı","Tişört","Elbise","Takı","Sneaker","Kazak","Bot"];
   const NON_APPAREL = ["tesettur","taki","kozmetik","malzeme"];   // giyim değil: beden süzgeci ve giyim listeleri dışında kalır
   const KIND_LABEL = { giyim:"Giyim", ayakkabi:"Ayakkabı", spor:"Spor", icgiyim:"İç giyim", tesettur:"Tesettür", taki:"Takı", kozmetik:"Kozmetik", coklu:"Çok markalı" };
   const KIND_PRODS = {
@@ -1478,7 +1478,7 @@
     if (!L.v.total) return { tab: "dipbu", html: head + empty("", "Bugün listelenecek ürün yok", "Liste yenilendiğinde ürünler burada görünür.") + footerLinks() };
     // Sırayla keşfet: ürünler tek tek gelir (ayrı bölüm; dokununca açılır)
     const dk = deckList(), teaser = dk.length ? '<a class="dkt" href="#/kaydir"><span class="dkt-im">' + dk.slice(0, 3).reverse().map(x => x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "<i></i>").join("") +
-      '</span><span class="b-tx"><b>Sırayla keşfet</b><span>Kaydırdıkça Dipbu zevkini öğrenir: sağa beğen, sola geç, aşağı çek sepete at</span></span>' + I.chev + "</a>" : "";
+      '</span><span class="b-tx"><b>Sırayla keşfet</b><span>Sağa beğen, sola geç</span></span>' + I.chev + "</a>" : "";
     // Favorilerde fiyatı düşenler: favoriye eklendiği andaki fiyata göre (kullanıcıyı geri getiren en güçlü neden)
     const byU = {}; findsRaw().forEach(x => { byU[x.u] = x; });
     const dusen = [...likes].map(u => byU[u]).filter(x => x && likeP[x.u] > 0 && x.eff <= likeP[x.u] * 0.99);
@@ -1829,8 +1829,8 @@
   function scrSearch(params) {
     const q = params.q || "";
     return { tab: "ara", html:
-      '<header class="appbar"><div class="appbar-in"><button class="icon-btn" data-back="#/" aria-label="Geri">' + I.back + '</button>' +
-      '<label class="search-field" style="margin-right:8px">' + I.search + '<span class="sr">Ara</span><input type="search" id="q" value="' + esc(q) + '" placeholder="Mont, bot, takı, mağaza ara…" autocomplete="off" enterkeyhint="search"></label>' +
+      '<header class="appbar"><div class="appbar-in">' +
+      '<label class="search-field" style="margin:0 8px 0 10px">' + I.search + '<span class="sr">Ara</span><input type="search" id="q" value="' + esc(q) + '" placeholder="Mont, bot, takı, mağaza ara…" autocomplete="off" enterkeyhint="search"></label>' +
       '<button class="clear-btn" data-clear-q aria-label="Aramayı temizle"' + (q ? "" : " hidden") + ">" + I.x + "</button></div></header>" +
       '<div id="results">' + searchResults(q) + "</div>", after: () => { const el = document.getElementById("q"); if (el && !q) setTimeout(() => el.focus(), 60); } };
   }
