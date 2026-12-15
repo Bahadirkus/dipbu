@@ -2581,7 +2581,12 @@
   function onbellekAl(h) {
     if (!GERI_HAREKETI) return;                 // webde gerek yok: tarayıcının kendi geri hareketi var
     const app = document.getElementById("app"); if (!app || !h) return;
-    ONBELLEK[h] = { html: app.innerHTML, y: window.scrollY };
+    const tb0 = document.getElementById("tabbar"), on0 = tb0 && tb0.querySelector("[data-tab].on");
+    ONBELLEK[h] = {
+      html: app.innerHTML, y: window.scrollY,
+      tabGizli: !!(tb0 && tb0.classList.contains("hidden")),      // o sayfada alt menü açık mıydı
+      tabOn: on0 ? on0.dataset.tab : "", noTab: app.classList.contains("no-tabbar")
+    };
     const k = Object.keys(ONBELLEK); if (k.length > 3) delete ONBELLEK[k[0]];
   }
   function onRoute() {
@@ -2665,7 +2670,7 @@
   (function () {
     /* kaydirma=1 adres eki: aynı hareketi tarayıcıda deneyebilmek için (sitede görünür bir etkisi yok) */
     if (!GERI_HAREKETI) return;
-    let x0 = -1, y0 = 0, izle = false, cekiyor = false, arka = null, app = null, en = 1;
+    let x0 = -1, y0 = 0, izle = false, cekiyor = false, arka = null, app = null, en = 1, tabEski = null;
     const perde = () => {
       const onc = stack[stack.length - 2]; const c = onc && ONBELLEK[onc]; if (!c) return null;
       const el = document.createElement("div"); el.id = "geriarka"; el.setAttribute("aria-hidden", "true");
@@ -2673,7 +2678,17 @@
       ic.dataset.y = String(c.y || 0);
       ic.style.transform = "translate3d(" + (-0.3 * (window.innerWidth || 390)) + "px," + -(c.y || 0) + "px,0)";
       const kar = document.createElement("div"); kar.className = "ga-dim";
-      el.appendChild(ic); el.appendChild(kar); document.body.appendChild(el); return el;
+      el.appendChild(ic); el.appendChild(kar); document.body.appendChild(el);
+      /* Alt menü, geri dönülen sayfada açıksa HEMEN açılır. Eskiden ancak hareket bitince geliyordu;
+         ekranın altında birden beliren menü "sayfa yeniden yükleniyor" hissi veriyordu. */
+      const tb = document.getElementById("tabbar");
+      if (tb && !c.tabGizli) {
+        tabEski = { gizli: tb.classList.contains("hidden"), noTab: app.classList.contains("no-tabbar") };
+        tb.classList.remove("hidden");
+        if (c.tabOn) tb.querySelectorAll("[data-tab]").forEach(a2 => a2.classList.toggle("on", a2.dataset.tab === c.tabOn));
+        app.classList.remove("no-tabbar");
+      }
+      return el;
     };
     const yerlestir = oran => {                    // oran: 0 kapalı, 1 tam geri
       app.style.transform = "translate3d(" + (oran * en) + "px,0,0)";
@@ -2683,10 +2698,15 @@
         arka.lastChild.style.opacity = String(0.16 * (1 - oran));
       }
     };
-    const temizle = () => {
+    const temizle = (iptal) => {
       if (app) { app.style.transition = ""; app.style.transform = ""; app.classList.remove("kayiyor"); }
       if (arka) { arka.remove(); arka = null; }
-      cekiyor = false; izle = false;
+      if (iptal && tabEski) {                    // hareket yarıda kaldıysa sayfanın kendi düzeni geri gelir
+        const tb = document.getElementById("tabbar");
+        if (tb) tb.classList.toggle("hidden", tabEski.gizli);
+        if (app) app.classList.toggle("no-tabbar", tabEski.noTab);
+      }
+      tabEski = null; cekiyor = false; izle = false;
     };
     addEventListener("touchstart", e => {
       if (cekiyor || e.touches.length !== 1) return;
@@ -2715,7 +2735,7 @@
       app.style.transition = "transform " + sure + "ms cubic-bezier(.22,.61,.36,1)";
       if (arka) { const ic = arka.firstChild; ic.style.transition = app.style.transition; arka.lastChild.style.transition = "opacity " + sure + "ms linear"; }
       yerlestir(git ? 1 : 0);
-      if (!git) { setTimeout(temizle, sure + 20); return; }
+      if (!git) { setTimeout(() => temizle(true), sure + 20); return; }
       setTimeout(() => {
         /* Önce yeni sayfa çizilir, ANCAK ONDAN SONRA perde kalkar. Eskiden perde hemen kalktığı,
            sayfa ise sonraki turda çizildiği için arada beyaz bir kare görünüyordu. */
@@ -2727,7 +2747,7 @@
       }, sure);
     };
     addEventListener("touchend", bitir, { passive: true });
-    addEventListener("touchcancel", () => temizle(), { passive: true });
+    addEventListener("touchcancel", () => temizle(true), { passive: true });
   })();
 
   /* ================= Etkileşimler ================= */
