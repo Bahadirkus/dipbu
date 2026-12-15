@@ -2126,9 +2126,13 @@
      elle yazdırmak yerine dokunarak seçtirmek hem hızlı hem hatasızdır. */
   function scrKisi(id, params) {
     const yeni = id === "yeni";
-    const k = yeni ? { id: "k" + Date.now().toString(36), ad: "", k: params.k || "kadin", g: [], a: [], c: [] } : kisiBul(id);
-    if (!k) return scrNotFound("Bu beden profili bulunamadı.");
-    TASLAK = TASLAK && TASLAK.id === k.id ? TASLAK : JSON.parse(JSON.stringify(k));
+    /* Taslak sayfa yeniden çizilince korunur: yeni profilde her çizimde yeni bir kimlik üretilirse
+       seçilen bedenler ve yazılan ad kayboluyordu. */
+    if (!TASLAK || (yeni ? !TASLAK.yeni : TASLAK.id !== id)) {
+      const t = yeni ? { id: "k" + Date.now().toString(36), yeni: true, ad: "", k: params.k || "kadin", g: [], a: [], c: [] } : kisiBul(id);
+      if (!t) return scrNotFound("Bu beden profili bulunamadı.");
+      TASLAK = JSON.parse(JSON.stringify(t));
+    }
     const T = TASLAK;
     const varBeden = {}; findsRaw().forEach(x => (x.szt || []).forEach(t => { varBeden[t] = (varBeden[t] || 0) + 1; }));
     const grup = (g, baslik) => {
@@ -2371,6 +2375,7 @@
     refresh();
     const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app .chips, #app .fbar")].map(e => e.scrollLeft) : null;
     const { parts, params } = parse(routeNow());
+    if (parts[0] !== "kisi") TASLAK = null;   // düzenleme ekranından çıkıldıysa taslak bırakılır
     let r, title = "";
     switch (parts[0]) {
       case undefined: r = scrFinds(params); break;
@@ -2488,15 +2493,18 @@
     if (d.clearLikes !== undefined) { findsRaw(); const ok = new Set(FINDS.map(x => x.u)); likes = new Set([...likes].filter(u => ok.has(u))); save("ir-like", [...likes]); soft(); return; }
     if (d.deck) { deckDo(d.deck); return; }
     // --- Beden profili düzenleme
-    if (d.kk) { if (TASLAK) { TASLAK.k = d.kk; if (d.kk === "cocuk") TASLAK.g = []; else TASLAK.c = []; } soft(); return; }
-    if (d.kz) { if (TASLAK) { const g = d.kz.slice(0, 1), a2 = TASLAK[g] || (TASLAK[g] = []); const i = a2.indexOf(d.kz); if (i < 0) a2.push(d.kz); else a2.splice(i, 1); } soft(); return; }
+    // Yeniden çizmeden önce kutudaki ad taslağa alınır, yoksa her dokunuşta siliniyor
+    const adAl = () => { const el = document.getElementById("kisi-ad"); if (el && TASLAK) TASLAK.ad = el.value; };
+    if (d.kk) { if (TASLAK) { adAl(); TASLAK.k = d.kk; if (d.kk === "cocuk") TASLAK.g = []; else TASLAK.c = []; } soft(); return; }
+    if (d.kz) { if (TASLAK) { adAl(); const g = d.kz.slice(0, 1), a2 = TASLAK[g] || (TASLAK[g] = []); const i = a2.indexOf(d.kz); if (i < 0) a2.push(d.kz); else a2.splice(i, 1); } soft(); return; }
     if (d.kisiKaydet) {
       if (!TASLAK) return;
       const ad = (document.getElementById("kisi-ad") || {}).value || "";
       TASLAK.ad = String(ad).trim().slice(0, 24);
       if (!TASLAK.ad) { toast("Profile bir ad ver"); const el = document.getElementById("kisi-ad"); if (el) el.focus(); return; }
-      const v = kisiBul(TASLAK.id);
-      if (v) Object.assign(v, TASLAK); else KISILER.push(JSON.parse(JSON.stringify(TASLAK)));
+      const kayit = JSON.parse(JSON.stringify(TASLAK)); delete kayit.yeni;
+      const v = kisiBul(kayit.id);
+      if (v) Object.assign(v, kayit); else KISILER.push(kayit);
       kisiKaydet(); const kaydedilen = TASLAK; TASLAK = null;
       toast(kaydedilen.ad + " kaydedildi");
       go(findsLink({ k: kaydedilen.k, b: kisiBedenler(kaydedilen) }));
