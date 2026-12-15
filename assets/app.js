@@ -303,6 +303,7 @@
     back: sv('<path d="m15 18-6-6 6-6"/>'),
     user: sv('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),
     search: sv('<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>'),
+    zoom: sv('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/><path d="M11 8v6"/><path d="M8 11h6"/>'),
     share: sv('<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>'),
     heart: sv('<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>'),
     bell: sv('<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'),
@@ -635,6 +636,15 @@
     if (x.zam) r.push("<li>Son 30 gün içinde fiyat artışı kaydedilmiştir.</li>");
     return '<div class="it-track"><h3>Fiyat takibi</h3><ul>' + r.join("") + "</ul></div>";
   }
+  /* Stok uyarısı. Mağaza feed'lerinde adet bilgisi YOK (stokta var/yok dışında veri gelmiyor), bu yüzden
+     "son 2 adet" gibi bir sayı yazılamaz — uyduramayız. Yazabildiğimiz tek gerçek: stokta kaç beden kaldığı.
+     x.q (adet) ileride bir mağaza adet verirse yine kullanılır. */
+  function sonBeden(x) {
+    if (x.q) return '<span class="plow">Son ' + x.q + " adet</span>";
+    if (!x.sz || x.sz.length !== 1 || !x.szt || szGroup(x) === "a" && x.sz[0] === "STD") return "";
+    if (x.sz[0] === "STD" || x.sz[0] === "TEK EBAT") return "";
+    return '<span class="plow">Son beden: ' + esc(x.sz[0]) + "</span>";
+  }
   // Doğrulama rozeti (tek kaynak): dip fiyat > Dipbu onaylı > yeni düştü
   function verBadge(x) {
     return x.dipmi ? '<span class="pver dip">Dip fiyat</span>'
@@ -644,7 +654,7 @@
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
     return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + verBadge(x) + (x.q ? '<span class="plow">Son ' + x.q + " adet</span>" : "") +
+      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + verBadge(x) + sonBeden(x) +
       '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + '</button></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
         ? '<span class="p-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
@@ -873,15 +883,13 @@
         })() +
         (function () {   // Dipbu onaylı: düşüşü kendi ölçümümüzde gördüklerimiz
           const n = fApply(F, "d").filter(x => x.ger).length;
-          return (n && (F.d || n !== l.length)) || F.d ? '<a class="chip' + (F.d ? " on" : "") + '" href="' + findsLink(F, { d: F.d ? 0 : 1, n: 0 }) + '">Dipbu onaylı <span class="n">' + n.toLocaleString("tr-TR") + "</span></a>" : "";
+          // Dipbu onaylı ile "ne zaman düştü" çipleri birbirini kapatır: ikisi birden seçilince aynı listeyi verip
+          // kullanıcıyı şaşırtıyordu. İkisi de görünür kalır, yalnızca basılan işaretlenir.
+          return n || F.d ? '<a class="chip' + (F.d ? " on" : "") + '" href="' + findsLink(F, { d: F.d ? 0 : 1, z: "", n: 0 }) + '">Dipbu onaylı <span class="n">' + n.toLocaleString("tr-TR") + "</span></a>" : "";
         })() +
         (function () {   // ne zaman düştü: kendi ölçümümüzden
-          /* Sonucu şu anki listenin aynısı olan çip gösterilmez: "Dipbu onaylı" ile "Bu hafta düşenler" bugün aynı
-             9 ürünü veriyordu, kullanıcı ikisine de basıp aynı listeyi görüyordu. Hiçbir şeyi değiştirmeyen süzgeç
-             süzgeç değildir. */
-          const simdiki = l.length;
           const zl = fApply(F, "z"), nH = zl.filter(x => x.dd >= 0 && x.dd <= 7).length, nA = zl.filter(x => x.dd >= 0 && x.dd <= 30).length, nD = zl.filter(x => x.dipmi).length;
-          const c = (k, ad, n) => (n && (F.z === k || n !== simdiki)) || F.z === k ? '<a class="chip' + (F.z === k ? " on" : "") + '" href="' + findsLink(F, { z: F.z === k ? "" : k, n: 0 }) + '">' + ad + ' <span class="n">' + n.toLocaleString("tr-TR") + "</span></a>" : "";
+          const c = (k, ad, n) => n || F.z === k ? '<a class="chip' + (F.z === k ? " on" : "") + '" href="' + findsLink(F, { z: F.z === k ? "" : k, d: 0, n: 0 }) + '">' + ad + ' <span class="n">' + n.toLocaleString("tr-TR") + "</span></a>" : "";
           return c("h", "Bu hafta düşenler", nH) + (nA > nH || F.z === "a" ? c("a", "Bu ay düşenler", nA) : "") + c("d", "Dip fiyat", nD);
         })() + "</div>" +
       // Kategoriler her zaman görünür: dokununca eklenir, yeniden dokununca çıkar (birden çok seçilebilir)
@@ -942,7 +950,8 @@
     return { noTab: true, title: x.b + " " + x.n, html: appbarBack(b.name, "#/", '<button class="icon-btn' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + "</button>" + cartBtn) +
       '<article class="it">' + (D.im
         ? '<div class="it-media"><div class="it-gal" id="it-gal" data-id="' + x.id + '" tabindex="0" aria-label="Ürün fotoğrafları, ' + D.im.length + ' adet">' +
-            D.im.map((u, i) => '<img src="' + esc(u) + '" alt="' + esc(x.b + " " + x.n) + ", fotoğraf " + (i + 1) + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("") + "</div>" +
+            D.im.map((u, i) => '<img src="' + esc(u) + '" alt="' + esc(x.b + " " + x.n) + ", fotoğraf " + (i + 1) + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" data-big="' + i + '" onerror="this.remove()">').join("") + "</div>" +
+            '<button class="it-zoom" data-big="0" aria-label="Fotoğrafı büyüt">' + I.zoom + "</button>" +
             '<span class="pct fig">' + fig("%" + x.pct) + '</span><span class="it-cnt" id="it-cnt" aria-hidden="true">1 / ' + D.im.length + "</span>" +
             '<div class="it-thumbs">' + D.im.map((u, i) => '<button data-gal="' + i + '" aria-label="Fotoğraf ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>').join("") + "</div></div>"
         : '<div class="it-img">' + logoOpen(x.s, " lg") + "</span>" +
@@ -1516,7 +1525,7 @@
       ? '<div class="hello dip"><h2>Tüm ürünler</h2><p>' + (katVar ? esc(PMAP[seciliKat[0]].name) + ", " + L.v.total.toLocaleString("tr-TR") + " ürün" : "Mağazaların stoktaki bütün ürünleri. Kategori seç.") + "</p></div>"
       : '<div class="hello dip"><h2>Dip fiyatlar</h2><p>' + L.v.stores + " mağaza, " + L.v.total.toLocaleString("tr-TR") + ' indirimli ürün. <a href="#/hakkinda">Dipbu onayı nedir?</a></p></div>';
     return { tab: "dipbu", html: head + favNot + baslik + mod +
-      (katIzgara || (tumMod ? "" : teaser + magRail + sepRail + sonRail) + L.html) + footerLinks(),
+      (katIzgara || (tumMod ? "" : teaser + magRail) + L.html + (tumMod ? "" : sepRail + sonRail)) + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
   }
 
@@ -1526,7 +1535,7 @@
   function deckCard(x, top) {
     return '<article class="dk' + (top ? " top" : "") + '" data-id="' + x.id + '"' + (top ? ' tabindex="0" aria-label="' + esc(x.b + " " + x.n) + '"' : ' aria-hidden="true"') + '><div class="dk-im">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" draggable="false" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + verBadge(x) + (x.q ? '<span class="plow">Son ' + x.q + " adet</span>" : "") +
+      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + verBadge(x) + sonBeden(x) +
       '<span class="dk-st like">Beğendim</span><span class="dk-st pass">Geç</span><span class="dk-st cart">Sepete</span></div>' +
       '<div class="dk-b"><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
@@ -2178,6 +2187,42 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   let lastFocus = null;
+  /* Tam ekran fotoğraf: parmakla kaydırarak gezilir, çift dokunuşla (ya da çift tıkla) yakınlaştırılır,
+     yakınken sürüklenerek dolaşılır. Kapanış: çarpı, Esc ya da aşağı çekme. */
+  let BUYUK = null;
+  function closeBig() {
+    if (!BUYUK) return;
+    document.removeEventListener("keydown", BUYUK.esc);
+    BUYUK.el.remove(); document.body.classList.remove("no-scroll"); BUYUK = null;
+  }
+  function openBig(urls, i, alt) {
+    closeBig();
+    const el = document.createElement("div");
+    el.className = "bigwrap"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Fotoğraf");
+    el.innerHTML = '<div class="bigbar"><span class="bigcnt">' + (i + 1) + " / " + urls.length + '</span><button class="bigx" aria-label="Kapat">' + I.x + "</button></div>" +
+      '<div class="bigrail">' + urls.map(u => '<div class="bigcell"><img src="' + esc(u) + '" alt="' + esc(alt || "") + '" draggable="false" referrerpolicy="no-referrer"></div>').join("") + "</div>";
+    document.body.appendChild(el); document.body.classList.add("no-scroll");
+    const rail = el.querySelector(".bigrail"), cnt = el.querySelector(".bigcnt");
+    rail.scrollLeft = i * rail.clientWidth;
+    rail.addEventListener("scroll", () => {
+      const n = Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth));
+      cnt.textContent = (n + 1) + " / " + urls.length;
+    }, { passive: true });
+    // Çift dokunuş: yakınlaştır / eski haline döndür. Yakınken o fotoğrafın kendi kaydırması devreye girer.
+    let son = 0;
+    rail.addEventListener("click", ev => {
+      const im = ev.target.closest("img"); const t = Date.now();
+      if (im && t - son < 320) {
+        const h = im.parentNode; const acik = h.classList.toggle("zoomed");
+        rail.classList.toggle("locked", acik);
+        if (acik) { h.scrollLeft = (h.scrollWidth - h.clientWidth) / 2; h.scrollTop = (h.scrollHeight - h.clientHeight) / 2; }
+      }
+      son = t;
+    });
+    el.querySelector(".bigx").addEventListener("click", closeBig);
+    BUYUK = { el, esc: ev => { if (ev.key === "Escape") closeBig(); } };
+    document.addEventListener("keydown", BUYUK.esc);
+  }
   function openSheet(html) {
     closeSheet(true);
     lastFocus = document.activeElement;
@@ -2299,7 +2344,7 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-big],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -2337,6 +2382,14 @@
     if (d.clearLikes !== undefined) { findsRaw(); const ok = new Set(FINDS.map(x => x.u)); likes = new Set([...likes].filter(u => ok.has(u))); save("ir-like", [...likes]); soft(); return; }
     if (d.deck) { deckDo(d.deck); return; }
     if (d.deckReset !== undefined) { swiped = new Set(); save("ir-swiped", []); render({ scroll: 0 }); return; }
+    // Galeri fotoğrafına ya da büyüteç düğmesine dokunuş: tam ekran görüntüleyici (o an görünen fotoğraftan başlar)
+    if (d.big !== undefined) {
+      const g = document.getElementById("it-gal"); if (!g) return;
+      const urls = [...g.querySelectorAll("img")].map(im => im.src);
+      const n = Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+      openBig(urls, Math.min(urls.length - 1, Math.max(0, n)), (g.querySelector("img") || {}).alt || "");
+      return;
+    }
     if (d.gal) { const g = document.getElementById("it-gal"); if (g) { try { g.scrollTo({ left: +d.gal * g.clientWidth, behavior: "smooth" }); } catch (er) { g.scrollLeft = +d.gal * g.clientWidth; } } return; }
     if (d.itemSz) { itemSz[d.id] = itemSz[d.id] === d.itemSz ? "" : d.itemSz; soft(); return; }
     if (d.itemAdd) {       // ürün detayındaki düğme: bedenli üründe önce beden seçilir
