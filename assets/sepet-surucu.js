@@ -374,6 +374,8 @@ window.DIPBU_DRV = function (CFG) {
     if (tp === "tel" || /telefon|phone|gsm|cep no|cep tel|mobile/.test(B)) return "tel";
     if (/posta kodu|postcode|postal|zip/.test(B)) return "pk";
     if (/adres basligi|adres adi|adres ismi|address ?title|address ?name/.test(B) || /(^| )title( |$)/.test(N)) return "baslik";
+    if (/last ?name|surname|soyad|soyisim/.test(N)) return "soyad";           // alanın kendi adı kesinse etiketten önce gelir
+    if (/first ?name|given ?name/.test(N)) return "ad";
     if (/ad(i|iniz)? (ve )?soyad|isim soyisim|full ?name|alici adi|teslim alacak/.test(B)) return "adsoyad";
     if (/soyad|soyisim|last ?name|surname|family/.test(B)) return "soyad";
     if (/(^| )(ad|adi|adiniz|isim|isminiz)( |$)/.test(L) || /first ?name|given|(^| )(name|ad|adi)( |$)/.test(N)) return "ad";
@@ -436,7 +438,8 @@ window.DIPBU_DRV = function (CFG) {
       if (gb && !CFG.dry) { if (press(gb, "guest" + Math.floor(n / 8))) { say("guest"); acted = true; idle = 0; continue; } }
       if (CFG.dry && (pw || gb)) dry.push(gb ? "misafir yolu: " + txt(gb) : "giris duvari");
       if (pw && !gb) {
-        var hasEmailOnly = [].slice.call(document.querySelectorAll("input[type=email],input[name*=mail i]")).filter(vis).length > 1;   // aynı sayfada üyeliksiz e-posta kutusu da olabilir
+        // Aynı sayfada giriş kutusunun yanında üyeliksiz adres formu da olabilir (tek sayfalık ödeme): o zaman duvar değildir
+        var hasEmailOnly = [].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return vis(el) && !(pw.form && el.form === pw.form) && /^(ad|soyad|adsoyad|adres|tel|il|ilce)$/.test(kindOf(el)); });
         if (!hasEmailOnly) { if (said !== "login") { say("login"); say("manual"); banner("Bu mağaza ödemeye geçmek için üyelik istiyor. Giriş yap ya da üye ol; ürünlerin sepette, kaldığın yerden biz sürdürürüz."); } idle = 0; if (CFG.dry) break; continue; }
       }
       if (!a && !CFG.dry) { say("self"); say("manual"); return; }
@@ -444,8 +447,8 @@ window.DIPBU_DRV = function (CFG) {
       var k = 0, wait = false, unknown = 0, combo = null;
       [].slice.call(document.querySelectorAll("input,textarea,select")).forEach(function (el) {
         if (!vis(el) || done.get(el)) return;
-        if (pw && el.form && pw.form === el.form) return;                 // giriş formuna yazma
         var kd = kindOf(el); if (!kd) return;
+        if (pw && el.form && pw.form === el.form && kd !== "eposta") return;          // giriş formunda yalnızca e-posta yazılır, şifreye dokunulmaz
         if (CFG.dry) { done.set(el, 1); dry.push(kd + "<" + (el.getAttribute("name") || el.id || descOf(el).lab).slice(0, 16)); return; }
         if (el.tagName === "SELECT") { var r = pickSel(el, kd === "il" ? a.il : kd === "ilce" ? a.ilce : a.mahalle, kd === "mahalle"); if (r === 1) k++; else if (r === 0) wait = true; else unknown++; return; }
         if ((kd === "ilyazi" || kd === "ilceyazi" || kd === "mahalleyazi") && (el.getAttribute("role") === "combobox" || el.getAttribute("aria-autocomplete") || el.getAttribute("aria-haspopup") === "listbox")) { if (!combo) combo = { el: el, v: kd === "ilyazi" ? a.il : kd === "ilceyazi" ? a.ilce : a.mahalle, soft: kd === "mahalleyazi" }; return; }
