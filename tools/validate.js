@@ -121,8 +121,11 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
     const id = `Ürün #${i + 1} (${x.s} · ${String(x.n).slice(0, 40)})`;
     if (!B[x.s]) { err(`${id}: bilinmeyen mağaza`); return; }
     if (!x.b || !x.n) err(`${id}: marka (b) ya da ad (n) yok`);
-    if (!(x.now > 0 && x.old > x.now)) err(`${id}: fiyatlar geçersiz (old > now > 0 olmalı)`);
-    else if (Math.round((1 - x.now / x.old) * 100) < 30) err(`${id}: indirim %30'un altında`);
+    // Dipbu onaylı ürün: düşüşü kendi ölçümümüzde gördük; mağaza eski fiyat yazmasa da, indirim %30'un altında da olsa geçerlidir
+    const olculen = (x.r30 > x.now) || (x.onc > x.now && x.dd >= 0 && x.dd <= 30);
+    if (!(x.now > 0)) err(`${id}: fiyat geçersiz (now > 0 olmalı)`);
+    else if (!olculen && !(x.old > x.now)) err(`${id}: fiyatlar geçersiz (old > now > 0 olmalı)`);
+    else if (!olculen && Math.round((1 - x.now / x.old) * 100) < 30) err(`${id}: indirim %30'un altında (ölçülmüş düşüş de yok)`);
     else if (x.now / x.old < 0.1) warn(`${id}: indirim %90'ın üstünde, fiyatı kontrol et`);
     if (!urlOk(x.u)) err(`${id}: ürün adresi https olmalı`);
     else {
