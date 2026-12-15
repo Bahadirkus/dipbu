@@ -1551,7 +1551,10 @@
     const seciliKat = fNorm(params).u;
     const katVar = tumMod && seciliKat.length === 1 && Object.values(katIndex().m || {}).some(o => o[seciliKat[0]]);
     FCTX = { base: "#/", store: "", cat: "", keep: tumMod ? "tum=1" : "" };   // dip modunda adres temiz kalır
-    FCTX.src = tumMod ? (katVar ? () => katCatRows(seciliKat[0], KFULL) : () => katAllRows(8)) : null;
+    /* Ölçüme dayalı süzgeçler (Dipbu onaylı, düşüş zamanı) yalnızca dip listesindeki ürünlerde anlamlıdır;
+       katalog satırlarında ölçüm alanı yoktur. Bu süzgeçler açıkken katalog beklenmez, liste anında gelir. */
+    const olcumSuzgeci = !!(fNorm(params).d || fNorm(params).z);
+    FCTX.src = tumMod && !olcumSuzgeci ? (katVar ? () => katCatRows(seciliKat[0], KFULL) : () => katAllRows(8)) : null;
     if (!FCTX.src) delete FCTX.src;
     const L = listing(params);
     const head = appbarFind("Bu listede ara", L.v.q, "");
@@ -1581,7 +1584,7 @@
     /* Başlık altında sayı yazılmaz: ürün sayısı zaten listenin üstünde duruyor, mağaza sayısı kullanıcının
        kararını değiştirmiyor. Kalan tek satır gerçekten işe yarayan şey: onayın ne demek olduğu. */
     const baslik = tumMod
-      ? '<div class="hello dip"><h2>' + (katVar ? esc(PMAP[seciliKat[0]].name) : "Tüm ürünler") + "</h2>" + (!katVar && katTumBekliyor() ? '<p class="yukleniyor">Ürünler yükleniyor…</p>' : "") + "</div>"
+      ? '<div class="hello dip"><h2>' + (katVar ? esc(PMAP[seciliKat[0]].name) : "Tüm ürünler") + "</h2>" + (!katVar && !olcumSuzgeci && katTumBekliyor() ? '<p class="yukleniyor">Ürünler yükleniyor…</p>' : "") + "</div>"
       : '<div class="hello dip"><h2>Dip fiyatlar</h2><p><a href="#/hakkinda">Dipbu onayı nedir?</a></p></div>';
     return { tab: "dipbu", html: head + favNot + baslik + mod +
       (katIzgara || (tumMod ? "" : teaser) + L.html + (tumMod ? "" : magRail + sepRail + sonRail)) + footerLinks(),
