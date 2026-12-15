@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T11:34:28.219Z",
+ "at": "2026-12-15T11:48:10.423Z",
  "stores": [
   {
    "store": "colins",
@@ -13,7 +13,7 @@
     "yeni": 5454
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "sportive",
@@ -68,10 +68,7 @@
     "sahte": 0,
     "yeni": 8243
    },
-   "kesik": {
-    "ayakkabi": 1092,
-    "tisort": 71
-   },
+   "kesik": {},
    "secs": 2
   },
   {
@@ -113,15 +110,7 @@
     "sahte": 0,
     "yeni": 21976
    },
-   "kesik": {
-    "aksesuar": 382,
-    "tisort": 1034,
-    "pantolon": 1945,
-    "bluz": 279,
-    "elbise": 1513,
-    "triko": 227,
-    "ceket": 33
-   },
+   "kesik": {},
    "secs": 4
   },
   {
@@ -135,9 +124,7 @@
     "sahte": 0,
     "yeni": 5685
    },
-   "kesik": {
-    "ayakkabi": 2181
-   },
+   "kesik": {},
    "secs": 1
   },
   {
@@ -166,7 +153,7 @@
     "yeni": 4397
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "gap",
@@ -180,7 +167,7 @@
     "yeni": 4799
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "ms",
@@ -194,7 +181,7 @@
     "yeni": 4799
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "saatsaat",
@@ -207,10 +194,8 @@
     "sahte": 0,
     "yeni": 12725
    },
-   "kesik": {
-    "taki": 11199
-   },
-   "secs": 2
+   "kesik": {},
+   "secs": 1
   }
  ],
  "okStores": 10
