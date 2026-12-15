@@ -116,12 +116,17 @@ async function readStore(cfg) {
     if (son && price > 0 && price <= son[1] * 0.97) DUSENLER.push({ s: cfg.store, u, n: adlar.get(u) || "", once: son[1], simdi: price });
   }
   hEkle(H, cfg.store, prices, gun);
-  const sayac = { gercek: 0, sahte: 0, yeni: 0 };
+  const sayac = { gercek: 0, sahte: 0, yeni: 0, toplu: 0 };
+  const TG = topluGunler(H.p[cfg.store], H.seen[cfg.store]);
+  if (Object.keys(TG).length) console.log("     toplu yeniden fiyatlama (gün|oran): " + Object.keys(TG).join(", ") + " — bu düşüşlere onay verilmez");
   for (const r of rows) {
     const o = hOlcu(H, cfg.store, r.u, gun, r.now); if (!o) continue;
     r.tk = o.takip; r.dip = o.dip; r.sbt = o.sabit; if (o.zam30) r.zam = 1;
     if (o.ref30 > 0) r.r30 = o.ref30;
-    if (o.dusGun >= 0 && o.onceki > 0) { r.dd = o.dusGun; r.onc = o.onceki; }
+    if (o.dusGun >= 0 && o.onceki > 0) {
+      if (topluMu(TG, gun - o.dusGun, Math.round((1 - r.now / o.onceki) * 100))) { r.toplu = 1; delete r.r30; sayac.toplu++; }   // toplu yeniden fiyatlama: ölçülmüş düşüş sayılmaz
+      else { r.dd = o.dusGun; r.onc = o.onceki; }
+    }
   }
   const magPct = r => r.old > r.now ? 1 - r.now / r.old : 0;
   /* Dipbu onayı: fiyatın düştüğünü KENDİ ölçümümüzde gördük. Miktarı önemli değil — 1 TL de olsa gerçek düşüştür
@@ -132,7 +137,7 @@ async function readStore(cfg) {
   /* Dipbu onayı için düşüş eşiği: hem en az 5 TL hem en az %1. Altındaki oynamalar mağazanın fiyat
      sisteminden gelen kuruş gürültüsüdür; kartta "%0" yazan ürüne onay vermek rozeti değersizleştirir. */
   const yeterli = (ref, now) => ref > now && ref - now >= 5 && (ref - now) / ref >= 0.01;
-  const olculen = r => (r.r30 > r.now && r.tk >= 1 && yeterli(r.r30, r.now)) || (r.dd >= 0 && r.dd <= 30 && yeterli(r.onc, r.now));
+  const olculen = r => !r.toplu && ((r.r30 > r.now && r.tk >= 1 && yeterli(r.r30, r.now)) || (r.dd >= 0 && r.dd <= 30 && yeterli(r.onc, r.now)));
   /* Hangi ürünü ölçümümüzle yargılayabiliriz: düşüşü gördüysek (onc) ya da en az 30 gündür ölçüyorsak.
      30 gün, Fiyat Etiketi Yönetmeliği'nin ölçütü ve sitede kullanıcıya verdiğimiz söz. Daha kısa bir pencerede
      "fiyat düşmedi" demek haksızlık olur: indirim biz ölçmeye başlamadan önce başlamış olabilir ve 7 günlük
@@ -224,6 +229,29 @@ function hOlcu(H, store, u, day, simdi) {
   if (a.length >= 2 && sonK[1] === simdi && a[a.length - 2][1] > sonK[1]) { o.dusGun = day - sonK[0]; o.onceki = a[a.length - 2][1]; }
   return o;
 }
+/* Toplu yeniden fiyatlama: mağaza aynı gün, o gün takipte olan ürünlerinin en az yarısında (ve en az 50 üründe)
+   fiyatı AYNI oranda indirdiyse bu, ürün ürün ölçülmüş bir düşüş sayılmaz ve o ürünlere "Dipbu onayı" verilmez.
+   Örnek (16 Aralık 2026): Hotiç'te 2.466 ürünün hepsi aynı anda tam %40 ucuzladı — bir gün öncesine kadar
+   aynı oranda "sepette %40" kampanyası vardı; yani etiket değişti, müşterinin ödediği tutar değişmedi.
+   Biz sepet indirimini ölçmüyoruz; ölçemediğimiz şeye "fiyatı düştü" diyemeyiz. Bu ürünler mağazanın kendi
+   indirimiyle (onaysız) listede kalır. Ürünün fiyatı sonradan tek başına düşerse o düşüş normal ölçülür.
+   Döner: { "gün|oran": 1 } — son fiyat değişimi o gün ve o oranda (±1 puan) olan ürünler toplu sayılır. */
+function topluGunler(P, S) {
+  const say = {}, gorulen = [];
+  for (const u of Object.keys(P || {})) {
+    const a = P[u]; if (!a || !a.length) continue;
+    gorulen.push([a[0][0], (S || {})[u] || a[a.length - 1][0]]);          // [ilk görüldüğü gün, son görüldüğü gün]
+    if (a.length >= 2) { const s2 = a[a.length - 1], o = a[a.length - 2]; if (o[1] > s2[1]) { const k = s2[0] + "|" + Math.round((1 - s2[1] / o[1]) * 100); say[k] = (say[k] || 0) + 1; } }
+  }
+  const out = {};
+  for (const k of Object.keys(say)) {
+    const [d, o] = k.split("|").map(Number), n = say[k] + (say[d + "|" + (o + 1)] || 0) + (say[d + "|" + (o - 1)] || 0);
+    const takipte = gorulen.filter(g => g[0] < d && g[1] >= d).length;    // o gün hem geçmişi olan hem hâlâ görülen ürünler
+    if (n >= 50 && n >= takipte * 0.5) out[k] = 1;
+  }
+  return out;
+}
+const topluMu = (TG, gun2, oran) => !!(TG[gun2 + "|" + oran] || TG[gun2 + "|" + (oran + 1)] || TG[gun2 + "|" + (oran - 1)]);
 function hYaz(file, H, day) {
   for (const s of Object.keys(H.p)) for (const u of Object.keys(H.p[s])) {
     if (day - ((H.seen[s] || {})[u] || 0) > 60) { delete H.p[s][u]; if (H.seen[s]) delete H.seen[s][u]; continue; }
