@@ -2565,6 +2565,19 @@
   }
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
+  /* Sayfanın başına dön. Tarayıcının kendi yumuşak kaydırması bazı ortamlarda (uygulama içi görünüm)
+     hiç çalışmıyor, o yüzden kısa bir animasyon elle yapılır. */
+  function basaSar() {
+    const bas = window.scrollY; if (bas <= 0) return;
+    const t0 = performance.now(), sure = Math.min(420, 120 + bas / 6);
+    const adim = t => {
+      const k = Math.min(1, (t - t0) / sure), e = 1 - Math.pow(1 - k, 3);
+      window.scrollTo(0, Math.round(bas * (1 - e)));
+      if (k < 1) requestAnimationFrame(adim);
+    };
+    requestAnimationFrame(adim);
+  }
+
   /* Yukarıdan aşağı çekince listeyi yenile: sıra tohumu değişir, liste baştan dizilir.
      Yalnızca sayfanın en üstündeyken ve ürün listesi olan ekranlarda çalışır. */
   (function () {
@@ -2934,7 +2947,7 @@
       const kok = yol(h) === yol(routeNow());
       if (kok && a.closest("#tabbar")) {
         if (routeNow() !== h) { go(h); return; }
-        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (er) { window.scrollTo(0, 0); }
+        basaSar();
         return;
       }
       go(h);
