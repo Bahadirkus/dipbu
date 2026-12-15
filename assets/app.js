@@ -621,15 +621,77 @@
   // Ürün markasının adresteki adı (Nike → nike, Levi's → levis); tools/build-pages.js içindeki bslug ile aynı olmalı
   const bslug = s => norm(s).replace(/&/g, " ve ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const inCtx = x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.cat || x.p === FCTX.cat) && (!FCTX.br || bslug(x.b) === FCTX.br);
+  /* ===== Doğal dille arama: "500 tl altı siyah erkek mont L beden" yazılınca fiyat, cinsiyet, beden, indirim ve sıralama
+     süzgece çevrilir; kalan kelimeler ürünün adında, markasında ve mağazanın ürün adresinde aranır. Sunucu yok: cihazda çalışır.
+     Anlaşılan her şart listenin üstünde yazılır; anlaşılmayan hiçbir şey sessizce yok sayılmaz, kelime olarak aranır. ===== */
+  const QC = {}, Q_STOP = new Set("tl lira fiyat fiyati fiyatli fiyata olan olsun olanlar icin ve ile bir bana goster bul ara ariyorum istiyorum lazim var mi mu en beden numara no renk renkli urun urunler urunleri model modeller modelleri daha".split(" "));
+  const szN = v => { const t = norm(v).replace(/\s+/g, "").replace(",", "."); const m = t.match(/^([2345])xl$/); return m ? "x".repeat(+m[1]) + "l" : t; };
+  // Kelime → kategori: önce kategori adındaki kelimeler, sonra eş anlamlılar; birden çok kategoriye uyan genel kelimeler sayılmaz
+  const Q_GENEL = new Set("giyim bakim deri kol cilt sac dus jeli ev dis ic el".split(" "));
+  const Q_KAT = (() => { const m = {}, ek = (src) => PRODUCTS.forEach(p2 => norm(src(p2)).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 2 && !m[w] && !Q_GENEL.has(w)) m[w] = p2.k; })); ek(p2 => p2.name); ek(p2 => SYN[p2.k] || ""); return m; })();
+  const Q_IFADE = [["takim elbise", "takim"], ["ic giyim", "icgiyim"], ["ic camasir", "icgiyim"], ["ev giyim", "pijama"], ["dis giyim", "mont"], ["spor ayakkabi", "ayakkabi"], ["kol saati", "taki"], ["deri ceket", "ceket"], ["t shirt", "tisort"]];
+  const qKatOf = ws => {   // Türkçede asıl kelime sonda durur: "spor ayakkabı" → ayakkabı
+    const tam = " " + ws.join(" ") + " ", f = Q_IFADE.find(e => tam.includes(" " + e[0])); if (f) return f[1];
+    for (let i = ws.length - 1; i >= 0; i--) { const w = ws[i], k = Q_KAT[w] || Q_KAT[w.replace(/(lari|leri|lar|ler)$/, "")] || (w.length > 4 ? Q_KAT[w.replace(/(si|su|i|u)$/, "")] : ""); if (k) return k; }
+    return "";
+  };
+  function qParse(raw) {
+    raw = String(raw || ""); if (QC[raw]) return QC[raw];
+    const Q = { min: 0, max: 0, pct: 0, disc: 0, sort: "", g: "", sz: [], words: [], et: [], kat: "" };
+    let t = " " + norm(raw.replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2")).replace(/(\d+)\s*bin\b/g, (m, a) => String(a * 1000)).replace(/\bbin(?=\s*(?:tl|lira|₺))/g, "1000") + " ";
+    const take = (re, fn) => { t = t.replace(re, function () { fn.apply(null, arguments); return " "; }); };
+    const C = "(?:\\s*(?:tl|lira|₺)(?:nin|den|dan|ye|ya|yi|lik)?|den|dan|un|in|nin|e|a|ye|ya)?";
+    take(new RegExp("(\\d+)" + C + "\\s*(?:-|–|ile|ila)\\s*(\\d+)" + C + "\\s*(?:arasi\\w*|araliginda)", "g"), (m, a, b) => { Q.min = Math.min(+a, +b); Q.max = Math.max(+a, +b); });
+    take(/(\d+)\s*(?:-|–)\s*(\d+)\s*(?:tl|lira|₺)/g, (m, a, b) => { Q.min = Math.min(+a, +b); Q.max = Math.max(+a, +b); });
+    take(/(?:en az\s*)?(?:%|yuzde)\s*(\d{1,2})(?:\s*(?:ve\s*)?(?:uzeri\w*|ustu\w*))?(?:\s*indirim\w*)?/g, (m, a) => { Q.pct = +a; });
+    take(new RegExp("(\\d+)" + C + "\\s*(?:ve\\s*)?(?:daha\\s*)?(?:alti\\w*|asagi\\w*|kadar|ucuz\\w*|dusuk|gecmesin|gecmeyen)", "g"), (m, a) => { Q.max = +a; });
+    take(/(?:en fazla|en cok|max|maksimum|butcem|butce)\s*(\d+)(?:\s*(?:tl|lira|₺))?/g, (m, a) => { Q.max = +a; });
+    take(new RegExp("(\\d+)" + C + "\\s*(?:ve\\s*)?(?:daha\\s*)?(?:ustu\\w*|uzeri\\w*|yukari\\w*|pahali|fazla)", "g"), (m, a) => { Q.min = +a; });
+    take(/(?:en az|min|minimum)\s*(\d+)(?:\s*(?:tl|lira|₺))?/g, (m, a) => { Q.min = +a; });
+    const szAdd = (v, ad) => { const k = szN(v); if (!Q.sz.some(x => x[0] === k)) Q.sz.push([k, ad]); };
+    take(/(\d{1,2}\s*-\s*\d{1,2})\s*yas\b/g, (m, a) => szAdd(a + " yas", a.replace(/\s+/g, "") + " yaş"));
+    take(/\b(\d{2}(?:[.,]5)?)\s*(?:numara|no)\b/g, (m, a) => szAdd(a, a + " numara"));
+    take(/\b(?:numara|no)\s*(\d{2}(?:[.,]5)?)\b/g, (m, a) => szAdd(a, a + " numara"));
+    take(/\b(xxs|xs|s|m|l|xl|xxl|xxxl|[2345]xl|\d{2,3})\s*beden\b/g, (m, a) => szAdd(a, a.toUpperCase() + " beden"));
+    take(/\bbeden\s*(xxs|xs|s|m|l|xl|xxl|xxxl|[2345]xl|\d{2,3})\b/g, (m, a) => szAdd(a, a.toUpperCase() + " beden"));
+    take(/\b(xxs|xs|xl|xxl|xxxl|[2345]xl)\b/g, (m, a) => szAdd(a, a.toUpperCase() + " beden"));
+    take(/\b(?:kiz|erkek)\s+cocu\w*|\bcocu[kg]\w*|\bbebek\w*/g, () => { Q.g = "cocuk"; });
+    take(/\bkadin\w*|\bbayan\w*/g, () => { Q.g = Q.g || "kadin"; });
+    take(/\berkek\w*/g, () => { Q.g = Q.g || "erkek"; });
+    take(/\ben (?:cok|yuksek|fazla|buyuk) indirim\w*/g, () => { Q.sort = "indirim"; });
+    take(/\ben ucuz\w*|\bucuz\w*|\buygun fiyat\w*|\bhesapli\b/g, () => { Q.sort = Q.sort || "ucuz"; });
+    take(/\ben pahali\w*/g, () => { Q.sort = Q.sort || "pahali"; });
+    take(/\bindirim(?:li|de|deki|dekiler)?\b/g, () => { Q.disc = 1; });
+    t.split(/\s+/).forEach(w => { w = w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ""); if (!w || Q_STOP.has(w)) return; Q.words.push(w); });
+    Q.kat = qKatOf(Q.words);
+    if (Q.min && Q.max && Q.min > Q.max) { const a = Q.min; Q.min = Q.max; Q.max = a; }
+    if (Q.g) Q.et.push(WHO.find(w => w[0] === Q.g)[1]);
+    if (Q.min && Q.max) Q.et.push(tl(Q.min) + " – " + tl(Q.max)); else if (Q.max) Q.et.push(tl(Q.max) + " ve altı"); else if (Q.min) Q.et.push(tl(Q.min) + " ve üzeri");
+    Q.sz.forEach(x => Q.et.push(x[1]));
+    if (Q.pct) Q.et.push("%" + Q.pct + " ve üzeri indirim"); else if (Q.disc) Q.et.push("İndirimli");
+    if (Q.sort) Q.et.push(Q.sort === "ucuz" ? "Önce en ucuz" : Q.sort === "pahali" ? "Önce en pahalı" : "Önce en yüksek indirim");
+    return (QC[raw] = Q);
+  }
+  // Aranan metin: marka + ad + mağaza + kategori + mağazanın ürün adresi (renk çoğu mağazada yalnızca adreste yazar). Ürün başına bir kez hesaplanır.
+  const qText = x => x._t || (x._t = norm(x.b + " " + x.n + " " + BRANDS[x.s].name + " " + PMAP[x.p].name) + " " + norm(String(x.u).replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, "").replace(/[^A-Za-z0-9ığüşöçİĞÜŞÖÇ]+/g, " ")));
+  function qApply(l, Q) {
+    if (Q.max) l = l.filter(x => x.eff <= Q.max);
+    if (Q.min) l = l.filter(x => x.eff >= Q.min);
+    if (Q.pct) l = l.filter(x => x.pct >= Q.pct); else if (Q.disc) l = l.filter(x => x.pct > 0);
+    if (Q.sz.length) { const ks = Q.sz.map(x => x[0]); l = l.filter(x => (x.szt || []).some(v => ks.includes(szN(v.slice(2))))); }
+    if (Q.words.length) l = l.filter(x => { const tx = qText(x); return Q.words.every(w => tx.includes(w.length > 4 ? w.replace(/(lari|leri|lar|ler|si|su|i|u)$/, "") : w)); });   // çoğul ve iyelik eki sayılmaz: "montu", "botlar"
+    return l;
+  }
   function fNorm(P) {
-    return { k: WHO.some(w => w[0] === P.k) ? P.k : gender, y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: fList(P.b), m: fList(P.m),
-      i: F_DISC.includes(+P.i) ? +P.i : 0, f: F_PRICE.includes(+P.f) ? +P.f : 0, d: P.d === "1" ? 1 : 0, z: ["h", "a", "d"].includes(P.z) ? P.z : "", s: F_SORT.some(x => x[0] === P.s) ? P.s : "", q: String(P.q || "").trim(), n: parseInt(P.n, 10) || 0 };
+    const q = String(P.q || "").trim(), Q = qParse(q);   // aramada yazan cinsiyet seçili süzgecin önüne geçer; sıralama elle seçilmediyse aramadaki geçerlidir
+    return { k: Q.g || (WHO.some(w => w[0] === P.k) ? P.k : gender), y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: fList(P.b), m: fList(P.m),
+      i: F_DISC.includes(+P.i) ? +P.i : 0, f: F_PRICE.includes(+P.f) ? +P.f : 0, d: P.d === "1" ? 1 : 0, z: ["h", "a", "d"].includes(P.z) ? P.z : "", s: (F_SORT.some(x => x[0] === P.s) && P.s) || Q.sort || "", q: q, n: parseInt(P.n, 10) || 0 };
   }
   function findsLink(F, over) {
-    const o = Object.assign({}, F, over), q = [];
-    if (o.k && o.k !== gender) q.push("k=" + o.k);
+    const o = Object.assign({}, F, over), q = [], Q = qParse(o.q);
+    if (o.k && o.k !== gender && !Q.g) q.push("k=" + o.k);   // aramadan çıkan cinsiyet ve sıralama adrese yazılmaz: arama değişince onlar da değişir
     ["y", "u", "b", "m"].forEach(k => { if (k === "u" && FCTX.cat) return; const v = fList(o[k]); if (v.length) q.push(k + "=" + encodeURIComponent(v.join(FSEP))); });
-    if (o.i) q.push("i=" + o.i); if (o.f) q.push("f=" + o.f); if (o.d) q.push("d=1"); if (o.z) q.push("z=" + o.z); if (o.s) q.push("s=" + o.s);
+    if (o.i) q.push("i=" + o.i); if (o.f) q.push("f=" + o.f); if (o.d) q.push("d=1"); if (o.z) q.push("z=" + o.z); if (o.s && o.s !== Q.sort) q.push("s=" + o.s);
     if (o.q) q.push("q=" + encodeURIComponent(o.q)); if (o.n) q.push("n=" + o.n);
     if (FCTX.keep) q.unshift(FCTX.keep);
     return FCTX.base + (q.length ? "?" + q.join("&") : "");
@@ -639,7 +701,7 @@
     let l = FCTX.src ? FCTX.src() : FCTX.store || FCTX.br ? findsRaw().filter(x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.br || bslug(x.b) === FCTX.br)) : findsRaw();
     if (F.k !== "all") l = l.filter(x => (x.kat && !(x.g || []).length) || (x.g || []).includes(F.k));
     if (skip !== "y" && F.y.length && F.k === "cocuk") l = l.filter(x => (x.age || []).some(a => F.y.includes(a)));
-    if (F.q) { const ws = norm(F.q).split(/\s+/).filter(Boolean); l = l.filter(x => { const t = norm(x.b + " " + x.n + " " + BRANDS[x.s].name + " " + PMAP[x.p].name); return ws.every(w => t.includes(w)); }); }
+    if (F.q) l = qApply(l, qParse(F.q));
     if (skip !== "u" && F.u.length) l = l.filter(x => F.u.includes(x.p));
     if (skip !== "b" && F.b.length) l = l.filter(x => (x.szt || []).some(t => F.b.includes(t)));   // seçili bedenlerden biri stokta olmalı; beden bilgisi olmayan ürün gösterilmez
     if (skip !== "m" && F.m.length) l = l.filter(x => F.m.includes(x.b));
@@ -709,6 +771,15 @@
     if (!F.s) l = reco(l);
     if (F.s === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
     if (F.s === "pahali") l = l.slice().sort((a, b) => b.eff - a.eff || b.pct - a.pct);
+    if (F.s === "indirim") l = l.slice().sort((a, b) => b.pct - a.pct || a.eff - b.eff);
+    const Q = qParse(F.q);
+    const qSaw = Q.et.length ? '<div class="qsaw"><span class="qsaw-l">Aramanı şöyle anladım</span>' + Q.et.filter(e => !(Q.sort && F.s !== Q.sort && e.indexOf("Önce ") === 0)).map(e => '<span class="qsaw-c">' + esc(e) + "</span>").join("") +   // sıralama elle değiştirildiyse aramadaki yazılmaz
+      (Q.words.length ? '<span class="qsaw-w">adında ' + Q.words.map(w => "\u201c" + esc(w) + "\u201d").join(", ") + " geçenler</span>" : "") + "</div>" : "";
+    // Dipbu sekmesi yalnızca dip fiyatları arar; aranan şey bir kategoriyse aynı arama tüm mağaza ürünlerinde de yapılabilir
+    const qKat = F.q && Q.kat && FCTX.base === "#/" && Object.values(katIndex().m || {}).some(o => o[Q.kat])
+      ? '<div class="more-row"><a class="btn line block" href="#/urun/' + Q.kat + "?q=" + encodeURIComponent(F.q) + '">Aynı aramayı tüm ' + esc(PMAP[Q.kat].name) + " ürünlerinde yap" + I.chev + "</a></div>" : "";
+    const qMag = F.q && FCTX.base === "#/" ? Object.keys(BRANDS).find(k => katTotal(k) > 0 && Q.words.length && norm(BRANDS[k].name).split(/[^a-z0-9]+/).filter(w => w.length > 2).every(w => Q.words.includes(w))) : "";
+    const qKopru = (qMag ? '<div class="more-row"><a class="btn line block" href="#/marka/' + qMag + '?tum=1">' + esc(BRANDS[qMag].name) + " mağazasının tüm ürünlerine git" + I.chev + "</a></div>" : "") + qKat;
     const shown = Math.min(l.length, Math.max(60, F.n || 60)), nF = fCount(F);
     const cU = {}; fApply(F, "u").forEach(x => { cU[x.p] = (cU[x.p] || 0) + 1; });
     const catKeys = Object.keys(cU).concat(F.u.filter(k => !cU[k])).sort((a, b) => (cU[b] || 0) - (cU[a] || 0)); F.u.forEach(k => { cU[k] = cU[k] || 0; });
@@ -736,12 +807,14 @@
         catKeys.map(k => '<a class="chip' + (F.u.includes(k) ? " on" : "") + '" href="' + findsLink(F, { u: F.u.includes(k) ? F.u.filter(x => x !== k) : F.u.concat(k), n: 0 }) + '"' + (F.u.includes(k) ? ' aria-current="true"' : "") + ">" + esc(PMAP[k].name) + ' <span class="n">' + cU[k] + "</span></a>").join("") + "</div>" : "") +
       (act.length || (F.u.length && !FCTX.cat) ? '<div class="chips fact">' + act.map(a => '<a class="chip act" href="' + a[1] + '" aria-label="' + esc(a[0]) + ' süzgecini kaldır">' + esc(a[0]) + I.x + "</a>").join("") +
         '<a class="chip clr" href="' + findsLink({ k: F.k, q: F.q, s: F.s }) + '">Temizle</a></div>' : "") +
+      qSaw +
       (l.length
-        ? '<p class="fcount"><b>' + l.length.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length ? ", seçtiğin beden stokta" : "") + "</p>" +
+        ? '<p class="fcount"><b>' + l.length.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length || Q.sz.length ? ", " + (Q.sz.length && !F.b.length ? "aradığın" : "seçtiğin") + " beden stokta" : "") + "</p>" +
           '<div class="pgrid">' + l.slice(0, shown).map(x => findCard(x, F.b)).join("") + "</div>" +
           (l.length > shown ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster (' + (l.length - shown).toLocaleString("tr-TR") + " ürün daha)</button></div>" : "") +
+          qKopru +
           '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepette” yazan tutar, mağazanın ürün sayfasında kendi hesaplayıp gösterdiği sepet fiyatıdır; üstündeki tutar sitedeki etiket fiyatıdır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Dipbu her ürünün fiyatını günde iki kez kendi ölçer; ölçüm biriktiğinde indirim oranı, mağazanın yazdığı eski fiyata göre değil, kendi ölçtüğümüz en düşük fiyata göre hesaplanır (30 günlük ölçüm birikince yönetmeliğin ölçütü olan “son 30 günün en düşük fiyatı” uygulanır). Son 30 günde aynı ya da daha ucuza satılmış ürün bu listeye girmez. Ölçümü yeni başlayan üründe mağazanın kendi indirim bilgisi kullanılır. Dipbu ürün satmaz.</p>"
-        : empty("", "Bu seçimlere uyan ürün yok", (F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + "Bir süzgeci kaldır ya da aramayı değiştir.", findsLink({ k: F.k }), "Süzgeçleri temizle"));
+        : empty("", "Bu seçimlere uyan ürün yok", (F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + (qKopru ? "Dip fiyatlı ürünlerde bulunamadı; aşağıdan tüm ürünlere bakabilirsin." : "Bir süzgeci kaldır ya da aramayı değiştir."), findsLink({ k: F.k }), "Süzgeçleri temizle") + qKopru);
     return { html, total, stores: brandsOf(findsRaw().map(x => ({ brand: x.s }))).length, q: F.q };
   }
   /* ===== Ürün detayı: beden seçilir, Dipbu sepetine eklenir; mağazadaki sayfa isteyen için ikincil bağlantıdır ===== */
@@ -872,22 +945,24 @@
     if (!ids.length || ids.some(v => !v)) return "";
     return new URL(rows[0].x.u).origin + "/cart/" + ids.map(v => v + ":1").join(",");
   }
-  /* Mağazaların kendi sayfalarından okunan kargo kuralları (14.12.2026).
-     fee: standart teslimat ücreti, free: bu tutarın üzerinde kargo alınmıyor, src: okunduğu sayfa.
-     Mağaza sayfasında yazmayan alan boş bırakılır; tahmin yazılmaz. camp: süreli duyuru varsa onu gösteririz. */
+  /* Mağazaların kendi sayfalarından okunan kargo kuralları (her satırda okunduğu gün ve sayfa yazar).
+     fee: standart teslimat ücreti (0 = mağaza yazmıyor), free: bu tutarda kargo alınmıyor (0 = eşik yok),
+     ust: mağaza "X TL üzeri" diyor (tam X yetmez), all: mağaza her siparişte kargo almıyor,
+     not: mağazanın kendi koşulu, src: okunduğu sayfa.
+     Mağaza sayfasında yazmayan alan boş bırakılır; tahmin yazılmaz. Kuralı sayfasında açık yazmayan mağaza tabloya girmez. */
   const KARGO = {
-    mudo:       { fee: 89.99, free: 2000, at: "14.12.2026", src: "mudo.com.tr/destek/teslimat" },
-    pierre:     { fee: 0,     free: 1750, at: "14.12.2026", src: "pierrecardin.com.tr" },
-    uspolo:     { fee: 0,     free: 1500, at: "14.12.2026", src: "tr.uspoloassn.com" },
     gap:        { fee: 99.99, free: 3500, at: "14.12.2026", src: "gap.com.tr/teslimat-ucretleri" },
-    kip:        { fee: 99,    free: 2950, at: "14.12.2026", src: "kip.com.tr/pages/teslimat-kargo", camp: "Mağaza şu an \u201csınırlı süre ücretsiz kargo\u201d duyurusu yapıyor; kesin tutarı ödeme sayfasında görürsün." },
-    converse:   { fee: 99.90, free: 0,    at: "14.12.2026", src: "converse.com.tr/faq" },
-    intersport: { fee: 99.90, free: 0,    at: "14.12.2026", src: "intersport.com.tr/yardim" },
-    superstep:  { fee: 99,    free: 0,    at: "14.12.2026", src: "superstep.com.tr/faq/kargo" },
-    flormar:    { fee: 0,     free: 999,  at: "14.12.2026", src: "flormar.com.tr" },
-    calvinklein:{ fee: 79.90, free: 3500, at: "14.12.2026", src: "tr.calvinklein.com/kurumsal/sss-teslimat" },
-    vakko:      { fee: 99,    free: 3000, at: "14.12.2026", src: "vakko.com/teslimat" },
-    swarovski:  { fee: 99,    free: 4000, at: "14.12.2026", src: "swarovski.com/tr-TR/s-faq-shipping" }
+    columbia:   { all: 1, at: "15.12.2026", src: "columbia.com.tr/sss-teslimat" },
+    puma:       { all: 1, at: "15.12.2026", src: "tr.puma.com/sikca-sorulan-sorular.html" },
+    hotic:      { all: 1, at: "15.12.2026", src: "hotic.com.tr/sss" },
+    koton:      { fee: 79.99, free: 3000, at: "15.12.2026", src: "koton.com/sss" },
+    dagi:       { fee: 49.99, free: 1500, at: "15.12.2026", src: "dagi.com.tr/pages/teslimat-ve-kargo" },
+    sporthink:  { fee: 99.99, free: 4999, ust: 1, at: "15.12.2026", src: "sporthink.com.tr/sikca-sorulan-sorular" },
+    ms:         { fee: 99.99, free: 3500, ust: 1, at: "15.12.2026", src: "marksandspencer.com.tr/gonderi-yontemleri-ve-ucretleri" },
+    hatemoglu:  { fee: 0, free: 1500, at: "15.12.2026", src: "hatemoglu.com" },
+    saatsaat:   { fee: 0, free: 1000, ust: 1, at: "15.12.2026", src: "saatvesaat.com.tr/kargo-iade" },
+    ayakkabidunyasi: { fee: 0, free: 2000, at: "15.12.2026", src: "ayakkabidunyasi.com.tr/t/sss",
+      not: "Hepsijet veya Sendeo ile gönderimde geçerli; mağaza UPS ve Yurtiçi Kargo için 50 TL alıyor." }
   };
   // Sepette mağaza başına kargo: yalnızca mağazanın kendi yazdığı bilgiyle
   // Döner: { kargo: kargo satırının sağı, toplam: ödenecek toplam, bar: ücretsiz kargo şeridi, src: kaynak }
@@ -895,14 +970,20 @@
     const k = KARGO[s], r2 = v => Math.round(v * 100) / 100;
     if (!k) return { kargo: "Ödeme sayfasında görünür", toplam: tlx(sum) + " + kargo", bar: "", src: "" };
     const src = '<p class="cship-src">Kargo bilgisi: ' + esc(k.src) + ", " + k.at + ". Kesin tutarı mağazanın ödeme sayfası gösterir.</p>";
-    const link = '<a class="cfree" href="#/marka/' + esc(s) + '">';   // uygulama içinde açılır (pageUrl değil)
+    const link = '<a class="cfree" href="#/marka/' + esc(s) + '?tum=1&ks=ucuz">';   // uygulama içinde açılır (pageUrl değil)
+    const not = k.not ? " " + esc(k.not) : "";
     if (k.camp) return { kargo: "Mağaza duyurusuna bağlı", toplam: tlx(sum) + " + kargo", bar: '<p class="cfree">' + esc(k.camp) + "</p>", src: src };
-    if (k.free && sum >= k.free) return { kargo: "Ücretsiz", toplam: tlx(sum), bar: '<p class="cfree ok">Kargo bedava — ' + tlx(k.free) + " ve üzeri alışverişte kargo alınmıyor.</p>", src: src };
+    if (k.all) return { kargo: "Ücretsiz", toplam: tlx(sum), bar: '<p class="cfree ok">Kargo bedava — ' + esc(BRANDS[s].name) + " hiçbir siparişte kargo ücreti almıyor.</p>", src: src };
+    if (k.free && (k.ust ? sum > k.free : sum >= k.free)) return { kargo: k.not ? "Ücretsiz (koşullu)" : "Ücretsiz", toplam: tlx(sum),
+      bar: '<p class="cfree ok">Kargo bedava — ' + tlx(k.free) + (k.ust ? " üzeri" : " ve üzeri") + " alışverişte kargo alınmıyor." + not + "</p>", src: src };
     if (k.free) {
       const kalan = r2(k.free - sum);
+      const t = k.ust ? (kalan > 0 ? "Kargo bedava sınırına <b>" + tlx(kalan) + "</b> kaldı" : "Biraz daha ekle, kargo bedava")
+                      : "<b>" + tlx(kalan) + "</b> daha ekle, kargo bedava";
       return { kargo: k.fee ? tlx(k.fee) : "Ödeme sayfasında görünür",
         toplam: k.fee ? tlx(r2(sum + k.fee)) : tlx(sum) + " + kargo",
-        bar: link + '<span class="cfree-t"><b>' + tlx(kalan) + "</b> daha ekle, kargo bedava</span><span class=\"cfree-b\">" + esc(BRANDS[s].name) + " ürünlerine bak" + I.chev + "</span></a>", src: src };
+        bar: link + '<span class="cfree-t">' + t + "</span><span class=\"cfree-b\">" + esc(BRANDS[s].name) + " ürünlerine bak" + I.chev + "</span></a>" +
+          (k.not ? '<p class="cship-src">' + esc(k.not) + "</p>" : ""), src: src };
     }
     if (k.fee) return { kargo: tlx(k.fee), toplam: tlx(r2(sum + k.fee)), bar: "", src: src };
     return { kargo: "Ödeme sayfasında görünür", toplam: tlx(sum) + " + kargo", bar: "", src: src };
@@ -1284,7 +1365,7 @@
   const seenText = s => { const v = s ? (window.PRODUCT_SEEN || {})[s] : window.PRODUCTS_SEEN_AT; return v ? fDay(parseDay(v.slice(0, 10))) + " " + v.slice(11, 16) : ""; };
   function scrFinds(params) {
     FCTX = { base: "#/", store: "", cat: "" };
-    const L = listing(params, "Ürün, marka ya da mağaza ara");
+    const L = listing(params, "2000 TL altı erkek mont L beden");
     const head = '<header class="appbar"><div class="appbar-in"><a class="brandmark" href="#/" aria-label="Dipbu"><img class="wm" src="assets/logo.svg" alt="Dipbu" width="77" height="34"></a><span class="grow"></span>' + profBtn() + "</div></header>";
     if (!L.v.total) return { tab: "dipbu", html: head + empty("", "Bugün listelenecek ürün yok", "Liste yenilendiğinde ürünler burada görünür.") + footerLinks() };
     // Sırayla keşfet: ürünler tek tek gelir (ayrı bölüm; dokununca açılır)
@@ -1443,7 +1524,7 @@
     const tum = !dipMod && (varKat || !window.KATINDEX);
     FCTX = { base: "#/urun/" + k, store: "", cat: k, keep: dipMod ? "dip=1" : "" };
     if (tum) FCTX.src = () => katCatRows(k);
-    const L = listing(params, "");
+    const L = listing(params, p.name + " içinde ara: 1000 TL altı, L beden");
     const camps = specificFor(k).sort(byEnd);
     const nDip = findsRaw().filter(x => x.p === k).length;
     const seg = '<div class="seg" role="tablist" aria-label="' + esc(p.name) + '"><a class="seg-b' + (dipMod ? "" : " on") + '" role="tab" aria-selected="' + !dipMod + '" href="#/urun/' + k + '">Tüm ürünler</a>' +
@@ -2102,12 +2183,12 @@
     if (d.gal) { const g = document.getElementById("it-gal"); if (g) { try { g.scrollTo({ left: +d.gal * g.clientWidth, behavior: "smooth" }); } catch (er) { g.scrollLeft = +d.gal * g.clientWidth; } } return; }
     if (d.itemSz) { itemSz[d.id] = itemSz[d.id] === d.itemSz ? "" : d.itemSz; soft(); return; }
     if (d.itemAdd) {       // ürün detayındaki düğme: bedenli üründe önce beden seçilir
-      const x = FBYID[d.itemAdd]; if (!x) return;
+      const x = FBYID[d.itemAdd] || KBYID[d.itemAdd]; if (!x) return;   // katalogdan açılan (dip listesinde olmayan) ürün de sepete girer
       const sizes = x.sz || [], sel = sizes.length === 1 ? sizes[0] : (itemSz[x.id] || "");
       if (sizes.length && !sel) { toast("Önce bedenini seç"); const el = document.getElementById("it-sz"); if (el) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); el.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
       cartPut(x.u, sel); toast("Sepete eklendi" + (sel ? ", beden " + sel : "")); soft(); return;
     }
-    if (d.itemShare) { shareItem(FBYID[d.itemShare]); return; }
+    if (d.itemShare) { shareItem(FBYID[d.itemShare] || KBYID[d.itemShare]); return; }
     if (d.cartPut) {
       cartPut(d.cartPut, d.sz); closeSheet(true); toast("Sepete eklendi, beden " + d.sz);
       if (routeNow().indexOf("#/kaydir") === 0) { const x = FINDS.find(y => y.u === d.cartPut); if (x) deckMark(x.id); render({ scroll: 0 }); } else soft();
@@ -2216,7 +2297,8 @@
 
   // Dipbu sayfası: adresi güncelle ve yalnızca sonuçları yeniden çiz (arama kutusu odağını korur)
   function findsSet(over) {
-    const F = Object.assign(fNorm(parse(routeNow()).params), over), h = findsLink(F);
+    const P = Object.assign({}, parse(routeNow()).params); if ("q" in over) P.q = over.q;   // arama değiştiyse süzgeç yeni aramaya göre kurulur
+    const F = Object.assign(fNorm(P), over), h = findsLink(F);
     history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h;
     const box = document.getElementById("pres"), y = window.scrollY; if (box) { box.innerHTML = findsView(parse(h).params).html; window.scrollTo(0, y); }
   }

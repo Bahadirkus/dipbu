@@ -883,3 +883,9 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .it-ship{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--yellow-soft);color:var(--ink);font-size:13.5px;line-height:1.45}
 .it-ship.ok{background:var(--ok-soft);color:var(--ok)}
 .push-p{margin:4px 0 8px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+
+/* Doğal dille arama: sorgudan anlaşılan şartlar (dokunulmaz; değiştirmek için arama düzenlenir) */
+.qsaw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 16px 10px;font-size:13px;color:var(--ink-2)}
+.qsaw-l{flex-basis:100%;font-size:12px;color:var(--muted)}
+.qsaw-c{padding:5px 10px;border-radius:8px;background:var(--fog);font-weight:600;color:var(--ink)}
+.qsaw-w{color:var(--muted)}
