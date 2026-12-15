@@ -113,6 +113,11 @@ const SEEN = {}; Object.entries(W.PRODUCT_SEEN || {}).forEach(([k, v]) => { if (
 const sentence = v => { const x = String(v).replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"); return x.charAt(0).toLocaleUpperCase("tr") + x.slice(1); };
 const COLLECT = Object.assign({}, W.PRODUCT_COLLECT || {});
 const stats = [], ats = [];
+/* Listeye ürün vermeyen mağazanın (koton, saatsaat gibi) feed'i de okunmuştur: "son kontrol" tarihi onlar için de
+   güncellenir, yoksa mağaza sayfasında saatler önceki bir saat yazıyor. Katalog dosyası her okunan mağaza için yazılır. */
+fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
+  try { const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")); if (d.store && d.at && AUTO.has(d.store)) SEEN[d.store] = ist(d.at); } catch (e) {}
+});
 fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.json")).forEach(f => {
   const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")), s = d.store;
   if (!BRANDS[s]) { console.error("Bilinmeyen mağaza: " + s); return; }
