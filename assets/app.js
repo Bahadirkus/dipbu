@@ -883,8 +883,12 @@
     const zv = tasteScorer(), sm = cartStores(), puan = new Map(); l.forEach(x => puan.set(x, (x.pz || 0) + zv(x) + (sm.has(x.s) ? 8 : 0)));
     /* Sıra: önce puan kuşağı (kalite), kuşak içinde oturuma özel rastgele sıra. Böylece her açılışta
        ekranın tamamı değişir ama hep benzer kalitedeki ürünler üstte kalır. */
-    const kusak = x => Math.floor(puan.get(x) / KUSAK);
-    const sirala = (a, b) => kusak(b) - kusak(a) || rastgele(a) - rastgele(b);
+    /* Kuşak ve rastgele anahtar ÖNCEDEN hesaplanır. Eskiden ikisi de karşılaştırma işlevinin içinde
+       duruyordu: 84 bin satırlık listede sıralama bunları milyonlarca kez yeniden hesaplıyor ve
+       her çizimde bir saniyelik donma yapıyordu. */
+    const kus = new Map(), rnd = new Map();
+    l.forEach(x => { kus.set(x, Math.floor(puan.get(x) / KUSAK)); rnd.set(x, rastgele(x)); });
+    const sirala = (a, b) => kus.get(b) - kus.get(a) || rnd.get(a) - rnd.get(b);
     const mixed = []; by.forEach(v => { v.sort(sirala); turn(v, x => x.p).forEach((x, i) => mixed.push([i, x])); });
     return mixed.sort((a, b) => a[0] - b[0] || sirala(a[1], b[1])).map(a => a[1]);
   }
