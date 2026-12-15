@@ -269,7 +269,7 @@ window.DIPBU_DRV = function (CFG) {
   /* ---------- sepet sayfası: denetle, ödemeye geç ---------- */
   var CART_RX = /(^|\/)(sepet(im)?|cart|basket|baskets\/basket|shopping-?cart|alisveris-?sepeti(m)?|bag|checkout\/cart)(\/index)?(\.html|\.aspx)?$/;
   var EMPTY = /sepetiniz(de)? (su an(da)? )?(bos|urun bulunm|urun yok)|sepetinizde urun bulunm|alisveris sepetiniz bos|your (cart|bag|basket) is( currently)? empty|sepetin bos/;
-  var TOPAY = /^(alisverisi tamamla|siparisi tamamla|sepeti onayla|odemeye gec|odeme adimina gec|odemeye ilerle|guvenli odeme|alisverisi bitir|sepeti tamamla|satin almaya devam et|devam et|devam|checkout|proceed to checkout|alisverisi tamamla \d.*)$/;
+  var TOPAY = /^(alisverisi tamamla|siparisi tamamla|sepeti onayla|odemeye gec|odeme adimina gec|odemeye ilerle|guvenli odeme|alisverisi bitir|sepeti tamamla|satin almaya devam et|devam et|devam|checkout|proceed to checkout|alisverisi tamamla \d.*|sonraki adim|siparise devam( et)?|sepeti onayla ve devam et|odeme sayfasina git|siparisi tamamlamak icin devam et)$/;
   var NEVER = /(odemeyi tamamla|odeme yap|hemen al|onayla ve ode|kart ile ode|3d secure|siparisi onayla|siparis ver|satin al$|simdi ode|simdi satin al|odemeyi onayla|siparisi gonder|complete order|pay now|place order)/;
   function cartUrl() {
     var l = [].slice.call(document.querySelectorAll("a[href]")).filter(function (a) { try { var u = new URL(a.href); return u.host === location.host && CART_RX.test(pathOf(a.href)); } catch (e) { return false; } });
