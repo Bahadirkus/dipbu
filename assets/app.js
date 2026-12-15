@@ -2569,13 +2569,18 @@
      hiç çalışmıyor, o yüzden kısa bir animasyon elle yapılır. */
   function basaSar() {
     const bas = window.scrollY; if (bas <= 0) return;
-    const t0 = performance.now(), sure = Math.min(420, 120 + bas / 6);
+    window.scrollTo(0, 0);                      // önce kesin sonuç: her ortamda çalışır
+    if (document.hidden || bas < 400) return;   // kısa mesafede ve arka planda animasyon aranmaz
+    window.scrollTo(0, bas);                    // sonra kısa bir animasyonla aynı yere
+    const t0 = performance.now(), sure = Math.min(380, 120 + bas / 8);
+    let son = 0;
     const adim = t => {
       const k = Math.min(1, (t - t0) / sure), e = 1 - Math.pow(1 - k, 3);
       window.scrollTo(0, Math.round(bas * (1 - e)));
-      if (k < 1) requestAnimationFrame(adim);
+      if (k < 1) son = requestAnimationFrame(adim);
     };
-    requestAnimationFrame(adim);
+    son = requestAnimationFrame(adim);
+    setTimeout(() => { cancelAnimationFrame(son); if (window.scrollY > 0) window.scrollTo(0, 0); }, sure + 120);
   }
 
   /* Yukarıdan aşağı çekince listeyi yenile: sıra tohumu değişir, liste baştan dizilir.
