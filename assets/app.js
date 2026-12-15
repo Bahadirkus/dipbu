@@ -2575,6 +2575,23 @@
     addEventListener("touchcancel", () => bitir(false), { passive: true });
   })();
 
+  /* Soldan sağa kaydırınca geri: iPhone'un kendi geri hareketi uygulama içinde çalışmıyor.
+     Yalnızca ekranın sol kenarından başlayan, yatay ve yeterince uzun hareket sayılır. */
+  (function () {
+    let x0 = -1, y0 = 0, izle = false;
+    addEventListener("touchstart", e => {
+      const t = e.touches[0];
+      izle = t.clientX <= 28 && !document.querySelector(".bigwrap, .sheet.open") && stack.length > 1;
+      x0 = t.clientX; y0 = t.clientY;
+    }, { passive: true });
+    addEventListener("touchend", e => {
+      if (!izle || x0 < 0) return; izle = false;
+      const t = (e.changedTouches || [])[0]; if (!t) return;
+      const dx = t.clientX - x0, dy = Math.abs(t.clientY - y0);
+      if (dx > 70 && dy < 50) history.back();
+    }, { passive: true });
+  })();
+
   /* ================= Etkileşimler ================= */
   const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-big],[data-kk],[data-kz],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
