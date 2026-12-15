@@ -111,7 +111,7 @@ window.DIPBU_DRV = function (CFG) {
     [].slice.call(document.querySelectorAll("option,input[type=radio],input[type=button],button,a,li,label,span,div,p")).forEach(function (el) {
       var t = "", tg = el.tagName;
       if (tg === "INPUT") { var lb = (el.labels && el.labels[0]) || (el.id && document.querySelector('label[for="' + el.id + '"]')) || el.closest("label"); t = (lb && lb.textContent) || el.getAttribute("aria-label") || el.getAttribute("data-value") || el.value || ""; }
-      else { if (el.childElementCount > 3) return; t = el.textContent || ""; if (t.length > 24) return; if (!t.trim()) t = el.getAttribute("aria-label") || el.getAttribute("data-value") || el.getAttribute("title") || ""; }
+      else { if (el.childElementCount > 3) return; t = (el.textContent || "").trim(); if (t.length > 24) return; if (!t) t = el.getAttribute("aria-label") || el.getAttribute("data-value") || el.getAttribute("title") || ""; }
       if (nz(t) !== want) return;
       // en içteki eşleşmeyi al, tıklanacak hedef olarak en yakın tıklanabilir atayı seç
       var target = el;
@@ -132,7 +132,8 @@ window.DIPBU_DRV = function (CFG) {
   async function pickSize(sz) {
     var want = nz(sz), none = SZ_NONE.test(want);
     for (var round = 0; round < 2; round++) {
-      var c = none ? [] : sizeCands(want);
+      var c = sizeCands(want);
+      if (none && !(c.length && c[0].sc >= 4)) { c = []; ["STD", "STANDART", "STANDARD", "TEKEBAT", "TEKBEDEN", "ONESIZE", "O/S", "OS"].forEach(function (w) { if (!c.length || c[0].sc < 4) { var x = sizeCands(w); if (x.length && x[0].sc >= 4) c = x; } }); }      // tek ebatlı ürün: mağaza "STD" gibi tek bir seçenek gösteriyorsa onu seç
       if (c.length && c[0].sc >= 4) {
         if (c[0].off) return { err: "Bu beden mağazada stokta kalmamış" };
         clickEl(c[0].el); note("beden secildi " + want + " (" + c[0].el.tagName + "," + c[0].sc + ")"); await sleep(700);
@@ -153,6 +154,14 @@ window.DIPBU_DRV = function (CFG) {
       var os = [].slice.call(groups[i].querySelectorAll("option,input[type=radio],button,a,li,label")).filter(function (o) { var v = o.tagName === "OPTION" ? o.value && !o.disabled : vis(o) && !ctxScore(o).off; return v && (o.textContent || o.value || "").trim().length < 16 && (o.textContent || o.value || "").trim().length > 0; });
       var uniq = []; os.forEach(function (o) { var t = nz(o.textContent || o.value || ""); if (uniq.indexOf(t) < 0) uniq.push(t); });       // gizli radyo + etiketi tek seçenek sayılır
       if (uniq.length === 1) { clickEl(os.filter(function (o) { return o.tagName !== "INPUT"; })[0] || os[0]); note("tek secenek secildi"); await sleep(700); return true; }
+    }
+    // sınıf adları anlamsızsa: "Beden" yazısının yanındaki tek seçenek
+    var labs = [].slice.call(document.querySelectorAll("span,label,p,div,legend,b,strong")).filter(function (e) { return !e.children.length && vis(e) && /^(beden|numara|beden secimi|beden seciniz|size)$/.test(txt(e)) && !e.closest("header,footer,nav"); });
+    for (var j = 0; j < labs.length; j++) {
+      var box = labs[j].parentElement && labs[j].parentElement.parentElement; if (!box) continue;
+      var op = [].slice.call(box.querySelectorAll("button,[role=button],[role=radio],li,label,a")).filter(function (o) { var t = (o.textContent || "").trim(); return vis(o) && t.length > 0 && t.length < 10 && !/tablo|rehber|guide/i.test(t) && !ctxScore(o).off; });
+      var u2 = []; op.forEach(function (o) { var t = nz(o.textContent); if (u2.indexOf(t) < 0) u2.push(t); });
+      if (u2.length === 1) { clickEl(op[0]); note("tek secenek secildi (etiket)"); await sleep(700); return true; }
     }
     return false;
   }
