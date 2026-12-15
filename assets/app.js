@@ -1005,7 +1005,8 @@
         ? '<div class="it-media"><div class="it-gal" id="it-gal" data-id="' + x.id + '" tabindex="0" aria-label="Ürün fotoğrafları, ' + D.im.length + ' adet">' +
             D.im.map((u, i) => '<img src="' + esc(u) + '" alt="' + esc(x.b + " " + x.n) + ", fotoğraf " + (i + 1) + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" data-big="' + i + '" onerror="this.remove()">').join("") + "</div>" +
             '<button class="it-zoom" data-big="0" aria-label="Fotoğrafı büyüt">' + I.zoom + "</button>" +
-            '<span class="pct fig">' + fig("%" + x.pct) + '</span><span class="it-cnt" id="it-cnt" aria-hidden="true">1 / ' + D.im.length + "</span>" +
+            (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + rozetler(x) +
+            '<span class="it-cnt" id="it-cnt" aria-hidden="true">1 / ' + D.im.length + "</span>" +
             '<div class="it-thumbs">' + D.im.map((u, i) => '<button data-gal="' + i + '" aria-label="Fotoğraf ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>').join("") + "</div></div>"
         : '<div class="it-img">' + logoOpen(x.s, " lg") + "</span>" +
           (x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(x.b + " " + x.n) + '" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add(\'ld\')" onerror="this.remove()">' : "") +
