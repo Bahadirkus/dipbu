@@ -712,11 +712,37 @@
      Yalnızca ilgili kartın fotoğraf kutusu değişir; liste yeniden çizilmez, ekran titremez. */
   /* iPhone'da kart galerisi: kart bir bağlantı olduğu için yatay kaydırma dokunuşu bazen tıklama sayılıyor.
      Kaydırma olduysa o dokunuşun tıklaması yutulur, ürün yanlışlıkla açılmaz. */
+  /* Galeri parmakla sürüklenir. Tarayıcının kendi yan kaydırmasına güvenilmiyor: iPhone uygulamasındaki
+     görünümde (WKWebView) bağlantı içindeki yan kaydırıcı parmağa yanıt vermiyordu. Yatay hareket
+     anlaşıldığı anda kaydırma elle yapılır, dikey hareketse sayfaya bırakılır. */
   function galeriDokunus(gal, a) {
-    let x0 = 0, kaydi = false;
-    gal.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; kaydi = false; }, { passive: true });
-    gal.addEventListener("touchmove", e => { if (Math.abs(e.touches[0].clientX - x0) > 8) kaydi = true; }, { passive: true });
-    a.addEventListener("click", e => { if (kaydi) { e.preventDefault(); e.stopPropagation(); kaydi = false; } }, true);
+    let x0 = 0, y0 = 0, s0 = 0, yon = 0, kaydi = false;   // yon: 0 belirsiz, 1 yatay, 2 dikey
+    gal.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) { yon = 2; return; }
+      const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; s0 = gal.scrollLeft; yon = 0; kaydi = false;
+    }, { passive: true });
+    gal.addEventListener("touchmove", e => {
+      if (yon === 2 || e.touches.length !== 1) return;
+      const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (!yon) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; yon = Math.abs(dx) > Math.abs(dy) ? 1 : 2; }
+      if (yon !== 1) return;
+      e.preventDefault();                       // sayfa dikey kaymasın, kaydırmayı biz yapıyoruz
+      kaydi = true;
+      gal.style.scrollSnapType = "none";        // sürüklerken oturtma karışmasın, bırakınca biz oturtuyoruz
+      const en = gal.scrollWidth - gal.clientWidth;
+      gal.scrollLeft = Math.max(0, Math.min(en, s0 - dx));
+    }, { passive: false });
+    const son = () => {
+      if (yon === 1) {                          // en yakın fotoğrafa oturt
+        const w = Math.max(1, gal.clientWidth), n = Math.round(gal.scrollLeft / w);
+        try { gal.scrollTo({ left: n * w, behavior: "smooth" }); } catch (er) { gal.scrollLeft = n * w; }
+        setTimeout(() => { gal.style.scrollSnapType = ""; }, 400);
+      }
+      yon = 0;
+    };
+    gal.addEventListener("touchend", son, { passive: true });
+    gal.addEventListener("touchcancel", son, { passive: true });
+    if (a) a.addEventListener("click", e => { if (kaydi) { e.preventDefault(); e.stopPropagation(); kaydi = false; } }, true);
   }
   function kartGaleri(s) {
     document.querySelectorAll('#app .pcard[data-s="' + s.replace(/"/g, "") + '"]').forEach(a => {
@@ -2497,8 +2523,9 @@
         const d = g.parentNode.querySelectorAll(".cdots i");
         d.forEach((e, i) => e.classList.toggle("on", i === n));
       }, { passive: true });
-      const a = g.closest("a"); if (a) galeriDokunus(g, a);
+      const a = g.closest("a"); galeriDokunus(g, a);
     });
+    const itg = document.getElementById("it-gal"); if (itg) galeriDokunus(itg, null);
     const satirlar = [...app.querySelectorAll(".chips, .fbar")];
     if (cipYer) satirlar.forEach((row, i) => { if (cipYer[i] != null) row.scrollLeft = cipYer[i]; });
     else satirlar.forEach(row => { const on = row.querySelector(".chip.on"); if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 16; });
@@ -2506,11 +2533,19 @@
   }
 
   const yol = h => String(h).split("?")[0];
+  /* Bir önceki sayfanın çizilmiş hâli: geri hareketinde arkada anında göstermek için. En fazla 3 sayfa. */
+  const ONBELLEK = {};
+  function onbellekAl(h) {
+    const app = document.getElementById("app"); if (!app || !h) return;
+    ONBELLEK[h] = { html: app.innerHTML, y: window.scrollY };
+    const k = Object.keys(ONBELLEK); if (k.length > 3) delete ONBELLEK[k[0]];
+  }
   function onRoute() {
     closeSheet(true);
     const h = routeNow();
     const ayniEkran = yol(h) === yol(current);
     scrollPos[current] = window.scrollY;
+    onbellekAl(current);
     let back = false;
     if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; } else stack.push(h);
     if (stack.length > 60) stack.splice(0, stack.length - 60);
@@ -2580,22 +2615,60 @@
     addEventListener("touchcancel", () => bitir(false), { passive: true });
   })();
 
-  /* Soldan sağa kaydırınca geri — YALNIZCA uygulama içinde. Safari'nin kendi geri hareketi zaten var;
-     oraya ikinci bir dinleyici koymak onu geciktiriyordu. */
+  /* Soldan sağa kaydırınca geri — YALNIZCA uygulama içinde (Safari'nin kendi hareketi var).
+     Sayfa parmakla sürüklenir, arkasında bir önceki sayfa ANINDA görünür: geri dönüşte önce boş ekran
+     gelmesinin sebebi, arkadaki sayfanın ancak parmak kalkınca yeniden çizilmesiydi. */
   (function () {
     if (!NATIVE) return;
-    let x0 = -1, y0 = 0, izle = false;
+    let x0 = -1, y0 = 0, izle = false, cekiyor = false, arka = null, app = null, en = 1;
+    const perde = () => {
+      const onc = stack[stack.length - 2]; const c = onc && ONBELLEK[onc]; if (!c) return null;
+      const el = document.createElement("div"); el.id = "geriarka"; el.setAttribute("aria-hidden", "true");
+      const ic = document.createElement("div"); ic.className = "ga-in"; ic.innerHTML = c.html;
+      ic.style.transform = "translateY(" + -(c.y || 0) + "px)";
+      el.appendChild(ic); document.body.appendChild(el); return el;
+    };
+    const yerlestir = oran => {                    // oran: 0 kapalı, 1 tam geri
+      app.style.transform = "translateX(" + (oran * en) + "px)";
+      if (arka) arka.firstChild.style.opacity = String(0.55 + 0.45 * oran);
+    };
+    const temizle = () => {
+      if (app) { app.style.transition = ""; app.style.transform = ""; app.classList.remove("kayiyor"); }
+      if (arka) { arka.remove(); arka = null; }
+      cekiyor = false; izle = false;
+    };
     addEventListener("touchstart", e => {
+      if (cekiyor || e.touches.length !== 1) return;
       const t = e.touches[0];
       izle = t.clientX <= 28 && !document.querySelector(".sheet.open") && stack.length > 1;
       x0 = t.clientX; y0 = t.clientY;
     }, { passive: true });
-    addEventListener("touchend", e => {
-      if (!izle || x0 < 0) return; izle = false;
-      const t = (e.changedTouches || [])[0]; if (!t) return;
-      const dx = t.clientX - x0, dy = Math.abs(t.clientY - y0);
-      if (dx > 70 && dy < 50) history.back();
-    }, { passive: true });
+    addEventListener("touchmove", e => {
+      if (!izle || x0 < 0 || e.touches.length !== 1) return;
+      const t = e.touches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0);
+      if (!cekiyor) {
+        if (dy > 24 && dy > dx) { izle = false; return; }      // dikey hareket: sayfaya bırak
+        if (dx < 12) return;
+        app = document.getElementById("app"); en = window.innerWidth || 390;
+        arka = perde();                                        // önbellekte yoksa perde yok, hareket yine çalışır
+        app.classList.add("kayiyor"); app.style.transition = ""; cekiyor = true;
+      }
+      e.preventDefault();
+      yerlestir(Math.max(0, Math.min(1, dx / en)));
+    }, { passive: false });
+    const bitir = e => {
+      if (!cekiyor) { izle = false; return; }
+      const t = (e.changedTouches || [])[0], dx = t ? t.clientX - x0 : 0;
+      const git = dx > en * 0.28;
+      app.style.transition = "transform .2s ease-out";
+      yerlestir(git ? 1 : 0);
+      setTimeout(() => {
+        if (git) { app.style.transition = ""; history.back(); }   // yeni sayfa çizilir, sonra perde kalkar
+        temizle();
+      }, git ? 190 : 210);
+    };
+    addEventListener("touchend", bitir, { passive: true });
+    addEventListener("touchcancel", () => temizle(), { passive: true });
   })();
 
   /* ================= Etkileşimler ================= */
