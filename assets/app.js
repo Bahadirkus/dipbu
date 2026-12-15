@@ -2491,6 +2491,9 @@
     document.title = (title || TITLES[parts[0]] || "İndirimli giyim ve ayakkabı ürünleri tek yerde") + " · Dipbu";
     const app = document.getElementById("app");
     app.innerHTML = r.html;
+    /* Sayfa geçiş animasyonu: ileri/geri yönü belli olsun, geçiş ani kesilmiş gibi durmasın */
+    app.classList.remove("ileri", "geri");
+    if (opts && opts.gecis) { void app.offsetWidth; app.classList.add(opts.gecis); }
     app.classList.toggle("no-tabbar", !!r.noTab);
     const tb = document.getElementById("tabbar");
     tb.classList.toggle("hidden", !!r.noTab);
@@ -2546,7 +2549,7 @@
     if (stack.length > 60) stack.splice(0, stack.length - 60);
     current = h;
     if (h.startsWith("#/hosgeldin")) { welcomeStep = 1; tmpPerks = null; }
-    render({ scroll: ayniEkran ? window.scrollY : back && scrollPos[h] != null ? scrollPos[h] : 0, keepChips: ayniEkran });
+    render({ scroll: ayniEkran ? window.scrollY : back && scrollPos[h] != null ? scrollPos[h] : 0, keepChips: ayniEkran, gecis: ayniEkran ? "" : back ? "geri" : "ileri" });
   }
   window.addEventListener(PATHS ? "popstate" : "hashchange", onRoute);
   function go(h) {            // yeni sayfaya git (geçmişe eklenir)
