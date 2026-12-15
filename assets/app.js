@@ -2740,7 +2740,14 @@
         /* Önce yeni sayfa çizilir, ANCAK ONDAN SONRA perde kalkar. Eskiden perde hemen kalktığı,
            sayfa ise sonraki turda çizildiği için arada beyaz bir kare görünüyordu. */
         let kapandi = false;
-        const kapat = () => { if (kapandi) return; kapandi = true; requestAnimationFrame(() => requestAnimationFrame(temizle)); };
+        /* temizle()'yi doğrudan rAF'a vermek YANLIŞ: geri çağrıya zaman damgası geçiyor ve "iptal"
+           sayılıyordu, böylece geri dönülen sayfaya ürün sayfasının düzeni (alt menü kapalı) uygulanıyordu.
+           Ayrıca görünüm arka plandayken rAF hiç çalışmıyor, o yüzden zamanlayıcı da var. */
+        const kapat = () => {
+          if (kapandi) return; kapandi = true;
+          requestAnimationFrame(() => requestAnimationFrame(() => temizle()));
+          setTimeout(() => temizle(), 80);
+        };
         addEventListener(PATHS ? "popstate" : "hashchange", kapat, { once: true });
         app.style.transition = ""; history.back();
         setTimeout(kapat, 500);                   // güvenlik: olay gelmezse de perde kalksın
