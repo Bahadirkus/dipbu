@@ -553,8 +553,16 @@ body.sheet-open{overflow:hidden}
 
 /* Dipbu'da buldum: arama, Filtrele çubuğu ve sayfası, stoktaki bedenler */
 .psearch{padding:4px 16px 2px}
+/* Liste ekranlarının yapışkan çubuğu: logo/geri + arama + profil tek satırda */
+.appbar.find .appbar-in{min-height:52px;gap:8px;padding:0 8px}
+.brandmark.sm .wm{height:27px;margin-top:4px}
+.search-field.sm{height:40px;padding:0 14px;border-radius:20px;font-size:15px}
+.search-field.sm input{font-size:15px}
+/* Kimin için: filtre çubuğunun ilk öğesi, hiçbir ekranda kaydırmanın dışında kalmaz */
+.fbar .chip-select.who select{padding:0 32px 0 14px;min-height:40px;font-size:14px}
+.fbar .chip-select.who::after{right:13px}
 .psearch .search-field{width:100%}
-.fbar{position:sticky;top:calc(56px + var(--safe-t));z-index:20;display:flex;align-items:center;gap:8px;overflow-x:auto;padding:10px 16px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);scrollbar-width:none}
+.fbar{position:sticky;top:calc(52px + var(--safe-t));z-index:20;display:flex;align-items:center;gap:8px;overflow-x:auto;padding:10px 16px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);scrollbar-width:none}
 .fbar::-webkit-scrollbar{display:none}
 .fbtn{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 15px;border-radius:22px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink);font-size:15px;font-weight:700}
 .fbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -572,6 +580,7 @@ body.sheet-open{overflow:hidden}
 .pbk i{font-style:normal;font-size:12px;font-weight:600}
 .pbk b{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.01em}
 .psz{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.psz.mine{flex-wrap:nowrap;overflow:hidden}
 .psz i{font-style:normal;font-family:var(--display);font-size:12px;font-weight:600;line-height:1;padding:5px 6px 4px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2);white-space:nowrap}
 .psz i.on{background:var(--ink);color:#fff;box-shadow:none}
 .psz i.more{box-shadow:none;color:var(--muted);padding-left:2px}
