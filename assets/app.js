@@ -1619,7 +1619,7 @@
     finds().forEach(x => { cnt[x.p] = (cnt[x.p] || 0) + 1; if (!img[x.p] && x.img) img[x.p] = x.img; });
     const keys = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("kat") + whoChips() +
-      (keys.length ? '<div class="cgrid">' + keys.map(k => '<a class="ctile" href="#/urun/' + k + '"><span class="cti">' +
+      (keys.length ? '<div class="cgrid">' + keys.map(k => '<a class="ctile" href="#/?u=' + k + '"><span class="cti">' +
           (img[k] ? '<img src="' + esc(img[k]) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + '</span><span class="nm">' + esc(PMAP[k].name) + '</span><span class="ct">' + cnt[k].toLocaleString("tr-TR") + " ürün</span></a>").join("") + "</div>"
         : empty("", "Bu seçimde listelenen ürün yok", "“Hepsi”ni seçersen tüm kategorileri görürsün.")) };
   }
@@ -1669,15 +1669,15 @@
      Dip fiyatlar zaten Dipbu sekmesinde; burada yalnızca istenirse ayrı sekmede gösterilir. */
   function scrProduct(k, params) {
     const p = PMAP[k]; if (!p) return scrNotFound();
-    const dipMod = params.dip === "1", varKat = Object.values(katIndex().m || {}).some(o => o[k]);
-    const tum = !dipMod && (varKat || !window.KATINDEX);
-    FCTX = { base: "#/urun/" + k, store: "", cat: k, keep: dipMod ? "dip=1" : "" };
+    const tum = params.tum === "1" && (Object.values(katIndex().m || {}).some(o => o[k]) || !window.KATINDEX);
+    const dipMod = !tum;
+    FCTX = { base: "#/urun/" + k, store: "", cat: k, keep: tum ? "tum=1" : "" };
     if (tum) FCTX.src = () => katCatRows(k, KFULL);
     const L = listing(params);
     const camps = specificFor(k).sort(byEnd);
     const nDip = findsRaw().filter(x => x.p === k).length;
-    const seg = '<div class="seg" role="tablist" aria-label="' + esc(p.name) + '"><a class="seg-b' + (dipMod ? "" : " on") + '" role="tab" aria-selected="' + !dipMod + '" href="#/urun/' + k + '">Tüm ürünler</a>' +
-      '<a class="seg-b' + (dipMod ? " on" : "") + '" role="tab" aria-selected="' + dipMod + '" href="#/urun/' + k + '?dip=1">Dip fiyatlar' + (nDip ? ' <span class="n">' + nDip.toLocaleString("tr-TR") + "</span>" : "") + "</a></div>";
+    const seg = '<div class="seg" role="tablist" aria-label="' + esc(p.name) + '"><a class="seg-b' + (dipMod ? " on" : "") + '" role="tab" aria-selected="' + dipMod + '" href="#/urun/' + k + '">Dip fiyatlar' + (nDip ? ' <span class="n">' + nDip.toLocaleString("tr-TR") + "</span>" : "") + "</a>" +
+      '<a class="seg-b' + (tum ? " on" : "") + '" role="tab" aria-selected="' + tum + '" href="#/urun/' + k + '?tum=1">Tüm ürünler</a></div>';
     const bekle = tum && (!window.KATINDEX ? KS.index !== "bad" : (KCAT.k === k || KCAT.k === k + "+") && KCAT.bekleyen > 0);
     return { tab: "kategoriler", html: appbarFind(p.name + " içinde ara", L.v.q, "#/kategoriler") + seg +
       (L.v.total ? L.html : '<p class="count" style="padding-top:18px">' + (bekle ? "Ürünler yükleniyor…" : dipMod ? "Bu kategoride şu an dip fiyatlı ürün yok." : "Bu kategoride şu an ürün yok.") + "</p>") +
