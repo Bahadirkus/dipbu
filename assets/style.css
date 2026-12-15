@@ -539,6 +539,14 @@ body.sheet-open{overflow:hidden}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px;padding:0 16px}
 .pcard{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pcard:active .pimg{filter:brightness(.95)}
+/* Kartta fotoğraf kaydırma: ürüne girmeden fotoğraflar arasında gezilir */
+.pimg.gal{display:block}
+.cgal{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cgal::-webkit-scrollbar{display:none}
+.cgal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;background:var(--fog)}
+.cdots{position:absolute;left:0;right:0;bottom:7px;z-index:1;display:flex;justify-content:center;gap:4px;pointer-events:none}
+.cdots i{width:5px;height:5px;border-radius:50%;background:#ffffffb8;box-shadow:0 0 2px #0000004d}
+.cdots i.on{background:var(--ink)}
 .pimg{position:relative;aspect-ratio:4/5;border-radius:16px;background:var(--fog);overflow:hidden;display:grid;place-items:center;margin-bottom:4px}
 .pimg img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;background:#fff}
 .pimg .pct{position:absolute;left:8px;top:8px;z-index:1;background:var(--red);color:#fff;font-size:19px;line-height:1;padding:6px 8px 5px;border-radius:9px;transform:rotate(-3deg)}

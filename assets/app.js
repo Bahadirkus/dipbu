@@ -709,13 +709,17 @@
       : x.dd >= 0 && x.dd <= 3 ? '<span class="pver yeni">' + (x.dd === 0 ? "Bugün düştü" : "Yeni düştü") + "</span>" : "";
   }
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
-    return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
-      (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+    const D = detailOf(x), ims = D && D.im && D.im.length > 1 ? D.im.slice(0, 5) : null;
+    return '<a class="pcard" data-s="' + esc(x.s) + '" ' + findAttrs(x) + '><span class="pimg' + (ims ? " gal" : "") + '">' + logoOpen(x.s, " lg") + "</span>" +
+      (ims
+        ? '<span class="cgal">' + ims.map((u, i) => '<img src="' + esc(u) + '" alt=""' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("") + "</span>" +
+          '<span class="cdots">' + ims.map((u, i) => '<i' + (i ? "" : ' class="on"') + "></i>").join("") + "</span>"
+        : x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
       (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") +
       '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + "</button></span>" + rozetler(x) + '<span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
         ? '<span class="p-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
-        : '<span class="p-price">' + ((x.ref || x.old) > x.eff ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + "<b>" + tlx(x.eff) + "</b></span>") + szRow(x, selSize) + "</a>";
+        : '<span class="p-price">' + ((x.ref || x.old) > x.eff ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + "<b>" + tlx(x.eff) + "</b></span>") + "</a>";
   }
   // Mağazada stokta görülen bedenler; seçili bedenler koyu ve önde gösterilir
   function szRow(x, sels, hepsi) {
@@ -2430,6 +2434,32 @@
     document.getElementById("toast").classList.toggle("high", !!r.noTab);
     const cb = document.getElementById("consent"); if (cb) cb.classList.toggle("high", !!r.noTab);
     if (r.after) r.after();
+    /* Kart fotoğraf galerisi için mağaza detay dosyaları: yalnızca ekrana giren kartların mağazası,
+       yalnızca veri tasarrufu kapalıyken ve yavaş bağlantı değilken istenir. */
+    (function () {
+      const c = navigator.connection || {};
+      if (c.saveData || /2g/.test(c.effectiveType || "") || !window.IntersectionObserver) return;
+      const kartlar = app.querySelectorAll(".pcard[data-s]"); if (!kartlar.length) return;
+      let bekleyen = null;
+      const io = new IntersectionObserver(gir => {
+        gir.forEach(g => {
+          if (!g.isIntersecting) return;
+          const s2 = g.target.dataset.s; io.unobserve(g.target);
+          if (!s2 || DSTATE[s2]) return;
+          loadDetail(s2);
+          clearTimeout(bekleyen); bekleyen = setTimeout(() => { if (DSTATE[s2] === "ok") soft(); }, 900);
+        });
+      }, { rootMargin: "300px" });
+      kartlar.forEach(k => io.observe(k));
+    })();
+    // Kart galerisinde kaydırdıkça nokta göstergesi güncellenir
+    app.querySelectorAll(".cgal").forEach(g => {
+      g.addEventListener("scroll", () => {
+        const n = Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+        const d = g.parentNode.querySelectorAll(".cdots i");
+        d.forEach((e, i) => e.classList.toggle("on", i === n));
+      }, { passive: true });
+    });
     const satirlar = [...app.querySelectorAll(".chips, .fbar")];
     if (cipYer) satirlar.forEach((row, i) => { if (cipYer[i] != null) row.scrollLeft = cipYer[i]; });
     else satirlar.forEach(row => { const on = row.querySelector(".chip.on"); if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 16; });
