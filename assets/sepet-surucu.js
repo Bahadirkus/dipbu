@@ -382,7 +382,7 @@ window.DIPBU_DRV = function (CFG) {
         var hasEmailOnly = [].slice.call(document.querySelectorAll("input[type=email],input[name*=mail i]")).filter(vis).length > 1;   // aynı sayfada üyeliksiz e-posta kutusu da olabilir
         if (!hasEmailOnly) { if (said !== "login") { say("login"); say("manual"); banner("Bu mağaza ödemeye geçmek için üyelik istiyor. Giriş yap ya da üye ol; ürünlerin sepette, kaldığın yerden biz sürdürürüz."); } idle = 0; if (CFG.dry) break; continue; }
       }
-      if (!a) { say("self"); say("manual"); return; }
+      if (!a && !CFG.dry) { say("self"); say("manual"); return; }
       // 2) boş alanları doldur
       var k = 0, wait = false, unknown = 0;
       [].slice.call(document.querySelectorAll("input,textarea,select")).forEach(function (el) {
