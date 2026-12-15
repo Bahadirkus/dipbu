@@ -321,7 +321,10 @@ window.DIPBU_DRV = function (CFG) {
     if (CFG.dry === "cart") { S.step = "done"; save(); return "end"; }
     for (var k = 0; k < 14; k++) {
       if (payReady()) break;
-      var b = findBtn(document, TOPAY);
+      var b = findBtn(document, TOPAY) || [].slice.call(document.querySelectorAll("a[href]")).filter(function (x) {
+        if (!vis(x) || x.closest("header,footer,nav")) return false;
+        try { var u = new URL(x.href); return u.host === location.host && /^(satin al|siparisi tamamla|odeme|alisverisi tamamla)$/.test(txt(x)) && /order|checkout|odeme|siparis|payment|login|giris|uyelik|address|adres/.test(u.pathname.toLowerCase()); } catch (e) { return false; }
+      })[0];
       if (b) {
         S.step = "pay"; save(); note("odemeye gec: " + txt(b) + " [" + b.tagName + "]");
         (b.querySelector(".pz-button__text") || b).click(); await sleep(2500); return "";
@@ -431,17 +434,30 @@ window.DIPBU_DRV = function (CFG) {
       }
       if (!a && !CFG.dry) { say("self"); say("manual"); return; }
       // 2) boş alanları doldur
-      var k = 0, wait = false, unknown = 0;
+      var k = 0, wait = false, unknown = 0, combo = null;
       [].slice.call(document.querySelectorAll("input,textarea,select")).forEach(function (el) {
         if (!vis(el) || done.get(el)) return;
         if (pw && el.form && pw.form === el.form) return;                 // giriş formuna yazma
         var kd = kindOf(el); if (!kd) return;
         if (CFG.dry) { done.set(el, 1); dry.push(kd + "<" + (el.getAttribute("name") || el.id || descOf(el).lab).slice(0, 16)); return; }
         if (el.tagName === "SELECT") { var r = pickSel(el, kd === "il" ? a.il : kd === "ilce" ? a.ilce : a.mahalle, kd === "mahalle"); if (r === 1) k++; else if (r === 0) wait = true; else unknown++; return; }
+        if ((kd === "ilyazi" || kd === "ilceyazi" || kd === "mahalleyazi") && (el.getAttribute("role") === "combobox" || el.getAttribute("aria-autocomplete") || el.getAttribute("aria-haspopup") === "listbox")) { if (!combo) combo = { el: el, v: kd === "ilyazi" ? a.il : kd === "ilceyazi" ? a.ilce : a.mahalle, soft: kd === "mahalleyazi" }; return; }
         var v = kd === "eposta" ? a.eposta : kd === "tel" ? telFor(el) : kd === "pk" ? a.pk : kd === "baslik" ? "Ev" : kd === "adsoyad" ? a.ad + " " + a.soyad : kd === "soyad" ? a.soyad : kd === "ad" ? a.ad : kd === "mahalleyazi" ? a.mahalle : kd === "ilceyazi" ? a.ilce : kd === "ilyazi" ? a.il : kd === "adres" ? a.adres : "";
         if (setVal(el, v)) k++;
       });
       if (CFG.dry) { if (n > 6) break; continue; }
+      if (combo && !combo.el.disabled && !combo.el.value) {          // sırayla: il seçilmeden ilçe açılmaz
+        done.set(combo.el, 1);
+        try {
+          combo.el.focus(); combo.el.click();
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(combo.el, combo.v); combo.el.dispatchEvent(new Event("input", { bubbles: true }));
+          await sleep(900);
+          var want = combo.soft ? mah(combo.v) : fold(combo.v);
+          var op = [].slice.call(document.querySelectorAll("[role=option],[role=listbox] li,.autocomplete-item")).filter(function (o) { return vis(o) && (combo.soft ? mah(o.textContent) : fold(o.textContent)) === want; })[0];
+          if (op) { op.click(); k++; note("listeden secildi: " + want); await sleep(500); } else { unknown++; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(combo.el, ""); combo.el.dispatchEvent(new Event("input", { bubbles: true })); }
+        } catch (e) { unknown++; }
+        wait = true;
+      } else if (combo && combo.el.disabled) wait = true;
       if (k) { say("addr"); acted = true; }
       if (unknown) { miss++; if (miss === 10) { say("manual"); banner("Adresindeki il, ilçe ya da mahalle mağazanın listesinde bulunamadı. Kalan alanı sen seçip devam et."); } }
       // 3) kayıtlı adres / kargo seçimi
