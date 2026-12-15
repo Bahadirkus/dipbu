@@ -66,9 +66,15 @@ const unEnt = t => t.replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).re
 const segs = h => unEnt(String(h || "").replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<\/(p|li|div|h\d|ul|ol|tr)>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, " ")).split("\n").map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
 const DESC_MAX = 320;
 // Açıklama: mağazanın metninden kısa bir alıntı (tamamı mağazanın sayfasındadır). Ürün adını yineleyen ilk satır atlanır.
+/* Mağaza açıklamasının başındaki kendi başlığı ("Ürün Açıklaması", "Product Description") atılır:
+   sayfada zaten "Ürün açıklaması" başlığı var, iki kez yazılması baştan savma görünüyor.
+   Büyük harfte I → i olduğu için ı ve i birlikte aranır. */
+const BASLIK = /^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*$|^\s*product\s*description\s*[:•\-–]?\s*$/i;
 function descOf(h, name) {
   const nn = String(name).toLocaleLowerCase("tr").trim();
-  const parts = segs(h).filter((x, i) => { const l = x.toLocaleLowerCase("tr"); return x.length > 3 && !(i === 0 && l.length > 5 && (l === nn || nn.includes(l) || l.includes(nn)) && l.length < nn.length + 12); });
+  const parts = segs(h).filter(x => !BASLIK.test(x))
+    .map((x, i) => i === 0 ? x.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*/i, "") : x)
+    .filter((x, i) => { const l = x.toLocaleLowerCase("tr"); return x.length > 3 && !(i === 0 && l.length > 5 && (l === nn || nn.includes(l) || l.includes(nn)) && l.length < nn.length + 12); });
   let t = parts.join(" ");
   if (t.length < 40 || /https?:|www\./i.test(t)) return "";
   if (t.length > DESC_MAX) {
