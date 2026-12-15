@@ -5,5 +5,6 @@ const FILES = ["index.html", "manifest.webmanifest", "gizlilik.html", "destek.ht
 const DIRS = ["assets", "data"];
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
 for (const f of FILES) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
-for (const d of DIRS) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
+// data/katalog pakete girmez: uygulama katalog parçalarını her zaman dipbu.app'ten, o anki hâliyle indirir
+for (const d of DIRS) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true, filter: (src) => !/[\\/]data[\\/]katalog([\\/]|$)/.test(src) });
 console.log("www hazır:", fs.readdirSync(OUT).join(", "));
