@@ -710,6 +710,14 @@
   }
   /* Bir mağazanın detay dosyası geldiğinde o mağazanın görünen kartlarına fotoğraf galerisi eklenir.
      Yalnızca ilgili kartın fotoğraf kutusu değişir; liste yeniden çizilmez, ekran titremez. */
+  /* iPhone'da kart galerisi: kart bir bağlantı olduğu için yatay kaydırma dokunuşu bazen tıklama sayılıyor.
+     Kaydırma olduysa o dokunuşun tıklaması yutulur, ürün yanlışlıkla açılmaz. */
+  function galeriDokunus(gal, a) {
+    let x0 = 0, kaydi = false;
+    gal.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; kaydi = false; }, { passive: true });
+    gal.addEventListener("touchmove", e => { if (Math.abs(e.touches[0].clientX - x0) > 8) kaydi = true; }, { passive: true });
+    a.addEventListener("click", e => { if (kaydi) { e.preventDefault(); e.stopPropagation(); kaydi = false; } }, true);
+  }
   function kartGaleri(s) {
     document.querySelectorAll('#app .pcard[data-s="' + s.replace(/"/g, "") + '"]').forEach(a => {
       const kutu = a.querySelector(".pimg"); if (!kutu || kutu.classList.contains("gal")) return;
@@ -736,6 +744,7 @@
         const n = Math.round(gal.scrollLeft / Math.max(1, gal.clientWidth));
         nok.querySelectorAll("i").forEach((e, i) => e.classList.toggle("on", i === n));
       }, { passive: true });
+      galeriDokunus(gal, a);
     });
   }
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
@@ -780,18 +789,23 @@
   /* Oturum tohumu: her uygulama açılışında (ve "yenile" çekilişinde) değişir. Puanı yakın ürünler
      arasındaki sırayı değiştirir; aynı ürünler hep aynı yerde durmaz, sıralamanın mantığı bozulmaz. */
   let TOHUM = Math.floor(Math.random() * 1e9);
-  const karis = x => {
+  const rastgele = x => {                   // ürüne ve oturuma bağlı, 0–1 arası sabit bir sayı
     let h = TOHUM; const u = x.u || "";
     for (let i = 0; i < u.length; i++) { h = (h * 31 + u.charCodeAt(i)) >>> 0; }
-    return (h % 1000) / 1000 * 6;          // 0–6 puanlık oynama: güçlü sinyalleri bastırmaz
+    return (h % 10007) / 10007;
   };
+  const KUSAK = 12;                         // bu kadar puanlık aralıklar aynı kalitede sayılır
   function reco(l) {
     const by = new Map(); l.forEach(x => { if (!by.has(x.s)) by.set(x.s, []); by.get(x.s).push(x); });
     /* Önce her ürüne puan: Dipbu puanı (gerçek düşüş) + zevk puanı (kullanıcının ilgisi). Mağaza içi sıra bu puana göredir;
        mağazalar yine dönüşümlü gelir ki tek mağaza ya da tek ilgi alanı listeyi kapatmasın (keşif payı kalır). */
-    const zv = tasteScorer(), sm = cartStores(), puan = new Map(); l.forEach(x => puan.set(x, (x.pz || 0) + zv(x) + (sm.has(x.s) ? 8 : 0) + karis(x)));
-    const mixed = []; by.forEach(v => { v.sort((a, b) => puan.get(b) - puan.get(a) || b.pct - a.pct); turn(v, x => x.p).forEach((x, i) => mixed.push([i, x])); });
-    return mixed.sort((a, b) => a[0] - b[0] || puan.get(b[1]) - puan.get(a[1]) || b[1].pct - a[1].pct || a[1].eff - b[1].eff).map(a => a[1]);
+    const zv = tasteScorer(), sm = cartStores(), puan = new Map(); l.forEach(x => puan.set(x, (x.pz || 0) + zv(x) + (sm.has(x.s) ? 8 : 0)));
+    /* Sıra: önce puan kuşağı (kalite), kuşak içinde oturuma özel rastgele sıra. Böylece her açılışta
+       ekranın tamamı değişir ama hep benzer kalitedeki ürünler üstte kalır. */
+    const kusak = x => Math.floor(puan.get(x) / KUSAK);
+    const sirala = (a, b) => kusak(b) - kusak(a) || rastgele(a) - rastgele(b);
+    const mixed = []; by.forEach(v => { v.sort(sirala); turn(v, x => x.p).forEach((x, i) => mixed.push([i, x])); });
+    return mixed.sort((a, b) => a[0] - b[0] || sirala(a[1], b[1])).map(a => a[1]);
   }
   const fList = v => Array.isArray(v) ? v.slice() : (v ? String(v).split(FSEP).filter(Boolean) : []);
   // Ürün listesinin bağlamı: tüm ürünler (/dipbu), tek mağaza (/marka/x) ya da tek kategori (/urun/x). Süzgeçler hepsinde aynı çalışır.
@@ -1097,9 +1111,8 @@
       after: () => {
         const im = document.querySelector(".it-img img"); if (im && im.complete && im.naturalWidth) im.parentNode.classList.add("ld");
         const g = document.getElementById("it-gal"); if (!g) return;
-        // Galeri, ilk fotoğrafın oranını alır (mağazaya göre kare ya da dikey); kaydırınca sayaç güncellenir, yeniden çizimde kaldığı fotoğrafta durur
-        const first = g.querySelector("img"), fit = () => { if (first && first.naturalWidth) g.style.aspectRatio = String(Math.min(1.25, Math.max(0.62, first.naturalWidth / first.naturalHeight))); };
-        if (first) { if (first.complete) fit(); else first.addEventListener("load", fit, { once: true }); }
+        /* Fotoğraf alanı HER ÜRÜNDE AYNI ORANDA (4/5). Eskiden ilk fotoğrafın kendi oranı alınıyordu:
+           uzun fotoğrafı olan üründe alan ekranı kaplıyor, listeden ürüne geçerken boy zıplıyordu. */
         const cnt = document.getElementById("it-cnt"), n = g.children.length, mark = () => { const i = Math.round(g.scrollLeft / Math.max(1, g.clientWidth)); galAt[id] = i; if (cnt) cnt.textContent = (i + 1) + " / " + n; document.querySelectorAll(".it-thumbs button").forEach((b, k) => b.classList.toggle("on", k === i)); };
         if (galAt[id]) g.scrollLeft = galAt[id] * g.clientWidth;
         g.addEventListener("scroll", mark, { passive: true }); mark();
@@ -2497,6 +2510,7 @@
         const d = g.parentNode.querySelectorAll(".cdots i");
         d.forEach((e, i) => e.classList.toggle("on", i === n));
       }, { passive: true });
+      const a = g.closest("a"); if (a) galeriDokunus(g, a);
     });
     const satirlar = [...app.querySelectorAll(".chips, .fbar")];
     if (cipYer) satirlar.forEach((row, i) => { if (cipYer[i] != null) row.scrollLeft = cipYer[i]; });
