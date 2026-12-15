@@ -78,14 +78,20 @@ window.DIPBU_DRV = function (CFG) {
   }
 
   /* ---------- araya giren pencereler ---------- */
+  // Yalnızca ürün sayfasında ve yalnızca tanıtım penceresi olduğu açıksa kapatır (bülten, kampanya, bildirim, uygulama daveti).
+  // Sepet ve ödeme sayfalarında hiçbir "kapat/sil" düğmesine dokunulmaz: sepetten ürün silebilir ya da onay penceresi açabilir.
   function closeOverlays() {
     var n = 0;
-    [].slice.call(document.querySelectorAll("[role=dialog],[aria-modal=true],[class*=modal],[class*=popup],[class*=Popup],[class*=Modal],[id*=popup],[class*=ins-],[class*=overlay]")).forEach(function (d) {
-      if (!vis(d) || d.id === "dipbu-serit" || n > 2) return;
-      var r = d.getBoundingClientRect(); if (r.width < 180 || r.height < 120) return;
-      var t = txt(d); if (/sepet|beden|numara|adres|odeme|giris yap|uye ol/.test(t.slice(0, 400))) return;      // işimize yarayan pencereyi kapatma
-      var c = d.querySelector("[aria-label*=apat],[aria-label*=lose],[class*=close],[class*=Close],[class*=kapat],[data-dismiss],[title*=apat]");
-      if (c && vis(c)) { try { c.click(); n++; note("pencere kapatildi"); } catch (e) {} }
+    if (CART_RX.test(here()) || S.step !== "add") return 0;
+    [].slice.call(document.querySelectorAll("[role=dialog],[aria-modal=true],[class*=modal],[class*=popup],[class*=Popup],[class*=Modal],[id*=popup],[class*=ins-]")).forEach(function (d) {
+      if (!vis(d) || d.id === "dipbu-serit" || n > 1) return;
+      var cs = getComputedStyle(d); if (cs.position !== "fixed" && cs.position !== "absolute") return;
+      var r = d.getBoundingClientRect(); if (r.width < 180 || r.height < 120 || r.width * r.height > innerWidth * innerHeight * 0.98 && d.childElementCount > 3) return;
+      var t = txt(d).slice(0, 500);
+      if (!/bulten|abone ol|kampanya|firsat|indirim kazan|ilk alisveris|bildirim|haberdar|uygulamayi indir|uygulamada|hos geldin|cark|kupon kazan/.test(t)) return;
+      if (/sepet|beden|numara|adres|odeme|giris yap|sifre/.test(t)) return;
+      var c = d.querySelector("[aria-label*=apat],[aria-label*=lose],button[class*=close],button[class*=Close],[class*=kapat],[data-dismiss=modal],[title*=apat]");
+      if (c && vis(c)) { try { c.click(); n++; note("tanitim penceresi kapatildi"); } catch (e) {} }
     });
     return n;
   }
@@ -299,7 +305,7 @@ window.DIPBU_DRV = function (CFG) {
       location.assign(u); return "nav";
     }
     post("tocart");
-    await sleep(1500); closeOverlays();
+    await sleep(1500);
     for (var w = 0; w < 10; w++) { if (document.querySelectorAll("a[href]").length > 5) break; await sleep(500); }
     var links = [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href]")).map(function (a) { return pathOf(a.href || a.getAttribute("data-url") || a.getAttribute("data-href") || ""); });
     var body = fold((document.body && document.body.innerText) || ""), empty = EMPTY.test(body), any = false;
@@ -413,7 +419,6 @@ window.DIPBU_DRV = function (CFG) {
       var pr = payReady(), left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return vis(el) && !done.get(el) && kindOf(el) && !el.value; }).length : 0;
       if (pr && (!left || n > 40)) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
       if (EMPTY.test(fold((document.body && document.body.innerText) || "").slice(0, 3000)) && CART_RX.test(here())) { say("manual"); banner("Mağazanın sepeti boş görünüyor.", "bad"); return; }
-      if (n === 2 || n === 8) closeOverlays();
       var acted = false;
       // 1) giriş duvarı: üyeliksiz yol varsa onu seç, yoksa kullanıcıya bırak (şifreye dokunulmaz)
       var pw = [].slice.call(document.querySelectorAll("input[type=password]")).filter(vis)[0];
