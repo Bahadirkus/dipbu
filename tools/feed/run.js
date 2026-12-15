@@ -17,6 +17,7 @@ global.window = {}; global.document = { querySelectorAll: () => [] }; global.loc
 require(path.join(ROOT, "tools", "collect.js"));
 const catOf = global.window.__dipbuCat;
 
+const DUSENLER = [];   // bu okumada fiyatı düşen ürünler (tools/feed/bildir.js okur)
 let H = { v: 1, seen: {}, p: {} };   // fiyat geçmişi (hYukle ile doldurulur)
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const unEnt = t => { for (let i = 0; i < 3 && /&[#a-z0-9]+;/i.test(t); i++) t = t.replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] !== undefined ? ENT[n.toLowerCase()] : m); return t; };
@@ -87,6 +88,14 @@ async function readStore(cfg) {
      Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den
      beri uyguladığı kuraldır: indirimden önceki fiyat = indirim başlamadan önceki 30 gün içinde uygulanan EN DÜŞÜK fiyat.
      Bu yüzden önce bugünün fiyatları geçmişe yazılır, sonra her ürün kendi geçmişine göre ölçülür. */
+  /* Fiyatı düşenler (favori bildirimi için): bir önceki ölçüme göre en az %3 ucuzlayan ürünler.
+     Geçmişe yazılmadan önce karşılaştırılır; aynı düşüş bir kez yakalanır (sonraki okumada fiyat artık aynıdır). */
+  const adlar = new Map(); for (const g of groups.values()) adlar.set(g.u, ((one(g.b, "brand") + " ") + one(g.b, "title")).replace(/\s+/g, " ").trim().slice(0, 90));
+  const PH = H.p[cfg.store] || {};
+  for (const [u, price] of Object.entries(prices)) {
+    const a = PH[u], son = a && a[a.length - 1];
+    if (son && price > 0 && price <= son[1] * 0.97) DUSENLER.push({ s: cfg.store, u, n: adlar.get(u) || "", once: son[1], simdi: price });
+  }
   hEkle(H, cfg.store, prices, gun);
   const sayac = { gercek: 0, sahte: 0, yeni: 0 };
   for (const r of rows) {
@@ -204,6 +213,8 @@ function hYaz(file, H, day) {
   }
   report.okStores = report.stores.filter(s => s.ok).length;
   hYaz(HF, H, gun);
+  fs.writeFileSync(process.env.DUSEN_FILE || path.join(os.tmpdir(), "dipbu-dusenler.json"), JSON.stringify({ at: report.at, d: DUSENLER }));
+  console.log("fiyatı düşen: " + DUSENLER.length + " ürün");
   fs.writeFileSync(path.join(__dirname, "last-run.json"), JSON.stringify(report, null, 1));
   if (!report.okStores) { console.error("Hiçbir feed okunamadı; dosyalar değiştirilmedi."); process.exit(1); }
   console.log(execFileSync("node", [path.join(ROOT, "tools", "build-products.js"), raw], { encoding: "utf8" }));

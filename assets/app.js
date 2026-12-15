@@ -474,6 +474,34 @@
   const findAttrs = x => 'href="' + itemHref(x) + '" data-pu="' + esc(x.u) + '"';          // Dipbu'daki ürün detayı
   const storeAttrs = x => 'href="' + esc(x.aff || x.u) + '" target="_blank" rel="' + relOut(x.aff) + '" data-out="' + x.s + '" data-ck="urun"';   // mağazadaki ürün sayfası
   const viaTxt = x => norm(x.b) === norm(BRANDS[x.s].name) ? "" : '<span class="via">' + esc(BRANDS[x.s].name) + "</span>";
+  /* ===== Favori bildirimi =====
+     Favorideki ürünün fiyatı düşünce telefona bildirim gelir. Uygulama her favori için o ürünün "konu"suna abone olur
+     (u_<ürün kimliği>); Dipbu tarafında kullanıcı kaydı tutulmaz. İzin, ilk favoride ve yalnızca bir kez sorulur. */
+  const PUSH = NATIVE ? (NP.FirebaseMessaging || null) : null;
+  let pushSt = load("ir-push", { ok: 0, sor: 0, t: [] });
+  async function pushSync() {
+    if (!PUSH || !pushSt.ok) return;
+    const want = [...likes].slice(-400).map(u => "u_" + pidOf(u)), have = new Set(pushSt.t), w = new Set(want);
+    try {
+      for (const t of want) if (!have.has(t)) await PUSH.subscribeToTopic({ topic: t });
+      for (const t of pushSt.t) if (!w.has(t)) await PUSH.unsubscribeFromTopic({ topic: t });
+      pushSt.t = want; save("ir-push", pushSt);
+    } catch (e) {}
+  }
+  function pushAsk() {
+    if (!PUSH || pushSt.ok || pushSt.sor) return;
+    pushSt.sor = Date.now(); save("ir-push", pushSt);
+    openSheet('<div class="fs-head"><h2 id="sheet-t">Fiyatı düşünce haber verelim mi?</h2><button class="clear-btn" data-close-sheet aria-label="Kapat">' + I.x + "</button></div>" +
+      '<div class="fs-body"><p class="push-p">Favorine aldığın ürünün fiyatı düştüğünde bildirim göndeririz. Başka hiçbir bildirim göndermeyiz.</p></div>' +
+      '<div class="fs-foot"><button class="btn accent block" data-push-ok>Haber ver</button><button class="btn block" data-close-sheet style="margin-top:8px">Şimdi değil</button></div>');
+  }
+  async function pushAllow() {
+    closeSheet(true);
+    try { const r = await PUSH.requestPermissions(); if (r && r.receive === "granted") { pushSt.ok = 1; save("ir-push", pushSt); await pushSync(); toast("Tamam, fiyat düşünce haber vereceğiz"); } else toast("Bildirim izni verilmedi"); }
+    catch (e) { toast("Bildirim açılamadı"); }
+  }
+  if (PUSH) { try { PUSH.addListener("notificationActionPerformed", ev => { const dd = (ev && ev.notification && ev.notification.data) || {}; if (dd.p) go("#/dipbu?p=" + dd.p); }); } catch (e) {} pushSync(); }
+
   /* ===== Mağaza kataloğu =====
      Dipbu sekmesi yalnızca ölçümle doğrulanmış dip fiyatları gösterir. Mağazanın stoktaki BÜTÜN ürünleri
      data/katalog/<mağaza>-<kategori>.js dosyalarındadır; bu dosyalar yalnızca gerektiğinde yüklenir
@@ -525,12 +553,15 @@
     return d._x;
   }
   // Sepete eklenen katalog ürününün küçük kopyası saklanır: dosya yüklenmemişken de sepette görünsün
-  function katNot(x) {
-    if (!x || !x.kat) return;
+  function katNot(x, zorla) {
+    if (!x || (!x.kat && !zorla)) return;
     katSnap[x.u] = { s: x.s, b: x.b, n: x.n, now: x.now, old: x.old, p: x.p, g: x.g, img: x.img || "", sz: x.sz || [], aff: x.aff || "", seen: x.seen, kat: 1 };
     const ks = Object.keys(katSnap); if (ks.length > 120) delete katSnap[ks[0]];
     save("ir-katsnap", katSnap);
   }
+  // Kopyası duran ürünün GÜNCEL hâli: katalog dosyası yüklenir, ürün hâlâ oradaysa canlı kayıt döner (kopyadaki fiyat gösterilmez)
+  function katCanli(u) { const v = katSnap[u]; if (!v || !v.p || !BRANDS[v.s]) return null; if (!katLoad(v.s + "-" + v.p)) return null; katRows(v.s, v.p); return KBYID[pidOf(u)] || null; }
+  const katBekliyor = u => { const v = katSnap[u]; return !!v && !!v.p && KS[v.s + "-" + v.p] !== "ok" && KS[v.s + "-" + v.p] !== "bad"; };
   const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0; x.id = pidOf(u); return x; };
 
   /* Fiyat takibi kutusu: yalnızca Dipbu'nun kendi ölçümleri yazılır, mağazanın iddiası değil. */
@@ -580,7 +611,7 @@
     const by = new Map(); l.forEach(x => { if (!by.has(x.s)) by.set(x.s, []); by.get(x.s).push(x); });
     /* Önce her ürüne puan: Dipbu puanı (gerçek düşüş) + zevk puanı (kullanıcının ilgisi). Mağaza içi sıra bu puana göredir;
        mağazalar yine dönüşümlü gelir ki tek mağaza ya da tek ilgi alanı listeyi kapatmasın (keşif payı kalır). */
-    const zv = tasteScorer(), puan = new Map(); l.forEach(x => puan.set(x, (x.pz || 0) + zv(x)));
+    const zv = tasteScorer(), sm = cartStores(), puan = new Map(); l.forEach(x => puan.set(x, (x.pz || 0) + zv(x) + (sm.has(x.s) ? 8 : 0)));
     const mixed = []; by.forEach(v => { v.sort((a, b) => puan.get(b) - puan.get(a) || b.pct - a.pct); turn(v, x => x.p).forEach((x, i) => mixed.push([i, x])); });
     return mixed.sort((a, b) => a[0] - b[0] || puan.get(b[1]) - puan.get(a[1]) || b[1].pct - a[1].pct || a[1].eff - b[1].eff).map(a => a[1]);
   }
@@ -733,7 +764,8 @@
     document.body.appendChild(el);
   }
   function scrItem(id) {
-    findsRaw(); const x = FBYID[id] || KBYID[id] || null;
+    findsRaw(); let x = FBYID[id] || KBYID[id] || null;
+    if (!x) { const su = Object.keys(katSnap).find(u => pidOf(u) === id); if (su) { x = katCanli(su); if (!x && katBekliyor(su)) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; } }
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir. Liste günde 4 kez mağazaların sitesinden yeniden okunur.", "#/dipbu", "İndirimli ürünlere dön") };
     loadDetail(x.s);
@@ -743,6 +775,13 @@
     const inCart = cart.some(c => c.u === x.u && (c.sz || "") === sel), need = sizes.length && !sel;
     const seen = (window.PRODUCT_SEEN || {})[x.s], seenTxt = seen ? fDay(parseDay(seen.slice(0, 10))) + " " + seen.slice(11, 16) : fLong(parseDay(x.seen));
     const genTxt = (x.g || []).length >= 3 ? "Herkes" : (x.g || []).map(g => GENDER_LABEL[g]).join(", ");
+    /* Kargo birleştirme: her mağaza ayrı kargo gönderir. Sepette başka mağaza varken bu açıkça söylenir ve
+       sepetteki mağazalarda aynı türden ürün varsa gösterilir (tek kargoda gelsin). */
+    const sm = cartStores(), adM = [...sm].filter(k => BRANDS[k]).map(k => BRANDS[k].name);
+    const kargoNot = !sm.size || cart.some(c => c.u === x.u) ? "" : sm.has(x.s)
+      ? '<p class="it-ship ok">Sepetinde ' + esc(BRANDS[x.s].name) + " ürünü var; bu ürün onunla aynı kargoda gelir.</p>"
+      : '<p class="it-ship">Sepetindeki ürünler ' + esc(adM.join(", ")) + " mağazasından. Bu ürün " + esc(BRANDS[x.s].name) + " tarafından ayrı kargoyla gönderilir.</p>";
+    const simSepet = sm.size && !sm.has(x.s) ? findsRaw().filter(y => y !== x && sm.has(y.s) && y.p === x.p && (y.g || []).some(g => (x.g || []).includes(g))).slice(0, 10) : [];
     const sim = mixBy(findsRaw().filter(y => y !== x && y.p === x.p && (y.g || []).some(g => (x.g || []).includes(g))), 10);
     const cartBtn = '<a class="icon-btn cart-btn" href="#/sepet" aria-label="Sepetim' + (cart.length ? ", " + cart.length + " ürün" : "") + '">' + I.bag + (cart.length ? '<i class="cart-n">' + cart.length + "</i>" : "") + "</a>";
     return { noTab: true, title: x.b + " " + x.n, html: appbarBack(b.name, "#/", '<button class="icon-btn' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + "</button>" + cartBtn) +
@@ -759,7 +798,7 @@
           ? '<p class="it-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></p><p class="pbk it-bk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></p>"
           : '<p class="it-price"><s>' + tlx(x.ref || x.old) + "</s> <b>" + tlx(x.eff) + "</b></p>") +
         '<p class="it-save">' + (x.ger ? (x.tk >= 30 ? "Son 30 günün en düşük fiyatına göre " : "Ölçtüğümüz " + x.tk + " günün en düşük fiyatına göre ") : "Mağazanın yazdığı eski fiyata göre ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" +
-        takipKutu(x) +
+        kargoNot + takipKutu(x) +
         (sizes.length
           ? '<div class="it-sz" id="it-sz"><h3>Beden' + (sel ? ' <span>' + esc(sel) + "</span>" : "") + '</h3><div class="fopts">' +
               sizes.map(v => '<button class="fo sq' + (v === sel ? " on" : "") + (st[v] > 0 && st[v] <= 3 ? " low" : "") + '" data-item-sz="' + esc(v) + '" data-id="' + x.id + '" aria-pressed="' + (v === sel) + '">' + esc(v) + (st[v] > 0 && st[v] <= 3 ? '<i>son ' + st[v] + "</i>" : "") + "</button>").join("") +
@@ -778,6 +817,7 @@
         '<button class="it-out it-share" data-item-share="' + x.id + '">' + I.share + "Paylaş</button>" +
         '<p class="note it-note">Fiyat ve beden bilgisi yukarıdaki tarihte mağazanın kendi sitesinde görüldü; stok hızlı değişir. Ürünü mağaza satar ve gönderir, ödeme mağazanın sitesinde yapılır. Dipbu para almaz.</p>' +
       "</div></article>" +
+      (simSepet.length ? '<section class="section" style="margin-top:28px">' + secHead("Sepetindeki mağazalarda benzerleri", "Aynı kargoda gelir", "", "") + '<div class="rail">' + simSepet.map(y => findCard(y)).join("") + "</div></section>" : "") +
       (sim.length ? '<section class="section" style="margin-top:28px">' + secHead("Benzer ürünler", PMAP[x.p].name + ", en yüksek indirim önce", "#/urun/" + x.p, "Tümü") + '<div class="rail">' + sim.map(y => findCard(y)).join("") + "</div></section>" : "") +
       '<div class="actionbar"><div class="actionbar-in it-bar"><div class="it-barp"><small>' + (x.eff < x.now ? "Sepette" : "%" + x.pct + " indirimli") + "</small><b>" + tlx(x.eff) + "</b></div>" +
         (inCart
@@ -806,8 +846,13 @@
   function cartRows() {      // sepetteki her satır güncel veriyle eşleştirilir; ürün ya da beden artık stokta görünmüyorsa ok=false
     const by = {}; findsRaw().forEach(x => { by[x.u] = x; });
     Object.keys(KBYID).forEach(id => { const x = KBYID[id]; if (!by[x.u]) by[x.u] = x; });
-    return cart.map(c => { const x = by[c.u] || katSnapRow(c.u); return { c, x, ok: !!x && (c.sz ? (x.sz || []).includes(c.sz) : !(x.sz && x.sz.length)) }; });
+    return cart.map(c => {
+      let x = by[c.u] || katCanli(c.u), yok = false;
+      if (!x) { x = katSnapRow(c.u); yok = !!x && !katBekliyor(c.u); }   // katalog yüklendi ve ürün yoksa: stokta değil
+      return { c, x, ok: !!x && !yok && (c.sz ? (x.sz || []).includes(c.sz) : !(x.sz && x.sz.length)) };
+    });
   }
+  const cartStores = () => { const by = {}; (FINDS || []).forEach(x => { by[x.u] = x; }); return new Set(cart.map(c => by[c.u] || Object.values(KBYID).find(x => x.u === c.u) || katSnap[c.u]).filter(Boolean).map(x => x.s)); };
   function cartPut(u, sz) {
     sz = sz || "";
     const kx = Object.values(KBYID).find(x => x.u === u); if (kx) katNot(kx);
@@ -1244,15 +1289,18 @@
     if (!L.v.total) return { tab: "dipbu", html: head + empty("", "Bugün listelenecek ürün yok", "Liste yenilendiğinde ürünler burada görünür.") + footerLinks() };
     // Sırayla keşfet: ürünler tek tek gelir (ayrı bölüm; dokununca açılır)
     const dk = deckList(), teaser = dk.length ? '<a class="dkt" href="#/kaydir"><span class="dkt-im">' + dk.slice(0, 3).reverse().map(x => x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "<i></i>").join("") +
-      '</span><span class="b-tx"><b>Sırayla keşfet</b><span>Ürünler tek tek gelsin: sağa kaydır beğen, sola geç, aşağı çek sepete at</span></span>' + I.chev + "</a>" : "";
+      '</span><span class="b-tx"><b>Sırayla keşfet</b><span>Kaydırdıkça Dipbu zevkini öğrenir: sağa beğen, sola geç, aşağı çek sepete at</span></span>' + I.chev + "</a>" : "";
     // Favorilerde fiyatı düşenler: favoriye eklendiği andaki fiyata göre (kullanıcıyı geri getiren en güçlü neden)
     const byU = {}; findsRaw().forEach(x => { byU[x.u] = x; });
     const dusen = [...likes].map(u => byU[u]).filter(x => x && likeP[x.u] > 0 && x.eff <= likeP[x.u] * 0.99);
     const favNot = dusen.length ? '<a class="favdrop" href="#/favoriler"><b>Favorilerindeki ' + dusen.length + " üründe fiyat düştü</b><span>" + esc(dusen[0].b + " " + dusen[0].n).slice(0, 60) + ": " + tlx(likeP[dusen[0].u]) + " → " + tlx(dusen[0].eff) + "</span>" + I.chev + "</a>" : "";
+    const sm = cartStores(), sepU = new Set(cart.map(c => c.u)), zv = tasteScorer();
+    const sepB = sm.size ? finds().filter(x => sm.has(x.s) && !sepU.has(x.u)).sort((a, b) => ((b.pz || 0) + zv(b)) - ((a.pz || 0) + zv(a))).slice(0, 12) : [];
+    const sepRail = sepB.length >= 3 && !params.q && !Object.keys(params).some(k => ["u", "b", "m", "i", "f", "d", "z"].includes(k)) ? '<section class="section seenrail">' + secHead("Sepetindeki mağazalardan", "Aynı kargoda gelsin: " + esc([...sm].filter(k => BRANDS[k]).map(k => BRANDS[k].name).join(", ")), "#/sepet", "Sepet") + '<div class="rail">' + sepB.map(y => findCard(y)).join("") + "</div></section>" : "";
     const sonB = seenP.map(u => byU[u]).filter(Boolean).slice(0, 10);
     const sonRail = sonB.length >= 3 && !params.q && !Object.keys(params).some(k => ["u", "b", "m", "i", "f", "d", "z"].includes(k)) ? '<section class="section seenrail">' + secHead("Son baktıkların", "", "", "") + '<div class="rail">' + sonB.map(y => findCard(y)).join("") + "</div></section>" : "";
     return { tab: "dipbu", html: head + favNot +
-      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın dip fiyatlı " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede. Fiyatları günde iki kez ölçüyoruz.</p></div>" + teaser + sonRail + L.html + footerLinks(),
+      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın dip fiyatlı " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede. Fiyatları günde iki kez ölçüyoruz.</p></div>" + teaser + sepRail + sonRail + L.html + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
   }
 
@@ -1292,7 +1340,8 @@
       if (sizes.length > 1) { card.style.transition = "transform .18s"; card.style.transform = ""; card.className = "dk top"; cartSheet(x); return; }   // beden seçilince eklenir ve sıradaki ürüne geçilir
       cartPut(x.u, sizes[0] || ""); deckMark(x.id); toast("Sepete eklendi" + (sizes[0] ? ", beden " + sizes[0] : "")); fly("translateY(110vh)"); return;
     }
-    if (act === "like") { if (!likes.has(x.u)) { likes.add(x.u); save("ir-like", [...likes]); likeP[x.u] = x.eff; save("ir-likep", likeP); tasteAdd(x, 3); track("like_product", { product: x.u, via: "deck" }); } deckMark(x.id); fly("translate(130vw,-4vh) rotate(18deg)"); return; }
+    if (act === "like") { if (!likes.has(x.u)) { likes.add(x.u); save("ir-like", [...likes]); likeP[x.u] = x.eff; save("ir-likep", likeP); tasteAdd(x, 3); katNot(x, true); pushSync(); track("like_product", { product: x.u, via: "deck" }); } deckMark(x.id); fly("translate(130vw,-4vh) rotate(18deg)"); return; }
+    tasteAdd(x, -0.5);   // geçilen ürün: o kategori ve markaya ilgi biraz azalır
     deckMark(x.id); fly("translate(-130vw,-4vh) rotate(-18deg)");
   }
   function deckBind() {
@@ -1534,7 +1583,7 @@
   function scrFavs(params) {
     const seg = params.s === "magaza" ? "magaza" : params.s === "kampanya" ? "kampanya" : "urun";
     const byU = {}; findsRaw().forEach(x => { byU[x.u] = x; });
-    const liked = [...likes].map(u => byU[u]).filter(Boolean).reverse(), goneL = likes.size - liked.length;
+    const liked = [...likes].map(u => byU[u] || katCanli(u)).filter(Boolean).reverse(), bekleyenL = [...likes].filter(u => !byU[u] && katBekliyor(u)).length, goneL = likes.size - liked.length - bekleyenL;
     const keys = [...saved];
     const liveSaved = keys.map(k => BYKEY[k]).filter(c => c && c.st.kind !== "expired").sort(byEnd);
     const gone = keys.length - liveSaved.length;
@@ -2012,7 +2061,7 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -2044,7 +2093,7 @@
     if (d.like) {          // favori: kartta ve ürün detayında
       e.preventDefault(); e.stopPropagation();
       const on = !likes.has(d.like); on ? likes.add(d.like) : likes.delete(d.like); save("ir-like", [...likes]);
-      { const lx = (FINDS || []).find(y => y.u === d.like) || Object.values(KBYID).find(y => y.u === d.like); if (on) { if (lx) { likeP[d.like] = lx.eff; tasteAdd(lx, 3); } } else delete likeP[d.like]; save("ir-likep", likeP); }
+      { const lx = (FINDS || []).find(y => y.u === d.like) || Object.values(KBYID).find(y => y.u === d.like); if (on) { if (lx) { likeP[d.like] = lx.eff; tasteAdd(lx, 3); katNot(lx, true); } pushAsk(); } else delete likeP[d.like]; save("ir-likep", likeP); pushSync(); }
       track(on ? "like_product" : "unlike_product", { product: d.like }); toast(on ? "Favorilere eklendi" : "Favorilerden çıkarıldı"); soft(); return;
     }
     if (d.clearLikes !== undefined) { findsRaw(); const ok = new Set(FINDS.map(x => x.u)); likes = new Set([...likes].filter(u => ok.has(u))); save("ir-like", [...likes]); soft(); return; }
@@ -2069,6 +2118,7 @@
     if (d.cartShop) { const g = cartRows().filter(r => r.ok && r.x.s === d.cartShop); cartShop(d.cartShop, cartLink(d.cartShop, g)); return; }
     if (d.cartGo) { cartGuide(d.cartGo); return; }
     if (d.fopen !== undefined) { openFilters(); return; }
+    if (d.pushOk !== undefined) { pushAllow(); return; }
     if (d.fmore !== undefined && FD) { FOPEN[d.fmore] = !FOPEN[d.fmore]; fRefresh(); return; }
     if (d.f && FD) {
       const k = d.f, v = d.v;

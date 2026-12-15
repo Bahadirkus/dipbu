@@ -25,7 +25,15 @@ jobs:
         env:
           FEED_BASE: ${{ secrets.FEED_BASE }}
           HISTORY_FILE: /tmp/history.json
+          DUSEN_FILE: /tmp/dusenler.json
         run: node tools/feed/run.js
+      # Favorideki ürünün fiyatı düştüyse telefona bildirim. FCM_SERVICE_ACCOUNT gizli değişkeni yoksa hiçbir şey yapmaz.
+      - name: Fiyatı düşenler için bildirim gönder
+        continue-on-error: true
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          DUSEN_FILE: /tmp/dusenler.json
+        run: node tools/feed/bildir.js
       - name: Fiyat geçmişini kaydet (tek commit, üzerine yazılır; ana dal şişmez)
         run: |
           rm -rf /tmp/hg && mkdir /tmp/hg && cp /tmp/history.json /tmp/hg/ && cd /tmp/hg
