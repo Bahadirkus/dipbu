@@ -573,38 +573,79 @@
     KCAT = { k: anahtar, n: hazir, rows, bekleyen: ms.length - hazir - ms.filter(s2 => KS[s2 + "-" + k] === "bad").length };
     return rows;
   }
-  /* "Tüm ürünler": kategori seçilmemişken bütün katalog. 220 dosya / 38 MB tek seferde indirilemez, bu yüzden
-     her çizimde en çok BUTCE kadar yeni parça istenir; parça gelince sayfa kendini tazeler ve liste büyür.
-     Süzgeç ve sıralama o ana kadar yüklenmiş ürünlere uygulanır, liste yüklendikçe tamamlanır. */
-  let KTUM = { n: -1, rows: [] };
-  function katAllRows(butce) {
-    const m = katIndex().m || {}, say = {};
-    Object.values(m).forEach(o => Object.keys(o).forEach(k => { if (PMAP[k]) say[k] = (say[k] || 0) + o[k]; }));
-    const sira = Object.keys(say).sort((a2, b2) => say[b2] - say[a2]);
-    const dip = {}; findsRaw().forEach(x => { dip[x.u] = x; });
-    let istek = 0, hazir = 0, eksik = 0;
-    /* Önce yalnızca hangi parçaların hazır olduğu sayılır (ucuz). Liste ancak yeni bir parça
-       geldiyse yeniden kurulur: her çizimde 84 bin satırı baştan birleştirmek saniyelik
-       donmalara yol açıyordu. */
-    for (const k of sira) for (const s2 of Object.keys(m)) {
-      if (!BRANDS[s2] || !m[s2][k]) continue;
-      const toplam = katParca(s2, k);
-      for (let i = 1; i <= toplam; i++) {
-        if (katVar(s2, k, i)) { hazir++; continue; }
-        eksik++;
-        if (istek < butce && KS[katAd(s2, k, i)] !== "bad") { istek++; katLoad(katAd(s2, k, i)); }
+  /* "Tüm ürünler": kategori seçilmemişken bütün katalog (84 bin satır / 220 dosya).
+     Kural: ekranda ne kadarı gerekiyorsa o kadarı indirilir. Dosyaların sırası dizinden (sunucuda
+     hazırlanan sayımdan) belirlenir, yükleme sırasından DEĞİL; böylece liste parça geldikçe
+     karışmaz, yalnızca sonundan uzar. Mağazalar sırayla dönüşümlü verir ki ilk sayfa tek mağazadan
+     olmasın. Toplam ürün sayısı da dizinden okunur: sayı yüklendikçe değişmez. */
+  let KTUM = { imza: "", rows: [], bekleyen: 0 };
+  const katToplamTumu = () => {
+    const m = katIndex().m || {}; let t = 0;
+    Object.keys(m).forEach(s2 => { if (BRANDS[s2]) Object.keys(m[s2]).forEach(k => { if (PMAP[k]) t += m[s2][k]; }); });
+    return t;
+  };
+  // Her mağazanın sabit dosya sırası: kategoriler ürün sayısına göre, sonra parça numarası
+  function katKaynakSirasi() {
+    const m = katIndex().m || {}, out = {};
+    Object.keys(m).sort().forEach(s2 => {
+      if (!BRANDS[s2]) return;
+      const kats = Object.keys(m[s2]).filter(k => PMAP[k] && m[s2][k]).sort((a, b) => m[s2][b] - m[s2][a] || (a < b ? -1 : 1));
+      const par = [];
+      kats.forEach(k => { for (let i = 1; i <= katParca(s2, k); i++) par.push([k, i]); });
+      out[s2] = par;
+    });
+    return out;
+  }
+  function katAllRows(gerek) {
+    const kaynak = katKaynakSirasi(), magazalar = Object.keys(kaynak);
+    if (!magazalar.length) { KTUM = { imza: "", rows: [], bekleyen: 1 }; return KTUM.rows; }
+    // Her mağazanın yüklü satırları: İLK EKSİK DOSYAYA KADAR. Boşluktan sonrası alınmaz, yoksa
+    // eksik dosya gelince satırlar listenin ortasına girer ve sıra oynar.
+    const dizi = {}, siradaki = {};
+    magazalar.forEach(s2 => {
+      const h = []; let eksik = null;
+      for (const pk of kaynak[s2]) {
+        const ad = katAd(s2, pk[0], pk[1]);
+        if (KS[ad] === "bad") continue;                 // bozuk dosya kalıcı olarak atlanır
+        const d = katVar(s2, pk[0], pk[1]);
+        if (!d) { eksik = ad; break; }
+        h.push(katPart(s2, pk[0], d));
       }
+      dizi[s2] = h.length === 1 ? h[0] : [].concat.apply([], h);
+      siradaki[s2] = eksik;
+    });
+    const imza = magazalar.map(s2 => dizi[s2].length).join(",") + "|" + gerek;
+    if (KTUM.imza === imza) return KTUM.rows;
+    // Hiç satırı olmayan mağazaların ilk dosyaları birlikte istenir: liste baştan karışık gelsin
+    const bos = magazalar.filter(s2 => !dizi[s2].length && siradaki[s2]);
+    if (bos.length) {
+      bos.forEach(s2 => katLoad(siradaki[s2]));
+      KTUM = { imza, rows: [], bekleyen: bos.length };
+      return KTUM.rows;
     }
-    const dipSayi = Object.keys(dip).length;
-    if (KTUM.n === hazir && KTUM.dip === dipSayi && KTUM.rows.length) { KTUM.bekleyen = eksik; return KTUM.rows; }
+    const dip = {}; findsRaw().forEach(x => { dip[x.u] = x; });
+    const ptr = {}; magazalar.forEach(s2 => { ptr[s2] = 0; });
     const rows = [], gor = new Set();
-    for (const k of sira) for (const s2 of Object.keys(m)) {
-      if (!BRANDS[s2] || !m[s2][k]) continue;
-      katRows(s2, k).forEach(x => { if (!gor.has(x.u)) { gor.add(x.u); rows.push(dip[x.u] || x); } });
+    let dur = false, istek = 0, bekleyen = 0;
+    while (!dur && rows.length < gerek) {
+      let eklendi = 0;
+      for (const s2 of magazalar) {
+        if (ptr[s2] < dizi[s2].length) {
+          const x = dizi[s2][ptr[s2]++];
+          if (!gor.has(x.u)) { gor.add(x.u); rows.push(dip[x.u] || x); eklendi++; }
+          continue;
+        }
+        if (siradaki[s2]) {           // bu mağazanın sıradaki dosyası yok: sıra bozulmasın diye burada durulur
+          bekleyen++;
+          if (istek < 3) { istek++; katLoad(siradaki[s2]); }
+          dur = true; break;
+        }
+        // mağazanın bütün dosyaları geldi ve tükendi: atlanır
+      }
+      if (!eklendi && !dur) break;    // bütün mağazalar bitti
     }
-    Object.keys(dip).forEach(u => { if (!gor.has(u)) { gor.add(u); rows.push(dip[u]); } });
-    KTUM = { n: hazir, dip: dipSayi, rows, bekleyen: eksik };
-    return KTUM.rows;
+    KTUM = { imza, rows, bekleyen };
+    return rows;
   }
   const katTumBekliyor = () => KTUM.bekleyen > 0;
   const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, k: {}, at: {} }; };
@@ -1047,9 +1088,16 @@
   function findsView(params) {
     const F = fNorm(params);
     KFULL = !!(F.q || F.s || F.b.length || F.m.length || F.i || F.f || F.d || F.z || F.y.length);
+    /* Tüm ürünler listesi: süzgeç/arama/sıralama yokken yalnızca görünen sayfa kadarı indirilir ve sıra
+       sabit kalır. Süzgeç varken katalogun tamamı gerekir, yoksa eksik liste yanıltır. */
+    if (FCTX.katTum) {
+      const hepsi = !!(F.q || F.s || F.b.length || F.m.length || F.i || F.f || F.y.length);
+      FCTX.gerek = hepsi ? Infinity : Math.max(60, F.n || 60) + 60;
+      FCTX.sabit = !hepsi;
+    }
     const total = (FCTX.src ? FCTX.src() : findsRaw()).filter(inCtx).length;
     let l = fApply(F);
-    if (!F.s) l = reco(l);
+    if (!F.s && !FCTX.sabit) l = reco(l);
     if (F.s === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
     if (F.s === "pahali") l = l.slice().sort((a, b) => b.eff - a.eff || b.pct - a.pct);
     if (F.s === "indirim") l = l.slice().sort((a, b) => b.pct - a.pct || a.eff - b.eff);
@@ -1062,6 +1110,8 @@
     const qMag = F.q && FCTX.base === "#/" ? Object.keys(BRANDS).find(k => katTotal(k) > 0 && Q.words.length && norm(BRANDS[k].name).split(/[^a-z0-9]+/).filter(w => w.length > 2).every(w => Q.words.includes(w))) : "";
     const qKopru = (qMag ? '<div class="more-row"><a class="btn line block" href="#/marka/' + qMag + '?tum=1">' + esc(BRANDS[qMag].name) + " mağazasının tüm ürünlerine git" + I.chev + "</a></div>" : "") + qKat;
     const shown = Math.min(l.length, Math.max(60, F.n || 60)), nF = fCount(F);
+    /* Yazılan ürün sayısı sunucuda hazırlanan dizinden okunur: yüklendikçe değişmez. */
+    const sayi = FCTX.sabit ? katToplamTumu() : l.length;
     const cU = {}; fApply(F, "u").forEach(x => { cU[x.p] = (cU[x.p] || 0) + 1; });
     const catKeys = Object.keys(cU).concat(F.u.filter(k => !cU[k])).sort((a, b) => (cU[b] || 0) - (cU[a] || 0)); F.u.forEach(k => { cU[k] = cU[k] || 0; });
     // Hangi kayıtlı kişi seçili: cinsiyeti ve bedenleri o kişiyle birebir aynıysa
@@ -1100,9 +1150,9 @@
         '<a class="chip clr" href="' + findsLink({ k: F.k, q: F.q, s: F.s }) + '">Temizle</a></div>' : "") +
       qSaw +
       (l.length
-        ? '<p class="fcount"><b>' + l.length.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length || Q.sz.length ? ", " + (Q.sz.length && !F.b.length ? "aradığın" : "seçtiğin") + " beden stokta" : "") + "</p>" +
+        ? '<p class="fcount"><b>' + sayi.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length || Q.sz.length ? ", " + (Q.sz.length && !F.b.length ? "aradığın" : "seçtiğin") + " beden stokta" : "") + "</p>" +
           '<div class="pgrid">' + l.slice(0, shown).map(x => findCard(x, F.b)).join("") + "</div>" +
-          (l.length > shown ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster (' + (l.length - shown).toLocaleString("tr-TR") + " ürün daha)</button></div>" : "") +
+          (sayi > shown ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster (' + (sayi - shown).toLocaleString("tr-TR") + " ürün daha)</button></div>" : "") +
           qKopru +
           '<p class="note">Fiyat ve stok mağazada değişebilir; geçerli olan mağazanın kendi sayfasıdır. Ürünü mağaza satar ve gönderir. <a href="#/hakkinda">İndirimi nasıl ölçüyoruz?</a></p>'
         : empty("", "Bu seçimlere uyan ürün yok", (F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + (qKopru ? "Dip fiyatlı ürünlerde bulunamadı; aşağıdan tüm ürünlere bakabilirsin." : "Bir süzgeci kaldır ya da aramayı değiştir."), findsLink({ k: F.k }), "Süzgeçleri temizle") + qKopru);
@@ -1705,7 +1755,10 @@
     /* Ölçüme dayalı süzgeçler (Dipbu onaylı, düşüş zamanı) yalnızca dip listesindeki ürünlerde anlamlıdır;
        katalog satırlarında ölçüm alanı yoktur. Bu süzgeçler açıkken katalog beklenmez, liste anında gelir. */
     const olcumSuzgeci = !!(fNorm(params).d || fNorm(params).z);
-    FCTX.src = tumMod && !olcumSuzgeci ? (katVar ? () => katCatRows(seciliKat[0], KFULL) : () => katAllRows(8)) : null;
+    /* Ekranda ne kadarı gerekiyorsa o kadarı indirilir. Gereken miktar her çizimde findsView içinde
+       hesaplanır: "Daha fazla göster" yalnızca listeyi yeniden çizer, bu ekranı baştan kurmaz. */
+    FCTX.katTum = tumMod && !olcumSuzgeci && !katVar;
+    FCTX.src = tumMod && !olcumSuzgeci ? (katVar ? () => katCatRows(seciliKat[0], KFULL) : () => katAllRows(FCTX.gerek || 120)) : null;
     if (!FCTX.src) delete FCTX.src;
     const L = listing(params);
     const head = appbarFind("Bu listede ara", L.v.q, "");
@@ -2645,7 +2698,7 @@
     document.body.appendChild(bar);
     const bitir = (yenile) => {
       bar.classList.remove("cek"); bar.style.transform = "";
-      if (yenile) { TOHUM = Math.floor(Math.random() * 1e9); KTUM = { n: -1, rows: [] }; render({ scroll: 0 }); toast("Liste yenilendi"); }
+      if (yenile) { TOHUM = Math.floor(Math.random() * 1e9); KTUM = { imza: "", rows: [], bekleyen: 0 }; render({ scroll: 0 }); toast("Liste yenilendi"); }
       y0 = -1; aktif = false;
     };
     addEventListener("touchstart", e => {
