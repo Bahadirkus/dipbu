@@ -294,7 +294,7 @@ window.DIPBU_DRV = function (CFG) {
   }
   // Sepet sayfasında ödeme adımına götüren düğme; "Satın Al" yalnızca ödeme adresine giden bir bağlantıysa kabul edilir
   function toPayBtn() {
-    return findBtn(document, TOPAY) || [].slice.call(document.querySelectorAll("a[href]")).filter(function (x) {
+    return findBtn(document, TOPAY) || (CART_RX.test(here()) ? findBtn(document, /^(odeme|odemeye git)$/) : null) || [].slice.call(document.querySelectorAll("a[href]")).filter(function (x) {
       if (!vis(x) || x.closest("header,footer,nav")) return false;
       try { var u = new URL(x.href); return u.host === location.host && /^(satin al|siparisi tamamla|odeme|alisverisi tamamla)$/.test(txt(x)) && /order|checkout|odeme|siparis|payment|login|giris|uyelik|address|adres/.test(u.pathname.toLowerCase()); } catch (e) { return false; }
     })[0] || null;
