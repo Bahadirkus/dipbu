@@ -303,6 +303,7 @@
     back: sv('<path d="m15 18-6-6 6-6"/>'),
     user: sv('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),
     search: sv('<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>'),
+    dmark: sv('<circle cx="9" cy="11" r="4.5"/><path d="M13.5 2.5v17"/><path d="m10 16.5 3.5 4 3.5-4"/>'),
     zoom: sv('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/><path d="M11 8v6"/><path d="M8 11h6"/>'),
     share: sv('<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>'),
     heart: sv('<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>'),
@@ -661,7 +662,7 @@
     // Onayın ne olduğu ürün sayfasında birebir yazar: neyi, neye göre, ne zaman ölçtük
     if (x.ger) {
       const once = x.onc > x.eff ? x.onc : x.r30;
-      r.push("<li><b>Dipbu onaylı:</b> fiyat düşüşü kendi ölçümümüzle doğrulandı" +
+      r.push('<li class="onayli">' + I.dmark + "<b>Dipbu onaylı:</b> fiyat düşüşü kendi ölçümümüzle doğrulandı" +
         (once > x.eff ? " — " + tlx(once) + " iken " + tlx(x.eff) + " oldu" : "") +
         (x.dd === 0 ? ", bugün" : x.dd > 0 ? ", " + x.dd + " gün önce" : "") + ".</li>");
     } else if (x.old > x.eff) {
@@ -697,7 +698,7 @@
   // Doğrulama rozeti (tek kaynak): dip fiyat > Dipbu onaylı > yeni düştü
   function verBadge(x) {
     return x.dipmi ? '<span class="pver dip">Dip fiyat</span>'
-      : x.ger ? '<span class="pver onay">' + I.check + "Dipbu onaylı</span>"
+      : x.ger ? '<span class="pver onay">' + I.dmark + "Dipbu onaylı</span>"
       : x.dd >= 0 && x.dd <= 3 ? '<span class="pver yeni">' + (x.dd === 0 ? "Bugün düştü" : "Yeni düştü") + "</span>" : "";
   }
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
