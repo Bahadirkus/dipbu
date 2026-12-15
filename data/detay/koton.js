@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (koton): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["koton"] = { at: "2026-12-15T01:39", base: "https://ktnimg2.mncdn.com/products/", items: {
-  "https://www.koton.com/suni-suet-puskullu-capraz-canta-zimba-detayli-taba-3959018/": {"im":["2026/03/13/2984481/694bb6d7-f517-4ac4-87cb-5206eec57a41_size870x1142.jpg","2026/03/13/2984481/fd60163a-b812-4145-a0f9-6dd3c021ea77_size870x1142.jpg","2026/03/13/2984481/2ff7dbe0-e7af-48d0-9180-b4f7b116ff27_size870x1142.jpg","2026/03/13/2984481/d63ad497-fed6-47e8-b9e4-45d403dcb1f2_size870x1142.jpg","2026/03/13/2984481/b1ac4c77-fbdf-4a95-82d9-48fed3335828_size870x1142.jpg","2026/03/13/2984481/aafcb8e6-3836-416a-a5a5-5a1fa0396f81_size870x1142.jpg"]},
-  "https://www.koton.com/pamuklu-desenli-soket-corap-antrasit-4097376/": {"im":["2025/10/17/3142627/6610d488-a0b4-419c-8c27-a9087688d654_size870x1142.jpg","2025/10/17/3142627/88e8130d-046f-4c58-8fe0-2941886ffe12_size870x1142.jpg","2025/10/17/3142627/50b669ab-4c57-42a5-a232-4a3acb84b748_size870x1142.jpg"]}
+(window.PDETAIL = window.PDETAIL || {})["koton"] = { at: "2026-12-16T01:28", base: "https://ktnimg2.mncdn.com/products/2026/12/", items: {
+  "https://www.koton.com/product/1661808/": {"im":["11/3352198/5a1ea834-23bc-4eeb-b4e0-3c49d46d56b3_size870x1142.jpg","11/3352198/ba11144b-c630-4fa2-b27e-7d9e7bb53847_size870x1142.jpg","11/3352325/da33040d-0f48-416f-a7d5-41f8ebbae344_size870x1142.jpg"]},
+  "https://www.koton.com/product/1657475/": {"im":["02/3348085/f85922a3-3685-4ddf-88af-48a64b93a6d2_size870x1142.jpg","02/3348085/1f10de8d-64e5-4a3f-8589-30f6770644b3_size870x1142.jpg","02/3348085/23c852d4-61ef-4f8f-b660-aa875a072a97_size870x1142.jpg"]}
 } };

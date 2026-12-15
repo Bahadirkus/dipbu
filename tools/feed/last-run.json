@@ -1,18 +1,19 @@
 {
- "at": "2026-12-15T15:02:55.720Z",
+ "at": "2026-12-15T22:28:58.365Z",
  "stores": [
   {
    "store": "colins",
    "ok": false,
-   "etag": "\"6b21030b-65bff\"",
-   "lm": "Tue, 15 Dec 2026 09:06:19 GMT",
-   "items": 15569,
+   "etag": "\"6b21ab96-65dd4\"",
+   "lm": "Tue, 15 Dec 2026 21:05:26 GMT",
+   "items": 15600,
    "products": 5473,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5465
+    "yeni": 5465,
+    "toplu": 0
    },
    "kesik": {},
    "secs": 2
@@ -28,205 +29,218 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4114
+    "yeni": 4114,
+    "toplu": 0
    },
    "kesik": {},
-   "secs": 4
+   "secs": 2
   },
   {
    "store": "columbia",
    "ok": true,
-   "etag": "\"6b1ff770-2ba2a\"",
-   "lm": "Mon, 14 Dec 2026 14:04:32 GMT",
-   "items": 1458,
-   "products": 1458,
-   "rows": 595,
+   "etag": "\"6b21ab8a-2b91a\"",
+   "lm": "Tue, 15 Dec 2026 21:05:14 GMT",
+   "items": 1449,
+   "products": 1449,
+   "rows": 558,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1431
+    "yeni": 1421,
+    "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "puma",
    "ok": true,
-   "etag": "\"6b2105bc-13da57\"",
-   "lm": "Tue, 15 Dec 2026 09:17:48 GMT",
-   "items": 14304,
-   "products": 3181,
+   "etag": "\"6b21ae1f-13e0c6\"",
+   "lm": "Tue, 15 Dec 2026 21:16:15 GMT",
+   "items": 14311,
+   "products": 3190,
    "rows": 465,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3055
+    "yeni": 3063,
+    "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "sporthink",
    "ok": true,
-   "etag": "\"6b2105ea-3992eb\"",
-   "lm": "Tue, 15 Dec 2026 09:18:34 GMT",
-   "items": 36226,
-   "products": 8597,
+   "etag": "\"6b21ae4b-39dce8\"",
+   "lm": "Tue, 15 Dec 2026 21:16:59 GMT",
+   "items": 36454,
+   "products": 8608,
    "rows": 900,
    "sayac": {
-    "gercek": 3,
+    "gercek": 5,
     "sahte": 0,
-    "yeni": 8324
-   },
-   "kesik": {},
-   "secs": 7
-  },
-  {
-   "store": "hatemoglu",
-   "ok": true,
-   "etag": "\"6b210363-7eb1a\"",
-   "lm": "Tue, 15 Dec 2026 09:07:47 GMT",
-   "items": 8053,
-   "products": 3338,
-   "rows": 284,
-   "sayac": {
-    "gercek": 0,
-    "sahte": 0,
-    "yeni": 1876
+    "yeni": 8348,
+    "toplu": 0
    },
    "kesik": {},
    "secs": 2
   },
   {
-   "store": "hotic",
+   "store": "hatemoglu",
    "ok": true,
-   "etag": "\"6b21036b-5b036\"",
-   "lm": "Tue, 15 Dec 2026 09:07:55 GMT",
-   "items": 6077,
-   "products": 6077,
-   "rows": 25,
+   "etag": "\"6b21abf8-7e497\"",
+   "lm": "Tue, 15 Dec 2026 21:07:04 GMT",
+   "items": 8043,
+   "products": 3323,
+   "rows": 283,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 2397
+    "yeni": 1868,
+    "toplu": 0
    },
    "kesik": {},
    "secs": 1
   },
   {
-   "store": "koton",
-   "ok": false,
-   "etag": "\"6b210591-1242c60\"",
-   "lm": "Tue, 15 Dec 2026 09:17:05 GMT",
-   "items": 69005,
-   "products": 23008,
-   "rows": 0,
+   "store": "hotic",
+   "ok": true,
+   "etag": "\"6b21ac00-5b2bf\"",
+   "lm": "Tue, 15 Dec 2026 21:07:12 GMT",
+   "items": 6076,
+   "products": 6076,
+   "rows": 565,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 21976
+    "yeni": 2473,
+    "toplu": 2348
    },
    "kesik": {},
-   "secs": 50
+   "secs": 0
+  },
+  {
+   "store": "koton",
+   "ok": true,
+   "etag": "\"6b21adf4-125216c\"",
+   "lm": "Tue, 15 Dec 2026 21:15:32 GMT",
+   "items": 69115,
+   "products": 22996,
+   "rows": 2,
+   "sayac": {
+    "gercek": 2,
+    "sahte": 0,
+    "yeni": 21962,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 5
   },
   {
    "store": "ayakkabidunyasi",
    "ok": false,
-   "etag": "\"6b2102ff-14a748\"",
-   "lm": "Tue, 15 Dec 2026 09:06:07 GMT",
-   "items": 7801,
-   "products": 5922,
+   "etag": "\"6b21ab83-149fb0\"",
+   "lm": "Tue, 15 Dec 2026 21:05:07 GMT",
+   "items": 7791,
+   "products": 5917,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5681
-   },
-   "kesik": {},
-   "secs": 4
-  },
-  {
-   "store": "dagi",
-   "ok": true,
-   "etag": "\"6b210321-d6066\"",
-   "lm": "Tue, 15 Dec 2026 09:06:41 GMT",
-   "items": 16279,
-   "products": 3620,
-   "rows": 900,
-   "sayac": {
-    "gercek": 0,
-    "sahte": 0,
-    "yeni": 3498
-   },
-   "kesik": {},
-   "secs": 3
-  },
-  {
-   "store": "jeanslab",
-   "ok": true,
-   "etag": "\"6b210378-56151\"",
-   "lm": "Tue, 15 Dec 2026 09:08:08 GMT",
-   "items": 4546,
-   "products": 4546,
-   "rows": 900,
-   "sayac": {
-    "gercek": 0,
-    "sahte": 0,
-    "yeni": 4314
+    "yeni": 5679,
+    "toplu": 0
    },
    "kesik": {},
    "secs": 1
   },
   {
-   "store": "gap",
+   "store": "dagi",
    "ok": true,
-   "etag": "\"6b210356-38c034\"",
-   "lm": "Tue, 15 Dec 2026 09:07:34 GMT",
-   "items": 36356,
-   "products": 4873,
+   "etag": "\"6b21abaa-d0cc5\"",
+   "lm": "Tue, 15 Dec 2026 21:05:46 GMT",
+   "items": 15921,
+   "products": 3536,
    "rows": 900,
    "sayac": {
-    "gercek": 1,
-    "sahte": 0,
-    "yeni": 4840
+    "gercek": 7,
+    "sahte": 1,
+    "yeni": 3418,
+    "toplu": 0
    },
    "kesik": {},
-   "secs": 12
+   "secs": 1
+  },
+  {
+   "store": "jeanslab",
+   "ok": true,
+   "etag": "\"6b21ac0d-552e1\"",
+   "lm": "Tue, 15 Dec 2026 21:07:25 GMT",
+   "items": 4490,
+   "products": 4490,
+   "rows": 900,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 4258,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 0
+  },
+  {
+   "store": "gap",
+   "ok": true,
+   "etag": "\"6b21abe9-394691\"",
+   "lm": "Tue, 15 Dec 2026 21:06:49 GMT",
+   "items": 36677,
+   "products": 4872,
+   "rows": 900,
+   "sayac": {
+    "gercek": 2,
+    "sahte": 0,
+    "yeni": 4838,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 1
   },
   {
    "store": "ms",
    "ok": true,
-   "etag": "\"6b2105ac-2ed8b9\"",
-   "lm": "Tue, 15 Dec 2026 09:17:32 GMT",
-   "items": 33022,
-   "products": 5452,
-   "rows": 884,
+   "etag": "\"6b21ae0f-2ebd4b\"",
+   "lm": "Tue, 15 Dec 2026 21:15:59 GMT",
+   "items": 32942,
+   "products": 5436,
+   "rows": 880,
    "sayac": {
     "gercek": 4,
     "sahte": 1,
-    "yeni": 4796
+    "yeni": 4782,
+    "toplu": 0
    },
    "kesik": {},
-   "secs": 3
+   "secs": 1
   },
   {
    "store": "saatsaat",
    "ok": false,
-   "etag": "\"6b2105ca-20dbe4\"",
-   "lm": "Tue, 15 Dec 2026 09:18:02 GMT",
+   "etag": "\"6b21ae2b-20db93\"",
+   "lm": "Tue, 15 Dec 2026 21:16:27 GMT",
    "items": 25805,
    "products": 25805,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 12725
+    "yeni": 12752,
+    "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   }
  ],
- "okStores": 10,
+ "okStores": 11,
  "dusen": 0,
  "dusenler": [],
  "feedDegisti": true
