@@ -581,6 +581,15 @@ body.sheet-open{overflow:hidden}
 .pbk b{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.01em}
 .psz{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .psz.mine{flex-wrap:nowrap;overflow:hidden}
+/* Marka satırındaki görsel: markanın kendi ürün fotoğrafı, yoksa iki harflik kısaltma */
+.brim{flex:0 0 46px;width:46px;height:46px;border-radius:12px;background:var(--fog);overflow:hidden;display:grid;place-items:center}
+.brim img{width:100%;height:100%;object-fit:cover}
+.brim i{font-style:normal;font-family:var(--display);font-size:15px;font-weight:700;color:var(--muted)}
+/* Mağaza şeridi: yatay kaydırmalı logo listesi */
+.logorail{gap:10px}
+.lgt{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.lgt .logo{width:56px;height:56px;border-radius:50%;overflow:hidden}
+.lgt span:last-child{font-size:11.5px;line-height:1.2;text-align:center;color:var(--ink-2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .psz i{font-style:normal;font-family:var(--display);font-size:12px;font-weight:600;line-height:1;padding:5px 6px 4px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2);white-space:nowrap}
 .psz i.on{background:var(--ink);color:#fff;box-shadow:none}
 .psz i.more{box-shadow:none;color:var(--muted);padding-left:2px}

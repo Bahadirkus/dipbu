@@ -133,7 +133,8 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
     const now = num(r.now), old = num(r.old);
     /* Dipbu onaylı ürün (düşüşü kendi ölçümümüzde gördüğümüz) oranına bakılmadan alınır — 1 TL'lik düşüş de gerçektir.
        Ölçümümüz olmayan üründe eskisi gibi mağazanın yazdığı en az %30 indirim aranır. */
-    const olculen = (num(r.r30) > now) || (num(r.onc) > now && r.dd >= 0 && r.dd <= 30);
+    const yeterli = ref => ref > now && ref - now >= 5 && (ref - now) / ref >= 0.01;   // en az 5 TL ve %1
+    const olculen = yeterli(num(r.r30)) || (r.dd >= 0 && r.dd <= 30 && yeterli(num(r.onc)));
     if (!(now > 0) || (!olculen && (!(old > now) || Math.round((1 - now / old) * 100) < 30))) { drop.oran++; return; }
     let sz;
     if (r.sza && r.sza.length) {
