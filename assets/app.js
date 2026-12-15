@@ -1521,9 +1521,11 @@
     const magK = Object.keys(BRANDS).filter(k => katTotal(k) > 0 || findsRaw().some(x => x.s === k));
     const magRail = magK.length >= 3 && !tumMod && !L.v.q ? '<section class="section">' + secHead("Mağazalar", "", "#/magazalar", "Tümü") +
       '<div class="rail logorail">' + magK.map(k => '<a class="lgt" href="#/marka/' + k + '">' + logoOpen(k, " lg") + '</span><span>' + esc(BRANDS[k].name) + "</span></a>").join("") + "</div></section>" : "";
+    /* Başlık altında sayı yazılmaz: ürün sayısı zaten listenin üstünde duruyor, mağaza sayısı kullanıcının
+       kararını değiştirmiyor. Kalan tek satır gerçekten işe yarayan şey: onayın ne demek olduğu. */
     const baslik = tumMod
-      ? '<div class="hello dip"><h2>Tüm ürünler</h2><p>' + (katVar ? esc(PMAP[seciliKat[0]].name) + ", " + L.v.total.toLocaleString("tr-TR") + " ürün" : "Mağazaların stoktaki bütün ürünleri. Kategori seç.") + "</p></div>"
-      : '<div class="hello dip"><h2>Dip fiyatlar</h2><p>' + L.v.stores + " mağaza, " + L.v.total.toLocaleString("tr-TR") + ' indirimli ürün. <a href="#/hakkinda">Dipbu onayı nedir?</a></p></div>';
+      ? '<div class="hello dip"><h2>' + (katVar ? esc(PMAP[seciliKat[0]].name) : "Tüm ürünler") + "</h2>" + (katVar ? "" : "<p>Kategori seç.</p>") + "</div>"
+      : '<div class="hello dip"><h2>Dip fiyatlar</h2><p><a href="#/hakkinda">Dipbu onayı nedir?</a></p></div>';
     return { tab: "dipbu", html: head + favNot + baslik + mod +
       (katIzgara || (tumMod ? "" : teaser + magRail) + L.html + (tumMod ? "" : sepRail + sonRail)) + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
