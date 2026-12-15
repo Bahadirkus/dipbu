@@ -2491,9 +2491,6 @@
     document.title = (title || TITLES[parts[0]] || "İndirimli giyim ve ayakkabı ürünleri tek yerde") + " · Dipbu";
     const app = document.getElementById("app");
     app.innerHTML = r.html;
-    /* Sayfa geçiş animasyonu: ileri/geri yönü belli olsun, geçiş ani kesilmiş gibi durmasın */
-    app.classList.remove("ileri", "geri");
-    if (opts && opts.gecis) { void app.offsetWidth; app.classList.add(opts.gecis); }
     app.classList.toggle("no-tabbar", !!r.noTab);
     const tb = document.getElementById("tabbar");
     tb.classList.toggle("hidden", !!r.noTab);
@@ -2556,7 +2553,7 @@
     if (stack.length > 60) stack.splice(0, stack.length - 60);
     current = h;
     if (h.startsWith("#/hosgeldin")) { welcomeStep = 1; tmpPerks = null; }
-    render({ scroll: ayniEkran ? window.scrollY : back && scrollPos[h] != null ? scrollPos[h] : 0, keepChips: ayniEkran, gecis: ayniEkran ? "" : back ? "geri" : "ileri" });
+    render({ scroll: ayniEkran ? window.scrollY : back && scrollPos[h] != null ? scrollPos[h] : 0, keepChips: ayniEkran });
   }
   window.addEventListener(PATHS ? "popstate" : "hashchange", onRoute);
   function go(h) {            // yeni sayfaya git (geçmişe eklenir)
@@ -2620,9 +2617,10 @@
     addEventListener("touchcancel", () => bitir(false), { passive: true });
   })();
 
-  /* Soldan sağa kaydırınca geri: iPhone'un kendi geri hareketi uygulama içinde çalışmıyor.
-     Yalnızca ekranın sol kenarından başlayan, yatay ve yeterince uzun hareket sayılır. */
+  /* Soldan sağa kaydırınca geri — YALNIZCA uygulama içinde. Safari'nin kendi geri hareketi zaten var;
+     oraya ikinci bir dinleyici koymak onu geciktiriyordu. */
   (function () {
+    if (!NATIVE) return;
     let x0 = -1, y0 = 0, izle = false;
     addEventListener("touchstart", e => {
       const t = e.touches[0];
@@ -2956,18 +2954,22 @@
         if (u.origin !== location.origin || STATIC_PAGES.test(u.pathname) || /\.[a-z0-9]+$/i.test(u.pathname)) return;
         h = "#" + u.pathname + u.search;
       }
-      e.preventDefault();
-      /* Zaten bulunduğun sekmeye yeniden dokunmak sayfanın başına götürür (uygulamalarda alışılmış davranış).
-         Süzgeçli listedeyken aynı sekme süzgeçsiz köke gider, ikinci dokunuşta başa sarar. */
-      const kok = yol(h) === yol(routeNow());
-      if (kok && a.closest("#tabbar")) {
-        if (routeNow() !== h) { go(h); return; }
-        basaSar();
-        return;
-      }
-      go(h);
+      e.preventDefault(); go(h);
     });
   }
+
+  /* Alt menüde bulunduğun sekmeye yeniden dokunmak sayfanın başına götürür. Yönlendirici biçiminden
+     (adres ya da #) bağımsız çalışsın diye ayrı dinleyici; süzgeçliyken önce süzgeçsiz köke gider. */
+  document.getElementById("tabbar").addEventListener("click", e => {
+    const a = e.target.closest("a[href]"); if (!a) return;
+    const raw = a.getAttribute("href");
+    let h = raw.startsWith("#") ? raw : "#" + raw;
+    try { if (!raw.startsWith("#")) { const u = new URL(a.href, location.href); h = "#" + u.pathname + u.search; } } catch (er) {}
+    if (yol(h) !== yol(routeNow())) return;      // başka sekmeye geçiş: yönlendirici halleder
+    e.preventDefault(); e.stopPropagation();
+    if (routeNow() !== h) { go(h); return; }     // süzgeçliyken önce temiz listeye
+    basaSar();
+  }, true);
 
   /* ================= Başlat ================= */
   refresh();
