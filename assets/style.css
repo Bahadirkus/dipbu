@@ -893,6 +893,7 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 /* ===== Fiyat takibi: Dipbu'nun kendi ölçümüne dayanan rozet ve kutu (v57) ===== */
 /* Rozet sütunu: onay rozeti ve stok uyarısı alt alta, asla üst üste değil */
 .yukleniyor{color:var(--muted);font-size:13px}
+.chip.off{opacity:.45;cursor:default;pointer-events:none}
 .pbadges{position:absolute;left:8px;bottom:8px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:calc(100% - 64px)}
 .pbadges .pver,.pbadges .plow{position:static;left:auto;bottom:auto;max-width:100%}
 .dk-im .pbadges{left:14px;bottom:12px}

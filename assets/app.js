@@ -483,6 +483,22 @@
   const szRank = v => { const i = SZ_ORDER.indexOf(v); if (i >= 0) return [0, i]; const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? [2, 0] : [1, n]; };
   const sortSizes = a => a.slice().sort((x, y) => { const p = szRank(x), q = szRank(y); return p[0] - q[0] || p[1] - q[1] || String(x).localeCompare(String(y), "tr"); });
   const AGES = [["0-2", "0-2 yaş"], ["3-6", "3-6 yaş"], ["7-10", "7-10 yaş"], ["11-14", "11-14 yaş"]];
+
+  /* ===== Bedenlerim: kayıtlı kişi profilleri =====
+     Kişi başına kimin için + bedenler saklanır; "Kimin için" seçicisinden seçilince liste o kişiye göre süzülür.
+     Hesap yoktur, veriler yalnızca bu cihazda durur. */
+  let KISILER = load("ir-kisiler", []);
+  const kisiBul = id => KISILER.find(k => k.id === id);
+  const kisiKaydet = () => save("ir-kisiler", KISILER);
+  const kisiBedenler = k => [].concat(k.g || [], k.a || [], k.c || []);
+  const kisiOzet = k => {
+    const p = [];
+    const ad = WHO.find(w => w[0] === k.k); if (ad && k.k !== "all") p.push(ad[1]);
+    if ((k.g || []).length) p.push("Beden " + k.g.map(t => t.slice(2)).join(", "));
+    if ((k.a || []).length) p.push("Numara " + k.a.map(t => t.slice(2)).join(", "));
+    if ((k.c || []).length) p.push("Çocuk bedeni " + k.c.map(t => t.slice(2)).join(", "));
+    return p.join(" · ") || "Henüz beden eklenmedi";
+  };
   const WHO = [["all", "Hepsi"], ["kadin", "Kadın"], ["erkek", "Erkek"], ["cocuk", "Çocuk"]];
   function findsMixed(n) {   // ana sayfa için: önce her mağazadan en iyisi
     const all = finds(), seenS = new Set(), out = all.filter(x => seenS.has(x.s) ? false : seenS.add(x.s));
@@ -899,20 +915,29 @@
     const shown = Math.min(l.length, Math.max(60, F.n || 60)), nF = fCount(F);
     const cU = {}; fApply(F, "u").forEach(x => { cU[x.p] = (cU[x.p] || 0) + 1; });
     const catKeys = Object.keys(cU).concat(F.u.filter(k => !cU[k])).sort((a, b) => (cU[b] || 0) - (cU[a] || 0)); F.u.forEach(k => { cU[k] = cU[k] || 0; });
+    // Hangi kayıtlı kişi seçili: cinsiyeti ve bedenleri o kişiyle birebir aynıysa
+    const aktifKisi = (KISILER.find(k => k.k === F.k && F.b.length && kisiBedenler(k).length === F.b.length && kisiBedenler(k).every(t => F.b.includes(t))) || {}).id || "";
     const drop = (k, v) => findsLink(F, { [k]: Array.isArray(F[k]) ? F[k].filter(x => x !== v) : 0, n: 0 });
     const act = (F.k === "cocuk" ? F.y.map(v => [AGES.find(a => a[0] === v)[1], drop("y", v)]) : [])
       .concat(F.b.map(v => [szLabel(v), drop("b", v)]), F.m.map(v => [v, drop("m", v)]),
         F.i ? [["%" + F.i + " ve üzeri", drop("i")]] : [], F.f ? [[tl(F.f) + " ve altı", drop("f")]] : [], F.d ? [["Dipbu onaylı", findsLink(F, { d: 0, n: 0 })]] : []);
     const html =
-      '<div class="fbar"><label class="chip-select who' + (F.k !== "all" ? " on" : "") + '"><span class="sr">Kimin için</span><select data-fwho>' +
-        WHO.map(w => '<option value="' + w[0] + '"' + (F.k === w[0] ? " selected" : "") + ">" + (w[0] === "all" ? "Herkes" : w[1]) + "</option>").join("") + "</select></label>" +
+      /* Kimin için: hem cinsiyet hem kayıtlı kişi profilleri aynı seçicide. Kişi seçilince cinsiyet ve bedenler
+         birlikte uygulanır — kullanıcı tek dokunuşla "eşime göre ara" demiş olur. */
+      '<div class="fbar"><label class="chip-select who' + (F.k !== "all" || F.b.length ? " on" : "") + '"><span class="sr">Kimin için</span><select data-fwho>' +
+        WHO.map(w => '<option value="' + w[0] + '"' + (!aktifKisi && F.k === w[0] ? " selected" : "") + ">" + (w[0] === "all" ? "Herkes" : w[1]) + "</option>").join("") +
+        (KISILER.length ? '<optgroup label="Bedenlerim">' + KISILER.map(k => '<option value="p:' + esc(k.id) + '"' + (aktifKisi === k.id ? " selected" : "") + ">" + esc(k.ad) + "</option>").join("") + "</optgroup>" : "") +
+        '<optgroup label="Beden profili"><option value="yeni">+ Yeni profil ekle…</option></optgroup>' +
+        "</select></label>" +
         '<button class="fbtn' + (nF ? " on" : "") + '" data-fopen aria-haspopup="dialog">' + I_FILTER + "Filtrele" + (nF ? ' <b>' + nF + "</b>" : "") + "</button>" +
         '<label class="chip-select' + (F.s ? " on" : "") + '"><span class="sr">Sırala</span><select data-fsort>' + F_SORT.map(x => '<option value="' + x[0] + '"' + (F.s === x[0] ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select></label>" +
         (function () {   // Dipbu onaylı: düşüşü kendi ölçümümüzde gördüklerimiz
           const n = fApply(F, "d").filter(x => x.ger).length;
           // Dipbu onaylı ile "ne zaman düştü" çipleri birbirini kapatır: ikisi birden seçilince aynı listeyi verip
           // kullanıcıyı şaşırtıyordu. İkisi de görünür kalır, yalnızca basılan işaretlenir.
-          return n || F.d ? '<a class="chip' + (F.d ? " on" : "") + '" href="' + findsLink(F, { d: F.d ? 0 : 1, z: "", n: 0 }) + '">Dipbu onaylı <span class="n">' + n.toLocaleString("tr-TR") + "</span></a>" : "";
+          // Sonuç yoksa da gösterilir (sönük ve tıklanamaz): kategoriye girince çipin yok olması tutarsız duruyordu
+          return n ? '<a class="chip' + (F.d ? " on" : "") + '" href="' + findsLink(F, { d: F.d ? 0 : 1, z: "", n: 0 }) + '">Dipbu onaylı <span class="n">' + n.toLocaleString("tr-TR") + "</span></a>"
+            : '<span class="chip off" aria-disabled="true" title="Bu seçimde ölçümle doğrulanmış düşüş yok">Dipbu onaylı <span class="n">0</span></span>';
         })() +
         (function () {   // ne zaman düştü: kendi ölçümümüzden
           const zl = fApply(F, "z"), nH = zl.filter(x => x.dd >= 0 && x.dd <= 7).length, nA = zl.filter(x => x.dd >= 0 && x.dd <= 30).length, nD = zl.filter(x => x.dipmi).length;
@@ -1519,14 +1544,18 @@
     /* Tek liste yüzeyi: "Dip fiyatlar" indirimli ürünler, "Tüm ürünler" mağazaların bütün stoğu.
        Tüm ürünler kataloğu 84 bin satır / 220 dosyadır; tek seferde yüklenemez, bu yüzden önce kategori seçilir.
        Kategori seçilince kullanıcı bu sayfadan ayrılmaz, aynı süzgeçlerle o kategorinin tamamını görür. */
-    const tumMod = params.tum === "1", seciliKat = fNorm(params).u;
+    /* Dip fiyatlar / Tüm ürünler seçimi hatırlanır: kullanıcı en son neyi seçtiyse kategoriden girişte de o gelir.
+       Uygulamanın ilk açılışında (kayıt yokken) dip fiyatlar gelir. Adreste tum=0/1 varsa o kazanır ve kaydedilir. */
+    if (params.tum === "0" || params.tum === "1") save("ir-mod", params.tum === "1" ? "tum" : "dip");
+    const tumMod = params.tum === "1" || (params.tum === undefined && load("ir-mod", "dip") === "tum");
+    const seciliKat = fNorm(params).u;
     const katVar = tumMod && seciliKat.length === 1 && Object.values(katIndex().m || {}).some(o => o[seciliKat[0]]);
-    FCTX = { base: "#/", store: "", cat: "", keep: tumMod ? "tum=1" : "" };
+    FCTX = { base: "#/", store: "", cat: "", keep: tumMod ? "tum=1" : "" };   // dip modunda adres temiz kalır
     FCTX.src = tumMod ? (katVar ? () => katCatRows(seciliKat[0], KFULL) : () => katAllRows(8)) : null;
     if (!FCTX.src) delete FCTX.src;
     const L = listing(params);
     const head = appbarFind("Bu listede ara", L.v.q, "");
-    const modLink = t => { const k = FCTX.keep; FCTX.keep = t ? "tum=1" : ""; const h = findsLink(fNorm(params), { n: 0 }); FCTX.keep = k; return h; };
+    const modLink = t => { const k = FCTX.keep; FCTX.keep = t ? "tum=1" : "tum=0"; const h = findsLink(fNorm(params), { n: 0 }); FCTX.keep = k; return h; };
     const mod = '<div class="seg" role="tablist" aria-label="Liste"><a class="seg-b' + (tumMod ? "" : " on") + '" role="tab" aria-selected="' + !tumMod + '" href="' + modLink(0) + '">Dip fiyatlar</a>' +
       '<a class="seg-b' + (tumMod ? " on" : "") + '" role="tab" aria-selected="' + tumMod + '" href="' + modLink(1) + '">Tüm ürünler</a></div>';
     if (!L.v.total) return { tab: "dipbu", html: head + empty("", "Bugün listelenecek ürün yok", "Liste yenilendiğinde ürünler burada görünür.") + footerLinks() };
@@ -2090,8 +2119,43 @@
   // Üyelik bilgileri tam mı: mağazanın ödeme formunu doldurmak için gereken her alan
   const addrOk = a => !!a && (!NATIVE || !!a.izin) && ADDR_F.every(f => !f[4] || !!a[f[0]]) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.eposta || "");
   const addrLines = a => [a.ad + " " + a.soyad, a.tel + (a.eposta ? ", " + a.eposta : ""), (a.mahalle ? a.mahalle + ", " : "") + a.adres, a.ilce + " / " + a.il + (a.pk ? " " + a.pk : "")];
+  /* Beden profili düzenleme sayfası. Bedenler, listelerde gerçekten görülen bedenlerden seçilir;
+     elle yazdırmak yerine dokunarak seçtirmek hem hızlı hem hatasızdır. */
+  function scrKisi(id, params) {
+    const yeni = id === "yeni";
+    const k = yeni ? { id: "k" + Date.now().toString(36), ad: "", k: params.k || "kadin", g: [], a: [], c: [] } : kisiBul(id);
+    if (!k) return scrNotFound("Bu beden profili bulunamadı.");
+    TASLAK = TASLAK && TASLAK.id === k.id ? TASLAK : JSON.parse(JSON.stringify(k));
+    const T = TASLAK;
+    const varBeden = {}; findsRaw().forEach(x => (x.szt || []).forEach(t => { varBeden[t] = (varBeden[t] || 0) + 1; }));
+    const grup = (g, baslik) => {
+      const liste = sortSizes(Object.keys(varBeden).filter(t => t.slice(0, 2) === g + ":").map(t => t.slice(2)))
+        .filter(v => (varBeden[g + ":" + v] || 0) >= 5);
+      if (!liste.length) return "";
+      return '<section class="fsec"><h3>' + baslik + "</h3><div class=\"fopts\">" + liste.map(v => {
+        const t = g + ":" + v, on = (T[g] || []).includes(t);
+        return '<button class="fopt sq' + (on ? " on" : "") + '" data-kz="' + esc(t) + '" aria-pressed="' + on + '">' + esc(v) + "</button>";
+      }).join("") + "</div></section>";
+    };
+    const cocuk = T.k === "cocuk";
+    return { tab: "", noTab: true, html: appbarBack(yeni ? "Yeni beden profili" : esc(T.ad || "Beden profili"), "#/profil") +
+      '<section class="fsec"><h3>Ad</h3><div class="pad"><label class="fld"><input id="kisi-ad" type="text" maxlength="24" value="' + esc(T.ad) + '" placeholder="Örn. Ben, Eşim, Kızım" autocomplete="off"></label></div></section>' +
+      '<section class="fsec"><h3>Kimin için</h3><div class="fseg">' + WHO.filter(w => w[0] !== "all").map(w => '<button class="' + (T.k === w[0] ? "on" : "") + '" data-kk="' + w[0] + '" aria-pressed="' + (T.k === w[0]) + '">' + w[1] + "</button>").join("") + "</div></section>" +
+      (cocuk ? grup("c", "Çocuk bedeni") : grup("g", "Beden")) + grup("a", "Ayakkabı numarası") +
+      '<div class="actionbar"><div class="actionbar-in">' +
+        (yeni ? "" : '<button class="btn line" data-kisi-sil="' + esc(T.id) + '">Sil</button>') +
+        '<button class="btn accent block" data-kisi-kaydet="' + esc(T.id) + '">Kaydet</button></div></div>',
+      after: () => { const el = document.getElementById("kisi-ad"); if (el && !T.ad) setTimeout(() => el.focus(), 80); } };
+  }
+  let TASLAK = null;
+
   function scrProfile() {
     return { tab: "", html: appbarBack("Profilim", "#/") +
+      '<section class="section" style="margin-top:18px">' + secHead("Bedenlerim", "Kayıtlı kişiye göre tek dokunuşla süz") +
+        '<div class="p-card" style="padding:0">' +
+          KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '"><span><b>' + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
+          '<a class="p-row" href="#/kisi/yeni"><span>' + (KISILER.length ? "Yeni profil ekle" : "Beden profili oluştur") + "</span>" + I.chev + "</a>" +
+        "</div></section>" +
       '<section class="section" style="margin-top:18px">' + secHead("Üyelik bilgilerim", "Mağazanın ödeme formunu senin yerine doldurmamız için") +
         (addr ? '<div class="addr-card"><p>' + addrLines(addr).map(esc).join("<br>") + "</p>" + (addrOk(addr) ? "" : '<p class="fld-err">Eksik bilgi var; ödemeye geçmeden önce tamamlaman gerekir.</p>') + '<div class="btn-row" style="padding:0"><a class="btn line" href="#/adres">Düzenle</a><button class="btn ghost" data-addr-del>Sil</button></div></div>'
               : '<div class="pad"><a class="btn block" href="#/adres">' + I.plus + "Üye ol</a></div>") +
@@ -2296,7 +2360,7 @@
     return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
-  const TITLES = { adres:"Teslimat adresi", kaydir:"Sırayla keşfet", kategoriler:"Kategoriler", markalar:"Markalar", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  const TITLES = { kisi:"Beden profili", adres:"Teslimat adresi", kaydir:"Sırayla keşfet", kategoriler:"Kategoriler", markalar:"Markalar", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
     const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app .chips, #app .fbar")].map(e => e.scrollLeft) : null;
@@ -2324,6 +2388,7 @@
       case "takvim": r = scrCalendar(); break;
       case "kampanya": r = scrDeal(parts[1]); if (BYKEY[parts[1]]) title = BYKEY[parts[1]].b.name + ": " + BYKEY[parts[1]].badge; break;
       case "profil": r = scrProfile(); break;
+      case "kisi": r = scrKisi(parts[1], params); break;
       case "adres": r = scrAddr(params); break;
       case "hakkinda": case "gizlilik": case "kosullar": r = scrInfo(parts[0]); break;
       default: r = scrNotFound();
@@ -2379,7 +2444,7 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-big],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-big],[data-kk],[data-kz],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -2416,6 +2481,25 @@
     }
     if (d.clearLikes !== undefined) { findsRaw(); const ok = new Set(FINDS.map(x => x.u)); likes = new Set([...likes].filter(u => ok.has(u))); save("ir-like", [...likes]); soft(); return; }
     if (d.deck) { deckDo(d.deck); return; }
+    // --- Beden profili düzenleme
+    if (d.kk) { if (TASLAK) { TASLAK.k = d.kk; if (d.kk === "cocuk") TASLAK.g = []; else TASLAK.c = []; } soft(); return; }
+    if (d.kz) { if (TASLAK) { const g = d.kz.slice(0, 1), a2 = TASLAK[g] || (TASLAK[g] = []); const i = a2.indexOf(d.kz); if (i < 0) a2.push(d.kz); else a2.splice(i, 1); } soft(); return; }
+    if (d.kisiKaydet) {
+      if (!TASLAK) return;
+      const ad = (document.getElementById("kisi-ad") || {}).value || "";
+      TASLAK.ad = String(ad).trim().slice(0, 24);
+      if (!TASLAK.ad) { toast("Profile bir ad ver"); const el = document.getElementById("kisi-ad"); if (el) el.focus(); return; }
+      const v = kisiBul(TASLAK.id);
+      if (v) Object.assign(v, TASLAK); else KISILER.push(JSON.parse(JSON.stringify(TASLAK)));
+      kisiKaydet(); const kaydedilen = TASLAK; TASLAK = null;
+      toast(kaydedilen.ad + " kaydedildi");
+      go(findsLink({ k: kaydedilen.k, b: kisiBedenler(kaydedilen) }));
+      return;
+    }
+    if (d.kisiSil) {
+      KISILER = KISILER.filter(k => k.id !== d.kisiSil); kisiKaydet(); TASLAK = null;
+      toast("Profil silindi"); go("#/profil"); return;
+    }
     if (d.deckReset !== undefined) { swiped = new Set(); save("ir-swiped", []); render({ scroll: 0 }); return; }
     // Galeri fotoğrafına ya da büyüteç düğmesine dokunuş: tam ekran görüntüleyici (o an görünen fotoğraftan başlar)
     if (d.big !== undefined) {
@@ -2534,7 +2618,12 @@
     if (t.matches("[data-gender-select]")) { gender = t.value; save("ir-gender", gender); soft(); }
     if (t.matches("[data-fsort]")) { go(findsLink(fNorm(parse(routeNow()).params), { s: t.value, n: 0 })); return; }
     // Kimin için: seçim değişince yaş ve beden süzgeçleri sıfırlanır (çocuk bedeni kadın listesinde anlamsızdır)
-    if (t.matches("[data-fwho]")) { go(findsLink(fNorm(parse(routeNow()).params), { k: t.value, y: [], b: [], n: 0 })); return; }
+    if (t.matches("[data-fwho]")) {
+      if (t.value === "yeni") { TASLAK = null; go("#/kisi/yeni"); return; }
+      const kisi = t.value.slice(0, 2) === "p:" ? kisiBul(t.value.slice(2)) : null;
+      if (kisi) { go(findsLink(fNorm(parse(routeNow()).params), { k: kisi.k, y: [], b: kisiBedenler(kisi), n: 0 })); return; }
+      go(findsLink(fNorm(parse(routeNow()).params), { k: t.value, y: [], b: [], n: 0 })); return;
+    }
     if (t.matches("[data-ksort]")) { const P = parse(routeNow()).params; go("#/marka/" + t.dataset.k + "?tum=1&u=" + encodeURIComponent(P.u || "") + "&ks=" + t.value); return; }
     if (t.matches("[data-sort-select]")) {
       const { params } = parse(routeNow()); params.s = t.value;
