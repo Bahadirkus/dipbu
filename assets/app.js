@@ -716,6 +716,13 @@
      görünümde (WKWebView) bağlantı içindeki yan kaydırıcı parmağa yanıt vermiyordu. Yatay hareket
      anlaşıldığı anda kaydırma elle yapılır, dikey hareketse sayfaya bırakılır. */
   function galeriDokunus(gal, a) {
+    if (!NATIVE) {                              // web: tarayıcının kendi yan kaydırması kullanılır (hızlı yol bozulmasın)
+      let bx = 0, bk = false;
+      gal.addEventListener("touchstart", e => { bx = e.touches[0].clientX; bk = false; }, { passive: true });
+      gal.addEventListener("touchmove", e => { if (Math.abs(e.touches[0].clientX - bx) > 8) bk = true; }, { passive: true });
+      if (a) a.addEventListener("click", e => { if (bk) { e.preventDefault(); e.stopPropagation(); bk = false; } }, true);
+      return;
+    }
     let x0 = 0, y0 = 0, s0 = 0, yon = 0, kaydi = false;   // yon: 0 belirsiz, 1 yatay, 2 dikey
     let sx = 0, st = 0, hiz = 0;                         // son hareketin hızı (px/ms)
     gal.addEventListener("touchstart", e => {
@@ -2559,7 +2566,9 @@
   const yol = h => String(h).split("?")[0];
   /* Bir önceki sayfanın çizilmiş hâli: geri hareketinde arkada anında göstermek için. En fazla 3 sayfa. */
   const ONBELLEK = {};
+  const GERI_HAREKETI = NATIVE || /[?&]kaydirma=1/.test(location.search);
   function onbellekAl(h) {
+    if (!GERI_HAREKETI) return;                 // webde gerek yok: tarayıcının kendi geri hareketi var
     const app = document.getElementById("app"); if (!app || !h) return;
     ONBELLEK[h] = { html: app.innerHTML, y: window.scrollY };
     const k = Object.keys(ONBELLEK); if (k.length > 3) delete ONBELLEK[k[0]];
@@ -2644,7 +2653,7 @@
      gelmesinin sebebi, arkadaki sayfanın ancak parmak kalkınca yeniden çizilmesiydi. */
   (function () {
     /* kaydirma=1 adres eki: aynı hareketi tarayıcıda deneyebilmek için (sitede görünür bir etkisi yok) */
-    if (!NATIVE && !/[?&]kaydirma=1/.test(location.search)) return;
+    if (!GERI_HAREKETI) return;
     let x0 = -1, y0 = 0, izle = false, cekiyor = false, arka = null, app = null, en = 1;
     const perde = () => {
       const onc = stack[stack.length - 2]; const c = onc && ONBELLEK[onc]; if (!c) return null;
@@ -3032,9 +3041,17 @@
     let im = null, kap = null, d0 = 0, o0 = null, m0 = null, k = 1;
     const uzaklik = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const orta = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+    function hareket(e) {
+      if (!im || e.touches.length !== 2) return;
+      e.preventDefault();                                    // sayfanın kendi yakınlaştırması/kaydırması devreye girmesin
+      k = Math.min(EN_COK, Math.max(1, uzaklik(e.touches) / d0));
+      const m = orta(e.touches);
+      im.style.transform = "translate(" + (m.x - m0.x) + "px," + (m.y - m0.y) + "px) scale(" + k + ")";
+    }
     function bitir() {
       if (!im) return;
       const g = im, c = kap; im = null; kap = null;
+      if (c) c.removeEventListener("touchmove", hareket, { passive: false });
       g.style.transition = "transform .18s ease-out"; g.style.transform = "";
       setTimeout(() => { g.style.transition = ""; g.style.zIndex = ""; if (c) c.style.overflowY = ""; }, 200);
     }
@@ -3046,15 +3063,9 @@
       const r = im.getBoundingClientRect();
       o0 = { x: ((m0.x - r.left) / r.width) * 100, y: ((m0.y - r.top) / r.height) * 100 };
       im.style.transition = ""; im.style.transformOrigin = o0.x + "% " + o0.y + "%"; im.style.zIndex = "3";
-      if (kap) kap.style.overflowY = "hidden";
+      if (kap) { kap.style.overflowY = "hidden"; kap.addEventListener("touchmove", hareket, { passive: false }); }
     }, { passive: true });
-    document.addEventListener("touchmove", e => {
-      if (!im || e.touches.length !== 2) return;
-      e.preventDefault();                                    // sayfanın kendi yakınlaştırması/kaydırması devreye girmesin
-      k = Math.min(EN_COK, Math.max(1, uzaklik(e.touches) / d0));
-      const m = orta(e.touches);
-      im.style.transform = "translate(" + (m.x - m0.x) + "px," + (m.y - m0.y) + "px) scale(" + k + ")";
-    }, { passive: false });
+
     document.addEventListener("touchend", e => { if (im && e.touches.length < 2) bitir(); }, { passive: true });
     document.addEventListener("touchcancel", bitir, { passive: true });
     /* iOS Safari'nin kendi sayfa yakınlaştırması fotoğrafın üstünde devreye girmesin */
