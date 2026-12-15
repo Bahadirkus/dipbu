@@ -276,7 +276,7 @@ window.DIPBU_DRV = function (CFG) {
     var cand = [];
     if (l.length) cand.push(l[0].href);
     if (CFG.cart) cand.push(new URL(CFG.cart, location.origin).href);
-    ["/sepet", "/cart", "/basket"].forEach(function (p) { cand.push(location.origin + p); });
+    ["/sepet", "/cart", "/basket", "/sepetim", "/checkout/cart/", "/baskets/basket/"].forEach(function (p) { if (cand.indexOf(location.origin + p) < 0) cand.push(location.origin + p); });
     return cand[Math.min(S.cnav, cand.length - 1)];
   }
   function payReady() {
@@ -290,6 +290,13 @@ window.DIPBU_DRV = function (CFG) {
     l.forEach(function (b) { var t = txt(b); if (!hit && t && t.length < 60 && !NEVER.test(t) && rx.test(t) && b.id !== "dipbu-serit") hit = b; });
     return hit;
   }
+  // Sepet sayfasında ödeme adımına götüren düğme; "Satın Al" yalnızca ödeme adresine giden bir bağlantıysa kabul edilir
+  function toPayBtn() {
+    return findBtn(document, TOPAY) || [].slice.call(document.querySelectorAll("a[href]")).filter(function (x) {
+      if (!vis(x) || x.closest("header,footer,nav")) return false;
+      try { var u = new URL(x.href); return u.host === location.host && /^(satin al|siparisi tamamla|odeme|alisverisi tamamla)$/.test(txt(x)) && /order|checkout|odeme|siparis|payment|login|giris|uyelik|address|adres/.test(u.pathname.toLowerCase()); } catch (e) { return false; }
+    })[0] || null;
+  }
   function report(final) {
     var its = CFG.items.map(function (it, i) { var s = S.it[i]; return { u: pathOf(it.u), sz: it.sz || "", ok: s.st === "var" || s.st === "ok", sure: s.st === "var", err: s.st === "err" ? s.err : s.st === "ok?" ? "Eklendiği doğrulanamadı; mağazanın sepetine bak" : "" }; });
     var ok = its.filter(function (x) { return x.ok; }).length, bad = CFG.items.filter(function (it, i) { return S.it[i].st === "err" || S.it[i].st === "ok?"; });
@@ -298,8 +305,9 @@ window.DIPBU_DRV = function (CFG) {
     return ok;
   }
   async function stepCart() {
-    if (!CART_RX.test(here())) {
-      if (S.cnav >= 4) { S.step = "done"; save(); report(true); post("stuck"); post("manual"); return "end"; }
+    var lost = /sayfa bulunamad|404|aradiginiz sayfa/.test(fold(document.title + " " + ((document.querySelector("h1") || {}).textContent || "")));
+    if (!CART_RX.test(here()) || lost) {
+      if (S.cnav >= 7) { S.step = "done"; save(); report(true); post("stuck"); post("manual"); return "end"; }
       var u = cartUrl(); S.cnav++; save(); post("tocart"); note("sepete gidiliyor " + u);
       if (CFG.hold) { window.__dipbuNext = u; return "end"; }
       location.assign(u); return "nav";
@@ -321,10 +329,7 @@ window.DIPBU_DRV = function (CFG) {
     if (CFG.dry === "cart") { S.step = "done"; save(); return "end"; }
     for (var k = 0; k < 14; k++) {
       if (payReady()) break;
-      var b = findBtn(document, TOPAY) || [].slice.call(document.querySelectorAll("a[href]")).filter(function (x) {
-        if (!vis(x) || x.closest("header,footer,nav")) return false;
-        try { var u = new URL(x.href); return u.host === location.host && /^(satin al|siparisi tamamla|odeme|alisverisi tamamla)$/.test(txt(x)) && /order|checkout|odeme|siparis|payment|login|giris|uyelik|address|adres/.test(u.pathname.toLowerCase()); } catch (e) { return false; }
-      })[0];
+      var b = toPayBtn();
       if (b) {
         S.step = "pay"; save(); note("odemeye gec: " + txt(b) + " [" + b.tagName + "]");
         (b.querySelector(".pz-button__text") || b).click(); await sleep(2500); return "";
@@ -471,7 +476,7 @@ window.DIPBU_DRV = function (CFG) {
       consents(document);
       var req = [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return vis(el) && kindOf(el) && !/^(pk|baslik|mahalleyazi)$/.test(kindOf(el)); });
       var ready = !wait && req.every(function (el) { return !!el.value; });
-      if (ready && !acted) { var go = findBtn(document, GO) || (CART_RX.test(here()) ? findBtn(document, TOPAY) : null); if (go && press(go, "go" + txt(go) + Math.floor(n / 6))) acted = true; }
+      if (ready && !acted) { var go = findBtn(document, GO) || (CART_RX.test(here()) ? toPayBtn() : null); if (go && press(go, "go" + txt(go) + Math.floor(n / 6))) acted = true; }
       idle = acted ? 0 : idle + 1;
       if (idle === 22) { say("stuck"); say("manual"); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); else banner("Buradan sonrasını otomatik ilerletemedik. Ürünlerin sepette; kalan adımı sen tamamlayabilirsin."); note("takildi: " + here()); }
     }
