@@ -110,26 +110,32 @@ async function readStore(cfg) {
     if (o.dusGun >= 0 && o.onceki > 0) { r.dd = o.dusGun; r.onc = o.onceki; }
   }
   const magPct = r => r.old > r.now ? 1 - r.now / r.old : 0;
-  const gercekPct = r => r.r30 > 0 ? (r.r30 > r.now ? 1 - r.now / r.r30 : 0) : null;
-  const secilir = r => {
-    const g = gercekPct(r);
-    if (g !== null) return g >= 0.15 || (r.dip >= r.now && g > 0);   // kendi ölçümümüzde gerçek düşüş
-    return magPct(r) >= 0.3;                                         // geçmiş birikmemişse mağazanın yazdığı indirim
-  };
+  /* Dipbu onayı: fiyatın düştüğünü KENDİ ölçümümüzde gördük. Miktarı önemli değil — 1 TL de olsa gerçek düşüştür
+     ve listeye girer; büyüklüğü puanlamaya (sıralamaya) bırakılır. Ölçümümüz yoksa mağazanın kendi indirimi
+     aday olarak alınır, ama o ürün "Dipbu onaylı" sayılmaz. */
+  /* Ölçülmüş düşüş: ya fiyat bizim ölçtüğümüz son 30 günün en düşüğünün altında, ya da düşüşü son 30 gün içinde
+     kendi kaydımızda gördük ve fiyat o günden beri yükselmedi (3 gün önce düşüp sabit duran ürün de indirimlidir). */
+  const olculen = r => (r.r30 > 0 && r.now < r.r30) || (r.onc > r.now && r.dd >= 0 && r.dd <= 30);
+  const olcumVar = r => r.r30 > 0 || r.onc > 0;
+  const secilir = r => olcumVar(r) ? olculen(r) : magPct(r) >= 0.3;
   const puan = r => {
-    const g = gercekPct(r), p = g === null ? magPct(r) : g;
+    /* Kıyas fiyatı = savunabildiğimiz en yüksek referans: önce düşüşten önceki kendi ölçümümüz (onc),
+       sonra son 30 günün en düşüğü (r30), en son mağazanın yazdığı eski fiyat. */
+    const ref = r.onc > r.now ? r.onc : r.r30 > r.now ? r.r30 : r.old;
+    const p = ref > r.now ? 1 - r.now / ref : 0;
     let s = 50 * Math.min(p, 0.7) / 0.7;                             // gerçek düşüşün derinliği
     if (r.dip >= r.now) s += 12; else if (r.dip > 0 && r.now <= r.dip * 1.02) s += 6;   // gördüğümüz en düşük fiyat
     if (r.sbt >= 0 && r.sbt <= 3 && r.tk >= 3) s += 12;              // fiyat yeni düştü
-    s += 10 * Math.min(1, Math.log10(1 + Math.max(0, (r.r30 || r.old) - r.now)) / Math.log10(5001));   // TL olarak tasarruf
+    s += 10 * Math.min(1, Math.log10(1 + Math.max(0, (ref < Infinity ? ref : r.old) - r.now)) / Math.log10(5001));   // TL olarak tasarruf
     s += 6 * Math.min(1, (r.sz || []).length / 5);                   // stokta beden çeşidi
     s += r.tk >= 30 ? 10 : r.tk >= 14 ? 6 : r.tk >= 7 ? 3 : 0;       // ölçüm ne kadar uzunsa o kadar güvenilir
+    if (olculen(r)) s += 20;                                         // düşüşü kendi ölçümümüzde gördük: Dipbu onaylı listenin önünde
     if (r.zam) s -= 15;                                              // son 30 günde zam gördük
     if (r.sbt >= 45) s -= 8;                                         // aylardır aynı fiyat: indirim değil
     return Math.max(0, Math.round(s));
   };
   const perCat = {}, out = [];
-  rows.forEach(r => { r.pz = puan(r); const g = gercekPct(r); if (g === null) sayac.yeni++; else if (g > 0) sayac.gercek++; else sayac.sahte++; });
+  rows.forEach(r => { r.pz = puan(r); if (!olcumVar(r)) sayac.yeni++; else if (olculen(r)) sayac.gercek++; else sayac.sahte++; });
   rows.filter(secilir).sort((a, z) => z.pz - a.pz).forEach(r => { if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) out.push(r); });
   /* Katalog: mağazanın stoktaki bütün ürünleri. Dipbu listesi yalnızca dip fiyatları gösterir;
      kategori ve mağaza sayfalarında kullanıcı mağazanın tüm ürünlerini görebilsin, sepette eşiğe ulaşmak için

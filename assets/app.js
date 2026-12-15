@@ -443,17 +443,19 @@
         const o = Object.assign({}, x); o.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now;
         /* Kıyas fiyatı: mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Dipbu her ürünün fiyatını günde iki kez kendi ölçer;
            ölçüm varsa indirim, son 30 günde uygulanan en düşük fiyata göre hesaplanır (Fiyat Etiketi Yönetmeliği'nin ölçütü). */
-        o.ref = x.r30 > 0 ? Math.min(x.r30, x.old) : x.old;
-        o.pct = Math.round((1 - o.eff / o.ref) * 100);
-        o.ger = x.r30 > 0 && x.tk >= 2 && o.eff < x.r30;          // ölçümle doğrulanmış düşüş (kendi kaydımızda fiyat düştü)
+        o.ref = x.onc > o.eff ? x.onc : x.r30 > o.eff ? x.r30 : x.old;
+        o.pct = o.ref > o.eff ? Math.round((1 - o.eff / o.ref) * 100) : 0;
+        /* Dipbu onayı: fiyatın düştüğünü kendi ölçümümüzde gördük — ister son 30 günün en düşüğünün altına insin,
+           ister gün içinde düşsün. Miktarı önemli değil: 1 TL de olsa gerçek düşüştür. Büyüklüğü yüzdede yazar. */
+        o.ger = (x.r30 > 0 && o.eff < x.r30) || (x.onc > o.eff && x.dd >= 0 && x.dd <= 30);
         o.dipmi = x.dip > 0 && x.tk >= 14 && o.eff <= x.dip;      // ölçtüğümüz en düşük fiyat
         if (o.sz) { const gr = szGroup(o); o.szt = o.sz.map(v => gr + ":" + v); }
         o.id = pidOf(x.u);
         if (!IMG_OK[x.s]) delete o.img;   // görsel izni olmayan mağazanın fotoğrafı gösterilmez
         return o;
       })
-      // Ölçümümüzde son 30 günde bu fiyattan ucuz görülmüşse ortada indirim yoktur: listeden çıkar
-      .filter(o => !(o.r30 > 0 && o.tk >= 7 && o.eff >= o.r30))
+      // Ölçümümüzde son 30 günde bu fiyattan ucuz görülmüşse ve düşüş de görmediysek ortada indirim yoktur: listeden çıkar
+      .filter(o => o.ger || !(o.r30 > 0 && o.tk >= 7 && o.eff >= o.r30))
       .sort((a, b) => (b.pz || 0) - (a.pz || 0) || b.pct - a.pct || a.eff - b.eff);
     FBYID = {}; FINDS.forEach(x => { FBYID[x.id] = x; });
     return FINDS;
@@ -596,7 +598,18 @@
   function takipKutu(x) {
     if (!(x.tk >= 0)) return "";
     const r = [];
-    if (x.tk < 7) r.push("<li>Bu ürünün fiyatını " + (x.tk < 1 ? "bugün ölçmeye başladık" : x.tk + " gündür ölçüyoruz") + "; indirim bilgisi şimdilik mağazanın yazdığı eski fiyata dayanıyor.</li>");
+    // Onayın ne olduğu ürün sayfasında birebir yazar: neyi, neye göre, ne zaman ölçtük
+    if (x.ger) {
+      const once = x.onc > x.eff ? x.onc : x.r30;
+      r.push("<li><b>Dipbu onaylı:</b> fiyatın düştüğünü kendi ölçümümüzde gördük" +
+        (once > x.eff ? " — " + tlx(once) + " iken " + tlx(x.eff) + " oldu" : "") +
+        (x.dd === 0 ? " (bugün)" : x.dd > 0 ? " (" + x.dd + " gün önce)" : "") + ". Düşüşün büyüklüğü ne olursa olsun gerçek olduğunu doğruladık.</li>");
+    } else if (x.old > x.eff) {
+      r.push("<li>Bu üründe <b>mağazanın kendi indirimi</b> yazılı; fiyat düşüşünü biz henüz ölçmedik. Ölçüm biriktikçe burada yazacağız.</li>");
+    }
+    // Onaylı üründe indirim bizim ölçümümüze dayanır; mağazanın eski fiyatına dayandığını yazmak yanlış olur
+    if (x.ger) r.push("<li>Fiyatı " + (x.tk < 1 ? "bugün ölçmeye başladık; düşüşü iki ölçümümüz arasında gördük" : "<b>" + x.tk + " gündür</b> günde iki kez ölçüyoruz") + ".</li>");
+    else if (x.tk < 7) r.push("<li>Bu ürünün fiyatını " + (x.tk < 1 ? "bugün ölçmeye başladık" : x.tk + " gündür ölçüyoruz") + "; indirim bilgisi şimdilik mağazanın yazdığı eski fiyata dayanıyor.</li>");
     else r.push("<li>Fiyatı <b>" + x.tk + " gündür</b> günde iki kez ölçüyoruz.</li>");
     if (x.r30 > 0) r.push("<li>" + (x.tk >= 30 ? "Son 30 günün en düşük fiyatı" : "Ölçtüğümüz " + x.tk + " günün en düşük fiyatı") + ": <b>" + tlx(x.r30) + "</b></li>");
     if (x.dip > 0) r.push("<li>Ölçtüğümüz en düşük fiyat: <b>" + tlx(x.dip) + "</b>" + (x.dipmi ? " — şu an o fiyatta" : "") + "</li>");
@@ -608,7 +621,7 @@
   function findCard(x, selSize) {   // görsel mağazanın kendi sunucusundan yüklenir; yüklenemezse mağaza logosu kalır
     return '<a class="pcard" ' + findAttrs(x) + '><span class="pimg">' + logoOpen(x.s, " lg") + "</span>" +
       (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + (x.dipmi ? '<span class="pver dip">Dip fiyat</span>' : x.dd >= 0 && x.dd <= 3 ? '<span class="pver yeni">' + (x.dd === 0 ? "Bugün düştü" : "Yeni düştü") + "</span>" : x.ger ? '<span class="pver">Düşüş doğrulandı</span>' : "") + (x.q ? '<span class="plow">Son ' + x.q + " adet</span>" : "") +
+      (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + (x.dipmi ? '<span class="pver dip">Dip fiyat</span>' : x.ger ? '<span class="pver onay">' + I.check + "Dipbu onaylı</span>" : x.dd >= 0 && x.dd <= 3 ? '<span class="pver yeni">' + (x.dd === 0 ? "Bugün düştü" : "Yeni düştü") + "</span>" : "") + (x.q ? '<span class="plow">Son ' + x.q + " adet</span>" : "") +
       '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + '</button></span><span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
         ? '<span class="p-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
@@ -777,7 +790,7 @@
       (FCTX.cat ? "" : sec("Kategori", "", Object.keys(cU).sort((a, b) => cU[b] - cU[a]).map(k => opt("u", k, PMAP[k].name, cU[k], F.u.includes(k))).join(""))) +
       (gosterG ? sec("Beden", "birden çok seçebilirsin", sizes("g")) : "") + (gosterA ? sec("Ayakkabı numarası", "", sizes("a")) : "") + (gosterC ? sec("Çocuk bedeni", "", sizes("c")) : "") +
       sec("İndirim", "", F_DISC.map(v => opt("i", v, "%" + v + " ve üzeri", lI.filter(x => x.pct >= v).length, F.i === v)).join("") +
-        opt("d", 1, "Fiyat düşüşü ölçümle doğrulanmış", fApply(F, "d").filter(x => x.ger).length, !!F.d)) +
+        opt("d", 1, "Yalnızca Dipbu onaylı", fApply(F, "d").filter(x => x.ger).length, !!F.d)) +
       sec("Fiyat", "", F_PRICE.map(v => opt("f", v, tl(v) + " ve altı", lF.filter(x => x.eff <= v).length, F.f === v)).join("")) +
       sec("Marka", "", markalar);
   }
@@ -818,7 +831,7 @@
     const drop = (k, v) => findsLink(F, { [k]: Array.isArray(F[k]) ? F[k].filter(x => x !== v) : 0, n: 0 });
     const act = (F.k === "cocuk" ? F.y.map(v => [AGES.find(a => a[0] === v)[1], drop("y", v)]) : [])
       .concat(F.b.map(v => [szLabel(v), drop("b", v)]), F.m.map(v => [v, drop("m", v)]),
-        F.i ? [["%" + F.i + " ve üzeri", drop("i")]] : [], F.f ? [[tl(F.f) + " ve altı", drop("f")]] : [], F.d ? [["Doğrulanmış düşüş", findsLink(F, { d: 0, n: 0 })]] : []);
+        F.i ? [["%" + F.i + " ve üzeri", drop("i")]] : [], F.f ? [[tl(F.f) + " ve altı", drop("f")]] : [], F.d ? [["Dipbu onaylı", findsLink(F, { d: 0, n: 0 })]] : []);
     const seenAt = window.PRODUCTS_SEEN_AT ? fDay(parseDay(window.PRODUCTS_SEEN_AT.slice(0, 10))) + " " + window.PRODUCTS_SEEN_AT.slice(11, 16) : (window.PRODUCTS_UPDATED ? fLong(parseDay(window.PRODUCTS_UPDATED)) : "");
     const html =
       '<div class="fbar"><button class="fbtn' + (nF ? " on" : "") + '" data-fopen aria-haspopup="dialog">' + I_FILTER + "Filtrele" + (nF ? ' <b>' + nF + "</b>" : "") + "</button>" +
@@ -827,6 +840,10 @@
           const mine = tasteSizes().filter(t => fApply(F, "b").some(x => (x.szt || []).includes(t))); if (!mine.length) return "";
           const on = mine.every(t => F.b.includes(t));
           return '<a class="chip' + (on ? " on" : "") + '" href="' + findsLink(F, { b: on ? F.b.filter(t => !mine.includes(t)) : [...new Set(F.b.concat(mine))], n: 0 }) + '">Bedenim: ' + esc(mine.map(t => t.slice(2)).join(", ")) + "</a>";
+        })() +
+        (function () {   // Dipbu onaylı: düşüşü kendi ölçümümüzde gördüklerimiz
+          const n = fApply(F, "d").filter(x => x.ger).length;
+          return n || F.d ? '<a class="chip' + (F.d ? " on" : "") + '" href="' + findsLink(F, { d: F.d ? 0 : 1, n: 0 }) + '">Dipbu onaylı <span class="n">' + n.toLocaleString("tr-TR") + "</span></a>" : "";
         })() +
         (function () {   // ne zaman düştü: kendi ölçümümüzden
           const zl = fApply(F, "z"), nH = zl.filter(x => x.dd >= 0 && x.dd <= 7).length, nA = zl.filter(x => x.dd >= 0 && x.dd <= 30).length, nD = zl.filter(x => x.dipmi).length;
@@ -1447,7 +1464,7 @@
     const sonB = seenP.map(u => byU[u]).filter(Boolean).slice(0, 10);
     const sonRail = sonB.length >= 3 && !params.q && !Object.keys(params).some(k => ["u", "b", "m", "i", "f", "d", "z"].includes(k)) ? '<section class="section seenrail">' + secHead("Son baktıkların", "", "", "") + '<div class="rail">' + sonB.map(y => findCard(y)).join("") + "</div></section>" : "";
     return { tab: "dipbu", html: head + favNot +
-      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın dip fiyatlı " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede. Fiyatları günde iki kez ölçüyoruz.</p></div>" + teaser + sepRail + sonRail + L.html + footerLinks(),
+      '<div class="hello dip"><h2>Dipbu\'da buldum</h2><p>' + L.v.stores + " mağazanın dip fiyatlı " + L.v.total.toLocaleString("tr-TR") + " ürünü tek listede. Fiyatları günde iki kez ölçüyoruz; düşüşü kendi kaydımızda gördüğümüz ürünlere <b>Dipbu onaylı</b> diyoruz. Onay, indirimin büyük olduğunu değil gerçek olduğunu söyler.</p></div>" + teaser + sepRail + sonRail + L.html + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
   }
 
