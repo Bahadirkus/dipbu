@@ -159,7 +159,9 @@ function hEkle(H, store, prices, day) {
   for (const [u, price] of Object.entries(prices)) {
     if (!(price > 0)) continue;
     const a = P[u] = P[u] || [];
-    if (!a.length || a[a.length - 1][1] !== price) { if (a.length && a[a.length - 1][0] === day) a.pop(); a.push([day, price]); yeni++; }
+    // Fiyat her değiştiğinde yeni kayıt eklenir — aynı gün içinde bile. (Önceden aynı günün kaydı silinip üzerine
+    // yazılıyordu; günde iki kez okuduğumuz için gün içinde düşen fiyatın ÖNCEKİ değeri kayboluyordu.)
+    if (!a.length || a[a.length - 1][1] !== price) { a.push([day, price]); yeni++; }
     S[u] = day;
   }
   return yeni;
@@ -223,7 +225,12 @@ function hYaz(file, H, day) {
   report.okStores = report.stores.filter(s => s.ok).length;
   hYaz(HF, H, gun);
   fs.writeFileSync(process.env.DUSEN_FILE || path.join(os.tmpdir(), "dipbu-dusenler.json"), JSON.stringify({ at: report.at, d: DUSENLER }));
-  console.log("fiyatı düşen: " + DUSENLER.length + " ürün");
+  console.log("fiyatı düşen: " + DUSENLER.length + " ürün" +
+    (DUSENLER.length ? "\n" + DUSENLER.slice().sort((x, y) => (y.once - y.simdi) / y.once - (x.once - x.simdi) / x.once).slice(0, 25)
+      .map(d => "  " + d.s + " · " + d.n.slice(0, 48) + ": " + d.once + " → " + d.simdi + " TL (%" + Math.round((1 - d.simdi / d.once) * 100) + ")").join("\n") : ""));
+  report.dusen = DUSENLER.length;
+  report.dusenler = DUSENLER.slice().sort((x, y) => (y.once - y.simdi) / y.once - (x.once - x.simdi) / x.once).slice(0, 50)
+    .map(d => ({ s: d.s, n: d.n.slice(0, 60), u: d.u, once: d.once, simdi: d.simdi }));
   fs.writeFileSync(path.join(__dirname, "last-run.json"), JSON.stringify(report, null, 1));
   if (!report.okStores) { console.error("Hiçbir feed okunamadı; dosyalar değiştirilmedi."); process.exit(1); }
   console.log(execFileSync("node", [path.join(ROOT, "tools", "build-products.js"), raw], { encoding: "utf8" }));
