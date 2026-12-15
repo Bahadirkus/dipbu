@@ -36,5 +36,9 @@ function renkAdMaske(ad) {
   RENKLER.forEach((r, i) => { if (r[4] && r[4].test(t)) m |= 1 << i; });
   return m;
 }
-const renkBul = (ham, ad) => renkMaske(ham) || renkAdMaske(ad);
+/* Ürünün rengi = KARTTA GÖSTERİLEN seçeneğin rengi. Bir model birkaç renkte satılıyor olabilir, ama kartın adı,
+   fotoğrafı ve bağlantısı tek bir seçeneğe aittir; "Siyah" süzgecinde adı "Açık Kahverengi…" olan kartın çıkması
+   (modelin siyahı da var diye) yanlış görünür. Bu yüzden önce ürünün adındaki renge bakılır (gösterilen seçenek odur),
+   ad renk söylemiyorsa feed'in İLK renk değeri alınır (run.js gösterilen seçeneğin rengini başa yazar). */
+const renkBul = (ham, ad) => renkAdMaske(ad) || renkMaske(String(ham || "").split("|")[0]);
 module.exports = { RENKLER, renkMaske, renkAdMaske, renkBul, PALET: RENKLER.map(r => [r[0], r[1], r[2]]) };

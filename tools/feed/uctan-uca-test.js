@@ -17,13 +17,13 @@ const pw = {}; new Function("window", fs.readFileSync(path.join(T, "data", "prod
 const dipSatir = ad => (pw.DEALS || []).find(x => x.s === "koton" && x.n === ad) || {};
 const T2 = [
   ["dip listesi: tişörtün rengi siyah (maske 1)", dipSatir("Kadın Pamuklu Tişört").rk === 1],
-  ["dip listesi: botun rengi kahverengi (maske 64), iki ayrı yazım tek renk", dipSatir("Kadın Deri Bot").rk === 64],
+  ["dip listesi: botun rengi kahverengi (maske 64)", dipSatir("Kadın Deri Bot").rk === 64],
   ["dip listesi: rengi bilinmeyen kazakta renk alanı yok", !("rk" in dipSatir("Kadın Yün Kazak")) && !!dipSatir("Kadın Yün Kazak").n],
   ["dip listesi: renk paleti yazılmış (14 renk)", Array.isArray(pw.RENKLER) && pw.RENKLER.length === 14 && pw.RENKLER[0][0] === "siyah"],
   ["hat 14 mağazayı da işledi", /14 mağaza/.test(cikti)],
   ["tişört: renk feed'den geliyor", satir("koton|tisort")[9] === "SİYAH"],
   ["tişört: stoktaki iki beden", JSON.stringify(satir("koton|tisort")[6]) === '["S","M"]'],
-  ["bot: stoktaki iki renk var, stokta olmayan renk yok", satir("koton|bot")[9] === "Kahverengi|Taba"],
+  ["bot: üç renkli modelde kartta gösterilen seçeneğin rengi yazılıyor (diğer renkler değil)", satir("koton|bot")[9] === "Kahverengi"],
   ["kazak: feed'de renk yoksa alan hiç yazılmıyor", satir("koton|triko").length === 9],
   ["gömlek: indirimsiz ürün katalogda, eski fiyat 0", satir("koton|gomlek")[1] === 900 && satir("koton|gomlek")[2] === 0],
   ["ürün adresi ortaklık bağlantısından çıkarılıyor", /^https:\/\/www\.koton\.com\/urun-1$/.test(((K["koton|tisort"] || {}).ub || "") + satir("koton|tisort")[3])]

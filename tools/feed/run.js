@@ -99,9 +99,10 @@ async function readStore(cfg) {
     const img = https(one(b, "image_link"));
     rows.push({ d: true, n, now, old, p, gr, u: g.u, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
       sza: [...new Set(g.v.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))],
-      /* Renk: feed'in kendi "color" alanı, stoktaki seçeneklerden (ham hâliyle; yorumlamayı dizin üretimi yapar).
+      /* Renk: feed'in kendi "color" alanı (ham hâliyle; yorumlamayı tools/renk.js yapar). Kartta adı, fotoğrafı ve
+         bağlantısı gösterilen seçeneğin (grubun ilk satırı) rengi yazılır — modelin diğer renkleri değil.
          Birçok mağazanın ürün adında renk yazmıyor (Koton, M&S, Columbia, Puma: %0–1), renk süzgeci bu alana dayanır. */
-      rk: [...new Set(inS.map(x => x.color).filter(Boolean))].slice(0, 6).join("|").slice(0, 90) });
+      rk: (one(b, "color") || (inS.find(x => x.color) || {}).color || "").slice(0, 60) });
   }
   /* ---- Gerçek indirim ölçümü
      Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den
