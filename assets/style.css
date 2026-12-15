@@ -598,10 +598,10 @@ body.sheet-open{overflow:hidden}
 .bigrail{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .bigrail::-webkit-scrollbar{display:none}
 .bigrail.locked{overflow-x:hidden;scroll-snap-type:none}
-.bigcell{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;overflow:auto;scrollbar-width:none}
+.bigcell{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;height:100%;min-height:0;min-width:0;overflow:auto;scrollbar-width:none}
 .bigcell::-webkit-scrollbar{display:none}
-.bigcell img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .18s ease;user-select:none}
-.bigcell.zoomed{place-items:start}
+.bigcell img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none}
+.bigcell.zoomed{display:block}
 .bigcell.zoomed img{max-width:none;max-height:none;width:250%;height:auto}
 .it-zoom{position:absolute;right:10px;bottom:10px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:#ffffffd9;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px #0000001f}
 .it-zoom svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}

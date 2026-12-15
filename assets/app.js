@@ -870,7 +870,6 @@
     const act = (F.k === "cocuk" ? F.y.map(v => [AGES.find(a => a[0] === v)[1], drop("y", v)]) : [])
       .concat(F.b.map(v => [szLabel(v), drop("b", v)]), F.m.map(v => [v, drop("m", v)]),
         F.i ? [["%" + F.i + " ve üzeri", drop("i")]] : [], F.f ? [[tl(F.f) + " ve altı", drop("f")]] : [], F.d ? [["Dipbu onaylı", findsLink(F, { d: 0, n: 0 })]] : []);
-    const seenAt = window.PRODUCTS_SEEN_AT ? fDay(parseDay(window.PRODUCTS_SEEN_AT.slice(0, 10))) + " " + window.PRODUCTS_SEEN_AT.slice(11, 16) : (window.PRODUCTS_UPDATED ? fLong(parseDay(window.PRODUCTS_UPDATED)) : "");
     const html =
       '<div class="fbar"><label class="chip-select who' + (F.k !== "all" ? " on" : "") + '"><span class="sr">Kimin için</span><select data-fwho>' +
         WHO.map(w => '<option value="' + w[0] + '"' + (F.k === w[0] ? " selected" : "") + ">" + (w[0] === "all" ? "Herkes" : w[1]) + "</option>").join("") + "</select></label>" +
@@ -903,7 +902,7 @@
           '<div class="pgrid">' + l.slice(0, shown).map(x => findCard(x, F.b)).join("") + "</div>" +
           (l.length > shown ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster (' + (l.length - shown).toLocaleString("tr-TR") + " ürün daha)</button></div>" : "") +
           qKopru +
-          '<p class="note">Fiyat ve beden bilgisi ' + seenAt + " tarihinde mağazanın kendi sitesinde görüldü. Stok hızlı değişir; son fiyat ve beden durumu mağazanın sayfasındadır. “Sepette” yazan tutar, mağazanın ürün sayfasında kendi hesaplayıp gösterdiği sepet fiyatıdır; üstündeki tutar sitedeki etiket fiyatıdır. Beden kutusu olmayan ürün tek ebattır ya da beden seçimi yoktur. Dipbu her ürünün fiyatını günde dört kez kendi ölçer; ölçüm biriktiğinde indirim oranı, mağazanın yazdığı eski fiyata göre değil, kendi ölçtüğümüz en düşük fiyata göre hesaplanır (30 günlük ölçüm birikince yönetmeliğin ölçütü olan “son 30 günün en düşük fiyatı” uygulanır). Son 30 günde aynı ya da daha ucuza satılmış ürün bu listeye girmez. Ölçümü yeni başlayan üründe mağazanın kendi indirim bilgisi kullanılır. Dipbu ürün satmaz.</p>"
+          '<p class="note">Fiyat ve stok mağazada değişebilir; geçerli olan mağazanın kendi sayfasıdır. Ürünü mağaza satar ve gönderir. <a href="#/hakkinda">İndirimi nasıl ölçüyoruz?</a></p>'
         : empty("", "Bu seçimlere uyan ürün yok", (F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + (qKopru ? "Dip fiyatlı ürünlerde bulunamadı; aşağıdan tüm ürünlere bakabilirsin." : "Bir süzgeci kaldır ya da aramayı değiştir."), findsLink({ k: F.k }), "Süzgeçleri temizle") + qKopru);
     return { html, total, stores: brandsOf(findsRaw().map(x => ({ brand: x.s }))).length, q: F.q };
   }
@@ -979,7 +978,7 @@
         "</div>" +
         '<a class="it-out" ' + storeAttrs(x) + ">Ürünü " + esc(b.name) + " sitesinde gör" + I.ext + "</a>" +
         '<button class="it-out it-share" data-item-share="' + x.id + '">' + I.share + "Paylaş</button>" +
-        '<p class="note it-note">Fiyat ve beden bilgisi yukarıdaki tarihte mağazanın kendi sitesinde görüldü; stok hızlı değişir. Ürünü mağaza satar ve gönderir, ödeme mağazanın sitesinde yapılır. Dipbu para almaz.</p>' +
+        '<p class="note it-note">Ürünü mağaza satar ve gönderir, ödeme mağazanın sitesinde yapılır. Fiyat ve stok mağazada değişebilir.</p>' +
       "</div></article>" +
       (simSepet.length ? '<section class="section" style="margin-top:28px">' + secHead("Sepetindeki mağazalarda benzerleri", "Aynı kargoda gelir", "", "") + '<div class="rail">' + simSepet.map(y => findCard(y)).join("") + "</div></section>" : "") +
       (sim.length ? '<section class="section" style="margin-top:28px">' + secHead("Benzer ürünler", PMAP[x.p].name + ", en yüksek indirim önce", "#/urun/" + x.p, "Tümü") + '<div class="rail">' + sim.map(y => findCard(y)).join("") + "</div></section>" : "") +
@@ -1765,7 +1764,7 @@
         '<span class="count">' + (katTam(k, kat) ? rows.length.toLocaleString("tr-TR") + " ürün" : toplam.toLocaleString("tr-TR") + " ürün") + "</span></div>" +
       (show.length ? '<div class="pgrid">' + show.map(x => findCard(x)).join("") + "</div>" : '<p class="count">Seçili filtrede ürün yok.</p>') +
       (rows.length > show.length || !katTam(k, kat) ? '<div class="more-wrap"><a class="btn block" href="' + bag({ n: n + 60 }) + '">Daha fazla göster</a></div>' : "") +
-      '<p class="note">Bu liste mağazanın stoktaki ürünleridir; indirimli olmayanlar da vardır. Fiyatlar ' + esc(seenText(k) || "son okumada") + ' alınmıştır. Dipbu sekmesinde yalnızca ölçümle doğrulanmış dip fiyatlar listelenir.</p>';
+      '<p class="note">Bu liste mağazanın stoktaki tüm ürünleridir; indirimli olmayanlar da vardır.</p>';
   }
   function scrBrand(k, params) {
     const b = BRANDS[k]; if (!b) return scrNotFound();
@@ -1777,8 +1776,8 @@
     return { tab: "magaza", html: appbarBack(b.name, "#/magazalar",
         '<button class="icon-btn' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="Favorilere ekle">' + I.star + "</button>") +
       '<div class="store-head">' + logoOpen(k, " lg") + '</span><div><div class="h-nm">' + esc(b.name) + '</div><div class="h-sub">' +
-        (L.v.total ? L.v.total.toLocaleString("tr-TR") + " dip fiyatlı ürün" + (seenText(k) ? ", son kontrol " + seenText(k) : "")
-          : tum ? (katTotal(k) ? katTotal(k).toLocaleString("tr-TR") + " ürün" + (seenText(k) ? ", son kontrol " + seenText(k) : "") : "")
+        (L.v.total ? L.v.total.toLocaleString("tr-TR") + " dip fiyatlı ürün"
+          : tum ? (katTotal(k) ? katTotal(k).toLocaleString("tr-TR") + " ürün" : "")
           : "Bu mağazada şu an doğrulanmış dip fiyat yok") + "</div></div></div>" +
       '<div class="seg" role="tablist" aria-label="' + esc(b.name) + '"><a class="seg-b' + (tum ? "" : " on") + '" role="tab" aria-selected="' + !tum + '" href="#/marka/' + k + '?tum=0">Dip fiyatlar</a>' +
         '<a class="seg-b' + (tum ? " on" : "") + '" role="tab" aria-selected="' + tum + '" href="#/marka/' + k + '?tum=1">Tüm ürünler' + (katTotal(k) ? ' <span class="n">' + katTotal(k).toLocaleString("tr-TR") + "</span>" : "") + "</a></div>" +
