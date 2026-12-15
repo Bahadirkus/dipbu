@@ -675,9 +675,9 @@
           if (!y) return;
           for (let i = 0; i < y[1]; i++) {
             const a = o.r[y[0] + i];
-            if (dkOK && a[5] != null && a[5] >= 0) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { dx.at = a[6] || 0; h.push(dx); continue; } }
+            if (dkOK && a[5] != null && a[5] >= 0) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { dx.at = a[6] || 0; if (!dx.rk && a[7]) dx.rk = a[7]; h.push(dx); continue; } }
             const gk = a[2] || "", g = gO[gk] || (gO[gk] = gk.split("").map(c => KATG[c]).filter(Boolean));
-            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, _k: s2, _p: part, _i: i, _n: ord };
+            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, rk: a[7] || 0, _k: s2, _p: part, _i: i, _n: ord };
             x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
             if (x.sz.length) { const gr = szGroup(x); x.szt = x.sz.map(v => gr + ":" + v); }
             h.push(x);
@@ -690,6 +690,10 @@
     } catch (e) { SUZ = false; return false; }
     return SUZ;
   }
+  /* Renk: ürünlerdeki rk alanı bir bit maskesidir (tools/renk.js; feed'in renk alanından, yoksa ürün adından).
+     Palet veriyle birlikte gelir (products.js → RENKLER, süzgeç dizini → KATSUZ.rk); sıra veride ne ise odur. */
+  const renkPalet = () => window.RENKLER || (window.KATSUZ && window.KATSUZ.rk) || [];
+  const renkMaske = l => { const P = renkPalet(); let m = 0; (l || []).forEach(v => { const i = P.findIndex(e => e[0] === v); if (i >= 0) m |= 1 << i; }); return m; };
   /* Alt tür (Saat, Kolye, Sneaker, Şort…): yalnızca tek kategori seçiliyken ve dizin hazırken kullanılır.
      Türü dizin belirler (ürün adında açıkça yazıyorsa); istemci tahmin yürütmez. */
   const altListe = F => (F.u.length === 1 && window.KATSUZ && (window.KATSUZ.t || {})[F.u[0]]) || null;
@@ -1018,7 +1022,7 @@
      yeni sıra "yenile" hareketinde ya da sonraki açılışta kurulur. */
   const RECO = new Map();
   function recoSakli(l, F) {
-    const k = [TOHUM, FCTX.base, FCTX.store || "", FCTX.cat || "", FCTX.br || "", FCTX.src ? "k" : "d", F.k, F.y, F.u, F.t, F.b, F.m, F.i, F.f, F.d, F.z, F.q, l.length].join("|");
+    const k = [TOHUM, FCTX.base, FCTX.store || "", FCTX.cat || "", FCTX.br || "", FCTX.src ? "k" : "d", F.k, F.y, F.u, F.t, F.b, F.m, F.r, F.i, F.f, F.d, F.z, F.q, l.length].join("|");
     const h = RECO.get(k);
     if (h && h.length === l.length) return h;
     const r = reco(l);
@@ -1113,13 +1117,13 @@
   }
   function fNorm(P) {
     const q = String(P.q || "").trim(), Q = qParse(q);   // aramada yazan cinsiyet seçili süzgecin önüne geçer; sıralama elle seçilmediyse aramadaki geçerlidir
-    return { k: Q.g || (WHO.some(w => w[0] === P.k) ? P.k : gender), y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: fList(P.b), m: fList(P.m),
+    return { k: Q.g || (WHO.some(w => w[0] === P.k) ? P.k : gender), y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: fList(P.b), m: fList(P.m), r: fList(P.r).filter(v => /^[a-z]{2,10}$/.test(v)),
       i: F_DISC.includes(+P.i) ? +P.i : 0, f: F_PRICE.includes(+P.f) ? +P.f : 0, d: P.d === "1" ? 1 : 0, z: ["h", "a", "d"].includes(P.z) ? P.z : "", s: (F_SORT.some(x => x[0] === P.s) && P.s) || Q.sort || "", q: q, n: parseInt(P.n, 10) || 0, t: /^[a-z0-9-]{1,24}$/.test(P.t || "") ? P.t : "" };
   }
   function findsLink(F, over) {
     const o = Object.assign({}, F, over), q = [], Q = qParse(o.q);
     if (o.k && o.k !== gender && !Q.g) q.push("k=" + o.k);   // aramadan çıkan cinsiyet ve sıralama adrese yazılmaz: arama değişince onlar da değişir
-    ["y", "u", "b", "m"].forEach(k => { if (k === "u" && FCTX.cat) return; const v = fList(o[k]); if (v.length) q.push(k + "=" + encodeURIComponent(v.join(FSEP))); });
+    ["y", "u", "b", "m", "r"].forEach(k => { if (k === "u" && FCTX.cat) return; const v = fList(o[k]); if (v.length) q.push(k + "=" + encodeURIComponent(v.join(FSEP))); });
     if (o.i) q.push("i=" + o.i); if (o.f) q.push("f=" + o.f); if (o.d) q.push("d=1"); if (o.z) q.push("z=" + o.z); if (o.s && o.s !== Q.sort) q.push("s=" + o.s);
     if (o.q) q.push("q=" + encodeURIComponent(o.q)); if (o.t && fList(o.u).length === 1) q.push("t=" + o.t); if (o.n) q.push("n=" + o.n);
     if (FCTX.keep) q.unshift(FCTX.keep);
@@ -1133,7 +1137,7 @@
     if (FCTX.dizin || FCTX.sheetDizin) {
       const src = FCTX.src();
       if (src === SUZ && Array.isArray(SUZ)) {
-        const key = [skip || "", F.k, F.y, F.q, F.u, F.t, F.b, F.m, F.i, F.f, F.d, F.z].join("|"), h = FMEMO.get(key);
+        const key = [skip || "", F.k, F.y, F.q, F.u, F.t, F.b, F.m, F.r, F.i, F.f, F.d, F.z].join("|"), h = FMEMO.get(key);
         if (h && h.src === SUZ) return h.l;
         const l2 = fApplyHam(F, skip, src);
         if (FMEMO.size > 24) FMEMO.clear();
@@ -1153,13 +1157,14 @@
     if (skip !== "t" && F.t && (FCTX.dizin || FCTX.sheetDizin)) { const kod = altKod(F); if (kod) l = l.filter(x => x.at === kod); }
     if (skip !== "b" && F.b.length) l = l.filter(x => (x.szt || []).some(t => F.b.includes(t)));   // seçili bedenlerden biri stokta olmalı; beden bilgisi olmayan ürün gösterilmez
     if (skip !== "m" && F.m.length) l = l.filter(x => F.m.includes(x.b));
+    if (skip !== "r" && F.r.length) { const mk = renkMaske(F.r); if (mk) l = l.filter(x => (x.rk || 0) & mk); }   // rengi bilinmeyen ürün renk süzgecinde görünmez
     if (skip !== "i" && F.i) l = l.filter(x => x.pct >= F.i);
     if (skip !== "f" && F.f) l = l.filter(x => x.eff <= F.f);
     if (skip !== "d" && F.d) l = l.filter(x => x.ger);
     if (skip !== "z" && F.z) l = l.filter(x => F.z === "d" ? x.dipmi : x.dd >= 0 && x.dd <= (F.z === "h" ? 7 : 30));
     return l;
   }
-  const fCount = F => (F.k === "cocuk" ? F.y.length : 0) + (FCTX.cat ? 0 : F.u.length) + F.b.length + F.m.length + (F.i ? 1 : 0) + (F.f ? 1 : 0) + (F.d ? 1 : 0);
+  const fCount = F => (F.k === "cocuk" ? F.y.length : 0) + (FCTX.cat ? 0 : F.u.length) + F.b.length + F.m.length + F.r.length + (F.i ? 1 : 0) + (F.f ? 1 : 0) + (F.d ? 1 : 0);
   const szLabel = t => { const g = t.slice(0, 1), v = t.slice(2); return g === "a" ? v + " numara" : /[a-zğüşöçı]/i.test(v) && v.length > 4 ? v : v + " beden"; };
   const I_FILTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></svg>';
   // Filtrele sayfasının gövdesi: her seçeneğin yanında, diğer seçimlerle birlikte kaç ürün kaldığı yazar
@@ -1202,6 +1207,12 @@
       (F.k === "cocuk" ? sec("Yaş", "", AGES.filter(a => cY[a[0]] || F.y.includes(a[0])).map(a => opt("y", a[0], a[1], cY[a[0]] || 0, F.y.includes(a[0]))).join("")) : "") +
       (FCTX.cat ? "" : sec("Kategori", "", Object.keys(cU).sort((a, b) => cU[b] - cU[a]).map(k => opt("u", k, PMAP[k].name, cU[k], F.u.includes(k))).join(""))) +
       (gosterG ? sec("Beden", "birden çok seçebilirsin", sizes("g")) : "") + (gosterA ? sec("Ayakkabı numarası", "", sizes("a")) : "") + (gosterC ? sec("Çocuk bedeni", "", sizes("c")) : "") +
+      (function () {   // Renk: yalnızca rengi bilinen ürün varsa gösterilir; sayılar diğer seçimlerle birlikte hesaplanır
+        const P = renkPalet(); if (!P.length) return "";
+        const cR = P.map(() => 0); fApply(F, "r").forEach(x => { const m2 = x.rk || 0; if (m2) for (let i = 0; i < P.length; i++) if (m2 & (1 << i)) cR[i]++; });
+        if (!cR.some(n => n > 0) && !F.r.length) return "";
+        return sec("Renk", "birden çok seçebilirsin", P.map((e, i) => cR[i] || F.r.includes(e[0]) ? '<button class="fo renk' + (F.r.includes(e[0]) ? " on" : "") + '" data-f="r" data-v="' + e[0] + '" aria-pressed="' + F.r.includes(e[0]) + '"' + (!cR[i] && !F.r.includes(e[0]) ? " disabled" : "") + '><i class="rd' + (e[2] ? "" : " cok") + '"' + (e[2] ? ' style="background:' + e[2] + '"' : "") + "></i>" + esc(e[1]) + ' <span class="n">' + cR[i] + "</span></button>" : "").join(""));
+      })() +
       sec("İndirim", "", F_DISC.map(v => opt("i", v, "%" + v + " ve üzeri", lI.filter(x => x.pct >= v).length, F.i === v)).join("") +
         opt("d", 1, "Yalnızca Dipbu onaylı", fApply(F, "d").filter(x => x.ger).length, !!F.d)) +
       sec("Fiyat", "", F_PRICE.map(v => opt("f", v, tl(v) + " ve altı", lF.filter(x => x.eff <= v).length, F.f === v)).join("")) +
@@ -1224,7 +1235,7 @@
   }
   function findsView(params) {
     const F = fNorm(params);
-    KFULL = !!(F.q || F.s || F.b.length || F.m.length || F.i || F.f || F.d || F.z || F.y.length);
+    KFULL = !!(F.q || F.s || F.b.length || F.m.length || F.r.length || F.i || F.f || F.d || F.z || F.y.length);
     /* Tüm ürünler listesi: süzgeç/arama/sıralama yokken yalnızca görünen sayfa kadarı indirilir ve sıra
        sabit kalır. Süzgeç varken katalogun tamamı gerekir, yoksa eksik liste yanıltır. */
     if (FCTX.katTum) {
@@ -1233,7 +1244,7 @@
          (3) metin araması var → ürün adları gerekir, katalog kademeli yüklenir.
          Cinsiyet ve kategori de süzgeçtir: sabit listede sayı dizinin toplamından yazıldığı için
          onlarla birlikte kullanılamaz (sayı yanlış çıkardı). */
-      const suz = !!(F.q || F.s || F.b.length || F.m.length || F.i || F.f || F.y.length || F.k !== "all" || F.u.length || F.t);
+      const suz = !!(F.q || F.s || F.b.length || F.m.length || F.r.length || F.i || F.f || F.y.length || F.k !== "all" || F.u.length || F.t);
       FCTX.sabit = !suz;
       FCTX.dizin = suz && !qParse(F.q).words.length;
       FCTX.gerek = suz ? Infinity : Math.max(60, F.n || 60) + 60;
@@ -1266,7 +1277,7 @@
     const aktifKisi = (KISILER.find(k => k.k === F.k && F.b.length && kisiBedenler(k).length === F.b.length && kisiBedenler(k).every(t => F.b.includes(t))) || {}).id || "";
     const drop = (k, v) => findsLink(F, { [k]: Array.isArray(F[k]) ? F[k].filter(x => x !== v) : 0, n: 0 });
     const act = (F.k === "cocuk" ? F.y.map(v => [AGES.find(a => a[0] === v)[1], drop("y", v)]) : [])
-      .concat(F.b.map(v => [szLabel(v), drop("b", v)]), F.m.map(v => [v, drop("m", v)]),
+      .concat(F.b.map(v => [szLabel(v), drop("b", v)]), F.m.map(v => [v, drop("m", v)]), F.r.map(v => [(renkPalet().find(e => e[0] === v) || [0, v])[1], drop("r", v)]),
         F.i ? [["%" + F.i + " ve üzeri", drop("i")]] : [], F.f ? [[tl(F.f) + " ve altı", drop("f")]] : [], F.d ? [["Dipbu onaylı", findsLink(F, { d: 0, n: 0 })]] : []);
     const html =
       /* Kimin için: hem cinsiyet hem kayıtlı kişi profilleri aynı seçicide. Kişi seçilince cinsiyet ve bedenler

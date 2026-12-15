@@ -3,9 +3,10 @@
    bu tek dosyayla kesin sayıyı ve sırayı hemen bulmak; görünen sayfa için yalnızca gereken dosyalar istenir.
    Kullanım: node tools/build-suzgec.js <katalog klasörü> [data/products.js]
    Çıktı: <katalog klasörü>/suzgec.js   (yayın sırasında üretilir, depoya girmez)
-   Satır: [fiyat, eski fiyat (0 = indirim yok), cinsiyet, bedenler ("|" ile; bedenlerde virgül olabiliyor: 36,5), marka sırası, dip listesindeki sırası?]
+   Satır: [fiyat, eski fiyat (0 = indirim yok), cinsiyet, bedenler ("|" ile; bedenlerde virgül olabiliyor: 36,5), marka sırası,
+           dip listesindeki sırası (yoksa -1), alt tür sırası (yoksa 0), renk maskesi (tools/renk.js)] — sondaki boş alanlar yazılmaz.
    Satırların sırası katalog dosyalarındaki sırayla birebir aynıdır: p = [[kategori, parça, adet], ...]. */
-const fs = require("fs"), path = require("path");
+const fs = require("fs"), path = require("path"), { renkBul, PALET } = require("./renk.js");
 const DIR = process.argv[2] || "data/katalog", PJS = process.argv[3] || "data/products.js";
 if (!fs.existsSync(DIR)) { console.log("süzgeç dizini: katalog klasörü yok, atlandı"); process.exit(0); }
 const w = {};
@@ -34,7 +35,7 @@ const ALT = {
 };
 const altSay = {};   // kategori → tür sırası → adet
 const altBul = (p, ad) => { const k = ALT[p]; if (!k) return 0; const t = duz(ad); for (let i = 0; i < k.length; i++) if (k[i][2].test(t)) return i + 1; return 0; };
-const m = {}; let toplam = 0, dipli = 0;
+const m = {}; let toplam = 0, dipli = 0, renkli = 0;
 Object.keys(K).sort().forEach(k => {
   const [s, p, i] = k.split("|"), d = K[k], part = +(i || 1);
   const o = m[s] || (m[s] = { b: [], p: [], r: [], at: String(d.at || "") });
@@ -46,8 +47,9 @@ Object.keys(K).sort().forEach(k => {
     const row = [a[1], a[2] || 0, a[5] || "", (a[6] || []).join("|"), bi];
     const di = dipSira.get(d.ub + a[3]), at = altBul(p, a[0]);
     if (di != null) dipli++;
-    if (di != null || at) row.push(di != null ? di : -1);      // 6. alan: dip sırası (yoksa -1)
-    if (at) { row.push(at); row._p = p; (altSay[p] = altSay[p] || {})[at] = ((altSay[p] || {})[at] || 0) + 1; }   // 7. alan: alt tür sırası
+    if (at) (altSay[p] = altSay[p] || {})[at] = ((altSay[p] || {})[at] || 0) + 1;
+    const rk = renkBul(a[9], a[0]); if (rk) renkli++;
+    row._e = { di: di != null ? di : -1, at, rk, p };           // ek alanlar: alt türler numaralandıktan sonra satıra yazılır
     o.r.push(row); toplam++;
   });
 });
@@ -63,11 +65,16 @@ Object.keys(ALT).forEach(p => {
   const kalan = ALT[p].map((k, i) => ({ k, eski: i + 1, n: (altSay[p] || {})[i + 1] || 0 })).filter(e => e.n >= 50);
   const yeni = {}; kalan.forEach((e, i) => { yeni[e.eski] = i + 1; });
   if (kalan.length >= 2) t[p] = kalan.map(e => [e.k[0], e.k[1]]);
-  Object.values(m).forEach(o => o.r.forEach(r => { if (r._p === p && r.length === 7) { const y = kalan.length >= 2 ? yeni[r[6]] : 0; if (y) r[6] = y; else { r.pop(); if (r[5] === -1) r.pop(); } } }));
+  Object.values(m).forEach(o => o.r.forEach(r => { if (r._e.p === p && r._e.at) r._e.at = kalan.length >= 2 ? (yeni[r._e.at] || 0) : 0; }));
 });
-Object.values(m).forEach(o => o.r.forEach(r => { delete r._p; }));
+// Ek alanlar satıra yazılır; sondaki boşlar (renk 0, alt tür 0, dip -1) atılır
+Object.values(m).forEach(o => o.r.forEach(r => {
+  const e = r._e; delete r._e;
+  if (e.rk) r.push(e.di, e.at, e.rk); else if (e.at) r.push(e.di, e.at); else if (e.di >= 0) r.push(e.di);
+}));
 const js = "/* Dipbu süzgeç dizini · " + toplam + " ürün · tools/build-suzgec.js yazar, elle düzenlenmez. */\nwindow.KATSUZ = " +
-  JSON.stringify({ n: toplam, dk, t, m }) + ";\n";
+  JSON.stringify({ n: toplam, dk, t, rk: PALET, m }) + ";\n";
 fs.writeFileSync(path.join(DIR, "suzgec.js"), js);
 console.log("alt türler: " + Object.keys(t).map(p => p + " → " + t[p].map((e, i) => e[1] + " " + ((altSay[p] || {})[ALT[p].findIndex(k => k[0] === e[0]) + 1] || 0)).join(", ")).join(" · "));
+console.log("renk: " + renkli + " üründe çözüldü (%" + Math.round(renkli / Math.max(1, toplam) * 100) + ")");
 console.log("süzgeç dizini: " + toplam + " ürün, " + Object.keys(m).length + " mağaza, dip eşleşen " + dipli + ", " + Math.round(js.length / 1024) + " KB (gzip ~" + Math.round(require("zlib").gzipSync(js, { level: 9 }).length / 1024) + " KB)");

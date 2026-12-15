@@ -13,7 +13,13 @@ try {
 } catch (e) { console.log("KALDI: feed hattı çöktü\n" + String(e.stdout || "").slice(-600) + String(e.stderr || "").slice(-600)); process.exit(1); }
 const w = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^koton-/.test(f)).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w));
 const K = w.KATALOG || {}, satir = k => ((K[k] || {}).r || [])[0] || [];
+const pw = {}; new Function("window", fs.readFileSync(path.join(T, "data", "products.js"), "utf8"))(pw);
+const dipSatir = ad => (pw.DEALS || []).find(x => x.s === "koton" && x.n === ad) || {};
 const T2 = [
+  ["dip listesi: tişörtün rengi siyah (maske 1)", dipSatir("Kadın Pamuklu Tişört").rk === 1],
+  ["dip listesi: botun rengi kahverengi (maske 64), iki ayrı yazım tek renk", dipSatir("Kadın Deri Bot").rk === 64],
+  ["dip listesi: rengi bilinmeyen kazakta renk alanı yok", !("rk" in dipSatir("Kadın Yün Kazak")) && !!dipSatir("Kadın Yün Kazak").n],
+  ["dip listesi: renk paleti yazılmış (14 renk)", Array.isArray(pw.RENKLER) && pw.RENKLER.length === 14 && pw.RENKLER[0][0] === "siyah"],
   ["hat 14 mağazayı da işledi", /14 mağaza/.test(cikti)],
   ["tişört: renk feed'den geliyor", satir("koton|tisort")[9] === "SİYAH"],
   ["tişört: stoktaki iki beden", JSON.stringify(satir("koton|tisort")[6]) === '["S","M"]'],

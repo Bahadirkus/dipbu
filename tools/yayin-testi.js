@@ -150,8 +150,18 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
         bak("filtrele sayfası: \"500 TL ve altı\" sayısı listedekiyle aynı", n500 === a2, n500 + " / " + a2);
         const cta = (f.d.getElementById("fs-apply") || {}).textContent || "";
         bak("filtrele sayfası: düğmede toplam ürün sayısı", +cta.replace(/\D/g, "") === a1, cta);
+        // Renk bölümü: seçenek sayısı, o rengin listesindeki sayıyla aynı olmalı
+        const renkler = [...f.d.querySelectorAll('#fs-body [data-f="r"]')].map(x => [x.getAttribute("data-v"), +x.querySelector(".n").textContent.replace(/\D/g, "")]);
+        bak("filtrele sayfası: renk seçenekleri var", renkler.length >= 8, renkler.length + " renk");
         bak("filtrele sayfası: JS hatası yok", f.hatalar.length === 0, f.hatalar.join(" · "));
         f.w.close();
+        if (renkler.length >= 2) {
+          const [r1, n1] = renkler[0], [r2, n2] = renkler[1];
+          const a = await ac("/?tum=1&r=" + r1), b = await ac("/?tum=1&r=" + r1 + "~" + r2);
+          bak("renk süzgeci: listedeki sayı Filtrele'de yazanla aynı", a.adet() === n1 && a.kart() === 60 && a.d.querySelectorAll("#pres .isk-k").length === 0 && a.hatalar.length === 0, r1 + ": " + a.adet() + " / " + n1);
+          bak("renk süzgeci: iki renk birlikte, tek tek sayılardan az değil toplamdan çok değil", b.adet() >= Math.max(n1, n2) && b.adet() <= n1 + n2, r1 + "+" + r2 + ": " + b.adet());
+          a.w.close(); b.w.close();
+        }
       }
       // Cinsiyet de süzgeçtir: sayı toplamdan küçük olmalı (eskiden toplam yazıyor, liste kısa kalıyordu)
       const e = await ac("/?tum=1&k=erkek");
