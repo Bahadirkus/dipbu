@@ -900,8 +900,7 @@
          fotoğrafları "yakın" sayıyor); yavaş bağlantıda listenin ve verinin önünü kesen buydu. */
       const yukle = () => { gal.querySelectorAll("img[data-src]").forEach(im => { im.src = im.dataset.src; im.removeAttribute("data-src"); }); };
       gal.addEventListener("touchstart", yukle, { passive: true, once: true });
-      gal.addEventListener("pointerenter", yukle, { once: true });
-      gal.addEventListener("scroll", yukle, { passive: true, once: true });
+      gal.addEventListener("pointerenter", yukle, { once: true });   // (scroll olayı kullanılmaz: tarayıcı galeri kurulurken de tetikliyor)
       const nok = document.createElement("span"); nok.className = "cdots";
       nok.innerHTML = gal.children.length > 1 ? [...gal.children].map((u, i) => "<i" + (i ? "" : ' class="on"') + "></i>").join("") : "";
       if (gal.children.length < 2) return;
