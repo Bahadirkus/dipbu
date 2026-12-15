@@ -2507,7 +2507,8 @@
       if (v) Object.assign(v, kayit); else KISILER.push(kayit);
       kisiKaydet(); const kaydedilen = TASLAK; TASLAK = null;
       toast(kaydedilen.ad + " kaydedildi");
-      go(findsLink({ k: kaydedilen.k, b: kisiBedenler(kaydedilen) }));
+      const bd = kisiBedenler(kaydedilen);
+      go("#/?k=" + kaydedilen.k + (bd.length ? "&b=" + encodeURIComponent(bd.join(FSEP)) : ""));   // her zaman ana listeye
       return;
     }
     if (d.kisiSil) {
