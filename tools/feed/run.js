@@ -111,15 +111,18 @@ async function readStore(cfg) {
   /* Fiyatı düşenler (favori bildirimi için): bir önceki ölçüme göre en az %3 ucuzlayan ürünler.
      Geçmişe yazılmadan önce karşılaştırılır; aynı düşüş bir kez yakalanır (sonraki okumada fiyat artık aynıdır). */
   const adlar = new Map(); for (const g of groups.values()) adlar.set(g.u, ((one(g.b, "brand") + " ") + one(g.b, "title")).replace(/\s+/g, " ").trim().slice(0, 90));
-  const PH = H.p[cfg.store] || {};
+  const PH = H.p[cfg.store] || {}, dusenAday = [];
   for (const [u, price] of Object.entries(prices)) {
     const a = PH[u], son = a && a[a.length - 1];
-    if (son && price > 0 && price <= son[1] * 0.97) DUSENLER.push({ s: cfg.store, u, n: adlar.get(u) || "", once: son[1], simdi: price });
+    if (son && price > 0 && price <= son[1] * 0.97) dusenAday.push({ s: cfg.store, u, n: adlar.get(u) || "", once: son[1], simdi: price });
   }
   hEkle(H, cfg.store, prices, gun);
   const sayac = { gercek: 0, sahte: 0, yeni: 0, toplu: 0 };
   const TG = topluGunler(H.p[cfg.store], H.seen[cfg.store]);
   if (Object.keys(TG).length) console.log("     toplu yeniden fiyatlama (gün|oran): " + Object.keys(TG).join(", ") + " — bu düşüşlere onay verilmez");
+  /* Favori bildirimi de aynı kurala uyar: toplu yeniden fiyatlamada "fiyatı düştü" bildirimi gönderilmez
+     (16 Aralık'ta Hotiç'in 2.352 ürünü için gidecekti). */
+  dusenAday.forEach(d => { if (!topluMu(TG, gun, Math.round((1 - d.simdi / d.once) * 100))) DUSENLER.push(d); });
   for (const r of rows) {
     const o = hOlcu(H, cfg.store, r.u, gun, r.now); if (!o) continue;
     r.tk = o.takip; r.dip = o.dip; r.sbt = o.sabit; if (o.zam30) r.zam = 1;
