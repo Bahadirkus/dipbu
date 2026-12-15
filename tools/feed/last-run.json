@@ -1,9 +1,11 @@
 {
- "at": "2026-12-15T13:12:27.383Z",
+ "at": "2026-12-15T13:17:49.845Z",
  "stores": [
   {
    "store": "colins",
    "ok": false,
+   "etag": "\"6b21030b-65bff\"",
+   "lm": "Tue, 15 Dec 2026 09:06:19 GMT",
    "items": 15569,
    "products": 5473,
    "rows": 0,
@@ -18,6 +20,8 @@
   {
    "store": "sportive",
    "ok": true,
+   "etag": "\"6b205d02-301604\"",
+   "lm": "Mon, 14 Dec 2026 21:17:54 GMT",
    "items": 20903,
    "products": 4192,
    "rows": 814,
@@ -32,6 +36,8 @@
   {
    "store": "columbia",
    "ok": true,
+   "etag": "\"6b1ff770-2ba2a\"",
+   "lm": "Mon, 14 Dec 2026 14:04:32 GMT",
    "items": 1458,
    "products": 1458,
    "rows": 595,
@@ -46,6 +52,8 @@
   {
    "store": "puma",
    "ok": true,
+   "etag": "\"6b2105bc-13da57\"",
+   "lm": "Tue, 15 Dec 2026 09:17:48 GMT",
    "items": 14304,
    "products": 3181,
    "rows": 445,
@@ -60,6 +68,8 @@
   {
    "store": "sporthink",
    "ok": true,
+   "etag": "\"6b2105ea-3992eb\"",
+   "lm": "Tue, 15 Dec 2026 09:18:34 GMT",
    "items": 36226,
    "products": 8597,
    "rows": 900,
@@ -74,6 +84,8 @@
   {
    "store": "hatemoglu",
    "ok": true,
+   "etag": "\"6b210363-7eb1a\"",
+   "lm": "Tue, 15 Dec 2026 09:07:47 GMT",
    "items": 8053,
    "products": 3338,
    "rows": 284,
@@ -88,6 +100,8 @@
   {
    "store": "hotic",
    "ok": true,
+   "etag": "\"6b21036b-5b036\"",
+   "lm": "Tue, 15 Dec 2026 09:07:55 GMT",
    "items": 6077,
    "products": 6077,
    "rows": 25,
@@ -102,6 +116,8 @@
   {
    "store": "koton",
    "ok": false,
+   "etag": "\"6b210591-1242c60\"",
+   "lm": "Tue, 15 Dec 2026 09:17:05 GMT",
    "items": 69005,
    "products": 23008,
    "rows": 0,
@@ -116,6 +132,8 @@
   {
    "store": "ayakkabidunyasi",
    "ok": false,
+   "etag": "\"6b2102ff-14a748\"",
+   "lm": "Tue, 15 Dec 2026 09:06:07 GMT",
    "items": 7801,
    "products": 5922,
    "rows": 0,
@@ -130,6 +148,8 @@
   {
    "store": "dagi",
    "ok": true,
+   "etag": "\"6b210321-d6066\"",
+   "lm": "Tue, 15 Dec 2026 09:06:41 GMT",
    "items": 16279,
    "products": 3620,
    "rows": 900,
@@ -144,6 +164,8 @@
   {
    "store": "jeanslab",
    "ok": true,
+   "etag": "\"6b210378-56151\"",
+   "lm": "Tue, 15 Dec 2026 09:08:08 GMT",
    "items": 4546,
    "products": 4546,
    "rows": 900,
@@ -158,6 +180,8 @@
   {
    "store": "gap",
    "ok": true,
+   "etag": "\"6b210356-38c034\"",
+   "lm": "Tue, 15 Dec 2026 09:07:34 GMT",
    "items": 36356,
    "products": 4873,
    "rows": 900,
@@ -172,6 +196,8 @@
   {
    "store": "ms",
    "ok": true,
+   "etag": "\"6b2105ac-2ed8b9\"",
+   "lm": "Tue, 15 Dec 2026 09:17:32 GMT",
    "items": 33022,
    "products": 5452,
    "rows": 885,
@@ -186,6 +212,8 @@
   {
    "store": "saatsaat",
    "ok": false,
+   "etag": "\"6b2105ca-20dbe4\"",
+   "lm": "Tue, 15 Dec 2026 09:18:02 GMT",
    "items": 25805,
    "products": 25805,
    "rows": 0,
@@ -200,5 +228,6 @@
  ],
  "okStores": 10,
  "dusen": 0,
- "dusenler": []
+ "dusenler": [],
+ "feedDegisti": true
 }
