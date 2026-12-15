@@ -30,21 +30,22 @@ açıklamadaki rakamlar güncellenmelidir; sayılar data/products.js içindeki s
 indirim,kupon,kampanya,giyim,ayakkabı,outlet,indirim kodu,fırsat,moda,sneaker,mont,jean,saat
 
 ## Tanıtım metni (App Store promo, 170)
-Koton, GAP, Puma, Columbia, Marks & Spencer ve diğer mağazalarda en az %30 indirimli ürünler tek listede. Beden stokta mı, indirim gerçek mi: tek ekranda gör.
+Koton, GAP, Puma, Columbia, Marks & Spencer gibi mağazaların indirimli ürünleri tek listede. Bedenin stokta mı, kaç TL ucuzlamış: tek ekranda gör.
 
 ## Kısa açıklama (Google Play, 80)
 İndirimli giyim, ayakkabı ve saat ürünleri tek listede. Bedeni stokta mı, gör.
 
 ## Açıklama (iki mağaza için ortak)
-Dipbu, anlaşmalı mağazaların kendi sitelerinde en az %30 indirime düşen ürünlerini tek listede toplar.
+Dipbu, anlaşmalı mağazaların kendi sitelerinde indirime düşen ürünlerini tek listede toplar.
 Ürün, fiyat, stoktaki bedenler ve fotoğraflar doğrudan mağazaların yayıncılara verdiği resmi ürün
 listelerinden gelir; günde iki kez yenilenir.
 
-ŞU AN LİSTEDEKİ MAĞAZALAR
-Koton, GAP, Marks & Spencer, Puma, Columbia, Sporthink, Sportive, DAGİ, JeansLab, Hatemoğlu, Hotiç,
-Colin's, Ayakkabı Dünyası, Saat&Saat.
+LİSTEDEKİ MAĞAZALARDAN BAZILARI
+Koton, GAP, Marks & Spencer, Puma, Columbia, Sporthink, Sportive, DAGİ, JeansLab, Hatemoğlu, Hotiç
+gibi mağazalar. Mağazalar düzenli olarak eklenir; güncel liste uygulamanın Mağazalar sayfasındadır.
 
 NELER YAPABİLİRSİN
+• Dipbu onaylı: Fiyatın düştüğünü mağaza öyle yazdığı için değil, kendi ölçümümüzde gördüğümüz için işaretleriz.
 • Tek liste: Bütün mağazaların indirimli ürünleri bir arada; indirim oranına, fiyata ya da öneriye göre sırala.
 • Bedenine göre süz: Yalnızca senin bedenin stokta olan ürünleri gör.
 • Markaya göre gez: Nike, Levi's, adidas gibi markaların farklı mağazalardaki indirimli ürünleri tek sayfada.

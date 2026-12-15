@@ -125,10 +125,12 @@ async function readStore(cfg) {
   /* Ölçülmüş düşüş: ya fiyat bizim ölçtüğümüz son 30 günün en düşüğünün altında, ya da düşüşü son 30 gün içinde
      kendi kaydımızda gördük ve fiyat o günden beri yükselmedi (3 gün önce düşüp sabit duran ürün de indirimlidir). */
   const olculen = r => (r.r30 > r.now && r.tk >= 1) || (r.onc > r.now && r.dd >= 0 && r.dd <= 30);
-  /* Hangi ürünü ölçümümüzle yargılayabiliriz: düşüşü gördüysek (onc) ya da en az 7 gündür ölçüyorsak.
-     Ölçüm daha yeniyken "fiyat düşmedi" demek haksızlık olur — indirim biz ölçmeye başlamadan önce başlamış olabilir;
-     o ürünler mağazanın kendi indirimiyle aday kalır ama "Dipbu onaylı" sayılmaz. */
-  const yargila = r => (r.r30 > 0 && r.tk >= 7) || r.onc > 0;
+  /* Hangi ürünü ölçümümüzle yargılayabiliriz: düşüşü gördüysek (onc) ya da en az 30 gündür ölçüyorsak.
+     30 gün, Fiyat Etiketi Yönetmeliği'nin ölçütü ve sitede kullanıcıya verdiğimiz söz. Daha kısa bir pencerede
+     "fiyat düşmedi" demek haksızlık olur: indirim biz ölçmeye başlamadan önce başlamış olabilir ve 7 günlük
+     geçmiş üç hafta önceki bir düşüşü göremez. O ürünler mağazanın kendi indirimiyle aday kalır ama
+     "Dipbu onaylı" sayılmaz. */
+  const yargila = r => (r.r30 > 0 && r.tk >= 30) || r.onc > 0;
   // Onaylı ürün her hâlükârda girer; onaysız ürün yalnızca henüz yargılayamadığımız ve mağazanın %30+ indirim yazdığı üründür
   const secilir = r => olculen(r) || (!yargila(r) && magPct(r) >= 0.3);
   const puan = r => {
