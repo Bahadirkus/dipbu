@@ -565,18 +565,22 @@
     Object.values(m).forEach(o => Object.keys(o).forEach(k => { if (PMAP[k]) say[k] = (say[k] || 0) + o[k]; }));
     const sira = Object.keys(say).sort((a2, b2) => say[b2] - say[a2]);
     const dip = {}; findsRaw().forEach(x => { dip[x.u] = x; });
-    let istek = 0, hazir = 0;
+    let istek = 0, hazir = 0, eksik = 0;
     const rows = [], gor = new Set();
     for (const k of sira) for (const s2 of Object.keys(m)) {
       if (!BRANDS[s2] || !m[s2][k]) continue;
-      if (!katVar(s2, k, 1)) { if (istek < butce) { istek++; katNeed(s2, k, 1); } continue; }
-      hazir++;
+      // Kategorinin bütün parçaları istenir (yalnızca ilki değil), yoksa büyük kategorilerin pahalı ucu hiç gelmez
+      const toplam = katParca(s2, k);
+      for (let i = 1; i <= toplam; i++) {
+        if (katVar(s2, k, i)) { hazir++; continue; }
+        eksik++;
+        if (istek < butce && KS[katAd(s2, k, i)] !== "bad") { istek++; katLoad(katAd(s2, k, i)); }
+      }
       katRows(s2, k).forEach(x => { if (!gor.has(x.u)) { gor.add(x.u); rows.push(dip[x.u] || x); } });
     }
     Object.keys(dip).forEach(u => { if (!gor.has(u)) { gor.add(u); rows.push(dip[u]); } });
-    if (KTUM.n === hazir) return KTUM.rows;                      // yeni parça gelmediyse aynı dizi (gereksiz sıralama olmasın)
-    KTUM = { n: hazir, rows, bekleyen: istek };
-    return rows;
+    KTUM = { n: hazir, rows: KTUM.n === hazir ? KTUM.rows : rows, bekleyen: eksik };
+    return KTUM.rows;
   }
   const katTumBekliyor = () => KTUM.bekleyen > 0;
   const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, k: {}, at: {} }; };
@@ -904,11 +908,6 @@
         WHO.map(w => '<option value="' + w[0] + '"' + (F.k === w[0] ? " selected" : "") + ">" + (w[0] === "all" ? "Herkes" : w[1]) + "</option>").join("") + "</select></label>" +
         '<button class="fbtn' + (nF ? " on" : "") + '" data-fopen aria-haspopup="dialog">' + I_FILTER + "Filtrele" + (nF ? ' <b>' + nF + "</b>" : "") + "</button>" +
         '<label class="chip-select' + (F.s ? " on" : "") + '"><span class="sr">Sırala</span><select data-fsort>' + F_SORT.map(x => '<option value="' + x[0] + '"' + (F.s === x[0] ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select></label>" +
-        (function () {   // öğrenilen bedenler: tek dokunuşla "bana uyanlar"
-          const mine = tasteSizes().filter(t => fApply(F, "b").some(x => (x.szt || []).includes(t))); if (!mine.length) return "";
-          const on = mine.every(t => F.b.includes(t));
-          return '<a class="chip' + (on ? " on" : "") + '" href="' + findsLink(F, { b: on ? F.b.filter(t => !mine.includes(t)) : [...new Set(F.b.concat(mine))], n: 0 }) + '">Bedenim: ' + esc(mine.map(t => t.slice(2)).join(", ")) + "</a>";
-        })() +
         (function () {   // Dipbu onaylı: düşüşü kendi ölçümümüzde gördüklerimiz
           const n = fApply(F, "d").filter(x => x.ger).length;
           // Dipbu onaylı ile "ne zaman düştü" çipleri birbirini kapatır: ikisi birden seçilince aynı listeyi verip
