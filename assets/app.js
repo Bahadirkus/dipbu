@@ -537,8 +537,12 @@
   }
   async function pushAllow() {
     closeSheet(true);
-    try { const r = await PUSH.requestPermissions(); if (r && r.receive === "granted") { pushSt.ok = 1; save("ir-push", pushSt); await pushSync(); toast("Tamam, fiyat düşünce haber vereceğiz"); } else toast("Bildirim izni verilmedi"); }
-    catch (e) { toast("Bildirim açılamadı"); }
+    try {
+      const r = await PUSH.requestPermissions();
+      if (!(r && r.receive === "granted")) { toast("Bildirim izni verilmedi"); return; }
+      await PUSH.getToken();   // bildirim adresi ancak şimdi, izin verilince oluşur; oluşmazsa "tamam" denmez
+      pushSt.ok = 1; save("ir-push", pushSt); await pushSync(); toast("Tamam, fiyat düşünce haber vereceğiz");
+    } catch (e) { pushSt.sor = 0; save("ir-push", pushSt); toast("Bildirim açılamadı"); }   // kurulamadı: sonraki favoride yeniden sorulur
   }
   if (PUSH) { try { PUSH.addListener("notificationActionPerformed", ev => { const dd = (ev && ev.notification && ev.notification.data) || {}; if (dd.p) go("#/dipbu?p=" + dd.p); }); } catch (e) {} pushSync(); }
 
@@ -2621,7 +2625,8 @@
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
-        "<h3>Hatırlatmalar ve bildirimler</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Dipbu uygulamasında ise hatırlatma, izin verirsen telefonunda yerel bildirim olarak kurulur. Hatırlatmalar yalnızca senin cihazında tutulur; biz göremeyiz ve sana sunucudan bildirim göndermeyiz.</p>" +
+        "<h3>Hatırlatmalar ve bildirimler</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Dipbu uygulamasında ise hatırlatma, izin verirsen telefonunda yerel bildirim olarak kurulur. Hatırlatmalar yalnızca senin cihazında tutulur; biz göremeyiz.</p>" +
+        (NATIVE ? "<p>Favorindeki ürünün fiyatı düşünce haber vermemizi ister ve izin verirsen, telefonun Apple ve Google (Firebase Cloud Messaging) bildirim hizmetlerinden bir bildirim adresi alır ve favori ürünlerinin bildirim konularına abone olur. Bu adres Google’da tutulur; Dipbu’da hesap ya da “kim neyi favoriledi” kaydı yoktur. “Haber ver” demezsen adres hiç oluşturulmaz.</p>" : "") +
         (SITE.email ? '<h3>İletişim</h3><p><a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       kosullar: ["Kullanım koşulları",
         "<p>Son güncelleme: " + upd + "</p>" +

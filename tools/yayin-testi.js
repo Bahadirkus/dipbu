@@ -7,7 +7,7 @@ const { JSDOM, requestInterceptor, VirtualConsole } = J;
 const ROOT = path.join(__dirname, ".."), KAT = process.env.KAT || path.join(ROOT, "data/katalog");
 const katVar = fs.existsSync(path.join(KAT, "index.js"));
 const bekle = ms => new Promise(r => setTimeout(r, ms));
-async function ac(yol) {
+async function ac(yol, once) {   // once(window): betikler çalışmadan önce pencereyi hazırlar (ör. uygulama ortamı taklidi)
   const istenen = [], hatalar = [];
   const yakala = requestInterceptor(req => {
     const u = String(req.url).replace(/^https?:\/\/[^/]+/, "").split("?")[0];
@@ -21,7 +21,7 @@ async function ac(yol) {
   vc.on("jsdomError", e => { const m = String(e && e.message || e); if (!/Not implemented/.test(m)) hatalar.push(m.slice(0, 200)); });
   // Yayındaki gibi: adresin kendi üretilmiş sayfası açılır (marka/koton → marka/koton.html), yoksa 404 sayfası
   const yalin = yol.split("?")[0].replace(/^\//, ""), dosya = !yalin ? "index.html" : fs.existsSync(path.join(ROOT, yalin + ".html")) ? yalin + ".html" : "404.html";
-  const dom = new JSDOM(fs.readFileSync(path.join(ROOT, dosya), "utf8"), { url: "https://dipbu.app" + yol, runScripts: "dangerously", resources: { interceptors: [yakala] }, pretendToBeVisual: true, virtualConsole: vc });
+  const dom = new JSDOM(fs.readFileSync(path.join(ROOT, dosya), "utf8"), { url: "https://dipbu.app" + yol, runScripts: "dangerously", resources: { interceptors: [yakala] }, pretendToBeVisual: true, virtualConsole: vc, beforeParse: once || undefined });
   const w = dom.window, d = w.document;
   await new Promise(r => w.addEventListener("load", r, { once: true }));
   // durulana kadar bekle: dosya sayısı, kart sayısı ve bekleyen iskelet 1,5 sn değişmesin (en çok 40 sn)
@@ -73,6 +73,39 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     if (kabul) kabul.dispatchEvent(new k.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(300);
     bak("ölçüm: Kabul → Google betiği doğru kimlikle yükleniyor", k.d.querySelectorAll('script[src*="googletagmanager.com/gtag/js?id=G-"]').length === 1 && typeof k.w.gtag === "function");
     k.w.close();
+  }
+  // Uygulama (iPhone/Android) ortamı: ölçüm asla yüklenmez; favori bildirimi yalnızca gerçekten kurulursa "tamam" der
+  {
+    const uyg = (sahte) => w => {
+      w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: sahte } };
+      // Uygulama veriyi fetch ile dipbu.app'ten alır; testte aynı dosyalar diskten verilir
+      w.fetch = async u => { const yol = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]); const var_ = fs.existsSync(yol) && !fs.statSync(yol).isDirectory();
+        return { ok: var_, status: var_ ? 200 : 404, text: async () => var_ ? fs.readFileSync(yol, "utf8") : "" }; };
+    };
+    const tik = (t, el) => el && el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true }));
+    const dene = async (tokenOlur) => {
+      const cagri = [];
+      const sahte = { addListener: () => ({ remove() {} }),
+        requestPermissions: async () => { cagri.push("izin"); return { receive: "granted" }; },
+        getToken: async () => { cagri.push("adres"); if (!tokenOlur) throw new Error("Firebase is not configured"); return { token: "t" }; },
+        subscribeToTopic: async o => { cagri.push("abone:" + o.topic); }, unsubscribeFromTopic: async () => {} };
+      const t = await ac("/?tum=0", uyg(sahte));
+      const olcumYok = !t.d.getElementById("consent") && t.d.querySelectorAll('script[src*="googletagmanager"]').length === 0 && typeof t.w.gtag !== "function";
+      const acilista = cagri.length;                       // açılışta izin/adres istenmemeli
+      tik(t, t.d.querySelector(".pcard [data-like]")); await bekle(300);
+      const soru = t.d.querySelector("[data-push-ok]");
+      tik(t, soru); await bekle(500);
+      const durum = JSON.parse(t.w.localStorage.getItem("ir-push") || "{}"), yazi = (t.d.getElementById("toast") || {}).textContent || "";
+      const r = { olcumYok, acilista, soru: !!soru, cagri, durum, yazi, hatalar: t.hatalar };
+      t.w.close(); return r;
+    };
+    const iyi = await dene(true), kotu = await dene(false);
+    bak("uygulama: ölçüm sorusu ve Google betiği hiç yok", iyi.olcumYok && iyi.hatalar.length === 0, iyi.hatalar.join(" · "));
+    bak("uygulama bildirimi: açılışta izin/adres istenmiyor, ilk favoride soruluyor", iyi.acilista === 0 && iyi.soru);
+    bak("uygulama bildirimi: izin → adres → ürünün konusuna abonelik, sonra “Tamam”",
+      iyi.cagri[0] === "izin" && iyi.cagri[1] === "adres" && /^abone:u_[a-z0-9]+$/.test(iyi.cagri[2] || "") && iyi.durum.ok === 1 && iyi.durum.t.length === 1 && /Tamam/.test(iyi.yazi), iyi.cagri.join(",") + " · " + iyi.yazi);
+    bak("uygulama bildirimi: adres alınamazsa “Tamam” denmiyor, abonelik yok, sonra yeniden sorulur",
+      !kotu.cagri.some(c => c.startsWith("abone")) && !kotu.durum.ok && !kotu.durum.sor && /açılamadı/.test(kotu.yazi), kotu.cagri.join(",") + " · " + kotu.yazi);
   }
   // Çizim hatası olursa ekran boş kalmamalı: fiyat yazımı bilerek bozulur, kurtarma ekranı beklenir
   {

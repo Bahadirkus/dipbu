@@ -11,3 +11,6 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Firebase yapılandırması depoya girmez (depo herkese açık); yalnızca derleme yapılan Mac'te durur
+App/App/GoogleService-Info.plist

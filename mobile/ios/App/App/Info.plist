@@ -52,5 +52,8 @@
 	<string>Light</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Bildirim adresi (FCM) yalnızca kullanıcı "Haber ver" dediğinde oluşturulur; açılışta kendiliğinden oluşmaz -->
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false/>
 </dict>
 </plist>
