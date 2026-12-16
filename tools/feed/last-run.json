@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T13:05:52.002Z",
+ "at": "2026-12-16T14:16:50.060Z",
  "stores": [
   {
    "store": "colins",
@@ -25,11 +25,11 @@
    "lm": "Wed, 16 Dec 2026 09:19:13 GMT",
    "items": 21324,
    "products": 4232,
-   "rows": 879,
+   "rows": 900,
    "sayac": {
     "gercek": 132,
     "sahte": 5,
-    "yeni": 4020,
+    "yeni": 6227,
     "toplu": 0
    },
    "kesik": {},
@@ -80,11 +80,11 @@
    "sayac": {
     "gercek": 44,
     "sahte": 0,
-    "yeni": 8459,
+    "yeni": 9466,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "hatemoglu",
@@ -97,7 +97,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1888,
+    "yeni": 1889,
     "toplu": 0
    },
    "kesik": {},
@@ -148,7 +148,7 @@
    "sayac": {
     "gercek": 3,
     "sahte": 0,
-    "yeni": 5677,
+    "yeni": 6928,
     "toplu": 0
    },
    "kesik": {},
@@ -199,11 +199,11 @@
    "sayac": {
     "gercek": 95,
     "sahte": 0,
-    "yeni": 4740,
+    "yeni": 8362,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "ms",
@@ -216,7 +216,7 @@
    "sayac": {
     "gercek": 130,
     "sahte": 2,
-    "yeni": 4656,
+    "yeni": 6217,
     "toplu": 0
    },
    "kesik": {},
@@ -250,7 +250,7 @@
    "sayac": {
     "gercek": 84,
     "sahte": 2,
-    "yeni": 4407,
+    "yeni": 6049,
     "toplu": 0
    },
    "kesik": {},
