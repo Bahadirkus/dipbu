@@ -9,6 +9,8 @@ const stores = JSON.parse(require("fs").readFileSync(require("path").join(__dirn
 const slugOf = s => (stores.find(x => x.store === s) || {}).slug || s;
 const val = v => String(v).replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1").replace(/\s+/g, " ").trim();
 const tag = (b, t) => { const m = b.match(new RegExp("<(?:g:)?" + t + ">([\\s\\S]*?)</(?:g:)?" + t + ">")); return m ? val(m[1]) : ""; };
+// Feed'deki link ortaklık adresidir (ad.reklm.com/aff_c?...&url=<ürün>): ürün adresi url parametresinden çıkarılır
+const dest = l => { const i = l.indexOf("&url="); let d = i < 0 ? l : l.slice(i + 5); try { d = decodeURIComponent(d); } catch (e) {} return d.split(/[?#]/)[0]; };
 const num = v => { const m = String(v).replace(/\s/g, "").match(/(\d+(?:[.,]\d+)?)/); return m ? parseFloat(m[1].replace(",", ".")) : 0; };
 
 async function bak(store, limit) {
@@ -31,26 +33,26 @@ async function bak(store, limit) {
       const s = buf.lastIndexOf("<item>", e);
       if (s >= 0) {
         const b = buf.slice(s + 6, e); n++;
-        if (process.env.ARA && b.includes(process.env.ARA)) console.log("ARA " + ["id", "item_group_id", "size", "color", "availability", "price", "sale_price"].map(t => t + "=" + tag(b, t)).join(" · "));
+        if (process.env.ARA && b.includes(process.env.ARA)) console.log("ARA " + ["id", "item_group_id", "title", "size", "color", "availability", "price", "sale_price"].map(t => t + "=" + tag(b, t)).join(" · ") + " · url=" + dest(tag(b, "link")).replace(/^https:\/\/[^/]+/, ""));
         if (process.env.BEDEN) {   // beden/stok tanısı: hangi bedenler stokta, fiyatı farklı beden var mı, link renk başına mı
           const av = tag(b, "availability"); bd.av[av] = (bd.av[av] || 0) + 1;
-          const g = tag(b, "item_group_id") || tag(b, "link").split("?")[0], rk = tag(b, "color"), k = g + "|" + rk;
+          const g = tag(b, "item_group_id") || dest(tag(b, "link")), rk = tag(b, "color"), k = g + "|" + rk;
           let o = bd.u.get(k); if (!o) bd.u.set(k, o = { rows: 0, sz: new Set(), szS: new Map(), ln: new Set(), t: tag(b, "title") });
-          o.rows++; o.sz.add(tag(b, "size")); o.ln.add(tag(b, "link").split("?")[0]);
+          o.rows++; o.sz.add(tag(b, "size")); o.ln.add(dest(tag(b, "link")));
           if (/^in[ _]stock$/i.test(av) && num(tag(b, "price")) > 0) o.szS.set(tag(b, "size"), (num(tag(b, "sale_price")) || num(tag(b, "price"))) + "|" + num(tag(b, "price")));
-          if (bd.ornek.length < 4 && n % 997 === 1) bd.ornek.push(["id", "item_group_id", "title", "size", "color", "availability"].map(t => t + "=" + tag(b, t).slice(0, 50)).join(" · ") + " · link=…" + tag(b, "link").split("?")[0].slice(-45));
+          if (bd.ornek.length < 4 && n % 997 === 1) bd.ornek.push(["id", "item_group_id", "title", "size", "color", "availability"].map(t => t + "=" + tag(b, t).slice(0, 50)).join(" · ") + " · url=…" + dest(tag(b, "link")).slice(-50));
         }
         for (const m of b.matchAll(/<(?:g:)?([a-z_0-9]+)>([\s\S]*?)<\/(?:g:)?\1>/g)) if (val(m[2])) alanlar.set(m[1], (alanlar.get(m[1]) || 0) + 1);
-        { const g = tag(b, "item_group_id") || tag(b, "link"), rk = tag(b, "color").toLocaleLowerCase("tr");
+        { const g = tag(b, "item_group_id") || dest(tag(b, "link")), rk = tag(b, "color").toLocaleLowerCase("tr");
           let o = grp.get(g); if (!o) grp.set(g, o = { rk: new Set(), ln: new Set(), im: new Set() });
-          o.rk.add(rk); o.ln.add(tag(b, "link").split("?")[0]); o.im.add(tag(b, "image_link"));
+          o.rk.add(rk); o.ln.add(dest(tag(b, "link"))); o.im.add(tag(b, "image_link"));
           const ad = tag(b, "title").toLocaleLowerCase("tr").replace(rk, "").replace(/\s+/g, " ").trim() + "|" + tag(b, "brand");
           let m = model.get(ad); if (!m) model.set(ad, m = new Map()); m.set(g, rk);
           if (!kume.has("#" + g)) { kume.set("#" + g, 1);
             const RW = /\b(siyah|beyaz|ekru|krem|gri|antrasit|fume|lacivert|navy|mavi|indigo|turkuaz|petrol|saks|yesil|haki|mint|kahve|kahverengi|taba|camel|vizon|bej|kum|ten|nude|kirmizi|bordo|pembe|pudra|fusya|mor|lila|sari|hardal|turuncu|black|white|grey|gray|blue|green|red|pink|brown|acik|koyu|optik|kirik|melanj|cok renkli|renkli)\b/g;
             const duz = x => x.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, " ");
             const k = tag(b, "brand").toLowerCase() + "|" + duz(tag(b, "title")).replace(duz(rk).trim() ? new RegExp("\\b" + duz(rk).trim() + "\\b", "g") : /$^/, " ").replace(RW, " ").replace(/\s+/g, " ").trim() + "|" + num(tag(b, "price"));
-            let c = kume.get(k); if (!c) kume.set(k, c = []); c.push({ rk: duz(rk).trim(), id: tag(b, "id"), ln: tag(b, "link").split("?")[0].slice(-60) }); } }
+            let c = kume.get(k); if (!c) kume.set(k, c = []); c.push({ rk: duz(rk).trim(), id: tag(b, "id"), ln: dest(tag(b, "link")).slice(-60) }); } }
         const p = num(tag(b, "price")), sp = num(tag(b, "sale_price"));
         if (sp > 0) { saleVar++; if (sp !== p) saleFarkli++; }
         const now = sp > 0 ? sp : p, pct = p > 0 && now < p ? Math.round((1 - now / p) * 100) : 0;
