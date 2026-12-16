@@ -34,7 +34,22 @@ async function token() {   // hizmet hesabıyla kısa ömürlü erişim anahtar�
   return (await r.json()).access_token;
 }
 
+// Kurulum denemesi (bildirim-testi.yml): TEST_TOPIC verilirse yalnızca o konuya tek deneme bildirimi gider.
+// TEST_KURU=1 ise Google iletiyi yalnızca doğrular, kimseye göndermez (anahtar ve proje ayarı sınanır).
+async function deneme() {
+  if (!SA || !SA.private_key || !SA.project_id || !SA.client_email) { console.log("DENEME KALDI: FCM_SERVICE_ACCOUNT okunamadı (boş ya da geçerli JSON değil)"); process.exit(1); }
+  console.log("hizmet hesabı okundu, proje: " + SA.project_id);
+  const tk = await token(); console.log("erişim anahtarı alındı");
+  const kuru = process.env.TEST_KURU === "1", konu = process.env.TEST_TOPIC;
+  const msg = { validate_only: kuru, message: { topic: konu, notification: { title: "Dipbu deneme bildirimi", body: "Bildirim kurulumu çalışıyor." }, data: { deneme: "1" } } };
+  const r = await fetch(FCM + "/v1/projects/" + SA.project_id + "/messages:send", { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify(msg) });
+  const t = await r.text(); let hata = ""; try { hata = (JSON.parse(t).error || {}).message || ""; } catch (e) {}
+  console.log((r.ok ? "DENEME GEÇTİ" : "DENEME KALDI") + ": HTTP " + r.status + (kuru ? " (yalnızca doğrulama, gönderilmedi)" : " (konu " + konu + ")") + (hata ? " · " + hata : ""));
+  process.exit(r.ok ? 0 : 1);
+}
+
 (async () => {
+  if (process.env.TEST_TOPIC) return deneme();
   let d; try { d = JSON.parse(fs.readFileSync(FILE, "utf8")).d || []; } catch (e) { console.log("bildirim: düşen ürün dosyası yok, atlandı"); return; }
   const liste = d.filter(x => x.u && x.once > x.simdi && (1 - x.simdi / x.once) * 100 >= MIN_PCT)
     .sort((a, b) => (1 - b.simdi / b.once) - (1 - a.simdi / a.once)).slice(0, MAX);

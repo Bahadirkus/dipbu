@@ -1,0 +1,30 @@
+name: Bildirim kurulum denemesi
+# Elle çalıştırılır. Firebase anahtarının (FCM_SERVICE_ACCOUNT) geçerli olduğunu sınar; istenirse tek bir konuya
+# "Dipbu deneme bildirimi" gönderir. Ürün feed'lerine dokunmaz.
+on:
+  workflow_dispatch:
+    inputs:
+      konu:
+        description: "Bildirim konusu (ör. u_abc123). Boşsa yalnızca doğrulama yapılır."
+        required: false
+        default: ""
+      gonder:
+        description: "1 ise bildirim gerçekten gönderilir; değilse Google yalnızca doğrular"
+        required: false
+        default: "0"
+permissions:
+  contents: read
+jobs:
+  deneme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deneme
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          TEST_TOPIC: ${{ inputs.konu != '' && inputs.konu || 'dipbu_deneme' }}
+          TEST_KURU: ${{ inputs.gonder == '1' && inputs.konu != '' && '0' || '1' }}
+        run: node tools/feed/bildir.js
