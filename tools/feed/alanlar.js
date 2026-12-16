@@ -16,7 +16,7 @@ async function bak(store, limit) {
   let n = 0, saleVar = 0, saleFarkli = 0;
   const kova = { "0": 0, "1-9": 0, "10-19": 0, "20-29": 0, "30-39": 0, "40-49": 0, "50+": 0 };
   const ornek = [];
-  const grp = new Map(), model = new Map();   // renk tanısı: grup içinde kaç renk, aynı model kaç gruba bölünmüş
+  const grp = new Map(), model = new Map(), kume = new Map();   // kume: birleştirme adayı (marka + renksiz ad + liste fiyatı)   // renk tanısı: grup içinde kaç renk, aynı model kaç gruba bölünmüş
 
   const r = await fetch(BASE + slugOf(store) + ".xml", { headers: { "User-Agent": "Dipbu feed diagnostic (dipbu.app)" }, signal: AbortSignal.timeout(300000) });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -35,7 +35,12 @@ async function bak(store, limit) {
           let o = grp.get(g); if (!o) grp.set(g, o = { rk: new Set(), ln: new Set(), im: new Set() });
           o.rk.add(rk); o.ln.add(tag(b, "link").split("?")[0]); o.im.add(tag(b, "image_link"));
           const ad = tag(b, "title").toLocaleLowerCase("tr").replace(rk, "").replace(/\s+/g, " ").trim() + "|" + tag(b, "brand");
-          let m = model.get(ad); if (!m) model.set(ad, m = new Map()); m.set(g, rk); }
+          let m = model.get(ad); if (!m) model.set(ad, m = new Map()); m.set(g, rk);
+          if (!kume.has("#" + g)) { kume.set("#" + g, 1);
+            const RW = /\b(siyah|beyaz|ekru|krem|gri|antrasit|fume|lacivert|navy|mavi|indigo|turkuaz|petrol|saks|yesil|haki|mint|kahve|kahverengi|taba|camel|vizon|bej|kum|ten|nude|kirmizi|bordo|pembe|pudra|fusya|mor|lila|sari|hardal|turuncu|black|white|grey|gray|blue|green|red|pink|brown|acik|koyu|optik|kirik|melanj|cok renkli|renkli)\b/g;
+            const duz = x => x.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, " ");
+            const k = tag(b, "brand").toLowerCase() + "|" + duz(tag(b, "title")).replace(duz(rk).trim() ? new RegExp("\\b" + duz(rk).trim() + "\\b", "g") : /$^/, " ").replace(RW, " ").replace(/\s+/g, " ").trim() + "|" + num(tag(b, "price"));
+            let c = kume.get(k); if (!c) kume.set(k, c = []); c.push({ rk: duz(rk).trim(), id: tag(b, "id"), ln: tag(b, "link").split("?")[0].slice(-60) }); } }
         const p = num(tag(b, "price")), sp = num(tag(b, "sale_price"));
         if (sp > 0) { saleVar++; if (sp !== p) saleFarkli++; }
         const now = sp > 0 ? sp : p, pct = p > 0 && now < p ? Math.round((1 - now / p) * 100) : 0;
@@ -54,6 +59,12 @@ async function bak(store, limit) {
   { const gs = [...grp.values()], cokRenk = gs.filter(o => o.rk.size > 1), ms = [...model.values()], bolunmus = ms.filter(m => new Set(m.values()).size > 1);
     console.log("renk: grup " + gs.length + " · içinde >1 renk olan grup " + cokRenk.length + " (bunların farklı link " + cokRenk.filter(o => o.ln.size > 1).length + ", farklı görsel " + cokRenk.filter(o => o.im.size > 1).length + ")");
     console.log("renk: aynı ad+marka, farklı renkte ayrı grup olan model " + bolunmus.length + " / " + ms.length + (bolunmus[0] ? " · örnek " + [...model.entries()].find(e => e[1] === bolunmus[0])[0].slice(0, 50) + " -> " + [...bolunmus[0].values()].join(", ") : "")); }
+  { const cs = [...kume.entries()].filter(([k, c]) => !k.startsWith("#") && c.length > 1);
+    const gecerli = cs.filter(([k, c]) => c.every(x => x.rk) && new Set(c.map(x => x.rk)).size === c.length && c.length <= 12);
+    const satir = [...kume.entries()].filter(([k]) => !k.startsWith("#")).length;
+    console.log("birleştirme: " + satir + " kart -> " + (satir - gecerli.reduce((n, [, c]) => n + c.length - 1, 0)) + " kart · birleşen model " + gecerli.length + " · aynı renk tekrarlandığı için birleştirilmeyen küme " + (cs.length - gecerli.length));
+    gecerli.slice(0, 3).forEach(([k, c]) => console.log("  ✓ " + k.slice(0, 60) + "\n      " + c.map(x => x.rk + " " + x.id + " …" + x.ln.slice(-40)).join("\n      ")));
+    cs.filter(e => !gecerli.includes(e)).slice(0, 2).forEach(([k, c]) => console.log("  ✗ " + k.slice(0, 60) + " -> " + c.map(x => x.rk || "?").join(", "))); }
   if (ornek.length) console.log("örnek indirimli: \n  " + ornek.join("\n  ")); else console.log("örnek indirimli: YOK");
 }
 
