@@ -1227,8 +1227,16 @@
     if (skip !== "f" && F.f) l = l.filter(x => x.eff <= F.f);
     if (skip !== "d" && F.d) l = l.filter(x => x.ger);
     if (skip !== "z" && F.z) l = l.filter(x => F.z === "d" ? x.dipmi : x.dd >= 0 && x.dd <= (F.z === "h" ? 7 : 30));
-    return tekle(l);   // süzgeçten SONRA: "kırmızı" seçilince modelin kırmızısı kalır, sayılar da model başına
+    return skip ? l : tekle(l);   // süzgeçten SONRA: "kırmızı" seçilince modelin kırmızısı kalır
   }
+  /* Seçenek sayıları model başına: bir seçeneğin sayısı, o seçenek uygulanınca listede kalacak kart sayısıdır
+     (modelin renklerinden biri uyuyorsa model bir kez sayılır). skip'li fApply bu yüzden tekillenmemiş döner. */
+  function cntM(l, f) {
+    const m = {}, gor = new Set();
+    l.forEach(x => { const k = x.md ? x.s + "|" + x.md : ""; f(x).forEach(v => { if (k) { const kk = v + "\u0001" + k; if (gor.has(kk)) return; gor.add(kk); } m[v] = (m[v] || 0) + 1; }); });
+    return m;
+  }
+  const sayM = (l, f) => tekle(l.filter(f)).length;
   /* Aynı modelin renkleri (tools/feed/model.js) listede tek kart: ilk gelen kalır, diğerleri ürün sayfasında seçilir. */
   function tekle(l) {
     if (!l.some(x => x.md)) return l;
@@ -1248,7 +1256,7 @@
     return sheetIcin(F, () => fSheetBodyHam(F));
   }
   function fSheetBodyHam(F) {
-    const cnt = (l, f) => { const m = {}; l.forEach(x => f(x).forEach(v => { m[v] = (m[v] || 0) + 1; })); return m; };
+    const cnt = cntM;
     const opt = (k, v, label, n, on, cls) => '<button class="fo' + (cls || "") + (on ? " on" : "") + '" data-f="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '"' + (n === 0 && !on ? " disabled" : "") + ">" + esc(label) + (n != null ? ' <span class="n">' + n + "</span>" : "") + "</button>";
     const sec = (t, sub, inner) => inner ? '<section class="fsec"><h3>' + t + (sub ? ' <span>' + sub + "</span>" : "") + '</h3><div class="fopts">' + inner + "</div></section>" : "";
     const cU = cnt(fApply(F, "u"), x => [x.p]), cB = cnt(fApply(F, "b"), x => x.szt || []), cM = cnt(fApply(F, "m"), x => [x.b]);
@@ -1280,13 +1288,13 @@
       (gosterG ? sec("Beden", "birden çok seçebilirsin", sizes("g")) : "") + (gosterA ? sec("Ayakkabı numarası", "", sizes("a")) : "") + (gosterC ? sec("Çocuk bedeni", "", sizes("c")) : "") +
       (function () {   // Renk: yalnızca rengi bilinen ürün varsa gösterilir; sayılar diğer seçimlerle birlikte hesaplanır
         const P = renkPalet(); if (!P.length) return "";
-        const cR = P.map(() => 0); fApply(F, "r").forEach(x => { const m2 = x.rk || 0; if (m2) for (let i = 0; i < P.length; i++) if (m2 & (1 << i)) cR[i]++; });
+        const cR0 = cntM(fApply(F, "r"), x => { const m2 = x.rk || 0, o = []; if (m2) for (let i = 0; i < P.length; i++) if (m2 & (1 << i)) o.push(i); return o; }), cR = P.map((e, i) => cR0[i] || 0);
         if (!cR.some(n => n > 0) && !F.r.length) return "";
         return sec("Renk", "birden çok seçebilirsin", P.map((e, i) => cR[i] || F.r.includes(e[0]) ? '<button class="fo renk' + (F.r.includes(e[0]) ? " on" : "") + '" data-f="r" data-v="' + e[0] + '" aria-pressed="' + F.r.includes(e[0]) + '"' + (!cR[i] && !F.r.includes(e[0]) ? " disabled" : "") + '><i class="rd' + (e[2] ? "" : " cok") + '"' + (e[2] ? ' style="background:' + e[2] + '"' : "") + "></i>" + esc(e[1]) + ' <span class="n">' + cR[i] + "</span></button>" : "").join(""));
       })() +
-      sec("İndirim", "", F_DISC.map(v => opt("i", v, "%" + v + " ve üzeri", lI.filter(x => x.pct >= v).length, F.i === v)).join("") +
-        opt("d", 1, "Yalnızca Dipbu onaylı", fApply(F, "d").filter(x => x.ger).length, !!F.d)) +
-      sec("Fiyat", "", F_PRICE.map(v => opt("f", v, tl(v) + " ve altı", lF.filter(x => x.eff <= v).length, F.f === v)).join("")) +
+      sec("İndirim", "", F_DISC.map(v => opt("i", v, "%" + v + " ve üzeri", sayM(lI, x => x.pct >= v), F.i === v)).join("") +
+        opt("d", 1, "Yalnızca Dipbu onaylı", sayM(fApply(F, "d"), x => x.ger), !!F.d)) +
+      sec("Fiyat", "", F_PRICE.map(v => opt("f", v, tl(v) + " ve altı", sayM(lF, x => x.eff <= v), F.f === v)).join("")) +
       sec("Marka", "", markalar);
   }
   const FOPEN = {};   // Filtrele sayfasında açılmış uzun listeler (tüm bedenler, tüm markalar)
@@ -1343,7 +1351,7 @@
        sunucuda hazırlanan dizinden okunur. */
     const cU = {};
     if (FCTX.sabit) { const m = katIndex().m || {}; Object.keys(m).forEach(s2 => { if (BRANDS[s2]) Object.keys(m[s2]).forEach(k => { if (PMAP[k] && m[s2][k]) cU[k] = (cU[k] || 0) + katTekil(s2, k); }); }); }
-    else fApply(F, "u").forEach(x => { cU[x.p] = (cU[x.p] || 0) + 1; });
+    else Object.assign(cU, cntM(fApply(F, "u"), x => [x.p]));
     const catKeys = Object.keys(cU).concat(F.u.filter(k => !cU[k])).sort((a, b) => (cU[b] || 0) - (cU[a] || 0)); F.u.forEach(k => { cU[k] = cU[k] || 0; });
     // Hangi kayıtlı kişi seçili: cinsiyeti ve bedenleri o kişiyle birebir aynıysa
     const aktifKisi = (KISILER.find(k => k.k === F.k && F.b.length && kisiBedenler(k).length === F.b.length && kisiBedenler(k).every(t => F.b.includes(t))) || {}).id || "";
@@ -1362,7 +1370,7 @@
         '<button class="fbtn' + (nF ? " on" : "") + '" data-fopen aria-haspopup="dialog">' + I_FILTER + "Filtrele" + (nF ? ' <b>' + nF + "</b>" : "") + "</button>" +
         '<label class="chip-select' + (F.s ? " on" : "") + '"><span class="sr">Sırala</span><select data-fsort>' + F_SORT.map(x => '<option value="' + x[0] + '"' + (F.s === x[0] ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select></label>" +
         (function () {   // Dipbu onaylı: düşüşü kendi ölçümümüzde gördüklerimiz
-          const n = (FCTX.sabit ? findsRaw() : fApply(F, "d")).filter(x => x.ger).length;
+          const n = sayM(FCTX.sabit ? findsRaw() : fApply(F, "d"), x => x.ger);
           // Dipbu onaylı ile "ne zaman düştü" çipleri birbirini kapatır: ikisi birden seçilince aynı listeyi verip
           // kullanıcıyı şaşırtıyordu. İkisi de görünür kalır, yalnızca basılan işaretlenir.
           // Sonuç yoksa da gösterilir (sönük ve tıklanamaz): kategoriye girince çipin yok olması tutarsız duruyordu
@@ -1370,7 +1378,7 @@
             : '<span class="chip off" aria-disabled="true" title="Bu seçimde ölçümle doğrulanmış düşüş yok">Dipbu onaylı <span class="n">0</span></span>';
         })() +
         (function () {   // ne zaman düştü: kendi ölçümümüzden
-          const zl = fApply(F, "z"), nH = zl.filter(x => x.dd >= 0 && x.dd <= 7).length, nA = zl.filter(x => x.dd >= 0 && x.dd <= 30).length, nD = zl.filter(x => x.dipmi).length;
+          const zl = fApply(F, "z"), nH = sayM(zl, x => x.dd >= 0 && x.dd <= 7), nA = sayM(zl, x => x.dd >= 0 && x.dd <= 30), nD = sayM(zl, x => x.dipmi);
           const c = (k, ad, n) => n || F.z === k ? '<a class="chip' + (F.z === k ? " on" : "") + '" href="' + findsLink(F, { z: F.z === k ? "" : k, d: 0, n: 0 }) + '">' + ad + ' <span class="n">' + n.toLocaleString("tr-TR") + "</span></a>" : "";
           return c("h", "Bu hafta düşenler", nH) + (nA > nH || F.z === "a" ? c("a", "Bu ay düşenler", nA) : "") + c("d", "Dip fiyat", nD);
         })() + "</div>" +
@@ -1379,7 +1387,7 @@
         catKeys.map(k => '<a class="chip' + (F.u.includes(k) ? " on" : "") + '" href="' + findsLink(F, { u: F.u.includes(k) ? F.u.filter(x => x !== k) : F.u.concat(k), t: "", n: 0 }) + '"' + (F.u.includes(k) ? ' aria-current="true"' : "") + ">" + esc(PMAP[k].name) + ' <span class="n">' + cU[k] + "</span></a>").join("") + "</div>" : "") +
       (function () {   // Alt türler: tek kategori seçiliyken, dizin hazırsa. Sayılar diğer süzgeçlerle birlikte kesin hesaplanır.
         const al = FCTX.dizin && Array.isArray(SUZ) ? altListe(F) : null; if (!al) return "";
-        const say = {}; fApply(F, "t").forEach(x => { if (x.at) say[x.at] = (say[x.at] || 0) + 1; });
+        const say = cntM(fApply(F, "t"), x => x.at ? [x.at] : []);
         const cip = al.map((e, i) => say[i + 1] || F.t === e[0] ? '<a class="chip' + (F.t === e[0] ? " on" : "") + '" href="' + findsLink(F, { t: F.t === e[0] ? "" : e[0], n: 0 }) + '"' + (F.t === e[0] ? ' aria-current="true"' : "") + ">" + esc(e[1]) + ' <span class="n">' + (say[i + 1] || 0) + "</span></a>" : "").join("");
         return cip ? '<div class="chips falt"><a class="chip' + (F.t ? "" : " on") + '" href="' + findsLink(F, { t: "", n: 0 }) + '">Hepsi</a>' + cip + "</div>" : "";
       })() +
