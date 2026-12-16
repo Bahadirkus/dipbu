@@ -2229,13 +2229,13 @@
         '<span class="mc-top">' + logoOpen(k, " mc-logo") + "</span></span>" +
         '<span class="mc-body"><span class="mc-nm">' + esc(b.name) + "</span>" +
         (n ? '<span class="mc-dip"><b>' + n.toLocaleString("tr-TR") + "</b> indirimli ürün</span>" : '<span class="mc-dip mc-yok">Şu an indirimli ürün yok</span>') +
-        '<span class="mc-meta">' + (top ? top.toLocaleString("tr-TR") + " ürün" : "") + (n && maxP[k] ? (top ? " · " : "") + "%" + maxP[k] + "'e varan" : "") + "</span>" +
+        '<span class="mc-meta">' + (top ? top.toLocaleString("tr-TR") + " ürün" : "") + (n && maxP[k] ? (top ? " · " : "") + "en çok %" + maxP[k] : "") + "</span>" +
         (kg ? '<span class="mc-kargo">' + esc(kg) + "</span>" : "") + "</span></a>" +
         '<button class="star-btn mc-star' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(b.name) + ' favori">' + I.star + "</button></div>";
     };
     return { tab: "magaza", html:
       '<header class="appbar"><div class="appbar-in"><h1>Mağazalar</h1>' + profBtn() + "</div></header>" +
-      '<p class="mc-ozet">' + ps.length + " mağaza · " + urun.toLocaleString("tr-TR") + " ürün · " + dip.toLocaleString("tr-TR") + " indirimli</p>" +
+      '<p class="mc-ozet">' + ps.length + " mağaza · " + (window.KATINDEX ? urun.toLocaleString("tr-TR") + " ürün · " : "") + dip.toLocaleString("tr-TR") + " indirimli</p>" +   // toplam ürün dizin gelince yazılır (0 görünmesin)
       '<div class="mgrid">' + ps.map(kart).join("") + "</div>" };
   }
 
