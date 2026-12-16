@@ -10,7 +10,7 @@ const slugOf = s => (stores.find(x => x.store === s) || {}).slug || s;
 const val = v => String(v).replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1").replace(/\s+/g, " ").trim();
 const tag = (b, t) => { const m = b.match(new RegExp("<(?:g:)?" + t + ">([\\s\\S]*?)</(?:g:)?" + t + ">")); return m ? val(m[1]) : ""; };
 // Feed'deki link ortaklık adresidir (ad.reklm.com/aff_c?...&url=<ürün>): ürün adresi url parametresinden çıkarılır
-const dest = l => { const i = l.indexOf("&url="); let d = i < 0 ? l : l.slice(i + 5); try { d = decodeURIComponent(d); } catch (e) {} return d.split(/[?#]/)[0]; };
+const dest = l => { l = String(l).replace(/&amp;/g, "&"); const i = l.indexOf("&url="); let d = i < 0 ? l : l.slice(i + 5); try { d = decodeURIComponent(d); } catch (e) {} return d.split(/[?#]/)[0]; };
 const num = v => { const m = String(v).replace(/\s/g, "").match(/(\d+(?:[.,]\d+)?)/); return m ? parseFloat(m[1].replace(",", ".")) : 0; };
 
 async function bak(store, limit) {
