@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T12:04:13.622Z",
+ "at": "2026-12-16T13:05:52.002Z",
  "stores": [
   {
    "store": "colins",
@@ -16,7 +16,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "sportive",
@@ -25,7 +25,7 @@
    "lm": "Wed, 16 Dec 2026 09:19:13 GMT",
    "items": 21324,
    "products": 4232,
-   "rows": 892,
+   "rows": 879,
    "sayac": {
     "gercek": 132,
     "sahte": 5,
@@ -42,7 +42,7 @@
    "lm": "Tue, 15 Dec 2026 21:05:14 GMT",
    "items": 1449,
    "products": 1449,
-   "rows": 558,
+   "rows": 355,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
@@ -59,7 +59,7 @@
    "lm": "Wed, 16 Dec 2026 09:17:59 GMT",
    "items": 14242,
    "products": 3185,
-   "rows": 464,
+   "rows": 408,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
@@ -84,7 +84,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "hatemoglu",
@@ -93,7 +93,7 @@
    "lm": "Wed, 16 Dec 2026 09:07:54 GMT",
    "items": 8120,
    "products": 3343,
-   "rows": 282,
+   "rows": 232,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
@@ -135,7 +135,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4
+   "secs": 3
   },
   {
    "store": "ayakkabidunyasi",
@@ -258,358 +258,7 @@
   }
  ],
  "okStores": 13,
- "dusen": 422,
- "dusenler": [
-  {
-   "s": "sportive",
-   "n": "adidas adidas Copa Club Unisex Siyah Kaleci Eldiveni KA7805",
-   "u": "https://www.sportive.com.tr/adidas-copa-club-unisex-siyah-kaleci-eldiveni-ka7805-3/",
-   "once": 5615.92,
-   "simdi": 1011.42
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's Relaxed Fit Erkek Siyah Tişört A2082-0030",
-   "u": "https://www.sporthink.com.tr/urun/levis-erkek-tisort-relaxed-fit-le-a2082-e-0030",
-   "once": 1899.9,
-   "simdi": 699.9
-  },
-  {
-   "s": "gap",
-   "n": "GAP Açık Mavi Logo Pet Kıyafeti",
-   "u": "https://gap.com.tr/logo-pet-kiyafeti-889782-acik-mavi-1/",
-   "once": 1999.95,
-   "simdi": 799.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Yumuşak Dokulu V Yaka T-Shirt",
-   "u": "https://www.marksandspencer.com.tr/erkek-siyah-yumusak-dokulu-v-yaka-t-shirt-5646486347/",
-   "once": 2499.95,
-   "simdi": 1019.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Buklet Dokulu Lastikli Bel Triko Tayt",
-   "u": "https://www.marksandspencer.com.tr/kadin-bej-buklet-dokulu-lastikli-bel-triko-tayt-10000001259173/",
-   "once": 2399.95,
-   "simdi": 999.9
-  },
-  {
-   "s": "sportive",
-   "n": "GAP GAP Logo Jogger Fleece Kadın Gri Günlük Stil Eşofman Alt",
-   "u": "https://www.sportive.com.tr/product/245949/",
-   "once": 3499.95,
-   "simdi": 1499.9
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Slim Fit Jean Pantolon",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-mix-slim-fit-jean-pantolon-5645678449/",
-   "once": 2499.95,
-   "simdi": 1099.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Yüksek Bel Wide Leg Jean Pantolon",
-   "u": "https://www.marksandspencer.com.tr/product/754870/",
-   "once": 3699.95,
-   "simdi": 1699.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Slim Fit Esnek Jean",
-   "u": "https://www.marksandspencer.com.tr/product/706041/",
-   "once": 3899.95,
-   "simdi": 1799.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's Original Housemark Erkek Haki Bisiklet Yaka Ti",
-   "u": "https://www.sporthink.com.tr/urun/levis-erkek-tisort-original-housemark-le-56605-e-0110",
-   "once": 1299.9,
-   "simdi": 599.99
-  },
-  {
-   "s": "ayakkabidunyasi",
-   "n": "Eclipse Eclipse Beyaz Deri Kadın Terlik",
-   "u": "https://www.ayakkabidunyasi.com.tr/eclipse-beyaz-deri-kadin-terlik-4020032031600",
-   "once": 1499.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Haki Keten Klasik Gömlek",
-   "u": "https://gap.com.tr/keten-klasik-gomlek-728110-haki-1/",
-   "once": 4199.95,
-   "simdi": 1999.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Kırmızı Relaxed Gap Logo Jogger Eşofman Altı",
-   "u": "https://gap.com.tr/relaxed-gap-logo-jogger-esofman-alti-674147-kirmizi-1/",
-   "once": 3499.95,
-   "simdi": 1699.99
-  },
-  {
-   "s": "sportive",
-   "n": "Arena Arena Print 2 Unisex Çok Renkli Yüzücü Bone 1E368271",
-   "u": "https://www.sportive.com.tr/arena-print-2-unisex-cok-renkli-yuzucu-bone-1e368271/",
-   "once": 1399.9,
-   "simdi": 699.9
-  },
-  {
-   "s": "ayakkabidunyasi",
-   "n": "Provoq Provoq Siyah Provoq 001 Siyah Erkek Kemer",
-   "u": "https://www.ayakkabidunyasi.com.tr/provoq-siyah-provoq-001-siyah-erkek-kemer-7001g001100",
-   "once": 255,
-   "simdi": 127.5
-  },
-  {
-   "s": "gap",
-   "n": "GAP Kırmızı Çizgili T-Shirt Elbise",
-   "u": "https://gap.com.tr/cizgili-t-shirt-elbise-718480-kirmizi-3/",
-   "once": 1999.95,
-   "simdi": 999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's 501 Kadın Mavi Jean A1959-0024",
-   "u": "https://www.sporthink.com.tr/levis-501-kadin-mavi-jean-a1959-0024",
-   "once": 2299.9,
-   "simdi": 1149.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's 721 High Rise Skinny Kadın Mavi Jean 18882-070",
-   "u": "https://www.sporthink.com.tr/levis-721-high-rise-skinny-kadin-mavi-jean-18882-0704",
-   "once": 1799.9,
-   "simdi": 899.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Comfort Kesim Pantolon",
-   "u": "https://www.marksandspencer.com.tr/erkek-mavi-comfort-kesim-pantolon-10000001142628/",
-   "once": 3899.95,
-   "simdi": 1999.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuklu Kick Flare Pantolon",
-   "u": "https://www.marksandspencer.com.tr/kadin-medium-indigo-pamuklu-kick-flare-pantolon-10000001519869/",
-   "once": 3299.95,
-   "simdi": 1699.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "BERING Bering 12934-909 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/bering-12934-909-kol-saati",
-   "once": 7040,
-   "simdi": 3650
-  },
-  {
-   "s": "konyalisaat",
-   "n": "ESSENCE Essence ES6918FE.520 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/essence-es6918fe520-kol-saati",
-   "once": 7999,
-   "simdi": 4159.35
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Supima Pamuk Pijama Üstü",
-   "u": "https://www.marksandspencer.com.tr/erkek-bordo-new-aut-vest-10000000971716/",
-   "once": 1599.95,
-   "simdi": 849.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Slim Fit Chino Pantolon",
-   "u": "https://www.marksandspencer.com.tr/product/685338/",
-   "once": 3199.95,
-   "simdi": 1699.99
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Quarter Run 3-Pack Unisex Çok Renkli Koşu Çorap 11",
-   "u": "https://www.sportive.com.tr/hoka-quarter-run-3-pack-unisex-cok-renkli-kosu-corap-1173952-vyr-1/",
-   "once": 2599,
-   "simdi": 1424.91
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Keten Karışımlı Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-beyaz-keten-karisimli-bluz-10000001413697/",
-   "once": 1999.99,
-   "simdi": 1104.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer İpeksi Dokulu Tişört",
-   "u": "https://www.marksandspencer.com.tr/product/771797/",
-   "once": 1999.95,
-   "simdi": 1104.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Ultraheat Yarım Fermuarlı Koşu Üstü",
-   "u": "https://www.marksandspencer.com.tr/product/771948/",
-   "once": 1999.95,
-   "simdi": 1104.92
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LIP Lip BIG TV 671659 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lip-big-tv-671659-kol-saati",
-   "once": 48100,
-   "simdi": 26700
-  },
-  {
-   "s": "gap",
-   "n": "GAP Açık Mavi Relaxed Original T-Shirt",
-   "u": "https://gap.com.tr/relaxed-original-t-shirt-831299-acik-mavi/",
-   "once": 899.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Çiçek Desenli Flare Legging Tayt",
-   "u": "https://gap.com.tr/flare-legging-tayt-719772-cicek-desenli/",
-   "once": 1499.95,
-   "simdi": 839.97
-  },
-  {
-   "s": "sportive",
-   "n": "Arena Arena Water Prints Beach Erkek Mavi Deniz Şortu 007159",
-   "u": "https://www.sportive.com.tr/product/232048/",
-   "once": 1599.9,
-   "simdi": 899.9
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Autograph Teknik Chino Pantolon",
-   "u": "https://www.marksandspencer.com.tr/erkek-yesil-autograph-teknik-chino-pantolon-10000001350752/",
-   "once": 2999.9,
-   "simdi": 1699.99
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Run Unisex Yeşil Koşu Şapka 1164330-NEGN",
-   "u": "https://www.sportive.com.tr/hoka-run-unisex-yesil-kosu-sapka-1164330-negn/",
-   "once": 1999,
-   "simdi": 1139.05
-  },
-  {
-   "s": "gap",
-   "n": "GAP Açık Kahverengi Fitilli Pointelle Crewneck T-Shirt",
-   "u": "https://gap.com.tr/v-ss-fitilli-2x2-p-822837-acik-kahverengi-3/",
-   "once": 849.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Mor CashSoft Bisiklet Yaka Kazak",
-   "u": "https://gap.com.tr/cashsoft-bisiklet-yaka-kazak-834127-mor/",
-   "once": 1699.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuk Karışımlı Barrel Leg Pantolon",
-   "u": "https://www.marksandspencer.com.tr/kadin-pembe-pamuk-karisimli-barrel-leg-pantolon-10000001424688/",
-   "once": 3299.95,
-   "simdi": 1954.92
-  },
-  {
-   "s": "konyalisaat",
-   "n": "SLAZENGER Slazenger SL.09.1812.2.12 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/slazenger-sl091812212-kol-saati",
-   "once": 6499,
-   "simdi": 3899.03
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saf Pamuklu T-Shirt",
-   "u": "https://www.marksandspencer.com.tr/product/740922/",
-   "once": 499.99,
-   "simdi": 299.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Pembe Featherweight Turtleneck T-Shirt",
-   "u": "https://gap.com.tr/featherweight-turtleneck-t-shirt-843473-pembe-2/",
-   "once": 999.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "QUANTUM Quantum HNG1282.151 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/quantum-hng1282151-kol-saati-47988",
-   "once": 9999,
-   "simdi": 5999.4
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Savannah Dantelli Balenli Sütyen",
-   "u": "https://www.marksandspencer.com.tr/ic-giyim-medium-kahverengi-savannah-dantelli-balenli-sutyen-10000001460689/",
-   "once": 2499.95,
-   "simdi": 1499.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Runfalcon 5 Kadın Beyaz Koşu Ayakkabısı JQ9401",
-   "u": "https://www.sporthink.com.tr/adidas-runfalcon-5-kadin-beyaz-kosu-ayakkabisi-jq9401",
-   "once": 4499,
-   "simdi": 2699.99
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Race Day Split Erkek Siyah Koşu Şort 1180455-BLK",
-   "u": "https://www.sportive.com.tr/hoka-race-day-split-erkek-siyah-kosu-sort-1180455-blk/",
-   "once": 4599,
-   "simdi": 2774
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuklu Geniş Paça Jogger Eşofman Altı",
-   "u": "https://www.marksandspencer.com.tr/product/702451/",
-   "once": 1399.95,
-   "simdi": 849.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 5'li Cotton Lycra Brazilian Külot Seti",
-   "u": "https://www.marksandspencer.com.tr/ic-giyim-pembe-5-li-cotton-lycra-brazilian-kulot-seti-10000001148605/",
-   "once": 1299.95,
-   "simdi": 799.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3’lü Pamuk Karışımlı Yüksek Bel Külot",
-   "u": "https://www.marksandspencer.com.tr/kadin-mor-3lu-pamuk-karisimli-yuksek-bel-kulot-10000001699031/",
-   "once": 1299.95,
-   "simdi": 799.99
-  },
-  {
-   "s": "sportive",
-   "n": "Sportive Sportive Welton Kadın Mor Antrenman Sporcu Sütyeni ",
-   "u": "https://www.sportive.com.tr/sportive-welton-kadin-mor-antrenman-sporcu-sutyeni-25kk1037-lil/",
-   "once": 799.9,
-   "simdi": 499.9
-  },
-  {
-   "s": "gap",
-   "n": "GAP Lacivert Recycled Logo Puffer Şişme Yelek",
-   "u": "https://gap.com.tr/recycled-logo-puffer-sisme-yelek-818719-lacivert/",
-   "once": 3999.99,
-   "simdi": 2499.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "BERING Bering 14531-565 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/bering-14531-565-kol-saati",
-   "once": 7760,
-   "simdi": 4850
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
