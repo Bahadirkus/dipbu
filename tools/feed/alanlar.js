@@ -16,6 +16,7 @@ async function bak(store, limit) {
   let n = 0, saleVar = 0, saleFarkli = 0;
   const kova = { "0": 0, "1-9": 0, "10-19": 0, "20-29": 0, "30-39": 0, "40-49": 0, "50+": 0 };
   const ornek = [];
+  const bd = { av: {}, u: new Map(), ornek: [] };
   const grp = new Map(), model = new Map(), kume = new Map();   // kume: birleştirme adayı (marka + renksiz ad + liste fiyatı)   // renk tanısı: grup içinde kaç renk, aynı model kaç gruba bölünmüş
 
   const r = await fetch(BASE + slugOf(store) + ".xml", { headers: { "User-Agent": "Dipbu feed diagnostic (dipbu.app)" }, signal: AbortSignal.timeout(300000) });
@@ -31,6 +32,14 @@ async function bak(store, limit) {
       if (s >= 0) {
         const b = buf.slice(s + 6, e); n++;
         if (process.env.ARA && b.includes(process.env.ARA)) console.log("ARA " + ["id", "item_group_id", "size", "color", "availability", "price", "sale_price"].map(t => t + "=" + tag(b, t)).join(" · "));
+        if (process.env.BEDEN) {   // beden/stok tanısı: hangi bedenler stokta, fiyatı farklı beden var mı, link renk başına mı
+          const av = tag(b, "availability"); bd.av[av] = (bd.av[av] || 0) + 1;
+          const g = tag(b, "item_group_id") || tag(b, "link").split("?")[0], rk = tag(b, "color"), k = g + "|" + rk;
+          let o = bd.u.get(k); if (!o) bd.u.set(k, o = { rows: 0, sz: new Set(), szS: new Map(), ln: new Set(), t: tag(b, "title") });
+          o.rows++; o.sz.add(tag(b, "size")); o.ln.add(tag(b, "link").split("?")[0]);
+          if (/^in[ _]stock$/i.test(av) && num(tag(b, "price")) > 0) o.szS.set(tag(b, "size"), (num(tag(b, "sale_price")) || num(tag(b, "price"))) + "|" + num(tag(b, "price")));
+          if (bd.ornek.length < 4 && n % 997 === 1) bd.ornek.push(["id", "item_group_id", "title", "size", "color", "availability"].map(t => t + "=" + tag(b, t).slice(0, 50)).join(" · ") + " · link=…" + tag(b, "link").split("?")[0].slice(-45));
+        }
         for (const m of b.matchAll(/<(?:g:)?([a-z_0-9]+)>([\s\S]*?)<\/(?:g:)?\1>/g)) if (val(m[2])) alanlar.set(m[1], (alanlar.get(m[1]) || 0) + 1);
         { const g = tag(b, "item_group_id") || tag(b, "link"), rk = tag(b, "color").toLocaleLowerCase("tr");
           let o = grp.get(g); if (!o) grp.set(g, o = { rk: new Set(), ln: new Set(), im: new Set() });
@@ -67,6 +76,19 @@ async function bak(store, limit) {
     gecerli.slice(0, 3).forEach(([k, c]) => console.log("  ✓ " + k.slice(0, 60) + "\n      " + c.map(x => x.rk + " " + x.id + " …" + x.ln.slice(-40)).join("\n      ")));
     cs.filter(e => !gecerli.includes(e)).slice(0, 2).forEach(([k, c]) => console.log("  ✗ " + k.slice(0, 60) + " -> " + c.map(x => x.rk || "?").join(", "))); }
   if (ornek.length) console.log("örnek indirimli: \n  " + ornek.join("\n  ")); else console.log("örnek indirimli: YOK");
+  if (process.env.BEDEN) {
+    const us = [...bd.u.values()], stoklu = us.filter(o => o.szS.size);
+    let farkliFiyat = 0, dusen = 0, tekSatir = 0, linkCok = 0;
+    for (const o of stoklu) {
+      const say = {}; for (const v of o.szS.values()) say[v] = (say[v] || 0) + 1;
+      const enCok = Math.max(...Object.values(say)); if (Object.keys(say).length > 1) { farkliFiyat++; dusen += o.szS.size - enCok; }
+    }
+    us.forEach(o => { if (o.rows === 1) tekSatir++; if (o.ln.size > 1) linkCok++; });
+    const dag = {}; stoklu.forEach(o => { const k = Math.min(o.szS.size, 8); dag[k] = (dag[k] || 0) + 1; });
+    console.log("beden: availability " + JSON.stringify(bd.av) + " · renk birimi " + us.length + " (tek satırlı " + tekSatir + ", birden çok linkli " + linkCok + ") · stokta bedeni olan " + stoklu.length);
+    console.log("beden: stoktaki beden sayısı dağılımı " + JSON.stringify(dag) + " · bedenleri farklı fiyatlı birim " + farkliFiyat + " (bizim attığımız beden " + dusen + ")");
+    bd.ornek.forEach(x => console.log("  satır " + x));
+  }
 }
 
 (async () => {

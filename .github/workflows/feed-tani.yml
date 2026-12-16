@@ -29,4 +29,5 @@ jobs:
           FEED_BASE: ${{ secrets.FEED_BASE }}
           LIMIT: ${{ inputs.limit }}
           ARA: ${{ inputs.ara }}
+          BEDEN: "1"
         run: node tools/feed/alanlar.js ${{ inputs.magazalar }}
