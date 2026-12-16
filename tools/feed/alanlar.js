@@ -30,6 +30,7 @@ async function bak(store, limit) {
       const s = buf.lastIndexOf("<item>", e);
       if (s >= 0) {
         const b = buf.slice(s + 6, e); n++;
+        if (process.env.ARA && b.includes(process.env.ARA)) console.log("ARA " + ["id", "item_group_id", "size", "color", "availability", "price", "sale_price"].map(t => t + "=" + tag(b, t)).join(" · "));
         for (const m of b.matchAll(/<(?:g:)?([a-z_0-9]+)>([\s\S]*?)<\/(?:g:)?\1>/g)) if (val(m[2])) alanlar.set(m[1], (alanlar.get(m[1]) || 0) + 1);
         { const g = tag(b, "item_group_id") || tag(b, "link"), rk = tag(b, "color").toLocaleLowerCase("tr");
           let o = grp.get(g); if (!o) grp.set(g, o = { rk: new Set(), ln: new Set(), im: new Set() });

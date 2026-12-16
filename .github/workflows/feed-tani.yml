@@ -8,6 +8,10 @@ on:
         description: "Mağaza adları (boşlukla ayrılmış), örn: colins saatsaat ayakkabidunyasi"
         required: true
         default: "colins saatsaat ayakkabidunyasi gap"
+      ara:
+        description: "Feed satırında aranacak metin (ör. ürün kodu); bulunan satırların beden/stok/fiyatı yazılır"
+        required: false
+        default: ""
       limit:
         description: "Her feed'den incelenecek satır sayısı"
         required: false
@@ -24,4 +28,5 @@ jobs:
         env:
           FEED_BASE: ${{ secrets.FEED_BASE }}
           LIMIT: ${{ inputs.limit }}
+          ARA: ${{ inputs.ara }}
         run: node tools/feed/alanlar.js ${{ inputs.magazalar }}
