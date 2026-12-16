@@ -816,27 +816,26 @@
   /* Fiyat takibi kutusu: yalnızca Dipbu'nun kendi ölçümleri yazılır, mağazanın iddiası değil. */
   function takipKutu(x) {
     if (!(x.tk >= 0)) return "";
-    const r = [];
-    // Onayın ne olduğu ürün sayfasında birebir yazar: neyi, neye göre, ne zaman ölçtük
+    const r = [], gun = d => d === 0 ? "bugün" : d + " gün önce";
+    // 1) İndirimin kaynağı: kendi ölçümümüz mü, mağazanın beyanı mı
     if (x.ger) {
       const once = x.onc > x.eff ? x.onc : x.r30;
-      r.push('<li class="onayli">' + I.dmark + "<b>Dipbu onaylı:</b> fiyat düşüşü kendi ölçümümüzle doğrulandı" +
-        (once > x.eff ? " — " + tlx(once) + " iken " + tlx(x.eff) + " oldu" : "") +
-        (x.dd === 0 ? ", bugün" : x.dd > 0 ? ", " + x.dd + " gün önce" : "") + ".</li>");
+      r.push('<li class="onayli">' + I.dmark + "<span><b>Fiyatı düştü</b>" +
+        (once > x.eff ? ": " + tlx(once) + " → <b>" + tlx(x.eff) + "</b>" : "") +
+        (x.dd >= 0 ? " · " + gun(x.dd) : "") + '<small>Dipbu kendi ölçümüyle doğruladı.</small></span></li>');
     } else if (x.old > x.eff) {
-      r.push("<li><b>Mağaza indirimi:</b> indirim mağazanın kendi bildirimidir, Dipbu ölçümüyle doğrulanmamıştır.</li>");
+      r.push("<li><b>Mağaza indirimi.</b> Eski fiyat mağazanın beyanıdır, Dipbu doğrulamadı.</li>");
     }
-    // Onaylı üründe indirim bizim ölçümümüze dayanır; mağazanın eski fiyatına dayandığını yazmak yanlış olur
-    // Takip süresi: gün sayısı verilebiliyorsa yazılır, verilemiyorsa cümle hiç kurulmaz
-    if (x.tk >= 1) r.push("<li>Fiyat takibi: <b>" + x.tk + " gün</b></li>");
-    if (!x.ger && x.old > x.eff && x.tk < 7) r.push("<li>İndirim oranı mağazanın bildirdiği eski fiyata göre hesaplanmıştır.</li>");
-    if (x.r30 > 0 && x.tk >= 1) r.push("<li>" + (x.tk >= 30 ? "Son 30 günün en düşük fiyatı" : "Takip süresindeki en düşük fiyat") + ": <b>" + tlx(x.r30) + "</b></li>");
-    if (x.dip > 0 && x.tk >= 1) r.push("<li>Kayıtlardaki en düşük fiyat: <b>" + tlx(x.dip) + "</b>" + (x.dipmi ? " (güncel fiyat)" : "") + "</li>");
-    // Onay satırı eski fiyatı ve tarihi zaten yazdıysa aynı bilgi ikinci kez yazılmaz
-    if (!x.ger && x.dd >= 0 && x.onc > x.now) r.push("<li>Fiyat <b>" + (x.dd === 0 ? "bugün" : x.dd + " gün önce") + "</b> düştü; öncesinde " + tlx(x.onc) + " idi.</li>");
-    else if (x.sbt >= 7) r.push("<li>Fiyat " + x.sbt + " gündür değişmedi.</li>");
-    if (x.zam) r.push("<li>Son 30 gün içinde fiyat artışı kaydedilmiştir.</li>");
-    return '<div class="it-track"><h3>Fiyat takibi</h3><ul>' + r.join("") + "</ul></div>";
+    // 2) Takip süresi + en düşük fiyat tek satırda (en düşük = kayıtlar ve güncel fiyatın en küçüğü)
+    if (x.tk >= 1) {
+      const enAz = Math.min(x.eff, x.dip > 0 ? x.dip : Infinity, x.r30 > 0 ? x.r30 : Infinity);
+      r.push("<li><b>" + x.tk + " gündür</b> takipte · " + (x.eff <= enAz + 0.005 ? "şu anki fiyat <b>en düşüğü</b>" : "en düşük: <b>" + tlx(enAz) + "</b>") + "</li>");
+    }
+    // 3) Onay satırında yazılmadıysa düşüş/sabitlik/artış
+    if (!x.ger && x.dd >= 0 && x.onc > x.now) r.push("<li>" + (x.dd === 0 ? "Bugün" : x.dd + " gün önce") + " " + tlx(x.onc) + " → " + tlx(x.now) + " düştü.</li>");
+    else if (x.sbt >= 7) r.push("<li>Fiyat " + x.sbt + " gündür aynı.</li>");
+    if (x.zam) r.push("<li>Son 30 günde fiyat artışı oldu.</li>");
+    return r.length ? '<div class="it-track"><h3>Fiyat takibi</h3><ul>' + r.join("") + "</ul></div>" : "";
   }
   /* Stok uyarısı. Mağaza feed'lerinde adet bilgisi YOK (stokta var/yok dışında veri gelmiyor), bu yüzden
      "son 2 adet" gibi bir sayı yazılamaz — uyduramayız. Yazabildiğimiz tek gerçek: stokta kaç beden kaldığı.
@@ -1445,7 +1444,7 @@
         (x.eff < x.now
           ? '<p class="it-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></p><p class="pbk it-bk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></p>"
           : '<p class="it-price"><s>' + tlx(x.ref || x.old) + "</s> <b>" + tlx(x.eff) + "</b></p>") +
-        '<p class="it-save">' + (x.ger ? (x.tk >= 30 ? "Son 30 günün en düşük fiyatına göre " : x.tk >= 1 ? "Takip süresindeki en düşük fiyata göre " : "Ölçtüğümüz önceki fiyata göre ") : "Mağazanın yazdığı eski fiyata göre ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" +
+        '<p class="it-save">' + (x.ger ? "Ölçtüğümüz önceki fiyattan " : "Mağazanın yazdığı eski fiyattan ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" +
         kargoNot + takipKutu(x) +
         (sizes.length
           ? '<div class="it-sz" id="it-sz"><h3>Beden' + (sel ? ' <span>' + esc(sel) + "</span>" : "") + '</h3><div class="fopts">' +
@@ -2223,20 +2222,20 @@
     const ps = prodStores(), maxP = {};
     finds().forEach(x => { maxP[x.s] = Math.max(maxP[x.s] || 0, x.pct); });
     const urun = ps.reduce((n, e) => n + katTotal(e[0]), 0), dip = ps.reduce((n, e) => n + e[1], 0);
+    // Sakin liste: tek renk ailesi, marka rengi yalnızca logoda; bilgi iki kısa satırda
     const kart = ([k, n]) => {
       const b = BRANDS[k], top = katTotal(k), kg = kargoKisa(k);
-      return '<div class="mcard-w"><a class="mcard" href="#/marka/' + k + '" style="--mc:' + b.color + '">' +
-        '<span class="mc-top">' + logoOpen(k, " mc-logo") + "</span></span>" +
-        '<span class="mc-body"><span class="mc-nm">' + esc(b.name) + "</span>" +
-        (n ? '<span class="mc-dip"><b>' + n.toLocaleString("tr-TR") + "</b> indirimli ürün</span>" : '<span class="mc-dip mc-yok">Şu an indirimli ürün yok</span>') +
-        '<span class="mc-meta">' + (top ? top.toLocaleString("tr-TR") + " ürün" : "") + (n && maxP[k] ? (top ? " · " : "") + "en çok %" + maxP[k] : "") + "</span>" +
-        (kg ? '<span class="mc-kargo">' + esc(kg) + "</span>" : "") + "</span></a>" +
-        '<button class="star-btn mc-star' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(b.name) + ' favori">' + I.star + "</button></div>";
+      const ust = n ? '<b>' + n.toLocaleString("tr-TR") + "</b> indirimli" + (maxP[k] ? " · %" + maxP[k] + "'e kadar" : "") : "Şu an indirimli ürün yok";
+      const alt = [top ? top.toLocaleString("tr-TR") + " ürün" : "", kg].filter(Boolean).join(" · ");
+      return '<li class="mrow"><a href="#/marka/' + k + '">' + logoOpen(k, " mr-logo") + "</span>" +
+        '<span class="mr-tx"><span class="mr-nm">' + esc(b.name) + '</span><span class="mr-a">' + ust + "</span>" +
+        (alt ? '<span class="mr-b">' + esc(alt) + "</span>" : "") + "</span>" + I.chev + "</a>" +
+        '<button class="star-btn mr-star' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(b.name) + ' favori">' + I.star + "</button></li>";
     };
     return { tab: "magaza", html:
       '<header class="appbar"><div class="appbar-in"><h1>Mağazalar</h1>' + profBtn() + "</div></header>" +
       '<p class="mc-ozet">' + ps.length + " mağaza · " + (window.KATINDEX ? urun.toLocaleString("tr-TR") + " ürün · " : "") + dip.toLocaleString("tr-TR") + " indirimli</p>" +   // toplam ürün dizin gelince yazılır (0 görünmesin)
-      '<div class="mgrid">' + ps.map(kart).join("") + "</div>" };
+      '<ul class="mlist">' + ps.map(kart).join("") + "</ul>" };
   }
 
 

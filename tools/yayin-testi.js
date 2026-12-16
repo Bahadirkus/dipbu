@@ -63,10 +63,19 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // Mağazalar sekmesi (eski Ara sekmesinin yeri) ve eski arama adresi
   {
     const m = await ac("/magazalar");
-    const kartlar = m.d.querySelectorAll(".mgrid .mcard"), sekme = m.d.querySelector('#tabbar a[data-tab="magaza"]');
+    const kartlar = m.d.querySelectorAll(".mlist .mrow"), sekme = m.d.querySelector('#tabbar a[data-tab="magaza"]');
     bak("mağazalar sekmesi: alt menüde, açıkken yanıyor; Ara sekmesi yok", !!sekme && sekme.classList.contains("on") && !m.d.querySelector('#tabbar a[data-tab="ara"]'));
-    bak("mağazalar: her mağaza kartı adıyla çiziliyor", kartlar.length >= 10 && [...kartlar].every(k => k.querySelector(".mc-nm").textContent.trim() && /^#\/marka\/|^\/marka\//.test(k.getAttribute("href"))) && m.hatalar.length === 0, kartlar.length + " kart " + m.hatalar.join(" · "));
+    bak("mağazalar: her mağaza kartı adıyla çiziliyor", kartlar.length >= 10 && [...kartlar].every(k => k.querySelector(".mr-nm").textContent.trim() && /^#\/marka\/|^\/marka\//.test(k.querySelector("a").getAttribute("href"))) && m.hatalar.length === 0, kartlar.length + " kart " + m.hatalar.join(" · "));
     m.w.close();
+    // Fiyat takibi kutusu: onaylı üründe "en düşük" asla güncel fiyattan yüksek yazılmaz
+    const o = await ac("/?d=1");
+    const ilk = o.d.querySelector(".pcard");
+    if (ilk) { o.w.location.hash = ""; ilk.click(); await new Promise(r => setTimeout(r, 1500)); }
+    const kutu = o.d.querySelector(".it-track"), sat = kutu ? kutu.textContent : "";
+    const enAz = (sat.match(/en düşük: ([\d.,]+) TL/) || [])[1], say = v => +String(v).replace(/\./g, "").replace(",", ".");
+    const guncel = o.d.querySelector(".it-track .onayli b + b, .it-track .onayli span b:nth-of-type(1)");
+    bak("fiyat takibi: onaylı satır sade, en düşük fiyat çelişmiyor", !!kutu && /Fiyatı düştü/.test(sat) && !/Kayıtlardaki|Takip süresindeki/.test(sat) && (!enAz || !/→ ([\d.,]+) TL/.test(sat) || say(enAz) <= say(sat.match(/→ ([\d.,]+) TL/)[1])) && o.hatalar.length === 0, sat.slice(0, 160));
+    o.w.close();
     const a = await ac("/ara?q=" + encodeURIComponent("siyah mont"));
     bak("eski arama adresi Dipbu aramasına gidiyor", /^\/\?q=siyah(%20|\+)mont$/.test(a.w.location.pathname + a.w.location.search) && !!a.d.querySelector(".pcard") && a.hatalar.length === 0, a.w.location.pathname + a.w.location.search);
     a.w.close();

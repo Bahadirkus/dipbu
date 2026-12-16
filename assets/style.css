@@ -992,21 +992,18 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .fo.renk.on .rd{box-shadow:0 0 0 1.5px #fff}
 /* Mağazalar sekmesi: kart ızgarası (üst şerit mağazanın rengi, logo şeridin üstüne oturur) */
 .mc-ozet{margin:14px 16px 2px;color:var(--muted);font-size:13px}
-.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 16px 8px}
-@media (min-width:560px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.mcard-w{position:relative}
-.mcard{display:flex;flex-direction:column;height:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;background:var(--paper)}
-.mcard:active{background:var(--fog)}
-.mc-top{display:block;height:56px;background:var(--mc);position:relative}
-.mc-top .logo.mc-logo{position:absolute;left:14px;bottom:-22px;width:48px;height:48px;border-radius:14px;box-shadow:0 0 0 3px var(--paper);font-size:13px}
-.mc-body{display:flex;flex-direction:column;gap:3px;padding:30px 14px 14px}
-.mc-nm{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.015em;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mc-dip{font-size:13px;color:var(--ink-2)}
-.mc-dip b{font-family:var(--display);color:var(--red);font-size:15px;letter-spacing:-.02em}
-.mc-dip.mc-yok{color:var(--muted)}
-.mc-meta{font-size:12px;color:var(--muted)}
-.mc-meta:empty{display:none}
-.mc-kargo{margin-top:6px;align-self:flex-start;font-size:11.5px;font-weight:600;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:3px 8px}
-.mc-star{position:absolute;top:6px;right:4px;color:#fff}
-.mc-star svg{stroke:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-.mc-star.on svg{fill:#fff;stroke:#fff}
+.mlist{list-style:none;margin:6px 0 16px;padding:0 16px;max-width:760px}
+@media (min-width:900px){.mlist{margin-left:auto;margin-right:auto}}
+.mrow{position:relative;border-bottom:1px solid var(--line)}
+.mrow>a{display:flex;align-items:center;gap:12px;padding:13px 44px 13px 0;color:inherit;text-decoration:none}
+.mrow>a:active{opacity:.6}
+.mrow .logo.mr-logo{flex:0 0 40px;width:40px;height:40px;border-radius:10px;font-size:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.mr-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mr-nm{font-family:var(--display);font-weight:600;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr-a{font-size:13px;color:var(--ink-2)}
+.mr-a b{font-weight:650;color:var(--ink)}
+.mr-b{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow>a>svg.chev{flex:0 0 16px;width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2}
+.mr-star{position:absolute;right:16px;top:50%;transform:translateY(-50%)}
+.it-track li.onayli>span{display:flex;flex-direction:column}
+.it-track li.onayli small{font-size:12px;color:var(--muted);margin-top:1px}
