@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (dagi): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["dagi"] = { at: "2026-12-16T12:36", base: "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/", items: {
+(window.PDETAIL = window.PDETAIL || {})["dagi"] = { at: "2026-12-16T13:24", base: "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/", items: {
   "https://www.dagi.com.tr/products/lacivert-modal-beli-lastikli-arka-cep-detayli-sort-23sm16146me_lc": {"im":["23SM16146ME_LC_1.webp?v=1759920042","23SM16146ME_LC_2.webp?v=1759920042","23SM16146ME_LC_3.webp?v=1759920041","23SM16146ME_LC_4.webp?v=1759920042"]},
   "https://www.dagi.com.tr/products/ekru-pembe-cicek-desenli-suprem-ikili-orme-pantolon-24aw49092bb_623": {"im":["24AW49092BB_623_1.webp?v=1760455860","24AW49092BB_623_2.webp?v=1760455860","24AW49092BB_623_3.webp?v=1760455860","24AW49092BB_623_4.webp?v=1760455861","24AW49092BB_623_5.webp?v=1760455860","24AW49092BB_623_6.webp?v=1760455860"]},
   "https://www.dagi.com.tr/products/mavi-nakis-detayli-dokuma-camisole-sort-takim-26sw84136bb_340": {"im":["26SW84136BB_340_1.jpg?v=1774366949","26SW84136BB_340_2.jpg?v=1774366948","26SW84136BB_340_3.jpg?v=1774366949","26SW84136BB_340_4.jpg?v=1774366948","26SW84136BB_340_5.jpg?v=1774366949","26SW84136BB_340_6.jpg?v=1774366948"]},

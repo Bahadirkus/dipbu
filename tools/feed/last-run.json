@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T09:36:56.176Z",
+ "at": "2026-12-16T10:24:27.664Z",
  "stores": [
   {
    "store": "colins",
@@ -16,7 +16,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "sportive",
@@ -101,7 +101,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "hotic",
@@ -238,361 +238,27 @@
    },
    "kesik": {},
    "secs": 1
+  },
+  {
+   "store": "konyalisaat",
+   "ok": true,
+   "etag": "\"6b2256c2-189881\"",
+   "lm": "Wed, 16 Dec 2026 09:15:46 GMT",
+   "items": 12846,
+   "products": 6686,
+   "rows": 151,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 4679,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 1
   }
  ],
- "okStores": 11,
- "dusen": 54,
- "dusenler": [
-  {
-   "s": "sportive",
-   "n": "Nike Nike VakıfBank Erkek Sarı Voleybol T-Shirt FZ9754-719",
-   "u": "https://www.sportive.com.tr/nike-vakifbank-erkek-sari-voleybol-t-shirt-fz9754-719/",
-   "once": 2699,
-   "simdi": 1799
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Stormwear Bomber Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-yesil-stormwear-bomber-ceket-10000001347104/",
-   "once": 3599.9,
-   "simdi": 2499.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıltılı Tül Regular Fit Bluz",
-   "u": "https://www.marksandspencer.com.tr/product/805604/",
-   "once": 2699.95,
-   "simdi": 1999.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saplı Kadife Portföy Çanta",
-   "u": "https://www.marksandspencer.com.tr/kadin-bordo-sapli-kadife-portfoy-canta-10000001872662/",
-   "once": 2699.95,
-   "simdi": 1999.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saten Şal Yaka Askılı Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-lacivert-saten-sal-yaka-askili-bluz-10000001895470/",
-   "once": 2699.95,
-   "simdi": 1999.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıltılı Drapeli Kayık Yaka Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-metalik-isiltili-drapeli-kayik-yaka-bluz-10000001892308/",
-   "once": 1999.95,
-   "simdi": 1499.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Tül Üzeri Boncuk İşlemeli Kolsuz Bluz",
-   "u": "https://www.marksandspencer.com.tr/product/798425/",
-   "once": 3999.95,
-   "simdi": 2999.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Payet İşleme Detaylı Pantolon",
-   "u": "https://www.marksandspencer.com.tr/product/798680/",
-   "once": 3999.95,
-   "simdi": 2999.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Taş İşlemeli Kare Yaka Kadife Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-tas-islemeli-kare-yaka-kadife-bluz-10000001403236/",
-   "once": 3999.95,
-   "simdi": 2999.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kadife A Kesim Mini Etek",
-   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-kadife-a-kesim-mini-etek-10000001959337/",
-   "once": 3999.95,
-   "simdi": 2999.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dantel Detaylı Askılı Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-krem-mix-dantel-detayli-askili-bluz-10000001895700/",
-   "once": 3299.95,
-   "simdi": 2499.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Simli Geniş Paça Palazzo Pantolon",
-   "u": "https://www.marksandspencer.com.tr/product/803508/",
-   "once": 3299.95,
-   "simdi": 2499.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dantel Detaylı Saten Askılı Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-dantel-detayli-saten-askili-bluz-10000001846721/",
-   "once": 3299.95,
-   "simdi": 2499.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Püskül Detaylı Degaje Yaka Saten Bluz",
-   "u": "https://www.marksandspencer.com.tr/product/805576/",
-   "once": 3299.95,
-   "simdi": 2499.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Payet Detaylı Dantel Bağlamalı Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-payet-detayli-dantel-baglamali-bluz-10000001895182/",
-   "once": 3299.95,
-   "simdi": 2499.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kadife Dantel Detaylı Midi A Kesim Etek",
-   "u": "https://www.marksandspencer.com.tr/product/807204/",
-   "once": 3299.95,
-   "simdi": 2499.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saten Tişört",
-   "u": "https://www.marksandspencer.com.tr/kadin-krem-saten-tisort-10000001786102/",
-   "once": 2999.95,
-   "simdi": 2299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kadife Dokulu Düğmeli Gömlek",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-kadife-dokulu-dugmeli-gomlek-10000001952704/",
-   "once": 2999.95,
-   "simdi": 2299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Fular Detaylı Halter Yaka Saten Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-fular-detayli-halter-yaka-saten-bluz-10000001895645/",
-   "once": 2999.95,
-   "simdi": 2299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kare Yaka Dantel Detaylı Askılı Bluz",
-   "u": "https://www.marksandspencer.com.tr/product/807294/",
-   "once": 2999.95,
-   "simdi": 2299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dantel Detaylı Pelerin Kesim Bluz",
-   "u": "https://www.marksandspencer.com.tr/product/797796/",
-   "once": 4299.95,
-   "simdi": 3299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Payetli Dantel Detaylı Askılı Midi Elbise",
-   "u": "https://www.marksandspencer.com.tr/product/804758/",
-   "once": 4299.95,
-   "simdi": 3299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıltılı Jarse Midi Elbise",
-   "u": "https://www.marksandspencer.com.tr/product/804763/",
-   "once": 4299.95,
-   "simdi": 3299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Metalik Degaje Yaka Mini Elbise",
-   "u": "https://www.marksandspencer.com.tr/product/805458/",
-   "once": 4299.95,
-   "simdi": 3299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Payetli Pileli Rahat Kesim Pantolon",
-   "u": "https://www.marksandspencer.com.tr/product/806992/",
-   "once": 4299.95,
-   "simdi": 3299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kadife Mini Düz Kesim Elbise",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-kadife-mini-duz-kesim-elbise-10000001952883/",
-   "once": 4299.95,
-   "simdi": 3299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer V Yaka Dantel Detaylı Askılı Elbise",
-   "u": "https://www.marksandspencer.com.tr/kadin-lacivert-v-yaka-dantel-detayli-askili-elbise-10000002004077/",
-   "once": 4299.95,
-   "simdi": 3299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saten Pilise Detaylı Midaxi Elbise",
-   "u": "https://www.marksandspencer.com.tr/product/807225/",
-   "once": 4299.95,
-   "simdi": 3299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kadife Midi Düz Kesim Elbise",
-   "u": "https://www.marksandspencer.com.tr/product/807247/",
-   "once": 4299.95,
-   "simdi": 3299.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Balıkçı Yaka Pliseli Kolsuz Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-balikci-yaka-pliseli-kolsuz-bluz-10000002057663/",
-   "once": 2299.95,
-   "simdi": 1799.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Simli Uzun Kollu Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-simli-uzun-kollu-bluz-10000001892151/",
-   "once": 2299.95,
-   "simdi": 1799.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıltılı Asimetrik Bluz",
-   "u": "https://www.marksandspencer.com.tr/product/803967/",
-   "once": 2299.95,
-   "simdi": 1799.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Metalik Görünümlü Relaxed Fit T-Shirt",
-   "u": "https://www.marksandspencer.com.tr/kadin-metalik-metalik-gorunumlu-relaxed-fit-t-shirt-10000001892052/",
-   "once": 2299.95,
-   "simdi": 1799.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dantelli Bisiklet Yaka Bluz",
-   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-dantelli-bisiklet-yaka-bluz-10000001892144/",
-   "once": 2299.95,
-   "simdi": 1799.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pileli Saten Geniş Paça Pantolon",
-   "u": "https://www.marksandspencer.com.tr/kadin-bordo-pileli-saten-genis-paca-pantolon-10000001797294/",
-   "once": 3699.95,
-   "simdi": 2899.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Payetli El Çantası",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-payetli-el-cantasi-10000001942595/",
-   "once": 1899.95,
-   "simdi": 1499.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saten Büzgülü El Çantası",
-   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-saten-buzgulu-el-cantasi-10000001872663/",
-   "once": 1899.95,
-   "simdi": 1499.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kayık Yaka Kısa Kollu Kadife Bluz",
-   "u": "https://www.marksandspencer.com.tr/product/804814/",
-   "once": 1999.95,
-   "simdi": 1599.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dantelli Kloş Midaxi Elbise",
-   "u": "https://www.marksandspencer.com.tr/product/803393/",
-   "once": 4499.95,
-   "simdi": 3599.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Çiçek Nakışlı ve Boncuk İşlemeli Etek",
-   "u": "https://www.marksandspencer.com.tr/product/790867/",
-   "once": 4999.95,
-   "simdi": 3999.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dantel Detaylı V Yaka Kadife Askılı Bluz",
-   "u": "https://www.marksandspencer.com.tr/product/802684/",
-   "once": 3299.95,
-   "simdi": 2699.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Payetli Püskül Detaylı Kolsuz Bluz",
-   "u": "https://www.marksandspencer.com.tr/product/804886/",
-   "once": 3299.95,
-   "simdi": 2699.95
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dantelli Destekli Balensiz T-Shirt Sütyeni",
-   "u": "https://www.marksandspencer.com.tr/product/640592/",
-   "once": 799.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma W Tad Essential 7/8 Kadın Siyah Antrenman Tayt 525",
-   "u": "https://www.sportive.com.tr/puma-w-tad-essential-7-8-kadin-siyah-antrenman-tayt-52589901/",
-   "once": 2299.9,
-   "simdi": 2024.25
-  },
-  {
-   "s": "sportive",
-   "n": "Asics Asics Gel-Tactic 13 Kadın Beyaz Voleybol Ayakkabısı 10",
-   "u": "https://www.sportive.com.tr/asics-gel-tactic-13-kadin-beyaz-voleybol-ayakkabisi-1072a118-100-4/",
-   "once": 6119.9,
-   "simdi": 5399
-  },
-  {
-   "s": "sportive",
-   "n": "Asics Asics Road Kadın Beyaz Koşu T-Shirt 2012D371-100",
-   "u": "https://www.sportive.com.tr/asics-road-kadin-beyaz-kosu-t-shirt-2012d371-100-1/",
-   "once": 2359.2,
-   "simdi": 2211
-  },
-  {
-   "s": "sportive",
-   "n": "Asics Asics 3 Pack Logo Crew Unisex Beyaz Koşu Çorap 3033C29",
-   "u": "https://www.sportive.com.tr/asics-3-pack-logo-crew-unisex-beyaz-kosu-corap-3033c295-500-2/",
-   "once": 799.2,
-   "simdi": 749
-  },
-  {
-   "s": "sportive",
-   "n": "Asics Asics Road Seamless Kadın Pembe Koşu T-Shirt 2012D292-",
-   "u": "https://www.sportive.com.tr/asics-road-seamless-kadin-pembe-kosu-t-shirt-2012d292-700/",
-   "once": 2079.2,
-   "simdi": 1949
-  },
-  {
-   "s": "sportive",
-   "n": "Asics Asics Novablast 6 Kadın Mor Koşu Ayakkabısı 1012C008-5",
-   "u": "https://www.sportive.com.tr/asics-novablast-6-kadin-mor-kosu-ayakkabisi-1012c008-501-1/",
-   "once": 7999.9,
-   "simdi": 7499
-  },
-  {
-   "s": "sportive",
-   "n": "Asics Asics Gel-Venture 11 Waterproof Kadın Siyah Koşu Ayakk",
-   "u": "https://www.sportive.com.tr/asics-gel-venture-11-waterproof-kadin-siyah-kosu-ayakkabisi-1012b934-002/",
-   "once": 5359.2,
-   "simdi": 5024
-  }
- ],
+ "okStores": 12,
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
