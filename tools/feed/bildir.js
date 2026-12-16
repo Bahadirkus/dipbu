@@ -41,7 +41,7 @@ async function deneme() {
   console.log("hizmet hesabı okundu, proje: " + SA.project_id);
   const tk = await token(); console.log("erişim anahtarı alındı");
   const kuru = process.env.TEST_KURU === "1", konu = process.env.TEST_TOPIC;
-  const msg = { validate_only: kuru, message: { topic: konu, notification: { title: "Dipbu deneme bildirimi", body: "Bildirim kurulumu çalışıyor." }, data: { deneme: "1" } } };
+  const msg = { validate_only: kuru, message: { topic: konu, notification: { title: "Dipbu deneme bildirimi", body: "Bildirim kurulumu çalışıyor." }, data: Object.assign({ deneme: "1" }, /^u_/.test(konu) ? { p: konu.slice(2) } : {}) } };   // ürün konusuysa dokununca o ürün açılır (gerçek bildirimdeki gibi)
   const r = await fetch(FCM + "/v1/projects/" + SA.project_id + "/messages:send", { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify(msg) });
   const t = await r.text(); let hata = ""; try { hata = (JSON.parse(t).error || {}).message || ""; } catch (e) {}
   console.log((r.ok ? "DENEME GEÇTİ" : "DENEME KALDI") + ": HTTP " + r.status + (kuru ? " (yalnızca doğrulama, gönderilmedi)" : " (konu " + konu + ")") + (hata ? " · " + hata : ""));
