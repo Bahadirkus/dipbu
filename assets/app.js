@@ -353,7 +353,7 @@
     return '<header class="appbar"><div class="appbar-in">' +
       (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="assets/logo.svg" alt="Dipbu" width="77" height="34"></a><span class="grow"></span>') +
       (extra || "") +
-      (title ? '<a class="icon-btn" href="#/ara" aria-label="Ara">' + I.search + "</a>" : "") + profBtn() + "</div></header>";
+      (title ? '<a class="icon-btn" href="#/" aria-label="Dipbu\'da ara">' + I.search + "</a>" : "") + profBtn() + "</div></header>";
   }
   function appbarBack(title, parent, actions) {
     return '<header class="appbar"><div class="appbar-in">' +
@@ -593,11 +593,23 @@
     return t;
   };
   // Her mağazanın sabit dosya sırası: kategoriler ürün sayısına göre, sonra parça numarası
+  /* "Tüm ürünler"in sırası oturum tohumuna (TOHUM) bağlı: her açılışta ve "yenile" çekilişinde mağazaların,
+     kategorilerin ve her dosyadaki ürünlerin sırası değişir; oturum içinde sabit kalır (kaydırırken, geri
+     dönünce ve sayfa yüklendikçe liste oynamaz). Hem süzgeçsiz liste hem süzgeç dizini aynı sırayı kullanır. */
+  const tkar = t => { let h = (TOHUM ^ 0x9e3779b9) >>> 0; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
+  const PERM = { t: -1, m: new Map() };
+  function katSira(anahtar, n) {            // dosyadaki n ürünün bu oturumdaki sırası (asıl sıra numaraları)
+    if (PERM.t !== TOHUM) { PERM.t = TOHUM; PERM.m.clear(); }
+    const k = anahtar + "|" + n, h = PERM.m.get(k); if (h) return h;
+    const tk = tkar(anahtar), sira = Array.from({ length: n }, (_, i) => i), anah = sira.map(i => (Math.imul(i + 1, 2654435761) ^ tk) >>> 0);
+    sira.sort((a, b) => anah[a] - anah[b]);
+    PERM.m.set(k, sira); return sira;
+  }
   function katKaynakSirasi() {
     const m = katIndex().m || {}, out = {};
-    Object.keys(m).sort().forEach(s2 => {
+    Object.keys(m).sort((a, b) => tkar(a) - tkar(b)).forEach(s2 => {
       if (!BRANDS[s2]) return;
-      const kats = Object.keys(m[s2]).filter(k => PMAP[k] && m[s2][k]).sort((a, b) => m[s2][b] - m[s2][a] || (a < b ? -1 : 1));
+      const kats = Object.keys(m[s2]).filter(k => PMAP[k] && m[s2][k]).sort((a, b) => tkar(s2 + "|" + a) - tkar(s2 + "|" + b));
       const par = [];
       kats.forEach(k => { for (let i = 1; i <= katParca(s2, k); i++) par.push([k, i]); });
       out[s2] = par;
@@ -617,12 +629,13 @@
         if (KS[ad] === "bad") continue;                 // bozuk dosya kalıcı olarak atlanır
         const d = katVar(s2, pk[0], pk[1]);
         if (!d) { eksik = ad; break; }
-        h.push(katPart(s2, pk[0], d));
+        const tam = katPart(s2, pk[0], d);
+        h.push(katSira(s2 + "|" + pk[0] + "|" + pk[1], tam.length).map(i => tam[i]));
       }
       dizi[s2] = h.length === 1 ? h[0] : [].concat.apply([], h);
       siradaki[s2] = eksik;
     });
-    const imza = magazalar.map(s2 => dizi[s2].length).join(",") + "|" + gerek;
+    const imza = magazalar.map(s2 => dizi[s2].length).join(",") + "|" + gerek + "|" + TOHUM;
     if (KTUM.imza === imza) return KTUM.rows;
     // Hiç satırı olmayan mağazaların ilk dosyaları birlikte istenir: liste baştan karışık gelsin
     const bos = magazalar.filter(s2 => !dizi[s2].length && siradaki[s2]);
@@ -659,13 +672,13 @@
      Süzgeç ya da sıralama açıkken katalogun tamamı gerekir; 220 dosyayı indirmek yerine sunucuda hazırlanan
      tek dosyalık dizin (yalnızca fiyat, cinsiyet, beden, marka, kategori) kullanılır. Sayım ve sıra dizinden
      KESİN olarak çıkar; kartlar için yalnızca görünen sayfadaki ürünlerin dosyaları istenir. */
-  let SUZ = null, DIPMAP = { f: null, m: {} };
+  let SUZ = null, SUZ_T = -1, DIPMAP = { f: null, m: {} };
   const dipMap = () => { const f = findsRaw(); if (DIPMAP.f !== f) { const m = {}; f.forEach(x => { m[x.u] = x; }); DIPMAP = { f, m }; } return DIPMAP.m; };
   function suzRows() {        // dizi: hazır · null: yükleniyor · false: dizin yok ya da güvenilmez (eski yola dönülür)
     if (SUZ === false || KS.suzgec === "bad") return false;
     const Z = window.KATSUZ;
     if (!Z) { katLoad("suzgec"); return KS.suzgec === "bad" ? false : null; }
-    if (SUZ) return SUZ;
+    if (SUZ && SUZ_T === TOHUM) return SUZ;
     if (!window.KATINDEX) { katLoad("index"); return KS.index === "bad" ? false : null; }   // sıra katalog dizininden okunur; o gelmeden kurulursa liste boş kalırdı
     try {
       const dip = dipMap(), D = window.DEALS || [];
@@ -680,7 +693,7 @@
         kaynak[s2].forEach(pk => {
           const p = pk[0], part = pk[1], y = yer[p + "|" + part]; ord++;
           if (!y) return;
-          for (let i = 0; i < y[1]; i++) {
+          for (const i of katSira(s2 + "|" + p + "|" + part, y[1])) {
             const a = o.r[y[0] + i];
             if (dkOK && a[5] != null && a[5] >= 0) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { dx.at = a[6] || 0; if (!dx.rk && a[7]) dx.rk = a[7]; h.push(dx); continue; } }
             const gk = a[2] || "", g = gO[gk] || (gO[gk] = gk.split("").map(c => KATG[c]).filter(Boolean));
@@ -693,7 +706,7 @@
       });
       const rows = [], ptr = {}; magazalar.forEach(s2 => { ptr[s2] = 0; });
       for (let eklendi = 1; eklendi;) { eklendi = 0; for (const s2 of magazalar) if (ptr[s2] < dizi[s2].length) { rows.push(dizi[s2][ptr[s2]++]); eklendi++; } }
-      SUZ = rows;
+      SUZ = rows; SUZ_T = TOHUM;
     } catch (e) { SUZ = false; return false; }
     return SUZ;
   }
@@ -1136,16 +1149,34 @@
     return (QC[raw] = Q);
   }
   // Aranan metin: marka + ad + mağaza + kategori + mağazanın ürün adresi (renk çoğu mağazada yalnızca adreste yazar). Ürün başına bir kez hesaplanır.
-  const qText = x => x._t || (x._t = x.hafif ? qTextHafif(x) : norm(x.b + " " + x.n + " " + BRANDS[x.s].name + " " + PMAP[x.p].name) + " " + norm(String(x.u).replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, "").replace(/[^A-Za-z0-9ığüşöçİĞÜŞÖÇ]+/g, " ")));
+  /* Arama metni: kelimeler yalnızca harf ve rakamdan oluşur, başında ve sonunda boşluk vardır. Aranan kelime bir
+     kelimenin BAŞINDAN eşleşmeli ("bot" → "bot", "botlar", "botu"; ama "robot" değil). Eskiden kelimenin herhangi bir
+     yerinde geçmesi yetiyordu: "bot" araması "Robot baskılı tişört"ü de getiriyordu. */
+  const qTemiz = t => " " + t.replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  const qText = x => x._t || (x._t = qTemiz(x.hafif ? qTextHafif(x) : norm(x.b + " " + x.n + " " + BRANDS[x.s].name + " " + PMAP[x.p].name) + " " + norm(String(x.u).replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, "").replace(/[^A-Za-z0-9ığüşöçİĞÜŞÖÇ]+/g, " "))));
+  // Yalnızca ürünün kendi adı (sıralamada adında geçen ürün öne alınır)
+  const qAdHam = x => { if (!x.hafif) return x.n || ""; const t = String((((window.KATAD || {}).m || {})[x.s] || [])[x._r] || ""), i = t.indexOf("\u0001"); return i < 0 ? t : t.slice(0, i); };
+  const qAd = x => x._ta || (x._ta = qTemiz(norm(qAdHam(x))));
   // Dizindeki hafif satırın arama metni: adı ve adresindeki kelimeler adlar.js'ten (tam kaydı inmeden)
   const qTextHafif = x => { const a = ((window.KATAD || {}).m || {})[x.s], t = a ? String(a[x._r] || "") : "", i = t.indexOf("\u0001");
     return norm(x.b + " " + (i < 0 ? t : t.slice(0, i)) + " " + BRANDS[x.s].name + " " + PMAP[x.p].name) + (i < 0 ? "" : " " + norm(t.slice(i + 1))); };
+  // Aranan kelimeler: harf/rakam dışı işaretten bölünür ("t-shirt" → t, shirt); 4 harften uzunsa çoğul ve iyelik eki atılır ("montu", "botlar")
+  const qKok = w => w.length > 4 ? w.replace(/(lari|leri|lar|ler|si|su|i|u)$/, "") : w;
+  const qKelimeler = Q => Q._k || (Q._k = [].concat.apply([], Q.words.map(w => w.split(/[^a-z0-9]+/).filter(Boolean))).map(qKok));
+  /* Sonuç sırası (kullanıcı sıralama seçmediyse): aranan her kelime ürünün ADINDA geçiyorsa öne, aranan şey bir kategoriyse
+     ("bot", "mont") o kategorideki ürünler öne; eşitlerde liste kendi sırasını korur (karışık öneri / oturum sırası). */
+  function qSirala(l, Q) {
+    const ws = qKelimeler(Q); if (!ws.length) return l;
+    const puan = new Map();
+    l.forEach(x => { const ad = qAd(x); let p = 0; ws.forEach(w => { if (ad.includes(" " + w)) p += 3; }); if (Q.kat && x.p === Q.kat) p += 4; puan.set(x, p); });
+    return l.map((x, i) => [x, i]).sort((a, b) => puan.get(b[0]) - puan.get(a[0]) || a[1] - b[1]).map(a => a[0]);
+  }
   function qApply(l, Q) {
     if (Q.max) l = l.filter(x => x.eff <= Q.max);
     if (Q.min) l = l.filter(x => x.eff >= Q.min);
     if (Q.pct) l = l.filter(x => x.pct >= Q.pct); else if (Q.disc) l = l.filter(x => x.pct > 0);
     if (Q.sz.length) { const ks = Q.sz.map(x => x[0]); l = l.filter(x => (x.szt || []).some(v => ks.includes(szN(v.slice(2))))); }
-    if (Q.words.length) l = l.filter(x => { const tx = qText(x); return Q.words.every(w => tx.includes(w.length > 4 ? w.replace(/(lari|leri|lar|ler|si|su|i|u)$/, "") : w)); });   // çoğul ve iyelik eki sayılmaz: "montu", "botlar"
+    if (Q.words.length) { const ws = qKelimeler(Q); l = l.filter(x => { const tx = qText(x); return ws.every(w => tx.includes(" " + w)); }); }   // çoğul ve iyelik eki sayılmaz: "montu", "botlar"
     return l;
   }
   function fNorm(P) {
@@ -1285,6 +1316,7 @@
     const total = (FCTX.src ? FCTX.src() : findsRaw()).filter(inCtx).length;
     let l = fApply(F);
     if (!F.s && !FCTX.sabit && !FCTX.dizin) l = recoSakli(l, F);   // katalog listeleri sabit sırayla gelir (süzgeçli olanı da)
+    if (!F.s && F.q) l = qSirala(l, qParse(F.q));                    // aramada adında geçen ve aranan kategorideki ürün öne
     if (F.s === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
     if (F.s === "pahali") l = l.slice().sort((a, b) => b.eff - a.eff || b.pct - a.pct);
     if (F.s === "indirim") l = l.slice().sort((a, b) => b.pct - a.pct || a.eff - b.eff);
@@ -2183,20 +2215,30 @@
       '<a class="seg-b' + (on === "magaza" ? " on" : "") + '" role="tab" aria-selected="' + (on === "magaza") + '" href="#/magazalar">Mağazalar</a></div>';
   }
   const hasDeal = k => liveFor(k).length > 0 || ITEMS.some(c => c.brand === k && c.st.kind === "soon");
+  /* Mağazalar sekmesi: Dipbu'daki bütün mağazalar kart kart. Her kartta yalnızca bizde ölçülen ya da mağazanın kendi
+     yazdığı bilgi: indirimli ürün sayısı ve en yüksek indirim (Dipbu listesinden), toplam ürün (katalogdan),
+     ücretsiz kargo eşiği (mağazanın kendi sayfasından; yazmıyorsa hiç gösterilmez). */
+  const kargoKisa = k => { const g = KARGO[k]; if (!g) return ""; if (g.all) return "Kargo her siparişte ücretsiz"; return g.free ? tl(g.free) + (g.ust ? " üzeri" : " ve üzeri") + " kargo ücretsiz" : ""; };
   function scrStores() {
-    const ps = prodStores(), pset = new Set(ps.map(x => x[0])), maxP = {};
+    const ps = prodStores(), maxP = {};
     finds().forEach(x => { maxP[x.s] = Math.max(maxP[x.s] || 0, x.pct); });
-    const others = Object.keys(BRANDS).filter(k => !pset.has(k) && ALL.some(c => c.brand === k)).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
-    const prow = ([k, n]) => '<div class="store" data-name="' + esc(norm(BRANDS[k].name)) + '"><a href="#/marka/' + k + '" style="display:contents">' + logoOpen(k, "") + '</span><span class="s-main"><span class="s-nm">' + esc(BRANDS[k].name) +
-      '</span><br><span class="s-sub">' + (n ? "<b>" + n.toLocaleString("tr-TR") + "</b> dip fiyat, en yüksek indirim %" + maxP[k] : katTotal(k) ? "<b>" + katTotal(k).toLocaleString("tr-TR") + "</b> ürün, şu an dip fiyat yok" : "") + "</span></span>" + I.chev + "</a></div>";
+    const urun = ps.reduce((n, e) => n + katTotal(e[0]), 0), dip = ps.reduce((n, e) => n + e[1], 0);
+    const kart = ([k, n]) => {
+      const b = BRANDS[k], top = katTotal(k), kg = kargoKisa(k);
+      return '<div class="mcard-w"><a class="mcard" href="#/marka/' + k + '" style="--mc:' + b.color + '">' +
+        '<span class="mc-top">' + logoOpen(k, " mc-logo") + "</span></span>" +
+        '<span class="mc-body"><span class="mc-nm">' + esc(b.name) + "</span>" +
+        (n ? '<span class="mc-dip"><b>' + n.toLocaleString("tr-TR") + "</b> indirimli ürün</span>" : '<span class="mc-dip mc-yok">Şu an indirimli ürün yok</span>') +
+        '<span class="mc-meta">' + (top ? top.toLocaleString("tr-TR") + " ürün" : "") + (n && maxP[k] ? (top ? " · " : "") + "%" + maxP[k] + "'e varan" : "") + "</span>" +
+        (kg ? '<span class="mc-kargo">' + esc(kg) + "</span>" : "") + "</span></a>" +
+        '<button class="star-btn mc-star' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(b.name) + ' favori">' + I.star + "</button></div>";
+    };
     return { tab: "magaza", html:
-      '<header class="appbar"><div class="appbar-in"><h1>Mağazalar</h1>' + profBtn() + "</div>" +
-      '<div class="appbar-sub"><label class="search-field">' + I.search + '<span class="sr">Mağaza ara</span><input type="search" id="store-filter" placeholder="Mağaza ara" autocomplete="off" enterkeyhint="search"></label></div></header>' +
-      '<div id="store-list">' +
-      (ps.length ? '<div class="group-title">Ürünleri Dipbu\'da</div><div class="list">' + ps.map(prow).join("") + "</div>" : "") +
-      (others.length ? '<div class="group-title sm">Ürünü listelenmeyen mağazalar <span>yalnızca kampanya bilgisi</span></div><div class="list dim">' + others.map(storeRow).join("") + "</div>" : "") +
-      '</div><div id="store-empty" hidden>' + empty("", "Mağaza bulunamadı", "Farklı bir yazım dene.") + "</div>" };
+      '<header class="appbar"><div class="appbar-in"><h1>Mağazalar</h1>' + profBtn() + "</div></header>" +
+      '<p class="mc-ozet">' + ps.length + " mağaza · " + urun.toLocaleString("tr-TR") + " ürün · " + dip.toLocaleString("tr-TR") + " indirimli</p>" +
+      '<div class="mgrid">' + ps.map(kart).join("") + "</div>" };
   }
+
 
   // --- Mağaza detayı ---
   // Mağazanın kendi indirimli ürünler sayfası (varsa). Cinsiyete göre ayrılmışsa seçili cinsiyetinki.
@@ -2788,7 +2830,11 @@
       case "marka": r = scrBrand(parts[1], params); if (BRANDS[parts[1]]) title = BRANDS[parts[1]].name + " indirimleri ve kampanyaları"; break;
       case "sana-ozel": r = scrPerks(params); break;
       case "favoriler": r = scrFavs(params); break;
-      case "ara": r = scrSearch(params); break;
+      case "ara": {   // ayrı arama ekranı kaldırıldı: eski bağlantılar Dipbu aramasına gider (sekmede artık Mağazalar var)
+        const h = "#/" + (params.q ? "?q=" + encodeURIComponent(params.q) : "");
+        history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h;
+        return renderHam(opts);
+      }
       case "kampanyalar": r = scrAll(params); break;
       case "takvim": r = scrCalendar(); break;
       case "kampanya": r = scrDeal(parts[1]); if (BYKEY[parts[1]]) title = BYKEY[parts[1]].b.name + ": " + BYKEY[parts[1]].badge; break;
@@ -2804,8 +2850,8 @@
     app.classList.toggle("no-tabbar", !!r.noTab);
     const tb = document.getElementById("tabbar");
     tb.classList.toggle("hidden", !!r.noTab);
-    // Mağazalar artık Kategoriler sekmesinin içinde (Ürünler / Mağazalar) olduğundan alt menüde o sekme yanar
-    const tabOn = { kesfet: "dipbu", sana: "", profil: "", magaza: "kategoriler" }[r.tab] || r.tab;
+    // Alt menü: Mağazalar kendi sekmesinde (eski Ara sekmesinin yeri); mağaza detayı da o sekmeyi yakar
+    const tabOn = { kesfet: "dipbu", sana: "", profil: "", ara: "dipbu" }[r.tab] || r.tab;
     tb.querySelectorAll("[data-tab]").forEach(a => { const on = a.dataset.tab === tabOn; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     const cbd = document.getElementById("cart-badge");
     if (cbd) { cbd.hidden = !cart.length; cbd.textContent = cart.length; }

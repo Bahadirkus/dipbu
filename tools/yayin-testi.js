@@ -60,6 +60,17 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak(ad + " ekranı çiziliyor", !!t.d.querySelector("#app " + sec) && !t.d.querySelector(".iskelet") && !t.d.querySelector("#app-fail") && t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
   }
+  // Mağazalar sekmesi (eski Ara sekmesinin yeri) ve eski arama adresi
+  {
+    const m = await ac("/magazalar");
+    const kartlar = m.d.querySelectorAll(".mgrid .mcard"), sekme = m.d.querySelector('#tabbar a[data-tab="magaza"]');
+    bak("mağazalar sekmesi: alt menüde, açıkken yanıyor; Ara sekmesi yok", !!sekme && sekme.classList.contains("on") && !m.d.querySelector('#tabbar a[data-tab="ara"]'));
+    bak("mağazalar: her mağaza kartı adıyla çiziliyor", kartlar.length >= 10 && [...kartlar].every(k => k.querySelector(".mc-nm").textContent.trim() && /^#\/marka\/|^\/marka\//.test(k.getAttribute("href"))) && m.hatalar.length === 0, kartlar.length + " kart " + m.hatalar.join(" · "));
+    m.w.close();
+    const a = await ac("/ara?q=" + encodeURIComponent("siyah mont"));
+    bak("eski arama adresi Dipbu aramasına gidiyor", /^\/\?q=siyah(%20|\+)mont$/.test(a.w.location.pathname + a.w.location.search) && !!a.d.querySelector(".pcard") && a.hatalar.length === 0, a.w.location.pathname + a.w.location.search);
+    a.w.close();
+  }
   // Kullanım ölçümü: izin verilmeden hiçbir Google betiği yüklenmemeli; "Kabul" denince yüklenmeli, "Reddet" denince asla
   {
     const t = await ac("/?tum=0");
@@ -318,6 +329,24 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       const e = await ac("/?tum=1&k=erkek");
       bak("cinsiyet süzgeci: sayı doğru, 60 kart", e.adet() > 0 && e.adet() < a1 && e.kart() === 60 && e.d.querySelectorAll("#pres .isk-k").length === 0, e.adet() + " ürün, " + e.kart() + " kart, " + e.istenen.length + " dosya");
       e.w.close();
+      // Tüm ürünler her açılışta farklı sırayla gelir (oturum içinde sabit); sayı değişmez
+      {
+        const ilk5 = t => [...t.d.querySelectorAll(".pcard")].slice(0, 8).map(x => x.getAttribute("href")).join(",");
+        const a = await ac("/?tum=1"), b = await ac("/?tum=1");
+        const a1 = ilk5(a); await bekle(1500);
+        bak("tüm ürünler: iki açılışta ürünler farklı sırada, oturum içinde sabit, sayı aynı", a1 !== ilk5(b) && a1 === ilk5(a) && a.adet() === b.adet() && a.kart() === 60 && b.kart() === 60 && !a.hatalar.length && !b.hatalar.length, a.adet() + " / " + b.adet());
+        a.w.close(); b.w.close();
+        const c = await ac("/?tum=1&u=ayakkabi"), d2 = await ac("/?tum=1&u=ayakkabi");
+        bak("tüm ürünler süzgeçli: iki açılışta farklı sıra, aynı sayı", ilk5(c) !== ilk5(d2) && c.adet() === d2.adet() && c.adet() > 0, c.adet() + " / " + d2.adet());
+        c.w.close(); d2.w.close();
+      }
+      // Arama sırası: aranan kategori ve adında geçenler önce
+      {
+        const s3 = await ac("/?tum=1&q=" + encodeURIComponent("siyah bot"));
+        const ilk = [...s3.d.querySelectorAll(".pcard")].slice(0, 20).map(x => x.textContent.toLocaleLowerCase("tr-TR"));
+        bak("arama \"siyah bot\": ilk 20 sonucun hepsinin adında bot geçiyor", ilk.length === 20 && ilk.every(t => /\bbot/.test(t)), ilk.filter(t => !/\bbot/.test(t)).slice(0, 2).join(" | ").slice(0, 160));
+        s3.w.close();
+      }
       // Yazıyla arama: 222 dosya yerine dizin + arama metinleri (adlar.js); sonuç eski yolla (bütün katalog) birebir aynı sayıda olmalı
       if (fs.existsSync(path.join(KAT, "adlar.js"))) {
         for (const q of ["siyah bot", "kadın beyaz sneaker", "levis jean"]) {
