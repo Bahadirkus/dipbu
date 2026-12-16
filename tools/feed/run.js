@@ -71,7 +71,11 @@ async function readStore(cfg) {
   });
   const rows = [], prices = {};
   for (const g of groups.values()) {
-    const b = g.b, inS = g.v.filter(x => x.stock && x.old > 0); if (!inS.length) continue;
+    /* Bir grupta birden çok renk olabilir (Sportive, Sporthink, Ayakkabı Dünyası, GAP, M&S, Konyalı Saat).
+       Kartta gösterilen renk grubun ilk satırınınkidir; beden, stok ve fiyat da YALNIZCA o rengin satırlarından
+       okunur — yoksa başka rengin bedeni bu renkte varmış gibi yazılırdı. */
+    const b = g.b, rk0 = one(b, "color"), vs = rk0 ? g.v.filter(x => x.color === rk0) : g.v;
+    const inS = vs.filter(x => x.stock && x.old > 0); if (!inS.length) continue;
     // Bedenlerin fiyatı farklıysa en çok görülen fiyat alınır; yalnızca o fiyattaki stoktaki bedenler yazılır
     const cnt = {}; inS.forEach(x => { const k = x.now + "|" + x.old; cnt[k] = (cnt[k] || 0) + 1; });
     const [now, old] = Object.entries(cnt).sort((a, z) => z[1] - a[1])[0][0].split("|").map(Number);
@@ -98,7 +102,7 @@ async function readStore(cfg) {
     ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
     const img = https(one(b, "image_link"));
     rows.push({ d: true, n, now, old, p, gr, u: g.u, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
-      sza: [...new Set(g.v.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))],
+      sza: [...new Set(vs.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))],
       /* Renk: feed'in kendi "color" alanı (ham hâliyle; yorumlamayı tools/renk.js yapar). Kartta adı, fotoğrafı ve
          bağlantısı gösterilen seçeneğin (grubun ilk satırı) rengi yazılır — modelin diğer renkleri değil.
          Birçok mağazanın ürün adında renk yazmıyor (Koton, M&S, Columbia, Puma: %0–1), renk süzgeci bu alana dayanır. */
