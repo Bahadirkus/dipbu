@@ -15,8 +15,8 @@ const w = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^koto
 const K = w.KATALOG || {}, satir = k => ((K[k] || {}).r || [])[0] || [];
 const pw = {}; new Function("window", fs.readFileSync(path.join(T, "data", "products.js"), "utf8"))(pw);
 const dipSatir = ad => (pw.DEALS || []).find(x => x.s === "koton" && x.n === ad) || {};
-const w2 = {}; ["colins-sweat.js", "renk-colins.js", "index.js"].forEach(f => { try { new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w2); } catch (e) {} });
-const sw = ((w2.KATALOG || {})["colins|sweat"] || {}).r || [], rn = (w2.KATRENK || {}).colins || { m: {} };
+const w2 = {}; ["colins-sweat.js", "renk-colins-0.js", "index.js"].forEach(f => { try { new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w2); } catch (e) {} });
+const sw = ((w2.KATALOG || {})["colins|sweat"] || {}).r || [], rn = (w2.KATRENK || {})["colins|0"] || { m: {} };
 const T2 = [
   ["renk birleştirme: iki renk katalogda aynı model kimliğiyle", sw.length === 2 && !!sw[0][10] && sw[0][10] === sw[1][10]],
   ["renk birleştirme: dip listesinde modelin yalnızca bir rengi", (pw.DEALS || []).filter(x => x.s === "colins" && /Sweatshirt/.test(x.n)).length === 1],

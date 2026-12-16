@@ -1236,15 +1236,17 @@
      (modelin renklerinden biri uyuyorsa model bir kez sayılır). skip'li fApply bu yüzden tekillenmemiş döner. */
   function cntM(l, f) {
     const m = {}, gor = new Set();
-    l.forEach(x => { const k = x.md ? x.s + "|" + x.md : ""; f(x).forEach(v => { if (k) { const kk = v + "\u0001" + k; if (gor.has(kk)) return; gor.add(kk); } m[v] = (m[v] || 0) + 1; }); });
+    l.forEach(x => { const k = x.md ? x.s + "|" + x.md + "|" + x.p : ""; f(x).forEach(v => { if (k) { const kk = v + "\u0001" + k; if (gor.has(kk)) return; gor.add(kk); } m[v] = (m[v] || 0) + 1; }); });
     return m;
   }
   const sayM = (l, f) => tekle(l.filter(f)).length;
-  /* Aynı modelin renkleri (tools/feed/model.js) listede tek kart: ilk gelen kalır, diğerleri ürün sayfasında seçilir. */
+  /* Aynı modelin renkleri (tools/feed/model.js) listede tek kart: ilk gelen kalır, diğerleri ürün sayfasında seçilir.
+     Anahtara kategori de girer: sayılar kategori başına hazırlanan dizinle (KATINDEX.t) birebir tutsun
+     (mağazanın tek grubundaki renklerin adı nadiren farklı kategoriye düşüyor). */
   function tekle(l) {
     if (!l.some(x => x.md)) return l;
     const g = new Set();
-    return l.filter(x => { if (!x.md) return true; const k = x.s + "|" + x.md; if (g.has(k)) return false; g.add(k); return true; });
+    return l.filter(x => { if (!x.md) return true; const k = x.s + "|" + x.md + "|" + x.p; if (g.has(k)) return false; g.add(k); return true; });
   }
   const fCount = F => (F.k === "cocuk" ? F.y.length : 0) + (FCTX.cat ? 0 : F.u.length) + F.b.length + F.m.length + F.r.length + (F.i ? 1 : 0) + (F.f ? 1 : 0) + (F.d ? 1 : 0);
   const szLabel = t => { const g = t.slice(0, 1), v = t.slice(2); return g === "a" ? v + " numara" : /[a-zğüşöçı]/i.test(v) && v.length > 4 ? v : v + " beden"; };
@@ -1432,8 +1434,10 @@
   const RN = {};
   function renkVaryant(x) {
     if (!x.md) return null;
-    const R = (window.KATRENK || {})[x.s];
-    if (!R) { if (KS["renk-" + x.s] !== "bad") katLoad("renk-" + x.s); return null; }
+    const N = (katIndex().rn || {})[x.s]; if (!N) return null;
+    let h = 0; for (let i = 0; i < x.md.length; i++) h = (Math.imul(h, 31) + x.md.charCodeAt(i)) >>> 0;   // tools/build-catalog.js renkParca ile aynı
+    const ad = "renk-" + x.s + "-" + (h % N), R = (window.KATRENK || {})[x.s + "|" + (h % N)];
+    if (!R) { if (KS[ad] !== "bad") katLoad(ad); return null; }
     const l = R.m[x.md]; if (!l || l.length < 2) return null;
     const dip = dipMap();
     const v = l.map(a => {

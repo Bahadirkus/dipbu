@@ -244,11 +244,11 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     // Aynı modelin renkleri: listede tek kart (sayı model başına), ürün sayfasında renk seçimi, seçince o rengin sayfası
     {
       const w0 = {}; new Function("window", fs.readFileSync(path.join(KAT, "index.js"), "utf8"))(w0);
-      const T0 = w0.KATINDEX.t || {}, s0 = Object.keys(T0).find(x => fs.existsSync(path.join(KAT, "renk-" + x + ".js")));
+      const T0 = w0.KATINDEX.t || {}, RN0 = w0.KATINDEX.rn || {}, s0 = Object.keys(T0).find(x => RN0[x] && fs.existsSync(path.join(KAT, "renk-" + x + "-0.js")));
       if (!s0) console.log("NOT: katalogda renk birleştirmesi yok, renk testleri atlandı");
       else {
-        new Function("window", fs.readFileSync(path.join(KAT, "renk-" + s0 + ".js"), "utf8"))(w0);
-        const R = w0.KATRENK[s0], [md, l] = Object.entries(R.m).find(e => e[1].length >= 2 && T0[s0][e[1][0][10]] != null), p0 = l[0][10];
+        new Function("window", fs.readFileSync(path.join(KAT, "renk-" + s0 + "-0.js"), "utf8"))(w0);
+        const R = w0.KATRENK[s0 + "|0"], [md, l] = Object.entries(R.m).find(e => e[1].length >= 2 && T0[s0][e[1][0][10]] != null), p0 = l[0][10];
         const r = await ac("/marka/" + s0 + "?tum=1&u=" + p0 + "&n=5000");
         const sayi = +((r.d.querySelector(".fbar .count") || {}).textContent || "").replace(/\D/g, "");
         const adr = l.map(a => R.ub + a[3]), kartlar = [...r.d.querySelectorAll(".pcard")].filter(k => adr.includes(k.dataset.pu));

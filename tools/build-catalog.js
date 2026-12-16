@@ -35,7 +35,9 @@ const ortakBas = (list) => { if (list.length < 2) return ""; let b = list[0]; li
 
 fs.mkdirSync(DIR, { recursive: true });
 const PARCA = +(process.env.KATALOG_PARCA || 1500);   // bir dosyadaki en çok ürün
-const index = {}, parca = {}, zaman = {}, tekil = {};   // tekil: renkleri tek sayılınca kaç model (yalnızca farklıysa)
+const index = {}, parca = {}, zaman = {}, tekil = {}, rnSay = {};
+// Model kimliği → renk dosyası parçası (assets/app.js renkParca ile AYNI hesap)
+const renkParca = (md, N) => { let h = 0; for (let i = 0; i < md.length; i++) h = (Math.imul(h, 31) + md.charCodeAt(i)) >>> 0; return h % N; };   // tekil: renkleri tek sayılınca kaç model (yalnızca farklıysa)
 let toplam = 0, dosya = 0, bayt = 0;
 
 fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
@@ -55,18 +57,22 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
   });
   zaman[s] = ist(d.at);
   const mdSay = {}; Object.values(kat).forEach(l => l.forEach(x => { if (x.md) mdSay[x.md] = (mdSay[x.md] || 0) + 1; }));
-  /* Renk dosyası: aynı modelin bütün renkleri (ürün sayfasındaki renk seçimi için). Mağaza başına tek dosya,
-     yalnızca ürün sayfası açılınca iner. Satır biçimi katalog satırıyla aynı, sonuna kategori eklenir. */
+  /* Renk dosyaları: aynı modelin bütün renkleri (ürün sayfasındaki renk seçimi için), yalnızca ürün sayfası
+     açılınca iner. Büyük mağazada tek dosya 4-5 MB tutuyordu: modeller ~300 satırlık parçalara bölünür,
+     parça = model kimliğinin özeti mod parça sayısı (istemci aynı hesabı yapar; parça sayısı dizinde: rn).
+     Satır biçimi katalog satırıyla aynı, sonuna kategori ve o rengin diğer fotoğrafları eklenir. */
+  fs.readdirSync(DIR).filter(f => f.startsWith("renk-" + s + "-") || f === "renk-" + s + ".js").forEach(f => fs.unlinkSync(path.join(DIR, f)));
   { const m = {}, hep = [];
     Object.entries(kat).forEach(([p, l]) => l.forEach(x => { if (x.md) { (m[x.md] = m[x.md] || []).push([x, p]); hep.push(x); } }));
-    const dosya = path.join(DIR, "renk-" + s + ".js");
     if (hep.length) {
+      const N = Math.max(1, Math.ceil(hep.length / 300)); rnSay[s] = N;
       const ub = ortakBas(hep.map(x => x.u)), ib = ortakBas([].concat(...hep.map(x => [x.img].concat(x.ims))).filter(Boolean)), ab = ortakBas(hep.filter(x => x.aff).map(x => x.aff));
       Object.values(m).forEach(l => l.sort((a, b) => a[0].u < b[0].u ? -1 : 1));
-      const o = {}; Object.keys(m).sort().forEach(k => { o[k] = m[k].map(([x, p]) => [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : "", x.rk, p, x.ims.map(v => v.startsWith(ib) ? v.slice(ib.length) : v)]); });
-      fs.writeFileSync(dosya, "/* Dipbu renk dosyası: " + s + " · " + Object.keys(o).length + " model · tools/build-catalog.js yazar. Satır: katalog satırı + kategori + diğer fotoğraflar */\n" +
-        "(window.KATRENK = window.KATRENK || {})[" + JSON.stringify(s) + "] = {ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",m:" + JSON.stringify(o) + "};\n");
-    } else if (fs.existsSync(dosya)) fs.unlinkSync(dosya);
+      const o = []; for (let i = 0; i < N; i++) o.push({});
+      Object.keys(m).sort().forEach(k => { o[renkParca(k, N)][k] = m[k].map(([x, p]) => [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : "", x.rk, p, x.ims.map(v => v.startsWith(ib) ? v.slice(ib.length) : v)]); });
+      o.forEach((om, i) => fs.writeFileSync(path.join(DIR, "renk-" + s + "-" + i + ".js"), "/* Dipbu renk dosyası: " + s + " · parça " + (i + 1) + "/" + N + " · " + Object.keys(om).length + " model · tools/build-catalog.js yazar. Satır: katalog satırı + kategori + diğer fotoğraflar */\n" +
+        "(window.KATRENK = window.KATRENK || {})[" + JSON.stringify(s + "|" + i) + "] = {ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",m:" + JSON.stringify(om) + "};\n"));
+    }
   }
   Object.entries(kat).forEach(([p, rows]) => {
     // Önce ucuzdan pahalıya: parçalara bölününce ilk parça o kategorinin en ucuz ürünleri olur.
@@ -102,5 +108,5 @@ Object.keys(eski).forEach(s => { if (!index[s] && fs.existsSync(path.join(DIR, s
 
 fs.writeFileSync(path.join(DIR, "index.js"),
   "/* Dipbu katalog dizini: hangi mağazada hangi kategoride kaç ürün var (dosyalar istendiğinde yüklenir) */\n" +
-  "window.KATINDEX = " + JSON.stringify({ m: index, k: parca, at: zaman, t: tekil }) + ";\n");
+  "window.KATINDEX = " + JSON.stringify({ m: index, k: parca, at: zaman, t: tekil, rn: rnSay }) + ";\n");
 console.log("katalog: " + dosya + " dosya, " + toplam.toLocaleString("tr-TR") + " ürün, " + Math.round(bayt / 1024) + " KB");
