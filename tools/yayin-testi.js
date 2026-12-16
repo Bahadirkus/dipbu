@@ -262,13 +262,25 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
           if (l[0].length > 11) bak("renk sayısı kartta yazıyor", ((kartlar[0].querySelector(".prs") || {}).textContent || "") === l.length + " renk", (kartlar[0].querySelector(".prs") || {}).textContent);
           const diger = rn.find(x => !x.classList.contains("on"));
           if (diger) {
-            const hedef = diger.getAttribute("data-rn");
+            const hedef = diger.getAttribute("data-rn"), gecmis = r.w.history.length;
             diger.dispatchEvent(new r.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(2500);
+            bak("renk seçimi: renk değişimi geçmişe eklenmiyor (geri tuşu önceki sayfaya döner)", r.w.history.length === gecmis, gecmis + " -> " + r.w.history.length);
             const on2 = r.d.querySelector(".it-rn .rn.on");
             bak("renk seçimi: başka renge dokununca o rengin sayfası açılıyor", !!on2 && on2.getAttribute("data-rn") === hedef && !!r.d.querySelector(".it-name") && r.hatalar.filter(h => !/data\/detay\//.test(h)).length === 0, (on2 && on2.getAttribute("data-rn")) + " / " + hedef + " " + r.hatalar.join(" · "));   // detay dosyası olmayan mağazada (dip ürünü yok) o dosyanın inmemesi beklenir
           }
         }
         r.w.close();
+        // İndirimsiz katalog ürünü: üstü çizili fiyat, "0 TL ucuz", "%0" yazılmaz
+        { const wk = {}; new Function("window", fs.readFileSync(path.join(KAT, s0 + "-" + p0 + ".js"), "utf8"))(wk);
+          const D0 = wk.KATALOG[s0 + "|" + p0], ind = D0.r.find(a => !a[2]);
+          if (ind) {
+            const z = await ac("/marka/" + s0 + "?tum=1&u=" + p0 + "&n=5000"), k = [...z.d.querySelectorAll(".pcard")].find(c => c.dataset.pu === D0.ub + ind[3]);
+            if (k) { k.dispatchEvent(new z.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(2500); }
+            const fy = z.d.querySelector(".it-price");
+            bak("indirimsiz ürün: eski fiyat, '0 TL ucuz' ve %0 yazılmıyor", !!k && !!fy && !fy.querySelector("s") && !z.d.querySelector(".it-save") && !/%0\b/.test(z.d.querySelector(".it").textContent + z.d.querySelector(".it-barp").textContent), fy ? fy.textContent : "kart yok");
+            z.w.close();
+          }
+        }
       }
     }
     // 4) Tüm ürünler: yalnızca gereken dosyalar, sabit ve doğru sayı

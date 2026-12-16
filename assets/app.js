@@ -842,8 +842,11 @@
   /* Stok uyarısı. Mağaza feed'lerinde adet bilgisi YOK (stokta var/yok dışında veri gelmiyor), bu yüzden
      "son 2 adet" gibi bir sayı yazılamaz — uyduramayız. Yazabildiğimiz tek gerçek: stokta kaç beden kaldığı.
      x.q (adet) ileride bir mağaza adet verirse yine kullanılır. */
+  /* "Son beden" rozeti KALDIRILDI (16 Ara 2026): feed bazı bedenleri hiç vermiyor (Koton 6SAK00197MM999: feed'de
+     yalnızca 38 var, mağazada 36-38-40 stokta). Tek bedeni görmemiz "son beden" demek değil; doğrulayamadığımız şey yazılmaz. */
   function sonBeden(x) {
     if (x.q) return '<span class="plow">Son ' + x.q + " adet</span>";
+    return "";
     if (!x.sz || x.sz.length !== 1 || !x.szt || szGroup(x) === "a" && x.sz[0] === "STD") return "";
     if (x.sz[0] === "STD" || x.sz[0] === "TEK EBAT") return "";
     return '<span class="plow">Son beden: ' + esc(x.sz[0]) + "</span>";
@@ -1454,7 +1457,13 @@
       "</div>" + (x.u.includes("#renk-") ? "<small>Mağaza bu modelin bütün renkleri için tek sayfa kullanıyor; sayfa başka renkte açılırsa rengi orada seç.</small>" : "") + "</div>";
   }
   // Renk seçilince o ürünün küçük kopyası saklanır: sayfası katalog dosyası gelmeden de açılabilsin
-  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-rn]"); if (a && RN[a.dataset.rn] && RN[a.dataset.rn].kat) katNot(RN[a.dataset.rn], true); }, true);
+  // Renk değişimi geçmişe EKLENMEZ: geri tuşu bir önceki renge değil, ürüne gelinen sayfaya döner
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("[data-rn]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); e.stopPropagation();
+    if (RN[a.dataset.rn] && RN[a.dataset.rn].kat) katNot(RN[a.dataset.rn], true);
+    if (!a.classList.contains("on")) goReplace(a.getAttribute("href"));
+  }, true);
   function scrItem(id) {
     findsRaw(); let x = FBYID[id] || KBYID[id] || null;
     if (!x && RN[id] && RN[id].kat) katNot(RN[id], true);   // renk seçiminden (ya da geri/ileri ile) gelindi
@@ -1490,18 +1499,18 @@
             '<div class="it-thumbs">' + D.im.map((u, i) => '<button data-gal="' + i + '" aria-label="Fotoğraf ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>').join("") + "</div></div>"
         : '<div class="it-img">' + logoOpen(x.s, " lg") + "</span>" +
           (x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(x.b + " " + x.n) + '" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add(\'ld\')" onerror="this.remove()">' : "") +
-          '<span class="pct fig">' + fig("%" + x.pct) + "</span></div>") +
+          (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + "</div>") +
       '<div class="it-main">' + rozetler(x) + '<p class="it-brand"><a href="#/indirim/' + bslug(x.b) + '">' + esc(x.b) + "</a>" + viaTxt(x) + '</p><h2 class="it-name">' + esc(x.n) + "</h2>" +
         (x.eff < x.now
           ? '<p class="it-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></p><p class="pbk it-bk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></p>"
-          : '<p class="it-price"><s>' + tlx(x.ref || x.old) + "</s> <b>" + tlx(x.eff) + "</b></p>") +
-        '<p class="it-save">' + (x.ger ? "Ölçtüğümüz önceki fiyattan " : "Mağazanın yazdığı eski fiyattan ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" +
+          : '<p class="it-price">' + ((x.ref || x.old) > x.eff ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + "<b>" + tlx(x.eff) + "</b></p>") +
+        ((x.ref || x.old) > x.eff ? '<p class="it-save">' + (x.ger ? "Ölçtüğümüz önceki fiyattan " : "Mağazanın yazdığı eski fiyattan ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" : "") +
         renkBolum(x) + kargoNot + takipKutu(x) +
         (sizes.length
           ? '<div class="it-sz" id="it-sz"><h3>Beden' + (sel ? ' <span>' + esc(sel) + "</span>" : "") + '</h3><div class="fopts">' +
               sizes.map(v => '<button class="fo sq' + (v === sel ? " on" : "") + (st[v] > 0 && st[v] <= 3 ? " low" : "") + '" data-item-sz="' + esc(v) + '" data-id="' + x.id + '" aria-pressed="' + (v === sel) + '">' + esc(v) + (st[v] > 0 && st[v] <= 3 ? '<i>son ' + st[v] + "</i>" : "") + "</button>").join("") +
               "</div>" + (sel && st[sel] > 0 ? '<p class="it-stock' + (st[sel] <= 3 ? " low" : "") + '">' + (st[sel] <= 3 ? "Bu bedenden son " + st[sel] + " adet" : "Bu bedenden mağazada " + st[sel].toLocaleString("tr-TR") + " adet görüldü") + ".</p>" : "") +
-              "<small>Yalnızca mağazada stokta görülen bedenler listelenir.</small></div>"
+              "<small>Mağazanın ürün listesinde stokta görünen bedenler. Mağazanın sitesinde başka bedenler de olabilir.</small></div>"
           : (st[""] > 0 ? '<p class="it-stock' + (st[""] <= 3 ? " low" : "") + '">' + (st[""] <= 3 ? "Son " + st[""] + " adet" : "Mağazada " + st[""].toLocaleString("tr-TR") + " adet görüldü") + ".</p>" : "")) +
         (D.d ? '<div class="it-desc"><h3>Ürün açıklaması</h3><p>' + esc(D.d) + "</p><small>" + esc(b.name) + " açıklamasından kısa alıntı; tamamı mağazanın sayfasında.</small></div>" : "") +
         '<div class="info it-info">' +
@@ -1517,7 +1526,7 @@
       "</div></article>" +
       (simSepet.length ? '<section class="section" style="margin-top:28px">' + secHead("Sepetindeki mağazalarda benzerleri", "Aynı kargoda gelir", "", "") + '<div class="rail">' + simSepet.map(y => findCard(y)).join("") + "</div></section>" : "") +
       (sim.length ? '<section class="section" style="margin-top:28px">' + secHead("Benzer ürünler", PMAP[x.p].name + ", en yüksek indirim önce", "#/urun/" + x.p, "Tümü") + '<div class="rail">' + sim.map(y => findCard(y)).join("") + "</div></section>" : "") +
-      '<div class="actionbar"><div class="actionbar-in it-bar"><div class="it-barp"><small>' + (x.eff < x.now ? "Sepette" : "%" + x.pct + " indirimli") + "</small><b>" + tlx(x.eff) + "</b></div>" +
+      '<div class="actionbar"><div class="actionbar-in it-bar"><div class="it-barp"><small>' + (x.eff < x.now ? "Sepette" : x.pct > 0 ? "%" + x.pct + " indirimli" : "Fiyat") + "</small><b>" + tlx(x.eff) + "</b></div>" +
         (inCart
           ? '<a class="btn" href="#/sepet">' + I.check + "Sepette, sepete git</a>"
           : '<button class="btn accent" data-item-add="' + x.id + '">' + (need ? "Beden seç" : "Sepete ekle") + "</button>") +
@@ -1560,7 +1569,7 @@
     openSheet('<h2 id="sheet-t">Beden seç</h2><p>' + esc(x.b) + ", " + esc(x.n) + '</p><div class="fopts">' +
       sortSizes(x.sz).map(v => '<button class="fo sq' + (cart.some(c => c.u === x.u && c.sz === v) ? " on" : "") + (v === benimBeden(x) ? " benim" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '">' + esc(v) + "</button>").join("") +
       '</div><small>' + (benimBeden(x) ? "Senin bedenin <b>" + esc(benimBeden(x)) + "</b> işaretli. " : "") +
-      'Yalnızca mağazada stokta görülen bedenler listelenir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
+      'Mağazanın ürün listesinde stokta görünen bedenler. Mağazanın sitesinde başka bedenler de olabilir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
   }
   // Mağazada otomatik sepet: bağlantıyla sepete eklemeye izin veren mağazada (Shopify) tek dokunuşla ödeme sayfası açılır
   function cartLink(s, rows) {
