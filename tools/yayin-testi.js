@@ -76,8 +76,8 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   }
   // Uygulama (iPhone/Android) ortamı: ölçüm asla yüklenmez; favori bildirimi yalnızca gerçekten kurulursa "tamam" der
   {
-    const uyg = (sahte) => w => {
-      w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: sahte } };
+    const uyg = (sahte, ek) => w => {
+      w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: Object.assign({ FirebaseMessaging: sahte }, ek || {}) };
       // Uygulama veriyi fetch ile dipbu.app'ten alır; testte aynı dosyalar diskten verilir
       w.fetch = async u => { const yol = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]); const var_ = fs.existsSync(yol) && !fs.statSync(yol).isDirectory();
         return { ok: var_, status: var_ ? 200 : 404, text: async () => var_ ? fs.readFileSync(yol, "utf8") : "" }; };
@@ -110,6 +110,35 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       bak("uygulama: yana kaydırmak geri götürmüyor", once && urunde() && !t.d.getElementById("geriarka"), t.w.location.href);
       tik(t, t.d.querySelector(".appbar [data-back]")); await bekle(900);
       bak("uygulama: üstteki geri tuşu listeye döndürüyor", !urunde() && t.kart() >= 20 && t.hatalar.length === 0, t.kart() + " kart " + t.hatalar.join(" · "));
+      t.w.close();
+    }
+    {
+      // Mağaza bağlantısı: uygulama içi tarayıcıya giden adreste iOS'un "geçersiz" saydığı karakter kalmamalı (yoksa adres çift kodlanıp 404'te kalıyor)
+      const sahte0 = { addListener: () => ({ remove() {} }), requestPermissions: async () => ({ receive: "denied" }), getToken: async () => ({ token: "t" }), subscribeToTopic: async () => {}, unsubscribeFromTopic: async () => {} };
+      const acilan = [];
+      const t = await ac("/?tum=0", uyg(sahte0, { Browser: { open: async o => { acilan.push(o.url); } } }));
+      tik(t, t.d.querySelector(".pcard")); await bekle(800);
+      const bag = t.d.querySelector('.it a[data-out][target="_blank"], a[data-out][data-ck="urun"]');
+      const asil = bag ? bag.href : "";
+      tik(t, bag); await bekle(200);
+      const u = acilan[0] || "";
+      bak("uygulama: mağaza bağlantısı iOS için geçerli adresle açılıyor (çift kodlama yok)",
+        !!u && !/[{}|\[\]\s"<>\\^`]/.test(u) && !/%25[0-9A-Fa-f]{2}/.test(u) && decodeURIComponent(u) === decodeURIComponent(asil) && /^https:\/\//.test(u), u.slice(0, 160));
+      // Galeri: iki parmakla yakınlaştırıp parmakları ayrı ayrı kaldırınca sonraki fotoğrafa geçmemeli
+      const gal = t.d.getElementById("it-gal");
+      if (gal && gal.children.length > 1) {
+        Object.defineProperty(gal, "clientWidth", { get: () => 300 }); Object.defineProperty(gal, "scrollWidth", { get: () => 300 * gal.children.length });
+        const dk = (tur, n) => { const e = new t.w.Event(tur, { bubbles: true, cancelable: true }); e.touches = n.map(q => ({ clientX: q[0], clientY: q[1] })); gal.dispatchEvent(e); };
+        dk("touchstart", [[100, 300]]); dk("touchmove", [[90, 300]]);                       // ilk parmak hafif yana kaydı
+        dk("touchstart", [[90, 300], [200, 380]]); dk("touchmove", [[60, 280], [240, 400]]);   // ikinci parmak: yakınlaştırma
+        dk("touchend", [[40, 300]]);                                                        // bir parmak kalktı, diğeri ekranda
+        dk("touchmove", [[30, 300]]); dk("touchmove", [[20, 300]]); dk("touchend", []);
+        await bekle(500);
+        const yakin = gal.scrollLeft;
+        dk("touchstart", [[200, 300]]); dk("touchmove", [[150, 300]]); dk("touchmove", [[120, 300]]); dk("touchend", []);   // gerçek sürükleme hâlâ çalışmalı
+        await bekle(500);
+        bak("uygulama galerisi: yakınlaştırma sonrası fotoğraf değişmiyor, tek parmakla sürükleme hâlâ geçiriyor", yakin === 0 && gal.scrollLeft === 300 && t.hatalar.length === 0, yakin + " → " + gal.scrollLeft + " " + t.hatalar.join(" · "));
+      } else bak("uygulama galerisi: denenecek çok fotoğraflı ürün", false, "ilk kart tek fotoğraflı");
       t.w.close();
     }
     const iyi = await dene(true), kotu = await dene(false);

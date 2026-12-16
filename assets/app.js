@@ -854,13 +854,18 @@
     }
     let x0 = 0, y0 = 0, s0 = 0, yon = 0, kaydi = false;   // yon: 0 belirsiz, 1 yatay, 2 dikey
     let sx = 0, st = 0, hiz = 0;                         // son hareketin hızı (px/ms)
+    /* cok: bu dokunuşa ikinci parmak karıştı (yakınlaştırma). Bütün parmaklar kalkana kadar sürükleme sayılmaz;
+       eskiden parmaklardan biri önce kalkınca kalan parmak, ilk parmağın başlangıcına göre "sürükleme" sayılıp
+       sonraki fotoğrafa geçiriyordu. */
+    let cok = false;
     gal.addEventListener("touchstart", e => {
-      if (e.touches.length !== 1) { yon = 2; return; }
+      if (e.touches.length !== 1) { cok = true; return; }
+      cok = false;
       const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; s0 = gal.scrollLeft; yon = 0; kaydi = false;
       sx = t.clientX; st = performance.now(); hiz = 0;
     }, { passive: true });
     gal.addEventListener("touchmove", e => {
-      if (yon === 2 || e.touches.length !== 1) return;
+      if (cok || yon === 2 || e.touches.length !== 1) return;
       const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       if (!yon) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; yon = Math.abs(dx) > Math.abs(dy) ? 1 : 2; }
       if (yon !== 1) return;
@@ -872,7 +877,9 @@
       const simdi = performance.now(), gecen = simdi - st;
       if (gecen > 8) { hiz = (t.clientX - sx) / gecen; sx = t.clientX; st = simdi; }
     }, { passive: false });
-    const son = () => {
+    const son = e => {
+      if (e && e.touches && e.touches.length) return;      // hâlâ ekranda parmak var: dokunuş bitmedi
+      if (cok) { cok = false; if (yon === 1) kaydir(Math.round(s0 / Math.max(1, gal.clientWidth)) * Math.max(1, gal.clientWidth)); yon = 0; return; }   // yakınlaştırma: başladığı fotoğrafta kalır
       if (yon === 1) {
         /* Hassas geçiş: sonuna kadar itmeye gerek yok. Genişliğin %12'si kadar bir itiş ya da
            hızlıca bir fiske bir sonraki fotoğrafa geçirir. */
@@ -3156,6 +3163,8 @@
   function toast(m) { const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2200); }
 
   /* ================= Uygulama (iOS/Android) ================= */
+  // Adresi RFC 3986'ya göre geçerli kılar: izinli olmayan her karakter ve tek başına duran % kodlanır
+  const gecerliAdres = u => String(u).replace(/%(?![0-9A-Fa-f]{2})/g, "%25").replace(/[^A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]/g, c => encodeURIComponent(c));
   async function nativeRemind(c, r) {
     const LN = NP.LocalNotifications;
     try {
@@ -3187,8 +3196,12 @@
       const a = e.target.closest('a[target="_blank"]');
       if (!a || e.defaultPrevented || !/^https?:/.test(a.href)) return;
       e.preventDefault();
-      if (NP.Browser) NP.Browser.open({ url: a.href }).catch(() => window.open(a.href, "_blank"));
-      else window.open(a.href, "_blank");
+      /* iOS 17+: adreste geçersiz sayılan tek bir karakter ({ } gibi; ortaklık bağlantılarında var) olursa sistem
+         sorgunun TAMAMINI yeniden kodlar, %3A → %253A olur ve yönlendirme sunucusu mağazaya gidemez (404'te kalır).
+         Geçersiz karakterler önceden kodlanınca adres olduğu gibi kalır; sunucunun çözdüğü değer aynıdır. */
+      const adres = gecerliAdres(a.href);
+      if (NP.Browser) NP.Browser.open({ url: adres }).catch(() => window.open(adres, "_blank"));
+      else window.open(adres, "_blank");
     });
   }
 
