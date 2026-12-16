@@ -2820,26 +2820,11 @@
   }
 
   const yol = h => String(h).split("?")[0];
-  /* Bir önceki sayfanın çizilmiş hâli: geri hareketinde arkada anında göstermek için. En fazla 3 sayfa. */
-  const ONBELLEK = {};
-  const GERI_HAREKETI = NATIVE || /[?&]kaydirma=1/.test(location.search);
-  function onbellekAl(h) {
-    if (!GERI_HAREKETI) return;                 // webde gerek yok: tarayıcının kendi geri hareketi var
-    const app = document.getElementById("app"); if (!app || !h) return;
-    const tb0 = document.getElementById("tabbar"), on0 = tb0 && tb0.querySelector("[data-tab].on");
-    ONBELLEK[h] = {
-      html: app.innerHTML, y: window.scrollY,
-      tabGizli: !!(tb0 && tb0.classList.contains("hidden")),      // o sayfada alt menü açık mıydı
-      tabOn: on0 ? on0.dataset.tab : "", noTab: app.classList.contains("no-tabbar")
-    };
-    const k = Object.keys(ONBELLEK); if (k.length > 3) delete ONBELLEK[k[0]];
-  }
   function onRoute() {
     closeSheet(true);
     const h = routeNow();
     const ayniEkran = yol(h) === yol(current);
     scrollPos[current] = window.scrollY;
-    onbellekAl(current);
     let back = false;
     if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; } else stack.push(h);
     if (stack.length > 60) stack.splice(0, stack.length - 60);
@@ -2885,119 +2870,36 @@
   /* Yukarıdan aşağı çekince listeyi yenile: sıra tohumu değişir, liste baştan dizilir.
      Yalnızca sayfanın en üstündeyken ve ürün listesi olan ekranlarda çalışır. */
   (function () {
-    let y0 = -1, aktif = false;
+    let x0 = 0, y0 = -1, aktif = false, yon = 0;   // yon: 0 henüz belli değil · 1 aşağı çekme · -1 yana/çapraz (yenileme yok)
     const bar = document.createElement("div"); bar.className = "ptr"; bar.innerHTML = "<span></span>";
     document.body.appendChild(bar);
     const bitir = (yenile) => {
       bar.classList.remove("cek"); bar.style.transform = "";
       if (yenile) { TOHUM = Math.floor(Math.random() * 1e9); KTUM = { imza: "", rows: [], bekleyen: 0 }; render({ scroll: 0 }); toast("Liste yenilendi"); }
-      y0 = -1; aktif = false;
+      y0 = -1; aktif = false; yon = 0;
     };
+    // Yana kayan bir şeridin (süzgeç çipleri, fotoğraf galerisi) içinde başlayan dokunuş hiç çekme sayılmaz
+    const yanaKayar = el => { for (; el && el !== document.body && el.nodeType === 1; el = el.parentNode) if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
     addEventListener("touchstart", e => {
-      if (window.scrollY > 2 || !document.querySelector("#pres")) return;
-      y0 = e.touches[0].clientY; aktif = true;
+      if (e.touches.length !== 1) { if (aktif) bitir(false); return; }
+      if (window.scrollY > 2 || !document.querySelector("#pres") || yanaKayar(e.target)) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; aktif = true; yon = 0;
     }, { passive: true });
     addEventListener("touchmove", e => {
       if (!aktif || y0 < 0) return;
-      const d = e.touches[0].clientY - y0;
+      const dx = e.touches[0].clientX - x0, d = e.touches[0].clientY - y0;
+      if (!yon) {                                   // ilk 10 piksel: yön belirlenir ve dokunuş bitene kadar değişmez
+        if (Math.abs(dx) < 10 && Math.abs(d) < 10) return;
+        yon = d > 0 && d > Math.abs(dx) * 1.5 ? 1 : -1;
+      }
+      if (yon < 0) return;
       if (d <= 0) { bar.style.transform = ""; bar.classList.remove("cek"); return; }
       const g = Math.min(70, d * 0.5);
       bar.style.transform = "translateY(" + g + "px)";
       bar.classList.toggle("cek", g >= 60);
     }, { passive: true });
-    addEventListener("touchend", () => { if (!aktif) return; bitir(bar.classList.contains("cek")); }, { passive: true });
+    addEventListener("touchend", () => { if (!aktif) return; bitir(yon > 0 && bar.classList.contains("cek")); }, { passive: true });
     addEventListener("touchcancel", () => bitir(false), { passive: true });
-  })();
-
-  /* Soldan sağa kaydırınca geri — YALNIZCA uygulama içinde (Safari'nin kendi hareketi var).
-     Sayfa parmakla sürüklenir, arkasında bir önceki sayfa ANINDA görünür: geri dönüşte önce boş ekran
-     gelmesinin sebebi, arkadaki sayfanın ancak parmak kalkınca yeniden çizilmesiydi. */
-  (function () {
-    /* kaydirma=1 adres eki: aynı hareketi tarayıcıda deneyebilmek için (sitede görünür bir etkisi yok) */
-    if (!GERI_HAREKETI) return;
-    let x0 = -1, y0 = 0, izle = false, cekiyor = false, arka = null, app = null, en = 1;
-    const perde = () => {
-      const onc = stack[stack.length - 2]; const c = onc && ONBELLEK[onc]; if (!c) return null;
-      const el = document.createElement("div"); el.id = "geriarka"; el.setAttribute("aria-hidden", "true");
-      const ic = document.createElement("div"); ic.className = "ga-in"; ic.innerHTML = c.html;
-      el.appendChild(ic);
-      ic.dataset.y = String(c.y || 0);
-      ic.style.transform = "translate3d(" + (-0.3 * (window.innerWidth || 390)) + "px," + -(c.y || 0) + "px,0)";
-      const kar = document.createElement("div"); kar.className = "ga-dim";  // karartma en üstte: arkadaki sayfayı da alt menüyü de kapsar
-      /* Alt menü ARKADAKİ sayfaya aittir: öndeki sayfanın üstünde durmaz, onunla birlikte kaymaz.
-         Ürün sayfasının kendi alt çubuğu (sepete ekle) zaten sayfanın içinde olduğu için onunla kayar. */
-      const tb = document.getElementById("tabbar");
-      if (tb && !c.tabGizli && tb.classList.contains("hidden")) {
-        const kopya = tb.cloneNode(true);
-        kopya.removeAttribute("id"); kopya.classList.remove("hidden"); kopya.classList.add("ga-tab");
-        kopya.setAttribute("aria-hidden", "true");
-        kopya.querySelectorAll("a").forEach(a2 => { a2.removeAttribute("href"); a2.classList.toggle("on", a2.dataset.tab === c.tabOn); });
-        el.appendChild(kopya);
-      }
-      el.appendChild(kar); document.body.appendChild(el);
-      el.ic = ic; el.kar = kar;
-      return el;
-    };
-    const yerlestir = oran => {                    // oran: 0 kapalı, 1 tam geri
-      app.style.transform = "translate3d(" + (oran * en) + "px,0,0)";
-      if (arka) {
-        const ic = arka.ic;                         // arkadaki sayfa iPhone'daki gibi yavaşça yerine gelir
-        ic.style.transform = "translate3d(" + (-0.3 * en * (1 - oran)) + "px," + -(+ic.dataset.y || 0) + "px,0)";
-        arka.kar.style.opacity = String(0.16 * (1 - oran));
-      }
-    };
-    const temizle = () => {
-      if (app) { app.style.transition = ""; app.style.transform = ""; app.classList.remove("kayiyor"); }
-      if (arka) { arka.remove(); arka = null; }
-      cekiyor = false; izle = false;
-    };
-    addEventListener("touchstart", e => {
-      if (cekiyor || e.touches.length !== 1) return;
-      const t = e.touches[0];
-      izle = t.clientX <= 28 && !document.querySelector(".sheet.open") && stack.length > 1;
-      x0 = t.clientX; y0 = t.clientY;
-    }, { passive: true });
-    addEventListener("touchmove", e => {
-      if (!izle || x0 < 0 || e.touches.length !== 1) return;
-      const t = e.touches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0);
-      if (!cekiyor) {
-        if (dy > 24 && dy > dx) { izle = false; return; }      // dikey hareket: sayfaya bırak
-        if (dx < 12) return;
-        app = document.getElementById("app"); en = window.innerWidth || 390;
-        arka = perde();                                        // önbellekte yoksa perde yok, hareket yine çalışır
-        app.classList.add("kayiyor"); app.style.transition = ""; cekiyor = true;
-      }
-      e.preventDefault();
-      yerlestir(Math.max(0, Math.min(1, dx / en)));
-    }, { passive: false });
-    const bitir = e => {
-      if (!cekiyor) { izle = false; return; }
-      const t = (e.changedTouches || [])[0], dx = t ? t.clientX - x0 : 0;
-      const git = dx > en * 0.28;
-      const sure = git ? Math.max(130, Math.min(260, (en - dx) * 1.1)) : 180;
-      app.style.transition = "transform " + sure + "ms cubic-bezier(.22,.61,.36,1)";
-      if (arka) { arka.ic.style.transition = app.style.transition; arka.kar.style.transition = "opacity " + sure + "ms linear"; }
-      yerlestir(git ? 1 : 0);
-      if (!git) { setTimeout(() => temizle(), sure + 20); return; }
-      setTimeout(() => {
-        /* Önce yeni sayfa çizilir, ANCAK ONDAN SONRA perde kalkar. Eskiden perde hemen kalktığı,
-           sayfa ise sonraki turda çizildiği için arada beyaz bir kare görünüyordu. */
-        let kapandi = false;
-        /* temizle()'yi doğrudan rAF'a vermek YANLIŞ: geri çağrıya zaman damgası geçiyor ve "iptal"
-           sayılıyordu, böylece geri dönülen sayfaya ürün sayfasının düzeni (alt menü kapalı) uygulanıyordu.
-           Ayrıca görünüm arka plandayken rAF hiç çalışmıyor, o yüzden zamanlayıcı da var. */
-        const kapat = () => {
-          if (kapandi) return; kapandi = true;
-          requestAnimationFrame(() => requestAnimationFrame(() => temizle()));
-          setTimeout(() => temizle(), 80);
-        };
-        addEventListener(PATHS ? "popstate" : "hashchange", kapat, { once: true });
-        app.style.transition = ""; history.back();
-        setTimeout(kapat, 500);                   // güvenlik: olay gelmezse de perde kalksın
-      }, sure);
-    };
-    addEventListener("touchend", bitir, { passive: true });
-    addEventListener("touchcancel", () => temizle(), { passive: true });
   })();
 
   /* ================= Etkileşimler ================= */
@@ -3322,6 +3224,7 @@
   (function () {
     const EN_COK = 4.5;
     let im = null, kap = null, klon = null, perde = null, d0 = 0, m0 = null, k = 1;
+    const FOTO = ".it-gal img, .it-img img";   // çok fotoğraflı galeri ve tek fotoğraflı ürün
     const uzaklik = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const orta = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
     function hareket(e) {
@@ -3345,9 +3248,9 @@
     }
     document.addEventListener("touchstart", e => {
       if (e.touches.length !== 2) { if (klon) bitir(); return; }
-      const hedef = e.target.closest(".it-gal img"); if (!hedef || klon) return;
+      const hedef = e.target.closest && e.target.closest(FOTO); if (!hedef || klon) return;
       const r = hedef.getBoundingClientRect(); if (!r.width) return;
-      im = hedef; kap = hedef.closest(".it-gal");
+      im = hedef; kap = hedef.closest(".it-gal, .it-img");
       d0 = uzaklik(e.touches) || 1; m0 = orta(e.touches); k = 1;
       perde = document.createElement("div"); perde.className = "zoom-perde";
       klon = document.createElement("img");
@@ -3363,57 +3266,57 @@
     document.addEventListener("touchend", e => { if (klon && e.touches.length < 2) bitir(); }, { passive: true });
     document.addEventListener("touchcancel", bitir, { passive: true });
     /* iOS Safari'nin kendi sayfa yakınlaştırması fotoğrafın üstünde devreye girmesin */
-    document.addEventListener("gesturestart", e => { if (e.target.closest && e.target.closest(".it-gal img")) e.preventDefault(); });
+    document.addEventListener("gesturestart", e => { if (e.target.closest && e.target.closest(FOTO)) e.preventDefault(); });
   })();
 
   /* Bilgisayarda ürün fotoğrafının üstüne gelince: fotoğrafın yanında, imlecin durduğu bölgeyi
      büyüten bir pencere açılır (mağazalarda alışılmış mercek). Yalnızca fare olan ekranlarda. */
   (function () {
     if (!window.matchMedia || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
-    let pencere = null, mercek = null, hedef = null, kat = 2.4, kutu = null;
+    const FOTO = "#it-gal img, .it-img img";   // çok fotoğraflı galeri ve tek fotoğraflı ürün
+    let pencere = null, mercek = null, hedef = null, kat = 2.4;
     function kapat() {
       if (pencere) pencere.remove(); if (mercek) mercek.remove();
-      pencere = null; mercek = null; hedef = null; kutu = null;
+      pencere = null; mercek = null; hedef = null;
     }
-    function icKutu(im) {                     // object-fit:contain olduğu için fotoğrafın gerçek alanı hesaplanır
+    function icKutu(im) {                     // fotoğrafın ekranda gerçekten kapladığı alan (object-fit:contain boşlukları hariç)
       const r = im.getBoundingClientRect();
       const dogal = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : r.width / r.height;
       const alan = r.width / r.height;
       const w = dogal > alan ? r.width : r.height * dogal, h = dogal > alan ? r.width / dogal : r.height;
       return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h };
     }
-    function ac(im) {
-      if (!im.naturalWidth) return;
-      kutu = icKutu(im);
-      const sag = innerWidth - (kutu.x + kutu.w) - 28, sol = kutu.x - 28;
-      const en = Math.min(560, Math.max(sag, sol) - 8);
-      if (en < 260) return;                   // yanında yeterli yer yoksa açılmaz
+    /* Pencere HER ZAMAN aynı yerde açılır: fotoğraf alanının (çerçevenin) hemen sağında, çerçeveyle aynı hizada.
+       Eskiden fotoğrafın kendi ölçüsüne göre yerleşiyor, her üründe başka yerde çıkıyordu. */
+    function ac(im, kutu) {
+      const c = (im.closest(".it-gal, .it-img") || im).getBoundingClientRect();
+      const ust = Math.max(8, c.top), yuk = Math.min(c.bottom, innerHeight - 8) - ust;
+      const sag = innerWidth - c.right - 28, sol = c.left - 28;
+      const en = Math.min(560, Math.max(sag, sol));
+      if (en < 260 || yuk < 200) return;      // yanında yeterli yer yoksa açılmaz
       kat = Math.min(3, Math.max(1.8, im.naturalWidth / kutu.w));
       pencere = document.createElement("div"); pencere.className = "zoomp";
-      pencere.style.cssText = "top:" + kutu.y + "px;height:" + kutu.h + "px;width:" + en + "px;left:" +
-        (sag >= sol ? kutu.x + kutu.w + 20 : kutu.x - 20 - en) + "px";
+      pencere.style.cssText = "top:" + ust + "px;height:" + yuk + "px;width:" + en + "px;left:" + (sag >= 260 ? c.right + 20 : c.left - 20 - en) + "px";
       pencere.style.backgroundImage = "url(" + (im.currentSrc || im.src).replace(/"/g, "%22") + ")";
       pencere.style.backgroundSize = (kutu.w * kat) + "px " + (kutu.h * kat) + "px";
       mercek = document.createElement("div"); mercek.className = "zoom-mercek";
       document.body.appendChild(pencere); document.body.appendChild(mercek);
       hedef = im;
     }
-    function hareket(e) {
-      if (!pencere || !hedef) return;
-      kutu = icKutu(hedef);
-      const x = e.clientX - kutu.x, y = e.clientY - kutu.y;
-      if (x < -2 || y < -2 || x > kutu.w + 2 || y > kutu.h + 2) { kapat(); return; }
+    /* Her fare hareketinde bakılır (eskiden yalnızca fotoğrafa GİRİŞ anında): fotoğraf o an yüklenmemişse,
+       sayfa kaydırıldıysa ya da imleç kenar boşluğundan fotoğrafa döndüyse pencere yeniden açılır. */
+    document.addEventListener("mousemove", e => {
+      const im = e.target && e.target.closest ? e.target.closest(FOTO) : null;
+      if (!im || !im.naturalWidth) { if (pencere) kapat(); return; }
+      const kutu = icKutu(im), x = e.clientX - kutu.x, y = e.clientY - kutu.y;
+      if (x < 0 || y < 0 || x > kutu.w || y > kutu.h) { if (pencere) kapat(); return; }
+      if (im !== hedef || !pencere) { kapat(); ac(im, kutu); if (!pencere) return; }
       const mw = Math.min(kutu.w, pencere.offsetWidth / kat), mh = Math.min(kutu.h, pencere.offsetHeight / kat);
       const mx = Math.min(Math.max(x - mw / 2, 0), kutu.w - mw), my = Math.min(Math.max(y - mh / 2, 0), kutu.h - mh);
       mercek.style.cssText = "left:" + (kutu.x + mx) + "px;top:" + (kutu.y + my) + "px;width:" + mw + "px;height:" + mh + "px";
       pencere.style.backgroundPosition = (-mx * kat) + "px " + (-my * kat) + "px";
-    }
-    document.addEventListener("mouseover", e => {
-      const im = e.target.closest && e.target.closest("#it-gal img");
-      if (!im) { if (hedef && !(pencere && pencere.contains(e.target))) kapat(); return; }
-      if (im !== hedef) { kapat(); ac(im); }
     });
-    document.addEventListener("mousemove", hareket);
+    document.addEventListener("mouseleave", kapat);
     addEventListener("scroll", kapat, { passive: true });
     addEventListener("resize", kapat);
     window.addEventListener(PATHS ? "popstate" : "hashchange", kapat);

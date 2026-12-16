@@ -951,11 +951,6 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 /* Ürün sayfasında fotoğraf sayacı sağ üstte: rozetler onun altına iner */
 .it-track li.onayli{list-style:none;margin-left:-18px;display:flex;gap:7px;align-items:flex-start}
 .it-track li.onayli svg{flex:0 0 16px;width:16px;height:16px;margin-top:2px;fill:none;stroke:var(--ok);stroke-width:2.2;stroke-linecap:round}
-/* Geri kaydırma: öndeki sayfa parmakla kayar, arkasında bir önceki sayfa durur */
-#app.kayiyor{position:relative;z-index:2;background:var(--bg);min-height:100vh;box-shadow:-14px 0 28px rgba(0,0,0,.18);will-change:transform}
-#geriarka{position:fixed;inset:0;z-index:1;overflow:hidden;background:var(--bg);pointer-events:none}
-#geriarka .ga-in{position:absolute;left:0;right:0;top:0;will-change:transform}
-#geriarka .ga-dim{position:absolute;inset:0;background:#000;opacity:.16;will-change:opacity}
 /* Açılış iskeleti: sayfa açılır açılmaz (JS beklenmeden) listenin düzeni görünür, boş ekran kalmaz.
    İlk çizimde #app içeriği değiştiği için kendiliğinden kaybolur. Arama motorları için gizli kalır. */
 .iskelet{display:none}
@@ -985,8 +980,6 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 /* Bilgisayarda fotoğraf merceği: fotoğrafın yanında büyütülmüş pencere */
 .zoomp{position:fixed;z-index:60;background-repeat:no-repeat;background-color:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--line),0 14px 44px rgba(0,0,0,.18);pointer-events:none}
 .zoom-mercek{position:fixed;z-index:61;border:1.5px solid rgba(0,0,0,.4);background:rgba(255,255,255,.2);border-radius:6px;pointer-events:none}
-/* Geri hareketinde arkadaki sayfanın kendi alt menüsü */
-#geriarka .ga-tab{position:absolute;left:0;right:0;bottom:0;z-index:1}
 /* Çizim hatasında gösterilen kurtarma ekranı */
 .hata-ekrani{max-width:420px;margin:0 auto;padding:72px 24px 40px;text-align:center}
 .hata-ekrani h2{font-family:var(--display);font-size:22px;margin:0 0 8px}

@@ -99,6 +99,19 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       const r = { olcumYok, acilista, soru: !!soru, cagri, durum, yazi, hatalar: t.hatalar };
       t.w.close(); return r;
     };
+    {
+      const sahte0 = { addListener: () => ({ remove() {} }), requestPermissions: async () => ({ receive: "denied" }), getToken: async () => ({ token: "t" }), subscribeToTopic: async () => {}, unsubscribeFromTopic: async () => {} };
+      const t = await ac("/?tum=0", uyg(sahte0));
+      tik(t, t.d.querySelector(".pcard")); await bekle(800);
+      const urunde = () => /[?&]p=/.test(t.w.location.href) && !!t.d.querySelector(".it"), el = t.d.getElementById("app");   // uygulamada adres # ile tutulur
+      const once = urunde();
+      const dk = (tur, n) => { const e = new t.w.Event(tur, { bubbles: true, cancelable: true }); e.touches = n.map(q => ({ clientX: q[0], clientY: q[1] })); el.dispatchEvent(e); };
+      dk("touchstart", [[4, 300]]); dk("touchmove", [[90, 302]]); dk("touchmove", [[280, 304]]); dk("touchend", []); await bekle(700);
+      bak("uygulama: yana kaydırmak geri götürmüyor", once && urunde() && !t.d.getElementById("geriarka"), t.w.location.href);
+      tik(t, t.d.querySelector(".appbar [data-back]")); await bekle(900);
+      bak("uygulama: üstteki geri tuşu listeye döndürüyor", !urunde() && t.kart() >= 20 && t.hatalar.length === 0, t.kart() + " kart " + t.hatalar.join(" · "));
+      t.w.close();
+    }
     const iyi = await dene(true), kotu = await dene(false);
     bak("uygulama: ölçüm sorusu ve Google betiği hiç yok", iyi.olcumYok && iyi.hatalar.length === 0, iyi.hatalar.join(" · "));
     bak("uygulama bildirimi: açılışta izin/adres istenmiyor, ilk favoride soruluyor", iyi.acilista === 0 && iyi.soru);
@@ -106,6 +119,66 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       iyi.cagri[0] === "izin" && iyi.cagri[1] === "adres" && /^abone:u_[a-z0-9]+$/.test(iyi.cagri[2] || "") && iyi.durum.ok === 1 && iyi.durum.t.length === 1 && /Tamam/.test(iyi.yazi), iyi.cagri.join(",") + " · " + iyi.yazi);
     bak("uygulama bildirimi: adres alınamazsa “Tamam” denmiyor, abonelik yok, sonra yeniden sorulur",
       !kotu.cagri.some(c => c.startsWith("abone")) && !kotu.durum.ok && !kotu.durum.sor && /açılamadı/.test(kotu.yazi), kotu.cagri.join(",") + " · " + kotu.yazi);
+  }
+  // Dokunma ve fare davranışları: çek-yenile yön kilidi, tek fotoğrafta yakınlaştırma, fareyle büyütme penceresi, geri hareketi yok
+  {
+    const pidOf = u => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < u.length; i++) { const c = u.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+      a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+    const dokun = (t, el, tur, noktalar) => { const e = new t.w.Event(tur, { bubbles: true, cancelable: true }); e.touches = noktalar.map(n => ({ clientX: n[0], clientY: n[1] })); el.dispatchEvent(e); };
+    const kutuVer = (el, x, y, w, h) => { el.getBoundingClientRect = () => ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h, x, y }); };
+    const yazi = t => (t.d.getElementById("toast") || {}).textContent || "";
+    // a) çek-yenile
+    {
+      const t = await ac("/?tum=0"), hedef = t.d.querySelector("#pres") || t.d.body;
+      dokun(t, hedef, "touchstart", [[100, 200]]); dokun(t, hedef, "touchmove", [[160, 215]]); dokun(t, hedef, "touchmove", [[300, 345]]); dokun(t, hedef, "touchend", []);
+      await bekle(200);
+      bak("çek-yenile: yana kaydırırken parmak aşağı kaysa da liste yenilenmiyor", !/yenilendi/.test(yazi(t)), yazi(t));
+      const serit = t.d.createElement("div"); serit.style.overflowX = "auto"; Object.defineProperty(serit, "scrollWidth", { get: () => 900 }); Object.defineProperty(serit, "clientWidth", { get: () => 300 });
+      hedef.appendChild(serit);
+      dokun(t, serit, "touchstart", [[100, 200]]); dokun(t, serit, "touchmove", [[101, 230]]); dokun(t, serit, "touchmove", [[102, 360]]); dokun(t, serit, "touchend", []);
+      await bekle(200);
+      bak("çek-yenile: yana kayan şeritte başlayan dokunuş yenilemiyor", !/yenilendi/.test(yazi(t)), yazi(t));
+      serit.remove();
+      dokun(t, hedef, "touchstart", [[100, 200]]); dokun(t, hedef, "touchmove", [[102, 230]]); dokun(t, hedef, "touchmove", [[104, 360]]); dokun(t, hedef, "touchend", []);
+      await bekle(600);
+      bak("çek-yenile: düz aşağı çekince liste yenileniyor", /yenilendi/.test(yazi(t)) && t.kart() >= 20 && t.hatalar.length === 0, yazi(t) + " " + t.hatalar.join(" · "));
+      t.w.close();
+    }
+    // b) ürün fotoğrafı: bir çok fotoğraflı, bir tek fotoğraflı ürün
+    const P = {}; { const sahte = { PDETAIL: P }; for (const f of fs.readdirSync(path.join(ROOT, "data/detay"))) new Function("window", fs.readFileSync(path.join(ROOT, "data/detay", f), "utf8"))(sahte); }
+    const urunler = (() => { const w0 = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(w0); return w0.DEALS || []; })();
+    const fotoSay = x => { const it = P[x.s] && P[x.s].items[x.u]; return it && it.im ? it.im.length : 0; };
+    const cok = urunler.find(x => fotoSay(x) >= 3), tek = urunler.find(x => !fotoSay(x) && x.img);
+    const fareli = w => { w.matchMedia = q => ({ matches: /hover/.test(q), addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }); };
+    const fare = (t, el, x, y) => el.dispatchEvent(new t.w.MouseEvent("mousemove", { bubbles: true, clientX: x, clientY: y }));
+    const yerler = [];
+    for (const [ad, x, sec, kapSec] of [["çok fotoğraflı", cok, "#it-gal img", "#it-gal"], ["tek fotoğraflı", tek, ".it-img img", ".it-img"]]) {
+      if (!x) { bak("ürün fotoğrafı (" + ad + "): denenecek ürün var", false); continue; }
+      const t = await ac("/dipbu?p=" + pidOf(x.u), fareli);
+      const im = t.d.querySelector(sec), kap = t.d.querySelector(kapSec);
+      if (!im || !kap) { bak("ürün fotoğrafı (" + ad + "): sayfada fotoğraf var", false, x.u); t.w.close(); continue; }
+      kutuVer(kap, 100, 100, 400, 500); kutuVer(im, 100, 100, 400, 500);
+      let dogal = [0, 0]; Object.defineProperty(im, "naturalWidth", { configurable: true, get: () => dogal[0] }); Object.defineProperty(im, "naturalHeight", { configurable: true, get: () => dogal[1] });
+      const pen = () => t.d.querySelector(".zoomp");
+      fare(t, im, 300, 300); const yuklenmeden = !!pen();
+      dogal = [1000, 1000];                       // kare fotoğraf: üstte ve altta 50 piksel boşluk kalır
+      fare(t, im, 300, 300); const acildi = !!pen(), yer = pen() ? pen().style.left + "," + pen().style.top : "";
+      fare(t, im, 300, 120); const boslukta = !!pen();
+      fare(t, im, 300, 320); const yeniden = !!pen();
+      t.w.dispatchEvent(new t.w.Event("scroll")); const kaydirinca = !!pen();
+      fare(t, im, 310, 330); const kaydirmaSonrasi = !!pen();
+      fare(t, t.d.body, 900, 700); const disarida = !!pen();
+      yerler.push(yer);
+      bak("fareyle büyütme (" + ad + "): fotoğraf yüklenince açılıyor, boşlukta kapanıp geri dönünce yeniden açılıyor",
+        !yuklenmeden && acildi && !boslukta && yeniden && !kaydirinca && kaydirmaSonrasi && !disarida && t.hatalar.length === 0,
+        [yuklenmeden, acildi, boslukta, yeniden, kaydirinca, kaydirmaSonrasi, disarida].map(Number).join("") + " " + yer + " " + t.hatalar.join(" · "));
+      // iki parmakla yakınlaştırma
+      dokun(t, im, "touchstart", [[250, 300], [350, 400]]); const klon = !!t.d.querySelector(".zoom-klon");
+      dokun(t, im, "touchend", []); await bekle(400);
+      bak("iki parmakla yakınlaştırma (" + ad + "): fotoğraf tam ekrana kalkıyor, bırakınca kapanıyor", klon && !t.d.querySelector(".zoom-klon") && t.hatalar.length === 0, t.hatalar.join(" · "));
+      t.w.close();
+    }
+    bak("fareyle büyütme: pencere her üründe aynı yerde (çerçevenin sağında)", yerler.length === 2 && yerler[0] === "520px,100px" && yerler[1] === yerler[0], yerler.join(" | "));
   }
   // Çizim hatası olursa ekran boş kalmamalı: fiyat yazımı bilerek bozulur, kurtarma ekranı beklenir
   {
