@@ -12,6 +12,8 @@ const duz = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").
 const RW = /\b(siyah|beyaz|ekru|krem|gri|antrasit|antra|fume|lacivert|navy|mavi|mavisi|indigo|turkuaz|petrol|saks|yesil|yesili|haki|mint|kahve|kahverengi|taba|camel|vizon|bej|kum|ten|nude|kirmizi|bordo|pembe|pudra|fusya|mor|lila|sari|hardal|turuncu|black|white|grey|gray|blue|green|red|pink|brown|acik|koyu|optik|kirik|melanj|cok renkli|renkli)\b/g;
 const kis = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 
+// Renk sözcükleri çıkarılmış ad (aynı model mi karşılaştırması için)
+const adKok = (n, rk) => { const r = duz(rk); return (" " + duz(n) + " ").replace(r ? " " + r + " " : /$^/, " ").replace(RW, " ").replace(/\s+/g, " ").trim(); };
 function modelKur(rows, kodRe) {
   const kume = new Map();
   for (const r of rows) {
@@ -31,4 +33,4 @@ function modelKur(rows, kodRe) {
   }
   return { model, satir };
 }
-module.exports = { modelKur, duz };
+module.exports = { modelKur, duz, adKok };

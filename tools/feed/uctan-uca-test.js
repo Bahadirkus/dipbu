@@ -18,6 +18,7 @@ const dipSatir = ad => (pw.DEALS || []).find(x => x.s === "koton" && x.n === ad)
 const w2 = {}; ["colins-sweat.js", "renk-colins-0.js", "index.js"].forEach(f => { try { new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w2); } catch (e) {} });
 const sw = ((w2.KATALOG || {})["colins|sweat"] || {}).r || [], rn = (w2.KATRENK || {})["colins|0"] || { m: {} };
 const T2 = [
+  ["aynı grupta adı farklı satır başka ürün sayılır, renk olarak eklenmez", !Object.values(rn.m).some(l => l.some(a => /Koşu/.test(a[0]))) && !(pw.DEALS || []).some(x => x.s === "colins" && /Koşu/.test(x.n))],
   ["renk birleştirme: iki renk katalogda aynı model kimliğiyle", sw.length === 2 && !!sw[0][10] && sw[0][10] === sw[1][10]],
   ["renk birleştirme: dip listesinde modelin yalnızca bir rengi", (pw.DEALS || []).filter(x => x.s === "colins" && /Sweatshirt/.test(x.n)).length === 1],
   ["renk birleştirme: renk dosyasında iki model, her birinde iki renk", Object.values(rn.m).length === 2 && Object.values(rn.m).every(l => l.length === 2)],

@@ -13,6 +13,8 @@ global.fetch = async (url) => {
   x += urun(4, magaza, "Kadın Deri Bot", "Kahverengi", "38", 3000, 1500, true) + urun(4, magaza, "Kadın Deri Bot", "Taba", "39", 3000, 1500, true) + urun(4, magaza, "Kadın Deri Bot", "Bordo", "40", 3000, 1500, false);  // stokta olmayan renk yazılmaz
   // Aynı modelin iki rengi ayrı ürün (renkler feed'de bağlı değil): listede tek kart, renk dosyasında ikisi (tools/feed/model.js)
   x += urun(5, magaza, "Kadın Basic Sweatshirt Lacivert", "Lacivert", "M", 800, 400, true) + urun(6, magaza, "Kadın Basic Sweatshirt Siyah", "Siyah", "M", 800, 400, true);
+  // Aynı grupta adı farklı satır (Sportive "Copa Club" + "Copa Pro"): başka ürün, alınmaz
+  x += urun(7, magaza, "Kadın Spor Ayakkabı Siyah", "Siyah", "38", 2000, 1000, true) + urun(7, magaza, "Kadın Koşu Ayakkabısı Beyaz", "Beyaz", "38", 2000, 1000, true);
   x += "</channel></rss>";
   return new Response(x, { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
 };

@@ -7,7 +7,7 @@
    Kurallar (ReklamStore panelinden): feed'ler günde iki kez (00:00, 12:00) yenilenir; feed başına günde en fazla 15 istek.
    Bu betik her çalışmada her feed'i bir kez ister. Feed'i okunamayan mağazanın eski ürünlerine dokunulmaz. */
 "use strict";
-const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process"), { modelKur } = require("./model.js");
+const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process"), { modelKur, adKok } = require("./model.js");
 const ROOT = path.join(__dirname, "..", "..");
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
 const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150;
@@ -82,8 +82,14 @@ async function readStore(cfg) {
   for (const g of groups.values()) {
     const renkler = [...g.rb.keys()];
     if (renkler.length < 2 || renkler.some(c => !c)) { const rk0 = one(g.b, "color"); birimler.push({ g, b: g.b, u: g.u, vs: rk0 ? g.v.filter(x => x.color === rk0) : g.v }); continue; }
+    /* Grup aynı model olmayabilir: Sportive'in bir grubunda "Copa Club" (siyah) ile "Copa Pro" (beyaz) birlikte ve
+       ikisinin bağlantısı da Copa Club'a gidiyor. Yalnızca adı (renk sözcükleri çıkarılınca) ilk renginkiyle AYNI olan
+       renkler bu modelin rengidir; adı farklı olan satır başka bir üründür ve bağlantısı ona gitmediği için alınmaz. */
+    const kok = adKok(one(g.b, "title"), one(g.b, "color"));
+    const ayni = renkler.filter(c => adKok(one(g.rb.get(c), "title"), c) === kok);
+    if (ayni.length < 2) { const rk0 = one(g.b, "color"); birimler.push({ g, b: g.b, u: g.u, vs: rk0 ? g.v.filter(x => x.color === rk0) : g.v }); continue; }
     const mdG = "g" + kisa(g.u);
-    renkler.forEach((c, i) => birimler.push({ g, b: g.rb.get(c), u: i ? g.u + "#renk-" + renkSlug(c) : g.u, vs: g.v.filter(x => x.color === c), mdG }));
+    ayni.forEach((c, i) => birimler.push({ g, b: g.rb.get(c), u: i ? g.u + "#renk-" + renkSlug(c) : g.u, vs: g.v.filter(x => x.color === c), mdG }));
   }
   for (const { g, b, u: bu, vs, mdG } of birimler) {
     const inS = vs.filter(x => x.stock && x.old > 0); if (!inS.length) continue;
