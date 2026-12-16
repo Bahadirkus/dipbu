@@ -118,11 +118,12 @@ const keep = {}; (W.DEALS || []).filter(x => AUTO.has(x.s)).forEach(x => (keep[x
 const SEEN = {}; Object.entries(W.PRODUCT_SEEN || {}).forEach(([k, v]) => { if (AUTO.has(k)) SEEN[k] = v; });
 const sentence = v => { const x = String(v).replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"); return x.charAt(0).toLocaleUpperCase("tr") + x.slice(1); };
 const COLLECT = Object.assign({}, W.PRODUCT_COLLECT || {});
-const stats = [], ats = [];
+const stats = [], ats = [], MDSAY = {};   // MDSAY: mağaza → model → katalogdaki renk sayısı (kartta "4 renk")
 /* Listeye ürün vermeyen mağazanın (koton, saatsaat gibi) feed'i de okunmuştur: "son kontrol" tarihi onlar için de
    güncellenir, yoksa mağaza sayfasında saatler önceki bir saat yazıyor. Katalog dosyası her okunan mağaza için yazılır. */
 fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
-  try { const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")); if (d.store && d.at && AUTO.has(d.store)) SEEN[d.store] = ist(d.at); } catch (e) {}
+  try { const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")); if (d.store && d.at && AUTO.has(d.store)) SEEN[d.store] = ist(d.at);
+    (d.rows || []).forEach(r => { if (r.md) { const m = MDSAY[d.store] = MDSAY[d.store] || {}; m[r.md] = (m[r.md] || 0) + 1; } }); } catch (e) {}
 });
 fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.json")).forEach(f => {
   const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")), s = d.store;
@@ -169,7 +170,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
     if (r.zam) e.zam = 1;
     if (+r.pz > 0) e.pz = Math.round(+r.pz);
     { const rk = RENK.renkBul(r.rk, r.n); if (rk) e.rk = rk; }
-    if (r.md) e.md = String(r.md);   // aynı modelin renkleri (tools/feed/model.js): diğer renkler ürün sayfasında seçilir   // renk maskesi: feed'in renk alanı, yoksa ürün adındaki renk (tools/renk.js)
+    if (r.md) { e.md = String(r.md); const n = (MDSAY[s] || {})[r.md] || 0; if (n > 1) e.rs = n; }   // aynı modelin renkleri (tools/feed/model.js): diğer renkler ürün sayfasında seçilir   // renk maskesi: feed'in renk alanı, yoksa ürün adındaki renk (tools/renk.js)
     if (+r.dd >= 0 && num(r.onc) > now) { e.dd = Math.round(+r.dd); e.onc = num(r.onc); }   // dd: fiyat kaç gün önce düştü · onc: düşmeden önceki fiyat
     // Detay: fotoğraflar (ilk sıra listedeki fotoğraf), açıklama alıntısı, kumaş, üretim yeri, beden başına stok adedi
     const det = {};
@@ -219,7 +220,7 @@ Object.keys(BRANDS).forEach(k => {
 const imgOf = x => IMG_BASE[x.s] && x.img.startsWith(IMG_BASE[x.s]) ? x.img.slice(IMG_BASE[x.s].length) : x.img;
 const affOf = x => AFF_TPL[x.s] && x.aff === AFF_TPL[x.s][0] + affEnc(x.u + AFF_TPL[x.s][1]) ? "" : x.aff;
 const line = x => "  { s:" + j(x.s) + ", b:" + j(x.b) + ", n:" + j(x.n) + ", now:" + x.now + ", old:" + x.old + ", p:" + j(x.p) + ", g:" + j(x.g) + ", seen:" + j(x.seen) + ", u:" + j(x.u) +
-  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img && IMG_OK[x.s] ? ", img:" + j(imgOf(x)) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.md ? ", md:" + j(x.md) : "") + (x.q ? ", q:" + x.q : "") + (x.age ? ", age:" + j(x.age) : "") + (affOf(x) ? ", aff:" + j(x.aff) : "") +
+  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.img && IMG_OK[x.s] ? ", img:" + j(imgOf(x)) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.md ? ", md:" + j(x.md) : "") + (x.rs ? ", rs:" + x.rs : "") + (x.q ? ", q:" + x.q : "") + (x.age ? ", age:" + j(x.age) : "") + (affOf(x) ? ", aff:" + j(x.aff) : "") +
   (x.r30 ? ", r30:" + x.r30 : "") + (x.dip ? ", dip:" + x.dip : "") + (x.tk >= 0 ? ", tk:" + x.tk : "") + (x.sbt >= 7 ? ", sbt:" + x.sbt : "") + (x.zam ? ", zam:1" : "") + (x.pz ? ", pz:" + x.pz : "") + (x.rk ? ", rk:" + x.rk : "") + (x.dd >= 0 ? ", dd:" + x.dd + ", onc:" + x.onc : "") + " }";
 const txt = `/* Dipbu — "Dipbu'da buldum" ürün listesi (en yüksek indirimli ürünler)
    Bu dosya tools/build-products.js tarafından yazılır; elle düzenlenmez.

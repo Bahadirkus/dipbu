@@ -15,7 +15,7 @@ const kis = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^=
 function modelKur(rows, kodRe) {
   const kume = new Map();
   for (const r of rows) {
-    delete r.md;
+    if (r.mdG) continue;   // mağazanın kendi grubundaki renkler: zaten aynı model (feed'in item_group_id'si)
     const rk = duz(r.rk); if (!rk) continue;
     let kod = "";
     if (kodRe) { const m = String(r.kid || "").match(kodRe); if (!m) continue; kod = m[1]; }

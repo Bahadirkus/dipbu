@@ -49,20 +49,22 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
     (kat[r.p] = kat[r.p] || []).push({
       n: String(r.n).replace(/\s+/g, " ").trim(), now: r.now, old: r.old > r.now ? r.old : 0,
       u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join(""),
-      sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? r.br : "", rk: r.rk || "", md: r.md || ""
+      sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? r.br : "", rk: r.rk || "", md: r.md || "",
+      ims: r.md && IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 7) : []   // renk dosyası için: o rengin diğer fotoğrafları
     });
   });
   zaman[s] = ist(d.at);
+  const mdSay = {}; Object.values(kat).forEach(l => l.forEach(x => { if (x.md) mdSay[x.md] = (mdSay[x.md] || 0) + 1; }));
   /* Renk dosyası: aynı modelin bütün renkleri (ürün sayfasındaki renk seçimi için). Mağaza başına tek dosya,
      yalnızca ürün sayfası açılınca iner. Satır biçimi katalog satırıyla aynı, sonuna kategori eklenir. */
   { const m = {}, hep = [];
     Object.entries(kat).forEach(([p, l]) => l.forEach(x => { if (x.md) { (m[x.md] = m[x.md] || []).push([x, p]); hep.push(x); } }));
     const dosya = path.join(DIR, "renk-" + s + ".js");
     if (hep.length) {
-      const ub = ortakBas(hep.map(x => x.u)), ib = ortakBas(hep.filter(x => x.img).map(x => x.img)), ab = ortakBas(hep.filter(x => x.aff).map(x => x.aff));
+      const ub = ortakBas(hep.map(x => x.u)), ib = ortakBas([].concat(...hep.map(x => [x.img].concat(x.ims))).filter(Boolean)), ab = ortakBas(hep.filter(x => x.aff).map(x => x.aff));
       Object.values(m).forEach(l => l.sort((a, b) => a[0].u < b[0].u ? -1 : 1));
-      const o = {}; Object.keys(m).sort().forEach(k => { o[k] = m[k].map(([x, p]) => [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : "", x.rk, p]); });
-      fs.writeFileSync(dosya, "/* Dipbu renk dosyası: " + s + " · " + Object.keys(o).length + " model · tools/build-catalog.js yazar. Satır: katalog satırı + kategori */\n" +
+      const o = {}; Object.keys(m).sort().forEach(k => { o[k] = m[k].map(([x, p]) => [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : "", x.rk, p, x.ims.map(v => v.startsWith(ib) ? v.slice(ib.length) : v)]); });
+      fs.writeFileSync(dosya, "/* Dipbu renk dosyası: " + s + " · " + Object.keys(o).length + " model · tools/build-catalog.js yazar. Satır: katalog satırı + kategori + diğer fotoğraflar */\n" +
         "(window.KATRENK = window.KATRENK || {})[" + JSON.stringify(s) + "] = {ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",m:" + JSON.stringify(o) + "};\n");
     } else if (fs.existsSync(dosya)) fs.unlinkSync(dosya);
   }
@@ -76,9 +78,9 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
       // Yer kazanmak için ortak adres başları bir kez yazılır
       const ub = ortakBas(bolum.map(x => x.u)), ib = ortakBas(bolum.filter(x => x.img).map(x => x.img));
       const ab = ortakBas(bolum.filter(x => x.aff).map(x => x.aff));
-      const dizi = bolum.map(x => { const a = [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : ""]; if (x.rk || x.md) a.push(x.rk || ""); if (x.md) a.push(x.md); return a; });
+      const dizi = bolum.map(x => { const a = [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : ""]; if (x.rk || x.md) a.push(x.rk || ""); if (x.md) a.push(x.md, mdSay[x.md] || 1); return a; });
       const out = "/* Dipbu katalog: " + s + " · " + p + " · " + i + ". parça (" + n + " parçanın) · " + bolum.length + " ürün · tools/build-catalog.js yazar, elle düzenlenmez.\n" +
-        "   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa)] */\n" +
+        "   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı] */\n" +
         "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(s + "|" + p + (i > 1 ? "|" + i : "")) + "] = {" +
         "ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",at:" + JSON.stringify(zaman[s]) + ",r:[\n" +
         dizi.map(x => JSON.stringify(x)).join(",\n") + "\n]};\n";   // satır başına bir ürün: fiyat değişince dosyanın yalnızca o satırı değişir

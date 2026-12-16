@@ -1019,3 +1019,5 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .rn.on{color:var(--ink);font-weight:600}
 .rn-ad{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rn-f{color:var(--muted);font-size:11px}
+.prs{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.it-rn small{display:block;margin-top:6px;font-size:12px;color:var(--muted)}

@@ -794,7 +794,7 @@
       const u = d.ub + a[3];
       const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], old: a[2] || a[1], p,
         g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean), u, img: a[4] && IMG_OK[s2] ? d.ib + a[4] : "",
-        sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1, md: a[10] || "" };
+        sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1, md: a[10] || "", rs: a[11] || 0 };
       x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
       x.id = pidOf(u);
       if (x.sz.length) { const gr = szGroup(x); x.szt = x.sz.map(v => gr + ":" + v); }
@@ -1019,7 +1019,7 @@
           '<span class="cdots">' + ims.map((u, i) => '<i' + (i ? "" : ' class="on"') + "></i>").join("") + "</span>"
         : x.img ? '<img src="' + esc(kucukGorsel(x.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
       (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") +
-      '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + "</button></span>" + rozetler(x) + '<span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
+      '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + "</button></span>" + rozetler(x) + '<span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" + (x.rs > 1 ? '<span class="prs">' + x.rs + " renk</span>" : "") +
       (x.eff < x.now
         ? '<span class="p-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
         : '<span class="p-price">' + ((x.ref || x.old) > x.eff ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + "<b>" + tlx(x.eff) + "</b></span>") + "</a>";
@@ -1438,7 +1438,8 @@
       const y = d || { s: x.s, b: a[7] || BRANDS[x.s].name, n: a[0], now: a[1], old: a[2] || a[1], p: a[10], g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean),
         u, img: a[4] && IMG_OK[x.s] ? R.ib + a[4] : "", sz: (a[6] || []).slice(), aff: a[8] ? R.ab + a[8] : "", seen: x.seen || "", kat: 1 };
       const id = pidOf(u); RN[id] = y;
-      return { id, u, ad: String(a[9] || ""), img: y.img, now: d ? d.eff : a[1] };
+      const ims = y.img ? [y.img].concat((a[11] || []).map(t => /^https?:/.test(t) ? t : R.ib + t)) : [];
+      return { id, u, ad: String(a[9] || ""), img: y.img, ims, now: d ? d.eff : a[1] };
     });
     return v.some(e => e.u === x.u) ? v : null;   // bu ürün dosyada yoksa (eski/yeni veri karışık) bölüm çizilmez
   }
@@ -1450,7 +1451,7 @@
       v.map(e => '<a class="rn' + (e.u === x.u ? " on" : "") + '" href="' + "#/dipbu?p=" + e.id + '" data-rn="' + e.id + '" aria-label="' + esc(buyukHarf(e.ad)) + '"' + (e.u === x.u ? ' aria-current="true"' : "") + ">" +
         (e.img ? '<img src="' + esc(e.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
         '<span class="rn-ad">' + esc(buyukHarf(e.ad)) + "</span>" + (Math.abs(e.now - x.eff) > 0.005 ? '<span class="rn-f">' + tlx(e.now) + "</span>" : "") + "</a>").join("") +
-      "</div></div>";
+      "</div>" + (x.u.includes("#renk-") ? "<small>Mağaza bu modelin bütün renkleri için tek sayfa kullanıyor; sayfa başka renkte açılırsa rengi orada seç.</small>" : "") + "</div>";
   }
   // Renk seçilince o ürünün küçük kopyası saklanır: sayfası katalog dosyası gelmeden de açılabilsin
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-rn]"); if (a && RN[a.dataset.rn] && RN[a.dataset.rn].kat) katNot(RN[a.dataset.rn], true); }, true);
@@ -1461,7 +1462,9 @@
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir. Liste günde 4 kez mağazaların sitesinden yeniden okunur.", "#/dipbu", "İndirimli ürünlere dön") };
     loadDetail(x.s);
-    const D = detailOf(x) || {}, st = D.st || {};
+    const D = Object.assign({}, detailOf(x) || {}), st = D.st || {};
+    // Katalog ürününün (dip listesinde olmayan) diğer fotoğrafları renk dosyasından gelir
+    if (!D.im && IMG_OK[x.s]) { const rv = renkVaryant(x), bu = rv && rv.find(e => e.u === x.u); if (bu && bu.ims.length > 1) D.im = bu.ims; }
     const b = BRANDS[x.s], sizes = x.sz && x.sz.length ? sortSizes(x.sz) : [];
     /* Kullanıcının kendi bedeni stoktaysa önceden seçili gelir: kartta "L" yazarken sepete M eklenmesi
        karışıklığının kaynağı, seçimin boş başlayıp listedeki ilk bedene dokunulmasıydı. */

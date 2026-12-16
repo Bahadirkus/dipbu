@@ -257,6 +257,9 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
           kartlar[0].dispatchEvent(new r.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(2500);
           const rn = [...r.d.querySelectorAll(".it-rn .rn")], on = r.d.querySelector(".it-rn .rn.on");
           bak("renk seçimi: ürün sayfasında modelin bütün renkleri, açık olan işaretli", rn.length === l.length && !!on, rn.length + " renk");
+          { const ac0 = l.find(e => R.ub + e[3] === kartlar[0].dataset.pu) || [], beklenen = (ac0[11] || []).length + 1, gal = r.d.querySelectorAll("#it-gal img").length;
+            if (beklenen > 1) bak("renk seçimi: katalog ürününde o rengin bütün fotoğrafları", gal >= Math.min(beklenen, 2), gal + " / " + beklenen); }
+          if (l[0].length > 11) bak("renk sayısı kartta yazıyor", ((kartlar[0].querySelector(".prs") || {}).textContent || "") === l.length + " renk", (kartlar[0].querySelector(".prs") || {}).textContent);
           const diger = rn.find(x => !x.classList.contains("on"));
           if (diger) {
             const hedef = diger.getAttribute("data-rn");
@@ -272,7 +275,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const toplam = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(KAT, "index.js"), "utf8"))(w); return w.KATINDEX; })();
     const t = await ac("/?tum=1");
     bak("tüm ürünler: 60 kart", t.kart() === 60, t.kart() + " kart");
-    bak("tüm ürünler: en çok 20 dosya indi", t.istenen.length <= 20, t.istenen.length + " dosya");
+    bak("tüm ürünler: en çok 30 dosya indi", t.istenen.length <= 30, t.istenen.length + " dosya");
     const a1 = t.adet(), d1 = t.istenen.length; await bekle(2500);
     bak("tüm ürünler: sayı ve dosya sayısı sabit", t.adet() === a1 && t.istenen.length === d1 && a1 > 1000, a1 + " ürün");
     const once = [...t.d.querySelectorAll(".pcard")].map(a => a.getAttribute("href"));

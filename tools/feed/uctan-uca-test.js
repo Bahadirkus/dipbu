@@ -20,7 +20,9 @@ const sw = ((w2.KATALOG || {})["colins|sweat"] || {}).r || [], rn = (w2.KATRENK 
 const T2 = [
   ["renk birleştirme: iki renk katalogda aynı model kimliğiyle", sw.length === 2 && !!sw[0][10] && sw[0][10] === sw[1][10]],
   ["renk birleştirme: dip listesinde modelin yalnızca bir rengi", (pw.DEALS || []).filter(x => x.s === "colins" && /Sweatshirt/.test(x.n)).length === 1],
-  ["renk birleştirme: renk dosyasında iki renk", Object.values(rn.m).length === 1 && Object.values(rn.m)[0].length === 2],
+  ["renk birleştirme: renk dosyasında iki model, her birinde iki renk", Object.values(rn.m).length === 2 && Object.values(rn.m).every(l => l.length === 2)],
+  ["tek gruptaki renkler: her renk ayrı ürün, kendi bedeniyle; ikinci rengin adresi #renk- ile", (() => { const l = Object.values(rn.m).find(l => /Bot/.test(l[0][0])) || []; const k = l.find(a => a[9] === "Kahverengi"), t = l.find(a => a[9] === "Taba");
+    return !!k && !!t && JSON.stringify(k[6]) === '["38"]' && JSON.stringify(t[6]) === '["39"]' && /#renk-taba$/.test(t[3]) && !/#/.test(k[3]); })()],
   ["renk birleştirme: dizinde model sayısı 1", ((((w2.KATINDEX || {}).t || {}).colins || {}).sweat) === 1],
   ["renk birleştirme: model kodu tutmayan mağazada (koton) birleşmiyor", (pw.DEALS || []).filter(x => x.s === "koton" && /Sweatshirt/.test(x.n)).length === 2],
   ["dip listesi: tişörtün rengi siyah (maske 1)", dipSatir("Kadın Pamuklu Tişört").rk === 1],

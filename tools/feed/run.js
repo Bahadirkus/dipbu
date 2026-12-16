@@ -59,6 +59,8 @@ async function eachItem(url, fn) {
   return n;
 }
 
+const kisa = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const renkSlug = c => String(c).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "x";
 async function readStore(cfg) {
   const groups = new Map();
   let alanlar = "";   // feed'in ilk satırındaki alan adları: stok adedi gibi kullanmadığımız bir alan var mı, logdan görülür
@@ -66,20 +68,29 @@ async function readStore(cfg) {
     if (!alanlar) alanlar = [...new Set([...b.matchAll(/<(?:g:)?([a-z_0-9]+)>/g)].map(m => m[1]))].join(" ");
     const { u, aff } = links(one(b, "link")); if (!u) return;
     const key = one(b, "item_group_id") || u;
-    let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b });
+    let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b, rb: new Map() });
+    { const c = one(b, "color"); if (!g.rb.has(c)) g.rb.set(c, b); }   // her rengin ilk satırı: o rengin adı, fotoğrafları
     g.v.push({ old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: one(b, "color"), stock: /^in[ _]stock$/i.test(one(b, "availability")) });
   });
   const rows = [], prices = {};
+  /* Bir grupta birden çok renk olabilir (Sportive, Sporthink, Ayakkabı Dünyası, GAP, M&S, Konyalı Saat): her renk
+     AYRI ürün olur — kendi adı, fotoğrafları, bedenleri, stoğu ve fiyatıyla — ve aynı model kimliğini (md) taşır;
+     listede tek kart, renk ürün sayfasında seçilir. İlk rengin adresi grubun adresidir (eski kayıtlar, favoriler,
+     fiyat geçmişi bozulmasın); diğer renklerin adresine "#renk-<renk>" eklenir. Mağaza tek bağlantı verdiği için
+     o bağlantı mağazanın varsayılan renginde açılır (ürün sayfasında yazılır). */
+  const birimler = [];
   for (const g of groups.values()) {
-    /* Bir grupta birden çok renk olabilir (Sportive, Sporthink, Ayakkabı Dünyası, GAP, M&S, Konyalı Saat).
-       Kartta gösterilen renk grubun ilk satırınınkidir; beden, stok ve fiyat da YALNIZCA o rengin satırlarından
-       okunur — yoksa başka rengin bedeni bu renkte varmış gibi yazılırdı. */
-    const b = g.b, rk0 = one(b, "color"), vs = rk0 ? g.v.filter(x => x.color === rk0) : g.v;
+    const renkler = [...g.rb.keys()];
+    if (renkler.length < 2 || renkler.some(c => !c)) { const rk0 = one(g.b, "color"); birimler.push({ g, b: g.b, u: g.u, vs: rk0 ? g.v.filter(x => x.color === rk0) : g.v }); continue; }
+    const mdG = "g" + kisa(g.u);
+    renkler.forEach((c, i) => birimler.push({ g, b: g.rb.get(c), u: i ? g.u + "#renk-" + renkSlug(c) : g.u, vs: g.v.filter(x => x.color === c), mdG }));
+  }
+  for (const { g, b, u: bu, vs, mdG } of birimler) {
     const inS = vs.filter(x => x.stock && x.old > 0); if (!inS.length) continue;
     // Bedenlerin fiyatı farklıysa en çok görülen fiyat alınır; yalnızca o fiyattaki stoktaki bedenler yazılır
     const cnt = {}; inS.forEach(x => { const k = x.now + "|" + x.old; cnt[k] = (cnt[k] || 0) + 1; });
     const [now, old] = Object.entries(cnt).sort((a, z) => z[1] - a[1])[0][0].split("|").map(Number);
-    prices[g.u] = now;   // fiyat geçmişi: indirimli olsun olmasın stoktaki her ürünün bugünkü fiyatı
+    prices[bu] = now;   // fiyat geçmişi: indirimli olsun olmasın stoktaki her ürünün bugünkü fiyatı
     const brand = one(b, "brand"), pt = one(b, "product_type").split(/\s*>\s*/).filter(Boolean);
     let n = one(b, "title"); if (brand && n.toLocaleLowerCase("tr").startsWith(brand.toLocaleLowerCase("tr") + " ")) n = n.slice(brand.length + 1);
     n = n.replace(/\s+[A-Z0-9-]*\d[A-Z0-9-]{5,}$/, "");   // sondaki stok kodu ("... Şort 010908900")
@@ -101,7 +112,7 @@ async function readStore(cfg) {
     // (büyük harfte I → i olduğu için ı ve i birlikte aranır)
     ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
     const img = https(one(b, "image_link"));
-    rows.push({ d: true, kid: one(b, "id"), n, now, old, p, gr, u: g.u, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
+    rows.push({ d: true, kid: one(b, "id"), mdG, n, now, old, p, gr, u: bu, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
       sza: [...new Set(vs.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))],
       /* Renk: feed'in kendi "color" alanı (ham hâliyle; yorumlamayı tools/renk.js yapar). Kartta adı, fotoğrafı ve
          bağlantısı gösterilen seçeneğin (grubun ilk satırı) rengi yazılır — modelin diğer renkleri değil.
@@ -110,7 +121,7 @@ async function readStore(cfg) {
   }
   // Aynı modelin renkleri (tools/feed/model.js): listede tek kart, renk ürün sayfasında seçilir
   const MD = modelKur(rows, cfg.kod ? new RegExp(cfg.kod) : null);
-  rows.forEach(r => { delete r.kid; });
+  rows.forEach(r => { delete r.kid; if (r.mdG) r.md = r.mdG; delete r.mdG; });
   if (MD.model) console.log("     renk birleştirme: " + MD.satir + " ürün -> " + MD.model + " model");
   /* ---- Gerçek indirim ölçümü
      Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den
@@ -118,7 +129,7 @@ async function readStore(cfg) {
      Bu yüzden önce bugünün fiyatları geçmişe yazılır, sonra her ürün kendi geçmişine göre ölçülür. */
   /* Fiyatı düşenler (favori bildirimi için): bir önceki ölçüme göre en az %3 ucuzlayan ürünler.
      Geçmişe yazılmadan önce karşılaştırılır; aynı düşüş bir kez yakalanır (sonraki okumada fiyat artık aynıdır). */
-  const adlar = new Map(); for (const g of groups.values()) adlar.set(g.u, ((one(g.b, "brand") + " ") + one(g.b, "title")).replace(/\s+/g, " ").trim().slice(0, 90));
+  const adlar = new Map(); for (const e of birimler) adlar.set(e.u, ((one(e.b, "brand") + " ") + one(e.b, "title")).replace(/\s+/g, " ").trim().slice(0, 90));
   const PH = H.p[cfg.store] || {}, dusenAday = [];
   for (const [u, price] of Object.entries(prices)) {
     const a = PH[u], son = a && a[a.length - 1];
