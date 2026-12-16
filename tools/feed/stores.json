@@ -12,5 +12,6 @@
   { "store": "jeanslab",        "slug": "jeanslab",         "offer": 62074 },
   { "store": "gap",             "slug": "gap",              "offer": 55899 },
   { "store": "ms",              "slug": "ms",               "offer": 56329 },
-  { "store": "saatsaat",        "slug": "saatsaat",         "offer": 4363 }
+  { "store": "saatsaat",        "slug": "saatsaat",         "offer": 4363 },
+  { "store": "konyalisaat",     "slug": "konyali-saat",     "offer": 61796 }
 ]

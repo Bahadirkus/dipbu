@@ -20,7 +20,7 @@ const T2 = [
   ["dip listesi: botun rengi kahverengi (maske 64)", dipSatir("Kadın Deri Bot").rk === 64],
   ["dip listesi: rengi bilinmeyen kazakta renk alanı yok", !("rk" in dipSatir("Kadın Yün Kazak")) && !!dipSatir("Kadın Yün Kazak").n],
   ["dip listesi: renk paleti yazılmış (14 renk)", Array.isArray(pw.RENKLER) && pw.RENKLER.length === 14 && pw.RENKLER[0][0] === "siyah"],
-  ["hat 14 mağazayı da işledi", /14 mağaza/.test(cikti)],
+  ["hat stores.json'daki her mağazayı işledi", new RegExp(require("./stores.json").length + " mağaza").test(cikti)],
   ["tişört: renk feed'den geliyor", satir("koton|tisort")[9] === "SİYAH"],
   ["tişört: stoktaki iki beden", JSON.stringify(satir("koton|tisort")[6]) === '["S","M"]'],
   ["bot: üç renkli modelde kartta gösterilen seçeneğin rengi yazılıyor (diğer renkler değil)", satir("koton|bot")[9] === "Kahverengi"],
