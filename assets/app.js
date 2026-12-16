@@ -2226,10 +2226,10 @@
     const kart = ([k, n]) => {
       const b = BRANDS[k], top = katTotal(k), kg = kargoKisa(k);
       const ust = n ? '<b>' + n.toLocaleString("tr-TR") + "</b> indirimli" + (maxP[k] ? " · %" + maxP[k] + "'e kadar" : "") : "Şu an indirimli ürün yok";
-      const alt = [top ? top.toLocaleString("tr-TR") + " ürün" : "", kg].filter(Boolean).join(" · ");
+      const alt = [top ? top.toLocaleString("tr-TR") + " ürün" : "", kg.replace(/ kargo ücretsiz$/, " kargo bedava")].filter(Boolean).join(" · ");
       return '<li class="mrow"><a href="#/marka/' + k + '">' + logoOpen(k, " mr-logo") + "</span>" +
         '<span class="mr-tx"><span class="mr-nm">' + esc(b.name) + '</span><span class="mr-a">' + ust + "</span>" +
-        (alt ? '<span class="mr-b">' + esc(alt) + "</span>" : "") + "</span>" + I.chev + "</a>" +
+        (alt ? '<span class="mr-b">' + esc(alt) + "</span>" : "") + "</span></a>" +
         '<button class="star-btn mr-star' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(b.name) + ' favori">' + I.star + "</button></li>";
     };
     return { tab: "magaza", html:
