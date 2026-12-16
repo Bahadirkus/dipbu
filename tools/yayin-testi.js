@@ -7,12 +7,13 @@ const { JSDOM, requestInterceptor, VirtualConsole } = J;
 const ROOT = path.join(__dirname, ".."), KAT = process.env.KAT || path.join(ROOT, "data/katalog");
 const katVar = fs.existsSync(path.join(KAT, "index.js"));
 const bekle = ms => new Promise(r => setTimeout(r, ms));
+const ENGEL = new Set();   // testte "inmiyor" sayılacak katalog dosyaları (eski yolun hâlâ çalıştığını denemek için)
 async function ac(yol, once) {   // once(window): betikler çalışmadan önce pencereyi hazırlar (ör. uygulama ortamı taklidi)
   const istenen = [], hatalar = [];
   const yakala = requestInterceptor(req => {
     const u = String(req.url).replace(/^https?:\/\/[^/]+/, "").split("?")[0];
     let p;
-    if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); p = path.join(KAT, u.slice(14)); }
+    if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); if (ENGEL.has(u.slice(14))) return new Response("", { status: 404 }); p = path.join(KAT, u.slice(14)); }
     else p = path.join(ROOT, u.replace(/^\//, ""));
     if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return new Response("", { status: 404 });
     return new Response(fs.readFileSync(p), { headers: { "Content-Type": /\.css$/.test(u) ? "text/css" : "application/javascript" } });
@@ -317,6 +318,20 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       const e = await ac("/?tum=1&k=erkek");
       bak("cinsiyet süzgeci: sayı doğru, 60 kart", e.adet() > 0 && e.adet() < a1 && e.kart() === 60 && e.d.querySelectorAll("#pres .isk-k").length === 0, e.adet() + " ürün, " + e.kart() + " kart, " + e.istenen.length + " dosya");
       e.w.close();
+      // Yazıyla arama: 222 dosya yerine dizin + arama metinleri (adlar.js); sonuç eski yolla (bütün katalog) birebir aynı sayıda olmalı
+      if (fs.existsSync(path.join(KAT, "adlar.js"))) {
+        for (const q of ["siyah bot", "kadın beyaz sneaker", "levis jean"]) {
+          const yeni = await ac("/?tum=1&q=" + encodeURIComponent(q));
+          ENGEL.add("adlar.js"); const eski = await ac("/?tum=1&q=" + encodeURIComponent(q));
+          const tumDosya = fs.readdirSync(KAT).filter(f => /\.js$/.test(f) && !["index.js", "suzgec.js", "adlar.js"].includes(f)).length;
+          for (let i = 0; i < 12 && eski.istenen.filter(f => !["index.js", "suzgec.js", "adlar.js"].includes(f)).length < tumDosya; i++) await eski.durul();   // eski yol bütün katalogu indirir: bitmesini bekle
+          ENGEL.delete("adlar.js");
+          bak("yazıyla arama \"" + q + "\": dizin + adlar.js ile, az dosya", yeni.istenen.includes("adlar.js") && yeni.istenen.length <= 70 && yeni.hatalar.length === 0, yeni.istenen.length + " dosya (eski yol " + eski.istenen.length + ")");
+          bak("yazıyla arama \"" + q + "\": sonuç sayısı eski yolla aynı, kartlar dolu", yeni.adet() === eski.adet() && yeni.adet() > 0 && yeni.kart() === Math.min(60, yeni.adet()) && yeni.d.querySelectorAll("#pres .isk-k").length === 0 && eski.hatalar.filter(h => !/adlar\.js/.test(h)).length === 0,
+            yeni.adet() + " / " + eski.adet() + " · " + yeni.kart() + " kart, " + yeni.d.querySelectorAll("#pres .isk-k").length + " boş, eski " + eski.istenen.length + " dosya " + eski.hatalar.join(" "));
+          yeni.w.close(); eski.w.close();
+        }
+      } else console.log("NOT: adlar.js yok, arama testleri atlandı");
     } else console.log("NOT: suzgec.js yok, dizin testleri atlandı");
   }
   let kalan = 0;

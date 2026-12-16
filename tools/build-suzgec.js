@@ -10,7 +10,7 @@ const fs = require("fs"), path = require("path"), { renkBul, PALET } = require("
 const DIR = process.argv[2] || "data/katalog", PJS = process.argv[3] || "data/products.js";
 if (!fs.existsSync(DIR)) { console.log("süzgeç dizini: katalog klasörü yok, atlandı"); process.exit(0); }
 const w = {};
-const dosyalar = fs.readdirSync(DIR).filter(f => /\.js$/.test(f) && f !== "index.js" && f !== "suzgec.js");
+const dosyalar = fs.readdirSync(DIR).filter(f => /\.js$/.test(f) && f !== "index.js" && f !== "suzgec.js" && f !== "adlar.js");
 dosyalar.forEach(f => { new Function("window", fs.readFileSync(path.join(DIR, f), "utf8"))(w); });
 const K = w.KATALOG || {};
 // Dip listesi: adres → DEALS içindeki sıra (istemci bu sırayla ölçümlü kaydı bulur; imza tutmazsa kullanmaz)
@@ -33,6 +33,18 @@ const ALT = {
     ["sneaker", "Sneaker & spor", /\b(sneaker|spor ayakkabi|kosu ayakkabi|yuruyus ayakkabi|basketbol ayakkabi|tenis ayakkabi)/]],
   pantolon: [["sort", "Şort", /\b(sort|bermuda)\b/], ["jean", "Jean", /\b(jean|kot|denim)\b/], ["esofman", "Eşofman altı", /\besofman\b/], ["tayt", "Tayt", /\btayt\b/], ["kargo", "Kargo", /\bkargo\b/], ["chino", "Chino", /\bchino\b/]]
 };
+/* Arama metni (adlar.js): ürün adı + ürün adresindeki kelimeler (renk çoğu mağazada yalnızca adreste yazar).
+   İstemcinin aramasıyla (app.js qText) aynı malzeme; adresteki kelimelerden adda zaten geçenler atılır (yalnız boyut;
+   aranan kelime boşluk içermediği için iki kelimenin sınırında eşleşme olmaz, sonuç değişmez). İstemci küçültüp
+   Türkçe harfleri sadeleştirir (norm); burada aynı norm ile yalnızca tekrar ayıklanır. */
+const TRMAP = { "ı": "i", "ş": "s", "ğ": "g", "ü": "u", "ö": "o", "ç": "c", "â": "a", "î": "i", "û": "u" };
+const normA = x => String(x).toLocaleLowerCase("tr-TR").replace(/[ışğüöçâîû]/g, ch => TRMAP[ch]).replace(/['’`]/g, "");
+const aramaMetni = (ad, u) => {
+  const yol = String(u).replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, "").replace(/[^A-Za-z0-9ığüşöçİĞÜŞÖÇ]+/g, " ").trim();
+  // 5+ haneli salt sayılar (adresteki stok ve ürün numaraları) alınmaz: dosyanın yarısını tutuyordu, kimse onlarla aramıyor
+  const adK = new Set(normA(ad).split(/\s+/)), ek = yol.split(/\s+/).filter(w => w && !/^\d{5,}$/.test(w) && !adK.has(normA(w)));
+  return String(ad) + (ek.length ? "\u0001" + ek.join(" ") : "");
+};
 const altSay = {};   // kategori → tür sırası → adet
 const altBul = (p, ad) => { const k = ALT[p]; if (!k) return 0; const t = duz(ad); for (let i = 0; i < k.length; i++) if (k[i][2].test(t)) return i + 1; return 0; };
 const m = {}; let toplam = 0, dipli = 0, renkli = 0;
@@ -49,7 +61,7 @@ Object.keys(K).sort().forEach(k => {
     if (di != null) dipli++;
     if (at) (altSay[p] = altSay[p] || {})[at] = ((altSay[p] || {})[at] || 0) + 1;
     const rk = renkBul(a[9], a[0]); if (rk) renkli++;
-    row._e = { di: di != null ? di : -1, at, rk, p };           // ek alanlar: alt türler numaralandıktan sonra satıra yazılır
+    row._e = { di: di != null ? di : -1, at, rk, p, ad: aramaMetni(a[0], d.ub + a[3]) };           // ek alanlar: alt türler numaralandıktan sonra satıra yazılır
     o.r.push(row); toplam++;
   });
 });
@@ -67,7 +79,9 @@ Object.keys(ALT).forEach(p => {
   if (kalan.length >= 2) t[p] = kalan.map(e => [e.k[0], e.k[1]]);
   Object.values(m).forEach(o => o.r.forEach(r => { if (r._e.p === p && r._e.at) r._e.at = kalan.length >= 2 ? (yeni[r._e.at] || 0) : 0; }));
 });
-// Ek alanlar satıra yazılır; sondaki boşlar (renk 0, alt tür 0, dip -1) atılır
+// Ek alanlar satıra yazılır; sondaki boşlar (renk 0, alt tür 0, dip -1) atılır. Arama metinleri ayrı dosyaya, aynı sırayla.
+const adlar = {};
+Object.keys(m).forEach(s2 => { adlar[s2] = m[s2].r.map(r => r._e.ad); });
 Object.values(m).forEach(o => o.r.forEach(r => {
   const e = r._e; delete r._e;
   if (e.rk) r.push(e.di, e.at, e.rk); else if (e.at) r.push(e.di, e.at); else if (e.di >= 0) r.push(e.di);
@@ -75,6 +89,13 @@ Object.values(m).forEach(o => o.r.forEach(r => {
 const js = "/* Dipbu süzgeç dizini · " + toplam + " ürün · tools/build-suzgec.js yazar, elle düzenlenmez. */\nwindow.KATSUZ = " +
   JSON.stringify({ n: toplam, dk, t, rk: PALET, m }) + ";\n";
 fs.writeFileSync(path.join(DIR, "suzgec.js"), js);
+/* adlar.js: yalnızca yazıyla aramada iner (süzgeç ve kategori ekranları ödemez). imza: süzgeç dizinine ait olduğunu
+   doğrular (satır sayıları birebir aynı olmalı); tutmazsa istemci eski yola döner. */
+const imza = Object.keys(m).sort().map(s2 => s2 + ":" + m[s2].r.length).join(",");
+const jsAd = "/* Dipbu arama metinleri · " + toplam + " ürün · tools/build-suzgec.js yazar, elle düzenlenmez. Sıra suzgec.js ile aynı. */\nwindow.KATAD = " +
+  JSON.stringify({ imza, m: adlar }) + ";\n";
+fs.writeFileSync(path.join(DIR, "adlar.js"), jsAd);
+console.log("arama metinleri: " + Math.round(jsAd.length / 1024) + " KB (gzip ~" + Math.round(require("zlib").gzipSync(jsAd, { level: 9 }).length / 1024) + " KB)");
 console.log("alt türler: " + Object.keys(t).map(p => p + " → " + t[p].map((e, i) => e[1] + " " + ((altSay[p] || {})[ALT[p].findIndex(k => k[0] === e[0]) + 1] || 0)).join(", ")).join(" · "));
 console.log("renk: " + renkli + " üründe çözüldü (%" + Math.round(renkli / Math.max(1, toplam) * 100) + ")");
 console.log("süzgeç dizini: " + toplam + " ürün, " + Object.keys(m).length + " mağaza, dip eşleşen " + dipli + ", " + Math.round(js.length / 1024) + " KB (gzip ~" + Math.round(require("zlib").gzipSync(js, { level: 9 }).length / 1024) + " KB)");

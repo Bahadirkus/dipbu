@@ -684,7 +684,7 @@
             const a = o.r[y[0] + i];
             if (dkOK && a[5] != null && a[5] >= 0) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { dx.at = a[6] || 0; if (!dx.rk && a[7]) dx.rk = a[7]; h.push(dx); continue; } }
             const gk = a[2] || "", g = gO[gk] || (gO[gk] = gk.split("").map(c => KATG[c]).filter(Boolean));
-            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, rk: a[7] || 0, _k: s2, _p: part, _i: i, _n: ord };
+            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, rk: a[7] || 0, _k: s2, _p: part, _i: i, _n: ord, _r: y[0] + i };
             x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
             if (x.sz.length) { const gr = szGroup(x); x.szt = x.sz.map(v => gr + ":" + v); }
             h.push(x);
@@ -696,6 +696,18 @@
       SUZ = rows;
     } catch (e) { SUZ = false; return false; }
     return SUZ;
+  }
+  /* Arama metinleri (data/katalog/adlar.js): yazıyla aramada 222 katalog dosyası yerine tek dosya iner.
+     Satırlar süzgeç dizininin satırlarıyla aynı sırada; imza (mağaza başına satır sayısı) tutmazsa kullanılmaz
+     ve arama eski yoldan (bütün katalog) yapılır. Dönüş: true hazır · null yükleniyor · false kullanılamaz. */
+  let ADLAR = null;
+  function adlarDurum() {
+    if (ADLAR !== null) return ADLAR;
+    if (KS.adlar === "bad") return (ADLAR = false);
+    const A = window.KATAD, Z = window.KATSUZ;
+    if (!A || !Z) { katLoad("adlar"); return KS.adlar === "bad" ? (ADLAR = false) : null; }
+    const imza = Object.keys(Z.m).sort().map(s2 => s2 + ":" + Z.m[s2].r.length).join(",");
+    return (ADLAR = A.imza === imza);
   }
   /* Renk: ürünlerdeki rk alanı bir bit maskesidir (tools/renk.js; feed'in renk alanından, yoksa ürün adından).
      Palet veriyle birlikte gelir (products.js → RENKLER, süzgeç dizini → KATSUZ.rk); sıra veride ne ise odur. */
@@ -724,7 +736,11 @@
     FCTX.src = () => {
       FCTX.yukleniyor = false;
       if (FCTX.sheetDizin) { const r = suzRows(); if (r) return r; }                                                        // Filtrele sayfası sayımı
-      else if (FCTX.dizin) { const r = suzRows(); if (r) return r; if (r === null) { FCTX.yukleniyor = true; return []; } }   // false: dizin yok, eski yol
+      else if (FCTX.dizin) {
+        const r = suzRows(), a = r && FCTX.metin ? adlarDurum() : true;
+        if (r && a) return r;
+        if (r === null || (r && a === null)) { FCTX.yukleniyor = true; return []; }
+      }   // false: dizin ya da arama metinleri yok, eski yol
       return FCTX.tekKat ? katCatRows(FCTX.tekKat, true) : katAllRows(FCTX.gerek || 120);
     };
   }
@@ -1120,7 +1136,10 @@
     return (QC[raw] = Q);
   }
   // Aranan metin: marka + ad + mağaza + kategori + mağazanın ürün adresi (renk çoğu mağazada yalnızca adreste yazar). Ürün başına bir kez hesaplanır.
-  const qText = x => x._t || (x._t = norm(x.b + " " + x.n + " " + BRANDS[x.s].name + " " + PMAP[x.p].name) + " " + norm(String(x.u).replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, "").replace(/[^A-Za-z0-9ığüşöçİĞÜŞÖÇ]+/g, " ")));
+  const qText = x => x._t || (x._t = x.hafif ? qTextHafif(x) : norm(x.b + " " + x.n + " " + BRANDS[x.s].name + " " + PMAP[x.p].name) + " " + norm(String(x.u).replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, "").replace(/[^A-Za-z0-9ığüşöçİĞÜŞÖÇ]+/g, " ")));
+  // Dizindeki hafif satırın arama metni: adı ve adresindeki kelimeler adlar.js'ten (tam kaydı inmeden)
+  const qTextHafif = x => { const a = ((window.KATAD || {}).m || {})[x.s], t = a ? String(a[x._r] || "") : "", i = t.indexOf("\u0001");
+    return norm(x.b + " " + (i < 0 ? t : t.slice(0, i)) + " " + BRANDS[x.s].name + " " + PMAP[x.p].name) + (i < 0 ? "" : " " + norm(t.slice(i + 1))); };
   function qApply(l, Q) {
     if (Q.max) l = l.filter(x => x.eff <= Q.max);
     if (Q.min) l = l.filter(x => x.eff >= Q.min);
@@ -1168,7 +1187,7 @@
     if (skip !== "y" && F.y.length && F.k === "cocuk") l = l.filter(x => (x.age || []).some(a => F.y.includes(a)));
     if (F.q) l = qApply(l, qParse(F.q));
     if (skip !== "u" && F.u.length) l = l.filter(x => F.u.includes(x.p));
-    if (skip !== "t" && F.t && (FCTX.dizin || FCTX.sheetDizin)) { const kod = altKod(F); if (kod) l = l.filter(x => x.at === kod); }
+    if (skip !== "t" && F.t && hazir && hazir === SUZ) { const kod = altKod(F); if (kod) l = l.filter(x => x.at === kod); }   // alt tür yalnızca dizin satırlarında var
     if (skip !== "b" && F.b.length) l = l.filter(x => (x.szt || []).some(t => F.b.includes(t)));   // seçili bedenlerden biri stokta olmalı; beden bilgisi olmayan ürün gösterilmez
     if (skip !== "m" && F.m.length) l = l.filter(x => F.m.includes(x.b));
     if (skip !== "r" && F.r.length) { const mk = renkMaske(F.r); if (mk) l = l.filter(x => (x.rk || 0) & mk); }   // rengi bilinmeyen ürün renk süzgecinde görünmez
@@ -1184,8 +1203,8 @@
   // Filtrele sayfasının gövdesi: her seçeneğin yanında, diğer seçimlerle birlikte kaç ürün kaldığı yazar
   /* Filtrele sayfası "Tüm ürünler"deyken seçenek sayıları ve "N ürünü göster" her zaman süzgeç dizininden
      hesaplanır (ekranda yüklü birkaç sayfadan değil). Metin araması varken dizin yetmez (ürün adları yok). */
-  const sheetIcin = (F, fn) => { const e = FCTX.sheetDizin; FCTX.sheetDizin = !!FCTX.katTum && !qParse(F.q).words.length; try { return fn(); } finally { FCTX.sheetDizin = e; } };
-  const sheetBekliyor = F => !!FCTX.katTum && !qParse(F.q).words.length && suzRows() === null;
+  const sheetIcin = (F, fn) => { const e = FCTX.sheetDizin; FCTX.sheetDizin = !!FCTX.katTum && (!qParse(F.q).words.length || (!!suzRows() && adlarDurum() === true)); try { return fn(); } finally { FCTX.sheetDizin = e; } };
+  const sheetBekliyor = F => !!FCTX.katTum && (suzRows() === null || (!!qParse(F.q).words.length && !!suzRows() && adlarDurum() === null));
   function fSheetBody(F) {
     if (sheetBekliyor(F)) return '<p class="count" style="padding:22px 0">Seçenekler yükleniyor…</p>';
     return sheetIcin(F, () => fSheetBodyHam(F));
@@ -1260,7 +1279,7 @@
          onlarla birlikte kullanılamaz (sayı yanlış çıkardı). */
       const suz = !!(F.q || F.s || F.b.length || F.m.length || F.r.length || F.i || F.f || F.y.length || F.k !== "all" || F.u.length || F.t);
       FCTX.sabit = !suz;
-      FCTX.dizin = suz && !qParse(F.q).words.length;
+      FCTX.dizin = suz; FCTX.metin = qParse(F.q).words.length > 0;   // yazıyla arama da dizinden (adlar.js); olmazsa eski yol
       FCTX.gerek = suz ? Infinity : Math.max(60, F.n || 60) + 60;
     }
     const total = (FCTX.src ? FCTX.src() : findsRaw()).filter(inCtx).length;
