@@ -4,13 +4,13 @@
    Kullanım: node tools/build-suzgec.js <katalog klasörü> [data/products.js]
    Çıktı: <katalog klasörü>/suzgec.js   (yayın sırasında üretilir, depoya girmez)
    Satır: [fiyat, eski fiyat (0 = indirim yok), cinsiyet, bedenler ("|" ile; bedenlerde virgül olabiliyor: 36,5), marka sırası,
-           dip listesindeki sırası (yoksa -1), alt tür sırası (yoksa 0), renk maskesi (tools/renk.js)] — sondaki boş alanlar yazılmaz.
+           dip listesindeki sırası (yoksa -1), alt tür sırası (yoksa 0), renk maskesi (tools/renk.js), model (aynı modelin renkleri; varsa)] — sondaki boş alanlar yazılmaz.
    Satırların sırası katalog dosyalarındaki sırayla birebir aynıdır: p = [[kategori, parça, adet], ...]. */
 const fs = require("fs"), path = require("path"), { renkBul, PALET } = require("./renk.js");
 const DIR = process.argv[2] || "data/katalog", PJS = process.argv[3] || "data/products.js";
 if (!fs.existsSync(DIR)) { console.log("süzgeç dizini: katalog klasörü yok, atlandı"); process.exit(0); }
 const w = {};
-const dosyalar = fs.readdirSync(DIR).filter(f => /\.js$/.test(f) && f !== "index.js" && f !== "suzgec.js" && f !== "adlar.js");
+const dosyalar = fs.readdirSync(DIR).filter(f => /\.js$/.test(f) && f !== "index.js" && f !== "suzgec.js" && f !== "adlar.js" && !f.startsWith("renk-"));
 dosyalar.forEach(f => { new Function("window", fs.readFileSync(path.join(DIR, f), "utf8"))(w); });
 const K = w.KATALOG || {};
 // Dip listesi: adres → DEALS içindeki sıra (istemci bu sırayla ölçümlü kaydı bulur; imza tutmazsa kullanmaz)
@@ -61,7 +61,7 @@ Object.keys(K).sort().forEach(k => {
     if (di != null) dipli++;
     if (at) (altSay[p] = altSay[p] || {})[at] = ((altSay[p] || {})[at] || 0) + 1;
     const rk = renkBul(a[9], a[0]); if (rk) renkli++;
-    row._e = { di: di != null ? di : -1, at, rk, p, ad: aramaMetni(a[0], d.ub + a[3]) };           // ek alanlar: alt türler numaralandıktan sonra satıra yazılır
+    row._e = { di: di != null ? di : -1, at, rk, md: a[10] || "", p, ad: aramaMetni(a[0], d.ub + a[3]) };           // ek alanlar: alt türler numaralandıktan sonra satıra yazılır
     o.r.push(row); toplam++;
   });
 });
@@ -84,7 +84,7 @@ const adlar = {};
 Object.keys(m).forEach(s2 => { adlar[s2] = m[s2].r.map(r => r._e.ad); });
 Object.values(m).forEach(o => o.r.forEach(r => {
   const e = r._e; delete r._e;
-  if (e.rk) r.push(e.di, e.at, e.rk); else if (e.at) r.push(e.di, e.at); else if (e.di >= 0) r.push(e.di);
+  if (e.md) r.push(e.di, e.at, e.rk || 0, e.md); else if (e.rk) r.push(e.di, e.at, e.rk); else if (e.at) r.push(e.di, e.at); else if (e.di >= 0) r.push(e.di);
 }));
 const js = "/* Dipbu süzgeç dizini · " + toplam + " ürün · tools/build-suzgec.js yazar, elle düzenlenmez. */\nwindow.KATSUZ = " +
   JSON.stringify({ n: toplam, dk, t, rk: PALET, m }) + ";\n";

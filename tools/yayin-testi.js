@@ -241,6 +241,33 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   }
   if (!katVar) console.log("NOT: katalog klasörü yok (" + KAT + "), katalog testleri atlandı");
   else {
+    // Aynı modelin renkleri: listede tek kart (sayı model başına), ürün sayfasında renk seçimi, seçince o rengin sayfası
+    {
+      const w0 = {}; new Function("window", fs.readFileSync(path.join(KAT, "index.js"), "utf8"))(w0);
+      const T0 = w0.KATINDEX.t || {}, s0 = Object.keys(T0).find(x => fs.existsSync(path.join(KAT, "renk-" + x + ".js")));
+      if (!s0) console.log("NOT: katalogda renk birleştirmesi yok, renk testleri atlandı");
+      else {
+        new Function("window", fs.readFileSync(path.join(KAT, "renk-" + s0 + ".js"), "utf8"))(w0);
+        const R = w0.KATRENK[s0], [md, l] = Object.entries(R.m).find(e => e[1].length >= 2 && T0[s0][e[1][0][10]] != null), p0 = l[0][10];
+        const r = await ac("/marka/" + s0 + "?tum=1&u=" + p0 + "&n=5000");
+        const sayi = +((r.d.querySelector(".fbar .count") || {}).textContent || "").replace(/\D/g, "");
+        const adr = l.map(a => R.ub + a[3]), kartlar = [...r.d.querySelectorAll(".pcard")].filter(k => adr.includes(k.dataset.pu));
+        bak("renk birleştirme: mağaza kategorisinde sayı model başına, modelin tek kartı var", sayi === T0[s0][p0] && kartlar.length === 1, sayi + " / " + T0[s0][p0] + " · " + kartlar.length + " kart");
+        if (kartlar.length === 1) {
+          kartlar[0].dispatchEvent(new r.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(2500);
+          const rn = [...r.d.querySelectorAll(".it-rn .rn")], on = r.d.querySelector(".it-rn .rn.on");
+          bak("renk seçimi: ürün sayfasında modelin bütün renkleri, açık olan işaretli", rn.length === l.length && !!on, rn.length + " renk");
+          const diger = rn.find(x => !x.classList.contains("on"));
+          if (diger) {
+            const hedef = diger.getAttribute("data-rn");
+            diger.dispatchEvent(new r.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(2500);
+            const on2 = r.d.querySelector(".it-rn .rn.on");
+            bak("renk seçimi: başka renge dokununca o rengin sayfası açılıyor", !!on2 && on2.getAttribute("data-rn") === hedef && !!r.d.querySelector(".it-name") && r.hatalar.filter(h => !/data\/detay\//.test(h)).length === 0, (on2 && on2.getAttribute("data-rn")) + " / " + hedef + " " + r.hatalar.join(" · "));   // detay dosyası olmayan mağazada (dip ürünü yok) o dosyanın inmemesi beklenir
+          }
+        }
+        r.w.close();
+      }
+    }
     // 4) Tüm ürünler: yalnızca gereken dosyalar, sabit ve doğru sayı
     const toplam = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(KAT, "index.js"), "utf8"))(w); return w.KATINDEX; })();
     const t = await ac("/?tum=1");
@@ -361,7 +388,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
         for (const q of ["siyah bot", "kadın beyaz sneaker", "levis jean"]) {
           const yeni = await ac("/?tum=1&q=" + encodeURIComponent(q));
           ENGEL.add("adlar.js"); const eski = await ac("/?tum=1&q=" + encodeURIComponent(q));
-          const tumDosya = fs.readdirSync(KAT).filter(f => /\.js$/.test(f) && !["index.js", "suzgec.js", "adlar.js"].includes(f)).length;
+          const tumDosya = fs.readdirSync(KAT).filter(f => /\.js$/.test(f) && !["index.js", "suzgec.js", "adlar.js"].includes(f) && !f.startsWith("renk-")).length;
           for (let i = 0; i < 12 && eski.istenen.filter(f => !["index.js", "suzgec.js", "adlar.js"].includes(f)).length < tumDosya; i++) await eski.durul();   // eski yol bütün katalogu indirir: bitmesini bekle
           ENGEL.delete("adlar.js");
           bak("yazıyla arama \"" + q + "\": dizin + adlar.js ile, az dosya", yeni.istenen.includes("adlar.js") && yeni.istenen.length <= 70 && yeni.hatalar.length === 0, yeni.istenen.length + " dosya (eski yol " + eski.istenen.length + ")");

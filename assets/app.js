@@ -482,7 +482,7 @@
     FBYID = {}; FINDS.forEach(x => { FBYID[x.id] = x; });
     return FINDS;
   }
-  function finds(cat) { return findsRaw().filter(x => genOK({ gen: x.g }) && (!cat || x.p === cat)); }
+  function finds(cat) { return tekle(findsRaw().filter(x => genOK({ gen: x.g }) && (!cat || x.p === cat))); }
   // Beden sırası: harf bedenler küçükten büyüğe, sonra sayılar, sonra diğerleri
   const SZ_ORDER = ["XXS","2XS","XS","S","S/M","M","M/L","L","L/XL","XL","XXL","2XL","XXXL","3XL","4XL","5XL","6XL"];
   const szRank = v => { const i = SZ_ORDER.indexOf(v); if (i >= 0) return [0, i]; const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? [2, 0] : [1, n]; };
@@ -587,9 +587,11 @@
      karışmaz, yalnızca sonundan uzar. Mağazalar sırayla dönüşümlü verir ki ilk sayfa tek mağazadan
      olmasın. Toplam ürün sayısı da dizinden okunur: sayı yüklendikçe değişmez. */
   let KTUM = { imza: "", rows: [], bekleyen: 0 };
+  // Kategorideki model sayısı (aynı modelin renkleri bir sayılır); dizinde yoksa ürün sayısı
+  const katTekil = (s2, k) => { const I2 = katIndex(), t = ((I2.t || {})[s2] || {})[k]; return t != null ? t : ((I2.m || {})[s2] || {})[k] || 0; };
   const katToplamTumu = () => {
     const m = katIndex().m || {}; let t = 0;
-    Object.keys(m).forEach(s2 => { if (BRANDS[s2]) Object.keys(m[s2]).forEach(k => { if (PMAP[k]) t += m[s2][k]; }); });
+    Object.keys(m).forEach(s2 => { if (BRANDS[s2]) Object.keys(m[s2]).forEach(k => { if (PMAP[k]) t += katTekil(s2, k); }); });
     return t;
   };
   // Her mağazanın sabit dosya sırası: kategoriler ürün sayısına göre, sonra parça numarası
@@ -697,7 +699,7 @@
             const a = o.r[y[0] + i];
             if (dkOK && a[5] != null && a[5] >= 0) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { dx.at = a[6] || 0; if (!dx.rk && a[7]) dx.rk = a[7]; h.push(dx); continue; } }
             const gk = a[2] || "", g = gO[gk] || (gO[gk] = gk.split("").map(c => KATG[c]).filter(Boolean));
-            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, rk: a[7] || 0, _k: s2, _p: part, _i: i, _n: ord, _r: y[0] + i };
+            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, rk: a[7] || 0, md: a[8] || "", _k: s2, _p: part, _i: i, _n: ord, _r: y[0] + i };
             x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
             if (x.sz.length) { const gr = szGroup(x); x.szt = x.sz.map(v => gr + ":" + v); }
             h.push(x);
@@ -778,7 +780,7 @@
   // Bu kategorinin bütün parçaları yüklü mü (süzgeç ve sıralama tam listede doğru çalışsın diye)
   const katTam = (s2, p) => { for (let i = 1; i <= katParca(s2, p); i++) if (!katVar(s2, p, i)) return false; return true; };
   const katYukleniyor = (s2, p) => { for (let i = 1; i <= katParca(s2, p); i++) { const ad = katAd(s2, p, i); if (!katVar(s2, p, i)) return KS[ad] !== "bad"; } return false; };
-  const katCats = s2 => Object.entries((katIndex().m || {})[s2] || {}).filter(x => PMAP[x[0]]).sort((a, b) => b[1] - a[1]);
+  const katCats = s2 => Object.entries((katIndex().m || {})[s2] || {}).filter(x => PMAP[x[0]]).map(x => [x[0], katTekil(s2, x[0])]).sort((a, b) => b[1] - a[1]);
   const katTotal = s2 => katCats(s2).reduce((n, x) => n + x[1], 0);
   const KATG = { k: "kadin", e: "erkek", c: "cocuk" };
   // Yüklü parçaların ürünleri (ucuzdan pahalıya sıralı); eksik parçanın yerinde durulur, atlanmaz
@@ -792,7 +794,7 @@
       const u = d.ub + a[3];
       const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], old: a[2] || a[1], p,
         g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean), u, img: a[4] && IMG_OK[s2] ? d.ib + a[4] : "",
-        sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1 };
+        sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1, md: a[10] || "" };
       x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
       x.id = pidOf(u);
       if (x.sz.length) { const gr = szGroup(x); x.szt = x.sz.map(v => gr + ":" + v); }
@@ -1225,7 +1227,13 @@
     if (skip !== "f" && F.f) l = l.filter(x => x.eff <= F.f);
     if (skip !== "d" && F.d) l = l.filter(x => x.ger);
     if (skip !== "z" && F.z) l = l.filter(x => F.z === "d" ? x.dipmi : x.dd >= 0 && x.dd <= (F.z === "h" ? 7 : 30));
-    return l;
+    return tekle(l);   // süzgeçten SONRA: "kırmızı" seçilince modelin kırmızısı kalır, sayılar da model başına
+  }
+  /* Aynı modelin renkleri (tools/feed/model.js) listede tek kart: ilk gelen kalır, diğerleri ürün sayfasında seçilir. */
+  function tekle(l) {
+    if (!l.some(x => x.md)) return l;
+    const g = new Set();
+    return l.filter(x => { if (!x.md) return true; const k = x.s + "|" + x.md; if (g.has(k)) return false; g.add(k); return true; });
   }
   const fCount = F => (F.k === "cocuk" ? F.y.length : 0) + (FCTX.cat ? 0 : F.u.length) + F.b.length + F.m.length + F.r.length + (F.i ? 1 : 0) + (F.f ? 1 : 0) + (F.d ? 1 : 0);
   const szLabel = t => { const g = t.slice(0, 1), v = t.slice(2); return g === "a" ? v + " numara" : /[a-zğüşöçı]/i.test(v) && v.length > 4 ? v : v + " beden"; };
@@ -1334,7 +1342,7 @@
        yüklüdür (eskiden çipte "Ayakkabı 45" yazıyor, dokununca 7.935 çıkıyordu). Kategori sayıları
        sunucuda hazırlanan dizinden okunur. */
     const cU = {};
-    if (FCTX.sabit) { const m = katIndex().m || {}; Object.keys(m).forEach(s2 => { if (BRANDS[s2]) Object.keys(m[s2]).forEach(k => { if (PMAP[k] && m[s2][k]) cU[k] = (cU[k] || 0) + m[s2][k]; }); }); }
+    if (FCTX.sabit) { const m = katIndex().m || {}; Object.keys(m).forEach(s2 => { if (BRANDS[s2]) Object.keys(m[s2]).forEach(k => { if (PMAP[k] && m[s2][k]) cU[k] = (cU[k] || 0) + katTekil(s2, k); }); }); }
     else fApply(F, "u").forEach(x => { cU[x.p] = (cU[x.p] || 0) + 1; });
     const catKeys = Object.keys(cU).concat(F.u.filter(k => !cU[k])).sort((a, b) => (cU[b] || 0) - (cU[a] || 0)); F.u.forEach(k => { cU[k] = cU[k] || 0; });
     // Hangi kayıtlı kişi seçili: cinsiyeti ve bedenleri o kişiyle birebir aynıysa
@@ -1407,8 +1415,40 @@
     el.onerror = () => { DSTATE[s] = "bad"; };
     document.body.appendChild(el);
   }
+  /* Renk seçimi: aynı modelin diğer renkleri (data/katalog/renk-<mağaza>.js, yalnızca ürün sayfasında iner).
+     Her renk mağazada ayrı üründür: kendi adresi, fiyatı, bedenleri ve fiyat geçmişi vardır; seçince o ürünün
+     sayfası açılır. Dosya gelmediyse ya da bozuksa bölüm hiç çizilmez (tahmin yok). */
+  const RN = {};
+  function renkVaryant(x) {
+    if (!x.md) return null;
+    const R = (window.KATRENK || {})[x.s];
+    if (!R) { if (KS["renk-" + x.s] !== "bad") katLoad("renk-" + x.s); return null; }
+    const l = R.m[x.md]; if (!l || l.length < 2) return null;
+    const dip = dipMap();
+    const v = l.map(a => {
+      const u = R.ub + a[3], d = dip[u];
+      const y = d || { s: x.s, b: a[7] || BRANDS[x.s].name, n: a[0], now: a[1], old: a[2] || a[1], p: a[10], g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean),
+        u, img: a[4] && IMG_OK[x.s] ? R.ib + a[4] : "", sz: (a[6] || []).slice(), aff: a[8] ? R.ab + a[8] : "", seen: x.seen || "", kat: 1 };
+      const id = pidOf(u); RN[id] = y;
+      return { id, u, ad: String(a[9] || ""), img: y.img, now: d ? d.eff : a[1] };
+    });
+    return v.some(e => e.u === x.u) ? v : null;   // bu ürün dosyada yoksa (eski/yeni veri karışık) bölüm çizilmez
+  }
+  const buyukHarf = t => t ? t.charAt(0).toLocaleUpperCase("tr-TR") + t.slice(1) : t;
+  function renkBolum(x) {
+    const v = renkVaryant(x); if (!v) return "";
+    const bu = v.find(e => e.u === x.u);
+    return '<div class="it-rn"><h3>Renk <span>' + esc(buyukHarf(bu.ad)) + '</span></h3><div class="rn-l">' +
+      v.map(e => '<a class="rn' + (e.u === x.u ? " on" : "") + '" href="' + "#/dipbu?p=" + e.id + '" data-rn="' + e.id + '" aria-label="' + esc(buyukHarf(e.ad)) + '"' + (e.u === x.u ? ' aria-current="true"' : "") + ">" +
+        (e.img ? '<img src="' + esc(e.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+        '<span class="rn-ad">' + esc(buyukHarf(e.ad)) + "</span>" + (Math.abs(e.now - x.eff) > 0.005 ? '<span class="rn-f">' + tlx(e.now) + "</span>" : "") + "</a>").join("") +
+      "</div></div>";
+  }
+  // Renk seçilince o ürünün küçük kopyası saklanır: sayfası katalog dosyası gelmeden de açılabilsin
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-rn]"); if (a && RN[a.dataset.rn] && RN[a.dataset.rn].kat) katNot(RN[a.dataset.rn], true); }, true);
   function scrItem(id) {
     findsRaw(); let x = FBYID[id] || KBYID[id] || null;
+    if (!x && RN[id] && RN[id].kat) katNot(RN[id], true);   // renk seçiminden (ya da geri/ileri ile) gelindi
     if (!x) { const su = Object.keys(katSnap).find(u => pidOf(u) === id); if (su) { x = katCanli(su); if (!x && katBekliyor(su)) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; } }
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir. Liste günde 4 kez mağazaların sitesinden yeniden okunur.", "#/dipbu", "İndirimli ürünlere dön") };
@@ -1445,7 +1485,7 @@
           ? '<p class="it-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></p><p class="pbk it-bk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></p>"
           : '<p class="it-price"><s>' + tlx(x.ref || x.old) + "</s> <b>" + tlx(x.eff) + "</b></p>") +
         '<p class="it-save">' + (x.ger ? "Ölçtüğümüz önceki fiyattan " : "Mağazanın yazdığı eski fiyattan ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" +
-        kargoNot + takipKutu(x) +
+        renkBolum(x) + kargoNot + takipKutu(x) +
         (sizes.length
           ? '<div class="it-sz" id="it-sz"><h3>Beden' + (sel ? ' <span>' + esc(sel) + "</span>" : "") + '</h3><div class="fopts">' +
               sizes.map(v => '<button class="fo sq' + (v === sel ? " on" : "") + (st[v] > 0 && st[v] <= 3 ? " low" : "") + '" data-item-sz="' + esc(v) + '" data-id="' + x.id + '" aria-pressed="' + (v === sel) + '">' + esc(v) + (st[v] > 0 && st[v] <= 3 ? '<i>son ' + st[v] + "</i>" : "") + "</button>").join("") +
@@ -2265,14 +2305,14 @@
     if (!katNeed(k, kat, sort === "ucuz" ? Math.min(toplam, n * 3) : 0))
       return chips + '<p class="count">' + (KS[katAd(k, kat, 1)] === "bad" ? esc(PMAP[kat].name) + " ürünleri şu an açılamadı." : esc(PMAP[kat].name) + " ürünleri yükleniyor…") +
         (katParca(k, kat) > 1 ? " (" + toplam.toLocaleString("tr-TR") + " ürün)" : "") + "</p>";
-    let rows = katRows(k, kat).filter(x => !x.g.length || genOK({ gen: x.g }));
+    let rows = tekle(katRows(k, kat).filter(x => !x.g.length || genOK({ gen: x.g })));
     if (sort === "ucuz") rows = rows.slice().sort((a, b2) => a.now - b2.now);
     if (sort === "pahali") rows = rows.slice().sort((a, b2) => b2.now - a.now);
     if (sort === "indirim") rows = rows.slice().sort((a, b2) => b2.pct - a.pct || a.now - b2.now);
     const show = rows.slice(0, n);
     return chips +
       '<div class="fbar"><label class="chip-select"><span class="sr">Sırala</span><select data-ksort data-k="' + esc(k) + '">' + KSORT.map(x => '<option value="' + x[0] + '"' + (sort === x[0] ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select></label>" +
-        '<span class="count">' + (katTam(k, kat) ? rows.length.toLocaleString("tr-TR") + " ürün" : toplam.toLocaleString("tr-TR") + " ürün") + "</span></div>" +
+        '<span class="count">' + (katTam(k, kat) ? rows.length.toLocaleString("tr-TR") + " ürün" : katTekil(k, kat).toLocaleString("tr-TR") + " ürün") + "</span></div>" +
       (show.length ? '<div class="pgrid">' + show.map(x => findCard(x)).join("") + "</div>" : '<p class="count">Seçili filtrede ürün yok.</p>') +
       (rows.length > show.length || !katTam(k, kat) ? '<div class="more-wrap"><a class="btn block" href="' + bag({ n: n + 60 }) + '">Daha fazla göster</a></div>' : "") +
       '<p class="note">Bu liste mağazanın stoktaki tüm ürünleridir; indirimli olmayanlar da vardır.</p>';

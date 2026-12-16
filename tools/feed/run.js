@@ -7,7 +7,7 @@
    Kurallar (ReklamStore panelinden): feed'ler günde iki kez (00:00, 12:00) yenilenir; feed başına günde en fazla 15 istek.
    Bu betik her çalışmada her feed'i bir kez ister. Feed'i okunamayan mağazanın eski ürünlerine dokunulmaz. */
 "use strict";
-const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
+const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process"), { modelKur } = require("./model.js");
 const ROOT = path.join(__dirname, "..", "..");
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
 const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150;
@@ -101,13 +101,17 @@ async function readStore(cfg) {
     // (büyük harfte I → i olduğu için ı ve i birlikte aranır)
     ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
     const img = https(one(b, "image_link"));
-    rows.push({ d: true, n, now, old, p, gr, u: g.u, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
+    rows.push({ d: true, kid: one(b, "id"), n, now, old, p, gr, u: g.u, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
       sza: [...new Set(vs.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))],
       /* Renk: feed'in kendi "color" alanı (ham hâliyle; yorumlamayı tools/renk.js yapar). Kartta adı, fotoğrafı ve
          bağlantısı gösterilen seçeneğin (grubun ilk satırı) rengi yazılır — modelin diğer renkleri değil.
          Birçok mağazanın ürün adında renk yazmıyor (Koton, M&S, Columbia, Puma: %0–1), renk süzgeci bu alana dayanır. */
       rk: (one(b, "color") || (inS.find(x => x.color) || {}).color || "").slice(0, 60) });
   }
+  // Aynı modelin renkleri (tools/feed/model.js): listede tek kart, renk ürün sayfasında seçilir
+  const MD = modelKur(rows, cfg.kod ? new RegExp(cfg.kod) : null);
+  rows.forEach(r => { delete r.kid; });
+  if (MD.model) console.log("     renk birleştirme: " + MD.satir + " ürün -> " + MD.model + " model");
   /* ---- Gerçek indirim ölçümü
      Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den
      beri uyguladığı kuraldır: indirimden önceki fiyat = indirim başlamadan önceki 30 gün içinde uygulanan EN DÜŞÜK fiyat.
@@ -175,8 +179,10 @@ async function readStore(cfg) {
   /* Dipbu onaylı ürünler (düşüşü kendi ölçümümüzde gördüklerimiz) hiçbir kotaya takılmadan listeye girer: işimizin aslı budur.
      Mağazanın kendi indirim iddiasıyla gelen adaylar kalan kontenjanı doldurur (mağaza başına CAP_STORE, kategori başına CAP_CAT). */
   const sirala = (a, z) => z.pz - a.pz;
-  rows.filter(r => secilir(r) && olculen(r)).sort(sirala).forEach(r => { perCat[r.p] = (perCat[r.p] || 0) + 1; out.push(r); });
-  rows.filter(r => secilir(r) && !olculen(r)).sort(sirala).forEach(r => { if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) out.push(r); });
+  // Aynı modelin yalnızca bir rengi listeye girer (puanı en yüksek olan); diğer renkleri ürün sayfasında seçilir
+  const mdVar = new Set(), ilkRenk = r => !r.md || !mdVar.has(r.md);
+  rows.filter(r => secilir(r) && olculen(r)).sort(sirala).forEach(r => { if (!ilkRenk(r)) return; if (r.md) mdVar.add(r.md); perCat[r.p] = (perCat[r.p] || 0) + 1; out.push(r); });
+  rows.filter(r => secilir(r) && !olculen(r)).sort(sirala).forEach(r => { if (!ilkRenk(r)) return; if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) { if (r.md) mdVar.add(r.md); out.push(r); } });
   /* Katalog: mağazanın stoktaki bütün ürünleri. Dipbu listesi yalnızca dip fiyatları gösterir;
      kategori ve mağaza sayfalarında kullanıcı mağazanın tüm ürünlerini görebilsin, sepette eşiğe ulaşmak için
      oradan ürün ekleyebilsin diye ayrı dosyalara yazılır. Sıra: indirim oranı yüksek olan ve ucuz olan önce. */

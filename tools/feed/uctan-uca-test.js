@@ -15,7 +15,14 @@ const w = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^koto
 const K = w.KATALOG || {}, satir = k => ((K[k] || {}).r || [])[0] || [];
 const pw = {}; new Function("window", fs.readFileSync(path.join(T, "data", "products.js"), "utf8"))(pw);
 const dipSatir = ad => (pw.DEALS || []).find(x => x.s === "koton" && x.n === ad) || {};
+const w2 = {}; ["colins-sweat.js", "renk-colins.js", "index.js"].forEach(f => { try { new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w2); } catch (e) {} });
+const sw = ((w2.KATALOG || {})["colins|sweat"] || {}).r || [], rn = (w2.KATRENK || {}).colins || { m: {} };
 const T2 = [
+  ["renk birleştirme: iki renk katalogda aynı model kimliğiyle", sw.length === 2 && !!sw[0][10] && sw[0][10] === sw[1][10]],
+  ["renk birleştirme: dip listesinde modelin yalnızca bir rengi", (pw.DEALS || []).filter(x => x.s === "colins" && /Sweatshirt/.test(x.n)).length === 1],
+  ["renk birleştirme: renk dosyasında iki renk", Object.values(rn.m).length === 1 && Object.values(rn.m)[0].length === 2],
+  ["renk birleştirme: dizinde model sayısı 1", ((((w2.KATINDEX || {}).t || {}).colins || {}).sweat) === 1],
+  ["renk birleştirme: model kodu tutmayan mağazada (koton) birleşmiyor", (pw.DEALS || []).filter(x => x.s === "koton" && /Sweatshirt/.test(x.n)).length === 2],
   ["dip listesi: tişörtün rengi siyah (maske 1)", dipSatir("Kadın Pamuklu Tişört").rk === 1],
   ["dip listesi: botun rengi kahverengi (maske 64)", dipSatir("Kadın Deri Bot").rk === 64],
   ["dip listesi: rengi bilinmeyen kazakta renk alanı yok", !("rk" in dipSatir("Kadın Yün Kazak")) && !!dipSatir("Kadın Yün Kazak").n],
@@ -29,6 +36,6 @@ const T2 = [
   ["ürün adresi ortaklık bağlantısından çıkarılıyor", /^https:\/\/www\.koton\.com\/urun-1$/.test(((K["koton|tisort"] || {}).ub || "") + satir("koton|tisort")[3])]
 ];
 let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
-fs.rmSync(T, { recursive: true, force: true });
+if (!process.env.TUT) fs.rmSync(T, { recursive: true, force: true }); else console.log(T);
 console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T2.length + ")");
 process.exit(kalan ? 1 : 0);

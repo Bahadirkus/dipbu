@@ -11,6 +11,8 @@ global.fetch = async (url) => {
   x += urun(2, magaza, "Kadın Keten Gömlek", "Ekru", "M", 900, 900, true);
   x += urun(3, magaza, "Kadın Yün Kazak", "", "L", 1200, 600, true);                                   // renk alanı boş
   x += urun(4, magaza, "Kadın Deri Bot", "Kahverengi", "38", 3000, 1500, true) + urun(4, magaza, "Kadın Deri Bot", "Taba", "39", 3000, 1500, true) + urun(4, magaza, "Kadın Deri Bot", "Bordo", "40", 3000, 1500, false);  // stokta olmayan renk yazılmaz
+  // Aynı modelin iki rengi ayrı ürün (renkler feed'de bağlı değil): listede tek kart, renk dosyasında ikisi (tools/feed/model.js)
+  x += urun(5, magaza, "Kadın Basic Sweatshirt Lacivert", "Lacivert", "M", 800, 400, true) + urun(6, magaza, "Kadın Basic Sweatshirt Siyah", "Siyah", "M", 800, 400, true);
   x += "</channel></rss>";
   return new Response(x, { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
 };
