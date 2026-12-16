@@ -38,7 +38,7 @@ async function bak(store, limit) {
           const av = tag(b, "availability"); bd.av[av] = (bd.av[av] || 0) + 1;
           const g = tag(b, "item_group_id") || dest(tag(b, "link")), rk = tag(b, "color"), k = g + "|" + rk;
           let o = bd.u.get(k); if (!o) bd.u.set(k, o = { rows: 0, sz: new Set(), szS: new Map(), ln: new Set(), t: tag(b, "title") });
-          o.rows++; o.sz.add(tag(b, "size")); o.ln.add(dest(tag(b, "link")));
+          o.rows++; o.sz.add(tag(b, "size")); o.ln.add(dest(tag(b, "link"))); if (o.ornek === undefined) o.ornek = []; if (o.ornek.length < 6) o.ornek.push(tag(b, "size") + " " + tag(b, "availability").replace(/ /g, "") + " " + dest(tag(b, "link")).replace(/^https:\/\/[^/]+/, ""));
           if (/^in[ _]stock$/i.test(av) && num(tag(b, "price")) > 0) o.szS.set(tag(b, "size"), (num(tag(b, "sale_price")) || num(tag(b, "price"))) + "|" + num(tag(b, "price")));
           if (bd.ornek.length < 4 && n % 997 === 1) bd.ornek.push(["id", "item_group_id", "title", "size", "color", "availability"].map(t => t + "=" + tag(b, t).slice(0, 50)).join(" · ") + " · url=…" + dest(tag(b, "link")).slice(-50));
         }
@@ -90,6 +90,10 @@ async function bak(store, limit) {
     console.log("beden: availability " + JSON.stringify(bd.av) + " · renk birimi " + us.length + " (tek satırlı " + tekSatir + ", birden çok linkli " + linkCok + ") · stokta bedeni olan " + stoklu.length);
     console.log("beden: stoktaki beden sayısı dağılımı " + JSON.stringify(dag) + " · bedenleri farklı fiyatlı birim " + farkliFiyat + " (bizim attığımız beden " + dusen + ")");
     bd.ornek.forEach(x => console.log("  satır " + x));
+    us.filter(o => o.ln.size > 1).slice(0, 3).forEach(o => console.log("  çok linkli birim: " + o.t.slice(0, 50) + "\n      " + o.ornek.join("\n      ")));
+    { const gr = new Map(); for (const [k, o] of bd.u) { const g = k.split("|")[0]; (gr.get(g) || gr.set(g, []).get(g)).push(o); }
+      const cok = [...gr.values()].filter(l => l.length > 1).slice(0, 2);
+      cok.forEach(l => console.log("  çok renkli grup: " + l.map(o => o.t.slice(0, 40) + " → " + o.ornek[0]).join("\n      "))); }
   }
 }
 
