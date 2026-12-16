@@ -1,35 +1,35 @@
 {
- "at": "2026-12-15T22:42:35.270Z",
+ "at": "2026-12-16T09:36:56.176Z",
  "stores": [
   {
    "store": "colins",
    "ok": false,
-   "etag": "\"6b21ab96-65dd4\"",
-   "lm": "Tue, 15 Dec 2026 21:05:26 GMT",
-   "items": 15600,
-   "products": 5473,
+   "etag": "\"6b22547d-6553d\"",
+   "lm": "Wed, 16 Dec 2026 09:06:05 GMT",
+   "items": 15511,
+   "products": 5447,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5465,
+    "yeni": 5439,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "sportive",
    "ok": true,
-   "etag": "\"6b205d02-301604\"",
-   "lm": "Mon, 14 Dec 2026 21:17:54 GMT",
-   "items": 20903,
-   "products": 4192,
-   "rows": 870,
+   "etag": "\"6b225791-57f159\"",
+   "lm": "Wed, 16 Dec 2026 09:19:13 GMT",
+   "items": 21324,
+   "products": 4232,
+   "rows": 866,
    "sayac": {
-    "gercek": 0,
+    "gercek": 11,
     "sahte": 0,
-    "yeni": 4114,
+    "yeni": 4146,
     "toplu": 0
    },
    "kesik": {},
@@ -55,15 +55,15 @@
   {
    "store": "puma",
    "ok": true,
-   "etag": "\"6b21ae1f-13e0c6\"",
-   "lm": "Tue, 15 Dec 2026 21:16:15 GMT",
-   "items": 14311,
-   "products": 3190,
-   "rows": 465,
+   "etag": "\"6b225747-13d75c\"",
+   "lm": "Wed, 16 Dec 2026 09:17:59 GMT",
+   "items": 14242,
+   "products": 3185,
+   "rows": 464,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3063,
+    "yeni": 3058,
     "toplu": 0
    },
    "kesik": {},
@@ -72,15 +72,15 @@
   {
    "store": "sporthink",
    "ok": true,
-   "etag": "\"6b21ae4b-39dce8\"",
-   "lm": "Tue, 15 Dec 2026 21:16:59 GMT",
-   "items": 36454,
-   "products": 8608,
+   "etag": "\"6b225777-3a6226\"",
+   "lm": "Wed, 16 Dec 2026 09:18:47 GMT",
+   "items": 36854,
+   "products": 8758,
    "rows": 900,
    "sayac": {
-    "gercek": 5,
+    "gercek": 4,
     "sahte": 0,
-    "yeni": 8348,
+    "yeni": 8499,
     "toplu": 0
    },
    "kesik": {},
@@ -89,15 +89,15 @@
   {
    "store": "hatemoglu",
    "ok": true,
-   "etag": "\"6b21abf8-7e497\"",
-   "lm": "Tue, 15 Dec 2026 21:07:04 GMT",
-   "items": 8043,
-   "products": 3323,
-   "rows": 283,
+   "etag": "\"6b2254ea-7ee77\"",
+   "lm": "Wed, 16 Dec 2026 09:07:54 GMT",
+   "items": 8120,
+   "products": 3343,
+   "rows": 282,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1868,
+    "yeni": 1888,
     "toplu": 0
    },
    "kesik": {},
@@ -106,16 +106,16 @@
   {
    "store": "hotic",
    "ok": true,
-   "etag": "\"6b21ac00-5b2bf\"",
-   "lm": "Tue, 15 Dec 2026 21:07:12 GMT",
+   "etag": "\"6b2254f3-5b2f4\"",
+   "lm": "Wed, 16 Dec 2026 09:08:03 GMT",
    "items": 6076,
    "products": 6076,
    "rows": 565,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 2473,
-    "toplu": 2348
+    "yeni": 2465,
+    "toplu": 2342
    },
    "kesik": {},
    "secs": 0
@@ -123,32 +123,32 @@
   {
    "store": "koton",
    "ok": true,
-   "etag": "\"6b21adf4-125216c\"",
-   "lm": "Tue, 15 Dec 2026 21:15:32 GMT",
-   "items": 69115,
-   "products": 22996,
-   "rows": 2,
+   "etag": "\"6b225715-125999a\"",
+   "lm": "Wed, 16 Dec 2026 09:17:09 GMT",
+   "items": 69259,
+   "products": 23142,
+   "rows": 9,
    "sayac": {
     "gercek": 2,
     "sahte": 0,
-    "yeni": 21962,
+    "yeni": 22116,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3
+   "secs": 4
   },
   {
    "store": "ayakkabidunyasi",
    "ok": false,
-   "etag": "\"6b21ab83-149fb0\"",
-   "lm": "Tue, 15 Dec 2026 21:05:07 GMT",
-   "items": 7791,
-   "products": 5917,
+   "etag": "\"6b22546d-14a01f\"",
+   "lm": "Wed, 16 Dec 2026 09:05:49 GMT",
+   "items": 7790,
+   "products": 5919,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5679,
+    "yeni": 5681,
     "toplu": 0
    },
    "kesik": {},
@@ -157,15 +157,15 @@
   {
    "store": "dagi",
    "ok": true,
-   "etag": "\"6b21abaa-d0cc5\"",
-   "lm": "Tue, 15 Dec 2026 21:05:46 GMT",
-   "items": 15921,
-   "products": 3536,
+   "etag": "\"6b225496-d6f6c\"",
+   "lm": "Wed, 16 Dec 2026 09:06:30 GMT",
+   "items": 16384,
+   "products": 3643,
    "rows": 900,
    "sayac": {
     "gercek": 7,
     "sahte": 1,
-    "yeni": 3418,
+    "yeni": 3514,
     "toplu": 0
    },
    "kesik": {},
@@ -174,15 +174,15 @@
   {
    "store": "jeanslab",
    "ok": true,
-   "etag": "\"6b21ac0d-552e1\"",
-   "lm": "Tue, 15 Dec 2026 21:07:25 GMT",
-   "items": 4490,
-   "products": 4490,
+   "etag": "\"6b225501-551f5\"",
+   "lm": "Wed, 16 Dec 2026 09:08:17 GMT",
+   "items": 4487,
+   "products": 4487,
    "rows": 900,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4258,
+    "yeni": 4255,
     "toplu": 0
    },
    "kesik": {},
@@ -191,15 +191,15 @@
   {
    "store": "gap",
    "ok": true,
-   "etag": "\"6b21abe9-394691\"",
-   "lm": "Tue, 15 Dec 2026 21:06:49 GMT",
-   "items": 36677,
-   "products": 4872,
+   "etag": "\"6b2254da-391f30\"",
+   "lm": "Wed, 16 Dec 2026 09:07:38 GMT",
+   "items": 36576,
+   "products": 4867,
    "rows": 900,
    "sayac": {
-    "gercek": 2,
+    "gercek": 1,
     "sahte": 0,
-    "yeni": 4838,
+    "yeni": 4834,
     "toplu": 0
    },
    "kesik": {},
@@ -208,15 +208,15 @@
   {
    "store": "ms",
    "ok": true,
-   "etag": "\"6b21ae0f-2ebd4b\"",
-   "lm": "Tue, 15 Dec 2026 21:15:59 GMT",
-   "items": 32942,
-   "products": 5436,
-   "rows": 880,
+   "etag": "\"6b225735-2e9a39\"",
+   "lm": "Wed, 16 Dec 2026 09:17:41 GMT",
+   "items": 32813,
+   "products": 5434,
+   "rows": 900,
    "sayac": {
-    "gercek": 4,
+    "gercek": 46,
     "sahte": 1,
-    "yeni": 4782,
+    "yeni": 4741,
     "toplu": 0
    },
    "kesik": {},
@@ -225,15 +225,15 @@
   {
    "store": "saatsaat",
    "ok": false,
-   "etag": "\"6b21ae2b-20db93\"",
-   "lm": "Tue, 15 Dec 2026 21:16:27 GMT",
+   "etag": "\"6b225756-20db98\"",
+   "lm": "Wed, 16 Dec 2026 09:18:14 GMT",
    "items": 25805,
    "products": 25805,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 12752,
+    "yeni": 12747,
     "toplu": 0
    },
    "kesik": {},
@@ -241,7 +241,358 @@
   }
  ],
  "okStores": 11,
- "dusen": 0,
- "dusenler": [],
+ "dusen": 54,
+ "dusenler": [
+  {
+   "s": "sportive",
+   "n": "Nike Nike VakıfBank Erkek Sarı Voleybol T-Shirt FZ9754-719",
+   "u": "https://www.sportive.com.tr/nike-vakifbank-erkek-sari-voleybol-t-shirt-fz9754-719/",
+   "once": 2699,
+   "simdi": 1799
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Stormwear Bomber Ceket",
+   "u": "https://www.marksandspencer.com.tr/erkek-yesil-stormwear-bomber-ceket-10000001347104/",
+   "once": 3599.9,
+   "simdi": 2499.99
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıltılı Tül Regular Fit Bluz",
+   "u": "https://www.marksandspencer.com.tr/product/805604/",
+   "once": 2699.95,
+   "simdi": 1999.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Saplı Kadife Portföy Çanta",
+   "u": "https://www.marksandspencer.com.tr/kadin-bordo-sapli-kadife-portfoy-canta-10000001872662/",
+   "once": 2699.95,
+   "simdi": 1999.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Saten Şal Yaka Askılı Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-lacivert-saten-sal-yaka-askili-bluz-10000001895470/",
+   "once": 2699.95,
+   "simdi": 1999.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıltılı Drapeli Kayık Yaka Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-metalik-isiltili-drapeli-kayik-yaka-bluz-10000001892308/",
+   "once": 1999.95,
+   "simdi": 1499.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Tül Üzeri Boncuk İşlemeli Kolsuz Bluz",
+   "u": "https://www.marksandspencer.com.tr/product/798425/",
+   "once": 3999.95,
+   "simdi": 2999.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Payet İşleme Detaylı Pantolon",
+   "u": "https://www.marksandspencer.com.tr/product/798680/",
+   "once": 3999.95,
+   "simdi": 2999.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Taş İşlemeli Kare Yaka Kadife Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-siyah-tas-islemeli-kare-yaka-kadife-bluz-10000001403236/",
+   "once": 3999.95,
+   "simdi": 2999.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kadife A Kesim Mini Etek",
+   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-kadife-a-kesim-mini-etek-10000001959337/",
+   "once": 3999.95,
+   "simdi": 2999.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Dantel Detaylı Askılı Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-krem-mix-dantel-detayli-askili-bluz-10000001895700/",
+   "once": 3299.95,
+   "simdi": 2499.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Simli Geniş Paça Palazzo Pantolon",
+   "u": "https://www.marksandspencer.com.tr/product/803508/",
+   "once": 3299.95,
+   "simdi": 2499.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Dantel Detaylı Saten Askılı Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-dantel-detayli-saten-askili-bluz-10000001846721/",
+   "once": 3299.95,
+   "simdi": 2499.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Püskül Detaylı Degaje Yaka Saten Bluz",
+   "u": "https://www.marksandspencer.com.tr/product/805576/",
+   "once": 3299.95,
+   "simdi": 2499.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Payet Detaylı Dantel Bağlamalı Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-siyah-payet-detayli-dantel-baglamali-bluz-10000001895182/",
+   "once": 3299.95,
+   "simdi": 2499.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kadife Dantel Detaylı Midi A Kesim Etek",
+   "u": "https://www.marksandspencer.com.tr/product/807204/",
+   "once": 3299.95,
+   "simdi": 2499.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Saten Tişört",
+   "u": "https://www.marksandspencer.com.tr/kadin-krem-saten-tisort-10000001786102/",
+   "once": 2999.95,
+   "simdi": 2299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kadife Dokulu Düğmeli Gömlek",
+   "u": "https://www.marksandspencer.com.tr/kadin-siyah-kadife-dokulu-dugmeli-gomlek-10000001952704/",
+   "once": 2999.95,
+   "simdi": 2299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Fular Detaylı Halter Yaka Saten Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-siyah-fular-detayli-halter-yaka-saten-bluz-10000001895645/",
+   "once": 2999.95,
+   "simdi": 2299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kare Yaka Dantel Detaylı Askılı Bluz",
+   "u": "https://www.marksandspencer.com.tr/product/807294/",
+   "once": 2999.95,
+   "simdi": 2299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Dantel Detaylı Pelerin Kesim Bluz",
+   "u": "https://www.marksandspencer.com.tr/product/797796/",
+   "once": 4299.95,
+   "simdi": 3299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Payetli Dantel Detaylı Askılı Midi Elbise",
+   "u": "https://www.marksandspencer.com.tr/product/804758/",
+   "once": 4299.95,
+   "simdi": 3299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıltılı Jarse Midi Elbise",
+   "u": "https://www.marksandspencer.com.tr/product/804763/",
+   "once": 4299.95,
+   "simdi": 3299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Metalik Degaje Yaka Mini Elbise",
+   "u": "https://www.marksandspencer.com.tr/product/805458/",
+   "once": 4299.95,
+   "simdi": 3299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Payetli Pileli Rahat Kesim Pantolon",
+   "u": "https://www.marksandspencer.com.tr/product/806992/",
+   "once": 4299.95,
+   "simdi": 3299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kadife Mini Düz Kesim Elbise",
+   "u": "https://www.marksandspencer.com.tr/kadin-siyah-kadife-mini-duz-kesim-elbise-10000001952883/",
+   "once": 4299.95,
+   "simdi": 3299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer V Yaka Dantel Detaylı Askılı Elbise",
+   "u": "https://www.marksandspencer.com.tr/kadin-lacivert-v-yaka-dantel-detayli-askili-elbise-10000002004077/",
+   "once": 4299.95,
+   "simdi": 3299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Saten Pilise Detaylı Midaxi Elbise",
+   "u": "https://www.marksandspencer.com.tr/product/807225/",
+   "once": 4299.95,
+   "simdi": 3299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kadife Midi Düz Kesim Elbise",
+   "u": "https://www.marksandspencer.com.tr/product/807247/",
+   "once": 4299.95,
+   "simdi": 3299.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Balıkçı Yaka Pliseli Kolsuz Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-siyah-balikci-yaka-pliseli-kolsuz-bluz-10000002057663/",
+   "once": 2299.95,
+   "simdi": 1799.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Simli Uzun Kollu Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-siyah-simli-uzun-kollu-bluz-10000001892151/",
+   "once": 2299.95,
+   "simdi": 1799.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıltılı Asimetrik Bluz",
+   "u": "https://www.marksandspencer.com.tr/product/803967/",
+   "once": 2299.95,
+   "simdi": 1799.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Metalik Görünümlü Relaxed Fit T-Shirt",
+   "u": "https://www.marksandspencer.com.tr/kadin-metalik-metalik-gorunumlu-relaxed-fit-t-shirt-10000001892052/",
+   "once": 2299.95,
+   "simdi": 1799.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Dantelli Bisiklet Yaka Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-dantelli-bisiklet-yaka-bluz-10000001892144/",
+   "once": 2299.95,
+   "simdi": 1799.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Pileli Saten Geniş Paça Pantolon",
+   "u": "https://www.marksandspencer.com.tr/kadin-bordo-pileli-saten-genis-paca-pantolon-10000001797294/",
+   "once": 3699.95,
+   "simdi": 2899.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Payetli El Çantası",
+   "u": "https://www.marksandspencer.com.tr/kadin-siyah-payetli-el-cantasi-10000001942595/",
+   "once": 1899.95,
+   "simdi": 1499.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Saten Büzgülü El Çantası",
+   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-saten-buzgulu-el-cantasi-10000001872663/",
+   "once": 1899.95,
+   "simdi": 1499.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kayık Yaka Kısa Kollu Kadife Bluz",
+   "u": "https://www.marksandspencer.com.tr/product/804814/",
+   "once": 1999.95,
+   "simdi": 1599.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Dantelli Kloş Midaxi Elbise",
+   "u": "https://www.marksandspencer.com.tr/product/803393/",
+   "once": 4499.95,
+   "simdi": 3599.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Çiçek Nakışlı ve Boncuk İşlemeli Etek",
+   "u": "https://www.marksandspencer.com.tr/product/790867/",
+   "once": 4999.95,
+   "simdi": 3999.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Dantel Detaylı V Yaka Kadife Askılı Bluz",
+   "u": "https://www.marksandspencer.com.tr/product/802684/",
+   "once": 3299.95,
+   "simdi": 2699.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Payetli Püskül Detaylı Kolsuz Bluz",
+   "u": "https://www.marksandspencer.com.tr/product/804886/",
+   "once": 3299.95,
+   "simdi": 2699.95
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Dantelli Destekli Balensiz T-Shirt Sütyeni",
+   "u": "https://www.marksandspencer.com.tr/product/640592/",
+   "once": 799.99,
+   "simdi": 699.99
+  },
+  {
+   "s": "sportive",
+   "n": "Puma Puma W Tad Essential 7/8 Kadın Siyah Antrenman Tayt 525",
+   "u": "https://www.sportive.com.tr/puma-w-tad-essential-7-8-kadin-siyah-antrenman-tayt-52589901/",
+   "once": 2299.9,
+   "simdi": 2024.25
+  },
+  {
+   "s": "sportive",
+   "n": "Asics Asics Gel-Tactic 13 Kadın Beyaz Voleybol Ayakkabısı 10",
+   "u": "https://www.sportive.com.tr/asics-gel-tactic-13-kadin-beyaz-voleybol-ayakkabisi-1072a118-100-4/",
+   "once": 6119.9,
+   "simdi": 5399
+  },
+  {
+   "s": "sportive",
+   "n": "Asics Asics Road Kadın Beyaz Koşu T-Shirt 2012D371-100",
+   "u": "https://www.sportive.com.tr/asics-road-kadin-beyaz-kosu-t-shirt-2012d371-100-1/",
+   "once": 2359.2,
+   "simdi": 2211
+  },
+  {
+   "s": "sportive",
+   "n": "Asics Asics 3 Pack Logo Crew Unisex Beyaz Koşu Çorap 3033C29",
+   "u": "https://www.sportive.com.tr/asics-3-pack-logo-crew-unisex-beyaz-kosu-corap-3033c295-500-2/",
+   "once": 799.2,
+   "simdi": 749
+  },
+  {
+   "s": "sportive",
+   "n": "Asics Asics Road Seamless Kadın Pembe Koşu T-Shirt 2012D292-",
+   "u": "https://www.sportive.com.tr/asics-road-seamless-kadin-pembe-kosu-t-shirt-2012d292-700/",
+   "once": 2079.2,
+   "simdi": 1949
+  },
+  {
+   "s": "sportive",
+   "n": "Asics Asics Novablast 6 Kadın Mor Koşu Ayakkabısı 1012C008-5",
+   "u": "https://www.sportive.com.tr/asics-novablast-6-kadin-mor-kosu-ayakkabisi-1012c008-501-1/",
+   "once": 7999.9,
+   "simdi": 7499
+  },
+  {
+   "s": "sportive",
+   "n": "Asics Asics Gel-Venture 11 Waterproof Kadın Siyah Koşu Ayakk",
+   "u": "https://www.sportive.com.tr/asics-gel-venture-11-waterproof-kadin-siyah-kosu-ayakkabisi-1012b934-002/",
+   "once": 5359.2,
+   "simdi": 5024
+  }
+ ],
  "feedDegisti": true
 }
