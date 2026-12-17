@@ -2332,7 +2332,7 @@
     triko: [["hirka", /\b(hirka|cardigan)\b/], ["yelek", /\byelek\b/]],
     elbise: [["hamile", /\b(hamile|maternity|lohusa)\b/], ["spor", /\b(sweat|sweatshirt|tisort elbise|t shirt elbise|esofman|tenis|kapusonlu|hoodie|polo elbise)\b/], ["abiye", /\b(abiye|gece|saten|payet|payetli|tul|kokteyl|tafta|simli)\b/],
       ["plaj", /\b(plaj|pareo|kaftan)\b/], ["etek", /\betek\b/], ["tulum", /\b(tulum|salopet)\b/]],
-    ayakkabi: [["krampon", /\b(krampon|hali saha|futsal)\b/], ["terlik", /\b(terlik|sandalet|parmak arasi|slide|plaj)\b/], ["topuklu", /\b(topuklu|stiletto|abiye)\b/],
+    ayakkabi: [["krampon", /\b(krampon|hali saha|futsal)\b/], ["terlik", /\b(terlik|sandalet|parmak arasi|slide|plaj|deniz ayakkabisi|havuz|crocs)\b/], ["topuklu", /\b(topuklu|stiletto|abiye)\b/],
       ["outdoor", /\b(outdoor|trekking|trail|hiking|gore tex|goretex)\b/], ["spor", /\b(kosu|running|training|antrenman|basketbol|tenis|voleybol|fitness|yuruyus)\b/],
       ["sneaker", /\b(sneakers?|spor ayakkabi|spor|kalin taban)\b/], ["loafer", /\b(loafer|makosen|mokasen)\b/], ["babet", /\bbabet\b/],
       ["klasik", /\b(klasik|oxford|derby|kundura|bagcikli deri|deri (erkek |kadin )?ayakkabi|monk|brogue|smokin)\b/]],
@@ -2457,7 +2457,7 @@
   // Yılbaşı, cadılar bayramı, çizgi film temalı ürünler yalnızca istenirse öne çıkar
   const TEMALI = /\b(yilbasi|noel|christmas|xmas|halloween|cadilar|disney|marvel|pokemon|stitch|minnie|mickey|winnie|barbie|spiderman|batman)\b/;
   const GELIN = /\b(bride|gelin|gelinlik|nedime|damat|damatlik|kina)\b/;
-  const KIZ_URUN = /\b(fiyonk|fiyonklu|firfir|firfirli|tutu|tul|prenses|unicorn|barbie|volan|volanli|elbise|etek|simli|pullu|payet|payetli|ispanyol|dantel|dantelli|kalp|tayt|minnie|frozen|lol)\b/;
+  const KIZ_URUN = /\b(fiyonk|fiyonklu|firfir|firfirli|tutu|tul|prenses|unicorn|barbie|volan|volanli|elbise|etek|simli|pullu|payet|payetli|ispanyol|dantel|dantelli|kalp|tayt|minnie|frozen|lol|burumcuk|genis paca|bol paca|palazzo|kelebek|cicekli|unicorn|cupcake|balerin|prenses)\b/;
   const kbCins = kb => kb.cins === "cocuk" && kb.cc ? "cocuk-" + kb.cc : kb.cins;
   function kombinBul(pc, cins, rows) {
     const key = [pc.kategori, pc.arama, pc.renk, pc.yok || "", pc.o || "", pc.m || "", pc.sade || 0, pc.bebek || 0, cins, rows.length, SUZ_T, rows === SUZ ? 1 : 0].join("|"), h = KADAY.get(key); if (h) return h;
@@ -2477,10 +2477,16 @@
       l = l.filter(x => (x.g || []).includes("cocuk") || COCUK_AD.test(qAd(x)) || BEBEK_AD.test(qAd(x)));
       // Çanta, aksesuar ve takıda feed'in "çocuk" işareti yetmez (yetişkin tote çantası çocuk diye gelebiliyor): adında çocuk ürünü olduğu yazmalı
       if (/^(canta|aksesuar|taki)$/.test(kat)) l = l.filter(x => /\b(cocuk|kids|kid|junior|jr|kiz|erkek|yas|genc|okul)\b/.test(qAd(x)));
-      if (pc.bebek) { const a = l.filter(x => BEBEK_AD.test(qAd(x))); if (a.length) l = a; } else l = l.filter(x => !BEBEK_AD.test(qAd(x)));
+      if (pc.bebek) { const a = l.filter(x => BEBEK_AD.test(qText(x))); if (a.length) l = a; } else l = l.filter(x => !BEBEK_AD.test(qText(x)) && !/\bilk adim\b/.test(qAd(x)));
     }
     // Kız ya da erkek çocuk: karşı cinsin ürünü gelmez (ad "Erkek Çocuk" ya da "Kız Çocuk" diyorsa, fiyonklu etek erkek çocuğa önerilmez)
-    if (cins === "cocuk" && cc) { const a = l.filter(x => cc === "kiz" ? !/\berkek\b/.test(qAd(x)) : !/\bkiz\b/.test(qAd(x)) && !KIZ_URUN.test(qAd(x))); if (a.length) l = a; }
+    /* Kız ya da erkek çocuk: karşı cinsin ürünü gelmez. Ad yetmez ("Bürümcük Kumaş Pantolon" kız ürünüdür, mağaza adresinde
+       "kiz-cocuk" yazar): adres de okunur; erkek çocuğa yalnızca pembe/mor ürün ve fiyonk, tül gibi kız ürünü gelmez. Uygun yoksa parça gösterilmez. */
+    if (cins === "cocuk" && cc) {
+      const PEMBE_MOR = (1 << 9) | (1 << 10);
+      l = l.filter(x => { const ad = qAd(x), tx = qText(x);
+        return cc === "kiz" ? !/\berkek\b/.test(tx) : !/\bkiz\b/.test(tx) && !KIZ_URUN.test(ad) && !(x.rk & (1 << 9)) && !(x.rk && !(x.rk & ~PEMBE_MOR)); });
+    }
     // Kombine girmeyenler: hamile, pijama, takım seti, okul çantası, valiz… (yalnızca açıkça istenirse); yetişkine çocuk ürünü yok
     // Uygun olmayan ürün hiç gösterilmez (yerine yakın ürün konmaz); hiç uygun ürün kalmazsa o parça kombinde gösterilmez
     if (qStil !== "x") l = l.filter(x => urunTS(x)[1] !== "x");
@@ -3251,7 +3257,7 @@
     // panodaki her parçanın seçili ürünü: adı, türü, stili (senaryo testleri için)
     pano: () => { const kb = AI.kb; if (!kb) return []; const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
       return kb.slotlar.map(s => { const l = kombinBul(s.pc, kbCins(kb), src), x = l[Math.min(s.sec || 0, Math.max(0, l.length - 1))];
-        return { pc: s.pc, n: l.length, ad: x ? qAd(x) : "", ts: x ? urunTS(x) : null, cocuk: x ? (x.g || []).includes("cocuk") : false, adaylar: l.slice(0, 8).map(y => [qAd(y), urunTS(y), (y.g || []).includes("cocuk")]) }; }); } };
+        return { pc: s.pc, n: l.length, ad: x ? qAd(x) : "", ts: x ? urunTS(x) : null, cocuk: x ? (x.g || []).includes("cocuk") : false, adaylar: l.slice(0, 8).map(y => [qAd(y), urunTS(y), (y.g || []).includes("cocuk"), qText(y), y.rk || 0]) }; }); } };
   if (window.DIPBU_TEST) window.DIPBU_TEST.kombin = resim => { KOMBIN = { resim: resim || "data:image/jpeg;base64,AA==", durum: "yukleniyor", t0: Date.now() }; if (routeNow().indexOf("#/kombin") === 0) render({ scroll: 0 }); else go("#/kombin"); kombinSor(KOMBIN); };
   /* ===== Arama önerileri: yazarken kutunun altında kategori, mağaza ve marka kısa yolları; boşken son aramalar ve fotoğrafla arama ===== */
   function qOneriHtml(v) {

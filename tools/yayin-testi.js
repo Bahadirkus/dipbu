@@ -798,8 +798,9 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       pano.forEach(p => {
         if (!p.n) { h.push("boş:" + p.pc.arama); return; }
         if (plan && p.pc.o === "") return;   // kullanıcının açıkça istediği parça (ör. takım elbiseyle sneaker) ortam süzgecinden geçmez
-        p.adaylar.forEach(([a, ts], i) => {
-          const neden = !izin.includes(ts[1]) ? "stil " + ts.join("/") : YASAK[ortam].test(a) ? "yasak" : kiz && /\berkek\b/.test(a) ? "erkek ürünü" : oglan && /\b(kiz|fiyonk|fiyonklu|firfirli|tutu|elbise|etek)\b/.test(a) ? "kız ürünü" : "";
+        p.adaylar.forEach(([a, ts, , tx, rk], i) => {
+          const neden = !izin.includes(ts[1]) ? "stil " + ts.join("/") : YASAK[ortam].test(a) ? "yasak" : kiz && /\berkek\b/.test(tx) ? "erkek ürünü" :
+            oglan && (/\b(kiz|fiyonk|fiyonklu|firfirli|tutu|elbise|etek)\b/.test(a) || /\bkiz\b/.test(tx) || (rk & (1 << 9)) || (rk && !(rk & ~((1 << 9) | (1 << 10))))) ? "kız ürünü" : "";
           if (neden) h.push((i ? "aday " : "") + "[" + p.pc.arama + "] " + a.slice(0, 44) + " (" + neden + ")");
         });
       });
@@ -824,7 +825,8 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       ["yaz tatili kombini", "erkek", "gunluk"], ["yaz tatili kombini", "kadin", "gunluk"], ["kış için kombin", "kadin", "gunluk"], ["kış için kombin", "erkek", "gunluk"],
       ["okul için kombin", "cocuk-kiz", "gunluk"], ["okul için kombin", "cocuk-erkek", "gunluk"], ["düğün için kombin", "cocuk-kiz", "resmi"], ["düğün için kombin", "cocuk-erkek", "resmi"],
       ["spor için kombin", "cocuk-erkek", "spor"], ["yılbaşı gecesi için şık kombin", "kadin", "sik"], ["yılbaşı gecesi için şık kombin", "erkek", "sik"],
-      ["kayak tatili kombini", "erkek", "spor"], ["kış düğünü kombini", "kadin", "resmi"], ["sevgililer günü akşam yemeği kombini", "kadin", "sik"]];
+["yılbaşı gecesi için şık kombin", "cocuk-erkek", "sik"], ["yılbaşı gecesi için şık kombin", "cocuk-kiz", "sik"], ["kış için kombin", "cocuk-erkek", "gunluk"], ["kış için kombin", "cocuk-kiz", "gunluk"],
+            ["kayak tatili kombini", "erkek", "spor"], ["kış düğünü kombini", "kadin", "resmi"], ["sevgililer günü akşam yemeği kombini", "kadin", "sik"]];
     for (const [q, c, o] of SENARYO) await dene(q, c, o);
     const P = (ortam, parcalar) => ({ niyet: "kombin", ortam, cinsiyet: "belirsiz", butce: 0, baslik: "Kombin", parcalar: parcalar.map(([kategori, renk, arama]) => ({ kategori, renk, arama, ana: true })), arama: "", cevap: "Kombini hazırladım.", oneriler: [] });
     const GURULTU = [
