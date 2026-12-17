@@ -22,7 +22,7 @@ açıklamadaki rakamlar güncellenmelidir; sayılar data/products.js içindeki s
 | Pazarlama URL | https://dipbu.app/ |
 | Gizlilik politikası URL | https://dipbu.app/gizlilik.html |
 | Telif hakkı | 2026 Bahadır Kuş |
-| Uygulama gizliliği | Veri toplanmıyor (Data Not Collected) |
+| Uygulama gizliliği | Device ID + Product Interaction (uygulama işlevi, kimliğe bağlı değil, takip yok) |
 | Şifreleme | Yok (Info.plist: ITSAppUsesNonExemptEncryption = NO) |
 | İletişim | info@dipbu.app |
 
@@ -30,43 +30,35 @@ açıklamadaki rakamlar güncellenmelidir; sayılar data/products.js içindeki s
 indirim,kupon,kampanya,giyim,ayakkabı,outlet,indirim kodu,fırsat,moda,sneaker,mont,jean,saat
 
 ## Tanıtım metni (App Store promo, 170)
-Koton, GAP, Puma, Columbia, Marks & Spencer gibi mağazaların indirimli ürünleri tek listede. Bedenin stokta mı, kaç TL ucuzlamış: tek ekranda gör.
+İndirime düşen giyim, ayakkabı ve aksesuar ürünleri tek listede. Bedenin stokta mı, fiyatı gerçekten düştü mü: tek ekranda gör.
 
 ## Kısa açıklama (Google Play, 80)
 İndirimli giyim, ayakkabı ve saat ürünleri tek listede. Bedeni stokta mı, gör.
 
 ## Açıklama — App Store
-<!-- Apple açıklamayı aramada İNDEKSLEMEZ (yalnızca ad, alt başlık ve 100 karakterlik anahtar kelime alanı
+<!-- App Store metninde mağaza/marka adı ve yenileme sıklığı yazılmaz (Aralık 2026 kararı).
+     Apple açıklamayı aramada İNDEKSLEMEZ (yalnızca ad, alt başlık ve 100 karakterlik anahtar kelime alanı
      indekslenir). Bu yüzden buraya marka adı yazmanın arama getirisi yok, 2.3.7/5.2.1 red riski var.
      Dipbu bir WebView uygulaması; bu uygulamalar 5.2.1'den "gösterdiğiniz markayı kullanma hakkınız
      doğrulanamadı" gerekçesiyle reddedilebiliyor. Satış ortaklığı sözleşmemiz olan MAĞAZA adları kalır,
      ilişkimiz olmayan MARKA adları (Nike, Levi's, adidas) girmez. -->
-Dipbu, anlaşmalı mağazaların kendi sitelerinde indirime düşen ürünlerini tek listede toplar.
-Ürün, fiyat, stoktaki bedenler ve fotoğraflar doğrudan mağazaların yayıncılara verdiği resmi ürün
-listelerinden gelir; günde iki kez yenilenir.
-
-LİSTEDEKİ MAĞAZALARDAN BAZILARI
-Koton, GAP, Marks & Spencer, Puma, Columbia, Sporthink, Sportive, DAGİ, JeansLab, Hatemoğlu, Hotiç
-gibi mağazalar. Mağazalar düzenli olarak eklenir; güncel liste uygulamanın Mağazalar sayfasındadır.
+Dipbu, anlaşmalı mağazaların kendi sitelerinde indirime düşen ürünlerini tek listede toplar. Ürün, fiyat, stoktaki bedenler ve fotoğraflar doğrudan mağazaların yayıncılara verdiği resmi ürün listelerinden gelir ve düzenli olarak güncellenir. Yeni mağazalar eklendikçe liste büyür; güncel mağazalar uygulamanın Mağazalar sayfasındadır.
 
 NELER YAPABİLİRSİN
 • Dipbu onaylı: Fiyatın düştüğünü mağaza öyle yazdığı için değil, kendi ölçümümüzde gördüğümüz için işaretleriz.
 • Tek liste: Bütün mağazaların indirimli ürünleri bir arada; indirim oranına, fiyata ya da öneriye göre sırala.
-• Bedenine göre süz: Yalnızca senin bedenin stokta olan ürünleri gör.
+• Beden profili: Bedenlerini bir kez kaydet, yalnızca sana uyan ve stokta olan ürünleri gör.
 • Markaya göre gez: Aynı markanın farklı mağazalardaki indirimli ürünleri tek sayfada.
-• Sırayla keşfet: Ürünler tek tek gelsin; sağa kaydır beğen, sola geç, aşağı çek sepete at.
+• Sırayla keşfet: Ürünler tek tek gelsin; sağa kaydır beğen, sola geç. Zevkini öğrendikçe daha iyi önerir.
+• Favoriler: Beğendiklerini kaydet, fiyatını biz takip edelim.
 • Sepet: Beğendiklerini mağaza mağaza biriktir, ödemeye mağazanın kendi sitesinde geç.
-• Favoriler: Ürünleri ve mağazaları kaydet, listeni paylaş.
-• Hatırlat: Biten bir kampanya için telefonunda yerel bildirim kur.
-• İnternetsiz çalışır: Son indirilen liste cihazında saklanır.
+• Hatırlat: Biten bir kampanya için telefonunda bildirim kur.
 
-HESAP YOK, TAKİP YOK
-Üye olmana gerek yok. Beğendiklerin, sepetin ve bedenin yalnızca telefonunda saklanır. Kişisel veri toplamıyoruz.
+HESAP YOK
+Üye olmana gerek yok; ad, e-posta ya da telefon numarası istemiyoruz. Beğendiklerin, sepetin ve bedenlerin yalnızca telefonunda saklanır.
 
 BAĞIMSIZ REHBER
-Dipbu ürün satmaz ve listelenen markalarla resmi bir bağı yoktur. "Mağazaya git" seni mağazanın kendi
-sitesine götürür; fiyat, stok ve koşullarda son söz mağazanındır. Mağazalara giden bağlantılar satış
-ortaklığı (affiliate) bağlantısıdır: bir satış olursa Dipbu komisyon alır, senin ödediğin fiyat değişmez.
+Dipbu ürün satmaz ve listelenen markalarla resmi bir bağı yoktur. "Mağazaya git" seni mağazanın kendi sitesine götürür; fiyat, stok ve koşullarda son söz mağazanındır. Mağazalara giden bağlantılar satış ortaklığı (affiliate) bağlantısıdır: bir satış olursa Dipbu komisyon alır, senin ödediğin fiyat değişmez.
 
 Öneri ve hata bildirimi: info@dipbu.app
 
@@ -105,7 +97,7 @@ ortaklığı (affiliate) bağlantısıdır: bir satış olursa Dipbu komisyon al
 İlk sürüm.
 
 ## İnceleme notu (App Review Information → Notes, İngilizce)
-Dipbu lists discounted products (30% off or more) from 14 Turkish clothing, footwear and watch retailers.
+Dipbu lists discounted products (30% off or more) from Turkish clothing, footwear and watch retailers.
 No account or login is required anywhere in the app, so no demo account is needed.
 
 Data source: product, price, stock and image data comes from the official product feeds that these retailers
