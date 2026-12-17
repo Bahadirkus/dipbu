@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T00:30:09.127Z",
+ "at": "2026-12-17T00:51:20.038Z",
  "stores": [
   {
    "store": "colins",
@@ -12,7 +12,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5506,
+    "yeni": 5504,
     "toplu": 0
    },
    "kesik": {},
@@ -27,9 +27,9 @@
    "products": 4247,
    "rows": 900,
    "sayac": {
-    "gercek": 187,
-    "sahte": 8,
-    "yeni": 6259,
+    "gercek": 232,
+    "sahte": 10,
+    "yeni": 6185,
     "toplu": 0
    },
    "kesik": {},
@@ -63,7 +63,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3051,
+    "yeni": 3052,
     "toplu": 0
    },
    "kesik": {},
@@ -78,13 +78,13 @@
    "products": 8822,
    "rows": 900,
    "sayac": {
-    "gercek": 63,
+    "gercek": 64,
     "sahte": 0,
-    "yeni": 9530,
+    "yeni": 9520,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3
+   "secs": 2
   },
   {
    "store": "hatemoglu",
@@ -97,11 +97,11 @@
    "sayac": {
     "gercek": 1,
     "sahte": 0,
-    "yeni": 1902,
+    "yeni": 1907,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "hotic",
@@ -131,11 +131,11 @@
    "sayac": {
     "gercek": 6,
     "sahte": 0,
-    "yeni": 21745,
+    "yeni": 21740,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5
+   "secs": 4
   },
   {
    "store": "ayakkabidunyasi",
@@ -148,7 +148,7 @@
    "sayac": {
     "gercek": 3,
     "sahte": 0,
-    "yeni": 6235,
+    "yeni": 6871,
     "toplu": 0
    },
    "kesik": {},
@@ -165,7 +165,7 @@
    "sayac": {
     "gercek": 6,
     "sahte": 1,
-    "yeni": 3651,
+    "yeni": 3673,
     "toplu": 0
    },
    "kesik": {},
@@ -186,7 +186,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "gap",
@@ -197,13 +197,13 @@
    "products": 4897,
    "rows": 900,
    "sayac": {
-    "gercek": 89,
+    "gercek": 92,
     "sahte": 0,
-    "yeni": 8316,
+    "yeni": 8424,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "ms",
@@ -216,11 +216,11 @@
    "sayac": {
     "gercek": 130,
     "sahte": 2,
-    "yeni": 6194,
+    "yeni": 6195,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "saatsaat",
@@ -237,7 +237,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "konyalisaat",
@@ -258,357 +258,357 @@
   }
  ],
  "okStores": 14,
- "dusen": 314,
+ "dusen": 80,
  "dusenler": [
   {
    "s": "sportive",
-   "n": "Arena Arena Beach Logo R Çocuk Mor Deniz Şortu 006446991",
-   "u": "https://www.sportive.com.tr/arena-beach-logo-r-cocuk-mor-deniz-sortu-006446991-2/",
-   "once": 1799.9,
-   "simdi": 549.9
+   "n": "Sportive Sportive Welton Kadın Mor Antrenman Tayt 25KK1036-L",
+   "u": "https://www.sportive.com.tr/sportive-welton-kadin-mor-antrenman-tayt-25kk1036-lil/",
+   "once": 999.9,
+   "simdi": 499.9
+  },
+  {
+   "s": "sportive",
+   "n": "adidas adidas Z.N.E. Kadın Bej Günlük Stil T-Shirt KC7717",
+   "u": "https://www.sportive.com.tr/adidas-z-n-e-kadin-bej-gunluk-stil-t-shirt-kc7717/",
+   "once": 3901.42,
+   "simdi": 1954.92
+  },
+  {
+   "s": "sportive",
+   "n": "Hoka Hoka Race Day Split Kadın Siyah Koşu Şort 1180456-BLK",
+   "u": "https://www.sportive.com.tr/hoka-race-day-split-kadin-siyah-kosu-sort-1180456-blk/",
+   "once": 4599,
+   "simdi": 2357.9
+  },
+  {
+   "s": "sportive",
+   "n": "Arena Arena Water Prints Beach Erkek Mavi Deniz Şortu 007159",
+   "u": "https://www.sportive.com.tr/arena-water-prints-beach-erkek-mavi-deniz-sortu-007159720/",
+   "once": 1599.9,
+   "simdi": 899.9
+  },
+  {
+   "s": "sportive",
+   "n": "Hoka Hoka Gaviota 6 Erkek Siyah Koşu Ayakkabısı 1171932-BWHT",
+   "u": "https://www.sportive.com.tr/hoka-gaviota-6-erkek-siyah-kosu-ayakkabisi-1171932-bwht-3/",
+   "once": 11999,
+   "simdi": 7012.42
+  },
+  {
+   "s": "sportive",
+   "n": "Hoka Hoka Kawana 3 Erkek Bej Koşu Ayakkabısı 1171894-PYMD",
+   "u": "https://www.sportive.com.tr/hoka-kawana-3-erkek-bej-kosu-ayakkabisi-1171894-pymd/",
+   "once": 9999,
+   "simdi": 6119.92
+  },
+  {
+   "s": "sportive",
+   "n": "Hoka Hoka Rocket X Trail Kadın Sarı Trail Koşu Ayakkabısı 11",
+   "u": "https://www.sportive.com.tr/hoka-rocket-x-trail-kadin-sari-trail-kosu-ayakkabisi-1176331-nzn/",
+   "once": 15499,
+   "simdi": 9880.4
+  },
+  {
+   "s": "sportive",
+   "n": "Hoka Hoka Rocket X Trail Erkek Sarı Trail Koşu Ayakkabısı 11",
+   "u": "https://www.sportive.com.tr/hoka-rocket-x-trail-erkek-sari-trail-kosu-ayakkabisi-1176330-nzn-2/",
+   "once": 15499,
+   "simdi": 9880.4
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike VakıfBank Kadın Siyah Voleybol Sweatshirt IB7540-0",
+   "u": "https://www.sportive.com.tr/nike-vakifbank-kadin-siyah-voleybol-t-shirt-ib7540-010/",
+   "once": 3799,
+   "simdi": 2499
+  },
+  {
+   "s": "sportive",
+   "n": "adidas adidas Liverpool FC Originals Erkek Gri Futbol T-Shir",
+   "u": "https://www.sportive.com.tr/adidas-liverpool-fc-originals-erkek-gri-futbol-t-shirt-kg2903/",
+   "once": 4879.2,
+   "simdi": 3279.2
+  },
+  {
+   "s": "sportive",
+   "n": "Puma Puma Up Unisex Siyah Sneaker Ayakkabı 37260501",
+   "u": "https://www.sportive.com.tr/puma-up-unisex-siyah-sneaker-ayakkabi-37260501/",
+   "once": 2719.9,
+   "simdi": 1835.91
+  },
+  {
+   "s": "sportive",
+   "n": "Puma Puma Softride Mayve Kadın Bej Koşu Ayakkabısı 31016016",
+   "u": "https://www.sportive.com.tr/puma-softride-mayve-kadin-bej-kosu-ayakkabisi-31016016/",
+   "once": 3999.9,
+   "simdi": 2730
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Cosmic Runner (Gs) Çocuk Mor Sneaker Ayakkabı HM44",
+   "u": "https://www.sportive.com.tr/nike-cosmic-runner-gs-cocuk-mor-sneaker-ayakkabi-hm4402-503-1/",
+   "once": 2479.2,
+   "simdi": 1724.9
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Swift Dri-Fit Kadın Kahverengi Koşu T-Shirt HM9698",
+   "u": "https://www.sportive.com.tr/nike-swift-dri-fit-kadin-kahverengi-kosu-t-shirt-hm9698-233-1/",
+   "once": 1879.9,
+   "simdi": 1322.91
   },
   {
    "s": "sporthink",
-   "n": "Levi's Levi's The Perfect Kadın Pembe Yuvarlak Yaka Tişört A",
-   "u": "https://www.sporthink.com.tr/levis-the-perfect-kadin-pembe-yuvarlak-yaka-tisort-a2086-0250",
+   "n": "Levi's Levi's Crew Neck Gold Tab Erkek Yeşil Yuvarlak Yaka S",
+   "u": "https://www.sporthink.com.tr/levis-crew-neck-gold-tab-erkek-yesil-yuvarlak-yaka-sweatshirt-a6329-0004",
    "once": 1199.9,
-   "simdi": 549.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LONGINES Longines Primaluna L81265797 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/longines-primaluna-l81265797-kol-saati",
-   "once": 338500,
-   "simdi": 156500
-  },
-  {
-   "s": "konyalisaat",
-   "n": "DANIEL WELLINGTON Iconic Link Capri DW00600542",
-   "u": "https://www.konyalisaat.com.tr/daniel-wellington-dw00600542-kol-saati",
-   "once": 18382,
-   "simdi": 8582
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LONGINES Longines Dolce Vita L52585797 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/longines-dolcevita-17555",
-   "once": 192500,
-   "simdi": 90000
+   "simdi": 849.9
   },
   {
    "s": "sportive",
-   "n": "Hoka Hoka Trail Race Unisex Mavi Koşu Şapka 1170330-CLU",
-   "u": "https://www.sportive.com.tr/hoka-trail-race-unisex-mavi-kosu-sapka-1170330-clu/",
-   "once": 2199,
-   "simdi": 1063.91
-  },
-  {
-   "s": "konyalisaat",
-   "n": "D1 MILANO D1 Milano Polycarbon NCBJ07 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/d1-milano-polycarbon-ncbj07-kol-saati",
-   "once": 8800,
-   "simdi": 4590
-  },
-  {
-   "s": "konyalisaat",
-   "n": "CITIZEN Citizen EX1540-58L Limited Edition Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/citizen-ex1540-58l",
-   "once": 54321,
-   "simdi": 29794
-  },
-  {
-   "s": "sporthink",
-   "n": "Under Armour Under Armour Tech Erkek Yeşil Polo Yaka Tişört ",
-   "u": "https://www.sporthink.com.tr/under-armour-tech-erkek-yesil-polo-yaka-tisort-1290140-338",
-   "once": 2990,
-   "simdi": 1699.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "RADO Rado Captain Cook Chronograph R32151318 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/rado-r32151318-kol-saati",
-   "once": 250800,
-   "simdi": 143800
-  },
-  {
-   "s": "saatsaat",
-   "n": "Milano X Change MXG3124 Erkek Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg3124",
-   "once": 1747,
-   "simdi": 1038
-  },
-  {
-   "s": "saatsaat",
-   "n": "Milano X Change MXG1120 Erkek Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg1120",
-   "once": 1357,
-   "simdi": 810
-  },
-  {
-   "s": "konyalisaat",
-   "n": "RADO Rado Captain Cook Chronograph R32145208 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/rado-r32145208-kol-saati",
-   "once": 240800,
-   "simdi": 143800
-  },
-  {
-   "s": "saatsaat",
-   "n": "Milano X Change MXG1114 Erkek Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg1114",
-   "once": 1311,
-   "simdi": 786
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Süet Kahverengi İçi Kürklü Kalın Düz Terlik",
-   "u": "https://www.hotic.com.tr/kahverengi-kadin-suet-kahverengi-ici-kurklu-kalin-duz-terlik-01teh334830a480-p-38850",
-   "once": 2999,
-   "simdi": 1799
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Erkek Deri Siyah Günlük Ayakkabı",
-   "u": "https://www.hotic.com.tr/siyah-erkek-deri-siyah-gunluk-ayakkabi-02ayh311770a100-p-22700",
-   "once": 5999,
-   "simdi": 3599
-  },
-  {
-   "s": "saatsaat",
-   "n": "Milano X Change MXG3111 Erkek Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg3111",
-   "once": 1367,
-   "simdi": 850.8
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LONGINES Longines Primaluna L81245712 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/longines-primaluna-l81245712-kol-saati",
-   "once": 201500,
-   "simdi": 125500
-  },
-  {
-   "s": "konyalisaat",
-   "n": "FREDERIQUE CONSTANT Highlife Ladies FC-240VD2NH5B Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/highlife-ladies-fc-240vd2nh5b-kol-saati",
-   "once": 118300,
-   "simdi": 74100
-  },
-  {
-   "s": "konyalisaat",
-   "n": "RADO Rado Captain Cook Chronograph R32189313 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/rado-r32189313-kol-saati",
-   "once": 347800,
-   "simdi": 220700
-  },
-  {
-   "s": "konyalisaat",
-   "n": "EDOX Edox SkyDiver 80126-BRN-BUIDR Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/edox-80126-brn-buidr-kol-saati",
-   "once": 111300,
-   "simdi": 72380
+   "n": "adidas adidas Classic Daily Unisex Siyah Günlük Stil Sırt Ça",
+   "u": "https://www.sportive.com.tr/adidas-classic-bars-3s-unisex-siyah-sirt-cantasi-jd9563/",
+   "once": 1519.2,
+   "simdi": 1079.2
   },
   {
    "s": "sportive",
-   "n": "Salomon Salomon Outscape Erkek Lacivert Outdoor Ayakkabı L49",
-   "u": "https://www.sportive.com.tr/salomon-outscape-erkek-lacivert-outdoor-ayakkabi-l49150900-3/",
-   "once": 9599.99,
-   "simdi": 6374.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "MARCH LAB MARCH LAB Lady Volante LADYVEMAAL03 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/march-lab-lady-volante-ladyvemaal03-kol-saati",
-   "once": 72600,
-   "simdi": 48300
+   "n": "Puma Puma Ess No. 1 Logo Erkek Gri Günlük Stil Sweatshirt 68",
+   "u": "https://www.sportive.com.tr/puma-ess-no-1-logo-erkek-gri-gunluk-stil-sweatshirt-68257203-2/",
+   "once": 2699.25,
+   "simdi": 1920
   },
   {
    "s": "sportive",
-   "n": "Nike Nike VakıfBank Kadın Siyah Voleybol T-Shirt HV8178-010",
-   "u": "https://www.sportive.com.tr/nike-vakifbank-kadin-siyah-voleybol-t-shirt-hv8178-010/",
-   "once": 2699,
-   "simdi": 1799
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Dik Yaka Kruvaze Kaşe Ceket Düğmeli Uzun K",
-   "u": "https://www.koton.com/dik-yaka-kruvaze-kase-ceket-dugmeli-uzun-kollu-siyah-4251767-1/",
-   "once": 2999.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LONGINES Longines Conquest L34305989 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/longines-l34305989-kol-saati",
-   "once": 176500,
-   "simdi": 118500
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LONGINES Longines Conquest L34305929 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/longines-l34305929-kol-saati",
-   "once": 176500,
-   "simdi": 118500
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LONGINES Longines Conquest L34305029 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/longines-l34305029-kol-saati",
-   "once": 176500,
-   "simdi": 118500
-  },
-  {
-   "s": "saatsaat",
-   "n": "Milano X Change MXG3117 Erkek Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg3117",
-   "once": 1322,
-   "simdi": 891.6
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's Relaxed Graphic Erkek Kahverengi Kapüşonlu Swe",
-   "u": "https://www.sporthink.com.tr/levis-relaxed-graphic-erkek-kahverengi-sweatshirt-38479-0432",
-   "once": 2799.9,
-   "simdi": 1899.9
-  },
-  {
-   "s": "konyalisaat",
-   "n": "ALPINA Alpina Alpiner AL-525S3AE1B Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/alpina-alpiner-al-525s3ae1b-kol-saati",
-   "once": 166359,
-   "simdi": 113022
+   "n": "Puma Puma Suede XL Erkek Kırmızı Sneaker Ayakkabı 39520503",
+   "u": "https://www.sportive.com.tr/puma-suede-xl-erkek-kirmizi-sneaker-ayakkabi-39520503/",
+   "once": 5249.25,
+   "simdi": 3999
   },
   {
    "s": "sportive",
-   "n": "Nike Nike Tempo Dri-Fit Kadın Sarı Koşu Şort HM6096-701",
-   "u": "https://www.sportive.com.tr/nike-tempo-dri-fit-kadin-sari-kosu-sort-hm6096-701-2/",
-   "once": 1763.91,
-   "simdi": 1199.9
-  },
-  {
-   "s": "saatsaat",
-   "n": "Milano X Change MXG3116 Erkek Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg3116",
-   "once": 1262,
-   "simdi": 867.6
-  },
-  {
-   "s": "saatsaat",
-   "n": "Milano X Change MXG3115 Erkek Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg3115",
-   "once": 1262,
-   "simdi": 867.6
-  },
-  {
-   "s": "konyalisaat",
-   "n": "GUCCI Gucci YA136363 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/gucci-ya136363-kol-saati",
-   "once": 154200,
-   "simdi": 107410
-  },
-  {
-   "s": "konyalisaat",
-   "n": "BAUME & MERCIER Baume & Mercier Clifton M0A10758 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/baume-mercier-m0a10758-kol-saati",
-   "once": 242400,
-   "simdi": 168900
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Yün Karışımlı Cepli Peluş Yaka Kaşe Bomber",
-   "u": "https://www.koton.com/yun-karisimli-cepli-pelus-yaka-kase-bomber-ceket-kahverengi-ekoseli-4233862/",
-   "once": 4299.99,
-   "simdi": 2999.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "GUCCI Gucci YA126390 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/gucci-ya126390-kol-saati",
-   "once": 163100,
-   "simdi": 114420
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LONGINES Longines Conquest Classic 2019 L23864876 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/longines-conquest-classic-2019-l23864876-kol-saati",
-   "once": 86500,
-   "simdi": 61000
+   "n": "Nike Nike Pacific Kadın Kırmızı Sneaker Ayakkabı HM4771-600",
+   "u": "https://www.sportive.com.tr/nike-pacific-kadin-kirmizi-sneaker-ayakkabi-hm4771-600/",
+   "once": 3115.91,
+   "simdi": 2379.9
   },
   {
    "s": "sportive",
-   "n": "Nike Nike Sportswear Phoenix Kadın Beyaz Günlük Stil Eşofman",
-   "u": "https://www.sportive.com.tr/nike-sportswear-phoenix-kadin-beyaz-gunluk-stil-esofman-alti-fz7626-133/",
-   "once": 2294.91,
-   "simdi": 1619.91
+   "n": "Puma Puma Rickie Classic Erkek Siyah Sneaker Ayakkabı 394251",
+   "u": "https://www.sportive.com.tr/puma-rickie-classic-erkek-siyah-sneaker-ayakkabi-39425105/",
+   "once": 3399.9,
+   "simdi": 2599.9
+  },
+  {
+   "s": "gap",
+   "n": "GAP Kırmızı Colorblock Stretch Pique Polo T-Shirt",
+   "u": "https://gap.com.tr/colorblock-stretch-pique-polo-gomlegi-887971-kirmizi/",
+   "once": 1399.99,
+   "simdi": 1099.99
   },
   {
    "s": "sportive",
-   "n": "adidas adidas Predator League Fg/Mg Erkek Beyaz Futbol Kramp",
-   "u": "https://www.sportive.com.tr/adidas-predator-league-fg-mg-erkek-beyaz-futbol-krampon-id1327-3/",
-   "once": 3400,
-   "simdi": 2400
+   "n": "Sportive Sportive Arvada Barrel Erkek Mavi Günlük Stil Eşofm",
+   "u": "https://www.sportive.com.tr/sportive-arvada-barrel-erkek-mavi-gunluk-stil-esofman-alti-25ke1006-mvi-1/",
+   "once": 1249.9,
+   "simdi": 999.9
   },
   {
-   "s": "sporthink",
-   "n": "Jack&Jones Jack&Jones Paulos Crew Neck Erkek Gri Yuvarlak Ya",
-   "u": "https://www.sporthink.com.tr/jackjones-paulos-crew-neck-erkek-gri-yuvarlak-yaka-tisort-12245087-dgm",
-   "once": 699.99,
-   "simdi": 499.99
+   "s": "sportive",
+   "n": "Puma Puma Carina Street Vtg Kadın Beyaz Sneaker Ayakkabı 392",
+   "u": "https://www.sportive.com.tr/puma-carina-street-vtg-kadin-beyaz-sneaker-ayakkabi-39233802-1/",
+   "once": 2925,
+   "simdi": 2340
   },
   {
-   "s": "konyalisaat",
-   "n": "LONGINES La Grande Classique De Longines L45122877 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/la-grande-classique-de-longines-l45122877-kol-saat",
-   "once": 113000,
-   "simdi": 81000
+   "s": "sportive",
+   "n": "Puma Puma Softride Pro Control Erkek Siyah Koşu Ayakkabısı 3",
+   "u": "https://www.sportive.com.tr/puma-softride-pro-control-erkek-siyah-kosu-ayakkabisi-31109902/",
+   "once": 4050,
+   "simdi": 3240
   },
   {
-   "s": "sporthink",
-   "n": "Igor Igor Biarritz Kadın Beyaz Sandalet S10258-001",
-   "u": "https://www.sporthink.com.tr/igor-biarritz-kadin-beyaz-sandalet-s10258-001",
-   "once": 1599.99,
-   "simdi": 1149.9
+   "s": "sportive",
+   "n": "Nike Nike Air Max 270 Kadın Pembe Sneaker Ayakkabı HJ3222-60",
+   "u": "https://www.sportive.com.tr/nike-air-max-270-kadin-pembe-sneaker-ayakkabi-hj3222-600/",
+   "once": 7999.2,
+   "simdi": 6459.91
   },
   {
-   "s": "konyalisaat",
-   "n": "LONGINES La Grande Classique De Longines L42094976 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/la-grande-classique-de-longines-l42094976-kol-saat",
-   "once": 97000,
-   "simdi": 70500
+   "s": "sportive",
+   "n": "Nike Nike Phantom 6 Low Pro Fg Erkek Mavi Futbol Krampon HJ4",
+   "u": "https://www.sportive.com.tr/nike-phantom-6-low-pro-fg-erkek-mavi-futbol-krampon-hj4122-400-2/",
+   "once": 7999.2,
+   "simdi": 6687.91
   },
   {
-   "s": "konyalisaat",
-   "n": "RADO Rado Centrix Automatic Diamonds R30031742 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/rado-r30031742-kol-saati",
-   "once": 147200,
-   "simdi": 107000
+   "s": "sportive",
+   "n": "Hoka Hoka Mach X 3 Kadın Pembe Koşu Ayakkabısı 1168721-NNRS",
+   "u": "https://www.sportive.com.tr/hoka-mach-x-3-kadin-pembe-kosu-ayakkabisi-1168721-nnrs/",
+   "once": 8414.92,
+   "simdi": 7139.92
   },
   {
-   "s": "konyalisaat",
-   "n": "BERING Bering 10126-334 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/bering-10126-334-kol-saati",
-   "once": 7040,
-   "simdi": 5120
+   "s": "sportive",
+   "n": "Hoka Hoka Speedgoat 2 Ts Unisex Kahverengi Sneaker Ayakkabı ",
+   "u": "https://www.sportive.com.tr/hoka-speedgoat-2-ts-unisex-kahverengi-sneaker-ayakkabi-1171910-lst/",
+   "once": 7799,
+   "simdi": 6629.15
   },
   {
-   "s": "konyalisaat",
-   "n": "LONGINES Longines L27935727 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/longines-l23574706-kol-saati-13529",
-   "once": 237500,
-   "simdi": 173000
+   "s": "sportive",
+   "n": "adidas adidas Adizero Boston 13 Erkek Sarı Koşu Ayakkabısı J",
+   "u": "https://www.sportive.com.tr/adidas-adizero-boston-13-erkek-sari-kosu-ayakkabisi-jp9251/",
+   "once": 8159.9,
+   "simdi": 6935.92
   },
   {
-   "s": "konyalisaat",
-   "n": "LONGINES Longines Conquest L34305876 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/longines-conquest-l34305876-kol-saati",
-   "once": 214500,
-   "simdi": 156500
+   "s": "sportive",
+   "n": "Skechers Skechers Jumpsters 2.0 Çocuk Gri Sneaker Ayakkabı 3",
+   "u": "https://www.sportive.com.tr/skechers-jumpsters-2-0-cocuk-gri-sneaker-ayakkabi-303724l-smlt/",
+   "once": 3519.2,
+   "simdi": 2991.79
   },
   {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08276.370 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08276370-kol-saati",
-   "once": 4142.59,
-   "simdi": 3024
+   "s": "sportive",
+   "n": "Puma Puma Court Lally Kadın Beyaz Sneaker Ayakkabı 40036705",
+   "u": "https://www.sportive.com.tr/puma-court-lally-kadin-beyaz-sneaker-ayakkabi-40036702-1/",
+   "once": 2219.9,
+   "simdi": 1889.9
+  },
+  {
+   "s": "sportive",
+   "n": "Skechers Skechers Dynamite At Erkek Bej Sneaker Ayakkabı 237",
+   "u": "https://www.sportive.com.tr/skechers-dynamite-at-erkek-bej-sneaker-ayakkabi-237631-ntgy-2/",
+   "once": 5199.2,
+   "simdi": 4436.91
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Dri-Fit Adv Stride Erkek Mavi Koşu T-Shirt HV5203-",
+   "u": "https://www.sportive.com.tr/nike-dri-fit-adv-stride-erkek-mavi-kosu-t-shirt-hv5203-494/",
+   "once": 2399.2,
+   "simdi": 2069.91
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Structure Plus Erkek Mavi Koşu Ayakkabısı HQ3048-4",
+   "u": "https://www.sportive.com.tr/nike-structure-plus-erkek-mavi-kosu-ayakkabisi-hq3048-400/",
+   "once": 8799.2,
+   "simdi": 7599.91
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Court Borough Low Recraft (Gs) Unisex Kırmızı Snea",
+   "u": "https://www.sportive.com.tr/nike-court-borough-low-recraft-gs-unisex-kirmizi-sneaker-ayakkabi-dv5456-600-1/",
+   "once": 3039.2,
+   "simdi": 2640.91
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Sportswear Club Therma-Fit Puffer 650 Erkek Beyaz ",
+   "u": "https://www.sportive.com.tr/nike-sportswear-club-therma-fit-puffer-650-erkek-beyaz-gunluk-stil-mont-ib2975-100/",
+   "once": 9599.2,
+   "simdi": 8359.91
+  },
+  {
+   "s": "sportive",
+   "n": "Oakley Oakley Sutro Unisex Siyah Güneş Gözlüğü 0OO940695",
+   "u": "https://www.sportive.com.tr/oakley-sutro-unisex-siyah-gunes-gozlugu-0oo940608/",
+   "once": 8239.99,
+   "simdi": 7199.99
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Run Defy Kadın Beyaz Koşu Ayakkabısı HM9593-103",
+   "u": "https://www.sportive.com.tr/nike-run-defy-kadin-beyaz-kosu-ayakkabisi-hm9593-103/",
+   "once": 2799.2,
+   "simdi": 2456.42
+  },
+  {
+   "s": "sportive",
+   "n": "Puma Puma Court Ever Kadın Bej Sneaker Ayakkabı 40718607",
+   "u": "https://www.sportive.com.tr/puma-court-ever-kadin-bej-sneaker-ayakkabi-40718607/",
+   "once": 3739.9,
+   "simdi": 3299.25
+  },
+  {
+   "s": "sportive",
+   "n": "Asics Asics Gel-Nimbus 28 Kadın Siyah Koşu Ayakkabısı 1012B8",
+   "u": "https://www.sportive.com.tr/asics-gel-nimbus-28-kadin-siyah-kosu-ayakkabisi-1012b899-001/",
+   "once": 10199.15,
+   "simdi": 8999
+  },
+  {
+   "s": "sportive",
+   "n": "Skechers Skechers Track-Leshur Erkek Gri Sneaker Ayakkabı 23",
+   "u": "https://www.sportive.com.tr/skechers-track-leshur-erkek-gri-sneaker-ayakkabi-232758tk-ccor/",
+   "once": 4159.2,
+   "simdi": 3671.91
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Uplift Sc Erkek Siyah Sneaker Ayakkabı IB2765-002",
+   "u": "https://www.sportive.com.tr/nike-uplift-sc-erkek-gri-sneaker-ayakkabi-ib2765-001/",
+   "once": 2987.91,
+   "simdi": 2645.91
+  },
+  {
+   "s": "sportive",
+   "n": "Puma Puma Softride Exo Kadın Siyah Koşu Ayakkabısı 31172220",
+   "u": "https://www.sportive.com.tr/puma-softride-exo-unisex-siyah-kosu-ayakkabisi-31172201/",
+   "once": 3374.91,
+   "simdi": 2999.4
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike M Nsw Club Tee Erkek Gri Günlük Stil Tişört AR4997",
+   "u": "https://www.sportive.com.tr/nike-m-nsw-club-tee-erkek-gri-gunluk-stil-tisort-ar4997-064/",
+   "once": 1070.92,
+   "simdi": 951.92
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Sportswear Classic Kadın Beyaz Günlük Stil T-Shirt",
+   "u": "https://www.sportive.com.tr/nike-sportswear-classic-kadin-beyaz-gunluk-stil-t-shirt-ih7601-100/",
+   "once": 1679.2,
+   "simdi": 1495.92
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Dri-Fit Erkek Gri Günlük Stil Tişört AR6029-091",
+   "u": "https://www.sportive.com.tr/nike-dri-fit-erkek-antrenman-tisort-ar6029-010/",
+   "once": 1396.41,
+   "simdi": 1253.91
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Sportswear Club Erkek Sarı Günlük Stil Şort FN3307",
+   "u": "https://www.sportive.com.tr/nike-sportswear-club-erkek-sari-gunluk-stil-sort-fn3307-718/",
+   "once": 1589.42,
+   "simdi": 1427.92
+  },
+  {
+   "s": "sportive",
+   "n": "Puma Puma Galatasaray 2025/26 T7 Retro Erkek Mavi Futbol Cek",
+   "u": "https://www.sportive.com.tr/puma-galatasaray-2025-26-t7-retro-erkek-mavi-futbol-ceket-78820182-1/",
+   "once": 4899.99,
+   "simdi": 4409.99
+  },
+  {
+   "s": "sportive",
+   "n": "Puma Puma Pl Essentials Erkek Siyah Günlük Stil Polo Yaka T-",
+   "u": "https://www.sportive.com.tr/puma-pl-essentials-erkek-siyah-gunluk-stil-polo-yaka-t-shirt-63449601/",
+   "once": 2329.9,
+   "simdi": 2096.91
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Wmns Court Legacy Kadın Beyaz Sneaker Ayakkabı DH3",
+   "u": "https://www.sportive.com.tr/nike-wmns-court-legacy-kadin-beyaz-sneaker-ayakkabi-dh3161-101/",
+   "once": 3199.9,
+   "simdi": 2879.91
   }
  ],
  "feedDegisti": true
