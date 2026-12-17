@@ -13,7 +13,7 @@ const OUT = "/tmp/gorsel"; fs.mkdirSync(OUT, { recursive: true });
     const t0 = Date.now();
     const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + MODEL, {
       method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": "application/json" },
-      body: JSON.stringify({ prompt: x.prompt, steps: 8, seed: x.seed }) });
+      body: JSON.stringify({ prompt: x.prompt, steps: 8 }) });   // flux-1-schnell tohum (seed) almıyor
     const ct = r.headers.get("content-type") || "";
     if (/image\//.test(ct)) { fs.writeFileSync(path.join(OUT, x.k + ".jpg"), Buffer.from(await r.arrayBuffer())); ok++; console.log("OK " + x.k + " " + (Date.now() - t0) + " ms (ikili)"); continue; }
     const j = await r.json().catch(() => null);
