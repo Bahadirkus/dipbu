@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path");
 const { CF_TOKEN, CF_HESAP } = process.env, MODEL = process.env.MODEL || "@cf/black-forest-labs/flux-1-schnell";
 if (!CF_TOKEN || !CF_HESAP) { console.error("CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID yok"); process.exit(1); }
 const yalniz = new Set(String(process.env.YALNIZ || "").split(/\s+/).filter(Boolean));
-const L = JSON.parse(fs.readFileSync(path.join(__dirname, "kategori-istem.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.k));
+const L = JSON.parse(fs.readFileSync(path.join(__dirname, process.env.ISTEM || "kategori-istem.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.k));
 const OUT = "/tmp/gorsel"; fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   let ok = 0;

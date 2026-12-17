@@ -9,6 +9,10 @@ on:
         description: "Yalnızca bu kategoriler (boşlukla ayrılmış); boş = hepsi"
         required: false
         default: ""
+      istem:
+        description: "İstem dosyası (tools/gorsel/ altında)"
+        required: false
+        default: "kategori-istem.json"
       model:
         description: "Workers AI modeli"
         required: false
@@ -29,6 +33,7 @@ jobs:
           CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           YALNIZ: ${{ inputs.yalniz }}
           MODEL: ${{ inputs.model }}
+          ISTEM: ${{ inputs.istem }}
         run: node tools/gorsel/uret.js
       # Yapıt (artifact) indirme yolu bazı ortamlarda kapalı: görseller "kategori-gorsel" dalına tek commit olarak yazılır
       # (her çalıştırmada üzerine yazılır; ana dal şişmez). Önceki çalıştırmadaki görseller korunur, aynı adlı olan yenilenir.
