@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T18:46:20.035Z",
+ "at": "2026-12-17T19:16:08.889Z",
  "stores": [
   {
    "store": "colins",
@@ -84,7 +84,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3
+   "secs": 2
   },
   {
    "store": "hatemoglu",
@@ -135,7 +135,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6
+   "secs": 5
   },
   {
    "store": "ayakkabidunyasi",
@@ -254,7 +254,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "fitmoda",
@@ -322,7 +322,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "kutahyaporselen",
