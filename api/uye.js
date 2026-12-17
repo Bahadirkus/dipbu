@@ -1,0 +1,153 @@
+/* Dipbu üyeliği: Google ya da Apple ile giriş, favori ve kombinlerin cihazlar arasında eşitlenmesi.
+
+   Şifre yok: kimliği Google ya da Apple doğrular. Uygulama ya da site sağlayıcının verdiği kimlik belgesini (ID token)
+   buraya gönderir; imza sağlayıcının yayımladığı açık anahtarlarla denetlenir, alıcı (aud) Dipbu'nun istemci kimliği,
+   veren (iss) Google ya da Apple, süresi geçmemiş olmalı. Geçerliyse Dipbu kendi oturum anahtarını verir (180 gün).
+
+   Her üyenin verisi kendi Durable Object'inde durur (SQLite): profil (sağlayıcı, e-posta, ad) ve eşitlenen veri
+   (favori ürünler, favori mağazalar, kaydedilen kampanyalar, kombinler, beden profilleri). Hesap silinince hepsi silinir.
+
+   Uç noktalar (hepsi JSON):
+     POST /uye/giris  { saglayici: "google" | "apple", token, ad? }  → { oturum, uye }
+     GET  /uye/veri   (Authorization: Bearer <oturum>)            → { veri, surum, uye }
+     PUT  /uye/veri   { veri, taban }                              → { surum }  ya da 409 { veri, surum } (başka cihaz yazmış)
+     POST /uye/sil                                                 → { ok: true }  (hesap ve bütün veri silinir) */
+import { DurableObject } from "cloudflare:workers";
+
+const GUN = 864e5, OTURUM_SURE = 180 * GUN, EN_BUYUK_VERI = 512 * 1024;
+const SAGLAYICI = {
+  google: { jwks: "https://www.googleapis.com/oauth2/v3/certs", iss: ["accounts.google.com", "https://accounts.google.com"], aud: env => liste(env.GOOGLE_AUD) },
+  apple: { jwks: "https://appleid.apple.com/auth/keys", iss: ["https://appleid.apple.com"], aud: env => liste(env.APPLE_AUD) }
+};
+const liste = v => String(v || "").split(",").map(s => s.trim()).filter(Boolean);
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64uCoz = s => { const t = atob(String(s).replace(/-/g, "+").replace(/_/g, "/")); const a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+const metin = a => new TextDecoder().decode(a);
+
+// Sağlayıcının açık anahtarları: isolate içinde önbellekte (Google ve Apple anahtarları günler içinde döner)
+const ANAHTARLAR = {};
+async function anahtarBul(s, kid) {
+  const S = SAGLAYICI[s], o = ANAHTARLAR[s];
+  if (!o || Date.now() - o.at > 6 * 3600e3 || !o.keys.some(k => k.kid === kid)) {
+    const r = await fetch(S.jwks, { cf: { cacheTtl: 3600 } });
+    if (!r.ok) throw new Error("anahtar " + r.status);
+    ANAHTARLAR[s] = { at: Date.now(), keys: ((await r.json()).keys || []) };
+  }
+  return ANAHTARLAR[s].keys.find(k => k.kid === kid) || null;
+}
+// Kimlik belgesini (JWT, RS256) denetler; geçerliyse içeriğini döndürür
+async function belgeDenetle(env, s, token) {
+  const S = SAGLAYICI[s]; if (!S) return null;
+  const aud = S.aud(env); if (!aud.length) { const e = new Error("yapılandırılmadı"); e.kod = 503; throw e; }
+  const p = String(token || "").split("."); if (p.length !== 3) return null;
+  let bas, ic; try { bas = JSON.parse(metin(b64uCoz(p[0]))); ic = JSON.parse(metin(b64uCoz(p[1]))); } catch (e) { return null; }
+  if (bas.alg !== "RS256" || !bas.kid) return null;
+  const jwk = await anahtarBul(s, bas.kid); if (!jwk) return null;
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const dogru = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64uCoz(p[2]), new TextEncoder().encode(p[0] + "." + p[1]));
+  if (!dogru) return null;
+  const simdi = Date.now() / 1000, auds = Array.isArray(ic.aud) ? ic.aud : [ic.aud];
+  if (!S.iss.includes(ic.iss) || !auds.some(a => aud.includes(a)) || !(ic.exp > simdi - 60) || (ic.iat && ic.iat > simdi + 300) || !ic.sub) return null;
+  return ic;
+}
+
+// Oturum anahtarı: HMAC-SHA256 ile imzalı { k: üye anahtarı, t: sürüm, e: bitiş }. İmza anahtarı "ayar" nesnesinde bir kez üretilir.
+let IMZA = null;
+async function imzaAnahtari(env) {
+  if (IMZA) return IMZA;
+  const ham = await env.UYE.get(env.UYE.idFromName("__ayar__")).anahtar();
+  IMZA = await crypto.subtle.importKey("raw", b64uCoz(ham), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+  return IMZA;
+}
+async function oturumYaz(env, k, t) {
+  const yuk = b64u(new TextEncoder().encode(JSON.stringify({ k, t, e: Date.now() + OTURUM_SURE })));
+  return yuk + "." + b64u(await crypto.subtle.sign("HMAC", await imzaAnahtari(env), new TextEncoder().encode(yuk)));
+}
+async function oturumOku(env, req) {
+  const m = /^Bearer ([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
+  let dogru = false; try { dogru = await crypto.subtle.verify("HMAC", await imzaAnahtari(env), b64uCoz(m[2]), new TextEncoder().encode(m[1])); } catch (e) {}
+  if (!dogru) return null;
+  let o; try { o = JSON.parse(metin(b64uCoz(m[1]))); } catch (e) { return null; }
+  return o && o.k && o.e > Date.now() ? o : null;
+}
+
+/* Eşitlenen veri: yalnızca bilinen alanlar, makul boyutlarda. Sunucu içeriğe bakmaz; yalnızca biçimi ve boyutu denetler. */
+const ALAN = { like: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20 };
+function veriTemizle(v) {
+  const o = {};
+  for (const [k, n] of Object.entries(ALAN)) if (Array.isArray(v && v[k])) o[k] = v[k].slice(0, n);
+  return o;
+}
+
+export class Uye extends DurableObject {
+  // "__ayar__" nesnesi: oturum imza anahtarı (bir kez üretilir, sonra hep aynı)
+  async anahtar() {
+    let a = await this.ctx.storage.get("imza");
+    if (!a) { a = b64u(crypto.getRandomValues(new Uint8Array(32))); await this.ctx.storage.put("imza", a); }
+    return a;
+  }
+  async kayit(p) {
+    const eski = (await this.ctx.storage.get("profil")) || null, simdi = Date.now();
+    const profil = { saglayici: p.saglayici, eposta: p.eposta || (eski && eski.eposta) || "", ad: p.ad || (eski && eski.ad) || "", olusturma: eski ? eski.olusturma : simdi, son: simdi, t: eski ? eski.t || 1 : 1 };
+    await this.ctx.storage.put("profil", profil);
+    return { ad: profil.ad, eposta: profil.eposta, saglayici: profil.saglayici, t: profil.t, yeni: !eski };
+  }
+  async oku(t) {
+    const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return null;
+    return { veri: (await this.ctx.storage.get("veri")) || {}, surum: (await this.ctx.storage.get("surum")) || 0, uye: { ad: profil.ad, eposta: profil.eposta, saglayici: profil.saglayici } };
+  }
+  async yaz(t, veri, taban) {
+    const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return { yok: true };
+    const surum = (await this.ctx.storage.get("surum")) || 0;
+    if (taban !== surum) return { cakisma: true, veri: (await this.ctx.storage.get("veri")) || {}, surum };
+    await this.ctx.storage.put({ veri, surum: surum + 1 });
+    return { surum: surum + 1 };
+  }
+  async sil(t) {
+    const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return false;
+    await this.ctx.storage.deleteAll();
+    return true;
+  }
+}
+
+const anahtarOf = (s, sub) => s + ":" + sub;
+export async function uyeIstek(req, env, url, cevap, izinli) {
+  if (!env.UYE) return cevap({ hata: "Üyelik şu an kapalı." }, 503, izinli);
+  const yol = url.pathname;
+  try {
+    if (yol === "/uye/giris" && req.method === "POST") {
+      let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
+      const s = g && g.saglayici; if (!SAGLAYICI[s] || !g.token || String(g.token).length > 8000) return cevap({ hata: "Geçersiz istek." }, 400, izinli);
+      let ic; try { ic = await belgeDenetle(env, s, g.token); } catch (e) { return cevap({ hata: e.kod === 503 ? "Bu giriş yolu henüz açık değil." : "Giriş doğrulanamadı. Biraz sonra yeniden dene." }, e.kod || 502, izinli); }
+      if (!ic) return cevap({ hata: "Giriş doğrulanamadı. Yeniden dene." }, 401, izinli);
+      // Ad: Google belgesinde yazar; Apple adı yalnızca ilk girişte uygulamaya verir, uygulama onu da gönderir
+      const ad = String(ic.name || [ic.given_name, ic.family_name].filter(Boolean).join(" ") || g.ad || "").trim().slice(0, 60);
+      const eposta = ic.email && (ic.email_verified === undefined || ic.email_verified === true || ic.email_verified === "true") ? String(ic.email).slice(0, 120) : "";
+      const k = anahtarOf(s, ic.sub), u = await env.UYE.get(env.UYE.idFromName(k)).kayit({ saglayici: s, eposta, ad });
+      return cevap({ oturum: await oturumYaz(env, k, u.t), uye: { ad: u.ad, eposta: u.eposta, saglayici: u.saglayici }, yeni: u.yeni }, 200, izinli);
+    }
+    const o = await oturumOku(env, req);
+    if (!o) return cevap({ hata: "Oturum geçersiz. Yeniden giriş yap.", oturum: false }, 401, izinli);
+    const stub = env.UYE.get(env.UYE.idFromName(o.k));
+    if (yol === "/uye/veri" && req.method === "GET") {
+      const r = await stub.oku(o.t); if (!r) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
+      return cevap(r, 200, izinli);
+    }
+    if (yol === "/uye/veri" && req.method === "PUT") {
+      if (+(req.headers.get("content-length") || 0) > EN_BUYUK_VERI) return cevap({ hata: "Veri çok büyük." }, 413, izinli);
+      const ham = await req.text(); if (ham.length > EN_BUYUK_VERI) return cevap({ hata: "Veri çok büyük." }, 413, izinli);
+      let g; try { g = JSON.parse(ham); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
+      const r = await stub.yaz(o.t, veriTemizle(g && g.veri), +(g && g.taban) || 0);
+      if (r.yok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
+      if (r.cakisma) return cevap({ cakisma: true, veri: r.veri, surum: r.surum }, 409, izinli);
+      return cevap({ surum: r.surum }, 200, izinli);
+    }
+    if (yol === "/uye/sil" && req.method === "POST") {
+      const ok = await stub.sil(o.t); if (!ok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
+      return cevap({ ok: true }, 200, izinli);
+    }
+    return cevap({ hata: "yok" }, 404, izinli);
+  } catch (e) {
+    return cevap({ hata: "Şu an bağlanılamadı. Biraz sonra yeniden dene.", ayrinti: String((e && e.message) || e).slice(0, 160) }, 500, izinli);
+  }
+}

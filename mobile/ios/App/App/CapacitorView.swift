@@ -2,6 +2,9 @@ import SwiftUI
 import UIKit
 import WebKit
 import Capacitor
+import AuthenticationServices
+import CryptoKit
+import Security
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -15,6 +18,7 @@ public struct CapacitorView: UIViewControllerRepresentable {
 class DipbuBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(StoreCartPlugin())
+        bridge?.registerPluginInstance(DipbuGirisPlugin())
         // Uygulamanın kendi ekranında iki parmakla yakınlaştırma ve kenardan taşma yok.
         webView?.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView?.scrollView.bouncesZoom = false
@@ -414,5 +418,145 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         a.addAction(UIAlertAction(title: "Vazgeç", style: .cancel) { _ in completionHandler(false) })
         a.addAction(UIAlertAction(title: "Tamam", style: .default) { _ in completionHandler(true) })
         present(a, animated: true)
+    }
+}
+
+// MARK: - Üyelik girişi (Apple ve Google)
+// Apple: sistemin "Apple ile giriş" ekranı (ASAuthorizationController). Google: OAuth 2.0 + PKCE, sistemin güvenli
+// tarayıcı penceresinde (ASWebAuthenticationSession); Google gömülü web görünümünde girişe izin vermez.
+// İkisi de yalnızca sağlayıcının kimlik belgesini (ID token) döndürür; doğrulamayı Dipbu sunucusu yapar. Şifre görülmez.
+
+@objc(DipbuGirisPlugin)
+public class DipbuGirisPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControllerDelegate,
+                               ASAuthorizationControllerPresentationContextProviding, ASWebAuthenticationPresentationContextProviding {
+    public let identifier = "DipbuGirisPlugin"
+    public let jsName = "DipbuGiris"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "apple", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "google", returnType: CAPPluginReturnPromise)
+    ]
+
+    private var appleCall: CAPPluginCall?
+    private var webSession: ASWebAuthenticationSession?
+
+    @objc func apple(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if self.appleCall != nil { call.reject("Giriş zaten açık"); return }
+            self.appleCall = call
+            let request = ASAuthorizationAppleIDProvider().createRequest()
+            request.requestedScopes = [.fullName, .email]
+            let controller = ASAuthorizationController(authorizationRequests: [request])
+            controller.delegate = self
+            controller.presentationContextProvider = self
+            controller.performRequests()
+        }
+    }
+
+    public func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        guard let call = appleCall else { return }
+        appleCall = nil
+        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let data = credential.identityToken, let token = String(data: data, encoding: .utf8) else {
+            call.reject("Apple kimliği alınamadı")
+            return
+        }
+        // Apple adı ve e-postayı yalnızca ilk girişte verir
+        call.resolve([
+            "identityToken": token,
+            "user": credential.user,
+            "givenName": credential.fullName?.givenName ?? "",
+            "familyName": credential.fullName?.familyName ?? "",
+            "email": credential.email ?? ""
+        ])
+    }
+
+    public func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        guard let call = appleCall else { return }
+        appleCall = nil
+        if let e = error as? ASAuthorizationError, e.code == .canceled { call.reject("iptal", "cancel"); return }
+        call.reject(error.localizedDescription)
+    }
+
+    public func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        return bridge?.viewController?.view.window ?? ASPresentationAnchor()
+    }
+
+    public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        return bridge?.viewController?.view.window ?? ASPresentationAnchor()
+    }
+
+    @objc func google(_ call: CAPPluginCall) {
+        guard let clientId = call.getString("clientId"), clientId.hasSuffix(".apps.googleusercontent.com") else {
+            call.reject("Google istemci kimliği yok")
+            return
+        }
+        // iOS istemcisinin dönüş adresi: ters çevrilmiş istemci kimliği (com.googleusercontent.apps.…:/oauth2redirect)
+        let scheme = "com.googleusercontent.apps." + clientId.replacingOccurrences(of: ".apps.googleusercontent.com", with: "")
+        let redirect = scheme + ":/oauth2redirect"
+        let verifier = Self.randomString(48)
+        let challenge = Self.base64url(Data(SHA256.hash(data: Data(verifier.utf8))))
+        let state = Self.randomString(16)
+        var comps = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
+        comps.queryItems = [
+            URLQueryItem(name: "client_id", value: clientId),
+            URLQueryItem(name: "redirect_uri", value: redirect),
+            URLQueryItem(name: "response_type", value: "code"),
+            URLQueryItem(name: "scope", value: "openid email profile"),
+            URLQueryItem(name: "code_challenge", value: challenge),
+            URLQueryItem(name: "code_challenge_method", value: "S256"),
+            URLQueryItem(name: "state", value: state),
+            URLQueryItem(name: "prompt", value: "select_account")
+        ]
+        guard let authURL = comps.url else { call.reject("Google girişi açılamadı"); return }
+        DispatchQueue.main.async {
+            if self.webSession != nil { call.reject("Giriş zaten açık"); return }
+            let session = ASWebAuthenticationSession(url: authURL, callbackURLScheme: scheme) { [weak self] url, error in
+                self?.webSession = nil
+                if let e = error as? ASWebAuthenticationSessionError, e.code == .canceledLogin { call.reject("iptal", "cancel"); return }
+                guard let url = url,
+                      let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+                      items.first(where: { $0.name == "state" })?.value == state,
+                      let code = items.first(where: { $0.name == "code" })?.value else {
+                    call.reject(error?.localizedDescription ?? "Google girişi tamamlanmadı")
+                    return
+                }
+                // Kod, Google'ın kendi sunucusunda kimlik belgesine çevrilir (PKCE; uygulamada gizli anahtar yok)
+                var request = URLRequest(url: URL(string: "https://oauth2.googleapis.com/token")!)
+                request.httpMethod = "POST"
+                request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+                let form = ["client_id": clientId, "code": code, "code_verifier": verifier, "grant_type": "authorization_code", "redirect_uri": redirect]
+                request.httpBody = form.map { "\($0.key)=\(Self.formEncode($0.value))" }.joined(separator: "&").data(using: .utf8)
+                URLSession.shared.dataTask(with: request) { data, _, err in
+                    guard let data = data,
+                          let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                          let idToken = json["id_token"] as? String else {
+                        call.reject(err?.localizedDescription ?? "Google kimliği alınamadı")
+                        return
+                    }
+                    call.resolve(["idToken": idToken])
+                }.resume()
+            }
+            session.presentationContextProvider = self
+            session.prefersEphemeralWebBrowserSession = false
+            self.webSession = session
+            if !session.start() { self.webSession = nil; call.reject("Google girişi açılamadı") }
+        }
+    }
+
+    static func randomString(_ count: Int) -> String {
+        var bytes = [UInt8](repeating: 0, count: count)
+        _ = SecRandomCopyBytes(kSecRandomDefault, count, &bytes)
+        return base64url(Data(bytes))
+    }
+
+    static func base64url(_ data: Data) -> String {
+        return data.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+
+    static func formEncode(_ value: String) -> String {
+        return value.addingPercentEncoding(withAllowedCharacters: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? value
     }
 }

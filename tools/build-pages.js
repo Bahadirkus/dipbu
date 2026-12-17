@@ -235,6 +235,21 @@ pages.slice(1).forEach(p => {
 fs.writeFileSync(path.join(ROOT, "404.html"), pageHtml({ url: "/", title: "Sayfa bulunamadı", index: false, desc: HOME_D,
   body: "<h1>Sayfa bulunamadı</h1><p>Aradığın sayfa kaldırılmış ya da kampanya bitmiş olabilir.</p>" + NAV }, true));
 
+// 2b) Mağazaya yönlendirme sayfası (dipbu.app/git?u=…): sitedeki mağaza bağlantıları uzun ortaklık bağlantısını göstermez,
+// buradan geçer. Yalnızca mağazaların ve ortaklık ağının alan adlarına yönlendirir (assets/app.js içindeki DIS_ALAN ile aynı liste).
+const DIS_ALAN = (() => { const a = new Set(["reklm.com"]); Object.values(BRANDS).forEach(b => [b.url, b.aff, b.sale].forEach(u => { try { if (u) a.add(new URL(u).hostname.replace(/^www\./, "")); } catch (e) {} })); return [...a].sort(); })();
+fs.writeFileSync(path.join(ROOT, "git.html"), '<!DOCTYPE html>\n<html lang="tr">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+  '<meta name="robots" content="noindex,nofollow">\n<title>Mağazaya gidiliyor · Dipbu</title>\n<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">\n' +
+  '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;background:#fff}p{margin:0;padding:24px;text-align:center}a{color:inherit}</style>\n</head>\n<body>\n' +
+  '<p id="m">Mağazaya gidiliyor…</p>\n<noscript><p>Mağazaya gitmek için JavaScript gerekiyor. <a href="/">Dipbu\'ya dön</a></p></noscript>\n<script>\n(function () {\n' +
+  "  var A = " + JSON.stringify(DIS_ALAN) + ";\n" +
+  '  var q = new URLSearchParams(location.search).get("u") || "", u = "", ok = false;\n' +
+  '  try { u = decodeURIComponent(escape(atob(q.replace(/-/g, "+").replace(/_/g, "/")))); } catch (e) {}\n' +
+  '  try { var h = new URL(u); ok = h.protocol === "https:" && A.some(function (d) { return h.hostname === d || h.hostname.slice(-d.length - 1) === "." + d; }); } catch (e) {}\n' +
+  '  if (ok) location.replace(u);\n' +
+  '  else document.getElementById("m").innerHTML = "Bu bağlantı açılamadı. <a href=\\"/\\">Dipbu\'ya dön</a>";\n' +
+  "})();\n</script>\n</body>\n</html>\n");
+
 // 3) Site haritası: yalnızca arama motoruna açık sayfalar
 const lastmod = W.DATA_UPDATED || today;
 const urls = pages.filter(p => p.index).map(p => "  <url><loc>" + ORIGIN + p.url + "</loc><lastmod>" + lastmod + "</lastmod><changefreq>daily</changefreq><priority>" + (p.prio || "0.5") + "</priority></url>");

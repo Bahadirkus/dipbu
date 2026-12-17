@@ -698,8 +698,8 @@ body.sheet-open{overflow:hidden}
 .it-barp small{font-size:12px;font-weight:600;color:var(--muted)}
 .it-barp b{font-family:var(--display);font-size:21px;font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
 .it-bar .btn{padding:0 16px;font-size:15px}
-.it-bar .it-sep{flex:0 0 auto}
-.it-bar .it-git{flex:1 1 auto;min-width:0}
+.it-bar .it-git{flex:0 0 auto}
+.it-bar .it-sep{flex:1 1 auto;min-width:0}
 .it-szyok{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--ink-2)}
 /* Dar ekranda fiyat çubukta gösterilmez (sayfanın başında yazıyor); iki düğme sığsın diye */
 @media (max-width:419px){
@@ -1367,3 +1367,23 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .kk-bilgi p{margin:4px 0 10px;font-size:12.5px;color:var(--muted);line-height:1.35}
 .kk-dug{display:flex;gap:8px;flex-wrap:wrap}
 .kk-dug .btn{min-height:38px;padding:0 14px;font-size:13.5px}
+/* Kombin kartında önerilen parça: fotoğrafta o parçanın hizasında (üst giyim göğüs, alt giyim bel altı, ayakkabı ayak hizası) */
+.ks-ne{top:50%;bottom:auto;left:8px;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 16px);padding:6px 11px 6px 8px;border-radius:999px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.ks-ne i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(208,16,58,.18)}
+.pimg.gal .ks-ne{bottom:auto}
+.ks-ust b{font-size:13.5px}
+/* Üyelik: Google ve Apple ile giriş (Apple düğmesi Apple'ın kurallarına göre siyah, Google'ınki beyaz çerçeveli) */
+.uye-giris{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 16px;max-width:420px}
+.uye-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 18px;border-radius:999px;font:600 16px/1 var(--body,inherit);cursor:pointer}
+.uye-btn svg{width:18px;height:18px;flex:none}
+.uye-apple{background:#000;color:#fff;border:1px solid #000}
+.uye-google{background:#fff;color:#1f1f1f;border:1px solid #747775}
+.uye-gis{min-height:44px;display:flex;justify-content:center}
+.uye-ben{display:flex;flex-direction:column;gap:12px;padding:16px}
+.uye-ad{display:flex;flex-direction:column;gap:2px}
+.uye-ad b{font-size:17px}
+.uye-ad small{color:var(--muted);font-size:13px}
+.uye-sil{margin-top:8px}
+.uye-serit{display:flex;align-items:center;gap:10px;margin:4px 16px 10px;padding:12px 14px;border-radius:14px;background:var(--fog,#f4f4f2);color:var(--ink);font-size:14px;font-weight:600;line-height:1.35}
+.uye-serit span{flex:1}
+.uye-serit svg{width:18px;height:18px;flex:none}

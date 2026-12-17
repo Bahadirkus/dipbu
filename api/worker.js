@@ -13,6 +13,8 @@ const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında de
    Mistral Small 3.1 2,6-5,7 sn; Llama 4 Scout 10-29 sn, plan kalitesi benzer. */
 const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
+import { Uye, uyeIstek } from "./uye.js";
+export { Uye };
 const IZINLI_KOKEN = /^(https:\/\/(www\.)?dipbu\.app|capacitor:\/\/localhost|ionic:\/\/localhost|https?:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const EN_BUYUK = 1600000;   // gövde sınırı (uygulama fotoğrafı 640 piksele küçültüp ~60 KB gönderir)
 
@@ -107,11 +109,17 @@ const AS_SOZLUK = "Dipbu kataloğunda ürün adlarında geçen türler (tarifte 
   "pantolon: kumaş pantolon, jean, chino pantolon, kargo pantolon, eşofman altı, tayt, şort. ceket: blazer ceket, deri ceket, kot ceket, bomber ceket, yelek.\n" +
   "elbise: midi elbise, maxi elbise, mini elbise, saten elbise, abiye elbise, gömlek elbise, etek. üst: gömlek, keten gömlek, bluz, tişört, polo tişört, kazak, hırka, sweatshirt, hoodie.\n" +
   "mont: mont, şişme mont, kaban, trençkot, parka. takı: kol saati, kolye, küpe, bileklik, yüzük. aksesuar: kemer, şapka, bere, atkı, şal, güneş gözlüğü, kravat.\n" +
-  "Cinsiyet kadın ya da erkekse çocuk ürünü önerme; çocuksa çocuk ürünleri seç.";
+  "Cinsiyet kadın ya da erkekse çocuk ürünü önerme; çocuksa çocuk ürünleri seç.\n" +
+  "Her parça ortamla aynı stilde olmalı. resmi: takım elbise, blazer ceket, klasik gömlek, bluz, kumaş pantolon, elbise, klasik ayakkabı, loafer, topuklu, el ya da omuz çantası, kemer, kravat; " +
+  "resmi kombinde tişört, sweatshirt, kapüşonlu, eşofman, jean, şort, sneaker, spor ayakkabı, sırt ya da bel çantası, şapka olmaz. sik: gömlek, bluz, triko, chino ya da kumaş pantolon, elbise, loafer, babet, bot; eşofman ve spor ayakkabı olmaz. " +
+  "spor: spor tişört, eşofman altı, tayt, spor şort, eşofman takımı, koşu ya da spor ayakkabı, spor çantası; spor kombinde gömlek, blazer, kumaş pantolon, jean, elbise, topuklu, loafer, el çantası, kemer olmaz. " +
+  "gunluk: tişört, gömlek, sweatshirt, kazak, jean, chino, sneaker, bot, omuz ya da sırt çantası. Kış, sonbahar ya da soğuk havada dışarıda giyilecek kombine mont ya da kaban ekle; yazın keten, şort, sandalet uygun.";
 const AS_ISTEM = "Sen Dipbu'nun alışveriş asistanısın. Dipbu, Türkiye'deki moda ve ev mağazalarının ürünlerini tek yerde listeler; ürünü mağaza satar. " +
   "Görevin kullanıcının isteğini Dipbu katalogunda aranacak parçalara çevirmek. Ürün, marka, fiyat, stok ya da indirim uydurma; yalnızca neyin aranacağını planla.\n" +
   "Alanlar:\n" +
   "- niyet: kombin (birden çok parçalık öneri: kombin, ne giysem, bir etkinlik ya da yer için giyim, hediye fikirleri), urun (tek bir ürün türü arıyor: siyah kadın bot, nevresim takımı), diger (alışverişle ilgisiz).\n" +
+  "- ortam: kombinin stili. resmi (iş görüşmesi, toplantı, mezuniyet, düğün, nişan, kına, nikah, gala, cenaze), sik (akşam yemeği, randevu, doğum günü, tiyatro, ofis günlüğü), " +
+  "gunluk (hafta sonu, okul, gezi, alışveriş, tatil, plaj, seyahat), spor (spor salonu, koşu, yoga, pilates, futbol, yürüyüş, doğa, kamp, kayak); kombin değilse yok.\n" +
   "- cinsiyet: kadin, erkek, cocuk; metinde ya da bilinenlerde yoksa belirsiz. Tahmin etme.\n" +
   "- butce: TL cinsinden üst sınır (kombinde toplam, üründe adet başı); yoksa 0.\n" +
   "- baslik: 2-5 kelimelik Türkçe başlık (ör. \"Sade mezuniyet kombini\", \"Babana hediye fikirleri\", \"Siyah kadın bot\").\n" +
@@ -134,6 +142,7 @@ const AS_SEMA = {
   type: "object",
   properties: {
     niyet: { type: "string", enum: ["kombin", "urun", "diger"] },
+    ortam: { type: "string", enum: ["resmi", "sik", "gunluk", "spor", "yok"] },
     cinsiyet: { type: "string", enum: CINS },
     butce: { type: "integer", minimum: 0 },
     parcalar: { type: "array", maxItems: 6, items: { type: "object", properties: {
@@ -144,7 +153,7 @@ const AS_SEMA = {
     cevap: { type: "string" },
     oneriler: { type: "array", maxItems: 4, items: { type: "string" } }
   },
-  required: ["niyet", "cinsiyet", "butce", "parcalar", "baslik", "arama", "cevap", "oneriler"]
+  required: ["niyet", "ortam", "cinsiyet", "butce", "parcalar", "baslik", "arama", "cevap", "oneriler"]
 };
 function asTemizle(j) {
   const niyet = ["kombin", "urun", "diger"].includes(j && j.niyet) ? j.niyet : "diger";
@@ -152,7 +161,7 @@ function asTemizle(j) {
     .map(p => ({ kategori: p.k, renk: RENK.includes(p.r) ? p.r : "", arama: kisa(p.a, 60), ana: p.z !== false }))
     .filter((p, i, l) => p.arama && l.findIndex(q => q.kategori === p.kategori && q.arama.toLocaleLowerCase("tr") === p.arama.toLocaleLowerCase("tr")) === i).slice(0, 6);
   const ilk = s2 => s2 ? s2.charAt(0).toLocaleUpperCase("tr") + s2.slice(1) : s2;
-  return { niyet, cinsiyet: CINS.includes(j && j.cinsiyet) ? j.cinsiyet : "belirsiz", butce: Math.max(0, Math.round(+(j && j.butce) || 0)),
+  return { niyet, ortam: ["resmi", "sik", "gunluk", "spor"].includes(j && j.ortam) ? j.ortam : "", cinsiyet: CINS.includes(j && j.cinsiyet) ? j.cinsiyet : "belirsiz", butce: Math.max(0, Math.round(+(j && j.butce) || 0)),
     baslik: ilk(kisa(j && j.baslik, 60)), parcalar, arama: kisa(j && j.arama, 80), cevap: kisa(j && j.cevap, 400),
     oneriler: (Array.isArray(j && j.oneriler) ? j.oneriler : []).map(o => ilk(kisa(o, 40))).filter(Boolean).slice(0, 4) };
 }
@@ -161,7 +170,8 @@ async function asistanSor(env, g) {
   if (Array.isArray(g.gecmis)) g.gecmis.slice(-6).forEach(m => { const t = kisa(m && m.metin, 300); if (t) satir.push((m.rol === "asistan" ? "Asistan: " : "Kullanıcı: ") + t); });
   const kombin = Array.isArray(g.kombin) ? g.kombin.slice(0, 8).map(p => "- " + kisa(p.arama, 60) + " (" + kisa(p.kategori, 12) + ", " + kisa(p.renk, 10) + ")").join("\n") : "";
   const icerik = (satir.length ? "Önceki konuşma:\n" + satir.join("\n") + "\n\n" : "") +
-    "Bilinenler: cinsiyet " + (CINS.includes(bil.cinsiyet) ? bil.cinsiyet : "belirsiz") + ", bütçe " + (+bil.butce > 0 ? Math.round(+bil.butce) + " TL" : "yok") + "\n" +
+    "Bilinenler: cinsiyet " + (CINS.includes(bil.cinsiyet) ? bil.cinsiyet : "belirsiz") + (bil.cinsiyet === "cocuk" && (bil.cocuk === "kiz" || bil.cocuk === "erkek") ? " (" + (bil.cocuk === "kiz" ? "kız" : "erkek") + " çocuk)" : "") + ", bütçe " + (+bil.butce > 0 ? Math.round(+bil.butce) + " TL" : "yok") +
+      (/^(kis|ilkbahar|yaz|sonbahar)$/.test(bil.mevsim || "") ? ", mevsim " + { kis: "kış", ilkbahar: "ilkbahar", yaz: "yaz", sonbahar: "sonbahar" }[bil.mevsim] + " (Türkiye)" : "") + "\n" +
     (kombin ? "Mevcut kombin:\n" + kombin + "\n" : "") + "Kullanıcının yeni mesajı: " + kisa(g.metin, 500);
   const r = await env.AI.run(metinModeli(env), { messages: [{ role: "system", content: AS_ISTEM }, { role: "user", content: icerik }], max_tokens: 700, temperature: 0.3,
     response_format: { type: "json_schema", json_schema: AS_SEMA } });
@@ -175,8 +185,9 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), koken = req.headers.get("origin") || "", izinli = IZINLI_KOKEN.test(koken) ? koken : "";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: izinli ? {
-      "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "Origin" } : {} });
-    if (url.pathname === "/saglik") return cevap({ ok: true, model: modelAdi(env), metin: metinModeli(env) }, 200, izinli);
+      "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "86400", vary: "Origin" } : {} });
+    if (url.pathname === "/saglik") return cevap({ ok: true, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE } }, 200, izinli);
+    if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli); }
     if ((url.pathname !== "/kombin" && url.pathname !== "/asistan") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
     // Kötüye kullanım sınırı: aynı adresten dakikada 8 fotoğraf (bağlama yoksa sınır atlanır)

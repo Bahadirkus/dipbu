@@ -12,3 +12,18 @@ binding = "AI"
 name = "RL"
 namespace_id = "1001"
 simple = { limit = 8, period = 60 }
+
+# Üyelik: her üyenin verisi kendi Durable Object'inde (SQLite). Google ve Apple istemci kimlikleri (aud) açık bilgidir.
+[[durable_objects.bindings]]
+name = "UYE"
+class_name = "Uye"
+
+[[migrations]]
+tag = "uye-v1"
+new_sqlite_classes = ["Uye"]
+
+[vars]
+# Google OAuth istemci kimlikleri (web ve iOS, virgülle). Boşsa Google ile giriş kapalıdır.
+GOOGLE_AUD = ""
+# Apple: uygulamanın paket kimliği (iOS) ve web için Services ID
+APPLE_AUD = "app.dipbu,app.dipbu.web"
