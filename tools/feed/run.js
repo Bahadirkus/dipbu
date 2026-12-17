@@ -18,6 +18,19 @@ const CAP_KATALOG = +(process.env.CAP_KATALOG || 0), CAP_KATALOG_CAT = +(process
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };
 require(path.join(ROOT, "tools", "collect.js"));
 const catOf = global.window.__dipbuCat, haric = global.window.__dipbuHaric;
+const { evKat, evOlcu } = require("./ev.js");   // Dipbu Home: ev ürünlerinin kategorisi ve ölçüsü
+const kucukTR = s => String(s || "").toLocaleLowerCase("tr-TR");
+/* Marka adı (stores.json): "markaAd" feed'deki yazımı sitedeki yazıma çevirir ("TAÇ" → "Taç", "LumberJack" → "Lumberjack");
+   "" verilen değer marka değildir ("LISANSLI", "OUTLET"). Marka boşsa ve "markaOnek" varsa ürün adının başındaki
+   bilinen marka alınır ("Taç Lisanslı Disney…" → Taç, "English Home Novella…" → English Home); yoksa boş kalır
+   (site mağazanın adını gösterir, marka uydurulmaz). */
+function markaCoz(cfg, ham, baslik) {
+  let b = String(ham || "").trim();
+  const M = cfg.markaAd || {}, k = Object.keys(M).find(x => kucukTR(x) === kucukTR(b));
+  if (k !== undefined) b = M[k];
+  if (!b && cfg.markaOnek) { const t = kucukTR(baslik); b = cfg.markaOnek.find(o => t.startsWith(kucukTR(o) + " ")) || ""; }
+  return b;
+}
 /* Mağazanın feed'deki beden kodu → mağazanın kendi sitesinde yazan beden adı (stores.json "beden").
    Koton feed'i bedeni kodla veriyor: "910" sitede "9/10 Yaş", "128" "12/18 Ay" (128 cm değil), "3032" bel 30 boy 32.
    Eşlemeler 17 Aralık 2026'da Koton'un ürün sayfalarındaki beden listesiyle tek tek karşılaştırıldı.
@@ -75,8 +88,14 @@ const renkSlug = c => String(c).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").r
 async function readStore(cfg) {
   const groups = new Map();
   let alanlar = "";   // feed'in ilk satırındaki alan adları: stok adedi gibi kullanmadığımız bir alan var mı, logdan görülür
+  /* Yalnızca seçili markalar (stores.json "markalar"): çok markalı mağazada (Modanisa, Fitmoda) tanınan markaların
+     ürünleri alınır, butik ve mağazanın kendi markası alınmaz. "tipIzin": mağazanın ürün tipi yolu bu kalıba uymalı
+     (Fitmoda: yalnızca spor giyim ve aksesuar; matara, ağırlık kemeri, takviye alınmaz). */
+  const MK = cfg.markalar ? new Set(cfg.markalar.map(kucukTR)) : null, TI = cfg.tipIzin ? new RegExp(cfg.tipIzin) : null;
+  let elenen = 0;
   const items = await eachItem(BASE + cfg.slug + ".xml", b => {
     if (!alanlar) alanlar = [...new Set([...b.matchAll(/<(?:g:)?([a-z_0-9]+)>/g)].map(m => m[1]))].join(" ");
+    if ((MK && !MK.has(kucukTR(one(b, "brand")))) || (TI && !TI.test(one(b, "product_type")))) { elenen++; return; }
     const { u, aff } = links(one(b, "link")); if (!u) return;
     const key = one(b, "item_group_id") || u;
     let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b, rb: new Map(), rl: new Map() });
@@ -159,7 +178,7 @@ async function readStore(cfg) {
     const cntO = {}; inS.filter(x => x.now === now).forEach(x => { cntO[x.old] = (cntO[x.old] || 0) + 1; });
     const old = +Object.entries(cntO).sort((a, z) => z[1] - a[1])[0][0];
     prices[bu] = now;   // fiyat geçmişi: indirimli olsun olmasın stoktaki her ürünün bugünkü fiyatı
-    const brand = one(b, "brand"), pt = one(b, "product_type").split(/\s*>\s*/).filter(Boolean);
+    const ptHam = one(b, "product_type"), brand = markaCoz(cfg, one(b, "brand"), one(b, "title")), pt = ptHam.split(/\s*>\s*/).filter(Boolean), EV = cfg.bolum === "ev";
     let n = one(b, "title"); if (brand && n.toLocaleLowerCase("tr").startsWith(brand.toLocaleLowerCase("tr") + " ")) n = n.slice(brand.length + 1);
     n = n.replace(/\s+[A-Z0-9-]*\d[A-Z0-9-]{5,}$/, "");   // sondaki stok kodu ("... Şort 010908900")
     /* Kategori ÖNCE ürünün kendi adından çıkar; ad hiçbir şey söylemiyorsa mağazanın kendi kategori yoluna bakılır.
@@ -167,8 +186,18 @@ async function readStore(cfg) {
         ayakkabı yolunda durduğu için Dipbu'da ayakkabı kategorisine düşüyordu.) */
     /* Giyim olmayan ürün (ev tekstili, yılbaşı süsü, evcil hayvan kıyafeti) adından elenir; mağazanın kendi
        "ev" bölümü (stores.json "haricAdres", ör. M&S'in /ev-... sayfaları) adresinden elenir. */
-    if (haric(n) || (cfg.haricAdres && new RegExp(cfg.haricAdres).test(bu.replace(/^https?:\/\/[^/]+/, "")))) continue;
-    const p = catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
+    if (cfg.haricAdres && new RegExp(cfg.haricAdres).test(bu.replace(/^https?:\/\/[^/]+/, ""))) continue;
+    /* Dipbu Home mağazası (stores.json "bolum": "ev"): kategori ev kategorilerinden biridir (tools/feed/ev.js);
+       giyim kuralları uygulanmaz. Moda mağazasında ev ürünü yine elenir (haric). */
+    let p;
+    if (EV) { p = evKat(n, ptHam, cfg.tipKategori); if (!p || !n) continue; }
+    else {
+      if (haric(n)) continue;
+      p = catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
+      /* Tesettür (stores.json "tesettur": true, Modanisa): mağaza ürünü "Tesettür Giyim" yolunda tutuyorsa ve ürün bir
+         giyim parçasıysa Tesettür kategorisine girer. Şal, eşarp, ayakkabı ve çanta kendi kategorisinde kalır. */
+      if (cfg.tesettur && /^tesettür giyim/.test(kucukTR(pt[0])) && /^(elbise|bluz|mont|ceket|triko|pantolon|tisort|gomlek|sweat|takim|spor)$/.test(p)) p = "tesettur";
+    }
     const gen = one(b, "gender").toLowerCase(), age = one(b, "age_group").toLowerCase();
     /* Cinsiyet de ÖNCE ürünün kendi adından okunur (kategoride olduğu gibi): "Erkek Deri Kemer" mağazanın
        kadın yolunda dursa bile erkektir. Ad söylemiyorsa mağazanın kategori yolu, o da söylemiyorsa feed'in
@@ -177,14 +206,16 @@ async function readStore(cfg) {
     let gr = adCins ? adCins.join(" ") : pt.join(" ");
     if (!/(kadın|kadin|erkek|çocuk|cocuk|kız|bebek|unisex|women|\bmen\b)/i.test(gr.toLocaleLowerCase("tr"))) gr += " " + (G[gen] || "");
     if (/(kids|infant|toddler|newborn)/.test(age)) gr += " çocuk";
-    const sizeOf = x => bedenAdi(cfg, x.size) || "STD";
+    if (EV) gr = adCins && /(çocuk|bebek)/.test(adCins.join(" ")) ? "çocuk" : "";   // ev ürününde kadın/erkek ayrımı yok
+    // Ev ürününde beden yerine ölçü: kişilik ya da en × boy; anlaşılmazsa yazılmaz (giyimdeki "STD" yer tutucusu yok)
+    const sizeOf = EV ? x => evOlcu(x.size, one(b, "title"), p) : x => bedenAdi(cfg, x.size) || "STD";
     let ds = one(b, "description"); if (/^.{0,120}Ürünü\s+\S+\.com['’]da\.?$/i.test(ds)) ds = "";
     // Bazı feed'ler açıklamanın başına kendi başlığını koyuyor; sayfada "Ürün açıklaması" başlığı zaten var
     // (büyük harfte I → i olduğu için ı ve i birlikte aranır)
     ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
     const img = https(one(b, "image_link")); if (!img) continue;   // fotoğrafı olmayan ürün listeye alınmaz (Konyalı Saat'in birkaç Oris saati)
     rows.push({ d: true, kid: one(b, "id"), mdG, n, now, old, p, gr, u: bu, aff: baff || g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
-      sza: [...new Set(vs.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now).map(sizeOf))],
+      sza: [...new Set(vs.map(sizeOf))].filter(Boolean), sz: [...new Set(inS.filter(x => x.now === now).map(sizeOf))].filter(Boolean),
       /* Renk: feed'in kendi "color" alanı (ham hâliyle; yorumlamayı tools/renk.js yapar). Kartta adı, fotoğrafı ve
          bağlantısı gösterilen seçeneğin (grubun ilk satırı) rengi yazılır — modelin diğer renkleri değil.
          Birçok mağazanın ürün adında renk yazmıyor (Koton, M&S, Columbia, Puma: %0–1), renk süzgeci bu alana dayanır. */
@@ -304,6 +335,7 @@ async function readStore(cfg) {
       if ((!CAP_KATALOG || kat.length < CAP_KATALOG) && (!CAP_KATALOG_CAT || (kPer[r.p] = (kPer[r.p] || 0) + 1) <= CAP_KATALOG_CAT)) kat.push(r);
       else kKesik[r.p] = (kKesik[r.p] || 0) + 1;   // sınıra takılıp listeye girmeyen ürünler (kaç tane olduğunu bilelim diye)
     });
+  if (elenen) console.log("     seçili marka / ürün tipi dışında kalan satır: " + elenen);
   return { items, groups: groups.size, rows: out, katalog: kat, kesik: kKesik, prices, sayac, alanlar };
 }
 

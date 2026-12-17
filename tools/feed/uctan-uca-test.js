@@ -27,6 +27,10 @@ const sw = ((w2.KATALOG || {})["colins|sweat"] || {}).r || [], rn = (w2.KATRENK 
 const w3 = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^colins-/.test(f)).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w3));
 const ck = Object.values(w3.KATALOG || {}).flatMap(o => (o.r || []).map(r => Object.assign({ ub: o.ub }, { r }))), ckAd = re => ck.filter(x => re.test(x.r[0]));
 let HJ = {}; try { HJ = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8")); } catch (e) {}
+// Dipbu Home ve seçili markalı mağazalar: mağazanın bütün katalog dosyaları (renk dosyaları hariç)
+const katOf = s => { const w4 = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => f.startsWith(s + "-")).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w4)); return w4.KATALOG || {}; };
+const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KF = katOf("fitmoda");
+const bul = (K, k, re) => (((K[k] || {}).r) || []).find(a => re.test(a[0])) || null;
 const T2 = [
   ["aynı grupta adı farklı satır başka ürün sayılır, renk olarak eklenmez", !Object.values(rn.m).some(l => l.some(a => /Koşu/.test(a[0]))) && !(pw.DEALS || []).some(x => x.s === "colins" && /Koşu/.test(x.n))],
   ["renk birleştirme: iki renk katalogda aynı model kimliğiyle", sw.length === 2 && !!sw[0][10] && sw[0][10] === sw[1][10]],
@@ -53,12 +57,24 @@ const T2 = [
   ["dip listesi: botun rengi kahverengi (maske 64)", dipSatir("Kadın Deri Bot").rk === 64],
   ["dip listesi: rengi bilinmeyen kazakta renk alanı yok", !("rk" in dipSatir("Kadın Yün Kazak")) && !!dipSatir("Kadın Yün Kazak").n],
   ["dip listesi: renk paleti yazılmış (14 renk)", Array.isArray(pw.RENKLER) && pw.RENKLER.length === 14 && pw.RENKLER[0][0] === "siyah"],
-  ["hat stores.json'daki her mağazayı işledi", new RegExp(require("./stores.json").length + " mağaza").test(cikti)],
+  /* Her mağaza katalogda (indirimi olmayan mağaza da: Taç, Linens, Modanisa feed'inde indirimli fiyat yok; dip listesine
+     yalnızca ölçülen düşüş ya da mağazanın %30+ indirimi girer) */
+  ["hat stores.json'daki her mağazayı işledi (her mağaza katalog dizininde)", require("./stores.json").every(c => ((w2.KATINDEX || {}).m || {})[c.store])],
   ["tişört: renk feed'den geliyor", satir("koton|tisort")[9] === "SİYAH"],
   ["tişört: stoktaki iki beden", JSON.stringify(satir("koton|tisort")[6]) === '["S","M"]'],
   ["bot: üç renkli modelde kartta gösterilen seçeneğin rengi yazılıyor (diğer renkler değil)", satir("koton|bot")[9] === "Kahverengi"],
   ["kazak: feed'de renk yoksa alan hiç yazılmıyor", satir("koton|triko").length === 9],
   ["gömlek: indirimsiz ürün katalogda, eski fiyat 0", satir("koton|gomlek")[1] === 900 && satir("koton|gomlek")[2] === 0],
+  ["Dipbu Home: nevresim yatak kategorisinde, marka Taç, ad markasız, ölçü 'Tek kişilik'", (() => { const a = bul(KT, "tac|evyatak", /^Alvy Ranforce Tek Kişilik Nevresim Takımı Gri$/); return !!a && a[7] === "Taç" && JSON.stringify(a[6]) === '["Tek kişilik"]'; })()],
+  ["Dipbu Home: 'LISANSLI' marka sayılmaz, adın başındaki Taç alınır", (() => { const a = bul(KT, "tac|evyatak", /Pike Takımı/); return !!a && a[7] === "Taç" && /^Lisanslı Disney/.test(a[0]); })()],
+  ["Dipbu Home: markası anlaşılmayan kırlent markasız (site mağaza adını gösterir), ölçü 45x45 cm", (() => { const a = bul(KT, "tac|evtekstil", /Kırlent/); return !!a && a[7] === "" && JSON.stringify(a[6]) === '["45x45 cm"]'; })()],
+  ["Dipbu Home: havlu banyo kategorisinde, indirimi yazılıyor, ölçü 50x90 cm", (() => { const a = bul(KT, "tac|evbanyo", /Havlu/); return !!a && a[1] === 400 && a[2] === 655 && JSON.stringify(a[6]) === '["50x90 cm"]'; })()],
+  ["Dipbu Home: ev mağazasındaki giyim ürünü alınmıyor", !Object.keys(KT).some(k => !/^tac\|ev/.test(k)) && Object.keys(KT).length >= 3],
+  ["Dipbu Home: mağazanın kategori yolu okunuyor (Madame Coco çay tabağı → sofra), terlik alınmıyor", !!bul(KM, "madamecoco|evsofra", /Çay Tabağı/) && !Object.values(KM).some(o => o.r.some(a => /Terlik/.test(a[0])))],
+  ["Dipbu Home: markası boş feed'de marka adın başından (Kütahya Porselen), ad markasız", (() => { const a = bul(KK, "kutahyaporselen|evsofra", /Yemek Takımı/); return !!a && a[7] === "Kütahya Porselen" && /^Moderna/.test(a[0]); })()],
+  ["seçili markalar: Mizalle tesettür kategorisinde (Mizalle yazımıyla), Lumberjack ayakkabıda, butik marka alınmıyor", (() => { const m = bul(KN, "modanisa|tesettur", /Tesettür Elbise/), l = bul(KN, "modanisa|ayakkabi", /Ayakkabı/);
+    return !!m && m[7] === "Mizalle" && !!l && l[7] === "Lumberjack" && !Object.values(KN).some(o => o.r.some(a => /Butik/.test(a[0]))); })()],
+  ["seçili markalar ve ürün tipi: Fitmoda'da Puma tişört var, matara (tip dışı) ve MuscleCloth (marka dışı) yok", !!bul(KF, "fitmoda|tisort", /Puma|Essentials/) && !Object.values(KF).some(o => o.r.some(a => /Matara|MuscleCloth|Tech Kısa/.test(a[0] + " " + a[7])))],
   ["ürün adresi ortaklık bağlantısından çıkarılıyor", /^https:\/\/www\.koton\.com\/urun-1$/.test(((K["koton|tisort"] || {}).ub || "") + satir("koton|tisort")[3])]
 ];
 let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });

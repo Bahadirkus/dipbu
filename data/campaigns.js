@@ -39,7 +39,8 @@ window.PRODUCT_GROUPS = [
   { k:"icgiyim",  name:"İç giyim & ev" },
   { k:"spor",     name:"Spor" },
   { k:"taki",     name:"Takı & aksesuar" },
-  { k:"guzellik", name:"Güzellik" }
+  { k:"guzellik", name:"Güzellik" },
+  { k:"ev",       name:"Dipbu Home" }
 ];
 
 window.PRODUCTS = [
@@ -64,7 +65,14 @@ window.PRODUCTS = [
   { k:"malzeme",  name:"Spor malzemesi",     icon:"⚽", g:"spor" },
   { k:"taki",     name:"Takı & saat",        icon:"💍", g:"taki" },
   { k:"aksesuar", name:"Aksesuar & kemer",   icon:"🕶️", g:"taki" },
-  { k:"kozmetik", name:"Kozmetik & parfüm",  icon:"💄", g:"guzellik" }
+  { k:"kozmetik", name:"Kozmetik & parfüm",  icon:"💄", g:"guzellik" },
+  /* Dipbu Home (g:"ev"): ev ürünleri kendi bölümünde listelenir, giyim listelerine karışmaz */
+  { k:"evyatak",   name:"Nevresim & yatak",   icon:"🛏️", g:"ev" },
+  { k:"evbanyo",   name:"Havlu & banyo",      icon:"🛁", g:"ev" },
+  { k:"evsofra",   name:"Sofra & porselen",   icon:"🍽️", g:"ev" },
+  { k:"evmutfak",  name:"Mutfak",             icon:"🍳", g:"ev" },
+  { k:"evtekstil", name:"Halı, perde & kırlent", icon:"🛋️", g:"ev" },
+  { k:"evdekor",   name:"Dekorasyon",         icon:"🕯️", g:"ev" }
 ];
 
 /* Kişiye özel avantaj grupları ("Sana özel" sekmesi).
@@ -173,6 +181,12 @@ window.BRANDS = {
   ms:         { name:"Marks & Spencer",      kind:"giyim",    url:"https://www.marksandspencer.com.tr",   color:"#14532d", checked:"2026-12-14" },
   saatsaat:   { name:"Saat&Saat",            kind:"taki",     url:"https://www.saatvesaat.com.tr",        color:"#78350f", checked:"2026-12-14" },
   konyalisaat:{ name:"Konyalı Saat",         kind:"taki",     url:"https://www.konyalisaat.com.tr",       color:"#7c2d12", checked:"2026-12-16" },
+  fitmoda:    { name:"Fitmoda",              kind:"spor",     url:"https://www.fitmoda.com",              color:"#111827", checked:"2026-12-17" },
+  /* Dipbu Home: ev & yaşam mağazaları */
+  tac:        { name:"Taç",                  kind:"ev",       url:"https://www.tac.com.tr",               color:"#c8102e", checked:"2026-12-17" },
+  linens:     { name:"Linens",               kind:"ev",       url:"https://www.linens.com.tr",            color:"#1f2937", checked:"2026-12-17" },
+  madamecoco: { name:"Madame Coco",          kind:"ev",       url:"https://www.madamecoco.com",           color:"#111111", checked:"2026-12-17" },
+  kutahyaporselen:{ name:"Kütahya Porselen", kind:"ev",       url:"https://www.kutahyaporselen.com",      color:"#1e3a8a", checked:"2026-12-17" },
   sportive:   { name:"Sportive",             kind:"spor",     url:"https://www.sportive.com.tr",          color:"#e4002b", src:SRC+"sportive-indirim-kodu",     checked:"2026-12-13" },
   nike:       { name:"Nike",                 kind:"spor",     url:"https://www.nike.com/tr/",             color:"#111111", src:SRC+"nike-indirim-kodu",         checked:"2026-12-12" },
   adidas:     { name:"adidas",               kind:"spor",     url:"https://www.adidas.com.tr",            color:"#27272a", src:SRC+"adidas-indirim-kodu",       checked:"2026-12-13", sale:{ kadin:"https://www.adidas.com.tr/tr/kadin-sezon_sonu_indirimi", erkek:"https://www.adidas.com.tr/tr/erkek-sezon_sonu_indirimi", cocuk:"https://www.adidas.com.tr/tr/cocuk-sezon_sonu_indirimi" } },
@@ -670,7 +684,8 @@ window.TACTICS = [
 // ReklamStore ortaklık (affiliate) bağlantıları: mağazaya giden her bağlantı bu takip linkinden geçer, satıştan komisyon alınır.
 // Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
 window.AFF_OFFERS = { colins: 3678, sportive: 1603, columbia: 2487, puma: 56351, sporthink: 60536, hatemoglu: 62033, hotic: 60315,
-  koton: 5533, ayakkabidunyasi: 61684, dagi: 61267, jeanslab: 62074, gap: 55899, ms: 56329, saatsaat: 4363, konyalisaat: 61796 };
+  koton: 5533, ayakkabidunyasi: 61684, dagi: 61267, jeanslab: 62074, gap: 55899, ms: 56329, saatsaat: 4363, konyalisaat: 61796,
+  modanisa: 580, fitmoda: 61275, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144 };
 Object.entries(window.AFF_OFFERS).forEach(([k, id]) => { if (window.BRANDS[k]) window.BRANDS[k].aff = "https://ad.reklm.com/aff_c?offer_id=" + id + "&aff_id=44037"; });
 
 // ReklamStore feed'i ürün görsellerini yayıncıların kullanması için veriyor: feed mağazalarının görselleri gösterilir

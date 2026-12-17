@@ -39,6 +39,9 @@ const index = {}, parca = {}, zaman = {}, tekil = {}, rnSay = {};
 // Model kimliği → renk dosyası parçası (assets/app.js renkParca ile AYNI hesap)
 const renkParca = (md, N) => { let h = 0; for (let i = 0; i < md.length; i++) h = (Math.imul(h, 31) + md.charCodeAt(i)) >>> 0; return h % N; };   // tekil: renkleri tek sayılınca kaç model (yalnızca farklıysa)
 let toplam = 0, dosya = 0, bayt = 0;
+/* Kategori fotoğrafı (ki): kategori kısa yollarında (Dipbu Home, Kategoriler) dip listesinde ürünü olmayan kategoriye de fotoğraf.
+   O kategoride en çok fotoğraflı ürünü olan mağazanın, fiyat sırasında %40'taki ürünü (en ucuz uç çoğu zaman aksesuar/yedek parça). */
+const kGorsel = {};
 
 fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
   const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")), s = d.store;
@@ -78,6 +81,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
     // Önce ucuzdan pahalıya: parçalara bölününce ilk parça o kategorinin en ucuz ürünleri olur.
     // Aynı fiyattakiler adrese göre sıralanır; böylece fiyatlar değişmediği sürece dosya aynı kalır (depo şişmesin).
     rows.sort((a, b) => a.now - b.now || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0));
+    { const im = rows.filter(x => x.img); if (im.length && (!kGorsel[p] || im.length > kGorsel[p][0])) kGorsel[p] = [im.length, im[Math.floor(im.length * 0.4)].img]; }
     const n = Math.max(1, Math.ceil(rows.length / PARCA));
     for (let i = 1; i <= n; i++) {
       const bolum = rows.slice((i - 1) * PARCA, i * PARCA);
@@ -108,5 +112,6 @@ Object.keys(eski).forEach(s => { if (!index[s] && fs.existsSync(path.join(DIR, s
 
 fs.writeFileSync(path.join(DIR, "index.js"),
   "/* Dipbu katalog dizini: hangi mağazada hangi kategoride kaç ürün var (dosyalar istendiğinde yüklenir) */\n" +
-  "window.KATINDEX = " + JSON.stringify({ m: index, k: parca, at: zaman, t: tekil, rn: rnSay }) + ";\n");
+  "window.KATINDEX = " + JSON.stringify({ m: index, k: parca, at: zaman, t: tekil, rn: rnSay,
+    ki: Object.assign({}, (mevcut.eski || {}).ki || {}, Object.fromEntries(Object.entries(kGorsel).map(([p, v]) => [p, v[1]]))) }) + ";\n");
 console.log("katalog: " + dosya + " dosya, " + toplam.toLocaleString("tr-TR") + " ürün, " + Math.round(bayt / 1024) + " KB");

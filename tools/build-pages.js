@@ -81,6 +81,14 @@ add({ url: "/kategoriler", title: "Kategoriler", index: true, prio: "0.8",
   body: "<h1>Kategoriler</h1>" + NAV + PGROUPS.map(g => "<h2>" + esc(g.name) + "</h2>" + ul(PRODUCTS.filter(p => p.g === g.k).map(p =>
     '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a> (" + live.filter(c => (c.prod || []).includes(p.k)).length + " kampanya)</li>"))).join("") });
 
+{ // Dipbu Home: ev ürünleri bölümü
+  const evK = PRODUCTS.filter(p => p.g === "ev"), evM = brandIds.filter(k => BRANDS[k].kind === "ev");
+  if (evK.length && evM.length) add({ url: "/ev", title: "Dipbu Home: nevresim, havlu, sofra ve dekorasyonda indirimler", index: true, prio: "0.8",
+    desc: joinTr(evM.map(k => BRANDS[k].name)) + " ev ürünleri tek listede: nevresim takımı, havlu, yemek takımı, mutfak ve dekorasyon. Güncel fiyat ve stoktaki ölçüler.",
+    body: "<h1>Dipbu Home</h1><p>" + esc(joinTr(evM.map(k => BRANDS[k].name))) + " sitelerindeki ev ürünleri tek listede. Fiyat ve stok mağazanın ürün listesinden alınır; ürünü mağaza satar ve gönderir.</p>" + NAV +
+      "<h2>Kategoriler</h2>" + ul(evK.map(p => '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a></li>")) +
+      "<h2>Mağazalar</h2>" + ul(evM.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + "</a></li>")) });
+}
 add({ url: "/magazalar", title: "Mağazalar", index: true, prio: "0.8",
   desc: nStores + " mağazanın güncel indirim, kupon ve kart kampanyaları. Mağazanı seç, geçerli kampanyaları ve bitiş tarihlerini gör.",
   body: "<h1>Mağazalar</h1>" + NAV + ul(brandIds.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + "</a> (" + (byBrand[k] || []).length + " kampanya)</li>")) });

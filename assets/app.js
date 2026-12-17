@@ -15,6 +15,12 @@
   const PRODUCTS = window.PRODUCTS || [];
   const PGROUPS = window.PRODUCT_GROUPS || [];
   const PMAP = Object.fromEntries(PRODUCTS.map(p => [p.k, p]));
+  /* Dipbu Home: ev kategorileri (PRODUCTS g:"ev"). Ev ürünleri kendi bölümünde (#/ev) listelenir; ana sayfa, kategori
+     akışları, "Sırayla keşfet" ve aramalar moda ürünleriyle karışmaz. Mağaza ve marka sayfası kendi ürünlerinin hepsini gösterir. */
+  const EVK = new Set(PRODUCTS.filter(p => p.g === "ev").map(p => p.k));
+  const evMi = x => !!x && EVK.has(x.p);
+  const bAdX = x => evMi(x) ? "Ölçü" : "Beden";   // ev ürününde beden yerine ölçü (tek kişilik, 50x90 cm…)
+  const EV_OLCU = ["Bebek", "Tek kişilik", "Çift kişilik", "Queen size", "King size", "Süper king"];
   const PERK_GROUPS = window.PERK_GROUPS || [];
   const PERKS = Object.fromEntries(PERK_GROUPS.flatMap(g => g.items.map(i => [i.k, i])));
   const CARD_DEALS = window.CARD_DEALS || [];
@@ -32,10 +38,11 @@
   const HOME_TILES = ["mont","ayakkabi","bot","triko","pantolon","taki","kozmetik"];
   const POPULAR = ["Mont","Jean","Ayakkabı","Tişört","Elbise","Takı","Sneaker","Kazak","Bot"];
   const NON_APPAREL = ["tesettur","taki","kozmetik","malzeme"];   // giyim değil: beden süzgeci ve giyim listeleri dışında kalır
-  const KIND_LABEL = { giyim:"Giyim", ayakkabi:"Ayakkabı", spor:"Spor", icgiyim:"İç giyim", tesettur:"Tesettür", taki:"Takı", kozmetik:"Kozmetik", coklu:"Çok markalı" };
+  const KIND_LABEL = { giyim:"Giyim", ayakkabi:"Ayakkabı", spor:"Spor", icgiyim:"İç giyim", tesettur:"Tesettür", taki:"Takı", kozmetik:"Kozmetik", ev:"Ev & yaşam", coklu:"Çok markalı" };
   const KIND_PRODS = {
     coklu: null,
-    giyim: PRODUCTS.map(p => p.k).filter(k => !NON_APPAREL.includes(k)),
+    giyim: PRODUCTS.filter(p => p.g !== "ev").map(p => p.k).filter(k => !NON_APPAREL.includes(k)),
+    ev: [...EVK],
     ayakkabi: ["ayakkabi","bot","canta","aksesuar"],
     icgiyim: ["icgiyim","corap","pijama","spor"],
     tesettur: ["tesettur","elbise","bluz","pantolon","mont","triko"],
@@ -51,7 +58,11 @@
     takim:"takım elbise smokin damatlık", elbise:"elbise etek abiye", bluz:"bluz", pantolon:"pantolon jean kot denim", corap:"çorap",
     aksesuar:"aksesuar kemer gözlük kravat şal eşarp", tesettur:"tesettür modest şal eşarp ferace tunik",
     taki:"takı mücevher pırlanta altın gümüş kolye küpe yüzük bileklik bilezik saat kol saati",
-    kozmetik:"kozmetik makyaj ruj fondöten maskara cilt bakım krem deodorant duş jeli parfüm koku saç bakım"
+    kozmetik:"kozmetik makyaj ruj fondöten maskara cilt bakım krem deodorant duş jeli parfüm koku saç bakım",
+    evyatak:"nevresim nevresim takımı çarşaf yorgan yastık battaniye pike alez uyku seti yatak örtüsü",
+    evbanyo:"havlu bornoz banyo paspası banyo seti", evsofra:"sofra porselen tabak bardak fincan kupa kase yemek takımı kahvaltı takımı çatal kaşık bıçak masa örtüsü runner servis",
+    evmutfak:"mutfak tencere tava saklama kabı kavanoz termos çaydanlık demlik", evtekstil:"halı kilim perde kırlent tül güneşlik koltuk örtüsü",
+    evdekor:"dekorasyon vazo mum mumluk çerçeve ayna biblo saksı tablo sepet oda kokusu"
   };
 
   /* ================= Kalıcı tercihler (sadece bu cihazda) ================= */
@@ -307,6 +318,10 @@
     back: sv('<path d="m15 18-6-6 6-6"/>'),
     user: sv('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),
     search: sv('<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>'),
+    cam: sv('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/>'),
+    clock: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    shop: sv('<path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/><path d="M3 9h18"/>'),
+    tag: sv('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
     dmark: sv('<circle cx="9" cy="11" r="4.5"/><path d="M13.5 2.5v17"/><path d="m10 16.5 3.5 4 3.5-4"/>'),
     zoom: sv('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/><path d="M11 8v6"/><path d="M8 11h6"/>'),
     share: sv('<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>'),
@@ -346,8 +361,9 @@
       (back ? '<button class="icon-btn" data-back="' + esc(back) + '" aria-label="Geri">' + I.back + "</button>"
             : '<a class="brandmark sm" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="/assets/logo.svg" alt="Dipbu" width="62" height="27"></a>') +
       '<label class="search-field sm">' + I.search + '<span class="sr">' + esc(ph) + '</span>' +
-      '<input type="search" id="pq" value="' + esc(val || "") + '" placeholder="' + esc(ph) + '" autocomplete="off" enterkeyhint="search"></label>' +
-      profBtn() + "</div></header>";
+      '<input type="search" id="pq" value="' + esc(val || "") + '" placeholder="' + esc(ph) + '" autocomplete="off" enterkeyhint="search">' +
+      '<button type="button" class="qcam" data-foto aria-label="Fotoğrafla kombin bul">' + I.cam + "</button></label>" +
+      profBtn() + '</div><div class="qoner" id="qoner" role="listbox" aria-label="Arama önerileri" hidden></div></header>';
   }
   function appbarRoot(title, extra) {
     return '<header class="appbar"><div class="appbar-in">' +
@@ -445,7 +461,7 @@
     b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
     return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
   }
-  const szGroup = x => (x.p === "ayakkabi" || x.p === "bot") ? "a" : ((x.g || []).includes("cocuk") ? "c" : "g");
+  const szGroup = x => EVK.has(x.p) ? "e" : (x.p === "ayakkabi" || x.p === "bot") ? "a" : ((x.g || []).includes("cocuk") ? "c" : "g");
   // Süzgeç belirteci: mağazalar buçuklu numarayı "40.5" ya da "40,5" yazıyor; ikisi aynı beden, süzgeçte tek düğme olur.
   // Ürün sayfası ve sepet mağazanın kendi yazımını kullanmaya devam eder (sepete eklerken mağazadaki seçenekle eşleşsin diye).
   const szYaz = v => String(v).replace(/^(\d{1,2})\.5$/, "$1,5");
@@ -457,6 +473,7 @@
   const yerTutucu = v => YER_TUTUCU.test(String(v || "").trim());
   const TEK_EBAT = /^(TEK ?EBAT|TEK ?BEDEN|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE)$/i;
   const bedenAyikla = x => {
+    if (EVK.has(x.p)) { x.szYok = 0; return x; }   // ev ürünü: beden değil ölçü; "bedeni mağazada seç" notu yazılmaz
     if (x.sz && x.sz.length && x.sz.some(yerTutucu)) {
       const tek = x.sz.every(v => TEK_EBAT.test(String(v).trim())); x.sz = x.sz.filter(v => !yerTutucu(v));
       // saat, çanta, takı, aksesuarda beden konusu açılmaz; giyim ve ayakkabıda "bedeni mağazada seç" ya da "tek ebat" yazılır
@@ -506,7 +523,7 @@
   // Beden sırası: harf bedenler küçükten büyüğe, sonra sayılar, sonra diğerleri
   const SZ_ORDER = ["XXS","2XS","XS","S","S/M","M","M/L","L","L/XL","XL","XXL","2XL","XXXL","3XL","4XL","5XL","6XL"];
   // Bebek bedenleri ay cinsindendir ("12/18 Ay", "6-12M"): yaşa çevrilerek sıralanır, "3/4 Yaş"tan önce gelir
-  const szRank = v => { const i = SZ_ORDER.indexOf(v); if (i >= 0) return [0, i]; if (/^(NB|YD)$/i.test(v)) return [1, -1]; const t = String(v), n = parseFloat(t.replace(",", ".")); if (isNaN(n)) return [2, 0]; return [1, /(^|[^a-zçğıöşü])ay$|\d\s*m$|months?$/i.test(t.trim()) ? n / 12 : n]; };
+  const szRank = v => { const i = SZ_ORDER.indexOf(v); if (i >= 0) return [0, i]; const e = EV_OLCU.indexOf(v); if (e >= 0) return [0, 100 + e]; if (/^(NB|YD)$/i.test(v)) return [1, -1]; const t = String(v), n = parseFloat(t.replace(",", ".")); if (isNaN(n)) return [2, 0]; return [1, /(^|[^a-zçğıöşü])ay$|\d\s*m$|months?$/i.test(t.trim()) ? n / 12 : n]; };
   const sortSizes = a => a.slice().sort((x, y) => { const p = szRank(x), q = szRank(y); return p[0] - q[0] || p[1] - q[1] || String(x).localeCompare(String(y), "tr"); });
   const AGES = [["0-2", "0-2 yaş"], ["3-6", "3-6 yaş"], ["7-10", "7-10 yaş"], ["11-14", "11-14 yaş"]];
 
@@ -1120,7 +1137,14 @@
   }
   const fList = v => Array.isArray(v) ? v.slice() : (v ? String(v).split(FSEP).filter(Boolean) : []);
   // Ürün listesinin bağlamı: tüm ürünler (/dipbu), tek mağaza (/marka/x) ya da tek kategori (/urun/x). Süzgeçler hepsinde aynı çalışır.
-  let FCTX = { base: "#/dipbu", store: "", cat: "", br: "" };
+  let FCTX = { base: "#/dipbu", store: "", cat: "", br: "", bolum: "" };
+  /* Liste kapsamı Dipbu Home mu: ev kategorisinin sayfası, Dipbu Home sayfası (#/ev) ya da aranan şey bir ev ürünü
+     ("nevresim", "yemek takımı"; kararı arama verir: qEtkin). Mağaza ve marka sayfası kapsam süzmez: o mağazanın bütün ürünleri. */
+  function kapsamEv(F) {
+    if (FCTX.cat) return EVK.has(FCTX.cat);
+    if (F && F.q) { if (QSON.k === F.q + "|" + FCTX.base && QSON.ev !== null) return QSON.ev; const kat = qParse(F.q).kat; if (kat) return EVK.has(kat); }
+    return FCTX.bolum === "ev";
+  }
   // Ürün markasının adresteki adı (Nike → nike, Levi's → levis); tools/build-pages.js içindeki bslug ile aynı olmalı
   const bslug = s => norm(s).replace(/&/g, " ve ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const inCtx = x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.cat || x.p === FCTX.cat) && (!FCTX.br || bslug(x.b) === FCTX.br);
@@ -1130,9 +1154,11 @@
   const QC = {}, Q_STOP = new Set("tl lira fiyat fiyati fiyatli fiyata olan olsun olanlar icin ve ile bir bana goster bul ara ariyorum istiyorum lazim var mi mu en beden numara no renk renkli urun urunler urunleri model modeller modelleri daha".split(" "));
   const szN = v => { const t = norm(v).replace(/\s+/g, "").replace(",", "."); const m = t.match(/^([2345])xl$/); return m ? "x".repeat(+m[1]) + "l" : t; };
   // Kelime → kategori: önce kategori adındaki kelimeler, sonra eş anlamlılar; birden çok kategoriye uyan genel kelimeler sayılmaz
-  const Q_GENEL = new Set("giyim bakim deri kol cilt sac dus jeli ev dis ic el".split(" "));
+  const Q_GENEL = new Set("giyim bakim deri kol cilt sac dus jeli ev dis ic el seti takimi ortusu kabi kisilik parca".split(" "));
   const Q_KAT = (() => { const m = {}, ek = (src) => PRODUCTS.forEach(p2 => norm(src(p2)).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 2 && !m[w] && !Q_GENEL.has(w)) m[w] = p2.k; })); ek(p2 => p2.name); ek(p2 => SYN[p2.k] || ""); return m; })();
-  const Q_IFADE = [["takim elbise", "takim"], ["ic giyim", "icgiyim"], ["ic camasir", "icgiyim"], ["ev giyim", "pijama"], ["dis giyim", "mont"], ["spor ayakkabi", "ayakkabi"], ["kol saati", "taki"], ["deri ceket", "ceket"], ["t shirt", "tisort"]];
+  const Q_IFADE = [["takim elbise", "takim"], ["ic giyim", "icgiyim"], ["ic camasir", "icgiyim"], ["ev giyim", "pijama"], ["dis giyim", "mont"], ["spor ayakkabi", "ayakkabi"], ["kol saati", "taki"], ["deri ceket", "ceket"], ["t shirt", "tisort"],
+    ["yemek takimi", "evsofra"], ["kahvalti takimi", "evsofra"], ["cay takimi", "evsofra"], ["kahve takimi", "evsofra"], ["masa ortusu", "evsofra"], ["nevresim takimi", "evyatak"],
+    ["yatak ortusu", "evyatak"], ["uyku seti", "evyatak"], ["banyo paspasi", "evbanyo"], ["koltuk ortusu", "evtekstil"], ["esofman takimi", "spor"]];
   const qKatOf = ws => {   // Türkçede asıl kelime sonda durur: "spor ayakkabı" → ayakkabı
     const tam = " " + ws.join(" ") + " ", f = Q_IFADE.find(e => tam.includes(" " + e[0])); if (f) return f[1];
     for (let i = ws.length - 1; i >= 0; i--) { const w = ws[i], k = Q_KAT[w] || Q_KAT[w.replace(/(lari|leri|lar|ler)$/, "")] || (w.length > 4 ? Q_KAT[w.replace(/(si|su|i|u)$/, "")] : ""); if (k) return k; }
@@ -1142,6 +1168,7 @@
     raw = String(raw || ""); if (QC[raw]) return QC[raw];
     const Q = { min: 0, max: 0, pct: 0, disc: 0, sort: "", g: "", sz: [], words: [], et: [], kat: "" };
     let t = " " + norm(raw.replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2")).replace(/(\d+)\s*bin\b/g, (m, a) => String(a * 1000)).replace(/\bbin(?=\s*(?:tl|lira|₺))/g, "1000") + " ";
+    t = t.replace(/\bt\s*-?\s*shirt\w*/g, " tisort ").replace(/\bsweat\s*-?\s*shirt/g, " sweatshirt ");   // t-shirt, t shirt → tişört
     const take = (re, fn) => { t = t.replace(re, function () { fn.apply(null, arguments); return " "; }); };
     const C = "(?:\\s*(?:tl|lira|₺)(?:nin|den|dan|ye|ya|yi|lik)?|den|dan|un|in|nin|e|a|ye|ya)?";
     take(new RegExp("(\\d+)" + C + "\\s*(?:-|–|ile|ila)\\s*(\\d+)" + C + "\\s*(?:arasi\\w*|araliginda)", "g"), (m, a, b) => { Q.min = Math.min(+a, +b); Q.max = Math.max(+a, +b); });
@@ -1168,11 +1195,7 @@
     t.split(/\s+/).forEach(w => { w = w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ""); if (!w || Q_STOP.has(w)) return; Q.words.push(w); });
     Q.kat = qKatOf(Q.words);
     if (Q.min && Q.max && Q.min > Q.max) { const a = Q.min; Q.min = Q.max; Q.max = a; }
-    if (Q.g) Q.et.push(WHO.find(w => w[0] === Q.g)[1]);
-    if (Q.min && Q.max) Q.et.push(tl(Q.min) + " – " + tl(Q.max)); else if (Q.max) Q.et.push(tl(Q.max) + " ve altı"); else if (Q.min) Q.et.push(tl(Q.min) + " ve üzeri");
-    Q.sz.forEach(x => Q.et.push(x[1]));
-    if (Q.pct) Q.et.push("%" + Q.pct + " ve üzeri indirim"); else if (Q.disc) Q.et.push("İndirimli");
-    if (Q.sort) Q.et.push(Q.sort === "ucuz" ? "Önce en ucuz" : Q.sort === "pahali" ? "Önce en pahalı" : "Önce en yüksek indirim");
+    Q.et = qEtYaz(Q);
     return (QC[raw] = Q);
   }
   // Aranan metin: marka + ad + mağaza + kategori + mağazanın ürün adresi (renk çoğu mağazada yalnızca adreste yazar). Ürün başına bir kez hesaplanır.
@@ -1187,24 +1210,230 @@
   // Dizindeki hafif satırın arama metni: adı ve adresindeki kelimeler adlar.js'ten (tam kaydı inmeden)
   const qTextHafif = x => { const a = ((window.KATAD || {}).m || {})[x.s], t = a ? String(a[x._r] || "") : "", i = t.indexOf("\u0001");
     return norm(x.b + " " + (i < 0 ? t : t.slice(0, i)) + " " + BRANDS[x.s].name + " " + PMAP[x.p].name) + (i < 0 ? "" : " " + norm(t.slice(i + 1))); };
-  // Aranan kelimeler: harf/rakam dışı işaretten bölünür ("t-shirt" → t, shirt); 4 harften uzunsa çoğul ve iyelik eki atılır ("montu", "botlar")
-  const qKok = w => w.length > 4 ? w.replace(/(lari|leri|lar|ler|si|su|i|u)$/, "") : w;
-  const qKelimeler = Q => Q._k || (Q._k = [].concat.apply([], Q.words.map(w => w.split(/[^a-z0-9]+/).filter(Boolean))).map(qKok));
-  /* Sonuç sırası (kullanıcı sıralama seçmediyse): aranan her kelime ürünün ADINDA geçiyorsa öne, aranan şey bir kategoriyse
-     ("bot", "mont") o kategorideki ürünler öne; eşitlerde liste kendi sırasını korur (karışık öneri / oturum sırası). */
+  /* ===== Arama eşleştirmesi =====
+     Aranan her kelime bir gruptur; ürün her gruba uymalıdır. Bir gruba uymanın yolları:
+       · kelime ürünün metninde bir kelimenin BAŞINDAN geçer ("bot" → botlar; "robot" değil). 3 harf ve kısası tam kelime
+         olmalı, ekleriyle ("kar botu"ndaki "kar", "kargo"ya uymaz),
+       · eş anlamlısı ya da yaygın yazımı geçer (tişört = t-shirt = tshirt; kot = jean = denim; kapüşonlu = hoodie),
+       · kelime bir kategorinin kendisiyse ("mont", "bot", "elbise", "çanta") ürün o kategoridedir,
+       · kelime bir renkse ürünün rengi odur (mağazanın renk bilgisinden; adında yazmasa da).
+     Türkçe ekler atılır: "montu", "botları", "çantası", "gömleği" → gömlek. */
+  const qKok = w => { if (w.length <= 4) return w; const k = w.replace(/(lari|leri|lar|ler|yi|yu|ya|ye|si|su|i|u)$/, ""); return k.length >= 3 ? k : w; };
+  const qTokens = Q => Q._t || (Q._t = [].concat.apply([], Q.words.map(w => w.split(/[^a-z0-9]+/).filter(Boolean))));
+  const qKelimeler = Q => Q._k || (Q._k = qTokens(Q).map(qKok));
+  // Eş anlamlılar (normalize). Sonu "$" olan tam kelime aranır ("bag$" "baggy"ye uymaz). es: iki yönlü · tek: yalnızca soldaki kelime arandığında
+  const Q_ES = (() => {
+    const m = {}, es = (...l) => l.forEach(w => { m[w] = [...new Set((m[w] || [w]).concat(l))]; }), tek = (w, ...l) => { m[w] = [...new Set((m[w] || [w]).concat(l))]; };
+    es("tisort", "tshirt", "t shirt", "tee$"); es("kot", "jean", "denim"); es("kapusonlu", "kapsonlu", "hoodie"); es("sneaker", "spor ayakkabi");
+    es("esofman", "jogger", "tracksuit"); es("kaban", "palto"); es("trenckot", "trenc", "trench"); es("hirka", "cardigan"); es("tayt", "legging");
+    es("pijama", "pyjama", "pajama"); es("sandalet", "sandal"); es("terlik", "slipper"); es("sort", "short"); es("bileklik", "bracelet");
+    es("kolye", "necklace"); es("kupe", "earring"); es("cuzdan", "wallet"); es("atki", "scarf"); es("eldiven", "glove"); es("gozluk", "sunglass");
+    es("parfum", "perfume", "edp$", "edt$"); es("nevresim", "duvet"); es("havlu", "towel"); es("battaniye", "blanket"); es("hali", "rug$", "carpet");
+    tek("shirt", "gomlek"); tek("dress", "elbise"); tek("skirt", "etek"); tek("pants", "pantolon"); tek("trousers", "pantolon"); tek("jacket", "ceket", "mont");
+    tek("bag", "canta"); tek("shoe", "ayakkabi"); tek("boot", "bot", "cizme"); tek("sweater", "kazak", "triko"); tek("watch", "saat"); tek("belt", "kemer");
+    tek("canta", "bag$"); tek("kazak", "sweater"); tek("mayo", "bikini", "hasema"); tek("sweatshirt", "sweat");
+    tek("us", "u s"); tek("uspolo", "u s polo"); tek("ck", "calvin klein"); tek("nb", "new balance"); tek("tnf", "north face"); tek("ua", "under armour");
+    return m;
+  })();
+  // İki kelimelik ifadeler: ilk kelime bu karşılıklarla da aranır ("spor ayakkabı" = sneaker)
+  const Q_IKILI = { "spor ayakkabi": ["sneaker", "kosu", "training"], "spor ayakkab": ["sneaker", "kosu", "training"] };
+  // Kategorinin kendisi olan kelimeler: ürün o kategorideyse adında yazmasa da uyar ("kaban", "jean" gibi alt türler kategori sayılmaz)
+  const Q_KATTAM = { mont: "mont", triko: "triko", sweat: "sweat", sweatshirt: "sweat", tisort: "tisort", gomlek: "gomlek", bluz: "bluz", pantolon: "pantolon", elbise: "elbise",
+    ceket: "ceket", tesettur: "tesettur", ayakkabi: "ayakkabi", bot: "bot", canta: "canta", corap: "corap", pijama: "pijama", spor: "spor", taki: "taki", aksesuar: "aksesuar", kozmetik: "kozmetik" };
+  const Q_KATIKILI = { "takim elbise": "takim", "ic giyim": "icgiyim", "ic camasir": "icgiyim", "spor malzeme": "malzeme" };
+  const qRenkIdx = w => { const P = renkPalet(); for (let i = 0; i < P.length; i++) { const k = P[i][0]; if (k === "cok") continue; if (w === k || norm(P[i][1]) === w || (k === "kahve" && /^kahve/.test(w))) return i; } return -1; };
+  const reKac = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const Q_EK = "(?:lar|ler|lari|leri|u|i|un|in|su|si|lu|li|luk|lik|da|de|dan|den|ta|te)?";
+  function qGrupTest(g, genis) {   // genis: kısa kelime de kelime başından aranır (tam kelimeyle hiç sonuç yoksa)
+    const alts = new Set([g.w].concat(g.alt || [], Q_ES[g.w] || [], Q_ES[g.ham] || []));
+    if (/[aeiou]g$/.test(g.w)) alts.add(g.w.slice(0, -1) + "k");   // ğ → k: "gömleği" → gömlek
+    const on = [], tam = [];
+    alts.forEach(a => { if (!a) return; if (a.endsWith("$")) tam.push(a.slice(0, -1)); else if (a.length <= 3 && !genis) tam.push(a); else on.push(" " + a); });
+    const re = tam.length ? new RegExp(" (?:" + tam.map(reKac).join("|") + ")" + Q_EK + " ") : null;
+    const ri = qRenkIdx(g.w), bit = ri >= 0 ? 1 << ri : 0, kat = g.kat || "";
+    const metin = tx => { for (const a of on) if (tx.includes(a)) return true; return !!re && re.test(tx); };
+    return { ham: g.ham, w: g.w, kat, renk: ri, genis: !!genis, metin, test: (tx, x) => (!!kat && x.p === kat) || (!!bit && ((x.rk || 0) & bit) !== 0) || metin(tx) };
+  }
+  const QGK = new Map();
+  function qGrupKur(tokens) {
+    const key = tokens.join(" "), h = QGK.get(key); if (h) return h;
+    const kok = tokens.map(qKok), gs = tokens.map((t, i) => ({ ham: t, w: kok[i], alt: [], kat: "", cift: 0 }));
+    for (let i = 0; i + 1 < tokens.length; i++) {
+      const a = kok[i] + " " + kok[i + 1], b = tokens[i] + " " + tokens[i + 1];
+      const ka = Q_KATIKILI[a] || Q_KATIKILI[b]; if (ka) { gs[i].kat = gs[i + 1].kat = ka; gs[i].cift = gs[i + 1].cift = 1; }
+      const es = Q_IKILI[a] || Q_IKILI[b]; if (es) { gs[i].alt = gs[i].alt.concat(es); gs[i].cift = 1; }
+    }
+    gs.forEach(g => { if (!g.kat && !g.cift) g.kat = Q_KATTAM[g.ham] || Q_KATTAM[g.w] || Q_KATTAM[g.ham.replace(/(lari|leri|lar|ler)$/, "")] || ""; });
+    const out = { gs: gs.map(g => qGrupTest(g)), kat: qKatOf(tokens) };
+    if (QGK.size > 300) QGK.clear(); QGK.set(key, out); return out;
+  }
+  // Aramadaki fiyat, indirim ve beden şartları
+  const qSart = (Q, x) => (!Q.max || x.eff <= Q.max) && (!Q.min || x.eff >= Q.min) && (Q.pct ? x.pct >= Q.pct : !Q.disc || x.pct > 0) &&
+    (!Q.sz.length || (x.szt || []).some(v => { const k = szN(v.slice(2)); return Q.sz.some(s => s[0] === k); }));
+  /* Sonuç sırası (kullanıcı sıralama seçmediyse): aranan kelime ürünün ADINDA geçiyorsa öne, aranan şey bir kategoriyse o
+     kategorideki ürünler öne; eşitlerde liste kendi sırasını korur (karışık öneri / oturum sırası). */
   function qSirala(l, Q) {
-    const ws = qKelimeler(Q); if (!ws.length) return l;
+    const G = Q.gs || qGrupKur(qTokens(Q)).gs; if (!G.length && !Q.kat) return l;
     const puan = new Map();
-    l.forEach(x => { const ad = qAd(x); let p = 0; ws.forEach(w => { if (ad.includes(" " + w)) p += 3; }); if (Q.kat && x.p === Q.kat) p += 4; puan.set(x, p); });
+    l.forEach(x => { const ad = qAd(x); let p = 0; G.forEach(g => { if (g.metin(ad)) p += 3; }); if (Q.kat && x.p === Q.kat) p += 4; puan.set(x, p); });
     return l.map((x, i) => [x, i]).sort((a, b) => puan.get(b[0]) - puan.get(a[0]) || a[1] - b[1]).map(a => a[0]);
   }
   function qApply(l, Q) {
-    if (Q.max) l = l.filter(x => x.eff <= Q.max);
-    if (Q.min) l = l.filter(x => x.eff >= Q.min);
-    if (Q.pct) l = l.filter(x => x.pct >= Q.pct); else if (Q.disc) l = l.filter(x => x.pct > 0);
-    if (Q.sz.length) { const ks = Q.sz.map(x => x[0]); l = l.filter(x => (x.szt || []).some(v => ks.includes(szN(v.slice(2))))); }
-    if (Q.words.length) { const ws = qKelimeler(Q); l = l.filter(x => { const tx = qText(x); return ws.every(w => tx.includes(" " + w)); }); }   // çoğul ve iyelik eki sayılmaz: "montu", "botlar"
-    return l;
+    const G = Q.gs || qGrupKur(qTokens(Q)).gs, kz = Q.katZorla || "";
+    return l.filter(x => {
+      if (kz && x.p !== kz) return false;
+      if (!qSart(Q, x)) return false;
+      if (!G.length) return true;
+      const tx = qText(x); for (const g of G) if (!g.test(tx, x)) return false; return true;
+    });
+  }
+  function qEtYaz(Q) {
+    const et = [];
+    if (Q.g) et.push(WHO.find(w => w[0] === Q.g)[1]);
+    if (Q.min && Q.max) et.push(tl(Q.min) + " – " + tl(Q.max)); else if (Q.max) et.push(tl(Q.max) + " ve altı"); else if (Q.min) et.push(tl(Q.min) + " ve üzeri");
+    Q.sz.forEach(x => et.push(x[1]));
+    if (Q.pct) et.push("%" + Q.pct + " ve üzeri indirim"); else if (Q.disc) et.push("İndirimli");
+    if (Q.sort) et.push(Q.sort === "ucuz" ? "Önce en ucuz" : Q.sort === "pahali" ? "Önce en pahalı" : "Önce en yüksek indirim");
+    return et;
+  }
+  /* ===== Yazım hatası: katalogdaki kelimelerden en yakını (Damerau-Levenshtein; 4-6 harfte 1, daha uzunda 2 harf fark) ===== */
+  function qMesafe(a, b, max) {
+    const n = a.length, m = b.length; if (Math.abs(n - m) > max) return max + 1;
+    let p2 = null, p = []; for (let j = 0; j <= m; j++) p.push(j);
+    for (let i = 1; i <= n; i++) {
+      const c = [i]; let enk = i;
+      for (let j = 1; j <= m; j++) {
+        let v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+        c.push(v); if (v < enk) enk = v;
+      }
+      if (enk > max) return max + 1;
+      p2 = p; p = c;
+    }
+    return p[m];
+  }
+  let QSOZ = { k: "", m: null };
+  function qSozluk(k, tx) {
+    if (QSOZ.k === k) return QSOZ.m;
+    const m = new Map();
+    for (const t of tx) for (const w of t.split(" ")) if (w.length >= 4 && w.length <= 22 && !/\d/.test(w)) m.set(w, (m.get(w) || 0) + 1);
+    Object.keys(Q_KAT).concat(Object.keys(Q_KATTAM), Object.keys(Q_ES)).forEach(w => { if (w.length >= 4 && !/\s/.test(w)) m.set(w, (m.get(w) || 0) + 1000); });
+    QSOZ = { k, m }; return m;
+  }
+  function qDuzelt(w, soz) {
+    const max = w.length >= 7 ? 2 : 1; let en = null;
+    soz.forEach((sayi, v) => { if (v === w || Math.abs(v.length - w.length) > max) return; const d = qMesafe(w, v, max); if (d > max) return; if (!en || d < en.d || (d === en.d && sayi > en.n)) en = { v, d, n: sayi }; });
+    return en ? en.v : "";
+  }
+  // Ekranda kelimenin Türkçe harfli hali: kullanıcının yazdığı ya da ürün adlarında geçtiği gibi
+  function qGoster(w, ham, base) {
+    const yaz = String(ham || "").toLocaleLowerCase("tr-TR").split(/[^a-zçğıöşüâîû0-9]+/).find(t => t && norm(t) === w); if (yaz) return yaz;
+    for (let i = 0; i < base.length && i < 30000; i++) { const t = qAdHam(base[i]); if (!t || !norm(t).includes(w)) continue; const k = t.toLocaleLowerCase("tr-TR").split(/[^a-zçğıöşüâîû0-9]+/).find(s => norm(s) === w); if (k) return k; }
+    return w;
+  }
+  /* ===== Arama hiç boş kalmaz =====
+     Önce yazılan kelimelerin hepsi aranır. Hiç ürün çıkmazsa sırayla:
+       1) hiç geçmeyen kelime yazım hatası olabilir: katalogdaki en yakın kelimeyle aranır ("pantolın" → pantolon),
+       2) yine hiç geçmeyen kelime bırakılır ("zara mont" → mont),
+       3) kelimeler tek tek var ama hepsi birden yoksa en az önemlisi bırakılır (kategori ve marka kelimeleri korunur),
+       4) aramadaki fiyat, indirim ya da beden şartı sonuç bırakmıyorsa o şart kalkar (önce fiyat; beden en son),
+       5) yine yoksa aranan kategori, o da yoksa Dipbu'nun seçtikleri gösterilir.
+     Kategorisiz aramada bulunduğun bölümde (moda ya da Dipbu Home) sonuç yoksa öbür bölümde aranır ("taç", "porselen").
+     Yapılan her değişiklik listenin üstünde açıkça yazar. Karar bir kez verilir ve saklanır: sayılar ve süzgeçler tutarlı kalır. */
+  const QETK = new Map(); let QSON = { k: "", ev: null };
+  function qEtkin(F, src) {
+    const Q = qParse(F.q);
+    if (!F.q || !src || !src.length) return { Q, not: "", ev: null };
+    const kapsamli = !FCTX.store && !FCTX.br && !FCTX.cat;
+    const kb = [F.k, F.y.join(","), FCTX.store, FCTX.br, FCTX.cat, src.length, SUZ_T, (window.DEALS || []).length, src === SUZ ? 1 : 0].join("|");
+    const key = F.q + "|" + (kapsamli ? FCTX.bolum || "" : "") + "|" + kb;
+    let E = QETK.get(key);
+    if (!E) { E = qGevset(F, Q, src, kapsamli, kb); if (QETK.size > 40) QETK.clear(); QETK.set(key, E); }
+    QSON = { k: F.q + "|" + FCTX.base, ev: E.ev };
+    return E;
+  }
+  function qGevset(F, Q, src, kapsamli, kb) {
+    const base = src.filter(x => (!FCTX.cat || x.p === FCTX.cat) && (EVK.has(x.p) || kimeUyar(x, F.k)) && (F.k !== "cocuk" || !F.y.length || (x.age || []).some(a => F.y.includes(a))));
+    const n = base.length, tx = new Array(n); for (let i = 0; i < n; i++) tx[i] = qText(base[i]);
+    // Bit kümeleri: her kelime, şart ve bölüm için hangi ürünlerin uyduğu (binlerce olasılık hızla sayılır)
+    const W = (n + 31) >>> 5, kur = f => { const b = new Uint32Array(W); for (let i = 0; i < n; i++) if (f(i)) b[i >>> 5] |= 1 << (i & 31); return b; };
+    const pop = v => { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; };
+    const say = l => { let c = 0; for (let w = 0; w < W; w++) { let v = 0xFFFFFFFF; for (let j = 0; j < l.length; j++) { v &= l[j][w]; if (!v) break; } if (v) c += pop(v); } return c; };
+    const TUM = kur(() => true), EVB = kur(i => EVK.has(base[i].p)), MODB = kur(i => !EVK.has(base[i].p));
+    const MK = new Map(), maske = g => { let m = MK.get(g); if (!m) { m = kur(i => g.test(tx[i], base[i])); MK.set(g, m); } return m; };
+    const KZ = {}, katM = k => KZ[k] || (KZ[k] = kur(i => base[i].p === k));
+    // Aramadaki şartlar ayrı ayrı: fiyat, indirim, beden (gevşetilirken tek tek kalkabilsin)
+    const SART = [];
+    if (Q.min || Q.max) SART.push({ ad: "fiyat", w: 1.5, sil: { min: 0, max: 0 }, m: kur(i => (!Q.max || base[i].eff <= Q.max) && (!Q.min || base[i].eff >= Q.min)) });
+    if (Q.pct || Q.disc) SART.push({ ad: "indirim", w: 1.5, sil: { pct: 0, disc: 0 }, m: kur(i => Q.pct ? base[i].pct >= Q.pct : base[i].pct > 0) });
+    if (Q.sz.length) SART.push({ ad: "beden", w: 3, sil: { sz: [] }, m: kur(i => qSart({ min: 0, max: 0, pct: 0, disc: 0, sz: Q.sz }, base[i])) });
+    // Bölüm: aranan kategorinin bölümü; kategorisiz aramada bulunduğun bölüm, orada yoksa öbürü
+    const coz = (gs, kat, sartlar, kz) => {
+      const l = [TUM].concat(gs.map(maske), sartlar.map(s => s.m), kz ? [katM(kz)] : []);
+      if (!kapsamli) return { ev: null, c: say(l) };
+      const p = kat ? EVK.has(kat) : FCTX.bolum === "ev", c = say(l.concat([p ? EVB : MODB]));
+      if (c || kat) return { ev: p, c };
+      const c2 = say(l.concat([p ? MODB : EVB])); return c2 ? { ev: !p, c: c2 } : { ev: p, c: 0 };
+    };
+    const K = qGrupKur(qTokens(Q)); let gs = K.gs, kat = K.kat, r = coz(gs, kat, SART);
+    if (r.c) return { Q, ev: r.ev, not: "" };   // kelimesi kelimesine bulundu
+    const tirnak = (w, ham) => "\u201c" + esc(qGoster(w, ham, base)) + "\u201d";
+    const kimde = F.k !== "all" && !r.ev ? GENDER_LABEL[F.k].toLocaleLowerCase("tr-TR") + " ürünlerinde " : "";
+    const bos = m => { for (let w = 0; w < W; w++) if (m[w]) return false; return true; };
+    // 1-2) hiç geçmeyen kelime: kısa kelime kelime başından; değilse yazım düzeltmesi; o da olmazsa bırakılır
+    const duz = [], yok = [];
+    gs = gs.map(g => {
+      if (!bos(maske(g))) return g;
+      if (g.w.length <= 3) { const g2 = qGrupTest({ ham: g.ham, w: g.w, kat: g.kat }, true); if (!bos(maske(g2))) return g2; }
+      if (g.ham.length >= 4 && !/\d/.test(g.ham)) {
+        const soz = qSozluk(kb, tx), d = qDuzelt(g.ham, soz) || (g.w !== g.ham ? qDuzelt(g.w, soz) : "");
+        if (d) { const g3 = qGrupKur([d]).gs[0]; if (!bos(maske(g3))) { duz.push([g.ham, d]); return g3; } }
+      }
+      yok.push(g.ham); return null;
+    }).filter(Boolean);
+    kat = qKatOf(gs.map(g => g.ham));
+    /* 3-4) Hepsi birden yoksa: kelimelerden ve şartlardan en az önemli olanlar bırakılır. Bütün olasılıklar sayılır, uyan
+       ürünü olanlardan en çok şeyi koruyan seçilir. Ağırlık: ürünün kendisi (kategori) 10, marka 6, beden 3, diğer kelime 2,
+       fiyat ve indirim 1,5, renk 1. Böylece "kırmızı deri ceket 100 TL altı" fiyat şartını bırakır, ceketi bırakmaz. */
+    let birak = [], gevsek = [], kept = SART;
+    r = gs.length ? coz(gs, kat, SART) : { ev: r.ev, c: 0 };
+    if (!r.c && gs.length) {
+      const mw = new Set(); base.forEach(x => norm(x.b).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 1) mw.add(w); })); Object.values(BRANDS).forEach(b => norm(b.name).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 1) mw.add(w); }));
+      const agir = g => g.kat || Q_KAT[g.w] || Q_KAT[g.ham] ? 10 : (mw.has(g.w) || mw.has(g.ham)) ? 6 : g.renk >= 0 ? 1 : 2;
+      const G = gs.slice().sort((a, b) => agir(b) - agir(a)).slice(0, 7), N = G.length, S = SART.length; let en = null;
+      for (let mg = (1 << N) - 1; mg > 0; mg--) {
+        const alt = G.filter((g, i) => mg & (1 << i)), k2 = qKatOf(alt.map(g => g.ham)), pw = alt.reduce((t, g) => t + agir(g), 0);
+        for (let ms = (1 << S) - 1; ms >= 0; ms--) {
+          if (mg === (1 << N) - 1 && ms === (1 << S) - 1) continue;   // hepsi birden zaten yok
+          const ss = SART.filter((s2, i) => ms & (1 << i)), puan = pw + ss.reduce((t, s2) => t + s2.w, 0);
+          if (en && puan < en.puan) continue;
+          const r2 = coz(alt, k2, ss); if (!r2.c) continue;
+          if (!en || puan > en.puan || (puan === en.puan && r2.c > en.r.c)) en = { alt, ss, kat: k2, r: r2, puan };
+        }
+      }
+      if (en) { birak = gs.filter(g => !en.alt.includes(g)); gevsek = SART.filter(s2 => !en.ss.includes(s2)).map(s2 => s2.ad); gs = gs.filter(g => en.alt.includes(g)); kat = en.kat; r = en.r; kept = en.ss; }
+    }
+    let Qf = Object.assign({}, Q); SART.filter(s2 => !kept.includes(s2)).forEach(s2 => Object.assign(Qf, s2.sil));
+    if (Q.max && !Qf.max && !Q.sort) Qf.sort = "ucuz";
+    // 5) son çare: aranan kategori, o da yoksa Dipbu'nun seçtikleri (aramadaki şartlar tutuyorsa korunur)
+    let son = "", katZorla = "";
+    if (!r.c) {
+      const k0 = Q.kat || kat, adaylar = (k0 ? [[k0, SART], [k0, []]] : []).concat([["", SART], ["", []]]);
+      for (const [k1, ss] of adaylar) { const r2 = coz([], k1, ss, k1); if (!r2.c) continue; katZorla = k1; r = r2; kept = ss; break; }
+      Qf = Object.assign({}, Q); SART.filter(s2 => !kept.includes(s2)).forEach(s2 => Object.assign(Qf, s2.sil));
+      son = "\u201c" + esc(F.q) + "\u201d için ürün bulamadık. " + (katZorla ? esc(PMAP[katZorla].name) + " ürünlerini" : "Dipbu'nun seçtiklerini") + " gösteriyoruz.";
+      gs = []; kat = katZorla;
+    }
+    const notlar = son ? [son] : [];
+    if (!son) {
+      if (duz.length) notlar.push(duz.map(d => tirnak(d[0], F.q) + " yerine " + tirnak(d[1], "")).join(", ") + " aradık.");
+      if (yok.length) notlar.push(yok.map(w => tirnak(w, F.q)).join(", ") + " " + kimde + "geçmiyor; onsuz aradık.");
+      if (birak.length) notlar.push("Hepsi birden geçen ürün yok; " + birak.map(g => tirnak(g.ham, F.q)).join(", ") + " olmadan gösteriyoruz.");
+      if (gevsek.length) notlar.push("Aradığın " + gevsek.map(a => a === "fiyat" ? "fiyat aralığında" : a === "indirim" ? "indirimde" : "bedende").join(" ve ") + " ürün yok; o şart olmadan gösteriyoruz" + (Qf.sort === "ucuz" && !Q.sort ? ", en ucuzlar önce" : "") + ".");
+    }
+    const Qe = Object.assign({}, Qf, { words: gs.map(g => g.ham), gs, kat: katZorla || kat, katZorla, _t: null, _k: null });
+    Qe.et = qEtYaz(Qe);
+    return { Q: Qe, ev: r.ev, not: notlar.join(" ") };
   }
   function fNorm(P) {
     const q = String(P.q || "").trim(), Q = qParse(q);   // aramada yazan cinsiyet seçili süzgecin önüne geçer; sıralama elle seçilmediyse aramadaki geçerlidir
@@ -1229,11 +1458,11 @@
     if (FCTX.dizin || FCTX.sheetDizin) {
       const src = FCTX.src();
       if (src === SUZ && Array.isArray(SUZ)) {
-        const key = [skip || "", FCTX.store || "", FCTX.br || "", FCTX.cat || "", F.k, F.y, F.q, F.u, F.t, F.b, F.m, F.r, F.i, F.f, F.fa, F.d, F.z].join("|"), h = FMEMO.get(key);
-        if (h && h.src === SUZ) return h.l;
+        const key = [skip || "", FCTX.store || "", FCTX.br || "", FCTX.cat || "", FCTX.bolum || "", F.k, F.y, F.q, F.u, F.t, F.b, F.m, F.r, F.i, F.f, F.fa, F.d, F.z].join("|"), h = FMEMO.get(key);
+        if (h && h.src === SUZ) { if (h.qe) FCTX.qe = h.qe; return h.l; }
         const l2 = fApplyHam(F, skip, src);
         if (FMEMO.size > 40) FMEMO.clear();
-        FMEMO.set(key, { src: SUZ, l: l2 });
+        FMEMO.set(key, { src: SUZ, l: l2, qe: F.q ? FCTX.qe : null });
         return l2;
       }
       return fApplyHam(F, skip, src);
@@ -1254,9 +1483,11 @@
   function fApplyHam(F, skip, hazir) {
     let l = hazir ? hazir : FCTX.src ? FCTX.src() : FCTX.store || FCTX.br ? findsRaw().filter(x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.br || bslug(x.b) === FCTX.br)) : findsRaw();
     if ((hazir || FCTX.src) && (FCTX.store || FCTX.br)) l = l.filter(x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.br || bslug(x.b) === FCTX.br));   // mağaza ya da marka sayfası
-    if (skip !== "k" && F.k !== "all") l = l.filter(x => kimeUyar(x, F.k));
+    const E = F.q ? qEtkin(F, l) : null; if (E) FCTX.qe = E;   // arama: boş kalmasın diye gerekirse gevşetilmiş hali
+    if (!FCTX.store && !FCTX.br && !FCTX.cat) { const ev = E && E.ev !== null ? E.ev : kapsamEv(F); l = l.filter(x => EVK.has(x.p) === ev); }   // Dipbu Home ile moda karışmaz
+    if (skip !== "k" && F.k !== "all") l = l.filter(x => EVK.has(x.p) || kimeUyar(x, F.k));   // ev ürününde kadın/erkek ayrımı yok
     if (skip !== "y" && skip !== "k" && F.y.length && F.k === "cocuk") l = l.filter(x => (x.age || []).some(a => F.y.includes(a)));
-    if (F.q) l = qApply(l, qParse(F.q));
+    if (E) l = qApply(l, E.Q);
     if (skip !== "u" && F.u.length) l = l.filter(x => F.u.includes(x.p));
     if (skip !== "t" && F.t && hazir && hazir === SUZ) { const kod = altKod(F); if (kod) l = l.filter(x => x.at === kod); }   // alt tür yalnızca dizin satırlarında var
     if (skip !== "b" && F.b.length) l = l.filter(x => (x.szt || []).some(t => F.b.includes(t)));   // seçili bedenlerden biri stokta olmalı; beden bilgisi olmayan ürün gösterilmez
@@ -1296,7 +1527,7 @@
      Ana sayfada hiçbir süzgeç yokken Dipbu'nun seçtiği indirimler gelir ve anında açılır; süzgeç ya da sıralama
      seçilince arama bütün katalogda yapılır, Dipbu'nun seçtikleri yine önce gelir. */
   const fCount = F => (F.k === "cocuk" ? F.y.length : 0) + (FCTX.cat ? 0 : F.u.length) + (F.t ? 1 : 0) + F.b.length + F.m.length + F.r.length + (F.i ? 1 : 0) + (F.f || F.fa ? 1 : 0) + (F.d ? 1 : 0) + (F.z ? 1 : 0);
-  const szLabel = t => { const g = t.slice(0, 1), v = t.slice(2); return g === "a" ? v + " numara" : /[a-zğüşöçı]/i.test(v) && v.length > 4 ? v : v + " beden"; };
+  const szLabel = t => { const g = t.slice(0, 1), v = t.slice(2); return g === "e" ? v : g === "a" ? v + " numara" : /[a-zğüşöçı]/i.test(v) && v.length > 4 ? v : v + " beden"; };
   const I_FILTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></svg>';
   const I_SORT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>';
   const I_DOWN = '<svg class="dn" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -1321,7 +1552,7 @@
     const F = fNorm(params), gerek = Math.max(60, F.n || 60);
     const akis = akisMi(F);
     // Kaynak: dip listesi (anında; akışta ve yalnızca ölçüme dayalı süzgeçte) ya da bütün katalog (süzgeç dizini)
-    FCTX.katTum = false; FCTX.src = null; FCTX.dizin = false; FCTX.metin = false; FCTX.yukleniyor = false;
+    FCTX.katTum = false; FCTX.src = null; FCTX.dizin = false; FCTX.metin = false; FCTX.yukleniyor = false; FCTX.qe = null;
     let l = akis || dipYeter(F) ? fApply(F) : null, dipBitti = false;
     if (!l || (akis && gerek > l.length)) {
       const dipL = l;
@@ -1330,22 +1561,24 @@
       l = fApply(F);
       if (dipL && FCTX.yukleniyor) { l = dipL; FCTX.yukleniyor = false; dipBitti = true; }   // akışın sonu: katalog gelene kadar dip listesi kalır
     }
-    if (!F.s) l = FCTX.dizin && !dipBitti ? onerilen(l, F) : recoSakli(l, F);
-    if (!F.s && F.q) l = qSirala(l, qParse(F.q));                    // aramada adında geçen ve aranan kategorideki ürün öne
-    if (F.s === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
-    if (F.s === "pahali") l = l.slice().sort((a, b) => b.eff - a.eff || b.pct - a.pct);
-    if (F.s === "indirim") l = l.slice().sort((a, b) => b.pct - a.pct || a.eff - b.eff);
-    if (F.s === "yeni") l = l.slice().sort((a, b) => dusAn(b) - dusAn(a) || b.pct - a.pct);
-    const Q = qParse(F.q);
-    const qSaw = Q.et.length ? '<div class="qsaw"><span class="qsaw-l">Aramanı şöyle anladım</span>' + Q.et.filter(e => !(Q.sort && F.s !== Q.sort && e.indexOf("Önce ") === 0)).map(e => '<span class="qsaw-c">' + esc(e) + "</span>").join("") +   // sıralama elle değiştirildiyse aramadaki yazılmaz
-      (Q.words.length ? '<span class="qsaw-w">adında ' + Q.words.map(w => "\u201c" + esc(w) + "\u201d").join(", ") + " geçenler</span>" : "") + "</div>" : "";
+    const E = F.q ? FCTX.qe || { Q: qParse(F.q), not: "" } : null, Q = E ? E.Q : qParse("");
+    const sir = F.s || (E && E.Q.sort) || "";   // arama gevşetilip fiyat şartı kalktıysa en ucuzlar önce
+    if (!sir) l = FCTX.dizin && !dipBitti ? onerilen(l, F) : recoSakli(l, F);
+    if (!sir && F.q) l = qSirala(l, Q);                    // aramada adında geçen ve aranan kategorideki ürün öne
+    if (sir === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
+    if (sir === "pahali") l = l.slice().sort((a, b) => b.eff - a.eff || b.pct - a.pct);
+    if (sir === "indirim") l = l.slice().sort((a, b) => b.pct - a.pct || a.eff - b.eff);
+    if (sir === "yeni") l = l.slice().sort((a, b) => dusAn(b) - dusAn(a) || b.pct - a.pct);
+    const qNot = E && E.not && !FCTX.yukleniyor ? '<p class="qnot" role="status">' + E.not + "</p>" : "";
+    const qSaw = Q.et.length ? '<div class="qsaw"><span class="qsaw-l">Aramanı şöyle anladım</span>' + Q.et.filter(e => !(Q.sort && sir !== Q.sort && e.indexOf("Önce ") === 0)).map(e => '<span class="qsaw-c">' + esc(e) + "</span>").join("") +   // sıralama elle değiştirildiyse aramadaki yazılmaz
+      (Q.words.length ? '<span class="qsaw-w">' + Q.words.map(w => "\u201c" + esc(w) + "\u201d").join(" ") + " araması</span>" : "") + "</div>" : "";
     // Aranan şey bir mağazanın adıysa mağaza sayfasına kısa yol
-    const qMag = F.q && FCTX.base === "#/" ? Object.keys(BRANDS).find(k => katTotal(k) > 0 && Q.words.length && norm(BRANDS[k].name).split(/[^a-z0-9]+/).filter(w => w.length > 2).every(w => Q.words.includes(w))) : "";
+    const qMag = F.q && (FCTX.base === "#/" || FCTX.base === "#/ev") ? Object.keys(BRANDS).find(k => katTotal(k) > 0 && Q.words.length && norm(BRANDS[k].name).split(/[^a-z0-9]+/).filter(w => w.length > 2).every(w => Q.words.includes(w))) : "";
     const qKopru = qMag ? '<div class="more-row"><a class="btn line block" href="#/marka/' + qMag + '">' + esc(BRANDS[qMag].name) + " mağazasının sayfasına git" + I.chev + "</a></div>" : "";
     const sayi = l.length, shown = Math.min(sayi, gerek);
     const daha = akis && !FCTX.dizin ? true : sayi > shown;   // akışın sonunda katalog devam eder
     const html =
-      listeAltTur(F) + listeCubuk(F) + listeUygulanan(F) + qSaw +
+      listeAltTur(F) + listeCubuk(F) + listeUygulanan(F) + qNot + qSaw +
       (FCTX.yukleniyor ? '<p class="lsay">Ürünler yükleniyor…</p><div class="pgrid">' + ISK_KART.repeat(6) + "</div>" : sayi
         ? (akis ? '<p class="lsay">Dipbu\'nun ölçtüğü en iyi indirimler önce</p>' : '<p class="lsay"><b>' + sayi.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length || Q.sz.length ? ", " + (Q.sz.length && !F.b.length ? "aradığın" : "seçtiğin") + " beden stokta" : "") + "</p>") +
           '<div class="pgrid">' + l.slice(0, shown).map(x => { const t = katCoz(x); return t ? findCard(t, F.b) : t === null ? ISK_KART : ""; }).join("") + "</div>" +
@@ -1371,7 +1604,7 @@
       '<button class="lb' + (F.s ? " on" : "") + '" data-fsrt aria-haspopup="dialog">' + I_SORT + esc(F.s ? sAd : "Sırala") + "</button>" +
       '<button class="lb' + (nF ? " on" : "") + '" data-fopen="" aria-haspopup="dialog">' + I_FILTER + "Filtrele" + (nF ? " <b>" + nF + "</b>" : "") + "</button>" +
       tg("z", "g", "Son 24 saat", n24, F.z === "g") + tg("d", 1, "Dipbu onaylı", nD, !!F.d) +
-      dugme("b", "Beden", F.b.length > 0, coklu("Beden", F.b, v => v.slice(2))) +
+      dugme("b", bedenAd(F), F.b.length > 0, coklu(bedenAd(F), F.b, v => v.slice(2))) +
       dugme("m", "Marka", F.m.length > 0, coklu("Marka", F.m, v => v)) +
       (FCTX.cat ? (tur ? dugme("t", "Tür", !!F.t, altAd(F)) : "") : dugme("u", "Kategori", F.u.length > 0, coklu("Kategori", F.u, v => PMAP[v].name))) +
       dugme("f", "Fiyat", !!(F.f || F.fa), fiyatAd(F.fa, F.f)) +
@@ -1402,8 +1635,19 @@
     const cip = al.map((e, i) => say[i + 1] || F.t === e[0] ? '<a class="ac' + (F.t === e[0] ? " on" : "") + '" href="' + findsLink(F, { t: F.t === e[0] ? "" : e[0], n: 0 }) + '"' + (F.t === e[0] ? ' aria-current="true"' : "") + ">" + esc(e[1]) + ' <span class="n">' + (say[i + 1] || 0).toLocaleString("tr-TR") + "</span></a>" : "").join("");
     return cip ? '<div class="falt"><a class="ac' + (F.t ? "" : " on") + '" href="' + findsLink(F, { t: "", n: 0 }) + '">Hepsi</a>' + cip + "</div>" : "";
   }
-  // Kimin için: liste ekranlarının en üstünde. Seçim telefonda hatırlanır (bütün listeler ve kampanyalar ona göre gelir).
-  const kimSekme = F => '<nav class="ltabs" aria-label="Kimin için">' + WHO.map(w => '<a class="lt' + (F.k === w[0] ? " on" : "") + '" href="' + findsLink(F, { k: w[0], y: [], n: 0 }) + '" data-gtab="' + w[0] + '"' + (F.k === w[0] ? ' aria-current="page"' : "") + ">" + w[1] + "</a>").join("") + "</nav>";
+  /* Kimin için + Home: liste ekranlarının en üstünde. Cinsiyet seçimi telefonda hatırlanır (bütün listeler ve kampanyalar ona göre
+     gelir). Home, ev ürünlerinin bölümüdür (#/ev, Dipbu Home): orada cinsiyet sekmeleri moda listesine döner. */
+  // Katalogda ev ürünü var mı (dizin inmeden mağaza listesine göre; inince kesin)
+  const evVar = () => { const m = (window.KATINDEX || {}).m; return m ? Object.values(m).some(o => Object.keys(o).some(k => EVK.has(k))) : Object.values(BRANDS).some(b => b.kind === "ev"); };
+  const kimSekme = F => {
+    const ev = !FCTX.store && !FCTX.br && kapsamEv(F);
+    return '<nav class="ltabs" aria-label="Bölüm">' + WHO.map(w => { const on = !ev && F.k === w[0];
+      return '<a class="lt' + (on ? " on" : "") + '" href="' + (ev ? "#/" + (w[0] !== gender ? "?k=" + w[0] : "") : findsLink(F, { k: w[0], y: [], n: 0 })) + '" data-gtab="' + w[0] + '"' + (on ? ' aria-current="page"' : "") + ">" + w[1] + "</a>"; }).join("") +
+      (ev || evVar() ? '<a class="lt lt-ev' + (ev ? " on" : "") + '" href="#/ev"' + (ev ? ' aria-current="page"' : "") + ">Home</a>" : "") + "</nav>";
+  };
+  // Ev ürünlerinde beden yerine ölçü yazılır; ev bölümünde "Kimin için" sorulmaz
+  const olcuMu = F => { if (FCTX.cat) return EVK.has(FCTX.cat); if (FCTX.store) return (BRANDS[FCTX.store] || {}).kind === "ev"; if (FCTX.br) { const l = fApply(F, "b"); return l.length > 0 && l.every(evMi); } return kapsamEv(F); };
+  const bedenAd = F => olcuMu(F) ? "Ölçü" : "Beden";
   /* ===== Filtrele ve Sırala sayfaları =====
      Filtrele iki katlıdır: önce süzgeç başlıkları (seçili olan sağda yazar), dokununca o süzgecin seçenekleri.
      Listedeki Beden, Marka… düğmeleri doğrudan o süzgecin seçeneklerini açar. Seçim taslakta (FD) durur, "N ürünü göster"
@@ -1451,8 +1695,10 @@
         return '<h3 class="fs-h">' + ad + '</h3><div class="szg">' + liste.map(x => { const t = g + ":" + x, on = F.b.includes(t); return '<button class="szb' + (on ? " on" : "") + (cB[t] ? "" : " zero") + '" data-f="b" data-v="' + esc(t) + '" aria-pressed="' + on + '">' + esc(x) + "</button>"; }).join("") + "</div>" +
           (hepsi.length > ana.length && ana.length >= 4 ? '<button class="fmore" data-fmore="b' + g + '">' + (acik ? "Daha az göster" : "Diğer bedenler (" + (hepsi.length - ana.length) + ")") + "</button>" : "");
       };
-      const kisi = KISILER.length ? '<h3 class="fs-h">Kayıtlı bedenler</h3><div class="fs-kisi">' + KISILER.map(k => { const b = kisiBedenler(k); return '<button class="kisi-b" data-fkisi="' + esc(k.id) + '"><b>' + esc(k.ad) + "</b><span>" + esc(b.map(t => t.slice(2)).join(", ") || "beden yok") + "</span></button>"; }).join("") + "</div>" : "";
-      const govde = (gosterG ? grup("g", "Giyim bedeni") : "") + (gosterA ? grup("a", "Ayakkabı numarası") : "") + (gosterC ? grup("c", "Çocuk bedeni") : "");
+      const ev = olcuMu(F);
+      const kisi = KISILER.length && !ev ? '<h3 class="fs-h">Kayıtlı bedenler</h3><div class="fs-kisi">' + KISILER.map(k => { const b = kisiBedenler(k); return '<button class="kisi-b" data-fkisi="' + esc(k.id) + '"><b>' + esc(k.ad) + "</b><span>" + esc(b.map(t => t.slice(2)).join(", ") || "beden yok") + "</span></button>"; }).join("") + "</div>" : "";
+      const govde = (ev ? "" : (gosterG ? grup("g", "Giyim bedeni") : "") + (gosterA ? grup("a", "Ayakkabı numarası") : "") + (gosterC ? grup("c", "Çocuk bedeni") : "")) + grup("e", "Ölçü");
+      if (ev) return (govde || '<p class="fs-wait">Bu seçimde ölçü bilgisi olan ürün yok.</p>') + '<p class="fs-not">Yalnızca seçtiğin ölçüsü stokta görünen ürünler kalır.</p>';
       return kisi + (govde || '<p class="fs-wait">Bu seçimde beden bilgisi olan ürün yok.</p>') +
         '<p class="fs-not">Yalnızca seçtiğin bedeni stokta görünen ürünler kalır. ' + (KISILER.length ? "" : '<a href="#/kisi/yeni">Bedenlerini kaydet</a>, bir dokunuşla seç.') + "</p>";
     }
@@ -1487,10 +1733,10 @@
     return '<div class="fs-list">' +
       anahtarS("z", "g", "Son 24 saat", "Dipbu onaylı, son 24 saatte düşenler", sayM(l24, son24), F.z === "g") +
       anahtarS("d", 1, "Dipbu onaylı", "Düşüşünü kendi ölçümümüzde gördüklerimiz", sayM(lD, x => x.ger), !!F.d) +
-      satirS("k", "Kimin için", F.k !== "all" ? GENDER_LABEL[F.k] + (F.k === "cocuk" && F.y.length ? ", " + F.y.map(y => AGES.find(a => a[0] === y)[1]).join(", ") : "") : "") +
+      (olcuMu(F) ? "" : satirS("k", "Kimin için", F.k !== "all" ? GENDER_LABEL[F.k] + (F.k === "cocuk" && F.y.length ? ", " + F.y.map(y => AGES.find(a => a[0] === y)[1]).join(", ") : "") : "")) +
       (FCTX.cat ? (tur ? satirS("t", "Tür", F.t ? altAd(F) : "") : "") : satirS("u", "Kategori", F.u.map(k => PMAP[k].name).join(", "))) +
       (!FCTX.cat && tur ? satirS("t", "Tür", F.t ? altAd(F) : "") : "") +
-      satirS("b", "Beden", F.b.map(t => t.slice(2)).join(", ")) +
+      satirS("b", bedenAd(F), F.b.map(t => t.slice(2)).join(", ")) +
       satirS("m", "Marka", F.m.join(", ")) +
       satirS("f", "Fiyat", fiyatAd(F.fa, F.f)) +
       satirS("i", "İndirim", indirimAd(F.i)) +
@@ -1504,7 +1750,7 @@
   function fSheetHtml() {
     const v = FV.v, geri = v && !FV.tek;
     return '<div class="fs-head">' + (geri ? '<button class="icon-btn fs-back" data-fback aria-label="Süzgeçlere dön">' + I.back + "</button>" : "") +
-      '<h2 id="sheet-t">' + F_BASLIK[v] + "</h2>" + (fDolu(FD, v) ? '<button class="fs-clear" data-fclear>Temizle</button>' : "") +
+      '<h2 id="sheet-t">' + (v === "b" ? bedenAd(FD) : F_BASLIK[v]) + "</h2>" + (fDolu(FD, v) ? '<button class="fs-clear" data-fclear>Temizle</button>' : "") +
       '<button class="clear-btn" data-close-sheet aria-label="Kapat">' + I.x + "</button></div>" +
       '<div class="fs-body" id="fs-body">' + fSheetBody(FD) + '</div><div class="fs-foot"><button class="btn accent block" data-fapply id="fs-apply">' + fCta(FD) + "</button></div>";
   }
@@ -1638,10 +1884,10 @@
         ((x.ref || x.old) > x.eff ? '<p class="it-save">' + (x.ger ? "Ölçtüğümüz önceki fiyattan " : "Mağazanın yazdığı eski fiyattan ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" : "") +
         renkBolum(x) + kargoNot + takipKutu(x) +
         (sizes.length
-          ? '<div class="it-sz" id="it-sz"><h3>Beden' + (sel ? ' <span>' + esc(sel) + "</span>" : "") + '</h3><div class="fopts">' +
+          ? '<div class="it-sz" id="it-sz"><h3>' + bAdX(x) + (sel ? ' <span>' + esc(sel) + "</span>" : "") + '</h3><div class="fopts">' +
               sizes.map(v => '<button class="fo sq' + (v === sel ? " on" : "") + (st[v] > 0 && st[v] <= 3 ? " low" : "") + '" data-item-sz="' + esc(v) + '" data-id="' + x.id + '" aria-pressed="' + (v === sel) + '">' + esc(v) + (st[v] > 0 && st[v] <= 3 ? '<i>son ' + st[v] + "</i>" : "") + "</button>").join("") +
-              "</div>" + (sel && st[sel] > 0 ? '<p class="it-stock' + (st[sel] <= 3 ? " low" : "") + '">' + (st[sel] <= 3 ? "Bu bedenden son " + st[sel] + " adet" : "Bu bedenden mağazada " + st[sel].toLocaleString("tr-TR") + " adet görüldü") + ".</p>" : "") +
-              "<small>Mağazanın ürün listesinde stokta görünen bedenler. Mağazanın sitesinde başka bedenler de olabilir.</small></div>"
+              "</div>" + (sel && st[sel] > 0 ? '<p class="it-stock' + (st[sel] <= 3 ? " low" : "") + '">' + (st[sel] <= 3 ? "Bu " + (evMi(x) ? "ölçüden" : "bedenden") + " son " + st[sel] + " adet" : "Bu " + (evMi(x) ? "ölçüden" : "bedenden") + " mağazada " + st[sel].toLocaleString("tr-TR") + " adet görüldü") + ".</p>" : "") +
+              "<small>Mağazanın ürün listesinde stokta görünen " + (evMi(x) ? "ölçüler. Mağazanın sitesinde başka ölçüler" : "bedenler. Mağazanın sitesinde başka bedenler") + " de olabilir.</small></div>"
           : (x.szYok === 1 ? '<div class="it-sz"><h3>Beden</h3><p class="it-szyok">Mağazanın ürün listesinde beden bilgisi yok. Bedeni mağazanın sayfasında seçersin.</p></div>'
             : x.szYok === 2 ? '<div class="it-sz"><h3>Beden <span>Tek ebat</span></h3></div>' : "") +
             (st[""] > 0 ? '<p class="it-stock' + (st[""] <= 3 ? " low" : "") + '">' + (st[""] <= 3 ? "Son " + st[""] + " adet" : "Mağazada " + st[""].toLocaleString("tr-TR") + " adet görüldü") + ".</p>" : "")) +
@@ -1663,7 +1909,7 @@
       '<div class="actionbar"><div class="actionbar-in it-bar"><div class="it-barp"><small>' + (x.eff < x.now ? "Sepette" : x.pct > 0 ? "%" + x.pct + " indirimli" : "Fiyat") + "</small><b>" + tlx(x.eff) + "</b></div>" +
         (inCart
           ? '<a class="btn line it-sep" href="#/sepet">' + I.check + "Sepette</a>"
-          : '<button class="btn line it-sep" data-item-add="' + x.id + '">' + (need ? "Beden seç" : "Sepete ekle") + "</button>") +
+          : '<button class="btn line it-sep" data-item-add="' + x.id + '">' + (need ? bAdX(x) + " seç" : "Sepete ekle") + "</button>") +
         '<a class="btn accent it-git" ' + storeAttrs(x) + ">Mağazaya git" + I.ext + "</a>" +
       "</div></div>",
       // fotoğraf önbellekten anında gelirse kutu hemen fotoğrafın kendi oranına geçer (yeniden çizimde sıçrama olmaz)
@@ -1702,10 +1948,10 @@
     if (!cart.some(c => c.u === u && (c.sz || "") === sz)) { cart.push(sz ? { u, sz } : { u }); cartSave(); track("add_to_cart", { product: u }); }
   }
   function cartSheet(x) {    // beden seçimi: yalnızca mağazada stokta görülen bedenler
-    openSheet('<h2 id="sheet-t">Beden seç</h2><p>' + esc(x.b) + ", " + esc(x.n) + '</p><div class="fopts">' +
+    openSheet('<h2 id="sheet-t">' + bAdX(x) + ' seç</h2><p>' + esc(x.b) + ", " + esc(x.n) + '</p><div class="fopts">' +
       sortSizes(x.sz).map(v => '<button class="fo sq' + (cart.some(c => c.u === x.u && c.sz === v) ? " on" : "") + (v === benimBeden(x) ? " benim" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '">' + esc(v) + "</button>").join("") +
       '</div><small>' + (benimBeden(x) ? "Senin bedenin <b>" + esc(benimBeden(x)) + "</b> işaretli. " : "") +
-      'Mağazanın ürün listesinde stokta görünen bedenler. Mağazanın sitesinde başka bedenler de olabilir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
+      'Mağazanın ürün listesinde stokta görünen ' + (evMi(x) ? "ölçüler. Mağazanın sitesinde başka ölçüler" : "bedenler. Mağazanın sitesinde başka bedenler") + ' de olabilir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
   }
   // Mağazada otomatik sepet: bağlantıyla sepete eklemeye izin veren mağazada (Shopify) tek dokunuşla ödeme sayfası açılır
   function cartLink(s, rows) {
@@ -2196,11 +2442,148 @@
     return { tab: "dipbu", html: head + favNot + kimSekme(F) + (akis ? katKisayol(F) : "") + L.html + ekler + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
   }
+  /* ===== Fotoğraftan kombin =====
+     Fotoğraf cihazda küçültülür (uzun kenar 640 piksel) ve Dipbu API'ye gönderilir (api/worker.js): yapay zekâ modeli
+     fotoğraftaki parçaları, renklerini ve kombinin tarzını yazar. Fotoğraf saklanmaz. Ürünler cihazda, Dipbu'nun kendi
+     katalogunda bulunur: her parça için aynı kategori, aynı renk ve tarifteki kelimeler (ekose, deri…); cinsiyet fotoğraftan.
+     Liste hiç boş kalmaz: renk ya da tarif tutmazsa aynı kategorinin en yakın ürünleri gelir. */
+  const KOMBIN_API = "https://dipbu-api.dipbu-app.workers.dev/kombin";
+  let KOMBIN = null;   // { resim, durum: "yukleniyor" | "tamam" | "hata", sonuc, hata, t0 }
+  function fotoKucult(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        try {
+          const k = Math.min(1, 640 / Math.max(im.naturalWidth || 1, im.naturalHeight || 1)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+          const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.82));
+        } catch (e) { URL.revokeObjectURL(url); rej(e); }
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("okunamadı")); };
+      im.src = url;
+    });
+  }
+  async function kombinBaslat(file) {
+    if (!file) return;
+    let resim; try { resim = await fotoKucult(file); } catch (e) { toast("Bu fotoğraf açılamadı. Başka bir fotoğraf dene."); return; }
+    KOMBIN = { resim, durum: "yukleniyor", t0: Date.now() };
+    track("photo_search", {});
+    suzRows(); adlarDurum();   // katalog dizini ve ürün adları bu arada insin
+    if (routeNow().indexOf("#/kombin") === 0) soft(); else go("#/kombin");
+    kombinSor(KOMBIN);
+  }
+  async function kombinSor(K) {
+    let zt = 0;
+    try {
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null; if (ctrl) zt = setTimeout(() => ctrl.abort(), 60000);
+      const r = await fetch(KOMBIN_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ resim: K.resim }), signal: ctrl ? ctrl.signal : undefined });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j || j.hata || !Array.isArray(j.parcalar)) { K.durum = "hata"; K.hata = (j && j.hata) || "Fotoğraf çözümlenemedi. Biraz sonra yeniden dene."; }
+      else { K.durum = "eslesiyor"; K.sonuc = j; track("photo_search_done", { parca: j.parcalar.length }); }   // parçalar geldi: şimdi katalogda aranır
+    } catch (e) { K.durum = "hata"; K.hata = navigator.onLine === false ? "İnternet bağlantısı yok. Bağlanınca yeniden dene." : "Fotoğraf çözümlenemedi. Biraz sonra yeniden dene."; }
+    clearTimeout(zt);
+    if (KOMBIN === K && routeNow().indexOf("#/kombin") === 0) render({ scroll: 0 });
+  }
+  // Bir parçanın Dipbu'daki karşılıkları: aynı kategori; renk, tarif kelimeleri ve Dipbu'nun ölçtüğü indirim öne
+  function kombinBul(pc, cins, rows) {
+    const kat = pc.kategori; let l = rows.filter(x => x.p === kat);
+    if (cins === "kadin" || cins === "erkek" || cins === "cocuk") { const g = l.filter(x => kimeUyar(x, cins)); if (g.length) l = g; }
+    const P = renkPalet(), ri = pc.renk && pc.renk !== "cok" ? P.findIndex(e => e[0] === pc.renk) : -1, bit = ri >= 0 ? 1 << ri : 0;
+    const G = qGrupKur(qTokens(qParse(pc.arama || ""))).gs.filter(g => g.renk < 0 && g.kat !== kat && !Q_KATTAM[g.w]);
+    const puan = new Map();
+    l.forEach(x => { const tx = qText(x); let p = 0; if (bit && ((x.rk || 0) & bit)) p += 6; G.forEach(g => { if (g.metin(tx)) p += 3; }); if (!x.kat) p += 2; p += Math.min(x.pct || 0, 70) / 35; puan.set(x, p); });
+    return tekle(l.slice().sort((a, b) => puan.get(b) - puan.get(a))).slice(0, 12);
+  }
+  const KMB_ADIM = ["Fotoğraftaki parçaları buluyoruz", "Renkleri ve stili okuyoruz", "Bütün markalarımızda arıyoruz…"];
+  /* Bekleme adımları gerçek sırayı izler: model parçaları ve renkleri okurken ilk iki adım (süreye göre), cevap gelince
+     üçüncü adım (katalogda arama; dizin inene kadar sürer), sonra sonuçlar. */
+  function kombinAdim() {
+    clearInterval(kombinAdim.t);
+    const K = KOMBIN;
+    const tik = () => {
+      const ol = document.getElementById("kmb-adim"); if (!ol || KOMBIN !== K || !K || (K.durum !== "yukleniyor" && K.durum !== "eslesiyor")) { clearInterval(kombinAdim.t); return; }
+      const i = K.durum === "eslesiyor" ? 2 : (Date.now() - K.t0) / 1000 < 4 ? 0 : 1;
+      ol.querySelectorAll("li").forEach((li, k) => { li.className = k < i ? "bitti" : k === i ? "simdi" : ""; });
+      if (K.durum === "eslesiyor" && Date.now() - (K.t1 || (K.t1 = Date.now())) > 650 && Array.isArray(suzRows()) && adlarDurum() !== null) { clearInterval(kombinAdim.t); K.durum = "tamam"; render({ scroll: 0 }); }
+      else if (K.durum === "eslesiyor" && suzRows() === false) { clearInterval(kombinAdim.t); K.durum = "tamam"; render({ scroll: 0 }); }   // dizin yoksa Dipbu'nun seçtikleri arasından
+    };
+    tik(); kombinAdim.t = setInterval(tik, 200);
+  }
+  function scrKombin() {
+    const head = '<header class="appbar"><div class="appbar-in"><button class="icon-btn" data-back="#/" aria-label="Geri">' + I.back + "</button><h1>Fotoğraftan kombin</h1></div></header>";
+    const K = KOMBIN, sec = '<button class="btn line" data-foto>' + I.cam + "Başka fotoğraf</button>";
+    if (!K) return { tab: "dipbu", html: head + '<div class="kmb-bos"><p>Bir kombin fotoğrafı seç; içindeki parçaları Dipbu\'daki mağazalarda bulalım. Fotoğraf yalnızca çözümlemek için kullanılır, saklanmaz.</p>' +
+      '<button class="btn accent" data-foto>' + I.cam + "Fotoğraf seç</button></div>" };
+    const foto = '<img class="kmb-foto" src="' + esc(K.resim) + '" alt="Seçtiğin fotoğraf">';
+    if (K.durum === "yukleniyor" || K.durum === "eslesiyor") return { tab: "dipbu", html: head + '<div class="kmb-bekle">' + foto + '<ol class="kmb-adim" id="kmb-adim" aria-live="polite">' +
+      KMB_ADIM.map(a => "<li><i aria-hidden=\"true\"></i>" + esc(a) + "</li>").join("") + "</ol></div>", after: kombinAdim };
+    if (K.durum === "hata") return { tab: "dipbu", html: head + '<div class="kmb-bekle">' + foto + '<p class="kmb-hata" role="alert">' + esc(K.hata) + '</p><div class="kmb-dug"><button class="btn accent" data-kombin-yeniden>Yeniden dene</button>' + sec + "</div></div>" };
+    const S = K.sonuc, P = S.parcalar || [], rows = suzRows(), adOK = adlarDurum();
+    const ozet = '<div class="kmb-oz">' + foto + '<p><b>\u2726 Gördüğümüz:</b> ' + esc(S.ozet || "") + "</p></div>";
+    if (!P.length) return { tab: "dipbu", html: head + ozet + '<p class="kmb-not">Bu fotoğrafta Dipbu\'da arayabileceğimiz bir giyim parçası bulamadık. Kıyafetin net göründüğü bir fotoğraf dene.</p><div class="kmb-dug">' + sec + "</div>" };
+    const yuk = rows === null || (Array.isArray(rows) && adOK === null);
+    const kaynak = Array.isArray(rows) ? rows : findsRaw();   // dizin yoksa Dipbu'nun seçtikleri arasından
+    const cins = S.cinsiyet, cinsQ = cins === "kadin" || cins === "erkek" ? "&k=" + cins : "";
+    const bolum = P.map(pc => {
+      const l = yuk ? [] : kombinBul(pc, cins, kaynak), bas = String(pc.arama || PMAP[pc.kategori].name);
+      const kartlar = yuk ? ISK_KART.repeat(4) : l.map(x => { const t = katCoz(x); return t ? findCard(t) : t === null ? ISK_KART : ""; }).join("");
+      return '<section class="section kmb-p">' + secHead(bas.charAt(0).toLocaleUpperCase("tr-TR") + bas.slice(1), PMAP[pc.kategori].name, "#/?q=" + encodeURIComponent(bas) + cinsQ, "Hepsini gör") +
+        (kartlar ? '<div class="rail">' + kartlar + "</div>" : '<p class="kmb-not">Bu parçaya benzeyen ürün şu an yok.</p>') + "</section>";
+    }).join("");
+    return { tab: "dipbu", html: head + ozet + bolum +
+      '<p class="note">Parçaları fotoğraftan yapay zekâ çıkarır; ürünler Dipbu\'daki mağazaların güncel listelerinden gelir. Benzerlik birebir aynı ürün demek değildir. Fotoğraf saklanmaz.</p><div class="kmb-dug">' + sec + "</div>" };
+  }
+  if (window.DIPBU_TEST) window.DIPBU_TEST.kombin = resim => { KOMBIN = { resim: resim || "data:image/jpeg;base64,AA==", durum: "yukleniyor", t0: Date.now() }; if (routeNow().indexOf("#/kombin") === 0) render({ scroll: 0 }); else go("#/kombin"); kombinSor(KOMBIN); };
+  /* ===== Arama önerileri: yazarken kutunun altında kategori, mağaza ve marka kısa yolları; boşken son aramalar ve fotoğrafla arama ===== */
+  function qOneriHtml(v) {
+    const Q = qParse(v), ws = qTokens(Q), satir = (h, ad, alt, ik) => '<a class="qo" href="' + h + '">' + (ik || I.search) + '<span class="qo-ad">' + ad + (alt ? "<small>" + esc(alt) + "</small>" : "") + "</span></a>";
+    if (!v.trim()) {
+      return '<button class="qo" data-foto>' + I.cam + '<span class="qo-ad">Fotoğrafla kombin bul<small>Fotoğraftaki parçaları mağazalarımızda arar</small></span></button>' +
+        recent.slice(0, 5).map(r => '<a class="qo" href="#/?q=' + encodeURIComponent(r) + '" data-qson>' + I.clock + '<span class="qo-ad">' + esc(r) + "</span></a>").join("");
+    }
+    const uy = hay => ws.length && ws.every(w => (" " + hay).includes(" " + w));
+    const cinsAd = Q.g ? WHO.find(w => w[0] === Q.g)[1] + " · " : "", cinsY = Q.g ? "/" + Q.g : "";
+    let kat = PRODUCTS.filter(p => p.g !== "kart" && PMAP[p.k] && uy(norm(p.name + " " + (SYN[p.k] || ""))));
+    if (!kat.length && ws.length === 1 && ws[0].length >= 4) { const w = ws[0], m = ws[0].length >= 7 ? 2 : 1; kat = PRODUCTS.filter(p => PMAP[p.k] && norm(p.name + " " + (SYN[p.k] || "")).split(/[^a-z0-9]+/).some(t => t.length >= 4 && qMesafe(w, t.slice(0, w.length + 1), m) <= m)); }
+    const magaza = Object.keys(BRANDS).filter(k => katTotal(k) > 0 && uy(norm(BRANDS[k].name)));
+    const mr = (pBrandsTam() || pBrands()).filter(e => uy(norm(e.name)) && !magaza.some(k => bslug(BRANDS[k].name) === e.k)).sort((a, b) => b.n - a.n);
+    if (!kat.length && !magaza.length && !mr.length) return "";   // kısa yol yoksa sonuçlar zaten altta
+    return satir(findsLink(fNorm({ q: v }), { q: v, n: 0 }), "\u201c" + esc(v.trim()) + "\u201d ara", "", I.search) +
+      kat.slice(0, 4).map(p => satir("#/urun/" + p.k + (EVK.has(p.k) ? "" : cinsY), esc(cinsAd + p.name), EVK.has(p.k) ? "Dipbu Home kategorisi" : "Kategori", I.grid)).join("") +
+      magaza.slice(0, 3).map(k => satir("#/marka/" + k, esc(BRANDS[k].name), "Mağaza · " + katTotal(k).toLocaleString("tr-TR") + " ürün", I.shop)).join("") +
+      mr.slice(0, 4).map(e => satir("#/indirim/" + e.k, esc(e.name), "Marka" + (e.n ? " · " + e.n.toLocaleString("tr-TR") + " ürün" : ""), I.tag)).join("");
+  }
+  function qOneriGoster() {
+    const el = document.getElementById("pq"), kut = document.getElementById("qoner"); if (!el || !kut) return;
+    kut.innerHTML = qOneriHtml(el.value); kut.hidden = !kut.innerHTML; document.body.classList.toggle("qacik", !kut.hidden);
+  }
+  function qOneriKapat() { const kut = document.getElementById("qoner"); if (kut) kut.hidden = true; document.body.classList.remove("qacik"); }
+  function qSonKaydet(v) { v = String(v || "").trim(); if (v.length < 2) return; recent = [v].concat(recent.filter(r => norm(r) !== norm(v))).slice(0, 6); save("ir-recent", recent); track("search", { search_term: v }); }
+  /* ===== Dipbu Home: ev ürünleri (nevresim, havlu, sofra, mutfak, ev tekstili, dekorasyon) =====
+     Moda listelerinden ayrı bölüm (üstteki Home sekmesi): bütün katalogdaki ev ürünleri, Dipbu'nun ölçtüğü indirimler önce.
+     Ev ürününde kadın/erkek ayrımı ve beden yoktur; süzgeçte beden yerine ölçü (tek kişilik, 50x90 cm…) çıkar. */
+  function scrEv(params) {
+    FCTX = { base: "#/ev", store: "", cat: "", br: "", bolum: "ev" };
+    const F = fNorm(params), L = listing(params);
+    const magK = Object.keys(BRANDS).filter(k => BRANDS[k].kind === "ev" && katTotal(k) > 0);
+    const magRail = magK.length && !F.q ? '<section class="section">' + secHead("Ev mağazaları", "", "", "") +
+      '<div class="rail logorail">' + magK.map(k => '<a class="lgt" href="#/marka/' + k + '">' + logoOpen(k, " lg") + '</span><span>' + esc(BRANDS[k].name) + "</span></a>").join("") + "</div></section>" : "";
+    return { tab: "dipbu", html: appbarFind("Nevresim, havlu, tabak ara", L.v.q, "") + kimSekme(F) + (F.q || fCount(F) ? "" : evKisayol()) + L.html + magRail + footerLinks() };
+  }
+  // Dipbu Home kategorileri: yuvarlak fotoğraflı kısa yollar (fotoğraf katalog dizininden: o kategorinin bir ürünü)
+  function evKisayol() {
+    const KI = katIndex(), say = {};
+    Object.values(KI.m || {}).forEach(o => Object.keys(o).forEach(k => { if (EVK.has(k)) say[k] = (say[k] || 0) + o[k]; }));
+    const keys = [...EVK].filter(k => say[k] > 0); if (!keys.length) return "";
+    const foto = u => u ? '<img src="' + esc(kucukGorsel(u)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
+    return '<div class="kbub" aria-label="Dipbu Home kategorileri">' + keys.map(k => '<a class="kb" href="#/urun/' + k + '"><i>' + foto((KI.ki || {})[k]) + "</i><span>" + esc(PMAP[k].name) + "</span></a>").join("") + "</div>";
+  }
   /* Kategori kısa yolları (yalnızca ana sayfa akışında): yuvarlak fotoğraflı, yana kayan sıra. Fotoğraf o kategorinin
      Dipbu'daki en iyi indiriminden; dokununca kategorinin bütün ürünleri açılır. İlk sırada "Sırayla keşfet". */
   function katKisayol(F) {
     const say = {}, img = {};
-    findsRaw().forEach(x => { if (!kimeUyar(x, F.k)) return; say[x.p] = (say[x.p] || 0) + 1; if (!img[x.p] && x.img) img[x.p] = x.img; });
+    findsRaw().forEach(x => { if (evMi(x) || !kimeUyar(x, F.k)) return; say[x.p] = (say[x.p] || 0) + 1; if (!img[x.p] && x.img) img[x.p] = x.img; });
     const keys = Object.keys(say).filter(k => PMAP[k]).sort((a, b) => say[b] - say[a]);
     if (keys.length < 4) return "";
     const dk = deckList(), foto = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
@@ -2213,7 +2596,7 @@
   // "Sırayla keşfet" destesi: sıra oturumda bir kez kurulur (her liste çiziminde 6 bin ürünü yeniden sıralamak gereksizdi)
   let DECK = { k: "", l: [] };
   function deckList() {
-    const f = finds(), k = TOHUM + "|" + gender + "|" + f.length;
+    const f = finds().filter(x => !evMi(x)), k = TOHUM + "|" + gender + "|" + f.length;   // "Sırayla keşfet" moda ürünleri (ev ürünleri Dipbu Home'da)
     if (DECK.k !== k) DECK = { k, l: reco(f) };
     return DECK.l.filter(x => !swiped.has(x.id));
   }
@@ -2317,13 +2700,18 @@
     findsRaw().forEach(x => { if (!kimeUyar(x, gender)) return; say[x.p] = (say[x.p] || 0) + 1; if (!img[x.p] && x.img) img[x.p] = x.img; });
     // Kategori sırası: o cinsiyette Dipbu'daki indirim sayısı; "Hepsi"de katalogda olup dip listesinde olmayanlar da (sonda)
     const kat = {}; Object.values(katIndex().m || {}).forEach(o => Object.keys(o).forEach(k => { if (PMAP[k]) kat[k] = (kat[k] || 0) + o[k]; }));
-    const keys = Object.keys(Object.assign({}, gender === "all" ? kat : {}, say)).filter(k => PMAP[k]).sort((a, b) => (say[b] || 0) - (say[a] || 0) || (kat[b] || 0) - (kat[a] || 0));
+    const keys = Object.keys(Object.assign({}, gender === "all" ? kat : {}, say)).filter(k => PMAP[k] && !EVK.has(k)).sort((a, b) => (say[b] || 0) - (say[a] || 0) || (kat[b] || 0) - (kat[a] || 0));
     const foto = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
+    // Dipbu Home: ev kategorileri ayrı bölümde (cinsiyetten bağımsız)
+    const KI = katIndex().ki || {}, evKeys = [...EVK].filter(k => kat[k] > 0);
+    const evBolum = evKeys.length ? '<section class="section">' + secHead("Dipbu Home", "Ev ürünlerinde indirimler", "#/ev", "Tümü") + '<div class="klist">' +
+      '<a class="krow" href="#/ev"><i class="kall">' + I.grid + '</i><span class="kr-ad">Bütün ev ürünleri<small>Nevresim, havlu, sofra, dekorasyon</small></span>' + I.chev + "</a>" +
+      evKeys.map(k => '<a class="krow" href="#/urun/' + k + '"><i>' + foto(img[k] || (KI[k] ? kucukGorsel(KI[k]) : "")) + '</i><span class="kr-ad">' + esc(PMAP[k].name) + "</span>" + I.chev + "</a>").join("") + "</div></section>" : "";
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("kat") + kimSekmeGlobal() +
       (keys.length ? '<div class="klist">' +
           '<a class="krow" href="#/"><i class="kall">' + I.grid + '</i><span class="kr-ad">Bütün ürünler<small>Dipbu\'nun ölçtüğü indirimler önce</small></span>' + I.chev + "</a>" +
           keys.map(k => '<a class="krow" href="#/urun/' + k + '"><i>' + foto(img[k]) + '</i><span class="kr-ad">' + esc(PMAP[k].name) + "</span>" + I.chev + "</a>").join("") + "</div>"
-        : empty("", "Bu seçimde ürün yok", "“Hepsi”ni seçersen bütün kategorileri görürsün.")) };
+        : empty("", "Bu seçimde ürün yok", "“Hepsi”ni seçersen bütün kategorileri görürsün.")) + evBolum };
   }
   function catSeg(on) {
     return '<div class="seg" role="tablist" aria-label="Göz at"><a class="seg-b' + (on === "kat" ? " on" : "") + '" role="tab" aria-selected="' + (on === "kat") + '" href="#/kategoriler">Kategoriler</a>' +
@@ -2452,7 +2840,7 @@
         '<button class="icon-btn' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(b.name) + ' favorilere ekle">' + I.star + "</button></div>" +
       campNote(esc(b.name) + " kampanya ve kuponları", camps, { noLogo: true }, false) +
       (hidden ? '<p class="note">Bu mağazanın ' + hidden + ' kart/üyelik kampanyası daha var. <a href="#/sana-ozel">Kartını seçersen</a> görünür.</p>' : "") +
-      kimSekme(F) + L.html +
+      (b.kind === "ev" ? "" : kimSekme(F)) + L.html +
       '<p class="note"><a href="' + esc(brandUrl(k)) + '" target="_blank" rel="' + relOut(b.aff) + '" data-out="' + k + '">' + esc(b.name) + " sitesine git</a></p>" };
   }
 
@@ -2880,6 +3268,7 @@
         "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, sepetin, teslimat adresin, kaydettiğin kampanyalar ve son aramaların yalnızca senin cihazındaki tarayıcı hafızasında (localStorage) saklanır; sunucumuza gönderilmez. Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Kendi çerezimizi kullanmıyoruz ve reklam ya da analiz amaçlı takip yapmıyoruz.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
+        "<h3>Fotoğrafla arama</h3><p>“Fotoğrafla kombin bul”u kullanırsan seçtiğin fotoğraf cihazında küçültülür ve içindeki giyim parçalarını çözümlemek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir. Fotoğraf yalnızca bu çözümleme için kullanılır; biz saklamayız ve kaydetmeyiz. Geriye yalnızca parçaların kategorisi, rengi ve kısa tarifi döner; ürünler cihazında, Dipbu'nun ürün listesinde aranır. İstek sırasında IP adresin gibi teknik bilgiler Cloudflare'e iletilir. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
         "<h3>Hatırlatmalar ve bildirimler</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Dipbu uygulamasında ise hatırlatma, izin verirsen telefonunda yerel bildirim olarak kurulur. Hatırlatmalar yalnızca senin cihazında tutulur; biz göremeyiz.</p>" +
@@ -3015,6 +3404,8 @@
       case "magazalar": r = scrStores(params); break;
       case "kuponlar": r = scrCoupons(); break;
       case "dipbu": r = params.p ? scrItem(params.p, params) : scrFinds(params); if (r.title) title = r.title; break;
+      case "kombin": r = scrKombin(); title = "Fotoğraftan kombin"; break;
+      case "ev": r = scrEv(params); title = "Dipbu Home: nevresim, havlu, sofra ve dekorasyonda indirimler"; break;
       case "sepet": r = scrCart(); break;
       case "taktikler": r = scrTactics(); break;
       case "taktik": r = scrTactic(parts[1]); break;
@@ -3037,7 +3428,11 @@
     }
     document.title = (title || TITLES[parts[0]] || "İndirimli giyim ve ayakkabı ürünleri tek yerde") + " · Dipbu";
     const app = document.getElementById("app");
+    // Aynı ekran yenilenirken (katalog parçası indi…) arama kutusuna yazmaya devam edilebilsin: odak, yazı ve öneriler korunur
+    const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || opts.keepChips !== false) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;
+    document.body.classList.remove("qacik");
     app.innerHTML = r.html;
+    if (odak) { const el = document.getElementById("pq"); if (el) { if (el.value !== odak.v) el.value = odak.v; try { el.focus({ preventScroll: true }); el.setSelectionRange(odak.a, odak.b); } catch (e) {} if (odak.acik) qOneriGoster(); } }
     app.classList.toggle("no-tabbar", !!r.noTab);
     const tb = document.getElementById("tabbar");
     tb.classList.toggle("hidden", !!r.noTab);
@@ -3172,7 +3567,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
+  const SEL = "[data-addr-save],[data-addr-del],[data-copy-addr],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -3182,6 +3577,9 @@
       track("outbound_click", { brand: d.out, campaign: d.ck || "" }); return;
     }
     if (d.closeSheet !== undefined) { closeSheet(); return; }
+    if (d.foto !== undefined) { qOneriKapat(); try { FOTO_GIRIS.click(); } catch (er) {} return; }
+    if (d.kombinYeniden !== undefined) { if (KOMBIN) { KOMBIN.durum = "yukleniyor"; KOMBIN.t0 = Date.now(); KOMBIN.t1 = 0; render({ scroll: 0 }); kombinSor(KOMBIN); } return; }
+    if (t.classList.contains("qo")) { const pq = document.getElementById("pq"); if (pq) qSonKaydet(pq.value); qOneriKapat(); return; }   // öneri bağlantısı kendisi açılır
     if (d.gcal) { track("reminder_add", { method: "google", campaign: d.gcal }); toast("Google Takvim açılıyor…"); setTimeout(() => closeSheet(), 300); return; }
     if (d.ics) { const c = BYKEY[d.ics], r = c && remindInfo(c); if (r) { downloadICS(c, r); track("reminder_add", { method: "ics", campaign: d.ics }); toast("Takvim dosyası hazırlandı"); } closeSheet(); return; }
     if (d.remind) { const c = BYKEY[d.remind]; if (c) remindSheet(c); return; }
@@ -3245,7 +3643,7 @@
     if (d.itemAdd) {       // ürün detayındaki düğme: bedenli üründe önce beden seçilir
       const x = FBYID[d.itemAdd] || KBYID[d.itemAdd]; if (!x) return;   // katalogdan açılan (dip listesinde olmayan) ürün de sepete girer
       const sizes = x.sz || [], sel = sizes.length === 1 ? sizes[0] : (itemSz[x.id] || "");
-      if (sizes.length && !sel) { toast("Önce bedenini seç"); const el = document.getElementById("it-sz"); if (el) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); el.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
+      if (sizes.length && !sel) { toast(evMi(x) ? "Önce ölçüsünü seç" : "Önce bedenini seç"); const el = document.getElementById("it-sz"); if (el) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); el.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
       cartPut(x.u, sel); toast("Sepete eklendi" + (sel ? ", beden " + sel : "")); soft(); return;
     }
     if (d.itemShare) { shareItem(FBYID[d.itemShare] || KBYID[d.itemShare]); return; }
@@ -3350,7 +3748,8 @@
     if (e.key === "Escape" && document.getElementById("sheet")) { closeSheet(); return; }
     if (document.getElementById("deck") && !document.getElementById("sheet")) { const a = { ArrowRight: "like", ArrowLeft: "pass", ArrowDown: "cart" }[e.key]; if (a) { e.preventDefault(); deckDo(a); return; } }
     if (e.key === "Enter" && e.target.id === "q") { e.preventDefault(); runSearch(true); e.target.blur(); }
-    if (e.key === "Enter" && e.target.id === "pq") { e.preventDefault(); e.target.blur(); }
+    if (e.key === "Enter" && e.target.id === "pq") { e.preventDefault(); qSonKaydet(e.target.value); qOneriKapat(); e.target.blur(); }
+    if (e.key === "Escape" && e.target.id === "pq") { qOneriKapat(); e.target.blur(); }
     if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && e.target.closest && e.target.closest("#addr-form")) { e.preventDefault(); addrSave(); }
   });
 
@@ -3371,6 +3770,11 @@
     }
   });
 
+  document.addEventListener("focusin", e => { if (e.target.id === "pq") qOneriGoster(); });
+  document.addEventListener("focusout", e => { if (e.target.id === "pq") setTimeout(() => { const a = document.activeElement; if (!a || a.id !== "pq") qOneriKapat(); }, 180); });
+  // Fotoğraftan kombin: gizli dosya seçici (telefonda kamera ya da fotoğraflar)
+  const FOTO_GIRIS = (() => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.id = "fotoq"; i.hidden = true; i.setAttribute("aria-hidden", "true");
+    i.addEventListener("change", () => { const f = i.files && i.files[0]; i.value = ""; if (f) kombinBaslat(f); }); document.body.appendChild(i); return i; })();
   // Dipbu sayfası: adresi güncelle ve yalnızca sonuçları yeniden çiz (arama kutusu odağını korur)
   function findsSet(over) {
     const P = Object.assign({}, parse(routeNow()).params); if ("q" in over) P.q = over.q;   // arama değiştiyse süzgeç yeni aramaya göre kurulur
@@ -3404,7 +3808,7 @@
       return;
     }
     if (e.target.id === "q") { clearTimeout(qTimer); qTimer = setTimeout(() => runSearch(false), 180); }
-    if (e.target.id === "pq") { clearTimeout(qTimer); qTimer = setTimeout(() => findsSet({ q: e.target.value.trim(), n: 0 }), 220); }
+    if (e.target.id === "pq") { qOneriGoster(); clearTimeout(qTimer); qTimer = setTimeout(() => findsSet({ q: e.target.value.trim(), n: 0 }), 220); }
     if (e.target.id === "camp-filter") {
       const v = norm(e.target.value.trim()); let shown = 0;
       document.querySelectorAll("#camp-list .cg").forEach(r => { const ok = !v || r.dataset.name.includes(v); r.hidden = !ok; if (ok) shown++; });

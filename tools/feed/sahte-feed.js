@@ -1,12 +1,30 @@
 // Sahte feed: fetch yerine küçük bir XML döner (gerçek feed okunmaz, gizli adres gerekmez)
-const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol) => `<item><g:id>${magaza}-${i}-${beden}</g:id><title>${ad}</title><description>Deneme</description>
+const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<item><g:id>${magaza}-${i}-${beden}</g:id><title>${ad}</title><description>Deneme</description>
 <link>https://ad.reklm.com/aff_c?offer_id=1&amp;aff_id=2&amp;url=${encodeURIComponent("https://www." + magaza + ".com" + (String(yol || "").startsWith("/") ? yol : "/urun-" + (yol || i)))}</link>
 <g:image_link>https://cdn.${magaza}.com/${i}.jpg</g:image_link><g:price>${fiyat} TRY</g:price><g:sale_price>${indirimli} TRY</g:sale_price>
-<g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>Marka</g:brand><g:item_group_id>g${i}</g:item_group_id>
-<g:product_type>Kadın &gt; Giyim</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>female</g:gender></item>`;
+<g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>${ek && ek.marka != null ? ek.marka : "Marka"}</g:brand><g:item_group_id>g${i}</g:item_group_id>
+<g:product_type>${ek && ek.tip ? ek.tip : "Kadın &gt; Giyim"}</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>female</g:gender></item>`;
 global.fetch = async (url) => {
   const m = String(url).match(/\/([a-z0-9-]+)\.xml$/), magaza = (m ? m[1] : "x").replace(/[^a-z0-9]/g, "");
   let x = "<rss><channel>";
+  /* Dipbu Home mağazaları (stores.json "bolum": "ev") ve seçili markalı mağazalar kendi ürünlerini verir */
+  const EV = {
+    tac: () => urun(101, magaza, "Taç Alvy Ranforce Tek Kişilik Nevresim Takımı Gri", "Gri", "Tek Kişilik", 2999, 2999, true, "", { marka: "TAÇ", tip: "1000 tl üstü ürünler" }) +
+      urun(102, magaza, "Taç Lisanslı Disney Pamuk Tek Kişilik Pike Takımı", "Çok Renkli", "Tek Kişilik", 3440, 3440, true, "", { marka: "LISANSLI" }) +
+      urun(103, magaza, "Lisanslı Fenerbahçe Forma 45x45 cm Kırlent", "Çok Renkli", "45X45", 520, 520, true, "", { marka: "LISANSLI" }) +
+      urun(104, magaza, "Taç Hedera Pamuk 50x90 cm Yüz Havlusu Bej", "Bej", "50X90", 655, 400, true, "", { marka: "TAÇ" }) +
+      urun(105, magaza, "Kadın Pamuklu Tişört", "Siyah", "M", 500, 250, true, "", { marka: "TAÇ" }),          // ev mağazasında giyim alınmaz
+    madamecocodanda: () => urun(111, magaza, "Travis 6-Lı Çay Tabağı", "Standart", "", 429.99, 322.49, true, "", { marka: "Madame Coco", tip: "Sofra &gt; Tabak &amp; Kase &gt; Tabaklar" }) +
+      urun(112, magaza, "Morroni Kadın Terlik - Renkli", "Renkli", "", 399.99, 299.99, true, "", { marka: "Madame Coco", tip: "Ev &amp; Yaşam &gt; Ev Giyim &gt; Terlik" }),
+    kutahyaporselen: () => urun(121, magaza, "Kütahya Porselen Moderna 16 Parça 4 Kişilik Yemek Takımı", "", "", 3369.6, 3369.6, true, "", { marka: "", tip: "SOFRA &gt; YEMEK TAKIMLARI" }),
+    modanisatr: () => urun(131, magaza, "Mizalle Krep Tesettür Elbise Siyah", "Siyah", "38", 2000, 2000, true, "", { marka: "MIZALLE", tip: "Tesettür Giyim &gt; Elbiseler &gt; Tesettür Elbise" }) +
+      urun(132, magaza, "Erkek Spor Ayakkabı Siyah", "Siyah", "42", 2500, 2500, true, "", { marka: "LumberJack", tip: "Ayakkabı &amp; Çanta &gt; Erkek Ayakkabı" }) +
+      urun(133, magaza, "Kadın Butik Tesettür Elbise", "Mavi", "38", 900, 900, true, "", { marka: "İmaj Butik", tip: "Tesettür Giyim &gt; Elbiseler" }),
+    fitmoda: () => urun(141, magaza, "Puma Essentials Erkek Kısa Kollu T-Shirt Siyah", "", "", 999, 999, true, "", { marka: "Puma", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" }) +
+      urun(142, magaza, "Nike Refuel Bottle Grip 700 ml Matara Mavi", "", "", 999, 999, true, "", { marka: "Nike", tip: "Spor Aksesuar &gt; Shaker &amp; Su Matarası" }) +
+      urun(143, magaza, "MuscleCloth Tech Kısa Kollu T-Shirt Siyah", "", "", 799, 799, true, "", { marka: "MuscleCloth", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" })
+  };
+  if (EV[magaza]) return new Response(x + EV[magaza]() + "</channel></rss>", { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
   x += urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "S", 500, 250, true) + urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "M", 500, 250, true);
   x += urun(2, magaza, "Kadın Keten Gömlek", "Ekru", "M", 900, 900, true);
   x += urun(3, magaza, "Kadın Yün Kazak", "", "L", 1200, 600, true);                                   // renk alanı boş

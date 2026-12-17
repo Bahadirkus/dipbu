@@ -27,7 +27,7 @@ if (errors.length) return finish();
 const B = W.BRANDS;
 const PRODS = new Set(W.PRODUCTS.map(p => p.k).concat("genel"));
 const PERKS = new Set(W.PERK_GROUPS.flatMap(g => g.items.map(i => i.k)));
-const KINDS = new Set(["giyim", "ayakkabi", "icgiyim", "tesettur", "taki", "spor", "kozmetik", "coklu"]);
+const KINDS = new Set(["giyim", "ayakkabi", "icgiyim", "tesettur", "taki", "spor", "kozmetik", "ev", "coklu"]);
 const TYPES = new Set(["indirim", "kupon", "kart", "taksit", "sezon"]);
 const GENS = new Set(["kadin", "erkek", "cocuk"]);
 const CHANNELS = new Set(["online", "magaza", "her_ikisi", "uygulama", "belirsiz"]);
