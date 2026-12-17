@@ -16,6 +16,14 @@ on:
         description: "Her feed'den incelenecek satır sayısı"
         required: false
         default: "4000"
+      ornek:
+        description: "Kaç ad örneği yazılsın (ürün tipi ve beden ile); 0 = hiç"
+        required: false
+        default: "0"
+      marka_tum:
+        description: "1 ise bütün markalar yazılır"
+        required: false
+        default: ""
 jobs:
   tani:
     runs-on: ubuntu-latest
@@ -30,4 +38,6 @@ jobs:
           LIMIT: ${{ inputs.limit }}
           ARA: ${{ inputs.ara }}
           BEDEN: "1"
+          ORNEK: ${{ inputs.ornek }}
+          MARKA_TUM: ${{ inputs.marka_tum }}
         run: node tools/feed/alanlar.js ${{ inputs.magazalar }}
