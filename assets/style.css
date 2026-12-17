@@ -1319,3 +1319,4 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .ai-yazar textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kmb-res{width:fit-content;max-width:100%}
 .kmb-res .kmb-foto{width:auto;max-width:100%;max-height:min(52vh,520px);object-fit:fill}
+.btn.block.kmb-kur{width:auto}

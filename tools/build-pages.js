@@ -89,6 +89,9 @@ add({ url: "/kategoriler", title: "Kategoriler", index: true, prio: "0.8",
       "<h2>Kategoriler</h2>" + ul(evK.map(p => '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a></li>")) +
       "<h2>Mağazalar</h2>" + ul(evM.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + "</a></li>")) });
 }
+add({ url: "/ai", title: "Dipbu AI: kombin kur, ürün sor", index: true, prio: "0.7",
+  desc: "Ne aradığını yaz; Dipbu AI kimin için olduğunu ve bütçeni sorup " + nStores + " mağazanın ürünlerinden kombin kursun. Parçayı değiştir, kilitle, saat ya da çanta ekle. Fotoğraftan kombin de bulur.",
+  body: "<h1>Dipbu AI</h1><p>Ne aradığını yaz (ör. sade bir mezuniyet kombini). Gerekirse kimin için olduğunu ve bütçeni sorar, ürünleri Dipbu'daki mağazaların güncel listelerinden seçip kombin kurar. Parçaları tek tek değiştirebilir, kilitleyebilir, saat, şapka ya da çanta ekleyebilirsin. Beğendiğin bir kombinin fotoğrafını yüklersen parçalarını numaralayıp mağazalarımızda arar.</p>" + NAV });
 add({ url: "/magazalar", title: "Mağazalar", index: true, prio: "0.8",
   desc: nStores + " mağazanın güncel indirim, kupon ve kart kampanyaları. Mağazanı seç, geçerli kampanyaları ve bitiş tarihlerini gör.",
   body: "<h1>Mağazalar</h1>" + NAV + ul(brandIds.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + "</a> (" + (byBrand[k] || []).length + " kampanya)</li>")) });
