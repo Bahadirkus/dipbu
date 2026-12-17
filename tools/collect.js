@@ -18,7 +18,11 @@
     ["pijama", /(pijama|gecelik|sabahlık|sabahlik|robdöşambr|ev terliği|panduf|bornoz)/],
     ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b(?![- ]?on)|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içli[kğ]|iç çamaşır|bustiyer|büstiyer|deniz şortu|deniz şort|yüzme şortu|mayo şortu|(?<!(kayak|kar|yağmur|bebek) )kombinezon(?![a-zçğıöşü])|pareo)/],
     ["canta", /(çanta|valiz|portföy|clutch|\bbags?\b|backpack|tote\b|crossbody|cross ?body|xbody)/],
-    ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşar[pb]|cüzdan|kartlı[kğ]|gözlü[kğ]|şemsiye|kol düğmesi|anahtarlı[kğ]|bandana|boyunlu[kğ]|mendil|kasket|ushanka|balaklava|kulaklık|uyku maskesi|pantolon askı|deri boyası|ayakkabı boyası|boyası$|sprey|ayakkabı bakım|tabanlık|bağcı(k|ğı)(?![a-zçğıöşü])|ayakkabı kaşığı|ayakkabı süsü)/],
+    ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşar[pb]|cüzdan|kartlı[kğ]|gözlü[kğ]|şemsiye|kol düğmesi|anahtarlı[kğ]|bandana|boyunlu[kğ]|mendil|kasket|ushanka|balaklava|kulaklık|uyku maskesi|pantolon askı)/],
+    /* Ayakkabı bakım ürünleri (boya, sprey, tabanlık, bağcık, kaşık, süs) giyim değildir: "bakim" diye tanınır ve
+       hiçbir kategoriye girmez (catOf boş döner, haric() doğru döner). Adın EN SONUNDAKİ ürün sözcüğü yine kazanır:
+       "Bağcık Detaylı Ayakkabı" ayakkabıdır, "Ortopedik Tabanlıklı Terlik" terliktir. */
+    ["bakim", /(deri boyası|ayakkabı boyası|süet boyası|boyası$|(?<![a-zçğıöşü])sprey(i)?(?![a-zçğıöşü])|ayakkabı bakım|bakım seti|temizleme köpüğü|(?<![a-zçğıöşü])tabanlı[kğ](ı)?(?![a-zçğıöşü])|(?<![a-zçğıöşü])bağcı(k|ğı)(?![a-zçğıöşü])|ayakkabı kaşığı|ayakkabı süsü|jibbitz|tabanex|süngeri|fırçası$|(?<![a-zçğıöşü])taban(?![a-zçğıöşü])|re-?fresh ball|(?<![a-zçğıöşü])odor(?![a-zçğıöşü])|^renksiz\s*\.?$)/],
     // \b Türkçe harflerde (ç, ş) çalışmaz: sözcük sınırı harf sınıfıyla aranır
     // Spor malzemesi giyim değildir: "Futbol Topu" bluz, "Masa Tenisi Raket Seti" bluz kovasına düşüyordu
     ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|deniz gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|şnorkel seti|matara|dizlik|spor havlu)/],
@@ -45,7 +49,7 @@
   const HARIC = /(^|[\s(])(pet|evcil)(?! şişe)(\s|$)|köpek (ceket|kaza[kğ]|mont|yağmurlu[kğ]|tasma|kıyafet|yata[kğ]|elbise|tişört|sweatshirt|hırka)|kedi (tasma|yata[kğ])|çarşaf|nevresim|yorgan|yastık kılıfı|kırlent|battaniye(?! dikiş)|pike takımı|masa örtüsü|koltuk şalı|paspas|(yılbaşı|ağaç|ağacı) süsü|yılbaşı ağacı$|noel çorabı|kar küresi|dekorasyon/;
   // Türkçe ürün adında ürünün ne olduğu en sonda yazar: "Ceket Yaka Elbise" elbisedir, "Triko Kaban" kabandır.
   // Bu yüzden adda en SONDA geçen ürün sözcüğünün kategorisi alınır; hiçbiri geçmiyorsa ürün alınmaz.
-  const catOf = name => {
+  const catOfHam = name => {
     // Türkçe küçültmede I → ı olur: büyük harfle yazılmış İngilizce adlarda ("T-SHIRT") sözcük bulunamasın diye
     // ı harfi i'ye çevrilmiş bir kopya üzerinde de aranır. İki kopyanın harf sayısı aynıdır, konumlar şaşmaz.
     // Tire türleri tek tireye çevrilir ("t‑shirt" U+2011 ile yazılınca tişört değil gömlek sayılıyordu); harf sayısı değişmez
@@ -68,7 +72,8 @@
     }
     return best;
   };
-  const haric = name => { const n = String(name || "").toLocaleLowerCase("tr"); return HARIC.test(n) || HARIC.test(n.replace(/ı/g, "i")); };
+  const catOf = name => { const b = catOfHam(name); return b === "bakim" ? null : b; };
+  const haric = name => { const n = String(name || "").toLocaleLowerCase("tr"); return HARIC.test(n) || HARIC.test(n.replace(/ı/g, "i")) || catOfHam(name) === "bakim"; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Cinsiyet anahtarı: c çocuk, k kadın, e erkek, u unisex ("" bilinmiyor)
   const gKey = t => { t = String(t || "").toLocaleLowerCase("tr"); return /(çocuk|cocuk|bebek|kız|kiz|genç|junior|kids|yenidoğan)/.test(t) ? "c" : /unisex/.test(t) ? "u" : /(kadın|kadin|bayan|women)/.test(t) ? "k" : /(erkek|\bmen\b)/.test(t) ? "e" : ""; };

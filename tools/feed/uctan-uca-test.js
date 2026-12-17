@@ -9,7 +9,8 @@ fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true });
 /* Eski düzende ikinci renk "<ilk rengin adresi>#renk-<renk>" adıyla tutuluyordu: o adla kayıtlı fiyat geçmişi
    rengin kendi adresine taşınmalı (ölçtüğümüz gün sayısı sıfırlanmasın) */
 const GUN = Math.floor((Date.now() + 3 * 3600e3 - Date.UTC(2026, 11, 1)) / 864e5), ESKI_U = "https://www.colins.com/urun-8-siyah#renk-bej", YENI_U = "https://www.colins.com/urun-8-bej";
-fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { colins: { [ESKI_U]: GUN - 1 } }, p: { colins: { [ESKI_U]: [[GUN - 10, 2500]] } } }));
+const ILK_SATIR_U = "https://www.colins.com/product/555/", KALICI_U = "https://www.colins.com/urun-12-gri";
+fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1 } }, p: { colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]] } } }));
 let cikti = "";
 try {
   cikti = execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
@@ -37,6 +38,8 @@ const T2 = [
   ["adı farklı renk kendi sayfasıyla ayrı ürün olarak alınıyor (renk bağı yok)", (() => { const p = ckAd(/Rüzgarlık Parka/)[0], y = ckAd(/Yağmurluk/)[0]; return !!p && !!y && /urun-9-mavi$/.test(p.r[3]) && !p.r[10] && !y.r[10]; })()],
   ["beden: liste fiyatı farklı beden de stokta yazılıyor (S, M, L), eski fiyat en çok görülen", (() => { const p = ckAd(/Kumaş Pantolon/)[0] || { r: [] }; return JSON.stringify((p.r[6] || []).slice().sort()) === '["L","M","S"]' && p.r[2] === 1000 && p.r[1] === 500; })()],
   ["giyim olmayan ürün (çarşaf) alınmıyor", !ck.some(x => /Çarşaf/.test(x.r[0])) && ck.length > 0],
+  ["bedenleri ayrı adreslerde olan renk: kalıcı adres (en kısa, /product/ değil), bütün bedenler", (() => { const p = ckAd(/Kargo Pantolon/)[0] || { r: [] }; return p.ub + p.r[3] === KALICI_U && JSON.stringify((p.r[6] || []).slice().sort()) === '["L","M","S"]' && /urun-12-gri$/.test(decodeURIComponent(p.r[8] || "")); })()],
+  ["adres değişince fiyat geçmişi feed'in ilk satırının adresinden taşındı", JSON.stringify(((HJ.p || {}).colins || {})[KALICI_U] || []).startsWith(JSON.stringify([[GUN - 20, 1500]]).slice(0, -1))],
   ["tek gruptaki renkler: her renk ayrı ürün, kendi bedeniyle; ikinci rengin adresi #renk- ile", (() => { const l = Object.values(rn.m).find(l => /Bot/.test(l[0][0])) || []; const k = l.find(a => a[9] === "Kahverengi"), t = l.find(a => a[9] === "Taba");
     return !!k && !!t && JSON.stringify(k[6]) === '["38"]' && JSON.stringify(t[6]) === '["39"]' && /#renk-taba$/.test(t[3]) && !/#/.test(k[3]); })()],
   ["renk birleştirme: dizinde model sayısı 1", ((((w2.KATINDEX || {}).t || {}).colins || {}).sweat) === 1],

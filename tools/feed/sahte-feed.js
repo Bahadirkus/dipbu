@@ -1,6 +1,6 @@
 // Sahte feed: fetch yerine küçük bir XML döner (gerçek feed okunmaz, gizli adres gerekmez)
 const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol) => `<item><g:id>${magaza}-${i}-${beden}</g:id><title>${ad}</title><description>Deneme</description>
-<link>https://ad.reklm.com/aff_c?offer_id=1&amp;aff_id=2&amp;url=${encodeURIComponent("https://www." + magaza + ".com/urun-" + (yol || i))}</link>
+<link>https://ad.reklm.com/aff_c?offer_id=1&amp;aff_id=2&amp;url=${encodeURIComponent("https://www." + magaza + ".com" + (String(yol || "").startsWith("/") ? yol : "/urun-" + (yol || i)))}</link>
 <g:image_link>https://cdn.${magaza}.com/${i}.jpg</g:image_link><g:price>${fiyat} TRY</g:price><g:sale_price>${indirimli} TRY</g:sale_price>
 <g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>Marka</g:brand><g:item_group_id>g${i}</g:item_group_id>
 <g:product_type>Kadın &gt; Giyim</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>female</g:gender></item>`;
@@ -22,6 +22,9 @@ global.fetch = async (url) => {
   x += urun(9, magaza, "Kadın Yağmurluk Sarı", "Sarı", "M", 1000, 700, true, "9-sari") + urun(9, magaza, "Kadın Rüzgarlık Parka Mavi", "Mavi", "M", 1000, 700, true, "9-mavi");
   // Bedenlerin liste fiyatı farklı ama satış fiyatı aynı: hepsi stokta yazılır (eskiden L atılıyordu)
   x += urun(10, magaza, "Kadın Kumaş Pantolon", "Gri", "S", 1000, 500, true) + urun(10, magaza, "Kadın Kumaş Pantolon", "Gri", "M", 1000, 500, true) + urun(10, magaza, "Kadın Kumaş Pantolon", "Gri", "L", 900, 500, true);
+  // Bir rengin bedenleri ayrı adreslerde (GAP, Sportive gibi): feed'in ilk satırı değil, kalıcı adres seçilir (/product/ değil, en kısa)
+  x += urun(12, magaza, "Kadın Kargo Pantolon", "Gri", "S", 1500, 900, true, "/product/555/") + urun(12, magaza, "Kadın Kargo Pantolon", "Gri", "M", 1500, 900, true, "12-gri-2") +
+       urun(12, magaza, "Kadın Kargo Pantolon", "Gri", "L", 1500, 900, true, "12-gri");
   // Giyim olmayan ürün alınmaz (ev tekstili)
   x += urun(11, magaza, "Saf Pamuklu Çarşaf", "Beyaz", "DBL", 1000, 500, true);
   x += "</channel></rss>";
