@@ -27,31 +27,34 @@ const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve
   "Yalnızca fotoğrafta açıkça görünen giysi, ayakkabı ve çanta parçalarını yaz; görünmeyen ya da emin olmadığın hiçbir şeyi yazma. " +
   "Şapka, atkı, kemer, gözlük, kravat gibi aksesuarı yalnızca belirgin ve büyükse yaz. Takı, saat, küpe, kolye, yüzük ve saç tokası yazma. Arka plandaki eşyaları yazma. En çok 5 parça.\n" +
   "Rengi gördüğün gibi yaz (krem, haki → bej; taba, camel → kahve); deseni yalnızca açıkça görünüyorsa yaz.\n" +
-  "Her parça için:\n" +
+  "Her parça için önce a, sonra k ve r:\n" +
+  "- a: parçanın 2-5 kelimelik Türkçe tarifi, Türkçe harflerle (ş, ğ, ı, ö, ü, ç): ton + renk + desen/malzeme + parça adı (ör. \"açık gri ekose takım elbise\", \"siyah deri evrak çantası\", \"yeşil triko\", \"bej trençkot\")\n" +
   "- k: kategori, şu anahtarlardan TAM OLARAK biri: " + Object.entries(KATEGORI).map(([k, v]) => k + " (" + v + ")").join("; ") + "\n" +
   "- r: renk, şu anahtarlardan TAM OLARAK biri: " + RENK.join(", ") + " (birden çok belirgin renk ya da desenliyse cok)\n" +
-  "- a: parçanın 2-5 kelimelik Türkçe tarifi, Türkçe harflerle (ş, ğ, ı, ö, ü, ç): ton + renk + desen/malzeme + parça adı (ör. \"açık gri ekose takım elbise\", \"siyah deri evrak çantası\", \"yeşil triko\", \"bej trençkot\")\n" +
   "Ayrıca:\n" +
   "- cinsiyet: kadin, erkek, cocuk ya da belirsiz (kıyafetlerden anlaşılıyorsa)\n" +
   "- stil: kombinin tarzı, en çok 5 kelimelik Türkçe ifade (ör. \"Şık bir iş kombini\", \"Rahat bir günlük kombin\", \"Spor bir kombin\")\n" +
   "Fotoğrafta giyim yoksa parcalar boş liste olsun. Yalnızca JSON döndür.";
 
+/* Alan sırası bilerek böyle: model önce gördüğünü serbestçe tarif eder (a), sonra listeden seçer (k, r); stil en sonda.
+   Önce listeden seçtirince model tarifi seçtiği renge uyduruyordu ("beyaz kot pantolon"). */
 const SEMA = {
   type: "object",
   properties: {
-    stil: { type: "string" },
-    cinsiyet: { type: "string", enum: CINS },
     parcalar: { type: "array", maxItems: 5, items: { type: "object", properties: {
-      k: { type: "string", enum: Object.keys(KATEGORI) }, r: { type: "string", enum: RENK }, a: { type: "string" } },
-      required: ["k", "r", "a"] } }
+      a: { type: "string" }, k: { type: "string", enum: Object.keys(KATEGORI) }, r: { type: "string", enum: RENK } },
+      required: ["a", "k", "r"] } },
+    cinsiyet: { type: "string", enum: CINS },
+    stil: { type: "string" }
   },
-  required: ["stil", "cinsiyet", "parcalar"]
+  required: ["parcalar", "cinsiyet", "stil"]
 };
 
 const kisa = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 function temizle(j) {
   const parcalar = (Array.isArray(j && j.parcalar) ? j.parcalar : []).map(p => p && ({ kategori: p.k || p.kategori, renk: p.r || p.renk, arama: p.a || p.arama }))
-    .filter(p => p && KATEGORI[p.kategori]).slice(0, 5).map(p => ({ kategori: p.kategori, renk: RENK.includes(p.renk) ? p.renk : "", arama: kisa(p.arama, 60) }));
+    .filter(p => p && KATEGORI[p.kategori]).map(p => ({ kategori: p.kategori, renk: RENK.includes(p.renk) ? p.renk : "", arama: kisa(p.arama, 60) }))
+    .filter((p, i, l) => l.findIndex(q => q.kategori === p.kategori && ((q.renk === p.renk && p.kategori !== "aksesuar") || q.arama.toLocaleLowerCase("tr") === p.arama.toLocaleLowerCase("tr"))) === i).slice(0, 5);   // aynı parça iki kez yazılmışsa bir kez
   let stil = kisa(j && (j.stil || j.ozet), 60).replace(/[.\s—–-]+$/, "");
   // "günlük bir kombini" yanlış, "iş kombini" doğru: önündeki kelime ad değilse "kombin"
   stil = stil.replace(/(\S+)\s+kombini$/i, (m, on) => /^(iş|ofis|gece|plaj|düğün|davet|spor|kış|yaz|okul|tatil|sonu|parti|yürüyüş|seyahat)$/i.test(on) ? m : on + " kombin");
