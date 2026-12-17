@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       deneme_resmi:
-        description: "Deneme için bir fotoğraf adresi (https); boşsa yalnızca sağlık kontrolü"
+        description: "Deneme fotoğraflarının adresleri (https, boşlukla ayrılır); boşsa yalnızca sağlık kontrolü"
         required: false
         default: ""
       model:
@@ -57,16 +57,15 @@ jobs:
           BEKLENEN="${MODEL:-@cf/meta/llama-4-scout-17b-16e-instruct}"
           for i in $(seq 1 30); do S=$(curl -s "$U/saglik"); echo "$S" | grep -q "$BEKLENEN" && break; sleep 4; done
           echo "$S"
-          if [ -n "$RESIM" ]; then
-            curl -sL "$RESIM" -o /tmp/r0.jpg
+          for R in $RESIM; do
+            echo "== $R"
+            curl -sL "$R" -o /tmp/r0.jpg
             # uygulama gibi: uzun kenar 640 px, JPEG
             python3 -c "import PIL" 2>/dev/null || pip install -q pillow
             python3 -c "from PIL import Image; i=Image.open('/tmp/r0.jpg').convert('RGB'); i.thumbnail((640,640)); i.save('/tmp/r.jpg', quality=82); print(i.size)"
-            ls -la /tmp/r0.jpg /tmp/r.jpg
             node -e 'const fs=require("fs");const b=fs.readFileSync("/tmp/r.jpg");fs.writeFileSync("/tmp/g.json",JSON.stringify({resim:"data:image/jpeg;base64,"+b.toString("base64")}))'
-            for i in 1 2 3; do
-              echo "şemalı:"; curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
-              echo "şemasız:"; curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin?sema=0"
+            for i in 1 2; do
+              curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
             done
-            echo "izinsiz kaynak (403 beklenir):"; curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Origin: https://ornek.com" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
-          fi
+          done
+          if [ -n "$RESIM" ]; then echo "izinsiz kaynak (403 beklenir):"; curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Origin: https://ornek.com" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"; fi

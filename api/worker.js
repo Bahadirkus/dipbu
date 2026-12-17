@@ -16,15 +16,17 @@ const KATEGORI = {
   triko: "kazak, hırka, triko", sweat: "sweatshirt, hoodie", gomlek: "gömlek", tisort: "tişört, polo yaka tişört, atlet", bluz: "bluz, crop, body, tunik",
   elbise: "elbise, etek, tulum", pantolon: "pantolon, jean, şort, eşofman altı, tayt", spor: "eşofman takımı, spor giyim", icgiyim: "iç giyim, mayo, bikini",
   pijama: "pijama, gecelik, ev giyimi", corap: "çorap", ayakkabi: "ayakkabı, sneaker, topuklu, loafer, sandalet, terlik, babet", bot: "bot, çizme",
-  canta: "çanta, evrak çantası, sırt çantası, valiz", aksesuar: "kemer, şapka, bere, atkı, şal, eşarp, gözlük, kravat, cüzdan, eldiven", taki: "saat, kolye, küpe, yüzük, bileklik"
-};
+  canta: "çanta, evrak çantası, sırt çantası, valiz", aksesuar: "kemer, şapka, bere, atkı, şal, eşarp, gözlük, kravat, eldiven"
+};   // takı (saat, küpe, kolye) bilerek yok: fotoğrafta küçük kalır, model olmayanı "görüyordu"
 const RENK = ["siyah", "beyaz", "gri", "lacivert", "mavi", "yesil", "kahve", "bej", "kirmizi", "pembe", "mor", "sari", "turuncu", "cok"];
 const CINS = ["kadin", "erkek", "cocuk", "belirsiz"];
 
 /* Model kısa ve sıkı bir JSON yazar (yanıt süresi yazılan kelime sayısıyla uzar): stil cümlesi, cinsiyet ve parçalar
    (k: kategori, r: renk, a: Türkçe tarif). "Gördüğümüz" cümlesi buradan kurulur: stil — parçaların tarifleri. */
 const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve elindeki giyim, ayakkabı, çanta ve aksesuar parçalarını bul. " +
-  "Yalnızca fotoğrafta açıkça görünen parçaları yaz; görünmeyen bir şeyi tahmin etme. Rengi ve deseni gördüğün gibi yaz; emin değilsen desen yazma. En çok 6 parça. Arka plandaki eşyaları yazma.\n" +
+  "Yalnızca fotoğrafta açıkça görünen giysi, ayakkabı ve çanta parçalarını yaz; görünmeyen ya da emin olmadığın hiçbir şeyi yazma. " +
+  "Şapka, atkı, kemer, gözlük, kravat gibi aksesuarı yalnızca belirgin ve büyükse yaz. Takı, saat, küpe, kolye, yüzük ve saç tokası yazma. Arka plandaki eşyaları yazma. En çok 5 parça.\n" +
+  "Rengi gördüğün gibi yaz (krem, haki → bej; taba, camel → kahve); deseni yalnızca açıkça görünüyorsa yaz.\n" +
   "Her parça için:\n" +
   "- k: kategori, şu anahtarlardan TAM OLARAK biri: " + Object.entries(KATEGORI).map(([k, v]) => k + " (" + v + ")").join("; ") + "\n" +
   "- r: renk, şu anahtarlardan TAM OLARAK biri: " + RENK.join(", ") + " (birden çok belirgin renk ya da desenliyse cok)\n" +
@@ -39,7 +41,7 @@ const SEMA = {
   properties: {
     stil: { type: "string" },
     cinsiyet: { type: "string", enum: CINS },
-    parcalar: { type: "array", maxItems: 6, items: { type: "object", properties: {
+    parcalar: { type: "array", maxItems: 5, items: { type: "object", properties: {
       k: { type: "string", enum: Object.keys(KATEGORI) }, r: { type: "string", enum: RENK }, a: { type: "string" } },
       required: ["k", "r", "a"] } }
   },
@@ -49,7 +51,7 @@ const SEMA = {
 const kisa = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 function temizle(j) {
   const parcalar = (Array.isArray(j && j.parcalar) ? j.parcalar : []).map(p => p && ({ kategori: p.k || p.kategori, renk: p.r || p.renk, arama: p.a || p.arama }))
-    .filter(p => p && KATEGORI[p.kategori]).slice(0, 6).map(p => ({ kategori: p.kategori, renk: RENK.includes(p.renk) ? p.renk : "", arama: kisa(p.arama, 60) }));
+    .filter(p => p && KATEGORI[p.kategori]).slice(0, 5).map(p => ({ kategori: p.kategori, renk: RENK.includes(p.renk) ? p.renk : "", arama: kisa(p.arama, 60) }));
   let stil = kisa(j && (j.stil || j.ozet), 60).replace(/[.\s—–-]+$/, "");
   // "günlük bir kombini" yanlış, "iş kombini" doğru: önündeki kelime ad değilse "kombin"
   stil = stil.replace(/(\S+)\s+kombini$/i, (m, on) => /^(iş|ofis|gece|plaj|düğün|davet|spor|kış|yaz|okul|tatil|sonu|parti|yürüyüş|seyahat)$/i.test(on) ? m : on + " kombin");
