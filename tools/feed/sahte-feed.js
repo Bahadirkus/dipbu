@@ -1,6 +1,6 @@
 // Sahte feed: fetch yerine küçük bir XML döner (gerçek feed okunmaz, gizli adres gerekmez)
-const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok) => `<item><g:id>${magaza}-${i}-${beden}</g:id><title>${ad}</title><description>Deneme</description>
-<link>https://ad.reklm.com/aff_c?offer_id=1&amp;aff_id=2&amp;url=${encodeURIComponent("https://www." + magaza + ".com/urun-" + i)}</link>
+const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol) => `<item><g:id>${magaza}-${i}-${beden}</g:id><title>${ad}</title><description>Deneme</description>
+<link>https://ad.reklm.com/aff_c?offer_id=1&amp;aff_id=2&amp;url=${encodeURIComponent("https://www." + magaza + ".com/urun-" + (yol || i))}</link>
 <g:image_link>https://cdn.${magaza}.com/${i}.jpg</g:image_link><g:price>${fiyat} TRY</g:price><g:sale_price>${indirimli} TRY</g:sale_price>
 <g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>Marka</g:brand><g:item_group_id>g${i}</g:item_group_id>
 <g:product_type>Kadın &gt; Giyim</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>female</g:gender></item>`;
@@ -15,6 +15,15 @@ global.fetch = async (url) => {
   x += urun(5, magaza, "Kadın Basic Sweatshirt Lacivert", "Lacivert", "M", 800, 400, true) + urun(6, magaza, "Kadın Basic Sweatshirt Siyah", "Siyah", "M", 800, 400, true);
   // Aynı grupta adı farklı satır (Sportive "Copa Club" + "Copa Pro"): başka ürün, alınmaz
   x += urun(7, magaza, "Kadın Spor Ayakkabı Siyah", "Siyah", "38", 2000, 1000, true) + urun(7, magaza, "Kadın Koşu Ayakkabısı Beyaz", "Beyaz", "38", 2000, 1000, true);
+  // Gerçek feed'lerde olduğu gibi her rengin kendi sayfası var: her renk kendi adresine gider (#renk- yok)
+  x += urun(8, magaza, "Kadın Kapitone Mont Siyah", "Siyah", "M", 4000, 2000, true, "8-siyah") + urun(8, magaza, "Kadın Kapitone Mont Siyah", "Siyah", "L", 4000, 2000, true, "8-siyah-2") +
+       urun(8, magaza, "Kadın Kapitone Mont Bej", "Bej", "S", 4000, 2000, true, "8-bej");
+  // Adı farklı renk kendi sayfasıyla gelirse ayrı ürün olarak alınır (Copa Club'ın grubundaki Copa Pro)
+  x += urun(9, magaza, "Kadın Yağmurluk Sarı", "Sarı", "M", 1000, 700, true, "9-sari") + urun(9, magaza, "Kadın Rüzgarlık Parka Mavi", "Mavi", "M", 1000, 700, true, "9-mavi");
+  // Bedenlerin liste fiyatı farklı ama satış fiyatı aynı: hepsi stokta yazılır (eskiden L atılıyordu)
+  x += urun(10, magaza, "Kadın Kumaş Pantolon", "Gri", "S", 1000, 500, true) + urun(10, magaza, "Kadın Kumaş Pantolon", "Gri", "M", 1000, 500, true) + urun(10, magaza, "Kadın Kumaş Pantolon", "Gri", "L", 900, 500, true);
+  // Giyim olmayan ürün alınmaz (ev tekstili)
+  x += urun(11, magaza, "Saf Pamuklu Çarşaf", "Beyaz", "DBL", 1000, 500, true);
   x += "</channel></rss>";
   return new Response(x, { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
 };

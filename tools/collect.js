@@ -15,18 +15,18 @@
     ["kozmetik", /(ruj|maskara|rimel|parfüm|parfum|\bedt\b|\bedp\b|far\b|fondöten|oje|allık|kapatıcı|pudra|eyeliner|dudak|kalemi|highlighter|aydınlatıcı|şampuan|losyon|deodorant|krem|serum|tonik|makyaj|fırça|palet)/],
     ["taki", /\b(yüzü[kğ]|kolye|küpe|bilekli[kğ]|bilezik|pırlanta|charm|kol saati|saat(?:i|ler|leri)?(?![a-zçğıöşü])|necklace|pendant|earring|bracelet|bangle|brooch|ring\b|cufflink|watch\b)/],
     ["corap", /(çora[pb]|\bsocks?\b)/],
-    ["pijama", /(pijama|gecelik|sabahlık|robdöşambr|ev terliği|panduf)/],
-    ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içli[kğ]|iç çamaşır|bustiyer|büstiyer|deniz şortu|deniz şort|yüzme şortu|mayo şortu)/],
+    ["pijama", /(pijama|gecelik|sabahlık|sabahlik|robdöşambr|ev terliği|panduf|bornoz)/],
+    ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b(?![- ]?on)|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içli[kğ]|iç çamaşır|bustiyer|büstiyer|deniz şortu|deniz şort|yüzme şortu|mayo şortu|(?<!(kayak|kar|yağmur|bebek) )kombinezon(?![a-zçğıöşü])|pareo)/],
     ["canta", /(çanta|valiz|portföy|clutch|\bbags?\b|backpack|tote\b|crossbody|cross ?body|xbody)/],
-    ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşar[pb]|cüzdan|kartlı[kğ]|gözlü[kğ]|şemsiye|kol düğmesi|anahtarlı[kğ]|bandana|boyunlu[kğ]|mendil)/],
+    ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşar[pb]|cüzdan|kartlı[kğ]|gözlü[kğ]|şemsiye|kol düğmesi|anahtarlı[kğ]|bandana|boyunlu[kğ]|mendil|kasket|ushanka|balaklava|kulaklık|uyku maskesi|pantolon askı|deri boyası|ayakkabı boyası|boyası$|sprey|ayakkabı bakım|tabanlık|bağcı(k|ğı)(?![a-zçğıöşü])|ayakkabı kaşığı|ayakkabı süsü)/],
     // \b Türkçe harflerde (ç, ş) çalışmaz: sözcük sınırı harf sınıfıyla aranır
     // Spor malzemesi giyim değildir: "Futbol Topu" bluz, "Masa Tenisi Raket Seti" bluz kovasına düşüyordu
-    ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|deniz gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|şnorkel seti)/],
+    ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|deniz gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|şnorkel seti|matara|dizlik|spor havlu)/],
     ["bot", /(?<![a-zçğıöşü])(bot|botu|çizme|çizmesi|postal|boots?)(?![a-zçğıöşü])/],
-    ["ayakkabi", /(ayakkabı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen|oxford|kalın topuk|\btopuk$)/],
+    ["ayakkabi", /(ayakkabı|ayakkbı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen|oxford|kalın topuk|\btopuk$|slip[- ]on)/],
     ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
     ["takim", /(takım elbise|smokin|damatlık)/],
-    ["mont", /(mont|kaban|parka|trençkot|trenckot|yağmurluk|palto|manto|pardösü|pardesü|puffer|anorak|şişme yelek|kürk|\bcoat\b|peacoat|\bpuffa\b)/],
+    ["mont", /((?<![a-zçğıöşü])mont(u|lar|ları)?(?![a-zçğıöşü])|kaban|parka|trençkot|trenckot|yağmurluk|palto|manto|pardösü|pardesü|puffer|anorak|şişme yelek|kürk(?!l[üu])|\bcoat\b|peacoat|\bpuffa\b)/],
     ["ceket", /(ceket|blazer|yele[kğ](?!en)|overshirt|panço|pelerin|shacket|\bjacket\b|\bvest\b)/],
     ["elbise", /(elbise|(?<![a-zçğıöşü])ete[kğ]|tulum|jile|\bdress\b|\bskirt\b|jumpsuit)/],
     ["triko", /(kaza[kğ]|hırka|triko|süveter|\bsweater\b|\bcardigan\b|\bknit\b|\bjumper\b)/],
@@ -39,12 +39,18 @@
     ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger|trousers|\bpants\b|\bshorts?\b|cargo)/]
   ];
   let KOZ = false;
+  /* Giyim/aksesuar olmayan ürünler hiçbir kategoriye girmez (Dipbu'ya alınmaz). Mağazaların feed'inde ev tekstili
+     (M&S çarşaf, yorgan kılıfı; GAP battaniye) ve evcil hayvan ürünleri (GAP "Pet" kazak) var; adlarında bir giyim
+     sözcüğü geçince (havlu, pijama) yanlış kategoriye düşüyorlardı. */
+  const HARIC = /(^|[\s(])(pet|evcil)(?! şişe)(\s|$)|köpek (ceket|kaza[kğ]|mont|yağmurlu[kğ]|tasma|kıyafet|yata[kğ]|elbise|tişört|sweatshirt|hırka)|kedi (tasma|yata[kğ])|çarşaf|nevresim|yorgan|yastık kılıfı|kırlent|battaniye(?! dikiş)|pike takımı|masa örtüsü|koltuk şalı|paspas|(yılbaşı|ağaç|ağacı) süsü|yılbaşı ağacı$|noel çorabı|kar küresi|dekorasyon/;
   // Türkçe ürün adında ürünün ne olduğu en sonda yazar: "Ceket Yaka Elbise" elbisedir, "Triko Kaban" kabandır.
   // Bu yüzden adda en SONDA geçen ürün sözcüğünün kategorisi alınır; hiçbiri geçmiyorsa ürün alınmaz.
   const catOf = name => {
     // Türkçe küçültmede I → ı olur: büyük harfle yazılmış İngilizce adlarda ("T-SHIRT") sözcük bulunamasın diye
     // ı harfi i'ye çevrilmiş bir kopya üzerinde de aranır. İki kopyanın harf sayısı aynıdır, konumlar şaşmaz.
-    const n = String(name || "").toLocaleLowerCase("tr"), ni = n.replace(/ı/g, "i");
+    // Tire türleri tek tireye çevrilir ("t‑shirt" U+2011 ile yazılınca tişört değil gömlek sayılıyordu); harf sayısı değişmez
+    const n = String(name || "").toLocaleLowerCase("tr").replace(/[\u2010-\u2015]/g, "-"), ni = n.replace(/ı/g, "i");
+    if (HARIC.test(n) || HARIC.test(ni)) return null;   // giyim değil: ev tekstili, evcil hayvan ürünü
     let best = null, end = -1, len = 0;
     for (const [k, re] of CATS) {
       if (k === "kozmetik" && !KOZ) continue;
@@ -62,6 +68,7 @@
     }
     return best;
   };
+  const haric = name => { const n = String(name || "").toLocaleLowerCase("tr"); return HARIC.test(n) || HARIC.test(n.replace(/ı/g, "i")); };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Cinsiyet anahtarı: c çocuk, k kadın, e erkek, u unisex ("" bilinmiyor)
   const gKey = t => { t = String(t || "").toLocaleLowerCase("tr"); return /(çocuk|cocuk|bebek|kız|kiz|genç|junior|kids|yenidoğan)/.test(t) ? "c" : /unisex/.test(t) ? "u" : /(kadın|kadin|bayan|women)/.test(t) ? "k" : /(erkek|\bmen\b)/.test(t) ? "e" : ""; };
@@ -333,4 +340,5 @@
   };
   // Ürün adından kategori (tools/feed/run.js de kullanır)
   window.__dipbuCat = (name, koz) => { KOZ = !!koz; return catOf(name); };
+  window.__dipbuHaric = haric;
 })();

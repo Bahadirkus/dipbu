@@ -17,7 +17,18 @@ const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150;
 const CAP_KATALOG = +(process.env.CAP_KATALOG || 0), CAP_KATALOG_CAT = +(process.env.CAP_KATALOG_CAT || 0);
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };
 require(path.join(ROOT, "tools", "collect.js"));
-const catOf = global.window.__dipbuCat;
+const catOf = global.window.__dipbuCat, haric = global.window.__dipbuHaric;
+/* Mağazanın feed'deki beden kodu → mağazanın kendi sitesinde yazan beden adı (stores.json "beden").
+   Koton feed'i bedeni kodla veriyor: "910" sitede "9/10 Yaş", "128" "12/18 Ay" (128 cm değil), "3032" bel 30 boy 32.
+   Eşlemeler 17 Aralık 2026'da Koton'un ürün sayfalarındaki beden listesiyle tek tek karşılaştırıldı.
+   Mağazanın kendi adı kullanılır: kullanıcı sitede aynı yazıyı görür, uygulama içi sepet de bedeni bu adla bulur. */
+const bedenAdi = (cfg, v) => {
+  v = String(v || "").trim(); const H = cfg.beden; if (!H || !v) return v;
+  if (H[v]) return H[v];
+  if (cfg.bedenBelBoy && /^(2[3-9]|3\d|4[0-8])(2[6-9]|3[0-6])$/.test(v)) return v.slice(0, 2) + "/" + v.slice(2);   // jean: bel/boy
+  if (/^\d{5,}$/.test(v)) return "";   // beden yerine stok kodu yazılmış satır
+  return v;
+};
 
 const DUSENLER = [];   // bu okumada fiyatı düşen ürünler (tools/feed/bildir.js okur)
 let H = { v: 1, seen: {}, p: {} };   // fiyat geçmişi (hYukle ile doldurulur)
@@ -68,8 +79,11 @@ async function readStore(cfg) {
     if (!alanlar) alanlar = [...new Set([...b.matchAll(/<(?:g:)?([a-z_0-9]+)>/g)].map(m => m[1]))].join(" ");
     const { u, aff } = links(one(b, "link")); if (!u) return;
     const key = one(b, "item_group_id") || u;
-    let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b, rb: new Map() });
-    { const c = one(b, "color"); if (!g.rb.has(c)) g.rb.set(c, b); }   // her rengin ilk satırı: o rengin adı, fotoğrafları
+    let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b, rb: new Map(), rl: new Map() });
+    /* Her rengin ilk satırı: o rengin adı, fotoğrafları ve KENDİ bağlantısı. Ölçüm (17 Aralık 2026, feed tanı):
+       birden çok renkli 6.900+ grubun hepsinde her rengin mağazada ayrı sayfası var (Sportive, Sporthink, GAP,
+       M&S, Ayakkabı Dünyası, Konyalı Saat). Eskiden bütün renkler ilk rengin sayfasına gidiyordu. */
+    { const c = one(b, "color"); if (!g.rb.has(c)) { g.rb.set(c, b); g.rl.set(c, { u, aff }); } }
     g.v.push({ old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: one(b, "color"), stock: /^in[ _]stock$/i.test(one(b, "availability")) });
   });
   const rows = [], prices = {};
@@ -81,21 +95,39 @@ async function readStore(cfg) {
   const birimler = [];
   for (const g of groups.values()) {
     const renkler = [...g.rb.keys()];
-    if (renkler.length < 2 || renkler.some(c => !c)) { const rk0 = one(g.b, "color"); birimler.push({ g, b: g.b, u: g.u, vs: rk0 ? g.v.filter(x => x.color === rk0) : g.v }); continue; }
-    /* Grup aynı model olmayabilir: Sportive'in bir grubunda "Copa Club" (siyah) ile "Copa Pro" (beyaz) birlikte ve
-       ikisinin bağlantısı da Copa Club'a gidiyor. Yalnızca adı (renk sözcükleri çıkarılınca) ilk renginkiyle AYNI olan
-       renkler bu modelin rengidir; adı farklı olan satır başka bir üründür ve bağlantısı ona gitmediği için alınmaz. */
+    if (renkler.length < 2 || renkler.some(c => !c)) { const rk0 = one(g.b, "color"); birimler.push({ g, b: g.b, u: g.u, aff: g.aff, vs: rk0 ? g.v.filter(x => x.color === rk0) : g.v }); continue; }
+    /* Grup aynı model olmayabilir: Sportive'in bir grubunda "Copa Club" (siyah) ile "Copa Pro" (beyaz) birlikte.
+       Yalnızca adı (renk sözcükleri çıkarılınca) ilk renginkiyle AYNI olan renkler bu modelin rengidir (tek kart,
+       renk ürün sayfasında seçilir); adı farklı olan renk ayrı bir üründür ve kendi kartıyla listeye girer. */
     const kok = adKok(one(g.b, "title"), one(g.b, "color"));
     const ayni = renkler.filter(c => adKok(one(g.rb.get(c), "title"), c) === kok);
-    if (ayni.length < 2) { const rk0 = one(g.b, "color"); birimler.push({ g, b: g.b, u: g.u, vs: rk0 ? g.v.filter(x => x.color === rk0) : g.v }); continue; }
-    const mdG = "g" + kisa(g.u);
-    ayni.forEach((c, i) => birimler.push({ g, b: g.rb.get(c), u: i ? g.u + "#renk-" + renkSlug(c) : g.u, vs: g.v.filter(x => x.color === c), mdG }));
+    const mdG = ayni.length >= 2 ? "g" + kisa(g.u) : undefined;
+    const kullanilan = new Set([g.u]);
+    renkler.forEach((c, i) => {
+      const own = g.rl.get(c) || { u: g.u, aff: g.aff };
+      /* İlk rengin adresi grubun adresidir (değişmedi). Diğer renkler kendi sayfasına gider; eskiden bunlar
+         "<ilk rengin adresi>#renk-<renk>" adıyla tutuluyordu — fiyat geçmişleri bu eski adla kayıtlı (eskiU, taşınır).
+         Mağaza bir gün renklerin hepsine tek sayfa verirse ayrım yine "#renk-" ile yapılır. */
+      const eskiU = i ? g.u + "#renk-" + renkSlug(c) : "", kendi = !!own.u && !kullanilan.has(own.u);
+      if (i && !kendi && !ayni.includes(c)) return;   // adı farklı ve kendi sayfası yok: bağlantısı başka ürüne gider, alınmaz
+      const u = !i ? g.u : kendi ? own.u : eskiU;
+      kullanilan.add(u);
+      birimler.push({ g, b: g.rb.get(c), u, aff: u === own.u ? own.aff : g.aff, eskiU: eskiU && eskiU !== u ? eskiU : "", vs: g.v.filter(x => x.color === c), mdG: ayni.includes(c) ? mdG : undefined });
+    });
   }
-  for (const { g, b, u: bu, vs, mdG } of birimler) {
+  /* Renk kendi adresine geçtiyse eski "#renk-" kaydının fiyat geçmişi yeni adrese taşınır: ölçtüğümüz gün sayısı
+     sıfırlanmasın, "Dipbu onaylı" düşüşler kaybolmasın. Yeni adreste zaten geçmiş varsa ona dokunulmaz. */
+  { const P = H.p[cfg.store] = H.p[cfg.store] || {}, S = H.seen[cfg.store] = H.seen[cfg.store] || {};
+    for (const e of birimler) if (e.eskiU && P[e.eskiU] && !P[e.u]) { P[e.u] = P[e.eskiU].slice(); if (S[e.eskiU] != null) S[e.u] = S[e.eskiU]; } }
+  for (const { g, b, u: bu, aff: baff, vs, mdG } of birimler) {
     const inS = vs.filter(x => x.stock && x.old > 0); if (!inS.length) continue;
-    // Bedenlerin fiyatı farklıysa en çok görülen fiyat alınır; yalnızca o fiyattaki stoktaki bedenler yazılır
-    const cnt = {}; inS.forEach(x => { const k = x.now + "|" + x.old; cnt[k] = (cnt[k] || 0) + 1; });
-    const [now, old] = Object.entries(cnt).sort((a, z) => z[1] - a[1])[0][0].split("|").map(Number);
+    /* Bedenlerin satış fiyatı farklıysa en çok görülen satış fiyatı alınır ve o fiyattaki stoktaki bütün bedenler
+       yazılır. Eskiden "satış fiyatı + liste fiyatı" çifti birlikte aranıyordu: yalnızca liste fiyatı farklı olan
+       beden atılıyordu (17 Aralık 2026 ölçümü: Sportive 846, M&S 257, Sporthink 320, GAP 41 beden). */
+    const cnt = {}; inS.forEach(x => { cnt[x.now] = (cnt[x.now] || 0) + 1; });
+    const now = +Object.entries(cnt).sort((a, z) => z[1] - a[1])[0][0];
+    const cntO = {}; inS.filter(x => x.now === now).forEach(x => { cntO[x.old] = (cntO[x.old] || 0) + 1; });
+    const old = +Object.entries(cntO).sort((a, z) => z[1] - a[1])[0][0];
     prices[bu] = now;   // fiyat geçmişi: indirimli olsun olmasın stoktaki her ürünün bugünkü fiyatı
     const brand = one(b, "brand"), pt = one(b, "product_type").split(/\s*>\s*/).filter(Boolean);
     let n = one(b, "title"); if (brand && n.toLocaleLowerCase("tr").startsWith(brand.toLocaleLowerCase("tr") + " ")) n = n.slice(brand.length + 1);
@@ -103,6 +135,9 @@ async function readStore(cfg) {
     /* Kategori ÖNCE ürünün kendi adından çıkar; ad hiçbir şey söylemiyorsa mağazanın kendi kategori yoluna bakılır.
        (Önce yola bakılırsa mağazanın geniş kovaları adı eziyordu: M&S'in "Cars Pamuklu Şapka"sı mağazada
         ayakkabı yolunda durduğu için Dipbu'da ayakkabı kategorisine düşüyordu.) */
+    /* Giyim olmayan ürün (ev tekstili, yılbaşı süsü, evcil hayvan kıyafeti) adından elenir; mağazanın kendi
+       "ev" bölümü (stores.json "haricAdres", ör. M&S'in /ev-... sayfaları) adresinden elenir. */
+    if (haric(n) || (cfg.haricAdres && new RegExp(cfg.haricAdres).test(bu.replace(/^https?:\/\/[^/]+/, "")))) continue;
     const p = catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
     const gen = one(b, "gender").toLowerCase(), age = one(b, "age_group").toLowerCase();
     /* Cinsiyet de ÖNCE ürünün kendi adından okunur (kategoride olduğu gibi): "Erkek Deri Kemer" mağazanın
@@ -112,14 +147,14 @@ async function readStore(cfg) {
     let gr = adCins ? adCins.join(" ") : pt.join(" ");
     if (!/(kadın|kadin|erkek|çocuk|cocuk|kız|bebek|unisex|women|\bmen\b)/i.test(gr.toLocaleLowerCase("tr"))) gr += " " + (G[gen] || "");
     if (/(kids|infant|toddler|newborn)/.test(age)) gr += " çocuk";
-    const sizeOf = x => x.size || "STD";
+    const sizeOf = x => bedenAdi(cfg, x.size) || "STD";
     let ds = one(b, "description"); if (/^.{0,120}Ürünü\s+\S+\.com['’]da\.?$/i.test(ds)) ds = "";
     // Bazı feed'ler açıklamanın başına kendi başlığını koyuyor; sayfada "Ürün açıklaması" başlığı zaten var
     // (büyük harfte I → i olduğu için ı ve i birlikte aranır)
     ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
-    const img = https(one(b, "image_link"));
-    rows.push({ d: true, kid: one(b, "id"), mdG, n, now, old, p, gr, u: bu, aff: g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
-      sza: [...new Set(vs.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now && x.old === old).map(sizeOf))],
+    const img = https(one(b, "image_link")); if (!img) continue;   // fotoğrafı olmayan ürün listeye alınmaz (Konyalı Saat'in birkaç Oris saati)
+    rows.push({ d: true, kid: one(b, "id"), mdG, n, now, old, p, gr, u: bu, aff: baff || g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
+      sza: [...new Set(vs.map(sizeOf))], sz: [...new Set(inS.filter(x => x.now === now).map(sizeOf))],
       /* Renk: feed'in kendi "color" alanı (ham hâliyle; yorumlamayı tools/renk.js yapar). Kartta adı, fotoğrafı ve
          bağlantısı gösterilen seçeneğin (grubun ilk satırı) rengi yazılır — modelin diğer renkleri değil.
          Birçok mağazanın ürün adında renk yazmıyor (Koton, M&S, Columbia, Puma: %0–1), renk süzgeci bu alana dayanır. */
@@ -129,6 +164,24 @@ async function readStore(cfg) {
   const MD = modelKur(rows, cfg.kod ? new RegExp(cfg.kod) : null);
   rows.forEach(r => { delete r.kid; if (r.mdG) r.md = r.mdG; delete r.mdG; });
   if (MD.model) console.log("     renk birleştirme: " + MD.satir + " ürün -> " + MD.model + " model");
+  /* Aynı ürün iki kez: Ayakkabı Dünyası bazı ürünleri birden çok grupta veriyor (Carrera CAR006 cüzdanın siyahı hem
+     ACCCAR006ALT hem ACCCARS006ALT grubunda; adı, rengi, fiyatı aynı, adresi farklı). Aynı ad + renk + fiyat iki ayrı
+     renk grubunda görünüyorsa yalnızca büyük gruptaki kalır; tek rengi kalan grubun renk bağı kaldırılır. */
+  { const boy = {}, say = () => { for (const k in boy) delete boy[k]; rows.forEach(r => { if (r.md) boy[r.md] = (boy[r.md] || 0) + 1; }); }; say();
+    const anahtar = r => [r.n.toLocaleLowerCase("tr").replace(/\s+/g, " "), String(r.rk).toLocaleLowerCase("tr"), r.now, r.old, r.p].join("|");
+    const ilk = new Map(), at = new Set();
+    for (const r of rows) {
+      if (!r.md || !r.rk) continue;
+      const k = anahtar(r), o = ilk.get(k);
+      if (!o) { ilk.set(k, r); continue; }
+      if (o.md === r.md) continue;   // aynı grubun içinde aynı renk: model.js zaten tekler
+      const kaybeden = (boy[r.md] || 0) > (boy[o.md] || 0) ? o : r; at.add(kaybeden); if (kaybeden === o) ilk.set(k, r);
+    }
+    if (at.size) {
+      for (let i = rows.length - 1; i >= 0; i--) if (at.has(rows[i])) rows.splice(i, 1);
+      say(); rows.forEach(r => { if (r.md && boy[r.md] < 2) delete r.md; });
+      console.log("     iki grupta birden görünen aynı ürün: " + at.size + " kopya çıkarıldı");
+    } }
   /* ---- Gerçek indirim ölçümü
      Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den
      beri uyguladığı kuraldır: indirimden önceki fiyat = indirim başlamadan önceki 30 gün içinde uygulanan EN DÜŞÜK fiyat.

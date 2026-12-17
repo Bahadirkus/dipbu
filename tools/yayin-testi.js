@@ -54,6 +54,34 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("dip listesi ve ürün sayfası: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
   }
+  // 2b) Ürün sayfasından benzer ürüne geçiş: yeni ürün sayfanın başından açılır; geri gelince eski konum döner.
+  //     Alt çubukta mağazaya giden bağlantı (ortaklık bağlantısı) ve Dipbu sepeti düğmesi var.
+  {
+    const kaydir = w => { w.__sy = 0; Object.defineProperty(w, "scrollY", { get: () => w.__sy || 0, configurable: true }); Object.defineProperty(w, "pageYOffset", { get: () => w.__sy || 0, configurable: true });
+      w.scrollTo = (a, b) => { w.__sy = a && typeof a === "object" ? (a.top || 0) : (+b || 0); }; };
+    const t = await ac("/?tum=0", kaydir);
+    const ilk = t.d.querySelector(".pcard"); if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(800); }
+    const p1 = new t.w.URLSearchParams(t.w.location.search).get("p");
+    const git = t.d.querySelector(".actionbar .it-git"), sep = t.d.querySelector(".actionbar .it-sep");
+    bak("ürün sayfası: alt çubukta 'Mağazaya git' mağaza bağlantısı ve 'Sepete ekle' var", !!git && /^https:\/\//.test(git.getAttribute("href") || "") && git.getAttribute("target") === "_blank" && !!sep, git ? git.getAttribute("href").slice(0, 60) : "yok");
+    const benzer = [...t.d.querySelectorAll(".section .rail .pcard")].find(a => !String(a.getAttribute("href") || "").includes(p1));
+    t.w.__sy = 1800;
+    if (benzer) { benzer.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(900); }
+    const p2 = new t.w.URLSearchParams(t.w.location.search).get("p");
+    bak("benzer ürüne geçince yeni ürün sayfanın başından açılıyor", !!benzer && !!p2 && p2 !== p1 && t.w.__sy === 0, "p " + p1 + " → " + p2 + ", kaydırma " + t.w.__sy);
+    t.w.history.back(); await bekle(900);
+    bak("geri gelince önceki ürün eski konumunda", new t.w.URLSearchParams(t.w.location.search).get("p") === p1 && t.w.__sy === 1800, "kaydırma " + t.w.__sy);
+    bak("benzer ürün geçişi: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+    t.w.close();
+  }
+  // 2c) Beden listesi vermeyen mağaza (feed'de beden yok, "STD" yazılı): beden düğmesi ve süzgeçte "STD" yok, açıklama var
+  if (katVar) {
+    const t = await ac("/marka/hotic?tum=1");
+    const ilk = t.d.querySelector(".pcard"); if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(1200); }
+    const app = (t.d.getElementById("app") || {}).textContent || "";
+    bak("bedensiz ürün: 'STD' beden düğmesi yok, beden bilgisinin mağazada olduğu yazıyor", !!ilk && !t.d.querySelector("[data-item-sz]") && !!t.d.querySelector(".it-szyok") && !/\bSTD\b/.test(app), app.slice(0, 80));
+    t.w.close();
+  }
   // 3) Diğer ekranlar
   for (const [ad, yol, sec] of [["kategoriler", "/kategoriler", ".tile, .cgrid a"], ["arama", "/ara", "input"], ["sepet", "/sepet", ".appbar"], ["profil", "/profil", ".appbar"], ["favoriler", "/favoriler", ".appbar"], ["mağaza sayfası", "/marka/koton", ".appbar"], ["kategori sayfası", "/urun/ayakkabi", ".appbar"]]) {
     const t = await ac(yol);
