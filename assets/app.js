@@ -2475,6 +2475,8 @@
        ya da cinsiyeti yazılmamış yetişkin botu yerine konmaz). Bebek ürünü (0-2 yaş, zıbın, patik) yalnızca bebek için. */
     if (cins === "cocuk") {
       l = l.filter(x => (x.g || []).includes("cocuk") || COCUK_AD.test(qAd(x)) || BEBEK_AD.test(qAd(x)));
+      // Çanta, aksesuar ve takıda feed'in "çocuk" işareti yetmez (yetişkin tote çantası çocuk diye gelebiliyor): adında çocuk ürünü olduğu yazmalı
+      if (/^(canta|aksesuar|taki)$/.test(kat)) l = l.filter(x => /\b(cocuk|kids|kid|junior|jr|kiz|erkek|yas|genc|okul)\b/.test(qAd(x)));
       if (pc.bebek) { const a = l.filter(x => BEBEK_AD.test(qAd(x))); if (a.length) l = a; } else l = l.filter(x => !BEBEK_AD.test(qAd(x)));
     }
     // Kız ya da erkek çocuk: karşı cinsin ürünü gelmez (ad "Erkek Çocuk" ya da "Kız Çocuk" diyorsa, fiyonklu etek erkek çocuğa önerilmez)

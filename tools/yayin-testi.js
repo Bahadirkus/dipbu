@@ -904,6 +904,13 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       if (!/\b(cocuk|kids|kid|junior|jr|genc|yas|kiz)\b/.test(a) && !cocukMu) h.push("yetişkin?: " + a.slice(0, 40)); }); });
     bak("AI kalite: kız çocuk düğün, eklenen parçalar dahil hepsi çocuk ürünü, kategori hatası ve set yok", h.length === 0 && pano.length >= 2, cipler.join(",") + " || " + h.slice(0, 6).join(" ; "));
     const gorunen = y.d.querySelectorAll(".pano .ks").length;
+    // Kız çocuk kış: kemer yerine "Şort Etek Kemer Tokalı", çanta yerine yetişkin tote gelmez
+    await tikY("[data-aiyeni]", 100); await yaz("kış için kombin", 300); await tikY('[data-aicev^="cins|cocuk-kiz"]', 250); await tikY('[data-aicev^="butce|0"]', 700); await y.durul();
+    for (const c of ["canta", "kemer", "sapka", "atki"]) { const b = y.d.querySelector('[data-ksekle="' + c + '"]'); if (b) { b.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(300); } }
+    await y.durul();
+    const kp = y.w.DIPBU_TEST.ai.pano(), kh = [];
+    kp.forEach(p => p.adaylar.forEach(([a]) => { if (/^(canta|aksesuar|taki)$/.test(p.pc.kategori) && !/\b(cocuk|kids|kid|junior|jr|kiz|erkek|yas|genc|okul)\b/.test(a)) kh.push(a.slice(0, 40)); if (/\b(sort|etek)\b/.test(a) && p.pc.kategori === "aksesuar") kh.push(a.slice(0, 40)); }));
+    bak("AI kalite: kız çocuk kış: çanta ve aksesuar adında çocuk ürünü, şort-etek yok", kh.length === 0, kh.slice(0, 5).join(" ; "));
     bak("AI kalite: uygun ürünü olmayan parça panoda gösterilmez (boş parça kartı yok)", !y.d.querySelector(".pano .ks.bos") && gorunen === pano.filter(p => p.n).length, gorunen + " kart / " + pano.length + " parça");
     bak("AI kalite: kız çocuğa kravat önerilmez", !cipler.includes("kravat"), cipler.join(","));
     // Eski kayıt (ortamı yok): başlığından resmi okunur, şapka ve tişört gösterilmez
