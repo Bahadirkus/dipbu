@@ -50,7 +50,12 @@ jobs:
           sleep 8
           curl -s "$U/saglik"; echo
           if [ -n "$RESIM" ]; then
-            curl -sL "$RESIM" -o /tmp/r.jpg && ls -la /tmp/r.jpg
+            curl -sL "$RESIM" -o /tmp/r0.jpg
+            # uygulama gibi: uzun kenar 640 px, JPEG
+            (convert /tmp/r0.jpg -resize '640x640>' -quality 82 /tmp/r.jpg || cp /tmp/r0.jpg /tmp/r.jpg) && ls -la /tmp/r0.jpg /tmp/r.jpg
             node -e 'const fs=require("fs");const b=fs.readFileSync("/tmp/r.jpg");fs.writeFileSync("/tmp/g.json",JSON.stringify({resim:"data:image/jpeg;base64,"+b.toString("base64")}))'
-            time curl -s -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"; echo
+            for i in 1 2; do
+              curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
+            done
+            echo "izinsiz kaynak (403 beklenir):"; curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Origin: https://ornek.com" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
           fi

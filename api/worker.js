@@ -32,7 +32,7 @@ const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve
   "- arama: bu parçayı bir mağazada aramak için 2-5 kelimelik Türkçe arama (renk + desen/malzeme + parça adı; ör. \"gri ekose takım elbise\")\n" +
   "Ayrıca:\n" +
   "- cinsiyet: kadin, erkek, cocuk ya da belirsiz (kıyafetlerden anlaşılıyorsa)\n" +
-  "- ozet: kombinin tarzını anlatan tek Türkçe cümle; önce tarz, sonra uzun tire, sonra parçalar (ör. \"Şık bir iş kombini — açık gri ekose takım elbise, beyaz gömlek, siyah deri evrak çantası ve siyah bağcıklı ayakkabı.\")\n" +
+  "- ozet: kombinin tarzını anlatan tek Türkçe cümle; önce tarz, sonra uzun tire, sonra parçalar (ör. \"Şık bir iş kombini — açık gri ekose takım elbise, beyaz gömlek, siyah deri evrak çantası ve siyah bağcıklı ayakkabı.\" ya da \"Rahat bir günlük kombin — …\")\n" +
   "Fotoğrafta giyim yoksa parcalar boş liste olsun ve ozet bunu söylesin. Yalnızca JSON döndür.";
 
 const SEMA = {
@@ -53,7 +53,8 @@ function temizle(j) {
   const parcalar = (Array.isArray(j && j.parcalar) ? j.parcalar : []).filter(p => p && KATEGORI[p.kategori]).slice(0, 6).map(p => ({
     ad: kisa(p.ad, 40) || kisa(p.kategori, 20), kategori: p.kategori, renk: RENK.includes(p.renk) ? p.renk : "",
     ton: kisa(p.ton, 20), desen: kisa(p.desen, 24), malzeme: kisa(p.malzeme, 24), arama: kisa(p.arama, 60) }));
-  return { ozet: kisa(j && j.ozet, 240), cinsiyet: CINS.includes(j && j.cinsiyet) ? j.cinsiyet : "belirsiz", parcalar };
+  const oz = kisa(j && j.ozet, 240).replace(/(\s)kombini(\s*[—–-])/, (m, a, b) => /(iş|spor|ofis|gece|plaj|kış|yaz|düğün|davet)\s+kombini/i.test(kisa(j && j.ozet, 240)) ? m : a + "kombin" + b);   // "günlük bir kombini —" → "kombin"
+  return { ozet: oz, cinsiyet: CINS.includes(j && j.cinsiyet) ? j.cinsiyet : "belirsiz", parcalar };
 }
 function jsonBul(t) {
   if (t && typeof t === "object") return t;
@@ -64,7 +65,7 @@ function jsonBul(t) {
 async function modelSor(env, resim) {
   const mesaj = [{ role: "system", content: ISTEM }, { role: "user", content: [
     { type: "text", text: "Bu fotoğraftaki kombini çıkar." }, { type: "image_url", image_url: { url: resim } }] }];
-  const r = await env.AI.run(MODEL, { messages: mesaj, max_tokens: 700, temperature: 0.1, response_format: { type: "json_schema", json_schema: SEMA } });
+  const r = await env.AI.run(MODEL, { messages: mesaj, max_tokens: 480, temperature: 0.1, response_format: { type: "json_schema", json_schema: SEMA } });
   return jsonBul(r && (r.response !== undefined ? r.response : r));
 }
 
