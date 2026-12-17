@@ -1,18 +1,18 @@
 {
- "at": "2026-12-17T01:56:37.265Z",
+ "at": "2026-12-17T14:24:08.757Z",
  "stores": [
   {
    "store": "colins",
    "ok": false,
-   "etag": "\"6b22fd18-6744c\"",
-   "lm": "Wed, 16 Dec 2026 21:05:28 GMT",
-   "items": 15882,
-   "products": 5515,
+   "etag": "\"6b23a605-66c77\"",
+   "lm": "Thu, 17 Dec 2026 09:06:13 GMT",
+   "items": 15820,
+   "products": 5503,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5504,
+    "yeni": 5491,
     "toplu": 0
    },
    "kesik": {},
@@ -21,15 +21,15 @@
   {
    "store": "sportive",
    "ok": true,
-   "etag": "\"6b230000-58a72d\"",
-   "lm": "Wed, 16 Dec 2026 21:17:52 GMT",
-   "items": 21460,
-   "products": 4247,
+   "etag": "\"6b23a93e-58ba33\"",
+   "lm": "Thu, 17 Dec 2026 09:19:58 GMT",
+   "items": 21405,
+   "products": 4238,
    "rows": 900,
    "sayac": {
-    "gercek": 139,
+    "gercek": 141,
     "sahte": 5,
-    "yeni": 6283,
+    "yeni": 6264,
     "toplu": 0
    },
    "kesik": {},
@@ -55,15 +55,15 @@
   {
    "store": "puma",
    "ok": true,
-   "etag": "\"6b22ffb2-13c6b1\"",
-   "lm": "Wed, 16 Dec 2026 21:16:34 GMT",
-   "items": 14169,
-   "products": 3178,
+   "etag": "\"6b23a8e6-13aad9\"",
+   "lm": "Thu, 17 Dec 2026 09:18:30 GMT",
+   "items": 14061,
+   "products": 3167,
    "rows": 408,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3052,
+    "yeni": 3041,
     "toplu": 0
    },
    "kesik": {},
@@ -72,15 +72,15 @@
   {
    "store": "sporthink",
    "ok": true,
-   "etag": "\"6b22ffe4-3b09d2\"",
-   "lm": "Wed, 16 Dec 2026 21:17:24 GMT",
-   "items": 37185,
-   "products": 8822,
+   "etag": "\"6b23a91d-3ad33f\"",
+   "lm": "Thu, 17 Dec 2026 09:19:25 GMT",
+   "items": 37226,
+   "products": 8820,
    "rows": 900,
    "sayac": {
     "gercek": 50,
     "sahte": 0,
-    "yeni": 9534,
+    "yeni": 9529,
     "toplu": 0
    },
    "kesik": {},
@@ -89,15 +89,15 @@
   {
    "store": "hatemoglu",
    "ok": true,
-   "etag": "\"6b22fd79-7f140\"",
-   "lm": "Wed, 16 Dec 2026 21:07:05 GMT",
-   "items": 8141,
-   "products": 3357,
-   "rows": 249,
+   "etag": "\"6b23a631-7ee54\"",
+   "lm": "Thu, 17 Dec 2026 09:06:57 GMT",
+   "items": 8135,
+   "products": 3353,
+   "rows": 251,
    "sayac": {
-    "gercek": 1,
+    "gercek": 7,
     "sahte": 0,
-    "yeni": 1907,
+    "yeni": 1901,
     "toplu": 0
    },
    "kesik": {},
@@ -106,32 +106,32 @@
   {
    "store": "hotic",
    "ok": true,
-   "etag": "\"6b22fd81-5b30a\"",
-   "lm": "Wed, 16 Dec 2026 21:07:13 GMT",
-   "items": 6076,
-   "products": 6076,
+   "etag": "\"6b23a63c-5b435\"",
+   "lm": "Thu, 17 Dec 2026 09:07:08 GMT",
+   "items": 6081,
+   "products": 6081,
    "rows": 564,
    "sayac": {
     "gercek": 2,
     "sahte": 0,
     "yeni": 2489,
-    "toplu": 2338
+    "toplu": 2337
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "koton",
    "ok": true,
-   "etag": "\"6b22ff97-122dbd1\"",
-   "lm": "Wed, 16 Dec 2026 21:16:07 GMT",
-   "items": 68661,
-   "products": 22748,
+   "etag": "\"6b23a8a8-121a3ec\"",
+   "lm": "Thu, 17 Dec 2026 09:17:28 GMT",
+   "items": 68438,
+   "products": 22645,
    "rows": 8,
    "sayac": {
     "gercek": 6,
     "sahte": 0,
-    "yeni": 21740,
+    "yeni": 21645,
     "toplu": 0
    },
    "kesik": {},
@@ -140,32 +140,32 @@
   {
    "store": "ayakkabidunyasi",
    "ok": true,
-   "etag": "\"6b22fd08-14a749\"",
-   "lm": "Wed, 16 Dec 2026 21:05:12 GMT",
-   "items": 7780,
-   "products": 5915,
+   "etag": "\"6b23a5f3-14a1aa\"",
+   "lm": "Thu, 17 Dec 2026 09:05:55 GMT",
+   "items": 7775,
+   "products": 5911,
    "rows": 3,
    "sayac": {
     "gercek": 3,
     "sahte": 0,
-    "yeni": 6871,
+    "yeni": 6866,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 1
   },
   {
    "store": "dagi",
    "ok": true,
-   "etag": "\"6b22fd2c-e0cc6\"",
-   "lm": "Wed, 16 Dec 2026 21:05:48 GMT",
-   "items": 17135,
-   "products": 3801,
+   "etag": "\"6b23a61c-ddb15\"",
+   "lm": "Thu, 17 Dec 2026 09:06:36 GMT",
+   "items": 16915,
+   "products": 3753,
    "rows": 900,
    "sayac": {
     "gercek": 6,
     "sahte": 1,
-    "yeni": 3673,
+    "yeni": 3630,
     "toplu": 0
    },
    "kesik": {},
@@ -174,15 +174,15 @@
   {
    "store": "jeanslab",
    "ok": true,
-   "etag": "\"6b22fd86-54bcd\"",
-   "lm": "Wed, 16 Dec 2026 21:07:18 GMT",
-   "items": 4463,
-   "products": 4463,
+   "etag": "\"6b23a641-54b4e\"",
+   "lm": "Thu, 17 Dec 2026 09:07:13 GMT",
+   "items": 4461,
+   "products": 4461,
    "rows": 900,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4231,
+    "yeni": 4229,
     "toplu": 0
    },
    "kesik": {},
@@ -208,15 +208,15 @@
   {
    "store": "ms",
    "ok": true,
-   "etag": "\"6b225735-2e9a39\"",
-   "lm": "Wed, 16 Dec 2026 09:17:41 GMT",
-   "items": 32813,
-   "products": 5434,
+   "etag": "\"6b23a8d0-2f860a\"",
+   "lm": "Thu, 17 Dec 2026 09:18:08 GMT",
+   "items": 33459,
+   "products": 5501,
    "rows": 900,
    "sayac": {
-    "gercek": 130,
+    "gercek": 129,
     "sahte": 2,
-    "yeni": 6195,
+    "yeni": 6288,
     "toplu": 0
    },
    "kesik": {},
@@ -225,13 +225,13 @@
   {
    "store": "saatsaat",
    "ok": true,
-   "etag": "\"6b22ffbf-20db5d\"",
-   "lm": "Wed, 16 Dec 2026 21:16:47 GMT",
+   "etag": "\"6b23a8f5-20db62\"",
+   "lm": "Thu, 17 Dec 2026 09:18:45 GMT",
    "items": 25804,
    "products": 25804,
-   "rows": 54,
+   "rows": 61,
    "sayac": {
-    "gercek": 54,
+    "gercek": 61,
     "sahte": 7,
     "yeni": 12677,
     "toplu": 0
@@ -242,23 +242,476 @@
   {
    "store": "konyalisaat",
    "ok": true,
-   "etag": "\"6b22ff46-189d3d\"",
-   "lm": "Wed, 16 Dec 2026 21:14:46 GMT",
+   "etag": "\"6b23a853-189d1f\"",
+   "lm": "Thu, 17 Dec 2026 09:16:03 GMT",
    "items": 12859,
    "products": 6687,
-   "rows": 281,
+   "rows": 277,
    "sayac": {
-    "gercek": 281,
-    "sahte": 6,
-    "yeni": 5824,
+    "gercek": 277,
+    "sahte": 335,
+    "yeni": 5499,
     "toplu": 0
    },
    "kesik": {},
    "secs": 1
+  },
+  {
+   "store": "modanisa",
+   "ok": false,
+   "etag": "\"6b1ff77a-59e00f\"",
+   "lm": "Mon, 14 Dec 2026 14:04:42 GMT",
+   "items": 130108,
+   "products": 1160,
+   "rows": 0,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 650,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 2
+  },
+  {
+   "store": "fitmoda",
+   "ok": false,
+   "etag": "\"6b23a624-48340\"",
+   "lm": "Thu, 17 Dec 2026 09:06:44 GMT",
+   "items": 727,
+   "products": 299,
+   "rows": 0,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 133,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 0
+  },
+  {
+   "store": "tac",
+   "ok": false,
+   "etag": "\"6b23a94d-131f1\"",
+   "lm": "Thu, 17 Dec 2026 09:20:13 GMT",
+   "items": 1230,
+   "products": 1230,
+   "rows": 0,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 1126,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 0
+  },
+  {
+   "store": "linens",
+   "ok": false,
+   "etag": "\"6b23a8b6-15680\"",
+   "lm": "Thu, 17 Dec 2026 09:17:42 GMT",
+   "items": 1255,
+   "products": 1255,
+   "rows": 0,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 1169,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 0
+  },
+  {
+   "store": "madamecoco",
+   "ok": false,
+   "etag": "\"6b23a8d8-8d99c\"",
+   "lm": "Thu, 17 Dec 2026 09:18:16 GMT",
+   "items": 3779,
+   "products": 1525,
+   "rows": 0,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 2452,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 0
+  },
+  {
+   "store": "kutahyaporselen",
+   "ok": true,
+   "etag": "\"6b23a8b5-13041\"",
+   "lm": "Thu, 17 Dec 2026 09:17:41 GMT",
+   "items": 481,
+   "products": 481,
+   "rows": 34,
+   "sayac": {
+    "gercek": 0,
+    "sahte": 0,
+    "yeni": 466,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 0
   }
  ],
- "okStores": 14,
- "dusen": 0,
- "dusenler": [],
+ "okStores": 15,
+ "dusen": 195,
+ "dusenler": [
+  {
+   "s": "sportive",
+   "n": "Columbia Columbia Zero Rules Light Erkek Siyah Outdoor T-Shi",
+   "u": "https://www.sportive.com.tr/columbia-zero-rules-light-erkek-siyah-outdoor-t-shirt-ao2717-010-1/",
+   "once": 2799.9,
+   "simdi": 1903.92
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 180 cm Yapay Ladin Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-yesil-180-cm-yapay-ladin-yilbasi-agaci-10000001782948/",
+   "once": 12999.95,
+   "simdi": 9099.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 180 cm Monterey ve İskoç Çamı Yapay Yılbaşı ",
+   "u": "https://www.marksandspencer.com.tr/ev-yesil-180-cm-monterey-ve-iskoc-cami-yapay-yilbasi-agaci-10000001782952/",
+   "once": 12999.95,
+   "simdi": 9099.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 180 cm Şampanya Rengi Yapay Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-bej-180-cm-sampanya-rengi-yapay-yilbasi-agaci-10000001782953/",
+   "once": 12999.95,
+   "simdi": 9099.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 150 cm Monterey ve İskoç Çamı Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-yesil-150-cm-monterey-ve-iskoc-cami-yilbasi-agaci-10000001782964/",
+   "once": 9999.95,
+   "simdi": 6999.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıklı Metal Çerçeveli Yuvarlak Yılbaşı Duva",
+   "u": "https://www.marksandspencer.com.tr/ev-beyaz-isikli-metal-cerceveli-yuvarlak-yilbasi-duvar-dekorasyonu-10000001731561/",
+   "once": 4999.95,
+   "simdi": 3499.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 90 cm Işıklı Karlı Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-cok-renkli-90-cm-isikli-karli-yilbasi-agaci-10000001891463/",
+   "once": 4999.95,
+   "simdi": 3499.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 90 cm Işıklı Şampanya Rengi Yapay Yılbaşı Ağ",
+   "u": "https://www.marksandspencer.com.tr/ev-bej-90-cm-isikli-sampanya-rengi-yapay-yilbasi-agaci-10000001891464/",
+   "once": 4999.95,
+   "simdi": 3499.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 90 cm Işıklı Yapay Ladin Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-yesil-90-cm-isikli-yapay-ladin-yilbasi-agaci-10000001891462/",
+   "once": 4999.95,
+   "simdi": 3499.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 90 cm Pembe Karlı Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-pembe-90-cm-pembe-karli-yilbasi-agaci-10000001891461/",
+   "once": 4999.95,
+   "simdi": 3499.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Çam Kozalaklı Işıklı Yılbaşı Kapı Çelengi",
+   "u": "https://www.marksandspencer.com.tr/ev-kahverengi-cam-kozalakli-isikli-yilbasi-kapi-celengi-10000001782794/",
+   "once": 4499.95,
+   "simdi": 3149.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kırmızı Fiyonk Detaylı Yılbaşı Kapı Çelengi",
+   "u": "https://www.marksandspencer.com.tr/ev-yesil-kirmizi-fiyonk-detayli-yilbasi-kapi-celengi-10000001783040/",
+   "once": 3999.95,
+   "simdi": 2799.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 180 cm Çam Kozalaklı Işıklı Yılbaşı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-kahverengi-180-cm-cam-kozalakli-isikli-yilbasi-susu-10000001782833/",
+   "once": 3999.95,
+   "simdi": 2799.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kırmızı ve Krem Pötikare Desenli Dekoratif F",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-kirmizi-ve-krem-potikare-desenli-dekoratif-fiyonk-yilbasi-susu-10000001783021/",
+   "once": 2999.95,
+   "simdi": 2099.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Dekoratif Metal Çanlı Yılbaşı Garland Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-kahverengi-dekoratif-metal-canli-yilbasi-garland-susu-10000001783015/",
+   "once": 2999.95,
+   "simdi": 2099.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Pembe Yılbaşı Fındıkkıran Asker Dekorasyonu",
+   "u": "https://www.marksandspencer.com.tr/ev-pembe-mix-pembe-yilbasi-findikkiran-asker-dekorasyonu-10000001731553/",
+   "once": 2999.95,
+   "simdi": 2099.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıklı Fındıkkıran Asker Temalı Kar Küresi",
+   "u": "https://www.marksandspencer.com.tr/ev-yesil-isikli-findikkiran-asker-temali-kar-kuresi-10000001782889/",
+   "once": 2999.95,
+   "simdi": 2099.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 50’li Renkli Cam Yılbaşı Ağacı Süsü Seti",
+   "u": "https://www.marksandspencer.com.tr/ev-metalik-50li-renkli-cam-yilbasi-agaci-susu-seti-10000001782768/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 50’li Renkli Cam Yılbaşı Ağacı Süsü Seti",
+   "u": "https://www.marksandspencer.com.tr/ev-sari-50li-renkli-cam-yilbasi-agaci-susu-seti-10000001782776/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kırmızı Metal Noel Baba Posta Kutusu",
+   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-kirmizi-metal-noel-baba-posta-kutusu-10000001928978/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıklı Paris Temalı Kar Küresi",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-isikli-paris-temali-kar-kuresi-10000001782749/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Asker Figürlü Dekoratif Fındıkkıran Biblo",
+   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-asker-figurlu-dekoratif-findikkiran-biblo-10000001731551/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıklı New York Şehir Manzaralı Kar Küresi",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-isikli-new-york-sehir-manzarali-kar-kuresi-10000001731620/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Londra Temalı Fındıkkıran Asker Yılbaşı Deko",
+   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-londra-temali-findikkiran-asker-yilbasi-dekorasyonu-10000001731562/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Fındıkkıran Asker Yılbaşı Dekorasyonu",
+   "u": "https://www.marksandspencer.com.tr/ev-yesil-findikkiran-asker-yilbasi-dekorasyonu-10000001731549/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Noel Baba Figürlü Yılbaşı Biblosu",
+   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-noel-baba-figurlu-yilbasi-biblosu-10000001731558/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Harry Potter Seçmen Şapka Işıklı Kar Küresi",
+   "u": "https://www.marksandspencer.com.tr/ev-sari-harry-potter-secmen-sapka-isikli-kar-kuresi-10000001731613/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Fındıkkıran Figürlü Yılbaşı Geri Sayım Takvi",
+   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-findikkiran-figurlu-yilbasi-geri-sayim-takvimi-10000001731560/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıklı İnci Rengi Yılbaşı Ağacı Dekorasyonu",
+   "u": "https://www.marksandspencer.com.tr/ev-krem-isikli-inci-rengi-yilbasi-agaci-dekorasyonu-10000001782772/",
+   "once": 2499.95,
+   "simdi": 1749.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 49'lu Mini Kırılmaz Yılbaşı Ağacı Süsü Seti",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-49-lu-mini-kirilmaz-yilbasi-agaci-susu-seti-10000001782911/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 49'lu Mini Kırılmaz Yılbaşı Ağacı Süsü Seti",
+   "u": "https://www.marksandspencer.com.tr/ev-sari-49-lu-mini-kirilmaz-yilbasi-agaci-susu-seti-10000001782916/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 49'lu Mini Kırılmaz Yılbaşı Ağacı Süsü Seti",
+   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-49-lu-mini-kirilmaz-yilbasi-agaci-susu-seti-10000001782915/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 2'li Fiyonk Detaylı Yılbaşı Ağacı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-yesil-2-li-fiyonk-detayli-yilbasi-agaci-susu-10000001731573/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Ahşap Işıklı Yılbaşı Evi Dekorasyonu",
+   "u": "https://www.marksandspencer.com.tr/ev-mavi-mix-ahsap-isikli-yilbasi-evi-dekorasyonu-10000001782771/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Işıklı Ahşap Yılbaşı Evi Dekorasyonu",
+   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-isikli-ahsap-yilbasi-evi-dekorasyonu-10000001782774/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 45 cm Işıklı Karlı Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-cok-renkli-45-cm-isikli-karli-yilbasi-agaci-10000001891467/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 45 cm Işıklı Şampanya Rengi Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-bej-45-cm-isikli-sampanya-rengi-yilbasi-agaci-10000001891470/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 45 cm Işıklı Yapay Ladin Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-yesil-45-cm-isikli-yapay-ladin-yilbasi-agaci-10000001891468/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 45 cm Işıklı Pembe Karlı Yılbaşı Ağacı",
+   "u": "https://www.marksandspencer.com.tr/ev-pembe-45-cm-isikli-pembe-karli-yilbasi-agaci-10000001891469/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kırmızı Pötikare Desenli Yılbaşı Ağacı Tepe ",
+   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-kirmizi-potikare-desenli-yilbasi-agaci-tepe-susu-10000001782824/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Yuletide Çam ve Baharat Kokulu 100 ml Çubukl",
+   "u": "https://www.marksandspencer.com.tr/kozmetik-yesil-yuletide-cam-ve-baharat-kokulu-100-ml-cubuklu-oda-kokusu-10000001804096/",
+   "once": 1999.95,
+   "simdi": 1399.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 3'lü Yılbaşı Süsü Seti",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-yilbasi-susu-seti-5646325385/",
+   "once": 1699.95,
+   "simdi": 1189.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 3'lü Cam Yılbaşı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-cam-yilbasi-susu-10000000633393/",
+   "once": 1699.95,
+   "simdi": 1189.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 3'lü Disko Topu Detaylı Yılbaşı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-disko-topu-detayli-yilbasi-susu-10000000538808/",
+   "once": 1699.95,
+   "simdi": 1189.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 3'lü Kokteyl Detaylı Cam Yılbaşı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-kokteyl-detayli-cam-yilbasi-susu-10000000633392/",
+   "once": 1699.95,
+   "simdi": 1189.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 3'lü Baston Şeker Detaylı Yılbaşı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-baston-seker-detayli-yilbasi-susu-10000000538746/",
+   "once": 1699.95,
+   "simdi": 1189.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 3'lü Londra Temalı Cam Yılbaşı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-londra-temali-cam-yilbasi-susu-10000000547435/",
+   "once": 1699.95,
+   "simdi": 1189.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 3'lü Cam Yılbaşı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-cam-yilbasi-susu-10000000538728/",
+   "once": 1699.95,
+   "simdi": 1189.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 6'lı Cam Yılbaşı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-6-li-cam-yilbasi-susu-10000000547433/",
+   "once": 1699.95,
+   "simdi": 1189.97
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 3'lü Altın Kaplama Detaylı Cam Yılbaşı Süsü",
+   "u": "https://www.marksandspencer.com.tr/ev-sari-3-lu-altin-kaplama-detayli-cam-yilbasi-susu-10000000538732/",
+   "once": 1699.95,
+   "simdi": 1189.97
+  }
+ ],
  "feedDegisti": true
 }
