@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T00:51:20.038Z",
+ "at": "2026-12-17T01:56:37.265Z",
  "stores": [
   {
    "store": "colins",
@@ -27,9 +27,9 @@
    "products": 4247,
    "rows": 900,
    "sayac": {
-    "gercek": 232,
-    "sahte": 10,
-    "yeni": 6185,
+    "gercek": 139,
+    "sahte": 5,
+    "yeni": 6283,
     "toplu": 0
    },
    "kesik": {},
@@ -78,9 +78,9 @@
    "products": 8822,
    "rows": 900,
    "sayac": {
-    "gercek": 64,
+    "gercek": 50,
     "sahte": 0,
-    "yeni": 9520,
+    "yeni": 9534,
     "toplu": 0
    },
    "kesik": {},
@@ -101,7 +101,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "hotic",
@@ -118,7 +118,7 @@
     "toplu": 2338
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "koton",
@@ -135,7 +135,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4
+   "secs": 6
   },
   {
    "store": "ayakkabidunyasi",
@@ -152,7 +152,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "dagi",
@@ -186,7 +186,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "gap",
@@ -203,7 +203,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "ms",
@@ -220,7 +220,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "saatsaat",
@@ -237,7 +237,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "konyalisaat",
@@ -258,358 +258,7 @@
   }
  ],
  "okStores": 14,
- "dusen": 80,
- "dusenler": [
-  {
-   "s": "sportive",
-   "n": "Sportive Sportive Welton Kadın Mor Antrenman Tayt 25KK1036-L",
-   "u": "https://www.sportive.com.tr/sportive-welton-kadin-mor-antrenman-tayt-25kk1036-lil/",
-   "once": 999.9,
-   "simdi": 499.9
-  },
-  {
-   "s": "sportive",
-   "n": "adidas adidas Z.N.E. Kadın Bej Günlük Stil T-Shirt KC7717",
-   "u": "https://www.sportive.com.tr/adidas-z-n-e-kadin-bej-gunluk-stil-t-shirt-kc7717/",
-   "once": 3901.42,
-   "simdi": 1954.92
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Race Day Split Kadın Siyah Koşu Şort 1180456-BLK",
-   "u": "https://www.sportive.com.tr/hoka-race-day-split-kadin-siyah-kosu-sort-1180456-blk/",
-   "once": 4599,
-   "simdi": 2357.9
-  },
-  {
-   "s": "sportive",
-   "n": "Arena Arena Water Prints Beach Erkek Mavi Deniz Şortu 007159",
-   "u": "https://www.sportive.com.tr/arena-water-prints-beach-erkek-mavi-deniz-sortu-007159720/",
-   "once": 1599.9,
-   "simdi": 899.9
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Gaviota 6 Erkek Siyah Koşu Ayakkabısı 1171932-BWHT",
-   "u": "https://www.sportive.com.tr/hoka-gaviota-6-erkek-siyah-kosu-ayakkabisi-1171932-bwht-3/",
-   "once": 11999,
-   "simdi": 7012.42
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Kawana 3 Erkek Bej Koşu Ayakkabısı 1171894-PYMD",
-   "u": "https://www.sportive.com.tr/hoka-kawana-3-erkek-bej-kosu-ayakkabisi-1171894-pymd/",
-   "once": 9999,
-   "simdi": 6119.92
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Rocket X Trail Kadın Sarı Trail Koşu Ayakkabısı 11",
-   "u": "https://www.sportive.com.tr/hoka-rocket-x-trail-kadin-sari-trail-kosu-ayakkabisi-1176331-nzn/",
-   "once": 15499,
-   "simdi": 9880.4
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Rocket X Trail Erkek Sarı Trail Koşu Ayakkabısı 11",
-   "u": "https://www.sportive.com.tr/hoka-rocket-x-trail-erkek-sari-trail-kosu-ayakkabisi-1176330-nzn-2/",
-   "once": 15499,
-   "simdi": 9880.4
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike VakıfBank Kadın Siyah Voleybol Sweatshirt IB7540-0",
-   "u": "https://www.sportive.com.tr/nike-vakifbank-kadin-siyah-voleybol-t-shirt-ib7540-010/",
-   "once": 3799,
-   "simdi": 2499
-  },
-  {
-   "s": "sportive",
-   "n": "adidas adidas Liverpool FC Originals Erkek Gri Futbol T-Shir",
-   "u": "https://www.sportive.com.tr/adidas-liverpool-fc-originals-erkek-gri-futbol-t-shirt-kg2903/",
-   "once": 4879.2,
-   "simdi": 3279.2
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Up Unisex Siyah Sneaker Ayakkabı 37260501",
-   "u": "https://www.sportive.com.tr/puma-up-unisex-siyah-sneaker-ayakkabi-37260501/",
-   "once": 2719.9,
-   "simdi": 1835.91
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Softride Mayve Kadın Bej Koşu Ayakkabısı 31016016",
-   "u": "https://www.sportive.com.tr/puma-softride-mayve-kadin-bej-kosu-ayakkabisi-31016016/",
-   "once": 3999.9,
-   "simdi": 2730
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Cosmic Runner (Gs) Çocuk Mor Sneaker Ayakkabı HM44",
-   "u": "https://www.sportive.com.tr/nike-cosmic-runner-gs-cocuk-mor-sneaker-ayakkabi-hm4402-503-1/",
-   "once": 2479.2,
-   "simdi": 1724.9
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Swift Dri-Fit Kadın Kahverengi Koşu T-Shirt HM9698",
-   "u": "https://www.sportive.com.tr/nike-swift-dri-fit-kadin-kahverengi-kosu-t-shirt-hm9698-233-1/",
-   "once": 1879.9,
-   "simdi": 1322.91
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's Crew Neck Gold Tab Erkek Yeşil Yuvarlak Yaka S",
-   "u": "https://www.sporthink.com.tr/levis-crew-neck-gold-tab-erkek-yesil-yuvarlak-yaka-sweatshirt-a6329-0004",
-   "once": 1199.9,
-   "simdi": 849.9
-  },
-  {
-   "s": "sportive",
-   "n": "adidas adidas Classic Daily Unisex Siyah Günlük Stil Sırt Ça",
-   "u": "https://www.sportive.com.tr/adidas-classic-bars-3s-unisex-siyah-sirt-cantasi-jd9563/",
-   "once": 1519.2,
-   "simdi": 1079.2
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Ess No. 1 Logo Erkek Gri Günlük Stil Sweatshirt 68",
-   "u": "https://www.sportive.com.tr/puma-ess-no-1-logo-erkek-gri-gunluk-stil-sweatshirt-68257203-2/",
-   "once": 2699.25,
-   "simdi": 1920
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Suede XL Erkek Kırmızı Sneaker Ayakkabı 39520503",
-   "u": "https://www.sportive.com.tr/puma-suede-xl-erkek-kirmizi-sneaker-ayakkabi-39520503/",
-   "once": 5249.25,
-   "simdi": 3999
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Pacific Kadın Kırmızı Sneaker Ayakkabı HM4771-600",
-   "u": "https://www.sportive.com.tr/nike-pacific-kadin-kirmizi-sneaker-ayakkabi-hm4771-600/",
-   "once": 3115.91,
-   "simdi": 2379.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Rickie Classic Erkek Siyah Sneaker Ayakkabı 394251",
-   "u": "https://www.sportive.com.tr/puma-rickie-classic-erkek-siyah-sneaker-ayakkabi-39425105/",
-   "once": 3399.9,
-   "simdi": 2599.9
-  },
-  {
-   "s": "gap",
-   "n": "GAP Kırmızı Colorblock Stretch Pique Polo T-Shirt",
-   "u": "https://gap.com.tr/colorblock-stretch-pique-polo-gomlegi-887971-kirmizi/",
-   "once": 1399.99,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sportive",
-   "n": "Sportive Sportive Arvada Barrel Erkek Mavi Günlük Stil Eşofm",
-   "u": "https://www.sportive.com.tr/sportive-arvada-barrel-erkek-mavi-gunluk-stil-esofman-alti-25ke1006-mvi-1/",
-   "once": 1249.9,
-   "simdi": 999.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Carina Street Vtg Kadın Beyaz Sneaker Ayakkabı 392",
-   "u": "https://www.sportive.com.tr/puma-carina-street-vtg-kadin-beyaz-sneaker-ayakkabi-39233802-1/",
-   "once": 2925,
-   "simdi": 2340
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Softride Pro Control Erkek Siyah Koşu Ayakkabısı 3",
-   "u": "https://www.sportive.com.tr/puma-softride-pro-control-erkek-siyah-kosu-ayakkabisi-31109902/",
-   "once": 4050,
-   "simdi": 3240
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Air Max 270 Kadın Pembe Sneaker Ayakkabı HJ3222-60",
-   "u": "https://www.sportive.com.tr/nike-air-max-270-kadin-pembe-sneaker-ayakkabi-hj3222-600/",
-   "once": 7999.2,
-   "simdi": 6459.91
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Phantom 6 Low Pro Fg Erkek Mavi Futbol Krampon HJ4",
-   "u": "https://www.sportive.com.tr/nike-phantom-6-low-pro-fg-erkek-mavi-futbol-krampon-hj4122-400-2/",
-   "once": 7999.2,
-   "simdi": 6687.91
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Mach X 3 Kadın Pembe Koşu Ayakkabısı 1168721-NNRS",
-   "u": "https://www.sportive.com.tr/hoka-mach-x-3-kadin-pembe-kosu-ayakkabisi-1168721-nnrs/",
-   "once": 8414.92,
-   "simdi": 7139.92
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Speedgoat 2 Ts Unisex Kahverengi Sneaker Ayakkabı ",
-   "u": "https://www.sportive.com.tr/hoka-speedgoat-2-ts-unisex-kahverengi-sneaker-ayakkabi-1171910-lst/",
-   "once": 7799,
-   "simdi": 6629.15
-  },
-  {
-   "s": "sportive",
-   "n": "adidas adidas Adizero Boston 13 Erkek Sarı Koşu Ayakkabısı J",
-   "u": "https://www.sportive.com.tr/adidas-adizero-boston-13-erkek-sari-kosu-ayakkabisi-jp9251/",
-   "once": 8159.9,
-   "simdi": 6935.92
-  },
-  {
-   "s": "sportive",
-   "n": "Skechers Skechers Jumpsters 2.0 Çocuk Gri Sneaker Ayakkabı 3",
-   "u": "https://www.sportive.com.tr/skechers-jumpsters-2-0-cocuk-gri-sneaker-ayakkabi-303724l-smlt/",
-   "once": 3519.2,
-   "simdi": 2991.79
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Court Lally Kadın Beyaz Sneaker Ayakkabı 40036705",
-   "u": "https://www.sportive.com.tr/puma-court-lally-kadin-beyaz-sneaker-ayakkabi-40036702-1/",
-   "once": 2219.9,
-   "simdi": 1889.9
-  },
-  {
-   "s": "sportive",
-   "n": "Skechers Skechers Dynamite At Erkek Bej Sneaker Ayakkabı 237",
-   "u": "https://www.sportive.com.tr/skechers-dynamite-at-erkek-bej-sneaker-ayakkabi-237631-ntgy-2/",
-   "once": 5199.2,
-   "simdi": 4436.91
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Dri-Fit Adv Stride Erkek Mavi Koşu T-Shirt HV5203-",
-   "u": "https://www.sportive.com.tr/nike-dri-fit-adv-stride-erkek-mavi-kosu-t-shirt-hv5203-494/",
-   "once": 2399.2,
-   "simdi": 2069.91
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Structure Plus Erkek Mavi Koşu Ayakkabısı HQ3048-4",
-   "u": "https://www.sportive.com.tr/nike-structure-plus-erkek-mavi-kosu-ayakkabisi-hq3048-400/",
-   "once": 8799.2,
-   "simdi": 7599.91
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Court Borough Low Recraft (Gs) Unisex Kırmızı Snea",
-   "u": "https://www.sportive.com.tr/nike-court-borough-low-recraft-gs-unisex-kirmizi-sneaker-ayakkabi-dv5456-600-1/",
-   "once": 3039.2,
-   "simdi": 2640.91
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Sportswear Club Therma-Fit Puffer 650 Erkek Beyaz ",
-   "u": "https://www.sportive.com.tr/nike-sportswear-club-therma-fit-puffer-650-erkek-beyaz-gunluk-stil-mont-ib2975-100/",
-   "once": 9599.2,
-   "simdi": 8359.91
-  },
-  {
-   "s": "sportive",
-   "n": "Oakley Oakley Sutro Unisex Siyah Güneş Gözlüğü 0OO940695",
-   "u": "https://www.sportive.com.tr/oakley-sutro-unisex-siyah-gunes-gozlugu-0oo940608/",
-   "once": 8239.99,
-   "simdi": 7199.99
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Run Defy Kadın Beyaz Koşu Ayakkabısı HM9593-103",
-   "u": "https://www.sportive.com.tr/nike-run-defy-kadin-beyaz-kosu-ayakkabisi-hm9593-103/",
-   "once": 2799.2,
-   "simdi": 2456.42
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Court Ever Kadın Bej Sneaker Ayakkabı 40718607",
-   "u": "https://www.sportive.com.tr/puma-court-ever-kadin-bej-sneaker-ayakkabi-40718607/",
-   "once": 3739.9,
-   "simdi": 3299.25
-  },
-  {
-   "s": "sportive",
-   "n": "Asics Asics Gel-Nimbus 28 Kadın Siyah Koşu Ayakkabısı 1012B8",
-   "u": "https://www.sportive.com.tr/asics-gel-nimbus-28-kadin-siyah-kosu-ayakkabisi-1012b899-001/",
-   "once": 10199.15,
-   "simdi": 8999
-  },
-  {
-   "s": "sportive",
-   "n": "Skechers Skechers Track-Leshur Erkek Gri Sneaker Ayakkabı 23",
-   "u": "https://www.sportive.com.tr/skechers-track-leshur-erkek-gri-sneaker-ayakkabi-232758tk-ccor/",
-   "once": 4159.2,
-   "simdi": 3671.91
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Uplift Sc Erkek Siyah Sneaker Ayakkabı IB2765-002",
-   "u": "https://www.sportive.com.tr/nike-uplift-sc-erkek-gri-sneaker-ayakkabi-ib2765-001/",
-   "once": 2987.91,
-   "simdi": 2645.91
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Softride Exo Kadın Siyah Koşu Ayakkabısı 31172220",
-   "u": "https://www.sportive.com.tr/puma-softride-exo-unisex-siyah-kosu-ayakkabisi-31172201/",
-   "once": 3374.91,
-   "simdi": 2999.4
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike M Nsw Club Tee Erkek Gri Günlük Stil Tişört AR4997",
-   "u": "https://www.sportive.com.tr/nike-m-nsw-club-tee-erkek-gri-gunluk-stil-tisort-ar4997-064/",
-   "once": 1070.92,
-   "simdi": 951.92
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Sportswear Classic Kadın Beyaz Günlük Stil T-Shirt",
-   "u": "https://www.sportive.com.tr/nike-sportswear-classic-kadin-beyaz-gunluk-stil-t-shirt-ih7601-100/",
-   "once": 1679.2,
-   "simdi": 1495.92
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Dri-Fit Erkek Gri Günlük Stil Tişört AR6029-091",
-   "u": "https://www.sportive.com.tr/nike-dri-fit-erkek-antrenman-tisort-ar6029-010/",
-   "once": 1396.41,
-   "simdi": 1253.91
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Sportswear Club Erkek Sarı Günlük Stil Şort FN3307",
-   "u": "https://www.sportive.com.tr/nike-sportswear-club-erkek-sari-gunluk-stil-sort-fn3307-718/",
-   "once": 1589.42,
-   "simdi": 1427.92
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Galatasaray 2025/26 T7 Retro Erkek Mavi Futbol Cek",
-   "u": "https://www.sportive.com.tr/puma-galatasaray-2025-26-t7-retro-erkek-mavi-futbol-ceket-78820182-1/",
-   "once": 4899.99,
-   "simdi": 4409.99
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Pl Essentials Erkek Siyah Günlük Stil Polo Yaka T-",
-   "u": "https://www.sportive.com.tr/puma-pl-essentials-erkek-siyah-gunluk-stil-polo-yaka-t-shirt-63449601/",
-   "once": 2329.9,
-   "simdi": 2096.91
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Wmns Court Legacy Kadın Beyaz Sneaker Ayakkabı DH3",
-   "u": "https://www.sportive.com.tr/nike-wmns-court-legacy-kadin-beyaz-sneaker-ayakkabi-dh3161-101/",
-   "once": 3199.9,
-   "simdi": 2879.91
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
