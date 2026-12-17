@@ -97,6 +97,17 @@ const AS_KATEGORI = Object.assign({}, KATEGORI, {
   evsofra: "yemek takımı, tabak, bardak, fincan, kupa, çatal bıçak, masa örtüsü", evmutfak: "tencere, tava, saklama kabı, termos, çaydanlık",
   evtekstil: "halı, kilim, perde, kırlent, koltuk örtüsü", evdekor: "vazo, mum, çerçeve, ayna, biblo, saksı, sepet, oda kokusu"
 });
+/* Dipbu kataloğunda ürünlerin adlarında gerçekten geçen tür adları (17 Aralık 2026, 105.811 ürün). Tarif bu adlarla
+   yazılınca istemcideki eşleştirme doğru parçayı bulur; "çanta" yerine "el çantası" gibi türü belli tarif istenir. */
+const AS_SOZLUK = "Dipbu kataloğunda ürün adlarında geçen türler (tarifte bunları kullan):\n" +
+  "çanta: el çantası, omuz çantası, çapraz çanta, abiye çanta, tote çanta, sırt çantası, bel çantası, laptop ve evrak çantası, valiz, spor çantası, cüzdan. " +
+  "Kombinde çantanın türünü mutlaka yaz. Şık ya da günlük kombinde el çantası, omuz çantası ya da çapraz çanta seç; sırt çantası yalnızca okul, spor ya da seyahat için, " +
+  "valiz yalnızca seyahat için. Kalem çantası, beslenme çantası ve okul çantası çocuk ürünüdür, yetişkin kombinine koyma.\n" +
+  "ayakkabı: klasik ayakkabı, loafer, oxford, topuklu ayakkabı, stiletto, babet, sneaker, koşu ayakkabısı, sandalet, terlik. bot: bot, çizme, chelsea bot, postal.\n" +
+  "pantolon: kumaş pantolon, jean, chino pantolon, kargo pantolon, eşofman altı, tayt, şort. ceket: blazer ceket, deri ceket, kot ceket, bomber ceket, yelek.\n" +
+  "elbise: midi elbise, maxi elbise, mini elbise, saten elbise, abiye elbise, gömlek elbise, etek. üst: gömlek, keten gömlek, bluz, tişört, polo tişört, kazak, hırka, sweatshirt, hoodie.\n" +
+  "mont: mont, şişme mont, kaban, trençkot, parka. takı: kol saati, kolye, küpe, bileklik, yüzük. aksesuar: kemer, şapka, bere, atkı, şal, güneş gözlüğü, kravat.\n" +
+  "Cinsiyet kadın ya da erkekse çocuk ürünü önerme; çocuksa çocuk ürünleri seç.";
 const AS_ISTEM = "Sen Dipbu'nun alışveriş asistanısın. Dipbu, Türkiye'deki moda ve ev mağazalarının ürünlerini tek yerde listeler; ürünü mağaza satar. " +
   "Görevin kullanıcının isteğini Dipbu katalogunda aranacak parçalara çevirmek. Ürün, marka, fiyat, stok ya da indirim uydurma; yalnızca neyin aranacağını planla.\n" +
   "Alanlar:\n" +
@@ -118,7 +129,7 @@ const AS_ISTEM = "Sen Dipbu'nun alışveriş asistanısın. Dipbu, Türkiye'deki
   "Bütün parçaları aynı renk yapma; birbirine uyan 2-3 renk kullan. Çorap, evrak çantası gibi parçaları yalnızca istenirse ya da gerçekten gerekiyorsa koy. " +
   "Örnek planlar: erkek mezuniyet → lacivert ya da gri takım elbise, beyaz gömlek, siyah deri ayakkabı, kemer; kadın mezuniyet → düz renk elbise ya da takım, topuklu ayakkabı ya da babet, küçük çanta; " +
   "kadın düğün davetlisi → renkli ya da desenli elbise, topuklu ayakkabı, el çantası; iş görüşmesi → klasik ceket, gömlek ya da bluz, kumaş pantolon, klasik ayakkabı; hafta sonu → tişört ya da sweatshirt, jean, sneaker. " +
-  "Cevapta geçmiş zaman kullan (hazırladım, seçtim). Ev ürünlerinde cinsiyet belirsiz kalabilir. Yalnızca JSON döndür.";
+  "Cevapta geçmiş zaman kullan (hazırladım, seçtim). Ev ürünlerinde cinsiyet belirsiz kalabilir. Yalnızca JSON döndür.\n" + AS_SOZLUK;
 const AS_SEMA = {
   type: "object",
   properties: {
