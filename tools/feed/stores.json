@@ -17,7 +17,7 @@
   { "store": "ms",              "slug": "ms",               "offer": 56329, "haricAdres": "^/ev-(?![a-z0-9-]*valiz)" },
   { "store": "saatsaat",        "slug": "saatsaat",         "offer": 4363 },
   { "store": "konyalisaat",     "slug": "konyali-saat",     "offer": 61796 },
-  { "store": "modanisa",        "slug": "modanisa-tr",      "offer": 580, "tesettur": true,
+  { "store": "modanisa",        "kapali": "feed'de indirimli fiyat (sale_price) hiç yok; sitede indirime girmiş ürün feed'de eski fiyatla duruyor (Mizalle trençkot feed 3.999,99 / site 2.199,99), siteden kalkmış ürün de var. 17 Aralık 2026.", "slug": "modanisa-tr",      "offer": 580, "tesettur": true,
     "markalar": ["Pierre Cardin", "LumberJack", "U.S. Polo Assn.", "MIZALLE", "Polaris", "Polaris 5 Nokta", "Kinetix", "Reebok", "LOTTO", "Dockers", "Nike"],
     "markaAd": { "LumberJack": "Lumberjack", "MIZALLE": "Mizalle", "LOTTO": "Lotto" } },
   { "store": "fitmoda",         "slug": "fitmoda",          "offer": 61275,

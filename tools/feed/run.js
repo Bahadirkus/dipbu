@@ -430,6 +430,9 @@ function hYaz(file, H, day) {
   const HF = process.env.HISTORY_FILE || path.join(os.tmpdir(), "dipbu-history.json");
   H = hYukle(HF);
   for (const cfg of stores) {
+    /* "kapali": feed'i güvenilmez mağaza (ör. fiyatı sitedekinden farklı): ürünleri hiç alınmaz, gerekçesi log'a yazılır.
+       Uçtan uca test kapalı mağazanın kurallarını da dener (KAPALI_DAHIL=1). */
+    if (cfg.kapali && !process.env.KAPALI_DAHIL) { console.log("KAPALI " + cfg.store + ": " + cfg.kapali); continue; }
     const t0 = Date.now(); let r;
     global.__feedTazelik = null;                               // bir önceki mağazanın bilgisi buraya sızmasın
     try { r = await readStore(cfg); } catch (e) { r = { error: String(e.message || e) }; }

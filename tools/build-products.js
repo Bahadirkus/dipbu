@@ -115,7 +115,7 @@ const DETAIL = {};   // mağaza → { ürün adresi → detay }
 
 // Yalnızca toplayıcının okuduğu mağazalar listede kalır: otomatik doğrulanamayan mağazanın ürünü tutulmaz
 // tools/feed/stores.json: ReklamStore feed'inden okunan mağazalar (tools/feed/run.js)
-const AUTO = new Set([].concat(...["scrape", "feed"].map(d => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, d, "stores.json"), "utf8")); } catch (e) { return []; } })).map(c => c.store));
+const AUTO = new Set([].concat(...["scrape", "feed"].map(d => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, d, "stores.json"), "utf8")); } catch (e) { return []; } })).filter(c => !c.kapali).map(c => c.store));   // kapalı mağazanın eski ürünleri de tutulmaz
 const keep = {}; (W.DEALS || []).filter(x => AUTO.has(x.s)).forEach(x => (keep[x.s] = keep[x.s] || []).push(x));
 const SEEN = {}; Object.entries(W.PRODUCT_SEEN || {}).forEach(([k, v]) => { if (AUTO.has(k)) SEEN[k] = v; });
 const sentence = v => { const x = String(v).replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"); return x.charAt(0).toLocaleUpperCase("tr") + x.slice(1); };
