@@ -11,6 +11,10 @@ on:
         description: "Deneme için bir fotoğraf adresi (https); boşsa yalnızca sağlık kontrolü"
         required: false
         default: ""
+      model:
+        description: "Workers AI görme modeli (boşsa koddaki)"
+        required: false
+        default: ""
 concurrency: { group: api, cancel-in-progress: false }
 jobs:
   yayin:
@@ -39,7 +43,9 @@ jobs:
           echo "sub=$SUB" >> "$GITHUB_OUTPUT"
       - name: Worker'ı yükle
         working-directory: api
-        run: npx --yes wrangler@4 deploy
+        env:
+          MODEL: ${{ inputs.model }}
+        run: if [ -n "$MODEL" ]; then npx --yes wrangler@4 deploy --var "MODEL:$MODEL"; else npx --yes wrangler@4 deploy; fi
       - name: Sağlık ve deneme
         env:
           SUB: ${{ steps.alt.outputs.sub }}
@@ -52,7 +58,9 @@ jobs:
           if [ -n "$RESIM" ]; then
             curl -sL "$RESIM" -o /tmp/r0.jpg
             # uygulama gibi: uzun kenar 640 px, JPEG
-            (convert /tmp/r0.jpg -resize '640x640>' -quality 82 /tmp/r.jpg || cp /tmp/r0.jpg /tmp/r.jpg) && ls -la /tmp/r0.jpg /tmp/r.jpg
+            python3 -c "import PIL" 2>/dev/null || pip install -q pillow
+            python3 -c "from PIL import Image; i=Image.open('/tmp/r0.jpg').convert('RGB'); i.thumbnail((640,640)); i.save('/tmp/r.jpg', quality=82); print(i.size)"
+            ls -la /tmp/r0.jpg /tmp/r.jpg
             node -e 'const fs=require("fs");const b=fs.readFileSync("/tmp/r.jpg");fs.writeFileSync("/tmp/g.json",JSON.stringify({resim:"data:image/jpeg;base64,"+b.toString("base64")}))'
             for i in 1 2; do
               curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
