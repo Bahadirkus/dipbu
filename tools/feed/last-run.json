@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T15:04:42.900Z",
+ "at": "2026-12-17T18:46:20.035Z",
  "stores": [
   {
    "store": "colins",
@@ -251,23 +251,6 @@
     "gercek": 277,
     "sahte": 335,
     "yeni": 5495,
-    "toplu": 0
-   },
-   "kesik": {},
-   "secs": 2
-  },
-  {
-   "store": "modanisa",
-   "ok": false,
-   "etag": "\"6b1ff77a-59e00f\"",
-   "lm": "Mon, 14 Dec 2026 14:04:42 GMT",
-   "items": 130108,
-   "products": 1160,
-   "rows": 0,
-   "sayac": {
-    "gercek": 0,
-    "sahte": 0,
-    "yeni": 800,
     "toplu": 0
    },
    "kesik": {},

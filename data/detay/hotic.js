@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (hotic): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["hotic"] = { at: "2026-12-17T18:04", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["hotic"] = { at: "2026-12-17T21:46", base: "", items: {
   "https://www.hotic.com.tr/siyah-erkek-deri-siyah-gunluk-ayakkabi-02ayh311770a100-p-22700": {"d":"Deri siyah günlük ayakkabı 02ayh311770a10040 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/kahverengi-kadin-suet-kahverengi-ici-kurklu-kalin-duz-terlik-01teh334830a480-p-38850": {"d":"Süet kahverengi İçi kürklü kalın düz terlik 01teh334830a48035 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
   "https://www.hotic.com.tr/siyah-erkek-deri-siyah-ultra-hafif-tabanli-spor-ayakkabi-02ayh306090a100-p-7907": {"d":"Deri siyah ultra hafif tabanlı spor ayakkabı 02ayh306090a10040 hotic.com.tr'de. ürünü detaylı incelemek ve güvenle online sipariş vermek için hemen tıkla."},
