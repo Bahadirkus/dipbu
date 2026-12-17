@@ -9,7 +9,9 @@
 
 const MODEL_VARSAYILAN = "@cf/meta/llama-4-scout-17b-16e-instruct";
 const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında değiştirilebilir (wrangler --var MODEL:…)
-const METIN_VARSAYILAN = "@cf/meta/llama-4-scout-17b-16e-instruct";   // asistanın yazı modeli
+/* Asistanın yazı modeli: fotoğraf görmediği için uydurma riski düşük, hızlı olan seçildi. Ölçüm (17 Aralık 2026, aynı 6 istek):
+   Mistral Small 3.1 2,6-5,7 sn; Llama 4 Scout 10-29 sn, plan kalitesi benzer. */
+const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 const IZINLI_KOKEN = /^(https:\/\/(www\.)?dipbu\.app|capacitor:\/\/localhost|ionic:\/\/localhost|https?:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const EN_BUYUK = 1600000;   // gövde sınırı (uygulama fotoğrafı 640 piksele küçültüp ~60 KB gönderir)
@@ -112,7 +114,8 @@ const AS_ISTEM = "Sen Dipbu'nun alışveriş asistanısın. Dipbu, Türkiye'deki
   "- cevap: kullanıcıya 1-2 cümle, samimi ve net Türkçe, \"sen\" diye hitap ederek; ne hazırladığını ve neden uygun olduğunu somut söyle (ör. \"Mezuniyet için gri takımı beyaz gömlek ve siyah deri ayakkabıyla sade tuttum.\"). Fiyat, stok, marka, indirim yazma; abartılı övgü yapma.\n" +
   "- oneriler: 3-4 kısa takip önerisi; kullanıcının bir dokunuşla göndereceği cümleler (ör. \"Daha ucuz olsun\", \"Saat ekle\", \"Daha renkli olsun\").\n" +
   "Kurallar: Kullanıcı mevcut kombini değiştirmek istiyorsa (ör. \"ceketi kahverengi yap\", \"saat ekle\") mevcut parçaları aynen koru, yalnızca isteneni değiştir ya da ekle ve listenin tamamını yaz. " +
-  "Mezuniyet, düğün, iş görüşmesi gibi resmi etkinlikte şık ve sade; tatil ve hafta sonu için rahat parçalar seç. Ev ürünlerinde cinsiyet belirsiz kalabilir. Yalnızca JSON döndür.";
+  "Mezuniyet, düğün, iş görüşmesi gibi resmi etkinlikte şık ve sade; tatil ve hafta sonu için rahat parçalar seç. Düğün davetlisine beyaz elbise, resmi etkinliğe spor ayakkabı önerme. " +
+  "Bütün parçaları aynı renk yapma; birbirine uyan 2-3 renk kullan. Cevapta geçmiş zaman kullan (hazırladım, seçtim). Ev ürünlerinde cinsiyet belirsiz kalabilir. Yalnızca JSON döndür.";
 const AS_SEMA = {
   type: "object",
   properties: {
