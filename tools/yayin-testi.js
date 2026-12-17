@@ -74,6 +74,16 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("benzer ürün geçişi: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
   }
+  // 2d) Kök sayfadan uygulama içinde mağaza sayfasına geçip "Tüm ürünler": katalog parçaları kökten (/data/katalog/) istenmeli.
+  //     <base> yokken adres /marka/hotic olunca dosyalar /marka/data/katalog/... diye isteniyor, ürünler açılmıyordu.
+  if (katVar) {
+    const t = await ac("/");
+    const git = h => { t.w.history.pushState(null, "", h); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); };
+    git("/marka/hotic"); await bekle(1200); git("/marka/hotic?tum=1"); await t.durul();
+    const yanlis = t.istenen.filter(f => /\//.test(f));
+    bak("uygulama içinde mağazanın tüm ürünleri açılıyor (katalog kökten iniyor)", t.kart() > 0 && !/açılamadı/.test((t.d.getElementById("app") || {}).textContent || ""), t.kart() + " kart" + (yanlis.length ? ", yanlış yol: " + yanlis[0] : ""));
+    t.w.close();
+  }
   // 2c) Beden listesi vermeyen mağaza (feed'de beden yok, "STD" yazılı): beden düğmesi ve süzgeçte "STD" yok, açıklama var
   if (katVar) {
     const t = await ac("/marka/hotic?tum=1");

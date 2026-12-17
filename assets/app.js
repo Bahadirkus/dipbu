@@ -344,14 +344,14 @@
   function appbarFind(ph, val, back) {
     return '<header class="appbar find"><div class="appbar-in">' +
       (back ? '<button class="icon-btn" data-back="' + esc(back) + '" aria-label="Geri">' + I.back + "</button>"
-            : '<a class="brandmark sm" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="assets/logo.svg" alt="Dipbu" width="62" height="27"></a>') +
+            : '<a class="brandmark sm" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="/assets/logo.svg" alt="Dipbu" width="62" height="27"></a>') +
       '<label class="search-field sm">' + I.search + '<span class="sr">' + esc(ph) + '</span>' +
       '<input type="search" id="pq" value="' + esc(val || "") + '" placeholder="' + esc(ph) + '" autocomplete="off" enterkeyhint="search"></label>' +
       profBtn() + "</div></header>";
   }
   function appbarRoot(title, extra) {
     return '<header class="appbar"><div class="appbar-in">' +
-      (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="assets/logo.svg" alt="Dipbu" width="77" height="34"></a><span class="grow"></span>') +
+      (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="/assets/logo.svg" alt="Dipbu" width="77" height="34"></a><span class="grow"></span>') +
       (extra || "") +
       (title ? '<a class="icon-btn" href="#/" aria-label="Dipbu\'da ara">' + I.search + "</a>" : "") + profBtn() + "</div></header>";
   }
@@ -576,7 +576,7 @@
     if (KS[name]) return KS[name] === "ok";
     KS[name] = "load";
     const el = document.createElement("script");
-    el.src = (NATIVE ? "https://dipbu.app/" : "") + "data/katalog/" + name + ".js?v=" + katKey();
+    el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/katalog/" + name + ".js?v=" + katKey();
     const yenile = () => { clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); else if (name === "suzgec" && FD && document.getElementById("fs-body")) fRefresh(); }, 180); };
     el.onload = () => { KS[name] = "ok"; yenile(); };
     el.onerror = () => { KS[name] = "bad"; yenile(); };
@@ -1441,7 +1441,7 @@
   function loadDetail(s, bitince) {
     if (DSTATE[s]) { if (bitince && DSTATE[s] === "ok") bitince(); return; } DSTATE[s] = "load";
     const el = document.createElement("script"), key = String((window.PRODUCT_SEEN || {})[s] || "").replace(/\D/g, "");
-    el.src = (NATIVE ? "https://dipbu.app/" : "") + "data/detay/" + s + ".js?v=" + key;
+    el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/detay/" + s + ".js?v=" + key;
     el.onload = () => { DSTATE[s] = "ok"; if (bitince) bitince(); const id = parse(routeNow()).params.p; if (id && FBYID[id] && FBYID[id].s === s) soft(); };
     el.onerror = () => { DSTATE[s] = "bad"; };
     document.body.appendChild(el);
@@ -1705,7 +1705,7 @@
     if (DRV) return Promise.resolve(DRV);
     if (drvP) return drvP;
     const get = (u, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error("zaman")), ms); fetch(u, { cache: "no-store" }).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))).then(x => { clearTimeout(t); /DIPBU_DRV/.test(x) ? ok(x) : no(new Error("icerik")); }, e => { clearTimeout(t); no(e); }); });
-    drvP = get("https://dipbu.app/assets/sepet-surucu.js", 3500).catch(() => get("assets/sepet-surucu.js", 3500)).then(x => { DRV = x; drvP = null; return x; }, e => { drvP = null; throw e; });
+    drvP = get("https://dipbu.app/assets/sepet-surucu.js", 3500).catch(() => get("/assets/sepet-surucu.js", 3500)).then(x => { DRV = x; drvP = null; return x; }, e => { drvP = null; throw e; });
     return drvP;
   }
   if (NATIVE && NP.StoreCart) setTimeout(() => drvSrc().catch(() => {}), 2500);
@@ -2175,7 +2175,7 @@
   }
 
   function footerLinks() {
-    return '<div class="foot-brand"><img src="assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Dipbu\'da buldum.</span></div><nav class="foot-social" aria-label="Sosyal medya"><a href="https://www.instagram.com/dipbu.app/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@dipbu.app" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/dipbuapp" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/profile.php?id=61597221013801" target="_blank" rel="noopener">Facebook</a></nav><nav class="foot-links" aria-label="Site bilgileri"><a href="#/kampanyalar">Kampanyalar ve kuponlar</a><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
+    return '<div class="foot-brand"><img src="/assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Dipbu\'da buldum.</span></div><nav class="foot-social" aria-label="Sosyal medya"><a href="https://www.instagram.com/dipbu.app/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@dipbu.app" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/dipbuapp" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/profile.php?id=61597221013801" target="_blank" rel="noopener">Facebook</a></nav><nav class="foot-links" aria-label="Site bilgileri"><a href="#/kampanyalar">Kampanyalar ve kuponlar</a><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
   }
 
   /* ================= Ekranlar ================= */
@@ -2194,7 +2194,7 @@
     const brandN = brandsOf(ITEMS).length;
     return { noTab: true, noBar: true, html:
       '<div class="onb"><div class="onb-top"><div class="dots" aria-label="Adım 1 / 2"><i class="on"></i><i></i></div><button class="skip" data-finish="skip">Geç</button></div>' +
-      '<div class="onb-body"><div class="onb-hero"><img class="bm" src="assets/favicon.svg" alt="" width="64" height="64"><h1>Giyimden takıya, indirimler tek yerde</h1><p>' + brandN + ' mağazanın güncel kampanyaları. Ne almak istediğini seç, nerede indirimde olduğunu gör.</p></div>' +
+      '<div class="onb-body"><div class="onb-hero"><img class="bm" src="/assets/favicon.svg" alt="" width="64" height="64"><h1>Giyimden takıya, indirimler tek yerde</h1><p>' + brandN + ' mağazanın güncel kampanyaları. Ne almak istediğini seç, nerede indirimde olduğunu gör.</p></div>' +
       '<ul class="onb-points"><li><span>' + I.grid + '</span>Ürüne göre bak: mont, bot, takı, parfüm…</li><li><span>' + I.bell + '</span>Bitmeden ya da başlarken hatırlatma al</li><li><span>' + I.card + '</span>Kartına ve operatörüne özel indirimleri gör</li></ul>' +
       '<div class="onb-q">Kimin için bakıyorsun?</div><div class="options">' +
       GENDERS.map(([k, l]) => '<button class="opt' + (gender === k && onboarded ? " on" : "") + '" data-onb-gender="' + k + '">' + l + "</button>").join("") +

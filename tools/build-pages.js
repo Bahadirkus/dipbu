@@ -202,7 +202,9 @@ fs.writeFileSync(tplPath, tpl);
 function pageHtml(p, is404) {
   let h = tpl;
   const full = p.title + " · Dipbu";
-  h = h.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n  <base href="/">' + (p.index ? "" : '\n  <meta name="robots" content="noindex,follow">'));
+  /* Kök sayfada da <base href="/"> var: uygulama içinde /marka/hotic gibi bir adrese geçilince sonradan yüklenen
+     dosyalar (katalog parçaları, ürün ayrıntısı) /marka/data/... diye aranıp bulunamıyordu. Alt sayfaya ikinci kez eklenmez. */
+  h = h.replace(/\n?\s*<base href="\/">/, "").replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n  <base href="/">' + (p.index ? "" : '\n  <meta name="robots" content="noindex,follow">'));
   h = setTag(h, /<title>[^<]*<\/title>/, "<title>" + esc(full) + "</title>");
   h = setTag(h, /<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(p.desc) + '">');
   h = setTag(h, /\s*<link rel="canonical" href="[^"]*">/, is404 ? "" : '\n  <link rel="canonical" href="' + ORIGIN + p.url + '">');
