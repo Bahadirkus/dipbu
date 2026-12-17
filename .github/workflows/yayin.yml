@@ -47,7 +47,8 @@ jobs:
           node --check sw.js
           node tools/validate.js
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
-          KAT=data/katalog node tools/yayin-testi.js
+          # jsdom kapanan pencereleri tam bırakmıyor; ~45 pencerelik test 4 GB varsayılan sınırı aşabiliyor (makinede 16 GB var)
+          KAT=data/katalog node --max-old-space-size=8192 tools/yayin-testi.js
       - name: Yayınlanmayacak dosyaları çıkar
         run: rm -rf mobile node_modules .github tools
       - uses: actions/configure-pages@v5
