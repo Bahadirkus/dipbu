@@ -823,7 +823,8 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       ["hafta sonu rahat kombin", "erkek", "gunluk"], ["hafta sonu rahat kombin", "kadin", "gunluk"], ["okul için kombin", "kadin", "gunluk"],
       ["yaz tatili kombini", "erkek", "gunluk"], ["yaz tatili kombini", "kadin", "gunluk"], ["kış için kombin", "kadin", "gunluk"], ["kış için kombin", "erkek", "gunluk"],
       ["okul için kombin", "cocuk-kiz", "gunluk"], ["okul için kombin", "cocuk-erkek", "gunluk"], ["düğün için kombin", "cocuk-kiz", "resmi"], ["düğün için kombin", "cocuk-erkek", "resmi"],
-      ["spor için kombin", "cocuk-erkek", "spor"]];
+      ["spor için kombin", "cocuk-erkek", "spor"], ["yılbaşı gecesi için şık kombin", "kadin", "sik"], ["yılbaşı gecesi için şık kombin", "erkek", "sik"],
+      ["kayak tatili kombini", "erkek", "spor"], ["kış düğünü kombini", "kadin", "resmi"], ["sevgililer günü akşam yemeği kombini", "kadin", "sik"]];
     for (const [q, c, o] of SENARYO) await dene(q, c, o);
     const P = (ortam, parcalar) => ({ niyet: "kombin", ortam, cinsiyet: "belirsiz", butce: 0, baslik: "Kombin", parcalar: parcalar.map(([kategori, renk, arama]) => ({ kategori, renk, arama, ana: true })), arama: "", cevap: "Kombini hazırladım.", oneriler: [] });
     const GURULTU = [
@@ -881,6 +882,58 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const c = await ac("/ai?kombin=bozuk!!", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); });
     bak("kombin paylaş: bozuk bağlantıda sayfa açılıyor, hata yok", !!c.d.getElementById("aiq") && c.hatalar.length === 0, c.hatalar.join(" · "));
     c.w.close();
+  } })();
+  // 5e) Kombin kalitesi: çocuğa yalnızca çocuk ürünü, kategori hatası olan ürün (aksesuar diye gelen şort) ve takım seti yok,
+  // uygun ürünü olmayan parça gösterilmez, "Yakışır" önerileri uygun, stil notu, kendi kurallarımızla daha şık / ucuz / renkli
+  await (async () => { if (katVar) {
+    const onceE = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u) => /asistan/.test(String(u)) ? { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) } : { ok: false, json: async () => ({}) }; };
+    const y = await ac("/ai", onceE);
+    const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); return true; };
+    const yaz = async (q, ms) => { const ta = y.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(ms || 500); await y.durul(); };
+    const YANLIS_KAT = /\b(sort|etek|elbise|pantolon|tisort|takimi?|tulum|body)\b/;
+    // Kız çocuk düğün: önerilen bütün parçaları ekle; her parçanın adayları çocuk ürünü, kategorisi doğru, set değil
+    await yaz("düğün için kombin", 300); await tikY('[data-aicev^="cins|cocuk-kiz"]', 250); await tikY('[data-aicev^="butce|0"]', 700); await y.durul();
+    const cipler = [...y.d.querySelectorAll(".ai-ekle [data-ksekle]")].map(b => b.getAttribute("data-ksekle"));
+    for (const c of cipler) await tikY('[data-ksekle="' + c + '"]', 300);
+    await y.durul();
+    const pano = y.w.DIPBU_TEST.ai.pano(), h = [];
+    pano.forEach(p => { if (!p.n) return; p.adaylar.forEach(([a, ts, cocukMu]) => {
+      if (/^(aksesuar|canta|taki)$/.test(p.pc.kategori) && YANLIS_KAT.test(a.replace(/\b[a-z]+ (detayli|desenli|baskili|kemerli|fiyonklu|cepli)\b/g, " ")) && !/\b(askisi|kemer|sapka|canta|kolye|saat)\b/.test(a)) h.push("[" + p.pc.arama + "] " + a.slice(0, 40));
+      if (ts[0] === "set") h.push("set: " + a.slice(0, 40));
+      if (/\b(bebek|0 \d+ yas|\d+ ay)\b/.test(a)) h.push("bebek: " + a.slice(0, 40));
+      if (!/\b(cocuk|kids|kid|junior|jr|genc|yas|kiz)\b/.test(a) && !cocukMu) h.push("yetişkin?: " + a.slice(0, 40)); }); });
+    bak("AI kalite: kız çocuk düğün, eklenen parçalar dahil hepsi çocuk ürünü, kategori hatası ve set yok", h.length === 0 && pano.length >= 2, cipler.join(",") + " || " + h.slice(0, 6).join(" ; "));
+    const gorunen = y.d.querySelectorAll(".pano .ks").length;
+    bak("AI kalite: uygun ürünü olmayan parça panoda gösterilmez (boş parça kartı yok)", !y.d.querySelector(".pano .ks.bos") && gorunen === pano.filter(p => p.n).length, gorunen + " kart / " + pano.length + " parça");
+    bak("AI kalite: kız çocuğa kravat önerilmez", !cipler.includes("kravat"), cipler.join(","));
+    // Eski kayıt (ortamı yok): başlığından resmi okunur, şapka ve tişört gösterilmez
+    const ESKI = { m: [{ r: "a", t: "Kaydettiğin kombini açtım.", tur: "kombin" }], bil: { cins: "cocuk", cc: "kiz" }, ist: "", kb: { baslik: "Davet kombini", cins: "cocuk", cc: "kiz", butce: 0, sec: false, slotlar: [
+      { pc: { kategori: "elbise", arama: "elbise", renk: "" }, kilit: false, u: "" }, { pc: { kategori: "ayakkabi", arama: "babet", renk: "" }, kilit: false, u: "" },
+      { pc: { kategori: "aksesuar", arama: "şapka", renk: "" }, kilit: false, u: "" }, { pc: { kategori: "tisort", arama: "baskılı tişört", renk: "" }, kilit: false, u: "" }] } };
+    const z = await ac("/ai", w => { onceE(w); w.localStorage.setItem("ir-ai", JSON.stringify(ESKI)); });
+    const zb = [...z.d.querySelectorAll(".pano .ks")].filter(k => k.querySelector(".pcard")).map(k => k.querySelector(".ks-ust b").textContent);
+    bak("AI kalite: ortamı yazılmamış eski davet kombininde şapka ve tişört gösterilmez", zb.length >= 2 && !zb.some(t => /şapka|tişört/i.test(t)), zb.join(", "));
+    z.w.close();
+    // Kendi kurallarımızla: daha şık, daha ucuz, renkli; stil notu
+    await tikY("[data-aiyeni]", 100);
+    await yaz("hafta sonu rahat kombin", 300); await tikY('[data-aicev^="cins|kadin"]', 250); await tikY('[data-aicev^="butce|0"]', 700); await y.durul();
+    const not = (y.d.querySelector(".pano-not") || {}).textContent || "";
+    bak("AI kalite: stil notu (renk uyumu ya da ipucu) yazıyor", not.length > 30, not.slice(0, 120));
+    const oneri = [...y.d.querySelectorAll('.ai-cip[data-aigonder]')].map(b => b.getAttribute("data-aigonder"));
+    bak("AI kalite: kendi kurallarımızla kurulan kombinde geliştirme önerileri", oneri.includes("Daha şık olsun") && oneri.includes("Daha ucuz olsun"), oneri.join(", "));
+    const toplam = () => +(((y.d.querySelector(".pano-top b") || {}).textContent || "").replace(/[^\d]/g, "")) || 0;
+    const t0 = toplam();
+    await yaz("Daha ucuz olsun", 600);
+    const t1 = toplam();
+    bak("AI kalite: daha ucuz olsun → toplam düşer, parçalar ortama uygun", t1 > 0 && t1 <= t0 && y.w.DIPBU_TEST.ai.pano().every(p => !p.n || ["gunluk", "sik", "spor"].includes(p.ts[1])), t0 + " → " + t1);
+    await yaz("Daha şık olsun", 600);
+    const kb = y.w.DIPBU_TEST.ai.durum().kb, p2 = y.w.DIPBU_TEST.ai.pano();
+    bak("AI kalite: daha şık olsun → ortam şık, parçalar şık/resmi", kb.ortam === "sik" && p2.filter(p => p.n).every(p => ["sik", "resmi", "gunluk"].includes(p.ts[1])) && !p2.some(p => p.n && /\b(esofman|sweat|kapusonlu|sneaker)\b/.test(p.ad)), kb.ortam + " · " + p2.map(p => p.ad.slice(0, 25)).join(" | "));
+    await yaz("Renkli olsun", 600);
+    const rk = y.w.DIPBU_TEST.ai.durum().kb.slotlar.some(s => s.renkliOldu);
+    bak("AI kalite: renkli olsun → ana parça canlı renkte", rk);
+    bak("AI kalite: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
+    y.w.close();
   } })();
   // 5c) Üyelik: Google/Apple ile giriş, favori ve kombinlerin hesapla eşitlenmesi, çıkış, hesap silme (API sahte)
   await (async () => { if (katVar) {

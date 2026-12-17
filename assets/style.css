@@ -1390,3 +1390,5 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .uye-serit svg{width:18px;height:18px;flex:none}
 .pano-dug [data-kspaylas]{flex:0 0 auto}
 .kk-dug svg{width:16px;height:16px}
+/* Kombinin stil notu: renk uyumu ve etkinliğe göre ipucu */
+.pano-not{margin:2px 0 12px;padding:10px 12px;border-radius:12px;background:#fff;color:var(--ink-2);font-size:13.5px;line-height:1.5;border:1px solid var(--line,#e6e6e6)}
