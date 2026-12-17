@@ -1370,6 +1370,7 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 /* Kombin kartında önerilen parça: fotoğrafta o parçanın hizasında (üst giyim göğüs, alt giyim bel altı, ayakkabı ayak hizası) */
 .ks-ne{top:50%;bottom:auto;left:8px;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 16px);padding:6px 11px 6px 8px;border-radius:999px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .ks-ne i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(208,16,58,.18)}
+.ks-ne span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pimg.gal .ks-ne{bottom:auto}
 .ks-ust b{font-size:13.5px}
 /* Üyelik: Google ve Apple ile giriş (Apple düğmesi Apple'ın kurallarına göre siyah, Google'ınki beyaz çerçeveli) */

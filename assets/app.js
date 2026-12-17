@@ -2430,8 +2430,9 @@
     return KAT_TEKIL[kat] || (PMAP[kat] || {}).name || "";
   }
   // Etiket fotoğrafta parçanın olduğu hizada durur (mankenin üstü, belden aşağısı, ayakları); ürün tek başına çekilmişse ortada
-  const ETIKET_YER = { ust: 30, ceket: 30, dis: 30, takim: 36, tek: 42, alt: 64, ayak: 86, canta: 52, aks: 50, taki: 46 };
-  const kartEtiketli = (html, et, rol) => et ? html.replace(/(<span class="pimg[^"]*">)/, '$1<span class="ks-ne" style="top:' + (ETIKET_YER[rol] || 50) + '%"><i aria-hidden="true"></i>' + esc(et) + "</span>") : html;
+  // Ayakkabı etiketi favori düğmesinin üstünde kalır (düğme fotoğrafın alt dörtte birinde)
+  const ETIKET_YER = { ust: 30, ceket: 30, dis: 30, takim: 36, tek: 42, alt: 54, ayak: 64, canta: 48, aks: 46, taki: 44 };
+  const kartEtiketli = (html, et, rol) => et ? html.replace(/(<span class="pimg[^"]*">)/, '$1<span class="ks-ne" style="top:' + (ETIKET_YER[rol] || 50) + '%"><i aria-hidden="true"></i><span>' + esc(et) + "</span></span>") : html;
   // Fotoğraftaki kombinin ortamı model özetinden: spor ve resmi kombinde uymayan ürün gösterilmez; günlükte süzülmez
   const fotoOrtam = S => { const t = " " + norm((S && S.ozet) || "") + " "; return /\b(spor|esofman|antrenman|kosu|fitness)\b/.test(t) ? "spor" : /\b(is |ofis|resmi|takim elbise|abiye|davet|blazer|smokin|toren)\b/.test(t) ? "resmi" : /\bsik\b/.test(t) ? "sik" : ""; };
   const KADAY = new Map();
@@ -3733,7 +3734,8 @@
     const cocuk = T.k === "cocuk";
     /* Markalar (isteğe bağlı): profil seçilince liste yalnızca bu markalarla süzülür; boş bırakılırsa bütün markalar.
        Önce bu kişiye uygun ürünü en çok olan markalar; "Bütün markalar" ile tamamı, kutuya yazınca süzülür. */
-    const mSay = {}; findsRaw().forEach(x => { if (x.b && !evMi(x) && kimeUyar(x, T.k)) mSay[x.b] = (mSay[x.b] || 0) + 1; });
+    const mKaynak = (() => { const r = suzRows(); return Array.isArray(r) ? r : findsRaw(); })();   // bütün katalog (süzgeç dizini), yoksa inmiş olanlar
+    const mSay = {}; mKaynak.forEach(x => { if (x.b && !evMi(x) && kimeUyar(x, T.k)) mSay[x.b] = (mSay[x.b] || 0) + 1; });
     const secili = (T.m || []).slice(), tumu = Object.keys(mSay).filter(b => mSay[b] >= 3).sort((a, b) => a.localeCompare(b, "tr"));
     const one = secili.concat(Object.keys(mSay).filter(b => !secili.includes(b) && mSay[b] >= 3).sort((a, b) => mSay[b] - mSay[a]).slice(0, Math.max(0, 18 - secili.length)));
     const mListe = (FOPEN.kisiM ? secili.concat(tumu.filter(b => !secili.includes(b))) : one);
