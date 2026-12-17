@@ -1,12 +1,16 @@
-/* Dipbu API (Cloudflare Worker): fotoğraftan kombin bulma.
+/* Dipbu API (Cloudflare Worker): fotoğraftan kombin bulma (/kombin) ve Dipbu AI asistanı (/asistan).
    Kullanıcının yüklediği fotoğraf Workers AI'daki bir görme modeline gönderilir; model fotoğraftaki parçaları
    (takım elbise, gömlek, çanta, ayakkabı…), renklerini, desenlerini ve kombinin tarzını yazar. Ürün eşleştirmesi
    uygulamada, Dipbu'nun kendi katalogunda yapılır: buradan ürün dönmez, yalnızca parçaların tarifi döner.
    Fotoğraf saklanmaz ve kaydedilmez (yalnızca bu isteğin süresince bellekte durur).
+   /asistan: kullanıcının yazdığı isteği ("sade bir mezuniyet kombini") Dipbu katalogunda aranacak parçalara çevirir;
+   ürün, marka, fiyat ya da stok üretmez. Parçaların ürünleri yine uygulamada, katalogdan seçilir.
    Yayın: .github/workflows/api.yml (wrangler). Model, istem ve sınırlar burada. */
 
 const MODEL_VARSAYILAN = "@cf/meta/llama-4-scout-17b-16e-instruct";
 const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında değiştirilebilir (wrangler --var MODEL:…)
+const METIN_VARSAYILAN = "@cf/meta/llama-4-scout-17b-16e-instruct";   // asistanın yazı modeli
+const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 const IZINLI_KOKEN = /^(https:\/\/(www\.)?dipbu\.app|capacitor:\/\/localhost|ionic:\/\/localhost|https?:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const EN_BUYUK = 1600000;   // gövde sınırı (uygulama fotoğrafı 640 piksele küçültüp ~60 KB gönderir)
 
@@ -31,6 +35,7 @@ const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve
   "- a: parçanın 2-5 kelimelik Türkçe tarifi, Türkçe harflerle (ş, ğ, ı, ö, ü, ç): ton + renk + desen/malzeme + parça adı (ör. \"açık gri ekose takım elbise\", \"siyah deri evrak çantası\", \"yeşil triko\", \"bej trençkot\")\n" +
   "- k: kategori, şu anahtarlardan TAM OLARAK biri: " + Object.entries(KATEGORI).map(([k, v]) => k + " (" + v + ")").join("; ") + "\n" +
   "- r: renk, şu anahtarlardan TAM OLARAK biri: " + RENK.join(", ") + " (birden çok belirgin renk ya da desenliyse cok)\n" +
+  "- x, y: parçanın fotoğraftaki orta noktası, fotoğrafın genişliğinin ve yüksekliğinin yüzdesi olarak (0-100; sol üst köşe 0,0)\n" +
   "Ayrıca:\n" +
   "- cinsiyet: kadin, erkek, cocuk ya da belirsiz (kıyafetlerden anlaşılıyorsa)\n" +
   "- stil: kombinin tarzı, en çok 5 kelimelik Türkçe ifade (ör. \"Şık bir iş kombini\", \"Rahat bir günlük kombin\", \"Spor bir kombin\")\n" +
@@ -42,8 +47,9 @@ const SEMA = {
   type: "object",
   properties: {
     parcalar: { type: "array", maxItems: 5, items: { type: "object", properties: {
-      a: { type: "string" }, k: { type: "string", enum: Object.keys(KATEGORI) }, r: { type: "string", enum: RENK } },
-      required: ["a", "k", "r"] } },
+      a: { type: "string" }, k: { type: "string", enum: Object.keys(KATEGORI) }, r: { type: "string", enum: RENK },
+      x: { type: "integer", minimum: 0, maximum: 100 }, y: { type: "integer", minimum: 0, maximum: 100 } },
+      required: ["a", "k", "r", "x", "y"] } },
     cinsiyet: { type: "string", enum: CINS },
     stil: { type: "string" }
   },
@@ -52,8 +58,9 @@ const SEMA = {
 
 const kisa = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 function temizle(j) {
-  const parcalar = (Array.isArray(j && j.parcalar) ? j.parcalar : []).map(p => p && ({ kategori: p.k || p.kategori, renk: p.r || p.renk, arama: p.a || p.arama }))
-    .filter(p => p && KATEGORI[p.kategori]).map(p => ({ kategori: p.kategori, renk: RENK.includes(p.renk) ? p.renk : "", arama: kisa(p.arama, 60) }))
+  const yer = v => { const n = Math.round(+v); return Number.isFinite(n) && n >= 0 && n <= 100 ? n : -1; };   // fotoğraftaki yer (yüzde); bilinmiyorsa -1
+  const parcalar = (Array.isArray(j && j.parcalar) ? j.parcalar : []).map(p => p && ({ kategori: p.k || p.kategori, renk: p.r || p.renk, arama: p.a || p.arama, x: yer(p.x), y: yer(p.y) }))
+    .filter(p => p && KATEGORI[p.kategori]).map(p => ({ kategori: p.kategori, renk: RENK.includes(p.renk) ? p.renk : "", arama: kisa(p.arama, 60), x: p.x, y: p.y }))
     .filter((p, i, l) => l.findIndex(q => q.kategori === p.kategori && ((q.renk === p.renk && p.kategori !== "aksesuar") || q.arama.toLocaleLowerCase("tr") === p.arama.toLocaleLowerCase("tr"))) === i).slice(0, 5);   // aynı parça iki kez yazılmışsa bir kez
   let stil = kisa(j && (j.stil || j.ozet), 60).replace(/[.\s—–-]+$/, "");
   // "günlük bir kombini" yanlış, "iş kombini" doğru: önündeki kelime ad değilse "kombin"
@@ -72,9 +79,75 @@ function jsonBul(t) {
 async function modelSor(env, resim, semali) {
   const mesaj = [{ role: "system", content: ISTEM }, { role: "user", content: [
     { type: "text", text: "Bu fotoğraftaki kombini çıkar." }, { type: "image_url", image_url: { url: resim } }] }];
-  const o = { messages: mesaj, max_tokens: 300, temperature: 0.1 };
+  const o = { messages: mesaj, max_tokens: 360, temperature: 0.1 };
   if (semali) o.response_format = { type: "json_schema", json_schema: SEMA };   // şemasız da çalışır: yanıt metninden JSON ayıklanır
   const r = await env.AI.run(modelAdi(env), o);
+  return jsonBul(r && (r.response !== undefined ? r.response : r));
+}
+
+/* ===== /asistan: yazıyla alışveriş =====
+   Kullanıcının isteği ("sade bir mezuniyet kombini", "1.500 TL altı siyah kadın bot", "ceketi kahverengi yap") JSON plana
+   çevrilir: niyet (kombin / tek ürün), cinsiyet, bütçe, başlık, aranacak parçalar (tarif + kategori + renk) ve kısa cevap.
+   Model ürün, marka, fiyat ya da stok üretmez; parçaların ürünlerini uygulama Dipbu katalogundan seçer. */
+const AS_KATEGORI = Object.assign({}, KATEGORI, {
+  taki: "kol saati, kolye, küpe, bileklik, yüzük", kozmetik: "parfüm, makyaj, cilt ve vücut bakımı", tesettur: "tesettür elbise, tunik, ferace, kap, eşarp, şal",
+  malzeme: "spor malzemesi: mat, top, dambıl, matara", evyatak: "nevresim takımı, çarşaf, yorgan, yastık, battaniye, pike", evbanyo: "havlu, bornoz, banyo paspası",
+  evsofra: "yemek takımı, tabak, bardak, fincan, kupa, çatal bıçak, masa örtüsü", evmutfak: "tencere, tava, saklama kabı, termos, çaydanlık",
+  evtekstil: "halı, kilim, perde, kırlent, koltuk örtüsü", evdekor: "vazo, mum, çerçeve, ayna, biblo, saksı, sepet, oda kokusu"
+});
+const AS_ISTEM = "Sen Dipbu'nun alışveriş asistanısın. Dipbu, Türkiye'deki moda ve ev mağazalarının ürünlerini tek yerde listeler; ürünü mağaza satar. " +
+  "Görevin kullanıcının isteğini Dipbu katalogunda aranacak parçalara çevirmek. Ürün, marka, fiyat, stok ya da indirim uydurma; yalnızca neyin aranacağını planla.\n" +
+  "Alanlar:\n" +
+  "- niyet: kombin (birden çok parçalık öneri: kombin, ne giysem, bir etkinlik ya da yer için giyim, hediye fikirleri), urun (tek bir ürün türü arıyor: siyah kadın bot, nevresim takımı), diger (alışverişle ilgisiz).\n" +
+  "- cinsiyet: kadin, erkek, cocuk; metinde ya da bilinenlerde yoksa belirsiz. Tahmin etme.\n" +
+  "- butce: TL cinsinden üst sınır (kombinde toplam, üründe adet başı); yoksa 0.\n" +
+  "- baslik: 2-5 kelimelik Türkçe başlık (ör. \"Sade mezuniyet kombini\", \"Babana hediye fikirleri\", \"Siyah kadın bot\").\n" +
+  "- parcalar: niyet kombin ise 3-6 parça; cinsiyet belirsizse ve giyimse boş liste. Her parça için önce a, sonra k, r, z:\n" +
+  "  a: 2-5 kelimelik Türkçe tarif, mağaza ürün adlarında geçen sade kelimelerle: renk + malzeme/desen/kesim + parça adı (ör. \"lacivert takım elbise\", \"beyaz klasik gömlek\", \"siyah deri ayakkabı\"); marka yazma.\n" +
+  "  k: kategori, şu anahtarlardan TAM OLARAK biri: " + Object.entries(AS_KATEGORI).map(([k, v]) => k + " (" + v + ")").join("; ") + "\n" +
+  "  r: renk, şu anahtarlardan biri: " + RENK.join(", ") + "\n" +
+  "  z: true kombinin ana parçasıysa, false tamamlayıcı aksesuarsa.\n" +
+  "  Parçalar birbiriyle ve etkinlikle uyumlu olsun; aynı işi gören iki parça koyma (ayakkabı ve bot, ceket ve mont gibi).\n" +
+  "- arama: niyet urun ise Dipbu'da aranacak kısa Türkçe ifade (renk + ürün + önemli özellik; cinsiyet kelimesi ve fiyat yazma); değilse boş.\n" +
+  "- cevap: kullanıcıya 1-2 cümle, samimi ve net Türkçe; ne hazırladığını ve neden uygun olduğunu söyle. Fiyat, stok, marka, indirim yazma.\n" +
+  "- oneriler: 3-4 kısa takip önerisi; kullanıcının bir dokunuşla göndereceği cümleler (ör. \"Daha ucuz olsun\", \"Saat ekle\", \"Daha renkli olsun\").\n" +
+  "Kurallar: Kullanıcı mevcut kombini değiştirmek istiyorsa (ör. \"ceketi kahverengi yap\", \"saat ekle\") mevcut parçaları aynen koru, yalnızca isteneni değiştir ya da ekle ve listenin tamamını yaz. " +
+  "Mezuniyet, düğün, iş görüşmesi gibi resmi etkinlikte şık ve sade; tatil ve hafta sonu için rahat parçalar seç. Ev ürünlerinde cinsiyet belirsiz kalabilir. Yalnızca JSON döndür.";
+const AS_SEMA = {
+  type: "object",
+  properties: {
+    niyet: { type: "string", enum: ["kombin", "urun", "diger"] },
+    cinsiyet: { type: "string", enum: CINS },
+    butce: { type: "integer", minimum: 0 },
+    parcalar: { type: "array", maxItems: 6, items: { type: "object", properties: {
+      a: { type: "string" }, k: { type: "string", enum: Object.keys(AS_KATEGORI) }, r: { type: "string", enum: RENK }, z: { type: "boolean" } },
+      required: ["a", "k", "r", "z"] } },
+    baslik: { type: "string" },
+    arama: { type: "string" },
+    cevap: { type: "string" },
+    oneriler: { type: "array", maxItems: 4, items: { type: "string" } }
+  },
+  required: ["niyet", "cinsiyet", "butce", "parcalar", "baslik", "arama", "cevap", "oneriler"]
+};
+function asTemizle(j) {
+  const niyet = ["kombin", "urun", "diger"].includes(j && j.niyet) ? j.niyet : "diger";
+  const parcalar = (Array.isArray(j && j.parcalar) ? j.parcalar : []).filter(p => p && AS_KATEGORI[p.k])
+    .map(p => ({ kategori: p.k, renk: RENK.includes(p.r) ? p.r : "", arama: kisa(p.a, 60), ana: p.z !== false }))
+    .filter((p, i, l) => p.arama && l.findIndex(q => q.kategori === p.kategori && q.arama.toLocaleLowerCase("tr") === p.arama.toLocaleLowerCase("tr")) === i).slice(0, 6);
+  const ilk = s2 => s2 ? s2.charAt(0).toLocaleUpperCase("tr") + s2.slice(1) : s2;
+  return { niyet, cinsiyet: CINS.includes(j && j.cinsiyet) ? j.cinsiyet : "belirsiz", butce: Math.max(0, Math.round(+(j && j.butce) || 0)),
+    baslik: ilk(kisa(j && j.baslik, 60)), parcalar, arama: kisa(j && j.arama, 80), cevap: kisa(j && j.cevap, 400),
+    oneriler: (Array.isArray(j && j.oneriler) ? j.oneriler : []).map(o => ilk(kisa(o, 40))).filter(Boolean).slice(0, 4) };
+}
+async function asistanSor(env, g) {
+  const bil = g.bilinen || {}, satir = [];
+  if (Array.isArray(g.gecmis)) g.gecmis.slice(-6).forEach(m => { const t = kisa(m && m.metin, 300); if (t) satir.push((m.rol === "asistan" ? "Asistan: " : "Kullanıcı: ") + t); });
+  const kombin = Array.isArray(g.kombin) ? g.kombin.slice(0, 8).map(p => "- " + kisa(p.arama, 60) + " (" + kisa(p.kategori, 12) + ", " + kisa(p.renk, 10) + ")").join("\n") : "";
+  const icerik = (satir.length ? "Önceki konuşma:\n" + satir.join("\n") + "\n\n" : "") +
+    "Bilinenler: cinsiyet " + (CINS.includes(bil.cinsiyet) ? bil.cinsiyet : "belirsiz") + ", bütçe " + (+bil.butce > 0 ? Math.round(+bil.butce) + " TL" : "yok") + "\n" +
+    (kombin ? "Mevcut kombin:\n" + kombin + "\n" : "") + "Kullanıcının yeni mesajı: " + kisa(g.metin, 500);
+  const r = await env.AI.run(metinModeli(env), { messages: [{ role: "system", content: AS_ISTEM }, { role: "user", content: icerik }], max_tokens: 700, temperature: 0.3,
+    response_format: { type: "json_schema", json_schema: AS_SEMA } });
   return jsonBul(r && (r.response !== undefined ? r.response : r));
 }
 
@@ -86,11 +159,23 @@ export default {
     const url = new URL(req.url), koken = req.headers.get("origin") || "", izinli = IZINLI_KOKEN.test(koken) ? koken : "";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: izinli ? {
       "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "Origin" } : {} });
-    if (url.pathname === "/saglik") return cevap({ ok: true, model: modelAdi(env) }, 200, izinli);
-    if (url.pathname !== "/kombin" || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
+    if (url.pathname === "/saglik") return cevap({ ok: true, model: modelAdi(env), metin: metinModeli(env) }, 200, izinli);
+    if ((url.pathname !== "/kombin" && url.pathname !== "/asistan") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
     // Kötüye kullanım sınırı: aynı adresten dakikada 8 fotoğraf (bağlama yoksa sınır atlanır)
     if (env.RL) { const { success } = await env.RL.limit({ key: req.headers.get("cf-connecting-ip") || "x" }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+    if (url.pathname === "/asistan") {
+      let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
+      if (!g || !String(g.metin || "").trim() || String(g.metin).length > 600) return cevap({ hata: "Mesaj okunamadı." }, 400, izinli);
+      try {
+        const j = await asistanSor(env, g);
+        if (!j) return cevap({ hata: "Şu an cevap veremedim. Bir daha dener misin?" }, 502, izinli);
+        return cevap(asTemizle(j), 200, izinli);
+      } catch (e) {
+        const m = String((e && e.message) || e);
+        return cevap({ hata: /neuron|limit|quota|capacity|3036|4006/i.test(m) ? "Dipbu AI bugünlük doldu. Yarın yeniden dene; bu arada aramayı kullanabilirsin." : "Şu an cevap veremedim. Biraz sonra yeniden dene.", ayrinti: m.slice(0, 160) }, 503, izinli);
+      }
+    }
     const boy = +(req.headers.get("content-length") || 0);
     if (boy > EN_BUYUK) return cevap({ hata: "Fotoğraf çok büyük." }, 413, izinli);
     let govde; try { govde = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }

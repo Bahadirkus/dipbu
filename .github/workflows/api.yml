@@ -15,6 +15,14 @@ on:
         description: "Workers AI görme modeli (boşsa koddaki)"
         required: false
         default: ""
+      model_metin:
+        description: "Asistanın yazı modeli (boşsa koddaki)"
+        required: false
+        default: ""
+      asistan_dene:
+        description: "1: asistanı örnek isteklerle dene"
+        required: false
+        default: ""
 concurrency: { group: api, cancel-in-progress: false }
 jobs:
   yayin:
@@ -45,17 +53,24 @@ jobs:
         working-directory: api
         env:
           MODEL: ${{ inputs.model }}
-        run: if [ -n "$MODEL" ]; then npx --yes wrangler@4 deploy --var "MODEL:$MODEL"; else npx --yes wrangler@4 deploy; fi
+          MODEL_METIN: ${{ inputs.model_metin }}
+        run: |
+          V=""
+          [ -n "$MODEL" ] && V="$V --var MODEL:$MODEL"
+          [ -n "$MODEL_METIN" ] && V="$V --var MODEL_METIN:$MODEL_METIN"
+          npx --yes wrangler@4 deploy $V
       - name: Sağlık ve deneme
         env:
           SUB: ${{ steps.alt.outputs.sub }}
           RESIM: ${{ inputs.deneme_resmi }}
           MODEL: ${{ inputs.model }}
+          MODEL_METIN: ${{ inputs.model_metin }}
+          ASISTAN: ${{ inputs.asistan_dene }}
         run: |
           U="https://dipbu-api.$SUB.workers.dev"
           echo "adres: $U"
-          BEKLENEN="${MODEL:-@cf/meta/llama-4-scout-17b-16e-instruct}"
-          for i in $(seq 1 30); do S=$(curl -s "$U/saglik"); echo "$S" | grep -q "$BEKLENEN" && break; sleep 4; done
+          BEKLENEN="${MODEL:-@cf/meta/llama-4-scout-17b-16e-instruct}"; BEKLENEN2="${MODEL_METIN:-@cf/meta/llama-4-scout-17b-16e-instruct}"
+          for i in $(seq 1 30); do S=$(curl -s "$U/saglik"); echo "$S" | grep -q "$BEKLENEN" && echo "$S" | grep -q "$BEKLENEN2" && break; sleep 4; done
           echo "$S"
           for R in $RESIM; do
             echo "== $R"
@@ -68,4 +83,13 @@ jobs:
               curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
             done
           done
+          if [ "$ASISTAN" = "1" ]; then
+            ist() { echo "== asistan: $1"; curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary "$2" "$U/asistan"; }
+            ist "mezuniyet erkek" '{"metin":"sade mezuniyet için kombin yap","bilinen":{"cinsiyet":"erkek"}}'
+            ist "mezuniyet kadın" '{"metin":"sade mezuniyet için kombin yap","bilinen":{"cinsiyet":"kadin"}}'
+            ist "cinsiyetsiz" '{"metin":"yaz düğünü için şık bir kombin","bilinen":{}}'
+            ist "tek ürün" '{"metin":"1500 TL altı siyah kadın bot","bilinen":{}}'
+            ist "değişiklik" '{"metin":"ceketi kahverengi yap ve saat ekle","bilinen":{"cinsiyet":"erkek"},"kombin":[{"arama":"lacivert blazer ceket","kategori":"ceket","renk":"lacivert"},{"arama":"beyaz gömlek","kategori":"gomlek","renk":"beyaz"},{"arama":"gri kumaş pantolon","kategori":"pantolon","renk":"gri"},{"arama":"siyah deri ayakkabı","kategori":"ayakkabi","renk":"siyah"}]}'
+            ist "ev" '{"metin":"yatak odası için çift kişilik pamuklu nevresim","bilinen":{}}'
+          fi
           if [ -n "$RESIM" ]; then echo "izinsiz kaynak (403 beklenir):"; curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Origin: https://ornek.com" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"; fi
