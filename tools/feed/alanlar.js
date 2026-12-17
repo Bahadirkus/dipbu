@@ -18,6 +18,7 @@ async function bak(store, limit) {
   let n = 0, saleVar = 0, saleFarkli = 0;
   const kova = { "0": 0, "1-9": 0, "10-19": 0, "20-29": 0, "30-39": 0, "40-49": 0, "50+": 0 };
   const ornek = [];
+  const markalar = new Map();   // marka -> satır, indirimli satır, ürün grubu
   const bd = { av: {}, u: new Map(), ornek: [] };
   const grp = new Map(), model = new Map(), kume = new Map();   // kume: birleştirme adayı (marka + renksiz ad + liste fiyatı)   // renk tanısı: grup içinde kaç renk, aynı model kaç gruba bölünmüş
 
@@ -54,6 +55,7 @@ async function bak(store, limit) {
             const k = tag(b, "brand").toLowerCase() + "|" + duz(tag(b, "title")).replace(duz(rk).trim() ? new RegExp("\\b" + duz(rk).trim() + "\\b", "g") : /$^/, " ").replace(RW, " ").replace(/\s+/g, " ").trim() + "|" + num(tag(b, "price"));
             let c = kume.get(k); if (!c) kume.set(k, c = []); c.push({ rk: duz(rk).trim(), id: tag(b, "id"), ln: dest(tag(b, "link")).slice(-60) }); } }
         const p = num(tag(b, "price")), sp = num(tag(b, "sale_price"));
+        { const mk = tag(b, "brand") || "(boş)"; let o = markalar.get(mk); if (!o) markalar.set(mk, o = { n: 0, ind: 0, g: new Set() }); o.n++; o.g.add(tag(b, "item_group_id") || tag(b, "id")); if (sp > 0 && sp < p) o.ind++; }
         if (sp > 0) { saleVar++; if (sp !== p) saleFarkli++; }
         const now = sp > 0 ? sp : p, pct = p > 0 && now < p ? Math.round((1 - now / p) * 100) : 0;
         kova[pct === 0 ? "0" : pct < 10 ? "1-9" : pct < 20 ? "10-19" : pct < 30 ? "20-29" : pct < 40 ? "30-39" : pct < 50 ? "40-49" : "50+"]++;
@@ -77,6 +79,9 @@ async function bak(store, limit) {
     console.log("birleştirme: " + satir + " kart -> " + (satir - gecerli.reduce((n, [, c]) => n + c.length - 1, 0)) + " kart · birleşen model " + gecerli.length + " · aynı renk tekrarlandığı için birleştirilmeyen küme " + (cs.length - gecerli.length));
     gecerli.slice(0, 3).forEach(([k, c]) => console.log("  ✓ " + k.slice(0, 60) + "\n      " + c.map(x => x.rk + " " + x.id + " …" + x.ln.slice(-40)).join("\n      ")));
     cs.filter(e => !gecerli.includes(e)).slice(0, 2).forEach(([k, c]) => console.log("  ✗ " + k.slice(0, 60) + " -> " + c.map(x => x.rk || "?").join(", "))); }
+  { const l = [...markalar.entries()].sort((a, b) => b[1].n - a[1].n);
+    console.log("markalar: " + l.length + " farklı marka · ilk 60 (satır / indirimli satır / ürün grubu):");
+    console.log("  " + l.slice(0, 60).map(([k, o]) => k + " " + o.n + "/" + o.ind + "/" + o.g.size).join(" · ")); }
   if (ornek.length) console.log("örnek indirimli: \n  " + ornek.join("\n  ")); else console.log("örnek indirimli: YOK");
   if (process.env.BEDEN) {
     const us = [...bd.u.values()], stoklu = us.filter(o => o.szS.size);
