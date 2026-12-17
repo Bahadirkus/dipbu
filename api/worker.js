@@ -21,35 +21,41 @@ const KATEGORI = {
 const RENK = ["siyah", "beyaz", "gri", "lacivert", "mavi", "yesil", "kahve", "bej", "kirmizi", "pembe", "mor", "sari", "turuncu", "cok"];
 const CINS = ["kadin", "erkek", "cocuk", "belirsiz"];
 
+/* Model kısa ve sıkı bir JSON yazar (yanıt süresi yazılan kelime sayısıyla uzar): stil cümlesi, cinsiyet ve parçalar
+   (k: kategori, r: renk, a: Türkçe tarif). "Gördüğümüz" cümlesi buradan kurulur: stil — parçaların tarifleri. */
 const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve elindeki giyim, ayakkabı, çanta ve aksesuar parçalarını bul. " +
-  "Yalnızca fotoğrafta açıkça görünen parçaları yaz; görünmeyen bir şeyi tahmin etme ya da ekleme. En çok 6 parça. Arka plandaki eşyaları yazma.\n" +
+  "Yalnızca fotoğrafta açıkça görünen parçaları yaz; görünmeyen bir şeyi tahmin etme. Rengi ve deseni gördüğün gibi yaz; emin değilsen desen yazma. En çok 6 parça. Arka plandaki eşyaları yazma.\n" +
   "Her parça için:\n" +
-  "- kategori: şu anahtarlardan TAM OLARAK biri: " + Object.entries(KATEGORI).map(([k, v]) => k + " (" + v + ")").join("; ") + "\n" +
-  "- renk: şu anahtarlardan TAM OLARAK biri: " + RENK.join(", ") + " (birden çok belirgin renk ya da desenliyse cok)\n" +
-  "- arama: parçanın 2-5 kelimelik Türkçe tarifi: ton + renk + desen/malzeme + parça adı (ör. \"açık gri ekose takım elbise\", \"siyah deri evrak çantası\", \"beyaz gömlek\")\n" +
+  "- k: kategori, şu anahtarlardan TAM OLARAK biri: " + Object.entries(KATEGORI).map(([k, v]) => k + " (" + v + ")").join("; ") + "\n" +
+  "- r: renk, şu anahtarlardan TAM OLARAK biri: " + RENK.join(", ") + " (birden çok belirgin renk ya da desenliyse cok)\n" +
+  "- a: parçanın 2-5 kelimelik Türkçe tarifi: ton + renk + desen/malzeme + parça adı (ör. \"açık gri ekose takım elbise\", \"siyah deri evrak çantası\", \"beyaz gömlek\")\n" +
   "Ayrıca:\n" +
   "- cinsiyet: kadin, erkek, cocuk ya da belirsiz (kıyafetlerden anlaşılıyorsa)\n" +
-  "- ozet: kombinin tarzını anlatan tek Türkçe cümle; önce tarz, sonra uzun tire, sonra parçalar (ör. \"Şık bir iş kombini — açık gri ekose takım elbise, beyaz gömlek, siyah deri evrak çantası ve siyah bağcıklı ayakkabı.\" ya da \"Rahat bir günlük kombin — …\")\n" +
-  "Fotoğrafta giyim yoksa parcalar boş liste olsun ve ozet bunu söylesin. Yalnızca JSON döndür.";
+  "- stil: kombinin tarzı, en çok 5 kelimelik Türkçe ifade (ör. \"Şık bir iş kombini\", \"Rahat bir günlük kombin\", \"Spor bir kombin\")\n" +
+  "Fotoğrafta giyim yoksa parcalar boş liste olsun. Yalnızca JSON döndür.";
 
 const SEMA = {
   type: "object",
   properties: {
-    ozet: { type: "string" },
+    stil: { type: "string" },
     cinsiyet: { type: "string", enum: CINS },
     parcalar: { type: "array", maxItems: 6, items: { type: "object", properties: {
-      kategori: { type: "string", enum: Object.keys(KATEGORI) }, renk: { type: "string", enum: RENK }, arama: { type: "string" } },
-      required: ["kategori", "renk", "arama"] } }
+      k: { type: "string", enum: Object.keys(KATEGORI) }, r: { type: "string", enum: RENK }, a: { type: "string" } },
+      required: ["k", "r", "a"] } }
   },
-  required: ["ozet", "cinsiyet", "parcalar"]
+  required: ["stil", "cinsiyet", "parcalar"]
 };
 
 const kisa = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 function temizle(j) {
-  const parcalar = (Array.isArray(j && j.parcalar) ? j.parcalar : []).filter(p => p && KATEGORI[p.kategori]).slice(0, 6).map(p => ({
-    kategori: p.kategori, renk: RENK.includes(p.renk) ? p.renk : "", arama: kisa(p.arama, 60) }));
-  const oz = kisa(j && j.ozet, 240).replace(/(\s)kombini(\s*[—–-])/, (m, a, b) => /(iş|spor|ofis|gece|plaj|kış|yaz|düğün|davet)\s+kombini/i.test(kisa(j && j.ozet, 240)) ? m : a + "kombin" + b);   // "günlük bir kombini —" → "kombin"
-  return { ozet: oz, cinsiyet: CINS.includes(j && j.cinsiyet) ? j.cinsiyet : "belirsiz", parcalar };
+  const parcalar = (Array.isArray(j && j.parcalar) ? j.parcalar : []).map(p => p && ({ kategori: p.k || p.kategori, renk: p.r || p.renk, arama: p.a || p.arama }))
+    .filter(p => p && KATEGORI[p.kategori]).slice(0, 6).map(p => ({ kategori: p.kategori, renk: RENK.includes(p.renk) ? p.renk : "", arama: kisa(p.arama, 60) }));
+  let stil = kisa(j && (j.stil || j.ozet), 60).replace(/[.\s—–-]+$/, "");
+  // "günlük bir kombini" yanlış, "iş kombini" doğru: önündeki kelime ad değilse "kombin"
+  stil = stil.replace(/(\S+)\s+kombini$/i, (m, on) => /^(iş|ofis|gece|plaj|düğün|davet|spor|kış|yaz|okul|tatil|sonu|parti|yürüyüş|seyahat)$/i.test(on) ? m : on + " kombin");
+  const adlar = parcalar.map(p => p.arama).filter(Boolean), liste = adlar.length > 1 ? adlar.slice(0, -1).join(", ") + " ve " + adlar[adlar.length - 1] : adlar.join("");
+  const ozet = parcalar.length ? (stil ? stil + " — " : "") + liste + "." : "Fotoğrafta aranabilecek bir giyim parçası görmedik.";
+  return { ozet, cinsiyet: CINS.includes(j && j.cinsiyet) ? j.cinsiyet : "belirsiz", parcalar };
 }
 function jsonBul(t) {
   if (t && typeof t === "object") return t;
@@ -60,7 +66,7 @@ function jsonBul(t) {
 async function modelSor(env, resim) {
   const mesaj = [{ role: "system", content: ISTEM }, { role: "user", content: [
     { type: "text", text: "Bu fotoğraftaki kombini çıkar." }, { type: "image_url", image_url: { url: resim } }] }];
-  const r = await env.AI.run(modelAdi(env), { messages: mesaj, max_tokens: 380, temperature: 0.1, response_format: { type: "json_schema", json_schema: SEMA } });
+  const r = await env.AI.run(modelAdi(env), { messages: mesaj, max_tokens: 300, temperature: 0.1, response_format: { type: "json_schema", json_schema: SEMA } });
   return jsonBul(r && (r.response !== undefined ? r.response : r));
 }
 
