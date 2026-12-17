@@ -86,7 +86,7 @@
   <url><loc>https://dipbu.app/urun/kozmetik</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://dipbu.app/urun/evyatak</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://dipbu.app/urun/evbanyo</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://dipbu.app/urun/evsofra</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dipbu.app/urun/evsofra</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://dipbu.app/urun/evmutfak</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://dipbu.app/urun/evtekstil</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://dipbu.app/urun/evdekor</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
@@ -321,6 +321,8 @@
   <url><loc>https://dipbu.app/indirim/jack-ve-jones/tisort</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://dipbu.app/indirim/jack-ve-jones/pantolon</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://dipbu.app/indirim/jack-ve-jones/mont</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dipbu.app/indirim/kutahya-porselen</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://dipbu.app/indirim/kutahya-porselen/evsofra</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://dipbu.app/indirim/tommy-hilfiger</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://dipbu.app/indirim/tommy-hilfiger/ayakkabi</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://dipbu.app/indirim/tommy-hilfiger/mont</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>

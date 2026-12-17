@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (saatsaat): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["saatsaat"] = { at: "2026-12-17T17:24", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["saatsaat"] = { at: "2026-12-17T18:04", base: "", items: {
   "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg3124": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 43 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg1120": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 43 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/milano-x-change-erkek-kol-saati-p-mxg1114": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 43 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},

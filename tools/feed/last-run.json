@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T14:24:08.757Z",
+ "at": "2026-12-17T15:04:42.900Z",
  "stores": [
   {
    "store": "colins",
@@ -12,7 +12,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5491,
+    "yeni": 5498,
     "toplu": 0
    },
    "kesik": {},
@@ -29,7 +29,7 @@
    "sayac": {
     "gercek": 141,
     "sahte": 5,
-    "yeni": 6264,
+    "yeni": 6263,
     "toplu": 0
    },
    "kesik": {},
@@ -80,11 +80,11 @@
    "sayac": {
     "gercek": 50,
     "sahte": 0,
-    "yeni": 9529,
+    "yeni": 9536,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 3
   },
   {
    "store": "hatemoglu",
@@ -97,7 +97,7 @@
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 1901,
+    "yeni": 1914,
     "toplu": 0
    },
    "kesik": {},
@@ -118,7 +118,7 @@
     "toplu": 2337
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "koton",
@@ -131,7 +131,7 @@
    "sayac": {
     "gercek": 6,
     "sahte": 0,
-    "yeni": 21645,
+    "yeni": 21677,
     "toplu": 0
    },
    "kesik": {},
@@ -152,7 +152,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "dagi",
@@ -182,7 +182,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4229,
+    "yeni": 4247,
     "toplu": 0
    },
    "kesik": {},
@@ -214,9 +214,9 @@
    "products": 5501,
    "rows": 900,
    "sayac": {
-    "gercek": 129,
+    "gercek": 130,
     "sahte": 2,
-    "yeni": 6288,
+    "yeni": 6329,
     "toplu": 0
    },
    "kesik": {},
@@ -233,7 +233,7 @@
    "sayac": {
     "gercek": 61,
     "sahte": 7,
-    "yeni": 12677,
+    "yeni": 12508,
     "toplu": 0
    },
    "kesik": {},
@@ -250,11 +250,11 @@
    "sayac": {
     "gercek": 277,
     "sahte": 335,
-    "yeni": 5499,
+    "yeni": 5495,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "modanisa",
@@ -267,7 +267,7 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 650,
+    "yeni": 800,
     "toplu": 0
    },
    "kesik": {},
@@ -339,7 +339,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "kutahyaporselen",
@@ -360,357 +360,14 @@
   }
  ],
  "okStores": 15,
- "dusen": 195,
+ "dusen": 1,
  "dusenler": [
   {
    "s": "sportive",
-   "n": "Columbia Columbia Zero Rules Light Erkek Siyah Outdoor T-Shi",
-   "u": "https://www.sportive.com.tr/columbia-zero-rules-light-erkek-siyah-outdoor-t-shirt-ao2717-010-1/",
-   "once": 2799.9,
-   "simdi": 1903.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 180 cm Yapay Ladin Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-yesil-180-cm-yapay-ladin-yilbasi-agaci-10000001782948/",
-   "once": 12999.95,
-   "simdi": 9099.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 180 cm Monterey ve İskoç Çamı Yapay Yılbaşı ",
-   "u": "https://www.marksandspencer.com.tr/ev-yesil-180-cm-monterey-ve-iskoc-cami-yapay-yilbasi-agaci-10000001782952/",
-   "once": 12999.95,
-   "simdi": 9099.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 180 cm Şampanya Rengi Yapay Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-bej-180-cm-sampanya-rengi-yapay-yilbasi-agaci-10000001782953/",
-   "once": 12999.95,
-   "simdi": 9099.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 150 cm Monterey ve İskoç Çamı Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-yesil-150-cm-monterey-ve-iskoc-cami-yilbasi-agaci-10000001782964/",
-   "once": 9999.95,
-   "simdi": 6999.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıklı Metal Çerçeveli Yuvarlak Yılbaşı Duva",
-   "u": "https://www.marksandspencer.com.tr/ev-beyaz-isikli-metal-cerceveli-yuvarlak-yilbasi-duvar-dekorasyonu-10000001731561/",
-   "once": 4999.95,
-   "simdi": 3499.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 90 cm Işıklı Karlı Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-cok-renkli-90-cm-isikli-karli-yilbasi-agaci-10000001891463/",
-   "once": 4999.95,
-   "simdi": 3499.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 90 cm Işıklı Şampanya Rengi Yapay Yılbaşı Ağ",
-   "u": "https://www.marksandspencer.com.tr/ev-bej-90-cm-isikli-sampanya-rengi-yapay-yilbasi-agaci-10000001891464/",
-   "once": 4999.95,
-   "simdi": 3499.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 90 cm Işıklı Yapay Ladin Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-yesil-90-cm-isikli-yapay-ladin-yilbasi-agaci-10000001891462/",
-   "once": 4999.95,
-   "simdi": 3499.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 90 cm Pembe Karlı Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-pembe-90-cm-pembe-karli-yilbasi-agaci-10000001891461/",
-   "once": 4999.95,
-   "simdi": 3499.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Çam Kozalaklı Işıklı Yılbaşı Kapı Çelengi",
-   "u": "https://www.marksandspencer.com.tr/ev-kahverengi-cam-kozalakli-isikli-yilbasi-kapi-celengi-10000001782794/",
-   "once": 4499.95,
-   "simdi": 3149.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kırmızı Fiyonk Detaylı Yılbaşı Kapı Çelengi",
-   "u": "https://www.marksandspencer.com.tr/ev-yesil-kirmizi-fiyonk-detayli-yilbasi-kapi-celengi-10000001783040/",
-   "once": 3999.95,
-   "simdi": 2799.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 180 cm Çam Kozalaklı Işıklı Yılbaşı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-kahverengi-180-cm-cam-kozalakli-isikli-yilbasi-susu-10000001782833/",
-   "once": 3999.95,
-   "simdi": 2799.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kırmızı ve Krem Pötikare Desenli Dekoratif F",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-kirmizi-ve-krem-potikare-desenli-dekoratif-fiyonk-yilbasi-susu-10000001783021/",
-   "once": 2999.95,
-   "simdi": 2099.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dekoratif Metal Çanlı Yılbaşı Garland Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-kahverengi-dekoratif-metal-canli-yilbasi-garland-susu-10000001783015/",
-   "once": 2999.95,
-   "simdi": 2099.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pembe Yılbaşı Fındıkkıran Asker Dekorasyonu",
-   "u": "https://www.marksandspencer.com.tr/ev-pembe-mix-pembe-yilbasi-findikkiran-asker-dekorasyonu-10000001731553/",
-   "once": 2999.95,
-   "simdi": 2099.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıklı Fındıkkıran Asker Temalı Kar Küresi",
-   "u": "https://www.marksandspencer.com.tr/ev-yesil-isikli-findikkiran-asker-temali-kar-kuresi-10000001782889/",
-   "once": 2999.95,
-   "simdi": 2099.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 50’li Renkli Cam Yılbaşı Ağacı Süsü Seti",
-   "u": "https://www.marksandspencer.com.tr/ev-metalik-50li-renkli-cam-yilbasi-agaci-susu-seti-10000001782768/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 50’li Renkli Cam Yılbaşı Ağacı Süsü Seti",
-   "u": "https://www.marksandspencer.com.tr/ev-sari-50li-renkli-cam-yilbasi-agaci-susu-seti-10000001782776/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kırmızı Metal Noel Baba Posta Kutusu",
-   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-kirmizi-metal-noel-baba-posta-kutusu-10000001928978/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıklı Paris Temalı Kar Küresi",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-isikli-paris-temali-kar-kuresi-10000001782749/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Asker Figürlü Dekoratif Fındıkkıran Biblo",
-   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-asker-figurlu-dekoratif-findikkiran-biblo-10000001731551/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıklı New York Şehir Manzaralı Kar Küresi",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-isikli-new-york-sehir-manzarali-kar-kuresi-10000001731620/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Londra Temalı Fındıkkıran Asker Yılbaşı Deko",
-   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-londra-temali-findikkiran-asker-yilbasi-dekorasyonu-10000001731562/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Fındıkkıran Asker Yılbaşı Dekorasyonu",
-   "u": "https://www.marksandspencer.com.tr/ev-yesil-findikkiran-asker-yilbasi-dekorasyonu-10000001731549/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Noel Baba Figürlü Yılbaşı Biblosu",
-   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-noel-baba-figurlu-yilbasi-biblosu-10000001731558/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Harry Potter Seçmen Şapka Işıklı Kar Küresi",
-   "u": "https://www.marksandspencer.com.tr/ev-sari-harry-potter-secmen-sapka-isikli-kar-kuresi-10000001731613/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Fındıkkıran Figürlü Yılbaşı Geri Sayım Takvi",
-   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-findikkiran-figurlu-yilbasi-geri-sayim-takvimi-10000001731560/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıklı İnci Rengi Yılbaşı Ağacı Dekorasyonu",
-   "u": "https://www.marksandspencer.com.tr/ev-krem-isikli-inci-rengi-yilbasi-agaci-dekorasyonu-10000001782772/",
-   "once": 2499.95,
-   "simdi": 1749.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 49'lu Mini Kırılmaz Yılbaşı Ağacı Süsü Seti",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-49-lu-mini-kirilmaz-yilbasi-agaci-susu-seti-10000001782911/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 49'lu Mini Kırılmaz Yılbaşı Ağacı Süsü Seti",
-   "u": "https://www.marksandspencer.com.tr/ev-sari-49-lu-mini-kirilmaz-yilbasi-agaci-susu-seti-10000001782916/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 49'lu Mini Kırılmaz Yılbaşı Ağacı Süsü Seti",
-   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-49-lu-mini-kirilmaz-yilbasi-agaci-susu-seti-10000001782915/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 2'li Fiyonk Detaylı Yılbaşı Ağacı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-yesil-2-li-fiyonk-detayli-yilbasi-agaci-susu-10000001731573/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Ahşap Işıklı Yılbaşı Evi Dekorasyonu",
-   "u": "https://www.marksandspencer.com.tr/ev-mavi-mix-ahsap-isikli-yilbasi-evi-dekorasyonu-10000001782771/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Işıklı Ahşap Yılbaşı Evi Dekorasyonu",
-   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-isikli-ahsap-yilbasi-evi-dekorasyonu-10000001782774/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 45 cm Işıklı Karlı Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-cok-renkli-45-cm-isikli-karli-yilbasi-agaci-10000001891467/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 45 cm Işıklı Şampanya Rengi Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-bej-45-cm-isikli-sampanya-rengi-yilbasi-agaci-10000001891470/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 45 cm Işıklı Yapay Ladin Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-yesil-45-cm-isikli-yapay-ladin-yilbasi-agaci-10000001891468/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 45 cm Işıklı Pembe Karlı Yılbaşı Ağacı",
-   "u": "https://www.marksandspencer.com.tr/ev-pembe-45-cm-isikli-pembe-karli-yilbasi-agaci-10000001891469/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kırmızı Pötikare Desenli Yılbaşı Ağacı Tepe ",
-   "u": "https://www.marksandspencer.com.tr/ev-kirmizi-kirmizi-potikare-desenli-yilbasi-agaci-tepe-susu-10000001782824/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Yuletide Çam ve Baharat Kokulu 100 ml Çubukl",
-   "u": "https://www.marksandspencer.com.tr/kozmetik-yesil-yuletide-cam-ve-baharat-kokulu-100-ml-cubuklu-oda-kokusu-10000001804096/",
-   "once": 1999.95,
-   "simdi": 1399.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3'lü Yılbaşı Süsü Seti",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-yilbasi-susu-seti-5646325385/",
-   "once": 1699.95,
-   "simdi": 1189.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3'lü Cam Yılbaşı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-cam-yilbasi-susu-10000000633393/",
-   "once": 1699.95,
-   "simdi": 1189.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3'lü Disko Topu Detaylı Yılbaşı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-disko-topu-detayli-yilbasi-susu-10000000538808/",
-   "once": 1699.95,
-   "simdi": 1189.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3'lü Kokteyl Detaylı Cam Yılbaşı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-kokteyl-detayli-cam-yilbasi-susu-10000000633392/",
-   "once": 1699.95,
-   "simdi": 1189.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3'lü Baston Şeker Detaylı Yılbaşı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-baston-seker-detayli-yilbasi-susu-10000000538746/",
-   "once": 1699.95,
-   "simdi": 1189.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3'lü Londra Temalı Cam Yılbaşı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-londra-temali-cam-yilbasi-susu-10000000547435/",
-   "once": 1699.95,
-   "simdi": 1189.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3'lü Cam Yılbaşı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-3-lu-cam-yilbasi-susu-10000000538728/",
-   "once": 1699.95,
-   "simdi": 1189.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 6'lı Cam Yılbaşı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-multi-renk-6-li-cam-yilbasi-susu-10000000547433/",
-   "once": 1699.95,
-   "simdi": 1189.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3'lü Altın Kaplama Detaylı Cam Yılbaşı Süsü",
-   "u": "https://www.marksandspencer.com.tr/ev-sari-3-lu-altin-kaplama-detayli-cam-yilbasi-susu-10000000538732/",
-   "once": 1699.95,
-   "simdi": 1189.97
+   "n": "Salomon Salomon Alphaglide Erkek Mavi Outdoor Ayakkabı L4772",
+   "u": "https://www.sportive.com.tr/salomon-alphaglide-erkek-mavi-outdoor-ayakkabi-l47724300-2/",
+   "once": 5599.9,
+   "simdi": 4759.92
   }
  ],
  "feedDegisti": true
