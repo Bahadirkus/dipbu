@@ -564,7 +564,8 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
         const t = await ac("/");
         const ev = t.d.querySelector(".ltabs .lt-ev");
         bak("Dipbu Home: ana sayfada Home sekmesi", !!ev && /\/ev$/.test(ev.getAttribute("href") || ""));
-        bak("Dipbu Home: ana sayfa akışında ev ürünü yok", !kartAd(t).some(s => /Nevresim|Havlu|Tabağı|Yemek Takımı|Kırlent/i.test(s)));
+        // "Havlu" tek başına ev ürünü değil: GAP'in "Fransız Havlu Kumaş" şort ve sweatshirt'leri giyimdir
+        bak("Dipbu Home: ana sayfa akışında ev ürünü yok", !kartAd(t).some(s => /Nevresim|Tabağı|Yemek Takımı|Kırlent|Banyo Havlusu|El Havlusu|Havlu Seti/i.test(s)) && ![...t.d.querySelectorAll(".pcard[data-s]")].some(a => /^(tac|linens|madamecoco|kutahyaporselen)$/.test(a.dataset.s)), kartAd(t).filter(s => /Havlu|Nevresim/i.test(s)).slice(0, 2).join(" | "));
         t.w.close();
       } })();
       await (async () => { {
@@ -628,7 +629,12 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   bak("AI: Değiştir sayfası seçeneklerle açılıyor", sec.length >= 6, sec.length + " seçenek");
   await (async () => { if (sec[3]) { sec[3].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul(); } })();
   bak("AI: seçilen ürün panoya geldi", /4 \//.test(t.d.querySelectorAll(".pano .ks")[2].querySelector(".ks-sira").textContent));
-  await tik("[data-ksfav]", 200);
+  // Kombini kaydet: Favoriler → Kombinler'de ayrı kayıt, ürün favorilerine karışmaz
+  const favOnce = [...JSON.parse(t.w.localStorage.getItem("ir-like") || "[]")].length;
+  await tik("[data-kskaydet]", 300);
+  const kayit = JSON.parse(t.w.localStorage.getItem("ir-kombinler") || "[]");
+  bak("AI: kombin kaydedildi, ürün favorilerine eklenmedi", kayit.length === 1 && kayit[0].slotlar.length === 4 && kayit[0].slotlar.every(x => x.u && x.n) && JSON.parse(t.w.localStorage.getItem("ir-like") || "[]").length === favOnce, kayit.length + " kayıt");
+  bak("AI: kaydedince düğme \"Kaydı güncelle\" oluyor", /Kaydı güncelle/.test((t.d.querySelector("[data-kskaydet]") || {}).textContent || ""));
   // takip mesajı: ceketi kahverengi yap
   const ta = t.d.getElementById("aiq"); ta.value = "ceketi kahverengi yap"; ta.closest("form").dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true }));
   await bekle(900); await t.durul();
@@ -670,6 +676,20 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   const a = await ac("/");
   bak("ana sayfa: Dipbu AI şeridi", !!a.d.querySelector(".ai-serit a[href$='ai']") && !!a.d.querySelector(".ai-serit [data-foto]"));
   a.w.close();
+  // Favoriler → Kombinler: kayıtlı kombinler listelenir, açılınca panoda kurulur, silinebilir
+  await (async () => {
+    const KAYIT = [{ id: "dnm1", t: "Sade mezuniyet kombini", cins: "erkek", butce: 0, at: Date.now(), slotlar: [{ pc: { kategori: "takim", renk: "lacivert", arama: "lacivert takım elbise", ana: true }, kilit: false, u: "", n: "Takım", f: 4000 }, { pc: { kategori: "gomlek", renk: "beyaz", arama: "beyaz klasik gömlek", ana: true }, kilit: true, u: "", n: "Gömlek", f: 900 }] },
+      { id: "dnm2", t: "Hafta sonu kombini", cins: "kadin", butce: 0, at: Date.now() - 864e5, slotlar: [{ pc: { kategori: "tisort", renk: "beyaz", arama: "beyaz tişört", ana: true }, kilit: false, u: "", n: "Tişört", f: 500 }] }];
+    const onceF = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-kombinler", JSON.stringify(KAYIT)); };
+    const f = await ac("/favoriler?s=kombin", onceF);
+    bak("Favoriler: Kombinler bölümü ayrı, iki kayıtlı kombin kart olarak", /Kombinler/.test(metin(f.d)) && f.d.querySelectorAll(".kk-kart").length === 2 && !f.d.querySelector(".pgrid .pcard"), f.d.querySelectorAll(".kk-kart").length + " kart");
+    const sil = f.d.querySelector('[data-kmbsil="dnm2"]'); if (sil) { sil.dispatchEvent(new f.w.MouseEvent("click", { bubbles: true })); await bekle(300); }
+    bak("Favoriler: kombin silinince listeden kalkıyor", f.d.querySelectorAll(".kk-kart").length === 1 && JSON.parse(f.w.localStorage.getItem("ir-kombinler")).length === 1);
+    const ac2 = f.d.querySelector('[data-kmbac="dnm1"]'); if (ac2) { ac2.dispatchEvent(new f.w.MouseEvent("click", { bubbles: true })); await bekle(900); await f.durul(); }
+    bak("Favoriler: kombini aç → AI panosunda iki parça, kilit korunmuş", /\/ai$/.test(f.w.location.pathname) && f.d.querySelectorAll(".pano .ks").length === 2 && f.d.querySelectorAll(".pano .ks.kilit").length === 1, f.w.location.pathname + " " + f.d.querySelectorAll(".pano .ks").length);
+    bak("Favoriler: JS hatası yok", f.hatalar.length === 0, f.hatalar.join(" · "));
+    f.w.close();
+  })();
   // Kadın düğün kombini: çanta parçasında el/omuz çantası (okul, kalem, beslenme, sırt çantası değil); kartta önerilen parça yazıyor
   await (async () => {
     const PLANK = { niyet: "kombin", cinsiyet: "kadin", butce: 0, baslik: "Yaz düğünü kombini", parcalar: [{ kategori: "elbise", renk: "pembe", arama: "pembe çiçekli elbise", ana: true }, { kategori: "ayakkabi", renk: "bej", arama: "bej topuklu ayakkabı", ana: true }, { kategori: "canta", renk: "beyaz", arama: "beyaz el çantası", ana: false }, { kategori: "canta", renk: "siyah", arama: "siyah çanta", ana: false }], arama: "", cevap: "Düğün için hazırladım.", oneriler: [] };
