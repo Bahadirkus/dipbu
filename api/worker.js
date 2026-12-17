@@ -28,7 +28,7 @@ const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve
   "Her parça için:\n" +
   "- k: kategori, şu anahtarlardan TAM OLARAK biri: " + Object.entries(KATEGORI).map(([k, v]) => k + " (" + v + ")").join("; ") + "\n" +
   "- r: renk, şu anahtarlardan TAM OLARAK biri: " + RENK.join(", ") + " (birden çok belirgin renk ya da desenliyse cok)\n" +
-  "- a: parçanın 2-5 kelimelik Türkçe tarifi: ton + renk + desen/malzeme + parça adı (ör. \"açık gri ekose takım elbise\", \"siyah deri evrak çantası\", \"beyaz gömlek\")\n" +
+  "- a: parçanın 2-5 kelimelik Türkçe tarifi, Türkçe harflerle (ş, ğ, ı, ö, ü, ç): ton + renk + desen/malzeme + parça adı (ör. \"açık gri ekose takım elbise\", \"siyah deri evrak çantası\", \"yeşil triko\", \"bej trençkot\")\n" +
   "Ayrıca:\n" +
   "- cinsiyet: kadin, erkek, cocuk ya da belirsiz (kıyafetlerden anlaşılıyorsa)\n" +
   "- stil: kombinin tarzı, en çok 5 kelimelik Türkçe ifade (ör. \"Şık bir iş kombini\", \"Rahat bir günlük kombin\", \"Spor bir kombin\")\n" +
@@ -63,10 +63,12 @@ function jsonBul(t) {
   if (a < 0 || b <= a) return null;
   try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
 }
-async function modelSor(env, resim) {
+async function modelSor(env, resim, semali) {
   const mesaj = [{ role: "system", content: ISTEM }, { role: "user", content: [
     { type: "text", text: "Bu fotoğraftaki kombini çıkar." }, { type: "image_url", image_url: { url: resim } }] }];
-  const r = await env.AI.run(modelAdi(env), { messages: mesaj, max_tokens: 300, temperature: 0.1, response_format: { type: "json_schema", json_schema: SEMA } });
+  const o = { messages: mesaj, max_tokens: 300, temperature: 0.1 };
+  if (semali) o.response_format = { type: "json_schema", json_schema: SEMA };   // şemasız da çalışır: yanıt metninden JSON ayıklanır
+  const r = await env.AI.run(modelAdi(env), o);
   return jsonBul(r && (r.response !== undefined ? r.response : r));
 }
 
@@ -89,7 +91,7 @@ export default {
     const resim = String((govde && govde.resim) || "");
     if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(resim) || resim.length > EN_BUYUK) return cevap({ hata: "Fotoğraf okunamadı." }, 400, izinli);
     try {
-      const j = await modelSor(env, resim);
+      const j = await modelSor(env, resim, url.searchParams.get("sema") !== "0");
       if (!j) return cevap({ hata: "Fotoğraf çözümlenemedi. Başka bir fotoğrafla dene." }, 502, izinli);
       return cevap(temizle(j), 200, izinli);
     } catch (e) {

@@ -64,8 +64,9 @@ jobs:
             python3 -c "from PIL import Image; i=Image.open('/tmp/r0.jpg').convert('RGB'); i.thumbnail((640,640)); i.save('/tmp/r.jpg', quality=82); print(i.size)"
             ls -la /tmp/r0.jpg /tmp/r.jpg
             node -e 'const fs=require("fs");const b=fs.readFileSync("/tmp/r.jpg");fs.writeFileSync("/tmp/g.json",JSON.stringify({resim:"data:image/jpeg;base64,"+b.toString("base64")}))'
-            for i in 1 2; do
-              curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
+            for i in 1 2 3; do
+              echo "şemalı:"; curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
+              echo "şemasız:"; curl -s -w "\nsüre: %{time_total} sn\n" -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin?sema=0"
             done
             echo "izinsiz kaynak (403 beklenir):"; curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Origin: https://ornek.com" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"
           fi
