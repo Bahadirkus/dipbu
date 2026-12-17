@@ -125,16 +125,30 @@ async function readStore(cfg) {
     });
   }
   /* Fiyat geçmişi adres değişince kopmasın: ürünün seçilen adresinde geçmiş yoksa, aynı rengin eski adreslerinden
-     (feed'in ilk satırı, eski "#renk-" adı) en uzun geçmişi olan taşınır. Ölçtüğümüz gün sayısı ve "Dipbu onaylı" düşüşler korunur. */
+     (feed'in ilk satırı, eski "#renk-" adı) en son görüleni (eşitse en uzun geçmişi olanı) taşınır.
+     Sahte düşüş onarımı: 17 Aralık 2026'da adres seçimi değişince bazı ürünlerin yeni adresinde haftalar önceki bir
+     kayıt duruyordu; bugünkü fiyat onun yanına yazılınca "bugün düştü" görünüyordu (Sportive'de 54 ürün). Son iki
+     günde görülen bir düşüşten önce aynı rengin başka bir adresi zaten bu fiyattaysa düşüş sahtedir: o adresin kesintisiz
+     geçmişi alınır. Böylece ne "Dipbu onaylı" ne "Son 24 saat" ölçmediğimiz bir düşüşü gösterir. */
   { const P = H.p[cfg.store] = H.p[cfg.store] || {}, S = H.seen[cfg.store] = H.seen[cfg.store] || {};
-    let tasinan = 0;
+    let tasinan = 0, onarilan = 0;
     for (const e of birimler) {
-      if (P[e.u]) continue;
-      let en = "";
-      for (const a of e.adaylar || []) if (a !== e.u && P[a] && P[a].length && (!en || P[a][0][0] < P[en][0][0])) en = a;
-      if (en) { P[e.u] = P[en].slice(); if (S[en] != null) S[e.u] = S[en]; tasinan++; }
+      const aday = (e.adaylar || []).filter(a => a !== e.u && P[a] && P[a].length);
+      if (!P[e.u]) {
+        let en = "";
+        for (const a of aday) if (!en || (S[a] || 0) > (S[en] || 0) || ((S[a] || 0) === (S[en] || 0) && P[a][0][0] < P[en][0][0])) en = a;
+        if (en) { P[e.u] = P[en].slice(); if (S[en] != null) S[e.u] = S[en]; tasinan++; }
+        continue;
+      }
+      const a = P[e.u], son = a[a.length - 1];
+      if (a.length >= 2 && son[0] >= gun - 2 && a[a.length - 2][1] > son[1]) {
+        const onceki = h => { let p = 0; for (const x of h) { if (x[0] < son[0]) p = x[1]; else break; } return p; };
+        const c = aday.find(x => (S[x] || 0) >= son[0] - 1 && Math.abs(onceki(P[x]) - son[1]) < 0.005);
+        if (c) { P[e.u] = P[c].slice(); S[e.u] = Math.max(S[e.u] || 0, S[c] || 0); onarilan++; }
+      }
     }
-    if (tasinan) console.log("     adresi değişen ürünlerin fiyat geçmişi taşındı: " + tasinan); }
+    if (tasinan) console.log("     adresi değişen ürünlerin fiyat geçmişi taşındı: " + tasinan);
+    if (onarilan) console.log("     adres değişiminden doğan sahte düşüş onarıldı: " + onarilan); }
   for (const { g, b, u: bu, aff: baff, vs, mdG } of birimler) {
     const inS = vs.filter(x => x.stock && x.old > 0); if (!inS.length) continue;
     /* Bedenlerin satış fiyatı farklıysa en çok görülen satış fiyatı alınır ve o fiyattaki stoktaki bütün bedenler
@@ -214,6 +228,14 @@ async function readStore(cfg) {
     const a = PH[u], son = a && a[a.length - 1];
     if (son && price > 0 && price <= son[1] * 0.97) dusenAday.push({ s: cfg.store, u, n: adlar.get(u) || "", once: son[1], simdi: price });
   }
+  /* Düşüşün saati ("Son 24 saat" süzgeci): fiyat geçmişi gün gün tutulur, saat tutmaz. Bu okumada fiyat bir önceki
+     kayda göre düştüyse düşüşün görüldüğü an (dakika) yazılır; fiyat yükselirse silinir; 35 günden eskisi atılır. */
+  { const ZS = (H.dz = H.dz || {})[cfg.store] = H.dz[cfg.store] || {}, simdi = Math.floor(Date.now() / 60000);
+    for (const [u, price] of Object.entries(prices)) {
+      const a = PH[u], son = a && a[a.length - 1]; if (!son || !(price > 0)) continue;
+      if (price < son[1]) ZS[u] = simdi; else if (price > son[1]) delete ZS[u];
+    }
+    for (const u of Object.keys(ZS)) if (simdi - ZS[u] > 35 * 1440 || !prices[u]) delete ZS[u]; }
   hEkle(H, cfg.store, prices, gun);
   const sayac = { gercek: 0, sahte: 0, yeni: 0, toplu: 0 };
   const TG = topluGunler(H.p[cfg.store], H.seen[cfg.store]);
@@ -227,7 +249,7 @@ async function readStore(cfg) {
     if (o.ref30 > 0) r.r30 = o.ref30;
     if (o.dusGun >= 0 && o.onceki > 0) {
       if (topluMu(TG, gun - o.dusGun, Math.round((1 - r.now / o.onceki) * 100))) { r.toplu = 1; delete r.r30; sayac.toplu++; }   // toplu yeniden fiyatlama: ölçülmüş düşüş sayılmaz
-      else { r.dd = o.dusGun; r.onc = o.onceki; }
+      else { r.dd = o.dusGun; r.onc = o.onceki; const dz = ((H.dz || {})[cfg.store] || {})[r.u]; if (dz) r.dz = dz; }
     }
   }
   const magPct = r => r.old > r.now ? 1 - r.now / r.old : 0;

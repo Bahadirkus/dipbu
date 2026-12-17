@@ -25,6 +25,8 @@ global.fetch = async (url) => {
   // Bir rengin bedenleri ayrı adreslerde (GAP, Sportive gibi): feed'in ilk satırı değil, kalıcı adres seçilir (/product/ değil, en kısa)
   x += urun(12, magaza, "Kadın Kargo Pantolon", "Gri", "S", 1500, 900, true, "/product/555/") + urun(12, magaza, "Kadın Kargo Pantolon", "Gri", "M", 1500, 900, true, "12-gri-2") +
        urun(12, magaza, "Kadın Kargo Pantolon", "Gri", "L", 1500, 900, true, "12-gri");
+  // Sahte düşüş onarımı: kalıcı adreste eski bir kayıt var, aynı rengin başka adresi zaten bugünkü fiyatta
+  x += urun(13, magaza, "Kadın Keten Gömlek", "Bej", "S", 2000, 1200, true, "/product/777/") + urun(13, magaza, "Kadın Keten Gömlek", "Bej", "M", 2000, 1200, true, "13-bej");
   // Giyim olmayan ürün alınmaz (ev tekstili)
   x += urun(11, magaza, "Saf Pamuklu Çarşaf", "Beyaz", "DBL", 1000, 500, true);
   x += "</channel></rss>";

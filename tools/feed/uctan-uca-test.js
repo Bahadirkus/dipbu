@@ -10,7 +10,9 @@ fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true });
    rengin kendi adresine taşınmalı (ölçtüğümüz gün sayısı sıfırlanmasın) */
 const GUN = Math.floor((Date.now() + 3 * 3600e3 - Date.UTC(2026, 11, 1)) / 864e5), ESKI_U = "https://www.colins.com/urun-8-siyah#renk-bej", YENI_U = "https://www.colins.com/urun-8-bej";
 const ILK_SATIR_U = "https://www.colins.com/product/555/", KALICI_U = "https://www.colins.com/urun-12-gri";
-fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1 } }, p: { colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]] } } }));
+const ONAR_U = "https://www.colins.com/urun-13-bej", ONAR_ADAY = "https://www.colins.com/product/777/";
+fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN } },
+  p: { colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
 let cikti = "";
 try {
   cikti = execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
@@ -37,6 +39,9 @@ const T2 = [
   ["fiyat geçmişi eski #renk- adından rengin kendi adresine taşındı", JSON.stringify(((HJ.p || {}).colins || {})[YENI_U] || []).startsWith(JSON.stringify([[GUN - 10, 2500]]).slice(0, -1))],
   ["adı farklı renk kendi sayfasıyla ayrı ürün olarak alınıyor (renk bağı yok)", (() => { const p = ckAd(/Rüzgarlık Parka/)[0], y = ckAd(/Yağmurluk/)[0]; return !!p && !!y && /urun-9-mavi$/.test(p.r[3]) && !p.r[10] && !y.r[10]; })()],
   ["beden: liste fiyatı farklı beden de stokta yazılıyor (S, M, L), eski fiyat en çok görülen", (() => { const p = ckAd(/Kumaş Pantolon/)[0] || { r: [] }; return JSON.stringify((p.r[6] || []).slice().sort()) === '["L","M","S"]' && p.r[2] === 1000 && p.r[1] === 500; })()],
+  ["sahte düşüş onarıldı: kalıcı adresin geçmişi aynı rengin kesintisiz geçmişiyle değişti (düşüş 4 gün önce, bugün değil)", JSON.stringify(((HJ.p || {}).colins || {})[ONAR_U] || []) === JSON.stringify([[GUN - 10, 2000], [GUN - 4, 1200]]) &&
+    ((pw.DEALS || []).find(x => x.u === ONAR_U) || {}).dd === 4 && !((pw.DEALS || []).find(x => x.u === ONAR_U) || {}).dz],
+  ["gerçek düşüş: düşüşün görüldüğü an (dz) yazılıyor", (() => { const x = (pw.DEALS || []).find(y => y.s === "colins" && /Kargo Pantolon/.test(y.n)) || {}; return x.dd === 0 && x.dz > 0 && Math.abs(Date.now() / 60000 - x.dz) < 60; })()],
   ["giyim olmayan ürün (çarşaf) alınmıyor", !ck.some(x => /Çarşaf/.test(x.r[0])) && ck.length > 0],
   ["bedenleri ayrı adreslerde olan renk: kalıcı adres (en kısa, /product/ değil), bütün bedenler", (() => { const p = ckAd(/Kargo Pantolon/)[0] || { r: [] }; return p.ub + p.r[3] === KALICI_U && JSON.stringify((p.r[6] || []).slice().sort()) === '["L","M","S"]' && /urun-12-gri$/.test(decodeURIComponent(p.r[8] || "")); })()],
   ["adres değişince fiyat geçmişi feed'in ilk satırının adresinden taşındı", JSON.stringify(((HJ.p || {}).colins || {})[KALICI_U] || []).startsWith(JSON.stringify([[GUN - 20, 1500]]).slice(0, -1))],
