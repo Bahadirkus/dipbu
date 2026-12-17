@@ -497,7 +497,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // 4) Arama hiç boş kalmaz, öneriler, Dipbu Home ve fotoğraftan kombin
   if (katVar) {
     const metin = d => ((d.getElementById("app") || {}).textContent || "").replace(/\s+/g, " ");
-    const kartAd = t => [...t.d.querySelectorAll(".pcard")].map(a => a.textContent.replace(/\s+/g, " ").slice(0, 70));
+    const kartAd = t => [...t.d.querySelectorAll(".pcard")].map(a => a.textContent.replace(/\s+/g, " "));   // tam metin (kesilirse "Nevresi…" kalıyordu)
     const evKat = (() => { try { const w = {}; new Function("window", fs.readFileSync(path.join(KAT, "index.js"), "utf8"))(w); return Object.values(w.KATINDEX.m).some(o => Object.keys(o).some(k => /^ev/.test(k))); } catch (e) { return false; } })();
     {
       const t = await ac("/?q=mnot"); await t.durul();
@@ -562,7 +562,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       }
       {
         const t = await ac("/ev");
-        bak("Dipbu Home: ev ürünleri listeleniyor", t.kart() >= 3, t.kart() + " kart · " + kartAd(t).slice(0, 2).join(" | "));
+        bak("Dipbu Home: ev ürünleri listeleniyor", t.kart() >= 3, t.kart() + " kart · " + kartAd(t).slice(0, 2).map(x => x.slice(0, 80)).join(" | "));
         bak("Dipbu Home: Home sekmesi seçili, kategori kısa yolları var", !!t.d.querySelector(".lt-ev.on") && t.d.querySelectorAll(".kbub .kb").length >= 2);
         const lb = [...t.d.querySelectorAll(".lbar .lb")].map(b => b.textContent);
         bak("Dipbu Home: süzgeçte beden yerine ölçü", lb.some(s => /Ölçü/.test(s)) && !lb.some(s => /Beden/.test(s)), lb.join(","));
@@ -572,7 +572,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       {
         const t = await ac("/?q=nevresim"); await t.durul();
         const k = kartAd(t);
-        bak("Dipbu Home: 'nevresim' araması ev bölümünde, adında geçen önce", k.length >= 1 && /nevresim/i.test(k[0]) && !!t.d.querySelector(".lt-ev.on"), k.slice(0, 2).join(" | "));
+        bak("Dipbu Home: 'nevresim' araması ev bölümünde, adında geçen önce", k.length >= 1 && /nevresim/i.test(k[0]) && !!t.d.querySelector(".lt-ev.on"), k.slice(0, 2).map(x => x.slice(0, 80)).join(" | "));
         t.w.close();
       }
       {
