@@ -19,7 +19,9 @@ global.fetch = async (url) => {
     kutahyaporselen: () => urun(121, magaza, "Kütahya Porselen Moderna 16 Parça 4 Kişilik Yemek Takımı", "", "", 3369.6, 3369.6, true, "", { marka: "", tip: "SOFRA &gt; YEMEK TAKIMLARI" }),
     modanisatr: () => urun(131, magaza, "Mizalle Krep Tesettür Elbise Siyah", "Siyah", "38", 2000, 2000, true, "", { marka: "MIZALLE", tip: "Tesettür Giyim &gt; Elbiseler &gt; Tesettür Elbise" }) +
       urun(132, magaza, "Erkek Spor Ayakkabı Siyah", "Siyah", "42", 2500, 2500, true, "", { marka: "LumberJack", tip: "Ayakkabı &amp; Çanta &gt; Erkek Ayakkabı" }) +
-      urun(133, magaza, "Kadın Butik Tesettür Elbise", "Mavi", "38", 900, 900, true, "", { marka: "İmaj Butik", tip: "Tesettür Giyim &gt; Elbiseler" }),
+      urun(133, magaza, "Kadın Butik Tesettür Elbise", "Mavi", "38", 900, 900, true, "", { marka: "İmaj Butik", tip: "Tesettür Giyim &gt; Elbiseler" }) +
+      urun(134, magaza, "Wild Glamour 48 Saat Etkili Antiperspirant Roll-on Deodorant - 50 Ml", "", "", 300, 300, true, "", { marka: "Pierre Cardin", tip: "Kozmetik &gt; Deodorant" }) +
+      urun(135, magaza, "Body Lotion 350 Ml - Exotic Passion Vücut Losyonu", "", "", 400, 400, true, "", { marka: "Pierre Cardin", tip: "Kozmetik &gt; Vücut Bakımı" }),
     fitmoda: () => urun(141, magaza, "Puma Essentials Erkek Kısa Kollu T-Shirt Siyah", "", "", 999, 999, true, "", { marka: "Puma", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" }) +
       urun(142, magaza, "Nike Refuel Bottle Grip 700 ml Matara Mavi", "", "", 999, 999, true, "", { marka: "Nike", tip: "Spor Aksesuar &gt; Shaker &amp; Su Matarası" }) +
       urun(143, magaza, "MuscleCloth Tech Kısa Kollu T-Shirt Siyah", "", "", 799, 799, true, "", { marka: "MuscleCloth", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" })

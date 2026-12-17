@@ -58,6 +58,7 @@ function temizle(j) {
   let stil = kisa(j && (j.stil || j.ozet), 60).replace(/[.\s—–-]+$/, "");
   // "günlük bir kombini" yanlış, "iş kombini" doğru: önündeki kelime ad değilse "kombin"
   stil = stil.replace(/(\S+)\s+kombini$/i, (m, on) => /^(iş|ofis|gece|plaj|düğün|davet|spor|kış|yaz|okul|tatil|sonu|parti|yürüyüş|seyahat)$/i.test(on) ? m : on + " kombin");
+  if (stil) stil = stil.charAt(0).toLocaleUpperCase("tr") + stil.slice(1);   // "basit günlük kombin" → "Basit günlük kombin"
   const adlar = parcalar.map(p => p.arama).filter(Boolean), liste = adlar.length > 1 ? adlar.slice(0, -1).join(", ") + " ve " + adlar[adlar.length - 1] : adlar.join("");
   const ozet = parcalar.length ? (stil ? stil + " — " : "") + liste + "." : "Fotoğrafta aranabilecek bir giyim parçası görmedik.";
   return { ozet, cinsiyet: CINS.includes(j && j.cinsiyet) ? j.cinsiyet : "belirsiz", parcalar };

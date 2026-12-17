@@ -1228,7 +1228,7 @@
     es("esofman", "jogger", "tracksuit"); es("kaban", "palto"); es("trenckot", "trenc", "trench"); es("hirka", "cardigan"); es("tayt", "legging");
     es("pijama", "pyjama", "pajama"); es("sandalet", "sandal"); es("terlik", "slipper"); es("sort", "short"); es("bileklik", "bracelet");
     es("kolye", "necklace"); es("kupe", "earring"); es("cuzdan", "wallet"); es("atki", "scarf"); es("eldiven", "glove"); es("gozluk", "sunglass");
-    es("parfum", "perfume", "edp$", "edt$"); es("nevresim", "duvet"); es("havlu", "towel"); es("battaniye", "blanket"); es("hali", "rug$", "carpet");
+    es("parfum", "perfume", "edp$", "edt$"); es("kareli", "ekose", "potikare"); es("puantiyeli", "puantiye", "puanli"); es("nevresim", "duvet"); es("havlu", "towel"); es("battaniye", "blanket"); es("hali", "rug$", "carpet");
     tek("shirt", "gomlek"); tek("dress", "elbise"); tek("skirt", "etek"); tek("pants", "pantolon"); tek("trousers", "pantolon"); tek("jacket", "ceket", "mont");
     tek("bag", "canta"); tek("shoe", "ayakkabi"); tek("boot", "bot", "cizme"); tek("sweater", "kazak", "triko"); tek("watch", "saat"); tek("belt", "kemer");
     tek("canta", "bag$"); tek("kazak", "sweater"); tek("mayo", "bikini", "hasema"); tek("sweatshirt", "sweat");
@@ -1340,7 +1340,7 @@
        5) yine yoksa aranan kategori, o da yoksa Dipbu'nun seçtikleri gösterilir.
      Kategorisiz aramada bulunduğun bölümde (moda ya da Dipbu Home) sonuç yoksa öbür bölümde aranır ("taç", "porselen").
      Yapılan her değişiklik listenin üstünde açıkça yazar. Karar bir kez verilir ve saklanır: sayılar ve süzgeçler tutarlı kalır. */
-  const QETK = new Map(); let QSON = { k: "", ev: null };
+  const QETK = new Map(); let QSON = { k: "", ev: null }, QMW = { k: "", s: null };
   function qEtkin(F, src) {
     const Q = qParse(F.q);
     if (!F.q || !src || !src.length) return { Q, not: "", ev: null };
@@ -1398,7 +1398,8 @@
     let birak = [], gevsek = [], kept = SART;
     r = gs.length ? coz(gs, kat, SART) : { ev: r.ev, c: 0 };
     if (!r.c && gs.length) {
-      const mw = new Set(); base.forEach(x => norm(x.b).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 1) mw.add(w); })); Object.values(BRANDS).forEach(b => norm(b.name).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 1) mw.add(w); }));
+      if (QMW.k !== kb) { const m = new Set(), bg = new Set(); base.forEach(x => { if (bg.has(x.b)) return; bg.add(x.b); norm(x.b).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 1) m.add(w); }); }); Object.values(BRANDS).forEach(b => norm(b.name).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 1) m.add(w); })); QMW = { k: kb, s: m }; }
+      const mw = QMW.s;   // marka sözcükleri (kaynak değişmedikçe bir kez)
       const agir = g => g.kat || Q_KAT[g.w] || Q_KAT[g.ham] ? 10 : (mw.has(g.w) || mw.has(g.ham)) ? 6 : g.renk >= 0 ? 1 : 2;
       const G = gs.slice().sort((a, b) => agir(b) - agir(a)).slice(0, 7), N = G.length, S = SART.length; let en = null;
       for (let mg = (1 << N) - 1; mg > 0; mg--) {
@@ -1692,12 +1693,12 @@
         if (!hepsi.length) return "";
         const top = hepsi.reduce((n, x) => n + (cB[g + ":" + x] || 0), 0), esik = Math.max(5, top * 0.01);
         const ana = hepsi.filter(x => F.b.includes(g + ":" + x) || (anaBeden(x) && (cB[g + ":" + x] || 0) >= esik)), acik = FOPEN["b" + g] || ana.length < 4, liste = acik ? hepsi : ana;
-        return '<h3 class="fs-h">' + ad + '</h3><div class="szg">' + liste.map(x => { const t = g + ":" + x, on = F.b.includes(t); return '<button class="szb' + (on ? " on" : "") + (cB[t] ? "" : " zero") + '" data-f="b" data-v="' + esc(t) + '" aria-pressed="' + on + '">' + esc(x) + "</button>"; }).join("") + "</div>" +
+        return (ad ? '<h3 class="fs-h">' + ad + "</h3>" : "") + '<div class="szg' + (g === "e" ? " olcu" : "") + '">' + liste.map(x => { const t = g + ":" + x, on = F.b.includes(t); return '<button class="szb' + (on ? " on" : "") + (cB[t] ? "" : " zero") + '" data-f="b" data-v="' + esc(t) + '" aria-pressed="' + on + '">' + esc(x) + "</button>"; }).join("") + "</div>" +
           (hepsi.length > ana.length && ana.length >= 4 ? '<button class="fmore" data-fmore="b' + g + '">' + (acik ? "Daha az göster" : "Diğer bedenler (" + (hepsi.length - ana.length) + ")") + "</button>" : "");
       };
       const ev = olcuMu(F);
       const kisi = KISILER.length && !ev ? '<h3 class="fs-h">Kayıtlı bedenler</h3><div class="fs-kisi">' + KISILER.map(k => { const b = kisiBedenler(k); return '<button class="kisi-b" data-fkisi="' + esc(k.id) + '"><b>' + esc(k.ad) + "</b><span>" + esc(b.map(t => t.slice(2)).join(", ") || "beden yok") + "</span></button>"; }).join("") + "</div>" : "";
-      const govde = (ev ? "" : (gosterG ? grup("g", "Giyim bedeni") : "") + (gosterA ? grup("a", "Ayakkabı numarası") : "") + (gosterC ? grup("c", "Çocuk bedeni") : "")) + grup("e", "Ölçü");
+      const govde = (ev ? "" : (gosterG ? grup("g", "Giyim bedeni") : "") + (gosterA ? grup("a", "Ayakkabı numarası") : "") + (gosterC ? grup("c", "Çocuk bedeni") : "")) + grup("e", ev ? "" : "Ölçü");   // ev bölümünde başlık zaten "Ölçü"
       if (ev) return (govde || '<p class="fs-wait">Bu seçimde ölçü bilgisi olan ürün yok.</p>') + '<p class="fs-not">Yalnızca seçtiğin ölçüsü stokta görünen ürünler kalır.</p>';
       return kisi + (govde || '<p class="fs-wait">Bu seçimde beden bilgisi olan ürün yok.</p>') +
         '<p class="fs-not">Yalnızca seçtiğin bedeni stokta görünen ürünler kalır. ' + (KISILER.length ? "" : '<a href="#/kisi/yeni">Bedenlerini kaydet</a>, bir dokunuşla seç.') + "</p>";
@@ -2490,9 +2491,10 @@
     const kat = pc.kategori; let l = rows.filter(x => x.p === kat);
     if (cins === "kadin" || cins === "erkek" || cins === "cocuk") { const g = l.filter(x => kimeUyar(x, cins)); if (g.length) l = g; }
     const P = renkPalet(), ri = pc.renk && pc.renk !== "cok" ? P.findIndex(e => e[0] === pc.renk) : -1, bit = ri >= 0 ? 1 << ri : 0;
-    const G = qGrupKur(qTokens(qParse(pc.arama || ""))).gs.filter(g => g.renk < 0 && g.kat !== kat && !Q_KATTAM[g.w]);
+    // Tarifin kelimeleri (renk hariç) önce ürünün ADINDA aranır: "siyah pantolon"da adında pantolon geçen, aynı kategorideki şorttan önce gelir
+    const G = qGrupKur(qTokens(qParse(pc.arama || ""))).gs.filter(g => g.renk < 0);
     const puan = new Map();
-    l.forEach(x => { const tx = qText(x); let p = 0; if (bit && ((x.rk || 0) & bit)) p += 6; G.forEach(g => { if (g.metin(tx)) p += 3; }); if (!x.kat) p += 2; p += Math.min(x.pct || 0, 70) / 35; puan.set(x, p); });
+    l.forEach(x => { const ad = qAd(x); let p = 0; if (bit && ((x.rk || 0) & bit)) p += 6; G.forEach(g => { if (g.metin(ad)) p += 3; else if (g.metin(qText(x)) && !g.kat) p += 1; }); if (!x.kat) p += 2; p += Math.min(x.pct || 0, 70) / 35; puan.set(x, p); });
     return tekle(l.slice().sort((a, b) => puan.get(b) - puan.get(a))).slice(0, 12);
   }
   const KMB_ADIM = ["Fotoğraftaki parçaları buluyoruz", "Renkleri ve stili okuyoruz", "Bütün markalarımızda arıyoruz…"];

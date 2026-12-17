@@ -13,7 +13,10 @@
   const CATS = [
     // Kozmetik yalnızca kozmetik mağazasında aranır (cfg.kozmetik): "krem", "pudra" giyimde renk adıdır
     ["kozmetik", /(ruj|maskara|rimel|parfüm|parfum|\bedt\b|\bedp\b|far\b|fondöten|oje|allık|kapatıcı|pudra|eyeliner|dudak|kalemi|highlighter|aydınlatıcı|şampuan|losyon|deodorant|krem|serum|tonik|makyaj|fırça|palet)/],
-    ["taki", /\b(yüzü[kğ]|kolye|küpe|bilekli[kğ]|bilezik|pırlanta|charm|kol saati|saat(?:i|ler|leri)?(?![a-zçğıöşü])|necklace|pendant|earring|bracelet|bangle|brooch|ring\b|cufflink|watch\b)/],
+    /* Kesin kozmetik sözcükleri her mağazada aranır (giyim mağazasının feed'inde deodorant, losyon olabiliyor: Modanisa'da
+       "48 Saat Etkili Roll-on Deodorant" takı, "Body Lotion" bluz sayılıyordu). Renk adı da olan sözcükler (ruj, krem, pudra) burada yok. */
+    ["kozmetik2", /(deodorant|antiperspirant|anti-perspirant|roll-on|losyon|lotion|parfüm|parfum|\bedp\b|\bedt\b|eau de|body mist|vücut spreyi|vücut aydınlatıcı|vücut parlatıcı|vücut yağı|şampuan|saç kremi|bakım kremi|nemlendirici|maskara|rimel|fondöten)/],
+    ["taki", /\b(yüzü[kğ]|kolye|küpe|bilekli[kğ]|bilezik|pırlanta|charm|kol saati|(?<!\d\s?)saat(?:i|ler|leri)?(?![a-zçğıöşü])|necklace|pendant|earring|bracelet|bangle|brooch|ring\b|cufflink|watch\b)/],
     ["corap", /(çora[pb]|\bsocks?\b)/],
     ["pijama", /(pijama|gecelik|sabahlık|sabahlik|robdöşambr|ev terliği|panduf|bornoz)/],
     ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b(?![- ]?on)|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içli[kğ]|iç çamaşır|bustiyer|büstiyer|deniz şortu|deniz şort|yüzme şortu|mayo şortu|(?<!(kayak|kar|yağmur|bebek) )kombinezon(?![a-zçğıöşü])|pareo)/],
@@ -22,7 +25,7 @@
     /* Ayakkabı bakım ürünleri (boya, sprey, tabanlık, bağcık, kaşık, süs) giyim değildir: "bakim" diye tanınır ve
        hiçbir kategoriye girmez (catOf boş döner, haric() doğru döner). Adın EN SONUNDAKİ ürün sözcüğü yine kazanır:
        "Bağcık Detaylı Ayakkabı" ayakkabıdır, "Ortopedik Tabanlıklı Terlik" terliktir. */
-    ["bakim", /(deri boyası|ayakkabı boyası|süet boyası|boyası$|(?<![a-zçğıöşü])sprey(i)?(?![a-zçğıöşü])|ayakkabı bakım|bakım seti|temizleme köpüğü|(?<![a-zçğıöşü])tabanlı[kğ](ı)?(?![a-zçğıöşü])|(?<![a-zçğıöşü])bağcı(k|ğı)(?![a-zçğıöşü])|ayakkabı kaşığı|ayakkabı süsü|jibbitz|tabanex|süngeri|fırçası$|(?<![a-zçğıöşü])taban(?![a-zçğıöşü])|re-?fresh ball|(?<![a-zçğıöşü])odor(?![a-zçğıöşü])|^renksiz\s*\.?$)/],
+    ["bakim", /(ayakkabı deodorant|ayakkabı spreyi|deri boyası|ayakkabı boyası|süet boyası|boyası$|(?<![a-zçğıöşü])sprey(i)?(?![a-zçğıöşü])|ayakkabı bakım|bakım seti|temizleme köpüğü|(?<![a-zçğıöşü])tabanlı[kğ](ı)?(?![a-zçğıöşü])|(?<![a-zçğıöşü])bağcı(k|ğı)(?![a-zçğıöşü])|ayakkabı kaşığı|ayakkabı süsü|jibbitz|tabanex|süngeri|fırçası$|(?<![a-zçğıöşü])taban(?![a-zçğıöşü])|re-?fresh ball|(?<![a-zçğıöşü])odor(?![a-zçğıöşü])|^renksiz\s*\.?$)/],
     // \b Türkçe harflerde (ç, ş) çalışmaz: sözcük sınırı harf sınıfıyla aranır
     // Spor malzemesi giyim değildir: "Futbol Topu" bluz, "Masa Tenisi Raket Seti" bluz kovasına düşüyordu
     ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|deniz gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|şnorkel seti|matara|dizlik|spor havlu)/],
@@ -72,7 +75,7 @@
     }
     return best;
   };
-  const catOf = name => { const b = catOfHam(name); return b === "bakim" ? null : b; };
+  const catOf = name => { const b = catOfHam(name); return b === "bakim" ? null : b === "kozmetik2" ? "kozmetik" : b; };
   const haric = name => { const n = String(name || "").toLocaleLowerCase("tr"); return HARIC.test(n) || HARIC.test(n.replace(/ı/g, "i")) || catOfHam(name) === "bakim"; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Cinsiyet anahtarı: c çocuk, k kadın, e erkek, u unisex ("" bilinmiyor)
