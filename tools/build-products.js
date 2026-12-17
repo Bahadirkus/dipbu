@@ -12,6 +12,8 @@ global.window = {};
 require(path.join(ROOT, "data", "campaigns.js"));
 require(path.join(ROOT, "data", "products.js"));
 const W = global.window, BRANDS = W.BRANDS, IMG_OK = W.IMG_OK || {};
+// Dipbu Home (ev ürünleri): kadın/erkek ayrımı yoktur; cinsiyeti yazılmayan ev ürünü de alınır (g boş)
+const EVK = new Set((W.PRODUCTS || []).filter(p => p.g === "ev").map(p => p.k));
 const ist = iso => new Date(new Date(iso).getTime() + 3 * 3600e3).toISOString().slice(0, 16);   // İstanbul saati
 
 // Mağazanın varsayılan cinsiyeti (ürün verisinde yazmıyorsa); boşsa ve veride de yoksa ürün alınmaz
@@ -147,7 +149,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
       if (inS.length) sz = inS;
     }
     // seg: ürünün okunduğu mağaza bölümü (KADIN / ERKEK / ÇOCUK); cinsiyet verisi yoksa bölümden anlaşılır
-    const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s); if (!g) { drop.cinsiyet++; return; }
+    const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s) || (EVK.has(r.p) ? [] : null); if (!g) { drop.cinsiyet++; return; }
     const u = /^https?:/.test(r.u) ? r.u : d.origin + r.u; if (urls.has(u)) { drop.tekrar++; return; } urls.add(u);
     const th = THUMB[s] !== undefined ? THUMB[s] : d.thumb;
     const img = thumbed(r.img || "", d.type, th);

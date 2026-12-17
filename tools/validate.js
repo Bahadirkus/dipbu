@@ -26,6 +26,7 @@ if (errors.length) return finish();
 
 const B = W.BRANDS;
 const PRODS = new Set(W.PRODUCTS.map(p => p.k).concat("genel"));
+const EVK = new Set(W.PRODUCTS.filter(p => p.g === "ev").map(p => p.k));   // ev ürününde cinsiyet yok
 const PERKS = new Set(W.PERK_GROUPS.flatMap(g => g.items.map(i => i.k)));
 const KINDS = new Set(["giyim", "ayakkabi", "icgiyim", "tesettur", "taki", "spor", "kozmetik", "ev", "coklu"]);
 const TYPES = new Set(["indirim", "kupon", "kart", "taksit", "sezon"]);
@@ -137,7 +138,7 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
     }
     if (x.img !== undefined && !urlOk(x.img)) err(`${id}: img https ile başlamalı`);
     if (!PRODS.has(x.p) || x.p === "genel") err(`${id}: geçersiz kategori "${x.p}"`);
-    if (!Array.isArray(x.g) || !x.g.length || x.g.some(g => !GENS.has(g))) err(`${id}: geçersiz cinsiyet`);
+    if (!Array.isArray(x.g) || (!x.g.length && !EVK.has(x.p)) || x.g.some(g => !GENS.has(g))) err(`${id}: geçersiz cinsiyet`);
     if (x.bp !== undefined && !(x.bp > 0 && x.bp < x.now && typeof x.bl === "string" && x.bl.trim().length > 0)) err(`${id}: sepet fiyatı (bp) etiket fiyatından düşük olmalı ve teklif adı (bl) yazmalı`);
     if (W.PRODUCT_COLLECT && !W.PRODUCT_COLLECT[x.s]) err(`${id}: mağaza otomatik doğrulanan mağazalar arasında değil`);
     if (x.sz !== undefined && (!Array.isArray(x.sz) || !x.sz.length || x.sz.some(v => typeof v !== "string" || !v || v.length > 12))) err(`${id}: sz (stoktaki bedenler) geçersiz`);

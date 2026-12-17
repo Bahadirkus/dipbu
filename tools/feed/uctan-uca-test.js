@@ -70,6 +70,7 @@ const T2 = [
   ["Dipbu Home: markası anlaşılmayan kırlent markasız (site mağaza adını gösterir), ölçü 45x45 cm", (() => { const a = bul(KT, "tac|evtekstil", /Kırlent/); return !!a && a[7] === "" && JSON.stringify(a[6]) === '["45x45 cm"]'; })()],
   ["Dipbu Home: havlu banyo kategorisinde, indirimi yazılıyor, ölçü 50x90 cm", (() => { const a = bul(KT, "tac|evbanyo", /Havlu/); return !!a && a[1] === 400 && a[2] === 655 && JSON.stringify(a[6]) === '["50x90 cm"]'; })()],
   ["Dipbu Home: ev mağazasındaki giyim ürünü alınmıyor", !Object.keys(KT).some(k => !/^tac\|ev/.test(k)) && Object.keys(KT).length >= 3],
+  ["Dipbu Home: indirimli ev ürünü cinsiyetsiz de dip listesine girer (Taç havlu, g boş)", (pw.DEALS || []).some(x => x.s === "tac" && x.p === "evbanyo" && Array.isArray(x.g) && !x.g.length)],
   ["Dipbu Home: mağazanın kategori yolu okunuyor (Madame Coco çay tabağı → sofra), terlik alınmıyor", !!bul(KM, "madamecoco|evsofra", /Çay Tabağı/) && !Object.values(KM).some(o => o.r.some(a => /Terlik/.test(a[0])))],
   ["Dipbu Home: markası boş feed'de marka adın başından (Kütahya Porselen), ad markasız", (() => { const a = bul(KK, "kutahyaporselen|evsofra", /Yemek Takımı/); return !!a && a[7] === "Kütahya Porselen" && /^Moderna/.test(a[0]); })()],
   ["seçili markalar: Mizalle tesettür kategorisinde (Mizalle yazımıyla), Lumberjack ayakkabıda, butik marka alınmıyor", (() => { const m = bul(KN, "modanisa|tesettur", /Tesettür Elbise/), l = bul(KN, "modanisa|ayakkabi", /Ayakkabı/);
