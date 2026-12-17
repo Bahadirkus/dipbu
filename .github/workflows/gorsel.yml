@@ -13,6 +13,8 @@ on:
         description: "Workers AI modeli"
         required: false
         default: "@cf/black-forest-labs/flux-1-schnell"
+permissions:
+  contents: write
 jobs:
   uret:
     runs-on: ubuntu-latest
@@ -28,7 +30,12 @@ jobs:
           YALNIZ: ${{ inputs.yalniz }}
           MODEL: ${{ inputs.model }}
         run: node tools/gorsel/uret.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kategori-gorselleri
-          path: /tmp/gorsel/
+      # Yapıt (artifact) indirme yolu bazı ortamlarda kapalı: görseller "kategori-gorsel" dalına tek commit olarak yazılır
+      # (her çalıştırmada üzerine yazılır; ana dal şişmez). Önceki çalıştırmadaki görseller korunur, aynı adlı olan yenilenir.
+      - name: Görselleri "kategori-gorsel" dalına yaz
+        run: |
+          mkdir -p /tmp/kg && cd /tmp/kg && git init -q
+          git fetch -q --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" kategori-gorsel && git checkout -q FETCH_HEAD -- . || true
+          cp /tmp/gorsel/*.jpg . && git add -A
+          git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Kategori görselleri $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:kategori-gorsel
