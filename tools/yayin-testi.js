@@ -854,6 +854,34 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("AI senaryo: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
     y.w.close();
   } })();
+  // 5d) Kombin paylaşma: panodan ve kayıtlı kombinden bağlantı; bağlantıyı açan aynı ürünlerle aynı kombini görür
+  await (async () => { if (katVar) {
+    let paylasilan = null;
+    const onceP = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.navigator.share = async o => { paylasilan = o; };
+      w.fetch = async (u) => /asistan/.test(String(u)) ? { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) } : { ok: false, json: async () => ({}) }; };
+    const a = await ac("/ai", onceP);
+    const tik = async (sec, ms) => { const el = a.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); return true; };
+    const ta = a.d.getElementById("aiq"); ta.value = "iş görüşmesi için kombin"; ta.closest("form").dispatchEvent(new a.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(250);
+    await tik('[data-aicev^="cins|kadin"]', 250); await tik('[data-aicev^="butce|0"]', 700); await a.durul();
+    const urunler = [...a.d.querySelectorAll(".pano .ks .pcard")].map(k => k.getAttribute("href"));
+    await tik("[data-kspaylas]", 300);
+    const url = paylasilan && paylasilan.url || "";
+    bak("kombin paylaş: panoda Paylaş, bağlantı ve parça listesi gidiyor", /^https:\/\/dipbu\.app\/ai\?kombin=[A-Za-z0-9_-]+$/.test(url) && /Toplam/.test(paylasilan.text) && urunler.length >= 4, url.slice(0, 60) + " · " + String(paylasilan && paylasilan.text).slice(0, 80));
+    await tik("[data-kskaydet]", 300); paylasilan = null;
+    const f = await ac("/favoriler?s=kombin", w => { const ls = a.w.localStorage.getItem("ir-kombinler"); onceP(w); w.localStorage.setItem("ir-kombinler", ls); });
+    const pb = f.d.querySelector("[data-kmbpaylas]"); if (pb) { pb.dispatchEvent(new f.w.MouseEvent("click", { bubbles: true })); await bekle(300); }
+    bak("kombin paylaş: kayıtlı kombin kartından da paylaşılıyor", !!paylasilan && /ai\?kombin=/.test(paylasilan.url));
+    f.w.close();
+    // Bağlantıyı başka biri açar: aynı parçalar, aynı ürünler; adres /ai'ye döner
+    const b = await ac(url.replace("https://dipbu.app", ""), w => { w.DIPBU_TEST = {}; w.localStorage.clear(); });
+    const urunler2 = [...b.d.querySelectorAll(".pano .ks .pcard")].map(k => k.getAttribute("href"));
+    bak("kombin paylaş: bağlantıyı açan aynı kombini aynı ürünlerle görüyor", urunler2.length === urunler.length && urunler2.every((h, i) => h === urunler[i]) && /paylaşılan kombini/.test(b.d.getElementById("app").textContent) && b.w.location.pathname === "/ai" && !b.w.location.search, urunler2.length + "/" + urunler.length + " · " + b.w.location.search.slice(0, 30));
+    bak("kombin paylaş: JS hatası yok", a.hatalar.length === 0 && b.hatalar.length === 0, a.hatalar.concat(b.hatalar).join(" · "));
+    a.w.close(); b.w.close();
+    const c = await ac("/ai?kombin=bozuk!!", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); });
+    bak("kombin paylaş: bozuk bağlantıda sayfa açılıyor, hata yok", !!c.d.getElementById("aiq") && c.hatalar.length === 0, c.hatalar.join(" · "));
+    c.w.close();
+  } })();
   // 5c) Üyelik: Google/Apple ile giriş, favori ve kombinlerin hesapla eşitlenmesi, çıkış, hesap silme (API sahte)
   await (async () => { if (katVar) {
     // Yapılandırma yoksa giriş bölümü görünmez

@@ -2750,12 +2750,43 @@
     track("ai_kombin_kaydet", { parca: slotlar.length, guncelleme: eski ? 1 : 0 });
     return true;
   }
+  /* Kombin paylaşma: bağlantı kombinin tarifini ve seçili ürünleri taşır (dipbu.app/ai?kombin=…). Açan kişi aynı kombini
+     panoda görür; ürünler güncel fiyat ve stokla yeniden kurulur, satıştan kalkan parçanın yerine benzeri gelir. */
+  const b64uYaz = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const b64uOku = t => { try { return JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return null; } };
+  function kombinPaylas(kb, satirlar) {
+    // satirlar: [{ pc, u, n, b, f }] — paylaşılacak parçalar ve seçili ürünleri
+    const l = satirlar.filter(x => x.pc && PMAP[x.pc.kategori]).slice(0, 8);
+    if (!l.length) { toast("Ürünler yüklenince paylaşabilirsin"); return; }
+    const pay = b64uYaz({ t: String(kb.baslik || kb.t || "Kombin").slice(0, 60), c: kb.cins || "", cc: kb.cc || "", o: kb.ortam || "", k: kb.k || "",
+      s: l.map(x => [x.pc.kategori, String(x.pc.arama || "").slice(0, 60), x.pc.renk || "", x.u || "", x.pc.yok || "", x.pc.m || "", x.pc.sade || 0, x.pc.o === undefined ? null : x.pc.o]) });
+    const top = l.reduce((t, x) => t + (+x.f || 0), 0);
+    const text = (kb.baslik || kb.t || "Kombin") + ":\n" + l.map(x => "• " + (x.n ? (x.b ? x.b + " " : "") + x.n : pSlotAd(x)) + (x.f ? ": " + tlx(x.f) : "")).join("\n") + (top ? "\nToplam " + tlx(Math.round(top)) : "");
+    track("share", { content_type: "kombin", item_id: String(l.length) });
+    share("Dipbu · " + (kb.baslik || kb.t || "kombin"), text, pageUrl("#/ai?kombin=" + pay));
+  }
+  // Paylaşılan bağlantı açılınca kombin panoya kurulur (bir kez; adres /ai'ye döner)
+  function kombinPaylasildi(pay) {
+    const o = b64uOku(pay); if (!o || !Array.isArray(o.s)) { toast("Paylaşılan kombin açılamadı"); return false; }
+    // Parçanın tarifi aynen kurulur (ortam, mevsim, sadelik): açan kişide de aynı ürün listesi çıkar, seçili ürün bulunur
+    const slotlar = o.s.filter(a => Array.isArray(a) && PMAP[a[0]]).slice(0, 8).map(a => {
+      const pc = { kategori: a[0], arama: String(a[1] || "").slice(0, 60), renk: String(a[2] || "").slice(0, 12), ana: true, o: typeof a[7] === "string" && (a[7] === "" || ORTAM_STIL[a[7]]) ? a[7] : ORTAM_STIL[o.o] ? o.o : "" };
+      if (a[4]) pc.yok = String(a[4]).slice(0, 12); if (/^(kis|ilkbahar|yaz|sonbahar)$/.test(a[5] || "")) pc.m = a[5]; if (a[6] === 1 || a[6] === 2) pc.sade = a[6];
+      return { pc, kilit: false, u: /^https:\/\//.test(a[3] || "") ? a[3] : "" }; });
+    if (!slotlar.length) return false;
+    const cins = ["kadin", "erkek", "cocuk"].includes(o.c) ? o.c : "";
+    AI.kb = { baslik: String(o.t || "Paylaşılan kombin").slice(0, 60), cins, cc: cins === "cocuk" && (o.cc === "kiz" || o.cc === "erkek") ? o.cc : "", butce: 0, sec: false, ortam: ORTAM_STIL[o.o] ? o.o : "", k: String(o.k || "").slice(0, 12), slotlar };
+    if (cins) AI.bil.cins = cins;
+    AI.m.push({ r: "a", t: "Sana paylaşılan kombini açtım: " + AI.kb.baslik + ". Beğendiğin parçayı kilitle, diğerlerini değiştir; istersen kaydet.", tur: "kombin" });
+    aiKaydet(); track("kombin_paylasim_acildi", { parca: slotlar.length });
+    return true;
+  }
   function kombinKarti(k) {
     const tarih = new Date(k.at), gun = tarih.toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
     const top = k.slotlar.reduce((t, s) => t + (+s.f || 0), 0);
     return '<article class="kk-kart"><div class="kk-fotolar">' + k.slotlar.slice(0, 4).map(s => '<span>' + (s.img ? '<img src="' + esc(kucukGorsel(s.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>").join("") + "</div>" +
       '<div class="kk-bilgi"><h3>' + esc(k.t) + "</h3><p>" + [k.cins && CINS_AD[k.cins], k.slotlar.length + " parça", top ? "kaydettiğinde " + tl(Math.round(top)) : "", gun].filter(Boolean).map(esc).join(" · ") + "</p>" +
-      '<div class="kk-dug"><button class="btn accent" data-kmbac="' + esc(k.id) + '">Kombini aç</button><button class="btn line" data-kmbsil="' + esc(k.id) + '" aria-label="' + esc(k.t) + ' kombinini sil">Sil</button></div></div></article>';
+      '<div class="kk-dug"><button class="btn accent" data-kmbac="' + esc(k.id) + '">Kombini aç</button><button class="btn line" data-kmbpaylas="' + esc(k.id) + '">' + I.share + "Paylaş</button>" + '<button class="btn line" data-kmbsil="' + esc(k.id) + '" aria-label="' + esc(k.t) + ' kombinini sil">Sil</button></div></div></article>';
   }
   AI.bekliyor = false;
   const aiKaydet = () => save("ir-ai", { m: AI.m.slice(-30).map(m => Object.assign({}, m, { soru: m.soru && !m.cevaplandi ? m.soru : undefined })), bil: AI.bil, ist: AI.ist || "",
@@ -3017,6 +3048,8 @@
       if (bekle) return '<div class="ks">' + ust + ISK_KART + "</div>";
       const l = kombinBul(s.pc, kbCins(kb), src);
       if (!l.length) return '<div class="ks bos">' + ust + '<p class="ks-yok">Bu parçaya uyan ürün şu an yok.</p></div>';
+      // Kayıtlı ya da paylaşılan kombinin ürünü: dosyası sonradan inse de seçili ürün o olur (seçim değişince u silinir)
+      if (s.u && !s.uOk) { const i = l.findIndex(x => { const t2 = katCoz(x); return t2 && t2.u === s.u; }); if (i >= 0) { s.sec = i; s.uOk = 1; } }
       let j = Math.min(s.sec || 0, l.length - 1), t = katCoz(l[j]), d = 0;
       while (t === false && d++ < l.length) { j = (j + 1) % l.length; t = katCoz(l[j]); }
       s.sec = j;
@@ -3035,7 +3068,7 @@
       (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. Pahalı parçayı “Değiştir”le ucuzlatabilirsin.</p>" : "") +
       '<div class="pano-ic">' + kartlar + "</div>" +
       (ekle ? '<div class="ai-ekle"><span>Parça ekle</span>' + ekle + "</div>" : "") +
-      '<div class="pano-dug"><button class="btn line" data-kskaristir>' + I.karistir + 'Karıştır</button><button class="btn line" data-kskaydet>' + I.kaydet + (kb.kid && KOMBINLER.some(k => k.id === kb.kid) ? "Kaydı güncelle" : "Kombini kaydet") + "</button></div>" +
+      '<div class="pano-dug"><button class="btn line" data-kskaristir>' + I.karistir + 'Karıştır</button><button class="btn line" data-kskaydet>' + I.kaydet + (kb.kid && KOMBINLER.some(k => k.id === kb.kid) ? "Kaydı güncelle" : "Kombini kaydet") + '</button><button class="btn line" data-kspaylas aria-label="Kombini paylaş">' + I.share + "Paylaş</button></div>" +
       '<p class="note">Kilitlediğin parça karıştırınca ve kombini değiştirince kalır. Fiyat ve stok mağazanın ürün listesinden; geçerli olan mağazanın kendi sayfasıdır.</p></section>';
   }
   // AI'ın tek ürün aramasında sonuçlar: Dipbu aramasının kendisi (hiç boş kalmaz), ilk 12 ürün
@@ -3931,7 +3964,8 @@
       case "kuponlar": r = scrCoupons(); break;
       case "dipbu": r = params.p ? scrItem(params.p, params) : scrFinds(params); if (r.title) title = r.title; break;
       case "kombin": r = scrKombin(); title = "Fotoğraftan kombin"; break;
-      case "ai": r = scrAI(); title = "Dipbu AI: kombin kur, ürün sor"; break;
+      case "ai": if (params.kombin) { kombinPaylasildi(params.kombin); history.replaceState(null, "", urlOf("#/ai")); stack[stack.length - 1] = "#/ai"; current = "#/ai"; }
+        r = scrAI(); title = "Dipbu AI: kombin kur, ürün sor"; break;
       case "ev": r = scrEv(params); title = "Dipbu Home: nevresim, havlu, sofra ve dekorasyonda indirimler"; break;
       case "sepet": r = scrCart(); break;
       case "taktikler": r = scrTactics(); break;
@@ -4094,7 +4128,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur]";
+  const SEL = "[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -4122,6 +4156,13 @@
       else if (d.kskaydet !== undefined) { kombinKaydet(kb); }
       aiKaydet(); soft(); return;
     }
+    if (d.kspaylas !== undefined && AI.kb) {
+      const kb = AI.kb, rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
+      kombinPaylas(kb, kb.slotlar.map(sl => { const l = kombinBul(sl.pc, kbCins(kb), src), x = l[Math.min(sl.sec || 0, Math.max(0, l.length - 1))], tt = x && katCoz(x);
+        return tt ? { pc: sl.pc, u: tt.u, n: tt.n, b: tt.b, f: tt.eff } : { pc: sl.pc, u: sl.u || "" }; }));
+      return;
+    }
+    if (d.kmbpaylas) { const k = KOMBINLER.find(x => x.id === d.kmbpaylas); if (k) kombinPaylas(k, k.slotlar.map(sl => ({ pc: sl.pc, u: sl.u, n: sl.n, b: sl.b, f: sl.f }))); return; }
     if (d.kmbac) {
       const k = KOMBINLER.find(x => x.id === d.kmbac); if (!k) return;
       AI.kb = { baslik: k.t, cins: k.cins, cc: k.cc || "", butce: k.butce || 0, sec: false, kid: k.id, ortam: k.ortam || (k.slotlar[0] && k.slotlar[0].pc.o) || "", k: k.k || "", slotlar: k.slotlar.map(s => ({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" })) };
