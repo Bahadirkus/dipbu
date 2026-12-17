@@ -1,0 +1,14 @@
+# Dipbu API (fotoğraftan kombin bulma). Yayın: .github/workflows/api.yml
+name = "dipbu-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+# Kötüye kullanım sınırı: aynı adresten dakikada 8 fotoğraf
+[[ratelimits]]
+name = "RL"
+namespace_id = "1001"
+simple = { limit = 8, period = 60 }

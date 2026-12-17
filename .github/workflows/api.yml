@@ -1,0 +1,56 @@
+name: API yayını (Cloudflare Worker)
+# Fotoğraftan kombin bulma servisi: api/ klasörü değişince ya da elle çalıştırılınca Cloudflare'e yüklenir.
+# Anahtarlar GitHub gizli değişkenlerinden okunur (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID), log'a yazılmaz.
+on:
+  push:
+    branches: [main]
+    paths: ["api/**", ".github/workflows/api.yml"]
+  workflow_dispatch:
+    inputs:
+      deneme_resmi:
+        description: "Deneme için bir fotoğraf adresi (https); boşsa yalnızca sağlık kontrolü"
+        required: false
+        default: ""
+concurrency: { group: api, cancel-in-progress: false }
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: workers.dev alt alan adı (yoksa kaydedilir)
+        id: alt
+        run: |
+          A="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$A" | jq -r '.result.subdomain // empty')
+          if [ -z "$SUB" ]; then
+            for s in dipbu dipbuapp dipbu-app dipbuapi; do
+              R=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" -d "{\"subdomain\":\"$s\"}" "$A")
+              if echo "$R" | jq -e '.success' > /dev/null; then SUB=$s; break; fi
+              echo "$s alınamadı: $(echo "$R" | jq -c '.errors')"
+            done
+          fi
+          echo "alt alan: $SUB"
+          echo "sub=$SUB" >> "$GITHUB_OUTPUT"
+      - name: Worker'ı yükle
+        working-directory: api
+        run: npx --yes wrangler@4 deploy
+      - name: Sağlık ve deneme
+        env:
+          SUB: ${{ steps.alt.outputs.sub }}
+          RESIM: ${{ inputs.deneme_resmi }}
+        run: |
+          U="https://dipbu-api.$SUB.workers.dev"
+          echo "adres: $U"
+          sleep 8
+          curl -s "$U/saglik"; echo
+          if [ -n "$RESIM" ]; then
+            curl -sL "$RESIM" -o /tmp/r.jpg && ls -la /tmp/r.jpg
+            node -e 'const fs=require("fs");const b=fs.readFileSync("/tmp/r.jpg");fs.writeFileSync("/tmp/g.json",JSON.stringify({resim:"data:image/jpeg;base64,"+b.toString("base64")}))'
+            time curl -s -X POST -H "Origin: https://dipbu.app" -H "Content-Type: application/json" --data-binary @/tmp/g.json "$U/kombin"; echo
+          fi
