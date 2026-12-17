@@ -1320,3 +1320,39 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .kmb-res{width:fit-content;max-width:100%}
 .kmb-res .kmb-foto{width:auto;max-width:100%;max-height:min(52vh,520px);object-fit:fill}
 .btn.block.kmb-kur{width:auto}
+/* Kombin kartında önerilen parça: mankenin boydan fotoğrafında hangi parçanın önerildiği yazar */
+.ks-ne{position:absolute;left:8px;bottom:8px;z-index:2;max-width:calc(100% - 64px);padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.12);pointer-events:none}
+.pimg.gal .ks-ne{bottom:20px}
+/* ===== Kategori karoları (Kategoriler sekmesi): büyük fotoğraf, aralıklı büyük harf başlık, çerçeveli ok ===== */
+.kt-bas{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 16px 12px}
+.kt-bas h2{margin:0;font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:-.01em}
+.kt-bas.ust{margin-top:12px}
+.kt-hep{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14.5px;font-weight:700;color:var(--ink)}
+.kt-hep small{display:block;margin-left:8px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.kt-hep svg{width:16px;height:16px;flex:none}
+.kt-bas.ust .kt-hep{width:100%;justify-content:space-between;padding:0 2px;border-bottom:1px solid var(--line)}
+.kt-bas.ust .kt-hep small{flex:1}
+.kt-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:154px;grid-auto-flow:dense;gap:8px;margin:0 16px 8px}
+.kt{position:relative;display:block;overflow:hidden;border-radius:14px;background:#ece5da;isolation:isolate}
+.kt.uzun{grid-row:span 2}
+.kt.sag{grid-column:2}
+.kt.sol{grid-column:1}
+.kt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 62%;z-index:-1}
+.kt.uzun img{object-position:58% 55%}
+.kt-ust{position:absolute;left:14px;top:14px;right:12px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.kt-ad{font-size:12.5px;font-weight:700;letter-spacing:.13em;line-height:1.35;text-transform:uppercase;color:var(--ink)}
+.kt-ok{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--ink);border-radius:50%;color:var(--ink);transition:background .15s,color .15s}
+.kt-ok svg{width:16px;height:16px}
+.kt:active .kt-ok{background:var(--ink);color:#fff}
+@media (hover:hover){.kt:hover .kt-ok{background:var(--ink);color:#fff}}
+.kt-bolum{margin-top:18px}
+@media (min-width:720px){
+  .kt-izgara{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:190px;gap:10px}
+  .kt.sag,.kt.sol{grid-column:auto}
+  .kt:nth-child(5n+4){grid-column:span 2}
+  .kt-ust{left:18px;top:18px;gap:12px}
+  .kt-ad{font-size:13.5px}
+  .kt-ok{width:36px;height:36px}
+}
+/* Kategori balonu: kategori görselinde ürün sağ alt üçte birde durur; daire ona odaklanır */
+.kb i.kg img{object-position:50% 50%}   /* küçük görsel zaten ürüne odaklı kırpıldı (tools/gorsel) */

@@ -61,39 +61,7 @@ const THUMB = { converse: "_size640x800", pierre: "_size378_quality70", gap: "_s
 const num = v => Math.round(+v * 100) / 100;
 
 /* ---- Detay bilgisi (data/detay/<mağaza>.js): yalnızca mağazanın ürün verisinde olan fotoğraf, açıklama, kumaş, üretim yeri ve stok adedi ---- */
-const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "-", hellip: "…",
-  ccedil: "ç", Ccedil: "Ç", ouml: "ö", Ouml: "Ö", uuml: "ü", Uuml: "Ü", deg: "°", reg: "", trade: "", eacute: "é" };
-const unEnt = t => t.replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-zA-Z]+);/g, (m, n) => ENT[n] !== undefined ? ENT[n] : " ");
-// HTML'den düz metin parçaları (paragraf ve madde başına bir parça)
-const segs = h => unEnt(String(h || "").replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<\/(p|li|div|h\d|ul|ol|tr)>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, " ")).split("\n").map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
-const DESC_MAX = 320;
-// Açıklama: mağazanın metninden kısa bir alıntı (tamamı mağazanın sayfasındadır). Ürün adını yineleyen ilk satır atlanır.
-/* Mağaza açıklamasının başındaki kendi başlığı ("Ürün Açıklaması", "Product Description") atılır:
-   sayfada zaten "Ürün açıklaması" başlığı var, iki kez yazılması baştan savma görünüyor.
-   Büyük harfte I → i olduğu için ı ve i birlikte aranır. */
-const BASLIK = /^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*$|^\s*product\s*description\s*[:•\-–]?\s*$/i;
-function descOf(h, name) {
-  const nn = String(name).toLocaleLowerCase("tr").trim();
-  const parts = segs(h).filter(x => !BASLIK.test(x))
-    .map(x => x.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*/i, ""))
-    .filter((x, i) => { const l = x.toLocaleLowerCase("tr"); return x.length > 3 && !(i === 0 && l.length > 5 && (l === nn || nn.includes(l) || l.includes(nn)) && l.length < nn.length + 12); });
-  let t = parts.join(" ");
-  if (t.length < 40 || /https?:|www\./i.test(t)) return "";
-  if (t.length > DESC_MAX) {
-    const cut = t.slice(0, DESC_MAX), i = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "));
-    t = i > 120 ? cut.slice(0, i + 1) : cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "") + "…";
-  }
-  return t;
-}
-// Kumaş / materyal: alan HTML ise yalnızca yüzde içeren maddeler alınır (bakım ve kalıp notları değil)
-function fabOf(h) {
-  const html = /<[a-z]/i.test(String(h)), parts = segs(h);
-  let t = (html ? parts.filter(x => /%\s?\d/.test(x)) : parts).join(" ");
-  t = t.replace(/(\d)(?=[A-ZÇĞİÖŞÜ][a-zçğıöşü])/g, "$1 · ").replace(/\s+/g, " ").trim();
-  // Üretim sistemi notu gibi görünen (gramaj, işlem kodu) ya da %0 içeren değerler gösterilmez
-  if (t.length < 3 || t.length > 220 || /https?:|www\./i.test(t) || /^(na|n\/a|-|yok|diğer|diger|0)$/i.test(t) || /g\/m²|\(FUN\/|finishing|piece dyed|parça boyalı/i.test(t) || /(^|[^\d.,])(%\s?0|0\s?%)(?![\d.,])/.test(t) || /\d,\s?%\s?\d/.test(t)) return "";
-  return t;
-}
+const { unEnt, segs, descOf, fabOf } = require("./aciklama");   // açıklama alıntısı ve kumaş (katalogla ortak)
 const CC = { TR: "Türkiye", CN: "Çin", VN: "Vietnam", BD: "Bangladeş", IN: "Hindistan", ID: "Endonezya", KH: "Kamboçya", PK: "Pakistan", EG: "Mısır", IT: "İtalya", PT: "Portekiz", MA: "Fas", TN: "Tunus", LK: "Sri Lanka", MM: "Myanmar", TH: "Tayland", PH: "Filipinler", ES: "İspanya", BG: "Bulgaristan", RO: "Romanya", UZ: "Özbekistan", JO: "Ürdün", GT: "Guatemala", MX: "Meksika", BR: "Brezilya", TW: "Tayvan", KR: "Güney Kore", JP: "Japonya", DE: "Almanya", FR: "Fransa", GB: "Birleşik Krallık", US: "ABD", MY: "Malezya", NL: "Hollanda", AL: "Arnavutluk", GE: "Gürcistan", SV: "El Salvador", HN: "Honduras", NI: "Nikaragua", PE: "Peru", ET: "Etiyopya", MD: "Moldova", RS: "Sırbistan", MK: "Kuzey Makedonya", UA: "Ukrayna", PL: "Polonya", LA: "Laos" };
 // Ülke adları mağazada farklı yazımlarla gelir (BÜYÜK HARF, İngilizce, Türkçe karaktersiz). Yalnızca bilinen adlar, doğru yazımıyla gösterilir; bilinmeyen gösterilmez.
 const foldTR = t => String(t).replace(/[çÇ]/g, "C").replace(/[ğĞ]/g, "G").replace(/[ıİiI]/g, "I").replace(/[öÖ]/g, "O").replace(/[şŞ]/g, "S").replace(/[üÜ]/g, "U").toUpperCase().replace(/[^A-Z]+/g, " ").trim();

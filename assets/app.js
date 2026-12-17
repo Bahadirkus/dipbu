@@ -335,6 +335,7 @@
     bell: sv('<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'),
     cal: sv('<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/>'),
     chev: sv('<path d="m9 18 6-6-6-6"/>', "chev"),
+    ok: sv('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'),
     ext: sv('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
     x: sv('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
     check: sv('<path d="M20 6 9 17l-5-5"/>'),
@@ -925,14 +926,9 @@
   /* Galeri parmakla sürüklenir. Tarayıcının kendi yan kaydırmasına güvenilmiyor: iPhone uygulamasındaki
      görünümde (WKWebView) bağlantı içindeki yan kaydırıcı parmağa yanıt vermiyordu. Yatay hareket
      anlaşıldığı anda kaydırma elle yapılır, dikey hareketse sayfaya bırakılır. */
+  /* Mobil tarayıcıda da aynı yol: iPhone'daki bütün tarayıcılar (Safari, Chrome) WebKit'tir ve bağlantı içindeki yan
+     kaydırıcı orada da parmağa yanıt vermiyordu (17 Aralık 2026 bildirimi). Fare kullanan cihazda dokunuş olayı gelmez. */
   function galeriDokunus(gal, a) {
-    if (!NATIVE) {                              // web: tarayıcının kendi yan kaydırması kullanılır (hızlı yol bozulmasın)
-      let bx = 0, bk = false;
-      gal.addEventListener("touchstart", e => { bx = e.touches[0].clientX; bk = false; }, { passive: true });
-      gal.addEventListener("touchmove", e => { if (Math.abs(e.touches[0].clientX - bx) > 8) bk = true; }, { passive: true });
-      if (a) a.addEventListener("click", e => { if (bk) { e.preventDefault(); e.stopPropagation(); bk = false; } }, true);
-      return;
-    }
     let x0 = 0, y0 = 0, s0 = 0, yon = 0, kaydi = false;   // yon: 0 belirsiz, 1 yatay, 2 dikey
     let sx = 0, st = 0, hiz = 0;                         // son hareketin hızı (px/ms)
     /* cok: bu dokunuşa ikinci parmak karıştı (yakınlaştırma). Bütün parmaklar kalkana kadar sürükleme sayılmaz;
@@ -1801,6 +1797,19 @@
     el.onerror = () => { DSTATE[s] = "bad"; };
     document.body.appendChild(el);
   }
+  /* Ek bilgi: kataloğun her ürünü için mağaza açıklamasından alıntı, kumaş bileşimi ve diğer fotoğraflar
+     (data/katalog/ek-<mağaza>-<parça>.js, yalnızca ürün sayfası açılınca iner). Parça, ürün adresinin özetiyle bulunur
+     (tools/build-catalog.js ile aynı hesap). Dosya yoksa ya da ürün içinde değilse hiçbir şey gösterilmez. */
+  function ekBul(x) {
+    const N = (katIndex().ek || {})[x.s]; if (!N || !x.u) return null;
+    let h = 0; for (let i = 0; i < x.u.length; i++) h = (Math.imul(h, 31) + x.u.charCodeAt(i)) >>> 0;
+    const ad = "ek-" + x.s + "-" + (h % N), R = (window.KATEK || {})[x.s + "|" + (h % N)];
+    if (!R) { if (KS[ad] !== "bad") katLoad(ad); return null; }
+    if (x.u.indexOf(R.ub) !== 0) return null;
+    const e = R.m[x.u.slice(R.ub.length)]; if (!e) return null;
+    const ims = IMG_OK[x.s] && x.img ? [x.img].concat((e[2] || []).map(v => /^https?:/.test(v) ? v : R.ib + v)) : [];
+    return { d: e[0] || "", f: e[1] || "", im: ims.length > 1 ? ims : null };
+  }
   /* Renk seçimi: aynı modelin diğer renkleri (data/katalog/renk-<mağaza>.js, yalnızca ürün sayfasında iner).
      Her renk mağazada ayrı üründür: kendi adresi, fiyatı, bedenleri ve fiyat geçmişi vardır; seçince o ürünün
      sayfası açılır. Dosya gelmediyse ya da bozuksa bölüm hiç çizilmez (tahmin yok). */
@@ -1859,6 +1868,8 @@
     const D = Object.assign({}, detailOf(x) || {}), st = D.st || {};
     // Katalog ürününün (dip listesinde olmayan) diğer fotoğrafları renk dosyasından gelir
     if (!D.im && IMG_OK[x.s]) { const rv = renkVaryant(x), bu = rv && rv.find(e => e.u === x.u); if (bu && bu.ims.length > 1) D.im = bu.ims; }
+    // Açıklama, kumaş ve fotoğraflar kataloğun ek dosyasından (dip listesindeki ürünün kendi detayı yoksa)
+    if (!D.d || !D.f || !D.im) { const E = ekBul(x); if (E) { if (!D.d && E.d) D.d = E.d; if (!D.f && E.f) D.f = E.f; if (!D.im && E.im) D.im = E.im; } }
     const b = BRANDS[x.s], sizes = x.sz && x.sz.length ? sortSizes(x.sz) : [];
     /* Kullanıcının kendi bedeni stoktaysa önceden seçili gelir: kartta "L" yazarken sepete M eklenmesi
        karışıklığının kaynağı, seçimin boş başlayıp listedeki ilk bedene dokunulmasıydı. */
@@ -2506,15 +2517,52 @@
     outdoor: /\b(outdoor|trekking)/, sneaker: /\b(sneaker|spor ayakkabi|kosu|yuruyus|basketbol|tenis)/,
     saat: /\bsaat/, kolye: /\bkolye/, kupe: /\bkupe/, bileklik: /\b(bileklik|bilezik)/, yuzuk: /\byuzuk/ };
   const ALT_ISTENMEZ = { pantolon: ["sort", "tayt"], ayakkabi: ["krampon", "terlik"] };
+  // Şık parça istenince (klasik, kumaş, topuklu…) spor türler de dışarıda: mezuniyette sneaker, kumaş pantolonda jean gelmesin
+  const ALT_SIK = { pantolon: ["sort", "tayt", "jean", "esofman", "kargo"], ayakkabi: ["krampon", "terlik", "sneaker", "outdoor"] };
+  const SIK_RE = /\b(klasik|kumas|oxford|loafer|topuklu|stiletto|abiye|smokin|resmi|kundura)/;
+  /* Çanta türü adından okunur (dizinde çanta alt türü yok). İstenen tür yazılmışsa o tür; yazılmamışsa kombine uymayan
+     türler (sırt, bel, valiz, spor, evrak çantası, cüzdan) dışarıda. Okul ve evcil hayvan ürünleri hiç girmez. */
+  const CANTA_TUR = [["el", /\b(el cantasi|clutch|portfoy|abiye|baget|tote|shopper|kol cantasi)/], ["omuz", /\b(omuz|capraz|postaci|crossbody|messenger)/],
+    ["sirt", /\b(sirt cantasi|backpack)/], ["bel", /\b(bel cantasi|gogus cantasi|bum bag|waist)/], ["valiz", /\b(valiz|bavul|kabin boy|trolley)/],
+    ["spor", /\b(spor cantasi|gym|duffel|duffle|seyahat cantasi)/], ["evrak", /\b(laptop|evrak|notebook)/], ["cuzdan", /\b(cuzdan|kartlik|wallet)/]];
+  const CANTA_AD = { el: "El çantası", omuz: "Omuz çantası", sirt: "Sırt çantası", bel: "Bel çantası", valiz: "Valiz", spor: "Spor çantası", evrak: "Evrak çantası", cuzdan: "Cüzdan" };
+  const COCUK_URUN = /\b(kalem cantasi|kalem kutusu|beslenme|kedi|kopek|evcil|okul|lol surprise|paw patrol|cocuk|kids|junior|bebek)/;
+  const cantaTuru = x => { const a = qAd(x); for (const [k, re] of CANTA_TUR) if (re.test(a)) return k; return ""; };
+  /* Kartın fotoğrafında hangi parçanın önerildiği: mankenin boydan fotoğrafında ceket mi pantolon mu anlaşılmıyordu.
+     Ürünün kendi türünden okunur (alt tür, çanta türü); bilinmiyorsa kategorinin tekil adı. */
+  const KAT_TEKIL = { mont: "Mont", ceket: "Ceket", takim: "Takım elbise", triko: "Triko", sweat: "Sweatshirt", gomlek: "Gömlek", tisort: "Tişört",
+    bluz: "Bluz", elbise: "Elbise", pantolon: "Pantolon", spor: "Eşofman", icgiyim: "İç giyim", pijama: "Pijama", corap: "Çorap", ayakkabi: "Ayakkabı",
+    bot: "Bot", canta: "Çanta", aksesuar: "Aksesuar", taki: "Takı", kozmetik: "Kozmetik", tesettur: "Tesettür" };
+  function parcaEtiketi(pc, row) {
+    const kat = pc.kategori, AL = ((window.KATSUZ || {}).t || {})[kat] || [];
+    if (row && row.at && AL[row.at - 1]) return AL[row.at - 1][1].split(" & ")[0];
+    if (kat === "canta") return CANTA_AD[row ? cantaTuru(row) : ""] || "Çanta";
+    if (kat === "aksesuar") {   // kemer, şapka, atkı, güneş gözlüğü: tarifin renksiz hâli
+      const w = String(pc.arama || "").split(/\s+/).filter(x => qRenkIdx(norm(x)) < 0).join(" ");
+      if (w && w.length <= 18) return w.charAt(0).toLocaleUpperCase("tr-TR") + w.slice(1);
+    }
+    return KAT_TEKIL[kat] || (PMAP[kat] || {}).name || "";
+  }
+  // Kart HTML'inde fotoğraf kutusunun içine (rozetlerin yanına) etiket ekler
+  const kartEtiketli = (html, et) => et ? html.replace(/(<span class="pimg[^"]*">)/, '$1<span class="ks-ne">' + esc(et) + "</span>") : html;
   const KADAY = new Map();
   function kombinBul(pc, cins, rows) {
     const key = [pc.kategori, pc.arama, pc.renk, pc.yok || "", cins, rows.length, SUZ_T, rows === SUZ ? 1 : 0].join("|"), h = KADAY.get(key); if (h) return h;
     const kat = pc.kategori; let l = rows.filter(x => x.p === kat);
     if (cins === "kadin" || cins === "erkek" || cins === "cocuk") { const g = l.filter(x => kimeUyar(x, cins)); if (g.length) l = g; }
     const t = norm(pc.arama || ""), AL = ((window.KATSUZ || {}).t || {})[kat] || [];
+    // Yetişkin kombinine çocuk ürünü (okul çantası, kalem çantası…) girmez; çocuk kombininde de kedi-köpek çantası girmez
+    if (cins !== "cocuk") { const a = l.filter(x => !COCUK_URUN.test(qAd(x))); if (a.length) l = a; }
+    else { const a = l.filter(x => !/\b(kedi|kopek|evcil)/.test(qAd(x))); if (a.length) l = a; }
     const istenen = AL.findIndex(e => ALT_RE[e[0]] && ALT_RE[e[0]].test(t)) + 1;
     if (istenen) { const a = l.filter(x => x.at === istenen); if (a.length >= 4) l = a; }
-    else { const yasak = (ALT_ISTENMEZ[kat] || []).map(k => AL.findIndex(e => e[0] === k) + 1).filter(Boolean); if (yasak.length) { const a = l.filter(x => !yasak.includes(x.at)); if (a.length) l = a; } }
+    else { const yasak = ((SIK_RE.test(t) ? ALT_SIK : ALT_ISTENMEZ)[kat] || []).map(k => AL.findIndex(e => e[0] === k) + 1).filter(Boolean); if (yasak.length) { const a = l.filter(x => !yasak.includes(x.at)); if (a.length) l = a; } }
+    if (kat === "canta") {
+      const ist = CANTA_TUR.find(([k, re]) => re.test(t)) || (/\b(el|abiye|clutch)\b/.test(t) ? CANTA_TUR[0] : null);
+      const a = ist ? l.filter(x => cantaTuru(x) === ist[0]) : [];
+      if (a.length >= 3) l = a;
+      else { const b = l.filter(x => !/^(sirt|bel|valiz|spor|evrak|cuzdan)$/.test(cantaTuru(x))); if (b.length) l = b; }
+    }
     const G = qGrupKur(qTokens(qParse(pc.arama || ""))).gs.filter(g => g.renk < 0);
     const bas = !istenen && G.length ? G[G.length - 1] : null;
     if (bas) { const a = l.filter(x => bas.metin(qAd(x))); if (a.length >= 4) l = a; }
@@ -2566,7 +2614,7 @@
     const isaret = P.map((pc, i) => '<button class="kmb-no" style="left:' + yer[i][0] + "%;top:" + yer[i][1] + '%" data-kmbgit="' + i + '" aria-label="' + (i + 1) + ". parça: " + esc(pc.arama) + '">' + (i + 1) + "</button>").join("");
     const bolum = P.map((pc, i) => {
       const l = yuk ? [] : kombinBul(pc, cins, kaynak), bas = String(pc.arama || PMAP[pc.kategori].name);
-      const kartlar = yuk ? ISK_KART.repeat(4) : l.slice(0, 12).map(x => { const t = katCoz(x); return t ? findCard(t) : t === null ? ISK_KART : ""; }).join("");
+      const kartlar = yuk ? ISK_KART.repeat(4) : l.slice(0, 12).map(x => { const t = katCoz(x); return t ? kartEtiketli(findCard(t), parcaEtiketi(pc, x)) : t === null ? ISK_KART : ""; }).join("");
       return '<section class="section kmb-p" id="kmbp-' + i + '"><div class="kmb-ph"><i>' + (i + 1) + "</i><h2>" + esc(bas.charAt(0).toLocaleUpperCase("tr-TR") + bas.slice(1)) + "</h2>" +
         (yuk ? "" : "<small>" + (l.length >= 40 ? "40+" : l.length) + " ürün</small>") + '<a class="sec-link" href="#/?q=' + encodeURIComponent(bas) + cinsQ + '">Hepsini gör</a></div>' +
         (kartlar ? '<div class="rail">' + kartlar + "</div>" : '<p class="kmb-not">Bu parçaya benzeyen ürün şu an yok.</p>') + "</section>";
@@ -2739,7 +2787,7 @@
       s.sec = j;
       if (!t) { eksik++; return '<div class="ks">' + ust + ISK_KART + "</div>"; }
       s.u = t.u; top += t.eff; n++; mags.add(t.s);
-      return '<div class="ks' + (s.kilit ? " kilit" : "") + '">' + ust + findCard(t) +
+      return '<div class="ks' + (s.kilit ? " kilit" : "") + '">' + ust + kartEtiketli(findCard(t), parcaEtiketi(s.pc, l[j])) +
         '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + (j + 1) + " / " + l.length + '</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>';
     }).join("");
     const var_ = new Set(kb.slotlar.map(s => s.pc.kategori + "|" + norm(s.pc.arama)));
@@ -2842,7 +2890,7 @@
     Object.values(KI.m || {}).forEach(o => Object.keys(o).forEach(k => { if (EVK.has(k)) say[k] = (say[k] || 0) + o[k]; }));
     const keys = [...EVK].filter(k => say[k] > 0); if (!keys.length) return "";
     const foto = u => u ? '<img src="' + esc(kucukGorsel(u)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
-    return '<div class="kbub" aria-label="Dipbu Home kategorileri">' + keys.map(k => '<a class="kb" href="#/urun/' + k + '"><i>' + foto((KI.ki || {})[k]) + "</i><span>" + esc(PMAP[k].name) + "</span></a>").join("") + "</div>";
+    return '<div class="kbub" aria-label="Dipbu Home kategorileri">' + keys.map(k => { const g = katGorsel(k, 1); return '<a class="kb" href="#/urun/' + k + '"><i' + (g ? ' class="kg"' : "") + ">" + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async">' : foto((KI.ki || {})[k])) + "</i><span>" + esc(PMAP[k].name) + "</span></a>"; }).join("") + "</div>";
   }
   /* Kategori kısa yolları (yalnızca ana sayfa akışında): yuvarlak fotoğraflı, yana kayan sıra. Fotoğraf o kategorinin
      Dipbu'daki en iyi indiriminden; dokununca kategorinin bütün ürünleri açılır. İlk sırada "Sırayla keşfet". */
@@ -2854,7 +2902,8 @@
     const dk = deckList(), foto = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     return '<div class="kbub" aria-label="Kategoriler">' +
       (dk.length ? '<a class="kb kdk" href="#/kaydir"><i>' + foto((dk.find(x => x.img) || {}).img) + '<em aria-hidden="true">' + I.heart + "</em></i><span>Sırayla keşfet</span></a>" : "") +
-      keys.map(k => '<a class="kb" href="#/urun/' + k + '"><i>' + foto(img[k]) + "</i><span>" + esc(PMAP[k].name) + "</span></a>").join("") + "</div>";
+      keys.map(k => { const g = katGorsel(k, 1);   // kategori görseli (ürün fotoğrafı değil); yoksa ürün fotoğrafı
+        return '<a class="kb" href="#/urun/' + k + '"><i' + (g ? ' class="kg"' : "") + ">" + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async">' : foto(img[k])) + "</i><span>" + esc(PMAP[k].name) + "</span></a>"; }).join("") + "</div>";
   }
 
   /* ===== Sırayla keşfet: ürünler önerilen sırada tek tek gelir. Sağa: favori, sola: geç, aşağı: sepet. Bakılan ürün yeniden gelmez. ===== */
@@ -2960,6 +3009,19 @@
      Kimin için sekmeleri ve kategori satırları (fotoğraf, ad). Satıra dokununca kategorinin bütün ürünleri açılır;
      orada Tür (Sneaker, Topuklu…), Beden, Marka… ile daraltılır. Sayı yazılmaz: kategorinin sayısı açılan listede kesin yazar. */
   const kimSekmeGlobal = () => '<nav class="ltabs" aria-label="Kimin için">' + WHO.map(w => '<button class="lt' + (gender === w[0] ? " on" : "") + '" data-set-gender="' + w[0] + '" aria-pressed="' + (gender === w[0]) + '">' + w[1] + "</button>").join("") + "</nav>";
+  /* Kategori karoları: her kategorinin kendi fotoğrafı (assets/kat/, aynı ışık ve zemin dilinde, yazısız ve logosuz;
+     ürün fotoğrafı değil). Mobilde iki sütunlu dönüşümlü düzen (uzun karo bir solda bir sağda), geniş ekranda dört sütun. */
+  const KAT_GORSEL = new Set(["mont", "triko", "sweat", "tisort", "gomlek", "bluz", "pantolon", "elbise", "ceket", "takim", "tesettur", "ayakkabi", "bot", "canta", "icgiyim", "corap", "pijama", "spor", "malzeme", "taki", "aksesuar", "kozmetik", "evyatak", "evbanyo", "evsofra", "evmutfak", "evtekstil", "evdekor"]);
+  const katGorsel = (k, kucuk) => KAT_GORSEL.has(k) ? "/assets/kat/" + (kucuk ? "k/" : "") + k + ".webp?v=1" : "";
+  // Görselde ürünün durduğu yer: dar ya da uzun karoda kırpılırken ürün ortada kalsın (tools/gorsel ile aynı noktalar)
+  const KAT_ODAK = {mont:"30% 52%",triko:"57% 58%",sweat:"60% 55%",tisort:"54% 48%",gomlek:"52% 45%",bluz:"55% 45%",pantolon:"68% 42%",elbise:"41% 47%",ceket:"50% 47%",takim:"56% 50%",tesettur:"62% 52%",ayakkabi:"62% 58%",bot:"55% 55%",canta:"68% 50%",icgiyim:"62% 48%",corap:"55% 62%",pijama:"58% 58%",spor:"55% 60%",malzeme:"62% 58%",taki:"50% 57%",aksesuar:"47% 52%",kozmetik:"47% 60%",evyatak:"58% 55%",evbanyo:"58% 60%",evsofra:"62% 62%",evmutfak:"62% 60%",evtekstil:"62% 58%",evdekor:"64% 58%"};
+  function katKarolar(keys) {
+    return '<div class="kt-izgara">' + keys.map((k, i) => {
+      const c = i % 6, sinif = c === 0 ? " uzun" : c === 3 ? " uzun sag" : c === 4 || c === 5 ? " sol" : "", g = katGorsel(k);
+      return '<a class="kt' + sinif + '" href="#/urun/' + k + '">' + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async"' + (KAT_ODAK[k] ? ' style="object-position:' + KAT_ODAK[k] + '"' : "") + ">" : "") +
+        '<span class="kt-ust"><span class="kt-ad">' + esc(PMAP[k].name) + '</span><span class="kt-ok" aria-hidden="true">' + I.ok + "</span></span></a>";
+    }).join("") + "</div>";
+  }
   function scrCategories() {
     const say = {}, img = {};
     findsRaw().forEach(x => { if (!kimeUyar(x, gender)) return; say[x.p] = (say[x.p] || 0) + 1; if (!img[x.p] && x.img) img[x.p] = x.img; });
@@ -2969,13 +3031,9 @@
     const foto = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     // Dipbu Home: ev kategorileri ayrı bölümde (cinsiyetten bağımsız)
     const KI = katIndex().ki || {}, evKeys = [...EVK].filter(k => kat[k] > 0);
-    const evBolum = evKeys.length ? '<section class="section">' + secHead("Dipbu Home", "Ev ürünlerinde indirimler", "#/ev", "Tümü") + '<div class="klist">' +
-      '<a class="krow" href="#/ev"><i class="kall">' + I.grid + '</i><span class="kr-ad">Bütün ev ürünleri<small>Nevresim, havlu, sofra, dekorasyon</small></span>' + I.chev + "</a>" +
-      evKeys.map(k => '<a class="krow" href="#/urun/' + k + '"><i>' + foto(img[k] || (KI[k] ? kucukGorsel(KI[k]) : "")) + '</i><span class="kr-ad">' + esc(PMAP[k].name) + "</span>" + I.chev + "</a>").join("") + "</div></section>" : "";
+    const evBolum = evKeys.length ? '<section class="section kt-bolum"><div class="kt-bas"><h2>Dipbu Home</h2><a class="kt-hep" href="#/ev">Bütün ev ürünleri' + I.chev + "</a></div>" + katKarolar(evKeys) + "</section>" : "";
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("kat") + kimSekmeGlobal() +
-      (keys.length ? '<div class="klist">' +
-          '<a class="krow" href="#/"><i class="kall">' + I.grid + '</i><span class="kr-ad">Bütün ürünler<small>Dipbu\'nun ölçtüğü indirimler önce</small></span>' + I.chev + "</a>" +
-          keys.map(k => '<a class="krow" href="#/urun/' + k + '"><i>' + foto(img[k]) + '</i><span class="kr-ad">' + esc(PMAP[k].name) + "</span>" + I.chev + "</a>").join("") + "</div>"
+      (keys.length ? '<div class="kt-bas ust"><a class="kt-hep" href="#/">Bütün ürünler<small>Dipbu\'nun ölçtüğü indirimler önce</small>' + I.chev + "</a></div>" + katKarolar(keys)
         : empty("", "Bu seçimde ürün yok", "“Hepsi”ni seçersen bütün kategorileri görürsün.")) + evBolum };
   }
   function catSeg(on) {

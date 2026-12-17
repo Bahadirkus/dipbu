@@ -38,7 +38,9 @@ const PARCA = +(process.env.KATALOG_PARCA || 1500);   // bir dosyadaki en çok �
 const index = {}, parca = {}, zaman = {}, tekil = {}, rnSay = {};
 // Model kimliği → renk dosyası parçası (assets/app.js renkParca ile AYNI hesap)
 const renkParca = (md, N) => { let h = 0; for (let i = 0; i < md.length; i++) h = (Math.imul(h, 31) + md.charCodeAt(i)) >>> 0; return h % N; };   // tekil: renkleri tek sayılınca kaç model (yalnızca farklıysa)
-let toplam = 0, dosya = 0, bayt = 0;
+let toplam = 0, dosya = 0, bayt = 0, ekBayt = 0;
+const ekSay = {};   // mağaza → ek dosyası parça sayısı
+const { descOf, fabOf, kumasAyikla } = require("./aciklama");
 /* Kategori fotoğrafı (ki): kategori kısa yollarında (Dipbu Home, Kategoriler) dip listesinde ürünü olmayan kategoriye de fotoğraf.
    O kategoride en çok fotoğraflı ürünü olan mağazanın, fiyat sırasında %40'taki ürünü (en ucuz uç çoğu zaman aksesuar/yedek parça). */
 const kGorsel = {};
@@ -55,7 +57,8 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
       n: String(r.n).replace(/\s+/g, " ").trim(), now: r.now, old: r.old > r.now ? r.old : 0,
       u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join(""),
       sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? r.br : "", rk: r.rk || "", md: r.md || "",
-      ims: r.md && IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 7) : []   // renk dosyası için: o rengin diğer fotoğrafları
+      ims: r.md && IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 7) : [],   // renk dosyası için: o rengin diğer fotoğrafları
+      ds: r.ds || "", fb: r.fb || "", ek: IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 6) : []   // ek dosyası: açıklama, kumaş, fotoğraflar
     });
   });
   zaman[s] = ist(d.at);
@@ -64,6 +67,21 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
      açılınca iner. Büyük mağazada tek dosya 4-5 MB tutuyordu: modeller ~300 satırlık parçalara bölünür,
      parça = model kimliğinin özeti mod parça sayısı (istemci aynı hesabı yapar; parça sayısı dizinde: rn).
      Satır biçimi katalog satırıyla aynı, sonuna kategori ve o rengin diğer fotoğrafları eklenir. */
+  /* Ek dosyaları: her ürünün mağaza açıklamasından alıntı, kumaş bileşimi ve diğer fotoğrafları (ürün sayfasında ve
+     kombin kartında). Yalnızca ürün açılınca, ürünün adresinin özetine göre tek parça iner (~300 ürün). Satır:
+     adres sonu → [açıklama, kumaş, [diğer fotoğraflar]]. İstemci parçayı aynı hesapla bulur (dizinde: ek). */
+  fs.readdirSync(DIR).filter(f => f.startsWith("ek-" + s + "-")).forEach(f => fs.unlinkSync(path.join(DIR, f)));
+  { const hep = [].concat(...Object.values(kat)).map(x => [x, descOf(x.ds, x.n, 700), kumasAyikla(x.ds) || (x.fb ? fabOf(x.fb) : "")]).filter(([x, d, f]) => d || f || x.ek.length);
+    if (hep.length) {
+      const N = Math.max(1, Math.ceil(hep.length / 300)); ekSay[s] = N;
+      const ub = ortakBas(hep.map(([x]) => x.u)), ib = ortakBas([].concat(...hep.map(([x]) => x.ek)).filter(Boolean));
+      const o = []; for (let i = 0; i < N; i++) o.push({});
+      hep.sort((a, b) => a[0].u < b[0].u ? -1 : 1).forEach(([x, d, f]) => { o[renkParca(x.u, N)][x.u.slice(ub.length)] = [d, f, x.ek.map(v => v.startsWith(ib) ? v.slice(ib.length) : v)]; });
+      o.forEach((om, i) => { const out = "/* Dipbu ek dosyası: " + s + " · parça " + (i + 1) + "/" + N + " · " + Object.keys(om).length + " ürün · tools/build-catalog.js yazar. Satır: adres sonu → [mağaza açıklamasından alıntı, kumaş, diğer fotoğraflar] */\n" +
+        "(window.KATEK = window.KATEK || {})[" + JSON.stringify(s + "|" + i) + "] = {ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",m:" + JSON.stringify(om) + "};\n";
+        fs.writeFileSync(path.join(DIR, "ek-" + s + "-" + i + ".js"), out); ekBayt += out.length; });
+    }
+  }
   fs.readdirSync(DIR).filter(f => f.startsWith("renk-" + s + "-") || f === "renk-" + s + ".js").forEach(f => fs.unlinkSync(path.join(DIR, f)));
   { const m = {}, hep = [];
     Object.entries(kat).forEach(([p, l]) => l.forEach(x => { if (x.md) { (m[x.md] = m[x.md] || []).push([x, p]); hep.push(x); } }));
@@ -112,6 +130,6 @@ Object.keys(eski).forEach(s => { if (!index[s] && fs.existsSync(path.join(DIR, s
 
 fs.writeFileSync(path.join(DIR, "index.js"),
   "/* Dipbu katalog dizini: hangi mağazada hangi kategoride kaç ürün var (dosyalar istendiğinde yüklenir) */\n" +
-  "window.KATINDEX = " + JSON.stringify({ m: index, k: parca, at: zaman, t: tekil, rn: rnSay,
+  "window.KATINDEX = " + JSON.stringify({ m: index, k: parca, at: zaman, t: tekil, rn: rnSay, ek: ekSay,
     ki: Object.assign({}, (mevcut.eski || {}).ki || {}, Object.fromEntries(Object.entries(kGorsel).map(([p, v]) => [p, v[1]]))) }) + ";\n");
-console.log("katalog: " + dosya + " dosya, " + toplam.toLocaleString("tr-TR") + " ürün, " + Math.round(bayt / 1024) + " KB");
+console.log("katalog: " + dosya + " dosya, " + toplam.toLocaleString("tr-TR") + " ürün, " + Math.round(bayt / 1024) + " KB; ek dosyaları " + Object.values(ekSay).reduce((a, b) => a + b, 0) + " parça, " + Math.round(ekBayt / 1024) + " KB");
