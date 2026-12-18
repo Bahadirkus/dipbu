@@ -2807,7 +2807,7 @@
   const googleLogo = '<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
   // Profil sayfasındaki hesap bölümü
   function uyeBolum() {
-    if (!uyelikAcik() && !UYE) return "";
+    if (!uyelikAcik() && !UYE) return NATIVE ? kodBolum() : "";
     if (UYE) {
       const son = UYE.at ? new Date(UYE.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
       return '<section class="section" style="margin-top:18px">' + secHead("Hesabım", "Favorilerin ve kombinlerin bütün cihazlarında") +
@@ -2827,6 +2827,24 @@
       (load("ir-davet", "") ? '<p class="note davet-not">Davet kodun: <b>' + esc(load("ir-davet", "")) + "</b>. Giriş yapınca 20 Mankende gör hakkı hesabına eklenir.</p>"
         : '<details class="davet-d"><summary>Davet kodun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Kodu yaz; giriş yapınca yeni hesabına 20 Mankende gör hakkı eklenir.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod"><button class="btn line">Kaydet</button></div></form></details>') +
       (SATIN ? '<div class="p-card hak-kart" style="padding:0;margin-top:10px"><button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button></div>' : "") + "</section>";
+  }
+  // Girişin olmadığı uygulamada (Android): kalan haklar ve kod alanı (mağaza inceleme kodu da burada girilir)
+  function kodBolum() {
+    const H = HAK;
+    return '<section class="section" style="margin-top:18px">' + secHead("Hakların", "Mankende gör ve fotoğrafla arama") +
+      (H && H.manken && H.foto ? '<div class="p-card hak-tek">' + hakSatirlari() + "</div>" : "") + hakBolum() +
+      '<details class="davet-d"><summary>Kodun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Sana verilen kodu yaz.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod"><button class="btn line">Kullan</button></div></form></details></section>';
+  }
+  // Girişsiz kod: inceleme kodu hemen Plus açar; davet kodu girişte uygulanır (girişin olmadığı yerde kullanılamaz)
+  async function kodGirissiz(kod) {
+    const r = await hakCagir("POST", "/davet", { kod });
+    if (r && r.plus && r.durum) { hakKaydet(r.durum); toast("Dipbu Plus açıldı: " + (r.gun || 30) + " gün."); soft(); return; }
+    if (r && r.giris) {
+      if (uyelikAcik()) { save("ir-davet", kod); toast("Kod kaydedildi. Giriş yapınca 20 Mankende gör hakkı hesabına eklenir."); soft(); }
+      else toast("Davet kodları şimdilik iPhone uygulamasında ve dipbu.app'te geçerli.");
+      return;
+    }
+    toast((r && r.hata) || "Kod şu an denenemedi. Biraz sonra yeniden dene.");
   }
   // Açılışta ve uygulamaya/sekmeye dönünce hesaptaki güncel hâl alınır
   if (UYE && UYE.oturum) setTimeout(() => esitle(true), 1500);
@@ -2949,7 +2967,7 @@
     const r = await hakCagir("POST", "/davet", { kod });
     if (r.hata) { if (!r.ag) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } if (!sessiz) toast(r.hata); return false; }
     try { localStorage.removeItem("ir-davet"); } catch (e) {}
-    hakKaydet(r.durum); toast("Davet kodun eklendi: " + r.hediye + " Mankende gör hakkı hesabında."); soft();
+    hakKaydet(r.durum); toast(r.plus ? "Dipbu Plus açıldı: " + (r.gun || 30) + " gün." : "Davet kodun eklendi: " + r.hediye + " Mankende gör hakkı hesabında."); soft();
     return true;
   }
   // Profildeki "Hesabım" kartına: kalan haklar, Plus, davet kodu, geri yükleme ve özel alarm
@@ -2994,7 +3012,7 @@
         '<p class="uyg-mg">' + [ios_ ? '<a href="' + esc(ios_) + '" target="_blank" rel="noopener" data-uyg-indir="ios">App Store</a>' : "", and_ ? '<a href="' + esc(and_) + '" target="_blank" rel="noopener" data-uyg-indir="android">Google Play</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
         '<button class="btn block ghost" data-close-sheet>Şimdi değil</button>';
       openSheet('<div class="uyg-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">' + esc(n[0]) + "</h2><p>" + esc(n[1]) + "</p>" +
-        '<ul class="uyg-l"><li>Kombinini mankende gör</li><li>Fotoğraftan kombin ve ürün bul</li><li>Fiyatı düşünce bildirim al</li></ul>' + alt + "</div>");
+        '<ul class="uyg-l"><li>Kombinini mankende gör</li><li>Fotoğraftan kombin ve ürün bul</li>' + (android ? "" : "<li>Fiyatı düşünce bildirim al</li>") + "</ul>" + alt + "</div>");
       if (kendi) {   // kendiliğinden açıldı: odak pencerenin kendisinde (ilk düğmede odak halkası görünmesin)
         save("ir-uyg", Date.now());
         requestAnimationFrame(() => { const s = document.querySelector("#sheet .sheet"); if (s) { s.tabIndex = -1; s.focus(); } });
@@ -4712,7 +4730,7 @@
   let TASLAK = null;
 
   function scrProfile() {
-    return { tab: "", after: () => { googleDugme(); if (UYE || SATIN) hakDurum().then(() => { const k = load("ir-davet", ""); if (UYE && k && HAK && HAK.davet && !davetUygula.calisti) { davetUygula.calisti = 1; davetUygula(k, true); } }); }, html: appbarBack("Profilim", "#/") + uyeBolum() +
+    return { tab: "", after: () => { googleDugme(); if (UYE || SATIN || NATIVE) hakDurum().then(() => { const k = load("ir-davet", ""); if (UYE && k && HAK && HAK.davet && !davetUygula.calisti) { davetUygula.calisti = 1; davetUygula(k, true); } }); }, html: appbarBack("Profilim", "#/") + uyeBolum() +
       '<section class="section" style="margin-top:18px">' + secHead("Bedenlerim", "Kayıtlı kişiye göre tek dokunuşla süz") +
         '<div class="p-card" style="padding:0">' +
           KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '"><span><b>' + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
@@ -4744,19 +4762,20 @@
         (SITE.email ? '<h3>İletişim</h3><p>Öneri, hata bildirimi ya da kampanya eklemek için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       gizlilik: ["Gizlilik ve çerezler",
         "<p>Son güncelleme: " + upd + "</p>" +
-        (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap yok, veri bizde durmaz</h3><p>Sitede hesap ya da giriş yoktur. ") + "Kart numaranı ve kimlik numaranı istemiyoruz. Teslimat adresi istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>" +
-        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>İstersen Google ya da Apple hesabınla giriş yapabilirsin; şifre yoktur. Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini (Apple'da gizli e-posta olabilir) iletir. Giriş yaparsan favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin ve beden profillerin hesabına yazılır ve Cloudflare üzerindeki sunucumuzda saklanır; böylece başka cihazda giriş yapınca da görürsün. Bunları başka hiçbir amaçla kullanmayız, kimseyle paylaşmayız. Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün veriyi istediğin an silebilirsin. Giriş yapmazsan favorilerin ve kombinlerin sunucuya gitmez.</p>" : "") +
-        "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, kaydettiğin kombinler, sepetin, kaydettiğin kampanyalar ve son aramaların yalnızca senin cihazındaki tarayıcı hafızasında (localStorage) saklanır; sunucumuza gönderilmez. Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
+        (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı ve kimlik numaranı istemiyoruz. Teslimat adresi istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>" +
+        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>İstersen Google ya da Apple hesabınla giriş yapabilirsin; şifre yoktur. Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini (Apple'da gizli e-posta olabilir) iletir. Giriş yaparsan adın, e-posta adresin, giriş yöntemin ve hesabın açılış ve son giriş zamanı ile favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin ve beden profillerin hesabına yazılır ve Dipbu'nun Cloudflare üzerindeki sunucusunda, her hesap kendi ayrı kaydında saklanır; böylece başka cihazda giriş yapınca da görürsün. Sepetin, son aramaların ve Dipbu AI sohbetin hesaba yazılmaz. Bunları eşitleme dışında hiçbir amaçla kullanmayız, kimseyle paylaşmayız. Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün veriyi istediğin an silebilirsin. Giriş yapmazsan favorilerin ve kombinlerin sunucuya gitmez.</p>" : "") +
+        "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, kaydettiğin kombinler, sepetin, kaydettiğin kampanyalar ve son aramaların senin cihazında, " + (NATIVE ? "uygulamanın yerel hafızasında" : "tarayıcının yerel hafızasında (localStorage)") + " saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan favorilerin, kampanyaların, kombinlerin ve beden profillerin yukarıda yazdığı gibi hesabına da yazılır." : "; sunucumuza gönderilmez.") + " Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz. Uygulamayı geliştirmek için yalnızca aşağıda yazan kendi sayacımız çalışır.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Fotoğrafla arama</h3><p>“Fotoğrafla kombin bul”u kullanırsan seçtiğin fotoğraf cihazında küçültülür ve içindeki giyim parçalarını çözümlemek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir. Fotoğraf yalnızca bu çözümleme için kullanılır; biz saklamayız ve kaydetmeyiz. Geriye yalnızca parçaların kategorisi, rengi ve kısa tarifi döner; ürünler cihazında, Dipbu'nun ürün listesinde aranır. İstek sırasında IP adresin gibi teknik bilgiler Cloudflare'e iletilir. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
         "<h3>Dipbu AI</h3><p>Dipbu AI'a yazdığın istek, verdiğin cevaplar (kimin için, bütçe) ve kombinin parça tarifleri, isteği aranacak parçalara çevirmek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir; biz saklamayız ve kaydetmeyiz. Sohbet ve kombin yalnızca cihazında durur, \u201cYeni sohbet\u201d ile silinir. Ürünler ve fiyatlar modelden değil, mağazaların ürün listelerinden gelir. İsteğine kişisel bilgi yazma.</p>" +
         "<h3>Yapay zekâ hakları ve satın almalar</h3><p>Mankende gör ve fotoğraf özellikleri haftalık haklarla çalışır. Hakları saymak için bu cihaza rastgele bir kimlik verilir (adın, e-postan ya da cihazının bilgisi değildir); giriş yaptıysan hesabının kimliği kullanılır. Bu kimlikle Cloudflare üzerindeki sunucumuzda yalnızca kaç hak kullandığın, Dipbu Plus ya da görsel paketin olup olmadığı, davet kodun ve satın almanın mağazadaki işlem numarası tutulur. Ödeme App Store ya da Google Play'de yapılır; kart bilgini görmeyiz. Hesabını silersen bu kayıtlarda kimliğin yerine onun geri çevrilemeyen özeti kalır; aynı hesapla yeniden girersen satın aldıkların geri gelir.</p>" +
-        "<h3>Kullanım ölçümü</h3><p>Dipbu'yu geliştirmek için kendi sayacımızla şu olayları aynı kimlikle sayarız: kayıt, Dipbu'yu açtığın günler, Mankende gör ve fotoğraf özelliğinin kullanılması, hakkın dolması, mağazaya gitme, ödeme ekranının açılması ve satın alma. Bu sayılar reklam için kullanılmaz, kimseyle paylaşılmaz ve 400 günden eski olanlar silinir." + (NATIVE ? "" : " Sitede yalnızca kullanım istatistiğine izin verirsen gönderilir; davet bağlantısına tıklanması kimliksiz sayılır.") + "</p>" +
+        "<h3>Kullanım ölçümü</h3><p>Dipbu'yu geliştirmek için kendi sayacımızla şu olayları aynı kimlikle sayarız: kayıt, Dipbu'yu açtığın günler, Mankende gör ve fotoğraf özelliğinin kullanılması, hakkın dolması, mağazaya gitme, ödeme ekranının açılması ve satın alma. Bu sayılar reklam için kullanılmaz, kimseyle paylaşılmaz ve 400 günden eski olanlar silinir." + (NATIVE ? "" : " Sitede uygulama penceresinin gösterilmesi ve “indir”e dokunulması da sayılır; sitede bu sayaç yalnızca kullanım istatistiğine izin verirsen çalışır, davet bağlantısına tıklanması kimliksiz sayılır.") + "</p>" +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
         "<h3>Hatırlatmalar ve bildirimler</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Dipbu uygulamasında ise hatırlatma, izin verirsen telefonunda yerel bildirim olarak kurulur. Hatırlatmalar yalnızca senin cihazında tutulur; biz göremeyiz.</p>" +
-        (NATIVE ? "<p>Favorindeki ürünün fiyatı düşünce haber vermemizi ister ve izin verirsen, telefonun Apple ve Google (Firebase Cloud Messaging) bildirim hizmetlerinden bir bildirim adresi alır ve favori ürünlerinin bildirim konularına abone olur. Bu adres Google’da tutulur; Dipbu’da hesap ya da “kim neyi favoriledi” kaydı yoktur. “Haber ver” demezsen adres hiç oluşturulmaz.</p>" : "") +
+        (PUSH ? "<p>Favorindeki ürünün fiyatı düşünce haber vermemizi ister ve izin verirsen, telefonun Apple ve Google (Firebase Cloud Messaging) bildirim hizmetlerinden bir bildirim adresi alır ve favori ürünlerinin bildirim konularına abone olur; Dipbu Plus'taki Özel alarm da seçtiğin marka ve beden için aynı yolla çalışır. Bu adres Google’da tutulur; bildirim için “kim neyi favoriledi” listesi tutmayız, bildirimi konuya göndeririz. “Haber ver” demezsen adres hiç oluşturulmaz.</p>" : "") +
+        "<h3>Hesap ve veri silme</h3><p>" + (uyelikAcik() || UYE ? "Hesabını Profil &gt; Hesabımı sil ile hemen silebilirsin. " : "") + "Cihazındaki bilgileri Profil &gt; “Bu cihazdaki tüm bilgilerimi sil” ile silersin. Neyin silinip neyin kaldığı ve e-postayla silme isteği: <a href=\"https://dipbu.app/hesap-silme.html\" target=\"_blank\" rel=\"noopener\">dipbu.app/hesap-silme</a>.</p>" +
         (SITE.email ? '<h3>İletişim</h3><p><a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       kosullar: ["Kullanım koşulları",
         "<p>Son güncelleme: " + upd + "</p>" +
@@ -5299,7 +5318,7 @@
     if (df) {   // davet kodu: girişliyse hemen uygulanır, değilse saklanır (girişte uygulanır)
       e.preventDefault(); const kod = davetKod((df.querySelector("input") || {}).value);
       if (!kod) { toast("Davet kodu 2-24 harf ya da rakam olmalı."); return; }
-      if (UYE) davetUygula(kod, false); else { save("ir-davet", kod); toast("Kod kaydedildi. Giriş yapınca 20 Mankende gör hakkı hesabına eklenir."); soft(); }
+      if (UYE) davetUygula(kod, false); else kodGirissiz(kod);
       return;
     }
     const f = e.target && e.target.closest && e.target.closest("[data-aiform]");

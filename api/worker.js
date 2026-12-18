@@ -197,7 +197,7 @@ const cevap = (govde, durum, koken) => new Response(JSON.stringify(govde), { sta
 
 export default {
   // Zamanlanmış iş (wrangler.toml [triggers]): günün kombini görselleri
-  async scheduled(event, env, ctx) { ctx.waitUntil(gkMankenUret(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(gkMankenUret(env)); const D = defter(env); if (D) ctx.waitUntil(D.temizle().catch(() => {})); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url), koken = req.headers.get("origin") || "", izinli = IZINLI_KOKEN.test(koken) ? koken : "";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: izinli ? {

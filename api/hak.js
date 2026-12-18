@@ -218,6 +218,12 @@ export class Defter extends DurableObject {
     if (this._bir("SELECT kod FROM kod WHERE kod = ?", kod)) return { hata: "Bu kod zaten var." };
     this._q("INSERT INTO kod (kod, ad, olusturma) VALUES (?, ?, ?)", kod, String(ad || "").slice(0, 60), Date.now()); return { ok: true, kod };
   }
+  // Saklama süresi (gizlilik politikası): 400 günden eski ölçüm olayları ve gün kayıtları silinir; zamanlanmış işten günde bir kez
+  temizle() {
+    const t = Date.now(), bugun = gunAnahtari(t); if (this._ayar("temizlik") === bugun) return false;
+    this._q("DELETE FROM olay WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM aktif WHERE gun < ?", gunAnahtari(t - 400 * GUN));
+    this.ayarYaz("temizlik", bugun); return true;
+  }
   ozet() {
     const t = Date.now(), g = n => gunAnahtari(t - n * GUN);
     this._q("DELETE FROM olay WHERE gun < ?", g(400)); this._q("DELETE FROM aktif WHERE gun < ?", g(400));

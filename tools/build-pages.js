@@ -190,7 +190,7 @@ add({ url: "/hakkinda", title: "Hakkımızda", index: true, prio: "0.3", desc: "
   body: "<h1>Hakkımızda</h1><p>Dipbu; giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmaz; bağlantılar mağazanın kendi sitesine götürür.</p><p>Marka adları ve logoları sahiplerine aittir; Dipbu listelenen markalarla resmi bir bağa sahip değildir. Ürün fotoğrafları yalnızca mağazanın izin verdiği durumlarda gösterilir. Bazı bağlantılar satış ortaklığı bağlantısı olabilir; ödediğin fiyat değişmez.</p>" + NAV });
 add({ url: "/kosullar", title: "Kullanım koşulları", index: true, prio: "0.2", desc: "Dipbu kullanım koşulları: kampanya bilgileri bilgilendirme amaçlıdır; fiyat, stok ve koşullarda son söz mağazanındır.",
   body: "<h1>Kullanım koşulları</h1><p>Dipbu'daki kampanya bilgileri bilgilendirme amaçlıdır. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" + NAV });
-[["/sepet", "Sepetim"], ["/taktikler", "Günün en akıllı alışverişi"], ["/sana-ozel", "Sana özel"], ["/favoriler", "Favoriler"], ["/ara", "Ara"], ["/profil", "Profilim"], ["/kaydir", "Sırayla keşfet"], ["/kisi/yeni", "Beden profili"], ["/hosgeldin", HOME_T]]
+[["/sepet", "Sepetim"], ["/taktikler", "Günün en akıllı alışverişi"], ["/sana-ozel", "Sana özel"], ["/favoriler", "Favoriler"], ["/ara", "Ara"], ["/profil", "Profilim"], ["/kaydir", "Sırayla keşfet"], ["/kisi/yeni", "Beden profili"], ["/hosgeldin", HOME_T], ["/gunun-kombini/kadin", "Günün kombini"], ["/gunun-kombini/erkek", "Günün kombini"]]
   .forEach(([url, title]) => add({ url, title, index: false, desc: HOME_D, body: "<h1>" + esc(title) + "</h1>" + NAV }));
 
 /* ---------- yazım ---------- */
@@ -253,7 +253,7 @@ fs.writeFileSync(path.join(ROOT, "git.html"), '<!DOCTYPE html>\n<html lang="tr">
 // 3) Site haritası: yalnızca arama motoruna açık sayfalar
 const lastmod = W.DATA_UPDATED || today;
 const urls = pages.filter(p => p.index).map(p => "  <url><loc>" + ORIGIN + p.url + "</loc><lastmod>" + lastmod + "</lastmod><changefreq>daily</changefreq><priority>" + (p.prio || "0.5") + "</priority></url>");
-urls.push("  <url><loc>" + ORIGIN + "/gizlilik.html</loc></url>", "  <url><loc>" + ORIGIN + "/destek.html</loc></url>");
+urls.push("  <url><loc>" + ORIGIN + "/gizlilik.html</loc></url>", "  <url><loc>" + ORIGIN + "/hesap-silme.html</loc></url>", "  <url><loc>" + ORIGIN + "/destek.html</loc></url>");
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join("\n") + "\n</urlset>\n");
 
 console.log(n + " sayfa yazıldı (" + pages.filter(p => p.index).length + " arama motoruna açık), sitemap.xml: " + urls.length + " adres");

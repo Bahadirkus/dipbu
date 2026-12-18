@@ -7,6 +7,14 @@
     "contentInset": "never",
     "scheme": "Dipbu"
   },
+  "android": {
+    "includePlugins": [
+      "@capacitor/browser",
+      "@capacitor/local-notifications",
+      "@capacitor/share",
+      "@capacitor/splash-screen"
+    ]
+  },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 600,

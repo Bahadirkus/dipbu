@@ -43,4 +43,8 @@
     <!-- Hatırlatmalar dakika hassasiyetinde değil; Google Play'in kısıtlı "tam zamanlı alarm" iznini istemiyoruz.
          İzin @capacitor/local-notifications eklentisinden gelir, burada birleştirmeden çıkarılır. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+
+    <!-- Dipbu reklam kimliği kullanmaz: bir kütüphane bu izni eklese de birleştirmeden çıkarılır
+         (Play Console > Uygulama içeriği > Reklam kimliği: "Hayır"). -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 </manifest>

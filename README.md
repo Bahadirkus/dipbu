@@ -43,9 +43,17 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - **Ödeme ekranı anahtarı**: yönetim sayfasından (`/yonetim.html`) açılıp kapanır; lansmanda kapalı. Kapalıyken limit ekranında yalnızca "Pazartesi yenilenir" yazar.
 - **Satın alma**: iOS StoreKit 2 (`mobile/ios/App/App/CapacitorView.swift` DipbuSatin eklentisi), Android Google Play Billing (`mobile/android/satin/`, henüz derlenmedi ve bağlanmadı). Sunucu her işlemi mağazadan doğrular (App Store Server API, Google Play Developer API); aynı işlem iki kez sayılmaz. Girişsiz alınan hak cihaza yazılır, giriş yapınca hesaba geçer. Gizli anahtarlar `wrangler secret put` ile: `APPLE_IAP_KEY` (.p8), `APPLE_IAP_KEY_ID`, `APPLE_IAP_ISSUER`, `GOOGLE_PLAY_SA` (servis hesabı JSON). Mağaza bildirim adresleri: `/hak/bildirim/apple`, `/hak/bildirim/google`.
 - **Davet kodu**: `dipbu.app/k/KOD` kodu cihazda saklar (tıklama kimliksiz sayılır); yeni hesap (7 gün içinde, bir kez) 20 Mankende gör alır. Kod yönetim sayfasından eklenir; rapor: tıklama, kayıt, 7. gün dönen, Plus ödemeleri, ilk 6 ayın %20 payı.
+- **Mağaza inceleme kodu** (App Store / Google Play inceleme ekibi için): Profil'deki kod alanına (girişsiz Android'de "Kodun var mı?") yazılınca o cihaza ya da hesaba 30 gün Dipbu Plus açılır. Kodun yalnızca SHA-256 özeti `api/wrangler.toml`'da (`INCELEME_OZETI`); kod sahibinde ve mağaza inceleme notunda. En çok 200 farklı cihaz/hesap; kullanım özetinde `inceleme`. Kodu değiştirmek için yeni kodun özetini yazıp API'yi yayınla.
 - **Özel alarm** (Plus): marka + beden + kimin için; uygulama `a_<mağaza>_<beden>_<k|e>` FCM konusuna abone olur, `tools/feed/bildir.js` dip fiyata inen ürünleri konu başına tek bildirimle gönderir.
 - **Ölçüm**: kayıt, gün gün geliş (7. gün dönüş), Mankende gör, önbellekten manken, fotoğraf, limite takılma, mağazaya gitme, ödeme ekranı, satın alma ve iade; günlük/haftalık özet `/yonetim.html` (parola özeti `YONETIM_OZETI`). Sitede yalnızca istatistik izniyle; 400 günden eskisi silinir.
-- Sunucu denemesi: `node` ile Miniflare (gerçek Worker kodu, sahte yapay zekâ ve mağaza API'leri) 70 senaryo; tarayıcı denemesi yayın testinde (5h).
+- **Saklama**: 400 günden eski ölçüm olayları ve gün kayıtları Worker'ın zamanlanmış işiyle günde bir kez silinir. Hesap silme adımları ve neyin kaldığı: `hesap-silme.html` (Play Console "hesap silme" adresi).
+- Sunucu denemesi: `node` ile Miniflare (gerçek Worker kodu, sahte yapay zekâ ve mağaza API'leri) 85 senaryo; tarayıcı denemesi yayın testinde (5h).
+
+## Android derlemesi (`.github/workflows/android.yml`)
+- Elle ya da `mobile/android`, `capacitor.config.json`, `package.json` değişince çalışır: web paketi + `cap sync android` → imzasız AAB ve hizalanmış imzasız APK, `android-cikti` dalına yazılır (her derlemede baştan) ile birlikte `apksigner.jar`, `izinler.txt` (son APK'nın izinleri; AD_ID denetimi) ve `bilgi.txt`.
+- İmza depo dışında: yükleme anahtarı (`mobile/android/imza/dipbu-yukleme.jks`, parolalar `mobile/android/keystore.properties`) sahibinin bilgisayarında; ikisi de `.gitignore`'da. AAB `jarsigner`, APK `java -jar apksigner.jar sign` ile imzalanır. Android Studio'da `bundleRelease` bu dosyalar varsa kendiliğinden imzalar. Play Uygulama İmzalama açık: kullanıcıya giden paketi Google'ın anahtarı imzalar.
+- Android'de şimdilik giriş, satın alma ve fiyat bildirimi yok (`capacitor.config.json` `android.includePlugins` Firebase'i dışarıda tutar; `google-services.json` eklenince açılabilir). Reklam kimliği izni manifestte birleştirmeden çıkarılır.
+
 
 ## Çevrimdışı ve mağaza (store) hazırlığı
 - `sw.js`: önce ağ, ağ yoksa son kaydedilen kopya. Güncel veri her zaman ağdan gelir; internet kesilince son görülen kampanyalar açılır.

@@ -1181,6 +1181,8 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       if (/dipbu-api/.test(s) && yol === "/kombin") { const r = kombin(); return J(r.st, r.j); }
       if (yol === "/hak/olay") return J(200, { ok: true });
       if (yol === "/hak/durum") return J(200, HAK0({ davet: true }));
+      if (yol === "/hak/davet" && g && g.kod === "INCELEME-TEST") return J(200, { ok: true, plus: true, gun: 30, durum: HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
+      if (yol === "/hak/davet" && !h.authorization) return J(401, { hata: "Davet kodu için giriş yapmalısın.", giris: true });
       if (yol === "/hak/davet") return g && g.kod === "AYSE" ? J(200, { ok: true, hediye: 20, durum: HAK0({ hediye: 20, kod: "AYSE", manken: { kalan: 22, sinir: 3, ek: 20, yenilenme: 0 } }) }) : J(400, { hata: "Bu davet kodu bulunamadı." });
       if (yol === "/hak/satin") return J(200, { ok: true, durum: HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
       if (yol === "/hak/geriyukle") return J(200, { ok: true, sayi: 1, durum: HAK0({ plus: true }) });
@@ -1261,6 +1263,48 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       bak("uygulama: haklar JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();
+    // Android uygulaması (giriş ve satın alma yok): profilde kalan haklar ve kod alanı; mağaza inceleme kodu girişsiz Plus açar
+    await (async () => { {
+      const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {} }; w.fetch = sahteFetch(w); });
+      t.w.location.hash = "#/profil"; await bekle(900);
+      const app = () => t.d.getElementById("app").textContent, tost = () => (t.d.getElementById("toast") || {}).textContent || "";
+      const f = t.d.querySelector("[data-davet-form]");
+      bak("android: profilde kalan haklar ve “Kodun var mı?” alanı; giriş düğmesi yok", !!f && /Kodun var mı\?/.test(app()) && /Kalan: 2 Mankende gör · 3 fotoğraf/.test(app()) && !t.d.querySelector("[data-uye-giris]"), app().slice(0, 220));
+      if (f) { f.querySelector("input").value = " inceleme-test "; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(700); }
+      const di = istek.filter(i => i.yol === "/hak/davet").slice(-1)[0];
+      bak("android: inceleme kodu cihaz kimliğiyle gidiyor, Dipbu Plus açılıyor ve profilde görünüyor", !!di && di.g.kod === "INCELEME-TEST" && /^[A-Za-z0-9_-]{16,64}$/.test(di.h["x-dipbu-cihaz"] || "") && !di.h.authorization &&
+        /Dipbu Plus açıldı: 30 gün/.test(tost()) && /Dipbu Plus · .* tarihine kadar/.test(app()) && /Bu ay kalan: 100 Mankende gör · 100 fotoğraf/.test(app()), tost() + " | " + app().slice(0, 200));
+      const f2 = t.d.querySelector("[data-davet-form]");
+      if (f2) { f2.querySelector("input").value = "AYSE"; f2.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(600); }
+      bak("android: davet kodu girişsiz kullanılamıyor, nerede geçerli olduğu yazıyor, kod saklanmıyor", /iPhone uygulamasında ve dipbu\.app'te geçerli/.test(tost()) && !t.w.localStorage.getItem("ir-davet"), tost());
+      t.w.location.hash = "#/gizlilik"; await bekle(500);
+      bak("android: gizlilikte hesap gerekmez (uygulamada), fiyat bildirimi metni yok, hesap silme bağlantısı var", /Uygulamada hesap ya da giriş yoktur/.test(app()) && !/Sitede hesap/.test(app()) && !/Firebase/.test(app()) && !!t.d.querySelector('#app a[href="https://dipbu.app/hesap-silme.html"]'), app().slice(0, 160));
+      bak("android: profil ve kod JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+      t.w.close();
+    } })();
+    // Girişin olduğu sitede girişsiz: davet kodu sunucuya sorulur, giriş gerekince saklanır (girişte uygulanır); inceleme kodu hemen Plus açar
+    await (async () => { {
+      const t = await ac("/profil", w => {
+        w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.fetch = sahteFetch(w);
+        let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: { google: "", apple: "app.dipbu.web" } }); } });
+      });
+      await bekle(500);
+      const tost = () => (t.d.getElementById("toast") || {}).textContent || "", gonder = async v => { const f = t.d.querySelector("[data-davet-form]"); if (!f) return false; f.querySelector("input").value = v; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(600); return true; };
+      const v1 = await gonder("ayse");
+      bak("site (girişsiz): davet kodu giriş isteyince saklanıyor, girişte uygulanacağı yazıyor", v1 && /"AYSE"/.test(t.w.localStorage.getItem("ir-davet") || "") && /Giriş yapınca 20 Mankende gör/.test(tost()), tost());
+      t.w.localStorage.removeItem("ir-davet"); t.w.history.pushState(null, "", "/"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(300); t.w.history.pushState(null, "", "/profil"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(500);
+      const v2 = await gonder("INCELEME-TEST");
+      bak("site (girişsiz): inceleme kodu hemen Dipbu Plus açıyor, saklanmıyor", v2 && /Dipbu Plus açıldı: 30 gün/.test(tost()) && !t.w.localStorage.getItem("ir-davet"), tost());
+      bak("site (girişsiz) kod JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+      t.w.close();
+    } })();
+    // Statik gizlilik ve hesap silme sayfaları
+    {
+      const gz = fs.readFileSync(path.join(ROOT, "gizlilik.html"), "utf8"), hs = fs.existsSync(path.join(ROOT, "hesap-silme.html")) ? fs.readFileSync(path.join(ROOT, "hesap-silme.html"), "utf8") : "";
+      bak("gizlilik.html: çelişkili cümleler yok, giriş verileri ve yeri yazıyor, hesap silme sayfasına bağlı", !/Kişisel veri toplamadığımız|hesap açtırmaz|uygulamada Apple ile giriş isteğe bağlıdır|Dipbu’da hesap, kullanıcı listesi|tüm tercihlerimi sil/.test(gz) &&
+        /Giriş yaparsan \(isteğe bağlı üyelik\)/.test(gz) && /Cloudflare Workers ve Durable Objects/.test(gz) && /href="hesap-silme\.html"/.test(gz) && /reklam kimliği/i.test(gz));
+      bak("hesap-silme.html: adımlar, e-postayla istek, silinen/kalan veri ve süreler", /Hesabımı sil/.test(hs) && /mailto:info@dipbu\.app/.test(hs) && /<h2>Silinenler<\/h2>/.test(hs) && /<h2>Kalanlar ve saklama süreleri<\/h2>/.test(hs) && /400 günden eskiler silinir/.test(hs) && /Dipbu/.test(hs));
+    }
     // Siteye gelince uygulamayı indir penceresi: günde bir kez, çerez sorusu yanıtlandıktan sonra; mağaza adresi varsa karekod
     await (async () => { {
       const t = await ac("/", w => { w.DIPBU_TEST = {}; w.DIPBU_TEST_UYG = 1; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.fetch = sahteFetch(w); });

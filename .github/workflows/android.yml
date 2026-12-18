@@ -1,0 +1,91 @@
+name: Android derlemesi (AAB + APK)
+# Google Play paketi (AAB) ve doğrudan kurulabilen APK derlenir. Çıktılar İMZASIZDIR: yükleme anahtarı ne depoya ne de
+# GitHub'a konur; dosyalar depo dışında, anahtarın sahibinde imzalanır (AAB: jarsigner, APK: apksigner).
+# Sonuç "android-cikti" dalına yazılır (her derlemede baştan): imzasız AAB, hizalanmış imzasız APK, apksigner.jar,
+# izinler.txt (son APK'nın izinleri; reklam kimliği AD_ID denetimi) ve bilgi.txt (sürüm, paket adı, bağımlılık özeti).
+on:
+  workflow_dispatch:
+    inputs:
+      surum_kodu:
+        description: "versionCode (boşsa build.gradle'daki)"
+        required: false
+        default: ""
+      surum_adi:
+        description: "versionName (boşsa build.gradle'daki)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: [".github/workflows/android.yml", "mobile/android/**", "mobile/capacitor.config.json", "mobile/package.json", "mobile/package-lock.json"]
+permissions:
+  contents: write
+concurrency: { group: android, cancel-in-progress: false }
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SURUM_KODU: ${{ inputs.surum_kodu }}
+      SURUM_ADI: ${{ inputs.surum_adi }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Web paketi ve Capacitor eşitlemesi
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          node build-www.js
+          npx cap sync android
+          echo "--- eklentiler"; grep "^include" android/capacitor.settings.gradle
+      - name: Sürüm
+        working-directory: mobile/android
+        run: |
+          if [ -n "$SURUM_KODU" ]; then [[ "$SURUM_KODU" =~ ^[0-9]+$ ]] && sed -i -E "s/versionCode [0-9]+/versionCode $SURUM_KODU/" app/build.gradle; fi
+          if [ -n "$SURUM_ADI" ]; then [[ "$SURUM_ADI" =~ ^[0-9A-Za-z.\-]+$ ]] && sed -i -E "s/versionName \"[^\"]*\"/versionName \"$SURUM_ADI\"/" app/build.gradle; fi
+          grep -E "applicationId|versionCode|versionName" app/build.gradle
+      - name: Derle (AAB ve APK, imzasız)
+        working-directory: mobile/android
+        run: |
+          rm -f keystore.properties
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace bundleRelease assembleRelease
+          ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > /tmp/bagimlilik.txt || true
+      - name: Hizala, izinleri ve bağımlılıkları raporla
+        working-directory: mobile/android
+        run: |
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          mkdir -p /tmp/cikti
+          AAB=$(ls app/build/outputs/bundle/release/*.aab | head -1)
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          cp "$AAB" /tmp/cikti/dipbu-imzasiz.aab
+          "$BT/zipalign" -P 16 -f 4 "$APK" /tmp/cikti/dipbu-imzasiz-hizali.apk || "$BT/zipalign" -p -f 4 "$APK" /tmp/cikti/dipbu-imzasiz-hizali.apk
+          "$BT/zipalign" -c 4 /tmp/cikti/dipbu-imzasiz-hizali.apk
+          cp "$BT/lib/apksigner.jar" /tmp/cikti/apksigner.jar
+          {
+            echo "# Son APK'nın izinleri (aapt2 dump permissions)"
+            "$BT/aapt2" dump permissions /tmp/cikti/dipbu-imzasiz-hizali.apk
+            echo
+            echo "# Reklam kimliği (AD_ID) ya da reklam/analiz kütüphanesi"
+            if "$BT/aapt2" dump permissions /tmp/cikti/dipbu-imzasiz-hizali.apk | grep -q "AD_ID"; then echo "AD_ID izni VAR"; else echo "AD_ID izni YOK"; fi
+            grep -iE "ads-identifier|play-services-ads|measurement|firebase-analytics|firebase-messaging|play-services-base" /tmp/bagimlilik.txt | sed 's/^[ |+\\-]*//' | sort -u || true
+            echo "(bağımlılık listesinde reklam/analiz kütüphanesi satırı yoksa yukarısı boştur)"
+          } > /tmp/cikti/izinler.txt
+          {
+            echo "derleme: $(date -u +%Y-%m-%dT%H:%MZ) · commit ${GITHUB_SHA::7} · çalıştırma $GITHUB_RUN_ID"
+            "$BT/aapt2" dump badging /tmp/cikti/dipbu-imzasiz-hizali.apk | grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:"
+            echo "AAB: $(stat -c %s /tmp/cikti/dipbu-imzasiz.aab) bayt · APK: $(stat -c %s /tmp/cikti/dipbu-imzasiz-hizali.apk) bayt"
+            echo "eklentiler: $(grep '^include' capacitor.settings.gradle | tr -d "'" | sed 's/include //' | tr '\n' ' ')"
+          } > /tmp/cikti/bilgi.txt
+          cat /tmp/cikti/izinler.txt /tmp/cikti/bilgi.txt
+      - name: Çıktıları android-cikti dalına yaz
+        run: |
+          cd /tmp/cikti
+          git init -q -b android-cikti
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Android çıktısı: ${GITHUB_SHA::7} (imzasız)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/android-cikti
