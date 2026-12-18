@@ -2452,7 +2452,10 @@
   const ETIKET_YER = { ust: 30, ceket: 30, dis: 30, takim: 36, tek: 42, alt: 54, ayak: 64, canta: 48, aks: 46, taki: 44 };
   const kartEtiketli = (html, et, rol) => et ? html.replace(/(<span class="pimg[^"]*">)/, '$1<span class="ks-ne" style="top:' + (ETIKET_YER[rol] || 50) + '%"><i aria-hidden="true"></i><span>' + esc(et) + "</span></span>") : html;
   // Fotoğraftaki kombinin ortamı model özetinden: spor ve resmi kombinde uymayan ürün gösterilmez; günlükte süzülmez
-  const fotoOrtam = S => { const t = " " + norm((S && S.ozet) || "") + " "; return /\b(spor|esofman|antrenman|kosu|fitness)\b/.test(t) ? "spor" : /\b(is |ofis|resmi|takim elbise|abiye|davet|blazer|smokin|toren)\b/.test(t) ? "resmi" : /\bsik\b/.test(t) ? "sik" : ""; };
+  /* Fotoğraftaki kombinin ortamı özetin baş kısmından okunur ("Günlük şık bir kombin — … beyaz spor ayakkabı"): parça adındaki
+     "spor ayakkabı" kombini spor yapmaz (yoksa polar mont, kayak pantolonu, koşu ayakkabısı geliyordu). */
+  const fotoOrtam = S => { const oz = String((S && S.ozet) || ""), bas = oz.split(/\s[—–-]\s/)[0];
+    const t = " " + norm(bas.length >= 4 ? bas : oz).replace(/\bspor (ayakkabi|ayakkabisi|ayakkabilar|canta|cantasi|corap|sneaker|cantasi)\b/g, " ") + " "; return /\b(spor|esofman|antrenman|kosu|fitness)\b/.test(t) ? "spor" : /\b(is |ofis|resmi|takim elbise|abiye|davet|blazer|smokin|toren)\b/.test(t) ? "resmi" : /\bsik\b/.test(t) ? "sik" : ""; };
   /* Feed'in yanlış kategorisi: aksesuar ya da çanta diye gelen giysi ("Şort Kemer Detaylı Cepli…" bir şorttur).
      Ürünün asıl türü, adındaki "… detaylı/desenli/baskılı" kısmı çıkarılınca okunur; kategorinin kendi türü yoksa
      ve başka kategorinin giysisi geçiyorsa kombine girmez. */
