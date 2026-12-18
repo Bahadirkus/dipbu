@@ -1390,6 +1390,14 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .uye-serit svg{width:18px;height:18px;flex:none}
 .pano-dug [data-kspaylas]{flex:0 0 auto}
 .kk-dug svg{width:16px;height:16px}
+/* Günün kombini: kayıtlı kombin kartıyla aynı görünüm; görsel üretildiyse fotoğraflar yerine manken */
+.section.gk{margin-top:22px}
+.gk-rail{display:flex;gap:10px;overflow-x:auto;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:0 16px}
+.gk-rail::-webkit-scrollbar{display:none}
+.gk-rail .kk-kart{flex:none;width:min(340px,88%);scroll-snap-align:start}
+.gk-mnk{flex:none;width:96px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#eceef0}
+.gk-mnk img{width:100%;height:100%;object-fit:cover;display:block}
+.ai-hero-alt{padding-top:4px}
 /* Kombinin stil notu: renk uyumu ve etkinliğe göre ipucu */
 .pano-not{margin:2px 0 12px;padding:10px 12px;border-radius:12px;background:#fff;color:var(--ink-2);font-size:13.5px;line-height:1.5;border:1px solid var(--line,#e6e6e6)}
 /* Mankende gör: kombinin yapay zeka manken görseli (sayfa içinde) */

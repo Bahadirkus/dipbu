@@ -15,7 +15,8 @@
    Object'inde saklanır, bir daha üretilmez. Günlük yeni görsel sınırı MANKEN_GUNLUK (varsayılan 150, yalnızca başarılı üretim sayılır).
 
    Uç noktalar:
-     POST /manken { cins: "kadin" | "erkek", urunler: [{ img, ad, k, rol }] }  → { resim: "<adres>", yeni, kullanilan }
+     POST /manken { cins: "kadin" | "erkek", urunler: [{ img, ad, k, rol }], varsa? }  → { resim: "<adres>", yeni, kullanilan }
+       (varsa: 1 ise yalnızca önceden üretilmiş görsel döner, yoksa { yok: 1 }; üretim yapılmaz)
      GET  /manken/<anahtar>.jpg                                                → görsel (30 gün önbellek)
      GET  /manken/taban/<cins>/<tohum>.jpg                                     → manken adayları (tohum 1-8; bir kez üretilir) */
 import { DurableObject } from "cloudflare:workers";
@@ -259,6 +260,8 @@ export async function mankenUcu(req, env, url, cevap, izinli) {
   const adres = url.origin + "/manken/" + anahtar + ".jpg";
   const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
   if (await nes.var_()) return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli);
+  // varsa: yalnızca daha önce üretilmişse ver, üretme (günün kombini kartı: başkası ürettiyse görsel herkese ücretsiz görünür)
+  if (g && g.varsa) return cevap({ yok: 1 }, 200, izinli);
   // Önbellekte yoksa yeni üretim: adres başına dakikalık sınır (RL) ve günlük toplam sınır
   if (env.RL) { const { success } = await env.RL.limit({ key: "m|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   const sinir = Math.max(0, +(env.MANKEN_GUNLUK || 150)), gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
