@@ -49,9 +49,10 @@ jobs:
       - name: Derle (AAB ve APK, imzasız)
         working-directory: mobile/android
         run: |
+          set -o pipefail
           rm -f keystore.properties
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace bundleRelease assembleRelease
+          ./gradlew --no-daemon --stacktrace bundleRelease assembleRelease 2>&1 | tee /tmp/derleme.log
           ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > /tmp/bagimlilik.txt || true
       - name: Hizala, izinleri ve bağımlılıkları raporla
         working-directory: mobile/android
@@ -80,8 +81,11 @@ jobs:
             echo "eklentiler: $(grep '^include' capacitor.settings.gradle | tr -d "'" | sed 's/include //' | tr '\n' ' ')"
           } > /tmp/cikti/bilgi.txt
           cat /tmp/cikti/izinler.txt /tmp/cikti/bilgi.txt
-      - name: Çıktıları android-cikti dalına yaz
+      - name: Çıktıları android-cikti dalına yaz (derleme kalırsa günlüğü)
+        if: always()
         run: |
+          mkdir -p /tmp/cikti
+          if [ -f /tmp/derleme.log ]; then grep -vE "^(Download|Downloading|\s*$)" /tmp/derleme.log | tail -300 > /tmp/cikti/derleme-gunlugu.txt; fi
           cd /tmp/cikti
           git init -q -b android-cikti
           git config user.name "github-actions[bot]"
