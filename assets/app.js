@@ -2331,7 +2331,7 @@
     sweat: [["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik)\b/], ["spor", /\b(esofman|training|antrenman|track|fleece|polar|kosu|running)\b/], ["hoodie", /\b(kapusonlu|kapsonlu|hoodie)\b/]],
     bluz: [["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik)\b/]],
     triko: [["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik)\b/], ["hirka", /\b(hirka|cardigan)\b/], ["yelek", /\byelek\b/]],
-    elbise: [["hamile", /\b(hamile|maternity|lohusa)\b/], ["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik)\b/], ["spor", /\b(sweat|sweatshirt|tisort elbise|t shirt elbise|esofman|tenis|kapusonlu|hoodie|polo elbise)\b/], ["abiye", /\b(abiye|gece|saten|payet|payetli|tul|kokteyl|tafta|simli)\b/],
+    elbise: [["hamile", /\b(hamile|maternity|lohusa)\b/], ["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik|jupon|kombinezon|ic etek)\b/], ["spor", /\b(sweat|sweatshirt|tisort elbise|t shirt elbise|esofman|tenis|kapusonlu|hoodie|polo elbise)\b/], ["abiye", /\b(abiye|gece|saten|payet|payetli|tul|kokteyl|tafta|simli)\b/],
       ["plaj", /\b(plaj|pareo|kaftan)\b/], ["etek", /\betek\b/], ["tulum", /\b(tulum|salopet)\b/]],
     ayakkabi: [["krampon", /\b(krampon|hali saha|futsal)\b/], ["terlik", /\b(terlik|sandalet|parmak arasi|slide|plaj|deniz ayakkabisi|havuz|crocs)\b/], ["topuklu", /\b(topuklu|stiletto|abiye)\b/],
       ["outdoor", /\b(outdoor|trekking|trail|hiking|gore tex|goretex)\b/], ["spor", /\b(kosu|running|training|antrenman|basketbol|tenis|voleybol|fitness|yuruyus)\b/],
@@ -2403,7 +2403,8 @@
     ceket: "ceket", mont: "dis", ayakkabi: "ayak", bot: "ayak", canta: "canta", aksesuar: "aks", taki: "taki" };
   // Spor kategorisinde eşofman takımı "takım"dır; eşofman altı ve tayt alt, forma ve sporcu sütyeni üst giyimdir
   const SPOR_ROL = { takim: "takim", tayt: "alt", esofman: "alt", sort: "alt", ust: "ust", sutyen: "ust" };
-  const rolBul = pc => pc.kategori === "spor" ? SPOR_ROL[turStil("spor", norm(pc.arama || ""), "")[0]] || "takim" : KAT_ROL[pc.kategori] || "";
+  // Etek elbise kategorisinde durur ama alt giyimdir (üstle giyilir)
+  const rolBul = pc => pc.kategori === "spor" ? SPOR_ROL[turStil("spor", norm(pc.arama || ""), "")[0]] || "takim" : pc.kategori === "elbise" && /\b(etek|etegi)\b/.test(norm(pc.arama || "")) ? "alt" : KAT_ROL[pc.kategori] || "";
   // Aynı kombinde birbirinin yerini tutan roller: elbise varken üst/alt, takım varken ceket/alt olmaz
   const rolCakisir = (r, R) => !!r && r !== "aks" && r !== "taki" && (R.has(r) ||
     ((r === "ust" || r === "alt") && R.has("tek")) || (r === "tek" && (R.has("ust") || R.has("alt") || R.has("takim"))) ||
@@ -2471,6 +2472,9 @@
     // Eşofman altı ve taytın çoğu Spor kategorisinde: spor kombinindeki alt parça oradan da seçilir
     if (kat === "pantolon" && (ortam === "spor" || qTur === "esofman" || (qTur === "tayt" && qStil === "spor"))) l = l.concat(rows.filter(x => x.p === "spor" && SPOR_ROL[urunTS(x)[0]] === "alt"));
     if (cins === "kadin" || cins === "erkek" || cins === "cocuk") { const g = l.filter(x => kimeUyar(x, cins)); if (g.length) l = g; }
+    // Adı karşı cinsi söyleyen ürün kombine girmez ("Erkek Kaban" kadın kombinine, feed'de cinsiyeti boşsa bile)
+    if (cins === "kadin" || cins === "erkek") { const karsi = cins === "kadin" ? /\berkek\b/ : /\b(kadin|bayan)\b/, kendi = cins === "kadin" ? /\b(kadin|bayan|unisex)\b/ : /\b(erkek|unisex)\b/;
+      const a = l.filter(x => !karsi.test(qAd(x)) || kendi.test(qAd(x))); if (a.length) l = a; }
     l = l.filter(kategoriUyar);
     /* Çocuk kombinine yalnızca çocuk ürünü: uygun ürün yoksa liste boş kalır, o parça gösterilmez (yetişkin çantası
        ya da cinsiyeti yazılmamış yetişkin botu yerine konmaz). Bebek ürünü (0-2 yaş, zıbın, patik) yalnızca bebek için. */
@@ -2507,6 +2511,7 @@
     // Aksesuar, takı ve çantada tür ürünün kendisidir (şapka istenince kemer, kolye istenince saat gelmez): kesin.
     if (qTur) { const a = l.filter(x => urunTS(x)[0] === qTur); if (a.length >= 3 || /^(aksesuar|taki|canta)$/.test(kat)) l = a; }
     else if (kat === "triko" && /\b(kazak|kazagi|suveter|triko)\b/.test(t)) { const a = l.filter(x => !urunTS(x)[0]); if (a.length >= 3) l = a; }   // kazak istenince hırka, yelek gelmez
+    else if (kat === "elbise" && /\belbise\b/.test(t)) { const a = l.filter(x => !/^(etek|tulum)$/.test(urunTS(x)[0])); if (a.length >= 3) l = a; }   // elbise istenince etek, tulum gelmez
     if (ortam === "resmi" && /^(tisort|sweat|spor|malzeme)$/.test(kat)) l = [];   // resmi kombinde tişört, sweatshirt, eşofman yok
     else if (!qTur && ortam === "resmi") {   // tür yazılmamış resmi parça: o kategorinin resmi türü önce
       const a = l.filter(x => urunTS(x)[1] === "resmi"); if (a.length >= 4) l = a;
@@ -2517,10 +2522,14 @@
     const G = qGrupKur(qTokens(qParse(pc.arama || ""))).gs.filter(g => g.renk < 0);
     const P = renkPalet(), ri = pc.renk && pc.renk !== "cok" ? P.findIndex(e => e[0] === pc.renk) : -1, bit = ri >= 0 ? 1 << ri : 0;
     const yi = pc.yok ? P.findIndex(e => e[0] === pc.yok) : -1, yb = yi >= 0 ? 1 << yi : 0;   // ör. düğün davetlisine beyaz elbise gelmesin
+    const NOTR = renkMaske(["siyah", "beyaz", "gri", "lacivert", "mavi", "yesil", "kahve", "bej"]);
     const puan = new Map();
     l.forEach(x => {
       const ad = qAd(x), [tr, st] = urunTS(x); let p = 0;
       if (bit && ((x.rk || 0) & bit)) p += 6; if (yb && ((x.rk || 0) & yb)) p -= 8;
+      if (!bit && NOTR && x.rk && !(x.rk & NOTR)) p -= 3;   // renk istenmemişse nötr renk önce; yalnızca canlı renkli ürün (pembe jean) geride
+      // Cinsiyeti yazılmamış katalog ürünü (Hatemoğlu'nun çoğu erkek ürünü) kadın/erkek kombinine ancak başka uygun ürün yoksa
+      if ((cins === "kadin" || cins === "erkek") && x.kat && !(x.g || []).length && !/\bunisex\b/.test(ad)) p -= 8;
       if (qTur && tr === qTur) p += 5;
       if (ortam && ORTAM_STIL[ortam] && ORTAM_STIL[ortam][0][0] === st) p += 3;   // ortamın asıl stili önce (resmide resmi, spor kombinde spor)
       G.forEach(g => { if (g.metin(ad)) p += 3; else if (!g.kat && g.metin(qText(x))) p += 1; });
@@ -3173,14 +3182,22 @@
       let i = parcalar.findIndex(q => q.kategori === p.kategori && (!ozel || p.kok === "canta" || norm(q.arama).includes(p.kok)));
       if (i < 0 && r && !ozel) i = parcalar.findIndex(q => rolBul(q) === r);
       if (i < 0 && (r === "ceket" || r === "dis")) i = parcalar.findIndex(q => /^(ceket|dis)$/.test(rolBul(q)));   // deri ceket istenince şablonun montu düşer
-      if (i >= 0) { parcalar[i] = pc; return; }
+      if (i >= 0) {
+        // Renk yazılmadıysa şablondaki aynı türün rengi kalır: "jean ile kombin" → mavi jean (pembe jean değil)
+        const q = parcalar[i], ta = norm(renksiz(q.arama)), tb = norm(renksiz(pc.arama));
+        if (!pc.renk && q.renk && q.kategori === pc.kategori && turStil(q.kategori, ta, ta)[0] === turStil(pc.kategori, tb, tb)[0]) { pc.renk = q.renk; pc.arama = RENK_TR[q.renk] + " " + renksiz(pc.arama); }
+        parcalar[i] = pc; return;
+      }
       parcalar = parcalar.filter(q => !rolCakisir(rolBul(q), new Set([r])) && !rolCakisir(r, new Set([rolBul(q)])));
       parcalar.push(pc);
     });
-    // Yalnızca renk yazıldıysa ("siyah bir kombin") ana parçaya
+    /* Yalnızca renk yazıldıysa: siyah, beyaz, gri, lacivert, bej, kahverengi kombin baştan ayağa o renk (giysiler ve dış giyim);
+       canlı renk ("kırmızı bir kombin") tek vurgu olarak üst parçaya ya da elbiseye, diğerleri nötr kalır. */
     if (!yazilan.length) {
-      const rk = norm(text).split(/[^a-z0-9]+/).map(renkKelime).find(Boolean), ilk = parcalar.find(q => q.ana !== false);
-      if (rk && ilk) { ilk.renk = rk; ilk.yok = ""; ilk.arama = RENK_TR[rk] + " " + renksiz(ilk.arama); }
+      const rk = norm(text).split(/[^a-z0-9]+/).map(renkKelime).find(Boolean);
+      const boya = q => { q.renk = rk; q.yok = ""; q.arama = RENK_TR[rk] + " " + renksiz(q.arama); };
+      if (rk && /^(siyah|beyaz|gri|lacivert|bej|kahve)$/.test(rk)) parcalar.filter(q => q.ana !== false && (rk === "siyah" ? /^(ust|alt|tek|takim|dis|ceket|ayak)$/ : /^(ust|alt|tek|takim|dis|ceket)$/).test(rolBul(q))).forEach(boya);
+      else if (rk) { const ana = parcalar.find(q => /^(tek|ust)$/.test(rolBul(q))) || parcalar.find(q => q.ana !== false); if (ana) boya(ana); }
     }
     return { baslik: e.baslik, parcalar: parcalar.slice(0, 6), ortam: e.ortam, k: e.k };
   }
@@ -3403,7 +3420,11 @@
       const l = kombinBul(s.pc, kbCins(kb), src);
       if (!l.length) return "";   // bu kişiye ve ortama uygun ürün yoksa parça gösterilmez
       // Kayıtlı ya da paylaşılan kombinin ürünü: dosyası sonradan inse de seçili ürün o olur (seçim değişince u silinir)
-      if (s.u && !s.uOk) { const i = l.findIndex(x => { const t2 = katCoz(x); return t2 && t2.u === s.u; }); if (i >= 0) { s.sec = i; s.uOk = 1; } }
+      if (s.u && !s.uOk) { let iniyor = false; const i = l.findIndex(x => { const t2 = katCoz(x); if (t2 === null) iniyor = true; return t2 && t2.u === s.u; });
+        if (i >= 0) { s.sec = i; s.uOk = 1; }
+        // Seçili ürünün dosyası daha inmedi: yerine başka ürün konmaz, beklenir (dosya inince sayfa kendiliğinden yenilenir); en çok 12 sn
+        else if (iniyor && Date.now() - (s.uBek || (s.uBek = Date.now())) < 12000) { eksik++; clearTimeout(kombinPano.bekT); kombinPano.bekT = setTimeout(soft, 12500); return '<div class="ks">' + ust + ISK_KART + "</div>"; }
+      }
       let j = Math.min(s.sec || 0, l.length - 1), t = katCoz(l[j]), d = 0;
       while (t === false && d++ < l.length) { j = (j + 1) % l.length; t = katCoz(l[j]); }
       s.sec = j;

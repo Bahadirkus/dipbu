@@ -80,7 +80,7 @@ export function panolar(urunler) {
   return P.filter(p => p.length).slice(0, 3);
 }
 
-const ad = u => KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment");
+const ad = u => u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment");
 const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
 export function istem(cins, P) {
   const kim = cins === "kadin" ? "woman" : "man";
