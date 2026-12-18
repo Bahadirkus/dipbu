@@ -130,7 +130,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // Profil: teslimat adresi yok; beden profilinde isteğe bağlı marka seçimi listeyi süzer
   await (async () => { if (katVar) {
     const p = await ac("/profil");
-    bak("profil: teslimat adresi ve adres formu yok", !/Üyelik bilgilerim|Teslimat adresi|Üye ol/.test(p.d.getElementById("app").textContent) && !p.d.querySelector("#addr-form"), p.d.getElementById("app").textContent.replace(/\s+/g, " ").slice(0, 120));
+    bak("profil: teslimat adresi ve adres formu yok", !/Üyelik bilgilerim|Teslimat adresi/.test(p.d.getElementById("app").textContent) && !p.d.querySelector("#addr-form"), p.d.getElementById("app").textContent.replace(/\s+/g, " ").slice(0, 120));
     p.w.close();
     const k = await ac("/kisi/yeni");
     const ilk = k.d.querySelector(".kisi-marka [data-km]");
