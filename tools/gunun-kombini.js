@@ -8,6 +8,10 @@ const ROOT = path.join(__dirname, ".."), KAT = process.env.KAT || path.join(ROOT
 let J; try { J = require("jsdom"); } catch (e) { fs.writeFileSync(CIKTI, "window.GUNUN_KOMBINI = { gunler: {} };\n"); console.log("ATLANDI: jsdom kurulu değil (boş dosya yazıldı)"); process.exit(0); }
 const { JSDOM, requestInterceptor, VirtualConsole } = J;
 const GUN_SAYISI = 7, bekle = ms => new Promise(r => setTimeout(r, ms));
+/* Önceki yayının dosyası (GK_ESKI: adres ya da dosya yolu). Bir günün kombini ürünleri hâlâ satıştaysa korunur: gün boyu
+   aynı kombin ve aynı manken görseli (sistem görseli bir kez üretir). Kombin kuralları değişince GK_KURAL artırılır;
+   eski dosya başka kuralla kurulduysa korunmaz. */
+const GK_KURAL = 2, ESKI = process.env.GK_ESKI || "";
 // Kurulamazsa boş dosya yazılır: site dosyayı bulur (404 yok), "Günün kombini" bölümü görünmez
 const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)"); fs.writeFileSync(CIKTI, "/* Günün kombini kurulamadı: " + String(neden).replace(/\*\//g, "") + " */\nwindow.GUNUN_KOMBINI = { at: \"" + new Date().toISOString() + "\", gunler: {} };\n"); };
 
@@ -27,21 +31,33 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   const w = dom.window;
   await new Promise(r => w.addEventListener("load", r, { once: true }));
   const T = w.DIPBU_TEST.gk, gunler = {}, t0 = Date.now();
+  let eski = null, korunan = 0;
+  if (ESKI) try {
+    const t = /^https?:/.test(ESKI) ? await (await fetch(ESKI + (ESKI.includes("?") ? "&" : "?") + "v=" + Date.now())).text() : fs.readFileSync(ESKI, "utf8");
+    const we = {}; new Function("window", t)(we); eski = we.GUNUN_KOMBINI && we.GUNUN_KOMBINI.kural === GK_KURAL ? we.GUNUN_KOMBINI : null;
+    console.log(eski ? "önceki yayın okundu (" + Object.keys(eski.gunler || {}).length + " gün)" : "önceki yayın başka kuralla kurulmuş: yeniden kurulacak");
+  } catch (e) { console.log("önceki yayın okunamadı: " + String(e && e.message || e).slice(0, 120)); }
   for (let ek = 0; ek < GUN_SAYISI; ek++) {
     const gun = T.gun(ek); gunler[gun] = {};
     for (const cins of ["kadin", "erkek"]) {
-      let k = null;
-      while (Date.now() - t0 < 240e3) { k = T.hazirla(cins, gun); if (k !== null) break; await bekle(250); }   // null: dizin ya da ürün dosyası iniyor
+      let k = null, korundu = false;
+      const E = eski && eski.gunler && eski.gunler[gun] && eski.gunler[gun][cins];
+      if (E && Array.isArray(E.parcalar) && E.parcalar.length >= 3) {
+        let g = null; while (Date.now() - t0 < 240e3) { g = T.gecerli(E); if (g !== null) break; await bekle(250); }
+        if (g) { k = g; korundu = true; korunan++; }
+      }
+      if (!k) while (Date.now() - t0 < 240e3) { k = T.hazirla(cins, gun); if (k !== null) break; await bekle(250); }   // null: dizin ya da ürün dosyası iniyor
       if (!k || k.parcalar.length < 3) { console.log("UYARI: " + gun + " " + cins + " kurulamadı (" + (k ? k.parcalar.length + " parça" : "zaman aşımı") + ")"); continue; }
+      k.mnk = T.mnk(k);
       gunler[gun][cins] = k;
-      console.log(gun + " " + cins + " · " + k.baslik + " (" + k.k + (k.stil ? ", " + k.stil : "") + "): " + k.parcalar.map(p => p.pc.arama + " = " + p.b + " " + p.n).join(" | "));
+      console.log(gun + " " + cins + (korundu ? " (korundu)" : "") + " · " + k.baslik + " (" + k.k + (k.stil ? ", " + k.stil : "") + "): " + k.parcalar.map(p => p.pc.arama + " = " + p.b + " " + p.n).join(" | "));
     }
   }
   const dolu = Object.values(gunler).filter(g => g.kadin && g.erkek).length;
   if (!dolu) { bos("hiç kombin kurulamadı" + (hatalar.length ? " · " + hatalar.join(" · ") : "")); process.exit(1); }
   fs.writeFileSync(CIKTI, "/* Günün kombini: tools/gunun-kombini.js yazar, elle düzenlenmez. Kombin yayın anındaki katalogla kurulur;\n" +
     "   fiyat ve stok mağazada değişebilir (\"Kombini aç\" ürünleri güncel katalogla yeniden bulur). */\n" +
-    "window.GUNUN_KOMBINI = " + JSON.stringify({ at: new Date().toISOString(), gunler }) + ";\n");
-  console.log("yazıldı: " + path.relative(ROOT, CIKTI) + " · " + dolu + "/" + GUN_SAYISI + " gün · " + Math.round(fs.statSync(CIKTI).size / 1024) + " KB" + (hatalar.length ? " · JS hataları: " + hatalar.join(" · ") : ""));
+    "window.GUNUN_KOMBINI = " + JSON.stringify({ at: new Date().toISOString(), kural: GK_KURAL, gunler }) + ";\n");
+  console.log("yazıldı: " + path.relative(ROOT, CIKTI) + " · " + dolu + "/" + GUN_SAYISI + " gün · " + korunan + " kombin korundu · " + Math.round(fs.statSync(CIKTI).size / 1024) + " KB" + (hatalar.length ? " · JS hataları: " + hatalar.join(" · ") : ""));
   process.exit(0);
 })().catch(e => { bos(String(e && e.message || e)); process.exit(1); });

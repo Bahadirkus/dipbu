@@ -6,14 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Dipbu'yu indir</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<!-- Sosyal medya biyografilerindeki ve sitedeki karekodun tek linki: dipbu.app/indir
+     Mağaza adresleri data/uygulama.js'te (sitedeki "Uygulamayı indir" penceresiyle aynı dosya). Adres boşken herkes siteye gider. -->
+<script src="/data/uygulama.js"></script>
 <script>
-/* Sosyal medya biyografilerindeki tek link: dipbu.app/indir
-   Uygulama mağazalara çıkınca sadece aşağıdaki iki adresi doldurmak yeterli.
-   Adres boşken herkes siteye gider. */
-var IOS_URL = "";      // örnek: https://apps.apple.com/tr/app/dipbu/id0000000000
-var ANDROID_URL = "";  // örnek: https://play.google.com/store/apps/details?id=app.dipbu
-var WEB_URL = "/";
 (function () {
+  var U = window.DIPBU_UYGULAMA || {}, IOS_URL = U.ios || "", ANDROID_URL = U.android || "", WEB_URL = "/";
   var ua = navigator.userAgent || "";
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
   var android = /Android/i.test(ua);

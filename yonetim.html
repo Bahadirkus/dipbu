@@ -96,6 +96,8 @@ tr:last-child td{border-bottom:0}
       kart("Limite takılma: manken", sayi(b.limit_manken), sayi(b.limit_manken_kisi) + " kişi") +
       kart("Limite takılma: fotoğraf", sayi(b.limit_foto), sayi(b.limit_foto_kisi) + " kişi") +
       kart("Mağazaya gitme", sayi(b.magaza_git), sayi(b.magaza_git_kisi) + " kişi") +
+      kart("Sitede uygulama penceresi", sayi(b.uyg_pencere), sayi(b.uyg_pencere_kisi) + " kişi") +
+      kart("Uygulamayı indir tıklaması", sayi(b.uyg_indir), "pencereyi görenlerin " + yuzde(b.uyg_indir_kisi, b.uyg_pencere_kisi)) +
       "</div>";
     o += '<h2>Gelir</h2><div class="kpi">' +
       kart("Ödeme ekranı görüntüleme", sayi(b.odeme_ekrani), sayi(b.odeme_ekrani_kisi) + " kişi") +

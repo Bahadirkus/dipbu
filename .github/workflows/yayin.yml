@@ -49,7 +49,7 @@ jobs:
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
           # Günün kombini (7 gün, kadın ve erkek) uygulamanın kendi kurallarıyla, bütün katalogla: data/gunun-kombini.js.
           # Kurulamazsa boş dosya yazılır ve yayın sürer (ana sayfada o bölüm görünmez).
-          KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"
+          GK_ESKI=https://dipbu.app/data/gunun-kombini.js KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"
           # jsdom kapanan pencereleri tam bırakmıyor; ~45 pencerelik test 4 GB varsayılan sınırı aşabiliyor (makinede 16 GB var)
           KAT=data/katalog node --max-old-space-size=8192 tools/yayin-testi.js
       - name: Yayınlanmayacak dosyaları çıkar

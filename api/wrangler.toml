@@ -58,7 +58,13 @@ APPLE_AUD = "app.dipbu,app.dipbu.web"
 MANKEN_GUNLUK = "150"
 # Yönetim sayfası (dipbu.app/yonetim.html) parolasının SHA-256 özeti. Parolanın kendisi depoda yok.
 YONETIM_OZETI = "f48c319f8d6d959a44377f2c7a0aa5b805aa7d64c93bb0adcb8fb97f83a53d38"
+# Mağaza inceleme kodunun SHA-256 özeti (kod yalnızca sahibinde ve App Store / Play Console inceleme notunda): 30 gün Dipbu Plus
+INCELEME_OZETI = "0caabe6ba06c075a7fb49baeb661fe609f9c10b744d3a6ae3941d20ff4da0ec3"
 # Uygulama içi satın alma: App Store paket kimliği ve Google Play paket adı. Gizli anahtarlar (APPLE_IAP_KEY, APPLE_IAP_KEY_ID,
 # APPLE_IAP_ISSUER, GOOGLE_PLAY_SA) "wrangler secret put" ile girilir; girilmeden satın alma doğrulanmaz (503).
 APPLE_BUNDLE = "app.dipbu"
 GOOGLE_PLAY_PAKET = "app.dipbu"
+
+# Zamanlanmış iş: günün kombini görsellerini sistem üretir (yarım saatte bir; görsel varsa bir şey yapmaz)
+[triggers]
+crons = ["7,37 * * * *"]

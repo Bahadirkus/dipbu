@@ -238,6 +238,36 @@ export class Manken extends DurableObject {
   }
 }
 
+export const WEB_KOKEN = /^https:\/\/(www\.)?dipbu\.app$/;
+
+/* Günün kombini görselleri sistem tarafından üretilir (worker.js scheduled, yarım saatte bir): yayındaki
+   data/gunun-kombini.js okunur, bugünün ve yarının kadın/erkek kombininin görseli yoksa üretilir. Kişinin hakkından
+   düşmez. Kombin gün içinde değişmezse (tools/gunun-kombini.js eski kombini korur) günde ~2 görsel; üst sınır günde 8. */
+export async function gkMankenUret(env, kaynak) {
+  if (!env.MANKEN || !env.IMAGES) return { atlandi: "manken kapalı" };
+  const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now()), yarin = tr(Date.now() + 864e5);
+  let V; try {
+    const r = await fetch((kaynak || "https://dipbu.app/data/gunun-kombini.js") + "?v=" + Date.now(), { cf: { cacheTtl: 0 } });
+    const t = await r.text(), i = t.indexOf("{"), j = t.lastIndexOf("}"); V = JSON.parse(t.slice(i, j + 1));
+  } catch (e) { return { hata: "günün kombini okunamadı: " + String((e && e.message) || e).slice(0, 120) }; }
+  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), sonuc = [];
+  for (const gun of [bugun, yarin]) for (const cins of ["kadin", "erkek"]) {
+    const G = V && V.gunler && V.gunler[gun] && V.gunler[gun][cins];
+    if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) continue;
+    const ist = mankenIstek({ cins, urunler: G.mnk });
+    if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
+    const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
+    const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
+    if (await nes.var_()) { sonuc.push({ gun, cins, var: 1 }); continue; }
+    if (!(await sayac.bak(8))) { sonuc.push({ gun, cins, sinir: 1 }); continue; }
+    const s = await nes.olustur(ist, 1e9, bugun);
+    if (s.ok && s.yeni) await sayac.say();
+    sonuc.push({ gun, cins, ok: !!s.ok, yeni: !!s.yeni, hata: s.ok ? undefined : s.ayrinti || s.hata });
+  }
+  kayit({ gk: sonuc });
+  return { sonuc };
+}
+
 // Worker'dan çağrılır: POST /manken, GET /manken/<anahtar>.jpg, GET /manken/taban/<cins>/<tohum>.jpg
 export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (!env.MANKEN || !env.IMAGES) return cevap({ hata: "Mankende gösterim şu an kapalı." }, 503, izinli);
@@ -267,6 +297,8 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   }
   // varsa: yalnızca daha önce üretilmişse ver, üretme (günün kombini kartı: başkası ürettiyse görsel herkese ücretsiz görünür)
   if (g && g.varsa) return cevap({ yok: 1 }, 200, izinli);
+  // Yeni görsel yalnızca uygulamada üretilir; web sitesi önbellekteki görseli görür, üretmek için uygulamaya yönlendirir
+  if (WEB_KOKEN.test(izinli)) return cevap({ hata: "Mankende gör Dipbu uygulamasında.", uygulama: true }, 403, izinli);
   // Önbellekte yoksa yeni üretim: adres başına dakikalık sınır (RL) ve günlük toplam sınır
   if (env.RL) { const { success } = await env.RL.limit({ key: "m|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   const sinir = Math.max(0, +(env.MANKEN_GUNLUK || 150)), gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);

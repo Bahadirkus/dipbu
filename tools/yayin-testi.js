@@ -8,10 +8,12 @@ const ROOT = path.join(__dirname, ".."), KAT = process.env.KAT || path.join(ROOT
 const katVar = fs.existsSync(path.join(KAT, "index.js"));
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 const ENGEL = new Set();   // testte "inmiyor" sayılacak katalog dosyaları (eski yolun hâlâ çalıştığını denemek için)
+const GECIK = new Map();   // testte geç inecek katalog dosyaları (ad → ms): yavaş bağlantı taklidi
 async function ac(yol, once) {   // once(window): betikler çalışmadan önce pencereyi hazırlar (ör. uygulama ortamı taklidi)
   const istenen = [], hatalar = [];
-  const yakala = requestInterceptor(req => {
+  const yakala = requestInterceptor(async req => {
     const u = String(req.url).replace(/^https?:\/\/[^/]+/, "").split("?")[0];
+    if (u.startsWith("/data/katalog/") && GECIK.has(u.slice(14))) await bekle(GECIK.get(u.slice(14)));
     let p;
     if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); if (ENGEL.has(u.slice(14))) return new Response("", { status: 404 }); p = path.join(KAT, u.slice(14)); }
     else p = path.join(ROOT, u.replace(/^\//, ""));
@@ -661,8 +663,10 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // Mankende gör: kombinin seçili ürünleri (en çok 4, takı/aksesuar yok, fotoğraflı) sabit mankene; sonuç bir sayfada
   bak("AI: Mankende gör düğmesi", !!t.d.querySelector(".pano [data-ksmanken]"));
   await tik("[data-ksmanken]", 300);
-  bak("AI: Mankende gör sayfası açılıyor (bekleme, parçalar, temsili görsel notu)", !!t.d.querySelector("#sheet .mnk-bekle") && t.d.querySelectorAll("#sheet .mnk-l li").length >= 2 && /temsili görsel/.test(t.d.getElementById("sheet").textContent));
-  bak("AI: manken isteği cinsiyet, ürün fotoğrafları ve parça yerleriyle gitti", mankenIst.length === 1 && mankenIst[0].cins === "erkek" && mankenIst[0].urunler.length >= 2 && mankenIst[0].urunler.length <= 6 && mankenIst[0].urunler.every(u => /^https:\/\//.test(u.img) && !/^(taki|aksesuar)$/.test(u.k) && /^(ust|alt|tek|takim|ceket|dis|ayak|canta)$/.test(u.rol)) && mankenIst[0].urunler.some(u => u.rol === "takim"), JSON.stringify(mankenIst[0] || {}).slice(0, 200));
+  // Sitede yeni görsel üretilmez: uygulamayı indir penceresi açılır, istek gitmez (uygulamadaki manken akışı 5h'de)
+  bak("AI: sitede Mankende gör uygulamayı indir penceresini açıyor, istek gitmiyor", !!t.d.querySelector("#sheet .uyg-s") && /Mankende gör uygulamada/.test(t.d.getElementById("sheet").textContent) && mankenIst.length === 0, (t.d.getElementById("sheet") || {}).textContent);
+  const mu = t.w.DIPBU_TEST.ai.mankenUrunleri();
+  bak("AI: mankene gidecek parçalar fotoğraflı, giysi ve takım dahil, takı/aksesuar yok", mu.length >= 2 && mu.length <= 6 && mu.every(u => /^https:\/\//.test(u.img) && !/^(taki|aksesuar)$/.test(u.k) && /^(ust|alt|tek|takim|ceket|dis|ayak|canta)$/.test(u.rol)) && mu.some(u => u.rol === "takim"), JSON.stringify(mu).slice(0, 200));
   await tik("#sheet [data-close-sheet]", 400);
   const ilk = ks[0].querySelector(".pcard").getAttribute("href");
   await tik('[data-ksgec="0|1"]', 400); await t.durul();
@@ -962,15 +966,62 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const metinler = Object.values((wg.GUNUN_KOMBINI || {}).gunler || {}).flatMap(g => ["kadin", "erkek"].flatMap(c => g[c] ? g[c].parcalar.map(p => [p.pc.kategori, nrm(p.n + " " + p.u)]) : []));
     bak("günün kombini (7 gün): kışın kısa kollu gömlek ve bluz, şort, sandalet, terlik yok", !kis || metinler.every(([k, t]) => !(/^(gomlek|bluz)$/.test(k) && /\b(kisa kol|kisa kollu|kolsuz|askili)\b/.test(t)) && !/\b(sort|sortu|bermuda|sandalet|terlik)\b/.test(t)),
       metinler.filter(([k, t]) => /\b(kisa kol|sort|bermuda|sandalet|terlik)\b/.test(t)).map(x => x[1].slice(0, 60)).join(" | "));
-    // Ana sayfa (Hepsi): iki kart; "Kombini aç" aynı ürünlerle Dipbu AI panosunu kurar
+    bak("günün kombini: dosyada sistemin üreteceği manken ürünleri (mnk) ve ürün sayfası bilgisi", ["kadin", "erkek"].every(c => Array.isArray(G[c].mnk) && G[c].mnk.length >= 2 && G[c].mnk.every(u => /^https:\/\//.test(u.img) && u.rol) && G[c].parcalar.every(p => p.id && p.p && p.s)) && wg.GUNUN_KOMBINI.kural >= 2,
+      ["kadin", "erkek"].map(c => (G[c].mnk || []).length).join("/"));
+    // Ana sayfa (Hepsi): iki kart; "Kombini aç" kombinin kendi sayfasını açar (Dipbu AI'daki kombine dokunmaz)
     const a = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); });
     const kartlar = a.d.querySelectorAll(".section.gk .kk-kart");
-    bak("günün kombini: ana sayfada kadın ve erkek kartı, Kombini aç ve Mankende gör", kartlar.length === 2 && !!a.d.querySelector('[data-gkac="kadin"]') && !!a.d.querySelector('[data-gkac="erkek"]') && !!a.d.querySelector("[data-gkmanken]"), kartlar.length + " kart");
+    bak("günün kombini: ana sayfada kadın ve erkek kartı, Kombini aç; Mankende gör düğmesi yok (görseli sistem üretir)", kartlar.length === 2 && !!a.d.querySelector('[data-gkac="kadin"]') && !!a.d.querySelector('[data-gkac="erkek"]') && !a.d.querySelector("[data-gkmanken], .gk-kart [data-ksmanken]"), kartlar.length + " kart");
     bak("günün kombini: ana sayfa katalog dosyası indirmiyor", a.istenen.filter(f => f !== "index.js").length === 0, a.istenen.join(", "));
-    const ac_ = a.d.querySelector('[data-gkac="erkek"]'); if (ac_) { ac_.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true })); await bekle(600); await a.durul(); }
-    const kb = a.w.DIPBU_TEST.ai.durum().kb;
-    bak("günün kombini: Kombini aç Dipbu AI'da aynı ürünlerle açılıyor", /\/ai/.test(a.w.location.pathname + a.w.location.hash) && kb && kb.cins === "erkek" && kb.slotlar.length === G.erkek.parcalar.length &&
+    const gkTik = async (sec, ms) => { const el = typeof sec === "string" ? a.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 500); await a.durul(); return true; };
+    await gkTik('[data-gkac="erkek"]', 600);
+    const satirlar = [...a.d.querySelectorAll(".gkp .gkp-r")];
+    bak("günün kombini: Kombini aç kendi sayfasında aynı ürünlerle açılıyor, Dipbu AI'a dokunmuyor", /gunun-kombini\/erkek/.test(a.w.location.pathname + a.w.location.hash) && satirlar.length === G.erkek.parcalar.length &&
+      satirlar.every((r, i) => r.getAttribute("data-pu") === G.erkek.parcalar[i].u && /^#?\/dipbu\?p=/.test(r.getAttribute("href") || "")) && !a.w.DIPBU_TEST.ai.durum().kb && a.istenen.filter(f => f !== "index.js").length === 0,
+      satirlar.length + " satır · " + (a.w.location.pathname + a.w.location.hash));
+    bak("günün kombini: sayfada toplam, Kaydet, Paylaş ve Dipbu AI'da değiştir", /Toplam/.test(a.d.querySelector(".gkp").textContent) && !!a.d.querySelector("[data-gkkaydet]") && !!a.d.querySelector("[data-gkpaylas]") && !!a.d.querySelector("[data-gkduzenle]"));
+    await gkTik("[data-gkkaydet]", 300);
+    const kay = JSON.parse(a.w.localStorage.getItem("ir-kombinler") || "[]");
+    bak("günün kombini: Kaydet kombinler listesine aynı ürünlerle yazıyor", kay.length === 1 && /Günün kombini/.test(kay[0].t) && kay[0].slotlar.every((sl, i) => sl.u === G.erkek.parcalar[i].u), JSON.stringify(kay.map(k => k.t)));
+    await gkTik("[data-gkduzenle]", 700);
+    let kb = a.w.DIPBU_TEST.ai.durum().kb;
+    bak("günün kombini: Dipbu AI'da değiştir (açık kombin yokken) aynı ürünlerle panoyu kuruyor", /\/ai/.test(a.w.location.pathname + a.w.location.hash) && kb && kb.cins === "erkek" && kb.slotlar.length === G.erkek.parcalar.length &&
       kb.slotlar.every((sl, i) => sl.u === G.erkek.parcalar[i].u) && a.d.querySelectorAll(".pano .ks .pcard").length === G.erkek.parcalar.length, kb ? kb.slotlar.filter((sl, i) => sl.u !== G.erkek.parcalar[i].u).length + " farklı" : "kombin yok");
+    // Dipbu AI'da kombin açıkken başka kombin açılacaksa önce sorulur
+    a.w.history.pushState(null, "", "/gunun-kombini/kadin"); a.w.dispatchEvent(new a.w.PopStateEvent("popstate")); await bekle(500); await a.durul();
+    await gkTik("[data-gkduzenle]", 400);
+    const sor = a.d.getElementById("sheet");
+    bak("günün kombini: Dipbu AI'da açık kombin varken önce soruyor (kaydet / kaydetmeden aç / vazgeç)", !!sor && /yerine açılsın mı/.test(sor.textContent) && !!sor.querySelector('[data-aidegis="kaydet"]') && !!sor.querySelector('[data-aidegis="ac"]') && a.w.DIPBU_TEST.ai.durum().kb.cins === "erkek", sor ? sor.textContent.slice(0, 120) : "sorulmadı");
+    await gkTik('#sheet [data-aidegis="ac"]', 700);
+    kb = a.w.DIPBU_TEST.ai.durum().kb;
+    bak("günün kombini: Kaydetmeden aç → kadın kombini Dipbu AI'da", !!kb && kb.cins === "kadin" && kb.slotlar.every((sl, i) => sl.u === G.kadin.parcalar[i].u),
+      kb ? kb.cins + " · " + kb.slotlar.map((sl, i) => sl.u === G.kadin.parcalar[i].u ? "=" : i + ":" + String(sl.u).slice(8, 50) + (sl.uX ? " uX" : "") + (sl.uAra ? " uAra" : "")).join(" ") : "yok");
+    // Seçili ürün panonun aday listesinde değilken dosyası daha iniyorsa yerine başka ürün konmaz (eskiden konuyor, ürün kayboluyordu); dosya inince o ürün gelir
+    {
+      const kb2 = a.w.DIPBU_TEST.ai.durum().kb, i = kb2 ? kb2.slotlar.findIndex(sl => sl.uOk && !sl.uX && sl.s) : -1;
+      let F = "", U = "", S = "";
+      if (i >= 0) for (const f of fs.readdirSync(KAT).sort()) {
+        if (!f.endsWith(".js") || a.istenen.includes(f)) continue;
+        const icerik = fs.readFileSync(path.join(KAT, f), "utf8"), m = icerik.match(/\["([^"|]+)\|([^"|\]]+)[^"\]]*"\]\s*=/);
+        if (!m || m[2] !== kb2.slotlar[i].pc.kategori || m[1] === kb2.slotlar[i].s) continue;
+        const kw = {}; try { new Function("window", icerik)(kw); } catch (e) { continue; }
+        const o = Object.values(kw.KATALOG || {})[0], r = o && (o.r || []).find(x => /k/.test(x[5] || "") && x[2] > x[1] && x[4]);
+        if (r) { F = f; U = o.ub + r[3]; S = m[1]; break; }
+      }
+      if (!F) bak("günün kombini: seçili ürünün dosyası inerken yerine başka ürün konmuyor", false, i < 0 ? "uygun parça yok" : "uygun dosya yok");
+      else {
+        GECIK.set(F, 3000);
+        const sl = kb2.slotlar[i]; Object.assign(sl, { u: U, s: S }); delete sl.uOk; delete sl.uBek; delete sl.uAra; kb2.sec = false;
+        const git = async (y, ms) => { a.w.history.pushState(null, "", y); a.w.dispatchEvent(new a.w.PopStateEvent("popstate")); await bekle(ms); };
+        await git("/favoriler", 200); await git("/ai", 1300);
+        const k1 = a.d.querySelectorAll(".pano .ks")[i], ara = sl.u === U && !!k1 && !!k1.querySelector(".isk-k");
+        await bekle(3000); await a.durul();
+        const k2 = a.d.querySelectorAll(".pano .ks")[i], son = a.w.DIPBU_TEST.ai.durum().kb.slotlar[i];
+        bak("günün kombini: seçili ürünün dosyası inerken yerine başka ürün konmuyor; inince o ürün geliyor", ara && son.u === U && !!k2 && !k2.querySelector(".isk-k") && !!k2.querySelector(".pcard") && a.istenen.includes(F),
+          [F, "beklerken: " + (ara ? "iskelet" : sl.u === U ? "başka kart" : "ürün değişti"), "sonra: " + (son.u === U ? "aynı ürün" : "değişti")].join(" · "));
+        GECIK.delete(F);
+      }
+    }
     bak("günün kombini: JS hatası yok", a.hatalar.length === 0, a.hatalar.join(" · "));
     a.w.close();
     // Kadın seçiliyse yalnızca kadın kartı; Dipbu AI açılışında da bölüm var
@@ -1146,22 +1197,16 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       const tik = istek.find(i => i.yol === "/hak/olay" && i.g && i.g.ad === "davet_tik");
       bak("haklar: davet bağlantısı kodu saklıyor, tıklamayı sayıyor, ana sayfayı açıyor", t.w.localStorage.getItem("ir-davet") === '"AYSE"' && !!tik && tik.g.kod === "AYSE" && t.w.location.pathname === "/" && t.kart() >= 20, (t.w.localStorage.getItem("ir-davet") || "") + " " + t.w.location.pathname);
       bak("haklar: bu cihaza rastgele kimlik verildi", /^"[A-Za-z0-9_-]{16,64}"$/.test(t.w.localStorage.getItem("ir-cihaz") || ""), t.w.localStorage.getItem("ir-cihaz"));
-      // Günün kombini → Mankende gör: hak dolmuş (ödeme anahtarı kapalı)
-      const gk = t.d.querySelector("[data-gkmanken]");
-      await tikla(t, gk, 500);
-      const mi = istek.filter(i => i.yol === "/manken" && !(i.g && i.g.varsa)).slice(-1)[0];
-      bak("haklar: Mankende gör isteği cihaz kimliğiyle gidiyor", !!mi && /^[A-Za-z0-9_-]{16,64}$/.test(mi.h["x-dipbu-cihaz"] || ""), JSON.stringify((mi || {}).h || {}));
-      const sh = t.d.getElementById("sheet");
-      bak("haklar: hak dolunca sakin limit ekranı, yenilenme günü yazıyor, satın alma teklifi yok", !!gk && !!sh && /Bu haftaki 3 Mankende gör hakkın doldu\. Pazartesi yenilenir\./.test(sh.textContent) && !sh.querySelector("[data-satin], .hak-plus") && !!sh.querySelector("[data-close-sheet]"), sh ? sh.textContent.slice(0, 160) : "sayfa yok");
-      bak("haklar: ödeme anahtarı kapalıyken ödeme ekranı sayılmadı", !istek.some(i => i.g && i.g.ad === "odeme_ekrani"));
+      // Sitede yapay zekâ özellikleri uygulamada: Mankende gör ve fotoğraf düğmesi indirme penceresini açar, istek gitmez
+      const MU = [{ img: "https://img-lcwaikiki.mncdn.com/u1a.jpg", ad: "Bluz", k: "bluz", rol: "ust" }, { img: "https://img-lcwaikiki.mncdn.com/u1b.jpg", ad: "Pantolon", k: "pantolon", rol: "alt" }];
+      const once0 = istek.length;
+      await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU); await bekle(400);
+      let sh = t.d.getElementById("sheet");
+      bak("site: Mankende gör uygulamayı indir penceresini açıyor; mağaza adresi yokken \"çok yakında\"", !!sh && !!sh.querySelector(".uyg-s") && /Mankende gör uygulamada/.test(sh.textContent) && /çok yakında/.test(sh.textContent) && !istek.slice(once0).some(i => i.yol === "/manken"), sh ? sh.textContent.slice(0, 160) : "pencere yok");
       await tikla(t, "#sheet [data-close-sheet]", 400);
-      // Ödeme anahtarı açık (sitede): Plus anlatılır, satın alma uygulamadan
-      manken = () => ({ st: 429, j: LIMIT("manken", true) });
-      t.w.localStorage.setItem("ir-consent", '"yes"');
-      await tikla(t, "[data-gkmanken]", 500);
-      const sh2 = t.d.getElementById("sheet");
-      bak("haklar: anahtar açıkken limit ekranında Dipbu Plus; sitede satın alma düğmesi yok, uygulamaya yönlendiriyor", !!sh2 && !!sh2.querySelector(".hak-plus") && /Ayda 100 Mankende gör/.test(sh2.textContent) && !sh2.querySelector("[data-satin]") && /uygulamasından alınır/.test(sh2.textContent), sh2 ? sh2.textContent.slice(0, 200) : "");
-      bak("haklar: ödeme ekranı görüntülemesi sayıldı (izin verilmişken)", istek.some(i => i.yol === "/hak/olay" && i.g && i.g.ad === "odeme_ekrani"));
+      await tikla(t, ".ai-serit [data-foto]", 500);
+      sh = t.d.getElementById("sheet");
+      bak("site: fotoğraf düğmesi uygulamayı indir penceresini açıyor", !!sh && /Fotoğrafla arama uygulamada/.test(sh.textContent) && !istek.slice(once0).some(i => i.yol === "/kombin"), sh ? sh.textContent.slice(0, 120) : "pencere yok");
       await tikla(t, "#sheet [data-close-sheet]", 400);
       // Fotoğraf hakkı dolunca fotoğraf ekranında aynı sakin mesaj
       await t.w.DIPBU_TEST.hak.foto("data:image/jpeg;base64,AAAA"); await bekle(400);
@@ -1181,16 +1226,28 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
         bitir: async o => { satin.push("bitir:" + o.islem); }, bekleyenler: async () => ({ islemler: [] }),
         geriYukle: async () => { satin.push("geri"); return { islemler: [{ urun: "plus_aylik", islem: "1001" }] }; } };
       const FM = { addListener: () => ({ remove() {} }), requestPermissions: async () => ({ receive: "granted" }), getToken: async () => ({ token: "t" }), subscribeToTopic: async () => {}, unsubscribeFromTopic: async () => {} };
-      manken = () => ({ st: 429, j: LIMIT("manken", true) });
+      manken = () => ({ st: 429, j: LIMIT("manken", false) });
+      const MU = [{ img: "https://img-lcwaikiki.mncdn.com/u1a.jpg", ad: "Bluz", k: "bluz", rol: "ust" }, { img: "https://img-lcwaikiki.mncdn.com/u1b.jpg", ad: "Pantolon", k: "pantolon", rol: "alt" }];
       const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: FM, DipbuSatin: DS } }; w.fetch = sahteFetch(w); });
-      await tikla(t, "[data-gkmanken]", 600);
+      // Hak dolmuş, ödeme anahtarı kapalı: sakin limit ekranı, teklif yok
+      await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU); await bekle(500);
+      const mi = istek.filter(i => i.yol === "/manken" && !(i.g && i.g.varsa)).slice(-1)[0];
+      bak("uygulama: Mankende gör isteği cihaz kimliğiyle gidiyor", !!mi && /^[A-Za-z0-9_-]{16,64}$/.test(mi.h["x-dipbu-cihaz"] || ""), JSON.stringify((mi || {}).h || {}));
+      const sh0 = t.d.getElementById("sheet");
+      bak("uygulama: hak dolunca sakin limit ekranı, yenilenme günü yazıyor, satın alma teklifi yok", !!sh0 && /Bu haftaki 3 Mankende gör hakkın doldu\. Pazartesi yenilenir\./.test(sh0.textContent) && !sh0.querySelector("[data-satin], .hak-plus") && !!sh0.querySelector("[data-close-sheet]"), sh0 ? sh0.textContent.slice(0, 160) : "sayfa yok");
+      bak("uygulama: ödeme anahtarı kapalıyken ödeme ekranı sayılmadı", !istek.some(i => i.g && i.g.ad === "odeme_ekrani"));
+      await tikla(t, "#sheet [data-close-sheet]", 400);
+      // Ödeme anahtarı açık: Dipbu Plus ve 20'lik paket
+      manken = () => ({ st: 429, j: LIMIT("manken", true) });
+      await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU); await bekle(600);
       const sh = t.d.getElementById("sheet"), al = sh && sh.querySelector('[data-satin="plus_aylik"]');
+      bak("uygulama: ödeme ekranı görüntülemesi sayıldı", istek.some(i => i.yol === "/hak/olay" && i.g && i.g.ad === "odeme_ekrani"));
       bak("uygulama: limit ekranında Plus (aylık, yıllık) ve 20'lik paket, fiyatlar mağazadan, geri yükleme ve koşullar", !!al && !!sh.querySelector('[data-satin="plus_yillik"]') && !!sh.querySelector('[data-satin="jeton_20"]') && /99,99 TL/.test(al.textContent) && !!sh.querySelector("[data-satin-geri]") && /kendiliğinden yenilenir/.test(sh.textContent) && !!sh.querySelector('a[href="#/kosullar"]'), sh ? sh.textContent.slice(0, 220) : "");
       await tikla(t, al, 600);
       const si = istek.filter(i => i.yol === "/hak/satin").slice(-1)[0];
       bak("uygulama: satın alma sunucuya bildirildi, sunucu yazınca işlem kapatıldı, Plus açıldı", JSON.stringify(satin) === JSON.stringify(["al:plus_aylik", "bitir:1001"]) && !!si && si.g.platform === "ios" && si.g.islem === "1001" && si.g.urun === "plus_aylik" && t.w.DIPBU_TEST.hak.durum().plus === true && /Dipbu Plus açıldı/.test(t.d.getElementById("toast").textContent), JSON.stringify(satin) + " " + t.d.getElementById("toast").textContent);
       t.w.DIPBU_TEST.hak.kaydet(HAK0());
-      await tikla(t, "[data-gkmanken]", 600);
+      await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU); await bekle(600);
       await tikla(t, "#sheet [data-satin-geri]", 600);
       bak("uygulama: satın alımları geri yükle", satin.includes("geri") && istek.some(i => i.yol === "/hak/geriyukle" && i.g.islemler[0].islem === "1001") && /geri yüklendi/.test(t.d.getElementById("toast").textContent), t.d.getElementById("toast").textContent);
       // Özel alarm (Plus): marka + beden seçilir, konuya abone olunur
@@ -1200,8 +1257,31 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       await tikla(t, mg, 150); await tikla(t, '#sheet [data-alarm-sec="b|g:M"]', 150); await tikla(t, "#sheet [data-alarm-kur]", 500);
       const al2 = t.w.DIPBU_TEST.hak.alarmlar(), push = JSON.parse(t.w.localStorage.getItem("ir-push") || "{}");
       bak("uygulama: özel alarm kuruldu, konusuna abone olundu", al2.length === 1 && al2[0].b === "g:M" && (push.t || []).includes(t.w.DIPBU_TEST.hak.alarmKonu(al2[0])), JSON.stringify(al2) + " " + JSON.stringify(push.t || []));
+      bak("uygulama: uygulamada indirme penceresi açılmıyor", !t.d.querySelector(".uyg-s"));
       bak("uygulama: haklar JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
+    } })();
+    // Siteye gelince uygulamayı indir penceresi: günde bir kez, çerez sorusu yanıtlandıktan sonra; mağaza adresi varsa karekod
+    await (async () => { {
+      const t = await ac("/", w => { w.DIPBU_TEST = {}; w.DIPBU_TEST_UYG = 1; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.fetch = sahteFetch(w); });
+      await bekle(1600);
+      const sh = t.d.getElementById("sheet");
+      bak("site: açılışta uygulamayı indir penceresi (adres yokken çok yakında)", !!sh && !!sh.querySelector(".uyg-s") && /Dipbu uygulamasını indir/.test(sh.textContent) && /çok yakında/.test(sh.textContent) && +t.w.localStorage.getItem("ir-uyg") > 0, sh ? sh.textContent.slice(0, 120) : "pencere yok");
+      bak("site: kendiliğinden açılan pencerede odak pencerenin kendisinde (düğmede odak halkası yok)", !!sh && t.d.activeElement === sh.querySelector(".sheet"), t.d.activeElement ? t.d.activeElement.outerHTML.slice(0, 60) : "");
+      const ls = {}; for (let i = 0; i < t.w.localStorage.length; i++) { const k = t.w.localStorage.key(i); ls[k] = t.w.localStorage.getItem(k); }
+      t.w.close();
+      const t2 = await ac("/", w => { w.DIPBU_TEST = {}; w.DIPBU_TEST_UYG = 1; w.localStorage.clear(); Object.keys(ls).forEach(k => w.localStorage.setItem(k, ls[k])); w.fetch = sahteFetch(w); });
+      await bekle(1600);
+      bak("site: pencere aynı gün yeniden açılmıyor", !t2.d.querySelector(".uyg-s"));
+      t2.w.close();
+      const t3 = await ac("/", w => { w.DIPBU_TEST = {}; w.DIPBU_TEST_UYG = 1; w.localStorage.clear(); w.fetch = sahteFetch(w); w.DIPBU_UYGULAMA = { ios: "https://apps.apple.com/tr/app/dipbu/id1", android: "https://play.google.com/store/apps/details?id=app.dipbu" }; });
+      await bekle(1600);
+      bak("site: çerez sorusu bekliyorken pencere açılmıyor", !!t3.d.getElementById("consent") && !t3.d.querySelector(".uyg-s"));
+      await tikla(t3, '[data-consent="no"]', 1000);
+      const sh3 = t3.d.getElementById("sheet");
+      bak("site: çerez sorusu yanıtlanınca pencere; bilgisayarda karekod ve mağaza bağlantıları", !!sh3 && !!sh3.querySelector('.uyg-qr img[src="/assets/indir-qr.svg"]') && !!sh3.querySelector('a[data-uyg-indir="ios"][href^="https://apps.apple.com"]') && !!sh3.querySelector('a[data-uyg-indir="android"]'), sh3 ? sh3.textContent.slice(0, 160) : "pencere yok");
+      bak("site: uygulama penceresi JS hatası yok", t3.hatalar.length === 0, t3.hatalar.join(" · "));
+      t3.w.close();
     } })();
     // Profil: girişliyken davet kodu (yeni hesapta) ve kalan haklar
     await (async () => { {

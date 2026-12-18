@@ -14,7 +14,7 @@ const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında de
 const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek } from "./uye.js";
-import { Manken, mankenUcu } from "./manken.js";
+import { Manken, mankenUcu, gkMankenUret, WEB_KOKEN } from "./manken.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri } from "./hak.js";
 export { Uye, Manken, Defter };
 const IZINLI_KOKEN = /^(https:\/\/(www\.)?dipbu\.app|capacitor:\/\/localhost|ionic:\/\/localhost|https?:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
@@ -196,6 +196,8 @@ const cevap = (govde, durum, koken) => new Response(JSON.stringify(govde), { sta
   "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, koken ? { "access-control-allow-origin": koken, vary: "Origin" } : {}) });
 
 export default {
+  // Zamanlanmış iş (wrangler.toml [triggers]): günün kombini görselleri
+  async scheduled(event, env, ctx) { ctx.waitUntil(gkMankenUret(env)); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url), koken = req.headers.get("origin") || "", izinli = IZINLI_KOKEN.test(koken) ? koken : "";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: izinli ? {
@@ -225,6 +227,8 @@ export default {
     let govde; try { govde = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
     const resim = String((govde && govde.resim) || "");
     if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(resim) || resim.length > EN_BUYUK) return cevap({ hata: "Fotoğraf okunamadı." }, 400, izinli);
+    // Fotoğraf özellikleri yalnızca uygulamada (web sitesi uygulamaya yönlendirir)
+    if (WEB_KOKEN.test(izinli)) return cevap({ hata: "Fotoğrafla arama Dipbu uygulamasında.", uygulama: true }, 403, izinli);
     // Fotoğraf hakkı (görselden ürün + fotoğraftan kombin ortak): model çağrılmadan önce ayrılır, olmazsa geri verilir
     const hak = await hakAl(req, env, "foto", govde);
     if (hak && !hak.izin) return cevap(hak.limit, 429, izinli);
