@@ -71,10 +71,12 @@ export function mankenIstek(g) {
    ve istemciye "kullanilan" listesinde bildirilir. */
 export function panolar(urunler) {
   const ilk = r => urunler.find(u => u.rol === r);
-  const ust = ilk("ust"), alt = ilk("alt"), tek = ilk("tek"), takim = ilk("takim"), dis = ilk("ceket") || ilk("dis"), ayak = ilk("ayak"), canta = ilk("canta");
+  const ust = ilk("ust"), alt = ilk("alt"), tek = ilk("tek"), takim = ilk("takim"), ceket = ilk("ceket"), mont = ilk("dis"), ayak = ilk("ayak"), canta = ilk("canta");
+  const iki = ceket && mont, dis = ceket || mont;   // ceket ve kaban birlikteyse ikisi aynı panoda (kaban üstte)
   const P = [];
-  if (takim) P.push([takim, ust].filter(Boolean));
-  else if (tek) P.push([tek, dis].filter(Boolean));
+  if (takim) { P.push([takim, ust].filter(Boolean)); if (mont) P.push([mont]); }
+  else if (tek) { if (iki) P.push([tek], [mont, ceket]); else P.push([tek, dis].filter(Boolean)); }
+  else if (iki) { P.push([mont, ceket]); if (ust || alt) P.push([ust, alt].filter(Boolean)); }
   else { if (dis || ust) P.push([dis, ust].filter(Boolean)); if (alt) P.push([alt]); }
   if (ayak || canta) P.push([ayak, canta].filter(Boolean));
   return P.filter(p => p.length).slice(0, 3);
@@ -90,7 +92,7 @@ export function istem(cins, P) {
     "relaxed standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
     "Remove all of the person's original clothing and dress the person only in these products: " + satir + ". " +
     "Copy every product faithfully from its reference image: same colour, pattern, print, logo, fabric texture, length, fit and cut. Ignore any person, mannequin or background in the product images. " +
-    (var_("dis") || var_("ceket") ? "The jacket or coat is worn over the top. " : "") +
+    (var_("dis") && (var_("ceket") || var_("takim")) ? "The coat is the outermost layer, worn open over the jacket so both are visible. " : var_("dis") || var_("ceket") ? "The jacket or coat is worn over the top. " : "") +
     (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
     (var_("canta") ? "The bag is carried naturally in one hand or on the shoulder. " : "") +
     (var_("ayak") ? "" : "Keep the person's plain white sneakers. ") +

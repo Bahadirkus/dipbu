@@ -3469,8 +3469,8 @@
   /* Sunucudaki panolarla aynı kural (api/manken.js panolar): üst katman (+ içindeki), alt, ayakkabı (+ çanta). Mankende
      hangi parçaların görüneceği beklerken de yazılsın diye istemcide de hesaplanır; sunucunun "kullanilan" listesi kesindir. */
   function mankenKullan(l) {
-    const ilk = r => l.find(u => u.rol === r), ust = ilk("ust"), dis = ilk("ceket") || ilk("dis");
-    const P = ilk("takim") ? [[ilk("takim"), ust]] : ilk("tek") ? [[ilk("tek"), dis]] : [[dis, ust], [ilk("alt")]];
+    const ilk = r => l.find(u => u.rol === r), ust = ilk("ust"), alt = ilk("alt"), ceket = ilk("ceket"), mont = ilk("dis"), iki = ceket && mont, dis = ceket || mont;
+    const P = ilk("takim") ? [[ilk("takim"), ust], [mont]] : ilk("tek") ? (iki ? [[ilk("tek")], [mont, ceket]] : [[ilk("tek"), dis]]) : iki ? [[mont, ceket], [ust, alt]] : [[dis, ust], [alt]];
     P.push([ilk("ayak"), ilk("canta")]);
     return P.map(p => p.filter(Boolean)).filter(p => p.length).slice(0, 3).flat();
   }
