@@ -4,7 +4,7 @@
    adresler; başka sunucudan görsel alınmaz). Çıktı temsili bir görseldir; uygulama bunu açıkça yazar.
 
    Model: Workers AI FLUX.2 [klein] 4B (en çok 4 referans görsel, her biri 512x512'den küçük olmalı).
-   Ürün fotoğrafları Images bağlamasıyla 448 piksele küçültülür. Fiyat (Aralık 2026): girdi kare başına $0.000059,
+   Ürün fotoğrafları Images bağlamasıyla 504 piksele (512'nin altı, tek kare) küçültülür. Fiyat (Aralık 2026): girdi kare başına $0.000059,
    çıktı 512x512 kare başına $0.000287 → 768x1024 görsel + 4 ürün ≈ $0.0014 (≈125 neuron).
 
    Önbellek: aynı cinsiyet + aynı ürün fotoğrafları = aynı anahtar. Görsel o anahtarın Durable Object'inde saklanır,
@@ -17,14 +17,15 @@
 import { DurableObject } from "cloudflare:workers";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const EN_COK_URUN = 4, GIRDI_PIKSEL = 448, EN_BUYUK_GIRDI = 6e6, EN_BUYUK_CIKTI = 1.9e6;
+const ISTEM_SURUM = "3";   // istem değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez
+const EN_COK_URUN = 4, GIRDI_PIKSEL = 504, EN_BUYUK_GIRDI = 6e6, EN_BUYUK_CIKTI = 1.9e6;
 // Dipbu katalogundaki ürün fotoğraflarının sunucuları (data/katalog/*.js "ib" alanları)
 const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|konyalisaat\.com\.tr|saatvesaat\.com\.tr)$/;
 const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knitwear", sweat: "sweatshirt", gomlek: "shirt", tisort: "t-shirt", bluz: "blouse",
   elbise: "dress or skirt", pantolon: "trousers", spor: "sportswear", ayakkabi: "shoes", bot: "boots", canta: "bag", aksesuar: "accessory", taki: "jewelry", corap: "socks" };
 
 export const mankenAnahtar = async (cins, imgs) => {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cins + "|" + imgs.slice().sort().join("|")));
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ISTEM_SURUM + "|" + cins + "|" + imgs.slice().sort().join("|")));
   return [...new Uint8Array(b)].slice(0, 16).map(x => x.toString(16).padStart(2, "0")).join("");
 };
 
@@ -48,13 +49,26 @@ const istem = (cins, urunler) =>
   "The model wears exactly these products and nothing else visible: " +
   urunler.map((u, i) => "the " + (KAT_AD[u.k] || "item") + " from image " + i + (u.ad ? " (" + u.ad + ")" : "")).join("; ") + ". " +
   "Copy every product faithfully from its reference image: same colour, pattern, print, logo, fabric texture, length and cut. Do not invent extra garments, logos or text. " +
-  "If an item is a bag, the model holds it or carries it on the shoulder. Neutral calm face, no text, no watermark.";
+  "If an item is a bag, the model holds it or carries it on the shoulder. " +
+  "Do not add anything that is not in the reference images: no sunglasses, glasses, hat, jewelry, watch, belt, scarf, extra jacket or visible undershirt. " +
+  "Neutral calm face, no text, no watermark.";
 
 const tip = b => b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : b[0] === 0x89 && b[1] === 0x50 ? "image/png" : b[0] === 0x52 && b[8] === 0x57 ? "image/webp" : "";
 const b64 = s => { const t = atob(s); const a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
 
+// Mağaza CDN'leri küçük boyut verebilir (ör. mnresize/400/400); modele gitmeden önce 1000 px'lik sürüm istenir. Fiyat değişmez.
+function buyukKaynak(u) {
+  try {
+    const a = new URL(u);
+    if (/\.mncdn\.com$/.test(a.hostname)) { a.pathname = a.pathname.replace(/^\/mnresize\/\d+\/(\d+|-)\//, "/mnresize/1000/-/"); return a.toString(); }
+    if (a.hostname === "cdn.shopify.com") { a.searchParams.set("width", "1000"); return a.toString(); }
+    if (a.hostname === "images.puma.com") return u.replace(/\/w\/\d+\/h\/\d+\//, "/w/1000/h/1000/");
+  } catch (e) {}
+  return u;
+}
 async function urunGorseli(env, url) {
-  const r = await fetch(url, { headers: { accept: "image/jpeg,image/png,image/webp,image/*" }, cf: { cacheTtl: 86400 } });
+  let r = await fetch(buyukKaynak(url), { headers: { accept: "image/jpeg,image/png,image/webp,image/*" }, cf: { cacheTtl: 86400 } });
+  if (!r.ok && buyukKaynak(url) !== url) r = await fetch(url, { headers: { accept: "image/jpeg,image/png,image/webp,image/*" }, cf: { cacheTtl: 86400 } });
   if (!r.ok || !r.body) throw new Error("gorsel " + r.status);
   const boy = +(r.headers.get("content-length") || 0); if (boy > EN_BUYUK_GIRDI) throw new Error("gorsel buyuk");
   const out = await env.IMAGES.input(r.body).transform({ width: GIRDI_PIKSEL, height: GIRDI_PIKSEL, fit: "pad", background: "#ffffff" }).output({ format: "image/jpeg", quality: 88 });
@@ -63,9 +77,10 @@ async function urunGorseli(env, url) {
 
 export class Manken extends DurableObject {
   // Bu nesne tek bir kombinin (anahtarın) görselini tutar; "sayac|YYYY-MM-DD" adlı nesne günlük üretimi sayar.
-  async say(sinir) {
+  // bak: sınır dolmadı mı (saymaz); say: başarılı üretimden sonra bir artırır. Başarısız deneme sınırdan yemez.
+  async bak(sinir) { return ((await this.ctx.storage.get("n")) || 0) < sinir; }
+  async say() {
     const n = (await this.ctx.storage.get("n")) || 0;
-    if (n >= sinir) return false;
     await this.ctx.storage.put("n", n + 1);
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 3 * 864e5);
     return true;
@@ -78,7 +93,8 @@ export class Manken extends DurableObject {
     if (this.isliyor) return this.isliyor;   // aynı anda gelen aynı kombin bir kez üretilir
     this.isliyor = (async () => {
       try {
-        if (!(await this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun)).say(sinir))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
+        const sayac = this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun));
+        if (!(await sayac.bak(sinir))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
         const girdi = await Promise.all(istek.urunler.map(u => urunGorseli(this.env, u.img)));
         const form = new FormData();
         form.append("prompt", istem(istek.cins, istek.urunler));
@@ -94,6 +110,7 @@ export class Manken extends DurableObject {
           veri = new Uint8Array(await o.response().arrayBuffer()); t = "image/jpeg";
         }
         await this.ctx.storage.put({ img: veri.buffer, tip: t, at: Date.now() });
+        await sayac.say();
         return { ok: true, yeni: true };
       } catch (e) {
         const m = String((e && e.message) || e);
