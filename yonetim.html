@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dipbu · Yönetim özeti</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Outfit";src:url(assets/fonts/outfit-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Outfit";src:url(assets/fonts/outfit-latin-ext.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+:root{--ink:#000;--ink-2:#3a3a40;--muted:#6b6b72;--line:#e6e6ea;--fog:#f3f3f6;--red:#d6143f;--ok:#0a7a38;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--display:"Outfit",var(--font)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header img{height:26px;display:block}
+h1{font:600 28px/1.1 var(--display);letter-spacing:-.02em;margin:18px 0 4px}
+h2{font:600 19px var(--display);letter-spacing:-.01em;margin:30px 0 10px}
+.alt{color:var(--muted);font-size:13.5px;margin:0}
+button,input{font:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.btn.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+input{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4d4da;background:#fff;font-size:16px}
+.giris{max-width:360px;margin:60px auto;display:flex;flex-direction:column;gap:10px}
+.hata{color:var(--red);font-size:14px;min-height:20px;margin:0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kart{padding:14px;border-radius:14px;background:var(--fog)}
+.kart small{display:block;color:var(--muted);font-size:12.5px}
+.kart b{display:block;font:600 26px/1.15 var(--display);letter-spacing:-.02em;margin-top:2px}
+.kart i{font-style:normal;font-size:12.5px;color:var(--ink-2)}
+.tablo{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+thead th{font-weight:600;color:var(--ink-2);background:#fafafb}
+thead th:first-child{background:#fafafb}
+tr:last-child td{border-bottom:0}
+.sec{display:flex;gap:8px;flex-wrap:wrap}
+.sec button{min-height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--fog);font-weight:600;cursor:pointer}
+.sec button.on{background:var(--ink);color:#fff}
+.satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.anahtar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border-radius:14px;border:1px solid var(--line)}
+.anahtar p{margin:0}
+.durum{font-weight:700}
+.durum.acik{color:var(--ok)}
+.not{color:var(--muted);font-size:13px;margin:8px 0 0}
+.kodlink{color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<main id="m">
+  <header><a href="./"><img src="assets/logo.svg" alt="Dipbu"></a><span class="alt" id="saat"></span></header>
+  <div class="giris" id="giris">
+    <h1>Yönetim özeti</h1>
+    <p class="alt">Gelir modeli ölçümü, davet kodları ve ödeme ekranı anahtarı.</p>
+    <input id="parola" type="password" autocomplete="current-password" placeholder="Yönetim parolası">
+    <button class="btn" id="gir">Aç</button>
+    <p class="hata" id="hata"></p>
+  </div>
+  <div id="ozet" hidden></div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var API = "https://dipbu-api.dipbu-app.workers.dev/hak/yonetim";
+  var P = "", V = null, DONEM = "hafta";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var sayi = function (n) { return (+n || 0).toLocaleString("tr-TR"); };
+  var tl = function (n) { return (+n || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " TL"; };
+  var yuzde = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
+  function cagir(yol, govde) {
+    return fetch(API + yol, { method: govde ? "POST" : "GET", headers: { "content-type": "application/json", "x-dipbu-yonetim": P }, body: govde ? JSON.stringify(govde) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.hata || ("HTTP " + r.status)); return j; }); });
+  }
+  function yukle() {
+    return cagir("/ozet").then(function (j) { V = j; try { sessionStorage.setItem("dipbu-yonetim", P); } catch (e) {} $("giris").hidden = true; $("ozet").hidden = false; ciz(); })
+      .catch(function (e) { $("hata").textContent = e.message || "Açılamadı"; $("giris").hidden = false; $("ozet").hidden = true; });
+  }
+  var DONEMLER = [["bugun", "Bugün"], ["dun", "Dün"], ["hafta", "Son 7 gün"], ["gecenHafta", "Önceki 7 gün"], ["ay", "Son 30 gün"]];
+  function ciz() {
+    var b = V[DONEM], d7 = V.d7, o = "";
+    $("saat").textContent = "Güncel: " + new Date(V.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    o += '<h1>Yönetim özeti</h1><p class="alt">Toplam ' + sayi(V.toplam.uye) + " üye · " + sayi(V.toplam.cihaz) + " girişsiz cihaz (yapay zekâ kullanan) · " + sayi(V.toplam.plus) + " aktif Plus</p>";
+    o += '<h2>Dönem</h2><div class="sec">' + DONEMLER.map(function (x) { return '<button data-donem="' + x[0] + '" class="' + (DONEM === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    var kart = function (ad, n, alt) { return '<div class="kart"><small>' + esc(ad) + "</small><b>" + n + "</b>" + (alt ? "<i>" + alt + "</i>" : "") + "</div>"; };
+    o += '<h2>Kullanım</h2><div class="kpi">' +
+      kart("Gelen kişi (gün gün tekil)", sayi(b.aktif), sayi(b.aktif_uye) + " üye") +
+      kart("Kayıt", sayi(b.kayit), sayi(b.davet) + " davet koduyla") +
+      kart("Mankende gör", sayi(b.manken), sayi(b.manken_kisi) + " kişi · önbellekten " + sayi(b.manken_onbellek)) +
+      kart("Fotoğraf özelliği", sayi(b.foto), sayi(b.foto_kisi) + " kişi") +
+      kart("Limite takılma: manken", sayi(b.limit_manken), sayi(b.limit_manken_kisi) + " kişi") +
+      kart("Limite takılma: fotoğraf", sayi(b.limit_foto), sayi(b.limit_foto_kisi) + " kişi") +
+      kart("Mağazaya gitme", sayi(b.magaza_git), sayi(b.magaza_git_kisi) + " kişi") +
+      "</div>";
+    o += '<h2>Gelir</h2><div class="kpi">' +
+      kart("Ödeme ekranı görüntüleme", sayi(b.odeme_ekrani), sayi(b.odeme_ekrani_kisi) + " kişi") +
+      kart("Satın alma", sayi(b.satin_alma), "dönüşüm " + yuzde(b.satin_alma_kisi, b.odeme_ekrani_kisi)) +
+      kart("Satın alma tutarı", tl(b.satin_tutar), "iade " + sayi(b.iade)) +
+      kart("7. gün geri dönüş (tümü)", yuzde(d7.tum.d, d7.tum.n), sayi(d7.tum.d) + " / " + sayi(d7.tum.n) + " üye") +
+      kart("7. gün geri dönüş (son 14 gün kaydı)", yuzde(d7.son.d, d7.son.n), sayi(d7.son.d) + " / " + sayi(d7.son.n) + " üye") +
+      "</div><p class=\"not\">7. gün geri dönüş: kayıttan en az 7 gün sonra Dipbu'yu yeniden açan üyeler (kaydı 7 günü geçmiş üyeler içinde). Tutarlar mağazanın bildirdiği satış fiyatıdır (Apple/Google payı düşülmemiş).</p>";
+    var G = V.gunler, alan = [["aktif", "Gelen"], ["kayit", "Kayıt"], ["manken", "Manken"], ["manken_onbellek", "Önbellek"], ["foto", "Fotoğraf"], ["limit_manken", "Limit M"], ["limit_foto", "Limit F"], ["magaza_git", "Mağaza"], ["odeme_ekrani", "Ödeme ekr."], ["satin_alma", "Satın alma"]];
+    o += '<h2>Son 14 gün</h2><div class="tablo"><table><thead><tr><th>Gün</th>' + alan.map(function (a) { return "<th>" + a[1] + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      G.slice().reverse().map(function (g) { return "<tr><td>" + new Date(g.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" }) + "</td>" + alan.map(function (a) { return "<td>" + sayi(g[a[0]]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+    o += '<h2>Davet kodları</h2><div class="tablo"><table><thead><tr><th>Kod</th><th>Tıklama</th><th>Kayıt</th><th>7. gün dönen</th><th>Plus ödemeleri</th><th>İlk 6 ay</th><th>%20 pay</th></tr></thead><tbody>' +
+      (V.kodlar.length ? V.kodlar.map(function (k) { return "<tr><td><b>" + esc(k.kod) + "</b> " + esc(k.ad || "") + '<br><span class="kodlink">dipbu.app/k/' + esc(k.kod) + "</span></td><td>" + sayi(k.tik) + "</td><td>" + sayi(k.kayit) + "</td><td>" + sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : "") + "</td><td>" + tl(k.plus_toplam) + "</td><td>" + tl(k.plus_6ay) + "</td><td><b>" + tl(k.pay) + "</b></td></tr>"; }).join("")
+        : '<tr><td colspan="7">Henüz kod yok.</td></tr>') + "</tbody></table></div>" +
+      '<p class="not">Pay: kodla gelen üyelerin, kodu girdikleri günden sonraki ilk 6 ayda yaptığı Plus ödemelerinin %20\'si.</p>' +
+      '<div class="satir" style="margin-top:12px"><input id="kkod" maxlength="24" placeholder="Yeni kod (ör. AYSE)" autocapitalize="characters" style="text-transform:uppercase"><input id="kad" maxlength="60" placeholder="Kimin (ör. Ayşe · Instagram)"><button class="btn" id="kekle">Kod ekle</button></div><p class="hata" id="khata"></p>';
+    o += '<h2>Ödeme ekranı</h2><div class="anahtar"><p>Limit dolunca Dipbu Plus ve görsel paketi teklifi: <span class="durum' + (V.odeme ? " acik" : "") + '">' + (V.odeme ? "AÇIK" : "KAPALI") + "</span><br><span class=\"alt\">Kapalıyken yalnızca “haftalık hakkın doldu, Pazartesi yenilenir” yazar.</span></p>" +
+      '<button class="btn ' + (V.odeme ? "line" : "") + '" id="anahtar">' + (V.odeme ? "Kapat" : "Aç") + "</button></div>" +
+      '<p class="not">Açmadan önce: App Store Connect ve Google Play\'de ürünler (plus_aylik, plus_yillik, jeton_20) ve sunucudaki mağaza anahtarları hazır olmalı.</p>' +
+      '<p class="not" style="margin-top:24px"><button class="btn line" id="yenile">Yenile</button> <button class="btn line" id="cik">Çıkış</button></p>';
+    $("ozet").innerHTML = o;
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.id === "gir") { P = $("parola").value; $("hata").textContent = ""; yukle(); }
+    else if (t.dataset.donem) { DONEM = t.dataset.donem; ciz(); }
+    else if (t.id === "yenile") yukle();
+    else if (t.id === "cik") { P = ""; try { sessionStorage.removeItem("dipbu-yonetim"); } catch (x) {} location.reload(); }
+    else if (t.id === "kekle") {
+      t.disabled = true; $("khata").textContent = "";
+      cagir("/kod", { kod: $("kkod").value, ad: $("kad").value }).then(yukle).catch(function (x) { $("khata").textContent = x.message; t.disabled = false; });
+    } else if (t.id === "anahtar") {
+      var ac = !V.odeme;
+      if (ac && !confirm("Ödeme ekranı açılsın mı? Limit dolunca kullanıcılar Dipbu Plus ve görsel paketi teklifini görecek.")) return;
+      t.disabled = true; cagir("/ayar", { odeme: ac }).then(yukle).catch(function (x) { alert(x.message); t.disabled = false; });
+    }
+  });
+  $("parola").addEventListener("keydown", function (e) { if (e.key === "Enter") $("gir").click(); });
+  try { P = sessionStorage.getItem("dipbu-yonetim") || ""; } catch (e) {}
+  if (P) yukle();
+})();
+</script>
+</body>
+</html>

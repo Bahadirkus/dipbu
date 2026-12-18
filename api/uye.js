@@ -63,7 +63,7 @@ async function oturumYaz(env, k, t) {
   const yuk = b64u(new TextEncoder().encode(JSON.stringify({ k, t, e: Date.now() + OTURUM_SURE })));
   return yuk + "." + b64u(await crypto.subtle.sign("HMAC", await imzaAnahtari(env), new TextEncoder().encode(yuk)));
 }
-async function oturumOku(env, req) {
+export async function oturumOku(env, req) {
   const m = /^Bearer ([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
   let dogru = false; try { dogru = await crypto.subtle.verify("HMAC", await imzaAnahtari(env), b64uCoz(m[2]), new TextEncoder().encode(m[1])); } catch (e) {}
   if (!dogru) return null;
@@ -90,7 +90,7 @@ export class Uye extends DurableObject {
     const eski = (await this.ctx.storage.get("profil")) || null, simdi = Date.now();
     const profil = { saglayici: p.saglayici, eposta: p.eposta || (eski && eski.eposta) || "", ad: p.ad || (eski && eski.ad) || "", olusturma: eski ? eski.olusturma : simdi, son: simdi, t: eski ? eski.t || 1 : 1 };
     await this.ctx.storage.put("profil", profil);
-    return { ad: profil.ad, eposta: profil.eposta, saglayici: profil.saglayici, t: profil.t, yeni: !eski };
+    return { ad: profil.ad, eposta: profil.eposta, saglayici: profil.saglayici, t: profil.t, yeni: !eski, olusturma: profil.olusturma };
   }
   async oku(t) {
     const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return null;
@@ -111,7 +111,8 @@ export class Uye extends DurableObject {
 }
 
 const anahtarOf = (s, sub) => s + ":" + sub;
-export async function uyeIstek(req, env, url, cevap, izinli) {
+/* kanca (worker.js): giriş ve hesap silinince Dipbu haklarına (api/hak.js) haber verir; onun hatası girişi bozmaz */
+export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
   if (!env.UYE) return cevap({ hata: "Üyelik şu an kapalı." }, 503, izinli);
   const yol = url.pathname;
   try {
@@ -124,7 +125,8 @@ export async function uyeIstek(req, env, url, cevap, izinli) {
       const ad = String(ic.name || [ic.given_name, ic.family_name].filter(Boolean).join(" ") || g.ad || "").trim().slice(0, 60);
       const eposta = ic.email && (ic.email_verified === undefined || ic.email_verified === true || ic.email_verified === "true") ? String(ic.email).slice(0, 120) : "";
       const k = anahtarOf(s, ic.sub), u = await env.UYE.get(env.UYE.idFromName(k)).kayit({ saglayici: s, eposta, ad });
-      return cevap({ oturum: await oturumYaz(env, k, u.t), uye: { ad: u.ad, eposta: u.eposta, saglayici: u.saglayici }, yeni: u.yeni }, 200, izinli);
+      let hak = null; if (kanca && kanca.giris) try { hak = await kanca.giris(env, req, k, u, g); } catch (e) { hak = null; }
+      return cevap(Object.assign({ oturum: await oturumYaz(env, k, u.t), uye: { ad: u.ad, eposta: u.eposta, saglayici: u.saglayici }, yeni: u.yeni }, hak ? { hak } : {}), 200, izinli);
     }
     const o = await oturumOku(env, req);
     if (!o) return cevap({ hata: "Oturum geçersiz. Yeniden giriş yap.", oturum: false }, 401, izinli);
@@ -144,6 +146,7 @@ export async function uyeIstek(req, env, url, cevap, izinli) {
     }
     if (yol === "/uye/sil" && req.method === "POST") {
       const ok = await stub.sil(o.t); if (!ok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
+      if (kanca && kanca.sil) try { await kanca.sil(env, o.k); } catch (e) {}
       return cevap({ ok: true }, 200, izinli);
     }
     return cevap({ hata: "yok" }, 404, izinli);

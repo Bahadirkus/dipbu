@@ -15,7 +15,8 @@ const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek } from "./uye.js";
 import { Manken, mankenUcu } from "./manken.js";
-export { Uye, Manken };
+import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri } from "./hak.js";
+export { Uye, Manken, Defter };
 const IZINLI_KOKEN = /^(https:\/\/(www\.)?dipbu\.app|capacitor:\/\/localhost|ionic:\/\/localhost|https?:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const EN_BUYUK = 1600000;   // gövde sınırı (uygulama fotoğrafı 640 piksele küçültüp ~60 KB gönderir)
 
@@ -182,17 +183,27 @@ async function asistanSor(env, g) {
   return jsonBul(r && (r.response !== undefined ? r.response : r));
 }
 
+// Girişte: cihaz hesaba bağlanır, yeni hesapta "kayıt" sayılır, davet kodu uygulanır; hesap silinince haklar özetle saklanır
+const UYE_KANCA = {
+  async giris(env, req, k, u, g) {
+    const D = defter(env); if (!D) return null;
+    const c = String(req.headers.get("x-dipbu-cihaz") || ""), cihaz = /^[A-Za-z0-9_-]{16,64}$/.test(c) ? "c:" + c : "";
+    return D.kayit("u:" + k, cihaz, String((g && g.davet) || "").slice(0, 30), !!u.yeni, u.olusturma || 0);
+  },
+  async sil(env, k) { const D = defter(env); if (D) await D.hesapSil("u:" + k); }
+};
 const cevap = (govde, durum, koken) => new Response(JSON.stringify(govde), { status: durum || 200, headers: Object.assign({
   "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, koken ? { "access-control-allow-origin": koken, vary: "Origin" } : {}) });
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), koken = req.headers.get("origin") || "", izinli = IZINLI_KOKEN.test(koken) ? koken : "";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: izinli ? {
-      "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "86400", vary: "Origin" } : {} });
+      "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-dipbu-cihaz, x-dipbu-yonetim", "access-control-max-age": "86400", vary: "Origin" } : {} });
     if (url.pathname === "/saglik") return cevap({ ok: true, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", gunluk: +(env.MANKEN_GUNLUK || 40) } }, 200, izinli);
-    if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli);
-    if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli); }
+    if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
+    if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli, UYE_KANCA); }
+    if (url.pathname.startsWith("/hak/")) return hakIstek(req, env, url, cevap, izinli);
     if ((url.pathname !== "/kombin" && url.pathname !== "/asistan") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
     // Kötüye kullanım sınırı: aynı adresten dakikada 8 fotoğraf (bağlama yoksa sınır atlanır)
@@ -214,11 +225,16 @@ export default {
     let govde; try { govde = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
     const resim = String((govde && govde.resim) || "");
     if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(resim) || resim.length > EN_BUYUK) return cevap({ hata: "Fotoğraf okunamadı." }, 400, izinli);
+    // Fotoğraf hakkı (görselden ürün + fotoğraftan kombin ortak): model çağrılmadan önce ayrılır, olmazsa geri verilir
+    const hak = await hakAl(req, env, "foto", govde);
+    if (hak && !hak.izin) return cevap(hak.limit, 429, izinli);
     try {
       const j = await modelSor(env, resim, url.searchParams.get("sema") !== "0");
-      if (!j) return cevap({ hata: "Fotoğraf çözümlenemedi. Başka bir fotoğrafla dene." }, 502, izinli);
-      return cevap(temizle(j), 200, izinli);
+      if (!j) { await hakGeri(env, hak); return cevap({ hata: "Fotoğraf çözümlenemedi. Başka bir fotoğrafla dene." }, 502, izinli); }
+      const kalan = await hakTamam(env, hak);
+      return cevap(Object.assign(temizle(j), kalan ? { hak: kalan } : {}), 200, izinli);
     } catch (e) {
+      await hakGeri(env, hak);
       const m = String((e && e.message) || e);
       return cevap({ hata: /neuron|limit|quota|capacity|3036|4006/i.test(m) ? "Fotoğraf araması bugünlük doldu. Yarın yeniden dene." : "Fotoğraf çözümlenemedi. Biraz sonra yeniden dene.", ayrinti: m.slice(0, 160) }, 503, izinli);
     }

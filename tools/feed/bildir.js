@@ -48,13 +48,45 @@ async function deneme() {
   process.exit(r.ok ? 0 : 1);
 }
 
+/* Özel alarm (Dipbu Plus): kullanıcı marka + beden + kimin için seçer, uygulama "a_<mağaza>_<beden>_<k|e>" konusuna abone olur.
+   Bu okumada dip fiyata inen ürünler (tools/feed/run.js: dip, szt, gs) konulara toplanır; konu başına tek bildirim.
+   Konu adı uygulamadaki alarmKonu ile AYNI kurulmalı (assets/app.js). Gece (00-08) bildirimleri sessiz teslim edilir. */
+const alarmKonu = (s, b, k) => "a_" + s + "_" + encodeURIComponent(String(b).replace(":", "-")).replace(/[^A-Za-z0-9\-_.~%]/g, "") + "_" + k;
+function alarmGruplari(d) {
+  const A = new Map();
+  for (const x of d) {
+    if (!x.dip || !x.s || !x.u || !Array.isArray(x.szt) || !Array.isArray(x.gs) || !(x.once > x.simdi)) continue;
+    for (const b of x.szt) { if (!/^[ga]:/.test(b)) continue; for (const k of x.gs) { if (k !== "k" && k !== "e") continue;
+      const t = alarmKonu(x.s, b, k); if (!A.has(t)) A.set(t, { s: x.s, b, k, l: [] }); A.get(t).l.push(x); } }
+  }
+  return A;
+}
+async function alarmlar(d, tk, url) {
+  const A = alarmGruplari(d); if (!A.size) { console.log("özel alarm: dip fiyata inen bedenli ürün yok"); return; }
+  let ad = {}; try { global.window = global.window || {}; require(require("path").join(__dirname, "..", "..", "data", "campaigns.js")); ad = global.window.BRANDS || {}; } catch (e) {}
+  const saat = new Date(Date.now() + 3 * 3600e3).getUTCHours(), sessiz = saat < 8;
+  const G = [...A.entries()].slice(0, 3000); let ok = 0, hata = 0, i = 0;
+  const gonder = async ([konu, a]) => {
+    const l = a.l.sort((x, y) => (1 - y.simdi / y.once) - (1 - x.simdi / x.once)), m = (ad[a.s] && ad[a.s].name) || a.s, bd = a.b.slice(2), x = l[0];
+    const body = l.length === 1 ? (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(x.simdi) + " (en düşük fiyat)" : l.length + " ürün en düşük fiyatına indi. En çok düşen: " + (x.n || "") + " " + tl(x.simdi);
+    const msg = { message: { topic: konu, notification: { title: "Özel alarm: " + m + " " + bd + " beden", body: body.trim() },
+      data: { s: a.s, b: a.b, k: a.k === "e" ? "erkek" : "kadin" },
+      android: { collapse_key: konu }, apns: Object.assign({ headers: { "apns-collapse-id": konu } }, sessiz ? { payload: { aps: { "interruption-level": "passive" } } } : {}) } };
+    try { const r = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify(msg) }); r.ok ? ok++ : hata++; }
+    catch (e) { hata++; }
+  };
+  await Promise.all(Array.from({ length: 16 }, async () => { while (i < G.length) await gonder(G[i++]); }));
+  console.log("özel alarm: " + ok + " gönderildi, " + hata + " hata (" + A.size + " konu)");
+}
+if (process.env.ALARM_DENEME) { module.exports = { alarmKonu, alarmGruplari }; return; }
+
 (async () => {
   if (process.env.TEST_TOPIC) return deneme();
   let d; try { d = JSON.parse(fs.readFileSync(FILE, "utf8")).d || []; } catch (e) { console.log("bildirim: düşen ürün dosyası yok, atlandı"); return; }
   const liste = d.filter(x => x.u && x.once > x.simdi && (1 - x.simdi / x.once) * 100 >= MIN_PCT)
     .sort((a, b) => (1 - b.simdi / b.once) - (1 - a.simdi / a.once)).slice(0, MAX);
   if (!SA || !SA.private_key || !SA.project_id) { console.log("bildirim: FCM_SERVICE_ACCOUNT tanımlı değil; " + liste.length + " düşüş için bildirim gönderilmedi"); return; }
-  if (!liste.length) { console.log("bildirim: gönderilecek düşüş yok"); return; }
+  if (!liste.length && !alarmGruplari(d).size) { console.log("bildirim: gönderilecek düşüş yok"); return; }
   const tk = await token(), url = FCM + "/v1/projects/" + SA.project_id + "/messages:send";
   let ok = 0, hata = 0, i = 0;
   const gonder = async x => {
@@ -68,4 +100,5 @@ async function deneme() {
   };
   await Promise.all(Array.from({ length: 16 }, async () => { while (i < liste.length) await gonder(liste[i++]); }));
   console.log("bildirim: " + ok + " gönderildi, " + hata + " hata (" + liste.length + " düşüş)");
+  await alarmlar(d, tk, url).catch(e => console.error("özel alarm hatası:", e.message));
 })().catch(e => { console.error("bildirim hatası:", e.message); });   // bildirim hatası ürün yenilemeyi durdurmaz

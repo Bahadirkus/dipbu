@@ -5,6 +5,7 @@ import Capacitor
 import AuthenticationServices
 import CryptoKit
 import Security
+import StoreKit
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -19,6 +20,7 @@ class DipbuBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(StoreCartPlugin())
         bridge?.registerPluginInstance(DipbuGirisPlugin())
+        bridge?.registerPluginInstance(DipbuSatinPlugin())
         // Uygulamanın kendi ekranında iki parmakla yakınlaştırma ve kenardan taşma yok.
         webView?.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView?.scrollView.bouncesZoom = false
@@ -558,5 +560,127 @@ public class DipbuGirisPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationContr
 
     static func formEncode(_ value: String) -> String {
         return value.addingPercentEncoding(withAllowedCharacters: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? value
+    }
+}
+
+// MARK: - Uygulama içi satın alma (StoreKit 2)
+// Dipbu Plus (plus_aylik, plus_yillik: kendiliğinden yenilenen abonelik) ve 20 Mankende gör paketi (jeton_20: tüketilebilir).
+// Uygulama işlemi Dipbu sunucusuna bildirir (/hak/satin); sunucu App Store Server API ile doğrulayıp hakkı yazar. İşlem ancak
+// sunucu yazdıktan sonra kapatılır (finish); arada uygulama kapanır ya da bağlantı koparsa açılışta "bekleyenler" yeniden
+// bildirilir. "Transaction" SwiftUI'da da var: burada hep StoreKit.Transaction yazılır.
+
+@objc(DipbuSatinPlugin)
+public class DipbuSatinPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "DipbuSatinPlugin"
+    public let jsName = "DipbuSatin"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "urunler", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "satinAl", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "bitir", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "bekleyenler", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "geriYukle", returnType: CAPPluginReturnPromise)
+    ]
+
+    private static let urunKimlikleri: Set<String> = ["plus_aylik", "plus_yillik", "jeton_20"]
+    private let kilit = NSLock()
+    private var acik: [UInt64: StoreKit.Transaction] = [:]   // sunucuya bildirilip kapatılmayı bekleyen işlemler
+    private var dinleyici: Task<Void, Never>?
+
+    override public func load() {
+        // Uygulama açıkken gelen işlemler (aile onayı, yenileme, başka cihazda alım): saklanır, uygulamaya haber verilir
+        dinleyici = Task.detached { [weak self] in
+            for await sonuc in StoreKit.Transaction.updates {
+                guard let self = self else { return }
+                guard case .verified(let islem) = sonuc, DipbuSatinPlugin.urunKimlikleri.contains(islem.productID) else { continue }
+                self.sakla(islem)
+                self.notifyListeners("islem", data: self.ozet(islem))
+            }
+        }
+    }
+
+    deinit { dinleyici?.cancel() }
+
+    private func sakla(_ islem: StoreKit.Transaction) { kilit.lock(); acik[islem.id] = islem; kilit.unlock() }
+    private func cikar(_ id: UInt64) -> StoreKit.Transaction? { kilit.lock(); defer { kilit.unlock() }; return acik.removeValue(forKey: id) }
+    private func ozet(_ islem: StoreKit.Transaction) -> [String: Any] {
+        return ["urun": islem.productID, "islem": String(islem.id), "asil": String(islem.originalID)]
+    }
+
+    // Mağazadaki adlar ve yerel fiyatlar (ör. "99,99 TL")
+    @objc func urunler(_ call: CAPPluginCall) {
+        let istenen = (call.getArray("urunler")?.compactMap { $0 as? String } ?? Array(DipbuSatinPlugin.urunKimlikleri)).filter { DipbuSatinPlugin.urunKimlikleri.contains($0) }
+        Task {
+            do {
+                let liste = try await Product.products(for: istenen)
+                call.resolve(["urunler": liste.map { ["urun": $0.id, "fiyat": $0.displayPrice, "ad": $0.displayName] }])
+            } catch {
+                call.reject("Ürünler alınamadı")
+            }
+        }
+    }
+
+    @objc func satinAl(_ call: CAPPluginCall) {
+        guard let kimlik = call.getString("urun"), DipbuSatinPlugin.urunKimlikleri.contains(kimlik) else { call.reject("Bilinmeyen ürün"); return }
+        Task {
+            do {
+                guard let urun = try await Product.products(for: [kimlik]).first else { call.reject("Ürün mağazada bulunamadı"); return }
+                let sonuc = try await urun.purchase()
+                switch sonuc {
+                case .success(let dogrulama):
+                    guard case .verified(let islem) = dogrulama else { call.reject("Satın alma doğrulanamadı"); return }
+                    self.sakla(islem)
+                    call.resolve(self.ozet(islem))
+                case .pending:
+                    call.resolve(["bekliyor": true])
+                case .userCancelled:
+                    call.resolve(["iptal": true])
+                @unknown default:
+                    call.resolve(["iptal": true])
+                }
+            } catch {
+                call.reject("Satın alma tamamlanamadı")
+            }
+        }
+    }
+
+    // Sunucu hakkı yazdıktan sonra işlem kapatılır (kapatılmayan işlem App Store tarafından yeniden verilir)
+    @objc func bitir(_ call: CAPPluginCall) {
+        guard let metin = call.getString("islem"), let id = UInt64(metin) else { call.resolve(); return }
+        Task {
+            if let islem = self.cikar(id) {
+                await islem.finish()
+            } else {
+                for await sonuc in StoreKit.Transaction.unfinished {
+                    if case .verified(let islem) = sonuc, islem.id == id { await islem.finish() }
+                }
+            }
+            call.resolve()
+        }
+    }
+
+    // Ödemesi alınmış ama kapatılmamış işlemler (Dipbu'ya bildirilememiş olabilir)
+    @objc func bekleyenler(_ call: CAPPluginCall) {
+        Task {
+            var liste: [[String: Any]] = []
+            for await sonuc in StoreKit.Transaction.unfinished {
+                guard case .verified(let islem) = sonuc, DipbuSatinPlugin.urunKimlikleri.contains(islem.productID) else { continue }
+                self.sakla(islem)
+                liste.append(self.ozet(islem))
+            }
+            call.resolve(["islemler": liste])
+        }
+    }
+
+    // Satın alımları geri yükle: App Store ile eşitlenir, süresi geçmemiş ve iade edilmemiş abonelikler bildirilir
+    @objc func geriYukle(_ call: CAPPluginCall) {
+        Task {
+            try? await AppStore.sync()
+            var liste: [[String: Any]] = []
+            for await sonuc in StoreKit.Transaction.currentEntitlements {
+                guard case .verified(let islem) = sonuc, DipbuSatinPlugin.urunKimlikleri.contains(islem.productID), islem.revocationDate == nil else { continue }
+                liste.append(self.ozet(islem))
+            }
+            call.resolve(["islemler": liste])
+        }
     }
 }

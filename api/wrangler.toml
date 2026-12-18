@@ -22,6 +22,11 @@ class_name = "Uye"
 name = "MANKEN"
 class_name = "Manken"
 
+# Haklar, davet kodları ve ölçüm (api/hak.js): tek nesne, SQLite
+[[durable_objects.bindings]]
+name = "DEFTER"
+class_name = "Defter"
+
 [[migrations]]
 tag = "uye-v1"
 new_sqlite_classes = ["Uye"]
@@ -30,6 +35,11 @@ new_sqlite_classes = ["Uye"]
 [[migrations]]
 tag = "manken-v1"
 new_sqlite_classes = ["Manken"]
+
+# Haklar: ücretsiz kotalar, Dipbu Plus, jeton, davet kodları, olaylar ve satın almalar
+[[migrations]]
+tag = "hak-v1"
+new_sqlite_classes = ["Defter"]
 
 # Ürün fotoğraflarını modele vermeden önce küçültmek için (ücretsiz plan: ayda 5.000 dönüşüm)
 [images]
@@ -46,3 +56,9 @@ GOOGLE_AUD = ""
 APPLE_AUD = "app.dipbu,app.dipbu.web"
 # Mankende gör: günde en çok kaç yeni görsel üretilir (önbellekten gelenler sayılmaz; görsel başına ≈ $0.0014, en kötü ihtimalle günde ≈ $0.2)
 MANKEN_GUNLUK = "150"
+# Yönetim sayfası (dipbu.app/yonetim.html) parolasının SHA-256 özeti. Parolanın kendisi depoda yok.
+YONETIM_OZETI = "f48c319f8d6d959a44377f2c7a0aa5b805aa7d64c93bb0adcb8fb97f83a53d38"
+# Uygulama içi satın alma: App Store paket kimliği ve Google Play paket adı. Gizli anahtarlar (APPLE_IAP_KEY, APPLE_IAP_KEY_ID,
+# APPLE_IAP_ISSUER, GOOGLE_PLAY_SA) "wrangler secret put" ile girilir; girilmeden satın alma doğrulanmaz (503).
+APPLE_BUNDLE = "app.dipbu"
+GOOGLE_PLAY_PAKET = "app.dipbu"

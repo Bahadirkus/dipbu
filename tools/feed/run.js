@@ -283,6 +283,19 @@ async function readStore(cfg) {
       else { r.dd = o.dusGun; r.onc = o.onceki; const dz = ((H.dz || {})[cfg.store] || {})[r.u]; if (dz) r.dz = dz; }
     }
   }
+  /* Özel alarm (Dipbu Plus; gönderen tools/feed/bildir.js): fiyatı bu okumada düşen ürün gördüğümüz en düşük fiyattaysa
+     (dip) stoktaki bedenleri uygulamanın süzgeç belirteciyle (g:M, a:42) ve kimin için olduğu (k, e) yazılır.
+     Çocuk ve ev ürünü alarm dışıdır. Belirteç assets/app.js szTok ile aynı kurulmalı. */
+  { const R = new Map(rows.map(r => [r.u, r])), YT = /^(STD|STND|ST|STANDART|STANDARD|TEK ?EBAT|TEK ?BEDEN|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE|U|NS)$/i;
+    dusenAday.forEach(d => {
+      const r = R.get(d.u); if (!r || !(r.dip > 0) || r.now > r.dip || cfg.bolum === "ev" || /^ev/.test(r.p || "")) return;
+      const g = String(r.gr || "").toLocaleLowerCase("tr"), kad = /(kadın|kadin|bayan|women)/.test(g), erk = /(erkek|\bmen\b)/.test(g);
+      if (!kad && !erk && /(çocuk|cocuk|bebek|kız|kids)/.test(g)) return;
+      const grup = r.p === "ayakkabi" || r.p === "bot" ? "a" : "g";
+      const szt = [...new Set((r.sz || []).filter(v => v && !YT.test(String(v).trim())).map(v => grup + ":" + String(v).replace(/^(\d{1,2})\.5$/, "$1,5")))];
+      if (!szt.length) return;
+      d.dip = 1; d.szt = szt; d.gs = kad || erk ? [].concat(kad ? ["k"] : [], erk ? ["e"] : []) : ["k", "e"];
+    }); }
   const magPct = r => r.old > r.now ? 1 - r.now / r.old : 0;
   /* Dipbu onayı: fiyatın düştüğünü KENDİ ölçümümüzde gördük. Miktarı önemli değil — 1 TL de olsa gerçek düşüştür
      ve listeye girer; büyüklüğü puanlamaya (sıralamaya) bırakılır. Ölçümümüz yoksa mağazanın kendi indirimi
