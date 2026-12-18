@@ -51,7 +51,7 @@ enabled = true
 
 [vars]
 # Google OAuth istemci kimlikleri (web ve iOS, virgülle). Boşsa Google ile giriş kapalıdır.
-GOOGLE_AUD = ""
+GOOGLE_AUD = "411241411761-p13g795b7bdhds3fh10bj71mmassusso.apps.googleusercontent.com"
 # Apple: uygulamanın paket kimliği (iOS) ve web için Services ID
 APPLE_AUD = "app.dipbu,app.dipbu.web"
 # Mankende gör: günde en çok kaç yeni görsel üretilir (önbellekten gelenler sayılmaz; görsel başına ≈ $0.0014, en kötü ihtimalle günde ≈ $0.2)

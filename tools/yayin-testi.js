@@ -1104,7 +1104,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // 5c) Üyelik: Google/Apple ile giriş, favori ve kombinlerin hesapla eşitlenmesi, çıkış, hesap silme (API sahte)
   await (async () => { if (katVar) {
     // Yapılandırma yoksa giriş bölümü görünmez
-    const p0 = await ac("/profil");
+    const p0 = await ac("/profil", w => { let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: {} }); } }); });
     bak("üyelik: yapılandırılmamışken profilde giriş bölümü yok", !/Giriş yap|Hesabım/.test(p0.d.getElementById("app").textContent) && !p0.d.querySelector("[data-uye-giris]"), "");
     p0.w.close();
     const istek = [];
