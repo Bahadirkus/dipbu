@@ -1133,7 +1133,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       };
     };
     const u = await ac("/profil", onceU);
-    bak("üyelik: profilde Apple ve Google ile giriş", !!u.d.querySelector('[data-uye-giris="apple"]') && !!u.d.querySelector("#g-giris") && /Giriş yap/.test(u.d.getElementById("app").textContent));
+    bak("üyelik: profilde Apple ve Google ile giriş", !!u.d.querySelector('[data-uye-giris="apple"]') && !!u.d.querySelector('[data-uye-giris="google"]') && /her hafta 3 Mankende gör/.test(u.d.getElementById("app").textContent) && /Giriş yap/.test(u.d.getElementById("app").textContent));
     // Birleştirme kuralları
     const B = u.w.DIPBU_TEST.uye.birlestir;
     bak("üyelik: birleştirme (küme): bu cihazda silinen düşer, eklenen eklenir, hesaptaki kalır", JSON.stringify(B("kume", ["a", "b"], ["b", "c"], ["a", "b", "d"])) === JSON.stringify(["b", "d", "c"]), JSON.stringify(B("kume", ["a", "b"], ["b", "c"], ["a", "b", "d"])));
@@ -1145,7 +1145,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("üyelik: bu cihazdaki, hesaptaki ve başka cihazın favorisi birleşti (çakışmadan sonra)", ["bu-cihazdaki-favori", "sunucudaki-favori", "obur-cihaz"].every(x => likeler.some(l => l.includes(x))) && kayitK.some(k => k.id === "srv1"), JSON.stringify(likeler));
     const putlar = istek.filter(i => i[0] === "PUT");
     bak("üyelik: hesaba yazılan veri birleşik, oturum anahtarıyla", putlar.length === 2 && putlar[1][2].taban === 4 && putlar[1][2].veri.like.length === 3 && /^Bearer oturum\.imza$/.test(putlar[1][3]), JSON.stringify(putlar.map(p => [p[2].taban, (p[2].veri.like || []).length])));
-    bak("üyelik: Google düğmesi profilde", /Google ile devam et/.test((u.d.getElementById("g-giris") || {}).textContent || "") || !!u.d.querySelector("[data-uye-cikis]"));
+    bak("üyelik: Google düğmesi profilde", /Google ile devam et/.test((u.d.querySelector('[data-uye-giris="google"]') || {}).textContent || "") || !!u.d.querySelector("[data-uye-cikis]"));
     // Bu cihazda favoriye eklenince birkaç saniye içinde hesaba yazılır
     const n0 = istek.filter(i => i[0] === "PUT").length, yeni = "https://www.koton.com/yeni-eklenen";
     const fb = u.d.createElement("button"); fb.dataset.like = yeni; u.d.body.appendChild(fb); fb.dispatchEvent(new u.w.MouseEvent("click", { bubbles: true }));
@@ -1186,6 +1186,9 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       if (yol === "/hak/davet") return g && g.kod === "AYSE" ? J(200, { ok: true, hediye: 20, durum: HAK0({ hediye: 20, kod: "AYSE", manken: { kalan: 22, sinir: 3, ek: 20, yenilenme: 0 } }) }) : J(400, { hata: "Bu davet kodu bulunamadı." });
       if (yol === "/hak/satin") return J(200, { ok: true, durum: HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
       if (yol === "/hak/geriyukle") return J(200, { ok: true, sayi: 1, durum: HAK0({ plus: true }) });
+      if (yol === "/uye/donus/sonuc") return J(200, { saglayici: "google", token: "sahte-belge", ad: "" });
+      if (yol === "/uye/giris") return J(200, { oturum: "oturum.y", uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: g.saglayici }, yeni: true, hak: { hediye: 0, durum: HAK0({ uye: true, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 } }) } });
+      if (yol === "/uye/veri") return (o && o.method) === "PUT" ? J(200, { surum: 1 }) : J(200, { veri: {}, surum: 0, uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: "google" } });
       if (/dipbu-api/.test(s)) return J(404, { hata: "yok" });
       // Uygulamada veri dosyaları da fetch ile gelir: diskten
       const p = path.join(ROOT, s.replace(/^https?:\/\/[^/]+\//, "").split("?")[0]); const var_ = fs.existsSync(p) && !fs.statSync(p).isDirectory();
@@ -1263,17 +1266,40 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       bak("uygulama: haklar JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();
+    // Android, giriş açık: üye olmayan Mankende gör'e basınca üye ol ekranı; Google girişi tarayıcı penceresinde, belge istekle alınıp girilir
+    await (async () => { {
+      const acilan = [], MU2 = [{ img: "https://img-lcwaikiki.mncdn.com/u1a.jpg", ad: "Bluz", k: "bluz", rol: "ust" }, { img: "https://img-lcwaikiki.mncdn.com/u1b.jpg", ad: "Pantolon", k: "pantolon", rol: "alt" }];
+      const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = sahteFetch(w);
+        let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: { google: "web-istemci.apps.googleusercontent.com", apple: "app.dipbu.web" } }); } });
+        w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: { Browser: { open: async o => { acilan.push(o.url); }, close: async () => {}, addListener: () => {} } } }; });
+      const n0 = istek.filter(i => i.yol === "/manken").length;
+      await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU2); await bekle(400);
+      const sh = t.d.getElementById("sheet");
+      bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her hafta 3 Mankende gör ve 3 fotoğraftan kombin hakkı hediye/.test(sh.textContent) &&
+        !!sh.querySelector('[data-uye-giris="apple"]') && !!sh.querySelector('[data-uye-giris="google"]') && istek.filter(i => i.yol === "/manken").length === n0, sh ? sh.textContent.slice(0, 160) : "ekran yok");
+      await tikla(t, '#sheet [data-uye-giris="google"]', 2600);
+      const u = acilan[0] ? new URL(acilan[0]) : null, st = u ? u.searchParams.get("state") || "" : "";
+      bak("android: Google girişi tarayıcı penceresinde (form_post, sunucu dönüşü, istek + uygulama işareti)", !!u && u.hostname === "accounts.google.com" && u.searchParams.get("client_id") === "web-istemci.apps.googleusercontent.com" &&
+        /\/uye\/donus\/google$/.test(u.searchParams.get("redirect_uri") || "") && u.searchParams.get("response_mode") === "form_post" && /^[A-Za-z0-9_-]{32}\.a$/.test(st) && u.searchParams.get("nonce") === st.split(".")[0], acilan[0] || "açılmadı");
+      const so = istek.filter(i => i.yol === "/uye/donus/sonuc"), gi = istek.filter(i => i.yol === "/uye/giris").slice(-1)[0];
+      bak("android: belge istekle alındı, girişe gönderildi; üye ol ekranı kapandı, hesap açık", so.length >= 1 && !!gi && gi.g.token === "sahte-belge" && gi.g.saglayici === "google" && !t.d.querySelector("#sheet.open .uyeol-s") &&
+        JSON.parse(t.w.localStorage.getItem("ir-uye") || "{}").oturum === "oturum.y", JSON.stringify({ so: so.length, gi: gi && gi.g }));
+      t.w.location.hash = "#/profil"; await bekle(700);
+      bak("android: girişli profilde Hesabım", /Hesabım/.test(t.d.getElementById("app").textContent) && /Ayşe Kaya/.test(t.d.getElementById("app").textContent));
+      bak("android giriş JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+      t.w.close();
+    } })();
     // Android uygulaması (giriş ve satın alma yok): profilde kalan haklar ve kod alanı; mağaza inceleme kodu girişsiz Plus açar
     await (async () => { {
       const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {} }; w.fetch = sahteFetch(w); });
       t.w.location.hash = "#/profil"; await bekle(900);
       const app = () => t.d.getElementById("app").textContent, tost = () => (t.d.getElementById("toast") || {}).textContent || "";
       const f = t.d.querySelector("[data-davet-form]");
-      bak("android: profilde kalan haklar ve “Kodun var mı?” alanı; giriş düğmesi yok", !!f && /Kodun var mı\?/.test(app()) && /Kalan: 2 Mankende gör · 3 fotoğraf/.test(app()) && !t.d.querySelector("[data-uye-giris]"), app().slice(0, 220));
+      bak("android: profilde kalan haklar ve “Kodun var mı?” alanı; giriş düğmesi yok", !!f && /Kodun var mı\?/.test(app()) && /Kalan hak: 2 Mankende gör · 3 fotoğraf/.test(app()) && !t.d.querySelector("[data-uye-giris]"), app().slice(0, 220));
       if (f) { f.querySelector("input").value = " inceleme-test "; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(700); }
       const di = istek.filter(i => i.yol === "/hak/davet").slice(-1)[0];
       bak("android: inceleme kodu cihaz kimliğiyle gidiyor, Dipbu Plus açılıyor ve profilde görünüyor", !!di && di.g.kod === "INCELEME-TEST" && /^[A-Za-z0-9_-]{16,64}$/.test(di.h["x-dipbu-cihaz"] || "") && !di.h.authorization &&
-        /Dipbu Plus açıldı: 30 gün/.test(tost()) && /Dipbu Plus · .* tarihine kadar/.test(app()) && /Bu ay kalan: 100 Mankende gör · 100 fotoğraf/.test(app()), tost() + " | " + app().slice(0, 200));
+        /Dipbu Plus açıldı: 30 gün/.test(tost()) && /Dipbu Plus · .* tarihine kadar/.test(app()) && /Bu ay kalan hak: 100 Mankende gör · 100 fotoğraf/.test(app()), tost() + " | " + app().slice(0, 200));
       const f2 = t.d.querySelector("[data-davet-form]");
       if (f2) { f2.querySelector("input").value = "AYSE"; f2.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(600); }
       bak("android: davet kodu girişsiz kullanılamıyor, nerede geçerli olduğu yazıyor, kod saklanmıyor", /iPhone uygulamasında ve dipbu\.app'te geçerli/.test(tost()) && !t.w.localStorage.getItem("ir-davet"), tost());
@@ -1336,7 +1362,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       });
       await bekle(600);
       const f = t.d.querySelector("[data-davet-form]");
-      bak("profil: yeni hesapta davet kodu alanı ve kalan haklar", !!f && /Kalan: 2 Mankende gör · 3 fotoğraf/.test(t.d.getElementById("app").textContent), t.d.getElementById("app").textContent.slice(0, 200));
+      bak("profil: yeni hesapta davet kodu alanı ve kalan haklar", !!f && /Kalan hak: 2 Mankende gör · 3 fotoğraf/.test(t.d.getElementById("app").textContent), t.d.getElementById("app").textContent.slice(0, 200));
       if (f) { f.querySelector("input").value = "ayse"; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(500); }
       const di = istek.filter(i => i.yol === "/hak/davet").slice(-1)[0];
       bak("profil: davet kodu gönderildi (büyük harfle, oturumla), 20 hak eklendi", !!di && di.g.kod === "AYSE" && /^Bearer oturum\.imza$/.test(di.h.authorization || "") && /20 Mankende gör/.test(t.d.getElementById("toast").textContent), (di ? JSON.stringify(di.g) : "istek yok") + " " + t.d.getElementById("toast").textContent);

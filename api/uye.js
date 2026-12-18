@@ -103,6 +103,14 @@ export class Uye extends DurableObject {
     await this.ctx.storage.put({ veri, surum: surum + 1 });
     return { surum: surum + 1 };
   }
+  // Web/Android girişi: sağlayıcının dönüşünde doğrulanmış kimlik belgesi kısa süre burada bekler (her giriş denemesi ayrı nesne)
+  async donusYaz(v) { await this.ctx.storage.put("donus", Object.assign({ at: Date.now() }, v)); await this.ctx.storage.setAlarm(Date.now() + 15 * 60e3); return true; }
+  async donusAl() {
+    const v = await this.ctx.storage.get("donus"); if (!v) return null;
+    await this.ctx.storage.deleteAll();
+    return Date.now() - v.at > 10 * 60e3 ? null : { saglayici: v.saglayici, token: v.token, ad: v.ad || "" };
+  }
+  async alarm() { if (await this.ctx.storage.get("donus")) await this.ctx.storage.deleteAll(); }   // yalnızca alınmamış giriş kayıtları
   async sil(t) {
     const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return false;
     await this.ctx.storage.deleteAll();
@@ -153,4 +161,42 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
   } catch (e) {
     return cevap({ hata: "Şu an bağlanılamadı. Biraz sonra yeniden dene.", ayrinti: String((e && e.message) || e).slice(0, 160) }, 500, izinli);
   }
+}
+
+/* Web sitesinde ve Android'de giriş (iPhone'da Apple girişi uygulamanın kendisinde):
+   uygulama rastgele bir "istek" üretir, Google/Apple'ın giriş sayfasını açar (state = istek.kaynak). Sağlayıcı kimlik
+   belgesini buraya gönderir (form_post); belge doğrulanıp 10 dakikalığına saklanır. Uygulama GET /uye/donus/sonuc?istek=
+   ile belgeyi bir kez alır ve her zamanki POST /uye/giris ile girer. Belge yalnızca istek'i bilen tarafa verilir.
+   kaynak: a = uygulama (Android/iPhone tarayıcı penceresi), w = sitede açılan pencere, y = sitede aynı sekme */
+const istekGecerli = s => /^[A-Za-z0-9_-]{24,64}$/.test(s);
+function donusSayfasi(ok, kaynak, istek) {
+  const baslik = ok ? "Giriş tamam" : "Giriş tamamlanamadı";
+  const metin = ok ? (kaynak === "a" ? "Dipbu'ya dönüyorsun. Açılmazsa bu pencereyi kapat." : "Bu pencereyi kapatabilirsin.") : "Pencereyi kapatıp yeniden dene.";
+  const js = !ok ? "" : kaynak === "a" ? 'if(/Android/i.test(navigator.userAgent))setTimeout(function(){location.href="app.dipbu://giris"},400);'
+    : kaynak === "y" ? 'location.replace("https://dipbu.app/profil?giris=' + istek + '");'
+    : 'try{window.opener&&window.opener.postMessage("dipbu-giris","https://dipbu.app")}catch(e){}setTimeout(function(){window.close()},300);';
+  const html = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + baslik + ' · Dipbu</title>' +
+    '<style>body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;min-height:100vh;color:#000;background:#fff}main{padding:24px;text-align:center}h1{font-size:22px;margin:0 0 6px}p{margin:0;color:#6b6b73}</style></head>' +
+    '<body><main><h1>' + baslik + '</h1><p>' + metin + '</p></main><script>' + js + '</script></body></html>';
+  return new Response(html, { status: ok ? 200 : 400, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+}
+export async function uyeDonus(req, env, url, cevap, izinli) {
+  if (!env.UYE) return cevap({ hata: "Üyelik şu an kapalı." }, 503, izinli);
+  const p = url.pathname;
+  if (p === "/uye/donus/sonuc" && req.method === "GET") {
+    if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
+    const istek = url.searchParams.get("istek") || ""; if (!istekGecerli(istek)) return cevap({ hata: "Geçersiz istek." }, 400, izinli);
+    const v = await env.UYE.get(env.UYE.idFromName("donus:" + istek)).donusAl();
+    return cevap(v || { bekliyor: true }, 200, izinli);
+  }
+  const s = p === "/uye/donus/google" ? "google" : p === "/uye/donus/apple" ? "apple" : "";
+  if (!s || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
+  let f = null; try { f = await req.formData(); } catch (e) {}
+  const [istek, kaynak] = String((f && f.get("state")) || "").split("."), token = String((f && f.get("id_token")) || "");
+  if (!istekGecerli(istek || "") || !token || token.length > 8000) return donusSayfasi(false, kaynak);
+  let ic = null; try { ic = await belgeDenetle(env, s, token); } catch (e) {}
+  if (!ic || (ic.nonce && ic.nonce !== istek)) return donusSayfasi(false, kaynak);
+  let ad = ""; if (s === "apple") try { const u = JSON.parse(String(f.get("user") || "{}")); ad = [u.name && u.name.firstName, u.name && u.name.lastName].filter(Boolean).join(" ").slice(0, 60); } catch (e) {}
+  await env.UYE.get(env.UYE.idFromName("donus:" + istek)).donusYaz({ saglayici: s, token, ad });
+  return donusSayfasi(true, kaynak, istek);
 }

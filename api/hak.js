@@ -62,6 +62,8 @@ export class Defter extends DurableObject {
   }
   _bir(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray()[0] || null; }
   _q(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray(); }
+  // Girişsiz (cihaz) haftalık hak: GIRISSIZ_HAFTA (wrangler.toml); 0 ise haklar yalnızca üyeye ("Üye ol, her hafta 3 hak hediye")
+  _misafir(tur) { const v = parseInt(String(this.env.GIRISSIZ_HAFTA ?? ""), 10); return isNaN(v) ? KOTA[tur].hafta : Math.max(0, Math.min(v, KOTA[tur].hafta)); }
   _ayar(ad) { const r = this._bir("SELECT deger FROM ayar WHERE ad = ?", ad); return r ? r.deger : ""; }
   // Satır yoksa varsayılan (okurken satır açılmaz; ilk kullanımda açılır)
   // (satırı olmayan üye bu özellikten önce açılmış hesaptır: oluşturma zamanı bilinmez, davet kodu açılmaz)
@@ -93,7 +95,7 @@ export class Defter extends DurableObject {
   _durum(kim, t) {
     const h = this._h(kim), plus = h.plus_bitis > t, o = { plus, plusBitis: h.plus_bitis || 0, jeton: h.jeton, hediye: h.hediye, kod: h.kod || "", uye: !!h.uye, tur: {} };
     for (const tur of Object.keys(KOTA)) {
-      const donem = (plus ? "a:" + ayAnahtari(t) : "h:" + haftaAnahtari(t)), sinir = plus ? KOTA[tur].plusAy : KOTA[tur].hafta;
+      const donem = (plus ? "a:" + ayAnahtari(t) : "h:" + haftaAnahtari(t)), sinir = plus ? KOTA[tur].plusAy : h.uye ? KOTA[tur].hafta : this._misafir(tur);
       const k = this._bir("SELECT sayi FROM kullanim WHERE kim = ? AND tur = ? AND donem = ?", kim, tur, donem), kul = k ? k.sayi : 0, ek = tur === "manken" ? h.hediye + h.jeton : 0;
       o.tur[tur] = { sinir, kullanilan: kul, kalan: Math.max(0, sinir - kul) + ek, ek, yenilenme: plus ? sonrakiAy(t) : sonrakiPazartesi(t), donem };
     }
@@ -163,10 +165,10 @@ export class Defter extends DurableObject {
   }
   davet(kim, kod) { const t = Date.now(), r = this._davet(kim, kod, t); return Object.assign(r, { durum: durumKisa(this._durum(kim, t)) }); }
   // İnceleme kodu: 30 gün Dipbu Plus (aynı cihaz/hesap yeniden girerse süre baştan başlar; farklı cihaz/hesap sayısı sınırlı)
-  inceleme(kim) {
+  inceleme(kim, hesap) {
     const t = Date.now(); kim = this._coz(kim);
     const once = this._bir("SELECT 1 x FROM olay WHERE ad = 'inceleme' AND kim = ? LIMIT 1", kim);
-    if (!once && this._bir("SELECT COUNT(DISTINCT kim) n FROM olay WHERE ad = 'inceleme'").n >= INCELEME_EN_COK) return { hata: "Bu kodun kullanım sınırı doldu." };
+    if (!once && !hesap && this._bir("SELECT COUNT(DISTINCT kim) n FROM olay WHERE ad = 'inceleme'").n >= INCELEME_EN_COK) return { hata: "Bu kodun kullanım sınırı doldu." };
     this._hesap(kim, t);
     this._q("UPDATE hesap SET plus_bitis = MAX(plus_bitis, ?), plus_urun = COALESCE(plus_urun, 'inceleme') WHERE kim = ?", t + INCELEME_GUN * GUN, kim);
     if (!once) this._olay(kim, "inceleme", t, null, null);
@@ -274,13 +276,15 @@ export async function kimlikBul(req, env, govde) {
 // Limit cevabı: ödeme anahtarı kapalıyken yalnızca ne zaman yenileneceği; açıkken Plus ve (Mankende gör'de) jeton
 export function limitCevabi(tur, d) {
   const x = d.tur[tur], ad = tur === "manken" ? "Mankende gör" : "fotoğraf";
-  const ne = d.plus ? "Bu ayki " + x.sinir + " " + ad + " hakkın doldu. " + ayBasi(x.yenilenme + 6 * 3600e3) + "'de yenilenir."
+  const uyeOl = !d.plus && !d.uye && x.sinir < KOTA[tur].hafta;   // girişsiz: üye olunca haftalık hak
+  const ne = uyeOl ? "Üye ol, her hafta " + KOTA.manken.hafta + " Mankende gör ve " + KOTA.foto.hafta + " fotoğraf hakkı hediye."
+    : d.plus ? "Bu ayki " + x.sinir + " " + ad + " hakkın doldu. " + ayBasi(x.yenilenme + 6 * 3600e3) + "'de yenilenir."
     : "Bu haftaki " + x.sinir + " " + ad + " hakkın doldu. Pazartesi yenilenir.";
-  return { limit: true, tur, hata: ne, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme,
+  return { limit: true, tur, hata: ne, uyeOl, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme,
     teklif: d.odeme ? { plus: d.plus ? null : [{ urun: "plus_aylik", fiyat: "99 TL / ay" }, { urun: "plus_yillik", fiyat: "699 TL / yıl" }], jeton: tur === "manken" ? { urun: "jeton_20", fiyat: "49 TL", adet: 20 } : null } : null };
 }
 // İstemciye giden kısa durum (kalan haklar)
-export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik,
+export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye,
   manken: { kalan: d.tur.manken.kalan, sinir: d.tur.manken.sinir, ek: d.tur.manken.ek, yenilenme: d.tur.manken.yenilenme },
   foto: { kalan: d.tur.foto.kalan, sinir: d.tur.foto.sinir, yenilenme: d.tur.foto.yenilenme } });
 

@@ -8,9 +8,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Dipbu'nun kendi eklentileri (iOS'takilerle aynı adlar): satın alma ve Google ile giriş
+        // Dipbu'nun kendi eklentisi (iOS'takiyle aynı ad): uygulama içi satın alma.
+        // Google ve Apple girişi tarayıcı penceresinde (Custom Tab) yapılır, eklenti gerekmez.
         registerPlugin(DipbuSatinPlugin.class);
-        registerPlugin(DipbuGirisPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

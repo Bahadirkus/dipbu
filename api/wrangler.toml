@@ -56,6 +56,10 @@ GOOGLE_AUD = ""
 APPLE_AUD = "app.dipbu,app.dipbu.web"
 # Mankende gör: günde en çok kaç yeni görsel üretilir (önbellekten gelenler sayılmaz; görsel başına ≈ $0.0014, en kötü ihtimalle günde ≈ $0.2)
 MANKEN_GUNLUK = "150"
+# Giriş yapmamış cihazın haftalık Mankende gör / fotoğraf hakkı (üyenin hakkı 3). 0: haklar yalnızca üyeye.
+GIRISSIZ_HAFTA = "0"
+# Mağaza inceleme hesabı: bu e-postayla giriş yapan hesaba her girişte 30 gün Dipbu Plus
+INCELEME_EPOSTA = "test@dipbu.app"
 # Yönetim sayfası (dipbu.app/yonetim.html) parolasının SHA-256 özeti. Parolanın kendisi depoda yok.
 YONETIM_OZETI = "f48c319f8d6d959a44377f2c7a0aa5b805aa7d64c93bb0adcb8fb97f83a53d38"
 # Mağaza inceleme kodunun SHA-256 özeti (kod yalnızca sahibinde ve App Store / Play Console inceleme notunda): 30 gün Dipbu Plus

@@ -13,7 +13,7 @@ const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında de
    Mistral Small 3.1 2,6-5,7 sn; Llama 4 Scout 10-29 sn, plan kalitesi benzer. */
 const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
-import { Uye, uyeIstek } from "./uye.js";
+import { Uye, uyeIstek, uyeDonus } from "./uye.js";
 import { Manken, mankenUcu, gkMankenUret, WEB_KOKEN } from "./manken.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri } from "./hak.js";
 export { Uye, Manken, Defter };
@@ -188,7 +188,11 @@ const UYE_KANCA = {
   async giris(env, req, k, u, g) {
     const D = defter(env); if (!D) return null;
     const c = String(req.headers.get("x-dipbu-cihaz") || ""), cihaz = /^[A-Za-z0-9_-]{16,64}$/.test(c) ? "c:" + c : "";
-    return D.kayit("u:" + k, cihaz, String((g && g.davet) || "").slice(0, 30), !!u.yeni, u.olusturma || 0);
+    const r = await D.kayit("u:" + k, cihaz, String((g && g.davet) || "").slice(0, 30), !!u.yeni, u.olusturma || 0);
+    // Mağaza inceleme hesabı (INCELEME_EPOSTA, ör. test@dipbu.app): her girişte 30 gün Dipbu Plus
+    const ie = String(env.INCELEME_EPOSTA || "").trim().toLowerCase();
+    if (ie && String(u.eposta || "").toLowerCase() === ie) { const x = await D.inceleme("u:" + k, true); if (x && x.durum) r.durum = x.durum; }
+    return r;
   },
   async sil(env, k) { const D = defter(env); if (D) await D.hesapSil("u:" + k); }
 };
@@ -204,6 +208,7 @@ export default {
       "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-dipbu-cihaz, x-dipbu-yonetim", "access-control-max-age": "86400", vary: "Origin" } : {} });
     if (url.pathname === "/saglik") return cevap({ ok: true, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", gunluk: +(env.MANKEN_GUNLUK || 40) } }, 200, izinli);
     if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
+    if (url.pathname.startsWith("/uye/donus/")) return uyeDonus(req, env, url, cevap, izinli);   // Google/Apple dönüşü (köken sağlayıcı)
     if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli, UYE_KANCA); }
     if (url.pathname.startsWith("/hak/")) return hakIstek(req, env, url, cevap, izinli);
     if ((url.pathname !== "/kombin" && url.pathname !== "/asistan") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);

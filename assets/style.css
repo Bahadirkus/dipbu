@@ -1483,3 +1483,11 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .uyg-mg a{color:var(--ink);font-weight:600}
 .sheet:focus{outline:none}
 .hak-tek{padding:14px 0 4px}
+.uyg-serit{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);background:var(--paper)}
+.uyg-serit img{border-radius:8px;flex:none}
+.uyg-serit span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.uyg-serit b{font-size:14px}
+.uyg-serit small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uyg-serit .btn{min-height:36px;padding:0 14px;font-size:13px;flex:none}
+.uyg-serit-x{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:var(--muted);padding:0}
+.uyg-serit-x svg{width:18px;height:18px}
