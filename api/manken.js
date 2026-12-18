@@ -23,7 +23,7 @@ import { DurableObject } from "cloudflare:workers";
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "5";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez
 const TABAN_SURUM = "1";              // mankenin istemi değişince artırılır
-const TABAN_TOHUM = { kadin: 3, erkek: 3 };   // seçilen manken adayı (GET /manken/taban/... ile bakılarak seçildi)
+const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6;
 // Dipbu katalogundaki ürün fotoğraflarının sunucuları (data/katalog/*.js ve data/products.js görsel adresleri)
 const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|konyalisaat\.com\.tr|saatvesaat\.com\.tr|crwizard\.com)$/;
