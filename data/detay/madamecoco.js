@@ -1,0 +1,7 @@
+/* Dipbu ürün detayları (madamecoco): tools/build-products.js yazar; elle düzenlenmez.
+   im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
+(window.PDETAIL = window.PDETAIL || {})["madamecoco"] = { at: "2026-12-18T03:58", base: "", items: {
+  "https://www.madamecoco.com/corbeau-welsoft-duz-tv-battaniye-bej-bat0000000180-149/": {"d":"Corbeau Welsoft Düz Tv Battaniye - Bej Welsoft kumaşın yumuşaklığı ve şıklığıyla tasarlanan TV Battaniyesi, keyifli televizyon deneyimlerinizi daha da özel hale getiriyor. Şimdi, konforu ve stilinizi bir araya getirin."},
+  "https://www.madamecoco.com/varnelle-tek-kisilik-sherpa-battaniye-ekru-antrasit-bat0000000178-973/": {"d":"Varnelle Tek Kişilik Sherpa Battaniye - Ekru/Antrasit Hem serin havalardan korunmak hem de konfor alanını daha şık bir hale getirmek isteyenler için tasarlanmıştır.Madame Coco Evde film keyfiniz, balkon keyfiniz veya kamp aktiviteleriniz için sıcacık bir rahatlık sunmakla kalmayıp, hem yumuşacık dokunuşuyla mutlu…"},
+  "https://www.madamecoco.com/clorel-tek-kisilik-wellsoft-baskili-battaniye-gri-bat0000000175-123/": {"d":"Clorel Tek Kişilik Wellsoft Baskılı Battaniye - Gri Welsoft kumaşın benzersiz yumuşaklığıyla tasarlanan battaniye, evinizde konforu en zarif haliyle yaşamanız için üretildi. Sıcacık dokusu sayesinde ister koltukta keyif yaparken, ister yatak odasında huzurlu bir uykuya hazırlanırken size eşlik eder."}
+} };
