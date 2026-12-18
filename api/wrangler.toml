@@ -18,12 +18,27 @@ simple = { limit = 8, period = 60 }
 name = "UYE"
 class_name = "Uye"
 
+[[durable_objects.bindings]]
+name = "MANKEN"
+class_name = "Manken"
+
 [[migrations]]
 tag = "uye-v1"
 new_sqlite_classes = ["Uye"]
+
+# Mankende gör: her kombinin görseli kendi nesnesinde (aynı kombin ikinci kez üretilmez) + günlük sayaç
+[[migrations]]
+tag = "manken-v1"
+new_sqlite_classes = ["Manken"]
+
+# Ürün fotoğraflarını modele vermeden önce küçültmek için (ücretsiz plan: ayda 5.000 dönüşüm)
+[images]
+binding = "IMAGES"
 
 [vars]
 # Google OAuth istemci kimlikleri (web ve iOS, virgülle). Boşsa Google ile giriş kapalıdır.
 GOOGLE_AUD = ""
 # Apple: uygulamanın paket kimliği (iOS) ve web için Services ID
 APPLE_AUD = "app.dipbu,app.dipbu.web"
+# Mankende gör: günde en çok kaç yeni görsel üretilir (Workers AI ücretsiz payı diğer AI özellikleriyle ortak)
+MANKEN_GUNLUK = "40"

@@ -28,6 +28,7 @@ Canlı: https://dipbu.app/
 - **Günün en akıllı alışverişi** (`window.TACTICS`): yalnızca kaynakta birlikte geçerli olduğu açıkça yazan kampanyalar birleştirilir; örnek hesap otomatik, kullanıcının cinsiyetine göre en iyi 3 (mağaza başına bir), içindeki kampanya bitince otomatik gizlenir
 - **Sana özel** (Bonus, World, Axess, Maximum, Paraf, Bankkart, QNB, Masterpass, Turkcell, Türk Telekom, Vodafone, Hopi, Zubizu, öğrenci, öğretmen)
 - **Favoriler**: Kampanyalar · Mağazalar · Ürünler (takip)
+- **Mankende gör** (Dipbu AI kombin panosu): kombinin seçili ürünlerinden en çok 4 ana parça (takı/aksesuar yok, fotoğrafı gösterilebilen ürünler) sabit bir yapay zeka mankenine giydirilir (`api/manken.js`, Workers AI FLUX.2 klein 4B, görsel başına ≈ $0.0014). Kullanıcının fotoğrafı kullanılmaz; yalnızca kadın ve erkek kombininde. Aynı ürünler bir kez üretilir, sonra herkese aynı görsel gelir; günde en çok `MANKEN_GUNLUK` (40) yeni görsel. Görselin temsili olduğu sayfada yazar.
 - **İndirim takvimi**: 30 gün; başlayan indirimler, favori mağazaların bitişleri, günlük bitiş özetleri
 - **Kampanya detayı**: geri sayım, kupon kopyalama, telefon takvimine hatırlatma, paylaş, mağazaya git
 - **Hakkımızda · Gizlilik · Kullanım koşulları**

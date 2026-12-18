@@ -3207,8 +3207,59 @@
       (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       '<div class="pano-ic">' + kartlar + "</div>" +
       (ekle ? '<div class="ai-ekle"><span>Yakışır</span>' + ekle + "</div>" : "") +
+      (!bekle && !evMi_ && (kb.cins === "kadin" || kb.cins === "erkek") && mankenUrunleri(kb, src).length >= 2 ? '<button class="btn line block pano-manken" data-ksmanken>' + I.spark + "Mankende gör</button>" : "") +
       '<div class="pano-dug"><button class="btn line" data-kskaristir>' + I.karistir + 'Karıştır</button><button class="btn line" data-kskaydet>' + I.kaydet + (kb.kid && KOMBINLER.some(k => k.id === kb.kid) ? "Kaydı güncelle" : "Kombini kaydet") + '</button><button class="btn line" data-kspaylas aria-label="Kombini paylaş">' + I.share + "Paylaş</button></div>" +
       '<p class="note">Kilitlediğin parça karıştırınca ve kombini değiştirince kalır. Fiyat ve stok mağazanın ürün listesinden; geçerli olan mağazanın kendi sayfasıdır.</p></section>';
+  }
+  /* ===== Mankende gör: kombinin seçili ürünleri sabit bir yapay zeka mankeninde (api/manken.js /manken) =====
+     Kullanıcının fotoğrafı kullanılmaz; girdi yalnızca ürünlerin mağaza fotoğraflarıdır. En çok 4 ana parça (takım/elbise,
+     dış giyim, üst, alt, ayakkabı, çanta; takı ve aksesuar yok). Fotoğrafı gösterilmeyen (izni olmayan) ürün girmez.
+     Aynı ürünler sunucuda bir kez üretilir, sonra herkes aynı görseli görür. Görsel temsilidir; bu açıkça yazılır. */
+  const MANKEN_API = "https://dipbu-api.dipbu-app.workers.dev/manken";
+  const MANKEN_ROL = ["takim", "tek", "dis", "ceket", "ust", "alt", "ayak", "canta"];
+  let MANKEN_DURUM = null;   // { anahtar, durum: "yukleniyor" | "tamam" | "hata", resim, hata, urunler }
+  function mankenUrunleri(kb, src) {
+    const l = [];
+    kb.slotlar.forEach(sl => {
+      const r = rolBul(sl.pc), sira = MANKEN_ROL.indexOf(r); if (sira < 0) return;
+      const ad = kombinBul(sl.pc, kbCins(kb), src), x = ad[Math.min(sl.sec || 0, Math.max(0, ad.length - 1))], t = x && katCoz(x);
+      if (t && t.img && /^https:\/\//.test(t.img)) l.push({ sira, img: t.img, ad: t.n, b: t.b, k: sl.pc.kategori });
+    });
+    return l.sort((a, b) => a.sira - b.sira).slice(0, 4);
+  }
+  const mankenHtml = M => {
+    const bas = '<h2 id="sheet-t">Mankende</h2>';
+    const liste = '<ul class="mnk-l">' + M.urunler.map(u => "<li>" + esc([u.b, u.ad].filter(Boolean).join(" · ")) + "</li>").join("") + "</ul>";
+    const not = '<p class="note">Yapay zekayla oluşturulmuş temsili görsel: ürünlerin mağaza fotoğraflarından üretilir. Renk, kesim ve detay üründen farklı olabilir; ürünün gerçek fotoğrafları ürün sayfasındadır.</p>';
+    if (M.durum === "yukleniyor") return bas + '<div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Manken hazırlanıyor… (10–30 sn)</p></div>' + liste + not;
+    if (M.durum === "hata") return bas + '<p class="kmb-hata" role="alert">' + esc(M.hata) + '</p><div class="kmb-dug"><button class="btn accent" data-ksmanken>Yeniden dene</button><button class="btn line" data-close-sheet>Kapat</button></div>';
+    return bas + '<figure class="mnk-f"><img src="' + esc(M.resim) + '" alt="Kombinin yapay zekayla oluşturulmuş manken görseli" decoding="async"></figure>' + liste + not + '<button class="btn block ghost" data-close-sheet>Kapat</button>';
+  };
+  const mankenCiz = M => { const sh = document.querySelector("#sheet .sheet"); if (MANKEN_DURUM === M && sh && sh.querySelector(".mnk-l, .kmb-hata")) sh.innerHTML = '<div class="sheet-grab"></div>' + mankenHtml(M); };
+  async function mankenGoster(kb) {
+    const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(), urunler = mankenUrunleri(kb, src);
+    if (urunler.length < 2) { toast("Mankende göstermek için fotoğraflı en az iki parça gerekli"); return; }
+    const anahtar = kb.cins + "|" + urunler.map(u => u.img).sort().join("|"), onb = load("ir-manken", {}) || {};
+    if (onb[anahtar]) { MANKEN_DURUM = { anahtar, durum: "tamam", resim: onb[anahtar], urunler }; openSheet(mankenHtml(MANKEN_DURUM)); track("manken", { onbellek: 1, parca: urunler.length }); return; }
+    const M = MANKEN_DURUM = { anahtar, durum: "yukleniyor", urunler };
+    openSheet(mankenHtml(M));
+    try {
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null, t = setTimeout(() => ctrl && ctrl.abort(), 90000);
+      const r = await fetch(MANKEN_API, { method: "POST", headers: { "content-type": "application/json" }, signal: ctrl ? ctrl.signal : undefined,
+        body: JSON.stringify({ cins: kb.cins, urunler: urunler.map(u => ({ img: u.img, ad: u.ad, k: u.k })) }) });
+      clearTimeout(t);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.resim) throw new Error(j.hata || "Görsel üretilemedi. Biraz sonra yeniden dene.");
+      // Görsel inene kadar bekleme ekranı kalır
+      await new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = () => no(new Error("Görsel yüklenemedi. Yeniden dene.")); im.src = j.resim; });
+      M.durum = "tamam"; M.resim = j.resim;
+      const o = load("ir-manken", {}) || {}; o[anahtar] = j.resim; const ks = Object.keys(o); if (ks.length > 30) delete o[ks[0]]; save("ir-manken", o);
+      track("manken", { onbellek: j.yeni ? 0 : 2, parca: urunler.length });
+    } catch (e) {
+      M.durum = "hata"; M.hata = e && e.name === "AbortError" ? "Yanıt gecikti. Yeniden dene." : String((e && e.message) || "Görsel üretilemedi.");
+      if (/Failed to fetch|NetworkError|Load failed/i.test(M.hata)) M.hata = "Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.";
+    }
+    mankenCiz(M);
   }
   // AI'ın tek ürün aramasında sonuçlar: Dipbu aramasının kendisi (hiç boş kalmaz), ilk 12 ürün
   function aiUrunler(m) {
@@ -4268,7 +4319,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur]";
+  const SEL = "[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -4298,6 +4349,7 @@
       else if (d.kskaydet !== undefined) { kombinKaydet(kb); }
       aiKaydet(); soft(); return;
     }
+    if (d.ksmanken !== undefined && AI.kb) { mankenGoster(AI.kb); return; }
     if (d.kspaylas !== undefined && AI.kb) {
       const kb = AI.kb, rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
       kombinPaylas(kb, kb.slotlar.map(sl => { const l = kombinBul(sl.pc, kbCins(kb), src), x = l[Math.min(sl.sec || 0, Math.max(0, l.length - 1))], tt = x && katCoz(x);

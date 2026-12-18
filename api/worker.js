@@ -1,4 +1,4 @@
-/* Dipbu API (Cloudflare Worker): fotoğraftan kombin bulma (/kombin) ve Dipbu AI asistanı (/asistan).
+/* Dipbu API (Cloudflare Worker): fotoğraftan kombin bulma (/kombin), Dipbu AI asistanı (/asistan) ve kombini mankende gösterme (/manken, api/manken.js).
    Kullanıcının yüklediği fotoğraf Workers AI'daki bir görme modeline gönderilir; model fotoğraftaki parçaları
    (takım elbise, gömlek, çanta, ayakkabı…), renklerini, desenlerini ve kombinin tarzını yazar. Ürün eşleştirmesi
    uygulamada, Dipbu'nun kendi katalogunda yapılır: buradan ürün dönmez, yalnızca parçaların tarifi döner.
@@ -14,7 +14,8 @@ const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında de
 const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek } from "./uye.js";
-export { Uye };
+import { Manken, mankenUcu } from "./manken.js";
+export { Uye, Manken };
 const IZINLI_KOKEN = /^(https:\/\/(www\.)?dipbu\.app|capacitor:\/\/localhost|ionic:\/\/localhost|https?:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const EN_BUYUK = 1600000;   // gövde sınırı (uygulama fotoğrafı 640 piksele küçültüp ~60 KB gönderir)
 
@@ -189,7 +190,8 @@ export default {
     const url = new URL(req.url), koken = req.headers.get("origin") || "", izinli = IZINLI_KOKEN.test(koken) ? koken : "";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: izinli ? {
       "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "86400", vary: "Origin" } : {} });
-    if (url.pathname === "/saglik") return cevap({ ok: true, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE } }, 200, izinli);
+    if (url.pathname === "/saglik") return cevap({ ok: true, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", gunluk: +(env.MANKEN_GUNLUK || 40) } }, 200, izinli);
+    if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli);
     if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli); }
     if ((url.pathname !== "/kombin" && url.pathname !== "/asistan") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
