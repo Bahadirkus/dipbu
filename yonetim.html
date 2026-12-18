@@ -12,6 +12,7 @@
 @font-face{font-family:"Outfit";src:url(assets/fonts/outfit-latin-ext.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
 :root{--ink:#000;--ink-2:#3a3a40;--muted:#6b6b72;--line:#e6e6ea;--fog:#f3f3f6;--red:#d6143f;--ok:#0a7a38;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--display:"Outfit",var(--font)}
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -88,7 +89,7 @@ tr:last-child td{border-bottom:0}
     o += '<h2>Dönem</h2><div class="sec">' + DONEMLER.map(function (x) { return '<button data-donem="' + x[0] + '" class="' + (DONEM === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
     var kart = function (ad, n, alt) { return '<div class="kart"><small>' + esc(ad) + "</small><b>" + n + "</b>" + (alt ? "<i>" + alt + "</i>" : "") + "</div>"; };
     o += '<h2>Kullanım</h2><div class="kpi">' +
-      kart("Gelen kişi (gün gün tekil)", sayi(b.aktif), sayi(b.aktif_uye) + " üye") +
+      kart("Gelen kişi (tekil)", sayi(b.aktif), sayi(b.aktif_uye) + " üye") +
       kart("Kayıt", sayi(b.kayit), sayi(b.davet) + " davet koduyla") +
       kart("Mankende gör", sayi(b.manken), sayi(b.manken_kisi) + " kişi · önbellekten " + sayi(b.manken_onbellek)) +
       kart("Fotoğraf özelliği", sayi(b.foto), sayi(b.foto_kisi) + " kişi") +

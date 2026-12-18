@@ -3607,7 +3607,11 @@
         if (tohum) p += (gkTohum(tohum + "|" + si + "|" + i) % 9) * 0.5;   // günün kombini: ilk sıralardan günün tohumuyla (her gün başka, herkese aynı)
         if (p > ep) { ep = p; en = i; } });
       if (renkliBu) s.renkliOldu = 1;
-      if (ep < -50) en = l.reduce((b, x, i) => x.eff < l[b].eff ? i : b, 0);   // hepsi bütçe payının üstünde: en ucuzu
+      if (ep < -50) {   // hepsi bütçe payının üstünde: en ucuzu, ama istenen renkte olanların (bej chino isteğine en ucuz diye sarı chino gelmesin)
+        const idx = l.map((x, i) => i), tut = rbit ? idx.filter(i => (l[i].rk || 0) & rbit) : [], bil = rbit ? idx.filter(i => !l[i].rk) : [];
+        const aday = tut.length ? tut : bil.length ? bil : idx;
+        en = aday.reduce((b, i) => l[i].eff < l[b].eff ? i : b, aday[0]);
+      }
       s.sec = en; mag[l[en].s] = (mag[l[en].s] || 0) + 1; canli |= (l[en].rk || 0) & CANLI; renkler |= l[en].rk || 0;
     });
   }
