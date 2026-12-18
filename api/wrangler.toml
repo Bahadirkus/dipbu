@@ -35,10 +35,14 @@ new_sqlite_classes = ["Manken"]
 [images]
 binding = "IMAGES"
 
+# Hata kayıtları (Workers Logs): manken ve asistan hataları panelde görülebilsin
+[observability]
+enabled = true
+
 [vars]
 # Google OAuth istemci kimlikleri (web ve iOS, virgülle). Boşsa Google ile giriş kapalıdır.
 GOOGLE_AUD = ""
 # Apple: uygulamanın paket kimliği (iOS) ve web için Services ID
 APPLE_AUD = "app.dipbu,app.dipbu.web"
-# Mankende gör: günde en çok kaç yeni görsel üretilir (Workers AI ücretsiz payı diğer AI özellikleriyle ortak)
-MANKEN_GUNLUK = "40"
+# Mankende gör: günde en çok kaç yeni görsel üretilir (önbellekten gelenler sayılmaz; görsel başına ≈ $0.0014, en kötü ihtimalle günde ≈ $0.2)
+MANKEN_GUNLUK = "150"

@@ -1,60 +1,112 @@
-/* Dipbu "Mankende gör": kombinin seçili ürünlerini sabit bir yapay zeka mankenine giydirir.
+/* Dipbu "Mankende gör": kombinin seçili ürünlerini Dipbu'nun sabit yapay zeka mankenine giydirir.
 
-   Kullanıcının fotoğrafı ya da yüzü kullanılmaz. Girdi yalnızca ürünlerin mağaza fotoğraflarıdır (Dipbu katalogundaki
-   adresler; başka sunucudan görsel alınmaz). Çıktı temsili bir görseldir; uygulama bunu açıkça yazar.
+   Kullanıcının fotoğrafı ya da yüzü kullanılmaz. Girdi: Dipbu'nun kendi mankeni (yapay zekayla bir kez üretilmiş, gerçek
+   bir kişi değil; kadın ve erkek için birer tane) + ürünlerin mağaza fotoğrafları (yalnızca Dipbu katalogundaki sunucular).
+   Mankenin kendisi girdi olarak verildiği için model, ürün fotoğrafındaki gerçek mankenin yüzünü ve kadrajını kopyalamaz;
+   her kombin aynı mankende, baştan ayağa ve aynı stüdyo zemininde görünür. Çıktı temsilidir; uygulama bunu açıkça yazar.
 
-   Model: Workers AI FLUX.2 [klein] 4B (en çok 4 referans görsel, her biri 512x512'den küçük olmalı).
-   Ürün fotoğrafları Images bağlamasıyla 504 piksele (512'nin altı, tek kare) küçültülür. Fiyat (Aralık 2026): girdi kare başına $0.000059,
-   çıktı 512x512 kare başına $0.000287 → 768x1024 görsel + 4 ürün ≈ $0.0014 (≈125 neuron).
+   Model: Workers AI FLUX.2 [klein] 4B, en çok 4 referans görsel (her biri 512x512'den küçük). Görsel 0 manken, 1-3 ürün
+   panoları: bir panoda bir ya da iki ürün yan yana (ceket + gömlek, ayakkabı + çanta), böylece 6 parçaya kadar gösterilir.
+   Fiyat (Aralık 2026): girdi kare başına $0.000059, çıktı 512x512 kare başına $0.000287 → 768x1024 görsel + 4 girdi
+   ≈ $0.0014 (≈125 neuron). Cloudflare'in çıktı filtresi zararsız görseli de ara sıra işaretliyor (3030); o zaman başka bir
+   tohumla en çok iki kez daha denenir (yalnızca işaretlenince, ortalama maliyet ~%20 artar).
 
-   Önbellek: aynı cinsiyet + aynı ürün fotoğrafları = aynı anahtar. Görsel o anahtarın Durable Object'inde saklanır,
-   ikinci kez üretilmez; kombine kim bakarsa aynı görseli görür. Günlük üretim sınırı MANKEN_GUNLUK (varsayılan 40):
-   Workers AI'ın ücretsiz günlük payı (10.000 neuron) fotoğraftan kombin ve asistanla ortaktır.
+   Önbellek: aynı cinsiyet + aynı ürün fotoğrafları + aynı istem sürümü = aynı anahtar; görsel o anahtarın Durable
+   Object'inde saklanır, bir daha üretilmez. Günlük yeni görsel sınırı MANKEN_GUNLUK (varsayılan 150, yalnızca başarılı üretim sayılır).
 
    Uç noktalar:
-     POST /manken { cins: "kadin" | "erkek", urunler: [{ img, ad, k }] }  → { resim: "<adres>", yeni }
-     GET  /manken/<anahtar>.jpg                                          → görsel (30 gün önbellek) */
+     POST /manken { cins: "kadin" | "erkek", urunler: [{ img, ad, k, rol }] }  → { resim: "<adres>", yeni, kullanilan }
+     GET  /manken/<anahtar>.jpg                                                → görsel (30 gün önbellek)
+     GET  /manken/taban/<cins>/<tohum>.jpg                                     → manken adayları (tohum 1-8; bir kez üretilir) */
 import { DurableObject } from "cloudflare:workers";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "3";   // istem değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez
-const EN_COK_URUN = 4, GIRDI_PIKSEL = 504, EN_BUYUK_GIRDI = 6e6, EN_BUYUK_CIKTI = 1.9e6;
-// Dipbu katalogundaki ürün fotoğraflarının sunucuları (data/katalog/*.js "ib" alanları)
-const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|konyalisaat\.com\.tr|saatvesaat\.com\.tr)$/;
-const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knitwear", sweat: "sweatshirt", gomlek: "shirt", tisort: "t-shirt", bluz: "blouse",
-  elbise: "dress or skirt", pantolon: "trousers", spor: "sportswear", ayakkabi: "shoes", bot: "boots", canta: "bag", aksesuar: "accessory", taki: "jewelry", corap: "socks" };
+const ISTEM_SURUM = "5";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez
+const TABAN_SURUM = "1";              // mankenin istemi değişince artırılır
+const TABAN_TOHUM = { kadin: 3, erkek: 3 };   // seçilen manken adayı (GET /manken/taban/... ile bakılarak seçildi)
+const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6;
+// Dipbu katalogundaki ürün fotoğraflarının sunucuları (data/katalog/*.js ve data/products.js görsel adresleri)
+const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|konyalisaat\.com\.tr|saatvesaat\.com\.tr|crwizard\.com)$/;
+const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knit sweater", sweat: "sweatshirt", gomlek: "shirt", tisort: "t-shirt", bluz: "blouse",
+  elbise: "dress", tesettur: "modest long dress", pantolon: "trousers", spor: "sportswear set", ayakkabi: "shoes", bot: "boots", canta: "bag" };
+// Parçanın kombindeki yeri (istemci de gönderir; eski uygulama göndermezse kategoriden çıkarılır)
+const KAT_ROL = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", pantolon: "alt", elbise: "tek", tesettur: "tek",
+  takim: "takim", spor: "takim", ceket: "ceket", mont: "dis", ayakkabi: "ayak", bot: "ayak", canta: "canta" };
+const ROLLER = new Set(["ust", "alt", "tek", "takim", "ceket", "dis", "ayak", "canta"]);
+// Pano tabanı: 504x504 beyaz (iki ürün yan yana bunun üstüne çizilir)
+const BEYAZ = "iVBORw0KGgoAAAANSUhEUgAAAfgAAAH4CAIAAAApSmgoAAAFdklEQVR42u3UQREAAAjDMMC/5+Fjl0joo5tkAOh1EgAYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxi9BABGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QNg9ABGD0CDB5jaBu1QT7YyAAAAAElFTkSuQmCC";
+
+const b64 = s => { const t = atob(s); const a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+const akis = u8 => new Blob([u8]).stream();
+const bayt = async resp => new Uint8Array(await resp.arrayBuffer());
+const tip = b => b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : b[0] === 0x89 && b[1] === 0x50 ? "image/png" : b[0] === 0x52 && b[8] === 0x57 ? "image/webp" : "";
+const kayit = o => { try { console.log(JSON.stringify(Object.assign({ olay: "manken" }, o))); } catch (e) {} };   // Workers Logs
+const tampon = u8 => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
 
 export const mankenAnahtar = async (cins, imgs) => {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ISTEM_SURUM + "|" + cins + "|" + imgs.slice().sort().join("|")));
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ISTEM_SURUM + "|" + TABAN_SURUM + "|" + TABAN_TOHUM[cins] + "|" + cins + "|" + imgs.slice().sort().join("|")));
   return [...new Uint8Array(b)].slice(0, 16).map(x => x.toString(16).padStart(2, "0")).join("");
 };
 
-// İsteği denetler: { cins, urunler } ya da hata metni
+/* İsteği denetler: { cins, urunler } ya da hata metni. Fotoğrafı kullanılamayan ürün (katalog dışı sunucu) isteği bozmaz,
+   yalnızca o ürün çıkar. Mankende giyim olmalı: üst, alt, tek parça ya da takımdan biri. */
 export function mankenIstek(g) {
-  if (!g || (g.cins !== "kadin" && g.cins !== "erkek")) return "Manken yalnızca kadın ve erkek kombininde var.";
-  const l = Array.isArray(g.urunler) ? g.urunler.slice(0, EN_COK_URUN) : [];
-  const urunler = [];
-  for (const u of l) {
-    let a; try { a = new URL(String(u && u.img || "")); } catch (e) { return "Ürün fotoğrafı okunamadı."; }
-    if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname)) return "Bu ürünün fotoğrafı kullanılamıyor.";
-    urunler.push({ img: a.toString(), ad: String(u.ad || "").replace(/[^\p{L}\p{N} .,'&-]/gu, " ").slice(0, 60).trim(), k: KAT_AD[u.k] ? u.k : "" });
+  if (!g || (g.cins !== "kadin" && g.cins !== "erkek")) return "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.";
+  const urunler = [], gorulen = new Set();
+  for (const u of (Array.isArray(g.urunler) ? g.urunler.slice(0, 10) : [])) {
+    let a; try { a = new URL(String(u && u.img || "")); } catch (e) { continue; }
+    if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(a.toString())) continue;
+    const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
+    if (!rol) continue;
+    gorulen.add(a.toString());
+    urunler.push({ img: a.toString(), ad: String(u.ad || "").replace(/[^\p{L}\p{N} .,'&%-]/gu, " ").replace(/\s+/g, " ").slice(0, 60).trim(), k, rol });
   }
-  if (urunler.length < 2) return "Mankende göstermek için en az iki parça gerekli.";
-  return { cins: g.cins, urunler };
+  const l = urunler.slice(0, EN_COK_URUN);
+  if (!l.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) || l.length < 2) return "Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli.";
+  return { cins: g.cins, urunler: l };
 }
 
-const istem = (cins, urunler) =>
-  "Full-body e-commerce catalog photo of one adult " + (cins === "kadin" ? "female" : "male") + " fashion model standing straight, facing the camera, " +
-  "relaxed natural pose, arms by the sides, plain light grey studio background, soft even studio lighting, sharp focus, photorealistic. " +
-  "The model wears exactly these products and nothing else visible: " +
-  urunler.map((u, i) => "the " + (KAT_AD[u.k] || "item") + " from image " + i + (u.ad ? " (" + u.ad + ")" : "")).join("; ") + ". " +
-  "Copy every product faithfully from its reference image: same colour, pattern, print, logo, fabric texture, length and cut. Do not invent extra garments, logos or text. " +
-  "If an item is a bag, the model holds it or carries it on the shoulder. " +
-  "Do not add anything that is not in the reference images: no sunglasses, glasses, hat, jewelry, watch, belt, scarf, extra jacket or visible undershirt. " +
-  "Neutral calm face, no text, no watermark.";
+/* Ürünler panolara dağılır (en çok 3 pano): 1) üst katman: takım + içindeki gömlek / elbise + üstüne giyilen / blazer ya da
+   mont + içindeki üst, 2) alt, 3) ayakkabı + çanta. Takım ya da elbisede alt pano yoktur. Sığmayan parça mankende gösterilmez
+   ve istemciye "kullanilan" listesinde bildirilir. */
+export function panolar(urunler) {
+  const ilk = r => urunler.find(u => u.rol === r);
+  const ust = ilk("ust"), alt = ilk("alt"), tek = ilk("tek"), takim = ilk("takim"), dis = ilk("ceket") || ilk("dis"), ayak = ilk("ayak"), canta = ilk("canta");
+  const P = [];
+  if (takim) P.push([takim, ust].filter(Boolean));
+  else if (tek) P.push([tek, dis].filter(Boolean));
+  else { if (dis || ust) P.push([dis, ust].filter(Boolean)); if (alt) P.push([alt]); }
+  if (ayak || canta) P.push([ayak, canta].filter(Boolean));
+  return P.filter(p => p.length).slice(0, 3);
+}
 
-const tip = b => b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : b[0] === 0x89 && b[1] === 0x50 ? "image/png" : b[0] === 0x52 && b[8] === 0x57 ? "image/webp" : "";
-const b64 = s => { const t = atob(s); const a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+const ad = u => KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment");
+const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
+export function istem(cins, P) {
+  const kim = cins === "kadin" ? "woman" : "man";
+  const satir = P.map((p, i) => "image " + (i + 1) + " shows " + (p.length === 2 ? "the " + tarif(p[0]) + " on the left and the " + tarif(p[1]) + " on the right" : "the " + tarif(p[0]))).join("; ");
+  const tum = P.flat(), var_ = r => tum.some(u => u.rol === r);
+  return "Fashion catalog photo edit. Image 0 shows the " + kim + " who is the model. Keep exactly this same person from image 0: same face, hair, skin tone, body, " +
+    "relaxed standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
+    "Remove all of the person's original clothing and dress the person only in these products: " + satir + ". " +
+    "Copy every product faithfully from its reference image: same colour, pattern, print, logo, fabric texture, length, fit and cut. Ignore any person, mannequin or background in the product images. " +
+    (var_("dis") || var_("ceket") ? "The jacket or coat is worn over the top. " : "") +
+    (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
+    (var_("canta") ? "The bag is carried naturally in one hand or on the shoulder. " : "") +
+    (var_("ayak") ? "" : "Keep the person's plain white sneakers. ") +
+    (var_("alt") || var_("tek") || var_("takim") ? "" : "Keep the person's plain grey trousers. ") +
+    "The person is fully and modestly clothed. Do not add anything that is not in the product images: no sunglasses, glasses, hat, jewellery, necklace, watch, belt, scarf, tie, " +
+    "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
+}
+const TABAN_ISTEM = {
+  kadin: "Full-body studio photograph of one adult woman in her late twenties, a professional fashion catalog model with olive skin and dark brown hair tied back in a low bun, natural light makeup. " +
+    "She stands straight and relaxed facing the camera, arms hanging naturally slightly away from the body, feet slightly apart. The whole body is visible from the top of the head to the shoes with a little space above and below. " +
+    "She wears a plain fitted heather grey crew-neck long-sleeve top, plain grey straight trousers and plain white low sneakers; no logos, no jewellery, no accessories. " +
+    "Plain light grey seamless studio background, soft even lighting, photorealistic, sharp focus.",
+  erkek: "Full-body studio photograph of one adult man in his late twenties, a professional fashion catalog model with olive skin, short neat dark brown hair and a clean-shaven face. " +
+    "He stands straight and relaxed facing the camera, arms hanging naturally slightly away from the body, feet slightly apart. The whole body is visible from the top of the head to the shoes with a little space above and below. " +
+    "He wears a plain fitted heather grey crew-neck t-shirt, plain grey straight trousers and plain white low sneakers; no logos, no jewellery, no accessories. " +
+    "Plain light grey seamless studio background, soft even lighting, photorealistic, sharp focus." };
 
 // Mağaza CDN'leri küçük boyut verebilir (ör. mnresize/400/400); modele gitmeden önce 1000 px'lik sürüm istenir. Fiyat değişmez.
 function buyukKaynak(u) {
@@ -66,18 +118,63 @@ function buyukKaynak(u) {
   } catch (e) {}
   return u;
 }
-async function urunGorseli(env, url) {
-  let r = await fetch(buyukKaynak(url), { headers: { accept: "image/jpeg,image/png,image/webp,image/*" }, cf: { cacheTtl: 86400 } });
-  if (!r.ok && buyukKaynak(url) !== url) r = await fetch(url, { headers: { accept: "image/jpeg,image/png,image/webp,image/*" }, cf: { cacheTtl: 86400 } });
-  if (!r.ok || !r.body) throw new Error("gorsel " + r.status);
-  const boy = +(r.headers.get("content-length") || 0); if (boy > EN_BUYUK_GIRDI) throw new Error("gorsel buyuk");
-  const out = await env.IMAGES.input(r.body).transform({ width: GIRDI_PIKSEL, height: GIRDI_PIKSEL, fit: "pad", background: "#ffffff" }).output({ format: "image/jpeg", quality: 88 });
-  return new Uint8Array(await out.response().arrayBuffer());
+/* Ürün fotoğrafını alır. Bazı mağaza sunucuları Worker isteğini geri çeviriyor (Hatemoğlu 406): önce tarayıcı başlıklarıyla
+   büyük sürüm, sonra özgün adres, en son açık görsel vekili (wsrv.nl) denenir. Hata yanıtı önbelleğe alınmaz. */
+async function gorselAl(url) {
+  const H = { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
+    accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8,*/*;q=0.5", "accept-language": "tr-TR,tr;q=0.9", referer: new URL(url).origin + "/" };
+  const yollar = [...new Set([buyukKaynak(url), url])].concat("https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=1000&output=jpg");
+  const durum = [];
+  for (const y of yollar) {
+    try {
+      const r = await fetch(y, { headers: y.startsWith("https://wsrv.nl/") ? { accept: H.accept } : H, cf: { cacheTtlByStatus: { "200-299": 86400, "400-599": 0 } } });
+      const ct = r.headers.get("content-type") || "", boy = +(r.headers.get("content-length") || 0);
+      if (r.ok && r.body && /^image\//.test(ct) && !(boy > EN_BUYUK_GIRDI)) return r;
+      durum.push(r.status + (/^image\//.test(ct) ? "" : ":" + ct.slice(0, 20)));
+      if (r.body) r.body.cancel();
+    } catch (e) { durum.push("x"); }
+  }
+  throw new Error("gorsel " + durum.join("/"));
+}
+// Bir ya da iki ürünü 504x504 panoya yerleştirir (ikisi yan yana, her biri 248x496)
+async function pano(env, l) {
+  const r = await Promise.all(l.map(u => gorselAl(u.img)));
+  const opt = { format: "image/jpeg", quality: 88 };
+  if (r.length === 1) return bayt((await env.IMAGES.input(r[0].body).transform({ width: PANO, height: PANO, fit: "pad", background: "#ffffff" }).output(opt)).response());
+  let t = env.IMAGES.input(akis(b64(BEYAZ)));
+  t = t.draw(env.IMAGES.input(r[0].body).transform({ width: 248, height: 496, fit: "pad", background: "#ffffff" }), { left: 4, top: 4 });
+  t = t.draw(env.IMAGES.input(r[1].body).transform({ width: 248, height: 496, fit: "pad", background: "#ffffff" }), { left: 252, top: 4 });
+  return bayt((await t.output(opt)).response());
+}
+// FLUX çağrısı: çıktı işaretlenirse (3030) yeni tohumla en çok iki kez daha
+async function flux(env, prompt, girdiler, tohum) {
+  let son;
+  for (let d = 0; d < 3; d++) {
+    const form = new FormData();
+    form.append("prompt", prompt);
+    girdiler.forEach((b, i) => form.append("input_image_" + i, new Blob([b], { type: "image/jpeg" }), "g" + i + ".jpg"));
+    form.append("width", "768"); form.append("height", "1024");
+    form.append("seed", String(tohum !== undefined && d === 0 ? tohum : Math.floor(Math.random() * 2147483647)));
+    const fr = new Response(form);
+    try {
+      const cik = await env.AI.run(env.MODEL_MANKEN || MODEL_MANKEN, { multipart: { body: fr.body, contentType: fr.headers.get("content-type") } });
+      const s = cik && (cik.image || (cik.result && cik.result.image));
+      if (!s) throw new Error("bos cikti");
+      return { veri: b64(String(s).replace(/^data:[^,]+,/, "")), deneme: d + 1 };
+    } catch (e) {
+      son = e;
+      if (!/3030|flagged/i.test(String((e && e.message) || e))) throw e;
+    }
+  }
+  throw son;
+}
+async function jpegYap(env, veri) {
+  if (tip(veri) === "image/jpeg" && veri.length <= EN_BUYUK_CIKTI) return veri;
+  return bayt((await env.IMAGES.input(akis(veri)).output({ format: "image/jpeg", quality: 86 })).response());
 }
 
 export class Manken extends DurableObject {
-  // Bu nesne tek bir kombinin (anahtarın) görselini tutar; "sayac|YYYY-MM-DD" adlı nesne günlük üretimi sayar.
-  // bak: sınır dolmadı mı (saymaz); say: başarılı üretimden sonra bir artırır. Başarısız deneme sınırdan yemez.
+  // Nesne türleri (adıyla): "k|<anahtar>" bir kombinin görseli · "sayac|<gün>" günlük üretim · "taban|<sürüm>|<cins>|<tohum>" manken
   async bak(sinir) { return ((await this.ctx.storage.get("n")) || 0) < sinir; }
   async say() {
     const n = (await this.ctx.storage.get("n")) || 0;
@@ -88,62 +185,82 @@ export class Manken extends DurableObject {
   async alarm() { await this.ctx.storage.deleteAll(); }
   async oku() { const v = await this.ctx.storage.get("img"); return v ? { tip: (await this.ctx.storage.get("tip")) || "image/jpeg", veri: v } : null; }
   async var_() { return !!(await this.ctx.storage.get("tip")); }
+  async kullanilan() { return (await this.ctx.storage.get("kul")) || null; }
+  // Manken (taban): bir kez üretilir, sonra hep aynı görsel
+  async taban(cins, tohum) {
+    const v = await this.ctx.storage.get("img"); if (v) return new Uint8Array(v);
+    if (this.isliyor) return this.isliyor;
+    this.isliyor = (async () => {
+      try {
+        const f = await flux(this.env, TABAN_ISTEM[cins], [], tohum);
+        const veri = await jpegYap(this.env, f.veri);
+        await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now() });
+        return veri;
+      } finally { this.isliyor = null; }
+    })();
+    return this.isliyor;
+  }
   async olustur(istek, sinir, gun) {
-    if (await this.var_()) return { ok: true, yeni: false };
+    if (await this.var_()) return { ok: true, yeni: false, kullanilan: await this.kullanilan() };
     if (this.isliyor) return this.isliyor;   // aynı anda gelen aynı kombin bir kez üretilir
     this.isliyor = (async () => {
+      const t0 = Date.now();
       try {
         const sayac = this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun));
         if (!(await sayac.bak(sinir))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
-        const girdi = await Promise.all(istek.urunler.map(u => urunGorseli(this.env, u.img)));
-        const form = new FormData();
-        form.append("prompt", istem(istek.cins, istek.urunler));
-        girdi.forEach((b, i) => form.append("input_image_" + i, new Blob([b], { type: "image/jpeg" }), "urun" + i + ".jpg"));
-        form.append("width", "768"); form.append("height", "1024");
-        const fr = new Response(form);
-        const cik = await this.env.AI.run((this.env.MODEL_MANKEN || MODEL_MANKEN), { multipart: { body: fr.body, contentType: fr.headers.get("content-type") } });
-        const s = cik && (cik.image || (cik.result && cik.result.image));
-        if (!s) return { ok: false, hata: "Görsel üretilemedi. Biraz sonra yeniden dene.", durum: 502 };
-        let veri = b64(String(s).replace(/^data:[^,]+,/, "")), t = tip(veri);
-        if (t !== "image/jpeg" || veri.length > EN_BUYUK_CIKTI) {   // PNG ya da büyükse JPEG'e çevrilir (saklama sınırı 2 MB)
-          const o = await this.env.IMAGES.input(new Blob([veri]).stream()).output({ format: "image/jpeg", quality: 86 });
-          veri = new Uint8Array(await o.response().arrayBuffer()); t = "image/jpeg";
-        }
-        await this.ctx.storage.put({ img: veri.buffer, tip: t, at: Date.now() });
+        const P = panolar(istek.urunler), tohum = TABAN_TOHUM[istek.cins];
+        const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
+        const [tabanB, ...panoB] = await Promise.all([tabanNes.taban(istek.cins, tohum), ...P.map(p => pano(this.env, p))]);
+        // Manken girdisi 378x504 (512'nin altı, tek kare)
+        const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
+        const f = await flux(this.env, istem(istek.cins, P), [taban, ...panoB]);
+        const veri = await jpegYap(this.env, f.veri);
+        const kul = P.flat().map(u => u.img);
+        await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
         await sayac.say();
-        return { ok: true, yeni: true };
+        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, sn: (Date.now() - t0) / 1000 });
+        return { ok: true, yeni: true, kullanilan: kul };
       } catch (e) {
         const m = String((e && e.message) || e);
+        kayit({ ok: false, cins: istek.cins, hata: m.slice(0, 200), urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
         return { ok: false, durum: 503, ayrinti: m.slice(0, 160),
-          hata: /neuron|limit|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim bugünlük doldu. Yarın yeniden dene." : /gorsel/.test(m) ? "Ürün fotoğrafı alınamadı. Başka bir ürünle dene." : "Görsel üretilemedi. Biraz sonra yeniden dene." };
+          hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
+            : /^gorsel/.test(m) ? "Bir ürünün fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene."
+            : /3030|flagged/i.test(m) ? "Bu kombin için görsel oluşturulamadı. Bir parçayı değiştirip yeniden dene."
+            : "Görsel oluşturulamadı. Biraz sonra yeniden dene." };
       } finally { this.isliyor = null; }
     })();
     return this.isliyor;
   }
 }
 
-// Worker'dan çağrılır: POST /manken ve GET /manken/<anahtar>.jpg
+// Worker'dan çağrılır: POST /manken, GET /manken/<anahtar>.jpg, GET /manken/taban/<cins>/<tohum>.jpg
 export async function mankenUcu(req, env, url, cevap, izinli) {
   if (!env.MANKEN || !env.IMAGES) return cevap({ hata: "Mankende gösterim şu an kapalı." }, 503, izinli);
+  const resim = (veri, t) => new Response(veri, { headers: { "content-type": t || "image/jpeg", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
   const m = url.pathname.match(/^\/manken\/([0-9a-f]{32})\.jpg$/);
   if (m && req.method === "GET") {
     const o = await env.MANKEN.get(env.MANKEN.idFromName("k|" + m[1])).oku();
-    if (!o) return new Response("yok", { status: 404 });
-    return new Response(o.veri, { headers: { "content-type": o.tip, "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
+    return o ? resim(o.veri, o.tip) : new Response("yok", { status: 404 });
+  }
+  const tb = url.pathname.match(/^\/manken\/taban\/(kadin|erkek)\/([1-8])\.jpg$/);
+  if (tb && req.method === "GET") {
+    try { return resim(await env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + tb[1] + "|" + tb[2])).taban(tb[1], +tb[2])); }
+    catch (e) { return new Response("uretilemedi: " + String((e && e.message) || e).slice(0, 120), { status: 503 }); }
   }
   if (url.pathname !== "/manken" || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
   if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
   let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
   const ist = mankenIstek(g);
-  if (typeof ist === "string") return cevap({ hata: ist }, 400, izinli);
-  const anahtar = await mankenAnahtar(ist.cins, ist.urunler.map(u => u.img));
+  if (typeof ist === "string") { kayit({ ok: false, red: ist, n: Array.isArray(g && g.urunler) ? g.urunler.length : 0 }); return cevap({ hata: ist }, 400, izinli); }
+  const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
   const adres = url.origin + "/manken/" + anahtar + ".jpg";
   const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
-  if (await nes.var_()) return cevap({ resim: adres, yeni: false }, 200, izinli);
+  if (await nes.var_()) return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli);
   // Önbellekte yoksa yeni üretim: adres başına dakikalık sınır (RL) ve günlük toplam sınır
   if (env.RL) { const { success } = await env.RL.limit({ key: "m|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
-  const sinir = Math.max(0, +(env.MANKEN_GUNLUK || 40)), gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const sinir = Math.max(0, +(env.MANKEN_GUNLUK || 150)), gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   const s = await nes.olustur(ist, sinir, gun);
   if (!s.ok) return cevap({ hata: s.hata, ayrinti: s.ayrinti }, s.durum || 503, izinli);
-  return cevap({ resim: adres, yeni: !!s.yeni }, 200, izinli);
+  return cevap({ resim: adres, yeni: !!s.yeni, kullanilan: s.kullanilan || null }, 200, izinli);
 }
