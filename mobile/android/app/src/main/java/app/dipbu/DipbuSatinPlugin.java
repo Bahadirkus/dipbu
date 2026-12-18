@@ -9,11 +9,8 @@ package app.dipbu;
      geriYukle()          → süren abonelikler
    Sunucu (api/hak.js) her satın almayı Google Play Developer API ile doğrular.
 
-   DERLENMEDİ: Google Maven'a (com.android.billingclient) erişilemeyen ortamda yazıldı. Bağlamak için:
-     1) bu dosyayı app/src/main/java/app/dipbu/ altına taşı,
-     2) app/build.gradle dependencies: implementation "com.android.billingclient:billing:8.0.0"
-     3) MainActivity.onCreate içinde super.onCreate'ten ÖNCE: registerPlugin(DipbuSatinPlugin.class);
-     4) Play Console'da ürünler: plus_aylik ve plus_yillik (abonelik, birer temel plan), jeton_20 (tek seferlik, tüketilebilir). */
+   Bağlantı: MainActivity'de registerPlugin, app/build.gradle'da com.android.billingclient:billing.
+   Play Console'da ürünler: plus_aylik ve plus_yillik (abonelik, birer temel plan), jeton_20 (tek seferlik, tüketilebilir). */
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;

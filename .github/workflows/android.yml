@@ -38,6 +38,11 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           node build-www.js
+          # Bildirimler (Firebase): google-services.json varsa bildirim eklentisi Android'e de girer (iOS ile aynı)
+          if [ -f android/app/google-services.json ]; then
+            node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f,"utf8"));if(c.android)delete c.android.includePlugins;fs.writeFileSync(f,JSON.stringify(c,null,2))'
+            echo "google-services.json var: Firebase bildirimleri açık"
+          else echo "google-services.json yok: bildirim eklentisi Android'e konmadı (Firebase'de app.dipbu Android uygulaması eklenmeli)"; fi
           npx cap sync android
           echo "--- eklentiler"; grep "^include" android/capacitor.settings.gradle
       - name: Sürüm

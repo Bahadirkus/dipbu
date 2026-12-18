@@ -2677,7 +2677,7 @@
   const IOS = NATIVE && window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios";
   // Hangi giriş yolları açık: sitede Google (GIS) ve Apple (Apple JS); iOS uygulamasında uygulamanın kendi giriş ekranları
   const girisYollari = () => NATIVE
-    ? (IOS && NP.DipbuGiris ? ["apple"].concat(UYE_AYAR.googleIos ? ["google"] : []) : [])
+    ? (!NP.DipbuGiris ? [] : IOS ? ["apple"].concat(UYE_AYAR.googleIos ? ["google"] : []) : UYE_AYAR.google ? ["google"] : [])   // Android: Google (web istemci kimliğiyle)
     : [].concat(UYE_AYAR.google ? ["google"] : [], UYE_AYAR.apple ? ["apple"] : []);
   const uyelikAcik = () => girisYollari().length > 0;
   // Eşitlenen alanlar: hesaptaki ad → bu cihazdaki değer
@@ -2792,7 +2792,7 @@
     } catch (e) { const m = String((e && e.error) || (e && e.message) || e); if (!/popup_closed|user_cancelled|user_trigger/i.test(m)) toast("Apple ile giriş yapılamadı."); }
   }
   async function googleGirisUygulama() {
-    try { const r = await NP.DipbuGiris.google({ clientId: UYE_AYAR.googleIos }); await uyeGiris("google", r.idToken, ""); }
+    try { const r = await NP.DipbuGiris.google({ clientId: IOS ? UYE_AYAR.googleIos : UYE_AYAR.google }); await uyeGiris("google", r.idToken, ""); }
     catch (e) { const m = String((e && e.message) || e); if (!/iptal|cancel/i.test(m)) toast("Google ile giriş yapılamadı."); }
   }
   async function uyeCikis() { UYE = null; uyeKaydet(); track("logout", {}); toast("Çıkış yapıldı. Favorilerin bu cihazda duruyor."); soft(); hakDurum(true); }
