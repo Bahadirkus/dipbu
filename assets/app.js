@@ -374,12 +374,23 @@
   const profBtn = () => '<a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a>";
   /* Liste ekranlarının yapışkan çubuğu. Arama kutusu buradadır: sayfa kaydırılırken de erişilebilir kalır.
      Bu kutu YALNIZCA açık listeyi süzer; her şeyde arama alttaki "Ara" sekmesindedir. */
+  /* Arama kutusunun yer tutucusu kutuya sığmıyorsa (dar ekranda "Ürün, mark…" diye kesiliyordu) yalnızca "Ara";
+     tam metin kutunun ekran okuyucu etiketinde kalır. Her çizimde ve pencere boyu değişince ölçülür. */
+  function araPh() {
+    const q = document.getElementById("pq"); if (!q || !q.dataset.ph) return;
+    const cs = getComputedStyle(q), ic = q.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (!(ic > 0)) return;   // ölçülemiyorsa (gizli, jsdom) dokunulmaz
+    const s = document.createElement("span"); s.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font:" + cs.font; s.textContent = q.dataset.ph;
+    document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove();
+    q.placeholder = w > ic ? "Ara" : q.dataset.ph;
+  }
+  addEventListener("resize", () => { cancelAnimationFrame(araPh.r); araPh.r = requestAnimationFrame(araPh); });
   function appbarFind(ph, val, back) {
     return '<header class="appbar find"><div class="appbar-in">' +
       (back ? '<button class="icon-btn" data-back="' + esc(back) + '" aria-label="Geri">' + I.back + "</button>"
             : '<a class="brandmark sm" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="/assets/logo.svg" alt="Dipbu" width="62" height="27"></a>') +
       '<label class="search-field sm">' + I.search + '<span class="sr">' + esc(ph) + '</span>' +
-      '<input type="search" id="pq" value="' + esc(val || "") + '" placeholder="' + esc(ph) + '" autocomplete="off" enterkeyhint="search">' +
+      '<input type="search" id="pq" value="' + esc(val || "") + '" placeholder="' + esc(ph) + '" data-ph="' + esc(ph) + '" autocomplete="off" enterkeyhint="search">' +
       '<button type="button" class="qcam" data-foto aria-label="Fotoğrafla kombin bul">' + I.cam + "</button></label>" +
       profBtn() + '</div><div class="qoner" id="qoner" role="listbox" aria-label="Arama önerileri" hidden></div></header>';
   }
@@ -3208,7 +3219,7 @@
       const u = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent || "") ? L.ios : L.android;
       if (!/^https:\/\//.test(u || "") || document.getElementById("uyg-serit")) return;
       const el = document.createElement("div"); el.id = "uyg-serit"; el.className = "uyg-serit";
-      el.innerHTML = '<img src="/assets/favicon.svg" alt="" width="32" height="32"><span><b>Dipbu</b><small>Fiyat düşünce haber al</small></span>' +
+      el.innerHTML = '<img src="/assets/favicon.svg" alt="" width="32" height="32"><span><b>Dipbu</b><small>Fiyat alarmı</small></span>' +
         '<button class="btn accent" data-uyg-serit>Uygulamada devam et</button><button class="uyg-serit-x" data-uyg-serit-kapat aria-label="Bandı kapat">' + I.x + "</button>";
       document.body.insertBefore(el, document.body.firstChild);
     });
@@ -5309,6 +5320,7 @@
     const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || opts.keepChips !== false) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;
     document.body.classList.remove("qacik");
     app.innerHTML = r.html;
+    araPh();
     if (odak) { const el = document.getElementById("pq"); if (el) { if (el.value !== odak.v) el.value = odak.v; try { el.focus({ preventScroll: true }); el.setSelectionRange(odak.a, odak.b); } catch (e) {} if (odak.acik) qOneriGoster(); } }
     app.classList.toggle("no-tabbar", !!r.noTab);
     const tb = document.getElementById("tabbar");

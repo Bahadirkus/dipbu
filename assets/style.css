@@ -1527,6 +1527,7 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .uyg-serit span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .uyg-serit b{font-size:14px}
 .uyg-serit small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:374px){.uyg-serit small{display:none}}   /* alt metin 375 px altında sığmıyor */
 .uyg-serit .btn{min-height:36px;padding:0 14px;font-size:13px;flex:none}
 .uyg-serit-x{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:var(--muted);padding:0}
 .uyg-serit-x svg{width:18px;height:18px}
