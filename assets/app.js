@@ -2585,7 +2585,8 @@
       if (TEMALI.test(ad) && !TEMALI.test(t)) p -= 4;
       if (!x.kat) p += 2; p += Math.min(x.pct || 0, 70) / 35; puan.set(x, p);
     });
-    const out = tekle(l.slice().sort((a, b) => puan.get(b) - puan.get(a))).slice(0, 40);
+    const sirali = tekle(l.slice().sort((a, b) => puan.get(b) - puan.get(a))), out = sirali.slice(0, 40);
+    out.ucuz = sirali.slice(40).sort((a, b) => (a.eff || 0) - (b.eff || 0)).slice(0, 24);   // bütçe için: ilk 40'ın gerisindeki en ucuz uygun ürünler (slotListe)
     if (KADAY.size > 160) KADAY.clear(); KADAY.set(key, out); return out;
   }
   const KMB_ADIM = () => { const n = Object.values(katIndex().m || {}).reduce((s, o) => s + Object.values(o).reduce((a, b) => a + b, 0), 0);
@@ -3920,7 +3921,10 @@
     return TERCIH;
   }
   function slotListe(sl, kb, src) {
-    const l = kbSuz(kb, sl, kombinBul(sl.pc, kbCins(kb), src), src);
+    const b = kombinBul(sl.pc, kbCins(kb), src);
+    let l = kbSuz(kb, sl, b, src);
+    // Bütçe verildiyse sıralamada ilk 40'ın gerisinde kalan en ucuz uygun ürünler de listenin sonuna eklenir (bütçeye sığdırmak için)
+    if (kb.butce > 0 && b.ucuz && b.ucuz.length) { const ek = kbSuz(kb, sl, b.ucuz, src).filter(x => !l.includes(x)).slice(0, 8); if (ek.length) l = l.concat(ek); }
     sl.uIn = 0;   // 1: seçili ürünün mağaza dosyası daha iniyor (pano bekler, yerine başka ürün koymaz)
     if (sl.uX) return [sl.uX].concat(l.filter(x => x !== sl.uX));
     if (!sl.u || !sl.s || sl.uAra) return l;
@@ -3963,7 +3967,39 @@
     });
   }
   function kombinKaristir(kb, src) {
-    kb.slotlar.forEach(s => { if (s.kilit) return; const l = slotListe(s, kb, src); if (l.length < 2) return; let j; do { j = Math.floor(Math.pow(Math.random(), 1.6) * Math.min(12, l.length)); } while (j === s.sec && l.length > 1); s.sec = j; s.u = ""; });
+    // Bütçe varsa her parça, payına (kombinSec ile aynı ağırlık) sığan ilk 12 adaydan seçilir; sığan 2'den azsa ilk 12'den
+    const tw = kb.slotlar.reduce((t, x) => t + (KAT_AGIR[x.pc.kategori] || 1.5), 0);
+    kb.slotlar.forEach(s => { if (s.kilit) return; const l = slotListe(s, kb, src); if (l.length < 2) return;
+      const cap = kb.butce > 0 ? kb.butce * (KAT_AGIR[s.pc.kategori] || 1.5) / tw : Infinity, ilk = l.slice(0, 12).map((x, i) => i);
+      const sigan = l.map((x, i) => i).filter(i => (+l[i].eff || 0) <= cap).slice(0, 12), havuz = sigan.length >= 2 ? sigan : ilk;
+      let j; do { j = havuz[Math.floor(Math.pow(Math.random(), 1.6) * havuz.length)]; } while (j === s.sec && havuz.length > 1); s.sec = j; s.u = ""; });
+  }
+  /* Bütçe: verildiyse ilk kurulum ve Karıştır toplamı bütçenin altında tutar. Toplam aşıyorsa en pahalı kilitsiz parça,
+     listede en üstteki bütçeye sığdıran adayla değişir; sığdıran yoksa en ucuz adayıyla, sonra sıradaki pahalı parça.
+     İstenen renk korunur. izinli: değişebilecek parçalar (ilk kurulumda yalnız yeni seçilenler: kayıtlı ürün değişmez).
+     tek: tek adım ("Bütçeye uydur" düğmesi: en pahalı parça daha ucuzuyla). deneme: değiştirmez, adım mümkünse true
+     (düğme yalnızca işe yarayacaksa çizilir). Değişince true. */
+  function butceUydur(kb, src, izinli, tek, deneme) {
+    const B = +kb.butce || 0; if (!(B > 0)) return false;
+    const L = new Map(kb.slotlar.map(s => [s, slotListe(s, kb, src)]));
+    const fiyat = s => { const l = L.get(s), x = s.sec >= 0 && l.length ? l[Math.min(s.sec || 0, l.length - 1)] : null; return x ? +x.eff || 0 : 0; };
+    let degisti = false;
+    for (let adim = 0; adim < 24; adim++) {
+      const top = kb.slotlar.reduce((t, s) => t + fiyat(s), 0); if (top <= B) break;
+      let yapildi = false;
+      for (const s of izinli.filter(s => !s.kilit && L.get(s) && L.get(s).length > 1).sort((a, b) => fiyat(b) - fiyat(a))) {
+        const l = L.get(s), simdi = fiyat(s), kalan = B - (top - simdi);
+        const ri = s.pc.renk && s.pc.renk !== "cok" ? renkPalet().findIndex(e => e[0] === s.pc.renk) : -1, rbit = ri >= 0 ? 1 << ri : 0;
+        const uyar = x => (+x.eff || 0) < simdi && (!rbit || !x.rk || (x.rk & rbit));
+        let j = l.findIndex(x => uyar(x) && x.eff <= kalan);
+        if (j < 0) j = l.reduce((b, x, i) => uyar(x) && (b < 0 || x.eff < l[b].eff) ? i : b, -1);
+        if (j < 0) continue;
+        if (deneme) return true;
+        s.sec = j; s.u = ""; s.uOk = 0; degisti = yapildi = true; break;
+      }
+      if (!yapildi || tek) break;
+    }
+    return degisti;
   }
   const pSlotAd = s => { const a = String(s.pc.arama || ""); return a ? a.charAt(0).toLocaleUpperCase("tr-TR") + a.slice(1) : PMAP[s.pc.kategori].name; };
   // Kombine eklenebilecek parçalar: etkinliğe göre sırada, ortama uyan, kombinde olmayan ve uygun ürünü olanlar
@@ -4033,7 +4069,7 @@
     // Ortamı yazılmamış eski kombin (v153 öncesi kayıt): başlığındaki etkinlikten okunur ("Davet kombini" → resmi)
     if (!kb.ortamOk) { kb.ortamOk = 1; if (!kb.ortam) { const e = etkinlikBul(kb.baslik || ""); if (e.bulundu && !kb.slotlar.every(sl => EVK.has(sl.pc.kategori))) { kb.ortam = e.ortam; kb.k = kb.k || e.k;
       kb.slotlar.forEach(sl => { if (!sl.pc.o) sl.pc = Object.assign({}, sl.pc, { o: e.ortam, m: sl.pc.m || planMevsim(e.k) }); }); } } }
-    if (!bekle && !kb.sec) { kombinSec(kb, src); kb.sec = true; }
+    if (!bekle && !kb.sec) { const yeni = kb.slotlar.filter(s => !s.u); kombinSec(kb, src); if (kb.butce > 0) butceUydur(kb, src, yeni); kb.sec = true; }
     let top = 0, n = 0, eksik = 0, yeniSecim = false; const mags = new Set(), secilen = [];
     const kartlar = kb.slotlar.map((s, i) => {
       const ust = '<div class="ks-ust"><b>' + esc(pSlotAd(s)) + '</b><span><button class="ks-ic' + (s.kilit ? " on" : "") + '" data-kskilit="' + i + '" aria-pressed="' + !!s.kilit + '" aria-label="' + (s.kilit ? "Kilidi aç" : "Bu parçayı kilitle") + '">' + I.kilit + '</button><button class="ks-ic" data-kssil="' + i + '" aria-label="Parçayı çıkar">' + I.x + "</button></span></div>";
@@ -4069,7 +4105,7 @@
       '<div class="pano-bas"><div><h2>' + esc(kb.baslik || "Kombinin") + "</h2><p>" + (kb.cins ? CINS_AD[kb.cins] + " · " : "") + (bekle ? "Ürünler seçiliyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p></div>" +
       (n ? '<p class="pano-top"><small>Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
       (evMi_ || bekle ? "" : kbTercihHtml(kb)) +
-      (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. Pahalı parçayı “Değiştir”le ucuzlatabilirsin.</p>" : "") +
+      (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. Pahalı parçayı “Değiştir”le ucuzlatabilirsin." + (butceUydur(kb, src, kb.slotlar, true, true) ? ' <button class="ai-cip ince" data-ksbutce>Bütçeye uydur</button>' : "") + "</p>" : "")+
       (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       '<div class="pano-ic">' + kartlar + "</div>" +
       (ekle ? '<div class="ai-ekle"><span>Yakışır</span>' + ekle + "</div>" : "") +
@@ -5345,7 +5381,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-aidegis],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-aidegis],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -5367,7 +5403,7 @@
     if (d.kbbeden !== undefined && AI.kb) { AI.kbBedenSor = true; aiSoru("beden"); aiKaydet(); render({ keepChips: true }); aiKaydir(); return; }
     if (d.magkombin) { const k = d.magkombin; AI = { m: [], bil: { magS: k }, kb: null, ist: "" }; AI.bekliyor = false; track("magaza_kombin", { magaza: k }); aiGonder(BRANDS[k].name + " mağazasından günlük kombin"); return; }
     if (d.aiyeni !== undefined) { AI = { m: [], bil: {}, kb: null, ist: "" }; AI.bekliyor = false; aiKaydet(); render({ scroll: 0 }); return; }
-    if (AI.kb && (d.kskilit || d.kssil || d.ksgec || d.ksdeg || d.kssec || d.ksekle || d.kskaristir !== undefined || d.kskaydet !== undefined)) {
+    if (AI.kb && (d.kskilit || d.kssil || d.ksgec || d.ksdeg || d.kssec || d.ksekle || d.kskaristir !== undefined || d.kskaydet !== undefined || d.ksbutce !== undefined)) {
       const kb = AI.kb, rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
       if (d.kskilit) { const sl = kb.slotlar[+d.kskilit]; if (sl) { sl.kilit = !sl.kilit; toast(sl.kilit ? "Parça kilitlendi; karıştırınca kalır" : "Kilit açıldı"); } }
       else if (d.kssil) { kb.slotlar.splice(+d.kssil, 1); }
@@ -5377,7 +5413,8 @@
       else if (d.ksekle) { const e = AI_EKLE.find(x => x[0] === d.ksekle), pc = e && Object.assign({ ana: false, o: kb.ortam || "", m: planMevsim(kb.k) }, e[2]);
         if (e && !kombinBul(pc, kbCins(kb), src).length) { toast("Bu kombine uygun " + e[1].toLocaleLowerCase("tr-TR") + " bulamadım"); return; }
         if (e) { kb.slotlar.push({ pc, kilit: false, u: "", sec: 0 }); track("ai_parca_ekle", { parca: e[0] }); } }
-      else if (d.kskaristir !== undefined) { kombinKaristir(kb, src); }
+      else if (d.kskaristir !== undefined) { kombinKaristir(kb, src); if (kb.butce > 0) butceUydur(kb, src, kb.slotlar); }
+      else if (d.ksbutce !== undefined) { if (!butceUydur(kb, src, kb.slotlar, true)) toast("Bütçeye uyan daha ucuz parça bulamadım"); }
       else if (d.kskaydet !== undefined) { kombinKaydet(kb); }
       aiKaydet(); soft(); return;
     }
