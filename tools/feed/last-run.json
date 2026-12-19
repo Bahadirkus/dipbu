@@ -1,18 +1,18 @@
 {
- "at": "2026-12-18T00:58:06.120Z",
+ "at": "2026-12-19T07:00:12.326Z",
  "stores": [
   {
    "store": "colins",
    "ok": false,
-   "etag": "\"6b244e96-66b5e\"",
-   "lm": "Thu, 17 Dec 2026 21:05:26 GMT",
-   "items": 15820,
-   "products": 5495,
+   "etag": "\"6b25a04c-66e4c\"",
+   "lm": "Fri, 18 Dec 2026 21:06:20 GMT",
+   "items": 15859,
+   "products": 5501,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5490,
+    "yeni": 5496,
     "toplu": 0
    },
    "kesik": {},
@@ -33,7 +33,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3
+   "secs": 5
   },
   {
    "store": "columbia",
@@ -50,54 +50,54 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "puma",
    "ok": true,
-   "etag": "\"6b245189-13a3b8\"",
-   "lm": "Thu, 17 Dec 2026 21:18:01 GMT",
-   "items": 14028,
-   "products": 3166,
-   "rows": 410,
+   "etag": "\"6b25a337-139c19\"",
+   "lm": "Fri, 18 Dec 2026 21:18:47 GMT",
+   "items": 14009,
+   "products": 3165,
+   "rows": 408,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3041,
+    "yeni": 3038,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "sporthink",
    "ok": true,
-   "etag": "\"6b2451b9-3b002d\"",
-   "lm": "Thu, 17 Dec 2026 21:18:49 GMT",
-   "items": 37334,
-   "products": 8818,
-   "rows": 900,
+   "etag": "\"6b25a3a9-3b4947\"",
+   "lm": "Fri, 18 Dec 2026 21:20:41 GMT",
+   "items": 37470,
+   "products": 8839,
+   "rows": 1121,
    "sayac": {
-    "gercek": 49,
-    "sahte": 0,
-    "yeni": 9533,
+    "gercek": 1387,
+    "sahte": 1,
+    "yeni": 8219,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3
+   "secs": 6
   },
   {
    "store": "hatemoglu",
    "ok": true,
-   "etag": "\"6b244eff-7f0b2\"",
-   "lm": "Thu, 17 Dec 2026 21:07:11 GMT",
-   "items": 8134,
-   "products": 3357,
-   "rows": 250,
+   "etag": "\"6b25a10c-7f34b\"",
+   "lm": "Fri, 18 Dec 2026 21:09:32 GMT",
+   "items": 8170,
+   "products": 3348,
+   "rows": 255,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 1914,
+    "yeni": 1925,
     "toplu": 0
    },
    "kesik": {},
@@ -106,16 +106,16 @@
   {
    "store": "hotic",
    "ok": true,
-   "etag": "\"6b244f07-5b427\"",
-   "lm": "Thu, 17 Dec 2026 21:07:19 GMT",
+   "etag": "\"6b25a111-5b409\"",
+   "lm": "Fri, 18 Dec 2026 21:09:37 GMT",
    "items": 6080,
    "products": 6080,
-   "rows": 564,
+   "rows": 563,
    "sayac": {
-    "gercek": 2,
+    "gercek": 1,
     "sahte": 0,
-    "yeni": 2494,
-    "toplu": 2325
+    "yeni": 2492,
+    "toplu": 2317
    },
    "kesik": {},
    "secs": 1
@@ -123,66 +123,66 @@
   {
    "store": "koton",
    "ok": true,
-   "etag": "\"6b24514e-124f17a\"",
-   "lm": "Thu, 17 Dec 2026 21:17:02 GMT",
-   "items": 68700,
-   "products": 22660,
-   "rows": 8,
+   "etag": "\"6b25a2fa-126612e\"",
+   "lm": "Fri, 18 Dec 2026 21:17:46 GMT",
+   "items": 68892,
+   "products": 22687,
+   "rows": 6,
    "sayac": {
-    "gercek": 7,
+    "gercek": 6,
     "sahte": 0,
-    "yeni": 21689,
+    "yeni": 21730,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 7
+   "secs": 19
   },
   {
    "store": "ayakkabidunyasi",
    "ok": true,
-   "etag": "\"6b244e88-149518\"",
-   "lm": "Thu, 17 Dec 2026 21:05:12 GMT",
-   "items": 7766,
-   "products": 5903,
-   "rows": 3,
+   "etag": "\"6b25a03f-147e31\"",
+   "lm": "Fri, 18 Dec 2026 21:06:07 GMT",
+   "items": 7738,
+   "products": 5886,
+   "rows": 63,
    "sayac": {
-    "gercek": 3,
+    "gercek": 63,
     "sahte": 0,
-    "yeni": 6860,
+    "yeni": 7327,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 3
+  },
+  {
+   "store": "dagi",
+   "ok": true,
+   "etag": "\"6b25a060-d469d\"",
+   "lm": "Fri, 18 Dec 2026 21:06:40 GMT",
+   "items": 16202,
+   "products": 3593,
+   "rows": 900,
+   "sayac": {
+    "gercek": 5,
+    "sahte": 1,
+    "yeni": 3477,
     "toplu": 0
    },
    "kesik": {},
    "secs": 2
   },
   {
-   "store": "dagi",
-   "ok": true,
-   "etag": "\"6b244eab-d99b1\"",
-   "lm": "Thu, 17 Dec 2026 21:05:47 GMT",
-   "items": 16601,
-   "products": 3681,
-   "rows": 900,
-   "sayac": {
-    "gercek": 5,
-    "sahte": 1,
-    "yeni": 3560,
-    "toplu": 0
-   },
-   "kesik": {},
-   "secs": 1
-  },
-  {
    "store": "jeanslab",
    "ok": true,
-   "etag": "\"6b244f0c-558c2\"",
-   "lm": "Thu, 17 Dec 2026 21:07:24 GMT",
-   "items": 4508,
-   "products": 4508,
+   "etag": "\"6b25a114-55b92\"",
+   "lm": "Fri, 18 Dec 2026 21:09:40 GMT",
+   "items": 4517,
+   "products": 4517,
    "rows": 900,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4294,
+    "yeni": 4304,
     "toplu": 0
    },
    "kesik": {},
@@ -191,49 +191,49 @@
   {
    "store": "gap",
    "ok": true,
-   "etag": "\"6b244ee9-3a909e\"",
-   "lm": "Thu, 17 Dec 2026 21:06:49 GMT",
-   "items": 37410,
-   "products": 4924,
+   "etag": "\"6b25a102-3b7436\"",
+   "lm": "Fri, 18 Dec 2026 21:09:22 GMT",
+   "items": 38133,
+   "products": 4966,
    "rows": 900,
    "sayac": {
-    "gercek": 90,
+    "gercek": 2,
     "sahte": 0,
-    "yeni": 8477,
-    "toplu": 0
+    "yeni": 8626,
+    "toplu": 8390
    },
    "kesik": {},
-   "secs": 3
+   "secs": 4
   },
   {
    "store": "ms",
    "ok": true,
-   "etag": "\"6b245175-3637d7\"",
-   "lm": "Thu, 17 Dec 2026 21:17:41 GMT",
-   "items": 36685,
-   "products": 6596,
+   "etag": "\"6b25a324-3d7f81\"",
+   "lm": "Fri, 18 Dec 2026 21:18:28 GMT",
+   "items": 41865,
+   "products": 7238,
    "rows": 900,
    "sayac": {
-    "gercek": 433,
-    "sahte": 1,
-    "yeni": 7374,
-    "toplu": 0
+    "gercek": 833,
+    "sahte": 0,
+    "yeni": 7900,
+    "toplu": 7714
    },
    "kesik": {},
-   "secs": 3
+   "secs": 4
   },
   {
    "store": "saatsaat",
    "ok": true,
-   "etag": "\"6b245198-20e2c3\"",
-   "lm": "Thu, 17 Dec 2026 21:18:16 GMT",
-   "items": 25826,
-   "products": 25826,
+   "etag": "\"6b25a345-20e6d0\"",
+   "lm": "Fri, 18 Dec 2026 21:19:01 GMT",
+   "items": 25839,
+   "products": 25839,
    "rows": 47,
    "sayac": {
     "gercek": 47,
     "sahte": 13,
-    "yeni": 12512,
+    "yeni": 12519,
     "toplu": 0
    },
    "kesik": {},
@@ -242,15 +242,15 @@
   {
    "store": "konyalisaat",
    "ok": true,
-   "etag": "\"6b2450ff-18ad82\"",
-   "lm": "Thu, 17 Dec 2026 21:15:43 GMT",
-   "items": 12903,
-   "products": 6700,
-   "rows": 273,
+   "etag": "\"6b25a2af-18b701\"",
+   "lm": "Fri, 18 Dec 2026 21:16:31 GMT",
+   "items": 12922,
+   "products": 6704,
+   "rows": 272,
    "sayac": {
-    "gercek": 273,
-    "sahte": 341,
-    "yeni": 5383,
+    "gercek": 272,
+    "sahte": 48,
+    "yeni": 5688,
     "toplu": 0
    },
    "kesik": {},
@@ -258,17 +258,17 @@
   },
   {
    "store": "fitmoda",
-   "ok": false,
-   "etag": "\"6b244eb3-48340\"",
-   "lm": "Thu, 17 Dec 2026 21:05:55 GMT",
-   "items": 727,
-   "products": 299,
-   "rows": 0,
+   "ok": true,
+   "etag": "\"6b25a0c6-46dc6\"",
+   "lm": "Fri, 18 Dec 2026 21:08:22 GMT",
+   "items": 713,
+   "products": 291,
+   "rows": 126,
    "sayac": {
-    "gercek": 0,
+    "gercek": 1,
     "sahte": 0,
-    "yeni": 133,
-    "toplu": 0
+    "yeni": 125,
+    "toplu": 125
    },
    "kesik": {},
    "secs": 0
@@ -276,15 +276,15 @@
   {
    "store": "tac",
    "ok": false,
-   "etag": "\"6b2451e0-13144\"",
-   "lm": "Thu, 17 Dec 2026 21:19:28 GMT",
-   "items": 1226,
-   "products": 1226,
+   "etag": "\"6b25a3af-13273\"",
+   "lm": "Fri, 18 Dec 2026 21:20:47 GMT",
+   "items": 1231,
+   "products": 1231,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1122,
+    "yeni": 1127,
     "toplu": 0
    },
    "kesik": {},
@@ -293,15 +293,15 @@
   {
    "store": "linens",
    "ok": false,
-   "etag": "\"6b24515e-15666\"",
-   "lm": "Thu, 17 Dec 2026 21:17:18 GMT",
-   "items": 1255,
-   "products": 1255,
+   "etag": "\"6b25a309-1565d\"",
+   "lm": "Fri, 18 Dec 2026 21:18:01 GMT",
+   "items": 1256,
+   "products": 1256,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1169,
+    "yeni": 1170,
     "toplu": 0
    },
    "kesik": {},
@@ -310,15 +310,15 @@
   {
    "store": "madamecoco",
    "ok": true,
-   "etag": "\"6b24517c-8d02e\"",
-   "lm": "Thu, 17 Dec 2026 21:17:48 GMT",
-   "items": 3775,
+   "etag": "\"6b25a32b-8c950\"",
+   "lm": "Fri, 18 Dec 2026 21:18:35 GMT",
+   "items": 3768,
    "products": 1514,
-   "rows": 3,
+   "rows": 8,
    "sayac": {
-    "gercek": 3,
+    "gercek": 9,
     "sahte": 0,
-    "yeni": 2441,
+    "yeni": 2433,
     "toplu": 0
    },
    "kesik": {},
@@ -327,374 +327,23 @@
   {
    "store": "kutahyaporselen",
    "ok": true,
-   "etag": "\"6b24515c-12f9d\"",
-   "lm": "Thu, 17 Dec 2026 21:17:16 GMT",
-   "items": 481,
-   "products": 481,
-   "rows": 34,
+   "etag": "\"6b25a307-139b3\"",
+   "lm": "Fri, 18 Dec 2026 21:17:59 GMT",
+   "items": 492,
+   "products": 492,
+   "rows": 48,
    "sayac": {
-    "gercek": 0,
-    "sahte": 0,
-    "yeni": 462,
+    "gercek": 4,
+    "sahte": 1,
+    "yeni": 468,
     "toplu": 0
    },
    "kesik": {},
    "secs": 0
   }
  ],
- "okStores": 16,
- "dusen": 357,
- "dusenler": [
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 5'li Cotton Lycra Brazilian Külot Seti",
-   "u": "https://www.marksandspencer.com.tr/kadin-tozlu-mint-yesili-5-li-cotton-lycra-r-brazilian-kulot-seti-10000000610333/",
-   "once": 1299.95,
-   "simdi": 599.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Corbeau Welsoft Düz Tv Battaniye - Bej",
-   "u": "https://www.madamecoco.com/corbeau-welsoft-duz-tv-battaniye-bej-bat0000000180-149/",
-   "once": 1012.49,
-   "simdi": 494.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Loose Fit Chino Pantolon",
-   "u": "https://www.marksandspencer.com.tr/erkek-gri-loose-fit-chino-pantolon-10000001163797/",
-   "once": 3199.95,
-   "simdi": 1699.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuk Karışımlı Regular Fit Chino Şort",
-   "u": "https://www.marksandspencer.com.tr/erkek-kahverengi-pamuk-karisimli-regular-fit-chino-sort-10000000993127/",
-   "once": 1699.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Süet Kahverengi İçi Kürklü Bilekte Kalın Tabanlı",
-   "u": "https://www.hotic.com.tr/kahverengi-kadin-suet-kahverengi-ici-kurklu-bilekte-kalin-tabanli-duz-bot-01boh315080a480-p-25246",
-   "once": 2999,
-   "simdi": 1799
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 2'li Balensiz Emzirme Sütyeni Seti",
-   "u": "https://www.marksandspencer.com.tr/ic-giyim-yesil-2-li-balensiz-emzirme-sutyeni-seti-10000000546338/",
-   "once": 1999.95,
-   "simdi": 1199.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 2'li Modal Karışımlı Esnek Kolsuz Atlet",
-   "u": "https://www.marksandspencer.com.tr/erkek-mavi-mix-kisa-kollu-cizgili-atlet-10000000874043/",
-   "once": 2699.95,
-   "simdi": 1699.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Varnelle Tek Kişilik Sherpa Battaniye - Ekru/Ant",
-   "u": "https://www.madamecoco.com/varnelle-tek-kisilik-sherpa-battaniye-ekru-antrasit-bat0000000178-973/",
-   "once": 1012.49,
-   "simdi": 659.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Clorel Tek Kişilik Wellsoft Baskılı Battaniye - ",
-   "u": "https://www.madamecoco.com/clorel-tek-kisilik-wellsoft-baskili-battaniye-gri-bat0000000175-123/",
-   "once": 1012.49,
-   "simdi": 659.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Freshfeet™ Kanvas Espadril",
-   "u": "https://www.marksandspencer.com.tr/erkek-gri-freshfeet-tm-kanvas-espadril-10000000334476/",
-   "once": 1499.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saf Pamuklu Kısa Kollu Gömlek",
-   "u": "https://www.marksandspencer.com.tr/erkek-pembe-mix-saf-pamuklu-kisa-kollu-gomlek-10000000361826/",
-   "once": 1299.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Yüksek Bel Desenli Crop Wide Leg Pantolon",
-   "u": "https://www.marksandspencer.com.tr/product/585326/",
-   "once": 999.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 180 cm Karlı Monterey ve İskoç Çamı Yılbaşı ",
-   "u": "https://www.marksandspencer.com.tr/ev-cok-renkli-180-cm-karli-monterey-ve-iskoc-cami-yilbasi-agaci-10000001782954/",
-   "once": 12999.95,
-   "simdi": 9099.97
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 3'lü Destekli Pamuklu T-Shirt Sütyeni Seti",
-   "u": "https://www.marksandspencer.com.tr/kadin-mavi-mix-3-lu-destekli-pamuklu-t-shirt-sutyeni-seti-10000000362808/",
-   "once": 1399.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Ultimate Support Desteksiz Spor Sütyeni",
-   "u": "https://www.marksandspencer.com.tr/product/701070/",
-   "once": 2299.99,
-   "simdi": 1699.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "ESSENCE Essence ES6938FE.170 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/essence-es6938fe120-kol-saati",
-   "once": 7999,
-   "simdi": 5999.25
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Yüksek Bel Wide Leg Keten Pantolon",
-   "u": "https://www.marksandspencer.com.tr/kadin-pembe-yuksek-bel-wide-leg-keten-pantolon-10000000512777/",
-   "once": 3799.9,
-   "simdi": 2899.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Jersey Baskılı Plaj Elbisesi​",
-   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-jersey-baskili-midaxi-plaj-elbisesi-10000000998845/",
-   "once": 1299.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuklu Lastikli Bel Pantolon",
-   "u": "https://www.marksandspencer.com.tr/product/676523/",
-   "once": 2199.99,
-   "simdi": 1699.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Body Define:trade_mark: Destekli Full Cup Sü",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-body-define-tm-destekli-full-cup-sutyen-5645728175/",
-   "once": 899.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saf Pamuklu Dokulu Gömlek",
-   "u": "https://www.marksandspencer.com.tr/erkek-beyaz-saf-pamuklu-dokulu-gomlek-10000001114751/",
-   "once": 2549.92,
-   "simdi": 1999.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Düz Kesim Jeans",
-   "u": "https://www.marksandspencer.com.tr/erkek-lacivert-duz-kesim-jeans-10000001162541/",
-   "once": 3299.99,
-   "simdi": 2599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Baskılı Pamuklu Dokulu Bisiklet Yaka Kısa Kollu ",
-   "u": "https://www.koton.com/baskili-pamuklu-dokulu-bisiklet-yaka-kisa-kollu-tisort-ekru-4247583/",
-   "once": 499.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer The Ultimate Slim Fit Twill Chino Pantolon",
-   "u": "https://www.marksandspencer.com.tr/erkek-yesil-the-ultimate-slim-fit-twill-chino-pantolon-10000000680670/",
-   "once": 2499.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "sportive",
-   "n": "adidas adidas Runfalcon 5 Erkek Siyah Koşu Ayakkabısı IE8812",
-   "u": "https://www.sportive.com.tr/adidas-runfalcon-5-erkek-siyah-kosu-ayakkabisi-ie8812-3/",
-   "once": 3359.9,
-   "simdi": 2687.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 2'li Sıkı Kontrol Tam Külot",
-   "u": "https://www.marksandspencer.com.tr/kadin-beyaz-2-li-siki-kontrol-tam-kulot-10000000227986/",
-   "once": 699.99,
-   "simdi": 594.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Yün Karışımlı Kazayağı Desenli Kısa Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-kahverengi-yun-karisimli-kazayagi-desenli-kisa-ceket-10000001772479/",
-   "once": 6499.9,
-   "simdi": 5524.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Selvedge Denim Ceket",
-   "u": "https://www.marksandspencer.com.tr/product/764906/",
-   "once": 6299.9,
-   "simdi": 5354.92
-  },
-  {
-   "s": "sportive",
-   "n": "Salomon Salomon Alphaglide Erkek Mavi Outdoor Ayakkabı L4772",
-   "u": "https://www.sportive.com.tr/salomon-alphaglide-erkek-mavi-outdoor-ayakkabi-l47724300-2/",
-   "once": 5599.9,
-   "simdi": 4759.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Ekose Desenli Ceket",
-   "u": "https://www.marksandspencer.com.tr/product/788143/",
-   "once": 4999.9,
-   "simdi": 4249.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kemerli Saten Trençkot",
-   "u": "https://www.marksandspencer.com.tr/product/793244/",
-   "once": 4999.9,
-   "simdi": 4249.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuk Karışımlı Trençkot",
-   "u": "https://www.marksandspencer.com.tr/product/795479/",
-   "once": 4699.9,
-   "simdi": 3994.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuk Karışımlı Çift Sıra Düğmeli Utility Ce",
-   "u": "https://www.marksandspencer.com.tr/kadin-yesil-pamuk-karisimli-cift-sira-dugmeli-utility-ceket-10000001788066/",
-   "once": 4299.9,
-   "simdi": 3654.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saf Pamuklu Nevresim Takımı",
-   "u": "https://www.marksandspencer.com.tr/product/790328/",
-   "once": 4299.9,
-   "simdi": 3654.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dokulu Siyah Fireman Mont",
-   "u": "https://www.marksandspencer.com.tr/erkek-siyah-dokulu-siyah-fireman-mont-10000001836724/",
-   "once": 4199.9,
-   "simdi": 3569.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Suni Deri Chore Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-siyah-suni-deri-chore-ceket-10000001772598/",
-   "once": 4199.9,
-   "simdi": 3569.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saten Bomber Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-yesil-saten-bomber-ceket-10000001725227/",
-   "once": 4199.9,
-   "simdi": 3569.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saten Bomber Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-kahverengi-saten-bomber-ceket-10000001947704/",
-   "once": 4199.9,
-   "simdi": 3569.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuk Karışımlı Bomber Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-siyah-pamuk-karisimli-bomber-ceket-10000001347158/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saf Pamuklu Kaban",
-   "u": "https://www.marksandspencer.com.tr/kadin-yesil-saf-pamuklu-kaban-10000001406381/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Suni Deri Bomber Ceket",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-suni-deri-bomber-ceket-10000001788082/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kuş Tüyü Dolgulu Şişme Yelek",
-   "u": "https://www.marksandspencer.com.tr/erkek-kahverengi-kus-tuyu-dolgulu-sisme-yelek-10000001772483/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Suni Deri Kısa Çift Sıra Düğmeli Ceket",
-   "u": "https://www.marksandspencer.com.tr/product/783667/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saten Dolgulu Bomber Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-siyah-saten-dolgulu-bomber-ceket-10000001772620/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Süet Görünümlü Bomber Ceket",
-   "u": "https://www.marksandspencer.com.tr/kadin-lacivert-suet-gorunumlu-bomber-ceket-10000001847662/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Krokodil Dokulu Suni Deri Ceket",
-   "u": "https://www.marksandspencer.com.tr/product/788808/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Peluş Astarlı Denim Barn Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-bej-pelus-astarli-denim-barn-ceket-10000001836786/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Peluş Astarlı Denim Barn Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-lacivert-pelus-astarli-denim-barn-ceket-10000001836783/",
-   "once": 3999.9,
-   "simdi": 3399.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuklu Coach Ceket",
-   "u": "https://www.marksandspencer.com.tr/erkek-bej-pamuklu-coach-ceket-10000001772515/",
-   "once": 3799.9,
-   "simdi": 3229.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Stormwear Bomber Ceket",
-   "u": "https://www.marksandspencer.com.tr/product/766736/",
-   "once": 3599.9,
-   "simdi": 3059.92
-  }
- ],
+ "okStores": 17,
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
