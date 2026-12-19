@@ -3842,7 +3842,8 @@
   const CANLI = (1 << 5) | (1 << 8) | (1 << 9) | (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13);
   /* Parçanın aday listesi. Kayıtlı ya da günün kombinindeki ürün (mağazası biliniyorsa) listede yoksa (aday listesi en
      çok 40 ürün; sırası ürün dosyaları indikçe değişir) başa sabitlenir: kombin açılınca aynı ürünler görünür. Sabitlenen
-     ürün listede hep başta kalır (› ile gezinirken sıra kaymaz). Satıştan kalkmışsa benzeri gelir. */
+     ürün listede hep başta kalır (› ile gezinirken sıra kaymaz). Satıştan kalkmışsa panoda "Stokta kalmadı" yazar (kombinPano);
+     mağazası bilinmeyen ürün (paylaşılan bağlantı) bulunamazsa benzeri gelir. */
   /* ===== Kombin tercihleri: beden (kayıtlı profil, hızlı seçim ya da karışık) ve mağaza (karışık / üst-alt aynı mağaza /
      hepsi tek mağaza). Seçim cihazda saklanır, bir sonraki kombinde yeniden sorulmaz (pano üstünden değiştirilir).
      Kargo için: ayakkabı ve aksesuar her mağazadan gelebilir, önemli olan giysilerin aynı mağazadan olması. */
@@ -4022,26 +4023,33 @@
     if (!kb.ortamOk) { kb.ortamOk = 1; if (!kb.ortam) { const e = etkinlikBul(kb.baslik || ""); if (e.bulundu && !kb.slotlar.every(sl => EVK.has(sl.pc.kategori))) { kb.ortam = e.ortam; kb.k = kb.k || e.k;
       kb.slotlar.forEach(sl => { if (!sl.pc.o) sl.pc = Object.assign({}, sl.pc, { o: e.ortam, m: sl.pc.m || planMevsim(e.k) }); }); } } }
     if (!bekle && !kb.sec) { kombinSec(kb, src); kb.sec = true; }
-    let top = 0, n = 0, eksik = 0; const mags = new Set(), secilen = [];
+    let top = 0, n = 0, eksik = 0, yeniSecim = false; const mags = new Set(), secilen = [];
     const kartlar = kb.slotlar.map((s, i) => {
       const ust = '<div class="ks-ust"><b>' + esc(pSlotAd(s)) + '</b><span><button class="ks-ic' + (s.kilit ? " on" : "") + '" data-kskilit="' + i + '" aria-pressed="' + !!s.kilit + '" aria-label="' + (s.kilit ? "Kilidi aç" : "Bu parçayı kilitle") + '">' + I.kilit + '</button><button class="ks-ic" data-kssil="' + i + '" aria-label="Parçayı çıkar">' + I.x + "</button></span></div>";
       if (bekle) return '<div class="ks">' + ust + ISK_KART + "</div>";
       const l = slotListe(s, kb, src);
       if (!l.length) return "";   // bu kişiye ve ortama uygun ürün yoksa parça gösterilmez
       // Kayıtlı ya da paylaşılan kombinin ürünü: dosyası sonradan inse de seçili ürün o olur (seçim değişince u silinir)
-      if (s.u && !s.uOk) { let iniyor = false; const i = l.findIndex(x => { const t2 = katCoz(x); if (t2 === null) iniyor = true; return t2 && t2.u === s.u; });
-        if (i >= 0) { s.sec = i; s.uOk = 1; }
+      if (s.u && !s.uOk) { let iniyor = false; const ix = l.findIndex(x => { const t2 = katCoz(x); if (t2 === null) iniyor = true; return t2 && t2.u === s.u; });
+        if (ix >= 0) { s.sec = ix; s.uOk = 1; }
         // Seçili ürünün dosyası daha inmedi: yerine başka ürün konmaz, beklenir (dosya inince sayfa kendiliğinden yenilenir); en çok 12 sn
         else if ((iniyor || s.uIn) && Date.now() - (s.uBek || (s.uBek = Date.now())) < 12000) { eksik++; clearTimeout(kombinPano.bekT); kombinPano.bekT = setTimeout(soft, 12500); return '<div class="ks">' + ust + ISK_KART + "</div>"; }
+        /* Mağazası bilinen seçili ürün bulunamadı: yerine sessizce başka ürün konmaz, kartta yazar; "Değiştir"le seçilir.
+           "Stokta kalmadı" yalnızca kesinse: süzgeç dizini hazır, mağazanın o kategorideki dosyaları indi, ürün hiçbirinde yok. */
+        else if (s.s) { s.sec = -1; const kesin = Array.isArray(rows) && s.uAra && !iniyor && !s.uIn;
+          return '<div class="ks yok">' + ust + '<div class="ks-yok" role="status">' + (kesin ? "Stokta kalmadı" : "Şu an gösterilemiyor") + '</div><div class="ks-alt"><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>'; }
       }
       let j = Math.min(s.sec || 0, l.length - 1), t = katCoz(l[j]), d = 0;
       while (t === false && d++ < l.length) { j = (j + 1) % l.length; t = katCoz(l[j]); }
       s.sec = j;
       if (!t) { eksik++; return '<div class="ks">' + ust + ISK_KART + "</div>"; }
+      if (s.u !== t.u || s.s !== t.s) yeniSecim = true;
       s.u = t.u; s.s = t.s; top += t.eff; n++; mags.add(t.s); secilen.push({ s, x: l[j] });
       return '<div class="ks' + (s.kilit ? " kilit" : "") + '">' + ust + kartEtiketli(findCard(t), parcaEtiketi(s.pc, l[j]), rolBul(s.pc)) +
         '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + (j + 1) + " / " + l.length + '</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>';
     }).join("");
+    // Gösterilen ürünün kimliği (adres + mağaza) kombinle saklanır: sayfa yenilenince aynı ürünler gelir (sıra oturum tohumuyla değişir)
+    if (yeniSecim && kb === AI.kb) aiKaydet();
     const evMi_ = kb.slotlar.length && kb.slotlar.every(s => EVK.has(s.pc.kategori));
     const ekle = evMi_ || bekle ? "" : ekSecenekler(kb, src).slice(0, 5).map(e => '<button class="ai-ek" data-ksekle="' + e[0] + '">+ ' + e[1] + "</button>").join("");
     const not = bekle || evMi_ || !n ? "" : stilNotu(kb, secilen);
