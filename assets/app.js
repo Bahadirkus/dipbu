@@ -3194,8 +3194,10 @@
   function uygSerit() {
     if (NATIVE || !TELEFON || (/jsdom/i.test(navigator.userAgent || "") && !window.DIPBU_TEST_SERIT) || document.getElementById("uyg-serit")) return;
     try { if (sessionStorage.getItem("ir-serit")) return; } catch (e) {}
-    uygLinkler(() => {
-      if (magazaYok() || document.getElementById("uyg-serit")) return;   // mağaza adresi yokken bant yok (dokununca yalnızca "çok yakında" açılıyordu)
+    uygLinkler(L => {
+      // Bant yalnızca bu cihazın mağazasının adresi varsa: iPhone/iPad'de iOS, Android'de Android (dokununca doğrudan o mağaza)
+      const u = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent || "") ? L.ios : L.android;
+      if (!/^https:\/\//.test(u || "") || document.getElementById("uyg-serit")) return;
       const el = document.createElement("div"); el.id = "uyg-serit"; el.className = "uyg-serit";
       el.innerHTML = '<img src="/assets/favicon.svg" alt="" width="32" height="32"><span><b>Dipbu</b><small>Fiyat düşünce haber al</small></span>' +
         '<button class="btn accent" data-uyg-serit>Uygulamada devam et</button><button class="uyg-serit-x" data-uyg-serit-kapat aria-label="Bandı kapat">' + I.x + "</button>";
