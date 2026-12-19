@@ -4104,10 +4104,11 @@
     const disarda = M.urunler.filter(u => !kul.includes(u)).map(u => PMAP[u.k] ? PMAP[u.k].name.toLocaleLowerCase("tr-TR") : u.k);
     const not = '<p class="note">Yapay zekayla oluşturulmuş temsili görsel: ürünlerin mağaza fotoğraflarından, Dipbu\'nun sabit mankeninde üretilir. Renk, kesim ve detay üründen farklı olabilir; ürünün gerçek fotoğrafları ürün sayfasındadır.' +
       (disarda.length ? " Mankende gösterilmeyen: " + esc(disarda.join(", ")) + "." : "") + "</p>";
-    if (M.durum === "yukleniyor") return bas + '<div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Manken hazırlanıyor… (10–30 sn)</p></div>' + liste + not;
+    // .mnk-s: bekleme ve sonuç aynı ölçüde; yatay telefonda görsel solda, başlık ve liste sağda (style.css)
+    if (M.durum === "yukleniyor") return '<div class="mnk-s">' + bas + '<div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Manken hazırlanıyor…</p><small>Yaklaşık 10 sn</small></div>' + liste + not + "</div>";
     if (M.durum === "hata") return bas + '<p class="kmb-hata" role="alert">' + esc(M.hata) + '</p><div class="kmb-dug"><button class="btn accent" data-ksmanken>Yeniden dene</button><button class="btn line" data-close-sheet>Kapat</button></div>';
     if (M.durum === "limit") return bas + hakLimitHtml(M.limit, true);
-    return bas + '<figure class="mnk-f"><img src="' + esc(M.resim) + '" alt="Kombinin yapay zekayla oluşturulmuş manken görseli" decoding="async"></figure>' + hakKalanHtml("manken") + liste + not + '<button class="btn block ghost" data-close-sheet>Kapat</button>';
+    return '<div class="mnk-s">' + bas + '<figure class="mnk-f"><img src="' + esc(M.resim) + '" alt="Kombinin yapay zekayla oluşturulmuş manken görseli" decoding="async"></figure>' + hakKalanHtml("manken") + liste + not + '<button class="btn block ghost" data-close-sheet>Kapat</button></div>';
   };
   const mankenCiz = M => { const sh = document.querySelector("#sheet .sheet"); if (MANKEN_DURUM === M && sh && sh.querySelector(".mnk-l, .kmb-hata")) { sh.innerHTML = '<div class="sheet-grab"></div>' + mankenHtml(M); if (M.durum === "limit") hakTeklifGoruldu(M.limit); } };
   // Düğme yerinde güncellenir (açık pencereyi bozmamak için sayfa yeniden çizilmez)
