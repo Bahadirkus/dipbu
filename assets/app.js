@@ -2971,6 +2971,7 @@
   function jetonHtml(o) {
     o = o || {};
     const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
+    const yakinda = acik && !NATIVE && magazaYok();   // sitede mağaza adresi yokken "Uygulamadan satın al" çıkmaz: fiyat listesi yerine tek satır
     const fy = u => esc(FIYAT[u] || "");
     let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti. Pazartesi " + HAFTA_HAK + " jeton yenilenecek.")) + "</p>" : "") +
       '<div class="jt-bak"><h2 id="sheet-t">' + I.spark + "<span>" + esc(jetonYaz(H)) + " jeton</span></h2>" +
@@ -2978,13 +2979,14 @@
     if (plus) {
       h += '<div class="jt-plus uye"><b>Dipbu Plus üyesisin</b>' +
         (uyg ? '<a class="jt-link" href="' + aboneUrl() + '" target="_blank" rel="noopener">Aboneliği yönet</a>' : "") + "</div>";
-    } else if (acik) {
+    } else if (acik && !yakinda) {
       const sec = (u, ad, alt) => '<button class="jt-sec' + (PLUS_SEC === u ? " on" : "") + '" data-plus-sec="' + u + '" aria-pressed="' + (PLUS_SEC === u) + '"><span><b>' + ad + "</b>" + (alt ? "<small>" + alt + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>";
       h += '<div class="jt-plus"><h3>Dipbu Plus</h3><p>Her ay 100 jeton + marka ve beden fiyat alarmı</p>' +
         '<div class="jt-secler">' + sec("plus_yillik", "Yıllık", "aylık 58 TL'ye gelir") + sec("plus_aylik", "Aylık", "") + "</div>" +
         (uyg ? '<button class="btn accent block" data-plus-al>Plus\'a geç</button>' : '<button class="btn line block" data-uyg-al>Uygulamadan satın al</button>') + "</div>";
     }
-    if (acik) {
+    if (yakinda) h += '<p class="jt-not">Satın alma, uygulama yayınlanınca açılacak.</p>' + kuponSatiri(H);
+    else if (acik) {
       const pk = (u, n, not) => uyg ? '<button class="jt-pk" data-satin="' + u + '"><span><b>' + n + " jeton</b>" + (not ? "<small>" + not + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>"
         : '<div class="jt-pk"><span><b>' + n + " jeton</b>" + (not ? "<small>" + not + "</small>" : "") + "</span><b>" + fy(u) + "</b></div>";
       h += '<h3 class="jt-h">Ek jeton al</h3><div class="jt-pkler">' + pk("jeton_20", 20) + pk("jeton_40", 40) + pk("jeton_60", 60, plus ? "" : "Plus ile 99 TL'ye 100 jeton") + "</div>" +
@@ -3008,6 +3010,7 @@
     if (SATIN && acik) satinFiyatlar();
     JETON_SONRA = o.sonra || null; jetonPencere.o = o;
     openSheet(jetonHtml(o));
+    if (!NATIVE && acik && !window.DIPBU_UYGULAMA) uygLinkler(jetonCiz);   // mağaza adresleri gelince satın alma bölümü yeniden çizilir
     requestAnimationFrame(() => { const sh = document.querySelector("#sheet .sheet"); if (sh) { sh.tabIndex = -1; sh.focus(); } });   // ilk düğmede odak halkası olmasın
     if (o.bitti && acik) hakTeklifGoruldu({ teklif: 1, tur: "manken" });
     track("jeton_pencere", { bitti: o.bitti ? 1 : 0 });
@@ -3152,6 +3155,8 @@
     const el = document.createElement("script"); el.src = "/data/uygulama.js?v=" + gkGun();
     el.onload = () => cb(window.DIPBU_UYGULAMA || {}); el.onerror = () => cb({}); document.body.appendChild(el);
   }
+  // data/uygulama.js'te iki mağaza adresi de boş mu (dosya yüklenmediyse de boş sayılır)
+  function magazaYok() { const L = window.DIPBU_UYGULAMA || {}; return !/^https:\/\//.test(L.ios || "") && !/^https:\/\//.test(L.android || ""); }
   function uygulamaPencere(neden, kendi) {
     if (NATIVE) return;
     uygLinkler(L => {
@@ -3189,10 +3194,13 @@
   function uygSerit() {
     if (NATIVE || !TELEFON || (/jsdom/i.test(navigator.userAgent || "") && !window.DIPBU_TEST_SERIT) || document.getElementById("uyg-serit")) return;
     try { if (sessionStorage.getItem("ir-serit")) return; } catch (e) {}
-    const el = document.createElement("div"); el.id = "uyg-serit"; el.className = "uyg-serit";
-    el.innerHTML = '<img src="/assets/favicon.svg" alt="" width="32" height="32"><span><b>Dipbu</b><small>Fiyat düşünce haber al</small></span>' +
-      '<button class="btn accent" data-uyg-serit>Uygulamada devam et</button><button class="uyg-serit-x" data-uyg-serit-kapat aria-label="Bandı kapat">' + I.x + "</button>";
-    document.body.insertBefore(el, document.body.firstChild);
+    uygLinkler(() => {
+      if (magazaYok() || document.getElementById("uyg-serit")) return;   // mağaza adresi yokken bant yok (dokununca yalnızca "çok yakında" açılıyordu)
+      const el = document.createElement("div"); el.id = "uyg-serit"; el.className = "uyg-serit";
+      el.innerHTML = '<img src="/assets/favicon.svg" alt="" width="32" height="32"><span><b>Dipbu</b><small>Fiyat düşünce haber al</small></span>' +
+        '<button class="btn accent" data-uyg-serit>Uygulamada devam et</button><button class="uyg-serit-x" data-uyg-serit-kapat aria-label="Bandı kapat">' + I.x + "</button>";
+      document.body.insertBefore(el, document.body.firstChild);
+    });
   }
   setTimeout(uygSerit, 600);
   setTimeout(uygAcilis, 1200);
