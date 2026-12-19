@@ -23,8 +23,8 @@ import { DurableObject } from "cloudflare:workers";
 import { hakAl, hakTamam, hakGeri, hakOlay } from "./hak.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "5";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez
-const TABAN_SURUM = "1";              // mankenin istemi değişince artırılır
+const ISTEM_SURUM = "6";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez
+const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6;
 // Dipbu katalogundaki ürün fotoğraflarının sunucuları (data/katalog/*.js ve data/products.js görsel adresleri)
@@ -103,11 +103,11 @@ export function istem(cins, P) {
     "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
 }
 const TABAN_ISTEM = {
-  kadin: "Full-body studio photograph of one adult woman in her late twenties, a professional fashion catalog model with olive skin and dark brown hair tied back in a low bun, natural light makeup. " +
+  kadin: "Full-body studio photograph of one adult woman in her late twenties, a professional fashion catalog model with fair skin and light honey blonde hair tied back in a low bun, natural light makeup. " +
     "She stands straight and relaxed facing the camera, arms hanging naturally slightly away from the body, feet slightly apart. The whole body is visible from the top of the head to the shoes with a little space above and below. " +
     "She wears a plain fitted heather grey crew-neck long-sleeve top, plain grey straight trousers and plain white low sneakers; no logos, no jewellery, no accessories. " +
     "Plain light grey seamless studio background, soft even lighting, photorealistic, sharp focus.",
-  erkek: "Full-body studio photograph of one adult man in his late twenties, a professional fashion catalog model with olive skin, short neat dark brown hair and a clean-shaven face. " +
+  erkek: "Full-body studio photograph of one adult man in his late twenties, a professional fashion catalog model with fair skin, short neat dark blonde hair and a clean-shaven face. " +
     "He stands straight and relaxed facing the camera, arms hanging naturally slightly away from the body, feet slightly apart. The whole body is visible from the top of the head to the shoes with a little space above and below. " +
     "He wears a plain fitted heather grey crew-neck t-shirt, plain grey straight trousers and plain white low sneakers; no logos, no jewellery, no accessories. " +
     "Plain light grey seamless studio background, soft even lighting, photorealistic, sharp focus." };
@@ -238,8 +238,6 @@ export class Manken extends DurableObject {
   }
 }
 
-export const WEB_KOKEN = /^https:\/\/(www\.)?dipbu\.app$/;
-
 /* Günün kombini görselleri sistem tarafından üretilir (worker.js scheduled, yarım saatte bir): yayındaki
    data/gunun-kombini.js okunur, bugünün ve yarının kadın/erkek kombininin görseli yoksa üretilir. Kişinin hakkından
    düşmez. Kombin gün içinde değişmezse (tools/gunun-kombini.js eski kombini korur) günde ~2 görsel; üst sınır günde 8. */
@@ -297,8 +295,6 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   }
   // varsa: yalnızca daha önce üretilmişse ver, üretme (günün kombini kartı: başkası ürettiyse görsel herkese ücretsiz görünür)
   if (g && g.varsa) return cevap({ yok: 1 }, 200, izinli);
-  // Yeni görsel yalnızca uygulamada üretilir; web sitesi önbellekteki görseli görür, üretmek için uygulamaya yönlendirir
-  if (WEB_KOKEN.test(izinli)) return cevap({ hata: "Mankende gör Dipbu uygulamasında.", uygulama: true }, 403, izinli);
   // Önbellekte yoksa yeni üretim: adres başına dakikalık sınır (RL) ve günlük toplam sınır
   if (env.RL) { const { success } = await env.RL.limit({ key: "m|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   const sinir = Math.max(0, +(env.MANKEN_GUNLUK || 150)), gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);

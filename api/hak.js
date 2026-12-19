@@ -1,10 +1,11 @@
 /* Dipbu hakları: ücretsiz kotalar, Dipbu Plus, jeton, davet kodları, ölçüm olayları, satın almalar ve özet.
 
-   Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran özelliklerden alınır (Mankende gör, fotoğraf özellikleri).
+   Uygulama ücretsizdir; para yalnızca Mankende gör'den alınır (görsel başına yapay zekâ maliyeti). Fotoğraftan kombin ücretsizdir.
    Alışverişe götüren her şey (ürünler, favori, bildirim, sepet, kendi algoritmamızla kombin) burada sayılmaz.
 
-   Kotalar (hesap başına; giriş yoksa cihaz başına, o da yoksa adresin özeti): Mankende gör haftada 3, fotoğraf özellikleri
-   (görselden ürün + fotoğraftan kombin) ortak haftada 3; hafta Pazartesi 00:00 (TR) başlar. Dipbu Plus: ikisi de ayda 100.
+   Kotalar (hesap başına; giriş yoksa cihaz başına, o da yoksa adresin özeti): Mankende gör üyeye haftada 3 (hafta Pazartesi
+   00:00 TR başlar; Dipbu Plus: ayda 100). Fotoğraf özellikleri (görselden ürün + fotoğraftan kombin) herkese ücretsiz; yalnızca
+   kötüye kullanıma karşı görünmeyen günlük sınır var (FOTO_GUN, gece 00:00 TR yenilenir).
    Sıra: haftalık/aylık hak → davet hediyesi (20, tek sefer) → jeton (satın alınan, süresi dolmaz). Önbellekten gelen
    (daha önce üretilmiş) manken görseli hak harcamaz. İstemciye güvenilmez: sayılar burada tutulur.
 
@@ -27,6 +28,7 @@ import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
+export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
 export const DAVET_HEDIYE = 20;
 export const INCELEME_GUN = 30, INCELEME_EN_COK = 200;   // App Store / Google Play inceleme ekibi için Plus açan kod
 export const URUN = {
@@ -41,6 +43,7 @@ const tr = t => new Date((t || Date.now()) + 3 * 3600e3);
 export const gunAnahtari = t => tr(t).toISOString().slice(0, 10);
 export const haftaAnahtari = t => { const d = tr(t), g = (d.getUTCDay() + 6) % 7; return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - g)).toISOString().slice(0, 10); };
 export const ayAnahtari = t => tr(t).toISOString().slice(0, 7);
+export const sonrakiGun = t => Date.parse(gunAnahtari(t) + "T00:00:00Z") + GUN - 3 * 3600e3;
 export const sonrakiPazartesi = t => Date.parse(haftaAnahtari(t) + "T00:00:00Z") + 7 * GUN - 3 * 3600e3;
 export const sonrakiAy = t => { const d = tr(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - 3 * 3600e3; };
 const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
@@ -95,9 +98,11 @@ export class Defter extends DurableObject {
   _durum(kim, t) {
     const h = this._h(kim), plus = h.plus_bitis > t, o = { plus, plusBitis: h.plus_bitis || 0, jeton: h.jeton, hediye: h.hediye, kod: h.kod || "", uye: !!h.uye, tur: {} };
     for (const tur of Object.keys(KOTA)) {
-      const donem = (plus ? "a:" + ayAnahtari(t) : "h:" + haftaAnahtari(t)), sinir = plus ? KOTA[tur].plusAy : h.uye ? KOTA[tur].hafta : this._misafir(tur);
+      const gunluk = tur === "foto";   // fotoğraf ücretsiz: üyelik ve Plus fark etmez, günlük adil kullanım sınırı
+      const donem = gunluk ? "g:" + gunAnahtari(t) : plus ? "a:" + ayAnahtari(t) : "h:" + haftaAnahtari(t);
+      const sinir = gunluk ? FOTO_GUN : plus ? KOTA[tur].plusAy : h.uye ? KOTA[tur].hafta : this._misafir(tur);
       const k = this._bir("SELECT sayi FROM kullanim WHERE kim = ? AND tur = ? AND donem = ?", kim, tur, donem), kul = k ? k.sayi : 0, ek = tur === "manken" ? h.hediye + h.jeton : 0;
-      o.tur[tur] = { sinir, kullanilan: kul, kalan: Math.max(0, sinir - kul) + ek, ek, yenilenme: plus ? sonrakiAy(t) : sonrakiPazartesi(t), donem };
+      o.tur[tur] = { sinir, kullanilan: kul, kalan: Math.max(0, sinir - kul) + ek, ek, yenilenme: gunluk ? sonrakiGun(t) : plus ? sonrakiAy(t) : sonrakiPazartesi(t), donem, ucretsiz: gunluk };
     }
     o.odeme = this._ayar("odeme") === "1";
     o.davetAcik = !!h.uye && !h.kod && h.olusturma > 0 && t - h.olusturma <= 7 * GUN;   // davet kodu yalnızca yeni hesapta, bir kez
@@ -276,8 +281,9 @@ export async function kimlikBul(req, env, govde) {
 // Limit cevabı: ödeme anahtarı kapalıyken yalnızca ne zaman yenileneceği; açıkken Plus ve (Mankende gör'de) jeton
 export function limitCevabi(tur, d) {
   const x = d.tur[tur], ad = tur === "manken" ? "Mankende gör" : "fotoğraf";
+  if (x.ucretsiz) return { limit: true, tur, hata: "Bugün çok fotoğraf denendi. Yarın yeniden dene.", uyeOl: false, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme, teklif: null };
   const uyeOl = !d.plus && !d.uye && x.sinir < KOTA[tur].hafta;   // girişsiz: üye olunca haftalık hak
-  const ne = uyeOl ? "Üye ol, her hafta " + KOTA.manken.hafta + " Mankende gör ve " + KOTA.foto.hafta + " fotoğraf hakkı hediye."
+  const ne = uyeOl ? "Üye ol, her hafta " + KOTA.manken.hafta + " Mankende gör hakkı hediye."
     : d.plus ? "Bu ayki " + x.sinir + " " + ad + " hakkın doldu. " + ayBasi(x.yenilenme + 6 * 3600e3) + "'de yenilenir."
     : "Bu haftaki " + x.sinir + " " + ad + " hakkın doldu. Pazartesi yenilenir.";
   return { limit: true, tur, hata: ne, uyeOl, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme,
