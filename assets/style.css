@@ -1539,6 +1539,14 @@ a.gk-kart:active{opacity:.85}
 .pano-mnk{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
 .pano-mnk .pano-manken{flex:1;margin:0}
 .jt-1{margin-left:8px;color:var(--muted);font-size:13px;font-weight:500}
+/* 360 px altı (Dipbu AI): başlıkta "Yeni sohbet" yalnızca +; panoda üstte tam genişlikte Mankende gör (jeton sayacı başlıkta), altta üç eşit düğme */
+@media (max-width:359px){
+  .ai-yeni{width:34px;padding:0;justify-content:center}
+  .ai-yeni span{display:none}
+  .pano-mnk .jt-pill{display:none}
+  .pano-dug .btn,.pano-dug [data-kspaylas]{flex:1 1 0;min-width:0;padding:0 5px;gap:5px;font-size:13px}
+  .pano-dug svg{width:16px;height:16px;flex:none}
+}
 .ai-hak b{color:var(--ink);font-weight:600}
 .ai-hak span{flex:1}
 .jt-satir{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);padding:14px 16px;border:0;text-align:left;cursor:pointer;font:500 15px/1.3 var(--body,inherit);color:var(--ink)}

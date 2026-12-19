@@ -697,7 +697,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // Sayfa yenilense de kombinin ortamı ve kayıt bağı kalır (eskiden yalnızca başlık ve parçalar saklanıyordu)
   const saklanan = JSON.parse(t.w.localStorage.getItem("ir-ai") || "{}").kb || {};
   bak("AI: kombinin ortamı, etkinliği ve kayıt kimliği saklanıyor", saklanan.ortam === "resmi" && saklanan.k === "mezuniyet" && saklanan.kid === kayit[0].id, JSON.stringify({ o: saklanan.ortam, k: saklanan.k, kid: saklanan.kid }));
-  bak("AI: kaydedince düğme \"Kaydı güncelle\" oluyor", /Kaydı güncelle/.test((t.d.querySelector("[data-kskaydet]") || {}).textContent || ""));
+  bak("AI: kaydedince düğme \"Güncelle\" oluyor", ((t.d.querySelector("[data-kskaydet]") || {}).textContent || "").trim() === "Güncelle");
   // takip mesajı: ceketi kahverengi yap → takım elbisede takımın kendisi kahverengi olur; modele gitmez, ortam ve kilit korunur
   const ta = t.d.getElementById("aiq"); ta.value = "ceketi kahverengi yap"; ta.closest("form").dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true }));
   await bekle(900); await t.durul();
