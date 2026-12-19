@@ -2314,7 +2314,7 @@
       const ctrl = typeof AbortController === "function" ? new AbortController() : null; if (ctrl) zt = setTimeout(() => ctrl.abort(), 60000);
       const r = await fetch(KOMBIN_API, { method: "POST", headers: apiBaslik(), body: JSON.stringify({ resim: K.resim }), signal: ctrl ? ctrl.signal : undefined });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 429 && j && j.limit) { K.durum = "limit"; K.limit = j; hakLimitOldu(j); }   // haftalık fotoğraf hakkı doldu
+      if (r.status === 429 && j && j.limit) { K.durum = "limit"; K.limit = j; hakLimitOldu(j); }   // günlük fotoğraf sınırı (adil kullanım)
       else if (!r.ok || !j || j.hata || !Array.isArray(j.parcalar)) { K.durum = "hata"; K.hata = (j && j.hata) || "Fotoğraf çözümlenemedi. Biraz sonra yeniden dene."; }
       else { K.durum = "eslesiyor"; K.sonuc = j; if (j.hak) hakKaydet(j.hak); track("photo_search_done", { parca: j.parcalar.length }); }   // parçalar geldi: şimdi katalogda aranır
     } catch (e) { K.durum = "hata"; K.hata = navigator.onLine === false ? "İnternet bağlantısı yok. Bağlanınca yeniden dene." : "Fotoğraf çözümlenemedi. Biraz sonra yeniden dene."; }
@@ -2806,7 +2806,7 @@
   }
   const SAGLAYICI_AD = { google: "Google", apple: "Apple" };
   const appleLogo = '<svg viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 2 2.7 3.4 2.6 1.3-.1 1.9-.9 3.5-.9s2.1.9 3.5.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.8-1.1-2.8-4.3zM11.5 2.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>';
-  const googleLogo = '<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
+  const googleLogo = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
   // Profil sayfasındaki hesap bölümü
   function uyeBolum() {
     if (!uyelikAcik() && !UYE) return NATIVE ? kodBolum() : "";
@@ -2819,7 +2819,7 @@
         '<button class="p-row danger uye-sil" data-uye-sil><span>Hesabımı sil</span></button>' +
         '<p class="note">Hesabı silince hesaptaki favori, kombin ve beden profilleri sunucudan silinir. Bu cihazdakiler durur; onları da silmek için aşağıdaki “Bu cihazdaki tüm bilgilerimi sil”i kullan.</p></section>';
     }
-    return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her hafta " + HAFTA_HAK + " Mankende gör ve " + HAFTA_HAK + " fotoğraf hakkı hediye") +
+    return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her hafta " + HAFTA_HAK + " Mankende gör hakkı hediye") +
       girisDugmeleri() +
       '<p class="note">Şifre yok: Google ya da Apple hesabınla girersin. Adın ve e-posta adresin dışında bir şey almayız; favorilerin, kombinlerin ve beden profillerin hesabına yazılır. Hesabını istediğin zaman buradan silebilirsin.</p>' +
       (load("ir-davet", "") ? '<p class="note davet-not">Davet kodun: <b>' + esc(load("ir-davet", "")) + "</b>. Giriş yapınca 20 Mankende gör hakkı hesabına eklenir.</p>"
@@ -2875,20 +2875,21 @@
     if (sg === "apple" && IOS && NP.DipbuGiris) { appleGiris(); return; }
     girisPencere(sg);
   }
-  /* Üye ol ekranı: ücretsiz haftalık hak yalnızca üyeye. Üye olmayan ürünlere ve favorilere bakar; Mankende gör ya da
-     fotoğraftan kombine basınca bu ekran açılır (Plus'ı ya da jetonu olan cihaz doğrudan kullanır). */
-  const uyeOlGerek = () => NATIVE && !UYE && uyelikAcik() && !(HAK && (HAK.plus || HAK.jeton > 0 || HAK.hediye > 0));
+  /* Üye ol ekranı: ücretsiz haftalık Mankende gör hakkı yalnızca üyeye (uygulamada ve sitede). Üye olmayan ürünlere,
+     favorilere ve fotoğraftan kombine (ücretsiz) bakar; Mankende gör'e basınca bu ekran açılır (Plus'ı ya da jetonu olan doğrudan kullanır). */
+  const uyeOlGerek = () => !UYE && uyelikAcik() && !(HAK && (HAK.plus || HAK.jeton > 0 || HAK.hediye > 0));
   function uyeOlPencere() {
     openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">Üye ol, haftalık hakkını al</h2>' +
-      "<p>Her hafta " + HAFTA_HAK + " Mankende gör ve " + HAFTA_HAK + " fotoğraftan kombin hakkı hediye; her Pazartesi yenilenir.</p>" + girisDugmeleri() +
+      "<p>Her hafta " + HAFTA_HAK + " Mankende gör hakkı hediye; her Pazartesi yenilenir. Fotoğraftan kombin herkese ücretsiz.</p>" + girisDugmeleri() +
       '<p class="note">Şifre yok: Google ya da Apple hesabınla girersin. Ürünlere ve favorilere üye olmadan da bakabilirsin.</p>' +
       '<button class="btn block ghost" data-close-sheet>Şimdi değil</button></div>');
+    requestAnimationFrame(() => { const sh = document.querySelector("#sheet .sheet"); if (sh) { sh.tabIndex = -1; sh.focus(); } });   // ilk düğmede odak halkası olmasın
     track("signup_prompt", {});
   }
   // Girişin olmadığı uygulamada (Android): kalan haklar ve kod alanı (mağaza inceleme kodu da burada girilir)
   function kodBolum() {
     const H = HAK;
-    return '<section class="section" style="margin-top:18px">' + secHead("Hakların", "Mankende gör ve fotoğrafla arama") +
+    return '<section class="section" style="margin-top:18px">' + secHead("Hakların", "Mankende gör") +
       (H && H.manken && H.foto ? '<div class="p-card hak-tek">' + hakSatirlari() + "</div>" : "") + hakBolum() +
       '<details class="davet-d"><summary>Kodun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Sana verilen kodu yaz.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod"><button class="btn line">Kullan</button></div></form></details></section>';
   }
@@ -2909,13 +2910,24 @@
   esKanca = k => { if (UYE && ES_ANAHTAR[k] && !esUyguluyor) esitleZamanla(); };
   if (window.DIPBU_TEST) window.DIPBU_TEST.uye = { giris: uyeGiris, esitle, birlestir, durum: () => UYE };
   /* ===== Haklar: Mankende gör ve fotoğraf hakları, Dipbu Plus, jeton, davet kodu ve ölçüm (sunucu: api/hak.js) =====
-     Uygulama ücretsiz; yalnızca yapay zekâ maliyeti çıkaran iki özellik sayılır: Mankende gör (haftada 3) ve fotoğraf
-     özellikleri (görselden ürün + fotoğraftan kombin, ortak haftada 3). Sayılar sunucuda tutulur, burada son bilinen durum
+     Uygulama ücretsiz; yalnızca görsel başına yapay zekâ maliyeti çıkaran Mankende gör sayılır (üyeye haftada 3). Fotoğraf
+     özellikleri (görselden ürün + fotoğraftan kombin) ücretsiz; sunucuda görünmeyen günlük adil kullanım sınırı var. Sayılar sunucuda tutulur, burada son bilinen durum
      gösterilir. Ödeme ekranı uzaktan açılıp kapanır (yönetim sayfası); kapalıyken limitte yalnızca yenilenme günü yazar.
      Satın alma (Apple / Google Play) uygulamanın DipbuSatin eklentisiyle yapılır, sunucu mağazadan doğrular. */
   const HAK_API = "https://dipbu-api.dipbu-app.workers.dev/hak";
   let HAK = load("ir-hak", null);   // { plus, plusBitis, odeme, jeton, hediye, kod, davet, manken: { kalan, sinir, ek, yenilenme }, foto: {...}, at }
-  const hakKaydet = d => { if (!d || !d.manken || !d.foto) return; HAK = Object.assign({}, d, { at: Date.now() }); save("ir-hak", HAK); };
+  const hakKaydet = d => { if (!d || !d.manken || !d.foto) return; HAK = Object.assign({}, d, { at: Date.now() }); save("ir-hak", HAK); aiHakYenile(); };
+  /* Dipbu AI sayfasının üstünde Mankende gör hakkı ve jeton: "Mankende gör: 2 hak · 5 jeton". Üye değilse üye ol daveti.
+     Fotoğraftan kombin ücretsiz olduğu için sayılmaz. Haklar değişince satır yerinde yenilenir (yazılan mesaj silinmez). */
+  function aiHakHtml() {
+    const H = HAK && HAK.manken ? HAK : null;
+    if (!H && !UYE) return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol: her hafta " + HAFTA_HAK + " Mankende gör hakkı hediye</span></button>" : "";
+    if (!H) return '<a class="ai-hak" href="#/profil">' + I.spark + "<span>Mankende gör hakların yükleniyor</span></a>";
+    if (!H.plus && !H.uye && !UYE && !(H.jeton > 0 || H.hediye > 0) && uyelikAcik()) return '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol: her hafta " + HAFTA_HAK + " Mankende gör hakkı hediye</span></button>";
+    const hak = Math.max(0, H.manken.kalan - (H.jeton || 0));
+    return '<a class="ai-hak" href="#/profil">' + I.spark + "<span>" + esc((H.plus ? "Dipbu Plus · bu ay " : "Mankende gör: ") + hak + (H.plus ? " Mankende gör" : " hak") + " · " + (H.jeton || 0) + " jeton") + "</span></a>";
+  }
+  function aiHakYenile() { const el = document.querySelector(".ai-hak"); if (el) el.outerHTML = aiHakHtml(); }
   async function hakCagir(yontem, yol, govde) {
     if (typeof fetch !== "function") return { hata: "Bağlantı kurulamadı.", ag: true };
     let r; try { r = await fetch(HAK_API + yol, { method: yontem, headers: apiBaslik(), body: govde ? JSON.stringify(govde) : undefined, keepalive: yol === "/olay" }); }
@@ -2970,11 +2982,11 @@
   function hakLimitHtml(L, sayfa) {
     L = L || {}; const T = L.teklif, kapat = sayfa ? '<button class="btn block ghost" data-close-sheet>Kapat</button>' : '<div class="kmb-dug"><button class="btn line" data-back="#/ai">Geri dön</button></div>';
     let h = '<div class="hak-limit" role="status"><p class="hak-l-b">' + esc(L.hata || "Bu haftaki hakkın doldu. Pazartesi yenilenir.") + "</p>" +
-      '<p class="hak-l-a">Aramak, kombin kurmak ve favoriler her zaman ücretsiz.</p>' + (L.uyeOl && !UYE && uyelikAcik() ? girisDugmeleri() : "");
+      '<p class="hak-l-a">Aramak, kombin kurmak, fotoğraftan kombin ve favoriler her zaman ücretsiz.</p>' + (L.uyeOl && !UYE && uyelikAcik() ? girisDugmeleri() : "");
     if (!T || (!T.plus && !T.jeton)) return h + "</div>" + kapat;
     if (SATIN) satinFiyatlar();
     const dug = (urun, ad, cls) => '<button class="btn ' + cls + '" data-satin="' + urun + '"><span>' + ad + "</span><b>" + esc(FIYAT[urun]) + "</b></button>";
-    if (T.plus) h += '<div class="hak-plus"><h3>Dipbu Plus</h3><ul><li>Ayda 100 Mankende gör</li><li>Ayda 100 fotoğraf araması</li><li>Özel alarm: seçtiğin markada bedenin dip fiyata inince haber</li></ul>' +
+    if (T.plus) h += '<div class="hak-plus"><h3>Dipbu Plus</h3><ul><li>Ayda 100 Mankende gör</li><li>Özel alarm: seçtiğin markada bedenin dip fiyata inince haber</li></ul>' +
       (SATIN ? '<div class="hak-fiyat">' + dug("plus_aylik", "Aylık", "accent") + dug("plus_yillik", "Yıllık", "line") + "</div>" : "") + "</div>";
     if (T.jeton && SATIN) h += '<div class="hak-jeton">' + dug("jeton_20", "20 jeton", "line block") + '<p class="note">1 jeton = 1 Mankende gör. Tek seferlik; süresi dolmaz.</p></div>';
     if (!SATIN) h += '<p class="note">Dipbu Plus ve jeton Dipbu uygulamasından alınır; aynı hesapla her yerde geçerli olur.</p>';
@@ -3031,7 +3043,7 @@
   function hakSatirlari() {
     const H = HAK, p = [];
     if (H && H.manken && H.foto) p.push('<p class="hak-ozet">' + esc(H.plus ? "Dipbu Plus" + (H.plusBitis ? " · " + new Date(H.plusBitis).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) + " tarihine kadar" : "") : "Bu hafta") +
-      "<br><small>" + esc((H.plus ? "Bu ay kalan hak: " : "Kalan hak: ") + Math.max(0, H.manken.kalan - (H.jeton || 0)) + " Mankende gör · " + H.foto.kalan + " fotoğraf" + (H.jeton > 0 ? " · " + H.jeton + " jeton" : "")) + "</small></p>");
+      "<br><small>" + esc((H.plus ? "Bu ay kalan hak: " : "Kalan hak: ") + Math.max(0, H.manken.kalan - (H.jeton || 0)) + " Mankende gör" + (H.jeton > 0 ? " · " + H.jeton + " jeton" : "")) + "</small></p>");
     return p.join("");
   }
   function hakBolum() {
@@ -3043,11 +3055,10 @@
     return satir.length ? '<div class="p-card hak-kart" style="padding:0">' + satir.join("") + "</div>" : "";
   }
   /* ===== Uygulamayı indir (yalnızca web sitesi) =====
-     Yapay zekâ özellikleri (Mankende gör, fotoğrafla arama) yalnızca uygulamada: sitede bunlara dokununca ve siteye gelince
-     (günde bir kez, çerez sorusu yanıtlandıktan sonra) bu pencere açılır. Mağaza adresleri data/uygulama.js'te
+     Mankende gör ve fotoğraftan kombin sitede de çalışır. Bilgisayardan siteye gelince (günde bir kez, çerez sorusu
+     yanıtlandıktan sonra) bu pencere açılır; telefonda pencere yerine üstte bant. Mağaza adresleri data/uygulama.js'te
      (dipbu.app/indir de aynı dosyayı okur); adres yokken pencere "çok yakında" der. Bilgisayarda karekod (dipbu.app/indir). */
-  const UYG_NEDEN = { manken: ["Mankende gör uygulamada", "Kombinini yapay zekâ mankeninde görmek için Dipbu uygulamasını indir."],
-    foto: ["Fotoğrafla arama uygulamada", "Fotoğraftaki kombini ve ürünleri bulmak için Dipbu uygulamasını indir."] };
+  const UYG_NEDEN = {};
   function uygLinkler(cb) {
     if (window.DIPBU_UYGULAMA) { cb(window.DIPBU_UYGULAMA); return; }
     const el = document.createElement("script"); el.src = "/data/uygulama.js?v=" + gkGun();
@@ -3058,7 +3069,7 @@
     uygLinkler(L => {
       if (kendi && !uygUygun()) return;
       const ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document), android = /Android/i.test(ua);
-      const n = UYG_NEDEN[neden] || ["Dipbu uygulamasını indir", "İndirimleri cebinde takip et; yapay zekâ özellikleri uygulamada."];
+      const n = UYG_NEDEN[neden] || ["Dipbu uygulamasını indir", "İndirimleri cebinde takip et; fiyat düşünce haber al."];
       const ios_ = /^https:\/\//.test(L.ios || "") ? L.ios : "", and_ = /^https:\/\//.test(L.android || "") ? L.android : "";
       const dug = (u, m, ad, cls) => '<a class="btn ' + cls + ' block" href="' + esc(u) + '" target="_blank" rel="noopener" data-uyg-indir="' + m + '">' + ad + "</a>";
       let alt;
@@ -3091,7 +3102,7 @@
     if (NATIVE || !TELEFON || (/jsdom/i.test(navigator.userAgent || "") && !window.DIPBU_TEST_SERIT) || document.getElementById("uyg-serit")) return;
     try { if (sessionStorage.getItem("ir-serit")) return; } catch (e) {}
     const el = document.createElement("div"); el.id = "uyg-serit"; el.className = "uyg-serit";
-    el.innerHTML = '<img src="/assets/favicon.svg" alt="" width="32" height="32"><span><b>Dipbu</b><small>Mankende gör uygulamada</small></span>' +
+    el.innerHTML = '<img src="/assets/favicon.svg" alt="" width="32" height="32"><span><b>Dipbu</b><small>Fiyat düşünce haber al</small></span>' +
       '<button class="btn accent" data-uyg-serit>Uygulamada devam et</button><button class="uyg-serit-x" data-uyg-serit-kapat aria-label="Bandı kapat">' + I.x + "</button>";
     document.body.insertBefore(el, document.body.firstChild);
   }
@@ -3895,8 +3906,7 @@
   };
   const mankenCiz = M => { const sh = document.querySelector("#sheet .sheet"); if (MANKEN_DURUM === M && sh && sh.querySelector(".mnk-l, .kmb-hata")) { sh.innerHTML = '<div class="sheet-grab"></div>' + mankenHtml(M); if (M.durum === "limit") hakTeklifGoruldu(M.limit); } };
   async function mankenGoster(kb, hazir) {
-    if (!NATIVE) { uygulamaPencere("manken"); return; }   // yeni görsel yalnızca uygulamada (sitede indirme penceresi)
-    if (uyeOlGerek()) { uyeOlPencere(); return; }        // ücretsiz hak üyeye
+    if (uyeOlGerek()) { uyeOlPencere(); return; }        // ücretsiz hak üyeye (uygulamada ve sitede)
     if (MANKEN_DURUM && MANKEN_DURUM.durum === "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) return;   // çift dokunuş
     const urunler = hazir || mankenUrunleri(kb, kbKaynak());
     if (urunler.length < 2) { toast("Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
@@ -4091,7 +4101,8 @@
     '<button type="button" class="ai-kam" data-foto aria-label="Fotoğrafla kombin bul">' + I.cam + '</button><button type="submit" class="ai-gon" aria-label="Gönder">' + I.gonder + "</button></form>";
   function scrAI() {
     const yeni = AI.m.length ? '<button class="icon-btn" data-aiyeni aria-label="Yeni sohbet">' + I.yeni + "</button>" : "";
-    const head = '<header class="appbar ai-bar"><div class="appbar-in"><h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + yeni + profBtn() + "</div></header>";
+    const head = '<header class="appbar ai-bar"><div class="appbar-in"><h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + yeni + profBtn() + "</div></header>" + aiHakHtml();
+    if ((UYE || HAK) && !/jsdom/i.test(navigator.userAgent || "")) setTimeout(() => hakDurum(), 0);   // haklar dakikada bir tazelenir
     if (!AI.m.length) return { tab: "ai", html: head + '<section class="ai-hero"><h2>Ne arıyorsun?</h2><p>Anlat; gerekirse birkaç şey soralım, ürünleri Dipbu\'daki mağazalardan seçip kombin kuralım.</p>' +
       aiYazar("Ör. sade bir mezuniyet kombini", true) +
       '<button class="ai-foto" data-foto><span class="ai-foto-i">' + I.cam + "</span><span><b>Fotoğraftan kombin bul</b><small>Beğendiğin bir kombinin fotoğrafını yükle; parçalarını numaralayıp mağazalarımızda bulalım.</small></span>" + I.chev + "</button>" +
@@ -4838,7 +4849,7 @@
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Fotoğrafla arama</h3><p>“Fotoğrafla kombin bul”u kullanırsan seçtiğin fotoğraf cihazında küçültülür ve içindeki giyim parçalarını çözümlemek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir. Fotoğraf yalnızca bu çözümleme için kullanılır; biz saklamayız ve kaydetmeyiz. Geriye yalnızca parçaların kategorisi, rengi ve kısa tarifi döner; ürünler cihazında, Dipbu'nun ürün listesinde aranır. İstek sırasında IP adresin gibi teknik bilgiler Cloudflare'e iletilir. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
         "<h3>Dipbu AI</h3><p>Dipbu AI'a yazdığın istek, verdiğin cevaplar (kimin için, bütçe) ve kombinin parça tarifleri, isteği aranacak parçalara çevirmek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir; biz saklamayız ve kaydetmeyiz. Sohbet ve kombin yalnızca cihazında durur, \u201cYeni sohbet\u201d ile silinir. Ürünler ve fiyatlar modelden değil, mağazaların ürün listelerinden gelir. İsteğine kişisel bilgi yazma.</p>" +
-        "<h3>Yapay zekâ hakları ve satın almalar</h3><p>Mankende gör ve fotoğraf özellikleri haftalık haklarla çalışır. Hakları saymak için bu cihaza rastgele bir kimlik verilir (adın, e-postan ya da cihazının bilgisi değildir); giriş yaptıysan hesabının kimliği kullanılır. Bu kimlikle Cloudflare üzerindeki sunucumuzda yalnızca kaç hak kullandığın, Dipbu Plus ya da jetonun olup olmadığı, davet kodun ve satın almanın mağazadaki işlem numarası tutulur. Ödeme App Store ya da Google Play'de yapılır; kart bilgini görmeyiz. Hesabını silersen bu kayıtlarda kimliğin yerine onun geri çevrilemeyen özeti kalır; aynı hesapla yeniden girersen satın aldıkların geri gelir.</p>" +
+        "<h3>Yapay zekâ hakları ve satın almalar</h3><p>Mankende gör haftalık haklarla çalışır; fotoğraf özellikleri ücretsizdir, kötüye kullanıma karşı günlük kullanım sayılır. Hakları saymak için bu cihaza rastgele bir kimlik verilir (adın, e-postan ya da cihazının bilgisi değildir); giriş yaptıysan hesabının kimliği kullanılır. Bu kimlikle Cloudflare üzerindeki sunucumuzda yalnızca kaç hak kullandığın, Dipbu Plus ya da jetonun olup olmadığı, davet kodun ve satın almanın mağazadaki işlem numarası tutulur. Ödeme App Store ya da Google Play'de yapılır; kart bilgini görmeyiz. Hesabını silersen bu kayıtlarda kimliğin yerine onun geri çevrilemeyen özeti kalır; aynı hesapla yeniden girersen satın aldıkların geri gelir.</p>" +
         "<h3>Kullanım ölçümü</h3><p>Dipbu'yu geliştirmek için kendi sayacımızla şu olayları aynı kimlikle sayarız: kayıt, Dipbu'yu açtığın günler, Mankende gör ve fotoğraf özelliğinin kullanılması, hakkın dolması, mağazaya gitme, ödeme ekranının açılması ve satın alma. Bu sayılar reklam için kullanılmaz, kimseyle paylaşılmaz ve 400 günden eski olanlar silinir." + (NATIVE ? "" : " Sitede uygulama penceresinin gösterilmesi ve “indir”e dokunulması da sayılır; sitede bu sayaç yalnızca kullanım istatistiğine izin verirsen çalışır, davet bağlantısına tıklanması kimliksiz sayılır.") + "</p>" +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
@@ -4851,8 +4862,8 @@
         "<h3>Bilgilendirme amaçlıdır</h3><p>Dipbu'daki kampanya bilgileri bilgilendirme amaçlıdır ve kamuya açık kaynaklardan derlenir. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" +
         "<h3>Garanti yoktur</h3><p>Bilgilerin doğru ve güncel olması için özen gösteririz, ancak eksiksiz ya da hatasız olduğunu garanti etmeyiz. Kupon kodlarının çalışması, kampanyanın mağazanın tüm şubelerinde geçerli olması ya da ürünün stokta bulunması garanti edilmez.</p>" +
         "<h3>Alışveriş mağaza ile yapılır</h3><p>Satın alma, iade, değişim ve teslimat dahil tüm işlemler ilgili mağaza ile senin aranda gerçekleşir. Bu işlemlerden doğan uyuşmazlıklarda taraf değiliz.</p>" +
-        "<h3>Yapay zekâ özellikleri ve Dipbu Plus</h3><p>Dipbu ücretsizdir. Mankende gör ve fotoğraf özellikleri (görselden ürün bulma ve fotoğraftan kombin) yapay zekâ maliyeti çıkardığı için haftalık haklarla çalışır: Mankende gör haftada 3, fotoğraf özellikleri birlikte haftada 3. Haklar her Pazartesi 00:00'da (Türkiye saati) yenilenir; daha önce oluşturulmuş bir manken görselini açmak hak harcamaz. Davet koduyla açılan yeni hesaba bir kez 20 Mankende gör hakkı verilir.</p>" +
-        "<p>Dipbu Plus aylık ya da yıllık, kendiliğinden yenilenen bir aboneliktir: ayda 100 Mankende gör, ayda 100 fotoğraf araması ve özel alarm (seçtiğin markada bedenindeki ürün dip fiyata inince bildirim). Ücret, satın almayı onayladığında App Store ya da Google Play hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; iptal ve iade App Store ya da Google Play hesap ayarlarından yapılır. Jeton (20 jeton = 20 Mankende gör) tek seferliktir ve süresi dolmaz. Satın aldıkların, giriş yaptıysan hesabına, yapmadıysan o cihaza yazılır. Manken görselleri yapay zekâyla oluşturulan temsili görsellerdir.</p>" +
+        "<h3>Yapay zekâ özellikleri ve Dipbu Plus</h3><p>Dipbu ücretsizdir. Fotoğraf özellikleri (görselden ürün bulma ve fotoğraftan kombin) ücretsizdir; kötüye kullanımı önlemek için günlük bir üst sınır vardır. Mankende gör her görselde yapay zekâ maliyeti çıkardığı için haklarla çalışır: üye olan herkese haftada 3 hak. Haklar her Pazartesi 00:00'da (Türkiye saati) yenilenir; daha önce oluşturulmuş bir manken görselini açmak hak harcamaz. Davet koduyla açılan yeni hesaba bir kez 20 Mankende gör hakkı verilir.</p>" +
+        "<p>Dipbu Plus aylık ya da yıllık, kendiliğinden yenilenen bir aboneliktir: ayda 100 Mankende gör ve özel alarm (seçtiğin markada bedenindeki ürün dip fiyata inince bildirim). Ücret, satın almayı onayladığında App Store ya da Google Play hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; iptal ve iade App Store ya da Google Play hesap ayarlarından yapılır. Jeton (20 jeton = 20 Mankende gör) tek seferliktir ve süresi dolmaz. Satın aldıkların, giriş yaptıysan hesabına, yapmadıysan o cihaza yazılır. Manken görselleri yapay zekâyla oluşturulan temsili görsellerdir.</p>" +
         "<h3>Değişiklikler</h3><p>Bu koşulları ve siteyi önceden haber vermeden güncelleyebiliriz. Güncel metin her zaman bu sayfadadır.</p>"]
     };
     const p = pages[page]; if (!p) return scrNotFound();
@@ -5150,7 +5161,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-aidegis],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-aidegis],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -5160,7 +5171,7 @@
       track("outbound_click", { brand: d.out, campaign: d.ck || "" }); hakOlay("magaza_git"); return;
     }
     if (d.closeSheet !== undefined) { closeSheet(); return; }
-    if (d.foto !== undefined) { qOneriKapat(); if (!NATIVE) { uygulamaPencere("foto"); return; } if (uyeOlGerek()) { uyeOlPencere(); return; } try { FOTO_GIRIS.click(); } catch (er) {} return; }   // fotoğrafla arama yalnızca uygulamada
+    if (d.foto !== undefined) { qOneriKapat(); try { FOTO_GIRIS.click(); } catch (er) {} return; }   // fotoğraftan kombin ücretsiz (uygulamada ve sitede)
     // ===== Dipbu AI =====
     if (d.aigonder !== undefined) { aiGonder(d.aigonder); return; }
     if (d.aicev) { const [alan, deger, etiket] = d.aicev.split("|"); AI.m.forEach(m => { if (m.soru) m.cevaplandi = true; }); AI.m.push({ r: "k", t: etiket });
@@ -5367,6 +5378,7 @@
     if (d.clearRecent !== undefined) { recent = []; save("ir-recent", recent); runSearch(false); return; }
     if (d.clearGone !== undefined) { saved = new Set([...saved].filter(k => BYKEY[k] && BYKEY[k].st.kind !== "expired")); save("ir-saved", [...saved]); soft(); return; }
     if (d.uyeGiris) { girisBaslat(d.uyeGiris); return; }
+    if (d.uyeOl !== undefined) { uyeOlPencere(); return; }
     if (d.uyeCikis !== undefined) { uyeCikis(); return; }
     if (d.uyeEsitle !== undefined) { t.disabled = true; esitle(true).then(ok => { toast(ok ? "Eşitlendi" : "Eşitlenemedi. İnternetini denetleyip yeniden dene."); soft(); }); return; }
     if (d.uyeSil !== undefined) {

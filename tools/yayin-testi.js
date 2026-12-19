@@ -663,8 +663,8 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // Mankende gör: kombinin seçili ürünleri (en çok 4, takı/aksesuar yok, fotoğraflı) sabit mankene; sonuç bir sayfada
   bak("AI: Mankende gör düğmesi", !!t.d.querySelector(".pano [data-ksmanken]"));
   await tik("[data-ksmanken]", 300);
-  // Sitede yeni görsel üretilmez: uygulamayı indir penceresi açılır, istek gitmez (uygulamadaki manken akışı 5h'de)
-  bak("AI: sitede Mankende gör uygulamayı indir penceresini açıyor, istek gitmiyor", !!t.d.querySelector("#sheet .uyg-s") && /Mankende gör uygulamada/.test(t.d.getElementById("sheet").textContent) && mankenIst.length === 0, (t.d.getElementById("sheet") || {}).textContent);
+  // Sitede de Mankende gör çalışır; girişsiz kişiye önce üye ol ekranı açılır, istek gitmez (manken akışı 5h'de)
+  bak("AI: sitede girişsiz Mankende gör üye ol ekranını açıyor, istek gitmiyor", !!t.d.querySelector("#sheet .uyeol-s") && /Her hafta 3 Mankende gör hakkı hediye/.test(t.d.getElementById("sheet").textContent) && !t.d.querySelector("#sheet .uyg-s") && mankenIst.length === 0, (t.d.getElementById("sheet") || {}).textContent);
   const mu = t.w.DIPBU_TEST.ai.mankenUrunleri();
   bak("AI: mankene gidecek parçalar fotoğraflı, giysi ve takım dahil, takı/aksesuar yok", mu.length >= 2 && mu.length <= 6 && mu.every(u => /^https:\/\//.test(u.img) && !/^(taki|aksesuar)$/.test(u.k) && /^(ust|alt|tek|takim|ceket|dis|ayak|canta)$/.test(u.rol)) && mu.some(u => u.rol === "takim"), JSON.stringify(mu).slice(0, 200));
   await tik("#sheet [data-close-sheet]", 400);
@@ -1168,8 +1168,8 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // 5h) Haklar: davet bağlantısı, cihaz kimliği, limit ekranı (ödeme anahtarı kapalı ve açık), satın alma ve geri yükleme, davet kodu
   await (async () => { {
     const HAK0 = (o) => Object.assign({ plus: false, plusBitis: 0, odeme: false, jeton: 0, hediye: 0, kod: "", davet: false,
-      manken: { kalan: 2, sinir: 3, ek: 0, yenilenme: Date.now() + 3 * 864e5 }, foto: { kalan: 3, sinir: 3, yenilenme: Date.now() + 3 * 864e5 } }, o || {});
-    const LIMIT = (tur, teklif) => ({ limit: true, tur, hata: tur === "manken" ? "Bu haftaki 3 Mankende gör hakkın doldu. Pazartesi yenilenir." : "Bu haftaki 3 fotoğraf hakkın doldu. Pazartesi yenilenir.", yenilenme: Date.now() + 3 * 864e5, plus: false, odeme: !!teklif,
+      manken: { kalan: 2, sinir: 3, ek: 0, yenilenme: Date.now() + 3 * 864e5 }, foto: { kalan: 25, sinir: 25, yenilenme: Date.now() + 864e5 } }, o || {});
+    const LIMIT = (tur, teklif) => ({ limit: true, tur, hata: tur === "manken" ? "Bu haftaki 3 Mankende gör hakkın doldu. Pazartesi yenilenir." : "Bugün çok fotoğraf denendi. Yarın yeniden dene.", yenilenme: Date.now() + 3 * 864e5, plus: false, odeme: !!teklif,
       teklif: teklif ? { plus: [{ urun: "plus_aylik" }, { urun: "plus_yillik" }], jeton: tur === "manken" ? { urun: "jeton_20" } : null } : null });
     const istek = [];
     let manken = () => ({ st: 429, j: LIMIT("manken", false) }), kombin = () => ({ st: 429, j: LIMIT("foto", false) });
@@ -1202,24 +1202,29 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       const tik = istek.find(i => i.yol === "/hak/olay" && i.g && i.g.ad === "davet_tik");
       bak("haklar: davet bağlantısı kodu saklıyor, tıklamayı sayıyor, ana sayfayı açıyor", t.w.localStorage.getItem("ir-davet") === '"AYSE"' && !!tik && tik.g.kod === "AYSE" && t.w.location.pathname === "/" && t.kart() >= 20, (t.w.localStorage.getItem("ir-davet") || "") + " " + t.w.location.pathname);
       bak("haklar: bu cihaza rastgele kimlik verildi", /^"[A-Za-z0-9_-]{16,64}"$/.test(t.w.localStorage.getItem("ir-cihaz") || ""), t.w.localStorage.getItem("ir-cihaz"));
-      // Sitede yapay zekâ özellikleri uygulamada: Mankende gör ve fotoğraf düğmesi indirme penceresini açar, istek gitmez
+      // Sitede de Mankende gör ve fotoğraf çalışır: girişsiz Mankende gör üye ol ekranını açar; fotoğraf ücretsiz, pencere açılmaz
       const MU = [{ img: "https://img-lcwaikiki.mncdn.com/u1a.jpg", ad: "Bluz", k: "bluz", rol: "ust" }, { img: "https://img-lcwaikiki.mncdn.com/u1b.jpg", ad: "Pantolon", k: "pantolon", rol: "alt" }];
       const once0 = istek.length;
       await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU); await bekle(400);
       let sh = t.d.getElementById("sheet");
-      bak("site: Mankende gör uygulamayı indir penceresini açıyor; mağaza adresi yokken \"çok yakında\"", !!sh && !!sh.querySelector(".uyg-s") && /Mankende gör uygulamada/.test(sh.textContent) && /çok yakında/.test(sh.textContent) && !istek.slice(once0).some(i => i.yol === "/manken"), sh ? sh.textContent.slice(0, 160) : "pencere yok");
+      bak("site: girişsiz Mankende gör üye ol ekranını açıyor (Apple ve Google), istek gitmiyor", !!sh && !!sh.querySelector(".uyeol-s") && !!sh.querySelector('[data-uye-giris="google"]') && !!sh.querySelector('[data-uye-giris="apple"]') && !sh.querySelector(".uyg-s") && !istek.slice(once0).some(i => i.yol === "/manken"), sh ? sh.textContent.slice(0, 160) : "pencere yok");
       await tikla(t, "#sheet [data-close-sheet]", 400);
       await tikla(t, ".ai-serit [data-foto]", 500);
       sh = t.d.getElementById("sheet");
-      bak("site: fotoğraf düğmesi uygulamayı indir penceresini açıyor", !!sh && /Fotoğrafla arama uygulamada/.test(sh.textContent) && !istek.slice(once0).some(i => i.yol === "/kombin"), sh ? sh.textContent.slice(0, 120) : "pencere yok");
-      await tikla(t, "#sheet [data-close-sheet]", 400);
-      // Fotoğraf hakkı dolunca fotoğraf ekranında aynı sakin mesaj
+      bak("site: fotoğraf düğmesi pencere açmıyor (fotoğraf seçimine gider, ücretsiz)", !t.d.querySelector("#sheet.open"), sh ? sh.textContent.slice(0, 120) : "");
+      // Günlük fotoğraf sınırı (adil kullanım) dolunca fotoğraf ekranında sakin mesaj
       await t.w.DIPBU_TEST.hak.foto("data:image/jpeg;base64,AAAA"); await bekle(400);
       const ki = istek.filter(i => i.yol === "/kombin").slice(-1)[0];
-      bak("haklar: fotoğraf hakkı dolunca mesaj ve geri dönüş; istek cihaz kimliğiyle", /Bu haftaki 3 fotoğraf hakkın doldu/.test(t.d.getElementById("app").textContent) && !!t.d.querySelector(".kmb-bekle .hak-limit") && !!t.d.querySelector(".kmb-bekle [data-back]") && !!ki && !!ki.h["x-dipbu-cihaz"], t.d.getElementById("app").textContent.slice(0, 160));
+      bak("haklar: günlük fotoğraf sınırında mesaj ve geri dönüş; istek cihaz kimliğiyle", /Bugün çok fotoğraf denendi/.test(t.d.getElementById("app").textContent) && !!t.d.querySelector(".kmb-bekle .hak-limit") && !!t.d.querySelector(".kmb-bekle [data-back]") && !!ki && !!ki.h["x-dipbu-cihaz"], t.d.getElementById("app").textContent.slice(0, 160));
       // Kalan hak satırı
       t.w.DIPBU_TEST.hak.kaydet(HAK0());
       bak("haklar: kalan hak satırı (Bu hafta 2 Mankende gör hakkın kaldı.)", /Bu hafta 2 Mankende gör hakkın kaldı\./.test(t.w.DIPBU_TEST.hak.kalan("manken")) && /Bu ay 97/.test((t.w.DIPBU_TEST.hak.kaydet(HAK0({ plus: true, manken: { kalan: 97, sinir: 100, ek: 0 } })), t.w.DIPBU_TEST.hak.kalan("manken"))), t.w.DIPBU_TEST.hak.kalan("manken"));
+      // Dipbu AI sayfasında Mankende gör hakkı ve jeton satırı; hak değişince yerinde yenilenir
+      t.w.DIPBU_TEST.hak.kaydet(HAK0({ uye: true, jeton: 5, manken: { kalan: 7, sinir: 3, ek: 5, yenilenme: 0 } }));
+      t.w.location.hash = "#/ai"; await bekle(700);
+      const ah = () => (t.d.querySelector(".ai-hak") || {}).textContent || "";
+      const ah1 = ah(); t.w.DIPBU_TEST.hak.kaydet(HAK0({ uye: true, jeton: 4, manken: { kalan: 6, sinir: 3, ek: 4, yenilenme: 0 } }));
+      bak("AI sayfası: Mankende gör hakkı ve jeton görünüyor, yerinde yenileniyor", /Mankende gör: 2 hak · 5 jeton/.test(ah1) && /Mankende gör: 2 hak · 4 jeton/.test(ah()), ah1 + " → " + ah());
       bak("haklar: JS hatası yok (site)", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();
@@ -1275,7 +1280,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       const n0 = istek.filter(i => i.yol === "/manken").length;
       await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU2); await bekle(400);
       const sh = t.d.getElementById("sheet");
-      bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her hafta 3 Mankende gör ve 3 fotoğraftan kombin hakkı hediye/.test(sh.textContent) &&
+      bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her hafta 3 Mankende gör hakkı hediye/.test(sh.textContent) && /Fotoğraftan kombin herkese ücretsiz/.test(sh.textContent) &&
         !!sh.querySelector('[data-uye-giris="apple"]') && !!sh.querySelector('[data-uye-giris="google"]') && istek.filter(i => i.yol === "/manken").length === n0, sh ? sh.textContent.slice(0, 160) : "ekran yok");
       await tikla(t, '#sheet [data-uye-giris="google"]', 2600);
       const u = acilan[0] ? new URL(acilan[0]) : null, st = u ? u.searchParams.get("state") || "" : "";
@@ -1295,7 +1300,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       t.w.location.hash = "#/profil"; await bekle(900);
       const app = () => t.d.getElementById("app").textContent, tost = () => (t.d.getElementById("toast") || {}).textContent || "";
       const f = t.d.querySelector("[data-davet-form]");
-      bak("android: profilde kalan haklar ve “Kodun var mı?” alanı; giriş düğmesi yok", !!f && /Kodun var mı\?/.test(app()) && /Kalan hak: 2 Mankende gör · 3 fotoğraf/.test(app()) && !t.d.querySelector("[data-uye-giris]"), app().slice(0, 220));
+      bak("android: profilde kalan haklar ve “Kodun var mı?” alanı; giriş düğmesi yok", !!f && /Kodun var mı\?/.test(app()) && /Kalan hak: 2 Mankende gör(?! ·)/.test(app()) && !t.d.querySelector("[data-uye-giris]"), app().slice(0, 220));
       if (f) { f.querySelector("input").value = " inceleme-test "; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(700); }
       const di = istek.filter(i => i.yol === "/hak/davet").slice(-1)[0];
       bak("android: inceleme kodu cihaz kimliğiyle gidiyor, Dipbu Plus açılıyor ve profilde görünüyor", !!di && di.g.kod === "INCELEME-TEST" && /^[A-Za-z0-9_-]{16,64}$/.test(di.h["x-dipbu-cihaz"] || "") && !di.h.authorization &&
@@ -1362,7 +1367,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       });
       await bekle(600);
       const f = t.d.querySelector("[data-davet-form]");
-      bak("profil: yeni hesapta davet kodu alanı ve kalan haklar", !!f && /Kalan hak: 2 Mankende gör · 3 fotoğraf/.test(t.d.getElementById("app").textContent), t.d.getElementById("app").textContent.slice(0, 200));
+      bak("profil: yeni hesapta davet kodu alanı ve kalan haklar", !!f && /Kalan hak: 2 Mankende gör(?! ·)/.test(t.d.getElementById("app").textContent), t.d.getElementById("app").textContent.slice(0, 200));
       if (f) { f.querySelector("input").value = "ayse"; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(500); }
       const di = istek.filter(i => i.yol === "/hak/davet").slice(-1)[0];
       bak("profil: davet kodu gönderildi (büyük harfle, oturumla), 20 hak eklendi", !!di && di.g.kod === "AYSE" && /^Bearer oturum\.imza$/.test(di.h.authorization || "") && /20 Mankende gör/.test(t.d.getElementById("toast").textContent), (di ? JSON.stringify(di.g) : "istek yok") + " " + t.d.getElementById("toast").textContent);
