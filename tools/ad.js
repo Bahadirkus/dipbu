@@ -11,6 +11,13 @@
 "use strict";
 const fs = require("fs"), path = require("path");
 const SOZ = /[\p{L}\p{N}]+/gu;
+/* Doğru yazımında ı olan Türkçe sözcükler hiç değişmez (yalnız kendisi ya da Türkçe ekli hâli: Kırmızısı, Kızlar, Kışlık;
+   "Altıtude" gibi kökle başlayan Latin sözcük korunmaz).
+   Bugünkü veride hiçbiri değişmiyor (hunspell tr sözlüğüyle denetlendi); ama ASCII yazan bir feed büyürse ı'sız biçim
+   çoğalabilir: Dış 13 / Diş 10, Kırmızı 1.223 / Kirmizi 83, Sarı 621 / Sari 50 (19 Aralık katalogu). */
+const KORU = ["kırmızı", "sarı", "altın", "altı", "kız", "ışık", "kısa", "sırt", "yazlık", "kış", "dış", "açık", "kadın", "sabahlık", "yıldız", "ılık", "sıcak"];
+const EK = /^(lar|ler|ları|leri|ı|i|u|ü|sı|si|su|sü|lı|li|lu|lü|lık|lik|luk|lük|ın|in|un|ün|nın|nin|ya|ye|yı|yi|da|de|ta|te|dan|den|tan|ten)?$/;
+const korunur = w => { const k = w.toLocaleLowerCase("tr-TR"); return KORU.some(x => k.startsWith(x) && EK.test(k.slice(x.length))); };
 // Ham klasördeki bütün ürün adları ve markalar (mağazanın katalog dosyası varsa o, yoksa liste dosyası; marka.js ile aynı)
 function hamAdlar(RAW) {
   const l = [], dosyalar = fs.readdirSync(RAW).filter(f => f.endsWith(".json"));
@@ -31,7 +38,7 @@ function adDuzeltici(adlar) {
     let r = w;
     if (/^Iı+$/.test(w)) r = "I".repeat(w.length);
     else if (w.length <= 2 || /^\d/.test(w)) r = w;   // ek ("6-Lı", "6' lı", "6lı") ve kısa sözcük değişmez
-    else if (w.includes("ı")) { const a = w.replace(/ı/g, "i"); if (sik(a, w) || (/[qwx]/i.test(w) && !/[çğöşüÇĞÖŞÜ]/.test(w) && !/.\p{Lu}/u.test(w))) r = a; }
+    else if (w.includes("ı") && !korunur(w)) { const a = w.replace(/ı/g, "i"); if (sik(a, w) || (/[qwx]/i.test(w) && !/[çğöşüÇĞÖŞÜ]/.test(w) && !/.\p{Lu}/u.test(w))) r = a; }
     bak.set(w, r); return r;
   };
   return n => String(n).replace(SOZ, (w, i, s) => /['’]/.test(s.charAt(i - 1)) ? w : sozcuk(w));

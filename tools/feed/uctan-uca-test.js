@@ -82,6 +82,10 @@ const T2 = [
   ["ad: Türkçe harf dönüşümünün bozduğu Latin sözcük düzelir (W Nıke Swoosh Wınd → W Nike Swoosh Wind), Türkçe sözcük ve ek (Kadın, 6-Lı) değişmez",
     !!bul(KF, "fitmoda|sweat", /^W Nike Swoosh Wind Kadın Sweatshirt Siyah$/) && !!bul(KM, "madamecoco|evsofra", /^Travis 6-Lı Çay Tabağı$/)]
 ];
+// Doğru yazımında ı olan Türkçe sözcük, ASCII biçimi feed'de daha sık geçse de değişmez (tools/ad.js KORU)
+{ const AD = require(path.join(ROOT, "tools", "ad.js")).adDuzeltici(["Kirmizi Elbise", "Kirmizi Etek", "Kirmizi Bot", "Diş Giyim", "Diş Giyim", "Nike Air", "Nike Air", "Altitude", "Altitude"].concat(["Kırmızı Elbise", "Dış Giyim Mont", "Altıtude Mont"]));
+  T2.push(["ad: Türkçe sözcük (Kırmızı, Dış) ASCII biçimi daha sık geçse de değişmez; Latin sözcük (Nıke Aır) düzelir",
+    AD("Kırmızı Elbise") === "Kırmızı Elbise" && AD("Dış Giyim Mont") === "Dış Giyim Mont" && AD("Nıke Aır Max") === "Nike Air Max" && AD("Altıtude Mont") === "Altitude Mont"]); }
 /* Mağazalar listesindeki gerçek indirimli sayısı: üst sınır listeyi kesince (burada CAP_STORE=1) liste kısalır,
    window.INDIRIMLI sınırsız çalışmadaki sayıyı verir; kesilmeyen mağaza INDIRIMLI'de yer almaz */
 {
