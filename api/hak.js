@@ -6,7 +6,7 @@
    Kotalar (hesap başına; giriş yoksa cihaz başına, o da yoksa adresin özeti): Mankende gör üyeye haftada 3 (hafta Pazartesi
    00:00 TR başlar; Dipbu Plus: ayda 100). Fotoğraf özellikleri (görselden ürün + fotoğraftan kombin) herkese ücretsiz; yalnızca
    kötüye kullanıma karşı görünmeyen günlük sınır var (FOTO_GUN, gece 00:00 TR yenilenir).
-   Sıra: haftalık/aylık hak → davet hediyesi (20, tek sefer) → jeton (satın alınan, süresi dolmaz). Önbellekten gelen
+   Sıra: haftalık/aylık hak → davet hediyesi (artık verilmiyor; eski hesaplarda kalan) → jeton (satın alınan, süresi dolmaz). Önbellekten gelen
    (daha önce üretilmiş) manken görseli hak harcamaz. İstemciye güvenilmez: sayılar burada tutulur.
 
    Tek bir Durable Object ("defter", SQLite): hesap, kullanim, cihaz (giriş yapılan cihaz hesaba bağlanır; çıkış yapsa da
@@ -15,7 +15,7 @@
    Uç noktalar (JSON; kimlik: Authorization: Bearer <oturum> ya da x-dipbu-cihaz):
      GET  /hak/durum                       → kalan haklar, Plus, jeton, ödeme anahtarı
      POST /hak/olay   { ad, deger? }       → istemci olayı (aktif, magaza_git, odeme_ekrani, davet_tik)
-     POST /hak/davet  { kod }              → davet kodu (giriş gerekir; yalnızca yeni hesapta, 7 gün içinde: 20 Mankende gör)
+     POST /hak/davet  { kod }              → kupon / davet kodu (giriş gerekir; yalnızca yeni hesapta, 7 gün içinde; hesabı koda bağlar, ek hak yok)
                                              ya da mağaza inceleme kodu (girişsiz de olur: bu cihaza ya da hesaba 30 gün Dipbu Plus;
                                              kodun yalnızca özeti wrangler.toml'da: INCELEME_OZETI; en çok 200 cihaz/hesap)
      POST /hak/satin  { platform, urun, islem? , belirtec? }   → mağazadan doğrulanır, hak verilir. Girişsiz de olur: hak o cihaza
@@ -29,7 +29,7 @@ import { oturumOku } from "./uye.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
-export const DAVET_HEDIYE = 20;
+export const DAVET_HEDIYE = 0;   // kupon (influencer kodu) yalnızca hesabı koda bağlar; hediye hak yok (19 Aralık 2026). env.DAVET_HEDIYE ile değişir
 export const INCELEME_GUN = 30, INCELEME_EN_COK = 200;   // App Store / Google Play inceleme ekibi için Plus açan kod
 export const URUN = {
   plus_aylik: { tur: "plus", fiyat: 99, ad: "Dipbu Plus aylık", plan: "aylik" },
@@ -158,15 +158,16 @@ export class Defter extends DurableObject {
   }
   _davet(kim, kod, t) {
     kod = String(kod || "").trim().toUpperCase();
-    if (!/^[A-Z0-9_-]{2,24}$/.test(kod)) return { hata: "Davet kodu geçersiz." };
-    if (!this._bir("SELECT kod FROM kod WHERE kod = ?", kod)) return { hata: "Bu davet kodu bulunamadı." };
+    if (!/^[A-Z0-9_-]{2,24}$/.test(kod)) return { hata: "Kupon geçersiz." };
+    if (!this._bir("SELECT kod FROM kod WHERE kod = ?", kod)) return { hata: "Bu kupon bulunamadı." };
     const h = this._bir("SELECT * FROM hesap WHERE kim = ?", kim);
-    if (!h) return { hata: "Davet kodu yalnızca yeni hesaplarda geçerli." };   // satırı olmayan üye eski hesaptır
-    if (h.kod) return { hata: h.kod === kod ? "Bu davet kodunu zaten kullandın." : "Hesabında zaten bir davet kodu var." };
-    if (t - h.olusturma > 7 * GUN) return { hata: "Davet kodu yalnızca yeni hesaplarda geçerli." };
-    this._q("UPDATE hesap SET kod = ?, kod_at = ?, hediye = hediye + ? WHERE kim = ?", kod, t, DAVET_HEDIYE, kim);
+    if (!h) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };   // satırı olmayan üye eski hesaptır
+    if (h.kod) return { hata: h.kod === kod ? "Bu kuponu zaten kullandın." : "Hesabında zaten bir kupon var." };
+    if (t - h.olusturma > 7 * GUN) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };
+    const hd = Math.max(0, parseInt(String(this.env.DAVET_HEDIYE ?? DAVET_HEDIYE), 10) || 0);
+    this._q("UPDATE hesap SET kod = ?, kod_at = ?, hediye = hediye + ? WHERE kim = ?", kod, t, hd, kim);
     this._olay(kim, "davet", t, null, kod);
-    return { ok: true, hediye: DAVET_HEDIYE, kod };
+    return { ok: true, hediye: hd, kod };
   }
   davet(kim, kod) { const t = Date.now(), r = this._davet(kim, kod, t); return Object.assign(r, { durum: durumKisa(this._durum(kim, t)) }); }
   // İnceleme kodu: 30 gün Dipbu Plus (aynı cihaz/hesap yeniden girerse süre baştan başlar; farklı cihaz/hesap sayısı sınırlı)
@@ -401,7 +402,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
     if (yol === "/hak/olay" && req.method === "POST") {
       const ad = String(g.ad || ""); if (!OLAY_ISTEMCI.has(ad)) return cevap({ hata: "Bilinmeyen olay." }, 400, izinli);
       const kod = ad === "davet_tik" ? String(g.kod || "").trim().toUpperCase() : "";
-      if (ad === "davet_tik" && !/^[A-Z0-9_-]{2,24}$/.test(kod)) return cevap({ hata: "Davet kodu geçersiz." }, 400, izinli);
+      if (ad === "davet_tik" && !/^[A-Z0-9_-]{2,24}$/.test(kod)) return cevap({ hata: "Kupon geçersiz." }, 400, izinli);
       await D.olay(ad === "davet_tik" ? null : K.kim, ad, g.deger, kod || undefined); return cevap({ ok: true }, 200, izinli);   // davet tıklaması kimliksiz sayılır
     }
     if (yol === "/hak/davet" && req.method === "POST") {
@@ -410,7 +411,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         if (!K.uye && !K.cihaz) return cevap({ hata: "Kod bu cihazda kullanılamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
         const r = await D.inceleme(K.kim); return cevap(r.ok ? { ok: true, plus: true, gun: r.gun, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli);
       }
-      if (!K.uye) return cevap({ hata: "Davet kodu için giriş yapmalısın.", giris: true }, 401, izinli); const r = await D.davet(K.kim, g.kod); return cevap(r.ok ? { ok: true, hediye: r.hediye, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli); }
+      if (!K.uye) return cevap({ hata: "Kupon için üye olmalısın.", giris: true }, 401, izinli); const r = await D.davet(K.kim, g.kod); return cevap(r.ok ? { ok: true, hediye: r.hediye, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli); }
     if ((yol === "/hak/satin" || yol === "/hak/geriyukle") && req.method === "POST") {
       // Satın alma girişsiz de olur (bu cihaza yazılır; giriş yapınca hesaba geçer). Cihaz kimliği olmayan istek kabul edilmez.
       if (!K.uye && !K.cihaz) return cevap({ hata: "Satın alma doğrulanamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);

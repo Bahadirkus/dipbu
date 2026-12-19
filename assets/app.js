@@ -2758,16 +2758,16 @@
   async function uyeGiris(saglayici, token, ad) {
     if (!token) return;
     toast("Giriş yapılıyor…");
-    const davet = load("ir-davet", "");   // davet bağlantısından ya da elle girilen kod: yeni hesaba 20 Mankende gör
+    const davet = load("ir-davet", "");   // kupon (davet bağlantısından ya da elle girilen): hesabı koda bağlar, ek hak vermez
     const r = await uyeCagir("POST", "/uye/giris", Object.assign({ saglayici, token, ad: ad || "" }, davet ? { davet } : {}));
     if (r.hata) { toast(r.hata); return; }
     UYE = { oturum: r.oturum, ad: r.uye.ad || "", eposta: r.uye.eposta || "", saglayici: r.uye.saglayici, taban: {}, at: 0 };
     uyeKaydet();
     track("login", { method: saglayici });
-    if (r.hak) { hakKaydet(r.hak.durum); if (davet && (r.hak.hediye || r.hak.davet)) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } }
+    if (r.hak) { hakKaydet(r.hak.durum); if (davet) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } }
     if (document.querySelector("#sheet .uyeol-s")) closeSheet(true);
     await esitle(true);
-    toast(r.hak && r.hak.hediye ? "Davet kodun eklendi: " + r.hak.hediye + " Mankende gör hakkı hesabında." : r.hak && r.hak.davet ? "Giriş yapıldı. Davet kodu eklenemedi: " + r.hak.davet :
+    toast(davet && r.hak && r.hak.davet ? "Giriş yapıldı. Kupon eklenemedi: " + r.hak.davet : davet && r.hak ? "Giriş yapıldı. Kuponun hesabına eklendi." :
       (UYE && UYE.ad ? UYE.ad.split(" ")[0] + ", hoş geldin. " : "Giriş yapıldı. ") + "Favorilerin ve kombinlerin hesabına kaydedildi.");
     soft(); satinBekleyenler();
   }
@@ -2822,8 +2822,7 @@
     return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her hafta " + HAFTA_HAK + " Mankende gör hakkı hediye") +
       girisDugmeleri() +
       '<p class="note">Şifre yok: Google ya da Apple hesabınla girersin. Adın ve e-posta adresin dışında bir şey almayız; favorilerin, kombinlerin ve beden profillerin hesabına yazılır. Hesabını istediğin zaman buradan silebilirsin.</p>' +
-      (load("ir-davet", "") ? '<p class="note davet-not">Davet kodun: <b>' + esc(load("ir-davet", "")) + "</b>. Giriş yapınca 20 Mankende gör hakkı hesabına eklenir.</p>"
-        : '<details class="davet-d"><summary>Davet kodun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Kodu yaz; giriş yapınca yeni hesabına 20 Mankende gör hakkı eklenir.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod"><button class="btn line">Kaydet</button></div></form></details>') +
+      (load("ir-davet", "") ? '<p class="note davet-not">Kuponun: <b>' + esc(load("ir-davet", "")) + "</b>. Üye olunca hesabına eklenir.</p>" : kuponForm()) +
       (SATIN ? '<div class="p-card hak-kart" style="padding:0;margin-top:10px"><button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button></div>' : "") + "</section>";
   }
   const HAFTA_HAK = 3;
@@ -2891,18 +2890,20 @@
     const H = HAK;
     return '<section class="section" style="margin-top:18px">' + secHead("Hakların", "Mankende gör") +
       (H && H.manken && H.foto ? '<div class="p-card hak-tek">' + hakSatirlari() + "</div>" : "") + hakBolum() +
-      '<details class="davet-d"><summary>Kodun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Sana verilen kodu yaz.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod"><button class="btn line">Kullan</button></div></form></details></section>';
+      kuponForm() + "</section>";
   }
-  // Girişsiz kod: inceleme kodu hemen Plus açar; davet kodu girişte uygulanır (girişin olmadığı yerde kullanılamaz)
+  // Kupon alanı (influencer kuponu ve mağaza inceleme kodu): herkes görür; üye olmayan kullanınca üye ol ekranı açılır
+  const kuponForm = () => '<details class="davet-d"><summary>Kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Kupon kodunu yaz.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
+  // Girişsiz kupon: inceleme kodu hemen Plus açar; influencer kuponu saklanır ve üye ol ekranı açılır (üye olunca hesaba eklenir)
   async function kodGirissiz(kod) {
     const r = await hakCagir("POST", "/davet", { kod });
     if (r && r.plus && r.durum) { hakKaydet(r.durum); toast("Dipbu Plus açıldı: " + (r.gun || 30) + " gün."); soft(); return; }
     if (r && r.giris) {
-      if (uyelikAcik()) { save("ir-davet", kod); toast("Kod kaydedildi. Giriş yapınca 20 Mankende gör hakkı hesabına eklenir."); soft(); }
-      else toast("Davet kodları şimdilik iPhone uygulamasında ve dipbu.app'te geçerli.");
+      if (uyelikAcik()) { save("ir-davet", kod); soft(); uyeOlPencere(); }
+      else toast("Kupon için üye olmalısın.");
       return;
     }
-    toast((r && r.hata) || "Kod şu an denenemedi. Biraz sonra yeniden dene.");
+    toast((r && r.hata) || "Kupon şu an denenemedi. Biraz sonra yeniden dene.");
   }
   // Açılışta ve uygulamaya/sekmeye dönünce hesaptaki güncel hâl alınır
   if (UYE && UYE.oturum) setTimeout(() => esitle(true), 1500);
@@ -3010,7 +3011,7 @@
     if (s.hata) { if (sesli) toast(s.ag ? "Ödeme alındı ama hakkın henüz yazılamadı; uygulama yeniden açılınca eklenecek." : s.hata); return false; }
     try { await SATIN.bitir({ islem: x.islem, belirtec: x.belirtec, urun: x.urun }); } catch (e) {}
     hakKaydet(s.durum); pushSync();
-    if (sesli) { closeSheet(); toast(/^plus/.test(x.urun) ? "Dipbu Plus açıldı. Teşekkürler!" : "20 Mankende gör hakkı eklendi."); soft(); }
+    if (sesli) { closeSheet(); toast(/^plus/.test(x.urun) ? "Dipbu Plus açıldı. Teşekkürler!" : "20 jeton eklendi."); soft(); }
     return true;
   }
   // Açılışta: ödemesi alınmış ama Dipbu'ya bildirilememiş satın almalar (uygulama kapandı, bağlantı koptu…)
@@ -3024,7 +3025,7 @@
     if (s.hata) { toast(s.hata); return; }
     hakKaydet(s.durum); pushSync(); closeSheet(); toast(s.durum.plus ? "Dipbu Plus geri yüklendi." : "Satın alımların geri yüklendi."); soft();
   }
-  // Davet bağlantısı (dipbu.app/k/KOD): kod bu cihazda saklanır; hesap açılınca uygulanır (yeni hesaba 20 Mankende gör)
+  // Davet bağlantısı (dipbu.app/k/KOD): kupon bu cihazda saklanır; hesap açılınca hesaba bağlanır (ek hak yok)
   const davetKod = v => { const k = String(v || "").trim().toUpperCase(); return /^[A-Z0-9_-]{2,24}$/.test(k) ? k : ""; };
   function davetYakala(v) {
     const kod = davetKod(v); if (!kod) return;
@@ -3036,7 +3037,7 @@
     const r = await hakCagir("POST", "/davet", { kod });
     if (r.hata) { if (!r.ag) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } if (!sessiz) toast(r.hata); return false; }
     try { localStorage.removeItem("ir-davet"); } catch (e) {}
-    hakKaydet(r.durum); toast(r.plus ? "Dipbu Plus açıldı: " + (r.gun || 30) + " gün." : "Davet kodun eklendi: " + r.hediye + " Mankende gör hakkı hesabında."); soft();
+    hakKaydet(r.durum); toast(r.plus ? "Dipbu Plus açıldı: " + (r.gun || 30) + " gün." : "Kuponun hesabına eklendi."); soft();
     return true;
   }
   // Profildeki "Hesabım" kartına: kalan haklar, Plus, davet kodu, geri yükleme ve özel alarm
@@ -3048,7 +3049,7 @@
   }
   function hakBolum() {
     const H = HAK, satir = [];
-    if (UYE && H && H.davet) satir.push('<form class="davet-f" data-davet-form><label for="davet-k">Davet kodun var mı? Yeni hesaba 20 Mankende gör hakkı.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Ekle</button></div></form>');
+    if (UYE && H && H.davet) satir.push('<form class="davet-f" data-davet-form><label for="davet-k">Kuponun var mı?</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form>');
     if (SATIN) satir.push('<button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button>');
     if (H && H.plus && SATIN) satir.push('<a class="p-row" href="' + (PLATFORM === "android" ? "https://play.google.com/store/account/subscriptions" : "https://apps.apple.com/account/subscriptions") + '" target="_blank" rel="noopener"><span>Aboneliği yönet</span>' + I.chev + "</a>");
     if (H && H.plus && PUSH) satir.push('<button class="p-row" data-alarm><span>Özel alarm<br><small>' + esc(ALARM.length ? ALARM.map(alarmAd).join(" · ") : "Seçtiğin markada bedenin dip fiyata inince haber") + "</small></span>" + I.chev + "</button>");
@@ -4849,7 +4850,7 @@
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Fotoğrafla arama</h3><p>“Fotoğrafla kombin bul”u kullanırsan seçtiğin fotoğraf cihazında küçültülür ve içindeki giyim parçalarını çözümlemek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir. Fotoğraf yalnızca bu çözümleme için kullanılır; biz saklamayız ve kaydetmeyiz. Geriye yalnızca parçaların kategorisi, rengi ve kısa tarifi döner; ürünler cihazında, Dipbu'nun ürün listesinde aranır. İstek sırasında IP adresin gibi teknik bilgiler Cloudflare'e iletilir. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
         "<h3>Dipbu AI</h3><p>Dipbu AI'a yazdığın istek, verdiğin cevaplar (kimin için, bütçe) ve kombinin parça tarifleri, isteği aranacak parçalara çevirmek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir; biz saklamayız ve kaydetmeyiz. Sohbet ve kombin yalnızca cihazında durur, \u201cYeni sohbet\u201d ile silinir. Ürünler ve fiyatlar modelden değil, mağazaların ürün listelerinden gelir. İsteğine kişisel bilgi yazma.</p>" +
-        "<h3>Yapay zekâ hakları ve satın almalar</h3><p>Mankende gör haftalık haklarla çalışır; fotoğraf özellikleri ücretsizdir, kötüye kullanıma karşı günlük kullanım sayılır. Hakları saymak için bu cihaza rastgele bir kimlik verilir (adın, e-postan ya da cihazının bilgisi değildir); giriş yaptıysan hesabının kimliği kullanılır. Bu kimlikle Cloudflare üzerindeki sunucumuzda yalnızca kaç hak kullandığın, Dipbu Plus ya da jetonun olup olmadığı, davet kodun ve satın almanın mağazadaki işlem numarası tutulur. Ödeme App Store ya da Google Play'de yapılır; kart bilgini görmeyiz. Hesabını silersen bu kayıtlarda kimliğin yerine onun geri çevrilemeyen özeti kalır; aynı hesapla yeniden girersen satın aldıkların geri gelir.</p>" +
+        "<h3>Yapay zekâ hakları ve satın almalar</h3><p>Mankende gör haftalık haklarla çalışır; fotoğraf özellikleri ücretsizdir, kötüye kullanıma karşı günlük kullanım sayılır. Hakları saymak için bu cihaza rastgele bir kimlik verilir (adın, e-postan ya da cihazının bilgisi değildir); giriş yaptıysan hesabının kimliği kullanılır. Bu kimlikle Cloudflare üzerindeki sunucumuzda yalnızca kaç hak kullandığın, Dipbu Plus ya da jetonun olup olmadığı, kuponun ve satın almanın mağazadaki işlem numarası tutulur. Ödeme App Store ya da Google Play'de yapılır; kart bilgini görmeyiz. Hesabını silersen bu kayıtlarda kimliğin yerine onun geri çevrilemeyen özeti kalır; aynı hesapla yeniden girersen satın aldıkların geri gelir.</p>" +
         "<h3>Kullanım ölçümü</h3><p>Dipbu'yu geliştirmek için kendi sayacımızla şu olayları aynı kimlikle sayarız: kayıt, Dipbu'yu açtığın günler, Mankende gör ve fotoğraf özelliğinin kullanılması, hakkın dolması, mağazaya gitme, ödeme ekranının açılması ve satın alma. Bu sayılar reklam için kullanılmaz, kimseyle paylaşılmaz ve 400 günden eski olanlar silinir." + (NATIVE ? "" : " Sitede uygulama penceresinin gösterilmesi ve “indir”e dokunulması da sayılır; sitede bu sayaç yalnızca kullanım istatistiğine izin verirsen çalışır, davet bağlantısına tıklanması kimliksiz sayılır.") + "</p>" +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
@@ -4862,7 +4863,7 @@
         "<h3>Bilgilendirme amaçlıdır</h3><p>Dipbu'daki kampanya bilgileri bilgilendirme amaçlıdır ve kamuya açık kaynaklardan derlenir. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" +
         "<h3>Garanti yoktur</h3><p>Bilgilerin doğru ve güncel olması için özen gösteririz, ancak eksiksiz ya da hatasız olduğunu garanti etmeyiz. Kupon kodlarının çalışması, kampanyanın mağazanın tüm şubelerinde geçerli olması ya da ürünün stokta bulunması garanti edilmez.</p>" +
         "<h3>Alışveriş mağaza ile yapılır</h3><p>Satın alma, iade, değişim ve teslimat dahil tüm işlemler ilgili mağaza ile senin aranda gerçekleşir. Bu işlemlerden doğan uyuşmazlıklarda taraf değiliz.</p>" +
-        "<h3>Yapay zekâ özellikleri ve Dipbu Plus</h3><p>Dipbu ücretsizdir. Fotoğraf özellikleri (görselden ürün bulma ve fotoğraftan kombin) ücretsizdir; kötüye kullanımı önlemek için günlük bir üst sınır vardır. Mankende gör her görselde yapay zekâ maliyeti çıkardığı için haklarla çalışır: üye olan herkese haftada 3 hak. Haklar her Pazartesi 00:00'da (Türkiye saati) yenilenir; daha önce oluşturulmuş bir manken görselini açmak hak harcamaz. Davet koduyla açılan yeni hesaba bir kez 20 Mankende gör hakkı verilir.</p>" +
+        "<h3>Yapay zekâ özellikleri ve Dipbu Plus</h3><p>Dipbu ücretsizdir. Fotoğraf özellikleri (görselden ürün bulma ve fotoğraftan kombin) ücretsizdir; kötüye kullanımı önlemek için günlük bir üst sınır vardır. Mankende gör her görselde yapay zekâ maliyeti çıkardığı için haklarla çalışır: üye olan herkese haftada 3 hak. Haklar her Pazartesi 00:00'da (Türkiye saati) yenilenir; daha önce oluşturulmuş bir manken görselini açmak hak harcamaz.</p>" +
         "<p>Dipbu Plus aylık ya da yıllık, kendiliğinden yenilenen bir aboneliktir: ayda 100 Mankende gör ve özel alarm (seçtiğin markada bedenindeki ürün dip fiyata inince bildirim). Ücret, satın almayı onayladığında App Store ya da Google Play hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; iptal ve iade App Store ya da Google Play hesap ayarlarından yapılır. Jeton (20 jeton = 20 Mankende gör) tek seferliktir ve süresi dolmaz. Satın aldıkların, giriş yaptıysan hesabına, yapmadıysan o cihaza yazılır. Manken görselleri yapay zekâyla oluşturulan temsili görsellerdir.</p>" +
         "<h3>Değişiklikler</h3><p>Bu koşulları ve siteyi önceden haber vermeden güncelleyebiliriz. Güncel metin her zaman bu sayfadadır.</p>"]
     };
@@ -5402,9 +5403,9 @@
 
   document.addEventListener("submit", e => {
     const df = e.target && e.target.closest && e.target.closest("[data-davet-form]");
-    if (df) {   // davet kodu: girişliyse hemen uygulanır, değilse saklanır (girişte uygulanır)
+    if (df) {   // kupon: girişliyse hemen uygulanır, değilse saklanır ve üye ol ekranı açılır
       e.preventDefault(); const kod = davetKod((df.querySelector("input") || {}).value);
-      if (!kod) { toast("Davet kodu 2-24 harf ya da rakam olmalı."); return; }
+      if (!kod) { toast("Kupon 2-24 harf ya da rakam olmalı."); return; }
       if (UYE) davetUygula(kod, false); else kodGirissiz(kod);
       return;
     }
