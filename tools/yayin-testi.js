@@ -675,7 +675,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   const ilk = ks[0].querySelector(".pcard").getAttribute("href");
   await tik('[data-ksgec="0|1"]', 400); await t.durul();
   ks = t.d.querySelectorAll(".pano .ks");
-  bak("AI: › ile parça değişiyor", ks[0].querySelector(".pcard") && ks[0].querySelector(".pcard").getAttribute("href") !== ilk && /2 \//.test(ks[0].querySelector(".ks-sira").textContent));
+  bak("AI: › ile parça değişiyor", ks[0].querySelector(".pcard") && ks[0].querySelector(".pcard").getAttribute("href") !== ilk && /seçenekten 2\./.test(ks[0].querySelector(".ks-sira").textContent));   // sayaç: "12 seçenekten 2."
   await tik('[data-kskilit="1"]', 200);
   const kilitli = t.d.querySelectorAll(".pano .ks")[1].querySelector(".pcard").getAttribute("href");
   bak("AI: kilit", t.d.querySelectorAll(".pano .ks")[1].classList.contains("kilit"));
@@ -688,7 +688,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   const sec = t.d.querySelectorAll("#sheet .ksa");
   bak("AI: Değiştir sayfası seçeneklerle açılıyor", sec.length >= 6, sec.length + " seçenek");
   await (async () => { if (sec[3]) { sec[3].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul(); } })();
-  bak("AI: seçilen ürün panoya geldi", /4 \//.test(t.d.querySelectorAll(".pano .ks")[2].querySelector(".ks-sira").textContent));
+  bak("AI: seçilen ürün panoya geldi", /seçenekten 4\./.test(t.d.querySelectorAll(".pano .ks")[2].querySelector(".ks-sira").textContent));
   // Kombini kaydet: Favoriler → Kombinler'de ayrı kayıt, ürün favorilerine karışmaz
   const favOnce = [...JSON.parse(t.w.localStorage.getItem("ir-like") || "[]")].length;
   await tik("[data-kskaydet]", 300);
@@ -765,7 +765,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const ks = [...k.d.querySelectorAll(".pano .ks")], ad = i => ((ks[i] && ks[i].querySelector(".pcard")) || {}).textContent || "";
     // Modelin ikinci çantası ("siyah çanta") düşer: bir kombinde tek çanta
     bak("AI kombin: el çantası istenince el ya da omuz çantası, okul/kalem/beslenme/sırt çantası değil; ikinci çanta yok", ks.length === 3 && /el çanta|clutch|portföy|abiye|tote|omuz|çapraz/i.test(ad(2)) && !/sırt|kalem|beslenme|okul|valiz|bel çanta|laptop|evrak/i.test(ad(2)), ks.length + " parça · " + ad(2).slice(0, 80));
-    bak("AI kombin: kartın fotoğrafında önerilen parça yazıyor", ks.length >= 3 && ks.every(x => x.querySelector(".pcard .ks-ne")) && /Elbise/.test(ks[0].querySelector(".ks-ne").textContent), ks.map(x => (x.querySelector(".ks-ne") || {}).textContent).join(", "));
+    bak("AI kombin: önerilen parça kartın başlığında yazıyor, fotoğrafta etiket yok", ks.length >= 3 && ks.every(x => !x.querySelector(".pcard .ks-ne") && (x.querySelector(".ks-ust b") || {}).textContent) && /Elbise/.test(ks[0].querySelector(".ks-ust b").textContent), ks.map(x => (x.querySelector(".ks-ust b") || {}).textContent).join(", "));
     bak("AI kombin: JS hatası yok", k.hatalar.length === 0, k.hatalar.join(" · "));
     k.w.close();
   })();
