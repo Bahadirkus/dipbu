@@ -56,7 +56,7 @@ export const sonrakiGun = t => Date.parse(gunAnahtari(t) + "T00:00:00Z") + GUN -
 export const sonrakiPazartesi = t => Date.parse(haftaAnahtari(t) + "T00:00:00Z") + 7 * GUN - 3 * 3600e3;
 export const sonrakiAy = t => { const d = tr(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - 3 * 3600e3; };
 const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-const ayBasi = t => { const d = tr(t); return "1 " + AYLAR[d.getUTCMonth()]; };
+const gunAy = t => { const d = tr(t); return d.getUTCDate() + " " + AYLAR[d.getUTCMonth()]; };
 
 export class Defter extends DurableObject {
   constructor(ctx, env) {
@@ -117,10 +117,13 @@ export class Defter extends DurableObject {
     const h = this._h(kim), plus = h.plus_bitis > t, o = { plus, plusBitis: h.plus_bitis || 0, jeton: h.jeton, hediye: h.hediye, kod: h.kod || "", uye: !!h.uye, sinirsiz: !!h.sinirsiz, tur: {} };
     for (const tur of Object.keys(KOTA)) {
       const gunluk = tur === "foto";   // fotoğraf ücretsiz: üyelik ve Plus fark etmez, günlük adil kullanım sınırı
-      const donem = gunluk ? "g:" + gunAnahtari(t) : plus ? "a:" + ayAnahtari(t) : "h:" + haftaAnahtari(t);
+      /* Plus'ın 100 jetonu abonelik dönemine bağlı: dönem sonu plus_bitis'ten 30'ar gün geriye sayılır; abonelik yenilenince
+         (plus_bitis ileri gider) yeni dönem başlar, kalan devretmez. Yıllık abonelikte her 30 günde bir 100'e döner. */
+      const pSon = plus ? h.plus_bitis - Math.floor(Math.max(0, h.plus_bitis - t - 1) / (30 * GUN)) * 30 * GUN : 0;
+      const donem = gunluk ? "g:" + gunAnahtari(t) : plus ? "p:" + pSon : "h:" + haftaAnahtari(t);
       const sinir = gunluk ? FOTO_GUN : plus ? KOTA[tur].plusAy : h.uye ? KOTA[tur].hafta : this._misafir(tur);
       const k = this._bir("SELECT sayi FROM kullanim WHERE kim = ? AND tur = ? AND donem = ?", kim, tur, donem), kul = k ? k.sayi : 0, ek = tur === "manken" ? h.hediye + h.jeton : 0;
-      o.tur[tur] = { sinir, kullanilan: kul, kalan: Math.max(0, sinir - kul) + ek, ek, yenilenme: gunluk ? sonrakiGun(t) : plus ? sonrakiAy(t) : sonrakiPazartesi(t), donem, ucretsiz: gunluk };
+      o.tur[tur] = { sinir, kullanilan: kul, kalan: Math.max(0, sinir - kul) + ek, ek, yenilenme: gunluk ? sonrakiGun(t) : plus ? pSon : sonrakiPazartesi(t), donem, ucretsiz: gunluk };
       if (h.sinirsiz && tur === "manken") Object.assign(o.tur[tur], { sinir: SINIRSIZ, kalan: SINIRSIZ });   // deneme hesabı
     }
     o.odeme = this._ayar("odeme") === "1";
@@ -339,8 +342,8 @@ export function limitCevabi(tur, d) {
   const uyeOl = !d.plus && !d.uye && x.sinir < KOTA[tur].hafta;   // girişsiz: üye olunca haftalık hak
   // Arayüzde Mankende gör'ün birimi jeton (1 jeton = 1 görsel): üyeye haftada 3, Plus'a ayda 100, ek paketler satın alınır
   const ne = uyeOl ? "Üye ol, her hafta " + KOTA.manken.hafta + " jeton hediye."
-    : d.plus ? "Bu ayki " + x.sinir + " jetonun bitti. " + ayBasi(x.yenilenme + 6 * 3600e3) + "'de yenilenir."
-    : "Jetonun bitti. Pazartesi " + x.sinir + " jeton yenilenir.";
+    : d.plus ? "Bu dönemki " + x.sinir + " jetonun bitti. " + gunAy(x.yenilenme) + " tarihinde yenilenecek."
+    : "Jetonun bitti. Pazartesi " + x.sinir + " jeton yenilenecek.";
   return { limit: true, tur, hata: ne, uyeOl, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme,
     teklif: d.odeme ? { plus: d.plus ? null : [{ urun: "plus_aylik", fiyat: "99 TL / ay" }, { urun: "plus_yillik", fiyat: "699 TL / yıl" }], jeton: tur === "manken" ? JETON_PAKET : null } : null };
 }

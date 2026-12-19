@@ -1173,7 +1173,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   await (async () => { {
     const HAK0 = (o) => Object.assign({ plus: false, plusBitis: 0, odeme: false, jeton: 0, hediye: 0, kod: "", davet: false,
       manken: { kalan: 2, sinir: 3, ek: 0, yenilenme: Date.now() + 3 * 864e5 }, foto: { kalan: 25, sinir: 25, yenilenme: Date.now() + 864e5 } }, o || {});
-    const LIMIT = (tur, teklif) => ({ limit: true, tur, hata: tur === "manken" ? "Jetonun bitti. Pazartesi 3 jeton yenilenir." : "Bugün çok fotoğraf denendi. Yarın yeniden dene.", yenilenme: Date.now() + 3 * 864e5, plus: false, odeme: !!teklif,
+    const LIMIT = (tur, teklif) => ({ limit: true, tur, hata: tur === "manken" ? "Jetonun bitti. Pazartesi 3 jeton yenilenecek." : "Bugün çok fotoğraf denendi. Yarın yeniden dene.", yenilenme: Date.now() + 3 * 864e5, plus: false, odeme: !!teklif,
       teklif: teklif ? { plus: [{ urun: "plus_aylik" }, { urun: "plus_yillik" }], jeton: tur === "manken" ? [{ urun: "jeton_20", adet: 20 }, { urun: "jeton_40", adet: 40 }, { urun: "jeton_60", adet: 60 }] : null } : null });
     const istek = [];
     let manken = () => ({ st: 429, j: LIMIT("manken", false) }), kombin = () => ({ st: 429, j: LIMIT("foto", false) });
@@ -1228,12 +1228,13 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       t.w.history.pushState(null, "", "/ai"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(700);
       const ah = () => (t.d.querySelector(".ai-hak") || {}).textContent || "";
       const ah1 = ah(); t.w.DIPBU_TEST.hak.kaydet(HAK0({ uye: true, jeton: 4, manken: { kalan: 6, sinir: 3, ek: 4, yenilenme: 0 } }));
-      bak("AI sayfası: jeton görünüyor (tek sayı), yerinde yenileniyor", /^7 jeton/.test(ah1) && /^6 jeton/.test(ah()) && !/hak/.test(ah1), ah1 + " → " + ah());
       const pill = t.d.querySelector(".ai-bar .jt-pill");
-      bak("AI sayfası: üstte jeton sayısı", !!pill && pill.textContent.trim() === "6", pill ? pill.textContent : "yok");
-      await tikla(t, ".ai-hak", 300);
+      bak("AI sayfası: üstte küçük jeton sayacı (simge + sayı), yerinde yenileniyor; üyeye ayrıca satır yok", !!pill && pill.textContent.trim() === "6" && !ah1 && !ah(), (pill ? pill.textContent : "yok") + " · " + ah1);
+      t.w.DIPBU_TEST.hak.kaydet(HAK0({ uye: true, jeton: 4, odeme: true, manken: { kalan: 6, sinir: 3, ek: 4, yenilenme: 0 } }));
+      await tikla(t, ".ai-bar .jt-pill", 300);
       const jsh = t.d.getElementById("sheet");
-      bak("jeton penceresi: bakiye ve 20/40/60 paket (sitede uygulamadan alınır)", !!jsh && /6 jeton/.test(jsh.textContent) && /20 jeton · 49 TL/.test(jsh.textContent) && /40 jeton · 89 TL/.test(jsh.textContent) && /60 jeton · 119 TL/.test(jsh.textContent), jsh ? jsh.textContent.slice(0, 200) : "");
+      bak("jeton ekranı (site): bakiye görünür, paketler var, satın alma düğmesi yerine “Uygulamadan satın al”", !!jsh && /6 jeton/.test(jsh.textContent) && /20 jeton/.test(jsh.textContent) && /89 TL/.test(jsh.textContent) && /119 TL/.test(jsh.textContent) && !jsh.querySelector("[data-satin], [data-plus-al]") && /Uygulamadan satın al/.test(jsh.textContent), jsh ? jsh.textContent.slice(0, 220) : "");
+      bak("jeton ekranı: kupon alanı en altta", !!jsh.querySelector(".jt-kupon[data-davet-form]"));
       await tikla(t, "#sheet [data-close-sheet]", 300);
       bak("haklar: JS hatası yok (site)", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
@@ -1254,18 +1255,32 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       const mi = istek.filter(i => i.yol === "/manken" && !(i.g && i.g.varsa)).slice(-1)[0];
       bak("uygulama: Mankende gör isteği cihaz kimliğiyle gidiyor", !!mi && /^[A-Za-z0-9_-]{16,64}$/.test(mi.h["x-dipbu-cihaz"] || ""), JSON.stringify((mi || {}).h || {}));
       const sh0 = t.d.getElementById("sheet");
-      bak("uygulama: jeton bitince sakin limit ekranı, yenilenme günü yazıyor, satın alma teklifi yok", !!sh0 && /Jetonun bitti\. Pazartesi 3 jeton yenilenir\./.test(sh0.textContent) && !sh0.querySelector("[data-satin], .hak-plus") && !!sh0.querySelector("[data-close-sheet]"), sh0 ? sh0.textContent.slice(0, 160) : "sayfa yok");
+      bak("uygulama: jeton bitince hata yerine jeton ekranı: “Jetonun bitti. Pazartesi 3 jeton yenilenecek.”; anahtar kapalı: satın alma yok", !!sh0 && !!sh0.querySelector(".jt-s .jt-bitti") && /Jetonun bitti\. Pazartesi 3 jeton yenilenecek\./.test(sh0.textContent) && !sh0.querySelector("[data-satin], .jt-plus, [data-plus-al]") && !!sh0.querySelector("[data-close-sheet]"), sh0 ? sh0.textContent.slice(0, 160) : "sayfa yok");
       bak("uygulama: ödeme anahtarı kapalıyken ödeme ekranı sayılmadı", !istek.some(i => i.g && i.g.ad === "odeme_ekrani"));
       await tikla(t, "#sheet [data-close-sheet]", 400);
       // Ödeme anahtarı açık: Dipbu Plus ve 20/40/60 jeton
       manken = () => ({ st: 429, j: LIMIT("manken", true) });
       await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU); await bekle(600);
-      const sh = t.d.getElementById("sheet"), al = sh && sh.querySelector('[data-satin="plus_aylik"]');
+      const sh = t.d.getElementById("sheet");
       bak("uygulama: ödeme ekranı görüntülemesi sayıldı", istek.some(i => i.yol === "/hak/olay" && i.g && i.g.ad === "odeme_ekrani"));
-      bak("uygulama: limit ekranında Plus (aylık, yıllık) ve 20/40/60 jeton, fiyatlar mağazadan, geri yükleme ve koşullar", !!al && !!sh.querySelector('[data-satin="plus_yillik"]') && !!sh.querySelector('[data-satin="jeton_20"]') && !!sh.querySelector('[data-satin="jeton_40"]') && /119,99 TL/.test((sh.querySelector('[data-satin="jeton_60"]') || {}).textContent || "") && /99,99 TL/.test(al.textContent) && !!sh.querySelector("[data-satin-geri]") && /kendiliğinden yenilenir/.test(sh.textContent) && !!sh.querySelector('a[href="#/kosullar"]'), sh ? sh.textContent.slice(0, 220) : "");
-      await tikla(t, al, 600);
+      const sira = sh ? [".jt-bitti", ".jt-bak", ".jt-plus", ".jt-h", "[data-satin-geri]", '.jt-s a[href="#/kosullar"]'].map(q => { const e = sh.querySelector(q); return e ? [...sh.querySelectorAll("*")].indexOf(e) : -1; }) : [];
+      bak("jeton ekranı: sırayla bakiye, Plus kartı, ek jeton, geri yükleme ve koşullar", sira.every(x => x >= 0) && sira.every((x, i) => !i || x > sira[i - 1]), sira.join(","));
+      bak("jeton ekranı: Plus yıllık varsayılan seçili (aylık 58 TL'ye gelir), aylık, tek düğme “Plus'a geç”", !!sh.querySelector('[data-plus-sec="plus_yillik"].on') && /aylık 58 TL'ye gelir/.test(sh.textContent) && !!sh.querySelector('[data-plus-sec="plus_aylik"]') && sh.querySelectorAll("[data-plus-al]").length === 1 && /Plus'a geç/.test(sh.querySelector("[data-plus-al]").textContent) && /Ayda 100 jeton \+ marka ve beden fiyat alarmı/.test(sh.textContent), sh.textContent.slice(0, 300));
+      bak("jeton ekranı: 20/40/60 jeton, fiyatlar mağazadan, 60'ın altında “Plus ile 99 TL'ye 100 jeton”", ["jeton_20", "jeton_40", "jeton_60"].every(u => !!sh.querySelector('[data-satin="' + u + '"]')) && /119,99 TL/.test(sh.querySelector('[data-satin="jeton_60"]').textContent) && /Plus ile 99 TL'ye 100 jeton/.test(sh.querySelector('[data-satin="jeton_60"]').textContent) && /kendiliğinden yenilenir/.test(sh.textContent) && !!sh.querySelector('a[href="#/gizlilik"]'), sh.textContent.slice(0, 300));
+      const nm0 = istek.filter(i => i.yol === "/manken" && !(i.g && i.g.varsa)).length;
+      await tikla(t, '#sheet [data-plus-sec="plus_aylik"]', 200);
+      bak("jeton ekranı: aylık seçilince seçim değişiyor", !!t.d.querySelector('#sheet [data-plus-sec="plus_aylik"].on') && !t.d.querySelector('#sheet [data-plus-sec="plus_yillik"].on'));
+      await tikla(t, "#sheet [data-plus-al]", 1200);
       const si = istek.filter(i => i.yol === "/hak/satin").slice(-1)[0];
       bak("uygulama: satın alma sunucuya bildirildi, sunucu yazınca işlem kapatıldı, Plus açıldı", JSON.stringify(satin) === JSON.stringify(["al:plus_aylik", "bitir:1001"]) && !!si && si.g.platform === "ios" && si.g.islem === "1001" && si.g.urun === "plus_aylik" && t.w.DIPBU_TEST.hak.durum().plus === true && /Dipbu Plus açıldı/.test(t.d.getElementById("toast").textContent), JSON.stringify(satin) + " " + t.d.getElementById("toast").textContent);
+      bak("satın alma bitince kaldığı yere dönüp görsel kendiliğinden isteniyor", istek.filter(i => i.yol === "/manken" && !(i.g && i.g.varsa)).length === nm0 + 1, nm0 + " → " + istek.filter(i => i.yol === "/manken" && !(i.g && i.g.varsa)).length);
+      await tikla(t, "#sheet [data-close-sheet]", 300);
+      // Plus üyesi: "Dipbu Plus üyesisin", kalan 64/100, yenilenme tarihi, Aboneliği yönet; altında yalnızca ek jeton
+      t.w.DIPBU_TEST.hak.kaydet(HAK0({ plus: true, odeme: true, manken: { kalan: 64, sinir: 100, ek: 0, yenilenme: Date.now() + 5 * 864e5 } }));
+      t.w.DIPBU_TEST.hak.jeton(); await bekle(300);
+      const sp = t.d.getElementById("sheet");
+      bak("jeton ekranı (Plus üyesi): üyelik, 64 / 100, yenilenme tarihi, Aboneliği yönet; Plus satışı yok, ek jeton var", !!sp && /Dipbu Plus üyesisin/.test(sp.textContent) && /64 \/ 100/.test(sp.textContent) && /tarihinde 100'e yenilenir/.test(sp.textContent) && !!sp.querySelector('a.jt-link[href*="apps.apple.com/account/subscriptions"]') && !sp.querySelector("[data-plus-al]") && !!sp.querySelector('[data-satin="jeton_20"]') && !/Plus ile 99 TL/.test(sp.textContent), sp ? sp.textContent.slice(0, 260) : "");
+      await tikla(t, "#sheet [data-close-sheet]", 300);
       t.w.DIPBU_TEST.hak.kaydet(HAK0());
       await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU); await bekle(600);
       await tikla(t, "#sheet [data-satin-geri]", 600);
@@ -1310,11 +1325,11 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       t.w.location.hash = "#/profil"; await bekle(900);
       const app = () => t.d.getElementById("app").textContent, tost = () => (t.d.getElementById("toast") || {}).textContent || "";
       const f = t.d.querySelector("[data-davet-form]");
-      bak("android: profilde kalan haklar ve “Kuponun var mı?” alanı; giriş düğmesi yok", !!f && /Kuponun var mı\?/.test(app()) && !/Davet|20 Mankende/.test(app()) && /2 jeton/.test(app()) && !/Kalan hak/.test(app()) && !t.d.querySelector("[data-uye-giris]"), app().slice(0, 220));
+      bak("android: profilde kalan haklar ve “Kuponun var mı?” alanı; giriş düğmesi yok", !!f && /Kuponun var mı\?/.test(app()) && !/Davet|20 Mankende/.test(app()) && /Jetonlarım: 2/.test(app()) && !/Kalan hak/.test(app()) && !t.d.querySelector("[data-uye-giris]"), app().slice(0, 220));
       if (f) { f.querySelector("input").value = " inceleme-test "; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(700); }
       const di = istek.filter(i => i.yol === "/hak/davet").slice(-1)[0];
       bak("android: inceleme kodu cihaz kimliğiyle gidiyor, Dipbu Plus açılıyor ve profilde görünüyor", !!di && di.g.kod === "INCELEME-TEST" && /^[A-Za-z0-9_-]{16,64}$/.test(di.h["x-dipbu-cihaz"] || "") && !di.h.authorization &&
-        /Dipbu Plus açıldı: 30 gün/.test(tost()) && /Dipbu Plus, .* tarihine kadar/.test(app()) && /100 jeton/.test(app()), tost() + " | " + app().slice(0, 200));
+        /Dipbu Plus açıldı: 30 gün/.test(tost()) && /Jetonlarım: 100 Plus/.test(app()), tost() + " | " + app().slice(0, 200));
       const f2 = t.d.querySelector("[data-davet-form]");
       if (f2) { f2.querySelector("input").value = "AYSE"; f2.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(600); }
       bak("android (girişsiz uygulama): kupon üye olmadan kullanılamıyor, saklanmıyor", /Kupon için üye olmalısın/.test(tost()) && !t.w.localStorage.getItem("ir-davet"), tost());
@@ -1380,13 +1395,17 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
         w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "oturum.imza", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }));
       });
       await bekle(600);
-      const f = t.d.querySelector("[data-davet-form]");
-      bak("profil: yeni hesapta kupon alanı ve kalan haklar", !!f && /2 jeton/.test(t.d.getElementById("app").textContent), t.d.getElementById("app").textContent.slice(0, 200));
+      const jsat = t.d.querySelector("#app .jt-satir[data-jeton]");
+      bak("profil: en üstte tek satır “Jetonlarım: 2”, ayrı jeton bölümü yok", !!jsat && /Jetonlarım: 2/.test(jsat.textContent) && !t.d.querySelector("#app [data-davet-form], #app [data-satin-geri]"), t.d.getElementById("app").textContent.slice(0, 200));
+      await tikla(t, jsat, 300);
+      const f = t.d.querySelector("#sheet .jt-s [data-davet-form]");
+      bak("profil: “Jetonlarım”a dokununca jeton ekranı, kupon girişi altında", !!f);
       if (f) { f.querySelector("input").value = "ayse"; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(500); }
       const di = istek.filter(i => i.yol === "/hak/davet").slice(-1)[0];
       bak("profil: kupon gönderildi (büyük harfle, oturumla), 20 jeton hediye", !!di && di.g.kod === "AYSE" && /^Bearer oturum\.imza$/.test(di.h.authorization || "") && /Kupon eklendi: 20 jeton hediye/.test(t.d.getElementById("toast").textContent), (di ? JSON.stringify(di.g) : "istek yok") + " " + t.d.getElementById("toast").textContent);
       await bekle(300);
-      bak("profil: kupon girildikten sonra alan duruyor (hediye kodu için), girilen kupon yazıyor", !!t.d.querySelector("[data-davet-form]") && /Kuponun: AYSE/.test(t.d.getElementById("app").textContent), t.d.getElementById("app").textContent.slice(0, 240));
+      const sk = t.d.getElementById("sheet");
+      bak("profil: kupon girildikten sonra alan duruyor (hediye kodu için), girilen kupon yazıyor", !!sk.querySelector("[data-davet-form]") && /Kuponun: AYSE/.test(sk.textContent), sk.textContent.slice(0, 240));
       bak("profil: haklar JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();

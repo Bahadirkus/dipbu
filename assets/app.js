@@ -371,7 +371,7 @@
 
 
   /* ================= Bileşenler ================= */
-  const profBtn = () => jetonPill() + '<a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a>";
+  const profBtn = () => '<a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a>";
   /* Liste ekranlarının yapışkan çubuğu. Arama kutusu buradadır: sayfa kaydırılırken de erişilebilir kalır.
      Bu kutu YALNIZCA açık listeyi süzer; her şeyde arama alttaki "Ara" sekmesindedir. */
   function appbarFind(ph, val, back) {
@@ -2896,9 +2896,8 @@
   // Girişin olmadığı uygulamada (Android): kalan haklar ve kod alanı (mağaza inceleme kodu da burada girilir)
   function kodBolum() {
     const H = HAK;
-    return '<section class="section" style="margin-top:18px">' + secHead("Jetonun", "1 jeton = 1 Mankende gör") +
-      (H && H.manken && H.foto ? '<div class="p-card hak-tek">' + hakSatirlari() + "</div>" : "") + hakBolum() +
-      kuponForm() + "</section>";
+    return '<section class="section" style="margin-top:18px">' + secHead("Kupon", "Kupon ya da hediye kodu") +
+      hakBolum() + kuponForm() + "</section>";
   }
   // Kupon alanı (influencer kuponu ve mağaza inceleme kodu): herkes görür; üye olmayan kullanınca üye ol ekranı açılır
   const kuponForm = () => '<details class="davet-d"><summary>Kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Kupon ya da hediye kodunu yaz.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
@@ -2932,35 +2931,70 @@
   const jetonYaz = H => H && H.sinirsiz ? "Sınırsız" : String(jetonSay(H));   // deneme hesabı
   const jetonYenileme = H => !H ? "" : H.sinirsiz ? "Deneme hesabı" : H.plus ? "Plus: her ay " + ((H.manken && H.manken.sinir) || 100) + " jeton" : H.uye || UYE ? "Her Pazartesi " + HAFTA_HAK + " jeton hediye" : "";
   // Sayfaların üstündeki jeton (profil düğmesinin yanında): üyeye ya da jetonu olana; dokununca jeton penceresi
-  const jetonPill = () => { const H = HAK && HAK.manken ? HAK : null; if (!H || (!UYE && !H.uye && !H.plus && !jetonSay(H))) return "";
+  // Jeton sayacı (simge + sayı): Dipbu AI ekranının üstünde ve Mankende gör düğmesinin yanında; dokununca jeton ekranı
+  const jetonPill = herkes => { const H = HAK && HAK.manken ? HAK : null; if (!H && herkes && !UYE) return '<button class="jt-pill" data-jeton aria-label="Jeton">' + I.spark + "<b>0</b></button>";
+    if (!H || (!UYE && !H.uye && !H.plus && !jetonSay(H))) return "";
     return '<button class="jt-pill" data-jeton aria-label="' + jetonYaz(H) + ' jeton">' + I.spark + "<b>" + (H.sinirsiz ? "∞" : jetonSay(H)) + "</b></button>"; };
   /* Dipbu AI sayfasının üstünde jeton satırı; üye değilse üye ol daveti. Fotoğraftan kombin ücretsiz olduğu için sayılmaz.
      Jeton değişince satır yerinde yenilenir (yazılan mesaj silinmez). */
   function aiHakHtml() {
     const H = HAK && HAK.manken ? HAK : null;
-    const davet = '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol: her hafta " + HAFTA_HAK + " jeton hediye</span></button>";
-    if (!H && !UYE) return uyelikAcik() ? davet : "";
-    if (!H) return '<button class="ai-hak" data-jeton>' + I.spark + "<span>Jetonun yükleniyor</span></button>";
-    if (!H.plus && !H.uye && !UYE && !jetonSay(H) && uyelikAcik()) return davet;
-    return '<button class="ai-hak" data-jeton>' + I.spark + "<span><b>" + jetonYaz(H) + " jeton</b>" + (jetonYenileme(H) ? " · " + esc(jetonYenileme(H)) : "") + '</span><em class="ai-hak-al">Jeton al</em></button>';
+    if (UYE || (H && (H.uye || H.plus || jetonSay(H)))) return "";
+    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol: her hafta " + HAFTA_HAK + " jeton hediye</span></button>" : "";
   }
-  // Jeton penceresi: bakiye, nasıl kullanılır, ek paketler (uygulamada ve ödeme anahtarı açıkken satın alınır)
-  function jetonPencere() {
+
+  /* ===== Jeton ekranı (alttan açılan tek sayfa; ayrı jeton sayfası yok) =====
+     Yukarıdan aşağı: bakiye · Dipbu Plus (üyeyse durumu) · ek jeton · geri yükleme ve koşullar · kupon. Satın alma yalnızca
+     uygulamada (App Store / Google Play) ve sunucudaki ödeme anahtarı açıkken; sitede "Uygulamadan satın al". Anahtar kapalıyken
+     yalnızca bakiye ve yenilenme. Jeton bitince Mankende gör bu ekranı açar; satın alma bitince görsel kendiliğinden üretilir. */
+  let JETON_SONRA = null, PLUS_SEC = "plus_yillik";
+  const plusKalan = H => H && H.manken ? Math.max(0, (H.manken.kalan || 0) - (H.manken.ek || 0)) : 0;
+  const tarihUzun = t => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+  const aboneUrl = () => PLATFORM === "android" ? "https://play.google.com/store/account/subscriptions?package=app.dipbu" : "https://apps.apple.com/account/subscriptions";
+  function jetonHtml(o) {
+    o = o || {};
+    const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
+    const fy = u => esc(FIYAT[u] || "");
+    let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Bu dönemki jetonun bitti." : "Jetonun bitti. Pazartesi " + HAFTA_HAK + " jeton yenilenecek.")) + "</p>" : "") +
+      '<div class="jt-bak"><h2 id="sheet-t">' + I.spark + "<span>" + esc(jetonYaz(H)) + " jeton</span></h2>" +
+      (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : plus ? "" : "<p>Haftalık jetonların Pazartesi yenilenir. 1 jeton = 1 Mankende gör; fotoğraftan kombin ücretsiz.</p>") + "</div>";
+    if (plus) {
+      h += '<div class="jt-plus uye"><b>Dipbu Plus üyesisin</b><p>Bu dönem kalan: <b>' + plusKalan(H) + " / " + ((H.manken && H.manken.sinir) || 100) + "</b>" +
+        (H.manken && H.manken.yenilenme ? " · " + esc(tarihUzun(H.manken.yenilenme)) + " tarihinde 100'e yenilenir" : "") + "</p>" +
+        (uyg ? '<a class="jt-link" href="' + aboneUrl() + '" target="_blank" rel="noopener">Aboneliği yönet</a>' : "") + "</div>";
+    } else if (acik) {
+      const sec = (u, ad, alt) => '<button class="jt-sec' + (PLUS_SEC === u ? " on" : "") + '" data-plus-sec="' + u + '" aria-pressed="' + (PLUS_SEC === u) + '"><span><b>' + ad + "</b>" + (alt ? "<small>" + alt + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>";
+      h += '<div class="jt-plus"><h3>Dipbu Plus</h3><p>Ayda 100 jeton + marka ve beden fiyat alarmı</p>' +
+        '<div class="jt-secler">' + sec("plus_yillik", "Yıllık", "aylık 58 TL'ye gelir") + sec("plus_aylik", "Aylık", "") + "</div>" +
+        (uyg ? '<button class="btn accent block" data-plus-al>Plus\'a geç</button>' : '<button class="btn line block" data-uyg-al>Uygulamadan satın al</button>') + "</div>";
+    }
+    if (acik) {
+      const pk = (u, n, not) => uyg ? '<button class="jt-pk" data-satin="' + u + '"><span><b>' + n + " jeton</b>" + (not ? "<small>" + not + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>"
+        : '<div class="jt-pk"><span><b>' + n + " jeton</b>" + (not ? "<small>" + not + "</small>" : "") + "</span><b>" + fy(u) + "</b></div>";
+      h += '<h3 class="jt-h">Ek jeton al</h3><div class="jt-pkler">' + pk("jeton_20", 20) + pk("jeton_40", 40) + pk("jeton_60", 60, plus ? "" : "Plus ile 99 TL'ye 100 jeton") + "</div>" +
+        (uyg ? "" : '<button class="btn line block" data-uyg-al>Uygulamadan satın al</button>') + '<p class="note">Ek jeton tek seferliktir, süresi dolmaz ve en son harcanır.</p>';
+      if (uyg) h += '<button class="hak-geri" data-satin-geri>Satın alımları geri yükle</button>';
+      h += '<p class="note">' + (uyg ? "Dipbu Plus her dönemin sonunda kendiliğinden yenilenir; " + (PLATFORM === "android" ? "Google Play" : "App Store") + " hesap ayarlarından istediğin zaman iptal edebilirsin. Ücret, onayladığında " + (PLATFORM === "android" ? "Google Play" : "App Store") + " hesabından alınır. " : "Satın alma Dipbu uygulamasında yapılır; aynı hesapla sitede de geçerli olur. ") +
+        '<a href="#/kosullar">Kullanım koşulları</a> · <a href="#/gizlilik">Gizlilik</a></p>';
+    }
+    if (UYE || (H && H.uye)) h += '<form class="davet-f jt-kupon" data-davet-form><label for="davet-k">Kupon ya da hediye kodun var mı?' + (H && H.kod ? " <small>Kuponun: <b>" + esc(H.kod) + "</b></small>" : "") + '</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form>';
+    return h + '<button class="btn block ghost" data-close-sheet>Kapat</button></div>';
+  }
+  function jetonPencere(o) {
+    o = o || {};
     const H = HAK && HAK.manken ? HAK : null;
     if (!H && !UYE && uyelikAcik()) { uyeOlPencere(); return; }
-    const acik = !!(SATIN && H && H.odeme);
-    if (acik) satinFiyatlar();
-    const pk = (urun, adet, cls) => '<button class="btn ' + cls + ' jt-pk" data-satin="' + urun + '"><span>' + adet + " jeton</span><b>" + esc(FIYAT[urun]) + "</b></button>";
-    openSheet('<div class="jt-s"><h2 id="sheet-t">' + I.spark + jetonYaz(H) + " jeton</h2>" +
-      "<p>1 jeton = 1 Mankende gör. " + esc(jetonYenileme(H) || "Üye ol, her hafta " + HAFTA_HAK + " jeton hediye") + ". Daha önce üretilmiş görseli açmak jeton harcamaz; fotoğraftan kombin ücretsiz.</p>" +
-      '<h3 class="jt-h">Ek jeton al</h3>' +
-      (acik ? '<div class="jt-pkler">' + pk("jeton_20", 20, "line") + pk("jeton_40", 40, "line") + pk("jeton_60", 60, "accent") + '</div><p class="note">Tek seferlik; süresi dolmaz. Ücret ' + (PLATFORM === "android" ? "Google Play" : "App Store") + ' hesabından alınır. <a href="#/kosullar">Kullanım koşulları</a></p>' +
-        (H.plus ? "" : '<p class="note">Dipbu Plus: ayda 100 jeton ve özel alarm.</p>') + '<button class="hak-geri" data-satin-geri>Satın alımları geri yükle</button>'
-      : '<div class="jt-pkler kapali"><span>20 jeton · 49 TL</span><span>40 jeton · 89 TL</span><span>60 jeton · 119 TL</span></div><p class="note">' + (SATIN ? "Jeton satın alma çok yakında." : "Jeton Dipbu uygulamasından alınır; aynı hesapla sitede de geçerli olur.") + "</p>") +
-      '<button class="btn block ghost" data-close-sheet>Kapat</button></div>');
-    track("jeton_pencere", {});
+    const acik = !!((H && H.odeme) || o.odeme);
+    if (SATIN && acik) satinFiyatlar();
+    JETON_SONRA = o.sonra || null; jetonPencere.o = o;
+    openSheet(jetonHtml(o));
+    requestAnimationFrame(() => { const sh = document.querySelector("#sheet .sheet"); if (sh) { sh.tabIndex = -1; sh.focus(); } });   // ilk düğmede odak halkası olmasın
+    if (o.bitti && acik) hakTeklifGoruldu({ teklif: 1, tur: "manken" });
+    track("jeton_pencere", { bitti: o.bitti ? 1 : 0 });
   }
-  function aiHakYenile() { const el = document.querySelector(".ai-hak"); if (el) el.outerHTML = aiHakHtml(); document.querySelectorAll(".jt-pill").forEach(p => { const y = jetonPill(); if (y) p.outerHTML = y; else p.remove(); }); }
+  // Açık jeton ekranını yerinde yenile (fiyatlar mağazadan gelince, bakiye değişince)
+  const jetonCiz = () => { const sh = document.querySelector("#sheet .sheet"); if (sh && sh.querySelector(".jt-s")) sh.innerHTML = '<div class="sheet-grab"></div>' + jetonHtml(jetonPencere.o); };
+  function aiHakYenile() { const el = document.querySelector(".ai-hak"); if (el) el.outerHTML = aiHakHtml() || "<span hidden class=\"ai-hak\"></span>"; document.querySelectorAll(".jt-pill").forEach(p => { const y = jetonPill(!!p.closest(".pano-mnk")); if (y) p.outerHTML = y; else p.remove(); }); }
   async function hakCagir(yontem, yol, govde) {
     if (typeof fetch !== "function") return { hata: "Bağlantı kurulamadı.", ag: true };
     let r; try { r = await fetch(HAK_API + yol, { method: yontem, headers: apiBaslik(), body: govde ? JSON.stringify(govde) : undefined, keepalive: yol === "/olay" }); }
@@ -2993,7 +3027,7 @@
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") hakAktif(); });
   }
   // Limite takılınca: kalan sıfır yazılır (sunucu zaten kaydetti)
-  function hakLimitOldu(L) { track("limit", { tur: L.tur }); if (HAK && HAK[L.tur]) { HAK[L.tur].kalan = 0; save("ir-hak", HAK); } }
+  function hakLimitOldu(L) { track("limit", { tur: L.tur }); if (HAK && HAK[L.tur]) { HAK[L.tur].kalan = 0; if (L.odeme !== undefined) HAK.odeme = !!L.odeme; save("ir-hak", HAK); } }
   // "Kalan jeton: 2." — görselin altında, sakin bir satır (fotoğraf ücretsiz: yazılmaz)
   function hakKalanHtml(tur) {
     const x = HAK && HAK[tur]; if (tur !== "manken" || !x || typeof x.kalan !== "number") return "";
@@ -3009,7 +3043,7 @@
   let fiyatAlindi = false;
   async function satinFiyatlar() {
     if (!SATIN || fiyatAlindi) return; fiyatAlindi = true;
-    try { const r = await SATIN.urunler({ urunler: Object.keys(FIYAT) }); let d = false; ((r && r.urunler) || []).forEach(u => { if (FIYAT[u.urun] && u.fiyat) { FIYAT[u.urun] = u.fiyat; d = true; } }); if (d) { const el = document.querySelector(".hak-limit"); if (el) el.querySelectorAll("[data-satin]").forEach(b => { const f = b.querySelector("b"); if (f) f.textContent = FIYAT[b.dataset.satin]; }); } }
+    try { const r = await SATIN.urunler({ urunler: Object.keys(FIYAT) }); let d = false; ((r && r.urunler) || []).forEach(u => { if (FIYAT[u.urun] && u.fiyat) { FIYAT[u.urun] = u.fiyat; d = true; } }); if (d) { jetonCiz(); const el = document.querySelector(".hak-limit"); if (el) el.querySelectorAll("[data-satin]").forEach(b => { const f = b.querySelector("b"); if (f) f.textContent = FIYAT[b.dataset.satin]; }); } }
     catch (e) { fiyatAlindi = false; }
   }
   function hakLimitHtml(L, sayfa) {
@@ -3043,7 +3077,8 @@
     if (s.hata) { if (sesli) toast(s.ag ? "Ödeme alındı ama hakkın henüz yazılamadı; uygulama yeniden açılınca eklenecek." : s.hata); return false; }
     try { await SATIN.bitir({ islem: x.islem, belirtec: x.belirtec, urun: x.urun }); } catch (e) {}
     hakKaydet(s.durum); pushSync();
-    if (sesli) { closeSheet(); toast(/^plus/.test(x.urun) ? "Dipbu Plus açıldı. Teşekkürler!" : (((x.urun || "").match(/\d+/) || ["20"])[0] + " jeton eklendi.")); soft(); }
+    if (sesli) { const sonra = JETON_SONRA; JETON_SONRA = null; closeSheet(); toast(/^plus/.test(x.urun) ? "Dipbu Plus açıldı. Teşekkürler!" : (((x.urun || "").match(/\d+/) || ["20"])[0] + " jeton eklendi.")); soft();
+      if (sonra) setTimeout(sonra, 400); }
     return true;
   }
   // Açılışta: ödemesi alınmış ama Dipbu'ya bildirilememiş satın almalar (uygulama kapandı, bağlantı koptu…)
@@ -3070,22 +3105,20 @@
     const r = await hakCagir("POST", "/davet", { kod });
     if (r.hata) { if (!r.ag) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } if (!sessiz) toast(r.hata); return false; }
     try { localStorage.removeItem("ir-davet"); } catch (e) {}
-    hakKaydet(r.durum); toast(kodSonuc(r)); try { const i = document.getElementById("davet-k"); if (i) i.value = ""; } catch (e) {} soft();
+    hakKaydet(r.durum); toast(kodSonuc(r)); try { const i = document.getElementById("davet-k"); if (i) i.value = ""; } catch (e) {} jetonCiz(); soft();
     return true;
   }
   // Profildeki "Hesabım" kartına: kalan haklar, Plus, davet kodu, geri yükleme ve özel alarm
-  function hakSatirlari() {
-    const H = HAK, p = [];
-    if (H && H.manken && H.foto) p.push('<button class="hak-ozet jt-satir" data-jeton><span><b>' + jetonYaz(H) + " jeton</b>" +
-      "<small>" + esc((H.plus ? "Dipbu Plus" + (H.plusBitis ? ", " + new Date(H.plusBitis).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) + " tarihine kadar" : "") + " · " : "") + (jetonYenileme(H) || "1 jeton = 1 Mankende gör")) + "</small></span><em>Jeton al</em></button>");
-    return p.join("");
+  // Profilin en üstünde tek satır: "Jetonlarım: 12" (Plus ise küçük etiket); dokununca jeton ekranı
+  function jetonSatiri() {
+    const H = HAK && HAK.manken ? HAK : null; if (!H && !UYE) return "";
+    return '<section class="section" style="margin-top:14px"><button class="p-card jt-satir" data-jeton>' + I.spark + "<span>Jetonlarım: <b>" + esc(H ? jetonYaz(H) : "…") + "</b>" +
+      (H && H.plus ? ' <i class="jt-plus-et">Plus</i>' : "") + "</span>" + I.chev + "</button></section>";
   }
+  const hakSatirlari = () => "";
   function hakBolum() {
     const H = HAK, satir = [];
-    // Kupon alanı hep durur: influencer kuponu (hesap başına bir, girilmişse yazar) ve tek kullanımlık hediye kodları buradan girilir
-    if (UYE) satir.push('<form class="davet-f" data-davet-form><label for="davet-k">Kupon ya da hediye kodun var mı?' + (H && H.kod ? ' <small>Kuponun: <b>' + esc(H.kod) + "</b></small>" : "") + '</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form>');
-    if (SATIN) satir.push('<button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button>');
-    if (H && H.plus && SATIN) satir.push('<a class="p-row" href="' + (PLATFORM === "android" ? "https://play.google.com/store/account/subscriptions" : "https://apps.apple.com/account/subscriptions") + '" target="_blank" rel="noopener"><span>Aboneliği yönet</span>' + I.chev + "</a>");
+    // Kupon, geri yükleme ve abonelik jeton ekranında; profilde yalnızca Plus'ın özel alarmı
     if (H && H.plus && PUSH) satir.push('<button class="p-row" data-alarm><span>Özel alarm<br><small>' + esc(ALARM.length ? ALARM.map(alarmAd).join(" · ") : "Seçtiğin markada bedenin dip fiyata inince haber") + "</small></span>" + I.chev + "</button>");
     return satir.length ? '<div class="p-card hak-kart" style="padding:0">' + satir.join("") + "</div>" : "";
   }
@@ -3173,7 +3206,7 @@
     if (!pushSt.ok) { try { const r = await PUSH.requestPermissions(); if (!(r && r.receive === "granted")) { toast("Bildirim izni verilmedi; alarm kaydedildi ama bildirim gelmez."); closeSheet(); soft(); return; } await PUSH.getToken(); pushSt.ok = 1; save("ir-push", pushSt); } catch (e) { toast("Bildirim açılamadı."); return; } }
     await pushSync(); closeSheet(); toast("Alarm kuruldu: " + alarmAd(ALARM[ALARM.length - 1])); soft();
   }
-  if (window.DIPBU_TEST) window.DIPBU_TEST.hak = { durum: () => HAK, kaydet: hakKaydet, limitHtml: hakLimitHtml, kalan: hakKalanHtml, davet: davetYakala, olay: hakOlay, aktif: hakAktif, cihaz: () => CIHAZ, alarmKonu, alarmlar: () => ALARM, alarmAc, bekleyenler: satinBekleyenler,
+  if (window.DIPBU_TEST) window.DIPBU_TEST.hak = { jeton: o => jetonPencere(o), durum: () => HAK, kaydet: hakKaydet, limitHtml: hakLimitHtml, kalan: hakKalanHtml, davet: davetYakala, olay: hakOlay, aktif: hakAktif, cihaz: () => CIHAZ, alarmKonu, alarmlar: () => ALARM, alarmAc, bekleyenler: satinBekleyenler,
     foto: async resim => { KOMBIN = { resim, durum: "yukleniyor", t0: Date.now() }; go("#/kombin"); await kombinSor(KOMBIN); return KOMBIN; },
     manken: (kb, hazir) => mankenGoster(kb, hazir), uygulama: n => uygulamaPencere(n), acilis: () => uygAcilis() };   // fotoğraf küçültme (canvas) jsdom'da yok: çözümleme isteği doğrudan
   function kombinKaydet(kb) {
@@ -4001,7 +4034,7 @@
       (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       '<div class="pano-ic">' + kartlar + "</div>" +
       (ekle ? '<div class="ai-ekle"><span>Yakışır</span>' + ekle + "</div>" : "") +
-      (!bekle && !evMi_ && kb.k !== "hediye" && (kb.cins === "kadin" || kb.cins === "erkek") && mankenUrunleri(kb, src).length >= 2 ? '<button class="btn line block pano-manken" data-ksmanken>' + I.spark + 'Mankende gör<span class="jt-1" aria-label="1 jeton">' + I.spark + "1</span></button>" : "") +
+      (!bekle && !evMi_ && kb.k !== "hediye" && (kb.cins === "kadin" || kb.cins === "erkek") && mankenUrunleri(kb, src).length >= 2 ? '<div class="pano-mnk"><button class="btn line pano-manken" data-ksmanken>' + I.spark + 'Mankende gör<span class="jt-1">1 jeton</span></button>' + jetonPill(true) + "</div>" : "") +
       '<div class="pano-dug"><button class="btn line" data-kskaristir>' + I.karistir + 'Karıştır</button><button class="btn line" data-kskaydet>' + I.kaydet + (kb.kid && KOMBINLER.some(k => k.id === kb.kid) ? "Kaydı güncelle" : "Kombini kaydet") + '</button><button class="btn line" data-kspaylas aria-label="Kombini paylaş">' + I.share + "Paylaş</button></div>" +
       '<p class="note">Kilitlediğin parça karıştırınca ve kombini değiştirince kalır. Fiyat ve stok mağazanın ürün listesinden; geçerli olan mağazanın kendi sayfasıdır.</p></section>';
   }
@@ -4057,7 +4090,10 @@
         body: JSON.stringify({ cins: kb.cins, urunler: urunler.map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) }) });
       clearTimeout(t);
       const j = await r.json().catch(() => ({}));
-      if (r.status === 429 && j && j.limit) { M.durum = "limit"; M.limit = j; hakLimitOldu(j); mankenCiz(M); return; }   // haftalık hak doldu
+      if (r.status === 429 && j && j.limit) {   // jeton bitti: hata yerine jeton ekranı; satın alınca görsel kendiliğinden üretilir
+        hakLimitOldu(j); MANKEN_DURUM = null;
+        if (j.uyeOl && !UYE && uyelikAcik()) { uyeOlPencere(); return; }
+        jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => mankenGoster(kb, urunler) }); return; }
       if (!r.ok || !j.resim) throw new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene.");
       if (j.hak) hakKaydet(j.hak);
       if (Array.isArray(j.kullanilan)) M.kullan = urunler.filter(u => j.kullanilan.includes(u.img));
@@ -4242,7 +4278,7 @@
   function scrAI() {
     // Yeni sohbet: üstte yazılı düğme (yalnızca simge çoğu kişi tarafından bulunamıyordu) ve sohbetin sonunda bir kez daha
     const yeni = AI.m.length ? '<button class="ai-yeni" data-aiyeni>' + I.yeni + "<span>Yeni sohbet</span></button>" : "";
-    const head = '<header class="appbar ai-bar"><div class="appbar-in"><h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + yeni + profBtn() + "</div></header>" + aiHakHtml();
+    const head = '<header class="appbar ai-bar"><div class="appbar-in"><h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + yeni + jetonPill() + profBtn() + "</div></header>" + aiHakHtml();
     if ((UYE || HAK) && !/jsdom/i.test(navigator.userAgent || "")) setTimeout(() => hakDurum(), 0);   // haklar dakikada bir tazelenir
     if (!AI.m.length) return { tab: "ai", html: head + '<section class="ai-hero"><h2>Ne arıyorsun?</h2><p>Anlat; gerekirse birkaç şey soralım, ürünleri Dipbu\'daki mağazalardan seçip kombin kuralım.</p>' +
       aiYazar("Ör. sade bir mezuniyet kombini", true) +
@@ -4888,7 +4924,7 @@
   let TASLAK = null;
 
   function scrProfile() {
-    return { tab: "", after: () => { googleDugme(); if (UYE || SATIN || NATIVE) hakDurum().then(() => { const k = load("ir-davet", ""); if (UYE && k && HAK && HAK.davet && !davetUygula.calisti) { davetUygula.calisti = 1; davetUygula(k, true); } }); }, html: appbarBack("Profilim", "#/") + uyeBolum() +
+    return { tab: "", after: () => { googleDugme(); if (UYE || SATIN || NATIVE) hakDurum().then(() => { const k = load("ir-davet", ""); if (UYE && k && HAK && HAK.davet && !davetUygula.calisti) { davetUygula.calisti = 1; davetUygula(k, true); } }); }, html: appbarBack("Profilim", "#/") + jetonSatiri() + uyeBolum() +
       '<section class="section" style="margin-top:18px">' + secHead("Bedenlerim", "Kayıtlı kişiye göre tek dokunuşla süz") +
         '<div class="p-card" style="padding:0">' +
           KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '"><span><b>' + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
@@ -5246,7 +5282,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-jeton],[data-kbmag],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-aidegis],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-aidegis],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -5471,6 +5507,9 @@
     if (d.uyeGiris) { girisBaslat(d.uyeGiris); return; }
     if (d.uyeOl !== undefined) { uyeOlPencere(); return; }
     if (d.jeton !== undefined) { jetonPencere(); return; }
+    if (d.plusSec) { PLUS_SEC = d.plusSec; jetonCiz(); return; }
+    if (d.plusAl !== undefined) { satinAl(PLUS_SEC); return; }
+    if (d.uygAl !== undefined) { closeSheet(); uygulamaPencere(""); return; }
     if (d.uyeCikis !== undefined) { uyeCikis(); return; }
     if (d.uyeEsitle !== undefined) { t.disabled = true; esitle(true).then(ok => { toast(ok ? "Eşitlendi" : "Eşitlenemedi. İnternetini denetleyip yeniden dene."); soft(); }); return; }
     if (d.uyeSil !== undefined) {
