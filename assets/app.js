@@ -2849,6 +2849,7 @@
         '<button class="p-row danger uye-sil" data-uye-sil><span>Hesabımı sil</span></button>' +
         '<p class="note">Hesabı silince hesaptaki favori, kombin ve beden profilleri sunucudan silinir. Bu cihazdakiler durur; onları da silmek için aşağıdaki “Bu cihazdaki tüm bilgilerimi sil”i kullan.</p></section>';
     }
+    if (GIRIS_BEK && GIRIS_BEK.donus) return '<section class="section" style="margin-top:18px">' + secHead("Giriş yapılıyor…", "Hesabın doğrulanıyor, birkaç saniye sürer") + "</section>";   // aynı sekmede dönüş: giriş arkada sürüyor
     return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her pazartesi " + HAFTA_HAK + " ücretsiz jeton") +
       girisDugmeleri() +
       '<p class="note">Şifre yok: Google ya da Apple hesabınla girersin. Adın ve e-posta adresin dışında bir şey almayız; favorilerin, kombinlerin ve beden profillerin hesabına yazılır. Hesabını istediğin zaman buradan silebilirsin.</p>' +
@@ -2861,6 +2862,21 @@
     (y.includes("google") ? '<button class="uye-btn uye-google" data-uye-giris="google">' + googleLogo + "<span>Google ile devam et</span></button>" : "") + "</div>"; };
   /* Tarayıcı penceresinde giriş: rastgele istek → sağlayıcının sayfası → sunucu dönüşü → belge istekle bir kez alınır */
   let GIRIS_BEK = null;
+  /* Girişi başlatan eylem (çıkışlıyken panoda "Mankende gör" → üye ol ekranı): girişten sonra kaldığı yerden sürer.
+     Aynı sekmede giriş sayfadan çıkıp döndüğü için oturum deposunda da tutulur. Uygulamada (NATIVE) giriş akışı değişmez. */
+  let GIRIS_IS = null;
+  function mankenSurdur(n) {
+    n = n || 0;
+    if (!AI.kb) return;
+    if (!/^#\/ai(\?|$)/.test(routeNow())) { go("#/ai"); setTimeout(() => mankenSurdur(n + 1), 300); return; }
+    const p = document.querySelector(".pano");
+    if (p && mankenUrunleri(AI.kb, kbKaynak()).length >= 2) {   // pano çizildi ve ürünleri indi: panoya kaydırılır, görsel istenir
+      const ust = (document.querySelector(".appbar") || {}).offsetHeight || 0;
+      window.scrollTo(0, Math.max(0, p.getBoundingClientRect().top + window.scrollY - ust - 8));
+      mankenGoster(AI.kb); return;
+    }
+    if (n < 50) setTimeout(() => mankenSurdur(n + 1), 300);
+  }
   const istekUret = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, b => "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"[b & 63]).join(""); };
   function girisAdresi(sg, istek, kaynak) {
     const donus = UYE_API + "/uye/donus/" + sg, st = istek + "." + kaynak;
@@ -2877,15 +2893,16 @@
     } else {
       /* Telefonda (iPhone Safari, Android tarayıcı) giriş aynı sekmede yapılır: ayrı sekmede Apple girişi "Giriş tamam" deyip
          siteye dönmüyordu (arka plandaki sekme yeniden yüklenince bekleyen giriş kayboluyor). Dönüşte kaldığı sayfaya geri gelinir. */
+      const is = document.querySelector("#sheet .uyeol-s") ? GIRIS_IS : null;   // giriş, eylemin açtığı üye ol ekranından başladıysa
       const w = TELEFON ? null : window.open(girisAdresi(sg, istek, "w"), "dipbu-giris", "width=500,height=680");
-      if (!w) { try { sessionStorage.setItem("ir-giris", istek); sessionStorage.setItem("ir-giris-yol", routeNow()); } catch (e) {} location.href = girisAdresi(sg, istek, "y"); return; }
-      GIRIS_BEK = { istek, t: Date.now(), w };
+      if (!w) { try { sessionStorage.setItem("ir-giris", istek); sessionStorage.setItem("ir-giris-yol", routeNow()); if (is) sessionStorage.setItem("ir-giris-is", is); else sessionStorage.removeItem("ir-giris-is"); } catch (e) {} location.href = girisAdresi(sg, istek, "y"); return; }
+      GIRIS_BEK = { istek, t: Date.now(), w, is };
     }
     clearInterval(girisPencere.t); girisPencere.t = setInterval(() => { if (!GIRIS_BEK) clearInterval(girisPencere.t); else girisSor(); }, 2000);
   }
   async function girisSor() {
     const B = GIRIS_BEK; if (!B || B.sor) return;
-    if (Date.now() - B.t > 10 * 60e3) { GIRIS_BEK = null; return; }
+    if (Date.now() - B.t > 10 * 60e3) { GIRIS_BEK = null; if (B.donus) soft(); return; }
     B.sor = 1; let r = null;
     try { const x = await fetch(UYE_API + "/uye/donus/sonuc?istek=" + encodeURIComponent(B.istek)); r = await x.json(); } catch (e) {}
     B.sor = 0; if (GIRIS_BEK !== B || !r || !r.token) return;
@@ -2894,6 +2911,8 @@
     if (NATIVE && NP.Browser && NP.Browser.close) NP.Browser.close().catch(() => {});
     await uyeGiris(r.saglayici, r.token, r.ad || "");
     if (B.don && B.don !== routeNow() && /^#\//.test(B.don)) go(B.don);   // aynı sekmede girişten sonra kaldığı sayfa
+    if (B.donus && !UYE) soft();   // giriş olmadı: "Giriş yapılıyor…" yerine yine giriş düğmeleri
+    if (UYE && B.is === "ai" && !NATIVE) mankenSurdur();
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && GIRIS_BEK) girisSor(); });
   window.addEventListener("message", e => { if (e.origin === UYE_API && e.data === "dipbu-giris") girisSor(); });
@@ -2902,7 +2921,15 @@
   (() => { let g = ""; try { g = new URLSearchParams(location.search).get("giris") || ""; } catch (e) {}
     let k = ""; try { k = sessionStorage.getItem("ir-giris") || ""; sessionStorage.removeItem("ir-giris"); } catch (e) {}
     let don = ""; try { don = sessionStorage.getItem("ir-giris-yol") || ""; sessionStorage.removeItem("ir-giris-yol"); } catch (e) {}
-    if (!NATIVE && g && g === k) { GIRIS_BEK = { istek: g, t: Date.now(), don }; try { history.replaceState(null, "", location.pathname); } catch (e) {} setTimeout(girisSor, 300); } })();
+    let is = ""; try { is = sessionStorage.getItem("ir-giris-is") || ""; sessionStorage.removeItem("ir-giris-is"); } catch (e) {}
+    if (!NATIVE && g && g === k) {
+      /* Girişin başladığı sayfa hemen açılır (adres çubuğu da), giriş arkada sürer; profilde başladıysa profil "Giriş yapılıyor…" gösterir.
+         İstek alınamazsa 2 sn'de bir yeniden sorulur (girisPencere'deki gibi, en çok 10 dk). */
+      GIRIS_BEK = { istek: g, t: Date.now(), don, is, donus: 1 };
+      try { history.replaceState(null, "", /^#\//.test(don) && PATHS ? urlOf(don) : location.pathname); } catch (e) {}
+      setTimeout(girisSor, 300);
+      clearInterval(girisPencere.t); girisPencere.t = setInterval(() => { if (!GIRIS_BEK) clearInterval(girisPencere.t); else girisSor(); }, 2000);
+    } })();
   // Düğme: iPhone'da Apple uygulamanın kendisinde, diğer her yerde tarayıcı penceresinde
   function girisBaslat(sg) {
     if (sg === "apple" && IOS && NP.DipbuGiris) { appleGiris(); return; }
@@ -2911,7 +2938,8 @@
   /* Üye ol ekranı: ücretsiz haftalık Mankende gör hakkı yalnızca üyeye (uygulamada ve sitede). Üye olmayan ürünlere,
      favorilere ve fotoğraftan kombine (ücretsiz) bakar; Mankende gör'e basınca bu ekran açılır (Plus'ı ya da jetonu olan doğrudan kullanır). */
   const uyeOlGerek = () => !UYE && uyelikAcik() && !(HAK && (HAK.plus || HAK.jeton > 0 || HAK.hediye > 0));
-  function uyeOlPencere() {
+  function uyeOlPencere(is) {
+    GIRIS_IS = is || null;
     openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">Üye ol, ücretsiz jetonunu al</h2>' +
       "<p>Her pazartesi " + HAFTA_HAK + " ücretsiz jeton (1 jeton = 1 Mankende gör). Fotoğraftan kombin herkese ücretsiz.</p>" + girisDugmeleri() +
       '<p class="note">Şifre yok: Google ya da Apple hesabınla girersin. Ürünlere ve favorilere üye olmadan da bakabilirsin.</p>' +
@@ -4255,7 +4283,7 @@
   async function mankenGoster(kb, hazir) {
     // Bu ürünlerle üretilmiş görsel kombinde saklıysa sunucuya sorulmadan açılır (jeton düşmez, üyelik gerekmez)
     const kayitli = !hazir && kb === AI.kb && mnkHazir(kb, mankenUrunleri(kb, kbKaynak())) ? kb.mnk : null;
-    if (!kayitli && uyeOlGerek()) { uyeOlPencere(); return; }        // ücretsiz hak üyeye (uygulamada ve sitede)
+    if (!kayitli && uyeOlGerek()) { uyeOlPencere(kb === AI.kb ? "ai" : null); return; }        // ücretsiz hak üyeye (uygulamada ve sitede); girişten sonra sürer
     if (MANKEN_DURUM && MANKEN_DURUM.durum === "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) return;   // çift dokunuş
     const urunler = hazir || mankenUrunleri(kb, kbKaynak());
     if (urunler.length < 2) { toast("Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
@@ -4272,7 +4300,7 @@
         j = await r.json().catch(() => ({}));
         if (r.status === 429 && j && j.limit) {   // jeton bitti: hata yerine jeton ekranı; satın alınca görsel kendiliğinden üretilir
           hakLimitOldu(j); MANKEN_DURUM = null;
-          if (j.uyeOl && !UYE && uyelikAcik()) { uyeOlPencere(); return; }
+          if (j.uyeOl && !UYE && uyelikAcik()) { uyeOlPencere(kb === AI.kb ? "ai" : null); return; }
           jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => mankenGoster(kb, urunler) }); return; }
         if (!r.ok || !j.resim) throw new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene.");
         if (j.hak) hakKaydet(j.hak);
