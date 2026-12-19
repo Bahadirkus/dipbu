@@ -1389,6 +1389,23 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       bak("site: uygulama penceresi JS hatası yok", t3.hatalar.length === 0, t3.hatalar.join(" · "));
       t3.w.close();
     } })();
+    // Telefonda sitede (iPhone Safari) giriş aynı sekmede: Apple sayfasına gidilir, dönüşte giriş tamamlanır ve kaldığı sayfaya dönülür
+    await (async () => { {
+      const IPH = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+      const hazir = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.fetch = sahteFetch(w); Object.defineProperty(w.navigator, "userAgent", { configurable: true, get: () => IPH });
+        let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: { google: "web-istemci.apps.googleusercontent.com", apple: "app.dipbu.web" } }); } }); };
+      const t = await ac("/ai", w => { hazir(w); w.open = () => { throw new Error("telefonda açılır pencere kullanılmamalı"); }; });
+      await bekle(400);
+      t.w.DIPBU_TEST.uyeGir("apple"); await bekle(300);
+      const ist = t.w.sessionStorage.getItem("ir-giris") || "", yol = t.w.sessionStorage.getItem("ir-giris-yol") || "";
+      bak("telefon sitesi: Apple girişi aynı sekmede (açılır pencere yok), istek ve dönüş sayfası saklandı", /^[A-Za-z0-9_-]{32}$/.test(ist) && yol === "#/ai" && t.hatalar.length === 0, ist + " · " + yol + " · " + t.hatalar.join(" · "));
+      t.w.close();
+      const t2 = await ac("/profil?giris=" + ist, w => { hazir(w); w.sessionStorage.setItem("ir-giris", ist); w.sessionStorage.setItem("ir-giris-yol", "#/ai"); });
+      await bekle(1500);
+      const gi = istek.filter(i => i.yol === "/uye/giris").slice(-1)[0];
+      bak("telefon sitesi: dönüşte giriş tamamlandı ve kaldığı sayfaya (Dipbu AI) dönüldü", !!gi && JSON.parse(t2.w.localStorage.getItem("ir-uye") || "{}").oturum === "oturum.y" && /\/ai$/.test(t2.w.location.pathname), t2.w.location.pathname + " " + (gi ? "giriş var" : "giriş yok"));
+      t2.w.close();
+    } })();
     // Profil: girişliyken davet kodu (yeni hesapta) ve kalan haklar
     await (async () => { {
       const t = await ac("/profil", w => {

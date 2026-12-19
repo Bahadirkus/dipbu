@@ -2853,8 +2853,10 @@
       GIRIS_BEK = { istek, t: Date.now() };
       try { await NP.Browser.open({ url: girisAdresi(sg, istek, "a") }); } catch (e) { GIRIS_BEK = null; toast("Giriş sayfası açılamadı."); return; }
     } else {
-      const w = window.open(girisAdresi(sg, istek, "w"), "dipbu-giris", "width=500,height=680");
-      if (!w) { try { sessionStorage.setItem("ir-giris", istek); } catch (e) {} location.href = girisAdresi(sg, istek, "y"); return; }
+      /* Telefonda (iPhone Safari, Android tarayıcı) giriş aynı sekmede yapılır: ayrı sekmede Apple girişi "Giriş tamam" deyip
+         siteye dönmüyordu (arka plandaki sekme yeniden yüklenince bekleyen giriş kayboluyor). Dönüşte kaldığı sayfaya geri gelinir. */
+      const w = TELEFON ? null : window.open(girisAdresi(sg, istek, "w"), "dipbu-giris", "width=500,height=680");
+      if (!w) { try { sessionStorage.setItem("ir-giris", istek); sessionStorage.setItem("ir-giris-yol", routeNow()); } catch (e) {} location.href = girisAdresi(sg, istek, "y"); return; }
       GIRIS_BEK = { istek, t: Date.now(), w };
     }
     clearInterval(girisPencere.t); girisPencere.t = setInterval(() => { if (!GIRIS_BEK) clearInterval(girisPencere.t); else girisSor(); }, 2000);
@@ -2869,6 +2871,7 @@
     try { if (B.w) B.w.close(); } catch (e) {}
     if (NATIVE && NP.Browser && NP.Browser.close) NP.Browser.close().catch(() => {});
     await uyeGiris(r.saglayici, r.token, r.ad || "");
+    if (B.don && B.don !== routeNow() && /^#\//.test(B.don)) go(B.don);   // aynı sekmede girişten sonra kaldığı sayfa
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && GIRIS_BEK) girisSor(); });
   window.addEventListener("message", e => { if (e.origin === UYE_API && e.data === "dipbu-giris") girisSor(); });
@@ -2876,7 +2879,8 @@
   // Sitede açılır pencere engellenince aynı sekmede gidip gelinir: dönüş dipbu.app/profil?giris=<istek>
   (() => { let g = ""; try { g = new URLSearchParams(location.search).get("giris") || ""; } catch (e) {}
     let k = ""; try { k = sessionStorage.getItem("ir-giris") || ""; sessionStorage.removeItem("ir-giris"); } catch (e) {}
-    if (!NATIVE && g && g === k) { GIRIS_BEK = { istek: g, t: Date.now() }; try { history.replaceState(null, "", location.pathname); } catch (e) {} setTimeout(girisSor, 300); } })();
+    let don = ""; try { don = sessionStorage.getItem("ir-giris-yol") || ""; sessionStorage.removeItem("ir-giris-yol"); } catch (e) {}
+    if (!NATIVE && g && g === k) { GIRIS_BEK = { istek: g, t: Date.now(), don }; try { history.replaceState(null, "", location.pathname); } catch (e) {} setTimeout(girisSor, 300); } })();
   // Düğme: iPhone'da Apple uygulamanın kendisinde, diğer her yerde tarayıcı penceresinde
   function girisBaslat(sg) {
     if (sg === "apple" && IOS && NP.DipbuGiris) { appleGiris(); return; }
@@ -2916,6 +2920,7 @@
   if (UYE && UYE.oturum) setTimeout(() => esitle(true), 1500);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && UYE && Date.now() - (UYE.at || 0) > 60e3) esitle(true); });
   esKanca = k => { if (UYE && ES_ANAHTAR[k] && !esUyguluyor) esitleZamanla(); };
+  if (window.DIPBU_TEST) window.DIPBU_TEST.uyeGir = sg => girisBaslat(sg);
   if (window.DIPBU_TEST) window.DIPBU_TEST.uye = { giris: uyeGiris, esitle, birlestir, durum: () => UYE };
   /* ===== Haklar: Mankende gör ve fotoğraf hakları, Dipbu Plus, jeton, davet kodu ve ölçüm (sunucu: api/hak.js) =====
      Uygulama ücretsiz; yalnızca görsel başına yapay zekâ maliyeti çıkaran Mankende gör sayılır (üyeye haftada 3). Fotoğraf
