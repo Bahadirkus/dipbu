@@ -1172,13 +1172,19 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     // Çıkış: oturum gider, favoriler bu cihazda kalır
     const cik = u.d.querySelector("[data-uye-cikis]"); if (cik) { cik.dispatchEvent(new u.w.MouseEvent("click", { bubbles: true })); await bekle(300); }
     bak("üyelik: çıkış yapılınca oturum silinir, favoriler bu cihazda kalır", !u.w.localStorage.getItem("ir-uye") && JSON.parse(u.w.localStorage.getItem("ir-like") || "[]").length >= 3 && !!u.d.querySelector("[data-uye-giris]"));
-    // Hesap silme: iki dokunuşla, sunucuya silme isteği gider
+    // Hesap silme: satıra dokununca alt pencere açılır (hesaptaki sayılar yazar, istek gitmez); hemen gelen ikinci dokunuş
+    // (çift dokunuş) silmez; "Vazgeç" kapatır; onaylayınca sunucuya silme isteği gider
     await u.w.DIPBU_TEST.uye.giris("apple", "sahte-belge", "Ali"); await bekle(400);
-    const sil = () => u.d.querySelector("[data-uye-sil]");
-    if (sil()) { sil().dispatchEvent(new u.w.MouseEvent("click", { bubbles: true })); await bekle(200); }
+    const sil = () => u.d.querySelector("[data-uye-sil]"), onay = () => u.d.querySelector("#sheet [data-uye-sil-onay]"), tikU = async (el, ms) => { if (el) { el.dispatchEvent(new u.w.MouseEvent("click", { bubbles: true })); await bekle(ms); } };
+    await tikU(sil(), 60);
+    const pencere = (u.d.querySelector("#sheet .uyesil-say") || {}).textContent || "";
+    await tikU(onay(), 100);   // çift dokunuş: pencere yeni açıldı
     const silindiMi1 = istek.some(i => i[1] === "/uye/sil");
-    if (sil()) { sil().dispatchEvent(new u.w.MouseEvent("click", { bubbles: true })); await bekle(400); }
-    bak("üyelik: hesabımı sil iki dokunuşla, sonra oturum yok", !silindiMi1 && istek.some(i => i[1] === "/uye/sil") && !u.w.localStorage.getItem("ir-uye"));
+    await tikU(u.d.querySelector("#sheet [data-close-sheet].btn"), 300);
+    const vazgec = !u.d.querySelector("#sheet .uyesil-s") && !istek.some(i => i[1] === "/uye/sil") && !!u.w.localStorage.getItem("ir-uye");
+    await tikU(sil(), 800); await tikU(onay(), 500);
+    bak("üyelik: hesabımı sil alt pencereyle; sayılar yazar, çift dokunuş ve Vazgeç silmez, onaylayınca silinir, sonra oturum yok",
+      /\d+ favori/.test(pencere) && /\d+ kombin/.test(pencere) && /\d+ beden profili/.test(pencere) && !silindiMi1 && vazgec && istek.filter(i => i[1] === "/uye/sil").length === 1 && !u.w.localStorage.getItem("ir-uye"), pencere);
     bak("üyelik: JS hatası yok", u.hatalar.length === 0, u.hatalar.join(" · "));
     u.w.close();
   } })();
