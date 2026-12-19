@@ -781,7 +781,9 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // Dipbu AI'a ulaşılamazsa (günlük sınır): kombin kendi kurallarımızla, ürün araması kendi motorumuzla; boş ekran yok
   const onceH = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u) => /asistan/.test(String(u)) ? { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu. Yarın yeniden dene; bu arada aramayı kullanabilirsin." }) } : { ok: false, json: async () => ({}) }; };
   const y = await ac("/ai", onceH);
-  const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 150); return true; };
+  const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 150);
+    if (sec === "[data-aiyeni]") { const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(150); } }   // kaydedilmemiş kombin: "Kaydetmeden devam et"
+    return true; };
   await tikY('[data-aigonder="Sade bir mezuniyet kombini"]', 200); await tikY('[data-aicev^="cins|erkek"]', 200); await tikY('[data-aicev^="butce|0"]', 300); await tikY('[data-aicev^="stil|takim"]', 900); await y.durul();
   const yks = y.d.querySelectorAll(".pano .ks");
   const yN = yks.length;
@@ -810,7 +812,9 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const once = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u) => /asistan/.test(String(u))
       ? (mod ? { ok: true, json: async () => JSON.parse(JSON.stringify(mod)) } : { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) }) : { ok: false, json: async () => ({}) }; };
     const y = await ac("/ai", once);
-    const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); return true; };
+    const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200);
+      if (sec === "[data-aiyeni]") { const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(150); } }   // kaydedilmemiş kombin: "Kaydetmeden devam et"
+      return true; };
     const dene = async (q, cins, ortam, plan) => {
       mod = plan || null; y.w.DIPBU_TEST.modelZorla = !!plan;   // hatalı model planı denemesinde istek modele gitsin (kendi kurallarımız anlasa da)
       await tikY("[data-aiyeni]", 100);
@@ -875,6 +879,11 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const ta = y.d.getElementById("aiq"); ta.value = "ceketi kahverengi yap"; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(700); await y.durul();
     const kb2 = y.w.DIPBU_TEST.ai.durum().kb, p2 = y.w.DIPBU_TEST.ai.pano();
     bak("AI senaryo: değişiklikte ortam korunur, kot ceket/tişört/sneaker resmi kombine girmez", kb2 && kb2.ortam === "resmi" && p2.every(p => p.n && ["resmi", "sik"].includes(p.ts[1])), p2.map(p => "[" + p.pc.arama + "] " + p.ad.slice(0, 30) + " " + (p.ts || []).join("/")).join(" | "));
+    // Kaydedilmemiş kombin varken "Yeni sohbet" alt pencereyle sorar; "Kaydetmeden devam et" sohbeti temizler (kayıt yok)
+    { const dug = y.d.querySelector("[data-aiyeni]"); if (dug) { dug.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(200); }
+      const ds = [...y.d.querySelectorAll("#sheet [data-aidegis]")].map(b => b.textContent.trim()), kay0 = JSON.parse(y.w.localStorage.getItem("ir-kombinler") || "[]").length;
+      const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(200); }
+      bak("AI: kaydedilmemiş kombinde Yeni sohbet önce sorar, Kaydetmeden devam et sohbeti temizler", ds.join("|") === "Kombini kaydet ve yeni sohbet|Kaydetmeden devam et" && !y.d.querySelector("#sheet") && !y.w.DIPBU_TEST.ai.durum().kb && JSON.parse(y.w.localStorage.getItem("ir-kombinler") || "[]").length === kay0, ds.join(" | ")); }
     // Çocuk için sorulur: kız mı erkek mi
     mod = null; y.w.DIPBU_TEST.modelZorla = false; await tikY("[data-aiyeni]", 100);
     const ta3 = y.d.getElementById("aiq"); ta3.value = "çocuğum için bayramlık kombin"; ta3.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300);
@@ -888,7 +897,9 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const PLANM = { niyet: "kombin", cinsiyet: "kadin", butce: 0, baslik: "Sürpriz kombin", parcalar: [{ kategori: "elbise", renk: "siyah", arama: "siyah midi elbise", ana: true }, { kategori: "ayakkabi", renk: "siyah", arama: "siyah babet", ana: true }], arama: "", cevap: "Bir kombin hazırladım.", oneriler: [] };
     const onceY = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u, o) => { if (/asistan/.test(String(u))) { istek.push(JSON.parse(o.body).metin); return { ok: true, json: async () => JSON.parse(JSON.stringify(PLANM)) }; } return { ok: false, json: async () => ({}) }; }; };
     const y = await ac("/ai", onceY);
-    const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); return true; };
+    const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200);
+      if (sec === "[data-aiyeni]") { const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(150); } }   // kaydedilmemiş kombin: "Kaydetmeden devam et"
+      return true; };
     const yaz = async (q, ms) => { const ta = y.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(ms || 500); await y.durul(); };
     const kb = () => y.w.DIPBU_TEST.ai.durum().kb, son = () => { const m = y.w.DIPBU_TEST.ai.durum().m; return (m[m.length - 1] || {}).t || ""; };
     const kat = () => kb().slotlar.map(s => s.pc.kategori + ":" + s.pc.arama).join(", ");
@@ -1051,7 +1062,9 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   await (async () => { if (katVar) {
     const onceE = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u) => /asistan/.test(String(u)) ? { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) } : { ok: false, json: async () => ({}) }; };
     const y = await ac("/ai", onceE);
-    const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); return true; };
+    const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200);
+      if (sec === "[data-aiyeni]") { const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(150); } }   // kaydedilmemiş kombin: "Kaydetmeden devam et"
+      return true; };
     const yaz = async (q, ms) => { const ta = y.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(ms || 500); await y.durul(); };
     const YANLIS_KAT = /\b(sort|etek|elbise|pantolon|tisort|takimi?|tulum|body)\b/;
     // Kız çocuk düğün: önerilen bütün parçaları ekle; her parçanın adayları çocuk ürünü, kategorisi doğru, set değil
