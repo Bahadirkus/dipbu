@@ -77,7 +77,9 @@ const T2 = [
   ["seçili markalar: Mizalle tesettür kategorisinde (Mizalle yazımıyla), Lumberjack ayakkabıda, butik marka alınmıyor", (() => { const m = bul(KN, "modanisa|tesettur", /Tesettür Elbise/), l = bul(KN, "modanisa|ayakkabi", /Ayakkabı/);
     return !!m && m[7] === "Mizalle" && !!l && l[7] === "Lumberjack" && !Object.values(KN).some(o => o.r.some(a => /Butik/.test(a[0]))); })()],
   ["seçili markalar ve ürün tipi: Fitmoda'da Puma tişört var, matara (tip dışı) ve MuscleCloth (marka dışı) yok", !!bul(KF, "fitmoda|tisort", /Puma|Essentials/) && !Object.values(KF).some(o => o.r.some(a => /Matara|MuscleCloth|Tech Kısa/.test(a[0] + " " + a[7])))],
-  ["ürün adresi ortaklık bağlantısından çıkarılıyor", /^https:\/\/www\.koton\.com\/urun-1$/.test(((K["koton|tisort"] || {}).ub || "") + satir("koton|tisort")[3])]
+  ["ürün adresi ortaklık bağlantısından çıkarılıyor", /^https:\/\/www\.koton\.com\/urun-1$/.test(((K["koton|tisort"] || {}).ub || "") + satir("koton|tisort")[3])],
+  ["ad: Türkçe harf dönüşümünün bozduğu Latin sözcük düzelir (W Nıke Swoosh Wınd → W Nike Swoosh Wind), Türkçe sözcük ve ek (Kadın, 6-Lı) değişmez",
+    !!bul(KF, "fitmoda|sweat", /^W Nike Swoosh Wind Kadın Sweatshirt Siyah$/) && !!bul(KM, "madamecoco|evsofra", /^Travis 6-Lı Çay Tabağı$/)]
 ];
 let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
 if (!process.env.TUT) fs.rmSync(T, { recursive: true, force: true }); else console.log(T);

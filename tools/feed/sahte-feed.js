@@ -24,7 +24,10 @@ global.fetch = async (url) => {
       urun(135, magaza, "Body Lotion 350 Ml - Exotic Passion Vücut Losyonu", "", "", 400, 400, true, "", { marka: "Pierre Cardin", tip: "Kozmetik &gt; Vücut Bakımı" }),
     fitmoda: () => urun(141, magaza, "Puma Essentials Erkek Kısa Kollu T-Shirt Siyah", "", "", 999, 999, true, "", { marka: "Puma", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" }) +
       urun(142, magaza, "Nike Refuel Bottle Grip 700 ml Matara Mavi", "", "", 999, 999, true, "", { marka: "Nike", tip: "Spor Aksesuar &gt; Shaker &amp; Su Matarası" }) +
-      urun(143, magaza, "MuscleCloth Tech Kısa Kollu T-Shirt Siyah", "", "", 799, 799, true, "", { marka: "MuscleCloth", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" })
+      urun(143, magaza, "MuscleCloth Tech Kısa Kollu T-Shirt Siyah", "", "", 799, 799, true, "", { marka: "MuscleCloth", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" }) +
+      // Feed'de Türkçe kuralla büyük-küçük harfe çevrilmiş ad ("W NIKE SWOOSH WIND" → "W Nıke Swoosh Wınd"): tools/ad.js düzeltir
+      urun(144, magaza, "W Nıke Swoosh Wınd Kadın Sweatshirt Siyah", "", "", 1200, 900, true, "", { marka: "Nike", tip: "Kadın Spor Giyim &gt; Sweatshirt" }) +
+      urun(145, magaza, "Nike Club Erkek Sweatshirt Gri", "", "", 1100, 800, true, "", { marka: "Nike", tip: "Erkek Spor Giyim &gt; Sweatshirt" })
   };
   if (EV[magaza]) return new Response(x + EV[magaza]() + "</channel></rss>", { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
   x += urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "S", 500, 250, true) + urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "M", 500, 250, true);

@@ -90,6 +90,8 @@ const sentence = v => { const x = String(v).replace(/\s+/g, " ").trim().toLocale
 const COLLECT = Object.assign({}, W.PRODUCT_COLLECT || {});
 // Marka adı tek biçim (tools/marka.js): katalogla aynı ad (build-catalog aynı ham klasörden aynı seçimi yapar)
 const MARKA = require("./marka").markaAdi(require("./marka").hamSayac(RAW), BRANDS).ad;
+// Ürün adında Türkçe harf dönüşümünün bozduğu Latin sözcükler ("Nıke Aır" → "Nike Air"; tools/ad.js)
+const AD = require("./ad").adDuzeltici(require("./ad").hamAdlar(RAW));
 const stats = [], ats = [], MDSAY = {}, KATS = new Set();   // KATS: ürün listesi (katalog) olan mağazalar   // MDSAY: mağaza → model → katalogdaki renk sayısı (kartta "4 renk")
 /* Listeye ürün vermeyen mağazanın (koton, saatsaat gibi) feed'i de okunmuştur: "son kontrol" tarihi onlar için de
    güncellenir, yoksa mağaza sayfasında saatler önceki bir saat yazıyor. Katalog dosyası her okunan mağaza için yazılır. */
@@ -124,7 +126,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
     const u = /^https?:/.test(r.u) ? r.u : d.origin + r.u; if (urls.has(u)) { drop.tekrar++; return; } urls.add(u);
     const th = THUMB[s] !== undefined ? THUMB[s] : d.thumb;
     const img = thumbed(r.img || "", d.type, th);
-    const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? MARKA(r.br) : "") || BRANDS[s].name, n: String(r.n).replace(/\s+/g, " ").trim(), now, old, p: r.p, g, seen, u };
+    const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? MARKA(r.br) : "") || BRANDS[s].name, n: AD(String(r.n).replace(/\s+/g, " ").trim()), now, old, p: r.p, g, seen, u };
     if (img && IMG_OK[s]) e.img = img;   // görsel izni olmayan mağazanın fotoğraf adresi yazılmaz (data/campaigns.js · IMG_OK)
     // aff: ürünün ortaklık (affiliate) bağlantısı; yalnızca feed'den gelir
     if (/^https:\/\/[^\s<>"]+$/.test(r.aff || "")) e.aff = r.aff;

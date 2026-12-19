@@ -46,6 +46,8 @@ const { descOf, fabOf, kumasAyikla } = require("./aciklama");
 const kGorsel = {};
 // Marka adı tek biçim (tools/marka.js): "PUMA" / "Puma" gibi yazımlar bütün mağazalarda aynı ada çevrilir
 const MARKA = require("./marka").markaAdi(require("./marka").hamSayac(RAW), BRANDS).ad;
+// Ürün adında Türkçe harf dönüşümünün bozduğu Latin sözcükler ("Nıke Aır" → "Nike Air"; tools/ad.js)
+const AD = require("./ad").adDuzeltici(require("./ad").hamAdlar(RAW));
 
 fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
   const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")), s = d.store;
@@ -56,7 +58,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
     // Katalogda cinsiyeti anlaşılmayan ürün de kalır (ör. saat): hiçbir şey uydurulmaz, cinsiyet alanı boş geçilir
     const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s) || [];
     (kat[r.p] = kat[r.p] || []).push({
-      n: String(r.n).replace(/\s+/g, " ").trim(), now: r.now, old: r.old > r.now ? r.old : 0,
+      n: AD(String(r.n).replace(/\s+/g, " ").trim()), now: r.now, old: r.old > r.now ? r.old : 0,
       u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join(""),
       sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? MARKA(r.br) : "", rk: r.rk || "", md: r.md || "",
       ims: r.md && IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 7) : [],   // renk dosyası için: o rengin diğer fotoğrafları
