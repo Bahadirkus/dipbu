@@ -29,12 +29,15 @@ import { oturumOku } from "./uye.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
+export const JETON_PAKET = [{ urun: "jeton_20", fiyat: "49 TL", adet: 20 }, { urun: "jeton_40", fiyat: "89 TL", adet: 40 }, { urun: "jeton_60", fiyat: "119 TL", adet: 60 }];
 export const DAVET_HEDIYE = 0;   // kupon (influencer kodu) yalnızca hesabı koda bağlar; hediye hak yok (19 Aralık 2026). env.DAVET_HEDIYE ile değişir
 export const INCELEME_GUN = 30, INCELEME_EN_COK = 200;   // App Store / Google Play inceleme ekibi için Plus açan kod
 export const URUN = {
   plus_aylik: { tur: "plus", fiyat: 99, ad: "Dipbu Plus aylık", plan: "aylik" },
   plus_yillik: { tur: "plus", fiyat: 699, ad: "Dipbu Plus yıllık", plan: "yillik" },
-  jeton_20: { tur: "jeton", adet: 20, fiyat: 49, ad: "20 Mankende gör" }
+  jeton_20: { tur: "jeton", adet: 20, fiyat: 49, ad: "20 jeton" },
+  jeton_40: { tur: "jeton", adet: 40, fiyat: 89, ad: "40 jeton" },
+  jeton_60: { tur: "jeton", adet: 60, fiyat: 119, ad: "60 jeton" }
 };
 const OLAY_ISTEMCI = new Set(["aktif", "magaza_git", "odeme_ekrani", "davet_tik", "uyg_pencere", "uyg_indir"]);
 const GUN = 864e5;
@@ -284,11 +287,12 @@ export function limitCevabi(tur, d) {
   const x = d.tur[tur], ad = tur === "manken" ? "Mankende gör" : "fotoğraf";
   if (x.ucretsiz) return { limit: true, tur, hata: "Bugün çok fotoğraf denendi. Yarın yeniden dene.", uyeOl: false, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme, teklif: null };
   const uyeOl = !d.plus && !d.uye && x.sinir < KOTA[tur].hafta;   // girişsiz: üye olunca haftalık hak
-  const ne = uyeOl ? "Üye ol, her hafta " + KOTA.manken.hafta + " Mankende gör hakkı hediye."
-    : d.plus ? "Bu ayki " + x.sinir + " " + ad + " hakkın doldu. " + ayBasi(x.yenilenme + 6 * 3600e3) + "'de yenilenir."
-    : "Bu haftaki " + x.sinir + " " + ad + " hakkın doldu. Pazartesi yenilenir.";
+  // Arayüzde Mankende gör'ün birimi jeton (1 jeton = 1 görsel): üyeye haftada 3, Plus'a ayda 100, ek paketler satın alınır
+  const ne = uyeOl ? "Üye ol, her hafta " + KOTA.manken.hafta + " jeton hediye."
+    : d.plus ? "Bu ayki " + x.sinir + " jetonun bitti. " + ayBasi(x.yenilenme + 6 * 3600e3) + "'de yenilenir."
+    : "Jetonun bitti. Pazartesi " + x.sinir + " jeton yenilenir.";
   return { limit: true, tur, hata: ne, uyeOl, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme,
-    teklif: d.odeme ? { plus: d.plus ? null : [{ urun: "plus_aylik", fiyat: "99 TL / ay" }, { urun: "plus_yillik", fiyat: "699 TL / yıl" }], jeton: tur === "manken" ? { urun: "jeton_20", fiyat: "49 TL", adet: 20 } : null } : null };
+    teklif: d.odeme ? { plus: d.plus ? null : [{ urun: "plus_aylik", fiyat: "99 TL / ay" }, { urun: "plus_yillik", fiyat: "699 TL / yıl" }], jeton: tur === "manken" ? JETON_PAKET : null } : null };
 }
 // İstemciye giden kısa durum (kalan haklar)
 export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye,

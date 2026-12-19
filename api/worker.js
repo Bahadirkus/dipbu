@@ -38,7 +38,10 @@ const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve
   "Şapka, atkı, kemer, gözlük, kravat gibi aksesuarı yalnızca belirgin ve büyükse yaz. Takı, saat, küpe, kolye, yüzük ve saç tokası yazma. Arka plandaki eşyaları yazma. En çok 5 parça.\n" +
   "Rengi gördüğün gibi yaz (krem, haki → bej; taba, camel → kahve); deseni yalnızca açıkça görünüyorsa yaz.\n" +
   "Her parça için önce a, sonra k ve r:\n" +
-  "- a: parçanın 2-5 kelimelik Türkçe tarifi, Türkçe harflerle (ş, ğ, ı, ö, ü, ç): ton + renk + desen/malzeme + parça adı (ör. \"açık gri ekose takım elbise\", \"siyah deri evrak çantası\", \"yeşil triko\", \"bej trençkot\")\n" +
+  "- a: parçanın 3-7 kelimelik Türkçe tarifi, Türkçe harflerle (ş, ğ, ı, ö, ü, ç): ton + renk + desen/malzeme + ayırt edici ayrıntı + parça adı. " +
+  "Ayrıntı görünüyorsa mutlaka yaz: kapüşonlu, fermuarlı, düğmeli, kruvaze, balıkçı yaka, v yaka, kroşe, örgü, fitilli, kısa ya da uzun boy, oversize, " +
+  "dar, bol paça, straight, yüksek bel, bağcıklı, topuklu, süet, deri (ör. \"siyah kapüşonlu uzun kaban\", \"krem kroşe kısa kazak\", \"mavi straight jean\", " +
+  "\"siyah tokalı düz çizme\", \"açık gri ekose takım elbise\", \"bej trençkot\")\n" +
   "- k: kategori, şu anahtarlardan TAM OLARAK biri: " + Object.entries(KATEGORI).map(([k, v]) => k + " (" + v + ")").join("; ") + "\n" +
   "- r: renk, şu anahtarlardan TAM OLARAK biri: " + RENK.join(", ") + " (birden çok belirgin renk ya da desenliyse cok)\n" +
   "- x, y: parçanın fotoğraftaki orta noktası, fotoğrafın genişliğinin ve yüksekliğinin yüzdesi olarak (0-100; sol üst köşe 0,0)\n" +
@@ -85,7 +88,7 @@ function jsonBul(t) {
 async function modelSor(env, resim, semali) {
   const mesaj = [{ role: "system", content: ISTEM }, { role: "user", content: [
     { type: "text", text: "Bu fotoğraftaki kombini çıkar." }, { type: "image_url", image_url: { url: resim } }] }];
-  const o = { messages: mesaj, max_tokens: 360, temperature: 0.1 };
+  const o = { messages: mesaj, max_tokens: 420, temperature: 0.1 };   // tarif 3-7 kelime: ayrıntı eşleşmeyi güçlendirir
   if (semali) o.response_format = { type: "json_schema", json_schema: SEMA };   // şemasız da çalışır: yanıt metninden JSON ayıklanır
   const r = await env.AI.run(modelAdi(env), o);
   return jsonBul(r && (r.response !== undefined ? r.response : r));

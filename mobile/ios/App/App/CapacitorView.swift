@@ -564,7 +564,7 @@ public class DipbuGirisPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationContr
 }
 
 // MARK: - Uygulama içi satın alma (StoreKit 2)
-// Dipbu Plus (plus_aylik, plus_yillik: kendiliğinden yenilenen abonelik) ve 20 Mankende gör paketi (jeton_20: tüketilebilir).
+// Dipbu Plus (plus_aylik, plus_yillik: kendiliğinden yenilenen abonelik) ve jeton paketleri (jeton_20, jeton_40, jeton_60: tüketilebilir; 1 jeton = 1 Mankende gör).
 // Uygulama işlemi Dipbu sunucusuna bildirir (/hak/satin); sunucu App Store Server API ile doğrulayıp hakkı yazar. İşlem ancak
 // sunucu yazdıktan sonra kapatılır (finish); arada uygulama kapanır ya da bağlantı koparsa açılışta "bekleyenler" yeniden
 // bildirilir. "Transaction" SwiftUI'da da var: burada hep StoreKit.Transaction yazılır.
@@ -581,7 +581,7 @@ public class DipbuSatinPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "geriYukle", returnType: CAPPluginReturnPromise)
     ]
 
-    private static let urunKimlikleri: Set<String> = ["plus_aylik", "plus_yillik", "jeton_20"]
+    private static let urunKimlikleri: Set<String> = ["plus_aylik", "plus_yillik", "jeton_20", "jeton_40", "jeton_60"]
     private let kilit = NSLock()
     private var acik: [UInt64: StoreKit.Transaction] = [:]   // sunucuya bildirilip kapatılmayı bekleyen işlemler
     private var dinleyici: Task<Void, Never>?

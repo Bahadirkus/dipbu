@@ -1499,3 +1499,45 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .uyg-s .uye-giris{padding:0;margin:0 auto;width:100%;max-width:420px}
 .uye-btn svg{width:20px;height:20px}
 .uye-btn:focus:not(:focus-visible){outline:none}
+/* Günün kombini kartı: bütünü bağlantı */
+a.gk-kart{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.gk-kart:active{opacity:.85}
+/* Dipbu AI: yeni sohbet */
+.ai-yeni{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;margin-left:auto;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:600 13.5px/1 var(--body,inherit);cursor:pointer;white-space:nowrap}
+.ai-yeni svg{width:16px;height:16px}
+.ai-yeni-alt{display:flex;justify-content:center;padding:6px 16px 4px}
+.ai-yeni-alt .btn{min-height:38px;font-size:14px;gap:6px}
+.ai-yeni-alt .btn svg{width:16px;height:16px}
+/* Kombin tercihleri (beden, mağaza) ve mağazadan kombin */
+.kb-ter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 10px}
+.kb-bd{border:0;background:none;padding:4px 0;color:var(--ink-2);font:500 13.5px/1.3 var(--body,inherit);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.kb-bd b{color:var(--ink);font-weight:600}
+.kb-mag{display:flex;flex-wrap:wrap;gap:6px}
+.kb-mag .ai-cip{margin:0}
+.kb-mag .ai-cip.on{background:var(--ink);color:#fff;box-shadow:none}
+.mag-kombin{padding:4px 16px 8px}
+.mag-kombin .btn{gap:8px}
+.mag-kombin .btn svg{width:16px;height:16px}
+/* Jeton */
+.jt-pill{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;margin-right:2px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:600 14px/1 var(--body,inherit);cursor:pointer}
+.jt-pill svg{width:14px;height:14px}
+.jt-1{display:inline-flex;align-items:center;gap:2px;margin-left:8px;padding:2px 7px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;line-height:1.3}
+.jt-1 svg{width:11px;height:11px}
+.ai-hak b{color:var(--ink);font-weight:600}
+.ai-hak span{flex:1}
+.ai-hak-al{font-style:normal;font-weight:600;color:var(--ink);white-space:nowrap}
+.jt-satir{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.jt-satir span{flex:1;display:flex;flex-direction:column;gap:2px}
+.jt-satir small{color:var(--muted)}
+.jt-satir em{font-style:normal;font-weight:600;font-size:14px}
+.jt-s{display:flex;flex-direction:column;gap:10px}
+.jt-s h2 svg{width:22px;height:22px;fill:none}
+.jt-h{margin:6px 0 0;font-size:15px;font-weight:600}
+.jt-pkler{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.jt-pkler .btn{flex-direction:column;gap:4px;min-height:64px;padding:8px 6px;font-size:14px}
+.jt-pkler .btn b{font-weight:600}
+.jt-pkler.kapali span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:6px;border-radius:14px;background:var(--fog);color:var(--ink-2);font-size:13px}
+.hak-jeton .jt-pkler{margin-bottom:6px}
+/* Markalar: logo */
+.brim.logo-var{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.brim img.br-logo{width:30px;height:30px;object-fit:contain}

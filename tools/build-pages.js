@@ -28,12 +28,14 @@ function keyOf(c) {   // assets/app.js içindeki keyOf ile aynı olmalı
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   return c.brand + "-" + (h >>> 0).toString(36);
 }
-const live = W.CAMPAIGNS.filter(c => BRANDS[c.brand] && (!c.end || c.end >= today)).map(c => Object.assign({}, c, { key: keyOf(c), b: BRANDS[c.brand] }));
+// Kupon kodu paylaşılmaz (19 Aralık 2026): kodlu ve "kupon" türündeki kampanyalar sayfalara girmez
+const live = W.CAMPAIGNS.filter(c => BRANDS[c.brand] && !c.code && c.type !== "kupon" && (!c.end || c.end >= today)).map(c => Object.assign({}, c, { key: keyOf(c), b: BRANDS[c.brand] }));
 const started = c => !c.start || c.start <= today;
 const when = c => !started(c) ? fDay(c.start) + " tarihinde başlıyor" : c.end ? "son gün " + fDay(c.end) : "bitiş tarihi açıklanmamış";
 const byBrand = {}; live.forEach(c => (byBrand[c.brand] = byBrand[c.brand] || []).push(c));
 const brandIds = Object.keys(BRANDS).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
-const nStores = brandIds.length, nLive = live.length;
+// Mağaza sayısı tek kaynaktan: data/products.js → window.MAGAZALAR (ürünü olan mağazalar; uygulama da aynısını okur)
+const nStores = (W.MAGAZALAR || []).filter(k => BRANDS[k]).length || new Set(DEALS.map(x => x.s)).size, nLive = live.length;
 const deals = DEALS.filter(x => BRANDS[x.s] && x.old > x.now && x.u).map(x => Object.assign({ pct: Math.round((1 - x.now / x.old) * 100) }, x)).sort((a, b) => b.pct - a.pct);
 
 // Ürün markasının adresteki adı: assets/app.js içindeki bslug ile aynı olmalı
@@ -59,7 +61,7 @@ const updated = fDay((W.PRODUCTS_SEEN_AT || W.PRODUCTS_UPDATED || today).slice(0
 
 const cLine = c => "<li><a href=\"/marka/" + c.brand + "\">" + esc(c.b.name) + "</a>: " + esc(c.title) + (c.code ? " Kod: <b>" + esc(c.code) + "</b>." : "") + " (" + esc(when(c)) + ")</li>";
 const ul = (items, max) => items.length ? "<ul>" + items.slice(0, max || 400).join("") + "</ul>" : "<p>Şu anda listelenecek kayıt yok.</p>";
-const NAV = '<p><a href="/">Ana sayfa</a> · <a href="/kategoriler">Kategoriler</a> · <a href="/markalar">Markalar</a> · <a href="/magazalar">Mağazalar</a> · <a href="/kuponlar">İndirim kodları</a> · <a href="/dipbu">Dipbu\'da buldum</a> · <a href="/takvim">İndirim takvimi</a> · <a href="/hakkinda">Hakkımızda</a></p>';
+const NAV = '<p><a href="/">Ana sayfa</a> · <a href="/kategoriler">Kategoriler</a> · <a href="/markalar">Markalar</a> · <a href="/magazalar">Mağazalar</a> · <a href="/dipbu">Dipbu\'da buldum</a> · <a href="/takvim">İndirim takvimi</a> · <a href="/hakkinda">Hakkımızda</a></p>';
 const crumbsLd = list => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x[0], item: ORIGIN + x[1] })) });
 
@@ -67,7 +69,7 @@ const crumbsLd = list => ({ "@context": "https://schema.org", "@type": "Breadcru
 const pages = [];
 const add = p => pages.push(p);
 const HOME_T = "İndirimli giyim ve ayakkabı ürünleri tek yerde";
-const HOME_D = deals.length.toLocaleString("tr-TR") + " indirimli ürün, " + new Set(deals.map(x => x.s)).size + " mağaza: güncel fiyat, stoktaki bedenler ve mağazanın sepet fiyatı. Beğendiğini sepetine ekle, ödemeyi mağazanın kendi sitesinde yap.";
+const HOME_D = deals.length.toLocaleString("tr-TR") + " indirimli ürün, " + nStores + " mağaza: güncel fiyat, stoktaki bedenler ve mağazanın sepet fiyatı. Beğendiğini sepetine ekle, ödemeyi mağazanın kendi sitesinde yap.";
 
 add({ url: "/", file: "index.html", title: HOME_T, desc: HOME_D, index: true, prio: "1.0",
   ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Dipbu", url: ORIGIN + "/", inLanguage: "tr" }],
@@ -93,16 +95,13 @@ add({ url: "/ai", title: "Dipbu AI: kombin kur, ürün sor", index: true, prio: 
   desc: "Ne aradığını yaz; Dipbu AI kimin için olduğunu ve bütçeni sorup " + nStores + " mağazanın ürünlerinden kombin kursun. Parçayı değiştir, kilitle, saat ya da çanta ekle. Fotoğraftan kombin de bulur.",
   body: "<h1>Dipbu AI</h1><p>Ne aradığını yaz (ör. sade bir mezuniyet kombini). Gerekirse kimin için olduğunu ve bütçeni sorar, ürünleri Dipbu'daki mağazaların güncel listelerinden seçip kombin kurar. Parçaları tek tek değiştirebilir, kilitleyebilir, saat, şapka ya da çanta ekleyebilirsin. Beğendiğin bir kombinin fotoğrafını yüklersen parçalarını numaralayıp mağazalarımızda arar.</p>" + NAV });
 add({ url: "/magazalar", title: "Mağazalar", index: true, prio: "0.8",
-  desc: nStores + " mağazanın güncel indirim, kupon ve kart kampanyaları. Mağazanı seç, geçerli kampanyaları ve bitiş tarihlerini gör.",
+  desc: nStores + " mağazanın güncel indirim ve kart kampanyaları. Mağazanı seç, geçerli kampanyaları ve bitiş tarihlerini gör.",
   body: "<h1>Mağazalar</h1>" + NAV + ul(brandIds.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + "</a> (" + (byBrand[k] || []).length + " kampanya)</li>")) });
 
-const coupons = live.filter(c => c.code && started(c));
-add({ url: "/kuponlar", title: "İndirim kodları ve kuponlar", index: true, prio: "0.9",
-  desc: "Giyim, ayakkabı ve kozmetik mağazalarında bugün geçerli " + coupons.length + " indirim kodu. Kodu kopyala, mağazada sepette uygula.",
-  body: "<h1>İndirim kodları ve kuponlar</h1>" + NAV + ul(coupons.map(cLine)) });
+
 
 add({ url: "/dipbu", title: "Dipbu'da buldum: en yüksek indirimli ürünler", index: true, prio: "0.9",
-  desc: new Set(deals.map(x => x.s)).size + " mağazanın indirim sayfalarından seçilmiş " + deals.length + " ürün. En yüksek indirim en üstte; ürün mağazanın kendi sitesinde açılır.",
+  desc: nStores + " mağazanın indirim sayfalarından seçilmiş " + deals.length + " ürün. En yüksek indirim en üstte; ürün mağazanın kendi sitesinde açılır.",
   body: "<h1>Dipbu'da buldum</h1><p>Mağazaların kendi indirim sayfalarından seçilmiş, en yüksek indirimli ürünler. Fiyatlar " + fDay(W.PRODUCTS_UPDATED || today) + " tarihinde mağaza sitesinde görüldü.</p>" + NAV +
     ul(deals.map(x => '<li><a href="' + esc(x.u) + '" rel="nofollow noopener">' + esc(x.b) + " " + esc(x.n) + "</a>: " + tl(x.now) + " (önceki fiyat " + tl(x.old) + ", %" + x.pct + " indirim)</li>")) });
 
@@ -113,7 +112,7 @@ add({ url: "/takvim", title: "İndirim takvimi", index: true, prio: "0.7",
   body: "<h1>İndirim takvimi</h1>" + NAV + "<h2>Yakında başlayacak</h2>" + ul(soon.map(cLine)) + "<h2>İlk bitecek kampanyalar</h2>" + ul(ending.map(cLine), 60) });
 
 add({ url: "/kampanyalar", title: "Tüm kampanyalar", index: true, prio: "0.7",
-  desc: nStores + " mağazada bugün geçerli " + nLive + " kampanya: indirimler, kupon kodları, kart ve operatör avantajları.",
+  desc: nStores + " mağazada bugün geçerli " + nLive + " kampanya: indirimler, kart ve operatör avantajları.",
   body: "<h1>Tüm kampanyalar</h1>" + NAV + ul(live.slice().sort((a, b) => (b.pct || 0) - (a.pct || 0)).map(cLine), 150) });
 
 const MIN_BRAND = 3, MIN_SUB = 4;
@@ -141,7 +140,7 @@ PRODUCTS.forEach(p => {
   }
   const stores = new Set(list.map(c => c.brand)).size;
   add({ url: "/urun/" + p.k, title: p.name + " indirimleri", index: true, prio: "0.8",
-    desc: p.name + " için bugün " + stores + " mağazada " + list.length + " kampanya var. Bitiş tarihlerini ve kupon kodlarını karşılaştır.",
+    desc: p.name + " için bugün " + stores + " mağazada " + list.length + " kampanya var. Bitiş tarihlerini karşılaştır.",
     ld: [crumbsLd([["Dipbu", "/"], ["Kategoriler", "/kategoriler"], [p.name, "/urun/" + p.k]])],
     body: "<h1>" + esc(p.name) + " indirimleri</h1>" + NAV + ul(list.map(cLine)) +
       (deals.some(x => x.p === p.k) ? "<h2>Dipbu'da buldum</h2>" + ul(deals.filter(x => x.p === p.k).map(x => '<li><a href="' + esc(x.u) + '" rel="nofollow noopener">' + esc(x.b) + " " + esc(x.n) + "</a>: " + tl(x.now) + " (önceki fiyat " + tl(x.old) + ")</li>")) : "") });
@@ -151,7 +150,7 @@ brandIds.forEach(k => {
   const b = BRANDS[k], list = (byBrand[k] || []).slice().sort((a, c) => (c.pct || 0) - (a.pct || 0));
   const codes = list.filter(c => c.code).length;
   add({ url: "/marka/" + k, title: b.name + " indirimleri ve kampanyaları", index: true, prio: "0.8",
-    desc: b.name + " için bugün geçerli " + list.length + " kampanya" + (codes ? " ve " + codes + " indirim kodu" : "") + ". Bitiş tarihleri, kupon kodları, kart ve operatör avantajları.",
+    desc: b.name + " için bugün geçerli " + list.length + " kampanya" + ". Bitiş tarihleri, kart ve operatör avantajları.",
     ld: [crumbsLd([["Dipbu", "/"], ["Mağazalar", "/magazalar"], [b.name, "/marka/" + k]])],
     body: "<h1>" + esc(b.name) + " indirimleri ve kampanyaları</h1>" + NAV + ul(list.map(c => "<li>" + esc(c.title) + (c.code ? " Kod: <b>" + esc(c.code) + "</b>." : "") + " (" + esc(when(c)) + ")</li>")) +
       '<p>Mağazanın sitesi: <a href="' + esc(b.url) + '" rel="nofollow noopener">' + esc(b.url.replace(/^https?:\/\/(www\.)?/, "")) + "</a></p>" });

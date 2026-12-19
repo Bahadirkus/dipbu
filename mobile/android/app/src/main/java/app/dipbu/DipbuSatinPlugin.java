@@ -4,13 +4,13 @@ package app.dipbu;
    iOS'taki DipbuSatin eklentisiyle (mobile/ios/App/App/CapacitorView.swift) aynı yöntemler:
      urunler({ urunler }) → { urunler: [{ urun, fiyat, ad }] }
      satinAl({ urun })    → { urun, islem: siparişNo, belirtec: purchaseToken } | { iptal } | { bekliyor }
-     bitir({ urun, belirtec }) → paket (jeton_20) tüketilir; abonelik sunucuda onaylanır (/hak/satin)
+     bitir({ urun, belirtec }) → paket (jeton_20, jeton_40, jeton_60) tüketilir; abonelik sunucuda onaylanır (/hak/satin)
      bekleyenler()        → ödemesi alınmış, henüz kapatılmamış satın almalar
      geriYukle()          → süren abonelikler
    Sunucu (api/hak.js) her satın almayı Google Play Developer API ile doğrular.
 
    Bağlantı: MainActivity'de registerPlugin, app/build.gradle'da com.android.billingclient:billing.
-   Play Console'da ürünler: plus_aylik ve plus_yillik (abonelik, birer temel plan), jeton_20 (tek seferlik, tüketilebilir). */
+   Play Console'da ürünler: plus_aylik ve plus_yillik (abonelik, birer temel plan), jeton_20, jeton_40, jeton_60 (tek seferlik, tüketilebilir). */
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
@@ -37,7 +37,7 @@ import java.util.List;
 @CapacitorPlugin(name = "DipbuSatin")
 public class DipbuSatinPlugin extends Plugin implements PurchasesUpdatedListener {
     private static final List<String> ABONELIK = Arrays.asList("plus_aylik", "plus_yillik");
-    private static final List<String> PAKET = Arrays.asList("jeton_20");
+    private static final List<String> PAKET = Arrays.asList("jeton_20", "jeton_40", "jeton_60");
     private BillingClient istemci;
     private PluginCall bekleyenCagri;   // satın alma ekranı açıkken
 

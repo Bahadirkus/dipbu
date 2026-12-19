@@ -88,11 +88,12 @@ const keep = {}; (W.DEALS || []).filter(x => AUTO.has(x.s)).forEach(x => (keep[x
 const SEEN = {}; Object.entries(W.PRODUCT_SEEN || {}).forEach(([k, v]) => { if (AUTO.has(k)) SEEN[k] = v; });
 const sentence = v => { const x = String(v).replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"); return x.charAt(0).toLocaleUpperCase("tr") + x.slice(1); };
 const COLLECT = Object.assign({}, W.PRODUCT_COLLECT || {});
-const stats = [], ats = [], MDSAY = {};   // MDSAY: mağaza → model → katalogdaki renk sayısı (kartta "4 renk")
+const stats = [], ats = [], MDSAY = {}, KATS = new Set();   // KATS: ürün listesi (katalog) olan mağazalar   // MDSAY: mağaza → model → katalogdaki renk sayısı (kartta "4 renk")
 /* Listeye ürün vermeyen mağazanın (koton, saatsaat gibi) feed'i de okunmuştur: "son kontrol" tarihi onlar için de
    güncellenir, yoksa mağaza sayfasında saatler önceki bir saat yazıyor. Katalog dosyası her okunan mağaza için yazılır. */
 fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
   try { const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")); if (d.store && d.at && AUTO.has(d.store)) SEEN[d.store] = ist(d.at);
+    if (d.store && BRANDS[d.store] && (d.rows || []).length) KATS.add(d.store);
     (d.rows || []).forEach(r => { if (r.md) { const m = MDSAY[d.store] = MDSAY[d.store] || {}; m[r.md] = (m[r.md] || 0) + 1; } }); } catch (e) {}
 });
 fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.json")).forEach(f => {
@@ -220,6 +221,9 @@ window.PRODUCT_SOURCES = {
 window.DEALS = [
 ${all.map(line).join(",\n")}
 ];
+
+/* Dipbu'daki mağazalar (ürünü olan): sitedeki ve uygulamadaki bütün "N mağaza" sayıları buradan okunur (tek kaynak) */
+window.MAGAZALAR = ${j([...new Set([...KATS, ...all.map(x => x.s)])].filter(k => BRANDS[k]).sort())};
 
 // Ortaklık bağlantısı kalıpları (mağaza → [başı, ürün adresinden sonra gelen kısım]); aff yazmayan ürünün bağlantısı buradan kurulur
 window.AFF_TPL = ${j(AFF_TPL)};
