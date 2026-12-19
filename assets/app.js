@@ -1900,7 +1900,7 @@
     const genTxt = (x.g || []).length >= 3 ? "Herkes" : (x.g || []).map(g => GENDER_LABEL[g]).join(", ");
     /* Kargo birleştirme: her mağaza ayrı kargo gönderir. Sepette başka mağaza varken bu açıkça söylenir ve
        sepetteki mağazalarda aynı türden ürün varsa gösterilir (tek kargoda gelsin). */
-    const sm = cartStores(), adM = [...sm].filter(k => BRANDS[k]).map(k => BRANDS[k].name);
+    const sm = new Set(cartRows().filter(r => r.ok).map(r => r.x.s)), adM = [...sm].filter(k => BRANDS[k]).map(k => BRANDS[k].name);   // yalnızca satın alınabilir sepet ürünlerinin mağazaları
     const kargoNot = !sm.size || cart.some(c => c.u === x.u) ? "" : sm.has(x.s)
       ? '<p class="it-ship ok">Sepetinde ' + esc(BRANDS[x.s].name) + " ürünü var; bu ürün onunla aynı kargoda gelir.</p>"
       : '<p class="it-ship">Sepetindeki ürünler ' + esc(adM.join(", ")) + " mağazasından. Bu ürün " + esc(BRANDS[x.s].name) + " tarafından ayrı kargoyla gönderilir.</p>";
