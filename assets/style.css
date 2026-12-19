@@ -836,6 +836,18 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .dbtn.like svg{color:var(--red)}
 .dbtn:active svg{transform:scale(.93)}
 @media (max-height:600px){.deck-hint{display:none}.dbtn svg{width:50px;height:50px;padding:14px}}
+/* Yatay telefon: kart yatay (görsel solda, bilgiler sağda) ve ekrana göre küçülür; üç düğme ekranda kalır, sayfa kaymaz */
+@media (orientation:landscape) and (max-height:500px){
+  .deck-wrap{max-width:640px;padding-top:8px}
+  .deck{min-height:0}
+  .dk{flex-direction:row}
+  .dk-im{flex:0 0 42%}
+  .dk-b{flex:1;min-width:0;overflow:hidden;padding:10px 14px}
+  .dk-b>:first-child{margin-top:auto}
+  .dk-b>:last-child{margin-bottom:auto}
+  .deck-act{padding-top:6px}
+}
+@media (orientation:landscape) and (max-height:340px){.dk-b .pbadges,.dk-b .psz{display:none}.dk-b .pn{-webkit-line-clamp:1}}
 .it-share{display:flex;margin-top:12px}
 .it-share svg{width:17px;height:17px}
 
