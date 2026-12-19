@@ -4045,32 +4045,57 @@
   }
   /* Stil notu: seçilen ürünlerin renklerinden ve etkinlikten iki kısa gözlem (kullanıcının aklına gelmeyebilecek ipucu).
      Renkler ürünün kendi renk bilgisinden okunur; tahmin yazılmaz. */
-  const IPUCU = { hediye: "Hediyede beden derdi olmayan parçalar (saat, çanta, şal, kemer) daha güvenli; mağazanın değişim süresine de bak.", is: "İş görüşmesinde koyu ve düz renkler güven verir; ayakkabı ile kemer aynı renkte olsun, aksesuarı az tut.",
-    davet: { kadin: "Düğünde beyazdan ve gelini gölgede bırakacak kadar parlak tonlardan kaçın; çanta ile ayakkabıyı aynı tonda seç.", erkek: "Kemer ve ayakkabı aynı renkte olsun; kravat takımdan bir ton açık ya da koyu seçilirse öne çıkar.", cocuk: "Uzun gece için rahat kumaş ve düz taban önemli; üşürse diye ince bir hırka yanında olsun." },
-    mezuniyet: "Fotoğrafta düz ve koyu renkler iyi durur; parlak desen yerine kesimi temiz parçalar seç.",
-    taziye: "Sade, koyu ve mat renkler; parlak takı, desen ve dekolte yok.",
-    sik: "Kombinde tek bir dikkat çeken parça yeter; gerisini nötr tut ki o parça öne çıksın.",
-    spor: "Pamuk teri tutar; nefes alan teknik kumaş ve ayağı saran ayakkabı seç.",
-    futbol: "Halı sahada çim krampon değil halı saha ayakkabısı giy; şort ve nefes alan tişört terlemeyi azaltır.",
-    outdoor: "Katmanlı giy: teknik tişört, üstüne su geçirmez mont; bot ve çorap su geçirmez olsun.",
-    kayak: "Üç kat giy: teri atan içlik, ısıyı tutan polar, en üstte su geçirmez mont ve pantolon; eldiven ve bere ısı kaybını en çok azaltır.",
-    yilbasi: "Tek parlak parça (payet ya da kadife) yeter; gerisi sade ve koyu kalırsa göz yorulmaz. Gece dışarısı soğuk: kabanı unutma.",
-    yaz: "Keten ve pamuk serin tutar; açık renkler güneşi daha az çeker.",
-    kis: "Katmanlı giy: ince triko üstüne kaban; atkı ya da bereyle kombine bir renk katabilirsin.",
-    gunluk: "Nötr bir temele (jean, beyaz tişört) tek renkli bir parça eklemek kombini canlandırır." };
+  /* Etkinlik ipuçları: her cümle kombinin seçili ürünleriyle denetlenir; kombin cümleye uymuyorsa (ör. çanta yeşil,
+     ayakkabı siyahken "çanta ile ayakkabıyı aynı tonda seç") ya da cümlenin andığı parça kombinde yoksa cümle yazılmaz.
+     Denetimi olmayan cümle (mağazanın değişim süresi) kombin hakkında bir şey söylemez, hep yazılır. */
+  const DESENLI = /\b(cicekli|desenli|baskili|kareli|ekose|cizgili|puantiyeli|leopar|zebra|kamuflaj|batik|etnik|geometrik|jakarli|motifli)\b/;
+  const PARLAK_AD = /\b(payet|payetli|pul|pullu|simli|parlak|metalik|lame|neon|glitter|isiltili)\b/;
+  const koyuMu = p => p.renk >= 0 && !!((KOYU_MASKE >> p.renk) & 1), canliMi = p => p.renk >= 0 ? !!((CANLI >> p.renk) & 1) : !!(p.rk & (1 << 13));
+  const ayniRenk = (a, b) => !!a && !!b && a.renk >= 0 && a.renk === b.renk, adda = (k, re) => k.P.some(p => re.test(p.ad));
+  const IPUCU = {
+    hediye: [["hediyede beden derdi olmayan parçalar (saat, çanta, şal, kemer) daha güvenli", k => k.P.every(p => /^(canta|aks|taki)$/.test(p.rol))], ["mağazanın değişim süresine de bak"]],
+    is: [["iş görüşmesinde koyu ve düz renkler güven verir", k => k.ana.length && k.ana.every(p => koyuMu(p) || (p.rol === "ust" && p.renk === 1)) && !k.ana.some(p => DESENLI.test(p.ad))],
+      ["ayakkabı ile kemer aynı renkte olsun", k => ayniRenk(k.ayak, k.kemer)], ["aksesuarı az tut", k => k.P.filter(p => /^(aks|taki)$/.test(p.rol)).length <= 1]],
+    davet: {
+      kadin: [["düğünde beyazdan ve gelini gölgede bırakacak kadar parlak tonlardan kaçın", k => !k.ana.some(p => p.renk === 1) && !adda(k, PARLAK_AD)], ["çanta ile ayakkabıyı aynı tonda seç", k => ayniRenk(k.canta, k.ayak)]],
+      erkek: [["kemer ve ayakkabı aynı renkte olsun", k => ayniRenk(k.kemer, k.ayak)],
+        ["kravat takımdan bir ton açık ya da koyu seçilirse öne çıkar", k => !!k.kravat && !!k.takim && k.kravat.renk >= 0 && k.takim.renk >= 0 && k.kravat.renk !== k.takim.renk]],
+      cocuk: [["uzun gece için rahat kumaş ve düz taban önemli", k => !!k.ayak && !/\b(topuk|topuklu|platform|dolgu)\b/.test(k.ayak.ad)], ["üşürse diye ince bir hırka yanında olsun", k => adda(k, /\bhirka\b/)]] },
+    mezuniyet: [["fotoğrafta düz ve koyu renkler iyi durur", k => k.ana.length && k.ana.every(koyuMu) && !k.ana.some(p => DESENLI.test(p.ad))],
+      ["parlak desen yerine kesimi temiz parçalar seç", k => !k.P.some(p => DESENLI.test(p.ad) || PARLAK_AD.test(p.ad))]],
+    taziye: [["sade, koyu ve mat renkler", k => k.ana.length && k.ana.every(koyuMu) && !adda(k, PARLAK_AD) && !k.ana.some(p => DESENLI.test(p.ad))], ["parlak takı, desen ve dekolte yok", k => !k.P.some(p => PARLAK_AD.test(p.ad) || DESENLI.test(p.ad) || /\bdekolte/.test(p.ad))]],
+    sik: [["kombinde tek bir dikkat çeken parça yeter; gerisini nötr tut ki o parça öne çıksın", k => k.ana.filter(canliMi).length === 1]],
+    spor: [["pamuk teri tutar; nefes alan teknik kumaş ve ayağı saran ayakkabı seç", k => !!k.ayak && !adda(k, /\bpamuk/)]],
+    futbol: [["halı sahada çim krampon değil halı saha ayakkabısı giy", k => !!k.ayak && /\b(hali saha|turf|tf)\b/.test(k.ayak.ad)], ["şort ve nefes alan tişört terlemeyi azaltır", k => adda(k, /\bsort\b/) && adda(k, /\btisort\b/)]],
+    outdoor: [["katmanlı giy: teknik tişört, üstüne su geçirmez mont", k => adda(k, /\btisort\b/) && k.P.some(p => p.rol === "dis")], ["bot ve çorap su geçirmez olsun", k => k.P.some(p => p.kat === "bot") && adda(k, /\bcorap\b/)]],
+    kayak: [["üç kat giy: teri atan içlik, ısıyı tutan polar, en üstte su geçirmez mont ve pantolon", k => adda(k, /\b(iclik|termal)\b/) && adda(k, /\bpolar\b/) && k.P.some(p => p.rol === "dis") && k.P.some(p => p.rol === "alt")],
+      ["eldiven ve bere ısı kaybını en çok azaltır", k => adda(k, /\beldiven\b/) && adda(k, /\bbere\b/)]],
+    yilbasi: [["tek parlak parça (payet ya da kadife) yeter", k => k.P.filter(p => PARLAK_AD.test(p.ad) || /\bkadife\b/.test(p.ad)).length === 1],
+      ["gerisi sade ve koyu kalırsa göz yorulmaz", k => { const l = k.ana.filter(p => !PARLAK_AD.test(p.ad) && !/\bkadife\b/.test(p.ad)); return l.length && l.length < k.ana.length && l.every(koyuMu); }],
+      ["gece dışarısı soğuk: kabanı unutma", k => k.P.some(p => p.rol === "dis")]],
+    yaz: [["keten ve pamuk serin tutar", k => k.ana.some(p => /\b(keten|pamuk|pamuklu)\b/.test(p.ad))], ["açık renkler güneşi daha az çeker", k => k.ana.length && !k.ana.some(p => p.renk < 0 || [0, 3, 6].includes(p.renk))]],
+    kis: [["katmanlı giy: ince triko üstüne kaban", k => k.P.some(p => p.kat === "triko") && k.P.some(p => p.rol === "dis")], ["atkı ya da bereyle kombine bir renk katabilirsin", k => k.P.some(p => /\b(atki|bere)\b/.test(p.ad) && canliMi(p))]],
+    gunluk: [["nötr bir temele (jean, beyaz tişört) tek renkli bir parça eklemek kombini canlandırır", k => k.P.some(p => /\b(jean|kot|denim)\b/.test(p.ad) || (/\btisort\b/.test(p.ad) && p.renk === 1)) && k.ana.filter(canliMi).length === 1]] };
   const RENK_AD = ["siyah", "beyaz", "gri", "lacivert", "mavi", "yeşil", "kahverengi", "bej", "kırmızı", "pembe", "mor", "sarı", "turuncu", "çok renkli"];
   function stilNotu(kb, secilen) {
-    const ip = IPUCU[kb.k] || IPUCU[{ resmi: "davet", sik: "sik", spor: "spor", gunluk: "gunluk" }[kb.ortam]] || "", ipucu = typeof ip === "string" ? ip : ip[kb.cins] || ip.kadin || "";
+    const ip = IPUCU[kb.k] || IPUCU[{ resmi: "davet", sik: "sik", spor: "spor", gunluk: "gunluk" }[kb.ortam]] || [], cumle = Array.isArray(ip) ? ip : ip[kb.cins] || ip.kadin || [];
+    // İpucu cümleleri yalnızca kombin onlara uyuyorsa (seçili ürünlerin rolü, adı ve rengiyle denetlenir)
+    const renkNo = r => { if (!r || (r & (1 << 13))) return -1; for (let i = 0; i < 13; i++) if (r & (1 << i)) return i; return -1; };
+    const P = secilen.map(o => ({ rol: rolBul(o.s.pc), kat: o.s.pc.kategori, ad: qAd(o.x), rk: o.x.rk || 0, renk: renkNo(o.x.rk || 0) })), bir = f => P.find(f);
+    const k = { P, ana: P.filter(p => !/^(aks|taki)$/.test(p.rol)), ayak: bir(p => p.rol === "ayak"), canta: bir(p => p.rol === "canta"),
+      kemer: bir(p => /\bkemer\b/.test(p.ad)), kravat: bir(p => /\b(kravat|papyon)\b/.test(p.ad)), takim: bir(p => p.rol === "takim") };
+    const uyan = cumle.filter(c => !c[1] || c[1](k)).map(c => c[0]);
+    const ipucu = uyan.length ? uyan.join("; ").charAt(0).toLocaleUpperCase("tr-TR") + uyan.join("; ").slice(1) + "." : "";
     // Ana parçaların renkleri (aksesuar hariç)
     const ana = secilen.filter(o => !/^(aks|taki)$/.test(rolBul(o.s.pc))).map(o => o.x.rk || 0).filter(r => r && !(r & (1 << 13)));
     const renk = r => { for (let i = 0; i < 13; i++) if (r & (1 << i)) return i; return -1; };
     const ad = [...new Set(ana.map(renk).filter(i => i >= 0))], canli = ad.filter(i => (CANLI >> i) & 1);
     let r = "";
     if (ad.length >= 2) {
-      const l = ad.slice(0, 3).map(i => RENK_AD[i]).join(", ");
+      const l = ad.map(i => RENK_AD[i]).join(", "), say = ["", "bir", "iki", "üç", "dört", "beş", "altı"][canli.length] || String(canli.length);   // bütün renkler ve doğru sayı
       r = canli.length === 0 ? "Renkler " + l + ": nötr tonlar birbirini tutar, sade ve dengeli bir görünüm." :
         canli.length === 1 ? "Renkler " + l + ": " + RENK_AD[canli[0]] + " tek vurgu, diğerleri nötr; dikkat o parçada toplanır." :
-        "Renkler " + l + ": iki canlı renk var; birini nötrle (siyah, beyaz, bej) değiştirirsen kombin daha dengeli olur.";
+        "Renkler " + l + ": " + say + " canlı renk var; birini nötrle (siyah, beyaz, bej) değiştirirsen kombin daha dengeli olur.";
     }
     return [r, ipucu].filter(Boolean).join(" ");
   }
