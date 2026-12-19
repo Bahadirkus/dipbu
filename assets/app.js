@@ -2595,6 +2595,7 @@
     });
     const sirali = tekle(l.slice().sort((a, b) => puan.get(b) - puan.get(a))), out = sirali.slice(0, 40);
     out.ucuz = sirali.slice(40).sort((a, b) => (a.eff || 0) - (b.eff || 0)).slice(0, 24);   // bütçe için: ilk 40'ın gerisindeki en ucuz uygun ürünler (slotListe)
+    out.tum = sirali;   // bütün uygun ürünler: tek mağaza seçiliyken o mağazanın ilk 40'a girmeyen ürünleri buradan (kbSuz)
     if (KADAY.size > 160) KADAY.clear(); KADAY.set(key, out); return out;
   }
   const KMB_ADIM = () => { const n = Object.values(katIndex().m || {}).reduce((s, o) => s + Object.values(o).reduce((a, b) => a + b, 0), 0);
@@ -3892,12 +3893,15 @@
   function kbSuz(kb, sl, l, src) {
     let r = l;
     const bd = kb.beden || [];
-    if (bd.length) {
-      const tut = r.filter(x => bedenUyar(x, bd) === true), bil = r.filter(x => bedenUyar(x, bd) === null);
-      const a = tut.length >= 3 ? tut : tut.concat(bil); if (a.length) r = a;   // bedeninde ürün önce; hiç yoksa parça yine gösterilir
+    const bedenSec = m => { const tut = m.filter(x => bedenUyar(x, bd) === true), bil = m.filter(x => bedenUyar(x, bd) === null); return tut.length >= 3 ? tut : tut.concat(bil); };
+    if (bd.length) { const a = bedenSec(r); if (a.length) r = a; }   // bedeninde ürün önce; hiç yoksa parça yine gösterilir
+    const S = sl.kilit ? "" : kbMagaza(kb, sl, src);   // kilitli parça mağaza tercihinde de kalır
+    if (S) {
+      let a = r.filter(x => x.s === S);
+      // İlk 40 adayda o mağazanın ürünü yoksa mağazanın öteki uygun ürünleri (parça boşuna başka mağazaya düşmesin)
+      if (!a.length && l.tum) { const m = l.tum.filter(x => x.s === S); a = (bd.length ? bedenSec(m) : m).slice(0, 40); }
+      if (a.length) r = a;   // o mağazada bu parça (ya da bedenine uygunu) yoksa başka mağazadan; panoda neden yazar
     }
-    const S = kbMagaza(kb, sl, src);
-    if (S) { const a = r.filter(x => x.s === S); if (a.length) r = a; }   // o mağazada bu parça yoksa başka mağazadan
     return r;
   }
   // Parçanın mağazası: mağaza sayfasından açılan kombinde o mağaza; "tek"te bütün parçalar, "altust"ta yalnızca giysiler
@@ -3942,7 +3946,12 @@
     const b = kombinBul(sl.pc, kbCins(kb), src);
     let l = kbSuz(kb, sl, b, src);
     // Bütçe verildiyse sıralamada ilk 40'ın gerisinde kalan en ucuz uygun ürünler de listenin sonuna eklenir (bütçeye sığdırmak için)
-    if (kb.butce > 0 && b.ucuz && b.ucuz.length) { const ek = kbSuz(kb, sl, b.ucuz, src).filter(x => !l.includes(x)).slice(0, 8); if (ek.length) l = l.concat(ek); }
+    if (kb.butce > 0 && b.ucuz && b.ucuz.length) {
+      // Tek mağaza seçiliyken ve parça o mağazadan geliyorsa ucuz adaylar da yalnızca o mağazanın en ucuzları (bütçe tek mağazayı bozmaz)
+      const S = sl.kilit ? "" : kbMagaza(kb, sl, src), tekS = S && l.length && l.every(x => x.s === S);
+      const havuz = tekS ? (b.tum || []).filter(x => x.s === S && !l.includes(x)).sort((p, q) => (p.eff || 0) - (q.eff || 0)).slice(0, 24) : b.ucuz;
+      const ek = kbSuz(kb, sl, havuz, src).filter(x => !l.includes(x) && (!tekS || x.s === S)).slice(0, 8); if (ek.length) l = l.concat(ek);
+    }
     sl.uIn = 0;   // 1: seçili ürünün mağaza dosyası daha iniyor (pano bekler, yerine başka ürün koymaz)
     if (sl.uX) return [sl.uX].concat(l.filter(x => x !== sl.uX));
     if (!sl.u || !sl.s || sl.uAra) return l;
@@ -4078,6 +4087,26 @@
     if (kb.mag === undefined) kb.mag = AI.bil.magS ? "tek" : AITER.mag || "";
     if (kb.magS === undefined) kb.magS = AI.bil.magS || "";
   }
+  /* Mağaza tercihi (tek mağaza, giysiler tek mağaza, mağaza sayfasından kombin) varken başka mağazadan gelen parçalar:
+     hangi parça hangi mağazadan ve neden, tek cümle. Neden: o mağazada bu kombine uygun ürün yok, bedenine uygun yok ya da parça kilitli. */
+  function magazaNotu(kb, secilen, src) {
+    if (!kb.mag && !kb.magS) return "";
+    const dis = [], kucuk = a => a.charAt(0).toLocaleLowerCase("tr-TR") + a.slice(1), ve = l => l.length > 1 ? l.slice(0, -1).join(", ") + " ve " + l[l.length - 1] : l[0] || "";
+    let S = "";
+    secilen.forEach(({ s, x }) => {
+      const m = kbMagaza(kb, s, src); if (!m || !x || x.s === m || !BRANDS[x.s]) return; S = S || m;
+      const b = kombinBul(s.pc, kbCins(kb), src);
+      dis.push({ ad: kucuk(pSlotAd(s)), mag: BRANDS[x.s].name, neden: s.kilit ? "kilit" : (b.tum || b).some(y => y.s === m) ? "beden" : "yok" });
+    });
+    if (!dis.length || !BRANDS[S]) return "";
+    const grup = []; dis.forEach(d => { const g = grup.find(e => e.mag === d.mag); if (g) g.ad.push(d.ad); else grup.push({ mag: d.mag, ad: [d.ad] }); });
+    const neden = [["yok", "bu kombine uygun "], ["beden", "bedenine uygun "]].map(([k, on]) => { const l = dis.filter(d => d.neden === k).map(d => d.ad); return l.length ? on + ve(l) : ""; }).filter(Boolean);
+    const kilit = dis.filter(d => d.neden === "kilit").map(d => d.ad);
+    const t = grup.map(g => ve(g.ad) + " " + g.mag).join(", ") + " mağazasından" +
+      (neden.length ? ": " + BRANDS[S].name + " mağazasında " + neden.join(", ") + " yok" : "") +
+      (kilit.length ? (neden.length ? "; " : ": ") + ve(kilit) + " kilitli" : "") + ".";
+    return t.charAt(0).toLocaleUpperCase("tr-TR") + t.slice(1);
+  }
   function kbYenidenSec(kb) { kb.mS = undefined; kb.sec = false; kb.slotlar.forEach(s => { if (!s.kilit) { s.u = ""; s.uOk = 0; s.uX = null; s.uAra = 0; } }); }
   function kombinPano(kb) {
     if (kb.beden === undefined || kb.mag === undefined || kb.magS === undefined) kbTercihUygula(kb);
@@ -4118,11 +4147,13 @@
     const evMi_ = kb.slotlar.length && kb.slotlar.every(s => EVK.has(s.pc.kategori));
     const ekle = evMi_ || bekle ? "" : ekSecenekler(kb, src).slice(0, 5).map(e => '<button class="ai-ek" data-ksekle="' + e[0] + '">+ ' + e[1] + "</button>").join("");
     const not = bekle || evMi_ || !n ? "" : stilNotu(kb, secilen);
+    const magNot = bekle || !n ? "" : magazaNotu(kb, secilen, src);
     const mnkU = !bekle && !evMi_ && kb.k !== "hediye" && (kb.cins === "kadin" || kb.cins === "erkek") ? mankenUrunleri(kb, src) : [];
     return '<section class="pano" aria-label="Kombin">' +
       '<div class="pano-bas"><div><h2>' + esc(kb.baslik || "Kombinin") + "</h2><p>" + (kb.cins ? CINS_AD[kb.cins] + " · " : "") + (bekle ? "Ürünler seçiliyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p></div>" +
       (n ? '<p class="pano-top"><small>Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
       (evMi_ || bekle ? "" : kbTercihHtml(kb)) +
+      (magNot ? '<p class="qnot">' + esc(magNot) + "</p>" : "") +
       (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. Pahalı parçayı “Değiştir”le ucuzlatabilirsin." + (butceUydur(kb, src, kb.slotlar, true, true) ? ' <button class="ai-cip ince" data-ksbutce>Bütçeye uydur</button>' : "") + "</p>" : "")+
       (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       '<div class="pano-ic">' + kartlar + "</div>" +
