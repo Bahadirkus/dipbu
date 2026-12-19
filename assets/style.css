@@ -1564,3 +1564,5 @@ div.jt-pk{cursor:default}
 .jt-kupon summary::-webkit-details-marker{display:none}
 .jt-kupon summary small{margin-left:6px;color:var(--muted);font-weight:400}
 .jt-kupon .davet-f{padding-bottom:6px}
+/* Uzun alttan sayfalar (jeton ekranı gibi) ekrandan taşınca kendi içinde kayar; üstü her zaman görünür */
+.sheet{max-height:calc(100dvh - 12px - var(--safe-t, 0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
