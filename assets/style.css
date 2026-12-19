@@ -1328,9 +1328,21 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 @media (max-width:380px){.seg{gap:16px}.seg-b{font-size:17px}}
 @media (max-width:340px){.seg{gap:12px}.seg-b{font-size:16px}}
 .pano-top b{color:var(--ink)}
-.ks-alt{flex-wrap:wrap;row-gap:6px}
-.ks-sira{white-space:nowrap}
-.ks-deg{flex:1 0 100%;order:3;height:34px;background:var(--fog);color:var(--ink)}
+/* Pano kartı: sayaç ve Değiştir kartın altına yaslı (iki kolonda düğmeler aynı hizada); üstte sayaç ("12 seçenekten 1."),
+   altında ‹ Değiştir ›. Görünen düğmeler aynı boyda, dokunma alanı 44×44 (::before); komşu düğmenin alanına taşmaz. */
+.ks-alt{flex-wrap:wrap;gap:6px;margin-top:auto}
+.ks-sira{order:-1;flex:1 0 100%;white-space:nowrap}
+.ks-ok,.ks-ic{position:relative}
+.ks-ok::before{content:"";position:absolute;top:-6px;right:-6px;bottom:-6px;left:-6px}
+.ks-ic::before{content:"";position:absolute;top:-8px;bottom:-6px}
+.ks-ic:first-child::before{left:-14px;right:0}
+.ks-ic:last-child::before{left:0;right:-14px}
+.ks-deg{flex:1;min-width:0;height:34px;padding:0 6px;background:var(--fog);color:var(--ink)}
+.ks-ok.sag{order:1}
+@media (max-width:359px){.ks-alt{justify-content:space-between}.ks-deg{flex:1 0 100%;order:2}}
+/* Pano kartında ürün görseli kırpılmaz (mağaza görselleri 0,70–0,87 oranında, kutu 4:5) */
+.ks .pimg{background:#f4f4f4}
+.ks .pimg img,.ks .pimg .cgal img{object-fit:contain;background:#f4f4f4}
 .ksa small{text-align:left}
 .aim,.pano{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 76px)}
 .ai-yazar textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

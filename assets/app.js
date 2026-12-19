@@ -4139,8 +4139,8 @@
       if (!t) { eksik++; return '<div class="ks">' + ust + ISK_KART + "</div>"; }
       if (s.u !== t.u || s.s !== t.s) yeniSecim = true;
       s.u = t.u; s.s = t.s; top += t.eff; n++; mags.add(t.s); secilen.push({ s, x: l[j] });
-      return '<div class="ks' + (s.kilit ? " kilit" : "") + '">' + ust + kartEtiketli(findCard(t), parcaEtiketi(s.pc, l[j]), rolBul(s.pc)) +
-        '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + (j + 1) + " / " + l.length + '</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>';
+      return '<div class="ks' + (s.kilit ? " kilit" : "") + '">' + ust + findCard(t) +
+        '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + l.length + " seçenekten " + (j + 1) + '.</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>';
     }).join("");
     // Gösterilen ürünün kimliği (adres + mağaza) kombinle saklanır: sayfa yenilenince aynı ürünler gelir (sıra oturum tohumuyla değişir)
     if (yeniSecim && kb === AI.kb) aiKaydet();
