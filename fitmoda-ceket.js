@@ -1,0 +1,5 @@
+/* Dipbu katalog: fitmoda · ceket · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı] */
+(window.KATALOG = window.KATALOG || {})["fitmoda|ceket"] = {ub:"",ib:"",ab:"",at:"2026-12-19T19:02",r:[
+["Essentials Padded Vest Yelek Siyah",2279,5699,"https://www.fitmoda.com/urun/puma-essentials-padded-vest-yelek-siyah-26505","https://fitmoda.mncdn.com/mnresize/500/-/Assets/Supplementler/Thumbs/puma_essentials_padded_vest_yelek_siyah_120416.jpeg","e",["STD"],"Puma","https://ad.reklm.com/aff_c?offer_id=61275&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.fitmoda.com%2Furun%2Fpuma-essentials-padded-vest-yelek-siyah-26505%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"]
+]};

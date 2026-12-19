@@ -1,0 +1,5 @@
+/* Dipbu katalog: sportive · pijama · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı] */
+(window.KATALOG = window.KATALOG || {})["sportive|pijama"] = {ub:"",ib:"",ab:"",at:"2026-12-19T19:02",r:[
+["Cotton Poncho Unisex Lacivert Yüzücü Bornoz",4999.9,0,"https://www.sportive.com.tr/arena-cotton-poncho-unisex-lacivert-yuzucu-bornoz-009651700/","https://0990b9-sportive.akinoncloudcdn.com/products/2026/03/13/11257319/2acee271-b957-40b3-b8db-61e43be0afdd.jpg","ke",["L/XL"],"Arena","https://ad.reklm.com/aff_c?offer_id=1603&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.sportive.com.tr%2Farena-cotton-poncho-unisex-lacivert-yuzucu-bornoz-009651700%2F%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}","Mavi"]
+]};
