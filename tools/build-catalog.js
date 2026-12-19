@@ -44,6 +44,8 @@ const { descOf, fabOf, kumasAyikla } = require("./aciklama");
 /* Kategori fotoğrafı (ki): kategori kısa yollarında (Dipbu Home, Kategoriler) dip listesinde ürünü olmayan kategoriye de fotoğraf.
    O kategoride en çok fotoğraflı ürünü olan mağazanın, fiyat sırasında %40'taki ürünü (en ucuz uç çoğu zaman aksesuar/yedek parça). */
 const kGorsel = {};
+// Marka adı tek biçim (tools/marka.js): "PUMA" / "Puma" gibi yazımlar bütün mağazalarda aynı ada çevrilir
+const MARKA = require("./marka").markaAdi(require("./marka").hamSayac(RAW), BRANDS).ad;
 
 fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
   const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")), s = d.store;
@@ -56,7 +58,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
     (kat[r.p] = kat[r.p] || []).push({
       n: String(r.n).replace(/\s+/g, " ").trim(), now: r.now, old: r.old > r.now ? r.old : 0,
       u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join(""),
-      sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? r.br : "", rk: r.rk || "", md: r.md || "",
+      sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? MARKA(r.br) : "", rk: r.rk || "", md: r.md || "",
       ims: r.md && IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 7) : [],   // renk dosyası için: o rengin diğer fotoğrafları
       ds: r.ds || "", fb: r.fb || "", ek: IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 6) : []   // ek dosyası: açıklama, kumaş, fotoğraflar
     });
