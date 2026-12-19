@@ -105,15 +105,7 @@ add({ url: "/dipbu", title: "Dipbu'da buldum: en yüksek indirimli ürünler", i
   body: "<h1>Dipbu'da buldum</h1><p>Mağazaların kendi indirim sayfalarından seçilmiş, en yüksek indirimli ürünler. Fiyatlar " + fDay(W.PRODUCTS_UPDATED || today) + " tarihinde mağaza sitesinde görüldü.</p>" + NAV +
     ul(deals.map(x => '<li><a href="' + esc(x.u) + '" rel="nofollow noopener">' + esc(x.b) + " " + esc(x.n) + "</a>: " + tl(x.now) + " (önceki fiyat " + tl(x.old) + ", %" + x.pct + " indirim)</li>")) });
 
-const soon = live.filter(c => !started(c)).sort((a, b) => a.start.localeCompare(b.start));
-const ending = live.filter(c => started(c) && c.end).sort((a, b) => a.end.localeCompare(b.end));
-add({ url: "/takvim", title: "İndirim takvimi", index: true, prio: "0.7",
-  desc: "Önümüzdeki günlerde başlayacak ve bitecek indirimler: hangi mağazada kampanya ne zaman başlıyor, ne zaman bitiyor.",
-  body: "<h1>İndirim takvimi</h1>" + NAV + "<h2>Yakında başlayacak</h2>" + ul(soon.map(cLine)) + "<h2>İlk bitecek kampanyalar</h2>" + ul(ending.map(cLine), 60) });
-
-add({ url: "/kampanyalar", title: "Tüm kampanyalar", index: true, prio: "0.7",
-  desc: nStores + " mağazada bugün geçerli " + nLive + " kampanya: indirimler, kart ve operatör avantajları.",
-  body: "<h1>Tüm kampanyalar</h1>" + NAV + ul(live.slice().sort((a, b) => (b.pct || 0) - (a.pct || 0)).map(cLine), 150) });
+// "Mağaza kampanyaları ve kuponları" bölümü (/kampanyalar, /takvim) kaldırıldı (19 Aralık 2026); eski adresler uygulamada mağazalara gider
 
 const MIN_BRAND = 3, MIN_SUB = 4;
 PRODUCTS.forEach(p => {

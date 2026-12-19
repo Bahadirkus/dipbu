@@ -4395,7 +4395,7 @@
   }
 
   function footerLinks() {
-    return '<div class="foot-brand"><img src="/assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Dipbu\'da buldum.</span></div><nav class="foot-social" aria-label="Sosyal medya"><a href="https://www.instagram.com/dipbu.app/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@dipbu.app" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/dipbuapp" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/profile.php?id=61597221013801" target="_blank" rel="noopener">Facebook</a></nav><nav class="foot-links" aria-label="Site bilgileri"><a href="#/kampanyalar">Kampanyalar</a><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
+    return '<div class="foot-brand"><img src="/assets/logo.svg" alt="Dipbu" width="54" height="24"><span>Dipbu\'da buldum.</span></div><nav class="foot-social" aria-label="Sosyal medya"><a href="https://www.instagram.com/dipbu.app/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@dipbu.app" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/dipbuapp" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/profile.php?id=61597221013801" target="_blank" rel="noopener">Facebook</a></nav><nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
   }
 
   /* ================= Ekranlar ================= */
@@ -4700,7 +4700,7 @@
     } else if (seg === "kampanya") {
       body = liveSaved.length ? list(liveSaved) +
           '<div class="pad" style="margin-top:14px"><button class="btn block line" data-share-list>' + I.share + " Listeyi paylaş (WhatsApp vb.)</button></div>"
-        : empty("♡", "Henüz kayıtlı kampanya yok", "Bir kampanyayı açıp “Kaydet”e dokun; burada toplansın, istersen WhatsApp'tan paylaş.", "#/kampanyalar", "Kampanyalara göz at");
+        : empty("♡", "Henüz kayıtlı kampanya yok", "Bir kampanyayı açıp “Kaydet”e dokun; burada toplansın, istersen WhatsApp'tan paylaş.", "#/magazalar", "Mağazalara göz at");
       if (gone) body += '<p class="note">' + gone + ' kaydının süresi doldu. <button class="link-btn" data-clear-gone>Temizle</button></p>';
     } else if (seg === "magaza") {
       body = favStores.length ? '<div class="list">' + favStores.map(storeRow).join("") + "</div>"
@@ -4778,68 +4778,6 @@
       '<p class="note">' + esc(t.warn) + (flat(t) ? "" : " Hesap örnektir ve “varan” oranların en iyi durumunu gösterir; son tutarı mağazanın sepeti belirler.") + " Kampanyalar mağaza tarafından değiştirilebilir.</p>" +
       '<div class="actionbar"><div class="actionbar-in">' + (t.code ? '<button class="btn line" data-copy="' + esc(t.code) + '">Kodu kopyala</button>' : "") +
       '<a class="btn accent" href="' + esc(outUrl(t.first)) + '" target="_blank" rel="' + relOut(aff) + '"' + (t.code ? ' data-copygo="' + esc(t.code) + '"' : "") + ' data-out="' + t.brand + '" data-ck="' + t.id + '">Mağazaya git ' + I.ext + "</a></div></div>" };
-  }
-
-  // --- Tüm kampanyalar (ve "şu gün bitenler") ---
-  function scrAll(params) {
-    if (params.gun && /^\d{4}-\d\d-\d\d$/.test(params.gun)) {
-      const d = parseDay(params.gun);
-      const l = ITEMS.filter(c => vis(c) && c.st.kind === "active" && sameDay(c.st.endDate, d)).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byPct(a, b));
-      return { tab: "kesfet", html: appbarBack(fDay(d) + " bitenler", "#/takvim") +
-        '<p class="count" style="padding-top:14px"><b>' + l.length + "</b> kampanyanın son günü " + fLong(d) + ". Favori mağazaların önce.</p>" +
-        (l.length ? list(l) : empty("🗓️", "Bu güne biten kampanya yok", "", "#/takvim", "Takvime dön")) };
-    }
-    const only = false;   // kupon bölümü kaldırıldı
-    const live = ITEMS.filter(c => genOK(c) && (isLive(c) || c.st.kind === "soon") && (!only || c.code));
-    const by = {}; live.forEach(c => { (by[c.brand] = by[c.brand] || []).push(c); });
-    const keys = Object.keys(by).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
-    const nCode = ITEMS.filter(c => genOK(c) && isLive(c) && c.code).length, hasProd = new Set(findsRaw().map(x => x.s));
-    const group = k => {
-      const l = by[k].slice().sort((a, b) => (!!b.code - !!a.code) || byPct(a, b)), codes = l.filter(c => c.code), rest = l.filter(c => !c.code);
-      return '<details class="camps cg" data-name="' + esc(norm(BRANDS[k].name)) + '"><summary>' + logoOpen(k, " sm") + '</span><span class="cg-t"><span class="cg-n">' + esc(BRANDS[k].name) + "</span><small>" +
-        (rest.length ? rest.length + " kampanya" : "") + (rest.length && codes.length ? ", " : "") + (codes.length ? codes.length + " kupon" : "") + "</small></span>" + I.chev + "</summary>" +
-        (codes.length ? '<div class="cg-codes">' + codes.map(c => '<div class="ccrow"><span class="cccode"><code>' + esc(c.code) + '</code><button class="copy-btn" data-copy="' + esc(c.code) + '">Kopyala</button></span><a href="#/kampanya/' + c.key + '">' + esc(c.title) + "</a></div>").join("") + "</div>" : "") +
-        list(rest, { noLogo: true }) +
-        '<p class="note"><a href="#/marka/' + k + '">' + (hasProd.has(k) ? esc(BRANDS[k].name) + " ürünlerini gör" : esc(BRANDS[k].name) + " sayfası") + "</a></p></details>";
-    };
-    return { tab: "", html: appbarBack("Kampanyalar", "#/profil") +
-      '<div class="psearch"><label class="search-field">' + I.search + '<span class="sr">Mağaza ara</span><input type="search" id="camp-filter" placeholder="Mağaza ara" autocomplete="off" enterkeyhint="search"></label></div>' +
-      '<div class="chips"><a class="chip' + (only ? "" : " on") + '" href="#/kampanyalar">Tümü <span class="n">' + ITEMS.filter(c => genOK(c) && (isLive(c) || c.st.kind === "soon")).length + '</span></a>' +
-      '<a class="chip" href="#/takvim">Takvim <span class="n">' + ITEMS.filter(c => genOK(c) && (c.st.kind === "soon" || (c.st.kind === "active" && c.st.endDate))).length + "</span></a></div>" +
-      '<p class="count"><b>' + keys.length + "</b> mağaza. Mağazaya dokun, kampanyalarını gör.</p>" +
-      (keys.length ? '<div id="camp-list">' + keys.map(group).join("") + '</div><div id="camp-empty" hidden>' + empty("", "Mağaza bulunamadı", "Farklı bir yazım dene.") + "</div>" : empty("", "Şu an listelenen kampanya yok", "")) +
-      '<p class="note">Kampanya bilgileri mağazaların duyurularına dayanır, ' + dataDate() + " tarihinde kontrol edildi. Geçerliliğini mağazanın sitesinde doğrula.</p>" };
-  }
-
-  // --- İndirim takvimi ---
-  function scrCalendar() {
-    const t0 = CTX.t0;
-    const started = ITEMS.filter(c => c.type === "sezon" && genOK(c) && c.st.kind === "open" && c.st.started).sort((a, b) => a.st.started - b.st.started);
-    let out = "";
-    let shown = 0;
-    for (let i = 0; i <= 30; i++) {
-      const d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i);
-      const starts = ITEMS.filter(c => c.st.kind === "soon" && genOK(c) && sameDay(c.st.startDate, d));
-      const ends = ITEMS.filter(c => c.st.kind === "active" && vis(c) && sameDay(c.st.endDate, d));
-      if (!starts.length && !ends.length) continue;
-      shown++;
-      const favEnds = ends.filter(c => favs.has(c.brand) || saved.has(c.key)).sort(byPct);
-      const rest = ends.filter(c => !favs.has(c.brand) && !saved.has(c.key));
-      const restBrands = brandsOf(rest);
-      const label = i === 0 ? "Bugün" : i === 1 ? "Yarın" : WD[d.getDay()];
-      out += '<section class="day"><div class="day-head"><span class="dh-d"><b>' + d.getDate() + "</b>" + MON_S[d.getMonth()] + '</span><span class="dh-t"><b>' + label + "</b>" + (i > 1 ? "" : ", " + fDay(d)) + "</span></div><div class=\"list\">" +
-        starts.map(c => '<div class="ev"><a class="ev-main" href="#/kampanya/' + c.key + '">' + logoOpen(c.brand, " sm") + '</span><span class="ev-tx"><b>' + esc(c.b.name) + ' indirimi başlıyor</b><span>' + esc(c.badge) + ", " + esc(c.title) + "</span></span></a>" +
-          '<button class="star-btn bell" data-remind="' + c.key + '" aria-label="' + esc(c.b.name) + ' için hatırlatma kur">' + I.bell + "</button></div>").join("") +
-        favEnds.map(c => dealRow(c, { extra: favs.has(c.brand) ? "favori" : "kayıtlı" })).join("") +
-        (rest.length ? '<a class="ev ev-more" href="#/kampanyalar?gun=' + isoDay(d) + '"><span class="stack">' + restBrands.slice(0, 3).map(k => logoOpen(k, " sm") + "</span>").join("") + '</span><span class="ev-tx"><b>' +
-          rest.length + " kampanya bitiyor</b><span>" + esc(restBrands.slice(0, 3).map(k => BRANDS[k].name).join(", ")) + (restBrands.length > 3 ? " ve " + (restBrands.length - 3) + " mağaza daha" : "") + "</span></span>" + I.chev + "</a>" : "") +
-        "</div></section>";
-    }
-    return { tab: "", html: appbarBack("İndirim takvimi", "#/kampanyalar") +
-      '<p class="count" style="padding-top:14px">Önümüzdeki 30 gün: hangi indirim ne zaman başlıyor, hangisi ne zaman bitiyor. Zile dokun, hatırlatma kur.</p>' +
-      (started.length ? '<section class="section" style="margin-top:8px">' + secHead("Şu an süren sezon indirimleri", "") + list(started) + "</section>" : "") +
-      (shown ? '<div style="margin-top:16px">' + out + "</div>" : empty("🗓️", "Önümüzdeki günlerde kayıtlı tarih yok", "Yeni tarih açıklandığında burada görünecek.")) +
-      '<p class="note">Sezon indirimi tarihleri markaların duyurularına ve haberlere dayanır; mağaza değiştirebilir. Favori mağazalarının ve kaydettiğin kampanyaların bitişleri tek tek gösterilir.</p>' };
   }
 
   // --- Kampanya detayı ---
@@ -4950,9 +4888,6 @@
           KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '"><span><b>' + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
           '<a class="p-row" href="#/kisi/yeni"><span>' + (KISILER.length ? "Yeni profil ekle" : "Beden profili oluştur") + "</span>" + I.chev + "</a>" +
         "</div></section>" +
-      '<section class="section"><div class="p-card" style="padding:0">' +
-        '<a class="p-row" href="#/kampanyalar"><span>Mağaza kampanyaları</span>' + I.chev + "</a>" +
-      "</div></section>" +
       '<section class="section"><div class="p-card" style="padding:0">' +
         '<a class="p-row" href="#/hakkinda"><span>Hakkımızda' + (SITE.email ? " ve iletişim" : "") + "</span>" + I.chev + "</a>" +
         '<a class="p-row" href="#/gizlilik"><span>Gizlilik ve çerezler</span>' + I.chev + "</a>" +
@@ -5122,7 +5057,8 @@
       case "indirim": r = scrPBrand(parts[1], parts[2], params); if (r.title) title = r.title; break;
       case "urun": if (parts[2] && WHO.some(w => w[0] === parts[2]) && !params.k) params.k = parts[2]; r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; if (PMAP[parts[1]] && parts[2] && WHO.some(w => w[0] === parts[2])) title = WHO.find(w => w[0] === parts[2])[1] + " " + PMAP[parts[1]].name.toLocaleLowerCase("tr-TR") + " indirimleri"; break;
       case "magazalar": r = scrStores(params); break;
-      case "kuponlar": r = scrAll({}); break;   // eski adres: kupon bölümü kaldırıldı
+      // "Mağaza kampanyaları ve kuponları" bölümü kaldırıldı (19 Aralık 2026): eski adresler mağazalara gider
+      case "kuponlar": case "kampanyalar": case "takvim": r = scrStores(params); break;
       case "dipbu": r = params.p ? scrItem(params.p, params) : scrFinds(params); if (r.title) title = r.title; break;
       case "kombin": r = scrKombin(); title = "Fotoğraftan kombin"; break;
       case "gunun-kombini": r = scrGK(parts[1] === "erkek" ? "erkek" : "kadin"); title = "Günün kombini"; break;
@@ -5145,8 +5081,6 @@
         history.replaceState(null, "", urlOf("#/")); stack[stack.length - 1] = "#/"; current = "#/";
         return renderHam(opts);
       }
-      case "kampanyalar": r = scrAll(params); break;
-      case "takvim": r = scrCalendar(); break;
       case "kampanya": r = scrDeal(parts[1]); if (BYKEY[parts[1]]) title = BYKEY[parts[1]].b.name + ": " + BYKEY[parts[1]].badge; break;
       case "profil": r = scrProfile(); break;
       case "kisi": r = scrKisi(parts[1], params); break;
