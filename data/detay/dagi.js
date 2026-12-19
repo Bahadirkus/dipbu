@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (dagi): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["dagi"] = { at: "2026-12-19T18:08", base: "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/", items: {
+(window.PDETAIL = window.PDETAIL || {})["dagi"] = { at: "2026-12-19T19:02", base: "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/", items: {
   "https://www.dagi.com.tr/products/lacivert-modal-beli-lastikli-arka-cep-detayli-sort-23sm16146me_lc": {"im":["23SM16146ME_LC_1.webp?v=1759920042","23SM16146ME_LC_2.webp?v=1759920042","23SM16146ME_LC_3.webp?v=1759920041","23SM16146ME_LC_4.webp?v=1759920042"]},
   "https://www.dagi.com.tr/products/mavi-nakis-detayli-dokuma-camisole-sort-takim-26sw84136bb_340": {"im":["26SW84136BB_340_1.jpg?v=1774366949","26SW84136BB_340_2.jpg?v=1774366948","26SW84136BB_340_3.jpg?v=1774366949","26SW84136BB_340_4.jpg?v=1774366948","26SW84136BB_340_5.jpg?v=1774366949","26SW84136BB_340_6.jpg?v=1774366948"]},
   "https://www.dagi.com.tr/products/yesil-v-yaka-kisa-kol-celliant-pijama-takimi-24sm18467ba_379": {"im":["24SM18467BA_379_1.webp?v=1759930116","24SM18467BA_379_2.webp?v=1759930117","24SM18467BA_379_3.webp?v=1759930116","24SM18467BA_379_4.webp?v=1759930116","24SM18467BA_379_5_6ed4d348-392a-45b1-9026-73bd49a29b26.webp?v=1759930116","24SM18467BA_379_6.webp?v=1759930116"]},
