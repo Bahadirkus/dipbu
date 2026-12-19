@@ -765,7 +765,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const ks = [...k.d.querySelectorAll(".pano .ks")], ad = i => ((ks[i] && ks[i].querySelector(".pcard")) || {}).textContent || "";
     // Modelin ikinci çantası ("siyah çanta") düşer: bir kombinde tek çanta
     bak("AI kombin: el çantası istenince el ya da omuz çantası, okul/kalem/beslenme/sırt çantası değil; ikinci çanta yok", ks.length === 3 && /el çanta|clutch|portföy|abiye|tote|omuz|çapraz/i.test(ad(2)) && !/sırt|kalem|beslenme|okul|valiz|bel çanta|laptop|evrak/i.test(ad(2)), ks.length + " parça · " + ad(2).slice(0, 80));
-    bak("AI kombin: önerilen parça kartın başlığında yazıyor, fotoğrafta etiket yok", ks.length >= 3 && ks.every(x => !x.querySelector(".pcard .ks-ne") && (x.querySelector(".ks-ust b") || {}).textContent) && /Elbise/.test(ks[0].querySelector(".ks-ust b").textContent), ks.map(x => (x.querySelector(".ks-ust b") || {}).textContent).join(", "));
+    bak("AI kombin: önerilen parça kartın başlığında yazıyor, fotoğrafta etiket yok", ks.length >= 3 && ks.every(x => !x.querySelector(".pcard .ks-ne") && (x.querySelector(".ks-ust b") || {}).textContent) && /elbise/i.test(ks[0].querySelector(".ks-ust b").textContent), ks.map(x => (x.querySelector(".ks-ust b") || {}).textContent + (x.querySelector(".pcard .ks-ne") ? " [etiket var]" : "")).join(", "));
     bak("AI kombin: JS hatası yok", k.hatalar.length === 0, k.hatalar.join(" · "));
     k.w.close();
   })();
