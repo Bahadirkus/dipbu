@@ -4239,10 +4239,10 @@
   // Mankene gidecek parçalar: giysi, dış giyim, ayakkabı ve çanta (takı ve aksesuar yok); fotoğrafı gösterilebilen ürünler
   function mankenUrunleri(kb, src) {
     const l = [];
-    kb.slotlar.forEach(sl => {
+    kb.slotlar.forEach((sl, si) => {
       const r = rolBul(sl.pc), sira = MANKEN_ROL.indexOf(r); if (sira < 0 || l.some(u => u.rol === r)) return;
       const ad = slotListe(sl, kb, src), x = ad[Math.min(sl.sec || 0, Math.max(0, ad.length - 1))], t = x && katCoz(x);
-      if (t && t.img && /^https:\/\//.test(t.img)) l.push({ sira, rol: r, img: t.img, ad: t.n, b: t.b, k: sl.pc.kategori });
+      if (t && t.img && /^https:\/\//.test(t.img)) l.push({ sira, rol: r, img: t.img, ad: t.n, b: t.b, k: sl.pc.kategori, si });   // si: panodaki parçanın sırası (gösterilmeyen notu)
     });
     l.sort((a, b) => a.sira - b.sira);
     return l.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) ? l.slice(0, 6) : [];
@@ -4258,9 +4258,12 @@
   const mankenHtml = M => {
     const bas = '<h2 id="sheet-t">Mankende</h2>', kul = M.kullan || M.urunler;
     const liste = '<ul class="mnk-l">' + kul.map(u => "<li>" + esc([u.b, u.ad].filter(Boolean).join(" · ")) + "</li>").join("") + "</ul>";
-    const disarda = M.urunler.filter(u => !kul.includes(u)).map(u => PMAP[u.k] ? PMAP[u.k].name.toLocaleLowerCase("tr-TR") : u.k);
-    const not = '<p class="note">Yapay zekayla oluşturulmuş temsili görsel: ürünlerin mağaza fotoğraflarından, Dipbu\'nun sabit mankeninde üretilir. Renk, kesim ve detay üründen farklı olabilir; ürünün gerçek fotoğrafları ürün sayfasındadır.' +
-      (disarda.length ? " Mankende gösterilmeyen: " + esc(disarda.join(", ")) + "." : "") + "</p>";
+    /* Mankende gösterilmeyen: panodaki bütün parçalar içinden çizilmeyenler (rolü olmayan kemer, takı, atkı da; M.parcalar
+       panodaki parça adları). Panodan gelmeyen görselde (M.parcalar yok) eskisi gibi gönderilen ürünlerden çizilmeyenler. */
+    const disarda = M.parcalar ? M.parcalar.map((a, si) => a && !kul.some(u => u.si === si) ? a.toLocaleLowerCase("tr-TR") : "").filter(Boolean)
+      : M.urunler.filter(u => !kul.includes(u)).map(u => PMAP[u.k] ? PMAP[u.k].name.toLocaleLowerCase("tr-TR") : u.k);
+    const not = (disarda.length ? '<p class="note">Mankende gösterilmeyen: ' + esc(disarda.join(", ")) + ".</p>" : "") +
+      '<p class="note">Yapay zekayla oluşturulmuş temsili görsel: ürünlerin mağaza fotoğraflarından, Dipbu\'nun sabit mankeninde üretilir. Renk, kesim ve detay üründen farklı olabilir; ürünün gerçek fotoğrafları ürün sayfasındadır.</p>';
     // .mnk-s: bekleme ve sonuç aynı ölçüde; yatay telefonda görsel solda, başlık ve liste sağda (style.css)
     if (M.durum === "yukleniyor") return '<div class="mnk-s">' + bas + '<div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Manken hazırlanıyor…</p><small>Yaklaşık 10 sn</small></div>' + liste + not + "</div>";
     if (M.durum === "hata") return bas + '<p class="kmb-hata" role="alert">' + esc(M.hata) + '</p><div class="kmb-dug"><button class="btn accent" data-ksmanken>Yeniden dene</button><button class="btn line" data-close-sheet>Kapat</button></div>';
@@ -4285,7 +4288,8 @@
     if (MANKEN_DURUM && MANKEN_DURUM.durum === "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) return;   // çift dokunuş
     const urunler = hazir || mankenUrunleri(kb, kbKaynak());
     if (urunler.length < 2) { toast("Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
-    const M = MANKEN_DURUM = { durum: "yukleniyor", urunler, kullan: mankenKullan(urunler) };
+    const M = MANKEN_DURUM = { durum: "yukleniyor", urunler, kullan: mankenKullan(urunler),
+      parcalar: kb.slotlar ? kb.slotlar.map(sl => slotListe(sl, kb, kbKaynak()).length ? pSlotAd(sl) : "") : null };   // panodaki parça adları (ürünü olmayan parça boş)
     openSheet(mankenHtml(M));
     try {
       let j;
@@ -4416,7 +4420,7 @@
     const satir = p => { const h = p.id && BRANDS[p.s] && PMAP[p.p] ? "#/dipbu?p=" + p.id + "&mz=" + p.s + "&kt=" + p.p : "";
       const ic = (p.img ? '<img src="' + esc(kucukGorsel(p.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "<span></span>") +
         '<span class="gkp-ad"><small>' + esc(pSlotAd({ pc: p.pc })) + "</small><b>" + esc(p.b || "") + "</b> " + esc(p.n || "") + "</span>" +
-        '<span class="gkp-f">' + (p.old > p.f ? "<s>" + tlx(p.old) + "</s>" : "") + "<b>" + tlx(p.f) + "</b></span>";
+        '<span class="gkp-f">' + (p.old > p.f ? "<s>" + tl(p.old) + "</s>" : "") + "<b>" + tl(p.f) + "</b></span>";   // kuruşsuz: parça fiyatı yuvarlanmış saklanır (gkHazirla), eski fiyat da öyle yazılır
       return h ? '<a class="gkp-r" href="' + h + '" data-pu="' + esc(p.u) + '">' + ic + "</a>" : '<div class="gkp-r">' + ic + "</div>"; };
     const kayitli = KOMBINLER.some(k => k.id === "gk-" + G.gun + "-" + cins);
     return { tab: "", html: appbarBack("Günün kombini", "#/") + '<section class="gkp">' + ust +
@@ -4760,10 +4764,11 @@
   function scrPBrands() {
     const tam = pBrandsTam(), l = (tam || pBrands()).slice().sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "tr"));
     const brIMG = {}; findsRaw().forEach(x => { const k = bslug(x.b); if (x.img && !brIMG[k]) brIMG[k] = x.img; });
+    const brMag = {}; Object.keys(BRANDS).forEach(s2 => { brMag[bslug(BRANDS[s2].name)] = s2; });   // mağazası olan marka (GAP, COLIN'S…): mağazalar listesindeki logo
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("mar") + kimSekmeGlobal() +
       '<div class="pad" style="margin:12px 0 6px"><label class="search-field">' + I.search + '<span class="sr">Marka ara</span><input type="search" id="brand-filter" placeholder="Marka ara (' + l.length + ' marka)" autocomplete="off"></label></div>' +
       (l.length ? '<div class="list pbr" id="brand-list">' + l.map(e => '<a class="store" data-name="' + esc(norm(e.name)) + '" href="#/indirim/' + e.k + '">' +
-          '<span class="brim">' + markaLogo(e.k, brIMG[e.k], e.name) + "</span>" +
+          '<span class="brim">' + (brMag[e.k] ? logoOpen(brMag[e.k]) + "</span>" : markaLogo(e.k, brIMG[e.k], e.name)) + "</span>" +
           '<span class="s-main"><span class="s-nm">' + esc(e.name) + '</span><br><span class="s-sub">' + (tam ? "<b>" + e.n.toLocaleString("tr-TR") + "</b> ürün" + (e.pct ? ", %" + e.pct + "'e varan indirim" : "") + " · " : "") +
           [...e.st].map(s2 => esc(BRANDS[s2].name)).join(", ") + "</span></span>" + I.chev + "</a>").join("") + '<p class="count" id="brand-empty" hidden>Bu adla marka yok.</p></div>'
         : empty("", "Bu seçimde marka yok", "“Hepsi”ni seçersen bütün markaları görürsün.")) +
@@ -5199,7 +5204,7 @@
   }
 
   function scrNotFound(msg) {
-    return { tab: "", html: appbarBack("Bulunamadı", "#/") + empty("🤷", "Sayfa bulunamadı", msg || "Aradığın sayfa yok ya da kaldırılmış.", "#/", "Keşfet'e dön") };
+    return { tab: "", yok: 1, html: appbarBack("Bulunamadı", "#/") + empty("🤷", "Sayfa bulunamadı", msg || "Aradığın sayfa yok ya da kaldırılmış.", "#/", "Dipbu'ya dön") };
   }
   const dataDate = () => { const d = window.DATA_UPDATED ? parseDay(window.DATA_UPDATED) : null; return d ? fDay(d) + " " + d.getFullYear() : "—"; };
 
@@ -5347,7 +5352,7 @@
       case "hakkinda": case "gizlilik": case "kosullar": r = scrInfo(parts[0]); break;
       default: r = scrNotFound();
     }
-    document.title = (title || TITLES[parts[0]] || "İndirimli giyim ve ayakkabı ürünleri tek yerde") + " · Dipbu";
+    document.title = (r && r.yok ? "Sayfa bulunamadı" : title || TITLES[parts[0]] || "Giyim, ayakkabı ve takı indirimleri tek yerde") + " · Dipbu";   // ana sayfa: index.html <title> ve tools/build-pages.js HOME_T ile aynı metin
     const app = document.getElementById("app");
     // Aynı ekran yenilenirken (katalog parçası indi…) arama kutusuna yazmaya devam edilebilsin: odak, yazı ve öneriler korunur
     const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || opts.keepChips !== false) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;

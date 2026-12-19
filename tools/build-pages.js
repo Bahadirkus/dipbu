@@ -68,7 +68,7 @@ const crumbsLd = list => ({ "@context": "https://schema.org", "@type": "Breadcru
 /* ---------- sayfalar ---------- */
 const pages = [];
 const add = p => pages.push(p);
-const HOME_T = "İndirimli giyim ve ayakkabı ürünleri tek yerde";
+const HOME_T = "Giyim, ayakkabı ve takı indirimleri tek yerde";
 const HOME_D = deals.length.toLocaleString("tr-TR") + " indirimli ürün, " + nStores + " mağaza: güncel fiyat, stoktaki bedenler ve mağazanın sepet fiyatı. Beğendiğini sepetine ekle, ödemeyi mağazanın kendi sitesinde yap.";
 
 add({ url: "/", file: "index.html", title: HOME_T, desc: HOME_D, index: true, prio: "1.0",
