@@ -1384,7 +1384,7 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .uye-ad{display:flex;flex-direction:column;gap:2px}
 .uye-ad b{font-size:17px}
 .uye-ad small{color:var(--muted);font-size:13px}
-.uye-sil{margin-top:8px}
+.uye-sil{margin:8px 16px 0;width:calc(100% - 32px)}
 .uye-serit{display:flex;align-items:center;gap:10px;margin:4px 16px 10px;padding:12px 14px;border-radius:14px;background:var(--fog,#f4f4f2);color:var(--ink);font-size:14px;font-weight:600;line-height:1.35}
 .uye-serit span{flex:1}
 .uye-serit svg{width:18px;height:18px;flex:none}
@@ -1536,7 +1536,7 @@ a.gk-kart:active{opacity:.85}
 .jt-1{margin-left:8px;color:var(--muted);font-size:13px;font-weight:500}
 .ai-hak b{color:var(--ink);font-weight:600}
 .ai-hak span{flex:1}
-.jt-satir{display:flex;align-items:center;gap:10px;width:100%;padding:14px 16px;border:0;text-align:left;cursor:pointer;font:500 15px/1.3 var(--body,inherit);color:var(--ink)}
+.jt-satir{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);padding:14px 16px;border:0;text-align:left;cursor:pointer;font:500 15px/1.3 var(--body,inherit);color:var(--ink)}
 .jt-satir span{flex:1}
 .jt-satir svg{width:18px;height:18px;flex:none}
 .jt-plus-et{font-style:normal;margin-left:6px;padding:2px 7px;border-radius:6px;background:var(--fog);color:var(--ink-2);font-size:12px;font-weight:600}
