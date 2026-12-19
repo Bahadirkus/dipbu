@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-19T10:00", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-19T18:08", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/gomlek-p-323671": {"im":["76GALY10.N0132.003-1-260128010037082.jpg","76GALY10.N0132.003-2-260128010037233.jpg"]},
   "https://www.jeanslab.com/mont-p-336172": {"im":["77GAUD01.CQD55.899-1-240906075422973.jpg","77GAUD01.CQD55.899-2-240906075423154.jpg"]},
   "https://www.jeanslab.com/t-shirt-p-324029": {"im":["76PAHG07.CJ300.003-1-260128010039907.jpg","76PAHG07.CJ300.003-2-260128010040097.jpg"]},
@@ -342,6 +342,7 @@
   "https://www.jeanslab.com/t-shirt-p-371241": {"im":["79GAHT08.CJ00T.G03-1-251112152808713.jpg","79GAHT08.CJ00T.G03-2-251112152808785.jpg"]},
   "https://www.jeanslab.com/sweatshirt-p-371249": {"im":["79GAI309.FS201.G89-1-251112152809459.jpg","79GAI309.FS201.G89-2-251112152809521.jpg"]},
   "https://www.jeanslab.com/sweatshirt-p-371253": {"im":["79GAI3ZB.FS207.G89-1-260128010041751.jpg","79GAI3ZB.FS207.G89-2-260128010041823.jpg"]},
+  "https://www.jeanslab.com/mont-p-371289": {"im":["79GAS406.U0030.S28-1-251112152811980.jpg","79GAS406.U0030.S28-2-251112152812061.jpg"]},
   "https://www.jeanslab.com/jc-b_metal-lettering-style-3-p-371324": {"im":["79RA4BB3.ZS766.899-1-251128121550272.jpg","79RA4BB3.ZS766.899-2-251128121550343.jpg"]},
   "https://www.jeanslab.com/jc-b_metal-lettering-style-11-p-371335": {"im":["79RA4BBD.ZS766.899-1-251112152819352.jpg","79RA4BBD.ZS766.899-2-251112152819394.jpg"]},
   "https://www.jeanslab.com/jc-d_puffy-foulard-style-5-p-371342": {"im":["79RA4BD5.ZS748.899-1-251112152821654.jpg","79RA4BD5.ZS748.899-2-251112152821697.jpg"]},
@@ -864,6 +865,5 @@
   "https://www.jeanslab.com/ceket-p-392849": {"im":["WCEI2628.KHV-1-261117123549863.jpg","WCEI2628.KHV-2-261117123550072.jpg"]},
   "https://www.jeanslab.com/ceket-p-392851": {"im":["WCEI2629.MVI-1-261116132310824.jpg","WCEI2629.MVI-2-261116132312299.jpg"]},
   "https://www.jeanslab.com/ceket-p-392852": {"im":["WCEI2630.KHV-0-261116062609072.jpeg","WCEI2630.KHV-1-261116132313292.jpg"]},
-  "https://www.jeanslab.com/gomlek-p-392857": {"im":["WGOI2608.KRM-1-261116132355222.jpg","WGOI2608.KRM-2-261116132355564.jpg"]},
-  "https://www.jeanslab.com/lacivert-erkek-triko-p-393059": {"im":["D29560.C259.J561-1-261102144522935.jpg","D29560.C259.J561-2-261102144523029.jpg"]}
+  "https://www.jeanslab.com/gomlek-p-392857": {"im":["WGOI2608.KRM-1-261116132355222.jpg","WGOI2608.KRM-2-261116132355564.jpg"]}
 } };

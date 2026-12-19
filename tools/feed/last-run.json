@@ -1,18 +1,18 @@
 {
- "at": "2026-12-19T07:00:12.326Z",
+ "at": "2026-12-19T15:08:56.890Z",
  "stores": [
   {
    "store": "colins",
    "ok": false,
-   "etag": "\"6b25a04c-66e4c\"",
-   "lm": "Fri, 18 Dec 2026 21:06:20 GMT",
-   "items": 15859,
-   "products": 5501,
+   "etag": "\"6b2648f8-66969\"",
+   "lm": "Sat, 19 Dec 2026 09:06:00 GMT",
+   "items": 15791,
+   "products": 5489,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5496,
+    "yeni": 5484,
     "toplu": 0
    },
    "kesik": {},
@@ -21,19 +21,19 @@
   {
    "store": "sportive",
    "ok": true,
-   "etag": "\"6b2451da-58cbb6\"",
-   "lm": "Thu, 17 Dec 2026 21:19:22 GMT",
-   "items": 21439,
-   "products": 4243,
+   "etag": "\"6b264c40-59c28c\"",
+   "lm": "Sat, 19 Dec 2026 09:20:00 GMT",
+   "items": 21653,
+   "products": 4259,
    "rows": 900,
    "sayac": {
-    "gercek": 143,
+    "gercek": 266,
     "sahte": 5,
-    "yeni": 6266,
+    "yeni": 6171,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5
+   "secs": 2
   },
   {
    "store": "columbia",
@@ -50,49 +50,49 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "puma",
    "ok": true,
-   "etag": "\"6b25a337-139c19\"",
-   "lm": "Fri, 18 Dec 2026 21:18:47 GMT",
-   "items": 14009,
-   "products": 3165,
-   "rows": 408,
+   "etag": "\"6b264bb7-1389bc\"",
+   "lm": "Sat, 19 Dec 2026 09:17:43 GMT",
+   "items": 13924,
+   "products": 3160,
+   "rows": 410,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3038,
+    "yeni": 3034,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 1
+  },
+  {
+   "store": "sporthink",
+   "ok": true,
+   "etag": "\"6b264c25-3b355a\"",
+   "lm": "Sat, 19 Dec 2026 09:19:33 GMT",
+   "items": 37409,
+   "products": 8829,
+   "rows": 1118,
+   "sayac": {
+    "gercek": 1384,
+    "sahte": 1,
+    "yeni": 8211,
     "toplu": 0
    },
    "kesik": {},
    "secs": 2
   },
   {
-   "store": "sporthink",
-   "ok": true,
-   "etag": "\"6b25a3a9-3b4947\"",
-   "lm": "Fri, 18 Dec 2026 21:20:41 GMT",
-   "items": 37470,
-   "products": 8839,
-   "rows": 1121,
-   "sayac": {
-    "gercek": 1387,
-    "sahte": 1,
-    "yeni": 8219,
-    "toplu": 0
-   },
-   "kesik": {},
-   "secs": 6
-  },
-  {
    "store": "hatemoglu",
    "ok": true,
-   "etag": "\"6b25a10c-7f34b\"",
-   "lm": "Fri, 18 Dec 2026 21:09:32 GMT",
-   "items": 8170,
-   "products": 3348,
+   "etag": "\"6b2649a6-7eecf\"",
+   "lm": "Sat, 19 Dec 2026 09:08:54 GMT",
+   "items": 8150,
+   "products": 3343,
    "rows": 255,
    "sayac": {
     "gercek": 7,
@@ -106,16 +106,16 @@
   {
    "store": "hotic",
    "ok": true,
-   "etag": "\"6b25a111-5b409\"",
-   "lm": "Fri, 18 Dec 2026 21:09:37 GMT",
+   "etag": "\"6b2649ab-5b438\"",
+   "lm": "Sat, 19 Dec 2026 09:08:59 GMT",
    "items": 6080,
    "products": 6080,
    "rows": 563,
    "sayac": {
     "gercek": 1,
     "sahte": 0,
-    "yeni": 2492,
-    "toplu": 2317
+    "yeni": 2489,
+    "toplu": 2314
    },
    "kesik": {},
    "secs": 1
@@ -123,66 +123,66 @@
   {
    "store": "koton",
    "ok": true,
-   "etag": "\"6b25a2fa-126612e\"",
-   "lm": "Fri, 18 Dec 2026 21:17:46 GMT",
-   "items": 68892,
-   "products": 22687,
-   "rows": 6,
+   "etag": "\"6b264b7b-12613a4\"",
+   "lm": "Sat, 19 Dec 2026 09:16:43 GMT",
+   "items": 68819,
+   "products": 22657,
+   "rows": 7,
    "sayac": {
-    "gercek": 6,
+    "gercek": 7,
     "sahte": 0,
-    "yeni": 21730,
+    "yeni": 21712,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 19
+   "secs": 5
   },
   {
    "store": "ayakkabidunyasi",
    "ok": true,
-   "etag": "\"6b25a03f-147e31\"",
-   "lm": "Fri, 18 Dec 2026 21:06:07 GMT",
-   "items": 7738,
-   "products": 5886,
+   "etag": "\"6b2648ea-147c8f\"",
+   "lm": "Sat, 19 Dec 2026 09:05:46 GMT",
+   "items": 7735,
+   "products": 5883,
    "rows": 63,
    "sayac": {
     "gercek": 63,
     "sahte": 0,
-    "yeni": 7327,
-    "toplu": 0
-   },
-   "kesik": {},
-   "secs": 3
-  },
-  {
-   "store": "dagi",
-   "ok": true,
-   "etag": "\"6b25a060-d469d\"",
-   "lm": "Fri, 18 Dec 2026 21:06:40 GMT",
-   "items": 16202,
-   "products": 3593,
-   "rows": 900,
-   "sayac": {
-    "gercek": 5,
-    "sahte": 1,
-    "yeni": 3477,
+    "yeni": 7324,
     "toplu": 0
    },
    "kesik": {},
    "secs": 2
   },
   {
+   "store": "dagi",
+   "ok": true,
+   "etag": "\"6b26490c-d42a3\"",
+   "lm": "Sat, 19 Dec 2026 09:06:20 GMT",
+   "items": 16183,
+   "products": 3588,
+   "rows": 900,
+   "sayac": {
+    "gercek": 5,
+    "sahte": 1,
+    "yeni": 3472,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 1
+  },
+  {
    "store": "jeanslab",
    "ok": true,
-   "etag": "\"6b25a114-55b92\"",
-   "lm": "Fri, 18 Dec 2026 21:09:40 GMT",
-   "items": 4517,
-   "products": 4517,
+   "etag": "\"6b2649ae-55b0b\"",
+   "lm": "Sat, 19 Dec 2026 09:09:02 GMT",
+   "items": 4515,
+   "products": 4515,
    "rows": 900,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4304,
+    "yeni": 4302,
     "toplu": 0
    },
    "kesik": {},
@@ -191,84 +191,84 @@
   {
    "store": "gap",
    "ok": true,
-   "etag": "\"6b25a102-3b7436\"",
-   "lm": "Fri, 18 Dec 2026 21:09:22 GMT",
-   "items": 38133,
-   "products": 4966,
+   "etag": "\"6b26499d-3ab9ed\"",
+   "lm": "Sat, 19 Dec 2026 09:08:45 GMT",
+   "items": 37614,
+   "products": 4929,
    "rows": 900,
    "sayac": {
-    "gercek": 2,
+    "gercek": 4,
     "sahte": 0,
-    "yeni": 8626,
-    "toplu": 8390
+    "yeni": 8544,
+    "toplu": 8275
    },
    "kesik": {},
-   "secs": 4
+   "secs": 2
   },
   {
    "store": "ms",
    "ok": true,
-   "etag": "\"6b25a324-3d7f81\"",
-   "lm": "Fri, 18 Dec 2026 21:18:28 GMT",
-   "items": 41865,
-   "products": 7238,
+   "etag": "\"6b264ba3-3ce693\"",
+   "lm": "Sat, 19 Dec 2026 09:17:23 GMT",
+   "items": 41467,
+   "products": 7164,
    "rows": 900,
    "sayac": {
-    "gercek": 833,
+    "gercek": 774,
     "sahte": 0,
-    "yeni": 7900,
-    "toplu": 7714
+    "yeni": 7882,
+    "toplu": 7444
    },
    "kesik": {},
-   "secs": 4
+   "secs": 2
   },
   {
    "store": "saatsaat",
    "ok": true,
-   "etag": "\"6b25a345-20e6d0\"",
-   "lm": "Fri, 18 Dec 2026 21:19:01 GMT",
+   "etag": "\"6b264bc4-20e6e2\"",
+   "lm": "Sat, 19 Dec 2026 09:17:56 GMT",
    "items": 25839,
    "products": 25839,
    "rows": 47,
    "sayac": {
     "gercek": 47,
     "sahte": 13,
-    "yeni": 12519,
-    "toplu": 0
-   },
-   "kesik": {},
-   "secs": 3
-  },
-  {
-   "store": "konyalisaat",
-   "ok": true,
-   "etag": "\"6b25a2af-18b701\"",
-   "lm": "Fri, 18 Dec 2026 21:16:31 GMT",
-   "items": 12922,
-   "products": 6704,
-   "rows": 272,
-   "sayac": {
-    "gercek": 272,
-    "sahte": 48,
-    "yeni": 5688,
+    "yeni": 12521,
     "toplu": 0
    },
    "kesik": {},
    "secs": 2
   },
   {
+   "store": "konyalisaat",
+   "ok": true,
+   "etag": "\"6b264b34-18baef\"",
+   "lm": "Sat, 19 Dec 2026 09:15:32 GMT",
+   "items": 12922,
+   "products": 6704,
+   "rows": 412,
+   "sayac": {
+    "gercek": 414,
+    "sahte": 47,
+    "yeni": 5538,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 1
+  },
+  {
    "store": "fitmoda",
    "ok": true,
-   "etag": "\"6b25a0c6-46dc6\"",
-   "lm": "Fri, 18 Dec 2026 21:08:22 GMT",
+   "etag": "\"6b264965-46dc4\"",
+   "lm": "Sat, 19 Dec 2026 09:07:49 GMT",
    "items": 713,
    "products": 291,
-   "rows": 126,
+   "rows": 125,
    "sayac": {
     "gercek": 1,
     "sahte": 0,
-    "yeni": 125,
-    "toplu": 125
+    "yeni": 124,
+    "toplu": 124
    },
    "kesik": {},
    "secs": 0
@@ -276,8 +276,8 @@
   {
    "store": "tac",
    "ok": false,
-   "etag": "\"6b25a3af-13273\"",
-   "lm": "Fri, 18 Dec 2026 21:20:47 GMT",
+   "etag": "\"6b264c4b-13275\"",
+   "lm": "Sat, 19 Dec 2026 09:20:11 GMT",
    "items": 1231,
    "products": 1231,
    "rows": 0,
@@ -293,15 +293,15 @@
   {
    "store": "linens",
    "ok": false,
-   "etag": "\"6b25a309-1565d\"",
-   "lm": "Fri, 18 Dec 2026 21:18:01 GMT",
-   "items": 1256,
-   "products": 1256,
+   "etag": "\"6b264b8a-1558e\"",
+   "lm": "Sat, 19 Dec 2026 09:16:58 GMT",
+   "items": 1253,
+   "products": 1253,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1170,
+    "yeni": 1167,
     "toplu": 0
    },
    "kesik": {},
@@ -310,32 +310,32 @@
   {
    "store": "madamecoco",
    "ok": true,
-   "etag": "\"6b25a32b-8c950\"",
-   "lm": "Fri, 18 Dec 2026 21:18:35 GMT",
-   "items": 3768,
-   "products": 1514,
+   "etag": "\"6b264baa-8d4f8\"",
+   "lm": "Sat, 19 Dec 2026 09:17:30 GMT",
+   "items": 3781,
+   "products": 1525,
    "rows": 8,
    "sayac": {
     "gercek": 9,
     "sahte": 0,
-    "yeni": 2433,
+    "yeni": 2443,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "kutahyaporselen",
    "ok": true,
-   "etag": "\"6b25a307-139b3\"",
-   "lm": "Fri, 18 Dec 2026 21:17:59 GMT",
-   "items": 492,
-   "products": 492,
+   "etag": "\"6b264b89-13948\"",
+   "lm": "Sat, 19 Dec 2026 09:16:57 GMT",
+   "items": 491,
+   "products": 491,
    "rows": 48,
    "sayac": {
     "gercek": 4,
     "sahte": 1,
-    "yeni": 468,
+    "yeni": 467,
     "toplu": 0
    },
    "kesik": {},
@@ -343,7 +343,358 @@
   }
  ],
  "okStores": 17,
- "dusen": 0,
- "dusenler": [],
+ "dusen": 302,
+ "dusenler": [
+  {
+   "s": "sportive",
+   "n": "adidas adidas F50 Hyperfast Pro Fg Erkek Beyaz Futbol Krampo",
+   "u": "https://www.sportive.com.tr/adidas-f50-hyperfast-pro-fg-erkek-beyaz-futbol-krampon-kj3438/",
+   "once": 14679.2,
+   "simdi": 8159.2
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SLAZENGER Slazenger SL.09.2647.2.390 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/slazenger-sl0926472300-kol-saati",
+   "once": 6799,
+   "simdi": 4079.4
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SLAZENGER Slazenger SL.09.2614.3.110 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/slazenger-sl-09-2614-3-110",
+   "once": 4999,
+   "simdi": 2999.4
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SLAZENGER Slazenger SL.09.2614.3.230 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/slazenger-sl-09-2614-3-230",
+   "once": 4999,
+   "simdi": 2999.4
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SLAZENGER Slazenger SL.09.2644.3.130 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/slazenger-sl-09-2644-3-130",
+   "once": 5499,
+   "simdi": 3299.4
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SLAZENGER Slazenger SL.09.2644.3.220 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/slazenger-sl-09-2644-3-220",
+   "once": 5499,
+   "simdi": 3299.4
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SLAZENGER Slazenger SL.09.2644.3.320 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/slazenger-sl-09-2644-3-320",
+   "once": 4999,
+   "simdi": 2999.4
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SLAZENGER Slazenger SL.09.2644.3.520 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/slazenger-sl-09-2644-3-520",
+   "once": 5499,
+   "simdi": 3299.4
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Streak Unisex Beyaz Voleybol Dizlik N.VP.05.100.XX",
+   "u": "https://www.sportive.com.tr/nike-streak-unisex-beyaz-voleybol-dizlik-n-vp-05-100-xx/",
+   "once": 2199.9,
+   "simdi": 1539.93
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Streak Knee Pad Unisex Siyah Voleybol Dizliği N.VP",
+   "u": "https://www.sportive.com.tr/nike-streak-knee-pad-unisex-siyah-voleybol-dizligi-n-vp-05-001-2s/",
+   "once": 2199.9,
+   "simdi": 1539.93
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Streak Volleyball Knee Pad Unisex Beyaz Voleybol D",
+   "u": "https://www.sportive.com.tr/nike-streak-volleyball-knee-pad-unisex-beyaz-voleybol-dizlik-n-vp-05-100-2s/",
+   "once": 2199.9,
+   "simdi": 1539.93
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Delfin 85303-3NM-NBG Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-85303-3nm-nbg-kol-saati",
+   "once": 101400,
+   "simdi": 70980
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Delfin 85303-357RN-NRN Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-85303-357rn-nrn-kol-saati",
+   "once": 101400,
+   "simdi": 70980
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Delfin 85303-357GNM-NGN Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-85303-357gnm-ngn-kol-saati",
+   "once": 105000,
+   "simdi": 73500
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Delfin 85303-357GNCAV-VONB Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-85303-357gncav-vonb-kol-saati",
+   "once": 101400,
+   "simdi": 70980
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Delfin Mecano 85303-3M-VNRO Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-delfin-mecano-85303-3m-vnro-kol-saati",
+   "once": 101400,
+   "simdi": 70980
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Delfin Mecano 85303-37NCAJ-NJ Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-delfin-mecano-85303-37ncaj-nj-kol-saati",
+   "once": 101400,
+   "simdi": 70980
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Neptunian 80801-3VM-VDN Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-80801-3vm-vdn-kol-saati",
+   "once": 107400,
+   "simdi": 75180
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Neptunian 80801-3NRM-NIR Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-80801-3nm-nin-kol-saati",
+   "once": 107400,
+   "simdi": 75180
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Neptunian 80801-3BUM-BUIN Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-80801-3bum-buin-kol-saati",
+   "once": 107400,
+   "simdi": 75180
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Neptunian 80801-3NCA-NIN Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-neptunian-80801-3nca-nin-kol-saati",
+   "once": 107400,
+   "simdi": 75180
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Neptunian 80801-3BUCAB-BUIN Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-neptunian-80801-3bucab-buin-kol-saati",
+   "once": 107400,
+   "simdi": 75180
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox SkyDiver 80126-BRN-BUIDR Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-80126-3bum-buin-kol-saati",
+   "once": 120000,
+   "simdi": 84000
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Skydiver 80126-357RNM-NIRB Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-80126-357rnm-nirb-kol-saati",
+   "once": 117000,
+   "simdi": 81900
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Skydiver 80126-357RNM-VIR Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-skydiver-80126-357rnm-vir-kol-saati",
+   "once": 117000,
+   "simdi": 81900
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox 80120-3VM-VDN1 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-80120-3nm-nin-kol-saati",
+   "once": 81000,
+   "simdi": 56700
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox 38003-TINRO-CARO Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-38003-tinro-caro-kol-saati",
+   "once": 89400,
+   "simdi": 62580
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox Chronorally Full Set 38003-TINR-CANBR",
+   "u": "https://www.konyalisaat.com.tr/edox-38003-tinr-canbr-kol-saati",
+   "once": 107400,
+   "simdi": 75180
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox 38003-TINGR-GNR Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-38003-tingr-gnr-kol-saati",
+   "once": 89400,
+   "simdi": 62580
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox 38003-TINBU-BRNBU Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-38003-tinbu-brnbu-kol-saati",
+   "once": 89400,
+   "simdi": 62580
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox 10242-TINM-GIDNO Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-10242-tinm-gidno-kol-saati",
+   "once": 113400,
+   "simdi": 79380
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox 10242-TIN-BUIN Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-10242-tin-buin-kol-saati",
+   "once": 66000,
+   "simdi": 46200
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox 01129-TRCA-NCAR Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-01129-trca-ncar-kol-saati",
+   "once": 189000,
+   "simdi": 132300
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox CO-1 01128-3NRCA-NN Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-co-1-01128-3nrca-nn-kol-saati",
+   "once": 197400,
+   "simdi": 138180
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox CO-1 01128-3NOCA-BUIDN Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-co-1-01128-3noca-buidn-kol-saati",
+   "once": 197400,
+   "simdi": 138180
+  },
+  {
+   "s": "konyalisaat",
+   "n": "EDOX Edox CO-1 10255-37RBCAB-BEIDR Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/edox-co-1-10255-37rbcab-beidr-kol-saati",
+   "once": 83400,
+   "simdi": 58380
+  },
+  {
+   "s": "sportive",
+   "n": "Puma Puma Essential No.1 Erkek Siyah Günlük Stil T-Shirt 682",
+   "u": "https://www.sportive.com.tr/puma-essential-no-1-erkek-siyah-gunluk-stil-t-shirt-68253201/",
+   "once": 1599,
+   "simdi": 1199.25
+  },
+  {
+   "s": "konyalisaat",
+   "n": "D1 MILANO D1 Milano SQBL03 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/d1-milano-sqbl03-kol-saati",
+   "once": 19800,
+   "simdi": 14850
+  },
+  {
+   "s": "konyalisaat",
+   "n": "D1 MILANO D1 Milano Polycarbon PCBU13 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/d1-milano-pcbu25",
+   "once": 9800,
+   "simdi": 7350
+  },
+  {
+   "s": "konyalisaat",
+   "n": "D1 MILANO D1 Milano Polycarbon PCBJCR Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/crashed",
+   "once": 8800,
+   "simdi": 6600
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SWISS MILITARY BY CHRONO Swiss Military By Chrono SMP36040.3",
+   "u": "https://www.konyalisaat.com.tr/swiss-military-by-chrono-smp3604005-kol-saati",
+   "once": 12000,
+   "simdi": 9000
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SWISS MILITARY BY CHRONO Swiss Military By Chrono SMA34106.1",
+   "u": "https://www.konyalisaat.com.tr/swiss-military-by-chrono-sma3410611-kol-saati",
+   "once": 51700,
+   "simdi": 38775
+  },
+  {
+   "s": "konyalisaat",
+   "n": "BAUME & MERCIER Baume & Mercier Riviera M0A10721 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/baume--mercier-m0a10721-kol-saati",
+   "once": 225200,
+   "simdi": 168900
+  },
+  {
+   "s": "konyalisaat",
+   "n": "BAUME & MERCIER Baume & Mercier Classima M0A10691 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/baume--mercier-classima-m0a10691-kol-saati",
+   "once": 131800,
+   "simdi": 98850
+  },
+  {
+   "s": "konyalisaat",
+   "n": "BAUME & MERCIER Baume & Mercier Riviera M0A10623 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/baume--mercier-riviera-m0a10623-kol-saati",
+   "once": 188500,
+   "simdi": 141375
+  },
+  {
+   "s": "konyalisaat",
+   "n": "BAUME & MERCIER Baume & Mercier Riviera M0A10618 Kol Saati",
+   "u": "https://www.konyalisaat.com.tr/baume-mercier-riviera-m0a10618-kol-saati",
+   "once": 137900,
+   "simdi": 103425
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SWISS MILITARY BY CHRONO Swiss Military By Chrono Terra Natu",
+   "u": "https://www.konyalisaat.com.tr/swiss-military-by-chrono-sma3411801-kol-saati",
+   "once": 27500,
+   "simdi": 20625
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SWISS MILITARY BY CHRONO Swiss Military By Chrono SMA34110.0",
+   "u": "https://www.konyalisaat.com.tr/swiss-military-by-chrono-sma3411005-kol-saati",
+   "once": 33800,
+   "simdi": 25350
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SWISS MILITARY BY CHRONO Swiss Military By Chrono SMA34100.0",
+   "u": "https://www.konyalisaat.com.tr/swiss-military-by-chrono-sma3410001-kol-saati",
+   "once": 65300,
+   "simdi": 48975
+  },
+  {
+   "s": "konyalisaat",
+   "n": "SWISS MILITARY BY CHRONO Swiss Military By Chrono SMA34077.1",
+   "u": "https://www.konyalisaat.com.tr/swiss-military-by-chrono-sma3407705-kol-saati",
+   "once": 37000,
+   "simdi": 27750
+  }
+ ],
  "feedDegisti": true
 }
