@@ -1,0 +1,20 @@
+# Son APK'nın izinleri (aapt2 dump permissions)
+package: app.dipbu
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='com.android.vending.BILLING'
+permission: app.dipbu.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='app.dipbu.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+
+# Reklam kimliği (AD_ID) ya da reklam/analiz kütüphanesi
+AD_ID izni YOK
+com.google.android.gms:play-services-base:18.0.0 -> 18.5.0 (*)
+com.google.android.gms:play-services-base:18.5.0
+com.google.android.gms:play-services-basement:17.0.0 -> 18.4.0 (*)
+com.google.android.gms:play-services-basement:18.0.0 -> 18.4.0 (*)
+com.google.android.gms:play-services-basement:18.4.0
+com.google.android.gms:play-services-basement:18.4.0 (*)
+(bağımlılık listesinde reklam/analiz kütüphanesi satırı yoksa yukarısı boştur)
