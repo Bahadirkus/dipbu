@@ -192,9 +192,10 @@ const UYE_KANCA = {
     const D = defter(env); if (!D) return null;
     const c = String(req.headers.get("x-dipbu-cihaz") || ""), cihaz = /^[A-Za-z0-9_-]{16,64}$/.test(c) ? "c:" + c : "";
     const r = await D.kayit("u:" + k, cihaz, String((g && g.davet) || "").slice(0, 30), !!u.yeni, u.olusturma || 0);
-    // Mağaza inceleme hesabı (INCELEME_EPOSTA, ör. test@dipbu.app): her girişte 30 gün Dipbu Plus
+    // Mağaza inceleme hesabı (INCELEME_EPOSTA, ör. test@dipbu.app): Dipbu Plus; süresi bittiyse ya da 3 günden az kaldıysa 30 güne çekilir
+    // (her girişte uzatılınca aylık 100 jeton da baştan başlıyordu: hak.js incelemeGiris)
     const ie = String(env.INCELEME_EPOSTA || "").trim().toLowerCase();
-    if (ie && String(u.eposta || "").toLowerCase() === ie) { const x = await D.inceleme("u:" + k, true); if (x && x.durum) r.durum = x.durum; }
+    if (ie && String(u.eposta || "").toLowerCase() === ie) { const x = await D.incelemeGiris("u:" + k); if (x && x.durum) r.durum = x.durum; }
     return r;
   },
   async sil(env, k) { const D = defter(env); if (D) await D.hesapSil("u:" + k); }

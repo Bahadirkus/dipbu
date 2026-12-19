@@ -38,6 +38,7 @@ export const JETON_PAKET = [{ urun: "jeton_20", fiyat: "49 TL", adet: 20 }, { ur
       Sunucunun günlük toplam manken sınırı (MANKEN_GUNLUK) yine geçerlidir. */
 export const DAVET_HEDIYE = 20, TEST_EN_COK = 10, SINIRSIZ = 9999;
 export const INCELEME_GUN = 30, INCELEME_EN_COK = 200;   // App Store / Google Play inceleme ekibi için Plus açan kod
+export const INCELEME_ESIK_GUN = 3;   // inceleme hesabı girişte: Plus'ın bu kadar günden az süresi kaldıysa (ya da bittiyse) uzatılır
 export const URUN = {
   plus_aylik: { tur: "plus", fiyat: 99, ad: "Dipbu Plus aylık", plan: "aylik" },
   plus_yillik: { tur: "plus", fiyat: 699, ad: "Dipbu Plus yıllık", plan: "yillik" },
@@ -233,6 +234,14 @@ export class Defter extends DurableObject {
     this._q("UPDATE hesap SET plus_bitis = MAX(plus_bitis, ?), plus_urun = COALESCE(plus_urun, 'inceleme') WHERE kim = ?", t + INCELEME_GUN * GUN, kim);
     if (!once) this._olay(kim, "inceleme", t, null, null);
     return { ok: true, gun: INCELEME_GUN, durum: durumKisa(this._durum(kim, t)) };
+  }
+  /* Mağaza inceleme hesabının (INCELEME_EPOSTA) girişi: Plus yalnızca süresi bittiyse ya da INCELEME_ESIK_GUN'den az
+     kaldıysa "şimdi + 30 gün"e çekilir, yoksa dokunulmaz. Her girişte bitiş kaydığında Plus'ın aylık dönemi de (plusDonemSonu)
+     değişip 100 jeton baştan başlıyordu. Kod girerek açılan inceleme (inceleme) değişmedi. */
+  incelemeGiris(kim) {
+    const t = Date.now(), k = this._coz(kim), h = this._h(k);
+    if (h.plus_bitis - t >= INCELEME_ESIK_GUN * GUN) return { ok: true, gun: 0, durum: durumKisa(this._durum(k, t)) };
+    return this.inceleme(kim, true);
   }
   /* Hesap silinince: kimlik yerine özeti kalır (satın almalar, kalan jeton ve davet hakkı aynı Apple/Google hesabıyla
      yeniden girişte geri gelir; silip yeniden açarak davet hediyesi çoğaltılamaz). Cihaz bağı ve günlük izler silinir. */
