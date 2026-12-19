@@ -14,9 +14,10 @@ const ONAR_U = "https://www.colins.com/urun-13-bej", ONAR_ADAY = "https://www.co
 fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN } },
   p: { colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
 let cikti = "";
+const calis = ek => execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
+  env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }, ek) });
 try {
-  cikti = execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
-    env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }) });
+  cikti = calis({});
 } catch (e) { console.log("KALDI: feed hattı çöktü\n" + String(e.stdout || "").slice(-600) + String(e.stderr || "").slice(-600)); process.exit(1); }
 const w = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^koton-/.test(f)).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w));
 const K = w.KATALOG || {}, satir = k => ((K[k] || {}).r || [])[0] || [];
@@ -81,6 +82,15 @@ const T2 = [
   ["ad: Türkçe harf dönüşümünün bozduğu Latin sözcük düzelir (W Nıke Swoosh Wınd → W Nike Swoosh Wind), Türkçe sözcük ve ek (Kadın, 6-Lı) değişmez",
     !!bul(KF, "fitmoda|sweat", /^W Nike Swoosh Wind Kadın Sweatshirt Siyah$/) && !!bul(KM, "madamecoco|evsofra", /^Travis 6-Lı Çay Tabağı$/)]
 ];
+/* Mağazalar listesindeki gerçek indirimli sayısı: üst sınır listeyi kesince (burada CAP_STORE=1) liste kısalır,
+   window.INDIRIMLI sınırsız çalışmadaki sayıyı verir; kesilmeyen mağaza INDIRIMLI'de yer almaz */
+{
+  const say = o => (o.DEALS || []).reduce((a, x) => (a[x.s] = (a[x.s] || 0) + 1, a), {}), s1 = say(pw), pw2 = {};
+  try { calis({ CAP_STORE: "1" }); new Function("window", fs.readFileSync(path.join(T, "data", "products.js"), "utf8"))(pw2); } catch (e) {}
+  const s2 = say(pw2), I = pw2.INDIRIMLI || {};
+  T2.push(["gerçek indirimli sayısı: liste üst sınırla kesilince mağazanın sayısı INDIRIMLI'de ve sınırsız çalışmadakiyle aynı (" + JSON.stringify(I) + ")",
+    Object.keys(I).length > 0 && Object.keys(s1).every(k => (I[k] || s2[k]) === s1[k]) && Object.keys(I).every(k => s2[k] < I[k])]);
+}
 let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
 if (!process.env.TUT) fs.rmSync(T, { recursive: true, force: true }); else console.log(T);
 console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T2.length + ")");

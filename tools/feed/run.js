@@ -10,7 +10,7 @@
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process"), { modelKur, adKok } = require("./model.js");
 const ROOT = path.join(__dirname, "..", "..");
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
-const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150, CAP_ONAYLI = 1400;   // CAP_ONAYLI: mağaza başına Dipbu onaylı üst sınırı (büyük indirim günlerinde dosya şişmesin)
+const MIN_ROWS = 1, CAP_STORE = +(process.env.CAP_STORE || 900), CAP_CAT = 150, CAP_ONAYLI = 1400;   // CAP_STORE ortamdan yalnızca testte verilir   // CAP_ONAYLI: mağaza başına Dipbu onaylı üst sınırı (büyük indirim günlerinde dosya şişmesin)
 // Katalog: mağazanın stoktaki tüm ürünleri (kategori sayfaları, mağaza sayfası ve sepete ek ürün için)
 // Katalogda sınır yok: mağazanın stoktaki bütün ürünleri yazılır. Dosyaları build-catalog.js parçalara böler,
 // site de yalnızca gösterdiği parçayı indirir. (0 = sınırsız; sınır koyulursa kaç ürünün elendiği günlüğe yazılır.)
@@ -340,6 +340,11 @@ async function readStore(cfg) {
   const mdVar = new Set(), ilkRenk = r => !r.md || !mdVar.has(r.md);
   rows.filter(r => secilir(r) && olculen(r)).sort(sirala).forEach(r => { if (!ilkRenk(r) || out.length >= CAP_ONAYLI) return; if (r.md) mdVar.add(r.md); perCat[r.p] = (perCat[r.p] || 0) + 1; out.push(r); });
   rows.filter(r => secilir(r) && !olculen(r)).sort(sirala).forEach(r => { if (!ilkRenk(r)) return; if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) { if (r.md) mdVar.add(r.md); out.push(r); } });
+  /* Üst sınırlar listeyi kestiyse liste uzunluğu mağazanın gerçek indirimli ürün sayısı değildir (mağazalar listesinde
+     "900 indirimli" görünüyordu). Sınır olmasaydı seçilecek ürünler (aynı sıra, aynı renk kuralı) ayrıca verilir;
+     build-products onları listeyle aynı elemeden geçirip yalnızca sayısını yazar (window.INDIRIMLI). */
+  const tumMd = new Set(), tum = [];
+  rows.filter(secilir).sort((a, z) => (olculen(z) - olculen(a)) || sirala(a, z)).forEach(r => { if (r.md) { if (tumMd.has(r.md)) return; tumMd.add(r.md); } tum.push(r); });
   /* Katalog: mağazanın stoktaki bütün ürünleri. Dipbu listesi yalnızca dip fiyatları gösterir;
      kategori ve mağaza sayfalarında kullanıcı mağazanın tüm ürünlerini görebilsin, sepette eşiğe ulaşmak için
      oradan ürün ekleyebilsin diye ayrı dosyalara yazılır. Sıra: indirim oranı yüksek olan ve ucuz olan önce. */
@@ -350,7 +355,7 @@ async function readStore(cfg) {
       else kKesik[r.p] = (kKesik[r.p] || 0) + 1;   // sınıra takılıp listeye girmeyen ürünler (kaç tane olduğunu bilelim diye)
     });
   if (elenen) console.log("     seçili marka / ürün tipi dışında kalan satır: " + elenen);
-  return { items, groups: groups.size, rows: out, katalog: kat, kesik: kKesik, prices, sayac, alanlar };
+  return { items, groups: groups.size, rows: out, tum: tum.length > out.length ? tum : null, katalog: kat, kesik: kKesik, prices, sayac, alanlar };
 }
 
 /* Fiyat geçmişi (HISTORY_FILE): mağaza → ürün adresi → [[gün, fiyat], ...]; gün = 2026-12-01'den beri geçen gün.
@@ -458,7 +463,7 @@ function hYaz(file, H, day) {
     console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", indirim değil " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : "") +
       (r.kesik && Object.keys(r.kesik).length ? ", katalog sınırına takılan: " + Object.entries(r.kesik).sort((x, y) => y[1] - x[1]).map(x => x[0] + " " + x[1]).join(", ") : ""))));
     if (ok) {
-      fs.writeFileSync(path.join(raw, cfg.store + ".json"), JSON.stringify({ store: cfg.store, type: "feed", origin: new URL(r.rows[0].u).origin, at: report.at, lists: [cfg.slug], thumb: "", n: r.rows.length, rows: r.rows }));
+      fs.writeFileSync(path.join(raw, cfg.store + ".json"), JSON.stringify({ store: cfg.store, type: "feed", origin: new URL(r.rows[0].u).origin, at: report.at, lists: [cfg.slug], thumb: "", n: r.rows.length, rows: r.rows, aday: r.tum || undefined }));
       fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: report.at, rows: r.katalog }));
     } else if (r.katalog && r.katalog.length) {
       fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: report.at, rows: r.katalog }));

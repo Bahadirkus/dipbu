@@ -4787,11 +4787,17 @@
   function scrStores() {
     const ps = prodStores(), maxP = {};
     finds().forEach(x => { maxP[x.s] = Math.max(maxP[x.s] || 0, x.pct); });
-    const urun = ps.reduce((n, e) => n + katTotal(e[0]), 0), dip = ps.reduce((n, e) => n + e[1], 0);
+    const urun = ps.reduce((n, e) => n + katTotal(e[0]), 0);
+    /* İndirimli ürün sayısı: Dipbu listesi mağaza başına üst sınırla kesilir (tools/feed/run.js CAP_STORE 900, CAP_CAT, CAP_ONAYLI);
+       kesilen mağazanın gerçek sayısı window.INDIRIMLI'de (feed yenilemesi yazar), diğerlerinde listedeki sayı gerçektir.
+       Bu bilgiyi taşımayan eski veride gerçek sayı bilinmez: sayı yazılmaz (null). */
+    const IND = window.INDIRIMLI, indSay = (k, n) => !n ? 0 : !IND ? null : IND[k] > 0 ? IND[k] : n >= 900 ? null : n;
+    const dipL = ps.map(e => indSay(e[0], e[1])), dip = dipL.includes(null) ? null : dipL.reduce((a, b) => a + b, 0);
     // Sakin liste: tek renk ailesi, marka rengi yalnızca logoda; bilgi iki kısa satırda
     const kart = ([k, n]) => {
-      const b = BRANDS[k], top = katTotal(k), kg = kargoKisa(k);
-      const ust = n ? '<b>' + n.toLocaleString("tr-TR") + "</b> indirimli" + (maxP[k] ? " · %" + maxP[k] + "'e kadar" : "") : "Şu an indirimli ürün yok";
+      const b = BRANDS[k], top = katTotal(k), kg = kargoKisa(k), say = indSay(k, n);
+      const ust = say ? '<b>' + say.toLocaleString("tr-TR") + "</b> indirimli" + (maxP[k] ? " · %" + maxP[k] + "'e kadar" : "")
+        : say === null ? (maxP[k] ? "En çok %" + maxP[k] + " indirim" : "İndirimli ürün var") : "Şu an indirimli ürün yok";
       const alt = [top ? top.toLocaleString("tr-TR") + " ürün" : "", kg.replace(/ kargo ücretsiz$/, " kargo bedava")].filter(Boolean).join(" · ");
       return '<li class="mrow"><a href="#/marka/' + k + '">' + logoOpen(k, " mr-logo") + "</span>" +
         '<span class="mr-tx"><span class="mr-nm">' + esc(b.name) + '</span><span class="mr-a">' + ust + "</span>" +
@@ -4799,7 +4805,7 @@
         '<button class="star-btn mr-star' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(b.name) + ' favori">' + I.star + "</button></li>";
     };
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("mag") +
-      '<p class="mc-ozet">' + magazaSayisi() + " mağaza · " + (window.KATINDEX ? urun.toLocaleString("tr-TR") + " ürün · " : "") + dip.toLocaleString("tr-TR") + " indirimli</p>" +   // toplam ürün dizin gelince yazılır (0 görünmesin)
+      '<p class="mc-ozet">' + [magazaSayisi() + " mağaza", window.KATINDEX ? urun.toLocaleString("tr-TR") + " ürün" : "", dip !== null ? dip.toLocaleString("tr-TR") + " indirimli" : ""].filter(Boolean).join(" · ") + "</p>" +   // toplam ürün dizin gelince yazılır (0 görünmesin)
       '<ul class="mlist">' + ps.map(kart).join("") + "</ul>" };
   }
 

@@ -84,6 +84,8 @@ const DETAIL = {};   // mağaza → { ürün adresi → detay }
 // Yalnızca toplayıcının okuduğu mağazalar listede kalır: otomatik doğrulanamayan mağazanın ürünü tutulmaz
 // tools/feed/stores.json: ReklamStore feed'inden okunan mağazalar (tools/feed/run.js)
 const AUTO = new Set([].concat(...["scrape", "feed"].map(d => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, d, "stores.json"), "utf8")); } catch (e) { return []; } })).filter(c => !c.kapali).map(c => c.store));   // kapalı mağazanın eski ürünleri de tutulmaz
+// Üst sınırla kesilen mağazanın gerçek indirimli ürün sayısı (products.js · window.INDIRIMLI); bu çalışmada okunmayan mağazanınki eski dosyadan kalır
+const INDIRIMLI = {}; Object.entries(W.INDIRIMLI || {}).forEach(([k, v]) => { if (AUTO.has(k)) INDIRIMLI[k] = v; });
 const keep = {}; (W.DEALS || []).filter(x => AUTO.has(x.s)).forEach(x => (keep[x.s] = keep[x.s] || []).push(x));
 const SEEN = {}; Object.entries(W.PRODUCT_SEEN || {}).forEach(([k, v]) => { if (AUTO.has(k)) SEEN[k] = v; });
 const sentence = v => { const x = String(v).replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"); return x.charAt(0).toLocaleUpperCase("tr") + x.slice(1); };
@@ -104,26 +106,33 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
   const d = JSON.parse(fs.readFileSync(path.join(RAW, f), "utf8")), s = d.store;
   if (!BRANDS[s]) { console.error("Bilinmeyen mağaza: " + s); return; }
   const seen = ist(d.at).slice(0, 10), out = [], drop = { detay: 0, stok: 0, cinsiyet: 0, oran: 0, tekrar: 0 }, urls = new Set();
-  d.rows.forEach(r => {
-    if (!r.d || r.err) { drop.detay++; return; }
+  /* Eleme: listeye girmeyecek satırda null döner (nedeni drop'a yazılır). Üst sınırla kesilen mağazanın gerçek
+     indirimli sayısı da aynı elemeyle sayılır (aşağıda d.aday). */
+  const elek = (r, drop, urls) => {
+    if (!r.d || r.err) { drop.detay++; return null; }
     const now = num(r.now), old = num(r.old);
     /* Dipbu onaylı ürün (düşüşü kendi ölçümümüzde gördüğümüz) oranına bakılmadan alınır — 1 TL'lik düşüş de gerçektir.
        Ölçümümüz olmayan üründe eskisi gibi mağazanın yazdığı en az %30 indirim aranır. */
     const yeterli = ref => ref > now && ref - now >= 5 && (ref - now) / ref >= 0.01;   // en az 5 TL ve %1
     const olculen = yeterli(num(r.r30)) || (r.dd >= 0 && r.dd <= 30 && yeterli(num(r.onc)));
-    if (!(now > 0) || (!olculen && (!(old > now) || Math.round((1 - now / old) * 100) < 30))) { drop.oran++; return; }
+    if (!(now > 0) || (!olculen && (!(old > now) || Math.round((1 - now / old) * 100) < 30))) { drop.oran++; return null; }
     let sz;
     if (r.sza && r.sza.length) {
       const inS = [...new Set((r.sz || []).map(normSize).filter(Boolean))];
       const all = r.sza.map(normSize).filter(Boolean);
-      if (all.length && !inS.length) { drop.stok++; return; }      // bedenli ürün ve stokta beden yok
-      if (!all.length && !(r.sz || []).length) { drop.stok++; return; } // tek ebat ve stokta değil
-      if (!all.length && !r.sza.every(v => ONE.test(String(v).trim()))) { drop.beden = (drop.beden || 0) + 1; return; } // beden etiketi okunamadı: ürün alınmaz
+      if (all.length && !inS.length) { drop.stok++; return null; }      // bedenli ürün ve stokta beden yok
+      if (!all.length && !(r.sz || []).length) { drop.stok++; return null; } // tek ebat ve stokta değil
+      if (!all.length && !r.sza.every(v => ONE.test(String(v).trim()))) { drop.beden = (drop.beden || 0) + 1; return null; } // beden etiketi okunamadı: ürün alınmaz
       if (inS.length) sz = inS;
     }
     // seg: ürünün okunduğu mağaza bölümü (KADIN / ERKEK / ÇOCUK); cinsiyet verisi yoksa bölümden anlaşılır
-    const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s) || (EVK.has(r.p) ? [] : null); if (!g) { drop.cinsiyet++; return; }
-    const u = /^https?:/.test(r.u) ? r.u : d.origin + r.u; if (urls.has(u)) { drop.tekrar++; return; } urls.add(u);
+    const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s) || (EVK.has(r.p) ? [] : null); if (!g) { drop.cinsiyet++; return null; }
+    const u = /^https?:/.test(r.u) ? r.u : d.origin + r.u; if (urls.has(u)) { drop.tekrar++; return null; } urls.add(u);
+    return { now, old, sz, g, u };
+  };
+  d.rows.forEach(r => {
+    const k = elek(r, drop, urls); if (!k) return;
+    const { now, old, sz, g, u } = k;
     const th = THUMB[s] !== undefined ? THUMB[s] : d.thumb;
     const img = thumbed(r.img || "", d.type, th);
     const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? MARKA(r.br) : "") || BRANDS[s].name, n: AD(String(r.n).replace(/\s+/g, " ").trim()), now, old, p: r.p, g, seen, u };
@@ -168,6 +177,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
     out.push(e);
   });
   DETAIL[s] = DETAIL[s] || {};
+  if (Array.isArray(d.aday)) { const u2 = new Set(), d2 = { detay: 0, stok: 0, cinsiyet: 0, oran: 0, tekrar: 0 }; INDIRIMLI[s] = d.aday.filter(r => elek(r, d2, u2)).length; } else delete INDIRIMLI[s];
   keep[s] = out; ats.push(d.at); COLLECT[s] = { type: d.type, list: d.lists }; SEEN[s] = ist(d.at);
   stats.push(s + ": " + out.length + " ürün (" + out.filter(x => x.sz).length + " bedenli; atılan: " + Object.entries(drop).filter(x => x[1]).map(x => x[0] + " " + x[1]).join(", ") + ")");
 });
@@ -225,6 +235,10 @@ window.PRODUCT_SOURCES = {
 window.DEALS = [
 ${all.map(line).join(",\n")}
 ];
+
+/* Mağaza başına gerçek indirimli ürün sayısı: yalnızca listesi üst sınırla (tools/feed/run.js CAP_STORE, CAP_CAT, CAP_ONAYLI)
+   kesilen mağazalar; diğerlerinde DEALS'taki sayı gerçektir. Mağazalar listesindeki "N indirimli" buradan okunur. */
+window.INDIRIMLI = ${j(INDIRIMLI)};
 
 /* Dipbu'daki mağazalar (ürünü olan): sitedeki ve uygulamadaki bütün "N mağaza" sayıları buradan okunur (tek kaynak) */
 window.MAGAZALAR = ${j([...new Set([...KATS, ...all.map(x => x.s)])].filter(k => BRANDS[k]).sort())};
