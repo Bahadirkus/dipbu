@@ -3723,7 +3723,9 @@
     const e = aiOku(AI.ist || "");
     if (e.cins) { AI.bil.cins = e.cins; AI.bil.cc = e.cc || (e.cins === "cocuk" ? AI.bil.cc || "" : ""); } if (e.butce) AI.bil.butce = e.butce;
     if (!AI.kb) {
-      if (!AI.bil.cins && !e.ev) { aiSoru("cins"); aiKaydet(); render({ keepChips: true }); aiKaydir(); return; }
+      /* "Kimin için" yalnızca istek anlaşılınca sorulur (kombin ya da ürün araması). Kurallarımızın anlamadığı istek kişi
+         sorulmadan Dipbu AI'a gider (yine tek model çağrısı); model kombin derse kişi o zaman sorulur (aiCagir). */
+      if (!AI.bil.cins && !e.ev && (e.kombin || aramaAnlasildi(AI.ist || "", e))) { aiSoru("cins"); aiKaydet(); render({ keepChips: true }); aiKaydir(); return; }
       if (AI.bil.cins === "cocuk" && !AI.bil.cc && e.kombin && !e.ev) { aiSoru("cc"); aiKaydet(); render({ keepChips: true }); aiKaydir(); return; }
       if (e.kombin && !e.ev && AI.bil.butce === undefined) { aiSoru("butce"); aiKaydet(); render({ keepChips: true }); aiKaydir(); return; }
       // Beden: bir kez sorulur, sonra hatırlanır (kayıtlı profil, hızlı seçim ya da karışık); pano üstünden değiştirilir
@@ -3744,6 +3746,10 @@
   }
   /* Anlaşılan istek kendi kurallarımızla, anında cevaplanır (model çağrılmaz). Döner: cevaplandıysa true. */
   const ARAMA_CEVAP = "Dipbu'daki mağazalardan buldum; beğendiğine dokun, fiyata göre süzmek için “Hepsini gör”.";
+  /* Anlaşılmayan mesaj: sabit metin ve altında örnek çipler. Modelin "anlamadım" cümlesi gösterilmez; modelin cevabı
+     üçüncü kişiyle ya da iç not gibi yazılmışsa ("Kullanıcıya … söyledim") o da gösterilmez, sabit metin kullanılır. */
+  const ANLASILMADI = () => ({ r: "a", t: "Bunu tam anlayamadım. Ne aradığını bir cümleyle yazar mısın?", hata: 1, oneriler: AI.kb ? DEG_ONERI(AI.kb.ortam) : AI_ORNEK.slice(0, 4) });
+  const icNot = t => /(^|[^a-z])(kullanici|asistan)/.test(norm(t || ""));
   function aiYerel(text) {
     const e = aiOku(text), tn = " " + norm(text) + " ";
     if (SELAM.test(norm(text))) { AI.m.push({ r: "a", t: "Merhaba! Ne arıyorsun? “Sade bir mezuniyet kombini” ya da “1.500 TL altı siyah bot” gibi yazabilirsin." }); return true; }
@@ -3779,7 +3785,7 @@
     }
     AI.bekliyor = true; render({ keepChips: true }); aiKaydir();
     const kb = AI.kb, gecmis = AI.m.slice(-8, -1).filter(m => m.t && !m.soru).map(m => ({ rol: m.r === "k" ? "kullanici" : "asistan", metin: m.t }));
-    let j = null, hata = "";
+    let j = null, hata = "", sonraki = "";
     try {
       const ctrl = typeof AbortController === "function" ? new AbortController() : null, zt = ctrl ? setTimeout(() => ctrl.abort(), 60000) : 0;
       const r = await fetch(AI_API, { method: "POST", headers: { "content-type": "application/json" }, signal: ctrl ? ctrl.signal : undefined,
@@ -3805,7 +3811,7 @@
         track("ai_kombin", { parca: AI.kb.slotlar.length, yerel: 1 });
       } else if (AI.kb && /\s(yap|olsun|degistir|ekle|cikar|kaldir|daha|yerine|koy)\s/.test(tn)) AI.m.push({ r: "a", t: "Bunu tam anlayamadım. Kombinde değişiklik için “ceketi siyah yap”, “çanta ekle” ya da “jean yerine kumaş pantolon” gibi yazabilirsin.", hata: 1 });   // kombin yerinde kalır
       else if (aramaAnlasildi(text, e)) AI.m.push({ r: "a", t: kisa + " Aramanı şimdilik kendi arama motorumuzla yaptım.", tur: "urun", arama: text, cins: e.ev ? "" : AI.bil.cins || "", butce: +AI.bil.butce || 0, hata: 1 });
-      else AI.m.push({ r: "a", t: "Bunu tam anlayamadım. Kombin için etkinliği (ör. “düğün için kombin”), ürün için türünü ve rengini (ör. “siyah deri bot”) yazabilirsin.", hata: 1 });
+      else AI.m.push(ANLASILMADI());
     } else {
       // Metinde açıkça yazan kişi (kız çocuğum, eşim) modelin tahmininden önce gelir
       if (j.cinsiyet && j.cinsiyet !== "belirsiz" && !aiOku(text).ev && !aiOku(text).cins) { if (j.cinsiyet !== AI.bil.cins) AI.bil.cc = ""; AI.bil.cins = j.cinsiyet; }
@@ -3827,13 +3833,17 @@
         AI.kb = { baslik: j.baslik || "Kombinin", cins: AI.bil.cins || "", cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, kid, ortam, k,
           slotlar: parcalar.filter(p => PMAP[p.kategori]).map(pc => { const e = eski && eski.slotlar.find(s => ayni(s.pc, pc)); return e ? { pc: Object.assign({}, e.pc, { o: pc.o, m: pc.m, sade: pc.sade }), kilit: e.kilit, u: e.u } : { pc, kilit: false, u: "" }; }) };
         if (eski) eski.slotlar.filter(s => s.kilit && !AI.kb.slotlar.some(n => ayni(n.pc, s.pc))).forEach(s => AI.kb.slotlar.push({ pc: s.pc, kilit: true, u: s.u }));   // kilitli parça kalır
-        AI.m.push({ r: "a", t: j.cevap || "Kombini hazırladım.", oneriler: j.oneriler, tur: "kombin" });
+        AI.m.push({ r: "a", t: (!icNot(j.cevap) && j.cevap) || "Kombini hazırladım.", oneriler: j.oneriler, tur: "kombin" });
         track("ai_kombin", { parca: AI.kb.slotlar.length });
-      } else if (j.niyet === "kombin") { aiSoru("cins"); }
-      else if (j.niyet === "urun") AI.m.push({ r: "a", t: j.cevap || "Bunları buldum.", oneriler: j.oneriler, tur: "urun", arama: j.arama || text, cins: (j.cinsiyet !== "belirsiz" ? j.cinsiyet : "") || (aiOku(text).ev ? "" : AI.bil.cins || ""), butce: j.butce || 0 });
-      else AI.m.push({ r: "a", t: j.cevap || "Bunu Dipbu'da arayamıyorum; giyim, ayakkabı, aksesuar ya da ev ürünü sorabilirsin." });
+      } else if (j.niyet === "kombin") {
+        /* Kombin istendi ama kişi bilinmiyor: önce "Kimin için" sorulur. Cevaptan sonra kombin, modelin anladığı başlıkla
+           ("Sade mezuniyet kombini") kendi kurallarımızla kurulur; aynı istek modele ikinci kez gitmez. */
+        aiSoru("cins"); const b = String(j.baslik || "").trim() || text; sonraki = aiOku(b).kombin ? b : b + " kombini";
+      }
+      else if (j.niyet === "urun") AI.m.push({ r: "a", t: (!icNot(j.cevap) && j.cevap) || "Bunları buldum.", oneriler: j.oneriler, tur: "urun", arama: j.arama || text, cins: (j.cinsiyet !== "belirsiz" ? j.cinsiyet : "") || (aiOku(text).ev ? "" : AI.bil.cins || ""), butce: j.butce || 0 });
+      else AI.m.push(ANLASILMADI());   // anlaşılmadı ya da alışverişle ilgisiz: modelin cümlesi değil, sabit metin
     }
-    AI.ist = ""; aiKaydet();
+    AI.ist = sonraki; aiKaydet();
     if (routeNow().indexOf("#/ai") === 0) { render({ keepChips: true }); aiKaydir(); }
   }
   const aiKaydir = () => requestAnimationFrame(() => { const el = document.querySelector(".aim:last-of-type, .ai-yazar"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); });
