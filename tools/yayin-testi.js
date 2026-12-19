@@ -41,6 +41,18 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
    bloklardaki pencereleri (kataloğun tamamıyla) bellekte tutuyordu; test 4 GB'ı aşıp yayını düşürdü.
    Bölüm kendi fonksiyonunda bitince penceresi bırakılır (tepe bellek ~1,6 GB). Yeni bölüm de böyle sarılmalı. */
 (async () => {
+  // 0) Yüzdenin yönelme eki: uygulamanın yardımcısı (yuzdeYe) 1–100 arası her sayıda, sayının okunuşundan bağımsız
+  //    hesaplanan ekle aynı (son sözcüğün son ünlüsü: kalın → a, ince → e; ünlüyle biten sözcükte araya y)
+  await (async () => { {
+    const t = await ac("/", w => { w.DIPBU_TEST = {}; });
+    const BIR = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"], ON = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"];
+    const okunus = n => n === 100 ? "yüz" : (ON[Math.floor(n / 10)] + " " + BIR[n % 10]).trim();
+    const ek = n => { const s = okunus(n).split(" ").pop(), u = s.match(/[aeıioöuü]/g).pop(); return (/[aeıioöuü]$/.test(s) ? "y" : "") + (/[aıou]/.test(u) ? "a" : "e"); };
+    const f = t.w.DIPBU_TEST.yuzdeYe, yanlis = [];
+    for (let n = 1; n <= 100; n++) { const b = "%" + n + "'" + ek(n); if (!f || f(n) !== b) yanlis.push(n + ": " + (f ? f(n) : "yok") + " ≠ " + b); }
+    bak("yüzde eki: 1–100 arası her sayıda doğru (%82'ye, %40'a, %54'e, %70'e, %61'e, %100'e)", yanlis.length === 0, yanlis.slice(0, 5).join(" · ") || [82, 40, 54, 70, 61, 100].map(f).join(" "));
+    t.w.close();
+  } })();
   // 1) Dip fiyatlar listesi
   await (async () => { {
     const t = await ac("/");

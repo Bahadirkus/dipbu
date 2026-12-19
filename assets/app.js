@@ -242,6 +242,13 @@
   const tl = n => NF0.format(Math.round(n)) + " TL";
   // Ürün fiyatı mağazadaki gibi yazılır: kuruş varsa yuvarlanmaz (466,65 TL)
   const tlx = v => (Number.isInteger(+v) ? NF0 : NF2).format(Number(v)) + " TL";
+  /* Yüzdenin yönelme eki: sayının okunuşundaki son sözcüğe göre (ses uyumu, ünlüyle biten sözcükte y): %82'ye, %40'a,
+     %54'e, %70'e, %61'e, %100'e. Yüzde yazılan her yerde bu kullanılır. */
+  const YONELME_BIR = ["a", "e", "ye", "e", "e", "e", "ya", "ye", "e", "a"];   // sıfır, bir, iki, üç, dört, beş, altı, yedi, sekiz, dokuz
+  const YONELME_ON = ["", "a", "ye", "a", "a", "ye", "a", "e", "e", "a"];      // on, yirmi, otuz, kırk, elli, altmış, yetmiş, seksen, doksan
+  const yonelmeEki = v => { const n = Math.abs(Math.round(+v || 0)); return n % 10 ? YONELME_BIR[n % 10] : !n ? "a" : n % 100 ? YONELME_ON[n % 100 / 10] : n % 1e6 ? "e" : "a"; };   // yüz, bin: e · milyon: a
+  const yuzdeYe = v => "%" + v + "'" + yonelmeEki(v);
+  if (window.DIPBU_TEST) window.DIPBU_TEST.yuzdeYe = yuzdeYe;
   function tacticsAll() {
     return TACTICS_RAW.map(t => {
       const steps = t.steps.map(x => Object.assign({}, x, { c: BYKEY[keyOf({ brand: x.b, title: x.t })] }));
@@ -4785,7 +4792,7 @@
       '<div class="pad" style="margin:12px 0 6px"><label class="search-field">' + I.search + '<span class="sr">Marka ara</span><input type="search" id="brand-filter" placeholder="Marka ara (' + l.length + ' marka)" autocomplete="off"></label></div>' +
       (l.length ? '<div class="list pbr" id="brand-list">' + l.map(e => '<a class="store" data-name="' + esc(norm(e.name)) + '" href="#/indirim/' + e.k + '">' +
           '<span class="brim">' + (brMag[e.k] ? logoOpen(brMag[e.k]) + "</span>" : markaLogo(e.k, brIMG[e.k], e.name)) + "</span>" +
-          '<span class="s-main"><span class="s-nm">' + esc(e.name) + '</span><br><span class="s-sub">' + (tam ? "<b>" + e.n.toLocaleString("tr-TR") + "</b> ürün" + (e.pct ? ", %" + e.pct + "'e varan indirim" : "") + " · " : "") +
+          '<span class="s-main"><span class="s-nm">' + esc(e.name) + '</span><br><span class="s-sub">' + (tam ? "<b>" + e.n.toLocaleString("tr-TR") + "</b> ürün" + (e.pct ? ", " + yuzdeYe(e.pct) + " varan indirim" : "") + " · " : "") +
           [...e.st].map(s2 => esc(BRANDS[s2].name)).join(", ") + "</span></span>" + I.chev + "</a>").join("") + '<p class="count" id="brand-empty" hidden>Bu adla marka yok.</p></div>'
         : empty("", "Bu seçimde marka yok", "“Hepsi”ni seçersen bütün markaları görürsün.")) +
       (tam ? "" : '<p class="count">Ürün sayıları yükleniyor…</p>') };
@@ -4818,7 +4825,7 @@
     const maxPct = live.reduce((m, c) => Math.max(m, c.pct || 0), 0);
     const anyLive = ITEMS.some(c => c.brand === k && isLive(c) && perkOK(c));
     const nn = newIn(live);
-    const sub = live.length ? "<b>" + live.length + "</b> kampanya" + (maxPct ? ", %" + maxPct + "'e kadar" : "")
+    const sub = live.length ? "<b>" + live.length + "</b> kampanya" + (maxPct ? ", " + yuzdeYe(maxPct) + " kadar" : "")
       : soon.length ? "İndirim başlıyor: " + fDay(soon[0].st.startDate)
       : anyLive && gender !== "all" ? GENDER_LABEL[gender] + " için kampanya yok" : "Şu an kampanya yok";
     return '<div class="store" data-name="' + esc(norm(BRANDS[k].name)) + '"><a href="#/marka/' + k + '" style="display:contents">' + logoOpen(k, "") + '</span><span class="s-main"><span class="s-nm">' + esc(BRANDS[k].name) +
@@ -4842,7 +4849,7 @@
     // Sakin liste: tek renk ailesi, marka rengi yalnızca logoda; bilgi iki kısa satırda
     const kart = ([k, n]) => {
       const b = BRANDS[k], top = katTotal(k), kg = kargoKisa(k), say = indSay(k, n);
-      const ust = say ? '<b>' + say.toLocaleString("tr-TR") + "</b> indirimli" + (maxP[k] ? " · %" + maxP[k] + "'e kadar" : "")
+      const ust = say ? '<b>' + say.toLocaleString("tr-TR") + "</b> indirimli" + (maxP[k] ? " · " + yuzdeYe(maxP[k]) + " kadar" : "")
         : say === null ? (maxP[k] ? "En çok %" + maxP[k] + " indirim" : "İndirimli ürün var") : "Şu an indirimli ürün yok";
       const alt = [top ? top.toLocaleString("tr-TR") + " ürün" : "", kg.replace(/ kargo ücretsiz$/, " kargo bedava")].filter(Boolean).join(" · ");
       return '<li class="mrow"><a href="#/marka/' + k + '">' + logoOpen(k, " mr-logo") + "</span>" +
