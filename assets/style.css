@@ -435,6 +435,8 @@ body.sheet-open{overflow:hidden}
 /* ===== Bildirim ===== */
 .toast{position:fixed;left:50%;bottom:calc(var(--tabbar-h) + var(--safe-b) + 16px);transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:22px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.eylem{pointer-events:auto;display:flex;align-items:center;gap:12px;text-align:left;white-space:nowrap}
+.toast-geri{flex:none;min-height:44px;margin:-12px -10px -12px 0;padding:0 10px;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .no-tabbar ~ .toast,.toast.high{bottom:calc(96px + var(--safe-b))}
 
 /* ===== Ürünler | Mağazalar ===== */

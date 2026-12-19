@@ -5494,7 +5494,16 @@
       kbYenidenSec(AI.kb); track("ai_magaza_tercih", { mod: v || "karisik" }); aiKaydet(); soft(); return; }
     if (d.kbbeden !== undefined && AI.kb) { AI.kbBedenSor = true; aiSoru("beden"); aiKaydet(); render({ keepChips: true }); aiKaydir(); return; }
     if (d.magkombin) { const k = d.magkombin; AI = { m: [], bil: { magS: k }, kb: null, ist: "" }; AI.bekliyor = false; track("magaza_kombin", { magaza: k }); aiGonder(BRANDS[k].name + " mağazasından günlük kombin"); return; }
-    if (d.aiyeni !== undefined) { AI = { m: [], bil: {}, kb: null, ist: "" }; AI.bekliyor = false; aiKaydet(); render({ scroll: 0 }); return; }
+    if (d.aiyeni !== undefined) {
+      const yeni = () => { AI = { m: [], bil: {}, kb: null, ist: "" }; AI.bekliyor = false; aiKaydet(); render({ scroll: 0 }); };
+      // Panoda kaydedilmemiş kombin varsa önce sorulur (kombin yoksa ya da kayıtlıysa sorulmaz); cevap aidegis ile işlenir
+      const kayitsiz = AI.kb && AI.kb.slotlar && AI.kb.slotlar.length && !(AI.kb.kid && KOMBINLER.some(k => k.id === AI.kb.kid));
+      if (!kayitsiz) { yeni(); return; }
+      AI_DEGIS = yeni;
+      openSheet('<h2 id="sheet-t">Kombin kaydedilmedi</h2><p>“' + esc(AI.kb.baslik || "Kombinin") + "” yeni sohbette kaybolur.</p>" +
+        '<button class="btn accent block" data-aidegis="kaydet">Kombini kaydet ve yeni sohbet</button><button class="btn line block" data-aidegis="ac">Kaydetmeden devam et</button>');
+      return;
+    }
     if (AI.kb && (d.kskilit || d.kssil || d.ksgec || d.ksdeg || d.kssec || d.ksekle || d.kskaristir !== undefined || d.kskaydet !== undefined || d.ksbutce !== undefined)) {
       const kb = AI.kb, rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
       if (d.kskilit) { const sl = kb.slotlar[+d.kskilit]; if (sl) { sl.kilit = !sl.kilit; toast(sl.kilit ? "Parça kilitlendi; karıştırınca kalır" : "Kilit açıldı"); } }
@@ -5515,7 +5524,7 @@
     if (d.gkkaydet) { gkKaydet(d.gkkaydet); return; }
     if (d.gkpaylas) { gkPaylas(d.gkpaylas); return; }
     if (d.gkduzenle) { const c = d.gkduzenle; aiKombinDegis(() => gkAc(c)); return; }
-    if (d.aidegis) { const ac = AI_DEGIS; AI_DEGIS = null; if (!ac) { closeSheet(); return; } if (d.aidegis === "kaydet" && AI.kb && !kombinKaydet(AI.kb)) return; closeSheet(true); ac(); return; }
+    if (d.aidegis) { const ac = AI_DEGIS; AI_DEGIS = null; if (!ac) { closeSheet(); return; } if (d.aidegis === "kaydet" && AI.kb && !kombinKaydet(AI.kb)) { AI_DEGIS = ac; return; } closeSheet(true); ac(); return; }
     if (d.uygSeritKapat !== undefined) { const b = document.getElementById("uyg-serit"); if (b) b.remove(); try { sessionStorage.setItem("ir-serit", "1"); } catch (er) {} return; }
     if (d.uygSerit !== undefined) {   // mağaza adresi varsa doğrudan mağaza, yoksa indirme penceresi ("çok yakında")
       uygLinkler(L => { const ios = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent || ""), u = ios ? L.ios : L.android;
@@ -5535,7 +5544,17 @@
       if (AI.kb && AI.kb.kid === k.id) { go("#/ai"); return; }   // zaten açık
       aiKombinDegis(() => kayitliKombinAc(k)); return;
     }
-    if (d.kmbsil) { KOMBINLER = KOMBINLER.filter(x => x.id !== d.kmbsil); kombinlerKaydet(); if (AI.kb && AI.kb.kid === d.kmbsil) { delete AI.kb.kid; aiKaydet(); } toast("Kombin silindi"); soft(); return; }
+    if (d.kmbsil) {
+      const i = KOMBINLER.findIndex(x => x.id === d.kmbsil), k = KOMBINLER[i], bagli = !!(AI.kb && AI.kb.kid === d.kmbsil); if (!k) return;
+      KOMBINLER = KOMBINLER.filter(x => x.id !== d.kmbsil); kombinlerKaydet(); if (bagli) { delete AI.kb.kid; aiKaydet(); }
+      toast("Kombin silindi", () => {
+        if (KOMBINLER.some(x => x.id === k.id)) return;
+        KOMBINLER.splice(Math.min(i, KOMBINLER.length), 0, k); kombinlerKaydet();
+        if (bagli && AI.kb && !AI.kb.kid) { AI.kb.kid = k.id; aiKaydet(); }
+        soft();
+      });
+      soft(); return;
+    }
     if (d.kmbgit) { const el = document.getElementById("kmbp-" + d.kmbgit); if (el) { el.scrollIntoView({ block: "start", behavior: "smooth" }); el.classList.add("vurgu"); setTimeout(() => el.classList.remove("vurgu"), 1200); } return; }
     if (d.kmbkur !== undefined) {
       const S = KOMBIN && KOMBIN.sonuc; if (!S) return;
@@ -5615,7 +5634,12 @@
       if (routeNow().indexOf("#/kaydir") === 0) { const x = FINDS.find(y => y.u === d.cartPut); if (x) deckMark(x.id); render({ scroll: 0 }); } else soft();
       return;
     }
-    if (d.cartDel) { cart = cart.filter(c => !(c.u === d.cartDel && (c.sz || "") === (d.sz || ""))); cartSave(); soft(); return; }
+    if (d.cartDel) {
+      const es = c => c.u === d.cartDel && (c.sz || "") === (d.sz || ""), giden = cart.map((c, i) => [i, c]).filter(([, c]) => es(c));
+      cart = cart.filter(c => !es(c)); cartSave(); soft();
+      if (giden.length) toast("Sepetten çıkarıldı", () => { if (cart.some(es)) return; giden.forEach(([i, c]) => cart.splice(Math.min(i, cart.length), 0, c)); cartSave(); soft(); });
+      return;
+    }
     if (d.cartAuto) { cartAuto(d.cartAuto); return; }
     if (d.cartShop) { const g = cartRows().filter(r => r.ok && r.x.s === d.cartShop); cartShop(d.cartShop, cartLink(d.cartShop, g)); return; }
     if (d.cartGo) { cartGuide(d.cartGo); return; }
@@ -5848,7 +5872,13 @@
 
   let toastT;
   window.addEventListener("offline", () => toast("İnternet yok. Son kaydedilen kampanyalar gösteriliyor"));
-  function toast(m) { const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2200); }
+  // geriAl verilirse bildirimde "Geri al" düğmesi çıkar ve bildirim 5 sn durur (silme ve sepetten çıkarma geri alınabilsin)
+  function toast(m, geriAl) {
+    const el = document.getElementById("toast"); el.textContent = m; el.classList.toggle("eylem", !!geriAl);
+    if (geriAl) { const b = document.createElement("button"); b.type = "button"; b.className = "toast-geri"; b.textContent = "Geri al";
+      b.onclick = () => { clearTimeout(toastT); el.classList.remove("show", "eylem"); geriAl(); }; el.appendChild(b); }
+    el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show", "eylem"), geriAl ? 5000 : 2200);
+  }
 
   /* ================= Uygulama (iOS/Android) ================= */
   // Adresi RFC 3986'ya göre geçerli kılar: izinli olmayan her karakter ve tek başına duran % kodlanır
