@@ -4663,11 +4663,10 @@
         '<div style="margin-top:22px">' + perkChips(tmpPerks, "data-tperk", false) + "</div></div>" +
         '<div class="onb-foot"><button class="btn block accent" data-finish="save" id="finish-btn">' + (n ? "Bitir (" + n + " seçili)" : "Seçmeden devam et") + "</button><small>Kişisel bilgi ya da kart numarası istemiyoruz. Seçimlerin sadece bu cihazda kalır.</small></div></div>" };
     }
-    const brandN = magazaSayisi();
     return { noTab: true, noBar: true, html:
       '<div class="onb"><div class="onb-top"><div class="dots" aria-label="Adım 1 / 2"><i class="on"></i><i></i></div><button class="skip" data-finish="skip">Geç</button></div>' +
-      '<div class="onb-body"><div class="onb-hero"><img class="bm" src="/assets/favicon.svg" alt="" width="64" height="64"><h1>Giyimden takıya, indirimler tek yerde</h1><p>' + brandN + ' mağazanın güncel kampanyaları. Ne almak istediğini seç, nerede indirimde olduğunu gör.</p></div>' +
-      '<ul class="onb-points"><li><span>' + I.grid + '</span>Ürüne göre bak: mont, bot, takı, parfüm…</li><li><span>' + I.bell + '</span>Bitmeden ya da başlarken hatırlatma al</li><li><span>' + I.card + '</span>Kartına ve operatörüne özel indirimleri gör</li></ul>' +
+      '<div class="onb-body"><div class="onb-hero"><img class="bm" src="/assets/favicon.svg" alt="" width="64" height="64"><h1>Dipbu\'da buldum.</h1><p>Markaların indirimdeki ürünleri tek yerde.</p></div>' +
+      '<ul class="onb-points"><li><span>' + I.grid + '</span>Bütün mağazalar tek listede</li><li><span>' + I.bell + '</span>Favorinin fiyatı düşünce haber al</li><li><span>' + I.spark + '</span>Kombinini mankende gör</li></ul>' +
       '<div class="onb-q">Kimin için bakıyorsun?</div><div class="options">' +
       GENDERS.map(([k, l]) => '<button class="opt' + (gender === k && onboarded ? " on" : "") + '" data-onb-gender="' + k + '">' + l + "</button>").join("") +
       "</div></div></div>" };
