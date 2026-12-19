@@ -1539,6 +1539,9 @@ a.gk-kart:active{opacity:.85}
 .pano-mnk{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
 .pano-mnk .pano-manken{flex:1;margin:0}
 .jt-1{margin-left:8px;color:var(--muted);font-size:13px;font-weight:500}
+/* "Kombini kaydet" tek satıra 452 px'ten itibaren sığıyor; daha darda "Kaydet" */
+.ks-kisa{display:none}
+@media (max-width:459px){.ks-uzun{display:none}.ks-kisa{display:inline}}
 /* 360 px altı (Dipbu AI): başlıkta "Yeni sohbet" yalnızca +; panoda üstte tam genişlikte Mankende gör (jeton sayacı başlıkta), altta üç eşit düğme */
 @media (max-width:359px){
   .ai-yeni{width:34px;padding:0;justify-content:center}
