@@ -1223,7 +1223,8 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       // Kalan jeton satırı ("hak" yazmaz)
       t.w.DIPBU_TEST.hak.kaydet(HAK0());
       bak("haklar: kalan jeton satırı (Kalan jeton: 2.)", /^Kalan jeton: 2\.$/.test(t.w.DIPBU_TEST.hak.kalan("manken").replace(/<[^>]+>/g, "")) && /Kalan jeton: 97/.test((t.w.DIPBU_TEST.hak.kaydet(HAK0({ plus: true, manken: { kalan: 97, sinir: 100, ek: 0 } })), t.w.DIPBU_TEST.hak.kalan("manken"))) && !/hak/.test(t.w.DIPBU_TEST.hak.kalan("manken").replace(/<[^>]+>/g, "")), t.w.DIPBU_TEST.hak.kalan("manken"));
-      // Dipbu AI sayfasında jeton satırı ve sayfa üstünde jeton; değişince yerinde yenilenir
+      // Dipbu AI sayfasında jeton satırı ve sayfa üstünde jeton; değişince yerinde yenilenir (jeton yalnızca girişliyken görünür)
+      await t.w.DIPBU_TEST.uye.giris("google", "sahte-belge", ""); await bekle(300);
       t.w.DIPBU_TEST.hak.kaydet(HAK0({ uye: true, jeton: 5, manken: { kalan: 7, sinir: 3, ek: 5, yenilenme: 0 } }));
       t.w.history.pushState(null, "", "/ai"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(700);
       const ah = () => (t.d.querySelector(".ai-hak") || {}).textContent || "";
@@ -1505,6 +1506,17 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const d2 = say("Dipbu onaylı");
     bak("süzgeç çipi: Dipbu onaylı sayısı seçili ve seçili değilken aynı", !!d0 && d0 === d1 && d1 === d2, [d0, d1, d2].join(" / "));
     t5.w.close();
+    // Çıkış yapınca ilk hâl: jeton sayacı, "Jetonlarım" ve jeton ekranı yok
+    const t6 = await ac("/profil", w => { w.DIPBU_TEST = {}; w.localStorage.setItem("ir-consent", '"no"');
+      w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "o.i", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }));
+      w.localStorage.setItem("ir-hak", JSON.stringify({ plus: false, uye: true, odeme: false, jeton: 0, hediye: 20, kod: "GIZEM20", manken: { kalan: 23, sinir: 3, ek: 20, yenilenme: 0 }, foto: { kalan: 25, sinir: 25, yenilenme: 0 }, at: Date.now() })); });
+    await bekle(600);
+    const once6 = /Jetonlarım: 23/.test(yazi(t6.d));
+    await tk(t6, "[data-uye-cikis]", 500);
+    const sonra6 = yazi(t6.d);
+    t6.w.history.pushState(null, "", "/ai"); t6.w.dispatchEvent(new t6.w.PopStateEvent("popstate")); await bekle(500);
+    bak("çıkış: jeton gösterimi kalkıyor (profilde Jetonlarım yok, AI'da sayaç yok, üye ol daveti var)", once6 && !/Jetonlarım/.test(sonra6) && !t6.d.querySelector(".jt-pill") && !!t6.d.querySelector(".ai-hak[data-uye-ol]") && !t6.w.localStorage.getItem("ir-hak"), once6 + " · " + sonra6.slice(0, 120));
+    t6.w.close();
     // Veri yenilemesi gecikse de liste boşalmıyor: son okumadan 3 gün sonra açılınca ürünler yine görünüyor
     const t4 = await ac("/", w => { const D = w.Date, ileri = 3 * 864e5; w.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + ileri); } static now() { return D.now() + ileri; } }; });
     await bekle(800); await t4.durul();

@@ -2805,7 +2805,8 @@
       await uyeGiris("apple", r && r.authorization && r.authorization.id_token, ad);
     } catch (e) { const m = String((e && e.error) || (e && e.message) || e); if (!/popup_closed|user_cancelled|user_trigger/i.test(m)) toast("Apple ile giriş yapılamadı."); }
   }
-  async function uyeCikis() { UYE = null; uyeKaydet(); track("logout", {}); toast("Çıkış yapıldı. Favorilerin bu cihazda duruyor."); soft(); hakDurum(true); }
+  // Çıkış: ilk hâline döner (jeton sayacı ve jeton ekranı yok; Mankende gör üye ol ekranını açar). Hesabın jetonu hesapta durur.
+  async function uyeCikis() { UYE = null; uyeKaydet(); HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} track("logout", {}); toast("Çıkış yapıldı. Favorilerin bu cihazda duruyor."); soft(); }
   async function uyeSil() {
     const r = await uyeCagir("POST", "/uye/sil");
     if (r.hata && r.oturum !== false) { toast(r.hata); return; }
@@ -2928,8 +2929,11 @@
      gösterilir. Ödeme ekranı uzaktan açılıp kapanır (yönetim sayfası); kapalıyken limitte yalnızca yenilenme günü yazar.
      Satın alma (Apple / Google Play) uygulamanın DipbuSatin eklentisiyle yapılır, sunucu mağazadan doğrular. */
   const HAK_API = "https://dipbu-api.dipbu-app.workers.dev/hak";
-  let HAK = load("ir-hak", null);   // { plus, plusBitis, odeme, jeton, hediye, kod, davet, manken: { kalan, sinir, ek, yenilenme }, foto: {...}, at }
-  const hakKaydet = d => { if (!d || !d.manken || !d.foto) return; HAK = Object.assign({}, d, { at: Date.now() }); save("ir-hak", HAK); aiHakYenile(); };
+  let HAK = load("ir-hak", null); if (HAK && HAK.uye && !UYE) HAK = null;   // çıkış yapılmış: hesabın jetonu gösterilmez. { plus, plusBitis, odeme, jeton, hediye, kod, davet, manken: { kalan, sinir, ek, yenilenme }, foto: {...}, at }
+  /* Hesabın jetonu yalnızca girişliyken gösterilir: çıkış yapan cihaz sunucuda hesaba bağlı kalır (çıkış-giriş ile jeton
+     çoğalmasın diye), ama arayüz girişsiz hâle döner. Girişsiz cihazın kendi satın aldığı jeton ya da Plus görünür. */
+  const hakKaydet = d => { if (!d || !d.manken || !d.foto) return; if (!UYE && d.uye) { HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} aiHakYenile(); return; }
+    HAK = Object.assign({}, d, { at: Date.now() }); save("ir-hak", HAK); aiHakYenile(); };
   /* Jeton: Mankende gör'ün tek birimi (1 jeton = 1 görsel). Bakiye = haftalık hediye (üyeye 3, Pazartesi yenilenir) ya da
      Plus'ın aylık 100'ü + eski davet hediyesi + satın alınan jeton. Arayüzde "hak" yazmaz; yalnızca jeton sayısı. */
   const jetonSay = H => H && H.manken && typeof H.manken.kalan === "number" ? Math.max(0, H.manken.kalan) : 0;
@@ -2946,7 +2950,7 @@
   }
   // Sayfaların üstündeki jeton (profil düğmesinin yanında): üyeye ya da jetonu olana; dokununca jeton penceresi
   // Jeton sayacı (simge + sayı): Dipbu AI ekranının üstünde ve Mankende gör düğmesinin yanında; dokununca jeton ekranı
-  const jetonPill = herkes => { const H = HAK && HAK.manken ? HAK : null; if (!H && herkes && !UYE) return '<button class="jt-pill" data-jeton aria-label="Jeton">' + I.spark + "<b>0</b></button>";
+  const jetonPill = herkes => { const H = HAK && HAK.manken ? HAK : null;
     if (!H || (!UYE && !H.uye && !H.plus && !jetonSay(H))) return "";
     return '<button class="jt-pill" data-jeton aria-label="' + jetonYaz(H) + ' jeton">' + I.spark + "<b>" + (H.sinirsiz ? "∞" : jetonSay(H)) + "</b></button>"; };
   /* Dipbu AI sayfasının üstünde jeton satırı; üye değilse üye ol daveti. Fotoğraftan kombin ücretsiz olduğu için sayılmaz.
