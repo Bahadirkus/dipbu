@@ -3238,6 +3238,7 @@
     if (!slotlar.some(s => s.n)) { toast("Ürünler yüklenince kaydedebilirsin"); return false; }
     const eski = kb.kid && KOMBINLER.find(k => k.id === kb.kid);
     const kayit = { id: eski ? eski.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: kb.baslik || "Kombinim", cins: kb.cins || "", butce: kb.butce || 0, ortam: kb.ortam || "", k: kb.k || "", cc: kb.cc || "", at: Date.now(), slotlar };
+    if (mnkHazir(kb, mankenUrunleri(kb, src))) kayit.mnk = kb.mnk;   // bu ürünlerle üretilmiş manken görseli kayıtla birlikte
     KOMBINLER = [kayit].concat(KOMBINLER.filter(k => k.id !== kayit.id));
     kb.kid = kayit.id; kombinlerKaydet(); aiKaydet();
     toast(eski ? "Kombin güncellendi" : "Kombin kaydedildi: Favoriler → Kombinler");
@@ -3285,7 +3286,7 @@
   AI.bekliyor = false;
   const aiKaydet = () => save("ir-ai", { m: AI.m.slice(-30).map(m => Object.assign({}, m, { soru: m.soru && !m.cevaplandi ? m.soru : undefined })), bil: AI.bil, ist: AI.ist || "",
     kb: AI.kb ? { baslik: AI.kb.baslik, cins: AI.kb.cins, cc: AI.kb.cc || "", butce: AI.kb.butce, ortam: AI.kb.ortam || "", k: AI.kb.k || "", kid: AI.kb.kid || undefined, ucuz: AI.kb.ucuz || 0, renkli: AI.kb.renkli || 0,
-      ortamOk: AI.kb.ortam ? 1 : AI.kb.ortamOk || 0, stil: AI.kb.stil || "", beden: AI.kb.beden || undefined, mag: AI.kb.mag || "", magS: AI.kb.magS || "", slotlar: AI.kb.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {})) } : null, stil: AI.stil });
+      ortamOk: AI.kb.ortam ? 1 : AI.kb.ortamOk || 0, stil: AI.kb.stil || "", beden: AI.kb.beden || undefined, mag: AI.kb.mag || "", magS: AI.kb.magS || "", mnk: AI.kb.mnk || undefined, slotlar: AI.kb.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {})) } : null, stil: AI.stil });
   const CINS_AD = { kadin: "Kadın", erkek: "Erkek", cocuk: "Çocuk" };
   // Yazılandan cinsiyet, bütçe ve isteğin türü (kombin mi, ev ürünü mü) çıkarılır; eksikse soru sorulur
   function aiOku(text) {
@@ -4053,6 +4054,7 @@
     const evMi_ = kb.slotlar.length && kb.slotlar.every(s => EVK.has(s.pc.kategori));
     const ekle = evMi_ || bekle ? "" : ekSecenekler(kb, src).slice(0, 5).map(e => '<button class="ai-ek" data-ksekle="' + e[0] + '">+ ' + e[1] + "</button>").join("");
     const not = bekle || evMi_ || !n ? "" : stilNotu(kb, secilen);
+    const mnkU = !bekle && !evMi_ && kb.k !== "hediye" && (kb.cins === "kadin" || kb.cins === "erkek") ? mankenUrunleri(kb, src) : [];
     return '<section class="pano" aria-label="Kombin">' +
       '<div class="pano-bas"><div><h2>' + esc(kb.baslik || "Kombinin") + "</h2><p>" + (kb.cins ? CINS_AD[kb.cins] + " · " : "") + (bekle ? "Ürünler seçiliyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p></div>" +
       (n ? '<p class="pano-top"><small>Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
@@ -4061,7 +4063,7 @@
       (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       '<div class="pano-ic">' + kartlar + "</div>" +
       (ekle ? '<div class="ai-ekle"><span>Yakışır</span>' + ekle + "</div>" : "") +
-      (!bekle && !evMi_ && kb.k !== "hediye" && (kb.cins === "kadin" || kb.cins === "erkek") && mankenUrunleri(kb, src).length >= 2 ? '<div class="pano-mnk"><button class="btn line pano-manken" data-ksmanken>' + I.spark + 'Mankende gör<span class="jt-1">1 jeton</span></button>' + jetonPill(true) + "</div>" : "") +
+      (mnkU.length >= 2 ? '<div class="pano-mnk"><button class="btn line pano-manken" data-ksmanken>' + I.spark + (mnkHazir(kb, mnkU) ? "Mankeni aç" : 'Mankende gör<span class="jt-1">1 jeton</span>') + "</button>" + jetonPill(true) + "</div>" : "") +
       '<div class="pano-dug"><button class="btn line" data-kskaristir>' + I.karistir + 'Karıştır</button><button class="btn line" data-kskaydet>' + I.kaydet + (kb.kid && KOMBINLER.some(k => k.id === kb.kid) ? "Kaydı güncelle" : "Kombini kaydet") + '</button><button class="btn line" data-kspaylas aria-label="Kombini paylaş">' + I.share + "Paylaş</button></div>" +
       '<p class="note">Kilitlediğin parça karıştırınca ve kombini değiştirince kalır. Fiyat ve stok mağazanın ürün listesinden; geçerli olan mağazanın kendi sayfasıdır.</p></section>';
   }
@@ -4070,6 +4072,10 @@
      dış giyim, üst, alt, ayakkabı, çanta; takı ve aksesuar yok). Fotoğrafı gösterilmeyen (izni olmayan) ürün girmez.
      Aynı ürünler sunucuda bir kez üretilir, sonra herkes aynı görseli görür. Görsel temsilidir; bu açıkça yazılır. */
   const MANKEN_API = "https://dipbu-api.dipbu-app.workers.dev/manken";
+  /* Üretilen görsel kombinle saklanır (ir-ai ve kayıtlı kombin: kb.mnk = { imza, resim, kul }). imza: mankene giden ürünlerin
+     fotoğrafları; ürünler değişince imza tutmaz ve görsel gösterilmez. Tutarsa "Mankeni aç": sunucuya sorulmadan açılır. */
+  const mnkImza = (cins, urunler) => cins + "|" + urunler.map(u => u.img).join("|");
+  const mnkHazir = (kb, urunler) => !!(kb && kb.mnk && kb.mnk.resim && urunler.length >= 2 && kb.mnk.imza === mnkImza(kb.cins, urunler));
   const MANKEN_ROL = ["takim", "tek", "ceket", "dis", "ust", "alt", "ayak", "canta"];
   let MANKEN_DURUM = null;   // { durum: "yukleniyor" | "tamam" | "hata", resim, hata, urunler, kullan }
   try { localStorage.removeItem("ir-manken"); } catch (e) {}   // eski sürümün yerel önbelleği (görseller sunucuda saklanıyor)
@@ -4104,32 +4110,50 @@
     return bas + '<figure class="mnk-f"><img src="' + esc(M.resim) + '" alt="Kombinin yapay zekayla oluşturulmuş manken görseli" decoding="async"></figure>' + hakKalanHtml("manken") + liste + not + '<button class="btn block ghost" data-close-sheet>Kapat</button>';
   };
   const mankenCiz = M => { const sh = document.querySelector("#sheet .sheet"); if (MANKEN_DURUM === M && sh && sh.querySelector(".mnk-l, .kmb-hata")) { sh.innerHTML = '<div class="sheet-grab"></div>' + mankenHtml(M); if (M.durum === "limit") hakTeklifGoruldu(M.limit); } };
+  // Düğme yerinde güncellenir (açık pencereyi bozmamak için sayfa yeniden çizilmez)
+  const mnkDugme = () => { const b = document.querySelector(".pano [data-ksmanken]"); if (b && AI.kb) b.innerHTML = I.spark + (mnkHazir(AI.kb, mankenUrunleri(AI.kb, kbKaynak())) ? "Mankeni aç" : 'Mankende gör<span class="jt-1">1 jeton</span>'); };
+  function mnkSakla(kb, urunler, j) {
+    kb.mnk = { imza: mnkImza(kb.cins, urunler), resim: j.resim, kul: Array.isArray(j.kullanilan) ? j.kullanilan : undefined };
+    aiKaydet();
+    // Kayıtlı kombin aynı ürünlerdeyse görsel kayda da yazılır (Favoriler → Kombinler'den açınca da "Mankeni aç")
+    const k = kb.kid && KOMBINLER.find(x => x.id === kb.kid);
+    if (k && mnkImza(k.cins, gkMankenUrunleri({ parcalar: k.slotlar })) === kb.mnk.imza) { k.mnk = kb.mnk; kombinlerKaydet(); }
+    mnkDugme();
+  }
   async function mankenGoster(kb, hazir) {
-    if (uyeOlGerek()) { uyeOlPencere(); return; }        // ücretsiz hak üyeye (uygulamada ve sitede)
+    // Bu ürünlerle üretilmiş görsel kombinde saklıysa sunucuya sorulmadan açılır (jeton düşmez, üyelik gerekmez)
+    const kayitli = !hazir && kb === AI.kb && mnkHazir(kb, mankenUrunleri(kb, kbKaynak())) ? kb.mnk : null;
+    if (!kayitli && uyeOlGerek()) { uyeOlPencere(); return; }        // ücretsiz hak üyeye (uygulamada ve sitede)
     if (MANKEN_DURUM && MANKEN_DURUM.durum === "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) return;   // çift dokunuş
     const urunler = hazir || mankenUrunleri(kb, kbKaynak());
     if (urunler.length < 2) { toast("Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
     const M = MANKEN_DURUM = { durum: "yukleniyor", urunler, kullan: mankenKullan(urunler) };
     openSheet(mankenHtml(M));
     try {
-      const ctrl = typeof AbortController === "function" ? new AbortController() : null, t = setTimeout(() => ctrl && ctrl.abort(), 90000);
-      const r = await fetch(MANKEN_API, { method: "POST", headers: apiBaslik(), signal: ctrl ? ctrl.signal : undefined,
-        body: JSON.stringify({ cins: kb.cins, urunler: urunler.map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) }) });
-      clearTimeout(t);
-      const j = await r.json().catch(() => ({}));
-      if (r.status === 429 && j && j.limit) {   // jeton bitti: hata yerine jeton ekranı; satın alınca görsel kendiliğinden üretilir
-        hakLimitOldu(j); MANKEN_DURUM = null;
-        if (j.uyeOl && !UYE && uyelikAcik()) { uyeOlPencere(); return; }
-        jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => mankenGoster(kb, urunler) }); return; }
-      if (!r.ok || !j.resim) throw new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene.");
-      if (j.hak) hakKaydet(j.hak);
+      let j;
+      if (kayitli) j = { resim: kayitli.resim, kullanilan: kayitli.kul };
+      else {
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null, t = setTimeout(() => ctrl && ctrl.abort(), 90000);
+        const r = await fetch(MANKEN_API, { method: "POST", headers: apiBaslik(), signal: ctrl ? ctrl.signal : undefined,
+          body: JSON.stringify({ cins: kb.cins, urunler: urunler.map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) }) });
+        clearTimeout(t);
+        j = await r.json().catch(() => ({}));
+        if (r.status === 429 && j && j.limit) {   // jeton bitti: hata yerine jeton ekranı; satın alınca görsel kendiliğinden üretilir
+          hakLimitOldu(j); MANKEN_DURUM = null;
+          if (j.uyeOl && !UYE && uyelikAcik()) { uyeOlPencere(); return; }
+          jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => mankenGoster(kb, urunler) }); return; }
+        if (!r.ok || !j.resim) throw new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene.");
+        if (j.hak) hakKaydet(j.hak);
+      }
       if (Array.isArray(j.kullanilan)) M.kullan = urunler.filter(u => j.kullanilan.includes(u.img));
       // Görsel inene kadar bekleme ekranı kalır
       await new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = () => no(new Error("Görsel yüklenemedi. Yeniden dene.")); im.src = j.resim; });
       M.durum = "tamam"; M.resim = j.resim;
       if (kb && kb.gk) gkMankenKaydet(kb.gk, j.resim);   // günün kombininin görseli kartta da görünsün
-      track("manken", { yeni: j.yeni ? 1 : 0, parca: M.kullan.length });
+      else if (!kayitli && kb === AI.kb) mnkSakla(kb, urunler, j);   // sayfa yenilense de görsel kombinle kalır
+      if (!kayitli) track("manken", { yeni: j.yeni ? 1 : 0, parca: M.kullan.length });
     } catch (e) {
+      if (kayitli) { kb.mnk = undefined; aiKaydet(); mnkDugme(); }   // saklanan görsel açılmadıysa düğme yine "Mankende gör" olur
       M.durum = "hata"; M.hata = e && e.name === "AbortError" ? "Yanıt gecikti. Yeniden dene." : String((e && e.message) || "Görsel oluşturulamadı.");
       if (/Failed to fetch|NetworkError|Load failed|network/i.test(M.hata)) M.hata = "Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.";
       track("manken_hata", { hata: M.hata.slice(0, 60) });
@@ -4270,7 +4294,7 @@
       '<button class="btn accent block" data-aidegis="kaydet">' + (kayitli ? "Kaydı güncelle, sonra aç" : "Önce kaydet, sonra aç") + '</button><button class="btn line block" data-aidegis="ac">Kaydetmeden aç</button><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
   }
   function kayitliKombinAc(k) {
-    AI.kb = { baslik: k.t, cins: k.cins, cc: k.cc || "", butce: k.butce || 0, sec: false, kid: k.id, ortam: k.ortam || (k.slotlar[0] && k.slotlar[0].pc.o) || "", k: k.k || "", slotlar: k.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {})) };
+    AI.kb = { baslik: k.t, cins: k.cins, cc: k.cc || "", butce: k.butce || 0, sec: false, kid: k.id, ortam: k.ortam || (k.slotlar[0] && k.slotlar[0].pc.o) || "", k: k.k || "", mnk: k.mnk && k.mnk.resim ? k.mnk : undefined, slotlar: k.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {})) };
     if (k.cins) { AI.bil.cins = k.cins; AI.bil.cc = k.cc || ""; }
     AI.m.push({ r: "a", t: "Kaydettiğin kombini açtım: " + k.t + ". Parçaları değiştirip yeniden kaydedebilirsin.", tur: "kombin" });
     aiKaydet(); go("#/ai");
@@ -4306,7 +4330,8 @@
     // Yeni sohbet: üstte yazılı düğme (yalnızca simge çoğu kişi tarafından bulunamıyordu) ve sohbetin sonunda bir kez daha
     const yeni = AI.m.length ? '<button class="ai-yeni" data-aiyeni>' + I.yeni + "<span>Yeni sohbet</span></button>" : "";
     const head = '<header class="appbar ai-bar"><div class="appbar-in"><h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + yeni + jetonPill() + profBtn() + "</div></header>" + aiHakHtml();
-    if ((UYE || HAK) && !/jsdom/i.test(navigator.userAgent || "")) setTimeout(() => hakDurum(), 0);   // haklar dakikada bir tazelenir
+    // Jeton: sayfa açılınca ilk çizimde sunucudan (önbellekteki değer bir dakika eski olabilir), sonra dakikada bir tazelenir
+    if ((UYE || HAK) && !/jsdom/i.test(navigator.userAgent || "")) { const ilk = !scrAI.tazelendi; scrAI.tazelendi = 1; setTimeout(() => hakDurum(ilk), 0); }
     if (!AI.m.length) return { tab: "ai", html: head + '<section class="ai-hero"><h2>Ne arıyorsun?</h2><p>Anlat; gerekirse birkaç şey soralım, ürünleri Dipbu\'daki mağazalardan seçip kombin kuralım.</p>' +
       aiYazar("Ör. sade bir mezuniyet kombini", true) +
       '<button class="ai-foto" data-foto><span class="ai-foto-i">' + I.cam + "</span><span><b>Fotoğraftan kombin bul</b><small>Beğendiğin bir kombinin fotoğrafını yükle; parçalarını numaralayıp mağazalarımızda bulalım.</small></span>" + I.chev + "</button>" +

@@ -206,7 +206,8 @@ export class Manken extends DurableObject {
   }
   async olustur(istek, sinir, gun) {
     if (await this.var_()) return { ok: true, yeni: false, kullanilan: await this.kullanilan() };
-    if (this.isliyor) return this.isliyor;   // aynı anda gelen aynı kombin bir kez üretilir
+    // Aynı anda gelen aynı kombin bir kez üretilir; süren üretime katılan istek ücretsizdir (yeni: false → hakkı geri verilir)
+    if (this.isliyor) return this.isliyor.then(s => s.ok ? Object.assign({}, s, { yeni: false }) : s);
     this.isliyor = (async () => {
       const t0 = Date.now();
       try {
@@ -298,13 +299,22 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   // Önbellekte yoksa yeni üretim: adres başına dakikalık sınır (RL) ve günlük toplam sınır
   if (env.RL) { const { success } = await env.RL.limit({ key: "m|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   const sinir = Math.max(0, +(env.MANKEN_GUNLUK || 150)), gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-  // Kişinin hakkı (haftalık / Plus aylık / davet hediyesi / jeton): üretimden önce ayrılır, görsel çıkmazsa geri verilir
-  const hak = await hakAl(req, env, "manken", g);
-  if (hak && !hak.izin) return cevap(hak.limit, 429, izinli);
-  // Ücretli haklar (Plus, jeton) günlük toplam sınıra takılmaz; o sınır yalnızca ücretsiz üretimi korur
-  const ucretli = !!(hak && hak.izin && (hak.kaynak === "jeton" || /^d:a:/.test(hak.kaynak)));
-  const s = await nes.olustur(ist, ucretli ? 1e9 : sinir, gun);
-  if (!s.ok) { await hakGeri(env, hak); return cevap({ hata: s.hata, ayrinti: s.ayrinti }, s.durum || 503, izinli); }
-  let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak); else await hakGeri(env, hak);   // aynı anda başkası ürettiyse ücretsiz
+  /* Hak ayırma → üretim → sonuç (kesinleştir ya da geri ver) tek iş. İstemci beklerken sayfayı yenilerse Worker'ın isteği iptal
+     edilir; iş ctx.waitUntil'e verildiği için yarıda kalmaz: görsel önbelleğe yazılır ve hak ya kesinleşir ya geri verilir. */
+  const is = (async () => {
+    // Kişinin hakkı (haftalık / Plus aylık / davet hediyesi / jeton): üretimden önce ayrılır, görsel çıkmazsa geri verilir
+    const hak = await hakAl(req, env, "manken", g);
+    if (hak && !hak.izin) return { limit: hak.limit };
+    // Ücretli haklar (Plus, jeton) günlük toplam sınıra takılmaz; o sınır yalnızca ücretsiz üretimi korur
+    const ucretli = !!(hak && hak.izin && (hak.kaynak === "jeton" || /^d:a:/.test(hak.kaynak)));
+    const s = await nes.olustur(ist, ucretli ? 1e9 : sinir, gun);
+    if (!s.ok) { await hakGeri(env, hak); return { s }; }
+    let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak); else await hakGeri(env, hak);   // aynı anda başkası ürettiyse ücretsiz
+    return { s, kalan };
+  })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(is.catch(() => {}));
+  const { limit, s, kalan } = await is;
+  if (limit) return cevap(limit, 429, izinli);
+  if (!s.ok) return cevap({ hata: s.hata, ayrinti: s.ayrinti }, s.durum || 503, izinli);
   return cevap(Object.assign({ resim: adres, yeni: !!s.yeni, kullanilan: s.kullanilan || null }, kalan ? { hak: kalan } : {}), 200, izinli);
 }
