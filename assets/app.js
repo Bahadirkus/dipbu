@@ -2936,7 +2936,7 @@
   const tarihEkli = t => { const d = new Date(t); return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + AY_EK[d.getMonth()]; };
   function jetonKaynak(H) {
     if (!H || !H.manken || H.sinirsiz) return "";
-    const kal = Math.max(0, H.manken.ek || 0), ilk = H.plus ? ((H.manken.sinir || 100) + " jeton " + (H.manken.yenilenme ? tarihEkli(H.manken.yenilenme) + " " : "") + "yenilenir") : HAFTA_HAK + " ücretsiz jeton pazartesi yenilenir";
+    const kal = Math.max(0, H.manken.ek || 0), ilk = H.plus ? ((H.manken.sinir || 100) + " jeton " + (H.manken.yenilenme ? tarihEkli(H.manken.yenilenme) + " " : "") + "yenilenir") : "Her pazartesi " + HAFTA_HAK + " ücretsiz jeton";
     return ilk + (kal ? " · " + kal + " jeton kalıcı" : "");
   }
   // Sayfaların üstündeki jeton (profil düğmesinin yanında): üyeye ya da jetonu olana; dokununca jeton penceresi
@@ -2962,11 +2962,11 @@
     o = o || {};
     const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
     const fy = u => esc(FIYAT[u] || "");
-    let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Bu dönemki jetonun bitti." : "Jetonun bitti. Pazartesi " + HAFTA_HAK + " jeton yenilenecek.")) + "</p>" : "") +
+    let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti. Pazartesi " + HAFTA_HAK + " jeton yenilenecek.")) + "</p>" : "") +
       '<div class="jt-bak"><h2 id="sheet-t">' + I.spark + "<span>" + esc(jetonYaz(H)) + " jeton</span></h2>" +
-      (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + '<p class="jt-not">1 jeton = 1 Mankende gör. Fotoğraftan kombin ücretsiz.</p></div>';
+      (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + "</div>";
     if (plus) {
-      h += '<div class="jt-plus uye"><b>Dipbu Plus üyesisin</b><p>Her ay 100 jeton + marka ve beden fiyat alarmı</p>' +
+      h += '<div class="jt-plus uye"><b>Dipbu Plus üyesisin</b>' +
         (uyg ? '<a class="jt-link" href="' + aboneUrl() + '" target="_blank" rel="noopener">Aboneliği yönet</a>' : "") + "</div>";
     } else if (acik) {
       const sec = (u, ad, alt) => '<button class="jt-sec' + (PLUS_SEC === u ? " on" : "") + '" data-plus-sec="' + u + '" aria-pressed="' + (PLUS_SEC === u) + '"><span><b>' + ad + "</b>" + (alt ? "<small>" + alt + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>";
@@ -2978,14 +2978,18 @@
       const pk = (u, n, not) => uyg ? '<button class="jt-pk" data-satin="' + u + '"><span><b>' + n + " jeton</b>" + (not ? "<small>" + not + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>"
         : '<div class="jt-pk"><span><b>' + n + " jeton</b>" + (not ? "<small>" + not + "</small>" : "") + "</span><b>" + fy(u) + "</b></div>";
       h += '<h3 class="jt-h">Ek jeton al</h3><div class="jt-pkler">' + pk("jeton_20", 20) + pk("jeton_40", 40) + pk("jeton_60", 60, plus ? "" : "Plus ile 99 TL'ye 100 jeton") + "</div>" +
-        (uyg ? "" : '<button class="btn line block" data-uyg-al>Uygulamadan satın al</button>') + '<p class="note">Ek jeton tek seferliktir, süresi dolmaz ve en son harcanır.</p>';
+        (uyg ? "" : '<button class="btn line block" data-uyg-al>Uygulamadan satın al</button>');
+      h += kuponSatiri(H);
       if (uyg) h += '<button class="hak-geri" data-satin-geri>Satın alımları geri yükle</button>';
       h += '<p class="note">' + (uyg ? "Dipbu Plus her dönemin sonunda kendiliğinden yenilenir; " + (PLATFORM === "android" ? "Google Play" : "App Store") + " hesap ayarlarından istediğin zaman iptal edebilirsin. Ücret, onayladığında " + (PLATFORM === "android" ? "Google Play" : "App Store") + " hesabından alınır. " : "Satın alma Dipbu uygulamasında yapılır; aynı hesapla sitede de geçerli olur. ") +
         '<a href="#/kosullar">Kullanım koşulları</a> · <a href="#/gizlilik">Gizlilik</a></p>';
     }
-    if (UYE || (H && H.uye)) h += '<form class="davet-f jt-kupon" data-davet-form><label for="davet-k">Kupon ya da hediye kodun var mı?' + (H && H.kod ? " <small>Kuponun: <b>" + esc(H.kod) + "</b></small>" : "") + '</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form>';
+    else h += kuponSatiri(H);   // satın alma kapalıyken de kupon girilir (influencer kuponu)
     return h + '<button class="btn block ghost" data-close-sheet>Kapat</button></div>';
   }
+  // "Kupon gir" satırı (açılınca alan): influencer kuponu ve hediye kodları
+  const kuponSatiri = H => UYE || (H && H.uye) ? '<details class="jt-kupon"' + (load("ir-davet", "") ? " open" : "") + '><summary>Kupon gir' + (H && H.kod ? " <small>Kuponun: " + esc(H.kod) + "</small>" : "") + "</summary>" +
+    '<form class="davet-f" data-davet-form><label for="davet-k" class="sr">Kupon ya da hediye kodu</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon ya da hediye kodu" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form></details>' : "";
   function jetonPencere(o) {
     o = o || {};
     const H = HAK && HAK.manken ? HAK : null;

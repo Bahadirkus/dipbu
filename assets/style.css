@@ -1559,3 +1559,8 @@ div.jt-pk{cursor:default}
 .jt-s :focus:not(:focus-visible){outline:none}
 .jt-kaynak{margin:2px 0 0;font-size:13.5px;color:var(--ink-2)}
 .jt-not{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.jt-kaynak{color:var(--muted)}
+.jt-kupon summary{cursor:pointer;padding:12px 0;font-size:15px;font-weight:500;list-style:none;border-top:1px solid var(--line)}
+.jt-kupon summary::-webkit-details-marker{display:none}
+.jt-kupon summary small{margin-left:6px;color:var(--muted);font-weight:400}
+.jt-kupon .davet-f{padding-bottom:6px}
