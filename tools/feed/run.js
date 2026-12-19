@@ -10,7 +10,7 @@
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process"), { modelKur, adKok } = require("./model.js");
 const ROOT = path.join(__dirname, "..", "..");
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
-const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150;
+const MIN_ROWS = 1, CAP_STORE = 900, CAP_CAT = 150, CAP_ONAYLI = 1400;   // CAP_ONAYLI: mağaza başına Dipbu onaylı üst sınırı (büyük indirim günlerinde dosya şişmesin)
 // Katalog: mağazanın stoktaki tüm ürünleri (kategori sayfaları, mağaza sayfası ve sepete ek ürün için)
 // Katalogda sınır yok: mağazanın stoktaki bütün ürünleri yazılır. Dosyaları build-catalog.js parçalara böler,
 // site de yalnızca gösterdiği parçayı indirir. (0 = sınırsız; sınır koyulursa kaç ürünün elendiği günlüğe yazılır.)
@@ -332,12 +332,13 @@ async function readStore(cfg) {
   };
   const perCat = {}, out = [];
   rows.forEach(r => { r.pz = puan(r); if (olculen(r)) sayac.gercek++; else if (yargila(r)) sayac.sahte++; else sayac.yeni++; });
-  /* Dipbu onaylı ürünler (düşüşü kendi ölçümümüzde gördüklerimiz) hiçbir kotaya takılmadan listeye girer: işimizin aslı budur.
+  /* Dipbu onaylı ürünler (düşüşü kendi ölçümümüzde gördüklerimiz) kategori kotasına takılmadan listeye girer: işimizin aslı budur
+     (yalnızca mağaza başına CAP_ONAYLI üst sınırı var; puanı yüksek olan önce).
      Mağazanın kendi indirim iddiasıyla gelen adaylar kalan kontenjanı doldurur (mağaza başına CAP_STORE, kategori başına CAP_CAT). */
   const sirala = (a, z) => z.pz - a.pz;
   // Aynı modelin yalnızca bir rengi listeye girer (puanı en yüksek olan); diğer renkleri ürün sayfasında seçilir
   const mdVar = new Set(), ilkRenk = r => !r.md || !mdVar.has(r.md);
-  rows.filter(r => secilir(r) && olculen(r)).sort(sirala).forEach(r => { if (!ilkRenk(r)) return; if (r.md) mdVar.add(r.md); perCat[r.p] = (perCat[r.p] || 0) + 1; out.push(r); });
+  rows.filter(r => secilir(r) && olculen(r)).sort(sirala).forEach(r => { if (!ilkRenk(r) || out.length >= CAP_ONAYLI) return; if (r.md) mdVar.add(r.md); perCat[r.p] = (perCat[r.p] || 0) + 1; out.push(r); });
   rows.filter(r => secilir(r) && !olculen(r)).sort(sirala).forEach(r => { if (!ilkRenk(r)) return; if (out.length < CAP_STORE && (perCat[r.p] = (perCat[r.p] || 0) + 1) <= CAP_CAT) { if (r.md) mdVar.add(r.md); out.push(r); } });
   /* Katalog: mağazanın stoktaki bütün ürünleri. Dipbu listesi yalnızca dip fiyatları gösterir;
      kategori ve mağaza sayfalarında kullanıcı mağazanın tüm ürünlerini görebilsin, sepette eşiğe ulaşmak için
