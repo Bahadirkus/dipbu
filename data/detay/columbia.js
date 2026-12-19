@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (columbia): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-19T19:02", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-19T23:29", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
   "https://www.columbia.com.tr/deve-tuyu-boatside-relaxed-pfg-erkek-ayakkabi-p-39744": {"im":["BM8031_271-0-260720105757926.jpg","BM8031_271-1-260720105800832.jpg","BM8031_271-2-260720105801860.jpg","BM8031_271-3-260720105802820.jpg"]},
   "https://www.columbia.com.tr/cagla-yesili-bugaboo-iii-fleece-interchange-erkek-3-in-1-mont-p-50980": {"im":["WM8497_397-0-260521170419738.jpg","WM8497_397-1-260521170420160.jpg","WM8497_397-2-260521170420551.jpg","WM8497_397-3-260521170420943.jpg"]},
   "https://www.columbia.com.tr/mavi-drainmaker-xtr-erkek-ayakkabi-p-55430": {"im":["BM1158_429-0-260921091641268.jpg","BM1158_429-1-260921091642380.jpg","BM1158_429-2-260921091643444.jpg","BM1158_429-3-260921091644273.jpg"]},
