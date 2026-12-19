@@ -30,7 +30,13 @@ import { oturumOku } from "./uye.js";
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
 export const JETON_PAKET = [{ urun: "jeton_20", fiyat: "49 TL", adet: 20 }, { urun: "jeton_40", fiyat: "89 TL", adet: 40 }, { urun: "jeton_60", fiyat: "119 TL", adet: 60 }];
-export const DAVET_HEDIYE = 0;   // kupon (influencer kodu) yalnızca hesabı koda bağlar; hediye hak yok (19 Aralık 2026). env.DAVET_HEDIYE ile değişir
+/* Kuponlar (19 Aralık 2026):
+   1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesaba
+      bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
+   2) hediye kodu (kod.tur = "hediye"): yönetimden üretilir, tek kullanımlık (yalnızca bir kişi), içindeki kadar jeton verir.
+   3) deneme kodu: yalnızca özeti wrangler.toml'da (TEST_OZETI); giren hesap/cihaz sınırsız jeton alır (en çok TEST_EN_COK hesap).
+      Sunucunun günlük toplam manken sınırı (MANKEN_GUNLUK) yine geçerlidir. */
+export const DAVET_HEDIYE = 20, TEST_EN_COK = 10, SINIRSIZ = 9999;
 export const INCELEME_GUN = 30, INCELEME_EN_COK = 200;   // App Store / Google Play inceleme ekibi için Plus açan kod
 export const URUN = {
   plus_aylik: { tur: "plus", fiyat: 99, ad: "Dipbu Plus aylık", plan: "aylik" },
@@ -65,6 +71,15 @@ export class Defter extends DurableObject {
     q("CREATE TABLE IF NOT EXISTS aktif (kim TEXT NOT NULL, gun TEXT NOT NULL, PRIMARY KEY (kim, gun))");
     q("CREATE TABLE IF NOT EXISTS satin (id TEXT PRIMARY KEY, kim TEXT NOT NULL, urun TEXT NOT NULL, platform TEXT, asil TEXT, tutar REAL, para TEXT, t INTEGER, bitis INTEGER)");
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
+    // Sonradan eklenen alanlar (tablo varsa sütun eklenir; varsa hata yutulur)
+    for (const a of ["ALTER TABLE kod ADD COLUMN tur TEXT NOT NULL DEFAULT 'davet'", "ALTER TABLE kod ADD COLUMN jeton INTEGER NOT NULL DEFAULT 0",
+      "ALTER TABLE kod ADD COLUMN kullanan TEXT", "ALTER TABLE kod ADD COLUMN kullanim_at INTEGER", "ALTER TABLE hesap ADD COLUMN sinirsiz INTEGER NOT NULL DEFAULT 0"]) { try { q(a); } catch (e) {} }
+    /* Bir kez: 19 Aralık 10:00-sonrası (kupon hediyesinin geçici olarak 0 olduğu saatler) influencer kuponu girip jeton alamayan
+       hesaplara 20 jeton (davet hediyesi). Bayrak ayar tablosunda; ikinci kez çalışmaz. */
+    try {
+      const b = ctx.storage.sql.exec("SELECT deger FROM ayar WHERE ad = 'kupon20'").toArray()[0];
+      if (!b) { ctx.storage.sql.exec("UPDATE hesap SET hediye = hediye + 20 WHERE kod IS NOT NULL AND kod_at >= ?", Date.UTC(2026, 11, 19, 7, 0)); ctx.storage.sql.exec("INSERT OR REPLACE INTO ayar (ad, deger) VALUES ('kupon20', '1')"); }
+    } catch (e) {}
   }
   _bir(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray()[0] || null; }
   _q(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray(); }
@@ -90,22 +105,23 @@ export class Defter extends DurableObject {
       this._hesap(uye, t);
       for (const r of this._q("SELECT tur, donem, sayi FROM kullanim WHERE kim = ? AND donem = ?", cihaz, "h:" + haftaAnahtari(t)))
         this._q("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, ?, ?, ?) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = sayi + excluded.sayi", uye, r.tur, r.donem, r.sayi);
-      const c = this._bir("SELECT jeton, plus_bitis, plus_urun FROM hesap WHERE kim = ?", cihaz);
-      if (c && (c.jeton > 0 || c.plus_bitis > t)) {
-        this._q("UPDATE hesap SET jeton = jeton + ?, plus_bitis = MAX(plus_bitis, ?), plus_urun = COALESCE(?, plus_urun) WHERE kim = ?", c.jeton, c.plus_bitis, c.plus_urun, uye);
+      const c = this._bir("SELECT jeton, plus_bitis, plus_urun, sinirsiz FROM hesap WHERE kim = ?", cihaz);
+      if (c && (c.jeton > 0 || c.plus_bitis > t || c.sinirsiz)) {
+        this._q("UPDATE hesap SET jeton = jeton + ?, plus_bitis = MAX(plus_bitis, ?), plus_urun = COALESCE(?, plus_urun), sinirsiz = MAX(sinirsiz, ?) WHERE kim = ?", c.jeton, c.plus_bitis, c.plus_urun, c.sinirsiz || 0, uye);
         this._q("UPDATE hesap SET jeton = 0, plus_bitis = 0 WHERE kim = ?", cihaz);
       }
       this._q("UPDATE satin SET kim = ? WHERE kim = ?", uye, cihaz);
     }
   }
   _durum(kim, t) {
-    const h = this._h(kim), plus = h.plus_bitis > t, o = { plus, plusBitis: h.plus_bitis || 0, jeton: h.jeton, hediye: h.hediye, kod: h.kod || "", uye: !!h.uye, tur: {} };
+    const h = this._h(kim), plus = h.plus_bitis > t, o = { plus, plusBitis: h.plus_bitis || 0, jeton: h.jeton, hediye: h.hediye, kod: h.kod || "", uye: !!h.uye, sinirsiz: !!h.sinirsiz, tur: {} };
     for (const tur of Object.keys(KOTA)) {
       const gunluk = tur === "foto";   // fotoğraf ücretsiz: üyelik ve Plus fark etmez, günlük adil kullanım sınırı
       const donem = gunluk ? "g:" + gunAnahtari(t) : plus ? "a:" + ayAnahtari(t) : "h:" + haftaAnahtari(t);
       const sinir = gunluk ? FOTO_GUN : plus ? KOTA[tur].plusAy : h.uye ? KOTA[tur].hafta : this._misafir(tur);
       const k = this._bir("SELECT sayi FROM kullanim WHERE kim = ? AND tur = ? AND donem = ?", kim, tur, donem), kul = k ? k.sayi : 0, ek = tur === "manken" ? h.hediye + h.jeton : 0;
       o.tur[tur] = { sinir, kullanilan: kul, kalan: Math.max(0, sinir - kul) + ek, ek, yenilenme: gunluk ? sonrakiGun(t) : plus ? sonrakiAy(t) : sonrakiPazartesi(t), donem, ucretsiz: gunluk };
+      if (h.sinirsiz && tur === "manken") Object.assign(o.tur[tur], { sinir: SINIRSIZ, kalan: SINIRSIZ });   // deneme hesabı
     }
     o.odeme = this._ayar("odeme") === "1";
     o.davetAcik = !!h.uye && !h.kod && h.olusturma > 0 && t - h.olusturma <= 7 * GUN;   // davet kodu yalnızca yeni hesapta, bir kez
@@ -125,6 +141,7 @@ export class Defter extends DurableObject {
     const k = this._coz(kim), t = Date.now(), d = this._durum(k, t), x = d.tur[tur];
     if (x.kalan <= 0) { this._olay(k, "limit_" + tur, t); return { izin: false, limit: limitCevabi(tur, d) }; }
     this._hesap(k, t);
+    if (d.sinirsiz && tur === "manken") return { izin: true, k, tur, kaynak: "sinirsiz" };   // deneme hesabı: jeton düşmez
     let kaynak;
     if (x.kullanilan < x.sinir) { this._q("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, ?, ?, 1) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = sayi + 1", k, tur, x.donem); kaynak = "d:" + x.donem; }
     else if (tur === "manken" && d.hediye > 0) { this._q("UPDATE hesap SET hediye = hediye - 1 WHERE kim = ?", k); kaynak = "hediye"; }
@@ -135,7 +152,7 @@ export class Defter extends DurableObject {
   tamam(r) { const t = Date.now(); this._olay(r.k, r.tur, t); this._aktif(r.k, t); return durumKisa(this._durum(r.k, t)); }
   // Üretim olmadı (hata ya da başkası aynı anda üretti): ayrılan hak geri
   geriVer(r) {
-    if (!r || !r.izin) return false;
+    if (!r || !r.izin || r.kaynak === "sinirsiz") return false;
     if (r.kaynak.startsWith("d:")) this._q("UPDATE kullanim SET sayi = MAX(0, sayi - 1) WHERE kim = ? AND tur = ? AND donem = ?", r.k, r.tur, r.kaynak.slice(2));
     else this._q("UPDATE hesap SET " + (r.kaynak === "hediye" ? "hediye = hediye + 1" : "jeton = jeton + 1") + " WHERE kim = ?", r.k);
     return true;
@@ -162,17 +179,37 @@ export class Defter extends DurableObject {
   _davet(kim, kod, t) {
     kod = String(kod || "").trim().toUpperCase();
     if (!/^[A-Z0-9_-]{2,24}$/.test(kod)) return { hata: "Kupon geçersiz." };
-    if (!this._bir("SELECT kod FROM kod WHERE kod = ?", kod)) return { hata: "Bu kupon bulunamadı." };
+    const row = this._bir("SELECT * FROM kod WHERE kod = ?", kod);
+    if (!row) return { hata: "Bu kupon bulunamadı." };
+    if (row.tur === "hediye") return this._hediyeKod(kim, row, t);
     const h = this._bir("SELECT * FROM hesap WHERE kim = ?", kim);
     if (!h) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };   // satırı olmayan üye eski hesaptır
-    if (h.kod) return { hata: h.kod === kod ? "Bu kuponu zaten kullandın." : "Hesabında zaten bir kupon var." };
+    if (h.kod) return { hata: h.kod === kod ? "Bu kuponu zaten kullandın." : "Hesabında zaten bir influencer kuponu var (" + h.kod + "). Hediye kodu girebilirsin." };
     if (t - h.olusturma > 7 * GUN) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };
     const hd = Math.max(0, parseInt(String(this.env.DAVET_HEDIYE ?? DAVET_HEDIYE), 10) || 0);
     this._q("UPDATE hesap SET kod = ?, kod_at = ?, hediye = hediye + ? WHERE kim = ?", kod, t, hd, kim);
     this._olay(kim, "davet", t, null, kod);
     return { ok: true, hediye: hd, kod };
   }
+  // Hediye kodu: tek kullanımlık; kullanılınca kodun içindeki jeton hesaba eklenir (süresi dolmaz)
+  _hediyeKod(kim, row, t) {
+    if (row.kullanan) return { hata: row.kullanan === kim ? "Bu hediye kodunu zaten kullandın." : "Bu hediye kodu kullanılmış." };
+    this._hesap(kim, t);
+    const n = this._q("UPDATE kod SET kullanan = ?, kullanim_at = ? WHERE kod = ? AND kullanan IS NULL RETURNING kod", kim, t, row.kod);
+    if (!n.length) return { hata: "Bu hediye kodu kullanılmış." };
+    this._q("UPDATE hesap SET jeton = jeton + ? WHERE kim = ?", row.jeton || 0, kim);
+    this._olay(kim, "hediye_kod", t, row.jeton || 0, null);
+    return { ok: true, hediyeKod: true, jeton: row.jeton || 0, kod: row.kod };
+  }
   davet(kim, kod) { const t = Date.now(), r = this._davet(kim, kod, t); return Object.assign(r, { durum: durumKisa(this._durum(kim, t)) }); }
+  // Deneme kodu: sınırsız jeton (en çok TEST_EN_COK hesap/cihaz)
+  sinirsizAc(kim) {
+    const t = Date.now(); kim = this._coz(kim);
+    const h = this._bir("SELECT sinirsiz FROM hesap WHERE kim = ?", kim);
+    if (!(h && h.sinirsiz) && this._bir("SELECT COUNT(*) n FROM hesap WHERE sinirsiz = 1").n >= TEST_EN_COK) return { hata: "Bu kodun kullanım sınırı doldu." };
+    this._hesap(kim, t); this._q("UPDATE hesap SET sinirsiz = 1 WHERE kim = ?", kim); this._olay(kim, "deneme_kod", t);
+    return { ok: true, durum: durumKisa(this._durum(kim, t)) };
+  }
   // İnceleme kodu: 30 gün Dipbu Plus (aynı cihaz/hesap yeniden girerse süre baştan başlar; farklı cihaz/hesap sayısı sınırlı)
   inceleme(kim, hesap) {
     const t = Date.now(); kim = this._coz(kim);
@@ -227,7 +264,19 @@ export class Defter extends DurableObject {
   kodEkle(kod, ad) {
     kod = String(kod || "").trim().toUpperCase(); if (!/^[A-Z0-9_-]{2,24}$/.test(kod)) return { hata: "Kod 2-24 harf, rakam, - ya da _ olmalı." };
     if (this._bir("SELECT kod FROM kod WHERE kod = ?", kod)) return { hata: "Bu kod zaten var." };
-    this._q("INSERT INTO kod (kod, ad, olusturma) VALUES (?, ?, ?)", kod, String(ad || "").slice(0, 60), Date.now()); return { ok: true, kod };
+    this._q("INSERT INTO kod (kod, ad, olusturma, tur) VALUES (?, ?, ?, 'davet')", kod, String(ad || "").slice(0, 60), Date.now()); return { ok: true, kod };
+  }
+  // Tek kullanımlık hediye kodları üret: adet kadar, her biri jeton kadar
+  hediyeUret(adet, jeton, ad) {
+    adet = Math.max(1, Math.min(50, parseInt(adet, 10) || 1)); jeton = Math.max(1, Math.min(500, parseInt(jeton, 10) || 0));
+    if (!jeton) return { hata: "Jeton sayısı 1-500 olmalı." };
+    const H = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = [], t = Date.now();
+    while (out.length < adet) {
+      const a = new Uint8Array(8); crypto.getRandomValues(a); const kod = "HEDIYE-" + Array.from(a, b => H[b % H.length]).join("");
+      if (this._bir("SELECT kod FROM kod WHERE kod = ?", kod)) continue;
+      this._q("INSERT INTO kod (kod, ad, olusturma, tur, jeton) VALUES (?, ?, ?, 'hediye', ?)", kod, String(ad || "").slice(0, 60), t, jeton); out.push(kod);
+    }
+    return { ok: true, kodlar: out, jeton };
   }
   // Saklama süresi (gizlilik politikası): 400 günden eski ölçüm olayları ve gün kayıtları silinir; zamanlanmış işten günde bir kez
   temizle() {
@@ -255,7 +304,7 @@ export class Defter extends DurableObject {
         (SELECT COUNT(*) FROM olay o WHERE o.ad = 'davet_tik' AND o.kod = k.kod) tik,
         (SELECT COALESCE(SUM(s.tutar), 0) FROM satin s JOIN hesap h ON h.kim = s.kim WHERE h.kod = k.kod AND s.urun LIKE 'plus%') plus_toplam,
         (SELECT COALESCE(SUM(s.tutar), 0) FROM satin s JOIN hesap h ON h.kim = s.kim WHERE h.kod = k.kod AND s.urun LIKE 'plus%' AND s.t <= h.kod_at + 183 * 86400000) plus_6ay
-      FROM kod k ORDER BY kayit DESC, k.kod`, t - 7 * GUN).map(r => Object.assign(r, { pay: Math.round(r.plus_6ay * 0.2 * 100) / 100 }));
+      FROM kod k WHERE k.tur = 'davet' ORDER BY kayit DESC, k.kod`, t - 7 * GUN).map(r => Object.assign(r, { pay: Math.round(r.plus_6ay * 0.2 * 100) / 100 }));
     const hafta = this._q("SELECT gun, ad, COUNT(*) n FROM olay WHERE gun >= ? GROUP BY gun, ad", g(13)).reduce((o, r) => { (o[r.gun] = o[r.gun] || {})[r.ad] = r.n; return o; }, {});
     const aktifGun = this._q("SELECT gun, COUNT(*) n FROM aktif WHERE gun >= ? GROUP BY gun", g(13)).reduce((o, r) => { o[r.gun] = r.n; return o; }, {});
     return {
@@ -264,7 +313,8 @@ export class Defter extends DurableObject {
       gunler: Array.from({ length: 14 }, (_, i) => g(13 - i)).map(d => Object.assign({ gun: d, aktif: aktifGun[d] || 0 }, hafta[d] || {})),
       d7: { tum: d7(""), son: d7("AND h.olusturma > ?", t - 14 * GUN) },
       toplam: { uye: this._bir("SELECT COUNT(*) n FROM hesap WHERE uye = 1").n, cihaz: this._bir("SELECT COUNT(*) n FROM hesap WHERE uye = 0").n, plus: this._bir("SELECT COUNT(*) n FROM hesap WHERE plus_bitis > ?", t).n },
-      kodlar
+      kodlar,
+      hediyeler: this._q("SELECT kod, ad, jeton, olusturma, kullanim_at, CASE WHEN kullanan IS NULL THEN 0 ELSE 1 END kullanildi FROM kod WHERE tur = 'hediye' ORDER BY olusturma DESC, kod LIMIT 300")
     };
   }
 }
@@ -295,7 +345,7 @@ export function limitCevabi(tur, d) {
     teklif: d.odeme ? { plus: d.plus ? null : [{ urun: "plus_aylik", fiyat: "99 TL / ay" }, { urun: "plus_yillik", fiyat: "699 TL / yıl" }], jeton: tur === "manken" ? JETON_PAKET : null } : null };
 }
 // İstemciye giden kısa durum (kalan haklar)
-export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye,
+export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye, sinirsiz: !!d.sinirsiz,
   manken: { kalan: d.tur.manken.kalan, sinir: d.tur.manken.sinir, ek: d.tur.manken.ek, yenilenme: d.tur.manken.yenilenme },
   foto: { kalan: d.tur.foto.kalan, sinir: d.tur.foto.sinir, yenilenme: d.tur.foto.yenilenme } });
 
@@ -397,6 +447,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       if (yol === "/hak/yonetim/ozet" && req.method === "GET") return cevap(await D.ozet(), 200, izinli);
       const g = await req.json().catch(() => ({}));
       if (yol === "/hak/yonetim/kod" && req.method === "POST") { const r = await D.kodEkle(g.kod, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
+      if (yol === "/hak/yonetim/hediye" && req.method === "POST") { const r = await D.hediyeUret(g.adet, g.jeton, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/ayar" && req.method === "POST") { if (g.odeme === undefined) return cevap({ hata: "Ayar yok." }, 400, izinli); return cevap({ odeme: (await D.ayarYaz("odeme", g.odeme ? "1" : "0")) === "1" }, 200, izinli); }
       return cevap({ hata: "yok" }, 404, izinli);
     }
@@ -411,11 +462,15 @@ export async function hakIstek(req, env, url, cevap, izinli) {
     }
     if (yol === "/hak/davet" && req.method === "POST") {
       const ik = String(g.kod || "").trim().toUpperCase();
+      if (env.TEST_OZETI && /^[A-Z0-9_-]{2,24}$/.test(ik) && (await sha256(ik)) === env.TEST_OZETI) {
+        if (!K.uye && !K.cihaz) return cevap({ hata: "Kod bu cihazda kullanılamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
+        const r = await D.sinirsizAc(K.kim); return cevap(r.ok ? { ok: true, sinirsiz: true, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli);
+      }
       if (env.INCELEME_OZETI && /^[A-Z0-9_-]{2,24}$/.test(ik) && (await sha256(ik)) === env.INCELEME_OZETI) {
         if (!K.uye && !K.cihaz) return cevap({ hata: "Kod bu cihazda kullanılamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
         const r = await D.inceleme(K.kim); return cevap(r.ok ? { ok: true, plus: true, gun: r.gun, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli);
       }
-      if (!K.uye) return cevap({ hata: "Kupon için üye olmalısın.", giris: true }, 401, izinli); const r = await D.davet(K.kim, g.kod); return cevap(r.ok ? { ok: true, hediye: r.hediye, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli); }
+      if (!K.uye) return cevap({ hata: "Kupon için üye olmalısın.", giris: true }, 401, izinli); const r = await D.davet(K.kim, g.kod); return cevap(r.ok ? { ok: true, hediye: r.hediye || 0, hediyeKod: !!r.hediyeKod, jeton: r.jeton || 0, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli); }
     if ((yol === "/hak/satin" || yol === "/hak/geriyukle") && req.method === "POST") {
       // Satın alma girişsiz de olur (bu cihaza yazılır; giriş yapınca hesaba geçer). Cihaz kimliği olmayan istek kabul edilmez.
       if (!K.uye && !K.cihaz) return cevap({ hata: "Satın alma doğrulanamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);

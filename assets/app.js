@@ -1619,7 +1619,9 @@
     const coklu = (ad, l, f) => l.length === 1 ? f(l[0]) : ad + " (" + l.length + ")";
     const dugme = (v, ad, on, deger) => '<button class="lb' + (on ? " on" : "") + '" data-fopen="' + v + '" aria-haspopup="dialog">' + esc(on ? deger : ad) + I_DOWN + "</button>";
     const tg = (k, v, ad, n, on, zorla) => n || on || zorla ? '<a class="lb tg' + (on ? " on" : "") + '" href="' + findsLink(F, on ? { [k]: k === "z" ? "" : 0, n: 0 } : Object.assign({ [k]: v, n: 0 }, k === "z" ? { d: 0 } : { z: "" })) + '" aria-pressed="' + on + '">' + ad + (n ? ' <span class="n">' + n.toLocaleString("tr-TR") + "</span>" : "") + "</a>" : "";
-    const n24 = FCTX.yukleniyor ? 0 : sayM(fApply(F, "z"), son24), nD = FCTX.yukleniyor ? 0 : sayM(fApply(F, "d"), x => x.ger);
+    /* Çipteki sayı, çipe dokununca açılacak listenin sayısıdır: "Son 24 saat" ile "Dipbu onaylı" birbirini kapatır (biri seçilince
+       öteki kalkar), bu yüzden sayı öteki kapalıyken hesaplanır. Eskiden seçiliyken ve değilken farklı sayı görünüyordu. */
+    const n24 = FCTX.yukleniyor ? 0 : sayM(fApply(Object.assign({}, F, { d: 0 }), "z"), son24), nD = FCTX.yukleniyor ? 0 : sayM(fApply(Object.assign({}, F, { z: "" }), "d"), x => x.ger);
     const tekKat = FCTX.cat || (F.u.length === 1 ? F.u[0] : "");
     const tur = tekKat && altListe(Object.assign({}, F, { u: [tekKat] }));
     return '<div class="lbar" role="toolbar" aria-label="Sırala ve süz">' +
@@ -2773,7 +2775,7 @@
     if (r.hak) { hakKaydet(r.hak.durum); if (davet) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } }
     if (document.querySelector("#sheet .uyeol-s")) closeSheet(true);
     await esitle(true);
-    toast(davet && r.hak && r.hak.davet ? "Giriş yapıldı. Kupon eklenemedi: " + r.hak.davet : davet && r.hak ? "Giriş yapıldı. Kuponun hesabına eklendi." :
+    toast(davet && r.hak && r.hak.davet ? "Giriş yapıldı. Kupon eklenemedi: " + r.hak.davet : davet && r.hak ? "Giriş yapıldı. " + (r.hak.hediye ? "Kupon eklendi: " + r.hak.hediye + " jeton hediye." : "Kuponun hesabına eklendi.") :
       (UYE && UYE.ad ? UYE.ad.split(" ")[0] + ", hoş geldin. " : "Giriş yapıldı. ") + "Favorilerin ve kombinlerin hesabına kaydedildi.");
     soft(); satinBekleyenler();
   }
@@ -2899,11 +2901,11 @@
       kuponForm() + "</section>";
   }
   // Kupon alanı (influencer kuponu ve mağaza inceleme kodu): herkes görür; üye olmayan kullanınca üye ol ekranı açılır
-  const kuponForm = () => '<details class="davet-d"><summary>Kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Kupon kodunu yaz.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
+  const kuponForm = () => '<details class="davet-d"><summary>Kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Kupon ya da hediye kodunu yaz.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
   // Girişsiz kupon: inceleme kodu hemen Plus açar; influencer kuponu saklanır ve üye ol ekranı açılır (üye olunca hesaba eklenir)
   async function kodGirissiz(kod) {
     const r = await hakCagir("POST", "/davet", { kod });
-    if (r && r.plus && r.durum) { hakKaydet(r.durum); toast("Dipbu Plus açıldı: " + (r.gun || 30) + " gün."); soft(); return; }
+    if (r && (r.plus || r.sinirsiz) && r.durum) { hakKaydet(r.durum); toast(kodSonuc(r)); soft(); return; }
     if (r && r.giris) {
       if (uyelikAcik()) { save("ir-davet", kod); soft(); uyeOlPencere(); }
       else toast("Kupon için üye olmalısın.");
@@ -2927,10 +2929,11 @@
   /* Jeton: Mankende gör'ün tek birimi (1 jeton = 1 görsel). Bakiye = haftalık hediye (üyeye 3, Pazartesi yenilenir) ya da
      Plus'ın aylık 100'ü + eski davet hediyesi + satın alınan jeton. Arayüzde "hak" yazmaz; yalnızca jeton sayısı. */
   const jetonSay = H => H && H.manken && typeof H.manken.kalan === "number" ? Math.max(0, H.manken.kalan) : 0;
-  const jetonYenileme = H => !H ? "" : H.plus ? "Plus: her ay " + ((H.manken && H.manken.sinir) || 100) + " jeton" : H.uye || UYE ? "Her Pazartesi " + HAFTA_HAK + " jeton hediye" : "";
+  const jetonYaz = H => H && H.sinirsiz ? "Sınırsız" : String(jetonSay(H));   // deneme hesabı
+  const jetonYenileme = H => !H ? "" : H.sinirsiz ? "Deneme hesabı" : H.plus ? "Plus: her ay " + ((H.manken && H.manken.sinir) || 100) + " jeton" : H.uye || UYE ? "Her Pazartesi " + HAFTA_HAK + " jeton hediye" : "";
   // Sayfaların üstündeki jeton (profil düğmesinin yanında): üyeye ya da jetonu olana; dokununca jeton penceresi
   const jetonPill = () => { const H = HAK && HAK.manken ? HAK : null; if (!H || (!UYE && !H.uye && !H.plus && !jetonSay(H))) return "";
-    return '<button class="jt-pill" data-jeton aria-label="' + jetonSay(H) + ' jeton">' + I.spark + "<b>" + jetonSay(H) + "</b></button>"; };
+    return '<button class="jt-pill" data-jeton aria-label="' + jetonYaz(H) + ' jeton">' + I.spark + "<b>" + (H.sinirsiz ? "∞" : jetonSay(H)) + "</b></button>"; };
   /* Dipbu AI sayfasının üstünde jeton satırı; üye değilse üye ol daveti. Fotoğraftan kombin ücretsiz olduğu için sayılmaz.
      Jeton değişince satır yerinde yenilenir (yazılan mesaj silinmez). */
   function aiHakHtml() {
@@ -2939,7 +2942,7 @@
     if (!H && !UYE) return uyelikAcik() ? davet : "";
     if (!H) return '<button class="ai-hak" data-jeton>' + I.spark + "<span>Jetonun yükleniyor</span></button>";
     if (!H.plus && !H.uye && !UYE && !jetonSay(H) && uyelikAcik()) return davet;
-    return '<button class="ai-hak" data-jeton>' + I.spark + "<span><b>" + jetonSay(H) + " jeton</b>" + (jetonYenileme(H) ? " · " + esc(jetonYenileme(H)) : "") + '</span><em class="ai-hak-al">Jeton al</em></button>';
+    return '<button class="ai-hak" data-jeton>' + I.spark + "<span><b>" + jetonYaz(H) + " jeton</b>" + (jetonYenileme(H) ? " · " + esc(jetonYenileme(H)) : "") + '</span><em class="ai-hak-al">Jeton al</em></button>';
   }
   // Jeton penceresi: bakiye, nasıl kullanılır, ek paketler (uygulamada ve ödeme anahtarı açıkken satın alınır)
   function jetonPencere() {
@@ -2948,7 +2951,7 @@
     const acik = !!(SATIN && H && H.odeme);
     if (acik) satinFiyatlar();
     const pk = (urun, adet, cls) => '<button class="btn ' + cls + ' jt-pk" data-satin="' + urun + '"><span>' + adet + " jeton</span><b>" + esc(FIYAT[urun]) + "</b></button>";
-    openSheet('<div class="jt-s"><h2 id="sheet-t">' + I.spark + jetonSay(H) + " jeton</h2>" +
+    openSheet('<div class="jt-s"><h2 id="sheet-t">' + I.spark + jetonYaz(H) + " jeton</h2>" +
       "<p>1 jeton = 1 Mankende gör. " + esc(jetonYenileme(H) || "Üye ol, her hafta " + HAFTA_HAK + " jeton hediye") + ". Daha önce üretilmiş görseli açmak jeton harcamaz; fotoğraftan kombin ücretsiz.</p>" +
       '<h3 class="jt-h">Ek jeton al</h3>' +
       (acik ? '<div class="jt-pkler">' + pk("jeton_20", 20, "line") + pk("jeton_40", 40, "line") + pk("jeton_60", 60, "accent") + '</div><p class="note">Tek seferlik; süresi dolmaz. Ücret ' + (PLATFORM === "android" ? "Google Play" : "App Store") + ' hesabından alınır. <a href="#/kosullar">Kullanım koşulları</a></p>' +
@@ -2994,6 +2997,7 @@
   // "Kalan jeton: 2." — görselin altında, sakin bir satır (fotoğraf ücretsiz: yazılmaz)
   function hakKalanHtml(tur) {
     const x = HAK && HAK[tur]; if (tur !== "manken" || !x || typeof x.kalan !== "number") return "";
+    if (HAK.sinirsiz) return '<p class="note hak-kalan">Deneme hesabı: sınırsız jeton.</p>';
     const m = "Kalan jeton: " + x.kalan + "." + (!x.kalan && !HAK.plus ? " Pazartesi " + HAFTA_HAK + " jeton yenilenir." : "");
     return '<p class="note hak-kalan">' + esc(m) + "</p>";
   }
@@ -3061,23 +3065,25 @@
     hakCagir("POST", "/olay", { ad: "davet_tik", kod }).catch(() => {});   // tıklama kimliksiz sayılır
     if (UYE) davetUygula(kod, true);
   }
+  const kodSonuc = r => r.sinirsiz ? "Deneme kodu: sınırsız jeton açıldı." : r.plus ? "Dipbu Plus açıldı: " + (r.gun || 30) + " gün." : r.hediyeKod ? "Hediye kodu: " + r.jeton + " jeton eklendi." : r.hediye ? "Kupon eklendi: " + r.hediye + " jeton hediye." : "Kuponun hesabına eklendi.";
   async function davetUygula(kod, sessiz) {
     const r = await hakCagir("POST", "/davet", { kod });
     if (r.hata) { if (!r.ag) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } if (!sessiz) toast(r.hata); return false; }
     try { localStorage.removeItem("ir-davet"); } catch (e) {}
-    hakKaydet(r.durum); toast(r.plus ? "Dipbu Plus açıldı: " + (r.gun || 30) + " gün." : "Kuponun hesabına eklendi."); soft();
+    hakKaydet(r.durum); toast(kodSonuc(r)); try { const i = document.getElementById("davet-k"); if (i) i.value = ""; } catch (e) {} soft();
     return true;
   }
   // Profildeki "Hesabım" kartına: kalan haklar, Plus, davet kodu, geri yükleme ve özel alarm
   function hakSatirlari() {
     const H = HAK, p = [];
-    if (H && H.manken && H.foto) p.push('<button class="hak-ozet jt-satir" data-jeton><span><b>' + jetonSay(H) + " jeton</b>" +
+    if (H && H.manken && H.foto) p.push('<button class="hak-ozet jt-satir" data-jeton><span><b>' + jetonYaz(H) + " jeton</b>" +
       "<small>" + esc((H.plus ? "Dipbu Plus" + (H.plusBitis ? ", " + new Date(H.plusBitis).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) + " tarihine kadar" : "") + " · " : "") + (jetonYenileme(H) || "1 jeton = 1 Mankende gör")) + "</small></span><em>Jeton al</em></button>");
     return p.join("");
   }
   function hakBolum() {
     const H = HAK, satir = [];
-    if (UYE && H && H.davet) satir.push('<form class="davet-f" data-davet-form><label for="davet-k">Kuponun var mı?</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form>');
+    // Kupon alanı hep durur: influencer kuponu (hesap başına bir, girilmişse yazar) ve tek kullanımlık hediye kodları buradan girilir
+    if (UYE) satir.push('<form class="davet-f" data-davet-form><label for="davet-k">Kupon ya da hediye kodun var mı?' + (H && H.kod ? ' <small>Kuponun: <b>' + esc(H.kod) + "</b></small>" : "") + '</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kod" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form>');
     if (SATIN) satir.push('<button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button>');
     if (H && H.plus && SATIN) satir.push('<a class="p-row" href="' + (PLATFORM === "android" ? "https://play.google.com/store/account/subscriptions" : "https://apps.apple.com/account/subscriptions") + '" target="_blank" rel="noopener"><span>Aboneliği yönet</span>' + I.chev + "</a>");
     if (H && H.plus && PUSH) satir.push('<button class="p-row" data-alarm><span>Özel alarm<br><small>' + esc(ALARM.length ? ALARM.map(alarmAd).join(" · ") : "Seçtiğin markada bedenin dip fiyata inince haber") + "</small></span>" + I.chev + "</button>");

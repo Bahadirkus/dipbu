@@ -1187,7 +1187,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       if (yol === "/hak/durum") return J(200, HAK0({ davet: true }));
       if (yol === "/hak/davet" && g && g.kod === "INCELEME-TEST") return J(200, { ok: true, plus: true, gun: 30, durum: HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
       if (yol === "/hak/davet" && !h.authorization) return J(401, { hata: "Kupon için üye olmalısın.", giris: true });
-      if (yol === "/hak/davet") return g && g.kod === "AYSE" ? J(200, { ok: true, hediye: 0, durum: HAK0({ kod: "AYSE" }) }) : J(400, { hata: "Bu kupon bulunamadı." });
+      if (yol === "/hak/davet") return g && g.kod === "AYSE" ? J(200, { ok: true, hediye: 20, durum: HAK0({ kod: "AYSE", hediye: 20, manken: { kalan: 22, sinir: 3, ek: 20, yenilenme: 0 } }) }) : J(400, { hata: "Bu kupon bulunamadı." });
       if (yol === "/hak/satin") return J(200, { ok: true, durum: HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
       if (yol === "/hak/geriyukle") return J(200, { ok: true, sayi: 1, durum: HAK0({ plus: true }) });
       if (yol === "/uye/donus/sonuc") return J(200, { saglayici: "google", token: "sahte-belge", ad: "" });
@@ -1384,7 +1384,9 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       bak("profil: yeni hesapta kupon alanı ve kalan haklar", !!f && /2 jeton/.test(t.d.getElementById("app").textContent), t.d.getElementById("app").textContent.slice(0, 200));
       if (f) { f.querySelector("input").value = "ayse"; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(500); }
       const di = istek.filter(i => i.yol === "/hak/davet").slice(-1)[0];
-      bak("profil: kupon gönderildi (büyük harfle, oturumla), ek hak yok", !!di && di.g.kod === "AYSE" && /^Bearer oturum\.imza$/.test(di.h.authorization || "") && /Kuponun hesabına eklendi/.test(t.d.getElementById("toast").textContent), (di ? JSON.stringify(di.g) : "istek yok") + " " + t.d.getElementById("toast").textContent);
+      bak("profil: kupon gönderildi (büyük harfle, oturumla), 20 jeton hediye", !!di && di.g.kod === "AYSE" && /^Bearer oturum\.imza$/.test(di.h.authorization || "") && /Kupon eklendi: 20 jeton hediye/.test(t.d.getElementById("toast").textContent), (di ? JSON.stringify(di.g) : "istek yok") + " " + t.d.getElementById("toast").textContent);
+      await bekle(300);
+      bak("profil: kupon girildikten sonra alan duruyor (hediye kodu için), girilen kupon yazıyor", !!t.d.querySelector("[data-davet-form]") && /Kuponun: AYSE/.test(t.d.getElementById("app").textContent), t.d.getElementById("app").textContent.slice(0, 240));
       bak("profil: haklar JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();
@@ -1453,6 +1455,18 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("markalar: bilinen markada logo (Nike → nike.com simgesi)", !!nk && /favicons\?domain=nike\.com/.test((nk.querySelector("img.br-logo") || {}).src || ""), nk ? nk.innerHTML.slice(0, 160) : "Nike yok");
     bak("19 Aralık değişiklikleri: JS hatası yok", t3.hatalar.length === 0, t3.hatalar.join(" · "));
     t3.w.close();
+    // Süzgeç çipindeki sayı seçiliyken ve değilken aynı (Son 24 saat seçiliyken Dipbu onaylı'ya geçince de)
+    const t5 = await ac("/");
+    await bekle(800); await t5.durul();
+    const cip = ad => [...t5.d.querySelectorAll(".lbar .lb.tg")].find(a => a.textContent.includes(ad));
+    const say = ad => { const c = cip(ad); return c ? c.textContent.replace(/\D+/g, "") : ""; };
+    const d0 = say("Dipbu onaylı");
+    if (cip("Son 24 saat")) { await tk(t5, cip("Son 24 saat"), 600); }
+    const d1 = say("Dipbu onaylı");
+    if (cip("Dipbu onaylı")) { await tk(t5, cip("Dipbu onaylı"), 600); }
+    const d2 = say("Dipbu onaylı");
+    bak("süzgeç çipi: Dipbu onaylı sayısı seçili ve seçili değilken aynı", !!d0 && d0 === d1 && d1 === d2, [d0, d1, d2].join(" / "));
+    t5.w.close();
     // Veri yenilemesi gecikse de liste boşalmıyor: son okumadan 3 gün sonra açılınca ürünler yine görünüyor
     const t4 = await ac("/", w => { const D = w.Date, ileri = 3 * 864e5; w.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + ileri); } static now() { return D.now() + ileri; } }; });
     await bekle(800); await t4.durul();

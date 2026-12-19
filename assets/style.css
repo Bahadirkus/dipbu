@@ -1541,3 +1541,4 @@ a.gk-kart:active{opacity:.85}
 /* Markalar: logo */
 .brim.logo-var{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .brim img.br-logo{width:30px;height:30px;object-fit:contain}
+.davet-f label small{display:block;margin-top:2px;color:var(--muted);font-weight:400}
