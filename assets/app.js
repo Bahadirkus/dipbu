@@ -2845,9 +2845,7 @@
       return '<section class="section" style="margin-top:18px">' + secHead("Hesabım", "Favorilerin ve kombinlerin bütün cihazlarında") +
         '<div class="p-card uye-ben"><div class="uye-ad"><b>' + esc(UYE.ad || UYE.eposta || "Dipbu üyesi") + "</b><small>" + esc([UYE.ad ? UYE.eposta : "", SAGLAYICI_AD[UYE.saglayici] + " ile giriş"].filter(Boolean).join(" · ")) + "</small>" +
         (son ? "<small>Son eşitleme: " + esc(son) + "</small>" : "") + "</div>" + hakSatirlari() +
-        '<div class="btn-row" style="padding:0"><button class="btn line" data-uye-esitle>Şimdi eşitle</button><button class="btn line" data-uye-cikis>Çıkış yap</button></div></div>' + hakBolum() +
-        '<button class="p-row danger uye-sil" data-uye-sil><span>Hesabımı sil</span></button>' +
-        '<p class="note">Hesabı silince hesaptaki favori, kombin ve beden profilleri sunucudan silinir. Bu cihazdakiler durur; onları da silmek için aşağıdaki “Bu cihazdaki tüm bilgilerimi sil”i kullan.</p></section>';
+        '<div class="btn-row" style="padding:0"><button class="btn line" data-uye-esitle>Şimdi eşitle</button><button class="btn line" data-uye-cikis>Çıkış yap</button></div></div>' + hakBolum() + "</section>";   // "Hesabımı sil" sayfanın en altında (scrProfile)
     }
     if (GIRIS_BEK && GIRIS_BEK.donus) return '<section class="section" style="margin-top:18px">' + secHead("Giriş yapılıyor…", "Hesabın doğrulanıyor, birkaç saniye sürer") + "</section>";   // aynı sekmede dönüş: giriş arkada sürüyor
     return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her pazartesi " + HAFTA_HAK + " ücretsiz jeton") +
@@ -5153,8 +5151,10 @@
         '<a class="p-row" href="#/gizlilik"><span>Gizlilik ve çerezler</span>' + I.chev + "</a>" +
         '<a class="p-row" href="#/kosullar"><span>Kullanım koşulları</span>' + I.chev + "</a>" +
         '<button class="p-row danger" data-reset><span id="reset-label">Bu cihazdaki tüm bilgilerimi sil</span></button>' +
+        (UYE ? '<button class="p-row danger" data-uye-sil><span>Hesabımı sil</span></button>' : "") +   // iki dokunuşla onay (tıklama işleyicisi)
       "</div></section>" +
-      '<p class="note">' + (UYE ? "Favorilerin, kombinlerin ve beden profillerin hesabına da yazılır; sepetin bu cihazda kalır." : "Favorilerin, kombinlerin ve sepetin bu cihazda saklanır.") + "</p>" };
+      '<p class="note">' + (UYE ? "Favorilerin, kombinlerin ve beden profillerin hesabına da yazılır; sepetin bu cihazda kalır." : "Favorilerin, kombinlerin ve sepetin bu cihazda saklanır.") + "</p>" +
+      (UYE ? '<p class="note">Hesabı silince hesaptaki favori, kombin ve beden profilleri sunucudan silinir. Bu cihazdakiler durur; onları da silmek için “Bu cihazdaki tüm bilgilerimi sil”i kullan.</p>' : "") };
   }
 
 
