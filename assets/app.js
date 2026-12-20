@@ -3402,7 +3402,9 @@
       return { pc, kilit: false, u: /^https:\/\//.test(a[3] || "") ? a[3] : "" }; });
     if (!slotlar.length) return false;
     const cins = ["kadin", "erkek", "cocuk"].includes(o.c) ? o.c : "";
-    AI.kb = { baslik: String(o.t || "Paylaşılan kombin").slice(0, 60), cins, cc: cins === "cocuk" && (o.cc === "kiz" || o.cc === "erkek") ? o.cc : "", butce: 0, sec: false, ortam: ORTAM_STIL[o.o] ? o.o : "", k: String(o.k || "").slice(0, 12), slotlar };
+    // Kendi ürünleriyle ve karışık modda açılır: açanın kayıtlı tercihi (tek mağaza, beden) uygulanmaz; ancak sonradan mod ya da
+    // beden değiştirilirse uygulanır (yoksa tercih "Hepsi tek mağaza" iken başka mağazadan başka bir kombin kuruluyordu)
+    AI.kb = { baslik: String(o.t || "Paylaşılan kombin").slice(0, 60), cins, cc: cins === "cocuk" && (o.cc === "kiz" || o.cc === "erkek") ? o.cc : "", butce: 0, sec: false, ortam: ORTAM_STIL[o.o] ? o.o : "", k: String(o.k || "").slice(0, 12), mag: "", magS: "", beden: [], slotlar };
     if (cins) AI.bil.cins = cins;
     AI.m.push({ r: "a", t: "Sana paylaşılan kombini açtım: " + AI.kb.baslik + ". Beğendiğin parçayı kilitle, diğerlerini değiştir; istersen kaydet.", tur: "kombin" });
     aiKaydet(); track("kombin_paylasim_acildi", { parca: slotlar.length });
@@ -4861,7 +4863,7 @@
       '<button class="btn accent block" data-aidegis="kaydet">' + (kayitli ? "Kaydı güncelle, sonra aç" : "Önce kaydet, sonra aç") + '</button><button class="btn line block" data-aidegis="ac">Kaydetmeden aç</button><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
   }
   function kayitliKombinAc(k) {
-    AI.kb = { baslik: k.t, cins: k.cins, cc: k.cc || "", butce: k.butce || 0, sec: false, kid: k.id, ortam: k.ortam || (k.slotlar[0] && k.slotlar[0].pc.o) || "", k: k.k || "", mnk: k.mnk && k.mnk.resim ? k.mnk : undefined, slotlar: k.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {})) };
+    AI.kb = { baslik: k.t, cins: k.cins, cc: k.cc || "", butce: k.butce || 0, sec: false, kid: k.id, ortam: k.ortam || (k.slotlar[0] && k.slotlar[0].pc.o) || "", k: k.k || "", mnk: k.mnk && k.mnk.resim ? k.mnk : undefined, mag: "", magS: "", beden: [], slotlar: k.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {})) };
     if (k.cins) { AI.bil.cins = k.cins; AI.bil.cc = k.cc || ""; }
     AI.m.push({ r: "a", t: "Kaydettiğin kombini açtım: " + k.t + ". Parçaları değiştirip yeniden kaydedebilirsin.", tur: "kombin" });
     AI.odak = true; aiKaydet(); go("#/ai");   // sayfa doğrudan panoya kayar
@@ -4869,8 +4871,8 @@
   // Dipbu AI panosuna aynı ürünlerle kurulur (değiştir, kilitle, kaydet, paylaş)
   function gkAc(cins) {
     const G = gkBul(cins); if (!G) return;
-    AI.kb = { baslik: "Günün kombini: " + G.baslik, cins, cc: "", butce: 0, sec: false, ortam: G.ortam, k: G.k, ortamOk: 1, stil: G.stil || "",
-      slotlar: gkSlotlar(G) };
+    AI.kb = { baslik: "Günün kombini: " + G.baslik, cins, cc: "", butce: 0, sec: false, ortam: G.ortam, k: G.k, ortamOk: 1, stil: G.stil || "", mag: "", magS: "", beden: [],
+      slotlar: gkSlotlar(G) };   // paylaşılan ve kayıtlı kombin gibi: kendi ürünleriyle, karışık modda
     AI.bil.cins = cins; AI.stil = undefined;
     AI.m.push({ r: "a", t: "Günün kombinini açtım: " + G.baslik + ". Beğenmediğin parçayı “Değiştir”le değiştir, sevdiğini kilitle; istersen kaydet.", tur: "kombin", oneriler: DEG_ONERI(G.ortam) });
     aiKaydet(); track("gunun_kombini", { cins, eylem: "ac" }); go("#/ai");

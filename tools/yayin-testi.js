@@ -979,8 +979,18 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const b = await ac(url.replace("https://dipbu.app", ""), w => { w.DIPBU_TEST = {}; w.localStorage.clear(); });
     const urunler2 = [...b.d.querySelectorAll(".pano .ks .pcard")].map(k => k.getAttribute("href"));
     bak("kombin paylaş: bağlantıyı açan aynı kombini aynı ürünlerle görüyor", urunler2.length === urunler.length && urunler2.every((h, i) => h === urunler[i]) && /paylaşılan kombini/.test(b.d.getElementById("app").textContent) && b.w.location.pathname === "/ai" && !b.w.location.search, urunler2.length + "/" + urunler.length + " · " + b.w.location.search.slice(0, 30));
-    bak("kombin paylaş: JS hatası yok", a.hatalar.length === 0 && b.hatalar.length === 0, a.hatalar.concat(b.hatalar).join(" · "));
-    a.w.close(); b.w.close();
+    // Açanın kayıtlı tercihi (Hepsi tek mağaza, beden M) bağlantıdaki ürünleri değiştirmez: kendi ürünleriyle, karışık modda
+    const kayitli = a.w.localStorage.getItem("ir-kombinler");
+    const b2 = await ac(url.replace("https://dipbu.app", ""), w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-ai-tercih", JSON.stringify({ mag: "tek", beden: { kadin: { t: ["g:M"] } } })); });
+    const urunler3 = [...b2.d.querySelectorAll(".pano .ks .pcard")].map(k => k.getAttribute("href"));
+    bak("kombin paylaş: açanın tercihi (tek mağaza, beden M) varken de aynı ürünler, karışık mod", urunler3.length === urunler.length && urunler3.every((h, i) => h === urunler[i]) && !!b2.d.querySelector('.pano [data-kbmag=""].on'), urunler3.length + "/" + urunler.length);
+    // Kayıtlı kombin de kendi ürünleriyle, karışık modda açılır
+    const f2 = await ac("/favoriler?s=kombin", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-kombinler", kayitli); w.localStorage.setItem("ir-ai-tercih", JSON.stringify({ mag: "tek", beden: { kadin: { t: ["g:M"] } } })); });
+    const ac2 = f2.d.querySelector("[data-kmbac]"); if (ac2) { ac2.dispatchEvent(new f2.w.MouseEvent("click", { bubbles: true })); await bekle(700); await f2.durul(); }
+    const urunler4 = [...f2.d.querySelectorAll(".pano .ks .pcard")].map(k => k.getAttribute("href"));
+    bak("kayıtlı kombin: tercih varken de kendi ürünleriyle, karışık modda açılıyor", urunler4.length === urunler.length && urunler4.every((h, i) => h === urunler[i]) && !!f2.d.querySelector('.pano [data-kbmag=""].on'), urunler4.length + "/" + urunler.length);
+    bak("kombin paylaş: JS hatası yok", a.hatalar.length === 0 && b.hatalar.length === 0 && b2.hatalar.length === 0 && f2.hatalar.length === 0, a.hatalar.concat(b.hatalar, b2.hatalar, f2.hatalar).join(" · "));
+    a.w.close(); b.w.close(); b2.w.close(); f2.w.close();
     const c = await ac("/ai?kombin=bozuk!!", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); });
     bak("kombin paylaş: bozuk bağlantıda sayfa açılıyor, hata yok", !!c.d.getElementById("aiq") && c.hatalar.length === 0, c.hatalar.join(" · "));
     c.w.close();
