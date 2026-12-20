@@ -4059,6 +4059,7 @@
       const plan = aiYerelPlan(text, AI.bil.cins, AI.bil.cc, AI.stil, AI.stilRnd); if (!plan || !plan.parcalar.length) return false;
       AI.kb = { baslik: plan.baslik, cins: AI.bil.cins, cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, ortam: plan.ortam, k: plan.k, ortamOk: 1, stil: plan.stil || "",
         dis: plan.dis ? 1 : 0, stilAcik: plan.stilAcik ? 1 : 0, st: plan.st || "", ist: String(text).slice(0, 200), mevsim: plan.mevsim || "", slotlar: plan.parcalar.map(pc => ({ pc, kilit: false, u: "" })) };
+      cumleBeden(AI.kb, text);
       AI.m.push({ r: "a", t: yerelPlanCevap(plan), ozet: 1, tur: "kombin", oneriler: DEG_ONERI(plan.ortam) });   // ozet: metin panoda gösterilen parçalardan yazılır
       AI.odak = true;   // ilk kurulumda da sayfa panoya kayar (v163; eskiden son mesaja kayıyor, pano 372 px aşağıda kalıyordu)
       track("ai_kombin", { parca: AI.kb.slotlar.length, yerel: 1 });
@@ -4102,6 +4103,7 @@
         AI.m.push({ r: "a", t: kisa + " " + degM, tur: "kombin", hata: 1, oneriler: DEG_ONERI(AI.kb.ortam) });
       } else if (plan && plan.parcalar.length) {
         AI.kb = { baslik: plan.baslik, cins: AI.bil.cins, cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, ortam: plan.ortam, k: plan.k, dis: plan.dis ? 1 : 0, stilAcik: plan.stilAcik ? 1 : 0, ist: String(text).slice(0, 200), mevsim: plan.mevsim || "", slotlar: plan.parcalar.map(pc => ({ pc, kilit: false, u: "" })) };
+        cumleBeden(AI.kb, text);
         AI.m.push({ r: "a", t: kisa + " Kombini şimdilik kendi kurallarımızla kurdum; parçaları değiştirebilirsin.", tur: "kombin", hata: 1, oneriler: DEG_ONERI(plan.ortam) }); AI.odak = true;
         track("ai_kombin", { parca: AI.kb.slotlar.length, yerel: 1 });
       } else if (AI.kb && /\s(yap|olsun|degistir|ekle|cikar|kaldir|daha|yerine|koy)\s/.test(tn)) AI.m.push({ r: "a", t: "Bunu tam anlayamadım. Kombinde değişiklik için “ceketi siyah yap”, “çanta ekle” ya da “jean yerine kumaş pantolon” gibi yazabilirsin.", hata: 1 });   // kombin yerinde kalır
@@ -4129,6 +4131,7 @@
           mevsim: degisiklik && eski ? eski.mevsim || "" : eT.mevsim || "", ist: degisiklik && eski ? eski.ist : String(text).slice(0, 200),
           slotlar: parcalar.filter(p => PMAP[p.kategori]).map(pc => { const e = eski && eski.slotlar.find(s => ayni(s.pc, pc)); return e ? { pc: Object.assign({}, e.pc, { o: pc.o, m: pc.m, sade: pc.sade }), kilit: e.kilit, u: e.u } : { pc, kilit: false, u: "" }; }) };
         if (eski) eski.slotlar.filter(s => s.kilit && !AI.kb.slotlar.some(n => ayni(n.pc, s.pc))).forEach(s => AI.kb.slotlar.push({ pc: s.pc, kilit: true, u: s.u }));   // kilitli parça kalır
+        if (degisiklik && eski && eski.beden) AI.kb.beden = eski.beden; else cumleBeden(AI.kb, text);
         AI.m.push({ r: "a", t: (!icNot(j.cevap) && j.cevap) || "Kombini hazırladım.", ozet: 1, oneriler: j.oneriler, tur: "kombin" }); AI.odak = true;   // yeni kombinde de panoya; metin panodaki parçalardan (v164)
         track("ai_kombin", { parca: AI.kb.slotlar.length });
       } else if (j.niyet === "kombin") {
@@ -4192,8 +4195,20 @@
   const MAG_ROL = /^(ust|alt|tek|takim|ceket|dis)$/;   // "üst ve alt aynı mağazadan": giysiler
   const MAG_AD = { "": "Karışık", altust: "Giysiler tek mağazadan", tek: "Hepsi tek mağazadan" };
   const HIZLI_BEDEN = ["XS", "S", "M", "L", "XL", "XXL"];
+  /* Cümlede yazılan beden ve ayakkabı numarası (v164): "M beden", "bedenim L", "38 beden" → giysi; "42 numara", "numaram 42",
+     "ayakkabı numarası 40,5" → ayakkabı. Yalnızca o kombine uygulanır (kalıcı tercihe yazılmaz). Döner ["g:M", "a:42"]. */
+  function bedenOku(text) {
+    const t = " " + String(text || "").toLocaleLowerCase("tr-TR").replace(/[;!?()"]/g, " ").replace(/\s+/g, " ") + " ", out = [];
+    const G = "(xxs|xs|s|m|l|xl|xxl|xxxl|2xl|3xl|4xl)";
+    const g = t.match(new RegExp("\\s" + G + "\\s+beden")) || t.match(new RegExp("\\sbeden(?:im|i)?\\s+" + G + "[\\s,.]")) || t.match(new RegExp("\\s" + G + "\\s+giyiyorum"));
+    if (g) out.push("g:" + szN(g[1]).toUpperCase());
+    else { const gn = t.match(/\s(3\d|4\d|5[0-6])\s+beden/); if (gn) out.push("g:" + gn[1]); }
+    const a = t.match(/\s(\d{2}(?:[.,]5)?)\s*(?:numara|no\b)/) || t.match(/numara(?:m|sı|si)?(?:\s+de)?\s+(\d{2}(?:[.,]5)?)[\s,.]/);
+    if (a) { const n = a[1].replace(".", ","), v = +n.replace(",", "."); if (v >= 34 && v <= 48) out.push("a:" + n); }
+    return out;
+  }
   const bedenAdi = l => { const g = (l || []).filter(t => /^g:/.test(t)).map(t => t.slice(2)), a = (l || []).filter(t => /^a:/.test(t)).map(t => t.slice(2)), c = (l || []).filter(t => /^c:/.test(t)).map(t => t.slice(2));
-    return [g.length ? g.join(", ") : "", a.length ? "numara " + a.join(", ") : "", c.length ? c.join(", ") : ""].filter(Boolean).join(" · "); };
+    return [g.length ? g.join(", ") : "", a.length ? (g.length ? "" : "numara ") + a.join(", ") : "", c.length ? c.join(", ") : ""].filter(Boolean).join(" · "); };   // "M · 42" (v164)
   // Bedene uyar mı: true (stokta o beden var) · false (beden bilgisi var, o beden yok) · null (bilinmiyor ya da o tür beden seçilmedi)
   const bedenUyar = (x, bd) => { const t = x.szt || []; if (!t.length) return null; const g = t[0].split(":")[0]; if (!bd.some(v => v.split(":")[0] === g)) return null; return t.some(v => bd.includes(v)); };
   function kbSuz(kb, sl, l, src) {
@@ -4551,6 +4566,8 @@
   const BUTCE_SECENEK = [0, 2000, 3000, 5000, 7500, 10000, 15000];
   const turSecenek = kb => (kb.cins === "kadin" || kb.cins === "erkek") && STIL_ETK.has(kb.k) && !kb.slotlar.every(s => EVK.has(s.pc.kategori)) ?
     STIL_SECENEK[kb.cins].map(x => x[0] === "fark" ? ["fark", "Otomatik"] : x) : null;
+  // Cümlede yazılan beden ve numara o kombine (kalıcı tercihe değil); yetişkin kombininde (v164)
+  function cumleBeden(kb, text) { if (kb.cins !== "kadin" && kb.cins !== "erkek") return; const t = bedenOku(text); if (t.length) kb.beden = t; }
   // Kombinin mevsimi: kurulurken bulunan, yoksa parçaların mevsimi, o da yoksa etkinliğin/bugünün
   const kbMevsim = kb => kb.mevsim || ((kb.slotlar || []).map(s => s.pc && s.pc.m).find(m => MEVSIM_AD[m])) || planMevsim(kb.k);
   function kbSecimPencere(tur) {
@@ -5106,7 +5123,7 @@
     mnk: G => gkMankenUrunleri(G).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) };   // sistemin üreteceği görselin ürünleri (gkMankenGorsel ile aynı)
   if (window.DIPBU_TEST) window.DIPBU_TEST.ai = { yuvaAday: (pc, cins) => { const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(); return yuvaBul(Object.assign({ ana: true }, pc), cins, src).map(x => ({ ad: qAd(x), tur: urunTS(x)[0], rk: x.rk || 0, s: x.s, f: x.eff })); },
     rol: rolBul, durum: () => AI, gonder: aiGonder, turStil, etkinlikBul, kombinDenetle, sablonKur, aiOku, parcalarBul, renkSozcuk,
-    ayAyarla: a => { AY_DENEME = a; }, mevsimMetin, yerelPlan: (t, c) => aiYerelPlan(t, c, "", "fark", 0),   // v164: mevsim ve beden testleri
+    ayAyarla: a => { AY_DENEME = a; }, mevsimMetin, bedenOku, bedenAdi, yerelPlan: (t, c) => aiYerelPlan(t, c, "", "fark", 0),   // v164: mevsim ve beden testleri
     mankenUrunleri: () => AI.kb ? mankenUrunleri(AI.kb, kbKaynak()).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) : [],
     stilBul, stilDenet: i => { const kb = AI.kb, s = kb && kb.slotlar[i]; if (!s) return null; const st = s.pc.st || kb.st; if (!st) return null; const l = slotListe(s, kb, kbKaynak()), x = l[Math.min(s.sec || 0, Math.max(0, l.length - 1))]; return x ? Object.assign({ st, sablon: !!s.pc.st }, stilUyar(x, s.pc.kategori, st, true)) : null; },
     // panodaki her parçanın seçili ürünü: adı, türü, stili (senaryo testleri için)
