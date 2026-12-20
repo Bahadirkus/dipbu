@@ -4667,6 +4667,31 @@
   const MANKEN_API = "https://dipbu-api.dipbu-app.workers.dev/manken";
   /* Üretilen görsel kombinle saklanır (ir-ai ve kayıtlı kombin: kb.mnk = { imza, resim, kul }). imza: mankene giden ürünlerin
      fotoğrafları; ürünler değişince imza tutmaz ve görsel gösterilmez. Tutarsa "Mankeni aç": sunucuya sorulmadan açılır. */
+  /* Görsel tanısı (v164, yalnızca test@dipbu.app; sunucu başka hesaba 404 döner): dipbu.app/ai?gorsel-tani=1 açılınca mağazaların
+     görsel sunucularına Worker'dan istek atılır ve sonuç bir pencerede tablo olarak yazar. Kabul kombininin fotoğrafları 20 kez
+     çekilir (model çağrısı yok, jeton düşmez). */
+  async function gorselTani() {
+    const yaz = h => openSheet('<h2 id="sheet-t">Görsel tanısı</h2>' + h + '<button class="btn block ghost" data-close-sheet>Kapat</button>');
+    if (!UYE || !UYE.oturum) { yaz('<p class="note">Önce test hesabıyla giriş yap.</p>'); return; }
+    yaz('<p class="note">Mağazalar deneniyor…</p>');
+    try {
+      const d = await (await fetch("data/gorsel-tani.json?v=" + Date.now())).json(), A = MANKEN_API + "/tani";
+      const iste = async b => { const r = await fetch(A, { method: "POST", headers: apiBaslik(), body: JSON.stringify(b) }); if (r.status === 404) throw new Error("Bu sayfa yalnızca test hesabında çalışır."); return r.json(); };
+      const t = await iste({ mod: "tani", ornek: d.ornek });
+      let h = '<p class="note">Cloudflare veri merkezi: ' + esc(t.colo || "?") + '</p><table class="tani"><tr><th>Mağaza</th><th>Sunucu</th><th>Durum</th><th>KB</th><th>ms</th></tr>' +
+        t.out.map(x => "<tr><td>" + esc(x.mag) + "</td><td>" + esc(x.host) + "</td><td>" + esc(String(x.durum)) + "</td><td>" + (x.kb || "") + "</td><td>" + x.ms + "</td></tr>").join("") + "</table>";
+      yaz(h + '<p class="note">Kabul kombini çekiliyor (20 deneme)…</p>');
+      const say = d.kabul.map(() => 0), satir = [];
+      for (let i = 1; i <= 20; i++) {
+        const k = await iste({ mod: "kabul", urunler: d.kabul });
+        k.out.forEach((x, j) => { if (x.ok) say[j]++; });
+        satir.push(i + ". " + k.out.map((x, j) => d.kabul[j].ad.split(" ")[0] + " " + (x.ok ? "alındı " + x.ms + " ms" + (x.once.length ? " (önce " + x.once.join("/") + ")" : "") : "alınamadı: " + x.hata)).join(" · "));
+        yaz(h + '<p class="note">' + satir.map(esc).join("<br>") + "</p>"); await new Promise(r => setTimeout(r, 1500));
+      }
+      yaz(h + '<p class="note"><b>' + d.kabul.map((k, j) => esc(k.ad) + ": " + say[j] + "/20").join(" · ") + "</b></p><p class=\"note\">" + satir.map(esc).join("<br>") + "</p>");
+    } catch (e) { yaz('<p class="kmb-hata" role="alert">' + esc(String(e && e.message || e)) + "</p>"); }
+  }
+  const adresKok = u => { try { const a = new URL(u); return a.protocol === "https:" ? a.origin : ""; } catch (e) { return ""; } };
   const mnkImza = (cins, urunler) => cins + "|" + urunler.map(u => u.img).join("|");
   /* Saklanan görsel bu kombine ait mi: ürün listesi aynıysa; değilse sunucunun çizdiği ürünler (kul) kombinde duruyor ve kombinin
      bütün giysileri çizilmişse (yalnızca çizilmeyen aksesuar eklendiyse görsel yine geçerli; aksesuar "gösterilmeyen" notunda) */
@@ -4760,7 +4785,7 @@
       else {
         const ctrl = typeof AbortController === "function" ? new AbortController() : null, t = setTimeout(() => ctrl && ctrl.abort(), 90000);
         const r = await fetch(MANKEN_API, { method: "POST", headers: apiBaslik(), signal: ctrl ? ctrl.signal : undefined,
-          body: JSON.stringify({ cins: kb.cins, urunler: urunler.map(u => ({ img: u.img, ad: u.ad, m: u.b || "", k: u.k, rol: u.rol })) }) });   // m: marka (sunucu adından çıkarır); aksesuarı sunucu hesaba göre açar (v163)
+          body: JSON.stringify({ cins: kb.cins, urunler: urunler.map(u => ({ img: u.img, ad: u.ad, m: u.b || "", k: u.k, rol: u.rol, o: adresKok(u.u) })) }) });   // o: mağazanın adresi (görsel isteğinde Referer, v164)   // m: marka (sunucu adından çıkarır); aksesuarı sunucu hesaba göre açar (v163)
         clearTimeout(t);
         j = await r.json().catch(() => ({}));
         if (r.status === 429 && j && j.limit) {   // jeton bitti: hata yerine jeton ekranı; satın alınca görsel kendiliğinden üretilir
@@ -5808,6 +5833,7 @@
       case "kombin": r = scrKombin(); title = "Fotoğraftan kombin"; break;
       case "gunun-kombini": r = scrGK(parts[1] === "erkek" ? "erkek" : "kadin"); title = "Günün kombini"; break;
       case "ai": if (params.kombin) { kombinPaylasildi(params.kombin); history.replaceState(null, "", urlOf("#/ai")); stack[stack.length - 1] = "#/ai"; current = "#/ai"; }
+        if (params["gorsel-tani"] !== undefined) { history.replaceState(null, "", urlOf("#/ai")); stack[stack.length - 1] = "#/ai"; current = "#/ai"; setTimeout(gorselTani, 600); }   // yalnızca test hesabı (v164)
         r = scrAI(); title = "Dipbu AI: kombin kur, ürün sor"; break;
       case "ev": r = scrEv(params); title = "Dipbu Home: nevresim, havlu, sofra ve dekorasyonda indirimler"; break;
       case "sepet": r = scrCart(); break;

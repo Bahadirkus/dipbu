@@ -1654,3 +1654,6 @@ div.jt-pk{cursor:default}
 .jt-kupon .davet-f{padding-bottom:6px}
 /* Uzun alttan sayfalar (jeton ekranı gibi) ekrandan taşınca kendi içinde kayar; üstü her zaman görünür */
 .sheet{max-height:calc(100dvh - 12px - var(--safe-t, 0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Görsel tanısı penceresi (yalnızca test hesabı, v164) */
+.tani{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 10px;table-layout:fixed}
+.tani th,.tani td{padding:4px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
