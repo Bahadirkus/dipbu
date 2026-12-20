@@ -27,7 +27,7 @@ import { DurableObject } from "cloudflare:workers";
 import { hakAl, hakTamam, hakGeri, hakOlay, incelemeHesabi } from "./hak.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "8";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz)
+const ISTEM_SURUM = "9";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_ROL = /^(ust|dis|ceket)$/;
@@ -95,7 +95,8 @@ export function mankenIstek(g, aks, aksEnCok) {
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
-    urunler.push(Object.assign({ img: a.toString(), ad: adTemizle(u.ad, u.m), k, rol }, /^https:\/\/[a-z0-9.-]+$/i.test(u.o || "") ? { o: u.o } : {}));   // o: mağazanın adresi (Referer)
+    const tur = disTuru(k, u.ad);   // dış giyimin türü ürün adından (v165)
+    urunler.push(Object.assign({ img: a.toString(), ad: adTemizle(u.ad, u.m), k, rol }, tur ? { tur } : {}, /^https:\/\/[a-z0-9.-]+$/i.test(u.o || "") ? { o: u.o } : {}));   // o: mağazanın adresi (Referer)
   }
   // Giysi, ayakkabı ve çanta en çok 6; aksesuar ayrıca (tür başına bir, izinli sırayla, en çok aksSinir)
   const giysi = urunler.filter(u => !aksMi(u.rol)).slice(0, EN_COK_URUN);
@@ -126,7 +127,27 @@ export function panolar(urunler) {
   return Q;
 }
 
-const ad = u => AKS_AD[u.rol] || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
+/* Dış giyimin türü kategoriden değil ürünün kendi adından (v165): "Ronda Erkek Siyah Günlük Stil Mont" kategoride "mont" diye
+   "coat" yazılıyordu, model diz üstüne inen düğmeli kaban çiziyordu. Sıra önemli (şişme yelek yelektir, deri kaban kabandır). */
+const trSade = t => String(t || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
+export function disTuru(k, adi) {
+  if (k !== "mont" && k !== "ceket") return "";
+  const t = " " + trSade(adi).replace(/[^a-z0-9]+/g, " ") + " ", sisme = /\s(sisme|puffer|kaz tuyu|kus tuyu|dolgulu|down)\s/.test(t);
+  if (/\s(yelek|gilet|vest)\s/.test(t)) return sisme ? "puffer vest" : "vest";
+  if (/\s(trenckot|trenc|trench)/.test(t)) return "trench coat";
+  if (/\sparka\s/.test(t)) return "parka";
+  if (/\s(kaban|palto|manto|kase|overcoat|coat)\s/.test(t)) return "coat";
+  if (sisme) return "puffer jacket";
+  if (/\s(yagmurluk|ruzgarlik|windbreaker)\s/.test(t)) return "rain jacket";
+  if (/\ssuet\s/.test(t)) return "suede jacket";
+  if (/\s(deri|leather|biker)\s/.test(t)) return "leather jacket";
+  if (/\sbomber\s/.test(t)) return "bomber jacket";
+  if (/\s(kot|denim|jean)\s/.test(t)) return "denim jacket";
+  if (/\s(polar|fleece)\s/.test(t)) return "fleece jacket";
+  if (k === "ceket" && /\s(blazer|kruvaze|klasik|mono yaka|takim)\s/.test(t)) return "blazer";
+  return "jacket";
+}
+const ad = u => AKS_AD[u.rol] || u.tur || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
 const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
 // Fotoğrafı alınamayan parçanın adı (iyelik): "Gömleğin fotoğrafı mağazadan alınamadı"
 const IYELIK = { mont: "Montun", ceket: "Ceketin", takim: "Takımın", triko: "Kazağın", sweat: "Sweatshirtün", gomlek: "Gömleğin", tisort: "Tişörtün", bluz: "Bluzun",
@@ -150,6 +171,8 @@ export function istem(cins, P) {
     "Copy every product faithfully from its reference image: same colour, pattern, print, logo, fabric texture, length, fit and cut. Ignore any person, mannequin or background in the product images. " +
     "Every listed product appears exactly once in the photo and nothing is duplicated; if a reference image shows the same product from several angles or more than once, it is still one single product. " +
     (var_("dis") && (var_("ceket") || var_("takim")) ? "The coat is the outermost layer, worn open over the jacket so both are visible. " : var_("dis") || var_("ceket") ? "The jacket or coat is worn over the top. " : "") +
+    (var_("dis") || var_("ceket") ? "The outerwear keeps exactly the length and the closure (zip or buttons) shown in its reference image. " : "") +   // v165
+    (P.some(p => p.length >= 2) ? "Each product keeps its own colour and material from its own reference image; colours and materials never pass from one product to another shown in the same image. " : "") +
     (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
     (var_("canta") ? "There is exactly one bag, carried in one place only: either held in one hand or worn on one shoulder, never both, and no second bag appears anywhere. " : "") +
     AKS_SIRA.filter(var_).map(r => AKS_GIY[r]).join("") +
@@ -253,8 +276,11 @@ async function pano(env, l) {
     return bayt((await env.IMAGES.input(akis(ham)).transform(kutu).output(opt)).response());
   }
   let t = env.IMAGES.input(akis(b64(BEYAZ)));
-  const h = r.length === 2 ? 496 : 248;
-  r.forEach((x, i) => { t = t.draw(env.IMAGES.input(x.body).transform({ width: 248, height: h, fit: "pad", background: "#ffffff" }), { left: i % 2 ? 252 : 4, top: i >= 2 ? 252 : 4 }); });
+  /* Aksesuar başka bir ürünle aynı panodaysa (atkı botun yanında) aradaki beyaz boşluk genişler: renk ve malzeme birbirine geçmesin
+     (v165: bordo atkının yanındaki gri süet bot kahverengi deri çizildi). Pano sayısı ve boyutu aynı; hücre biraz küçülür. */
+  const ayir = l.some(u => aksMi(u.rol)) && l.length >= 2, g = ayir ? (r.length === 2 ? 48 : 32) : 0, w = Math.floor((PANO - 8 - g) / 2);   // aksesuarsız: eskisi gibi 248
+  const h = r.length === 2 ? 496 : w;
+  r.forEach((x, i) => { t = t.draw(env.IMAGES.input(x.body).transform({ width: w, height: h, fit: "pad", background: "#ffffff" }), { left: i % 2 ? 4 + w + g : 4, top: i >= 2 ? 4 + h + g : 4 }); });
   return bayt((await t.output(opt)).response());
 }
 // FLUX çağrısı: çıktı işaretlenirse (3030) yeni tohumla en çok iki kez daha
