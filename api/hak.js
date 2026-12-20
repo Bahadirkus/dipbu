@@ -225,9 +225,12 @@ export class Defter extends DurableObject {
     this._hesap(kim, t); this._q("UPDATE hesap SET sinirsiz = 1 WHERE kim = ?", kim); this._olay(kim, "deneme_kod", t);
     return { ok: true, durum: durumKisa(this._durum(kim, t)) };
   }
-  // İnceleme kodu: 30 gün Dipbu Plus (aynı cihaz/hesap yeniden girerse süre baştan başlar; farklı cihaz/hesap sayısı sınırlı)
+  /* İnceleme kodu: 30 gün Dipbu Plus (farklı cihaz/hesap sayısı sınırlı). Girişteki kuralla aynı: Plus'ın INCELEME_ESIK_GUN'den
+     çok süresi varsa dokunulmaz (gun: 0). Eskiden her kod girişinde bitiş "şimdi + 30 gün"e kayıyor, Plus'ın aylık dönemi
+     (plusDonemSonu) değişip 100 jeton baştan başlıyordu (test@dipbu.app). Süresi bitmiş ya da 3 günden az kalmışsa yenilenir. */
   inceleme(kim, hesap) {
     const t = Date.now(); kim = this._coz(kim);
+    if (this._h(kim).plus_bitis - t >= INCELEME_ESIK_GUN * GUN) return { ok: true, gun: 0, durum: durumKisa(this._durum(kim, t)) };
     const once = this._bir("SELECT 1 x FROM olay WHERE ad = 'inceleme' AND kim = ? LIMIT 1", kim);
     if (!once && !hesap && this._bir("SELECT COUNT(DISTINCT kim) n FROM olay WHERE ad = 'inceleme'").n >= INCELEME_EN_COK) return { hata: "Bu kodun kullanım sınırı doldu." };
     this._hesap(kim, t);
@@ -236,13 +239,8 @@ export class Defter extends DurableObject {
     return { ok: true, gun: INCELEME_GUN, durum: durumKisa(this._durum(kim, t)) };
   }
   /* Mağaza inceleme hesabının (INCELEME_EPOSTA) girişi: Plus yalnızca süresi bittiyse ya da INCELEME_ESIK_GUN'den az
-     kaldıysa "şimdi + 30 gün"e çekilir, yoksa dokunulmaz. Her girişte bitiş kaydığında Plus'ın aylık dönemi de (plusDonemSonu)
-     değişip 100 jeton baştan başlıyordu. Kod girerek açılan inceleme (inceleme) değişmedi. */
-  incelemeGiris(kim) {
-    const t = Date.now(), k = this._coz(kim), h = this._h(k);
-    if (h.plus_bitis - t >= INCELEME_ESIK_GUN * GUN) return { ok: true, gun: 0, durum: durumKisa(this._durum(k, t)) };
-    return this.inceleme(kim, true);
-  }
+     kaldıysa "şimdi + 30 gün"e çekilir, yoksa dokunulmaz (eşik inceleme() içinde; kodla girişte de aynı kural). */
+  incelemeGiris(kim) { return this.inceleme(kim, true); }
   /* Hesap silinince: kimlik yerine özeti kalır (satın almalar, kalan jeton ve davet hakkı aynı Apple/Google hesabıyla
      yeniden girişte geri gelir; silip yeniden açarak davet hediyesi çoğaltılamaz). Cihaz bağı ve günlük izler silinir. */
   async hesapSil(uye) {

@@ -3192,7 +3192,8 @@
     hakCagir("POST", "/olay", { ad: "davet_tik", kod }).catch(() => {});   // tıklama kimliksiz sayılır
     if (UYE) davetUygula(kod, true);
   }
-  const kodSonuc = r => r.sinirsiz ? "Deneme kodu: sınırsız jeton açıldı." : r.plus ? "Dipbu Plus açıldı: " + (r.gun || 30) + " gün." : r.hediyeKod ? "Hediye kodu: " + r.jeton + " jeton eklendi." : r.hediye ? "Kupon eklendi: " + r.hediye + " jeton hediye." : "Kuponun hesabına eklendi.";
+  // İnceleme kodu Plus'ı 3 günden çok süresi varken yenilemez (gun: 0): "açıldı" denmez, bitiş tarihi yazılır
+  const kodSonuc = r => r.sinirsiz ? "Deneme kodu: sınırsız jeton açıldı." : r.plus && r.gun === 0 ? "Dipbu Plus zaten açık" + (r.durum && r.durum.plusBitis ? " (bitiş: " + new Date(r.durum.plusBitis).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + ")." : ".") :r.plus ? "Dipbu Plus açıldı: " + (r.gun || 30) + " gün." :r.hediyeKod ? "Hediye kodu: " + r.jeton + " jeton eklendi." : r.hediye ? "Kupon eklendi: " + r.hediye + " jeton hediye." : "Kuponun hesabına eklendi.";
   async function davetUygula(kod, sessiz) {
     const r = await hakCagir("POST", "/davet", { kod });
     if (r.hata) { if (!r.ag) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } if (!sessiz) toast(r.hata); return false; }
