@@ -1711,6 +1711,85 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     }
     t.w.close();
   } })();
+  // 5l) v164: mevsim (tatil artık kendiliğinden yaz değil; yer + ay), cümledeki beden, kombin mesajı yalnızca panodaki parçalar,
+  // manken penceresinde gerçek ürün fotoğrafları şeridi
+  await (async () => { if (katVar) {
+    const once = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"');
+      w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "o.i", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }));
+      w.localStorage.setItem("ir-hak", JSON.stringify({ plus: false, uye: true, odeme: false, jeton: 0, hediye: 0, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 }, foto: { kalan: 25, sinir: 25, yenilenme: 0 }, at: Date.now() }));
+      w.fetch = async (u, o) => /\/manken$/.test(String(u))
+        ? { ok: true, status: 200, json: async () => { const g = JSON.parse((o && o.body) || "{}"); return g.varsa ? { yok: 1 } : { resim: "https://dipbu.app/assets/og-image.png", yeni: true, kullanilan: (g.urunler || []).filter(x => !/^(sapka|saat|kolye|kupe)$/.test(x.rol)).slice(0, 3).map(x => x.img) }; } }
+        : { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) };
+      w.Image = class { set src(v) { this._s = v; setTimeout(() => this.onload && this.onload(), 0); } get src() { return this._s; } }; };
+    const t = await ac("/ai", once), A = t.w.DIPBU_TEST.ai;
+    const tk = async (sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 250); return true; };
+    const yaz = async q => { const ta = t.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300); };
+    const yeni = async () => { if (await tk("[data-aiyeni]", 150)) { const g = t.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) await tk(g, 150); } };
+    const kur = async (q, cins) => { await yeni(); await yaz(q); await tk('[data-kurkim="' + cins + '"]', 250); await tk("[data-kurkur]", 700); await t.durul(); };
+    // 5) Mevsim tablosu: cümle × ay (aralık = 11, temmuz = 6) → beklenen mevsim
+    const TABLO = [["New York tatili kombini", "kis", "yaz"], ["Dubai tatili kombini", "yaz", "yaz"], ["tatil kombini", "kis", "yaz"], ["yaz tatili kombini", "yaz", "yaz"],
+      ["kayak tatili kombini", "kis", "kis"], ["Sydney tatili kombini", "yaz", "kis"], ["şubatta Antalya tatili", "kis", "kis"], ["Bodrum tatili kombini", "kis", "yaz"],
+      ["Londra gezisi için kombin", "kis", "yaz"], ["Maldivler balayı kombini", "yaz", "yaz"], ["temmuzda Paris tatili", "yaz", "yaz"], ["aralıkta Roma tatili", "kis", "kis"],
+      ["Bali tatili kombini", "yaz", "yaz"], ["Arjantin seyahati kombini", "yaz", "kis"], ["Çeşme tatili kombini", "kis", "yaz"], ["kış tatili kombini", "kis", "kis"],
+      ["plaj tatili kombini", "yaz", "yaz"], ["baharda Amsterdam tatili", "ilkbahar", "ilkbahar"], ["Tayland tatili kombini", "yaz", "yaz"], ["Cape Town tatili kombini", "yaz", "kis"],
+      ["Uludağ kayak kombini", "kis", "kis"], ["New York tatili yapacagim ona uygun bir kombin yap M beden 42 numara ayak", "kis", "yaz"], ["sıcak bir yerde tatil kombini", "yaz", "yaz"],
+      ["soğuk bir şehirde tatil kombini", "kis", "kis"], ["eylülde İstanbul tatili", "sonbahar", "sonbahar"], ["Mısır tatili kombini", "yaz", "yaz"]];
+    const hata5 = [], satir5 = [];
+    for (const [ay, sut] of [[11, 1], [6, 2]]) { A.ayAyarla(ay);
+      for (const r of TABLO) for (const cins of ["erkek", "kadin"]) { const p = A.yerelPlan(r[0], cins), ms = p ? p.mevsim : "?", pm = p ? [...new Set(p.parcalar.map(x => x.m))] : [];
+        const yazlik = p && p.parcalar.some(x => /sort|bermuda|sandalet|hasir/.test(x.arama.toLocaleLowerCase("tr-TR").replace(/ş/g, "s"))), kislik = p && p.parcalar.some(x => /kaban|mont|cizme|kazak|atki/.test(x.arama.toLocaleLowerCase("tr-TR").replace(/ç/g, "c")));
+        const tatil = /tatil|gezi|seyahat|balay/.test(r[0].toLocaleLowerCase("tr-TR")) && !/kayak/.test(r[0].toLocaleLowerCase("tr-TR"));
+        const ok = ms === r[sut] && pm.length === 1 && pm[0] === r[sut] && !(r[sut] === "kis" && yazlik) && !(r[sut] === "yaz" && kislik) && (!tatil || (p.baslik.startsWith({ yaz: "Yaz", kis: "Kış", ilkbahar: "İlkbahar", sonbahar: "Sonbahar" }[r[sut]]) && /tatili kombini/.test(p.baslik)));
+        if (cins === "erkek") satir5.push((ay === 11 ? "aralık" : "temmuz") + " · " + r[0] + " → " + ms + " · " + (p && p.baslik));
+        if (!ok) hata5.push((ay === 11 ? "aralık" : "temmuz") + " " + cins + " “" + r[0] + "”: " + ms + " / " + pm.join(",") + " / " + (p && p.baslik) + (yazlik ? " yazlık" : "") + (kislik ? " kışlık" : "")); } }
+    A.ayAyarla(null);
+    bak("v164 (5): mevsim tablosu " + TABLO.length + " cümle × 2 ay × 2 cins: mevsim, parçaların mevsimi ve tatil başlığı doğru", hata5.length === 0, hata5.slice(0, 4).join(" | "));
+    if (process.env.MEVSIM_TABLO) console.log(satir5.join("\n"));
+    // 6) Cümledeki beden: "M beden 42 numara ayak" → çip "Beden: M · 42", kombinde g:M ve a:42; kalıcı tercihe yazılmaz
+    const B = [["M beden 42 numara ayak", "g:M,a:42"], ["bedenim L, ayakkabı numaram 43", "g:L,a:43"], ["38 beden elbise", "g:38"], ["40,5 numara bot", "a:40,5"], ["2XL beden mont", "g:XXL"], ["iş görüşmesi kombini", ""], ["1500 TL altı mont", ""]];
+    const bH = B.filter(([c, e]) => A.bedenOku(c).join(",") !== e).map(([c, e]) => c + " → " + A.bedenOku(c).join(",") + " (beklenen " + e + ")");
+    bak("v164 (6): cümleden beden ve numara okunuyor (7 örnek)", bH.length === 0, bH.join(" | "));
+    A.ayAyarla(11);
+    await kur("New York tatili yapacagim ona uygun bir kombin yap M beden 42 numara ayak", "erkek");
+    const kb6 = A.durum().kb, cip6 = [...t.d.querySelectorAll(".pano .kb-bd")].map(b => b.textContent.trim());
+    bak("v164 (6): kullanıcının cümlesi: çip “Beden: M · 42”, kombinde M ve 42; kalıcı tercihe yazılmadı", !!kb6 && (kb6.beden || []).join(",") === "g:M,a:42" && cip6.includes("Beden: M · 42") && !/g:M|a:42/.test(t.w.localStorage.getItem("ir-ai-tercih") || ""), cip6.join(" | ") + " · " + JSON.stringify(kb6 && kb6.beden));
+    bak("v164 (5): aynı cümle aralıkta: “Kış tatili kombini”, çip “Mevsim: Kış”, şort/sandalet yok", !!kb6 && kb6.baslik === "Kış tatili kombini" && cip6.includes("Mevsim: Kış") && !kb6.slotlar.some(s => /sort|bermuda|sandalet/.test(s.pc.arama.replace(/ş/g, "s"))), (kb6 && kb6.baslik) + " · " + (kb6 ? kb6.slotlar.map(s => s.pc.arama).join(", ") : ""));
+    // Beden seçili parçalar: bedeni bilinen ürünler o bedende stokta
+    const pano6 = A.pano().filter(p => p.n), uymayan = t.w.DIPBU_TEST.ai.durum().kb.slotlar.length ? [] : ["kombin yok"];
+    // 5) Mevsim çipi: dokununca seçenekler; Yaz seçilince kombin yaz tatili olarak yeniden kurulur
+    await tk(".pano [data-kbmevsim]", 300);
+    const secM = [...t.d.querySelectorAll('#sheet [data-kbsec^="mevsim|"]')].map(b => b.textContent.trim());
+    await tk('#sheet [data-kbsec="mevsim|yaz"]', 900); await t.durul();
+    const kb5 = A.durum().kb, cip5 = [...t.d.querySelectorAll(".pano .kb-bd")].map(b => b.textContent.trim());
+    bak("v164 (5): Mevsim çipi: dört mevsim; Yaz seçilince “Yaz tatili kombini”, çip “Mevsim: Yaz”, beden korunur", secM.join(",") === "İlkbahar,Yaz,Sonbahar,Kış" && kb5.baslik === "Yaz tatili kombini" && cip5.includes("Mevsim: Yaz") && cip5.includes("Beden: M · 42") && kb5.slotlar.every(s => s.pc.m === "yaz"),
+      secM.join(",") + " · " + kb5.baslik + " · " + cip5.join(" | "));
+    A.ayAyarla(null);
+    // 2) Kombin mesajı yalnızca panoda görünen parçaları sayar
+    const mesajH = [];
+    for (const [q, c] of [["İş görüşmesi kombini", "kadin"], ["Kış düğünü kombini", "kadin"], ["İş görüşmesi kombini", "erkek"], ["Mezuniyet kombini", "kadin"], ["Hafta sonu günlük kombin", "erkek"]]) {
+      await kur(q, c);
+      const msj = [...t.d.querySelectorAll(".aim.a p")].map(e => e.textContent).filter(x => /seçtim|bulamadım/.test(x)).pop() || "", lab = [...t.d.querySelectorAll(".pano .ks .ks-ust b")].filter(b => b.closest(".ks").querySelector(".pcard")).map(b => b.textContent.toLocaleLowerCase("tr-TR"));
+      const liste = (msj.split(": ")[1] || "").split(" seçtim")[0].split(/, | ve /).map(x => x.trim()).filter(Boolean);
+      if (!(lab.length && liste.length === lab.length && lab.every(l => liste.includes(l)))) mesajH.push(q + " " + c + ": mesaj [" + liste.join("; ") + "] pano [" + lab.join("; ") + "]"); }
+    bak("v164 (2): kombin mesajı yalnızca panodaki parçaları sayıyor (5 kombin)", mesajH.length === 0, mesajH.join(" | "));
+    // 4) Manken penceresi: ürün adı çipleri ve "Mankende gösterilmeyen" satırı yok; her parça için mağaza fotoğrafı (panodaki kartla aynı adres), marka, Dipbu ürün sayfası
+    await kur("İş görüşmesi kombini", "erkek");
+    const kartImg = [...t.d.querySelectorAll(".pano .ks .pcard")].map(a => { const i = a.querySelector(".pimg > img, .pimg .cgal img"); return i ? i.getAttribute("src") : ""; });
+    await tk(".pano [data-ksmanken]", 1500);
+    const sh = t.d.getElementById("sheet"), li = sh ? [...sh.querySelectorAll(".mnk-sr li")] : [];
+    const srImg = li.map(l => { const i = l.querySelector("img"); return i ? i.getAttribute("src") : ""; }), href = li.map(l => (l.querySelector("a") || { getAttribute: () => "" }).getAttribute("href") || "");
+    bak("v164 (4): manken penceresinde her parça için mağaza fotoğrafı ve marka; adres panodaki kartla aynı (ek istek yok); dokununca Dipbu ürün sayfası",
+      li.length === kartImg.length && li.length >= 3 && srImg.every(s => s && kartImg.includes(s)) && href.every(h => /^\/dipbu\?p=/.test(h)) && li.every(l => (l.querySelector("b") || {}).textContent),
+      li.length + "/" + kartImg.length + " · " + href.slice(0, 2).join(" ") + " · " + srImg.filter(x => !kartImg.includes(x)).join(" ").slice(0, 160));
+    const yok = li.filter(l => l.classList.contains("yok"));
+    bak("v164 (4): mankende gösterilmeyen parça şeritte soluk ve “mankende yok”; ayrı “Mankende gösterilmeyen” satırı ve eski çipler yok; Kombini kaydet ve temsili görsel notu yerinde",
+      yok.length >= 1 && yok.every(l => /mankende yok/.test(l.textContent)) && !/Mankende gösterilmeyen/.test(sh.textContent) && !sh.querySelector(".mnk-l") && !!sh.querySelector("[data-mnkkaydet]") && /temsili görsel/.test(sh.textContent),
+      yok.length + " yok · " + (sh ? sh.textContent.slice(0, 80) : ""));
+    const ilk = li[0] && li[0].querySelector("a"); if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(500); }
+    bak("v164 (4): şeritteki ürüne dokununca pencere kapanıp Dipbu ürün sayfası açılıyor", /\/dipbu$/.test(t.w.location.pathname) && /p=/.test(t.w.location.search) && !t.d.querySelector("#sheet .mnk-sr"), t.w.location.pathname + t.w.location.search);
+    bak("v164: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+    t.w.close();
+  } })();
   let kalan = 0;
   sonuc.forEach(([ok, ad, ay]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ay ? "  (" + ay + ")" : "")); });
   console.log(kalan ? "SONUÇ: " + kalan + " test kaldı — yayın durduruldu" : "SONUÇ: " + sonuc.length + " testin hepsi geçti");
