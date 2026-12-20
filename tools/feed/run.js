@@ -258,8 +258,8 @@ async function readStore(cfg) {
   const BZ = cfg.bolum === "ev" ? null : BEDEN.uygula(cfg, rows, BDURUM, Math.floor(Date.now() / 60000));
   rows.forEach(r => { delete r.gt; });
   if (BZ) { if (BZ.aday.length) BADAY[cfg.store] = BZ.aday;
-    const z = BZ.sayac; if (z.aday) console.log("     beden: bedenli " + z.bedenli + ", feed'de beden " + z.feedBeden + ", bedensiz tür " + z.bedensizTur + ", bedeni olmayan " + z.aday + " → sayfadan doldurulan " + z.dolu + ", " + (BEDEN.gizle() ? "gizlenen " : "gizlenecek (anahtar kapalı) ") + z.gizli + " " + JSON.stringify(z.neden)); }
-  const GIZLE = BEDEN.gizle(), gizliU = new Set(GIZLE ? rows.filter(r => r.gizli).map(r => r.u) : []);
+    const z = BZ.sayac; if (z.aday) console.log("     beden: bedenli " + z.bedenli + ", feed'de beden " + z.feedBeden + ", feed'de tek beden " + z.tekBeden + ", bedensiz tür " + z.bedensizTur + ", bedeni olmayan " + z.aday + " → sayfadan doldurulan " + z.dolu + " (+ sayfada tek beden " + z.sayfaTek + "), " + (BEDEN.gizle(cfg.store) ? "gizlenen " : "gizlenecek (bu mağazada anahtar kapalı) ") + z.gizli + " " + JSON.stringify(z.neden)); }
+  const GIZLE = BEDEN.gizle(cfg.store), gizliU = new Set(GIZLE ? rows.filter(r => r.gizli).map(r => r.u) : []);
   /* ---- Gerçek indirim ölçümü
      Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den
      beri uyguladığı kuraldır: indirimden önceki fiyat = indirim başlamadan önceki 30 gün içinde uygulanan EN DÜŞÜK fiyat.
@@ -464,7 +464,7 @@ function hYaz(file, H, day) {
   const HF = process.env.HISTORY_FILE || path.join(os.tmpdir(), "dipbu-history.json");
   H = hYukle(HF);
   if (process.env.BEDEN_FILE) { try { const x = JSON.parse(fs.readFileSync(process.env.BEDEN_FILE, "utf8")); if (x && x.v === 1 && x.u) BDURUM = x; } catch (e) { console.log("beden okuma kaydı yok: sayfa bedeni kullanılmayacak"); } }
-  console.log("beden okuma kaydı: " + Object.keys(BDURUM.u || {}).length + " ürün" + (BDURUM.at ? " (" + BDURUM.at + ")" : "") + " · gizleme " + (BEDEN.gizle() ? "AÇIK" : "kapalı"));
+  console.log("beden okuma kaydı: " + Object.keys(BDURUM.u || {}).length + " ürün" + (BDURUM.at ? " (" + BDURUM.at + ")" : "") + " · gizleme: " + BEDEN.gizleAyar());
   for (const cfg of stores) {
     /* "kapali": feed'i güvenilmez mağaza (ör. fiyatı sitedekinden farklı): ürünleri hiç alınmaz, gerekçesi log'a yazılır.
        Uçtan uca test kapalı mağazanın kurallarını da dener (KAPALI_DAHIL=1). */
@@ -487,7 +487,7 @@ function hYaz(file, H, day) {
     }
   }
   report.okStores = report.stores.filter(s => s.ok).length;
-  report.bedenAt = BDURUM.at || ""; report.bedenGizle = BEDEN.gizle();
+  report.bedenAt = BDURUM.at || ""; report.bedenGizle = BEDEN.gizleAyar();
   /* Sayfası okunacak ürünler: katalog dalına yazılır (beden-oku.js oradan okur). Feed'i bu sefer okunamayan mağazanın
      önceki listesi korunur (o gün de okunabilsin diye). */
   { const KD = path.join(ROOT, "data", "katalog"), f = path.join(KD, "beden-aday.json"); let eski = {};
@@ -515,7 +515,7 @@ function hYaz(file, H, day) {
   const eskiEtag = (ONCEKI.stores || []).filter(x => !x.error && x.items > 0).map(x => x.store + "=" + imza(x)).join(" ");
   const kimlikTam = okunan.length > 0 && okunan.every(x => imza(x));   // tek bir feed bile kimliksizse karşılaştırma yapılmaz
   /* Sayfadan okunan bedenler değiştiyse (yeni beden okuması) feed aynı olsa da yayın yapılır */
-  const ayni = !process.env.ZORLA && kimlikTam && yeniEtag === eskiEtag && (report.bedenAt || "") === (ONCEKI.bedenAt || "") && report.bedenGizle === !!ONCEKI.bedenGizle;
+  const ayni = !process.env.ZORLA && kimlikTam && yeniEtag === eskiEtag && (report.bedenAt || "") === (ONCEKI.bedenAt || "") && report.bedenGizle === (ONCEKI.bedenGizle === undefined || ONCEKI.bedenGizle === false ? "false" : String(ONCEKI.bedenGizle));
   report.feedDegisti = !ayni;
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "degisti=" + (ayni ? "0" : "1") + "\n");
   if (ayni) console.log("Feed dosyalarının hiçbiri yenilenmemiş (ETag'ler bir öncekiyle aynı) — ağır yayın adımları atlanacak.");

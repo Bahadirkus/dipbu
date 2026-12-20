@@ -820,6 +820,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     await tik(".pano [data-kbbeden]", 300); await tik('#sheet [data-kbsec="beden|g:M"]', 900); await t.durul();
     bak("AI: panodan tür (Takım elbise) ve beden (M) seçilir, kombin yerinde kurulur, beden cihazda", t.d.querySelectorAll(".aim").length === m0 && t.w.DIPBU_TEST.ai.durum().kb.stil === "takim" &&
       JSON.parse(t.w.localStorage.getItem("ir-ai-tercih") || "{}").beden.erkek.t.join() === "g:M" && /Beden: M/.test((t.d.querySelector(".pano [data-kbbeden]") || {}).textContent || ""), (t.d.querySelector(".pano .kb-sec") || {}).textContent); }
+  { const pn = t.w.DIPBU_TEST.ai.pano(); bak("AI (21 Aralık): beden M seçiliyken parça adaylarında bedeni bilinmeyen ürün yok", pn.length > 0 && pn.every(p => p.bilinmez === 0), pn.map(p => p.pc.kategori + ":" + p.bilinmez).join(",")); }
   let ks = t.d.querySelectorAll(".pano .ks");
   const n0 = ks.length;
   bak("AI: kombin panosu en az 3 parça, her birinde ürün", ks.length >= 3 && [...ks].every(k => k.querySelector(".pcard")), [...ks].map(k => (k.querySelector(".pcard") || {}).textContent || "yok").map(s => s.replace(/\s+/g, " ").slice(0, 50)).join(" | "));
@@ -1661,6 +1662,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("beden: panodan beden seçenekleri alttan açılır (hızlı beden ve karışık)", !!t.d.querySelector('#sheet [data-kbsec="beden|g:S"]') && !!t.d.querySelector('#sheet [data-kbsec="beden|karisik"]'));
     await tk(t, '#sheet [data-kbsec="beden|g:S"]', 1500); await bekle(1200); await t.durul();
     const kb3 = t.w.DIPBU_TEST.ai.durum().kb;
+    { const pn = t.w.DIPBU_TEST.ai.pano(); bak("beden (21 Aralık): S seçiliyken hiçbir parçanın adaylarında bedeni bilinmeyen ürün yok (Ayakkabı Dünyası, Fitmoda gibi)", pn.length > 0 && pn.every(p => p.bilinmez === 0), pn.map(p => p.pc.kategori + ":" + p.bilinmez).join(",")); }
     bak("beden: kombin S bedende yerinde yeniden seçildi, panoda yazıyor", kb3.beden.join() === "g:S" && /Beden: S/.test((t.d.querySelector(".pano [data-kbbeden]") || {}).textContent || ""), (kb3.beden || []).join() + " · " + ((t.d.querySelector(".pano [data-kbbeden]") || {}).textContent || ""));
     bak("AI: yeni sohbet düğmesi yazılı (üstte ve sohbet sonunda)", /Yeni sohbet/.test((t.d.querySelector(".ai-bar [data-aiyeni]") || {}).textContent || "") && !!t.d.querySelector(".ai-yeni-alt [data-aiyeni]"));
     bak("mağazadan kombin: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
@@ -1672,6 +1674,8 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("beden profili: “Kimin için”de kayıtlı profil seçeneği, seçili geliyor", !!pb && /Ayşe/.test(pb.textContent) && pb.classList.contains("on"), yazi(t2.d).slice(-160));
     await tk(t2, "[data-kurkur]", 600);
     bak("beden profili: profil seçilince kadın ve bedenleri (M, 38) alındı", t2.w.DIPBU_TEST.ai.durum().bil.cins === "kadin" && t2.w.DIPBU_TEST.ai.durum().bil.beden.join() === "g:M,a:38", JSON.stringify(t2.w.DIPBU_TEST.ai.durum().bil));
+    await bekle(1200); await t2.durul();
+    { const pn = t2.w.DIPBU_TEST.ai.pano(); bak("beden profili (21 Aralık): profilden gelen M ve 38 ile kombinde bedeni bilinmeyen ürün aday değil", pn.length > 0 && pn.every(p => p.bilinmez === 0), pn.map(p => p.pc.kategori + ":" + p.bilinmez + ":" + p.n).join(",")); }
     t2.w.close();
     // Günün kombini kartının tamamı bağlantı (görsele dokununca da açılır); kupon bölümü yok; mağaza sayısı tek kaynaktan
     const t3 = await ac("/");

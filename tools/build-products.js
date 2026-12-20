@@ -32,6 +32,7 @@ function genderOf(gr, name, store) {
   return DEF_G[store] || null;
 }
 const ONE = /^(std|standart|standard|tek ebat|tek beden|one size|onesize|os|u|tek|-|n\/a|na)$/i;
+const TEK_BEDEN = require("./feed/beden.js").TEK_BEDEN;
 function normSize(v) {
   let s = String(v || "").trim().replace(/\s+/g, " ");
   if (!s || ONE.test(s)) return "";
@@ -124,6 +125,9 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
       if (!all.length && !(r.sz || []).length) { drop.stok++; return null; } // tek ebat ve stokta değil
       if (!all.length && !r.sza.every(v => ONE.test(String(v).trim()))) { drop.beden = (drop.beden || 0) + 1; return null; } // beden etiketi okunamadı: ürün alınmaz
       if (inS.length) sz = inS;
+      /* Mağazanın doğruladığı tek beden (GAP ONESIZE, Koton Tek Beden; 21 Aralık): uygulama "Tek beden" yazar. "STD" ve
+         "STANDART" tek başına doğrulama değildir (feed'de beden boşsa run.js "STD" yazar): o üründe sz yine boş kalır. */
+      else if (!all.length && (r.sz || []).some(v => TEK_BEDEN.test(String(v).trim()))) sz = ["Tek Beden"];
     }
     // seg: ürünün okunduğu mağaza bölümü (KADIN / ERKEK / ÇOCUK); cinsiyet verisi yoksa bölümden anlaşılır
     const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s) || (EVK.has(r.p) ? [] : null); if (!g) { drop.cinsiyet++; return null; }

@@ -41,7 +41,9 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const s = cfg.store, U = D.u, sim = dk();
   const st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, robotsYasak: 0, bugunOkunmus: 0, kalan: 0, sure: 0, durdu: "" };
   const origin = new URL(liste[0][0]).origin;
-  const rb = await getir(origin + "/robots.txt"); st.istek++;
+  // robots.txt: ağ hatası ya da 5xx geçici olabilir (20 Aralık ölçümünde Jeanslab bir kez yanıt vermedi): 3 deneme, 20 sn arayla
+  let rb = await getir(origin + "/robots.txt"); st.istek++;
+  for (let d = 1; d < 3 && (rb.st === 0 || rb.st >= 500); d++) { await sleep(20000); rb = await getir(origin + "/robots.txt"); st.istek++; }
   if (!(rb.st === 200 || rb.st === 404 || rb.st === 410)) { st.durdu = "robots.txt okunamadı (" + (rb.st || rb.err) + "): hiç istek atılmadı"; return st; }
   const kural = rb.st === 200 ? robots.coz(rb.body) : robots.coz("");
   const ara = Math.max(ARA_MS, Math.round(kural.gecikme() * 1000));

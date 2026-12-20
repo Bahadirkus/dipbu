@@ -15,8 +15,14 @@
 const BEDENLI = new Set("mont triko sweat tisort gomlek bluz pantolon elbise ceket takim tesettur ayakkabi bot icgiyim pijama spor".split(" "));
 const YER_TUTUCU = /^(STD|STND|ST|STANDART|STANDARD|TEK ?EBAT|TEK ?BEDEN|TEK|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE|OS|TU|U|NS|N\/A|NA|-)$/i;
 const yerTutucu = v => YER_TUTUCU.test(String(v == null ? "" : v).trim()) || !String(v == null ? "" : v).trim();
+/* Mağazanın kendi doğruladığı tek beden (21 Aralık kararı: gizlenmez, "Tek beden" gösterilir): feed'in kendi yazdığı
+   ONESIZE / Tek Beden / OS (GAP ONESIZE, Koton STD → stores.json beden eşlemesiyle "Tek Beden") ya da ürün sayfasında
+   stokta tek seçenek olarak yazan yer tutucu. "STD" ve "STANDART" feed'de tek başına doğrulama sayılmaz: beden alanı boş
+   gelen feed'lerde run.js kendisi "STD" yazar. */
+const TEK_BEDEN = /^(TEK ?EBAT|TEK ?BEDEN|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE|OS|TU)$/i;
+const tekBeden = v => TEK_BEDEN.test(String(v == null ? "" : v).trim());
 const SINIR_DK = 38 * 60;
-const AYAR = require("./beden-ayar.json");   // { gizle: false|true }
+const AYAR = require("./beden-ayar.json");   // { gizle: false | true | ["hotic", ...] (yalnızca bu mağazalarda) }
 
 /* Bedensiz ürün türü: adda bu sözcüklerden biri ürünün kendisi olarak geçiyorsa (bir giysinin süsü değilse).
    "Şal yaka", "atkı detaylı", "kemerli", "eldivenli" gibi niteleyiciler sayılmaz (sözcük sınırı + izleyen niteleyici).
@@ -51,12 +57,13 @@ function bedensizTur(ad) {
    Satırlara yazılan: sz/sza (sayfadan dolduysa), bt (bedenin okunduğu an, dakika), gizli (gizlenme nedeni).
    Döner: { sayac, aday } — aday: sayfası okunacak ürünler (yalnızca sayfa okuması olan mağazada). */
 function uygula(cfg, rows, durum, simdiDk) {
-  const U = (durum && durum.u) || {}, sayac = { bedenli: 0, feedBeden: 0, bedensizTur: 0, aday: 0, dolu: 0, gizli: 0, neden: {}, kat: {} }, aday = [];
+  const U = (durum && durum.u) || {}, sayac = { bedenli: 0, feedBeden: 0, tekBeden: 0, bedensizTur: 0, aday: 0, dolu: 0, sayfaTek: 0, gizli: 0, neden: {}, kat: {} }, aday = [];
   for (const r of rows) {
     if (!BEDENLI.has(r.p)) continue;
     sayac.bedenli++;
     const K = sayac.kat[r.p] = sayac.kat[r.p] || { toplam: 0, dolu: 0, gizli: 0 }; K.toplam++;
     if ((r.sz || []).some(v => !yerTutucu(v))) { sayac.feedBeden++; continue; }
+    if ((r.sz || []).some(tekBeden)) { sayac.tekBeden++; continue; }   // mağazanın feed'de yazdığı tek beden
     if (bedensizTur(r.n)) { sayac.bedensizTur++; continue; }
     sayac.aday++;
     const okunur = !!cfg.sayfa && !String(r.u).includes("#");   // "#renk-" adresi mağazanın başka rengin sayfası: okunamaz
@@ -66,10 +73,18 @@ function uygula(cfg, rows, durum, simdiDk) {
     if (e && simdiDk - e[0] <= SINIR_DK) {
       const stok = (e[1] || []).filter(v => !yerTutucu(v)), tum = (e[2] || []).filter(v => !yerTutucu(v));
       if (stok.length) { r.sz = stok; r.sza = tum.length ? tum : stok; r.bt = e[0]; sayac.dolu++; K.dolu++; continue; }
-      neden = (e[2] || []).length && !tum.length ? "sayfada-tek-beden" : "sayfada-stok-yok";
+      // Sayfada stokta yalnızca tek seçenek ve o da yer tutucu (Tek Beden, STD, ONE SIZE): mağaza tek beden doğruluyor
+      if ((e[1] || []).length && !tum.length) { r.sz = r.sza = ["Tek Beden"]; r.bt = e[0]; sayac.sayfaTek++; K.dolu++; continue; }
+      neden = "sayfada-stok-yok";
     } else neden = !cfg.sayfa ? (cfg.sayfaYok ? "sayfa-okunamiyor" : "feed-yer-tutucu") : !okunur ? "renk-adresi" : e ? "okuma-eski" : "henuz-okunmadi";
     r.gizli = neden; sayac.gizli++; K.gizli++; sayac.neden[neden] = (sayac.neden[neden] || 0) + 1;
   }
   return { sayac, aday };
 }
-module.exports = { BEDENLI, YER_TUTUCU, yerTutucu, bedensizTur, uygula, SINIR_DK, gizle: () => process.env.BEDEN_GIZLE ? process.env.BEDEN_GIZLE === "1" : !!AYAR.gizle };
+/* Gizleme bu mağazada açık mı: BEDEN_GIZLE ortam değişkeni (test: "1" hepsi, "0" hiçbiri, ya da virgüllü mağaza listesi), yoksa beden-ayar.json */
+function gizle(store) {
+  const e = process.env.BEDEN_GIZLE, g = e !== undefined && e !== "" ? (e === "1" ? true : e === "0" ? false : e.split(",")) : AYAR.gizle;
+  return Array.isArray(g) ? (store === undefined ? g.length > 0 : g.includes(store)) : !!g;
+}
+const gizleAyar = () => { const e = process.env.BEDEN_GIZLE; return e !== undefined && e !== "" ? e : JSON.stringify(AYAR.gizle); };
+module.exports = { BEDENLI, YER_TUTUCU, yerTutucu, TEK_BEDEN, tekBeden, bedensizTur, uygula, SINIR_DK, gizle, gizleAyar };
