@@ -23,7 +23,7 @@ import { kimlikBul, defter, hakAl, hakTamam, hakGeri } from "./hak.js";
 import { mankenIstek, panolar, aksIzin } from "./manken.js";
 
 const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
-export const AVATAR_AY = 5;            // hesap başına ayda en çok avatar oluşturma (her biri 2 aday)
+export const AVATAR_AY = 10;           // hesap başına ayda en çok avatar oluşturma (her biri 2 aday ≈ $0.003); deneme hesabında sınır yok
 export const KENDINDE_JETON = 2;
 const ADAY_SAKLA = 2 * 3600e3;         // seçilmeyen aday 2 saat sonra silinir
 const KARE_EN_BUYUK = 600e3;           // istemciden gelen tek yüz karesi (bayt)
@@ -88,8 +88,9 @@ export class Avatar extends DurableObject {
   async alarm() { await this.ctx.storage.deleteAll(); }
   async sil() { await this.ctx.storage.deleteAll(); return true; }
   // --- dizin ---
-  async ayBak(ay, sinir) { return ((await this.ctx.storage.get("ay:" + ay)) || 0) < sinir; }
-  async aySay(ay) { const n = (await this.ctx.storage.get("ay:" + ay)) || 0; await this.ctx.storage.put("ay:" + ay, n + 1); return n + 1; }
+  // Sayaç anahtarı "ay2:" (21 Aralık 2026: sınır 5 → 10; deneme sırasında dolan eski "ay:" sayaçları sayılmaz)
+  async ayBak(ay, sinir) { return ((await this.ctx.storage.get("ay2:" + ay)) || 0) < sinir; }
+  async aySay(ay) { const n = (await this.ctx.storage.get("ay2:" + ay)) || 0; await this.ctx.storage.put("ay2:" + ay, n + 1); return n + 1; }
   async oku(kisi) { return (await this.ctx.storage.get("k:" + kisi)) || null; }
   async adayYaz(kisi, l, cins) { const eski = await this.ctx.storage.get("a:" + kisi); await this.ctx.storage.put("a:" + kisi, { l, cins, at: Date.now() }); return eski ? eski.l : []; }
   async sec(kisi, i) {
@@ -118,7 +119,7 @@ async function plusUye(req, env, govde) {
   const D = defter(env); if (!D) return { hata: "Şu an kullanılamıyor. Biraz sonra yeniden dene.", durum: 503 };
   const d = await D.durum(K.kim, "");
   if (!d.plus && !d.sinirsiz) return { hata: "Kendinde gör Dipbu Plus üyelerine açık.", plusGerek: true, durum: 403 };
-  return { K };
+  return { K, sinirsiz: !!d.sinirsiz };
 }
 
 export async function avatarUcu(req, env, url, cevap, izinli) {
@@ -152,7 +153,7 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
   const kareler = Array.isArray(g.kareler) ? g.kareler.slice(0, 3) : [];
   if (kareler.length !== 3 || kareler.some(k => typeof k !== "string" || !/^data:image\/jpeg;base64,/.test(k) || k.length > KARE_EN_BUYUK * 1.37)) return cevap({ hata: "Yüz taraması eksik. Yeniden tara." }, 400, izinli);
   const ay = ayAnahtari();
-  if (!(await A.ayBak(ay, AVATAR_AY))) return cevap({ hata: "Bu ay en çok " + AVATAR_AY + " kez avatar oluşturabilirsin." }, 429, izinli);
+  if (!P.sinirsiz && !(await A.ayBak(ay, AVATAR_AY))) return cevap({ hata: "Bu ay en çok " + AVATAR_AY + " kez avatar oluşturabilirsin." }, 429, izinli);
   if (env.RL) { const { success } = await env.RL.limit({ key: "av|" + P.K.kim }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   const t0 = Date.now();
   try {
