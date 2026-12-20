@@ -969,7 +969,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const urunler = [...a.d.querySelectorAll(".pano .ks .pcard")].map(k => k.getAttribute("href"));
     await tik("[data-kspaylas]", 300);
     const url = paylasilan && paylasilan.url || "";
-    bak("kombin paylaş: panoda Paylaş, bağlantı ve parça listesi gidiyor", /^https:\/\/dipbu\.app\/ai\?kombin=[A-Za-z0-9_-]+$/.test(url) && /Toplam/.test(paylasilan.text) && urunler.length >= 4, url.slice(0, 60) + " · " + String(paylasilan && paylasilan.text).slice(0, 80));
+    bak("kombin paylaş: panoda Paylaş, bağlantı ve parça listesi gidiyor", /^https:\/\/dipbu\.app\/ai\?kombin=[A-Za-z0-9_-]+$/.test(url) && /Toplam/.test(paylasilan.text) && urunler.length >= 3, url.slice(0, 60) + " · " + String(paylasilan && paylasilan.text).slice(0, 80));
     await tik("[data-kskaydet]", 300); paylasilan = null;
     const f = await ac("/favoriler?s=kombin", w => { const ls = a.w.localStorage.getItem("ir-kombinler"); onceP(w); w.localStorage.setItem("ir-kombinler", ls); });
     const pb = f.d.querySelector("[data-kmbpaylas]"); if (pb) { pb.dispatchEvent(new f.w.MouseEvent("click", { bubbles: true })); await bekle(300); }

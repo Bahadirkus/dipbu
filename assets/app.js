@@ -3630,7 +3630,7 @@
       const rol = rolBul(pc), ta = norm(pc.arama || ""), [tur, st] = turStil(pc.kategori, ta, ta);
       if (rolCakisir(rol, roller)) return;
       if (DIS_ROL.test(rol) && !dis && !yazilanRol.includes(rol)) return;
-      if (pc.kategori === "taki" && tur === "saat" && !saatIstendi(istek)) return;
+      if (pc.kategori === "taki" && tur === "saat" && !saatIstendi(istek) && k !== "hediye") return;   // hediyede saat olağan fikir
       const re = tur && (TUR_RE[pc.kategori] || []).find(e => e[0] === tur), istendi = !!(re && st !== "x" && re[1].test(ti));
       if (!istendi && (st === "x" || (izin && !pc.sab && !izin.includes(st)))) { const y = rol ? yerine(rol) : null; if (y) ekle(y); return; }
       ekle(pc, istendi);
@@ -4239,7 +4239,7 @@
   /* Aksesuar (çanta, takı, kemer, şapka, atkı, saat) giysilerden sonra seçilir: bütçe yoksa fiyatı kombindeki en pahalı giysiyi
      aşmaz (bütçe varsa sınırı butceSigdir tutar: toplam bütçeyi aşmaz). Tavanın altında ürünü olmayan kendiliğinden parça düşer
      (s.dus; dusenleriAt), kullanıcının eklediği (s.elle) en ucuzunu alır. */
-  const aksTavan = (kb, s, enPahaliGiysi) => AKS_ROL.test(rolBul(s.pc)) && !(kb.butce > 0) && enPahaliGiysi > 0 ? enPahaliGiysi : Infinity;
+  const aksTavan = (kb, s, enPahaliGiysi) => AKS_ROL.test(rolBul(s.pc)) && !(kb.butce > 0) && enPahaliGiysi > 0 && kb.k !== "hediye" ? enPahaliGiysi : Infinity;   // hediye fikirleri kombin değil: giysiye göre tavan yok
   function kombinSec(kb, src, tohum) {
     const TP = tohum ? null : tercihProfil();
     const tw = kb.slotlar.reduce((s, x) => s + (KAT_AGIR[x.pc.kategori] || 1.5), 0), mag = {};
