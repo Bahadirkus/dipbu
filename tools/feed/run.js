@@ -10,7 +10,7 @@
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process"), { modelKur, adKok } = require("./model.js");
 const ROOT = path.join(__dirname, "..", "..");
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
-const MIN_ROWS = 1, CAP_STORE = +(process.env.CAP_STORE || 900), CAP_CAT = 150, CAP_ONAYLI = 1400;   // CAP_STORE ortamdan yalnızca testte verilir   // CAP_ONAYLI: mağaza başına Dipbu onaylı üst sınırı (büyük indirim günlerinde dosya şişmesin)
+const MIN_ROWS = 1, CAP_STORE = +(process.env.CAP_STORE || 900), CAP_CAT = 150, CAP_ONAYLI = require("../sinirlar.js").MAGAZA_URUN_EN_COK;   // CAP_STORE ortamdan yalnızca testte verilir   // CAP_ONAYLI: mağaza başına Dipbu onaylı üst sınırı (büyük indirim günlerinde dosya şişmesin); doğrulayıcıyla aynı sabit (tools/sinirlar.js)
 // Katalog: mağazanın stoktaki tüm ürünleri (kategori sayfaları, mağaza sayfası ve sepete ek ürün için)
 // Katalogda sınır yok: mağazanın stoktaki bütün ürünleri yazılır. Dosyaları build-catalog.js parçalara böler,
 // site de yalnızca gösterdiği parçayı indirir. (0 = sınırsız; sınır koyulursa kaç ürünün elendiği günlüğe yazılır.)
