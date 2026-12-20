@@ -5,6 +5,9 @@
    - ı'lı sözcüğün ı'sız biçimi (Nike, Air, Revolution) sözlükte en az 2 kez ve ı'lı biçiminden sık geçiyorsa o biçim;
    - Türkçede olmayan harf (q, w, x) taşıyan, içinde büyük harf ve Türkçe harf (ç ğ ö ş ü) olmayan sözcük (Nuaxıs, Swımsuit);
    - Roma rakamı: "Iıı" → "III".
+   - Sözcük ortasında kalan büyük İ (v163): küçük harfli sözcükte ilk harften sonra gelen "İ" küçülür ("Sİyah" → "Siyah",
+     "Derİ" → "Deri", "Dİk" → "Dik", "2İn1" → "2in1"); tamamı büyük sözcük ("SİYAH") değişmez. "İ"nin Türkçe olmayan
+     küçültmesinden kalan birleşik nokta ("Hi̇lls": i + U+0307) silinir.
    Kesme işaretinden sonraki ya da ayrı yazılmış ek ("6'lı", "6-Lı", "6lı"), iki harfli ve rakamla başlayan sözcük ve
    bitişik yazılmış sözcük ("LuxeKadın") değişmez. Türkçe sözcükler (Kadın, Koşu,
    Ayakkabısı, Kırmızı) ı'lı biçimleri çok daha sık geçtiği için değişmez. */
@@ -36,11 +39,12 @@ function adDuzeltici(adlar) {
   const sozcuk = w => {
     if (bak.has(w)) return bak.get(w);
     let r = w;
+    if (/\p{Ll}/u.test(w) && /.İ/u.test(w)) { r = w.charAt(0) + w.slice(1).replace(/İ/g, "i"); bak.set(w, r); return r; }   // "Sİyah" → "Siyah"
     if (/^Iı+$/.test(w)) r = "I".repeat(w.length);
     else if (w.length <= 2 || /^\d/.test(w)) r = w;   // ek ("6-Lı", "6' lı", "6lı") ve kısa sözcük değişmez
     else if (w.includes("ı") && !korunur(w)) { const a = w.replace(/ı/g, "i"); if (sik(a, w) || (/[qwx]/i.test(w) && !/[çğöşüÇĞÖŞÜ]/.test(w) && !/.\p{Lu}/u.test(w))) r = a; }
     bak.set(w, r); return r;
   };
-  return n => String(n).replace(SOZ, (w, i, s) => /['’]/.test(s.charAt(i - 1)) ? w : sozcuk(w));
+  return n => String(n).replace(/i\u0307/g, "i").replace(SOZ, (w, i, s) => /['’]/.test(s.charAt(i - 1)) ? w : sozcuk(w));
 }
 module.exports = { hamAdlar, adDuzeltici };

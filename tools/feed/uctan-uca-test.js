@@ -85,7 +85,11 @@ const T2 = [
 // Doğru yazımında ı olan Türkçe sözcük, ASCII biçimi feed'de daha sık geçse de değişmez (tools/ad.js KORU)
 { const AD = require(path.join(ROOT, "tools", "ad.js")).adDuzeltici(["Kirmizi Elbise", "Kirmizi Etek", "Kirmizi Bot", "Diş Giyim", "Diş Giyim", "Nike Air", "Nike Air", "Altitude", "Altitude"].concat(["Kırmızı Elbise", "Dış Giyim Mont", "Altıtude Mont"]));
   T2.push(["ad: Türkçe sözcük (Kırmızı, Dış) ASCII biçimi daha sık geçse de değişmez; Latin sözcük (Nıke Aır) düzelir",
-    AD("Kırmızı Elbise") === "Kırmızı Elbise" && AD("Dış Giyim Mont") === "Dış Giyim Mont" && AD("Nıke Aır Max") === "Nike Air Max" && AD("Altıtude Mont") === "Altitude Mont"]); }
+    AD("Kırmızı Elbise") === "Kırmızı Elbise" && AD("Dış Giyim Mont") === "Dış Giyim Mont" && AD("Nıke Aır Max") === "Nike Air Max" && AD("Altıtude Mont") === "Altitude Mont"]);
+  // v163: kelime ortasında kalan büyük İ ve ayrık nokta (i + U+0307) düzelir; tamamı büyük ad ve İ ile başlayan sözcük değişmez
+  T2.push(["ad: kelime ortasındaki büyük İ (Sİyah, Derİ, Şİşme) ve i̇ düzelir; SİYAH, İstanbul değişmez",
+    AD("Kadın Rugan Deri Sİyah Mary Jane") === "Kadın Rugan Deri Siyah Mary Jane" && AD("Provoq 330 Flt Derİ") === "Provoq 330 Flt Deri" && AD("Kapşonlu Şİşme Mont") === "Kapşonlu Şişme Mont" &&
+    AD("Beverly Hi\u0307lls Polo Club") === "Beverly Hills Polo Club" && AD("SİYAH KADIN ÇİZME") === "SİYAH KADIN ÇİZME" && AD("İstanbul Şal") === "İstanbul Şal"]); }
 /* Mağazalar listesindeki gerçek indirimli sayısı: üst sınır listeyi kesince (burada CAP_STORE=1) liste kısalır,
    window.INDIRIMLI sınırsız çalışmadaki sayıyı verir; kesilmeyen mağaza INDIRIMLI'de yer almaz */
 {
