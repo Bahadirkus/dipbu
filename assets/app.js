@@ -4731,22 +4731,40 @@
     P.push([ilk("ayak"), ilk("canta")]);
     return P.map(p => p.filter(Boolean)).filter(p => p.length).slice(0, 3).flat();
   }
+  /* Manken penceresinde kombinin gerçek ürün fotoğrafları (v164): her parça için mağazanın kendi fotoğrafı (panodaki kartla aynı
+     adres; tarayıcıda zaten yüklü, ek istek yok), altında marka; dokununca Dipbu ürün sayfası. Mankende gösterilmeyen parça da
+     şeritte durur, soluk ve "mankende yok" etiketiyle. Panodan açılan pencerede parçalar panodan; günün kombininde kartın parçaları. */
+  const kartGorsel = x => { const D = IMG_OK[x.s] ? detailOf(x) : null; return D && D.im && D.im.length > 1 ? kucukGorsel(D.im[0]) : x.img ? kucukGorsel(x.img) : ""; };
+  function mnkSeritParca(M) {
+    const kul = M.kullan || M.urunler, kb = M.kb, l = [];
+    const cizildi = (si, img, u) => kul.some(k => (si !== undefined && k.si === si) || (img && k.img === img) || (u && k.u === u));
+    if (kb && kb.slotlar) {
+      const src = kbKaynak();
+      kb.slotlar.forEach((sl, si) => { if ((sl.sec || 0) < 0) return; const ad = slotListe(sl, kb, src); if (!ad.length) return;
+        const x = ad[Math.min(sl.sec || 0, ad.length - 1)], t = x && katCoz(x); if (!t) return;
+        l.push({ href: itemHref(t), img: kartGorsel(t), b: t.b || "", ad: t.n || "", s: t.s, var: cizildi(si, t.img, t.u) }); });   // panodaki kartla aynı (findCard(t))
+    } else if (kb && Array.isArray(kb.gkP)) {
+      kb.gkP.forEach(p => { if (!p || !p.id) return; l.push({ href: "#/dipbu?p=" + p.id + (p.s && p.p ? "&mz=" + p.s + "&kt=" + p.p : ""), img: p.img ? kucukGorsel(p.img) : "", b: p.b || "", ad: p.n || "", s: p.s, var: cizildi(undefined, p.img, p.u) }); });
+    }
+    if (!l.length) M.urunler.forEach(u => l.push({ href: "", img: u.img ? kucukGorsel(u.img) : "", b: u.b || "", ad: u.ad || "", s: "", var: kul.includes(u) }));
+    return l;
+  }
+  const mnkSerit = M => '<ul class="mnk-sr" aria-label="Kombindeki ürünler">' + mnkSeritParca(M).map(p => {
+    const ic = '<span class="mnk-si">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>" +
+      "<b>" + esc(p.b) + "</b>" + (p.var ? "" : "<small>mankende yok</small>");
+    const et = esc([p.b, p.ad].filter(Boolean).join(" · ") + (p.var ? "" : " (mankende yok)"));
+    return '<li class="mnk-su' + (p.var ? "" : " yok") + '">' + (p.href ? '<a href="' + esc(p.href) + '" aria-label="' + et + '">' + ic + "</a>" : '<span aria-label="' + et + '">' + ic + "</span>") + "</li>"; }).join("") + "</ul>";
   const mankenHtml = M => {
-    const bas = '<h2 id="sheet-t">Mankende</h2>', kul = M.kullan || M.urunler;
-    const liste = '<ul class="mnk-l">' + kul.map(u => "<li>" + esc([u.b, u.ad].filter(Boolean).join(" · ")) + "</li>").join("") + "</ul>";
-    /* Mankende gösterilmeyen: panodaki bütün parçalar içinden çizilmeyenler (rolü olmayan kemer, takı, atkı da; M.parcalar
-       panodaki parça adları). Panodan gelmeyen görselde (M.parcalar yok) eskisi gibi gönderilen ürünlerden çizilmeyenler. */
-    const disarda = M.parcalar ? M.parcalar.map((a, si) => a && !kul.some(u => u.si === si) ? a.toLocaleLowerCase("tr-TR") : "").filter(Boolean)
-      : M.urunler.filter(u => !kul.includes(u)).map(u => PMAP[u.k] ? PMAP[u.k].name.toLocaleLowerCase("tr-TR") : u.k);
-    const not = (disarda.length ? '<p class="note">Mankende gösterilmeyen: ' + esc(disarda.join(", ")) + ".</p>" : "") +
-      '<p class="note">Yapay zekayla oluşturulmuş temsili görsel: ürünlerin mağaza fotoğraflarından, Dipbu\'nun sabit mankeninde üretilir. Renk, kesim ve detay üründen farklı olabilir; ürünün gerçek fotoğrafları ürün sayfasındadır.</p>';
+    const bas = '<h2 id="sheet-t">Mankende</h2>';
+    const liste = mnkSerit(M);   // eski ürün adı çipleri ve "Mankende gösterilmeyen: …" satırı yerine (v164)
+    const not = '<p class="note">Yapay zekayla oluşturulmuş temsili görsel: ürünlerin mağaza fotoğraflarından, Dipbu\'nun sabit mankeninde üretilir. Renk, kesim ve detay üründen farklı olabilir; ürünün gerçek fotoğrafları ürün sayfasındadır.</p>';
     // .mnk-s: bekleme ve sonuç aynı ölçüde; yatay telefonda görsel solda, başlık ve liste sağda (style.css)
     if (M.durum === "yukleniyor") return '<div class="mnk-s">' + bas + '<div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Manken hazırlanıyor…</p><small>Yaklaşık 10 sn</small></div>' + liste + not + "</div>";
     if (M.durum === "hata") return bas + '<p class="kmb-hata" role="alert">' + esc(M.hata) + '</p><div class="kmb-dug"><button class="btn accent" data-ksmanken>Yeniden dene</button><button class="btn line" data-close-sheet>Kapat</button></div>';
     if (M.durum === "limit") return bas + hakLimitHtml(M.limit, true);
     // Görsel gelince kombin buradan kaydedilir (günün kombini dahil); kayıt manken görselini kapak olarak taşır
     const kayitli = mnkKayitli(M);
-    return '<div class="mnk-s">' + bas + '<figure class="mnk-f"><img src="' + esc(M.resim) + '" alt="Kombinin yapay zekayla oluşturulmuş manken görseli" decoding="async"></figure>' + hakKalanHtml("manken") + liste + not +
+    return '<div class="mnk-s">' + bas + '<figure class="mnk-f"><img src="' + esc(M.resim) + '" alt="Kombinin yapay zekayla oluşturulmuş manken görseli" decoding="async"></figure>' + liste + hakKalanHtml("manken") + not +   // şerit görselin hemen altında (v164)
       '<button class="btn accent block mnk-kaydet" data-mnkkaydet' + (kayitli ? ' aria-disabled="true"' : "") + ">" + I.kaydet + (kayitli ? "Kaydedildi" : "Kombini kaydet") + "</button>" +
       '<button class="btn block ghost" data-close-sheet>Kapat</button></div>';
   };
@@ -4758,7 +4776,7 @@
     GK_YENILE = true;   // pencere kapanınca sayfa yenilenir (panoda "Güncelle", kartta kapak)
     track("manken_kaydet", {}); mankenCiz(M);
   }
-  const mankenCiz = M => { const sh = document.querySelector("#sheet .sheet"); if (MANKEN_DURUM === M && sh && sh.querySelector(".mnk-l, .kmb-hata, .mnk-kaydet")) { sh.innerHTML = '<div class="sheet-grab"></div>' + mankenHtml(M); if (M.durum === "limit") hakTeklifGoruldu(M.limit); } };
+  const mankenCiz = M => { const sh = document.querySelector("#sheet .sheet"); if (MANKEN_DURUM === M && sh && sh.querySelector(".mnk-sr, .kmb-hata, .mnk-kaydet")) { sh.innerHTML = '<div class="sheet-grab"></div>' + mankenHtml(M); if (M.durum === "limit") hakTeklifGoruldu(M.limit); } };
   // Düğme yerinde güncellenir (açık pencereyi bozmamak için sayfa yeniden çizilmez)
   const mnkDugme = () => { const b = document.querySelector(".pano [data-ksmanken]"); if (b && AI.kb) b.innerHTML = I.spark + (mnkHazir(AI.kb, mankenUrunleri(AI.kb, kbKaynak())) ? "Mankeni aç" : 'Mankende gör<span class="jt-1">1 jeton</span>'); };
   function mnkSakla(kb, urunler, j) {
@@ -4970,7 +4988,7 @@
   function gkManken(cins) {
     const G = gkBul(cins); if (!G) return;
     track("gunun_kombini", { cins, eylem: "manken" });
-    mankenGoster({ cins, gk: G.gun + "|" + cins }, gkMankenUrunleri(G));
+    mankenGoster({ cins, gk: G.gun + "|" + cins, gkP: G.parcalar }, gkMankenUrunleri(G));
   }
   // AI'ın tek ürün aramasında sonuçlar: Dipbu aramasının kendisi (hiç boş kalmaz), ilk 12 ürün
   function aiUrunler(m) {
