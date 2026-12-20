@@ -16,7 +16,8 @@ const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek, uyeDonus } from "./uye.js";
 import { Manken, mankenUcu, gkMankenUret } from "./manken.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri } from "./hak.js";
-export { Uye, Manken, Defter };
+import { Avatar, avatarUcu, avatarHesapSil } from "./avatar.js";
+export { Uye, Manken, Defter, Avatar };
 const IZINLI_KOKEN = /^(https:\/\/(www\.)?dipbu\.app|capacitor:\/\/localhost|ionic:\/\/localhost|https?:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const EN_BUYUK = 1600000;   // gövde sınırı (uygulama fotoğrafı 640 piksele küçültüp ~60 KB gönderir)
 
@@ -199,7 +200,7 @@ const UYE_KANCA = {
     if (ie && String(u.eposta || "").toLowerCase() === ie) { const x = await D.incelemeGiris("u:" + k); if (x && x.durum) r.durum = x.durum; }
     return r;
   },
-  async sil(env, k) { const D = defter(env); if (D) await D.hesapSil("u:" + k); }
+  async sil(env, k) { const D = defter(env); if (D) await D.hesapSil("u:" + k); await avatarHesapSil(env, "u:" + k); }   // avatarlar da (api/avatar.js)
 };
 const cevap = (govde, durum, koken) => new Response(JSON.stringify(govde), { status: durum || 200, headers: Object.assign({
   "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, koken ? { "access-control-allow-origin": koken, vary: "Origin" } : {}) });
@@ -216,6 +217,7 @@ export default {
     if (url.pathname.startsWith("/uye/donus/")) return uyeDonus(req, env, url, cevap, izinli);   // Google/Apple dönüşü (köken sağlayıcı)
     if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli, UYE_KANCA); }
     if (url.pathname.startsWith("/hak/")) return hakIstek(req, env, url, cevap, izinli);
+    if (url.pathname === "/avatar" || url.pathname.startsWith("/avatar/")) return avatarUcu(req, env, url, cevap, izinli);   // Kendinde gör: avatar (api/avatar.js)
     if ((url.pathname !== "/kombin" && url.pathname !== "/asistan") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
     // Kötüye kullanım sınırı: aynı adresten dakikada 8 fotoğraf (bağlama yoksa sınır atlanır)

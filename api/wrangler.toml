@@ -27,6 +27,11 @@ class_name = "Manken"
 name = "DEFTER"
 class_name = "Defter"
 
+# Kendinde gör: kişinin avatarı (api/avatar.js); yüz fotoğrafları saklanmaz
+[[durable_objects.bindings]]
+name = "AVATAR"
+class_name = "Avatar"
+
 [[migrations]]
 tag = "uye-v1"
 new_sqlite_classes = ["Uye"]
@@ -40,6 +45,10 @@ new_sqlite_classes = ["Manken"]
 [[migrations]]
 tag = "hak-v1"
 new_sqlite_classes = ["Defter"]
+
+[[migrations]]
+tag = "avatar-v1"
+new_sqlite_classes = ["Avatar"]
 
 # Ürün fotoğraflarını modele vermeden önce küçültmek için (ücretsiz plan: ayda 5.000 dönüşüm)
 [images]

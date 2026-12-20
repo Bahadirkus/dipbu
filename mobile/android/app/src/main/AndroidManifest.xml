@@ -47,6 +47,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Kendinde gör: avatar için yüz tarama (ön kamera, uygulama içinde; fotoğraf saklanmaz) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Hatırlatmalar dakika hassasiyetinde değil; Google Play'in kısıtlı "tam zamanlı alarm" iznini istemiyoruz.
          İzin @capacitor/local-notifications eklentisinden gelir, burada birleştirmeden çıkarılır. -->

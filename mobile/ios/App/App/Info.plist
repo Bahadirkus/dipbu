@@ -21,7 +21,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Fotoğrafla kombin bulmak için fotoğraf çekebilirsin. Fotoğraf yalnızca içindeki parçaları bulmak için kullanılır, saklanmaz.</string>
+	<string>Fotoğrafla kombin bulmak için fotoğraf çekebilir, Kendinde gör için yüzünü tarayıp avatar oluşturabilirsin. Fotoğraflar yalnızca bu işlemler için kullanılır, saklanmaz.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Fotoğrafla kombin bulmak için galerinden bir fotoğraf seçebilirsin. Fotoğraf yalnızca içindeki parçaları bulmak için kullanılır, saklanmaz.</string>
 	<key>LSRequiresIPhoneOS</key>

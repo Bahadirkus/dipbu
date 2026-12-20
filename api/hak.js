@@ -154,7 +154,18 @@ export class Defter extends DurableObject {
   durum(kim, cihaz) { const t = Date.now(); if (cihaz) this._bagla(cihaz, kim, t); return durumKisa(this._durum(this._coz(kim), t)); }
   /* Hak ayır (üretimden önce; aynı anda gelen istekler hakkı aşamaz): önce haftalık/aylık hak, sonra davet hediyesi,
      sonra jeton (yalnızca Mankende gör). Hak yoksa limite takılma kaydedilir. */
-  al(kim, tur) {
+  /* o (Kendinde gör, 20 Aralık 2026): { adet: 2, plus: true } → yalnızca Dipbu Plus (ya da deneme hesabı); iki jeton birlikte
+     ayrılır, biri yetmezse hiçbiri. Her birim aşağıdaki sırayla tek tek düşer; geri verirken aynı kaynaklara döner. */
+  al(kim, tur, o) {
+    const adet = Math.max(1, Math.min(5, (o && +o.adet) || 1));
+    if (adet > 1 || (o && o.plus)) {
+      const k = this._coz(kim), t = Date.now(), d = this._durum(k, t), x = d.tur[tur];
+      if (o && o.plus && !d.plus && !d.sinirsiz) { this._olay(k, "limit_plus_" + tur, t); return { izin: false, limit: Object.assign(limitCevabi(tur, d), { plusGerek: true, hata: "Kendinde gör Dipbu Plus üyelerine açık." }) }; }
+      if (!d.sinirsiz && x.kalan < adet) { this._olay(k, "limit_" + tur, t); return { izin: false, limit: Object.assign(limitCevabi(tur, d), { gerek: adet, hata: x.kalan > 0 ? "Bunun için " + adet + " jeton gerekli; " + x.kalan + " jetonun var." : limitCevabi(tur, d).hata }) }; }
+      const l = [];
+      for (let i = 0; i < adet; i++) { const r = this.al(kim, tur); if (!r.izin) { l.forEach(y => this.geriVer(y)); return r; } l.push(r); if (r.kaynak === "sinirsiz") break; }
+      return { izin: true, k: l[0].k, tur, kaynak: l.length === 1 ? l[0].kaynak : "coklu", parcalar: l.length > 1 ? l : undefined };
+    }
     const k = this._coz(kim), t = Date.now(), d = this._durum(k, t), x = d.tur[tur];
     if (x.kalan <= 0) { this._olay(k, "limit_" + tur, t); return { izin: false, limit: limitCevabi(tur, d) }; }
     this._hesap(k, t);
@@ -170,6 +181,7 @@ export class Defter extends DurableObject {
   // Üretim olmadı (hata ya da başkası aynı anda üretti): ayrılan hak geri
   geriVer(r) {
     if (!r || !r.izin || r.kaynak === "sinirsiz") return false;
+    if (r.kaynak === "coklu") { (r.parcalar || []).forEach(y => this.geriVer(y)); return true; }
     if (r.kaynak.startsWith("d:")) this._q("UPDATE kullanim SET sayi = MAX(0, sayi - 1) WHERE kim = ? AND tur = ? AND donem = ?", r.k, r.tur, r.kaynak.slice(2));
     else this._q("UPDATE hesap SET " + (r.kaynak === "hediye" ? "hediye = hediye + 1" : "jeton = jeton + 1") + " WHERE kim = ?", r.k);
     return true;
@@ -394,9 +406,9 @@ export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, odeme: d.
    açık kalır (kotalar bozulsa da arama ve manken çalışır); kötüye kullanıma karşı yine adres başına dakikalık sınır (RL)
    ve mankende günlük toplam sınır var. */
 const hakHata = e => { try { console.log(JSON.stringify({ olay: "hak", hata: String((e && e.message) || e).slice(0, 160) })); } catch (x) {} return null; };
-export async function hakAl(req, env, tur, govde) {
+export async function hakAl(req, env, tur, govde, o) {
   const D = defter(env); if (!D) return null;
-  try { const K = await kimlikBul(req, env, govde); return await D.al(K.kim, tur); } catch (e) { return hakHata(e); }
+  try { const K = await kimlikBul(req, env, govde); return await (o ? D.al(K.kim, tur, o) : D.al(K.kim, tur)); } catch (e) { return hakHata(e); }
 }
 export async function hakTamam(env, hak) { if (!hak || !hak.izin) return null; try { return await defter(env).tamam(hak); } catch (e) { return hakHata(e); } }
 export async function hakGeri(env, hak) { if (!hak || !hak.izin) return; try { await defter(env).geriVer(hak); } catch (e) { hakHata(e); } }

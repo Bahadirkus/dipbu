@@ -1672,3 +1672,52 @@ div.jt-pk{cursor:default}
 /* Görsel tanısı penceresi (yalnızca test hesabı, v164) */
 .tani{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 10px;table-layout:fixed}
 .tani th,.tani td{padding:4px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+/* Kendinde gör (20 Aralık 2026): Kişilerim'de boy-kilo ve avatar, yüz tarama, aday seçimi, kişi seçimi, profilde kupon */
+.av-olcu{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:16px}
+.av-olcu .fld{grid-column:auto}
+.av-bol{padding-bottom:16px}
+.av-bol .fs-not{margin-top:0}
+.av-olustur{gap:8px}
+.av-olustur svg,.pano-kendinde svg{width:17px;height:17px;flex:none}
+.av-kilit-not{margin-top:8px}
+.av-kart{display:flex;gap:14px;align-items:flex-start}
+.av-kart img{width:84px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#f1f1f1;flex:none}
+.av-kart p{margin:2px 0 10px;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.av-dug{display:flex;gap:8px;flex-wrap:wrap}
+.av-dug .btn{min-height:40px;padding:0 14px;font-size:14px}
+.av-s h2{display:flex;align-items:center;gap:8px}
+.av-s h2 svg{width:20px;height:20px;flex:none;fill:none}
+.av-s > p{margin:6px 0 14px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.av-madde{margin:8px 0 14px;padding-left:18px;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
+.av-madde li+li{margin-top:6px}
+.av-s .fld-chk{margin:4px 0 14px}
+.av-s .fld-chk a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.av-kam{position:relative;width:min(100%, 300px, calc((100dvh - 260px) * .75));aspect-ratio:3/4;margin:8px auto 6px;border-radius:18px;overflow:hidden;background:#111}
+.av-kam video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.av-oval{position:absolute;left:50%;top:46%;width:64%;height:64%;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+.av-yon{min-height:44px;margin:6px 0 2px;text-align:center;font-size:15px;font-weight:600;line-height:1.4}
+.av-adim{display:flex;justify-content:center;gap:6px;margin:0 0 12px}
+.av-adim i{width:28px;height:4px;border-radius:2px;background:var(--line)}
+.av-adim i.on{background:var(--ink)}
+.av-adaylar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.av-aday{display:block;padding:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#f1f1f1;cursor:pointer}
+.av-aday img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.av-aday:hover,.av-aday:focus-visible{border-color:var(--ink)}
+.av-kisiler{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:10px 0 12px}
+.av-kisi{display:flex;flex-direction:column;gap:8px;padding:0 0 10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper);font-size:14px;font-weight:600;cursor:pointer}
+.av-kisi img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#f1f1f1}
+.av-kisi:hover,.av-kisi:focus-visible{border-color:var(--ink)}
+.pano-mnk{flex-wrap:wrap}
+.pano-mnk .pano-manken{flex:1 1 0;min-width:0;padding:0 10px;white-space:nowrap}
+.pano-mnk .pano-manken svg{flex:none}
+.pr-kupon{margin-top:10px;padding:0 16px}
+.pr-kupon .jt-kupon{margin:0}
+.pr-kupon .jt-kupon summary{border-top:0}
+/* Dar ekranda iki düğme yan yana; jeton sayacı zaten sayfa başlığında (360 px altındaki kural gibi) */
+@media (max-width:459px){
+  .pano-mnk .jt-pill{display:none}
+  .pano-mnk .pano-manken{flex:1 1 calc(50% - 4px);gap:5px;padding:0 6px;font-size:13px}
+  .pano-mnk .pano-manken svg{width:15px;height:15px}
+  .pano-mnk .pano-manken .jt-1{margin-left:3px;font-size:11.5px}
+}
+@media (max-width:359px){.pano-mnk .pano-manken{flex-basis:100%}}   /* çok dar ekranda iki düğme alt alta, tam genişlik */
