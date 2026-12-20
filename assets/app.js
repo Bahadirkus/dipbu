@@ -4023,6 +4023,7 @@
       AI.kb = { baslik: plan.baslik, cins: AI.bil.cins, cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, ortam: plan.ortam, k: plan.k, ortamOk: 1, stil: plan.stil || "",
         dis: plan.dis ? 1 : 0, stilAcik: plan.stilAcik ? 1 : 0, st: plan.st || "", ist: String(text).slice(0, 200), slotlar: plan.parcalar.map(pc => ({ pc, kilit: false, u: "" })) };
       AI.m.push({ r: "a", t: yerelPlanCevap(plan), ozet: 1, tur: "kombin", oneriler: DEG_ONERI(plan.ortam) });   // ozet: metin panoda gösterilen parçalardan yazılır
+      AI.odak = true;   // ilk kurulumda da sayfa panoya kayar (v163; eskiden son mesaja kayıyor, pano 372 px aşağıda kalıyordu)
       track("ai_kombin", { parca: AI.kb.slotlar.length, yerel: 1 });
       return true;
     }
@@ -4064,7 +4065,7 @@
         AI.m.push({ r: "a", t: kisa + " " + degM, tur: "kombin", hata: 1, oneriler: DEG_ONERI(AI.kb.ortam) });
       } else if (plan && plan.parcalar.length) {
         AI.kb = { baslik: plan.baslik, cins: AI.bil.cins, cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, ortam: plan.ortam, k: plan.k, dis: plan.dis ? 1 : 0, stilAcik: plan.stilAcik ? 1 : 0, slotlar: plan.parcalar.map(pc => ({ pc, kilit: false, u: "" })) };
-        AI.m.push({ r: "a", t: kisa + " Kombini şimdilik kendi kurallarımızla kurdum; parçaları değiştirebilirsin.", tur: "kombin", hata: 1, oneriler: DEG_ONERI(plan.ortam) });
+        AI.m.push({ r: "a", t: kisa + " Kombini şimdilik kendi kurallarımızla kurdum; parçaları değiştirebilirsin.", tur: "kombin", hata: 1, oneriler: DEG_ONERI(plan.ortam) }); AI.odak = true;
         track("ai_kombin", { parca: AI.kb.slotlar.length, yerel: 1 });
       } else if (AI.kb && /\s(yap|olsun|degistir|ekle|cikar|kaldir|daha|yerine|koy)\s/.test(tn)) AI.m.push({ r: "a", t: "Bunu tam anlayamadım. Kombinde değişiklik için “ceketi siyah yap”, “çanta ekle” ya da “jean yerine kumaş pantolon” gibi yazabilirsin.", hata: 1 });   // kombin yerinde kalır
       else if (aramaAnlasildi(text, e)) AI.m.push({ r: "a", t: kisa + " Aramanı şimdilik kendi arama motorumuzla yaptım.", tur: "urun", arama: text, cins: e.ev ? "" : AI.bil.cins || "", butce: +AI.bil.butce || 0, hata: 1 });
@@ -4090,7 +4091,7 @@
         AI.kb = { baslik: j.baslik || "Kombinin", cins: AI.bil.cins || "", cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, kid, ortam, k, dis: degisiklik && eski ? eski.dis || 0 : disBaglam(text, k) ? 1 : 0,
           slotlar: parcalar.filter(p => PMAP[p.kategori]).map(pc => { const e = eski && eski.slotlar.find(s => ayni(s.pc, pc)); return e ? { pc: Object.assign({}, e.pc, { o: pc.o, m: pc.m, sade: pc.sade }), kilit: e.kilit, u: e.u } : { pc, kilit: false, u: "" }; }) };
         if (eski) eski.slotlar.filter(s => s.kilit && !AI.kb.slotlar.some(n => ayni(n.pc, s.pc))).forEach(s => AI.kb.slotlar.push({ pc: s.pc, kilit: true, u: s.u }));   // kilitli parça kalır
-        AI.m.push({ r: "a", t: (!icNot(j.cevap) && j.cevap) || "Kombini hazırladım.", oneriler: j.oneriler, tur: "kombin" }); if (degisiklik) AI.odak = true;
+        AI.m.push({ r: "a", t: (!icNot(j.cevap) && j.cevap) || "Kombini hazırladım.", oneriler: j.oneriler, tur: "kombin" }); AI.odak = true;   // yeni kombinde de panoya
         track("ai_kombin", { parca: AI.kb.slotlar.length });
       } else if (j.niyet === "kombin") {
         /* Kombin istendi ama kişi bilinmiyor: önce "Kimin için" sorulur. Cevaptan sonra kombin, modelin anladığı başlıkla
