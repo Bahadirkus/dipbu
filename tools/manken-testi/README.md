@@ -24,6 +24,27 @@ Bu oturumda Worker'a ve test hesabına erişim yoktu; görselleri Bahadır üret
 5. Yuvaya ürün seçimi v162'de sıkılaştı (tür, renk, nitelik doğrulanmadan aday seçilmez): kod tarafı, `assets/app.js` kombinBul.
 
 
+## v163: manken kimliği (20 Aralık)
+
+**Kök neden.** Ürün fotoğrafında modelin başı tam (saç, gözler) ve büyükse model sabit mankenin yüzünü ve saçını o modelinkiyle değiştiriyor. Bu, üst ya da dış giyim panoda tek başına olduğunda oluyor (#1 GAP kazak, #5 GAP gömlek, Fred Perry gömlek). #4'te (Hatemoğlu kazak) fotoğrafta baş zaten kesik; #3 ve #6'da üst giyim montla aynı panoda, yüz küçük.
+
+**Düzeltme (istem sürümü 8).** Tek ürünlü üst/dış/ceket panosunda dik fotoğrafın (boy ≥ 1,25 × en) üstten %20'si kırpılır. Ölçüm (12 mağaza, 40 üst giyim fotoğrafı): mankenli fotoğraflarda baş %0–5'te başlıyor, gözler %10–16'da; düz serilmiş fotoğraflarda giysi en erken %21,8'de başlıyor. Kare fotoğraflar (Puma, Sporthink) kırpılmaz. İstemde yeni satır: yüz, baş ve saç yalnızca görsel 0'dan. Girdi sayısı, pano (504×504) ve çıktı (768×1024) aynı; görsel başı maliyet aynı.
+
+**Kabul denemesi.** Aynı ürünlerle ikinci istek önbellekten gelir (ücretsiz, aynı görsel). İkinci bağımsız görsel için iki hesap kullan: test@dipbu.app aksesuarı da gönderir (#1'de atkı, #5'te kemer), başka hesap göndermez; anahtarlar farklı olduğu için ikisi de yeni üretilir. #1 ve #5'te iki görselde de yüz ve saç #3 ve #4'teki mankenle aynı olmalı; #2, #3, #4, #6'da gerileme olmamalı.
+
+| # | v163 panoları | Önce (v162, istem 7) | Sonra (v163, istem 8; üretilince açılır) |
+|---|---|---|---|
+| 1 | ust:triko | alt:pantolon | ayak:bot | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/c14a6dffb7a58e3ab8ea4ffccc713b51.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/1ad84752251b4d60bc572e1e1f6b0d44.jpg) | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/0cb51b931d6c6b5e188ce62dd0ea9344.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/2c84a04073fe931b0420501f79f4377c.jpg) |
+| 2 | tek:elbise | ayak:ayakkabi | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/651dacb755f0765b31b3d4ba0e778a5a.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/651dacb755f0765b31b3d4ba0e778a5a.jpg) | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/ebee258e6da3641ceb6cadd6f7aebb71.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/ebee258e6da3641ceb6cadd6f7aebb71.jpg) |
+| 3 | dis:mont+ust:triko | alt:pantolon | ayak:bot | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/525b3564cf2f44b8bedf96be68679775.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/3e9b058dae5422e2a16a6171a5da08b0.jpg) | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/c0d430297793fe2127e5f3e5a6e7600b.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/6b44ac9172587e13f73ae73267f4ec27.jpg) |
+| 4 | ust:triko | alt:pantolon | ayak:bot | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/feedde8625561b896accd3c24c5ab772.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/a66c9abb6cf433789e523f994d18dd8a.jpg) | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/a1632c8f3472b70893266720c080d778.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/f1454cdfd6fbab74314ed9a06a5ea95d.jpg) |
+| 5 | ust:gomlek | alt:pantolon | ayak:ayakkabi | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/9a369cbd43ace9103b29d343cb9f8136.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/833bf1f84233e5ab93fad2a7d3b19c00.jpg) | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/1e96a3bdf518ae5d597732357452b521.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/32116cad7e92c4b4aab597418e1215f6.jpg) |
+| 6 | dis:mont+ust:triko | alt:pantolon | ayak:bot | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/ebc839e921312add5dd92d6aaffc0b00.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/5cbaa36476a8502764ae9fbb5dafceee.jpg) | [aksesuarsız](https://dipbu-api.dipbu-app.workers.dev/manken/aa6b101c38c531adb59d8b8875c76edd.jpg) · [aksesuarlı](https://dipbu-api.dipbu-app.workers.dev/manken/8abdd3a745986a034de50edb6ca69137.jpg) |
+
+"Önce" bağlantılarından yalnızca v162'de üretilmiş olan açılır (deneme kodlu hesapla üretildiyse aksesuarlı olan).
+
+**Aksesuar değerlendirmesi (v163).** Aksesuarlar yalnızca test@dipbu.app hesabında çizilir (atkı, kemer, şapka, saat, kolye, küpe; bu sırayla en çok 2). Yayından sonra bu hesaptan bir kez çıkış yapıp yeniden giriş yap: hesap girişte işaretlenir. Deneme kodu artık aksesuar açmaz. Herkese açılacak türler `api/wrangler.toml` `MANKEN_AKSESUAR`'a yazılır.
+
 ## Nasıl üretilir (en çok 40 görsel)
 
 **Önce (v161, yayından önce): 6 görsel — yapıldı, sonuçlar yukarıda**
@@ -40,7 +61,7 @@ Bu oturumda Worker'a ve test hesabına erişim yoktu; görselleri Bahadır üret
 7. Deneme kodlu hesapta v162 aksesuarları da gönderir (atkı, kemer; en çok 2). Bu görseller B2 değerlendirmesi de olur. Giysi karşılaştırmasında yalnız giysi parçalarına bak.
 8. İsteğe bağlı: aksesuarsız "sonra" görseli için deneme kodu olmayan bir hesapla aynı 6 bağlantı → `162a-01` … `162a-06`. Bu görseller jeton harcar.
 
-Toplam 12–18 görsel; 40 sınırının altında.
+Toplam 12–18 görsel; 40 sınırının altında. (v162'ye kadar geçerli; v163'te aksesuar deneme kodu yerine test@dipbu.app hesabına bağlı, yukarıda.)
 
 ## Değerlendirme listesi (her görsel için)
 
