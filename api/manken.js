@@ -360,7 +360,8 @@ export async function gkMankenUret(env, kaynak) {
 }
 
 // Worker'dan çağrılır: POST /manken, GET /manken/<anahtar>.jpg, GET /manken/taban/<cins>/<tohum>.jpg
-/* Görsel tanısı (v164, yalnızca mağaza inceleme hesabı test@dipbu.app; başka herkese 404): mağaza görsel sunucularına Worker'dan
+/* NOT: v165 canlıda doğrulanınca bu uç (ve app.js gorselTani, data/gorsel-tani.json) kaldırılacak.
+   Görsel tanısı (v164, yalnızca mağaza inceleme hesabı test@dipbu.app; başka herkese 404): mağaza görsel sunucularına Worker'dan
    istek. tani: her örnek için tek istek (önbelleksiz) ve durum kodu; kabul: en çok 3 ürün, üretimdeki çekme adımıyla (yeniden
    denemeli, önbelleksiz). Model çağrısı yok, jeton düşmez. Yalnızca izinli görsel sunucuları (GORSEL_SUNUCU). */
 async function gorselTani(req, env, cevap, izinli) {
@@ -370,22 +371,27 @@ async function gorselTani(req, env, cevap, izinli) {
   const iyi = x => { try { const a = new URL(String(x && x.url || "")); return a.protocol === "https:" && GORSEL_SUNUCU.test(a.hostname); } catch (e) { return false; } };
   const colo = req.cf && req.cf.colo, out = [];
   if (g.mod === "tani") {
-    for (const x of (Array.isArray(g.ornek) ? g.ornek : []).filter(iyi).slice(0, 40)) {
-      const t0 = Date.now(), c = new AbortController(), zt = setTimeout(() => c.abort(), 8000), r0 = { mag: String(x.mag || "").slice(0, 24), host: new URL(x.url).hostname };
-      try { const r = await fetch(x.url, { headers: gorselBaslik(x.url, x.o), cache: "no-store", signal: c.signal }), ct = r.headers.get("content-type") || "";
+    /* v165: her örnek iki kez: olduğu gibi (mağazanın Cloudflare önbelleği yanıtlayabilir) ve önbelleği atlayan sorguyla (asıl
+       sunucu); her satırda önbellek durumu (cf-cache-status) ve 200 olmayanın tam adresi (istemci yazar) */
+    const bir = async (u, o, sorgu) => { const t0 = Date.now(), c = new AbortController(), zt = setTimeout(() => c.abort(), 8000);
+      try { const r = await fetch(u + (sorgu ? (u.includes("?") ? "&" : "?") + "dipbu_tani=" + Date.now() : ""), { headers: gorselBaslik(u, o), cache: "no-store", signal: c.signal }), ct = r.headers.get("content-type") || "";
         let n = 0; if (r.ok && /^image\//.test(ct)) n = (await r.arrayBuffer()).byteLength; else if (r.body) await r.body.cancel();
-        out.push(Object.assign(r0, { durum: r.status, tip: ct.slice(0, 24), kb: Math.round(n / 1024), ms: Date.now() - t0 }));
-      } catch (e) { out.push(Object.assign(r0, { durum: e && e.name === "AbortError" ? "zaman aşımı" : "bağlantı hatası", ms: Date.now() - t0 })); }
-      clearTimeout(zt);
+        return { durum: r.status, onbellek: r.headers.get("cf-cache-status") || "-", tip: ct.slice(0, 24), kb: Math.round(n / 1024), ms: Date.now() - t0 };
+      } catch (e) { return { durum: e && e.name === "AbortError" ? "zaman aşımı" : "bağlantı hatası", ms: Date.now() - t0 }; } finally { clearTimeout(zt); } };
+    for (const x of (Array.isArray(g.ornek) ? g.ornek : []).filter(iyi).slice(0, 40)) {
+      const a = await bir(x.url, x.o, false), b = await bir(x.url, x.o, true);
+      out.push(Object.assign({ mag: String(x.mag || "").slice(0, 24), host: new URL(x.url).hostname, url: x.url, asil: b }, a));
     }
   } else if (g.mod === "kabul") {
     for (const x of (Array.isArray(g.urunler) ? g.urunler : []).filter(iyi).slice(0, 3)) {
       const t0 = Date.now();
-      try { const r = await gorselCek(x.url, x.o, true); out.push({ ok: 1, kb: Math.round(r.veri.byteLength / 1024), once: r.durum, ms: Date.now() - t0 }); }
+      // v165: depolar atlanır ve mağazanın Cloudflare önbelleği de sorguyla atlanır (asıl sunucu ölçülür); sonuç hiçbir yere yazılmaz
+      const u = x.url + (x.url.includes("?") ? "&" : "?") + "dipbu_tani=" + Date.now();
+      try { const r = await gorselCek(u, x.o, true); out.push({ ok: 1, kb: Math.round(r.veri.byteLength / 1024), once: r.durum, ms: Date.now() - t0 }); }
       catch (e) { out.push({ ok: 0, hata: String(e && e.message || e).slice(0, 160), ms: Date.now() - t0 }); }
     }
   } else return cevap({ hata: "mod?" }, 400, izinli);
-  kayit({ tani: g.mod, colo, out: out.map(x => (x.mag || "") + ":" + (x.durum || (x.ok ? "ok" : x.hata))).join(" ").slice(0, 900) });
+  kayit({ tani: g.mod, colo, out: out.map(x => (x.mag || "") + ":" + (x.durum || (x.ok ? "ok" : x.hata)) + (x.asil ? "/" + x.asil.durum : "")).join(" ").slice(0, 900) });
   return cevap({ colo, out }, 200, izinli);
 }
 export async function mankenUcu(req, env, url, cevap, izinli, ctx) {

@@ -4750,9 +4750,12 @@
       const d = await (await fetch("data/gorsel-tani.json?v=" + Date.now())).json(), A = MANKEN_API + "/tani";
       const iste = async b => { const r = await fetch(A, { method: "POST", headers: apiBaslik(), body: JSON.stringify(b) }); if (r.status === 404) throw new Error("Bu sayfa yalnızca test hesabında çalışır."); return r.json(); };
       const t = await iste({ mod: "tani", ornek: d.ornek });
-      let h = '<p class="note">Cloudflare veri merkezi: ' + esc(t.colo || "?") + '</p><table class="tani"><tr><th>Mağaza</th><th>Sunucu</th><th>Durum</th><th>KB</th><th>ms</th></tr>' +
-        t.out.map(x => "<tr><td>" + esc(x.mag) + "</td><td>" + esc(x.host) + "</td><td>" + esc(String(x.durum)) + "</td><td>" + (x.kb || "") + "</td><td>" + x.ms + "</td></tr>").join("") + "</table>";
-      yaz(h + '<p class="note">Kabul kombini çekiliyor (20 deneme)…</p>');
+      // v165: önbellek durumu (HIT: mağazanın Cloudflare önbelleği, MISS: asıl sunucu), önbelleği atlayan ikinci istek ve 200 olmayanın tam adresi
+      const d0 = x => esc(String(x.durum)) + (x.onbellek && x.onbellek !== "-" ? " " + esc(x.onbellek) : "") + " · " + x.ms + " ms";
+      let h = '<p class="note">Cloudflare veri merkezi: ' + esc(t.colo || "?") + '. Durum yanında HIT: mağazanın Cloudflare önbelleğinden, MISS: mağazanın asıl sunucusundan.</p><table class="tani"><tr><th>Mağaza</th><th>Doğrudan</th><th>Önbelleksiz (asıl sunucu)</th><th>KB</th></tr>' +
+        t.out.map(x => "<tr><td>" + esc(x.mag) + "</td><td>" + d0(x) + "</td><td>" + (x.asil ? d0(x.asil) : "") + "</td><td>" + (x.kb || "") + "</td></tr>" +
+          (x.durum !== 200 || (x.asil && x.asil.durum !== 200) ? '<tr><td colspan="4">' + esc(x.url || "") + "</td></tr>" : "")).join("") + "</table>";
+      yaz(h + '<p class="note">Kabul kombini çekiliyor (20 deneme; depolar ve mağazanın önbelleği atlanır, asıl sunucu ölçülür)…</p>');
       const say = d.kabul.map(() => 0), satir = [];
       for (let i = 1; i <= 20; i++) {
         const k = await iste({ mod: "kabul", urunler: d.kabul });
