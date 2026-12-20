@@ -483,6 +483,74 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
         bak("alt türler: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
         t.w.close();
       } })();
+      /* Alt tür çipleri bütün kategorilerde (v166, tools/alt-tur.js): beklenen liste süzgeç dizininden (KATSUZ.t) okunur.
+         Her kategori sayfasında çip sayısı listeyle aynı (en çok 8 + Hepsi), her çip en az 20 ürün; listesi olmayan kategoride çip
+         satırı yok. Çantada çipe dokununca sayı tutuyor, her kartın adında tür kelime sınırıyla geçiyor, seçim adreste; cinsiyetle
+         birlikte paylaşılan adres aynı görünümü açıyor; ürünü kalmayan ya da bilinmeyen tür seçimi bırakılıyor. */
+      await (async () => { {
+        const Z = {}; new Function("window", fs.readFileSync(path.join(KAT, "suzgec.js"), "utf8"))(Z);
+        const T = (Z.KATSUZ && Z.KATSUZ.t) || {}, AT = require("./alt-tur.js");
+        const katlar = JSON.parse(JSON.stringify(Object.keys(AT.ALT)));
+        bak("alt türler: dizinde en az 15 kategoride tür listesi var", Object.keys(T).length >= 15, Object.keys(T).join(", "));
+        bak("alt türler: hiçbir kategoride 8'den çok tür yok", Object.values(T).every(l => l.length >= 2 && l.length <= 8), Object.keys(T).map(k => k + ":" + T[k].length).join(" "));
+        const bozuk = [];
+        await (async () => { for (const kat of katlar) {
+          const a = await ac("/urun/" + kat + "?k=all");
+          const cip = [...a.d.querySelectorAll(".falt a.ac")], say = cip.filter(x => x.querySelector(".n"));
+          const bek = T[kat] || [];
+          if (!bek.length) { if (a.d.querySelector(".falt")) bozuk.push(kat + ": tür listesi yok ama çip satırı var"); }
+          else {
+            if (say.length !== bek.length) bozuk.push(kat + ": " + say.length + " çip, beklenen " + bek.length);
+            if (!cip.length || !/Hepsi/.test(cip[0].textContent) || !cip[0].classList.contains("on")) bozuk.push(kat + ": ilk çip seçili Hepsi değil");
+            const az = say.filter(x => n(x.querySelector(".n")) < AT.ALT_EN_AZ); if (az.length) bozuk.push(kat + ": 20'den az çip " + az.map(x => x.textContent.trim()).join(", "));
+            const top = say.reduce((x, y) => x + n(y.querySelector(".n")), 0); if (top > a.adet()) bozuk.push(kat + ": çip toplamı " + top + " > " + a.adet());
+          }
+          if (a.hatalar.length) bozuk.push(kat + ": " + a.hatalar.join(" · "));
+          a.w.close();
+        } })();
+        bak("alt türler: her kategoride çipler dizinle aynı, Hepsi seçili, her çip ≥ 20 ürün, listesiz kategoride çip yok", !bozuk.length, bozuk.slice(0, 6).join(" · ") || katlar.length + " kategori");
+        // Çanta: Sırt çantası çipi (alt-tur.js deseniyle kart adları denetlenir)
+        const t = await ac("/urun/canta?k=all");
+        const sirt = [...t.d.querySelectorAll(".falt a.ac")].find(x => /Sırt çantası/.test(x.textContent));
+        bak("çanta: Sırt çantası çipi var", !!sirt);
+        await (async () => { if (sirt) {
+          const yazan = n(sirt.querySelector(".n")), href = sirt.getAttribute("href");
+          bak("çanta: çip bağlantısı seçimi adrese yazıyor", /[?&]t=sirt\b/.test(href || ""), href);
+          tik(t, sirt); await t.durul();
+          const re = AT.ALT.canta.l.find(e => e[0] === "sirt")[2];
+          const kart = [...t.d.querySelectorAll(".pcard .pn")].map(x => AT.duz(x.textContent));
+          bak("çanta Sırt çantası: liste sayısı çiptekiyle aynı", t.adet() === yazan, yazan + " / " + t.adet());
+          bak("çanta Sırt çantası: her kartın adında tür kelime sınırıyla geçiyor", kart.length === Math.min(60, yazan) && kart.every(x => re.test(x)), kart.length + " kart");
+          bak("çanta Sırt çantası: adres ?t=sirt, çip seçili", /[?&]t=sirt\b/.test(t.w.location.search) && !!t.d.querySelector('.falt a.ac.on[aria-current="true"]'), t.w.location.href);
+          // Cinsiyet sekmesi seçimi korur; o adres (paylaşılan bağlantı) açılınca aynı görünüm ve sayı
+          const erkekLink = [...t.d.querySelectorAll("a[href]")].map(x => x.getAttribute("href")).find(h => /[?&]k=erkek\b/.test(h) && /[?&]t=sirt\b/.test(h));
+          bak("çanta Sırt çantası: Erkek sekmesi seçimi koruyor", !!erkekLink, erkekLink || "yok");
+          const kodlar = Z.KATSUZ.t.canta.map(e => e[0]), ti = kodlar.indexOf("sirt") + 1;
+          const beklenenErkek = Object.values(Z.KATSUZ.m).reduce((s, o) => { let bas = 0; o.p.forEach(e => { if (e[0] === "canta") for (let i = bas; i < bas + e[2]; i++) { const r = o.r[i]; if (r[6] === ti && (!r[2] || String(r[2]).includes("e"))) s++; } bas += e[2]; }); return s; }, 0);
+          const p = await ac("/urun/canta?k=erkek&t=sirt");
+          const cipE = p.d.querySelector('.falt a.ac.on[aria-current="true"]');
+          bak("paylaşılan adres /urun/canta?k=erkek&t=sirt: çip seçili, sayı çiple aynı", !!cipE && /Sırt/.test(cipE.textContent) && n(cipE.querySelector(".n")) === p.adet() && p.adet() > 0, (cipE ? cipE.textContent.trim() : "çip yok") + " / " + p.adet() + " (dizinde erkek+sırt ≈ " + beklenenErkek + ")");
+          p.w.close();
+        } })();
+        t.w.close();
+        // Bilinmeyen tür ve ürünü kalmayan tür: seçim bırakılır, adres düzelir, Hepsi seçili
+        const u = await ac("/urun/canta?k=all&t=uydurma");
+        bak("bilinmeyen tür (?t=uydurma): seçim bırakıldı, Hepsi seçili, adreste t yok", !/[?&]t=/.test(u.w.location.search) && !!u.d.querySelector(".falt a.ac.on") && /Hepsi/.test(u.d.querySelector(".falt a.ac.on").textContent) && u.adet() > 0, u.w.location.href + " · " + u.adet());
+        u.w.close();
+        // Dizinden ürünü 0 olan bir (kategori, tür, cinsiyet) üçlüsü bulunur
+        let bos = null;
+        for (const kat of Object.keys(T).filter(k => !/^ev/.test(k))) { for (const [g, harf] of [["erkek", "e"], ["kadin", "k"], ["cocuk", "c"]]) {
+          const sy = T[kat].map(() => 0); let topK = 0;
+          Object.values(Z.KATSUZ.m).forEach(o => { let bas = 0; o.p.forEach(e => { if (e[0] === kat) for (let i = bas; i < bas + e[2]; i++) { const r = o.r[i]; if (!r[2] || String(r[2]).includes(harf)) { topK++; if (r[6]) sy[r[6] - 1]++; } } bas += e[2]; }); });
+          const j = sy.findIndex(v => v === 0); if (j >= 0 && topK > 0) { bos = [kat, T[kat][j][0], g]; break; } } if (bos) break; }
+        await (async () => { if (bos) {
+          const z = await ac("/urun/" + bos[0] + "?k=" + bos[2] + "&t=" + bos[1]);
+          const gizli = ![...z.d.querySelectorAll(".falt a.ac")].some(x => x.getAttribute("href").includes("t=" + bos[1]) && x.querySelector(".n") && n(x.querySelector(".n")) === 0);
+          bak("ürünü kalmayan tür (" + bos.join("/") + "): çip gizli, seçim bırakıldı, liste boş değil", gizli && !/[?&]t=/.test(z.w.location.search) && z.adet() > 0, z.w.location.href + " · " + z.adet());
+          bak("ürünü kalmayan tür: JS hatası yok", z.hatalar.length === 0, z.hatalar.join(" · "));
+          z.w.close();
+        } else bak("ürünü kalmayan tür örneği bulunamadı (atlandı)", true); })();
+      } })();
       // Beden: seçenek sayfasında bir beden seçilip uygulanınca liste, düğmede yazan sayıyı verir
       await (async () => { {
         const b = await ac("/urun/tisort");

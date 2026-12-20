@@ -1600,6 +1600,17 @@
       l = fApply(F);
       if (dipL && FCTX.yukleniyor) { l = dipL; FCTX.yukleniyor = false; dipBitti = true; }   // akışın sonu: katalog gelene kadar dip listesi kalır
     }
+    /* Alt tür (v166): seçili tür artık listede yoksa (günlük yeniden hesaplamada elendi) ya da diğer süzgeçlerle (cinsiyet, beden…)
+       hiç ürünü kalmadıysa çipi gizlenir ve seçim bırakılır: kategorinin o süzgeçlerdeki bütün ürünleri "Hepsi" ile görünür, adres de
+       buna göre düzeltilir (geri tuşu ve paylaşılan bağlantı aynı görünümü açar). Dizin inmeden karar verilmez. */
+    if (F.t && FCTX.dizin && Array.isArray(SUZ) && !FCTX.yukleniyor && (FCTX.cat || F.u.length === 1)) {
+      const Fk = FCTX.cat ? Object.assign({}, F, { u: [FCTX.cat] }) : F;
+      if (!altListe(Fk) || !altKod(Fk) || !l.length) {
+        F.t = ""; l = fApply(F);
+        const h = findsLink(F);
+        if (parse(routeNow()).params.t !== undefined) { try { history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h; } catch (e) {} }
+      }
+    }
     const E = F.q ? FCTX.qe || { Q: qParse(F.q), not: "" } : null, Q = E ? E.Q : qParse("");
     const sir = F.s || (E && E.Q.sort) || "";   // arama gevşetilip fiyat şartı kalktıysa en ucuzlar önce
     if (!sir) l = FCTX.dizin && !dipBitti ? onerilen(l, F) : recoSakli(l, F);
