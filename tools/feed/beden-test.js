@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+/* Beden kuralı testleri (20 Aralık 2026): robots.txt okuyucu, sayfa okuyucuları (__NEXT_DATA__, Akinon JSON, JSON-LD),
+   yer tutucu ve bedensiz ür türü tanıma, kuralın feed satırlarına uygulanması (38 saat sınırı, stokta olmayan beden),
+   ve feed hattının uçtan uca davranışı (sahte feed): gizleme kapalıyken hiçbir ürün eksilmez, açıkken yalnızca
+   doğrulanmış bedeni olmayanlar çıkar; sayfa bedenleri kataloga yazılır; aday listesi katalog klasörüne düşer.
+   Ağ isteği yapmaz. */
+"use strict";
+const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
+const robots = require("./robots.js"), sayfa = require("./sayfa-beden.js"), B = require("./beden.js");
+const T = [];
+const t = (ad, ok) => T.push([ad, !!ok]);
+const UA = "DipbuBot/1.0 (+https://dipbu.app)";
+
+// robots.txt
+{ const k = robots.coz("User-agent: *\nDisallow: /*?\nAllow: /urun/\nDisallow: /sepet\n\nUser-agent: Googlebot\nDisallow: /\n");
+  t("robots: '*' grubu seçilir (Googlebot grubu bize uygulanmaz)", k.grupAdi(UA) === "*" && k.izin(UA, "/x"));
+  t("robots: sorgulu adres yasak, en uzun kural kazanır (/urun/?x izinli)", !k.izin(UA, "/a?format=json") && k.izin(UA, "/urun/a?x=1") && !k.izin(UA, "/sepet/1"));
+  const k2 = robots.coz("User-agent: *\nDisallow: /\n\nUser-agent: DipbuBot\nAllow: /\nDisallow: /gizli$\nCrawl-delay: 3\n");
+  t("robots: bize özel grup '*'ın önüne geçer; $ adres sonunu tutar; Crawl-delay okunur", k2.grupAdi(UA) === "dipbubot" && k2.izin(UA, "/urun") && !k2.izin(UA, "/gizli") && k2.izin(UA, "/gizli/a") && k2.gecikme() === 3);
+  t("robots: boş dosya ve boş Disallow her şeye izin verir", robots.coz("").izin(UA, "/a") && robots.coz("User-agent: *\nDisallow:\n").izin(UA, "/a"));
+  const k3 = robots.coz("User-agent: *\n-*script*\nDisallow: *script*\nDisallow: /*ref=*\n");
+  t("robots: başta * olan desen (Hotiç '*script*')", !k3.izin(UA, "/a-script-b") && !k3.izin(UA, "/a?ref=1") && k3.izin(UA, "/kadin-bot-p-12")); }
+
+// __NEXT_DATA__ (Hotiç / Jeanslab / Columbia biçimi)
+{ const v = (id, ad, q, bk) => ({ variantId: id, specName: "size", specValueName: ad, quantity: q, barcode: bk, specs: [{ specName: "size", specValueName: ad }] });
+  const html = d => '<html><script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { product: d } } }) + "</script></html>";
+  const o = sayfa.nextOku(html({ productName: "Bot", color: { name: "Siyah" }, variants: [v(1, "36", 0, "111"), v(2, "37", 3, "222"), v(3, "38", 1, "333")] }));
+  t("next: bütün bedenler, stoktakiler (quantity > 0), barkodlar", o && JSON.stringify(o.sz) === '["36","37","38"]' && JSON.stringify(o.stok) === '["37","38"]' && o.barkod.includes("222"));
+  const o2 = sayfa.nextOku(html({ addToBasketDisabled: true, variants: [v(1, "36", 5, "1")] }));
+  t("next: sepete eklenemeyen üründe hiçbir beden stokta değil", o2 && o2.stok.length === 0 && o2.sz.length === 1);
+  t("next: ürün verisi yoksa null (kategori sayfasına yönlenme)", sayfa.nextOku('<script id="__NEXT_DATA__">{"props":{"pageProps":{"page":{}}}}</script>') === null && sayfa.nextOku("<html></html>") === null);
+  const o3 = sayfa.nextOku(html({ variants: [{ variantId: 9, quantity: 4, barcode: "9", specs: [{ specName: "color", specValueName: "Siyah" }] }] }));
+  t("next: beden niteliği olmayan ürün: beden yok", o3 && o3.sz.length === 0 && o3.stok.length === 0); }
+
+// Akinon ?format=json
+{ const j = { in_stock: true, variants: [{ attribute_key: "integration_size_id", options: [
+    { label: "00", is_selectable: true, product: { in_stock: true, stock: 2 } }, { label: "0", is_selectable: true, product: { in_stock: false, stock: 0 } }, { label: "2", is_selectable: false, product: { stock: 5 } }] }] };
+  const o = sayfa.akinonOku(JSON.stringify(j));
+  t("akinon: bütün bedenler ve yalnızca seçilebilir + stoktaki (00)", o && JSON.stringify(o.sz) === '["00","0","2"]' && JSON.stringify(o.stok) === '["00"]');
+  t("akinon: ürün stokta değilse hiçbir beden stokta değil", sayfa.akinonOku(JSON.stringify(Object.assign({}, j, { in_stock: false }))).stok.length === 0);
+  t("akinon: JSON değilse null", sayfa.akinonOku("<html>") === null); }
+
+// JSON-LD (ProductGroup)
+{ const h = '<script type="application/ld+json">{"@type":"ProductGroup","hasVariant":[{"@type":"Product","size":"S","offers":{"availability":"https://schema.org/InStock"}},{"@type":"Product","size":"M","offers":{"availability":"https://schema.org/OutOfStock"}}]}</script>';
+  const o = sayfa.htmlOku(h); t("json-ld: varyant bedenleri ve stoktaki", o.kaynak === "json-ld" && JSON.stringify(o.sz) === '["S","M"]' && JSON.stringify(o.stok) === '["S"]'); }
+
+// Yer tutucu ve bedensiz tür
+t("yer tutucu: STD, STANDART, ONESIZE, Tek Beden, OS, TU, boş; gerçek: 0, 00, 36, M", ["STD", "Standart", "ONESIZE", "Tek Beden", "OS", "TU", ""].every(B.yerTutucu) && !["0", "00", "36", "M", "36,5", "S/M"].some(B.yerTutucu));
+t("bedensiz tür: şapka, bere, saç bandı, havlu, şal pareo, ayakkabı çekeceği, pantolon zinciri, bilek ağırlığı, sprey",
+  ["Pilot Şapka Polar Detaylı Kulak Kapaklı", "Kız Bebek Peluş Kulak Kapaklı Bere İçi Polarlı", "Kadın Triko Saç Bandı", "Kapşonlu Panço Plaj Havlusu", "Kadın Çiçek Desenli Pamuklu Uzun Şal Pareo",
+   "Siyah Ayakkabı Çekeceği", "Hatemoğlu Pantolon Zinciri", "Wrist Weights Unisex Antrenman Bilek Ağırlığı", "Antifog Spray&Swim Buğu Giderici Spray", "Kadın Atkı Uzun Suni Kürk Dokulu"].every(B.bedensizTur));
+t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon, havlu kumaş şort, top baskılı tişört, bot, loafer",
+  !["Şal Yaka Ceket", "Atkı Detaylı Mont", "Kemerli Pantolon", "Eldivenli Mont", "Havlu Kumaş Şort", "Erkek Top Baskılı Tişört", "Kadın Siyah Tokalı Topuklu Bot", "Kadın Deri Taba Loafer", "Triko Kazak"].some(B.bedensizTur));
+
+// Kuralın uygulanması
+{ const simdi = 30000000, r = (u, n, p, sz, ek) => Object.assign({ u, n, p, sz, sza: sz, now: 500, old: 1000 }, ek || {});
+  const rows = [r("https://m.com/a-p-1", "Kadın Bot", "bot", ["STD"], { gt: "111" }), r("https://m.com/b-p-2", "Kadın Bot", "bot", ["STD"]), r("https://m.com/c-p-3", "Kadın Bot", "bot", ["STD"]),
+    r("https://m.com/d-p-4", "Kadın Bot", "bot", ["STD"]), r("https://m.com/e-p-5", "Kadın Bot", "bot", ["STD"]), r("https://m.com/f", "Kadın Tişört", "tisort", ["S", "M"]),
+    r("https://m.com/g", "Siyah Ayakkabı Çekeceği", "ayakkabi", ["STD"]), r("https://m.com/h", "Deri Çanta", "canta", ["STD"]), r("https://m.com/i#renk-bej", "Kadın Bot", "bot", ["STD"]),
+    r("https://m.com/j", "GAP Şort", "pantolon", ["00", "0"])];
+  const D = { u: { "https://m.com/a-p-1": [simdi - 60, ["37", "38"], ["36", "37", "38"]], "https://m.com/b-p-2": [simdi - B.SINIR_DK - 1, ["37"], ["37"]],
+    "https://m.com/c-p-3": [simdi - 10, [], ["36", "37"]], "https://m.com/d-p-4": [simdi - 10, ["Tek Beden"], ["Tek Beden"]] } };
+  const { sayac, aday } = B.uygula({ store: "m", sayfa: "next" }, rows, D, simdi), g = u => rows.find(x => x.u === u);
+  t("uygula: 38 saatten yeni okuma bedenleri doldurur (stoktakiler), okunma anı yazılır", JSON.stringify(g("https://m.com/a-p-1").sz) === '["37","38"]' && JSON.stringify(g("https://m.com/a-p-1").sza) === '["36","37","38"]' && g("https://m.com/a-p-1").bt === simdi - 60 && !g("https://m.com/a-p-1").gizli);
+  t("uygula: 38 saatten eski okuma kullanılmaz (bedensiz sayılır)", g("https://m.com/b-p-2").gizli === "okuma-eski" && JSON.stringify(g("https://m.com/b-p-2").sz) === '["STD"]');
+  t("uygula: sayfada stokta beden yoksa gizli", g("https://m.com/c-p-3").gizli === "sayfada-stok-yok");
+  t("uygula: sayfa yalnızca 'Tek Beden' veriyorsa gizli (yer tutucu)", g("https://m.com/d-p-4").gizli === "sayfada-tek-beden");
+  t("uygula: hiç okunmamış ürün gizli", g("https://m.com/e-p-5").gizli === "henuz-okunmadi");
+  t("uygula: feed'de gerçek bedeni olan, bedensiz tür (çekecek), bedensiz kategori (çanta), GAP 00/0 dokunulmaz", ["https://m.com/f", "https://m.com/g", "https://m.com/h", "https://m.com/j"].every(u => !g(u).gizli) && JSON.stringify(g("https://m.com/j").sz) === '["00","0"]');
+  t("uygula: #renk- adresi okunmaz, gizli", g("https://m.com/i#renk-bej").gizli === "renk-adresi" && !aday.some(a => a[0].includes("#")));
+  t("uygula: aday listesi (adres, indirimli, barkod) ve sayaçlar", aday.length === 5 && aday[0][0] === "https://m.com/a-p-1" && aday[0][1] === 1 && aday[0][2] === "111" && sayac.dolu === 1 && sayac.gizli === 5 && sayac.kat.bot.gizli === 5);
+  const rows2 = [r("https://n.com/x", "Kadın Bot", "bot", ["STD"])];
+  t("uygula: sayfa okuması olmayan mağazada (sayfaYok) neden yazılır, aday yok", B.uygula({ store: "n", sayfaYok: "robots" }, rows2, D, simdi).aday.length === 0 && rows2[0].gizli === "sayfa-okunamiyor"); }
+
+// Feed hattı uçtan uca (sahte feed)
+{ const ROOT = path.join(__dirname, "..", ".."), TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-beden-"));
+  for (const d of ["tools", "data", "assets"]) fs.cpSync(path.join(ROOT, d), path.join(TMP, d), { recursive: true, filter: s => !/[\\/]data[\\/]katalog([\\/]|$)/.test(s) });
+  fs.mkdirSync(path.join(TMP, "data", "katalog"), { recursive: true });
+  // Testte Fitmoda'yı sayfası okunabilen mağaza yap (sahte feed'inde beden alanı boş)
+  const sf = path.join(TMP, "tools", "feed", "stores.json"), S = JSON.parse(fs.readFileSync(sf, "utf8"));
+  S.forEach(c => { if (c.store === "fitmoda") { delete c.sayfaYok; c.sayfa = "next"; } }); fs.writeFileSync(sf, JSON.stringify(S));
+  const simdi = Math.floor(Date.now() / 60000), TISORT = "https://www.fitmoda.com/urun-141", SWEAT = "https://www.fitmoda.com/urun-144";
+  fs.writeFileSync(path.join(TMP, "b.json"), JSON.stringify({ v: 1, at: "2026-12-20T00:00:00Z", u: { [TISORT]: [simdi - 30, ["M", "L"], ["S", "M", "L"]], [SWEAT]: [simdi - 30, [], ["S"]] } }));
+  // Üretimde her feed güncellemesi boş bir katalog klasörüyle başlar (data/katalog depoda yok): testte de öyle
+  const calis = ek => { fs.rmSync(path.join(TMP, "data", "katalog"), { recursive: true, force: true }); fs.mkdirSync(path.join(TMP, "data", "katalog"), { recursive: true }); return calis0(ek); };
+  const calis0 = ek => execFileSync("node", ["-r", path.join(TMP, "tools", "feed", "sahte-feed.js"), path.join(TMP, "tools", "feed", "run.js")], { cwd: TMP, encoding: "utf8",
+    env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(TMP, "h.json"), DUSEN_FILE: path.join(TMP, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "", BEDEN_FILE: path.join(TMP, "b.json") }, ek) });
+  const kat = () => { const w = {}; fs.readdirSync(path.join(TMP, "data", "katalog")).filter(f => /^[a-z]+-[a-z]+(-\d+)?\.js$/.test(f)).forEach(f => new Function("window", fs.readFileSync(path.join(TMP, "data", "katalog", f), "utf8"))(w));
+    return Object.entries(w.KATALOG || {}).flatMap(([k, o]) => o.r.map(a => ({ s: k.split("|")[0], p: k.split("|")[1], u: o.ub + a[3], n: a[0], sz: a[6] }))); };
+  let k1 = [], k2 = [], k0 = [], aday = null, hata = "";
+  try {
+    fs.writeFileSync(path.join(TMP, "bos.json"), "{}");
+    calis({ BEDEN_FILE: path.join(TMP, "bos.json"), BEDEN_GIZLE: "0" }); k0 = kat();
+    calis({ BEDEN_GIZLE: "0" }); k1 = kat();
+    try { aday = JSON.parse(fs.readFileSync(path.join(TMP, "data", "katalog", "beden-aday.json"), "utf8")); } catch (e) {}
+    calis({ BEDEN_GIZLE: "1" }); k2 = kat();
+  } catch (e) { hata = String(e.stdout || "").slice(-500) + String(e.stderr || "").slice(-500); }
+  const bul = (K, u) => K.find(x => x.u === u);
+  t("hat: çökmedi" + (hata ? " — " + hata : ""), !hata && k1.length > 0);
+  t("hat (gizleme kapalı): ürün sayısı, beden okuması olmayan çalışmayla aynı (hiçbir şey eksilmedi)", k1.length === k0.length && k0.length > 0);
+  t("hat: sayfadan okunan bedenler kataloga yazıldı (stoktaki M, L)", bul(k1, TISORT) && JSON.stringify(bul(k1, TISORT).sz) === '["M","L"]');
+  t("hat: feed'den gelen bedenler eskisi gibi (Koton tişört S, M)", k1.some(x => x.s === "koton" && x.p === "tisort" && JSON.stringify(x.sz) === '["S","M"]'));
+  t("hat: aday listesi katalog klasöründe (Fitmoda ürünleri, adres + indirimli + barkod)", aday && Array.isArray((aday.s || {}).fitmoda) && aday.s.fitmoda.some(a => a[0] === TISORT));
+  t("hat (gizleme açık): bedeni doğrulanmış tişört görünür, sayfada stokta bedeni olmayan sweatshirt gizli", !!bul(k2, TISORT) && !bul(k2, SWEAT) && !!bul(k1, SWEAT));
+  t("hat (gizleme açık): bedenli kategoride yer tutuculu ürün (okunmamış Nike sweatshirt) gizli, bedensiz kategori ve ev ürünü dokunulmaz",
+    !k2.some(x => x.s === "fitmoda" && /Club Erkek Sweatshirt/.test(x.n)) && k1.some(x => x.s === "fitmoda" && /Club Erkek Sweatshirt/.test(x.n)) && k2.some(x => x.s === "tac") && k2.filter(x => x.s === "tac").length === k1.filter(x => x.s === "tac").length);
+  t("hat (gizleme açık): feed'de gerçek bedeni olan ürünler eksilmedi", k2.filter(x => x.s === "koton").length === k1.filter(x => x.s === "koton").length);
+  if (!process.env.TUT) fs.rmSync(TMP, { recursive: true, force: true }); else console.log(TMP); }
+
+let kalan = 0; T.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
+console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T.length + ")");
+process.exit(kalan ? 1 : 0);
