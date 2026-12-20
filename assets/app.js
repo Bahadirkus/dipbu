@@ -4625,7 +4625,8 @@
       s.u = t.u; s.s = t.s; top += t.eff; n++; mags.add(t.s); secilen.push({ s, x: l[j] }); s._x = l[j];
       if (s.yerineBekle) { s.yerineU = t.u; s.yerineBekle = 0; yeniSecim = true; }
       ust = ustYap();   // etiket seçilen ürüne göre (slotEtiket)
-      return '<div class="ks' + (s.kilit ? " kilit" : "") + '">' + ust + findCard(t) +
+      const fotoYok = s.fotoYok && s.fotoYok === t.img;   // Mankende gör: bu parçanın fotoğrafı mağazadan alınamadı (v163)
+      return '<div class="ks' + (s.kilit ? " kilit" : "") + (fotoYok ? " foto-yok" : "") + '">' + ust + (fotoYok ? '<p class="ks-uyari" role="status">Fotoğrafı mağazadan alınamadı</p>' : "") + findCard(t) +
         '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + l.length + " seçenekten " + (j + 1) + '.</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>';
     }).join("");
     const yerineN = kb.slotlar.filter(sl => sl.yerineU && sl.u === sl.yerineU).length;
@@ -4760,7 +4761,7 @@
           hakLimitOldu(j); MANKEN_DURUM = null;
           if (j.uyeOl && !UYE && uyelikAcik()) { uyeOlPencere(kb === AI.kb ? "ai" : null); return; }
           jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => mankenGoster(kb, urunler) }); return; }
-        if (!r.ok || !j.resim) throw new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene.");
+        if (!r.ok || !j.resim) throw Object.assign(new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene."), { img: j.img });   // img: fotoğrafı alınamayan parça
         if (j.hak) hakKaydet(j.hak);
       }
       if (Array.isArray(j.kullanilan)) M.kullan = urunler.filter(u => j.kullanilan.includes(u.img));
@@ -4774,6 +4775,9 @@
       if (kayitli) { kb.mnk = undefined; aiKaydet(); mnkDugme(); }   // saklanan görsel açılmadıysa düğme yine "Mankende gör" olur
       M.durum = "hata"; M.hata = e && e.name === "AbortError" ? "Yanıt gecikti. Yeniden dene." : String((e && e.message) || "Görsel oluşturulamadı.");
       if (/Failed to fetch|NetworkError|Load failed|network/i.test(M.hata)) M.hata = "Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.";
+      // Fotoğrafı mağazadan alınamayan parça panoda işaretlenir (v163); parça değişince işaret kalkar. Jeton sunucuda geri verildi.
+      const fu = e && e.img ? urunler.find(u => u.img === e.img) : null;
+      if (fu && kb.slotlar && kb.slotlar[fu.si]) { kb.slotlar[fu.si].fotoYok = fu.img; soft(); }
       track("manken_hata", { hata: M.hata.slice(0, 60) });
     }
     mankenCiz(M);

@@ -1277,6 +1277,8 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .pano-ic{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ks{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border-radius:16px;background:var(--paper)}
 .ks.kilit{box-shadow:inset 0 0 0 2px var(--ink)}
+.ks.foto-yok{box-shadow:inset 0 0 0 2px var(--red)}
+.ks-uyari{margin:0;font-size:12px;font-weight:600;line-height:1.3;color:var(--red)}
 .ks-ust{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:30px}
 .ks-ust b{font-size:12.5px;font-weight:700;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ks-ust span{display:flex;flex:none}

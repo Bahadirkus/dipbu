@@ -128,6 +128,10 @@ export function panolar(urunler) {
 
 const ad = u => AKS_AD[u.rol] || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
 const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
+// Fotoğrafı alınamayan parçanın adı (iyelik): "Gömleğin fotoğrafı mağazadan alınamadı"
+const IYELIK = { mont: "Montun", ceket: "Ceketin", takim: "Takımın", triko: "Kazağın", sweat: "Sweatshirtün", gomlek: "Gömleğin", tisort: "Tişörtün", bluz: "Bluzun",
+  elbise: "Elbisenin", tesettur: "Elbisenin", pantolon: "Pantolonun", spor: "Eşofmanın", ayakkabi: "Ayakkabının", bot: "Botun", canta: "Çantanın",
+  sapka: "Şapkanın", atki: "Atkının", kemer: "Kemerin", kolye: "Kolyenin", kupe: "Küpenin", saat: "Saatin", aksesuar: "Aksesuarın", taki: "Takının" };
 const KOSE = ["at the top left", "at the top right", "at the bottom left", "at the bottom right"];
 const AKS_GIY = { sapka: "The hat is worn on the head. ", atki: "The scarf is worn around the neck. ", kemer: "The belt is worn at the waist. ", kolye: "The necklace is worn around the neck. ",
   kupe: "The earrings are worn on both ears. ", saat: "The watch is worn on the left wrist. " };
@@ -180,21 +184,29 @@ async function gorselAl(url) {
   const H = { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
     accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8,*/*;q=0.5", "accept-language": "tr-TR,tr;q=0.9", referer: new URL(url).origin + "/" };
   const yollar = [...new Set([buyukKaynak(url), url])].concat("https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=1000&output=jpg");
+  /* v163: mağaza sunucusu ara sıra geri çeviriyor ya da geç cevap veriyor (Hatemoğlu tek mağaza kombini: aynı üç görsel 10 dk
+     sonra 3,4 sn'de geldi). Her deneme 5 sn ile sınırlı; üç yol da olmazsa kısa aralıkla iki tur daha denenir. Bu adım model
+     çağrısından önce: maliyet yok. Durum kaydı: tur başına yolların durumu ("t": zaman aşımı, "x": bağlantı hatası). */
   const durum = [];
-  for (const y of yollar) {
-    try {
-      const r = await fetch(y, { headers: y.startsWith("https://wsrv.nl/") ? { accept: H.accept } : H, cf: { cacheTtlByStatus: { "200-299": 86400, "400-599": 0 } } });
-      const ct = r.headers.get("content-type") || "", boy = +(r.headers.get("content-length") || 0);
-      if (r.ok && r.body && /^image\//.test(ct) && !(boy > EN_BUYUK_GIRDI)) return r;
-      durum.push(r.status + (/^image\//.test(ct) ? "" : ":" + ct.slice(0, 20)));
-      if (r.body) r.body.cancel();
-    } catch (e) { durum.push("x"); }
+  for (let tur = 0; tur < 3; tur++) {
+    if (tur) await new Promise(r => setTimeout(r, tur === 1 ? 400 : 1000));
+    for (const y of yollar) {
+      const ctrl = new AbortController(), zt = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const r = await fetch(y, { signal: ctrl.signal, headers: y.startsWith("https://wsrv.nl/") ? { accept: H.accept } : H, cf: { cacheTtlByStatus: { "200-299": 86400, "400-599": 0 } } });
+        const ct = r.headers.get("content-type") || "", boy = +(r.headers.get("content-length") || 0);
+        if (r.ok && r.body && /^image\//.test(ct) && !(boy > EN_BUYUK_GIRDI)) { const b = await bayt(r); clearTimeout(zt); return new Response(b, { headers: { "content-type": ct } }); }
+        durum.push(r.status + (/^image\//.test(ct) ? (boy > EN_BUYUK_GIRDI ? ":buyuk" : "") : ":" + ct.slice(0, 20)));
+        if (r.body) r.body.cancel();
+      } catch (e) { durum.push(e && e.name === "AbortError" ? "t" : "x"); }
+      clearTimeout(zt);
+    }
   }
   throw new Error("gorsel " + durum.join("/"));
 }
 // Bir, iki ya da dört ürünü 504x504 panoya yerleştirir: tek ürün tam pano, iki ürün yan yana (248x496), 3-4 ürün 2x2 (248x248)
 async function pano(env, l) {
-  const r = await Promise.all(l.map(u => gorselAl(u.img)));
+  const r = await Promise.all(l.map(u => gorselAl(u.img).catch(e => { e.urun = u; throw e; })));   // hata hangi ürünün (mesaj ve panoda işaret)
   const opt = { format: "image/jpeg", quality: 88 };
   if (r.length === 1) {
     const ham = await bayt(r[0]), kutu = { width: PANO, height: PANO, fit: "pad", background: "#ffffff" };
@@ -293,10 +305,10 @@ export class Manken extends DurableObject {
         return { ok: true, yeni: true, kullanilan: kul };
       } catch (e) {
         const m = String((e && e.message) || e);
-        kayit({ ok: false, cins: istek.cins, hata: m.slice(0, 200), urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
-        return { ok: false, durum: 503, ayrinti: m.slice(0, 160),
+        kayit({ ok: false, cins: istek.cins, hata: m.slice(0, 200), parca: e && e.urun ? e.urun.k + " " + e.urun.img.slice(0, 120) : undefined, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
+        return { ok: false, durum: 503, ayrinti: m.slice(0, 160), img: /^gorsel/.test(m) && e.urun ? e.urun.img : undefined,   // istemci o parçayı panoda işaretler
           hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
-            : /^gorsel/.test(m) ? "Bir ürünün fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene."
+            : /^gorsel/.test(m) ? (IYELIK[e.urun && e.urun.k] || "Bir ürünün") + " fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene."
             : /3030|flagged/i.test(m) ? "Bu kombin için görsel oluşturulamadı. Bir parçayı değiştirip yeniden dene."
             : "Görsel oluşturulamadı. Biraz sonra yeniden dene." };
       } finally { this.isliyor = null; }
@@ -382,6 +394,6 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (ctx && ctx.waitUntil) ctx.waitUntil(is.catch(() => {}));
   const { limit, s, kalan } = await is;
   if (limit) return cevap(limit, 429, izinli);
-  if (!s.ok) return cevap({ hata: s.hata, ayrinti: s.ayrinti }, s.durum || 503, izinli);
+  if (!s.ok) return cevap(Object.assign({ hata: s.hata, ayrinti: s.ayrinti }, s.img ? { img: s.img } : {}), s.durum || 503, izinli);
   return cevap(Object.assign({ resim: adres, yeni: !!s.yeni, kullanilan: s.kullanilan || null }, kalan ? { hak: kalan } : {}), 200, izinli);
 }
