@@ -59,10 +59,32 @@ function akinonOku(body) {
   const stok = urunStok ? v.options.filter(o => o.is_selectable !== false && inS(o)).map(o => temiz(o.label)).filter(Boolean) : [];
   return { sz, stok, urunStok, nitelik: v.attribute_key };
 }
+/* Next.js ürün sayfası (Hotiç, Jeanslab, Columbia): <script id="__NEXT_DATA__"> içindeki props.pageProps.product.
+   variants[]: her biri bir beden (specs[].specName "size", specValueName beden adı), quantity o bedenin stok adedi,
+   barcode o bedenin barkodu. Stokta = quantity > 0. Ürün sepete eklenemiyorsa (addToBasketDisabled) hiçbir beden stokta sayılmaz.
+   Döner: { sz: bütün bedenler, stok: stoktaki bedenler, barkod: [...], renk } ya da ürün verisi yoksa null. */
+function nextOku(html) {
+  const m = String(html).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); if (!m) return null;
+  let d; try { d = JSON.parse(m[1]); } catch (e) { return null; }
+  const p = d && d.props && d.props.pageProps && d.props.pageProps.product;
+  if (!p || !Array.isArray(p.variants)) return null;
+  const BED = /^(size|beden|numara|ebat)$/i, sz = [], stok = [], barkod = [];
+  for (const v of p.variants) {
+    const sp = [].concat(v.specs || []).find(s => BED.test(String(s.specName || ""))) || (BED.test(String(v.specName || "")) ? v : null);
+    if (v.barcode) barkod.push(String(v.barcode));
+    if (!sp) continue;
+    const ad = temiz(sp.specValueName); if (!ad) continue;
+    if (!sz.includes(ad)) sz.push(ad);
+    if (!p.addToBasketDisabled && typeof v.quantity === "number" && v.quantity > 0 && !stok.includes(ad)) stok.push(ad);
+  }
+  return { sz, stok, barkod, renk: temiz(p.color && (p.color.name || p.color.value || p.color)), ad: temiz(p.productName) };
+}
 function htmlOku(html) {
   const ld = ldBeden(jsonLd(html));
   const r = { ld: { ozet: ld.ozet, bedenli: ld.bedenli }, gomulu: gomulu(html), kaynak: "", sz: [], stok: [] };
-  if (ld.bedenli) { r.kaynak = "json-ld"; r.sz = ld.sz; r.stok = ld.stok; }
+  const nx = nextOku(html);
+  if (nx && nx.sz.length) { r.kaynak = "__NEXT_DATA__"; r.sz = nx.sz; r.stok = nx.stok; r.barkod = nx.barkod; }
+  else if (ld.bedenli) { r.kaynak = "json-ld"; r.sz = ld.sz; r.stok = ld.stok; }
   return r;
 }
 // Ölçüm raporu için anahtar sözcüklerin çevresinden kısa kesitler
@@ -73,4 +95,4 @@ function kesit(html) {
   }
   return out.join(" ‖ ");
 }
-module.exports = { htmlOku, akinonOku, jsonLd, ldBeden, kesit, stoktaMi };
+module.exports = { htmlOku, akinonOku, nextOku, jsonLd, ldBeden, kesit, stoktaMi };

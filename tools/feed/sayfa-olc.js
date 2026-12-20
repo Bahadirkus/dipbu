@@ -36,7 +36,7 @@ async function magaza(s, list, out) {
     sat.st = h.st; sat.ms = h.ms; sat.yon = h.url && h.url !== x.u ? h.url : ""; sat.kb = Math.round(h.body.length / 1024);
     const a = sayfa.htmlOku(h.body);
     sat.ld = a.ld; sat.gomulu = a.gomulu; sat.html = a.kaynak ? { kaynak: a.kaynak, sz: a.sz, stok: a.stok } : null;
-    if (izinJ) {
+    if (izinJ && !process.env.SADECE_SAYFA) {
       const j = await getir(x.u + (x.u.includes("?") ? "&" : "?") + "format=json", true); await sleep(ARA);
       sat.jst = j.st; sat.jms = j.ms;
       const b = sayfa.akinonOku(j.body);

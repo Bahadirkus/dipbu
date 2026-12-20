@@ -40,4 +40,5 @@ jobs:
           BEDEN: "1"
           ORNEK: ${{ inputs.ornek }}
           MARKA_TUM: ${{ inputs.marka_tum }}
-        run: node tools/feed/sayfa-yokla.js
+        env: { SADECE_SAYFA: "1" }
+        run: node tools/feed/sayfa-olc.js tools/feed/sayfa-olc-urunler-2.json
