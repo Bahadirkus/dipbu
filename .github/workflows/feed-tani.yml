@@ -40,4 +40,4 @@ jobs:
           BEDEN: "1"
           ORNEK: ${{ inputs.ornek }}
           MARKA_TUM: ${{ inputs.marka_tum }}
-        run: node tools/feed/alanlar.js ${{ inputs.magazalar }}
+        run: node tools/feed/beden-tani.js ${{ inputs.magazalar }}
