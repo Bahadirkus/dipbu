@@ -85,7 +85,8 @@ export class Defter extends DurableObject {
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
     // Sonradan eklenen alanlar (tablo varsa sütun eklenir; varsa hata yutulur)
     for (const a of ["ALTER TABLE kod ADD COLUMN tur TEXT NOT NULL DEFAULT 'davet'", "ALTER TABLE kod ADD COLUMN jeton INTEGER NOT NULL DEFAULT 0",
-      "ALTER TABLE kod ADD COLUMN kullanan TEXT", "ALTER TABLE kod ADD COLUMN kullanim_at INTEGER", "ALTER TABLE hesap ADD COLUMN sinirsiz INTEGER NOT NULL DEFAULT 0"]) { try { q(a); } catch (e) {} }
+      "ALTER TABLE kod ADD COLUMN kullanan TEXT", "ALTER TABLE kod ADD COLUMN kullanim_at INTEGER", "ALTER TABLE hesap ADD COLUMN sinirsiz INTEGER NOT NULL DEFAULT 0",
+      "ALTER TABLE hesap ADD COLUMN inceleme_hesap INTEGER NOT NULL DEFAULT 0"]) { try { q(a); } catch (e) {} }
     /* Bir kez: 19 Aralık 10:00-sonrası (kupon hediyesinin geçici olarak 0 olduğu saatler) influencer kuponu girip jeton alamayan
        hesaplara 20 jeton (davet hediyesi). Bayrak ayar tablosunda; ikinci kez çalışmaz. */
     try {
@@ -240,7 +241,13 @@ export class Defter extends DurableObject {
   }
   /* Mağaza inceleme hesabının (INCELEME_EPOSTA) girişi: Plus yalnızca süresi bittiyse ya da INCELEME_ESIK_GUN'den az
      kaldıysa "şimdi + 30 gün"e çekilir, yoksa dokunulmaz (eşik inceleme() içinde; kodla girişte de aynı kural). */
-  incelemeGiris(kim) { return this.inceleme(kim, true); }
+  incelemeGiris(kim) {
+    const r = this.inceleme(kim, true);
+    // Hesap işaretlenir (v163): Mankende gör'de aksesuar değerlendirmesi yalnızca bu hesapta açık (manken.js aksIzin)
+    try { const k = this._coz(kim); this._hesap(k, Date.now()); this._q("UPDATE hesap SET inceleme_hesap = 1 WHERE kim = ?", k); } catch (e) {}
+    return r;
+  }
+  incelemeMi(kim) { const h = this._bir("SELECT inceleme_hesap FROM hesap WHERE kim = ?", this._coz(kim)); return !!(h && h.inceleme_hesap); }
   /* Hesap silinince: kimlik yerine özeti kalır (satın almalar, kalan jeton ve davet hakkı aynı Apple/Google hesabıyla
      yeniden girişte geri gelir; silip yeniden açarak davet hediyesi çoğaltılamaz). Cihaz bağı ve günlük izler silinir. */
   async hesapSil(uye) {
@@ -380,6 +387,8 @@ export async function hakAl(req, env, tur, govde) {
 }
 export async function hakTamam(env, hak) { if (!hak || !hak.izin) return null; try { return await defter(env).tamam(hak); } catch (e) { return hakHata(e); } }
 export async function hakGeri(env, hak) { if (!hak || !hak.izin) return; try { await defter(env).geriVer(hak); } catch (e) { hakHata(e); } }
+// İstek mağaza inceleme hesabından mı (INCELEME_EPOSTA ile giriş yapmış üye): Mankende gör aksesuar değerlendirmesi
+export async function incelemeHesabi(req, env, govde) { const D = defter(env); if (!D) return false; try { const K = await kimlikBul(req, env, govde); return !!K.uye && !!(await D.incelemeMi(K.kim)); } catch (e) { return false; } }
 export async function hakOlay(req, env, ad, govde) { const D = defter(env); if (!D) return; try { const K = await kimlikBul(req, env, govde); await D.olay(K.kim, ad); } catch (e) { hakHata(e); } }
 
 /* ---------- Mağaza doğrulaması ---------- */

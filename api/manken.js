@@ -24,7 +24,7 @@
      GET  /manken/<anahtar>.jpg                                                → görsel (30 gün önbellek)
      GET  /manken/taban/<cins>/<tohum>.jpg                                     → manken adayları (tohum 1-8; bir kez üretilir) */
 import { DurableObject } from "cloudflare:workers";
-import { hakAl, hakTamam, hakGeri, hakOlay } from "./hak.js";
+import { hakAl, hakTamam, hakGeri, hakOlay, incelemeHesabi } from "./hak.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "8";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz)
@@ -43,9 +43,11 @@ const AKS_AD = { sapka: "hat", atki: "scarf", kemer: "belt", kolye: "necklace", 
 const AKS_SIRA = ["sapka", "atki", "kemer", "kolye", "kupe", "saat"];
 const ROLLER = new Set(["ust", "alt", "tek", "takim", "ceket", "dis", "ayak", "canta"].concat(AKS_SIRA));
 const aksMi = rol => !!AKS_AD[rol];
-// Bu istekte mankene girebilecek aksesuar türleri: wrangler.toml MANKEN_AKSESUAR (öncelik sırasıyla) ya da ekip test cihazında hepsi
-export const aksIzin = (env, g) => g && g.deneme === 1 ? AKS_SIRA.slice()
-  : String((env && env.MANKEN_AKSESUAR) || "").split(",").map(x => x.trim()).filter(x => AKS_AD[x]);
+/* Bu istekte mankene girebilecek aksesuar türleri (öncelik sırasıyla): herkes için MANKEN_AKSESUAR; mağaza inceleme hesabı
+   (INCELEME_EPOSTA, test@dipbu.app) için MANKEN_AKSESUAR_INCELEME (v163: aksesuar değerlendirmesi). Hesap sunucuda bilinir
+   (girişte işaretlenir); istemcinin gönderdiği bir bayrağa bakılmaz. */
+const aksListe = v => String(v || "").split(",").map(x => x.trim()).filter(x => AKS_AD[x]);
+export const aksIzin = (env, inceleme) => aksListe(inceleme ? env && env.MANKEN_AKSESUAR_INCELEME : env && env.MANKEN_AKSESUAR);
 // Pano tabanı: 504x504 beyaz (iki ürün yan yana bunun üstüne çizilir)
 const BEYAZ = "iVBORw0KGgoAAAANSUhEUgAAAfgAAAH4CAIAAAApSmgoAAAFdklEQVR42u3UQREAAAjDMMC/5+Fjl0joo5tkAOh1EgAYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxi9BABGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QNg9ABGD0CDB5jaBu1QT7YyAAAAAElFTkSuQmCC";
 
@@ -97,7 +99,7 @@ export function mankenIstek(g, aks, aksEnCok) {
   }
   // Giysi, ayakkabı ve çanta en çok 6; aksesuar ayrıca (tür başına bir, izinli sırayla, en çok aksSinir)
   const giysi = urunler.filter(u => !aksMi(u.rol)).slice(0, EN_COK_URUN);
-  const aksL = [...izin].sort((a, b) => AKS_SIRA.indexOf(a) - AKS_SIRA.indexOf(b)).map(r => urunler.find(u => u.rol === r)).filter(Boolean).slice(0, aksSinir);
+  const aksL = [...izin].map(r => urunler.find(u => u.rol === r)).filter(Boolean).slice(0, aksSinir);   // izin listesinin sırasıyla (wrangler.toml)
   if (!giysi.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) || giysi.length < 2) return "Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli.";
   return { cins: g.cins, urunler: giysi.concat(aksL) };
 }
@@ -317,7 +319,7 @@ export async function gkMankenUret(env, kaynak) {
   for (const gun of [bugun, yarin]) for (const cins of ["kadin", "erkek"]) {
     const G = V && V.gunler && V.gunler[gun] && V.gunler[gun][cins];
     if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) continue;
-    const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, null), env.MANKEN_AKS_EN_COK);
+    const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
     const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
@@ -348,7 +350,8 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (url.pathname !== "/manken" || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
   if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
   let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
-  const ist = mankenIstek(g, aksIzin(env, g), env.MANKEN_AKS_EN_COK);
+  const aksVar = !!(env.MANKEN_AKSESUAR_INCELEME && g && Array.isArray(g.urunler) && g.urunler.some(u => u && AKS_AD[u.rol]));
+  const ist = mankenIstek(g, aksIzin(env, aksVar && await incelemeHesabi(req, env, g)), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") { kayit({ ok: false, red: ist, n: Array.isArray(g && g.urunler) ? g.urunler.length : 0 }); return cevap({ hata: ist }, 400, izinli); }
   const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
   const adres = url.origin + "/manken/" + anahtar + ".jpg";
