@@ -4609,7 +4609,8 @@
     kb.slotlar.forEach((sl, si) => {
       const r = rolBul(sl.pc), sira = MANKEN_ROL.indexOf(r); if (sira < 0 || l.some(u => u.rol === r)) return;
       const ad = slotListe(sl, kb, src), x = ad[Math.min(sl.sec || 0, Math.max(0, ad.length - 1))], t = x && katCoz(x);
-      if (t && t.img && /^https:\/\//.test(t.img)) l.push({ sira, rol: r, img: t.img, ad: t.n, b: t.b, k: sl.pc.kategori, si });   // si: panodaki parçanın sırası (gösterilmeyen notu)
+      // Aynı ürün iki parçada seçildiyse (ya da aynı fotoğraf) mankene bir kez gider; ikincisi "gösterilmeyen" notunda
+      if (t && t.img && /^https:\/\//.test(t.img) && !l.some(u => u.img === t.img || (t.u && u.u === t.u))) l.push({ sira, rol: r, img: t.img, u: t.u, ad: t.n, b: t.b, k: sl.pc.kategori, si });   // si: panodaki parçanın sırası (gösterilmeyen notu)
     });
     l.sort((a, b) => a.sira - b.sira);
     return l.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) ? l.slice(0, 6) : [];
@@ -4743,7 +4744,7 @@
   const gkBul = cins => { const V = gkVeri(), g = V && V.gunler && V.gunler[gkGun()]; return g && g[cins] && g[cins].parcalar && g[cins].parcalar.length >= 2 ? g[cins] : null; };
   // Mankene gidecek parçalar (AI panosundaki mankenUrunleri ile aynı kural: aynı ürünler, aynı görsel)
   const gkMankenUrunleri = G => { const l = [];
-    G.parcalar.forEach(p => { const r = rolBul(p.pc), sira = MANKEN_ROL.indexOf(r); if (sira < 0 || l.some(u => u.rol === r) || !/^https:\/\//.test(p.img || "")) return; l.push({ sira, rol: r, img: p.img, ad: p.n, b: p.b, k: p.pc.kategori }); });
+    G.parcalar.forEach(p => { const r = rolBul(p.pc), sira = MANKEN_ROL.indexOf(r); if (sira < 0 || l.some(u => u.rol === r || u.img === p.img || (p.u && u.u === p.u)) || !/^https:\/\//.test(p.img || "")) return; l.push({ sira, rol: r, img: p.img, u: p.u, ad: p.n, b: p.b, k: p.pc.kategori }); });
     l.sort((a, b) => a.sira - b.sira); return l.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) ? l.slice(0, 6) : []; };
   // Görsel: bu cihazda gösterildiyse ya da başkası ürettiyse (varsa sorgusu üretim yapmaz, ücretsiz)
   const GK_MNK = {};

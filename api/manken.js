@@ -23,7 +23,7 @@ import { DurableObject } from "cloudflare:workers";
 import { hakAl, hakTamam, hakGeri, hakOlay } from "./hak.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "6";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez
+const ISTEM_SURUM = "7";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (7: her parça bir kez, tek çanta)
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6;
@@ -52,15 +52,17 @@ export const mankenAnahtar = async (cins, imgs) => {
 
 /* İsteği denetler: { cins, urunler } ya da hata metni. Fotoğrafı kullanılamayan ürün (katalog dışı sunucu) isteği bozmaz,
    yalnızca o ürün çıkar. Mankende giyim olmalı: üst, alt, tek parça ya da takımdan biri. */
+// Aynı fotoğrafın başka boyutu (mncdn mnresize, Shopify width, Puma /w/…/h/…) aynı ürün sayılır: iki kez gönderilse de bir parça
+const gorselKimlik = a => { const b = new URL(a.toString()); b.pathname = b.pathname.replace(/^\/mnresize\/\d+\/(\d+|-)\//, "/").replace(/\/w\/\d+\/h\/\d+\//, "/"); b.searchParams.delete("width"); b.searchParams.delete("height"); return b.hostname + b.pathname + b.search; };
 export function mankenIstek(g) {
   if (!g || (g.cins !== "kadin" && g.cins !== "erkek")) return "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.";
   const urunler = [], gorulen = new Set();
   for (const u of (Array.isArray(g.urunler) ? g.urunler.slice(0, 10) : [])) {
     let a; try { a = new URL(String(u && u.img || "")); } catch (e) { continue; }
-    if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(a.toString())) continue;
+    if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol) continue;
-    gorulen.add(a.toString());
+    gorulen.add(gorselKimlik(a));
     urunler.push({ img: a.toString(), ad: String(u.ad || "").replace(/[^\p{L}\p{N} .,'&%-]/gu, " ").replace(/\s+/g, " ").slice(0, 60).trim(), k, rol });
   }
   const l = urunler.slice(0, EN_COK_URUN);
@@ -94,13 +96,14 @@ export function istem(cins, P) {
     "relaxed standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
     "Remove all of the person's original clothing and dress the person only in these products: " + satir + ". " +
     "Copy every product faithfully from its reference image: same colour, pattern, print, logo, fabric texture, length, fit and cut. Ignore any person, mannequin or background in the product images. " +
+    "Every listed product appears exactly once in the photo and nothing is duplicated; if a reference image shows the same product from several angles or more than once, it is still one single product. " +
     (var_("dis") && (var_("ceket") || var_("takim")) ? "The coat is the outermost layer, worn open over the jacket so both are visible. " : var_("dis") || var_("ceket") ? "The jacket or coat is worn over the top. " : "") +
     (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
-    (var_("canta") ? "The bag is carried naturally in one hand or on the shoulder. " : "") +
+    (var_("canta") ? "There is exactly one bag, carried in one place only: either held in one hand or worn on one shoulder, never both, and no second bag appears anywhere. " : "") +
     (var_("ayak") ? "" : "Keep the person's plain white sneakers. ") +
     (var_("alt") || var_("tek") || var_("takim") ? "" : "Keep the person's plain grey trousers. ") +
-    "The person is fully and modestly clothed. Do not add anything that is not in the product images: no sunglasses, glasses, hat, jewellery, necklace, watch, belt, scarf, tie, " +
-    "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
+    "The person is fully and modestly clothed. Do not add any garment or accessory that is not in this list: no sunglasses, glasses, hat, jewellery, necklace, watch, belt, scarf, tie, " +
+    (var_("canta") ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
 }
 const TABAN_ISTEM = {
   kadin: "Full-body studio photograph of one adult woman in her late twenties, a professional fashion catalog model with fair skin and light honey blonde hair tied back in a low bun, natural light makeup. " +
