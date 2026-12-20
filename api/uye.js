@@ -92,6 +92,8 @@ export class Uye extends DurableObject {
     await this.ctx.storage.put("profil", profil);
     return { ad: profil.ad, eposta: profil.eposta, saglayici: profil.saglayici, t: profil.t, yeni: !eski, olusturma: profil.olusturma };
   }
+  // Yönetim (üye listesi): yalnızca profil bilgisi; eşitlenen veri verilmez
+  async profilOku() { const p = await this.ctx.storage.get("profil"); return p ? { eposta: p.eposta || "", ad: p.ad || "", saglayici: p.saglayici || "" } : null; }
   async oku(t) {
     const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return null;
     return { veri: (await this.ctx.storage.get("veri")) || {}, surum: (await this.ctx.storage.get("surum")) || 0, uye: { ad: profil.ad, eposta: profil.eposta, saglayici: profil.saglayici } };

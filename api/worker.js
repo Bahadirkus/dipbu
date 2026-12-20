@@ -192,6 +192,7 @@ const UYE_KANCA = {
     const D = defter(env); if (!D) return null;
     const c = String(req.headers.get("x-dipbu-cihaz") || ""), cihaz = /^[A-Za-z0-9_-]{16,64}$/.test(c) ? "c:" + c : "";
     const r = await D.kayit("u:" + k, cihaz, String((g && g.davet) || "").slice(0, 30), !!u.yeni, u.olusturma || 0);
+    try { await D.bilgiYaz("u:" + k, u.eposta, u.ad, u.saglayici); } catch (e) {}   // yönetimdeki üye listesi için
     // Mağaza inceleme hesabı (INCELEME_EPOSTA, ör. test@dipbu.app): Dipbu Plus; süresi bittiyse ya da 3 günden az kaldıysa 30 güne çekilir
     // (her girişte uzatılınca aylık 100 jeton da baştan başlıyordu: hak.js incelemeGiris)
     const ie = String(env.INCELEME_EPOSTA || "").trim().toLowerCase();

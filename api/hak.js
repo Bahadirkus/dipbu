@@ -23,7 +23,7 @@
                                                                  için hesap zorunlu tutulmaz)
      POST /hak/geriyukle { islemler: [{ platform, urun, islem, belirtec }] }   → satın alımları geri yükle
      POST /hak/bildirim/apple, /hak/bildirim/google            → mağaza bildirimleri (yenileme, iade)
-     GET  /hak/yonetim/ozet, POST /hak/yonetim/kod, POST /hak/yonetim/ayar   (x-dipbu-yonetim: yönetim parolası) */
+     GET  /hak/yonetim/ozet, GET /hak/yonetim/uyeler, POST /hak/yonetim/kod, POST /hak/yonetim/ayar   (x-dipbu-yonetim: yönetim parolası) */
 import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 
@@ -86,7 +86,8 @@ export class Defter extends DurableObject {
     // Sonradan eklenen alanlar (tablo varsa sütun eklenir; varsa hata yutulur)
     for (const a of ["ALTER TABLE kod ADD COLUMN tur TEXT NOT NULL DEFAULT 'davet'", "ALTER TABLE kod ADD COLUMN jeton INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE kod ADD COLUMN kullanan TEXT", "ALTER TABLE kod ADD COLUMN kullanim_at INTEGER", "ALTER TABLE hesap ADD COLUMN sinirsiz INTEGER NOT NULL DEFAULT 0",
-      "ALTER TABLE hesap ADD COLUMN inceleme_hesap INTEGER NOT NULL DEFAULT 0"]) { try { q(a); } catch (e) {} }
+      "ALTER TABLE hesap ADD COLUMN inceleme_hesap INTEGER NOT NULL DEFAULT 0",
+      "ALTER TABLE hesap ADD COLUMN eposta TEXT", "ALTER TABLE hesap ADD COLUMN ad TEXT", "ALTER TABLE hesap ADD COLUMN saglayici TEXT"]) { try { q(a); } catch (e) {} }
     /* Bir kez: 19 Aralık 10:00-sonrası (kupon hediyesinin geçici olarak 0 olduğu saatler) influencer kuponu girip jeton alamayan
        hesaplara 20 jeton (davet hediyesi). Bayrak ayar tablosunda; ikinci kez çalışmaz. */
     try {
@@ -253,9 +254,21 @@ export class Defter extends DurableObject {
   async hesapSil(uye) {
     const iz = "x:" + (await sha256(uye)).slice(0, 40);
     this._q("DELETE FROM hesap WHERE kim = ?", iz);
+    this._q("UPDATE hesap SET eposta = NULL, ad = NULL, saglayici = NULL WHERE kim = ?", uye);   // silinen hesabın e-postası tutulmaz
     for (const tb of ["hesap", "satin", "kullanim"]) this._q("UPDATE " + tb + " SET kim = ? WHERE kim = ?", iz, uye);
     this._q("DELETE FROM cihaz WHERE kim = ?", uye); this._q("DELETE FROM aktif WHERE kim = ?", uye); this._q("UPDATE olay SET kim = NULL WHERE kim = ?", uye);
     return true;
+  }
+
+  // --- Yönetim: üye listesi (e-posta, ad ve giriş yolu Uye nesnesinden kopyalanır: girişte, eksikse yönetim listesi açılınca) ---
+  bilgiYaz(kim, eposta, ad, saglayici) {
+    this._q("UPDATE hesap SET eposta = ?, ad = ?, saglayici = ? WHERE kim = ?", String(eposta || "").slice(0, 120), String(ad || "").slice(0, 60), String(saglayici || "").slice(0, 10), kim);
+    return true;
+  }
+  uyeListe() {
+    const t = Date.now();
+    return this._q("SELECT kim, eposta, ad, saglayici, olusturma, son, kod, plus_bitis, jeton, hediye, sinirsiz, inceleme_hesap FROM hesap WHERE uye = 1 AND kim LIKE 'u:%' ORDER BY olusturma DESC")
+      .map(r => Object.assign(r, { plus: r.plus_bitis > t }));
   }
 
   // --- Satın alma (mağazada doğrulandıktan sonra; aynı işlem iki kez sayılmaz) ---
@@ -475,6 +488,18 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       const p = req.headers.get("x-dipbu-yonetim") || "";
       if (!env.YONETIM_OZETI || !p || (await sha256(p)) !== env.YONETIM_OZETI) return cevap({ hata: "Yönetim parolası yanlış." }, 403, izinli);
       if (yol === "/hak/yonetim/ozet" && req.method === "GET") return cevap(await D.ozet(), 200, izinli);
+      if (yol === "/hak/yonetim/uyeler" && req.method === "GET") {
+        const liste = await D.uyeListe();
+        // E-postası deftere henüz yazılmamış üyeler (bu özellikten önce girenler): Uye nesnesinden okunur, deftere yazılır
+        const eksik = env.UYE ? liste.filter(r => r.eposta == null).slice(0, 300) : [];
+        for (let i = 0; i < eksik.length; i += 25) await Promise.all(eksik.slice(i, i + 25).map(async r => {
+          let p = null; try { p = await env.UYE.get(env.UYE.idFromName(r.kim.slice(2))).profilOku(); } catch (e) { return; }
+          r.eposta = (p && p.eposta) || ""; r.ad = (p && p.ad) || ""; r.saglayici = (p && p.saglayici) || r.kim.slice(2).split(":")[0];
+          await D.bilgiYaz(r.kim, r.eposta, r.ad, r.saglayici);
+        }));
+        return cevap({ at: Date.now(), uyeler: liste.map(r => ({ eposta: r.eposta || "", ad: r.ad || "", saglayici: r.saglayici || r.kim.slice(2).split(":")[0], olusturma: r.olusturma || 0, son: r.son || 0,
+          kupon: r.kod || "", plus: !!r.plus, plusBitis: r.plus_bitis || 0, jeton: (r.jeton || 0) + (r.hediye || 0), sinirsiz: !!r.sinirsiz, inceleme: !!r.inceleme_hesap })) }, 200, izinli);
+      }
       const g = await req.json().catch(() => ({}));
       if (yol === "/hak/yonetim/kod" && req.method === "POST") { const r = await D.kodEkle(g.kod, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/hediye" && req.method === "POST") { const r = await D.hediyeUret(g.adet, g.jeton, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
