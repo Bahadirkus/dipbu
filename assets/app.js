@@ -4587,7 +4587,8 @@
       (evMi_ || bekle ? "" : kbTercihHtml(kb, src)) +
       (magNot ? '<p class="qnot">' + esc(magNot) + "</p>" : "") +
       (stilYok.length && !bekle ? '<p class="qnot">' + esc(STIL_TANIM[kb.st] ? STIL_TANIM[kb.st].ad : "Bu") + " stile uyan " + esc(stilYok.join(", ")) + " bulamadım; eklemedim.</p>" : "") +
-      (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. Pahalı parçayı “Değiştir”le ucuzlatabilirsin." + (butceUydur(kb, src, kb.slotlar, true, true) ? ' <button class="ai-cip ince" data-ksbutce>Bütçeye uydur</button>' : "") + "</p>" : "")+
+      // Daha ucuz uygun seçenek yoksa (bütçe çekirdeğe yetmiyor) "ucuzlatabilirsin" yazılmaz: veriyle desteklenmeyen öneri
+      (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. " + (butceUydur(kb, src, kb.slotlar, true, true) ? 'Pahalı parçayı “Değiştir”le ucuzlatabilirsin. <button class="ai-cip ince" data-ksbutce>Bütçeye uydur</button>' : "Bu parçaların daha ucuz uygun seçeneği yok; bütçeyi artırabilirsin.") + "</p>" : "")+
       (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       '<div class="pano-ic">' + kartlar + "</div>" +
       (ekle ? '<div class="ai-ekle"><span>Yakışır</span>' + ekle + "</div>" : "") +
