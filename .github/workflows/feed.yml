@@ -56,6 +56,22 @@ jobs:
           git init -q && git add -A
           git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Katalog $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:katalog
+      # Ürün fotoğrafı deposu (v165, tools/gorsel-depo.js): Worker'daki DEPO_MAGAZA mağazaları (şimdilik Hatemoğlu), KAT_ROL kategorileri.
+      # Yalnızca depoda olmayanlar çekilir (istekler arasında 0,3 sn), uzun kenar 640 px'e küçültülür; katalogdan çıkan ürününki silinir.
+      # 9 dakikalık bütçe: aşılırsa çekilenler saklanır, kalanı sonraki güncellemede. "urun-gorsel" dalına tek commit (üzerine yazılır;
+      # ana dal şişmez). Başarısız olursa ürün yenileme etkilenmez: Worker mağazadan çekmeye devam eder.
+      - name: Ürün fotoğrafı deposunu eşitle ("urun-gorsel" dalı)
+        if: ${{ steps.feed.outputs.degisti != '0' }}
+        continue-on-error: true
+        timeout-minutes: 14
+        run: |
+          python3 -c "import PIL" 2>/dev/null || pip install -q pillow
+          rm -rf /tmp/depo && mkdir -p /tmp/depo && cd /tmp/depo && git init -q
+          git fetch -q --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" urun-gorsel && git checkout -q FETCH_HEAD -- . || true
+          cd "$GITHUB_WORKSPACE" && BUTCE_SN=540 node tools/gorsel-depo.js esitle data/katalog /tmp/depo
+          cd /tmp/depo && git add -A
+          git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Ürün fotoğrafları $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:urun-gorsel
       - name: Doğrula, sayfaları üret ve yayınla
         if: ${{ steps.feed.outputs.degisti != '0' }}
         run: |

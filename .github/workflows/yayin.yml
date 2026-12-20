@@ -33,6 +33,17 @@ jobs:
           else
             echo "Katalog dalı yok; site katalogsuz yayınlanıyor."
           fi
+      # Ürün fotoğrafı deposu (v165, tools/gorsel-depo.js): küçültülmüş görseller data/gorsel/<mağaza>/ (şimdilik Hatemoğlu);
+      # Mankende gör Worker'ı önce buraya bakar (Hatemoğlu Cloudflare'den gelen isteği ara sıra 406 ile reddediyor).
+      - name: Ürün fotoğrafı deposunu al ("urun-gorsel" dalı)
+        run: |
+          rm -rf data/gorsel && mkdir -p data/gorsel
+          if git fetch -q --depth 1 origin urun-gorsel; then
+            git archive FETCH_HEAD | tar -x -C data/gorsel
+            echo "ürün fotoğrafı: $(find data/gorsel -name '*.jpg' | wc -l) dosya, $(du -sh data/gorsel | cut -f1)"
+          else
+            echo "urun-gorsel dalı yok; Worker mağazadan çeker."
+          fi
       # Süzgeç dizini: katalogdaki bütün ürünlerin yalnızca süzmeye yarayan alanları, tek dosyada.
       # "Tüm ürünler"de süzgeç açılınca 220 dosya yerine bu dosya iner (tools/build-suzgec.js).
       - name: Süzgeç dizinini üret

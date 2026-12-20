@@ -208,7 +208,25 @@ export async function gorselCek(url, o, onbelleksiz) {
    ("g|<adres>"; SQLite depolama, Workers Paid'e dahil kota: 5 GB, ayda 50 milyon satır yazma). 14 gün sonra kendiliğinden silinir;
    1,9 MB'tan büyük fotoğraf saklanmaz. Depo okunamazsa doğrudan mağazadan. */
 const GORSEL_SAKLA_GUN = 14, GORSEL_SAKLA_EN_COK = 1.9e6;
+/* GitHub'daki ürün fotoğrafı deposu (v165, tools/gorsel-depo.js): Hatemoğlu'nun asıl sunucusu Cloudflare Worker'dan gelen ve
+   Hatemoğlu'nun Cloudflare önbelleğinde olmayan görsel isteğini 406 ile reddediyor; GitHub'dan gelen istek kabul ediliyor (20/20).
+   Görseller ürün güncellemesinde GitHub'da çekilip küçültülür (uzun kenar 640) ve sitede data/gorsel/<mağaza>/ altında yayınlanır.
+   Dosya adı: sha1(görsel adresi) ilk 20 hane. Ürün katalogda olduğu sürece durur, katalogdan çıkınca silinir. */
+const DEPO_MAGAZA = { "www.hatemoglu.com": "hatemoglu", "hatemoglu.com": "hatemoglu" }, DEPO_KOK = "https://dipbu.app/data/gorsel/";
+export const depoAdi = async url => [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(url)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 20) + ".jpg";
+async function depodan(url) {
+  let m; try { m = DEPO_MAGAZA[new URL(url).hostname]; } catch (e) { return null; } if (!m) return null;
+  const ctrl = new AbortController(), zt = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const r = await fetch(DEPO_KOK + m + "/" + (await depoAdi(url)), { signal: ctrl.signal, cf: { cacheTtlByStatus: { "200-299": 86400, "400-599": 0 } } }), ct = r.headers.get("content-type") || "";
+    if (r.ok && /^image\//.test(ct)) return { veri: await bayt(r), tip: ct };
+    if (r.body) r.body.cancel();
+  } catch (e) {} finally { clearTimeout(zt); }
+  return null;
+}
+// Sıra (v165): GitHub deposu (Hatemoğlu) → bu Worker'ın 14 günlük deposu → mağaza (yeniden denemelerle) → "fotoğrafı alınamadı" hatası
 async function gorselAl(env, url, o) {
+  const d = await depodan(url); if (d) return new Response(d.veri, { headers: { "content-type": d.tip } });
   const nes = env && env.MANKEN ? env.MANKEN.get(env.MANKEN.idFromName("g|" + url)) : null;
   if (nes) try { const c = await nes.gorselOku(); if (c) return new Response(c.veri, { headers: { "content-type": c.tip } }); } catch (e) {}
   const g = await gorselCek(url, o);

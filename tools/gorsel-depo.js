@@ -6,14 +6,24 @@
      node tools/gorsel-depo.js esitle <katalog> <depo>       eksikleri çek, katalogdan çıkanları sil, sayı ve boyutu yaz
    Dosya adı: sha1(görsel adresi) ilk 20 hane + ".jpg" (Worker aynı adı hesaplar). */
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto"), { execFileSync } = require("child_process");
-const MAGAZA = "hatemoglu", UZUN = 640, KALITE = 85, BEKLE = 300;
+/* Mağaza ve kategori listesi tek yerde, Worker'da (api/manken.js): DEPO_MAGAZA'daki mağazalar (görsel sunucusu → mağaza kimliği) ve
+   KAT_ROL'deki kategoriler (Mankende gör'de kullanılabilenler). Worker'a mağaza ya da kategori eklenince günlük ürün güncellemesi
+   onları kendiliğinden alır; burada ayrıca liste tutulmaz. Okunamazsa v165'teki liste kullanılır. */
+const W = (() => { try { return fs.readFileSync(path.join(__dirname, "..", "api", "manken.js"), "utf8"); } catch (e) { return ""; } })();
+const nesne = ad => { const m = W.match(new RegExp("const " + ad + " = \\{([^}]*)\\}")); return m ? m[1] : ""; };
+const MAGAZALAR = [...new Set([...nesne("DEPO_MAGAZA").matchAll(/:\s*"([a-z0-9]+)"/g)].map(m => m[1]))], KAT_W = [...nesne("KAT_ROL").matchAll(/(\w+):/g)].map(m => m[1]);
+if (!MAGAZALAR.length) MAGAZALAR.push("hatemoglu");
+const UZUN = 640, KALITE = 85, BEKLE = 300, BASLA = Date.now();
+// Süre bütçesi (BUTCE_SN, saniye): aşılınca yeni görsel çekilmez, çekilenler saklanır; kalanlar sonraki ürün güncellemesinde
+// (günde 4) tamamlanır. Yeni mağaza ya da ilk doldurma uzun sürse de iş yarıda kesilip boşa gitmez.
+const BUTCE = (+process.env.BUTCE_SN || 0) * 1000;
 // Mankende gör'de kullanılabilen kategoriler; aksesuar ve takıda yalnızca mankene giden türler (atkı, kemer, şapka, saat, kolye, küpe)
-const KAT = new Set(["gomlek", "tisort", "triko", "sweat", "pantolon", "mont", "ceket", "takim", "ayakkabi", "bot", "canta", "spor", "elbise", "bluz"]);
+const KAT = new Set(KAT_W.length ? KAT_W : ["gomlek", "tisort", "triko", "sweat", "pantolon", "mont", "ceket", "takim", "ayakkabi", "bot", "canta", "spor", "elbise", "bluz"]);
 const AKS = /\b(atk[ıi]|şal|sal|kemer|bere|şapka|sapka|kasket|saat|kolye|küpe|kupe)\b/i;
 const BASLIK = { "user-agent": "DipbuBot/1.0 (+https://dipbu.app)", accept: "image/avif,image/webp,image/*,*/*;q=0.8", "accept-language": "tr-TR,tr;q=0.9,en;q=0.8" };
 const ad = u => crypto.createHash("sha1").update(u).digest("hex").slice(0, 20) + ".jpg";
 const bekle = ms => new Promise(r => setTimeout(r, ms));
-function gorseller(katalog) {
+function gorseller(katalog, MAGAZA) {
   const l = new Map();
   for (const f of fs.readdirSync(katalog).sort()) {
     const m = f.match(/^([a-z]+)-([a-z]+)(-\d+)?\.js$/); if (!m || m[1] !== MAGAZA) continue;
@@ -23,7 +33,7 @@ function gorseller(katalog) {
     for (const r of o.r) {
       if (!r[4] || (!KAT.has(kat) && !AKS.test(String(r[0] || "")))) continue;
       const u = /^https?:/.test(r[4]) ? r[4] : o.ib + r[4], sayfa = /^https?:/.test(r[3]) ? r[3] : o.ub + r[3];
-      if (/^https:\/\//.test(u)) l.set(u, { kat, sayfa });
+      if (/^https:\/\//.test(u)) l.set(new URL(u).toString(), { kat, sayfa });   // Worker'daki adresle aynı biçim (mankenIstek new URL)
     }
   }
   return l;
@@ -44,9 +54,10 @@ function kucult(b, hedef) {
   try { execFileSync("python3", ["-c", PY, gecici, hedef]); } finally { fs.rmSync(gecici, { force: true }); }
 }
 (async () => {
-  const [mod, katalog, depo] = process.argv.slice(2), l = gorseller(katalog || "data/katalog"), adresler = [...l.keys()];
-  console.log(MAGAZA + ": Mankende gör'de kullanılabilen " + adresler.length + " görsel");
+  const [mod, katalog, depo] = process.argv.slice(2);
   if (mod === "olc") {
+    const MAGAZA = process.env.MAGAZA || MAGAZALAR[0], l = gorseller(katalog || "data/katalog", MAGAZA), adresler = [...l.keys()];
+    console.log(MAGAZA + ": Mankende gör'de kullanılabilen " + adresler.length + " görsel");
     // Kategorilere yayılmış, her çalıştırmada aynı 20 görsel (adres özetine göre sıralı); önce olduğu gibi, sonra Hatemoğlu'nun
     // önbelleğini atlayan sorguyla (asıl sunucu ölçülür)
     const adet = +(process.argv[5] || process.argv[4] || 20), kats = {}, sec = [];
@@ -63,18 +74,26 @@ function kucult(b, hedef) {
     return;
   }
   if (mod !== "esitle" || !depo) { console.log("kullanım: olc <katalog> [adet] | esitle <katalog> <depo>"); process.exit(2); }
+  fs.mkdirSync(depo, { recursive: true });
+  for (const f of fs.readdirSync(depo)) if (!f.startsWith(".") && !MAGAZALAR.includes(f) && fs.statSync(path.join(depo, f)).isDirectory()) fs.rmSync(path.join(depo, f), { recursive: true });   // listeden çıkan mağaza
+  for (const MAGAZA of MAGAZALAR) await esitle(katalog || "data/katalog", depo, MAGAZA);
+})().catch(e => { console.error(e); process.exit(1); });
+async function esitle(katalog, depo, MAGAZA) {
+  const l = gorseller(katalog, MAGAZA), adresler = [...l.keys()];
+  console.log(MAGAZA + ": Mankende gör'de kullanılabilen " + adresler.length + " görsel");
   const klasor = path.join(depo, MAGAZA); fs.mkdirSync(klasor, { recursive: true });
   const ist = new Map(adresler.map(u => [ad(u), u])), var_ = new Set(fs.readdirSync(klasor).filter(f => f.endsWith(".jpg")));
   let silinen = 0; for (const f of var_) if (!ist.has(f)) { fs.rmSync(path.join(klasor, f)); silinen++; }   // katalogdan çıkan ürünün görseli silinir
-  let cekilen = 0, hata = 0; const hatalar = {};
+  let cekilen = 0, hata = 0, kalan = 0; const hatalar = {};
   for (const [f, u] of ist) {
     if (var_.has(f)) continue;
+    if (BUTCE && Date.now() - BASLA > BUTCE) { kalan++; continue; }
     const r = await iste(u);
     if (r.b) { try { kucult(r.b, path.join(klasor, f)); cekilen++; } catch (e) { hata++; hatalar.kucultme = (hatalar.kucultme || 0) + 1; } }
     else { hata++; hatalar[r.durum] = (hatalar[r.durum] || 0) + 1; }
     await bekle(BEKLE);
   }
   const dosyalar = fs.readdirSync(klasor).filter(f => f.endsWith(".jpg")), bayt = dosyalar.reduce((s, f) => s + fs.statSync(path.join(klasor, f)).size, 0);
-  const ozet = MAGAZA + ": depoda " + dosyalar.length + " görsel, " + (bayt / 1048576).toFixed(1) + " MB (ortalama " + Math.round(bayt / Math.max(1, dosyalar.length) / 1024) + " KB) · bu çalıştırmada çekilen " + cekilen + ", silinen " + silinen + ", alınamayan " + hata + (hata ? " " + JSON.stringify(hatalar) : "");
+  const ozet = MAGAZA + ": depoda " + dosyalar.length + " görsel, " + (bayt / 1048576).toFixed(1) + " MB (ortalama " + Math.round(bayt / Math.max(1, dosyalar.length) / 1024) + " KB) · bu çalıştırmada çekilen " + cekilen + ", silinen " + silinen + ", alınamayan " + hata + (hata ? " " + JSON.stringify(hatalar) : "") + (kalan ? " · süre doldu, sonraki güncellemeye kalan " + kalan : "");
   console.log(ozet); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, ozet + "\n");
-})().catch(e => { console.error(e); process.exit(1); });
+}
