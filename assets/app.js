@@ -4121,6 +4121,9 @@
     KAYDIR_ANIM = requestAnimationFrame(adim);
     setTimeout(() => { if (Math.abs(window.scrollY - hedef) > 1 && Math.abs(window.scrollY - bas - fark) > 1) { cancelAnimationFrame(KAYDIR_ANIM); window.scrollTo(0, hedef); } }, sure + 160);
   }
+  // Kişi kaydırır ya da dokunursa iskelet sonrası yeniden odak (AI.odakTekrar) bırakılır
+  let odakDinle = false;
+  function odakBirak() { if (odakDinle) return; odakDinle = true; ["wheel", "touchstart", "keydown", "pointerdown"].forEach(e => window.addEventListener(e, () => { AI.odakTekrar = false; }, { capture: true, passive: true })); }
   function panoOdak() {
     const kos = () => {
       const bas = document.querySelector(".pano .pano-bas"); if (!bas) return;
@@ -4981,7 +4984,12 @@
     }).join("") + (AI.bekliyor ? '<div class="aim a yaziyor" aria-live="polite"><p><span class="ai-ik">' + I.spark + '</span>' + (AI.kb ? "Kombini güncelliyorum" : "İsteğini parçalara ayırıyorum") + '<i class="nokta"><b></b><b></b><b></b></i></p></div>' : "");
     const sonYeni = !AI.bekliyor && AI.m.some(m => m.tur === "kombin" || m.tur === "urun") ? '<div class="ai-yeni-alt"><button class="btn line" data-aiyeni>' + I.yeni + "Yeni sohbet başlat</button></div>" : "";
     return { tab: "ai", html: head + '<div class="ai-akis">' + balon + sonYeni + "</div>" + aiYazar(AI.kb ? "Değiştir: saat ekle, renk…" : "Bir şey daha sor…", false),
-      after: () => { if (AI.odak && AI.kb) panoOdak(); AI.odak = false; } };
+      /* İlk kurulumda pano önce iskeletle çizilir; ürün dosyaları inerken sayfa yeniden çizilir (alttaki boşluk sıfırlanır, kaydırma
+         kısalır) ve üstteki mesaj (parçalardan yazılan özet) uzayabilir. Odak iskeletteyken alındıysa ürünler gelene kadar her
+         çizimde yeniden alınır; kişi bu arada kaydırır ya da dokunursa bırakılır. */
+      after: () => { const hazir = !!document.querySelector(".pano .ks .pcard") && !document.querySelector(".pano .isk-k");
+        if (AI.odak && AI.kb) { panoOdak(); AI.odakTekrar = !hazir; if (!hazir) odakBirak(); } else if (AI.odakTekrar && AI.kb) { panoOdak(); if (hazir) AI.odakTekrar = false; }
+        AI.odak = false; } };
   }
   // Kombin parçasını değiştir: o parçanın adayları bir sayfada; dosyaları inene kadar kısa bekleme
   async function kombinSecenek(i) {
