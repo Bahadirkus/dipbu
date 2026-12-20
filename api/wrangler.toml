@@ -56,6 +56,11 @@ GOOGLE_AUD = "411241411761-p13g795b7bdhds3fh10bj71mmassusso.apps.googleuserconte
 APPLE_AUD = "app.dipbu,app.dipbu.web"
 # Mankende gör: günde en çok kaç yeni görsel üretilir (önbellekten gelenler sayılmaz; görsel başına ≈ $0.0014, en kötü ihtimalle günde ≈ $0.2)
 MANKEN_GUNLUK = "150"
+# Mankende gör aksesuarları (öncelik sırasıyla, virgülle): sapka, atki, kemer, kolye, kupe, saat. Boşsa aksesuar mankene gitmez
+# ("Mankende gösterilmeyen" notunda yazar). Aksesuar var olan ürün panolarına girer, referans görsel sayısı değişmez: görsel başına
+# maliyet değişmez. Ekip test cihazı (deneme kodu) altısını da gönderir; görsel testinde güvenilir çizilen türler buraya yazılır.
+MANKEN_AKSESUAR = ""
+MANKEN_AKS_EN_COK = "2"
 # Giriş yapmamış cihazın haftalık Mankende gör / fotoğraf hakkı (üyenin hakkı 3). 0: haklar yalnızca üyeye.
 GIRISSIZ_HAFTA = "0"
 # Mağaza inceleme hesabı: bu e-postayla giriş yapan hesaba her girişte 30 gün Dipbu Plus

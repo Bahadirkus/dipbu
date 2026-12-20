@@ -6,7 +6,11 @@
    her kombin aynı mankende, baştan ayağa ve aynı stüdyo zemininde görünür. Çıktı temsilidir; uygulama bunu açıkça yazar.
 
    Model: Workers AI FLUX.2 [klein] 4B, en çok 4 referans görsel (her biri 512x512'den küçük). Görsel 0 manken, 1-3 ürün
-   panoları: bir panoda bir ya da iki ürün yan yana (ceket + gömlek, ayakkabı + çanta), böylece 6 parçaya kadar gösterilir.
+   panoları: bir panoda bir ya da iki ürün yan yana (ceket + gömlek, ayakkabı + çanta), böylece 6 giysi parçasına kadar gösterilir.
+   Aksesuar (şapka, atkı, kemer, kolye, küpe, saat) yeni pano açmaz: var olan panolara 2x2 ızgarayla girer (pano başına en çok 4
+   ürün); referans görsel sayısı ve boyutu değişmediği için görsel başına maliyet değişmez (fiyat girdi karesi ve çıktı karesi
+   başına; istem uzunluğu ve adım sayısı ücretlendirilmez). Hangi türlerin gönderileceği MANKEN_AKSESUAR (wrangler.toml; boşsa
+   hiçbiri), en çok kaçı MANKEN_AKS_EN_COK. Ekip test cihazı (deneme: 1) altısını da gönderir: türler görsel testinden sonra açılır.
    Fiyat (Aralık 2026): girdi kare başına $0.000059, çıktı 512x512 kare başına $0.000287 → 768x1024 görsel + 4 girdi
    ≈ $0.0014 (≈125 neuron). Cloudflare'in çıktı filtresi zararsız görseli de ara sıra işaretliyor (3030); o zaman başka bir
    tohumla en çok iki kez daha denenir (yalnızca işaretlenince, ortalama maliyet ~%20 artar).
@@ -34,7 +38,14 @@ const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knit swea
 // Parçanın kombindeki yeri (istemci de gönderir; eski uygulama göndermezse kategoriden çıkarılır)
 const KAT_ROL = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", pantolon: "alt", elbise: "tek", tesettur: "tek",
   takim: "takim", spor: "takim", ceket: "ceket", mont: "dis", ayakkabi: "ayak", bot: "ayak", canta: "canta" };
-const ROLLER = new Set(["ust", "alt", "tek", "takim", "ceket", "dis", "ayak", "canta"]);
+// Aksesuar rolleri (istemci ürünün türünden gönderir) ve modelin anlayacağı ad; öncelik sırası (yer kalmazsa sondakiler düşer)
+const AKS_AD = { sapka: "hat", atki: "scarf", kemer: "belt", kolye: "necklace", kupe: "earrings", saat: "watch" };
+const AKS_SIRA = ["sapka", "atki", "kemer", "kolye", "kupe", "saat"];
+const ROLLER = new Set(["ust", "alt", "tek", "takim", "ceket", "dis", "ayak", "canta"].concat(AKS_SIRA));
+const aksMi = rol => !!AKS_AD[rol];
+// Bu istekte mankene girebilecek aksesuar türleri: wrangler.toml MANKEN_AKSESUAR (öncelik sırasıyla) ya da ekip test cihazında hepsi
+export const aksIzin = (env, g) => g && g.deneme === 1 ? AKS_SIRA.slice()
+  : String((env && env.MANKEN_AKSESUAR) || "").split(",").map(x => x.trim()).filter(x => AKS_AD[x]);
 // Pano tabanı: 504x504 beyaz (iki ürün yan yana bunun üstüne çizilir)
 const BEYAZ = "iVBORw0KGgoAAAANSUhEUgAAAfgAAAH4CAIAAAApSmgoAAAFdklEQVR42u3UQREAAAjDMMC/5+Fjl0joo5tkAOh1EgAYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxi9BABGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQAGD2A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRA2D0AEYPgNEDYPQAGD0ARg+A0QNg9ABGD4DRA2D0ABg9AEYPgNEDYPQARg+A0QNg9AAYPQBGD4DRA2D0ABg9gNEDYPQAGD0ARg+A0QNg9AAYPYDRA2D0ABg9AEYPgNEDYPQAGD0ARg9g9AAYPQBGD4DRA2D0ABg9AEYPYPQAGD0ARg+A0QNg9AAYPQBGD2D0ABg9AEYPgNEDYPQAGD0ARg+A0QMYPQBGD4DRA2D0ABg9AEYPgNEDGD0ARg+A0QNg9AAYPQBGD4DRAxg9AEYPgNEDYPQAGD0ARg+A0QNg9ABGD0CDB5jaBu1QT7YyAAAAAElFTkSuQmCC";
 
@@ -54,20 +65,23 @@ export const mankenAnahtar = async (cins, imgs) => {
    yalnızca o ürün çıkar. Mankende giyim olmalı: üst, alt, tek parça ya da takımdan biri. */
 // Aynı fotoğrafın başka boyutu (mncdn mnresize, Shopify width, Puma /w/…/h/…) aynı ürün sayılır: iki kez gönderilse de bir parça
 const gorselKimlik = a => { const b = new URL(a.toString()); b.pathname = b.pathname.replace(/^\/mnresize\/\d+\/(\d+|-)\//, "/").replace(/\/w\/\d+\/h\/\d+\//, "/"); b.searchParams.delete("width"); b.searchParams.delete("height"); return b.hostname + b.pathname + b.search; };
-export function mankenIstek(g) {
+export function mankenIstek(g, aks, aksEnCok) {
   if (!g || (g.cins !== "kadin" && g.cins !== "erkek")) return "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.";
+  const izin = new Set(aks || []), aksSinir = Math.max(0, Math.min(4, aksEnCok === undefined ? 2 : +aksEnCok || 0));
   const urunler = [], gorulen = new Set();
-  for (const u of (Array.isArray(g.urunler) ? g.urunler.slice(0, 10) : [])) {
+  for (const u of (Array.isArray(g.urunler) ? g.urunler.slice(0, 14) : [])) {
     let a; try { a = new URL(String(u && u.img || "")); } catch (e) { continue; }
     if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
-    if (!rol) continue;
+    if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
     urunler.push({ img: a.toString(), ad: String(u.ad || "").replace(/[^\p{L}\p{N} .,'&%-]/gu, " ").replace(/\s+/g, " ").slice(0, 60).trim(), k, rol });
   }
-  const l = urunler.slice(0, EN_COK_URUN);
-  if (!l.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) || l.length < 2) return "Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli.";
-  return { cins: g.cins, urunler: l };
+  // Giysi, ayakkabı ve çanta en çok 6; aksesuar ayrıca (tür başına bir, izinli sırayla, en çok aksSinir)
+  const giysi = urunler.filter(u => !aksMi(u.rol)).slice(0, EN_COK_URUN);
+  const aksL = [...izin].sort((a, b) => AKS_SIRA.indexOf(a) - AKS_SIRA.indexOf(b)).map(r => urunler.find(u => u.rol === r)).filter(Boolean).slice(0, aksSinir);
+  if (!giysi.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) || giysi.length < 2) return "Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli.";
+  return { cins: g.cins, urunler: giysi.concat(aksL) };
 }
 
 /* Ürünler panolara dağılır (en çok 3 pano): 1) üst katman: takım + içindeki gömlek / elbise + üstüne giyilen / blazer ya da
@@ -83,15 +97,27 @@ export function panolar(urunler) {
   else if (iki) { P.push([mont, ceket]); if (ust || alt) P.push([ust, alt].filter(Boolean)); }
   else { if (dis || ust) P.push([dis, ust].filter(Boolean)); if (alt) P.push([alt]); }
   if (ayak || canta) P.push([ayak, canta].filter(Boolean));
-  return P.filter(p => p.length).slice(0, 3);
+  const Q = P.filter(p => p.length).slice(0, 3);
+  /* Aksesuar yeni pano açmaz (referans görsel sayısı, dolayısıyla maliyet değişmez): kemer önce alt giyimin panosuna, diğerleri önce
+     ayakkabı/çanta panosuna; pano başına en çok 4 ürün (2x2). Yer kalmazsa aksesuar mankende gösterilmez. */
+  const yer = r => { const altP = Q.find(p => p.some(u => u.rol === "alt" || u.rol === "tek" || u.rol === "takim")), sonP = Q[Q.length - 1];
+    return (r === "kemer" ? [altP, sonP] : [sonP, altP]).concat(Q).filter(p => p && p.length < 4)[0]; };
+  urunler.filter(u => aksMi(u.rol)).forEach(u => { const p = yer(u.rol); if (p) p.push(u); });
+  return Q;
 }
 
-const ad = u => u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment");
+const ad = u => AKS_AD[u.rol] || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
 const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
+const KOSE = ["at the top left", "at the top right", "at the bottom left", "at the bottom right"];
+const AKS_GIY = { sapka: "The hat is worn on the head. ", atki: "The scarf is worn around the neck. ", kemer: "The belt is worn at the waist. ", kolye: "The necklace is worn around the neck. ",
+  kupe: "The earrings are worn on both ears. ", saat: "The watch is worn on the left wrist. " };
 export function istem(cins, P) {
   const kim = cins === "kadin" ? "woman" : "man";
-  const satir = P.map((p, i) => "image " + (i + 1) + " shows " + (p.length === 2 ? "the " + tarif(p[0]) + " on the left and the " + tarif(p[1]) + " on the right" : "the " + tarif(p[0]))).join("; ");
+  const satir = P.map((p, i) => "image " + (i + 1) + " shows " + (p.length >= 3 ? p.map((u, j) => "the " + tarif(u) + " " + KOSE[j]).join(", ").replace(/, ([^,]*)$/, " and $1")
+    : p.length === 2 ? "the " + tarif(p[0]) + " on the left and the " + tarif(p[1]) + " on the right" : "the " + tarif(p[0]))).join("; ");
   const tum = P.flat(), var_ = r => tum.some(u => u.rol === r);
+  const yasak = [["sunglasses", ""], ["glasses", ""], ["hat", "sapka"], ["jewellery", "kolye|kupe"], ["necklace", "kolye"], ["earrings", "kupe"], ["watch", "saat"], ["belt", "kemer"], ["scarf", "atki"], ["tie", ""]]
+    .filter(([, r]) => !r || !r.split("|").some(var_)).map(([a]) => a).join(", ");
   return "Fashion catalog photo edit. Image 0 shows the " + kim + " who is the model. Keep exactly this same person from image 0: same face, hair, skin tone, body, " +
     "relaxed standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
     "Remove all of the person's original clothing and dress the person only in these products: " + satir + ". " +
@@ -100,9 +126,10 @@ export function istem(cins, P) {
     (var_("dis") && (var_("ceket") || var_("takim")) ? "The coat is the outermost layer, worn open over the jacket so both are visible. " : var_("dis") || var_("ceket") ? "The jacket or coat is worn over the top. " : "") +
     (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
     (var_("canta") ? "There is exactly one bag, carried in one place only: either held in one hand or worn on one shoulder, never both, and no second bag appears anywhere. " : "") +
+    AKS_SIRA.filter(var_).map(r => AKS_GIY[r]).join("") +
     (var_("ayak") ? "" : "Keep the person's plain white sneakers. ") +
     (var_("alt") || var_("tek") || var_("takim") ? "" : "Keep the person's plain grey trousers. ") +
-    "The person is fully and modestly clothed. Do not add any garment or accessory that is not in this list: no sunglasses, glasses, hat, jewellery, necklace, watch, belt, scarf, tie, " +
+    "The person is fully and modestly clothed. Do not add any garment or accessory that is not in this list: no " + yasak + ", " +
     (var_("canta") ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
 }
 const TABAN_ISTEM = {
@@ -143,14 +170,14 @@ async function gorselAl(url) {
   }
   throw new Error("gorsel " + durum.join("/"));
 }
-// Bir ya da iki ürünü 504x504 panoya yerleştirir (ikisi yan yana, her biri 248x496)
+// Bir, iki ya da dört ürünü 504x504 panoya yerleştirir: tek ürün tam pano, iki ürün yan yana (248x496), 3-4 ürün 2x2 (248x248)
 async function pano(env, l) {
   const r = await Promise.all(l.map(u => gorselAl(u.img)));
   const opt = { format: "image/jpeg", quality: 88 };
   if (r.length === 1) return bayt((await env.IMAGES.input(r[0].body).transform({ width: PANO, height: PANO, fit: "pad", background: "#ffffff" }).output(opt)).response());
   let t = env.IMAGES.input(akis(b64(BEYAZ)));
-  t = t.draw(env.IMAGES.input(r[0].body).transform({ width: 248, height: 496, fit: "pad", background: "#ffffff" }), { left: 4, top: 4 });
-  t = t.draw(env.IMAGES.input(r[1].body).transform({ width: 248, height: 496, fit: "pad", background: "#ffffff" }), { left: 252, top: 4 });
+  const h = r.length === 2 ? 496 : 248;
+  r.forEach((x, i) => { t = t.draw(env.IMAGES.input(x.body).transform({ width: 248, height: h, fit: "pad", background: "#ffffff" }), { left: i % 2 ? 252 : 4, top: i >= 2 ? 252 : 4 }); });
   return bayt((await t.output(opt)).response());
 }
 // FLUX çağrısı: çıktı işaretlenirse (3030) yeni tohumla en çok iki kez daha
@@ -256,7 +283,7 @@ export async function gkMankenUret(env, kaynak) {
   for (const gun of [bugun, yarin]) for (const cins of ["kadin", "erkek"]) {
     const G = V && V.gunler && V.gunler[gun] && V.gunler[gun][cins];
     if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) continue;
-    const ist = mankenIstek({ cins, urunler: G.mnk });
+    const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, null), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
     const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
@@ -287,7 +314,7 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (url.pathname !== "/manken" || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
   if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
   let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
-  const ist = mankenIstek(g);
+  const ist = mankenIstek(g, aksIzin(env, g), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") { kayit({ ok: false, red: ist, n: Array.isArray(g && g.urunler) ? g.urunler.length : 0 }); return cevap({ hata: ist }, 400, izinli); }
   const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
   const adres = url.origin + "/manken/" + anahtar + ".jpg";

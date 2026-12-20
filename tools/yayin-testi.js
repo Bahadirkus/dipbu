@@ -683,7 +683,9 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
   // Sitede de Mankende gör çalışır; girişsiz kişiye önce üye ol ekranı açılır, istek gitmez (manken akışı 5h'de)
   bak("AI: sitede girişsiz Mankende gör üye ol ekranını açıyor, istek gitmiyor", !!t.d.querySelector("#sheet .uyeol-s") && /Her pazartesi 3 ücretsiz jeton/.test(t.d.getElementById("sheet").textContent) && !/uygulamasını indir/.test(t.d.getElementById("sheet").textContent) && mankenIst.length === 0, (t.d.getElementById("sheet") || {}).textContent);
   const mu = t.w.DIPBU_TEST.ai.mankenUrunleri();
-  bak("AI: mankene gidecek parçalar fotoğraflı, giysi ve takım dahil, takı/aksesuar yok", mu.length >= 2 && mu.length <= 6 && mu.every(u => /^https:\/\//.test(u.img) && !/^(taki|aksesuar)$/.test(u.k) && /^(ust|alt|tek|takim|ceket|dis|ayak|canta)$/.test(u.rol)) && mu.some(u => u.rol === "takim"), JSON.stringify(mu).slice(0, 200));
+  // Giysiler (en çok 6) ve aksesuar türü belli olan takı/aksesuar (şapka, atkı, kemer, kolye, küpe, saat); hangisinin çizileceğine sunucu karar verir
+  bak("AI: mankene gidecek parçalar fotoğraflı, giysi ve takım dahil, aksesuar yalnızca bilinen türüyle", mu.length >= 2 && mu.filter(u => !/^(sapka|atki|kemer|kolye|kupe|saat)$/.test(u.rol)).length <= 6 &&
+    mu.every(u => /^https:\/\//.test(u.img) && (/^(ust|alt|tek|takim|ceket|dis|ayak|canta)$/.test(u.rol) ? !/^(taki|aksesuar)$/.test(u.k) : /^(taki|aksesuar)$/.test(u.k) && /^(sapka|atki|kemer|kolye|kupe|saat)$/.test(u.rol))) && mu.some(u => u.rol === "takim"), JSON.stringify(mu).slice(0, 240));
   await tik("#sheet [data-close-sheet]", 400);
   const ilk = ks[0].querySelector(".pcard").getAttribute("href");
   await tik('[data-ksgec="0|1"]', 400); await t.durul();
