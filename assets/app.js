@@ -2668,7 +2668,9 @@
       if (TEMALI.test(ad) && !TEMALI.test(t)) p -= 4;
       if (!x.kat) p += 2; p += Math.min(x.pct || 0, 70) / 35; puan.set(x, p);
     });
-    const sirali = tekle(l.slice().sort((a, b) => puan.get(b) - puan.get(a))), out = sirali.slice(0, 40);
+    // Eşit puanda kararlı sıra: listenin satır sırası oturuma göre karışık (TOHUM); aynı istek her açılışta aynı sırayı vermeli
+    const kis = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+    const sirali = tekle(l.slice().sort((a, b) => puan.get(b) - puan.get(a) || kis(a.s, b.s) || kis(String(a._p || ""), String(b._p || "")) || ((a._i || 0) - (b._i || 0)) || kis(qAd(a), qAd(b)))), out = sirali.slice(0, 40);
     out.ucuz = sirali.slice(40).sort((a, b) => (a.eff || 0) - (b.eff || 0)).slice(0, 24);   // bütçe için: ilk 40'ın gerisindeki en ucuz uygun ürünler (slotListe)
     out.tum = sirali;   // bütün uygun ürünler: tek mağaza seçiliyken o mağazanın ilk 40'a girmeyen ürünleri buradan (kbSuz)
     if (KADAY.size > 160) KADAY.clear(); KADAY.set(key, out); return out;
@@ -4607,10 +4609,12 @@
         if (ix >= 0) { s.sec = ix; s.uOk = 1; }
         // Seçili ürünün dosyası daha inmedi: yerine başka ürün konmaz, beklenir (dosya inince sayfa kendiliğinden yenilenir); en çok 12 sn
         else if ((iniyor || s.uIn) && Date.now() - (s.uBek || (s.uBek = Date.now())) < 12000) { eksik++; clearTimeout(kombinPano.bekT); kombinPano.bekT = setTimeout(soft, 12500); return '<div class="ks">' + ust + ISK_KART + "</div>"; }
-        /* Mağazası bilinen seçili ürün bulunamadı: yerine sessizce başka ürün konmaz, kartta yazar; "Değiştir"le seçilir.
-           "Stokta kalmadı" yalnızca kesinse: süzgeç dizini hazır, mağazanın o kategorideki dosyaları indi, ürün hiçbirinde yok. */
-        else if (s.s) { s.sec = -1; const kesin = Array.isArray(rows) && s.uAra && !iniyor && !s.uIn;
-          return '<div class="ks yok">' + ust + '<div class="ks-yok" role="status">' + (kesin ? "Stokta kalmadı" : "Şu an gösterilemiyor") + '</div><div class="ks-alt"><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>'; }
+        /* Seçili ürün bulunamadı. Kesin değilse (dizin ya da mağazanın dosyaları daha hazır değil) kartta "Şu an gösterilemiyor" yazar.
+           Kesinse (ürün artık satışta değil; v163): listenin ilki konur (liste kararlı sıralı: aynı bağlantı aynı ürünü verir), o ürün
+           sabitlenir ve panoda tek satır yazar. Katalogdaki ürün süzgeçlere uymasa da slotListe onu bulup başa koyar, değiştirilmez. */
+        else if (s.s && !(Array.isArray(rows) && s.uAra && !iniyor && !s.uIn)) { s.sec = -1;
+          return '<div class="ks yok">' + ust + '<div class="ks-yok" role="status">Şu an gösterilemiyor</div><div class="ks-alt"><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>'; }
+        else if (Array.isArray(rows) && !iniyor) { s.sec = 0; s.uOk = 1; s.yerineBekle = 1; }
       }
       let j = Math.min(s.sec || 0, l.length - 1), t = katCoz(l[j]), d = 0;
       while (t === false && d++ < l.length) { j = (j + 1) % l.length; t = katCoz(l[j]); }
@@ -4618,10 +4622,12 @@
       if (!t) { eksik++; return '<div class="ks">' + ust + ISK_KART + "</div>"; }
       if (s.u !== t.u || s.s !== t.s) yeniSecim = true;
       s.u = t.u; s.s = t.s; top += t.eff; n++; mags.add(t.s); secilen.push({ s, x: l[j] }); s._x = l[j];
+      if (s.yerineBekle) { s.yerineU = t.u; s.yerineBekle = 0; yeniSecim = true; }
       ust = ustYap();   // etiket seçilen ürüne göre (slotEtiket)
       return '<div class="ks' + (s.kilit ? " kilit" : "") + '">' + ust + findCard(t) +
         '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + l.length + " seçenekten " + (j + 1) + '.</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>';
     }).join("");
+    const yerineN = kb.slotlar.filter(sl => sl.yerineU && sl.u === sl.yerineU).length;
     // Gösterilen ürünün kimliği (adres + mağaza) kombinle saklanır: sayfa yenilenince aynı ürünler gelir (sıra oturum tohumuyla değişir)
     if (yeniSecim && kb === AI.kb) aiKaydet();
     kb._ozet = bekle || eksik ? "" : kombinOzet(kb, secilen);   // kombin mesajı panodaki parçalardan (scrAI)
@@ -4635,6 +4641,7 @@
       (n ? '<p class="pano-top"><small>Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
       (evMi_ || bekle ? "" : kbTercihHtml(kb, src)) +
       (magNot ? '<p class="qnot">' + esc(magNot) + "</p>" : "") +
+      (yerineN && !bekle ? '<p class="qnot">' + yerineN + " ürün artık satışta değil, benzeriyle değiştirildi.</p>" : "") +
       (stilYok.length && !bekle ? '<p class="qnot">' + esc(STIL_TANIM[kb.st] ? STIL_TANIM[kb.st].ad : "Bu") + " stile uyan " + esc(stilYok.join(", ")) + " bulamadım; eklemedim.</p>" : "") +
       // Daha ucuz uygun seçenek yoksa (bütçe çekirdeğe yetmiyor) "ucuzlatabilirsin" yazılmaz: veriyle desteklenmeyen öneri
       (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. " + (butceUydur(kb, src, kb.slotlar, true, true) ? 'Pahalı parçayı “Değiştir”le ucuzlatabilirsin. <button class="ai-cip ince" data-ksbutce>Bütçeye uydur</button>' : "Bu parçaların daha ucuz uygun seçeneği yok; bütçeyi artırabilirsin.") + "</p>" : "")+
