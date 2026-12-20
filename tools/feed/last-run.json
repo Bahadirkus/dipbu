@@ -1,39 +1,39 @@
 {
- "at": "2026-12-19T23:58:50.304Z",
+ "at": "2026-12-20T15:25:51.018Z",
  "stores": [
   {
    "store": "colins",
    "ok": false,
-   "etag": "\"6b26f1b1-6663f\"",
-   "lm": "Sat, 19 Dec 2026 21:05:53 GMT",
-   "items": 15755,
-   "products": 5476,
+   "etag": "\"6b279a71-661d1\"",
+   "lm": "Sun, 20 Dec 2026 09:05:53 GMT",
+   "items": 15701,
+   "products": 5465,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5471,
-    "toplu": 0
-   },
-   "kesik": {},
-   "secs": 1
-  },
-  {
-   "store": "sportive",
-   "ok": true,
-   "etag": "\"6b26f53c-595eda\"",
-   "lm": "Sat, 19 Dec 2026 21:21:00 GMT",
-   "items": 21606,
-   "products": 4246,
-   "rows": 900,
-   "sayac": {
-    "gercek": 266,
-    "sahte": 5,
-    "yeni": 6149,
+    "yeni": 5460,
     "toplu": 0
    },
    "kesik": {},
    "secs": 2
+  },
+  {
+   "store": "sportive",
+   "ok": true,
+   "etag": "\"6b279db1-3186f6\"",
+   "lm": "Sun, 20 Dec 2026 09:19:45 GMT",
+   "items": 21544,
+   "products": 4238,
+   "rows": 900,
+   "sayac": {
+    "gercek": 291,
+    "sahte": 6,
+    "yeni": 6107,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 3
   },
   {
    "store": "columbia",
@@ -50,20 +50,20 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "puma",
    "ok": true,
-   "etag": "\"6b26f4ab-137eb3\"",
-   "lm": "Sat, 19 Dec 2026 21:18:35 GMT",
-   "items": 13874,
-   "products": 3154,
+   "etag": "\"6b279d2d-1363d1\"",
+   "lm": "Sun, 20 Dec 2026 09:17:33 GMT",
+   "items": 13782,
+   "products": 3147,
    "rows": 408,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 3028,
+    "yeni": 3021,
     "toplu": 0
    },
    "kesik": {},
@@ -72,32 +72,32 @@
   {
    "store": "sporthink",
    "ok": true,
-   "etag": "\"6b26f51e-3b25a8\"",
-   "lm": "Sat, 19 Dec 2026 21:20:30 GMT",
-   "items": 37371,
-   "products": 8835,
-   "rows": 1120,
+   "etag": "\"6b279d99-3afa33\"",
+   "lm": "Sun, 20 Dec 2026 09:19:21 GMT",
+   "items": 37321,
+   "products": 8830,
+   "rows": 1121,
    "sayac": {
-    "gercek": 1386,
+    "gercek": 1387,
     "sahte": 1,
-    "yeni": 8214,
+    "yeni": 8206,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 3
   },
   {
    "store": "hatemoglu",
    "ok": true,
-   "etag": "\"6b26f27b-7ec24\"",
-   "lm": "Sat, 19 Dec 2026 21:09:15 GMT",
-   "items": 8126,
-   "products": 3341,
-   "rows": 250,
+   "etag": "\"6b279b28-7e57c\"",
+   "lm": "Sun, 20 Dec 2026 09:08:56 GMT",
+   "items": 8100,
+   "products": 3326,
+   "rows": 244,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 1916,
+    "yeni": 1904,
     "toplu": 0
    },
    "kesik": {},
@@ -106,66 +106,66 @@
   {
    "store": "hotic",
    "ok": true,
-   "etag": "\"6b26f27f-5b427\"",
-   "lm": "Sat, 19 Dec 2026 21:09:19 GMT",
+   "etag": "\"6b279b2e-5b454\"",
+   "lm": "Sun, 20 Dec 2026 09:09:02 GMT",
    "items": 6080,
    "products": 6080,
    "rows": 562,
    "sayac": {
     "gercek": 1,
     "sahte": 0,
-    "yeni": 2482,
-    "toplu": 2307
-   },
-   "kesik": {},
-   "secs": 0
-  },
-  {
-   "store": "koton",
-   "ok": true,
-   "etag": "\"6b26f46d-124a30b\"",
-   "lm": "Sat, 19 Dec 2026 21:17:33 GMT",
-   "items": 68514,
-   "products": 22605,
-   "rows": 7,
-   "sayac": {
-    "gercek": 7,
-    "sahte": 0,
-    "yeni": 21658,
-    "toplu": 0
-   },
-   "kesik": {},
-   "secs": 5
-  },
-  {
-   "store": "ayakkabidunyasi",
-   "ok": true,
-   "etag": "\"6b26f1a4-147a50\"",
-   "lm": "Sat, 19 Dec 2026 21:05:40 GMT",
-   "items": 7728,
-   "products": 5879,
-   "rows": 63,
-   "sayac": {
-    "gercek": 63,
-    "sahte": 0,
-    "yeni": 7317,
-    "toplu": 0
+    "yeni": 2478,
+    "toplu": 2304
    },
    "kesik": {},
    "secs": 1
   },
   {
+   "store": "koton",
+   "ok": true,
+   "etag": "\"6b279cf3-123b969\"",
+   "lm": "Sun, 20 Dec 2026 09:16:35 GMT",
+   "items": 68313,
+   "products": 22529,
+   "rows": 7,
+   "sayac": {
+    "gercek": 7,
+    "sahte": 0,
+    "yeni": 21589,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 7
+  },
+  {
+   "store": "ayakkabidunyasi",
+   "ok": true,
+   "etag": "\"6b279a64-1477dd\"",
+   "lm": "Sun, 20 Dec 2026 09:05:40 GMT",
+   "items": 7725,
+   "products": 5876,
+   "rows": 63,
+   "sayac": {
+    "gercek": 63,
+    "sahte": 0,
+    "yeni": 7314,
+    "toplu": 0
+   },
+   "kesik": {},
+   "secs": 2
+  },
+  {
    "store": "dagi",
    "ok": true,
-   "etag": "\"6b26f1c6-d25fd\"",
-   "lm": "Sat, 19 Dec 2026 21:06:14 GMT",
-   "items": 16069,
-   "products": 3558,
+   "etag": "\"6b279a86-d15bd\"",
+   "lm": "Sun, 20 Dec 2026 09:06:14 GMT",
+   "items": 15977,
+   "products": 3539,
    "rows": 900,
    "sayac": {
-    "gercek": 5,
+    "gercek": 3,
     "sahte": 1,
-    "yeni": 3444,
+    "yeni": 3427,
     "toplu": 0
    },
    "kesik": {},
@@ -174,15 +174,15 @@
   {
    "store": "jeanslab",
    "ok": true,
-   "etag": "\"6b26f282-558fd\"",
-   "lm": "Sat, 19 Dec 2026 21:09:22 GMT",
-   "items": 4507,
-   "products": 4507,
+   "etag": "\"6b279b33-55867\"",
+   "lm": "Sun, 20 Dec 2026 09:09:07 GMT",
+   "items": 4504,
+   "products": 4504,
    "rows": 900,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 4294,
+    "yeni": 4291,
     "toplu": 0
    },
    "kesik": {},
@@ -191,84 +191,84 @@
   {
    "store": "gap",
    "ok": true,
-   "etag": "\"6b26f26a-39ab5c\"",
-   "lm": "Sat, 19 Dec 2026 21:08:58 GMT",
-   "items": 36810,
-   "products": 4848,
+   "etag": "\"6b279b1f-39695e\"",
+   "lm": "Sun, 20 Dec 2026 09:08:47 GMT",
+   "items": 36616,
+   "products": 4830,
    "rows": 900,
    "sayac": {
-    "gercek": 121,
+    "gercek": 140,
     "sahte": 0,
-    "yeni": 8285,
-    "toplu": 7925
+    "yeni": 8239,
+    "toplu": 7865
    },
    "kesik": {},
-   "secs": 2
+   "secs": 3
   },
   {
    "store": "ms",
    "ok": true,
-   "etag": "\"6b26f497-3b9d49\"",
-   "lm": "Sat, 19 Dec 2026 21:18:15 GMT",
-   "items": 40462,
-   "products": 7044,
+   "etag": "\"6b279d1a-3b34b9\"",
+   "lm": "Sun, 20 Dec 2026 09:17:14 GMT",
+   "items": 40155,
+   "products": 6991,
    "rows": 900,
    "sayac": {
-    "gercek": 815,
+    "gercek": 827,
     "sahte": 0,
-    "yeni": 7692,
-    "toplu": 7193
+    "yeni": 7623,
+    "toplu": 7109
    },
    "kesik": {},
-   "secs": 2
+   "secs": 3
   },
   {
    "store": "saatsaat",
    "ok": true,
-   "etag": "\"6b26f4b9-20e701\"",
-   "lm": "Sat, 19 Dec 2026 21:18:49 GMT",
+   "etag": "\"6b279d3b-20e70e\"",
+   "lm": "Sun, 20 Dec 2026 09:17:47 GMT",
    "items": 25839,
    "products": 25839,
    "rows": 47,
    "sayac": {
     "gercek": 47,
     "sahte": 13,
-    "yeni": 12512,
+    "yeni": 12511,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2
+   "secs": 3
   },
   {
    "store": "konyalisaat",
    "ok": true,
-   "etag": "\"6b26f424-18b724\"",
-   "lm": "Sat, 19 Dec 2026 21:16:20 GMT",
+   "etag": "\"6b279cae-18b727\"",
+   "lm": "Sun, 20 Dec 2026 09:15:26 GMT",
    "items": 12922,
    "products": 6704,
    "rows": 259,
    "sayac": {
     "gercek": 259,
     "sahte": 6,
-    "yeni": 5729,
+    "yeni": 5725,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 2
   },
   {
    "store": "fitmoda",
    "ok": true,
-   "etag": "\"6b26f233-46dd3\"",
-   "lm": "Sat, 19 Dec 2026 21:08:03 GMT",
+   "etag": "\"6b279ae8-46dd2\"",
+   "lm": "Sun, 20 Dec 2026 09:07:52 GMT",
    "items": 713,
    "products": 291,
-   "rows": 121,
+   "rows": 119,
    "sayac": {
     "gercek": 1,
     "sahte": 0,
-    "yeni": 120,
-    "toplu": 119
+    "yeni": 118,
+    "toplu": 117
    },
    "kesik": {},
    "secs": 0
@@ -276,8 +276,8 @@
   {
    "store": "tac",
    "ok": false,
-   "etag": "\"6b26f545-13249\"",
-   "lm": "Sat, 19 Dec 2026 21:21:09 GMT",
+   "etag": "\"6b279db7-13248\"",
+   "lm": "Sun, 20 Dec 2026 09:19:51 GMT",
    "items": 1230,
    "products": 1230,
    "rows": 0,
@@ -293,15 +293,15 @@
   {
    "store": "linens",
    "ok": false,
-   "etag": "\"6b26f47d-15532\"",
-   "lm": "Sat, 19 Dec 2026 21:17:49 GMT",
-   "items": 1251,
-   "products": 1251,
+   "etag": "\"6b279d02-1566c\"",
+   "lm": "Sun, 20 Dec 2026 09:16:50 GMT",
+   "items": 1256,
+   "products": 1256,
    "rows": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1165,
+    "yeni": 1170,
     "toplu": 0
    },
    "kesik": {},
@@ -310,32 +310,32 @@
   {
    "store": "madamecoco",
    "ok": true,
-   "etag": "\"6b26f49f-8d36a\"",
-   "lm": "Sat, 19 Dec 2026 21:18:23 GMT",
-   "items": 3766,
-   "products": 1522,
-   "rows": 11,
+   "etag": "\"6b279d22-8c088\"",
+   "lm": "Sun, 20 Dec 2026 09:17:22 GMT",
+   "items": 3731,
+   "products": 1511,
+   "rows": 14,
    "sayac": {
-    "gercek": 13,
+    "gercek": 16,
     "sahte": 0,
-    "yeni": 2432,
+    "yeni": 2410,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "kutahyaporselen",
    "ok": true,
-   "etag": "\"6b26f47c-1372a\"",
-   "lm": "Sat, 19 Dec 2026 21:17:48 GMT",
-   "items": 488,
-   "products": 488,
+   "etag": "\"6b279d01-13551\"",
+   "lm": "Sun, 20 Dec 2026 09:16:49 GMT",
+   "items": 485,
+   "products": 485,
    "rows": 48,
    "sayac": {
     "gercek": 4,
     "sahte": 1,
-    "yeni": 464,
+    "yeni": 461,
     "toplu": 0
    },
    "kesik": {},
@@ -343,357 +343,357 @@
   }
  ],
  "okStores": 17,
- "dusen": 206,
+ "dusen": 93,
  "dusenler": [
   {
    "s": "madamecoco",
-   "n": "Madame Coco Corbeau Welsoft Düz Tv Battaniye - Antrasit",
-   "u": "https://www.madamecoco.com/corbeau-welsoft-duz-tv-battaniye-antrasit-bat0000000180-244/",
-   "once": 1012.49,
-   "simdi": 494.99
+   "n": "Madame Coco Neo %100 Pamuk Yüz Havlusu - Bej - 50x70 cm",
+   "u": "https://www.madamecoco.com/neo-100-pamuk-yuz-havlusu-bej-50x70-cm-hvlu0000000493-149/",
+   "once": 449.99,
+   "simdi": 172.49
+  },
+  {
+   "s": "sportive",
+   "n": "adidas adidas Predator League Ft Fg J Çocuk Beyaz Futbol Kra",
+   "u": "https://www.sportive.com.tr/adidas-predator-elite-ft-fg-j-cocuk-beyaz-futbol-krampon-ih2109/",
+   "once": 8159.9,
+   "simdi": 4359.2
   },
   {
    "s": "madamecoco",
-   "n": "Madame Coco Orens Halı - Naturel/Siyah - 80x300 cm",
-   "u": "https://www.madamecoco.com/orens-hali-naturel-siyah-80x300-cm-hali0000000182-a85/",
-   "once": 2999.99,
-   "simdi": 1724.99
+   "n": "Madame Coco Rosalie 6 Parça Tabak Seti - Bordo",
+   "u": "https://www.madamecoco.com/rosalie-6-parca-tabak-seti-bordo-taba0000000117-197/",
+   "once": 2812.49,
+   "simdi": 1837.49
+  },
+  {
+   "s": "sportive",
+   "n": "adidas adidas Real Madrid Originals Erkek Bej Futbol T-Shirt",
+   "u": "https://www.sportive.com.tr/adidas-real-madrid-originals-erkek-bej-futbol-t-shirt-kg2973/",
+   "once": 4879.9,
+   "simdi": 3279.9
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Orvanel Tek Kişilik %100 Pamuk Yatak Örtüsü - Ha",
+   "u": "https://www.madamecoco.com/orvanel-tek-kisilik-100-pamuk-yatak-ortusu-haki-yo0000000134-689/",
+   "once": 1987.49,
+   "simdi": 1349.99
+  },
+  {
+   "s": "sportive",
+   "n": "Oakley Oakley Holbrook Unisex Siyah Güneş Gözlüğü 0OO9102F5",
+   "u": "https://www.sportive.com.tr/oakley-holbrook-unisex-siyah-gunes-gozlugu-0oo9102f5/",
+   "once": 10399.99,
+   "simdi": 7679.99
+  },
+  {
+   "s": "sportive",
+   "n": "Nike Nike Swift Dri-Fit Kadın Mavi Koşu Şort HJ5376-423",
+   "u": "https://www.sportive.com.tr/nike-swift-dri-fit-kadin-mavi-kosu-sort-hj5376-423-2/",
+   "once": 2507.91,
+   "simdi": 1852.41
+  },
+  {
+   "s": "sportive",
+   "n": "Puma Puma Court Lally Kadın Beyaz Sneaker Ayakkabı 40036703",
+   "u": "https://www.sportive.com.tr/puma-court-lally-kadin-beyaz-sneaker-ayakkabi-40036702-1/",
+   "once": 2779.9,
+   "simdi": 2108.91
   },
   {
    "s": "ms",
-   "n": "Marks & Spencer Alpaka Yünü Karışımlı Bisiklet Yaka Kazak",
-   "u": "https://www.marksandspencer.com.tr/kadin-yesil-alpaka-yunu-karisimli-bisiklet-yaka-kazak-10000001224946/",
-   "once": 3396.96,
-   "simdi": 2369.99
+   "n": "Marks & Spencer Çiçek Desenli Sun Smart Güneş Gözlüğü",
+   "u": "https://www.marksandspencer.com.tr/cocuk-multi-renk-cicek-desenli-sun-smart-gunes-gozlugu-5646499184/",
+   "once": 299.99,
+   "simdi": 236.99
   },
   {
    "s": "gap",
-   "n": "GAP Mavi Standard Oxford Gömlek",
-   "u": "https://gap.com.tr/standard-oxford-gomlek-488512-mavi/",
-   "once": 1579.99,
-   "simdi": 1184.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Helly Hansen Helly Hansen Mount Fleece Erkek Yeşil Dik Yaka ",
-   "u": "https://www.sporthink.com.tr/helly-hansen-mount-fleece-erkek-yesil-dik-yaka-sweatshirt-12001-431",
-   "once": 2650,
-   "simdi": 1999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Salomon Salomon Speedcross 6 Erkek Koşu Ayakkabısı L47716400",
-   "u": "https://www.sporthink.com.tr/salomon-speedcross-6-erkek-kosu-ayakkabisi-l47716400",
-   "once": 5099.99,
-   "simdi": 3999.99
+   "n": "GAP Siyah Relaxed Grafik T-Shirt",
+   "u": "https://gap.com.tr/relaxed-grafik-t-shirt-786024-siyah-3/",
+   "once": 499.99,
+   "simdi": 394.99
   },
   {
    "s": "gap",
    "n": "GAP Açık Mavi Grafik Baskılı T-Shirt",
-   "u": "https://gap.com.tr/grafik-baskili-t-shirt-871486-acik-mavi-1/",
+   "u": "https://gap.com.tr/grafik-baskili-t-shirt-886674-acik-mavi-1/",
    "once": 499.99,
    "simdi": 394.99
   },
   {
    "s": "gap",
-   "n": "GAP Beyaz Flutter Sleeve T-Shirt",
-   "u": "https://gap.com.tr/flutter-sleeve-t-shirt-871084-beyaz-2/",
+   "n": "GAP Lila Grafik Baskılı T-Shirt",
+   "u": "https://gap.com.tr/product/358043/",
    "once": 499.99,
    "simdi": 394.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Beyaz Mix & Match Cep T-Shirt",
-   "u": "https://gap.com.tr/mix-match-cep-t-shirt-877773-beyaz-2/",
-   "once": 529.99,
-   "simdi": 418.69
   },
   {
    "s": "ms",
-   "n": "Marks & Spencer 7'li Saf Pamuklu Araba Baskılı Çocuk Külot (",
-   "u": "https://www.marksandspencer.com.tr/bebek-multi-renk-7-li-saf-pamuklu-araba-baskili-cocuk-kulot-2-8-yas-10000001023291/",
+   "n": "Marks & Spencer Desenli Uzun Kollu Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-pembe-desenli-uzun-kollu-bluz-5646387292/",
    "once": 599.99,
    "simdi": 473.99
   },
   {
    "s": "gap",
-   "n": "GAP Beyaz Oversized Grafik Baskılı T-Shirt",
-   "u": "https://gap.com.tr/oversized-grafik-baskili-t-shirt-886678-beyaz-1/",
-   "once": 649.99,
-   "simdi": 513.49
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Tammy Çiçek Desenli Balensiz Bralet",
-   "u": "https://www.marksandspencer.com.tr/ic-giyim-koyu-kirmizi-mix-tammy-cicek-desenli-balensiz-bralet-10000000189421/",
-   "once": 649.99,
-   "simdi": 513.49
-  },
-  {
-   "s": "gap",
-   "n": "GAP Açık Pembe Sherpa-Lined Patik",
-   "u": "https://gap.com.tr/sherpa-lined-patik-816478-acik-pembe-1/",
+   "n": "GAP Lacivert Mix & Match Grafik Logo Fitilli Kolsuz T-Shirt",
+   "u": "https://gap.com.tr/mix-match-grafik-logo-fitilli-kolsuz-t-shirt-897685-lacivert-1/",
    "once": 699.99,
    "simdi": 552.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Açık Mavi Grafik Baskılı T-Shirt",
-   "u": "https://gap.com.tr/product/345061/",
-   "once": 699.99,
-   "simdi": 552.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Sarı Mix & Match Pull-On Jogger Eşofman Altı",
-   "u": "https://gap.com.tr/product/374289/",
-   "once": 699.99,
-   "simdi": 552.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Kırmızı Marvel Avengers Grafik Baskılı T-Shirt",
-   "u": "https://gap.com.tr/marvel-avengers-grafik-baskili-t-shirt-870361-kirmizi-1/",
-   "once": 699.99,
-   "simdi": 552.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Mavi First Favorites Organik Pamuk Bodysuit",
-   "u": "https://gap.com.tr/first-favorites-organik-pamuk-bodysuit-898582-mavi-1/",
-   "once": 699.99,
-   "simdi": 552.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Gri Gap Logo Kısa Kollu T-Shirt",
-   "u": "https://gap.com.tr/gap-logo-kisa-kollu-t-shirt-499950-gri-3/",
-   "once": 749.99,
-   "simdi": 592.49
-  },
-  {
-   "s": "gap",
-   "n": "GAP Açık Mavi Grafik Baskılı T-Shirt",
-   "u": "https://gap.com.tr/grafik-baskili-t-shirt-899353-acik-mavi-1/",
-   "once": 749.99,
-   "simdi": 592.49
-  },
-  {
-   "s": "gap",
-   "n": "GAP Kırmızı Pocket T-Shirt",
-   "u": "https://gap.com.tr/pocket-t-shirt-745882-kirmizi-2/",
-   "once": 799.99,
-   "simdi": 631.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Açık Pembe Kids Pull-On Etek",
-   "u": "https://gap.com.tr/kids-pull-on-etek-898889-acik-pembe-1/",
-   "once": 849.99,
-   "simdi": 671.49
-  },
-  {
-   "s": "gap",
-   "n": "GAP Lila Gap Logo Fitilli Atlet",
-   "u": "https://gap.com.tr/gap-logo-fitilli-atlet-585421-lila-4/",
-   "once": 899.99,
-   "simdi": 710.99
   },
   {
    "s": "gap",
    "n": "GAP Açık Yeşil Everyday Soft Gap Mini Logo T-Shirt",
-   "u": "https://gap.com.tr/everyday-soft-gap-mini-logo-t-shirt-799323-acik-yesil-3/",
+   "u": "https://gap.com.tr/product/354921/",
    "once": 899.99,
    "simdi": 710.99
   },
   {
    "s": "gap",
-   "n": "GAP Krem Gap × Disney Cozy-Lined Legging Tayt",
-   "u": "https://gap.com.tr/product/339975/",
-   "once": 899.99,
-   "simdi": 710.99
+   "n": "GAP Açık Mavi High Rise '70s Flare Jean Pantolon",
+   "u": "https://gap.com.tr/high-rise-70s-flare-jean-pantolon-569000-acik-mavi-1/",
+   "once": 1099.99,
+   "simdi": 868.99
   },
   {
    "s": "gap",
-   "n": "GAP Kırık Beyaz Gap × Disney Atlet",
-   "u": "https://gap.com.tr/gap-x-disney-atlet-898726-kirik-beyaz-2/",
-   "once": 899.99,
-   "simdi": 710.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Rugby Çocuk Polo Üst",
-   "u": "https://www.marksandspencer.com.tr/erkek-cocuk-sari-rugby-cocuk-polo-ust-10000001506644/",
-   "once": 899.99,
-   "simdi": 710.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuklu Jersey Tulum",
-   "u": "https://www.marksandspencer.com.tr/cocuk-lacivert-pamuklu-jersey-tulum-10000001529683/",
-   "once": 899.99,
-   "simdi": 710.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dokulu Hafif Kumaşlı Spor Üst",
-   "u": "https://www.marksandspencer.com.tr/kadin-bej-dokulu-hafif-kumasli-spor-ust-10000001409881/",
-   "once": 949.99,
-   "simdi": 750.49
-  },
-  {
-   "s": "gap",
-   "n": "GAP Kırmızı Gap Logo T-Shirt",
-   "u": "https://gap.com.tr/product/361965/",
-   "once": 999.99,
-   "simdi": 789.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Pembe Gap Logo T-Shirt",
-   "u": "https://gap.com.tr/product/323445/",
-   "once": 999.99,
-   "simdi": 789.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Beyaz Paw Patrol Oversized Grafik Baskılı T-Shirt",
-   "u": "https://gap.com.tr/product/370745/",
-   "once": 999.99,
-   "simdi": 789.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Koyu Yeşil Grafik Baskılı T-Shirt",
-   "u": "https://gap.com.tr/product/375881/",
-   "once": 999.99,
-   "simdi": 789.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Haki Paw Patrol Logo T-Shirt",
-   "u": "https://gap.com.tr/paw-patrol-logo-t-shirt-915335-haki-1/",
-   "once": 999.99,
-   "simdi": 789.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Koyu Mavi Horseshoe Jean Pantolon",
-   "u": "https://gap.com.tr/horseshoe-jean-pantolon-627634-koyu-mavi-5/",
-   "once": 1149.99,
-   "simdi": 908.49
-  },
-  {
-   "s": "gap",
-   "n": "GAP Mavi GapFit Brushed Jarse Yarım Fermuarlı T-Shirt",
-   "u": "https://gap.com.tr/gapfit-brushed-jarse-yarim-fermuarli-t-shirt-721991-mavi-3/",
+   "n": "GAP Mor Gap × Disney Bubble Sweatshirt Set",
+   "u": "https://gap.com.tr/gap-x-disney-bubble-sweatshirt-set-842852-mor-3/",
    "once": 1299.99,
    "simdi": 1026.99
   },
   {
    "s": "gap",
-   "n": "GAP Koyu Yeşil Softest Flannel Pijama Üstü",
-   "u": "https://gap.com.tr/softest-flannel-pijama-ustu-832946-koyu-yesil-2/",
-   "once": 1299.99,
-   "simdi": 1026.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Çok Renkli Organik Stretch Pamuk Bikini Külot (5'li)",
-   "u": "https://gap.com.tr/organik-stretch-pamuk-bikini-kulot-5-li-898376-cok-renkli-2/",
-   "once": 1299.99,
-   "simdi": 1026.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Bej Kids Gap Logo Pull-On Joggerlar",
-   "u": "https://gap.com.tr/product/380153/",
-   "once": 1299.99,
-   "simdi": 1026.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Açık Mavi Grafik Baskılı T-Shirt (2’li)",
-   "u": "https://gap.com.tr/product/375118/",
-   "once": 1299.99,
-   "simdi": 1026.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Siyah Çizgili Fitilli T-Shirt",
-   "u": "https://gap.com.tr/cizgili-fitilli-t-shirt-915373-siyah-1/",
-   "once": 1299.99,
-   "simdi": 1026.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Koyu Kahverengi CloseKnit Jersey Scoop-Back T-Shirt",
-   "u": "https://gap.com.tr/product/379067/",
+   "n": "GAP Pembe VintageSoft Grafik Baskılı Sweatshirt",
+   "u": "https://gap.com.tr/product/373056/",
    "once": 1299.99,
    "simdi": 1026.99
   },
   {
    "s": "ms",
-   "n": "Marks & Spencer Dantel Detaylı Askılı İpek Gecelik Üstü",
-   "u": "https://www.marksandspencer.com.tr/ic-giyim-siyah-dantel-detayli-askili-ipek-gecelik-ustu-10000000375712/",
-   "once": 1299.99,
-   "simdi": 1026.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Fair Isle Desenli Örme Bebek Kazak (0-3 Yaş)",
-   "u": "https://www.marksandspencer.com.tr/bebek-mavi-fair-isle-desenli-orme-bebek-kazak-0-3-yas-10000001267327/",
+   "n": "Marks & Spencer İşleme Detaylı Toparlayıcı Sütyen",
+   "u": "https://www.marksandspencer.com.tr/kadin-siyah-isleme-detayli-toparlayici-sutyen-5645629480/",
    "once": 1299.99,
    "simdi": 1026.99
   },
   {
    "s": "gap",
-   "n": "GAP Siyah High Rise Cheeky Straight Jean Pantolon",
-   "u": "https://gap.com.tr/high-rise-cheeky-straight-jean-pantolon-406628-siyah-2/",
+   "n": "GAP Gri Low Rise Baggy Kargo Khaki Pantolon",
+   "u": "https://gap.com.tr/low-rise-baggy-kargo-khaki-pantolon-518140-gri-3/",
    "once": 1399.99,
    "simdi": 1105.99
   },
   {
    "s": "gap",
-   "n": "GAP Gri Polo Yaka Triko Mini Elbise",
-   "u": "https://gap.com.tr/polo-yaka-triko-mini-elbise-510314-gri-3/",
-   "once": 1399.99,
-   "simdi": 1105.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Lacivert Essential Khaki Şort",
-   "u": "https://gap.com.tr/essential-khaki-sort-866125-lacivert-4/",
+   "n": "GAP Açık Kahverengi 7\" Relaxed Şort",
+   "u": "https://gap.com.tr/7-relaxed-sort-889839-acik-kahverengi-3/",
    "once": 1499.99,
    "simdi": 1184.99
   },
   {
    "s": "gap",
-   "n": "GAP Sarı Essential Khaki Şort",
-   "u": "https://gap.com.tr/essential-khaki-sort-866125-sari-6/",
+   "n": "GAP Beyaz Modern Fitilli Gap Logo T-Shirt",
+   "u": "https://gap.com.tr/product/350201/",
    "once": 1499.99,
    "simdi": 1184.99
   },
   {
    "s": "gap",
-   "n": "GAP Siyah 7.5\" Keten Karışımlı Şort",
-   "u": "https://gap.com.tr/product/387631/",
+   "n": "GAP Lila Denim Şort Etek",
+   "u": "https://gap.com.tr/denim-sort-etek-886390-lila-1/",
    "once": 1499.99,
    "simdi": 1184.99
   },
   {
    "s": "gap",
-   "n": "GAP Mavi Heavyweight Tonal Gap Logo T-Shirt",
-   "u": "https://gap.com.tr/product/362661/",
+   "n": "GAP Pembe Sesame Street VintageSoft Sweatshirt",
+   "u": "https://gap.com.tr/product/388326/",
+   "once": 1499.99,
+   "simdi": 1184.99
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Rosie Dantel Detaylı Body",
+   "u": "https://www.marksandspencer.com.tr/product/735609/",
    "once": 1499.99,
    "simdi": 1184.99
   },
   {
    "s": "gap",
-   "n": "GAP Lacivert Relaxed Hybrid Tech Şort",
-   "u": "https://gap.com.tr/relaxed-hybrid-tech-sort-897446-lacivert-2/",
-   "once": 1499.99,
-   "simdi": 1184.99
+   "n": "GAP Koyu Mavi Relaxed Straight Jean Pantolon",
+   "u": "https://gap.com.tr/product/350297/",
+   "once": 1799.99,
+   "simdi": 1421.99
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Zincir Detaylı Yuvarlak Yaka Yün Kazak",
+   "u": "https://www.marksandspencer.com.tr/kadin-krem-zincir-detayli-yuvarlak-yaka-yun-kazak-10000001393251/",
+   "once": 1799.99,
+   "simdi": 1421.99
+  },
+  {
+   "s": "gap",
+   "n": "GAP Siyah Keten Karışımlı Peplum Bluz",
+   "u": "https://gap.com.tr/product/369916/",
+   "once": 1999.99,
+   "simdi": 1579.99
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Keten Karışımlı Nakışlı Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-krem-keten-karisimli-nakisli-bluz-10000001693247/",
+   "once": 2399.99,
+   "simdi": 1895.99
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Yaka Detaylı Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-kahverengi-yaka-detayli-bluz-10000001634858/",
+   "once": 2399.99,
+   "simdi": 1895.99
+  },
+  {
+   "s": "gap",
+   "n": "GAP Kobalt Mavisi Relaxed Puffer Şişme Yelek",
+   "u": "https://gap.com.tr/product/372831/",
+   "once": 2599.99,
+   "simdi": 2053.99
+  },
+  {
+   "s": "gap",
+   "n": "GAP Beyaz Oversized Gap Logo Fransız Havlu Kumaş Fermuarlı S",
+   "u": "https://gap.com.tr/product/352799/",
+   "once": 2799.99,
+   "simdi": 2211.99
+  },
+  {
+   "s": "gap",
+   "n": "GAP Siyah Simli Triko Hırka",
+   "u": "https://gap.com.tr/simli-triko-hirka-614589-siyah-3/",
+   "once": 2999.99,
+   "simdi": 2369.99
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Saf Pamuklu Yandan Bağlamalı Bluz",
+   "u": "https://www.marksandspencer.com.tr/kadin-beyaz-saf-pamuklu-yandan-baglamali-bluz-10000001012506/",
+   "once": 2999.99,
+   "simdi": 2369.99
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Twill Kumaş Blazer Ceket",
+   "u": "https://www.marksandspencer.com.tr/kadin-bej-twill-kumas-blazer-ceket-10000001231344/",
+   "once": 3499.99,
+   "simdi": 2764.99
+  },
+  {
+   "s": "gap",
+   "n": "GAP Siyah Brannan Bear İşlemeli Pull-On Jogger Eşofman Altı",
+   "u": "https://gap.com.tr/product/318932/",
+   "once": 999.95,
+   "simdi": 789.96
+  },
+  {
+   "s": "gap",
+   "n": "GAP Beyaz Grafik Baskılı T-Shirt",
+   "u": "https://gap.com.tr/product/389995/",
+   "once": 999.95,
+   "simdi": 789.96
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Derin V Yaka Jersey Midi Elbise",
+   "u": "https://www.marksandspencer.com.tr/kadin-lacivert-derin-v-yaka-jersey-midi-elbise-10000001194050/",
+   "once": 4999.99,
+   "simdi": 3949.99
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer 5'li Dantel Detaylı Brazilian Külot Seti",
+   "u": "https://www.marksandspencer.com.tr/product/728263/",
+   "once": 1699.95,
+   "simdi": 1342.96
+  },
+  {
+   "s": "gap",
+   "n": "GAP Krem Pull-On Logo Jogger Eşofman Altı",
+   "u": "https://gap.com.tr/pull-on-logo-jogger-esofman-alti-907202-krem-1/",
+   "once": 1799.95,
+   "simdi": 1421.96
+  },
+  {
+   "s": "gap",
+   "n": "GAP Kahverengi VintageSoft Yaka Detaylı Gap Logo Sweatshirt",
+   "u": "https://gap.com.tr/product/388310/",
+   "once": 1999.95,
+   "simdi": 1579.96
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Saf Pamuklu 7'li Bodysuit (0-3 Yaş)",
+   "u": "https://www.marksandspencer.com.tr/7-li-organik-pamuklu-body-seti-6/",
+   "once": 1999.95,
+   "simdi": 1579.96
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Yılbaşı Temalı Saf Pamuklu Desenli Pijama Ta",
+   "u": "https://www.marksandspencer.com.tr/product/799256/",
+   "once": 1999.95,
+   "simdi": 1579.96
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Yün Karışımlı Örme Çocuk Hırka",
+   "u": "https://www.marksandspencer.com.tr/product/779502/",
+   "once": 1999.95,
+   "simdi": 1579.96
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Kısa Kollu Fermuarlı Hırka",
+   "u": "https://www.marksandspencer.com.tr/product/771783/",
+   "once": 2299.95,
+   "simdi": 1816.96
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Fitilli Bisiklet Yaka Örme Üst",
+   "u": "https://www.marksandspencer.com.tr/product/791501/",
+   "once": 2499.95,
+   "simdi": 1974.96
+  },
+  {
+   "s": "gap",
+   "n": "GAP Açık Yeşil Sherpa Astarlı Logo Fermuarlı Sweatshirt",
+   "u": "https://gap.com.tr/product/376487/",
+   "once": 2799.95,
+   "simdi": 2211.96
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Yılbaşı Temalı Spencer Bear™ Pijama Takımı",
+   "u": "https://www.marksandspencer.com.tr/product/715551/",
+   "once": 2999.95,
+   "simdi": 2369.96
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Önden Bağlamalı Transparan Gömlek",
+   "u": "https://www.marksandspencer.com.tr/product/803505/",
+   "once": 3299.95,
+   "simdi": 2606.96
+  },
+  {
+   "s": "ms",
+   "n": "Marks & Spencer Yılbaşı Temalı Pijama Takımı",
+   "u": "https://www.marksandspencer.com.tr/erkek-yesil-noel-temali-pijama-takimi-10000001831567/",
+   "once": 3499.95,
+   "simdi": 2764.96
   }
  ],
  "feedDegisti": true

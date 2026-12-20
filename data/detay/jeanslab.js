@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-20T02:58", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-20T18:25", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/corduroy-pleated-half-elastic-pa-p-372058": {"im":["LV04RD604G.PDK-1-260305010112478.jpg","LV04RD604G.PDK-2-260305010112583.jpg"]},
   "https://www.jeanslab.com/gomlek-p-323671": {"im":["76GALY10.N0132.003-1-260128010037082.jpg","76GALY10.N0132.003-2-260128010037233.jpg"]},
   "https://www.jeanslab.com/mont-p-336172": {"im":["77GAUD01.CQD55.899-1-240906075422973.jpg","77GAUD01.CQD55.899-2-240906075423154.jpg"]},
@@ -108,7 +108,6 @@
   "https://www.jeanslab.com/mont-p-369081": {"im":["50543616.346-1-251114124725343.jpg","50543616.346-2-251114124725545.jpg"]},
   "https://www.jeanslab.com/pantolon-p-369135": {"im":["50543953.001-1-251104010154698.jpg","50543953.001-2-251104010155007.jpg"]},
   "https://www.jeanslab.com/pantolon-p-369147": {"im":["50543953.404-1-251104010156937.jpg","50543953.404-2-251104010157506.jpg"]},
-  "https://www.jeanslab.com/pantolon-p-369262": {"im":["50547076.001-1-251104010221276.jpg","50547076.001-2-251104010221551.jpg"]},
   "https://www.jeanslab.com/mont-p-369292": {"im":["50547672.001-1-251104010224786.jpg","50547672.001-2-251104010224966.jpg"]},
   "https://www.jeanslab.com/pantolon-p-369296": {"im":["50547698.404-1-251218010016958.jpg","50547698.404-2-251218010017141.jpg"]},
   "https://www.jeanslab.com/mont-p-369338": {"im":["50548679.002-1-251121152703024.jpg","50548679.002-2-251121152703079.jpg"]},
@@ -587,6 +586,7 @@
   "https://www.jeanslab.com/2023-d-finitive-p-389668": {"im":["A10229.0KBBQ.01-1-260803110950584.jpg","A10229.0KBBQ.01-2-260803110950691.jpg"]},
   "https://www.jeanslab.com/1993-d-vyl-p-389721": {"im":["A15797.0KBBJ.01-1-260910010041294.jpg","A15797.0KBBJ.01-2-260910010041462.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-logolu-jean-mont-p-389723": {"im":["A15780.0BEBQ.02-1-260910010039738.jpg","A15780.0BEBQ.02-2-260910010039901.jpg"]},
+  "https://www.jeanslab.com/koyu-mavi-kadin-1971-d-sent-regular-jean-pantolon-p-389758": {"im":["A19869.09P81.01-1-260910010047081.jpg","A19869.09P81.01-2-260910010047335.jpg"]},
   "https://www.jeanslab.com/siyah-kadin-logolu-mont-p-389771": {"im":["A20124.0AKAD.9XX-1-260803111011012.jpg","A20124.0AKAD.9XX-2-260803111011142.jpg"]},
   "https://www.jeanslab.com/antrasit-erkek-logolu-desenli-t-shirt-p-389841": {"im":["A22652.0DLBW.96H-1-261102145850769.jpg","A22652.0DLBW.96H-2-261102145850959.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-logolu-sweat-p-389848": {"im":["A22660.0KNCN.900A-1-260803111026261.jpg","A22660.0KNCN.900A-2-260803111026467.jpg"]},
