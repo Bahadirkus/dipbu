@@ -207,16 +207,15 @@ export const BOT_UA = "DipbuBot/1.0 (+https://dipbu.app)";
 export const gorselBaslik = (url, o) => ({ "user-agent": BOT_UA, accept: "image/avif,image/webp,image/*,*/*;q=0.8", "accept-language": "tr-TR,tr;q=0.9,en;q=0.8",
   referer: (/^https:\/\/[a-z0-9.-]+$/i.test(o || "") ? o : new URL(url).origin) + "/" });
 /* Mağazadan çeker: büyük sürüm, sonra özgün adres; her deneme 5 sn ile sınırlı, olmazsa 0,4 sn ve 1 sn arayla iki tur daha
-   (v163). Model çağrısından önce: maliyet yok. Durum kaydı tur başına ("t": zaman aşımı, "x": bağlantı hatası). onbelleksiz:
-   Cloudflare önbelleğine bakmadan (yalnızca tanı). Döner { veri, tip }; olmazsa "gorsel <durumlar>" hatası. */
-export async function gorselCek(url, o, onbelleksiz) {
+   (v163). Model çağrısından önce: maliyet yok. Durum kaydı tur başına ("t": zaman aşımı, "x": bağlantı hatası). Döner { veri, tip }; olmazsa "gorsel <durumlar>" hatası. */
+export async function gorselCek(url, o) {
   const H = gorselBaslik(url, o), yollar = [...new Set([buyukKaynak(url), url])], durum = [];
   for (let tur = 0; tur < 3; tur++) {
     if (tur) await new Promise(r => setTimeout(r, tur === 1 ? 400 : 1000));
     for (const y of yollar) {
       const ctrl = new AbortController(), zt = setTimeout(() => ctrl.abort(), 5000);
       try {
-        const r = await fetch(y, Object.assign({ signal: ctrl.signal, headers: H }, onbelleksiz ? { cache: "no-store" } : { cf: { cacheTtlByStatus: { "200-299": 86400, "400-599": 0 } } }));
+        const r = await fetch(y, { signal: ctrl.signal, headers: H, cf: { cacheTtlByStatus: { "200-299": 86400, "400-599": 0 } } });
         const ct = r.headers.get("content-type") || "", boy = +(r.headers.get("content-length") || 0);
         if (r.ok && r.body && /^image\//.test(ct) && !(boy > EN_BUYUK_GIRDI)) { const b = await bayt(r); clearTimeout(zt); return { veri: b, tip: ct, durum }; }
         durum.push(r.status + (/^image\//.test(ct) ? (boy > EN_BUYUK_GIRDI ? ":buyuk" : "") : ":" + ct.slice(0, 20)));
@@ -404,40 +403,6 @@ export async function gkMankenUret(env, kaynak) {
 }
 
 // Worker'dan çağrılır: POST /manken, GET /manken/<anahtar>.jpg, GET /manken/taban/<cins>/<tohum>.jpg
-/* NOT: v165 canlıda doğrulanınca bu uç (ve app.js gorselTani, data/gorsel-tani.json) kaldırılacak.
-   Görsel tanısı (v164, yalnızca mağaza inceleme hesabı test@dipbu.app; başka herkese 404): mağaza görsel sunucularına Worker'dan
-   istek. tani: her örnek için tek istek (önbelleksiz) ve durum kodu; kabul: en çok 3 ürün, üretimdeki çekme adımıyla (yeniden
-   denemeli, önbelleksiz). Model çağrısı yok, jeton düşmez. Yalnızca izinli görsel sunucuları (GORSEL_SUNUCU). */
-async function gorselTani(req, env, cevap, izinli) {
-  if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
-  let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
-  if (!(await incelemeHesabi(req, env, g))) return cevap({ hata: "yok" }, 404, izinli);
-  const iyi = x => { try { const a = new URL(String(x && x.url || "")); return a.protocol === "https:" && GORSEL_SUNUCU.test(a.hostname); } catch (e) { return false; } };
-  const colo = req.cf && req.cf.colo, out = [];
-  if (g.mod === "tani") {
-    /* v165: her örnek iki kez: olduğu gibi (mağazanın Cloudflare önbelleği yanıtlayabilir) ve önbelleği atlayan sorguyla (asıl
-       sunucu); her satırda önbellek durumu (cf-cache-status) ve 200 olmayanın tam adresi (istemci yazar) */
-    const bir = async (u, o, sorgu) => { const t0 = Date.now(), c = new AbortController(), zt = setTimeout(() => c.abort(), 8000);
-      try { const r = await fetch(u + (sorgu ? (u.includes("?") ? "&" : "?") + "dipbu_tani=" + Date.now() : ""), { headers: gorselBaslik(u, o), cache: "no-store", signal: c.signal }), ct = r.headers.get("content-type") || "";
-        let n = 0; if (r.ok && /^image\//.test(ct)) n = (await r.arrayBuffer()).byteLength; else if (r.body) await r.body.cancel();
-        return { durum: r.status, onbellek: r.headers.get("cf-cache-status") || "-", tip: ct.slice(0, 24), kb: Math.round(n / 1024), ms: Date.now() - t0 };
-      } catch (e) { return { durum: e && e.name === "AbortError" ? "zaman aşımı" : "bağlantı hatası", ms: Date.now() - t0 }; } finally { clearTimeout(zt); } };
-    for (const x of (Array.isArray(g.ornek) ? g.ornek : []).filter(iyi).slice(0, 40)) {
-      const a = await bir(x.url, x.o, false), b = await bir(x.url, x.o, true);
-      out.push(Object.assign({ mag: String(x.mag || "").slice(0, 24), host: new URL(x.url).hostname, url: x.url, asil: b }, a));
-    }
-  } else if (g.mod === "kabul") {
-    for (const x of (Array.isArray(g.urunler) ? g.urunler : []).filter(iyi).slice(0, 3)) {
-      const t0 = Date.now();
-      // v165: depolar atlanır ve mağazanın Cloudflare önbelleği de sorguyla atlanır (asıl sunucu ölçülür); sonuç hiçbir yere yazılmaz
-      const u = x.url + (x.url.includes("?") ? "&" : "?") + "dipbu_tani=" + Date.now();
-      try { const r = await gorselCek(u, x.o, true); out.push({ ok: 1, kb: Math.round(r.veri.byteLength / 1024), once: r.durum, ms: Date.now() - t0 }); }
-      catch (e) { out.push({ ok: 0, hata: String(e && e.message || e).slice(0, 160), ms: Date.now() - t0 }); }
-    }
-  } else return cevap({ hata: "mod?" }, 400, izinli);
-  kayit({ tani: g.mod, colo, out: out.map(x => (x.mag || "") + ":" + (x.durum || (x.ok ? "ok" : x.hata)) + (x.asil ? "/" + x.asil.durum : "")).join(" ").slice(0, 900) });
-  return cevap({ colo, out }, 200, izinli);
-}
 export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (!env.MANKEN || !env.IMAGES) return cevap({ hata: "Mankende gösterim şu an kapalı." }, 503, izinli);
   const resim = (veri, t) => new Response(veri, { headers: { "content-type": t || "image/jpeg", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
@@ -451,7 +416,6 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
     try { return resim(await env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + tb[1] + "|" + tb[2])).taban(tb[1], +tb[2])); }
     catch (e) { return new Response("uretilemedi: " + String((e && e.message) || e).slice(0, 120), { status: 503 }); }
   }
-  if (url.pathname === "/manken/tani" && req.method === "POST") return gorselTani(req, env, cevap, izinli);
   if (url.pathname !== "/manken" || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
   if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
   let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
