@@ -1477,13 +1477,18 @@
   function fNorm(P) {
     const q = String(P.q || "").trim(), Q = qParse(q);   // aramada yazan cinsiyet seçili süzgecin önüne geçer; sıralama elle seçilmediyse aramadaki geçerlidir
     const tutar = v => { const n = Math.round(+String(v == null ? "" : v).replace(/[^\d]/g, "")); return n > 0 && n < 1e7 ? n : 0; };
-    return { k: Q.g || (WHO.some(w => w[0] === P.k) ? P.k : gender), y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: [...new Set(fList(P.b).map(t => t.replace(/^([acg]:\d{1,2})\.5$/, "$1,5")))], m: fList(P.m), r: fList(P.r).filter(v => /^[a-z]{2,10}$/.test(v)),
+    /* Cinsiyet adresten okunur (v167): liste ekranında adreste k yoksa "Hepsi"dir; hatırlanan cinsiyet yalnızca adrese yazılarak
+       uygulanır (kEkle). Böylece adres ile ekran her zaman aynıdır; geri/ileri tuşu ve paylaşılan bağlantı aynı görünümü açar.
+       Liste dışı ekranlarda (Dipbu AI araması) hatırlanan cinsiyet geçerli. */
+    return { k: Q.g || (WHO.some(w => w[0] === P.k) ? P.k : listeRotaMi(routeNow()) ? "all" : gender), y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: [...new Set(fList(P.b).map(t => t.replace(/^([acg]:\d{1,2})\.5$/, "$1,5")))], m: fList(P.m), r: fList(P.r).filter(v => /^[a-z]{2,10}$/.test(v)),
       i: [1, 30, 50, 60, 70].includes(+P.i) ? +P.i : 0, f: tutar(P.f), fa: tutar(P.fa), d: P.d === "1" ? 1 : 0, z: ["g", "h", "a", "d"].includes(P.z) ? P.z : "",
       s: (F_SORT.some(x => x[0] === P.s) && P.s) || Q.sort || "", q: q, n: parseInt(P.n, 10) || 0, t: /^[a-z0-9-]{1,24}$/.test(P.t || "") ? P.t : "" };
   }
+  const evBaglam = () => FCTX.base === "#/ev" || EVK.has(FCTX.cat) || (!!FCTX.store && (BRANDS[FCTX.store] || {}).kind === "ev");
   function findsLink(F, over) {
     const o = Object.assign({}, F, over), q = [], Q = qParse(o.q);
-    if (o.k && o.k !== gender && !Q.g) q.push("k=" + o.k);   // aramadan çıkan cinsiyet ve sıralama adrese yazılmaz: arama değişince onlar da değişir
+    // Cinsiyet her zaman adrese yazılır (Hepsi de: k=all), ev ürünlerinde ayrım yok. Aramadan çıkan cinsiyet ve sıralama yazılmaz: arama değişince onlar da değişir
+    if (!Q.g && !evBaglam()) q.push("k=" + (WHO.some(w => w[0] === o.k) ? o.k : "all"));
     ["y", "u", "b", "m", "r"].forEach(k => { if (k === "u" && FCTX.cat) return; const v = fList(o[k]); if (v.length) q.push(k + "=" + encodeURIComponent(v.join(FSEP))); });
     if (o.i) q.push("i=" + o.i); if (o.fa) q.push("fa=" + o.fa); if (o.f) q.push("f=" + o.f); if (o.d) q.push("d=1"); if (o.z) q.push("z=" + o.z); if (o.s && o.s !== Q.sort) q.push("s=" + o.s);
     if (o.q) q.push("q=" + encodeURIComponent(o.q)); if (o.t && (FCTX.cat || fList(o.u).length === 1)) q.push("t=" + o.t); if (o.n) q.push("n=" + o.n);
@@ -1695,7 +1700,9 @@
   const kimSekme = F => {
     const ev = !FCTX.store && !FCTX.br && kapsamEv(F);
     return '<nav class="ltabs" aria-label="Bölüm">' + WHO.map(w => { const on = !ev && F.k === w[0];
-      return '<a class="lt' + (on ? " on" : "") + '" href="' + (ev ? "#/" + (w[0] !== gender ? "?k=" + w[0] : "") : findsLink(F, { k: w[0], y: [], n: 0 })) + '" data-gtab="' + w[0] + '"' + (on ? ' aria-current="page"' : "") + ">" + w[1] + "</a>"; }).join("") +
+      // Kategori sayfasında: kategori o cinsiyetin kategori satırında yoksa Dipbu sayfası o cinsiyetle açılır (v167)
+      const yok = !ev && w[0] !== "all" && FCTX.cat && !EVK.has(FCTX.cat) && !kisayolKatlar(w[0]).keys.includes(FCTX.cat);
+      return '<a class="lt' + (on ? " on" : "") + '" href="' + (ev ? "#/" + (w[0] !== gender ? "?k=" + w[0] : "") : yok ? "#/?k=" + w[0] : findsLink(F, { k: w[0], y: [], n: 0 })) + '" data-gtab="' + w[0] + '"' + (on ? ' aria-current="page"' : "") + ">" + w[1] + "</a>"; }).join("") +
       (ev || evVar() ? '<a class="lt lt-ev' + (ev ? " on" : "") + '" href="#/ev"' + (ev ? ' aria-current="page"' : "") + ">Home</a>" : "") + "</nav>";
   };
   // Ev ürünlerinde beden yerine ölçü yazılır; ev bölümünde "Kimin için" sorulmaz
@@ -5139,7 +5146,7 @@
     const mr = (pBrandsTam() || pBrands()).filter(e => uy(norm(e.name)) && !magaza.some(k => bslug(BRANDS[k].name) === e.k)).sort((a, b) => b.n - a.n);
     const aiSatir = aiOku(v).kombin || v.trim().split(/\s+/).length >= 4 ? '<button class="qo" data-aigonder="' + esc(v.trim()) + '">' + I.spark + '<span class="qo-ad">Dipbu AI\'a sor<small>\u201c' + esc(v.trim()) + "\u201d için kombin ya da ürün seçsin</small></span></button>" : "";
     if (!kat.length && !magaza.length && !mr.length) return aiSatir;   // kısa yol yoksa sonuçlar zaten altta
-    return aiSatir + satir(findsLink(fNorm({ q: v }), { q: v, n: 0 }), "\u201c" + esc(v.trim()) + "\u201d ara", "", I.search) +
+    return aiSatir + satir(findsLink(fNorm({ q: v, k: sayfaK() }), { q: v, n: 0 }), "\u201c" + esc(v.trim()) + "\u201d ara", "", I.search) +
       kat.slice(0, 4).map(p => satir("#/urun/" + p.k + (EVK.has(p.k) ? "" : cinsY), esc(cinsAd + p.name), EVK.has(p.k) ? "Dipbu Home kategorisi" : "Kategori", I.grid)).join("") +
       magaza.slice(0, 3).map(k => satir("#/marka/" + k, esc(BRANDS[k].name), "Mağaza · " + katTotal(k).toLocaleString("tr-TR") + " ürün", I.shop)).join("") +
       mr.slice(0, 4).map(e => satir("#/indirim/" + e.k, esc(e.name), "Marka" + (e.n ? " · " + e.n.toLocaleString("tr-TR") + " ürün" : ""), I.tag)).join("");
@@ -5171,16 +5178,37 @@
   }
   /* Kategori kısa yolları (yalnızca ana sayfa akışında): yuvarlak fotoğraflı, yana kayan sıra. Fotoğraf o kategorinin
      Dipbu'daki en iyi indiriminden; dokununca kategorinin bütün ürünleri açılır. İlk sırada "Sırayla keşfet". */
-  function katKisayol(F) {
+  let KKAT = { f: null, m: {} };   // cinsiyet → kategori sırası (dip listesi değişince yeniden)
+  function kisayolKatlar(k) {
+    const f = findsRaw(); if (KKAT.f !== f) KKAT = { f, m: {} }; if (KKAT.m[k]) return KKAT.m[k];
     const say = {}, img = {};
-    findsRaw().forEach(x => { if (evMi(x) || !kimeUyar(x, F.k)) return; say[x.p] = (say[x.p] || 0) + 1; if (!img[x.p] && x.img) img[x.p] = x.img; });
-    const keys = Object.keys(say).filter(k => PMAP[k]).sort((a, b) => say[b] - say[a]);
+    f.forEach(x => { if (evMi(x) || !kimeUyar(x, k)) return; say[x.p] = (say[x.p] || 0) + 1; if (!img[x.p] && x.img) img[x.p] = x.img; });
+    return (KKAT.m[k] = { keys: Object.keys(say).filter(p => PMAP[p]).sort((a, b) => say[b] - say[a]), img });
+  }
+  function katKisayol(F) {
+    const { keys, img } = kisayolKatlar(F.k);
     if (keys.length < 4) return "";
     const dk = deckList(), foto = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     return '<div class="kbub" aria-label="Kategoriler">' +
       (dk.length ? '<a class="kb kdk" href="#/kaydir"><i>' + foto((dk.find(x => x.img) || {}).img) + '<em aria-hidden="true">' + I.heart + "</em></i><span>Sırayla keşfet</span></a>" : "") +
       keys.map(k => { const g = katGorsel(k, 1);   // kategori görseli (ürün fotoğrafı değil); yoksa ürün fotoğrafı
-        return '<a class="kb" href="#/urun/' + k + '"><i' + (g ? ' class="kg"' : "") + ">" + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async">' : foto(img[k])) + "</i><span>" + esc(PMAP[k].name) + "</span></a>"; }).join("") + "</div>";
+        return '<a class="kb" href="#/urun/' + k + "?k=" + F.k + '"><i' + (g ? ' class="kg"' : "") + ">" + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async">' : foto(img[k])) + "</i><span>" + esc(PMAP[k].name) + "</span></a>"; }).join("") + "</div>";   // cinsiyet adreste (v167)
+  }
+
+  /* Kategori sayfasındaki kategori satırı (v167): ana sayfadaki satırın aynısı ("Sırayla keşfet" yok), seçili cinsiyetin
+     kategorileri aynı sırayla; seçili kategori "Sırayla keşfet" halkasıyla işaretli. Başka kategoriye dokununca sayfa yerinde
+     değişir (data-kgec: geçmişe kayıt eklenmez), cinsiyet adreste kalır, diğer süzgeçler o kategoriye ait olduğu için bırakılır.
+     Ev kategorilerinde Dipbu Home kategorileri. */
+  function katSatiri(F, cat) {
+    const ev = EVK.has(cat), KI = ev ? katIndex() : null;
+    let keys, img = {};
+    if (ev) { const say = {}; Object.values(KI.m || {}).forEach(o => Object.keys(o).forEach(k => { if (EVK.has(k)) say[k] = (say[k] || 0) + o[k]; })); keys = [...EVK].filter(k => say[k] > 0); img = KI.ki || {}; }
+    else ({ keys, img } = kisayolKatlar(F.k));
+    if (!keys.includes(cat)) keys = [cat].concat(keys);
+    if (keys.length < 2) return "";
+    const foto = u => u ? '<img src="' + esc(ev ? kucukGorsel(u) : u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
+    return '<div class="kbub kbk" aria-label="Kategoriler">' + keys.map(k => { const g = katGorsel(k, 1), ic = "<i" + (g ? ' class="kg"' : "") + ">" + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async">' : foto(img[k])) + "</i><span>" + esc(PMAP[k].name) + "</span>";
+      return k === cat ? '<span class="kb on" aria-current="page">' + ic + "</span>" : '<a class="kb" href="#/urun/' + k + (ev ? "" : "?k=" + F.k) + '" data-kgec>' + ic + "</a>"; }).join("") + "</div>";
   }
 
   /* ===== Sırayla keşfet: ürünler önerilen sırada tek tek gelir. Sağa: favori, sola: geç, aşağı: sepet. Bakılan ürün yeniden gelmez. ===== */
@@ -5383,8 +5411,9 @@
     FCTX = { base: "#/urun/" + k, store: "", cat: k, br: "" };
     const F = fNorm(params), L = listing(params);
     const camps = specificFor(k).sort(byEnd);
+    // Büyük başlık yerine kategori satırı (v167); başlık ekran okuyucu için kalır, sayfa başlığı ve arama kutusu da adı taşır
     return { tab: "kategoriler", html: appbarFind(p.name + " içinde ara", L.v.q, "#/kategoriler") +
-      '<div class="lhead"><h1>' + esc(p.name) + "</h1></div>" + kimSekme(F) + L.html +
+      '<h1 class="sr">' + esc(p.name) + "</h1>" + kimSekme(F) + katSatiri(F, k) + L.html +
       campNote(esc(p.name) + " kampanyası olan mağazalar", camps, null, false) };
   }
 
@@ -5875,6 +5904,28 @@
     return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
+  /* Cinsiyete göre süzülen liste ekranları (v167): ana sayfa, Dipbu, kategori, mağaza ve marka sayfaları (ev ürünleri hariç).
+     Bu ekranlarda cinsiyet adresten okunur (fNorm). Cinsiyetsiz adresle uygulama içinden gelindiyse (alt menü, Kategoriler sayfası,
+     ürün sayfasındaki bağlantı) telefonda hatırlanan cinsiyet adrese yazılır; ana sayfa açılışta da. Dışarıdan açılan
+     cinsiyetsiz bağlantı (paylaşılan, arama motoru) herkeste "Hepsi" açar. */
+  function listeRotaMi(h) {
+    const { parts, params } = parse(h);
+    if (!parts.length) return true;
+    if (parts[0] === "dipbu") return !params.p;
+    if (parts[0] === "urun") return !!PMAP[parts[1]] && !EVK.has(parts[1]);
+    if (parts[0] === "marka") return !!BRANDS[parts[1]] && BRANDS[parts[1]].kind !== "ev";
+    if (parts[0] === "indirim") return !!parts[1] && !(parts[2] && EVK.has(parts[2]));
+    return false;
+  }
+  function kEkle(h) {
+    if (gender === "all" || !listeRotaMi(h)) return h;
+    const { parts, params } = parse(h);
+    if (WHO.some(w => w[0] === params.k) || (parts[0] === "urun" && WHO.some(w => w[0] === parts[2]))) return h;
+    return h + (h.includes("?") ? "&" : "?") + "k=" + gender;
+  }
+  // Açık sayfanın cinsiyeti (arama önerisinin bağlantısı aynı cinsiyette kalsın)
+  function sayfaK() { const h = routeNow(); if (!listeRotaMi(h)) return gender; const { parts, params } = parse(h); return WHO.some(w => w[0] === params.k) ? params.k : parts[0] === "urun" && WHO.some(w => w[0] === parts[2]) ? parts[2] : "all"; }
+
   const TITLES = { kisi:"Beden profili", adres:"Profilim", kaydir:"Sırayla keşfet", kategoriler:"Kategoriler", markalar:"Markalar", magazalar:"Mağazalar", kuponlar:"Kampanyalar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   /* Çizim sırasında beklenmeyen bir hata olursa ekran boş ya da yarım kalmaz: kısa bir açıklama ve
      çıkış yolları gösterilir, hata da (ölçüm açıksa) bildirilir. */
@@ -5992,16 +6043,22 @@
     const itg = document.getElementById("it-gal"); if (itg) galeriDokunus(itg, null);
     const satirlar = [...app.querySelectorAll(KAYAN)];
     if (cipYer) { const kul = new Set(); satirlar.forEach(row => { const i = cipYer.findIndex((c, j) => !kul.has(j) && c[0] === row.classList[0]); if (i >= 0) { kul.add(i); row.scrollLeft = cipYer[i][1]; } }); }
-    else satirlar.forEach(row => { if (row.classList.contains("lbar")) return; const on = row.querySelector(".chip.on, .ac.on, .lt.on"); if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 16; });
+    else satirlar.forEach(row => { if (row.classList.contains("lbar")) return; const on = row.querySelector(".chip.on, .ac.on, .lt.on, .kb.on"); if (!on) return;
+      // konum satıra göre (offsetLeft geniş ekranda ortalanmış kabın kenarından ölçüyordu, seçili öğe kaçıyordu)
+      const x = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft; if (x + on.offsetWidth > row.clientWidth) row.scrollLeft = x - 16; });
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
   }
 
   const yol = h => String(h).split("?")[0];
   const urunOf = h => (String(h).match(/[?&]p=([^&#]+)/) || [])[1] || "";
   let renkGecis = false;   // renk seçimi: aynı ürünün başka rengi, sayfa yerinde kalır
+  let yerine = false;      // goReplace ile gelindi (geçmişe kayıt eklenmedi)
   function onRoute() {
     closeSheet(true);
-    const h = routeNow();
+    let h = routeNow();
+    /* Uygulamada (# adresleri) bağlantılar go()'dan geçmeden açılır: cinsiyetsiz liste adresine yeni gelindiyse (geri değil)
+       hatırlanan cinsiyet burada adrese yazılır (sitede go() yazar) */
+    if (!PATHS && !yerine && !(stack.length > 1 && stack[stack.length - 2] === h)) { const h2 = kEkle(h); if (h2 !== h) { try { history.replaceState(null, "", h2); h = h2; } catch (e) {} } }
     /* Ürün sayfasından başka bir ürüne (benzer ürünler, sepetteki benzerler) geçilince sayfa başa döner.
        Yol aynı ("#/dipbu") olduğu için eskiden "aynı ekran" sayılıyor, yeni ürün eski kaydırma konumunda açılıyordu. */
     const baskaUrun = urunOf(h) !== urunOf(current) && !renkGecis;
@@ -6010,7 +6067,8 @@
     scrollPos[current] = window.scrollY;
     const onceki = current;
     let back = false;
-    if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; } else stack.push(h);
+    if (yerine) { yerine = false; stack[stack.length - 1] = h; }   // goReplace: geçmişe kayıt eklenmedi, yığına da eklenmez
+    else if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; } else stack.push(h);
     if (stack.length > 60) stack.splice(0, stack.length - 60);
     current = h;
     if (h.startsWith("#/hosgeldin")) { welcomeStep = 1; tmpPerks = null; }
@@ -6028,11 +6086,15 @@
   }
   window.addEventListener(PATHS ? "popstate" : "hashchange", onRoute);
   function go(h) {            // yeni sayfaya git (geçmişe eklenir)
+    h = kEkle(h);
     if (!PATHS) { location.hash = h; return; }
     if (routeNow() === h) return;
     history.pushState(null, "", urlOf(h)); onRoute();
   }
-  function goReplace(h) {     // geçmişe eklemeden git
+  function goReplace(h) {     // geçmişe eklemeden git: geçmişteki son kayıt bu adres olur (yığın da öyle)
+    h = kEkle(h);
+    if (routeNow() === h) return;
+    yerine = true;
     if (!PATHS) { location.replace(h); return; }
     history.replaceState(null, "", urlOf(h)); onRoute();
   }
@@ -6580,6 +6642,13 @@
     gizle(document);
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) gizle(n); }))).observe(document.body, { childList: true, subtree: true });
   }
+  // Kategori satırında başka kategori: sayfa yerinde değişir, geçmişe kayıt eklenmez (geri tuşu kategoriye girilen sayfaya döner)
+  document.addEventListener("click", e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest("a[data-kgec]"); if (!a) return;
+    const raw = a.getAttribute("href") || ""; if (!raw) return;
+    e.preventDefault(); goReplace(raw.startsWith("#") ? raw : "#" + raw);
+  });
   if (PATHS) {
     const fixLinks = root => { if (root.querySelectorAll) root.querySelectorAll('a[href^="#/"]').forEach(a => a.setAttribute("href", a.getAttribute("href").slice(1))); };
     fixLinks(document);
@@ -6718,12 +6787,15 @@
     let h = raw.startsWith("#") ? raw : "#" + raw;
     try { if (!raw.startsWith("#")) { const u = new URL(a.href, location.href); h = "#" + u.pathname + u.search; } } catch (er) {}
     if (yol(h) !== yol(routeNow())) return;      // başka sekmeye geçiş: yönlendirici halleder
+    h = kEkle(h);
     e.preventDefault(); e.stopPropagation();
     if (routeNow() !== h) { go(h); return; }     // süzgeçliyken önce temiz listeye
     basaSar();
   }, true);
 
   /* ================= Başlat ================= */
+  // Uygulama ana sayfadan açıldıysa (adres yalnızca "/") hatırlanan cinsiyet adrese yazılır: ekran ile adres aynı kalır
+  if (routeNow() === "#/") { const h1 = kEkle("#/"); if (h1 !== "#/") { try { history.replaceState(null, "", urlOf(h1)); stack[0] = h1; current = h1; } catch (e) {} } }
   refresh();
   trackSeen();
   render({ scroll: 0 });

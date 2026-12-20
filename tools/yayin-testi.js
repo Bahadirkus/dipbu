@@ -392,7 +392,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       const t = await ac("/");
       bak("ana sayfa: 60 kart, katalog dosyası beklenmiyor", t.kart() === 60 && t.istenen.filter(f => f !== "index.js").length === 0, t.kart() + " kart, " + t.istenen.join(","));
       bak("ana sayfa: Sırala, Filtrele, Beden, Marka, Kategori, Fiyat çubukta", ["Sırala", "Filtrele", "Beden", "Marka", "Kategori", "Fiyat"].every(a => [...t.d.querySelectorAll(".lbar .lb")].some(b => b.textContent.includes(a))), [...t.d.querySelectorAll(".lbar .lb")].map(b => b.textContent.trim()).join(" · "));
-      bak("ana sayfa: kategori kısa yolları kategori sayfasına gidiyor", t.d.querySelectorAll(".kbub a.kb").length >= 5 && [...t.d.querySelectorAll(".kbub a.kb")].slice(1).every(a => /\/urun\/[a-z]+$/.test(a.getAttribute("href"))));
+      bak("ana sayfa: kategori kısa yolları kategori sayfasına gidiyor (sayfanın cinsiyetiyle)", t.d.querySelectorAll(".kbub a.kb").length >= 5 && [...t.d.querySelectorAll(".kbub a.kb")].slice(1).every(a => /\/urun\/[a-z]+\?k=(all|kadin|erkek|cocuk)$/.test(a.getAttribute("href"))));   // v167: cinsiyet adreste
       const once = [...t.d.querySelectorAll(".pcard")].map(a => a.getAttribute("href"));
       tik(t, t.d.querySelector("[data-more]")); await t.durul();
       const sonra = [...t.d.querySelectorAll(".pcard")].map(a => a.getAttribute("href"));
@@ -550,6 +550,86 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
           bak("ürünü kalmayan tür: JS hatası yok", z.hatalar.length === 0, z.hatalar.join(" · "));
           z.w.close();
         } else bak("ürünü kalmayan tür örneği bulunamadı (atlandı)", true); })();
+      } })();
+      /* v167 (1): kategori sayfasında kategori satırı. Cinsiyet sekmelerinin altında, seçili kategori işaretli (aria-current),
+         "Sırayla keşfet" yok, büyük başlık yok (ekran okuyucu başlığı var); sıra ana sayfadaki satırla aynı; başka kategoriye
+         dokununca sayfa yerinde değişiyor (geçmiş uzunluğu aynı, geri tuşu kategoriye girilen sayfaya); kategori o cinsiyetin
+         satırında yoksa sekme Dipbu sayfasını o cinsiyetle açıyor. */
+      await (async () => { {
+        const ana = await ac("/?k=kadin");
+        const anaSira = [...ana.d.querySelectorAll(".kbub a.kb:not(.kdk)")].map(a => a.getAttribute("href").split("?")[0].replace("/urun/", ""));
+        ana.w.close();
+        const t = await ac("/urun/canta?k=kadin");
+        const row = t.d.querySelector(".kbub.kbk"), tabs = t.d.querySelector(".ltabs");
+        bak("kategori satırı: kategori sayfasında, cinsiyet sekmelerinin hemen altında", !!row && !!tabs && tabs.nextElementSibling === row);
+        const on = row && row.querySelector(".kb.on");
+        bak("kategori satırı: seçili kategori işaretli (Çanta, aria-current), Sırayla keşfet yok", !!on && /Çanta/.test(on.textContent) && on.getAttribute("aria-current") === "page" && !row.querySelector(".kdk, [href*='kaydir']"), on ? on.textContent : "yok");
+        const sira = row ? [...row.querySelectorAll(".kb")].map(a => a.classList.contains("on") ? "canta" : a.getAttribute("href").split("?")[0].replace("/urun/", "")) : [];
+        bak("kategori satırı: ana sayfadaki satırla aynı kategoriler, aynı sıra (Kadın)", sira.length >= 4 && JSON.stringify(sira) === JSON.stringify(anaSira), sira.join(",") + " / " + anaSira.join(","));
+        bak("kategori satırı: büyük başlık yok, ekran okuyucu başlığı ve 'Çanta içinde ara' var", !t.d.querySelector(".lhead") && /Çanta/.test((t.d.querySelector("h1.sr") || {}).textContent || "") && /Çanta içinde ara/.test(t.d.getElementById("pq").getAttribute("data-ph")));
+        bak("kategori satırı: bağlantılar cinsiyeti taşıyor ve yerinde geçiş (data-kgec)", row && [...row.querySelectorAll("a.kb")].every(a => /\?k=kadin$/.test(a.getAttribute("href")) && a.hasAttribute("data-kgec")));
+        const uz = t.w.history.length, hedef = row && row.querySelector('a.kb[href^="/urun/"]:not([href^="/urun/canta"])');
+        const hedefK = hedef ? hedef.getAttribute("href").split("?")[0].replace("/urun/", "") : "";
+        tik(t, hedef); await t.durul();
+        const on2 = t.d.querySelector(".kbub.kbk .kb.on");
+        bak("kategori satırı: başka kategoriye dokununca sayfa yerinde değişiyor, geçmişe kayıt eklenmiyor", t.w.location.pathname === "/urun/" + hedefK && /k=kadin/.test(t.w.location.search) && t.w.history.length === uz && !!on2 && t.adet() > 0,
+          t.w.location.href + " · geçmiş " + uz + "→" + t.w.history.length + " · " + (on2 ? on2.textContent : ""));
+        bak("kategori satırı: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+        t.w.close();
+        // Ana sayfa → kategori → satırdan başka kategori → geri: ana sayfa
+        const g = await ac("/?k=erkek");
+        const giris = g.d.querySelector('.kbub a.kb[href^="/urun/"]'); tik(g, giris); await g.durul();
+        const ikinci = g.d.querySelector(".kbub.kbk a.kb"); tik(g, ikinci); await g.durul();
+        const kat2 = g.w.location.pathname;
+        g.w.history.back(); await bekle(400); await g.durul();
+        bak("kategori satırı: satırla geçtikten sonra geri tuşu tek basışta ana sayfaya", kat2.startsWith("/urun/") && g.w.location.pathname === "/" && /k=erkek/.test(g.w.location.search) && !!g.d.querySelector(".kbub a.kdk, .kbub a.kb"), kat2 + " → " + g.w.location.href);
+        g.w.close();
+        // Kategori o cinsiyetin satırında yoksa sekme Dipbu sayfasını o cinsiyetle açar
+        const T = {}; ["kadin", "erkek", "cocuk"].forEach(k => { const a = []; T[k] = a; });
+        let ornek = null;
+        await (async () => { for (const k of ["kadin", "erkek", "cocuk"]) { const h = await ac("/?k=" + k); T[k] = [...h.d.querySelectorAll(".kbub a.kb:not(.kdk)")].map(a => a.getAttribute("href").split("?")[0].replace("/urun/", "")); h.w.close(); } })();
+        for (const k of ["kadin", "erkek", "cocuk"]) { const yok = Object.keys(T).find(g2 => g2 !== k && T[k].some(c => !T[g2].includes(c))); if (yok) { ornek = [T[k].find(c => !T[yok].includes(c)), k, yok]; break; } }
+        await (async () => { if (ornek) {
+          const s = await ac("/urun/" + ornek[0] + "?k=" + ornek[1]);
+          const sek = s.d.querySelector('.ltabs a[data-gtab="' + ornek[2] + '"]'), var_ = s.d.querySelector('.ltabs a[data-gtab="' + ornek[1] + '"]');
+          bak("cinsiyet sekmesi: kategori o cinsiyette yoksa Dipbu sayfası o cinsiyetle (" + ornek.join(" / ") + ")", !!sek && sek.getAttribute("href") === "/?k=" + ornek[2] && /^\/urun\//.test(var_.getAttribute("href")), sek ? sek.getAttribute("href") : "yok");
+          s.w.close();
+        } else bak("cinsiyet sekmesi: satırları farklı cinsiyet örneği yok (atlandı)", true); })();
+      } })();
+      /* v167 (2): adres ile ekran aynı. /urun/bot → Chelsea → Erkek → geri: Hepsi ve Chelsea'nin Hepsi sayısı; ileri: Erkek.
+         Alt tür ya da cinsiyet seçiliyken adres cinsiyeti taşıyor; dışarıdan açılan cinsiyetsiz adres hatırlanan cinsiyete bakmıyor;
+         ana sayfa açılışında hatırlanan cinsiyet adrese yazılıyor. */
+      await (async () => { {
+        const b = await ac("/urun/bot");
+        const ch = b.d.querySelector('.falt a.ac[href*="t=chelsea"]');
+        await (async () => { if (ch) {
+          tik(b, ch); await b.durul();
+          const hepsi = b.adet(), a1 = b.w.location.search;
+          bak("geri/cinsiyet: alt tür seçilince adres cinsiyeti taşıyor (k=all)", /k=all/.test(a1) && /t=chelsea/.test(a1), a1);
+          tik(b, b.d.querySelector('.ltabs a[data-gtab="erkek"]')); await b.durul();
+          const erkek = b.adet(), a2 = b.w.location.search;
+          b.w.history.back(); await bekle(400); await b.durul();
+          const geri = b.adet(), a3 = b.w.location.search, kim3 = (b.d.querySelector(".ltabs .lt.on") || {}).textContent;
+          bak("geri/cinsiyet: geri tuşunda cinsiyet adresten (Hepsi, sayı Chelsea Hepsi ile aynı)", a3 === a1 && kim3 === "Hepsi" && geri === hepsi && erkek < hepsi, [a1, hepsi, a2, erkek, a3, kim3, geri].join(" · "));
+          b.w.history.forward(); await bekle(400); await b.durul();
+          bak("geri/cinsiyet: ileri tuşunda Erkek ve Erkek sayısı", b.w.location.search === a2 && (b.d.querySelector(".ltabs .lt.on") || {}).textContent === "Erkek" && b.adet() === erkek, b.w.location.search + " · " + b.adet());
+        } else bak("geri/cinsiyet: Chelsea çipi var", false); })();
+        bak("geri/cinsiyet: JS hatası yok", b.hatalar.length === 0, b.hatalar.join(" · "));
+        b.w.close();
+        const erkekHafiza = w => { w.localStorage.setItem("ir-gender", JSON.stringify("erkek")); };
+        const d1 = await ac("/urun/bot?t=chelsea", erkekHafiza), d2 = await ac("/urun/bot?k=all&t=chelsea");
+        bak("paylaşılan cinsiyetsiz adres herkeste aynı: hatırlanan cinsiyet Erkek iken /urun/bot?t=chelsea Hepsi açılıyor", (d1.d.querySelector(".ltabs .lt.on") || {}).textContent === "Hepsi" && d1.adet() === d2.adet() && d1.w.location.search === "?t=chelsea", d1.adet() + " / " + d2.adet());
+        d1.w.close(); d2.w.close();
+        const r = await ac("/", erkekHafiza);
+        bak("ana sayfa açılışı: hatırlanan cinsiyet adrese yazılıyor (/?k=erkek, Erkek seçili)", r.w.location.search === "?k=erkek" && (r.d.querySelector(".ltabs .lt.on") || {}).textContent === "Erkek", r.w.location.href);
+        const kat = r.d.querySelector('.kbub a.kb[href^="/urun/"]');
+        bak("ana sayfa satırı: kategori bağlantısı sayfanın cinsiyetini taşıyor", !!kat && /\?k=erkek$/.test(kat.getAttribute("href")), kat ? kat.getAttribute("href") : "");
+        // Alt menüdeki Kategoriler → cinsiyetsiz /urun/… bağlantısı: hatırlanan cinsiyet adrese yazılır
+        r.w.history.pushState(null, "", "/kategoriler"); r.w.dispatchEvent(new r.w.PopStateEvent("popstate")); await bekle(300); await r.durul();
+        const yalin = [...r.d.querySelectorAll('#app a[href^="/urun/"]:not([href*="k="])')].find(a => !/^\/urun\/ev/.test(a.getAttribute("href")));
+        tik(r, yalin); await r.durul();
+        bak("uygulama içinden cinsiyetsiz bağlantı: hatırlanan cinsiyet adrese yazılıyor, ekran Erkek", !!yalin && /k=erkek/.test(r.w.location.search) && (r.d.querySelector(".ltabs .lt.on") || {}).textContent === "Erkek", (yalin ? yalin.getAttribute("href") : "bağlantı yok") + " → " + r.w.location.href);
+        r.w.close();
       } })();
       // Beden: seçenek sayfasında bir beden seçilip uygulanınca liste, düğmede yazan sayıyı verir
       await (async () => { {
