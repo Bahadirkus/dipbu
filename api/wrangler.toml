@@ -59,7 +59,7 @@ MANKEN_GUNLUK = "150"
 # Mankende gör aksesuarları (öncelik sırasıyla, virgülle): sapka, atki, kemer, kolye, kupe, saat. Boşsa aksesuar mankene gitmez
 # ("Mankende gösterilmeyen" notunda yazar). Aksesuar var olan ürün panolarına girer, referans görsel sayısı değişmez: görsel başına
 # maliyet değişmez. Görsel testinde güvenilir çizilen türler buraya yazılır.
-MANKEN_AKSESUAR = ""
+MANKEN_AKSESUAR = "atki,kemer"
 # Aksesuar değerlendirmesi (v163): yalnızca mağaza inceleme hesabı (INCELEME_EPOSTA) için açık; öncelik sırasıyla, en çok MANKEN_AKS_EN_COK.
 # Hesap girişte işaretlenir: değerlendirme için hesaptan çıkıp yeniden giriş yapılır.
 MANKEN_AKSESUAR_INCELEME = "atki,kemer,sapka,saat,kolye,kupe"

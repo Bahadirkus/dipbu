@@ -121,7 +121,7 @@ export function panolar(urunler) {
   /* Aksesuar yeni pano açmaz (referans görsel sayısı, dolayısıyla maliyet değişmez): kemer önce alt giyimin panosuna, diğerleri önce
      ayakkabı/çanta panosuna; pano başına en çok 4 ürün (2x2). Yer kalmazsa aksesuar mankende gösterilmez. */
   const yer = r => { const altP = Q.find(p => p.some(u => u.rol === "alt" || u.rol === "tek" || u.rol === "takim")), sonP = Q[Q.length - 1];
-    return (r === "kemer" ? [altP, sonP] : [sonP, altP]).concat(Q).filter(p => p && p.length < 4)[0]; };
+    return (r === "kemer" ? [altP, sonP] : [sonP, altP]).concat(Q).filter(p => p && p.length < 4 && !(p.length === 1 && BAS_ROL.test(p[0].rol)))[0]; };   // tek üst/dış panosu (baş kırpılır) aksesuar almaz
   urunler.filter(u => aksMi(u.rol)).forEach(u => { const p = yer(u.rol); if (p) p.push(u); });
   return Q;
 }
