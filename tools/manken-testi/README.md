@@ -1,10 +1,32 @@
 # Mankende gör kalite turu (B3): test seti, bugünkü talimat ve öneriler
 
-Bu oturumda Worker'a ve test hesabına erişim yoktu: görsel üretilmedi (B3 1. adımdan sonra durdu). Görselleri sen üretip aşağıdaki listeyle değerlendireceksin.
+Bu oturumda Worker'a ve test hesabına erişim yoktu; görselleri Bahadır üretip değerlendirdi.
+
+## Önce sonuçları (v161, 20 Aralık, 6 görsel, deneme kodsuz, karışık mod)
+
+| # | Sonuç |
+|---|---|
+| 1 | Temiz |
+| 2 | Ayakkabı küçük fark: ürün alçak dolgu topuklu loafer; düz tabanlı ve deliksiz çizildi |
+| 3 | Parçalar doğru; mankenin saçı açık, yüzü farklı, kazak örgüsü değişmiş |
+| 4 | Temiz |
+| 5 | Temiz (lacivert chino koyu çizildi, doğru) |
+| 6 | Temiz |
+
+"Bilinen hatalar" görsel modelinin hatası değil, yuvaya ürün seçiminin hatası: #6'da "Beyaz Dagi Active Mont"un fotoğrafı gri mermer desenli ince kapüşonlu mont (model fotoğrafı doğru çizdi; ürün "beyaz şişme mont" yuvasına seçilmemeliydi). #2'de "Dolgu Topuklu Ayakkabı"nın fotoğrafı neredeyse düz bir loafer. #5 doğru.
+
+## Kararlar (20 Aralık)
+
+1. Talimata renk/tür sıfatı eklenmez (eski öneri 1): ad ile fotoğraf uyuşmadığında model sıfatı çizer, görsel yanıltıcı olur. Doğru olan fotoğraftır.
+2. Pano dizilimi ve fotoğraf seçimi değişmez (eski öneri 2 ve 3): iki ürünlü panolar ve mankenli fotoğraflar doğru çizildi.
+3. Talimata yalnızca saç satırı eklendi (v162, istem sürümü 7): "The hairstyle stays exactly as in image 0, including how the hair is tied or pulled back; the hair is not let down or restyled."
+4. Çocuk mankeni bu sürümde yok; ayrı adım.
+5. Yuvaya ürün seçimi v162'de sıkılaştı (tür, renk, nitelik doğrulanmadan aday seçilmez): kod tarafı, `assets/app.js` kombinBul.
+
 
 ## Nasıl üretilir (en çok 40 görsel)
 
-**Önce (v161, yayından önce): 6 görsel**
+**Önce (v161, yayından önce): 6 görsel — yapıldı, sonuçlar yukarıda**
 
 1. Görseli üreteceğin hesapla giriş yap (sitede Mankende gör üyelik ister). Profil → "Kuponun var mı?" alanına deneme kodunu yaz → "Deneme kodu: sınırsız jeton açıldı." Jeton düşmez. Kod yoksa her görsel 1 jeton.
 2. Aşağıdaki tablodan #1'in bağlantısını aç. Panodaki ürünlerin tablodakilerle aynı olduğuna bak. Satıştan kalkan ürünün yerine benzeri gelir; öyleyse not et. 20 Aralık'ta yerel denemede 6 yetişkin bağlantının hepsi v161'de ve v162'de aynı ürünleri açtı.
@@ -100,7 +122,7 @@ Fashion catalog photo edit. Image 0 shows the man who is the model. Keep exactly
 3. **Ürün fotoğrafının seçimi.** Mağazanın ilk fotoğrafı gidiyor (Dagi'de `_1.webp`). İlk fotoğraf mankenli ya da arkadan çekilmişse model mankenin öteki giysisinden renk alabiliyor; talimat "ignore any person" dese de.
 4. **Segment.** Çocuk mankeni yok; çocuk kombinleri hiç gösterilemiyor.
 
-## Önerilen değişiklikler (uygulanmadı; maliyet değişmez)
+## İlk öneriler (19–20 Aralık; kararlar yukarıda, 1–3 uygulanmadı)
 
 1. **İngilizce renk ve tür:** ürün satırına katalogdaki renk alanından (`rk`) ve türden (`urunTS`) İngilizce sıfat ekle: "the **white puffer** coat (Beyaz Dagi Active Mont)", "the **navy chino** trousers (…)", "the **black wedge-heel** shoes (…)"; ayakkabıda "keep the same heel type and height". Veri zaten katalogda; talimat uzunluğu ücretlendirilmez.
 2. **Ayrıntılı ürüne tek pano:** pano sayısı aynı kalacak şekilde dış giyimi (mont) üstle değil tek başına, üstü altla aynı panoya koy (ust+alt yan yana, mont tek). Referans görsel sayısı değişmez.
