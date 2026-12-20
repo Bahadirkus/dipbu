@@ -1647,6 +1647,70 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("20 Aralık değişiklikleri: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
   } })();
+  // 5k) v163: yuva gevşetme ve etiket (a), satıştan kalkan ürün kararlı (3), paylaşılan bağlantıda katalogdaki ürün korunur (8),
+  // fotoğrafı alınamayan parça panoda işaretli, istekte deneme bayrağı yok, marka gidiyor (5, 6, 7)
+  await (async () => { if (katVar) {
+    let pay = null, mnk = null, mnkG = null;
+    const nr = x => String(x || "").toLocaleLowerCase("tr-TR").replace(/[ışğüöç]/g, c => ({ ı: "i", ş: "s", ğ: "g", ü: "u", ö: "o", ç: "c" })[c]);
+    const once = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.navigator.share = async o => { pay = o; };
+      w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "o.i", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }));
+      w.localStorage.setItem("ir-hak", JSON.stringify({ plus: false, uye: true, odeme: false, jeton: 0, hediye: 0, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 }, foto: { kalan: 25, sinir: 25, yenilenme: 0 }, at: Date.now() }));
+      w.fetch = async (u, o) => { if (/\/manken$/.test(String(u))) { const g = JSON.parse((o && o.body) || "{}"); if (g.varsa) return { ok: true, status: 200, json: async () => ({ yok: 1 }) }; mnkG = g; return mnk(g); }
+        return { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) }; };
+      w.Image = class { set src(v) { this._s = v; setTimeout(() => this.onload && this.onload(), 0); } get src() { return this._s; } }; };
+    const t = await ac("/ai", once), A = t.w.DIPBU_TEST.ai;
+    const tk = async (w, sec, ms) => { const el = typeof sec === "string" ? w.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new w.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 250); return true; };
+    const ta = t.d.getElementById("aiq"); ta.value = "İş görüşmesi kombini"; ta.closest("form").dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300);
+    await tk(t, '[data-kurkim="erkek"]'); await tk(t, "[data-kurkur]", 700); await t.durul();
+    // 7: fotoğrafı alınamayan parça: mesaj parçayı söyler, panoda o parça işaretli; istekte deneme yok, marka (m) var
+    const p0 = A.pano().filter(p => p.n);
+    mnk = g => ({ ok: false, status: 503, json: async () => ({ hata: "Gömleğin fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene.", img: g.urunler[0].img }) });
+    await tk(t, ".pano [data-ksmanken]", 1200);
+    const shm = t.d.getElementById("sheet");
+    bak("v163 (7): fotoğraf alınamadı: mesaj parçayı söylüyor, panoda o parça işaretli (tek)", !!shm && /Gömleğin fotoğrafı mağazadan alınamadı/.test(shm.textContent) && t.d.querySelectorAll(".pano .ks.foto-yok").length === 1 && /Fotoğrafı mağazadan alınamadı/.test((t.d.querySelector(".pano .ks.foto-yok .ks-uyari") || {}).textContent || ""),
+      t.d.querySelectorAll(".pano .ks.foto-yok").length + " işaret · " + (shm ? shm.textContent.slice(0, 80) : "sayfa yok"));
+    bak("v163 (5, 6): Mankende gör isteğinde deneme bayrağı yok, her ürünle marka (m) gidiyor", !!mnkG && !("deneme" in mnkG) && mnkG.urunler.every(u => typeof u.m === "string") && mnkG.urunler.some(u => u.m), JSON.stringify(mnkG && mnkG.urunler.map(u => u.m)));
+    await tk(t, "#sheet [data-close-sheet]", 300);
+    const isaretli = t.d.querySelector(".pano .ks.foto-yok"), ix = [...t.d.querySelectorAll(".pano .ks")].indexOf(isaretli);
+    const gec = isaretli && isaretli.querySelector('[data-ksgec$="|1"]'); if (gec) await tk(t, gec, 400);
+    bak("v163 (7): parça değişince işaret kalkıyor", !!gec && !t.d.querySelector(".pano .ks.foto-yok"), "kart " + ix);
+    // Paylaşım bağlantısı
+    await tk(t, "[data-kspaylas]", 300);
+    const url = (pay && pay.url) || "", kod = url.split("kombin=")[1] || "";
+    const o = kod ? JSON.parse(Buffer.from(kod.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")) : null;
+    const yap = ob => "/ai?kombin=" + Buffer.from(JSON.stringify(ob), "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const kartlar = w => [...w.d.querySelectorAll(".pano .ks")].map(k => ({ ad: (k.querySelector(".ks-ust b") || {}).textContent || "", h: (k.querySelector(".pcard") || { getAttribute: () => "" }).getAttribute("href") || "" }));
+    bak("v163: paylaşım bağlantısı çözülüyor", !!o && Array.isArray(o.s) && o.s.length >= 3, url.slice(0, 60));
+    if (o) {
+      const asil = kartlar(t);
+      // 8: katalogdaki ürün yuvanın süzgeçlerine uymasa da korunur (rengi ve adı bilerek başka yazılmış yuva)
+      const i8 = o.s.findIndex(a => /^(gomlek|pantolon|ayakkabi)$/.test(a[0]) && /^https:/.test(a[3] || ""));
+      const o8 = JSON.parse(JSON.stringify(o)); const renk8 = o8.s[i8][2] === "yesil" ? "mor" : "yesil";
+      o8.s[i8][1] = (renk8 === "yesil" ? "yeşil " : "mor ") + o8.s[i8][0].replace("gomlek", "gömlek").replace("ayakkabi", "ayakkabı"); o8.s[i8][2] = renk8;
+      const b8 = await ac(yap(o8), w => { once(w); });
+      const k8 = kartlar(b8), hedef = o.s[i8][3].replace(/^https?:\/\/(www\.)?/, "");
+      bak("v163 (8): paylaşılan kombinde katalogdaki ürün, yuvanın rengi/adı uymasa da değişmiyor", k8.some(k => k.h && decodeURIComponent(k.h).includes(hedef.slice(0, 40)) || k.h === asil[i8].h), "yuva " + i8 + ": " + (k8[i8] || {}).ad + " · " + (k8[i8] || {}).h.slice(0, 80) + " · beklenen " + asil[i8].h.slice(0, 80));
+      b8.w.close();
+      // 3: ürün artık katalogda yok: iki ayrı açılışta (oturum tohumu farklı) aynı yerine ürün, panoda tek satır
+      const o3 = JSON.parse(JSON.stringify(o)); const i3 = o3.s.findIndex(a => /^https:/.test(a[3] || ""));
+      o3.s[i3][3] = o3.s[i3][3].replace(/[^/]+\/?$/, "olmayan-urun-v163-p-99999999");
+      const ac3 = async () => { const w = await ac(yap(o3), x => { once(x); }); const k = kartlar(w), n = (w.d.querySelector(".pano") || {}).textContent || ""; w.w.close(); return { k, n }; };
+      const r1 = await ac3(), r2 = await ac3();
+      bak("v163 (3): satıştan kalkan ürünün yerine iki açılışta aynı ürün", !!r1.k[i3] && !!r1.k[i3].h && r1.k[i3].h === (r2.k[i3] || {}).h, (r1.k[i3] || {}).h + " | " + (r2.k[i3] || {}).h);
+      bak("v163 (3): panoda “1 ürün artık satışta değil, benzeriyle değiştirildi.”", /1 ürün artık satışta değil, benzeriyle değiştirildi\./.test(r1.n) && /1 ürün artık satışta değil/.test(r2.n), r1.n.slice(0, 160));
+      bak("v163 (3): öteki parçalar bağlantıdaki ürünler", r1.k.every((k, i) => i === i3 || k.h === asil[i].h), r1.k.map(k => k.h.slice(-30)).join(" | "));
+      // (a): "beyaz şişme mont" yuvası: ürün bulunur (tür gevşemez), etiket seçilen ürüne göre (nitelik ve renk üründe doğrulanır)
+      const oa = JSON.parse(JSON.stringify(o)); oa.s.push(["mont", "beyaz şişme mont", "beyaz", "", "", "kis", 0, oa.s[0][7] || ""]);
+      const wa = await ac(yap(oa), w => { once(w); }); const ka = kartlar(wa), pa = wa.w.DIPBU_TEST.ai.pano(), ja = pa.findIndex(p => p.pc.kategori === "mont");
+      const etiket = ja >= 0 ? nr(ka[ja] && ka[ja].ad) : "", urunAd = ja >= 0 ? nr(pa[ja].ad) : "";
+      bak("v163 (a): beyaz şişme mont yuvası gösteriliyor; etiketteki “şişme” ve tür (mont/kaban) seçilen üründe doğrulanıyor", ja >= 0 && pa[ja].n > 0 && /mont|kaban/.test(etiket) &&
+        (!/sisme/.test(etiket) || /sisme|puffer/.test(urunAd)) && /kaban/.test(etiket) === /\b(kaban|palto|trenckot|trench|kase|caban|coat)\b/.test(urunAd),
+        ja >= 0 ? (ka[ja] || {}).ad + " → " + pa[ja].ad : "mont yuvası yok");
+      bak("v163: JS hatası yok", t.hatalar.length === 0 && wa.hatalar.length === 0, t.hatalar.concat(wa.hatalar).join(" · "));
+      wa.w.close();
+    }
+    t.w.close();
+  } })();
   let kalan = 0;
   sonuc.forEach(([ok, ad, ay]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ay ? "  (" + ay + ")" : "")); });
   console.log(kalan ? "SONUÇ: " + kalan + " test kaldı — yayın durduruldu" : "SONUÇ: " + sonuc.length + " testin hepsi geçti");
