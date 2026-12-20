@@ -7,7 +7,7 @@
   { "store": "hatemoglu",       "slug": "hatemoglu",        "offer": 62033 },
   { "store": "hotic",           "slug": "hotic",            "offer": 60315, "sayfa": "next" },
   { "store": "koton",           "slug": "koton",            "offer": 5533, "kod": "^(\\d[A-Z]{3}\\d{5}[A-Z]{2})", "bedenBelBoy": true,
-    "beden": { "3": "3 Yaş", "5": "5 Yaş", "7": "7 Yaş", "9": "9 Yaş", "3-4": "3/4 Yaş", "4-5": "4/5 Yaş", "5-6": "5/6 Yaş", "6-7": "6/7 Yaş", "7-8": "7/8 Yaş",
+    "beden": { "STD": "Tek Beden", "3": "3 Yaş", "5": "5 Yaş", "7": "7 Yaş", "9": "9 Yaş", "3-4": "3/4 Yaş", "4-5": "4/5 Yaş", "5-6": "5/6 Yaş", "6-7": "6/7 Yaş", "7-8": "7/8 Yaş",
       "910": "9/10 Yaş", "112": "11/12 Yaş", "134": "13/14 Yaş", "104": "10-14 Yaş", "6-9": "6/9 Ay", "612": "6/12 Ay", "912": "9/12 Ay", "128": "12/18 Ay",
       "184": "18/24 Ay", "243": "24/36 Ay", "346": "34/36", "384": "38/40", "402": "40/42", "638": "36-38", "SM": "S/M", "ML": "M/L", "LXL": "L/XL", "XSS": "XS/S" } },
   { "store": "ayakkabidunyasi", "slug": "ayakkabi-dunyasi", "offer": 61684, "sayfaYok": "GitHub sunucularından bağlantı kabul etmiyor (robots.txt ve ana sayfa: TCP bağlantı zaman aşımı, 20 Aralık 2026); feed'de beden yok" },

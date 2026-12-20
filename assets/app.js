@@ -1966,7 +1966,7 @@
               "</div>" + (sel && st[sel] > 0 ? '<p class="it-stock' + (st[sel] <= 3 ? " low" : "") + '">' + (st[sel] <= 3 ? "Bu " + (evMi(x) ? "ölçüden" : "bedenden") + " son " + st[sel] + " adet" : "Bu " + (evMi(x) ? "ölçüden" : "bedenden") + " mağazada " + st[sel].toLocaleString("tr-TR") + " adet görüldü") + ".</p>" : "") +
               "<small>Mağazanın ürün listesinde stokta görünen " + (evMi(x) ? "ölçüler. Mağazanın sitesinde başka ölçüler" : "bedenler. Mağazanın sitesinde başka bedenler") + " de olabilir.</small></div>"
           : (x.szYok === 1 ? '<div class="it-sz"><h3>Beden</h3><p class="it-szyok">Mağazanın ürün listesinde beden bilgisi yok. Bedeni mağazanın sayfasında seçersin.</p></div>'
-            : x.szYok === 2 ? '<div class="it-sz"><h3>Beden <span>Tek ebat</span></h3></div>' : "") +
+            : x.szYok === 2 ? '<div class="it-sz"><h3>Beden <span>Tek beden</span></h3></div>' : "") +
             (st[""] > 0 ? '<p class="it-stock' + (st[""] <= 3 ? " low" : "") + '">' + (st[""] <= 3 ? "Son " + st[""] + " adet" : "Mağazada " + st[""].toLocaleString("tr-TR") + " adet görüldü") + ".</p>" : "")) +
         (D.d ? '<div class="it-desc"><h3>Ürün açıklaması</h3><p>' + esc(D.d) + "</p><small>" + esc(b.name) + " açıklamasından kısa alıntı; tamamı mağazanın sayfasında.</small></div>" : "") +
         '<div class="info it-info">' +
@@ -2099,7 +2099,7 @@
         : '<span class="cimg">' + (r.c.img ? '<img src="' + esc(r.c.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>") +
       '<span class="cbody"><b>' + esc(r.x ? r.x.n : r.c.n || "Bu ürün artık listede yok") + "</b>" +
       (!r.x && r.c.n ? '<span class="cmeta">' + (r.c.sz && !yerTutucu(r.c.sz) ? "Beden " + esc(r.c.sz) + " " : "") + "<em>Artık listede yok</em></span>" : "") +
-      (r.x ? '<span class="cmeta">' + (r.c.sz && !yerTutucu(r.c.sz) ? "Beden " + esc(r.c.sz) : r.x.szYok === 1 ? "Bedeni mağazada seçersin" : r.x.szYok === 2 ? "Tek ebat" : "") + (r.ok ? "" : ' <em>Stokta görünmüyor</em>') + "</span>" +
+      (r.x ? '<span class="cmeta">' + (r.c.sz && !yerTutucu(r.c.sz) ? "Beden " + esc(r.c.sz) : r.x.szYok === 1 ? "Bedeni mağazada seçersin" : r.x.szYok === 2 ? "Tek beden" : "") + (r.ok ? "" : ' <em>Stokta görünmüyor</em>') + "</span>" +
         '<span class="cprice">' + (r.x.eff < r.x.now ? "Sepette " : "") + tlx(r.x.eff) + "</span>" : "") + "</span>" +
       '<button class="clear-btn" data-cart-del="' + esc(r.c.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="Sepetten çıkar">' + I.x + "</button></div>";
     const nOk = rows.filter(r => r.ok).length;
@@ -4229,11 +4229,15 @@
     return [g.length ? g.join(", ") : "", a.length ? (g.length ? "" : "numara ") + a.join(", ") : "", c.length ? c.join(", ") : ""].filter(Boolean).join(" · "); };   // "M · 42" (v164)
   // Bedene uyar mı: true (stokta o beden var) · false (beden bilgisi var, o beden yok) · null (bilinmiyor ya da o tür beden seçilmedi)
   const bedenUyar = (x, bd) => { const t = x.szt || []; if (!t.length) return null; const g = t[0].split(":")[0]; if (!bd.some(v => v.split(":")[0] === g)) return null; return t.some(v => bd.includes(v)); };
+  /* Bedeni bilinmeyen ürün (mağaza beden vermiyor: Ayakkabı Dünyası, Fitmoda; "bedeni mağazada seçersin") beden seçilmiş
+     kombine girmez (21 Aralık): kişi o tür bedenini (giyim ya da ayakkabı numarası) yazdıysa ya da profilden geldiyse.
+     Tek beden (szYok 2) ve o tür bedeni seçilmemişse (yalnızca giyim bedeni verilmiş ayakkabı) eskisi gibi girer. */
+  const bedenYok = (x, bd) => x.szYok === 1 && !(x.szt || []).length && bd.some(v => v.split(":")[0] === szGroup(x));
   function kbSuz(kb, sl, l, src) {
     let r = l;
     const bd = kb.beden || [];
-    const bedenSec = m => { const tut = m.filter(x => bedenUyar(x, bd) === true), bil = m.filter(x => bedenUyar(x, bd) === null); return tut.length >= 3 ? tut : tut.concat(bil); };
-    if (bd.length) { const a = bedenSec(r); if (a.length) r = a; }   // bedeninde ürün önce; hiç yoksa parça yine gösterilir
+    const bedenSec = m => { const tut = m.filter(x => bedenUyar(x, bd) === true), bil = m.filter(x => bedenUyar(x, bd) === null && !bedenYok(x, bd)); return tut.length >= 3 ? tut : tut.concat(bil); };
+    if (bd.length) { const a = bedenSec(r); r = a.length ? a : r.filter(x => !bedenYok(x, bd)); }   // bedeninde ürün önce; hiç yoksa parça yine gösterilir (bedeni bilinmeyen hariç)
     const S = sl.kilit ? "" : kbMagaza(kb, sl, src);   // kilitli parça mağaza tercihinde de kalır
     if (S) {
       let a = r.filter(x => x.s === S);
@@ -4254,7 +4258,7 @@
     return kb.mS;
   }
   /* Tek mağaza: bu kombini kurabilen mağazalar (A2, A3). Zorunlu parçaların (çekirdek: üst + alt ya da elbise ya da takım, artı
-     ayakkabı) hepsi o mağazada, seçili kişi ve beden için bulunmalı (bedeninde stok yoksa sayılmaz, beden bilgisi yoksa sayılır);
+     ayakkabı) hepsi o mağazada, seçili kişi ve beden için bulunmalı (bedeninde stok yoksa ya da beden bilgisi yoksa sayılmaz);
      bütçe varsa çekirdeğin o mağazadaki en ucuz toplamı (kilitli parçaların fiyatıyla) bütçeyi aşmamalı. mod "altust" (giysiler
      tek mağaza): yalnızca giysiler mağazadan, ayakkabı herhangi bir mağazadan (en ucuzu sayılır). Kurulamayan mağaza listelenmez.
      Sıra: kombinin daha çok parçasını kapsayan, sonra kişinin sevdiği mağaza, sonra çekirdeği ucuz olan. */
@@ -4266,7 +4270,7 @@
     const magaza = sl => mod !== "altust" || MAG_ROL.test(rolBul(sl.pc));   // bu parça seçilen mağazadan mı gelmeli
     // Renk: kullanıcının yazdığı renk kesin (butceUydur da bırakmaz); şablonun rengi bütçe için bırakılabilir (butceSigdir son çare).
     // Şablon rengiyle de bütçeye sığan mağaza önce gelir (siyah ayakkabı isteyen kombine kahverengi düşmesin).
-    const aday = (sl, kesin) => { const b = yuvaBul(sl.pc, cins, src); let l = b.tum || b; if (bd.length) l = l.filter(x => bedenUyar(x, bd) !== false);
+    const aday = (sl, kesin) => { const b = yuvaBul(sl.pc, cins, src); let l = b.tum || b; if (bd.length) l = l.filter(x => bedenUyar(x, bd) !== false && !bedenYok(x, bd));
       const ri = sl.pc.renk && sl.pc.renk !== "cok" && (kesin || !(sl.pc.sab && !sl.pc.renkIstek)) ? renkPalet().findIndex(e => e[0] === sl.pc.renk) : -1;
       return ri >= 0 ? l.filter(x => !x.rk || (x.rk & (1 << ri))) : l; };
     const enUcuzlar = (sl, kesin) => { const m = new Map(); aday(sl, kesin).forEach(x => { const f = +x.eff || 0; if (!m.has(x.s) || f < m.get(x.s)) m.set(x.s, f); }); return m; };
@@ -5129,7 +5133,7 @@
     // panodaki her parçanın seçili ürünü: adı, türü, stili (senaryo testleri için)
     pano: () => { const kb = AI.kb; if (!kb) return []; const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
       return kb.slotlar.map(s => { const l = slotListe(s, kb, src), x = l[Math.min(s.sec || 0, Math.max(0, l.length - 1))];
-        return { pc: s.pc, n: l.length, ad: x ? qAd(x) : "", ts: x ? urunTS(x) : null, f: x ? +x.eff || 0 : null, s: x ? x.s : "", elle: !!s.elle, cocuk: x ? (x.g || []).includes("cocuk") : false, adaylar: l.slice(0, 8).map(y => [qAd(y), urunTS(y), (y.g || []).includes("cocuk"), qText(y), y.rk || 0]) }; }); } };
+        return { pc: s.pc, n: l.length, bilinmez: l.filter(y => bedenYok(y, kb.beden || [])).length, ad: x ? qAd(x) : "", ts: x ? urunTS(x) : null, f: x ? +x.eff || 0 : null, s: x ? x.s : "", elle: !!s.elle, cocuk: x ? (x.g || []).includes("cocuk") : false, adaylar: l.slice(0, 8).map(y => [qAd(y), urunTS(y), (y.g || []).includes("cocuk"), qText(y), y.rk || 0]) }; }); } };
   if (window.DIPBU_TEST) window.DIPBU_TEST.kombin = resim => { KOMBIN = { resim: resim || "data:image/jpeg;base64,AA==", durum: "yukleniyor", t0: Date.now() }; if (routeNow().indexOf("#/kombin") === 0) render({ scroll: 0 }); else go("#/kombin"); kombinSor(KOMBIN); };
   /* ===== Arama önerileri: yazarken kutunun altında kategori, mağaza ve marka kısa yolları; boşken son aramalar ve fotoğrafla arama ===== */
   function qOneriHtml(v) {
