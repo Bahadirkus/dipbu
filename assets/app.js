@@ -3782,7 +3782,7 @@
        canlı renk ("kırmızı bir kombin") tek vurgu olarak üst parçaya ya da elbiseye, diğerleri nötr kalır. */
     if (!yazilan.length) {
       const rk = norm(text).split(/[^a-z0-9]+/).map(renkKelime).find(Boolean);
-      const boya = q => { q.renk = rk; q.yok = ""; q.arama = RENK_TR[rk] + " " + renksiz(q.arama); };
+      const boya = q => { q.renk = rk; q.yok = ""; q.arama = RENK_TR[rk] + " " + renksiz(q.arama); q.renkIstek = 1; };   // kullanıcının rengi: bütçe için bırakılmaz
       if (rk && /^(siyah|beyaz|gri|lacivert|bej|kahve)$/.test(rk)) parcalar.filter(q => q.ana !== false && (rk === "siyah" ? /^(ust|alt|tek|takim|dis|ceket|ayak)$/ : /^(ust|alt|tek|takim|dis|ceket)$/).test(rolBul(q))).forEach(boya);
       else if (rk) { const ana = parcalar.find(q => /^(tek|ust)$/.test(rolBul(q))) || parcalar.find(q => q.ana !== false); if (ana) boya(ana); }
     }
@@ -3996,18 +3996,46 @@
     if (kb.mS === undefined) kb.mS = kombinMagazaSec(kb, src);
     return kb.mS;
   }
-  // En çok parçayı (giysileri önce) karşılayan mağaza; eşitlikte kişinin sevdiği mağaza ve listelerde öndeki ürünler
-  function kombinMagazaSec(kb, src) {
-    const say = {}, sira = {}, sev = tercihProfil().mag;
-    kb.slotlar.forEach(sl => {
-      const giysi = MAG_ROL.test(rolBul(sl.pc)); if (kb.mag === "altust" && !giysi) return;
-      let l = kombinBul(sl.pc, kbCins(kb), src); const bd = kb.beden || [];
-      if (bd.length) { const a = l.filter(x => bedenUyar(x, bd) !== false); if (a.length) l = a; }
-      const gor = new Set();
-      l.slice(0, 200).forEach((x, i) => { if (gor.has(x.s)) return; gor.add(x.s); say[x.s] = (say[x.s] || 0) + (giysi ? 10 : 1); sira[x.s] = (sira[x.s] || 0) + i; });
+  /* Tek mağaza: bu kombini kurabilen mağazalar (A2, A3). Zorunlu parçaların (çekirdek: üst + alt ya da elbise ya da takım, artı
+     ayakkabı) hepsi o mağazada, seçili kişi ve beden için bulunmalı (bedeninde stok yoksa sayılmaz, beden bilgisi yoksa sayılır);
+     bütçe varsa çekirdeğin o mağazadaki en ucuz toplamı (kilitli parçaların fiyatıyla) bütçeyi aşmamalı. mod "altust" (giysiler
+     tek mağaza): yalnızca giysiler mağazadan, ayakkabı herhangi bir mağazadan (en ucuzu sayılır). Kurulamayan mağaza listelenmez.
+     Sıra: kombinin daha çok parçasını kapsayan, sonra kişinin sevdiği mağaza, sonra çekirdeği ucuz olan. */
+  const CEKIRDEK_ROL = /^(ust|alt|tek|takim|ayak)$/, KURAN = new Map();
+  function kurabilenMagazalar(kb, src, mod) {
+    if (!kb.slotlar || !Array.isArray(src)) return [];
+    const bd = kb.beden || [], cins = kbCins(kb), anahtar = [mod, cins, bd.join(","), +kb.butce || 0, src.length, SUZ_T, src === SUZ ? 1 : 0, kb.slotlar.map(sl => [sl.pc.kategori, sl.pc.arama, sl.pc.renk, sl.pc.o, sl.kilit ? sl.u : ""].join("~")).join("|")].join("#");
+    if (KURAN.has(anahtar)) return KURAN.get(anahtar);
+    const magaza = sl => mod !== "altust" || MAG_ROL.test(rolBul(sl.pc));   // bu parça seçilen mağazadan mı gelmeli
+    // Renk: kullanıcının yazdığı renk kesin (butceUydur da bırakmaz); şablonun rengi bütçe için bırakılabilir (butceSigdir son çare).
+    // Şablon rengiyle de bütçeye sığan mağaza önce gelir (siyah ayakkabı isteyen kombine kahverengi düşmesin).
+    const aday = (sl, kesin) => { const b = kombinBul(sl.pc, cins, src); let l = b.tum || b; if (bd.length) l = l.filter(x => bedenUyar(x, bd) !== false);
+      const ri = sl.pc.renk && sl.pc.renk !== "cok" && (kesin || !(sl.pc.sab && !sl.pc.renkIstek)) ? renkPalet().findIndex(e => e[0] === sl.pc.renk) : -1;
+      return ri >= 0 ? l.filter(x => !x.rk || (x.rk & (1 << ri))) : l; };
+    const enUcuzlar = (sl, kesin) => { const m = new Map(); aday(sl, kesin).forEach(x => { const f = +x.eff || 0; if (!m.has(x.s) || f < m.get(x.s)) m.set(x.s, f); }); return m; };
+    const cekirdek = kb.slotlar.filter(sl => CEKIRDEK_ROL.test(rolBul(sl.pc)) && !sl.kilit), gevsek = new Map(), kesin = new Map();
+    cekirdek.forEach(sl => { gevsek.set(sl, enUcuzlar(sl, false)); kesin.set(sl, enUcuzlar(sl, true)); });
+    const kilitli = kb.slotlar.filter(sl => sl.kilit && CEKIRDEK_ROL.test(rolBul(sl.pc))).reduce((t, sl) => t + slotFiyat(kb, sl, src), 0);
+    const serbest = M => cekirdek.filter(sl => !magaza(sl)).reduce((t, sl) => { const v = [...M.get(sl).values()]; return t + (v.length ? Math.min(...v) : 0); }, kilitli);
+    const sG = serbest(gevsek), sK = serbest(kesin);
+    const toplam = (M, s, bas) => { let top = bas; for (const sl of cekirdek) { if (!magaza(sl)) continue; const f = M.get(sl).get(s); if (f === undefined) return Infinity; top += f; } return top; };
+    const magazalar = new Set(); cekirdek.filter(magaza).forEach(sl => gevsek.get(sl).forEach((f, s) => magazalar.add(s)));
+    const sev = tercihProfil().mag, B = +kb.butce || 0, out = [];
+    magazalar.forEach(s => {
+      if (!BRANDS[s]) return;
+      const top = toplam(gevsek, s, sG); if (top === Infinity || (B > 0 && top > B)) return;
+      const tk = toplam(kesin, s, sK), renkli = tk !== Infinity && !(B > 0 && tk > B);
+      const kapsam = kb.slotlar.filter(sl => magaza(sl) && aday(sl, false).some(x => x.s === s)).length;
+      out.push({ s, top: Math.round(renkli ? tk : top), kapsam, renkli });
     });
-    const l = Object.keys(say).sort((a, b) => (say[b] + (sev[b] || 0)) - (say[a] + (sev[a] || 0)) || (sira[a] || 0) - (sira[b] || 0));
-    return l[0] || "";
+    out.sort((a, b) => (b.renkli - a.renkli) || b.kapsam - a.kapsam || (sev[b.s] || 0) - (sev[a.s] || 0) || a.top - b.top);
+    if (KURAN.size > 60) KURAN.clear(); KURAN.set(anahtar, out);
+    return out;
+  }
+  // Mağaza seçilmediyse (mod yeni seçildi): kombini kurabilen mağazaların ilki; hiçbiri kuramıyorsa boş (mağaza sınırı yok)
+  function kombinMagazaSec(kb, src) {
+    const l = kurabilenMagazalar(kb, src, kb.mag === "altust" ? "altust" : "tek");
+    return l.length ? l[0].s : "";
   }
   /* Kişinin tarzı (cihazda, sunucuya gitmez): beğendiği ve sepete attığı ürünlerin mağazaları ve renkleri, kayıtlı
      kombinlerinin mağazaları, favori mağazaları. Kombin seçiminde küçük bir artı puan olur (günün kombininde kullanılmaz). */
@@ -4116,7 +4144,8 @@
      İstenen renk korunur. izinli: değişebilecek parçalar (ilk kurulumda yalnız yeni seçilenler: kayıtlı ürün değişmez).
      tek: tek adım ("Bütçeye uydur" düğmesi: en pahalı parça daha ucuzuyla). deneme: değiştirmez, adım mümkünse true
      (düğme yalnızca işe yarayacaksa çizilir). Değişince true. */
-  function butceUydur(kb, src, izinli, tek, deneme) {
+  /* renkSerbest: son çare (butceSigdir): şablonun koyduğu renk (sab) bütçe için bırakılır; kullanıcının yazdığı renk bırakılmaz */
+  function butceUydur(kb, src, izinli, tek, deneme, renkSerbest) {
     const B = +kb.butce || 0; if (!(B > 0)) return false;
     const L = new Map(kb.slotlar.map(s => [s, slotListe(s, kb, src)]));
     const fiyat = s => { const l = L.get(s), x = s.sec >= 0 && l.length ? l[Math.min(s.sec || 0, l.length - 1)] : null; return x ? +x.eff || 0 : 0; };
@@ -4126,7 +4155,7 @@
       let yapildi = false;
       for (const s of izinli.filter(s => !s.kilit && L.get(s) && L.get(s).length > 1).sort((a, b) => fiyat(b) - fiyat(a))) {
         const l = L.get(s), simdi = fiyat(s), kalan = B - (top - simdi);
-        const ri = s.pc.renk && s.pc.renk !== "cok" ? renkPalet().findIndex(e => e[0] === s.pc.renk) : -1, rbit = ri >= 0 ? 1 << ri : 0;
+        const ri = s.pc.renk && s.pc.renk !== "cok" && !(renkSerbest && s.pc.sab && !s.pc.renkIstek) ? renkPalet().findIndex(e => e[0] === s.pc.renk) : -1, rbit = ri >= 0 ? 1 << ri : 0;
         const uyar = x => (+x.eff || 0) < simdi && (!rbit || !x.rk || (x.rk & rbit));
         let j = l.findIndex(x => uyar(x) && x.eff <= kalan);
         if (j < 0) j = l.reduce((b, x, i) => uyar(x) && (b < 0 || x.eff < l[b].eff) ? i : b, -1);
@@ -4159,6 +4188,7 @@
       }
       if (kombinToplam(kb, src) <= B) break;
     }
+    if (kombinToplam(kb, src) > B) butceUydur(kb, src, izinli.filter(s => kb.slotlar.includes(s)), false, false, true);   // son çare: şablonun rengi (siyah ayakkabı…) bütçe için bırakılır
     kb._dusenAd = dusen.map(s => String(s.pc.arama || PMAP[s.pc.kategori].name).toLocaleLowerCase("tr-TR"));
     return dusen;
   }
