@@ -435,6 +435,9 @@ export async function appleIslem(env, islemId) {
   for (const kok of ["https://api.storekit.itunes.apple.com", "https://api.storekit-sandbox.itunes.apple.com"]) {
     const r = await fetch(kok + "/inApps/v1/transactions/" + encodeURIComponent(islemId), { headers: { authorization: "Bearer " + jwt } });
     if (r.status === 404) continue;
+    /* Canlı sunucu, uygulama App Store'da yayında değilken (inceleme öncesi) aynı anahtara 401 veriyor; test (sandbox) sunucusu
+       kabul ediyor (21 Aralık 2026 ölçümü). Canlıdaki 401'de test sunucusu da denenir; işlem orada da yoksa null döner. */
+    if (r.status === 401 && !kok.includes("sandbox")) continue;
     if (!r.ok) { const e = new Error("Apple doğrulaması " + r.status); e.kod = 502; throw e; }
     const ic = jwsIc((await r.json()).signedTransactionInfo);
     if (!ic || ic.bundleId !== bid) return null;
@@ -538,23 +541,6 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         const r = await D.inceleme(K.kim); return cevap(r.ok ? { ok: true, plus: true, gun: r.gun, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli);
       }
       if (!K.uye) return cevap({ hata: "Kupon için üye olmalısın.", giris: true }, 401, izinli); const r = await D.davet(K.kim, g.kod); return cevap(r.ok ? { ok: true, hediye: r.hediye || 0, hediyeKod: !!r.hediyeKod, jeton: r.jeton || 0, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli); }
-    /* GEÇİCİ TANI (21 Aralık 2026, Apple 401): yalnızca açık bilgiler — anahtarın açık (public) parmak izi, Key ID, Issuer'ın
-       son 4 hanesi ve Apple'ın cevabı. Gizli anahtar hiçbir biçimde dönmez. Sorun çözülünce kaldırılacak. */
-    if (yol === "/hak/tani-apple" && req.method === "GET") {
-      const o = { kid: env.APPLE_IAP_KEY_ID || "", iss4: String(env.APPLE_IAP_ISSUER || "").slice(-4), issUzunluk: String(env.APPLE_IAP_ISSUER || "").length, kidUzunluk: String(env.APPLE_IAP_KEY_ID || "").length, bid: env.APPLE_BUNDLE || "app.dipbu" };
-      try {
-        const k = await crypto.subtle.importKey("pkcs8", pemDer(env.APPLE_IAP_KEY), { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
-        const j = await crypto.subtle.exportKey("jwk", k);
-        o.acikParmakIzi = (await sha256(j.x + "." + j.y)).slice(0, 16);
-        const simdi = Math.floor(Date.now() / 1000);
-        const jwt = await jwtImzala("ES256", env.APPLE_IAP_KEY, { alg: "ES256", kid: env.APPLE_IAP_KEY_ID, typ: "JWT" }, { iss: env.APPLE_IAP_ISSUER, iat: simdi, exp: simdi + 1200, aud: "appstoreconnect-v1", bid: o.bid });
-        for (const kok of ["https://api.storekit.itunes.apple.com", "https://api.storekit-sandbox.itunes.apple.com"]) {
-          const r = await fetch(kok + "/inApps/v1/transactions/2000000000000001", { headers: { authorization: "Bearer " + jwt } });
-          o[kok.includes("sandbox") ? "sandbox" : "canli"] = r.status + " " + (await r.text()).slice(0, 200);
-        }
-      } catch (e) { o.hata = String((e && e.message) || e).slice(0, 160); }
-      return cevap(o, 200, izinli);
-    }
     if ((yol === "/hak/satin" || yol === "/hak/geriyukle") && req.method === "POST") {
       // Satın alma girişsiz de olur (bu cihaza yazılır; giriş yapınca hesaba geçer). Cihaz kimliği olmayan istek kabul edilmez.
       if (!K.uye && !K.cihaz) return cevap({ hata: "Satın alma doğrulanamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
