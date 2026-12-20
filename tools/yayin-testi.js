@@ -1569,6 +1569,74 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const n0 = (W0.MAGAZALAR || []).length;
     bak("sayfalarda mağaza sayısı MAGAZALAR ile aynı (ai.html, index.html)", n0 > 0 && new RegExp(" " + n0 + " mağazanın ürünlerinden").test(aiHtml) && new RegExp(", " + n0 + " mağaza:").test(idx) && !fs.existsSync(path.join(ROOT, "kuponlar.html")), String(n0));
   } })();
+  // 5j) 20 Aralık: tek adım soru (A1), tek mağaza ve mağaza seçici (A2), bütçe hiçbir yolda aşılmaz (A3), stil ve marka (A5),
+  // Mankende gör'de "Kombini kaydet", kayıtlı kombin kartında manken kapağı ve kartın tamamı (B4)
+  await (async () => { if (katVar) {
+    const once = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"');
+      w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "o.i", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }));
+      w.localStorage.setItem("ir-hak", JSON.stringify({ plus: false, uye: true, odeme: false, jeton: 0, hediye: 0, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 }, foto: { kalan: 25, sinir: 25, yenilenme: 0 }, at: Date.now() }));
+      w.fetch = async (u, o) => /\/manken$/.test(String(u))
+        ? { ok: true, status: 200, json: async () => { const g = JSON.parse((o && o.body) || "{}"); return g.varsa ? { yok: 1 } : { resim: "https://dipbu.app/assets/og-image.png", yeni: true, kullanilan: (g.urunler || []).map(x => x.img) }; } }
+        : { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) };   // AI'a ulaşılamıyor: yerel kurallar
+      w.Image = class { set src(v) { this._s = v; setTimeout(() => this.onload && this.onload(), 0); } get src() { return this._s; } }; };   // jsdom görsel indirmez: manken görseli "yüklendi" sayılır
+    const t = await ac("/ai", once), A = t.w.DIPBU_TEST.ai;
+    const tk = async (sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 250); return true; };
+    const yaz = async q => { const ta = t.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300); };
+    const yeni = async () => { if (await tk("[data-aiyeni]", 150)) { const g = t.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) await tk(g, 150); } };
+    const toplam = () => A.pano().reduce((s, p) => s + (p.n ? p.f || 0 : 0), 0);
+    const kur = async (q, cins) => { await yeni(); await yaz(q); await tk('[data-kurkim="' + cins + '"]', 250); await tk("[data-kurkur]", 700); await t.durul(); };
+    // A1: tek adım soru; kimin için seçilmeden "Kombini kur" kapalı; bütçe, beden ve tür sorulmaz
+    await yeni(); await yaz("Kış düğünü kombini");
+    const kd = t.d.querySelector("[data-kurkur]");
+    bak("A1: kombin isteğinde tek adım soru (kimin için ve mağaza), bütçe/beden/tür sorusu yok", !!t.d.querySelector("[data-kurkim]") && !!t.d.querySelector("[data-kurmag]") && !t.d.querySelector("[data-aicev]") && !!kd && kd.getAttribute("aria-disabled") === "true",
+      kd ? kd.outerHTML.slice(0, 90) : "soru yok");
+    await tk('[data-kurkim="kadin"]', 250); await tk("[data-kurkur]", 700); await t.durul();
+    bak("A1: kimin için seçilince kombin kuruldu (bütçesiz)", !!A.durum().kb && A.durum().kb.cins === "kadin" && A.pano().filter(p => p.n).length >= 3, String(A.pano().length));
+    // A3: 5.000 TL bütçe üç modda: ilk kombin, 10 Karıştır ve öneri çipleri bütçeyi aşmaz
+    const asim = []; let olcum = 0;
+    for (const [q, cins] of [["Kış düğünü kombini", "kadin"], ["İş görüşmesi kombini", "erkek"]]) {
+      await kur(q, cins);
+      await tk(".pano [data-kbbutce]", 300); await tk('#sheet [data-kbsec="butce|5000"]', 900); await t.durul();
+      for (const mod of ["", "altust", "tek"]) {
+        const mb = t.d.querySelector('.pano [data-kbmag="' + mod + '"]'); if (!mb || mb.getAttribute("aria-disabled") === "true") continue;
+        await tk(mb, 900); await t.durul();
+        const olc = ne => { const tp = toplam(); olcum++; if (tp > 5000) asim.push(q + " · " + (mod || "karışık") + " · " + ne + ": " + Math.round(tp)); };
+        olc("ilk");
+        for (let i = 0; i < 10; i++) { await tk(".pano [data-kskaristir]", 120); olc("karıştır " + (i + 1)); }
+        const cipler = [...t.d.querySelectorAll(".aim:last-of-type [data-aigonder]")].map(b => b.getAttribute("data-aigonder")).slice(0, 4);
+        for (const c of cipler) { await tk('.aim:last-of-type [data-aigonder="' + c.replace(/"/g, '\\"') + '"]', 500); await t.durul(); if (A.durum().kb && A.durum().kb.butce === 5000) olc("çip " + c); }
+      }
+    }
+    bak("A3: 5.000 TL bütçe üç modda ilk kombinde, 10 Karıştır'da ve çiplerde aşılmıyor", asim.length === 0 && olcum >= 44, olcum + " ölçüm " + asim.slice(0, 5).join(" | "));
+    // A2: Hepsi tek mağaza: bütün parçalar tek mağazadan, mağaza seçicide yalnız kurabilen mağazalar; kuramıyorsa mod kapalı ve nedeni yazılı
+    await kur("Kış düğünü kombini", "kadin");
+    await tk('.pano [data-kbmag="tek"]', 1200); await t.durul();
+    const tekS = new Set(A.pano().filter(p => p.n && p.s).map(p => p.s)), tekB = t.d.querySelector('.pano [data-kbmag="tek"]');
+    bak("A2: Hepsi tek mağaza: parçaların hepsi tek mağazadan ya da mod kapalı ve neden yazılı",
+      (tekB && tekB.classList.contains("on") && tekS.size === 1 && !!t.d.querySelector(".pano .kb-magl [data-kbmags].on")) || (tekB && tekB.getAttribute("aria-disabled") === "true"), [...tekS].join(",") + " " + (tekB ? tekB.className : ""));
+    // A5: stil sadakati: "sade", "Zara tarzı" → sade kombin; markanın adı cevapta yok; parçalar stile uyar
+    await kur("Zara tarzı sade kombin", "kadin");
+    const son = ((t.d.querySelectorAll(".aim") || []).length ? [...t.d.querySelectorAll(".aim")].pop().textContent : "").replace(/\s+/g, " ");
+    const stilH = A.durum().kb ? A.durum().kb.slotlar.map((sl, i) => A.stilDenet(i)).filter(x => x && x.ok === false).map(x => x.turAd + ":" + ["renk", "desen", "kesim", "tur", "stil"].filter(k => x[k] === false).join("/")) : ["kombin yok"];
+    bak("A5: marka tarzı → en yakın stil (Sade), markanın adı cevapta yok, parçalar stile uyuyor", A.durum().kb && A.durum().kb.st === "sade" && !/zara/i.test(son) && stilH.length === 0, (A.durum().kb || {}).st + " · " + son.slice(0, 80) + " · " + stilH.slice(0, 3).join(" | "));
+    // B4: Mankende gör'de "Kombini kaydet" pencerenin tek dolu düğmesi, kaydedince "Kaydedildi" ve kayıt görseli taşır
+    await kur("Kış düğünü kombini", "kadin");
+    await tk(".pano [data-ksmanken]", 1500);
+    const dolu = [...t.d.querySelectorAll("#sheet .btn.accent")].map(b => b.textContent.trim());
+    bak("B4: Mankende gör: görsel gelince tek dolu düğme “Kombini kaydet”", dolu.length === 1 && /Kombini kaydet/.test(dolu[0]), dolu.join(" | "));
+    await tk("#sheet [data-mnkkaydet]", 500);
+    const kb4 = (t.d.querySelector("#sheet [data-mnkkaydet]") || {}), kay = JSON.parse(t.w.localStorage.getItem("ir-kombinler") || "[]");
+    bak("B4: kaydedince “Kaydedildi”, kayıtta manken görseli", /Kaydedildi/.test(kb4.textContent || "") && kay.length === 1 && !!(kay[0].mnk && kay[0].mnk.resim), (kb4.textContent || "") + " " + JSON.stringify(kay.map(k => !!k.mnk)));
+    await tk("#sheet button[data-close-sheet]", 400);
+    t.w.history.pushState(null, "", "/favoriler?s=kombin"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(600);
+    const kart = t.d.querySelector(".kk-kart");
+    bak("B4: kayıtlı kombin kartında kapak manken görseli, kartı kaplayan “Kombini aç”, Paylaş ve Sil ayrı", !!kart && !!kart.querySelector(".kk-mnk img") && kart.classList.contains("kk-tik") && !!kart.querySelector(".kk-ac[data-kmbac]") && !!kart.querySelector("[data-kmbpaylas]") && !!kart.querySelector("[data-kmbsil]"),
+      kart ? kart.outerHTML.slice(0, 120) : "kart yok");
+    await tk(".kk-kart [data-kmbac]", 700);
+    bak("B4: kayıtlı kombin açılıyor (AI, pano)", /\/ai$/.test(t.w.location.pathname) && !!t.d.querySelector(".pano"), t.w.location.pathname);
+    bak("20 Aralık değişiklikleri: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+    t.w.close();
+  } })();
   let kalan = 0;
   sonuc.forEach(([ok, ad, ay]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ay ? "  (" + ay + ")" : "")); });
   console.log(kalan ? "SONUÇ: " + kalan + " test kaldı — yayın durduruldu" : "SONUÇ: " + sonuc.length + " testin hepsi geçti");
