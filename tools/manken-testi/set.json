@@ -1,0 +1,879 @@
+{
+ "aciklama": "Mankende gör kalite turu (B3) sabit test seti: 4 segment × 3 kombin. Ürünler sabit (bağlantı aynı ürünleri açar; ürün satıştan kalkarsa benzeri gelir). Bilinen hatalı ürünler: #6 Beyaz Dagi Active Mont, #5 lacivert chino, #2 dolgu topuklu ayakkabı.",
+ "olusturma": "2026-12-20",
+ "kombinler": [
+  {
+   "no": 1,
+   "segment": "Kadın",
+   "tur": "günlük",
+   "istek": "günlük kombin",
+   "cins": "kadin",
+   "cc": "",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBLYWTEsW4gZ3VubHVrIiwiYyI6ImthZGluIiwiY2MiOiIiLCJvIjoiZ3VubHVrIiwiayI6ImtpcyIsInMiOltbInRyaWtvIiwia2F6YWsiLCIiLCJodHRwczovL2dhcC5jb20udHIva3Jvc2UtYm90bmVjay1raXNhLWthemFrLTc3OTYxNC1rcmVtLyIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJwYW50b2xvbiIsIm1hdmkgamVhbiIsIm1hdmkiLCJodHRwczovL2dhcC5jb20udHIvcHJvZHVjdC8zNjM3MDQvIiwiIiwia2lzIiwwLCJndW5sdWsiXSxbImJvdCIsInNpeWFoIMOnaXptZSIsInNpeWFoIiwiaHR0cHM6Ly93d3cuaG90aWMuY29tLnRyL3NpeWFoLWthZGluLWRlcmktc2l5YWgtZGlraXMtZGV0YXlsaS15dW11c2FrLWRva3VsdS1rb3Zib3ktY2l6bWUtMDFib2gzMzY0ODBhMTAwLXAtMzgxMTYiLCIiLCJraXMiLDAsImd1bmx1ayJdLFsiYWtzZXN1YXIiLCJhdGvEsSIsIiIsImh0dHBzOi8vd3d3Lm1hcmtzYW5kc3BlbmNlci5jb20udHIva2FkaW4tZ3JpLWluY2UtY2l6Z2lsaS1wdXNrdWxsdS1hdGtpLTEwMDAwMDAxNzU4OTQ5LyIsIiIsImtpcyIsMCwiZ3VubHVrIl1dfQ",
+   "parcalar": [
+    {
+     "parca": "kazak",
+     "rol": "ust",
+     "magaza": "gap",
+     "urun": " krem krose botneck kisa kazak ",
+     "fiyat": 1185,
+     "adres": "https://gap.com.tr/krose-botneck-kisa-kazak-779614-krem/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "mavi jean",
+     "rol": "alt",
+     "magaza": "gap",
+     "urun": " acik mavi low rise ultrasoft 90s loose jean pantolon ",
+     "fiyat": 1185,
+     "adres": "https://gap.com.tr/product/363704/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "siyah çizme",
+     "rol": "ayak",
+     "magaza": "hotic",
+     "urun": " kadin deri siyah dikis detayli yumusak dokulu kovboy cizme ",
+     "fiyat": 5999,
+     "adres": "https://www.hotic.com.tr/siyah-kadin-deri-siyah-dikis-detayli-yumusak-dokulu-kovboy-cizme-01boh336480a100-p-38116",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "atkı",
+     "rol": "aks",
+     "magaza": "ms",
+     "urun": " ince cizgili puskullu atki ",
+     "fiyat": 1027,
+     "adres": "https://www.marksandspencer.com.tr/kadin-gri-ince-cizgili-puskullu-atki-10000001758949/",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "kadin",
+    "urunler": [
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/06/18/743371/0b852056-ef14-448e-bfd9-764edd80ba5e.jpg",
+      "ad": "Krem Kroşe Botneck Kısa Kazak",
+      "k": "triko",
+      "rol": "ust"
+     },
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/05/12/790902/9a867aa7-25b5-4b35-a5bc-a79ab52b5196.jpg",
+      "ad": "Açık Mavi Low Rise UltraSoft '90s Loose Jean Pantolon",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOH336480A100-1-261022064116693.jpg",
+      "ad": "Kadın Deri Siyah Dikiş Detaylı Yumuşak Dokulu Kovboy Çizme",
+      "k": "bot",
+      "rol": "ayak"
+     },
+     {
+      "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/09/21/929805/70ce5dd2-c6f5-4c1d-ba78-b68715f79288.jpg",
+      "ad": "İnce Çizgili Püsküllü Atkı",
+      "k": "aksesuar",
+      "rol": "atki"
+     }
+    ]
+   },
+   "v161_panolar": "ust | alt | ayak",
+   "v162_panolar": "ust | alt | ayak",
+   "v162_deneme_panolar": "ust | alt | ayak+atki"
+  },
+  {
+   "no": 2,
+   "segment": "Kadın",
+   "tur": "şık",
+   "istek": "şık kombin",
+   "cins": "kadin",
+   "cc": "",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBLYWTEsW4gc2lrIiwiYyI6ImthZGluIiwiY2MiOiIiLCJvIjoic2lrIiwiayI6InNpayIsInMiOltbImVsYmlzZSIsIm1pZGkgZWxiaXNlIiwiIiwiaHR0cHM6Ly93d3cubWFya3NhbmRzcGVuY2VyLmNvbS50ci9rYWRpbi1tYXZpLWNpY2VrLWRlc2VubGktdXp1bi1rb2xsdS1taWRpLWVsYmlzZS0xMDAwMDAwMDE2MjIyMC8iLCIiLCJraXMiLDAsInNpayJdLFsiYXlha2thYmkiLCJ0b3B1a2x1IGF5YWtrYWLEsSIsInNpeWFoIiwiaHR0cHM6Ly93d3cuaG90aWMuY29tLnRyL3NpeWFoLWthZGluLWRlcmktc2l5YWgtcHVza3VsbHUtZG9sZ3UtdG9wdWtsdS1heWFra2FiaS0wMWF5aDMwOTc1MGExMDAtcC0xODU3MSIsIiIsImtpcyIsMCwic2lrIl1dfQ",
+   "parcalar": [
+    {
+     "parca": "midi elbise",
+     "rol": "tek",
+     "magaza": "ms",
+     "urun": " cicek desenli uzun kollu midi elbise ",
+     "fiyat": 1185,
+     "adres": "https://www.marksandspencer.com.tr/kadin-mavi-cicek-desenli-uzun-kollu-midi-elbise-10000000162220/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "topuklu ayakkabı",
+     "rol": "ayak",
+     "magaza": "hotic",
+     "urun": " kadin deri siyah puskullu dolgu topuklu ayakkabi ",
+     "fiyat": 1499,
+     "adres": "https://www.hotic.com.tr/siyah-kadin-deri-siyah-puskullu-dolgu-topuklu-ayakkabi-01ayh309750a100-p-18571",
+     "bilinen_hata": true
+    }
+   ],
+   "manken_istegi": {
+    "cins": "kadin",
+    "urunler": [
+     {
+      "img": "https://a53e12-mns.akinoncloudcdn.com/products/2023/09/27/604133/c3d529fd-a5e0-4ea9-9902-207f6025b6cb.jpg",
+      "ad": "Çiçek Desenli Uzun Kollu Midi Elbise",
+      "k": "elbise",
+      "rol": "tek"
+     },
+     {
+      "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH309750A100-2-250430065659491.jpg",
+      "ad": "Kadın Deri Siyah Püsküllü Dolgu Topuklu Ayakkabı",
+      "k": "ayakkabi",
+      "rol": "ayak"
+     }
+    ]
+   },
+   "v161_panolar": "tek | ayak",
+   "v162_panolar": "tek | ayak",
+   "v162_deneme_panolar": "tek | ayak"
+  },
+  {
+   "no": 3,
+   "segment": "Kadın",
+   "tur": "mevsimlik dış giyimli",
+   "istek": "mont ile kış kombini",
+   "cins": "kadin",
+   "cc": "",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBLYWTEsW4gbWV2c2ltbGlrIiwiYyI6ImthZGluIiwiY2MiOiIiLCJvIjoiZ3VubHVrIiwiayI6ImtpcyIsInMiOltbInRyaWtvIiwia2F6YWsiLCIiLCJodHRwczovL2dhcC5jb20udHIva3Jvc2UtYm90bmVjay1raXNhLWthemFrLTc3OTYxNC1rcmVtLyIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJwYW50b2xvbiIsIm1hdmkgamVhbiIsIm1hdmkiLCJodHRwczovL2dhcC5jb20udHIvcHJvZHVjdC8zNjM3MDQvIiwiIiwia2lzIiwwLCJndW5sdWsiXSxbImJvdCIsInNpeWFoIMOnaXptZSIsInNpeWFoIiwiaHR0cHM6Ly93d3cuaG90aWMuY29tLnRyL3NpeWFoLWthZGluLWRlcmktc2l5YWgtZGlraXMtZGV0YXlsaS15dW11c2FrLWRva3VsdS1rb3Zib3ktY2l6bWUtMDFib2gzMzY0ODBhMTAwLXAtMzgxMTYiLCIiLCJraXMiLDAsImd1bmx1ayJdLFsiYWtzZXN1YXIiLCJhdGvEsSIsIiIsImh0dHBzOi8vd3d3LmplYW5zbGFiLmNvbS9iZXlhei1sb2dvbHUtdGFzbGkta2FkaW4tYXRraS1wLTM4ODU3MyIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJtb250IiwibW9udCIsIiIsImh0dHBzOi8vd3d3LmplYW5zbGFiLmNvbS9tb250LXAtMzcwMDQ2IiwiIiwia2lzIiwwLCJndW5sdWsiXV19",
+   "parcalar": [
+    {
+     "parca": "kazak",
+     "rol": "ust",
+     "magaza": "gap",
+     "urun": " krem krose botneck kisa kazak ",
+     "fiyat": 1185,
+     "adres": "https://gap.com.tr/krose-botneck-kisa-kazak-779614-krem/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "mavi jean",
+     "rol": "alt",
+     "magaza": "gap",
+     "urun": " acik mavi low rise ultrasoft 90s loose jean pantolon ",
+     "fiyat": 1185,
+     "adres": "https://gap.com.tr/product/363704/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "siyah çizme",
+     "rol": "ayak",
+     "magaza": "hotic",
+     "urun": " kadin deri siyah dikis detayli yumusak dokulu kovboy cizme ",
+     "fiyat": 5999,
+     "adres": "https://www.hotic.com.tr/siyah-kadin-deri-siyah-dikis-detayli-yumusak-dokulu-kovboy-cizme-01boh336480a100-p-38116",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "atkı",
+     "rol": "aks",
+     "magaza": "jeanslab",
+     "urun": " beyaz logolu tasli kadin atki ",
+     "fiyat": 3360,
+     "adres": "https://www.jeanslab.com/beyaz-logolu-tasli-kadin-atki-p-388573",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "mont",
+     "rol": "dis",
+     "magaza": "jeanslab",
+     "urun": " mont ",
+     "fiyat": 3999,
+     "adres": "https://www.jeanslab.com/mont-p-370046",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "kadin",
+    "urunler": [
+     {
+      "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/DW0DW21622.BDS-1-251104121011621.jpg",
+      "ad": "MONT",
+      "k": "mont",
+      "rol": "dis"
+     },
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/06/18/743371/0b852056-ef14-448e-bfd9-764edd80ba5e.jpg",
+      "ad": "Krem Kroşe Botneck Kısa Kazak",
+      "k": "triko",
+      "rol": "ust"
+     },
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/05/12/790902/9a867aa7-25b5-4b35-a5bc-a79ab52b5196.jpg",
+      "ad": "Açık Mavi Low Rise UltraSoft '90s Loose Jean Pantolon",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOH336480A100-1-261022064116693.jpg",
+      "ad": "Kadın Deri Siyah Dikiş Detaylı Yumuşak Dokulu Kovboy Çizme",
+      "k": "bot",
+      "rol": "ayak"
+     },
+     {
+      "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/W5BZ21.Z2NQ2.G012-1-260911154927382.jpg",
+      "ad": "BEYAZ LOGOLU TAŞLI KADIN ATKI",
+      "k": "aksesuar",
+      "rol": "atki"
+     }
+    ]
+   },
+   "v161_panolar": "dis+ust | alt | ayak",
+   "v162_panolar": "dis+ust | alt | ayak",
+   "v162_deneme_panolar": "dis+ust | alt | ayak+atki"
+  },
+  {
+   "no": 4,
+   "segment": "Erkek",
+   "tur": "günlük",
+   "istek": "günlük kombin",
+   "cins": "erkek",
+   "cc": "",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBFcmtlayBndW5sdWsiLCJjIjoiZXJrZWsiLCJjYyI6IiIsIm8iOiJndW5sdWsiLCJrIjoia2lzIiwicyI6W1sidHJpa28iLCJrYXphayIsIiIsImh0dHBzOi8vd3d3LmhhdGVtb2dsdS5jb20va2FodmVyZW5naS1yZWd1bGFyLWZpdC1kdXotYmFsaWtjaS15YWthLWtsYXNpay15dW4tdHJpa28ta2F6YWstcC0zNDIzMTAyMmEwMTAtMzUxIiwiIiwia2lzIiwwLCJndW5sdWsiXSxbInBhbnRvbG9uIiwibWF2aSBqZWFuIiwibWF2aSIsImh0dHBzOi8vd3d3LmplYW5zbGFiLmNvbS8yMDIzLWQtZmluaXRpdmUta295dS1tYXZpLWVya2VrLXJlZ3VsYXItamVhbi1wYW50b2xvbi1wLTM3NzE3NSIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJib3QiLCJrYWh2ZXJlbmdpIGJvdCIsImthaHZlIiwiaHR0cHM6Ly93d3cuYXlha2thYmlkdW55YXNpLmNvbS50ci9wcm92b3Eta2FodmUtZGVyaS1lcmtlay1ib3QtNTEyOTQwMDAzMTA0MyIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJha3Nlc3VhciIsImF0a8SxIiwiIiwiaHR0cHM6Ly93d3cuaGF0ZW1vZ2x1LmNvbS9ncmkta2dyaS1kZXNlbmxpLWF0a2ktcC0xMjExMjAyM2EwMDEtZ2tnciIsIiIsImtpcyIsMCwiZ3VubHVrIl1dfQ",
+   "parcalar": [
+    {
+     "parca": "kazak",
+     "rol": "ust",
+     "magaza": "hatemoglu",
+     "urun": " tuylenme yapmayan yunlu balikci yaka comfort fit tutun kazak ",
+     "fiyat": 519,
+     "adres": "https://www.hatemoglu.com/kahverengi-regular-fit-duz-balikci-yaka-klasik-yun-triko-kazak-p-34231022a010-351",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "mavi jean",
+     "rol": "alt",
+     "magaza": "jeanslab",
+     "urun": " 2023 d finitive koyu mavi erkek regular jean pantolon ",
+     "fiyat": 5975,
+     "adres": "https://www.jeanslab.com/2023-d-finitive-koyu-mavi-erkek-regular-jean-pantolon-p-377175",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "kahverengi bot",
+     "rol": "ayak",
+     "magaza": "ayakkabidunyasi",
+     "urun": " kahve deri erkek bot ",
+     "fiyat": 2550,
+     "adres": "https://www.ayakkabidunyasi.com.tr/provoq-kahve-deri-erkek-bot-5129400031043",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "atkı",
+     "rol": "aks",
+     "magaza": "hatemoglu",
+     "urun": " gri koyu gri cift tarafli atki ",
+     "fiyat": 749,
+     "adres": "https://www.hatemoglu.com/gri-kgri-desenli-atki-p-12112023a001-gkgr",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "erkek",
+    "urunler": [
+     {
+      "img": "https://www.hatemoglu.com/kahverengi-regular-fit-duz-balikci-yaka-klasik-yun-triko-kazak-p-34231022a010-351-balikci-yaka-kazak-hatemoglu-34231022a010-507997-24-B.jpg",
+      "ad": "Tüylenme Yapmayan Yünlü Balıkçı Yaka Comfort Fit Tütün Kazak",
+      "k": "triko",
+      "rol": "ust"
+     },
+     {
+      "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/A10229.0BEBD.01-1-260228010032038.jpg",
+      "ad": "2023 D-FINITIVE KOYU MAVİ ERKEK REGULAR JEAN PANTOLON",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0271499_0.jpeg",
+      "ad": "Kahve Deri Erkek Bot",
+      "k": "bot",
+      "rol": "ayak"
+     },
+     {
+      "img": "https://www.hatemoglu.com/gri-kgri-desenli-atki-p-12112023a001-gkgr-atki-hatemoglu-12112023a001-542966-26-B.jpg",
+      "ad": "Gri - Koyu Gri Çift Taraflı Atkı",
+      "k": "aksesuar",
+      "rol": "atki"
+     }
+    ]
+   },
+   "v161_panolar": "ust | alt | ayak",
+   "v162_panolar": "ust | alt | ayak",
+   "v162_deneme_panolar": "ust | alt | ayak+atki"
+  },
+  {
+   "no": 5,
+   "segment": "Erkek",
+   "tur": "şık",
+   "istek": "şık kombin",
+   "cins": "erkek",
+   "cc": "",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBFcmtlayBzaWsiLCJjIjoiZXJrZWsiLCJjYyI6IiIsIm8iOiJzaWsiLCJrIjoic2lrIiwicyI6W1siZ29tbGVrIiwiYcOnxLFrIG1hdmkgZ8O2bWxlayIsIm1hdmkiLCJodHRwczovL2dhcC5jb20udHIvcmVsYXhlZC1zdHJhaWdodC1oZW0tZmxhbm5lbC1nb21sZWstOTEwMjEzLWFjaWstbWF2aS8iLCIiLCJraXMiLDAsInNpayJdLFsicGFudG9sb24iLCJiZWogY2hpbm8gcGFudG9sb24iLCJiZWoiLCJodHRwczovL3d3dy5zcG9ydGhpbmsuY29tLnRyL2xldmlzLWxvb3NlLWZpdC1lcmtlay1zaXlhaC1wYW50b2xvbi0zNTU0OC0wMDAzIiwiIiwia2lzIiwwLCJzaWsiXSxbImF5YWtrYWJpIiwia2FodmVyZW5naSBsb2FmZXIiLCJrYWh2ZSIsImh0dHBzOi8vd3d3LmplYW5zbGFiLmNvbS9rYWh2ZXJlbmdpLWVya2VrLWRlcmktbG9hZmVyLWFsc3Rvbi1wZW5ueS1wLTM3NTA5OCIsIiIsImtpcyIsMCwic2lrIl0sWyJha3Nlc3VhciIsImthaHZlcmVuZ2kgZGVyaSBrZW1lciIsImthaHZlIiwiaHR0cHM6Ly93d3cuaG90aWMuY29tLnRyL3RhYmEtZXJrZWstZGVyaS10YWJhLWtlbWVyLTA2a2VoMjY5NDIwYTM3MC1wLTg5MTUiLCIiLCJraXMiLDAsInNpayJdXX0",
+   "parcalar": [
+    {
+     "parca": "açık mavi gömlek",
+     "rol": "ust",
+     "magaza": "gap",
+     "urun": " acik mavi relaxed straight hem flannel gomlek ",
+     "fiyat": 3160,
+     "adres": "https://gap.com.tr/relaxed-straight-hem-flannel-gomlek-910213-acik-mavi/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "bej chino pantolon",
+     "rol": "alt",
+     "magaza": "sporthink",
+     "urun": " chino loose fit erkek lacivert pantolon ",
+     "fiyat": 1500,
+     "adres": "https://www.sporthink.com.tr/levis-loose-fit-erkek-siyah-pantolon-35548-0003",
+     "bilinen_hata": true
+    },
+    {
+     "parca": "kahverengi loafer",
+     "rol": "ayak",
+     "magaza": "jeanslab",
+     "urun": " kahverengi erkek deri loafer alston penny ",
+     "fiyat": 9349,
+     "adres": "https://www.jeanslab.com/kahverengi-erkek-deri-loafer-alston-penny-p-375098",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "kahverengi deri kemer",
+     "rol": "aks",
+     "magaza": "hotic",
+     "urun": " erkek deri taba kemer ",
+     "fiyat": 599,
+     "adres": "https://www.hotic.com.tr/taba-erkek-deri-taba-kemer-06keh269420a370-p-8915",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "erkek",
+    "urunler": [
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/11/19/827249/79420176-eca2-4aa4-97ea-011b315131ef.jpg",
+      "ad": "Açık Mavi Relaxed Straight-Hem Flannel Gömlek",
+      "k": "gomlek",
+      "rol": "ust"
+     },
+     {
+      "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_153467_1.jpeg",
+      "ad": "Chino Loose Fit Erkek Lacivert Pantolon",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/803978015.001-1-260122114922342.jpg",
+      "ad": "KAHVERENGİ ERKEK DERİ LOAFER ALSTON PENNY",
+      "k": "ayakkabi",
+      "rol": "ayak"
+     },
+     {
+      "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/06KEH269420A370-0-250611112605906.jpg",
+      "ad": "Erkek Deri Taba Kemer",
+      "k": "aksesuar",
+      "rol": "kemer"
+     }
+    ]
+   },
+   "v161_panolar": "ust | alt | ayak",
+   "v162_panolar": "ust | alt | ayak",
+   "v162_deneme_panolar": "ust | alt+kemer | ayak"
+  },
+  {
+   "no": 6,
+   "segment": "Erkek",
+   "tur": "mevsimlik dış giyimli",
+   "istek": "mont ile kış kombini",
+   "cins": "erkek",
+   "cc": "",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBFcmtlayBtZXZzaW1saWsiLCJjIjoiZXJrZWsiLCJjYyI6IiIsIm8iOiJndW5sdWsiLCJrIjoia2lzIiwicyI6W1sidHJpa28iLCJrYXphayIsIiIsImh0dHBzOi8vd3d3LmhhdGVtb2dsdS5jb20va2FodmVyZW5naS1yZWd1bGFyLWZpdC1kdXotYmFsaWtjaS15YWthLWtsYXNpay15dW4tdHJpa28ta2F6YWstcC0zNDIzMTAyMmEwMTAtMzUxIiwiIiwia2lzIiwwLCJndW5sdWsiXSxbInBhbnRvbG9uIiwibWF2aSBqZWFuIiwibWF2aSIsImh0dHBzOi8vd3d3LmplYW5zbGFiLmNvbS8yMDIzLWQtZmluaXRpdmUta295dS1tYXZpLWVya2VrLXJlZ3VsYXItamVhbi1wYW50b2xvbi1wLTM3NzE3NSIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJib3QiLCJrYWh2ZXJlbmdpIGJvdCIsImthaHZlIiwiaHR0cHM6Ly93d3cuYXlha2thYmlkdW55YXNpLmNvbS50ci9wcm92b3Eta2FodmUtZGVyaS1lcmtlay1ib3QtNTEyOTQwMDAzMTA0MyIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJha3Nlc3VhciIsImF0a8SxIiwiIiwiaHR0cHM6Ly93d3cuaGF0ZW1vZ2x1LmNvbS9ncmkta2dyaS1kZXNlbmxpLWF0a2ktcC0xMjExMjAyM2EwMDEtZ2tnciIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJtb250IiwibW9udCIsIiIsImh0dHBzOi8vd3d3LmRhZ2kuY29tLnRyL3Byb2R1Y3RzL2JleWF6LWRhZ2ktYWN0aXZlLW1vbnQtMjJzbTc4MDAxYmRfYnkiLCIiLCJraXMiLDAsImd1bmx1ayJdXX0",
+   "parcalar": [
+    {
+     "parca": "kazak",
+     "rol": "ust",
+     "magaza": "hatemoglu",
+     "urun": " tuylenme yapmayan yunlu balikci yaka comfort fit tutun kazak ",
+     "fiyat": 519,
+     "adres": "https://www.hatemoglu.com/kahverengi-regular-fit-duz-balikci-yaka-klasik-yun-triko-kazak-p-34231022a010-351",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "mavi jean",
+     "rol": "alt",
+     "magaza": "jeanslab",
+     "urun": " 2023 d finitive koyu mavi erkek regular jean pantolon ",
+     "fiyat": 5975,
+     "adres": "https://www.jeanslab.com/2023-d-finitive-koyu-mavi-erkek-regular-jean-pantolon-p-377175",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "kahverengi bot",
+     "rol": "ayak",
+     "magaza": "ayakkabidunyasi",
+     "urun": " kahve deri erkek bot ",
+     "fiyat": 2550,
+     "adres": "https://www.ayakkabidunyasi.com.tr/provoq-kahve-deri-erkek-bot-5129400031043",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "atkı",
+     "rol": "aks",
+     "magaza": "hatemoglu",
+     "urun": " gri koyu gri cift tarafli atki ",
+     "fiyat": 749,
+     "adres": "https://www.hatemoglu.com/gri-kgri-desenli-atki-p-12112023a001-gkgr",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "mont",
+     "rol": "dis",
+     "magaza": "dagi",
+     "urun": " beyaz dagi active mont ",
+     "fiyat": 1000,
+     "adres": "https://www.dagi.com.tr/products/beyaz-dagi-active-mont-22sm78001bd_by",
+     "bilinen_hata": true
+    }
+   ],
+   "manken_istegi": {
+    "cins": "erkek",
+    "urunler": [
+     {
+      "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/22SM78001BD_BY_1.webp?v=1760456189",
+      "ad": "Beyaz Dagi Active Mont",
+      "k": "mont",
+      "rol": "dis"
+     },
+     {
+      "img": "https://www.hatemoglu.com/kahverengi-regular-fit-duz-balikci-yaka-klasik-yun-triko-kazak-p-34231022a010-351-balikci-yaka-kazak-hatemoglu-34231022a010-507997-24-B.jpg",
+      "ad": "Tüylenme Yapmayan Yünlü Balıkçı Yaka Comfort Fit Tütün Kazak",
+      "k": "triko",
+      "rol": "ust"
+     },
+     {
+      "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/A10229.0BEBD.01-1-260228010032038.jpg",
+      "ad": "2023 D-FINITIVE KOYU MAVİ ERKEK REGULAR JEAN PANTOLON",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0271499_0.jpeg",
+      "ad": "Kahve Deri Erkek Bot",
+      "k": "bot",
+      "rol": "ayak"
+     },
+     {
+      "img": "https://www.hatemoglu.com/gri-kgri-desenli-atki-p-12112023a001-gkgr-atki-hatemoglu-12112023a001-542966-26-B.jpg",
+      "ad": "Gri - Koyu Gri Çift Taraflı Atkı",
+      "k": "aksesuar",
+      "rol": "atki"
+     }
+    ]
+   },
+   "v161_panolar": "dis+ust | alt | ayak",
+   "v162_panolar": "dis+ust | alt | ayak",
+   "v162_deneme_panolar": "dis+ust | alt | ayak+atki"
+  },
+  {
+   "no": 7,
+   "segment": "Kız çocuk",
+   "tur": "günlük",
+   "istek": "günlük kombin",
+   "cins": "cocuk",
+   "cc": "kiz",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBLxLF6IMOnb2N1ayBndW5sdWsiLCJjIjoiY29jdWsiLCJjYyI6ImtpeiIsIm8iOiJndW5sdWsiLCJrIjoia2lzIiwicyI6W1sic3dlYXQiLCJzd2VhdHNoaXJ0IiwiIiwiaHR0cHM6Ly93d3cuZGFnaS5jb20udHIvcHJvZHVjdHMvZWtydS1iYXNraWxpLXN3ZWF0LTIxd2cxMTAxNGdiX2VrIiwiIiwia2lzIiwwLCJndW5sdWsiXSxbInBhbnRvbG9uIiwiamVhbiIsIm1hdmkiLCJodHRwczovL2dhcC5jb20udHIvYXlpLWNlcC1kZW5pbS1zYWxvcGV0LTg5NzczMi1tYXZpLyIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJib3QiLCJib3QiLCIiLCJodHRwczovL3RyLnB1bWEuY29tL211bHRpZmxleC0yLWNvY3VrLWJvdHUtNDAyODQ3LTAxLmh0bWwiLCIiLCJraXMiLDAsImd1bmx1ayJdXX0",
+   "parcalar": [
+    {
+     "parca": "sweatshirt",
+     "rol": "ust",
+     "magaza": "dagi",
+     "urun": " ekru baskili sweat ",
+     "fiyat": 200,
+     "adres": "https://www.dagi.com.tr/products/ekru-baskili-sweat-21wg11014gb_ek",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "jean",
+     "rol": "alt",
+     "magaza": "gap",
+     "urun": " mavi ayi cep denim salopet ",
+     "fiyat": 1580,
+     "adres": "https://gap.com.tr/ayi-cep-denim-salopet-897732-mavi/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "bot",
+     "rol": "ayak",
+     "magaza": "puma",
+     "urun": " multiflex 2 cocuk botu ",
+     "fiyat": 2774,
+     "adres": "https://tr.puma.com/multiflex-2-cocuk-botu-402847-01.html",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "cocuk",
+    "urunler": [
+     {
+      "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/21WG11014GB_EK_1.webp?v=1760456209",
+      "ad": "Ekru Baskılı Sweat",
+      "k": "sweat",
+      "rol": "ust"
+     },
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/06/17/799837/7c6919d2-a7c9-451d-8311-3a35ee47a910.jpg",
+      "ad": "Mavi Ayı Cep Denim Salopet",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/402847/01/sv01/fnd/TUR/w/1000/h/1000/fmt/png",
+      "ad": "MULTIFLEX 2 Çocuk Botu",
+      "k": "bot",
+      "rol": "ayak"
+     }
+    ]
+   },
+   "v161_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_deneme_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var."
+  },
+  {
+   "no": 8,
+   "segment": "Kız çocuk",
+   "tur": "şık",
+   "istek": "şık kombin",
+   "cins": "cocuk",
+   "cc": "kiz",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBLxLF6IMOnb2N1ayBzaWsiLCJjIjoiY29jdWsiLCJjYyI6ImtpeiIsIm8iOiJzaWsiLCJrIjoic2lrIiwicyI6W1siZWxiaXNlIiwiZWxiaXNlIiwiIiwiaHR0cHM6Ly93d3cuZGFnaS5jb20udHIvcHJvZHVjdHMvbGFjaXZlcnQtcG9sby15YWthLWJhc2tpLWRldGF5bGkta29sZWotZWxiaXNlc2ktMjN3Zzg2MDMwdGFfMzM3IiwiIiwia2lzIiwwLCJzaWsiXSxbImF5YWtrYWJpIiwiYmFiZXQiLCIiLCJodHRwczovL3d3dy5tYXJrc2FuZHNwZW5jZXIuY29tLnRyL3Byb2R1Y3QvNzk0Mjc5LyIsIiIsImtpcyIsMCwic2lrIl1dfQ",
+   "parcalar": [
+    {
+     "parca": "elbise",
+     "rol": "tek",
+     "magaza": "dagi",
+     "urun": " lacivert polo yaka baski detayli kolej elbisesi ",
+     "fiyat": 1000,
+     "adres": "https://www.dagi.com.tr/products/lacivert-polo-yaka-baski-detayli-kolej-elbisesi-23wg86030ta_337",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "babet",
+     "rol": "ayak",
+     "magaza": "ms",
+     "urun": " simli fiyonk detayli kadife babet ",
+     "fiyat": 1975,
+     "adres": "https://www.marksandspencer.com.tr/product/794279/",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "cocuk",
+    "urunler": [
+     {
+      "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/23WG86030TA_337_1.webp?v=1759930362",
+      "ad": "Lacivert Polo Yaka Baskı Detaylı Kolej Elbisesi",
+      "k": "elbise",
+      "rol": "tek"
+     },
+     {
+      "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/10/19/938850/3a84efd2-ee34-4392-8660-78fed92749f5.jpg",
+      "ad": "Simli Fiyonk Detaylı Kadife Babet",
+      "k": "ayakkabi",
+      "rol": "ayak"
+     }
+    ]
+   },
+   "v161_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_deneme_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var."
+  },
+  {
+   "no": 9,
+   "segment": "Kız çocuk",
+   "tur": "mevsimlik dış giyimli",
+   "istek": "mont ile kış kombini",
+   "cins": "cocuk",
+   "cc": "kiz",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBLxLF6IMOnb2N1ayBtZXZzaW1saWsiLCJjIjoiY29jdWsiLCJjYyI6ImtpeiIsIm8iOiJndW5sdWsiLCJrIjoia2lzIiwicyI6W1sic3dlYXQiLCJzd2VhdHNoaXJ0IiwiIiwiaHR0cHM6Ly93d3cuZGFnaS5jb20udHIvcHJvZHVjdHMvZWtydS1iYXNraWxpLXN3ZWF0LTIxd2cxMTAxNGdiX2VrIiwiIiwia2lzIiwwLCJndW5sdWsiXSxbInBhbnRvbG9uIiwiamVhbiIsIm1hdmkiLCJodHRwczovL2dhcC5jb20udHIvYXlpLWNlcC1kZW5pbS1zYWxvcGV0LTg5NzczMi1tYXZpLyIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJib3QiLCJib3QiLCIiLCJodHRwczovL3RyLnB1bWEuY29tL211bHRpZmxleC0yLWNvY3VrLWJvdHUtNDAyODQ3LTAxLmh0bWwiLCIiLCJraXMiLDAsImd1bmx1ayJdLFsibW9udCIsIm1vbnQiLCIiLCJodHRwczovL3d3dy5tYXJrc2FuZHNwZW5jZXIuY29tLnRyL3Byb2R1Y3QvNzc4MzczLyIsIiIsImtpcyIsMCwiZ3VubHVrIl1dfQ",
+   "parcalar": [
+    {
+     "parca": "sweatshirt",
+     "rol": "ust",
+     "magaza": "dagi",
+     "urun": " ekru baskili sweat ",
+     "fiyat": 200,
+     "adres": "https://www.dagi.com.tr/products/ekru-baskili-sweat-21wg11014gb_ek",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "jean",
+     "rol": "alt",
+     "magaza": "gap",
+     "urun": " mavi ayi cep denim salopet ",
+     "fiyat": 1580,
+     "adres": "https://gap.com.tr/ayi-cep-denim-salopet-897732-mavi/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "bot",
+     "rol": "ayak",
+     "magaza": "puma",
+     "urun": " multiflex 2 cocuk botu ",
+     "fiyat": 2774,
+     "adres": "https://tr.puma.com/multiflex-2-cocuk-botu-402847-01.html",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "mont",
+     "rol": "dis",
+     "magaza": "ms",
+     "urun": " cocuk kareli kapitone mont ",
+     "fiyat": 2370,
+     "adres": "https://www.marksandspencer.com.tr/product/778373/",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "cocuk",
+    "urunler": [
+     {
+      "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/09/03/918701/66b03767-8b36-4d09-bf2f-9e9d16c22e66.jpg",
+      "ad": "Çocuk Kareli Kapitone Mont",
+      "k": "mont",
+      "rol": "dis"
+     },
+     {
+      "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/21WG11014GB_EK_1.webp?v=1760456209",
+      "ad": "Ekru Baskılı Sweat",
+      "k": "sweat",
+      "rol": "ust"
+     },
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/06/17/799837/7c6919d2-a7c9-451d-8311-3a35ee47a910.jpg",
+      "ad": "Mavi Ayı Cep Denim Salopet",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/402847/01/sv01/fnd/TUR/w/1000/h/1000/fmt/png",
+      "ad": "MULTIFLEX 2 Çocuk Botu",
+      "k": "bot",
+      "rol": "ayak"
+     }
+    ]
+   },
+   "v161_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_deneme_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var."
+  },
+  {
+   "no": 10,
+   "segment": "Erkek çocuk",
+   "tur": "günlük",
+   "istek": "günlük kombin",
+   "cins": "cocuk",
+   "cc": "erkek",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBFcmtlayDDp29jdWsgZ3VubHVrIiwiYyI6ImNvY3VrIiwiY2MiOiJlcmtlayIsIm8iOiJndW5sdWsiLCJrIjoia2lzIiwicyI6W1sic3dlYXQiLCJzd2VhdHNoaXJ0IiwiIiwiaHR0cHM6Ly93d3cuZGFnaS5jb20udHIvcHJvZHVjdHMvZWtydS1iYXNraWxpLXN3ZWF0LTIxd2cxMTAxNGdiX2VrIiwiIiwia2lzIiwwLCJndW5sdWsiXSxbInBhbnRvbG9uIiwiamVhbiIsIm1hdmkiLCJodHRwczovL2dhcC5jb20udHIvYXlpLWNlcC1kZW5pbS1zYWxvcGV0LTg5NzczMi1tYXZpLyIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJib3QiLCJib3QiLCIiLCJodHRwczovL3d3dy5zcG9ydGhpbmsuY29tLnRyL3B1bWEtZXZvbHZlLTIwLWJvb3QtcHVyZXRleC1wcy1jb2N1ay1tYXZpLWJvdC0zMTM4MTEwMiIsIiIsImtpcyIsMCwiZ3VubHVrIl1dfQ",
+   "parcalar": [
+    {
+     "parca": "sweatshirt",
+     "rol": "ust",
+     "magaza": "dagi",
+     "urun": " ekru baskili sweat ",
+     "fiyat": 200,
+     "adres": "https://www.dagi.com.tr/products/ekru-baskili-sweat-21wg11014gb_ek",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "jean",
+     "rol": "alt",
+     "magaza": "gap",
+     "urun": " mavi ayi cep denim salopet ",
+     "fiyat": 1580,
+     "adres": "https://gap.com.tr/ayi-cep-denim-salopet-897732-mavi/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "bot",
+     "rol": "ayak",
+     "magaza": "sporthink",
+     "urun": " evolve 2 0 boot puretex ps cocuk mavi bot ",
+     "fiyat": 3300,
+     "adres": "https://www.sporthink.com.tr/puma-evolve-20-boot-puretex-ps-cocuk-mavi-bot-31381102",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "cocuk",
+    "urunler": [
+     {
+      "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/21WG11014GB_EK_1.webp?v=1760456209",
+      "ad": "Ekru Baskılı Sweat",
+      "k": "sweat",
+      "rol": "ust"
+     },
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/06/17/799837/7c6919d2-a7c9-451d-8311-3a35ee47a910.jpg",
+      "ad": "Mavi Ayı Cep Denim Salopet",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_173318_1.jpeg",
+      "ad": "Evolve 2.0 Boot Puretex Ps Çocuk Mavi Bot",
+      "k": "bot",
+      "rol": "ayak"
+     }
+    ]
+   },
+   "v161_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_deneme_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var."
+  },
+  {
+   "no": 11,
+   "segment": "Erkek çocuk",
+   "tur": "şık",
+   "istek": "şık kombin",
+   "cins": "cocuk",
+   "cc": "erkek",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBFcmtlayDDp29jdWsgc2lrIiwiYyI6ImNvY3VrIiwiY2MiOiJlcmtlayIsIm8iOiJzaWsiLCJrIjoic2lrIiwicyI6W1siZ29tbGVrIiwiZ8O2bWxlayIsIiIsImh0dHBzOi8vZ2FwLmNvbS50ci9raWRzLXRleHR1cmVkLXZhY2F5LWdvbWxlay04ODQxOTEtbGFjaXZlcnQvIiwiIiwia2lzIiwwLCJzaWsiXSxbInBhbnRvbG9uIiwiY2hpbm8gcGFudG9sb24iLCIiLCJodHRwczovL3d3dy5tYXJrc2FuZHNwZW5jZXIuY29tLnRyL2Vya2VrLWNvY3VrLWxhY2l2ZXJ0LXBhbXVrbHUtY2hpbm8tcGFudG9sb24tNi0xNi15YXMtNTY0NjQ3MjgxNi8iLCIiLCJraXMiLDAsInNpayJdLFsiYXlha2thYmkiLCJzbmVha2VyIiwiIiwiaHR0cHM6Ly93d3cubWFya3NhbmRzcGVuY2VyLmNvbS50ci9rYWh2ZXJlbmdpLWNocmlzdG1hc3B1ZGRwcmFtLTEwMDAwMDAxNDQ4MDUwLyIsIiIsImtpcyIsMCwic2lrIl1dfQ",
+   "parcalar": [
+    {
+     "parca": "gömlek",
+     "rol": "ust",
+     "magaza": "gap",
+     "urun": " lacivert kids textured vacay gomlek ",
+     "fiyat": 1027,
+     "adres": "https://gap.com.tr/kids-textured-vacay-gomlek-884191-lacivert/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "chino pantolon",
+     "rol": "alt",
+     "magaza": "ms",
+     "urun": " pamuklu chino pantolon 6 16 yas ",
+     "fiyat": 1185,
+     "adres": "https://www.marksandspencer.com.tr/erkek-cocuk-lacivert-pamuklu-chino-pantolon-6-16-yas-5646472816/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "sneaker",
+     "rol": "ayak",
+     "magaza": "ms",
+     "urun": " yilbasi temali ponpon detayli babet ",
+     "fiyat": 1185,
+     "adres": "https://www.marksandspencer.com.tr/kahverengi-christmaspuddpram-10000001448050/",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "cocuk",
+    "urunler": [
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/04/07/786442/f43262bf-5425-4ae4-a643-40568b013cc0.jpg",
+      "ad": "Lacivert Kids Textured Vacay Gömlek",
+      "k": "gomlek",
+      "rol": "ust"
+     },
+     {
+      "img": "https://a53e12-mns.akinoncloudcdn.com/products/2024/03/08/649846/29b3d5aa-1737-49bc-a8ff-ec589bb066d6.jpg",
+      "ad": "Pamuklu Chino Pantolon (6-16 Yaş)",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/10/16/937342/6fed5716-7193-4264-b8f9-437a901891a9.jpg",
+      "ad": "Yılbaşı Temalı Ponpon Detaylı Babet",
+      "k": "ayakkabi",
+      "rol": "ayak"
+     }
+    ]
+   },
+   "v161_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_deneme_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var."
+  },
+  {
+   "no": 12,
+   "segment": "Erkek çocuk",
+   "tur": "mevsimlik dış giyimli",
+   "istek": "mont ile kış kombini",
+   "cins": "cocuk",
+   "cc": "erkek",
+   "baglanti": "https://dipbu.app/ai?kombin=eyJ0IjoiTWFua2VuIHRlc3RpOiBFcmtlayDDp29jdWsgbWV2c2ltbGlrIiwiYyI6ImNvY3VrIiwiY2MiOiJlcmtlayIsIm8iOiJndW5sdWsiLCJrIjoia2lzIiwicyI6W1sic3dlYXQiLCJzd2VhdHNoaXJ0IiwiIiwiaHR0cHM6Ly93d3cuZGFnaS5jb20udHIvcHJvZHVjdHMvZWtydS1iYXNraWxpLXN3ZWF0LTIxd2cxMTAxNGdiX2VrIiwiIiwia2lzIiwwLCJndW5sdWsiXSxbInBhbnRvbG9uIiwiamVhbiIsIm1hdmkiLCJodHRwczovL2dhcC5jb20udHIvYXlpLWNlcC1kZW5pbS1zYWxvcGV0LTg5NzczMi1tYXZpLyIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJib3QiLCJib3QiLCIiLCJodHRwczovL3d3dy5zcG9ydGhpbmsuY29tLnRyL3B1bWEtZXZvbHZlLTIwLWJvb3QtcHVyZXRleC1wcy1jb2N1ay1tYXZpLWJvdC0zMTM4MTEwMiIsIiIsImtpcyIsMCwiZ3VubHVrIl0sWyJtb250IiwibW9udCIsIiIsImh0dHBzOi8vd3d3Lm1hcmtzYW5kc3BlbmNlci5jb20udHIvcHJvZHVjdC83NzgzNzMvIiwiIiwia2lzIiwwLCJndW5sdWsiXV19",
+   "parcalar": [
+    {
+     "parca": "sweatshirt",
+     "rol": "ust",
+     "magaza": "dagi",
+     "urun": " ekru baskili sweat ",
+     "fiyat": 200,
+     "adres": "https://www.dagi.com.tr/products/ekru-baskili-sweat-21wg11014gb_ek",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "jean",
+     "rol": "alt",
+     "magaza": "gap",
+     "urun": " mavi ayi cep denim salopet ",
+     "fiyat": 1580,
+     "adres": "https://gap.com.tr/ayi-cep-denim-salopet-897732-mavi/",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "bot",
+     "rol": "ayak",
+     "magaza": "sporthink",
+     "urun": " evolve 2 0 boot puretex ps cocuk mavi bot ",
+     "fiyat": 3300,
+     "adres": "https://www.sporthink.com.tr/puma-evolve-20-boot-puretex-ps-cocuk-mavi-bot-31381102",
+     "bilinen_hata": false
+    },
+    {
+     "parca": "mont",
+     "rol": "dis",
+     "magaza": "ms",
+     "urun": " cocuk kareli kapitone mont ",
+     "fiyat": 2370,
+     "adres": "https://www.marksandspencer.com.tr/product/778373/",
+     "bilinen_hata": false
+    }
+   ],
+   "manken_istegi": {
+    "cins": "cocuk",
+    "urunler": [
+     {
+      "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/09/03/918701/66b03767-8b36-4d09-bf2f-9e9d16c22e66.jpg",
+      "ad": "Çocuk Kareli Kapitone Mont",
+      "k": "mont",
+      "rol": "dis"
+     },
+     {
+      "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/21WG11014GB_EK_1.webp?v=1760456209",
+      "ad": "Ekru Baskılı Sweat",
+      "k": "sweat",
+      "rol": "ust"
+     },
+     {
+      "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/06/17/799837/7c6919d2-a7c9-451d-8311-3a35ee47a910.jpg",
+      "ad": "Mavi Ayı Cep Denim Salopet",
+      "k": "pantolon",
+      "rol": "alt"
+     },
+     {
+      "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_173318_1.jpeg",
+      "ad": "Evolve 2.0 Boot Puretex Ps Çocuk Mavi Bot",
+      "k": "bot",
+      "rol": "ayak"
+     }
+    ]
+   },
+   "v161_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.",
+   "v162_deneme_panolar": "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var."
+  }
+ ]
+}
