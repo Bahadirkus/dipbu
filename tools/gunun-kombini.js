@@ -11,7 +11,7 @@ const GUN_SAYISI = 7, bekle = ms => new Promise(r => setTimeout(r, ms));
 /* Önceki yayının dosyası (GK_ESKI: adres ya da dosya yolu). Bir günün kombini ürünleri hâlâ satıştaysa korunur: gün boyu
    aynı kombin ve aynı manken görseli (sistem görseli bir kez üretir). Kombin kuralları değişince GK_KURAL artırılır;
    eski dosya başka kuralla kurulduysa korunmaz. */
-const GK_KURAL = 2, ESKI = process.env.GK_ESKI || "";
+const GK_KURAL = 3, ESKI = process.env.GK_ESKI || "";
 // Kurulamazsa boş dosya yazılır: site dosyayı bulur (404 yok), "Günün kombini" bölümü görünmez
 const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)"); fs.writeFileSync(CIKTI, "/* Günün kombini kurulamadı: " + String(neden).replace(/\*\//g, "") + " */\nwindow.GUNUN_KOMBINI = { at: \"" + new Date().toISOString() + "\", gunler: {} };\n"); };
 

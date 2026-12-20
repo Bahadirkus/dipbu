@@ -850,8 +850,11 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
       if (["elbise", "takim"].filter(c => pano.some(p => p.pc.kategori === c)).length === 2 || (roller.has("tek") && (roller.has("ust") || roller.has("alt")))) h.push("çakışan parçalar: " + pano.map(p => p.pc.kategori).join(","));
       // Taziyede renk koyu, parça sade
       if (/cenaze|taziye/.test(q)) pano.forEach(p => { if (p.pc.kategori !== "gomlek" && !/^(siyah|gri|lacivert|kahve)$/.test(p.pc.renk || "")) h.push("taziye rengi: " + p.pc.arama + " " + p.pc.renk); if (/\b(payet|payetli|saten|simli|dantel|askili|desenli|cicekli)\b/.test(p.ad)) h.push("taziye sade değil: " + p.ad.slice(0, 40)); });
-      // İş görüşmesinde blazer; kışın dışarıda giyilen kombinde mont ya da kaban
-      if (/iş görüşmesi|toplantı/.test(q) && !pano.some(p => p.pc.kategori === "ceket" || p.pc.kategori === "takim")) h.push("blazer yok");
+      // Dış giyim (kaban, mont, ceket) kendiliğinden eklenmez; yalnızca dış mekân/soğuk istekte (kayak, kamp, doğa yürüyüşü) gelir
+      if (!/kayak|kamp|doğa/.test(q) && !(plan && /ceket|kaban|mont/.test(q)) && pano.some(p => p.n && /^(mont|ceket)$/.test(p.pc.kategori))) h.push("dış giyim kendiliğinden: " + pano.filter(p => /^(mont|ceket)$/.test(p.pc.kategori)).map(p => p.pc.arama).join(","));
+      // Aksesuar (çanta, takı, kemer…) bütçesizken kombindeki en pahalı giysiden pahalı değil
+      { const gm = Math.max(0, ...pano.filter(p => p.n && /^(gomlek|tisort|bluz|triko|sweat|pantolon|elbise|takim|spor|ceket|mont|tesettur)$/.test(p.pc.kategori)).map(p => p.f || 0));
+        pano.filter(p => p.n && /^(canta|aksesuar|taki)$/.test(p.pc.kategori)).forEach(p => { if (gm && p.f > gm) h.push("aksesuar pahalı: " + p.pc.arama + " " + p.f + " > " + gm); }); }
       if (/hali saha|halı saha/.test(q) && !pano.some(p => /\b(krampon|hali saha|futsal|halisaha)\b/.test(p.ad))) h.push("halı saha ayakkabısı yok");
       bak("AI senaryo" + (plan ? " (hatalı model planı)" : "") + ": " + q + " · " + cins, h.length === 0, h.slice(0, 5).join(" ; ") + " || " + pano.map(p => "[" + p.pc.arama + "] " + p.ad.slice(0, 36)).join(" | "));
     };
