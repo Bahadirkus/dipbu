@@ -27,10 +27,10 @@ import { DurableObject } from "cloudflare:workers";
 import { hakAl, hakTamam, hakGeri, hakOlay } from "./hak.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "7";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (7: her parça bir kez, tek çanta, saç görsel 0'daki gibi)
+const ISTEM_SURUM = "8";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz)
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
-const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6;
+const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_ROL = /^(ust|dis|ceket)$/;
 // Dipbu katalogundaki ürün fotoğraflarının sunucuları (data/katalog/*.js ve data/products.js görsel adresleri)
 const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|konyalisaat\.com\.tr|saatvesaat\.com\.tr|crwizard\.com)$/;
 const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knit sweater", sweat: "sweatshirt", gomlek: "shirt", tisort: "t-shirt", bluz: "blouse",
@@ -121,6 +121,7 @@ export function istem(cins, P) {
   return "Fashion catalog photo edit. Image 0 shows the " + kim + " who is the model. Keep exactly this same person from image 0: same face, hair, skin tone, body, " +
     "relaxed standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
     "The hairstyle stays exactly as in image 0, including how the hair is tied or pulled back; the hair is not let down or restyled. " +
+    "Only image 0 shows the model: the face, head, hairstyle and hair colour in the result come from image 0 alone; never take a face, head or hair from the product images. " +
     "Remove all of the person's original clothing and dress the person only in these products: " + satir + ". " +
     "Copy every product faithfully from its reference image: same colour, pattern, print, logo, fabric texture, length, fit and cut. Ignore any person, mannequin or background in the product images. " +
     "Every listed product appears exactly once in the photo and nothing is duplicated; if a reference image shows the same product from several angles or more than once, it is still one single product. " +
@@ -175,7 +176,21 @@ async function gorselAl(url) {
 async function pano(env, l) {
   const r = await Promise.all(l.map(u => gorselAl(u.img)));
   const opt = { format: "image/jpeg", quality: 88 };
-  if (r.length === 1) return bayt((await env.IMAGES.input(r[0].body).transform({ width: PANO, height: PANO, fit: "pad", background: "#ffffff" }).output(opt)).response());
+  if (r.length === 1) {
+    const ham = await bayt(r[0]), kutu = { width: PANO, height: PANO, fit: "pad", background: "#ffffff" };
+    /* Manken kimliği (v163): üst ya da dış giyim panoda tek başınaysa ve fotoğraf dikse (boy ≥ 1,25 × en) üstten %20 kırpılır.
+       Mankenli ürün fotoğrafında başın tamamı (saç, gözler) büyük ve öndeyse model sabit mankenin yüzünü ve saçını o
+       modelinkiyle değiştiriyordu (#1, #5, Fred Perry gömlek); başı fotoğrafta zaten kesik olan #4'te olmuyordu. Ölçüm (12
+       mağaza, 40 üst giyim fotoğrafı): mankenli dik fotoğraflarda baş %0–5'te başlıyor, gözler %10–16'da; düz serilmiş (manken-
+       siz) dik fotoğraflarda giysi en erken %21,8'de başlıyor: %20 kırpma gözleri ve saçı alır, giysiye dokunmaz. Kare
+       fotoğraflar (Puma, Sporthink: çoğu düz serilmiş, yaka üstte) kırpılmaz. Kırpma aynı dönüşümde (trim boyutlandırmadan
+       önce uygulanır): ek dönüşüm, girdi ya da boyut yok; info() ücretsiz. Kırpılamazsa (bilgi okunamadı, hata) eskisi gibi. */
+    if (BAS_ROL.test(l[0].rol)) try {
+      const b = await env.IMAGES.info(akis(ham));
+      if (b && b.width > 0 && b.height >= b.width * 1.25) return bayt((await env.IMAGES.input(akis(ham)).transform(Object.assign({ trim: { top: Math.round(b.height * BAS_KIRP) } }, kutu)).output(opt)).response());
+    } catch (e) {}
+    return bayt((await env.IMAGES.input(akis(ham)).transform(kutu).output(opt)).response());
+  }
   let t = env.IMAGES.input(akis(b64(BEYAZ)));
   const h = r.length === 2 ? 496 : 248;
   r.forEach((x, i) => { t = t.draw(env.IMAGES.input(x.body).transform({ width: 248, height: h, fit: "pad", background: "#ffffff" }), { left: i % 2 ? 252 : 4, top: i >= 2 ? 252 : 4 }); });
