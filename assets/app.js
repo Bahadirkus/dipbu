@@ -4753,7 +4753,7 @@
       else {
         const ctrl = typeof AbortController === "function" ? new AbortController() : null, t = setTimeout(() => ctrl && ctrl.abort(), 90000);
         const r = await fetch(MANKEN_API, { method: "POST", headers: apiBaslik(), signal: ctrl ? ctrl.signal : undefined,
-          body: JSON.stringify(Object.assign({ cins: kb.cins, urunler: urunler.map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) }, HAK && HAK.sinirsiz ? { deneme: 1 } : {})) });   // deneme: ekip test cihazı (aksesuar denemesi)
+          body: JSON.stringify(Object.assign({ cins: kb.cins, urunler: urunler.map(u => ({ img: u.img, ad: u.ad, m: u.b || "", k: u.k, rol: u.rol })) }, HAK && HAK.sinirsiz ? { deneme: 1 } : {})) });   // deneme: ekip test cihazı (aksesuar denemesi); m: marka (sunucu adından çıkarır)
         clearTimeout(t);
         j = await r.json().catch(() => ({}));
         if (r.status === 429 && j && j.limit) {   // jeton bitti: hata yerine jeton ekranı; satın alınca görsel kendiliğinden üretilir

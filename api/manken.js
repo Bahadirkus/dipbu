@@ -65,6 +65,24 @@ export const mankenAnahtar = async (cins, imgs) => {
    yalnızca o ürün çıkar. Mankende giyim olmalı: üst, alt, tek parça ya da takımdan biri. */
 // Aynı fotoğrafın başka boyutu (mncdn mnresize, Shopify width, Puma /w/…/h/…) aynı ürün sayılır: iki kez gönderilse de bir parça
 const gorselKimlik = a => { const b = new URL(a.toString()); b.pathname = b.pathname.replace(/^\/mnresize\/\d+\/(\d+|-)\//, "/").replace(/\/w\/\d+\/h\/\d+\//, "/"); b.searchParams.delete("width"); b.searchParams.delete("height"); return b.hostname + b.pathname + b.search; };
+/* İsteme giden ürün adı (v163): marka ve model kodları çıkar. Rakamlı ("1971", "BP3390C.330"), kısa çizgili büyük harfli
+   ("D-SENT") ve tamamı büyük 2–4 harfli ("TH", "STUD") sözcükler; sözlükteki kısa Türkçe sözcükler (MAVİ, DERİ, KISA…) kalır.
+   Markanın kendisi (istemci "m" olarak gönderir) de çıkar. "SİYAH KADIN ÇİZME TH STUD" → "SİYAH KADIN ÇİZME". Model içerik
+   süzgecinin (3030) ürün adındaki argo/İngilizce kodlara takılmasını azaltır; ürünün kendisi fotoğraftan çizilir. */
+const KISA_TR = new Set(("sal bot kol cep cok yun alt ust set mor gri bej ten dar bol kot fit tul ici dis yan arka on mini midi maxi polo jean slim crop deri ince kisa uzun " +
+  "yaka etek mavi ekru krem haki nude atki saat sort tayt body bluz mont bere kep acik koyu duz ve ile kiz bebe ic v u mom boy tek kupe tshirt").split(" "));
+const trKucuk = w => w.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]/g, "");
+export function adTemizle(ad, marka) {
+  const m = new Set(String(marka || "").split(/\s+/).map(trKucuk).filter(x => x.length > 1));
+  const w = String(ad || "").replace(/[^\p{L}\p{N} .,'&%-]/gu, " ").split(/\s+/).filter(Boolean).filter(x => {
+    const k = trKucuk(x), buyuk = x === x.toLocaleUpperCase("tr-TR") && /\p{Lu}/u.test(x);
+    if (!k || /\d/.test(x) || m.has(k)) return false;
+    if (KISA_TR.has(k)) return true;
+    if (/-/.test(x) && buyuk) return false;
+    if (buyuk && k.length <= 4 && !KISA_TR.has(k)) return false;
+    return true; });
+  return w.join(" ").slice(0, 60).trim();
+}
 export function mankenIstek(g, aks, aksEnCok) {
   if (!g || (g.cins !== "kadin" && g.cins !== "erkek")) return "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.";
   const izin = new Set(aks || []), aksSinir = Math.max(0, Math.min(4, aksEnCok === undefined ? 2 : +aksEnCok || 0));
@@ -75,7 +93,7 @@ export function mankenIstek(g, aks, aksEnCok) {
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
-    urunler.push({ img: a.toString(), ad: String(u.ad || "").replace(/[^\p{L}\p{N} .,'&%-]/gu, " ").replace(/\s+/g, " ").slice(0, 60).trim(), k, rol });
+    urunler.push({ img: a.toString(), ad: adTemizle(u.ad, u.m), k, rol });
   }
   // Giysi, ayakkabı ve çanta en çok 6; aksesuar ayrıca (tür başına bir, izinli sırayla, en çok aksSinir)
   const giysi = urunler.filter(u => !aksMi(u.rol)).slice(0, EN_COK_URUN);
