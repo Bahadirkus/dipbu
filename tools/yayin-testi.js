@@ -1487,7 +1487,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     const giysi = [...t.d.querySelectorAll(".pano .ks")].filter((k, i) => kb && kb.slotlar[i] && /^(ust|alt|tek|takim|ceket|dis)$/.test(t.w.DIPBU_TEST.ai.rol(kb.slotlar[i].pc)));
     bak("mağazadan kombin: AI'da kombin kuruldu, mağaza GAP", !!kb && kb.magS === "gap" && pano.length >= 2, kb ? kb.magS + " · " + pano.length : "kombin yok");
     bak("mağazadan kombin: giysiler GAP'ten", giysi.length >= 2 && kb.slotlar.filter(sl => /^(ust|alt|tek|takim|ceket|dis)$/.test(t.w.DIPBU_TEST.ai.rol(sl.pc))).every(sl => sl.s === "gap"), kb ? kb.slotlar.map(sl => sl.s).join(",") : "");
-    bak("mağazadan kombin: panoda beden ve mağaza tercihi", !!t.d.querySelector(".pano [data-kbbeden]") && !!t.d.querySelector('.pano [data-kbmag="s"].on') && !!t.d.querySelector('.pano [data-kbmag=""]'));
+    bak("mağazadan kombin: panoda beden, mağaza modu ve seçili mağaza (GAP)", !!t.d.querySelector(".pano [data-kbbeden]") && !!t.d.querySelector('.pano [data-kbmags="gap"].on') && !!t.d.querySelector('.pano [data-kbmag=""]') && !!t.d.querySelector(".pano [data-kbmag].on:not([data-kbmag=''])"));
     // Karışık → Giysiler tek mağaza: tercih saklanır, giysiler aynı mağazadan
     await tk(t, '.pano [data-kbmag=""]', 900);
     bak("mağaza tercihi: karışığa dönünce mağaza sınırı kalktı", !t.w.DIPBU_TEST.ai.durum().kb.magS && !t.w.DIPBU_TEST.ai.durum().kb.mag);

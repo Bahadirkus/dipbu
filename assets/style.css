@@ -1557,6 +1557,15 @@ a.gk-kart:active{opacity:.85}
 .kb-mag{display:flex;flex-wrap:wrap;gap:6px}
 .kb-mag .ai-cip{margin:0}
 .kb-mag .ai-cip.on{background:var(--ink);color:#fff;box-shadow:none}
+/* Tek mağaza: kurabilen mağaza yoksa mod soluk (dokununca nedeni yazar); mağaza seçici yana kayar, seçili mağaza başta */
+.kb-mag .ai-cip.kapali{color:var(--muted);opacity:.6}
+.kb-magl{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-width:0}
+.kb-magl>span{flex:none;font-size:13px;font-weight:700}
+.kb-magl-i{display:flex;gap:6px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0}
+.kb-magl-i::-webkit-scrollbar{display:none}
+.kb-magl-i .ai-cip{flex:none;margin:0}
+.kb-magl-i .ai-cip.on{background:var(--ink);color:#fff;box-shadow:none}
+.kb-neden{margin:-2px 0 10px;font-size:13px;line-height:1.4;color:var(--ink-2)}
 .mag-kombin{padding:4px 16px 8px}
 .mag-kombin .btn{gap:8px}
 .mag-kombin .btn svg{width:16px;height:16px}
