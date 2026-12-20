@@ -1433,6 +1433,15 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .uye-serit svg{width:18px;height:18px;flex:none}
 .pano-dug [data-kspaylas]{flex:0 0 auto}
 .kk-dug svg{width:16px;height:16px}
+/* Kayıtlı kombin kartı: kartın tamamı kombini açar ("Kombini aç" düğmesinin dokunma alanı kartı kaplar); Paylaş ve Sil üstte, ayrı */
+.kk-tik{position:relative}
+.kk-tik .kk-ac{position:static}
+.kk-tik .kk-ac::after{content:"";position:absolute;inset:0;border-radius:16px}
+.kk-tik .kk-dug [data-kmbpaylas],.kk-tik .kk-dug [data-kmbsil]{position:relative;z-index:1}
+.kk-tik .kk-ac:focus-visible::after{outline:2px solid var(--ink);outline-offset:2px}
+/* Manken penceresinde "Kombini kaydet" (pencerenin tek dolu düğmesi); kaydedilince "Kaydedildi" */
+.mnk-kaydet[aria-disabled="true"]{opacity:.55}
+.mnk-kaydet svg{width:18px;height:18px}
 /* Günün kombini: kayıtlı kombin kartıyla aynı görünüm; görsel üretildiyse fotoğraflar yerine manken */
 .section.gk{margin-top:22px}
 .gk-rail{display:flex;gap:10px;overflow-x:auto;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:0 16px}
