@@ -3989,9 +3989,9 @@
     if (SELAM.test(norm(text))) { AI.m.push({ r: "a", t: "Merhaba! Ne arıyorsun? “Sade bir mezuniyet kombini” ya da “1.500 TL altı siyah bot” gibi yazabilirsin." }); return true; }
     if (AI.kb) {
       const degP = yerelParcaDegis(AI.kb, text);
-      if (degP) { AI.m.push({ r: "a", t: degP, tur: "kombin", oneriler: DEG_ONERI(AI.kb.ortam) }); track("ai_degisiklik", { yerel: 1 }); return true; }
+      if (degP) { AI.m.push({ r: "a", t: degP, tur: "kombin", oneriler: DEG_ONERI(AI.kb.ortam) }); AI.odak = true; track("ai_degisiklik", { yerel: 1 }); return true; }
       const degM = yerelDegisiklik(AI.kb, text);
-      if (degM) { AI.m.push({ r: "a", t: degM, tur: "kombin", oneriler: DEG_ONERI(AI.kb.ortam) }); track("ai_degisiklik", { yerel: 1 }); return true; }
+      if (degM) { AI.m.push({ r: "a", t: degM, tur: "kombin", oneriler: DEG_ONERI(AI.kb.ortam) }); AI.odak = true; track("ai_degisiklik", { yerel: 1 }); return true; }
       // Kombinde değişiklik isteği ama hangi parça olduğu anlaşılmadı ("siyah olsun"): model anlasın
       if (!e.kombin && DEG_FIIL.test(tn) && !parcalarBul(text).length) return false;
     }
@@ -4014,7 +4014,7 @@
     // Önce kendi kurallarımız (anında, ücretsiz); yalnızca anlaşılmayan istek Dipbu AI'a (dil modeline) gider
     if (!(window.DIPBU_TEST && window.DIPBU_TEST.modelZorla) && aiYerel(text)) {
       AI.ist = ""; aiKaydet();
-      if (routeNow().indexOf("#/ai") === 0) { render({ keepChips: true }); aiKaydir(); }
+      if (routeNow().indexOf("#/ai") === 0) { const odak = AI.odak; render({ keepChips: true }); if (!odak) aiKaydir(); }   // değişiklikte panoya, yeni mesajda mesaja
       return;
     }
     AI.bekliyor = true; render({ keepChips: true }); aiKaydir();
@@ -4067,7 +4067,7 @@
         AI.kb = { baslik: j.baslik || "Kombinin", cins: AI.bil.cins || "", cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, kid, ortam, k, dis: degisiklik && eski ? eski.dis || 0 : disBaglam(text, k) ? 1 : 0,
           slotlar: parcalar.filter(p => PMAP[p.kategori]).map(pc => { const e = eski && eski.slotlar.find(s => ayni(s.pc, pc)); return e ? { pc: Object.assign({}, e.pc, { o: pc.o, m: pc.m, sade: pc.sade }), kilit: e.kilit, u: e.u } : { pc, kilit: false, u: "" }; }) };
         if (eski) eski.slotlar.filter(s => s.kilit && !AI.kb.slotlar.some(n => ayni(n.pc, s.pc))).forEach(s => AI.kb.slotlar.push({ pc: s.pc, kilit: true, u: s.u }));   // kilitli parça kalır
-        AI.m.push({ r: "a", t: (!icNot(j.cevap) && j.cevap) || "Kombini hazırladım.", oneriler: j.oneriler, tur: "kombin" });
+        AI.m.push({ r: "a", t: (!icNot(j.cevap) && j.cevap) || "Kombini hazırladım.", oneriler: j.oneriler, tur: "kombin" }); if (degisiklik) AI.odak = true;
         track("ai_kombin", { parca: AI.kb.slotlar.length });
       } else if (j.niyet === "kombin") {
         /* Kombin istendi ama kişi bilinmiyor: önce "Kimin için" sorulur. Cevaptan sonra kombin, modelin anladığı başlıkla
@@ -4078,9 +4078,36 @@
       else AI.m.push(ANLASILMADI());   // anlaşılmadı ya da alışverişle ilgisiz: modelin cümlesi değil, sabit metin
     }
     AI.ist = sonraki; aiKaydet();
-    if (routeNow().indexOf("#/ai") === 0) { render({ keepChips: true }); aiKaydir(); }
+    if (routeNow().indexOf("#/ai") === 0) { const odak = AI.odak; render({ keepChips: true }); if (!odak) aiKaydir(); }
   }
   const aiKaydir = () => requestAnimationFrame(() => { const el = document.querySelector(".aim:last-of-type, .ai-yazar"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); });
+  /* Panoya odak (20 Aralık 2026): kombini değiştiren eylemden sonra (Karıştır, öneri çipi, yazarak değiştirme, mod/mağaza/bütçe/
+     beden/tür, "Bütçeye uydur", kayıtlı kombini açma) sayfa, pano başlığı (kombin adı ve Toplam) üstteki sabit başlığın hemen
+     altına (8 px) gelecek şekilde kayar; eskiden ekran sayfanın altında kalıyor, değişiklik görünmüyordu. Hareket azaltma açıksa
+     anında, değilse kısa ve yumuşak (tarayıcının kendi yumuşak kaydırması uygulama içinde çalışmıyor: elle). Sayfanın altı
+     yetmezse akışın altına boşluk eklenir. AI.odak: çizimden sonra (scrAI after) bir kez. */
+  const PANO_BOSLUK = 8;
+  let KAYDIR_ANIM = 0;
+  function kaydirYumusak(hedef, aninda) {
+    cancelAnimationFrame(KAYDIR_ANIM);
+    const bas = window.scrollY, fark = hedef - bas; if (Math.abs(fark) < 1) return;
+    if (aninda || document.hidden) { window.scrollTo(0, hedef); return; }
+    const t0 = performance.now(), sure = Math.min(420, 160 + Math.abs(fark) / 6);
+    const adim = t => { const k = Math.min(1, (t - t0) / sure), e = 1 - Math.pow(1 - k, 3); window.scrollTo(0, Math.round(bas + fark * e)); if (k < 1) KAYDIR_ANIM = requestAnimationFrame(adim); };
+    KAYDIR_ANIM = requestAnimationFrame(adim);
+    setTimeout(() => { if (Math.abs(window.scrollY - hedef) > 1 && Math.abs(window.scrollY - bas - fark) > 1) { cancelAnimationFrame(KAYDIR_ANIM); window.scrollTo(0, hedef); } }, sure + 160);
+  }
+  function panoOdak() {
+    const kos = () => {
+      const bas = document.querySelector(".pano .pano-bas"); if (!bas) return;
+      const ust = document.querySelector("#app .appbar"), alt = ust ? Math.max(0, ust.getBoundingClientRect().bottom) : 0;
+      const hedef = Math.max(0, Math.round(window.scrollY + bas.getBoundingClientRect().top - alt - PANO_BOSLUK));
+      const akis = document.querySelector(".ai-akis"), enCok = document.documentElement.scrollHeight - window.innerHeight;
+      if (akis && hedef > enCok) akis.style.paddingBottom = Math.ceil((parseFloat(getComputedStyle(akis).paddingBottom) || 0) + hedef - enCok) + "px";
+      kaydirYumusak(hedef, !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));
+    };
+    requestAnimationFrame(() => requestAnimationFrame(kos));   // çizim ve çizimin kendi kaydırması bittikten sonra
+  }
   // Kombinin ilk seçimi: her parçada en iyi adaylardan, bütçe payına sığan ve mağazası farklı olan
   /* Renk uyumu: bir kombinde en çok bir canlı renk (kırmızı, pembe, yeşil, sarı…); ikinci farklı canlı renk geride kalır.
      Ayakkabı, çanta ve aksesuar kombinde zaten olan nötr bir renkteyse (siyah elbiseye siyah çanta) öne geçer. Renk planda yazılıysa dokunulmaz. */
@@ -4453,7 +4480,7 @@
       kb.slotlar = kilitli.concat(yeni.map(pc => ({ pc, kilit: false, u: "" })));
       Object.assign(kb, { stil: plan.stil || "", stilAcik: plan.stilAcik ? 1 : 0, dis: plan.dis ? 1 : 0, st: plan.st || "" }); delete kb.kid; kbYenidenSec(kb); track("ai_tur", { tur: v });
     }
-    aiKaydet(); closeSheet(); soft();
+    AI.odak = true; aiKaydet(); closeSheet(); soft();
   }
   /* Kombinin tercihleri: beden (soru ya da cihazdaki seçim) ve mağaza modu. Mağaza sayfasından açılan kombin o mağazadan:
      bütün parçaları kurabiliyorsa "Hepsi tek mağaza", yalnızca giysileri kurabiliyorsa "Giysiler tek mağaza", hiçbirini
@@ -4851,7 +4878,8 @@
       return '<div class="aim a' + (m.hata ? " hata" : "") + '"><p><span class="ai-ik">' + I.spark + "</span>" + esc(yazi) + "</p>" + soru + ek + on + "</div>";
     }).join("") + (AI.bekliyor ? '<div class="aim a yaziyor" aria-live="polite"><p><span class="ai-ik">' + I.spark + '</span>' + (AI.kb ? "Kombini güncelliyorum" : "İsteğini parçalara ayırıyorum") + '<i class="nokta"><b></b><b></b><b></b></i></p></div>' : "");
     const sonYeni = !AI.bekliyor && AI.m.some(m => m.tur === "kombin" || m.tur === "urun") ? '<div class="ai-yeni-alt"><button class="btn line" data-aiyeni>' + I.yeni + "Yeni sohbet başlat</button></div>" : "";
-    return { tab: "ai", html: head + '<div class="ai-akis">' + balon + sonYeni + "</div>" + aiYazar(AI.kb ? "Değiştir: saat ekle, renk…" : "Bir şey daha sor…", false) };
+    return { tab: "ai", html: head + '<div class="ai-akis">' + balon + sonYeni + "</div>" + aiYazar(AI.kb ? "Değiştir: saat ekle, renk…" : "Bir şey daha sor…", false),
+      after: () => { if (AI.odak && AI.kb) panoOdak(); AI.odak = false; } };
   }
   // Kombin parçasını değiştir: o parçanın adayları bir sayfada; dosyaları inene kadar kısa bekleme
   async function kombinSecenek(i) {
@@ -5881,8 +5909,8 @@
       kb.magS = v && S && kurabilenMagazalar(kb, src, v).some(o => o.s === S) ? S : "";   // seçilen mağaza yeni modda da kurabiliyorsa kalır
       if (!v) AI.bil.magS = "";
       AITER.mag = v; aiTerKaydet();
-      kbYenidenSec(kb); track("ai_magaza_tercih", { mod: v || "karisik" }); aiKaydet(); soft(); return; }
-    if (d.kbmags && AI.kb) { const kb = AI.kb; kb.magS = d.kbmags; kb._magNot = ""; kbYenidenSec(kb); track("ai_magaza_sec", {}); aiKaydet(); soft(); return; }   // tek mağazada mağaza seçimi: kombin o mağazadan yeniden kurulur
+      kbYenidenSec(kb); track("ai_magaza_tercih", { mod: v || "karisik" }); AI.odak = true; aiKaydet(); soft(); return; }
+    if (d.kbmags && AI.kb) { const kb = AI.kb; kb.magS = d.kbmags; kb._magNot = ""; kbYenidenSec(kb); track("ai_magaza_sec", {}); AI.odak = true; aiKaydet(); soft(); return; }   // tek mağazada mağaza seçimi: kombin o mağazadan yeniden kurulur
     if (d.kbbeden !== undefined && AI.kb) { kbSecimPencere("beden"); return; }
     if (d.kbbutce !== undefined && AI.kb) { kbSecimPencere("butce"); return; }
     if (d.kbtur !== undefined && AI.kb) { kbSecimPencere("tur"); return; }
@@ -5912,6 +5940,7 @@
       else if (d.kskaristir !== undefined) { kombinKaristir(kb, src); dusenleriAt(kb); butceSigdir(kb, src, kb.slotlar); }
       else if (d.ksbutce !== undefined) { if (!butceUydur(kb, src, kb.slotlar, true)) toast("Bütçeye uyan daha ucuz parça bulamadım"); }
       else if (d.kskaydet !== undefined) { kombinKaydet(kb); }
+      if (d.kskaristir !== undefined || d.ksbutce !== undefined) AI.odak = true;   // panoya odak
       aiKaydet(); soft(); return;
     }
     if (d.ksmanken !== undefined && AI.kb) { mankenGoster(AI.kb); return; }
