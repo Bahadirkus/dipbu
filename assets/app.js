@@ -4400,9 +4400,12 @@
     const ri = s.pc.renk && s.pc.renk !== "cok" ? P.findIndex(e => e[0] === s.pc.renk) : -1;
     const renkYok = ri >= 0 && !(rk & (1 << ri));
     NITELIK.forEach(([soz, re]) => { if (soz.test(norm(a)) && !re.test(ad)) a = a.split(" ").filter(w => !soz.test(norm(w))).join(" "); });
-    const t = norm(a), qTur = turStil(s.pc.kategori, t, t)[0];
-    if (qTur && urunTS(x)[0] !== qTur) { const re = ((TUR_RE[s.pc.kategori] || []).find(e => e[0] === qTur) || [])[1]; if (re) a = a.split(" ").filter(w => !re.test(norm(w))).join(" "); }
+    const t = norm(a), qTur = turStil(s.pc.kategori, t, t)[0], pt = urunTS(x)[0]; let turSildi = false;
+    if (qTur && pt !== qTur) { const re = ((TUR_RE[s.pc.kategori] || []).find(e => e[0] === qTur) || [])[1]; if (re) { a = a.split(" ").filter(w => !re.test(norm(w))).join(" "); turSildi = true; } }
     if (renkYok) { a = renksiz(a); const bitler = P.map((e, i) => rk & (1 << i) ? e[0] : "").filter(k => k && k !== "cok"); if (bitler.length === 1 && RENK_TR[bitler[0]]) a = RENK_TR[bitler[0]] + " " + a; }
+    // Yuva gevşediyse ya da tür sözcüğü düştüyse ürünün kendi türü yazılır (gevşeyen "beyaz şişme mont" yuvasında palto: "beyaz kaban")
+    const ptAd = TUR_AD[s.pc.kategori + "|" + pt];
+    if ((s.gev || turSildi) && ptAd && pt !== qTur) { const rw = a.split(" ").filter(w => w && !renksiz(w)).join(" "); a = (rw ? rw + " " : "") + ptAd.toLocaleLowerCase("tr-TR"); }
     a = a.replace(/\s+/g, " ").trim();
     return a || PMAP[s.pc.kategori].name.toLocaleLowerCase("tr-TR");
   }
