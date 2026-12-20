@@ -1,10 +1,10 @@
 /* Ürün fotoğrafı deposu (v165): Hatemoğlu'nun sunucusu Cloudflare Worker'dan gelen ve Hatemoğlu'nun Cloudflare önbelleğinde
    olmayan görsel isteğini ara sıra 406 ile reddediyor. Bu yüzden Hatemoğlu görselleri ürün güncellemesi sırasında GitHub'da
-   çekilir, panonun ihtiyacı kadar küçültülür (uzun kenar 640 px: 504 px pano + %20 baş kırpması = 630 px) ve "urun-gorsel"
+   çekilir, panonun ihtiyacı kadar küçültülür (uzun kenar 640 px: 504 px pano + %20 baş kırpması = 630 px; Pillow) ve "urun-gorsel"
    dalında saklanır; site yayınında data/gorsel/<mağaza>/ altına konur. Worker önce buraya bakar (api/manken.js gorselAl).
      node tools/gorsel-depo.js olc <katalog> [adet]          20 farklı görseli iste, durum kodlarını yaz (hiçbir şey saklamaz)
      node tools/gorsel-depo.js esitle <katalog> <depo>       eksikleri çek, katalogdan çıkanları sil, sayı ve boyutu yaz
-   Dosya adı: sha1(görsel adresi) ilk 20 hane + ".jpg" (Worker aynı adı hesaplar). Küçültme ImageMagick (convert) ile. */
+   Dosya adı: sha1(görsel adresi) ilk 20 hane + ".jpg" (Worker aynı adı hesaplar). */
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto"), { execFileSync } = require("child_process");
 const MAGAZA = "hatemoglu", UZUN = 640, KALITE = 85, BEKLE = 300;
 // Mankende gör'de kullanılabilen kategoriler; aksesuar ve takıda yalnızca mankene giden türler (atkı, kemer, şapka, saat, kolye, küpe)
@@ -37,10 +37,11 @@ async function iste(u, sorgu) {
     return { durum: r.status, tip: tip.slice(0, 20), onbellek: r.headers.get("cf-cache-status") || "-", b, ms: Date.now() - t0 };
   } catch (e) { return { durum: e.name === "AbortError" ? "zaman aşımı" : "bağlantı hatası", ms: Date.now() - t0 }; } finally { clearTimeout(zt); }
 }
+// Küçültme Pillow ile (GitHub'ın Ubuntu imajında ImageMagick yok; iş akışı pip ile kurar): uzun kenar en çok 640, JPEG %85
+const PY = "import sys\nfrom PIL import Image, ImageOps\ni = ImageOps.exif_transpose(Image.open(sys.argv[1])).convert('RGB')\ni.thumbnail((" + UZUN + ", " + UZUN + "), Image.LANCZOS)\ni.save(sys.argv[2], 'JPEG', quality=" + KALITE + ", optimize=True)";
 function kucult(b, hedef) {
   const gecici = hedef + ".ham"; fs.writeFileSync(gecici, b);
-  try { execFileSync("convert", [gecici + "[0]", "-auto-orient", "-resize", UZUN + "x" + UZUN + ">", "-strip", "-quality", String(KALITE), "-sampling-factor", "4:2:0", "jpg:" + hedef]); }
-  finally { fs.rmSync(gecici, { force: true }); }
+  try { execFileSync("python3", ["-c", PY, gecici, hedef]); } finally { fs.rmSync(gecici, { force: true }); }
 }
 (async () => {
   const [mod, katalog, depo] = process.argv.slice(2), l = gorseller(katalog || "data/katalog"), adresler = [...l.keys()];

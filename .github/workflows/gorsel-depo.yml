@@ -22,7 +22,7 @@ jobs:
       - name: Katalogu al
         run: |
           mkdir -p /tmp/kat && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/kat
-          convert -version | head -1
+          python3 -c "import PIL" 2>/dev/null || pip install -q pillow
       - name: Ölç
         if: ${{ inputs.mod == 'olc' }}
         run: node tools/gorsel-depo.js olc /tmp/kat 20
