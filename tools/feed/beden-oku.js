@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+/* Ürün sayfasından beden okuma (GitHub Actions, günde bir kez: .github/workflows/beden.yml).
+   Yalnızca feed'inde beden OLMAYAN ürünler okunur; listeyi feed güncellemesi yazar (katalog dalındaki beden-aday.json,
+   tools/feed/beden.js uygula). Mağaza başına yöntem tools/feed/stores.json "sayfa" alanında:
+     "next"   ürün sayfasının __NEXT_DATA__ verisi (Hotiç, Jeanslab, Columbia; tools/feed/sayfa-beden.js nextOku)
+     "akinon" ürün adresinin JSON görünümü (?format=json; tools/feed/sayfa-beden.js akinonOku)
+   Kurallar:
+     - Dürüst User-Agent: DipbuBot/1.0 (+https://dipbu.app). robots.txt her çalışmada okunur; izin vermeyen adres istenmez.
+       robots.txt okunamazsa (ağ hatası, 5xx, 401/403 erişim engeli) o mağazaya hiç istek atılmaz.
+     - Mağaza başına istekler arası en az 1 sn (robots.txt Crawl-delay daha uzunsa o). Mağazalar aynı anda okunur.
+     - Her ürün günde en çok bir kez: son 20 saatte okunmuş ürün atlanır. Sıra: indirimli ürünler önce, sonra en eski okunan.
+       (Favoriler cihazda ve üyenin kendi kaydında durur; sunucuda toplu favori listesi yok, bu yüzden sıraya girmez.
+        Bütçe yettiği sürece her ürün her gün okunduğu için sıra yalnızca bütçe biterse önem taşır.)
+     - Stokta olmayan beden yazılmaz. Sonuç: durum.u[adres] = [okunduğu an (dakika), [stoktaki bedenler], [bütün bedenler]].
+       Okunamayan ürünün eski kaydına dokunulmaz (süresi dolunca kendiliğinden geçersiz olur: tools/feed/beden.js SINIR_DK).
+     - Yönlendirilen sayfa ancak feed'deki barkod (gtin) sayfadaki bedenlerden birinin barkoduysa kabul edilir
+       (başka renge ya da kategoriye yönlenen adresten beden alınmaz).
+     - Devre kesici: art arda 15 başarısız istek ya da 5 kez 429/503 olursa o mağaza o gün bırakılır.
+     node tools/feed/beden-oku.js <beden-aday.json> <durum.json> */
+"use strict";
+const fs = require("fs"), path = require("path");
+const robots = require("./robots.js"), sayfa = require("./sayfa-beden.js");
+const UA = "DipbuBot/1.0 (+https://dipbu.app)";
+const ARA_MS = Math.max(1000, +(process.env.ARA_MS || 1000));
+const BUTCE_MS = +(process.env.BUTCE_SN || 5 * 3600) * 1000;
+const GUNDE_BIR_DK = 20 * 60;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const dk = () => Math.floor(Date.now() / 60000);
+const gunAnahtari = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+
+async function getir(u, json) {
+  const t0 = Date.now();
+  try {
+    const r = await fetch(u, { headers: { "User-Agent": UA, "Accept": json ? "application/json" : "text/html,application/xhtml+xml", "Accept-Language": "tr-TR,tr;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(30000) });
+    return { st: r.status, url: r.url, body: await r.text(), ms: Date.now() - t0 };
+  } catch (e) { return { st: 0, err: String((e.cause && e.cause.code) || e.message || e).slice(0, 60), body: "", ms: Date.now() - t0 }; }
+}
+const yolu = u => { try { const x = new URL(u); return x.pathname.replace(/\/+$/, ""); } catch (e) { return u; } };
+
+async function magaza(cfg, liste, D, t0, gunluk) {
+  const s = cfg.store, U = D.u, sim = dk();
+  const st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, robotsYasak: 0, bugunOkunmus: 0, kalan: 0, sure: 0, durdu: "" };
+  const origin = new URL(liste[0][0]).origin;
+  const rb = await getir(origin + "/robots.txt"); st.istek++;
+  if (!(rb.st === 200 || rb.st === 404 || rb.st === 410)) { st.durdu = "robots.txt okunamadı (" + (rb.st || rb.err) + "): hiç istek atılmadı"; return st; }
+  const kural = rb.st === 200 ? robots.coz(rb.body) : robots.coz("");
+  const ara = Math.max(ARA_MS, Math.round(kural.gecikme() * 1000));
+  await sleep(ara);
+  // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
+  const sira = liste.filter(([u]) => { const e = U[u]; if (e && sim - e[0] < GUNDE_BIR_DK) { st.bugunOkunmus++; return false; } return true; })
+    .sort((a, b) => (b[1] - a[1]) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
+  let ardisik = 0, yogun = 0;
+  const ts = Date.now();
+  for (let i = 0; i < sira.length; i++) {
+    const [u, , gt] = sira[i];
+    if (Date.now() - t0 > BUTCE_MS) { st.kalan = sira.length - i; st.durdu = "zaman bütçesi doldu"; break; }
+    const yol = new URL(u).pathname + (cfg.sayfa === "akinon" ? "?format=json" : "");
+    if (!kural.izin(UA, yol)) { st.robotsYasak++; continue; }
+    const istek = cfg.sayfa === "akinon" ? u + (u.includes("?") ? "&" : "?") + "format=json" : u;
+    const r = await getir(istek, cfg.sayfa === "akinon"); st.istek++;
+    let ok = false;
+    if (r.st === 404 || r.st === 410) { U[u] = [dk(), [], []]; st.kalkmis++; ok = true; }
+    else if (r.st === 200) {
+      const o = cfg.sayfa === "akinon" ? sayfa.akinonOku(r.body) : sayfa.nextOku(r.body);
+      const yon = r.url && yolu(r.url) !== yolu(istek);
+      if (!o) st.okunamadi++;
+      else if (yon && !(gt && (o.barkod || []).includes(gt))) st.yonlendi++;
+      else {
+        const stok = cfg.sayfa === "akinon" && o.urunStok === false ? [] : o.stok;
+        U[u] = [dk(), stok, o.sz]; st.okunan++; ok = true;
+        if (stok.length) st.dolu++; else st.stokYok++;
+      }
+    } else { st.hata++; if (r.st === 429 || r.st === 503) { yogun++; if (yogun >= 5) { st.durdu = "mağaza yoğunluk bildirdi (429/503)"; st.kalan = sira.length - i - 1; break; } await sleep(30000); } }
+    ardisik = ok ? 0 : ardisik + 1;
+    if (ardisik >= 15) { st.durdu = "art arda 15 başarısız istek (son: " + (r.st || r.err) + ")"; st.kalan = sira.length - i - 1; break; }
+    await sleep(ara);
+  }
+  st.sure = Math.round((Date.now() - ts) / 1000);
+  const g = gunluk[s] = gunluk[s] || {}; g[gunAnahtari()] = (g[gunAnahtari()] || 0) + st.istek;
+  return st;
+}
+
+(async () => {
+  const [adayF, durumF] = process.argv.slice(2);
+  const A = JSON.parse(fs.readFileSync(adayF, "utf8"));
+  let D = { v: 1, u: {}, son: {}, gunluk: {} }; try { const x = JSON.parse(fs.readFileSync(durumF, "utf8")); if (x && x.v === 1) D = Object.assign(D, x); } catch (e) {}
+  const stores = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8"));
+  const hedef = stores.filter(c => c.sayfa && (A.s || {})[c.store] && A.s[c.store].length && (!process.env.MAGAZALAR || process.env.MAGAZALAR.split(/\s+/).includes(c.store)));
+  const t0 = Date.now(), sonuc = {};
+  await Promise.all(hedef.map(async c => { sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); }));
+  // Artık aday olmayan ürünlerin 3 günden eski kayıtları silinir (dosya büyümesin)
+  const hepsi = new Set([].concat(...Object.values(A.s || {}).map(l => l.map(x => x[0])))), sim = dk();
+  for (const u of Object.keys(D.u)) if (!hepsi.has(u) && sim - D.u[u][0] > 3 * 1440) delete D.u[u];
+  for (const s of Object.keys(D.gunluk)) for (const g of Object.keys(D.gunluk[s]).sort().slice(0, -14)) delete D.gunluk[s][g];
+  D.at = new Date().toISOString(); D.son = Object.assign(D.son || {}, sonuc);
+  fs.writeFileSync(durumF, JSON.stringify(D));
+  console.log("mağaza | aday | bugün zaten okunmuş | istek | okunan | stokta bedeni olan | stokta bedeni yok | kalkmış (404) | yönlenen (reddedildi) | okunamayan | hata | robots yasak | kalan | süre | not");
+  for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", x.durdu || "tamam"].join(" | "));
+  console.log("kayıtlı okuma: " + Object.keys(D.u).length + " ürün · toplam süre " + Math.round((Date.now() - t0) / 60000) + " dk");
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Beden okuma\n\n| mağaza | aday | istek | okunan | stokta bedeni olan | kalan | süre | not |\n|---|---|---|---|---|---|---|---|\n" +
+    Object.entries(sonuc).map(([s, x]) => "| " + [s, x.aday, x.istek, x.okunan, x.dolu, x.kalan, Math.round(x.sure / 60) + " dk", x.durdu || "tamam"].join(" | ") + " |").join("\n") + "\n");
+})();

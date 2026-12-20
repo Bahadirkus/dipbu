@@ -1,0 +1,54 @@
+name: Beden okuma (ürün sayfası)
+# Feed'inde beden alanı olmayan mağazalarda (Hotiç, Jeanslab, Columbia) bedenler ürün sayfasının yapılandırılmış
+# verisinden okunur: tools/feed/beden-oku.js. Yalnızca feed'de bedeni olmayan ürünler; dürüst User-Agent
+# (DipbuBot/1.0 +https://dipbu.app); robots.txt'ye uyulur; mağaza başına istekler arası en az 1 sn; her ürün günde
+# en çok bir kez (indirimliler önce). Ölçüm (20 Aralık 2026): Hotiç ~2.150, Jeanslab ~3.360, Columbia ~1.270 ürün;
+# mağazalar aynı anda okunur, en uzunu (Jeanslab) yaklaşık 2 saat.
+# Sonuç "beden-sayfa" dalına yazılır (tek commit, üzerine yazılır; ana dal şişmez), ardından ürün yenileme başlatılır:
+# bedenler o yayında kataloga ve listelere girer. Okuma 38 saatten eskiyse kullanılmaz (tools/feed/beden.js).
+# Ayakkabı Dünyası (GitHub'dan bağlantı kabul etmiyor), Fitmoda ve Sporthink (Cloudflare doğrulaması) okunmaz.
+on:
+  schedule:
+    - cron: "10 0 * * *"   # İstanbul 03:10 (02:40 feed güncellemesinden sonra)
+  workflow_dispatch:
+    inputs:
+      magazalar:
+        description: "Yalnızca bu mağazalar (boşlukla ayrılmış; boş = hepsi)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: beden
+  cancel-in-progress: false
+jobs:
+  oku:
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Testler (ağ isteği yok)
+        run: node tools/feed/beden-test.js
+      - name: Aday listesini ve önceki okumaları al
+        run: |
+          git fetch -q --depth 1 origin katalog && git show FETCH_HEAD:beden-aday.json > /tmp/aday.json
+          (git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json) || echo '{"v":1,"u":{}}' > /tmp/beden.json
+      - name: Ürün sayfalarından bedenleri oku
+        env:
+          BUTCE_SN: "17400"
+          MAGAZALAR: ${{ inputs.magazalar }}
+        run: node tools/feed/beden-oku.js /tmp/aday.json /tmp/beden.json
+      - name: Okumaları "beden-sayfa" dalına yaz (tek commit, üzerine yazılır)
+        run: |
+          rm -rf /tmp/bs && mkdir /tmp/bs && cp /tmp/beden.json /tmp/bs/ && cd /tmp/bs
+          git init -q && git add beden.json
+          git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Beden okuma $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:beden-sayfa
+      # Feed başına günde 15 istek sınırı var; bu, günün 5. okumasıdır.
+      - name: Ürün yenilemeyi başlat (yeni bedenler yayına girsin)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run feed.yml -R "${{ github.repository }}" --ref main
