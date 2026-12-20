@@ -1472,7 +1472,8 @@ p.cfree.ok{background:rgba(26,127,55,.1);border:1px solid rgba(26,127,55,.28);co
 .mnk-si{position:relative;display:block;aspect-ratio:1;border-radius:12px;background:var(--fog);overflow:hidden}
 .mnk-si img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--fog)}
 .mnk-su b{font-size:12px;font-weight:600;line-height:1.25;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mnk-su small{margin-top:-3px;font-size:11px;line-height:1.2;color:var(--muted)}
+.mnk-su small{margin-top:-3px;font-size:11px;line-height:1.2;color:var(--muted);text-align:start}
+.mnk-su .mnk-m{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* marka: türün altında, daha küçük ve soluk (v165) */
 .mnk-su.yok .mnk-si{opacity:.45}
 .mnk-su.yok b{color:var(--muted)}
 /* Yatay telefon: görsel solda (ekran yüksekliğinin çoğu), başlık, liste ve not sağda */

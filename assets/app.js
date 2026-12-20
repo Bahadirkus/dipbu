@@ -4810,6 +4810,12 @@
      adres; tarayıcıda zaten yüklü, ek istek yok), altında marka; dokununca Dipbu ürün sayfası. Mankende gösterilmeyen parça da
      şeritte durur, soluk ve "mankende yok" etiketiyle. Panodan açılan pencerede parçalar panodan; günün kombininde kartın parçaları. */
   const kartGorsel = x => { const D = IMG_OK[x.s] ? detailOf(x) : null; return D && D.im && D.im.length > 1 ? kucukGorsel(D.im[0]) : x.img ? kucukGorsel(x.img) : ""; };
+  /* Şeritteki tür adı (v165): panodaki yuva adının kısa hâli: renk ve nitelik düşer, türü söyleyen son sözcük kalır ("Siyah mont" → "Mont",
+     "Klasik gömlek" → "Gömlek", "Sırt çantası" → "Çanta", "Takım elbise" → "Takım"); 60–96 px'lik hücreye sığar */
+  const KISA_EK = { cantasi: "Çanta", ayakkabisi: "Ayakkabı", pantolonu: "Pantolon", montu: "Mont", eldiveni: "Eldiven", gozlugu: "Gözlük", saati: "Saat", botu: "Bot" };
+  const kisaTur = (a, kat) => { const w = renksiz(String(a || "")).trim().split(/\s+/).filter(Boolean), t = norm(w.join(" ")), son = w[w.length - 1] || "";
+    const r = /\btakim elbise\b/.test(t) ? "Takım" : /\besofman alti\b/.test(t) ? "Eşofman" : KISA_EK[norm(son)] || son || (PMAP[kat] ? PMAP[kat].name : "");
+    return r ? r.charAt(0).toLocaleUpperCase("tr-TR") + r.slice(1) : ""; };
   function mnkSeritParca(M) {
     const kul = M.kullan || M.urunler, kb = M.kb, l = [];
     const cizildi = (si, img, u) => kul.some(k => (si !== undefined && k.si === si) || (img && k.img === img) || (u && k.u === u));
@@ -4817,17 +4823,17 @@
       const src = kbKaynak();
       kb.slotlar.forEach((sl, si) => { if ((sl.sec || 0) < 0) return; const ad = slotListe(sl, kb, src); if (!ad.length) return;
         const x = ad[Math.min(sl.sec || 0, ad.length - 1)], t = x && katCoz(x); if (!t) return;
-        l.push({ href: itemHref(t), img: kartGorsel(t), b: t.b || "", ad: t.n || "", s: t.s, var: cizildi(si, t.img, t.u) }); });   // panodaki kartla aynı (findCard(t))
+        l.push({ href: itemHref(t), img: kartGorsel(t), b: t.b || "", ad: t.n || "", s: t.s, tur: kisaTur(pSlotAd(sl), sl.pc.kategori), var: cizildi(si, t.img, t.u) }); });   // panodaki kartla aynı (findCard(t))
     } else if (kb && Array.isArray(kb.gkP)) {
-      kb.gkP.forEach(p => { if (!p || !p.id) return; l.push({ href: "#/dipbu?p=" + p.id + (p.s && p.p ? "&mz=" + p.s + "&kt=" + p.p : ""), img: p.img ? kucukGorsel(p.img) : "", b: p.b || "", ad: p.n || "", s: p.s, var: cizildi(undefined, p.img, p.u) }); });
+      kb.gkP.forEach(p => { if (!p || !p.id) return; l.push({ href: "#/dipbu?p=" + p.id + (p.s && p.p ? "&mz=" + p.s + "&kt=" + p.p : ""), img: p.img ? kucukGorsel(p.img) : "", b: p.b || "", ad: p.n || "", s: p.s, tur: kisaTur(p.pc && p.pc.arama, p.pc && p.pc.kategori), var: cizildi(undefined, p.img, p.u) }); });
     }
-    if (!l.length) M.urunler.forEach(u => l.push({ href: "", img: u.img ? kucukGorsel(u.img) : "", b: u.b || "", ad: u.ad || "", s: "", var: kul.includes(u) }));
+    if (!l.length) M.urunler.forEach(u => l.push({ href: "", img: u.img ? kucukGorsel(u.img) : "", b: u.b || "", ad: u.ad || "", s: "", tur: kisaTur("", u.k), var: kul.includes(u) }));
     return l;
   }
   const mnkSerit = M => '<ul class="mnk-sr" aria-label="Kombindeki ürünler">' + mnkSeritParca(M).map(p => {
     const ic = '<span class="mnk-si">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>" +
-      "<b>" + esc(p.b) + "</b>" + (p.var ? "" : "<small>mankende yok</small>");
-    const et = esc([p.b, p.ad].filter(Boolean).join(" · ") + (p.var ? "" : " (mankende yok)"));
+      "<b>" + esc(p.tur || p.b) + "</b>" + (p.tur && p.b ? '<small class="mnk-m">' + esc(p.b) + "</small>" : "") + (p.var ? "" : "<small>mankende yok</small>");   // önce tür, altında marka (v165)
+    const et = esc([p.tur, p.b, p.ad].filter(Boolean).join(" · ") + (p.var ? "" : " (mankende yok)"));
     return '<li class="mnk-su' + (p.var ? "" : " yok") + '">' + (p.href ? '<a href="' + esc(p.href) + '" aria-label="' + et + '">' + ic + "</a>" : '<span aria-label="' + et + '">' + ic + "</span>") + "</li>"; }).join("") + "</ul>";
   const mankenHtml = M => {
     const bas = '<h2 id="sheet-t">Mankende</h2>';

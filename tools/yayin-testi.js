@@ -1711,7 +1711,7 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     }
     t.w.close();
   } })();
-  // 5l) v164: mevsim (tatil artık kendiliğinden yaz değil; yer + ay), cümledeki beden, kombin mesajı yalnızca panodaki parçalar,
+  // 5l) v164 (ve v165 madde 4): mevsim (tatil artık kendiliğinden yaz değil; yer + ay), cümledeki beden, kombin mesajı yalnızca panodaki parçalar,
   // manken penceresinde gerçek ürün fotoğrafları şeridi
   await (async () => { if (katVar) {
     const once = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"');
@@ -1785,6 +1785,14 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("v164 (4): mankende gösterilmeyen parça şeritte soluk ve “mankende yok”; ayrı “Mankende gösterilmeyen” satırı ve eski çipler yok; Kombini kaydet ve temsili görsel notu yerinde",
       yok.length >= 1 && yok.every(l => /mankende yok/.test(l.textContent)) && !/Mankende gösterilmeyen/.test(sh.textContent) && !sh.querySelector(".mnk-l") && !!sh.querySelector("[data-mnkkaydet]") && /temsili görsel/.test(sh.textContent),
       yok.length + " yok · " + (sh ? sh.textContent.slice(0, 80) : ""));
+    // v165 (4): şeritte her küçük resmin altında önce parçanın türü (panodaki yuva adının renksiz kısa hâli), altında marka
+    const kartB = [...t.d.querySelectorAll(".pano .ks")].map(k => { const a = k.querySelector(".pcard"), i = a && a.querySelector(".pimg > img, .pimg .cgal img");
+      return a && i ? { src: i.getAttribute("src"), lab: ((k.querySelector(".ks-ust b") || {}).textContent || "").toLocaleLowerCase("tr-TR"), mk: ((a.querySelector(".pb .nm") || {}).textContent || "").trim() } : null; }).filter(Boolean);
+    const turH = li.map(l => { const i = l.querySelector("img"), k = kartB.find(x => i && x.src === i.getAttribute("src")), tur = ((l.querySelector("b") || {}).textContent || "").trim(), mk = ((l.querySelector("small.mnk-m") || {}).textContent || "").trim();
+      return k && tur && mk && tur !== mk && !/\s/.test(tur) && k.lab.includes(tur.toLocaleLowerCase("tr-TR").slice(0, -1)) && mk === k.mk && tur.charAt(0) === tur.charAt(0).toLocaleUpperCase("tr-TR") ? "" : tur + "/" + mk + " ↔ " + (k ? k.lab + "/" + k.mk : "kart yok"); }).filter(Boolean);
+    bak("v165 (4): şeritte önce tür (Mont, Gömlek…; panodaki yuva adının kısa hâli), altında marka; erişilebilir ad tür · marka · ürün",
+      li.length >= 3 && turH.length === 0 && li.every(l => { const a = l.querySelector("a"); return a && /^[^·]+ · [^·]+ · /.test(a.getAttribute("aria-label") || ""); }),
+      li.map(l => ((l.querySelector("b") || {}).textContent || "") + "/" + ((l.querySelector("small.mnk-m") || {}).textContent || "")).join(", ") + (turH.length ? " · uymayan: " + turH.join(" | ") : ""));
     const ilk = li[0] && li[0].querySelector("a"); if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(500); }
     bak("v164 (4): şeritteki ürüne dokununca pencere kapanıp Dipbu ürün sayfası açılıyor", /\/dipbu$/.test(t.w.location.pathname) && /p=/.test(t.w.location.search) && !t.d.querySelector("#sheet .mnk-sr"), t.w.location.pathname + t.w.location.search);
     bak("v164: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
