@@ -3402,6 +3402,10 @@
     track("share", { content_type: "kombin", item_id: String(l.length) });
     share("Dipbu · " + (kb.baslik || kb.t || "kombin"), text, pageUrl("#/ai?kombin=" + pay));
   }
+  // Ürün adresinden mağaza (paylaşılan bağlantıda mağaza yazılı değil): ürün süzgeçlerin dışında kalsa da o mağazada aranıp korunur
+  let MAG_HOST = null;
+  const magazaAdresten = u => { if (!MAG_HOST) { MAG_HOST = {}; Object.keys(BRANDS).forEach(k => { try { MAG_HOST[new URL(BRANDS[k].url).hostname.replace(/^www\./, "")] = k; } catch (e) {} }); }
+    try { return MAG_HOST[new URL(u).hostname.replace(/^www\./, "")] || ""; } catch (e) { return ""; } };
   // Paylaşılan bağlantı açılınca kombin panoya kurulur (bir kez; adres /ai'ye döner)
   function kombinPaylasildi(pay) {
     const o = b64uOku(pay); if (!o || !Array.isArray(o.s)) { toast("Paylaşılan kombin açılamadı"); return false; }
@@ -3409,7 +3413,8 @@
     const slotlar = o.s.filter(a => Array.isArray(a) && PMAP[a[0]]).slice(0, 8).map(a => {
       const pc = { kategori: a[0], arama: String(a[1] || "").slice(0, 60), renk: String(a[2] || "").slice(0, 12), ana: true, o: typeof a[7] === "string" && (a[7] === "" || ORTAM_STIL[a[7]]) ? a[7] : ORTAM_STIL[o.o] ? o.o : "" };
       if (a[4]) pc.yok = String(a[4]).slice(0, 12); if (/^(kis|ilkbahar|yaz|sonbahar)$/.test(a[5] || "")) pc.m = a[5]; if (a[6] === 1 || a[6] === 2) pc.sade = a[6];
-      return { pc, kilit: false, u: /^https:\/\//.test(a[3] || "") ? a[3] : "" }; });
+      const u = /^https:\/\//.test(a[3] || "") ? a[3] : "", sm = u ? magazaAdresten(u) : "";
+      return Object.assign({ pc, kilit: false, u }, sm ? { s: sm } : {}); });
     if (!slotlar.length) return false;
     const cins = ["kadin", "erkek", "cocuk"].includes(o.c) ? o.c : "";
     // Kendi ürünleriyle ve karışık modda açılır: açanın kayıtlı tercihi (tek mağaza, beden) uygulanmaz; ancak sonradan mod ya da
