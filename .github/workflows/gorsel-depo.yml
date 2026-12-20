@@ -1,5 +1,6 @@
 name: Ürün fotoğrafı deposu (elle)
-# Hatemoğlu görselleri (v165): olc = GitHub'dan 20 farklı görseli iste, durum kodlarını yaz (hiçbir şey saklamaz).
+# Ürün fotoğrafı deposu (v165; mağaza listesi api/manken.js DEPO_MAGAZA): olc = GitHub'dan 20 farklı görseli iste, durum kodlarını yaz
+# (hiçbir şey saklamaz; magaza boşsa listedeki ilk mağaza, yeni mağazayı eklemeden önce ölçmek için mağaza kimliği yazılır).
 # esitle = eksikleri çek, küçült, katalogdan çıkanları sil; "urun-gorsel" dalına tek commit (üzerine yazılır; ana dal şişmez).
 # Ürün güncellemesi (feed.yml) de her çalıştırmada esitle yapar; bu iş akışı ilk doldurma ve ölçüm içindir.
 on:
@@ -9,6 +10,10 @@ on:
         description: "olc ya da esitle"
         required: true
         default: "olc"
+      magaza:
+        description: "olc için mağaza kimliği (katalog dosyalarının öneki, ör. hatemoglu); boşsa listedeki ilk mağaza"
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -25,6 +30,7 @@ jobs:
           python3 -c "import PIL" 2>/dev/null || pip install -q pillow
       - name: Ölç
         if: ${{ inputs.mod == 'olc' }}
+        env: { MAGAZA: "${{ inputs.magaza }}" }
         run: node tools/gorsel-depo.js olc /tmp/kat 20
       - name: Eşitle ve "urun-gorsel" dalına yaz
         if: ${{ inputs.mod == 'esitle' }}
