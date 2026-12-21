@@ -24,7 +24,8 @@
      GET  /manken/<anahtar>.jpg                                                → görsel (30 gün önbellek)
      GET  /manken/taban/<cins>/<tohum>.jpg                                     → manken adayları (tohum 1-8; bir kez üretilir) */
 import { DurableObject } from "cloudflare:workers";
-import { hakAl, hakTamam, hakGeri, hakOlay, incelemeHesabi } from "./hak.js";
+import { hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi } from "./hak.js";
+import { mankenUsd } from "./maliyet.js";
 import { kendindeUcu } from "./avatar.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
@@ -285,7 +286,7 @@ async function pano(env, l) {
 }
 // FLUX çağrısı: çıktı işaretlenirse (3030) yeni tohumla en çok iki kez daha
 async function flux(env, prompt, girdiler, tohum) {
-  let son;
+  let son, isaret = 0;   // isaret: çıktısı işaretlenen (ama üretilen) deneme sayısı; maliyet hesabı için
   for (let d = 0; d < 3; d++) {
     const form = new FormData();
     form.append("prompt", prompt);
@@ -299,8 +300,9 @@ async function flux(env, prompt, girdiler, tohum) {
       if (!s) throw new Error("bos cikti");
       return { veri: b64(String(s).replace(/^data:[^,]+,/, "")), deneme: d + 1 };
     } catch (e) {
-      son = e;
-      if (!/3030|flagged/i.test(String((e && e.message) || e))) throw e;
+      son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
+      try { e.isaret = isaret; } catch (x) {}
+      if (!f) throw e;
     }
   }
   throw son;
@@ -343,9 +345,9 @@ export class Manken extends DurableObject {
   async olustur(istek, sinir, gun) {
     if (await this.var_()) return { ok: true, yeni: false, kullanilan: await this.kullanilan() };
     // Aynı anda gelen aynı kombin bir kez üretilir; süren üretime katılan istek ücretsizdir (yeni: false → hakkı geri verilir)
-    if (this.isliyor) return this.isliyor.then(s => s.ok ? Object.assign({}, s, { yeni: false }) : s);
+    if (this.isliyor) return this.isliyor.then(s => Object.assign({}, s, { usd: 0 }, s.ok ? { yeni: false } : {}));   // maliyet yalnızca ilk isteğe yazılır
     this.isliyor = (async () => {
-      const t0 = Date.now();
+      const t0 = Date.now(); let birim = 0;   // bir denemenin maliyeti (liste fiyatı)
       try {
         const sayac = this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun));
         if (!(await sayac.bak(sinir))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
@@ -356,17 +358,18 @@ export class Manken extends DurableObject {
         // avatarı da aynı boyutta gider (v171'deki 768x1024 bu sınırı aşıyordu, 21 Aralık 2026 geri alındı). Kendinde gör'de yalnızca
         // tohum ve ek istem farklı (avatar.js); maliyet Mankende gör'le aynı.
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
+        birim = mankenUsd(1 + panoB.length);
         const f = await flux(this.env, istem(istek.cins, P) + (istek.ekIstem ? " " + istek.ekIstem : ""), [taban, ...panoB], istek.tohum);
         const veri = await jpegYap(this.env, f.veri);
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
         await sayac.say();
         kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, sn: (Date.now() - t0) / 1000 });
-        return { ok: true, yeni: true, kullanilan: kul };
+        return { ok: true, yeni: true, kullanilan: kul, usd: birim * f.deneme };
       } catch (e) {
         const m = String((e && e.message) || e);
         kayit({ ok: false, cins: istek.cins, hata: m.slice(0, 200), parca: e && e.urun ? e.urun.k + " " + e.urun.img.slice(0, 120) : undefined, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
-        return { ok: false, durum: 503, ayrinti: m.slice(0, 160), img: /^gorsel/.test(m) && e.urun ? e.urun.img : undefined,   // istemci o parçayı panoda işaretler
+        return { ok: false, durum: 503, usd: birim * ((e && e.isaret) || 0), ayrinti: m.slice(0, 160), img: /^gorsel/.test(m) && e.urun ? e.urun.img : undefined,   // istemci o parçayı panoda işaretler
           hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) ? (IYELIK[e.urun && e.urun.k] || "Bir ürünün") + " fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene."
             : /3030|flagged/i.test(m) ? "Bu kombin için görsel oluşturulamadı. Bir parçayı değiştirip yeniden dene."
@@ -399,6 +402,7 @@ export async function gkMankenUret(env, kaynak) {
     if (!(await sayac.bak(8))) { sonuc.push({ gun, cins, sinir: 1 }); continue; }
     const s = await nes.olustur(ist, 1e9, bugun);
     if (s.ok && s.yeni) await sayac.say();
+    if (s.usd) await hakTuket(env, "", { tur: "sistem", adet: s.yeni ? 1 : 0, gorsel: s.yeni ? 1 : 0, usd: s.usd });
     sonuc.push({ gun, cins, ok: !!s.ok, yeni: !!s.yeni, hata: s.ok ? undefined : s.ayrinti || s.hata });
   }
   kayit({ gk: sonuc });
@@ -448,8 +452,8 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
     // Ücretli haklar (Plus, jeton) günlük toplam sınıra takılmaz; o sınır yalnızca ücretsiz üretimi korur
     const ucretli = !!(hak && hak.izin && (hak.kaynak === "jeton" || /^d:a:/.test(hak.kaynak)));
     const s = await nes.olustur(ist, ucretli ? 1e9 : sinir, gun);
-    if (!s.ok) { await hakGeri(env, hak); return { s }; }
-    let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak); else await hakGeri(env, hak);   // aynı anda başkası ürettiyse ücretsiz
+    if (!s.ok) { await hakGeri(env, hak); if (s.usd) await hakTuket(env, hak && hak.k, { tur: "mankende", usd: s.usd }); return { s }; }
+    let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak, { tur: "mankende", gorsel: 1, usd: s.usd }); else await hakGeri(env, hak);   // aynı anda başkası ürettiyse ücretsiz
     return { s, kalan };
   })();
   if (ctx && ctx.waitUntil) ctx.waitUntil(is.catch(() => {}));

@@ -40,6 +40,9 @@ jobs:
         run: |
           npm i --no-save --no-audit --no-fund miniflare@4 || echo "miniflare kurulamadı: bildirim testi atlanacak"
           node tools/bildirim-testi.mjs
+      # Yönetim uçları (kimliksiz istek 403), gelir/tüketim/maliyet sayaçları: sahte yapay zekâ ve mağazalarla. Kalırsa API yayınlanmaz.
+      - name: Yönetim özeti testi
+        run: node tools/yonetim-ozet-testi.mjs
       - name: workers.dev alt alan adı (yoksa kaydedilir)
         id: alt
         run: |

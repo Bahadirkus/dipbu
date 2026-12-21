@@ -15,7 +15,8 @@ const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek, uyeDonus } from "./uye.js";
 import { Manken, mankenUcu, gkMankenUret } from "./manken.js";
-import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri } from "./hak.js";
+import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul } from "./hak.js";
+import { metinUsd } from "./maliyet.js";
 import { Avatar, avatarUcu, avatarHesapSil } from "./avatar.js";
 import { Bildirim, bildirimIstek, bildirimNesne, bildirimUye, bildirimHesapSil, saOku } from "./bildirim.js";
 import { yonetimAcik } from "./yonetim.js";
@@ -88,12 +89,14 @@ function jsonBul(t) {
   if (a < 0 || b <= a) return null;
   try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
 }
-async function modelSor(env, resim, semali) {
+// olcu (isteğe bağlı): modelin bildirdiği kullanımdan maliyet { usd } (ölçülemezse null); yalnızca yönetim özeti için
+async function modelSor(env, resim, semali, olcu) {
   const mesaj = [{ role: "system", content: ISTEM }, { role: "user", content: [
     { type: "text", text: "Bu fotoğraftaki kombini çıkar." }, { type: "image_url", image_url: { url: resim } }] }];
   const o = { messages: mesaj, max_tokens: 420, temperature: 0.1 };   // tarif 3-7 kelime: ayrıntı eşleşmeyi güçlendirir
   if (semali) o.response_format = { type: "json_schema", json_schema: SEMA };   // şemasız da çalışır: yanıt metninden JSON ayıklanır
   const r = await env.AI.run(modelAdi(env), o);
+  if (olcu) olcu.usd = metinUsd(modelAdi(env), r);
   return jsonBul(r && (r.response !== undefined ? r.response : r));
 }
 
@@ -176,7 +179,7 @@ function asTemizle(j) {
     baslik: ilk(kisa(j && j.baslik, 60)), parcalar, arama: kisa(j && j.arama, 80), cevap: kisa(j && j.cevap, 400),
     oneriler: (Array.isArray(j && j.oneriler) ? j.oneriler : []).map(o => ilk(kisa(o, 40))).filter(Boolean).slice(0, 4) };
 }
-async function asistanSor(env, g) {
+async function asistanSor(env, g, olcu) {
   const bil = g.bilinen || {}, satir = [];
   if (Array.isArray(g.gecmis)) g.gecmis.slice(-6).forEach(m => { const t = kisa(m && m.metin, 300); if (t) satir.push((m.rol === "asistan" ? "Asistan: " : "Kullanıcı: ") + t); });
   const kombin = Array.isArray(g.kombin) ? g.kombin.slice(0, 8).map(p => "- " + kisa(p.arama, 60) + " (" + kisa(p.kategori, 12) + ", " + kisa(p.renk, 10) + ")").join("\n") : "";
@@ -186,6 +189,7 @@ async function asistanSor(env, g) {
     (kombin ? "Mevcut kombin:\n" + kombin + "\n" : "") + "Kullanıcının yeni mesajı: " + kisa(g.metin, 500);
   const r = await env.AI.run(metinModeli(env), { messages: [{ role: "system", content: AS_ISTEM }, { role: "user", content: icerik }], max_tokens: 700, temperature: 0.3,
     response_format: { type: "json_schema", json_schema: AS_SEMA } });
+  if (olcu) olcu.usd = metinUsd(metinModeli(env), r);
   return jsonBul(r && (r.response !== undefined ? r.response : r));
 }
 
@@ -232,7 +236,9 @@ export default {
       let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
       if (!g || !String(g.metin || "").trim() || String(g.metin).length > 600) return cevap({ hata: "Mesaj okunamadı." }, 400, izinli);
       try {
-        const j = await asistanSor(env, g);
+        const olcu = {}, j = await asistanSor(env, g, olcu);
+        const say = kimlikBul(req, env, g).then(K => hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd })).catch(() => {});   // yalnızca sayı ve maliyet; yazı saklanmaz
+        if (ctx && ctx.waitUntil) ctx.waitUntil(say);
         if (!j) return cevap({ hata: "Şu an cevap veremedim. Bir daha dener misin?" }, 502, izinli);
         return cevap(asTemizle(j), 200, izinli);
       } catch (e) {
@@ -249,9 +255,9 @@ export default {
     const hak = await hakAl(req, env, "foto", govde);
     if (hak && !hak.izin) return cevap(hak.limit, 429, izinli);
     try {
-      const j = await modelSor(env, resim, url.searchParams.get("sema") !== "0");
-      if (!j) { await hakGeri(env, hak); return cevap({ hata: "Fotoğraf çözümlenemedi. Başka bir fotoğrafla dene." }, 502, izinli); }
-      const kalan = await hakTamam(env, hak);
+      const olcu = {}, j = await modelSor(env, resim, url.searchParams.get("sema") !== "0", olcu);
+      if (!j) { await hakGeri(env, hak); await hakTuket(env, hak && hak.k, { tur: "foto", usd: olcu.usd }); return cevap({ hata: "Fotoğraf çözümlenemedi. Başka bir fotoğrafla dene." }, 502, izinli); }
+      const kalan = await hakTamam(env, hak, { tur: "foto", usd: olcu.usd });
       return cevap(Object.assign(temizle(j), kalan ? { hak: kalan } : {}), 200, izinli);
     } catch (e) {
       await hakGeri(env, hak);
