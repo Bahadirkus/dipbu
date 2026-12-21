@@ -4,11 +4,11 @@ import cv2,numpy as np,requests,onnxruntime as ort
 from yuz import kod,benzer,bul,M
 K=os.path.dirname(os.path.abspath(__file__)); G="/tmp/olcum"; os.makedirs(G,exist_ok=True)
 UA={"User-Agent":"AvatarTest/1.0 (generic client)"}; HESAP,TOKEN=os.environ.get("CF_HESAP"),os.environ.get("CF_TOKEN")
-KISI=json.load(open(K+"/kisiler.json")); USD=[0.0]
+KISI={a:v for a,v in json.load(open(K+"/kisiler.json")).items() if a in os.environ.get("KISILER",a)}; USD=[0.0]
 S9,S4="@cf/black-forest-labs/flux-2-klein-9b","@cf/black-forest-labs/flux-2-klein-4b"
 def foto(t):
     y=f"/tmp/f_{hashlib.md5(t.encode()).hexdigest()[:10]}.jpg"
-    for d in range(6):
+    for d in range(12):
         if os.path.exists(y): return cv2.imread(y)
         for w in (3840,1920):
             r=requests.get("https://commons.wikimedia.org/w/thumb.php",params={"f":t,"w":w},headers=UA,timeout=60)
@@ -24,6 +24,7 @@ def jpg(im,q=92): return cv2.imencode(".jpg",im,[1,q])[1].tobytes()
 def olcekle(im,w,h):
     s=min(w/im.shape[1],h/im.shape[0]); return cv2.resize(im,(round(im.shape[1]*s),round(im.shape[0]*s)),interpolation=cv2.INTER_AREA if s<1 else cv2.INTER_CUBIC)
 def flux(model,istem,girdi,w,h,tohum):
+    if os.environ.get("SAHTE"): return cv2.resize(cv2.imread(os.environ["SAHTE"]),(w,h)),0   # yerel kuru deneme
     for d in range(4):
         f=[("prompt",(None,istem)),("width",(None,str(w))),("height",(None,str(h))),("seed",(None,str(tohum+d*1000)))]+[(f"input_image_{i}",(f"g{i}.jpg",jpg(x),"image/jpeg")) for i,x in enumerate(girdi)]
         try: r=requests.post(f"https://api.cloudflare.com/client/v4/accounts/{HESAP}/ai/run/{model}",headers={"Authorization":"Bearer "+TOKEN},files=f,timeout=120)

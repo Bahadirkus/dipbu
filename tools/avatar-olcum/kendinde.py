@@ -3,6 +3,7 @@ from ortak import *
 def ist(L): return json.loads(subprocess.run(["node",K+"/istem.mjs"],input=json.dumps(L),capture_output=True,text=True,check=True).stdout)
 SET={x["no"]:x["manken_istegi"] for x in json.load(open(K+"/../manken-testi/set.json"))["kombinler"] if x.get("manken_istegi")}
 def urun(u):
+    if os.environ.get("SAHTE"): return np.full((800,600,3),200,np.uint8)
     y="/tmp/u_"+hashlib.md5(u["img"].encode()).hexdigest()[:10]
     if not os.path.exists(y):
         r=requests.get(u["img"],headers={"User-Agent":"DipbuBot/1.0 (+https://dipbu.app)","Referer":(u.get("o") or "https://"+u["img"].split("/")[2])+"/"},timeout=30); r.raise_for_status(); open(y,"wb").write(r.content)
