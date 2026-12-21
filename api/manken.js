@@ -158,7 +158,7 @@ export function cantaTuru(adi) {
   return /\s(sirt|backpack|rucksack)\s/.test(t) ? "backpack" : /\s(bel|waist|bum|belt|fanny)\s/.test(t) ? "waist bag" : "";
 }
 const CANTA_YER = { backpack: "The person wears the backpack on the back. ", "waist bag": "The person wears the waist bag around the waist and rests one hand on the hip. " };
-const CANTA_EL = "The person holds the bag in the right hand and rests the other hand on the hip. ";
+const CANTA_EL = "The person holds the bag in the other hand. ";
 const ad = u => AKS_AD[u.rol] || u.tur || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
 const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
 // Fotoğrafı alınamayan parçanın adı (iyelik): "Gömleğin fotoğrafı mağazadan alınamadı"
@@ -173,10 +173,11 @@ export function istem(cins, P) {
   const satir = P.map((p, i) => "image " + (i + 1) + " shows " + (p.length >= 3 ? p.map((u, j) => "the " + tarif(u) + " " + KOSE[j]).join(", ").replace(/, ([^,]*)$/, " and $1")
     : p.length === 2 ? "the " + tarif(p[0]) + " on the left and the " + tarif(p[1]) + " on the right" : "the " + tarif(p[0]))).join("; ");
   const tum = P.flat(), var_ = r => tum.some(u => u.rol === r);
+  const cantaU = tum.find(u => u.rol === "canta"), elde = !!cantaU && !CANTA_YER[cantaU.tur];   // çanta elde taşınır
   const yasak = [["sunglasses", ""], ["glasses", ""], ["hat", "sapka"], ["jewellery", "kolye|kupe"], ["necklace", "kolye"], ["earrings", "kupe"], ["watch", "saat"], ["belt", "kemer"], ["scarf", "atki"], ["tie", ""]]
     .filter(([, r]) => !r || !r.split("|").some(var_)).map(([a]) => a).join(", ");
   return "Fashion catalog photo edit. Image 0 shows the " + kim + " who is the model. Keep exactly this same person from image 0: same face, hair, skin tone, body, " +
-    "relaxed standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
+    (elde ? "standing and facing the camera with one hand resting on the hip, " : "relaxed standing pose facing the camera, ") + "full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
     "The hairstyle stays exactly as in image 0, including how the hair is tied or pulled back; the hair is not let down or restyled. " +
     "Only image 0 shows the model: the face, head, hairstyle and hair colour in the result come from image 0 alone; never take a face, head or hair from the product images. " +
     "Remove all of the person's original clothing and dress the person only in these products: " + satir + ". " +
@@ -186,7 +187,7 @@ export function istem(cins, P) {
     (var_("dis") || var_("ceket") ? "The outerwear keeps exactly the length and the closure (zip or buttons) shown in its reference image. " : "") +   // v165
     (P.some(p => p.length >= 2) ? "Each product keeps its own colour and material from its own reference image; colours and materials never pass from one product to another shown in the same image. " : "") +
     (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
-    (var_("canta") ? CANTA_YER[(tum.find(u => u.rol === "canta") || {}).tur] || CANTA_EL : "") +
+    (var_("canta") ? CANTA_YER[cantaU.tur] || CANTA_EL : "") +
     AKS_SIRA.filter(var_).map(r => AKS_GIY[r]).join("") +
     (var_("ayak") ? "" : "Keep the person's plain white sneakers. ") +
     (var_("alt") || var_("tek") || var_("takim") ? "" : "Keep the person's plain grey trousers. ") +
