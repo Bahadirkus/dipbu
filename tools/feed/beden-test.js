@@ -8,7 +8,7 @@
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
 const robots = require("./robots.js"), sayfa = require("./sayfa-beden.js"), B = require("./beden.js");
 const T = [];
-const t = (ad, ok) => T.push([ad, !!ok]);
+const t = (ad, ok, not) => T.push([ad + (not !== undefined && !ok ? " — " + not : ""), !!ok]);
 const UA = "DipbuBot/1.0 (+https://dipbu.app)";
 
 // robots.txt
@@ -119,6 +119,32 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
   t("hat (gizleme açık): feed'de gerçek bedeni olan ürünler eksilmedi", k2.filter(x => x.s === "koton").length === k1.filter(x => x.s === "koton").length);
   if (!process.env.TUT) fs.rmSync(TMP, { recursive: true, force: true }); else console.log(TMP); }
 
-let kalan = 0; T.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
-console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T.length + ")");
-process.exit(kalan ? 1 : 0);
+// Sayfa okuyucu (yerel sunucu, ağ dışına çıkmaz): günde bir istek, okunamayan da sayılır; hata kodları; robots.txt'ye uyum
+async function okuyucuTesti() {
+  const http = require("http"), { execFile } = require("child_process"), istek = [];
+  const sayfaH = (ad, q) => '<script id="__NEXT_DATA__">' + JSON.stringify({ props: { pageProps: { product: { variants: [{ specs: [{ specName: "size", specValueName: ad }], quantity: q, barcode: "1" }] } } } }) + "</script>";
+  const srv = http.createServer((q, r) => { istek.push(q.url + " " + (q.headers["user-agent"] || ""));
+    if (q.url === "/robots.txt") return r.end("User-agent: *\nDisallow: /yasak\n");
+    if (q.url === "/iyi-p-1") return r.end(sayfaH("38", 2));
+    if (q.url === "/bozuk-p-2") { r.statusCode = 502; return r.end("x"); }
+    if (q.url === "/bos-p-3") return r.end("<html>ürün yok</html>");
+    r.statusCode = 404; r.end(); });
+  await new Promise(ok => srv.listen(0, "127.0.0.1", ok));
+  const O = "http://127.0.0.1:" + srv.address().port, TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-oku-"));
+  fs.cpSync(__dirname, path.join(TMP, "feed"), { recursive: true });
+  fs.writeFileSync(path.join(TMP, "feed", "stores.json"), JSON.stringify([{ store: "yerel", slug: "yerel", offer: 1, sayfa: "next" }]));
+  fs.writeFileSync(path.join(TMP, "aday.json"), JSON.stringify({ s: { yerel: [[O + "/iyi-p-1", 1, ""], [O + "/bozuk-p-2", 0, ""], [O + "/bos-p-3", 0, ""], [O + "/yasak-p-4", 0, ""]] } }));
+  const calis = () => new Promise(ok => execFile("node", [path.join(TMP, "feed", "beden-oku.js"), path.join(TMP, "aday.json"), path.join(TMP, "durum.json")], { env: Object.assign({}, process.env, { ARA_MS: "1000" }) }, (e, o) => ok(String(o || "") + (e ? String(e) : ""))));
+  const c1 = await calis(), n1 = istek.length, D = JSON.parse(fs.readFileSync(path.join(TMP, "durum.json"), "utf8"));
+  const c2 = await calis(), n2 = istek.length - n1;
+  srv.close(); fs.rmSync(TMP, { recursive: true, force: true });
+  t("okuyucu: dürüst User-Agent, robots.txt yasağına uyuldu (/yasak istenmedi)", istek.every(x => x.endsWith("DipbuBot/1.0 (+https://dipbu.app)")) && !istek.some(x => x.startsWith("/yasak")));
+  t("okuyucu: okunan ürünün stoktaki bedeni yazıldı; 502 ve ürün verisiz sayfa yazılmadı", D.u[O + "/iyi-p-1"] && JSON.stringify(D.u[O + "/iyi-p-1"][1]) === '["38"]' && !D.u[O + "/bozuk-p-2"] && !D.u[O + "/bos-p-3"]);
+  t("okuyucu: hata kodları raporda (502)", /hata kodları \{"502":1\}/.test(c1), c1.split("\n").find(l => l.startsWith("yerel")));
+  t("okuyucu: aynı gün ikinci çalışma hiçbir ürünü yeniden istemez, okunamayanları da (yalnızca robots.txt)", n1 === 4 && n2 === 1, n1 + " / " + n2);
+}
+okuyucuTesti().catch(e => t("okuyucu testi çöktü: " + (e.message || e), false)).then(() => {
+  let kalan = 0; T.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
+  console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T.length + ")");
+  process.exit(kalan ? 1 : 0);
+});
