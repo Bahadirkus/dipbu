@@ -90,7 +90,7 @@ tr:last-child td{border-bottom:0}
   function ciz() {
     var b = V[DONEM], d7 = V.d7, o = "";
     $("saat").textContent = "Güncel: " + new Date(V.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-    o += '<h1>Yönetim özeti</h1><p class="alt">Toplam ' + sayi(V.toplam.uye) + " üye · " + sayi(V.toplam.cihaz) + " girişsiz cihaz (yapay zekâ kullanan) · " + sayi(V.toplam.plus) + " aktif Plus</p>";
+    o += '<h1>Yönetim özeti</h1><p class="alt"><a href="yonetim-bildirim.html" style="color:inherit;font-weight:600">Bildirim gönder</a></p><p class="alt">Toplam ' + sayi(V.toplam.uye) + " üye · " + sayi(V.toplam.cihaz) + " girişsiz cihaz (yapay zekâ kullanan) · " + sayi(V.toplam.plus) + " aktif Plus</p>";
     o += '<h2>Dönem</h2><div class="sec">' + DONEMLER.map(function (x) { return '<button data-donem="' + x[0] + '" class="' + (DONEM === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
     var kart = function (ad, n, alt) { return '<div class="kart"><small>' + esc(ad) + "</small><b>" + n + "</b>" + (alt ? "<i>" + alt + "</i>" : "") + "</div>"; };
     o += '<h2>Kullanım</h2><div class="kpi">' +

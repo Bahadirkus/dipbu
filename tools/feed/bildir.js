@@ -1,6 +1,13 @@
 #!/usr/bin/env node
-/* Dipbu favori bildirimi: fiyatı düşen ürün için telefona bildirim (Firebase Cloud Messaging).
-   Nasıl çalışır, neyi TUTMAZ:
+/* Dipbu fiyat bildirimleri: ürün yenilemeden sonra son fiyatları bildirim sunucusuna (api/bildirim.js) bırakır.
+   Gönderen sunucudur: sessiz saatte (22:00-09:00, api/bildirim-ayar.js) sabaha erteler, gönderim anında fiyatı bu son
+   veriden doğrular, gönderileni uygulamadaki "Bildirimler" listesine yazar.
+     1) GET  /bildirim/besleme → izlenen ürünler (favori kombinlerin parçaları ve sabahı bekleyenler)
+     2) POST /bildirim/besleme → onların son fiyatı (yalnızca stokta olan ve mağazası bu okumada okunan), fiyatı düşenler,
+        özel alarmlar ve haftalık özet için bu hafta dip fiyata inen ürünler
+   Sunucuya ulaşılamazsa gündüz eski yoldan (doğrudan FCM) gönderilir; sessiz saatte hiçbir şey gönderilmez.
+
+   Favori ürün bildirimi nasıl çalışır, neyi TUTMAZ:
      - Uygulama, kullanıcının favoriye aldığı her ürün için o ürünün "konu"suna abone olur (konu = u_<ürün kimliği>).
        Abonelik telefonda yapılır; Dipbu'da kullanıcı listesi, e-posta ya da "kim neyi favoriledi" kaydı YOKTUR.
      - Feed işi her okumada fiyatı düşen ürünleri bulur (tools/feed/run.js → DUSEN_FILE) ve bu betik
@@ -12,6 +19,7 @@ const fs = require("fs"), crypto = require("crypto");
 const SA = (() => { try { return JSON.parse(process.env.FCM_SERVICE_ACCOUNT || ""); } catch (e) { return null; } })();
 const FILE = process.env.DUSEN_FILE || "/tmp/dipbu-dusenler.json";
 const FCM = process.env.FCM_BASE || "https://fcm.googleapis.com", OAUTH = process.env.FCM_OAUTH || "https://oauth2.googleapis.com/token";
+const API = process.env.BILDIRIM_API || "https://dipbu-api.dipbu-app.workers.dev/bildirim/besleme";
 const MIN_PCT = 5, MAX = 4000;   // en az %5 düşüş; bir okumada en çok 4000 bildirim
 
 // Uygulamadaki pidOf ile AYNI olmalı (assets/app.js): ürün adresinden kısa kimlik
@@ -78,14 +86,77 @@ async function alarmlar(d, tk, url) {
   await Promise.all(Array.from({ length: 16 }, async () => { while (i < G.length) await gonder(G[i++]); }));
   console.log("özel alarm: " + ok + " gönderildi, " + hata + " hata (" + A.size + " konu)");
 }
-if (process.env.ALARM_DENEME) { module.exports = { alarmKonu, alarmGruplari }; return; }
+/* ---- Bildirim sunucusuna aktarma ---- */
+const path = require("path"), ROOT = process.env.DIPBU_KOK || path.join(__dirname, "..", "..");
+const TAZE_MS = 14 * 3600e3, an = v => Date.parse(String(v || "") + ":00+03:00") || 0;   // "2026-12-21T10:01" (İstanbul)
+const pencere = (dosya, w) => { try { new Function("window", "document", "location", fs.readFileSync(dosya, "utf8"))(w, { querySelectorAll: () => [] }, { origin: "" }); } catch (e) {} return w; };
+// İzlenen ürünlerin katalogdaki (stoktaki) son fiyatı. Katalogda olmayan ürün hiç yazılmaz: sunucu onunla bildirim göndermez
+function katalogFiyat(izle, dir, kat) {   // kat verilirse ürünün kategorisi de yazılır (bildirime dokununca katalog ürünü açılabilsin)
+  const ist = new Set(izle), out = {}; if (!ist.size) return out;
+  let l = []; try { l = fs.readdirSync(dir); } catch (e) { return out; }
+  for (const f of l) {
+    if (!/\.js$/.test(f) || /^(ek|renk)-|^(index|suzgec)/.test(f)) continue;
+    for (const [ad, d] of Object.entries(pencere(path.join(dir, f), {}).KATALOG || {})) {
+      if (!d || !d.r || Date.now() - an(d.at) > TAZE_MS) continue;   // bu okumada okunamamış mağaza: fiyatı doğrulanamaz
+      for (const a of d.r) { const p = pidOf(d.ub + a[3]); if (ist.has(p) && a[1] > 0) { out[p] = a[1]; if (kat) kat[p] = ad.split("|")[1]; } }
+    }
+  }
+  return out;
+}
+/* Haftalık özet: son 7 günde düşüp ölçtüğümüz en düşük fiyatta olan ürünler. Ölçüt uygulamadaki "Dip fiyat" süzgeciyle aynı
+   (assets/app.js dipmi: en az 14 gündür ölçülen ürün). Satır: [mağaza, marka, kategori, cinsiyet harfleri] (yer numarasıyla). */
+function haftaDip() {
+  const w = {}; pencere(path.join(ROOT, "data", "campaigns.js"), w); pencere(path.join(ROOT, "data", "products.js"), w);
+  const B = w.BRANDS || {}, S = w.PRODUCT_SEEN || {}, yer = () => { const m = new Map(); return { l: m, no: v => { if (!m.has(v)) m.set(v, m.size); return m.get(v); } }; }, s = yer(), b = yer(), p = yer(), l = [];
+  for (const x of w.DEALS || []) {
+    if (!B[x.s] || !(x.dip > 0) || !(x.tk >= 14) || !(x.now <= x.dip) || !(x.dd >= 0 && x.dd <= 7) || Date.now() - an(S[x.s]) > TAZE_MS) continue;
+    l.push([s.no(x.s), b.no(x.b), p.no(x.p), (x.g || []).map(g => ({ kadin: "k", erkek: "e", cocuk: "c" })[g] || "").join("")]);
+  }
+  const ad = {}, pad = {}; for (const k of s.l.keys()) ad[k] = B[k].name; for (const x of w.PRODUCTS || []) if (p.l.has(x.k)) pad[x.k] = x.name;
+  return { s: [...s.l.keys()], b: [...b.l.keys()], p: [...p.l.keys()], ad, pad, l };
+}
+// İstek imzası: iki tarafta da olan Firebase anahtarından türetilir (api/bildirim.js beslemeImza ile AYNI)
+function imza(yontem, govde) {
+  const z = String(Date.now()), k = crypto.createHash("sha256").update("dipbu-besleme|" + SA.private_key).digest("hex");
+  return z + "." + crypto.createHmac("sha256", k).update(z + "\n" + yontem + "\n" + govde).digest("hex");
+}
+async function sunucu(yontem, govde) {
+  let son;
+  for (let d = 0; d < 3; d++) {
+    if (d) await new Promise(r => setTimeout(r, +(process.env.BILDIRIM_BEKLE || 4000) * d));
+    try {
+      const r = await fetch(API, { method: yontem, headers: { "Content-Type": "application/json", "x-dipbu-besleme": imza(yontem, govde || "") }, body: govde, signal: AbortSignal.timeout(60000) });
+      if (r.ok) return await r.json();
+      son = new Error("HTTP " + r.status); if (r.status < 500 && r.status !== 429) break;
+    } catch (e) { son = e; }
+  }
+  throw son;
+}
+async function aktar(o, liste) {
+  const { izlenen } = await sunucu("GET");
+  const alarm = [...alarmGruplari(o.d || []).entries()].slice(0, 3000).map(([konu, a]) => { const l = a.l.slice().sort((x, y) => (1 - y.simdi / y.once) - (1 - x.simdi / x.once));
+    return { konu, s: a.s, b: a.b, k: a.k, cok: l.length > 300, l: l.slice(0, 300).map(x => ({ p: pidOf(x.u), n: x.n, once: x.once, simdi: x.simdi })) }; });
+  const dusen = liste.map(x => ({ p: pidOf(x.u), u: x.u, s: x.s, n: x.n, once: x.once, simdi: x.simdi })), dip = haftaDip();
+  const B = pencere(path.join(ROOT, "data", "campaigns.js"), {}).BRANDS || {}; alarm.forEach(a => { a.ad = (B[a.s] && B[a.s].name) || a.s; });
+  const kat = {}, fiyat = katalogFiyat([].concat(izlenen || [], dusen.map(x => x.p), ...alarm.map(a => a.l.map(x => x.p))), path.join(ROOT, "data", "katalog"), kat);
+  dusen.forEach(x => { if (kat[x.p]) x.kt = kat[x.p]; });
+  const r = await sunucu("POST", JSON.stringify({ at: Date.parse(o.at) || Date.now(), fiyat, dusen, alarm, dip }));
+  console.log("bildirim sunucusu: " + dusen.length + " düşüş, " + alarm.length + " özel alarm konusu, izlenen " + (izlenen || []).length + " ürün (" + Object.keys(fiyat).length + " fiyat doğrulandı), bu hafta dip " + dip.l.length + " → kuyrukta " + r.kuyruk + ", izlenen kombin " + r.kombin + (r.sessiz ? " (sessiz saat: 09:00'da gönderilecek)" : ""));
+}
+async function sessizSaat() {
+  let A = { SESSIZ_BAS: 22, SESSIZ_BIT: 9 }; try { A = (await import("../../api/bildirim-ayar.js")).AYAR; } catch (e) {}
+  const s = new Date(Date.now() + 3 * 3600e3).getUTCHours(); return s >= A.SESSIZ_BAS || s < A.SESSIZ_BIT;
+}
+if (process.env.ALARM_DENEME) { module.exports = { alarmKonu, alarmGruplari, pidOf, katalogFiyat, haftaDip, imza, aktar }; return; }
 
 (async () => {
   if (process.env.TEST_TOPIC) return deneme();
-  let d; try { d = JSON.parse(fs.readFileSync(FILE, "utf8")).d || []; } catch (e) { console.log("bildirim: düşen ürün dosyası yok, atlandı"); return; }
+  let o, d; try { o = JSON.parse(fs.readFileSync(FILE, "utf8")); d = o.d || []; } catch (e) { console.log("bildirim: düşen ürün dosyası yok, atlandı"); return; }
   const liste = d.filter(x => x.u && x.once > x.simdi && (1 - x.simdi / x.once) * 100 >= MIN_PCT)
     .sort((a, b) => (1 - b.simdi / b.once) - (1 - a.simdi / a.once)).slice(0, MAX);
   if (!SA || !SA.private_key || !SA.project_id) { console.log("bildirim: FCM_SERVICE_ACCOUNT tanımlı değil; " + liste.length + " düşüş için bildirim gönderilmedi"); return; }
+  try { await aktar(o, liste); return; } catch (e) { console.log("bildirim sunucusuna aktarılamadı (" + ((e && e.message) || e) + ")"); }
+  if (await sessizSaat()) { console.log("bildirim: sessiz saat (22:00-09:00), eski yoldan gönderilmedi"); return; }
   if (!liste.length && !alarmGruplari(d).size) { console.log("bildirim: gönderilecek düşüş yok"); return; }
   const tk = await token(), url = FCM + "/v1/projects/" + SA.project_id + "/messages:send";
   let ok = 0, hata = 0, i = 0;

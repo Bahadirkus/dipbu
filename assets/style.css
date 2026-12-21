@@ -1724,3 +1724,20 @@ div.jt-pk{cursor:default}
   .pano-mnk .pano-manken .jt-1{margin-left:3px;font-size:11.5px}
 }
 @media (max-width:359px){.pano-mnk .pano-manken{flex-basis:100%}}   /* çok dar ekranda iki düğme alt alta, tam genişlik */
+
+/* Bildirimler: profil düğmesinde ve Profil'in ilk satırında tek nokta; liste düz satırlar, yeni olanın başlığı koyu */
+.prof-btn{position:relative}
+.prof-btn.yeni::after,.bil-bolum .p-row.yeni span::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
+.prof-btn.yeni::after{position:absolute;top:9px;right:9px;box-shadow:0 0 0 2px var(--paper)}
+.bil-bolum .p-row.yeni span::after{display:inline-block;margin-left:8px;vertical-align:middle}
+.bil-bolum .p-row > svg:first-child{width:22px;height:22px;flex:none}
+.bil-bolum .fsr{padding:9px 0}
+.bil-l{margin:0 16px}
+.bil-r{display:block;padding:14px 0;border-bottom:1px solid var(--line)}
+.bil-r:active{background:var(--fog)}
+.bil-r b{display:block;font-size:15.5px;font-weight:500;line-height:1.3}
+.bil-r.yeni b{font-weight:700}
+.bil-r span{display:block;margin-top:3px;font-size:14.5px;line-height:1.4;color:var(--ink-2)}
+.bil-r small{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
+.bil-ul{margin:4px 0 12px;padding-left:20px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.bil-ul li + li{margin-top:4px}

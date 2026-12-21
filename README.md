@@ -54,6 +54,16 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - **Saklama**: 400 günden eski ölçüm olayları ve gün kayıtları Worker'ın zamanlanmış işiyle günde bir kez silinir. Hesap silme adımları ve neyin kaldığı: `hesap-silme.html` (Play Console "hesap silme" adresi).
 - Sunucu denemesi: `node` ile Miniflare (gerçek Worker kodu, sahte yapay zekâ ve mağaza API'leri) 85 senaryo; tarayıcı denemesi yayın testinde (5h).
 
+## Bildirimler (`api/bildirim.js`, sınırlar tek yerde: `api/bildirim-ayar.js`)
+- **Fiyat alarmları**: favori ürün ve özel alarm FCM konusuna (`u_<ürün>`, `a_…`), favori kombin cihaza gider. Kombin: güncel toplam kaydedildiği andaki toplamın en az %5 VE en az 100 TL altında, bütün parçalar stokta; aynı kombin günde en çok 1, aynı düşüş tekrarlanmaz (yeniden belirgin düşerse ya da fiyat geri çıkıp yine düşerse yeniden).
+- **Akış**: `feed.yml` → `tools/feed/bildir.js` izlenen ürünlerin son fiyatını Worker'a bırakır (`/bildirim/besleme`, Firebase anahtarından türetilen imza). Gönderen Worker'dır; gönderim anında bu son veriden doğrular (14 saatten eskiyse ya da ürün listede yoksa göndermez). 22:00-09:00 arası hiçbir bildirim gitmez, 09:00'a kalır. Worker'a ulaşılamazsa gündüz eski yol (doğrudan FCM konusu) çalışır.
+- **Kampanya**: ayrı izin, varsayılan kapalı, onay metniyle açılır. Haftalık özet Cuma 20:00 (o gün sınırdaysa Cumartesi, Pazar): izinli üyenin favori mağaza, marka ve kategorilerinde bu hafta düşüp ölçtüğümüz en düşük fiyatta olan ürün sayısı; 3'ten azsa gönderilmez. "Dip" ölçütü sitedekiyle aynı (en az 14 gün ölçüm). Elle gönderim: `/yonetim-bildirim.html`. Kişi başı günde 1, son 7 günde 3.
+- **Güvenlik anahtarı**: `/yonetim-bildirim.html` "Kime gider". Varsayılan yalnızca test hesabı (`INCELEME_EPOSTA`); kombin, kampanya ve özet "Herkese aç" denene kadar başkasına gitmez.
+- **Liste**: Profil > Bildirimler (`/bildirimler`), uygulama ve site, son 30 gün. Okunmamış varsa profil düğmesinde tek nokta.
+- **Gizli değişken**: Worker'daki `FCM_SERVICE_ACCOUNT`'u `api.yml` GitHub'daki aynı adlı değişkenden aktarır. Denetim: `/saglik` → `bildirim.acik`.
+- **Android**: Firebase eklentisi ancak `mobile/android/app/google-services.json` depoda varsa derlemeye girer; yoksa Android'de anlık bildirim yoktur (liste çalışır).
+- **Test**: `node tools/bildirim-testi.mjs` (gerçek Worker kodu ve gerçek `bildir.js`, sahte Firebase; `miniflare@4` gerekir), uygulama tarafı `tools/yayin-testi.js` sonunda.
+
 ## Android derlemesi (`.github/workflows/android.yml`)
 - Elle ya da `mobile/android`, `capacitor.config.json`, `package.json` değişince çalışır: web paketi + `cap sync android` → imzasız AAB ve hizalanmış imzasız APK, `android-cikti` dalına yazılır (her derlemede baştan) ile birlikte `apksigner.jar`, `izinler.txt` (son APK'nın izinleri; AD_ID denetimi) ve `bilgi.txt`.
 - İmza depo dışında: yükleme anahtarı (`mobile/android/imza/dipbu-yukleme.jks`, parolalar `mobile/android/keystore.properties`) sahibinin bilgisayarında; ikisi de `.gitignore`'da. AAB `jarsigner`, APK `java -jar apksigner.jar sign` ile imzalanır. Android Studio'da `bundleRelease` bu dosyalar varsa kendiliğinden imzalar. Play Uygulama İmzalama açık: kullanıcıya giden paketi Google'ın anahtarı imzalar.

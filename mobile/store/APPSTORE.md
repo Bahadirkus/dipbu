@@ -22,7 +22,7 @@ açıklamadaki rakamlar güncellenmelidir; sayılar data/products.js içindeki s
 | Pazarlama URL | https://dipbu.app/ |
 | Gizlilik politikası URL | https://dipbu.app/gizlilik.html |
 | Telif hakkı | 2026 Bahadır Kuş |
-| Uygulama gizliliği | Device ID + Product Interaction (uygulama işlevi, kimliğe bağlı değil, takip yok) |
+| Uygulama gizliliği | Device ID (bildirim adresi: uygulama işlevi + geliştiricinin pazarlaması, üyede kimliğe bağlı, takip yok) + Product Interaction (uygulama işlevi, kimliğe bağlı değil, takip yok) |
 | Şifreleme | Yok (Info.plist: ITSAppUsesNonExemptEncryption = NO) |
 | İletişim | info@dipbu.app |
 
