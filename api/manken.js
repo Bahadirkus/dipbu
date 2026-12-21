@@ -318,7 +318,7 @@ async function flux(env, prompt, girdiler, tohum) {
     } catch (e) {
       son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
       try { e.isaret = isaret; } catch (x) {}
-      if (!f) throw e;
+      if (!f && !/bos cikti/.test(String((e && e.message) || e))) throw e;   // boş çıktı: yeniden denenir
     }
   }
   throw son;

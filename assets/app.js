@@ -6188,18 +6188,17 @@
     const el = trEl(); if (!el) return;
     const sw = el.clientWidth, sh = el.clientHeight, hx = sw / 2, hy = sh * 0.4, rx = Math.min(sw * 0.24, sh * 0.13), ry = rx * 1.32;
     T.ekran = { sw, sh, hx, hy, rx, ry };
-    const bas = "M" + (hx - rx) + "," + hy + "a" + rx + "," + ry + " 0 1,0 " + 2 * rx + ",0a" + rx + "," + ry + " 0 1,0 " + -2 * rx + ",0Z";
     // Boyun, başın alt kenarından (x = ±0,42 rx) başlar; omuzlar ekranın altına iner
     const by = hy + ry * Math.sqrt(1 - 0.42 * 0.42), ny = hy + ry;
     const om = s => { const x = v => hx + s * v; return "M" + x(rx * 0.42) + "," + by + "L" + x(rx * 0.42) + "," + (ny + rx * 0.28) + "C" + x(rx * 0.55) + "," + (ny + rx * 0.5) + " " + x(rx * 1.7) + "," + (ny + rx * 0.55) + " " + x(rx * 2.05) + "," + (ny + rx * 1.05) + "C" + x(rx * 2.3) + "," + (ny + rx * 1.4) + " " + x(rx * 2.35) + "," + (ny + rx * 1.9) + " " + x(rx * 2.35) + "," + sh; };
-    // Karartma deliği: baş elipsi + gövde (ayrı şekiller, birleşim yerinde çizgi kalmaz)
-    const gov = "M" + (hx - rx * 0.42) + "," + (by - 4) + "L" + (hx - rx * 0.42) + "," + (ny + rx * 0.28) + "C" + (hx - rx * 0.55) + "," + (ny + rx * 0.5) + " " + (hx - rx * 1.7) + "," + (ny + rx * 0.55) + " " + (hx - rx * 2.05) + "," + (ny + rx * 1.05) + "C" + (hx - rx * 2.3) + "," + (ny + rx * 1.4) + " " + (hx - rx * 2.35) + "," + (ny + rx * 1.9) + " " + (hx - rx * 2.35) + "," + sh +
-      "L" + (hx + rx * 2.35) + "," + sh + "C" + (hx + rx * 2.35) + "," + (ny + rx * 1.9) + " " + (hx + rx * 2.3) + "," + (ny + rx * 1.4) + " " + (hx + rx * 2.05) + "," + (ny + rx * 1.05) + "C" + (hx + rx * 1.7) + "," + (ny + rx * 0.55) + " " + (hx + rx * 0.55) + "," + (ny + rx * 0.5) + " " + (hx + rx * 0.42) + "," + (ny + rx * 0.28) + "L" + (hx + rx * 0.42) + "," + (by - 4) + "Z";
+    // Karartma deliği: gövde + baş yayı tek şekil (iki ayrı şekil boyunda ince koyu çizgi bırakıyordu)
+    const gov = "M" + (hx - rx * 0.42) + "," + by + "L" + (hx - rx * 0.42) + "," + (ny + rx * 0.28) + "C" + (hx - rx * 0.55) + "," + (ny + rx * 0.5) + " " + (hx - rx * 1.7) + "," + (ny + rx * 0.55) + " " + (hx - rx * 2.05) + "," + (ny + rx * 1.05) + "C" + (hx - rx * 2.3) + "," + (ny + rx * 1.4) + " " + (hx - rx * 2.35) + "," + (ny + rx * 1.9) + " " + (hx - rx * 2.35) + "," + sh +
+      "L" + (hx + rx * 2.35) + "," + sh + "C" + (hx + rx * 2.35) + "," + (ny + rx * 1.9) + " " + (hx + rx * 2.3) + "," + (ny + rx * 1.4) + " " + (hx + rx * 2.05) + "," + (ny + rx * 1.05) + "C" + (hx + rx * 1.7) + "," + (ny + rx * 0.55) + " " + (hx + rx * 0.55) + "," + (ny + rx * 0.5) + " " + (hx + rx * 0.42) + "," + (ny + rx * 0.28) + "L" + (hx + rx * 0.42) + "," + by + "A" + rx + "," + ry + " 0 1,0 " + (hx - rx * 0.42) + "," + by + "Z";
     // Çizgi: boynun iki yanını başın üstünden birleştiren yay (çene çizgisi boynun üstünden geçmez)
     const ust = "M" + (hx - rx * 0.42) + "," + by + "A" + rx + "," + ry + " 0 1,1 " + (hx + rx * 0.42) + "," + by;
     const svg = el.querySelector(".tr-cer");
     svg.setAttribute("viewBox", "0 0 " + sw + " " + sh);
-    svg.innerHTML = '<defs><mask id="tr-m"><rect width="' + sw + '" height="' + sh + '" fill="#fff"/><path d="' + bas + '" fill="#000"/><path d="' + gov + '" fill="#000"/></mask></defs>' +
+    svg.innerHTML = '<defs><mask id="tr-m"><rect width="' + sw + '" height="' + sh + '" fill="#fff"/><path d="' + gov + '" fill="#000"/></mask></defs>' +
       '<rect class="tr-kar" width="' + sw + '" height="' + sh + '" mask="url(#tr-m)"/><path class="tr-cizgi" d="' + ust + " " + om(-1) + " " + om(1) + '"/><path class="tr-cizgi tr-dolum" pathLength="1" d="' + ust + '"/>';
   }
   // Mesaj: en az yarım saniye aynı kalır; aday mesaj değişse de bu süre dolmadan yazılmaz
