@@ -8,6 +8,8 @@ const disari = async req => {
   const u = new URL(req.url);
   if (u.pathname.includes("/oauth2/v3/certs")) return Response.json({ keys: [Object.assign(rsa.publicKey.export({ format: "jwk" }), { kid: "k1", alg: "RS256" })] });
   if (u.pathname === "/_ciz") { const g = await req.json(); return new Response(await sharp(Buffer.from(g.z, "base64")).composite(g.l.map(x => ({ input: Buffer.from(x.v, "base64"), left: x.left, top: x.top }))).jpeg({ quality: 88 }).toBuffer()); }
+  if (u.pathname === "/_kirp") { const g = await req.json(), b = Buffer.from(g.v, "base64"), m = await sharp(b).metadata(), t = { top: 0, bottom: 0, left: 0, right: 0, ...g.t };
+    return new Response(await sharp(b).extract({ left: t.left, top: t.top, width: m.width - t.left - t.right, height: m.height - t.top - t.bottom }).png().toBuffer()); }
   if (u.hostname === "ai.yerel") {
     const veri = Buffer.from(await req.arrayBuffer()), ct = req.headers.get("content-type"), model = u.pathname.slice(1);
     if (SAHTE) { const f = await new Response(veri, { headers: { "content-type": ct } }).formData(), n = no++; fs.writeFileSync(`${CIKTI}/i${n}.txt`, model + "\n" + f.get("width") + "x" + f.get("height") + "\n" + f.get("prompt"));
@@ -22,10 +24,13 @@ const disari = async req => {
 const giris = { type: "ESModule", path: path.join(API, "__g.js"), contents: `
 import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Defter, Bildirim };
 const AI = { async run(m, o) { const r = await fetch("https://ai.yerel/" + m, { method: "POST", headers: { "content-type": o.multipart.contentType }, body: await new Response(o.multipart.body).arrayBuffer() }); if (!r.ok) throw new Error(await r.text()); return r.json(); } };
-/* miniflare'in yerel görsel dönüşümünde draw yok ve trim dört kenarı birden istiyor: ikisi burada tamamlanır (Cloudflare'de gerek yok) */
+/* miniflare'in yerel görsel dönüşümünde draw ve trim çalışmıyor (sessizce atlanıyor): ikisi burada tamamlanır (Cloudflare'de gerek yok) */
 const b6 = u => { let t = ""; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); }, bayt = async r => new Uint8Array(await r.arrayBuffer());
-const IM = I => ({ info: x => I.info(x), input: x => { let t = null, L = [], h = I.input(x); const o = { transform: k => { if (k.trim) k = { ...k, trim: { top: 0, bottom: 0, left: 0, right: 0, ...k.trim } }; h = h.transform(k); return o; },
-  draw: (y, k) => { L.push([y, k]); return o; }, output: async k => { if (!L.length) return h.output(k); const z = b6(await bayt((await h.output({ format: "image/png" })).response())), l = [];
+const IM = I => ({ info: x => I.info(x), input: x => { let L = [], K = []; const o = { transform: k => { K.push(k); return o; },
+  draw: (y, k) => { L.push([y, k]); return o; }, output: async k => {
+    let v0 = x; for (const { trim } of K) if (trim) v0 = await bayt(await fetch("https://ai.yerel/_kirp", { method: "POST", body: JSON.stringify({ v: b6(await bayt(new Response(v0))), t: trim }) }));
+    let h = I.input(v0 instanceof Uint8Array ? new Response(v0).body : v0); for (const { trim, ...q } of K) h = h.transform(q);
+    if (!L.length) return h.output(k); const z = b6(await bayt((await h.output({ format: "image/png" })).response())), l = [];
     for (const [y, q] of L) l.push({ v: b6(await bayt((await y.output({ format: "image/png" })).response())), ...q });
     const v = await bayt(await fetch("https://ai.yerel/_ciz", { method: "POST", body: JSON.stringify({ z, l }) })); return { response: () => new Response(v) }; } }; return o; } });
 const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "IMAGES" ? IM(t.IMAGES) : t[k] });

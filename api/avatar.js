@@ -106,7 +106,7 @@ async function flux(env, prompt, girdiler, tohum, [en, boy], say) {
       if (!s) throw new Error("bos cikti");
       if (say) say.n++;
       return b64(String(s).replace(/^data:[^,]+,/, ""));
-    } catch (e) { son = e; if (!/3030|flagged/i.test(String((e && e.message) || e))) throw e; if (say) say.n++; }
+    } catch (e) { son = e; const m = String((e && e.message) || e); if (!/3030|flagged|bos cikti/i.test(m)) throw e; if (say) say.n++; }   // işaretlenen ya da boş dönen çıktı: yeni tohumla yeniden
   }
   throw son;
 }

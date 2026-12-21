@@ -266,7 +266,7 @@ export function yuzYeri(P) {
   return i < 0 ? null : { i, yer: (P[i].length === 1 ? "The right half" : P[i].length === 2 ? "The bottom left" : "The bottom right") + " of image " + (i + 1) };
 }
 // Avatarın başı: bütün avatarlar aynı kadrajda (baş üstte ortada), sabit bölge yeter. Ölçü okunamazsa null (yüz eklenmez)
-const YUZ_BOLGE = { ust: 0.02, boy: 0.2, en: 0.15 };   // hepsi görselin boyuna oranla
+const YUZ_BOLGE = { ust: 0.035, boy: 0.18, en: 0.135 };   // hepsi görselin boyuna oranla
 async function avatarYuzu(env, veri) {
   try {
     const b = await env.IMAGES.info(akis(veri)), H = b.height, W = b.width, yan = Math.round((W - H * YUZ_BOLGE.en) / 2); if (!(H > 600) || yan < 0) return null;
