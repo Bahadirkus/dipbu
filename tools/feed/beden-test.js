@@ -93,7 +93,8 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
   if (e === undefined) delete process.env.BEDEN_GIZLE; else process.env.BEDEN_GIZLE = e;
   t("gizleme anahtarı: mağaza listesi yalnızca o mağazalarda açar; 0 hiçbiri, 1 hepsi", a && b && c); }
 { const S = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8")), k = S.find(c => c.store === "koton");
-  t("Koton feed'indeki STD sitede 'Tek Beden' (stores.json beden eşlemesi; 20 Aralık ölçümü 19/19)", k && k.beden && k.beden.STD === "Tek Beden"); }
+  /* Koton'un tek beden ürünlerinde feed'in beden alanı boş (21 Aralık): "Tek Beden" bilgisi ürün sayfasından (?format=json) okunur */
+  t("Koton: feed'de bedeni olmayan ürünlerin sayfası okunur (akinon), tek beden doğrulanır (tekBedenDogrulanmaz yok)", k && k.sayfa === "akinon" && !k.tekBedenDogrulanmaz && !(k.beden && k.beden.STD)); }
 
 // Feed hattı uçtan uca (sahte feed)
 { const ROOT = path.join(__dirname, "..", ".."), TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-beden-"));
