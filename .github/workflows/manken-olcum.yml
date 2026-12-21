@@ -1,0 +1,31 @@
+name: Mankende gör ölçümü (elle)
+# Test setindeki kombinleri api/manken.js'in istemiyle üretir; görseller log'a yazılır (tools/manken-testi/olcum.mjs). Canlıya, haklara ve
+# önbelleğe dokunmaz. Görsel başına ≈ $0,0014; en_cok aşılamaz.
+on:
+  workflow_dispatch:
+    inputs:
+      set: { description: "tools/manken-testi/ altındaki set dosyası", required: false, default: "set-canta.json" }
+      yalniz: { description: "Yalnızca bu kombinler (ör. c1 c4); boş = hepsi", required: false, default: "" }
+      en_cok: { description: "En çok üretim", required: false, default: "30" }
+  push:
+    branches: ["claude/project-thread-hi53ey"]
+    paths: ["tools/manken-testi/kos.txt"]
+permissions:
+  contents: read
+jobs:
+  olcum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-audit --no-fund sharp
+      - name: Üret
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SET: ${{ inputs.set || 'set-canta.json' }}
+          YALNIZ: ${{ inputs.yalniz }}
+          EN_COK: ${{ inputs.en_cok || '30' }}
+        run: node tools/manken-testi/olcum.mjs

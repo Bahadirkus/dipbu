@@ -1,0 +1,46 @@
+/* Mankende gör ölçümü: api/manken.js'in kendi istemi ve pano düzeniyle, test setindeki kombinleri üretir (yalnızca GitHub'da,
+   .github/workflows/manken-olcum.yml). Kimsenin hakkından düşmez, canlı önbelleğe yazmaz. Görseller log'a küçük JPEG olarak (base64) yazılır:
+   indirme alanı bazı ortamlarda kapalı. Maliyet: görsel başına ≈ $0,0014; EN_COK sınırı aşılamaz.
+   SET: tools/manken-testi/ altındaki dosya · YALNIZ: kimlikler (boşlukla; boş = hepsi) · EN_COK: en çok üretim (işaretlenen denemeler dahil) */
+import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; import sharp from "sharp";
+const { CF_TOKEN, CF_HESAP } = process.env, KOK = path.resolve(import.meta.dirname, "../.."), EN_COK = +(process.env.EN_COK || 30);
+if (!CF_TOKEN || !CF_HESAP) { console.error("CF_TOKEN / CF_HESAP yok"); process.exit(1); }
+// Worker kodu Node'da: yalnızca Cloudflare'e özgü içe aktarmalar çıkarılır, istem/pano/üretim işlevleri olduğu gibi kullanılır
+const kaynak = fs.readFileSync(path.join(KOK, "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM };\n";
+const gecici = path.join(fs.mkdtempSync("/tmp/mnk-"), "manken.mjs"); fs.writeFileSync(gecici, kaynak);
+const M = await import(pathToFileURL(gecici));
+const oku = async s => Buffer.from(await new Response(s).arrayBuffer());
+// Cloudflare Images bağlamasının kullanılan kısmı (sharp ile)
+const boyutla = async (b, o) => { if (!o) return b; let s = sharp(b).rotate(); const m = await sharp(b).metadata(), t = (o.trim && o.trim.top) || 0;
+  if (t) s = sharp(await s.extract({ left: 0, top: t, width: m.width, height: m.height - t }).toBuffer());
+  return s.flatten({ background: "#ffffff" }).resize(o.width, o.height, { fit: o.fit === "cover" ? "cover" : "contain", background: "#ffffff" }).png().toBuffer(); };
+const girdi = akim => { const X = { katman: [], o: null, transform(o) { X.o = o; return X; }, draw(g, yer) { X.katman.push([g, yer]); return X; },
+  async ham() { return boyutla(await oku(akim), X.o); },
+  async output(f) { let b = await X.ham(); if (X.katman.length) b = await sharp(b).composite(await Promise.all(X.katman.map(async ([g, y]) => ({ input: await g.ham(), left: y.left, top: y.top })))).png().toBuffer();
+    const j = await sharp(b).jpeg({ quality: f.quality || 86 }).toBuffer(); return { response: () => new Response(j) }; } }; return X; };
+let cagri = 0;
+const env = { IMAGES: { input: girdi, info: async a => sharp(await oku(a)).metadata() }, AI: { async run(model, o) {
+  if (cagri >= EN_COK) throw new Error("üretim sınırı (" + EN_COK + ")"); cagri++;
+  const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + model, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": o.multipart.contentType }, body: await oku(o.multipart.body) });
+  const j = await r.json().catch(() => null); if (!r.ok || !j || !j.result) throw new Error("HTTP " + r.status + " " + JSON.stringify(j && j.errors).slice(0, 200)); return j.result; } } };
+const yalniz = new Set(String(process.env.YALNIZ || "").split(/\s+/).filter(Boolean));
+const S = JSON.parse(fs.readFileSync(path.join(KOK, "tools/manken-testi", process.env.SET || "set-canta.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.id));
+const taban = {}; let usd = 0, ok = 0;
+for (const c of ["kadin", "erkek"]) { const r = await fetch("https://dipbu-api.dipbu-app.workers.dev/manken/taban/" + c + "/" + M.TABAN_TOHUM[c] + ".jpg"); if (!r.ok) throw new Error("taban " + r.status);
+  taban[c] = await sharp(Buffer.from(await r.arrayBuffer())).resize(378, 504, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer(); }
+console.log("istem sürümü " + M.ISTEM_SURUM + " · " + S.length + " kombin");
+for (const x of S) {
+  try {
+    const ist = M.mankenIstek({ cins: x.cins, urunler: x.urunler }, ["atki", "kemer"], 2); if (typeof ist === "string") throw new Error(ist);
+    const P = M.panolar(ist.urunler), B = await Promise.all(P.map(p => M.pano(env, p))), once = cagri;
+    const f = await M.flux(env, M.istem(x.cins, P), [taban[x.cins], ...B], x.tohum);
+    usd += (cagri - once) * (4 * 0.000287 + (1 + B.length) * 0.000059); ok++;
+    // Tek satır görsel: solda sonuç, sağda modele giden panolar
+    const parca = [{ input: await sharp(Buffer.from(f.veri)).resize(390, 520).toBuffer(), left: 0, top: 0 }];
+    for (let i = 0; i < B.length; i++) parca.push({ input: await sharp(Buffer.from(B[i])).resize(256, 256).toBuffer(), left: 394 + (i >> 1) * 260, top: (i % 2) * 260 });
+    const j = await sharp({ create: { width: 914, height: 520, channels: 3, background: "#ffffff" } }).composite(parca).jpeg({ quality: 72 }).toBuffer();
+    console.log("SONUC " + x.id + " deneme " + f.deneme);
+    const b = j.toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log("IMG " + x.id + " " + b.slice(i, i + 6000));
+  } catch (e) { console.log("HATA " + x.id + " " + String((e && e.message) || e).slice(0, 200) + (e && e.urun ? " · " + e.urun.img : "")); }
+}
+console.log("BITTI " + ok + "/" + S.length + " görsel · " + cagri + " model çağrısı · ≈ $" + usd.toFixed(4));
