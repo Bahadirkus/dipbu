@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Sayfa hiçbir yere bağlanamaz: tarayıcı ağ isteğini, form göndermeyi ve dış dosyayı engeller -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Dipbu yönetim parolası</title>
+<title>Dipbu gizli özet</title>
 <style>
 body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#000;background:#fff}
 main{max-width:560px;margin:0 auto;padding:32px 20px 60px}
 h1{font-size:26px;line-height:1.15;margin:0 0 8px}p{margin:0 0 14px;color:#3a3a40}label{display:block;font-weight:600;margin:16px 0 6px}
-input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:11px 14px;border:1px solid #d4d4da;border-radius:12px}
+input,textarea,select{width:100%;box-sizing:border-box;font:inherit;padding:11px 14px;border:1px solid #d4d4da;border-radius:12px}
+select{background:#fff;color:#000;min-height:48px}
+code{font:600 15px ui-monospace,Menlo,monospace;color:#000;overflow-wrap:anywhere}
 textarea{font:13px/1.5 ui-monospace,Menlo,monospace;height:84px;resize:none}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#000;color:#fff;cursor:pointer;margin:14px 8px 0 0}
 button.c{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000}button:disabled{opacity:.5}
@@ -19,13 +21,14 @@ button.c{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000}button:dis
 </head>
 <body>
 <main>
-  <h1>Dipbu yönetim parolası</h1>
-  <p>Parolan bu sayfadan çıkmaz: sayfa internete bağlanamaz ve hiçbir şey kaydetmez. Aşağıda yalnızca parolanın geri çevrilemeyen özeti oluşur; Cloudflare'e onu yapıştırırsın.</p>
-  <label for="p">Yeni parola (en az 20 karakter)</label><input id="p" type="password" autocomplete="off" spellcheck="false">
-  <label for="q">Yeni parola, bir daha</label><input id="q" type="password" autocomplete="off" spellcheck="false">
-  <button id="uret" class="c" type="button">Rastgele parola üret</button><button id="goster" class="c" type="button">Göster</button><button id="hesapla" type="button">Özeti oluştur</button>
+  <h1>Dipbu gizli özet</h1>
+  <p>Yazdığın bu sayfadan çıkmaz: sayfa internete bağlanamaz ve hiçbir şey kaydetmez. Aşağıda yalnızca geri çevrilemeyen özeti oluşur; Cloudflare'e onu yapıştırırsın.</p>
+  <label for="t">Ne için</label><select id="t"><option value="parola">Yönetim parolası</option><option value="inceleme">Mağaza inceleme kodu (30 gün Dipbu Plus)</option><option value="deneme">Deneme kodu (sınırsız jeton)</option></select>
+  <label for="p" id="pl"></label><input id="p" type="password" autocomplete="off" spellcheck="false">
+  <label for="q" id="ql"></label><input id="q" type="password" autocomplete="off" spellcheck="false">
+  <button id="uret" class="c" type="button">Rastgele üret</button><button id="goster" class="c" type="button">Göster</button><button id="hesapla" type="button">Özeti oluştur</button>
   <p class="h" id="h" role="alert"></p>
-  <div id="s" hidden><label for="o">Özet (gizli değişkenin değeri)</label><textarea id="o" readonly></textarea><button id="kop" type="button">Özeti kopyala</button></div>
+  <div id="s" hidden><label>Gizli değişkenin adı (Variable name)</label><code id="ad"></code><label for="o">Özet (Value)</label><textarea id="o" readonly></textarea><button id="kop" type="button">Özeti kopyala</button></div>
 </main>
 <script>
 (function () {
@@ -44,19 +47,32 @@ button.c{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000}button:dis
     if (!/^[!-~]+$/.test(p)) return "Yalnızca İngiliz harfleri, rakam ve işaret kullan; boşluk ve Türkçe harf (ç, ğ, ı, ö, ş, ü) olmasın. Yönetim sayfası bunları sunucuya gönderemez.";
     return p === q ? "" : "İki parola aynı değil.";
   }
+  // Kod: uygulamadaki kupon alanı en çok 24 karakter alır ve büyük harfe çevirir; sunucu en az 16 karakter ister (api/ozet.js)
+  function kodHata(p, q) {
+    if (!/^[A-Z0-9_-]*$/.test(p)) return "Kodda yalnızca A-Z (Türkçe harf yok), rakam, - ve _ olabilir; boşluk olmasın.";
+    if (p.length < 16 || p.length > 24) return "Kod 16 ile 24 karakter arasında olmalı (şu an " + p.length + ").";
+    return p === q ? "" : "İki kod aynı değil.";
+  }
   /*son*/
+  var AD = { parola: "YONETIM_PAROLA_OZETI", inceleme: "INCELEME_KOD_OZETI", deneme: "TEST_KOD_OZETI" };
+  var kodMu = function () { return $("t").value !== "parola"; };
+  var tur = function () { $("pl").textContent = kodMu() ? "Yeni kod (16-24 karakter: A-Z, rakam, - ve _)" : "Yeni parola (en az 20 karakter)"; $("ql").textContent = kodMu() ? "Yeni kod, bir daha" : "Yeni parola, bir daha"; $("p").value = $("q").value = $("o").value = ""; $("h").textContent = ""; $("s").hidden = true; };
+  $("t").onchange = tur;
   var goster = function (a) { $("p").type = $("q").type = a ? "text" : "password"; $("goster").textContent = a ? "Gizle" : "Göster"; };
   $("goster").onclick = function () { goster($("p").type === "password"); };
   $("uret").onclick = function () {
-    var H = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_", o = ""; while (o.length < 28) { var b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 256 - 256 % H.length) o += H[b % H.length]; }
-    $("p").value = $("q").value = o; goster(true); $("s").hidden = true; $("h").textContent = "Bu parolayı şimdi parola yöneticine kaydet; sonra görülemez.";
+    var H = kodMu() ? "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" : "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_", n = kodMu() ? 20 : 28, o = ""; while (o.length < n) { var b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 256 - 256 % H.length) o += H[b % H.length]; }
+    if (kodMu()) o = o.match(/.{5}/g).join("-");
+    $("p").value = $("q").value = o; goster(true); $("s").hidden = true; $("h").textContent = (kodMu() ? "Bu kodu" : "Bu parolayı") + " şimdi parola yöneticine kaydet; sonra görülemez.";
   };
   $("p").oninput = $("q").oninput = function () { $("s").hidden = true; };
   $("hesapla").onclick = async function () {
-    var n = parolaHata($("p").value, $("q").value); $("s").hidden = true; $("h").textContent = n; if (n) return;
-    this.disabled = true; try { $("o").value = await ozetUret($("p").value); $("s").hidden = false; $("h").textContent = ""; } catch (e) { $("h").textContent = "Özet oluşturulamadı. Sayfayı Chrome'da aç."; } this.disabled = false;
+    if (kodMu()) ["p", "q"].forEach(function (i) { $(i).value = $(i).value.trim().toUpperCase(); });
+    var n = (kodMu() ? kodHata : parolaHata)($("p").value, $("q").value); $("s").hidden = true; $("h").textContent = n; if (n) return;
+    this.disabled = true; try { $("o").value = await ozetUret($("p").value); $("ad").textContent = AD[$("t").value]; $("s").hidden = false; $("h").textContent = ""; } catch (e) { $("h").textContent = "Özet oluşturulamadı. Sayfayı Chrome'da aç."; } this.disabled = false;
   };
   $("kop").onclick = async function () { $("o").select(); try { await navigator.clipboard.writeText($("o").value); } catch (e) { document.execCommand("copy"); } this.textContent = "Kopyalandı"; var b = this; setTimeout(function () { b.textContent = "Özeti kopyala"; }, 2000); };
+  tur();
 })();
 </script>
 </body>
