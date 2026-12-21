@@ -1761,3 +1761,207 @@ body.tr-acik{overflow:hidden}
 .bil-ul{margin:4px 0 12px;padding-left:20px;font-size:15px;line-height:1.5;color:var(--ink-2)}
 .bil-ul li + li{margin-top:4px}
 .tr .tr-elle{background:var(--paper);color:var(--ink)}
+
+/* =====================================================================================================
+   Apple katmanı (v178): Apple'ın tasarım ilkeleri (Designing Fluid Interfaces, UI Typography, Materials)
+   yalnızca bu bölümde; üstteki kurallar yerinde duruyor, burası onları ezer. Geri almak: bu bölümü silmek.
+   - Renk: kırmızı ve sarı aynı; griler iOS sistem grileri. Yeni renk yok.
+   - Yazı: telefonun kendi yazı tipi (iPhone'da SF Pro, boyuta göre optik ayar); harf aralığı boyuta göre.
+   - Malzeme: üst çubuk, alt menü ve yapışkan süzgeç çubuğu buzlu cam; içerik altından kayar, sert çizgi yerine ince ayırıcı.
+   - Dokunma: geri bildirim parmak değdiği an (basınca), bırakınca değil.
+   - Hareket: alt sayfalar iOS sayfa eğrisiyle, açıldığı yoldan kapanır; "hareketi / saydamlığı azalt" ve
+     "yüksek karşıtlık" ayarlarına uyar.
+   ===================================================================================================== */
+:root{
+  --ink:#1d1d1f;
+  --ink-2:#424245;
+  --muted:#6e6e73;
+  --line:#e3e3e8;
+  --fog:#f2f2f7;
+  --fog-2:#e5e5ea;
+  --sep:rgba(60,60,67,.18);            /* iOS ayırıcı */
+  --mat:rgba(255,255,255,.82);          /* çubuk malzemesi: altındaki renk sezilir, yazı okunur kalır */
+  --mat-blur:saturate(180%) blur(30px);
+  --press:cubic-bezier(.2,0,0,1);
+  --sheet-ease:cubic-bezier(.32,.72,0,1);   /* iOS sayfa eğrisi: sönümlü yay, sıçramasız */
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+body{font-optical-sizing:auto;letter-spacing:-.011em}
+.fig,.p-price b,.pbk b,.chip .n,.lb .n,.ac .n,.fcount b,.lsay b,.tab-badge{font-variant-numeric:tabular-nums}
+.fig{letter-spacing:-.03em}
+.fig i{letter-spacing:0}
+small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
+
+/* --- Başlıklar: büyük yazıda sıkı satır ve eksi harf aralığı, küçükte sıfıra yakın --- */
+.hello h2,.onb-hero h1{font-weight:700;letter-spacing:-.028em;line-height:1.08}
+.lhead h1,.store-head .h-nm{font-weight:700;letter-spacing:-.024em}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.022em;line-height:1.18}
+.sec-head p{font-size:14px;letter-spacing:-.006em}
+.group-title,.empty b,.cdeal b,.legal h3,.kt-bas h2{font-weight:700;letter-spacing:-.02em}
+.dt-head .h-nm,.sheet h2,.onb-q,.pg-title,.sel-top b{font-weight:700;letter-spacing:-.02em}
+.appbar h1{font-size:19px;font-weight:700;letter-spacing:-.022em}
+
+/* --- Malzeme: buzlu cam çubuklar --- */
+.appbar{background:var(--mat);backdrop-filter:var(--mat-blur);-webkit-backdrop-filter:var(--mat-blur)}
+.appbar::after{border-bottom:.5px solid var(--sep)}
+/* Kaydırma kenarı: sayfa en üstteyken ayırıcı görünmez, içerik altına girince belirir (destekleyen tarayıcıda) */
+@supports (animation-timeline:scroll()){
+  @keyframes kenar{from{opacity:0}to{opacity:1}}
+  .appbar::after{animation:kenar linear both;animation-timeline:scroll(root);animation-range:0 24px}
+}
+.tabbar{background:rgba(255,255,255,.93);backdrop-filter:var(--mat-blur);-webkit-backdrop-filter:var(--mat-blur);border-top:.5px solid var(--sep)}
+.lbar,.fbar{background:var(--mat);backdrop-filter:var(--mat-blur);-webkit-backdrop-filter:var(--mat-blur)}
+.lbar{border-bottom:.5px solid var(--sep)}
+.actionbar{background:var(--mat);backdrop-filter:var(--mat-blur);-webkit-backdrop-filter:var(--mat-blur);border-top:.5px solid var(--sep)}
+.onb-foot{border-top:.5px solid var(--sep)}
+
+/* --- Alt menü: seçili sekme marka renginde (iOS'taki vurgu rengi), işaret üçgeni yok --- */
+.tabbar a{font-size:10.5px;font-weight:600;gap:3px;color:#8e8e93}
+.tabbar a svg{stroke-width:1.9}
+.tabbar a.on{color:var(--red)}
+.tabbar a.on svg{stroke-width:2.1}
+.tabbar a.on::before{content:none}
+.tabbar a[data-tab=dipbu]{color:#8e8e93}
+.tabbar a[data-tab=dipbu].on{color:var(--red)}
+.tab-badge{box-shadow:0 0 0 2px var(--paper)}
+
+/* --- Dokunma: parmak değdiği an hafif küçülme (100 ms); listeler satır vurgusuyla --- */
+.btn,.chip,.lb,.ac,.lc,.fbtn,.opt,.pchip,.tile,.banner,.dcard,.hero,.kb,.lgt,.schip,.kt,.copy-btn,.watch-btn,.seg-b,.lt,.sec-link,.link-btn{transition:transform .1s var(--press),background-color .1s,opacity .1s}
+.btn:active,.chip:active,.lb:active,.ac:active,.lc:active,.fbtn:active,.opt:active,.pchip:active,.copy-btn:active,.watch-btn:active{transform:scale(.97)}
+.tile:active,.banner:active,.dcard:active,.hero:active,.kt:active{transform:scale(.98)}
+.kb:active i,.lgt:active .logo,.schip:active .logo{transform:scale(.94)}
+.kb i,.lgt .logo,.schip .logo{transition:transform .1s var(--press)}
+.pcard .pimg{transition:transform .12s var(--press),filter .12s}
+.pcard:active .pimg{transform:scale(.98)}
+.btn:active{opacity:.88}
+.icon-btn,.star-btn,.clear-btn,.hint-x{transition:background-color .1s}
+.deal:active,.store:active,.cal:active,.krow:active,.p-row:active{background:var(--fog-2)}
+
+/* --- Düğmeler: dolu hap (siyah ana, gri ikincil); çizgili kenar yerine gri dolgu --- */
+.btn{font-weight:600;letter-spacing:-.01em;border-radius:14px;min-height:50px}
+.btn.line{background:var(--fog);box-shadow:none;color:var(--ink)}
+.btn.cadd{border:0}
+.consent-b .btn{border-radius:12px}
+
+/* --- Çipler ve süzgeç düğmeleri: aynı aile, gri dolgu, seçiliyken siyah --- */
+.chip,.ac,.lc{background:var(--fog);font-weight:600}
+.lb,.fbtn{background:var(--fog);box-shadow:none;font-weight:600}
+.lb:active,.fbtn:active{background:var(--fog-2)}
+.lb.on,.fbtn.on,.chip.on,.ac.on{background:var(--ink);color:#fff}
+.chip.act{background:var(--fog);box-shadow:none}
+.chip-select select{background-color:var(--fog)}
+.chip-select.on select{background-color:var(--ink)}
+
+/* --- Bölümlü seçici (Kategoriler | Markalar | Mağazalar): iOS segmented control --- */
+.seg{gap:0;margin:10px 16px 8px;padding:2px;border-bottom:0;border-radius:11px;background:rgba(118,118,128,.12)}
+.seg-b{flex:1 1 0;justify-content:center;min-height:40px;margin:0;padding:0 8px;border:0;border-radius:9px;font-family:var(--font);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.seg-b.on{background:var(--paper);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.04)}
+.seg-b:active{transform:none;opacity:.6}
+.seg-b.on:active{opacity:1}
+@media (max-width:380px){.seg{gap:0}.seg-b{font-size:14px}}
+@media (max-width:340px){.seg-b{font-size:13px;padding:0 4px}}
+
+/* --- Kimin için sekmeleri: seçili olan gri kapsül içinde, alt çizgi yok --- */
+.ltabs{gap:2px;padding:6px 12px;border-bottom:.5px solid var(--sep)}
+.lt{min-height:36px;padding:0 13px;margin:4px 0;border:0;border-radius:18px;color:var(--muted)}
+.lt.on{background:var(--fog);color:var(--ink);font-weight:700}
+.lt:active{transform:none;opacity:.6}
+
+/* --- Ürün kartı ve indirim etiketleri: düz, eğik değil --- */
+.pimg{border-radius:14px}
+.pimg .pct{transform:none;border-radius:8px;padding:5px 7px 4px;font-size:18px}
+.sticker,.hero .sticker{transform:none}
+.timer.hot{transform:none}
+.pb{font-weight:600}
+.pbk{border-radius:7px}
+.psz i{box-shadow:none;background:var(--fog)}
+.psz i.on{background:var(--ink)}
+.psz i.more{background:none}
+
+/* --- Kutular: köşeler biraz daha yumuşak, gölgesiz gri yüzey --- */
+.banner,.empty,.cdeal,.sel-card{border-radius:16px}
+.hero{border-radius:22px}
+.tile,.pchip,.opt{border-radius:14px}
+.kt{border-radius:16px}
+.kt-ad{letter-spacing:.08em}
+
+/* --- Listeler: ayırıcılar ince (0,5 px), soldan içeride --- */
+.deal + .deal::before,.store + .store::before,.cal + .cal::before{border-top:.5px solid var(--sep)}
+.krow{border-bottom:.5px solid var(--sep)}
+.info,.info-row{border-color:var(--sep)}
+.info{border-top-width:.5px}
+.info-row{border-bottom-width:.5px}
+.chev{stroke:#c4c4c7}
+/* Profil: iOS Ayarlar gibi gruplu satırlar */
+.p-card{border-top:0;background:var(--fog);border-radius:14px;padding:0 0 0 16px;overflow:hidden}
+.p-row{border-bottom:.5px solid var(--sep);padding-right:14px;font-weight:500}
+.p-card > .p-row:last-child{border-bottom:0}
+.p-row:active{background:transparent;opacity:.6}
+
+/* --- Alt sayfa: iOS sayfa eğrisi, açıldığı yoldan kapanır; arka plan karartılır --- */
+.sheet-back{background:rgba(0,0,0,.4);transition:opacity .35s var(--sheet-ease)}
+.sheet{border-radius:28px 28px 0 0;transition:transform .5s var(--sheet-ease)}
+.sheet-grab{width:36px;height:5px;background:rgba(60,60,67,.3)}
+.fs-head{border-bottom:.5px solid var(--sep)}
+
+/* --- Bildirim: koyu buzlu HUD --- */
+.toast{background:rgba(29,29,31,.86);backdrop-filter:var(--mat-blur);-webkit-backdrop-filter:var(--mat-blur);border-radius:16px;font-weight:600;transition:opacity .25s var(--sheet-ease),transform .35s var(--sheet-ease)}
+.consent{border-radius:18px;box-shadow:0 0 0 .5px var(--sep),0 10px 40px rgba(0,0,0,.14)}
+
+/* --- Erişilebilirlik ayarları --- */
+@media (prefers-reduced-transparency:reduce){
+  .appbar,.tabbar,.lbar,.fbar,.actionbar{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .toast{background:var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  :root{--muted:#4a4a4f;--sep:rgba(0,0,0,.45);--line:#9a9aa0}
+  .appbar,.tabbar,.lbar,.fbar,.actionbar{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .appbar::after{animation:none;opacity:1}
+  .seg{box-shadow:inset 0 0 0 1px var(--sep)}
+  .chip,.lb,.fbtn,.ac,.lc,.btn.line{box-shadow:inset 0 0 0 1px var(--sep)}
+}
+@media (prefers-reduced-motion:reduce){
+  /* hareket yerine kısa geçiş: sayfa kaymaz, belirir */
+  .sheet{transform:none;opacity:0;transition:opacity .2s ease!important}
+  .sheet-wrap.open .sheet{opacity:1}
+  .btn:active,.chip:active,.lb:active,.ac:active,.lc:active,.fbtn:active,.opt:active,.pchip:active,.copy-btn:active,.watch-btn:active,
+  .tile:active,.banner:active,.dcard:active,.hero:active,.kt:active,.kb:active i,.lgt:active .logo,.schip:active .logo,.pcard:active .pimg{transform:none}
+}
+.tabbar a[data-tab=dipbu]:not(.on) svg{stroke:currentColor;stroke-width:1.9}
+/* Profil: iOS Ayarlar düzeni. Başta hesap kartı (baş harf, ad, e-posta, jetonlar), sonra başlıklı gruplar */
+.pr-baslik{margin:0 32px 7px;font-size:13px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+#app .section:has(> .pr-baslik),#app .section:has(> .pr-grup),.bil-bolum{margin-top:26px}
+.pr-ust{margin-top:14px}
+.pr-hesap.uye-ben{display:block;padding:0 0 0 16px;gap:0}
+.pr-kimlik{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 0}
+.pr-bas{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#a1a1a6,#86868b);color:#fff;font-style:normal;font-size:24px;font-weight:600}
+.pr-kimlik .uye-ad{min-width:0;display:flex;flex-direction:column}
+.pr-kimlik .uye-ad b{font-size:19px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-kimlik .uye-ad small{font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-hesap .jt-satir{width:100%;padding:0 14px 0 0;border-top:.5px solid var(--sep);border-bottom:0;font-weight:500}
+.p-card.jt-satir{width:calc(100% - 32px);border-radius:14px}
+.pr-kupon{margin-bottom:10px;border-radius:14px}
+.p-row small{font-size:13px;font-weight:400;color:var(--muted)}
+.p-row > svg:first-child{flex:none}
+.pr-grup + .note,.section > .note{margin-top:10px;padding:0 16px}
+/* Dipbu AI: sade karşılama. Yazma kutusu gri dolgu (iMessage gibi), örnekler tek sütun liste, fotoğraf tek satır */
+.ai-hero h2{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:-.028em}
+.ai-hero>p{margin:0 0 18px;font-size:16px;color:var(--muted)}
+.ai-yazar{background:var(--fog);box-shadow:none}
+.ai-yazar:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.ai-yazar:not(.ilk){background:rgba(242,242,247,.92);backdrop-filter:var(--mat-blur);-webkit-backdrop-filter:var(--mat-blur);box-shadow:0 0 0 .5px var(--sep),0 10px 28px -14px rgba(0,0,0,.35)}
+.ai-yazar:not(.ilk):focus-within{box-shadow:0 0 0 2px var(--ink),0 10px 28px -14px rgba(0,0,0,.35)}
+.ai-gon:active,.ai-kam:active{transform:scale(.92)}
+.ai-gon,.ai-kam{transition:transform .1s var(--press)}
+.ai-ornek{margin-top:8px}
+.ai-ornek p{margin:0 0 4px;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.02em}
+.ai-ornek-l{display:flex;flex-direction:column}
+.ai-ornek-l .ai-cip{display:flex;width:100%;min-height:46px;margin:0;padding:0 2px;border-radius:0;background:none;box-shadow:none;border-bottom:.5px solid var(--sep);font-size:16px;font-weight:400;color:var(--ink)}
+.ai-ornek-l .ai-cip:active{transform:none;opacity:.55}
+.ai-hero .ai-foto{margin-top:18px;padding:10px 12px;border-radius:14px}
+.ai-foto-i{width:38px;height:38px;border-radius:10px}
+.ai-foto-i svg{width:20px;height:20px}
+.ai-foto b{font-size:15px;font-weight:600}
+.ai-cip{box-shadow:none;background:var(--fog)}
+.aim.k p{border-radius:20px 20px 6px 20px}
