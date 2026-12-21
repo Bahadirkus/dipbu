@@ -4203,7 +4203,7 @@
   }
   const yerelPlanCevap = (plan) => { const l = plan.parcalar.filter(p => p.ana !== false).map(p => p.arama.toLocaleLowerCase("tr-TR")), ek = plan.parcalar.filter(p => p.ana === false).map(p => p.arama.toLocaleLowerCase("tr-TR"));
     const liste = l.length > 1 ? l.slice(0, -1).join(", ") + " ve " + l[l.length - 1] : l.join("");
-    return plan.baslik + ": " + liste + (ek.length ? "; yanına " + ek.join(", ") : "") + " seçtim. Beğenmediğin parçayı “Değiştir”le değiştir, sevdiğini kilitle."; };
+    return plan.baslik + ": " + liste + (ek.length ? "; yanına " + ek.join(", ") : "") + " seçtim. Beğenmediğin parçayı “Değiştir”le değiştirebilirsin."; };
   // Ürün araması anlaşıldı mı: kategori, ev ürünü, parça adı, renk ya da mağaza/marka adı geçiyorsa arama motoru cevaplar
   const markaAdlari = (() => { let c = null; return () => c || (c = new Set(Object.values(BRANDS).map(b => norm(b.name)).filter(n => n.length > 2))); })();
   const aramaAnlasildi = (text, e) => { const Q = qParse(text), t = " " + norm(text) + " ";
@@ -4949,7 +4949,7 @@
     const l = secilen.map(o => String(slotEtiket(o.s, o.x) || ad(o.s)).toLocaleLowerCase("tr-TR")); if (!l.length) return "";   // seçilen ürüne göre
     const dus = (kb._dusenAd || []).filter(a => !l.includes(a));
     return (kb.baslik || "Kombinin") + ": " + ve(l) + " seçtim." + (dus.length ? " " + BUYUK(ve(dus)) + " bütçeye sığmadı; istersen “Yakışır”dan ekle." : "") +
-      " Beğenmediğin parçayı “Değiştir”le değiştir, sevdiğini kilitle.";
+      " Beğenmediğin parçayı “Değiştir”le değiştirebilirsin.";
   }
   function kbYenidenSec(kb) { kb.mS = undefined; kb.sec = false; kb._dusenAd = []; kb.slotlar.forEach(s => { if (!s.kilit) { s.u = ""; s.uOk = 0; s.uX = null; s.uAra = 0; } }); }
   function kombinPano(kb) {
@@ -5017,7 +5017,7 @@
       (ekle ? '<div class="ai-ekle"><span>Yakışır</span>' + ekle + "</div>" : "") +
       (mnkU.length >= 2 ? '<div class="pano-mnk"><button class="btn line pano-manken" data-ksmanken>' + I.spark + (mnkHazir(kb, mnkU) ? "Mankeni aç" : 'Mankende gör<span class="jt-1">1 jeton</span>') + "</button>" + kendindeDugme() + jetonPill(true) + "</div>" : "") +
       '<div class="pano-dug"><button class="btn line" data-kskaristir>' + I.karistir + 'Karıştır</button><button class="btn line" data-kskaydet>' + I.kaydet + (kb.kid && KOMBINLER.some(k => k.id === kb.kid) ? "Güncelle" : '<span class="ks-uzun">Kombini kaydet</span><span class="ks-kisa">Kaydet</span>') + '</button><button class="btn line" data-kspaylas aria-label="Kombini paylaş">' + I.share + "Paylaş</button></div>" +
-      '<p class="note">Kilitlediğin parça karıştırınca ve kombini değiştirince kalır. Fiyat ve stok mağazanın ürün listesinden; geçerli olan mağazanın kendi sayfasıdır.</p></section>';
+      '<p class="note">Fiyat ve stok mağazada değişebilir; geçerli olan mağazanın kendi sayfasıdır.</p></section>';
   }
   /* ===== Mankende gör: kombinin seçili ürünleri sabit bir yapay zeka mankeninde (api/manken.js /manken) =====
      Kullanıcının fotoğrafı kullanılmaz; girdi yalnızca ürünlerin mağaza fotoğraflarıdır. En çok 4 ana parça (takım/elbise,
@@ -5323,7 +5323,7 @@
     AI.kb = { baslik: "Günün kombini: " + G.baslik, cins, cc: "", butce: 0, sec: false, ortam: G.ortam, k: G.k, ortamOk: 1, stil: G.stil || "", mag: "", magS: "", beden: [],
       slotlar: gkSlotlar(G) };   // paylaşılan ve kayıtlı kombin gibi: kendi ürünleriyle, karışık modda
     AI.bil.cins = cins; AI.stil = undefined;
-    AI.m.push({ r: "a", t: "Günün kombinini açtım: " + G.baslik + ". Beğenmediğin parçayı “Değiştir”le değiştir, sevdiğini kilitle; istersen kaydet.", tur: "kombin", oneriler: DEG_ONERI(G.ortam) });
+    AI.m.push({ r: "a", t: "Günün kombinini açtım: " + G.baslik + ". Beğenmediğin parçayı “Değiştir”le değiştirebilirsin.", tur: "kombin", oneriler: DEG_ONERI(G.ortam) });
     aiKaydet(); track("gunun_kombini", { cins, eylem: "ac" }); go("#/ai");
   }
   function gkManken(cins) {
