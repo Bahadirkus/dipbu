@@ -33,7 +33,7 @@ import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export {
 export class BildirimT extends Bildirim { kay(ms) { this._kay = ms; return this._simdi(); } sql(s, b) { return this._q(s, ...(b || [])); } async an() { return this.ctx.storage.getAlarm(); } kayitlar() { return KAYIT; } async alarmDene() { await this.alarm(); return true; } }
 export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__t") { const g = await r.json(); return Response.json({ r: (await env.BILDIRIM.get(env.BILDIRIM.idFromName("merkez"))[g.m](...(g.a || []))) ?? null }); } return W.fetch(r, env, ctx); }, scheduled: W.scheduled };` };
 // Parola özeti, sahibin kullandığı sayfanın kendi koduyla üretilir (tools/yonetim-parola.html): sayfa ile sunucu uyumlu mu da sınanır
-const PS = fs.readFileSync(path.join(KOK, "tools", "yonetim-parola.html"), "utf8"), SAYFA = new Function(PS.slice(PS.indexOf("/*ozet*/"), PS.indexOf("/*son*/")) + ";return { ozetUret, parolaHata };")();
+const PS = fs.readFileSync(path.join(KOK, "tools", "yonetim-parola.html"), "utf8"), SAYFA = new Function(PS.slice(PS.indexOf("/*ozet*/"), PS.indexOf("/*son*/")) + ";return { ozetUret, parolaHata, kodHata };")();
 const OZET = await SAYFA.ozetUret(PAROLA), ESKI_OZET = crypto.createHash("sha256").update(PAROLA).digest("hex");
 const secenek = ek => ({ modules: [giris, ...fs.readdirSync(path.join(KOK, "api")).filter(f => f.endsWith(".js")).map(dosya)], modulesRoot: path.join(KOK, "api"), compatibilityDate: "2026-08-01", outboundService: disari,
   durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "Manken"], ["DEFTER", "Defter"], ["AVATAR", "Avatar"], ["BILDIRIM", "BildirimT"]].map(([a, c]) => [a, { className: c, useSQLite: true }])),
@@ -135,7 +135,31 @@ try {
     bak("parola: tanımlıyken /saglik açık der, özeti vermez", await (async () => { const h = await (await fetch(URL_ + "/saglik")).text(); return JSON.parse(h).yonetim.acik === true && !h.includes(OZET.slice(-64)) && !h.includes("pbkdf2"); })());
     bak("parola: aynı parola her seferinde başka özet verir (tuz)", OZET !== await SAYFA.ozetUret(PAROLA) && /^pbkdf2-sha256\$100000x6\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(OZET));
     bak("parola sayfası: kısa, Türkçe harfli, boşluklu ve eşleşmeyen parolayı kabul etmez", ["kisa", "Çok-uzun-türkçe-parola-1234", "bosluklu parola 1234567890"].every(x => SAYFA.parolaHata(x, x)) && !!SAYFA.parolaHata(PAROLA, PAROLA + "x") && !SAYFA.parolaHata(PAROLA, PAROLA));
-    bak("depo: yayınlanan ayarda ve kodda yönetim özeti yok", !/^\s*YONETIM/m.test(fs.readFileSync(path.join(KOK, "api", "wrangler.toml"), "utf8")) && !fs.readdirSync(path.join(KOK, "api")).some(f => /env\.YONETIM_OZETI/.test(fs.readFileSync(path.join(KOK, "api", f), "utf8"))));
+    /* Mağaza inceleme kodu ve deneme kodu: yalnızca gizli değişkendeki tuzlu özetle; haklar kodla değil hesapla durur */
+    {
+      const INC = "INCELEME-DENEME-0001", TST = "SINIRSIZ-DENEME-0002", I = await SAYFA.ozetUret(INC), S = await SAYFA.ozetUret(TST), sha = x => crypto.createHash("sha256").update(x).digest("hex"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-kod-"));
+      const kur = async ek => { const m = new MF.Miniflare(Object.assign(secenek(ek), { durableObjectsPersist: dir })), k = String(await m.ready).replace(/\/$/, ""); let n = 0;
+        const is = async (y, yol, g, c) => { const q = await fetch(k + yol, { method: y, headers: { origin: KOKEN, "content-type": "application/json", "x-dipbu-cihaz": cihazAd(c || "yeni-" + ek.no + "-" + n++), "x-dipbu-yonetim": PAROLA }, body: g ? JSON.stringify(g) : undefined }); return { st: q.status, j: await q.json() }; };
+        return { m, is, gir: (kod, c) => is("POST", "/hak/davet", { kod }, c), durum: c => is("GET", "/hak/durum", null, c), sag: async () => (await (await fetch(k + "/saglik")).json()).kod }; };
+      const x = await kur({ no: 1, YONETIM_PAROLA_OZETI: OZET, INCELEME_KOD_OZETI: I, TEST_KOD_OZETI: S });
+      const i1 = await x.gir(INC.toLowerCase(), "incelemeci"), s1 = await x.gir(" " + TST + " ", "testci"), y1 = await x.gir("YANLIS-KOD-1234567890"), k1 = await x.gir("AYSE");
+      await x.is("POST", "/hak/yonetim/kod", { kod: "AYSE", ad: "a" }); const kay = (await x.is("GET", "/hak/yonetim/ozet")).j.kodlar.some(e => e.kod === "AYSE");
+      bak("kod: yeni inceleme kodu 30 gün Plus, yeni deneme kodu sınırsız jeton açar (küçük harf ve boşluk sorun değil)", i1.st === 200 && i1.j.plus && i1.j.gun === 30 && s1.st === 200 && s1.j.sinirsiz === true && (await x.sag()).inceleme && (await x.sag()).deneme, [i1, s1]);
+      bak("kod: yanlış uzun kod ve sıradan kupon hak açmaz, kupon akışı değişmedi (üye ol)", y1.st === 401 && y1.j.giris && k1.st === 401 && k1.j.giris && kay, [y1, k1]);
+      const once = [(await x.durum("incelemeci")).j, (await x.durum("testci")).j]; await x.m.dispose(); let no = 2;
+      for (const [ad, ek] of [["yok", {}], ["boş", { INCELEME_KOD_OZETI: "", TEST_KOD_OZETI: "" }], ["yok, eski INCELEME_OZETI ve TEST_OZETI duruyor", { INCELEME_OZETI: sha(INC), TEST_OZETI: sha(TST) }], ["eski biçimde", { INCELEME_KOD_OZETI: sha(INC), TEST_KOD_OZETI: sha(TST) }], ["özet yerine kodun kendisi", { INCELEME_KOD_OZETI: INC, TEST_KOD_OZETI: TST }]]) {
+        const z = await kur(Object.assign({ no: no++ }, ek)), a = await z.gir(INC), b = await z.gir(TST), d1 = (await z.durum("incelemeci")).j, d2 = (await z.durum("testci")).j, sg = await z.sag(); await z.m.dispose();
+        bak("kod: gizli değişken " + ad + " → iki kod da çalışmaz; önceden açılmış Plus ve sınırsız jeton aynen durur", a.st === 401 && b.st === 401 && !a.j.plus && !b.j.sinirsiz && !sg.inceleme && !sg.deneme && d1.plus && d1.plusBitis === once[0].plusBitis && d1.manken.kalan === once[0].manken.kalan && d2.sinirsiz === true, [a, b, d1, d2]);
+      }
+      const v = await kur({ no: 9, INCELEME_KOD_OZETI: await SAYFA.ozetUret("YENILENMIS-KOD-0003") }), e = await v.gir(INC), w = await v.gir("YENILENMIS-KOD-0003"); await v.m.dispose(); fs.rmSync(dir, { recursive: true, force: true });
+      bak("kod: kod değişince eskisi çalışmaz, yenisi çalışır", e.st === 401 && w.st === 200 && w.j.plus, [e, w]);
+      const m4 = new MF.Miniflare(Object.assign(secenek({ TEST_KOD_OZETI: S }), { ratelimits: { RL: { namespace_id: "1001", simple: { limit: 8, period: 60 } } } })), k4 = String(await m4.ready).replace(/\/$/, ""), l = [], kisaL = [];
+      const at = async kod => (await fetch(k4 + "/hak/davet", { method: "POST", headers: { origin: KOKEN, "content-type": "application/json", "x-dipbu-cihaz": cihazAd("deneyen") }, body: JSON.stringify({ kod }) })).status;
+      for (let q = 0; q < 20; q++) l.push(await at("YANLIS-KOD-1234567-" + q)); for (let q = 0; q < 12; q++) kisaL.push(await at("KUPON" + q)); await m4.dispose();
+      bak("kod: uzun kod denemesi dakikada 8 ile sınırlı (429); sıradan kupon bu sınıra girmez", l.includes(429) && l.every(q => q === 401 || q === 429) && kisaL.every(q => q === 401), [l, kisaL]);
+      bak("parola sayfası: kısa, uzun, Türkçe harfli ve eşleşmeyen kodu kabul etmez", ["KISA-KOD", "COK-UZUN-BIR-KOD-1234567890", "İNCELEME-KODU-ŞİFRE-1", "BOSLUK VAR KODDA 123"].every(q => SAYFA.kodHata(q, q)) && !!SAYFA.kodHata(INC, TST) && !SAYFA.kodHata(INC, INC));
+    }
+    bak("depo: yayınlanan ayarda ve kodda parola ve kod özeti yok", !/^\s*\w*OZETI\s*=/m.test(fs.readFileSync(path.join(KOK, "api", "wrangler.toml"), "utf8")) && !fs.readdirSync(path.join(KOK, "api")).some(f => /env\.(INCELEME|TEST)_OZETI/.test(fs.readFileSync(path.join(KOK, "api", f), "utf8"))) && !/^\s*YONETIM/m.test(fs.readFileSync(path.join(KOK, "api", "wrangler.toml"), "utf8")) && !fs.readdirSync(path.join(KOK, "api")).some(f => /env\.YONETIM_OZETI/.test(fs.readFileSync(path.join(KOK, "api", f), "utf8"))));
     await T("sql", "DELETE FROM kampanya"); await T("sql", "DELETE FROM cihaz"); await T("sql", "UPDATE kisi SET cins = NULL, ilgi = NULL");
   }
 
