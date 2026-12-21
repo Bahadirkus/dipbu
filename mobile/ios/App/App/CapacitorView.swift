@@ -24,7 +24,20 @@ class DipbuBridgeViewController: CAPBridgeViewController {
         // Uygulamanın kendi ekranında iki parmakla yakınlaştırma ve kenardan taşma yok.
         webView?.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView?.scrollView.bouncesZoom = false
+        #if DEBUG
+        olcumBaslat()
+        #endif
     }
+
+    #if DEBUG
+    // Sepet ölçümü (tools/sepet-olcum.sh): simülatörde verilen betik uygulamanın kendi ekranında çalışır. Yayın derlemesinde yoktur.
+    private func olcumBaslat() {
+        guard let b64 = ProcessInfo.processInfo.environment["DIPBU_OLCUM"], let d = Data(base64Encoded: b64), let js = String(data: d, encoding: .utf8) else { return }
+        for t in [5.0, 12.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + t) { [weak self] in self?.webView?.evaluateJavaScript(js, completionHandler: nil) }
+        }
+    }
+    #endif
 }
 
 // MARK: - Mağaza sepeti
@@ -249,10 +262,21 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     private func uncover(after delay: TimeInterval = 0) {
         if cover.isHidden { return }
+        kayit("BITTI \(lastCode)")
         UIView.animate(withDuration: 0.25, delay: delay, options: [], animations: { self.cover.alpha = 0 }, completion: { _ in self.cover.isHidden = true })
     }
 
+    // Ölçüm kaydı: yalnızca geliştirme derlemesinde konsola yazılır (geçen süre + olay)
+    private let basladi = Date()
+    private func kayit(_ s: @autoclosure () -> String) {
+        #if DEBUG
+        print("DIPBU-KAYIT \(String(format: "%.1f", Date().timeIntervalSince(basladi))) \(s())")
+        fflush(stdout)
+        #endif
+    }
+
     private func say(_ text: String, busy: Bool = false) {
+        kayit("durum: \(text)")
         status.text = text
         if busy { spinner.startAnimating() } else { spinner.stopAnimating() }
     }
@@ -289,6 +313,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 json = ""
             }
             self.onEvent?("cart", ["json": json])
+            self.kayit("sepet: \(json.prefix(600))")
             if added > 0 {
                 self.say("\(total) üründen \(added) tanesi sepete eklendi. Bilgilerin mağazaya giriliyor…", busy: true)
                 self.runCheckout()
@@ -318,7 +343,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             } else {
                 self.stopCode = "err"
             }
-            print("DIPBU-CHECKOUT \(json)")
+            self.kayit("odeme: \(json.prefix(1500))")
             self.onEvent?("checkout", ["json": json])
             goCheckout()
         }
@@ -335,6 +360,8 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        // Sürücünün ölçüm kaydı: ekrana yazılmaz, son kodu değiştirmez
+        if let l = message.body as? String, l.hasPrefix("log:") { kayit("adim: \(l.dropFirst(4).prefix(200))"); return }
         // Sayfadan yalnızca bilinen kısa kodlar kabul edilir; sayfanın gönderdiği metin ekrana yazılmaz.
         guard phase == 2, let code = message.body as? String, onStore(message.frameInfo.request.url ?? web.url) else { return }
         // Sürücünün sonuç raporu: ekrana yazılmaz, yalnızca Dipbu'nun kendi ekranına iletilir
@@ -368,6 +395,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loadGen += 1
         let gen = loadGen
+        kayit("sayfa: \(webView.url?.host ?? "")\(webView.url?.path ?? "")")
         guard !closed, onStore(webView.url) else {
             spinner.stopAnimating()
             // Mağaza dışı bir sayfa (ortaklık yönlendirmesi olabilir): birkaç saniye sonra hâlâ oradaysak ekranı aç

@@ -36,7 +36,8 @@ window.DIPBU_DRV = function (CFG) {
   if (!S || S.run !== CFG.run) S = { run: CFG.run, i: 0, step: CFG.basla === "pay" ? "pay" : "bos", it: CFG.items.map(function () { return { st: CFG.basla === "pay" ? "var" : "", err: "", nav: 0 }; }), cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} };
   if (!S.bas) S.bas = {};
   var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-  var note = function (s) { LOG.push(s); S.log.push(s); if (S.log.length > 80) S.log.shift(); };
+  // Ölçüm kipi (CFG.kayit, yalnızca geliştirme derlemesi): adım kaydı uygulamaya da iletilir. Adres, T.C. ya da kart bilgisi bu kayda girmez
+  var note = function (s) { LOG.push(s); S.log.push(s); if (S.log.length > 80) S.log.shift(); if (CFG.kayit) try { window.webkit.messageHandlers.dipbu.postMessage("log:" + String(s).slice(0, 200)); } catch (e) {} };
   window.__dipbuState = S;
   var pathOf = function (u) { try { return decodeURIComponent(new URL(u, location.href).pathname).toLowerCase().replace(/\/+$/, ""); } catch (e) { return ""; } };
   var lastSeg = function (u) { var p = pathOf(u).split("/").filter(Boolean); return (p[p.length - 1] || "").replace(/\.(html?|aspx)$/, ""); };

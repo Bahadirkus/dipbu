@@ -310,7 +310,7 @@
   function track(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {} }
   /* Kullanım ölçümü YALNIZCA web sitesinde ve yalnızca kullanıcı izin verirse çalışır. iPhone/Android uygulamasında
      hiç yüklenmez: App Store'daki "veri toplanmıyor" beyanı doğru kalsın. */
-  const OLCUM = !!SITE.ga4 && !NATIVE;
+  const SEPET_OLCUM = !!SITE.ga4 && !NATIVE;
   function loadAnalytics() {
     if (!OLCUM || window.gtag) return;
     const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(SITE.ga4);
@@ -2290,12 +2290,14 @@
     madamecoco: "/baskets/basket/", tac: "/sepetim", linens: "/sepetim", fitmoda: "/cart", konyalisaat: "/cart" };
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s];
   // Sürücü önce siteden okunur (mağaza sayfası değişince uygulama güncellemesi beklemeden düzeltilebilsin), olmazsa paketteki kopya kullanılır
+  // Ölçüm kipi (tools/sepet-olcum.sh, yalnızca geliştirme derlemesinde kullanılır): paketteki sürücü denenir, adım kaydı açılır, ortaklık bağlantısına tıklanmaz
+  const SEPET_OLCUM = () => load("ir-kayit", 0) === 1;
   let DRV = "", drvP = null;
   function drvSrc() {
     if (DRV) return Promise.resolve(DRV);
     if (drvP) return drvP;
     const get = (u, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error("zaman")), ms); fetch(u, { cache: "no-store" }).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))).then(x => { clearTimeout(t); /DIPBU_DRV/.test(x) ? ok(x) : no(new Error("icerik")); }, e => { clearTimeout(t); no(e); }); });
-    drvP = get("https://dipbu.app/assets/sepet-surucu.js", 3500).catch(() => get("/assets/sepet-surucu.js", 3500)).then(x => { DRV = x; drvP = null; return x; }, e => { drvP = null; throw e; });
+    drvP = (SEPET_OLCUM() ? get("/assets/sepet-surucu.js", 3500) : get("https://dipbu.app/assets/sepet-surucu.js", 3500).catch(() => get("/assets/sepet-surucu.js", 3500))).then(x => { DRV = x; drvP = null; return x; }, e => { drvP = null; throw e; });
     return drvP;
   }
   if (NATIVE && NP.StoreCart) setTimeout(() => drvSrc().catch(() => {}), 2500);
@@ -2464,11 +2466,11 @@
   }
   function cartAutoGo(s, rows, src, sadece) {
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
-    const cfg = { run: "r" + Date.now(), store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
+    const cfg = { run: "r" + Date.now(), kayit: SEPET_OLCUM() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
       addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", tc: addr.tc && tcGecerli(addr.tc) ? addr.tc : "" } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")();0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
-    const entry = rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
+    const entry = !SEPET_OLCUM() && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
     autoRes = null; autoStore = s;
     let o;
     if (aki) {
