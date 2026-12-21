@@ -352,11 +352,10 @@ export class Manken extends DurableObject {
         const P = panolar(istek.urunler), tohum = TABAN_TOHUM[istek.cins];
         const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
         const [tabanB, ...panoB] = await Promise.all([istek.taban ? istek.taban : tabanNes.taban(istek.cins, tohum), ...P.map(p => pano(this.env, p))]);   // istek.taban: Kendinde gör (api/avatar.js) kişinin avatarı
-        // Manken girdisi 378x504 (512'nin altı, tek kare). Kendinde gör (istek.taban, 21 Aralık 2026): kişinin avatarı 768x1024
-        // gider — 378 genişlikte yüz ~40 piksel kalıyor, model yüzü her kombinde yeniden uyduruyordu. 4 girdi karesi (+3 kare ≈ +$0.00018,
-        // yalnızca Kendinde gör'de; Mankende gör'ün maliyeti değişmez). Tohum ve ek istem de yalnızca Kendinde gör'de (avatar.js).
-        const kutu = istek.taban ? { width: 768, height: 1024, fit: "cover" } : { width: 378, height: 504, fit: "cover" };
-        const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform(kutu).output({ format: "image/jpeg", quality: 90 })).response());
+        // Manken girdisi 378x504 (512'nin altı, tek kare): Cloudflare belgesine göre her girdi 512x512'den küçük olmalı — Kendinde gör'ün
+        // avatarı da aynı boyutta gider (v171'deki 768x1024 bu sınırı aşıyordu, 21 Aralık 2026 geri alındı). Kendinde gör'de yalnızca
+        // tohum ve ek istem farklı (avatar.js); maliyet Mankende gör'le aynı.
+        const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         const f = await flux(this.env, istem(istek.cins, P) + (istek.ekIstem ? " " + istek.ekIstem : ""), [taban, ...panoB], istek.tohum);
         const veri = await jpegYap(this.env, f.veri);
         const kul = P.flat().map(u => u.img);

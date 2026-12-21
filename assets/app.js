@@ -6069,7 +6069,7 @@
     MP_YUZ.catch(() => { MP_YUZ = null; });
     return MP_YUZ;
   }
-  const AV_ADIM = ["Yüzünü ovalin içine al, kameraya düz bak", "Başını yavaşça bir yana çevir", "Şimdi diğer yana çevir"];
+  const AV_ADIM = ["Yüzünü ovalin içine al, kameraya düz bak; omuzların da görünsün", "Başını yavaşça bir yana çevir", "Şimdi diğer yana çevir"];
   let AVT = null;   // süren tarama
   const avYon = m => { const el = document.getElementById("av-yon"); if (el && el.textContent !== m) el.textContent = m; };
   const avAdimCiz = n => document.querySelectorAll(".av-adim i").forEach((el, i) => el.classList.toggle("on", i < n));
@@ -6081,15 +6081,28 @@
   // Videodan kare (21 Aralık 2026): yüz hatlarının çevresi kırpılır — saç, kulaklar ve çene dahil kare bir alan, 512 px.
   // Eskiden tüm kare gidiyordu; yüz görüntünün küçük bir parçası olunca model benzerliği kaçırıyordu. Maliyet aynı (girdi boyutu aynı).
   function avKare(vid, p) {
-    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, c = document.createElement("canvas"); c.width = c.height = 512;
+    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, c = document.createElement("canvas"); c.width = c.height = 504;   // Cloudflare: girdi 512x512'den küçük olmalı
     let x0 = 1, x1 = 0, y0 = 1, y1 = 0; (p || []).forEach(q => { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; });
-    if (!p || x1 <= x0) { const k = Math.min(vw, vh); c.getContext("2d").drawImage(vid, (vw - k) / 2, (vh - k) / 2, k, k, 0, 0, 512, 512); return c.toDataURL("image/jpeg", 0.9); }
+    if (!p || x1 <= x0) { const k = Math.min(vw, vh); c.getContext("2d").drawImage(vid, (vw - k) / 2, (vh - k) / 2, k, k, 0, 0, 504, 504); return c.toDataURL("image/jpeg", 0.9); }
     const fw = (x1 - x0) * vw, fh = (y1 - y0) * vh, k = Math.min(Math.max(fw, fh) * 1.9, vw, vh);
     let sx = (x0 + x1) / 2 * vw - k / 2, sy = ((y0 + y1) / 2 * vh - fh * 0.12) - k / 2;   // biraz yukarı: saç sığsın
     sx = Math.max(0, Math.min(vw - k, sx)); sy = Math.max(0, Math.min(vh - k, sy));
-    c.getContext("2d").drawImage(vid, sx, sy, k, k, 0, 0, 512, 512);
+    c.getContext("2d").drawImage(vid, sx, sy, k, k, 0, 0, 504, 504);
     return c.toDataURL("image/jpeg", 0.9);
   }
+  // Dördüncü kare (21 Aralık 2026): baş, boyun ve omuzlar önden, dikey 378x504. Sunucu omuz ve boyun genişliğini buradan alır (C adayı).
+  // Yalnızca bellekte; sunucuda da saklanmaz.
+  function avKareGenis(vid, p) {
+    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, c = document.createElement("canvas"); c.width = 378; c.height = 504;
+    let x0 = 1, x1 = 0, y0 = 1, y1 = 0; p.forEach(q => { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; });
+    const fh = (y1 - y0) * vh, h = Math.min(fh * 3, vh), w = Math.min(h * 0.75, vw);
+    let sx = (x0 + x1) / 2 * vw - w / 2, sy = y0 * vh - fh * 0.3;
+    sx = Math.max(0, Math.min(vw - w, sx)); sy = Math.max(0, Math.min(vh - h, sy));
+    c.getContext("2d").drawImage(vid, sx, sy, w, h, 0, 0, 378, 504);
+    return c.toDataURL("image/jpeg", 0.9);
+  }
+  // Baş ve omuzlar kareye sığıyor mu: yüz yüksekliğinin ~3 katı (saçtan omuzların altına) görüntüye sığmalı
+  const avOmuzSigar = p => { let y0 = 1, y1 = 0; p.forEach(q => { if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }); const fh = y1 - y0; return y0 - fh * 0.3 >= -0.02 && y0 + fh * 2.7 <= 1.02; };
   // Yüz bölgesinin ortalama parlaklığı (0–255), 48x48 küçük örnekle: karanlıkta ya da arkadan ışıkta çekilen kare benzerliği bozar
   function avIsik(vid, p) {
     try {
@@ -6135,21 +6148,22 @@
           const p = L[0], a = p[234], b = p[454], burun = p[1], sol = Math.min(a.x, b.x), gen = Math.abs(b.x - a.x);
           const r = gen > 0 ? (burun.x - sol) / gen : 0.5, cx = sol + gen / 2;
           if (T.adim === 0) {
-            if (gen < 0.3) { avYon("Biraz yaklaş"); sabit = 0; }
-            else if (gen > 0.85) { avYon("Biraz uzaklaş"); sabit = 0; }
+            // 21 Aralık 2026: baş ve omuzların da görünmesi için yüz eskisinden küçük durmalı (yaklaş eşiği 0.30 → 0.18)
+            if (gen < 0.18) { avYon("Biraz yaklaş"); sabit = 0; }
+            else if (gen > 0.6 || !avOmuzSigar(p)) { avYon("Telefonu biraz uzaklaştır: başın ve omuzların görünsün"); sabit = 0; }
             else if (Math.abs(cx - 0.5) > 0.15 || Math.abs(burun.y - 0.5) > 0.2) { avYon(AV_ADIM[0]); sabit = 0; }
             else if (Math.abs(r - 0.5) < 0.07) {
               const isik = avIsik(vid, p);   // 21 Aralık 2026: karanlık/aşırı parlak yüzde çekilmez
               if (isik < 70) { avYon("Yüzün karanlık kaldı. Işığa dön ya da daha aydınlık bir yere geç"); sabit = 0; }
               else if (isik > 225) { avYon("Yüzüne çok sert ışık geliyor. Biraz uzaklaş ya da yön değiştir"); sabit = 0; }
-              else if (++sabit >= 8) { T.kareler.push(avKare(vid, p)); T.adim = 1; avYon(AV_ADIM[1]); avAdimCiz(1); }
+              else if (++sabit >= 8) { T.kareler.push(avKare(vid, p)); T.genis = avKareGenis(vid, p); T.adim = 1; avYon(AV_ADIM[1]); avAdimCiz(1); }
             }
             else { avYon(AV_ADIM[0]); sabit = 0; }
           } else if (T.adim === 1) {
             // Yana dönünce 4 kare beklenir: baş durmuşken çekilir, dönerken bulanık kare alınmaz
             if (r < 0.3 || r > 0.7) { if (++yanSay >= 4) { yanSay = 0; T.yan = r < 0.5 ? -1 : 1; T.kareler.push(avKare(vid, p)); T.adim = 2; avYon(AV_ADIM[2]); avAdimCiz(2); } } else yanSay = 0;
           } else if ((T.yan < 0 && r > 0.7) || (T.yan > 0 && r < 0.3)) {
-            if (++yanSay >= 4) { T.kareler.push(avKare(vid, p)); avAdimCiz(3); avTaraDur(T); avUret(T.kareler); return; }
+            if (++yanSay >= 4) { T.kareler.push(avKare(vid, p)); avAdimCiz(3); avTaraDur(T); avUret(T.genis ? T.kareler.concat([T.genis]) : T.kareler); return; }
           } else yanSay = 0;
         }
       }
@@ -6172,9 +6186,9 @@
     // Üstte taramadaki kendi fotoğrafı (yalnızca bu cihazda, bellekte; sunucuda saklanmaz).
     openSheet('<div class="av-s"><h2 id="sheet-t">Sana en çok benzeyeni seç</h2>' +
       '<div class="av-ben"><img src="' + esc(kareler[0]) + '" alt="Taramadaki fotoğrafın"><span>Taramadaki fotoğrafın</span></div><div class="av-adaylar">' +
-      j.adaylar.map((u, i) => '<div class="av-aday"><div class="av-aday-g"><div class="av-yakin"><img src="' + esc(u) + '" alt="' + (i + 1) + '. aday, yüz yakından" decoding="async"></div>' +
+      j.adaylar.map((u, i) => '<div class="av-aday">' + (j.etiketler && j.etiketler[i] ? '<p class="av-etiket">' + esc(j.etiketler[i]) + "</p>" : "") + '<div class="av-aday-g"><div class="av-yakin"><img src="' + esc(u) + '" alt="' + (i + 1) + '. aday, yüz yakından" decoding="async"></div>' +
         '<div class="av-boy"><img src="' + esc(u) + '" alt="' + (i + 1) + '. aday, tüm boy" decoding="async"></div></div>' +
-        '<button class="btn accent block" data-av-aday="' + i + '">' + (i + 1) + '. adayı seç</button></div>').join("") + "</div>" +
+        '<button class="btn accent block" data-av-aday="' + i + '">' + (j.etiketler && j.etiketler[i] ? esc(j.etiketler[i].split(" ")[0]) + " adayını seç" : (i + 1) + ". adayı seç") + "</button></div>").join("") + "</div>" +
       '<p class="note">İkisi de benzemediyse ışığı iyi bir yerde, yüzün tam görünürken yeniden tara.</p><button class="btn line block" data-av-tara-yeniden>Yeniden tara</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
   }
   async function avAdaySec(i) {
