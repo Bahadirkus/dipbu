@@ -6048,7 +6048,7 @@
     const oh = avOlcuHata(); if (oh) { toast(oh.m); oh.el.focus(); return; }
     if (!TASLAK.boy || !TASLAK.kilo) { toast("Önce boyunu ve kilonu yaz"); const el = document.getElementById(TASLAK.boy ? "kisi-kilo" : "kisi-boy"); if (el) el.focus(); return; }
     openSheet('<div class="av-s"><h2 id="sheet-t">Yüz tarama</h2><ul class="av-madde">' +
-      "<li>Ön kamera yüzünü önden ve iki yana dönükken üç kez çeker.</li>" +
+      "<li>Ön kamera yüzünü önden ve iki yana dönükken üç kez çeker; önden çekimde kameranın tam görüntüsü de alınır.</li>" +
       "<li>Fotoğraflar yalnızca avatarın oluşturulması için kullanılır ve ardından silinir; saklanmaz, paylaşılmaz.</li>" +
       "<li>Saklanan tek şey avatar görselidir; yalnızca sen görürsün ve istediğin zaman silebilirsin.</li>" +
       "<li>Taramayı, avatarı oluşturulacak kişinin kendisi yapmalı.</li></ul>" +
@@ -6056,116 +6056,266 @@
       '<button class="btn accent block" data-av-tara>Taramayı başlat</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
   }
 
-  // MediaPipe yüz hatları: ilk taramada bir kez iner (tarayıcı önbelleğinde kalır); GPU açılmazsa işlemci
-  let MP_YUZ = null;
+  // MediaPipe yüz hatları (22 Aralık 2026). Uygulamada dosyalar pakette (assets/mp: vision_bundle.mjs, wasm, face_landmarker.task)
+  // gelir, internet beklenmez; açılamazsa CDN'e düşer. Web'de tarama yok; yine de CDN yolu kalır. GPU açılmazsa işlemci.
+  // Ölçüm (Mac, Lombok ağı, 21 Aralık 2026): CDN'den ilk yükleme 5,5 sn (wasm 2,9 MB 2,3 sn + model 3,6 MB 2,9 sn), önbellekten 0,5 sn.
+  let MP_YUZ = null, MP_OLCUM = null;
   function mpYukle() {
     if (MP_YUZ) return MP_YUZ;
-    MP_YUZ = (async () => {
-      const v = await import(MP_KOK + "/vision_bundle.mjs");
-      const fs = await v.FilesetResolver.forVisionTasks(MP_KOK + "/wasm");
-      const ayar = d => ({ baseOptions: { modelAssetPath: MP_MODEL, delegate: d }, runningMode: "VIDEO", numFaces: 2 });
+    /* MediaPipe 1.5.0 dakikada bir Google'a (odml.pa.googleapis.com/v1/log) kullanım istatistiği yolluyor: görev türü, süre, çağrı sayısı;
+       görüntü ya da yüz noktası değil. Yüz taramasında cihaz dışına bir şey gitmesin diye bu istek ağa çıkmadan boş yanıtla kapanır. */
+    if (!mpYukle.kesik && window.fetch) {
+      const f = window.fetch; mpYukle.kesik = 1;
+      window.fetch = function (u) { const a = typeof u === "string" ? u : (u && u.url) || ""; return a.indexOf("odml.pa.googleapis.com") >= 0 ? Promise.resolve(new Response(null, { status: 204 })) : f.apply(this, arguments); };
+    }
+    const kur = async kok => {
+      const v = await import(kok.js + "/vision_bundle.mjs");
+      const fs = await v.FilesetResolver.forVisionTasks(kok.js + "/wasm");
+      const ayar = d => ({ baseOptions: { modelAssetPath: kok.model, delegate: d }, runningMode: "VIDEO", numFaces: 2 });
       try { return await v.FaceLandmarker.createFromOptions(fs, ayar("GPU")); } catch (e) { return v.FaceLandmarker.createFromOptions(fs, ayar("CPU")); }
-    })();
+    };
+    const t0 = performance.now(), yerel = { js: new URL("assets/mp", location.href).href, model: new URL("assets/mp/face_landmarker.task", location.href).href }, uzak = { js: MP_KOK, model: MP_MODEL };
+    MP_YUZ = (NATIVE ? kur(yerel).then(f => (MP_OLCUM = { kaynak: "paket" }, f), () => kur(uzak).then(f => (MP_OLCUM = { kaynak: "cdn" }, f))) : kur(uzak).then(f => (MP_OLCUM = { kaynak: "cdn" }, f)))
+      .then(f => { MP_OLCUM.ms = Math.round(performance.now() - t0); return f; });
     MP_YUZ.catch(() => { MP_YUZ = null; });
     return MP_YUZ;
   }
-  const AV_ADIM = ["Yüzünü ovalin içine al, kameraya düz bak; omuzların da görünsün", "Başını yavaşça bir yana çevir", "Şimdi diğer yana çevir"];
+  // Kişi ekranı açılınca yüz algılama arka planda hazırlanır: taramaya basıldığında beklenmez
+  function mpOnYukle() { if (!NATIVE || MP_YUZ) return; setTimeout(() => { try { mpYukle().catch(() => {}); } catch (e) {} }, 800); }
+
+  /* Yüz tarama (22 Aralık 2026, yeniden): tam ekran kamera, baş-omuz çerçevesi, otomatik çekim.
+     Eşikler gerçek MediaPipe modeliyle ölçüldü (tools'ta değil, rapor: PR açıklaması). Yüz genişliği = 234–454 noktaları arası, kare genişliğine oranla.
+     - Algılama tam karede ancak yüz ≥ %14,5 genişlikte güvenilir (%13: 2/5); kol boyunda (70 cm) yüz %15–18 → sınırda kalıyordu.
+       Bu yüzden algılama kameranın orta %70'lik bölgesinde çalışır: ≥ %10'da 5/5 (%9: 1/5), %75'e kadar sorunsuz. Yüz büyüyünce tam kareye geçer.
+     - "Biraz yaklaş": yüz < %12 (çıkış > %13,5). iPhone ön kamera 23 mm, 3:4 dikey, 14 cm yüzle ≈ 103 cm; 20 mm'de ≈ 90 cm.
+     - "Telefonu biraz uzaklaştır": yüz > %65 (çıkış < %58) ≈ 19 cm (23 mm) / 17 cm (20 mm).
+       40–70 cm arası yüz %14–31 (iPhone 16 ve öncesi) / %14–27 (iPhone 17): hiçbir uyarı çıkmaz.
+     - Bulanıklık: yüz 96x96 griye küçültülüp Laplace varyansı; net 349, yüz genişliğinin %1,5'i kadar bulanık 28, %3'ü 7 → eşik 15.
+     Kareler yalnızca bellekte; saklanmaz. */
+  const TR = {
+    yakinGir: 0.12, yakinCik: 0.135, uzakGir: 0.65, uzakCik: 0.58,   // yüz genişliği / kare genişliği
+    kirp: 0.7, keskin: 15, sabitMs: 700, yanMs: 400, mesajMs: 500, elleMs: 8000, isikAlt: 70, isikUst: 230,
+    duzGir: 0.10, yanGir: 0.36    // burnun yüz içindeki yeri: 0,5 düz; < 0,36 ya da > 0,64 yana dönük
+  };
+  const TR_ADIM = ["Önden", "Sağa", "Sola"];
   let AVT = null;   // süren tarama
-  const avYon = m => { const el = document.getElementById("av-yon"); if (el && el.textContent !== m) el.textContent = m; };
-  const avAdimCiz = n => document.querySelectorAll(".av-adim i").forEach((el, i) => el.classList.toggle("on", i < n));
-  function avTaraDur(T) { if (!T) return; if (T.raf) cancelAnimationFrame(T.raf); T.raf = 0; if (T.akis) { T.akis.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); T.akis = null; } if (AVT === T) AVT = null; }
+  const trEl = () => document.getElementById("av-tr");
+  function avTaraDur(T) {
+    if (!T) return; T.bitti = true;
+    if (T.raf) cancelAnimationFrame(T.raf); T.raf = 0; clearInterval(T.saat);
+    if (T.akis) { T.akis.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); T.akis = null; }
+    if (T.yol) window.removeEventListener(PATHS ? "popstate" : "hashchange", T.yol);
+    if (T.boyut) window.removeEventListener("resize", T.boyut);
+    const el = trEl(); if (el) el.remove(); document.body.classList.remove("tr-acik");
+    if (AVT === T) AVT = null;
+  }
   function avTaraHata(T, m) {
     avTaraDur(T);
     openSheet('<div class="av-s"><h2 id="sheet-t">Yüz tarama</h2><p class="kmb-hata" role="alert">' + esc(m) + '</p><button class="btn accent block" data-av-tara-yeniden>Yeniden tara</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
   }
-  // Videodan kare (21 Aralık 2026): yüz hatlarının çevresi kırpılır — saç, kulaklar ve çene dahil kare bir alan, 512 px.
-  // Eskiden tüm kare gidiyordu; yüz görüntünün küçük bir parçası olunca model benzerliği kaçırıyordu. Maliyet aynı (girdi boyutu aynı).
+  const yuzKutu = p => { let x0 = 1, x1 = 0, y0 = 1, y1 = 0; p.forEach(q => { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }); return { x0, x1, y0, y1 }; };
+  // Videodan yüz karesi: yüz hatlarının çevresi (saç, kulaklar, çene dahil) kare kırpılır, 504 px (Cloudflare: girdi < 512x512)
   function avKare(vid, p) {
-    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, c = document.createElement("canvas"); c.width = c.height = 504;   // Cloudflare: girdi 512x512'den küçük olmalı
-    let x0 = 1, x1 = 0, y0 = 1, y1 = 0; (p || []).forEach(q => { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; });
-    if (!p || x1 <= x0) { const k = Math.min(vw, vh); c.getContext("2d").drawImage(vid, (vw - k) / 2, (vh - k) / 2, k, k, 0, 0, 504, 504); return c.toDataURL("image/jpeg", 0.9); }
+    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, c = document.createElement("canvas"); c.width = c.height = 504;
+    const { x0, x1, y0, y1 } = yuzKutu(p);
     const fw = (x1 - x0) * vw, fh = (y1 - y0) * vh, k = Math.min(Math.max(fw, fh) * 1.9, vw, vh);
     let sx = (x0 + x1) / 2 * vw - k / 2, sy = ((y0 + y1) / 2 * vh - fh * 0.12) - k / 2;   // biraz yukarı: saç sığsın
     sx = Math.max(0, Math.min(vw - k, sx)); sy = Math.max(0, Math.min(vh - k, sy));
     c.getContext("2d").drawImage(vid, sx, sy, k, k, 0, 0, 504, 504);
     return c.toDataURL("image/jpeg", 0.9);
   }
-  // Dördüncü kare (21 Aralık 2026): baş, boyun ve omuzlar önden, dikey 378x504. Sunucu omuz ve boyun genişliğini buradan alır (C adayı).
-  // Yalnızca bellekte; sunucuda da saklanmaz.
-  function avKareGenis(vid, p) {
-    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, c = document.createElement("canvas"); c.width = 378; c.height = 504;
-    let x0 = 1, x1 = 0, y0 = 1, y1 = 0; p.forEach(q => { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; });
-    const fh = (y1 - y0) * vh, h = Math.min(fh * 3, vh), w = Math.min(h * 0.75, vw);
-    let sx = (x0 + x1) / 2 * vw - w / 2, sy = y0 * vh - fh * 0.3;
-    sx = Math.max(0, Math.min(vw - w, sx)); sy = Math.max(0, Math.min(vh - h, sy));
-    c.getContext("2d").drawImage(vid, sx, sy, w, h, 0, 0, 378, 504);
+  // Dördüncü kare: kameranın tam karesi, kırpılmadan (baş ve görünen ne varsa), en çok 378x504 içine sığdırılır
+  function avKareTam(vid) {
+    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, o = Math.min(378 / vw, 504 / vh, 1), c = document.createElement("canvas");
+    c.width = Math.round(vw * o); c.height = Math.round(vh * o);
+    c.getContext("2d").drawImage(vid, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", 0.9);
   }
-  // Baş ve omuzlar kareye sığıyor mu: yüz yüksekliğinin ~3 katı (saçtan omuzların altına) görüntüye sığmalı
-  const avOmuzSigar = p => { let y0 = 1, y1 = 0; p.forEach(q => { if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }); const fh = y1 - y0; return y0 - fh * 0.3 >= -0.02 && y0 + fh * 2.7 <= 1.02; };
-  // Yüz bölgesinin ortalama parlaklığı (0–255), 48x48 küçük örnekle: karanlıkta ya da arkadan ışıkta çekilen kare benzerliği bozar
-  function avIsik(vid, p) {
+  // Yüz bölgesi 48x48 (ışık) ve 96x96 (keskinlik) küçük örnekle
+  function avOrnek(vid, p, n) {
+    const vw = vid.videoWidth, vh = vid.videoHeight, { x0, x1, y0, y1 } = yuzKutu(p);
+    const c = avOrnek["c" + n] || (avOrnek["c" + n] = document.createElement("canvas")); c.width = c.height = n;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(vid, x0 * vw, y0 * vh, Math.max(1, (x1 - x0) * vw), Math.max(1, (y1 - y0) * vh), 0, 0, n, n);
+    const d = g.getImageData(0, 0, n, n).data, y = new Float32Array(n * n);
+    for (let i = 0; i < y.length; i++) y[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    return y;
+  }
+  function avIsik(vid, p) { try { const y = avOrnek(vid, p, 48); let t = 0; for (let i = 0; i < y.length; i++) t += y[i]; return t / y.length; } catch (e) { return 128; } }
+  function avKeskin(vid, p) {
     try {
-      const vw = vid.videoWidth, vh = vid.videoHeight; let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
-      p.forEach(q => { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; });
-      const c = avIsik.c || (avIsik.c = document.createElement("canvas")); c.width = c.height = 48;
-      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(vid, x0 * vw, y0 * vh, (x1 - x0) * vw, (y1 - y0) * vh, 0, 0, 48, 48);
-      const d = g.getImageData(0, 0, 48, 48).data; let t = 0; for (let i = 0; i < d.length; i += 4) t += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      return t / (d.length / 4);
-    } catch (e) { return 128; }
+      const n = 96, y = avOrnek(vid, p, n); let s = 0, s2 = 0, k = 0;
+      for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const o = j * n + i, l = y[o - 1] + y[o + 1] + y[o - n] + y[o + n] - 4 * y[o]; s += l; s2 += l * l; k++; }
+      return s2 / k - (s / k) ** 2;
+    } catch (e) { return 999; }
+  }
+  function avOnay() {
+    try { if (NP.Haptics && NP.Haptics.impact) NP.Haptics.impact({ style: "LIGHT" }); else if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+    const el = trEl(); if (el) { el.classList.remove("tr-cekti"); void el.offsetWidth; el.classList.add("tr-cekti"); }
+  }
+  // Baş-omuz çerçevesi: ekran boyutunda çizilir; dışı hafif karartılır
+  function trCerceve(T) {
+    const el = trEl(); if (!el) return;
+    const sw = el.clientWidth, sh = el.clientHeight, hx = sw / 2, hy = sh * 0.4, rx = Math.min(sw * 0.24, sh * 0.13), ry = rx * 1.32;
+    T.ekran = { sw, sh, hx, hy, rx, ry };
+    const bas = "M" + (hx - rx) + "," + hy + "a" + rx + "," + ry + " 0 1,0 " + 2 * rx + ",0a" + rx + "," + ry + " 0 1,0 " + -2 * rx + ",0Z";
+    // Boyun, başın alt kenarından (x = ±0,42 rx) başlar; omuzlar ekranın altına iner
+    const by = hy + ry * Math.sqrt(1 - 0.42 * 0.42), ny = hy + ry;
+    const om = s => { const x = v => hx + s * v; return "M" + x(rx * 0.42) + "," + by + "L" + x(rx * 0.42) + "," + (ny + rx * 0.28) + "C" + x(rx * 0.55) + "," + (ny + rx * 0.5) + " " + x(rx * 1.7) + "," + (ny + rx * 0.55) + " " + x(rx * 2.05) + "," + (ny + rx * 1.05) + "C" + x(rx * 2.3) + "," + (ny + rx * 1.4) + " " + x(rx * 2.35) + "," + (ny + rx * 1.9) + " " + x(rx * 2.35) + "," + sh; };
+    // Karartma deliği: baş elipsi + gövde (ayrı şekiller, birleşim yerinde çizgi kalmaz)
+    const gov = "M" + (hx - rx * 0.42) + "," + (by - 4) + "L" + (hx - rx * 0.42) + "," + (ny + rx * 0.28) + "C" + (hx - rx * 0.55) + "," + (ny + rx * 0.5) + " " + (hx - rx * 1.7) + "," + (ny + rx * 0.55) + " " + (hx - rx * 2.05) + "," + (ny + rx * 1.05) + "C" + (hx - rx * 2.3) + "," + (ny + rx * 1.4) + " " + (hx - rx * 2.35) + "," + (ny + rx * 1.9) + " " + (hx - rx * 2.35) + "," + sh +
+      "L" + (hx + rx * 2.35) + "," + sh + "C" + (hx + rx * 2.35) + "," + (ny + rx * 1.9) + " " + (hx + rx * 2.3) + "," + (ny + rx * 1.4) + " " + (hx + rx * 2.05) + "," + (ny + rx * 1.05) + "C" + (hx + rx * 1.7) + "," + (ny + rx * 0.55) + " " + (hx + rx * 0.55) + "," + (ny + rx * 0.5) + " " + (hx + rx * 0.42) + "," + (ny + rx * 0.28) + "L" + (hx + rx * 0.42) + "," + (by - 4) + "Z";
+    // Çizgi: boynun iki yanını başın üstünden birleştiren yay (çene çizgisi boynun üstünden geçmez)
+    const ust = "M" + (hx - rx * 0.42) + "," + by + "A" + rx + "," + ry + " 0 1,1 " + (hx + rx * 0.42) + "," + by;
+    const svg = el.querySelector(".tr-cer");
+    svg.setAttribute("viewBox", "0 0 " + sw + " " + sh);
+    svg.innerHTML = '<defs><mask id="tr-m"><rect width="' + sw + '" height="' + sh + '" fill="#fff"/><path d="' + bas + '" fill="#000"/><path d="' + gov + '" fill="#000"/></mask></defs>' +
+      '<rect class="tr-kar" width="' + sw + '" height="' + sh + '" mask="url(#tr-m)"/><path class="tr-cizgi" d="' + ust + " " + om(-1) + " " + om(1) + '"/>';
+  }
+  // Mesaj: en az yarım saniye aynı kalır; aday mesaj değişse de bu süre dolmadan yazılmaz
+  function trMesaj(T, m) {
+    T.aday = m; const now = performance.now();
+    if (T.goster === m || now - T.gosterT < TR.mesajMs) return;
+    T.goster = m; T.gosterT = now; const el = document.getElementById("av-yon"); if (el) el.textContent = m;
+  }
+  // Elle çekimdeki neden en az 1,5 sn ekranda kalır
+  function trZorla(T, m) { T.goster = ""; T.gosterT = 0; trMesaj(T, m); T.gosterT = performance.now() + 1000; }
+  function trAdimCiz(T) {
+    document.querySelectorAll(".tr-adim li").forEach((li, i) => { li.classList.toggle("on", i === T.adim); li.classList.toggle("ok", i < T.adim); });
+    const e = document.querySelector("[data-av-elle]"); if (e) e.hidden = true;
+    T.adimT = performance.now(); T.okT = 0; T.goster = ""; T.gosterT = 0;
+  }
+  function trHazirYaz(m, ayrinti) {
+    const el = trEl(); if (!el) return; const h = el.querySelector(".tr-hazir"); if (!h) return;
+    if (m === null) { h.remove(); el.classList.add("tr-acildi"); return; }
+    h.querySelector("p").textContent = m; h.querySelector("small").textContent = ayrinti || "";
   }
   async function avTaraBasla(rizaVar) {
     if (!rizaVar) { const r = document.getElementById("av-riza"); if (!r || !r.checked) { toast("Devam etmek için açık rıza kutusunu işaretle"); return; } }
     if (!TASLAK) return;
-    avTaraDur(AVT);
-    openSheet('<div class="av-s av-tara"><h2 id="sheet-t">Yüz tarama</h2><div class="av-kam"><video id="av-video" playsinline muted autoplay></video><div class="av-oval" aria-hidden="true"></div></div>' +
-      '<p class="av-yon" id="av-yon" aria-live="polite">Kamera açılıyor…</p><div class="av-adim" aria-hidden="true"><i></i><i></i><i></i></div>' +
-      '<button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
-    const T = AVT = { kareler: [], adim: 0 };
-    try {
+    avTaraDur(AVT); closeSheet(true);
+    const kok = document.createElement("div"); kok.id = "av-tr"; kok.className = "tr"; kok.setAttribute("role", "dialog"); kok.setAttribute("aria-label", "Yüz tarama");
+    kok.innerHTML = '<video id="av-video" playsinline muted autoplay></video><svg class="tr-cer" aria-hidden="true"></svg>' +
+      '<ol class="tr-adim">' + TR_ADIM.map(a => "<li>" + a + "</li>").join("") + "</ol>" +
+      '<div class="tr-alt"><p class="tr-yon" id="av-yon" aria-live="polite"></p><div class="tr-dug"><button class="btn tr-elle" data-av-elle hidden>Elle çek</button><button class="btn ghost tr-vaz" data-av-tr-kapat>Vazgeç</button></div></div>' +
+      '<div class="tr-hazir" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Yüz tarama hazırlanıyor…</p><small></small></div>';
+    document.body.appendChild(kok); document.body.classList.add("tr-acik");
+    const T = AVT = { kareler: [], adim: 0, ek: { k: 1 }, d: {}, t0: performance.now() };
+    T.yol = () => avTaraDur(T); window.addEventListener(PATHS ? "popstate" : "hashchange", T.yol);
+    // Hazırlık: kamera izni ve yüz algılama birlikte; 10 sn'yi geçerse ne beklendiği yazılır
+    const bekle = { kamera: true, yuz: true };
+    T.saat = setInterval(() => {
+      if (T.bitti || performance.now() - T.t0 < 10000) return;
+      trHazirYaz("Yüz tarama hazırlanıyor…", bekle.kamera ? "Kamera izni bekleniyor. İzin penceresi çıktıysa İzin Ver'e dokun." : "Yüz algılama yükleniyor. İnternet bağlantın yavaşsa biraz sürebilir.");
+    }, 500);
+    const kamera = (async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("kamera yok");
-      T.akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 } }, audio: false });
-    } catch (e) { if (AVT === T) avTaraHata(T, "Kamera açılamadı. Ayarlar'dan Dipbu'ya kamera izni verip yeniden dene."); else avTaraDur(T); return; }
-    const vid = document.getElementById("av-video");
-    if (AVT !== T || !vid) { avTaraDur(T); return; }
-    vid.srcObject = T.akis; try { await vid.play(); } catch (e) {}
-    avYon("Yüz tarama hazırlanıyor…");
-    let yuz; try { yuz = await mpYukle(); } catch (e) { if (AVT === T) avTaraHata(T, "Yüz tarama şu an açılamadı. İnternetini kontrol edip yeniden dene."); else avTaraDur(T); return; }
-    if (AVT !== T || !document.getElementById("av-video")) { avTaraDur(T); return; }
-    T.t0 = Date.now(); avYon(AV_ADIM[0]); avAdimCiz(0);
-    let sabit = 0, yanSay = 0, sonT = -1;
+      // En yüksek çözünürlük: dikey 3:4 (1440x1920'ye kadar); telefon vermezse eldeki en iyisi
+      const a = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1440 }, height: { ideal: 1920 }, aspectRatio: { ideal: 0.75 } }, audio: false });
+      bekle.kamera = false; T.d.kameraMs = Math.round(performance.now() - T.t0); return a;
+    })();
+    const yuzP = mpYukle().then(f => { bekle.yuz = false; T.d.yuzMs = Math.round(performance.now() - T.t0); return f; });
+    try { T.akis = await kamera; } catch (e) { yuzP.catch(() => {}); if (AVT === T) avTaraHata(T, "Kamera açılamadı. Ayarlar'dan Dipbu'ya kamera izni verip yeniden dene."); else avTaraDur(T); return; }
+    if (AVT !== T) { avTaraDur(T); return; }
+    const vid = document.getElementById("av-video"); vid.srcObject = T.akis; try { await vid.play(); } catch (e) {}
+    let yuz; try { yuz = await yuzP; } catch (e) { if (AVT === T) avTaraHata(T, "Yüz tarama şu an açılamadı. İnternetini kontrol edip yeniden dene."); else avTaraDur(T); return; }
+    if (AVT !== T || !trEl()) { avTaraDur(T); return; }
+    T.d.hazirMs = Math.round(performance.now() - T.t0); T.d.kaynak = MP_OLCUM && MP_OLCUM.kaynak; T.d.cozunurluk = vid.videoWidth + "x" + vid.videoHeight;
+    try { console.log(JSON.stringify(Object.assign({ olay: "tarama-hazir" }, T.d))); } catch (e) {}
+    clearInterval(T.saat); trHazirYaz(null); trCerceve(T); trAdimCiz(T); trMesaj(T, "Yüzünü çerçeveye al");
+    T.boyut = () => trCerceve(T); window.addEventListener("resize", T.boyut);
+    const kc = document.createElement("canvas"); kc.width = 720; kc.height = 960; const kg = kc.getContext("2d");
+    let sonT = -1, kayipT = 0;
+    // Ekrandaki baş çerçevesinin merkezi, videoda nereye düşer (önizleme ayna ve "cover")
+    const ekrandan = () => { const E = T.ekran, vw = vid.videoWidth, vh = vid.videoHeight, s = Math.max(E.sw / vw, E.sh / vh); return { x: 1 - ((E.hx - (E.sw - vw * s) / 2) / (vw * s)), y: (E.hy - (E.sh - vh * s) / 2) / (vh * s), s }; };
+    const algila = ts => {
+      // Algılama bölgesi: baş çerçevesinin çevresi (genişliğin %70'i) ya da yüz büyükse tam kare; 720x960'a küçültülür
+      const vw = vid.videoWidth, vh = vid.videoHeight, m = ekrandan();
+      let w = vw * T.ek.k, h = w * 4 / 3; if (h > vh) { h = vh; w = h * 3 / 4; }
+      const x = Math.max(0, Math.min(vw - w, m.x * vw - w / 2)), y = Math.max(0, Math.min(vh - h, m.y * vh - h / 2));
+      kg.drawImage(vid, x, y, w, h, 0, 0, 720, 960);
+      let r = null; try { r = yuz.detectForVideo(kc, ts); } catch (e) {}
+      const L = ((r && r.faceLandmarks) || []).map(p => p.map(q => ({ x: (x + q.x * w) / vw, y: (y + q.y * h) / vh, z: q.z })));
+      // Hızlı hareketde model aynı yüzü bir an iki kez görebiliyor (gerçek modelle ölçüldü): merkezleri üst üste binen iki yüz tek sayılır
+      if (L.length === 2) {
+        const o = L.map(p => { const g = Math.abs(p[454].x - p[234].x); return { g, x: (p[454].x + p[234].x) / 2, y: p[1].y }; });
+        if (Math.hypot(o[0].x - o[1].x, o[0].y - o[1].y) < 0.5 * Math.max(o[0].g, o[1].g)) return [o[0].g >= o[1].g ? L[0] : L[1]];
+      }
+      return L;
+    };
+    // Bir yüz için yumuşatılmış ölçüler (birkaç kare üstünden): genişlik, merkez, burun konumu
+    const olc = p => {
+      const a = p[234], b = p[454], burun = p[1], sol = Math.min(a.x, b.x), gen = Math.abs(b.x - a.x), k = yuzKutu(p);
+      return { gen, r: gen > 0 ? (burun.x - sol) / gen : 0.5, cx: sol + gen / 2, cy: (k.y0 + k.y1) / 2 };
+    };
+    const yumusat = o => { const s = T.s, a = 0.35; if (!s) return (T.s = Object.assign({}, o)); for (const k in o) s[k] += a * (o[k] - s[k]); return s; };
+    const cek = (p, s) => {
+      T.kareler.push(avKare(vid, p));
+      if (T.adim === 0) T.tam = avKareTam(vid);
+      else if (T.adim === 1) T.yan = s.r < 0.5 ? -1 : 1;
+      avOnay(); T.adim++;
+      if (T.adim >= 3) { const k = T.kareler.concat(T.tam ? [T.tam] : []); avTaraDur(T); avUret(k); return true; }
+      trAdimCiz(T); return false;
+    };
+    // Elle çek: o anki kare denetlenir; yüz yoksa, bulanıksa ya da karanlıksa nedeni söylenir
+    T.elle = () => {
+      if (T.bitti) return;
+      const L = algila(performance.now() + 0.001);
+      if (L.length !== 1) { trZorla(T, L.length > 1 ? "Çerçevede yalnızca sen ol, yeniden çek" : "Yüz algılanamadı. Yüzün çerçevede görünsün, yeniden çek"); return; }
+      const p = L[0];
+      if (avIsik(vid, p) < TR.isikAlt) { trZorla(T, "Işık yetersiz. Aydınlık bir yere geçip yeniden çek"); return; }
+      if (avKeskin(vid, p) < TR.keskin) { trZorla(T, "Fotoğraf bulanık çıktı. Telefonu sabit tutup yeniden çek"); return; }
+      cek(p, olc(p));
+    };
     const dongu = () => {
-      if (AVT !== T || !document.getElementById("av-video")) { avTaraDur(T); return; }   // pencere kapandı
-      if (Date.now() - T.t0 > 90000) { avTaraHata(T, "Tarama tamamlanamadı. Işığı iyi bir yerde, yüzün tam görünürken yeniden dene."); return; }
-      const ts = performance.now(); let res = null;
-      if (vid.readyState >= 2 && ts > sonT) { sonT = ts; try { res = yuz.detectForVideo(vid, ts); } catch (e) {} }
-      if (res) {
-        const L = res.faceLandmarks || [];
-        if (L.length > 1) { avYon("Çerçevede yalnızca bir kişi olmalı"); sabit = 0; }
-        else if (!L.length) { avYon(T.adim === 0 ? AV_ADIM[0] : "Yüzün görünmüyor, kameraya dön"); sabit = 0; }
-        else {
-          // r: burnun yüz genişliği içindeki yeri (0,5 düz bakış); a/b: yüzün iki yanı, 1: burun ucu
-          const p = L[0], a = p[234], b = p[454], burun = p[1], sol = Math.min(a.x, b.x), gen = Math.abs(b.x - a.x);
-          const r = gen > 0 ? (burun.x - sol) / gen : 0.5, cx = sol + gen / 2;
-          if (T.adim === 0) {
-            // 21 Aralık 2026: baş ve omuzların da görünmesi için yüz eskisinden küçük durmalı (yaklaş eşiği 0.30 → 0.18)
-            if (gen < 0.18) { avYon("Biraz yaklaş"); sabit = 0; }
-            else if (gen > 0.6 || !avOmuzSigar(p)) { avYon("Telefonu biraz uzaklaştır: başın ve omuzların görünsün"); sabit = 0; }
-            else if (Math.abs(cx - 0.5) > 0.15 || Math.abs(burun.y - 0.5) > 0.2) { avYon(AV_ADIM[0]); sabit = 0; }
-            else if (Math.abs(r - 0.5) < 0.07) {
-              const isik = avIsik(vid, p);   // 21 Aralık 2026: karanlık/aşırı parlak yüzde çekilmez
-              if (isik < 70) { avYon("Yüzün karanlık kaldı. Işığa dön ya da daha aydınlık bir yere geç"); sabit = 0; }
-              else if (isik > 225) { avYon("Yüzüne çok sert ışık geliyor. Biraz uzaklaş ya da yön değiştir"); sabit = 0; }
-              else if (++sabit >= 8) { T.kareler.push(avKare(vid, p)); T.genis = avKareGenis(vid, p); T.adim = 1; avYon(AV_ADIM[1]); avAdimCiz(1); }
+      if (T.bitti || AVT !== T || !trEl()) { avTaraDur(T); return; }
+      const ts = performance.now();
+      if (vid.readyState >= 2 && ts > sonT) {
+        sonT = ts; const L = algila(ts), el = trEl();
+        if (ts - T.adimT > TR.elleMs) { const e = el.querySelector("[data-av-elle]"); if (e && e.hidden) e.hidden = false; }
+        let hizali = false;
+        if (L.length > 1) { trMesaj(T, "Çerçevede yalnızca sen ol"); T.okT = 0; }
+        else if (!L.length) {
+          T.okT = 0; if (!kayipT) kayipT = ts;
+          // Yüz bulunamıyorsa algılama bölgesi tam kare ile orta bölge arasında gidip gelir
+          if (ts - kayipT > 1000) { T.ek.k = T.ek.k === 1 ? TR.kirp : 1; kayipT = ts; T.s = null; }
+          if (ts - kayipT > 300 || !T.s) trMesaj(T, T.adim === 0 ? "Yüzünü çerçeveye al" : "Yüzün görünmüyor, kameraya biraz dön");
+        } else {
+          kayipT = 0; const p = L[0], s = yumusat(olc(p));
+          // Yüz büyüyünce tam kareye, küçülünce orta bölgeye (histerezisli)
+          if (T.ek.k !== 1 && s.gen > 0.5) T.ek.k = 1; else if (T.ek.k === 1 && s.gen < 0.4) T.ek.k = TR.kirp;
+          // Uzaklık durumları histerezisli
+          if (T.yakin ? s.gen < TR.yakinCik : s.gen < TR.yakinGir) T.yakin = true; else T.yakin = false;
+          if (T.uzak ? s.gen > TR.uzakCik : s.gen > TR.uzakGir) T.uzak = true; else T.uzak = false;
+          const m = ekrandan(), dx = Math.abs(s.cx - m.x), dy = Math.abs(s.cy - m.y);
+          const ortaGir = T.kenar ? 0.15 : 0.2; T.kenar = dx > ortaGir || dy > ortaGir * 1.1;
+          const isik = avIsik(vid, p);
+          if (isik < TR.isikAlt) { trMesaj(T, "Işık yetersiz, aydınlık bir yere geç"); T.okT = 0; }
+          else if (isik > TR.isikUst) { trMesaj(T, "Yüzüne sert ışık geliyor, biraz yön değiştir"); T.okT = 0; }
+          else if (T.yakin) { trMesaj(T, "Biraz yaklaş"); T.okT = 0; }
+          else if (T.uzak) { trMesaj(T, "Telefonu biraz uzaklaştır"); T.okT = 0; }
+          else if (T.adim === 0) {
+            if (T.kenar) { trMesaj(T, "Yüzünü çerçevenin ortasına al"); T.okT = 0; }
+            else if (Math.abs(s.r - 0.5) > (T.okT ? TR.duzGir + 0.03 : TR.duzGir)) { trMesaj(T, "Kameraya düz bak"); T.okT = 0; }
+            else {
+              hizali = true;
+              // Sabitlik: çapadan sapma küçükse süre işler; 0,7 sn dolunca çekilir (bulanıksa beklemeye devam)
+              if (!T.okT || Math.abs(s.cx - T.cap.cx) > 0.03 || Math.abs(s.cy - T.cap.cy) > 0.03 || Math.abs(s.gen / T.cap.gen - 1) > 0.08) { T.okT = ts; T.cap = { cx: s.cx, cy: s.cy, gen: s.gen }; }
+              trMesaj(T, "Sabit tut…");
+              if (ts - T.okT >= TR.sabitMs) {
+                if (avKeskin(vid, p) < TR.keskin) { trMesaj(T, "Telefonu sabit tut"); T.okT = ts; }
+                else if (cek(p, s)) return;
+              }
             }
-            else { avYon(AV_ADIM[0]); sabit = 0; }
-          } else if (T.adim === 1) {
-            // Yana dönünce 4 kare beklenir: baş durmuşken çekilir, dönerken bulanık kare alınmaz
-            if (r < 0.3 || r > 0.7) { if (++yanSay >= 4) { yanSay = 0; T.yan = r < 0.5 ? -1 : 1; T.kareler.push(avKare(vid, p)); T.adim = 2; avYon(AV_ADIM[2]); avAdimCiz(2); } } else yanSay = 0;
-          } else if ((T.yan < 0 && r > 0.7) || (T.yan > 0 && r < 0.3)) {
-            if (++yanSay >= 4) { T.kareler.push(avKare(vid, p)); avAdimCiz(3); avTaraDur(T); avUret(T.genis ? T.kareler.concat([T.genis]) : T.kareler); return; }
-          } else yanSay = 0;
+          } else {
+            // Yana dönüş: geniş tolerans; ikinci yan, ilkinin tersi
+            const yanda = s.r < TR.yanGir || s.r > 1 - TR.yanGir, dogruYan = T.adim === 1 || (T.yan < 0 ? s.r > 0.5 : s.r < 0.5);
+            if (yanda && dogruYan) {
+              hizali = true; if (!T.okT) T.okT = ts; trMesaj(T, "Sabit tut…");
+              if (ts - T.okT >= TR.yanMs) { if (avKeskin(vid, p) < TR.keskin) { trMesaj(T, "Telefonu sabit tut"); T.okT = ts; } else if (cek(p, s)) return; }
+            } else { T.okT = 0; trMesaj(T, T.adim === 1 ? "Başını yavaşça sağa çevir" : "Şimdi diğer yana çevir"); }
+          }
         }
+        el.classList.toggle("tr-hizali", hizali);
       }
       T.raf = requestAnimationFrame(dongu);
     };
@@ -6289,7 +6439,7 @@
   // Yazarken taslağa: sayfa arkada yeniden çizilirse (katalog inince) yazılan boy ve kilo kaybolmasın
   document.addEventListener("input", e => { const id = e.target && e.target.id; if (id === "kisi-boy" || id === "kisi-kilo") avOlcuAl(); });
   document.addEventListener("click", e => {
-    const b = e.target && e.target.closest && e.target.closest("[data-av-olustur],[data-av-sil],[data-av-sil-onay],[data-av-tara],[data-av-tara-yeniden],[data-av-aday],[data-av-plus],[data-av-kendinde],[data-av-kisi],[data-av-yeniden],[data-av-kaydet],[data-av-git]");
+    const b = e.target && e.target.closest && e.target.closest("[data-av-olustur],[data-av-sil],[data-av-sil-onay],[data-av-tara],[data-av-tara-yeniden],[data-av-elle],[data-av-tr-kapat],[data-av-aday],[data-av-plus],[data-av-kendinde],[data-av-kisi],[data-av-yeniden],[data-av-kaydet],[data-av-git]");
     if (!b) return;
     e.preventDefault();
     const d = b.dataset;
@@ -6298,6 +6448,8 @@
     else if (d.avSilOnay !== undefined) avSil(true);
     else if (d.avTara !== undefined) avTaraBasla(false);
     else if (d.avTaraYeniden !== undefined) avTaraBasla(true);
+    else if (d.avElle !== undefined) { if (AVT && AVT.elle) AVT.elle(); }
+    else if (d.avTrKapat !== undefined) avTaraDur(AVT);
     else if (d.avAday !== undefined) avAdaySec(+d.avAday);
     else if (d.avPlus !== undefined) { closeSheet(true); jetonPencere(); }
     else if (d.avKendinde !== undefined) kendindeBasla(AI.kb);
@@ -6319,6 +6471,7 @@
       TASLAK = JSON.parse(JSON.stringify(t));
     }
     const T = TASLAK;
+    if (T.k !== "cocuk") mpOnYukle();   // yüz tarama arka planda hazırlansın (yalnızca uygulamada)
     const varBeden = {}; findsRaw().forEach(x => (x.szt || []).forEach(t => { varBeden[t] = (varBeden[t] || 0) + 1; }));
     const grup = (g, baslik) => {
       /* Yalnızca standart bedenler: mağazaların "24LONG", "STD", "TEK EBAT" gibi kendi kodları profil
@@ -6480,7 +6633,7 @@
   }
 
   function scrProfile() {
-    return { tab: "", after: () => { googleDugme(); if (UYE || SATIN || NATIVE) hakDurum().then(() => { const k = load("ir-davet", ""); if (UYE && k && HAK && HAK.davet && !davetUygula.calisti) { davetUygula.calisti = 1; davetUygula(k, true); } }); }, html: appbarBack("Profilim", "#/") + jetonSatiri() + bilBolum() + uyeBolum() +
+    return { tab: "", after: () => { googleDugme(); mpOnYukle(); if (UYE || SATIN || NATIVE) hakDurum().then(() => { const k = load("ir-davet", ""); if (UYE && k && HAK && HAK.davet && !davetUygula.calisti) { davetUygula.calisti = 1; davetUygula(k, true); } }); }, html: appbarBack("Profilim", "#/") + jetonSatiri() + bilBolum() + uyeBolum() +
       '<section class="section" style="margin-top:18px">' + secHead("Kişilerim", "Beden, ölçü ve avatar; kişiye göre tek dokunuşla süz") +
         '<div class="p-card" style="padding:0">' +
           KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '"><span><b>' + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
@@ -6523,7 +6676,7 @@
         "<h3>Fotoğrafla arama</h3><p>“Fotoğrafla kombin bul”u kullanırsan seçtiğin fotoğraf cihazında küçültülür ve içindeki giyim parçalarını çözümlemek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir. Fotoğraf yalnızca bu çözümleme için kullanılır; biz saklamayız ve kaydetmeyiz. Geriye yalnızca parçaların kategorisi, rengi ve kısa tarifi döner; ürünler cihazında, Dipbu'nun ürün listesinde aranır. İstek sırasında IP adresin gibi teknik bilgiler Cloudflare'e iletilir. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
         "<h3>Dipbu AI</h3><p>Dipbu AI'a yazdığın istek, verdiğin cevaplar (kimin için, bütçe) ve kombinin parça tarifleri, isteği aranacak parçalara çevirmek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir; biz saklamayız ve kaydetmeyiz. Sohbet ve kombin yalnızca cihazında durur, \u201cYeni sohbet\u201d ile silinir. Ürünler ve fiyatlar modelden değil, mağazaların ürün listelerinden gelir. İsteğine kişisel bilgi yazma.</p>" +
         "<h3>Jeton ve satın almalar</h3><p>Mankende gör jetonla çalışır (üyeye her pazartesi 3 ücretsiz jeton); fotoğraf özellikleri ücretsizdir, kötüye kullanıma karşı günlük kullanım sayılır. Hakları saymak için bu cihaza rastgele bir kimlik verilir (adın, e-postan ya da cihazının bilgisi değildir); giriş yaptıysan hesabının kimliği kullanılır. Bu kimlikle Cloudflare üzerindeki sunucumuzda kaç hak kullandığın, Dipbu Plus ya da jetonun olup olmadığı, kuponun ve satın almanın mağazadaki işlem numarası tutulur. Yönetim özetimiz için aynı kimlikle gün gün kaç jeton harcadığın, kaç görsel ürettiğin ve bunların bize yapay zekâ maliyeti ile satın almalarının tutarı da tutulur; fotoğrafın, yazdığın istek, avatarın ve üretilen görseller bu kayıtta yoktur. Bu kayıt 400 gün sonra, hesabını silersen hemen kimliğinden ayrılır ve yalnızca toplam olarak kalır. Ödeme App Store ya da Google Play'de yapılır; kart bilgini görmeyiz. Hesabını silersen bu kayıtlarda kimliğin yerine onun geri çevrilemeyen özeti kalır; aynı hesapla yeniden girersen satın aldıkların geri gelir.</p>" +
-        "<h3>Kendinde gör ve avatar</h3><p>Kendinde gör Dipbu Plus üyelerine açık isteğe bağlı bir özelliktir. Avatarı yalnızca Dipbu uygulamasında, kendi açık rızanla oluşturursun: kamera yüzünü önden ve iki yana dönükken üç kez çeker (bu taramanın gerçek bir kişi olduğunu anlamak için yüz hatların cihazında incelenir, sunucuya gönderilmez). Üç fotoğraf, yazdığın boy ve kilo ile birlikte yalnızca avatar üretilsin diye Dipbu'nun Cloudflare üzerindeki sunucusuna gönderilir; fotoğraflar işlem bitince silinir, hiçbir yerde saklanmaz ve yapay zekâ eğitiminde kullanılmaz. Saklanan tek şey üretilen avatar görseli ve kişi profilindeki boy ve kilodur; avatar yalnızca senin hesabına bağlıdır, başkasına gösterilmez. Kendinde gör görselleri de yalnızca sana aittir. Avatarı Kişilerim'den istediğin zaman silebilirsin; kişiyi ya da hesabını silince avatar da silinir. Çocuk profillerinde avatar yoktur.</p>" +
+        "<h3>Kendinde gör ve avatar</h3><p>Kendinde gör Dipbu Plus üyelerine açık isteğe bağlı bir özelliktir. Avatarı yalnızca Dipbu uygulamasında, kendi açık rızanla oluşturursun: kamera yüzünü önden ve iki yana dönükken üç kez çeker, önden çekimde kameranın tam görüntüsünü de alır (bu taramanın gerçek bir kişi olduğunu anlamak için yüz hatların cihazında incelenir, sunucuya gönderilmez). Bu dört fotoğraf, yazdığın boy ve kilo ile birlikte yalnızca avatar üretilsin diye Dipbu'nun Cloudflare üzerindeki sunucusuna gönderilir; fotoğraflar işlem bitince silinir, hiçbir yerde saklanmaz ve yapay zekâ eğitiminde kullanılmaz. Saklanan tek şey üretilen avatar görseli ve kişi profilindeki boy ve kilodur; avatar yalnızca senin hesabına bağlıdır, başkasına gösterilmez. Kendinde gör görselleri de yalnızca sana aittir. Avatarı Kişilerim'den istediğin zaman silebilirsin; kişiyi ya da hesabını silince avatar da silinir. Çocuk profillerinde avatar yoktur.</p>" +
         "<h3>Kullanım ölçümü</h3><p>Dipbu'yu geliştirmek için kendi sayacımızla şu olayları aynı kimlikle sayarız: kayıt, Dipbu'yu açtığın günler, Mankende gör ve fotoğraf özelliğinin kullanılması, hakkın dolması, mağazaya gitme, ödeme ekranının açılması ve satın alma. Bu sayılar reklam için kullanılmaz, kimseyle paylaşılmaz ve 400 günden eski olanlar silinir." + (NATIVE ? "" : " Sitede uygulama penceresinin gösterilmesi ve “indir”e dokunulması da sayılır; sitede bu sayaç yalnızca kullanım istatistiğine izin verirsen çalışır, davet bağlantısına tıklanması kimliksiz sayılır.") + "</p>" +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
