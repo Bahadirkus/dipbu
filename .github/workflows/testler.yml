@@ -1,0 +1,81 @@
+name: Testler
+# Yayının test kapısı. İki yerden çalışır: "Siteyi yayınla" (yayin.yml) her yayından önce çağırır, pull request'lerde de kendiliğinden
+# döner; hata böylece ana dala girmeden görülür. 457 test tek sırada ~24 dk sürüyordu, 8 parça ayrı makinelerde aynı anda döner.
+# Paket (site + katalog + süzgeç dizini + günün kombini) bir kez hazırlanır; bütün parçalar aynı paketi dener, yayın da o paketi gönderir.
+on:
+  workflow_call:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  # Pull request'e yeni değişiklik gelince eski deneme bırakılır; yayında her çalışma kendi grubunda (sırayı yayin.yml tutar)
+  group: testler-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  hazirla:
+    name: Paketi hazırla
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Katalogu al ("katalog" dalı)
+        run: |
+          rm -rf data/katalog && mkdir -p data/katalog
+          if git fetch -q --depth 1 origin katalog; then
+            git archive FETCH_HEAD | tar -x -C data/katalog
+            echo "katalog: $(ls data/katalog | wc -l) dosya"
+          else
+            echo "Katalog dalı yok; site katalogsuz yayınlanıyor."
+          fi
+      # Ürün fotoğrafı deposu (v165, tools/gorsel-depo.js): küçültülmüş görseller data/gorsel/<mağaza>/ (şimdilik Hatemoğlu);
+      # Mankende gör Worker'ı önce buraya bakar (Hatemoğlu Cloudflare'den gelen isteği ara sıra 406 ile reddediyor).
+      - name: Ürün fotoğrafı deposunu al ("urun-gorsel" dalı)
+        run: |
+          rm -rf data/gorsel && mkdir -p data/gorsel
+          if git fetch -q --depth 1 origin urun-gorsel; then
+            git archive FETCH_HEAD | tar -x -C data/gorsel
+            echo "ürün fotoğrafı: $(find data/gorsel -name '*.jpg' | wc -l) dosya, $(du -sh data/gorsel | cut -f1)"
+          else
+            echo "urun-gorsel dalı yok; Worker mağazadan çeker."
+          fi
+      # Süzgeç dizini: katalogdaki bütün ürünlerin yalnızca süzmeye yarayan alanları, tek dosyada.
+      # "Tüm ürünler"de süzgeç açılınca 220 dosya yerine bu dosya iner (tools/build-suzgec.js).
+      - name: Süzgeç dizinini üret
+        run: node tools/build-suzgec.js data/katalog data/products.js
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Hızlı denetimler ve günün kombini
+        run: |
+          node --check assets/app.js
+          node --check sw.js
+          node tools/validate.js
+          npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
+          # Sepet sürücüsü güvenlik testi: dur işareti, kart kutularına dokunmama, yalnızca sepet (ağ yok)
+          node tools/sepet-testi.js
+          # Günün kombini (7 gün, kadın ve erkek) uygulamanın kendi kurallarıyla, bütün katalogla: data/gunun-kombini.js.
+          # Kurulamazsa boş dosya yazılır ve yayın sürer (ana sayfada o bölüm görünmez).
+          GK_ESKI=https://dipbu.app/data/gunun-kombini.js KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"
+      - name: Paketle
+        run: tar --exclude=./.git -czf "$RUNNER_TEMP/paket.tgz" . && ls -lh "$RUNNER_TEMP/paket.tgz"
+      - uses: actions/upload-artifact@v4
+        with: { name: paket, path: "${{ runner.temp }}/paket.tgz", retention-days: 1, compression-level: 0, if-no-files-found: error }
+  # Site gerçek bir tarayıcı motorunda açılıp denenir. Bir parçada bir test bile kalırsa yayın durur, canlıdaki sürüm olduğu gibi kalır.
+  # Öbür parçalar yine de biter (fail-fast: false): kalan bütün testler tek seferde görülür.
+  test:
+    name: Test ${{ matrix.parca }}/8
+    needs: hazirla
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { parca: [1, 2, 3, 4, 5, 6, 7, 8] }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: paket, path: "${{ runner.temp }}" }
+      - run: tar -xzf "$RUNNER_TEMP/paket.tgz"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # jsdom kapanan pencereleri tam bırakmıyor; uzun bölümler 4 GB varsayılan sınırı aşabiliyor (makinede 16 GB var)
+      - name: Testler (biri kalırsa yayın durur)
+        run: PARCA=${{ matrix.parca }}/8 KAT=data/katalog node --max-old-space-size=8192 tools/yayin-testi.js
