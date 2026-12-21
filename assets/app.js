@@ -4827,6 +4827,7 @@
   const magNeden = (kb, m) => { const k = [kb.beden && kb.beden.length ? "bedenine" : "", kb.butce > 0 ? "bütçene" : ""].filter(Boolean).join(" ve ");
     return (m === "altust" ? "Giysiler tek mağazadan" : "Tek mağazadan") + " kurulamıyor: " + (m === "altust" ? "üst ve altı (ya da elbiseyi)" : "zorunlu parçaların hepsini (üst ve alt ya da elbise, ayakkabı)") +
       (k ? " " + k + " uygun" : "") + " bulunduran mağaza yok."; };
+  document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("pano-ayar")) AI.ayarAcik = e.target.open; }, true);
   function kbTercihHtml(kb, src) {
     if (!kb.cins) return "";
     const bd = bedenAdi(kb.beden), on = kb.mag || "", liste = m => m ? kurabilenMagazalar(kb, src, m) : [];
@@ -5003,13 +5004,15 @@
     return '<section class="pano" aria-label="Kombin">' +
       '<div class="pano-bas"><div><h2>' + esc(kb.baslik || "Kombinin") + "</h2><p>" + (kb.cins ? CINS_AD[kb.cins] + " · " : "") + (bekle ? "Ürünler seçiliyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p></div>" +
       (n ? '<p class="pano-top"><small>Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
-      (evMi_ || bekle ? "" : kbTercihHtml(kb, src)) +
+      (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
+      /* Ayarlar (bütçe, beden, mevsim, tür, mağaza) tek satırın altında kapalı; açıkken yeniden çizimde açık kalır (AI.ayarAcik) */
+      (evMi_ || bekle ? "" : '<details class="pano-ayar"' + (AI.ayarAcik ? " open" : "") + '><summary><span>Bütçe, beden, mağaza</span><small>' +
+        esc([kb.butce > 0 ? tl(kb.butce) : "", bedenAdi(kb.beden) || "", kb.mag ? ((MAG_MOD.find(m => m[0] === kb.mag) || [])[1] || "") : ""].filter(Boolean).join(" · ") || "Değiştir") + "</small>" + I.chev + "</summary>" + kbTercihHtml(kb, src) + "</details>") +
       (magNot ? '<p class="qnot">' + esc(magNot) + "</p>" : "") +
       (yerineN && !bekle ? '<p class="qnot">' + yerineN + " ürün artık satışta değil, benzeriyle değiştirildi.</p>" : "") +
       (stilYok.length && !bekle ? '<p class="qnot">' + esc(STIL_TANIM[kb.st] ? STIL_TANIM[kb.st].ad : "Bu") + " stile uyan " + esc(stilYok.join(", ")) + " bulamadım; eklemedim.</p>" : "") +
       // Daha ucuz uygun seçenek yoksa (bütçe çekirdeğe yetmiyor) "ucuzlatabilirsin" yazılmaz: veriyle desteklenmeyen öneri
       (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. " + (butceUydur(kb, src, kb.slotlar, true, true) ? 'Pahalı parçayı “Değiştir”le ucuzlatabilirsin. <button class="ai-cip ince" data-ksbutce>Bütçeye uydur</button>' : "Bu parçaların daha ucuz uygun seçeneği yok; bütçeyi artırabilirsin.") + "</p>" : "")+
-      (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       '<div class="pano-ic">' + kartlar + "</div>" +
       (ekle ? '<div class="ai-ekle"><span>Yakışır</span>' + ekle + "</div>" : "") +
       (mnkU.length >= 2 ? '<div class="pano-mnk"><button class="btn line pano-manken" data-ksmanken>' + I.spark + (mnkHazir(kb, mnkU) ? "Mankeni aç" : 'Mankende gör<span class="jt-1">1 jeton</span>') + "</button>" + kendindeDugme() + jetonPill(true) + "</div>" : "") +
@@ -5360,13 +5363,13 @@
       if (m.r === "k") return '<div class="aim k"><p>' + esc(m.t) + "</p></div>";
       const soru = m.soru && !m.cevaplandi && m.soru.alan === "kur" ? kurSoruHtml(m.soru) : m.soru && !m.cevaplandi ? '<div class="ai-sec">' + m.soru.secenek.map(s => '<button class="ai-cip" data-aicev="' + m.soru.alan + "|" + s[0] + "|" + esc(s[1]) + '">' + esc(s[1]) + "</button>").join("") + "</div>" : "";
       const ek = i === sonKombin && AI.kb ? kombinPano(AI.kb) : i === sonUrun && m.tur === "urun" ? aiUrunler(m) : "";
-      const on = i === sonA && m.oneriler && m.oneriler.length ? '<div class="ai-sec">' + m.oneriler.map(o => '<button class="ai-cip ince" data-aigonder="' + esc(o) + '">' + esc(o) + "</button>").join("") + "</div>" : "";
+      const on = i === sonA && m.oneriler && m.oneriler.length ? '<div class="ai-sec">' + m.oneriler.slice(0, 3).map(o => '<button class="ai-cip ince" data-aigonder="' + esc(o) + '">' + esc(o) + "</button>").join("") + "</div>" : "";
       /* Kombin mesajı yalnızca panoda gerçekten görünen parçaları sayar (v164): ürünler seçilirken parça listesi yazılmaz (planın
          parçaları sayılınca, ürünü bulunamayan ve panoda gösterilmeyen çanta da "seçtim" listesinde kalıyordu). */
       const yazi = m.ozet && i === sonKombin && AI.kb ? AI.kb._ozet || (AI.kb.baslik || "Kombinin") + ": ürünleri seçiyorum…" : m.t;
       return '<div class="aim a' + (m.hata ? " hata" : "") + '"><p><span class="ai-ik">' + I.spark + "</span>" + esc(yazi) + "</p>" + soru + ek + on + "</div>";
     }).join("") + (AI.bekliyor ? '<div class="aim a yaziyor" aria-live="polite"><p><span class="ai-ik">' + I.spark + '</span>' + (AI.kb ? "Kombini güncelliyorum" : "İsteğini parçalara ayırıyorum") + '<i class="nokta"><b></b><b></b><b></b></i></p></div>' : "");
-    const sonYeni = !AI.bekliyor && AI.m.some(m => m.tur === "kombin" || m.tur === "urun") ? '<div class="ai-yeni-alt"><button class="btn line" data-aiyeni>' + I.yeni + "Yeni sohbet başlat</button></div>" : "";
+    const sonYeni = "";   // "Yeni sohbet" yalnızca üst çubukta (sade sayfa, Aralık 2026)
     return { tab: "ai", html: head + '<div class="ai-akis">' + balon + sonYeni + "</div>" + aiYazar(AI.kb ? "Değiştir: saat ekle, renk…" : "Bir şey daha sor…", false),
       /* İlk kurulumda pano önce iskeletle çizilir; ürün dosyaları inerken sayfa yeniden çizilir (alttaki boşluk sıfırlanır, kaydırma
          kısalır) ve üstteki mesaj (parçalardan yazılan özet) uzayabilir. Odak iskeletteyken alındıysa ürünler gelene kadar her

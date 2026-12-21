@@ -1679,7 +1679,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const kb3 = t.w.DIPBU_TEST.ai.durum().kb;
     { const pn = t.w.DIPBU_TEST.ai.pano(); bak("beden (21 Aralık): S seçiliyken hiçbir parçanın adaylarında bedeni bilinmeyen ürün yok (Ayakkabı Dünyası, Fitmoda gibi)", pn.length > 0 && pn.every(p => p.bilinmez === 0), pn.map(p => p.pc.kategori + ":" + p.bilinmez).join(",")); }
     bak("beden: kombin S bedende yerinde yeniden seçildi, panoda yazıyor", kb3.beden.join() === "g:S" && /Beden: S/.test((t.d.querySelector(".pano [data-kbbeden]") || {}).textContent || ""), (kb3.beden || []).join() + " · " + ((t.d.querySelector(".pano [data-kbbeden]") || {}).textContent || ""));
-    bak("AI: yeni sohbet düğmesi yazılı (üstte ve sohbet sonunda)", /Yeni sohbet/.test((t.d.querySelector(".ai-bar [data-aiyeni]") || {}).textContent || "") && !!t.d.querySelector(".ai-yeni-alt [data-aiyeni]"));
+    bak("AI: yeni sohbet düğmesi yazılı, yalnızca üst çubukta (sade sayfa)", /Yeni sohbet/.test((t.d.querySelector(".ai-bar [data-aiyeni]") || {}).textContent || "") && !t.d.querySelector(".ai-yeni-alt [data-aiyeni]"));
     bak("mağazadan kombin: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
     // Kayıtlı beden profili "Kimin için"de seçenek; seçilince bedenleri kombine gelir
