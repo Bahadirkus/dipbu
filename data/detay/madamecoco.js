@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (madamecoco): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["madamecoco"] = { at: "2026-12-21T03:40", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["madamecoco"] = { at: "2026-12-21T08:09", base: "", items: {
   "https://www.madamecoco.com/muguet-pamuklu-yuz-havlusu-haki-50x70-cm-hvlu0000000453-689/": {"d":"Muguet Pamuklu Yüz Havlusu - Haki - 50x70 cm Banyolarımıza sadelik getiren bu yüz havlusunu dilerseniz günlük olarak kullanabilir, dilerseniz misafirlerinize saklayabilirsiniz. Madame Coco, banyonuza fresh bir hava katacak ve baktıkça içinizi açacak bu havluyu beğenilerinize sunuyor."},
   "https://www.madamecoco.com/corbeau-welsoft-duz-tv-battaniye-bej-bat0000000180-149/": {"d":"Corbeau Welsoft Düz Tv Battaniye - Bej Welsoft kumaşın yumuşaklığı ve şıklığıyla tasarlanan TV Battaniyesi, keyifli televizyon deneyimlerinizi daha da özel hale getiriyor. Şimdi, konforu ve stilinizi bir araya getirin."},
   "https://www.madamecoco.com/orens-hali-naturel-siyah-80x300-cm-hali0000000182-a85/": {"d":"Orens Halı - Naturel/Siyah - 80x300 cm Aradığınız halıyı sonunda bulacaksınız! Yatak odanıza, ofisinize, salonunuza ya da dilediğiniz her odanıza modern tasarımı ve büyüleyen zarafetiyle asillik katarken, renkleri ve ebatlarıyla da çok kullanışlı olan bu halı, en güzel desenleriyle tek başına bile bulunduğu ortamın…"},
