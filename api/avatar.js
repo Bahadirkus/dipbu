@@ -13,16 +13,25 @@
    → ≈ $0.003. Kendinde gör: avatar sabit mankenin yerine geçer, girdi sayısı ve boyutu aynı → görsel başına ≈ $0.0014.
 
    Uç noktalar (JSON; kimlik Authorization: Bearer <oturum>):
-     POST /avatar      { kisi, cins, boy, kilo, kareler: [önden, sağa, sola] (data:image/jpeg;base64) } → { adaylar: [adres, adres] }
-     POST /avatar/sec  { kisi, aday: 0|1 }                     → { av: { t, at, cins }, resim }
+     POST /avatar      { kisi, cins, boy, kilo, kareler: [önden, sağa, sola, (baş+omuz)] (data:image/jpeg;base64) } → { adaylar, (deneme: etiketler) }
+     POST /avatar/sec  { kisi, aday: 0|1|2 }                     → { av: { t, at, cins }, resim }
      POST /avatar/sil  { kisi }                                → { ok: true }
      GET  /avatar/<t>.jpg                                      → görsel (adres tahmin edilemez: 32 haneli rastgele)
    Kendinde gör isteği /manken'e gider ({ ..., avatar: kisi }); manken.js bu dosyadaki kendindeUcu'ya devreder. */
 import { DurableObject } from "cloudflare:workers";
-import { kimlikBul, defter, hakAl, hakTamam, hakGeri } from "./hak.js";
+import { kimlikBul, defter, hakAl, hakTamam, hakGeri, incelemeHesabi } from "./hak.js";
 import { mankenIstek, panolar, aksIzin } from "./manken.js";
 
-const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
+const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";      // A adayı (eski tarif, karşılaştırma)
+const MODEL_AVATAR = "@cf/black-forest-labs/flux-2-klein-9b"; // avatar oluşturma (21 Aralık 2026 kararı); Mankende/Kendinde gör 4B'de kalır
+/* Cloudflare belgesi (FLUX.2 klein 4B ve 9B): en çok 4 girdi (input_image_0..3), her girdi 512x512'den KÜÇÜK, adım sayısı 4'e
+   sabit, çıktı 256–1920. Girdiler bu yüzden yüz kareleri 504x504, geniş kare 378x504. Fiyat (Aralık 2026):
+   9B: ilk çıktı MP $0.015, sonraki MP başına $0.002, girdi MP başına $0.002. 4B: girdi 512 karesi $0.000059, çıktı 512 karesi $0.000287. */
+const MALIYET = {
+  [MODEL_AVATAR]: (cikMP, girMP) => 0.015 + Math.max(0, Math.ceil(cikMP) - 1) * 0.002 + girMP * 0.002,
+  [MODEL]: (cikMP, girMP, cikKare, girKare) => cikKare * 0.000287 + girKare * 0.000059
+};
+const kare512 = (w, h) => Math.ceil(w / 512) * Math.ceil(h / 512);
 export const AVATAR_AY = 10;           // hesap başına ayda en çok avatar oluşturma (her biri 2 aday ≈ $0.003); deneme hesabında sınır yok
 export const KENDINDE_JETON = 2;
 // Kendinde gör'de mankenin istemine eklenir: image 0 gerçek bir kişi (21 Aralık 2026: yüz kayması, yaşlı/kilolu gösterme)
@@ -40,20 +49,15 @@ const ozet = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256",
 const ayAnahtari = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 7);
 const kayit = o => { try { console.log(JSON.stringify(Object.assign({ olay: "avatar" }, o))); } catch (e) {} };
 
-/* Boy ve kiloya göre vücut tarifi (modele mutlak boy anlatılamaz; oran ve yapı anlatılır).
-   21 Aralık 2026: model avatarları olduğundan kilolu çiziyordu. Sayısal kg/cm artık isteme yazılmıyor (model "kg" görünce
-   gövdeyi şişiriyordu), eşikler bir basamak yukarı kaydı ve "daha kilolu yapma" açıkça yazılıyor. */
-export function yapiTarifi(cins, boy, kilo) {
+/* A adayı için eski (v171) tarif ve vücut tarifi — yalnızca deneme ekranında karşılaştırma için */
+function yapiTarifiEski(cins, boy, kilo) {
   const bmi = kilo / Math.pow(boy / 100, 2);
   const yapi = bmi < 20 ? "a slim build" : bmi < 24.5 ? "a fit, average build" : bmi < 28 ? "a normal build with only a slight softness at the waist" : bmi < 32 ? "a somewhat heavier build" : "a plus-size build";
   const uzun = cins === "kadin" ? [158, 174] : [168, 186];
-  const boyT = boy < uzun[0] ? "rather short" : boy > uzun[1] ? "tall" : "of average height";
-  return { yapi, boyT, bmi: Math.round(bmi * 10) / 10 };
+  return { yapi, boyT: boy < uzun[0] ? "rather short" : boy > uzun[1] ? "tall" : "of average height" };
 }
-/* 21 Aralık 2026: girdiler artık yüzün kırpılmış yakın planları (uygulama yüz hatlarına göre kırpıyor). Yaş, kilo ve
-   gerçekçilik kuralları sıkılaştırıldı: yaşlı ya da kilolu gösterme, yüzü değiştirme, bilgisayar çizimi görünümü olmasın. */
-export function avatarIstem(cins, boy, kilo) {
-  const kim = cins === "kadin" ? "woman" : "man", o = cins === "kadin" ? "She" : "He", ust = cins === "kadin" ? "long-sleeve top" : "t-shirt", Y = yapiTarifi(cins, boy, kilo);
+export function avatarIstemEski(cins, boy, kilo) {
+  const kim = cins === "kadin" ? "woman" : "man", o = cins === "kadin" ? "She" : "He", ust = cins === "kadin" ? "long-sleeve top" : "t-shirt", Y = yapiTarifiEski(cins, boy, kilo);
   return "Full-body studio photograph of the same real person whose head is shown close up in images 0, 1 and 2 (image 0 faces the camera and is the main reference for the face; images 1 and 2 show the head turned to each side). " +
     "Keep this person's identity exactly: the same face, face shape, jawline, eyes, eyebrows, nose, lips, ears, skin tone, hair colour, hairstyle and hair length, and the same beard or moustache if any. " +
     "Keep the person's apparent age exactly as in the photos: do not make the person look older, do not add wrinkles, sagging skin, eye bags, grey or thinning hair that are not in the photos. " +
@@ -64,7 +68,30 @@ export function avatarIstem(cins, boy, kilo) {
     "Plain light grey seamless studio background, soft even daylight. A real photograph taken with a full-frame camera and an 85mm lens at eye level: natural colours, natural skin with visible pores, no smoothing or airbrushing, no CGI, 3D render or illustration look.";
 }
 
-async function flux(env, prompt, girdiler, tohum) {
+/* Yeni varsayılan (21 Aralık 2026, 9B): yalnızca olumlu tarif. Olumsuz kalıplar ("daha kilolu yapma", "yaşlı gösterme",
+   "puffy değil") modelde tam tersi kavramı çağırıyordu; hepsi çıktı. Eşikler bir kademe ince; baş-vücut oranı açıkça yazılı.
+   Boy ve kilo sayı olarak yazılmaz (model "kg" görünce gövdeyi büyütüyordu). */
+export function yapiTarifi(cins, boy, kilo) {
+  const bmi = kilo / Math.pow(boy / 100, 2);
+  const yapi = bmi < 21 ? "a slim build" : bmi < 26 ? "a lean, average build" : bmi < 30 ? "an average build with a slightly fuller midsection" : "a heavier, solid build";
+  const uzun = cins === "kadin" ? [158, 174] : [168, 186];
+  const boyT = boy < uzun[0] ? "rather short" : boy > uzun[1] ? "tall" : "of average height";
+  return { yapi, boyT, bmi: Math.round(bmi * 10) / 10 };
+}
+// genis: dördüncü girdi (image 3) baş ve omuzları önden gösteren geniş kare — C adayı
+export function avatarIstem(cins, boy, kilo, genis) {
+  const kim = cins === "kadin" ? "woman" : "man", o = cins === "kadin" ? "She" : "He", onun = cins === "kadin" ? "her" : "his", ust = cins === "kadin" ? "long-sleeve top" : "t-shirt", Y = yapiTarifi(cins, boy, kilo);
+  return "Full-body studio photograph of the same real person whose head is shown close up in images 0, 1 and 2. Image 0 faces the camera and is the main reference for the face; images 1 and 2 show the head turned to each side. " +
+    (genis ? "Image 3 shows the same person from the front with head, neck and shoulders: take the width of the shoulders, the neck and the upper body directly from image 3. " : "") +
+    "The face is exactly the face in image 0: the same face shape, jawline, eyes, eyebrows, nose, lips, ears, skin tone and skin texture, hair colour, hairstyle and hair length, and the same beard or moustache if any. " +
+    "The person looks exactly the same age as in the photos, with the same skin and the same hair as in the photos. If the person wears glasses or a headscarf in the photos, the same glasses or headscarf are worn. " +
+    "The " + kim + " is " + Y.boyT + " with " + Y.yapi + ". Natural adult proportions: the head is about one eighth of the total body height, long legs, a natural neck and natural shoulder width" + (genis ? " matching image 3" : "") + ". " +
+    o + " stands straight and relaxed facing the camera, arms hanging naturally slightly away from the body, feet slightly apart. The whole body is visible from the top of " + onun + " head to the shoes with a little space above and below. " +
+    o + " wears a plain fitted heather grey crew-neck " + ust + ", plain grey straight trousers and plain white low sneakers. " +
+    "Plain light grey seamless studio background, soft even daylight. A real photograph taken with a full-frame camera and an 85mm lens at eye level, with natural colours and natural skin with visible pores.";
+}
+
+async function flux(env, prompt, girdiler, tohum, model) {
   let son;
   for (let d = 0; d < 3; d++) {
     const form = new FormData();
@@ -74,7 +101,7 @@ async function flux(env, prompt, girdiler, tohum) {
     form.append("seed", String(d === 0 && tohum !== undefined ? tohum : Math.floor(Math.random() * 2147483647)));
     const fr = new Response(form);
     try {
-      const cik = await env.AI.run(env.MODEL_MANKEN || MODEL, { multipart: { body: fr.body, contentType: fr.headers.get("content-type") } });
+      const cik = await env.AI.run(model || env.MODEL_MANKEN || MODEL, { multipart: { body: fr.body, contentType: fr.headers.get("content-type") } });
       const s = cik && (cik.image || (cik.result && cik.result.image));
       if (!s) throw new Error("bos cikti");
       return b64(String(s).replace(/^data:[^,]+,/, ""));
@@ -146,7 +173,7 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
 
   if (url.pathname === "/avatar/sil") { await silTumu(env, await A.kaldir(kisi)); kayit({ sil: 1 }); return cevap({ ok: true }, 200, izinli); }
   if (url.pathname === "/avatar/sec") {
-    const r = await A.sec(kisi, Math.max(0, Math.min(1, +g.aday || 0)));
+    const r = await A.sec(kisi, Math.max(0, Math.min(2, +g.aday || 0)));   // deneme ekranında 3 aday (A/B/C)
     if (!r) return cevap({ hata: "Adayların süresi doldu. Avatarı yeniden oluştur." }, 410, izinli);
     await tek(env, r.av.t).kalici(); await silTumu(env, r.sil);
     return cevap({ av: r.av, resim: adres(r.av.t) }, 200, izinli);
@@ -157,23 +184,39 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
   const cins = g.cins, boy = Math.round(+g.boy), kilo = Math.round(+g.kilo);
   if (cins !== "kadin" && cins !== "erkek") return cevap({ hata: "Avatar yalnızca kadın ve erkek profillerinde var." }, 400, izinli);
   if (!(boy >= 120 && boy <= 220) || !(kilo >= 30 && kilo <= 220)) return cevap({ hata: "Boyunu (cm) ve kilonu (kg) gir." }, 400, izinli);
-  const kareler = Array.isArray(g.kareler) ? g.kareler.slice(0, 3) : [];
-  if (kareler.length !== 3 || kareler.some(k => typeof k !== "string" || !/^data:image\/jpeg;base64,/.test(k) || k.length > KARE_EN_BUYUK * 1.37)) return cevap({ hata: "Yüz taraması eksik. Yeniden tara." }, 400, izinli);
+  // Kareler: [önden, sağa, sola] yüz yakın planları + (yeni uygulamada) [3] baş ve omuzlar önden geniş kare. Eski uygulama 3 kare gönderir.
+  const kareler = Array.isArray(g.kareler) ? g.kareler.slice(0, 4) : [];
+  if (kareler.length < 3 || kareler.some(k => typeof k !== "string" || !/^data:image\/jpeg;base64,/.test(k) || k.length > KARE_EN_BUYUK * 1.37)) return cevap({ hata: "Yüz taraması eksik. Yeniden tara." }, 400, izinli);
   const ay = ayAnahtari();
   if (!P.sinirsiz && !(await A.ayBak(ay, AVATAR_AY))) return cevap({ hata: "Bu ay en çok " + AVATAR_AY + " kez avatar oluşturabilirsin." }, 429, izinli);
   if (env.RL) { const { success } = await env.RL.limit({ key: "av|" + P.K.kim }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+  // Deneme ekranı: ekibin deneme hesapları (sınırsız kod) ve mağaza inceleme hesabı (test@dipbu.app) aynı taramadan A/B/C görür
+  const deneme = P.sinirsiz || await incelemeHesabi(req, env, g);
   const t0 = Date.now();
   try {
-    // Yüz kareleri yalnızca bu istekte, bellekte: en çok 512 px (girdi başına tek kare, ek maliyet yok), saklanmaz
-    const girdi = await Promise.all(kareler.map(k => jpeg(env, b64(k.slice(k.indexOf(",") + 1)), { width: 512, height: 512, fit: "scale-down" }, 92)));
-    const istem = avatarIstem(cins, boy, kilo);
-    const cik = await Promise.all([0, 1].map(() => flux(env, istem, girdi).then(v => jpeg(env, v))));
+    // Kareler yalnızca bu istekte, bellekte kullanılır, saklanmaz. Belge: girdi 512x512'den küçük → yüz 504x504, geniş 378x504.
+    const cevir = (k, kutu) => jpeg(env, b64(k.slice(k.indexOf(",") + 1)), Object.assign({ fit: "scale-down" }, kutu), 92);
+    const yuz = await Promise.all(kareler.slice(0, 3).map(k => cevir(k, { width: 504, height: 504 })));
+    const genis = kareler[3] ? await cevir(kareler[3], { width: 378, height: 504 }) : null;
+    const YUZ = [504, 504], GENIS = [378, 504], CIK = [768, 1024];
+    const B = { e: "B · yeni tarif, 9B", m: MODEL_AVATAR, ist: avatarIstem(cins, boy, kilo, false), gir: yuz, boy: [YUZ, YUZ, YUZ] };
+    const plan = deneme
+      ? [{ e: "A · eski tarif, 4B", m: MODEL, ist: avatarIstemEski(cins, boy, kilo), gir: yuz, boy: [YUZ, YUZ, YUZ] }, B]
+        .concat(genis ? [{ e: "C · B + omuz karesi, 9B", m: MODEL_AVATAR, ist: avatarIstem(cins, boy, kilo, true), gir: yuz.concat([genis]), boy: [YUZ, YUZ, YUZ, GENIS] }] : [])
+      : [B, B];
+    const tohum = Math.floor(Math.random() * 2147483647);   // denemede A/B/C aynı tohum: adil karşılaştırma
+    const cik = await Promise.all(plan.map((a, i) => flux(env, a.ist, a.gir, deneme ? tohum : undefined, a.m).then(v => jpeg(env, v))));
+    const maliyet = plan.map(a => {
+      const girMP = a.boy.reduce((t, [w, h]) => t + w * h / 1e6, 0), girKare = a.boy.reduce((t, [w, h]) => t + kare512(w, h), 0);
+      return Math.round(MALIYET[a.m](CIK[0] * CIK[1] / 1e6, girMP, kare512(CIK[0], CIK[1]), girKare) * 1e5) / 1e5;
+    });
     const l = cik.map(() => rastgele());
     await Promise.all(cik.map((v, i) => tek(env, l[i]).gorselYaz(v, true)));
     await silTumu(env, await A.adayYaz(kisi, l, cins));   // önceki seçilmemiş adaylar
     await A.aySay(ay);
-    kayit({ ok: true, cins, sn: (Date.now() - t0) / 1000 });
-    return cevap({ adaylar: l.map(adres) }, 200, izinli);
+    // Kayıt: aday başına model ve hesaplanan maliyet (fiyat listesine göre; gerçek tutar Cloudflare kullanım ekranından doğrulanır)
+    kayit({ ok: true, cins, deneme, genis: !!genis, sn: (Date.now() - t0) / 1000, adaylar: plan.map((a, i) => ({ e: a.e, model: a.m.split("/").pop(), girdi: a.gir.length, usd: maliyet[i] })), toplamUsd: Math.round(maliyet.reduce((t, x) => t + x, 0) * 1e5) / 1e5 });
+    return cevap(Object.assign({ adaylar: l.map(adres) }, deneme ? { etiketler: plan.map(a => a.e) } : {}), 200, izinli);
   } catch (e) {
     const m = String((e && e.message) || e); kayit({ ok: false, hata: m.slice(0, 160), sn: (Date.now() - t0) / 1000 });
     return cevap({ hata: /3030|flagged/i.test(m) ? "Avatar oluşturulamadı. Işığı iyi bir yerde yeniden tara." : "Avatar oluşturulamadı. Biraz sonra yeniden dene." }, 503, izinli);
