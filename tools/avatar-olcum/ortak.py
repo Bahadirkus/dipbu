@@ -79,3 +79,16 @@ def tablo(L,anahtar="v"):
     al=["on","diger","yas","bas","omuz","bel","yuzpx"]; print("%-10s %3s "%("varyant","n")+" ".join("%7s"%a for a in al))
     for v,R in D.items():
         print("%-10s %3d "%(v,len(R))+" ".join("%7.3f"%np.mean([r[a] for r in R if r.get(a) is not None] or [np.nan]) for a in al))
+def beklenen(cins,boy,kilo):
+    """Bel genişliği/boy beklentisi: VKİ'den ortalama bel çevresi, elips gövde, ince tişört payı 1,5 cm"""
+    v=kilo/(boy/100)**2; c=2.6*v+23 if cins=="erkek" else 2.3*v+26; return (c/3.1416*1.12+1.5)/boy
+def goster(ad,im,q=72):
+    """İnceleme için şifreli görsel log'a (yalnızca bu oturumdaki anahtarla açılır)"""
+    open("/tmp/g.jpg","wb").write(jpg(im,q)); subprocess.run(["openssl","cms","-encrypt","-binary","-aes-256-cbc","-outform","DER","-in","/tmp/g.jpg","-out","/tmp/g.cms",K+"/acik.pem"],check=True)
+    b=base64.b64encode(open("/tmp/g.cms","rb").read()).decode()
+    for i in range(0,len(b),4000): print("@@"+ad+"@"+b[i:i+4000])
+def serit(L,h=300): return np.hstack([cv2.resize(x,(int(x.shape[1]*h/x.shape[0]),h),interpolation=cv2.INTER_AREA) for x in L])
+def bas(im,h=200):
+    f=bul(im); 
+    if f is None: return np.zeros((h,h,3),np.uint8)
+    b=f[1]; k=(b[3]-b[1])*1.7; c=(b[:2]+b[2:])/2; y=int(max(0,c[1]-k*.55)); x=int(max(0,c[0]-k/2)); return cv2.resize(im[y:y+int(k),x:x+int(k)],(h,h),interpolation=cv2.INTER_CUBIC)

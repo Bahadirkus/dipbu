@@ -1,6 +1,6 @@
 name: Avatar ölçümü
 # Avatar ve Kendinde gör'ün benzerlik ve vücut oranı ölçümü (tools/avatar-olcum). Yalnızca kamu malı test fotoğrafları; gerçek kullanıcı yüzü yok.
-# Görseller depoya ve log'a yazılmaz: şifreli, 1 günlük pakette yalnızca inceleme için durur. Site ve API yayınını etkilemez.
+# Görseller depoya yazılmaz: yalnızca şifreli önizleme basılır. Site ve API yayınını etkilemez.
 on:
   push:
     branches: ["claude/project-thread-xd4icm"]
@@ -26,9 +26,3 @@ jobs:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: cd tools/avatar-olcum && python3 $(cat calistir.txt)
-      - name: Şifrele
-        if: always()
-        run: cd /tmp && tar czf o.tgz olcum && openssl cms -encrypt -binary -aes-256-cbc -outform DER -in o.tgz -out o.cms $GITHUB_WORKSPACE/tools/avatar-olcum/acik.pem
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: olcum, path: /tmp/o.cms, retention-days: 1 }
