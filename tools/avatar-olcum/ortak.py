@@ -77,9 +77,9 @@ class Kisi:
 def tablo(L,anahtar="v"):
     from collections import defaultdict; D=defaultdict(list)
     for r in L: D[r[anahtar]].append(r)
-    al=["on","diger","yas","bas","omuz","bel","yuzpx"]; print("%-10s %3s "%("varyant","n")+" ".join("%7s"%a for a in al))
+    al=["on","diger","yas","bas","omuz","bel","yuzpx"]; print("(bel: ortanca) %-10s %3s "%("varyant","n")+" ".join("%7s"%a for a in al))
     for v,R in D.items():
-        print("%-10s %3d "%(v,len(R))+" ".join("%7.3f"%np.mean([r[a] for r in R if r.get(a) is not None] or [np.nan]) for a in al))
+        print("%-10s %3d "%(v,len(R))+" ".join("%7.3f"%(np.median if a=="bel" else np.mean)([r[a] for r in R if r.get(a) is not None] or [np.nan]) for a in al))
 def beklenen(cins,boy,kilo):
     """Bel genişliği/boy beklentisi: VKİ'den ortalama bel çevresi, elips gövde, ince tişört payı 1,5 cm"""
     v=kilo/(boy/100)**2; c=2.6*v+23 if cins=="erkek" else 2.3*v+26; return (c/3.1416*1.12+1.5)/boy
@@ -93,3 +93,8 @@ def bas(im,h=200):
     f=bul(im); 
     if f is None: return np.zeros((h,h,3),np.uint8)
     b=f[1]; k=(b[3]-b[1])*1.7; c=(b[:2]+b[2:])/2; y=int(max(0,c[1]-k*.55)); x=int(max(0,c[0]-k/2)); return cv2.resize(im[y:y+int(k),x:x+int(k)],(h,h),interpolation=cv2.INTER_CUBIC)
+def yuzsayi(im):
+    """Net yüz sayısı ve en büyük yüzün ortadan sapması: bölünmüş (iki görünümlü) çıktıyı yakalar"""
+    f=bul(im); 
+    if f is None: return 0,1
+    b=f[1]; return (b[3]-b[1])/im.shape[0],abs((b[0]+b[2])/2/im.shape[1]-.5)
