@@ -2339,7 +2339,7 @@
           if (x && x.can_guest_purchase === false) return out(false, "noguest");
           let r = null;
           for (let i = 0; i < tels.length; i++) { r = await post("/orders/checkout/?page=IndexPage", { user_email: a.eposta, phone_number: tels[i], phone: tels[i] }); note("guest" + i, r); if (!bad(r)) break; }
-          if (bad(r)) return out(false, "guest");
+          if (bad(r)) return out(false, /(telefon numarası|e-?posta adresi) sistemimizde kayıtlı/i.test(JSON.stringify((r.j && (r.j.errors || r.j)) || "")) ? "uye" : "guest");
           c = pages(r).length && pages(r).indexOf("IndexPage") < 0 ? r : await J(P + "/orders/checkout/"); note("afterguest", c);
           if (pages(c).indexOf("IndexPage") >= 0) return out(false, "guest");
           continue;
@@ -2442,7 +2442,7 @@
   // Mağazanın her sayfasında çalışır: çerez penceresinde "tümünü reddet / yalnızca zorunlu" seçeneğine basar (kabul etmez)
   const INJ_PREP = function () {
     if (window.__dipbuPrep) return; window.__dipbuPrep = 1;
-    var RX = /^(tüm çerezleri reddet|tümünü reddet|hepsini reddet|sadece zorunlu( çerezler(i kabul et)?)?|yalnızca zorunlu( çerezler)?|zorunlu çerezler(le devam et)?|reject all( cookies)?)$/;
+    var RX = /^(tüm çerezleri reddet|tümünü reddet|hepsini reddet|sadece zorunlu( çerezler(i kabul et)?)?|yalnızca (zorunlu|gerekli)( çerezler)?|zorunlu çerezler(le devam et)?|reject all( cookies)?)$/;
     var n = 0, tm = setInterval(function () {
       if (++n > 40) return clearInterval(tm);
       var roots = [document], hit = null;
@@ -2523,10 +2523,10 @@
       o = { url: base + "/", checkout: base + "/orders/checkout/", cover: 150,
         // Servis hiç ürün ekleyemezse sürücüye düşülür: aynı ekranda ürünler tek tek açılıp eklenir.
         // Mağaza "bu beden tükendi" dediyse düşülmez: sürücü sayfada başka bir bedeni ekleyebilir (GAP'te 30X32 yerine 28X30 eklendi)
-        cart: "sessionStorage.removeItem('dipbuCo'); var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok || x.err === 'Stokta kalmamış'; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
+        cart: "sessionStorage.removeItem('dipbuCo'); sessionStorage.removeItem('dipbuUye'); var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok || x.err === 'Stokta kalmamış'; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
         // Ödeme adımları önce mağazanın servisiyle; olmazsa sürücü ödeme sayfasındaki formu doldurur. Adres yoksa kullanıcı kendisi yazar.
         checkoutScript: "if (sessionStorage.getItem('dipbuUseDrv')) return JSON.stringify({ done: false, stop: 'drv' });" + (cfg.addr
-          ? " var __c = await (" + INJ_CHECKOUT.toString() + ")(" + JSON.stringify(cfg.addr) + "); try { sessionStorage.setItem('dipbuCo', JSON.parse(__c).done ? '1' : '0'); } catch (e) {} return __c;"
+          ? " var __c = await (" + INJ_CHECKOUT.toString() + ")(" + JSON.stringify(cfg.addr) + "); try { var __d = JSON.parse(__c); sessionStorage.setItem('dipbuCo', __d.done ? '1' : '0'); if (__d.stop === 'uye') sessionStorage.setItem('dipbuUye', '1'); } catch (e) {} return __c;"
           : " return JSON.stringify({ done: false, stop: 'self' });"),
         fill: "if (sessionStorage.getItem('dipbuUseDrv')) {" + drv + "} else " + (cfg.addr
           ? "{" + src + ";window.DIPBU_DRV(" + JSON.stringify(Object.assign({}, cfg, { run: cfg.run + "p", basla: "pay" })) + ");}0"

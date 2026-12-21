@@ -111,6 +111,15 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         };
         const h1 = await havlu("50 x 70 cm"), h2 = await havlu("70 x 140 cm");
         bak("sepet: ölçüsü ürünün kendi özelliği olan havlu eklenir, başka ölçü eklenmez", h1.items[0].ok && !h1.fallback && !!h2.fallback, JSON.stringify([h1, h2]));
+        // Mağaza telefonu kayıtlı üyeye ait sayarsa (servis yanıtı) sürücüye "uye" işareti bırakılır; başka hatada bırakılmaz
+        const misafir = async hata => {
+          const ss = {}, yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) });
+          const f = async (u, o) => o && o.method === "POST" ? yanit({ errors: { non_field_errors: [hata] } }, 400) : yanit({ context_list: [{ page_name: "IndexPage", page_context: {} }] });
+          const AF = Object.getPrototypeOf(async function () {}).constructor;
+          await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null });
+          return ss.dipbuUye || "";
+        };
+        bak("sepet: 'telefon kayıtlı' yanıtı tanınır, başka hata karışmaz", (await misafir("Bu telefon numarası sistemimizde kayıtlıdır")) === "1" && (await misafir("Geçersiz istek")) === "");
         const tuk = await calistir(false), yok = await calistir(null);
         bak("sepet: mağaza 'tükendi' derse sürücü denenmez, ürün eklendi sayılmaz", !tuk.drv && !tuk.j.items[0].ok && tuk.j.items[0].err === "Stokta kalmamış", JSON.stringify(tuk));
         bak("sepet: servis ürünü okuyamazsa sürücüye düşülür", yok.drv, JSON.stringify(yok)); k.t.w.close();

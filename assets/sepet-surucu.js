@@ -884,7 +884,8 @@ window.DIPBU_DRV = function (CFG) {
         dur("manual", "Mağaza bir onay kodu gönderdi. Gelen kodu girip devam et; ürünlerin sepette."); return;
       }
       // Mağaza telefonu ya da e-postayı kayıtlı üyeye ait sayıp misafir siparişi reddettiyse beklenmez: nedeni söylenip bırakılır
-      if (/ayni (telefon numarasina|e ?posta adresine) sahip (aktif )?kullanici|(telefon numarasi|e ?posta adresi) sistemimizde kayitli/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000))) {
+      var uye = ""; try { uye = sessionStorage.getItem("dipbuUye") || ""; } catch (e) {}      // mağazanın servisi söylediyse (Madame Coco)
+      if (uye === "1" || /ayni (telefon numarasina|e ?posta adresine) sahip (aktif )?kullanici|(telefon numarasi|e ?posta adresi) sistemimizde kayitli/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000))) {
         dur("manual", "Mağaza telefonunu ya da e-postanı kayıtlı bir üyeye ait görüyor, misafir devam ettirmiyor. Ürünlerin sepette; mağazaya giriş yapıp devam et."); return;
       }
       // Mağazanın güvenlik doğrulaması (Cloudflare, reCAPTCHA vb.) devreye girdiyse sürücü onu aşmaya çalışmaz: kullanıcıya bırakır
