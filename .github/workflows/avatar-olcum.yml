@@ -1,0 +1,34 @@
+name: Avatar ölçümü
+# Avatar ve Kendinde gör'ün benzerlik ve vücut oranı ölçümü (tools/avatar-olcum). Yalnızca kamu malı test fotoğrafları; gerçek kullanıcı yüzü yok.
+# Görseller depoya ve log'a yazılmaz: şifreli, 1 günlük pakette yalnızca inceleme için durur. Site ve API yayınını etkilemez.
+on:
+  push:
+    branches: ["claude/project-thread-xd4icm"]
+    paths: ["tools/avatar-olcum/calistir.txt"]
+permissions:
+  contents: read
+concurrency: { group: avatar-olcum, cancel-in-progress: false }
+jobs:
+  olc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          pip install -q opencv-python-headless onnxruntime numpy requests
+          mkdir -p /tmp/model && cd /tmp/model
+          curl -sSL --fail -o b.zip https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip && unzip -qo b.zip
+          curl -sSL --fail -O https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_human_seg.onnx
+      - name: Ölç
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: cd tools/avatar-olcum && python3 $(cat calistir.txt)
+      - name: Şifrele
+        if: always()
+        run: cd /tmp && tar czf o.tgz olcum && openssl cms -encrypt -binary -aes-256-cbc -outform DER -in o.tgz -out o.cms $GITHUB_WORKSPACE/tools/avatar-olcum/acik.pem
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: olcum, path: /tmp/o.cms, retention-days: 1 }
