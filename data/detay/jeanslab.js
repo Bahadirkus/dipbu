@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-21T10:01", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-21T22:24", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/yesil-erkek-pantolon-p-363693": {"im":["D25219.D388.H527-1-251017074932387.jpg","D25219.D388.H527-2-251017074932498.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-dik-yaka-erkek-t-shirt-p-380960": {"im":["50559770.001-1-260414154107546.jpg","50559770.001-2-260414154107652.jpg"]},
   "https://www.jeanslab.com/gomlek-p-323671": {"im":["76GALY10.N0132.003-1-260128010037082.jpg","76GALY10.N0132.003-2-260128010037233.jpg"]},
@@ -674,7 +674,6 @@
   "https://www.jeanslab.com/siyah-erkek-kartlik-p-339769": {"im":["X09018.P0685.T8013-1-240927144226932.jpg","X09018.P0685.T8013-2-240927144227009.jpg"]},
   "https://www.jeanslab.com/triko-p-344542": {"im":["A14813.0AKBQ.900-1-250417093131524.jpg","A14813.0AKBQ.900-2-250417093131599.jpg"]},
   "https://www.jeanslab.com/holi-d-backpack-erkek-sirt-cantasi-p-348285": {"im":["X10263.P5925.T8013-1-250417093247564.jpg","X10263.P5925.T8013-2-250417093247627.jpg"]},
-  "https://www.jeanslab.com/cuzdan-p-348288": {"im":["X10299.P0685.T8013-1-250417130805076.jpg","X10299.P0685.T8013-2-250417130805170.jpg"]},
   "https://www.jeanslab.com/the-nano-tote-charm-p-358922": {"im":["2F3SCP005S07.230-1-251017073741356.jpg","2F3SCP005S07.230-2-251017073741453.jpg"]},
   "https://www.jeanslab.com/gomlek-p-359083": {"im":["LV040BM733.KQB-1-250701091312692.jpg","LV040BM733.KQB-2-250701091312788.jpg"]},
   "https://www.jeanslab.com/jean-mont-p-359266": {"im":["A18458.0PLBH.02-1-250910154549948.jpg","A18458.0PLBH.02-2-250910154550080.jpg"]},
@@ -868,5 +867,6 @@
   "https://www.jeanslab.com/gumus-siyah-kadin-multi-iii-charms-el-cantasi-p-389331": {"im":["X10804.P9136.HB520-1-261102144623714.jpg","X10804.P9136.HB520-2-261102144623847.jpg"]},
   "https://www.jeanslab.com/gumus-kadin-charm-brave-charms-el-cantasi-p-389335": {"im":["X10875.P9132.HA060-1-261102144630655.jpg","X10875.P9132.HA060-2-261102144630742.jpg"]},
   "https://www.jeanslab.com/gumus-kadin-charm-party-charms-el-cantasi-p-389336": {"im":["X10876.P9132.HA060-1-261102144630844.jpg","X10876.P9132.HA060-2-261102144630924.jpg"]},
-  "https://www.jeanslab.com/siyah-kadin-charm-lock-ii-charms-p-389337": {"im":["X10880.P9191.H1669-1-261102144632144.jpg","X10880.P9191.H1669-2-261102144632247.jpg"]}
+  "https://www.jeanslab.com/siyah-kadin-charm-lock-ii-charms-p-389337": {"im":["X10880.P9191.H1669-1-261102144632144.jpg","X10880.P9191.H1669-2-261102144632247.jpg"]},
+  "https://www.jeanslab.com/siyah-erkek-capraz-canta-p-390223": {"im":["50563525.007-1-260730142208687.jpg","50563525.007-2-260730142208757.jpg"]}
 } };

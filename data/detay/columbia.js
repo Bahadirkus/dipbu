@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (columbia): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-21T10:01", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-21T22:24", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
   "https://www.columbia.com.tr/kul-gri-castback-pfg-kadin-ayakkabi-p-40554": {"im":["BL5879_021-0-260720105906783.jpg","BL5879_021-1-260720105911003.jpg","BL5879_021-2-260720105914400.jpg","BL5879_021-3-260720105915274.jpg"]},
   "https://www.columbia.com.tr/beyaz-castback-tc-pfg-kadin-ayakkabi-p-40788": {"im":["BL6283_100-0-260720105552727.jpg","BL6283_100-1-260720105553774.jpg","BL6283_100-2-260720105555121.jpg","BL6283_100-3-260720105558067.jpg"]},
   "https://www.columbia.com.tr/kahverengi-summit-valley-ii-kadin-pantolon-p-46425": {"im":["AK5651_262-0-260521163033167.jpg","AK5651_262-1-260521163033501.jpg","AK5651_262-2-260521163033790.jpg","AK5651_262-3-260521163034010.jpg"]},
