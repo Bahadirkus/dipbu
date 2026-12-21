@@ -17,7 +17,7 @@
      POST /hak/olay   { ad, deger? }       → istemci olayı (aktif, magaza_git, odeme_ekrani, davet_tik)
      POST /hak/davet  { kod }              → kupon / davet kodu (giriş gerekir; yalnızca yeni hesapta, 7 gün içinde; hesabı koda bağlar, ek hak yok)
                                              ya da mağaza inceleme kodu (girişsiz de olur: bu cihaza ya da hesaba 30 gün Dipbu Plus;
-                                             kodun yalnızca özeti wrangler.toml'da: INCELEME_OZETI; en çok 200 cihaz/hesap)
+                                             kodun yalnızca özeti gizli değişkende: INCELEME_KOD_OZETI; en çok 200 cihaz/hesap)
      POST /hak/satin  { platform, urun, islem? , belirtec? }   → mağazadan doğrulanır, hak verilir. Girişsiz de olur: hak o cihaza
                                                                  yazılır, giriş yapınca hesaba geçer (App Store kuralı: satın alma
                                                                  için hesap zorunlu tutulmaz)
@@ -27,6 +27,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
+import { ozelKod, COK_SIK } from "./ozet.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
@@ -35,7 +36,7 @@ export const JETON_PAKET = [{ urun: "jeton_20", fiyat: "49 TL", adet: 20 }, { ur
    1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesaba
       bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
    2) hediye kodu (kod.tur = "hediye"): yönetimden üretilir, tek kullanımlık (yalnızca bir kişi), içindeki kadar jeton verir.
-   3) deneme kodu: yalnızca özeti wrangler.toml'da (TEST_OZETI); giren hesap/cihaz sınırsız jeton alır (en çok TEST_EN_COK hesap).
+   3) deneme kodu: yalnızca özeti gizli değişkende (TEST_KOD_OZETI); giren hesap/cihaz sınırsız jeton alır (en çok TEST_EN_COK hesap).
       Sunucunun günlük toplam manken sınırı (MANKEN_GUNLUK) yine geçerlidir. */
 export const DAVET_HEDIYE = 20, TEST_EN_COK = 10, SINIRSIZ = 9999;
 export const INCELEME_GUN = 30, INCELEME_EN_COK = 200;   // App Store / Google Play inceleme ekibi için Plus açan kod
@@ -532,11 +533,13 @@ export async function hakIstek(req, env, url, cevap, izinli) {
     }
     if (yol === "/hak/davet" && req.method === "POST") {
       const ik = String(g.kod || "").trim().toUpperCase();
-      if (env.TEST_OZETI && /^[A-Z0-9_-]{2,24}$/.test(ik) && (await sha256(ik)) === env.TEST_OZETI) {
+      // Mağaza inceleme kodu ve deneme kodu: tuzlu özetleri gizli değişkende (api/ozet.js); tanımlı değilse bu kodlar çalışmaz
+      const ozel = await ozelKod(req, env, ik); if (ozel === "sinir") return cevap({ hata: COK_SIK }, 429, izinli);
+      if (ozel === "test") {
         if (!K.uye && !K.cihaz) return cevap({ hata: "Kod bu cihazda kullanılamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
         const r = await D.sinirsizAc(K.kim); return cevap(r.ok ? { ok: true, sinirsiz: true, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli);
       }
-      if (env.INCELEME_OZETI && /^[A-Z0-9_-]{2,24}$/.test(ik) && (await sha256(ik)) === env.INCELEME_OZETI) {
+      if (ozel === "inceleme") {
         if (!K.uye && !K.cihaz) return cevap({ hata: "Kod bu cihazda kullanılamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
         const r = await D.inceleme(K.kim); return cevap(r.ok ? { ok: true, plus: true, gun: r.gun, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli);
       }

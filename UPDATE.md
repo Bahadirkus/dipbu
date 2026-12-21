@@ -73,11 +73,15 @@ Sitede her sayfanın kendi adresi ve kendi HTML dosyası vardır (dipbu.app/kupo
 - Üretilen dosyalar elle düzenlenmez; hepsi commit'e eklenir (`git add -A`).
 - Uygulama içinde bağlantılar `#/...` biçiminde yazılmaya devam eder; site bunları kendisi gerçek adrese çevirir. Yeni bir ekran eklenirse `tools/build-pages.js` içine de sayfası eklenmelidir.
 
-## Yönetim parolası (21 Aralık 2026, `api/yonetim.js`)
-- **Eski parola bir daha kullanılmaz**, hiçbir yerde. Eski özeti (tek SHA-256, `YONETIM_OZETI`) herkese açık deponun git geçmişinde duruyor ve oradan silinmiş sayılmaz; parola bulunmuş kabul edilir. Sunucu o değişkeni artık okumaz.
-- Parola ve özeti depoya, commit mesajına, yayın kaydına ya da sohbete yazılmaz. Özet yalnızca Cloudflare'deki Worker'ın gizli değişkenindedir: `YONETIM_PAROLA_OZETI` (tuzlu PBKDF2, 600.000 tur).
-- Değişken boşsa ya da biçimi bozuksa bütün yönetim uçları kapalıdır (403). Denetim: `/saglik` → `yonetim.acik`.
-- Değiştirmek: `tools/yonetim-parola.html` dosyasını bilgisayarda aç, yeni parolanın özetini oluştur; Cloudflare > Workers & Pages > `dipbu-api` > Settings > Variables and Secrets'ta `YONETIM_PAROLA_OZETI`'ni **Secret** türünde yaz, Deploy. Yayın gerekmez, eski parola o anda geçersiz olur.
+## Gizli özetler: yönetim parolası, mağaza inceleme kodu, deneme kodu (21 Aralık 2026, `api/ozet.js`)
+- **Eski parola ve iki eski kod bir daha kullanılmaz**, hiçbir yerde. Eski özetleri (tek SHA-256: `YONETIM_OZETI`, `INCELEME_OZETI`, `TEST_OZETI`) herkese açık deponun git geçmişinde duruyor; üçü de bulunmuş kabul edilir. Sunucu bu değişkenleri artık okumaz.
+- Parola, kod ve özetleri depoya, commit mesajına, yayın kaydına ya da sohbete yazılmaz. Özetler yalnızca Cloudflare'deki `dipbu-api` Worker'ının gizli değişkenlerindedir (tuzlu PBKDF2, 600.000 tur):
+  - `YONETIM_PAROLA_OZETI`: yönetim parolası. Yoksa bütün yönetim uçları 403.
+  - `INCELEME_KOD_OZETI`: App Store / Google Play inceleme kodu. Yoksa kod çalışmaz.
+  - `TEST_KOD_OZETI`: sınırsız jeton veren deneme kodu. Yoksa kod çalışmaz.
+- İki kod en az 16, en çok 24 karakterdir (A-Z, rakam, - ve _). Daha önce kodla açılmış haklar hesap kaydındadır; kod değişince ya da silinince bozulmaz.
+- Değiştirmek: `tools/yonetim-parola.html` dosyasını bilgisayarda aç, "Ne için"i seç, özeti oluştur; Cloudflare > Workers & Pages > `dipbu-api` > Settings > Variables and Secrets'ta sayfada yazan adla **Secret** türünde yaz, Deploy. Yayın gerekmez, eskisi o anda geçersiz olur. İnceleme kodu değişince App Store Connect ve Play Console'daki inceleme notu da güncellenir.
+- Denetim: `/saglik` → `yonetim.acik`, `kod.inceleme`, `kod.deneme`.
 
 ## Uygulamada otomatik sepet (v46, yalnızca iOS/Android uygulaması)
 
