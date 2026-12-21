@@ -63,7 +63,15 @@ function uygula(cfg, rows, durum, simdiDk) {
     sayac.bedenli++;
     const K = sayac.kat[r.p] = sayac.kat[r.p] || { toplam: 0, dolu: 0, gizli: 0 }; K.toplam++;
     if ((r.sz || []).some(v => !yerTutucu(v))) { sayac.feedBeden++; continue; }
-    if ((r.sz || []).some(tekBeden)) { sayac.tekBeden++; continue; }   // mağazanın feed'de yazdığı tek beden
+    /* Mağaza ayarı "tekBedenDogrulanmaz" (stores.json; 21 Aralık: JeansLab, mont/elbise/pantolon/ceket sayfasında yalnızca
+       "TekEbat"): o mağazanın tek beden bilgisi doğrulama sayılmaz. Ürün gizlenmez; bedeni bilinmeyen ürün gibi davranır
+       (beden yer tutucu "STD" kalır → uygulama "Bedeni mağazada seçersin" yazar, beden süzgecinde, bedenli aramada ve
+       beden seçilmiş Dipbu AI kombininde çıkmaz; Ayakkabı Dünyası ile aynı). */
+    const tekGuven = !cfg.tekBedenDogrulanmaz;
+    if ((r.sz || []).some(tekBeden)) {   // mağazanın feed'de yazdığı tek beden
+      if (tekGuven) { sayac.tekBeden++; continue; }
+      r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue;
+    }
     if (bedensizTur(r.n)) { sayac.bedensizTur++; continue; }
     sayac.aday++;
     const okunur = !!cfg.sayfa && !String(r.u).includes("#");   // "#renk-" adresi mağazanın başka rengin sayfası: okunamaz
@@ -74,7 +82,10 @@ function uygula(cfg, rows, durum, simdiDk) {
       const stok = (e[1] || []).filter(v => !yerTutucu(v)), tum = (e[2] || []).filter(v => !yerTutucu(v));
       if (stok.length) { r.sz = stok; r.sza = tum.length ? tum : stok; r.bt = e[0]; sayac.dolu++; K.dolu++; continue; }
       // Sayfada stokta yalnızca tek seçenek ve o da yer tutucu (Tek Beden, STD, ONE SIZE): mağaza tek beden doğruluyor
-      if ((e[1] || []).length && !tum.length) { r.sz = r.sza = ["Tek Beden"]; r.bt = e[0]; sayac.sayfaTek++; K.dolu++; continue; }
+      if ((e[1] || []).length && !tum.length) {
+        if (tekGuven) { r.sz = r.sza = ["Tek Beden"]; r.bt = e[0]; sayac.sayfaTek++; K.dolu++; continue; }
+        r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue;   // gizlenmez, bedeni bilinmeyen
+      }
       neden = "sayfada-stok-yok";
     } else neden = !cfg.sayfa ? (cfg.sayfaYok ? "sayfa-okunamiyor" : "feed-yer-tutucu") : !okunur ? "renk-adresi" : e ? "okuma-eski" : "henuz-okunmadi";
     r.gizli = neden; sayac.gizli++; K.gizli++; sayac.neden[neden] = (sayac.neden[neden] || 0) + 1;

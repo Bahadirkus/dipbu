@@ -73,6 +73,19 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
   const rows2 = [r("https://n.com/x", "Kadın Bot", "bot", ["STD"])];
   t("uygula: sayfa okuması olmayan mağazada (sayfaYok) neden yazılır, aday yok", B.uygula({ store: "n", sayfaYok: "robots" }, rows2, D, simdi).aday.length === 0 && rows2[0].gizli === "sayfa-okunamiyor"); }
 
+// Mağaza ayarı tekBedenDogrulanmaz (21 Aralık: JeansLab'in "TekEbat" giysileri doğrulanamıyor)
+{ const simdi = 30000000, r = (u, sz) => ({ u, n: "Kadın Mont", p: "mont", sz, sza: sz, now: 1, old: 1 });
+  const D = { u: { "https://j.com/a-p-1": [simdi - 30, ["TekEbat"], ["TekEbat"]] } };
+  const a = [r("https://j.com/a-p-1", ["STD"]), r("https://j.com/b-p-2", ["ONESIZE"])], b = [r("https://j.com/a-p-1", ["STD"]), r("https://j.com/b-p-2", ["ONESIZE"])];
+  const za = B.uygula({ store: "jeanslab", sayfa: "next", tekBedenDogrulanmaz: true }, a, D, simdi).sayac, zb = B.uygula({ store: "x", sayfa: "next" }, b, D, simdi).sayac;
+  t("tekBedenDogrulanmaz: sayfadaki 'TekEbat' ve feed'deki ONESIZE 'Tek beden' sayılmaz, ürün gizlenmez, bedeni yer tutucu (STD: bedeni mağazada seçersin)",
+    a.every(x => !x.gizli && JSON.stringify(x.sz) === '["STD"]' && !x.bt) && za.tekDogrulanmaz === 2 && za.gizli === 0 && za.sayfaTek === 0);
+  t("ayar olmayan mağazada aynı ürünler 'Tek Beden' (Koton, GAP)", !b[0].gizli && JSON.stringify(b[0].sz) === '["Tek Beden"]' && !b[1].gizli && JSON.stringify(b[1].sz) === '["ONESIZE"]' && zb.sayfaTek === 1 && zb.tekBeden === 1);
+  const S = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8")), M = s => S.find(c => c.store === s) || {};
+  t("stores.json: tekBedenDogrulanmaz yalnızca JeansLab'de (Koton, GAP 'Tek beden' kalır)", M("jeanslab").tekBedenDogrulanmaz === true && !M("koton").tekBedenDogrulanmaz && !M("gap").tekBedenDogrulanmaz && S.filter(c => c.tekBedenDogrulanmaz).length === 1);
+  const G = require("./beden-ayar.json").gizle;
+  t("beden-ayar.json: gizleme yalnızca Hotiç, JeansLab, Columbia (Ayakkabı Dünyası, Fitmoda gizlenmez)", Array.isArray(G) && G.sort().join(",") === "columbia,hotic,jeanslab"); }
+
 // Gizleme anahtarı mağaza bazında (21 Aralık: yalnızca Hotiç, Jeanslab, Columbia)
 { const e = process.env.BEDEN_GIZLE;
   process.env.BEDEN_GIZLE = "hotic,jeanslab,columbia"; const a = B.gizle("hotic") && B.gizle("columbia") && !B.gizle("ayakkabidunyasi") && !B.gizle("fitmoda");
@@ -128,12 +141,16 @@ async function okuyucuTesti() {
     if (q.url === "/iyi-p-1") return r.end(sayfaH("38", 2));
     if (q.url === "/bozuk-p-2") { r.statusCode = 502; return r.end("x"); }
     if (q.url === "/bos-p-3") return r.end("<html>ürün yok</html>");
+    if (q.url === "/dun-p-5") return r.end(sayfaH("41", 1));
     r.statusCode = 404; r.end(); });
   await new Promise(ok => srv.listen(0, "127.0.0.1", ok));
   const O = "http://127.0.0.1:" + srv.address().port, TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-oku-"));
   fs.cpSync(__dirname, path.join(TMP, "feed"), { recursive: true });
   fs.writeFileSync(path.join(TMP, "feed", "stores.json"), JSON.stringify([{ store: "yerel", slug: "yerel", offer: 1, sayfa: "next" }]));
-  fs.writeFileSync(path.join(TMP, "aday.json"), JSON.stringify({ s: { yerel: [[O + "/iyi-p-1", 1, ""], [O + "/bozuk-p-2", 0, ""], [O + "/bos-p-3", 0, ""], [O + "/yasak-p-4", 0, ""]] } }));
+  fs.writeFileSync(path.join(TMP, "aday.json"), JSON.stringify({ s: { yerel: [[O + "/iyi-p-1", 1, ""], [O + "/bozuk-p-2", 0, ""], [O + "/bos-p-3", 0, ""], [O + "/yasak-p-4", 0, ""], [O + "/dun-p-5", 0, ""]] } }));
+  // "Günde bir" İstanbul takvim günü: dün 23:59'da okunan ürün (20 saatten yeni olsa da) bugün yeniden okunur
+  const gunBasi = Math.floor((Date.now() + 3 * 3600e3) / 86400000) * 1440 - 180;   // bugünün İstanbul 00:00'ı (dakika)
+  fs.writeFileSync(path.join(TMP, "durum.json"), JSON.stringify({ v: 1, u: { [O + "/dun-p-5"]: [gunBasi - 1, ["40"], ["40"]] }, d: { [O + "/dun-p-5"]: gunBasi - 1 } }));
   const calis = () => new Promise(ok => execFile("node", [path.join(TMP, "feed", "beden-oku.js"), path.join(TMP, "aday.json"), path.join(TMP, "durum.json")], { env: Object.assign({}, process.env, { ARA_MS: "1000" }) }, (e, o) => ok(String(o || "") + (e ? String(e) : ""))));
   const c1 = await calis(), n1 = istek.length, D = JSON.parse(fs.readFileSync(path.join(TMP, "durum.json"), "utf8"));
   const c2 = await calis(), n2 = istek.length - n1;
@@ -141,7 +158,8 @@ async function okuyucuTesti() {
   t("okuyucu: dürüst User-Agent, robots.txt yasağına uyuldu (/yasak istenmedi)", istek.every(x => x.endsWith("DipbuBot/1.0 (+https://dipbu.app)")) && !istek.some(x => x.startsWith("/yasak")));
   t("okuyucu: okunan ürünün stoktaki bedeni yazıldı; 502 ve ürün verisiz sayfa yazılmadı", D.u[O + "/iyi-p-1"] && JSON.stringify(D.u[O + "/iyi-p-1"][1]) === '["38"]' && !D.u[O + "/bozuk-p-2"] && !D.u[O + "/bos-p-3"]);
   t("okuyucu: hata kodları raporda (502)", /hata kodları \{"502":1\}/.test(c1), c1.split("\n").find(l => l.startsWith("yerel")));
-  t("okuyucu: aynı gün ikinci çalışma hiçbir ürünü yeniden istemez, okunamayanları da (yalnızca robots.txt)", n1 === 4 && n2 === 1, n1 + " / " + n2);
+  t("okuyucu: aynı gün ikinci çalışma hiçbir ürünü yeniden istemez, okunamayanları da (yalnızca robots.txt)", n1 === 5 && n2 === 1, n1 + " / " + n2);
+  t("okuyucu: dün (İstanbul) okunan ürün bugün yeniden okunur, 20 saat geçmemiş olsa da", istek.filter(x => x.startsWith("/dun-p-5")).length === 1 && D.u[O + "/dun-p-5"] && D.u[O + "/dun-p-5"][1][0] === "41");
 }
 okuyucuTesti().catch(e => t("okuyucu testi çöktü: " + (e.message || e), false)).then(() => {
   let kalan = 0; T.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });

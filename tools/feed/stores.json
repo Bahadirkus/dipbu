@@ -12,7 +12,7 @@
       "184": "18/24 Ay", "243": "24/36 Ay", "346": "34/36", "384": "38/40", "402": "40/42", "638": "36-38", "SM": "S/M", "ML": "M/L", "LXL": "L/XL", "XSS": "XS/S" } },
   { "store": "ayakkabidunyasi", "slug": "ayakkabi-dunyasi", "offer": 61684, "sayfaYok": "GitHub sunucularından bağlantı kabul etmiyor (robots.txt ve ana sayfa: TCP bağlantı zaman aşımı, 20 Aralık 2026); feed'de beden yok" },
   { "store": "dagi",            "slug": "dagi",             "offer": 61267, "kod": "^(\\d{2}[A-Z]{2}\\d{5}[A-Z]{2})_" },
-  { "store": "jeanslab",        "slug": "jeanslab",         "offer": 62074, "sayfa": "next" },
+  { "store": "jeanslab",        "slug": "jeanslab",         "offer": 62074, "sayfa": "next", "tekBedenDogrulanmaz": true },
   { "store": "gap",             "slug": "gap",              "offer": 55899 },
   { "store": "ms",              "slug": "ms",               "offer": 56329, "haricAdres": "^/ev-(?![a-z0-9-]*valiz)" },
   { "store": "saatsaat",        "slug": "saatsaat",         "offer": 4363 },
