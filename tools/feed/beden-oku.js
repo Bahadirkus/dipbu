@@ -8,7 +8,9 @@
      - Dürüst User-Agent: DipbuBot/1.0 (+https://dipbu.app). robots.txt her çalışmada okunur; izin vermeyen adres istenmez.
        robots.txt okunamazsa (ağ hatası, 5xx, 401/403 erişim engeli) o mağazaya hiç istek atılmaz.
      - Mağaza başına istekler arası en az 1 sn (robots.txt Crawl-delay daha uzunsa o). Mağazalar aynı anda okunur.
-     - Her ürün günde en çok bir kez: son 20 saatte okunmuş ürün atlanır. Sıra: indirimli ürünler önce, sonra en eski okunan.
+     - Her ürün günde en çok bir kez: son 20 saatte İSTENMİŞ ürün atlanır (okunamamış olsa da; durum.d[adres] = son
+       istek anı). 21 Aralık'ta zamanlanmış çalışma geç başlayıp elle başlatılanın ardından geldi ve ilkinde okunamayan
+       377 ürünü aynı gün yeniden istedi; bu kayıt onu önler. Sıra: indirimli ürünler önce, sonra en eski okunan.
        (Favoriler cihazda ve üyenin kendi kaydında durur; sunucuda toplu favori listesi yok, bu yüzden sıraya girmez.
         Bütçe yettiği sürece her ürün her gün okunduğu için sıra yalnızca bütçe biterse önem taşır.)
      - Stokta olmayan beden yazılmaz. Sonuç: durum.u[adres] = [okunduğu an (dakika), [stoktaki bedenler], [bütün bedenler]].
@@ -38,8 +40,8 @@ async function getir(u, json) {
 const yolu = u => { try { const x = new URL(u); return x.pathname.replace(/\/+$/, ""); } catch (e) { return u; } };
 
 async function magaza(cfg, liste, D, t0, gunluk) {
-  const s = cfg.store, U = D.u, sim = dk();
-  const st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, robotsYasak: 0, bugunOkunmus: 0, kalan: 0, sure: 0, durdu: "" };
+  const s = cfg.store, U = D.u, Q = D.d = D.d || {}, sim = dk();
+  const st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, kod: {}, robotsYasak: 0, bugunOkunmus: 0, kalan: 0, sure: 0, durdu: "" };
   const origin = new URL(liste[0][0]).origin;
   // robots.txt: ağ hatası ya da 5xx geçici olabilir (20 Aralık ölçümünde Jeanslab bir kez yanıt vermedi): 3 deneme, 20 sn arayla
   let rb = await getir(origin + "/robots.txt"); st.istek++;
@@ -49,7 +51,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const ara = Math.max(ARA_MS, Math.round(kural.gecikme() * 1000));
   await sleep(ara);
   // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
-  const sira = liste.filter(([u]) => { const e = U[u]; if (e && sim - e[0] < GUNDE_BIR_DK) { st.bugunOkunmus++; return false; } return true; })
+  const sira = liste.filter(([u]) => { const e = U[u]; if ((e && sim - e[0] < GUNDE_BIR_DK) || (Q[u] && sim - Q[u] < GUNDE_BIR_DK)) { st.bugunOkunmus++; return false; } return true; })
     .sort((a, b) => (b[1] - a[1]) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
   let ardisik = 0, yogun = 0;
   const ts = Date.now();
@@ -59,6 +61,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
     const yol = new URL(u).pathname + (cfg.sayfa === "akinon" ? "?format=json" : "");
     if (!kural.izin(UA, yol)) { st.robotsYasak++; continue; }
     const istek = cfg.sayfa === "akinon" ? u + (u.includes("?") ? "&" : "?") + "format=json" : u;
+    Q[u] = dk();
     const r = await getir(istek, cfg.sayfa === "akinon"); st.istek++;
     let ok = false;
     if (r.st === 404 || r.st === 410) { U[u] = [dk(), [], []]; st.kalkmis++; ok = true; }
@@ -72,7 +75,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
         U[u] = [dk(), stok, o.sz]; st.okunan++; ok = true;
         if (stok.length) st.dolu++; else st.stokYok++;
       }
-    } else { st.hata++; if (r.st === 429 || r.st === 503) { yogun++; if (yogun >= 5) { st.durdu = "mağaza yoğunluk bildirdi (429/503)"; st.kalan = sira.length - i - 1; break; } await sleep(30000); } }
+    } else { st.hata++; const k = String(r.st || r.err); st.kod[k] = (st.kod[k] || 0) + 1; if (r.st === 429 || r.st === 503) { yogun++; if (yogun >= 5) { st.durdu = "mağaza yoğunluk bildirdi (429/503)"; st.kalan = sira.length - i - 1; break; } await sleep(30000); } }
     ardisik = ok ? 0 : ardisik + 1;
     if (ardisik >= 15) { st.durdu = "art arda 15 başarısız istek (son: " + (r.st || r.err) + ")"; st.kalan = sira.length - i - 1; break; }
     await sleep(ara);
@@ -93,11 +96,12 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   // Artık aday olmayan ürünlerin 3 günden eski kayıtları silinir (dosya büyümesin)
   const hepsi = new Set([].concat(...Object.values(A.s || {}).map(l => l.map(x => x[0])))), sim = dk();
   for (const u of Object.keys(D.u)) if (!hepsi.has(u) && sim - D.u[u][0] > 3 * 1440) delete D.u[u];
+  for (const u of Object.keys(D.d || {})) if (sim - D.d[u] > 2 * 1440) delete D.d[u];
   for (const s of Object.keys(D.gunluk)) for (const g of Object.keys(D.gunluk[s]).sort().slice(0, -14)) delete D.gunluk[s][g];
   D.at = new Date().toISOString(); D.son = Object.assign(D.son || {}, sonuc);
   fs.writeFileSync(durumF, JSON.stringify(D));
   console.log("mağaza | aday | bugün zaten okunmuş | istek | okunan | stokta bedeni olan | stokta bedeni yok | kalkmış (404) | yönlenen (reddedildi) | okunamayan | hata | robots yasak | kalan | süre | not");
-  for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", x.durdu || "tamam"].join(" | "));
+  for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", (x.durdu || "tamam") + (Object.keys(x.kod).length ? " · hata kodları " + JSON.stringify(x.kod) : "")].join(" | "));
   console.log("kayıtlı okuma: " + Object.keys(D.u).length + " ürün · toplam süre " + Math.round((Date.now() - t0) / 60000) + " dk");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Beden okuma\n\n| mağaza | aday | istek | okunan | stokta bedeni olan | kalan | süre | not |\n|---|---|---|---|---|---|---|---|\n" +
     Object.entries(sonuc).map(([s, x]) => "| " + [s, x.aday, x.istek, x.okunan, x.dolu, x.kalan, Math.round(x.sure / 60) + " dk", x.durdu || "tamam"].join(" | ") + " |").join("\n") + "\n");
