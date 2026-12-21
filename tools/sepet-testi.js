@@ -3,6 +3,8 @@
    2) Kart ekranında: kart kutularına hiçbir şey yazılmaz, sürücü "pay" deyip durur.
    3) Kart kutusu adres formunun yanında dursa bile ona değer yazılmaz.
    4) Yalnızca sepet (sadeceSepet): ödeme düğmesine basılmaz, sepet sayfasında "cart" ile durulur.
+   5) Uygulamanın eski sürümü "kod" bilgisini göndermese de Taç ve Linens'te onay kodu gönderen "Devam" düğmesine basılmaz.
+   6) Sürücünün kendi tıklamaları dur işaretini koymaz (yalnızca kullanıcının gerçek dokunuşu koyar).
    Gerekli: npm i --no-save jsdom */
 const fs = require("fs"), path = require("path");
 let J; try { J = require("jsdom"); } catch (e) { console.log("ATLANDI: jsdom kurulu değil"); process.exit(0); }
@@ -74,6 +76,17 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     bak("yalnızca sepet: 'cart' iletildi", p.msj.includes("cart"), p.msj.join(","));
     bak("yalnızca sepet: ödemeye geç düğmesine basılmadı", basildi === 0);
     p.w.close();
+  }
+  // 5) Eski uygulama sürümü (CFG.kod yok): Taç ve Linens'te kod ekranındaki düğmeye basılmaz; başka mağazada basılır (karşılaştırma)
+  for (const [store, beklenen] of [["tac", 0], ["linens", 0], ["x", 1]]) {
+    const f = '<form><label>E-posta<input name="email" type="email"></label><label>Telefon<input name="phone" type="tel"></label><button id="dv" type="button">Devam</button></form>';
+    const p = sayfa("https://magaza.test/uyelik/misafir", f);
+    let basildi = 0; p.w.document.getElementById("dv").addEventListener("click", () => basildi++);
+    p.w.DIPBU_DRV({ run: "r5" + store, store, cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
+    await bekle(5000);
+    bak("eski sürüm, " + store + ": kod düğmesine " + (beklenen ? "basıldı" : "basılmadı"), beklenen ? basildi > 0 : basildi === 0, "basıldı: " + basildi + " · " + p.msj.join(","));
+    bak("eski sürüm, " + store + ": sürücünün tıklaması dur işareti koymadı", !p.w.sessionStorage.getItem("dipbuStop") && !p.w.__dipbuStop);
+    p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(800); p.w.close();
   }
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");
   process.exit(kalan ? 1 : 0);

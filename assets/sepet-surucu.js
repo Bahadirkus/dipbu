@@ -18,6 +18,12 @@ window.DIPBU_DRV = function (CFG) {
   // Uygulama ekranı kullanıcıya açtığında sürücüyü tamamen durdurur (dipbuStop): ondan sonra hiçbir şeye dokunulmaz
   var durdu = function () { try { return !!(window.__dipbuStop || sessionStorage.getItem("dipbuStop")); } catch (e) { return !!window.__dipbuStop; } };
   if (durdu()) return;
+  // Kullanıcı sayfaya kendisi dokunur ya da yazarsa sürücü hemen durur (uygulamanın eski sürümleri ekranı açınca sürücüyü durduramıyordu)
+  if (!window.__dipbuElle) {
+    window.__dipbuElle = 1;
+    var elle = function (e) { if (!e.isTrusted) return; window.__dipbuStop = 1; try { sessionStorage.setItem("dipbuStop", "1"); } catch (x) {} };
+    ["pointerdown", "touchstart", "mousedown", "keydown"].forEach(function (t) { document.addEventListener(t, elle, true); });
+  }
   if (window.__dipbuDrvOn === CFG.run) return; window.__dipbuDrvOn = CFG.run;
   var KEY = "dipbuDrv", LOG = (window.__dipbuLog = window.__dipbuLog || []);
   var sleep = function (ms) { return new Promise(function (r, j) { setTimeout(function () { if (durdu()) j(new Error("dipbu-dur")); else r(); }, ms); }); };
@@ -92,7 +98,7 @@ window.DIPBU_DRV = function (CFG) {
     var kodEkrani = /auth|giris|login|uyelik|membership|register|kayit/.test(here()) || [].slice.call(document.querySelectorAll("input")).some(function (x) { return gorunur(x) && kindOf(x) === "tel"; }) && ![].slice.call(document.querySelectorAll("input,textarea")).some(function (x) { return gorunur(x) && kindOf(x) === "adres"; });
     if (n.c && kodEkrani) { note("tekrar basilmadi (kod ekrani): " + (ad || txt(el).slice(0, 30))); return false; }
     // Misafir alışverişte SMS/e-posta kodu gönderdiği bilinen mağaza: kimlik formundaki "Devam"a kullanıcı basar
-    if (CFG.kod && kodEkrani && ad !== "misafir") { S.kodDur = "Bu mağaza misafir alışverişte telefonuna ya da e-postana onay kodu gönderiyor. Bilgilerin yazıldı; 'Devam et'e basıp gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
+    if ((CFG.kod || /^(tac|linens)$/.test(CFG.store || "")) && kodEkrani && ad !== "misafir") { S.kodDur = "Bu mağaza misafir alışverişte telefonuna ya da e-postana onay kodu gönderiyor. Bilgilerin yazıldı; 'Devam et'e basıp gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
     if (n.c >= 2 || (n.c && Date.now() - n.t < 6000)) { if (n.c >= 2) note("tekrar basilmadi: " + (ad || txt(el).slice(0, 30))); return false; }
     S.bas[k] = { c: n.c + 1, t: Date.now() }; save();
     try { el.scrollIntoView({ block: "center" }); } catch (e) {}
