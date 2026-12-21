@@ -222,7 +222,12 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             coverStack.trailingAnchor.constraint(equalTo: cover.trailingAnchor, constant: -32)
         ])
         // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın.
-        DispatchQueue.main.asyncAfter(deadline: .now() + coverMax) { [weak self] in self?.uncover() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + coverMax) { [weak self] in
+            guard let self = self, !self.closed, !self.cover.isHidden else { return }
+            self.stopBot()
+            self.say("Otomatik ilerleme burada durdu. Kaldığın yerden sen devam edebilirsin.")
+            self.uncover()
+        }
 
         say("Mağaza sitesi açılıyor…", busy: true)
         web.load(URLRequest(url: entryURL ?? startURL))
@@ -233,6 +238,13 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 self.web.load(URLRequest(url: self.startURL))
             }
         }
+    }
+
+    // Ekran kullanıcıya açılınca otomatik işlem tamamen biter: sayfada çalışan sürücüye dur denir, yeni sayfalarda betik çalışmaz
+    private func stopBot() {
+        phase = 3
+        spinner.stopAnimating()
+        web.evaluateJavaScript("try { window.__dipbuStop = 1; sessionStorage.setItem('dipbuStop', '1'); } catch (e) {}", completionHandler: nil)
     }
 
     private func uncover(after delay: TimeInterval = 0) {
@@ -264,6 +276,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     private func runCart() {
         say("Ürünler mağazanın sepetine ekleniyor…", busy: true)
+        web.evaluateJavaScript("try { delete window.__dipbuStop; sessionStorage.removeItem('dipbuStop'); } catch (e) {}", completionHandler: nil)
         web.callAsyncJavaScript(cartScript, arguments: [:], in: nil, in: .page) { [weak self] result in
             guard let self = self, !self.closed else { return }
             var json = ""
@@ -280,7 +293,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 self.say("\(total) üründen \(added) tanesi sepete eklendi. Bilgilerin mağazaya giriliyor…", busy: true)
                 self.runCheckout()
             } else {
-                self.phase = 3
+                self.stopBot()
                 self.uncover()
                 self.say(json.isEmpty ? "Sepete ekleme yapılamadı. Mağaza sitesi açık; ürünleri buradan kendin ekleyebilirsin." : "Ürünler sepete eklenemedi (stok ya da beden değişmiş olabilir). Mağaza sitesi açık; buradan kendin devam edebilirsin.")
             }
@@ -332,19 +345,20 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         let before = lastCode
         lastCode = code
         // "manual" eski sürümlerle uyum için her devirde ayrıca gönderilir; daha açıklayıcı bir ileti yazıldıysa onu ezme
-        if code == "manual" && ["login", "self", "stuck"].contains(before) { lastCode = before; uncover(); return }
+        if code == "manual" && ["login", "self", "stuck", "cart"].contains(before) { lastCode = before; stopBot(); uncover(); return }
         switch code {
         case "add": say("Ürünler mağazanın sepetine ekleniyor…", busy: true)
         case "tocart": say("Mağazanın sepeti denetleniyor…", busy: true)
-        case "login": say("Bu mağaza ödeme için üyelik istiyor. Ürünlerin sepette; giriş yapıp devam edebilirsin."); uncover()
-        case "self": say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende."); uncover()
-        case "stuck": say("Buradan sonrası otomatik ilerletilemedi. Kaldığın yerden sen sürdürebilirsin."); uncover()
+        case "login": say("Bu mağaza ödeme için üyelik istiyor. Ürünlerin sepette; giriş yapıp devam edebilirsin."); stopBot(); uncover()
+        case "self": say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende."); stopBot(); uncover()
+        case "cart": say("Ürünler mağazanın sepetinde. Adresini ve ödemeni burada sen tamamlarsın."); stopBot(); uncover()
+        case "stuck": say("Buradan sonrası otomatik ilerletilemedi. Kaldığın yerden sen sürdürebilirsin."); stopBot(); uncover()
         case "guest": say("E-posta ve telefonun giriliyor…", busy: true)
         case "addr": say("Adres bilgilerin giriliyor…", busy: true)
         case "addrsel": say("Teslimat adresi seçiliyor…", busy: true)
         case "ship": say("Kargo seçiliyor…", busy: true)
-        case "pay": say("Hazır. Bilgileri kontrol edip ödemeni yapabilirsin."); uncover()
-        case "manual": say("Bir alan mağazanın listesinde bulunamadı. Kalan alanı sen seçip kaydet."); uncover()
+        case "pay": say("Hazır. Bilgileri kontrol edip ödemeni yapabilirsin."); stopBot(); uncover()
+        case "manual": say("Otomatik ilerleme burada durdu. Kalan adımı sen tamamla."); stopBot(); uncover()
         default: break
         }
     }
@@ -360,6 +374,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             if phase >= 2 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
                     guard let self = self, gen == self.loadGen, !self.onStore(self.web.url) else { return }
+                    self.stopBot()
                     self.uncover()
                 }
             }
@@ -372,9 +387,11 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         } else if phase == 2 {
             spinner.stopAnimating()
             runFill()
-            // Adımlar sürerken sayfa kapalı kalır; son sayfa yüklenişinden 25 saniye sonra hâlâ bitmediyse açılır
-            DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in
-                guard let self = self, gen == self.loadGen else { return }
+            // Adımlar sürerken sayfa kapalı kalır; son sayfa yüklenişinden 40 saniye sonra hâlâ bitmediyse sürücü durdurulup ekran açılır
+            DispatchQueue.main.asyncAfter(deadline: .now() + 40) { [weak self] in
+                guard let self = self, gen == self.loadGen, self.phase == 2 else { return }
+                self.stopBot()
+                self.say("Otomatik ilerleme burada durdu. Kaldığın yerden sen devam edebilirsin.")
                 self.uncover()
             }
         }
@@ -382,7 +399,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if (error as NSError).code == NSURLErrorCancelled { return }
-        if phase == 0 { phase = 3 }
+        if phase <= 2 { stopBot() }
         uncover()
         say("Sayfa açılamadı. İnternet bağlantını kontrol edip yeniden dene.")
     }
