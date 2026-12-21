@@ -23,10 +23,12 @@
                                                                  için hesap zorunlu tutulmaz)
      POST /hak/geriyukle { islemler: [{ platform, urun, islem, belirtec }] }   → satın alımları geri yükle
      POST /hak/bildirim/apple, /hak/bildirim/google            → mağaza bildirimleri (yenileme, iade)
+     GET  /hak/yonetim/genel (toplamlar ve üye başına gelir/tüketim/maliyet), POST /hak/yonetim/genelayar { kur?, apple?, google?, kdv? }
      GET  /hak/yonetim/ozet, GET /hak/yonetim/uyeler, POST /hak/yonetim/kod, POST /hak/yonetim/ayar   (x-dipbu-yonetim: yönetim parolası) */
 import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
+import { GECMIS_USD } from "./maliyet.js";
 import { ozelKod, COK_SIK } from "./ozet.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
@@ -48,6 +50,9 @@ export const URUN = {
   jeton_40: { tur: "jeton", adet: 40, fiyat: 89, ad: "40 jeton" },
   jeton_60: { tur: "jeton", adet: 60, fiyat: 119, ad: "60 jeton" }
 };
+/* Genel özetin elle girilen ayarları (yonetim-ozet.html): [varsayılan, en az, en çok]. kur: 1 USD kaç TL (0: girilmedi). apple / google: mağaza payı %.
+   Apple %15, Small Business Program onaylanınca geçerlidir; onaya kadar %30. kdv: satış fiyatının içindeki KDV %. */
+const GENEL_AYAR = { kur: [0, 0, 1000], apple: [30, 0, 50], google: [15, 0, 50], kdv: [20, 0, 50] };
 const OLAY_ISTEMCI = new Set(["aktif", "magaza_git", "odeme_ekrani", "davet_tik", "uyg_pencere", "uyg_indir"]);
 const GUN = 864e5;
 // Türkiye saati (UTC+3) ile gün, hafta (Pazartesi) ve ay
@@ -85,6 +90,12 @@ export class Defter extends DurableObject {
     q("CREATE TABLE IF NOT EXISTS aktif (kim TEXT NOT NULL, gun TEXT NOT NULL, PRIMARY KEY (kim, gun))");
     q("CREATE TABLE IF NOT EXISTS satin (id TEXT PRIMARY KEY, kim TEXT NOT NULL, urun TEXT NOT NULL, platform TEXT, asil TEXT, tutar REAL, para TEXT, t INTEGER, bitis INTEGER)");
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
+    /* Genel özet (21 Aralık 2026): gün + üye + tür başına toplam (tek tek istek kaydı değil). kim: üye ("u:…") ya da "" (üye olmayan, silinen
+       hesap, sistem). tur: mankende, kendinde, avatar, foto, asistan, sistem (günün kombini). olcusuz: maliyeti ölçülemeyen istek sayısı.
+       satin_ek: satın almanın test mi canlı mı olduğu, iade ve ücretsiz bilgisi; satin tablosuna dokunulmaz. */
+    q("CREATE TABLE IF NOT EXISTS tuketim (gun TEXT NOT NULL, kim TEXT NOT NULL, tur TEXT NOT NULL, adet INTEGER NOT NULL DEFAULT 0, gorsel INTEGER NOT NULL DEFAULT 0, jeton INTEGER NOT NULL DEFAULT 0, usd REAL NOT NULL DEFAULT 0, olcusuz INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (gun, kim, tur))");
+    q("CREATE TABLE IF NOT EXISTS satin_ek (id TEXT PRIMARY KEY, ortam TEXT, ucretsiz INTEGER NOT NULL DEFAULT 0, iade INTEGER NOT NULL DEFAULT 0)");
+    ctx.storage.sql.exec("INSERT OR IGNORE INTO ayar (ad, deger) VALUES ('tuketim_bas', ?)", String(Date.now()));   // sayacın başladığı an
     // Sonradan eklenen alanlar (tablo varsa sütun eklenir; varsa hata yutulur)
     for (const a of ["ALTER TABLE kod ADD COLUMN tur TEXT NOT NULL DEFAULT 'davet'", "ALTER TABLE kod ADD COLUMN jeton INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE kod ADD COLUMN kullanan TEXT", "ALTER TABLE kod ADD COLUMN kullanim_at INTEGER", "ALTER TABLE hesap ADD COLUMN sinirsiz INTEGER NOT NULL DEFAULT 0",
@@ -179,7 +190,21 @@ export class Defter extends DurableObject {
     return { izin: true, k, tur, kaynak };
   }
   // Üretim başarılı: kullanım olayı; kalan haklar istemciye
-  tamam(r) { const t = Date.now(); this._olay(r.k, r.tur, t); this._aktif(r.k, t); return durumKisa(this._durum(r.k, t)); }
+  // m (isteğe bağlı): { tur, gorsel, usd } → genel özetin tüketim sayacı; jeton, ayrılan haktan bulunur
+  tamam(r, m) {
+    const t = Date.now(); this._olay(r.k, r.tur, t); this._aktif(r.k, t);
+    if (m) this._tuket(r.k, Object.assign({ adet: 1, jeton: r.tur !== "manken" || r.kaynak === "sinirsiz" ? 0 : r.parcalar ? r.parcalar.length : 1 }, m), t);
+    return durumKisa(this._durum(r.k, t)); }
+  // Tüketim sayacı: hatası özelliği bozmaz. usd null/tanımsız: maliyet ölçülemedi
+  _tuket(kim, m, t) {
+    try {
+      this._q(`INSERT INTO tuketim (gun, kim, tur, adet, gorsel, jeton, usd, olcusuz) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (gun, kim, tur) DO UPDATE SET
+        adet = adet + excluded.adet, gorsel = gorsel + excluded.gorsel, jeton = jeton + excluded.jeton, usd = usd + excluded.usd, olcusuz = olcusuz + excluded.olcusuz`,
+        gunAnahtari(t), String(kim || "").startsWith("u:") ? kim : "", m.tur, m.adet || 0, m.gorsel || 0, m.jeton || 0, m.usd > 0 ? +m.usd : 0, m.usd == null ? 1 : 0);
+    } catch (e) { hakHata(e); }
+  }
+  // Hak harcamayan tüketim (avatar, asistan, sistem görseli) ve görsel çıkmadan harcanan maliyet
+  tuket(kim, m) { this._tuket(this._coz(kim), m, Date.now()); return true; }
   // Üretim olmadı (hata ya da başkası aynı anda üretti): ayrılan hak geri
   geriVer(r) {
     if (!r || !r.izin || r.kaynak === "sinirsiz") return false;
@@ -271,7 +296,15 @@ export class Defter extends DurableObject {
     this._q("UPDATE hesap SET eposta = NULL, ad = NULL, saglayici = NULL WHERE kim = ?", uye);   // silinen hesabın e-postası tutulmaz
     for (const tb of ["hesap", "satin", "kullanim"]) this._q("UPDATE " + tb + " SET kim = ? WHERE kim = ?", iz, uye);
     this._q("DELETE FROM cihaz WHERE kim = ?", uye); this._q("DELETE FROM aktif WHERE kim = ?", uye); this._q("UPDATE olay SET kim = NULL WHERE kim = ?", uye);
+    this._tuketimAyir("kim = ?", uye);
     return true;
+  }
+
+  // Tüketim satırlarını kişiden ayırır: gün ve tür toplamına (kim = "") eklenir, kişinin satırı silinir
+  _tuketimAyir(sart, ...b) {
+    this._q(`INSERT INTO tuketim (gun, kim, tur, adet, gorsel, jeton, usd, olcusuz) SELECT gun, '', tur, SUM(adet), SUM(gorsel), SUM(jeton), SUM(usd), SUM(olcusuz) FROM tuketim WHERE kim <> '' AND ${sart} GROUP BY gun, tur
+      ON CONFLICT (gun, kim, tur) DO UPDATE SET adet = adet + excluded.adet, gorsel = gorsel + excluded.gorsel, jeton = jeton + excluded.jeton, usd = usd + excluded.usd, olcusuz = olcusuz + excluded.olcusuz`, ...b);
+    this._q("DELETE FROM tuketim WHERE kim <> '' AND " + sart, ...b);
   }
 
   // --- Yönetim: üye listesi (e-posta, ad ve giriş yolu Uye nesnesinden kopyalanır: girişte, eksikse yönetim listesi açılınca) ---
@@ -286,6 +319,9 @@ export class Defter extends DurableObject {
   }
 
   // --- Satın alma (mağazada doğrulandıktan sonra; aynı işlem iki kez sayılmaz) ---
+  _satinEk(s) {
+    try { this._q("INSERT INTO satin_ek (id, ortam, ucretsiz, iade) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET ortam = COALESCE(excluded.ortam, ortam), ucretsiz = MAX(ucretsiz, excluded.ucretsiz), iade = excluded.iade", s.id, s.ortam || null, s.ucretsiz ? 1 : 0, s.iade ? 1 : 0); } catch (e) { hakHata(e); }
+  }
   satinUygula(kim, s) {
     const t = Date.now(), u = URUN[s.urun]; if (!u) return { hata: "Bilinmeyen ürün." };
     let var_ = this._bir("SELECT kim FROM satin WHERE id = ?", s.id);
@@ -298,7 +334,7 @@ export class Defter extends DurableObject {
       var_ = { kim };
     }
     if (s.iade) {   // iade ya da iptal: Plus biter, jeton geri alınır
-      if (var_) { this._q("UPDATE satin SET bitis = ? WHERE id = ?", t, s.id); if (u.tur === "plus") this._q("UPDATE hesap SET plus_bitis = MIN(plus_bitis, ?) WHERE kim = ?", t, kim); else this._q("UPDATE hesap SET jeton = MAX(0, jeton - ?) WHERE kim = ?", u.adet, kim); this._olay(kim, "iade", t, s.tutar || u.fiyat); }
+      if (var_) { this._satinEk(s); this._q("UPDATE satin SET bitis = ? WHERE id = ?", t, s.id); if (u.tur === "plus") this._q("UPDATE hesap SET plus_bitis = MIN(plus_bitis, ?) WHERE kim = ?", t, kim); else this._q("UPDATE hesap SET jeton = MAX(0, jeton - ?) WHERE kim = ?", u.adet, kim); this._olay(kim, "iade", t, s.tutar || u.fiyat); }
       return { ok: true, durum: durumKisa(this._durum(kim, t)) };
     }
     this._hesap(kim, t);
@@ -307,6 +343,7 @@ export class Defter extends DurableObject {
       if (u.tur === "jeton") this._q("UPDATE hesap SET jeton = jeton + ? WHERE kim = ?", u.adet, kim);
       this._olay(kim, "satin_alma", t, s.tutar || u.fiyat);
     }
+    this._satinEk(s);
     if (u.tur === "plus" && s.bitis > t) this._q("UPDATE hesap SET plus_bitis = MAX(plus_bitis, ?), plus_urun = ? WHERE kim = ?", s.bitis, s.urun, kim);
     return { ok: true, yeni: !var_, durum: durumKisa(this._durum(kim, t)) };
   }
@@ -337,7 +374,63 @@ export class Defter extends DurableObject {
   temizle() {
     const t = Date.now(), bugun = gunAnahtari(t); if (this._ayar("temizlik") === bugun) return false;
     this._q("DELETE FROM olay WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM aktif WHERE gun < ?", gunAnahtari(t - 400 * GUN));
+    this._tuketimAyir("gun < ?", gunAnahtari(t - 400 * GUN));   // 400 günden eski tüketim kişiden ayrılır, toplamda kalır
     this.ayarYaz("temizlik", bugun); return true;
+  }
+
+  // --- Genel özet (yonetim-ozet.html): gelir, tüketim ve maliyet; yalnızca okur ---
+  genelAyar() {
+    let k = {}; try { k = JSON.parse(this._ayar("genel") || "{}") || {}; } catch (e) {}
+    const o = { kurAt: +k.kurAt || 0 }; for (const [a, [v]] of Object.entries(GENEL_AYAR)) o[a] = typeof k[a] === "number" ? k[a] : v;
+    return o;
+  }
+  genelAyarYaz(g) {
+    const o = this.genelAyar(); let n = 0;
+    for (const [a, [, en, cok]] of Object.entries(GENEL_AYAR)) {
+      if (!g || g[a] === undefined) continue;
+      if (typeof g[a] !== "number" || !(g[a] >= en && g[a] <= cok)) return { hata: { kur: "Kur 0 ile 1000 arasında bir sayı olmalı.", kdv: "KDV % 0-50 arasında olmalı." }[a] || "Mağaza payı % 0-50 arasında olmalı." };
+      if (a === "kur" && g.kur !== o.kur) o.kurAt = Date.now();
+      o[a] = g[a]; n++;
+    }
+    if (!n) return { hata: "Ayar yok." };
+    this.ayarYaz("genel", JSON.stringify(o)); return o;
+  }
+  genel() {
+    const t = Date.now(), g = n => gunAnahtari(t - n * GUN), A = this.genelAyar(), BAS = +this._ayar("tuketim_bas") || t, r2 = x => Math.round(x * 100) / 100, r6 = x => Math.round(x * 1e6) / 1e6;
+    /* Satışlar. Gelire girmez: test (sandbox) satın alması, iade, mağazanın ücretsiz verdiği dönem. Eski kayıtlarda test bilgisi yoktur:
+       Apple'ın sandbox işlem numarası 2000000 ile başlar; Google'ın eskileri ayırt edilemez, sayılır ve "belirsiz" diye bildirilir.
+       İade: satin.bitis iade anına çekilir, aynı anda "iade" olayı yazılır (satinUygula). */
+    const iadeAn = new Set(this._q("SELECT t FROM olay WHERE ad = 'iade'").map(r => r.t));
+    const satis = this._q("SELECT s.id, s.kim, s.urun, s.platform, s.tutar, s.para, s.t, s.bitis, e.id ek, e.ortam, e.ucretsiz, e.iade FROM satin s LEFT JOIN satin_ek e ON e.id = s.id").map(s => {
+      const test = s.ortam ? s.ortam === "test" : s.platform === "ios" && /^2000000\d{6,}$/.test(s.id), iade = s.ek ? !!s.iade : s.bitis > 0 && iadeAn.has(s.bitis);
+      return { kim: s.kim, plus: s.urun.startsWith("plus"), ios: s.platform === "ios", tutar: s.tutar || 0, para: s.para || "TRY", gun: gunAnahtari(s.t), test, iade: !test && iade, belirsiz: !test && !s.ortam && s.platform !== "ios", gelir: !test && !iade && !s.ucretsiz };
+    });
+    const gelir = l => {
+      const o = { brut: 0, apple: 0, google: 0, satis: 0, test: 0, iade: 0, belirsiz: 0, diger: {} };
+      for (const s of l) { if (s.test) o.test++; if (s.iade) o.iade++; if (!s.gelir) continue; o.satis++; if (s.belirsiz) o.belirsiz++;
+        if (s.para !== "TRY") o.diger[s.para] = r2((o.diger[s.para] || 0) + s.tutar); else o[s.ios ? "apple" : "google"] += s.tutar; }
+      o.net = r2((o.apple * (1 - A.apple / 100) + o.google * (1 - A.google / 100)) / (1 + A.kdv / 100)); o.brut = r2(o.apple + o.google); o.apple = r2(o.apple); o.google = r2(o.google); return o;
+    };
+    const donem = g1 => {
+      const T = {}; for (const r of this._q("SELECT tur, SUM(adet) adet, SUM(gorsel) gorsel, SUM(jeton) jeton, SUM(usd) usd, SUM(olcusuz) olcusuz FROM tuketim WHERE gun >= ? GROUP BY tur", g1)) T[r.tur] = r;
+      const v = (tur, a) => (T[tur] && T[tur][a]) || 0, top = a => Object.values(T).reduce((x, r) => x + r[a], 0);
+      // Sayaçtan önceki görseller olay kaydından: Kendinde gör ayrı yazılmıyordu (Mankende gör'de sayılır), görsel başına 1 jeton; sınırsız deneme hesabı jeton harcamaz
+      const e = this._bir("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN h.sinirsiz = 1 THEN 0 ELSE 1 END), 0) j FROM olay o LEFT JOIN hesap h ON h.kim = o.kim WHERE o.ad = 'manken' AND o.t < ? AND o.gun >= ?", BAS, g1);
+      const foto = this._bir("SELECT COUNT(*) n FROM olay WHERE ad = 'foto' AND t < ? AND gun >= ?", BAS, g1).n;
+      const G = gelir(satis.filter(s => s.gun >= g1)), usd = r6(top("usd") + e.n * GECMIS_USD), aiTL = A.kur > 0 ? r2(usd * A.kur) : null;
+      const usdTur = {}; for (const k of Object.keys(T)) usdTur[k] = r6(T[k].usd);
+      return Object.assign(G, { yeniUye: this._bir("SELECT COUNT(*) n FROM hesap WHERE uye = 1 AND kim LIKE 'u:%' AND olusturma > 0 AND date(olusturma / 1000, 'unixepoch', '+3 hours') >= ?", g1 || "0").n,
+        jeton: top("jeton") + e.j, mankende: v("mankende", "gorsel") + e.n, kendinde: v("kendinde", "gorsel"), avatar: v("avatar", "gorsel"), avatarAdet: v("avatar", "adet"), sistem: v("sistem", "gorsel"),
+        usd, usdTur, aiTL, fark: aiTL === null ? null : r2(G.net - aiTL), gecmis: { gorsel: e.n, usd: r6(e.n * GECMIS_USD), foto }, olcusuz: top("olcusuz") });
+    };
+    const K = {}, kisi = k => K[k] || (K[k] = { jeton: 0, mankende: 0, kendinde: 0, avatar: 0, usd: 0, satis: [] });
+    for (const r of this._q("SELECT kim, tur, SUM(gorsel) gorsel, SUM(jeton) jeton, SUM(usd) usd FROM tuketim WHERE kim <> '' GROUP BY kim, tur")) { const k = kisi(r.kim); if (r.tur in k) k[r.tur] += r.gorsel; k.jeton += r.jeton; k.usd += r.usd; }
+    for (const r of this._q("SELECT o.kim, COUNT(*) n, MAX(COALESCE(h.sinirsiz, 0)) s FROM olay o LEFT JOIN hesap h ON h.kim = o.kim WHERE o.ad = 'manken' AND o.t < ? AND o.kim LIKE 'u:%' GROUP BY o.kim", BAS)) { const k = kisi(r.kim); k.mankende += r.n; k.usd += r.n * GECMIS_USD; if (!r.s) k.jeton += r.n; }
+    for (const s of satis) if (s.kim.startsWith("u:")) kisi(s.kim).satis.push(s);
+    const uyeler = this.uyeListe().map(r => { const k = kisi(r.kim), G = gelir(k.satis);
+      return Object.assign(r, { odenen: G.brut, diger: G.diger, test: G.test, tuketilen: k.jeton, mankende: k.mankende, kendinde: k.kendinde, avatar: k.avatar, usd: r6(k.usd), bedelsiz: !!r.plus && !k.satis.some(s => s.gelir && s.plus) }); });
+    return { at: t, bas: BAS, ayar: A, uye: uyeler.length, plus: uyeler.filter(u => u.plus).length, plusBedelsiz: uyeler.filter(u => u.bedelsiz).length,
+      donem: { bugun: donem(g(0)), hafta: donem(g(6)), ay: donem(g(29)), tumu: donem("") }, uyeler };
   }
   ozet() {
     const t = Date.now(), g = n => gunAnahtari(t - n * GUN);
@@ -412,7 +505,9 @@ export async function hakAl(req, env, tur, govde, o) {
   const D = defter(env); if (!D) return null;
   try { const K = await kimlikBul(req, env, govde); return await (o ? D.al(K.kim, tur, o) : D.al(K.kim, tur)); } catch (e) { return hakHata(e); }
 }
-export async function hakTamam(env, hak) { if (!hak || !hak.izin) return null; try { return await defter(env).tamam(hak); } catch (e) { return hakHata(e); } }
+export async function hakTamam(env, hak, m) { if (!hak || !hak.izin) return null; try { return await defter(env).tamam(hak, m); } catch (e) { return hakHata(e); } }
+// Genel özetin sayacı: hak harcamayan üretim ve görsel çıkmadan harcanan maliyet. Hatası özelliği bozmaz
+export async function hakTuket(env, kim, m) { const D = defter(env); if (!D) return; try { await D.tuket(kim, m); } catch (e) { hakHata(e); } }
 export async function hakGeri(env, hak) { if (!hak || !hak.izin) return; try { await defter(env).geriVer(hak); } catch (e) { hakHata(e); } }
 // İstek mağaza inceleme hesabından mı (INCELEME_EPOSTA ile giriş yapmış üye): Mankende gör aksesuar değerlendirmesi
 export async function incelemeHesabi(req, env, govde) { const D = defter(env); if (!D) return false; try { const K = await kimlikBul(req, env, govde); return !!K.uye && !!(await D.incelemeMi(K.kim)); } catch (e) { return false; } }
@@ -444,7 +539,7 @@ export async function appleIslem(env, islemId) {
     const ic = jwsIc((await r.json()).signedTransactionInfo);
     if (!ic || ic.bundleId !== bid) return null;
     return { id: String(ic.transactionId), asil: String(ic.originalTransactionId || ic.transactionId), urun: ic.productId, platform: "ios", bitis: ic.expiresDate || 0,
-      tutar: ic.price ? ic.price / 1000 : 0, para: ic.currency || "TRY", iade: !!ic.revocationDate };
+      tutar: ic.price ? ic.price / 1000 : 0, para: ic.currency || "TRY", iade: !!ic.revocationDate, ortam: kok.includes("sandbox") || ic.environment === "Sandbox" ? "test" : "canli", ucretsiz: ic.price === 0 };
   }
   return null;
 }
@@ -470,14 +565,23 @@ export async function googleIslem(env, urun, belirtec) {
     const li = (j.lineItems || []).find(l => l.productId === urun); if (!li) return null;
     const aktif = /ACTIVE|IN_GRACE_PERIOD/.test(j.subscriptionState || "");
     if (aktif && j.acknowledgementState !== "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") await onayla("subscriptions/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec));
-    return { id: String(j.latestOrderId || belirtec), asil: belirtec, urun, platform: "android", bitis: aktif ? Date.parse(li.expiryTime) || 0 : 0, tutar: u.fiyat, para: "TRY", iade: /REVOKED/.test(j.subscriptionState || "") };
+    return { id: String(j.latestOrderId || belirtec), asil: belirtec, urun, platform: "android", bitis: aktif ? Date.parse(li.expiryTime) || 0 : 0, tutar: u.fiyat, para: "TRY", iade: /REVOKED/.test(j.subscriptionState || ""), ortam: j.testPurchase ? "test" : "canli" };
   }
   const j = await al("products/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec)); if (!j || j.purchaseState !== 0) return j && j.purchaseState === 1 ? { id: String(j.orderId || belirtec), asil: belirtec, urun, platform: "android", iade: true } : null;
   if (j.acknowledgementState !== 1) await onayla("products/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec));
-  return { id: String(j.orderId || belirtec), asil: belirtec, urun, platform: "android", tutar: u.fiyat, para: "TRY" };
+  return { id: String(j.orderId || belirtec), asil: belirtec, urun, platform: "android", tutar: u.fiyat, para: "TRY", ortam: j.purchaseType === 0 ? "test" : "canli" };
 }
 
 /* ---------- Uç noktalar ---------- */
+async function epostaTamamla(D, env, liste) {
+  // E-postası deftere henüz yazılmamış üyeler (bu özellikten önce girenler): Uye nesnesinden okunur, deftere yazılır
+  const eksik = env.UYE ? liste.filter(r => r.eposta == null).slice(0, 300) : [];
+  for (let i = 0; i < eksik.length; i += 25) await Promise.all(eksik.slice(i, i + 25).map(async r => {
+    let p = null; try { p = await env.UYE.get(env.UYE.idFromName(r.kim.slice(2))).profilOku(); } catch (e) { return; }
+    r.eposta = (p && p.eposta) || ""; r.ad = (p && p.ad) || ""; r.saglayici = (p && p.saglayici) || r.kim.slice(2).split(":")[0];
+    await D.bilgiYaz(r.kim, r.eposta, r.ad, r.saglayici);
+  }));
+}
 export async function hakIstek(req, env, url, cevap, izinli) {
   const D = defter(env); if (!D) return cevap({ hata: "Haklar şu an kapalı." }, 503, izinli);
   const yol = url.pathname;
@@ -504,20 +608,21 @@ export async function hakIstek(req, env, url, cevap, izinli) {
     if (yol.startsWith("/hak/yonetim/")) {
       const ret = await yonetimRet(req, env); if (ret) return cevap({ hata: ret }, 403, izinli);   // api/yonetim.js
       if (yol === "/hak/yonetim/ozet" && req.method === "GET") return cevap(await D.ozet(), 200, izinli);
+      // Genel özet: sayfaya hesap kimliği, avatar ya da görsel adresi verilmez
+      if (yol === "/hak/yonetim/genel" && req.method === "GET") {
+        const o = await D.genel(); await epostaTamamla(D, env, o.uyeler);
+        return cevap(Object.assign(o, { uyeler: o.uyeler.map(r => ({ eposta: r.eposta || "", ad: r.ad || "", olusturma: r.olusturma || 0, son: r.son || 0, plus: !!r.plus, plusBitis: r.plus_bitis || 0, bedelsiz: r.bedelsiz, inceleme: !!r.inceleme_hesap, sinirsiz: !!r.sinirsiz,
+          odenen: r.odenen, diger: r.diger, test: r.test, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
+      }
       if (yol === "/hak/yonetim/uyeler" && req.method === "GET") {
         const liste = await D.uyeListe();
-        // E-postası deftere henüz yazılmamış üyeler (bu özellikten önce girenler): Uye nesnesinden okunur, deftere yazılır
-        const eksik = env.UYE ? liste.filter(r => r.eposta == null).slice(0, 300) : [];
-        for (let i = 0; i < eksik.length; i += 25) await Promise.all(eksik.slice(i, i + 25).map(async r => {
-          let p = null; try { p = await env.UYE.get(env.UYE.idFromName(r.kim.slice(2))).profilOku(); } catch (e) { return; }
-          r.eposta = (p && p.eposta) || ""; r.ad = (p && p.ad) || ""; r.saglayici = (p && p.saglayici) || r.kim.slice(2).split(":")[0];
-          await D.bilgiYaz(r.kim, r.eposta, r.ad, r.saglayici);
-        }));
+        await epostaTamamla(D, env, liste);
         return cevap({ at: Date.now(), uyeler: liste.map(r => ({ eposta: r.eposta || "", ad: r.ad || "", saglayici: r.saglayici || r.kim.slice(2).split(":")[0], olusturma: r.olusturma || 0, son: r.son || 0,
           kupon: r.kod || "", plus: !!r.plus, plusBitis: r.plus_bitis || 0, jeton: (r.jeton || 0) + (r.hediye || 0), sinirsiz: !!r.sinirsiz, inceleme: !!r.inceleme_hesap })) }, 200, izinli);
       }
       const g = await req.json().catch(() => ({}));
       if (yol === "/hak/yonetim/kod" && req.method === "POST") { const r = await D.kodEkle(g.kod, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
+      if (yol === "/hak/yonetim/genelayar" && req.method === "POST") { const r = await D.genelAyarYaz(g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/hediye" && req.method === "POST") { const r = await D.hediyeUret(g.adet, g.jeton, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/ayar" && req.method === "POST") { if (g.odeme === undefined) return cevap({ hata: "Ayar yok." }, 400, izinli); return cevap({ odeme: (await D.ayarYaz("odeme", g.odeme ? "1" : "0")) === "1" }, 200, izinli); }
       return cevap({ hata: "yok" }, 404, izinli);

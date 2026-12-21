@@ -19,7 +19,7 @@
      GET  /avatar/<t>.jpg                                      → görsel (adres tahmin edilemez: 32 haneli rastgele)
    Kendinde gör isteği /manken'e gider ({ ..., avatar: kisi }); manken.js bu dosyadaki kendindeUcu'ya devreder. */
 import { DurableObject } from "cloudflare:workers";
-import { kimlikBul, defter, hakAl, hakTamam, hakGeri, incelemeHesabi } from "./hak.js";
+import { kimlikBul, defter, hakAl, hakTamam, hakGeri, hakTuket, incelemeHesabi } from "./hak.js";
 import { mankenIstek, panolar, aksIzin } from "./manken.js";
 
 const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";      // A adayı (eski tarif, karşılaştırma)
@@ -91,7 +91,8 @@ export function avatarIstem(cins, boy, kilo, genis) {
     "Plain light grey seamless studio background, soft even daylight. A real photograph taken with a full-frame camera and an 85mm lens at eye level, with natural colours and natural skin with visible pores.";
 }
 
-async function flux(env, prompt, girdiler, tohum, model) {
+// say (isteğe bağlı): { n } üretilen çıktı sayısı, işaretlenip atılanlar dahil (maliyet sayacı için)
+async function flux(env, prompt, girdiler, tohum, model, say) {
   let son;
   for (let d = 0; d < 3; d++) {
     const form = new FormData();
@@ -104,8 +105,9 @@ async function flux(env, prompt, girdiler, tohum, model) {
       const cik = await env.AI.run(model || env.MODEL_MANKEN || MODEL, { multipart: { body: fr.body, contentType: fr.headers.get("content-type") } });
       const s = cik && (cik.image || (cik.result && cik.result.image));
       if (!s) throw new Error("bos cikti");
+      if (say) say.n++;
       return b64(String(s).replace(/^data:[^,]+,/, ""));
-    } catch (e) { son = e; if (!/3030|flagged/i.test(String((e && e.message) || e))) throw e; }
+    } catch (e) { son = e; if (!/3030|flagged/i.test(String((e && e.message) || e))) throw e; if (say) say.n++; }
   }
   throw son;
 }
@@ -192,7 +194,7 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
   if (env.RL) { const { success } = await env.RL.limit({ key: "av|" + P.K.kim }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   // Deneme ekranı: ekibin deneme hesapları (sınırsız kod) ve mağaza inceleme hesabı (test@dipbu.app) aynı taramadan A/B/C görür
   const deneme = P.sinirsiz || await incelemeHesabi(req, env, g);
-  const t0 = Date.now();
+  const t0 = Date.now(); let harcanan = () => 0;   // üretilen çıktıların toplam maliyeti (yarıda kalırsa da)
   try {
     // Kareler yalnızca bu istekte, bellekte kullanılır, saklanmaz. Belge: girdi 512x512'den küçük → yüz 504x504, geniş 378x504.
     const cevir = (k, kutu) => jpeg(env, b64(k.slice(k.indexOf(",") + 1)), Object.assign({ fit: "scale-down" }, kutu), 92);
@@ -205,20 +207,23 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
         .concat(genis ? [{ e: "C · B + omuz karesi, 9B", m: MODEL_AVATAR, ist: avatarIstem(cins, boy, kilo, true), gir: yuz.concat([genis]), boy: [YUZ, YUZ, YUZ, GENIS] }] : [])
       : [B, B];
     const tohum = Math.floor(Math.random() * 2147483647);   // denemede A/B/C aynı tohum: adil karşılaştırma
-    const cik = await Promise.all(plan.map((a, i) => flux(env, a.ist, a.gir, deneme ? tohum : undefined, a.m).then(v => jpeg(env, v))));
     const maliyet = plan.map(a => {
       const girMP = a.boy.reduce((t, [w, h]) => t + w * h / 1e6, 0), girKare = a.boy.reduce((t, [w, h]) => t + kare512(w, h), 0);
       return Math.round(MALIYET[a.m](CIK[0] * CIK[1] / 1e6, girMP, kare512(CIK[0], CIK[1]), girKare) * 1e5) / 1e5;
     });
+    const say = plan.map(() => ({ n: 0 })); harcanan = () => maliyet.reduce((t, x, i) => t + x * say[i].n, 0);
+    const cik = await Promise.all(plan.map((a, i) => flux(env, a.ist, a.gir, deneme ? tohum : undefined, a.m, say[i]).then(v => jpeg(env, v))));
     const l = cik.map(() => rastgele());
     await Promise.all(cik.map((v, i) => tek(env, l[i]).gorselYaz(v, true)));
     await silTumu(env, await A.adayYaz(kisi, l, cins));   // önceki seçilmemiş adaylar
     await A.aySay(ay);
+    await hakTuket(env, P.K.kim, { tur: "avatar", adet: 1, gorsel: cik.length, usd: harcanan() }); harcanan = () => 0;   // yalnızca sayı ve maliyet
     // Kayıt: aday başına model ve hesaplanan maliyet (fiyat listesine göre; gerçek tutar Cloudflare kullanım ekranından doğrulanır)
     kayit({ ok: true, cins, deneme, genis: !!genis, sn: (Date.now() - t0) / 1000, adaylar: plan.map((a, i) => ({ e: a.e, model: a.m.split("/").pop(), girdi: a.gir.length, usd: maliyet[i] })), toplamUsd: Math.round(maliyet.reduce((t, x) => t + x, 0) * 1e5) / 1e5 });
     return cevap(Object.assign({ adaylar: l.map(adres) }, deneme ? { etiketler: plan.map(a => a.e) } : {}), 200, izinli);
   } catch (e) {
     const m = String((e && e.message) || e); kayit({ ok: false, hata: m.slice(0, 160), sn: (Date.now() - t0) / 1000 });
+    if (harcanan()) await hakTuket(env, P.K.kim, { tur: "avatar", usd: harcanan() });
     return cevap({ hata: /3030|flagged/i.test(m) ? "Avatar oluşturulamadı. Işığı iyi bir yerde yeniden tara." : "Avatar oluşturulamadı. Biraz sonra yeniden dene." }, 503, izinli);
   }
 }
@@ -249,8 +254,8 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
     if (!taban) { await hakGeri(env, hak); return { s: { ok: false, durum: 404, hata: "Avatar bulunamadı. Kişilerim'den yeniden oluştur." } }; }
     // Aynı avatar her kombinde aynı tohumla: yüz ve beden kombinden kombine tutarlı kalır
     const s = await nes.olustur(Object.assign({}, ist, { taban, tohum: parseInt(av.t.slice(0, 7), 16), ekIstem: KENDINDE_EK }), 1e9, gun);
-    if (!s.ok) { await hakGeri(env, hak); return { s }; }
-    let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak); else await hakGeri(env, hak);
+    if (!s.ok) { await hakGeri(env, hak); if (s.usd) await hakTuket(env, hak.k, { tur: "kendinde", usd: s.usd }); return { s }; }
+    let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak, { tur: "kendinde", gorsel: 1, usd: s.usd }); else await hakGeri(env, hak);
     return { s, kalan };
   })();
   if (ctx && ctx.waitUntil) ctx.waitUntil(is.catch(() => {}));
