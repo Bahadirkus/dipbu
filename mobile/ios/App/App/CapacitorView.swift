@@ -33,7 +33,7 @@ class DipbuBridgeViewController: CAPBridgeViewController {
     // Sepet ölçümü (tools/sepet-olcum.sh): simülatörde verilen betik uygulamanın kendi ekranında çalışır. Yayın derlemesinde yoktur.
     private func olcumBaslat() {
         guard let b64 = ProcessInfo.processInfo.environment["DIPBU_OLCUM"], let d = Data(base64Encoded: b64), let js = String(data: d, encoding: .utf8) else { return }
-        for t in [5.0, 12.0] {
+        for t in [5.0, 12.0, 20.0, 30.0] {
             DispatchQueue.main.asyncAfter(deadline: .now() + t) { [weak self] in self?.webView?.evaluateJavaScript(js, completionHandler: nil) }
         }
     }
@@ -392,7 +392,41 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     // MARK: WKNavigationDelegate
 
+    // Mağaza sayfası çizilmiş olsa da arkadaki tek bir isteği (sohbet, ölçüm) bitmeyince didFinish hiç gelmeyebiliyor (JeansLab).
+    // Sayfanın kendisi okunduysa beklenmez: açılış sayfasında ~1 sn, ürün/sepet/ödeme sayfasında 6 sn sonra hazır sayılır
+    private var hazirNav: WKNavigation?
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        hazirBak(navigation, commitGen: nextCommit(), kalan: 40)
+    }
+    private var commitNo = 0
+    private var yenidenAc = 0
+    private func nextCommit() -> Int { commitNo += 1; return commitNo }
+    private func hazirBak(_ nav: WKNavigation?, commitGen: Int, kalan: Int) {
+        guard let nav = nav, kalan > 0 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (phase == 0 ? 1 : 6)) { [weak self] in
+            guard let self = self, !self.closed, commitGen == self.commitNo, self.hazirNav !== nav, self.phase == 0 || self.phase == 2 else { return }
+            // Açılış sayfasında gövdenin gelmesi yeter (orada düğmeye basılmaz); öbür sayfalarda belgenin tamamı okunmuş olmalı
+            self.web.evaluateJavaScript("document.readyState + ' ' + (document.body ? document.body.childElementCount : 0)") { [weak self] r, e in
+                guard let self = self, !self.closed, commitGen == self.commitNo, self.hazirNav !== nav else { return }
+                let d = (r as? String) ?? "", acilis = self.phase == 0 && kalan <= 37 && !d.hasSuffix(" 0")
+                if kalan > 36 { self.kayit("sayfa durumu: \(d) \(e.map { String(describing: $0) } ?? "")") }
+                if !d.isEmpty, !d.hasPrefix("loading") || acilis { self.kayit("sayfa erken hazir"); self.sayfaHazir(nav) }
+                else if self.phase == 2, kalan <= 39, d.hasPrefix("loading"), self.yenidenAc < 2, let u = self.web.url, self.onStore(u) {
+                    // Belge ~12 saniyedir okunamıyor (takılan bir betik): aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
+                    self.yenidenAc += 1; self.kayit("sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u))
+                }
+                else { self.hazirBak(nav, commitGen: commitGen, kalan: kalan - 1) }
+            }
+        }
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        sayfaHazir(navigation)
+    }
+
+    private func sayfaHazir(_ navigation: WKNavigation?) {
+        if let n = navigation { if hazirNav === n { return }; hazirNav = n }      // aynı yükleme iki kez işlenmez
+        guard let webView = web else { return }
         loadGen += 1
         let gen = loadGen
         kayit("sayfa: \(webView.url?.host ?? "")\(webView.url?.path ?? "")")

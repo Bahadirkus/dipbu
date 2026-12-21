@@ -30,6 +30,18 @@ window.DIPBU_DRV = function (CFG) {
   var fold = function (s) { return String(s == null ? "" : s).toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[âîû]/g, function (c) { return c === "â" ? "a" : c === "î" ? "i" : "u"; }).replace(/[^a-z0-9]+/g, " ").trim(); };
   var vis = function (e) { return !!(e && e.getClientRects && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"); };
   var txt = function (e) { return fold(e.innerText || e.textContent || e.value || e.getAttribute("aria-label") || ""); };
+  // Ekranın yanında bekleyen ya da tamamen saydam kapalı panel (GAP: "Kayıtlı adreslerim"): içindeki kutu ve düğmeler yok sayılır
+  var panelde = function (e) {
+    var r = e.getBoundingClientRect(); if (r.width && (r.right <= 1 || r.left >= innerWidth - 1)) return true;
+    for (var p = e; p && p !== document.body; p = p.parentElement) if (parseFloat(getComputedStyle(p).opacity) < 0.05) return true;
+    return false;
+  };
+  // Kod kutusu kapalı bir pencerenin içinde mi (Koton: giriş sayfasında hazır bekleyen "SMS Kodu" penceresi): ekranda değilse kod istenmiş değildir
+  var kapaliKutu = function (e) {
+    if (panelde(e)) return true;
+    var w = e.closest("[role=dialog],[aria-modal],pz-modal,[class*=modal],[class*=Modal]"); if (!w) return false;
+    var cs = getComputedStyle(w); return w.getAttribute("aria-hidden") === "true" || cs.pointerEvents === "none" || +cs.opacity < 0.05 || +cs.zIndex < 0;
+  };
   var post = function (c) { LOG.push("msg:" + c.slice(0, 60)); try { window.webkit.messageHandlers.dipbu.postMessage(c); } catch (e) {} };
   var S = null;
   try { S = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) {}
@@ -100,6 +112,8 @@ window.DIPBU_DRV = function (CFG) {
     if (n.c && kodEkrani) { note("tekrar basilmadi (kod ekrani): " + (ad || txt(el).slice(0, 30))); return false; }
     // Misafir alışverişte SMS/e-posta kodu gönderdiği bilinen mağaza: kimlik formundaki "Devam"a kullanıcı basar
     if ((CFG.kod || /^(tac|linens)$/.test(CFG.store || "")) && kodEkrani && ad !== "misafir") { S.kodDur = "Bu mağaza misafir alışverişte telefonuna ya da e-postana onay kodu gönderiyor. Bilgilerin yazıldı; 'Devam et'e basıp gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
+    // Saat&Saat misafir siparişte adres kaydedilirken telefona kod gönderiyor: adres yazılır, "Kaydet"e kullanıcı basar
+    if (/^saatsaat$/.test(CFG.store || "") && !CART_RX.test(here()) && ad === "ilerle") { S.kodDur = "Bu mağaza misafir alışverişte telefonuna onay kodu gönderiyor. Bilgilerin yazıldı; 'Kaydet'e basıp gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
     if (n.c >= 2 || (n.c && Date.now() - n.t < 6000)) { if (n.c >= 2) note("tekrar basilmadi: " + (ad || txt(el).slice(0, 30))); return false; }
     S.bas[k] = { c: n.c + 1, t: Date.now() }; save();
     try { el.scrollIntoView({ block: "center" }); } catch (e) {}
@@ -177,7 +191,7 @@ window.DIPBU_DRV = function (CFG) {
 
   /* ---------- beden seçimi ---------- */
   var SZ_NONE = /^(STD|STANDART|STANDARD|TEKEBAT|TEKBEDEN|ONESIZE|TEK|U|NS|-|)$/;
-  var nz = function (v) { return String(v == null ? "" : v).toLocaleUpperCase("tr").replace(/İ/g, "I").replace(/\s+/g, "").replace(",", ".").replace(/^(\d+)\.0$/, "$1").replace(/(BEDEN|NUMARA)$/, ""); };
+  var nz = function (v) { return String(v == null ? "" : v).toLocaleUpperCase("tr").replace(/İ/g, "I").replace(/\s+/g, "").replace(",", ".").replace(/^(\d+)\.0$/, "$1").replace(/(BEDEN|NUMARA)$/, "").replace(/^(\d+(?:-\d+)?)(?:YAŞ|YAS|Y)$/, "$1Y").replace(/^(\d+-\d+)(?:AY|M)$/, "$1AY"); };      // "3-4 Yaş" = "3-4Y" (Puma) · "6-12 Ay" = "6-12M" (GAP)
   var SZ_CTX = /beden|size|numara|varia|varya|option|swatch|attribute|ozellik|asorti/i, CARD = /product-?item|product-?card|productcard|product_card|product-?box|recommend|similar|benzer|carousel|related|cross|upsell|listing|list-item/i;
   var OFF = /disabled|passive|pasif|out-?of-?stock|outofstock|stokta-?yok|unavailable|sold-?out|no-?stock|tukendi|not-?available|inactive|is-off/i;
   function ctxScore(el) {
@@ -232,6 +246,19 @@ window.DIPBU_DRV = function (CFG) {
     if (el.tagName === "INPUT" && !vis(el)) { var lb = (el.labels && el.labels[0]) || el.closest("label") || (el.parentElement && vis(el.parentElement) ? el.parentElement : null); if (lb) { lb.click(); return; } }   // gizli radyo: etiketine ya da görünen kutusuna basılır
     el.click();
   }
+  function olcuBaslikta(want) {
+    var w = want.replace(/CM$/, "");
+    return [].slice.call(document.querySelectorAll("h1")).some(function (h) { return ((h.textContent || "").toLocaleUpperCase("tr").replace(/(\d)\s*X\s*(\d)/g, "$1X$2").match(/\d+(?:X\d+)+/g) || []).indexOf(w) >= 0; });
+  }
+  // Ürün sayfasındaki ana görselin dosya adı: sepette bağlantı başka numarayla geliyorsa (JeansLab: beden başına ayrı numara) ürün bununla doğrulanır
+  var gorselAd = function (e) { var u = String(e.currentSrc || e.src || ""), m; try { u = decodeURIComponent(u); } catch (x) {} m = u.match(/([^\/?&=]+\.(?:jpe?g|png|webp|avif))/gi); var f = m ? m[m.length - 1].toLowerCase() : ""; return f.length > 14 && /\d{4}/.test(f) ? f : ""; };
+  function anaGorsel() {      // adı ürün başlığıyla aynı olan büyük görseller (dönen galeride ilk sıradaki, son görselin kopyası olabilir)
+    var h = fold((document.querySelector("h1") || {}).textContent || ""); if (!h) return [];
+    var o = []; [].slice.call(document.querySelectorAll("img")).forEach(function (e) {
+      if (o.length > 11 || !vis(e) || e.closest("header,footer,nav,[role=dialog],[aria-modal=true],#dipbu-serit") || e.getBoundingClientRect().width < innerWidth * 0.45 || fold(e.alt) !== h) return;
+      var g = gorselAd(e); if (g && o.indexOf(g) < 0) o.push(g);
+    }); return o;
+  }
   async function pickSize(sz) {
     var want = nz(sz), none = SZ_NONE.test(want);
     for (var round = 0; round < 2; round++) {
@@ -243,6 +270,8 @@ window.DIPBU_DRV = function (CFG) {
         return { el: c[0].el };
       }
       if (none) return { el: null, none: true };
+      // Ölçü ürünün kendisine aitse ("… Yüz Havlusu - Bej - 50x70 cm") sayfada seçilecek düğme yoktur: ölçü ürün başlığında birebir yazıyorsa seçim gerekmez
+      if (/^\d+X\d+(CM)?$/.test(want) && olcuBaslikta(want)) { note("olcu urun adinda: " + want); return { el: null }; }
       // beden listesi kapalı bir açılır kutunun içinde olabilir: kutuyu aç, yeniden ara
       var op = [].slice.call(document.querySelectorAll("button,div,span,a,[role=combobox]")).filter(function (e) { return vis(e) && e.childElementCount < 4 && /^(beden|numara|beden sec(iniz)?|numara sec(iniz)?|beden seciniz|size|select size|bedenler)$/.test(txt(e)); })[0];
       if (!op || round) break;
@@ -337,6 +366,7 @@ window.DIPBU_DRV = function (CFG) {
     // Seçim başka bir ürüne/varyanta geçirdiyse (renk/model düğmesi) eklenmez: yanlış ürün sepete girmesin
     await sleep(300);
     if (here() !== p0 && lastSeg(location.href) !== lastSeg(it.u)) { note("sayfa baska urune gecti: " + here()); return fail("Seçim başka bir ürüne geçti; yanlış ürün eklenmesin diye eklenmedi"); }
+    st.img = anaGorsel();
     var btn = findAdd(sz.el);
     if (!btn) return fail("Mağaza sayfasında sepete ekle düğmesi bulunamadı");
     if (btn.disabled && !sz.el) { await pickOnly(); btn = findAdd(null) || btn; }
@@ -406,6 +436,11 @@ window.DIPBU_DRV = function (CFG) {
       if (CFG.hold) { window.__dipbuNext = u; return "end"; }
       location.assign(u); return "nav";
     }
+    // Boş sepet sayfasını kendisi sürekli yenileyen mağaza (Sporthink, ~1 sn'de bir): beklemeye fırsat kalmaz. Sayfa üçüncü kez açılıp
+    // yine "sepetiniz boş" diyorsa sepet boştur; boş demeden yenilenmeyi sürdürürse durulur
+    S.bsay = (S.bsay || 0) + 1; save();
+    if (S.bsay >= 3 && EMPTY.test(fold((document.body && document.body.innerText) || "")) && !silDugmeleri().length) { S.step = "add"; save(); note("sepet bos (sayfa yenilenip duruyor)"); return ""; }
+    if (S.bsay > 15) return bosDur("Mağazanın sepet sayfası sürekli yenileniyor");
     await sakin(15000); await sleep(800);
     for (var k = 0; k < 12; k++) {
       var body = fold((document.body && document.body.innerText) || "");
@@ -432,7 +467,7 @@ window.DIPBU_DRV = function (CFG) {
   /* ---------- sepet sayfası: denetle, ödemeye geç ---------- */
   var CART_RX = /(^|\/)(sepet(im)?|cart|basket|baskets\/basket|shopping-?cart|alisveris-?sepeti(m)?|bag|checkout\/cart)(\/index)?(\.html|\.aspx)?$/;
   var EMPTY = /sepet(iniz|in)(de)? (su an(da)? |henuz |hic |simdilik )*(bos|urun (bulunm|yok|eklenmem))|alisveris sepetiniz bos|your (cart|bag|basket) is( currently)? empty|sepetin bos/;
-  var TOPAY = /^(alisverisi tamamla|siparisi tamamla|sepeti onayla|odemeye gec|odeme adimina gec|odemeye ilerle|guvenli odeme|alisverisi bitir|sepeti tamamla|satin almaya devam et|devam et|devam|checkout|proceed to checkout|alisverisi tamamla \d.*|sonraki adim|siparise devam( et)?|sepeti onayla ve devam et|odeme sayfasina git|siparisi tamamlamak icin devam et)$/;
+  var TOPAY = /^(alisverisi tamamla|alisverisi onayla|siparisi tamamla|sepeti onayla|odemeye gec|odeme adimina gec|odemeye ilerle|guvenli odeme|alisverisi bitir|sepeti tamamla|satin almaya devam et|devam et|devam|checkout|proceed to checkout|alisverisi tamamla \d.*|sonraki adim|siparise devam( et)?|sepeti onayla ve devam et|odeme sayfasina git|siparisi tamamlamak icin devam et)$/;
   var SATIN = /^satin al$/;
   var NEVER = /(odemeyi tamamla|odeme yap|hemen al|onayla ve ode|kart ile ode|3d secure|siparisi onayla|siparis ver|satin al$|simdi ode|simdi satin al|odemeyi onayla|siparisi gonder|complete order|pay now|place order)/;
   function cartUrl(n) {
@@ -466,7 +501,7 @@ window.DIPBU_DRV = function (CFG) {
   // "Üye olmadan satın al" sipariş vermez, misafir girişine götürür: yalnızca misafir aramasında yasak listesinden muaf
   function findBtn(root, rx) {
     // Üye girişi formundaki (şifre kutulu) düğmelere basılmaz: e-postaya giriş kodu gönderebilir
-    var l = [].slice.call((root || document).querySelectorAll("button,a,pz-button,[role=button],input[type=submit],input[type=button]")).filter(function (b) { var f = b.closest("form"); return vis(b) && (rx === GUEST || !(f && [].slice.call(f.querySelectorAll("input[type=password]")).some(vis))); }), hit = null;
+    var l = [].slice.call((root || document).querySelectorAll("button,a,pz-button,[role=button],input[type=submit],input[type=button]")).filter(function (b) { var f = b.closest("form"); return vis(b) && !panelde(b) && (rx === GUEST || !(f && [].slice.call(f.querySelectorAll("input[type=password]")).some(vis))); }), hit = null;
     l.forEach(function (b) { var t = txt(b); if (!hit && t && t.length < 60 && (!NEVER.test(t) || (rx === GUEST && GUEST.test(t)) || rx === SATIN) && rx.test(t) && b.id !== "dipbu-serit") hit = b; });
     // Düğme etiketi kullanmayan tıklanır kutu ("Lütfen adres ekleyiniz" gibi): imleci kendisi tanımlayan, kısa yazılı div/span
     if (!hit) [].slice.call((root || document).querySelectorAll("div,span,li,p")).forEach(function (d) {
@@ -492,6 +527,36 @@ window.DIPBU_DRV = function (CFG) {
     if (bad.length || final) banner((ok ? CFG.items.length + " üründen " + ok + " tanesi sepette." : "Ürünler mağazanın sepetine eklenemedi.") + bad.map(function (it) { return "\nEklenemedi: " + String(it.n || "").slice(0, 46) + (it.sz ? " (" + it.sz + ")" : "") + " — " + (S.it[CFG.items.indexOf(it)].err || "eklendiği doğrulanamadı"); }).join(""), ok ? "" : "bad");
     return ok;
   }
+  // Mağazanın sepetinde bu ürünün satırında yazan beden(ler). Okunamıyorsa boş döner
+  function bedenOku(t, want) {
+    var o = [], m, rx = /(?:^|[\s|,;(])(?:beden|numara|ölçü|size)\s*[:：]?\s*([^\n|,;]{1,18})/gi;
+    while ((m = rx.exec(String(t || "")))) {
+      var v = m[1].trim(), par = v.split(/\s+/), tam = "";
+      // "S REG" gibi iki parçalı beden: istenen beden satırın başında birebir yazıyorsa o okunur ("S" istenip "S REG" yazıyorsa aynı sayılmaz)
+      for (var n = 1; n <= par.length; n++) if (nz(par.slice(0, n).join(" ")) === want && !/^(reg|regular|petite|tall|long|short|kisa|uzun|normal)$/.test(fold(par[n] || ""))) tam = par.slice(0, n).join(" ");
+      if (tam) { if (o.indexOf(tam) < 0) o.push(tam); continue; }
+      var k = v.match(/^(\d+(?:[.\/-]\d+)?\s*(?:YAŞ|YAS|AY)(?![a-zçğıöşü])|\d+(?:[.\/xX-]\d+)*(?:\s*CM)?|(?:\d?X{0,4}[SL]|M)(?:\/(?:\d?X{0,4}[SL]|M))?)(?=$|[\s)])/i);
+      if (!k) continue;
+      var ek = v.slice(k[0].length).trim().split(/\s+/)[0] || "", b = k[1] + (/^(reg|regular|petite|tall|long|short|kisa|uzun)$/.test(fold(ek)) ? " " + ek : "");      // "S REG", "S" değildir
+      if (o.indexOf(b) < 0) o.push(b);
+    }
+    return o;
+  }
+  function sepetBedenleri(it, st) {
+    var tk = lastSeg(it.u), t2 = st.seg || "", o = [];
+    var bagli = [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href],img")).filter(function (e) {
+      if (!vis(e) || e.closest("header,footer,nav,#dipbu-serit")) return false;
+      if (e.tagName === "IMG") return !!(st.img && st.img.length && st.img.indexOf(gorselAd(e)) >= 0);
+      var p = pathOf(e.href || e.getAttribute("data-url") || e.getAttribute("data-href") || "");
+      return (tk.length > 5 && p.indexOf(tk) >= 0) || (t2.length > 5 && p.indexOf(t2) >= 0);
+    });
+    bagli.forEach(function (e) {
+      for (var p = e, d = 0; p && p !== document.body && d < 8; p = p.parentElement, d++) { var b = bedenOku(p.innerText || p.textContent, nz(it.sz)); if (b.length) { b.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return; } }
+    });
+    // Tek ürünlü sepette satır bulunamadıysa sayfada yazan tek beden odur
+    if (!o.length && CFG.items.length === 1) { var h = bedenOku((document.querySelector("main") || document.body).innerText || document.body.textContent, nz(it.sz)); if (h.length === 1) o = h; }
+    return o;
+  }
   async function stepCart() {
     var lost = /sayfa bulunamad|404|aradiginiz sayfa/.test(fold(document.title + " " + ((document.querySelector("h1") || {}).textContent || "")));
     if (!CART_RX.test(here()) || lost) {
@@ -505,7 +570,17 @@ window.DIPBU_DRV = function (CFG) {
     for (var w = 0; w < 10; w++) { if (document.querySelectorAll("a[href]").length > 5) break; await sleep(500); }
     var links = [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href]")).map(function (a) { return pathOf(a.href || a.getAttribute("data-url") || a.getAttribute("data-href") || ""); });
     var body = fold((document.body && document.body.innerText) || ""), empty = EMPTY.test(body), any = false;
-    var seen = CFG.items.map(function (it, i) { var tk = lastSeg(it.u), t2 = S.it[i].seg || ""; var f = (tk.length > 5 && links.some(function (p) { return p.indexOf(tk) >= 0; })) || (t2.length > 5 && links.some(function (p) { return p.indexOf(t2) >= 0; })); if (!f && it.n) { var nm = fold(it.n); f = nm.length > 12 && body.indexOf(nm) >= 0; } if (f) any = true; return f; });
+    var seen = CFG.items.map(function (it, i) { var tk = lastSeg(it.u), t2 = S.it[i].seg || ""; var f = (tk.length > 5 && links.some(function (p) { return p.indexOf(tk) >= 0; })) || (t2.length > 5 && links.some(function (p) { return p.indexOf(t2) >= 0; })); if (!f && S.it[i].img && S.it[i].img.length) f = [].slice.call(document.querySelectorAll("img")).some(function (e) { return vis(e) && !e.closest("header,footer,nav") && S.it[i].img.indexOf(gorselAd(e)) >= 0; }); if (!f && it.n) { var nm = fold(it.n); f = nm.length > 12 && body.indexOf(nm) >= 0; } if (f) any = true; return f; });
+    // Beden: sepetteki satırda yazan beden istenenle birebir tutmazsa ürün yanlıştır (GAP: tükenen beden seçilince sayfadaki eski beden eklenebiliyor)
+    var yanlisBeden = "", okunmayan = 0;
+    CFG.items.forEach(function (it, i) {
+      if (!it.sz || SZ_NONE.test(nz(it.sz)) || S.it[i].st === "err" && !S.it[i].soft) return;
+      var b = sepetBedenleri(it, S.it[i]);
+      if (!b.length) { if (seen[i] || !any) okunmayan++; note("sepette beden okunamadi #" + i); return; }
+      if (b.some(function (x) { return szSame(x, nz(it.sz)); })) { note("sepette beden dogrulandi #" + i); return; }
+      seen[i] = false; S.it[i].st = "err"; S.it[i].soft = false; S.it[i].err = "Mağazanın sepetine başka beden (" + b[0] + ") girdi; mağazanın sepetinden sil";
+      yanlisBeden = b[0]; note("sepette yanlis beden #" + i + ": " + b[0]);
+    });
     CFG.items.forEach(function (it, i) {
       var s = S.it[i];
       if (seen[i]) { if (s.st !== "err" || s.soft) { s.st = "var"; s.err = ""; } }                        // eklenemeyen ürün, aynı ürünün başka bedeni sepette diye "eklendi" sayılmaz
@@ -513,11 +588,14 @@ window.DIPBU_DRV = function (CFG) {
     });
     note("sepet: " + S.it.map(function (s) { return s.st; }).join(",") + (empty ? " bos" : "") + (any ? "" : " (baglanti ile dogrulanamadi)"));
     var ok = report(false); save();
+    if (yanlisBeden) { S.step = "done"; save(); report(true); post("stuck"); post("manual"); return "end"; }      // yanlış bedenle ödemeye geçilmez
     if (empty || (!ok && any)) { S.step = "done"; save(); report(true); post("manual"); return "end"; }          // sepette ilerlenecek ürün yok
     // Adet: sepet boşaltılarak başlandı; her ürün bir kez eklendi. Mağazanın sepetindeki toplam adet bundan farklıysa ödemeye geçilmez.
     var nOk = S.it.filter(function (x) { return x.st === "var" || x.st === "ok" || x.st === "ok?"; }).length, adet = await adetDenetle(nOk);
     if (adet) { S.step = "done"; save(); note("adet tutmadi: " + adet); banner(adet + ". Yanlış adet ödemeye gitmesin diye durduk; mağazanın sepetini kontrol et.", "bad"); post("stuck"); post("manual"); return "end"; }
     note(adet === "" ? "adet dogrulandi (" + nOk + ")" : "adet okunamadi");
+    // Sepette beden yazmıyorsa doğru beden kanıtlanamaz: ödemeye kullanıcı kendi gözüyle bakıp geçer
+    if (okunmayan && !CFG.sadeceSepet) { S.step = "done"; save(); banner("Bu mağazanın sepetinde bedeni okuyamadık. Bedeni kontrol et, sonra ödemeye sen geç.", "bad"); post("cart"); return "end"; }
     if (CFG.dry === "cart") { S.step = "done"; save(); return "end"; }
     // Yalnızca sepet: ödemeye geçme düğmesine basılmaz; adım "pay"e geçer ve orada sepet sayfasında durulur
     if (CFG.sadeceSepet) { S.step = "pay"; save(); return ""; }
@@ -566,6 +644,14 @@ window.DIPBU_DRV = function (CFG) {
   var GO = /^(devam|devam et|devam ediyorum|kaydet ve devam|kaydet ve devam et|adresi kaydet|kaydet|teslimat adresine devam|adres secimine devam|kargoya devam|kargo secimine gec|kargo adimina gec|kargo adimina devam( et)?|kargo secimine devam( et)?|odeme bilgilerine gec|odeme adimina devam( et)?|odemeye gec|odeme adimina gec|odemeye devam et|teslimata devam|ileri|sonraki adim|siradaki adim|siradaki adim odeme|siradaki adim kargo|sonraki adim odeme|adresi kullan|bu adresi kullan|adres ekle ve devam et|lutfen teslimat tercihi ekleyiniz|teslimat tercihi ekle|kargo sec|kargo seciniz)$/;
   var GUEST = /^(uye olmadan devam( et)?|misafir olarak devam( et)?|uye olmadan (satin al|alisveris( yap)?|siparis ver)|misafir (girisi|olarak (satin al|alisveris yap))|uyeliksiz (devam|alisveris|satin al)( et| yap)?|guest checkout|continue as guest|uye olmadan)$/;
   var NEWAD = /(adres ekle|lutfen adres ekleyiniz|yeni adres|yeni teslimat adresi|adres olustur|baska adres)/;
+  // "Yeni adres oluştur" varsa önce o: "Adres ekle / düzenle" (M&S, GAP) yalnızca adres listesini açıp kapatır
+  function yeniAdresBtn() { return findBtn(document, /^\+? ?yeni (teslimat )?adres(i)?( olustur| ekle)?$/) || findBtn(document, NEWAD); }
+  // Teslimat adresi sayfada görünüyor mu: açık adresin başı ya da adresi mağazanın servisi seçtiyse (dipbuCo) "ilçe / il" yazısı
+  function adresYazili() {
+    var b = fold((document.body && document.body.innerText) || ""); if (b.indexOf(fold(a.adres).slice(0, 14)) >= 0) return true;
+    var co = ""; try { co = sessionStorage.getItem("dipbuCo") || ""; } catch (e) {}
+    return co === "1" && CFG.basla === "pay" && b.indexOf(fold(a.ilce + " " + a.il)) >= 0;
+  }
   var SKIP = /telefon 2|2 telefon|ikinci telefon|alternatif|is telefonu|ev telefonu|sabit telefon|magaza adi|magazada teslim|magaza sec|ile bul|kupon|indirim kodu|hediye|promosyon|kampanya kodu|arama|search|bulten|newsletter|kart|card|cvv|cvc|kimlik|tckn|tc no|vergi|firma|sirket|unvan|sifre|password|dogrulama|otp|sms kodu|not|mesaj|aciklama/;
   var done = new WeakMap();
   // Görünür mü: mağaza asıl <select>'i gizleyip üstüne kendi seçim kutusunu koyuyorsa (Akinon pz-select) o kutuya bakılır
@@ -582,10 +668,12 @@ window.DIPBU_DRV = function (CFG) {
   function kindOf(el) {
     var tp = (el.getAttribute("type") || "").toLowerCase(), d = descOf(el), L = d.lab, N = d.nm, B = L + " | " + N;
     if (/^(hidden|password|checkbox|radio|file|search|submit|button|image)$/.test(tp)) return "";
+    if (kartAlani(el)) return "";      // kart kutusu (Puma: "AY/YIL") adres alanı sanılmasın
     if (el.closest("footer,header,nav,[class*=newsletter],[class*=bulten],[id*=newsletter]")) return "";      // bülten aboneliği vb.
     var fk = el.closest("form"); if (fk && /bulten|newsletter|abone ol|e-?bulten/.test(fold(fk.innerText || "").slice(0, 400))) return "";
     var sb = sarmal(el);
     if (sb === el && (el.getAttribute("aria-hidden") === "true" || el.getAttribute("tabindex") === "-1" || el.closest("[aria-hidden=true]"))) return "";       // mağazanın gizli tuttuğu yardımcı alan
+    if (panelde(sb)) return "";
     var rc = sb.getBoundingClientRect(); if (rc.width < 12 || rc.height < 8 || +getComputedStyle(sb).opacity === 0) return "";
     // Mağazanın kendi işaretlediği alan türü (autocomplete) en güvenilir ipucudur
     if (/adres basligi|adres adi|adres ismi|address ?title|address ?name/.test(L)) return "baslik";
@@ -753,10 +841,31 @@ window.DIPBU_DRV = function (CFG) {
     if (findBtn(document, GO)) return false;
     return ![].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && /^(ad|soyad|adsoyad|adres|il|ilce|ilyazi|ilceyazi)$/.test(kindOf(el)); });
   }
+  // Kart bölümü göründüğü hâlde adres formu hâlâ açık mı: "Kaydet" düğmesi olan form kaydedilmeden kart adımı sayılmaz.
+  // Tek sayfalık ödemede (Shopify: Dagi) adres kutuları dolu olarak açık kalır, kaydet düğmesi yoktur: kutular doluysa ve
+  // birkaç tur yapılacak iş kalmadıysa (kargo da seçildiyse) kart adımıdır
+  var ADKAYDET = /^(kaydet|ekle|adresi (kaydet|ekle)|kaydet ve devam( et)?|adres ekle ve devam et)$/;
+  function adresAcik(idle) {
+    var l = [].slice.call(document.querySelectorAll("input,textarea")).filter(function (el) { return gorunur(el) && kindOf(el) === "adres"; });
+    if (!l.length) return false;
+    return l.some(function (el) { return !el.value; }) || !!findBtn(document, ADKAYDET) || !!acikPencere() || idle < 4;
+  }
   // Açık pencere (kargo seçimi, adres formu): ilerleme düğmesi önce onun içinde aranır
   function acikPencere() { return [].slice.call(document.querySelectorAll(".modal.show,[role=dialog][aria-modal=true],[aria-modal=true]")).filter(function (d) { return vis(d) && d.querySelector("input,select,textarea"); }).pop() || null; }
+  // Tek seçenekli ülke kutusu (yalnızca Türkiye): seçili görünmese de başka seçenek yoktur, ilerlemeyi durdurmaz
+  function tekUlke(el) { if (el.tagName !== "SELECT" || kindOf(el) !== "ulke") return false; var o = [].slice.call(el.options).filter(function (x) { return x.value; }); return o.length === 1 && fold(o[0].text) === "turkiye"; }
+  function pencereKapat(ic) {
+    var w = ic.closest("[role=dialog],[aria-modal=true],pz-modal,[class*=modal],[class*=Modal]");
+    for (var f = ic; !w && f && f !== document.body; f = f.parentElement) if (getComputedStyle(f).position === "fixed") w = f;
+    if (!w) return false;
+    for (var p = ic.parentElement; p && p !== document.body; p = p === w ? null : p.parentElement) {
+      var x = [].slice.call(p.querySelectorAll("button,[role=button]")).filter(function (b) { return vis(b) && !panelde(b) && (/(^|[-_ ])close([-_ ]|$)/i.test(String(b.className)) || /^(kapat|×|x)$/.test(txt(b))); })[0];
+      if (x) { x.click(); return true; }
+    }
+    return false;
+  }
   async function stepCheckout() {
-    var idle = 0, said = "", miss = 0, dry = [], bekleme = 0;
+    var idle = 0, said = "", miss = 0, dry = [], bekleme = 0, pmSay = 0, basilan = new WeakSet();
     var say = function (c) { if (said !== c) { said = c; post(c); } };
     var dur = function (kod, yazi) { S.step = "done"; save(); say(kod); say("manual"); if (yazi) banner(yazi); note("durdu: " + kod + " " + here()); };
     // Yalnızca sepet istendi (kayıtlı adres yok): mağazanın sepet sayfasında durulur, ödeme adımına geçilmez
@@ -771,17 +880,22 @@ window.DIPBU_DRV = function (CFG) {
       bekleme = 0;
       if (S.kodDur) { dur("manual", S.kodDur); return; }
       // Mağaza bir onay kodu gönderdiyse (SMS / e-posta) kodu kullanıcı girer
-      if (/sms dogrulama|onay kodunu giriniz|dogrulama kodunu giriniz|telefonunuza gelen|e posta adresinize gelen|e-posta adresinize gelen/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000)) || [].slice.call(document.querySelectorAll('input[autocomplete="one-time-code"],input[name="code"],input[name*="otp" i]')).some(gorunur)) {
+      if (/sms dogrulama|otp dogrulama|telefonunuza gonderilen (kodu|sifreyi)|onay kodunu giriniz|dogrulama kodunu giriniz|telefonunuza gelen|e posta adresinize gelen|e-posta adresinize gelen/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000)) || [].slice.call(document.querySelectorAll('input[autocomplete="one-time-code"],input[name="code"],input[name*="otp" i]')).some(function (x) { return gorunur(x) && !kapaliKutu(x); })) {
         dur("manual", "Mağaza bir onay kodu gönderdi. Gelen kodu girip devam et; ürünlerin sepette."); return;
+      }
+      // Mağaza telefonu ya da e-postayı kayıtlı üyeye ait sayıp misafir siparişi reddettiyse beklenmez: nedeni söylenip bırakılır
+      if (/ayni (telefon numarasina|e ?posta adresine) sahip (aktif )?kullanici|(telefon numarasi|e ?posta adresi) sistemimizde kayitli/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000))) {
+        dur("manual", "Mağaza telefonunu ya da e-postanı kayıtlı bir üyeye ait görüyor, misafir devam ettirmiyor. Ürünlerin sepette; mağazaya giriş yapıp devam et."); return;
       }
       // Mağazanın güvenlik doğrulaması (Cloudflare, reCAPTCHA vb.) devreye girdiyse sürücü onu aşmaya çalışmaz: kullanıcıya bırakır
       if (/guvenlik dogrulamasi (tamamlanamadi|basarisiz)|robot olmadiginizi dogrulayin|dogrulamayi tamamlayin/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000)) || [].slice.call(document.querySelectorAll('iframe[src*="challenges.cloudflare"],iframe[src*="recaptcha/api2/bframe"],iframe[src*="hcaptcha"]')).some(vis)) {
         dur("manual", "Mağaza bir güvenlik doğrulaması istiyor. Bilgilerin yazıldı; doğrulamayı yapıp devam etmen yeterli."); return;
       }
-      var pr = payReady() || kartVar(), left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && !done.get(el) && kindOf(el) && !el.value; }).length + acilirlar().length + ([].slice.call(document.querySelectorAll("input,textarea")).some(function (el) { return gorunur(el) && kindOf(el) === "adres"; }) ? 1 : 0) : 0;
+      var pr = payReady() || kartVar(), left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && !done.get(el) && kindOf(el) && !el.value; }).length + acilirlar().length + (adresAcik(idle) ? 1 : 0) : 0;
       // Kart bölümü göründü ama teslimat adresi henüz eklenmemiş ("Adres ekle"): önce adres eklenir
-      if (pr && a && !CFG.dry && !left && fold((document.body && document.body.innerText) || "").indexOf(fold(a.adres).slice(0, 14)) < 0) {
-        var nb0 = findBtn(document, NEWAD);
+      if (pr && a && !CFG.dry && !left && !adresYazili()) {
+        var nb0 = yeniAdresBtn();
+        if (nb0 && idle < 2) { idle++; continue; }      // kayıtlı adres listesi geç çizilebilir: hemen yeni adres açılmaz
         if (nb0 && basBir(nb0, "adres-ekle")) { say("addr"); await sleep(1200); await sakin(15000); idle = 0; continue; }
       }
       if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
@@ -815,6 +929,7 @@ window.DIPBU_DRV = function (CFG) {
         if (el.tagName === "SELECT" && zincir && /^(il|ilce|mahalle)$/.test(kd)) { wait = true; return; }
         if (el.tagName === "SELECT" && /^(ulke|il|ilce)$/.test(kd) && !done.get(el) && String(el.value || "") === "") zincirAday = el;
         if (el.tagName === "SELECT") { var r = pickSel(el, kd === "ulke" ? "Türkiye" : kd === "il" ? a.il : kd === "ilce" ? a.ilce : a.mahalle, kd === "mahalle"); if (r === 1) { k++; if (zincirAday === el) zincir = true; } else if (r === 0) wait = true; else unknown++; return; }
+        if (ro && (kd === "ilceyazi" || kd === "mahalleyazi")) return;      // il listeden seçilmeden ilçe ve mahalle yazılmaz
         // Salt okunur il / ilçe / mahalle kutusu: dokununca liste açılır, listeden seçilir
         if ((kd === "ilyazi" || kd === "ilceyazi" || kd === "mahalleyazi") && el.readOnly) { if (!el.value && !ro) ro = { el: el, v: kd === "ilyazi" ? a.il : kd === "ilceyazi" ? a.ilce : a.mahalle, soft: kd === "mahalleyazi" }; return; }
         if ((kd === "ilyazi" || kd === "ilceyazi" || kd === "mahalleyazi") && (el.getAttribute("role") === "combobox" || el.getAttribute("aria-autocomplete") || el.getAttribute("aria-haspopup") === "listbox")) { if (!combo) combo = { el: el, v: kd === "ilyazi" ? a.il : kd === "ilceyazi" ? a.ilce : a.mahalle, soft: kd === "mahalleyazi" }; return; }
@@ -823,17 +938,21 @@ window.DIPBU_DRV = function (CFG) {
       });
       if (CFG.dry) { if (n > 6) break; continue; }
       // Telefon: mağazanın biçimlendiricisi numarayı bozduysa (fazladan 0, eksik hane) öteki biçimle yeniden yazılır
-      if (tels.length) { await sleep(400); tels.forEach(function (el) { if (telKodVar(el)) return; var dgt = String(el.value || "").replace(/\D/g, ""); if (dgt.slice(-10) !== d10 || dgt.length > 11) { var alt = String(telFor(el)).replace(/\D/g, "").length === 11 ? d10 : "0" + d10; setRaw(el, alt); note("telefon yeniden yazildi: " + String(el.value).replace(/\d(?=\d{2})/g, "*")); } }); }
+      if (tels.length) { await sleep(400); tels.forEach(function (el) { if (telKodVar(el)) return; var dgt = String(el.value || "").replace(/\D/g, ""); if (dgt.slice(-10) !== d10 || dgt.length > 11) { var alt = String(telFor(el)).replace(/\D/g, "").length === 11 ? d10 : "0" + d10; setRaw(el, alt); if (String(el.value || "").replace(/\D/g, "").slice(-10) !== d10) setRaw(el, "+90" + d10); note("telefon yeniden yazildi: " + String(el.value).replace(/\d(?=\d{2})/g, "*")); } }); }
       if (combo && !combo.el.disabled && !combo.el.value) {          // sırayla: il seçilmeden ilçe açılmaz
         done.set(combo.el, 1);
         try {
-          combo.el.focus(); combo.el.click();
-          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(combo.el, combo.v); combo.el.dispatchEvent(new Event("input", { bubbles: true }));
+          var cyaz = function (v) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(combo.el, v); combo.el.dispatchEvent(new Event("input", { bubbles: true })); };
+          combo.el.focus(); combo.el.click(); cyaz(combo.v);
           await sleep(900);
           var want = combo.soft ? mah(combo.v) : fold(combo.v);
-          var op = [].slice.call(document.querySelectorAll("[role=option],[role=listbox] li,.autocomplete-item")).filter(function (o) { return vis(o) && (combo.soft ? mah(o.textContent) : fold(o.textContent)) === want; })[0];
-          if (op) { op.click(); k++; note("listeden secildi: " + want); await sleep(500); } else { unknown++; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(combo.el, ""); combo.el.dispatchEvent(new Event("input", { bubbles: true })); }
-        } catch (e) { unknown++; }
+          var cbul = function () { return [].slice.call(document.querySelectorAll("[role=option],[role=listbox] li,.autocomplete-item")).filter(function (o) { return vis(o) && (combo.soft ? mah(o.textContent) : fold(o.textContent)) === want; })[0]; };
+          var op = cbul();
+          // Mağazanın süzgeci Türkçe harfi tanımıyorsa ("Kadıköy" ↔ "KADIKÖY") yazılan silinir, açık duran tam listede aynı ad aranır
+          if (!op) { cyaz(""); for (var cw = 0; cw < 5 && !op; cw++) { await sleep(600); op = cbul(); } }
+          if (op) { try { op.scrollIntoView({ block: "center" }); } catch (z) {} op.click(); k++; note("listeden secildi: " + want); await sleep(500); }
+          else { unknown++; combo.el.__dipbuCd = (combo.el.__dipbuCd || 0) + 1; note("listede yok: " + want); if (combo.el.__dipbuCd < 3) done.delete(combo.el); }       // liste geç gelmiş olabilir: en çok 3 kez denenir
+        } catch (e) { if (/dipbu-dur/.test(String(e))) throw e; unknown++; }
         wait = true;
       } else if (combo && combo.el.disabled) wait = true;
       if (!k && !combo && ro) { var rr = await listedenSec(ro); if (rr === 1) k++; else if (rr === -2) wait = true; else unknown++; }
@@ -864,15 +983,15 @@ window.DIPBU_DRV = function (CFG) {
         clickEl(en); say("ship"); acted = true;
       }
       // Ödeme yöntemi seçilmemişse "Kredi kartı" seçilir (kart alanları açılsın; ödeme yapılmaz)
-      var pm = [].slice.call(document.querySelectorAll('input[type=radio][name*="payment" i],input[type=radio][name*="odeme" i]')).filter(function (r) { return vis(r) || vis(r.closest("label") || r.parentElement); });
-      if (pm.length && !pm.some(function (r) { return r.checked; })) { var kk = pm.filter(function (r) { return /kredi|banka karti|credit|card|kart ile/i.test(fold(((r.closest("label") || r.parentElement || {}).innerText || "") + " " + r.value)); })[0]; if (kk) { clickEl(kk); acted = true; note("odeme yontemi: kredi karti"); await sleep(1200); await sakin(10000); } }
+      var pm = [].slice.call(document.querySelectorAll('input[type=radio][name*="payment" i],input[type=radio][name*="odeme" i]')).filter(function (r) { return !r.disabled && !soluk(r) && (vis(r) || vis(r.closest("label") || r.parentElement)); });      // adres kaydedilene kadar kilitli duran seçenek (Saat&Saat) tıklanmaz
+      if (pm.length && pmSay < 3 && !pm.some(function (r) { return r.checked; })) { var kk = pm.filter(function (r) { return /kredi|banka karti|credit|card|kart ile/i.test(fold(((r.closest("label") || r.parentElement || {}).innerText || "") + " " + r.value)); })[0]; if (kk) { pmSay++; clickEl(kk); acted = true; note("odeme yontemi: kredi karti"); await sleep(1200); await sakin(10000); } }
       // 5) adres formu yoksa "adres ekle"; sonra ilerleme düğmesi (her ekranda bir kez; kart bölümü görünüyorsa yalnızca "kaydet")
       // Teslimat/kargo tercihi ayrı bir kutudan açılıyorsa ("Lütfen teslimat tercihi ekleyiniz") ödemeye geçmeden önce açılır
       if (!acted) { var tp = findBtn(document, /^(lutfen teslimat tercihi ekleyiniz|teslimat tercihi ekle|lutfen kargo seciniz|kargo secimi yapiniz)$/); if (tp && basBir(tp, "teslimat-tercihi")) { say("ship"); await sleep(1200); await sakin(15000); idle = 0; continue; } }      // açılan pencerede önce seçim yapılsın
       var anyField = [].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && kindOf(el); });
       // Kayıtlı adres sayfada görünüyorsa yeni adres açılmaz ("Kargo adımına geç" ile ilerlenir)
-      if (!anyField && !rad.length && !(a && fold((document.body && document.body.innerText) || "").indexOf(fold(a.adres).slice(0, 14)) >= 0)) { var nb = findBtn(document, NEWAD); if (nb && basBir(nb, "adres-ekle")) { acted = true; await sleep(1000); await sakin(15000); } }
-      var req = [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && kindOf(el) && !/^(pk|baslik|mahalleyazi)$/.test(kindOf(el)) && !(pw && el.form && pw.form === el.form); });      // üye giriş kutusu (şifreli form) beklenmez
+      if (!anyField && !rad.length && !(a && adresYazili())) { var nb = yeniAdresBtn(); if (nb && idle < 2) wait = true; else if (nb && basBir(nb, "adres-ekle")) { acted = true; await sleep(1000); await sakin(15000); } }
+      var req = [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && kindOf(el) && !/^(pk|baslik|mahalleyazi)$/.test(kindOf(el)) && !tekUlke(el) && !(pw && el.form && pw.form === el.form); });      // üye giriş kutusu (şifreli form) beklenmez
       var ready = !wait && req.every(function (el) { return !!el.value; }) && !acilirlar().some(function (x) { return x.tur[0] !== "mahalle" || done.get(x.el) < 3; });
       // Zorunlu T.C. kimlik numarası: Dipbu bunu bilmez ve yazmaz; diğer alanlar yazıldıktan sonra kullanıcıya bırakılır
       if (ready && !acted) {
@@ -888,8 +1007,12 @@ window.DIPBU_DRV = function (CFG) {
       }
       if (ready && !acted) {
         var af = [].slice.call(document.querySelectorAll("input,textarea")).filter(function (el) { return gorunur(el) && kindOf(el) === "adres" && el.value; })[0], kok = af && (af.closest("form,[role=dialog],[aria-modal=true],.modal.show") || null);
-        var go = pr ? (kok ? findBtn(kok, /^(kaydet|ekle|adresi (kaydet|ekle)|kaydet ve devam( et)?|adres ekle ve devam et)$/) : null) : ((kok && af.closest("[role=dialog],[aria-modal=true],.modal.show") && findBtn(kok, GO)) || (acikPencere() && findBtn(acikPencere(), GO)) || findBtn(document, GO) || (CART_RX.test(here()) ? toPayBtn() : null));      // açık pencerede doldurulan adres varsa önce penceredeki "Kaydet"
-        if (go && basBir(go, "ilerle")) { acted = true; await sleep(1200); await sakin(15000); }
+        var go = pr ? (kok ? findBtn(kok, ADKAYDET) : null) : ((kok && af.closest("[role=dialog],[aria-modal=true],.modal.show") && findBtn(kok, GO)) || (acikPencere() && findBtn(acikPencere(), GO)) || findBtn(document, GO) || (CART_RX.test(here()) ? toPayBtn() : null));      // açık pencerede doldurulan adres varsa önce penceredeki "Kaydet"
+        // Numaralı adım sekmesi ("2 Ödeme", GAP): yalnızca adım değiştirir. "Siparişi tamamla" yazan düğmeye hiçbir koşulda basılmaz
+        if (!go && !pr && !CART_RX.test(here())) go = findBtn(document, /^[2-4] odeme( bilgileri| secenekleri| yontemi)?$/);
+        // Adres mağazada zaten kayıtlıysa (GAP: "zaten mevcut") pencere açık kalır: arkadaki listede adres görünüyorsa pencere kapatılıp onunla sürdürülür
+        if (go && basilan.has(go) && idle >= 4 && adresYazili() && pencereKapat(go)) { note("adres zaten kayitli, pencere kapatildi"); idle = 0; await sleep(1200); continue; }
+        if (go && basBir(go, "ilerle")) { basilan.add(go); acted = true; await sleep(1200); await sakin(15000); }
       }
       // Hâlâ sepet sayfasındaysa (ödemeye geç tıklaması boşa gittiyse) düğmeye bir kez daha basılır
       if (!acted && idle > 8 && CART_RX.test(here())) { var tb = toPayBtn(); if (tb && basBir(tb, "odemeye-gec")) { acted = true; note("odemeye gec yeniden"); await sleep(1500); await sakin(15000); } }

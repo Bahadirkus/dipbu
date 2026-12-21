@@ -102,6 +102,15 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
           const j = JSON.parse(await new AF("fetch", "document", "sessionStorage", k.acilan[0].cart)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null }));
           return { j, drv: !!ss.dipbuUseDrv };
         };
+        // Ölçü seçenek değil ürünün kendi özelliğiyse (havlu 50x70): aynı ölçü eklenir, farklı ölçü eklenmez
+        const havlu = async olcu => {
+          let sepet = []; const ss = {}, yanit = j => ({ status: 200, text: async () => JSON.stringify(j) });
+          const f = async (u, o) => { if (/format=json/.test(u)) return yanit({ product: { pk: 7, in_stock: true, attributes: { EbatBoyut: olcu } }, variants: [] }); if (o && o.method === "POST") sepet = [{ product: { pk: 7 } }]; return yanit({ basket: { basketitem_set: sepet } }); };
+          const AF = Object.getPrototypeOf(async function () {}).constructor, kod = k.acilan[0].cart.replace(/\)\(\[\{"u":.*?\}\]\)/, ')([{"u":"/havlu","sz":"50x70 cm"}])');
+          return JSON.parse(await new AF("fetch", "document", "sessionStorage", kod)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null }));
+        };
+        const h1 = await havlu("50 x 70 cm"), h2 = await havlu("70 x 140 cm");
+        bak("sepet: ölçüsü ürünün kendi özelliği olan havlu eklenir, başka ölçü eklenmez", h1.items[0].ok && !h1.fallback && !!h2.fallback, JSON.stringify([h1, h2]));
         const tuk = await calistir(false), yok = await calistir(null);
         bak("sepet: mağaza 'tükendi' derse sürücü denenmez, ürün eklendi sayılmaz", !tuk.drv && !tuk.j.items[0].ok && tuk.j.items[0].err === "Stokta kalmamış", JSON.stringify(tuk));
         bak("sepet: servis ürünü okuyamazsa sürücüye düşülür", yok.drv, JSON.stringify(yok)); k.t.w.close();

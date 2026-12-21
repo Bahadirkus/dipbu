@@ -2419,6 +2419,9 @@
           let o = null;
           if (it.sz) o = v && (v.options.find(o => norm(o.label) === norm(it.sz)) || v.options.find(o => alt(o.label).includes(norm(it.sz))));
           else { const tek = (v.options || []).filter(o => o.product && o.is_selectable !== false && o.in_stock !== false); if (tek.length === 1) o = tek[0]; }   // tek ebatlı ürün: mağazadaki tek seçenek ("Tek Beden")
+          // Ölçü seçenek değil, bu adresteki ürünün kendi özelliğiyse (Madame Coco "EbatBoyut": "50 x 70 cm") ürün zaten doğru ölçüdür
+          const sade = x => norm(x).replace(/\s+/g, "").replace(/CM$/, ""), at = d.j.product.attributes || {};
+          if (!v && it.sz && Object.keys(at).some(k => /ebat|boyut|beden|size/i.test(k) && sade(at[k]) === sade(it.sz))) o = { product: { pk: pk, in_stock: ok }, is_selectable: true };
           if (!o || !o.product) { res.err = it.sz ? "Beden mağazada bulunamadı" : "Bedeni mağazanın sayfasında seç"; out.push(res); continue; }
           pk = o.product.pk; ok = o.is_selectable !== false && o.product.in_stock !== false && !(typeof o.product.stock === "number" && o.product.stock <= 0);
         }
@@ -2448,7 +2451,7 @@
         var c = roots[r].querySelectorAll("[data-name],button,a,[role=button]");
         for (var i = 0; i < c.length; i++) {
           var e = c[i], t = String(e.innerText || e.textContent || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("tr");
-          if ((e.getAttribute("data-name") === "Tümünü Reddet" || RX.test(t)) && e.getClientRects().length) { hit = e; break; }
+          if ((e.getAttribute("data-name") === "Tümünü Reddet" || RX.test(t) || (t === "reddet" && /çerez/i.test(((e.closest("[role=dialog],[aria-modal=true],[class*=cookie i],[class*=cerez i],[id*=cookie i],[class*=modal i],form") || e.parentElement || e).textContent || "").slice(0, 3000)))) && e.getClientRects().length) { hit = e; break; }
         }
       }
       if (hit) {
