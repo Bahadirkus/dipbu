@@ -107,7 +107,7 @@ try {
   const onb = await api("POST", "/manken", { cins: "kadin", urunler: u1 }, A); V = await genel(); bak("önbellekten gelen görsel sayılmaz", onb.j.yeni === false && V.donem.bugun.mankende === 3);
   // Avatar ve Kendinde gör (Plus: inceleme hesabı)
   const kare = "data:image/jpeg;base64," + PNG.toString("base64"), av = await api("POST", "/avatar", { kisi: "ben", cins: "kadin", boy: 170, kilo: 60, kareler: [kare, kare, kare] }, T); V = await genel(); let r = uyeBul(V, "test@dipbu.app"), once2 = r;
-  const girMP = 3 * 504 * 504 / 1e6, avUsd = Math.round((4 * 0.000287 + 3 * 0.000059) * 1e5) / 1e5 + Math.round((0.015 + girMP * 0.002) * 1e5) / 1e5;
+  const adayUsd = girMP => Math.round((0.015 + girMP * 0.002) * 1e5) / 1e5, avUsd = adayUsd(3 * 504 * 504 / 1e6) + adayUsd((504 * 504 + 2 * 378 * 378) / 1e6);   // A önceki, B yeni ayar (omuz karesi yok)
   bak("avatar: görseller ayrı sayılır, jeton harcamaz, model fiyatıyla maliyet", av.st === 200 && V.donem.bugun.avatar === 2 && V.donem.bugun.avatarAdet === 1 && yakin(V.donem.bugun.usdTur.avatar, avUsd), [av.j, V.donem.bugun.usdTur, avUsd]);
   const sec = await api("POST", "/avatar/sec", { kisi: "ben", aday: 1 }, T), k1 = await manken(T, "", { avatar: "ben" }); V = await genel(); r = uyeBul(V, "test@dipbu.app");
   bak("Kendinde gör: ayrı sayılır, 2 jeton", sec.st === 200 && k1.st === 200 && V.donem.bugun.kendinde === 1 && r.kendinde === 1 && r.jeton - once2.jeton === 2 && yakin(r.usd - once2.usd, BIRIM), [k1.j, r, once2]);
