@@ -1700,7 +1700,7 @@ body.tr-acik{overflow:hidden}
 .tr-cer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tr-kar{fill:rgba(0,0,0,.45)}
 .tr-cizgi{fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
-.tr.tr-hizali .tr-cizgi{stroke:var(--red)}
+.tr-cizgi.tr-dolum{stroke:var(--red);stroke-width:4;stroke-dasharray:1 2;stroke-dashoffset:1;stroke-linecap:butt;transition:none}
 .tr.tr-cekti::after{content:"";position:absolute;inset:0;background:var(--paper);opacity:0;animation:tr-flas .35s ease-out;pointer-events:none}
 @keyframes tr-flas{0%{opacity:.35}100%{opacity:0}}
 .tr-adim{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 14px);display:flex;justify-content:center;gap:8px;margin:0;padding:0 16px;list-style:none}

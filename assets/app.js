@@ -6105,7 +6105,7 @@
      Kareler yalnızca bellekte; saklanmaz. */
   const TR = {
     yakinGir: 0.12, yakinCik: 0.135, uzakGir: 0.65, uzakCik: 0.58,   // yüz genişliği / kare genişliği
-    kirp: 0.7, keskin: 15, sabitMs: 700, yanMs: 400, mesajMs: 500, elleMs: 8000, isikAlt: 70, isikUst: 230,
+    kirp: 0.7, keskin: 15, sabitMs: 700, yanMs: 400, mesajMs: 500, elleMs: 8000, isikAlt: 105, isikUst: 230,
     duzGir: 0.10, yanGir: 0.36    // burnun yüz içindeki yeri: 0,5 düz; < 0,36 ya da > 0,64 yana dönük
   };
   const TR_ADIM = ["Önden", "Sağa", "Sola"];
@@ -6125,19 +6125,22 @@
     openSheet('<div class="av-s"><h2 id="sheet-t">Yüz tarama</h2><p class="kmb-hata" role="alert">' + esc(m) + '</p><button class="btn accent block" data-av-tara-yeniden>Yeniden tara</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
   }
   const yuzKutu = p => { let x0 = 1, x1 = 0, y0 = 1, y1 = 0; p.forEach(q => { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }); return { x0, x1, y0, y1 }; };
-  // Videodan yüz karesi: yüz hatlarının çevresi (saç, kulaklar, çene dahil) kare kırpılır, 504 px (Cloudflare: girdi < 512x512)
+  // Kaynak video ya da saklanan en iyi kare (canvas) olabilir
+  const trEn = v => v.videoWidth || v.width || 480, trBoy = v => v.videoHeight || v.height || 640;
+  /* Yüz karesi: yüz hatlarının çevresi (saç, kulaklar, çene dahil) kare kırpılır, 660 px. Sunucu ortasını alıp model sınırına (504) indirir:
+     yüz modele daha büyük ve net gider (22 Aralık 2026 ölçümü, api/avatar.js YUZ_ORTA). */
   function avKare(vid, p) {
-    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, c = document.createElement("canvas"); c.width = c.height = 504;
+    const vw = trEn(vid), vh = trBoy(vid), N = 660, c = document.createElement("canvas"); c.width = c.height = N;
     const { x0, x1, y0, y1 } = yuzKutu(p);
     const fw = (x1 - x0) * vw, fh = (y1 - y0) * vh, k = Math.min(Math.max(fw, fh) * 1.9, vw, vh);
     let sx = (x0 + x1) / 2 * vw - k / 2, sy = ((y0 + y1) / 2 * vh - fh * 0.12) - k / 2;   // biraz yukarı: saç sığsın
     sx = Math.max(0, Math.min(vw - k, sx)); sy = Math.max(0, Math.min(vh - k, sy));
-    c.getContext("2d").drawImage(vid, sx, sy, k, k, 0, 0, 504, 504);
+    c.getContext("2d").drawImage(vid, sx, sy, k, k, 0, 0, N, N);
     return c.toDataURL("image/jpeg", 0.9);
   }
   // Dördüncü kare: kameranın tam karesi, kırpılmadan (baş ve görünen ne varsa), en çok 378x504 içine sığdırılır
   function avKareTam(vid) {
-    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, o = Math.min(378 / vw, 504 / vh, 1), c = document.createElement("canvas");
+    const vw = trEn(vid), vh = trBoy(vid), o = Math.min(378 / vw, 504 / vh, 1), c = document.createElement("canvas");
     c.width = Math.round(vw * o); c.height = Math.round(vh * o);
     c.getContext("2d").drawImage(vid, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", 0.9);
@@ -6151,7 +6154,9 @@
     for (let i = 0; i < y.length; i++) y[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
     return y;
   }
-  function avIsik(vid, p) { try { const y = avOrnek(vid, p, 48); let t = 0; for (let i = 0; i < y.length; i++) t += y[i]; return t / y.length; } catch (e) { return 128; } }
+  /* Işık: karanlık ölçüsü yüzün ortalaması değil en parlak %10'luk kısmı (22 Aralık 2026). Ortalama < 70 kuralı iyi ışıktaki koyu tenli ve yarı
+     gölgedeki yüzü "ışık yetersiz" diye durduruyordu. 48 kamu malı yüz: iyi ışıkta bu değer 129–243, gerçekten karanlık karede 91 → eşik 105. */
+  function avIsik(vid, p) { try { const y = avOrnek(vid, p, 48).sort(); let t = 0; for (let i = 0; i < y.length; i++) t += y[i]; return { ort: t / y.length, parlak: y[Math.floor(y.length * 0.9)] }; } catch (e) { return { ort: 128, parlak: 200 }; } }
   function avKeskin(vid, p) {
     try {
       const n = 96, y = avOrnek(vid, p, n); let s = 0, s2 = 0, k = 0;
@@ -6159,6 +6164,21 @@
       return s2 / k - (s / k) ** 2;
     } catch (e) { return 999; }
   }
+  // Göz açıklığı (kapak aralığı / göz genişliği, iki gözün küçüğü): açık ~0,25-0,35, kırpma anında ~0,05
+  function avGoz(vid, p) {
+    const vw = trEn(vid), vh = trBoy(vid), u = (a, b) => Math.hypot((p[a].x - p[b].x) * vw, (p[a].y - p[b].y) * vh);
+    try { return Math.min(u(159, 145) / u(33, 133), u(386, 374) / u(263, 362)); } catch (e) { return 1; }
+  }
+  /* En iyi kare: sabit beklerken gelen karelerden en neti ve gözü açık olanı saklanır (yalnızca bellekte), süre dolunca o kullanılır.
+     Hiçbir kareyi engellemez; yalnızca sıralar. Göz ölçüsü yana dönük karede güvenilmez, orada yalnız netlik. */
+  function avEnIyi(T, vid, p, onden) {
+    const k = avKeskin(vid, p), puan = k * (onden && avGoz(vid, p) < 0.14 ? 0.1 : 1);
+    if (k < TR.keskin || (T.en && T.en.puan >= puan)) return;
+    const c = (T.en && T.en.c) || document.createElement("canvas"); c.width = vid.videoWidth; c.height = vid.videoHeight;
+    c.getContext("2d").drawImage(vid, 0, 0); T.en = { c, p, puan };
+  }
+  // Çerçeve çizgisi sabit kalınan süre kadar dolar (0–1)
+  function trDolum(o) { const e = document.querySelector("#av-tr .tr-dolum"); if (e) e.style.strokeDashoffset = 1 - Math.max(0, Math.min(1, o)); }
   function avOnay() {
     try { if (NP.Haptics && NP.Haptics.impact) NP.Haptics.impact({ style: "LIGHT" }); else if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
     const el = trEl(); if (el) { el.classList.remove("tr-cekti"); void el.offsetWidth; el.classList.add("tr-cekti"); }
@@ -6180,7 +6200,7 @@
     const svg = el.querySelector(".tr-cer");
     svg.setAttribute("viewBox", "0 0 " + sw + " " + sh);
     svg.innerHTML = '<defs><mask id="tr-m"><rect width="' + sw + '" height="' + sh + '" fill="#fff"/><path d="' + bas + '" fill="#000"/><path d="' + gov + '" fill="#000"/></mask></defs>' +
-      '<rect class="tr-kar" width="' + sw + '" height="' + sh + '" mask="url(#tr-m)"/><path class="tr-cizgi" d="' + ust + " " + om(-1) + " " + om(1) + '"/>';
+      '<rect class="tr-kar" width="' + sw + '" height="' + sh + '" mask="url(#tr-m)"/><path class="tr-cizgi" d="' + ust + " " + om(-1) + " " + om(1) + '"/><path class="tr-cizgi tr-dolum" pathLength="1" d="' + ust + '"/>';
   }
   // Mesaj: en az yarım saniye aynı kalır; aday mesaj değişse de bu süre dolmadan yazılmaz
   function trMesaj(T, m) {
@@ -6193,7 +6213,7 @@
   function trAdimCiz(T) {
     document.querySelectorAll(".tr-adim li").forEach((li, i) => { li.classList.toggle("on", i === T.adim); li.classList.toggle("ok", i < T.adim); });
     const e = document.querySelector("[data-av-elle]"); if (e) e.hidden = true;
-    T.adimT = performance.now(); T.okT = 0; T.goster = ""; T.gosterT = 0;
+    T.adimT = performance.now(); T.okT = 0; T.en = null; trDolum(0); T.goster = ""; T.gosterT = 0;
   }
   function trHazirYaz(m, ayrinti) {
     const el = trEl(); if (!el) return; const h = el.querySelector(".tr-hazir"); if (!h) return;
@@ -6260,8 +6280,9 @@
     };
     const yumusat = o => { const s = T.s, a = 0.35; if (!s) return (T.s = Object.assign({}, o)); for (const k in o) s[k] += a * (o[k] - s[k]); return s; };
     const cek = (p, s) => {
-      T.kareler.push(avKare(vid, p));
-      if (T.adim === 0) T.tam = avKareTam(vid);
+      const en = T.en || { c: vid, p };   // sabit beklerken saklanan en iyi kare; elle çekimde o anki kare
+      T.kareler.push(avKare(en.c, en.p));
+      if (T.adim === 0) T.tam = avKareTam(en.c);
       else if (T.adim === 1) T.yan = s.r < 0.5 ? -1 : 1;
       avOnay(); T.adim++;
       if (T.adim >= 3) { const k = T.kareler.concat(T.tam ? [T.tam] : []); avTaraDur(T); avUret(k); return true; }
@@ -6273,9 +6294,9 @@
       const L = algila(performance.now() + 0.001);
       if (L.length !== 1) { trZorla(T, L.length > 1 ? "Çerçevede yalnızca sen ol, yeniden çek" : "Yüz algılanamadı. Yüzün çerçevede görünsün, yeniden çek"); return; }
       const p = L[0];
-      if (avIsik(vid, p) < TR.isikAlt) { trZorla(T, "Işık yetersiz. Aydınlık bir yere geçip yeniden çek"); return; }
+      if (avIsik(vid, p).parlak < TR.isikAlt) { trZorla(T, "Işık yetersiz. Aydınlık bir yere geçip yeniden çek"); return; }
       if (avKeskin(vid, p) < TR.keskin) { trZorla(T, "Fotoğraf bulanık çıktı. Telefonu sabit tutup yeniden çek"); return; }
-      cek(p, olc(p));
+      T.en = null; cek(p, olc(p));
     };
     const dongu = () => {
       if (T.bitti || AVT !== T || !trEl()) { avTaraDur(T); return; }
@@ -6300,8 +6321,8 @@
           const m = ekrandan(), dx = Math.abs(s.cx - m.x), dy = Math.abs(s.cy - m.y);
           const ortaGir = T.kenar ? 0.15 : 0.2; T.kenar = dx > ortaGir || dy > ortaGir * 1.1;
           const isik = avIsik(vid, p);
-          if (isik < TR.isikAlt) { trMesaj(T, "Işık yetersiz, aydınlık bir yere geç"); T.okT = 0; }
-          else if (isik > TR.isikUst) { trMesaj(T, "Yüzüne sert ışık geliyor, biraz yön değiştir"); T.okT = 0; }
+          if (isik.parlak < TR.isikAlt) { trMesaj(T, "Işık yetersiz, aydınlık bir yere geç"); T.okT = 0; }
+          else if (isik.ort > TR.isikUst) { trMesaj(T, "Yüzüne sert ışık geliyor, biraz yön değiştir"); T.okT = 0; }
           else if (T.yakin) { trMesaj(T, "Biraz yaklaş"); T.okT = 0; }
           else if (T.uzak) { trMesaj(T, "Telefonu biraz uzaklaştır"); T.okT = 0; }
           else if (T.adim === 0) {
@@ -6310,10 +6331,11 @@
             else {
               hizali = true;
               // Sabitlik: çapadan sapma küçükse süre işler; 0,7 sn dolunca çekilir (bulanıksa beklemeye devam)
-              if (!T.okT || Math.abs(s.cx - T.cap.cx) > 0.03 || Math.abs(s.cy - T.cap.cy) > 0.03 || Math.abs(s.gen / T.cap.gen - 1) > 0.08) { T.okT = ts; T.cap = { cx: s.cx, cy: s.cy, gen: s.gen }; }
+              if (!T.okT || Math.abs(s.cx - T.cap.cx) > 0.03 || Math.abs(s.cy - T.cap.cy) > 0.03 || Math.abs(s.gen / T.cap.gen - 1) > 0.08) { T.okT = ts; T.en = null; T.cap = { cx: s.cx, cy: s.cy, gen: s.gen }; }
               trMesaj(T, "Sabit tut…");
+              avEnIyi(T, vid, p, true);
               if (ts - T.okT >= TR.sabitMs) {
-                if (avKeskin(vid, p) < TR.keskin) { trMesaj(T, "Telefonu sabit tut"); T.okT = ts; }
+                if (!T.en) { trMesaj(T, "Telefonu sabit tut"); T.okT = ts; }
                 else if (cek(p, s)) return;
               }
             }
@@ -6321,12 +6343,12 @@
             // Yana dönüş: geniş tolerans; ikinci yan, ilkinin tersi
             const yanda = s.r < TR.yanGir || s.r > 1 - TR.yanGir, dogruYan = T.adim === 1 || (T.yan < 0 ? s.r > 0.5 : s.r < 0.5);
             if (yanda && dogruYan) {
-              hizali = true; if (!T.okT) T.okT = ts; trMesaj(T, "Sabit tut…");
-              if (ts - T.okT >= TR.yanMs) { if (avKeskin(vid, p) < TR.keskin) { trMesaj(T, "Telefonu sabit tut"); T.okT = ts; } else if (cek(p, s)) return; }
+              hizali = true; if (!T.okT) { T.okT = ts; T.en = null; } trMesaj(T, "Sabit tut…"); avEnIyi(T, vid, p, false);
+              if (ts - T.okT >= TR.yanMs) { if (!T.en) { trMesaj(T, "Telefonu sabit tut"); T.okT = ts; } else if (cek(p, s)) return; }
             } else { T.okT = 0; trMesaj(T, T.adim === 1 ? "Başını yavaşça sağa çevir" : "Şimdi diğer yana çevir"); }
           }
         }
-        el.classList.toggle("tr-hizali", hizali);
+        trDolum(hizali && T.okT ? (ts - T.okT) / (T.adim === 0 ? TR.sabitMs : TR.yanMs) : 0);
       }
       T.raf = requestAnimationFrame(dongu);
     };
