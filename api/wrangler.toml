@@ -32,6 +32,12 @@ class_name = "Defter"
 name = "AVATAR"
 class_name = "Avatar"
 
+# Bildirimler (api/bildirim.js): cihaz adresleri ve izinler, izlenen kombinler, gönderim kuyruğu ve listesi. Tek nesne, kendi alarmıyla çalışır.
+# Gizli değişken FCM_SERVICE_ACCOUNT'u api.yml GitHub'dan aktarır; yoksa bildirim gönderilmez, gerisi çalışır.
+[[durable_objects.bindings]]
+name = "BILDIRIM"
+class_name = "Bildirim"
+
 [[migrations]]
 tag = "uye-v1"
 new_sqlite_classes = ["Uye"]
@@ -49,6 +55,10 @@ new_sqlite_classes = ["Defter"]
 [[migrations]]
 tag = "avatar-v1"
 new_sqlite_classes = ["Avatar"]
+
+[[migrations]]
+tag = "bildirim-v1"
+new_sqlite_classes = ["Bildirim"]
 
 # Ürün fotoğraflarını modele vermeden önce küçültmek için (ücretsiz plan: ayda 5.000 dönüşüm)
 [images]

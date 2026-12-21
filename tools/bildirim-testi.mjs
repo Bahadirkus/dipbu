@@ -1,0 +1,233 @@
+/* Bildirim sunucusunun testi: gerçek Worker kodu (api/), sahte Firebase ve sahte Google. Ağa çıkmaz, kimseye bildirim gitmez.
+   Ürün yenileme tarafı da gerçektir: tools/feed/bildir.js sahte bir katalogla bu sunucuya aktarır.
+       npm i --no-save miniflare@4 && node tools/bildirim-testi.mjs      (miniflare yoksa atlanır) */
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import crypto from "node:crypto";
+import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
+const require = createRequire(import.meta.url), KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+let MF; try { MF = require("miniflare"); } catch (e) { console.log("ATLANDI: miniflare kurulu değil (" + e.code + ")"); process.exit(0); }
+const { AYAR, trAn, trSaat, trHaftaGunu, etkinAn, sessizMi } = await import("../api/bildirim-ayar.js");
+
+const sonuc = []; const bak = (ad, ok, ay) => { sonuc.push(!!ok); console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : "  (" + (typeof ay === "string" ? ay : JSON.stringify(ay)) + ")")); };
+const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+const SA = { client_email: "test@ornek.iam", project_id: "sahte", private_key: privateKey.export({ type: "pkcs8", format: "pem" }) };
+const SAAT = 3600e3, GUN = 24 * SAAT, PAROLA = "test-parola", KOKEN = "https://dipbu.app";
+
+// --- sahte dış dünya ---
+let giden = [], fcmHata = null, oauthHata = 0; const yanitlar = [];   // giden: FCM'e gelen iletiler; fcmHata(ileti) → durum kodu
+const disari = async req => {
+  const u = req.url;
+  if (u.includes("/oauth2/v3/certs")) return Response.json({ keys: [Object.assign(publicKey.export({ format: "jwk" }), { kid: "k1", alg: "RS256" })] });
+  if (u.includes("oauth2.googleapis.com/token") && oauthHata) return new Response("hata", { status: oauthHata });
+  if (u.includes("oauth2.googleapis.com/token")) return Response.json({ access_token: "erisim" });
+  if (u.includes("messages:send")) {
+    const m = (await req.json()).message, h = fcmHata && fcmHata(m);
+    if (h) return Response.json({ error: { status: h === 404 ? "UNREGISTERED" : "INTERNAL" } }, { status: h });
+    giden.push(m); return Response.json({ name: "x" });
+  }
+  return new Response("beklenmeyen istek: " + u, { status: 599 });
+};
+const dosya = ad => ({ type: "ESModule", path: path.join(KOK, "api", ad), contents: fs.readFileSync(path.join(KOK, "api", ad), "utf8") });
+const giris = { type: "ESModule", path: path.join(KOK, "api", "__test.js"), contents: `
+const KAYIT = []; for (const m of ["log", "error", "warn", "info"]) { const e = console[m]; console[m] = (...a) => { KAYIT.push(a.map(String).join(" ")); }; }
+import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Manken, Defter, Avatar };
+export class BildirimT extends Bildirim { kay(ms) { this._kay = ms; return this._simdi(); } sql(s, b) { return this._q(s, ...(b || [])); } async an() { return this.ctx.storage.getAlarm(); } kayitlar() { return KAYIT; } async alarmDene() { await this.alarm(); return true; } }
+export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__t") { const g = await r.json(); return Response.json({ r: (await env.BILDIRIM.get(env.BILDIRIM.idFromName("merkez"))[g.m](...(g.a || []))) ?? null }); } return W.fetch(r, env, ctx); }, scheduled: W.scheduled };` };
+const mf = new MF.Miniflare({ modules: [giris, ...fs.readdirSync(path.join(KOK, "api")).filter(f => f.endsWith(".js")).map(dosya)], modulesRoot: path.join(KOK, "api"), compatibilityDate: "2026-08-01", outboundService: disari,
+  durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "Manken"], ["DEFTER", "Defter"], ["AVATAR", "Avatar"], ["BILDIRIM", "BildirimT"]].map(([a, c]) => [a, { className: c, useSQLite: true }])),
+  bindings: { FCM_SERVICE_ACCOUNT: JSON.stringify(SA), GOOGLE_AUD: "gaud", APPLE_AUD: "", INCELEME_EPOSTA: "test@dipbu.app", YONETIM_OZETI: crypto.createHash("sha256").update(PAROLA).digest("hex"), GIRISSIZ_HAFTA: "0" } });
+const URL_ = String(await mf.ready).replace(/\/$/, "");
+const T = async (m, ...a) => (await (await fetch(URL_ + "/__t", { method: "POST", body: JSON.stringify({ m, a }) })).json()).r;
+const cihazAd = ad => (ad + "-cihaz-0000000000").slice(0, 24);
+const api = async (y, yol, govde, kim, ek) => { const r = await fetch(URL_ + yol, { method: y, headers: Object.assign({ origin: KOKEN, "content-type": "application/json" }, kim ? { "x-dipbu-cihaz": cihazAd(kim.c || kim.ad) } : {}, kim && kim.oturum ? { authorization: "Bearer " + kim.oturum } : {}, ek || {}), body: govde ? JSON.stringify(govde) : undefined }); const ham = await r.text(); yanitlar.push(ham); let j = {}; try { j = JSON.parse(ham); } catch (e) {} return { st: r.status, j }; };
+const yonet = (yol, g) => api(g ? "POST" : "GET", "/bildirim/yonetim/" + yol, g, null, { "x-dipbu-yonetim": PAROLA });
+const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+async function uye(ad, eposta) {
+  const g = b64({ alg: "RS256", kid: "k1" }) + "." + b64({ iss: "https://accounts.google.com", aud: "gaud", sub: ad, email: eposta, email_verified: true, name: ad, iat: Date.now() / 1000 | 0, exp: (Date.now() / 1000 | 0) + 3000 });
+  const r = await api("POST", "/uye/giris", { saglayici: "google", token: g + "." + crypto.createSign("RSA-SHA256").update(g).sign(privateKey, "base64url") }, { ad });
+  return { ad, oturum: r.j.oturum, surum: 0 };
+}
+async function yaz(k, veri) { const r = await api("PUT", "/uye/veri", { veri, taban: k.surum }, k); k.surum = r.j.surum; return r; }
+const kayit = (k, o) => api("PUT", "/bildirim/kayit", Object.assign({ token: "tok-" + (k.c || k.ad), platform: "ios", fiyat: true, kampanya: false }, o || {}), k);
+const liste = async (k, konular) => (await api("POST", "/bildirim/liste", { konular: konular || [] }, k)).j;
+
+// --- saat: her adım bir öncekinden ileride (t0: gelecek Pazartesi) ---
+let t0 = trAn(Date.now(), 0, 1); while (trHaftaGunu(t0 + 12 * SAAT) !== 1) t0 += GUN;
+const an = (gun, saat) => t0 + gun * GUN + saat * SAAT;
+const git = async (gun, saat) => { await T("kay", an(gun, saat) - Date.now()); };
+const calis = async () => { for (let i = 0; i < 30; i++) { await T("tik"); const k = await T("sql", "SELECT (SELECT COUNT(*) FROM kuyruk) + (SELECT COUNT(*) FROM kampanya WHERE durum = 'gidiyor') n"); if (!k[0].n) break; if (i > 3) break; } const g = giden; giden = []; return g; };
+
+// --- ürün yenileme: gerçek bildir.js, sahte katalog ---
+const G = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-bil-")); fs.mkdirSync(path.join(G, "data", "katalog"), { recursive: true });
+fs.writeFileSync(path.join(G, "data", "campaigns.js"), 'window.BRANDS={koton:{name:"Koton"},hotic:{name:"Hotiç"},puma:{name:"Puma"}};window.PRODUCTS=[{k:"bot",name:"Bot ve çizme"},{k:"triko",name:"Triko"}];');
+Object.assign(process.env, { ALARM_DENEME: "1", DIPBU_KOK: G, FCM_SERVICE_ACCOUNT: JSON.stringify(SA), BILDIRIM_API: URL_ + "/bildirim/besleme", BILDIRIM_BEKLE: "10" });
+const F = require("./feed/bildir.js");
+const U = ad => "https://www.koton.com/" + ad, isoTR = () => new Date(Date.now() + 3 * SAAT).toISOString().slice(0, 16);
+let DEALS = [];
+async function yenile(gun, saat, fiyatlar, dusenler, eski) {
+  const log = console.log; console.log = () => {};
+  try {
+    fs.writeFileSync(path.join(G, "data", "katalog", "koton-triko.js"), '(window.KATALOG=window.KATALOG||{})["koton|triko"]=' + JSON.stringify({ ub: "https://www.koton.com/", ib: "", ab: "", at: eski || isoTR(), r: Object.entries(fiyatlar).map(([a, f]) => ["Ürün " + a, f, 0, a, "", "k", ["M"], "Koton", ""]) }));
+    fs.writeFileSync(path.join(G, "data", "products.js"), "window.PRODUCT_SEEN={koton:'" + isoTR() + "',hotic:'" + isoTR() + "',puma:'" + isoTR() + "'};window.DEALS=" + JSON.stringify(DEALS));
+    await git(gun, saat);
+    const d = (dusenler || []).map(x => Object.assign({ s: "koton", n: "Koton Kazak" }, x, { u: U(x.a) }));
+    await F.aktar({ at: new Date(an(gun, saat)).toISOString(), d }, d.filter(x => (1 - x.simdi / x.once) * 100 >= 5));
+  } finally { console.log = log; }
+}
+const kombin = (id, parca) => ({ id, t: "Kombin " + id, at: 1, cins: "kadin", slotlar: parca.map(([a, f]) => ({ pc: {}, u: U(a), s: "koton", f })) });
+
+try {
+  bak("ayar: sessiz saat 22:00-09:00; 21:59 açık, 22:00 ve 08:59 sessiz, 09:00 açık", !sessizMi(trAn(t0, 21) + 59 * 60e3) && sessizMi(trAn(t0, 22)) && sessizMi(trAn(t0, 8) + 59 * 60e3) && !sessizMi(trAn(t0, 9)));
+  bak("ayar: 00:40 aynı günün 09:00'una, 23:00 ertesi günün 09:00'una ertelenir", etkinAn(trAn(t0, 0) + 40 * 60e3) === trAn(t0, 9) && etkinAn(trAn(t0, 23)) === trAn(t0, 9, 1) && trSaat(etkinAn(trAn(t0, 23))) === 9);
+  bak("ürün kimliği üç yerde aynı (uygulama, ürün yenileme, sunucu)", (() => { const src = fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8"), i = src.indexOf("function pidOf("), g = src.slice(i, src.indexOf("\n  }", i) + 4); return i > 0 && [U("a"), "https://x.com/ş?y=1"].every(u => new Function(g + ";return pidOf(" + JSON.stringify(u) + ")")() === F.pidOf(u)); })());
+  bak("uygulamadaki onay metni sınırlarla aynı", new RegExp("Günde en çok " + AYAR.KAMPANYA_GUN + ", haftada en çok " + AYAR.KAMPANYA_HAFTA + " bildirim\\. " + AYAR.SESSIZ_BAS + ":00 ile 0" + AYAR.SESSIZ_BIT + ":00 arasında").test(fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8")));
+
+  const D = await uye("deneme", "test@dipbu.app"), A = await uye("ayse", "ayse@ornek.com"), B = await uye("web", "web@ornek.com"), M = { ad: "misafir" };
+  bak("giriş: üç üye", D.oturum && A.oturum && B.oturum);
+
+  // === İzinsiz erişim ===
+  bak("güvenlik: imzasız ve yanlış imzalı besleme reddedilir", (await fetch(URL_ + "/bildirim/besleme")).status === 403 && (await fetch(URL_ + "/bildirim/besleme", { method: "POST", body: "{}", headers: { "x-dipbu-besleme": Date.now() + "." + "0".repeat(64) } })).status === 403);
+  bak("güvenlik: yanlış parolayla yönetim kapalı; başka siteden istek kapalı", (await api("GET", "/bildirim/yonetim/ozet", null, null, { "x-dipbu-yonetim": "x" })).st === 403 && (await api("POST", "/bildirim/liste", {}, A, { origin: "https://kotu.com" })).st === 403);
+
+  /* Yönetim uçları: sayfanın çağırdığı HER uç (liste sayfanın kaynağından okunur; yeni uç eklenirse kendiliğinden sınanır) parolasız,
+     yanlış parolayla, üye ya da test hesabı oturumuyla ve parola başka yerde gönderilerek denenir: hepsi 403, hiçbir şey değişmez. */
+  {
+    const uclar = [...new Set([...fs.readFileSync(path.join(KOK, "yonetim-bildirim.html"), "utf8").matchAll(/cagir\("([a-z]+)"/g)].map(m => m[1]))].sort();
+    bak("yönetim: sayfanın kullandığı uçlar: " + uclar.join(", "), uclar.join() === "ayar,deneme,gonder,iptal,ozet,say", uclar);
+    await kayit(D, { kampanya: true });
+    const bekleyen = (await yonet("gonder", { baslik: "Bekleyen", metin: "x", yol: "/", hedef: { tur: "herkes" }, zaman: Date.now() + 5 * GUN })).j.id;
+    const hal = async () => JSON.stringify([await T("sql", "SELECT * FROM kampanya"), await T("sql", "SELECT * FROM ayar WHERE ad = 'hedef'"), await T("sql", "SELECT COUNT(*) n FROM gonderi")]);
+    const G2 = { ayar: { hedef: "herkes" }, iptal: { id: bekleyen }, say: { hedef: { tur: "herkes" } }, deneme: { baslik: "a", metin: "b", yol: "/" }, gonder: { baslik: "a", metin: "b", yol: "/", hedef: { tur: "herkes" }, zaman: 0 }, ozet: null };
+    const AD = { ayar: "Herkese aç", iptal: "iptal", say: "kişi sayısı", deneme: "test hesabına gönder", gonder: "gönder ve zamanla", ozet: "kayıt listesi" };
+    const once = await hal(); giden = [];
+    for (const u of uclar) {
+      const y = G2[u] ? "POST" : "GET", yol = "/bildirim/yonetim/" + u, st = {};
+      st.kimliksiz = (await api(y, yol, G2[u])).st;
+      st.yanlisParola = (await api(y, yol, G2[u], null, { "x-dipbu-yonetim": "yanlis" })).st;
+      st.uyeOturumu = (await api(y, yol, G2[u], A)).st;
+      st.testHesabi = (await api(y, yol, G2[u], D)).st;
+      st.parolaAdreste = (await api(y, yol + "?x-dipbu-yonetim=" + PAROLA + "&parola=" + PAROLA, G2[u] && Object.assign({ parola: PAROLA }, G2[u]))).st;
+      st.parolaOzeti = (await api(y, yol, G2[u], null, { "x-dipbu-yonetim": crypto.createHash("sha256").update(PAROLA).digest("hex") })).st;
+      st.baskaSite = (await api(y, yol, G2[u], null, { "x-dipbu-yonetim": PAROLA, origin: "https://kotu.com" })).st;
+      bak("yönetim: " + AD[u] + " (" + y + " " + yol + ") kimliksiz ve yetkisiz istek 403", Object.values(st).every(x => x === 403), st);
+    }
+    bak("yönetim: reddedilen isteklerden sonra kayıtlar, “herkese aç” ve bekleyen gönderim aynı, bildirim gitmedi", (await hal()) === once && !giden.length && (await yonet("ozet")).j.hedef === "deneme");
+    const dogru = {}; for (const u of ["ozet", "say", "iptal"]) dogru[u] = (await yonet(u, G2[u])).st;
+    bak("yönetim: doğru parolayla aynı uçlar çalışır", Object.values(dogru).every(x => x === 200), dogru);
+    await T("sql", "DELETE FROM kampanya"); await T("sql", "DELETE FROM cihaz"); await T("sql", "UPDATE kisi SET cins = NULL, ilgi = NULL");
+  }
+
+  // === 1. Favori kombin ===
+  const K1 = kombin("k1", [["a", 600], ["b", 400]]);                       // 1000 TL: eşik 100 TL ve %5
+  const K2 = kombin("k2", [["c", 1000], ["d", 2000]]);                     // 3000 TL: %5 = 150 TL
+  const K3 = kombin("k3", [["a", 600], ["yok", 900]]);                     // bir parça stokta değil
+  const K4 = { id: "k4", t: "Eksik", slotlar: [{ u: U("a"), f: 600 }, { u: U("b") }] };   // kayıt anındaki fiyatı bilinmeyen parça
+  for (const k of [D, A, B]) await yaz(k, { like: [U("a")], kombinler: [K1, K2, K3, K4] });
+  await kayit(D); await kayit(A); await kayit(M, { platform: "android", kombinler: [K1] });
+  await yenile(0, 12, { a: 600, b: 400, c: 1000, d: 2000 }); bak("kombin: fiyat değişmediyse bildirim yok", (await calis()).length === 0);
+  await yenile(0, 13, { a: 600, b: 310, c: 880, d: 2000 });
+  bak("kombin: 90 TL (%9) düşüş yetmez (en az 100 TL); 120 TL (%4) düşüş yetmez (en az %5)", (await calis()).length === 0);
+  await yenile(0, 14, { a: 550, b: 350, c: 850, d: 2000 });
+  let g = await calis();
+  bak("güvenlik anahtarı kapalıyken yalnızca test hesabının cihazına gider", g.length === 2 && g.every(m => m.token === "tok-deneme"), g.map(m => m.token));
+  bak("kombin: 1000 → 900 (tam 100 TL ve %10) ve 3000 → 2850 (tam %5) gider; içerik ve kombin kimliği", g.some(m => m.data.kb === "k1" && m.notification.title === "Favorindeki kombin ucuzladı" && m.notification.body === "Kombin k1: 1.000 TL → 900 TL (%10)") && g.some(m => m.data.kb === "k2"), g.map(m => m.notification.body));
+  bak("kombin: stokta olmayan parça ve fiyatı bilinmeyen parça varsa gitmez", !g.some(m => /k3|k4/.test(m.data.kb)));
+  bak("yönetim: herkese aç", (await yonet("ayar", { hedef: "herkes" })).j.hedef === "herkes");
+  await yenile(0, 15, { a: 550, b: 350, c: 850, d: 2000 }); g = await calis();
+  bak("kombin: açılınca diğer izinliler alır (üye ve üye olmayan), test hesabı ikinci kez almaz", g.length === 3 && g.filter(m => m.token === "tok-ayse").length === 2 && g.filter(m => m.token === "tok-misafir").length === 1, g.map(m => m.token + m.data.kb));
+  bak("kombin: iOS ve Android iletisi aynı içerikte", (() => { const i = g.find(m => m.token === "tok-ayse" && m.data.kb === "k1"), n = g.find(m => m.token === "tok-misafir"); return i && n && JSON.stringify(i.notification) === JSON.stringify(n.notification) && Object.keys(i.data).join() === Object.keys(n.data).join() && !!i.apns && !!n.android; })());
+  bak("kombin: yalnızca siteyi kullanan üyeye anlık bildirim yok, listede var", (await liste(B)).l.filter(n => n.tur === "kombin").length === 2);
+  await yenile(0, 16, { a: 400, b: 300, c: 850, d: 2000 }); bak("kombin: aynı gün daha da düşse ikinci bildirim yok (günde en çok 1)", (await calis()).length === 0);
+  await yenile(1, 12, { a: 400, b: 300, c: 850, d: 2000 }); g = await calis();
+  bak("kombin: ertesi gün yeni belirgin düşüş gider, değişmeyen kombin tekrarlanmaz", g.length === 3 && g.every(m => m.data.kb === "k1" && /1\.000 TL → 700 TL/.test(m.notification.body)), g.map(m => m.notification.body));
+  await yenile(2, 12, { a: 400, b: 300, c: 850, d: 2000 }); bak("kombin: fiyat aynı kaldıkça her gün tekrarlanmaz", (await calis()).length === 0);
+  await yenile(2, 14, { a: 600, b: 400, c: 850, d: 2000 }); await calis(); await yenile(3, 12, { a: 500, b: 400, c: 850, d: 2000 });
+  bak("kombin: fiyat geri çıkıp yeniden düşünce yeniden haber", (await calis()).filter(m => m.data.kb === "k1").length === 3);
+  // Gece okunan fiyat: sabah 09:00'da son veriyle doğrulanır
+  await yenile(4, 0.7, { a: 300, b: 300, c: 850, d: 2000 }); bak("sessiz saat: 00:40'taki düşüş gece gitmez", (await calis()).length === 0);
+  bak("sessiz saat: sunucu 09:00'a kurulur", Math.abs((await T("an")) + (an(4, 0.7) - Date.now()) - an(4, 4)) < 60e3 || Math.abs((await T("an")) + (an(4, 0.7) - Date.now()) - an(4, 9)) < 60e3);
+  await yenile(4, 2.7, { a: 580, b: 400, c: 850, d: 2000 }); await git(4, 9.02); bak("gönderim anında doğrulama: 02:40'ta fiyat geri çıktıysa sabah gitmez", (await calis()).length === 0);
+  await yenile(5, 2.7, { a: 300, b: 300, c: 850, d: 2000 }); await git(5, 9.02); g = await calis();
+  bak("sessiz saat: gece düşen ve düşük kalan fiyat 09:00'da gider", g.length === 3 && g.every(m => /→ 600 TL/.test(m.notification.body)), g.map(m => m.notification.body));
+  await yenile(6, 12, { a: 100, b: 100 }, [], "2026-01-01T00:00"); bak("doğrulama: mağazası bu okumada okunamamışsa gitmez", (await calis()).length === 0);
+
+  // === Favori ürün (konu) ===
+  await yenile(7, 12, { a: 800, z: 95 }, [{ a: "a", once: 1000, simdi: 800 }, { a: "z", once: 98, simdi: 95 }, { a: "bitti", once: 500, simdi: 200 }]);
+  g = (await calis()).filter(m => m.topic);
+  bak("ürün: konuya gider; %3 düşüş ve stokta olmayan gitmez", g.length === 1 && g[0].topic === "u_" + F.pidOf(U("a")) && g[0].notification.body === "Koton Kazak: 1.000 TL → 800 TL (%20)" && g[0].data.kt === "triko" && g[0].data.p === F.pidOf(U("a")), g);
+  await yenile(8, 0.7, { a: 700 }, [{ a: "a", once: 800, simdi: 700 }]); await yenile(8, 2.7, { a: 600 }, [{ a: "a", once: 700, simdi: 600 }]);
+  bak("ürün: gece iki kez düşen ürün gece gitmez", !(await calis()).length); await git(8, 9.05); g = (await calis()).filter(m => m.topic);
+  bak("ürün: sabah tek bildirim, ilk fiyattan son fiyata", g.length === 1 && /800 TL → 600 TL \(%25\)/.test(g[0].notification.body), g.map(m => m.notification.body));
+  await yenile(9, 0.7, { a: 500 }, [{ a: "a", once: 600, simdi: 500 }]); await yenile(9, 2.7, { a: 600 }); await git(9, 9.05);
+  bak("ürün: sabaha kadar eski fiyatına dönen gitmez", !(await calis()).some(m => m.topic));
+  // Özel alarm
+  await yenile(9, 12, { q: 300 }, [{ a: "q", once: 400, simdi: 300, dip: 1, szt: ["g:M"], gs: ["k"] }]); g = (await calis()).filter(m => /^a_/.test(m.topic || ""));
+  bak("özel alarm: aynı konu adı ve metinle gider", g.length === 1 && g[0].topic === F.alarmKonu("koton", "g:M", "k") && g[0].notification.title === "Özel alarm: Koton M beden" && /en düşük fiyat/.test(g[0].notification.body) && g[0].data.b === "g:M", g);
+
+  // === 2. Liste ===
+  let L = await liste(A); const ur = L.l.filter(n => n.tur === "urun");
+  bak("liste: üyede favori ürün ve kombin bildirimleri birlikte, yeniden eskiye", ur.length === 2 && L.l.some(n => n.tur === "kombin") && L.l.every((n, i) => !i || n.t <= L.l[i - 1].t) && ur[0].v.kt === "triko", L.l.map(n => n.tur));
+  bak("liste: site ve uygulama aynı hesapta aynı listeyi görür", JSON.stringify((await liste(Object.assign({}, A, { c: "bilgisayar" }))).l) === JSON.stringify(L.l));
+  L = await liste(M, [["u_" + F.pidOf(U("a")), 0], [F.alarmKonu("koton", "g:M", "k"), 0]]);
+  bak("liste: üye olmayanda kendi sorduğu favoriler ve özel alarm; sorulan konular saklanmaz", L.l.some(n => n.tur === "urun") && L.l.some(n => n.tur === "alarm") && L.l.some(n => n.tur === "kombin") && !(await T("sql", "SELECT name FROM sqlite_master WHERE name LIKE '%begen%'")).length);
+  bak("liste: favoriye eklenmeden önceki düşüş görünmez", !(await liste(M, [["u_" + F.pidOf(U("a")), an(9, 0)]])).l.some(n => n.tur === "urun"));
+  bak("liste: başkasının bildirimi görünmez", !(await liste({ ad: "yabanci" })).l.length);
+  const son = (await liste(A)).l[0].t; await api("POST", "/bildirim/okundu", { t: son }, A);
+  bak("liste: okundu bilgisi hesapta; diğer cihazda da okunmuş", (await liste(Object.assign({}, A, { c: "bilgisayar" }))).okundu === son && (await liste(D)).okundu === 0);
+
+  // === 3. Kampanya ===
+  const kam = (o) => Object.assign({ baslik: "Hafta sonu", metin: "Botlarda indirim", yol: "https://dipbu.app/urun/bot?k=kadin", hedef: { tur: "herkes" }, zaman: 0 }, o || {});
+  await git(10, 10); await yonet("gonder", kam()); bak("kampanya: izin vermeyene gitmez (varsayılan kapalı)", (await calis()).length === 0);
+  await kayit(A, { kampanya: true, cins: "kadin", ilgi: { mag: ["koton"], mar: ["Nike"], kat: ["bot"] } }); await kayit(Object.assign({}, A, { c: "ayse-2" }), { platform: "android", kampanya: true, cins: "kadin", ilgi: { mag: ["koton"], mar: ["Nike"], kat: ["bot"] } });
+  await kayit(D, { kampanya: true, cins: "erkek", ilgi: { mag: ["hotic"] } }); await kayit(M, { platform: "android", fiyat: false, kampanya: true, cins: "erkek", ilgi: { mag: ["koton"] } });
+  const say = async h => (await yonet("say", { hedef: h })).j;
+  const s1 = await say({ tur: "herkes" });
+  bak("kampanya: gönderimden önce kişi sayısı (iki cihazlı üye bir kişi)", s1.kisi === 3 && s1.cihaz === 4 && s1.sinir === 0, s1);
+  bak("kampanya: cinsiyet ve mağaza hedefi", (await say({ tur: "cins", v: "kadin" })).kisi === 1 && (await say({ tur: "cins", v: "erkek" })).kisi === 2 && (await say({ tur: "magaza", v: "koton" })).kisi === 2 && (await say({ tur: "magaza", v: "hotic" })).kisi === 1);
+  bak("kampanya: dış adres ve boş metin kabul edilmez", (await yonet("gonder", kam({ yol: "https://kotu.com/x" }))).st === 400 && (await yonet("gonder", kam({ yol: "//kotu.com" }))).st === 400 && (await yonet("gonder", kam({ metin: " " }))).st === 400);
+  await yonet("gonder", kam({ hedef: { tur: "cins", v: "kadin" } })); g = await calis();
+  bak("kampanya: hedefteki kişinin iki cihazına, Dipbu sayfasıyla", g.length === 2 && g.every(m => m.data.yol === "#/urun/bot?k=kadin" && m.notification.title === "Hafta sonu"), g);
+  await yonet("gonder", kam({ baslik: "İkinci" })); g = await calis(); let kp = (await yonet("ozet")).j.kampanyalar[0];
+  bak("sınır: günde en çok 1; bugün almış kişi atlanır, kayda geçer", g.length === 2 && !g.some(m => /ayse/.test(m.token)) && kp.kisi === 2 && kp.sinir === 1 && kp.durum === "gitti", kp);
+  for (const [gun, ad] of [[11, "G2"], [12, "G3"]]) { await git(gun, 10); await yonet("gonder", kam({ baslik: ad })); await calis(); }
+  await git(13, 10); const s2 = await say({ tur: "herkes" }); await yonet("gonder", kam({ baslik: "G4" }));
+  bak("sınır: 7 günde en çok 3; dördüncüsü gitmez, sayım bunu önceden gösterir", (await calis()).length === 0 && s2.kisi === 0 && s2.sinir === 3, s2);
+  await yenile(13, 11, { a: 300 }, [{ a: "a", once: 600, simdi: 300 }]); bak("sınır: fiyat alarmı kampanya sınırına takılmaz", (await calis()).some(m => m.topic));
+  await git(20, 23); const z = (await yonet("gonder", kam({ baslik: "Gece" }))).j; bak("sessiz saat: 23:00'te gönderilen kampanya 09:00'a kurulur", z.zaman === an(21, 9) && !(await calis()).length, z);
+  await git(21, 9.01); bak("sessiz saat: 09:00'da gider", (await calis()).filter(m => m.notification.title === "Gece").length === 4);
+  const ip = (await yonet("gonder", kam({ baslik: "İptal", zaman: an(22, 20) }))).j; await yonet("iptal", { id: ip.id }); await git(22, 20.01); bak("kampanya: zamanlanan iptal edilince gitmez", !(await calis()).length);
+  await git(22, 21); await yonet("ayar", { hedef: "deneme" }); await yonet("gonder", kam({ baslik: "Prova" })); await yonet("ayar", { hedef: "herkes" }); g = await calis();
+  bak("deneme: anahtar kapalıyken hazırlanan, sonra açılsa da yalnızca test hesabına", g.length === 1 && g[0].token === "tok-deneme", g.map(m => m.token));
+  g = (await yonet("deneme", kam({ baslik: "Bana gönder" }))).j; bak("yönetim: “test hesabına gönder” yalnızca test hesabının cihazına", g.ok && giden.length === 1 && giden[0].token === "tok-deneme", g); giden = [];
+  fcmHata = m => m.token === "tok-ayse-2" ? 404 : 0; await git(29, 10); await yonet("gonder", kam({ baslik: "Silinmiş" })); await calis(); fcmHata = null;
+  bak("cihaz: uygulaması silinmiş telefonun adresi kayıttan düşer", !(await T("sql", "SELECT 1 x FROM cihaz WHERE token = 'tok-ayse-2'")).length);
+  fcmHata = () => 500; await git(30, 10); await yonet("gonder", kam({ baslik: "Arıza" })); await calis(); fcmHata = null; kp = (await yonet("ozet")).j.kampanyalar[0];
+  bak("kampanya: Firebase kabul etmediyse kayıtta hata; kişinin listesine ve sınırına yazılmaz", kp.kisi === 0 && kp.hata === 3 && !(await liste(A)).l.some(n => n.b === "Arıza"), kp);
+
+  // === Firebase anahtarı hiçbir yanıtta ve kayıtta yok (Firebase ve Google hata verirken de) ===
+  fcmHata = () => 401; await git(30, 11); await yonet("deneme", kam()); fcmHata = null; oauthHata = 500; await yonet("deneme", kam()); await T("alarmDene"); oauthHata = 0; await api("GET", "/saglik");
+  { const gizli = SA.private_key.split("\n").filter(x => x && !x.startsWith("-----")).concat("PRIVATE KEY", "erisim\""), log = await T("kayitlar"), tum = yanitlar.concat(log).join("\n");
+    bak("anahtar: hata kaydı yazıldı ama Firebase anahtarı ve erişim belgesi hiçbir yanıtta ve sunucu kaydında yok", log.some(x => /HTTP 500/.test(x)) && yanitlar.length > 80 && !gizli.some(x => tum.includes(x)), log.slice(0, 3)); }
+
+  // === Haftalık özet (Cuma 20:00) ===
+  const dl = (s, b, p, gg, o) => Object.assign({ s, b, p, g: gg, dip: 100, tk: 20, now: 100, dd: 3 }, o || {});
+  DEALS = [dl("koton", "Koton", "triko", ["kadin"]), dl("koton", "Koton", "bot", ["kadin"]), dl("hotic", "Hotiç", "bot", ["kadin"]), dl("puma", "Nike", "triko", ["kadin", "erkek"]),
+    dl("koton", "Koton", "triko", ["erkek"]), dl("koton", "Koton", "triko", ["kadin"], { dd: 9 }), dl("koton", "Koton", "triko", ["kadin"], { tk: 5 }), dl("hotic", "Hotiç", "triko", ["erkek"])];
+  const cuma = [40, 41, 42, 43, 44, 45, 46].find(x => trHaftaGunu(an(x, 12)) === 5);
+  await yenile(cuma - 1, 14, { a: 1 }); await git(cuma - 1, 20.01); bak("özet: Perşembe 20:00'de gitmez", !(await calis()).length);
+  await yenile(cuma, 14, { a: 1 }); bak("özet: Cuma 20:00'den önce gitmez", !(await calis()).length);
+  await git(cuma, 20.01); g = await calis();
+  bak("özet: izinli üyeye kişisel sayı (4 ürün: 2 Koton, 1 Nike, 1 bot); 7 günden eski, 14 günden az ölçülen ve başka cinsiyet sayılmaz", g.length === 1 && g[0].token === "tok-ayse" && g[0].notification.title === "Favorilerinde bu hafta 4 ürün en düşük fiyatında" && /Koton 2/.test(g[0].notification.body) && /Bot ve çizme 1/.test(g[0].notification.body) && /^#\/dipbu\?z=d/.test(g[0].data.yol), g.map(m => [m.token, m.notification]));
+  bak("özet: kayda değer ürünü olmayana (1 ürün) ve üye olmayana gitmez", !g.some(m => /deneme|misafir/.test(m.token)));
+  await git(cuma + 1, 20.01); await yenile(cuma + 1, 20.02, { a: 1 }); bak("özet: aynı hafta ikinci kez gitmez", !(await calis()).length);
+
+  // === İzin kapatma ve silme ===
+  await kayit(A, { fiyat: false, kampanya: true, cins: "kadin", ilgi: {} }); await yenile(50, 12, { a: 100, b: 100, c: 100, d: 100 }); g = await calis();
+  bak("izin: fiyat alarmını kapatan üyeye kombin gitmez, listesine yazılmaz", !g.some(m => m.token === "tok-ayse"), g.map(m => m.token));
+  await kayit(A, { fiyat: false, kampanya: false }); bak("izin: ikisi de kapanınca bildirim adresi, cinsiyet ve ilgi silinir", !(await T("sql", "SELECT 1 x FROM cihaz WHERE token = 'tok-ayse'")).length && (await T("sql", "SELECT cins, ilgi FROM kisi WHERE kim = 'u:google:ayse'")).every(r => r.cins === null && r.ilgi === null));
+  await kayit({ ad: "misafir", oturum: B.oturum }, { fiyat: true }); bak("giriş: misafir cihaz üye olunca hesaba bağlanır, misafir kaydı kalmaz", (await T("sql", "SELECT kim FROM cihaz WHERE token = 'tok-misafir'"))[0].kim === "u:google:web" && !(await T("sql", "SELECT 1 x FROM kisi WHERE kim LIKE 'c:misafir%'")).length);
+  await api("POST", "/uye/sil", {}, D); bak("hesap silme: cihaz, izlenen kombin ve bildirim listesi silinir", !(await T("sql", "SELECT 1 x FROM cihaz WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM kombin WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM gonderi WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM kisi WHERE kim = 'u:google:deneme'")).length);
+  await git(95, 12); await T("tik"); bak("saklama: 31 günden eski gönderim kaydı silinir", !(await T("sql", "SELECT 1 x FROM gonderi WHERE t < ?", [an(63, 0)])).length);
+  bak("üyelik: eşitleme yanıtı değişmedi", (await yaz(A, { like: [U("a")], kombinler: [K1] })).st === 200 && Object.keys((await api("GET", "/uye/veri", null, A)).j.veri).join() === "like,kombinler");
+} catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }
+await mf.dispose(); fs.rmSync(G, { recursive: true, force: true });
+const kalan = sonuc.filter(x => !x).length; console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + sonuc.length + ")"); process.exit(kalan ? 1 : 0);

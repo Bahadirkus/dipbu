@@ -42,8 +42,9 @@ jobs:
           DUSEN_FILE: /tmp/dusenler.json
           ZORLA: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: node tools/feed/run.js
-      # Favorideki ürünün fiyatı düştüyse telefona bildirim. FCM_SERVICE_ACCOUNT gizli değişkeni yoksa hiçbir şey yapmaz.
-      - name: Fiyatı düşenler için bildirim gönder
+      # Fiyat alarmları: son fiyatlar bildirim sunucusuna (api/bildirim.js) bırakılır, bildirimi o gönderir (sessiz saatte sabaha
+      # erteler). Sunucuya ulaşılamazsa gündüz eski yoldan gönderilir. FCM_SERVICE_ACCOUNT gizli değişkeni yoksa hiçbir şey yapmaz.
+      - name: Fiyat alarmları
         continue-on-error: true
         env:
           FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}

@@ -1953,6 +1953,75 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("v164: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
   } })();
+  /* Bildirimler (api/bildirim.js; sunucu tarafı tools/bildirim-testi.mjs): tek giriş ve tek işaret, liste, iki izin anahtarı, kampanya onayı,
+     cihaz kaydı, bildirime dokununca doğru sayfa. iOS ve Android aynı sonucu vermeli. */
+  await (async () => { {
+    const urun = "https://www.koton.com/bildirim-testi-urunu", KB = { id: "kbt1", t: "Ofis kombini", cins: "kadin", ortam: "gunluk", at: 5, slotlar: [{ pc: { kategori: "gomlek", arama: "beyaz gömlek", renk: "beyaz" }, u: urun, s: "koton", n: "Gömlek", b: "Koton", f: 900 }] };
+    const istek = [], LISTE = () => ({ okundu: 0, l: [
+      { id: 3, tur: "kampanya", t: Date.now() - 36e5, b: "Hafta sonu", m: "Botlarda indirim", v: { yol: "#/urun/bot?k=kadin" } },
+      { id: 2, tur: "kombin", t: Date.now() - 864e5, b: "Favorindeki kombin ucuzladı", m: "Ofis kombini: 900 TL → 700 TL (%22)", v: { kb: "kbt1" } },
+      { id: 1, tur: "urun", t: Date.now() - 5 * 864e5, b: "Favorindeki ürün ucuzladı", m: "Koton Kazak: 1.000 TL → 800 TL (%20)", v: { p: "abc12", u: urun, s: "koton", kt: "triko" } }] });
+    const fet = w => async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) });
+      if (/^\/bildirim\//.test(y)) { istek.push({ y, g, h: o.headers }); return J(y === "/bildirim/liste" ? LISTE() : { ok: true }); }
+      if (/dipbu-api/.test(String(u))) return { ok: false, status: 404, json: async () => ({}) };
+      const p = path.join(ROOT, y.replace(/^\//, "")), v = fs.existsSync(p) && !fs.statSync(p).isDirectory(); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; };
+    const once = ek => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-like", JSON.stringify([urun])); w.localStorage.setItem("ir-kombinler", JSON.stringify([KB])); w.fetch = fet(w); if (ek) ek(w); };
+    const tikla = async (t, sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 300); return true; };
+    // Site
+    const t = await ac("/", once());
+    bak("bildirim (site): okunmamış yokken işaret yok", !t.d.querySelector(".prof-btn.yeni") && !!t.d.querySelector(".prof-btn"));
+    await t.w.DIPBU_TEST.bil.cek(true); await bekle(100);
+    const li = istek.find(i => i.y === "/bildirim/liste");
+    bak("bildirim (site): liste isteği favorinin konusuyla; adres ya da kombin gönderilmiyor", !!li && li.g.konular.length === 1 && li.g.konular[0][0] === "u_" + t.w.DIPBU_TEST.bil.pidOf(urun) && !/koton\.com/.test(JSON.stringify(li.g)), JSON.stringify(li && li.g));
+    bak("bildirim (site): okunmamış varken profil düğmesinde tek işaret, sayfa yeniden çizilmeden", t.d.querySelectorAll(".prof-btn.yeni").length === 1 && /okunmamış/.test(t.d.querySelector(".prof-btn").getAttribute("aria-label")));
+    await tikla(t, ".prof-btn", 500);
+    bak("bildirim (site): Profil'de tek giriş satırı, sitede anahtar yok, yeni sekme yok", t.d.querySelectorAll('#app a[href$="/bildirimler"]').length === 1 && !!t.d.querySelector(".bil-bolum .p-row.yeni") && !t.d.querySelector("[data-bil-anahtar]") && !t.d.querySelector('#tabbar a[href*="bildirim"]'));
+    await tikla(t, '#app a[href$="/bildirimler"]', 500);
+    const sat = [...t.d.querySelectorAll(".bil-r")];
+    bak("bildirim (site): listede ürün, kombin ve kampanya; adres /bildirimler", sat.length === 3 && t.w.location.pathname === "/bildirimler" && sat.every(x => x.classList.contains("yeni")) && /^Bugün|^Dün/.test(sat[0].querySelector("small").textContent) && /Bildirimler/.test(t.d.title), sat.map(x => x.textContent).join(" | "));
+    bak("bildirim (site): liste açılınca okundu sunucuya yazılır", istek.some(i => i.y === "/bildirim/okundu" && i.g.t > 0));
+    bak("bildirim (site): ürün satırı katalog ürününü de açacak adreste", /\/dipbu\?p=abc12&mz=koton&kt=triko$/.test(sat[2].getAttribute("href")), sat[2].getAttribute("href"));
+    await tikla(t, sat[0], 500); bak("bildirim (site): kampanya satırı kendi sayfasını açar", t.w.location.pathname === "/urun/bot", t.w.location.href);
+    bak("bildirim (site): okununca işaret kalkar", !t.d.querySelector(".prof-btn.yeni"));
+    t.w.history.pushState(null, "", "/bildirimler"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(400);
+    await tikla(t, '.bil-r[data-bil="2"]', 700); bak("bildirim (site): kombin satırı o kombini açar", t.w.location.pathname === "/ai" && t.w.DIPBU_TEST.ai.durum().kb.kid === "kbt1", t.w.location.pathname);
+    bak("bildirim (site): JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
+    // Uygulama: iOS ve Android
+    const ozet = {};
+    for (const plat of ["ios", "android"]) {
+      istek.length = 0; const cagri = [], din = {}; let izin = "granted";
+      const FM = { addListener: (ad, f) => { din[ad] = f; return { remove() {} }; }, requestPermissions: async () => { cagri.push("izin"); return { receive: izin }; }, checkPermissions: async () => ({ receive: izin }), getToken: async () => ({ token: "tok" }),
+        deleteToken: async () => { cagri.push("adresSil"); }, subscribeToTopic: async o => { cagri.push("+" + o.topic); }, unsubscribeFromTopic: async o => { cagri.push("-" + o.topic); } };
+      const a = await ac("/", once(w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: { FirebaseMessaging: FM } }; }));
+      const kay = () => istek.filter(i => i.y === "/bildirim/kayit").map(i => i.g), an = tur => a.d.querySelector('[data-bil-anahtar="' + tur + '"]'), konu = "u_" + a.w.DIPBU_TEST.bil.pidOf(urun);
+      a.w.location.hash = "#/profil"; await bekle(400);
+      const r = {}; r.kapali = an("fiyat").getAttribute("aria-checked") + an("kampanya").getAttribute("aria-checked"); r.izinsiz = cagri.length + kay().length;
+      await tikla(a, an("kampanya"), 300); const on = (a.d.querySelector("#sheet") || {}).textContent || "";
+      r.onay = /Haftada bir/.test(on) && /kampanya ve indirim duyuruları/.test(on) && /Kabul ediyorum, aç/.test(on) && /kapatırsın/.test(on) && !cagri.length && an("kampanya").getAttribute("aria-checked") === "false";
+      await tikla(a, "#sheet [data-close-sheet].btn", 300); r.vazgec = !cagri.length && !kay().length;
+      await tikla(a, an("kampanya"), 300); await tikla(a, "#sheet [data-bil-onay]", 500);
+      const k1 = kay().slice(-1)[0] || {}; r.kampanya = an("kampanya").getAttribute("aria-checked") === "true" && an("fiyat").getAttribute("aria-checked") === "false" && k1.kampanya === true && k1.fiyat === false && !!k1.ilgi && !k1.kombinler && !cagri.includes("+" + konu); r.plat = k1.platform;
+      await tikla(a, an("fiyat"), 500); const k2 = kay().slice(-1)[0] || {};
+      r.fiyat = k2.fiyat === true && cagri.includes("+" + konu) && k2.kombinler.length === 1 && k2.kombinler[0].id === "kbt1" && k2.kombinler[0].slotlar[0].f === 900;
+      await tikla(a, an("fiyat"), 500); await tikla(a, an("kampanya"), 500); const k3 = kay().slice(-1)[0] || {};
+      r.kapat = k3.fiyat === false && k3.kampanya === false && !k3.token && cagri.includes("-" + konu) && cagri.includes("adresSil") && an("kampanya").getAttribute("aria-checked") === "false";
+      izin = "denied"; await tikla(a, an("fiyat"), 400); r.red = an("fiyat").getAttribute("aria-checked") === "false" && /Ayarlar/.test(a.d.getElementById("toast").textContent);
+      din.notificationActionPerformed({ notification: { data: { yol: "#/urun/bot?k=kadin", n: "3" } } }); await bekle(500); r.acKampanya = /^#\/urun\/bot/.test(a.w.location.hash);
+      din.notificationActionPerformed({ notification: { data: { p: "abc12", s: "koton", u: urun } } }); await bekle(400); r.acUrun = /^#\/dipbu\?p=abc12/.test(a.w.location.hash);
+      din.notificationActionPerformed({ notification: { data: { s: "koton", b: "g:M", k: "kadin" } } }); await bekle(400); r.acAlarm = /^#\/marka\/koton\?b=g%3AM&k=kadin/.test(a.w.location.hash);
+      din.notificationActionPerformed({ notification: { data: { kb: "kbt1", n: "2" } } }); await bekle(700); r.acKombin = a.w.location.hash === "#/ai" && a.w.DIPBU_TEST.ai.durum().kb.kid === "kbt1";
+      r.hata = a.hatalar.join(" · "); ozet[plat] = r; a.w.close();
+    }
+    const i = ozet.ios;
+    bak("bildirim (uygulama): iki anahtar da kapalı gelir, açılışta izin istenmez, kayıt gitmez", i.kapali === "falsefalse" && i.izinsiz === 0, JSON.stringify(i));
+    bak("bildirim (uygulama): kampanya anahtarı önce açık onay metnini gösterir; Vazgeç hiçbir şey açmaz", i.onay && i.vazgec);
+    bak("bildirim (uygulama): onaylayınca yalnızca kampanya açılır, fiyat alarmı kapalı kalır", i.kampanya);
+    bak("bildirim (uygulama): fiyat alarmı açılınca ürün konusuna abone olur, kombin ve kayıt anındaki fiyatı yazılır", i.fiyat);
+    bak("bildirim (uygulama): aynı yerden kapanır; ikisi de kapanınca sunucudaki kayıt ve bildirim adresi silinir", i.kapat);
+    bak("bildirim (uygulama): telefon izni kapalıysa anahtar açılmaz, ayarların yeri yazar", i.red);
+    bak("bildirim (uygulama): dokununca ürün, kombin, kampanya sayfası ve özel alarm açılır", i.acKampanya && i.acUrun && i.acAlarm && i.acKombin, JSON.stringify(i));
+    bak("bildirim (uygulama): Android iOS ile aynı", JSON.stringify(Object.assign({}, ozet.android, { plat: 0 })) === JSON.stringify(Object.assign({}, i, { plat: 0 })) && ozet.android.plat === "android" && i.plat === "ios" && !i.hata, JSON.stringify(ozet.android));
+  } })();
   let kalan = 0;
   sonuc.forEach(([ok, ad, ay]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ay ? "  (" + ay + ")" : "")); });
   console.log(kalan ? "SONUÇ: " + kalan + " test kaldı — yayın durduruldu" : "SONUÇ: " + sonuc.length + " testin hepsi geçti");

@@ -35,6 +35,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # Bildirim sunucusu gerçek Worker koduyla, sahte Firebase'le denenir (kimseye bildirim gitmez). Kalırsa API yayınlanmaz.
+      - name: Bildirim testi (sahte Firebase)
+        run: |
+          npm i --no-save --no-audit --no-fund miniflare@4 || echo "miniflare kurulamadı: bildirim testi atlanacak"
+          node tools/bildirim-testi.mjs
       - name: workers.dev alt alan adı (yoksa kaydedilir)
         id: alt
         run: |
@@ -59,6 +64,16 @@ jobs:
           [ -n "$MODEL" ] && V="$V --var MODEL:$MODEL"
           [ -n "$MODEL_METIN" ] && V="$V --var MODEL_METIN:$MODEL_METIN"
           npx --yes wrangler@4 deploy $V
+      # Bildirimler Worker'dan gider: GitHub'daki Firebase anahtarı Worker'ın gizli değişkenine aktarılır (log'a yazılmaz).
+      # Aktarılamazsa API yine yayındadır; bildirim gönderilmez, ürün yenileme gündüz eski yoldan gönderir.
+      - name: Firebase anahtarını Worker'a aktar
+        continue-on-error: true
+        working-directory: api
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FCM_SERVICE_ACCOUNT" ]; then echo "FCM_SERVICE_ACCOUNT tanımlı değil; atlandı"; exit 0; fi
+          printf '%s' "$FCM_SERVICE_ACCOUNT" | npx --yes wrangler@4 secret put FCM_SERVICE_ACCOUNT
       - name: Sağlık ve deneme
         env:
           SUB: ${{ steps.alt.outputs.sub }}

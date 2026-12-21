@@ -102,8 +102,19 @@ export class Uye extends DurableObject {
     const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return { yok: true };
     const surum = (await this.ctx.storage.get("surum")) || 0;
     if (taban !== surum) return { cakisma: true, veri: (await this.ctx.storage.get("veri")) || {}, surum };
-    await this.ctx.storage.put({ veri, surum: surum + 1 });
-    return { surum: surum + 1 };
+    const eski = (await this.ctx.storage.get("veri")) || {};
+    /* Bildirimler listesi (api/bildirim.js): ürünün favoriye ne zaman girdiği. Yalnızca yeni eklenenin zamanı yazılır; bu kayıttan
+       önceki favorilerde zaman yoktur (hepsi eskidir). Eşitlenen verinin kendisi değişmez. */
+    const once = new Set(eski.like || []), an = (await this.ctx.storage.get("likeAn")) || {}, yeniAn = {};
+    for (const u of veri.like || []) { if (!once.has(u)) yeniAn[u] = Date.now(); else if (an[u]) yeniAn[u] = an[u]; }
+    await this.ctx.storage.put({ veri, surum: surum + 1, likeAn: yeniAn });
+    return { surum: surum + 1, kombin: JSON.stringify(eski.kombinler || []) !== JSON.stringify(veri.kombinler || []) };
+  }
+  // Bildirimler (api/bildirim.js): favori ürünler [adres, favoriye giriş anı (bilinmiyorsa 0)], kombinler ve test hesabını tanımak için e-posta
+  async bildirimVeri() {
+    const p = await this.ctx.storage.get("profil"); if (!p) return null;
+    const v = (await this.ctx.storage.get("veri")) || {}, an = (await this.ctx.storage.get("likeAn")) || {};
+    return { eposta: p.eposta || "", like: (v.like || []).filter(u => typeof u === "string").map(u => [u, an[u] || 0]), kombinler: v.kombinler || [] };
   }
   // Web/Android girişi: sağlayıcının dönüşünde doğrulanmış kimlik belgesi kısa süre burada bekler (her giriş denemesi ayrı nesne)
   async donusYaz(v) { await this.ctx.storage.put("donus", Object.assign({ at: Date.now() }, v)); await this.ctx.storage.setAlarm(Date.now() + 15 * 60e3); return true; }
@@ -152,6 +163,7 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
       const r = await stub.yaz(o.t, veriTemizle(g && g.veri), +(g && g.taban) || 0);
       if (r.yok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
       if (r.cakisma) return cevap({ cakisma: true, veri: r.veri, surum: r.surum }, 409, izinli);
+      if (r.kombin && kanca && kanca.kombin) try { await kanca.kombin(env, o.k, await stub.bildirimVeri()); } catch (e) {}   // favori kombin fiyat alarmı; hatası eşitlemeyi bozmaz
       return cevap({ surum: r.surum }, 200, izinli);
     }
     if (yol === "/uye/sil" && req.method === "POST") {
