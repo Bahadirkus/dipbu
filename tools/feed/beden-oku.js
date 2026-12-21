@@ -8,7 +8,7 @@
      - Dürüst User-Agent: DipbuBot/1.0 (+https://dipbu.app). robots.txt her çalışmada okunur; izin vermeyen adres istenmez.
        robots.txt okunamazsa (ağ hatası, 5xx, 401/403 erişim engeli) o mağazaya hiç istek atılmaz.
      - Mağaza başına istekler arası en az 1 sn (robots.txt Crawl-delay daha uzunsa o). Mağazalar aynı anda okunur.
-     - Her ürün günde en çok bir kez: son 20 saatte İSTENMİŞ ürün atlanır (okunamamış olsa da; durum.d[adres] = son
+     - Her ürün günde en çok bir kez: bugün (İstanbul) İSTENMİŞ ürün atlanır (okunamamış olsa da; durum.d[adres] = son
        istek anı). 21 Aralık'ta zamanlanmış çalışma geç başlayıp elle başlatılanın ardından geldi ve ilkinde okunamayan
        377 ürünü aynı gün yeniden istedi; bu kayıt onu önler. Sıra: indirimli ürünler önce, sonra en eski okunan.
        (Favoriler cihazda ve üyenin kendi kaydında durur; sunucuda toplu favori listesi yok, bu yüzden sıraya girmez.
@@ -25,7 +25,10 @@ const robots = require("./robots.js"), sayfa = require("./sayfa-beden.js");
 const UA = "DipbuBot/1.0 (+https://dipbu.app)";
 const ARA_MS = Math.max(1000, +(process.env.ARA_MS || 1000));
 const BUTCE_MS = +(process.env.BUTCE_SN || 5 * 3600) * 1000;
-const GUNDE_BIR_DK = 20 * 60;
+/* "Günde en çok bir kez" İstanbul takvim günüyle sayılır (20 saatlik pencere değil): 21 Aralık'taki ilk okuma geç
+   (06:15–08:08) yapıldığı için 20 saatlik pencere ertesi 03:10 çalışmasında 07:10'dan sonra okunanları atlatıp 38 saat
+   sınırını aşmalarına yol açacaktı. Aynı gün içindeki ikinci çalışma (geciken zamanlanmış çalışma gibi) hiçbir ürünü istemez. */
+const gunu = dakika => new Date(dakika * 60000 + 3 * 3600e3).toISOString().slice(0, 10);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const dk = () => Math.floor(Date.now() / 60000);
 const gunAnahtari = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
@@ -51,7 +54,8 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const ara = Math.max(ARA_MS, Math.round(kural.gecikme() * 1000));
   await sleep(ara);
   // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
-  const sira = liste.filter(([u]) => { const e = U[u]; if ((e && sim - e[0] < GUNDE_BIR_DK) || (Q[u] && sim - Q[u] < GUNDE_BIR_DK)) { st.bugunOkunmus++; return false; } return true; })
+  const bugun = gunu(sim);
+  const sira = liste.filter(([u]) => { const e = U[u]; if ((e && gunu(e[0]) === bugun) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; } return true; })
     .sort((a, b) => (b[1] - a[1]) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
   let ardisik = 0, yogun = 0;
   const ts = Date.now();
