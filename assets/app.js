@@ -5823,11 +5823,17 @@
     avTaraDur(T);
     openSheet('<div class="av-s"><h2 id="sheet-t">Yüz tarama</h2><p class="kmb-hata" role="alert">' + esc(m) + '</p><button class="btn accent block" data-av-tara-yeniden>Yeniden tara</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
   }
-  // Videodan kare: en çok 480 px genişlik, JPEG
-  function avKare(vid) {
-    const w = Math.min(480, vid.videoWidth || 480), h = Math.round(w * (vid.videoHeight || 640) / (vid.videoWidth || 480));
-    const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(vid, 0, 0, w, h);
-    return c.toDataURL("image/jpeg", 0.85);
+  // Videodan kare (21 Aralık 2026): yüz hatlarının çevresi kırpılır — saç, kulaklar ve çene dahil kare bir alan, 512 px.
+  // Eskiden tüm kare gidiyordu; yüz görüntünün küçük bir parçası olunca model benzerliği kaçırıyordu. Maliyet aynı (girdi boyutu aynı).
+  function avKare(vid, p) {
+    const vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, c = document.createElement("canvas"); c.width = c.height = 512;
+    let x0 = 1, x1 = 0, y0 = 1, y1 = 0; (p || []).forEach(q => { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; });
+    if (!p || x1 <= x0) { const k = Math.min(vw, vh); c.getContext("2d").drawImage(vid, (vw - k) / 2, (vh - k) / 2, k, k, 0, 0, 512, 512); return c.toDataURL("image/jpeg", 0.9); }
+    const fw = (x1 - x0) * vw, fh = (y1 - y0) * vh, k = Math.min(Math.max(fw, fh) * 1.9, vw, vh);
+    let sx = (x0 + x1) / 2 * vw - k / 2, sy = ((y0 + y1) / 2 * vh - fh * 0.12) - k / 2;   // biraz yukarı: saç sığsın
+    sx = Math.max(0, Math.min(vw - k, sx)); sy = Math.max(0, Math.min(vh - k, sy));
+    c.getContext("2d").drawImage(vid, sx, sy, k, k, 0, 0, 512, 512);
+    return c.toDataURL("image/jpeg", 0.9);
   }
   async function avTaraBasla(rizaVar) {
     if (!rizaVar) { const r = document.getElementById("av-riza"); if (!r || !r.checked) { toast("Devam etmek için açık rıza kutusunu işaretle"); return; } }
@@ -5866,12 +5872,12 @@
             if (gen < 0.3) { avYon("Biraz yaklaş"); sabit = 0; }
             else if (gen > 0.85) { avYon("Biraz uzaklaş"); sabit = 0; }
             else if (Math.abs(cx - 0.5) > 0.15 || Math.abs(burun.y - 0.5) > 0.2) { avYon(AV_ADIM[0]); sabit = 0; }
-            else if (Math.abs(r - 0.5) < 0.07) { if (++sabit >= 8) { T.kareler.push(avKare(vid)); T.adim = 1; avYon(AV_ADIM[1]); avAdimCiz(1); } }
+            else if (Math.abs(r - 0.5) < 0.07) { if (++sabit >= 8) { T.kareler.push(avKare(vid, p)); T.adim = 1; avYon(AV_ADIM[1]); avAdimCiz(1); } }
             else { avYon(AV_ADIM[0]); sabit = 0; }
           } else if (T.adim === 1) {
-            if (r < 0.3 || r > 0.7) { T.yan = r < 0.5 ? -1 : 1; T.kareler.push(avKare(vid)); T.adim = 2; avYon(AV_ADIM[2]); avAdimCiz(2); }
+            if (r < 0.3 || r > 0.7) { T.yan = r < 0.5 ? -1 : 1; T.kareler.push(avKare(vid, p)); T.adim = 2; avYon(AV_ADIM[2]); avAdimCiz(2); }
           } else if ((T.yan < 0 && r > 0.7) || (T.yan > 0 && r < 0.3)) {
-            T.kareler.push(avKare(vid)); avAdimCiz(3); avTaraDur(T); avUret(T.kareler); return;
+            T.kareler.push(avKare(vid, p)); avAdimCiz(3); avTaraDur(T); avUret(T.kareler); return;
           }
         }
       }
@@ -5890,9 +5896,14 @@
     if (j.giris) { closeSheet(true); if (uyelikAcik()) uyeOlPencere(); return; }
     if (j.hata || !Array.isArray(j.adaylar) || !j.adaylar.length) { avTaraHata(null, j.hata || "Avatar oluşturulamadı. Biraz sonra yeniden dene."); return; }
     track("avatar_aday", {});
-    openSheet('<div class="av-s"><h2 id="sheet-t">Sana en çok benzeyeni seç</h2><div class="av-adaylar">' +
-      j.adaylar.map((u, i) => '<button class="av-aday" data-av-aday="' + i + '" aria-label="' + (i + 1) + '. aday"><img src="' + esc(u) + '" alt="" decoding="async"></button>').join("") + "</div>" +
-      '<p class="note">İkisi de benzemediyse ışığı iyi bir yerde yeniden tara.</p><button class="btn line block" data-av-tara-yeniden>Yeniden tara</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
+    // Aday ekranı (21 Aralık 2026): her aday tam genişlikte; solda yüzü yakından, sağda tüm boy — büyütmeden karşılaştırılır.
+    // Üstte taramadaki kendi fotoğrafı (yalnızca bu cihazda, bellekte; sunucuda saklanmaz).
+    openSheet('<div class="av-s"><h2 id="sheet-t">Sana en çok benzeyeni seç</h2>' +
+      '<div class="av-ben"><img src="' + esc(kareler[0]) + '" alt="Taramadaki fotoğrafın"><span>Taramadaki fotoğrafın</span></div><div class="av-adaylar">' +
+      j.adaylar.map((u, i) => '<div class="av-aday"><div class="av-aday-g"><div class="av-yakin"><img src="' + esc(u) + '" alt="' + (i + 1) + '. aday, yüz yakından" decoding="async"></div>' +
+        '<div class="av-boy"><img src="' + esc(u) + '" alt="' + (i + 1) + '. aday, tüm boy" decoding="async"></div></div>' +
+        '<button class="btn accent block" data-av-aday="' + i + '">' + (i + 1) + '. adayı seç</button></div>').join("") + "</div>" +
+      '<p class="note">İkisi de benzemediyse ışığı iyi bir yerde, yüzün tam görünürken yeniden tara.</p><button class="btn line block" data-av-tara-yeniden>Yeniden tara</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
   }
   async function avAdaySec(i) {
     const K = TASLAK; if (!K) return;

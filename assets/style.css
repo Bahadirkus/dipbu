@@ -1699,10 +1699,13 @@ div.jt-pk{cursor:default}
 .av-adim{display:flex;justify-content:center;gap:6px;margin:0 0 12px}
 .av-adim i{width:28px;height:4px;border-radius:2px;background:var(--line)}
 .av-adim i.on{background:var(--ink)}
-.av-adaylar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
-.av-aday{display:block;padding:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#f1f1f1;cursor:pointer}
-.av-aday img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
-.av-aday:hover,.av-aday:focus-visible{border-color:var(--ink)}
+.av-ben{display:flex;align-items:center;gap:10px;margin:6px 0 12px;font-size:14px;color:var(--ink-2)}
+.av-ben img{width:64px;height:64px;border-radius:50%;object-fit:cover;transform:scaleX(-1);background:#f1f1f1;flex:none}
+.av-adaylar{display:flex;flex-direction:column;gap:18px;margin:4px 0 8px}
+.av-aday-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.av-yakin,.av-boy{position:relative;overflow:hidden;border-radius:14px;background:#f1f1f1;aspect-ratio:3/4}
+.av-yakin img,.av-boy img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av-yakin img{transform:scale(3.1);transform-origin:50% 9%}   /* avatarın başı görselin üst ~%9'unda: yüz yakından */
 .av-kisiler{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:10px 0 12px}
 .av-kisi{display:flex;flex-direction:column;gap:8px;padding:0 0 10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper);font-size:14px;font-weight:600;cursor:pointer}
 .av-kisi img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#f1f1f1}

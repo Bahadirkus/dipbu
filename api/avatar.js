@@ -38,23 +38,28 @@ const ozet = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256",
 const ayAnahtari = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 7);
 const kayit = o => { try { console.log(JSON.stringify(Object.assign({ olay: "avatar" }, o))); } catch (e) {} };
 
-/* Boy ve kiloya göre vücut tarifi (modele mutlak boy anlatılamaz; oran ve yapı anlatılır) */
+/* Boy ve kiloya göre vücut tarifi (modele mutlak boy anlatılamaz; oran ve yapı anlatılır).
+   21 Aralık 2026: model avatarları olduğundan kilolu çiziyordu. Sayısal kg/cm artık isteme yazılmıyor (model "kg" görünce
+   gövdeyi şişiriyordu), eşikler bir basamak yukarı kaydı ve "daha kilolu yapma" açıkça yazılıyor. */
 export function yapiTarifi(cins, boy, kilo) {
   const bmi = kilo / Math.pow(boy / 100, 2);
-  const yapi = bmi < 18.5 ? "a slim, slender build" : bmi < 25 ? "an average, healthy build" : bmi < 30 ? "a fuller, slightly heavier build" : bmi < 35 ? "a plus-size, heavy build" : "a very plus-size, heavy build";
+  const yapi = bmi < 20 ? "a slim build" : bmi < 24.5 ? "a fit, average build" : bmi < 28 ? "a normal build with only a slight softness at the waist" : bmi < 32 ? "a somewhat heavier build" : "a plus-size build";
   const uzun = cins === "kadin" ? [158, 174] : [168, 186];
   const boyT = boy < uzun[0] ? "rather short" : boy > uzun[1] ? "tall" : "of average height";
   return { yapi, boyT, bmi: Math.round(bmi * 10) / 10 };
 }
+/* 21 Aralık 2026: girdiler artık yüzün kırpılmış yakın planları (uygulama yüz hatlarına göre kırpıyor). Yaş, kilo ve
+   gerçekçilik kuralları sıkılaştırıldı: yaşlı ya da kilolu gösterme, yüzü değiştirme, bilgisayar çizimi görünümü olmasın. */
 export function avatarIstem(cins, boy, kilo) {
   const kim = cins === "kadin" ? "woman" : "man", o = cins === "kadin" ? "She" : "He", ust = cins === "kadin" ? "long-sleeve top" : "t-shirt", Y = yapiTarifi(cins, boy, kilo);
-  return "Full-body studio photograph of the same real person shown in images 0, 1 and 2 (image 0 faces the camera, images 1 and 2 show the head turned to each side). " +
-    "Keep this person's identity exactly: the same face, face shape, eyes, eyebrows, nose, lips, skin tone, age, hair colour, hairstyle and hair length, and the same beard or moustache if any. " +
-    "If the person wears glasses or a headscarf in the photos, keep the same glasses or headscarf. Do not beautify, slim or change the face. " +
-    "The " + kim + " is " + Y.boyT + " with " + Y.yapi + " (about " + boy + " cm, " + kilo + " kg); body proportions must match this. " +
+  return "Full-body studio photograph of the same real person whose head is shown close up in images 0, 1 and 2 (image 0 faces the camera and is the main reference for the face; images 1 and 2 show the head turned to each side). " +
+    "Keep this person's identity exactly: the same face, face shape, jawline, eyes, eyebrows, nose, lips, ears, skin tone, hair colour, hairstyle and hair length, and the same beard or moustache if any. " +
+    "Keep the person's apparent age exactly as in the photos: do not make the person look older, do not add wrinkles, sagging skin, eye bags, grey or thinning hair that are not in the photos. " +
+    "If the person wears glasses or a headscarf in the photos, keep the same glasses or headscarf. Do not beautify, slim, widen or otherwise change the face; the face is not puffy. " +
+    "The " + kim + " is " + Y.boyT + " with " + Y.yapi + ". Do not make the body heavier, wider or rounder than described; realistic, natural body proportions with a natural neck and shoulders. " +
     o + " stands straight and relaxed facing the camera, arms hanging naturally slightly away from the body, feet slightly apart. The whole body is visible from the top of the head to the shoes with a little space above and below. " +
     o + " wears a plain fitted heather grey crew-neck " + ust + ", plain grey straight trousers and plain white low sneakers; no logos, no jewellery, no accessories. " +
-    "Plain light grey seamless studio background, soft even lighting, photorealistic, sharp focus, natural skin texture.";
+    "Plain light grey seamless studio background, soft even daylight. A real photograph taken with a full-frame camera: natural colours, natural skin with visible pores, no smoothing or airbrushing, no CGI, 3D render or illustration look.";
 }
 
 async function flux(env, prompt, girdiler, tohum) {
