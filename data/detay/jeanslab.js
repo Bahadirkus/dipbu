@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-21T08:28", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-21T10:01", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/yesil-erkek-pantolon-p-363693": {"im":["D25219.D388.H527-1-251017074932387.jpg","D25219.D388.H527-2-251017074932498.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-dik-yaka-erkek-t-shirt-p-380960": {"im":["50559770.001-1-260414154107546.jpg","50559770.001-2-260414154107652.jpg"]},
   "https://www.jeanslab.com/gomlek-p-323671": {"im":["76GALY10.N0132.003-1-260128010037082.jpg","76GALY10.N0132.003-2-260128010037233.jpg"]},
@@ -850,7 +850,6 @@
   "https://www.jeanslab.com/siyah-metal-tokali-erkek-kemer-p-373353": {"im":["X03737.PR080.H1669-1-260130144416906.jpg","X03737.PR080.H1669-2-260130144416987.jpg"]},
   "https://www.jeanslab.com/bej-kadin-babet-hilfiger-smooth-p-373583": {"im":["FW0FW09006.TRY-1-251227070643324.jpg","FW0FW09006.TRY-2-251227070643383.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-erkek-gomlek-p-374005": {"im":["D25196.C895.B579-1-260102141522004.jpg","D25196.C895.B579-2-260102141522071.jpg"]},
-  "https://www.jeanslab.com/bej-erkek-sweatshirt-p-374077": {"im":["D26864.E176.A488-1-260102141531014.jpg","D26864.E176.A488-2-260102141531075.jpg"]},
   "https://www.jeanslab.com/haki-d-logolu-erkek-sapka-p-374632": {"im":["A11361.0BLAA.5AF-1-260910010035452.jpg","A11361.0BLAA.5AF-2-260910010035541.jpg"]},
   "https://www.jeanslab.com/taba-erkek-polyester-terlik-p-375238": {"im":["843981604.003-1-260122114932079.jpg","843981604.003-2-260122114932125.jpg"]},
   "https://www.jeanslab.com/gri-beyaz-erkek-pijama-takimi-p-375323": {"im":["LV00NM2960.3VP-1-260124010014229.jpg","LV00NM2960.3VP-2-260124010014310.jpg"]},
@@ -868,5 +867,6 @@
   "https://www.jeanslab.com/gomlek-p-384250": {"im":["D27681.E356.H944-1-260630010032897.jpg","D27681.E356.H944-2-260630010032988.jpg"]},
   "https://www.jeanslab.com/gumus-siyah-kadin-multi-iii-charms-el-cantasi-p-389331": {"im":["X10804.P9136.HB520-1-261102144623714.jpg","X10804.P9136.HB520-2-261102144623847.jpg"]},
   "https://www.jeanslab.com/gumus-kadin-charm-brave-charms-el-cantasi-p-389335": {"im":["X10875.P9132.HA060-1-261102144630655.jpg","X10875.P9132.HA060-2-261102144630742.jpg"]},
-  "https://www.jeanslab.com/gumus-kadin-charm-party-charms-el-cantasi-p-389336": {"im":["X10876.P9132.HA060-1-261102144630844.jpg","X10876.P9132.HA060-2-261102144630924.jpg"]}
+  "https://www.jeanslab.com/gumus-kadin-charm-party-charms-el-cantasi-p-389336": {"im":["X10876.P9132.HA060-1-261102144630844.jpg","X10876.P9132.HA060-2-261102144630924.jpg"]},
+  "https://www.jeanslab.com/siyah-kadin-charm-lock-ii-charms-p-389337": {"im":["X10880.P9191.H1669-1-261102144632144.jpg","X10880.P9191.H1669-2-261102144632247.jpg"]}
 } };

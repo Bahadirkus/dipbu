@@ -1,5 +1,5 @@
 {
- "at": "2026-12-21T05:28:53.666Z",
+ "at": "2026-12-21T07:01:33.129Z",
  "stores": [
   {
    "store": "colins",
@@ -20,9 +20,11 @@
    "beden": {
     "bedenli": 4707,
     "feedBeden": 4701,
+    "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 6,
     "dolu": 0,
+    "sayfaTek": 0,
     "gizli": 6,
     "neden": {
      "feed-yer-tutucu": 6
@@ -105,9 +107,11 @@
    "beden": {
     "bedenli": 5492,
     "feedBeden": 5479,
+    "tekBeden": 0,
     "bedensizTur": 13,
     "aday": 0,
     "dolu": 0,
+    "sayfaTek": 0,
     "gizli": 0,
     "neden": {},
     "kat": {
@@ -181,7 +185,7 @@
    "lm": "Tue, 15 Dec 2026 21:05:14 GMT",
    "items": 1449,
    "products": 1449,
-   "rows": 355,
+   "rows": 332,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
@@ -193,9 +197,11 @@
    "beden": {
     "bedenli": 1267,
     "feedBeden": 0,
+    "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 1267,
     "dolu": 1211,
+    "sayfaTek": 0,
     "gizli": 56,
     "neden": {
      "henuz-okunmadi": 56
@@ -278,13 +284,13 @@
    "beden": {
     "bedenli": 2708,
     "feedBeden": 2705,
-    "bedensizTur": 2,
-    "aday": 1,
+    "tekBeden": 3,
+    "bedensizTur": 0,
+    "aday": 0,
     "dolu": 0,
-    "gizli": 1,
-    "neden": {
-     "feed-yer-tutucu": 1
-    },
+    "sayfaTek": 0,
+    "gizli": 0,
+    "neden": {},
     "kat": {
      "ayakkabi": {
       "toplam": 1275,
@@ -294,7 +300,7 @@
      "spor": {
       "toplam": 334,
       "dolu": 0,
-      "gizli": 1
+      "gizli": 0
      },
      "icgiyim": {
       "toplam": 56,
@@ -373,9 +379,11 @@
    "beden": {
     "bedenli": 8595,
     "feedBeden": 8592,
+    "tekBeden": 0,
     "bedensizTur": 2,
     "aday": 1,
     "dolu": 0,
+    "sayfaTek": 0,
     "gizli": 1,
     "neden": {
      "sayfa-okunamiyor": 1
@@ -473,9 +481,11 @@
    "beden": {
     "bedenli": 981,
     "feedBeden": 980,
+    "tekBeden": 0,
     "bedensizTur": 1,
     "aday": 0,
     "dolu": 0,
+    "sayfaTek": 0,
     "gizli": 0,
     "neden": {},
     "kat": {
@@ -552,13 +562,15 @@
     "toplu": 2299
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 2145,
     "feedBeden": 0,
+    "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 2145,
     "dolu": 2135,
+    "sayfaTek": 0,
     "gizli": 10,
     "neden": {
      "henuz-okunmadi": 9,
@@ -593,13 +605,15 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 4,
    "beden": {
     "bedenli": 19126,
     "feedBeden": 19107,
+    "tekBeden": 0,
     "bedensizTur": 15,
     "aday": 4,
     "dolu": 0,
+    "sayfaTek": 0,
     "gizli": 4,
     "neden": {
      "feed-yer-tutucu": 4
@@ -688,13 +702,15 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 5565,
     "feedBeden": 0,
+    "tekBeden": 0,
     "bedensizTur": 1,
     "aday": 5564,
     "dolu": 0,
+    "sayfaTek": 0,
     "gizli": 5564,
     "neden": {
      "sayfa-okunamiyor": 5564
@@ -742,9 +758,11 @@
    "beden": {
     "bedenli": 3084,
     "feedBeden": 3078,
+    "tekBeden": 0,
     "bedensizTur": 3,
     "aday": 3,
     "dolu": 0,
+    "sayfaTek": 0,
     "gizli": 3,
     "neden": {
      "feed-yer-tutucu": 3
@@ -833,16 +851,17 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 3347,
     "feedBeden": 0,
+    "tekBeden": 0,
     "bedensizTur": 10,
     "aday": 3337,
     "dolu": 3188,
-    "gizli": 149,
+    "sayfaTek": 0,
+    "gizli": 13,
     "neden": {
-     "sayfada-tek-beden": 136,
      "henuz-okunmadi": 13
     },
     "kat": {
@@ -854,7 +873,7 @@
      "pantolon": {
       "toplam": 539,
       "dolu": 512,
-      "gizli": 22
+      "gizli": 1
      },
      "spor": {
       "toplam": 122,
@@ -869,7 +888,7 @@
      "ayakkabi": {
       "toplam": 416,
       "dolu": 415,
-      "gizli": 1
+      "gizli": 0
      },
      "sweat": {
       "toplam": 256,
@@ -879,12 +898,12 @@
      "mont": {
       "toplam": 286,
       "dolu": 261,
-      "gizli": 25
+      "gizli": 0
      },
      "gomlek": {
       "toplam": 199,
       "dolu": 185,
-      "gizli": 14
+      "gizli": 2
      },
      "bot": {
       "toplam": 68,
@@ -894,12 +913,12 @@
      "ceket": {
       "toplam": 175,
       "dolu": 151,
-      "gizli": 24
+      "gizli": 1
      },
      "triko": {
       "toplam": 163,
       "dolu": 144,
-      "gizli": 19
+      "gizli": 1
      },
      "bluz": {
       "toplam": 44,
@@ -909,14 +928,15 @@
      "elbise": {
       "toplam": 150,
       "dolu": 114,
-      "gizli": 36
+      "gizli": 0
      },
      "pijama": {
       "toplam": 1,
       "dolu": 1,
       "gizli": 0
      }
-    }
+    },
+    "tekDogrulanmaz": 136
    }
   },
   {
@@ -938,13 +958,13 @@
    "beden": {
     "bedenli": 7803,
     "feedBeden": 7798,
+    "tekBeden": 5,
     "bedensizTur": 0,
-    "aday": 5,
+    "aday": 0,
     "dolu": 0,
-    "gizli": 5,
-    "neden": {
-     "feed-yer-tutucu": 5
-    },
+    "sayfaTek": 0,
+    "gizli": 0,
+    "neden": {},
     "kat": {
      "sweat": {
       "toplam": 873,
@@ -1004,7 +1024,7 @@
      "triko": {
       "toplam": 575,
       "dolu": 0,
-      "gizli": 5
+      "gizli": 0
      },
      "ayakkabi": {
       "toplam": 3,
@@ -1033,13 +1053,13 @@
    "beden": {
     "bedenli": 7721,
     "feedBeden": 7713,
+    "tekBeden": 8,
     "bedensizTur": 0,
-    "aday": 8,
+    "aday": 0,
     "dolu": 0,
-    "gizli": 8,
-    "neden": {
-     "feed-yer-tutucu": 8
-    },
+    "sayfaTek": 0,
+    "gizli": 0,
+    "neden": {},
     "kat": {
      "pantolon": {
       "toplam": 1460,
@@ -1064,7 +1084,7 @@
      "icgiyim": {
       "toplam": 1706,
       "dolu": 0,
-      "gizli": 4
+      "gizli": 0
      },
      "spor": {
       "toplam": 167,
@@ -1074,7 +1094,7 @@
      "bluz": {
       "toplam": 530,
       "dolu": 0,
-      "gizli": 2
+      "gizli": 0
      },
      "ayakkabi": {
       "toplam": 144,
@@ -1089,7 +1109,7 @@
      "ceket": {
       "toplam": 366,
       "dolu": 0,
-      "gizli": 2
+      "gizli": 0
      },
      "triko": {
       "toplam": 382,
@@ -1133,9 +1153,11 @@
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
+    "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
     "dolu": 0,
+    "sayfaTek": 0,
     "gizli": 0,
     "neden": {},
     "kat": {}
@@ -1160,18 +1182,18 @@
    "beden": {
     "bedenli": 1,
     "feedBeden": 0,
+    "tekBeden": 1,
     "bedensizTur": 0,
-    "aday": 1,
+    "aday": 0,
     "dolu": 0,
-    "gizli": 1,
-    "neden": {
-     "feed-yer-tutucu": 1
-    },
+    "sayfaTek": 0,
+    "gizli": 0,
+    "neden": {},
     "kat": {
      "ayakkabi": {
       "toplam": 1,
       "dolu": 0,
-      "gizli": 1
+      "gizli": 0
      }
     }
    }
@@ -1195,9 +1217,11 @@
    "beden": {
     "bedenli": 62,
     "feedBeden": 0,
+    "tekBeden": 0,
     "bedensizTur": 1,
     "aday": 61,
     "dolu": 0,
+    "sayfaTek": 0,
     "gizli": 61,
     "neden": {
      "sayfa-okunamiyor": 61
@@ -1307,7 +1331,7 @@
  ],
  "okStores": 17,
  "bedenAt": "2026-12-21T05:28:30.573Z",
- "bedenGizle": false,
+ "bedenGizle": "[\"hotic\",\"jeanslab\",\"columbia\"]",
  "dusen": 0,
  "dusenler": [],
  "feedDegisti": true
