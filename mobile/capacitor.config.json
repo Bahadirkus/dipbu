@@ -10,6 +10,7 @@
   "android": {
     "includePlugins": [
       "@capacitor/browser",
+      "@capacitor/haptics",
       "@capacitor/local-notifications",
       "@capacitor/share",
       "@capacitor/splash-screen"
