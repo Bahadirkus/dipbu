@@ -2451,7 +2451,12 @@
           if ((e.getAttribute("data-name") === "Tümünü Reddet" || RX.test(t)) && e.getClientRects().length) { hit = e; break; }
         }
       }
-      if (hit) { clearInterval(tm); hit.click(); }
+      if (hit) {
+        clearInterval(tm);
+        // Bazı mağazalar (Sporthink) reddedince sayfayı yeniler ve pencereyi yine açar: oturumda en çok 2 kez basılır, yoksa sayfa sonsuz yenilenir
+        var k = 0; try { k = +sessionStorage.getItem("dipbuCerez") || 0; if (k < 2) sessionStorage.setItem("dipbuCerez", k + 1); } catch (e) {}
+        if (k < 2) hit.click();
+      }
     }, 500);
   };
   let autoRes = null, autoStore = "";
@@ -2513,8 +2518,9 @@
     if (aki) {
       const items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "" }));
       o = { url: base + "/", checkout: base + "/orders/checkout/", cover: 150,
-        // Servis hiç ürün ekleyemezse sürücüye düşülür: aynı ekranda ürünler tek tek açılıp eklenir
-        cart: "sessionStorage.removeItem('dipbuCo'); var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
+        // Servis hiç ürün ekleyemezse sürücüye düşülür: aynı ekranda ürünler tek tek açılıp eklenir.
+        // Mağaza "bu beden tükendi" dediyse düşülmez: sürücü sayfada başka bir bedeni ekleyebilir (GAP'te 30X32 yerine 28X30 eklendi)
+        cart: "sessionStorage.removeItem('dipbuCo'); var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok || x.err === 'Stokta kalmamış'; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
         // Ödeme adımları önce mağazanın servisiyle; olmazsa sürücü ödeme sayfasındaki formu doldurur. Adres yoksa kullanıcı kendisi yazar.
         checkoutScript: "if (sessionStorage.getItem('dipbuUseDrv')) return JSON.stringify({ done: false, stop: 'drv' });" + (cfg.addr
           ? " var __c = await (" + INJ_CHECKOUT.toString() + ")(" + JSON.stringify(cfg.addr) + "); try { sessionStorage.setItem('dipbuCo', JSON.parse(__c).done ? '1' : '0'); } catch (e) {} return __c;"

@@ -91,6 +91,21 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
       await q.bas("[data-sira-sepet]");
       bak("sırayla öde: adres vermeden yalnızca sepet doldurulabilir", q.acilan.length === 1 && /"sadeceSepet":1/.test(q.acilan[0].fill)); q.t.w.close();
+      // Akinon mağazası (servisle sepet): tükenen bedende sürücüye düşülmez, başka hatada düşülür
+      const ak = p.t.w.DEALS.find(x => ["gap", "koton", "ms", "madamecoco", "sportive"].includes(x.s) && x.sz && x.sz.length && x.st !== 0);
+      if (ak) {
+        const k = await kur(true, [ak]); await k.bas("[data-cart-auto]");
+        const calistir = async secilir => {
+          const ss = {}, yanit = j => ({ status: 200, text: async () => JSON.stringify(j) });
+          const f = async u => /format=json/.test(u) ? yanit(secilir === null ? {} : { product: { pk: 1 }, variants: [{ attribute_key: "beden", options: [{ label: ak.sz[0], is_selectable: secilir, product: { pk: 2, in_stock: true } }] }] }) : yanit({ basket: { basketitem_set: [] } });
+          const AF = Object.getPrototypeOf(async function () {}).constructor;
+          const j = JSON.parse(await new AF("fetch", "document", "sessionStorage", k.acilan[0].cart)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null }));
+          return { j, drv: !!ss.dipbuUseDrv };
+        };
+        const tuk = await calistir(false), yok = await calistir(null);
+        bak("sepet: mağaza 'tükendi' derse sürücü denenmez, ürün eklendi sayılmaz", !tuk.drv && !tuk.j.items[0].ok && tuk.j.items[0].err === "Stokta kalmamış", JSON.stringify(tuk));
+        bak("sepet: servis ürünü okuyamazsa sürücüye düşülür", yok.drv, JSON.stringify(yok)); k.t.w.close();
+      } else bak("sepet: Akinon mağazası verisi var", false);
       const z = await kur(true, uc.slice(2));
       bak("sırayla öde: tek mağazada düğme çıkmaz", !z.t.d.querySelector("[data-sira-basla]") && !!z.t.d.querySelector("[data-cart-auto]")); z.t.w.close();
     }
