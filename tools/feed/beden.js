@@ -16,7 +16,7 @@ const BEDENLI = new Set("mont triko sweat tisort gomlek bluz pantolon elbise cek
 const YER_TUTUCU = /^(STD|STND|ST|STANDART|STANDARD|TEK ?EBAT|TEK ?BEDEN|TEK|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE|OS|TU|U|NS|N\/A|NA|-)$/i;
 const yerTutucu = v => YER_TUTUCU.test(String(v == null ? "" : v).trim()) || !String(v == null ? "" : v).trim();
 /* Mağazanın kendi doğruladığı tek beden (21 Aralık kararı: gizlenmez, "Tek beden" gösterilir): feed'in kendi yazdığı
-   ONESIZE / Tek Beden / OS (GAP ONESIZE, Koton STD → stores.json beden eşlemesiyle "Tek Beden") ya da ürün sayfasında
+   ONESIZE / Tek Beden / OS (GAP ONESIZE) ya da ürün sayfasında
    stokta tek seçenek olarak yazan yer tutucu. "STD" ve "STANDART" feed'de tek başına doğrulama sayılmaz: beden alanı boş
    gelen feed'lerde run.js kendisi "STD" yazar. */
 const TEK_BEDEN = /^(TEK ?EBAT|TEK ?BEDEN|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE|OS|TU)$/i;
