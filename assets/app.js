@@ -5835,6 +5835,17 @@
     c.getContext("2d").drawImage(vid, sx, sy, k, k, 0, 0, 512, 512);
     return c.toDataURL("image/jpeg", 0.9);
   }
+  // Yüz bölgesinin ortalama parlaklığı (0–255), 48x48 küçük örnekle: karanlıkta ya da arkadan ışıkta çekilen kare benzerliği bozar
+  function avIsik(vid, p) {
+    try {
+      const vw = vid.videoWidth, vh = vid.videoHeight; let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+      p.forEach(q => { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; });
+      const c = avIsik.c || (avIsik.c = document.createElement("canvas")); c.width = c.height = 48;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(vid, x0 * vw, y0 * vh, (x1 - x0) * vw, (y1 - y0) * vh, 0, 0, 48, 48);
+      const d = g.getImageData(0, 0, 48, 48).data; let t = 0; for (let i = 0; i < d.length; i += 4) t += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      return t / (d.length / 4);
+    } catch (e) { return 128; }
+  }
   async function avTaraBasla(rizaVar) {
     if (!rizaVar) { const r = document.getElementById("av-riza"); if (!r || !r.checked) { toast("Devam etmek için açık rıza kutusunu işaretle"); return; } }
     if (!TASLAK) return;
@@ -5854,7 +5865,7 @@
     let yuz; try { yuz = await mpYukle(); } catch (e) { if (AVT === T) avTaraHata(T, "Yüz tarama şu an açılamadı. İnternetini kontrol edip yeniden dene."); else avTaraDur(T); return; }
     if (AVT !== T || !document.getElementById("av-video")) { avTaraDur(T); return; }
     T.t0 = Date.now(); avYon(AV_ADIM[0]); avAdimCiz(0);
-    let sabit = 0, sonT = -1;
+    let sabit = 0, yanSay = 0, sonT = -1;
     const dongu = () => {
       if (AVT !== T || !document.getElementById("av-video")) { avTaraDur(T); return; }   // pencere kapandı
       if (Date.now() - T.t0 > 90000) { avTaraHata(T, "Tarama tamamlanamadı. Işığı iyi bir yerde, yüzün tam görünürken yeniden dene."); return; }
@@ -5872,13 +5883,19 @@
             if (gen < 0.3) { avYon("Biraz yaklaş"); sabit = 0; }
             else if (gen > 0.85) { avYon("Biraz uzaklaş"); sabit = 0; }
             else if (Math.abs(cx - 0.5) > 0.15 || Math.abs(burun.y - 0.5) > 0.2) { avYon(AV_ADIM[0]); sabit = 0; }
-            else if (Math.abs(r - 0.5) < 0.07) { if (++sabit >= 8) { T.kareler.push(avKare(vid, p)); T.adim = 1; avYon(AV_ADIM[1]); avAdimCiz(1); } }
+            else if (Math.abs(r - 0.5) < 0.07) {
+              const isik = avIsik(vid, p);   // 21 Aralık 2026: karanlık/aşırı parlak yüzde çekilmez
+              if (isik < 70) { avYon("Yüzün karanlık kaldı. Işığa dön ya da daha aydınlık bir yere geç"); sabit = 0; }
+              else if (isik > 225) { avYon("Yüzüne çok sert ışık geliyor. Biraz uzaklaş ya da yön değiştir"); sabit = 0; }
+              else if (++sabit >= 8) { T.kareler.push(avKare(vid, p)); T.adim = 1; avYon(AV_ADIM[1]); avAdimCiz(1); }
+            }
             else { avYon(AV_ADIM[0]); sabit = 0; }
           } else if (T.adim === 1) {
-            if (r < 0.3 || r > 0.7) { T.yan = r < 0.5 ? -1 : 1; T.kareler.push(avKare(vid, p)); T.adim = 2; avYon(AV_ADIM[2]); avAdimCiz(2); }
+            // Yana dönünce 4 kare beklenir: baş durmuşken çekilir, dönerken bulanık kare alınmaz
+            if (r < 0.3 || r > 0.7) { if (++yanSay >= 4) { yanSay = 0; T.yan = r < 0.5 ? -1 : 1; T.kareler.push(avKare(vid, p)); T.adim = 2; avYon(AV_ADIM[2]); avAdimCiz(2); } } else yanSay = 0;
           } else if ((T.yan < 0 && r > 0.7) || (T.yan > 0 && r < 0.3)) {
-            T.kareler.push(avKare(vid, p)); avAdimCiz(3); avTaraDur(T); avUret(T.kareler); return;
-          }
+            if (++yanSay >= 4) { T.kareler.push(avKare(vid, p)); avAdimCiz(3); avTaraDur(T); avUret(T.kareler); return; }
+          } else yanSay = 0;
         }
       }
       T.raf = requestAnimationFrame(dongu);

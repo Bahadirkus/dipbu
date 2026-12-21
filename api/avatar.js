@@ -25,6 +25,8 @@ import { mankenIstek, panolar, aksIzin } from "./manken.js";
 const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 export const AVATAR_AY = 10;           // hesap başına ayda en çok avatar oluşturma (her biri 2 aday ≈ $0.003); deneme hesabında sınır yok
 export const KENDINDE_JETON = 2;
+// Kendinde gör'de mankenin istemine eklenir: image 0 gerçek bir kişi (21 Aralık 2026: yüz kayması, yaşlı/kilolu gösterme)
+const KENDINDE_EK = "Image 0 is a photo of a real person, not a generic model: the face in the result must be identical to image 0 — same facial features, same apparent age, same skin tone, same body shape and weight. Do not make the person older, heavier or slimmer, and do not beautify the face.";
 const ADAY_SAKLA = 2 * 3600e3;         // seçilmeyen aday 2 saat sonra silinir
 const KARE_EN_BUYUK = 600e3;           // istemciden gelen tek yüz karesi (bayt)
 const KISI_RE = /^[A-Za-z0-9_-]{2,40}$/;
@@ -59,7 +61,7 @@ export function avatarIstem(cins, boy, kilo) {
     "The " + kim + " is " + Y.boyT + " with " + Y.yapi + ". Do not make the body heavier, wider or rounder than described; realistic, natural body proportions with a natural neck and shoulders. " +
     o + " stands straight and relaxed facing the camera, arms hanging naturally slightly away from the body, feet slightly apart. The whole body is visible from the top of the head to the shoes with a little space above and below. " +
     o + " wears a plain fitted heather grey crew-neck " + ust + ", plain grey straight trousers and plain white low sneakers; no logos, no jewellery, no accessories. " +
-    "Plain light grey seamless studio background, soft even daylight. A real photograph taken with a full-frame camera: natural colours, natural skin with visible pores, no smoothing or airbrushing, no CGI, 3D render or illustration look.";
+    "Plain light grey seamless studio background, soft even daylight. A real photograph taken with a full-frame camera and an 85mm lens at eye level: natural colours, natural skin with visible pores, no smoothing or airbrushing, no CGI, 3D render or illustration look.";
 }
 
 async function flux(env, prompt, girdiler, tohum) {
@@ -162,8 +164,8 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
   if (env.RL) { const { success } = await env.RL.limit({ key: "av|" + P.K.kim }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   const t0 = Date.now();
   try {
-    // Yüz kareleri yalnızca bu istekte, bellekte: 448 px'e küçültülür (girdi başına tek kare), saklanmaz
-    const girdi = await Promise.all(kareler.map(k => jpeg(env, b64(k.slice(k.indexOf(",") + 1)), { width: 448, height: 448, fit: "scale-down" }, 90)));
+    // Yüz kareleri yalnızca bu istekte, bellekte: en çok 512 px (girdi başına tek kare, ek maliyet yok), saklanmaz
+    const girdi = await Promise.all(kareler.map(k => jpeg(env, b64(k.slice(k.indexOf(",") + 1)), { width: 512, height: 512, fit: "scale-down" }, 92)));
     const istem = avatarIstem(cins, boy, kilo);
     const cik = await Promise.all([0, 1].map(() => flux(env, istem, girdi).then(v => jpeg(env, v))));
     const l = cik.map(() => rastgele());
@@ -191,7 +193,7 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
   const ist = mankenIstek(g, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") return cevap({ hata: ist }, 400, izinli);
   if (ist.cins !== av.cins) return cevap({ hata: "Bu kombin " + (ist.cins === "kadin" ? "kadın" : "erkek") + " için; seçtiğin kişinin avatarı " + (av.cins === "kadin" ? "kadın" : "erkek") + "." }, 400, izinli);
-  const anahtar = (await ozet("kendinde|1|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
+  const anahtar = (await ozet("kendinde|2|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
   const adres = url.origin + "/manken/" + anahtar + ".jpg", nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
   if (await nes.var_()) return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli);
   if (env.RL) { const { success } = await env.RL.limit({ key: "m|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
@@ -202,7 +204,8 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
     if (!hak.izin) return { limit: hak.limit };
     const taban = await tek(env, av.t).gorsel();
     if (!taban) { await hakGeri(env, hak); return { s: { ok: false, durum: 404, hata: "Avatar bulunamadı. Kişilerim'den yeniden oluştur." } }; }
-    const s = await nes.olustur(Object.assign({}, ist, { taban }), 1e9, gun);
+    // Aynı avatar her kombinde aynı tohumla: yüz ve beden kombinden kombine tutarlı kalır
+    const s = await nes.olustur(Object.assign({}, ist, { taban, tohum: parseInt(av.t.slice(0, 7), 16), ekIstem: KENDINDE_EK }), 1e9, gun);
     if (!s.ok) { await hakGeri(env, hak); return { s }; }
     let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak); else await hakGeri(env, hak);
     return { s, kalan };
