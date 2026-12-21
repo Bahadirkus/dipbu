@@ -1,12 +1,13 @@
 /* Mankende gör ölçümü: api/manken.js'in kendi istemi ve pano düzeniyle, test setindeki kombinleri üretir (yalnızca GitHub'da,
    .github/workflows/manken-olcum.yml). Kimsenin hakkından düşmez, canlı önbelleğe yazmaz. Görseller log'a küçük JPEG olarak (base64) yazılır:
    indirme alanı bazı ortamlarda kapalı. Maliyet: görsel başına ≈ $0,0014; EN_COK sınırı aşılamaz.
-   SET: tools/manken-testi/ altındaki dosya · YALNIZ: kimlikler (boşlukla; boş = hepsi) · EN_COK: en çok üretim (işaretlenen denemeler dahil) */
+   SET: tools/manken-testi/ altındaki dosya · YALNIZ: kimlikler (boşlukla; boş = hepsi) · TOHUM_EK: aynı kombin bu farklı tohumlarla
+   da (ör. "0 100 200") · KAYNAK: başka bir manken.js (öncesi/sonrası karşılaştırması) · EN_COK: en çok üretim (işaretlenen denemeler dahil) */
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; import sharp from "sharp";
 const { CF_TOKEN, CF_HESAP } = process.env, KOK = path.resolve(import.meta.dirname, "../.."), EN_COK = +(process.env.EN_COK || 30);
 if (!CF_TOKEN || !CF_HESAP) { console.error("CF_TOKEN / CF_HESAP yok"); process.exit(1); }
 // Worker kodu Node'da: yalnızca Cloudflare'e özgü içe aktarmalar çıkarılır, istem/pano/üretim işlevleri olduğu gibi kullanılır
-const kaynak = fs.readFileSync(path.join(KOK, "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM };\n";
+const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM };\n";
 const gecici = path.join(fs.mkdtempSync("/tmp/mnk-"), "manken.mjs"); fs.writeFileSync(gecici, kaynak);
 const M = await import(pathToFileURL(gecici));
 const oku = async s => Buffer.from(await new Response(s).arrayBuffer());
@@ -24,7 +25,8 @@ const env = { IMAGES: { input: girdi, info: async a => sharp(await oku(a)).metad
   const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + model, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": o.multipart.contentType }, body: await oku(o.multipart.body) });
   const j = await r.json().catch(() => null); if (!r.ok || !j || !j.result) throw new Error("HTTP " + r.status + " " + JSON.stringify(j && j.errors).slice(0, 200)); return j.result; } } };
 const yalniz = new Set(String(process.env.YALNIZ || "").split(/\s+/).filter(Boolean));
-const S = JSON.parse(fs.readFileSync(path.join(KOK, "tools/manken-testi", process.env.SET || "set-canta.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.id));
+const S = JSON.parse(fs.readFileSync(path.join(KOK, "tools/manken-testi", process.env.SET || "set-canta.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.id))
+  .flatMap(x => String(process.env.TOHUM_EK || "0").split(/\s+/).map(e => +e ? Object.assign({}, x, { id: x.id + "+" + e, tohum: x.tohum + +e }) : x));
 const taban = {}; let usd = 0, ok = 0;
 for (const c of ["kadin", "erkek"]) { const r = await fetch("https://dipbu-api.dipbu-app.workers.dev/manken/taban/" + c + "/" + M.TABAN_TOHUM[c] + ".jpg"); if (!r.ok) throw new Error("taban " + r.status);
   taban[c] = await sharp(Buffer.from(await r.arrayBuffer())).resize(378, 504, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer(); }

@@ -29,7 +29,7 @@ import { mankenUsd } from "./maliyet.js";
 import { kendindeUcu } from "./avatar.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "9";              // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
+const ISTEM_SURUM = "10";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (10: çantanın yeri türüne göre tek ve kesin; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_ROL = /^(ust|dis|ceket)$/;
@@ -97,7 +97,7 @@ export function mankenIstek(g, aks, aksEnCok) {
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
-    const tur = disTuru(k, u.ad);   // dış giyimin türü ürün adından (v165)
+    const tur = rol === "canta" ? cantaTuru(u.ad) : disTuru(k, u.ad);   // dış giyimin (v165) ve çantanın türü ürün adından
     urunler.push(Object.assign({ img: a.toString(), ad: adTemizle(u.ad, u.m), k, rol }, tur ? { tur } : {}, /^https:\/\/[a-z0-9.-]+$/i.test(u.o || "") ? { o: u.o } : {}));   // o: mağazanın adresi (Referer)
   }
   // Giysi, ayakkabı ve çanta en çok 6; aksesuar ayrıca (tür başına bir, izinli sırayla, en çok aksSinir)
@@ -149,6 +149,19 @@ export function disTuru(k, adi) {
   if (k === "ceket" && /\s(blazer|kruvaze|klasik|mono yaka|takim)\s/.test(t)) return "blazer";
   return "jacket";
 }
+/* Çantanın türü ve yeri ürün adından (21 Aralık 2026). İstem "bir elde ya da bir omuzda" diyordu: yeri model seçince ara sıra iki ele
+   birer çanta çiziyordu; giysinin fotoğrafındaki manken de çanta taşıyorsa daha sık. Artık tek ve kesin yer, boş kalan el de yazılır. */
+export function cantaTuru(adi) {
+  const t = " " + trSade(adi).replace(/[^a-z0-9]+/g, " ") + " ";
+  if (/\s(sirt|backpack|rucksack)\s/.test(t)) return "backpack";
+  if (/\s(bel|waist|bum|belt|fanny)\s/.test(t)) return "waist bag";
+  if (/\s(portfoy|clutch|zarf)\s/.test(t)) return "clutch bag";
+  if (/\s(capraz|crossbody|omuz|shoulder|askili|postaci|messenger)\s/.test(t)) return "shoulder bag";
+  return "bag";
+}
+const CANTA_YER = { backpack: "It is worn on the back with its straps over the shoulders; both hands are empty. ", "waist bag": "It is worn around the waist; both hands are empty. ",
+  "shoulder bag": "It hangs from the person's right shoulder; both hands are empty and nothing is on the left side. ",
+  "clutch bag": "It is held in the person's right hand; the left hand is empty. ", bag: "It is held in the person's right hand; the left hand is empty and nothing hangs from the shoulders. " };
 const ad = u => AKS_AD[u.rol] || u.tur || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
 const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
 // Fotoğrafı alınamayan parçanın adı (iyelik): "Gömleğin fotoğrafı mağazadan alınamadı"
@@ -176,7 +189,8 @@ export function istem(cins, P) {
     (var_("dis") || var_("ceket") ? "The outerwear keeps exactly the length and the closure (zip or buttons) shown in its reference image. " : "") +   // v165
     (P.some(p => p.length >= 2) ? "Each product keeps its own colour and material from its own reference image; colours and materials never pass from one product to another shown in the same image. " : "") +
     (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
-    (var_("canta") ? "There is exactly one bag, carried in one place only: either held in one hand or worn on one shoulder, never both, and no second bag appears anywhere. " : "") +
+    (var_("canta") ? "There is exactly one bag in the photo. " + (CANTA_YER[(tum.find(u => u.rol === "canta") || {}).tur] || CANTA_YER.bag) +
+      "If a clothing reference image shows its wearer holding a bag, that bag is not a product and is left out. " : "") +
     AKS_SIRA.filter(var_).map(r => AKS_GIY[r]).join("") +
     (var_("ayak") ? "" : "Keep the person's plain white sneakers. ") +
     (var_("alt") || var_("tek") || var_("takim") ? "" : "Keep the person's plain grey trousers. ") +

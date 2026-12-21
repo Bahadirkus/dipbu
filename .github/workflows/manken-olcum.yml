@@ -25,7 +25,12 @@ jobs:
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          SET: ${{ inputs.set || 'set-canta.json' }}
-          YALNIZ: ${{ inputs.yalniz }}
-          EN_COK: ${{ inputs.en_cok || '30' }}
-        run: node tools/manken-testi/olcum.mjs
+        run: |
+          E="c2 c5 c6 c8 c9 c10 c11 c12 c14 c16"
+          echo "== ESKI"; export KAYNAK=tools/manken-testi/eski-manken.js
+          EN_COK=16 YALNIZ=c7 TOHUM_EK="100 200 300 400 500 600 700 800" node tools/manken-testi/olcum.mjs
+          EN_COK=30 YALNIZ="$E" TOHUM_EK="100 200" node tools/manken-testi/olcum.mjs
+          echo "== YENI"; export KAYNAK=api/manken.js
+          EN_COK=16 YALNIZ=c7 TOHUM_EK="100 200 300 400 500 600 700 800" node tools/manken-testi/olcum.mjs
+          EN_COK=30 YALNIZ="$E" TOHUM_EK="100 200" node tools/manken-testi/olcum.mjs
+          EN_COK=36 node tools/manken-testi/olcum.mjs
