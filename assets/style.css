@@ -1929,3 +1929,39 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
   .tile:active,.banner:active,.dcard:active,.hero:active,.kt:active,.kb:active i,.lgt:active .logo,.schip:active .logo,.pcard:active .pimg{transform:none}
 }
 .tabbar a[data-tab=dipbu]:not(.on) svg{stroke:currentColor;stroke-width:1.9}
+/* Profil: iOS Ayarlar düzeni. Başta hesap kartı (baş harf, ad, e-posta, jetonlar), sonra başlıklı gruplar */
+.pr-baslik{margin:0 32px 7px;font-size:13px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+#app .section:has(> .pr-baslik),#app .section:has(> .pr-grup),.bil-bolum{margin-top:26px}
+.pr-ust{margin-top:14px}
+.pr-hesap.uye-ben{display:block;padding:0 0 0 16px;gap:0}
+.pr-kimlik{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 0}
+.pr-bas{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#a1a1a6,#86868b);color:#fff;font-style:normal;font-size:24px;font-weight:600}
+.pr-kimlik .uye-ad{min-width:0;display:flex;flex-direction:column}
+.pr-kimlik .uye-ad b{font-size:19px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-kimlik .uye-ad small{font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-hesap .jt-satir{width:100%;padding:0 14px 0 0;border-top:.5px solid var(--sep);border-bottom:0;font-weight:500}
+.p-card.jt-satir{width:calc(100% - 32px);border-radius:14px}
+.pr-kupon{margin-bottom:10px;border-radius:14px}
+.p-row small{font-size:13px;font-weight:400;color:var(--muted)}
+.p-row > svg:first-child{flex:none}
+.pr-grup + .note,.section > .note{margin-top:10px;padding:0 16px}
+/* Dipbu AI: sade karşılama. Yazma kutusu gri dolgu (iMessage gibi), örnekler tek sütun liste, fotoğraf tek satır */
+.ai-hero h2{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:-.028em}
+.ai-hero>p{margin:0 0 18px;font-size:16px;color:var(--muted)}
+.ai-yazar{background:var(--fog);box-shadow:none}
+.ai-yazar:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.ai-yazar:not(.ilk){background:rgba(242,242,247,.92);backdrop-filter:var(--mat-blur);-webkit-backdrop-filter:var(--mat-blur);box-shadow:0 0 0 .5px var(--sep),0 10px 28px -14px rgba(0,0,0,.35)}
+.ai-yazar:not(.ilk):focus-within{box-shadow:0 0 0 2px var(--ink),0 10px 28px -14px rgba(0,0,0,.35)}
+.ai-gon:active,.ai-kam:active{transform:scale(.92)}
+.ai-gon,.ai-kam{transition:transform .1s var(--press)}
+.ai-ornek{margin-top:8px}
+.ai-ornek p{margin:0 0 4px;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.02em}
+.ai-ornek-l{display:flex;flex-direction:column}
+.ai-ornek-l .ai-cip{display:flex;width:100%;min-height:46px;margin:0;padding:0 2px;border-radius:0;background:none;box-shadow:none;border-bottom:.5px solid var(--sep);font-size:16px;font-weight:400;color:var(--ink)}
+.ai-ornek-l .ai-cip:active{transform:none;opacity:.55}
+.ai-hero .ai-foto{margin-top:18px;padding:10px 12px;border-radius:14px}
+.ai-foto-i{width:38px;height:38px;border-radius:10px}
+.ai-foto-i svg{width:20px;height:20px}
+.ai-foto b{font-size:15px;font-weight:600}
+.ai-cip{box-shadow:none;background:var(--fog)}
+.aim.k p{border-radius:20px 20px 6px 20px}

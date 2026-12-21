@@ -3199,13 +3199,10 @@
   // Profil sayfasındaki hesap bölümü
   function uyeBolum() {
     if (!uyelikAcik() && !UYE) return NATIVE ? kodBolum() : "";
-    if (UYE) {
-      const son = UYE.at ? new Date(UYE.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
-      return '<section class="section" style="margin-top:18px">' + secHead("Hesabım", "Favorilerin ve kombinlerin bütün cihazlarında") +
-        '<div class="p-card uye-ben"><div class="uye-ad"><b>' + esc(UYE.ad || UYE.eposta || "Dipbu üyesi") + "</b><small>" + esc([UYE.ad ? UYE.eposta : "", SAGLAYICI_AD[UYE.saglayici] + " ile giriş"].filter(Boolean).join(" · ")) + "</small>" +
-        (son ? "<small>Son eşitleme: " + esc(son) + "</small>" : "") + "</div>" + hakSatirlari() +
-        '<div class="btn-row" style="padding:0"><button class="btn line" data-uye-esitle>Şimdi eşitle</button><button class="btn line" data-uye-cikis>Çıkış yap</button></div></div>' + hakBolum() +
-        '<div class="p-card pr-kupon">' + kuponSatiri(HAK) + "</div></section>";   // kupon jeton ekranında değil, profilde (20 Aralık 2026)   // "Hesabımı sil" sayfanın en altında (scrProfile)
+    if (UYE) {   // Profilin başı (Apple Ayarlar'daki hesap satırı gibi): ad, e-posta, jeton; eşitleme, kupon ve çıkış "Hesap" grubunda (hesapBolum)
+      const ad = UYE.ad || UYE.eposta || "Dipbu üyesi";
+      return '<section class="section pr-ust" style="margin-top:14px"><div class="p-card pr-hesap uye-ben"><div class="pr-kimlik"><i class="pr-bas" aria-hidden="true">' + esc((ad.trim()[0] || "D").toLocaleUpperCase("tr-TR")) + '</i><div class="uye-ad"><b>' + esc(ad) + "</b><small>" + esc([UYE.ad ? UYE.eposta : "", SAGLAYICI_AD[UYE.saglayici] + " ile giriş"].filter(Boolean).join(" · ")) + "</small></div></div>" +
+        jetonSatiri(true) + "</div></section>";
     }
     if (GIRIS_BEK && GIRIS_BEK.donus) return '<section class="section" style="margin-top:18px">' + secHead("Giriş yapılıyor…", "Hesabın doğrulanıyor, birkaç saniye sürer") + "</section>";   // aynı sekmede dönüş: giriş arkada sürüyor
     return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her pazartesi " + HAFTA_HAK + " ücretsiz jeton") +
@@ -3215,6 +3212,14 @@
       (SATIN ? '<div class="p-card hak-kart" style="padding:0;margin-top:10px"><button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button></div>' : "") + "</section>";
   }
   const HAFTA_HAK = 3;
+  // Profilde "Hesap" grubu (yalnızca girişliyken): kupon, eşitleme, çıkış
+  function hesapBolum() {
+    if (!UYE) return "";
+    const son = UYE.at ? new Date(UYE.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+    return '<section class="section"><h2 class="pr-baslik">Hesap</h2><div class="p-card pr-kupon">' + kuponSatiri(HAK) + "</div>" +
+      '<div class="p-card pr-grup"><button class="p-row" data-uye-esitle><span>Şimdi eşitle' + (son ? "<br><small>Son eşitleme: " + esc(son) + "</small>" : "") + "</span></button>" +
+      '<button class="p-row" data-uye-cikis><span>Çıkış yap</span></button></div></section>';
+  }
   const girisDugmeleri = () => { const y = girisYollari(); return '<div class="uye-giris">' +
     (y.includes("apple") ? '<button class="uye-btn uye-apple" data-uye-giris="apple">' + appleLogo + "<span>Apple ile devam et</span></button>" : "") +
     (y.includes("google") ? '<button class="uye-btn uye-google" data-uye-giris="google">' + googleLogo + "<span>Google ile devam et</span></button>" : "") + "</div>"; };
@@ -3539,10 +3544,12 @@
   }
   // Profildeki "Hesabım" kartına: kalan haklar, Plus, davet kodu, geri yükleme ve özel alarm
   // Profilin en üstünde tek satır: "Jetonlarım: 12" (Plus ise küçük etiket); dokununca jeton ekranı
-  function jetonSatiri() {
+  function jetonSatiri(ic) {   // ic: hesap kartının içinde satır (girişliyken); değilse tek başına kart
     const H = HAK && HAK.manken ? HAK : null; if (!H && !UYE) return "";
-    return '<section class="section" style="margin-top:14px"><button class="p-card jt-satir" data-jeton>' + I.spark + "<span>Jetonlarım: <b>" + esc(H ? jetonYaz(H) : "…") + "</b>" +
-      (H && H.plus ? ' <i class="jt-plus-et">Plus</i>' : "") + "</span>" + I.chev + "</button></section>";
+    if (UYE && !ic) return "";
+    const b = '<button class="' + (ic ? "p-row" : "p-card") + ' jt-satir" data-jeton>' + I.spark + "<span>Jetonlarım: <b>" + esc(H ? jetonYaz(H) : "…") + "</b>" +
+      (H && H.plus ? ' <i class="jt-plus-et">Plus</i>' : "") + "</span>" + I.chev + "</button>";
+    return ic ? b : '<section class="section" style="margin-top:14px">' + b + "</section>";
   }
   const hakSatirlari = () => "";
   function hakBolum() {
@@ -5340,10 +5347,11 @@
     const head = '<header class="appbar ai-bar"><div class="appbar-in"><h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + yeni + jetonPill() + profBtn() + "</div></header>" + aiHakHtml();
     // Jeton: sayfa açılınca ilk çizimde sunucudan (önbellekteki değer bir dakika eski olabilir), sonra dakikada bir tazelenir
     if ((UYE || HAK) && !/jsdom/i.test(navigator.userAgent || "")) { const ilk = !scrAI.tazelendi; scrAI.tazelendi = 1; setTimeout(() => hakDurum(ilk), 0); }
-    if (!AI.m.length) return { tab: "ai", html: head + '<section class="ai-hero"><h2>Ne arıyorsun?</h2><p>Anlat; gerekirse birkaç şey soralım, ürünleri Dipbu\'daki mağazalardan seçip kombin kuralım.</p>' +
+    /* Boş sayfa sade (Apple: önce en sık yol): başlık, tek satır açıklama, yazma kutusu; altında fotoğraf satırı ve 4 örnek */
+    if (!AI.m.length) return { tab: "ai", html: head + '<section class="ai-hero"><h2>Ne arıyorsun?</h2><p>Kombin, hediye ya da ürün; yaz, mağazalardan seçelim.</p>' +
       aiYazar("Ör. sade bir mezuniyet kombini", true) +
-      '<button class="ai-foto" data-foto><span class="ai-foto-i">' + I.cam + "</span><span><b>Fotoğraftan kombin bul</b><small>Beğendiğin bir kombinin fotoğrafını yükle; parçalarını numaralayıp mağazalarımızda bulalım.</small></span>" + I.chev + "</button>" +
-      '<div class="ai-ornek"><p>Örnekler</p>' + AI_ORNEK.map(o => '<button class="ai-cip" data-aigonder="' + esc(o) + '">' + esc(o) + "</button>").join("") + "</div>" +
+      '<div class="ai-ornek"><p>Örnekler</p><div class="ai-ornek-l">' + AI_ORNEK.slice(0, 4).map(o => '<button class="ai-cip" data-aigonder="' + esc(o) + '">' + esc(o) + "</button>").join("") + "</div></div>" +
+      '<button class="ai-foto" data-foto><span class="ai-foto-i">' + I.cam + "</span><span><b>Fotoğraftan kombin bul</b><small>Fotoğraftaki parçaları mağazalarda buluruz</small></span>" + I.chev + "</button>" +
       "</section>" + gkBolum(gender === "kadin" || gender === "erkek" ? gender : "all") + '<section class="ai-hero ai-hero-alt">' +
       '<p class="note">Dipbu AI istediğini anlar, ürünleri Dipbu\'daki mağazaların güncel listelerinden seçer. Fiyat ve stok mağazada değişebilir.</p></section>' };
     let sonKombin = -1, sonUrun = -1; AI.m.forEach((m, i) => { if (m.tur === "kombin") sonKombin = i; if (m.tur === "urun") sonUrun = i; });
@@ -6633,25 +6641,27 @@
   }
 
   function scrProfile() {
-    return { tab: "", after: () => { googleDugme(); mpOnYukle(); if (UYE || SATIN || NATIVE) hakDurum().then(() => { const k = load("ir-davet", ""); if (UYE && k && HAK && HAK.davet && !davetUygula.calisti) { davetUygula.calisti = 1; davetUygula(k, true); } }); }, html: appbarBack("Profilim", "#/") + jetonSatiri() + bilBolum() + uyeBolum() +
-      '<section class="section" style="margin-top:18px">' + secHead("Kişilerim", "Beden, ölçü ve avatar; kişiye göre tek dokunuşla süz") +
-        '<div class="p-card" style="padding:0">' +
+    return { tab: "", after: () => { googleDugme(); mpOnYukle(); if (UYE || SATIN || NATIVE) hakDurum().then(() => { const k = load("ir-davet", ""); if (UYE && k && HAK && HAK.davet && !davetUygula.calisti) { davetUygula.calisti = 1; davetUygula(k, true); } }); }, html: appbarBack("Profilim", "#/") + jetonSatiri() + uyeBolum() +
+      /* iOS Ayarlar düzeni: hesap → alışveriş (kişiler, adres, özel alarm) → bildirimler → hesap işlemleri → bilgi → silme */
+      '<section class="section"><h2 class="pr-baslik">Kişilerim</h2><div class="p-card pr-grup">' +
           KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '"><span><b>' + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
-          '<a class="p-row" href="#/kisi/yeni"><span>' + (KISILER.length ? "Yeni kişi ekle" : "Kişi ekle") + "</span>" + I.chev + "</a>" +
-        "</div></section>" +
-      (ADRES_ACIK() ? '<section class="section">' + secHead("Teslimat adresim", "Mağazanın ödeme formu senin yerine doldurulur") +
-        (addr ? '<div class="addr-card"><p>' + addrLines(addr).map(esc).join("<br>") + "</p>" + (addrOk(addr) ? "" : '<p class="fld-err">Eksik ya da hatalı bilgi var; düzenleyip yeniden kaydet.</p>') +
-                '<div class="btn-row" style="padding:0"><a class="btn line" href="#/adres">Düzenle</a><button class="btn ghost" data-addr-del>Sil</button></div></div>'
-              : '<div class="p-card" style="padding:0"><a class="p-row" href="#/adres"><span>Adres ekle</span>' + I.chev + "</a></div>") + "</section>" : "") +
-      '<section class="section"><div class="p-card" style="padding:0">' +
+          '<a class="p-row" href="#/kisi/yeni"><span>' + (KISILER.length ? "Yeni kişi ekle" : "Kişi ekle") + "<br><small>Beden, ölçü ve avatar</small></span>" + I.chev + "</a>" +
+        "</div></section>" + (ADRES_ACIK() || (UYE && HAK && HAK.plus && PUSH) ? '<section class="section"><h2 class="pr-baslik">Alışveriş</h2>' + (ADRES_ACIK() ? '<div class="p-card pr-grup">' : "") : "") +
+          (ADRES_ACIK() ? '<a class="p-row" href="#/adres"><span>' + (addr ? "Teslimat adresim<br><small>" + esc(addrLines(addr)[2] || "") + "</small>" : "Teslimat adresi ekle<br><small>Mağazanın ödeme formu senin yerine doldurulur</small>") + "</span>" + I.chev + "</a></div>" : "") +
+        (ADRES_ACIK() && addr && !addrOk(addr) ? '<p class="note fld-err">Adresinde eksik ya da hatalı bilgi var; düzenleyip yeniden kaydet.</p>' : "") +
+        (UYE ? hakBolum() : "") + (ADRES_ACIK() || (UYE && HAK && HAK.plus && PUSH) ? "</section>" : "") +
+      bilBolum() + hesapBolum() +
+      '<section class="section"><div class="p-card pr-grup">' +
         '<a class="p-row" href="#/hakkinda"><span>Hakkımızda' + (SITE.email ? " ve iletişim" : "") + "</span>" + I.chev + "</a>" +
         '<a class="p-row" href="#/gizlilik"><span>Gizlilik ve çerezler</span>' + I.chev + "</a>" +
         '<a class="p-row" href="#/kosullar"><span>Kullanım koşulları</span>' + I.chev + "</a>" +
+      "</div></section>" +
+      '<section class="section"><div class="p-card pr-grup">' +
+        (ADRES_ACIK() && addr ? '<button class="p-row danger" data-addr-del><span>Teslimat adresimi sil</span></button>' : "") +
         '<button class="p-row danger" data-reset><span id="reset-label">Bu cihazdaki tüm bilgilerimi sil</span></button>' +
         (UYE ? '<button class="p-row danger" data-uye-sil><span>Hesabımı sil</span></button>' : "") +   // onay alt pencerede (uyeSilPencere)
-      "</div></section>" +
-      '<p class="note">' + (UYE ? "Favorilerin, kombinlerin ve kişilerin hesabına da yazılır; sepetin bu cihazda kalır." : "Favorilerin, kombinlerin ve sepetin bu cihazda saklanır.") + "</p>" +
-      (UYE ? '<p class="note">Hesabı silince hesaptaki favori, kombin, kişiler ve avatarlar sunucudan silinir. Bu cihazdakiler durur; onları da silmek için “Bu cihazdaki tüm bilgilerimi sil”i kullan.</p>' : "") };
+      "</div>" +
+      '<p class="note">' + (UYE ? "Favorilerin, kombinlerin ve kişilerin hesabına da yazılır; sepetin bu cihazda kalır. Hesabı silince bunlar sunucudan silinir, bu cihazdakiler durur." : "Favorilerin, kombinlerin ve sepetin bu cihazda saklanır.") + "</p></section>" };
   }
 
 
