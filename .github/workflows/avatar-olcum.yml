@@ -4,7 +4,7 @@ name: Avatar ölçümü
 on:
   push:
     branches: ["claude/project-thread-xd4icm"]
-    paths: ["tools/avatar-olcum/calistir.txt"]
+    paths: ["tools/avatar-olcum/kosu.txt"]
 permissions:
   contents: read
 concurrency: { group: avatar-olcum, cancel-in-progress: false }
