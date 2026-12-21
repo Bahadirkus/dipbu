@@ -26,6 +26,7 @@
      GET  /hak/yonetim/ozet, GET /hak/yonetim/uyeler, POST /hak/yonetim/kod, POST /hak/yonetim/ayar   (x-dipbu-yonetim: yönetim parolası) */
 import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
+import { yonetimRet } from "./yonetim.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
@@ -498,10 +499,9 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       return cevap({ ok: true }, 200, "");
     }
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
-    // Yönetim: parolanın özeti wrangler.toml'da (YONETIM_OZETI); parola yalnızca sahibinde
+    // Yönetim: parolanın tuzlu özeti Worker'ın gizli değişkeninde (YONETIM_PAROLA_OZETI); boşsa kapalı
     if (yol.startsWith("/hak/yonetim/")) {
-      const p = req.headers.get("x-dipbu-yonetim") || "";
-      if (!env.YONETIM_OZETI || !p || (await sha256(p)) !== env.YONETIM_OZETI) return cevap({ hata: "Yönetim parolası yanlış." }, 403, izinli);
+      const ret = await yonetimRet(req, env); if (ret) return cevap({ hata: ret }, 403, izinli);   // api/yonetim.js
       if (yol === "/hak/yonetim/ozet" && req.method === "GET") return cevap(await D.ozet(), 200, izinli);
       if (yol === "/hak/yonetim/uyeler" && req.method === "GET") {
         const liste = await D.uyeListe();

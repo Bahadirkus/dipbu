@@ -87,8 +87,8 @@ MANKEN_AKS_EN_COK = "2"
 GIRISSIZ_HAFTA = "0"
 # Mağaza inceleme hesabı: bu e-postayla giriş yapan hesaba her girişte 30 gün Dipbu Plus
 INCELEME_EPOSTA = "test@dipbu.app"
-# Yönetim sayfası (dipbu.app/yonetim.html) parolasının SHA-256 özeti. Parolanın kendisi depoda yok.
-YONETIM_OZETI = "f48c319f8d6d959a44377f2c7a0aa5b805aa7d64c93bb0adcb8fb97f83a53d38"
+# Yönetim parolasının özeti burada DEĞİL: Worker'ın gizli değişkeninde (YONETIM_PAROLA_OZETI, api/yonetim.js). Depo herkese açık;
+# buraya özet yazılmaz. Gizli değişken yoksa yönetim uçları kapalıdır (403).
 # Mağaza inceleme kodunun SHA-256 özeti (kod yalnızca sahibinde ve App Store / Play Console inceleme notunda): 30 gün Dipbu Plus
 INCELEME_OZETI = "0caabe6ba06c075a7fb49baeb661fe609f9c10b744d3a6ae3941d20ff4da0ec3"
 # Deneme kodu (ekip testleri): giren hesap ya da cihaz sınırsız jeton alır (en çok 10). Kodun kendisi depoda yok, yalnızca özeti.

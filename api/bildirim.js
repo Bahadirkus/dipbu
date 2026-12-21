@@ -26,6 +26,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { AYAR, trGun, trHafta, trHaftaGunu, trAn, trSaat, sessizMi, etkinAn } from "./bildirim-ayar.js";
 import { kimlikBul } from "./hak.js";
+import { yonetimRet } from "./yonetim.js";
 
 const GUN = 864e5, DK = 60e3;
 const PARTI = 300;               // bir uyanışta en çok bu kadar gönderim; kalan hemen sonraki uyanışta
@@ -430,8 +431,7 @@ export async function bildirimIstek(req, env, url, cevap, izinli) {
     }
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
     if (yol.startsWith("/bildirim/yonetim/")) {
-      const p = req.headers.get("x-dipbu-yonetim") || "";
-      if (!env.YONETIM_OZETI || !p || (await sha256(p)) !== env.YONETIM_OZETI) return cevap({ hata: "Yönetim parolası yanlış." }, 403, izinli);
+      const ret = await yonetimRet(req, env); if (ret) return cevap({ hata: ret }, 403, izinli);   // api/yonetim.js
       const is = yol.slice(18);
       if (is === "ozet" && req.method === "GET") return cevap(await B.ozet(), 200, izinli);
       if (req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);

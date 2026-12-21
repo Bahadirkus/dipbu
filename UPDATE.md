@@ -73,6 +73,12 @@ Sitede her sayfanın kendi adresi ve kendi HTML dosyası vardır (dipbu.app/kupo
 - Üretilen dosyalar elle düzenlenmez; hepsi commit'e eklenir (`git add -A`).
 - Uygulama içinde bağlantılar `#/...` biçiminde yazılmaya devam eder; site bunları kendisi gerçek adrese çevirir. Yeni bir ekran eklenirse `tools/build-pages.js` içine de sayfası eklenmelidir.
 
+## Yönetim parolası (21 Aralık 2026, `api/yonetim.js`)
+- **Eski parola bir daha kullanılmaz**, hiçbir yerde. Eski özeti (tek SHA-256, `YONETIM_OZETI`) herkese açık deponun git geçmişinde duruyor ve oradan silinmiş sayılmaz; parola bulunmuş kabul edilir. Sunucu o değişkeni artık okumaz.
+- Parola ve özeti depoya, commit mesajına, yayın kaydına ya da sohbete yazılmaz. Özet yalnızca Cloudflare'deki Worker'ın gizli değişkenindedir: `YONETIM_PAROLA_OZETI` (tuzlu PBKDF2, 600.000 tur).
+- Değişken boşsa ya da biçimi bozuksa bütün yönetim uçları kapalıdır (403). Denetim: `/saglik` → `yonetim.acik`.
+- Değiştirmek: `tools/yonetim-parola.html` dosyasını bilgisayarda aç, yeni parolanın özetini oluştur; Cloudflare > Workers & Pages > `dipbu-api` > Settings > Variables and Secrets'ta `YONETIM_PAROLA_OZETI`'ni **Secret** türünde yaz, Deploy. Yayın gerekmez, eski parola o anda geçersiz olur.
+
 ## Uygulamada otomatik sepet (v46, yalnızca iOS/Android uygulaması)
 
 - Sitede (tarayıcıda) başka mağazanın sepetine yazılamaz; bu yol yalnızca uygulamada vardır. `assets/app.js` içinde `AUTO_STORES` listesindeki mağazalar için sepette "… sepetini hazırla" düğmesi çıkar.
