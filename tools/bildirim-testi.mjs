@@ -13,10 +13,11 @@ const SA = { client_email: "test@ornek.iam", project_id: "sahte", private_key: p
 const SAAT = 3600e3, GUN = 24 * SAAT, PAROLA = "test-parola", KOKEN = "https://dipbu.app";
 
 // --- sahte dış dünya ---
-let giden = [], fcmHata = null;   // giden: FCM'e gelen iletiler; fcmHata(ileti) → durum kodu
+let giden = [], fcmHata = null, oauthHata = 0; const yanitlar = [];   // giden: FCM'e gelen iletiler; fcmHata(ileti) → durum kodu
 const disari = async req => {
   const u = req.url;
   if (u.includes("/oauth2/v3/certs")) return Response.json({ keys: [Object.assign(publicKey.export({ format: "jwk" }), { kid: "k1", alg: "RS256" })] });
+  if (u.includes("oauth2.googleapis.com/token") && oauthHata) return new Response("hata", { status: oauthHata });
   if (u.includes("oauth2.googleapis.com/token")) return Response.json({ access_token: "erisim" });
   if (u.includes("messages:send")) {
     const m = (await req.json()).message, h = fcmHata && fcmHata(m);
@@ -27,8 +28,9 @@ const disari = async req => {
 };
 const dosya = ad => ({ type: "ESModule", path: path.join(KOK, "api", ad), contents: fs.readFileSync(path.join(KOK, "api", ad), "utf8") });
 const giris = { type: "ESModule", path: path.join(KOK, "api", "__test.js"), contents: `
+const KAYIT = []; for (const m of ["log", "error", "warn", "info"]) { const e = console[m]; console[m] = (...a) => { KAYIT.push(a.map(String).join(" ")); }; }
 import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Manken, Defter, Avatar };
-export class BildirimT extends Bildirim { kay(ms) { this._kay = ms; return this._simdi(); } sql(s, b) { return this._q(s, ...(b || [])); } async an() { return this.ctx.storage.getAlarm(); } }
+export class BildirimT extends Bildirim { kay(ms) { this._kay = ms; return this._simdi(); } sql(s, b) { return this._q(s, ...(b || [])); } async an() { return this.ctx.storage.getAlarm(); } kayitlar() { return KAYIT; } async alarmDene() { await this.alarm(); return true; } }
 export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__t") { const g = await r.json(); return Response.json({ r: (await env.BILDIRIM.get(env.BILDIRIM.idFromName("merkez"))[g.m](...(g.a || []))) ?? null }); } return W.fetch(r, env, ctx); }, scheduled: W.scheduled };` };
 const mf = new MF.Miniflare({ modules: [giris, ...fs.readdirSync(path.join(KOK, "api")).filter(f => f.endsWith(".js")).map(dosya)], modulesRoot: path.join(KOK, "api"), compatibilityDate: "2026-08-01", outboundService: disari,
   durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "Manken"], ["DEFTER", "Defter"], ["AVATAR", "Avatar"], ["BILDIRIM", "BildirimT"]].map(([a, c]) => [a, { className: c, useSQLite: true }])),
@@ -36,7 +38,7 @@ const mf = new MF.Miniflare({ modules: [giris, ...fs.readdirSync(path.join(KOK, 
 const URL_ = String(await mf.ready).replace(/\/$/, "");
 const T = async (m, ...a) => (await (await fetch(URL_ + "/__t", { method: "POST", body: JSON.stringify({ m, a }) })).json()).r;
 const cihazAd = ad => (ad + "-cihaz-0000000000").slice(0, 24);
-const api = async (y, yol, govde, kim, ek) => { const r = await fetch(URL_ + yol, { method: y, headers: Object.assign({ origin: KOKEN, "content-type": "application/json" }, kim ? { "x-dipbu-cihaz": cihazAd(kim.c || kim.ad) } : {}, kim && kim.oturum ? { authorization: "Bearer " + kim.oturum } : {}, ek || {}), body: govde ? JSON.stringify(govde) : undefined }); return { st: r.status, j: await r.json().catch(() => ({})) }; };
+const api = async (y, yol, govde, kim, ek) => { const r = await fetch(URL_ + yol, { method: y, headers: Object.assign({ origin: KOKEN, "content-type": "application/json" }, kim ? { "x-dipbu-cihaz": cihazAd(kim.c || kim.ad) } : {}, kim && kim.oturum ? { authorization: "Bearer " + kim.oturum } : {}, ek || {}), body: govde ? JSON.stringify(govde) : undefined }); const ham = await r.text(); yanitlar.push(ham); let j = {}; try { j = JSON.parse(ham); } catch (e) {} return { st: r.status, j }; };
 const yonet = (yol, g) => api(g ? "POST" : "GET", "/bildirim/yonetim/" + yol, g, null, { "x-dipbu-yonetim": PAROLA });
 const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
 async function uye(ad, eposta) {
@@ -85,6 +87,34 @@ try {
   // === İzinsiz erişim ===
   bak("güvenlik: imzasız ve yanlış imzalı besleme reddedilir", (await fetch(URL_ + "/bildirim/besleme")).status === 403 && (await fetch(URL_ + "/bildirim/besleme", { method: "POST", body: "{}", headers: { "x-dipbu-besleme": Date.now() + "." + "0".repeat(64) } })).status === 403);
   bak("güvenlik: yanlış parolayla yönetim kapalı; başka siteden istek kapalı", (await api("GET", "/bildirim/yonetim/ozet", null, null, { "x-dipbu-yonetim": "x" })).st === 403 && (await api("POST", "/bildirim/liste", {}, A, { origin: "https://kotu.com" })).st === 403);
+
+  /* Yönetim uçları: sayfanın çağırdığı HER uç (liste sayfanın kaynağından okunur; yeni uç eklenirse kendiliğinden sınanır) parolasız,
+     yanlış parolayla, üye ya da test hesabı oturumuyla ve parola başka yerde gönderilerek denenir: hepsi 403, hiçbir şey değişmez. */
+  {
+    const uclar = [...new Set([...fs.readFileSync(path.join(KOK, "yonetim-bildirim.html"), "utf8").matchAll(/cagir\("([a-z]+)"/g)].map(m => m[1]))].sort();
+    bak("yönetim: sayfanın kullandığı uçlar: " + uclar.join(", "), uclar.join() === "ayar,deneme,gonder,iptal,ozet,say", uclar);
+    await kayit(D, { kampanya: true });
+    const bekleyen = (await yonet("gonder", { baslik: "Bekleyen", metin: "x", yol: "/", hedef: { tur: "herkes" }, zaman: Date.now() + 5 * GUN })).j.id;
+    const hal = async () => JSON.stringify([await T("sql", "SELECT * FROM kampanya"), await T("sql", "SELECT * FROM ayar WHERE ad = 'hedef'"), await T("sql", "SELECT COUNT(*) n FROM gonderi")]);
+    const G2 = { ayar: { hedef: "herkes" }, iptal: { id: bekleyen }, say: { hedef: { tur: "herkes" } }, deneme: { baslik: "a", metin: "b", yol: "/" }, gonder: { baslik: "a", metin: "b", yol: "/", hedef: { tur: "herkes" }, zaman: 0 }, ozet: null };
+    const AD = { ayar: "Herkese aç", iptal: "iptal", say: "kişi sayısı", deneme: "test hesabına gönder", gonder: "gönder ve zamanla", ozet: "kayıt listesi" };
+    const once = await hal(); giden = [];
+    for (const u of uclar) {
+      const y = G2[u] ? "POST" : "GET", yol = "/bildirim/yonetim/" + u, st = {};
+      st.kimliksiz = (await api(y, yol, G2[u])).st;
+      st.yanlisParola = (await api(y, yol, G2[u], null, { "x-dipbu-yonetim": "yanlis" })).st;
+      st.uyeOturumu = (await api(y, yol, G2[u], A)).st;
+      st.testHesabi = (await api(y, yol, G2[u], D)).st;
+      st.parolaAdreste = (await api(y, yol + "?x-dipbu-yonetim=" + PAROLA + "&parola=" + PAROLA, G2[u] && Object.assign({ parola: PAROLA }, G2[u]))).st;
+      st.parolaOzeti = (await api(y, yol, G2[u], null, { "x-dipbu-yonetim": crypto.createHash("sha256").update(PAROLA).digest("hex") })).st;
+      st.baskaSite = (await api(y, yol, G2[u], null, { "x-dipbu-yonetim": PAROLA, origin: "https://kotu.com" })).st;
+      bak("yönetim: " + AD[u] + " (" + y + " " + yol + ") kimliksiz ve yetkisiz istek 403", Object.values(st).every(x => x === 403), st);
+    }
+    bak("yönetim: reddedilen isteklerden sonra kayıtlar, “herkese aç” ve bekleyen gönderim aynı, bildirim gitmedi", (await hal()) === once && !giden.length && (await yonet("ozet")).j.hedef === "deneme");
+    const dogru = {}; for (const u of ["ozet", "say", "iptal"]) dogru[u] = (await yonet(u, G2[u])).st;
+    bak("yönetim: doğru parolayla aynı uçlar çalışır", Object.values(dogru).every(x => x === 200), dogru);
+    await T("sql", "DELETE FROM kampanya"); await T("sql", "DELETE FROM cihaz"); await T("sql", "UPDATE kisi SET cins = NULL, ilgi = NULL");
+  }
 
   // === 1. Favori kombin ===
   const K1 = kombin("k1", [["a", 600], ["b", 400]]);                       // 1000 TL: eşik 100 TL ve %5
@@ -172,6 +202,11 @@ try {
   bak("cihaz: uygulaması silinmiş telefonun adresi kayıttan düşer", !(await T("sql", "SELECT 1 x FROM cihaz WHERE token = 'tok-ayse-2'")).length);
   fcmHata = () => 500; await git(30, 10); await yonet("gonder", kam({ baslik: "Arıza" })); await calis(); fcmHata = null; kp = (await yonet("ozet")).j.kampanyalar[0];
   bak("kampanya: Firebase kabul etmediyse kayıtta hata; kişinin listesine ve sınırına yazılmaz", kp.kisi === 0 && kp.hata === 3 && !(await liste(A)).l.some(n => n.b === "Arıza"), kp);
+
+  // === Firebase anahtarı hiçbir yanıtta ve kayıtta yok (Firebase ve Google hata verirken de) ===
+  fcmHata = () => 401; await git(30, 11); await yonet("deneme", kam()); fcmHata = null; oauthHata = 500; await yonet("deneme", kam()); await T("alarmDene"); oauthHata = 0; await api("GET", "/saglik");
+  { const gizli = SA.private_key.split("\n").filter(x => x && !x.startsWith("-----")).concat("PRIVATE KEY", "erisim\""), log = await T("kayitlar"), tum = yanitlar.concat(log).join("\n");
+    bak("anahtar: hata kaydı yazıldı ama Firebase anahtarı ve erişim belgesi hiçbir yanıtta ve sunucu kaydında yok", log.some(x => /HTTP 500/.test(x)) && yanitlar.length > 80 && !gizli.some(x => tum.includes(x)), log.slice(0, 3)); }
 
   // === Haftalık özet (Cuma 20:00) ===
   const dl = (s, b, p, gg, o) => Object.assign({ s, b, p, g: gg, dip: 100, tk: 20, now: 100, dd: 3 }, o || {});
