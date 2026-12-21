@@ -2059,3 +2059,40 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ai-hak:has(~ .ai-akis){display:none}
 .pano-dug .btn svg{width:18px;height:18px}
 @media (max-width:359px){.ks-deg{flex-basis:100%}}
+
+/* ===== Dipbu AI 3. tur (22 Ara): en iyi alışveriş asistanlarından (ChatGPT alışveriş, Zalando Assistant, Amazon Rufus, Daydream)
+   ortak desen: kısa cevap → sonuç tek bakışta (sepet gibi liste) → tek ana eylem → tek satır hazır devam önerisi.
+   Kombin parçaları iki sütunlu büyük kartlar yerine beyaz liste: solda küçük fotoğraf, ortada marka, ad, fiyat, sağda "Değiştir".
+   Bütün kombin bir ekrana sığar. Parçanın adı (ks-ust b) ve ölçüler sayfada durur, görünmez. */
+.pano-ic{display:block;background:var(--paper);border-radius:16px;overflow:hidden}
+@media (min-width:700px){.pano-ic{display:block}}
+.ks{position:relative;display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-radius:0;background:none}
+.ks + .ks{border-top:.5px solid var(--sep)}
+.ks-ust{position:absolute;top:4px;right:2px;min-height:0;z-index:2}
+.ks-ust b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ks-ust .ks-ic{width:32px;height:32px;color:#aeaeb2}
+.ks .pcard{flex:1;min-width:0;display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:12px;row-gap:1px;align-items:start;padding-right:22px}
+.ks .pcard > *:not(.pimg){grid-column:2}
+.ks .pcard .pimg{grid-row:1 / span 6;width:76px;aspect-ratio:4/5;margin:0;border-radius:10px}
+.ks .pimg .plike,.ks .pimg .cdots{display:none}
+.ks .pimg .cgal{overflow:hidden}
+.ks .pimg .pct{left:4px;top:4px;font-size:12px;padding:3px 5px 2px;border-radius:6px}
+.ks .pimg .logo.lg{width:34px;height:34px;border-radius:10px;font-size:11px}
+.ks .pimg .ks-ne{display:none}
+.ks .pbadges{margin:0 0 2px}
+.ks .pver{font-size:10.5px;padding:1px 6px}
+.ks .pb{font-size:14px}
+.ks .pn{font-size:13.5px;-webkit-line-clamp:2}
+.ks .p-price{margin-top:3px}
+.ks .p-price b{font-size:15px}
+.ks .psz{display:none}
+.ks-alt{flex:none;align-self:flex-end;margin:0}
+.ks-deg{flex:none;height:34px;padding:0 13px;font-size:13.5px;border-radius:17px;background:var(--fog)}
+.ks.yok .ks-yok{flex:1;aspect-ratio:auto;min-height:76px}
+.ks .isk-k{flex:1}
+/* Mesaj, öneri ve ekleme çipleri tek dil: gri kapsül, solda simge yok */
+.ai-ekle span{display:none}
+.ai-sec{margin-top:12px}
+.ks-alt{position:absolute;right:12px;bottom:12px}
+.ks .pcard{min-height:95px}
+.ks .p-price{padding-right:92px}
