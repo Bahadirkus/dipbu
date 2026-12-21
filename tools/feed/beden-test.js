@@ -67,7 +67,7 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
   t("uygula (21 Aralık): sayfa stokta yalnızca 'Tek Beden' veriyorsa gizlenmez, bedeni 'Tek Beden'", !g("https://m.com/d-p-4").gizli && JSON.stringify(g("https://m.com/d-p-4").sz) === '["Tek Beden"]' && sayac.sayfaTek === 1);
   t("uygula: hiç okunmamış ürün gizli", g("https://m.com/e-p-5").gizli === "henuz-okunmadi");
   t("uygula: feed'de gerçek bedeni olan, bedensiz tür (çekecek), bedensiz kategori (çanta), GAP 00/0 dokunulmaz", ["https://m.com/f", "https://m.com/g", "https://m.com/h", "https://m.com/j"].every(u => !g(u).gizli) && JSON.stringify(g("https://m.com/j").sz) === '["00","0"]');
-  t("uygula (21 Aralık): feed'de mağazanın yazdığı tek beden (GAP ONESIZE, Koton Tek Beden) gizlenmez, aday değil", !g("https://m.com/k").gizli && !g("https://m.com/l").gizli && sayac.tekBeden === 2 && !aday.some(a => /m\.com\/[kl]$/.test(a[0])));
+  t("uygula (21 Aralık): feed'de mağazanın yazdığı tek beden (GAP ONESIZE, Tek Beden) gizlenmez, aday değil", !g("https://m.com/k").gizli && !g("https://m.com/l").gizli && sayac.tekBeden === 2 && !aday.some(a => /m\.com\/[kl]$/.test(a[0])));
   t("uygula: #renk- adresi okunmaz, gizli", g("https://m.com/i#renk-bej").gizli === "renk-adresi" && !aday.some(a => a[0].includes("#")));
   t("uygula: aday listesi (adres, indirimli, barkod) ve sayaçlar", aday.length === 5 && aday[0][0] === "https://m.com/a-p-1" && aday[0][1] === 1 && aday[0][2] === "111" && sayac.dolu === 1 && sayac.gizli === 4 && sayac.kat.bot.gizli === 4);
   const rows2 = [r("https://n.com/x", "Kadın Bot", "bot", ["STD"])];
@@ -80,9 +80,9 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
   const za = B.uygula({ store: "jeanslab", sayfa: "next", tekBedenDogrulanmaz: true }, a, D, simdi).sayac, zb = B.uygula({ store: "x", sayfa: "next" }, b, D, simdi).sayac;
   t("tekBedenDogrulanmaz: sayfadaki 'TekEbat' ve feed'deki ONESIZE 'Tek beden' sayılmaz, ürün gizlenmez, bedeni yer tutucu (STD: bedeni mağazada seçersin)",
     a.every(x => !x.gizli && JSON.stringify(x.sz) === '["STD"]' && !x.bt) && za.tekDogrulanmaz === 2 && za.gizli === 0 && za.sayfaTek === 0);
-  t("ayar olmayan mağazada aynı ürünler 'Tek Beden' (Koton, GAP)", !b[0].gizli && JSON.stringify(b[0].sz) === '["Tek Beden"]' && !b[1].gizli && JSON.stringify(b[1].sz) === '["ONESIZE"]' && zb.sayfaTek === 1 && zb.tekBeden === 1);
+  t("ayar olmayan mağazada aynı ürünler 'Tek Beden' (GAP)", !b[0].gizli && JSON.stringify(b[0].sz) === '["Tek Beden"]' && !b[1].gizli && JSON.stringify(b[1].sz) === '["ONESIZE"]' && zb.sayfaTek === 1 && zb.tekBeden === 1);
   const S = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8")), M = s => S.find(c => c.store === s) || {};
-  t("stores.json: tekBedenDogrulanmaz yalnızca JeansLab'de (Koton, GAP 'Tek beden' kalır)", M("jeanslab").tekBedenDogrulanmaz === true && !M("koton").tekBedenDogrulanmaz && !M("gap").tekBedenDogrulanmaz && S.filter(c => c.tekBedenDogrulanmaz).length === 1);
+  t("stores.json: tekBedenDogrulanmaz yalnızca JeansLab'de (GAP 'Tek beden' kalır)", M("jeanslab").tekBedenDogrulanmaz === true && !M("koton").tekBedenDogrulanmaz && !M("gap").tekBedenDogrulanmaz && S.filter(c => c.tekBedenDogrulanmaz).length === 1);
   const G = require("./beden-ayar.json").gizle;
   t("beden-ayar.json: gizleme yalnızca Hotiç, JeansLab, Columbia (Ayakkabı Dünyası, Fitmoda gizlenmez)", Array.isArray(G) && G.sort().join(",") === "columbia,hotic,jeanslab"); }
 
@@ -93,7 +93,8 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
   if (e === undefined) delete process.env.BEDEN_GIZLE; else process.env.BEDEN_GIZLE = e;
   t("gizleme anahtarı: mağaza listesi yalnızca o mağazalarda açar; 0 hiçbiri, 1 hepsi", a && b && c); }
 { const S = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8")), k = S.find(c => c.store === "koton");
-  t("Koton feed'indeki STD sitede 'Tek Beden' (stores.json beden eşlemesi; 20 Aralık ölçümü 19/19)", k && k.beden && k.beden.STD === "Tek Beden"); }
+  /* 21 Aralık kararı: Koton sayfaları okunmaz; tek beden ürünleri (feed'de beden boş) "bedeni mağazada seçersin" kalır */
+  t("Koton: sayfası okunmaz, STD → Tek Beden eşlemesi yok", k && !k.sayfa && !(k.beden && k.beden.STD)); }
 
 // Feed hattı uçtan uca (sahte feed)
 { const ROOT = path.join(__dirname, "..", ".."), TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-beden-"));
