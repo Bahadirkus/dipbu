@@ -106,9 +106,11 @@ const bak = (ad, kosul, ayrinti) => { sonuc.push([!!kosul, ad, ayrinti || ""]); 
     bak("uygulama içinde mağazanın tüm ürünleri açılıyor (katalog kökten iniyor)", t.kart() > 0 && !/açılamadı/.test((t.d.getElementById("app") || {}).textContent || ""), t.kart() + " kart" + (yanlis.length ? ", yanlış yol: " + yanlis[0] : ""));
     t.w.close();
   } })();
-  // 2c) Beden listesi vermeyen mağaza (feed'de beden yok, "STD" yazılı): beden düğmesi ve süzgeçte "STD" yok, açıklama var
+  // 2c) Beden listesi vermeyen mağaza (feed'de beden yok, "STD" yazılı): beden düğmesi ve süzgeçte "STD" yok, açıklama var.
+  //     21 Aralık'tan beri Hotiç'in bedenleri ürün sayfasından okunuyor (tools/feed/beden-oku.js), artık bedensiz değil:
+  //     bedeni hiçbir yerden gelmeyen ve gizlenmeyen mağaza Ayakkabı Dünyası (GitHub'dan sayfası okunamıyor).
   await (async () => { if (katVar) {
-    const t = await ac("/marka/hotic");
+    const t = await ac("/marka/ayakkabidunyasi");
     // bedeni olan bir ürün seç (kemer, çanta gibi bedensiz aksesuarda beden bölümü hiç çıkmaz; sıra saate göre değişiyor)
     // (yük altında ürün adları geç gelebilir: ad görünene kadar bekle)
     const bul = () => [...t.d.querySelectorAll(".pcard")].find(k => /bot|çizme|ayakkabı|sneaker|loafer|babet|terlik|sandalet/i.test(k.textContent));
