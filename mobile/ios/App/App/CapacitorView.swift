@@ -426,10 +426,18 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code == NSURLErrorCancelled { return }
-        if phase <= 2 { stopBot() }
-        uncover()
-        say("Sayfa açılamadı. İnternet bağlantını kontrol edip yeniden dene.")
+        let e = error as NSError
+        kayit("yukleme hatasi: \(e.domain) \(e.code)")
+        // Yarıda kesilen yükleme (yeni sayfaya geçiş) hata değildir
+        if e.code == NSURLErrorCancelled || (e.domain == "WebKitErrorDomain" && e.code == 102) { return }
+        // Mağaza hemen ardından başka bir sayfa açabiliyor (Sporthink): 6 saniye içinde sayfa gelirse akış sürer, gelmezse durulur
+        let gen = loadGen
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            guard let self = self, !self.closed, gen == self.loadGen, !self.web.isLoading else { return }
+            if self.phase <= 2 { self.stopBot() }
+            self.uncover()
+            self.say("Sayfa açılamadı. İnternet bağlantını kontrol edip yeniden dene.")
+        }
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
