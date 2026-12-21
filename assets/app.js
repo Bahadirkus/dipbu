@@ -2253,6 +2253,7 @@
     const nOk = rows.filter(r => r.ok).length;
     return { tab: "sepet", html: head +
       '<div class="hello"><p>' + nOk + " ürün, " + keys.filter(k => groups[k].some(r => r.ok)).length + " mağaza. Ödemeyi her mağazanın kendi sitesinde yaparsın; satıcı mağazadır, Dipbu para almaz.</p></div>" +
+      (siraMagazalar().length > 1 ? '<section class="cgroup"><button class="btn accent block" data-sira-basla>Sırayla öde (' + siraMagazalar().length + ' mağaza)</button><p class="cnote">Mağazalar arka arkaya açılır, ürünlerin sepete eklenir. Kart bilgini her mağazada sen girersin.</p></section>' : "") +
       keys.map(s => {
         const g = groups[s], okRows = g.filter(r => r.ok), sum = okRows.reduce((t, r) => t + r.x.eff, 0), link = cartLink(s, okRows);
         const sm = Math.round(sum * 100) / 100, si = okRows.length ? shipInfo(s, sm) : null;
@@ -2266,8 +2267,8 @@
                 ? '<button class="btn accent block" data-cart-shop="' + s + '">' + esc(BRANDS[s].name) + " ödeme sayfasına geç</button>"
                 : '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>") +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
-              : AUTO(s) ? '<button class="btn accent block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
-                '<p class="cnote">Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme adımına geçilir. ' + (addrOk(addr) ? "Kayıtlı adresin mağazanın formuna yazılır; ödemeyi mağazanın kendi sayfasında sen yaparsın.</p>" : 'Teslimat bilgilerini ve ödemeyi mağazanın kendi sayfasında sen tamamlarsın. <a href="#/adres">Adresini profiline eklersen</a> form senin yerine doldurulur.</p>')
+              : AUTO(s) ? '<button class="btn' + (siraMagazalar().length > 1 ? "" : " accent") + ' block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
+                '<p class="cnote">' + (SEPET_YALNIZ[s] ? "Mağazanın kendi sitesi uygulamanın içinde açılır ve ürünler sepetine eklenir. Bu mağaza " + SEPET_YALNIZ[s] + "; kalan adımları mağazada sen tamamlarsın.</p>" : 'Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme adımına geçilir. ' + (addrOk(addr) ? "Kayıtlı adresin mağazanın formuna yazılır; ödemeyi mağazanın kendi sayfasında sen yaparsın.</p>" : 'Teslimat bilgilerini ve ödemeyi mağazanın kendi sayfasında sen tamamlarsın. <a href="#/adres">Adresini profiline eklersen</a> form senin yerine doldurulur.</p>'))
               : '<button class="btn block" data-cart-go="' + s + '">' + esc(BRANDS[s].name) + " sitesinde tamamla</button>" +
                 '<p class="cnote">Bu mağaza, sepetine dışarıdan bağlantıyla ürün eklemeye izin vermiyor. Ürünlerini sırayla açarız; bedenini seçip mağazanın sepetine sen eklersin.</p>')
             : '<p class="cnote">Bu mağazadaki ürünlerin hiçbiri şu an stokta görünmüyor.</p>') + "</section>";
@@ -2289,6 +2290,8 @@
     sportive: "/baskets/basket/", ayakkabidunyasi: "/cart", jeanslab: "/sepetim", hotic: "/sepetim", saatsaat: "/checkout/cart/index/",
     madamecoco: "/baskets/basket/", tac: "/sepetim", linens: "/sepetim", fitmoda: "/cart", konyalisaat: "/cart" };
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s];
+  // Ödeme ekranına üyelik, onay kodu ya da güvenlik doğrulaması olmadan ulaşılamayan mağazalar: yalnızca sepet doldurulur, kalanını kullanıcı mağazada yapar
+  const SEPET_YALNIZ = { kutahyaporselen: "üyelik istiyor", tac: "telefonuna onay kodu gönderiyor", linens: "telefonuna onay kodu gönderiyor", fitmoda: "e-postana onay kodu gönderiyor", konyalisaat: "güvenlik doğrulaması istiyor" };
   // Sürücü önce siteden okunur (mağaza sayfası değişince uygulama güncellemesi beklemeden düzeltilebilsin), olmazsa paketteki kopya kullanılır
   // Ölçüm kipi (tools/sepet-olcum.sh, yalnızca geliştirme derlemesinde kullanılır): paketteki sürücü denenir, adım kaydı açılır, ortaklık bağlantısına tıklanmaz
   const sepetOlcum = () => load("ir-kayit", 0) === 1;
@@ -2455,6 +2458,7 @@
   // Kayıtlı adres yoksa mağazaya gidilmez: kullanıcı adresini girer ya da ürünleri yalnızca mağazanın sepetine ekletir
   function cartAuto(s, sadece) {
     const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length) return;
+    if (SEPET_YALNIZ[s]) sadece = true;
     if (!sadece && !addrOk(addr)) {
       openSheet('<h2 id="sheet-t">Teslimat adresin kayıtlı değil</h2><p>Adresini bir kez kaydedersen ' + esc(BRANDS[s].name) + ' ödeme formunu senin yerine doldurur, ödeme sayfasına kadar götürürüz.</p>' +
         '<button class="btn accent block" data-cart-adres>Adres bilgilerimi gir</button>' +
@@ -2463,6 +2467,39 @@
       return;
     }
     drvSrc().then(src => cartAutoGo(s, rows, src, !!sadece || !addrOk(addr)), () => toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."));
+  }
+  /* Sırayla öde: sepetteki mağazalar tek düğmeyle arka arkaya açılır. Biri kapanınca sonucu ve "Sıradaki" düğmesi gelir.
+     Kart ekranına gidenler önce, yalnızca sepeti doldurulanlar sonra. Ödeme görülmediği için hiçbir mağaza "ödendi" sayılmaz. */
+  let sira = null;
+  function siraMagazalar() {
+    const l = []; cartRows().forEach(r => { if (r.ok && AUTO(r.x.s) && l.indexOf(r.x.s) < 0) l.push(r.x.s); });
+    return l.filter(s => !cartLink(s, cartRows().filter(r => r.ok && r.x.s === s)))
+      .sort((a, b) => (SEPET_YALNIZ[a] ? 1 : 0) - (SEPET_YALNIZ[b] ? 1 : 0) || BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+  }
+  function siraBasla(sadece) {
+    const l = siraMagazalar(); if (!l.length) return;
+    if (!sadece && !addrOk(addr) && l.some(s => !SEPET_YALNIZ[s])) {
+      openSheet('<h2 id="sheet-t">Teslimat adresin kayıtlı değil</h2><p>Adresini bir kez kaydedersen mağazaların ödeme formunu senin yerine doldururuz.</p>' +
+        '<button class="btn accent block" data-cart-adres>Adres bilgilerimi gir</button>' +
+        '<button class="btn block ghost" data-sira-sepet>Yalnızca mağazaların sepetini doldur</button>');
+      return;
+    }
+    sira = { l: l, i: 0, sadece: !!sadece }; cartAuto(l[0], sira.sadece);
+  }
+  function siraAlt() {       // mağaza ekranı kapanınca sonuç penceresinin altı
+    const n = sira.l.length, son = sira.i + 1 >= n;
+    return (son ? '<p class="cnote">Sepetindeki bütün mağazalar açıldı.</p>' : '<button class="btn accent block" data-sira-sonraki>Sıradaki: ' + esc(BRANDS[sira.l[sira.i + 1]].name) + " (" + (sira.i + 2) + "/" + n + ")</button>") +
+      '<button class="btn block ghost" data-sira-yeniden>' + esc(BRANDS[sira.l[sira.i]].name) + " mağazasını yeniden aç</button>" +
+      '<button class="btn block ghost" data-sira-bitir>' + (son ? "Kapat" : "Şimdilik bitir") + "</button>";
+  }
+  function siraGit(adim) {
+    if (!sira) return;
+    // Arada sepetten çıkarılan ya da stoktan düşen mağaza atlanır
+    const var_ = siraMagazalar(); let i = sira.i + adim;
+    while (i < sira.l.length && var_.indexOf(sira.l[i]) < 0) i++;
+    closeSheet(true);
+    if (i >= sira.l.length) { sira = null; toast("Sırada başka mağaza kalmadı"); return; }
+    sira.i = i; cartAuto(sira.l[i], sira.sadece);
   }
   function cartAutoGo(s, rows, src, sadece) {
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
@@ -2506,14 +2543,18 @@
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length });
   }
   function autoDone() {      // mağaza ekranı kapanınca: neyin eklendiğini, neyin eklenemediğini olduğu gibi göster
-    const s = autoStore, r = autoRes; autoStore = ""; if (!s || !r || !r.items) return;
+    const s = autoStore, r = autoRes; autoStore = ""; const sirada = !!sira && sira.l[sira.i] === s;
+    if (s && sirada && !(r && r.items)) {
+      openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>Ürünlerin eklenip eklenmediği okunamadı. Mağazanın sepetini kontrol et.</p>" + siraAlt()); return;
+    }
+    if (!s || !r || !r.items) return;
     const kf = u => { try { return decodeURIComponent(new URL(u, "https://x").pathname).toLowerCase().replace(/\/+$/, ""); } catch (e) { return String(u); } };
     const by = {}; cartRows().forEach(c => { if (c.x && c.x.s === s) by[kf(c.x.u)] = c.x; });
     r.items.forEach(i => { i.u = kf(i.u); });
     const bad = r.items.filter(i => !i.ok), ok = r.items.length - bad.length;
     openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>" + r.items.length + " üründen " + ok + " tanesi mağazanın sepetine eklendi." + (r.total != null && ok ? " Mağaza sepet tutarı: " + tlx(+r.total) + "." : "") + "</p>" +
       (bad.length ? '<ol class="steps">' + bad.map(i => '<li class="step"><div class="step-b"><p>' + esc(by[i.u] ? by[i.u].n : i.u) + (i.sz && !yerTutucu(i.sz) ? ", beden " + esc(i.sz) : "") + "</p><small>" + esc(i.err || "Eklenemedi") + "</small></div></li>").join("") + "</ol>" : "") +
-      '<p class="cnote">Sipariş verdiysen ürünleri Dipbu sepetinden kendin çıkarabilirsin; ödemeni göremediğimiz için sepetine dokunmuyoruz.</p><button class="btn block ghost" data-close-sheet>Kapat</button>');
+      '<p class="cnote">Sipariş verdiysen ürünleri Dipbu sepetinden kendin çıkarabilirsin; ödemeni göremediğimiz için sepetine dokunmuyoruz.</p>' + (sirada ? siraAlt() : '<button class="btn block ghost" data-close-sheet>Kapat</button>'));
   }
   if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
     // Sürücüye devredilen denemenin ilk (boş) sonucu rapor sayılmaz; sürücünün kendi raporu gelince o yazılır
@@ -7047,7 +7088,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-cart-only],[data-cart-adres],[data-addr-save],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbtur],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-aidegis],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-sira-basla],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbtur],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kmtemizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-aidegis],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -7245,8 +7286,13 @@
       if (giden.length) toast("Sepetten çıkarıldı", () => { if (cart.some(es)) return; giden.forEach(([i, c]) => cart.splice(Math.min(i, cart.length), 0, c)); cartSave(); soft(); });
       return;
     }
-    if (d.cartAuto) { cartAuto(d.cartAuto); return; }
-    if (d.cartOnly) { closeSheet(true); cartAuto(d.cartOnly, true); return; }
+    if (d.siraBasla !== undefined) { siraBasla(); return; }
+    if (d.siraSepet !== undefined) { closeSheet(true); siraBasla(true); return; }
+    if (d.siraSonraki !== undefined) { siraGit(1); return; }
+    if (d.siraYeniden !== undefined) { siraGit(0); return; }
+    if (d.siraBitir !== undefined) { sira = null; closeSheet(true); return; }
+    if (d.cartAuto) { sira = null; cartAuto(d.cartAuto); return; }
+    if (d.cartOnly) { sira = null; closeSheet(true); cartAuto(d.cartOnly, true); return; }
     if (d.cartAdres !== undefined) { closeSheet(true); go("#/adres"); return; }
     if (d.cartShop) { const g = cartRows().filter(r => r.ok && r.x.s === d.cartShop); cartShop(d.cartShop, cartLink(d.cartShop, g)); return; }
     if (d.cartGo) { cartGuide(d.cartGo); return; }

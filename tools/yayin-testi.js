@@ -52,6 +52,49 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   BOLUM.slice().sort((a, b) => b.sure - a.sure || a.no - b.no).forEach(b => { const k = p.reduce((x, y) => y.sure < x.sure ? y : x); k.sure += b.sure; k.l.push(b); });
   return p.map(x => x.l.sort((a, b) => a.no - b.no)); };
 (async () => {
+  // Sırayla öde (uygulama): sepetteki mağazalar tek düğmeyle arka arkaya açılır; kart ekranına gidenler önce, yalnızca sepet olanlar sonra
+  bolum(12, async () => { {
+    const w0 = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(w0);
+    const urun = s => (w0.DEALS || []).find(x => x.s === s), uc = ["kutahyaporselen", "hotic", "dagi"].map(urun);
+    bak("sırayla öde: denenecek üç mağazanın ürünü var", uc.every(Boolean));
+    if (uc.every(Boolean)) {
+      const adr = { ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", tel: "5000000000", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa", adres: "Deneme Sokak No 1 Daire 1", pk: "", izin: 1 };
+      const kur = async (adres, l) => {
+        const acilan = [], dinle = {};
+        const SC = { open: async o => { acilan.push(o); }, close: async () => {}, addListener: (n, f) => { dinle[n] = f; } };
+        const t = await ac("/#/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear();
+          w.localStorage.setItem("ir-cart", JSON.stringify(l.map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n }))));
+          if (adres) w.localStorage.setItem("ir-addr", JSON.stringify(adr));
+          w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { StoreCart: SC } };
+          w.fetch = async u => /sepet-surucu/.test(String(u)) ? { ok: true, status: 200, text: async () => "window.DIPBU_DRV=function(){}" } : { ok: false, status: 404, text: async () => "", json: async () => ({}) }; });
+        const bas = async q => { const b = t.d.querySelector(q); if (b) b.click(); await bekle(400); return !!b; };
+        const kapan = async j => { if (j) dinle.cart({ json: JSON.stringify(j) }); dinle.closed({}); await bekle(300); };
+        return { t, acilan, bas, kapan };
+      };
+      const p = await kur(true, uc), ad = s => p.t.w.BRANDS[s].name;
+      bak("sırayla öde: düğme mağaza sayısını yazar", /Sırayla öde \(3 mağaza\)/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
+      await p.bas("[data-sira-basla]");
+      bak("sırayla öde: ilk mağaza açılır (ödemeye gidenler ada göre)", p.acilan.length === 1 && p.acilan[0].title === ad("dagi"), p.acilan.map(o => o.title).join());
+      bak("sırayla öde: ödemeye giden mağazaya adres yazılır", /"sadeceSepet":0/.test((p.acilan[0] || {}).fill || "") && /Caferağa/.test((p.acilan[0] || {}).fill || ""));
+      await p.kapan({ items: [{ u: uc[2].u, sz: "", ok: true }], total: null });
+      bak("sırayla öde: mağaza kapanınca sıradaki sorulur, kendiliğinden açılmaz", p.acilan.length === 1 && /Sıradaki: .*\(2\/3\)/.test((p.t.d.querySelector("[data-sira-sonraki]") || {}).textContent || ""));
+      await p.bas("[data-sira-sonraki]");
+      bak("sırayla öde: ikinci mağaza açılır", p.acilan.length === 2 && p.acilan[1].title === ad("hotic"));
+      await p.kapan(null);
+      bak("sırayla öde: sonuç okunamazsa 'eklendi' denmez, sıra sürer", /okunamadı/.test(p.t.d.body.textContent) && !!p.t.d.querySelector("[data-sira-sonraki]"));
+      await p.bas("[data-sira-sonraki]");
+      bak("sırayla öde: üyelik isteyen mağaza sona kalır, yalnızca sepeti dolar, adres verilmez", p.acilan.length === 3 && p.acilan[2].title === ad("kutahyaporselen") && /"sadeceSepet":1/.test(p.acilan[2].fill) && !/Caferağa/.test(p.acilan[2].fill));
+      await p.kapan(null);
+      bak("sırayla öde: son mağazadan sonra 'Sıradaki' yok", !p.t.d.querySelector("[data-sira-sonraki]") && !!p.t.d.querySelector("[data-sira-bitir]"));
+      bak("sırayla öde: JS hatası yok", p.t.hatalar.length === 0, p.t.hatalar.join(" | ")); p.t.w.close();
+      const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
+      bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
+      await q.bas("[data-sira-sepet]");
+      bak("sırayla öde: adres vermeden yalnızca sepet doldurulabilir", q.acilan.length === 1 && /"sadeceSepet":1/.test(q.acilan[0].fill)); q.t.w.close();
+      const z = await kur(true, uc.slice(2));
+      bak("sırayla öde: tek mağazada düğme çıkmaz", !z.t.d.querySelector("[data-sira-basla]") && !!z.t.d.querySelector("[data-cart-auto]")); z.t.w.close();
+    }
+  } });
   // 0) Yüzdenin yönelme eki: uygulamanın yardımcısı (yuzdeYe) 1–100 arası her sayıda, sayının okunuşundan bağımsız
   //    hesaplanan ekle aynı (son sözcüğün son ünlüsü: kalın → a, ince → e; ünlüyle biten sözcükte araya y)
   bolum(3, async () => { {
