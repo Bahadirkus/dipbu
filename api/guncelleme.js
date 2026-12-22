@@ -8,13 +8,29 @@ const SAAT = 3600e3, DEPO = "Bahadirkus/dipbu", IS = "https://api.github.com/rep
 export const EN_COK = 3;
 export const donem = t => Math.floor((t - 9 * SAAT) / (12 * SAAT)) * 12 * SAAT + 9 * SAAT;   // tools/feed/pencere.js ile AYNI
 export async function guncellemeOku(D) { try { return JSON.parse(await D.ayarOku("guncelleme")) || {}; } catch (e) { return {}; } }
+const baslik = env => ({ authorization: "Bearer " + String(env.GITHUB_ANAHTAR).trim(), accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "dipbu-api", "x-github-api-version": "2022-11-28" });
+const bitisAn = r => Date.parse(String(r.headers.get("github-authentication-token-expiration") || "").replace(" UTC", "Z").replace(" ", "T")) || 0;
+const RET = s => s === 401 || s === 403 || s === 404;
+/* Anahtar günde bir, güncelleme saati dışında sınanır: var olmayan bir dalla başlatma istenir. GitHub yetkiyi önce denetler;
+   yetkili anahtara 422 (dal yok) döner ve HİÇBİR iş başlamaz, yetkisize 401/403/404. Bozuk anahtar gece yarısı değil, önceden görülür. */
+async function anahtarSina(env, D, simdi, cek) {
+  if (!env.GITHUB_ANAHTAR) return null;
+  const E = await guncellemeOku(D); if (E.sinav && !E.hata && simdi - E.sinav < 24 * SAAT) return null;
+  try {
+    const r = await cek(IS + "/dispatches", { method: "POST", headers: baslik(env), body: JSON.stringify({ ref: "anahtar-sinavi-boyle-dal-yok" }) });
+    if (r.status !== 422 && !RET(r.status)) return null;   // GitHub arızası: sonraki uyanışta
+    Object.assign(E, { sinav: simdi, hata: r.status === 422 ? "" : "anahtar geçersiz", bitis: bitisAn(r) || E.bitis || 0 });
+    await D.ayarYaz("guncelleme", JSON.stringify(E)); return E;
+  } catch (e) { return null; }
+}
 export async function guncellemeTik(env, D, simdi = Date.now(), cek = fetch) {
-  const d = donem(simdi), gecen = simdi - d; if (!D || gecen < 23.5 * 60e3 || gecen > 3 * SAAT) return null;
-  const E = await guncellemeOku(D), S = E.donem === d ? E : { donem: d, n: 0, bitis: E.bitis || 0 };
+  const d = donem(simdi), gecen = simdi - d; if (!D) return null;
+  if (gecen < 23.5 * 60e3 || gecen > 3 * SAAT) return anahtarSina(env, D, simdi, cek);
+  const E = await guncellemeOku(D), S = E.donem === d ? E : { donem: d, n: 0, bitis: E.bitis || 0, sinav: E.sinav || 0 };
   if (S.tamam) return S;
   const yaz = async o => { Object.assign(S, o, { t: simdi }); await D.ayarYaz("guncelleme", JSON.stringify(S)); return S; };
   if (!env.GITHUB_ANAHTAR) return yaz({ hata: "anahtar yok" });
-  const bas = { authorization: "Bearer " + String(env.GITHUB_ANAHTAR).trim(), accept: "application/vnd.github+json", "user-agent": "dipbu-api", "x-github-api-version": "2022-11-28" };
+  const bas = baslik(env);
   try {
     const y = await cek("https://raw.githubusercontent.com/" + DEPO + "/main/data/yenileme.json?t=" + simdi).then(r => r.ok ? r.json() : null).catch(() => null);
     if (y && Date.parse(y.donem || "") >= d) return yaz({ tamam: simdi, hata: "" });
@@ -23,9 +39,9 @@ export async function guncellemeTik(env, D, simdi = Date.now(), cek = fetch) {
       const r = await cek(IS + "/runs?per_page=5", { headers: bas }), j = r.ok ? await r.json() : {};
       if ((j.workflow_runs || []).some(x => x.status !== "completed" && simdi - Date.parse(x.created_at) < SAAT)) return S;
     }
-    const r = await cek(IS + "/dispatches", { method: "POST", headers: Object.assign({ "content-type": "application/json" }, bas), body: JSON.stringify({ ref: "main", inputs: { kaynak: "sunucu", deneme: String(S.n + 1) } }) });
-    const b = Date.parse(String(r.headers.get("github-authentication-token-expiration") || "").replace(" UTC", "Z").replace(" ", "T")) || 0;
-    if (!r.ok) return yaz({ hata: r.status === 401 || r.status === 403 || r.status === 404 ? "anahtar geçersiz" : "GitHub HTTP " + r.status });
+    const r = await cek(IS + "/dispatches", { method: "POST", headers: bas, body: JSON.stringify({ ref: "main", inputs: { kaynak: "sunucu", deneme: String(S.n + 1) } }) });
+    const b = bitisAn(r);
+    if (!r.ok) return yaz({ hata: RET(r.status) ? "anahtar geçersiz" : "GitHub HTTP " + r.status });
     return yaz({ n: S.n + 1, hata: "", bitis: b, ilk: S.ilk || simdi });
   } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
 }

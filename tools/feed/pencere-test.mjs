@@ -39,7 +39,7 @@ const kur = () => { const A = {}, S = { yen: null, isler: [], kod: 204, istek: [
   const cek = async (u, i) => { S.istek.push([u, i]); if (S.kopuk) throw 0; if (u.includes("raw.github")) return S.yen ? Response.json(S.yen) : new Response("", { status: 404 });
     if (u.includes("/runs")) return Response.json({ workflow_runs: S.isler }); return new Response(null, { status: S.kod, headers: { "github-authentication-token-expiration": "2027-12-20 10:00:00 UTC" } }); };
   return { S, A, tik: (s, env = { GITHUB_ANAHTAR: "gizli-deger" }) => W.guncellemeTik(env, D, T(GUN + s), cek), n: () => S.istek.filter(x => x[0].endsWith("/dispatches")) }; };
-let k = kur(); await k.tik("12:07:05"); bak("12:07'de başlatmaz", !k.S.istek.length);
+let k = kur(); await k.tik("12:07:05"); bak("12:07'de iş başlatmaz (yalnız anahtar sınavı, olmayan dal)", k.n().every(x => JSON.parse(x[1].body).ref.includes("dal-yok"))); k = kur();
 await k.tik("12:24:05"); bak("12:24'te başlatır", k.n().length === 1 && JSON.parse(k.n()[0][1].body).inputs.kaynak === "sunucu", k.n());
 k.S.isler = [{ status: "in_progress", created_at: new Date(T(GUN + "12:24:06")).toISOString() }]; await k.tik("12:37:05"); bak("süren iş varken ikincisi başlamaz", k.n().length === 1);
 k.S.isler = []; let s = await k.tik("13:07:05"); bak("bittiyse ve dönem eksikse yeniden, deneme 2", k.n().length === 2 && JSON.parse(k.n()[1][1].body).inputs.deneme === "2");
@@ -49,4 +49,7 @@ k = kur(); await k.tik("12:24:05"); k.S.yen = tamam; s = await k.tik("12:37:05")
 k = kur(); s = await k.tik("12:24:05", {}); bak("anahtar yoksa istek atmaz, durumu yazar", s.hata === "anahtar yok" && !k.S.istek.length, s);
 k = kur(); k.S.kod = 401; s = await k.tik("12:24:05"); bak("geçersiz anahtar yazılır, deneme sayılmaz", s.hata === "anahtar geçersiz" && s.n === 0, s);
 k = kur(); k.S.kopuk = 1; s = await k.tik("00:24:05"); bak("GitHub'a ulaşılamazsa sonraki uyanışta dener", s.hata && s.n === 0, s);
+k = kur(); k.S.kod = 422; s = await k.tik("18:07:05"); await k.tik("18:37:05"); bak("anahtar sınavı: 422 geçerli demektir, günde bir", s.sinav && !s.hata && k.n().length === 1 && JSON.parse(k.n()[0][1].body).ref !== "main", s);
+k = kur(); k.S.kod = 403; s = await k.tik("18:07:05"); bak("anahtar sınavı: yetkisiz anahtar yazılır", s.hata === "anahtar geçersiz", s);
+k = kur(); await k.tik("18:07:05", {}); bak("anahtar yoksa sınav da yok", !k.S.istek.length);
 console.log(kaldi ? kaldi + " test başarısız" : "hepsi geçti"); process.exit(kaldi ? 1 : 0);
