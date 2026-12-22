@@ -635,7 +635,7 @@ body.sheet-open{overflow:hidden}
 .fseg button{min-height:44px;border-radius:10px;font-size:15px;font-weight:600}
 .fseg button.on{background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .fs-foot{padding:12px 16px calc(12px + var(--safe-b));border-top:1px solid var(--line);background:var(--paper)}
-.fs-foot .btn[disabled]{background:var(--fog-2);color:var(--muted)}
+.fs-foot .btn[disabled],.it-bar .btn[disabled]{background:var(--fog-2);color:var(--muted)}
 
 /* Dipbu sepeti */
 .cart-btn{position:relative}
@@ -719,7 +719,7 @@ body:has(.cbar) .toast{bottom:calc(var(--tabbar-h) + var(--safe-b) + 84px)}
 .it-img.ld{aspect-ratio:auto;background:var(--paper)}
 .it-img.ld img{position:relative;display:block;height:auto;max-height:78vh;object-fit:cover}
 .it-img.ld .logo{display:none}
-.it-img .pct{position:absolute;left:14px;top:14px;z-index:1;background:var(--red);color:#fff;font-size:27px;line-height:1;padding:8px 10px 6px;border-radius:11px;transform:rotate(-3deg)}
+.it-img .pct{position:absolute;left:14px;top:14px;z-index:1;background:var(--red);color:#fff;font-size:27px;line-height:1;padding:8px 10px 6px;border-radius:11px}
 .it-main{padding:18px 16px 0}
 .it-brand{margin:0;display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:700}
 .it-brand .via{font-size:13px;font-weight:500;color:var(--muted)}
@@ -806,7 +806,7 @@ body:has(.cbar) .toast{bottom:calc(var(--tabbar-h) + var(--safe-b) + 84px)}
 .it-gal img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .it-gal::-webkit-scrollbar{display:none}
 .it-gal img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start;background:#fff}
-.it-media .pct{position:absolute;left:14px;top:14px;z-index:1;background:var(--red);color:#fff;font-size:27px;line-height:1;padding:8px 10px 6px;border-radius:11px;transform:rotate(-3deg)}
+.it-media .pct{position:absolute;left:14px;top:14px;z-index:1;background:var(--red);color:#fff;font-size:27px;line-height:1;padding:8px 10px 6px;border-radius:11px}
 .it-cnt{position:absolute;right:12px;top:14px;z-index:1;padding:5px 9px 4px;border-radius:10px;background:rgba(0,0,0,.62);color:#fff;font-family:var(--display);font-size:12.5px;font-weight:600;line-height:1}
 .it-thumbs{display:none}
 .it-stock{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--ink-2)}
@@ -865,7 +865,7 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .dk.top{touch-action:none;cursor:grab;will-change:transform}
 .dk-im{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:var(--fog)}
 .dk-im img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;background:#fff;pointer-events:none}
-.dk-im .pct{position:absolute;left:14px;top:14px;z-index:1;background:var(--red);color:#fff;font-size:27px;line-height:1;padding:8px 10px 6px;border-radius:11px;transform:rotate(-3deg)}
+.dk-im .pct{position:absolute;left:14px;top:14px;z-index:1;background:var(--red);color:#fff;font-size:27px;line-height:1;padding:8px 10px 6px;border-radius:11px}
 .dk-im .plow{left:14px;bottom:12px}
 .dk-b{display:flex;flex-direction:column;gap:3px;padding:12px 16px 14px}
 .dk-b .pb{font-size:16px}
@@ -986,8 +986,6 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .seenrail{margin-top:18px}
 
 /* ===== Kargo birleştirme ve bildirim (v62) ===== */
-.it-ship{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--yellow-soft);color:var(--ink);font-size:13.5px;line-height:1.45}
-.it-ship.ok{background:var(--ok-soft);color:var(--ok)}
 .push-p{margin:4px 0 8px;font-size:15px;line-height:1.5;color:var(--ink-2)}
 
 /* Doğal dille arama: sorgudan anlaşılan şartlar (dokunulmaz; değiştirmek için arama düzenlenir) */
@@ -1650,6 +1648,7 @@ a.gk-kart:active{opacity:.85}
 .jt-sec span,.jt-pk span{flex:1;display:flex;flex-direction:column;gap:2px}
 .jt-sec small,.jt-pk small{color:var(--muted);font-size:12.5px;font-weight:400}
 .jt-sec b,.jt-pk b{font-weight:600}
+.jt-sec s,.jt-pk s,.hak-limit [data-satin] s{font-weight:400;opacity:.6;margin-right:4px}
 .jt-sec.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 div.jt-pk{cursor:default}
 .jt-h{margin:6px 0 0;font-size:15px;font-weight:600}
@@ -1663,7 +1662,7 @@ div.jt-pk{cursor:default}
 .jt-s small{text-align:left}
 .jt-s :focus:not(:focus-visible){outline:none}
 .jt-kaynak{margin:2px 0 0;font-size:13.5px;color:var(--ink-2)}
-.jt-not{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.jt-not,.jt-ne{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .jt-kaynak{color:var(--muted)}
 .jt-kupon summary{cursor:pointer;padding:12px 0;font-size:15px;font-weight:500;list-style:none;border-top:1px solid var(--line)}
 .jt-kupon summary::-webkit-details-marker{display:none}
@@ -1789,6 +1788,10 @@ body.tr-acik{overflow:hidden}
 .bil-r small{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
 .bil-ul{margin:4px 0 12px;padding-left:20px;font-size:15px;line-height:1.5;color:var(--ink-2)}
 .bil-ul li + li{margin-top:4px}
+#bil-ilk{display:contents}   /* sarmalayıcı düzeni bozmasın: kısa ekranda metin kayar, düğmeler altta kalır */
+.bil-ilk .fsr{padding:9px 0}
+.bil-ilk .fsr:last-of-type{border-bottom:0}
+.bil-ilk-m .push-p,.bil-ilk-m .bil-ul{font-size:13.5px;line-height:1.45}
 
 /* =====================================================================================================
    Apple katmanı (v178): Apple'ın tasarım ilkeleri (Designing Fluid Interfaces, UI Typography, Materials)
@@ -1967,7 +1970,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pr-kimlik .uye-ad b{font-size:19px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pr-kimlik .uye-ad small{font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pr-hesap .jt-satir{width:100%;padding:0 14px 0 0;border-top:.5px solid var(--sep);border-bottom:0;font-weight:500}
-.p-card.jt-satir{width:calc(100% - 32px);border-radius:14px}
+.p-card.jt-satir{width:calc(100% - 32px);padding:14px 16px;border-radius:14px}
 .pr-kupon{margin-bottom:10px;border-radius:14px}
 .p-row small{font-size:13px;font-weight:400;color:var(--muted)}
 .p-row > svg:first-child{flex:none}
@@ -2025,6 +2028,10 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pano-top b{font-size:22px;font-weight:700;letter-spacing:-.02em}
 .pano-not{margin:0 0 12px;padding:0;border:0;background:none;color:var(--muted);font-size:14px;line-height:1.45}
 .pano .qnot{background:var(--paper);border-radius:12px}
+.pano-tur{display:flex;gap:8px;margin:10px 0 12px;overflow-x:auto;scrollbar-width:none}
+.pano-tur::-webkit-scrollbar{display:none}
+.pano .pano-tur .ai-cip{flex:none;margin:0}
+.pano .pano-tur .ai-cip:not(.on){background:var(--paper)}
 .pano-ayar{margin:0 0 12px;border-radius:14px;background:var(--paper)}
 .pano-ayar summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px 0 14px;list-style:none;cursor:pointer;font-size:15px;font-weight:600}
 .pano-ayar summary::-webkit-details-marker{display:none}
@@ -2223,3 +2230,19 @@ label.kisi-s:active{opacity:1}
 .p-row span{min-width:0;overflow-wrap:anywhere}
 .bil-bolum .fsr{padding-right:14px}
 .bil-bolum .p-card > .fsr:last-child{border-bottom:0}
+/* E-postayı kodla doğrulama penceresi (assets/app.js epKod) */
+.ep-s{display:flex;flex-direction:column;gap:12px}
+.ep-s h2,.ep-s p{margin:0}
+.ep-s p b{word-break:break-word}
+.ep-s [name=kod][inputmode=numeric]{font-size:22px;letter-spacing:6px}
+.ep-s .btn{margin:0}
+/* Adreslerim (profil), sepette adres seçimi */
+button.cadres{width:calc(100% - 32px);text-align:left}
+.addr-form .fld-chk{grid-column:1 / -1}
+.ep-oner{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 0}
+.ep-oner .btn{min-height:44px;padding:0 14px;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ep-oner + .fld,.ep-oner + .fld + .fld{grid-column:auto}
+.sheet .adr-l{margin:12px 0 0;max-height:60vh;overflow-y:auto}
+.adr-l .p-row > svg{width:20px;height:20px;flex:none}
+.adr-v{flex:none}
+.adr-uyari{font-style:normal;color:var(--red)}

@@ -5,8 +5,9 @@ export const AYAR = {
   SESSIZ_BAS: 22,
   SESSIZ_BIT: 9,
   // Kampanya bildirimleri (elle gönderilen + haftalık özet) kişi başı; fiyat alarmları bu sayıya girmez
-  KAMPANYA_GUN: 1,          // günde en çok
-  KAMPANYA_HAFTA: 3,        // son 7 günde en çok
+  // 0: sınır yok (Bahadır, 22 Aralık 2026). Sayı yazılırsa sınır geri gelir; onay metni (app.js bilOnayPencere) ve gizlilik.html de değişmeli
+  KAMPANYA_GUN: 0,          // günde en çok
+  KAMPANYA_HAFTA: 0,        // son 7 günde en çok
   VARSAYILAN_SAAT: 20,      // elle gönderimde önerilen saat ve haftalık özetin saati
   // Favori kombin: güncel toplam, kaydedildiği andaki toplamın EN AZ bu kadar altındaysa (iki koşul birlikte)
   KOMBIN_YUZDE: 5,
@@ -35,3 +36,5 @@ export const trAn = (t, saat, gunEk) => Date.parse(trGun(t) + "T00:00:00Z") - TR
 export const sessizMi = (t, A = AYAR) => { const s = trSaat(t); return A.SESSIZ_BAS > A.SESSIZ_BIT ? s >= A.SESSIZ_BAS || s < A.SESSIZ_BIT : s >= A.SESSIZ_BAS && s < A.SESSIZ_BIT; };
 // Sessiz saate denk gelen an, sessizliğin bittiği ana kayar; değilse aynen kalır
 export const etkinAn = (t, A = AYAR) => { if (!sessizMi(t, A)) return t; const b = trAn(t, A.SESSIZ_BIT); return b > t ? b : trAn(t, A.SESSIZ_BIT, 1); };
+// 0 yazılan sınır yok sayılır
+export const sinirda = (gun, hafta, A = AYAR) => (A.KAMPANYA_GUN > 0 && gun >= A.KAMPANYA_GUN) || (A.KAMPANYA_HAFTA > 0 && hafta >= A.KAMPANYA_HAFTA);

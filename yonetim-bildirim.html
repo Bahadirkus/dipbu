@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dipbu · Yönetim · Bildirim</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/yonetim.css?v=1">
+<link rel="stylesheet" href="assets/yonetim.css?v=3">
 <style>
 main{max-width:760px}
 select{width:100%}
@@ -27,7 +27,7 @@ select{width:100%}
 <body>
 <header class="ust"><div>
   <div class="ilk"><a href="./"><img src="assets/logo.svg" alt="Dipbu"></a></div>
-  <nav class="sekme" aria-label="Yönetim"><a href="yonetim.html#ozet">Özet</a><a href="yonetim.html#uyeler">Üyeler</a><a href="yonetim.html#gelir">Gelir</a><a href="yonetim.html#kodlar">Kodlar</a><a href="yonetim.html#urunler">Sistem</a><a href="yonetim-bildirim.html" aria-current="page">Bildirim</a><a href="yonetim.html#ayarlar">Ayarlar</a></nav>
+  <nav class="sekme" aria-label="Yönetim"><a href="yonetim.html#ozet">Özet</a><a href="yonetim.html#uyeler">Üyeler</a><a href="yonetim.html#gelir">Gelir</a><a href="yonetim.html#fiyatlar">Fiyatlar</a><a href="yonetim.html#kodlar">Kodlar</a><a href="yonetim.html#urunler">Sistem</a><a href="yonetim.html#test">Test</a><a href="yonetim-bildirim.html" aria-current="page">Bildirim</a><a href="yonetim.html#ayarlar">Ayarlar</a></nav>
   <script>(function(){var n=document.querySelector(".sekme"),a=n.querySelector("[aria-current]");n.scrollLeft=a.offsetLeft-n.offsetLeft-60})()</script>
 </div></header>
 <main>
@@ -69,7 +69,7 @@ select{width:100%}
   var gunTR = function (t) { return new Date(t + 3 * 36e5).toISOString().slice(0, 10); };
   function cagir(yol, g) {
     return fetch(API + yol, { method: g ? "POST" : "GET", headers: { "content-type": "application/json", "x-dipbu-yonetim": P }, body: g ? JSON.stringify(g) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.hata || ("HTTP " + r.status)); return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var x = new Error(j.hata || ("HTTP " + r.status)); x.ayni = j.ayni; throw x; } return j; }); });
   }
   // Mağaza ve kategori listeleri: yalnızca ürünü olanlar (katalog dizini inmediyse hepsi)
   var B = window.BRANDS || {}, IX = (window.KATINDEX || {}).m, KT = {}; if (IX) Object.keys(IX).forEach(function (s) { Object.keys(IX[s]).forEach(function (k) { KT[k] = 1; }); });
@@ -104,7 +104,7 @@ select{width:100%}
         var ayni = (V.kampanyalar || []).filter(function (k) { return k.durum === "bekliyor" && gunTR(k.zaman) === gunTR(s.zaman); }).length;
         $("say").innerHTML = "<b>" + sayi(s.kisi) + " kişiye</b> gidecek (" + sayi(s.cihaz) + " cihaz), " + esc(tarih(s.zaman)) + "." +
           (f.zaman && s.zaman - f.zaman > 6e4 || !f.zaman && s.zaman - Date.now() > 6e5 ? " Sessiz saat olduğu için sabaha ertelenir." : "") + (s.sinir ? " " + sayi(s.sinir) + " kişi günlük ya da haftalık sınırda, onlara gitmez." : "") +
-          (s.hedef === "deneme" ? " Şu an yalnızca test hesabı; herkese açık olsaydı izinli " + sayi(s.izinli) + " kişi." : "") + (ayni ? " Aynı gün planlı " + ayni + " gönderim daha var: önce o giderse alan kişiler bunu almaz." : "");
+          (s.hedef === "deneme" ? " Şu an yalnızca test hesabı; herkese açık olsaydı izinli " + sayi(s.izinli) + " kişi." : "") + (ayni ? " Aynı gün planlı " + ayni + " gönderim daha var" + (V.ayar.KAMPANYA_GUN ? ": önce o giderse alan kişiler bunu almaz." : ".") : "");
         $("gonder").disabled = !hazir(f) || !s.kisi;
       }).catch(function (e) { if (no === sayNo) $("say").textContent = e.message; });
     }, 250);
@@ -119,7 +119,7 @@ select{width:100%}
     $("kimeDug").textContent = acik ? "Test hesabına çevir" : "Herkese aç";
     $("kayit").innerHTML = k.length ? '<div class="tablo"><table><thead><tr><th>Bildirim</th><th>Kime</th><th>Zaman</th><th>Durum</th><th>Kişi</th></tr></thead><tbody>' + k.map(function (r) {
       return "<tr><td><b>" + esc(r.baslik) + "</b><br>" + esc(r.metin) + '<br><span class="kodlink">dipbu.app' + esc(r.yol.slice(1)) + "</span></td><td>" + esc(hedefAd(r.hedef)) + (r.deneme ? "<br>(test hesabı)" : "") + "</td><td>" + esc(tarih(r.zaman)) + "</td><td>" + DURUM[r.durum] + (r.durum === "bekliyor" || r.durum === "gidiyor" ? '<br><button class="btn line mini" data-iptal="' + r.id + '">İptal et</button>' : "") + "</td><td>" + sayi(r.kisi) + (r.sinir ? "<br>" + sayi(r.sinir) + " sınırda" : "") + (r.hata ? "<br>" + sayi(r.hata) + " ulaşmadı" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="not">Henüz gönderim yok.</p>';
-    $("sinir").textContent = "Kişi başı günde en çok " + A.KAMPANYA_GUN + ", son 7 günde en çok " + A.KAMPANYA_HAFTA + " kampanya bildirimi (haftalık özet dahil). " + A.SESSIZ_BAS + ":00-0" + A.SESSIZ_BIT + ":00 arası gönderilmez. Sınırlar: api/bildirim-ayar.js.";
+    $("sinir").textContent = (A.KAMPANYA_GUN || A.KAMPANYA_HAFTA ? "Kişi başı " + [A.KAMPANYA_GUN ? "günde en çok " + A.KAMPANYA_GUN : "", A.KAMPANYA_HAFTA ? "son 7 günde en çok " + A.KAMPANYA_HAFTA : ""].filter(Boolean).join(", ") + " kampanya bildirimi (haftalık özet dahil). " : "İstediğin kadar bildirim gönderebilirsin. ") + A.SESSIZ_BAS + ":00-0" + A.SESSIZ_BIT + ":00 arası gönderilmez, sabaha kalır.";
   }
   function yukle() { return cagir("ozet").then(function (j) { V = j; try { sessionStorage.setItem("dipbu-yonetim", P); } catch (e) {} $("giris").hidden = true; $("sayfa").hidden = false;
     if (!$("z2").value) { var t = Date.parse(gunTR(Date.now()) + "T" + String(V.ayar.VARSAYILAN_SAAT).padStart(2, "0") + ":00:00+03:00"); if (t < Date.now() + 6e5) t += 864e5; $("z2").value = new Date(t + 3 * 36e5).toISOString().slice(0, 16); }
@@ -130,7 +130,9 @@ select{width:100%}
     if (t.id === "gir") { P = $("parola").value; $("hata").textContent = ""; yukle(); }
     else if (t.id === "kimeDug") { var ac = V.hedef !== "herkes"; if (ac && !confirm("Kombin alarmı, kampanya ve haftalık özet izni açık herkese gitsin mi?")) return; t.disabled = true; cagir("ayar", { hedef: ac ? "herkes" : "deneme" }).then(yukle).catch(hata).then(function () { t.disabled = false; }); }
     else if (t.id === "gonder") { var f = form(); if (!S || !hazir(f) || !confirm(sayi(S.kisi) + " kişiye gönderilsin mi?\n\n" + f.baslik + "\n" + f.metin + "\n\n" + tarih(S.zaman))) return; t.disabled = true;
-      cagir("gonder", f).then(function () { $("b").value = ""; $("m").value = ""; return yukle(); }).then(function () { setTimeout(yukle, 4000); }).catch(hata); }
+      cagir("gonder", f).catch(function (x) {   // aynı yazı bir gün içinde ikinci kez: ayrıca sorulur
+        if (!x.ayni) throw x; if (!confirm(x.message + " (" + tarih(x.ayni) + ")\n\nYine de bir daha gönderilsin mi?")) throw new Error("Gönderilmedi."); f.tekrar = true; return cagir("gonder", f);
+      }).then(function () { $("b").value = ""; $("m").value = ""; return yukle(); }).then(function () { setTimeout(yukle, 4000); }).catch(hata); }
     else if (t.id === "dene") { var g = form(); t.disabled = true; $("ghata").textContent = ""; cagir("deneme", g).then(function (r) { $("ghata").textContent = "Test hesabının " + r.cihaz + " cihazına gönderildi."; t.disabled = false; }).catch(hata); }
     else if (t.dataset.iptal) { if (!confirm("Bu gönderim iptal edilsin mi?")) return; t.disabled = true; cagir("iptal", { id: +t.dataset.iptal }).then(yukle).catch(hata); }
   });
