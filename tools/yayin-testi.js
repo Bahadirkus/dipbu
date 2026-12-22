@@ -18,6 +18,7 @@ async function ac(yol, once) {   // once(window): betikler çalışmadan önce p
     if (u.startsWith("/data/katalog/") && GECIK.has(u.slice(14))) await bekle(GECIK.get(u.slice(14)));
     if (GECIK.has(u)) await bekle(GECIK.get(u));      // tam yol: katalog dışı dosya (ör. /data/products.js)
     if (ENGEL.has(u)) return new Response("", { status: 404 });
+    if (SAHTE.has(u)) return new Response(SAHTE.get(u), { headers: { "Content-Type": "application/javascript" } });
     let p;
     if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); if (ENGEL.has(u.slice(14))) return new Response("", { status: 404 }); if (SAHTE.has(u.slice(14))) return new Response(SAHTE.get(u.slice(14)), { headers: { "Content-Type": "application/javascript" } }); p = path.join(KAT, u.slice(14)); }
     else p = path.join(ROOT, u.replace(/^\//, ""));
@@ -2605,6 +2606,27 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("gizlenen ürün: JS hatası yok", !hata.length, hata.join(" · "));
     } finally { SAHTE.clear(); }
   } });
+  /* Açık kalan uygulama ya da sekme (veriBak): ekrana dönülünce yeni okuma varsa fiyat değişir, tükenen ürün ve beden favoriden ve sepetten düşer */
+  bolum(6, async () => {
+    const ham = fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"), W0 = {}; new Function("window", ham)(W0); const say = {}; W0.DEALS.forEach(x => { say[x.n] = (say[x.n] || 0) + 1; });
+    const uyg = W0.DEALS.filter(x => x.sz && x.sz.length > 1 && x.now > 300 && !x.bp && !/["\\&'<]/.test(x.n) && say[x.n] === 1).slice(0, 3), [A, B, C] = uyg; bak("açık kalan ekran: denenecek ürün var", uyg.length === 3); if (uyg.length < 3) return;
+    const iso = d => new Date(d + 108e5).toISOString().slice(0, 16), an = Date.parse(W0.PRODUCTS_SEEN_AT + ":00+03:00") + 12 * 36e5, yeniF = B.now - 101;
+    const satir = x => { const i = ham.indexOf(', n:' + JSON.stringify(x.n) + ','), a = ham.lastIndexOf("\n", i) + 1; return ham.slice(a, ham.indexOf("\n", i)); };
+    const yeni = ham.replace(satir(A) + "\n", "").replace(satir(B), satir(B).replace("now:" + B.now + ",", "now:" + yeniF + ",")).replace(satir(C), satir(C).replace("sz:" + JSON.stringify(C.sz), "sz:" + JSON.stringify(C.sz.slice(1)))).replace(/PRODUCTS_SEEN_AT = "[^"]+"/, 'PRODUCTS_SEEN_AT = "' + iso(an) + '"');
+    let ileri = 0, istek = 0;
+    const t = await ac("/favoriler", w => { w.localStorage.clear(); w.localStorage.setItem("ir-like", JSON.stringify([A.u, B.u, C.u])); w.localStorage.setItem("ir-cart", JSON.stringify([{ u: A.u, sz: A.sz[0], n: A.n }, { u: B.u, sz: B.sz[0] }, { u: C.u, sz: C.sz[0] }]));
+      const D = w.Date; w.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + ileri); } static now() { return D.now() + ileri; } };
+      w.fetch = async u => { if (/yenileme\.json/.test(String(u))) { istek++; return { ok: true, status: 200, json: async () => ({ at: new Date(an).toISOString() }) }; } throw new Error("yok"); }; });
+    const pu = () => [...t.d.querySelectorAll(".pcard")].map(e => e.dataset.pu), don = () => t.d.dispatchEvent(new t.w.Event("visibilitychange")), rozet = () => (t.d.getElementById("cart-badge") || {}).textContent;
+    const once = pu(), r0 = rozet(); don(); await bekle(300); const erken = istek; SAHTE.set("/data/products.js", yeni);
+    try { ileri = 11 * 6e4; don(); for (let i = 0; i < 40 && t.w.PRODUCTS_SEEN_AT !== iso(an); i++) await bekle(250); await t.durul(); } finally { SAHTE.delete("/data/products.js"); }
+    const kart = u => t.d.querySelector('.pcard[data-pu="' + u + '"]'), rakam = s => String(s).replace(/[^\d,]/g, "");
+    bak("açık kalan ekran: ilk 10 dakikada yeniden sorulmaz, sonra bir kez sorulur", erken === 0 && istek === 1, erken + " " + istek);
+    bak("açık kalan ekran: tükenen ürün favoriden düşer, öbürleri kalır", once.length === 3 && pu().length === 2 && !kart(A.u) && /artık listede değil/.test(t.d.getElementById("app").textContent), once.length + " → " + pu().length);
+    bak("açık kalan ekran: fiyat yerinde değişir", !!kart(B.u) && rakam(kart(B.u).textContent).includes(rakam(yeniF.toLocaleString("tr-TR"))), kart(B.u) && kart(B.u).textContent.slice(0, 120) + " beklenen " + yeniF);
+    bak("açık kalan ekran: tükenen ürün ve tükenen beden sepette satılmaz sayılır", r0 === "3" && rozet() === "1", r0 + " → " + rozet());
+    bak("açık kalan ekran: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }

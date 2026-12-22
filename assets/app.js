@@ -7590,6 +7590,21 @@
     const ciz = () => { if (document.querySelector("#sheet.open, .sheet-open")) setTimeout(ciz, 1000); else soft(); };
     ciz();
   };
+  /* Açık kalan uygulama ya da sekme: ürün listesi yalnızca açılışta iniyordu, telefonda arkada bekleyen uygulama ertesi gün dünkü
+     fiyatı ve tükenmiş ürünü gösteriyordu (22 Aralık 2026). Ekrana dönünce ve açıkken 10 dakikada bir küçük dosyaya bakılır; yeni okuma
+     varsa liste ve katalog yerinde yenilenir. */
+  let VBAK = Date.now(), VSUR = false;
+  function veriBak() {
+    if (VSUR || window.DIPBU_ILK || window.DIPBU_ESKI || document.visibilityState === "hidden" || Date.now() - VBAK < 6e5) return;
+    VBAK = Date.now(); VSUR = true; const kok = NATIVE ? "https://dipbu.app/" : "/", bitti = () => { VSUR = false; };
+    fetch(kok + "data/yenileme.json?t=" + VBAK, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+      const t = Date.parse((j && j.at) || ""), yeni = t ? new Date(t + 108e5).toISOString().slice(0, 16) : ""; if (!(yeni > String(window.PRODUCTS_SEEN_AT || "9"))) return bitti();
+      const once = window.DEALS, el = document.createElement("script"); el.src = kok + "data/products.js?v=" + yeni.replace(/\D/g, "");
+      el.onerror = bitti; el.onload = () => { bitti(); if (window.DEALS === once) return; KTAZE = 0; katTazele(); Object.keys(KBYID).forEach(k => { delete KBYID[k]; }); window.DIPBU_VERI(true); };
+      document.body.appendChild(el);
+    }).catch(bitti);
+  }
+  document.addEventListener("visibilitychange", veriBak); setInterval(veriBak, 60e3);
   /* Aynı görsel yeniden oluşturulmaz: ekran yenilenince (açılışta tam liste, günün kombini, katalog… art arda gelir) yüklenmiş
      fotoğrafın kendisi yeni karta taşınır. Yeniden oluşturulan fotoğraf telefonda bir an boş kalıp geri geliyordu. */
   function gorselKoru(app, yaz) {
