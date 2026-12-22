@@ -46,49 +46,52 @@ const ozet = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256",
 const ayAnahtari = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 7);
 const kayit = o => { try { console.log(JSON.stringify(Object.assign({ olay: "avatar" }, o))); } catch (e) {} };
 
-/* Önceki tarif (v175): yalnızca deneme ekranındaki A adayı, karşılaştırma için */
+/* Önceki tarif (v182): yalnızca deneme ekranındaki A adayı, karşılaştırma için */
 function yapiTarifiEski(cins, boy, kilo) {
-  const bmi = kilo / Math.pow(boy / 100, 2);
-  const yapi = bmi < 21 ? "a slim build" : bmi < 26 ? "a lean, average build" : bmi < 30 ? "an average build with a slightly fuller midsection" : "a heavier, solid build";
-  const uzun = cins === "kadin" ? [158, 174] : [168, 186];
-  const boyT = boy < uzun[0] ? "rather short" : boy > uzun[1] ? "tall" : "of average height";
-  return { yapi, boyT, bmi: Math.round(bmi * 10) / 10 };
-}
-export function avatarIstemEski(cins, boy, kilo) {
-  const kim = cins === "kadin" ? "woman" : "man", o = cins === "kadin" ? "She" : "He", onun = cins === "kadin" ? "her" : "his", ust = cins === "kadin" ? "long-sleeve top" : "t-shirt", Y = yapiTarifiEski(cins, boy, kilo);
-  return "Full-body studio photograph of the same real person whose head is shown close up in images 0, 1 and 2. Image 0 faces the camera and is the main reference for the face; images 1 and 2 show the head turned to each side. " +
-    "The face is exactly the face in image 0: the same face shape, jawline, eyes, eyebrows, nose, lips, ears, skin tone and skin texture, hair colour, hairstyle and hair length, and the same beard or moustache if any. " +
-    "The person looks exactly the same age as in the photos, with the same skin and the same hair as in the photos. If the person wears glasses or a headscarf in the photos, the same glasses or headscarf are worn. " +
-    "The " + kim + " is " + Y.boyT + " with " + Y.yapi + ". Natural adult proportions: the head is about one eighth of the total body height, long legs, a natural neck and natural shoulder width. " +
-    o + " stands straight and relaxed facing the camera, arms hanging naturally slightly away from the body, feet slightly apart. The whole body is visible from the top of " + onun + " head to the shoes with a little space above and below. " +
-    o + " wears a plain fitted heather grey crew-neck " + ust + ", plain grey straight trousers and plain white low sneakers. " +
-    "Plain light grey seamless studio background, soft even daylight. A real photograph taken with a full-frame camera and an 85mm lens at eye level, with natural colours and natural skin with visible pores.";
-}
-
-/* Avatar tarifi (22 Aralık 2026, tools/avatar-olcum ile ölçüldü; 6 kişi, kamu malı fotoğraflar, yüz benzerliği ArcFace):
-   önceki tarif 0,51 → 0,64 (aynı kişinin iki ayrı fotoğrafı arasında bile 0,69). Değişenler:
-   - Yüz karesinin ortası (YUZ_ORTA) gider: yüz modele daha büyük girer. Omuz karesi (image 4) artık herkeste kullanılır.
-   - Kısa tarif, görseller 1'den sayılır. "Gözlük ya da başörtüsü varsa" demek olmayan gözlüğü ve başörtüsünü ekletiyordu; yerine "ne
-     takılıysa aynen kalır, başka bir şey eklenmez".
-   - Çıktı 864x1152: ilk megapikselin içinde, ücreti aynı; yüz ~%10 daha büyük.
-   Boy ve kilo sayı olarak yazılmaz (model "kg" görünce gövdeyi büyütüyordu); basamaklar beklenen bel genişliğinin biraz altında kalır. */
-export function yapiTarifi(cins, boy, kilo) {
   const bmi = kilo / Math.pow(boy / 100, 2);
   const yapi = bmi < 20 ? "a very slim, slender body" : bmi < 24 ? "a slim body with a flat stomach" : bmi < 29.5 ? "a healthy average body with a flat stomach"
     : bmi < 33 ? "an average body with a slightly soft stomach" : "a heavier body with a soft, rounded stomach";
   return { yapi, bmi: Math.round(bmi * 10) / 10 };
 }
-// genis: dördüncü girdi baş ve omuzları önden gösteren geniş kare (eski uygulama göndermezse yok)
-export function avatarIstem(cins, boy, kilo, genis) {
+export function avatarIstemEski(cins, boy, kilo, genis) {
   const k = cins === "kadin", o = k ? "She" : "He";
   return "Full-body studio photograph of the " + (k ? "woman" : "man") + " from image 1, standing straight and relaxed, facing the camera, arms slightly away from the body. " +
     "Keep " + (k ? "her" : "his") + " face from image 1 unchanged: the same facial features, face shape, age, skin tone, hairstyle and facial hair. " +
     "Everything worn on the head and face in image 1 stays exactly as it is, and nothing else is added. Images 2 and 3 show the same head from the sides. " +
     (genis ? "Image 4 shows the same person with shoulders: match the neck and shoulders. " : "") +
-    o + " has " + yapiTarifi(cins, boy, kilo).yapi + ". " + o + " wears a plain fitted heather grey crew-neck " + (k ? "long-sleeve top" : "t-shirt") + ", plain grey straight trousers and plain white low sneakers. " +
+    o + " has " + yapiTarifiEski(cins, boy, kilo).yapi + ". " + o + " wears a plain fitted heather grey crew-neck " + (k ? "long-sleeve top" : "t-shirt") + ", plain grey straight trousers and plain white low sneakers. " +
+    "The whole body is in the frame from the top of the head to the shoes. Plain light grey seamless background, soft daylight, 85mm lens, natural skin texture.";
+}
+
+/* Avatar tarifi (22 Aralık 2026, tools/avatar-olcum ile ölçüldü; 6 kişi, kamu malı fotoğraflar, yüz benzerliği ArcFace):
+   önceki tarif 0,51 → 0,64 (aynı kişinin iki ayrı fotoğrafı arasında bile 0,69). Değişenler:
+   - Yüz karesinin ortası (YUZ_ORTA) gider: yüz modele daha büyük girer. 
+   - Kısa tarif, görseller 1'den sayılır. "Gözlük ya da başörtüsü varsa" demek olmayan gözlüğü ve başörtüsünü ekletiyordu; yerine "ne
+     takılıysa aynen kalır, başka bir şey eklenmez".
+   - Çıktı 864x1152: ilk megapikselin içinde, ücreti aynı; yüz ~%10 daha büyük.
+   Boy ve kilo sayı olarak yazılmaz (model "kg" görünce gövdeyi büyütüyordu).
+   İnce gövde (aynı gün, Bahadır'ın denemesinden sonra; tur 6-7): yakından çekilen omuz karesi gövdeyi kutu gibi genişletiyordu (omuz mankenden %7,
+   bel %10 geniş). Geniş karenin yalnızca başı gider (BAS_ORTA), oran cümlesi eklendi: omuz %5, bel %6 inceldi, yüz benzerliği aynı (0,63 → 0,64).
+   Ölçülüp bırakılan: mankeni gövde örneği olarak vermek (yüz mankene kayıyor, 0,40). */
+export function yapiTarifi(cins, boy, kilo) {
+  const bmi = kilo / Math.pow(boy / 100, 2);
+  const yapi = bmi < 20 ? "a very slim, slender body" : bmi < 24 ? "a slim body with a narrow waist" : bmi < 28 ? "a lean, slim body with a flat stomach and a narrow waist"
+    : bmi < 31 ? "an average body with a flat stomach" : bmi < 34 ? "an average body with a slightly soft stomach" : "a heavier body with a soft, rounded stomach";
+  return { yapi, bmi: Math.round(bmi * 10) / 10 };
+}
+// genis: dördüncü girdi başın tamamı, saçla (eski uygulama geniş kareyi göndermezse yok)
+export function avatarIstem(cins, boy, kilo, genis) {
+  const k = cins === "kadin", o = k ? "She" : "He";
+  return "Full-body studio photograph of the " + (k ? "woman" : "man") + " from image 1, standing straight and relaxed, facing the camera, arms slightly away from the body. " +
+    "Keep " + (k ? "her" : "his") + " face from image 1 unchanged: the same facial features, face shape, age, skin tone, hairstyle and facial hair. " +
+    "Everything worn on the head and face in image 1 stays exactly as it is, and nothing else is added. Images 2 and 3 show the same head from the sides. " +
+    (genis ? "Image 4 shows the same whole head with the hair. " : "") +
+    o + " has " + yapiTarifi(cins, boy, kilo).yapi + ". Natural adult proportions: the head is small compared to the body, the whole figure is seven and a half heads tall, with a clearly visible neck and long legs. " +
+    o + " wears a plain fitted heather grey crew-neck " + (k ? "long-sleeve top" : "t-shirt") + ", plain grey straight trousers and plain white low sneakers. " +
     "The whole body is in the frame from the top of the head to the shoes. Plain light grey seamless background, soft daylight, 85mm lens, natural skin texture.";
 }
 const YUZ_ORTA = 0.763;   // uygulamanın yüz karesinin (yüzün 1,9 katı) ortası: yüzün 1,45 katı
+const BAS_ORTA = 0.667;   // geniş karenin (yüzün 3,6 katı) ortası: baş ve saç, omuzsuz (yüzün 2,4 katı)
 
 // say (isteğe bağlı): { n } üretilen çıktı sayısı, işaretlenip atılanlar dahil (maliyet sayacı için)
 async function flux(env, prompt, girdiler, tohum, [en, boy], say) {
@@ -198,15 +201,15 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
     // Kareler yalnızca bu istekte, bellekte kullanılır, saklanmaz. Belge: girdi 512x512'den küçük.
     const veri = kareler.map(k => b64(k.slice(k.indexOf(",") + 1)));
     const cevir = (v, kutu) => jpeg(env, v, Object.assign({ fit: "scale-down" }, kutu), 92);
-    // Yüz karesinin ortası; ölçüsü okunamazsa karenin tamamı
-    const orta = async (v, n) => {
-      let t = {}; try { const b = await env.IMAGES.info(akis(v)), k = Math.round(Math.min(b.width, b.height) * (1 - YUZ_ORTA) / 2); if (k > 0 && b.width === b.height && b.width >= 400) t = { trim: { top: k, bottom: k, left: k, right: k } }; } catch (e) {}
-      return cevir(v, Object.assign(t, { width: n, height: n }));
+    // Karenin ortası; ölçüsü okunamazsa karenin tamamı
+    const orta = async (v, o, en, boy_) => {
+      let t = {}; try { const b = await env.IMAGES.info(akis(v)), x = Math.round(b.width * (1 - o) / 2), y = Math.round(b.height * (1 - o) / 2); if (b.width >= 360 && b.height >= 400 && Math.abs(b.width / b.height - en / boy_) < 0.02) t = { trim: { top: y, bottom: y, left: x, right: x } }; } catch (e) {}
+      return cevir(v, Object.assign(t, { width: en, height: boy_ }));
     };
-    const [yuz, genis, eskiYuz] = await Promise.all([Promise.all(veri.slice(0, 3).map((v, i) => orta(v, i ? 378 : 504))), veri[3] ? cevir(veri[3], { width: 378, height: 504 }) : null,
-      deneme ? Promise.all(veri.slice(0, 3).map(v => cevir(v, { width: 504, height: 504 }))) : null]);
-    const Y = { e: "B · yeni ayar", ist: avatarIstem(cins, boy, kilo, !!genis), gir: genis ? yuz.concat([genis]) : yuz, girMP: (504 * 504 + 2 * 378 * 378 + (genis ? 378 * 504 : 0)) / 1e6, cik: [864, 1152] };
-    const plan = deneme ? [{ e: "A · önceki ayar", ist: avatarIstemEski(cins, boy, kilo), gir: eskiYuz, girMP: 3 * 504 * 504 / 1e6, cik: [768, 1024] }, Y] : [Y, Y];
+    const [yuz, bas, omuz] = await Promise.all([Promise.all(veri.slice(0, 3).map((v, i) => orta(v, YUZ_ORTA, i ? 378 : 504, i ? 378 : 504))), veri[3] ? orta(veri[3], BAS_ORTA, 378, 504) : null,
+      deneme && veri[3] ? cevir(veri[3], { width: 378, height: 504 }) : null]);
+    const aday = (e, tarif, ek) => ({ e, ist: tarif(cins, boy, kilo, !!ek), gir: ek ? yuz.concat([ek]) : yuz, girMP: (504 * 504 + 2 * 378 * 378 + (ek ? 378 * 504 : 0)) / 1e6, cik: [864, 1152] });
+    const Y = aday("B · yeni ayar", avatarIstem, bas), plan = deneme ? [aday("A · önceki ayar", avatarIstemEski, omuz), Y] : [Y, Y];
     const tohum = Math.floor(Math.random() * 2147483647);   // denemede A/B aynı tohum: adil karşılaştırma
     const maliyet = plan.map(a => Math.round(MALIYET(a.cik[0] * a.cik[1] / 1048576, a.girMP) * 1e5) / 1e5);
     const say = plan.map(() => ({ n: 0 })); harcanan = () => maliyet.reduce((t, x, i) => t + x * say[i].n, 0);
@@ -217,7 +220,7 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
     await A.aySay(ay);
     await hakTuket(env, P.K.kim, { tur: "avatar", adet: 1, gorsel: cik.length, usd: harcanan() }); harcanan = () => 0;   // yalnızca sayı ve maliyet
     // Kayıt: aday başına model ve hesaplanan maliyet (fiyat listesine göre; gerçek tutar Cloudflare kullanım ekranından doğrulanır)
-    kayit({ ok: true, cins, deneme, genis: !!genis, sn: (Date.now() - t0) / 1000, adaylar: plan.map((a, i) => ({ e: a.e, girdi: a.gir.length, usd: maliyet[i] })), toplamUsd: Math.round(maliyet.reduce((t, x) => t + x, 0) * 1e5) / 1e5 });
+    kayit({ ok: true, cins, deneme, genis: !!bas, sn: (Date.now() - t0) / 1000, adaylar: plan.map((a, i) => ({ e: a.e, girdi: a.gir.length, usd: maliyet[i] })), toplamUsd: Math.round(maliyet.reduce((t, x) => t + x, 0) * 1e5) / 1e5 });
     return cevap(Object.assign({ adaylar: l.map(adres) }, deneme ? { etiketler: plan.map(a => a.e) } : {}), 200, izinli);
   } catch (e) {
     const m = String((e && e.message) || e); kayit({ ok: false, hata: m.slice(0, 160), sn: (Date.now() - t0) / 1000 });
