@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T12:22:14.134Z",
+ "at": "2026-12-22T13:22:50.838Z",
  "stores": [
   {
    "store": "colins",
@@ -97,18 +97,18 @@
    "products": 4202,
    "rows": 900,
    "sayac": {
-    "gercek": 283,
-    "sahte": 5,
-    "yeni": 6067,
+    "gercek": 212,
+    "sahte": 3,
+    "yeni": 6696,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
-    "bedenli": 5483,
-    "feedBeden": 5471,
+    "bedenli": 5925,
+    "feedBeden": 5912,
     "tekBeden": 0,
-    "bedensizTur": 12,
+    "bedensizTur": 13,
     "aday": 0,
     "dolu": 0,
     "sayfaTek": 0,
@@ -116,32 +116,32 @@
     "neden": {},
     "kat": {
      "ayakkabi": {
-      "toplam": 2086,
+      "toplam": 2382,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 357,
+      "toplam": 368,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 178,
+      "toplam": 186,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 1128,
+      "toplam": 1172,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 745,
+      "toplam": 770,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 354,
+      "toplam": 388,
       "dolu": 0,
       "gizli": 0
      },
@@ -151,22 +151,22 @@
       "gizli": 0
      },
      "bot": {
-      "toplam": 48,
+      "toplam": 50,
       "dolu": 0,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 385,
+      "toplam": 400,
       "dolu": 0,
       "gizli": 0
      },
      "mont": {
-      "toplam": 158,
+      "toplam": 164,
       "dolu": 0,
       "gizli": 0
      },
      "elbise": {
-      "toplam": 33,
+      "toplam": 34,
       "dolu": 0,
       "gizli": 0
      },
@@ -303,12 +303,12 @@
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 56,
+      "toplam": 57,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 152,
+      "toplam": 151,
       "dolu": 0,
       "gizli": 0
      },
@@ -367,18 +367,18 @@
    "lm": "Tue, 22 Dec 2026 09:22:46 GMT",
    "items": 36818,
    "products": 8772,
-   "rows": 1113,
+   "rows": 1065,
    "sayac": {
-    "gercek": 1381,
+    "gercek": 1317,
     "sahte": 1,
-    "yeni": 8149,
+    "yeni": 8605,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
-    "bedenli": 8555,
-    "feedBeden": 8552,
+    "bedenli": 8896,
+    "feedBeden": 8893,
     "tekBeden": 0,
     "bedensizTur": 2,
     "aday": 1,
@@ -390,57 +390,57 @@
     },
     "kat": {
      "pantolon": {
-      "toplam": 706,
+      "toplam": 735,
       "dolu": 0,
       "gizli": 0
      },
      "ayakkabi": {
-      "toplam": 2848,
+      "toplam": 2910,
       "dolu": 0,
       "gizli": 0
      },
      "bot": {
-      "toplam": 199,
+      "toplam": 204,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 872,
+      "toplam": 881,
       "dolu": 0,
       "gizli": 0
      },
      "mont": {
-      "toplam": 324,
+      "toplam": 327,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 648,
+      "toplam": 654,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 1848,
+      "toplam": 1930,
       "dolu": 0,
       "gizli": 1
      },
      "triko": {
-      "toplam": 4,
+      "toplam": 3,
       "dolu": 0,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 743,
+      "toplam": 752,
       "dolu": 0,
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 42,
+      "toplam": 46,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 305,
+      "toplam": 438,
       "dolu": 0,
       "gizli": 0
      },
@@ -469,7 +469,7 @@
    "lm": "Tue, 22 Dec 2026 09:17:23 GMT",
    "items": 8025,
    "products": 3299,
-   "rows": 297,
+   "rows": 289,
    "sayac": {
     "gercek": 127,
     "sahte": 0,
@@ -600,81 +600,81 @@
    "sayac": {
     "gercek": 51,
     "sahte": 0,
-    "yeni": 21334,
+    "yeni": 21368,
     "toplu": 0
    },
    "kesik": {},
    "secs": 6,
    "beden": {
-    "bedenli": 19012,
-    "feedBeden": 18994,
+    "bedenli": 19097,
+    "feedBeden": 19080,
     "tekBeden": 0,
-    "bedensizTur": 14,
-    "aday": 4,
+    "bedensizTur": 11,
+    "aday": 6,
     "dolu": 0,
     "sayfaTek": 0,
-    "gizli": 4,
+    "gizli": 6,
     "neden": {
-     "feed-yer-tutucu": 4
+     "feed-yer-tutucu": 6
     },
     "kat": {
      "elbise": {
-      "toplam": 2894,
+      "toplam": 2908,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 2530,
+      "toplam": 2531,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 984,
+      "toplam": 982,
       "dolu": 0,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 1271,
+      "toplam": 1256,
       "dolu": 0,
       "gizli": 0
      },
      "bluz": {
-      "toplam": 1747,
+      "toplam": 1739,
       "dolu": 0,
       "gizli": 0
      },
      "triko": {
-      "toplam": 1641,
+      "toplam": 1638,
       "dolu": 0,
       "gizli": 4
      },
      "gomlek": {
-      "toplam": 1249,
+      "toplam": 1250,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 3301,
+      "toplam": 3297,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 1479,
+      "toplam": 1529,
       "dolu": 0,
-      "gizli": 0
+      "gizli": 2
      },
      "mont": {
-      "toplam": 641,
+      "toplam": 677,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 892,
+      "toplam": 893,
       "dolu": 0,
       "gizli": 0
      },
      "pijama": {
-      "toplam": 378,
+      "toplam": 392,
       "dolu": 0,
       "gizli": 0
      },
@@ -697,28 +697,28 @@
    "sayac": {
     "gercek": 63,
     "sahte": 0,
-    "yeni": 7298,
+    "yeni": 7303,
     "toplu": 0
    },
    "kesik": {},
    "secs": 2,
    "beden": {
-    "bedenli": 5560,
+    "bedenli": 5554,
     "feedBeden": 0,
     "tekBeden": 0,
     "bedensizTur": 1,
-    "aday": 5559,
+    "aday": 5553,
     "dolu": 0,
     "sayfaTek": 0,
-    "gizli": 5559,
+    "gizli": 5553,
     "neden": {
-     "sayfa-okunamiyor": 5559
+     "sayfa-okunamiyor": 5553
     },
     "kat": {
      "ayakkabi": {
-      "toplam": 4532,
+      "toplam": 4557,
       "dolu": 0,
-      "gizli": 4531
+      "gizli": 4556
      },
      "pijama": {
       "toplam": 171,
@@ -729,11 +729,6 @@
       "toplam": 826,
       "dolu": 0,
       "gizli": 826
-     },
-     "spor": {
-      "toplam": 31,
-      "dolu": 0,
-      "gizli": 31
      }
     }
    }
@@ -745,27 +740,25 @@
    "lm": "Tue, 22 Dec 2026 09:07:25 GMT",
    "items": 15644,
    "products": 3467,
-   "rows": 900,
+   "rows": 889,
    "sayac": {
     "gercek": 3,
     "sahte": 1,
-    "yeni": 3347,
+    "yeni": 3368,
     "toplu": 0
    },
    "kesik": {},
    "secs": 1,
    "beden": {
-    "bedenli": 3075,
-    "feedBeden": 3069,
+    "bedenli": 3093,
+    "feedBeden": 3090,
     "tekBeden": 0,
     "bedensizTur": 3,
-    "aday": 3,
+    "aday": 0,
     "dolu": 0,
     "sayfaTek": 0,
-    "gizli": 3,
-    "neden": {
-     "feed-yer-tutucu": 3
-    },
+    "gizli": 0,
+    "neden": {},
     "kat": {
      "spor": {
       "toplam": 52,
@@ -778,27 +771,27 @@
       "gizli": 0
      },
      "tisort": {
-      "toplam": 286,
+      "toplam": 268,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 1198,
+      "toplam": 1220,
       "dolu": 0,
       "gizli": 0
      },
      "pijama": {
-      "toplam": 287,
+      "toplam": 900,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 939,
+      "toplam": 367,
       "dolu": 0,
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 83,
+      "toplam": 60,
       "dolu": 0,
       "gizli": 0
      },
@@ -813,7 +806,7 @@
       "gizli": 0
      },
      "ceket": {
-      "toplam": 6,
+      "toplam": 5,
       "dolu": 0,
       "gizli": 0
      },
@@ -823,9 +816,9 @@
       "gizli": 0
      },
      "ayakkabi": {
-      "toplam": 11,
+      "toplam": 8,
       "dolu": 0,
-      "gizli": 3
+      "gizli": 0
      },
      "mont": {
       "toplam": 5,
@@ -865,13 +858,13 @@
     },
     "kat": {
      "icgiyim": {
-      "toplam": 59,
-      "dolu": 59,
+      "toplam": 64,
+      "dolu": 64,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 538,
-      "dolu": 510,
+      "toplam": 533,
+      "dolu": 505,
       "gizli": 2
      },
      "spor": {
@@ -953,7 +946,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 7559,
     "feedBeden": 7554,
@@ -966,12 +959,12 @@
     "neden": {},
     "kat": {
      "sweat": {
-      "toplam": 833,
+      "toplam": 829,
       "dolu": 0,
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 381,
+      "toplam": 380,
       "dolu": 0,
       "gizli": 0
      },
@@ -981,22 +974,22 @@
       "gizli": 0
      },
      "elbise": {
-      "toplam": 728,
+      "toplam": 726,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 1561,
+      "toplam": 1558,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 1618,
+      "toplam": 1570,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 311,
+      "toplam": 322,
       "dolu": 0,
       "gizli": 0
      },
@@ -1011,7 +1004,7 @@
       "gizli": 0
      },
      "pijama": {
-      "toplam": 389,
+      "toplam": 436,
       "dolu": 0,
       "gizli": 0
      },
@@ -1044,14 +1037,14 @@
    "sayac": {
     "gercek": 8,
     "sahte": 0,
-    "yeni": 8216,
+    "yeni": 8221,
     "toplu": 0
    },
    "kesik": {},
    "secs": 3,
    "beden": {
-    "bedenli": 7583,
-    "feedBeden": 7575,
+    "bedenli": 7588,
+    "feedBeden": 7580,
     "tekBeden": 8,
     "bedensizTur": 0,
     "aday": 0,
@@ -1061,37 +1054,37 @@
     "neden": {},
     "kat": {
      "pantolon": {
-      "toplam": 1438,
+      "toplam": 1405,
       "dolu": 0,
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 422,
+      "toplam": 419,
       "dolu": 0,
       "gizli": 0
      },
      "elbise": {
-      "toplam": 668,
+      "toplam": 660,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 642,
+      "toplam": 643,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 1692,
+      "toplam": 1699,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 159,
+      "toplam": 154,
       "dolu": 0,
       "gizli": 0
      },
      "bluz": {
-      "toplam": 515,
+      "toplam": 513,
       "dolu": 0,
       "gizli": 0
      },
@@ -1101,27 +1094,27 @@
       "gizli": 0
      },
      "pijama": {
-      "toplam": 693,
+      "toplam": 758,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 364,
+      "toplam": 365,
       "dolu": 0,
       "gizli": 0
      },
      "triko": {
-      "toplam": 369,
+      "toplam": 365,
       "dolu": 0,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 271,
+      "toplam": 254,
       "dolu": 0,
       "gizli": 0
      },
      "mont": {
-      "toplam": 185,
+      "toplam": 188,
       "dolu": 0,
       "gizli": 0
      },
@@ -1144,11 +1137,11 @@
    "sayac": {
     "gercek": 1767,
     "sahte": 99,
-    "yeni": 10686,
+    "yeni": 10684,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1169,32 +1162,26 @@
    "lm": "Tue, 22 Dec 2026 09:18:14 GMT",
    "items": 12891,
    "products": 6681,
-   "rows": 263,
+   "rows": 150,
    "sayac": {
-    "gercek": 263,
-    "sahte": 23,
-    "yeni": 5763,
+    "gercek": 10,
+    "sahte": 6,
+    "yeni": 8364,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
-    "bedenli": 1,
+    "bedenli": 0,
     "feedBeden": 0,
-    "tekBeden": 1,
+    "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
     "dolu": 0,
     "sayfaTek": 0,
     "gizli": 0,
     "neden": {},
-    "kat": {
-     "ayakkabi": {
-      "toplam": 1,
-      "dolu": 0,
-      "gizli": 0
-     }
-    }
+    "kat": {}
    }
   },
   {
@@ -1274,7 +1261,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
     "bedenli": 5773,
     "feedBeden": 5769,
@@ -1367,14 +1354,14 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5445,
+    "yeni": 5443,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
-    "bedenli": 4988,
-    "feedBeden": 4988,
+    "bedenli": 4986,
+    "feedBeden": 4986,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
@@ -1404,7 +1391,7 @@
       "gizli": 0
      },
      "ayakkabi": {
-      "toplam": 2993,
+      "toplam": 2991,
       "dolu": 0,
       "gizli": 0
      },
@@ -1482,11 +1469,11 @@
    "lm": "Tue, 22 Dec 2026 09:20:33 GMT",
    "items": 3615,
    "products": 1479,
-   "rows": 202,
+   "rows": 8,
    "sayac": {
-    "gercek": 239,
+    "gercek": 8,
     "sahte": 0,
-    "yeni": 2141,
+    "yeni": 3410,
     "toplu": 0
    },
    "kesik": {},
@@ -1503,7 +1490,7 @@
    "sayac": {
     "gercek": 29,
     "sahte": 2,
-    "yeni": 448,
+    "yeni": 446,
     "toplu": 0
    },
    "kesik": {},
@@ -1511,36 +1498,36 @@
   }
  ],
  "ayni": {
-  "gizlenen": 1561,
-  "bedenIcinKalan": 1415,
+  "gizlenen": 1591,
+  "bedenIcinKalan": 1471,
   "yon": {
-   "ayakkabidunyasi > sporthink": 157,
+   "ayakkabidunyasi > sporthink": 158,
    "linens > tac": 222,
    "sportive > fitmoda": 11,
    "tac > linens": 71,
-   "flo > sporthink": 89,
-   "sporthink > flo": 25,
-   "sporthink > sportive": 96,
-   "puma > sporthink": 115,
-   "sportive > sporthink": 254,
+   "flo > sporthink": 88,
+   "sporthink > flo": 27,
+   "sporthink > sportive": 97,
+   "puma > sporthink": 110,
+   "sportive > sporthink": 261,
    "sporthink > puma": 30,
    "sporthink > fitmoda": 12,
    "gap > sportive": 5,
    "sportive > puma": 61,
    "puma > sportive": 50,
-   "puma > fitmoda": 12,
+   "puma > fitmoda": 13,
    "sportive > gap": 28,
-   "flo > sportive": 35,
+   "flo > sportive": 30,
    "puma > ayakkabidunyasi": 16,
+   "sportive > ayakkabidunyasi": 17,
    "sporthink > ayakkabidunyasi": 28,
    "ayakkabidunyasi > puma": 26,
    "ayakkabidunyasi > fitmoda": 3,
-   "ayakkabidunyasi > sportive": 87,
+   "ayakkabidunyasi > sportive": 100,
    "sportive > columbia": 4,
    "flo > ayakkabidunyasi": 4,
-   "sportive > ayakkabidunyasi": 14,
-   "sportive > flo": 30,
-   "ayakkabidunyasi > flo": 41,
+   "sportive > flo": 39,
+   "ayakkabidunyasi > flo": 45,
    "flo > fitmoda": 3,
    "flo > puma": 6,
    "columbia > sportive": 12,
@@ -1552,358 +1539,7 @@
  "okStores": 21,
  "bedenAt": "2026-12-22T07:42:57.262Z",
  "bedenGizle": "[\"hotic\",\"jeanslab\",\"columbia\"]",
- "dusen": 215,
- "dusenler": [
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Plumet Halı - 200x300 cm - Bej",
-   "u": "https://www.madamecoco.com/plumet-hali-80x150-cm-bej-hali0000000105-149/",
-   "once": 3599.99,
-   "simdi": 824.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Eze Halı - Gri - 200x300 cm",
-   "u": "https://www.madamecoco.com/eze-hali-gri-80x150-cm-hali0000000141-123/",
-   "once": 2699.99,
-   "simdi": 629.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Brenel Shiny Effect İpeksi Kadife Halı - Mavi - ",
-   "u": "https://www.madamecoco.com/brenel-shiny-effect-ipeksi-kadife-hali-mavi-80x150-cm-hali0000000177-106/",
-   "once": 5399.99,
-   "simdi": 1274.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Sauvrel Shiny Effect İpeksi Kadife Halı - Kahver",
-   "u": "https://www.madamecoco.com/sauvrel-shiny-effect-ipeksi-kadife-hali-kahverengi-80x150-cm-hali0000000176-239/",
-   "once": 5399.99,
-   "simdi": 1274.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Massena Halı - 160x230 cm",
-   "u": "https://www.madamecoco.com/massena-hali-80x150-cm-hali0000000043-123/",
-   "once": 4387.49,
-   "simdi": 1199.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Clarice Halı - 160x230 cm",
-   "u": "https://www.madamecoco.com/clarice-hali-80x150-cm-hali0000000044-149/",
-   "once": 4387.49,
-   "simdi": 1199.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Bellecour Halı - Gri - 150x230 cm",
-   "u": "https://www.madamecoco.com/bellecour-hali-gri-80x150-cm-hali0000000202-123/",
-   "once": 2174.99,
-   "simdi": 629.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Bellecour Halı - Ekru - 150x230 cm",
-   "u": "https://www.madamecoco.com/bellecour-hali-ekru-80x150-cm-hali0000000202-107/",
-   "once": 2174.99,
-   "simdi": 629.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Larose Halı - Bej - 160x230 cm",
-   "u": "https://www.madamecoco.com/larose-hali-bej-80x150-cm-hali0000000035-149/",
-   "once": 3412.49,
-   "simdi": 1012.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Crochet Halı - Gri - 155x225 cm",
-   "u": "https://www.madamecoco.com/crochet-hali-gri-80x150-cm-hali0000000122-123/",
-   "once": 3412.49,
-   "simdi": 1012.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Grasse Halı - Bej - 160x230 cm",
-   "u": "https://www.madamecoco.com/grasse-hali-hali0000000059-149/",
-   "once": 3412.49,
-   "simdi": 1012.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Rayford Saçaklı Halı - Kemik - 155x225 cm",
-   "u": "https://www.madamecoco.com/rayford-sacakli-hali-kemik-80x150-cm-hali0000000133-146/",
-   "once": 3412.49,
-   "simdi": 1012.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Louna Halı - Bordo - 160x230 cm",
-   "u": "https://www.madamecoco.com/louna-hali-bordo-80x150-cm-hali0000000186-197/",
-   "once": 2699.99,
-   "simdi": 824.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Farce Halı - Bej - 200x300 cm",
-   "u": "https://www.madamecoco.com/farce-hali-bej-120x180-cm-hali0000000112-149/",
-   "once": 5587.49,
-   "simdi": 1837.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Luberon Halı - Krem- 200x290 cm",
-   "u": "https://www.madamecoco.com/luberon-hali-krem-120x180-cm-hali0000000065-147/",
-   "once": 5587.49,
-   "simdi": 1837.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Isabeau Halı - Bej - 200x290 cm",
-   "u": "https://www.madamecoco.com/isabeau-hali-bej-120x190-cm-hali0000000200-149/",
-   "once": 3599.99,
-   "simdi": 1274.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Thaurin Halı - Renkli - 200x300 cm",
-   "u": "https://www.madamecoco.com/thaurin-hali-renkli-80x300-cm-hali0000000193-085/",
-   "once": 4162.49,
-   "simdi": 1537.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Santos Halı - 160x230 cm",
-   "u": "https://www.madamecoco.com/santos-hali-hali0000000076-123/",
-   "once": 2212.49,
-   "simdi": 824.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Nolwenn Halı - Naturel/Beyaz - 200x300 cm",
-   "u": "https://www.madamecoco.com/nolwenn-hali-naturel-beyaz-80x300-cm-hali0000000196-b74/",
-   "once": 4612.49,
-   "simdi": 1724.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Rosabelle Pamuklu Banyo Havlusu - Beyaz/Bej - 70",
-   "u": "https://www.madamecoco.com/rosabelle-pamuklu-yuz-havlusu-beyaz-bej-50x70-cm-hvlu0000000455-174/",
-   "once": 449.99,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Topaze Pamuklu Banyo Havlusu - Beyaz/Gri - 70x14",
-   "u": "https://www.madamecoco.com/topaze-pamuklu-yuz-havlusu-beyaz-gri-50x70-cm-hvlu0000000451-152/",
-   "once": 449.99,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Grenat Pamuklu Banyo Havlusu - Beyaz/Lacivert - ",
-   "u": "https://www.madamecoco.com/grenat-pamuklu-yuz-havlusu-beyaz-lacivert-50x70-cm-hvlu0000000452-283/",
-   "once": 449.99,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Carla Banyo Havlusu",
-   "u": "https://www.madamecoco.com/carla-yuz-havlusu-hvlu0000000170-605/",
-   "once": 494.99,
-   "simdi": 202.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Marty Banyo Havlusu",
-   "u": "https://www.madamecoco.com/marty-yuz-havlusu-hvlu0000000203-101/",
-   "once": 704.99,
-   "simdi": 299.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Avery Banyo Havlusu",
-   "u": "https://www.madamecoco.com/avery-yuz-havlusu-hvlu0000000202-101/",
-   "once": 704.99,
-   "simdi": 299.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Clarette Banyo Havlusu - Mor - 90x150 cm",
-   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-mor-50x80-cm-hvlu0000000192-256/",
-   "once": 577.49,
-   "simdi": 247.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Clarette Banyo Havlusu - Soft Gri - 90x150 cm",
-   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-soft-gri-50x80-cm-hvlu0000000192-091/",
-   "once": 577.49,
-   "simdi": 247.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Clarette Banyo Havlusu - Pembe - 90x150 cm",
-   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-pembe-50x80-cm-hvlu0000000192-168/",
-   "once": 577.49,
-   "simdi": 247.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Clarette Banyo Havlusu - Soft Mavi - 90x150 cm",
-   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-soft-mavi-50x80-cm-hvlu0000000192-090/",
-   "once": 577.49,
-   "simdi": 247.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Clarette Banyo Havlusu - Lacivert - 90x150 cm",
-   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-lacivert-50x80-cm-hvlu0000000192-160/",
-   "once": 577.49,
-   "simdi": 247.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Martha Banyo Havlusu (TENCEL™) - Açık Gri - 80x1",
-   "u": "https://www.madamecoco.com/martha-yuz-havlusu-tencel-tm-acik-gri-50x80-cm-hvlu0000000214-376/",
-   "once": 622.49,
-   "simdi": 269.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Martha Banyo Havlusu (TENCEL™) - Bej - 80x150 cm",
-   "u": "https://www.madamecoco.com/martha-yuz-havlusu-tencel-tm-bej-50x80-cm-hvlu0000000214-149/",
-   "once": 622.49,
-   "simdi": 269.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Valenza Halı - Krem - 160x230 cm",
-   "u": "https://www.madamecoco.com/valenza-hali-hali0000000090-147-1/",
-   "once": 3974.99,
-   "simdi": 1837.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Chessy Halı - Krem - 160x230 cm",
-   "u": "https://www.madamecoco.com/chessy-hali-krem-120x180-cm-hali0000000064-147/",
-   "once": 3974.99,
-   "simdi": 1837.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Julien Shiny Effect İpeksi Kadife Halı",
-   "u": "https://www.madamecoco.com/julien-shiny-effect-ipeksi-kadife-hali-yg-278-104-1/",
-   "once": 5399.99,
-   "simdi": 2549.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Verdell Halı - Krem - 160x230 cm",
-   "u": "https://www.madamecoco.com/verdell-hali-krem-80x300-cm-hali0000000087-147/",
-   "once": 3974.99,
-   "simdi": 1912.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Treıllıs Halı - Kemik - 160x230 cm",
-   "u": "https://www.madamecoco.com/treillis-hali-kemik-80x300-cm-hali0000000111-146/",
-   "once": 3974.99,
-   "simdi": 1912.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Roni Pvc Masa Örtüsü - Ekru/Ekru - 140x200 cm",
-   "u": "https://www.madamecoco.com/roni-pvc-masa-ortusu-ekru-100x140-cm-maor0000000006-107/",
-   "once": 494.99,
-   "simdi": 239.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Maelys Masa Örtüsü - Ekru - 140x200 cm",
-   "u": "https://www.madamecoco.com/maelys-masa-ortusu-ekru-100x140-cm-maor0000000119-107/",
-   "once": 494.99,
-   "simdi": 239.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Rosabelle 4'lü Pamuklu El Havlusu - Beyaz/Mavi -",
-   "u": "https://www.madamecoco.com/rosabelle-pamuklu-yuz-havlusu-beyaz-mavi-50x70-cm-hvlu0000000455-110/",
-   "once": 352.49,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Bourrache 4'lü Pamuklu El Havlusu - Beyaz/Lacive",
-   "u": "https://www.madamecoco.com/bourrache-pamuklu-yuz-havlusu-beyaz-lacivert-50x70-cm-hvlu0000000457-283/",
-   "once": 352.49,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Bourrache 4'lü Pamuklu El Havlusu - Beyaz/Bej - ",
-   "u": "https://www.madamecoco.com/bourrache-pamuklu-yuz-havlusu-beyaz-bej-50x70-cm-hvlu0000000457-174/",
-   "once": 352.49,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Bourrache 4'lü Pamuklu El Havlusu - Beyaz/Gri - ",
-   "u": "https://www.madamecoco.com/bourrache-pamuklu-yuz-havlusu-beyaz-gri-50x70-cm-hvlu0000000457-152/",
-   "once": 352.49,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Ligne 4'lü %100 Pamuk El Havlusu Seti - Pudra",
-   "u": "https://www.madamecoco.com/ligne-100-pamuk-yuz-havlusu-pudra-50x70-cm-hvlu0000000494-103/",
-   "once": 352.49,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Ligne 4'lü %100 Pamuk El Havlusu Seti - Bej",
-   "u": "https://www.madamecoco.com/ligne-100-pamuk-yuz-havlusu-bej-50x70-cm-hvlu0000000494-149/",
-   "once": 352.49,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Neo 4'lü %100 Pamuk El Havlusu Seti - Gri",
-   "u": "https://www.madamecoco.com/neo-100-pamuk-yuz-havlusu-gri-50x70-cm-hvlu0000000493-123/",
-   "once": 352.49,
-   "simdi": 172.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Lımoges Halı - 200x290 cm",
-   "u": "https://www.madamecoco.com/limoges-hali-hali0000000082-149/",
-   "once": 8924.99,
-   "simdi": 4387.49
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Orlene Oval Kase 24cm",
-   "u": "https://www.madamecoco.com/orlene-oval-kase-16cm-1plse040-139/",
-   "once": 269.99,
-   "simdi": 134.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Clarna %100 Pamuk Banyo Havlusu - Beyaz/Yeşil",
-   "u": "https://www.madamecoco.com/clarna-100-pamuk-yuz-havlusu-beyaz-yesil-hvlu0000000359-207/",
-   "once": 539.99,
-   "simdi": 269.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Nandy Halı - Bej - 160x230 cm",
-   "u": "https://www.madamecoco.com/nandy-hali-bej-120x170-cm-hali0000000033-149/",
-   "once": 3412.49,
-   "simdi": 1724.99
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
