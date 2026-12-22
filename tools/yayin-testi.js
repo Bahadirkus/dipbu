@@ -771,7 +771,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
          "Sırayla keşfet" yok, büyük başlık yok (ekran okuyucu başlığı var); sıra ana sayfadaki satırla aynı; başka kategoriye
          dokununca sayfa yerinde değişiyor (geçmiş uzunluğu aynı, geri tuşu kategoriye girilen sayfaya); kategori o cinsiyetin
          satırında yoksa sekme Dipbu sayfasını o cinsiyetle açıyor. */
-      bolum(26, async () => { {
+      bolum(38, async () => { {
         const ana = await ac("/?k=kadin");
         const anaSira = [...ana.d.querySelectorAll(".kbub a.kb:not(.kdk)")].map(a => a.getAttribute("href").split("?")[0].replace("/urun/", ""));
         ana.w.close();
@@ -782,6 +782,11 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("kategori satırı: seçili kategori işaretli (Çanta, aria-current), Sırayla keşfet yok", !!on && /Çanta/.test(on.textContent) && on.getAttribute("aria-current") === "page" && !row.querySelector(".kdk, [href*='kaydir']"), on ? on.textContent : "yok");
         const sira = row ? [...row.querySelectorAll(".kb")].map(a => a.classList.contains("on") ? "canta" : a.getAttribute("href").split("?")[0].replace("/urun/", "")) : [];
         bak("kategori satırı: ana sayfadaki satırla aynı kategoriler, aynı sıra (Kadın)", sira.length >= 4 && JSON.stringify(sira) === JSON.stringify(anaSira), sira.join(",") + " / " + anaSira.join(","));
+        for (const c of ["all", "erkek", "cocuk"]) {
+          const oku = async (yol, sec) => { const s = await ac(yol), r = [...s.d.querySelectorAll(sec)].map(a => a.classList.contains("on") ? "ayakkabi" : a.getAttribute("href").split("?")[0].replace("/urun/", "")).join(","); s.w.close(); return r; };
+          const [a1, a2] = [await oku("/?k=" + c, ".kbub a.kb:not(.kdk)"), await oku("/urun/ayakkabi?k=" + c, ".kbub.kbk .kb")];
+          bak("kategori satırı: ana sayfayla aynı sıra (" + c + ")", a1.split(",").length >= 4 && a1 === a2, a2 + " / " + a1);
+        }
         bak("kategori satırı: büyük başlık yok, ekran okuyucu başlığı ve 'Çanta içinde ara' var", !t.d.querySelector(".lhead") && /Çanta/.test((t.d.querySelector("h1.sr") || {}).textContent || "") && /Çanta içinde ara/.test(t.d.getElementById("pq").getAttribute("data-ph")));
         bak("kategori satırı: bağlantılar cinsiyeti taşıyor ve yerinde geçiş (data-kgec)", row && [...row.querySelectorAll("a.kb")].every(a => /\?k=kadin$/.test(a.getAttribute("href")) && a.hasAttribute("data-kgec")));
         const uz = t.w.history.length, hedef = row && row.querySelector('a.kb[href^="/urun/"]:not([href^="/urun/canta"])');
