@@ -1380,8 +1380,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       pano.forEach(p => {
         if (!p.n) { h.push("boş:" + p.pc.arama); return; }
         if (plan && p.pc.o === "") return;   // kullanıcının açıkça istediği parça (ör. takım elbiseyle sneaker) ortam süzgecinden geçmez
+        // "Mont & Kaban" mağazanın kategori adıdır (Slazenger şişme montu); tek başına "kaban" ve "palto" yine yasak
         p.adaylar.forEach(([a, ts, , tx, rk], i) => {
-          const neden = !izin.includes(ts[1]) ? "stil " + ts.join("/") : YASAK[ortam].test(a) ? "yasak" : kiz && /\berkek\b/.test(tx) ? "erkek ürünü" :
+          const neden = !izin.includes(ts[1]) ? "stil " + ts.join("/") : YASAK[ortam].test(a.replace(/\bmont kaban\b/g, "mont")) ? "yasak" : kiz && /\berkek\b/.test(tx) ? "erkek ürünü" :
             oglan && (/\b(kiz|fiyonk|fiyonklu|firfirli|tutu|elbise|etek)\b/.test(a) || /\bkiz\b/.test(tx) || (rk & (1 << 9)) || (rk && !(rk & ~((1 << 9) | (1 << 10))))) ? "kız ürünü" : "";
           if (neden) h.push((i ? "aday " : "") + "[" + p.pc.arama + "] " + a.slice(0, 44) + " (" + neden + ")");
         });
@@ -1446,6 +1447,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     mod = null; y.w.DIPBU_TEST.modelZorla = false; await tikY("[data-aiyeni]", 100);
     const ta3 = y.d.getElementById("aiq"); ta3.value = "çocuğum için bayramlık kombin"; ta3.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300);
     bak("AI senaryo: çocukta kız mı erkek mi seçilir (ikisi de seçili değil, Kombini kur bekler)", !!y.d.querySelector('[data-kurkim="cocuk-kiz"]') && !!y.d.querySelector('[data-kurkim="cocuk-erkek"]') && !y.d.querySelector("[data-kurkim].on") && y.d.querySelector("[data-kurkur]").getAttribute("aria-disabled") === "true");
+    // "Mont & Kaban" mağazanın kategori adıdır (22 Aralık: 53 Slazenger montu "Kaban" sayılıyordu, 31'i resmi kombine girebiliyordu)
+    { const l = ["kadin", "erkek"].flatMap(c => y.w.DIPBU_TEST.ai.yuvaAday({ kategori: "mont", arama: "mont" }, c).concat(y.w.DIPBU_TEST.ai.yuvaAday({ kategori: "mont", arama: "kaban" }, c))),
+        yanlis = l.filter(x => x.tur === "kaban" && /\bmont kaban\b/.test(x.ad) && !/\b(kaban|palto|trenckot|trench|kase|caban|coat)\b/.test(x.ad.replace(/\bmont kaban\b/g, "")));
+      bak('AI senaryo: "Mont & Kaban" kategori adı ürünü kaban yapmaz, gerçek kaban kaban kalır', !yanlis.length && l.some(x => x.tur === "kaban"), yanlis.slice(0, 3).map(x => x.ad).join(" | ") + " · kaban " + l.filter(x => x.tur === "kaban").length); }
     bak("AI senaryo: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
     y.w.close();
   } });

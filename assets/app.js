@@ -2868,6 +2868,8 @@
   const HAMILE_AD = /\b(hamile|maternity|lohusa|emzirme)\b/, SPOR_ELBISE = /\b(tenis|golf|kosu|running|training|fitness|sporcu|kayak|ski|goodmove|mountain shell)\b/;
   function turStil(kat, ad, metin) {
     if (HAMILE_AD.test(ad)) return ["hamile", "x"];   // hangi kategoride olursa olsun (hamile tişörtü günlük kombinin ilk önerisiydi)
+    // "Mont & Kaban" bir mağaza kategorisi adıdır, ürünün kaban olduğunu göstermez (şişme mont "Kaban" yazılıp resmi kombine giriyordu)
+    if (kat === "mont") ad = ad.replace(/\bmont (ve )?kaban\b/g, "mont");
     let tur = ""; for (const [k, re] of TUR_RE[kat] || []) if (re.test(ad)) { tur = k; break; }
     if (SET_KAT.test(kat) && SET_RE.test(ad) && !SET_DEGIL.test(ad)) return ["set", "x"];
     const S = TUR_STIL[kat] || {}; let stil = S[tur] !== undefined ? S[tur] : S[""] || "gunluk";
