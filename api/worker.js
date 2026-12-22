@@ -15,7 +15,7 @@ const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek, uyeDonus } from "./uye.js";
 import { Manken, mankenUcu, gkMankenUret } from "./manken.js";
-import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul } from "./hak.js";
+import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, frenSiniri } from "./hak.js";
 import { metinUsd } from "./maliyet.js";
 import { guncellemeTik, guncellemeOku } from "./guncelleme.js";
 import { yayinBak } from "./yayin-bak.js";
@@ -24,7 +24,8 @@ import { Avatar, avatarUcu, avatarHesapSil } from "./avatar.js";
 import { Bildirim, bildirimIstek, bildirimNesne, bildirimUye, bildirimHesapSil, saOku } from "./bildirim.js";
 import { yonetimAcik } from "./yonetim.js";
 import { ozetVar } from "./ozet.js";
-export { Uye, Manken, Defter, Avatar, Bildirim };
+import { Dogrula, epostaIstek } from "./eposta.js";
+export { Uye, Manken, Defter, Avatar, Bildirim, Dogrula };
 const IZINLI_KOKEN = /^(https:\/\/(www\.)?dipbu\.app|capacitor:\/\/localhost|ionic:\/\/localhost|https?:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const EN_BUYUK = 1600000;   // gövde sınırı (uygulama fotoğrafı 640 piksele küçültüp ~60 KB gönderir)
 
@@ -230,10 +231,11 @@ export default {
       "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-dipbu-cihaz, x-dipbu-yonetim", "access-control-max-age": "86400", vary: "Origin" } : {} });
     if (url.pathname === "/anlik" && req.method === "GET") return anlikIstek(req, env, url, cevap, izinli, defter(env));   // ürün açılınca mağazadan fiyat ve stok (api/anlik.js)
     if (url.pathname === "/yayin-bak" && req.method === "POST") { const D = defter(env); if (D) ctx.waitUntil(yayinBak(env, D, o => bildirimNesne(env).denemeGonder(o), true).catch(() => {})); return cevap({ ok: true }, 200, izinli); }
-    if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; return cevap({ ok: true, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", gunluk: +(env.MANKEN_GUNLUK || 40) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
+    if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; return cevap({ ok: true, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", fren: frenSiniri(env) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
     if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
     if (url.pathname.startsWith("/uye/donus/")) return uyeDonus(req, env, url, cevap, izinli);   // Google/Apple dönüşü (köken sağlayıcı)
     if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli, UYE_KANCA); }
+    if (url.pathname.startsWith("/eposta/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return epostaIstek(req, env, url, cevap, izinli); }   // teslimat e-postasını doğrulama (api/eposta.js)
     if (url.pathname.startsWith("/hak/")) return hakIstek(req, env, url, cevap, izinli);
     if (url.pathname.startsWith("/bildirim/")) return bildirimIstek(req, env, url, cevap, izinli);   // fiyat alarmları, kampanya, bildirim listesi (api/bildirim.js)
     if (url.pathname === "/avatar" || url.pathname.startsWith("/avatar/")) return avatarUcu(req, env, url, cevap, izinli);   // Kendinde gör: avatar (api/avatar.js)
