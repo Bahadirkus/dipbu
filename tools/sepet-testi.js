@@ -39,6 +39,20 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     bak("dur işareti: hiçbir düğmeye basılmadı", basildi === 0);
     p.w.close();
   })());
+  // 1b) Sepet boşaltma: içeriği geç gelen sepette (JeansLab) eski ürünler silinir; sepet hiç okunamazsa "ürün var" denmez, durulur
+  is.push((async () => {
+    const p = sayfa("https://magaza.test/sepet", "<main></main>", w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document; let silinen = 0;
+    setTimeout(() => { const m = d.querySelector("main"); m.innerHTML = '<div><img src="a.jpg"><p>Eski ürün 100 TL</p><button id="s">Sil</button></div>'; d.getElementById("s").addEventListener("click", () => { silinen++; m.innerHTML = "<p>Sepetiniz boş</p>"; }); }, 2600);
+    p.w.DIPBU_DRV({ run: "rb", store: "x", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
+    await bekle(7500);
+    bak("sepet boşaltma: geç gelen eski ürün silindi, ürüne geçildi", silinen === 1 && p.w.__dipbuNext === "https://magaza.test/urun-1", silinen + " " + p.w.__dipbuNext + " " + (p.w.__dipbuLog || []).join("|")); p.w.close();
+  })());
+  is.push((async () => {
+    const p = sayfa("https://magaza.test/sepet", "<main></main>");
+    p.w.DIPBU_DRV({ run: "rc", store: "x", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
+    await bekle(11000);
+    bak("sepet boşaltma: okunamayan sepette ürün eklenmez, sayfa bir kez yeniden açılır", !p.w.__dipbuNext && (p.w.__dipbuLog || []).filter(x => /yeniden aciliyor/.test(String(x.m || x.t || x))).length <= 1 && /yeniden aciliyor/.test(JSON.stringify(p.w.__dipbuLog || [])), JSON.stringify(p.w.__dipbuLog)); p.w.close();
+  })());
   // 2) Kart ekranı: kart kutularına dokunulmaz, "pay" denir
   is.push((async () => {
     const kart = '<form><label>Kart Numarası<input name="card_number" autocomplete="cc-number" required></label>' +

@@ -823,7 +823,7 @@
     if (KTAZE && Date.now() - KTAZE < 6e5) return false;
     KTAZE = Date.now(); KEK = "-" + KTAZE;
     Object.keys(KS).forEach(n => { if (!/^(ek|renk)-/.test(n)) { delete KS[n]; delete KTEKRAR[n]; } });
-    window.KATALOG = {}; window.KATINDEX = window.KATSUZ = window.KATAD = undefined;
+    window.KATALOG = {}; window.KATINDEX = window.KATSUZ = window.KATAD = window.KATGIZLI = undefined;
     SUZ = null; SUZ_T = -1; ADLAR = null; FMEMO.clear(); KCAT = { k: "", n: -1, rows: [] }; KTUM = { imza: "", rows: [], bekleyen: 0 }; KMAG = { k: "", n: -1, rows: [] };
     return true;
   }
@@ -1094,8 +1094,28 @@
     save("ir-katsnap", katSnap);
   }
   // Kopyası duran ürünün GÜNCEL hâli: katalog dosyası yüklenir, ürün hâlâ oradaysa canlı kayıt döner (kopyadaki fiyat gösterilmez)
-  function katCanli(u) { const v = katSnap[u]; if (!v || !v.p || !BRANDS[v.s]) return null; if (!katNeed(v.s, v.p, 0)) return null; katRows(v.s, v.p); return KBYID[pidOf(u)] || null; }
-  const katBekliyor = u => { const v = katSnap[u]; return !!v && !!v.p && katYukleniyor(v.s, v.p); };
+  function katCanli(u) {
+    const v = katSnap[u];
+    if (v && v.p && BRANDS[v.s]) { if (!katNeed(v.s, v.p, 0)) return null; katRows(v.s, v.p); const x = KBYID[pidOf(u)]; if (x) return x; }
+    return gizliBul(u) || null;
+  }
+  const katBekliyor = u => { const v = katSnap[u]; return (!!v && !!v.p && katYukleniyor(v.s, v.p)) || gizliBul(u) === undefined; };
+  /* Aynı ürünün daha ucuzu başka mağazadaysa ürün hiçbir listede görünmez (tools/feed/ayni.js). Favoride, sepette, kombinde ya da
+     paylaşılan bağlantıda duruyorsa kendi mağazasının güncel fiyatı ve stoğuyla çalışmayı sürdürür: kaydı gizli.js'ten okunur.
+     Dosya yalnızca bir ürün listelerde bulunamayınca iner. Döner: ürün, null (yok) ya da undefined (iniyor). */
+  let GZM = { f: null, m: null };
+  function gizliMap() {
+    if (!window.KATINDEX) { katIndex(); return KS.index === "bad" ? null : undefined; }
+    if (!window.KATINDEX.gz) return null;
+    if (!window.KATGIZLI) { katLoad("gizli"); return KS.gizli === "bad" ? null : undefined; }
+    if (GZM.f !== window.KATGIZLI) {
+      const m = {}; Object.entries(window.KATGIZLI).forEach(([k, d]) => { const [s2, p] = k.split("|"); if (BRANDS[s2] && PMAP[p]) katPart(s2, p, d).forEach(x => { m[x.u] = x; }); });
+      GZM = { f: window.KATGIZLI, m };
+    }
+    return GZM.m;
+  }
+  function gizliBul(u) { const m = gizliMap(); return m ? m[u] || null : m; }
+  function gizliId(id) { const m = gizliMap(); return m ? KBYID[id] || null : m; }
   const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); if (x.sz) x.sz = x.sz.slice(); x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0; x.id = pidOf(u); return bedenAyikla(x); };
 
   /* Fiyat takibi kutusu: yalnızca Dipbu'nun kendi ölçümleri yazılır, mağazanın iddiası değil. */
@@ -2144,6 +2164,7 @@
     }
     if (!x && RN[id] && RN[id].kat) katNot(RN[id], true);   // renk seçiminden (ya da geri/ileri ile) gelindi
     if (!x) { const su = Object.keys(katSnap).find(u => pidOf(u) === id); if (su) { x = katCanli(su); if (!x && katBekliyor(su)) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; } }
+    if (!x) { x = gizliId(id); if (x === undefined) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; }
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir. Liste günde 4 kez mağazaların ürün listelerinden yeniden okunur.", "#/dipbu", "İndirimli ürünlere dön") };
     loadDetail(x.s);
@@ -2509,9 +2530,12 @@
         const v = (d.j.variants || []).find(x => /beden|numara|size|boy$|ebat/i.test(x.attribute_key || ""));
         if (it.sz || v) {
           const alt = l => { const m = String(l || "").trim().match(/^(.+?)\s*\(\s*(?:UK|EU|US|TR|EUR)?\s*([^)]+?)\s*\)$/i); return m ? [norm(m[1]), norm(m[2])] : []; };   // "37 (UK 4)" gibi iki adlı beden
+          // Çocuk bedeni iki türlü yazılıyor: "9-10 Yaş" ile "9-10Y" (M&S), "6-9 Ay" ile "6-9A"/"6-9M". Birebir ad yoksa ve tek seçenek uyuyorsa o alınır
+          const yas = l => { const m = norm(l).replace(/\s+/g, "").match(/^(\d{1,2}(?:-\d{1,2})?)(YAŞ|YAS|YIL|Y|AY|A|M)$/); return m ? m[1] + (/^Y/.test(m[2]) ? "Y" : "A") : ""; };
           let o = null;
           if (it.sz) o = v && (v.options.find(o => norm(o.label) === norm(it.sz)) || v.options.find(o => alt(o.label).includes(norm(it.sz))));
           else { const tek = (v.options || []).filter(o => o.product && o.is_selectable !== false && o.in_stock !== false); if (tek.length === 1) o = tek[0]; }   // tek ebatlı ürün: mağazadaki tek seçenek ("Tek Beden")
+          if (it.sz && !o && v && yas(it.sz)) { const y = v.options.filter(o => yas(o.label) === yas(it.sz)); if (y.length === 1) o = y[0]; }
           // Ölçü seçenek değil, bu adresteki ürünün kendi özelliğiyse (Madame Coco "EbatBoyut": "50 x 70 cm") ürün zaten doğru ölçüdür
           const sade = x => norm(x).replace(/\s+/g, "").replace(/CM$/, ""), at = d.j.product.attributes || {};
           if (!v && it.sz && Object.keys(at).some(k => /ebat|boyut|beden|size/i.test(k) && sade(at[k]) === sade(it.sz))) o = { product: { pk: pk, in_stock: ok }, is_selectable: true };
@@ -5055,6 +5079,7 @@
     const kat = sl.pc.kategori;
     for (const x of src) { if (x.s !== sl.s || !(x.p === kat || (kat === "pantolon" && x.p === "spor"))) continue;
       const t = katCoz(x); if (t === null) { sl.uIn = 1; return l; } if (t && t.u === sl.u) { sl.uX = x; return [x].concat(l.filter(y => y !== x)); } }
+    { const g = gizliBul(sl.u); if (g === undefined) { sl.uIn = 1; return l; } if (g) { sl.uX = g; return [g].concat(l); } }   // daha ucuzu başka mağazada: listelerde yok ama kombindeki ürün değişmez
     sl.uAra = 1; return l;
   }
   /* Aksesuar (çanta, takı, kemer, şapka, atkı, saat) giysilerden sonra seçilir: bütçe yoksa fiyatı kombindeki en pahalı giysiyi
@@ -6283,6 +6308,7 @@
     const l = parca.map(([id, s2, p]) => {
       let x = FBYID[id] || KBYID[id] || null;
       if (!x && BRANDS[s2] && PMAP[p]) { if (!window.KATINDEX) { katIndex(); bekle = KS.index !== "bad"; } else if (katNeed(s2, p, 0)) x = KBYID[id] || null; else if (katYukleniyor(s2, p)) bekle = true; }
+      if (!x && !bekle) { x = gizliId(id); if (x === undefined) bekle = true; }
       return x;
     }).filter(Boolean);
     return { l, bekle, yok: parca.length - l.length };
