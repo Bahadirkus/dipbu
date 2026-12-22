@@ -23,6 +23,7 @@
   { "store": "fitmoda",         "slug": "fitmoda",          "offer": 61275, "sayfaYok": "Cloudflare robots.txt dahil her isteğe doğrulama sayfası (403) veriyor (20 Aralık 2026); feed'de beden yok",
     "markalar": ["Nike", "Under Armour", "Puma", "Adidas", "Reebok", "Slazenger"], "markaAd": { "Adidas": "adidas" },
     "tipIzin": "^(Erkek|Kadın) Spor Giyim|^Spor Aksesuar > (Spor Çanta|Çorap|Şapka)" },
+  { "store": "slazenger",       "slug": "slazenger",        "offer": 61650, "adBeden": true },
   { "store": "tac",             "slug": "tac",              "offer": 56601, "bolum": "ev",
     "markaAd": { "TAÇ": "Taç", "LINENS": "Linens", "VALERON": "Valeron", "LISANSLI": "", "OUTLET": "" }, "markaOnek": ["Taç", "Linens"] },
   { "store": "linens",          "slug": "linens",           "offer": 5951, "bolum": "ev",

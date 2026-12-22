@@ -34,7 +34,7 @@ const TABAN_SURUM = "2";              // mankenin istemi değişince artırılı
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_ROL = /^(ust|dis|ceket)$/;
 // Dipbu katalogundaki ürün fotoğraflarının sunucuları (data/katalog/*.js ve data/products.js görsel adresleri)
-const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|konyalisaat\.com\.tr|saatvesaat\.com\.tr|crwizard\.com)$/;
+const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|slazenger\.com\.tr|konyalisaat\.com\.tr|saatvesaat\.com\.tr|crwizard\.com)$/;
 const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knit sweater", sweat: "sweatshirt", gomlek: "shirt", tisort: "t-shirt", bluz: "blouse",
   elbise: "dress", tesettur: "modest long dress", pantolon: "trousers", spor: "sportswear set", ayakkabi: "shoes", bot: "boots", canta: "bag" };
 // Parçanın kombindeki yeri (istemci de gönderir; eski uygulama göndermezse kategoriden çıkarılır)

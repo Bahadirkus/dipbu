@@ -49,6 +49,15 @@ const bedenAdi = (cfg, v) => {
   return v;
 };
 
+/* Ürün adına yazılmış beden (stores.json "adBeden"): bazı feed'lerde her beden satırının adında kendi rengi ve bedeni var
+   ("… Sandalet - Lacivert - 19"). Kartta tek ad gösterildiği için ilk satırın bedeni ürünün bedeni sanılırdı: sondaki
+   " - renk - beden" çıkarılır, yalnızca satırın kendi renk ve beden alanıyla birebir aynıysa. */
+function adOku(cfg, b) {
+  let n = one(b, "title"); if (!cfg.adBeden) return n;
+  for (const v of [one(b, "size"), one(b, "color")]) if (v && kucukTR(n).endsWith(" - " + kucukTR(v))) n = n.slice(0, n.length - v.length - 3).trim();
+  return n;
+}
+
 const DUSENLER = [];   // bu okumada fiyatı düşen ürünler (tools/feed/bildir.js okur)
 let H = { v: 1, seen: {}, p: {} };   // fiyat geçmişi (hYukle ile doldurulur)
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
@@ -185,7 +194,7 @@ async function readStore(cfg) {
     const old = +Object.entries(cntO).sort((a, z) => z[1] - a[1])[0][0];
     prices[bu] = now;   // fiyat geçmişi: indirimli olsun olmasın stoktaki her ürünün bugünkü fiyatı
     const ptHam = one(b, "product_type"), brand = markaCoz(cfg, one(b, "brand"), one(b, "title")), pt = ptHam.split(/\s*>\s*/).filter(Boolean), EV = cfg.bolum === "ev";
-    let n = one(b, "title"); if (brand && n.toLocaleLowerCase("tr").startsWith(brand.toLocaleLowerCase("tr") + " ")) n = n.slice(brand.length + 1);
+    let n = adOku(cfg, b); if (brand && n.toLocaleLowerCase("tr").startsWith(brand.toLocaleLowerCase("tr") + " ")) n = n.slice(brand.length + 1);
     n = n.replace(/\s+[A-Z0-9-]*\d[A-Z0-9-]{5,}$/, "");   // sondaki stok kodu ("... Şort 010908900")
     /* Kategori ÖNCE ürünün kendi adından çıkar; ad hiçbir şey söylemiyorsa mağazanın kendi kategori yoluna bakılır.
        (Önce yola bakılırsa mağazanın geniş kovaları adı eziyordu: M&S'in "Cars Pamuklu Şapka"sı mağazada
@@ -266,7 +275,7 @@ async function readStore(cfg) {
      Bu yüzden önce bugünün fiyatları geçmişe yazılır, sonra her ürün kendi geçmişine göre ölçülür. */
   /* Fiyatı düşenler (favori bildirimi için): bir önceki ölçüme göre en az %3 ucuzlayan ürünler.
      Geçmişe yazılmadan önce karşılaştırılır; aynı düşüş bir kez yakalanır (sonraki okumada fiyat artık aynıdır). */
-  const adlar = new Map(); for (const e of birimler) adlar.set(e.u, ((one(e.b, "brand") + " ") + one(e.b, "title")).replace(/\s+/g, " ").trim().slice(0, 90));
+  const adlar = new Map(); for (const e of birimler) adlar.set(e.u, ((one(e.b, "brand") + " ") + adOku(cfg, e.b)).replace(/\s+/g, " ").trim().slice(0, 90));
   const PH = H.p[cfg.store] || {}, dusenAday = [];
   for (const [u, price] of Object.entries(prices)) {
     const a = PH[u], son = a && a[a.length - 1];
