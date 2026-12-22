@@ -5,10 +5,7 @@ name: Siteyi yayınla
 on:
   push:
     branches: [main]
-  workflow_run:
-    workflows: ["Ürün yenileme (ReklamStore feed)"]
-    types: [completed]
-  workflow_dispatch:
+  workflow_dispatch:   # ürün yenileme (feed.yml) yeni veri yazınca buradan başlatır; yeni veri yoksa boşuna yayın yapılmaz
 permissions:
   contents: read
   pages: write

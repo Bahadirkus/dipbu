@@ -2,29 +2,62 @@ name: Ürün yenileme (ReklamStore feed)
 # Ürünler, fiyatlar, stok ve görseller yalnızca ReklamStore'un yayıncılara verdiği ürün feed'lerinden okunur.
 # ÖLÇÜM (15 Aralık 2026): ReklamStore feed dosyaları günde ~2 kez üretiliyor (TR 00:15 ve 12:10 civarı); arada dosya
 # hiç değişmiyor, 87 dakikada 84.289 üründe 0 fiyat değişimi görüldü. Bu yüzden daha sık okumanın faydası yok.
-# Üretim gecikirse döngüyü kaçırmamak için her üretimden sonra iki okuma yapılır (00:40 + 02:40, 12:40 + 14:40):
-# feed başına günde 4 istek, sınır 15. ETag'ler bir öncekiyle aynıysa ağır yayın adımları atlanır.
+# BAŞLATAN (22 Aralık 2026): Cloudflare Worker, dosyalar hazır olunca (TR 00:24 ve 12:24; api/guncelleme.js). GitHub'ın kendi zamanlaması
+# saatlerce gecikebildiği için yalnızca yedektir: o dönem zaten okunduysa "hazir" işi feed'e hiç istek atmadan durur.
+# İstek sınırı (feed başına günde 15) ve bekleme kuralı: tools/feed/hazir.js. ETag'ler aynıysa ağır yayın adımları atlanır.
 # FEED_BASE kişiye özel feed adresidir: Settings → Secrets and variables → Actions → "FEED_BASE".
 on:
   schedule:
     - cron: "40 9,11,21,23 * * *"   # İstanbul 00:40 · 02:40 · 12:40 · 14:40
   workflow_dispatch:
+    inputs:
+      kaynak:
+        description: "elle: hemen oku · sunucu: feed'ler yenilenince oku (Worker kullanır)"
+        required: false
+        default: "elle"
+      deneme:
+        description: "Worker'ın bu dönemdeki kaçıncı denemesi"
+        required: false
+        default: "1"
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: products
   cancel-in-progress: false
 jobs:
+  hazir:
+    name: Feed'ler hazır mı
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      oku: ${{ steps.karar.outputs.oku }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - id: karar
+        env:
+          FEED_BASE: ${{ secrets.FEED_BASE }}
+          GH_TOKEN: ${{ github.token }}
+          KAYNAK: ${{ github.event_name == 'schedule' && 'schedule' || inputs.kaynak }}
+          DENEME: ${{ inputs.deneme }}
+        run: |
+          SAYI=$(gh api -X GET "repos/${{ github.repository }}/actions/workflows/feed.yml/runs" -f per_page=1 -f created=">=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)" -q .total_count) || SAYI=0
+          export SAYI; echo "son 24 saatte $SAYI çalışma"
+          node tools/feed/hazir.js
   refresh:
+    needs: hazir
+    if: ${{ needs.hazir.outputs.oku == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       # Gerçek feed okunmadan önce hat sahte bir feed'le denenir: kod bozuksa okuma hakkı harcanmaz, eski veri yerinde kalır.
       - name: Hat testi (sahte feed, okuma hakkı harcamaz)
-        run: node tools/feed/uctan-uca-test.js && node tools/feed/secim-test.js && node tools/feed/toplu-test.js && node tools/feed/beden-test.js && node tools/feed/ayni-test.js && node tools/feed/sinif-test.js
+        run: node tools/feed/uctan-uca-test.js && node tools/feed/secim-test.js && node tools/feed/toplu-test.js && node tools/feed/beden-test.js && node tools/feed/pencere-test.mjs && node tools/feed/ayni-test.js && node tools/feed/sinif-test.js && node tools/feed/ayir-test.js
       - name: Fiyat geçmişini al ("fiyat-gecmisi" dalı)
         run: git fetch -q --depth 1 origin fiyat-gecmisi && git show FETCH_HEAD:history.json > /tmp/history.json || echo "Fiyat geçmişi yok, yeni başlıyor"
       # Beden kuralı (20 Aralık 2026, tools/feed/beden.js): feed'inde beden olmayan ürünlerin sayfadan okunan bedenleri
@@ -40,7 +73,7 @@ jobs:
           BEDEN_FILE: /tmp/beden.json
           HISTORY_FILE: /tmp/history.json
           DUSEN_FILE: /tmp/dusenler.json
-          ZORLA: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+          ZORLA: ${{ github.event_name == 'workflow_dispatch' && inputs.kaynak != 'sunucu' && '1' || '' }}
         run: node tools/feed/run.js
       # Mağaza geneli sepet indirimi (Koton "2.500'e 500 TL"): birkaç ürün sayfasından okunur; okunamazsa sepet bunu yazmaz, akış sürer.
       - name: Sepet indirimlerini oku
@@ -91,11 +124,12 @@ jobs:
         run: |
           git config user.name "dipbu-bot"
           git config user.email "dipbu-bot@users.noreply.github.com"
-          mkdir -p /tmp/yeni && cp data/products.js tools/feed/last-run.json /tmp/yeni/ && cp -r data/detay /tmp/yeni/detay
+          mkdir -p /tmp/yeni && cp data/products.js data/yenileme.json tools/feed/last-run.json /tmp/yeni/ && cp -r data/detay /tmp/yeni/detay
           for deneme in 1 2 3 4; do
             git fetch -q origin main
             git reset -q --hard origin/main
             cp /tmp/yeni/products.js data/products.js
+            cp /tmp/yeni/yenileme.json data/yenileme.json
             cp /tmp/yeni/last-run.json tools/feed/last-run.json
             mkdir -p data/detay && cp /tmp/yeni/detay/*.js data/detay/
             node tools/validate.js
@@ -106,3 +140,9 @@ jobs:
             echo "Depo bu sırada değişti, yeniden deneniyor ($deneme)"; sleep 5
           done
           echo "Yayınlanamadı"; exit 1
+      # Bu işin kendi gönderimi yayını tetiklemez (GitHub kuralı); yeni veri varsa yayın buradan başlatılır
+      - name: Yayını başlat
+        if: ${{ steps.feed.outputs.degisti != '0' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run yayin.yml -R "${{ github.repository }}" --ref main
