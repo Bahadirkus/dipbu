@@ -1461,13 +1461,13 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     // Seçili ürün panonun aday listesinde değilken dosyası daha iniyorsa yerine başka ürün konmaz (eskiden konuyor, ürün kayboluyordu); dosya inince o ürün gelir
     {
       const kb2 = a.w.DIPBU_TEST.ai.durum().kb, i = kb2 ? kb2.slotlar.findIndex(sl => sl.uOk && !sl.uX && sl.s) : -1;
-      let F = "", U = "", S = "";
+      let F = "", U = "", S = ""; const listede = new Set((a.w.DEALS || []).map(x => x.u));   // indirim listesindeki ürün dosya beklemeden kendi kaydıyla gelir: denemeye uymaz
       if (i >= 0) for (const f of fs.readdirSync(KAT).sort()) {
         if (!f.endsWith(".js") || a.istenen.includes(f)) continue;
         const icerik = fs.readFileSync(path.join(KAT, f), "utf8"), m = icerik.match(/\["([^"|]+)\|([^"|\]]+)[^"\]]*"\]\s*=/);
         if (!m || m[2] !== kb2.slotlar[i].pc.kategori || m[1] === kb2.slotlar[i].s) continue;
         const kw = {}; try { new Function("window", icerik)(kw); } catch (e) { continue; }
-        const o = Object.values(kw.KATALOG || {})[0], r = o && (o.r || []).find(x => /k/.test(x[5] || "") && x[2] > x[1] && x[4]);
+        const o = Object.values(kw.KATALOG || {})[0], r = o && (o.r || []).find(x => /k/.test(x[5] || "") && x[2] > x[1] && x[4] && !listede.has(o.ub + x[3]));
         if (r) { F = f; U = o.ub + r[3]; S = m[1]; break; }
       }
       if (!F) bak("günün kombini: seçili ürünün dosyası inerken yerine başka ürün konmuyor", false, i < 0 ? "uygun parça yok" : "uygun dosya yok");
