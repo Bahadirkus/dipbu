@@ -194,7 +194,6 @@ export class Uye extends DurableObject {
     if (ok || i.n + 1 >= IPTAL_ARA.length) return this.ctx.storage.delete("iptal");
     await this.ctx.storage.put("iptal", { a: i.a, n: i.n + 1 }); await this.ctx.storage.setAlarm(Date.now() + IPTAL_ARA[i.n + 1]);
   }
-  async alarm() { if (await this.ctx.storage.get("donus")) await this.ctx.storage.deleteAll(); }   // yalnızca alınmamış giriş kayıtları
   /* Geri yükleme (api/geri.js). 1) geriHazirla: dönülecek yer ayarlanır, şimdiki hâlin yer imi döner; 2) geriBasla: nesne kapanır, açılırken
      eski hâl gelir; 3) geriBitir: gelen hâl aynı üyenin mi bakılır, sürümler ileri alınır. Profil ve Apple bağlantısı bugünkü hâliyle kalır. */
   _yer(t) { return this.ctx.storage.getBookmarkForTime(t); }

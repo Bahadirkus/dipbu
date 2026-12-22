@@ -14,14 +14,9 @@ const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında de
 const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek, uyeDonus } from "./uye.js";
-import { Manken, mankenUcu, gkMankenUret } from "./manken.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, frenSiniri } from "./hak.js";
-import { metinUsd } from "./maliyet.js";
-import { guncellemeTik, guncellemeOku } from "./guncelleme.js";
-import { yayinBak } from "./yayin-bak.js";
 import { geriTik } from "./geri.js";
 import { Manken, mankenUcu, gkMankenUret, MODEL_MANKEN } from "./manken.js";
-import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, frenSiniri } from "./hak.js";
 import { metinUsd } from "./maliyet.js";
 import { guncellemeTik, guncellemeOku } from "./guncelleme.js";
 import { yayinBak } from "./yayin-bak.js";
