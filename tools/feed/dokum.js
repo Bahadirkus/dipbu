@@ -14,7 +14,7 @@ if (process.argv[2] === "--katalog") {
   const fs = require("fs"), path = require("path"), D = path.join(__dirname, "..", "..", "data", "katalog"), w = {}, out = [];
   for (const f of fs.readdirSync(D)) if (f.endsWith(".js") && !/^(ek-|suzgec|adlar|renk-)/.test(f)) new Function("window", fs.readFileSync(path.join(D, f), "utf8"))(w);
   for (const [k, o] of Object.entries(w.KATALOG || {})) for (const a of o.r) out.push(k.split("|").concat(a[0], a[1], a[2], (o.ub + a[3]).replace(/^https?:\/\/[^/]+/, ""), String(a[4]).replace(/^.*\//, ""), a[5], (a[6] || []).join("|"), a[9] || "", a[10] || "").map(x => String(x).replace(/\t/g, " ")).join("\t"));
-  yaz(out); process.exit(0);
+  yaz(out); return;   // process.exit yok: uzun çıktı boruda yarım kalırdı
 }
 const BASE = String(process.env.FEED_BASE || "").trim().replace(/\/?$/, "/");
 if (!/^https:\/\/feed\.reklamaction\.com\/\d+\/[0-9a-f]+\/$/.test(BASE)) { console.error("FEED_BASE yok ya da biçimi yanlış."); process.exit(1); }
