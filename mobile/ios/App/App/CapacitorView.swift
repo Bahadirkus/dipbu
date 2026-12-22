@@ -78,6 +78,7 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
             let vc = StoreCartViewController(startURL: startURL, checkoutURL: checkoutURL, host: host, storeTitle: title, cartScript: cart, fillScript: fill, prepScript: prep, checkoutScript: checkoutScript)
             vc.entryURL = entryURL
             vc.coverMax = coverMax
+            vc.resumeScript = call.getString("resume") ?? ""
             vc.onEvent = { [weak self] name, data in self?.notifyListeners(name, data: data) }
             vc.modalPresentationStyle = .fullScreen
             self.shown = vc
@@ -99,7 +100,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private let host: String
     private let storeTitle: String
     private let cartScript: String
-    private let fillScript: String
+    private var fillScript: String
     private let prepScript: String
     private let checkoutScript: String
     private var stopCode = ""
@@ -116,6 +117,10 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private var loadGen = 0
     private var lastCode = ""
     var entryURL: URL?
+    // "Devam et": kullanıcı kendi adımını (giriş, onay kodu, beden seçimi) bitirince sürücü kaldığı yerden sürer. Boşsa düğme çıkmaz
+    var resumeScript = ""
+    private var devamNo = 0
+    private let devam = UIButton(type: .system)
     var coverMax: TimeInterval = 45
     var onEvent: ((String, [String: Any]) -> Void)?
 
@@ -175,7 +180,17 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         status.font = .systemFont(ofSize: 13)
         status.textColor = .secondaryLabel
         status.numberOfLines = 3
-        let statusBox = UIStackView(arrangedSubviews: [status])
+        devam.setTitle("Devam et", for: .normal)
+        devam.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        devam.setContentHuggingPriority(.required, for: .horizontal)
+        devam.setContentCompressionResistancePriority(.required, for: .horizontal)
+        devam.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        devam.addTarget(self, action: #selector(devamTapped), for: .touchUpInside)
+        devam.isHidden = true
+        let statusBox = UIStackView(arrangedSubviews: [status, devam])
+        statusBox.axis = .horizontal
+        statusBox.alignment = .center
+        statusBox.spacing = 12
         statusBox.isLayoutMarginsRelativeArrangement = true
         statusBox.layoutMargins = UIEdgeInsets(top: 0, left: 16, bottom: 8, right: 16)
 
@@ -260,7 +275,35 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         web.evaluateJavaScript("try { window.__dipbuStop = 1; sessionStorage.setItem('dipbuStop', '1'); } catch (e) {}", completionHandler: nil)
     }
 
+    // Kullanıcının kendi adımından sonra sürücü yeniden başlatılır; doğrulamayı kullanıcı yapmıştır, uygulama atlamaz
+    @objc private func devamTapped() {
+        guard !closed, phase == 3, !resumeScript.isEmpty, onStore(web.url) else { return }
+        devamNo += 1
+        fillScript = resumeScript.replacingOccurrences(of: "DEVAM_NO", with: "d\(devamNo)")
+        devam.isHidden = true
+        view.endEditing(true)
+        lastCode = ""
+        stepsDone = false
+        phase = 2
+        kayit("devam \(devamNo)")
+        web.evaluateJavaScript("try { delete window.__dipbuStop; sessionStorage.removeItem('dipbuStop'); } catch (e) {}") { [weak self] _, _ in
+            guard let self = self, !self.closed, self.phase == 2 else { return }
+            self.runFill()
+            self.say("Kaldığı yerden sürdürülüyor…", busy: true)
+            // Yeni sayfa açılmadan 60 saniye geçerse kullanıcıya bırakılır
+            let gen = self.loadGen, no = self.devamNo
+            DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
+                guard let self = self, !self.closed, gen == self.loadGen, no == self.devamNo, self.phase == 2 else { return }
+                self.stopBot()
+                self.say("Otomatik ilerleme burada durdu. Kaldığın yerden sen devam edebilirsin.")
+                self.uncover()
+            }
+        }
+    }
+
     private func uncover(after delay: TimeInterval = 0) {
+        // Ödeme ekranına ulaşıldıysa ya da ürün hiç eklenemediyse sürdürülecek bir şey yoktur
+        devam.isHidden = resumeScript.isEmpty || phase != 3 || lastCode == "pay" || lastCode.isEmpty
         if cover.isHidden { return }
         kayit("BITTI \(lastCode)")
         UIView.animate(withDuration: 0.25, delay: delay, options: [], animations: { self.cover.alpha = 0 }, completion: { _ in self.cover.isHidden = true })
@@ -372,11 +415,12 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         let before = lastCode
         lastCode = code
         // "manual" eski sürümlerle uyum için her devirde ayrıca gönderilir; daha açıklayıcı bir ileti yazıldıysa onu ezme
-        if code == "manual" && ["login", "self", "stuck", "cart"].contains(before) { lastCode = before; stopBot(); uncover(); return }
+        if code == "manual" && ["login", "self", "stuck", "cart", "sec"].contains(before) { lastCode = before; stopBot(); uncover(); return }
         switch code {
         case "add": say("Ürünler mağazanın sepetine ekleniyor…", busy: true)
         case "tocart": say("Mağazanın sepeti denetleniyor…", busy: true)
         case "login": say("Bu mağaza ödeme için üyelik istiyor. Ürünlerin sepette; giriş yapıp devam edebilirsin."); stopBot(); uncover()
+        case "sec": say("Bedenini sen seç, sonra “Devam et”e bas."); stopBot(); uncover()
         case "self": say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende."); stopBot(); uncover()
         case "cart": say("Ürünler mağazanın sepetinde. Adresini ve ödemeni burada sen tamamlarsın."); stopBot(); uncover()
         case "stuck": say("Buradan sonrası otomatik ilerletilemedi. Kaldığın yerden sen sürdürebilirsin."); stopBot(); uncover()

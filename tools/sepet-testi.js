@@ -166,6 +166,37 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const p = odeme(arka + '<div class="modal"><button class="close-button">-</button><form><label>Ad<input name="firstName"></label><label>Adres<input name="address1"></label><button type="button" id="k">Kaydet ve devam et</button></form></div>'), c = say(p, ".close-button"); p.basla(); await bekle(14000);
     bak("zaten kayıtlı adres: pencere " + (kapanir ? "kapatıldı" : "kapatılmadı"), kapanir ? c.n > 0 : c.n === 0, c.n + " " + kayit(p)); await son(p);
   })());
+  // 18) "Devam et": kod ekranında durur; kullanıcı kodu girip düğmeye basınca aynı sürücü kaldığı yerden kart adımına varır, ödemeye basmaz
+  is.push((async () => {
+    const run = "dv" + Math.random(), p = odeme('<div id="k">Telefonunuza gelen kodu girin <input name="code"></div>', { run }); p.basla(); await bekle(2500);
+    const durdu = p.msj.includes("manual"); p.w.sessionStorage.setItem("dipbuStop", "1"); p.w.__dipbuStop = 1;
+    p.w.document.body.innerHTML = "<p>" + ADR.adres + '</p><form><label>Kart Numarası<input name="card_number"></label></form><button id="o">Siparişi tamamla</button>'; const o = say(p, "#o");
+    p.basla(); await bekle(1500); const bekledi = !p.msj.includes("pay");
+    p.w.sessionStorage.removeItem("dipbuStop"); delete p.w.__dipbuStop;
+    p.w.DIPBU_DRV({ run, devam: "d1", dvm: 1, store: "x", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(4000);
+    bak("devam et: kodda durdu, düğmeye basılmadan sürmedi, sonra kart adımına vardı", durdu && bekledi && p.msj.includes("pay") && o.n === 0 && p.w.document.querySelector("[name=card_number]").value === "", [durdu, bekledi, p.msj.join(",")].join(" ") + " " + kayit(p)); await son(p);
+  })());
+  // 19) Girişten sonra "Devam et": sepet yeniden denetlenir; üyenin eski ürünü sepetteyse (adet 2) ödemeye geçilmez
+  for (const [ek, gecer] of [["", 1], ['<input name="qty2" class="quantity" value="1">', 0]]) is.push((async () => {
+    const run = "gr" + Math.random(), p = sayfa("https://magaza.test/sepet", '<main><div class="satir"><a href="/kot-pantolon-1">Kot pantolon</a> <span>Beden: 38</span><input name="qty" class="quantity" value="1"></div>' + ek + '<a href="/a">a</a><a href="/b">b</a><a href="/c">c</a><a href="/d">d</a><a href="/e">e</a><button id="og">Ödemeye geç</button></main>', w => { yazi(w); w.sessionStorage.setItem("dipbuDevam", "cart"); w.sessionStorage.setItem("dipbuUye", "1"); w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "done", it: [{ st: "var", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); });
+    const og = say(p, "#og"); p.w.DIPBU_DRV({ run, devam: "d1", dvm: 1, store: "x", cart: "/sepet", items: [{ u: "https://magaza.test/kot-pantolon-1", sz: "38", n: "Kot pantolon" }], addr: ADR }); await bekle(6000);
+    bak("girişten sonra devam: " + (gecer ? "ödemeye geçildi" : "fazla ürün var, geçilmedi"), gecer ? og.n > 0 : og.n === 0 && p.msj.includes("stuck"), og.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // 20) Sepette beden yazmayan mağazada (Hatemoğlu) kullanıcı bedeni görüp "Devam et" derse geçilir
+  is.push((async () => {
+    const p = sepette("1 adet", "38"); await bekle(6000); const once = p.og.n, s = JSON.parse(p.w.sessionStorage.getItem("dipbuDrv"));
+    p.w.DIPBU_DRV({ run: s.run, devam: "d1", dvm: 1, store: "x", cart: "/sepet", items: [{ u: "https://magaza.test/kot-pantolon-1", sz: "38", n: "Kot pantolon" }], addr: ADR }); await bekle(6000);
+    bak("beden yazmayan sepet: kullanıcı onayından sonra ödemeye geçildi", once === 0 && p.og.n > 0, once + "/" + p.og.n + " " + kayit(p)); await son(p);
+  })());
+  // 21) Dipbu'da bedeni bilinmeyen ürün (Ayakkabı Dünyası): sepete eklenmez, bedeni kullanıcı seçer; "Devam et"ten sonra eklenir
+  is.push((async () => {
+    const run = "sc" + Math.random(), p = sayfa("https://magaza.test/bot-12345", '<h1>Bot</h1><select id="product_attribute_1"><option value="">Seçiniz</option><option value="1">38</option><option value="2">39</option></select><button id="e">Sepete ekle</button>', yazi), e = say(p, "#e");
+    const cfg = { run, dvm: 1, store: "x", cart: "/sepet", items: [{ u: "https://magaza.test/bot-12345", sz: "", n: "Bot" }], addr: ADR };
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 0 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV(cfg); await bekle(4000); const once = e.n, sordu = p.msj.includes("sec");
+    p.w.document.querySelector("select").value = "2"; p.w.DIPBU_DRV(Object.assign({}, cfg, { devam: "d1" })); await bekle(4000);
+    bak("bedeni bilinmeyen ürün: önce soruldu, seçimden sonra eklendi, seçim değişmedi", sordu && once === 0 && e.n === 1 && p.w.document.querySelector("select").value === "2", sordu + " " + once + "/" + e.n + " " + kayit(p)); await son(p);
+  })());
   await Promise.all(is);
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");
   process.exit(kalan ? 1 : 0);

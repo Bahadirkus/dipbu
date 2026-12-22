@@ -2362,11 +2362,13 @@
             const city = pick(await list("/address/city/?country=" + country + "&limit=9999"), a.il); if (!city) return out(false, "city");
             const town = pick(await list("/address/township/?city=" + city.pk + "&limit=9999"), a.ilce); if (!town) return out(false, "town");
             const dist = pick(await list("/address/district/?township=" + town.pk + "&limit=9999"), a.mahalle); if (!dist) return out(false, "dist");
-            let r = null;
+            let r = null, baslik = "Adresim";
             for (let i = 0; i < tels.length; i++) {
-              r = await post("/address/", { country: country, is_corporate: false, type: "customer", title: "Adresim", first_name: a.ad, last_name: a.soyad, phone_number: tels[i], city: city.pk, township: town.pk, district: dist.pk, line: a.adres, postcode: a.pk || "", company_name: "", tax_no: "", tax_office: "", e_bill_taxpayer: false }, true);
+              r = await post("/address/", { country: country, is_corporate: false, type: "customer", title: baslik, first_name: a.ad, last_name: a.soyad, phone_number: tels[i], city: city.pk, township: town.pk, district: dist.pk, line: a.adres, postcode: a.pk || "", company_name: "", tax_no: "", tax_office: "", e_bill_taxpayer: false }, true);
               log.push("addr" + i + ":" + r.s + ":" + (r.j && r.j.pk ? "pk" : JSON.stringify(r.j || "").slice(0, 160)));
               if (r.s >= 200 && r.s < 300 && r.j && r.j.pk) break;
+              // GAP: aynı adres önceki siparişten kayıtlıysa reddedip listede de göstermiyor; adres başlığı değiştirilip bir kez daha denenir
+              if (baslik === "Adresim" && (r.s === 406 || /zaten mevcut|hash_data/.test(JSON.stringify(r.j || "")))) { baslik = "Adresim " + String(Date.now()).slice(-5); i--; }
             }
             if (!(r.j && r.j.pk)) return out(false, "addr");
             adr = r.j;
@@ -2511,7 +2513,7 @@
   }
   function cartAutoGo(s, rows, src, sadece) {
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
-    const cfg = { run: "r" + Date.now(), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
+    const cfg = { run: "r" + Date.now(), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && addrOk(addr) ? 1 : 0, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
       addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", tc: addr.tc && tcGecerli(addr.tc) ? addr.tc : "" } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")();0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
@@ -2535,6 +2537,11 @@
       if (sadece) { o.checkout = base + (SEPET_YOL[s] || "/baskets/basket/"); o.checkoutScript = "if (sessionStorage.getItem('dipbuUseDrv')) return JSON.stringify({ done: false, stop: 'drv' }); return JSON.stringify({ done: false, stop: 'cart' });";
         o.fill = "if (sessionStorage.getItem('dipbuUseDrv')) {" + drv + "} else { try { window.webkit.messageHandlers.dipbu.postMessage('cart'); } catch (e) {} }0"; }    } else {
       o = { url: base + "/", checkout: rows[0].x.u, cover: 150, cart: bos, checkoutScript: "", fill: drv };
+    }
+    // "Devam et" düğmesi (yeni uygulama): kullanıcı girişini, kodunu ya da beden seçimini bitirince sürücü kaldığı yerden sürer
+    if (!sadece && cfg.addr) {
+      const dv = c => "{" + src + ";window.DIPBU_DRV(" + JSON.stringify(Object.assign({}, c, { devam: "DEVAM_NO" })) + ");}";
+      o.resume = aki ? "if (sessionStorage.getItem('dipbuUseDrv')) " + dv(cfg) + " else " + dv(Object.assign({}, cfg, { run: cfg.run + "p", basla: "pay" })) + "0" : dv(cfg) + "0";
     }
     o.title = BRANDS[s].name; o.prep = prep; if (entry) o.entry = entry;
     NP.StoreCart.open(o).catch(() => toast("Mağaza sayfası açılamadı"));
