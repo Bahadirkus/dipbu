@@ -362,6 +362,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const el = kur("Siyah Omuz Çantası", "Gold Abiye Çanta"), bel = kur("Gri Bel Çantası"), sirt = kur("Phase Backpack Sırt Çantası"), yok = kur();
     bak("mankende gör: iki çanta gönderilse de modele tek çanta gider", el.P.flat().filter(x => x.rol === "canta").length === 1, el.t.slice(0, 80));
     bak("mankende gör: çanta elde, öteki el belde; bel ve sırt çantası kendi yerinde; çantasız kombinde çanta yazmaz", /holds the bag in the right hand and rests the other hand on the hip/.test(el.t) && /waist bag around the waist/.test(bel.t) && /backpack on the back/.test(sirt.t) && !/on the hip/.test(yok.t + sirt.t));
+    // Ceketin altındaki üst (22 Aralık 2026): kendi panosunda tek başına ve istemde adıyla; ceket fotoğrafındaki kişinin kıyafeti çizilmez
+    const kat = (...l) => { const P = M.panolar(M.mankenIstek({ cins: "erkek", urunler: l }, [], 0).urunler); return { P, t: M.istem("erkek", P) }; };
+    const g = u("gomlek", "ust", "Mavi Gömlek", 1), p = u("pantolon", "alt", "Siyah Pantolon", 2), b = u("ayakkabi", "ayak", "Bot", 3), c = u("mont", "dis", "Yeşil Yelek", 4), kt = kat(c, g, p, b), tk = kat(g, p, b), el2 = kat(u("elbise", "tek", "Elbise", 5), c, b);
+    bak("mankende gör: ceket altındaki üst kendi panosunda, istemde adıyla; en çok 3 pano, parça kaybolmaz", kt.P.length === 3 && kt.P[0].length === 1 && kt.P[0][0].rol === "ust" && kt.P.flat().length === 4 && /Under it the person wears the shirt from image 1,/.test(kt.t) && /under the vest in image 2 on the left/.test(kt.t) && !/Under it/.test(tk.t) && tk.P.length === 3 && /Under it the person wears the dress from image 1 on the left/.test(el2.t), kt.t.slice(0, 60));
   } });
   /* Kombin çeşitliliği ve uyumu (21 Aralık 2026): aynı istek hep aynı kombini veriyordu (1.140 kombinin %93'ü tekrar). Her istek
      6 kez kurulur: kombinler farklı, hepsi giyilebilir (üst + alt ya da elbise ya da takım, ayakkabı), adıyla yanlış ürün yok. */
