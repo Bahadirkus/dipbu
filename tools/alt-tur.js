@@ -122,8 +122,8 @@ const ALT = {
     ["kapusonlu", "Kapüşonlu", /\b(kapusonlu|kapsonlu)\b/]] },
   icgiyim: { l: [
     ["bikini", "Bikini", /\bbikini\b(?! kulot)/],
-    ["mayo", "Mayo", /\b(mayo|mayosu)\b/],
-    ["deniz", "Deniz şortu", /\b(deniz sortu|yuzme sortu|swim short)\b/],
+    ["mayo", "Mayo", /\b(mayo|mayosu)\b(?! sort)/],
+    ["deniz", "Deniz şortu", /\b(deniz sortu|yuzme sortu|swim short|mayo ?sort(u|lari)?)\b/],
     ["sutyen", "Sütyen & bralet", /\b(sutyen|sutyeni|bralet|bustiyer)\b/],
     ["boxer", "Boxer", /\b(boxer|trunk)\b/],
     ["kulot", "Külot", /\b(kulot|kulotu|brief|hipster|string|tanga|slip)\b/],
@@ -133,7 +133,7 @@ const ALT = {
     ["terlik", "Ev terliği & panduf", /\b(terlik|terligi|panduf|pandufu)\b/],
     ["sabahlik", "Sabahlık", /\b(sabahlik|sabahligi|bornoz)\b/],
     ["gecelik", "Gecelik", /\b(gecelik|geceligi)\b/],
-    ["alt", "Pijama altı", /\bpijama alti\b/],
+    ["alt", "Pijama altı", /\bpijama (alti|sort|sortu|pantolon|pantolonu)\b/],
     ["ust", "Pijama üstü", /\bpijama ustu\b/],
     ["takim", "Pijama takımı", /\b(takim|takimi|pijama seti)\b/]] },
   spor: { l: [

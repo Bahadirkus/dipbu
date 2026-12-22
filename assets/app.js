@@ -500,11 +500,32 @@
     return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
   }
   const szGroup = x => EVK.has(x.p) ? "e" : (x.p === "ayakkabi" || x.p === "bot") ? "a" : ((x.g || []).includes("cocuk") ? "c" : "g");
-  // Süzgeç belirteci: mağazalar buçuklu numarayı "40.5" ya da "40,5" yazıyor; ikisi aynı beden, süzgeçte tek düğme olur.
-  // Ürün sayfası ve sepet mağazanın kendi yazımını kullanmaya devam eder (sepete eklerken mağazadaki seçenekle eşleşsin diye).
-  const szYaz = v => String(v).replace(/^(\d{1,2})\.5$/, "$1,5");
+  /* Süzgeç belirteci: aynı bedeni mağazalar farklı yazıyor ("40.5" / "40,5"; "2XL" / "XXL"; "7/8 Yaş" / "7-8 YAŞ" / "7-8Y"; "31X32" /
+     "31/32" / "3132"; M&S "8REG" / "MREG"). Süzgeçte, aramada ve kayıtlı profillerde hepsi tek bedendir. Ürün sayfası ve sepet
+     mağazanın kendi yazımını kullanmaya devam eder (sepete eklerken mağazadaki seçenekle eşleşsin diye).
+     Yalnız kesin eşdeğerler birleşir: kısa/uzun boy (SHT, LNG), kalıp ya da ayakkabı ülke numarası çevrilmez.
+     Aynı kural tools/feed/sinif.js bedenYaz'da (özel alarm); tools/feed/sinif-test.js ikisini karşılaştırır. */
+  const szYaz = (v, gr) => {
+    const s = String(v == null ? "" : v).trim().replace(/\s+/g, " "); if (gr === "e") return s;
+    const u = s.toUpperCase().replace(/ BEDEN$/, "").replace(/^(X{0,4}[SL]|M|\d{1,2}) ?REG$/, "$1"); let m;
+    const harf = t => ({ "2XS": "XXS", "2XL": "XXL", XXXL: "3XL", XXXXL: "4XL" })[t] || (/^(XXS|XS|S|M|L|XL|XXL|[3-6]XL)$/.test(t) ? t : "");
+    if (harf(u)) return harf(u);
+    if ((m = u.match(/^([A-Z0-9]+) ?[-/] ?([A-Z0-9]+)$/)) && harf(m[1]) && harf(m[2])) return harf(m[1]) + "/" + harf(m[2]);
+    if ((m = u.match(/^(\d{1,2})[.,]([05])0?$/))) return m[1] + (m[2] === "5" ? ",5" : "");
+    if ((m = u.match(/^(\d{1,2})(?: ?[-/] ?(\d{1,2}))? ?(YAŞ|YAS|YRS?|Y|AYLIK|AY|M)$/))) return +m[1] + (m[2] ? "-" + +m[2] : "") + (/^[YA]Y|^M/.test(m[3]) ? " Ay" : " Yaş");
+    if (gr === "c" && (m = u.match(/^(\d{1,2}) ?[-/] ?(\d{1,2})$/))) {
+      const a = +m[1], b = +m[2];
+      if (b <= 16 && b - a >= 1 && b - a <= 2) return a + "-" + b + " Yaş";
+      if ((a === 12 && b === 18) || (a === 18 && b === 24) || (a === 24 && b === 36)) return a + "-" + b + " Ay";
+    }
+    if ((m = u.match(/^(\d{2}) ?[-/X] ?(\d{2})$/)) || (gr === "g" && (m = u.match(/^(2[3-9]|3\d|4[0-4])(2[6-9]|3[0-8])$/)))) return m[1] + "-" + m[2];
+    return s === s.toUpperCase() || harf(u) ? u : s.replace(/ beden$/i, "");
+  };
+  // Kayıtlı belirteç ("g:2XL") bugünkü yazıma çevrilir: eski profil, süzgeç bağlantısı ve sık seçilen beden kaybolmaz
+  const szBel = t => { const g = String(t).slice(0, 1); return g + ":" + szYaz(String(t).slice(2), g); };
+  const szBeller = l => [...new Set((l || []).map(szBel))];
   const SZTOK = {};      // aynı beden binlerce üründe geçer: belirteç bir kez hesaplanır
-  const szTok = x => { const gr = szGroup(x), m = SZTOK[gr] || (SZTOK[gr] = new Map()); return [...new Set(x.sz.map(v => { let t = m.get(v); if (!t) m.set(v, t = gr + ":" + szYaz(v)); return t; }))]; };
+  const szTok = x => { const gr = szGroup(x), m = SZTOK[gr] || (SZTOK[gr] = new Map()); return [...new Set(x.sz.map(v => { let t = m.get(v); if (!t) m.set(v, t = gr + ":" + szYaz(v, gr)); return t; }))]; };
   /* Beden yerine yazılan yer tutucular ("STD", "OSFA", "Standart", "Tek Beden"): mağaza feed'i ya beden listesi
      vermiyor (Ayakkabı Dünyası, Hotiç, Jeanslab, Columbia) ya da ürün tek ebat. Bunlar beden değildir: süzgeçte,
      beden seçiminde, sepette ve bildirimde gösterilmez. Ürün "bedeni mağazada seçilir" diye işaretlenir. */
@@ -553,7 +574,7 @@
         // Dip fiyat: düşüşünü gördüğümüz ve ölçtüğümüz en düşük fiyattaki ürün. Fiyatı hiç değişmemiş ürün de "en düşüğünde" sayılırdı; onaysıza yazılmaz
         o.dipmi = o.ger && x.dip > 0 && x.tk >= 14 && o.eff <= x.dip;
         bedenAyikla(o);
-        if (o.sz && o.sz.length) o.szt = szTok(o);
+        if (o.sz && o.sz.length) { o.szt = szTok(o); yasKoy(o); }
         o.id = pidOf(x.u);
         if (!IMG_OK[x.s]) delete o.img;   // görsel izni olmayan mağazanın fotoğrafı gösterilmez
         return o;
@@ -573,12 +594,18 @@
   // Bebek bedenleri ay cinsindendir ("12/18 Ay", "6-12M"): yaşa çevrilerek sıralanır, "3/4 Yaş"tan önce gelir
   const szRank = v => { const i = SZ_ORDER.indexOf(v); if (i >= 0) return [0, i]; const e = EV_OLCU.indexOf(v); if (e >= 0) return [0, 100 + e]; if (/^(NB|YD)$/i.test(v)) return [1, -1]; const t = String(v), n = parseFloat(t.replace(",", ".")); if (isNaN(n)) return [2, 0]; return [1, /(^|[^a-zçğıöşü])ay$|\d\s*m$|months?$/i.test(t.trim()) ? n / 12 : n]; };
   const sortSizes = a => a.slice().sort((x, y) => { const p = szRank(x), q = szRank(y); return p[0] - q[0] || p[1] - q[1] || String(x).localeCompare(String(y), "tr"); });
+  // Çocuk ürününün yaş aralıkları bedeninden çıkar (yalnızca yaş ya da ay yazan bedenler)
+  const YAS_ARA = [["0-2", 0, 2.99], ["3-6", 3, 6.99], ["7-10", 7, 10.99], ["11-14", 11, 14.99]], YASM = new Map();
+  const yasOku = t => { let o = YASM.get(t); if (!o) { const m = t.match(/^[a-z]:(\d+)(?:-(\d+))? (Yaş|Ay)$/), b = m && m[3] === "Ay" ? 12 : 1; YASM.set(t, o = m ? YAS_ARA.filter(e => +m[1] / b <= e[2] && +(m[2] || m[1]) / b >= e[1]).map(e => e[0]) : []); } return o; };
+  const yasKoy = x => { if ((x.g || []).includes("cocuk") && x.szt) { const o = new Set(); x.szt.forEach(t => yasOku(t).forEach(k => o.add(k))); if (o.size) x.age = YAS_ARA.map(e => e[0]).filter(k => o.has(k)); } };
   const AGES = [["0-2", "0-2 yaş"], ["3-6", "3-6 yaş"], ["7-10", "7-10 yaş"], ["11-14", "11-14 yaş"]];
 
   /* ===== Bedenlerim: kayıtlı kişi profilleri =====
      Kişi başına kimin için + bedenler saklanır; "Kimin için" seçicisinden seçilince liste o kişiye göre süzülür.
      Hesap yoktur, veriler yalnızca bu cihazda durur. */
   let KISILER = load("ir-kisiler", []);
+  const kisiBel = () => KISILER.forEach(k => ["g", "a", "c"].forEach(a => { if (k && Array.isArray(k[a])) k[a] = szBeller(k[a]); }));
+  kisiBel();
   const kisiBul = id => KISILER.find(k => k.id === id);
   const kisiKaydet = () => save("ir-kisiler", KISILER);
   const kisiBedenler = k => [].concat(k.g || [], k.a || [], k.c || []);
@@ -983,7 +1010,7 @@
             const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, rk: a[7] || 0, md: a[8] || "", _k: s2, _p: part, _i: i, _n: ord, _r: y[0] + i };
             x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
             bedenAyikla(x);
-            if (x.sz.length) x.szt = szTok(x);
+            if (x.sz.length) { x.szt = szTok(x); yasKoy(x); }
             h.push(x);
           }
         });
@@ -1080,7 +1107,7 @@
       x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
       x.id = pidOf(u);
       bedenAyikla(x);
-      if (x.sz.length) x.szt = szTok(x);
+      if (x.sz.length) { x.szt = szTok(x); yasKoy(x); }
       KBYID[x.id] = x;
       return x;
     });
@@ -1160,8 +1187,8 @@
   function benimBeden(x) {
     if (!x || !x.sz || !x.sz.length) return "";
     const gr = szGroup(x);
-    const m = tasteSizes().filter(t => t.slice(0, 2) === gr + ":").map(t => szYaz(t.slice(2)));
-    for (const t of m) { const v = x.sz.find(v => szYaz(v) === t); if (v) return v; }   // en sık seçtiği önce; ürünün kendi yazımıyla döner
+    const m = tasteSizes().filter(t => t.slice(0, 2) === gr + ":").map(t => szYaz(t.slice(2), gr));
+    for (const t of m) { const v = x.sz.find(v => szYaz(v, gr) === t); if (v) return v; }   // en sık seçtiği önce; ürünün kendi yazımıyla döner
     return "";
   }
   function rozetler(x) {
@@ -1335,16 +1362,16 @@
   // Mağazada stokta görülen bedenler; seçili bedenler koyu ve önde gösterilir
   function szRow(x, sels, hepsi) {
     if (!x.sz || !x.sz.length) return "";
-    const gr = szGroup(x), on = new Set((sels || []).filter(t => t.slice(0, 2) === gr + ":").map(t => t.slice(2)));
+    const gr = szGroup(x), on = new Set((sels || []).filter(t => t.slice(0, 2) === gr + ":").map(t => szYaz(t.slice(2), gr)));
     if (!hepsi) {   // ızgara kartı: yalnızca kullanıcının bedeni varsa
-      const benim = tasteSizes().filter(t => t.slice(0, 2) === gr + ":").map(t => t.slice(2)).filter(v => x.sz.includes(v));
+      const biri = tasteSizes().filter(t => t.slice(0, 2) === gr + ":").map(t => szYaz(t.slice(2), gr)), benim = x.sz.filter(v => biri.includes(szYaz(v, gr)));
       if (!benim.length) return "";
       return '<span class="psz mine" aria-label="Senin bedenin stokta">' + benim.slice(0, 4).map(v => "<i class=\"on\">" + esc(v) + "</i>").join("") + "</span>";
     }
     let a = sortSizes(x.sz); const MAX = 6;
-    if (on.size) a = a.filter(v => on.has(v)).concat(a.filter(v => !on.has(v)));
+    if (on.size) a = a.filter(v => on.has(szYaz(v, gr))).concat(a.filter(v => !on.has(szYaz(v, gr))));
     const show = a.length > MAX ? a.slice(0, MAX - 1) : a;
-    return '<span class="psz" aria-label="Stoktaki bedenler: ' + esc(sortSizes(x.sz).join(", ")) + '">' + show.map(v => "<i" + (on.has(v) ? ' class="on"' : "") + ">" + esc(v) + "</i>").join("") + (a.length > show.length ? "<i class=\"more\">+" + (a.length - show.length) + "</i>" : "") + "</span>";
+    return '<span class="psz" aria-label="Stoktaki bedenler: ' + esc(sortSizes(x.sz).join(", ")) + '">' + show.map(v => "<i" + (on.has(szYaz(v, gr)) ? ' class="on"' : "") + ">" + esc(v) + "</i>").join("") + (a.length > show.length ? "<i class=\"more\">+" + (a.length - show.length) + "</i>" : "") + "</span>";
   }
   // Doğrulanmış birleşik öneri yoksa ana sayfadaki büyük alan günün en yüksek indirimli ürününü gösterir
   function findHero(x) {
@@ -1434,7 +1461,7 @@
   };
   function qParse(raw) {
     raw = String(raw || ""); if (QC[raw]) return QC[raw];
-    const Q = { min: 0, max: 0, pct: 0, disc: 0, sort: "", g: "", sz: [], words: [], et: [], kat: "" };
+    const Q = { min: 0, max: 0, pct: 0, disc: 0, sort: "", g: "", cg: "", sz: [], words: [], et: [], kat: "" };
     let t = " " + norm(raw.replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2")).replace(/(\d+)\s*bin\b/g, (m, a) => String(a * 1000)).replace(/\bbin(?=\s*(?:tl|lira|₺))/g, "1000") + " ";
     t = t.replace(/\bt\s*-?\s*shirt\w*/g, " tisort ").replace(/\bsweat\s*-?\s*shirt/g, " sweatshirt ");   // t-shirt, t shirt → tişört
     const take = (re, fn) => { t = t.replace(re, function () { fn.apply(null, arguments); return " "; }); };
@@ -1453,7 +1480,10 @@
     take(/\b(xxs|xs|s|m|l|xl|xxl|xxxl|[2345]xl|\d{2,3})\s*beden\b/g, (m, a) => szAdd(a, a.toUpperCase() + " beden"));
     take(/\bbeden\s*(xxs|xs|s|m|l|xl|xxl|xxxl|[2345]xl|\d{2,3})\b/g, (m, a) => szAdd(a, a.toUpperCase() + " beden"));
     take(/\b(xxs|xs|xl|xxl|xxxl|[2345]xl)\b/g, (m, a) => szAdd(a, a.toUpperCase() + " beden"));
-    take(/\b(?:kiz|erkek)\s+cocu\w*|\bcocu[kg]\w*|\bbebek\w*/g, () => { Q.g = "cocuk"; });
+    // "8 yaş": o yaşı kapsayan bütün bedenler ("7-8 Yaş", "8 Yaş")
+    take(/\b(\d{1,2})\s*yas(?:inda\w*|a|i|lik)?\b/g, (m, a) => { if (+a > 16) return; Q.g = Q.g || "cocuk"; Q.sz.push(["yas" + +a, +a + " yaş", +a]); });
+    // Kız / erkek çocuk ve bebek: çocuk listesinin içinde, adı ya da adresi tersini söyleyen ürün elenir (cocukUyar)
+    take(/\b(kiz|erkek)\s+(?:cocu\w*|bebe\w*)|\bcocu[kg]\w*|\bbebek\w*/g, (m, a) => { Q.g = "cocuk"; if (a) Q.cg = a; else if (/^bebek/.test(m) && !Q.cg) Q.cg = "bebek"; });
     take(/\bkadin\w*|\bbayan\w*/g, () => { Q.g = Q.g || "kadin"; });
     take(/\berkek\w*/g, () => { Q.g = Q.g || "erkek"; });
     take(/\ben (?:cok|yuksek|fazla|buyuk) indirim\w*/g, () => { Q.sort = "indirim"; });
@@ -1535,9 +1565,15 @@
     const out = { gs: gs.map(g => qGrupTest(g)), kat: qKatOf(tokens) };
     if (QGK.size > 300) QGK.clear(); QGK.set(key, out); return out;
   }
+  const yasVar = (t, n) => { const m = t.match(/^[a-z]:(\d+)(?:-(\d+))? Yaş$/); return !!m && +m[1] <= n && n <= +(m[2] || m[1]); };
+  // Aramada yazan kız / erkek çocuk ve bebek. Bilgi yalnızca üründen okunur: ikisi de yazmayan ürün kalır
+  const cocukUyar = (x, cg) => { const t = qText(x);
+    if (cg === "bebek") return (x.age || []).includes("0-2") || (!(x.age || []).length && / (bebek|yenidogan|baby)/.test(t));
+    const kiz = / (kiz|girls?) /.test(t), erk = / (erkek|boys?) /.test(t); return cg === "kiz" ? kiz || !erk : erk || !kiz; };
+  const qMetin = Q => Q.words.length > 0 || !!Q.cg;   // arama metni (adlar.js) gerekiyor mu
   // Aramadaki fiyat, indirim ve beden şartları
   const qSart = (Q, x) => (!Q.max || x.eff <= Q.max) && (!Q.min || x.eff >= Q.min) && (Q.pct ? x.pct >= Q.pct : !Q.disc || x.pct > 0) &&
-    (!Q.sz.length || (x.szt || []).some(v => { const k = szN(v.slice(2)); return Q.sz.some(s => s[0] === k); }));
+    (!Q.sz.length || (x.szt || []).some(v => { const k = szN(v.slice(2)); return Q.sz.some(s => s[2] ? yasVar(v, s[2]) : s[0] === k); }));
   /* Sonuç sırası (kullanıcı sıralama seçmediyse): aranan kelime ürünün ADINDA geçiyorsa öne, aranan şey bir kategoriyse o
      kategorideki ürünler öne; eşitlerde liste kendi sırasını korur (karışık öneri / oturum sırası). */
   function qSirala(l, Q) {
@@ -1557,7 +1593,7 @@
   }
   function qEtYaz(Q) {
     const et = [];
-    if (Q.g) et.push(WHO.find(w => w[0] === Q.g)[1]);
+    if (Q.g) et.push({ kiz: "Kız çocuk", erkek: "Erkek çocuk", bebek: "Bebek" }[Q.cg] || WHO.find(w => w[0] === Q.g)[1]);
     if (Q.min && Q.max) et.push(tl(Q.min) + " – " + tl(Q.max)); else if (Q.max) et.push(tl(Q.max) + " ve altı"); else if (Q.min) et.push(tl(Q.min) + " ve üzeri");
     Q.sz.forEach(x => et.push(x[1]));
     if (Q.pct) et.push("%" + Q.pct + " ve üzeri indirim"); else if (Q.disc) et.push("İndirimli");
@@ -1710,7 +1746,7 @@
     /* Cinsiyet adresten okunur (v167): liste ekranında adreste k yoksa "Hepsi"dir; hatırlanan cinsiyet yalnızca adrese yazılarak
        uygulanır (kEkle). Böylece adres ile ekran her zaman aynıdır; geri/ileri tuşu ve paylaşılan bağlantı aynı görünümü açar.
        Liste dışı ekranlarda (Dipbu AI araması) hatırlanan cinsiyet geçerli. */
-    return { k: Q.g || (WHO.some(w => w[0] === P.k) ? P.k : listeRotaMi(routeNow()) ? "all" : gender), y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: [...new Set(fList(P.b).map(t => t.replace(/^([acg]:\d{1,2})\.5$/, "$1,5")))], m: fList(P.m), r: fList(P.r).filter(v => /^[a-z]{2,10}$/.test(v)),
+    return { k: Q.g || (WHO.some(w => w[0] === P.k) ? P.k : listeRotaMi(routeNow()) ? "all" : gender), y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: [...new Set(fList(P.b).map(szBel))], m: fList(P.m), r: fList(P.r).filter(v => /^[a-z]{2,10}$/.test(v)),
       i: [1, 30, 50, 60, 70].includes(+P.i) ? +P.i : 0, f: tutar(P.f), fa: tutar(P.fa), d: P.d === "1" ? 1 : 0, z: ["g", "h", "a", "d"].includes(P.z) ? P.z : "",
       s: (F_SORT.some(x => x[0] === P.s) && P.s) || Q.sort || "", q: q, n: parseInt(P.n, 10) || 0, t: /^[a-z0-9-]{1,24}$/.test(P.t || "") ? P.t : "" };
   }
@@ -1757,6 +1793,7 @@
   function fApplyHam(F, skip, hazir) {
     let l = hazir ? hazir : FCTX.src ? FCTX.src() : FCTX.store || FCTX.br ? findsRaw().filter(x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.br || bslug(x.b) === FCTX.br)) : findsRaw();
     if ((hazir || FCTX.src) && (FCTX.store || FCTX.br)) l = l.filter(x => (!FCTX.store || x.s === FCTX.store) && (!FCTX.br || bslug(x.b) === FCTX.br));   // mağaza ya da marka sayfası
+    const cg = F.q ? qParse(F.q).cg : ""; if (cg) l = l.filter(x => EVK.has(x.p) || cocukUyar(x, cg));
     const E = F.q ? qEtkin(F, l) : null; if (E) FCTX.qe = E;   // arama: boş kalmasın diye gerekirse gevşetilmiş hali
     if (!FCTX.store && !FCTX.br && !FCTX.cat) { const ev = E && E.ev !== null ? E.ev : kapsamEv(F); l = l.filter(x => EVK.has(x.p) === ev); }   // Dipbu Home ile moda karışmaz
     if (skip !== "k" && F.k !== "all") l = l.filter(x => EVK.has(x.p) || kimeUyar(x, F.k));   // ev ürününde kadın/erkek ayrımı yok
@@ -1831,7 +1868,7 @@
     if (!l || (akis && gerek > l.length)) {
       const dipL = l;
       katKaynakKur(FCTX.cat || "");
-      FCTX.dizin = true; FCTX.metin = qParse(F.q).words.length > 0; FCTX.gerek = Infinity;
+      FCTX.dizin = true; FCTX.metin = qMetin(qParse(F.q)); FCTX.gerek = Infinity;
       l = fApply(F);
       if (dipL && FCTX.yukleniyor) { l = dipL; FCTX.yukleniyor = false; dipBitti = true; }   // akışın sonu: katalog gelene kadar dip listesi kalır
     }
@@ -1920,7 +1957,7 @@
      yanındaki sayı diğer süzgeçlerle birlikte kesindir, ürünü kalmayan kategori gizlenir. Birden çok kategori Filtrele'den seçilir. */
   function magazaKat(F) {
     const l = katCats(FCTX.store).map(x => x[0]); if (l.length < 2) return "";
-    katKaynakKur(""); FCTX.dizin = true; FCTX.metin = qParse(F.q).words.length > 0; FCTX.gerek = Infinity;
+    katKaynakKur(""); FCTX.dizin = true; FCTX.metin = qMetin(qParse(F.q)); FCTX.gerek = Infinity;
     const r = fApply(F, "u"), bekle = FCTX.yukleniyor, c = bekle ? {} : cntM(r, x => [x.p]);
     const cip = l.filter(k => bekle || c[k] || F.u.includes(k)).map(k => { const on = F.u.includes(k);
       return '<a class="ac' + (on ? " on" : "") + '" href="' + findsLink(F, { u: on ? F.u.filter(x => x !== k) : [k], t: "", n: 0 }) + '"' + (on ? ' aria-current="true"' : "") + ">" + esc(PMAP[k].name) + (bekle ? "" : ' <span class="n">' + (c[k] || 0).toLocaleString("tr-TR") + "</span>") + "</a>"; }).join("");
@@ -1957,8 +1994,8 @@
   const FOPEN = {};   // açılmış uzun listeler (tüm bedenler)
   let FD = null, FV = { v: "", tek: false };
   const F_BASLIK = { "": "Filtrele", k: "Kimin için", u: "Kategori", t: "Tür", b: "Beden", m: "Marka", f: "Fiyat", i: "İndirim", r: "Renk" };
-  const sheetIcin = (F, fn) => { const e = FCTX.sheetDizin; FCTX.sheetDizin = !qParse(F.q).words.length || (!!suzRows() && adlarDurum() === true); try { return fn(); } finally { FCTX.sheetDizin = e; } };
-  const sheetBekliyor = F => suzRows() === null || (!!qParse(F.q).words.length && !!suzRows() && adlarDurum() === null);
+  const sheetIcin = (F, fn) => { const e = FCTX.sheetDizin; FCTX.sheetDizin = !qMetin(qParse(F.q)) || (!!suzRows() && adlarDurum() === true); try { return fn(); } finally { FCTX.sheetDizin = e; } };
+  const sheetBekliyor = F => suzRows() === null || (qMetin(qParse(F.q)) && !!suzRows() && adlarDurum() === null);
   function fSheetBody(F) {
     if (sheetBekliyor(F)) return '<p class="fs-wait">Seçenekler yükleniyor…</p>';
     return sheetIcin(F, () => fGovde(F));
@@ -1968,7 +2005,7 @@
   const secS = (k, v, ad, n, on, tur) => '<button class="fo2 ' + (tur || "chk") + (on ? " on" : "") + '" data-f="' + k + '" data-v="' + esc(v) + '" role="' + (tur === "rad" ? "radio" : "checkbox") + '" aria-checked="' + on + '"' + (!n && !on ? " disabled" : "") + ">" +
     (tur === "rad" ? "" : '<i class="cb" aria-hidden="true"></i>') + '<span class="fo2-l">' + esc(ad) + "</span>" + (n != null ? '<span class="n">' + n.toLocaleString("tr-TR") + "</span>" : "") + (tur === "rad" ? '<i class="rb" aria-hidden="true"></i>' : "") + "</button>";
   // Bedenler: önce herkesin tanıdığı bedenler (XS–3XL, 34–56); mağazaya özgü kodlar "Diğer bedenler"de
-  const anaBeden = v => SZ_ORDER.includes(v) || /^\d{2}(\.5|,5)?$/.test(v) || /^\d{2}[-\/]\d{2}$/.test(v);
+  const anaBeden = v => SZ_ORDER.includes(v) || /^\d{1,2}(-\d{1,2})? (Yaş|Ay)$/.test(v) || /^\d{2}(\.5|,5)?$/.test(v) || /^\d{2}[-\/]\d{2}$/.test(v);
   function fGovde(F) {
     const v = FV.v;
     if (v === "k") {
@@ -2266,7 +2303,7 @@
   function cartPut(u, sz) {
     sz = sz || "";
     const k0 = KBYID[pidOf(u)], kx = k0 && k0.u !== u ? Object.values(KBYID).find(x => x.u === u) : k0; if (kx) katNot(kx);
-    { const cx = kx || (FINDS || []).find(x => x.u === u); if (cx) { tasteAdd(cx, 5); if (sz) tasteSize(szGroup(cx) + ":" + szYaz(sz)); } }
+    { const cx = kx || (FINDS || []).find(x => x.u === u); if (cx) { tasteAdd(cx, 5); if (sz) tasteSize(szGroup(cx) + ":" + szYaz(sz, szGroup(cx))); } }
     if (!cart.some(c => c.u === u && (c.sz || "") === sz)) {
       const e = sz ? { u, sz } : { u }, cx = kx || (FINDS || []).find(x => x.u === u);   // ad ve görsel: ürün listeden kalkınca sepette gösterilir
       if (cx && cx.n) e.n = cx.n; if (cx && cx.img) e.img = cx.img;
@@ -3263,7 +3300,7 @@
     fav: { tur: "kume", al: () => [...favs], ver: v => { favs = new Set(v); save("ir-fav", [...favs]); } },
     saved: { tur: "kume", al: () => [...saved], ver: v => { saved = new Set(v); save("ir-saved", [...saved]); } },
     kombinler: { tur: "nesne", al: () => KOMBINLER, ver: v => { KOMBINLER = v.filter(k => k && k.id && Array.isArray(k.slotlar)).sort((a, b) => (b.at || 0) - (a.at || 0)); kombinlerKaydet(); } },
-    kisiler: { tur: "nesne", al: () => KISILER, ver: v => { KISILER = v.filter(k => k && k.id); kisiKaydet(); } }
+    kisiler: { tur: "nesne", al: () => KISILER, ver: v => { KISILER = v.filter(k => k && k.id); kisiBel(); kisiKaydet(); } }
   };
   const ES_ANAHTAR = { "ir-like": 1, "ir-fav": 1, "ir-saved": 1, "ir-kombinler": 1, "ir-kisiler": 1 };
   /* Üç yönlü birleştirme. Küme (favoriler): hesaptakiler − bu cihazda silinenler + bu cihazda eklenenler.
@@ -7168,7 +7205,7 @@
      seçiminde yer kaplıyor ve kimse onu kendi bedeni diye seçmiyor. */
   function kisiBedenListe(g) {
     const say = {}; findsRaw().forEach(x => (x.szt || []).forEach(t => { if (t.slice(0, 2) === g + ":") say[t.slice(2)] = (say[t.slice(2)] || 0) + 1; }));
-    const standart = v => SZ_ORDER.includes(v) || /^\d{2}(\.5)?$/.test(v) || /^\d{2}[-\/]\d{2}$/.test(v) || /^\d{1,2}[-\/]\d{1,2} ?(yaş|ay)$/i.test(v);
+    const standart = v => SZ_ORDER.includes(v) || /^\d{2}([.,]5)?$/.test(v) || /^\d{2}[-\/]\d{2}$/.test(v) || /^\d{1,2}([-\/]\d{1,2})? ?(yaş|ay)$/i.test(v);
     return sortSizes(Object.keys(say)).filter(v => standart(v) && say[v] >= 20);
   }
   /* Seçenekler alt sayfada: beden düğmeleri (harf, numara ve bel/boy ayrı) ya da aranabilir marka listesi. Seçim anında taslağa
