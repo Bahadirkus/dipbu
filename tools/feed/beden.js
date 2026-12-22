@@ -67,12 +67,13 @@ function uygula(cfg, rows, durum, simdiDk) {
     const K = sayac.kat[r.p] = sayac.kat[r.p] || { toplam: 0, dolu: 0, gizli: 0 }; K.toplam++;
     if ((r.sz || []).some(v => !yerTutucu(v))) { sayac.feedBeden++; continue; }
     /* Mağaza ayarı "tekBedenDogrulanmaz" (stores.json; 21 Aralık: JeansLab, mont/elbise/pantolon/ceket sayfasında yalnızca
-       "TekEbat"): o mağazanın tek beden bilgisi doğrulama sayılmaz, ürün bedeni bilinmeyen ürün gibi gizlenir (22 Aralık kararı,
-       genel kontrol 20); sayfası her gece yeniden okunur, gerçek beden gelince kendiliğinden döner. */
+       "TekEbat"): mağaza "TekEbat" yazdığı için ürün gizlenmez, ama tek beden bilgisi doğrulama da sayılmaz (beden yer tutucu
+       "STD" kalır → uygulama "Bedeni mağazada seçersin" yazar, beden süzgecinde, bedenli aramada ve beden seçilmiş Dipbu AI
+       kombininde çıkmaz). Sayfası henüz okunmamış, bedeni bilinmeyen ürünü gizlenir. */
     const tekGuven = !cfg.tekBedenDogrulanmaz;
     const feedTek = (r.sz || []).some(tekBeden);   // mağazanın feed'de yazdığı tek beden
     if (feedTek && tekGuven) { sayac.tekBeden++; continue; }
-    if (feedTek) r.sz = r.sza = ["STD"];
+    if (feedTek) { r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue; }
     if (bedensizTur(r.n)) { sayac.bedensizTur++; continue; }
     sayac.aday++;
     const okunur = !!cfg.sayfa && !String(r.u).includes("#");   // "#renk-" adresi mağazanın başka rengin sayfası: okunamaz
@@ -85,8 +86,9 @@ function uygula(cfg, rows, durum, simdiDk) {
       // Sayfada stokta yalnızca tek seçenek ve o da yer tutucu (Tek Beden, STD, ONE SIZE): mağaza tek beden doğruluyor
       if ((e[1] || []).length && !tum.length) {
         if (tekGuven) { r.sz = r.sza = ["Tek Beden"]; r.bt = e[0]; sayac.sayfaTek++; K.dolu++; continue; }
-        r.sz = r.sza = ["STD"]; neden = "tek-beden-dogrulanmaz";
-      } else neden = "sayfada-stok-yok";
+        r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue;   // gizlenmez
+      }
+      neden = "sayfada-stok-yok";
     } else neden = !cfg.sayfa ? (cfg.sayfaYok ? "sayfa-okunamiyor" : "feed-yer-tutucu") : !okunur ? "renk-adresi" : e ? "okuma-eski" : "henuz-okunmadi";
     r.gizli = neden; sayac.gizli++; K.gizli++; sayac.neden[neden] = (sayac.neden[neden] || 0) + 1;
   }
@@ -115,6 +117,6 @@ function gizle(store) {
 }
 /* Mağaza bedeni hiç bildirmediği için gizlenen ürün (stoğu bitmiş değil): listelere girmez ama gizli.js'e yazılır; favoride, sepette
    ve bağlantıda çalışmayı sürdürür. Stoğu biten ya da okuması eskiyen ürün buraya girmez (tükenen ürün satılır gibi görünmesin). */
-const BILDIRMEZ = new Set(["feed-yer-tutucu", "sayfa-okunamiyor", "tek-beden-dogrulanmaz"]);
+const BILDIRMEZ = new Set(["feed-yer-tutucu", "sayfa-okunamiyor"]);
 const gizleAyar = () => { const e = process.env.BEDEN_GIZLE; return e !== undefined && e !== "" ? e : JSON.stringify(AYAR.gizle); };
 module.exports = { BEDENLI, YER_TUTUCU, yerTutucu, TEK_BEDEN, tekBeden, bedensizTur, uygula, sayfaFiyat, SINIR_DK, gizle, gizleAyar, BILDIRMEZ };

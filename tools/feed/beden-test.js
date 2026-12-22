@@ -82,12 +82,12 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
 // Mağaza ayarı tekBedenDogrulanmaz (21 Aralık: JeansLab'in "TekEbat" giysileri doğrulanamıyor)
 { const simdi = 30000000, r = (u, sz) => ({ u, n: "Kadın Mont", p: "mont", sz, sza: sz, now: 1, old: 1 });
   const D = { u: { "https://j.com/a-p-1": [simdi - 30, ["TekEbat"], ["TekEbat"]] } };
-  const a = [r("https://j.com/a-p-1", ["STD"]), r("https://j.com/b-p-2", ["ONESIZE"])], b = [r("https://j.com/a-p-1", ["STD"]), r("https://j.com/b-p-2", ["ONESIZE"])];
+  const a = [r("https://j.com/a-p-1", ["STD"]), r("https://j.com/b-p-2", ["ONESIZE"]), r("https://j.com/c-p-3", ["STD"])], b = [r("https://j.com/a-p-1", ["STD"]), r("https://j.com/b-p-2", ["ONESIZE"])];
   const za = B.uygula({ store: "jeanslab", sayfa: "next", tekBedenDogrulanmaz: true }, a, D, simdi).sayac, zb = B.uygula({ store: "x", sayfa: "next" }, b, D, simdi).sayac;
-  t("tekBedenDogrulanmaz: sayfadaki 'TekEbat' ve feed'deki ONESIZE 'Tek beden' sayılmaz, ürün gizlenir (22 Aralık), feed'de tek beden yazan da sayfasından okunmaya aday olur",
-    a[0].gizli === "tek-beden-dogrulanmaz" && a[1].gizli === "henuz-okunmadi" && a.every(x => JSON.stringify(x.sz) === '["STD"]' && !x.bt) && za.gizli === 2 && za.sayfaTek === 0 && za.tekBeden === 0);
+  t("tekBedenDogrulanmaz: sayfadaki 'TekEbat' ve feed'deki ONESIZE 'Tek beden' sayılmaz, ürün gizlenmez, bedeni yer tutucu (STD: bedeni mağazada seçersin); sayfası okunmamış olan gizlenir",
+    a.slice(0, 2).every(x => !x.gizli && JSON.stringify(x.sz) === '["STD"]' && !x.bt) && a[2].gizli === "henuz-okunmadi" && za.tekDogrulanmaz === 2 && za.gizli === 1 && za.sayfaTek === 0);
   { const D3 = { u: { "https://j.com/a-p-1": [simdi - 30, ["M"], ["S", "M"]] } }, c = [r("https://j.com/a-p-1", ["STD"])]; B.uygula({ store: "jeanslab", sayfa: "next", tekBedenDogrulanmaz: true }, c, D3, simdi);
-    t("gizlenen ürün, sayfasında gerçek beden görülünce kendiliğinden döner", !c[0].gizli && JSON.stringify(c[0].sz) === '["M"]'); }
+    t("sayfada gerçek beden görülünce ürün o bedenle görünür", !c[0].gizli && JSON.stringify(c[0].sz) === '["M"]'); }
   { const n = (ad, p) => ({ u: "https://ay.com/" + ad, n: ad, p, sz: ["STD"], now: 1, old: 1 }), L = [n("Siyah Kadın Bot", "bot"), n("Siyah Kadın Çanta", "canta"), n("Beyaz Tekli Çorap", "corap"), n("Ayakkabı Çekeceği", "ayakkabi"), n("Knit Band Medium Unisex Pilates Aksesuarları", "triko"), n("Voleybol Topu", "spor"), n("JEAN TOP", "pantolon")], c = { store: "ayakkabidunyasi", sayfaYok: "x" };
     B.uygula(c, L, {}, simdi); t("bedeni olmayan türler (çanta, çorap, çekecek, pilates malzemesi, top) gizlenmez; bot ve \"JEAN TOP\" gizlenir", L.map(x => x.gizli ? 1 : 0).join("") === "1000001", L.map(x => x.gizli || "-").join());
     const g = [n("Siyah Kadın Bot", "bot")]; g[0].sz = ["37", "38"]; B.uygula(c, g, {}, simdi); t("mağaza feed'de numara vermeye başlayınca ürün kendiliğinden görünür", !g[0].gizli); }
