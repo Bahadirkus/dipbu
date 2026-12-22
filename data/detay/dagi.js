@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (dagi): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["dagi"] = { at: "2026-12-22T12:47", base: "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/", items: {
+(window.PDETAIL = window.PDETAIL || {})["dagi"] = { at: "2026-12-22T13:23", base: "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/", items: {
   "https://www.dagi.com.tr/products/lacivert-modal-beli-lastikli-arka-cep-detayli-sort-23sm16146me_lc": {"im":["23SM16146ME_LC_1.webp?v=1759920042","23SM16146ME_LC_2.webp?v=1759920042","23SM16146ME_LC_3.webp?v=1759920041","23SM16146ME_LC_4.webp?v=1759920042"]},
   "https://www.dagi.com.tr/products/mavi-nakis-detayli-dokuma-camisole-sort-takim-26sw84136bb_340": {"im":["26SW84136BB_340_1.jpg?v=1774366949","26SW84136BB_340_2.jpg?v=1774366948","26SW84136BB_340_3.jpg?v=1774366949","26SW84136BB_340_4.jpg?v=1774366948","26SW84136BB_340_5.jpg?v=1774366949","26SW84136BB_340_6.jpg?v=1774366948"]},
   "https://www.dagi.com.tr/products/siyah-dagi-active-askili-crop-atlet-23ww11253bb_366": {"im":["23WW11253BB_366_1.webp?v=1760455840","23WW11253BB_366_2.webp?v=1760455840","23WW11253BB_366_3.webp?v=1760455840","23WW11253BB_366_4.webp?v=1760455840","23WW11253BB_366_5.webp?v=1760455840","23WW11253BB_366_6.webp?v=1760455840"],"d":"Model Bilgileri :Boy: 179 cm - Göğüs: 89 cm - Bel: 61 cm - Basen: 92 cm Model çekimde S beden ürün giymiştir."},
