@@ -180,6 +180,12 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       for (const s of ["hatemoglu", "saatsaat"]) { const x = urun(s); if (!x) continue;
         const h = await kur(true, [x]), b = h.t.d.querySelector("[data-cart-auto]"), yz = (b || {}).textContent; await h.bas("[data-cart-auto]");
         bak("sepet: " + s + " 'Sepete git' yazar, sepette durur, adres verilmez ve sorulmaz", yz === "Sepete git" && h.acilan.length === 1 && /"sadeceSepet":1/.test(h.acilan[0].fill) && !/Caferağa/.test(JSON.stringify(h.acilan[0])) && !h.t.d.querySelector(".cadres"), yz + " " + h.acilan.length); h.t.w.close(); }
+      // "Ürün ekle" en düşük fiyat sırasıyla açılmaz: önerilen sıra, sepettekinin cinsiyeti, eksik tutarı tamamlayan fiyat
+      { const x = (w0.DEALS || []).find(y => y.s === "dagi" && !y.bp && y.now > 500 && y.now < 1200 && (y.g || []).length === 1);
+        bak("ürün ekle: denenecek ürün var", !!x);
+        if (x) { const h = await kur(true, [x]), l = (h.t.d.querySelector(".cfree") || { getAttribute: () => "" }).getAttribute("href"), q = new URLSearchParams(l.split("?")[1] || ""), eksik = Math.ceil(Math.round((1500 - x.now) * 100) / 100); h.t.w.close();
+          bak("ürün ekle: sıralama önerilen, cinsiyet ve eksik tutar seçili", !!l && !q.get("s") && q.get("k") === x.g[0] && +q.get("fa") === eksik, l + " " + x.now);
+          const m = await ac(l.replace(/^#/, "")); bak("ürün ekle: açılan mağaza sayfasında ürün var", m.adet() > 0, m.adet()); m.w.close(); } }
       { const h = await kur(true, uc.slice(1)); const ka = JSON.parse(h.t.w.localStorage.getItem("ir-addr"));
         bak("adres: eski kayıttaki T.C. kimlik numarası silinir, adres kalır", !("tc" in ka) && ka.mahalle === "Caferağa"); h.t.w.location.hash = "#/adres"; await bekle(700);
         { const w = {}; const ko = f => new Function("window", fs.readFileSync(path.join(ROOT, "data/adres", f + ".js"), "utf8"))(w); ko("iller"); w.ADRES_IL.forEach(x => ko(x[0]));

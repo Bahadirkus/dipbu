@@ -2307,6 +2307,16 @@
     ayakkabidunyasi: { fee: 0, free: 2000, at: "15.12.2026", src: "ayakkabidunyasi.com.tr/t/sss",
       not: "Hepsijet veya Sendeo ile gönderimde geçerli; mağaza UPS ve Yurtiçi Kargo için 50 TL alıyor." }
   };
+  /* "Ürün ekle": mağazanın önerilen sırası açılır; sepettekilerin cinsiyeti ve eksik tutarı tek başına tamamlayan fiyat seçili gelir
+     (ikisi de sayfada görünür, kaldırılabilir). O aralıkta az ürün varsa üst sınır, yine azsa fiyat konmaz. En düşük fiyat sıralamada seçenektir. */
+  function kargoEkLink(s, sepettekiler, eksik) {
+    const ev = (BRANDS[s] || {}).kind === "ev", g = ["kadin", "erkek", "cocuk"].filter(k => sepettekiler.every(x => (x.g || []).indexOf(k) >= 0)), k = !ev && g.length === 1 ? g[0] : "";
+    const var_ = new Set(sepettekiler.map(x => x.u)), l = (window.DEALS || []).filter(x => x.s === s && !var_.has(x.u) && (!k || (x.g || []).indexOf(k) >= 0)), ust = Math.max(eksik * 2, eksik + 500);
+    const say = b => l.filter(x => { const f = x.bp > 0 && x.bp < x.now ? x.bp : x.now; return f >= eksik && (!b || f <= b); }).length, q = [];
+    if (!ev) q.push("k=" + (k || "all"));
+    if (eksik && say(0) >= 8) { q.push("fa=" + eksik); if (say(ust) >= 8) q.push("f=" + ust); }
+    return "#/marka/" + s + (q.length ? "?" + q.join("&") : "");
+  }
   // Sepette mağaza başına kargo: yalnızca mağazanın kendi yazdığı bilgiyle
   // Döner: { kisa: kartta görünen kısa durum, ok: kargo bedava, kalan/oran: bedava kargoya kalan tutar ve doluluk,
   //          n: kargo tutarı (bilinmiyorsa null), kargo: ayrıntıdaki tutar, not: mağazanın koşulu, src: kaynak }
@@ -2320,7 +2330,7 @@
     const u = k.fee ? { kisa: "Kargo " + tlx(k.fee), kargo: tlx(k.fee), n: k.fee } : belirsiz;
     if (!k.free) return Object.assign(u, ek);
     const kalan = r2(k.free - sum);
-    return Object.assign(u, ek, { kalan: kalan > 0 ? "Bedava kargoya <b>" + tlx(kalan) + "</b> kaldı" : "Biraz daha ekle, kargo bedava", oran: Math.max(4, Math.min(100, Math.round(sum / k.free * 100))) });
+    return Object.assign(u, ek, { kalan: kalan > 0 ? "Bedava kargoya <b>" + tlx(kalan) + "</b> kaldı" : "Biraz daha ekle, kargo bedava", eksik: Math.max(0, Math.ceil(kalan + (k.ust ? 0.01 : 0))), oran: Math.max(4, Math.min(100, Math.round(sum / k.free * 100))) });
   }
   /* Mağazanın sepette kendisi yaptığı tutar indirimi (ör. Koton 2.500 TL'ye 500 TL): günlük güncellemede mağazadan okunur
      (tools/feed/sepet-teklif.js). Mağaza uyguladığı için toplamdan düşülmez, yalnızca yazılır; süresi geçince görünmez. */
@@ -2366,7 +2376,7 @@
       if (tek && ok.length) cubuk = eylem(s, ok, "btn accent");
       return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" + (ok.length ? '<span class="n">' + tlx(sm) + "</span>" : "") + "</h3>" + g.map(row).join("") +
         (ok.length && sepetTeklif(s) ? '<p class="cteklif">' + sepetTeklif(s) + "</p>" : "") +
-        (si ? (si.kalan ? '<a class="cfree" href="#/marka/' + esc(s) + '?s=ucuz"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + '</span><i aria-hidden="true"><u style="width:' + si.oran + '%"></u></i></a>' : "") +
+        (si ? (si.kalan ? '<a class="cfree" href="' + esc(kargoEkLink(s, ok.map(r => r.x), si.eksik)) + '"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + '</span><i aria-hidden="true"><u style="width:' + si.oran + '%"></u></i></a>' : "") +
           '<div class="cfoot"><details><summary' + (si.ok ? ' class="ok"' : "") + ">" + si.kisa + I.chev + "</summary>" +
             '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + '</span></div><div class="csum"><span>Kargo</span><span>' + si.kargo + '</span></div><div class="csum tot"><span>Mağaza toplamı</span><b>' + tlx(r2(sm + (si.n || 0))) + (si.n === null ? " + kargo" : "") + "</b></div>" +
             [si.not, si.src, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(v => '<p class="cship-src">' + esc(v) + "</p>").join("") + "</details>" +
