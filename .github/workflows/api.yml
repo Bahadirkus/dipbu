@@ -61,6 +61,9 @@ jobs:
       # Resmî kur, model kapatma duyurusu, yedek model, bozulan mağaza bildirimi: sahte saat ve ağla. Kalırsa API yayınlanmaz.
       - name: İzleme testi
         run: node --no-warnings tools/izleme-testi.mjs
+      # Yönetimden mağaza deneme ve ekleme isteği: sahte GitHub ve saatle. Kalırsa API yayınlanmaz.
+      - name: Mağaza ekleme testi
+        run: node --no-warnings tools/magaza-api-testi.mjs
       # Ürün açılınca mağazadan fiyat ve stok okuma: sahte sayfalarla, ağ yok. Kalırsa API yayınlanmaz.
       - name: Anlık fiyat testi
         run: node --no-warnings tools/anlik-testi.mjs
