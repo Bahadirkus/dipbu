@@ -86,8 +86,11 @@ enabled = true
 GOOGLE_AUD = "411241411761-p13g795b7bdhds3fh10bj71mmassusso.apps.googleusercontent.com"
 # Apple: uygulamanın paket kimliği (iOS) ve web için Services ID
 APPLE_AUD = "app.dipbu,app.dipbu.web"
-# Mankende gör: günde en çok kaç yeni görsel üretilir (önbellekten gelenler sayılmaz; görsel başına ≈ $0.0014, en kötü ihtimalle günde ≈ $0.2)
-MANKEN_GUNLUK = "150"
+# Mankende gör acil durum freni (22 Aralık 2026; eskiden herkese ortak günlük 150 sınırıydı): günde en çok kaç ÜCRETSİZ çıktı üretilir.
+# Kullanıcıya sınır değildir: kişiyi kendi hakkı durdurur (üyeye haftada 3). Plus, jeton ve hediye sayılmaz, durmaz. Yalnızca sahte hesaplarla
+# yapılacak kötüye kullanımda faturayı tutar: çıktı başına ≈ $0.0014, en çok ≈ $7/gün (Images Paid açıksa küçültme ücreti ayrıca).
+# Yarısı dolunca yönetimde uyarı çıkar; gerçek kullanımsa büyütülür (3 x üye sayısından büyük tutmak yeter).
+MANKEN_GUNLUK = "5000"
 # Mankende gör aksesuarları (öncelik sırasıyla, virgülle): sapka, atki, kemer, kolye, kupe, saat. Boşsa aksesuar mankene gitmez
 # ("Mankende gösterilmeyen" notunda yazar). Aksesuar var olan ürün panolarına girer, referans görsel sayısı değişmez: görsel başına
 # maliyet değişmez. Görsel testinde güvenilir çizilen türler buraya yazılır.

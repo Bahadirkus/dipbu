@@ -1249,12 +1249,12 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     tik(t, "[data-reset]"); tik(t, "[data-reset]"); await olana(() => t.w.location.pathname === "/");
     const kalan = Object.keys(t.w.localStorage).filter(k => k.startsWith("ir-") && k !== "ir-cihaz" && /eski-deger|Zeynepcan|ornek\.com|Deneme/.test(t.w.localStorage.getItem(k)));
     bak("bilgilerimi sil: bu cihazda hiçbir kayıt kalmıyor", adlar.length > 25 && !kalan.length, kalan.join(", ") || adlar.length + " anahtar");
-    t.w.history.pushState(null, "", "/profil"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await olana(() => /Kişi ekle/.test(metin(t)));
-    bak("bilgilerimi sil: kişi ekranda da kalmıyor (sayfa yenilenmeden)", /Kişi ekle/.test(metin(t)) && !/Zeynepcan/.test(metin(t))); hata.push(...t.hatalar); t.w.close();
+    t.w.history.pushState(null, "", "/profil"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await olana(() => /Kendini ekle/.test(metin(t)));
+    bak("bilgilerimi sil: kişi ekranda da kalmıyor (sayfa yenilenmeden)", /Kendini ekle/.test(metin(t)) && !/Zeynepcan/.test(metin(t))); hata.push(...t.hatalar); t.w.close();
 
     const s = await ac("/profil", kur({ "ir-kisiler": [kisi] }));
     tik(s, 'a[href*="/kisi/kx"]'); await olana(() => s.d.querySelector("[data-kisi-sil]")); tik(s, "[data-kisi-sil]"); await olana(() => s.d.querySelector("#sheet [data-onay]")); tik(s, "#sheet [data-onay]");
-    await olana(() => s.w.location.pathname === "/profil" && /Kişi ekle/.test(metin(s))); s.w.history.back(); await bekle(500);
+    await olana(() => s.w.location.pathname === "/profil" && /Kendini ekle/.test(metin(s))); s.w.history.back(); await bekle(500);
     bak("kişi silinince geri tuşu silinen kişiyi açmıyor", !/bulunamadı/.test(metin(s)) && !/\/kisi\//.test(s.w.location.pathname), s.w.location.pathname); hata.push(...s.hatalar); s.w.close();
 
     const paylas = [], g = await ac("/", kur({}, w => { w.navigator.share = async o => { paylas.push(o.text); }; }));
@@ -2320,6 +2320,22 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("profil: haklar JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();
+  } });
+  // Kişilerim: her satırda kişinin kendi avatarının yüzü; avatar yoksa ya da görsel inmezse baş harf. Hesap dairesi hep baş harf
+  bolum(8, async () => { {
+    const A = "a".repeat(32), B = "b".repeat(32), av = (t, c) => ({ t, at: 1, cins: c });
+    const t = await ac("/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}), text: async () => "" });
+      w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "oturum.imza", ad: "Ali Can", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }));
+      w.localStorage.setItem("ir-kisiler", JSON.stringify([{ id: "k1", ad: "Ben", k: "erkek", av: av(A, "erkek") }, { id: "k2", ad: "Eşim", k: "kadin", av: av(B, "kadin") }, { id: "k3", ad: "ilker", k: "erkek" }, { id: "k4", ad: "Kızım", k: "cocuk" }])); });
+    const y = id => t.d.querySelector('#app a.p-row[href$="kisi/' + id + '"] .kisi-yuz'), src = id => { const im = y(id) && y(id).querySelector("img"); return im ? im.getAttribute("src") : ""; };
+    bak("Kişilerim: her kişide kendi avatarı", src("k1").endsWith("/avatar/" + A + ".jpg") && src("k2").endsWith("/avatar/" + B + ".jpg"), src("k1") + " " + src("k2"));
+    bak("Kişilerim: avatarı olmayanda baş harf (Türkçe büyük harfle), yeni kişide artı", !src("k3") && y("k3").textContent === "İ" && !src("k4") && y("k4").textContent === "K" && !!y("yeni").querySelector("svg"));
+    bak("Kişilerim: kişi varken ekleme satırı yakınlar için olduğunu söyler", /Yeni kişi ekle.*Eşin, çocuğun ya da bir yakının için/.test(y("yeni").parentNode.textContent), y("yeni").parentNode.textContent);
+    y("k1").querySelector("img").dispatchEvent(new t.w.Event("error"));
+    bak("Kişilerim: avatar görseli inmezse baş harf kalır", !src("k1") && y("k1").textContent === "B");
+    bak("Kişilerim: hesap dairesi baş harf, JS hatası yok", t.d.querySelector("#app .pr-bas").textContent === "A" && !t.d.querySelector("#app .pr-bas img") && !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+    const b = await ac("/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); }), bs = (b.d.querySelector('#app a.p-row[href$="kisi/yeni"]') || {}).textContent;
+    bak("Kişilerim: liste boşken “Kendini ekle”", /Kendini ekle.*Beden, ölçü ve avatar/.test(bs), bs); b.w.close();
   } });
   // 5i) 19 Aralık: mağazadan kombin, mağaza tercihi, beden profili, günün kombini kartı, kupon bölümü yok, tek kaynaktan mağaza sayısı, eski veri
   bolum(79, async () => { {

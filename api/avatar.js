@@ -20,7 +20,7 @@
      GET  /avatar/<t>.jpg                                      → görsel (adres tahmin edilemez: 32 haneli rastgele)
    Kendinde gör isteği /manken'e gider ({ ..., avatar: kisi }); manken.js bu dosyadaki kendindeUcu'ya devreder. */
 import { DurableObject } from "cloudflare:workers";
-import { kimlikBul, defter, hakAl, hakTamam, hakGeri, hakTuket } from "./hak.js";
+import { kimlikBul, dakikaAnahtari, defter, hakAl, hakTamam, hakGeri, hakTuket } from "./hak.js";
 import { mankenIstek, panolar, aksIzin } from "./manken.js";
 
 const MODEL_AVATAR = "@cf/black-forest-labs/flux-2-klein-9b"; // avatar oluşturma (21 Aralık 2026 kararı); Mankende/Kendinde gör 4B'de kalır (manken.js)
@@ -237,7 +237,7 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
   const anahtar = (await ozet("kendinde|5|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
   const adres = url.origin + "/manken/" + anahtar + ".jpg", nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
   if (await nes.var_()) return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli);
-  if (env.RL) { const { success } = await env.RL.limit({ key: "m|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+  if (env.RL) { const { success } = await env.RL.limit({ key: await dakikaAnahtari(req, env, g) }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   const gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   const is = (async () => {
     const hak = await hakAl(req, env, "manken", g, { adet: KENDINDE_JETON, plus: true });
@@ -246,7 +246,7 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
     const taban = await tek(env, av.t).gorsel();
     if (!taban) { await hakGeri(env, hak); return { s: { ok: false, durum: 404, hata: "Avatar bulunamadı. Kişilerim'den yeniden oluştur." } }; }
     // Aynı avatar her kombinde aynı tohumla: yüz ve beden kombinden kombine tutarlı kalır
-    const s = await nes.olustur(Object.assign({}, ist, { taban, yuzEkle: true, tohum: parseInt(av.t.slice(0, 7), 16), ekIstem: KENDINDE_EK }), 1e9, gun);
+    const s = await nes.olustur(Object.assign({}, ist, { taban, yuzEkle: true, tohum: parseInt(av.t.slice(0, 7), 16), ekIstem: KENDINDE_EK }), 0, gun);
     if (!s.ok) { await hakGeri(env, hak); if (s.usd) await hakTuket(env, hak.k, { tur: "kendinde", usd: s.usd }); return { s }; }
     let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak, { tur: "kendinde", gorsel: 1, usd: s.usd }); else await hakGeri(env, hak);
     return { s, kalan };
