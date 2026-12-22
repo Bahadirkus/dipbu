@@ -3291,17 +3291,18 @@
   /* Girişi başlatan eylem (çıkışlıyken panoda "Mankende gör" → üye ol ekranı): girişten sonra kaldığı yerden sürer.
      Aynı sekmede giriş sayfadan çıkıp döndüğü için oturum deposunda da tutulur. Uygulamada (NATIVE) giriş akışı değişmez. */
   let GIRIS_IS = null;
-  function mankenSurdur(n) {
+  function mankenSurdur(n, is) {
     n = n || 0;
     if (!AI.kb) return;
-    if (!/^#\/ai(\?|$)/.test(routeNow())) { go("#/ai"); setTimeout(() => mankenSurdur(n + 1), 300); return; }
+    if (!/^#\/ai(\?|$)/.test(routeNow())) { go("#/ai"); setTimeout(() => mankenSurdur(n + 1, is), 300); return; }
     const p = document.querySelector(".pano");
     if (p && mankenUrunleri(AI.kb, kbKaynak()).length >= 2) {   // pano çizildi ve ürünleri indi: panoya kaydırılır, görsel istenir
       const ust = (document.querySelector(".appbar") || {}).offsetHeight || 0;
       window.scrollTo(0, Math.max(0, p.getBoundingClientRect().top + window.scrollY - ust - 8));
-      mankenGoster(AI.kb); return;
+      if (is === "kendinde") kendindeBasla(AI.kb); else mankenGoster(AI.kb);   // hangi düğmeye basıldıysa o sürer
+      return;
     }
-    if (n < 50) setTimeout(() => mankenSurdur(n + 1), 300);
+    if (n < 50) setTimeout(() => mankenSurdur(n + 1, is), 300);
   }
   const istekUret = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, b => "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"[b & 63]).join(""); };
   function girisAdresi(sg, istek, kaynak) {
@@ -3338,7 +3339,7 @@
     await uyeGiris(r.saglayici, r.token, r.ad || "");
     if (B.don && B.don !== routeNow() && /^#\//.test(B.don)) go(B.don);   // aynı sekmede girişten sonra kaldığı sayfa
     if (B.donus && !UYE) soft();   // giriş olmadı: "Giriş yapılıyor…" yerine yine giriş düğmeleri
-    if (UYE && B.is === "ai" && !NATIVE) mankenSurdur();
+    if (UYE && (B.is === "ai" || B.is === "kendinde") && !NATIVE) mankenSurdur(0, B.is);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && GIRIS_BEK) girisSor(); });
   window.addEventListener("message", e => { if (e.origin === UYE_API && e.data === "dipbu-giris") girisSor(); });
@@ -3365,9 +3366,10 @@
      favorilere ve fotoğraftan kombine (ücretsiz) bakar; Mankende gör'e basınca bu ekran açılır (Plus'ı ya da jetonu olan doğrudan kullanır). */
   const uyeOlGerek = () => !UYE && uyelikAcik() && !(HAK && (HAK.plus || HAK.jeton > 0 || HAK.hediye > 0));
   function uyeOlPencere(is) {
+    const plus = is === "kendinde" || is === "plus";   // Kendinde gör'den gelindi: ücretsiz jeton orada geçmez, söz edilmez
     GIRIS_IS = is || null;
-    openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">Üye ol, ücretsiz jetonunu al</h2>' +
-      "<p>Her pazartesi " + HAFTA_HAK + " ücretsiz jeton (1 jeton = 1 Mankende gör). Fotoğraftan kombin herkese ücretsiz.</p>" + girisDugmeleri() +
+    openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">' + (plus ? "Giriş yap" : "Üye ol, ücretsiz jetonunu al") + "</h2>" +
+      (plus ? "<p>Dipbu Plus üyesi olduğun hesapla gir.</p>" : "<p>Her pazartesi " + HAFTA_HAK + " ücretsiz jeton (1 jeton = 1 Mankende gör). Fotoğraftan kombin herkese ücretsiz.</p>") + girisDugmeleri() +
       '<p class="note">Şifre yok: Google ya da Apple hesabınla girersin. Ürünlere ve favorilere üye olmadan da bakabilirsin.</p>' +
       '<button class="btn block ghost" data-close-sheet>Şimdi değil</button></div>');
     requestAnimationFrame(() => { const sh = document.querySelector("#sheet .sheet"); if (sh) { sh.tabIndex = -1; sh.focus(); } });   // ilk düğmede odak halkası olmasın
@@ -3493,7 +3495,7 @@
   }
   // Açık jeton ekranını yerinde yenile (fiyatlar mağazadan gelince, bakiye değişince)
   const jetonCiz = () => { const sh = document.querySelector("#sheet .sheet"); if (sh && sh.querySelector(".jt-s")) sh.innerHTML = '<div class="sheet-grab"></div>' + jetonHtml(jetonPencere.o); };
-  function aiHakYenile() { const el = document.querySelector(".ai-hak"); if (el) el.outerHTML = aiHakHtml() || "<span hidden class=\"ai-hak\"></span>"; document.querySelectorAll(".jt-pill").forEach(p => { const y = jetonPill(!!p.closest(".pano-mnk")); if (y) p.outerHTML = y; else p.remove(); }); }
+  function aiHakYenile() { const el = document.querySelector(".ai-hak"); if (el) el.outerHTML = aiHakHtml() || "<span hidden class=\"ai-hak\"></span>"; document.querySelectorAll(".jt-pill").forEach(p => { const y = jetonPill(!!p.closest(".pano-mnk")); if (y) p.outerHTML = y; else p.remove(); }); document.querySelectorAll("[data-av-kendinde]").forEach(b => { b.outerHTML = kendindeDugme(); }); }
   async function hakCagir(yontem, yol, govde) {
     if (typeof fetch !== "function") return { hata: "Bağlantı kurulamadı.", ag: true };
     let r; try { r = await fetch(HAK_API + yol, { method: yontem, headers: apiBaslik(), body: govde ? JSON.stringify(govde) : undefined, keepalive: yol === "/olay" }); }
@@ -6358,9 +6360,18 @@
     return null;
   }
 
-  function avPlusPencere(ne) {
-    openSheet('<div class="av-s"><h2 id="sheet-t">' + I.kilit + "<span>Dipbu Plus'a özel</span></h2><p>" + esc(ne || "Kendinde gör") + " Dipbu Plus üyelerine açık. Plus üyesi olursan açılır: yüzünü bir kez tarayıp avatarını oluşturursun, Dipbu AI kombinlerini kendi avatarında görürsün (görsel başına " + KENDINDE_JETON + " jeton).</p>" +
-      '<button class="btn accent block" data-av-plus>Dipbu Plus\'a bak</button><button class="btn block ghost" data-close-sheet>Kapat</button></div>');
+  /* Kendinde gör (ve avatar) için ne gerektiği: Plus ve uygulamada avatar. Girişten önce de aynı bilgi verilir; ücretsiz jeton
+     burada geçmediği için jetondan söz edilmez. Sitede uygulama adresi yoksa "çok yakında", varsa indirme düğmesi. */
+  async function avPlusPencere(ne) {
+    const kb = AI.kb;
+    if (!NATIVE && !window.DIPBU_UYGULAMA) await new Promise(r => { uygLinkler(r); setTimeout(r, 1500); });
+    if (kb !== AI.kb) return;
+    const giris = !UYE && uyelikAcik(), yok = !NATIVE && magazaYok();
+    openSheet('<div class="av-s"><h2 id="sheet-t">' + I.kilit + "<span>" + esc(ne || "Kendinde gör") + "</span></h2><p>Dipbu Plus'a özel. Önce " + (NATIVE ? "yüzünü tarayıp" : "uygulamada") + " avatarını oluşturursun." +
+      (yok ? " Uygulama çok yakında App Store ve Google Play'de." : "") + "</p>" +
+      (NATIVE ? '<button class="btn accent block" data-av-plus>Dipbu Plus\'a bak</button>' : yok ? "" : '<button class="btn accent block" data-uyg-al>Uygulamayı indir</button>') +
+      (giris ? '<button class="btn line block" data-av-giris>Plus üyesiyim, giriş yap</button>' : "") +
+      '<button class="btn block ghost" data-close-sheet>Kapat</button></div>');
   }
 
   // --- Avatar oluşturma: kontroller → açık rıza → yüz tarama → üretim → aday seçimi ---
@@ -6370,7 +6381,7 @@
     if (!NATIVE) { toast("Avatarı Dipbu uygulamasından oluşturabilirsin"); return; }
     if (!UYE) { if (uyelikAcik()) uyeOlPencere(); else toast("Avatar için giriş yapmalısın"); return; }
     if (!HAK) { try { await hakDurum(true); } catch (e) {} }
-    if (!avPlus()) { avPlusPencere("Avatar ve Kendinde gör"); return; }
+    if (!avPlus()) { avPlusPencere("Avatar"); return; }
     const adEl = document.getElementById("kisi-ad"); if (adEl) TASLAK.ad = String(adEl.value).trim().slice(0, 24);
     if (!TASLAK.ad) { toast("Önce kişiye bir ad ver"); if (adEl) adEl.focus(); return; }
     const oh = avOlcuHata(); if (oh) { toast(oh.m); oh.el.focus(); return; }
@@ -6677,7 +6688,7 @@
     openSheet(avBekleHtml("Avatar", "Avatarın oluşturuluyor…", "Yaklaşık 20 sn"));
     const j = await avCagir("", { kisi: K.id, cins: K.k, boy: K.boy, kilo: K.kilo, kareler }, 90000);
     if (TASLAK !== K) return;
-    if (j.plusGerek) { avPlusPencere("Avatar ve Kendinde gör"); return; }
+    if (j.plusGerek) { avPlusPencere("Avatar"); return; }
     if (j.giris) { closeSheet(true); if (uyelikAcik()) uyeOlPencere(); return; }
     if (j.hata || !Array.isArray(j.adaylar) || !j.adaylar.length) { avTaraHata(null, j.hata || "Avatar oluşturulamadı. Biraz sonra yeniden dene."); return; }
     track("avatar_aday", {});
@@ -6717,15 +6728,15 @@
   const avSunucuSil = k => { if (avVar(k) && UYE) avCagir("/sil", { kisi: k.id }).catch(() => {}); };
 
   // --- Kendinde gör (Dipbu AI panosu) ---
-  const kendindeDugme = () => '<button class="btn line pano-manken pano-kendinde" data-av-kendinde>' + (HAK && !avPlus() ? I.kilit : I.spark) + 'Kendinde gör<span class="jt-1">' + KENDINDE_JETON + " jeton</span></button>";
+  const kendindeDugme = () => '<button class="btn line pano-manken pano-kendinde" data-av-kendinde>' + (avPlus() ? I.spark : I.kilit) + 'Kendinde gör<span class="jt-1">' + (avPlus() ? KENDINDE_JETON + " jeton" : "Plus") + "</span></button>";
   async function kendindeBasla(kb) {
     if (!kb) return;
-    if (!UYE) { if (uyelikAcik()) uyeOlPencere(kb === AI.kb ? "ai" : null); else toast("Kendinde gör için giriş yapmalısın"); return; }
+    if (!UYE) { avPlusPencere(); return; }
     if (!HAK) { try { await hakDurum(true); } catch (e) {} }
     if (!avPlus()) { avPlusPencere(); return; }
     const l = avKisiler(kb.cins);
     if (!l.length) {
-      openSheet('<div class="av-s"><h2 id="sheet-t">Önce avatarını oluştur</h2><p>' + (NATIVE ? "Profilim → Kişilerim'de " + (kb.cins === "kadin" ? "kadın" : "erkek") + " bir kişi seç ya da ekle; boyunu ve kilonu yazıp yüzünü tara." : "Avatarı Dipbu uygulamasında, Profilim → Kişilerim'den yüzünü tarayarak oluşturursun; sonra burada da kullanılır.") + "</p>" +
+      openSheet('<div class="av-s"><h2 id="sheet-t">Önce avatarını oluştur</h2><p>' + (NATIVE ? "Profilim → Kişilerim'de " + (kb.cins === "kadin" ? "kadın" : "erkek") + " bir kişi seç ya da ekle; boyunu ve kilonu yazıp yüzünü tara." : "Avatarı Dipbu uygulamasında, Profilim → Kişilerim'den yüzünü tarayarak oluşturursun; sonra burada da kullanılır." + (magazaYok() ? " Uygulama çok yakında App Store ve Google Play'de." : "")) + "</p>" +
         (NATIVE ? '<button class="btn accent block" data-av-git="#/profil">Kişilerim\'e git</button>' : "") + '<button class="btn block ghost" data-close-sheet>Kapat</button></div>');
       return;
     }
@@ -6788,7 +6799,7 @@
   // Yazarken taslağa: sayfa arkada yeniden çizilirse (katalog inince) yazılan ad, boy ve kilo kaybolmasın
   document.addEventListener("input", e => { const id = e.target && e.target.id; if (id === "kisi-boy" || id === "kisi-kilo") avOlcuAl(); else if (id === "kisi-ad" && TASLAK) TASLAK.ad = e.target.value; });
   document.addEventListener("click", e => {
-    const b = e.target && e.target.closest && e.target.closest("[data-av-olustur],[data-av-sil],[data-av-sil-onay],[data-av-tara],[data-av-tara-yeniden],[data-av-elle],[data-av-tr-kapat],[data-av-aday],[data-av-plus],[data-av-kendinde],[data-av-kisi],[data-av-yeniden],[data-av-kaydet],[data-av-git]");
+    const b = e.target && e.target.closest && e.target.closest("[data-av-olustur],[data-av-sil],[data-av-sil-onay],[data-av-tara],[data-av-tara-yeniden],[data-av-elle],[data-av-tr-kapat],[data-av-aday],[data-av-plus],[data-av-giris],[data-av-kendinde],[data-av-kisi],[data-av-yeniden],[data-av-kaydet],[data-av-git]");
     if (!b) return;
     e.preventDefault();
     const d = b.dataset;
@@ -6800,7 +6811,8 @@
     else if (d.avElle !== undefined) { if (AVT && AVT.elle) AVT.elle(); }
     else if (d.avTrKapat !== undefined) avTaraDur(AVT);
     else if (d.avAday !== undefined) avAdaySec(+d.avAday);
-    else if (d.avPlus !== undefined) { closeSheet(true); jetonPencere(); }
+    else if (d.avPlus !== undefined) { closeSheet(true); (HAK ? Promise.resolve() : hakDurum(true).catch(() => {})).then(() => jetonPencere()); }
+    else if (d.avGiris !== undefined) uyeOlPencere(AI.kb && document.querySelector(".pano") ? "kendinde" : "plus");
     else if (d.avKendinde !== undefined) kendindeBasla(AI.kb);
     else if (d.avKisi !== undefined) { const k = kisiBul(d.avKisi); if (k && AI.kb) kendindeUret(AI.kb, k); }
     else if (d.avYeniden !== undefined) { if (AV_M && AV_M.kb) kendindeUret(AV_M.kb, AV_M.kisi); }
@@ -7106,6 +7118,37 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   let lastFocus = null;
+  /* Açık pencerede geri (telefonun geri hareketi, tarayıcının geri tuşu) önce yalnızca pencereyi kapatır, sayfa yerinde kalır.
+     Pencere açılınca geçmişe aynı adresle bir kayıt eklenir. Geri basılınca o kayıt biter ve pencere kapanır (gecmisGeldi);
+     pencere düğmeyle kapanırsa kayıt pencereBirak ile geri alınır; pencereden başka sayfaya gidilirse yeni sayfa onun yerine yazılır (go). */
+  const PG = { ust: !!(history.state && history.state.pencere), geri: false, y: 0, is: null };   // ust: geçmişin tepesi pencere kaydı · geri: kaydı biz geri alıyoruz · is: geri alma bitince yapılacak
+  function pencereKaydi() {
+    if (PG.geri) { PG.is = () => { if (document.getElementById("sheet")) pencereKaydi(); }; return; }   // önceki pencerenin kaydı henüz geri alınıyor
+    if (PG.ust) return;                             // pencereden pencereye geçiş: aynı kayıt kullanılır
+    try { history.pushState({ pencere: 1 }, ""); PG.ust = true; } catch (e) {}
+  }
+  function pencereBirak() {
+    setTimeout(() => {                              // hemen değil: aynı anda yeni pencere açılabilir ya da sayfa değişebilir
+      const el = document.getElementById("sheet");
+      if (!PG.ust || PG.geri || (el && !el.dataset.kapaniyor)) return;
+      PG.geri = true; PG.y = window.scrollY; history.back();
+      setTimeout(() => { if (PG.geri) gecmisGeldi(); }, 800);   // tarayıcı haber vermediyse gezinme kilitli kalmasın
+    }, 0);
+  }
+  /* Geçmişte gezinme aynı sayfada kaldıysa yalnızca pencere kaydı değişmiştir; true dönerse sayfa yeniden çizilmez */
+  function gecmisGeldi() {
+    const biz = PG.geri, is = PG.is; PG.geri = false; PG.is = null;
+    PG.ust = !!(history.state && history.state.pencere);
+    const ayni = routeNow() === current;
+    if (ayni) {
+      const el = document.getElementById("sheet"), acik = el && !el.dataset.kapaniyor;
+      if (biz) { if (!PATHS) window.scrollTo(0, PG.y); }   // # adreslerinde tarayıcı konumu kendisi geri yüklüyor
+      else if (acik && !PG.ust) closeSheet();
+      else if (!acik && PG.ust) pencereBirak();      // ileri tuşuyla boş kayda gelindi: geri alınır
+    }
+    if (is) setTimeout(is, 0);
+    return ayni;
+  }
   function openSheet(html) {
     closeSheet(true);
     lastFocus = document.activeElement;
@@ -7114,12 +7157,14 @@
     el.innerHTML = '<div class="sheet-back" data-close-sheet></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="sheet-grab"></div>' + html + "</div>";
     document.body.appendChild(el);
     document.body.classList.add("sheet-open");
+    pencereKaydi();
     requestAnimationFrame(() => { el.classList.add("open"); const f = el.querySelector("button,a"); if (f) f.focus(); });
   }
   function closeSheet(instant) {
     const el = document.getElementById("sheet"); if (!el) return;
     document.body.classList.remove("sheet-open");
-    if (instant) el.remove(); else { el.classList.remove("open"); setTimeout(() => el.remove(), 200); }
+    if (instant) el.remove(); else { el.dataset.kapaniyor = "1"; el.classList.remove("open"); setTimeout(() => el.remove(), 200); }
+    pencereBirak();
     if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
     if (SOHBET_YENILE) { SOHBET_YENILE = false; setTimeout(sohbetTazele, instant ? 0 : 220); }
     if (GK_YENILE) { GK_YENILE = false; setTimeout(soft, instant ? 0 : 220); }   // günün kombininin görseli üretildi: kartta görünsün
@@ -7333,15 +7378,19 @@
     const ust = bar ? parseFloat(getComputedStyle(bar).top) || 0 : 0, hedef = Math.max(0, Math.round(kutu.getBoundingClientRect().top + window.scrollY - ust));
     if (window.scrollY > hedef) window.scrollTo(0, hedef);
   }
-  window.addEventListener(PATHS ? "popstate" : "hashchange", onRoute);
+  window.addEventListener("popstate", () => { if (!gecmisGeldi() && PATHS) { onRoute(); if (PG.ust) pencereBirak(); } });
+  if (!PATHS) window.addEventListener("hashchange", () => { if (routeNow() !== current) onRoute(); if (PG.ust) pencereBirak(); });
   function go(h) {            // yeni sayfaya git (geçmişe eklenir)
     h = kEkle(h);
-    if (!PATHS) { location.hash = h; return; }
+    if (PG.geri) { PG.is = () => go(h); return; }      // kapanan pencerenin kaydı geri alınırken gidilmez, bitince gidilir
     if (routeNow() === h) return;
-    history.pushState(null, "", urlOf(h)); onRoute();
+    const ust = PG.ust; PG.ust = false;                // açık pencereden gidiliyor: yeni sayfa pencere kaydının yerine geçer
+    if (!PATHS) { if (ust) location.replace(h); else location.hash = h; return; }
+    history[ust ? "replaceState" : "pushState"](null, "", urlOf(h)); onRoute();
   }
   function goReplace(h) {     // geçmişe eklemeden git: geçmişteki son kayıt bu adres olur (yığın da öyle)
     h = kEkle(h);
+    if (PG.geri) { PG.is = () => goReplace(h); return; }
     if (routeNow() === h) return;
     yerine = true;
     if (!PATHS) { location.replace(h); return; }
@@ -7349,6 +7398,7 @@
   }
 
   function goBack(parent) {
+    if (PG.ust || PG.geri) { PG.is = () => goBack(parent); closeSheet(true); pencereBirak(); return; }   // önce pencere kaydı biter, sonra sayfa
     if (stack.length > 1) history.back();
     else { stack.length = 0; go(parent || "#/"); }
   }
