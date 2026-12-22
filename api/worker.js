@@ -17,6 +17,7 @@ import { Uye, uyeIstek, uyeDonus } from "./uye.js";
 import { Manken, mankenUcu, gkMankenUret } from "./manken.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul } from "./hak.js";
 import { metinUsd } from "./maliyet.js";
+import { guncellemeTik } from "./guncelleme.js";
 import { Avatar, avatarUcu, avatarHesapSil } from "./avatar.js";
 import { Bildirim, bildirimIstek, bildirimNesne, bildirimUye, bildirimHesapSil, saOku } from "./bildirim.js";
 import { yonetimAcik } from "./yonetim.js";
@@ -216,7 +217,9 @@ const cevap = (govde, durum, koken) => new Response(JSON.stringify(govde), { sta
 
 export default {
   // Zamanlanmış iş (wrangler.toml [triggers]): günün kombini görselleri
-  async scheduled(event, env, ctx) { ctx.waitUntil(gkMankenUret(env)); const D = defter(env); if (D) ctx.waitUntil(D.temizle().catch(() => {}));
+  async scheduled(event, env, ctx) { const D = defter(env); if (D) ctx.waitUntil(guncellemeTik(env, D).catch(() => {}));   // ürün yenilemeyi başlatır (api/guncelleme.js)
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 24) return;   // bu dakika yalnızca ürün yenileme içindir
+    ctx.waitUntil(gkMankenUret(env)); if (D) ctx.waitUntil(D.temizle().catch(() => {}));
     const B = bildirimNesne(env); if (B) ctx.waitUntil(B.tik().catch(() => {})); },   // bildirimler kendi alarmıyla çalışır; bu yedeği
   async fetch(req, env, ctx) {
     const url = new URL(req.url), koken = req.headers.get("origin") || "", izinli = IZINLI_KOKEN.test(koken) ? koken : "";
