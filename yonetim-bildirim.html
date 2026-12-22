@@ -4,58 +4,12 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dipbu · Bildirim gönder</title>
+<title>Dipbu · Yönetim · Bildirim</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/yonetim.css?v=1">
 <style>
-@font-face{font-family:"Outfit";src:url(assets/fonts/outfit-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
-@font-face{font-family:"Outfit";src:url(assets/fonts/outfit-latin-ext.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
-:root{--ink:#000;--ink-2:#3a3a40;--muted:#6b6b72;--line:#e6e6ea;--fog:#f3f3f6;--red:#d6143f;--ok:#0a7a38;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--display:"Outfit",var(--font)}
-*{box-sizing:border-box}
-[hidden]{display:none !important}
-body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
-main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header img{height:26px;display:block}
-h1{font:600 28px/1.1 var(--display);letter-spacing:-.02em;margin:18px 0 4px}
-h2{font:600 19px var(--display);letter-spacing:-.01em;margin:30px 0 10px}
-.alt{color:var(--muted);font-size:13.5px;margin:0}
-button,input{font:inherit}
-.btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
-.btn.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.btn:disabled{opacity:.5;cursor:default}
-input{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4d4da;background:#fff;font-size:16px}
-.giris{max-width:360px;margin:60px auto;display:flex;flex-direction:column;gap:10px}
-.hata{color:var(--red);font-size:14px;min-height:20px;margin:0}
-.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.kart{padding:14px;border-radius:14px;background:var(--fog)}
-.kart small{display:block;color:var(--muted);font-size:12.5px}
-.kart b{display:block;font:600 26px/1.15 var(--display);letter-spacing:-.02em;margin-top:2px}
-.kart i{font-style:normal;font-size:12.5px;color:var(--ink-2)}
-.tablo{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
-table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
-th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}
-thead th{font-weight:600;color:var(--ink-2);background:#fafafb}
-thead th:first-child{background:#fafafb}
-tr:last-child td{border-bottom:0}
-.sec{display:flex;gap:8px;flex-wrap:wrap}
-.sec button{min-height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--fog);font-weight:600;cursor:pointer}
-.sec button.on{background:var(--ink);color:#fff}
-.satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.anahtar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border-radius:14px;border:1px solid var(--line)}
-.anahtar p{margin:0}
-.durum{font-weight:700}
-.durum.acik{color:var(--ok)}
-.not{color:var(--muted);font-size:13px;margin:8px 0 0}
-.kodlink{color:var(--muted);font-size:12.5px}
-.uyearac{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
-.uyearac input{min-height:38px;font-size:14px;width:240px}
-#uyeTablo td:first-child{max-width:280px;overflow:hidden;text-overflow:ellipsis}
-.rozet{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--fog);font-size:12px;font-weight:600;color:var(--ink-2)}
-.rozet.plus{background:#000;color:#fff}
-select,textarea{font:inherit;font-size:16px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid #d4d4da;background:#fff;color:var(--ink);width:100%}
-textarea{min-height:76px;resize:vertical;display:block}
+main{max-width:760px}
+select{width:100%}
 .alan{margin-top:14px}
 .alan label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
 .alan label small{font-weight:400;color:var(--muted)}
@@ -68,12 +22,15 @@ textarea{min-height:76px;resize:vertical;display:block}
 .say{margin:16px 0 12px;font-size:16px}
 .tablo td{white-space:normal;vertical-align:top}
 .tablo td:first-child{min-width:190px;max-width:300px}
-.mini{min-height:32px;padding:0 12px;border-radius:16px;font-size:13px}
 </style>
 </head>
 <body>
+<header class="ust"><div>
+  <div class="ilk"><a href="./"><img src="assets/logo.svg" alt="Dipbu"></a></div>
+  <nav class="sekme" aria-label="Yönetim"><a href="yonetim.html#ozet">Özet</a><a href="yonetim.html#uyeler">Üyeler</a><a href="yonetim.html#gelir">Gelir</a><a href="yonetim.html#kodlar">Kodlar</a><a href="yonetim.html#urunler">Sistem</a><a href="yonetim-bildirim.html" aria-current="page">Bildirim</a><a href="yonetim.html#ayarlar">Ayarlar</a></nav>
+  <script>(function(){var n=document.querySelector(".sekme"),a=n.querySelector("[aria-current]");n.scrollLeft=a.offsetLeft-n.offsetLeft-60})()</script>
+</div></header>
 <main>
-  <header><a href="yonetim.html"><img src="assets/logo.svg" alt="Dipbu"></a><a class="alt" href="yonetim.html">Yönetim özeti</a></header>
   <div class="giris" id="giris">
     <h1>Bildirim gönder</h1>
     <input id="parola" type="password" autocomplete="current-password" placeholder="Yönetim parolası">

@@ -2564,7 +2564,7 @@
     }
     o.title = BRANDS[s].name; o.prep = prep; o.adim = sadece ? 2 : 4; if (entry) o.entry = entry;
     NP.StoreCart.open(o).catch(() => toast("Mağaza sayfası açılamadı"));
-    track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length });
+    track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
   // Bağlantıyla sepet kuran mağaza (Shopify): uygulamada ödeme sayfası yine uygulama içinde açılır
   function cartShop(s, link) {
@@ -2575,7 +2575,7 @@
       cart: "return JSON.stringify({ items: [{ ok: true }], count: " + rows.length + ", total: null });",
       prep: "(" + INJ_PREP.toString() + ")();0", fill: "" })
       .catch(() => toast("Mağaza sayfası açılamadı"));
-    track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length });
+    track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
   function autoDone() {      // mağaza ekranı kapanınca: neyin eklendiğini, neyin eklenemediğini olduğu gibi göster
     const s = autoStore, r = autoRes; autoStore = ""; const sirada = !!sira && sira.l[sira.i] === s;
@@ -7533,7 +7533,7 @@
     const d = t.dataset;
     if (d.out !== undefined) {   // bağlantı normal açılır (yeni sekme); önce kodu panoya kopyala
       if (d.copygo) { copyText(d.copygo, () => {}); toast(d.copygo + " kopyalandı, mağaza açılıyor"); track("copy_code", { code: d.copygo, brand: d.out }); }
-      track("outbound_click", { brand: d.out, campaign: d.ck || "" }); hakOlay("magaza_git"); return;
+      track("outbound_click", { brand: d.out, campaign: d.ck || "" }); hakOlay("magaza_git", { magaza: d.out }); return;
     }
     if (d.closeSheet !== undefined) { closeSheet(); return; }
     if (d.addrSave !== undefined) { e.preventDefault(); addrSave(); return; }

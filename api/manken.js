@@ -340,6 +340,7 @@ async function jpegYap(env, veri) {
 
 export class Manken extends DurableObject {
   // Nesne türleri (adıyla): "k|<anahtar>" bir kombinin görseli · "sayac|<gün>" günlük üretim · "taban|<sürüm>|<cins>|<tohum>" manken
+  async kac() { return (await this.ctx.storage.get("n")) || 0; }   // yönetim özeti: bugün kaç görsel
   async bak(sinir) { return ((await this.ctx.storage.get("n")) || 0) < sinir; }
   async say() {
     const n = (await this.ctx.storage.get("n")) || 0;
