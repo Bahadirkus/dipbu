@@ -24,6 +24,10 @@ on:
         description: "1 ise bütün markalar yazılır"
         required: false
         default: ""
+      dokum:
+        description: "1 ise yalnızca feed dökümü yazılır (tools/feed/dokum.js): kategori ve cinsiyet kurallarını bütün ürünlerde denemek için"
+        required: false
+        default: ""
 jobs:
   tani:
     runs-on: ubuntu-latest
@@ -32,7 +36,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Feed dökümü
+        if: ${{ inputs.dokum == '1' }}
+        env:
+          FEED_BASE: ${{ secrets.FEED_BASE }}
+        run: node tools/feed/dokum.js ${{ inputs.magazalar }}
       - name: Feed alanlarını incele
+        if: ${{ inputs.dokum != '1' }}
         env:
           FEED_BASE: ${{ secrets.FEED_BASE }}
           LIMIT: ${{ inputs.limit }}
@@ -42,5 +52,5 @@ jobs:
           MARKA_TUM: ${{ inputs.marka_tum }}
         run: node tools/feed/alanlar.js ${{ inputs.magazalar }}
       - name: Mağaza geneli sepet indirimleri (dosyaya yazılmaz, yalnızca log)
-        if: ${{ always() }}
+        if: ${{ always() && inputs.dokum != '1' }}
         run: cp data/products.js /tmp/p.js && AYRINTI=1 node tools/feed/sepet-teklif.js /tmp/p.js
