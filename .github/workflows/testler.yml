@@ -8,6 +8,7 @@ on:
     branches: [main]
 permissions:
   contents: read
+  actions: read   # son başarılı yayını okumak için
 concurrency:
   # Pull request'e yeni değişiklik gelince eski deneme bırakılır; yayında her çalışma kendi grubunda (sırayı yayin.yml tutar)
   group: testler-${{ github.event.pull_request.number || github.run_id }}
@@ -17,8 +18,25 @@ jobs:
     name: Paketi hazırla
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs: { veri: "${{ steps.kapsam.outputs.veri }}" }
     steps:
       - uses: actions/checkout@v4
+      # Ürün yenilemenin başlattığı yayında: son başarılı yayından beri yalnız ürün verisi mi değişti? Öyleyse ürün, fiyat, stok ve sepetle
+      # ilgisi olmayan bir test (ör. kombin önerisi) yeni fiyatları durdurmaz, yönetim sayfasında uyarı olur (tools/yayin-kapisi.js).
+      # Kanıtlanamazsa, kod gönderiminde ve pull request'te bütün testler zorunludur.
+      - name: Yalnız veri mi değişti?
+        id: kapsam
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=0
+          CANLI=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/yayin.yml/runs?branch=main&status=success&per_page=1" -q '.workflow_runs[0].head_sha' || true)
+          echo "canlıdaki: $CANLI"
+          if [ -n "$CANLI" ] && git clone -q --bare --filter=blob:none --depth 200 --branch main "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/gecmis"; then
+            V=$(node tools/yayin-kapisi.js "$RUNNER_TEMP/gecmis" "$CANLI" "$GITHUB_SHA")
+          fi
+          echo "yalnız veri: $V"; echo "veri=$V" >> "$GITHUB_OUTPUT"
       - name: Katalogu al ("katalog" dalı)
         run: |
           rm -rf data/katalog && mkdir -p data/katalog
@@ -84,4 +102,7 @@ jobs:
         with: { node-version: 22 }
       # jsdom kapanan pencereleri tam bırakmıyor; uzun bölümler 4 GB varsayılan sınırı aşabiliyor (makinede 16 GB var)
       - name: Testler (biri kalırsa yayın durur)
+        env: { VERI: "${{ needs.hazirla.outputs.veri }}", UYARI_DOSYA: "${{ runner.temp }}/uyari-${{ matrix.parca }}.json" }
         run: PARCA=${{ matrix.parca }}/8 KAT=data/katalog node --max-old-space-size=8192 tools/yayin-testi.js
+      - uses: actions/upload-artifact@v4
+        with: { name: "uyari-${{ matrix.parca }}", path: "${{ runner.temp }}/uyari-${{ matrix.parca }}.json", retention-days: 1, if-no-files-found: ignore }

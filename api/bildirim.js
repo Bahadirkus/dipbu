@@ -24,7 +24,7 @@
      GET/POST /bildirim/besleme                               ürün yenileme (imzalı; aşağıda beslemeImza)
      /bildirim/yonetim/…                                      yönetim sayfası (x-dipbu-yonetim) */
 import { DurableObject } from "cloudflare:workers";
-import { AYAR, trGun, trHafta, trHaftaGunu, trAn, trSaat, sessizMi, etkinAn } from "./bildirim-ayar.js";
+import { sinirda, AYAR, trGun, trHafta, trHaftaGunu, trAn, trSaat, sessizMi, etkinAn } from "./bildirim-ayar.js";
 import { kimlikBul } from "./hak.js";
 import { yonetimRet } from "./yonetim.js";
 
@@ -301,8 +301,9 @@ export class Bildirim extends DurableObject {
   // --- Kampanya ---
   // Kişi başı sınır: o gün ve son 7 günde giden kampanya + özet (test gönderimi sayılmaz)
   _sinirda(kim, t) {
+    if (!AYAR.KAMPANYA_GUN && !AYAR.KAMPANYA_HAFTA) return false;
     const r = this._bir("SELECT COALESCE(SUM(gun = ?), 0) g, COUNT(*) h FROM gonderi WHERE kim = ? AND tur IN ('kampanya', 'ozet') AND t > ?", trGun(t), kim, t - 7 * GUN);
-    return r.g >= AYAR.KAMPANYA_GUN || r.h >= AYAR.KAMPANYA_HAFTA;
+    return sinirda(r.g, r.h);
   }
   _hedefSql(h, herkes) {
     let w = "c.kampanya = 1"; const b = [];
@@ -318,6 +319,9 @@ export class Bildirim extends DurableObject {
   }
   async kampanyaEkle(o) {
     const t = this._simdi(), z = etkinAn(Math.max(o.zaman || 0, t));
+    // Yanlışlıkla iki kez gönderme: aynı yazı aynı kişilere bir gün içinde ikinci kez, ancak yönetici ayrıca onaylarsa gider
+    const e = o.tekrar ? null : this._bir("SELECT zaman, durum FROM kampanya WHERE baslik = ? AND metin = ? AND hedef = ? AND durum IN ('bekliyor', 'gidiyor', 'gitti') AND ABS(zaman - ?) < ? ORDER BY id DESC LIMIT 1", o.baslik, o.metin, JSON.stringify(o.hedef), z, GUN);
+    if (e) return { hata: "Aynı bildirim zaten " + (e.durum === "bekliyor" ? "planlı." : "gönderildi."), ayni: e.zaman };
     const r = this._bir("INSERT INTO kampanya (baslik, metin, yol, hedef, zaman, durum, olusturma, deneme) VALUES (?, ?, ?, ?, ?, 'bekliyor', ?, ?) RETURNING id", o.baslik, o.metin, o.yol, JSON.stringify(o.hedef), z, t, this._herkes() ? 0 : 1);
     await this._kur(); return { ok: true, id: r.id, zaman: z };
   }
@@ -440,14 +444,14 @@ export async function bildirimIstek(req, env, url, cevap, izinli) {
       if (is === "iptal") { const r = await B.kampanyaIptal(+g.id || 0); return cevap(r, r.hata ? 400 : 200, izinli); }
       const h = g.hedef || {}, hedef = h.tur === "cins" && /^(kadin|erkek)$/.test(h.v) ? { tur: "cins", v: h.v } : h.tur === "magaza" && /^[a-z0-9_-]{1,40}$/i.test(h.v || "") ? { tur: "magaza", v: h.v } : h.tur === "herkes" ? { tur: "herkes" } : null;
       if (is === "say") return hedef ? cevap(await B.hedefSay(hedef, +g.zaman || 0), 200, izinli) : cevap({ hata: "Hedef seç." }, 400, izinli);
-      const o = { baslik: kisa(g.baslik, 60), metin: kisa(g.metin, 180), yol: yolTemiz(g.yol), hedef, zaman: +g.zaman || 0 };
+      const o = { baslik: kisa(g.baslik, 60), metin: kisa(g.metin, 180), yol: yolTemiz(g.yol), hedef, zaman: +g.zaman || 0, tekrar: g.tekrar === true };
       if (!o.baslik || !o.metin) return cevap({ hata: "Başlık ve metin gerekli." }, 400, izinli);
       if (!o.yol) return cevap({ hata: "Açılacak sayfa Dipbu'nun bir sayfası olmalı (ör. /marka/koton)." }, 400, izinli);
       if (is === "deneme") { const r = await B.denemeGonder(o); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (is !== "gonder") return cevap({ hata: "yok" }, 404, izinli);
       if (!hedef) return cevap({ hata: "Hedef seç." }, 400, izinli);
       if (o.zaman > Date.now() + 60 * GUN) return cevap({ hata: "Gönderim en çok 60 gün sonrasına kurulabilir." }, 400, izinli);
-      return cevap(await B.kampanyaEkle(o), 200, izinli);
+      { const r = await B.kampanyaEkle(o); return cevap(r, r.hata ? 409 : 200, izinli); }
     }
     const g = await req.json().catch(() => ({})), K = await kimlikBul(req, env, g); if (!K.uye && !K.cihaz) return cevap({ hata: "Cihaz kimliği yok." }, 400, izinli);
     // Üyenin kendi hesabındaki veri (favoriler ve kombinler zaten orada durur; buraya kopyası istenmez)

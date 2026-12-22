@@ -77,7 +77,20 @@ function nextOku(html) {
     if (!sz.includes(ad)) sz.push(ad);
     if (!p.addToBasketDisabled && typeof v.quantity === "number" && v.quantity > 0 && !stok.includes(ad)) stok.push(ad);
   }
-  return { sz, stok, barkod, renk: temiz(p.color && (p.color.name || p.color.value || p.color)), ad: temiz(p.productName) };
+  return { sz, stok, barkod, fiyat: nextFiyat(p), varMi: !p.addToBasketDisabled && p.variants.some(v => v.quantity > 0), renk: temiz(p.color && (p.color.name || p.color.value || p.color)), ad: temiz(p.productName) };
+}
+/* Aynı veriden fiyat (Columbia): price.newPrice / oldPrice. Sayfa tek ürün için geçerli bir sepet fiyatı yazıyorsa ("Sepette 1.599,92 TL",
+   "1 Üründe Sepette 1.799,91 TL"; tarihi geçerli ve sitede gösterilen metin) o alınır: feed'in fiyatı da budur (22 Aralık 2026, 7 ürün).
+   "2 Ürün ve Üzerinde …" ve "Üyelerine Ek %5" koşulludur, alınmaz. Döner: [fiyat, liste fiyatı] ya da null. */
+function nextFiyat(p, simdi = Date.now()) {
+  const f = p && p.price; if (!f || !(f.newPrice > 0) || (f.currencyCode && f.currencyCode !== "TRY")) return null;
+  let now = f.newPrice; const gez = x => Array.isArray(x) ? x : x && typeof x === "object" ? [].concat(...Object.values(x).map(gez)) : [];
+  for (const x of gez((p.sectionGroupedTexts || {}).ProductDetail)) {
+    const m = x && x.showOnWeb && /^(?:1 Üründe )?Sepette (\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?) TL$/.exec(temiz(x.text)); if (!m) continue;
+    const a = Date.parse(x.startDate + "+03:00"), b = Date.parse(x.endDate + "+03:00"), v = +m[1].replace(/\./g, "").replace(",", ".");
+    if (a <= simdi && simdi <= b && v > 0 && v < now) now = v;
+  }
+  return [now, Math.max(f.oldPrice || 0, f.newPrice)];
 }
 function htmlOku(html) {
   const ld = ldBeden(jsonLd(html));
@@ -95,4 +108,4 @@ function kesit(html) {
   }
   return out.join(" ‖ ");
 }
-module.exports = { htmlOku, akinonOku, nextOku, jsonLd, ldBeden, kesit, stoktaMi };
+module.exports = { htmlOku, akinonOku, nextOku, nextFiyat, jsonLd, ldBeden, kesit, stoktaMi };
