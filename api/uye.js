@@ -159,6 +159,28 @@ export class Uye extends DurableObject {
     return Date.now() - v.at > 10 * 60e3 ? null : { saglayici: v.saglayici, token: v.token, ad: v.ad || "" };
   }
   async alarm() { if (await this.ctx.storage.get("donus")) await this.ctx.storage.deleteAll(); }   // yalnızca alınmamış giriş kayıtları
+  /* Geri yükleme (api/geri.js). 1) geriHazirla: dönülecek yer ayarlanır, şimdiki hâlin yer imi döner; 2) geriBasla: nesne kapanır, açılırken
+     eski hâl gelir; 3) geriBitir: gelen hâl aynı üyenin mi bakılır, sürümler ileri alınır. Profil ve Apple bağlantısı bugünkü hâliyle kalır. */
+  _yer(t) { return this.ctx.storage.getBookmarkForTime(t); }
+  _don(yer) { return this.ctx.storage.onNextSessionRestoreBookmark(yer); }
+  async geriSay() {
+    if (!(await this.ctx.storage.get("profil"))) return null; const v = (await this.ctx.storage.get("veri")) || {}, n = k => (v[k] || []).length;
+    let sohbet = 0; try { sohbet = this.ctx.storage.sql.exec("SELECT COUNT(*) n FROM sohbet WHERE d IS NOT NULL").one().n; } catch (e) {}
+    return { urun: n("like"), magaza: n("fav"), kombin: n("kombinler"), kisi: n("kisiler"), sohbet };
+  }
+  async geriHazirla(yer, zorla) {   // zorla: yanlış hâle dönüldüyse (profil yok) eskisine dönüş
+    const st = this.ctx.storage, profil = await st.get("profil"); if (!profil && !zorla) return { hata: "Üyenin kaydı yok." };
+    const i = { profil, apple: (await st.get("apple")) || null, surum: (await st.get("surum")) || 0, sohbetV: (await st.get("sohbetV")) || 0 };
+    i.once = await this._don(typeof yer === "number" ? await this._yer(yer) : yer); return i;
+  }
+  async geriBasla() { await this.ctx.storage.sync(); this.ctx.abort("geri yükleme"); }
+  async geriBitir(i) {
+    const st = this.ctx.storage, p = await st.get("profil"); if (!p || p.olusturma !== i.profil.olusturma) return { hata: "O tarihte bu üyenin kaydı yok; hiçbir şey değişmedi." };
+    await st.put({ profil: i.profil, surum: Math.max(i.surum, (await st.get("surum")) || 0) + 1 }); if (i.apple) await st.put("apple", i.apple);
+    const v = Math.max(i.sohbetV, (await st.get("sohbetV")) || 0) + 1; try { st.sql.exec("UPDATE sohbet SET v = ?", v); } catch (e) {} await st.put("sohbetV", v);   // telefonlar sohbetleri yeniden alır
+    return { say: await this.geriSay() };
+  }
+  async denemeYaz(v) { if (!(await this.ctx.storage.get("profil"))) await this.kayit({ saglayici: "deneme" }); await this.ctx.storage.put("veri", { like: [v] }); }   // yalnızca geri.js DENEME nesnesi
   async sil(t) {
     const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return false;
     await this.ctx.storage.deleteAll();

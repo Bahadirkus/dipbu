@@ -19,6 +19,7 @@ import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul
 import { metinUsd } from "./maliyet.js";
 import { guncellemeTik, guncellemeOku } from "./guncelleme.js";
 import { yayinBak } from "./yayin-bak.js";
+import { geriTik } from "./geri.js";
 import { anlikIstek } from "./anlik.js";
 import { Avatar, avatarUcu, avatarHesapSil } from "./avatar.js";
 import { Bildirim, bildirimIstek, bildirimNesne, bildirimUye, bildirimHesapSil, saOku } from "./bildirim.js";
@@ -223,6 +224,7 @@ export default {
   async scheduled(event, env, ctx) { const D = defter(env); if (D) ctx.waitUntil(guncellemeTik(env, D).catch(() => {}));   // ürün yenilemeyi başlatır (api/guncelleme.js)
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 24) return;   // bu dakika yalnızca ürün yenileme içindir
     if (D) ctx.waitUntil(yayinBak(env, D, o => bildirimNesne(env).denemeGonder(o)).catch(() => {}));   // yayın durduysa haber ver
+    if (D && env.UYE) ctx.waitUntil(geriTik(env, D).catch(() => {}));   // üye kaydını geri yükleme düzeni haftada bir deneme kaydında sınanır
     ctx.waitUntil(gkMankenUret(env)); if (D) ctx.waitUntil(D.temizle().catch(() => {}));
     const B = bildirimNesne(env); if (B) ctx.waitUntil(B.tik().catch(() => {})); },   // bildirimler kendi alarmıyla çalışır; bu yedeği
   async fetch(req, env, ctx) {
