@@ -52,6 +52,50 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   BOLUM.slice().sort((a, b) => b.sure - a.sure || a.no - b.no).forEach(b => { const k = p.reduce((x, y) => y.sure < x.sure ? y : x); k.sure += b.sure; k.l.push(b); });
   return p.map(x => x.l.sort((a, b) => a.no - b.no)); };
 (async () => {
+  /* Uygulamada fiyatların tazeliği: yavaş ya da kesik ağda eski liste güncelmiş gibi gösterilmez, güncel liste gelince ekran yenilenir */
+  bolum(30, async () => { {
+    const guncelMi = t => [...t.d.querySelectorAll(".pcard")].every(k => /GÜNCEL /.test(k.textContent));
+    const ham = fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"), an = d => new Date(d + 3 * 3600e3).toISOString().slice(0, 16);
+    const surum = t => (t === yeniT ? ham.replace(/, n:"/g, ', n:"GÜNCEL ') : ham).replace(/PRODUCTS_SEEN_AT = "[^"]+"/, 'PRODUCTS_SEEN_AT = "' + t + '"').replace(/PRODUCT_SEEN = (\{[^}]+\})/, (m, j) => "PRODUCT_SEEN = " + j.replace(/"\d{4}-[^"]+"/g, '"' + t + '"'));
+    const yeniT = an(Date.now() - 36e5), tazeT = an(Date.now() - 5 * 36e5), eskiT = an(Date.now() - 9 * 864e5);
+    const kur = async (kopya, urun) => { const yazilan = []; const t = await ac("/", w => { w.localStorage.clear();
+      w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} };
+      const istekOl = (sonuc) => { const r = { result: sonuc }; return r; };
+      w.indexedDB = { open: () => { const r = {}; r.result = { close() {}, transaction: () => { const x = { objectStore: () => ({ get: () => istekOl(kopya), put: v => { yazilan.push(v); return istekOl(); } }) }; setTimeout(() => x.oncomplete && x.oncomplete(), 5); return x; } }; setTimeout(() => r.onsuccess && r.onsuccess(), 5); return r; } };
+      w.fetch = async u => { const s = String(u), T = x => ({ ok: true, status: 200, text: async () => x, json: async () => ({}) });
+        if (/\/data\/products\.js/.test(s)) return T(await urun());
+        if (/\/data\/campaigns\.js/.test(s)) return T(fs.readFileSync(path.join(ROOT, "data/campaigns.js"), "utf8"));
+        throw new Error("yok"); }; }); return Object.assign(t, { yazilan, not: () => (t.d.querySelector(".eski-not") || {}).textContent || "" }); };
+    // 1) İnternet yok: paketteki liste tarihiyle; bağlantı gelince yerinde güncellenir ve kopya saklanır
+    let ag = false; const a = await kur(null, async () => { if (!ag) throw new Error("ağ yok"); return surum(yeniT); });
+    bak("uygulama, internet yok: liste açılır, fiyatların güncel olmadığı ve tarihi yazar", a.kart() > 0 && /Güncel fiyatlar alınamadı\. Gördüklerin .+ tarihli/.test(a.not()), a.kart() + " kart · " + a.not());
+    ag = true; a.w.dispatchEvent(new a.w.Event("online")); await bekle(2500);
+    bak("uygulama: internet gelince güncel liste yerinde açılır, uyarı kalkar, son kopya saklanır", !a.not() && guncelMi(a) && a.w.PRODUCTS_SEEN_AT === yeniT && a.kart() > 0 && a.yazilan.length === 1 && a.hatalar.length === 0, a.not() + " " + a.w.PRODUCTS_SEEN_AT + " " + a.hatalar.join(" · "));
+    a.w.close();
+    // 2) Yavaş ağ, son kopya bugünden: 4 sn sonra onunla açılır, uyarı yazar, güncel liste gelince kalkar
+    let birak; const b = await kur(surum(tazeT), () => new Promise(r => { birak = () => r(surum(yeniT)); })); await b.durul(); await bekle(3500);
+    bak("uygulama, yavaş ağ: bugünkü son kopyayla açılır ve \"Fiyatlar güncelleniyor\" yazar", b.kart() > 0 && /^Fiyatlar güncelleniyor\./.test(b.not()) && b.w.PRODUCTS_SEEN_AT === tazeT, b.kart() + " kart · " + b.not());
+    birak(); await bekle(2500);
+    bak("uygulama, yavaş ağ: indirme yarıda kesilmez, güncel liste gelince uyarı kalkar", !b.not() && guncelMi(b) && b.w.PRODUCTS_SEEN_AT === yeniT && b.hatalar.length === 0, b.not() + b.hatalar.join(" · "));
+    b.w.close();
+    // 3) Yavaş ağ, son kopya eski: eski fiyat gösterilmez, güncel liste beklenir
+    const c = await kur(surum(eskiT), () => new Promise(r => { birak = () => r(surum(yeniT)); })); await bekle(5000);
+    bak("uygulama, yavaş ağ: günler önceki fiyatlar gösterilmez, güncel liste beklenir", c.kart() === 0 && !!c.d.querySelector(".iskelet"), c.kart() + " kart");
+    birak(); await bekle(2500);
+    bak("uygulama, yavaş ağ: güncel liste gelince uyarısız açılır", c.kart() > 0 && !c.not() && c.w.PRODUCTS_SEEN_AT === yeniT && c.hatalar.length === 0, c.kart() + " kart " + c.hatalar.join(" · "));
+    c.w.close();
+  } });
+  /* Önden indirme: arama kutusuna dokununca dizin ve adlar iner, sayfa bu yüzden yeniden çizilmez */
+  if (katVar) bolum(15, async () => { {
+    const t = await ac("/"), once = t.istenen.slice(), kart = t.d.querySelector(".pcard");
+    t.d.getElementById("pq").focus(); await bekle(3500);
+    bak("arama kutusuna dokununca arama dosyaları önden iner", !once.includes("adlar.js") && t.istenen.includes("adlar.js") && t.istenen.includes("suzgec.js"), t.istenen.join(","));
+    bak("önden indirme sayfayı yeniden çizmez, odak kutuda kalır", t.d.contains(kart) && t.d.activeElement.id === "pq" && t.hatalar.length === 0, t.hatalar.join(" · "));
+    t.w.close();
+    const k = await ac("/kategoriler");
+    bak("Kategoriler açılınca süzgeç dizini önden iner, ürün adları inmez", k.istenen.includes("suzgec.js") && !k.istenen.includes("adlar.js") && k.hatalar.length === 0, k.istenen.join(","));
+    k.w.close();
+  } });
   // Sırayla öde (uygulama): sepetteki mağazalar tek düğmeyle arka arkaya açılır; kart ekranına gidenler önce, yalnızca sepet olanlar sonra
   bolum(12, async () => { {
     const w0 = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(w0);
