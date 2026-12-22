@@ -2095,24 +2095,18 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       t.w.close();
     } })();
   } });
-  // Profil resmi: hesap sahibinin avatarının yüzü; sahibi belli değilse, avatar yoksa ya da görsel inmezse baş harf
-  bolum(25, async () => { {
-    const A = "a".repeat(32), B = "b".repeat(32), av = (t, c) => ({ t, at: 1, cins: c || "erkek" });
-    const kur = async (kisiler, uye) => { const t = await ac("/profil", w => {
-      w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}), text: async () => "" });
-      if (uye !== false) w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "oturum.imza", ad: "Ali Can", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }));
-      w.localStorage.setItem("ir-kisiler", JSON.stringify(kisiler)); });
-      const a = t.d.querySelector("#app .pr-kimlik a.pr-bas"), im = a && a.querySelector("img");
-      return { t, a, im, src: im ? im.getAttribute("src") : "", href: a ? a.getAttribute("href") : "", harf: a ? a.textContent : "" }; };
-    const dene = async (ad, kisiler, kosul, uye) => { const r = await kur(kisiler, uye); bak("profil resmi: " + ad, kosul(r) && !r.t.hatalar.length, r.src + " " + r.href + " " + r.harf + " " + r.t.hatalar.join(" · ")); r.t.w.close(); };
-    await dene("“Ben” kişisinin avatarı görünür (eşininki değil), dokununca o kişi açılır; görsel inmezse harf kalır",
-      [{ id: "k1", ad: "Eşim", k: "kadin", av: av(B, "kadin") }, { id: "k2", ad: "Ben", k: "erkek", av: av(A) }],
-      r => r.src.endsWith("/avatar/" + A + ".jpg") && /kisi\/k2$/.test(r.href) && r.harf === "A" && (r.im.dispatchEvent(new r.t.w.Event("error")), !r.a.querySelector("img")));
-    await dene("hesaptaki adla eşleşen kişi", [{ id: "k1", ad: "Veli", k: "erkek", av: av(B) }, { id: "k2", ad: "ali", k: "erkek", av: av(A) }], r => r.src.includes(A) && /k2$/.test(r.href));
-    await dene("yalnız eşin avatarı varsa harf kalır", [{ id: "k1", ad: "Eşim", k: "kadin", av: av(B, "kadin") }], r => !r.im && r.harf === "A" && /kisi\/yeni$/.test(r.href));
-    await dene("sahibi belli olmayan iki avatarda harf kalır", [{ id: "k1", ad: "Veli", k: "erkek", av: av(B) }, { id: "k2", ad: "Can", k: "erkek", av: av(A) }], r => !r.im && r.harf === "A");
-    await dene("avatar yoksa harf", [], r => !r.im && r.harf === "A" && /kisi\/yeni$/.test(r.href));
-    await dene("girişsizken yok", [{ id: "k2", ad: "Ben", k: "erkek", av: av(A) }], r => !r.a, false);
+  // Kişilerim: her satırda kişinin kendi avatarının yüzü; avatar yoksa ya da görsel inmezse baş harf. Hesap dairesi hep baş harf
+  bolum(8, async () => { {
+    const A = "a".repeat(32), B = "b".repeat(32), av = (t, c) => ({ t, at: 1, cins: c });
+    const t = await ac("/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}), text: async () => "" });
+      w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "oturum.imza", ad: "Ali Can", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }));
+      w.localStorage.setItem("ir-kisiler", JSON.stringify([{ id: "k1", ad: "Ben", k: "erkek", av: av(A, "erkek") }, { id: "k2", ad: "Eşim", k: "kadin", av: av(B, "kadin") }, { id: "k3", ad: "ilker", k: "erkek" }, { id: "k4", ad: "Kızım", k: "cocuk" }])); });
+    const y = id => t.d.querySelector('#app a.p-row[href$="kisi/' + id + '"] .kisi-yuz'), src = id => { const im = y(id) && y(id).querySelector("img"); return im ? im.getAttribute("src") : ""; };
+    bak("Kişilerim: her kişide kendi avatarı", src("k1").endsWith("/avatar/" + A + ".jpg") && src("k2").endsWith("/avatar/" + B + ".jpg"), src("k1") + " " + src("k2"));
+    bak("Kişilerim: avatarı olmayanda baş harf (Türkçe büyük harfle), yeni kişide artı", !src("k3") && y("k3").textContent === "İ" && !src("k4") && y("k4").textContent === "K" && !!y("yeni").querySelector("svg"));
+    y("k1").querySelector("img").dispatchEvent(new t.w.Event("error"));
+    bak("Kişilerim: avatar görseli inmezse baş harf kalır", !src("k1") && y("k1").textContent === "B");
+    bak("Kişilerim: hesap dairesi baş harf, JS hatası yok", t.d.querySelector("#app .pr-bas").textContent === "A" && !t.d.querySelector("#app .pr-bas img") && !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
   } });
   // 5i) 19 Aralık: mağazadan kombin, mağaza tercihi, beden profili, günün kombini kartı, kupon bölümü yok, tek kaynaktan mağaza sayısı, eski veri
   bolum(79, async () => { {
