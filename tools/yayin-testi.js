@@ -199,6 +199,16 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         };
         const h1 = await havlu("50 x 70 cm"), h2 = await havlu("70 x 140 cm");
         bak("sepet: ölçüsü ürünün kendi özelliği olan havlu eklenir, başka ölçü eklenmez", h1.items[0].ok && !h1.fallback && !!h2.fallback, JSON.stringify([h1, h2]));
+        // Çocuk bedeni: "9-10 Yaş" = "9-10Y"; "9-10 Yaş" ile "9-10 Ay" ya da "10-11Y" aynı sayılmaz
+        const yasB = async (istenen, secenek) => {
+          let sepet = []; const ss = {}, yanit = j => ({ status: 200, text: async () => JSON.stringify(j) });
+          const f = async (u, o) => { if (/format=json/.test(u)) return yanit({ product: { pk: 7, in_stock: true }, variants: [{ attribute_key: "beden", options: secenek.map((l, i) => ({ label: l, product: { pk: 20 + i, in_stock: true } })) }] }); if (o && o.method === "POST") sepet = [{ product: { pk: JSON.parse(o.body).product } }]; return yanit({ basket: { basketitem_set: sepet } }); };
+          const AF = Object.getPrototypeOf(async function () {}).constructor, kod = k.acilan[0].cart.replace(/\)\(\[\{"u":.*?\}\]\)/, ')([{"u":"/cocuk","sz":"' + istenen + '"}])');
+          const j = JSON.parse(await new AF("fetch", "document", "sessionStorage", kod)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null }));
+          return !j.fallback && j.items[0].ok ? secenek[sepet[0].product.pk - 20] : "";
+        };
+        const y1 = await yasB("9-10 Yaş", ["8-9Y", "9-10Y", "10-11Y"]), y2 = await yasB("9-10 Yaş", ["9-10 Ay", "10-11Y"]), y3 = await yasB("6-9 Ay", ["6-9M", "9-12M"]);
+        bak("sepet: '9-10 Yaş' ile '9-10Y' aynı beden, ay ile yaş karışmaz", y1 === "9-10Y" && y2 === "" && y3 === "6-9M", JSON.stringify([y1, y2, y3]));
         // Mağaza telefonu kayıtlı üyeye ait sayarsa (servis yanıtı) sürücüye "uye" işareti bırakılır; başka hatada bırakılmaz
         const misafir = async hata => {
           const ss = {}, yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) });
