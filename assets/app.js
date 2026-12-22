@@ -2446,6 +2446,7 @@
   /* Mağazaların kendi sayfalarından okunan kargo kuralları (her satırda okunduğu gün ve sayfa yazar).
      fee: standart teslimat ücreti (0 = mağaza yazmıyor), free: bu tutarda kargo alınmıyor (0 = eşik yok),
      ust: mağaza "X TL üzeri" diyor (tam X yetmez), all: mağaza her siparişte kargo almıyor,
+     ind: mağazanın sepette yaptığı görülen, kuralı okunamayan en yüksek indirim (TL),
      not: mağazanın kendi koşulu, src: okunduğu sayfa.
      Mağaza sayfasında yazmayan alan boş bırakılır; tahmin yazılmaz. Kuralı sayfasında açık yazmayan mağaza tabloya girmez. */
   const KARGO = {
@@ -2458,7 +2459,7 @@
     sporthink:  { fee: 99.99, free: 4999, ust: 1, at: "15.12.2026", src: "sporthink.com.tr/sikca-sorulan-sorular" },
     ms:         { fee: 99.99, free: 3500, ust: 1, at: "15.12.2026", src: "marksandspencer.com.tr/gonderi-yontemleri-ve-ucretleri" },
     hatemoglu:  { fee: 0, free: 1500, at: "15.12.2026", src: "hatemoglu.com" },
-    saatsaat:   { fee: 0, free: 1000, ust: 1, at: "15.12.2026", src: "saatvesaat.com.tr/kargo-iade" },
+    saatsaat:   { fee: 0, free: 1000, ust: 1, ind: 750, at: "15.12.2026", src: "saatvesaat.com.tr/kargo-iade" },
     ayakkabidunyasi: { fee: 0, free: 2000, at: "15.12.2026", src: "ayakkabidunyasi.com.tr/t/sss",
       not: "Hepsijet veya Sendeo ile gönderimde geçerli; mağaza UPS ve Yurtiçi Kargo için 50 TL alıyor." }
   };
@@ -2475,24 +2476,48 @@
   // Sepette mağaza başına kargo: yalnızca mağazanın kendi yazdığı bilgiyle
   // Döner: { kisa: kartta görünen kısa durum, ok: kargo bedava, kalan/oran: bedava kargoya kalan tutar ve doluluk,
   //          n: kargo tutarı (bilinmiyorsa null), kargo: ayrıntıdaki tutar, not: mağazanın koşulu, src: kaynak }
-  function shipInfo(s, sum) {
+  // Mağaza eşiğe indirimden SONRAKİ tutarla bakar (22 Aralık, Koton: 3.429,98 TL'lik sepet 500 TL indirimle 2.929,98 oldu, kargo eklendi).
+  // Bu yüzden "Kargo bedava" yalnızca tutar en çok inebileceği yere inse de eşiği geçiyorsa yazılır.
+  // enAz: tutarın inebileceği en düşük değer (mağazanın sepetinde görülen tutarda tutarın kendisi)
+  function shipInfo(s, sum, enAz) {
     const k = KARGO[s], r2 = v => Math.round(v * 100) / 100, belirsiz = { kisa: "Kargo ödeme sayfasında", kargo: "Ödeme sayfasında", n: null, not: "", src: "" };
     if (!k) return belirsiz;
     const ek = { not: k.not || "", src: "Kargo bilgisi: " + k.src + ", " + k.at + ". Kesin tutarı mağaza gösterir." };
     if (k.camp) return Object.assign(belirsiz, ek, { not: k.camp });
-    if (k.all || (k.free && (k.ust ? sum > k.free : sum >= k.free)))
+    const gecer = v => k.ust ? v > k.free : v >= k.free;
+    if (!k.all && k.free && gecer(sum) && !gecer(enAz))
+      return Object.assign(belirsiz, ek, { kisa: "Kargo " + tlx(k.free) + (k.ust ? " üzeri" : " ve üzeri") + " bedava", not: "Mağazanın sepet indirimi tutarı bu sınırın altına indirirse kargo " + (k.fee ? tlx(k.fee) + " olur." : "eklenir.") + (k.not ? " " + k.not : "") });
+    if (k.all || (k.free && gecer(sum)))
       return Object.assign({ kisa: k.not ? "Kargo bedava (koşullu)" : "Kargo bedava", ok: 1, kargo: k.not ? "Ücretsiz (koşullu)" : "Ücretsiz", n: k.not ? null : 0 }, ek);
     const u = k.fee ? { kisa: "Kargo " + tlx(k.fee), kargo: tlx(k.fee), n: k.fee } : belirsiz;
     if (!k.free) return Object.assign(u, ek);
     const kalan = r2(k.free - sum);
-    return Object.assign(u, ek, { kalan: kalan > 0 ? "Bedava kargoya <b>" + tlx(kalan) + "</b> kaldı" : "Biraz daha ekle, kargo bedava", eksik: Math.max(0, Math.ceil(kalan + (k.ust ? 0.01 : 0))), oran: Math.max(4, Math.min(100, Math.round(sum / k.free * 100))) });
+    return Object.assign(u, ek, { kalan: kalan > 0 ? "Bedava kargoya " + (sepetInd(s, k.free) ? "en az " : "") + "<b>" + tlx(kalan) + "</b> kaldı" : "Biraz daha ekle, kargo bedava", eksik: Math.max(0, Math.ceil(kalan + (k.ust ? 0.01 : 0))), oran: Math.max(4, Math.min(100, Math.round(sum / k.free * 100))) });
   }
   /* Mağazanın sepette kendisi yaptığı tutar indirimi (ör. Koton 2.500 TL'ye 500 TL): günlük güncellemede mağazadan okunur
-     (tools/feed/sepet-teklif.js). Mağaza uyguladığı için toplamdan düşülmez, yalnızca yazılır; süresi geçince görünmez. */
-  function sepetTeklif(s) {
-    const o = (window.SEPET_TEKLIF || {})[s]; if (!o || !(Date.parse(o.son) > Date.now())) return "";
-    return esc(BRANDS[s].name) + " seçili ürünlerde sepette indirim yapıyor: " + o.t.map(b => tlx(b[0]) + " üzeri <b>" + tlx(b[1]) + "</b>").join(", ") + ".";
+     (tools/feed/sepet-teklif.js). Hangi ürünlerin girdiği okunamadığı için toplamdan düşülmez, yazıyla söylenir; süresi geçince görünmez. */
+  const teklifOku = s => { const o = (window.SEPET_TEKLIF || {})[s]; return o && Date.parse(o.son) > Date.now() ? o.t : []; };
+  // Bu tutarda mağazanın yapabileceği en yüksek bilinen indirim (TL; 0: bilinen indirim yok)
+  const sepetInd = (s, sum) => Math.max(teklifOku(s).reduce((m, b) => sum >= b[0] ? Math.max(m, b[1]) : m, 0), (KARGO[s] || {}).ind || 0);
+  function sepetTeklif(s, sum) {
+    const l = teklifOku(s), ad = esc(BRANDS[s].name); if (!l.length) return "";
+    const b = l.filter(x => sum >= x[0]).pop();
+    return b ? ad + " bu tutarda seçili ürünlere sepette <b>" + tlx(b[1]) + "</b> indirim yapıyor. Ürünlerin uygunsa mağazada düşer."
+      : ad + " seçili ürünlerde sepette indirim yapıyor: " + l.map(x => tlx(x[0]) + " üzeri <b>" + tlx(x[1]) + "</b>").join(", ") + ".";
   }
+  /* Mağazanın kendi sepetinde okunan tutar (uygulama, Akinon mağazaları): aynı ürün, beden ve fiyatlar için 6 saat boyunca
+     mağaza toplamı olarak bu yazılır. Sepette bir şey değişince geçersiz olur. */
+  const gorAnahtar = l => l.map(r => r.x.u + "|" + (r.c.sz || "") + "|" + r.x.eff).sort().join("\n");
+  function gorYaz(s, anahtar, j) {
+    const n = anahtar ? anahtar.split("\n").length : 0, t = +(j && j.total);
+    if (!s || !n || !(t > 0) || !j.items || j.items.length !== n || +j.count !== n || !j.items.every(i => i.ok)) return;
+    const g = load("ir-mgt", {}); g[s] = { k: anahtar, t: t, z: Date.now() }; save("ir-mgt", g);
+  }
+  function gorOku(s, l) {
+    const g = load("ir-mgt", {})[s], y = g ? Date.now() - g.z : -1;
+    return g && y >= 0 && y < 216e5 && g.k === gorAnahtar(l) ? g : null;
+  }
+  if (window.DIPBU_TEST) window.DIPBU_TEST.sepetSatir = cartRows;
   // Sepet: her mağaza tek kart (ürünler, kargo durumu, küçük düğme); genel toplam ve asıl düğme altta sabit çubukta
   function scrCart() {
     const rows = cartRows(), groups = {}, r2 = v => Math.round(v * 100) / 100;
@@ -2524,18 +2549,22 @@
       if (AUTO(s)) { const y = sepetYazi(s); return '<button class="' + cls + '" data-cart-auto="' + s + ad + y + '">' + y + "</button>"; }
       return '<button class="' + cls + '" data-cart-go="' + s + ad + (NATIVE ? 'mağazada tamamla">Mağazada tamamla' : sepetYazi(s) + '">' + sepetYazi(s)) + "</button>";
     };
-    let toplam = 0, indirim = 0, kargo = 0, belirsiz = false, cubuk = "";
+    let toplam = 0, indirim = 0, kargo = 0, belirsiz = false, olasi = false, cubuk = "";
     const kartlar = keys.map(s => {
-      const g = groups[s], ok = g.filter(r => r.ok), sm = r2(ok.reduce((t, r) => t + r.x.eff, 0)), si = ok.length ? shipInfo(s, sm) : null, ad = esc(BRANDS[s].name);
-      toplam += sm; ok.forEach(r => { const f = r.x.ref || r.x.old; if (f > r.x.eff) indirim += f - r.x.eff; });
+      const g = groups[s], ok = g.filter(r => r.ok), sm = r2(ok.reduce((t, r) => t + r.x.eff, 0)), ad = esc(BRANDS[s].name),
+        gor = ok.length ? gorOku(s, ok) : null, tm = gor ? gor.t : sm, fark = r2(sm - tm), ind = gor ? 0 : sepetInd(s, sm),
+        // Birden çok üründe mağazanın çoklu alım indirimi de olabilir (okunmuyor): tutar yarıya inse bile eşik geçiliyorsa kesin sayılır
+        si = ok.length ? shipInfo(s, tm, gor ? tm : Math.min(sm - ind, ok.length > 1 ? sm / 2 : sm)) : null, tek_ = gor ? "" : ok.length ? sepetTeklif(s, sm) : "";
+      toplam += tm; if (fark > 0) indirim += fark; if (tek_ && ind) olasi = true; ok.forEach(r => { const f = r.x.ref || r.x.old; if (f > r.x.eff) indirim += f - r.x.eff; });
       if (si) { if (si.n === null) belirsiz = true; else kargo += si.n; }
       if (tek && ok.length) cubuk = eylem(s, ok, "btn accent");
-      return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" + (ok.length ? '<span class="n">' + tlx(sm) + "</span>" : "") + "</h3>" + g.map(row).join("") +
-        (ok.length && sepetTeklif(s) ? '<p class="cteklif">' + sepetTeklif(s) + "</p>" : "") +
+      return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" + (ok.length ? '<span class="n">' + tlx(tm) + "</span>" : "") + "</h3>" + g.map(row).join("") +
+        (tek_ ? '<p class="cteklif">' + tek_ + "</p>" : "") +
+        (gor && fark ? '<p class="cteklif">' + (fark > 0 ? ad + " sepette <b>" + tlx(fark) + "</b> indirim yaptı." : ad + " sepetinde tutar " + tlx(-fark) + " daha yüksek.") + "</p>" : "") +
         (si ? (si.kalan ? '<a class="cfree" href="' + esc(kargoEkLink(s, ok.map(r => r.x), si.eksik)) + '"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + '</span><i aria-hidden="true"><u style="width:' + si.oran + '%"></u></i></a>' : "") +
           '<div class="cfoot"><details><summary' + (si.ok ? ' class="ok"' : "") + ">" + si.kisa + I.chev + "</summary>" +
-            '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + '</span></div><div class="csum"><span>Kargo</span><span>' + si.kargo + '</span></div><div class="csum tot"><span>Mağaza toplamı</span><b>' + tlx(r2(sm + (si.n || 0))) + (si.n === null ? " + kargo" : "") + "</b></div>" +
-            [si.not, si.src, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(v => '<p class="cship-src">' + esc(v) + "</p>").join("") + "</details>" +
+            '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + "</span></div>" + (fark ? '<div class="csum"><span>' + (fark > 0 ? "Sepet indirimi" : "Mağazadaki fark") + "</span><span>" + (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)) + "</span></div>" : "") + '<div class="csum"><span>Kargo</span><span>' + si.kargo + '</span></div><div class="csum tot"><span>Mağaza toplamı</span><b>' + tlx(r2(tm + (si.n || 0))) + (si.n === null ? " + kargo" : "") + "</b></div>" +
+            [si.not, gor ? "Tutar " + BRANDS[s].name + " sepetinde okundu, saat " + new Date(gor.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "." : "", si.src, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(v => '<p class="cship-src">' + esc(v) + "</p>").join("") + "</details>" +
             (tek ? "" : eylem(s, ok, "cbtn" + (coklu && sirada.indexOf(s) >= 0 ? "" : " koyu"))) + "</div>" : "") + "</section>";
     }).join("");
     const nOk = rows.filter(r => r.ok).length;
@@ -2543,7 +2572,7 @@
       (odeme ? '<button class="cadres" data-adr-liste><span>Teslimat adresi</span><b>' + (addr ? esc(adrAd(addr)) : "Ekle") + "</b>" + I.chev + "</button>" : "") +
       kartlar + (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
       '<p class="note cdip">Satıcı mağazadır, ödeme mağazanın sitesinde yapılır. Fiyat ve stok son okunduğu andaki durumdur.</p>' +
-      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [belirsiz ? "+ kargo" : "", indirim >= 1 ? "<em>" + tlx(Math.floor(indirim)) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
+      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [belirsiz && !olasi ? "+ kargo" : "", olasi ? (belirsiz ? "kargo ve mağaza indirimi hariç" : "mağaza indirimi hariç") : indirim >= 1 ? "<em>" + tlx(Math.floor(indirim)) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
         (coklu ? '<button class="btn accent cikili" data-sira-basla>' + (odeme ? "Sırayla öde" : "Sırayla sepete git") + " <small>" + (odeme && odeme < sirada.length ? odeme + " ödeme, " + (sirada.length - odeme) + " sepet" : sirada.length + " mağaza") + "</small></button>" : cubuk) + "</div></div>" : "") };
   }
   /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
@@ -2668,9 +2697,10 @@
   };
   /* Mağazanın sepet tutarı Dipbu'dakinden farklıysa ödeme ekranının üstünde yazılır (mağaza sayfasında çalışır). Mağaza fiyatı gün içinde
      değiştirebiliyor (GAP 22 Aralık öğlen 608 üründe fiyatı %27 yükseltti; feed bunu sonradan verdi) ya da sepette indirim yapabiliyor. */
-  const SEPET_FARK = function (magaza, dipbu) {
+  const SEPET_FARK = function (magaza, dipbu, ind) {
     if (!(magaza > 0) || !(dipbu > 0) || Math.abs(magaza - dipbu) < Math.max(1, dipbu * 0.005)) return "";
     var y = function (v) { return v.toLocaleString("tr-TR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL"; };
+    if (ind > 0 && Math.abs(dipbu - magaza - ind) < 1) return "Mağaza sepette " + y(ind) + " indirim yaptı";
     return "Mağaza tutarı " + y(magaza) + ", Dipbu'da " + y(dipbu);
   };
   const INJ_CART = async function (items) {
@@ -2749,7 +2779,7 @@
       }
     }, 500);
   };
-  let autoRes = null, autoStore = "";
+  let autoRes = null, autoStore = "", autoKey = "";
   // Kayıtlı adres yoksa mağazaya gidilmez: kullanıcı adresini girer ya da ürünleri yalnızca mağazanın sepetine ekletir
   function cartAuto(s, sadece) {
     const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length) return;
@@ -2798,14 +2828,15 @@
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")();0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
     const entry = (!sepetOlcum() || load("ir-ortak", 0) === 1) && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
-    autoRes = null; autoStore = s;
+    autoRes = null; autoStore = s; autoKey = gorAnahtar(rows);
+    const dm = Math.round(rows.reduce((t, r) => t + r.x.eff, 0) * 100) / 100;      // Dipbu'daki ürün tutarı
     let o;
     if (aki) {
       const items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "" }));
       o = { url: base + "/", checkout: base + "/orders/checkout/", cover: 150,
         // Servis hiç ürün ekleyemezse sürücüye düşülür: aynı ekranda ürünler tek tek açılıp eklenir.
         // Mağaza "bu beden tükendi" dediyse düşülmez: sürücü sayfada başka bir bedeni ekleyebilir (GAP'te 30X32 yerine 28X30 eklendi)
-        cart: "sessionStorage.removeItem('dipbuCo'); sessionStorage.removeItem('dipbuUye'); var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok || x.err === 'Stokta kalmamış'; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } if (typeof __j.total !== 'undefined' && __j.items.every(function (x) { return x.ok; })) { var __f = (" + SEPET_FARK.toString() + ")(+__j.total, " + Math.round(rows.reduce((t, r) => t + r.x.eff, 0) * 100) / 100 + "); if (__f) { __j.fark = __f; __r = JSON.stringify(__j); } } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
+        cart: "sessionStorage.removeItem('dipbuCo'); sessionStorage.removeItem('dipbuUye'); var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok || x.err === 'Stokta kalmamış'; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } if (typeof __j.total !== 'undefined' && __j.items.every(function (x) { return x.ok; })) { var __f = (" + SEPET_FARK.toString() + ")(+__j.total, " + dm + ", " + sepetInd(s, dm) + "); if (__f) { __j.fark = __f; __r = JSON.stringify(__j); } } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
         // Ödeme adımları önce mağazanın servisiyle; olmazsa sürücü ödeme sayfasındaki formu doldurur. Adres yoksa kullanıcı kendisi yazar.
         checkoutScript: "if (sessionStorage.getItem('dipbuUseDrv')) return JSON.stringify({ done: false, stop: 'drv' });" + (cfg.addr
           ? " var __c = await (" + INJ_CHECKOUT.toString() + ")(" + JSON.stringify(cfg.addr) + "); try { var __d = JSON.parse(__c); sessionStorage.setItem('dipbuCo', __d.done ? '1' : '0'); if (__d.stop === 'uye') sessionStorage.setItem('dipbuUye', '1'); } catch (e) {} return __c;"
@@ -2845,6 +2876,7 @@
       openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>Sonuç okunamadı. Mağazanın sepetini kontrol et.</p>" + siraAlt()); return;
     }
     if (!s || !r || !r.items) return;
+    if (r.total != null && routeNow().indexOf("#/sepet") === 0) render();      // mağazada okunan tutar sepete yazılır
     const kf = u => { try { return decodeURIComponent(new URL(u, "https://x").pathname).toLowerCase().replace(/\/+$/, ""); } catch (e) { return String(u); } };
     const by = {}; cartRows().forEach(c => { if (c.x && c.x.s === s) by[kf(c.x.u)] = c.x; });
     r.items.forEach(i => { i.u = kf(i.u); });
@@ -2855,7 +2887,7 @@
   }
   if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
     // Sürücüye devredilen denemenin ilk (boş) sonucu rapor sayılmaz; sürücünün kendi raporu gelince o yazılır
-    NP.StoreCart.addListener("cart", e => { let j = null; try { j = JSON.parse(e.json); } catch (er) {} if (j && j.fallback) return; autoRes = j; });
+    NP.StoreCart.addListener("cart", e => { let j = null; try { j = JSON.parse(e.json); } catch (er) {} if (j && j.fallback) return; autoRes = j; gorYaz(autoStore, autoKey, j); });
     NP.StoreCart.addListener("closed", autoDone);
   }
   // Sitede (uygulama dışında) otomatik ekleyemediğimiz mağaza: ürünler sırayla açılır
@@ -8307,7 +8339,9 @@
     if (PG.geri) { PG.is = () => go(h); return; }      // kapanan pencerenin kaydı geri alınırken gidilmez, bitince gidilir
     if (routeNow() === h) return;
     const ust = PG.ust && !acikPencere(); PG.ust = false;   // kapatılan pencereden gidiliyor: yeni sayfa pencere kaydının yerine geçer; açıksa kayıt durur, geri gelince pencere açılır
-    if (!PATHS) { if (ust) location.replace(h); else location.hash = h; return; }
+    /* Safari motoru (iPhone uygulaması) location.replace("#…") sonrası eski kaydın pencere durumunu korur: kapanan pencere hâlâ geçmişte sanılıp
+       geri alınıyor, yeni sayfa açılmadan kapanıyordu (sepette "Yeni adres ekle", süzgeçte "Uygula"). replaceState durumu da değiştirir. */
+    if (!PATHS && !ust) { location.hash = h; return; }
     history[ust ? "replaceState" : "pushState"](null, "", urlOf(h)); onRoute();
   }
   function goReplace(h) {     // geçmişe eklemeden git: geçmişteki son kayıt bu adres olur (yığın da öyle)
@@ -8315,7 +8349,6 @@
     if (PG.geri) { PG.is = () => goReplace(h); return; }
     if (routeNow() === h) return;
     yerine = true;
-    if (!PATHS) { location.replace(h); return; }
     history.replaceState(null, "", urlOf(h)); onRoute();
   }
 
