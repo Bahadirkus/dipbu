@@ -42,6 +42,11 @@ K("Desenli Su Geçirmez Bebek Yağmurluk Tulum", "", "mont");
 K("Kadın Keten Karışımlı Kruvaze Kimono", "KADIN > Giyim > Kimono", "ceket");
 K("Siyah Kimono", "Kadın > Plaj giyim > Kimono", "icgiyim");
 K("Lacivert Relaxed Fit M SERENO PT", "Giyim > Eşofman Altı", "spor", { tipOnce: true });   // FLO
+K("RAID Kadın Kapüşonlu Fermuarlı Kırmızı Rüzgarlık", "KADIN > SPOR GİYİM > RÜZGARLIK", "mont");   // Slazenger: 17 rüzgarlık hiç alınmıyordu
+K("Erkek Siyah Rüzgarlık Ceket", "", "ceket");
+K("Dalga Unisex Mavi Silikon", "SPOR EKİPMANLARI > YÜZME > BONE", "malzeme");
+K("Unisex Siyah Yüzücü Gözlüğü", "SPOR EKİPMANLARI > YÜZME > YÜZÜCÜ GÖZLÜĞÜ", "malzeme");
+K("Kadın Siyah Sport Bra", "Giyim > Sport Bra", "icgiyim");
 // Kimin için
 C("Suede Charles UNISEX Ayakkabı", { yol: "Erkek > Ayakkabı" }, "kadin+erkek");
 C("X Selected by Şahika Ercümen - Riviera Gömlek", { yol: "KADIN > Giyim > Gömlek", gen: "female" }, "kadin");
