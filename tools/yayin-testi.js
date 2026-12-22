@@ -235,6 +235,11 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
           await yazKod(h, "Deneme@example.com"); await h.bas("[data-cart-auto]"); bak("e-posta: iki adres aynıysa ödemeye geçilir", h.acilan.length === 1); h.t.w.close(); } }
       const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
+      // İlk alışverişteki pencere (Bahadır, 22 Aralık: "adres ekle çalışmıyor"): iki düğmesi de tek mağazada denenir
+      { const i1 = await kur(null, [uc[2]]); await i1.bas("[data-cart-auto]"); await i1.bas("[data-cart-adres]"); await bekle(400);
+        const form = i1.t.w.location.hash.indexOf("#/adres") === 0 && !!i1.t.d.getElementById("addr-form") && !i1.t.d.getElementById("sheet") && !(i1.t.w.history.state && i1.t.w.history.state.pencere); i1.t.w.close();
+        const i2 = await kur(null, [uc[2]]); await i2.bas("[data-cart-auto]"); await i2.bas("[data-cart-only]");
+        bak("ilk alışveriş: 'Adres bilgilerimi gir' formu açar, 'Yalnızca sepeti doldur' mağazayı yalnızca sepetle açar", form && i2.acilan.length === 1 && /"sadeceSepet":1/.test(i2.acilan[0].fill || ""), form + " " + i2.acilan.length); i2.t.w.close(); }
       await q.bas("[data-sira-sepet]");
       bak("sırayla öde: adres vermeden yalnızca sepet doldurulabilir", q.acilan.length === 1 && /"sadeceSepet":1/.test(q.acilan[0].fill)); q.t.w.close();
       // Akinon mağazası (servisle sepet): tükenen bedende sürücüye düşülmez, başka hatada düşülür
