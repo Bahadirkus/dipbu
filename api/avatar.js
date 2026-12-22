@@ -115,6 +115,19 @@ async function flux(env, prompt, girdiler, tohum, [en, boy], say) {
 }
 const jpeg = async (env, veri, kutu, q) => bayt((await env.IMAGES.input(akis(veri)).transform(kutu || {}).output({ format: "image/jpeg", quality: q || 86 })).response());
 
+/* Uzun çıktı (768x1344, ilk megapikselin içinde: ücreti 864x1152 ile aynı) yüzü %17 büyütür. Uygulama ve Kendinde gör 3:4 bekler: iki yana, fotoğrafın
+   kendi kenarının aynadaki görüntüsü eklenir (düz stüdyo zemini; ek yeri görünmez) → 1008x1344. Eklenemezse çıktı olduğu gibi kalır. */
+const UZUN = [768, 1344], YAN = 120;
+async function yanEkle(env, v) {
+  try {
+    const b = await env.IMAGES.info(akis(v)); if (b.width !== UZUN[0] || b.height !== UZUN[1]) return jpeg(env, v);
+    const serit = t => env.IMAGES.input(akis(v)).transform({ trim: t, flip: "h" }), genis = UZUN[0] - YAN;
+    return bayt((await env.IMAGES.input(akis(v)).transform({ width: UZUN[0] + 2 * YAN, height: UZUN[1], fit: "pad", background: "#d9d9d9" })
+      .draw(serit({ top: 0, bottom: 0, left: 0, right: genis }), { left: 0, top: 0 }).draw(serit({ top: 0, bottom: 0, left: genis, right: 0 }), { left: UZUN[0] + YAN, top: 0 })
+      .output({ format: "image/jpeg", quality: 90 })).response());
+  } catch (e) { return jpeg(env, v); }
+}
+
 /* Durable Object (AVATAR):
    "h|<kim>": hesabın avatar dizini → "k:<kisi>" { t, at, cins }, "a:<kisi>" adaylar { l: [t, t], cins, at }, "ay:<YYYY-MM>" sayı
    "t|<t>"  : tek görsel (avatar ya da aday); adayda alarm silme zamanı */
@@ -208,12 +221,12 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
     };
     const [yuz, bas, omuz] = await Promise.all([Promise.all(veri.slice(0, 3).map((v, i) => orta(v, YUZ_ORTA, i ? 378 : 504, i ? 378 : 504))), veri[3] ? orta(veri[3], BAS_ORTA, 378, 504) : null,
       deneme && veri[3] ? cevir(veri[3], { width: 378, height: 504 }) : null]);
-    const aday = (e, tarif, ek) => ({ e, ist: tarif(cins, boy, kilo, !!ek), gir: ek ? yuz.concat([ek]) : yuz, girMP: (504 * 504 + 2 * 378 * 378 + (ek ? 378 * 504 : 0)) / 1e6, cik: [864, 1152] });
-    const Y = aday("B · yeni ayar", avatarIstem, bas), plan = deneme ? [aday("A · önceki ayar", avatarIstemEski, omuz), Y] : [Y, Y];
+    const aday = (e, tarif, ek, cik) => ({ e, ist: tarif(cins, boy, kilo, !!ek), gir: ek ? yuz.concat([ek]) : yuz, girMP: (504 * 504 + 2 * 378 * 378 + (ek ? 378 * 504 : 0)) / 1e6, cik: cik || UZUN });
+    const Y = aday("B · yeni ayar", avatarIstem, bas), plan = deneme ? [aday("A · önceki ayar", avatarIstem, bas, [864, 1152]), Y] : [Y, Y];
     const tohum = Math.floor(Math.random() * 2147483647);   // denemede A/B aynı tohum: adil karşılaştırma
     const maliyet = plan.map(a => Math.round(MALIYET(a.cik[0] * a.cik[1] / 1048576, a.girMP) * 1e5) / 1e5);
     const say = plan.map(() => ({ n: 0 })); harcanan = () => maliyet.reduce((t, x, i) => t + x * say[i].n, 0);
-    const cik = await Promise.all(plan.map((a, i) => flux(env, a.ist, a.gir, deneme ? tohum : undefined, a.cik, say[i]).then(v => jpeg(env, v))));
+    const cik = await Promise.all(plan.map((a, i) => flux(env, a.ist, a.gir, deneme ? tohum : undefined, a.cik, say[i]).then(v => yanEkle(env, v))));
     const l = cik.map(() => rastgele());
     await Promise.all(cik.map((v, i) => tek(env, l[i]).gorselYaz(v, true)));
     await silTumu(env, await A.adayYaz(kisi, l, cins));   // önceki seçilmemiş adaylar
