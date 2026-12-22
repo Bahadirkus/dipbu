@@ -1347,6 +1347,27 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("AI tür: " + ad + " seçilince kombin " + ad.toLocaleLowerCase("tr-TR") + " ile kurulur", uyar(l) && l.some(x => /:ayak$/.test(x)) && secili() === ad, l.join(" ") + " · seçili " + secili()); }
     await sor("spor kombin", "kadin"); bak("AI tür: spor kombinde tür sırası yok", !!e.d.querySelector(".pano .ks") && !e.d.querySelector(".pano-tur"));
     await sor("kırmızı elbiseyle akşam yemeği kombini", "kadin"); bak("AI tür: giysiyi kendisi yazana tür sırası çıkmaz", !!e.d.querySelector(".pano .ks") && !e.d.querySelector(".pano-tur"));
+    /* Söylenen seçim uygulanır, uygulanamayan panoda yazılır (22 Aralık 2026: 846 kombinin çoğunda yazılan mağaza, marka, bütçe, beden sessizce atlanıyordu) */
+    const G = () => e.w.DIPBU_TEST.ai.gercek(), nt = () => [...e.d.querySelectorAll(".pano .qnot")].map(x => x.textContent).join(" / "), yaz = l => l.map(p => p.arama + ":" + p.s + ":" + p.ad.trim().slice(0, 24)).join(" | ") + " · not " + nt(), tam = l => l.some(p => p.rol === "ayak") && (l.some(p => /^(tek|takim)$/.test(p.rol)) || (l.some(p => p.rol === "ust") && l.some(p => p.rol === "alt")));
+    for (const kim of ["kadin", "erkek", "cocuk-kiz", "cocuk-erkek"]) { await sor("flodan günlük kombin", kim); const l = G();
+      bak("AI seçim: FLO yazınca kombin FLO'dan · " + kim, tam(l) && l.filter(p => /^(ust|alt|tek|takim|ayak)$/.test(p.rol)).every(p => p.s === "flo") && (l.every(p => p.s === "flo") || /FLO/.test(nt())), yaz(l)); }
+    for (const [q, kim, ad, uyar] of [
+      ["Koton'dan günlük kombin", "kadin", "başka mağazadan gelen parça yazılır", l => l.some(p => p.s === "koton") && (l.every(p => p.s === "koton") || /Koton/.test(nt()))],
+      ["nike spor kombin", "erkek", "yazılan marka", l => l.every(p => p.b.includes("nike")) || /Nike/.test(nt())],
+      ["adidas ayakkabı ile spor kombin", "kadin", "yalnız o parçanın markası", l => l.some(p => p.rol === "ayak" && p.b === "adidas")],
+      ["3000 TL'ye günlük kombin", "kadin", "yazılan tutar bütçedir ve aşılmaz", l => e.w.DIPBU_TEST.ai.durum().kb.butce === 3000 && l.reduce((t, p) => t + p.f, 0) <= 3000],
+      ["XL beden günlük kombin", "erkek", "o bedende olmayan parça yazılır", l => l.every(p => p.beden !== false) || /beden/i.test(nt())],
+      ["6 yaş günlük kombin", "cocuk-erkek", "yaşa uymayan parça yazılır", l => l.every(p => p.yas !== false) || /6 yaş/.test(nt())],
+      ["topuklu olmasın davet kombini", "kadin", "topuklu gelmez", l => !l.some(p => p.tur === "topuklu" || /topuklu|stiletto/.test(p.ad))],
+      ["elbise istemiyorum düğün için kombin", "kadin", "elbise gelmez", l => !l.some(p => p.rol === "tek")],
+      ["ceketsiz iş kombini", "erkek", "iş kombini, ceketsiz", l => e.w.DIPBU_TEST.ai.durum().kb.ortam === "resmi" && !l.some(p => p.rol === "ceket" || p.rol === "takim")],
+      ["zara kombini", "kadin", "olmayan mağaza söylenir", () => /Zara Dipbu’da yok/.test(nt())]]) {
+      await sor(q, kim); const l = G(); bak("AI seçim: " + q + " · " + ad, tam(l) && uyar(l), yaz(l)); }
+    // Kurulmuş kombine sonradan yazılan seçim
+    const ekle = async yazi => { const q = e.d.getElementById("aiq"); q.value = yazi; q.closest("form").dispatchEvent(new e.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(600); await e.durul(); };
+    await sor("günlük kombin", "kadin");
+    for (const [q, ad, uyar] of [["koton'dan olsun", "mağaza değişir", l => l.some(p => p.s === "koton") && (l.every(p => p.s === "koton") || /Koton/.test(nt()))], ["jean olmasın", "yerine başka alt gelir", l => !l.some(p => /\b(jean|kot|denim)\b/.test(p.ad))], ["elbise istiyorum", "elbiseyle kurulur", l => l.some(p => p.rol === "tek")]]) {
+      await ekle(q); const l = G(); bak("AI seçim (kurulmuş kombinde): " + q + " · " + ad, tam(l) && uyar(l), yaz(l)); }
     bak("AI tür: JS hatası yok", !e.hatalar.length, e.hatalar.join(" | ")); }
   // Dipbu AI'a ulaşılamazsa (günlük sınır): kombin kendi kurallarımızla, ürün araması kendi motorumuzla; boş ekran yok
   const onceH = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u) => /asistan/.test(String(u)) ? { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu. Yarın yeniden dene; bu arada aramayı kullanabilirsin." }) } : { ok: false, json: async () => ({}) }; };

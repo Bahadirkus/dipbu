@@ -4709,7 +4709,8 @@
       const son = k.slice(e.index + e[0].length), P = parcalarBul(son.split(" ").slice(0, 3).join(" "))[0], dan = /(dan|den|tan|ten|magazasi\w*|nda|nde) $/.test(e[0]);
       k = k.slice(0, e.index) + " | " + son;
       if (P && P.i <= 1 && !dan) out.parcaMar.push({ kategori: P.kategori, kok: P.kok, m }); else if (m[2]) out.magS = out.magS || m[2]; else out.marka = out.marka || m; });
-    const yok = YOK_MAGAZA.filter(m => new RegExp(" " + m[0] + "(?:dan|den|nin|da|de)? ").test(k)).map(m => m[1]);
+    const yok = YOK_MAGAZA.filter(m => new RegExp(" " + m[0] + "(?:dan|den|nin|da|de)? (?!tarz|stil|gibi|hava|esin)").test(k))   // "Zara tarzı" mağaza değil tarz isteğidir (stilBul)
+      .map(m => m[1]);
     if (yok.length) out.not.push(yok[0] + " Dipbu’da yok; kombini buradaki mağazalardan kurdum.");
     const ys = t.match(/ (\d{1,2}) yas/); if (ys && +ys[1] >= 1 && +ys[1] <= 15) out.yas = +ys[1];
     if (/\s(ucuz|ucuza|en ucuz|uygun fiyat\w*|hesapli|ekonomik)\s/.test(t)) out.ucuz = 1; else if (/\s(renkli|rengarenk|canli renk\w*)\s/.test(t)) out.renkli = 1;
@@ -4788,6 +4789,7 @@
       const tur = { elbise: "elbise", etek: "etek", pantolon: "pantolon", takim: "takim", "takim elbise": "takim", ceket: "ceket" }[P[0].kok], turVar = tur && !P[0].renk && !P[0].nit.length && (turSecenek(kb) || []).some(x => x[0] === tur), mar = I.parcaMar[0];
       const i = kb.slotlar.findIndex(s => s.pc.kategori === P[0].kategori && norm(s.pc.arama).includes(P[0].kok));
       if (i >= 0 && mar && !kb.slotlar[i].kilit) { const s = kb.slotlar[i]; s.pc = Object.assign({}, s.pc, { mar: mar.m }); Object.assign(s, { u: "", s: "", uOk: 0, uX: null, sec: 0 }); kb.sec = false; return BUYUK(P[0].ad) + " için " + mar.m[1] + " ürünlerine baktım."; }
+      if (i < 0 && slotBul(kb, P[0]) >= 0 && (P[0].renk || /\syap\s/.test(t))) return "";   // "ceketi kahverengi yap": takımın rengi (yerelParcaDegis)
       if (i < 0 && kb.slotlar.some(s => s.kilit && (rolBul(s.pc) === rolBul({ kategori: P[0].kategori, arama: P[0].ad })))) return "";
       if (i < 0 && (turVar ? plan({}, tur) : plan({ temiz: ist + " " + parcaTarif(P[0]), parcaMar: I.parcaMar }))) { if (turVar) kb.stilAcik = 1; return "Kombini " + (turVar ? TUR_AD_KISA[kb.cins][tur].toLocaleLowerCase("tr-TR") : parcaTarif(P[0])) + " ile yeniden kurdum."; }
       return "";
@@ -6227,6 +6229,8 @@
     secenekler: (pc, cins) => { const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(), kb = { cins, cc: "", beden: [], mag: "", magS: "", butce: 0, slotlar: [] }, s = { pc: Object.assign({ ana: true }, pc), sec: 0, u: "" }; kb.slotlar.push(s);
       const U = uyumlar(s, kb, src), S = secenekListe(s, kb, src), en = [...U.values()].sort((a, b) => b - a), es = [...U.keys()].filter(x => U.get(x) === en[0]);
       return { l: S.map(x => norm(x.b || "")), uy: S.slice(1).map(x => U.get(x)), enUygun: en.slice(0, 24), esMarka: new Set(es.map(x => norm(x.b || ""))).size, havuz: new Set((yuvaBul(s.pc, cins, src).tum || []).map(x => norm(x.b || ""))).size }; },
+    // Panodaki parçaların gerçeği: mağaza, marka, beden, yaş (seçimler gerçekten uygulandı mı testi)
+    gercek: () => { const kb = AI.kb; if (!kb) return []; const src = kbKaynak(); return kb.slotlar.map(s => { const l = slotListe(s, kb, src), x = l[Math.min(Math.max(0, s.sec || 0), l.length - 1)]; return x ? { rol: rolBul(s.pc), kat: x.p, arama: s.pc.arama, s: x.s, b: norm(x.b || ""), ad: qAd(x), tur: urunTS(x)[0], f: +x.eff || 0, beden: bedenUyar(x, kb.beden || []), yas: kb.yas ? yasUyar(x, kb.yas) : null } : null; }).filter(Boolean); },
     rol: rolBul, durum: () => AI, gonder: aiGonder, turStil, etkinlikBul, kombinDenetle, sablonKur, aiOku, parcalarBul, renkSozcuk,
     ayAyarla: a => { AY_DENEME = a; }, mevsimMetin, bedenOku, bedenAdi, yerelPlan: (t, c) => aiYerelPlan(t, c, "", "fark", 0),   // v164: mevsim ve beden testleri
     mankenUrunleri: () => AI.kb ? mankenUrunleri(AI.kb, kbKaynak()).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) : [],
