@@ -788,16 +788,25 @@
   const KS = {}, KBYID = {};
   let katSnap = load("ir-katsnap", {});   // sepete eklenen katalog ürünlerinin küçük kopyası (dosya yüklü olmasa da sepet çalışsın)
   const katKey = () => String(window.PRODUCTS_SEEN_AT || "").replace(/\D/g, "") || "1";
-  function katLoad(name) {
+  const ONDEN = {};   // önden indirilen dosyalar: hiçbir ekran beklemiyorsa inince sayfa yeniden çizilmez
+  function katLoad(name, onden) {
+    if (!onden) delete ONDEN[name];
     if (KS[name]) return KS[name] === "ok";
+    if (onden) ONDEN[name] = 1;
     KS[name] = "load";
     const el = document.createElement("script");
     el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/katalog/" + name + ".js?v=" + katKey();
-    const yenile = () => { clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); else if (name === "suzgec" && FD && document.getElementById("fs-body")) fRefresh(); }, 180); };
+    const yenile = () => { if (ONDEN[name]) { delete ONDEN[name]; return; } clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); else if (name === "suzgec" && FD && document.getElementById("fs-body")) fRefresh(); }, 180); };
     el.onload = () => { KS[name] = "ok"; yenile(); };
     el.onerror = () => { KS[name] = "bad"; yenile(); };
     document.body.appendChild(el);
     return false;
+  }
+  /* Aramanın ve kategori listesinin büyük dosyaları gerekmeden az önce istenir: arama kutusuna dokununca, Kategoriler açılınca
+     ve daha önce arama yapmış kişide açılıştan biraz sonra. Veri tasarrufunda ve yavaş bağlantıda istenmez. */
+  function ondenIndir(arama) {
+    const c = navigator.connection || {}; if (c.saveData || /2g|3g/.test(c.effectiveType || "")) return;
+    ["index", "suzgec"].concat(arama ? ["adlar"] : []).forEach(n => katLoad(n, true));
   }
   // Bir kategorinin bütün mağazalardaki ürünleri: dip fiyatlı olanlar Dipbu listesindeki kaydıyla (ölçümleriyle) gelir
   let KCAT = { k: "", n: -1, rows: [] };
@@ -7194,6 +7203,24 @@
   }
   window.addEventListener("error", ev => { if (ev && ev.message && !/Script error/i.test(ev.message)) hataBildir("window", ev.error || ev.message); });
   window.addEventListener("unhandledrejection", ev => hataBildir("promise", ev && ev.reason));
+  /* Uygulama güncel listeyi henüz alamadıysa (yavaş ağ, internet yok) fiyatların tarihi açıkça yazılır (index.html, urunYukle) */
+  function eskiNot(app) {
+    if (!window.DIPBU_ESKI) return;
+    const bar = app.querySelector(".appbar"), t = seenText(); if (!bar) return;
+    const p = document.createElement("p"); p.className = "lsay eski-not"; p.setAttribute("role", "status");
+    p.textContent = (window.DIPBU_ESKI === "iniyor" ? "Fiyatlar güncelleniyor." : "Güncel fiyatlar alınamadı.") + (t ? " Gördüklerin " + t + " tarihli." : "");
+    bar.insertAdjacentElement("afterend", p);
+  }
+  // Güncel liste arkadan geldi (yeni) ya da durumu değişti: listeden türetilen her şey bırakılır, açık ekran yerinde yenilenir
+  window.DIPBU_VERI = yeni => {
+    if (yeni) {
+      FINDS = null; SUZ = null; TERCIH = null; KCAT = { k: "", n: -1, rows: [] }; KTUM = { imza: "", rows: [], bekleyen: 0 };
+      DECK = { k: "", l: [] }; QSON = { k: "", ev: null }; QMW = { k: "", s: null };
+      [RECO, FMEMO, QETK, KADAY, KURAN, TAZE].forEach(m => m.clear());   // TOHUM değişmez: ürünlerin sırası yerinde kalır
+    }
+    const ciz = () => { if (document.querySelector("#sheet.open, .sheet-open")) setTimeout(ciz, 1000); else soft(); };
+    ciz();
+  };
   const KAYAN = ".chips, .lbar, .falt, .kbub, .lact, .ltabs";
   function renderHam(opts) {
     refresh();
@@ -7207,7 +7234,7 @@
       case undefined: r = scrFinds(params); break;
       case "kaydir": r = scrDeck(); break;
       case "hosgeldin": r = scrWelcome(welcomeStep); break;
-      case "kategoriler": r = scrCategories(); break;
+      case "kategoriler": ondenIndir(false); r = scrCategories(); break;
       case "markalar": r = scrPBrands(params); break;
       case "indirim": r = scrPBrand(parts[1], parts[2], params); if (r.title) title = r.title; break;
       case "urun": if (parts[2] && WHO.some(w => w[0] === parts[2]) && !params.k) params.k = parts[2]; r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; if (PMAP[parts[1]] && parts[2] && WHO.some(w => w[0] === parts[2])) title = WHO.find(w => w[0] === parts[2])[1] + " " + PMAP[parts[1]].name.toLocaleLowerCase("tr-TR") + " indirimleri"; break;
@@ -7250,6 +7277,7 @@
     const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || opts.keepChips !== false) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;
     document.body.classList.remove("qacik");
     app.innerHTML = r.html;
+    eskiNot(app);
     araPh();
     if (odak) { const el = document.getElementById("pq"); if (el) { if (el.value !== odak.v) el.value = odak.v; try { el.focus({ preventScroll: true }); el.setSelectionRange(odak.a, odak.b); } catch (e) {} if (odak.acik) qOneriGoster(); } }
     app.classList.toggle("no-tabbar", !!r.noTab);
@@ -7769,7 +7797,7 @@
     }
   });
 
-  document.addEventListener("focusin", e => { if (e.target.id === "pq") qOneriGoster(); });
+  document.addEventListener("focusin", e => { if (e.target.id === "pq") { ondenIndir(true); qOneriGoster(); } });
   document.addEventListener("focusout", e => { if (e.target.id === "pq") setTimeout(() => { const a = document.activeElement; if (!a || a.id !== "pq") qOneriKapat(); }, 180); });
   // Fotoğraftan kombin: gizli dosya seçici (telefonda kamera ya da fotoğraflar)
   const FOTO_GIRIS = (() => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.id = "fotoq"; i.hidden = true; i.setAttribute("aria-hidden", "true");
@@ -8072,6 +8100,7 @@
   trackSeen();
   render({ scroll: 0 });
   consentBar();
+  if (recent.length) setTimeout(() => ondenIndir(true), 3000);   // arama kullanan kişi: ilk ekran çizildikten sonra
   // Geri sayımları dakikada bir güncelle (yazı yazarken, form ya da pencere açıkken dokunma)
   setInterval(() => {
     const a = document.activeElement;
