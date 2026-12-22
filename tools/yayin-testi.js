@@ -2420,6 +2420,24 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("Kendinde gör: girişten sonra Mankende gör başlamaz (jeton harcanmaz), Kendinde gör bilgisi gelir", !!JSON.parse(e.w.localStorage.getItem("ir-uye") || "null") && istek.length === 0 && /Dipbu Plus'a özel/.test(yazi(e)) && !e.d.querySelector("#sheet [data-av-giris]"), istek.length + " istek · " + yazi(e));
     bak("Kendinde gör: JS hatası yok", t.hatalar.concat(e.hatalar).length === 0, t.hatalar.concat(e.hatalar).join(" · ")); e.w.close();
   } });
+  // Ürün sayfasında kullanıcı dokunmadan hiçbir beden seçili görünmez; ekranda seçili olan beden ile sepete giren aynıdır
+  bolum(12, async () => { {
+    const w0 = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(w0);
+    const u = (w0.DEALS || []).find(x => x.c !== "evtekstil" && (x.sz || []).length >= 3 && x.sz.includes("M") && x.sz.includes("L"));
+    bak("beden seçimi: denenecek ürün var", !!u); if (!u) return;
+    const t = await ac("/", w => { w.localStorage.clear(); w.localStorage.setItem("ir-taste", JSON.stringify({ c: {}, b: {}, z: { "g:M": 5 }, f: [], t: Date.now() })); w.DIPBU_TEST = {}; w.Element.prototype.scrollIntoView = () => {}; });
+    const tik = async e => { if (e) e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(300); };
+    t.w.history.pushState(null, "", "/dipbu?p=" + t.w.DIPBU_TEST.bil.pidOf(u.u)); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(900);
+    const on = () => [...t.d.querySelectorAll("#it-sz [data-item-sz].on")].map(b => b.dataset.itemSz).join(), dug = () => (t.d.querySelector("#app [data-item-add]") || {}).textContent, sep = () => JSON.parse(t.w.localStorage.getItem("ir-cart") || "[]").map(c => c.sz).join();
+    bak("beden seçimi: sık seçilen beden seçili görünmez, yalnızca adı yazar; düğme Beden seç", !!t.d.getElementById("it-sz") && on() === "" && /Sık seçtiğin: M/.test(t.d.getElementById("it-sz").textContent) && /seç/.test(dug()), on() + " · " + dug());
+    await tik(t.d.querySelector("#app [data-item-add]"));
+    bak("beden seçimi: seçmeden sepete girmez", sep() === "");
+    await tik(t.d.querySelector('[data-item-sz="L"]')); const o1 = on(), d1 = dug(); await tik(t.d.querySelector("#app [data-item-add]"));
+    bak("beden seçimi: dokunulan beden seçili görünür ve sepete aynısı girer", o1 === "L" && d1 === "Sepete ekle" && sep() === "L", [o1, d1, sep()].join(" · "));
+    await tik(t.d.querySelector('[data-item-sz="L"]'));
+    bak("beden seçimi: seçili bedene yeniden dokununca seçim kalkar", on() === "" && /seç/.test(dug()), on() + " · " + dug());
+    bak("beden seçimi: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
+  } });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }
