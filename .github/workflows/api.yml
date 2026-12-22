@@ -46,6 +46,9 @@ jobs:
       # Dipbu AI sohbetlerinin cihazlar arasında eşitlenmesi. Kalırsa API yayınlanmaz.
       - name: Sohbet eşitleme testi
         run: node tools/sohbet-testi.mjs
+      # Ürün yenilemeyi zamanında başlatan görev: sahte GitHub ve saatle. Kalırsa API yayınlanmaz.
+      - name: Güncelleme zamanlaması testi
+        run: node tools/feed/pencere-test.mjs
       - name: workers.dev alt alan adı (yoksa kaydedilir)
         id: alt
         run: |

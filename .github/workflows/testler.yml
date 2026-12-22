@@ -53,6 +53,9 @@ jobs:
           node --check assets/app.js
           node --check sw.js
           node tools/validate.js
+          # Ürünün kategorisi ve kimin için olduğu: denetimde bulunan gerçek adlar (ağ yok)
+          node tools/feed/sinif-test.js
+          node tools/feed/ayir-test.js
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
           # Sepet sürücüsü güvenlik testi: dur işareti, kart kutularına dokunmama, yalnızca sepet (ağ yok)
           node tools/sepet-testi.js

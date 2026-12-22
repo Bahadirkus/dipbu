@@ -11,8 +11,9 @@ fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true });
 const GUN = Math.floor((Date.now() + 3 * 3600e3 - Date.UTC(2026, 11, 1)) / 864e5), ESKI_U = "https://www.colins.com/urun-8-siyah#renk-bej", YENI_U = "https://www.colins.com/urun-8-bej";
 const ILK_SATIR_U = "https://www.colins.com/product/555/", KALICI_U = "https://www.colins.com/urun-12-gri";
 const ONAR_U = "https://www.colins.com/urun-13-bej", ONAR_ADAY = "https://www.colins.com/product/777/";
-fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN } },
-  p: { colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
+const KARISIK_U = "https://www.konyalisaat.com/quantum-pwg1283390-kol-saati";   // karışık grupta kalmış, başka saatin fiyatı
+fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { konyalisaat: { [KARISIK_U]: GUN - 1 }, colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN } },
+  p: { konyalisaat: { [KARISIK_U]: [[GUN - 10, 9999]] }, colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
 let cikti = "";
 const calis = ek => execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
   env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }, ek) });
@@ -31,6 +32,7 @@ let HJ = {}; try { HJ = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8
 // Dipbu Home ve seçili markalı mağazalar: mağazanın bütün katalog dosyaları (renk dosyaları hariç)
 const katOf = s => { const w4 = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => f.startsWith(s + "-")).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w4)); return w4.KATALOG || {}; };
 const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KF = katOf("fitmoda"), KSL = katOf("slazenger"), KFL = katOf("flo");
+const duzRow = K => Object.values(K).flatMap(o => o.r.map(a => ({ n: a[0], now: a[1], u: o.ub + a[3], im: JSON.stringify(a), sz: a[6] }))), SA = duzRow(katOf("konyalisaat")).filter(x => /PWG/.test(x.n)), SP = duzRow(katOf("sportive")).filter(x => /Monarch/.test(x.n));
 const bul = (K, k, re) => (((K[k] || {}).r) || []).find(a => re.test(a[0])) || null;
 const T2 = [
   ["aynı grupta adı farklı satır başka ürün sayılır, renk olarak eklenmez", !Object.values(rn.m).some(l => l.some(a => /Koşu/.test(a[0]))) && !(pw.DEALS || []).some(x => x.s === "colins" && /Koşu/.test(x.n))],
@@ -83,6 +85,11 @@ const T2 = [
     if (!bul(KFL, "flo|aksesuar", /^Unisex Bej Şapka ABBEY HAT$/) || !bul(KFL, "flo|ceket", /^Erkek Çocuk Bej Ceket JJESOHO JACKET$/)) return false;   // "STD Beden" bütünüyle, "12 Yaş" tek başına
     return !!e && !!s2 && !!c && JSON.stringify(e[6].slice().sort()) === '["M","S"]' && /38[.,]5/.test(s2[6][0]); })()],
   ["seçili markalar ve ürün tipi: Fitmoda'da Puma tişört var, matara (tip dışı) ve MuscleCloth (marka dışı) yok", !!bul(KF, "fitmoda|tisort", /Puma|Essentials/) && !Object.values(KF).some(o => o.r.some(a => /Matara|MuscleCloth|Tech Kısa/.test(a[0] + " " + a[7])))],
+  ["aynı gruptaki ayrı saatler ayrı ürün: ad, fotoğraf, bağlantı ve fiyat aynı saatin; tükenen saat yok", (() => { const a = SA.find(x => /1283\.650/.test(x.n)), b = SA.find(x => /1283\.390/.test(x.n));
+    return !!a && !!b && /pwg1283650-/.test(a.u) && a.now === 9999 && /PWG1283\.650\.jpg/.test(a.im) && /pwg1283390-/.test(b.u) && b.now === 7999 && /PWG1283\.390\.jpg/.test(b.im) && !SA.some(x => /1283\.350|pwg1283350/.test(x.n + x.u)); })()],
+  ["adı bağlantısıyla çelişen ve adresinde kod olmayan saat listeye alınmıyor", SA.length === 27 && !SA.some(x => /1290|1291/.test(x.n + x.u))],
+  ["karışık grubun eski fiyat geçmişi silindi (başka saatin fiyatından sahte düşüş doğmaz)", JSON.stringify(((HJ.p || {}).konyalisaat || {})[KARISIK_U] || []) === JSON.stringify([[GUN, 7999]])],
+  ["aynı renkte iki model kodu iki ürün, bedenler karışmıyor; kodu aynı satırlar tek ürün", SP.length === 2 && SP.some(x => /-101\/?$/.test(x.u) && x.now === 3000 && x.sz.join() === "40,41") && SP.some(x => /-102\/?$/.test(x.u) && x.now === 4000 && x.sz.join() === "44")],
   ["ürün adresi ortaklık bağlantısından çıkarılıyor", /^https:\/\/www\.koton\.com\/urun-1$/.test(((K["koton|tisort"] || {}).ub || "") + satir("koton|tisort")[3])],
   ["ad: Türkçe harf dönüşümünün bozduğu Latin sözcük düzelir (W Nıke Swoosh Wınd → W Nike Swoosh Wind), Türkçe sözcük ve ek (Kadın, 6-Lı) değişmez",
     !!bul(KF, "fitmoda|sweat", /^W Nike Swoosh Wind Kadın Sweatshirt Siyah$/) && !!bul(KM, "madamecoco|evsofra", /^Travis 6-Lı Çay Tabağı$/)]
