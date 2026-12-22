@@ -2280,6 +2280,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("gizlilik.html: çelişkili cümleler yok, giriş verileri ve yeri yazıyor, hesap silme sayfasına bağlı", !/Kişisel veri toplamadığımız|hesap açtırmaz|uygulamada Apple ile giriş isteğe bağlıdır|Dipbu’da hesap, kullanıcı listesi|tüm tercihlerimi sil/.test(gz) &&
         /Giriş yaparsan \(isteğe bağlı üyelik\)/.test(gz) && /Cloudflare Workers ve Durable Objects/.test(gz) && /href="hesap-silme\.html"/.test(gz) && /reklam kimliği/i.test(gz));
       bak("hesap-silme.html: adımlar, e-postayla istek, silinen/kalan veri ve süreler", /Hesabımı sil/.test(hs) && /mailto:info@dipbu\.app/.test(hs) && /<h2>Silinenler<\/h2>/.test(hs) && /<h2>Kalanlar ve saklama süreleri<\/h2>/.test(hs) && /400 günden eskiler silinir/.test(hs) && /Dipbu/.test(hs));
+      // Sayfalardaki adımlar uygulamadaki düğmelerle aynı adı taşır; "hesap yok" denmez (üyelik var)
+      const ds = fs.readFileSync(path.join(ROOT, "destek.html"), "utf8"), kod = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8"), adlar = ["Bu cihazdaki tüm bilgilerimi sil", "Hesabımı sil", "Hesabımı kalıcı olarak sil"];
+      bak("destek ve hesap silme sayfaları: silme adımları uygulamadaki düğme adlarıyla aynı, “hesap yok” yazmıyor", !/Hesap yok|tercihlerimi sil/.test(ds) && adlar.every(a => ds.includes(a) && hs.includes(a) && kod.includes(a)));
     }
     // Siteye gelince uygulamayı indir penceresi: günde bir kez, çerez sorusu yanıtlandıktan sonra; mağaza adresi varsa karekod
     await (async () => { {
