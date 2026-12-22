@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Seçim kuralı: hangi ürün Dipbu listesine girer, hangisi "Dipbu onaylı" olur
 const fs=require("fs");const src=fs.readFileSync(require("path").join(__dirname,"run.js"),"utf8");
-const kod=src.slice(src.indexOf("  const magPct"), src.indexOf("  const perCat"));
+const kod=src.slice(src.indexOf("  const magPct"), src.indexOf("  const gor = GIZLE"));
 const F=new Function("return (function(){"+kod+"\nreturn {secilir,olculen,puan,magPct};})()")();
 const T=[
  ["1 TL düşüş: onay eşiğinin (5 TL + %1) altı", {now:1298,old:1500,r30:1299,tk:5,sz:["M"]}, false],

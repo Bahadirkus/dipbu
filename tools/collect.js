@@ -16,25 +16,25 @@
     /* Kesin kozmetik sözcükleri her mağazada aranır (giyim mağazasının feed'inde deodorant, losyon olabiliyor: Modanisa'da
        "48 Saat Etkili Roll-on Deodorant" takı, "Body Lotion" bluz sayılıyordu). Renk adı da olan sözcükler (ruj, krem, pudra) burada yok. */
     ["kozmetik2", /(deodorant|antiperspirant|anti-perspirant|roll-on|losyon|lotion|parfüm|parfum|\bedp\b|\bedt\b|eau de|body mist|vücut spreyi|vücut aydınlatıcı|vücut parlatıcı|vücut yağı|şampuan|saç kremi|bakım kremi|nemlendirici|maskara|rimel|fondöten)/],
-    ["taki", /\b(yüzü[kğ]|kolye|küpe|bilekli[kğ]|bilezik|pırlanta|charm|kol saati|(?<!\d\s?)saat(?:i|ler|leri)?(?![a-zçğıöşü])|necklace|pendant|earring|bracelet|bangle|brooch|ring\b|cufflink|watch\b)/],
+    ["taki", /\b(yüzü[kğ]|kolye|küpe|bilekli[kğ]|bilezik|pırlanta|charm(s|lar|ları)?(?![a-zçğıöşü])|kol saati|(?<!\d\s?)saat(?:i|ler|leri)?(?![a-zçğıöşü])|necklace|pendant|earring|bracelet|bangle|brooch|ring\b|cufflink|watch\b)/],
     ["corap", /(çora[pb]|\bsocks?\b)/],
     ["pijama", /(pijama|gecelik|sabahlık|sabahlik|robdöşambr|ev terliği|panduf|bornoz)/],
-    ["icgiyim", /(sütyen|sutyen|külot|boxer|bralet|slip\b(?![- ]?on)|bikini|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içli[kğ]|iç çamaşır|bustiyer|büstiyer|deniz şortu|deniz şort|yüzme şortu|mayo şortu|(?<!(kayak|kar|yağmur|bebek) )kombinezon(?![a-zçğıöşü])|pareo)/],
+    ["icgiyim", /(sütyen|sutyen|\bsports? bra\b|külot|mayo ?şort(u|ları)?|boxer( brief)? ?şort|boxer|bralet|slip\b(?![- ]?on)|bikini|tankini|yüzme takımı|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içli[kğ]|iç çamaşır|bustiyer|büstiyer|deniz şortu|deniz şort|yüzme şortu|(?<!(kayak|kar|yağmur|bebek) )kombinezon(?![a-zçğıöşü])|pareo)/],
     ["canta", /(çanta|valiz|portföy|clutch|\bbags?\b|backpack|tote\b|crossbody|cross ?body|xbody)/],
-    ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşar[pb]|cüzdan|kartlı[kğ]|gözlü[kğ]|şemsiye|kol düğmesi|anahtarlı[kğ]|bandana|boyunlu[kğ]|mendil|kasket|ushanka|balaklava|kulaklık|uyku maskesi|pantolon askı)/],
+    ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşar[pb]|cüzdan|\bwallet\b|kartlı[kğ]|gözlü[kğ]|şemsiye|kol düğmesi|anahtarlı[kğ]|bandana|boyunlu[kğ]|mendil|kasket|ushanka|balaklava|kulaklık|uyku maskesi|pantolon askı)/],
     /* Ayakkabı bakım ürünleri (boya, sprey, tabanlık, bağcık, kaşık, süs) giyim değildir: "bakim" diye tanınır ve
        hiçbir kategoriye girmez (catOf boş döner, haric() doğru döner). Adın EN SONUNDAKİ ürün sözcüğü yine kazanır:
        "Bağcık Detaylı Ayakkabı" ayakkabıdır, "Ortopedik Tabanlıklı Terlik" terliktir. */
     ["bakim", /(ayakkabı deodorant|ayakkabı spreyi|deri boyası|ayakkabı boyası|süet boyası|boyası$|(?<![a-zçğıöşü])sprey(i)?(?![a-zçğıöşü])|ayakkabı bakım|bakım seti|temizleme köpüğü|(?<![a-zçğıöşü])tabanlı[kğ](ı)?(?![a-zçğıöşü])|(?<![a-zçğıöşü])bağcı(k|ğı)(?![a-zçğıöşü])|ayakkabı kaşığı|ayakkabı süsü|jibbitz|tabanex|süngeri|fırçası$|(?<![a-zçğıöşü])taban(?![a-zçğıöşü])|re-?fresh ball|(?<![a-zçğıöşü])odor(?![a-zçğıöşü])|^renksiz\s*\.?$)/],
     // \b Türkçe harflerde (ç, ş) çalışmaz: sözcük sınırı harf sınıfıyla aranır
     // Spor malzemesi giyim değildir: "Futbol Topu" bluz, "Masa Tenisi Raket Seti" bluz kovasına düşüyordu
-    ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|deniz gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|şnorkel seti|matara|dizlik|spor havlu)/],
+    ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|(deniz|yüzücü|yüzme) gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|(?<![a-zçğıöşü])bone(si)?(?![a-zçğıöşü])|şnorkel seti|matara|dizlik|spor havlu)/],
     ["bot", /(?<![a-zçğıöşü])(bot|botu|çizme|çizmesi|postal|boots?)(?![a-zçğıöşü])/],
     ["ayakkabi", /(ayakkabı|ayakkbı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen|oxford|kalın topuk|\btopuk$|slip[- ]on)/],
     ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
     ["takim", /(takım elbise|smokin|damatlık)/],
-    ["mont", /((?<![a-zçğıöşü])mont(u|lar|ları)?(?![a-zçğıöşü])|kaban|parka|trençkot|trenckot|yağmurluk|palto|manto|pardösü|pardesü|puffer|anorak|şişme yelek|kürk(?!l[üu])|\bcoat\b|peacoat|\bpuffa\b)/],
-    ["ceket", /(ceket|blazer|yele[kğ](?!en)|overshirt|panço|pelerin|shacket|\bjacket\b|\bvest\b)/],
+    ["mont", /((?<![a-zçğıöşü])mont(u|lar|ları)?(?![a-zçğıöşü])|kaban|parka|trençkot|trenckot|yağmurluk( tulum)?|palto|manto|pardösü|pardesü|puffer|anorak|rüzgarlı[kğ]|softshell|şişme yelek|kürk(?!l[üu])|\bcoat\b|peacoat|\bpuffa\b)/],
+    ["ceket", /(ceket|blazer|yele[kğ](?!en)|overshirt|panço|pelerin|kimono|shacket|\bjacket\b|\bvest\b)/],
     ["elbise", /(elbise|(?<![a-zçğıöşü])ete[kğ]|tulum|jile|\bdress\b|\bskirt\b|jumpsuit)/],
     ["triko", /(kaza[kğ]|hırka|triko|süveter|\bsweater\b|\bcardigan\b|\bknit\b|\bjumper\b)/],
     ["sweat", /(sweatshirt|sweat\b|hoodie|polar)/],
@@ -42,7 +42,7 @@
     /* "top" Türkçede top demektir, bluz değil: sadece "crop top", "halter top" gibi kalıplarda alınır.
        "body" bodysuit'tir; "cross body"/"xbody" çantadır. "crop fit" bir kalıp adıdır, ürünün kendisi değil. */
     ["bluz", /(bluz|crop(?!\s*fit)|(?<!cross )(?<!x)body(?!\s*(bag|çanta))\b|tunik|\bblouse\b|(crop|halter|askılı|kolsuz|straplez)\s*top\b|büstiyer|bustier|bodysuit)/],
-    ["tisort", /(tişört|t-shirt|tshirt|polo yaka)/],
+    ["tisort", /(tişört|tişort|t-shirt|tshirt|polo yaka)/],
     ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger|trousers|\bpants\b|\bshorts?\b|cargo)/]
   ];
   let KOZ = false;
@@ -67,7 +67,10 @@
         if (m.index === g.lastIndex) g.lastIndex++;
         const e = m.index + m[0].length;
         // "gömlek yaka", "ceket görünümlü", "kemer detaylı" ürünün kendisi değil, tarifidir
-        if (/^[a-zçğıöşü]*\s+(yaka|yakalı|görünümlü|detaylı|desenli|baskılı|kesim)/.test(metin.slice(e))) continue;
+        // (ı'sı i'ye çevrilmiş kopyada da aynı sözcükler "detayli", "yakali" diye geçer: iki yazım birlikte aranır)
+        if (/^[a-zçğıöşü]*\s+(yaka|yakal[ıi]|görünümlü|detayl[ıi]|desenli|baskılı|kesim|tokal[ıi])/.test(metin.slice(e))) continue;
+        // "Kemerli", "Polarlı", "Şortlu" ürünün kendisi değil, ürünün özelliğidir ("Kaşe Kaban Kemerli" kabandır)
+        if (/^l[ıiuü](?![a-zçğıöşü])/.test(metin.slice(e))) continue;
         // en sonda biten sözcük kazanır; aynı yerde bitiyorsa uzun olan ("sweatshirt", "tshirt"i; "takım elbise", "elbise"yi geçer)
         if (e > end || (e === end && m[0].length > len)) { end = e; len = m[0].length; best = k; }
       }

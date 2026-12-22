@@ -1,0 +1,81 @@
+/* Güncelleme zamanlaması testi (ağa çıkmaz): dönem hesabı, "feed'ler hazır mı" kararı, Worker'ın başlatma kararı. */
+import fs from "node:fs"; import { createRequire } from "node:module";
+const require = createRequire(import.meta.url), P = require("./pencere.js"), { karar } = require("./hazir.js");
+const W = await import("data:text/javascript;base64," + fs.readFileSync(new URL("../../api/guncelleme.js", import.meta.url)).toString("base64"));
+let kaldi = 0; const bak = (ad, ok, ay) => { if (!ok) kaldi++; console.log((ok ? "geçti " : "HATA  ") + ad + (ok ? "" : " " + JSON.stringify(ay))); };
+const T = s => Date.parse(s + "+03:00"), GUN = "2026-12-22T", D0 = T(GUN + "12:00:00");
+const M = [{ store: "a", slug: "a" }, { store: "tac", slug: "tac" }, { store: "sp", slug: "sportive" }, { store: "z", slug: "z", kapali: "x" }];
+
+for (const [s, b] of [["12:00:00", "12:00:00"], ["11:59:59", "00:00:00"], ["23:59:00", "12:00:00"], ["00:00:00", "00:00:00"]])
+  bak("dönem " + s, P.donem(T(GUN + s)) === T(GUN + b) && W.donem(T(GUN + s)) === P.donem(T(GUN + s)));
+bak("nöbetçi: sıradaki son iki açık mağaza", P.nobetciler(M).map(x => x.store).join() === "tac,sp");
+bak("gerçek listede nöbetçi tac, sonra sportive", P.nobetciler().map(x => x.store).join() === "tac,sportive", P.nobetciler());
+
+const lm = s => new Date(T(GUN + s)).toUTCString(), rap = (at, t, s, c) => ({ at: new Date(T(GUN + at)).toISOString(), stores: [{ store: "tac", items: 5, lm: t }, { store: "sp", items: 5, lm: s }, { store: "a", items: 5, lm: c || s }] });
+let o = P.ozet(rap("12:25:00", lm("12:23:00"), lm("12:22:00"), "Wed, 16 Dec 2026 00:05:00 GMT"), null, M);
+bak("özet: dönem tamam, eski dosya yazılır", Date.parse(o.donem) === D0 && Object.keys(o.eski).join() === "a", o);
+o = P.ozet(rap("12:10:00", lm("00:22:00"), lm("00:21:00")), { donem: "2026-12-21T21:00:00.000Z" }, M);
+bak("özet: erken okuma dönemi tamamlamaz", o.donem === "2026-12-21T21:00:00.000Z", o);
+
+const dene = async (kaynak, saat, ek = {}) => { let t = T(GUN + saat), n = {}; const r = await karar(Object.assign({ kaynak, deneme: 1, sayi: 3, son: null, stores: M, simdi: () => t, bekle: async ms => { t += ms; }, yokla: async s => { n[s.store] = (n[s.store] || 0) + 1; return ek.lm ? ek.lm(s.store, t) : ""; } }, ek)); return { ...r, n, t }; };
+const uret = (s, t) => t >= D0 + (s === "tac" ? 23 : 22) * 6e4 ? lm("12:22:30") : lm("00:22:00"), hic = () => lm("00:22:00"), tamam = { donem: new Date(D0).toISOString() };
+let r = await dene("sunucu", "12:24:30", { lm: uret }); bak("hazırsa tek yoklamayla okur", r.oku === 1 && r.n.tac === 1 && !r.n.sp, r);
+r = await dene("sunucu", "12:20:00", { lm: uret }); bak("üretim sürüyorsa bekler, sonra okur", r.oku === 1 && r.n.tac === 3, r);
+r = await dene("sunucu", "12:24:30", { lm: hic }); bak("yenilenmediyse okumaz; en çok 3+1 yoklama", r.oku === 0 && r.n.tac === 3 && r.n.sp === 1, r);
+r = await dene("sunucu", "12:37:30", { lm: hic, deneme: 2 }); bak("ikinci deneme tek yoklama", r.oku === 0 && r.n.tac === 1, r);
+r = await dene("sunucu", "12:24:30", { lm: (s, t) => s === "tac" ? hic() : uret(s, t) }); bak("son mağaza hiç üretilmediyse ikinci nöbetçi yeter", r.oku === 1, r);
+r = await dene("sunucu", "13:07:30", { lm: hic, deneme: 3 }); bak("son deneme eldekini okur, yoklamaz", r.oku === 1 && !r.n.tac, r);
+r = await dene("sunucu", "12:24:30"); bak("yoklama cevapsızsa üretim saati beklenip okunur", r.oku === 1 && r.t >= D0 + 27 * 6e4, r);
+r = await dene("sunucu", "12:24:30", { lm: hic, son: tamam }); bak("dönem okunduysa istek atmaz", r.oku === 0 && !r.n.tac, r);
+r = await dene("schedule", "14:40:00", { son: tamam }); bak("yedek: dönem okunduysa durur", r.oku === 0 && !r.n.tac, r);
+r = await dene("schedule", "14:40:00"); bak("yedek: okunmadıysa okur", r.oku === 1, r);
+r = await dene("elle", "12:01:00", { son: tamam }); bak("elle başlatma her zaman okur", r.oku === 1, r);
+r = await dene("sunucu", "12:24:30", { lm: hic, sayi: 10 }); bak("çok çalışma: yoklama yapılmaz", r.oku === 1 && !r.n.tac, r);
+r = await dene("elle", "12:24:30", { sayi: 15 }); bak("günlük sınır: elle de okunmaz", r.oku === 0, r);
+
+// --- Worker ---
+const kur = () => { const A = {}, S = { yen: null, isler: [], kod: 204, istek: [] };
+  const D = { ayarOku: async k => A[k] || "", ayarYaz: async (k, v) => { A[k] = v; } };
+  const cek = async (u, i) => { S.istek.push([u, i]); if (S.kopuk) throw 0; if (u.includes("raw.github")) return S.yen ? Response.json(S.yen) : new Response("", { status: 404 });
+    if (u.includes("/runs")) return Response.json({ workflow_runs: S.isler }); return new Response(null, { status: S.kod, headers: { "github-authentication-token-expiration": "2027-12-20 10:00:00 UTC" } }); };
+  return { S, A, tik: (s, env = { GITHUB_ANAHTAR: "gizli-deger" }) => W.guncellemeTik(env, D, T(GUN + s), cek), n: () => S.istek.filter(x => x[0].endsWith("/dispatches")) }; };
+let k = kur(); await k.tik("12:07:05"); bak("12:07'de iş başlatmaz (yalnız anahtar sınavı, olmayan dal)", k.n().every(x => JSON.parse(x[1].body).ref.includes("dal-yok"))); k = kur();
+await k.tik("12:24:05"); bak("12:24'te başlatır", k.n().length === 1 && JSON.parse(k.n()[0][1].body).inputs.kaynak === "sunucu", k.n());
+k.S.isler = [{ status: "in_progress", created_at: new Date(T(GUN + "12:24:06")).toISOString() }]; await k.tik("12:37:05"); bak("süren iş varken ikincisi başlamaz", k.n().length === 1);
+k.S.isler = []; let s = await k.tik("13:07:05"); bak("bittiyse ve dönem eksikse yeniden, deneme 2", k.n().length === 2 && JSON.parse(k.n()[1][1].body).inputs.deneme === "2");
+await k.tik("13:24:05"); await k.tik("13:37:05"); await k.tik("14:07:05"); bak("dönem başına en çok 3", k.n().length === 3, k.n().length);
+bak("anahtarın bitişi okunur, anahtar kaydedilmez", s.bitis === Date.parse("2027-12-20T10:00:00Z") && !JSON.stringify(k.A).includes("gizli-deger"), s);
+k = kur(); await k.tik("12:24:05"); k.S.yen = tamam; s = await k.tik("12:37:05"); const m = k.S.istek.length; await k.tik("13:07:05"); bak("dönem okununca durur", s.tamam && k.n().length === 1 && k.S.istek.length === m);
+k = kur(); s = await k.tik("12:24:05", {}); bak("anahtar yoksa istek atmaz, durumu yazar", s.hata === "anahtar yok" && !k.S.istek.length, s);
+k = kur(); k.S.kod = 401; s = await k.tik("12:24:05"); bak("geçersiz anahtar yazılır, deneme sayılmaz", s.hata === "anahtar geçersiz" && s.n === 0, s);
+k = kur(); k.S.kopuk = 1; s = await k.tik("00:24:05"); bak("GitHub'a ulaşılamazsa sonraki uyanışta dener", s.hata && s.n === 0, s);
+k = kur(); k.S.kod = 422; s = await k.tik("18:07:05"); await k.tik("18:37:05"); bak("anahtar sınavı: 422 geçerli demektir, günde bir", s.sinav && !s.hata && k.n().length === 1 && JSON.parse(k.n()[0][1].body).ref !== "main", s);
+k = kur(); k.S.kod = 403; s = await k.tik("18:07:05"); bak("anahtar sınavı: yetkisiz anahtar yazılır", s.hata === "anahtar geçersiz", s);
+k = kur(); await k.tik("18:07:05", {}); bak("anahtar yoksa sınav da yok", !k.S.istek.length);
+
+// --- Yayın durdu mu (api/yayin-bak.js) ---
+const YB = await import("data:text/javascript;base64," + Buffer.from(fs.readFileSync(new URL("../../api/yayin-bak.js", import.meta.url), "utf8").replace(/import \{ donem \}[^\n]*/, "const donem = " + W.donem.toString().replace(/SAAT/g, "3600e3") + ";")).toString("base64"));
+const yb = () => { const A = {}, S = { ana: { donem: new Date(D0).toISOString(), at: new Date(T(GUN + "12:26:00")).toISOString() }, isler: [], jobs: [], gitti: [], n: 0 }; S.canli = S.ana;
+  const D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; } };
+  const cek = async u => { S.n++; if (S.kopuk) throw 0; return Response.json(u.includes("raw.github") ? S.ana : u.includes("dipbu.app") ? S.canli : u.includes("/jobs") ? { jobs: S.jobs } : { workflow_runs: S.isler }); };
+  return { S, bak: (s, haber) => YB.yayinBak({ GITHUB_ANAHTAR: "gizli-deger" }, D, async o => { S.gitti.push(o); return { ok: true }; }, haber, T(GUN + s), cek) }; };
+let y = yb(); y.S.isler = [{ id: 1, status: "completed", conclusion: "success" }]; await y.bak("14:37:00"); bak("yayın: her şey yolundaysa haber yok", !y.S.gitti.length, y.S.gitti);
+y.S.isler.unshift({ id: 2, status: "completed", conclusion: "failure" }); await y.bak("15:07:00"); await y.bak("15:37:00"); bak("yayın: kalan yayın tek kez haber verilir", y.S.gitti.length === 1 && y.S.gitti[0].baslik === "Site yayını durdu", y.S.gitti);
+y = yb(); y.S.isler = [{ id: 3, status: "in_progress", conclusion: null }]; await y.bak("12:36:00", true); bak("yayın: haber gelse de kalan parça yoksa bildirim yok", !y.S.gitti.length);
+y.S.jobs = [{ conclusion: "failure" }]; await y.bak("12:37:00", true); bak("yayın: iş kapanmadan kalan parça görülür", y.S.gitti.length === 1); { const n = y.S.n; await y.bak("12:37:05", true); bak("yayın: art arda haber istek üretmez", y.S.n === n); }
+y = yb(); y.S.canli = { at: new Date(D0 - 12 * 36e5).toISOString() }; await y.bak("12:50:00"); const erken = y.S.gitti.length; y.S.isler = [{ id: 4, status: "queued" }]; await y.bak("13:20:00"); const surerken = y.S.gitti.length; y.S.isler = []; await y.bak("13:20:30"); bak("yayın: fiyat 40 dk siteye çıkmazsa haber, süren yayın varken değil", !erken && !surerken && y.S.gitti.length === 1, y.S.gitti);
+y = yb(); y.S.ana = y.S.canli = { donem: new Date(D0 - 12 * 36e5).toISOString(), at: new Date(D0 - 11 * 36e5).toISOString() }; await y.bak("13:37:00"); const e1 = y.S.gitti.length; await y.bak("13:45:00"); bak("yayın: dönem 100 dakikada okunmadıysa haber", !e1 && y.S.gitti.length === 1 && y.S.gitti[0].baslik === "Fiyatlar güncellenmedi", y.S.gitti);
+y = yb(); y.S.kopuk = 1; await y.bak("14:37:00"); bak("yayın: ağ hatasında yanlış haber yok", !y.S.gitti.length);
+
+// --- Eski feed dosyası (bayat.js) ---
+{ const { bayatlar } = require("./bayat.js"), t = T(GUN + "12:26:00"), m = (s, saat, r = {}) => ({ cfg: { store: s }, r: Object.assign({ items: 5 }, r), tz: { lm: new Date(t - saat * 36e5).toUTCString() } }), g = (...x) => bayatlar([m("a", 0.2), m("b", 0.3), m("c", 12.2), ...x], t).gizle.join();
+  bak("eski dosya: 36 saati geçen gizlenir, geçmeyen kalır", g(m("x", 35), m("y", 37)) === "y");
+  bak("eski dosya: fiyatı sayfasından okunan gizlenmez; ilk okumayı bekleyen en çok 9 gün", g(m("x", 200, { sayfaFiyat: 1 })) === "" && g(m("x", 170, { ilkOkuma: true })) === "" && g(m("x", 220, { ilkOkuma: true })) === "x"); }
+
+// --- Yayın kapısı (tools/yayin-kapisi.js) ---
+const { veriMi, uyariMi } = require("../yayin-kapisi.js"), BOT = "dipbu-bot@users.noreply.github.com", VER = ["data/products.js", "data/detay/gap.js", "data/yenileme.json", "indirim/x-1.html", "index.html", "tools/feed/last-run.json", "sitemap.xml"];
+bak("kapı: yalnız botun ürettiği dosyalar veri yayınıdır", veriMi([BOT, BOT], VER));
+bak("kapı: araya kod girdiyse bütün testler zorunlu", !veriMi([BOT, "biri@x"], VER) && ["assets/app.js", "sw.js", "tools/feed/run.js", "api/worker.js", ".github/workflows/feed.yml", "data/uygulama.js", "assets/app.css"].every(d => !veriMi([BOT], VER.concat(d))) && !veriMi([], []));
+bak("kapı: kombin önerisi uyarı olur", ["AI senaryo: doğa yürüyüşü kombini · kadin", "AI senaryo (hatalı model planı): koşu için kombin · erkek", "günün kombini: sayfada toplam, Kaydet, Paylaş"].every(uyariMi));
+bak("kapı: ürün, fiyat, stok, beden, sepet ve bilinmeyen test durdurur", ["AI: toplam fiyat yazıyor", "AI: JS hatası yok", "günün kombini: bugün kadın ve erkek için en az 3 parça, her parça fotoğraflı, bağlantılı, fiyatlı", "gizlenen ürün: kombindeki parça aynı ürün kalıyor", "sepet: x", "arama: x", "yeni bir test", "AI (21 Aralık): beden M seçiliyken parça adaylarında bedeni bilinmeyen ürün yok", "fiyat takibi"].every(a => !uyariMi(a)));
+console.log(kaldi ? kaldi + " test başarısız" : "hepsi geçti"); process.exit(kaldi ? 1 : 0);
