@@ -39,6 +39,7 @@ const index = {}, parca = {}, zaman = {}, tekil = {}, rnSay = {};
 // Model kimliği → renk dosyası parçası (assets/app.js renkParca ile AYNI hesap)
 const renkParca = (md, N) => { let h = 0; for (let i = 0; i < md.length; i++) h = (Math.imul(h, 31) + md.charCodeAt(i)) >>> 0; return h % N; };   // tekil: renkleri tek sayılınca kaç model (yalnızca farklıysa)
 let toplam = 0, dosya = 0, bayt = 0, ekBayt = 0;
+const GZ = {}; let gzSay = 0;   // daha ucuzu başka mağazada olan ürünler (gizli.js)
 const ekSay = {};   // mağaza → ek dosyası parça sayısı
 const { descOf, fabOf, kumasAyikla } = require("./aciklama");
 /* Kategori fotoğrafı (ki): kategori kısa yollarında (Dipbu Home, Kategoriler) dip listesinde ürünü olmayan kategoriye de fotoğraf.
@@ -62,7 +63,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
       u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join(""),
       sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? MARKA(r.br) : "", rk: r.rk || "", md: r.md || "",
       ims: r.md && IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 7) : [],   // renk dosyası için: o rengin diğer fotoğrafları
-      ds: r.ds || "", fb: r.fb || "", ek: IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 6) : []   // ek dosyası: açıklama, kumaş, fotoğraflar
+      yd: r.yd ? 1 : 0, ds: r.ds || "", fb: r.fb || "", ek: IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 6) : []   // ek dosyası: açıklama, kumaş, fotoğraflar
     });
   });
   zaman[s] = ist(d.at);
@@ -99,7 +100,14 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
         "(window.KATRENK = window.KATRENK || {})[" + JSON.stringify(s + "|" + i) + "] = {ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",m:" + JSON.stringify(om) + "};\n"));
     }
   }
-  Object.entries(kat).forEach(([p, rows]) => {
+  const satirYaz = (ub, ib, ab) => x => { const a = [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : ""]; if (x.rk || x.md) a.push(x.rk || ""); if (x.md) a.push(x.md, mdSay[x.md] || 1); return a; };
+  const baslar = l => [ortakBas(l.map(x => x.u)), ortakBas(l.filter(x => x.img).map(x => x.img)), ortakBas(l.filter(x => x.aff).map(x => x.aff))];
+  Object.entries(kat).forEach(([p, tumu]) => {
+    /* Aynı ürünün daha ucuzu başka mağazadaysa (r.yd, tools/feed/ayni.js) ürün hiçbir listeye, sayıma ve aramaya girmez; ama
+       favoride, sepette, kayıtlı kombinde ya da paylaşılan bağlantıda duruyorsa çalışsın diye gizli.js'e yazılır. */
+    const gizli = tumu.filter(x => x.yd).sort((a, b) => a.u < b.u ? -1 : 1), rows = tumu.filter(x => !x.yd);
+    if (gizli.length) { const [ub, ib, ab] = baslar(gizli); GZ[s + "|" + p] = { ub, ib, ab, at: zaman[s], r: gizli.map(satirYaz(ub, ib, ab)) }; gzSay += gizli.length; }
+    if (!rows.length) return;
     // Önce ucuzdan pahalıya: parçalara bölününce ilk parça o kategorinin en ucuz ürünleri olur.
     // Aynı fiyattakiler adrese göre sıralanır; böylece fiyatlar değişmediği sürece dosya aynı kalır (depo şişmesin).
     rows.sort((a, b) => a.now - b.now || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0));
@@ -108,9 +116,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
     for (let i = 1; i <= n; i++) {
       const bolum = rows.slice((i - 1) * PARCA, i * PARCA);
       // Yer kazanmak için ortak adres başları bir kez yazılır
-      const ub = ortakBas(bolum.map(x => x.u)), ib = ortakBas(bolum.filter(x => x.img).map(x => x.img));
-      const ab = ortakBas(bolum.filter(x => x.aff).map(x => x.aff));
-      const dizi = bolum.map(x => { const a = [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : ""]; if (x.rk || x.md) a.push(x.rk || ""); if (x.md) a.push(x.md, mdSay[x.md] || 1); return a; });
+      const [ub, ib, ab] = baslar(bolum), dizi = bolum.map(satirYaz(ub, ib, ab));
       const out = "/* Dipbu katalog: " + s + " · " + p + " · " + i + ". parça (" + n + " parçanın) · " + bolum.length + " ürün · tools/build-catalog.js yazar, elle düzenlenmez.\n" +
         "   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı] */\n" +
         "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(s + "|" + p + (i > 1 ? "|" + i : "")) + "] = {" +
@@ -132,8 +138,10 @@ try { global.window.KATINDEX = undefined; require(path.join(DIR, "index.js")); m
 const eski = (mevcut.eski || {}).m || {};
 Object.keys(eski).forEach(s => { if (!index[s] && fs.existsSync(path.join(DIR, s + "-" + Object.keys(eski[s])[0] + ".js"))) { index[s] = eski[s]; parca[s] = (mevcut.eski.k || {})[s]; if (!parca[s]) delete parca[s]; zaman[s] = (mevcut.eski.at || {})[s] || ""; } });
 
+fs.writeFileSync(path.join(DIR, "gizli.js"), "/* Dipbu: aynı ürünün daha ucuzu başka mağazada olduğu için listelenmeyen " + gzSay + " ürün · tools/build-catalog.js yazar. Yalnızca favori, sepet,\n" +
+  "   kayıtlı kombin ya da bağlantıdaki ürün listelerde bulunamayınca iner. Biçim katalog dosyalarıyla aynı. */\nwindow.KATGIZLI = " + JSON.stringify(GZ) + ";\n");
 fs.writeFileSync(path.join(DIR, "index.js"),
   "/* Dipbu katalog dizini: hangi mağazada hangi kategoride kaç ürün var (dosyalar istendiğinde yüklenir) */\n" +
-  "window.KATINDEX = " + JSON.stringify({ m: index, k: parca, at: zaman, t: tekil, rn: rnSay, ek: ekSay,
+  "window.KATINDEX = " + JSON.stringify({ m: index, k: parca, at: zaman, t: tekil, rn: rnSay, ek: ekSay, gz: gzSay || undefined,
     ki: Object.assign({}, (mevcut.eski || {}).ki || {}, Object.fromEntries(Object.entries(kGorsel).map(([p, v]) => [p, v[1]]))) }) + ";\n");
 console.log("katalog: " + dosya + " dosya, " + toplam.toLocaleString("tr-TR") + " ürün, " + Math.round(bayt / 1024) + " KB; ek dosyaları " + Object.values(ekSay).reduce((a, b) => a + b, 0) + " parça, " + Math.round(ekBayt / 1024) + " KB");

@@ -61,6 +61,14 @@ Her çalışmanın sonunda kısa özet: eklenen / silinen / güncellenen kampany
 - **Ada yazılmış beden** (22 Aralık 2026): bazı feed'lerde (Slazenger) her beden satırının adı "… - renk - beden" ile biter; `stores.json` → `"adBeden": true` olan mağazada bu ek, satırın kendi renk ve beden alanıyla aynıysa addan çıkarılır. FLO bedeni adın ortasına yazıyor ("… L Beden …", "… 42 Numara …"); aynı koşulla çıkarılır. `"tipOnce": true` (FLO): kategori önce mağazanın ürün tipi yolunun son adımından belirlenir.
 - Testler: `node tools/feed/beden-test.js` (ağ yok; feed hattında ve beden iş akışında yayından önce çalışır).
 
+## Aynı ürün birden çok mağazada (22 Aralık 2026, `tools/feed/ayni.js`)
+- Aynı ürün iki mağazadaysa **yalnız ucuz olanı** listelenir; pahalısı bütün listelerden, sayımlardan ve aramadan çıkar.
+- Eşleşme yalnız barkodla (feed `gtin`) ya da marka + üreticinin model koduyla (`stores.json` → `kodAlan`). Ada bakılmaz.
+- Pahalı ürünün stoktaki tek bir bedeni bile ucuzda yoksa ürün listede kalır. Bedeni bilinmeyen ucuz ürün, bedeni bilineni gizlemez.
+- Kayıt tutulmaz, her ürün güncellemesinde baştan hesaplanır: ucuz olan tükenince pahalı olan kendiliğinden geri gelir.
+- Gizlenen ürün `data/katalog/gizli.js`'e yazılır; favoride, sepette, kombinde ya da bağlantıda duruyorsa oradan okunur.
+- Sayılar: `last-run.json` → `ayni`. Test: `node tools/feed/ayni-test.js`.
+
 ## Birleşik öneriler (TACTICS): kesin kural
 - Birleşim yalnızca, birlikte kullanılabildiği **mağazanın ya da kart/operatörün kendi sayfasında açıkça yazıyorsa** eklenir ("tüm indirimlere ek" gibi). Kupon sitesi, haber ya da tahmin kanıt değildir.
 - Her taktikte `proof:{ url, text, checked }` zorunludur. Her gece `url` yeniden okunur; ifade hâlâ sayfadaysa `checked` bugüne çekilir, yoksa taktik silinir. 7 günden eski kanıtlı taktik uygulamada kendiliğinden gizlenir.
