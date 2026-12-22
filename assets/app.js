@@ -3030,7 +3030,7 @@
   const NITELIK = [[/\bsisme\b/, /\b(sisme|puffer|kaz tuyu|down|kapitone)\b/], [/\bsaten\b/, /\b(saten|satin)\b/], [/\bpayetli\b/, /\b(payet|payetli|sequin)\b/],
     [/\bkadife\b/, /\b(kadife|velvet|velur)\b/], [/\bketen\b/, /\b(keten|linen)\b/], [/\btriko elbise\b/, /\b(triko|orgu|orme|fitilli|yun|yunlu|merserize)\b/]];
   function kombinBul(pc, cins, rows) {
-    const key = [pc.kategori, pc.arama, pc.renk, pc.yok || "", pc.o || "", pc.m || "", pc.sade || 0, pc.bebek || 0, pc.st || "", cins, rows.length, SUZ_T, rows === SUZ ? 1 : 0].join("|"), h = KADAY.get(key); if (h) return h;
+    const key = [pc.kategori, pc.arama, pc.renk, pc.yok || "", pc.o || "", pc.m || "", pc.sade || 0, pc.bebek || 0, pc.st || "", cins, rows.length, SUZ_T, rows === SUZ ? 1 : 0, rows.mg || ""].join("|"), h = KADAY.get(key); if (h) return h;
     const [c0, cc] = String(cins || "").split("-"); cins = c0;
     const kat = pc.kategori, t = norm(pc.arama || ""), AL = ((window.KATSUZ || {}).t || {})[kat] || [];
     const [qTur, qStil] = turStil(kat, t, t);
@@ -4981,6 +4981,7 @@
   function kbMagaza(kb, sl, src) {
     if (!kb.mag && !kb.magS) return "";
     if (kb.mag === "altust" && !MAG_ROL.test(rolBul(sl.pc))) return "";
+    if (kb.mag === "once") { const b = yuvaBul(sl.pc, kbCins(kb), src), bd = kb.beden || []; return (b.tum || b).some(x => x.s === kb.magS && (!bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd)))) ? kb.magS : ""; }
     if (kb.magS) return kb.magS;
     if (kb.mS === undefined) kb.mS = kombinMagazaSec(kb, src);
     return kb.mS;
@@ -5346,7 +5347,7 @@
       "</div>" +
       '<div class="kb-mag" role="group" aria-label="Mağaza tercihi">' + MAG_MOD.map(m => { const kapali = m[0] && !liste(m[0]).length;
         return '<button class="ai-cip ince' + (m[0] === on ? " on" : "") + (kapali ? " kapali" : "") + '" data-kbmag="' + m[0] + '" aria-pressed="' + (m[0] === on) + '"' + (kapali ? ' aria-disabled="true"' : "") + ">" + esc(m[1]) + "</button>"; }).join("") + "</div></div>";
-    if (on) {
+    if (on && on !== "once") {
       const secili = kb.magS || kb.mS || "", l = liste(on).slice().sort((a, b) => (b.s === secili) - (a.s === secili));
       if (l.length) h += '<div class="kb-magl" role="group" aria-label="' + (on === "altust" ? "Giysilerin mağazası" : "Mağaza") + '"><span>Mağaza</span><div class="kb-magl-i">' +
         l.map(o => '<button class="ai-cip ince' + (o.s === secili ? " on" : "") + '" data-kbmags="' + esc(o.s) + '" aria-pressed="' + (o.s === secili) + '">' + esc(BRANDS[o.s].name) + "</button>").join("") + "</div></div>";
@@ -5421,21 +5422,40 @@
   /* Kombinin tercihleri: beden (soru ya da cihazdaki seçim) ve mağaza modu. Mağaza sayfasından açılan kombin o mağazadan:
      bütün parçaları kurabiliyorsa "Hepsi tek mağaza", yalnızca giysileri kurabiliyorsa "Giysiler tek mağaza", hiçbirini
      kuramıyorsa karışık (nedeni yazar). */
+  /* Seçilen mağazaya göre kombin (22 Aralık 2026): kişi mağazayı kendisi seçtiyse ve o mağaza bu parçaları kuramıyorsa, aynı etkinliğin
+     mağazada bulunan başka bir çeşidi kurulur (FLO'da siyah jean yok, sweatshirt + eşofman altı + sneaker var). Yine tamamlanamıyorsa
+     mağazada en çok parçası olan çeşit kalır ve mod "once" olur: mağazada olan her parça oradan gelir, olmayanın nereden geldiği yazar
+     (magazaNotu). Eskiden seçim sessizce bırakılıyor, bütün parçalar başka mağazalardan geliyordu. Giysiyi kişi yazdıysa parçalar değişmez. */
+  const RAHAT_PLAN = [[["sweat", "sweatshirt", ""], ["pantolon", "pantolon", ""], ["ayakkabi", "sneaker", ""]], [["sweat", "sweatshirt", ""], ["pantolon", "eşofman altı", ""], ["ayakkabi", "sneaker", ""]],
+    [["tisort", "tişört", ""], ["pantolon", "pantolon", ""], ["ayakkabi", "sneaker", ""]], [["tisort", "tişört", ""], ["pantolon", "eşofman altı", ""], ["ayakkabi", "sneaker", ""]], [["spor", "eşofman takımı", ""], ["ayakkabi", "sneaker", ""]]];
+  function magazaPlani(kb, S, src) {
+    if (!kb.ist || kb.slotlar.some(s => s.kilit || s.u) || parcalarBul(kb.ist).some(p => !/^(aksesuar|taki|canta)$/.test(p.kategori)) || kurabilenMagazalar(kb, src, "tek").some(o => o.s === S)) return;
+    const l = src.filter(x => x.s === S), cins = kbCins(kb), bd = kb.beden || [], m = kbMevsim(kb), rahat = /^(gunluk|kis|yaz|sade|sokak)$/.test(kb.k), eski = kb.slotlar; l.mg = S; if (!l.length) return;
+    const renksizP = L => L.map(a => [a[0], renksiz(a[1]), ""]), cesit = ["", "|elbise", "|pantolon", "|etek", "|takim", "|ceket", "|gomlek"].flatMap(t => (CESIT[kb.cins + "|" + kb.k + t] || []).map(cesitCoz)).filter(c => !c.m || (c.m === "k") === kisMi(m)).map(c => c.l);
+    const temel = eski.map(s => [s.pc.kategori, s.pc.arama, s.pc.renk]), aday = [temel].concat(cesit, [renksizP(temel)], cesit.map(renksizP), rahat ? RAHAT_PLAN : []);
+    const kur = L => L.map(sablonParca).filter(p => kb.mevsim !== "yaz" || p.kategori !== "sweat").map(p => Object.assign(p, { o: /^eşofman/.test(p.arama) ? "spor" : kb.ortam, m }, eski[0].pc.sade ? { sade: eski[0].pc.sade } : {}));
+    const var_ = p => { const b = kombinBul(p, cins, l), t = b.tum || b; return t.some(x => !bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd))); };
+    const puanli = aday.map((L, i) => { const P = i ? kur(L) : eski.map(s => s.pc), c = P.filter(p => CEKIRDEK_ROL.test(rolBul(p))), n = c.filter(var_).length; return { P, i, n, tam: c.length > 1 && n === c.length }; });
+    const dene = o => { kb.slotlar = o.i ? o.P.map(pc => ({ pc, kilit: false, u: "" })) : eski; };
+    for (const o of puanli.filter(o => o.tam).slice(0, 6)) { dene(o); if (kurabilenMagazalar(kb, src, "tek").some(x => x.s === S)) return; }
+    dene(puanli.reduce((a, b) => b.n > a.n ? b : a, puanli[0]));
+  }
   function kbTercihUygula(kb, src) {
     if (kb.beden === undefined) { const t = AITER.beden[cinsAnahtar(kb.cins, kb.cc)]; kb.beden = AI.bil.beden || (t && t.t) || []; }
     if (kb.magS === undefined) kb.magS = AI.bil.magS || "";
     if (kb.mag === undefined) {
       if (kb.magS) {
-        const S = kb.magS; kb.mag = kurabilenMagazalar(kb, src, "tek").some(o => o.s === S) ? "tek" : kurabilenMagazalar(kb, src, "altust").some(o => o.s === S) ? "altust" : "";
-        if (!kb.mag) { kb.magS = ""; kb._magNot = (BRANDS[S] ? BRANDS[S].name : "Bu mağaza") + " bu kombinin zorunlu parçalarını bulundurmuyor; kombin karışık mağazalardan."; }
+        const S = kb.magS; magazaPlani(kb, S, src); kb.mag = kurabilenMagazalar(kb, src, "tek").some(o => o.s === S) ? "tek" : kurabilenMagazalar(kb, src, "altust").some(o => o.s === S) ? "altust" : "once";
       } else kb.mag = AI.bil.mag !== undefined ? AI.bil.mag : AITER.mag || "";
     }
   }
   /* Seçili mod ya da mağaza bu kombini artık kuramıyorsa (beden, bütçe, parça değişti): mod karışığa, mağaza kurabilen ilk
      mağazaya döner; nedeni bir satır yazar. Kilitli parça mağaza tercihinde de kalır. */
   function kbMagazaDenetle(kb, src) {
-    if (!kb.mag) return;
+    if (!kb.mag || kb.mag === "once") return;
     const l = kurabilenMagazalar(kb, src, kb.mag);
+    // Kişinin baştan seçtiği mağaza bırakılmaz: orada olan parçalar oradan, olmayanlar başka mağazadan (yazılarak)
+    if (kb.magS && kb.magS === AI.bil.magS && !l.some(o => o.s === kb.magS)) { kb.mag = "once"; kbYenidenSec(kb); return; }
     if (!l.length) { const not = magNeden(kb, kb.mag); kb.mag = ""; kb.magS = ""; kbYenidenSec(kb); kb._magNot = not; return; }
     if (kb.magS && !l.some(o => o.s === kb.magS)) { const eski = kb.magS; kb.magS = ""; kbYenidenSec(kb);
       kb._magNot = (BRANDS[eski] ? BRANDS[eski].name : "Seçilen mağaza") + " bu kombini" + ([kb.beden && kb.beden.length ? " bu bedenle" : "", kb.butce > 0 ? " bu bütçeyle" : ""].filter(Boolean).join(" ve") || "") + " kuramıyor; " + BRANDS[l[0].s].name + " seçildi."; }
@@ -5448,7 +5468,7 @@
     const dis = [], kucuk = a => a.charAt(0).toLocaleLowerCase("tr-TR") + a.slice(1), ve = l => l.length > 1 ? l.slice(0, -1).join(", ") + " ve " + l[l.length - 1] : l[0] || "";
     let S = "";
     secilen.forEach(({ s, x }) => {
-      const m = kbMagaza(kb, s, src); if (!m || !x || x.s === m || !BRANDS[x.s]) return; S = S || m;
+      const m = kb.magS && (kb.mag === "once" || kb.magS === AI.bil.magS) ? kb.magS : kbMagaza(kb, s, src); if (!m || !x || x.s === m || !BRANDS[x.s]) return; S = S || m;
       const b = yuvaBul(s.pc, kbCins(kb), src);
       dis.push({ ad: kucuk(pSlotAd(s)), mag: BRANDS[x.s].name, neden: s.kilit ? "kilit" : (b.tum || b).some(y => y.s === m) ? "beden" : "yok" });
     });
@@ -5531,7 +5551,7 @@
       (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       /* Ayarlar (bütçe, beden, mevsim, tür, mağaza) tek satırın altında kapalı; açıkken yeniden çizimde açık kalır (AI.ayarAcik) */
       (evMi_ || bekle ? "" : '<details class="pano-ayar"' + (AI.ayarAcik ? " open" : "") + '><summary><span>Bütçe, beden, mağaza</span><small>' +
-        esc([kb.butce > 0 ? tl(kb.butce) : "", bedenAdi(kb.beden) || "", kb.mag ? ((MAG_MOD.find(m => m[0] === kb.mag) || [])[1] || "") : ""].filter(Boolean).join(" · ") || "Değiştir") + "</small>" + I.chev + "</summary>" + kbTercihHtml(kb, src) + "</details>") +
+        esc([kb.butce > 0 ? tl(kb.butce) : "", bedenAdi(kb.beden) || "", kb.mag === "once" ? (BRANDS[kb.magS] || {}).name || "" : kb.mag ? ((MAG_MOD.find(m => m[0] === kb.mag) || [])[1] || "") : ""].filter(Boolean).join(" · ") || "Değiştir") + "</small>" + I.chev + "</summary>" + kbTercihHtml(kb, src) + "</details>") +
       (magNot ? '<p class="qnot">' + esc(magNot) + "</p>" : "") +
       (yerineN && !bekle ? '<p class="qnot">' + yerineN + " ürün artık satışta değil, benzeriyle değiştirildi.</p>" : "") +
       (stilYok.length && !bekle ? '<p class="qnot">' + esc(STIL_TANIM[kb.st] ? STIL_TANIM[kb.st].ad : "Bu") + " stile uyan " + esc(stilYok.join(", ")) + " bulamadım; eklemedim.</p>" : "") +
