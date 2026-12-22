@@ -2,7 +2,7 @@
    Biri bile geçmezse çıkış kodu 1 olur ve yayın durur; böylece bozuk sürüm kullanıcıya ulaşmaz.
    Gerekli: npm i --no-save jsdom  ·  KAT=<katalog klasörü> (varsayılan data/katalog; yoksa katalog testleri atlanır) */
 const fs = require("fs"), path = require("path");
-let J; try { J = require("jsdom"); } catch (e) { console.log("ATLANDI: jsdom kurulu değil (" + e.code + ")"); process.exit(0); }
+let J; try { J = require("jsdom"); } catch (e) { console.log("ATLANDI: jsdom kurulu değil (" + e.code + ")"); process.exit(process.env.CI ? 1 : 0); }   // GitHub'da testsiz yayın olmaz
 const { JSDOM, requestInterceptor, VirtualConsole } = J;
 const ROOT = path.join(__dirname, ".."), KAT = process.env.KAT || path.join(ROOT, "data/katalog");
 const katVar = fs.existsSync(path.join(KAT, "index.js"));
@@ -2609,8 +2609,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }
   if (!sonuc.length) { console.log("Bu parçada hiç test çalışmadı — yayın durduruldu"); process.exit(1); }
-  let kalan = 0;
-  sonuc.forEach(([ok, ad, ay]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ay ? "  (" + ay + ")" : "")); });
-  console.log(kalan ? "SONUÇ: " + kalan + " test kaldı — yayın durduruldu" : "SONUÇ: " + sonuc.length + " testin hepsi geçti");
+  let kalan = 0; const { uyariMi } = require("./yayin-kapisi.js"), veri = process.env.VERI === "1", uyari = [];   // VERI=1: yalnız ürün verisi değişti (yayin-kapisi.js)
+  sonuc.forEach(([ok, ad, ay]) => { const u = !ok && veri && uyariMi(ad); if (u) uyari.push(ad); else if (!ok) kalan++; console.log((ok ? "  geçti  " : u ? "  UYARI  " : "  KALDI  ") + ad + (ay ? "  (" + ay + ")" : "")); });
+  if (uyari.length > 5) { console.log(uyari.length + " uyarı birden: tek bir ilgisiz test değil, yayın durduruldu"); kalan += uyari.length; }   // topluca bozulma veri bozulmasıdır
+  if (uyari.length && process.env.UYARI_DOSYA) fs.writeFileSync(process.env.UYARI_DOSYA, JSON.stringify(uyari));
+  console.log(kalan ? "SONUÇ: " + kalan + " test kaldı — yayın durduruldu" : "SONUÇ: " + sonuc.length + " testin " + (uyari.length ? uyari.length + " tanesi uyarı, kalanı geçti" : "hepsi geçti"));
   process.exit(kalan ? 1 : 0);
 })().catch(e => { console.log("TEST ÇALIŞTIRILAMADI: " + (e && e.stack || e)); process.exit(1); });
