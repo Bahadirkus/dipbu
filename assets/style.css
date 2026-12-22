@@ -1789,6 +1789,10 @@ body.tr-acik{overflow:hidden}
 .bil-r small{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
 .bil-ul{margin:4px 0 12px;padding-left:20px;font-size:15px;line-height:1.5;color:var(--ink-2)}
 .bil-ul li + li{margin-top:4px}
+#bil-ilk{display:contents}   /* sarmalayıcı düzeni bozmasın: kısa ekranda metin kayar, düğmeler altta kalır */
+.bil-ilk .fsr{padding:9px 0}
+.bil-ilk .fsr:last-of-type{border-bottom:0}
+.bil-ilk-m .push-p,.bil-ilk-m .bil-ul{font-size:13.5px;line-height:1.45}
 
 /* =====================================================================================================
    Apple katmanı (v178): Apple'ın tasarım ilkeleri (Designing Fluid Interfaces, UI Typography, Materials)

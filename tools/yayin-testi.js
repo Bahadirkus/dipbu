@@ -2526,7 +2526,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   } });
   /* Bildirimler (api/bildirim.js; sunucu tarafı tools/bildirim-testi.mjs): tek giriş ve tek işaret, liste, iki izin anahtarı, kampanya onayı,
      cihaz kaydı, bildirime dokununca doğru sayfa. iOS ve Android aynı sonucu vermeli. */
-  bolum(22, async () => { {
+  bolum(40, async () => { {
     const urun = "https://www.koton.com/bildirim-testi-urunu", KB = { id: "kbt1", t: "Ofis kombini", cins: "kadin", ortam: "gunluk", at: 5, slotlar: [{ pc: { kategori: "gomlek", arama: "beyaz gömlek", renk: "beyaz" }, u: urun, s: "koton", n: "Gömlek", b: "Koton", f: 900 }] };
     const istek = [], LISTE = () => ({ okundu: 0, l: [
       { id: 3, tur: "kampanya", t: Date.now() - 36e5, b: "Hafta sonu", m: "Botlarda indirim", v: { yol: "#/urun/bot?k=kadin" } },
@@ -2591,6 +2591,28 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("bildirim (uygulama): aynı yerden kapanır; ikisi de kapanınca sunucudaki kayıt ve bildirim adresi silinir", i.kapat);
     bak("bildirim (uygulama): telefon izni kapalıysa anahtar açılmaz, ayarların yeri yazar", i.red);
     bak("bildirim (uygulama): dokununca ürün, kombin, kampanya sayfası ve özel alarm açılır", i.acKampanya && i.acUrun && i.acAlarm && i.acKombin, JSON.stringify(i));
+    /* İlk açılış: önce kendi ekranımız, telefonun izin sorusu ancak "Devam"dan sonra. "Şimdi değil" diyene ilk favoride bir kez daha
+       sorulur; kampanya kapalı gelir ve onay metni görünmeden açılmaz. Telefon izni kapalıysa ya da başka sayfadaysa ekran çıkmaz. */
+    const ilk = async (izin, yap, yol, st) => {
+      istek.length = 0; const cagri = [];
+      const FM = { addListener: () => ({ remove() {} }), requestPermissions: async () => { cagri.push("izin"); return { receive: izin === "prompt" ? "granted" : "denied" }; }, checkPermissions: async () => ({ receive: izin === "ret" ? "prompt" : izin }), getToken: async () => ({ token: "tok" }), deleteToken: async () => {}, subscribeToTopic: async o => { cagri.push("+" + o.topic); }, unsubscribeFromTopic: async () => {} };
+      const a = await ac(yol || "/", once(w => { w.DIPBU_TEST_BILILK = true; if (st) w.localStorage.setItem("ir-push", JSON.stringify(st)); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: FM } }; }));
+      for (let n = 0; n < 40 && !a.d.querySelector("#bil-ilk"); n++) await bekle(100);
+      const r = { var_: !!a.d.querySelector("#bil-ilk"), once: cagri.length, an: [...a.d.querySelectorAll("[data-bil-ilk-sec]")].map(e => e.getAttribute("aria-checked")).join() };
+      if (yap) await yap(a, r, cagri);
+      r.cagri = cagri.join(); r.st = JSON.parse(a.w.localStorage.getItem("ir-push") || "{}"); r.kay = istek.filter(i => i.y === "/bildirim/kayit").map(i => i.g).slice(-1)[0] || null; r.hata = a.hatalar.join(" · "); a.w.close(); return r;
+    };
+    const devam = a => tikla(a, "[data-bil-ilk-ok]", 700), metin = a => (a.d.querySelector("#sheet") || {}).textContent || "";
+    const i1 = await ilk("prompt", devam);
+    bak("ilk açılış izni: ekran çıkar, telefonun sorusu ancak Devam'dan sonra; yalnızca fiyat alarmı açılır", i1.var_ && i1.once === 0 && i1.an === "true,false" && /^izin,\+u_/.test(i1.cagri) && i1.st.ok === 1 && !i1.st.kam && !!i1.kay && i1.kay.fiyat === true && i1.kay.kampanya === false && !i1.hata, JSON.stringify(i1));
+    const i2 = await ilk("prompt", async (a, r) => { r.yok = !/tanıtım amaçlı/.test(metin(a)); await tikla(a, '[data-bil-ilk-sec="kampanya"]', 100); r.var2 = /tanıtım amaçlı/.test(metin(a)) && /Kabul ediyorum, aç/.test(metin(a)); await devam(a); });
+    bak("ilk açılış izni: kampanya seçilince onay metni görünür, sonra ikisi de açılır", i2.yok && i2.var2 && i2.st.ok === 1 && i2.st.kam === 1 && !!i2.kay && i2.kay.kampanya === true && !i2.hata, JSON.stringify(i2));
+    const i3 = await ilk("prompt", async (a, r, c) => { await tikla(a, "#sheet .btn[data-close-sheet]", 400); r.sessiz = !c.length; const b = () => a.d.querySelector('.pcard [data-like][aria-pressed="false"], .pcard [data-like]:not(.on)'); await tikla(a, b(), 400); r.hatirlat = !!a.d.querySelector("[data-push-ok]"); await tikla(a, "#sheet .btn[data-close-sheet]", 400); await tikla(a, b(), 400); r.ucuncu = !!a.d.querySelector("[data-push-ok]"); });
+    bak("ilk açılış izni: Şimdi değil telefon iznini harcamaz, ilk favoride bir kez daha sorulur, üçüncüsü yok", i3.sessiz && i3.hatirlat && !i3.ucuncu && !i3.cagri && !i3.hata, JSON.stringify(i3));
+    const i4 = await ilk("ret", devam);
+    bak("ilk açılış izni: telefon izni reddedilirse açık görünmez ve yeniden sorulmaz", !i4.st.ok && !i4.st.kam && !!i4.st.sor && !i4.kay && !i4.hata, JSON.stringify(i4));
+    const i5 = await ilk("denied"), i6 = await ilk("prompt", null, "/#/profil"), i7 = await ilk("prompt", null, "/", { ilk: 5 });
+    bak("ilk açılış izni: izin kapalıyken, ana sayfa dışında ve ikinci açılışta çıkmaz", !i5.var_ && !i6.var_ && !i7.var_ && !i5.cagri && !i6.cagri, JSON.stringify([i5, i6, i7]));
     bak("bildirim (uygulama): Android iOS ile aynı", JSON.stringify(Object.assign({}, ozet.android, { plat: 0 })) === JSON.stringify(Object.assign({}, i, { plat: 0 })) && ozet.android.plat === "android" && i.plat === "ios" && !i.hata, JSON.stringify(ozet.android));
   } });
   /* Açık pencerede geri: önce yalnızca pencere kapanır, sayfa yerinde kalır (site: yol adresleri, uygulama: # adresleri).
