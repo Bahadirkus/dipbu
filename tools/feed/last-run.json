@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T10:23:59.396Z",
+ "at": "2026-12-22T12:22:14.134Z",
  "stores": [
   {
    "store": "colins",
@@ -272,7 +272,7 @@
    "lm": "Tue, 22 Dec 2026 09:20:46 GMT",
    "items": 13498,
    "products": 3113,
-   "rows": 404,
+   "rows": 390,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
@@ -367,7 +367,7 @@
    "lm": "Tue, 22 Dec 2026 09:22:46 GMT",
    "items": 36818,
    "products": 8772,
-   "rows": 1116,
+   "rows": 1113,
    "sayac": {
     "gercek": 1381,
     "sahte": 1,
@@ -375,7 +375,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 8555,
     "feedBeden": 8552,
@@ -562,7 +562,7 @@
     "toplu": 2183
    },
    "kesik": {},
-   "secs": 0,
+   "secs": 1,
    "beden": {
     "bedenli": 2031,
     "feedBeden": 0,
@@ -604,7 +604,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 6,
    "beden": {
     "bedenli": 19012,
     "feedBeden": 18994,
@@ -850,7 +850,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0,
+   "secs": 1,
    "beden": {
     "bedenli": 3354,
     "feedBeden": 0,
@@ -1048,7 +1048,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 7583,
     "feedBeden": 7575,
@@ -1371,7 +1371,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 4988,
     "feedBeden": 4988,
@@ -1443,7 +1443,7 @@
   },
   {
    "store": "tac",
-   "ok": false,
+   "ok": true,
    "etag": "\"6b2a4190-12b72\"",
    "lm": "Tue, 22 Dec 2026 09:23:28 GMT",
    "items": 1202,
@@ -1460,7 +1460,7 @@
   },
   {
    "store": "linens",
-   "ok": false,
+   "ok": true,
    "etag": "\"6b2a40b9-15019\"",
    "lm": "Tue, 22 Dec 2026 09:19:53 GMT",
    "items": 1228,
@@ -1482,15 +1482,15 @@
    "lm": "Tue, 22 Dec 2026 09:20:33 GMT",
    "items": 3615,
    "products": 1479,
-   "rows": 24,
+   "rows": 202,
    "sayac": {
-    "gercek": 29,
+    "gercek": 239,
     "sahte": 0,
-    "yeni": 2351,
+    "yeni": 2141,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "kutahyaporselen",
@@ -1510,10 +1510,400 @@
    "secs": 0
   }
  ],
- "okStores": 19,
+ "ayni": {
+  "gizlenen": 1561,
+  "bedenIcinKalan": 1415,
+  "yon": {
+   "ayakkabidunyasi > sporthink": 157,
+   "linens > tac": 222,
+   "sportive > fitmoda": 11,
+   "tac > linens": 71,
+   "flo > sporthink": 89,
+   "sporthink > flo": 25,
+   "sporthink > sportive": 96,
+   "puma > sporthink": 115,
+   "sportive > sporthink": 254,
+   "sporthink > puma": 30,
+   "sporthink > fitmoda": 12,
+   "gap > sportive": 5,
+   "sportive > puma": 61,
+   "puma > sportive": 50,
+   "puma > fitmoda": 12,
+   "sportive > gap": 28,
+   "flo > sportive": 35,
+   "puma > ayakkabidunyasi": 16,
+   "sporthink > ayakkabidunyasi": 28,
+   "ayakkabidunyasi > puma": 26,
+   "ayakkabidunyasi > fitmoda": 3,
+   "ayakkabidunyasi > sportive": 87,
+   "sportive > columbia": 4,
+   "flo > ayakkabidunyasi": 4,
+   "sportive > ayakkabidunyasi": 14,
+   "sportive > flo": 30,
+   "ayakkabidunyasi > flo": 41,
+   "flo > fitmoda": 3,
+   "flo > puma": 6,
+   "columbia > sportive": 12,
+   "puma > flo": 3,
+   "saatsaat > jeanslab": 10,
+   "jeanslab > sporthink": 1
+  }
+ },
+ "okStores": 21,
  "bedenAt": "2026-12-22T07:42:57.262Z",
  "bedenGizle": "[\"hotic\",\"jeanslab\",\"columbia\"]",
- "dusen": 0,
- "dusenler": [],
+ "dusen": 215,
+ "dusenler": [
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Plumet Halı - 200x300 cm - Bej",
+   "u": "https://www.madamecoco.com/plumet-hali-80x150-cm-bej-hali0000000105-149/",
+   "once": 3599.99,
+   "simdi": 824.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Eze Halı - Gri - 200x300 cm",
+   "u": "https://www.madamecoco.com/eze-hali-gri-80x150-cm-hali0000000141-123/",
+   "once": 2699.99,
+   "simdi": 629.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Brenel Shiny Effect İpeksi Kadife Halı - Mavi - ",
+   "u": "https://www.madamecoco.com/brenel-shiny-effect-ipeksi-kadife-hali-mavi-80x150-cm-hali0000000177-106/",
+   "once": 5399.99,
+   "simdi": 1274.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Sauvrel Shiny Effect İpeksi Kadife Halı - Kahver",
+   "u": "https://www.madamecoco.com/sauvrel-shiny-effect-ipeksi-kadife-hali-kahverengi-80x150-cm-hali0000000176-239/",
+   "once": 5399.99,
+   "simdi": 1274.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Massena Halı - 160x230 cm",
+   "u": "https://www.madamecoco.com/massena-hali-80x150-cm-hali0000000043-123/",
+   "once": 4387.49,
+   "simdi": 1199.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Clarice Halı - 160x230 cm",
+   "u": "https://www.madamecoco.com/clarice-hali-80x150-cm-hali0000000044-149/",
+   "once": 4387.49,
+   "simdi": 1199.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Bellecour Halı - Gri - 150x230 cm",
+   "u": "https://www.madamecoco.com/bellecour-hali-gri-80x150-cm-hali0000000202-123/",
+   "once": 2174.99,
+   "simdi": 629.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Bellecour Halı - Ekru - 150x230 cm",
+   "u": "https://www.madamecoco.com/bellecour-hali-ekru-80x150-cm-hali0000000202-107/",
+   "once": 2174.99,
+   "simdi": 629.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Larose Halı - Bej - 160x230 cm",
+   "u": "https://www.madamecoco.com/larose-hali-bej-80x150-cm-hali0000000035-149/",
+   "once": 3412.49,
+   "simdi": 1012.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Crochet Halı - Gri - 155x225 cm",
+   "u": "https://www.madamecoco.com/crochet-hali-gri-80x150-cm-hali0000000122-123/",
+   "once": 3412.49,
+   "simdi": 1012.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Grasse Halı - Bej - 160x230 cm",
+   "u": "https://www.madamecoco.com/grasse-hali-hali0000000059-149/",
+   "once": 3412.49,
+   "simdi": 1012.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Rayford Saçaklı Halı - Kemik - 155x225 cm",
+   "u": "https://www.madamecoco.com/rayford-sacakli-hali-kemik-80x150-cm-hali0000000133-146/",
+   "once": 3412.49,
+   "simdi": 1012.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Louna Halı - Bordo - 160x230 cm",
+   "u": "https://www.madamecoco.com/louna-hali-bordo-80x150-cm-hali0000000186-197/",
+   "once": 2699.99,
+   "simdi": 824.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Farce Halı - Bej - 200x300 cm",
+   "u": "https://www.madamecoco.com/farce-hali-bej-120x180-cm-hali0000000112-149/",
+   "once": 5587.49,
+   "simdi": 1837.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Luberon Halı - Krem- 200x290 cm",
+   "u": "https://www.madamecoco.com/luberon-hali-krem-120x180-cm-hali0000000065-147/",
+   "once": 5587.49,
+   "simdi": 1837.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Isabeau Halı - Bej - 200x290 cm",
+   "u": "https://www.madamecoco.com/isabeau-hali-bej-120x190-cm-hali0000000200-149/",
+   "once": 3599.99,
+   "simdi": 1274.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Thaurin Halı - Renkli - 200x300 cm",
+   "u": "https://www.madamecoco.com/thaurin-hali-renkli-80x300-cm-hali0000000193-085/",
+   "once": 4162.49,
+   "simdi": 1537.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Santos Halı - 160x230 cm",
+   "u": "https://www.madamecoco.com/santos-hali-hali0000000076-123/",
+   "once": 2212.49,
+   "simdi": 824.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Nolwenn Halı - Naturel/Beyaz - 200x300 cm",
+   "u": "https://www.madamecoco.com/nolwenn-hali-naturel-beyaz-80x300-cm-hali0000000196-b74/",
+   "once": 4612.49,
+   "simdi": 1724.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Rosabelle Pamuklu Banyo Havlusu - Beyaz/Bej - 70",
+   "u": "https://www.madamecoco.com/rosabelle-pamuklu-yuz-havlusu-beyaz-bej-50x70-cm-hvlu0000000455-174/",
+   "once": 449.99,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Topaze Pamuklu Banyo Havlusu - Beyaz/Gri - 70x14",
+   "u": "https://www.madamecoco.com/topaze-pamuklu-yuz-havlusu-beyaz-gri-50x70-cm-hvlu0000000451-152/",
+   "once": 449.99,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Grenat Pamuklu Banyo Havlusu - Beyaz/Lacivert - ",
+   "u": "https://www.madamecoco.com/grenat-pamuklu-yuz-havlusu-beyaz-lacivert-50x70-cm-hvlu0000000452-283/",
+   "once": 449.99,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Carla Banyo Havlusu",
+   "u": "https://www.madamecoco.com/carla-yuz-havlusu-hvlu0000000170-605/",
+   "once": 494.99,
+   "simdi": 202.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Marty Banyo Havlusu",
+   "u": "https://www.madamecoco.com/marty-yuz-havlusu-hvlu0000000203-101/",
+   "once": 704.99,
+   "simdi": 299.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Avery Banyo Havlusu",
+   "u": "https://www.madamecoco.com/avery-yuz-havlusu-hvlu0000000202-101/",
+   "once": 704.99,
+   "simdi": 299.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Clarette Banyo Havlusu - Mor - 90x150 cm",
+   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-mor-50x80-cm-hvlu0000000192-256/",
+   "once": 577.49,
+   "simdi": 247.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Clarette Banyo Havlusu - Soft Gri - 90x150 cm",
+   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-soft-gri-50x80-cm-hvlu0000000192-091/",
+   "once": 577.49,
+   "simdi": 247.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Clarette Banyo Havlusu - Pembe - 90x150 cm",
+   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-pembe-50x80-cm-hvlu0000000192-168/",
+   "once": 577.49,
+   "simdi": 247.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Clarette Banyo Havlusu - Soft Mavi - 90x150 cm",
+   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-soft-mavi-50x80-cm-hvlu0000000192-090/",
+   "once": 577.49,
+   "simdi": 247.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Clarette Banyo Havlusu - Lacivert - 90x150 cm",
+   "u": "https://www.madamecoco.com/clarette-yuz-havlusu-lacivert-50x80-cm-hvlu0000000192-160/",
+   "once": 577.49,
+   "simdi": 247.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Martha Banyo Havlusu (TENCEL™) - Açık Gri - 80x1",
+   "u": "https://www.madamecoco.com/martha-yuz-havlusu-tencel-tm-acik-gri-50x80-cm-hvlu0000000214-376/",
+   "once": 622.49,
+   "simdi": 269.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Martha Banyo Havlusu (TENCEL™) - Bej - 80x150 cm",
+   "u": "https://www.madamecoco.com/martha-yuz-havlusu-tencel-tm-bej-50x80-cm-hvlu0000000214-149/",
+   "once": 622.49,
+   "simdi": 269.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Valenza Halı - Krem - 160x230 cm",
+   "u": "https://www.madamecoco.com/valenza-hali-hali0000000090-147-1/",
+   "once": 3974.99,
+   "simdi": 1837.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Chessy Halı - Krem - 160x230 cm",
+   "u": "https://www.madamecoco.com/chessy-hali-krem-120x180-cm-hali0000000064-147/",
+   "once": 3974.99,
+   "simdi": 1837.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Julien Shiny Effect İpeksi Kadife Halı",
+   "u": "https://www.madamecoco.com/julien-shiny-effect-ipeksi-kadife-hali-yg-278-104-1/",
+   "once": 5399.99,
+   "simdi": 2549.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Verdell Halı - Krem - 160x230 cm",
+   "u": "https://www.madamecoco.com/verdell-hali-krem-80x300-cm-hali0000000087-147/",
+   "once": 3974.99,
+   "simdi": 1912.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Treıllıs Halı - Kemik - 160x230 cm",
+   "u": "https://www.madamecoco.com/treillis-hali-kemik-80x300-cm-hali0000000111-146/",
+   "once": 3974.99,
+   "simdi": 1912.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Roni Pvc Masa Örtüsü - Ekru/Ekru - 140x200 cm",
+   "u": "https://www.madamecoco.com/roni-pvc-masa-ortusu-ekru-100x140-cm-maor0000000006-107/",
+   "once": 494.99,
+   "simdi": 239.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Maelys Masa Örtüsü - Ekru - 140x200 cm",
+   "u": "https://www.madamecoco.com/maelys-masa-ortusu-ekru-100x140-cm-maor0000000119-107/",
+   "once": 494.99,
+   "simdi": 239.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Rosabelle 4'lü Pamuklu El Havlusu - Beyaz/Mavi -",
+   "u": "https://www.madamecoco.com/rosabelle-pamuklu-yuz-havlusu-beyaz-mavi-50x70-cm-hvlu0000000455-110/",
+   "once": 352.49,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Bourrache 4'lü Pamuklu El Havlusu - Beyaz/Lacive",
+   "u": "https://www.madamecoco.com/bourrache-pamuklu-yuz-havlusu-beyaz-lacivert-50x70-cm-hvlu0000000457-283/",
+   "once": 352.49,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Bourrache 4'lü Pamuklu El Havlusu - Beyaz/Bej - ",
+   "u": "https://www.madamecoco.com/bourrache-pamuklu-yuz-havlusu-beyaz-bej-50x70-cm-hvlu0000000457-174/",
+   "once": 352.49,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Bourrache 4'lü Pamuklu El Havlusu - Beyaz/Gri - ",
+   "u": "https://www.madamecoco.com/bourrache-pamuklu-yuz-havlusu-beyaz-gri-50x70-cm-hvlu0000000457-152/",
+   "once": 352.49,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Ligne 4'lü %100 Pamuk El Havlusu Seti - Pudra",
+   "u": "https://www.madamecoco.com/ligne-100-pamuk-yuz-havlusu-pudra-50x70-cm-hvlu0000000494-103/",
+   "once": 352.49,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Ligne 4'lü %100 Pamuk El Havlusu Seti - Bej",
+   "u": "https://www.madamecoco.com/ligne-100-pamuk-yuz-havlusu-bej-50x70-cm-hvlu0000000494-149/",
+   "once": 352.49,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Neo 4'lü %100 Pamuk El Havlusu Seti - Gri",
+   "u": "https://www.madamecoco.com/neo-100-pamuk-yuz-havlusu-gri-50x70-cm-hvlu0000000493-123/",
+   "once": 352.49,
+   "simdi": 172.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Lımoges Halı - 200x290 cm",
+   "u": "https://www.madamecoco.com/limoges-hali-hali0000000082-149/",
+   "once": 8924.99,
+   "simdi": 4387.49
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Orlene Oval Kase 24cm",
+   "u": "https://www.madamecoco.com/orlene-oval-kase-16cm-1plse040-139/",
+   "once": 269.99,
+   "simdi": 134.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Clarna %100 Pamuk Banyo Havlusu - Beyaz/Yeşil",
+   "u": "https://www.madamecoco.com/clarna-100-pamuk-yuz-havlusu-beyaz-yesil-hvlu0000000359-207/",
+   "once": 539.99,
+   "simdi": 269.99
+  },
+  {
+   "s": "madamecoco",
+   "n": "Madame Coco Nandy Halı - Bej - 160x230 cm",
+   "u": "https://www.madamecoco.com/nandy-hali-bej-120x170-cm-hali0000000033-149/",
+   "once": 3412.49,
+   "simdi": 1724.99
+  }
+ ],
  "feedDegisti": true
 }
