@@ -26,6 +26,8 @@
      GET  /hak/yonetim/genel (toplamlar ve üye başına gelir/tüketim/maliyet), POST /hak/yonetim/genelayar { kur?, apple?, google?, kdv? }
      GET  /hak/yonetim/ozet, GET /hak/yonetim/uyeler, POST /hak/yonetim/kod, POST /hak/yonetim/ayar   (x-dipbu-yonetim: yönetim parolası)
      POST /hak/yonetim/uye { no }, uyejeton { no, adet, neden? }, uyeplus { no, gun }, koddurum { kod, kapali }, fiyat { urun, islem, … }   (yonetim.html; no: üyenin geri çevrilemeyen numarası) */
+import { geriIstek, geriDeneOku } from "./geri.js";
+import { bildirimUye } from "./bildirim.js";
 import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
@@ -109,6 +111,9 @@ export class Defter extends DurableObject {
     q("CREATE TABLE IF NOT EXISTS islem (t INTEGER NOT NULL, tur TEXT NOT NULL, no TEXT, ayrinti TEXT)");
     // Mağazada uygulanmış fiyatlar (22 Aralık 2026): normal > fiyat ise bitis'e kadar indirim
     q("CREATE TABLE IF NOT EXISTS fiyat (urun TEXT NOT NULL, normal REAL NOT NULL, fiyat REAL NOT NULL, bas INTEGER NOT NULL, bitis INTEGER NOT NULL DEFAULT 0)");
+    // Üye kaydını geri yükleme (api/geri.js): hesap_gun, jeton ya da Plus'ı değişen üyenin günlük hâli (30 gün); geri, yapılan geri yüklemeler
+    q("CREATE TABLE IF NOT EXISTS hesap_gun (kim TEXT NOT NULL, gun TEXT NOT NULL, t INTEGER NOT NULL, jeton INTEGER NOT NULL, hediye INTEGER NOT NULL, plus_bitis INTEGER NOT NULL, plus_urun TEXT, PRIMARY KEY (kim, gun))");
+    q("CREATE TABLE IF NOT EXISTS geri (id TEXT PRIMARY KEY, t INTEGER NOT NULL, kim TEXT NOT NULL, no TEXT NOT NULL, gun TEXT NOT NULL, ne TEXT NOT NULL, once TEXT, sonra TEXT, yer TEXT, alindi INTEGER NOT NULL DEFAULT 0)");
     ctx.storage.sql.exec("INSERT OR IGNORE INTO ayar (ad, deger) VALUES ('magaza_bas', ?)", String(Date.now()));
     ctx.storage.sql.exec("INSERT OR IGNORE INTO ayar (ad, deger) VALUES ('tuketim_bas', ?)", String(Date.now()));   // sayacın başladığı an
     // Sonradan eklenen alanlar (tablo varsa sütun eklenir; varsa hata yutulur)
@@ -323,8 +328,67 @@ export class Defter extends DurableObject {
     for (const tb of ["hesap", "satin", "kullanim"]) this._q("UPDATE " + tb + " SET kim = ? WHERE kim = ?", iz, uye);
     this._q("DELETE FROM cihaz WHERE kim = ?", uye); this._q("DELETE FROM aktif WHERE kim = ?", uye); this._q("UPDATE olay SET kim = NULL WHERE kim = ?", uye);
     this._tuketimAyir("kim = ?", uye);
+    this._q("DELETE FROM hesap_gun WHERE kim = ?", uye); this._q("DELETE FROM geri WHERE kim = ?", uye);   // silinen hesap geri yüklenmez
     return true;
   }
+
+  // --- Yönetim: üye kaydını geri yükleme (akış ve gerekçe: api/geri.js) ---
+  // Günde bir (temizle): son yazılan hâlinden farklı olan üyeler yazılır; her üyenin 30 günden eski tek hâli başlangıç olarak kalır
+  _yedekle(t) {
+    this._q(`INSERT OR IGNORE INTO hesap_gun (kim, gun, t, jeton, hediye, plus_bitis, plus_urun) SELECT h.kim, ?, ?, h.jeton, h.hediye, h.plus_bitis, h.plus_urun FROM hesap h
+      LEFT JOIN hesap_gun g ON g.kim = h.kim AND g.gun = (SELECT MAX(gun) FROM hesap_gun WHERE kim = h.kim)
+      WHERE h.kim LIKE 'u:%' AND (g.kim IS NULL OR g.jeton <> h.jeton OR g.hediye <> h.hediye OR g.plus_bitis <> h.plus_bitis OR g.plus_urun IS NOT h.plus_urun)`, gunAnahtari(t), t);
+    const sinir = gunAnahtari(t - 30 * GUN);
+    this._q("DELETE FROM hesap_gun WHERE gun < ? AND EXISTS (SELECT 1 FROM hesap_gun y WHERE y.kim = hesap_gun.kim AND y.gun > hesap_gun.gun AND y.gun <= ?)", sinir, sinir);
+    this._q("DELETE FROM geri WHERE t < ?", t - 30 * GUN); if (!this._ayar("yedek_bas")) this.ayarYaz("yedek_bas", gunAnahtari(t));
+  }
+  _hakHal(kim) { const h = this._h(kim); return { jeton: h.jeton, hediye: h.hediye, plus: h.plus_bitis || 0, urun: h.plus_urun || null }; }
+  // Seçilen günün başındaki hâl + o andan sonra parası ödenen ve geri alınanlar. Satın alınan jeton geri yüklemeyle kaybolmaz, iade edilen geri gelmez
+  _geriHedef(kim, gun) {
+    const r = this._bir("SELECT * FROM hesap_gun WHERE kim = ? AND gun <= ? ORDER BY gun DESC LIMIT 1", kim, gun); if (!r) return null;
+    const h = this._h(kim), s = this._q("SELECT s.urun, s.t, s.bitis, e.iade FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.kim = ?", kim), o = { jeton: r.jeton, hediye: r.hediye, plus: r.plus_bitis, urun: r.plus_urun || null }; let alim = 0, iade = 0;
+    for (const x of s) {
+      const u = URUN[x.urun]; if (!u) continue; const yeni = x.t > r.t, geri = !!x.iade || (u.tur === "jeton" && x.bitis > 0);
+      if (geri) { if (!yeni && x.bitis > r.t) { iade++; if (u.tur === "jeton") o.jeton -= u.adet; else { o.plus = Math.min(o.plus, h.plus_bitis || 0); o.urun = h.plus_urun || null; } } continue; }
+      if (!yeni) continue; alim++;
+      if (u.tur === "jeton") o.jeton += u.adet; else if (x.bitis > o.plus) { o.plus = x.bitis; o.urun = x.urun; }
+    }
+    for (const k of this._q("SELECT jeton FROM kod WHERE kullanan = ? AND kullanim_at > ?", kim, r.t)) o.jeton += k.jeton || 0;
+    if (h.kod && h.kod_at > r.t) o.hediye += Math.max(0, parseInt(String(this.env.DAVET_HEDIYE ?? DAVET_HEDIYE), 10) || 0);
+    o.jeton = Math.max(0, o.jeton); return { o, alim, iade, kayit: r.gun };
+  }
+  async geriBak(no, gun, ne, sayim) {
+    const kim = await this._numaradan(no); if (!kim) return { hata: "Üye bulunamadı; hesabını silmiş olabilir. Silinen hesap geri yüklenmez." };
+    const t = Date.now(), h = this._h(kim); if (h.olusturma && h.olusturma > Date.parse(gun + "T00:00:00+03:00")) return { hata: "Üye bu tarihte henüz kayıtlı değildi." };
+    const c = { onay: hex(crypto.getRandomValues(new Uint8Array(16))), ne, gun }, k = { onay: c.onay, t, kim, no, gun, ne };
+    if (ne === "hak") {
+      const x = this._geriHedef(kim, gun); if (!x) return { hata: "Bu tarihe ait jeton kaydı yok." + (this._ayar("yedek_bas") ? " Kayıtlar " + this._ayar("yedek_bas") + " gününde başladı." : " Kayıtlar yarın başlar.") };
+      k.once = this._hakHal(kim); k.sonra = x.o; if (JSON.stringify(k.once) === JSON.stringify(x.o)) return { hata: "Üyenin jetonu ve Plus'ı o günkü ile aynı." };
+      Object.assign(c, { simdi: k.once, olacak: x.o, alim: x.alim, iade: x.iade });
+    } else { const s = await sayim(kim); if (!s) return { hata: "Üyenin favori kaydı yok." }; c.simdi = s; }
+    this.ayarYaz("geri_onay", JSON.stringify(k)); return c;
+  }
+  // İkinci adım. Onay bir kez geçer; bakılan hâl o arada değiştiyse uygulanmaz
+  geriOnay(onay) {
+    let k = null; try { k = JSON.parse(this._ayar("geri_onay")); } catch (e) {} this.ayarYaz("geri_onay", "");
+    if (!k || k.onay !== onay || Date.now() - k.t > 10 * 60e3) return { hata: "Onayın süresi doldu. Yeniden bak." };
+    if (!this._bir("SELECT 1 x FROM hesap WHERE kim = ?", k.kim)) return { hata: "Üye hesabını silmiş." };
+    if (k.ne === "veri") return k;
+    if (JSON.stringify(this._hakHal(k.kim)) !== JSON.stringify(k.once)) return { hata: "Üyenin jetonu bu arada değişti. Yeniden bak." };
+    this._hakYaz(k.kim, k.sonra); this.geriYaz(k, ""); return { ok: true, ne: "hak" };
+  }
+  _hakYaz(kim, o) { this._q("UPDATE hesap SET jeton = ?, hediye = ?, plus_bitis = ?, plus_urun = ? WHERE kim = ?", o.jeton, o.hediye, o.plus, o.urun, kim); }
+  geriYaz(k, yer) {
+    this._q("INSERT INTO geri (id, t, kim, no, gun, ne, once, sonra, yer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", k.onay, Date.now(), k.kim, k.no, k.gun, k.ne, JSON.stringify(k.once || null), JSON.stringify(k.sonra || null), yer || "");
+    this._islem("geri", (k.ne === "hak" ? "Jeton ve Plus" : "Favori, kombin ve sohbetler") + " " + k.gun + " başına döndü", k.no);
+  }
+  geriKayit(id) { const r = this._bir("SELECT * FROM geri WHERE id = ? AND alindi = 0", String(id)); return r || { hata: "Bu geri yükleme bulunamadı ya da zaten geri alındı." }; }
+  geriAlHak(id) {
+    const r = this.geriKayit(id); if (r.hata) return r;
+    if (JSON.stringify(this._hakHal(r.kim)) !== r.sonra) return { hata: "Üyenin jetonu ya da Plus'ı o zamandan beri değişti. Jetonu Destek bölümünden düzelt." };
+    this._hakYaz(r.kim, JSON.parse(r.once)); return this.geriBitti(r.id, r.no, "Geri yükleme geri alındı");
+  }
+  geriBitti(id, no, yazi) { this._q("UPDATE geri SET alindi = 1 WHERE id = ?", id); this._islem("geri", yazi, no); return { ok: true }; }
 
   // Tüketim satırlarını kişiden ayırır: gün ve tür toplamına (kim = "") eklenir, kişinin satırı silinir
   _tuketimAyir(sart, ...b) {
@@ -455,7 +519,8 @@ export class Defter extends DurableObject {
       gun30: this._bir("SELECT COUNT(*) n FROM aktif WHERE kim = ? AND gun >= ?", kim, gunAnahtari(t - 29 * GUN)).n,
       tuketim: this._q("SELECT tur, SUM(adet) adet, SUM(gorsel) gorsel, SUM(jeton) jeton, SUM(usd) usd, MAX(gun) son FROM tuketim WHERE kim = ? GROUP BY tur", kim),
       satin: this._satislar().filter(s => s.kim === kim).sort((a, b) => b.t - a.t).slice(0, 50).map(s => ({ t: s.t, ad: (URUN[s.urun] || {}).ad || s.urun, ios: s.ios, tutar: s.tutar, para: s.para, test: s.test, iade: s.iade, gelir: s.gelir })),
-      islemler: this._q("SELECT t, tur, ayrinti FROM islem WHERE no = ? ORDER BY t DESC LIMIT 20", no) };
+      islemler: this._q("SELECT t, tur, ayrinti FROM islem WHERE no = ? ORDER BY t DESC LIMIT 20", no),
+      geri: this._q("SELECT id, t, gun, ne FROM geri WHERE kim = ? AND alindi = 0 ORDER BY t DESC LIMIT 1", kim) };
   }
   // Destek: üyeye jeton ekle (eksi sayı geri alır; bakiye sıfırın altına inmez)
   async uyeJeton(no, adet, neden) {
@@ -518,6 +583,7 @@ export class Defter extends DurableObject {
   // Saklama süresi (gizlilik politikası): 400 günden eski ölçüm olayları ve gün kayıtları silinir; zamanlanmış işten günde bir kez
   temizle() {
     const t = Date.now(), bugun = gunAnahtari(t); if (this._ayar("temizlik") === bugun) return false;
+    this._yedekle(t);
     this._q("DELETE FROM olay WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM aktif WHERE gun < ?", gunAnahtari(t - 400 * GUN));
     this._q("DELETE FROM magaza_tik WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM islem WHERE t < ?", t - 400 * GUN);
     this._q("DELETE FROM anlik WHERE t < ?", t - GUN); this._q("DELETE FROM kullanim WHERE tur = 'asistan' AND donem <> ?", "g:" + bugun);
@@ -798,7 +864,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       // Genel özet: sayfaya hesap kimliği, avatar ya da görsel adresi verilmez
       if (yol === "/hak/yonetim/genel" && req.method === "GET") {
         const o = await D.genel(); await epostaTamamla(D, env, o.uyeler);
-        o.kapasite = await gunlukGorsel(env);
+        o.kapasite = await gunlukGorsel(env); o.geri = await geriDeneOku(D);
         { const y = await guncellemeOku(D); o.guncelleme = { anahtar: !!env.GITHUB_ANAHTAR, bitis: y.bitis || 0, hata: y.hata || "", donem: y.donem || 0, n: y.n || 0, ilk: y.ilk || 0 }; }   // api/guncelleme.js
         return cevap(Object.assign(o, { uyeler: o.uyeler.map(r => ({ no: r.no, saglayici: r.saglayici || r.kim.slice(2).split(":")[0], kupon: r.kod || "", bakiye: (r.jeton || 0) + (r.hediye || 0), eposta: r.eposta || "", ad: r.ad || "", olusturma: r.olusturma || 0, son: r.son || 0, plus: !!r.plus, plusBitis: r.plus_bitis || 0, bedelsiz: r.bedelsiz, inceleme: !!r.inceleme_hesap, sinirsiz: !!r.sinirsiz,
           odenen: r.odenen, diger: r.diger, test: r.test, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
@@ -818,6 +884,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       if (yol === "/hak/yonetim/uye" && req.method === "POST") { const r = await D.uyeBak(g.no); return cevap(r, r.hata ? 404 : 200, izinli); }
       if (yol === "/hak/yonetim/uyejeton" && req.method === "POST") { const r = await D.uyeJeton(g.no, g.adet, g.neden); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/uyeplus" && req.method === "POST") { const r = await D.uyePlus(g.no, g.gun); return cevap(r, r.hata ? 400 : 200, izinli); }
+      if (yol === "/hak/yonetim/uyegeri" && req.method === "POST") { const r = await geriIstek(env, D, g, bildirimUye); return cevap(r, r.hata ? 400 : 200, izinli); }   // api/geri.js
       if (yol === "/hak/yonetim/koddurum" && req.method === "POST") { const r = await D.kodDurum(g.kod, g.kapali === true); return cevap(r, r.hata ? 400 : 200, izinli); }
       return cevap({ hata: "yok" }, 404, izinli);
     }

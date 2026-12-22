@@ -49,6 +49,9 @@ jobs:
       # Giriş süresinin uzaması ve hesap silinince Apple girişinin iptali: sahte Apple ve Google ile. Kalırsa API yayınlanmaz.
       - name: Giriş testi
         run: node tools/giris-testi.mjs
+      # Yönetimden üye kaydını geri yükleme: iki adım, yalnız seçilen üye, geri alma. Kalırsa API yayınlanmaz.
+      - name: Geri yükleme testi
+        run: node tools/geri-testi.mjs
       # Teslimat e-postasına kod: süre, deneme ve günlük sınırlar, sahte postayla (kimseye e-posta gitmez). Kalırsa API yayınlanmaz.
       - name: E-posta doğrulama testi
         run: node tools/eposta-testi.mjs
