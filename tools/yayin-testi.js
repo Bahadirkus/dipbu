@@ -1359,8 +1359,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   // kurulan kombinin her parçası ortama uyar. İki yol denenir: yerel kurallar (AI'a ulaşılamadığında) ve bilerek hatalı plan yazan model.
   bolum(190, async () => { if (katVar) {
     const IZIN = { resmi: ["resmi", "sik"], sik: ["sik", "resmi", "gunluk"], gunluk: ["gunluk", "sik", "spor"], spor: ["spor"] };
+    // Slazenger bütün montlarına "Mont & Kaban" yazar: şişme mont spordur (uygulama da öyle sayar), kumaş kaban değildir
     const YASAK = { resmi: /\b(esofman|sweat|sweatshirt|kapusonlu|hoodie|jogger|tayt|legging|sort|sneakers?|kosu|running|training|antrenman|track|terlik|sandalet|krampon|sirt cantasi|bel cantasi|spor cantasi|denim|jean|tisort|t shirt|pijama|hamile)\b/,
-      spor: /\b(blazer|kumas pantolon|klasik gomlek|jean|denim|topuklu|stiletto|loafer|babet|el cantasi|abiye|saten|kravat|takim elbise|elbise|etek|chino|oxford|pijama|hamile|kaban|palto)\b/,
+      spor: /\b(blazer|kumas pantolon|klasik gomlek|jean|denim|topuklu|stiletto|loafer|babet|el cantasi|abiye|saten|kravat|takim elbise|elbise|etek|chino|oxford|pijama|hamile|(?<!\bsisme\b.*\bmont )kaban|palto)\b/,
       sik: /\b(esofman|jogger|tayt|legging|kosu|running|training|antrenman|track|krampon|terlik|spor cantasi|pijama|hamile)\b/, gunluk: /\b(abiye|smokin|kravat|takim elbise|pijama|hamile)\b/ };
     const ROL = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", pantolon: "alt", elbise: "tek", takim: "takim", ayakkabi: "ayak", bot: "ayak" };
     let mod = null;   // null: AI'a ulaşılamıyor (yerel kurallar); nesne: modelin (hatalı) planı
