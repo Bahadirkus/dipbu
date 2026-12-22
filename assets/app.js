@@ -2819,7 +2819,7 @@
   const cantaTuru = x => x.p === "canta" ? urunTS(x)[0] : "";
   const COCUK_URUN = /\b(kalem cantasi|kalem kutusu|beslenme|kedi|kopek|evcil|okul|lol surprise|paw patrol|cocuk|kids|junior|bebek)/;
   const KAT_TEKIL = { mont: "Mont", ceket: "Ceket", takim: "Takım elbise", triko: "Triko", sweat: "Sweatshirt", gomlek: "Gömlek", tisort: "Tişört",
-    bluz: "Bluz", elbise: "Elbise", pantolon: "Pantolon", spor: "Eşofman takımı", icgiyim: "İç giyim", pijama: "Pijama", corap: "Çorap", ayakkabi: "Ayakkabı",
+    bluz: "Bluz", elbise: "Elbise", pantolon: "Pantolon", spor: "Spor giyim", icgiyim: "İç giyim", pijama: "Pijama", corap: "Çorap", ayakkabi: "Ayakkabı",
     bot: "Bot", canta: "Çanta", aksesuar: "Aksesuar", taki: "Takı", kozmetik: "Kozmetik", tesettur: "Tesettür" };
   const TUR_AD = { "ceket|blazer": "Blazer ceket", "ceket|deri": "Deri ceket", "ceket|kot": "Kot ceket", "ceket|bomber": "Bomber ceket", "ceket|yelek": "Yelek", "ceket|spor": "Spor ceket",
     "mont|kaban": "Kaban", "mont|spor": "Mont", "pantolon|kumas": "Kumaş pantolon", "pantolon|jean": "Jean", "pantolon|chino": "Chino pantolon", "pantolon|kargo": "Kargo pantolon",
@@ -2828,11 +2828,20 @@
     "ayakkabi|sneaker": "Sneaker", "ayakkabi|spor": "Spor ayakkabı", "ayakkabi|loafer": "Loafer", "ayakkabi|klasik": "Klasik ayakkabı", "ayakkabi|topuklu": "Topuklu ayakkabı",
     "ayakkabi|babet": "Babet", "ayakkabi|terlik": "Sandalet", "ayakkabi|outdoor": "Outdoor ayakkabı", "bot|cizme": "Çizme", "bot|chelsea": "Chelsea bot", "bot|outdoor": "Outdoor bot",
     "aksesuar|kravat": "Kravat", "aksesuar|kemer": "Kemer", "aksesuar|sapka": "Şapka", "aksesuar|atki": "Atkı", "aksesuar|gozluk": "Güneş gözlüğü", "taki|saat": "Saat",
-    "taki|kolye": "Kolye", "taki|kupe": "Küpe", "taki|bileklik": "Bileklik", "taki|yuzuk": "Yüzük" };
+    "taki|kolye": "Kolye", "taki|kupe": "Küpe", "taki|bileklik": "Bileklik", "taki|yuzuk": "Yüzük",
+    "aksesuar|eldiven": "Eldiven", "aksesuar|corap": "Çorap", "pantolon|kayak": "Kayak pantolonu",
+    "spor|tayt": "Tayt", "spor|sort": "Şort", "spor|esofman": "Spor alt", "spor|sutyen": "Spor sütyeni", "spor|ust": "Spor üst", "spor|takim": "Spor takım" };
+  // Türün içindeki daha dar ad: ürünün adında yazıyorsa o yazılır (kazak, terlik, bere, şal…)
+  const OZ_AD = [["aksesuar|", /\beldiven/, "Eldiven"], ["triko|", /\b(kazak|kazagi)\b/, "Kazak"], ["ayakkabi|terlik", /\b(terlik|terligi)\b/, "Terlik"], ["aksesuar|sapka", /\b(bere|beresi)\b/, "Bere"], ["aksesuar|kravat", /\bpapyon\b/, "Papyon"],
+    ["aksesuar|atki", /\bsal\b/, "Şal"], ["aksesuar|atki", /\besarp\b/, "Eşarp"], ["aksesuar|atki", /\bfular\b/, "Fular"], ["aksesuar|atki", /\bboyunluk\b/, "Boyunluk"]];
   // Kartın fotoğrafında hangi parçanın önerildiği: ürünün kendi türü (Blazer ceket, Kumaş pantolon…); bilinmiyorsa kategorinin tekil adı
   function parcaEtiketi(pc, row) {
     const kat = pc.kategori;
-    if (row) { const [tur] = urunTS(row); if (kat === "canta" && CANTA_AD[tur]) return CANTA_AD[tur]; if (TUR_AD[kat + "|" + tur]) return TUR_AD[kat + "|" + tur]; }
+    if (row) { const [tur] = urunTS(row), ad = qAd(row);
+      if (tur === "deri" && !/\bderi\b/.test(ad.replace(/\b(suni|vegan) deri\b/g, ""))) return KAT_TEKIL[kat];   // süet ya da suni deri: "Deri ceket" yazılmaz
+      if (tur === "chelsea" && !/\bchelsea\b/.test(ad)) return "Bot";   // "klasik bot" da bu türde
+      const oz = OZ_AD.find(e => e[0] === kat + "|" + tur && e[1].test(ad)); if (oz) return oz[2];
+      if (kat === "canta" && CANTA_AD[tur]) return CANTA_AD[tur]; if (TUR_AD[kat + "|" + tur]) return TUR_AD[kat + "|" + tur]; }
     return KAT_TEKIL[kat] || (PMAP[kat] || {}).name || "";
   }
   // Etiket fotoğrafta parçanın olduğu hizada durur (mankenin üstü, belden aşağısı, ayakları); ürün tek başına çekilmişse ortada
@@ -5337,6 +5346,8 @@
     let top = 0, n = 0, eksik = 0, yeniSecim = false; const mags = new Set(), secilen = [], stilYok = [];
     const kartlar = kb.slotlar.map((s, i) => {
       const ustYap = () => '<div class="ks-ust"><b>' + esc(pSlotAd(s)) + '</b><span><button class="ks-ic' + (s.kilit ? " on" : "") + '" data-kskilit="' + i + '" aria-pressed="' + !!s.kilit + '" aria-label="' + (s.kilit ? "Kilidi aç" : "Bu parçayı kilitle") + '">' + I.kilit + '</button><button class="ks-ic" data-kssil="' + i + '" aria-label="Parçayı çıkar">' + I.x + "</button></span></div>";
+      // Parçanın türü kartın ilk satırında görünür ("Gömlek", "Kumaş pantolon"): isteğin sözünden değil, ürünün kendisinden okunur
+      const turYaz = x => '<span class="ks-tur">' + esc(parcaEtiketi(s.pc, x)) + "</span>";
       let ust = ustYap();
       if (bekle) return '<div class="ks">' + ust + ISK_KART + "</div>";
       const l = slotListe(s, kb, src);
@@ -5350,7 +5361,7 @@
            Kesinse (ürün artık satışta değil; v163): listenin ilki konur (liste kararlı sıralı: aynı bağlantı aynı ürünü verir), o ürün
            sabitlenir ve panoda tek satır yazar. Katalogdaki ürün süzgeçlere uymasa da slotListe onu bulup başa koyar, değiştirilmez. */
         else if (s.s && !(Array.isArray(rows) && s.uAra && !iniyor && !s.uIn)) { s.sec = -1;
-          return '<div class="ks yok">' + ust + '<div class="ks-yok" role="status">Şu an gösterilemiyor</div><div class="ks-alt"><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>'; }
+          return '<div class="ks yok">' + ust + '<div class="ks-yok" role="status"><span>' + turYaz(null) + 'Şu an gösterilemiyor</span></div><div class="ks-alt"><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>'; }
         else if (Array.isArray(rows) && !iniyor) { s.sec = 0; s.uOk = 1; s.yerineBekle = 1; }
       }
       let j = Math.min(s.sec || 0, l.length - 1), t = katCoz(l[j]), d = 0;
@@ -5362,7 +5373,7 @@
       if (s.yerineBekle) { s.yerineU = t.u; s.yerineBekle = 0; yeniSecim = true; }
       ust = ustYap();   // etiket seçilen ürüne göre (slotEtiket)
       const fotoYok = s.fotoYok && s.fotoYok === t.img;   // Mankende gör: bu parçanın fotoğrafı mağazadan alınamadı (v163)
-      return '<div class="ks' + (s.kilit ? " kilit" : "") + (fotoYok ? " foto-yok" : "") + '">' + ust + (fotoYok ? '<p class="ks-uyari" role="status">Fotoğrafı mağazadan alınamadı</p>' : "") + findCard(t) +
+      return '<div class="ks' + (s.kilit ? " kilit" : "") + (fotoYok ? " foto-yok" : "") + '">' + ust + (fotoYok ? '<p class="ks-uyari" role="status">Fotoğrafı mağazadan alınamadı</p>' : "") + findCard(t).replace('<span class="pb">', m => turYaz(l[j]) + m) +
         '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + l.length + " seçenekten " + (j + 1) + '.</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">Değiştir</button></div></div>';
     }).join("");
     const yerineN = kb.slotlar.filter(sl => sl.yerineU && sl.u === sl.yerineU).length;
