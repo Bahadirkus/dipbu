@@ -157,7 +157,7 @@ export function disTuru(k, adi) {
    İşe yarayan, öteki ele iş vermek: el belde. Sırt ve bel çantası kendi yerinde, diğerleri elde. Araç: tools/manken-testi/.
    22 Aralık 2026 (tools/avatar-olcum tur 12, 14, 15): daha çok kombinle çift çanta yine %13'tü (Kendinde gör 15/116, Mankende gör 8/57). İki neden:
    "görsel 0'daki rahat duruş korunur" cümlesi el belde tarifiyle çelişiyordu; çantanın adındaki "çapraz", "omuz" sözü omza ikinci çanta çizdiriyordu.
-   Elde taşınan çantada adı yazılmaz, duruş cümlesinden "relaxed" çıkar, kolların yeni duruşu açıkça yazılır: Kendinde gör 0/58, Mankende gör 1/58. */
+   Elde taşınan çantada adı yazılmaz, duruş cümlesinden "relaxed" çıkar, kolların yeni duruşu açıkça yazılır: Kendinde gör 0/58 (uçtan uca denemede 1/10), Mankende gör 1/58. */
 export function cantaTuru(adi) {
   const t = " " + trSade(adi).replace(/[^a-z0-9]+/g, " ") + " ";
   return /\s(sirt|backpack|rucksack)\s/.test(t) ? "backpack" : /\s(bel|waist|bum|belt|fanny)\s/.test(t) ? "waist bag" : "";
