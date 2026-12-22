@@ -30,6 +30,7 @@ import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
 import { guncellemeOku } from "./guncelleme.js";
+import { magazaListe, magazaIstek } from "./magaza.js";
 import { GECMIS_USD } from "./maliyet.js";
 import { ozelKod, COK_SIK } from "./ozet.js";
 
@@ -790,7 +791,9 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         return cevap({ at: Date.now(), uyeler: liste.map(r => ({ eposta: r.eposta || "", ad: r.ad || "", saglayici: r.saglayici || r.kim.slice(2).split(":")[0], olusturma: r.olusturma || 0, son: r.son || 0,
           kupon: r.kod || "", plus: !!r.plus, plusBitis: r.plus_bitis || 0, jeton: (r.jeton || 0) + (r.hediye || 0), sinirsiz: !!r.sinirsiz, inceleme: !!r.inceleme_hesap })) }, 200, izinli);
       }
+      if (yol === "/hak/yonetim/magazalar" && req.method === "GET") return cevap(await magazaListe(env), 200, izinli);   // api/magaza.js
       const g = await req.json().catch(() => ({}));
+      if (yol === "/hak/yonetim/magaza" && req.method === "POST") { const r = await magazaIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/kod" && req.method === "POST") { const r = await D.kodEkle(g.kod, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/genelayar" && req.method === "POST") { const r = await D.genelAyarYaz(g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/hediye" && req.method === "POST") { const r = await D.hediyeUret(g.adet, g.jeton, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }

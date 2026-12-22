@@ -18,8 +18,8 @@ function degisim(PH, SH, prices, gun) {
   return { art, az, ort, kayip, onceki, ornek };
 }
 const ayni = (a, b) => Math.abs(a - b) <= Math.max(1, b * 0.01);
-async function dogrula(store, d, cek = fetch, bekle = ms => new Promise(r => setTimeout(r, ms))) {
-  const { MAGAZA, robotIzin, sayfaOku, sepetFiyati } = await import(pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href), host = MAGAZA[store], s = { okunan: 0, tutan: 0, fark: [] };
+async function dogrula(store, d, cek = fetch, bekle = ms => new Promise(r => setTimeout(r, ms)), yeniHost = "") {   // yeniHost: henüz eklenmemiş mağaza (magaza-dene.js)
+  const { MAGAZA, robotIzin, sayfaOku, sepetFiyati } = await import(pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href), host = MAGAZA[store] || yeniHost, s = { okunan: 0, tutan: 0, fark: [] };
   if (!host) return Object.assign(s, { sonuc: "belirsiz", neden: "sayfası okunmuyor" });
   const al = u => cek(u, { headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "tr-TR,tr" }, signal: AbortSignal.timeout(15000) });
   try {

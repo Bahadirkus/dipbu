@@ -74,7 +74,7 @@
     var s = sekme(); if (!V || !G) return;
     $("sekme").innerHTML = SEKMELER.map(function (x) { return '<a href="' + (x[0] === "bildirim" ? "yonetim-bildirim.html" : "#" + x[0]) + '"' + (x[0] === s ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
     var ak = document.querySelector("#sekme [aria-current]"); $("sekme").scrollLeft = ak.offsetLeft - $("sekme").offsetLeft - 60;
-    $("ozet").innerHTML = SAYFA[s](); if (s === "uyeler") uyeCiz();
+    $("ozet").innerHTML = SAYFA[s](); if (s === "uyeler") uyeCiz(); if (s === "urunler") magazaBak();
   }
   var DONEMLER = [["bugun", "Bugün"], ["hafta", "7 gün"], ["ay", "30 gün"]], ONCE = { bugun: ["dun", "dün"], hafta: ["gecenHafta", "önceki 7 gün"], ay: ["gecenAy", "önceki 30 gün"] };
   var baslik = function (ad, sag) { return '<div class="bas"><h1>' + ad + "</h1>" + (sag || "") + "</div>"; };
@@ -100,6 +100,30 @@
       if (t.sonuc === "uyusmuyor") l.push(["urunler", ad + " fiyatları sitesiyle uyuşmuyor, ürünleri gizlendi", ne]); else if (t.sonuc === "belirsiz") l.push(["urunler", ad + " fiyatları topluca değişti, sitesinden doğrulanamadı", ne]); });
     if (e.length) l.push(["urunler", sayi(e.length) + " mağaza fiyat dosyasını yenilemiyor", e.map(function (k) { return esc((B[k] || {}).name || k) + " (" + kisaGun(YN.eski[k]) + ((YN.gizli || []).indexOf(k) >= 0 ? ", ürünleri gizlendi" : (YN.sayfa || []).indexOf(k) >= 0 ? ", fiyat sitesinden okunuyor" : "") + ")"; }).join(", ")]);
     return l;
+  }
+  // --- Mağaza ekleme (api/magaza.js): önce denenir, sonuç burada yazar; ekleme bütün testler geçince kendiliğinden yayınlanır ---
+  var MG = null, MGT = 0, MGA = 0, MF = { adres: "", ad: "" };   // MGA: son isteğin anı · MF: yarım kalan form
+  function magazaBak() {
+    if (Date.now() - MGA < 5000) return; MGA = Date.now(); clearTimeout(MGT);
+    cagir("/magazalar").then(function (j) { MG = j; }).catch(function (x) { MG = { denemeler: [], hata: x.message }; }).then(function () { var e = $("mekle"); if (!e) return; if ($("madres")) MF = { adres: $("madres").value, ad: $("mad").value }; e.innerHTML = magazaEkle(); if (MG.suren || Date.now() - MGB < 9e4) MGT = setTimeout(magazaBak, 15000); });
+  }
+  var MGB = 0;   // başlatılan işin GitHub'da görünmesi birkaç saniye sürer
+  function magazaIs(t, g) {
+    t.disabled = true; var h = $("mhata"); h.textContent = "";
+    cagir("/magaza", g).then(function () { MGB = Date.now(); if (g.is === "dene") MF = { adres: "", ad: "" }; MG = Object.assign({}, MG, { suren: { ad: "", t: Date.now() } }); $("mekle").innerHTML = magazaEkle(); clearTimeout(MGT); MGT = setTimeout(magazaBak, 12000); }).catch(function (x) { h.textContent = x.message; t.disabled = false; });
+  }
+  function magazaEkle() {
+    var R = { iyi: '<span class="iyi">Tamam</span>', uyari: "<span>Göz&nbsp;at</span>", sorun: '<span class="eksi">Sorun</span>' }, M = magazalar().map(function (m) { return m.k; }), s = MG && MG.suren, o = '<h2>Mağaza ekle</h2>';
+    var ne = s && /ekle/.test(s.ad) ? "Mağaza ekleniyor: testler ve ürün okuması yaklaşık 20 dakika sürer." : s && /kapat/.test(s.ad) ? "Mağaza kapatılıyor, yaklaşık 20 dakika sürer." : "Deneme sürüyor, birkaç dakika sonra sonuç burada yazar.";
+    o += s ? '<p>' + ne + "</p>" : '<div class="ayar"><label>Feed adresi<input id="madres" type="url" style="width:240px" placeholder="https://feed.reklamaction.com/…" value="' + esc(MF.adres) + '"></label><label>Mağaza adı<input id="mad" maxlength="40" style="width:160px" value="' + esc(MF.ad) + '"></label><button class="btn" id="mdene">Dene</button></div>';
+    o += '<p class="hata" id="mhata" role="alert">' + esc((MG && MG.hata) || (!s && MG && MG.son && !MG.son.ok ? "Son mağaza işi tamamlanamadı; hiçbir şey değişmedi. (" + MG.son.ad + ")" : "")) + '</p><p class="not">Deneme hiçbir şeyi yayınlamaz. Sonucu görüp onaylayınca eklenir.</p>';
+    return o + ((MG && MG.denemeler) || []).map(function (d) {
+      var var_ = M.indexOf(d.store) >= 0;
+      return '<h2>' + esc(d.ad) + (d.urun ? ' <span class="alt">' + sayi(d.urun) + " ürün</span>" : "") + '</h2><div class="liste">' + d.sonuc.map(function (x) { return "<div><span><b>" + esc(x[0]) + '</b><br><span class="alt">' + esc(x[2]) + "</span></span>" + (R[x[1]] || "") + "</div>"; }).join("") +
+        (var_ ? "" : (d.ornek || []).map(function (x) { return '<a href="' + esc(/^https:/.test(x[2]) ? x[2] : "#urunler") + '" target="_blank" rel="noopener"><span>' + esc(x[0]) + "</span><span>" + tl(x[1]) + "</span></a>"; }).join("")) + "</div>" +
+        '<p class="not">' + tarih(Date.parse(d.at)) + " tarihinde denendi. " + (var_ ? "Mağaza yayında." : d.uygun ? "Eklenebilir." : "Bu hâliyle eklenemez.") + "</p>" +
+        (s ? "" : var_ ? '<p><button class="btn line mini" data-mis="kapat" data-slug="' + esc(d.slug) + '" data-ad="' + esc(d.ad) + '">Mağazayı kapat</button></p>' : d.uygun ? '<p><button class="btn" data-mis="ekle" data-slug="' + esc(d.slug) + '" data-ad="' + esc(d.ad) + '">Siteye ekle</button></p>' : "");
+    }).join("");
   }
   // Yalnızca bir şey yapılması gereken durumlar
   function uyarilar() {
@@ -226,7 +250,7 @@
       return baslik("Ürünler ve sistem") + '<div class="kpi">' + kart("Yayındaki ürün", M.length ? sayi(top) : "–") + kart("Mağaza", M.length ? sayi(M.length) : "–") + kart("En eski yenileme", son ? tarih(son) : "–") + kart("Bugünkü yeni görsel", k ? sayi(k.n) : "–", k ? "ücretsiz " + sayi(k.ucretsiz) + " / " + sayi(k.sinir) : "Alınamadı") + "</div>" +
         '<div class="iki2"><section><h2>Otomatik işler</h2><div class="liste"><div><span>Fiyat güncellemesi</span><span>' + (YN ? (gecikme() ? '<span class="eksi">Gecikti</span>' : '<span class="iyi">Zamanında</span>') + " · " + tarih(YN.at) : "Alınamadı") + "</span></div>" + ISLER.map(function (x) { var r = IS[x[0]]; return r ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener"><span>' + x[1] + "</span><span>" + (D[r.s] || '<span class="eksi">Başarısız</span>') + " · " + tarih(r.t) + "</span></a>" : "<div><span>" + x[1] + "</span><span>" + (r === null ? "Alınamadı" : "Yükleniyor…") + "</span></div>"; }).join("") + "</div></section>" +
         '<section><h2>Hizmetler</h2><div class="liste">' + acik("Mankende gör", function (s) { return s.manken.acik; }) + acik("Bildirim", function (s) { return s.bildirim.acik; }) + acik("Google ile giriş", function (s) { return s.uye.google; }) + acik("Apple ile giriş", function (s) { return s.uye.apple; }) + "</div></section></div>" +
-        "<h2>Mağazalar</h2>" + tablo(["Mağaza", "Ürün", "Son yenileme"], M.map(function (m) { return [esc(m.ad), sayi(m.n), (Date.now() - m.t > 36 * 36e5 ? '<span class="eksi">' : "<span>") + tarih(m.t) + "</span>"]; }), "Ürün listesi alınamadı.") + '<p class="not">Kırmızı: 36 saatten uzun süredir yenilenmedi.</p>';
+        "<h2>Mağazalar</h2>" + tablo(["Mağaza", "Ürün", "Son yenileme"], M.map(function (m) { return [esc(m.ad), sayi(m.n), (Date.now() - m.t > 36 * 36e5 ? '<span class="eksi">' : "<span>") + tarih(m.t) + "</span>"]; }), "Ürün listesi alınamadı.") + '<p class="not">Kırmızı: 36 saatten uzun süredir yenilenmedi.</p>' + '<div id="mekle">' + magazaEkle() + "</div>";
     },
     ayarlar: function () {
       var A = G.ayar, uy = {}; G.uyeler.forEach(function (u) { uy[u.no] = u.eposta || u.ad || "e-posta yok"; });
@@ -349,6 +373,8 @@
     else if (t.id === "uyeKapat") uyeKapat();
     else if (t.id === "yenile") yukle();
     else if (t.id === "testbas") testBaslat();
+    else if (t.id === "mdene") { MF = { adres: $("madres").value.trim(), ad: $("mad").value.trim() }; magazaIs(t, { is: "dene", adres: MF.adres, ad: MF.ad }); }
+    else if (t.dataset.mis) { n = t.dataset.mis === "ekle"; if (confirm(n ? t.dataset.ad + " siteye eklensin mi? Testler geçerse ürünleri yaklaşık 20 dakikada görünür." : t.dataset.ad + " kapatılsın mı? Ürünleri listeden kalkar.")) magazaIs(t, { is: t.dataset.mis, slug: t.dataset.slug }); }
     else if (t.id === "cik") { P = ""; try { sessionStorage.removeItem("dipbu-yonetim"); } catch (x) {} location.reload(); }
     else if (t.dataset.fac) { FU = FU === t.dataset.fac ? "" : t.dataset.fac; ciz(); }
     else if (t.dataset.fis) fiyatIslem(t);
