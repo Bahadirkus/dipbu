@@ -1226,14 +1226,8 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .kmb-adim li.bitti i::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @keyframes kmb-don{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.kmb-adim li.simdi i{animation:none;border-right-color:var(--ink)}}
-.kmb-oz{display:flex;gap:14px;align-items:flex-start;padding:16px 16px 6px}
-.kmb-oz .kmb-foto{width:78px;height:104px;border-radius:12px}
-.kmb-oz p{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2)}
-.kmb-oz b{color:var(--ink)}
 .kmb-hata{margin:0;max-width:320px;text-align:center;color:var(--ink-2)}
 .kmb-dug{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 16px 28px}
-.kmb-not{margin:4px 16px 0;font-size:14px;color:var(--muted)}
-.kmb-p .rail{padding-top:4px}
 /* Ev ürünü ölçüleri (tek kişilik, 160x220 cm): uzun etiket bölünmez, düğme yazısı kadar geniş */
 .szg.olcu{display:flex;flex-wrap:wrap}
 .szg.olcu .szb{padding:0 14px;white-space:nowrap;overflow-wrap:normal}
@@ -1346,27 +1340,6 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .ai-s-foto{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:86px;border-radius:16px;background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;flex:none}
 .ai-s-foto svg{width:20px;height:20px}
 /* fotoğraftan kombin: numaralı işaretler, parça çipleri, parça bölümleri */
-.kmb{display:flex;flex-direction:column}
-.kmb-sol{padding:12px 16px 0}
-.kmb-res{position:relative;max-width:420px;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--fog)}
-.kmb-res .kmb-foto{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:0}
-.kmb-no{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;font-weight:800;box-shadow:0 0 0 3px rgba(255,255,255,.92),0 4px 12px rgba(0,0,0,.3)}
-.kmb-sol .kmb-oz{display:block;padding:0;margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--ink-2)}
-.kmb-sag{padding:4px 0 0;min-width:0}
-.kmb-say{margin:12px 16px 8px;font-size:14px;color:var(--muted)}
-.kmb-say b{color:var(--ink)}
-.kmb-cips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
-.kmb-cip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 6px;border-radius:20px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap;flex:none}
-.kmb-cip i,.kmb-ph i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:13px;font-weight:800;flex:none}
-.kmb-kur{display:flex;margin:12px 16px 18px;width:calc(100% - 32px)}
-.kmb-kur svg{width:18px;height:18px}
-.kmb-ph{display:flex;align-items:center;gap:10px;padding:0 16px;margin-bottom:10px}
-.kmb-ph h2{margin:0;flex:1;min-width:0;font-family:var(--display);font-size:19px;font-weight:600;line-height:1.2}
-.kmb-ph small{font-size:13px;color:var(--muted);flex:none}
-.kmb-ph .sec-link{flex:none}
-.kmb-p{scroll-margin-top:80px}
-.kmb-p.vurgu .kmb-ph i{background:var(--red)}
-@media (min-width:900px){.kmb{flex-direction:row;gap:28px;padding:0 16px}.kmb-sol{position:sticky;top:72px;align-self:flex-start;width:38%;padding:16px 0}.kmb-sag{flex:1}}
 .qnot-ai{display:inline-flex;align-items:center;gap:5px;margin-left:4px;padding:2px 10px;min-height:28px;border-radius:14px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;vertical-align:middle}
 .qnot-ai svg{width:14px;height:14px}
 .seg-b{white-space:nowrap}
@@ -1391,9 +1364,6 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .ksa small{text-align:left}
 .aim,.pano{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 76px)}
 .ai-yazar textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kmb-res{width:fit-content;max-width:100%}
-.kmb-res .kmb-foto{width:auto;max-width:100%;max-height:min(52vh,520px);object-fit:fill}
-.btn.block.kmb-kur{width:auto}
 /* Kombin kartında önerilen parça: mankenin boydan fotoğrafında hangi parçanın önerildiği yazar */
 .ks-ne{position:absolute;left:8px;bottom:8px;z-index:2;max-width:calc(100% - 64px);padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.12);pointer-events:none}
 .pimg.gal .ks-ne{bottom:20px}
@@ -2076,7 +2046,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 /* ===== Dipbu AI 3. tur (22 Ara): en iyi alışveriş asistanlarından (ChatGPT alışveriş, Zalando Assistant, Amazon Rufus, Daydream)
    ortak desen: kısa cevap → sonuç tek bakışta (sepet gibi liste) → tek ana eylem → tek satır hazır devam önerisi.
    Kombin parçaları iki sütunlu büyük kartlar yerine beyaz liste: solda küçük fotoğraf, ortada marka, ad, fiyat, sağda "Değiştir".
-   Bütün kombin bir ekrana sığar. Parçanın adı (ks-ust b) ve ölçüler sayfada durur, görünmez. */
+   Bütün kombin bir ekrana sığar. Ölçüler sayfada durur, görünmez. */
 .pano-ic{display:block;background:var(--paper);border-radius:16px;overflow:hidden}
 @media (min-width:700px){.pano-ic{display:block}}
 .ks{position:relative;display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-radius:0;background:none}
@@ -2086,7 +2056,8 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ks-ust .ks-ic{width:32px;height:32px;color:#aeaeb2}
 .ks .pcard{flex:1;min-width:0;display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:12px;row-gap:1px;align-items:start;padding-right:22px}
 .ks .pcard > *:not(.pimg){grid-column:2}
-.ks .pcard .pimg{grid-row:1 / span 6;width:76px;aspect-ratio:4/5;margin:0;border-radius:10px}
+.ks-tur{order:-1;padding-right:8px;font-size:15px;line-height:1.3;font-weight:600;color:var(--ink)}   /* parçanın türü ilk satırda: manken fotoğrafında hangi parça olduğu buradan anlaşılır */
+.ks .pcard .pimg{grid-row:1 / span 7;width:76px;aspect-ratio:4/5;margin:0;border-radius:10px}
 .ks .pimg .plike,.ks .pimg .cdots{display:none}
 .ks .pimg .cgal{overflow:hidden}
 .ks .pimg .pct{left:4px;top:4px;font-size:12px;padding:3px 5px 2px;border-radius:6px}
@@ -2094,7 +2065,8 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ks .pimg .ks-ne{display:none}
 .ks .pbadges{margin:0 0 2px}
 .ks .pver{font-size:10.5px;padding:1px 6px}
-.ks .pb{font-size:14px}
+.ks .pb{font-size:13px}
+.ks .pb .nm{font-weight:500}
 .ks .pn{font-size:13.5px;-webkit-line-clamp:2}
 .ks .p-price{margin-top:3px}
 .ks .p-price b{font-size:15px}
@@ -2102,6 +2074,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ks-alt{flex:none;align-self:flex-end;margin:0}
 .ks-deg{flex:none;height:34px;padding:0 13px;font-size:13.5px;border-radius:17px;background:var(--fog)}
 .ks.yok .ks-yok{flex:1;aspect-ratio:auto;min-height:76px}
+.ks-yok .ks-tur{display:block;padding:0}
 .ks .isk-k{flex:1}
 /* Mesaj, öneri ve ekleme çipleri tek dil: gri kapsül, solda simge yok */
 .ai-ekle span{display:none}
@@ -2109,6 +2082,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ks-alt{position:absolute;right:12px;bottom:12px}
 .ks .pcard{min-height:95px}
 .ks .p-price{padding-right:92px}
+@media (max-width:359px){.ks{flex-wrap:wrap;row-gap:4px}.ks .pcard{flex:1 0 100%}.ks-alt{position:static;margin-left:auto}.ks .p-price{padding-right:0}}   /* dar telefonda düğme fiyatın üstüne binmesin */
 /* Dipbu AI sohbet geçmişi: başlıktaki düğme, alt penceredeki liste. Dokunmatikte satır sola kayar, altından "Sil" çıkar */
 .ai-gec{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 9px;margin-left:auto;border:0;border-radius:999px;background:var(--fog);color:var(--ink);font:600 13.5px/1 var(--body,inherit);cursor:pointer;flex:none;transition:transform .1s var(--press)}
 .ai-gec svg{width:18px;height:18px}
@@ -2164,3 +2138,33 @@ label.kisi-s:active{opacity:1}
 .kisi-sec .fo.on{background:var(--ink)}
 .kisi-sec .fs-not{margin:10px 0 4px}
 .kisi-sec .fs-h:first-child{margin-top:4px}
+
+/* ===== Fotoğraftan kombin: fotoğraf + seçili parçanın ürünleri (Aralık 2026, Apple katmanı) =====
+   Fotoğrafta yalnızca küçük noktalar; ürünler sitenin kendi ızgarasında, görselin üstünde ek etiket yok. */
+.kmb-sol{display:flex;align-items:center;gap:16px;padding:12px 16px 8px}
+.kmb-res{position:relative;flex:none;width:fit-content;max-width:52%;border-radius:16px;overflow:hidden;background:var(--fog)}
+.kmb-res .kmb-foto{display:block;width:auto;height:auto;max-width:100%;max-height:min(34vh,300px);border-radius:0}
+.kmb-no{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);display:grid;place-items:center}
+.kmb-no::after{content:"";width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 1px 5px rgba(0,0,0,.35);transition:transform .2s var(--press)}
+.kmb-no.on{z-index:1}
+.kmb-no.on::after{background:var(--ink);box-shadow:0 0 0 3px #fff,0 1px 8px rgba(0,0,0,.4);transform:scale(1.15)}
+.kmb-bil{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.kmb-bil h2{margin:0;font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.kmb-bil p{margin:0 0 6px;font-size:14px;line-height:1.35;color:var(--muted)}
+.kmb-bil .btn{width:100%;min-height:44px;padding:0 10px;font-size:15px;white-space:nowrap}
+.kmb-sag{min-width:0}
+.kmb-ph{display:flex;align-items:center;gap:12px;padding:2px 16px 8px}
+.kmb-ph h2{flex:1;min-width:0;margin:0;font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.kmb-ph .sec-link{flex:none}
+@media (min-width:900px){
+  .kmb{display:flex;gap:12px}
+  .kmb-sol{position:sticky;top:calc(52px + var(--safe-t));align-self:flex-start;flex:none;width:272px;flex-direction:column;align-items:stretch;padding:12px 0 16px 16px}
+  .kmb-res{max-width:100%}
+  .kmb-res .kmb-foto{max-height:52vh}
+  .kmb-bil{flex:none}
+  .kmb-sag{flex:1}
+  .kmb-sag .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.kmb-no::after{transition:none}}
+.kmb .p-price{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px}
+.kmb .p-price b{margin-left:0}
