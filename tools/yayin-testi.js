@@ -124,7 +124,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const t = await ac("/marka/ayakkabidunyasi");
     // bedeni olan bir ürün seç (kemer, çanta gibi bedensiz aksesuarda beden bölümü hiç çıkmaz; sıra saate göre değişiyor)
     // (yük altında ürün adları geç gelebilir: ad görünene kadar bekle)
-    const bul = () => [...t.d.querySelectorAll(".pcard")].find(k => /bot|çizme|ayakkabı|sneaker|loafer|babet|terlik|sandalet/i.test(k.textContent));
+    const bul = () => [...t.d.querySelectorAll(".pcard")].find(k => /bot|çizme|ayakkabı|sneaker|loafer|babet|terlik|sandalet/i.test((k.querySelector(".pn") || {}).textContent || ""));   // yalnızca ürün adı: mağaza adında da "ayakkabı" geçiyor, kemer seçilebiliyordu
     for (let i = 0; i < 40 && !bul(); i++) await bekle(500);
     const ilk = bul(); if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(600); await t.durul(); for (let i = 0; i < 30 && !t.d.querySelector(".it-szyok, [data-item-sz]"); i++) await bekle(500); }
     const app = (t.d.getElementById("app") || {}).textContent || "";
