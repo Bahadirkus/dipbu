@@ -238,6 +238,11 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       await v.bas("[data-cart-beden]"); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
       bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector("[data-cart-beden]") || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      // Mağazanın sepette kendisi yaptığı indirim yazılır, toplamdan düşülmez; süresi geçince görünmez
+      { const kn = (w0.DEALS || []).filter(x => x.s === "koton" && (x.sz || []).length), v2 = await kur(true, [kn[0]]), W = v2.t.w, sm = kn[0].now, topl2 = () => (v2.t.d.querySelector(".cgroup h3 .n") || {}).textContent, once = topl2();
+        const ciz = async (son, t) => { W.SEPET_TEKLIF = { koton: { t, son } }; W.location.hash = "#/favoriler"; await bekle(300); W.location.hash = "#/sepet"; await bekle(400); return (v2.t.d.querySelector(".cteklif") || {}).textContent || ""; };
+        const ileri = new Date(Date.now() + 864e5).toISOString(), g1 = await ciz(ileri, [[Math.max(1, Math.floor(sm) - 10), 50], [sm + 1000, 200]]), t1 = topl2(), g2 = await ciz(ileri, [[sm + 1000, 200]]), g3 = await ciz(new Date(Date.now() - 1000).toISOString(), [[1, 50]]);
+        bak("sepet sayfası: mağazanın sepet indirimi yazılır, tutardan düşülmez, süresi geçince görünmez", /^Koton sepette 50 TL indirim yapıyor\./.test(g1) && t1 === once && /üzeri Koton sepette 200 TL indirim yapıyor\.$/.test(g2) && g3 === "", JSON.stringify([g1, g2, g3, once, t1])); W.close(); }
       // Düşüşü ölçülmeyen ürün sepette satılmaya devam eder, mağazanın yazdığı eski fiyatla (indirimi hiç olmayan: aşağıda DENEMED)
       const gx = (w0.DEALS || []).find(x => x.r30 > 0 && x.tk >= 7 && x.now >= x.r30 && !(x.bp > 0) && !(x.onc > x.now) && (x.sz || []).length && x.old > x.now);
       if (gx) { const g = await kur(true, [gx]), sat = g.t.d.querySelector(".crow");

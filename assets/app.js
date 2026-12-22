@@ -2256,6 +2256,13 @@
     const kalan = r2(k.free - sum);
     return Object.assign(u, ek, { kalan: kalan > 0 ? "Bedava kargoya <b>" + tlx(kalan) + "</b> kaldı" : "Biraz daha ekle, kargo bedava", oran: Math.max(4, Math.min(100, Math.round(sum / k.free * 100))) });
   }
+  /* Mağazanın sepette kendisi yaptığı tutar indirimi (ör. Koton 2.500 TL'ye 500 TL): günlük güncellemede mağazadan okunur
+     (tools/feed/sepet-teklif.js). Mağaza uyguladığı için toplamdan düşülmez, yalnızca yazılır; süresi geçince görünmez. */
+  function sepetTeklif(s, sum) {
+    const o = (window.SEPET_TEKLIF || {})[s]; if (!o || !(Date.parse(o.son) > Date.now())) return "";
+    const v = o.t.filter(b => sum >= b[0]).pop(), y = o.t.find(b => sum < b[0]), ad = esc(BRANDS[s].name);
+    return (v ? "<b>" + ad + " sepette " + tlx(v[1]) + " indirim yapıyor.</b>" : "") + (y ? (v ? " " : "") + tlx(y[0]) + " üzeri " + (v ? "" : ad + " sepette ") + tlx(y[1]) + (v ? "." : " indirim yapıyor.") : "");
+  }
   // Sepet: her mağaza tek kart (ürünler, kargo durumu, küçük düğme); genel toplam ve asıl düğme altta sabit çubukta
   function scrCart() {
     const rows = cartRows(), groups = {}, r2 = v => Math.round(v * 100) / 100;
@@ -2293,6 +2300,7 @@
       if (si) { if (si.n === null) belirsiz = true; else kargo += si.n; }
       if (tek && ok.length) cubuk = eylem(s, ok, "btn accent");
       return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" + (ok.length ? '<span class="n">' + tlx(sm) + "</span>" : "") + "</h3>" + g.map(row).join("") +
+        (ok.length && sepetTeklif(s, sm) ? '<p class="cteklif">' + sepetTeklif(s, sm) + "</p>" : "") +
         (si ? (si.kalan ? '<a class="cfree" href="#/marka/' + esc(s) + '?s=ucuz"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + '</span><i aria-hidden="true"><u style="width:' + si.oran + '%"></u></i></a>' : "") +
           '<div class="cfoot"><details><summary' + (si.ok ? ' class="ok"' : "") + ">" + si.kisa + I.chev + "</summary>" +
             '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + '</span></div><div class="csum"><span>Kargo</span><span>' + si.kargo + '</span></div><div class="csum tot"><span>Mağaza toplamı</span><b>' + tlx(r2(sm + (si.n || 0))) + (si.n === null ? " + kargo" : "") + "</b></div>" +
