@@ -4,6 +4,8 @@ const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<
 <g:image_link>https://cdn.${magaza}.com/${i}.jpg</g:image_link><g:price>${fiyat} TRY</g:price><g:sale_price>${indirimli} TRY</g:sale_price>
 <g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>${ek && ek.marka != null ? ek.marka : "Marka"}</g:brand><g:item_group_id>g${i}</g:item_group_id>
 <g:product_type>${ek && ek.tip ? ek.tip : "Kadın &gt; Giyim"}</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>female</g:gender></item>`;
+// Dosyanın üretim saati: bir saat önce; ESKI_FEED'deki mağazalarınki 6 gün önce ("*": hepsi)
+const LM = m => new Date(Date.now() - (new RegExp("^(" + (process.env.ESKI_FEED || "-").replace("*", ".*") + ")$").test(m) ? 144 : 1) * 3600e3).toUTCString();
 global.fetch = async (url) => {
   const m = String(url).match(/\/([a-z0-9-]+)\.xml$/), magaza = (m ? m[1] : "x").replace(/[^a-z0-9]/g, "");
   let x = "<rss><channel>";
@@ -40,7 +42,7 @@ global.fetch = async (url) => {
       urun(144, magaza, "W Nıke Swoosh Wınd Kadın Sweatshirt Siyah", "", "", 1200, 900, true, "", { marka: "Nike", tip: "Kadın Spor Giyim &gt; Sweatshirt" }) +
       urun(145, magaza, "Nike Club Erkek Sweatshirt Gri", "", "", 1100, 800, true, "", { marka: "Nike", tip: "Erkek Spor Giyim &gt; Sweatshirt" })
   };
-  if (EV[magaza]) return new Response(x + EV[magaza]() + "</channel></rss>", { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
+  if (EV[magaza]) return new Response(x + EV[magaza]() + "</channel></rss>", { status: 200, headers: { etag: '"deneme"', "last-modified": LM(magaza) } });
   x += urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "S", 500, 250, true) + urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "M", 500, 250, true);
   x += urun(2, magaza, "Kadın Keten Gömlek", "Ekru", "M", 900, 900, true);
   x += urun(3, magaza, "Kadın Yün Kazak", "", "L", 1200, 600, true);                                   // renk alanı boş
@@ -64,5 +66,5 @@ global.fetch = async (url) => {
   // Giyim olmayan ürün alınmaz (ev tekstili)
   x += urun(11, magaza, "Saf Pamuklu Çarşaf", "Beyaz", "DBL", 1000, 500, true);
   x += "</channel></rss>";
-  return new Response(x, { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
+  return new Response(x, { status: 200, headers: { etag: '"deneme"', "last-modified": LM(magaza) } });
 };

@@ -104,6 +104,15 @@ const T2 = [
   T2.push(["gerçek indirimli sayısı: liste üst sınırla kesilince mağazanın sayısı INDIRIMLI'de ve sınırsız çalışmadakiyle aynı (" + JSON.stringify(I) + ")",
     Object.keys(I).length > 0 && Object.keys(s1).every(k => (I[k] || s2[k]) === s1[k]) && Object.keys(I).every(k => s2[k] < I[k])]);
 }
+/* Dosyası 36 saatten eski mağaza (bayat.js): koton'un bütün ürünleri çıkar, öbürleri kalır; hepsi eskiyse site boşaltılmaz */
+{
+  const kos = ek => { fs.rmSync(path.join(T, "data", "katalog"), { recursive: true, force: true }); fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true }); calis(ek);
+    const o = {}; ["products.js", "katalog/index.js", "katalog/gizli.js"].forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", f), "utf8"))(o));
+    return { deal: s => (o.DEALS || []).filter(x => x.s === s).length, kat: s => Object.keys((o.KATINDEX.m || {})[s] || {}).length, gz: Object.keys(o.KATGIZLI || {}), y: JSON.parse(fs.readFileSync(path.join(T, "data", "yenileme.json"), "utf8")) }; };
+  let a, b, c; try { a = kos({}); b = kos({ ESKI_FEED: "koton" }); c = kos({ ESKI_FEED: "*" }); } catch (e) { console.log(String(e.stdout || e).slice(-500) + String(e.stderr || "").slice(-500)); }
+  T2.push(["feed dosyası eski mağaza: ürünleri listeden ve katalogdan çıkar, öbür mağazalar kalır", !!b && a.deal("koton") > 0 && a.kat("koton") > 0 && b.deal("koton") === 0 && b.kat("koton") === 0 && !b.gz.some(k => k.startsWith("koton|")) && b.deal("colins") === a.deal("colins") && b.y.gizli.join() === "koton" && !!b.y.eski.koton && !a.y.gizli.length]);
+  T2.push(["feed dosyalarının hepsi eskiyse site boşaltılmaz, dönem tamamlanmış sayılmaz", !!c && c.deal("koton") === a.deal("koton") && !c.y.gizli.length && Object.keys(c.y.eski).length > 10]);
+}
 let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
 if (!process.env.TUT) fs.rmSync(T, { recursive: true, force: true }); else console.log(T);
 console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T2.length + ")");

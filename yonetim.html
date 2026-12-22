@@ -96,7 +96,7 @@
     else if (g && g.hata === "anahtar geçersiz") l.push(["urunler", "Güncelleme anahtarı geçersiz", "Yenisi oluşturulmalı"]);
     else if (g && g.bitis && g.bitis - Date.now() < 21 * 864e5) l.push(["urunler", "Güncelleme anahtarının süresi doluyor", gun(g.bitis)]);
     if (TU.length) l.push(["urunler", sayi(TU.length) + " test uyarısı, fiyatlar yayınlandı", TU.map(esc).join(", ")]);
-    if (e.length) l.push(["urunler", sayi(e.length) + " mağaza fiyat dosyasını yenilemiyor", e.map(function (k) { return esc((B[k] || {}).name || k) + " (" + kisaGun(YN.eski[k]) + ")"; }).join(", ")]);
+    if (e.length) l.push(["urunler", sayi(e.length) + " mağaza fiyat dosyasını yenilemiyor", e.map(function (k) { return esc((B[k] || {}).name || k) + " (" + kisaGun(YN.eski[k]) + ((YN.gizli || []).indexOf(k) >= 0 ? ", ürünleri gizlendi" : (YN.sayfa || []).indexOf(k) >= 0 ? ", fiyat sitesinden okunuyor" : "") + ")"; }).join(", ")]);
     return l;
   }
   // Yalnızca bir şey yapılması gereken durumlar
