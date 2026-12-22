@@ -1959,7 +1959,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pr-kimlik .uye-ad b{font-size:19px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pr-kimlik .uye-ad small{font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pr-hesap .jt-satir{width:100%;padding:0 14px 0 0;border-top:.5px solid var(--sep);border-bottom:0;font-weight:500}
-.p-card.jt-satir{width:calc(100% - 32px);border-radius:14px}
+.p-card.jt-satir{width:calc(100% - 32px);padding:14px 16px;border-radius:14px}
 .pr-kupon{margin-bottom:10px;border-radius:14px}
 .p-row small{font-size:13px;font-weight:400;color:var(--muted)}
 .p-row > svg:first-child{flex:none}

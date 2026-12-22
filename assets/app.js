@@ -3586,8 +3586,8 @@
   const tarihEkli = t => { const d = new Date(t); return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + AY_EK[d.getMonth()]; };
   function jetonKaynak(H) {
     if (!H || !H.manken || H.sinirsiz) return "";
-    const kal = Math.max(0, H.manken.ek || 0), ilk = H.plus ? ((H.manken.sinir || 100) + " jeton " + (H.manken.yenilenme ? tarihEkli(H.manken.yenilenme) + " " : "") + "yenilenir") : "Her pazartesi " + HAFTA_HAK + " ücretsiz jeton";
-    return ilk + (kal ? " · " + kal + " jeton kalıcı" : "");
+    const kal = Math.max(0, H.manken.ek || 0), ilk = H.plus ? ((H.manken.sinir || 100) + " jeton " + (H.manken.yenilenme ? tarihEkli(H.manken.yenilenme) + " " : "") + "yenilenir") : UYE || H.uye ? "Her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : uyelikAcik() ? "Üye olunca her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : "";
+    return [ilk, kal ? kal + " jeton kalıcı" : ""].filter(Boolean).join(" · ");
   }
   // Sayfaların üstündeki jeton (profil düğmesinin yanında): üyeye ya da jetonu olana; dokununca jeton penceresi
   // Jeton sayacı (simge + sayı): Dipbu AI ekranının üstünde ve Mankende gör düğmesinin yanında; dokununca jeton ekranı
@@ -3613,7 +3613,7 @@
     const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
     const yakinda = acik && !NATIVE && magazaYok();   // sitede mağaza adresi yokken "Uygulamadan satın al" çıkmaz: fiyat listesi yerine tek satır
     const fy = u => esc(FIYAT[u] || "");
-    let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti. Pazartesi " + HAFTA_HAK + " jeton yenilenecek.")) + "</p>" : "") +
+    let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti." + (UYE || (H && H.uye) ? " Pazartesi " + HAFTA_HAK + " jeton yenilenecek." : ""))) + "</p>" : "") +
       '<div class="jt-bak"><h2 id="sheet-t">' + I.spark + "<span>" + esc(jetonYaz(H)) + " jeton</span></h2>" +
       (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + "</div>";
     if (plus) {
@@ -3693,7 +3693,7 @@
   function hakKalanHtml(tur) {
     const x = HAK && HAK[tur]; if (tur !== "manken" || !x || typeof x.kalan !== "number") return "";
     if (HAK.sinirsiz) return '<p class="note hak-kalan">Deneme hesabı: sınırsız jeton.</p>';
-    const m = "Kalan jeton: " + x.kalan + "." + (!x.kalan && !HAK.plus ? " Pazartesi " + HAFTA_HAK + " ücretsiz jeton gelir." : "");
+    const m = "Kalan jeton: " + x.kalan + "." + (!x.kalan && !HAK.plus && (UYE || HAK.uye) ? " Pazartesi " + HAFTA_HAK + " ücretsiz jeton gelir." : "");
     return '<p class="note hak-kalan">' + esc(m) + "</p>";
   }
   /* Limit ekranı. Ödeme anahtarı kapalıyken (teklif yok) yalnızca ne zaman yenileneceği; açıkken Dipbu Plus ve
@@ -3773,7 +3773,7 @@
   // Profildeki "Hesabım" kartına: kalan haklar, Plus, davet kodu, geri yükleme ve özel alarm
   // Profilin en üstünde tek satır: "Jetonlarım: 12" (Plus ise küçük etiket); dokununca jeton ekranı
   function jetonSatiri(ic) {   // ic: hesap kartının içinde satır (girişliyken); değilse tek başına kart
-    const H = HAK && HAK.manken ? HAK : null; if (!H && !UYE) return "";
+    const H = HAK && HAK.manken ? HAK : null; if (!UYE && !(H && (H.uye || H.plus || jetonSay(H)))) return "";   // üye olmayanda jeton yoksa "0 jeton" satırı çıkmaz
     if (UYE && !ic) return "";
     const b = '<button class="' + (ic ? "p-row" : "p-card") + ' jt-satir" data-jeton>' + I.spark + "<span>Jetonlarım: <b>" + esc(H ? jetonYaz(H) : "…") + "</b>" +
       (H && H.plus ? ' <i class="jt-plus-et">Plus</i>' : "") + "</span>" + I.chev + "</button>";
@@ -3860,11 +3860,13 @@
   function alarmAc() {
     const d = alarmTaslak = alarmTaslak || { s: "", b: "", k: gender === "erkek" ? "erkek" : "kadin" };
     const magazalar = Object.keys(BRANDS).filter(k => katTotal(k) > 0 && /^(giyim|ayakkabi|spor|icgiyim|tesettur|coklu)$/.test(BRANDS[k].kind || "")).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+    // Mağaza listesi katalog dizininden: inmediyse beklenir (pencere açıkken sayfa yenilenmez, marka bölümü boş kalıyordu)
+    if (!window.KATINDEX) { clearTimeout(alarmAc.t); alarmAc.t = setTimeout(function bak() { if (!document.querySelector("#sheet .alarm-s")) return; if (window.KATINDEX || KS.index === "bad") alarmAc(); else alarmAc.t = setTimeout(bak, 200); }, 200); if (KS.index === "bad") clearTimeout(alarmAc.t); }
     const cip = (alan, v, ad, on) => '<button class="szb' + (on ? " on" : "") + '" data-alarm-sec="' + alan + "|" + esc(v) + '" aria-pressed="' + !!on + '">' + esc(ad) + "</button>";
     const html = ('<div class="fs-head alarm-s"><h2 id="sheet-t">Özel alarm</h2><button class="clear-btn" data-close-sheet aria-label="Kapat">' + I.x + "</button></div>" +
       '<div class="fs-body"><p class="push-p">Seçtiğin markada bedenindeki bir ürün, gördüğümüz en düşük fiyata inince bildirim gelir.</p>' +
       (ALARM.length ? '<h3 class="fs-h">Alarmların</h3><div class="alarm-l">' + ALARM.map((a, i) => '<span class="alarm-c">' + esc(alarmAd(a)) + '<button data-alarm-sil="' + i + '" aria-label="' + esc(alarmAd(a)) + ' alarmını sil">' + I.x + "</button></span>").join("") + "</div>" : "") +
-      (ALARM.length < 10 ? '<h3 class="fs-h">Marka</h3><div class="alarm-m">' + magazalar.map(k => cip("s", k, BRANDS[k].name, d.s === k)).join("") + "</div>" +
+      (ALARM.length < 10 ? '<h3 class="fs-h">Marka</h3><div class="alarm-m">' + (magazalar.length ? magazalar.map(k => cip("s", k, BRANDS[k].name, d.s === k)).join("") : '<p class="fs-not">' + (KS.index === "bad" ? "Markalar yüklenemedi. İnternetini denetleyip pencereyi yeniden aç." : "Markalar yükleniyor…") + "</p>") + "</div>" +
         '<h3 class="fs-h">Kimin için</h3><div class="szg">' + cip("k", "kadin", "Kadın", d.k === "kadin") + cip("k", "erkek", "Erkek", d.k === "erkek") + "</div>" +
         '<h3 class="fs-h">Beden</h3><div class="szg">' + ALARM_BEDEN.g.map(v => cip("b", "g:" + v, v, d.b === "g:" + v)).join("") + "</div>" +
         '<h3 class="fs-h">Ayakkabı numarası</h3><div class="szg">' + ALARM_BEDEN.a.map(v => cip("b", "a:" + v, v, d.b === "a:" + v)).join("") + "</div>" : "") +
@@ -8125,7 +8127,7 @@
     }
     if (d.satin) { satinAl(d.satin); return; }
     if (d.satinGeri !== undefined) { satinGeriYukle(); return; }
-    if (d.alarm !== undefined) { alarmAc(); return; }
+    if (d.alarm !== undefined) { katYeniden(); alarmAc(); return; }
     if (d.alarmSec) { const [alan, v] = d.alarmSec.split("|"); if (alarmTaslak) { alarmTaslak[alan] = alarmTaslak[alan] === v && alan !== "k" ? "" : v; alarmAc(); } return; }
     if (d.alarmSil !== undefined) { ALARM.splice(+d.alarmSil, 1); save("ir-alarm", ALARM); pushSync(); alarmAc(); soft(); return; }
     if (d.alarmKur !== undefined) { alarmKur(); return; }

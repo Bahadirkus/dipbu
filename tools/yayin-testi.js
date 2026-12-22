@@ -2602,6 +2602,16 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
 
     const f = await ac("/favoriler?s=magaza", kur({ "ir-fav": ["koton"] })), fs1 = (f.d.querySelector(".mrow") || {}).textContent || "";
     bak("favori mağaza: indirimli ürün sayısı yazıyor, kampanya yazmıyor", /indirimli/.test(fs1) && !/kampanya/.test(fs1), fs1); hata.push(...f.hatalar); f.w.close();
+    // Özel alarm katalog dizini inmeden açılırsa markalar yine gelir; üye olmayana "0 jeton" satırı çıkmaz
+    if (katVar) {
+      GECIK.set("index.js", 4000);
+      const uygulama = w => { const bos = async () => ({}); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: { requestPermissions: async () => ({ receive: "granted" }), checkPermissions: async () => ({ receive: "granted" }), getToken: async () => ({ token: "t" }), subscribeToTopic: bos, unsubscribeFromTopic: bos, deleteToken: bos, addListener: () => {} } } }; };
+      const hk = o => Object.assign({ plus: false, odeme: true, jeton: 0, hediye: 0, manken: { kalan: 0, sinir: 3, ek: 0, yenilenme: 0 }, foto: { kalan: 25, sinir: 25 }, at: Date.now() }, o || {});
+      const kayit = await ac("/", kur({}, w => { uygulama(w); w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "x", ad: "Ayşe", eposta: "a@ornek.com", saglayici: "apple", taban: {}, surum: 1, at: Date.now() })); w.localStorage.setItem("ir-hak", JSON.stringify(hk({ uye: true, plus: true, manken: { kalan: 80, sinir: 100, ek: 0, yenilenme: 0 } }))); }));
+      kayit.w.DIPBU_TEST.hak.alarmAc(); const geldi = await olana(() => kayit.d.querySelectorAll("#sheet [data-alarm-sec^='s|']").length > 3, 9000);
+      bak("özel alarm: markalar dizin geç inse de geliyor", geldi, kayit.d.querySelectorAll("#sheet [data-alarm-sec^='s|']").length + " marka"); kayit.w.close(); GECIK.clear();
+      const z = await ac("/profil", kur({ "ir-hak": hk() })); bak("üye olmayan: profilde \"Jetonlarım: 0\" yok", /Giriş yap/.test(metin(z)) && !/Jetonlarım/.test(metin(z)), metin(z).slice(0, 80)); z.w.close();
+    }
     bak("ekran incelemesi: JS hatası yok", !hata.length, hata.join(" · "));
   });
   // İnternet kesikken "yok" denmez: liste, favori ve bildirim "yüklenemedi" der, yeniden denenince gelir; favori yanlışlıkla temizlenemez
