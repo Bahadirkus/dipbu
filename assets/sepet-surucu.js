@@ -726,6 +726,27 @@ window.DIPBU_DRV = function (CFG) {
 
   /* ---------- ödeme adımları: giriş duvarı, adres, kargo; kartta dur ---------- */
   var a = CFG.addr || null;
+  /* Adres satırı: kullanıcı mahalle, ilçe ve ili adresin içine de yazdıysa tekrar etmez. Baştaki "X Mah." ile sondaki "İlçe / İl" ayıklanır;
+     cadde adının içindeki ("Ankara Caddesi") ellenmez. Metin hiçbir zaman kesilmez: bina ve daire numarası kaybolmasın */
+  function adresSade(x) {
+    var s = String(x.adres || "").replace(/\s+/g, " ").trim(), son = function (ad) {
+      if (!ad) return;
+      var n = ad.trim().split(/\s+/).length, m = s.match(new RegExp("^(.*?)([\\s,./-]+)((?:[^\\s,/]+\\s+){" + (n - 1) + "}[^\\s,/]+)[\\s.,]*$"));
+      if (m && fold(m[3]) === fold(ad) && /\d/.test(m[1]) && (/[,\/-]/.test(m[2]) || /\d[a-zçğıöşü]?$/i.test(m[1]) || fold(m[1]).slice(-fold(x.ilce).length - 1) === " " + fold(x.ilce))) s = m[1].replace(/[\s,\/-]+$/, "");
+    };
+    son(x.il); son(x.ilce);
+    var md = fold(x.mahalle).replace(/ (mahallesi|mah|mh)$/, ""), p = s.split(/\s+/), n2 = md.split(" ").length;
+    if (md && p.length > n2 + 2) {
+      var ek = fold(p[n2]).trim(), bas = fold(p.slice(0, n2).join(" ")).trim();
+      if (bas === md && /^(mahallesi|mah|mh)$/.test(ek) && !/^(cad|cadde|caddesi|cd|sok|sokak|sokagi|sk|bulvari|blv)$/.test(fold(p[n2 + 1]).trim())) s = p.slice(n2 + 1).join(" ").replace(/^[\s,.-]+/, "");
+    }
+    return s.length >= 8 ? s : String(x.adres || "");
+  }
+  // Mağazanın sınırına sığmazsa yalnızca bilinen sözcükler kısaltılır
+  function adresKisa(s) {
+    return [[/\bMahallesi(?![\wçğıöşü])/gi, "Mah."], [/\bCaddesi(?![\wçğıöşü])/gi, "Cad."], [/\bSokağı(?![\wçğıöşü])|\bSokak(?![\wçğıöşü])/gi, "Sok."], [/\bBulvarı(?![\wçğıöşü])/gi, "Blv."], [/\bApartmanı(?![\wçğıöşü])/gi, "Apt."], [/\bSitesi(?![\wçğıöşü])/gi, "Sit."], [/\bDaire(?![\wçğıöşü])/gi, "D."], [/\bNumara(?![\wçğıöşü])/gi, "No"]].reduce(function (q, x) { return q.replace(x[0], x[1]); }, s).replace(/\.\./g, ".").replace(/\.\s*:/g, ":");
+  }
+  if (a) { a = Object.assign({}, a, { adres: adresSade(a) }); if (S.adk) a.adres = adresKisa(a.adres); }
   var GO = /^(devam|devam et|devam ediyorum|kaydet ve devam|kaydet ve devam et|adresi kaydet|kaydet|teslimat adresine devam|adres secimine devam|kargoya devam|kargo secimine gec|kargo adimina gec|kargo adimina devam( et)?|kargo secimine devam( et)?|odeme bilgilerine gec|odeme adimina devam( et)?|odemeye gec|odeme adimina gec|odemeye devam et|teslimata devam|ileri|sonraki adim|siradaki adim|siradaki adim odeme|siradaki adim kargo|sonraki adim odeme|adresi kullan|bu adresi kullan|adres ekle ve devam et|lutfen teslimat tercihi ekleyiniz|teslimat tercihi ekle|kargo sec|kargo seciniz)$/;
   var GUEST = /^(uye olmadan devam( et)?|misafir olarak devam( et)?|uye olmadan (satin al|alisveris( yap)?|siparis ver)|misafir (girisi|olarak (satin al|alisveris yap))|uyeliksiz (devam|alisveris|satin al)( et| yap)?|guest checkout|continue as guest|uye olmadan)$/;
   var NEWAD = /(adres ekle|lutfen adres ekleyiniz|yeni adres|yeni teslimat adresi|adres olustur|baska adres)/;
@@ -832,6 +853,30 @@ window.DIPBU_DRV = function (CFG) {
     var st = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
     st.call(el, ""); el.dispatchEvent(new Event("input", { bubbles: true }));
     st.call(el, v); ["input", "change", "blur"].forEach(function (t) { el.dispatchEvent(new Event(t, { bubbles: true })); });
+  }
+  // Kutunun yanında adı ayrıca yazan alan (liste kutusu select değilse türü okunamayabiliyor: JeansLab ilçe)
+  function alanVar(el, rx) {
+    var k = el.closest("form,[role=dialog],[aria-modal=true]") || document;
+    return [].slice.call(k.querySelectorAll("label,legend,[role=combobox],[aria-haspopup=listbox]")).some(function (e) { return vis(e) && !e.contains(el) && rx.test(fold(String(e.textContent || "").replace(/\*/g, "")).trim()); });
+  }
+  function adresSatiri(el, tur, enCok) {
+    var m = tur.mahalle || alanVar(el, /^(mahalle|semt|mahalle ?\/ ?semt|mahalle sec(iniz)?)$/), c = tur.ilce || alanVar(el, /^(ilce|ilce sec(iniz)?)$/), i = tur.il || alanVar(el, /^(il|sehir|il sec(iniz)?|sehir sec(iniz)?)$/);
+    var md = mah(a.mahalle), icinde = md && (" " + fold(a.adres) + " ").indexOf(" " + md + " mah") >= 0, kur = function (s) { return (m || icinde ? "" : a.mahalle + ", ") + s + (c ? "" : ", " + a.ilce) + (i || c ? "" : " / " + a.il); };
+    var v = kur(a.adres), ml = +el.getAttribute("maxlength") || 0, sinir = Math.min(enCok || 1e4, ml || 1e4);
+    if (v.length > sinir) { var k = adresKisa(a.adres); if (kur(k).length < v.length) { a.adres = k; S.adk = 1; save(); v = kur(k); note("adres kisaltildi: " + v.length + "/" + sinir); } }
+    if (v.length > sinir) adresUzun = sinir;      // kesilmez: kullanıcıya bırakılır
+    return v;
+  }
+  var adresUzun = 0;
+  // React kutudan çıkıldığını "focusout" ile anlar; kendi "blur" olayımızı görmez ve doğrulama eski hatada kalabilir
+  function odakBirak(el) { try { ["focusin", "focusout"].forEach(function (t) { el.dispatchEvent(new FocusEvent(t, { bubbles: true })); }); } catch (e) {} }
+  // Adres kutusunun yanında yazan uzunluk hatası: mağazanın istediği en çok karakter (yoksa 0)
+  function adresHata(el) {
+    for (var k = el.parentElement, d = 0; k && d < 4; d++, k = k.parentElement) {
+      if (k.querySelectorAll("input:not([type=hidden]),textarea,select").length > 1) break;
+      var h = fold(k.innerText || k.textContent || "").match(/en (?:fazla|cok) (\d{2,3}) karakter|(\d{2,3}) karakter(?:den|i) (?:fazla|gec|uzun)/); if (h) return +(h[1] || h[2]);
+    }
+    return 0;
   }
   var mah = function (s) { return fold(s).replace(/ (mahallesi|mah|mh)$/, ""); };
   function pickSel(el, name, soft) {
@@ -1032,7 +1077,6 @@ window.DIPBU_DRV = function (CFG) {
       // 2) boş alanları doldur (misafir yolunda da önce e-posta ve zorunlu onay yazılır, sonra düğmeye basılır)
       var k = 0, wait = false, unknown = 0, combo = null, tels = [], ro = null, zincir = false, zincirAday = null;
       var tur = {}; [].slice.call(document.querySelectorAll("input,textarea,select")).forEach(function (el) { if (gorunur(el)) { var t = kindOf(el); if (t) tur[t.replace(/yazi$/, "")] = 1; } });
-      var adresV = (tur.mahalle ? "" : a.mahalle + ", ") + a.adres + (tur.ilce ? "" : ", " + a.ilce) + (tur.il || tur.ilce ? "" : " / " + a.il);
       [].slice.call(document.querySelectorAll("input,textarea,select")).forEach(function (el) {
         // İl listeden seçilince mağaza yazılan ilçe ve mahalleyi silip kutuyu listeye çeviriyor (Slazenger): o kutu bir kez daha, bu kez listeden doldurulur
         if (done.get(el) && el.readOnly && !el.value && !el.__dipbuBos && /^(ilce|mahalle)yazi$/.test(kindOf(el))) { el.__dipbuBos = 1; done.delete(el); }
@@ -1048,10 +1092,20 @@ window.DIPBU_DRV = function (CFG) {
         // Salt okunur il / ilçe / mahalle kutusu: dokununca liste açılır, listeden seçilir
         if ((kd === "ilyazi" || kd === "ilceyazi" || kd === "mahalleyazi") && el.readOnly) { if (!el.value && !ro) ro = { el: el, v: kd === "ilyazi" ? a.il : kd === "ilceyazi" ? a.ilce : a.mahalle, soft: kd === "mahalleyazi" }; return; }
         if ((kd === "ilyazi" || kd === "ilceyazi" || kd === "mahalleyazi") && (el.getAttribute("role") === "combobox" || el.getAttribute("aria-autocomplete") || el.getAttribute("aria-haspopup") === "listbox")) { if (!combo) combo = { el: el, v: kd === "ilyazi" ? a.il : kd === "ilceyazi" ? a.ilce : a.mahalle, soft: kd === "mahalleyazi" }; return; }
-        var v = kd === "eposta" ? a.eposta : kd === "tel" ? telFor(el) : kd === "telkod" ? d10.slice(0, 3) : kd === "pk" ? a.pk : kd === "baslik" ? "Ev" : kd === "adsoyad" ? a.ad + " " + a.soyad : kd === "soyad" ? a.soyad : kd === "ad" ? a.ad : kd === "mahalleyazi" ? a.mahalle : kd === "ilceyazi" ? a.ilce : kd === "ilyazi" ? a.il : kd === "adres" ? adresV : "";
-        if (setVal(el, v)) { k++; if (kd === "tel") tels.push(el); }
+        var v = kd === "eposta" ? a.eposta : kd === "tel" ? telFor(el) : kd === "telkod" ? d10.slice(0, 3) : kd === "pk" ? a.pk : kd === "baslik" ? "Ev" : kd === "adsoyad" ? a.ad + " " + a.soyad : kd === "soyad" ? a.soyad : kd === "ad" ? a.ad : kd === "mahalleyazi" ? a.mahalle : kd === "ilceyazi" ? a.ilce : kd === "ilyazi" ? a.il : kd === "adres" ? adresSatiri(el, tur, 0) : "";
+        if (setVal(el, v)) { k++; if (kd === "tel") tels.push(el); if (kd === "adres") { el.__dipbuAdr = el.value; odakBirak(el); note("adres yazildi: " + v.length + " karakter, kutu siniri " + (el.getAttribute("maxlength") || "yok")); } }
       });
       if (CFG.dry) { if (n > 6) break; continue; }
+      // Adres mağazanın sınırını aşıyorsa kısaltılıp yeniden yazılır; yine sığmazsa kullanıcı düzeltir (numaralar kesilmesin diye uygulama kesmez)
+      var ak = [].slice.call(document.querySelectorAll("input,textarea")).filter(function (x) { return gorunur(x) && kindOf(x) === "adres" && x.value; })[0], ah = ak ? adresHata(ak) : 0;
+      if (ah && (ak.__dipbuAh || 0) < 2) {
+        ak.__dipbuAh = (ak.__dipbuAh || 0) + 1; adresUzun = 0;
+        // Kullanıcının düzelttiği metnin üstüne yazılmaz; yalnızca mağazanın doğrulaması yeniden çalıştırılır
+        if (ak.value !== ak.__dipbuAdr) { ["input", "change", "blur"].forEach(function (t) { ak.dispatchEvent(new Event(t, { bubbles: true })); }); odakBirak(ak); note("adres kullanicinin, dogrulama yenilendi"); await sleep(400); continue; }
+        var av = adresSatiri(ak, tur, ah); note("adres hatasi: en cok " + ah + ", yazili " + ak.value.length);
+        if (!adresUzun) { setRaw(ak, av); ak.__dipbuAdr = ak.value; odakBirak(ak); await sleep(400); idle = 0; continue; }
+      }
+      if (adresUzun) { try { ak && ak.scrollIntoView({ block: "center" }); } catch (z) {} dur("manual", "Adresin bu mağaza için uzun (en çok " + adresUzun + " karakter). Adres kutusunu kısalt."); return; }
       // Telefon: mağazanın biçimlendiricisi numarayı bozduysa (fazladan 0, eksik hane) öteki biçimle yeniden yazılır
       if (tels.length) { await sleep(400); tels.forEach(function (el) { if (telKodVar(el)) return; var dgt = String(el.value || "").replace(/\D/g, ""); if (dgt.slice(-10) !== d10 || dgt.length > 11) { var alt = String(telFor(el)).replace(/\D/g, "").length === 11 ? d10 : "0" + d10; setRaw(el, alt); if (String(el.value || "").replace(/\D/g, "").slice(-10) !== d10) setRaw(el, "+90" + d10); note("telefon yeniden yazildi: " + String(el.value).replace(/\d(?=\d{2})/g, "*")); } }); }
       if (combo && !combo.el.disabled && !combo.el.value) {          // sırayla: il seçilmeden ilçe açılmaz

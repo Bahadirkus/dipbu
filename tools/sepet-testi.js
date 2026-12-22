@@ -182,6 +182,33 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     bak("sepette beden yazmıyor / istenen '" + sz + "': ödemeye " + (gecer ? "geçildi" : "geçilmedi"), gecer ? p.og.n > 0 : p.og.n === 0 && p.msj.includes("cart"), "basıldı: " + p.og.n + " · " + p.msj.join(",") + " " + kayit(p));
     await son(p);
   })());
+  /* Adres satırı (Bahadır'ın 22 Aralık JeansLab denemesi: mahalle, ilçe ve il iki kez yazılıp 200 karakter sınırında takılmıştı) */
+  const ilceli = '<label>İlçe*<select name="ilce"><option value="1" selected>Keçiören</option></select></label><label>İl*<select name="il"><option value="1" selected>Ankara</option></select></label>', mahli = ilceli + '<label>Mahalle<select name="mahalle"><option value="1" selected>Yayla</option></select></label>';
+  for (const [ad, adres, form, beklenen] of [
+    ["tekrar eden mahalle, ilçe, il", "Yayla Mahallesi 15. Sok Bina No: 2 B Blok Daire: 32 Keçiören Ankara", ilceli, "Yayla, 15. Sok Bina No: 2 B Blok Daire: 32"],
+    ["mahallesi ayrı alanda", "Yayla Mah. 15. Sok No 2 D 3, Keçiören / Ankara", mahli, "15. Sok No 2 D 3"],
+    ["ilçe listesi select değilse", "15. Sok No 2 D 3 Ankara", '<label>İlçe*</label><div role="combobox">Keçiören</div>', "Yayla, 15. Sok No 2 D 3"],
+    ["ayrı alanı olmayan mağaza", "15. Sok No 2 D 3 Keçiören Ankara", "", "Yayla, 15. Sok No 2 D 3, Keçiören / Ankara"],
+    ["cadde adındaki il ellenmez", "Ankara Caddesi No 5 Daire 3", mahli, "Ankara Caddesi No 5 Daire 3"],
+    ["mahalle adlı cadde ellenmez", "Yayla Caddesi No 5 Daire 3", mahli, "Yayla Caddesi No 5 Daire 3"],
+    ["site adı ellenmez", "15. Sok No 2 Park Keçiören", mahli, "15. Sok No 2 Park Keçiören"]]) is.push((async () => {
+    const p = odeme("<form>" + form + '<label>Adres<textarea name="acik"></textarea></label></form>', { addr: Object.assign({}, ADR, { adres }) }); p.basla(); await bekle(2500);
+    const v = p.w.document.querySelector("textarea").value; bak("adres satırı: " + ad, v === beklenen, v); await son(p);
+  })());
+  // Sınırı aşan adres: bilinen sözcükler kısalır; yine sığmazsa kesilmez, kullanıcıya bırakılır. Eski hata kalmışsa doğrulama yeniden çalışır
+  for (const [ad, adres, sinir, uygun, durur] of [
+    ["kısaltınca sığar", "Uzunca Bir Sokak Adı Caddesi Papatya Apartmanı Gül Sitesi No 12 Daire 34", 70, /^Uzunca Bir Sok\. Adı Cad\. .*No 12 D\. 34$/, 0],
+    ["sığmazsa kesilmez", "Çok Uzun Bir Yer Adının Yazıldığı Örnek Yol Üzeri İkinci Kapı Girişi No 12 Daire 34", 40, /No 12 D(aire|\.) 34$/, 1]]) is.push((async () => {
+    const p = odeme("<form>" + mahli + '<div><label>Adres</label><textarea name="acik"></textarea><p id="h"></p></div></form><button id="k">Kaydet</button>', { addr: Object.assign({}, ADR, { adres }) }), d = p.w.document, x = d.querySelector("textarea"), b = say(p, "#k");
+    x.addEventListener("focusout", () => { d.getElementById("h").textContent = x.value.length > sinir ? "En fazla " + sinir + " karakter girebilirsiniz." : ""; }); p.basla(); await bekle(5000);
+    bak("adres sınırı: " + ad, uygun.test(x.value) && (durur ? b.n === 0 && p.msj.includes("manual") && /Adres kutusunu kısalt/.test(d.body.textContent) : b.n > 0 && !d.getElementById("h").textContent), x.value + " · " + b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // Kullanıcının kısalttığı adresin üstüne "Devam et"te yazılmaz, yalnızca doğrulama yenilenir
+  is.push((async () => {
+    const p = odeme("<form>" + mahli + '<div><label>Adres</label><textarea name="acik">Kısa Sok No 1 D 2</textarea><p id="h">En fazla 200 karakter girebilirsiniz.</p></div></form><button id="k">Kaydet</button>'), d = p.w.document, x = d.querySelector("textarea"), b = say(p, "#k");
+    x.addEventListener("focusout", () => { d.getElementById("h").textContent = x.value.length > 200 ? "En fazla 200 karakter girebilirsiniz." : ""; }); p.basla(); await bekle(4000);
+    bak("adres sınırı: kullanıcının düzelttiği metin kalır, eski hata kalkar", x.value === "Kısa Sok No 1 D 2" && !d.getElementById("h").textContent && b.n > 0, x.value + " " + b.n + " " + kayit(p)); await son(p);
+  })());
   // 8) Mağaza telefonu kayıtlı üyeye ait sayarsa beklenmeden bırakılır
   is.push((async () => {
     const p = odeme('<form><label>Ad<input name="firstName"></label></form><p>Aynı telefon numarasına sahip aktif kullanıcı mevcut!</p>'); p.basla(); await bekle(2000);
