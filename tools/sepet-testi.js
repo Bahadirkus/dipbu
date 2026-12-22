@@ -94,6 +94,16 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     bak("alt alanlar arasında adım taşınır", gec === "https://www.magaza.com.tr/urun-1" && q.w.__dipbuState && q.w.__dipbuState.step === "add", gec + " " + (q.w.__dipbuState || {}).step);
     bak("taşınan çerezde kişisel bilgi yok", !/bahad|ornek\.com|5321234567|park vega/i.test(decodeURIComponent(cz)), cz.slice(0, 200)); q.w.close();
   })());
+  // 1g) Fitmoda'nın gerçek misafir formu: yalnızca e-posta ve "Giriş Yap" bağlantısı; üyelik duvarı sayılmaz, hiçbir düğmeye basılmaz
+  is.push((async () => {
+    const p = sayfa("https://magaza.test/cart", '<main><a id="so">Sepeti Onayla</a><div role="dialog"><div id="u"><label>Şifre<input type="password" name="pw"></label></div><button type="button" id="m">Üye Olmadan Devam Et</button><h3>Zaten bir hesabın var mı ? <a id="gy">Giriş Yap</a></h3><form id="f"><label>E-posta Adresi<input name="EmailOrPhone" type="email"></label><input type="submit" id="g" value="Siparişe Devam Et" hidden></form><div id="modal-otp" hidden><input name="otpcode" hidden></div></div></main>',
+      w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document; let n = 0;
+    d.getElementById("m").addEventListener("click", () => { d.getElementById("m").remove(); d.getElementById("u").remove(); d.getElementById("g").hidden = false; });
+    ["g", "gy", "so"].forEach(k => d.getElementById(k).addEventListener("click", e => { e.preventDefault(); n++; }));
+    p.w.DIPBU_DRV({ run: "rk2", store: "fitmoda", kod: 1, basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(12000);
+    const g = (p.w.__dipbuLog || []).join("|");
+    bak("Fitmoda: yalnız e-postalı misafir formunda durulur, üyelik istiyor denmez", n === 0 && !d.getElementById("m") && d.querySelector("[name=EmailOrPhone]").value === ADR.eposta && /durdu: manual/.test(g) && !/durdu: login/.test(g), n + " " + g.slice(0, 400)); p.w.close();
+  })());
   // 1f) Fitmoda: misafir formu dolar, kod gönderebilen "Siparişe Devam Et"e basılmaz, kullanıcıya bırakılır
   is.push((async () => {
     const p = sayfa("https://magaza.test/cart", '<main><div role="dialog"><form id="u"><label>E-posta<input name="uyeposta" type="email"></label><label>Şifre<input type="password" name="pw"></label><button type="button" id="gy">Giriş Yap</button></form><div id="modal-otp" hidden><input name="otpcode" hidden></div><button type="button" id="m">Üye Olmadan Devam Et</button><form id="f" hidden><label>Ad<input name="firstName" hidden></label><label>E-posta<input name="email" type="email" hidden></label><button type="button" id="g" hidden>Siparişe Devam Et</button></form></div></main>',

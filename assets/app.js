@@ -2563,7 +2563,7 @@
   // Mağazanın her sayfasında çalışır: çerez penceresinde "tümünü reddet / yalnızca zorunlu" seçeneğine basar (kabul etmez)
   const INJ_PREP = function () {
     if (window.__dipbuPrep) return; window.__dipbuPrep = 1;
-    var RX = /^(tüm çerezleri reddet|tümünü reddet|hepsini reddet|sadece zorunlu( çerezler(i kabul et)?)?|yalnızca (zorunlu|gerekli)( çerezler)?|zorunlu çerezler(le devam et)?|reject all( cookies)?)$/;
+    var RX = /^(tüm çerezleri reddet|tüm çerezlerin kullanımı(nı)? reddet|tümünü reddet|hepsini reddet|sadece zorunlu( çerezler(i kabul et)?)?|yalnızca (zorunlu|gerekli)( çerezler)?|zorunlu çerezler(le devam et)?|reject all( cookies)?)$/;
     var n = 0, tm = setInterval(function () {
       if (++n > 40) return clearInterval(tm);
       var roots = [document], hit = null;

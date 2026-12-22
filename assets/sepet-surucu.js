@@ -1019,6 +1019,11 @@ window.DIPBU_DRV = function (CFG) {
         if (!otpE.value && a) setVal(otpE, a.eposta);
         dur("manual", "Mağaza e-postana kod gönderecek. Mağazanın devam düğmesine bas, gelen kodu gir."); return;
       }
+      // Fitmoda misafir formu sepetin üstündeki pencerede yalnızca e-posta ister; gönder düğmesi kod yollayabilir: e-posta yazılır, düğmeye kullanıcı basar
+      if (CFG.store === "fitmoda" && S.misafir && !gb && !CFG.dry && CART_RX.test(here())) {
+        var fk = [].slice.call(document.querySelectorAll("input")).filter(gorunur), fe = fk.filter(function (x) { return kindOf(x) === "eposta"; })[0];
+        if (fe && !fk.some(function (x) { return /^(ad|soyad|adsoyad|tel|adres)$/.test(kindOf(x)); })) { if (!fe.value && a) setVal(fe, a.eposta); dur("manual", "Mağaza e-postana kod gönderebilir. Siparişe Devam Et'e bas, kod gelirse gir."); return; }
+      }
       if (!gb && (pw ? ![].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && !(pw.form && el.form === pw.form) && /^(ad|soyad|adsoyad|adres|tel|il|ilce)$/.test(kindOf(el)); }) : girisDuvari())) {
         if (CFG.dry) break;
         dur("login", "Bu mağaza üyelik istiyor. Giriş yap ya da üye ol.", "cart"); return;
