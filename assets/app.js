@@ -2080,7 +2080,7 @@
     if (!a.classList.contains("on")) { renkGecis = true; goReplace(a.getAttribute("href")); }
   }, true);
   function scrItem(id, params) {
-    findsRaw(); let x = FBYID[id] || KBYID[id] || null;
+    findsRaw(); let x = FBYID[id] || KBYID[id] || Object.values(INDIRIMSIZ).find(y => y.id === id) || null;
     // Paylaşılan katalog ürünü: mağazanın o kategorideki dosyaları istenir, gelince sayfa kendini tazeler
     if (!x && params && BRANDS[params.mz] && PMAP[params.kt]) {
       const bekle = { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' };
@@ -2263,10 +2263,11 @@
         ? '<button class="cbeden" data-cart-beden="' + esc(x.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="' + bAdX(x) + ' değiştir">' + (sz ? bAdX(x) + " " + esc(sz) : bAdX(x) + " seç") + I.chev + "</button>"
         : sz ? bAdX(x) + " " + esc(sz) : x.szYok === 1 ? "Bedeni mağazada seçersin" : x.szYok === 2 ? "Tek beden" : "";
       return '<div class="crow' + (r.ok ? "" : " off") + '">' +
-        (x ? '<a class="cimg" href="' + itemHref(x) + '" aria-label="Ürün detayını aç">' + im(x.img) + "</a>" : '<span class="cimg">' + im(r.c.img) + "</span>") +
-        '<span class="cbody"><b>' + esc(x ? x.n : r.c.n || "Bu ürün artık listede yok") + "</b>" +
+        '<span class="cimg">' + im(x ? x.img : r.c.img) + "</span>" +
+        '<span class="cbody"><b>' + (x ? '<a class="cad" href="' + itemHref(x) + '">' + esc(x.n) + "</a>" : esc(r.c.n || "Bu ürün artık listede yok")) + "</b>" +
         '<span class="cmeta">' + beden + (r.ok ? "" : "<em>" + (x ? "Stokta görünmüyor" : "Artık listede yok") + "</em>") + "</span>" +
-        (x ? '<span class="cprice">' + tlx(x.eff) + (r.ok && ref > x.eff ? " <s>" + tlx(ref) + "</s>" : "") + (x.eff < x.now ? "<i>Sepette</i>" : "") + "</span>" : "") + "</span>" +
+        (x ? '<span class="cprice">' + tlx(x.eff) + (r.ok && ref > x.eff ? " <s>" + tlx(ref) + "</s>" : "") + (x.eff < x.now ? "<i>Sepette</i>" : "") + "</span>" +
+          '<a class="cgor" ' + storeAttrs(x) + ">" + esc(BRANDS[x.s].name) + " mağazasında gör" + I.ext + "</a>" : "") + "</span>" +
         '<button class="clear-btn" data-cart-del="' + esc(r.c.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="Sepetten çıkar">' + I.x + "</button></div>";
     };
     const sirada = siraMagazalar(), coklu = sirada.length > 1, acik = keys.filter(s => groups[s].some(r => r.ok)), tek = acik.length === 1;
