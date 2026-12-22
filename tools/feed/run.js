@@ -58,7 +58,7 @@ function adOku(cfg, b) {
   let n = one(b, "title"); if (!cfg.adBeden) return n;
   for (const v of [one(b, "size"), one(b, "color")]) if (v && kucukTR(n).endsWith(" - " + kucukTR(v))) n = n.slice(0, n.length - v.length - 3).trim();
   const bd = one(b, "size"), kac = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (bd) n = n.replace(new RegExp(" " + kac(bd) + (/^STD$/i.test(bd) ? "(?= |$)" : " (?:Beden|Numara)(?= |$)")), "");
+  if (bd) n = n.replace(new RegExp(" " + kac(bd) + (/^STD$|\d (Yaş|Ay)$/i.test(bd) ? "(?: Beden| Numara)?(?= |$)" : " (?:Beden|Numara)(?= |$)")), "");
   if (cfg.adSon && n.endsWith(" " + cfg.adSon)) n = n.slice(0, -cfg.adSon.length - 1);
   return n.trim();
 }
