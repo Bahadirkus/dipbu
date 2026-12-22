@@ -2530,9 +2530,12 @@
         const v = (d.j.variants || []).find(x => /beden|numara|size|boy$|ebat/i.test(x.attribute_key || ""));
         if (it.sz || v) {
           const alt = l => { const m = String(l || "").trim().match(/^(.+?)\s*\(\s*(?:UK|EU|US|TR|EUR)?\s*([^)]+?)\s*\)$/i); return m ? [norm(m[1]), norm(m[2])] : []; };   // "37 (UK 4)" gibi iki adlı beden
+          // Çocuk bedeni iki türlü yazılıyor: "9-10 Yaş" ile "9-10Y" (M&S), "6-9 Ay" ile "6-9A"/"6-9M". Birebir ad yoksa ve tek seçenek uyuyorsa o alınır
+          const yas = l => { const m = norm(l).replace(/\s+/g, "").match(/^(\d{1,2}(?:-\d{1,2})?)(YAŞ|YAS|YIL|Y|AY|A|M)$/); return m ? m[1] + (/^Y/.test(m[2]) ? "Y" : "A") : ""; };
           let o = null;
           if (it.sz) o = v && (v.options.find(o => norm(o.label) === norm(it.sz)) || v.options.find(o => alt(o.label).includes(norm(it.sz))));
           else { const tek = (v.options || []).filter(o => o.product && o.is_selectable !== false && o.in_stock !== false); if (tek.length === 1) o = tek[0]; }   // tek ebatlı ürün: mağazadaki tek seçenek ("Tek Beden")
+          if (it.sz && !o && v && yas(it.sz)) { const y = v.options.filter(o => yas(o.label) === yas(it.sz)); if (y.length === 1) o = y[0]; }
           // Ölçü seçenek değil, bu adresteki ürünün kendi özelliğiyse (Madame Coco "EbatBoyut": "50 x 70 cm") ürün zaten doğru ölçüdür
           const sade = x => norm(x).replace(/\s+/g, "").replace(/CM$/, ""), at = d.j.product.attributes || {};
           if (!v && it.sz && Object.keys(at).some(k => /ebat|boyut|beden|size/i.test(k) && sade(at[k]) === sade(it.sz))) o = { product: { pk: pk, in_stock: ok }, is_selectable: true };
@@ -4038,29 +4041,34 @@
     const k = sohbetler().filter(s => s.y); sohbetListeYaz(k);
     if (AI.id && !k.some(s => s.id === AI.id)) { AI = aiBos(); aiKaydet(); }
   }
-  /* Yeni giriş = yeni sohbet (önceki geçmişe düşer): uygulama ya da tarayıcı yeniden açılınca ve yarım saatten uzun aradan sonra
-     dönülünce. Kısa ara (mağazaya bakıp dönmek), sayfayı yenilemek ve aynı sekmede girişten dönmek sohbeti yerinde bırakır.
-     Son görülme anı oturum deposunda; tarayıcı eski sekmeyi günler sonra geri açsa da süre geçmiş olur. */
+  /* Yeni sohbet kendiliğinden (önceki geçmişe düşer): uygulama ya da tarayıcı yeniden açılınca ve AI sayfasından yarım saatten uzun
+     ayrı kalınınca. Kısa ara (mağazaya ya da Dipbu'nun başka sayfasına bakıp dönmek), sayfayı yenilemek ve aynı sekmede girişten
+     dönmek sohbeti yerinde bırakır. AI sayfasının son görülme anı oturum deposunda; tarayıcı eski sekmeyi günler sonra geri açsa da
+     süre geçmiş olur. */
   const AI_ARA = 30 * 60e3;
   const aiGorul = () => { try { sessionStorage.setItem("ir-ai-ot", String(Date.now())); } catch (e) {} };
   const aiAraUzun = () => { let t = 0; try { t = +sessionStorage.getItem("ir-ai-ot") || 0; } catch (e) {} return Date.now() - t > AI_ARA; };
+  const aiAcik = () => routeNow().indexOf("#/ai") === 0;
   if (AI.m.length) { if (aiAraUzun()) yeniSohbet(); else aiKaydet(); }
-  aiGorul();
-  window.addEventListener("pagehide", aiGorul);
+  if (aiAcik()) aiGorul();
+  window.addEventListener("pagehide", () => { if (aiAcik()) aiGorul(); });
   const aiDonus = () => {
+    if (!aiAcik()) return;                      // başka sayfadayken süre işler; AI'a girince bakılır
     if (document.visibilityState !== "visible") { aiGorul(); return; }
     const uzun = aiAraUzun(); aiGorul();
     const q = document.getElementById("aiq");   // yarım yazı, beklenen cevap ya da açık pencere (giriş, Mankende gör) varsa dokunulmaz
     if (!uzun || !AI.m.length || AI.bekliyor || (q && q.value.trim()) || document.getElementById("sheet")) return;
-    yeniSohbet(); if (routeNow().indexOf("#/ai") === 0) render({ scroll: 0 });
+    yeniSohbet(); render({ scroll: 0 });
   };
   document.addEventListener("visibilitychange", aiDonus);
   window.addEventListener("pageshow", e => { if (e.persisted) aiDonus(); });
-  // Dipbu AI'a götüren her bağlantı (alt menü, ana sayfadaki kutu) yeni sohbet açar; geri tuşu ve sayfa içi geçişler açmaz
+  // Dipbu AI'a götüren bağlantılar (alt menü, ana sayfadaki kutu): kısa arada sohbet kaldığı yerde açılır, uzun aradan sonra yeni sohbet
+  let AI_YERINDE = false;   // açılacak AI sayfası bıraktığın kaydırma konumunda açılsın (onRoute)
   document.addEventListener("click", e => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest && e.target.closest('a[href="#/ai"],a[href="/ai"]'); if (!a || routeNow().indexOf("#/ai") === 0) return;
-    yeniSohbet(); if (UYE && Date.now() - sbSon > 15e3) sohbetZamanla(100);
+    if (aiAraUzun() && !AI.bekliyor) yeniSohbet(); else AI_YERINDE = true;
+    if (UYE && Date.now() - sbSon > 15e3) sohbetZamanla(100);
   }, true);
   // Geçmiş satırı sola kaydırılınca "Sil" açılır (dokunmatik); farede "Sil" satırın üstüne gelince görünür (CSS)
   (() => { const EN = 84; let on = null, x0 = 0, y0 = 0, b0 = 0, x = 0, kay = false, son = 0;
@@ -5615,7 +5623,11 @@
     if (urunler.length < 2) { toast("Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
     const M = MANKEN_DURUM = { durum: "yukleniyor", kb, urunler, kullan: mankenKullan(urunler),
       parcalar: kb.slotlar ? kb.slotlar.map(sl => slotListe(sl, kb, kbKaynak()).length ? pSlotAd(sl) : "") : null };   // panodaki parça adları (ürünü olmayan parça boş)
-    openSheet(mankenHtml(M));
+    const kendi = kb === AI.kb;   // AI sayfasındaki kombin (günün kombini değil)
+    openSheet(mankenHtml(M)).don = () => {   // üründen geri dönüldü
+      if (M.bitti || (kendi && AI.kb !== kb)) return false;
+      MANKEN_DURUM = M; if (M.durum !== "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) mankenCiz(M);   // görsel bu arada hazırlandı
+    };
     try {
       let j;
       if (kayitli) j = { resim: kayitli.resim, kullanilan: kayitli.kul };
@@ -5626,7 +5638,7 @@
         clearTimeout(t);
         j = await r.json().catch(() => ({}));
         if (r.status === 429 && j && j.limit) {   // jeton bitti: hata yerine jeton ekranı; satın alınca görsel kendiliğinden üretilir
-          hakLimitOldu(j); MANKEN_DURUM = null;
+          hakLimitOldu(j); MANKEN_DURUM = null; M.bitti = true;
           if (j.uyeOl && !UYE && uyelikAcik()) { uyeOlPencere(kb === AI.kb ? "ai" : null); return; }
           jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => mankenGoster(kb, urunler) }); return; }
         if (!r.ok || !j.resim) throw Object.assign(new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene."), { img: j.img });   // img: fotoğrafı alınamayan parça
@@ -6949,7 +6961,10 @@
     if (urunler.length < 2) { toast("Kendinde göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
     if (AV_M && AV_M.durum === "yukleniyor" && document.querySelector("#sheet .av-sonuc .mnk-bekle")) return;   // çift dokunuş
     const M = AV_M = { durum: "yukleniyor", kb, kisi: k, urunler, kullan: mankenKullan(urunler) };
-    openSheet(kendindeHtml(M));
+    openSheet(kendindeHtml(M)).don = () => {   // üründen geri dönüldü
+      if (M.bitti || AI.kb !== kb) return false;
+      AV_M = M; if (M.durum !== "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) kendindeCiz(M);
+    };
     try {
       const ctrl = typeof AbortController === "function" ? new AbortController() : null, zt = setTimeout(() => ctrl && ctrl.abort(), 90000);
       let r; try {
@@ -6958,7 +6973,7 @@
       } finally { clearTimeout(zt); }
       const j = await r.json().catch(() => ({}));
       if (r.status === 429 && j && j.limit) {
-        if (AV_M === M) AV_M = null;
+        if (AV_M === M) AV_M = null; M.bitti = true;
         if (j.plusGerek) { avPlusPencere(); return; }
         hakLimitOldu(j); jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => kendindeUret(kb, k) }); return;
       }
@@ -7308,12 +7323,28 @@
   let lastFocus = null;
   /* Açık pencerede geri (telefonun geri hareketi, tarayıcının geri tuşu) önce yalnızca pencereyi kapatır, sayfa yerinde kalır.
      Pencere açılınca geçmişe aynı adresle bir kayıt eklenir. Geri basılınca o kayıt biter ve pencere kapanır (gecmisGeldi);
-     pencere düğmeyle kapanırsa kayıt pencereBirak ile geri alınır; pencereden başka sayfaya gidilirse yeni sayfa onun yerine yazılır (go). */
-  const PG = { ust: !!(history.state && history.state.pencere), geri: false, y: 0, is: null };   // ust: geçmişin tepesi pencere kaydı · geri: kaydı biz geri alıyoruz · is: geri alma bitince yapılacak
+     pencere düğmeyle kapanırsa kayıt pencereBirak ile geri alınır; pencere kapatılıp başka sayfaya gidilirse yeni sayfa onun yerine yazılır (go).
+     Pencere açıkken içindeki bağlantıya dokunulursa (Mankende gör'deki ürün) kayıt durur, pencere saklanır (PG.sakli) ve geri
+     gelince olduğu gibi yeniden açılır: ürün → Mankende gör → sayfa. */
+  const PG = { ust: !!(history.state && history.state.pencere), geri: false, y: 0, is: null, sakli: [] };   // ust: geçmişin tepesi pencere kaydı · geri: kaydı biz geri alıyoruz · is: geri alma bitince yapılacak
   function pencereKaydi() {
     if (PG.geri) { PG.is = () => { if (document.getElementById("sheet")) pencereKaydi(); }; return; }   // önceki pencerenin kaydı henüz geri alınıyor
     if (PG.ust) return;                             // pencereden pencereye geçiş: aynı kayıt kullanılır
     try { history.pushState({ pencere: 1 }, ""); PG.ust = true; } catch (e) {}
+  }
+  const acikPencere = () => { const el = document.getElementById("sheet"); return el && !el.dataset.kapaniyor ? el : null; };
+  function pencereSakla(el, h) {                    // yeni sayfa yığına eklenmeden önce çağrılır
+    const y = stack.length, sh = el.querySelector(".sheet");
+    PG.sakli = PG.sakli.filter(s => s.y < y).slice(-4); PG.sakli.push({ y, h, el, st: PG.kay || 0, odak: PG.odak });
+    if (sh) { sh.style.transition = sh.style.transform = ""; }
+  }
+  function pencereDon(h) {                          // geri gelindi: bu sayfada saklı pencere varsa yerine konur
+    const s = PG.sakli.find(x => x.y === stack.length && x.h === h); PG.sakli = PG.sakli.filter(x => x.y < stack.length);
+    if (!s || !PG.ust || acikPencere() || (UYE && s.el.querySelector(".uyeol-s"))) return;
+    document.body.appendChild(s.el); document.body.classList.add("sheet-open"); s.el.classList.add("open"); lastFocus = null;
+    if (s.el.don && s.el.don() === false) { closeSheet(true); return; }   // içeriği artık geçerli değil
+    s.el.querySelector(".sheet").scrollTop = s.st;
+    if (s.odak && s.el.contains(s.odak)) try { s.odak.focus({ preventScroll: true }); } catch (e) {}
   }
   function pencereBirak() {
     setTimeout(() => {                              // hemen değil: aynı anda yeni pencere açılabilir ya da sayfa değişebilir
@@ -7347,11 +7378,12 @@
     document.body.classList.add("sheet-open");
     pencereKaydi();
     requestAnimationFrame(() => { el.classList.add("open"); const f = el.querySelector("button,a"); if (f) f.focus(); });
+    return el;                                      // el.don: pencereye geri dönülünce çağrılır (pencereDon)
   }
-  function closeSheet(instant) {
+  function closeSheet(instant, sure) {
     const el = document.getElementById("sheet"); if (!el) return;
     document.body.classList.remove("sheet-open");
-    if (instant) el.remove(); else { el.dataset.kapaniyor = "1"; el.classList.remove("open"); setTimeout(() => el.remove(), 200); }
+    if (instant) el.remove(); else { el.dataset.kapaniyor = "1"; el.classList.remove("open"); setTimeout(() => el.remove(), sure || 200); }
     pencereBirak();
     if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
     if (SOHBET_YENILE) { SOHBET_YENILE = false; setTimeout(sohbetTazele, instant ? 0 : 220); }
@@ -7577,6 +7609,8 @@
   let renkGecis = false;   // renk seçimi: aynı ürünün başka rengi, sayfa yerinde kalır
   let yerine = false;      // goReplace ile gelindi (geçmişe kayıt eklenmedi)
   function onRoute() {
+    const pen = acikPencere(), yerinde = AI_YERINDE; AI_YERINDE = false;
+    if (pen) { const sh = pen.querySelector(".sheet"); PG.kay = sh ? sh.scrollTop : 0; PG.odak = document.activeElement; }
     closeSheet(true);
     let h = routeNow();
     /* Uygulamada (# adresleri) bağlantılar go()'dan geçmeden açılır: cinsiyetsiz liste adresine yeni gelindiyse (geri değil)
@@ -7589,17 +7623,20 @@
     const ayniEkran = yol(h) === yol(current) && !baskaUrun;
     scrollPos[current] = window.scrollY;
     const onceki = current;
+    if (onceki.indexOf("#/ai") === 0 && h.indexOf("#/ai") !== 0) aiGorul();   // yarım saat AI sayfasından çıkınca başlar
     let back = false;
     if (yerine) { yerine = false; stack[stack.length - 1] = h; }   // goReplace: geçmişe kayıt eklenmedi, yığına da eklenmez
-    else if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; } else stack.push(h);
-    if (stack.length > 60) stack.splice(0, stack.length - 60);
+    else if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; }
+    else { if (pen) pencereSakla(pen, onceki); stack.push(h); }
+    if (stack.length > 60) { const n = stack.length - 60; stack.splice(0, n); PG.sakli.forEach(s => { s.y -= n; }); }
     current = h;
     if (h.startsWith("#/hosgeldin")) { welcomeStep = 1; tmpPerks = null; }
     /* Aynı listede süzgeç ya da sıralama değişti (yalnızca "daha fazla göster" değil): liste aşağıdaysa başına dönülür,
        yoksa yeni sonuçlar eski kaydırma konumunda, ekranın ortasında açılıyordu */
     const pa = Object.assign({}, parse(onceki).params), pb = Object.assign({}, parse(h).params); delete pa.n; delete pb.n;
     const suzgecDegisti = ayniEkran && !back && JSON.stringify(pa) !== JSON.stringify(pb);
-    render({ scroll: ayniEkran ? window.scrollY : back && scrollPos[h] != null ? scrollPos[h] : 0, keepChips: ayniEkran });
+    render({ scroll: ayniEkran ? window.scrollY : (back || (yerinde && h === "#/ai")) && scrollPos[h] != null ? scrollPos[h] : 0, keepChips: ayniEkran });
+    if (back) pencereDon(h);
     if (suzgecDegisti) listeBasinaDon();
   }
   function listeBasinaDon() {
@@ -7613,7 +7650,7 @@
     h = kEkle(h);
     if (PG.geri) { PG.is = () => go(h); return; }      // kapanan pencerenin kaydı geri alınırken gidilmez, bitince gidilir
     if (routeNow() === h) return;
-    const ust = PG.ust; PG.ust = false;                // açık pencereden gidiliyor: yeni sayfa pencere kaydının yerine geçer
+    const ust = PG.ust && !acikPencere(); PG.ust = false;   // kapatılan pencereden gidiliyor: yeni sayfa pencere kaydının yerine geçer; açıksa kayıt durur, geri gelince pencere açılır
     if (!PATHS) { if (ust) location.replace(h); else location.hash = h; return; }
     history[ust ? "replaceState" : "pushState"](null, "", urlOf(h)); onRoute();
   }
@@ -7651,6 +7688,53 @@
     setTimeout(() => { cancelAnimationFrame(son); if (window.scrollY > 0) window.scrollTo(0, 0); }, sure + 120);
   }
 
+  /* Pencereyi aşağı çekerek kapat: pencere parmağı izler, bırakınca hızına ve ne kadar indiğine göre kapanır ya da yerine döner.
+     İçerik aşağı kaydırılmışsa çekme içeriği kaydırır; yana kaydırma (Geçmiş satırı, ürün şeridi) pencereyi oynatmaz. */
+  (function () {
+    let S = null;
+    const kaymis = (el, kok) => { for (; el; el = el.parentElement) { if (el.scrollTop > 0) return true; if (el === kok) return false; } return false; };
+    const konum = sh => { const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(sh).transform || ""); return m ? Math.max(0, +m[1].split(",")[5] || 0) : 0; };
+    function birak() { const s = S; S = null; if (!s) return null; s.hedef.removeEventListener("touchmove", hareket, { passive: false }); s.hedef.removeEventListener("touchend", bitir); s.hedef.removeEventListener("touchcancel", vazgec); return s; }
+    function geriYerine(s) { [s.sh, s.perde].forEach(e => { e.style.transition = ""; }); s.sh.style.transform = ""; s.perde.style.opacity = ""; }
+    function vazgec() { const s = birak(); if (s && s.on) geriYerine(s); }
+    function hareket(e) {
+      if (!S) return;
+      if (e.touches.length !== 1 || !S.sh.isConnected || S.el.dataset.kapaniyor) { vazgec(); return; }
+      const p = e.touches[0], dx = p.clientX - S.x0, dy = p.clientY - S.y0;
+      if (!S.on) {
+        if (dy <= 0 || Math.abs(dx) >= dy) { if (Math.abs(dx) > 6 || dy < -6) birak(); return; }   // yana ya da yukarı: bu dokunuş pencereyi çekmez
+        if (e.cancelable === false) { birak(); return; }                                          // tarayıcı kaydırmaya başlamış
+        e.preventDefault(); if (dy < 6) return;
+        S.on = true; S.b0 = konum(S.sh); S.y0 = p.clientY;   // yerine dönerken yeniden tutulursa olduğu yerden sürer
+        S.sh.style.transition = S.perde.style.transition = "none";
+        const a = document.activeElement; if (a && a !== document.body && S.sh.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur();   // klavye de iner
+      }
+      if (e.cancelable !== false) e.preventDefault();
+      S.y = Math.max(0, S.b0 + p.clientY - S.y0);
+      const t = Date.now(); S.iz.push([t, S.y]); while (S.iz.length > 2 && t - S.iz[0][0] > 90) S.iz.shift();
+      S.sh.style.transform = "translateY(" + S.y + "px)";
+      S.perde.style.opacity = String(Math.max(0, 1 - S.y / S.h));
+    }
+    function bitir() {
+      const s = birak(); if (!s || !s.on) return;
+      const a = s.iz[0], b = s.iz[s.iz.length - 1], hiz = Date.now() - b[0] > 90 ? 0 : (b[1] - a[1]) / Math.max(1, b[0] - a[0]);   // piksel/ms; durup bırakınca hız yok
+      if (s.y < 24 || hiz < -.1 || (hiz < .4 && s.y + hiz * 300 < Math.min(s.h * .35, 220))) { geriYerine(s); return; }
+      const sure = Math.round(Math.min(280, Math.max(140, (s.h - s.y) / Math.max(hiz, 1.4))));
+      s.sh.style.transition = "transform " + sure + "ms cubic-bezier(.25,.6,.35,1)"; s.sh.style.transform = "translateY(" + (s.h + 24) + "px)";
+      s.perde.style.transition = "opacity " + sure + "ms linear"; s.perde.style.opacity = "0";
+      closeSheet(false, sure + 20);
+    }
+    document.addEventListener("touchstart", e => {
+      if (S) { vazgec(); return; }                   // ikinci parmak
+      const sh = e.touches.length === 1 && e.target.closest && e.target.closest("#sheet .sheet"), el = sh && acikPencere();
+      if (!el || e.target.closest("textarea,select,input[type=range]") || kaymis(e.target, sh)) return;
+      const p = e.touches[0];
+      S = { el, sh, perde: el.querySelector(".sheet-back"), hedef: e.target, x0: p.clientX, y0: p.clientY, y: 0, b0: 0, h: sh.offsetHeight || innerHeight, iz: [], on: false };
+      // Dokunulan öğe pencere yenilenirken kalksa da hareketi izlenebilsin diye dinleyiciler öğenin kendisinde
+      e.target.addEventListener("touchmove", hareket, { passive: false }); e.target.addEventListener("touchend", bitir); e.target.addEventListener("touchcancel", vazgec);
+    }, { passive: true });
+  })();
+
   /* Yukarıdan aşağı çekince listeyi yenile: sıra tohumu değişir, liste baştan dizilir.
      Yalnızca sayfanın en üstündeyken ve ürün listesi olan ekranlarda çalışır. */
   (function () {
@@ -7666,7 +7750,7 @@
     const yanaKayar = el => { for (; el && el !== document.body && el.nodeType === 1; el = el.parentNode) if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
     addEventListener("touchstart", e => {
       if (e.touches.length !== 1) { if (aktif) bitir(false); return; }
-      if (window.scrollY > 2 || !document.querySelector("#pres") || yanaKayar(e.target)) return;
+      if (window.scrollY > 2 || document.getElementById("sheet") || !document.querySelector("#pres") || yanaKayar(e.target)) return;
       x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; aktif = true; yon = 0;
     }, { passive: true });
     addEventListener("touchmove", e => {
