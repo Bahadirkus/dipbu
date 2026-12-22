@@ -41,3 +41,6 @@ jobs:
           ORNEK: ${{ inputs.ornek }}
           MARKA_TUM: ${{ inputs.marka_tum }}
         run: node tools/feed/alanlar.js ${{ inputs.magazalar }}
+      - name: Mağaza geneli sepet indirimleri (dosyaya yazılmaz, yalnızca log)
+        if: ${{ always() }}
+        run: cp data/products.js /tmp/p.js && AYRINTI=1 node tools/feed/sepet-teklif.js /tmp/p.js

@@ -51,11 +51,16 @@ const bedenAdi = (cfg, v) => {
 
 /* Ürün adına yazılmış beden (stores.json "adBeden"): bazı feed'lerde her beden satırının adında kendi rengi ve bedeni var
    ("… Sandalet - Lacivert - 19"). Kartta tek ad gösterildiği için ilk satırın bedeni ürünün bedeni sanılırdı: sondaki
-   " - renk - beden" çıkarılır, yalnızca satırın kendi renk ve beden alanıyla birebir aynıysa. */
+   " - renk - beden" çıkarılır, yalnızca satırın kendi renk ve beden alanıyla birebir aynıysa. FLO bedeni adın ortasına
+   yazıyor ("… Tişört L Beden Jordan Modeli", "… Bot 42 Numara …", "… Çantası STD …"): o da aynı koşulla çıkarılır.
+   "adSon": adın sonundaki kalıp sözcük (FLO "Modeli"). */
 function adOku(cfg, b) {
   let n = one(b, "title"); if (!cfg.adBeden) return n;
   for (const v of [one(b, "size"), one(b, "color")]) if (v && kucukTR(n).endsWith(" - " + kucukTR(v))) n = n.slice(0, n.length - v.length - 3).trim();
-  return n;
+  const bd = one(b, "size"), kac = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (bd) n = n.replace(new RegExp(" " + kac(bd) + (/^STD$/i.test(bd) ? "(?= |$)" : " (?:Beden|Numara)(?= |$)")), "");
+  if (cfg.adSon && n.endsWith(" " + cfg.adSon)) n = n.slice(0, -cfg.adSon.length - 1);
+  return n.trim();
 }
 
 const DUSENLER = [];   // bu okumada fiyatı düşen ürünler (tools/feed/bildir.js okur)
@@ -119,7 +124,7 @@ async function readStore(cfg) {
        birden çok renkli 6.900+ grubun hepsinde her rengin mağazada ayrı sayfası var (Sportive, Sporthink, GAP,
        M&S, Ayakkabı Dünyası, Konyalı Saat). Eskiden bütün renkler ilk rengin sayfasına gidiyordu. */
     { const c = one(b, "color"); if (!g.rb.has(c)) g.rb.set(c, b); const l = g.rl.get(c) || g.rl.set(c, []).get(c); if (!l.some(x => x.u === u)) l.push({ u, aff }); }
-    g.v.push({ old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: one(b, "color"), stock: /^in[ _]stock$/i.test(one(b, "availability")) });
+    g.v.push({ u, old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: one(b, "color"), stock: /^in[ _]stock$/i.test(one(b, "availability")) });
   });
   const rows = [], prices = {};
   /* Bir grupta birden çok renk olabilir (Sportive, Sporthink, Ayakkabı Dünyası, GAP, M&S, Konyalı Saat): her renk
@@ -185,7 +190,10 @@ async function readStore(cfg) {
     if (tasinan) console.log("     adresi değişen ürünlerin fiyat geçmişi taşındı: " + tasinan);
     if (onarilan) console.log("     adres değişiminden doğan sahte düşüş onarıldı: " + onarilan); }
   for (const { g, b, u: bu, aff: baff, vs, mdG } of birimler) {
-    const inS = vs.filter(x => x.stock && x.old > 0); if (!inS.length) continue;
+    let inS = vs.filter(x => x.stock && x.old > 0); if (!inS.length) continue;
+    /* Ev ürününde her ölçünün kendi sayfası ve kendi fiyatı var (Madame Coco Iane halı: 80x300 ile 130x190). Fiyatlar farklıysa
+       yalnızca bağlantısı verilen ölçünün fiyatı ve ölçüsü yazılır; en çok görülen fiyat başka ölçününki olabiliyordu. */
+    if (cfg.bolum === "ev" && new Set(inS.map(x => x.now)).size > 1) { inS = inS.filter(x => x.u === bu); if (!inS.length) continue; }
     /* Bedenlerin satış fiyatı farklıysa en çok görülen satış fiyatı alınır ve o fiyattaki stoktaki bütün bedenler
        yazılır. Eskiden "satış fiyatı + liste fiyatı" çifti birlikte aranıyordu: yalnızca liste fiyatı farklı olan
        beden atılıyordu (17 Aralık 2026 ölçümü: Sportive 846, M&S 257, Sporthink 320, GAP 41 beden). */
@@ -209,7 +217,9 @@ async function readStore(cfg) {
     if (EV) { p = evKat(n, ptHam, cfg.tipKategori); if (!p || !n) continue; }
     else {
       if (haric(n)) continue;
-      p = catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
+      /* "tipOnce" (FLO): mağazanın ürün tipi yolunun son adımı kesin ("Kısa Kollu Tişört", "Eşofman Altı"), addaki model
+         kodu ise yanıltıyor ("… M SERENO PT", "… CROPPED BOMBER"): önce o adıma bakılır. */
+      p = (cfg.tipOnce && catOf(pt[pt.length - 1] || "")) || catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
       /* Tesettür (stores.json "tesettur": true, Modanisa): mağaza ürünü "Tesettür Giyim" yolunda tutuyorsa ve ürün bir
          giyim parçasıysa Tesettür kategorisine girer. Şal, eşarp, ayakkabı ve çanta kendi kategorisinde kalır. */
       if (cfg.tesettur && /^tesettür giyim/.test(kucukTR(pt[0])) && /^(elbise|bluz|mont|ceket|triko|pantolon|tisort|gomlek|sweat|takim|spor)$/.test(p)) p = "tesettur";
