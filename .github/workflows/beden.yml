@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Testler (ağ isteği yok)
-        run: node tools/feed/beden-test.js
+        run: node tools/feed/beden-test.js && node tools/feed/sepette-test.js
       - name: Aday listesini ve önceki okumaları al
         run: |
           git fetch -q --depth 1 origin katalog && git show FETCH_HEAD:beden-aday.json > /tmp/aday.json
