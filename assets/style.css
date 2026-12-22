@@ -2204,3 +2204,8 @@ label.kisi-s:active{opacity:1}
 .kmb .p-price b{margin-left:0}
 /* Mağaza sayfası: mağazanın kategorileri (alt tür satırıyla aynı çipler) */
 .mkat{padding-top:10px}
+/* Profil satırları: birkaç satırlık yazı kartın üst ve alt kenarına değmez, anahtarlar sağ kenara yapışmaz */
+.p-row:not(.kisi-s):not(.kisi-av){padding-top:9px;padding-bottom:9px}
+.p-row span{min-width:0;overflow-wrap:anywhere}
+.bil-bolum .fsr{padding-right:14px}
+.bil-bolum .p-card > .fsr:last-child{border-bottom:0}
