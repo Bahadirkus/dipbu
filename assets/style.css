@@ -1919,7 +1919,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 /* --- Alt sayfa: iOS sayfa eğrisi, açıldığı yoldan kapanır; arka plan karartılır --- */
 .sheet-back{background:rgba(0,0,0,.4);transition:opacity .35s var(--sheet-ease)}
 .sheet{border-radius:28px 28px 0 0;transition:transform .5s var(--sheet-ease)}
-.sheet-grab{width:36px;height:5px;background:rgba(60,60,67,.3)}
+.sheet-grab{flex:none;width:36px;height:5px;background:rgba(60,60,67,.3)}
 .fs-head{border-bottom:.5px solid var(--sep)}
 
 /* --- Bildirim: koyu buzlu HUD --- */
