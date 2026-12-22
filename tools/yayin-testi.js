@@ -2688,6 +2688,30 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("açık kalan ekran: tükenen ürün ve tükenen beden sepette satılmaz sayılır", r0 === "3" && rozet() === "1", r0 + " → " + rozet());
     bak("açık kalan ekran: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
   });
+  /* Anlık fiyat ve stok (anlSor): ürün açılınca mağazanın sayfasındaki fiyat, beden ve tükenmişlik her yerde geçerli olur; okunamazsa hiçbir şey değişmez */
+  bolum(8, async () => {
+    const W0 = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(W0); const olcu = /^((1[6-9]|[2-5]\d)|x{0,2}[sl]|m)$/i;
+    const uyg = W0.DEALS.filter(x => /^(koton|gap|hatemoglu|hotic|jeanslab|slazenger|sportive|columbia)$/.test(x.s) && x.sz && x.sz.length > 2 && x.sz.every(b => olcu.test(b)) && x.now > 300 && x.old > x.now + 300 && !x.bp).slice(0, 5), [A, B, C, D, E] = uyg;
+    bak("anlık fiyat: denenecek ürün var", uyg.length === 5); if (uyg.length < 5) return;
+    const yeni = A.now + 137, istek = [], cvp = u => u === A.u ? { t: Date.now(), now: yeni, old: 0, stok: true, sz: A.sz.slice(1) } : u === B.u ? { t: Date.now(), now: B.now, stok: false, sz: [] } : u === C.u ? { t: Date.now(), yok: 1 } : u === E.u ? { t: Date.now(), now: E.now + 200, bp: E.now, old: 0, stok: true, sz: [] } : { bos: "veri" };
+    const t = await ac("/favoriler", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-like", JSON.stringify([A.u, B.u, C.u, D.u])); w.localStorage.setItem("ir-cart", JSON.stringify([A, B, C, D].map(x => ({ u: x.u, sz: x.sz[0], n: x.n }))));
+      w.fetch = async u => { const m = /\/anlik\?m=([a-z]+)&u=(.+)$/.exec(String(u)); if (!m) throw new Error("yok"); const a = decodeURIComponent(m[2]); istek.push(a); return { ok: true, status: 200, json: async () => cvp(a) }; }; });
+    const yol = y => { t.w.history.pushState(null, "", y); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); }, git = async x => { yol("/dipbu?p=" + t.w.DIPBU_TEST.bil.pidOf(x.u)); await bekle(300); await t.durul(); }, M = () => t.d.getElementById("app").textContent, rozet = () => (t.d.getElementById("cart-badge") || {}).textContent, rakam = s => String(s).replace(/[^\d,]/g, ""), dug = () => t.d.querySelector(".it-bar .it-sep");
+    const r0 = rozet(), bos0 = istek.length;
+    await git(D); const dF = rakam((t.d.querySelector(".it-price b") || {}).textContent), dMetin = M();
+    bak("anlık fiyat: yalnızca ürün açılınca sorulur", bos0 === 0 && istek.length === 1, bos0 + " " + istek.length);
+    bak("anlık fiyat: okunamayan üründe fiyat ve listenin saati aynı kalır", dF === rakam(D.now.toLocaleString("tr-TR")) && !/mağazanın sayfasından/.test(dMetin) && !dug().disabled, dF + " beklenen " + D.now);
+    await git(A); bak("anlık fiyat: ürün sayfasında mağazanın fiyatı ve okuma saati yazar", rakam((t.d.querySelector(".it-price b") || {}).textContent) === rakam(yeni.toLocaleString("tr-TR")) && /\d\d:\d\d, mağazanın sayfasından/.test(M()), (t.d.querySelector(".it-price") || {}).textContent + " beklenen " + yeni);
+    bak("anlık fiyat: tükenen beden düşer, kalan bedenler durur", [...t.d.querySelectorAll("[data-item-sz]")].map(b => b.dataset.itemSz).sort().join() === A.sz.slice(1).sort().join());
+    await git(B); bak("anlık fiyat: tükenen ürün sepete eklenemez", !!dug() && dug().disabled && /tükendi/.test(dug().textContent), dug() && dug().outerHTML);
+    await git(C); bak("anlık fiyat: mağazadan kalkan ürün sepete eklenemez", !!dug() && dug().disabled);
+    await git(E); bak("anlık fiyat: yalnız sepette geçerli tutar \"Sepette\" diye yazar, ödenecek tutar değişmez", /Sepette/.test((t.d.querySelector(".it-bk") || {}).textContent) && rakam((t.d.querySelector(".it-bk b") || {}).textContent) === rakam(E.now.toLocaleString("tr-TR")) && rakam((t.d.querySelector(".it-price .pl") || {}).textContent) === rakam((E.now + 200).toLocaleString("tr-TR")), (t.d.querySelector(".it-main") || {}).textContent.slice(0, 200));
+    const n1 = istek.length; await git(A); bak("anlık fiyat: aynı ürün hemen yeniden sorulmaz", istek.length === n1);
+    yol("/favoriler"); await bekle(300); await t.durul(); const pu = [...t.d.querySelectorAll(".pcard")].map(e => e.dataset.pu);
+    bak("anlık fiyat: tükenen ve kalkan ürün favoriden düşer, yeni fiyat orada da yazar", !pu.includes(B.u) && !pu.includes(C.u) && pu.includes(D.u) && rakam((t.d.querySelector('.pcard[data-pu="' + A.u + '"]') || {}).textContent).includes(rakam(yeni.toLocaleString("tr-TR"))), pu.length + " kart");
+    bak("anlık fiyat: tükenen ürün ve beden sepette satılmaz sayılır", r0 === "4" && rozet() === "1", r0 + " → " + rozet());
+    bak("anlık fiyat: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }
