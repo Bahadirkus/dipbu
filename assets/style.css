@@ -1962,7 +1962,8 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pr-ust{margin-top:14px}
 .pr-hesap.uye-ben{display:block;padding:0 0 0 16px;gap:0}
 .pr-kimlik{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 0}
-.pr-bas{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#a1a1a6,#86868b);color:#fff;font-style:normal;font-size:24px;font-weight:600}
+.pr-bas{position:relative;overflow:hidden;text-decoration:none;flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#a1a1a6,#86868b);color:#fff;font-style:normal;font-size:24px;font-weight:600}
+.pr-bas img{position:absolute;left:50%;top:-12%;height:500%;width:auto;max-width:none;transform:translateX(-50%)}   /* avatarın başı: görselin üst %2,5–22,5'i, yatayda ortada */
 .pr-kimlik .uye-ad{min-width:0;display:flex;flex-direction:column}
 .pr-kimlik .uye-ad b{font-size:19px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pr-kimlik .uye-ad small{font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
