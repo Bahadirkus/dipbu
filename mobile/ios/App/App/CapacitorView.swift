@@ -180,6 +180,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         close.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
         close.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
         close.setContentHuggingPriority(.required, for: .horizontal)
+        close.setContentCompressionResistancePriority(.required, for: .horizontal)      // uzun alan adı "Kapat"ı ekrandan itmesin
 
         baslik.text = storeTitle
         baslik.font = .systemFont(ofSize: 17, weight: .semibold)
@@ -504,6 +505,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         commitNo += 1
         acikSayfa = webView.url
         adresYaz()
+        if status.text == "Sayfa açılamadı" { say("") }      // sonraki sayfa açıldıysa eski uyarı kalmasın
         kayit("sayfa geldi: \(webView.url?.path ?? "")\((webView.url?.query ?? "").contains("transaction_id=") ? " [takip bilgisi var]" : "")")
         hazirBak(navigation, commitGen: commitNo, ilk: Date())
     }
