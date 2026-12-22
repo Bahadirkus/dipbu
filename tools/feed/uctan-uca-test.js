@@ -83,6 +83,7 @@ const T2 = [
   ["ada yazılmış renk ve beden çıkarılıyor (Slazenger), yalnız stoktaki bedenler", (() => { const a = bul(KSL, "slazenger|ayakkabi", /^UNNI Erkek Çocuk Cırtlı Lacivert Sandalet$/); return !!a && JSON.stringify(a[6]) === '["19","20"]'; })()],
   ["FLO: addaki beden ve 'Modeli' çıkarılıyor, bedenler tam; kategori ürün tipinden (PANT pantolon değil)", (() => { const e = bul(KFL, "flo|spor", /^Erkek Mavi Eşofman Altı INZARO PANT$/), s2 = bul(KFL, "flo|ayakkabi", /^Kadın Beyaz Klasik Sneaker COURT MID 2$/), c = bul(KFL, "flo|canta", /^Unisex Pembe Sırt Çantası PUMA PHASE II$/);
     if (!bul(KFL, "flo|aksesuar", /^Unisex Bej Şapka ABBEY HAT$/) || !bul(KFL, "flo|ceket", /^Erkek Çocuk Bej Ceket JJESOHO JACKET$/)) return false;   // "STD Beden" bütünüyle, "12 Yaş" tek başına
+    if (!bul(KFL, "flo|ayakkabi", /^Kadın Siyah Düz Terlik GOLDA S 6PR$/)) return false;   // "Numara" yazmayan beden, tipin ardında
     return !!e && !!s2 && !!c && JSON.stringify(e[6].slice().sort()) === '["M","S"]' && /38[.,]5/.test(s2[6][0]); })()],
   ["seçili markalar ve ürün tipi: Fitmoda'da Puma tişört var, matara (tip dışı) ve MuscleCloth (marka dışı) yok", !!bul(KF, "fitmoda|tisort", /Puma|Essentials/) && !Object.values(KF).some(o => o.r.some(a => /Matara|MuscleCloth|Tech Kısa/.test(a[0] + " " + a[7])))],
   ["aynı gruptaki ayrı saatler ayrı ürün: ad, fotoğraf, bağlantı ve fiyat aynı saatin; tükenen saat yok", (() => { const a = SA.find(x => /1283\.650/.test(x.n)), b = SA.find(x => /1283\.390/.test(x.n));
