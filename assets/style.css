@@ -680,6 +680,8 @@ body.sheet-open{overflow:hidden}
 .cfree u{display:block;height:100%;border-radius:2px;background:var(--red)}
 .cfree-b{display:inline-flex;align-items:center;gap:2px;font-weight:600;color:var(--red)}
 .cfree-b svg{width:14px;height:14px;stroke:currentColor}
+.cteklif{margin:0;padding:8px 0 2px;font-size:14px;line-height:1.4;color:var(--muted)}
+.cteklif b{font-weight:600;color:var(--ok)}
 .cfoot{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 12px}
 .cfoot details{flex:1 1 auto}
 .cfoot details[open]{flex-basis:100%}
@@ -1919,7 +1921,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 /* --- Alt sayfa: iOS sayfa eğrisi, açıldığı yoldan kapanır; arka plan karartılır --- */
 .sheet-back{background:rgba(0,0,0,.4);transition:opacity .35s var(--sheet-ease)}
 .sheet{border-radius:28px 28px 0 0;transition:transform .5s var(--sheet-ease)}
-.sheet-grab{width:36px;height:5px;background:rgba(60,60,67,.3)}
+.sheet-grab{flex:none;width:36px;height:5px;background:rgba(60,60,67,.3)}
 .fs-head{border-bottom:.5px solid var(--sep)}
 
 /* --- Bildirim: koyu buzlu HUD --- */
@@ -2202,3 +2204,10 @@ label.kisi-s:active{opacity:1}
 @media (prefers-reduced-motion:reduce){.kmb-no::after{transition:none}}
 .kmb .p-price{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px}
 .kmb .p-price b{margin-left:0}
+/* Mağaza sayfası: mağazanın kategorileri (alt tür satırıyla aynı çipler) */
+.mkat{padding-top:10px}
+/* Profil satırları: birkaç satırlık yazı kartın üst ve alt kenarına değmez, anahtarlar sağ kenara yapışmaz */
+.p-row:not(.kisi-s):not(.kisi-av){padding-top:9px;padding-bottom:9px}
+.p-row span{min-width:0;overflow-wrap:anywhere}
+.bil-bolum .fsr{padding-right:14px}
+.bil-bolum .p-card > .fsr:last-child{border-bottom:0}

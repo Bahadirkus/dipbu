@@ -8,6 +8,7 @@ const ROOT = path.join(__dirname, ".."), KAT = process.env.KAT || path.join(ROOT
 const katVar = fs.existsSync(path.join(KAT, "index.js"));
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 const ENGEL = new Set();   // testte "inmiyor" sayılacak katalog dosyaları (eski yolun hâlâ çalıştığını denemek için)
+const DEGIS = new Map();   // testte bir kez değiştirilip verilecek katalog dosyaları (ad → metin => metin): eski kopya taklidi
 const GECIK = new Map();   // testte geç inecek katalog dosyaları (ad → ms): yavaş bağlantı taklidi
 async function ac(yol, once) {   // once(window): betikler çalışmadan önce pencereyi hazırlar (ör. uygulama ortamı taklidi)
   const istenen = [], hatalar = [];
@@ -20,7 +21,8 @@ async function ac(yol, once) {   // once(window): betikler çalışmadan önce p
     if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); if (ENGEL.has(u.slice(14))) return new Response("", { status: 404 }); p = path.join(KAT, u.slice(14)); }
     else p = path.join(ROOT, u.replace(/^\//, ""));
     if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return new Response("", { status: 404 });
-    return new Response(fs.readFileSync(p), { headers: { "Content-Type": /\.css$/.test(u) ? "text/css" : "application/javascript" } });
+    const dg = u.startsWith("/data/katalog/") && DEGIS.get(u.slice(14)); if (dg) DEGIS.delete(u.slice(14));
+    return new Response(dg ? dg(fs.readFileSync(p, "utf8")) : fs.readFileSync(p), { headers: { "Content-Type": /\.css$/.test(u) ? "text/css" : "application/javascript" } });
   });
   const vc = new VirtualConsole();
   vc.on("jsdomError", e => { const m = String(e && e.message || e); if (!/Not implemented/.test(m)) hatalar.push(m.slice(0, 200)); });
@@ -164,6 +166,15 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       await p.kapan(null);
       bak("sırayla öde: son mağazadan sonra 'Sıradaki' yok", !p.t.d.querySelector("[data-sira-sonraki]") && !!p.t.d.querySelector("[data-sira-bitir]"));
       bak("sırayla öde: JS hatası yok", p.t.hatalar.length === 0, p.t.hatalar.join(" | ")); p.t.w.close();
+      bak("sepet: genel sürücü mağazanın sepet sayfasında başlar, arada ürün sayfası yüklenmez", p.acilan[0].yerinde === 1 && /\/cart$/.test(p.acilan[0].url), JSON.stringify([p.acilan[0].yerinde, p.acilan[0].url]));
+      // Sitede (uygulama dışında): "Ödemeye geç" uygulamayı indirme penceresini açar; mağaza adresi yokken bağlantı konmaz, ürünleri mağazada açma yolu kalır
+      { const s = await ac("/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-cart", JSON.stringify(uc.slice(1).map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n })))); });
+        const d = [...s.d.querySelectorAll("[data-cart-go]")], sh = () => s.d.querySelector("#sheet.open") || s.d.getElementById("sheet");
+        bak("site sepeti: mağaza düğmesi 'Ödemeye geç' yazar", d.length === 2 && d.every(b => b.textContent === "Ödemeye geç"), d.map(b => b.textContent).join());
+        s.w.DIPBU_UYGULAMA = { ios: "", android: "" }; d[0].click(); await bekle(400);
+        bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
+        sh().querySelector("[data-cart-ac]").click(); await bekle(400);
+        bak("site sepeti: ürünler mağazanın sitesinde açılabilir", !!sh().querySelector('a.step-link[href^="https:"]') && s.hatalar.length === 0, s.hatalar.join(" | ")); s.w.close(); }
       const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
       await q.bas("[data-sira-sepet]");
@@ -229,6 +240,18 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       await v.bas("[data-cart-beden]"); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
       bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector("[data-cart-beden]") || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      // Mağazanın sepette kendisi yaptığı indirim yazılır, toplamdan düşülmez; süresi geçince görünmez
+      { const kn = (w0.DEALS || []).find(x => x.s === "koton" && (x.sz || []).length), v2 = await kur(true, [kn]), W = v2.t.w, topl2 = () => (v2.t.d.querySelector(".cgroup h3 .n") || {}).textContent, once = topl2();
+        const ciz = async son => { W.SEPET_TEKLIF = { koton: { t: [[2500, 500], [3500, 1000]], son: new Date(Date.now() + son).toISOString() } }; W.location.hash = "#/favoriler"; await bekle(300); W.location.hash = "#/sepet"; await bekle(400); return (v2.t.d.querySelector(".cteklif") || {}).textContent || ""; };
+        const g1 = await ciz(864e5), t1 = topl2(), g2 = await ciz(-1000);
+        bak("sepet sayfası: mağazanın sepet indirimi yazılır, tutardan düşülmez, süresi geçince görünmez", g1 === "Koton seçili ürünlerde sepette indirim yapıyor: 2.500 TL üzeri 500 TL, 3.500 TL üzeri 1.000 TL." && t1 === once && g2 === "", JSON.stringify([g1, g2, once, t1]));
+        // Mağazanın sepet tutarı farklıysa söylenir, aynıysa söylenmez
+        await v2.bas("[data-cart-auto]");
+        const tutar = async top => { const ss = {}; let sepet = []; const yanit = j => ({ status: 200, text: async () => JSON.stringify(j) }), AF = Object.getPrototypeOf(async function () {}).constructor;
+          const f = async (u, o) => { if (/format=json/.test(u)) return yanit({ product: { pk: 1 }, variants: [{ attribute_key: "beden", options: [{ label: kn.sz[0], is_selectable: true, product: { pk: 2, in_stock: true } }] }] }); if (o && o.method === "POST") sepet = [{ product: { pk: 2 } }]; return yanit({ basket: { basketitem_set: sepet, total_quantity: 1, total_amount: top } }); };
+          return JSON.parse(await new AF("fetch", "document", "sessionStorage", v2.acilan[0].cart)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null })).fark || ""; };
+        const f1 = await tutar(String(kn.now + 700)), f2 = await tutar(String(kn.now));
+        bak("sepet: mağazanın tutarı Dipbu'dakinden farklıysa yazılır, aynıysa yazılmaz", /^Mağaza tutarı .* TL, Dipbu'da .* TL$/.test(f1) && f2 === "", JSON.stringify([f1, f2])); W.close(); }
       // Düşüşü ölçülmeyen ürün sepette satılmaya devam eder, mağazanın yazdığı eski fiyatla (indirimi hiç olmayan: aşağıda DENEMED)
       const gx = (w0.DEALS || []).find(x => x.r30 > 0 && x.tk >= 7 && x.now >= x.r30 && !(x.bp > 0) && !(x.onc > x.now) && (x.sz || []).length && x.old > x.now);
       if (gx) { const g = await kur(true, [gx]), sat = g.t.d.querySelector(".crow");
@@ -943,6 +966,35 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         const nk = await ac("/indirim/nike");
         bak("marka sayfası (Nike): bütün mağazalardaki Nike ürünleri", nk.kart() > 0 && nk.adet() > 0 && [...nk.d.querySelectorAll(".pcard")].slice(0, 10).every(c => /nike/i.test(c.textContent)) && !nk.hatalar.length, nk.adet() + " ürün");
         nk.w.close();
+      } });
+      // Mağaza sayfasında kategori çipleri: sayı listeyle aynı, liste yalnızca o kategoriden, sıralama ve cinsiyet korunur
+      bolum(8, async () => { {
+        const t = await ac("/marka/gap?s=ucuz&k=kadin"), cip = () => [...t.d.querySelectorAll(".mkat a.ac")], toplam = t.adet();
+        const say = cip().filter(x => x.querySelector(".n")).map(x => n(x.querySelector(".n")));
+        bak("mağaza kategorileri: çipler var, sayıların toplamı mağazanın sayısı, Tümü seçili", say.length >= 5 && say.reduce((a, b) => a + b, 0) === toplam && /Tümü/.test((t.d.querySelector(".mkat .on") || {}).textContent || ""), say.join("+") + " / " + toplam);
+        const c = cip()[1], yazan = n(c.querySelector(".n")), kat = (c.getAttribute("href").match(/[?&]u=([a-z]+)/) || [])[1];
+        tik(t, c); await t.durul();
+        bak("mağaza kategorileri: dokununca liste o kategoriye iner, sıralama ve cinsiyet kalır", !!kat && t.adet() === yazan && t.w.location.pathname === "/marka/gap" && ["u=" + kat, "s=ucuz", "k=kadin"].every(x => t.w.location.search.includes(x)) && t.kart() === Math.min(60, yazan), t.w.location.search + " " + t.adet() + " / " + yazan);
+        tik(t, cip()[0]); await t.durul();
+        bak("mağaza kategorileri: Tümü seçimi kaldırır", t.adet() === toplam && !/[?&]u=/.test(t.w.location.search) && !t.hatalar.length, t.adet() + " / " + toplam + t.hatalar.join(" · "));
+        t.w.close();
+      } });
+      /* Katalog, uygulama açıkken yenilendi (elde eski dizin, yeni ürün dosyaları) ya da dizin hiç inmiyor: mağaza listesi eksiksiz
+         ve gerçekten en ucuzdan başlar, bütün mağazaların dosyaları inmez */
+      bolum(12, async () => { {
+        const fiyat = t => [...t.d.querySelectorAll(".pcard")].map(a => { const el = a.querySelector(".pbk b") || a.querySelector(".p-price b"), m = el && el.textContent.match(/^([\d.]+)(?:,(\d+))? TL$/); return m ? +(m[1].replace(/\./g, "") + "." + (m[2] || "0")) : NaN; });
+        const iyi = await ac("/marka/gap?s=ucuz"), f0 = fiyat(iyi), a0 = iyi.adet(); iyi.w.close();
+        const Z = {}; new Function("window", fs.readFileSync(path.join(KAT, "suzgec.js"), "utf8"))(Z);
+        const enUcuz = Math.min(...Z.KATSUZ.m.gap.r.map(a => a[0]));
+        bak("mağazada En düşük fiyat: en ucuz üründen başlar, fiyatlar artan", f0.length === 60 && f0[0] <= enUcuz && f0.every((x, i) => !i || x >= f0[i - 1]), f0.slice(0, 4).join(", ") + " / en ucuz " + enUcuz);
+        DEGIS.set("suzgec.js", m => { const w = {}; new Function("window", m)(w); w.KATSUZ.m.gap.r.forEach((a, i) => { if (i % 50 === 0) a[0] = Math.max(1, a[0] / 2); }); return "window.KATSUZ = " + JSON.stringify(w.KATSUZ); });
+        const eski = await ac("/marka/gap?s=ucuz"), f1 = fiyat(eski);
+        bak("mağaza listesi, eski dizin: kendiliğinden tazelenir, sayı ve sıra doğru", eski.adet() === a0 && f1.join() === f0.join() && eski.istenen.length < 80 && !eski.hatalar.length, eski.adet() + " / " + a0 + " · " + f1.slice(0, 4).join(", ") + " · " + eski.istenen.length + " dosya");
+        eski.w.close(); DEGIS.clear();
+        ENGEL.add("suzgec.js"); const yok = await ac("/marka/gap?s=ucuz"), f2 = fiyat(yok); ENGEL.delete("suzgec.js");
+        bak("mağaza listesi, dizin inmiyor: yalnızca mağazanın dosyalarıyla sayı ve sıra doğru", yok.adet() === a0 && f2.join() === f0.join() && yok.istenen.every(x => /^(gap-|ek-|index|suzgec)/.test(x)) && yok.hatalar.every(h => /suzgec\.js/.test(h)),   // inmeyen dizinin kendi hatası beklenir
+          yok.adet() + " / " + a0 + " · " + f2.slice(0, 4).join(", ") + " · " + yok.istenen.length + " dosya");
+        yok.w.close();
       } });
       // Liste her açılışta farklı sırayla gelir (oturum içinde sabit); sayı değişmez
       bolum(7, async () => { {
@@ -1678,7 +1730,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const p = await ac("/ai", once()), P = arac(p);
     bak("AI geçmiş: hiç sohbet yokken düğme yok", !p.d.querySelector("[data-sohbetler]"));
     await P.yaz("merhaba"); await P.tik('#tabbar a[data-tab="kesfet"], #tabbar a', 400); await P.tik('#tabbar [data-tab="ai"]', 400);
-    bak("AI geçmiş: alt menüden AI'a dönünce soru sorulmadan boş sohbet, önceki listede", !P.ai().m.length && !p.d.getElementById("sheet") && P.bas() === "merhaba" && !!p.d.querySelector("[data-sohbetler]"), P.bas());
+    bak("AI geçmiş: başka sayfaya bakıp alt menüden kısa arada dönünce sohbet yerinde", P.ai().m.length === 2 && P.bas() === "merhaba" && !!p.d.querySelector(".aim"), P.ai().m.length + " " + P.bas());
+    // Süre AI sayfasından çıkınca başlar; başka sayfadayken uygulamadan çıkıp dönmek süreyi baştan başlatmaz
+    await P.tik('#tabbar a', 300); p.w.sessionStorage.setItem("ir-ai-ot", String(Date.now() - 40 * 6e4)); p.w.dispatchEvent(new p.w.Event("pagehide")); p.d.dispatchEvent(new p.w.Event("visibilitychange")); const beklerken = P.ai().m.length; await P.tik('#tabbar [data-tab="ai"]', 400);
+    bak("AI geçmiş: AI'dan yarım saatten uzun ayrı kalıp alt menüden dönünce boş sohbet, önceki listede", beklerken === 2 && !P.ai().m.length && !p.d.getElementById("sheet") && P.bas() === "merhaba" && !!p.d.querySelector("[data-sohbetler]"), P.bas());
     await P.yaz("selam"); const acikId = P.ai().id; await P.tik('#tabbar a', 300); p.w.history.back(); await bekle(500);
     bak("AI geçmiş: geri tuşuyla dönünce sohbet yerinde", P.ai().id === acikId && P.ai().m.length === 2, P.ai().m.length + "");
     // Uygulamaya dönüş: kısa arada sohbet yerinde; yarım saatten uzun arada boş sohbet, önceki geçmişte (yarım yazı varsa dokunulmaz)
@@ -2309,6 +2364,12 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       li.map(l => ((l.querySelector("b") || {}).textContent || "") + "/" + ((l.querySelector("small.mnk-m") || {}).textContent || "")).join(", ") + (turH.length ? " · uymayan: " + turH.join(" | ") : ""));
     const ilk = li[0] && li[0].querySelector("a"); if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(500); }
     bak("v164 (4): şeritteki ürüne dokununca pencere kapanıp Dipbu ürün sayfası açılıyor", /\/dipbu$/.test(t.w.location.pathname) && /p=/.test(t.w.location.search) && !t.d.querySelector("#sheet .mnk-sr"), t.w.location.pathname + t.w.location.search);
+    // Üründen geri gelince Mankende gör yeniden açık (görsel yeniden istenmez), bir geri daha AI sayfası; Kapat'tan sonra geri pencereyi açmaz
+    { const mnk = () => !!t.d.querySelector("#sheet.open .mnk-f img"), yer = () => t.w.location.pathname, geri = async () => { t.w.history.back(); await bekle(700); };
+      await tk("[data-back]", 900); const g1 = [mnk(), yer()], kaydet = !!t.d.querySelector("#sheet [data-mnkkaydet]"); await tk("#sheet .mnk-sr li:nth-child(2) a", 600); const u2 = [mnk(), yer()]; await geri(); const g2 = [mnk(), yer()]; await geri(); const g3 = [mnk(), yer()];
+      bak("geri: Mankende gör'den açılan üründen (geri oku ve telefonun gerisi) Mankende gör'e, sonra AI sayfasına", g1.join() === "true,/ai" && kaydet && u2.join() === "false,/dipbu" && g2.join() === "true,/ai" && g3.join() === "false,/ai" && !!t.d.querySelector(".pano"), [g1, u2, g2, g3].join(" → "));
+      await tk(".pano [data-ksmanken]", 900); await tk("#sheet .mnk-sr a", 600); await geri(); await tk("#sheet .btn[data-close-sheet]", 900); const k1 = [!!t.d.getElementById("sheet"), yer()]; await tk('#tabbar [data-tab="kategoriler"]', 700); await geri();
+      bak("geri: geri açılan Mankende gör kapatılınca kapalı kalır", k1.join() === "false,/ai" && !t.d.getElementById("sheet") && yer() === "/ai", k1.join() + " → " + yer()); }
     bak("v164: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
   } });
@@ -2430,6 +2491,24 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     for (let i = 0; i < 30 && !yazi(e); i++) await bekle(300);
     bak("Kendinde gör: girişten sonra Mankende gör başlamaz (jeton harcanmaz), Kendinde gör bilgisi gelir", !!JSON.parse(e.w.localStorage.getItem("ir-uye") || "null") && istek.length === 0 && /Dipbu Plus'a özel/.test(yazi(e)) && !e.d.querySelector("#sheet [data-av-giris]"), istek.length + " istek · " + yazi(e));
     bak("Kendinde gör: JS hatası yok", t.hatalar.concat(e.hatalar).length === 0, t.hatalar.concat(e.hatalar).join(" · ")); e.w.close();
+  } });
+  /* Açık pencere aşağı çekilince kapanır; az çekince, yana ya da yukarı kaydırınca ve içeriği aşağı kaydırılmışken kapanmaz.
+     Pencere çekilirken arkadaki liste yenilenmez. */
+  bolum(10, async () => { {
+    const t = await ac("/", w => { w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); });
+    const dk = (el, tur, n) => { const e = new t.w.Event(tur, { bubbles: true, cancelable: true }); e.touches = n ? [{ clientX: n[0], clientY: n[1] }] : []; el.dispatchEvent(e); return e.defaultPrevented; };
+    const acP = async () => { if (!t.d.getElementById("sheet")) { t.d.querySelector("#app [data-fopen]").dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(300); }
+      const s = t.d.querySelector("#sheet .sheet"); Object.defineProperty(s, "offsetHeight", { configurable: true, get: () => 700 }); return s; };
+    const cek = async (el, yol, ms) => { dk(el, "touchstart", yol[0]); let tuttu = false; for (const n of yol.slice(1)) { tuttu = dk(el, "touchmove", n) || tuttu; await bekle(ms); } dk(el, "touchend"); await bekle(700); return (t.d.getElementById("sheet") ? "açık" : "kapalı") + (tuttu ? "+" : ""); };
+    const n0 = t.w.history.length, asagi = (y, k) => Array.from({ length: k + 1 }, (_, i) => [100, 100 + y * i / k]);
+    let s = await acP(); const az = await cek(s.querySelector("h2"), asagi(70, 4), 120), yerinde = s.style.transform === "" && t.d.querySelector("#sheet .sheet-back").style.opacity === "";
+    const yana = await cek(s.querySelector("h2"), [[100, 100], [140, 110], [260, 300]], 20), yukari = await cek(s.querySelector("h2"), [[100, 300], [100, 280], [100, 500]], 20);
+    const ic = s.querySelector(".fs-body") || s; ic.scrollTop = 80; const kaymis = await cek(ic.querySelector("button") || ic, asagi(300, 6), 20); ic.scrollTop = 0;
+    bak("aşağı çekme: az çekince yerine döner; yana, yukarı ve kaydırılmış içerikte pencere oynamaz", az === "açık+" && yerinde && yana === "açık" && yukari === "açık" && kaymis === "açık", [az, yerinde, yana, yukari, kaymis].join(" "));
+    const hizli = await cek(s.querySelector("h2"), asagi(160, 5), 16); s = await acP(); const uzun = await cek(s.querySelector("h2"), asagi(420, 6), 120);
+    bak("aşağı çekme: hızlı çekince ve uzun çekince kapanır, geçmişte kayıt kalmaz", hizli === "kapalı+" && uzun === "kapalı+" && !t.d.body.classList.contains("sheet-open") && t.w.history.length <= n0 + 1 && !(t.w.history.state && t.w.history.state.pencere), hizli + " " + uzun + " " + n0 + "→" + t.w.history.length);
+    bak("aşağı çekme: arkadaki liste yenilenmez, JS hatası yok", !/yenilendi/.test((t.d.getElementById("toast") || {}).textContent || "") && t.hatalar.length === 0, t.hatalar.join(" · "));
+    t.w.close();
   } });
   // Ürün sayfasında kullanıcı dokunmadan hiçbir beden seçili görünmez; ekranda seçili olan beden ile sepete giren aynıdır
   bolum(12, async () => { {
