@@ -14,6 +14,7 @@ const dest = l => { l = String(l).replace(/&amp;/g, "&"); const i = l.indexOf("&
 const num = v => { const m = String(v).replace(/\s/g, "").match(/(\d+(?:[.,]\d+)?)/); return m ? parseFloat(m[1].replace(",", ".")) : 0; };
 
 async function bak(store, limit) {
+  const baglanti = new Map(), gorsel = new Map(), site = new Map();   // kampanya numarası, görsel ve mağaza sunucusu (yeni mağaza eklerken gerekir)
   const alanlar = new Map();           // alan adı -> kaç üründe dolu
   let n = 0, saleVar = 0, saleFarkli = 0;
   const kova = { "0": 0, "1-9": 0, "10-19": 0, "20-29": 0, "30-39": 0, "40-49": 0, "50+": 0 };
@@ -35,6 +36,8 @@ async function bak(store, limit) {
       const s = buf.lastIndexOf("<item>", e);
       if (s >= 0) {
         const b = buf.slice(s + 6, e); n++;
+        { const ek = (m, k) => m.set(k, (m.get(k) || 0) + 1), sunucu = u => (String(u).match(/^https?:\/\/([^/?#]+)/) || [])[1] || "-";
+          ek(baglanti, (tag(b, "link").match(/[?&;]offer_id=(\d+)/) || [])[1] || "-"); ek(gorsel, sunucu(tag(b, "image_link"))); ek(site, sunucu(dest(tag(b, "link")))); }
         if (process.env.ARA && b.includes(process.env.ARA)) console.log("ARA " + ["id", "item_group_id", "title", "size", "color", "availability", "price", "sale_price"].map(t => t + "=" + tag(b, t)).join(" · ") + " · url=" + dest(tag(b, "link")).replace(/^https:\/\/[^/]+/, ""));
         if (process.env.BEDEN) {   // beden/stok tanısı: hangi bedenler stokta, fiyatı farklı beden var mı, link renk başına mı
           const av = tag(b, "availability"); bd.av[av] = (bd.av[av] || 0) + 1;
@@ -69,6 +72,8 @@ async function bak(store, limit) {
   }
   try { await rd.cancel(); } catch (e) {}
   console.log("\n=== " + store + " — incelenen " + n + " satır ===");
+  { const yaz = m => [...m.entries()].map(([k, v]) => k + "(" + v + ")").join(" ");
+    console.log("üretim: " + (r.headers.get("last-modified") || "-") + " · kampanya no: " + yaz(baglanti) + " · görsel: " + yaz(gorsel) + " · mağaza: " + yaz(site)); }
   console.log("alanlar: " + [...alanlar.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => k + "(" + v + ")").join(" "));
   console.log("sale_price dolu: " + saleVar + " · price'tan farklı: " + saleFarkli);
   console.log("indirim dağılımı: " + Object.entries(kova).map(([k, v]) => k + "% -> " + v).join(" · "));
