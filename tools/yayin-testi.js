@@ -150,6 +150,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       await v.bas("[data-cart-beden]"); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
       bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector("[data-cart-beden]") || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      // Fiyatı düşmediği için listeden çıkan ürün sepette satılmaya devam eder; doğrulanmamış indirimi yazılmaz
+      const gx = (w0.DEALS || []).find(x => x.r30 > 0 && x.tk >= 7 && x.now >= x.r30 && !(x.bp > 0) && !(x.onc > x.now) && (x.sz || []).length && x.old > x.now);
+      if (gx) { const g = await kur(true, [gx]), sat = g.t.d.querySelector(".crow");
+        bak("sepet sayfası: listeden çıkan ama satılan ürün sepette kalır, indirimi yazılmaz", !!sat && !sat.classList.contains("off") && !sat.querySelector("s") && !!g.t.d.querySelector(".cbar [data-cart-auto]") && !g.t.d.querySelector(".cbar em"), gx.u); g.t.w.close(); }
     }
   } });
   // 0) Yüzdenin yönelme eki: uygulamanın yardımcısı (yuzdeYe) 1–100 arası her sayıda, sayının okunuşundan bağımsız

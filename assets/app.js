@@ -490,7 +490,7 @@
   }
   /* ===== Dipbu'da buldum: mağazaların indirim sayfalarından seçilmiş, en yüksek indirimli ürünler ===== */
   // Yalnızca yakın zamanda mağazada görülen ürünler gösterilir; eski tarihli fiyat yanıltmasın diye kendiliğinden gizlenir.
-  let FINDS = null, FINDS_DAY = "", FBYID = {};
+  let FINDS = null, FINDS_DAY = "", FBYID = {}, INDIRIMSIZ = {};
   // Ürün detay adresi için kısa kimlik: ürünün mağazadaki adresinden türetilir (aynı ürün her okumada aynı kimliği alır)
   function pidOf(u) {
     let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -533,6 +533,7 @@
     const anlar = Object.values(seenAt).map(veriAn).filter(t => t > 0), son = anlar.length ? Math.min(now, Math.max(...anlar)) : now;
     const sonGun = window.PRODUCTS_SEEN_AT ? parseDay(String(window.PRODUCTS_SEEN_AT).slice(0, 10)) : t0;
     const fresh = x => seenAt[x.s] ? son - veriAn(seenAt[x.s]) <= STALE_MS : dDiff(parseDay(x.seen), sonGun) <= EVERY + 1;
+    INDIRIMSIZ = {};
     FINDS = (window.DEALS || []).filter(x => BRANDS[x.s] && PMAP[x.p] && x.u && fresh(x))
       .map(x => {
         // eff: ödenecek tutar. Mağaza ürün sayfasında sepet fiyatını kendisi hesaplayıp veriyorsa o, yoksa etiket fiyatı
@@ -557,7 +558,8 @@
       })
       // Ölçümümüzde son 30 günde bu fiyattan ucuz görülmüşse ve düşüş de görmediysek ortada indirim yoktur: listeden çıkar
       // Mağaza eski fiyat yazmasa bile kendi ölçümümüzde düşüş gördüysek ürün listede kalır; görmediysek eski fiyat şart
-      .filter(o => o.ger || (o.old > o.eff && !(o.r30 > 0 && o.tk >= 7 && o.eff >= o.r30)))
+      // (sepette duruyorsa satılmaya devam eder: INDIRIMSIZ'da, üstü çizili fiyatı ve yüzdesi olmadan tutulur)
+      .filter(o => o.ger || (o.old > o.eff && !(o.r30 > 0 && o.tk >= 7 && o.eff >= o.r30)) || (o.ref = o.eff, o.pct = 0, INDIRIMSIZ[o.u] = o, false))
       .sort((a, b) => (b.pz || 0) - (a.pz || 0) || b.pct - a.pct || a.eff - b.eff);
     FBYID = {}; FINDS.forEach(x => { FBYID[x.id] = x; });
     return FINDS;
@@ -2159,7 +2161,7 @@
     const by = {}; findsRaw().forEach(x => { by[x.u] = x; });
     Object.keys(KBYID).forEach(id => { const x = KBYID[id]; if (!by[x.u]) by[x.u] = x; });
     return cart.map(c => {
-      let x = by[c.u] || katCanli(c.u), yok = false;
+      let x = by[c.u] || INDIRIMSIZ[c.u] || katCanli(c.u), yok = false;
       if (!x) { x = katSnapRow(c.u); yok = !!x && !katBekliyor(c.u); }   // katalog yüklendi ve ürün yoksa: stokta değil
       const csz = yerTutucu(c.sz) ? "" : c.sz;
       return { c, x, ok: !!x && !yok && (csz ? (x.sz || []).includes(csz) : !(x.sz && x.sz.length)) };

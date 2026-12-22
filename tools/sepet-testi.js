@@ -233,6 +233,11 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const p = odeme('<form onsubmit="return false"><label>E-posta<input name="email" type="email"></label><label>Telefon<input name="phone"></label><button type="submit" id="s">Siparişi tamamla</button></form>'), b = say(p, "#s"); p.basla(); await bekle(7000);
     bak("misafir formunda 'Siparişi tamamla': basılmadı, kullanıcıya bırakıldı", b.n === 0 && p.msj.includes("manual") && !p.msj.includes("pay") && /düğmesine sen bas/.test(p.w.document.body.textContent), b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
+  // 27b) Columbia'nın son düğmesi "Siparişi Oluştur" yazıyor: form düğmesi olarak görünse de basılmaz
+  is.push((async () => {
+    const p = odeme('<form onsubmit="return false"><label>E-posta<input name="email" type="email"></label><button type="submit" id="s">Siparişi Oluştur</button></form>'), b = say(p, "#s"); p.basla(); await bekle(7000);
+    bak("'Siparişi Oluştur': basılmadı", b.n === 0 && p.msj.includes("manual"), b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
   // 28) Kargo adımında ödeme bölümü de yazıyorsa (Koton) ödeme ekranı sayılmaz, önce adım kaydedilir
   is.push((async () => {
     const p = odeme("<p>" + ADR.adres + '</p><main>Kart numarası Son kullanma tarihi CVV</main><button id="k">Kaydet ve devam et</button><button id="s">Siparişi tamamla</button><section></section>'), d = p.w.document, b = say(p, "#s");

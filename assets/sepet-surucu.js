@@ -120,7 +120,7 @@ window.DIPBU_DRV = function (CFG) {
     var h = [].slice.call(document.querySelectorAll("h1,h2,h3,legend,[class*=step][class*=active],[class*=Step][class*=active]")).filter(vis).map(function (e) { return (e.textContent || "").trim().slice(0, 30); }).join("|");
     return here() + "#" + f.slice(0, 400) + "#" + h.slice(0, 200);
   }
-  var SIPARIS = /^(siparisi (tamamla|onayla|ver|bitir)|siparis ver|(simdi|hemen|guvenli) ode( yap)?|ode|odeme yap|guvenli odeme yap|odemeyi (tamamla|yap|onayla)|satin almayi tamamla|alisverisi (tamamla|bitir))( |$)/;
+  var SIPARIS = /^(siparis(i|imi)? (tamamla|onayla|ver|bitir|olustur)|(simdi|hemen|guvenli) ode( yap)?|ode|odeme yap|guvenli odeme yap|odemeyi (tamamla|yap|onayla)|satin almayi tamamla|alisverisi (tamamla|bitir))( |$)/;
   function basBir(el, ad) {
     if (!el || durdu()) return false;
     // Son sigorta: sepet sayfası dışında sipariş/ödeme yazan düğmeye hiçbir adımda basılmaz (Koton misafir formunun gönder düğmesi de "Siparişi tamamla" yazıyor)
