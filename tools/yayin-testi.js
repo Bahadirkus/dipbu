@@ -1201,8 +1201,38 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   await tik('[data-ksdeg="2"]', 1200); for (let i = 0; i < 40 && !t.d.querySelector("#sheet .ksa"); i++) await bekle(200);
   const sec = t.d.querySelectorAll("#sheet .ksa");
   bak("AI: Değiştir sayfası seçeneklerle açılıyor", sec.length >= 6, sec.length + " seçenek");
+  const secAd = sec[3] ? sec[3].querySelector("small").textContent : "";
   await (async () => { if (sec[3]) { sec[3].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul(); } })();
-  bak("AI: seçilen ürün panoya geldi", /seçenekten 4\./.test(t.d.querySelectorAll(".pano .ks")[2].querySelector(".ks-sira").textContent));
+  const parcaMetni = i => t.d.querySelectorAll(".pano .ks")[i].textContent;
+  bak("AI: seçilen ürün panoya geldi", !!secAd && parcaMetni(2).includes(secAd), secAd + " / " + parcaMetni(2).slice(0, 120));
+  /* Tümünü gör (22 Aralık 2026): parçanın kategorisindeki bütün modeller; arama ve tür süzer, seçilen model kombine gelir ve saklanır */
+  const secAc = async i => { await tik('[data-ksdeg="' + i + '"]', 600); for (let k = 0; k < 40 && !t.d.querySelector("#sheet [data-kssec]"); k++) await bekle(200); };
+  const tumBekle = async () => { for (let k = 0; k < 60 && (!t.d.querySelector("#tum-g [data-tumsecim]") || t.d.querySelector("#tum-g [data-tumbos]")); k++) await bekle(200); };
+  await secAc(2); await tik("#sheet [data-kstum]", 300); await tumBekle();
+  const tumN = () => +((t.d.getElementById("tum-say") || {}).textContent || "").replace(/ model.*/, "").replace(/\D/g, ""), tum0 = tumN();
+  bak("AI: Tümünü gör bütün modelleri açıyor", tum0 > 24 && t.d.querySelectorAll("#tum-g [data-tumsecim]").length >= 20, tum0 + " model");
+  const tumTur = t.d.querySelectorAll("#sheet [data-tumtur]");
+  if (tumTur[1]) { tumTur[1].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await tumBekle(); bak("AI: Tümünü gör'de tür süzülüyor", tumN() > 0 && tumN() < tum0, tumN() + " / " + tum0); tumTur[0].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await tumBekle(); }
+  const tq = t.d.getElementById("tum-q"); tq.value = "zzqqxx"; tq.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(500);
+  bak("AI: Tümünü gör'de olmayan model açıkça söyleniyor", /bulamadım/.test(t.d.getElementById("tum-say").textContent) && !t.d.querySelector("#tum-g .ksa"));
+  tq.value = ""; tq.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(500);
+  t.d.querySelector("#sheet [data-tumdaha]").dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await tumBekle();
+  const tumK = [...t.d.querySelectorAll("#tum-g [data-tumsecim]")], tumS = tumK[tumK.length - 1], tumAd = tumS.querySelector("small").textContent;
+  bak("AI: Daha fazla göster", tumK.length > 24, tumK.length + " kart");
+  tumS.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul();
+  bak("AI: Tümünü gör'den seçilen model kombine geldi", !t.d.querySelector("#sheet.open") && parcaMetni(2).includes(tumAd), tumAd + " / " + parcaMetni(2).slice(0, 120));
+  bak("AI: Tümünü gör'den seçilen model saklanıyor", (JSON.parse(t.w.localStorage.getItem("ir-ai") || "{}").kb.slotlar[2] || {}).u && t.d.querySelectorAll(".pano .ks")[1].querySelector(".pcard").getAttribute("href") === kilitli);
+  // Tümünü gör'den gelen modelden sonra da öneriler açılır ve kombine uyan bir ürüne dönülür
+  await secAc(2); const geriS = t.d.querySelectorAll("#sheet [data-kssec]")[1], geriAd = geriS ? geriS.querySelector("small").textContent : "";
+  if (geriS) { geriS.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul(); }
+  bak("AI: Tümünü gör'den sonra önerilere dönülüyor", !!geriAd && parcaMetni(2).includes(geriAd), geriAd);
+  /* Değiştir'de marka karışık gelir: havuzda çok marka varken tek marka pencereyi doldurmaz (koşu ayakkabısının 24 seçeneği Slazenger'dı) */
+  for (const [a, c] of [[{ kategori: "ayakkabi", arama: "koşu ayakkabısı", o: "spor" }, "erkek"], [{ kategori: "tisort", arama: "tişört", o: "gunluk" }, "kadin"], [{ kategori: "ayakkabi", arama: "sneaker", o: "gunluk" }, "kadin"]]) {
+    const r = t.w.DIPBU_TEST.ai.secenekler(a, c), m = {}; r.l.forEach(b => { m[b] = (m[b] || 0) + 1; }); const en = Math.max(...Object.values(m));
+bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 || (Object.keys(m).length >= 6 && en <= r.l.length / 2), Object.keys(m).length + " marka, en çok " + en + "/" + r.l.length + ", eşit uyanlarda " + r.esMarka);
+    // Marka çeşidi uyumun önüne geçmez: liste uyum sırasında ve en uygun ürünlerden
+    bak("AI: Değiştir'de önce kombine uyum: " + c + " " + a.arama, r.uy.length > 0 && r.uy.every((u, i) => (!i || u <= r.uy[i - 1]) && u >= r.enUygun[Math.min(i + 1, r.enUygun.length - 1)]), r.uy.join(","));
+  }
   // Kombini kaydet: Favoriler → Kombinler'de ayrı kayıt, ürün favorilerine karışmaz
   const favOnce = [...JSON.parse(t.w.localStorage.getItem("ir-like") || "[]")].length;
   await tik("[data-kskaydet]", 300);
@@ -1351,8 +1381,9 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       pano.forEach(p => {
         if (!p.n) { h.push("boş:" + p.pc.arama); return; }
         if (plan && p.pc.o === "") return;   // kullanıcının açıkça istediği parça (ör. takım elbiseyle sneaker) ortam süzgecinden geçmez
+        // "Mont & Kaban" mağazanın kategori adıdır (Slazenger şişme montu); tek başına "kaban" ve "palto" yine yasak
         p.adaylar.forEach(([a, ts, , tx, rk], i) => {
-          const neden = !izin.includes(ts[1]) ? "stil " + ts.join("/") : YASAK[ortam].test(a) ? "yasak" : kiz && /\berkek\b/.test(tx) ? "erkek ürünü" :
+          const neden = !izin.includes(ts[1]) ? "stil " + ts.join("/") : YASAK[ortam].test(a.replace(/\bmont kaban\b/g, "mont")) ? "yasak" : kiz && /\berkek\b/.test(tx) ? "erkek ürünü" :
             oglan && (/\b(kiz|fiyonk|fiyonklu|firfirli|tutu|elbise|etek)\b/.test(a) || /\bkiz\b/.test(tx) || (rk & (1 << 9)) || (rk && !(rk & ~((1 << 9) | (1 << 10))))) ? "kız ürünü" : "";
           if (neden) h.push((i ? "aday " : "") + "[" + p.pc.arama + "] " + a.slice(0, 44) + " (" + neden + ")");
         });
@@ -1417,6 +1448,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     mod = null; y.w.DIPBU_TEST.modelZorla = false; await tikY("[data-aiyeni]", 100);
     const ta3 = y.d.getElementById("aiq"); ta3.value = "çocuğum için bayramlık kombin"; ta3.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300);
     bak("AI senaryo: çocukta kız mı erkek mi seçilir (ikisi de seçili değil, Kombini kur bekler)", !!y.d.querySelector('[data-kurkim="cocuk-kiz"]') && !!y.d.querySelector('[data-kurkim="cocuk-erkek"]') && !y.d.querySelector("[data-kurkim].on") && y.d.querySelector("[data-kurkur]").getAttribute("aria-disabled") === "true");
+    // "Mont & Kaban" mağazanın kategori adıdır (22 Aralık: 53 Slazenger montu "Kaban" sayılıyordu, 31'i resmi kombine girebiliyordu)
+    { const l = ["kadin", "erkek"].flatMap(c => y.w.DIPBU_TEST.ai.yuvaAday({ kategori: "mont", arama: "mont" }, c).concat(y.w.DIPBU_TEST.ai.yuvaAday({ kategori: "mont", arama: "kaban" }, c))),
+        yanlis = l.filter(x => x.tur === "kaban" && /\bmont kaban\b/.test(x.ad) && !/\b(kaban|palto|trenckot|trench|kase|caban|coat)\b/.test(x.ad.replace(/\bmont kaban\b/g, "")));
+      bak('AI senaryo: "Mont & Kaban" kategori adı ürünü kaban yapmaz, gerçek kaban kaban kalır', !yanlis.length && l.some(x => x.tur === "kaban"), yanlis.slice(0, 3).map(x => x.ad).join(" | ") + " · kaban " + l.filter(x => x.tur === "kaban").length); }
     bak("AI senaryo: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
     y.w.close();
   } });
