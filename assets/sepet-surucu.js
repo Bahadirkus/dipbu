@@ -76,14 +76,18 @@ window.DIPBU_DRV = function (CFG) {
   /* ---------- sayfa meşgul mü: yükleniyorsa hiçbir şeye dokunulmaz, beklenir ---------- */
   // Sayfanın kendi istekleri (fetch/XHR) sayılır; 10 saniyeden uzun süren istek (canlı bağlantı, ölçüm) beklenmez
   var PEND = window.__dipbuPend || (window.__dipbuPend = []);
+  // Ölçüm istekleri sayfanın işi değildir, beklenmez (Dagi ödeme sayfasında ~1 sn yalnızca bunlar bekleniyordu)
+  var OLCUM = /shopifysvc\.com|\/monorail|clarity\.ms|google-analytics\.com|analytics\.google\.com|doubleclick\.net|facebook\.com\/tr|hotjar\.(com|io)/i;
   (function () {
     if (window.__dipbuPendHook) return; window.__dipbuPendHook = 1;
     var bitir = function (r) { var i = PEND.indexOf(r); if (i >= 0) PEND.splice(i, 1); };
     try {
       var of = window.fetch;
-      if (of) window.fetch = function () { var r = { t: Date.now() }; PEND.push(r); var p = of.apply(this, arguments); p.then(function () { bitir(r); }, function () { bitir(r); }); return p; };
+      if (of) window.fetch = function (u) { if (OLCUM.test(String((u && u.url) || u || ""))) return of.apply(this, arguments); var r = { t: Date.now() }; PEND.push(r); var p = of.apply(this, arguments); p.then(function () { bitir(r); }, function () { bitir(r); }); return p; };
       var xs = XMLHttpRequest.prototype.send;
-      XMLHttpRequest.prototype.send = function () { var r = { t: Date.now() }; PEND.push(r); this.addEventListener("loadend", function () { bitir(r); }); return xs.apply(this, arguments); };
+      var xo = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (m, u) { this.__dipbuOlcum = OLCUM.test(String(u || "")); return xo.apply(this, arguments); };
+      XMLHttpRequest.prototype.send = function () { if (this.__dipbuOlcum) return xs.apply(this, arguments); var r = { t: Date.now() }; PEND.push(r); this.addEventListener("loadend", function () { bitir(r); }); return xs.apply(this, arguments); };
     } catch (e) {}
   })();
   // Görünür yükleme göstergesi (dönen simge, kaplama): görsel, büyük içerik kutusu ve Dipbu şeridi sayılmaz
