@@ -5606,7 +5606,7 @@
     if (!kb.ist || !kb.slotlar.length || kb.slotlar.some(s => s.kilit || s.u || s.pc.mar) || parcalarBul(kb.ist).some(p => !/^(aksesuar|taki|canta)$/.test(p.kategori))) return null;
     const m = kbMevsim(kb), rahat = /^(gunluk|kis|yaz|sade|sokak)$/.test(kb.k), eski = kb.slotlar;
     const renksizP = L => L.map(a => [a[0], renksiz(a[1]), ""]), cesit = ["", "|elbise", "|pantolon", "|etek", "|takim", "|ceket", "|gomlek"].flatMap(t => (CESIT[kb.cins + "|" + kb.k + t] || []).map(cesitCoz)).filter(c => !c.m || (c.m === "k") === kisMi(m)).map(c => c.l);
-    const temel = eski.map(s => [s.pc.kategori, s.pc.arama, s.pc.renk]), aday = [temel].concat(cesit, [renksizP(temel)], cesit.map(renksizP), rahat ? RAHAT_PLAN : []);
+    const temel = eski.map(s => [s.pc.kategori, s.pc.arama, s.pc.renk]), aday = [temel].concat(cesit, [renksizP(temel)], cesit.map(renksizP), !rahat ? [] : !kisMi(m) ? RAHAT_PLAN : RAHAT_PLAN.flatMap(L => [L.map(a => a[1] === "sneaker" ? ["bot", "bot", ""] : a), L]));   // kışın önce botla
     const kur = L => L.map(sablonParca).filter(p => kb.mevsim !== "yaz" || p.kategori !== "sweat").map(p => Object.assign(p, { o: /^eşofman/.test(p.arama) ? "spor" : kb.ortam, m }, eski[0].pc.sade ? { sade: eski[0].pc.sade } : {}));
     return aday.map((L, i) => i ? kur(L) : eski.map(s => s.pc)).filter((P, i) => !i || !(kb.olm || []).some(o => P.some(pc => olmPc(o, pc))));
   }
@@ -5616,7 +5616,7 @@
     const var_ = p => { const b = kombinBul(p, cins, l), t = b.tum || b; return t.some(x => !bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd))); };
     const puanli = aday.map((P, i) => { const c = P.filter(p => CEKIRDEK_ROL.test(rolBul(p))), n = c.filter(var_).length; return { P, i, n, tam: c.length > 1 && n === c.length }; });
     const dene = o => { kb.slotlar = o.i ? o.P.map(pc => ({ pc, kilit: false, u: "" })) : eski; };
-    for (const o of puanli.filter(o => o.tam).slice(0, 6)) { dene(o); if (kurabilenMagazalar(kb, src, "tek").some(x => x.s === S)) return; }
+    for (const o of puanli.filter(o => o.tam).slice(0, 14)) { dene(o); if (kurabilenMagazalar(kb, src, "tek").some(x => x.s === S)) return; }
     dene(puanli.reduce((a, b) => b.n > a.n ? b : a, puanli[0]));
   }
   /* Bütçe bu çeşidin en ucuz ürünlerine bile yetmiyorsa (3.000 TL'ye çizmeli kombin 3.349 TL tutuyordu) aynı etkinliğin bütçeye sığan
@@ -5739,7 +5739,7 @@
       (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       /* Ayarlar (bütçe, beden, mevsim, tür, mağaza) tek satırın altında kapalı; açıkken yeniden çizimde açık kalır (AI.ayarAcik) */
       (evMi_ || bekle ? "" : '<details class="pano-ayar"' + (AI.ayarAcik ? " open" : "") + '><summary><span>Bütçe, beden, mağaza</span><small>' +
-        esc([kb.butce > 0 ? tl(kb.butce) : "", bedenAdi(kb.beden) || "", kb.mag === "once" ? (BRANDS[kb.magS] || {}).name || "" : kb.mag ? ((MAG_MOD.find(m => m[0] === kb.mag) || [])[1] || "") : ""].filter(Boolean).join(" · ") || "Değiştir") + "</small>" + I.chev + "</summary>" + kbTercihHtml(kb, src) + "</details>") +
+        esc([kb.butce > 0 ? tl(kb.butce) : "", bedenAdi(kb.beden) || "", kb.magS && BRANDS[kb.magS] ? BRANDS[kb.magS].name : kb.mag ? ((MAG_MOD.find(m => m[0] === kb.mag) || [])[1] || "") : ""].filter(Boolean).join(" · ") || "Değiştir") + "</small>" + I.chev + "</summary>" + kbTercihHtml(kb, src) + "</details>") +
       (magNot ? '<p class="qnot">' + esc(magNot) + "</p>" : "") +
       (bekle || !n ? "" : istekNotu(kb, secilen).map(t => '<p class="qnot">' + esc(t) + "</p>").join("")) +
       (yerineN && !bekle ? '<p class="qnot">' + yerineN + " ürün artık satışta değil, benzeriyle değiştirildi.</p>" : "") +
