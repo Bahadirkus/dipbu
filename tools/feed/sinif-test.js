@@ -18,6 +18,13 @@ K("Erkek Bebek Fermuarlı Kapüşonlu Şişme Mont Cep İçi Polarlı Uzun Kollu
 K("Pilot Şapka Polar Detaylı Kulak Kapaklı", "ÇOCUK > ERKEK ÇOCUK > Şapka", "aksesuar");
 K("Kadın Şardonlu Crop Sweat Korse Detaylı", "KADIN > Giyim > Sweatshirt", "sweat");
 K("ERKEK BASKILI T-SHIRT", "ERKEK > GİYİM", "tisort");
+// Yalnız saat satan mağazada addaki sözcük türü değiştirmez: saat bölümündeki ürün saattir, kayış ayakkabı olmaz
+const SAATCI = require("./stores.json").find(x => x.store === "konyalisaat");
+K("Classic Oxford Silver DW00200046", "Aksesuarlar > Kayışlar", null, SAATCI);
+K("Classic Oxford DW00100021", "Saat > Erkek Saat", "taki", SAATCI);
+K("MK1044 Erkek Kol Saati ve Cüzdan Seti", "Erkek Saat > Erkek Hediye Seti", "taki");
+K("AX7105 Erkek Kol Saati ve Valiz Etiketi Seti", "Erkek Saat > Erkek Hediye Seti", "taki");
+K("LA0092010354-001 Kadın Çanta", "Aksesuar > Çanta > Kadın Çanta", "canta", SAATCI);
 // Mayo şort ve boxer şort pantolon değildir
 K("Bling Erkek Turuncu Mayoşort", "Erkek > Giyim > Mayoşort & Mayo", "icgiyim");
 K("PUMA SWIM Erkek Mayo Şort", "Erkek > Giyim > Şort", "icgiyim");

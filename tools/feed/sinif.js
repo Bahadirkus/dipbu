@@ -55,7 +55,13 @@ function genderOf(gr, name, store) {
 const GIYIM = /^(pantolon|gomlek|elbise|tisort|bluz|sweat|triko|spor|ceket|takim)$/;
 function kategori(catOf, cfg, n, pt) {
   const son = pt[pt.length - 1] || "", yol = kucuk(pt.join(" > "));
+  /* Mağazanın ana bölümü "Saat" ise ürün saattir; adındaki sözcük ("Kol Saati ve Cüzdan Seti", "Classic Oxford")
+     türünü değiştirmez. */
+  if (/(^|\s)saat(ler)?$/.test(kucuk(pt[0]).trim())) return "taki";
   const p = (cfg.tipOnce && catOf(son)) || catOf(n) || catOf(n + " " + son) || catOf(pt.join(" "));
+  /* Yalnız belli türleri satan mağaza (stores.json "turler": saatçiler, Hotiç): ad başka türe götürüyorsa ad yanıltmıştır, türü
+     bilinmeyen ürün listeye alınmaz (Konyalı Saat "Classic Oxford Silver" bir saat kayışıdır, ayakkabı değil). */
+  if (p && cfg.turler && !cfg.turler.includes(p)) return null;
   if (!p) return null;
   // Mağaza uyku giyimi diyorsa adında "Tişört Pantolon Takım" yazan ürün pijamadır (Dagi, M&S, GAP)
   if (GIYIM.test(p) && /(uyku giyim|uyku koleksiyon|(?<!iç giyim ve )pijama)/.test(yol)) return "pijama";
