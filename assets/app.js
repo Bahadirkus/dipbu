@@ -793,7 +793,8 @@
      süzgeç ya da ucuzdan başka bir sıralama gerektiğinde kalan parçalar yüklenir. Hiçbir ürün listeden düşmez. */
   const KS = {}, KBYID = {};
   let katSnap = load("ir-katsnap", {});   // sepete eklenen katalog ürünlerinin küçük kopyası (dosya yüklü olmasa da sepet çalışsın)
-  const katKey = () => String(window.PRODUCTS_SEEN_AT || "").replace(/\D/g, "") || "1";
+  let KEK = "";                           // katalog tazelenince dosya adreslerine eklenir (önbellekteki eski kopya gelmesin)
+  const katKey = () => (String(window.PRODUCTS_SEEN_AT || "").replace(/\D/g, "") || "1") + KEK;
   const ONDEN = {};   // önden indirilen dosyalar: hiçbir ekran beklemiyorsa inince sayfa yeniden çizilmez
   function katLoad(name, onden) {
     if (!onden) delete ONDEN[name];
@@ -806,9 +807,39 @@
     // Dosya, pencere açıkken indiyse liste pencere kapanınca çizilir (yoksa gri kutular öyle kalıyordu)
     const pencereSonrasi = () => { if (document.querySelector("#sheet.open, .sheet-open")) katLoad.t = setTimeout(pencereSonrasi, 400); else if (document.querySelector("#app .isk-k")) soft(); };
     el.onload = () => { KS[name] = "ok"; yenile(); };
-    el.onerror = () => { KS[name] = "bad"; yenile(); };
+    el.onerror = () => {
+      // Dizin dosyaları bir kez yeniden denenir: anlık bağlantı kopması bütün oturumu yavaş yola düşürmesin
+      if ((name === "index" || name === "suzgec") && !KTEKRAR[name]) { KTEKRAR[name] = 1; setTimeout(() => { KS[name] = ""; katLoad(name, !!ONDEN[name]); }, 700); return; }
+      KS[name] = "bad"; yenile(); };
     document.body.appendChild(el);
     return false;
+  }
+  const KTEKRAR = {};
+  /* Katalog, uygulama açıkken yenilendiyse elimizdeki dizin ile yeni inen ürün dosyaları birbirini tutmaz. Hepsi güncel
+     hâliyle yeniden istenir (en çok 10 dakikada bir). Eskiden dizin o oturumda tamamen bırakılıyor, liste bütün mağazaların
+     yüzlerce dosyasından parça parça kuruluyordu: uygulama donuyor, "En düşük fiyat" mağazanın birkaç ürününü sıralıyordu. */
+  let KTAZE = 0;
+  function katTazele() {
+    if (KTAZE && Date.now() - KTAZE < 6e5) return false;
+    KTAZE = Date.now(); KEK = "-" + KTAZE;
+    Object.keys(KS).forEach(n => { if (!/^(ek|renk)-/.test(n)) { delete KS[n]; delete KTEKRAR[n]; } });
+    window.KATALOG = {}; window.KATINDEX = window.KATSUZ = window.KATAD = undefined;
+    SUZ = null; SUZ_T = -1; ADLAR = null; FMEMO.clear(); KCAT = { k: "", n: -1, rows: [] }; KTUM = { imza: "", rows: [], bekleyen: 0 }; KMAG = { k: "", n: -1, rows: [] };
+    return true;
+  }
+  /* Tek mağazanın bütün ürünleri kendi dosyalarından: süzgeç dizini kullanılamazsa mağaza sayfası bununla çalışır.
+     Dosyaların hepsi gelene kadar liste çizilmez (eksik listede sayı ve sıralama yanlış olurdu). null: yükleniyor. */
+  let KMAG = { k: "", n: -1, rows: [] };
+  function katMagRows(s2) {
+    if (!window.KATINDEX) { katIndex(); return KS.index === "bad" ? [] : null; }
+    const ks = Object.keys((katIndex().m || {})[s2] || {}).filter(k => PMAP[k]);
+    let bekle = 0, hazir = 0; ks.forEach(k => { if (katNeed(s2, k, 0)) hazir++; else if (katYukleniyor(s2, k)) bekle++; });
+    if (bekle) return null;
+    if (KMAG.k === s2 && KMAG.n === hazir) return KMAG.rows;
+    const dip = dipMap(), gor = new Set(), rows = [];
+    ks.forEach(k => katRows(s2, k).forEach(x => { if (!gor.has(x.u)) { gor.add(x.u); rows.push(dip[x.u] || x); } }));
+    KMAG = { k: s2, n: hazir, rows };
+    return rows;
   }
   /* Aramanın ve kategori listesinin büyük dosyaları gerekmeden az önce istenir: arama kutusuna dokununca, Kategoriler açılınca
      ve daha önce arama yapmış kişide açılıştan biraz sonra. Veri tasarrufunda ve yavaş bağlantıda istenmez. */
@@ -926,6 +957,7 @@
   let SUZ = null, SUZ_T = -1, DIPMAP = { f: null, m: {} };
   const dipMap = () => { const f = findsRaw(); if (DIPMAP.f !== f) { const m = {}; f.forEach(x => { m[x.u] = x; }); DIPMAP = { f, m }; } return DIPMAP.m; };
   function suzRows() {        // dizi: hazır · null: yükleniyor · false: dizin yok ya da güvenilmez (eski yola dönülür)
+    if (SUZ === false && KTAZE) katTazele();   // önceki tazeleme tutmadıysa 10 dakika sonra yeniden denenir
     if (SUZ === false || KS.suzgec === "bad") return false;
     const Z = window.KATSUZ;
     if (!Z) { katLoad("suzgec"); return KS.suzgec === "bad" ? false : null; }
@@ -990,7 +1022,7 @@
     const ad = katAd(x._k, x.p, x._p), d = katVar(x._k, x.p, x._p);
     if (!d) { if (KS[ad] === "bad") return false; katLoad(ad); return null; }
     const tam = katPart(x._k, x.p, d)[x._i];
-    if (!tam || tam.now !== x.now) { SUZ = false; setTimeout(soft, 0); return null; }
+    if (!tam || tam.now !== x.now) { if (!katTazele()) SUZ = false; setTimeout(soft, 0); return null; }
     return dipMap()[tam.u] || tam;
   }
   const ISK_KART = '<div class="isk-k" aria-hidden="true"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div>';
@@ -1006,6 +1038,7 @@
         if (r && a) return r;
         if (r === null || (r && a === null)) { FCTX.yukleniyor = true; return []; }
       }   // false: dizin ya da arama metinleri yok, eski yol
+      if (FCTX.store) { const r = katMagRows(FCTX.store); if (!r) FCTX.yukleniyor = true; return r || []; }   // mağaza sayfası: yalnızca o mağazanın dosyaları
       return FCTX.tekKat ? katCatRows(FCTX.tekKat, true) : katAllRows(FCTX.gerek || 120);
     };
   }
@@ -1797,9 +1830,10 @@
     const sir = F.s || (E && E.Q.sort) || "";   // arama gevşetilip fiyat şartı kalktıysa en ucuzlar önce
     if (!sir) l = FCTX.dizin && !dipBitti ? onerilen(l, F) : recoSakli(l, F);
     if (!sir && F.q) l = qSirala(l, Q);                    // aramada adında geçen ve aranan kategorideki ürün öne
-    if (sir === "ucuz") l = l.slice().sort((a, b) => a.eff - b.eff || b.pct - a.pct);
-    if (sir === "pahali") l = l.slice().sort((a, b) => b.eff - a.eff || b.pct - a.pct);
-    if (sir === "indirim") l = l.slice().sort((a, b) => b.pct - a.pct || a.eff - b.eff);
+    /* Aynı modelin renkleri tek karttır: önce sıralanır, sonra teke indirilir. Böylece "En düşük fiyat"ta kart modelin en ucuz
+       rengini gösterir (eskiden rastgele bir rengi kalıyor, daha ucuz renk listede görünmüyordu). */
+    const olcut = { ucuz: (a, b) => a.eff - b.eff || b.pct - a.pct, pahali: (a, b) => b.eff - a.eff || b.pct - a.pct, indirim: (a, b) => b.pct - a.pct || a.eff - b.eff }[sir];
+    if (olcut) l = FCTX.yukleniyor ? l : tekle((FCTX.dizin && !dipBitti ? fApply(F, "sira") : l).slice().sort(olcut));
     if (sir === "yeni") l = l.slice().sort((a, b) => dusAn(b) - dusAn(a) || b.pct - a.pct);
     const qNot = E && E.not && !FCTX.yukleniyor ? '<p class="qnot" role="status">' + E.not + (/bulamadık|Hepsi birden/.test(E.not) ? ' <button class="qnot-ai" data-aigonder="' + esc(F.q) + '">' + I.spark + "Dipbu AI'a sor</button>" : "") + "</p>" : "";
     const qSaw = Q.et.length ? '<div class="qsaw"><span class="qsaw-l">Aramanı şöyle anladım</span>' + Q.et.filter(e => !(Q.sort && sir !== Q.sort && e.indexOf("Önce ") === 0)).map(e => '<span class="qsaw-c">' + esc(e) + "</span>").join("") +   // sıralama elle değiştirildiyse aramadaki yazılmaz
@@ -1861,6 +1895,16 @@
     if (!act.length) return "";
     return '<div class="lact">' + act.map(a => '<a class="lc" href="' + a[1] + '" aria-label="' + esc(a[0]) + ' süzgecini kaldır">' + esc(a[0]) + I.x + "</a>").join("") +
       (act.length > 1 ? '<a class="lc clr" href="' + findsLink({ k: F.k, q: F.q, s: F.s }) + '">Hepsini kaldır</a>' : "") + "</div>";
+  }
+  /* Mağazanın kategorileri: listenin üstünde tek dokunuşluk çipler. Sıra mağazadaki ürün sayısına göredir ve süzgeçle değişmez;
+     yanındaki sayı diğer süzgeçlerle birlikte kesindir, ürünü kalmayan kategori gizlenir. Birden çok kategori Filtrele'den seçilir. */
+  function magazaKat(F) {
+    const l = katCats(FCTX.store).map(x => x[0]); if (l.length < 2) return "";
+    katKaynakKur(""); FCTX.dizin = true; FCTX.metin = qParse(F.q).words.length > 0; FCTX.gerek = Infinity;
+    const r = fApply(F, "u"), bekle = FCTX.yukleniyor, c = bekle ? {} : cntM(r, x => [x.p]);
+    const cip = l.filter(k => bekle || c[k] || F.u.includes(k)).map(k => { const on = F.u.includes(k);
+      return '<a class="ac' + (on ? " on" : "") + '" href="' + findsLink(F, { u: on ? F.u.filter(x => x !== k) : [k], t: "", n: 0 }) + '"' + (on ? ' aria-current="true"' : "") + ">" + esc(PMAP[k].name) + (bekle ? "" : ' <span class="n">' + (c[k] || 0).toLocaleString("tr-TR") + "</span>") + "</a>"; }).join("");
+    return cip ? '<nav class="falt mkat" aria-label="Mağazanın kategorileri"><a class="ac' + (F.u.length ? "" : " on") + '" href="' + findsLink(F, { u: [], t: "", n: 0 }) + '">Tümü</a>' + cip + "</nav>" : "";
   }
   // Alt türler (Sneaker, Topuklu, Saat, Küpe…): tek kategori seçiliyken, katalog dizini hazırsa. Sayılar diğer süzgeçlerle birlikte kesindir.
   function listeAltTur(F) {
@@ -3341,7 +3385,7 @@
       girisDugmeleri() +
       '<p class="note">Şifre yok: Google ya da Apple hesabınla girersin. Adın ve e-posta adresin dışında bir şey almayız; favorilerin, kombinlerin ve kişilerin hesabına yazılır. Hesabını istediğin zaman buradan silebilirsin.</p>' +
       (load("ir-davet", "") ? '<p class="note davet-not">Kuponun: <b>' + esc(load("ir-davet", "")) + "</b>. Üye olunca hesabına eklenir.</p>" : kuponForm()) +
-      (SATIN ? '<div class="p-card hak-kart" style="padding:0;margin-top:10px"><button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button></div>' : "") + "</section>";
+      (SATIN ? '<div class="p-card hak-kart"><button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button></div>' : "") + "</section>";
   }
   const HAFTA_HAK = 3;
   // Profilde "Hesap" grubu (yalnızca girişliyken): kupon, eşitleme, çıkış
@@ -3693,7 +3737,7 @@
     const H = HAK, satir = [];
     // Kupon, geri yükleme ve abonelik jeton ekranında; profilde yalnızca Plus'ın özel alarmı
     if (H && H.plus && PUSH) satir.push('<button class="p-row" data-alarm><span>Özel alarm<br><small>' + esc(ALARM.length ? (pushSt.ok ? "" : "Durdu: Fiyat alarmları kapalı · ") + ALARM.map(alarmAd).join(" · ") : "Seçtiğin markada bedenin dip fiyata inince haber") + "</small></span>" + I.chev + "</button>");
-    return satir.length ? '<div class="p-card hak-kart" style="padding:0">' + satir.join("") + "</div>" : "";
+    return satir.length ? '<div class="p-card hak-kart">' + satir.join("") + "</div>" : "";
   }
   /* ===== Uygulamayı indir (yalnızca web sitesi) =====
      Mankende gör ve fotoğraftan kombin sitede de çalışır. Bilgisayardan siteye gelince (günde bir kez, çerez sorusu
@@ -6178,7 +6222,7 @@
       (kombinOlur(k) ? '<div class="mag-kombin"><button class="btn line block" data-magkombin="' + k + '">' + I.spark + "Bu mağazadan kombin oluştur</button></div>" : "") +
       campNote(esc(b.name) + " kampanyaları", camps, { noLogo: true }, false) +
       (hidden ? '<p class="note">Bu mağazanın ' + hidden + ' kart/üyelik kampanyası daha var. <a href="#/sana-ozel">Kartını seçersen</a> görünür.</p>' : "") +
-      (b.kind === "ev" ? "" : kimSekme(F)) + L.html +
+      (b.kind === "ev" ? "" : kimSekme(F)) + magazaKat(F) + L.html +
       '<p class="note"><a href="' + esc(brandUrl(k)) + '" target="_blank" rel="' + relOut(b.aff) + '" data-out="' + k + '">' + esc(b.name) + " sitesine git</a></p>" };
   }
 
