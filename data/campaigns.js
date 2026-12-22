@@ -25,7 +25,7 @@
   Marka alanı "aff": satış ortaklığı (affiliate) linki — doluysa "Mağazaya git" bunu açar.
 */
 
-window.DATA_UPDATED = "2026-12-13";
+window.DATA_UPDATED = "2026-12-22";
 
 window.SITE = {
   name: "Dipbu",
@@ -217,6 +217,18 @@ const K = ["kadin"], E = ["erkek"], C = ["cocuk"], KE = ["kadin","erkek"], ALL =
 
 /* KAMPANYA-BAŞ (tools/kampanya/yaz.js yazar, elle değiştirilmez) */
 window.CAMPAIGNS = [
+  {"brand":"hatemoglu","title":"Seçili ürünlerde ilk ürüne %20, sonrakilere %50 indirim","badge":"%20 + %50","pct":50,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/secili-urun-kampanyalari","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde sepette ilk ürüne %10, sonrakilere %15 indirim","badge":"%10 + %15","pct":15,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/yeni-sezon-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 gömlek alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["gomlek"],"channel":"belirsiz","src":"https://www.hatemoglu.com/gomlek-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 kazak alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["triko"],"channel":"belirsiz","src":"https://www.hatemoglu.com/kazak-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 pantolon alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["pantolon"],"channel":"belirsiz","src":"https://www.hatemoglu.com/pantolon-firsatlari-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 takım elbise alana 2.000 TL indirim","badge":"2.000 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["takim"],"channel":"belirsiz","src":"https://www.hatemoglu.com/takim-elbise-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hotic","title":"Sepette 2., 3. ve 4. ürüne %50 indirim","badge":"2–4. ürüne %50","pct":50,"type":"indirim","gen":["kadin","erkek"],"prod":["Kampanyaya dahil ürünler"],"channel":"belirsiz","src":"https://www.hotic.com.tr/","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"koton","title":"Axess kartlara 6 aya varan taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["axess"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"koton","title":"QNB kartlara peşin fiyatına 6 taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["qnb"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"koton","title":"Seçili ürünlerde sepette 2.500 TL alışverişe 500 TL, 3.500 TL alışverişe 1.000 TL indirim","badge":"1.000 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek","cocuk"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.koton.com","start":"2026-12-14","end":"2026-12-24","son":"2026-12-25T09:00:00.000Z","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"saatsaat","title":"Seçili online özel ürünlerde 1.500 TL ve üzeri alışverişe tutara göre 75 TL ile 750 TL arası indirim","badge":"750 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"saatsaat","title":"World kartla 15.000 TL ve üzeri alışverişe 3.035 TL puan (karta ait uygulamadan katılım gerekir)","badge":"3.035 TL puan","pct":0,"type":"kart","perk":["world"],"gen":["kadin","erkek"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","start":"2026-12-01","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"}
 ];
 /* KAMPANYA-SON */
 
