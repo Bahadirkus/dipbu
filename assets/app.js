@@ -129,7 +129,8 @@
   let swiped = new Set(load("ir-swiped", []));    // "Sırayla keşfet"te bakılan ürünler (ürün kimliği)
   // Teslimat adresi (yalnızca uygulamada, Profil'den eklenir): bu cihazda saklanır; sunucuya yalnızca e-posta, doğrulama kodu için gider (saklanmaz)
   let addr = load("ir-addr", null);
-  if (addr && "tc" in addr) { delete addr.tc; save("ir-addr", addr); }      // T.C. kimlik no artık sorulmuyor; eski kayıttan silinir (Bahadır, 22 Aralık)
+  // E-posta doğrulamasından önce kaydedilen adres bir kez bütünüyle silinir, baştan doldurulur (Bahadır, 22 Aralık). Yeni form s: 2 yazar; ona dokunulmaz.
+  if (addr && addr.s !== 2) { addr = null; try { localStorage.removeItem("ir-addr"); } catch (e) {} }
   let tmpPerks = null;
   let welcomeStep = 1;   // karşılama adımları aynı adreste; geri tuşu tanıtıma dönmesin
 
@@ -7272,8 +7273,7 @@
   const epGizli = e => /@privaterelay\.appleid\.com$/i.test(String(e || ""));
   const epHesap = e => !!e && !epGizli(e) && !!UYE && String(UYE.eposta || "").trim().toLowerCase() === e;
   const epDogru = a => !!a && !!a.eposta && !epGizli(a.eposta) && (a.epOk === a.eposta || epHesap(a.eposta));
-  // Adres tamam, yalnızca e-postası eksik/gizli/doğrulanmamış: "gizli" | "kod" | ""
-  const epEksik = a => !addrTam(a) || epDogru(a) ? "" : epGizli(a.eposta) ? "gizli" : "kod";
+  const epEksik = a => addrTam(a) && !epDogru(a);      // adres tamam, yalnızca e-postası doğrulanmamış
   const addrOk = a => addrTam(a) && epDogru(a);
   const addrTam = a => !!a && !!a.izin && Object.keys(ADDR_AD).every(k => !!a[k]) && /^5\d{9}$/.test(a.tel) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.eposta);
   const addrLines = a => [(a.ad || "") + " " + (a.soyad || ""), String(a.tel || "").replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, "0$1 $2 $3 $4") + (a.eposta ? ", " + a.eposta : ""),
@@ -7283,7 +7283,7 @@
     v.tel = telTemiz(v.tel); v.eposta = v.eposta.toLowerCase(); return v;
   };
   function scrAddr() {
-    const a = ADRES.t || addr || {}, ep = epGizli(a.eposta) ? "" : a.eposta || "";
+    const a = ADRES.t || addr || {}, ep = a.eposta || "";
     const inp = (k, l, t, ac, v, ek) => '<label class="fld"><span>' + l + '</span><input name="' + k + '" type="' + t + '" value="' + esc(v || "") + '" autocomplete="' + ac + '"' + ek + "></label>";
     const sel = (k, l, ac, bos) => '<label class="fld"><span>' + l + '</span><select name="' + k + '" autocomplete="' + ac + '" required disabled><option value="">' + bos + "</option></select></label>";
     return { tab: "", noTab: true, after: adresFormKur, html: appbarBack(addr ? "Teslimat adresim" : "Adres ekle", "#/profil") +
@@ -7336,7 +7336,7 @@
     if (!bad && !(f.elements.izin && f.elements.izin.checked)) { bad = "izin"; err = "Mağazanın formunu senin yerine doldurabilmemiz için izin kutusunu işaretle."; }
     const box = document.getElementById("addr-err");
     if (bad) { if (box) { box.textContent = err; box.hidden = false; } try { f.elements[bad].focus(); } catch (e) {} return; }
-    v.izin = 1; v.ilk = il[0];
+    v.izin = 1; v.ilk = il[0]; v.s = 2;      // s: kayıt biçimi (2: e-postası doğrulanan form)
     if (addr && addr.epOk === v.eposta) v.epOk = v.eposta;       // e-posta değiştiyse yeniden doğrulanır
     addr = v; save("ir-addr", addr); ADRES.t = null;
     if (epDogru(addr)) { toast("Adresin kaydedildi"); goBack("#/profil"); } else epKod("form");
@@ -7393,10 +7393,9 @@
   }
   /* Adres yokken ya da e-postası hazır değilken ödeme düğmesinin açtığı pencere. sepet: "yalnızca sepeti doldur" düğmesi */
   function adresIste(cok, sepet) {
-    const x = epEksik(addr); if (x === "kod") { epKod("sepet"); return; }
-    openSheet('<h2 id="sheet-t">' + (x ? "E-postanı yaz" : addr ? "Teslimat adresin eksik" : "Teslimat adresin kayıtlı değil") + "</h2><p>" +
-      (x ? "Adresindeki e-posta Apple'ın gizli adresi; mağazanın iletileri sana ulaşmayabilir." : "Bir kez kaydet, " + (cok ? "mağazaların" : "mağazanın") + " formunu biz dolduralım.") + "</p>" +
-      '<button class="btn accent block" data-cart-adres>' + (x ? "E-postamı yaz" : "Adres bilgilerimi gir") + "</button>" + sepet);
+    if (epEksik(addr)) { epKod("sepet"); return; }
+    openSheet('<h2 id="sheet-t">' + (addr ? "Teslimat adresin eksik" : "Teslimat adresin kayıtlı değil") + "</h2><p>Bir kez kaydet, " + (cok ? "mağazaların" : "mağazanın") + " formunu biz dolduralım.</p>" +
+      '<button class="btn accent block" data-cart-adres>Adres bilgilerimi gir</button>' + sepet);
   }
 
   function scrProfile() {
@@ -7407,7 +7406,7 @@
           '<a class="p-row" href="#/kisi/yeni"><span>' + (KISILER.length ? "Yeni kişi ekle" : "Kişi ekle") + "<br><small>Beden, ölçü ve avatar</small></span>" + I.chev + "</a>" +
         "</div></section>" + (ADRES_ACIK() || (UYE && HAK && HAK.plus && PUSH) ? '<section class="section"><h2 class="pr-baslik">Alışveriş</h2>' + (ADRES_ACIK() ? '<div class="p-card pr-grup">' : "") : "") +
           (ADRES_ACIK() ? '<a class="p-row" href="#/adres"><span>' + (addr ? "Teslimat adresim<br><small>" + esc(addrLines(addr)[2] || "") + "</small>" : "Teslimat adresi ekle<br><small>Mağazanın ödeme formu senin yerine doldurulur</small>") + "</span>" + I.chev + "</a></div>" : "") +
-        (ADRES_ACIK() && addr && !addrOk(addr) ? '<p class="note fld-err">' + ({ kod: "E-postan doğrulanmadı. Adresini açıp Kaydet'e dokun, kod gönderelim.", gizli: "Adresindeki e-posta Apple'ın gizli adresi. Kendi e-postanı yaz." }[epEksik(addr)] || "Adresinde eksik ya da hatalı bilgi var; düzenleyip yeniden kaydet.") + "</p>" : "") +
+        (ADRES_ACIK() && addr && !addrOk(addr) ? '<p class="note fld-err">' + (epEksik(addr) ? "E-postan doğrulanmadı. Adresini açıp Kaydet'e dokun, kod gönderelim." : "Adresinde eksik ya da hatalı bilgi var; düzenleyip yeniden kaydet.") + "</p>" : "") +
         (UYE ? hakBolum() : "") + (ADRES_ACIK() || (UYE && HAK && HAK.plus && PUSH) ? "</section>" : "") +
       bilBolum() + hesapBolum() +
       '<section class="section"><div class="p-card pr-grup">' +
