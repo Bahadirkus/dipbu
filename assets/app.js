@@ -2337,9 +2337,9 @@
           const x = ctx(c, "IndexPage");
           if (x && x.is_user_logged_in) { c = await J(P + "/orders/checkout/"); note("member", c); if (pages(c).indexOf("IndexPage") >= 0) return out(false, "read"); continue; }
           if (x && x.can_guest_purchase === false) return out(false, "noguest");
-          let r = null;
-          for (let i = 0; i < tels.length; i++) { r = await post("/orders/checkout/?page=IndexPage", { user_email: a.eposta, phone_number: tels[i], phone: tels[i] }); note("guest" + i, r); if (!bad(r)) break; }
-          if (bad(r)) return out(false, /(telefon numarası|e-?posta adresi) sistemimizde kayıtlı/i.test(JSON.stringify((r.j && (r.j.errors || r.j)) || "")) ? "uye" : "guest");
+          let r = null, uye = false;      // "kayıtlı" yanıtı ilk denemede gelir; ikinci biçim yalnızca biçim hatası döndürür
+          for (let i = 0; i < tels.length; i++) { r = await post("/orders/checkout/?page=IndexPage", { user_email: a.eposta, phone_number: tels[i], phone: tels[i] }); note("guest" + i, r); if (!bad(r)) break; if (/(telefon numarası|e-?posta adresi) sistemimizde kayıtlı/i.test(JSON.stringify((r.j && (r.j.errors || r.j)) || ""))) { uye = true; break; } }
+          if (bad(r)) return out(false, uye ? "uye" : "guest");
           c = pages(r).length && pages(r).indexOf("IndexPage") < 0 ? r : await J(P + "/orders/checkout/"); note("afterguest", c);
           if (pages(c).indexOf("IndexPage") >= 0) return out(false, "guest");
           continue;

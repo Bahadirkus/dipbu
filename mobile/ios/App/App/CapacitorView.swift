@@ -257,6 +257,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     @objc private func devamTapped() {
         guard !closed, phase == 3, !resumeScript.isEmpty, onStore(web.url) else { return }
         devamNo += 1
+        loadGen += 1      // durmadan önceki sayfanın 40 saniyelik süresi, sürdürülen akışı yarıda kesmesin
         fillScript = resumeScript.replacingOccurrences(of: "DEVAM_NO", with: "d\(devamNo)")
         devam.isHidden = true
         view.endEditing(true)
@@ -586,6 +587,7 @@ final class SepetYukleme: UIView {
             yazi.text = b
             yazi.font = .preferredFont(forTextStyle: .body)
             yazi.adjustsFontForContentSizeCategory = true
+            yazi.numberOfLines = 0      // çok büyük yazı boyutunda kesilmesin
             let satir = UIStackView(arrangedSubviews: [ikon, yazi])
             satir.spacing = 12
             satir.alignment = .center
