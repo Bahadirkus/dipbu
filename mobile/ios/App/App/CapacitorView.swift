@@ -812,7 +812,28 @@ final class SepetYukleme: UIView {
             s.ikon.image = UIImage(systemName: bitti ? "checkmark.circle.fill" : simdi ? "circle.inset.filled" : "circle")
             s.ikon.tintColor = bitti || simdi ? SepetYukleme.vurgu : .tertiaryLabel
             s.yazi.textColor = simdi ? .label : bitti ? .secondaryLabel : .tertiaryLabel
+            nabiz(s.ikon.layer, simdi)
         }
+    }
+
+    /// Süren adımın yuvarlağı nabız gibi atar: uzun süren adımda ekran donmuş sanılmasın. Hareketi Azalt açıksa boyu değişmez, yalnızca yavaşça soluklaşır
+    private func nabiz(_ k: CALayer, _ acik: Bool) {
+        guard acik else { k.removeAnimation(forKey: "nabiz"); return }
+        let sakin = UIAccessibility.isReduceMotionEnabled
+        let sol = CABasicAnimation(keyPath: "opacity")
+        sol.fromValue = 1
+        sol.toValue = sakin ? 0.55 : 0.35
+        let boy = CABasicAnimation(keyPath: "transform.scale")
+        boy.fromValue = 1
+        boy.toValue = sakin ? 1 : 0.84
+        let g = CAAnimationGroup()
+        g.animations = [sol, boy]
+        g.duration = sakin ? 1.4 : 0.75
+        g.autoreverses = true
+        g.repeatCount = .infinity
+        g.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        g.isRemovedOnCompletion = false      // uygulama arka plandan dönünce de sürsün
+        k.add(g, forKey: "nabiz")
     }
 }
 
