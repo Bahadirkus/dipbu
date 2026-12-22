@@ -669,6 +669,7 @@
   function bilKayit() { clearTimeout(bilSaat); return bilYaz = bilYaz.then(bilKayitHam).catch(() => {}); }   // yazmalar sırayla
   async function bilKayitHam() {
     if (!PUSH) return;
+    if (window.DIPBU_ILK) { bilKayitZamanla(); return; }   // ürünlerin tamamı inmeden kayıt eksik olurdu
     if (!pushSt.ok && !pushSt.kam) {   // iki izin de kapalı: sunucudaki kayıt ve telefonun bildirim adresi silinir
       if (!pushSt.g) return;
       if (!(await bilCagir("PUT", "/kayit", { fiyat: false, kampanya: false }))) return;
@@ -1308,11 +1309,16 @@
      Zevk puanı ve sepet oturum içinde değişse de sıra oynamaz (ürüne bakıp geri dönünce liste aynı kalmalı);
      yeni sıra "yenile" hareketinde ya da sonraki açılışta kurulur. */
   const RECO = new Map();
+  let RECO_BAS = {};   // küçük listeyle açılan ana sayfada görülen sıra (cinsiyet → adresler): tam liste gelince kartlar yer değiştirmez
   function recoSakli(l, F) {
     const k = [TOHUM, FCTX.base, FCTX.store || "", FCTX.cat || "", FCTX.br || "", FCTX.src ? "k" : "d", F.k, F.y, F.u, F.t, F.b, F.m, F.r, F.i, F.f, F.d, F.z, F.q, l.length].join("|");
     const h = RECO.get(k);
     if (h && h.length === l.length) return h;
-    const r = reco(l);
+    let r = reco(l);
+    if (akisMi(F)) {
+      if (window.DIPBU_ILK) RECO_BAS[F.k] = r.map(x => x.u);
+      else if (RECO_BAS[F.k]) { const m = new Map(l.map(x => [x.u, x])), bas = RECO_BAS[F.k].map(u => m.get(u)).filter(Boolean), v = new Set(bas); r = bas.concat(r.filter(x => !v.has(x))); }
+    }
     if (RECO.size > 8) RECO.delete(RECO.keys().next().value);
     RECO.set(k, r);
     return r;
@@ -1815,13 +1821,14 @@
     const tg = (k, v, ad, n, on, zorla) => n || on || zorla ? '<a class="lb tg' + (on ? " on" : "") + '" href="' + findsLink(F, on ? { [k]: k === "z" ? "" : 0, n: 0 } : Object.assign({ [k]: v, n: 0 }, k === "z" ? { d: 0 } : { z: "" })) + '" aria-pressed="' + on + '">' + ad + (n ? ' <span class="n">' + n.toLocaleString("tr-TR") + "</span>" : "") + "</a>" : "";
     /* Çipteki sayı, çipe dokununca açılacak listenin sayısıdır: "Son 24 saat" ile "Dipbu onaylı" birbirini kapatır (biri seçilince
        öteki kalkar), bu yüzden sayı öteki kapalıyken hesaplanır. Eskiden seçiliyken ve değilken farklı sayı görünüyordu. */
-    const n24 = FCTX.yukleniyor ? 0 : sayM(fApply(Object.assign({}, F, { d: 0 }), "z"), son24), nD = FCTX.yukleniyor ? 0 : sayM(fApply(Object.assign({}, F, { z: "" }), "d"), x => x.ger);
+    const ILK = !!window.DIPBU_ILK;   // sayılar tam listeyle yazılır
+    const n24 = FCTX.yukleniyor || ILK ? 0 : sayM(fApply(Object.assign({}, F, { d: 0 }), "z"), son24), nD = FCTX.yukleniyor || ILK ? 0 : sayM(fApply(Object.assign({}, F, { z: "" }), "d"), x => x.ger);
     const tekKat = FCTX.cat || (F.u.length === 1 ? F.u[0] : "");
     const tur = tekKat && altListe(Object.assign({}, F, { u: [tekKat] }));
     return '<div class="lbar" role="toolbar" aria-label="Sırala ve süz">' +
       '<button class="lb' + (F.s ? " on" : "") + '" data-fsrt aria-haspopup="dialog">' + I_SORT + esc(F.s ? sAd : "Sırala") + "</button>" +
       '<button class="lb' + (nF ? " on" : "") + '" data-fopen="" aria-haspopup="dialog">' + I_FILTER + "Filtrele" + (nF ? " <b>" + nF + "</b>" : "") + "</button>" +
-      tg("z", "g", "Son 24 saat", n24, F.z === "g") + tg("d", 1, "Dipbu onaylı", nD, !!F.d, !FCTX.store && !FCTX.br && kapsamEv(F)) +
+      tg("z", "g", "Son 24 saat", n24, F.z === "g", ILK) + tg("d", 1, "Dipbu onaylı", nD, !!F.d, ILK || !FCTX.store && !FCTX.br && kapsamEv(F)) +
       dugme("b", bedenAd(F), F.b.length > 0, coklu(bedenAd(F), F.b, v => v.slice(2))) +
       dugme("m", "Marka", F.m.length > 0, coklu("Marka", F.m, v => v)) +
       (FCTX.cat ? (tur ? dugme("t", "Tür", !!F.t, altAd(F)) : "") : dugme("u", "Kategori", F.u.length > 0, coklu("Kategori", F.u, v => PMAP[v].name))) +
@@ -2617,13 +2624,13 @@
     const head = appbarFind("Ürün, marka ara", L.v.q, "");
     if (akis && !L.v.total && !FCTX.yukleniyor) return { tab: "dipbu", html: head + kimSekme(F) + empty("", "Bugün listelenecek ürün yok", "Liste yenilendiğinde ürünler burada görünür.") + footerLinks() };
     // Favorilerde fiyatı düşenler: favoriye eklendiği andaki fiyata göre (kullanıcıyı geri getiren en güçlü neden)
-    const byU = {}; findsRaw().forEach(x => { byU[x.u] = x; });
+    const byU = {}; if (!window.DIPBU_ILK) findsRaw().forEach(x => { byU[x.u] = x; });
     const dusen = [...likes].map(u => byU[u]).filter(x => x && likeP[x.u] > 0 && x.eff <= likeP[x.u] * 0.99);
     const favNot = dusen.length ? '<a class="favdrop" href="#/favoriler"><b>Favorilerindeki ' + dusen.length + " üründe fiyat düştü</b><span>" + esc(dusen[0].b + " " + dusen[0].n).slice(0, 60) + ": " + tlx(likeP[dusen[0].u]) + " → " + tlx(dusen[0].eff) + "</span>" + I.chev + "</a>" : "";
     let ekler = "";
     if (akis) {
       const sm = cartStores(), sepU = new Set(cart.map(c => c.u)), zv = tasteScorer();
-      const sepB = sm.size ? finds().filter(x => sm.has(x.s) && !sepU.has(x.u)).sort((a, b) => ((b.pz || 0) + zv(b)) - ((a.pz || 0) + zv(a))).slice(0, 12) : [];
+      const sepB = sm.size && !window.DIPBU_ILK ? finds().filter(x => sm.has(x.s) && !sepU.has(x.u)).sort((a, b) => ((b.pz || 0) + zv(b)) - ((a.pz || 0) + zv(a))).slice(0, 12) : [];
       const sepRail = sepB.length >= 3 ? '<section class="section seenrail">' + secHead("Sepetindeki mağazalardan", "Aynı kargoda gelsin: " + esc([...sm].filter(k => BRANDS[k]).map(k => BRANDS[k].name).join(", ")), "#/sepet", "Sepet") + '<div class="rail">' + sepB.map(y => findCard(y)).join("") + "</div></section>" : "";
       const sonB = seenP.map(u => byU[u]).filter(Boolean).slice(0, 10);
       const sonRail = sonB.length >= 3 ? '<section class="section seenrail">' + secHead("Son baktıkların", "", "", "") + '<div class="rail">' + sonB.map(y => findCard(y)).join("") + "</div></section>" : "";
@@ -5803,8 +5810,11 @@
   }
   /* Kategori kısa yolları (yalnızca ana sayfa akışında): yuvarlak fotoğraflı, yana kayan sıra. Fotoğraf o kategorinin
      Dipbu'daki en iyi indiriminden; dokununca kategorinin bütün ürünleri açılır. İlk sırada "Sırayla keşfet". */
+  const ILK_KAT = (window.DIPBU_ILK || {}).kat || null;   // küçük listeyle açıldıysa sıra tam listeden hazır gelir, sonradan oynamaz
+  let KDK = null;   // "Sırayla keşfet" fotoğrafı: tam liste gelince değişmez
   let KKAT = { f: null, m: {} };   // cinsiyet → kategori sırası (dip listesi değişince yeniden)
   function kisayolKatlar(k) {
+    if (ILK_KAT && ILK_KAT[k]) return ILK_KAT[k];
     const f = findsRaw(); if (KKAT.f !== f) KKAT = { f, m: {} }; if (KKAT.m[k]) return KKAT.m[k];
     const say = {}, img = {};
     f.forEach(x => { if (evMi(x) || !kimeUyar(x, k)) return; say[x.p] = (say[x.p] || 0) + 1; if (!img[x.p] && x.img) img[x.p] = x.img; });
@@ -5815,7 +5825,7 @@
     if (keys.length < 4) return "";
     const dk = deckList(), foto = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     return '<div class="kbub" aria-label="Kategoriler">' +
-      (dk.length ? '<a class="kb kdk" href="#/kaydir"><i>' + foto((dk.find(x => x.img) || {}).img) + '<em aria-hidden="true">' + I.heart + "</em></i><span>Sırayla keşfet</span></a>" : "") +
+      (dk.length ? '<a class="kb kdk" href="#/kaydir"><i>' + foto(KDK || (KDK = (dk.find(x => x.img) || {}).img)) + '<em aria-hidden="true">' + I.heart + "</em></i><span>Sırayla keşfet</span></a>" : "") +
       keys.map(k => { const g = katGorsel(k, 1);   // kategori görseli (ürün fotoğrafı değil); yoksa ürün fotoğrafı
         return '<a class="kb" href="#/urun/' + k + "?k=" + F.k + '"><i' + (g ? ' class="kg"' : "") + ">" + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async">' : foto(img[k])) + "</i><span>" + esc(PMAP[k].name) + "</span></a>"; }).join("") + "</div>";   // cinsiyet adreste (v167)
   }
@@ -7279,12 +7289,14 @@
     bar.insertAdjacentElement("afterend", p);
   }
   // Güncel liste arkadan geldi (yeni) ya da durumu değişti: listeden türetilen her şey bırakılır, açık ekran yerinde yenilenir
+  let ILK_TIK = "";   // tam liste gelmeden dokunulan süzgeç düğmesi: liste gelince açılır
   window.DIPBU_VERI = yeni => {
     if (yeni) {
       FINDS = null; SUZ = null; TERCIH = null; KCAT = { k: "", n: -1, rows: [] }; KTUM = { imza: "", rows: [], bekleyen: 0 };
       DECK = { k: "", l: [] }; QSON = { k: "", ev: null }; QMW = { k: "", s: null };
       [RECO, FMEMO, QETK, KADAY, KURAN, TAZE].forEach(m => m.clear());   // TOHUM değişmez: ürünlerin sırası yerinde kalır
     }
+    if (yeni && ILK_TIK) { const s = ILK_TIK; ILK_TIK = ""; setTimeout(() => { const e = document.querySelector(s); if (e) e.click(); }, 60); }
     const ciz = () => { if (document.querySelector("#sheet.open, .sheet-open")) setTimeout(ciz, 1000); else soft(); };
     ciz();
   };
@@ -7297,7 +7309,11 @@
     if (parts[0] !== "kisi") TASLAK = null;   // düzenleme ekranından çıkıldıysa taslak bırakılır
     if (parts[0] !== "bildirimler") BIL_ZIYARET = null;
     let r, title = "";
-    switch (parts[0]) {
+    /* Ana sayfa küçük listeyle açıldıysa (index.html) tam liste gelene kadar yalnızca ana sayfa akışı çizilir. Diğer ekranlar
+       (süzgeç, arama, sepet, ürün…) eksik listeden yanlış sayı ya da "ürün yok" göstermesin diye kısa bir süre bekler. */
+    if (window.DIPBU_ILK && !(parts[0] === undefined && (FCTX = { base: "#/", store: "", cat: "", br: "" }, akisMi(fNorm(params)))))
+      r = { tab: { sepet: "sepet", favoriler: "fav", kategoriler: "kategoriler", ai: "ai" }[parts[0]] || "dipbu", html: appbarFind("Ürün, marka ara", params.q || "", "") + '<p class="lsay" role="status">Ürünler yükleniyor…</p><div class="pgrid">' + ISK_KART.repeat(6) + "</div>" };
+    else switch (parts[0]) {
       case undefined: r = scrFinds(params); break;
       case "kaydir": r = scrDeck(); break;
       case "hosgeldin": r = scrWelcome(welcomeStep); break;
@@ -7354,7 +7370,7 @@
     const tabOn = { kesfet: "dipbu", sana: "", profil: "", ara: "dipbu" }[r.tab] || r.tab;
     tb.querySelectorAll("[data-tab]").forEach(a => { const on = a.dataset.tab === tabOn; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     const cbd = document.getElementById("cart-badge");
-    if (cbd) { const n = sepetSay(); cbd.hidden = !n; cbd.textContent = n; }
+    if (cbd) { const n = window.DIPBU_ILK ? cart.length : sepetSay(); cbd.hidden = !n; cbd.textContent = n; }
     document.getElementById("toast").classList.toggle("high", !!r.noTab);
     const cb = document.getElementById("consent"); if (cb) cb.classList.toggle("high", !!r.noTab);
     if (r.after) r.after();
@@ -7724,6 +7740,7 @@
     if (d.cartAdres !== undefined) { closeSheet(true); go("#/adres"); return; }
     if (d.cartShop) { const g = cartRows().filter(r => r.ok && r.x.s === d.cartShop); cartShop(d.cartShop, cartLink(d.cartShop, g)); return; }
     if (d.cartGo) { cartGuide(d.cartGo); return; }
+    if (window.DIPBU_ILK && (d.fopen !== undefined || d.fsrt !== undefined)) { ILK_TIK = d.fsrt !== undefined ? "[data-fsrt]" : '[data-fopen="' + d.fopen + '"]'; return; }
     if (d.fopen !== undefined) { openFilters(d.fopen, !!d.fopen); return; }
     if (d.fsrt !== undefined) { openSort(); return; }
     if (d.fsort !== undefined) { const F = fNorm(parse(routeNow()).params); closeSheet(true); go(findsLink(F, { s: d.fsort, n: 0 })); return; }
