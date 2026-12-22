@@ -2987,6 +2987,24 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("sepette geçerli fiyat: etiket eski fiyatla aynıysa iki kez yazılmaz", rakam(esit.l) === tr(A.old) && esit.m.split(esit.l).length === 2 && esit.y === once.y, esit.m);
     bak("sepette geçerli fiyat: JS hatası yok", !once.h.concat(son.h).length, once.h.concat(son.h).join(" · "));
   });
+  /* Aramada yazım hatası, yazılan beden ve boş kategori (genel kontrol 21, 22, 28) */
+  bolum(30, async () => { if (!katVar) return;
+    const hata = [], ara = async q => { const t = await ac("/ara?q=" + encodeURIComponent(q)), o = { n: 0, oz: "", m: "" }; for (let i = 0; i < 40; i++) { o.n = t.adet(); o.oz = (t.d.querySelector(".qsaw") || {}).textContent || ""; o.m = t.d.getElementById("app").textContent; if (o.n > 0 && !t.d.querySelector(".pcard.sk, .skel")) break; await bekle(250); } await t.durul(); o.n = t.adet(); o.oz = (t.d.querySelector(".qsaw") || {}).textContent || ""; o.m = t.d.getElementById("app").textContent; o.ad = [...t.d.querySelectorAll(".pcard")].map(e => e.textContent.toLocaleLowerCase("tr-TR")); hata.push(...t.hatalar); t.w.close(); return o; };
+    const dogru = await ara("ayakkabı"), yanlis = await ara("ayakabı");
+    bak("arama: \"ayakabı\" düzeltilip aranır ve söylenir", yanlis.n > 1000 && yanlis.n >= dogru.n * 0.9 && /“ayakabı” yerine “ayakkabı” aradık/.test(yanlis.m), yanlis.n + " / " + dogru.n);
+    bak("arama: doğru yazılan sözcük düzeltilmez", !/yerine “/.test(dogru.m));
+    const elise = await ara("elise nevresim"); bak("arama: ürün adında geçen \"Elise\" elbiseye çevrilmez", !/yerine “elbise”/.test(elise.m), elise.n + " ürün");
+    const bedensiz = await ara("kırmızı elbise"), b38 = await ara("kırmızı elbise 38");
+    bak("arama: yazılan beden okunur, yalnız o beden listelenir", /38 beden/.test(b38.oz) && b38.n > 0 && b38.n < bedensiz.n && !b38.ad.some(x => /çocuk|bebek/.test(x)), b38.n + " / " + bedensiz.n + " " + b38.oz);
+    const jean = await ara("jean 32 34"); bak("arama: bel ve boy birlikte okunur", /32-34 beden/.test(jean.oz) && jean.n > 0, jean.n + " " + jean.oz);
+    const air = await ara("nike air max 42"); bak("arama: \"air max 42\" fiyat sınırı sanılmaz", air.n > 0 && !/ TL/.test(air.oz), air.oz);
+    for (const q of ["nike pegasus 41", "40 denye çorap", "5 cepli pantolon"]) { const o = await ara(q); bak("arama: \"" + q + "\" içindeki sayı beden sanılmaz", !/\d beden/.test(o.oz), o.n + " " + o.oz); }
+    // Ürünü olmayan kategori önerilerde çıkmaz, ürünü olan çıkar; hangisinin boş olduğu katalog dizininden okunur
+    const W0 = {}; new Function("window", fs.readFileSync(path.join(KAT, "index.js"), "utf8"))(W0); const M0 = Object.values(W0.KATINDEX.m), dolu = k => M0.some(o => o[k] > 0);
+    const s = await ac("/ara"), oneri = async v => { const el = s.d.getElementById("pq"); el.focus(); el.value = v; el.dispatchEvent(new s.w.Event("input", { bubbles: true })); return [...s.d.querySelectorAll("#qoner a")].map(a => a.getAttribute("href")); };
+    const te = await oneri("tesettür"), mo = await oneri("mont"); bak("boş kategori: Tesettür yalnız ürünü varsa önerilir, dolu kategori önerilir", te.some(h => /urun\/tesettur/.test(h)) === dolu("tesettur") && mo.some(h => /urun\/mont/.test(h)), te.join() + " | " + mo.join()); hata.push(...s.hatalar); s.w.close();
+    bak("arama düzeltmesi ve beden: JS hatası yok", !hata.length, hata.join(" · "));
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }

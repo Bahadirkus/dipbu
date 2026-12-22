@@ -1,0 +1,19 @@
+name: Haftalık ürün denetimi
+# Pazartesi 09:40 (İstanbul): canlı katalogda kategori, kimin için, fiyat, görsel ve bağlantı tutarlılığı (tools/denetim.js --hafta).
+# Hiçbir şeyi değiştirmez, mağazalara istek atmaz. Sınır aşılırsa iş kırmızı biter, GitHub depo sahibine e-posta gönderir.
+on:
+  schedule:
+    - cron: "40 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  denetle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: rm -rf data/katalog && mkdir -p data/katalog && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C data/katalog
+      - run: node --max-old-space-size=4096 tools/denetim.js data/katalog --hafta

@@ -158,7 +158,7 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
 // Sayfa okuyucu (yerel sunucu, ağ dışına çıkmaz): günde bir istek, okunamayan da sayılır; hata kodları; robots.txt'ye uyum
 async function okuyucuTesti() {
   const http = require("http"), { execFile } = require("child_process"), istek = [];
-  const sayfaH = (ad, q) => '<script id="__NEXT_DATA__">' + JSON.stringify({ props: { pageProps: { product: { variants: [{ specs: [{ specName: "size", specValueName: ad }], quantity: q, barcode: "1" }], price: { newPrice: 80, oldPrice: 100, currencyCode: "TRY" } } } } }) + "</script>";
+  const sayfaH = (ad, q) => '<script id="__NEXT_DATA__">' + JSON.stringify({ props: { pageProps: { product: { color: "Gri", variants: [{ specs: [{ specName: "size", specValueName: ad }], quantity: q, barcode: "1" }], price: { newPrice: 80, oldPrice: 100, currencyCode: "TRY" } } } } }) + "</script>";
   const srv = http.createServer((q, r) => { istek.push(q.url + " " + (q.headers["user-agent"] || ""));
     if (q.url === "/robots.txt") return r.end("User-agent: *\nDisallow: /yasak\n");
     if (q.url === "/iyi-p-1") return r.end(sayfaH("38", 2));
@@ -169,7 +169,7 @@ async function okuyucuTesti() {
   await new Promise(ok => srv.listen(0, "127.0.0.1", ok));
   const O = "http://127.0.0.1:" + srv.address().port, TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-oku-"));
   fs.cpSync(__dirname, path.join(TMP, "feed"), { recursive: true });
-  fs.writeFileSync(path.join(TMP, "feed", "stores.json"), JSON.stringify([{ store: "yerel", slug: "yerel", offer: 1, sayfa: "next", sayfaFiyat: true }]));
+  fs.writeFileSync(path.join(TMP, "feed", "stores.json"), JSON.stringify([{ store: "yerel", slug: "yerel", offer: 1, sayfa: "next", sayfaFiyat: true, kisaAd: true }]));
   fs.writeFileSync(path.join(TMP, "aday.json"), JSON.stringify({ s: { yerel: [[O + "/iyi-p-1", 1, ""], [O + "/bozuk-p-2", 0, ""], [O + "/bos-p-3", 0, ""], [O + "/yasak-p-4", 0, ""], [O + "/dun-p-5", 0, ""]] } }));
   // "Günde bir" İstanbul takvim günü: dün 23:59'da okunan ürün (20 saatten yeni olsa da) bugün yeniden okunur
   const gunBasi = Math.floor((Date.now() + 3 * 3600e3) / 86400000) * 1440 - 180;   // bugünün İstanbul 00:00'ı (dakika)
@@ -181,6 +181,7 @@ async function okuyucuTesti() {
   t("okuyucu: dürüst User-Agent, robots.txt yasağına uyuldu (/yasak istenmedi)", istek.every(x => x.endsWith("DipbuBot/1.0 (+https://dipbu.app)")) && !istek.some(x => x.startsWith("/yasak")));
   t("okuyucu: okunan ürünün stoktaki bedeni yazıldı; 502 ve ürün verisiz sayfa yazılmadı", D.u[O + "/iyi-p-1"] && JSON.stringify(D.u[O + "/iyi-p-1"][1]) === '["38"]' && !D.u[O + "/bozuk-p-2"] && !D.u[O + "/bos-p-3"]);
   t("okuyucu: fiyat ve stok aynı istekten kayda geçer", JSON.stringify(D.u[O + "/iyi-p-1"].slice(3)) === "[80,100,1]" && D.fiyatBas.yerel > 0);
+  t("okuyucu: feed'inde renk olmayan mağazanın rengi aynı istekten kayda geçer; okunamayan sayfadan geçmez", D.r && D.r[O + "/iyi-p-1"] === "Gri" && !D.r[O + "/bos-p-3"]);
   t("okuyucu: hata kodları raporda (502)", /hata kodları \{"502":1\}/.test(c1), c1.split("\n").find(l => l.startsWith("yerel")));
   t("okuyucu: aynı gün ikinci çalışma hiçbir ürünü yeniden istemez, okunamayanları da (yalnızca robots.txt)", n1 === 5 && n2 === 1, n1 + " / " + n2);
   t("okuyucu: dün (İstanbul) okunan ürün bugün yeniden okunur, 20 saat geçmemiş olsa da", istek.filter(x => x.startsWith("/dun-p-5")).length === 1 && D.u[O + "/dun-p-5"] && D.u[O + "/dun-p-5"][1][0] === "41");

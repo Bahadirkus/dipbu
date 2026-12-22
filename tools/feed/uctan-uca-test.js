@@ -18,7 +18,7 @@ let cikti = "";
 const calis = ek => execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
   env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }, ek) });
 try {
-  fs.writeFileSync(path.join(T, "b.json"), JSON.stringify({ v: 1, u: {}, sp: { "https://www.ms.com/urun-301": [Math.floor(Date.now() / 6e4) - 60, 679.92, 799.9, 679.92, "", 1], "https://www.ms.com/urun-302": [Math.floor(Date.now() / 6e4) - 60, 2499.92, 2999.9, 2499.92, "", 1] } }));
+  fs.writeFileSync(path.join(T, "b.json"), JSON.stringify({ v: 1, u: {}, r: { "https://www.jeanslab.com/mont-p-401": "Gri" }, sp: { "https://www.ms.com/urun-301": [Math.floor(Date.now() / 6e4) - 60, 679.92, 799.9, 679.92, "", 1], "https://www.ms.com/urun-302": [Math.floor(Date.now() / 6e4) - 60, 2499.92, 2999.9, 2499.92, "", 1] } }));
   cikti = calis({ BEDEN_FILE: path.join(T, "b.json") });
 } catch (e) { console.log("KALDI: feed hattı çöktü\n" + String(e.stdout || "").slice(-600) + String(e.stderr || "").slice(-600)); process.exit(1); }
 const w = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^koton-/.test(f)).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w));
@@ -35,7 +35,11 @@ const katOf = s => { const w4 = {}; fs.readdirSync(path.join(T, "data", "katalog
 const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KF = katOf("fitmoda"), KSL = katOf("slazenger"), KFL = katOf("flo");
 const duzRow = K => Object.values(K).flatMap(o => o.r.map(a => ({ n: a[0], now: a[1], u: o.ub + a[3], im: JSON.stringify(a), sz: a[6] }))), SA = duzRow(katOf("konyalisaat")).filter(x => /PWG/.test(x.n)), SP = duzRow(katOf("sportive")).filter(x => /Monarch/.test(x.n));
 const bul = (K, k, re) => (((K[k] || {}).r) || []).find(a => re.test(a[0])) || null;
+const JL = duzRow(katOf("jeanslab")), KD = (() => { try { return JSON.parse(fs.readFileSync(path.join(T, "data", "katalog", "denetim-kategori.json"), "utf8")); } catch (e) { return { s: {} }; } })();
 const T2 = [
+  ["Jeanslab: adı yalnız MONT olan ürün renk (sayfadan) ve kimin için olduğuyla yazılır; rengi okunmamış olanda renk uydurulmaz, ikisi tek model sayılmaz", JL.some(x => x.n === "GRİ ERKEK MONT" && /p-401$/.test(x.u) && /"Gri"/.test(x.im)) && JL.some(x => x.n === "ERKEK MONT" && /p-402$/.test(x.u))],
+  ["30 bedenli ürünün bütün bedenleri katalogda", duzRow(katOf("gap")).some(x => /Yüksek Bel Jean/.test(x.n) && x.sz.length === 30)],
+  ["kategori denetimi: mağaza başına ürün, yol çelişkisi ve tanınmayan tür sayısı yazılıyor", KD.s.jeanslab && KD.s.jeanslab.n > 1 && KD.s.jeanslab.yok["YENİ BÖLÜM"] === 1 && !KD.s.tac],
   ["aynı grupta adı farklı satır başka ürün sayılır, renk olarak eklenmez", !Object.values(rn.m).some(l => l.some(a => /Koşu/.test(a[0]))) && !(pw.DEALS || []).some(x => x.s === "colins" && /Koşu/.test(x.n))],
   ["renk birleştirme: iki renk katalogda aynı model kimliğiyle", sw.length === 2 && !!sw[0][10] && sw[0][10] === sw[1][10]],
   ["renk birleştirme: dip listesinde modelin yalnızca bir rengi", (pw.DEALS || []).filter(x => x.s === "colins" && /Sweatshirt/.test(x.n)).length === 1],

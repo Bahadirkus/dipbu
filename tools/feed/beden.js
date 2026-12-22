@@ -22,7 +22,7 @@ const yerTutucu = v => YER_TUTUCU.test(String(v == null ? "" : v).trim()) || !St
 const TEK_BEDEN = /^(TEK ?EBAT|TEK ?BEDEN|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE|OS|TU)$/i;
 const tekBeden = v => TEK_BEDEN.test(String(v == null ? "" : v).trim());
 const SINIR_DK = 38 * 60;
-const AYAR = require("./beden-ayar.json");   // { gizle: false | true | ["hotic", ...] (yalnızca bu mağazalarda) }
+const { kisa } = require("./kisa-ad.js"), AYAR = require("./beden-ayar.json");   // { gizle: false | true | ["hotic", ...] (yalnızca bu mağazalarda) }
 
 /* Bedensiz ürün türü: adda bu sözcüklerden biri ürünün kendisi olarak geçiyorsa (bir giysinin süsü değilse).
    "Şal yaka", "atkı detaylı", "kemerli", "eldivenli" gibi niteleyiciler sayılmaz (sözcük sınırı + izleyen niteleyici).
@@ -60,6 +60,8 @@ function uygula(cfg, rows, durum, simdiDk) {
   const U = (durum && durum.u) || {}, sayac = { bedenli: 0, feedBeden: 0, tekBeden: 0, bedensizTur: 0, aday: 0, dolu: 0, sayfaTek: 0, gizli: 0, neden: {}, kat: {} }, aday = [];
   for (const r of rows) {
     if (cfg.sayfaFiyat && cfg.sayfa && !String(r.u).includes("#")) aday.push([r.u, r.old > r.now ? 1 : 0, r.gt || ""]);   // fiyatı da okunur: her tür
+    // Adı yalnız türü olan bedensiz ürün (Jeanslab "KEMER"): sayfası yalnız rengi için okunur
+    if (cfg.kisaAd && cfg.sayfa && !cfg.sayfaFiyat && kisa(r.n) && !String(r.u).includes("#") && (!BEDENLI.has(r.p) || bedensizTur(r.n))) aday.push([r.u, r.old > r.now ? 1 : 0, r.gt || ""]);
     if (!BEDENLI.has(r.p)) continue;
     sayac.bedenli++;
     const K = sayac.kat[r.p] = sayac.kat[r.p] || { toplam: 0, dolu: 0, gizli: 0 }; K.toplam++;
