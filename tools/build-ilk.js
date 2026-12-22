@@ -19,8 +19,8 @@ if (bas < 0 || son - bas - 1 !== D.length) { console.log("ilk ekran listesi: pro
 const an = v => new Date(v + ":00+03:00").getTime(), GOR = w.PRODUCT_SEEN || {}, SON = Math.max(0, ...Object.values(GOR).map(an).filter(t => t > 0));
 const uygun = D.map((x, i) => {
   const eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now, olc = x.onc > eff ? x.onc : x.r30 > eff ? x.r30 : 0, yeter = olc - eff >= 5 && (olc - eff) / olc >= 0.01;
-  const ref = yeter ? olc : x.old, ger = yeter && ((x.r30 > 0 && x.tk >= 1 && eff < x.r30) || (x.onc > eff && x.dd >= 0 && x.dd <= 30));
-  return { x, i, eff, pct: ref > eff ? Math.round((1 - eff / ref) * 100) : 0, img: (w.IMG_OK || {})[x.s] ? x.img : "", ok: ger || (x.old > eff && !(x.r30 > 0 && x.tk >= 7 && eff >= x.r30)) };
+  const ger = yeter && ((x.r30 > 0 && x.tk >= 1 && eff < x.r30) || (x.onc > eff && x.dd >= 0 && x.dd <= 30)), ref = ger ? olc : x.old;
+  return { x, i, eff, pct: ref > eff ? Math.round((1 - eff / ref) * 100) : 0, img: (w.IMG_OK || {})[x.s] ? x.img : "", ok: ger || x.old > eff };
 }).filter(({ x, ok }) => ok && w.BRANDS[x.s] && KAT.has(x.p) && !EV.has(x.p) && x.u && !(GOR[x.s] && SON - an(GOR[x.s]) > 14 * 3600e3))
   .sort((a, b) => (b.x.pz || 0) - (a.x.pz || 0) || b.pct - a.pct || a.eff - b.eff);
 const sec = new Set(), kat = {};
