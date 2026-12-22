@@ -218,6 +218,8 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       const sep = () => JSON.parse(v.t.w.localStorage.getItem("ir-cart")), para = s => parseFloat(String(s).replace(/[^\d,]/g, "").replace(",", "."));
       const topl = para((v.t.d.querySelector(".cbar-t b") || {}).textContent), kart = [...v.t.d.querySelectorAll(".cgroup h3 .n")].reduce((q, e) => q + para(e.textContent), 0);
       bak("sepet sayfası: genel toplam mağaza tutarları ve bilinen kargodur", kart > 0 && topl >= kart - 0.01 && topl < kart + 300, topl + " / " + kart);
+      const hz = [...v.t.d.querySelectorAll(".crow")].map(e => [(e.querySelector("a.cad") || {}).hash || "", (e.querySelector("a.cgor") || {}).textContent, (e.querySelector("a.cgor") || {}).href || ""]);
+      bak("sepet sayfası: ürün Dipbu sayfasına, alt bağlantı mağazadaki ürüne gider", hz.length === 2 && hz.every(h => /^#\/dipbu\?p=/.test(h[0]) && /mağazasında gör$/.test(h[1]) && /^https:/.test(h[2])) && hz.some(h => h[1] === "Koton mağazasında gör"), JSON.stringify(hz));
       await v.bas("[data-cart-beden]"); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
       bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector("[data-cart-beden]") || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
