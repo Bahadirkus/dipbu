@@ -18,7 +18,7 @@ let cikti = "";
 const calis = ek => execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
   env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }, ek) });
 try {
-  fs.writeFileSync(path.join(T, "b.json"), JSON.stringify({ v: 1, u: {}, sp: { "https://www.ms.com/urun-301": [Math.floor(Date.now() / 6e4) - 60, 679.92, 799.9], "https://www.ms.com/urun-302": [Math.floor(Date.now() / 6e4) - 60, 2499.92, 2999.9] } }));
+  fs.writeFileSync(path.join(T, "b.json"), JSON.stringify({ v: 1, u: {}, sp: { "https://www.ms.com/urun-301": [Math.floor(Date.now() / 6e4) - 60, 679.92, 799.9, 679.92, "", 1], "https://www.ms.com/urun-302": [Math.floor(Date.now() / 6e4) - 60, 2499.92, 2999.9, 2499.92, "", 1] } }));
   cikti = calis({ BEDEN_FILE: path.join(T, "b.json") });
 } catch (e) { console.log("KALDI: feed hattı çöktü\n" + String(e.stdout || "").slice(-600) + String(e.stderr || "").slice(-600)); process.exit(1); }
 const w = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^koton-/.test(f)).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w));

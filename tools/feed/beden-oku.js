@@ -17,7 +17,7 @@
        eklenir. Bu mağazada bedensiz türler (çanta, şapka) de okunur. Kullanımı: tools/feed/run.js, yalnızca feed dosyası eskiyse.
      - Sepet fiyatı: stores.json "sepetSayfa" mağazasında (M&S, Hatemoğlu, Sportive) feed yalnız sepette geçerli tutarı verir ama bunu söylemez.
        Aday ürünler (tools/feed/sepette.js) okunur: durum.sp[adres] = [okunduğu an, sepet tutarı (0 = sayfada yok), etiket fiyatı, okurken bizdeki
-       fiyat]. Bu mağazalar en çok 55 dakika okunur (en uzun beden okumasından kısa: ürün yenilemeyi geciktirmez); kalanı ertesi gün öne geçer.
+       fiyat, sayfanın gösterdiği beden, stokta mı]. Bu mağazalar en çok 55 dakika okunur (en uzun beden okumasından kısa: ürün yenilemeyi geciktirmez); kalanı ertesi gün öne geçer.
      - Stokta olmayan beden yazılmaz. Sonuç: durum.u[adres] = [okunduğu an (dakika), [stoktaki bedenler], [bütün bedenler]].
        Okunamayan ürünün eski kaydına dokunulmaz (süresi dolunca kendiliğinden geçersiz olur: tools/feed/beden.js SINIR_DK).
      - Yönlendirilen sayfa ancak feed'deki barkod (gtin) sayfadaki bedenlerden birinin barkoduysa kabul edilir
@@ -75,10 +75,11 @@ async function magaza(cfg, liste, D, t0, gunluk) {
     let ok = false;
     if (r.st === 404 || r.st === 410) { U[u] = SP ? [dk(), 0, 0] : [dk(), [], []]; st.kalkmis++; ok = true; }
     else if (r.st === 200 && SP) {
-      // Başka adrese yönlenen sayfa (aynı modelin başka seçeneği) yalnızca sepet tutarı bizdekiyle kuruşuna aynıysa kabul edilir
-      const v = SP.sayfaOku(r.body), sf = v && SP.sepetFiyati(s, r.body, v.now), b = sf ? sf[0] : 0;
-      if (!v) st.okunamadi++; else if (yolu(r.url || istek) !== yolu(istek) && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
-      else { U[u] = [dk(), b, sf ? sf[1] : v.stok ? v.now : 0, bizim]; st.okunan++; ok = true; if (b) st.sepet = (st.sepet || 0) + 1; }
+      /* M&S ürünü, adresinde bedeni yazan başka adrese yönlendiriyor (646 okumanın 392'si; ?integration_size=20). Sayfa o bedenin fiyatını ve stoğunu
+         gösterir: kayda beden de yazılır. Bedeni yazmayan yönlenme yalnızca sepet tutarı bizdekiyle kuruşuna aynıysa kabul edilir. */
+      const v = SP.sayfaOku(r.body), sf = v && SP.sepetFiyati(s, r.body, v.now), b = sf ? sf[0] : 0; let bd = ""; try { bd = new URL(r.url || u).searchParams.get("integration_size") || ""; } catch (e) {}
+      if (!v) st.okunamadi++; else if (yolu(r.url || istek) !== yolu(istek) && !bd && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
+      else { U[u] = [dk(), b, sf ? sf[1] : v.now, bizim, bd, v.stok ? 1 : 0]; st.okunan++; ok = true; if (b) st.sepet = (st.sepet || 0) + 1; }
     }
     else if (r.st === 200) {
       const o = cfg.sayfa === "akinon" ? sayfa.akinonOku(r.body) : sayfa.nextOku(r.body);
