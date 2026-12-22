@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dipbu · Yönetim</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/yonetim.css?v=1">
+<link rel="stylesheet" href="assets/yonetim.css?v=2">
 </head>
 <body>
 <header class="ust"><div>
@@ -68,7 +68,7 @@
   }
 
   // --- Sekmeler ---
-  var SEKMELER = [["ozet", "Özet"], ["uyeler", "Üyeler"], ["gelir", "Gelir"], ["kodlar", "Kodlar"], ["urunler", "Sistem"], ["bildirim", "Bildirim"], ["ayarlar", "Ayarlar"]];
+  var SEKMELER = [["ozet", "Özet"], ["uyeler", "Üyeler"], ["gelir", "Gelir"], ["kodlar", "Kodlar"], ["urunler", "Sistem"], ["test", "Test"], ["bildirim", "Bildirim"], ["ayarlar", "Ayarlar"]];
   function sekme() { var h = location.hash.slice(1); return SAYFA[h] ? h : "ozet"; }
   function ciz() {
     var s = sekme(); if (!V || !G) return;
@@ -113,6 +113,35 @@
     if (!A.kur) l.push(["ayarlar", "Dolar kuru girilmedi", "Gider TL'ye çevrilemiyor"]);
     else if (Date.now() - A.kurAt > 30 * 864e5) l.push(["ayarlar", "Dolar kuru 30 günden eski", gun(A.kurAt)]);
     return l;
+  }
+  // --- Test: canlı siteyi denetler (assets/denetim.js). Hiçbir şeyi değiştirmez, mağazalara istek gitmez ---
+  var T = null;   // { calis, adim, l: sonuçlar, at, hata }
+  function testYaz() { if (sekme() === "test" && G) $("ozet").innerHTML = SAYFA.test(); }
+  function testAdim(a) { T.adim = a; var e = $("tadim"); if (e) e.textContent = a; }
+  function testBaslat() {
+    if (T && T.calis) return; T = { calis: true, adim: "Site açılıyor…", l: [] }; testYaz();
+    var cerceve = null, D = window.DENETIM;
+    (D ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "assets/denetim.js?v=1"; s.onload = ok; s.onerror = function () { no(new Error("Test dosyası inmedi. Yeniden dene.")); }; document.head.appendChild(s); })).then(function () {
+      D = window.DENETIM; return D.siteyiAc(document);
+    }).then(function (f) {
+      cerceve = f; testAdim("Ürünler taranıyor…"); return new Promise(function (ok) { setTimeout(ok, 50); });
+    }).then(function () {
+      T.l = D.veri(cerceve.contentWindow, Date.now()); testAdim("Dosyalar kontrol ediliyor…");
+      return D.dosya(cerceve.contentWindow, function (u) { return fetch(u, { method: "HEAD" }).then(function (r) { return r.ok; }); });
+    }).then(function (x) {
+      T.l = T.l.concat(x); return D.sayfa(cerceve.contentWindow, Date.now, function (i, n) { testAdim("Sayfalar geziliyor: " + i + " / " + n); });
+    }).then(function (x) { T.l = x.concat(T.l); }).catch(function (e) { T.hata = e.message || "Test tamamlanamadı."; }).then(function () { if (cerceve) cerceve.remove(); T.calis = false; T.at = Date.now(); testYaz(); });
+  }
+  function testSonuc() {
+    var DUR = { sorun: '<span class="eksi">Sorun var</span>', bak: "<span>Göz at</span>", iyi: '<span class="iyi">Sorun yok</span>' }, sira = { sorun: 0, bak: 1, iyi: 2 };
+    var n = function (d) { return T.l.filter(function (r) { return r.durum === d; }).length; }, s = n("sorun"), b = n("bak");
+    var o = T.hata ? '<p class="hata" style="margin-top:16px">Test yarıda kaldı: ' + esc(T.hata) + "</p>" : '<p style="margin:16px 0 10px;font-weight:600" class="' + (s ? "eksi" : "iyi") + '">' + (s ? sayi(s) + " başlıkta sorun var" : "Sitede sorun bulunmadı") + (b ? ", " + sayi(b) + " başlığa göz at" : "") + '.</p>';
+    return o + '<div class="liste sonuc">' + T.l.map(function (r, i) { return [r, i]; }).sort(function (x, y) { return sira[x[0].durum] - sira[y[0].durum] || x[1] - y[1]; }).map(function (x) {
+      var r = x[0], bas = "<span><b>" + esc(r.ad) + '</b><br><span class="alt">' + esc(r.ozet) + "</span></span>" + DUR[r.durum]; if (!r.bul.length) return "<div>" + bas + "</div>";
+      return '<details class="bulgu"' + (r.durum === "sorun" ? " open" : "") + "><summary>" + bas + "</summary>" + r.bul.map(function (g) {
+        return "<p>" + esc(g.yazi) + (g.n ? ": <b>" + sayi(g.n) + "</b>" : "") + "</p>" + (g.ornek.length ? "<ul>" + g.ornek.map(function (y) { return "<li>" + (y.href ? '<a href="' + esc(y.href) + '" target="_blank" rel="noopener">' + esc(y.ad) + "</a>" : esc(y.ad)) + "</li>"; }).join("") + (g.n > g.ornek.length ? "<li>ve " + sayi(g.n - g.ornek.length) + " tane daha</li>" : "") + "</ul>" : "");
+      }).join("") + "</details>";
+    }).join("") + "</div>";
   }
   var GRAFLAR = [["aktif", "Gelen"], ["kayit", "Kayıt"], ["manken", "Mankende gör"], ["foto", "Fotoğraf"], ["magaza_git", "Mağazaya gitme"], ["odeme_ekrani", "Ödeme ekranı"]];
   var gunAd = function (g) { return new Date(g.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" }); };
@@ -169,6 +198,11 @@
         '<h2>Hediye kodları</h2><div class="ayar" style="margin-bottom:12px"><label>Kaç kod<input id="hadet" type="number" min="1" max="50" value="1"></label><label>Kod başına jeton<input id="hjeton" type="number" min="1" max="500" value="20"></label><label>Not<input id="had" maxlength="60" placeholder="ör. çekiliş" style="width:200px"></label><button class="btn" id="hekle">Kod üret</button></div><p class="hata" id="hhata" role="alert"></p>' +
         tablo(["Kod", "Jeton", "Durum", "Not", ""], H.map(function (h) { return ["<b>" + esc(h.kod) + "</b>", sayi(h.jeton), h.kullanildi ? "Kullanıldı" + (h.kullanim_at ? " · " + kisaGun(h.kullanim_at) : "") : h.kapali ? "Durduruldu" : "Kullanılmadı", esc(h.ad), h.kullanildi ? "" : dug(h)]; }), "Henüz hediye kodu yok.", [2, 3]) +
         '<p class="not">Her kodu yalnızca bir kişi kullanır; jeton hesabına eklenir ve süresi dolmaz.</p>';
+    },
+    test: function () {
+      return baslik("Site testi", '<button class="btn" id="testbas"' + (T && T.calis ? " disabled" : "") + ">" + (T && !T.calis ? "Yeniden test et" : "Siteyi test et") + "</button>") +
+        '<p class="alt" id="tadim" role="status">' + (!T ? "Yayındaki siteyi baştan sona kontrol eder; hiçbir şeyi değiştirmez." : T.calis ? esc(T.adim) : "Son test: " + tarih(T.at)) + "</p>" + (T && !T.calis ? testSonuc() : "") +
+        (T && T.calis ? "" : '<p class="not">Onay, son 24 saat, fiyat, stok, beden ve kategoriler mağazaların bize verdiği son listeyle karşılaştırılır. Mağazada son okumadan sonra biten ürün burada görünmez.</p>');
     },
     urunler: function () {
       var M = magazalar(), top = M.reduce(function (a, m) { return a + m.n; }, 0), k = G.kapasite, son = M.length ? Math.min.apply(null, M.map(function (m) { return m.t; })) : 0;
@@ -270,6 +304,7 @@
     else if (t.id === "dahaUye") { UN += 100; uyeCiz(); }
     else if (t.id === "uyeKapat") uyeKapat();
     else if (t.id === "yenile") yukle();
+    else if (t.id === "testbas") testBaslat();
     else if (t.id === "cik") { P = ""; try { sessionStorage.removeItem("dipbu-yonetim"); } catch (x) {} location.reload(); }
     else if (t.id === "kekle") yap(t, "/kod", { kod: $("kkod").value, ad: $("kad").value }, "khata");
     else if (t.id === "hekle") yap(t, "/hediye", { adet: $("hadet").value, jeton: $("hjeton").value, ad: $("had").value }, "hhata");
