@@ -92,6 +92,22 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
   const G = require("./beden-ayar.json").gizle;
   t("beden-ayar.json: gizleme yalnızca Hotiç, JeansLab, Columbia (Ayakkabı Dünyası, Fitmoda gizlenmez)", Array.isArray(G) && G.sort().join(",") === "columbia,hotic,jeanslab"); }
 
+// Sayfadan fiyat (Columbia): örnekler 22 Aralık 2026'da okunan sayfalardan
+{ const S = require("./sayfa-beden.js"), M = (text, ek) => Object.assign({ text, showOnWeb: true, startDate: "2026-11-25T08:34:00", endDate: "2027-07-31T08:34:00" }, ek), an = Date.parse("2026-12-22T12:00:00Z");
+  const p = (n, o, l) => ({ price: { newPrice: n, oldPrice: o, currencyCode: "TRY" }, sectionGroupedTexts: { ProductDetail: { section3: l || [] } } }), f = (...a) => JSON.stringify(S.nextFiyat(p(...a), an));
+  t("sayfa fiyatı: indirimli fiyat", f(1159.96, 2899.9, [M("Columbia Dünyası Üyelerine Sepette Ek %5 İndirim")]) === "[1159.96,2899.9]");
+  t("sayfa fiyatı: tek ürünün sepet fiyatı alınır, 2 ürün koşullusu alınmaz", f(1999.9, 1999.9, [M("1 Üründe Sepette 1.799,91 TL"), M("2 Ürün ve Üzerinde Sepette 1.599,92 TL")]) === "[1799.91,1999.9]" && f(1999.9, 1999.9, [M("Sepette 1.599,92 TL")]) === "[1599.92,1999.9]");
+  t("sayfa fiyatı: süresi geçmiş ya da gizli metin alınmaz", f(1999.9, 1999.9, [M("Sepette 1.599,92 TL", { endDate: "2026-12-01T00:00:00" }), M("Sepette 1.499,92 TL", { showOnWeb: false })]) === "[1999.9,1999.9]");
+  t("sayfa fiyatı: fiyat yoksa ya da TL değilse boş", S.nextFiyat({}) === null && S.nextFiyat({ price: { newPrice: 5, currencyCode: "EUR" } }) === null);
+  const sm = 30000000, eski = new Date((sm - 6 * 1440) * 60000).toUTCString(), yeni = new Date((sm - 60) * 60000).toUTCString(), C = { store: "columbia", sayfa: "next", sayfaFiyat: true };
+  const D = { fiyatBas: { columbia: 1 }, u: { a: [sm - 60, [], [], 80, 100, 1], b: [sm - 39 * 60, ["M"], ["M"], 80, 100, 1], c: [sm - 60, [], ["M"], 80, 100, 0], d: [sm - 60, [], []] } };
+  const dene = (lm, d) => { const R = "abcde".split("").map(u => ({ u, now: 90, old: 100 })), P = { a: 90, b: 90, c: 90, d: 90, e: 90, x: 90 }, s = B.sayfaFiyat(C, R, P, d, lm, sm); return { s, R, P }; };
+  let r = dene(eski, D); t("feed eskiyse: okunan fiyat yazılır; eski okuma, stoğu biten, kalkan, hiç okunmayan çıkar; geçmişe yazılmaz", r.R.length === 1 && r.R[0].now === 80 && JSON.stringify(r.P) === '{"a":80}' && r.s.cikan === 4, JSON.stringify(r));
+  r = dene(yeni, D); t("feed yeniyse feed fiyatı kalır", r.s === null && r.R.length === 5 && r.R[0].now === 90);
+  r = dene(eski, { u: {} }); t("fiyat hiç okunmadan mağazaya dokunulmaz", r.s === null && r.R.length === 5);
+  const a = B.uygula(C, [{ u: "x", n: "Bere", p: "aksesuar", sz: ["STD"], now: 1, old: 2 }, { u: "y", n: "Tişört", p: "tisort", sz: ["STD"], now: 1, old: 1 }], { u: {} }, sm).aday;
+  t("sayfaFiyat mağazasında bedensiz tür de okunur, ürün bir kez", a.map(x => x[0]).join() === "x,y"); }
+
 // Gizleme anahtarı mağaza bazında (21 Aralık: yalnızca Hotiç, Jeanslab, Columbia)
 { const e = process.env.BEDEN_GIZLE;
   process.env.BEDEN_GIZLE = "hotic,jeanslab,columbia"; const a = B.gizle("hotic") && B.gizle("columbia") && !B.gizle("ayakkabidunyasi") && !B.gizle("fitmoda");
@@ -142,7 +158,7 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
 // Sayfa okuyucu (yerel sunucu, ağ dışına çıkmaz): günde bir istek, okunamayan da sayılır; hata kodları; robots.txt'ye uyum
 async function okuyucuTesti() {
   const http = require("http"), { execFile } = require("child_process"), istek = [];
-  const sayfaH = (ad, q) => '<script id="__NEXT_DATA__">' + JSON.stringify({ props: { pageProps: { product: { variants: [{ specs: [{ specName: "size", specValueName: ad }], quantity: q, barcode: "1" }] } } } }) + "</script>";
+  const sayfaH = (ad, q) => '<script id="__NEXT_DATA__">' + JSON.stringify({ props: { pageProps: { product: { variants: [{ specs: [{ specName: "size", specValueName: ad }], quantity: q, barcode: "1" }], price: { newPrice: 80, oldPrice: 100, currencyCode: "TRY" } } } } }) + "</script>";
   const srv = http.createServer((q, r) => { istek.push(q.url + " " + (q.headers["user-agent"] || ""));
     if (q.url === "/robots.txt") return r.end("User-agent: *\nDisallow: /yasak\n");
     if (q.url === "/iyi-p-1") return r.end(sayfaH("38", 2));
@@ -153,7 +169,7 @@ async function okuyucuTesti() {
   await new Promise(ok => srv.listen(0, "127.0.0.1", ok));
   const O = "http://127.0.0.1:" + srv.address().port, TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-oku-"));
   fs.cpSync(__dirname, path.join(TMP, "feed"), { recursive: true });
-  fs.writeFileSync(path.join(TMP, "feed", "stores.json"), JSON.stringify([{ store: "yerel", slug: "yerel", offer: 1, sayfa: "next" }]));
+  fs.writeFileSync(path.join(TMP, "feed", "stores.json"), JSON.stringify([{ store: "yerel", slug: "yerel", offer: 1, sayfa: "next", sayfaFiyat: true }]));
   fs.writeFileSync(path.join(TMP, "aday.json"), JSON.stringify({ s: { yerel: [[O + "/iyi-p-1", 1, ""], [O + "/bozuk-p-2", 0, ""], [O + "/bos-p-3", 0, ""], [O + "/yasak-p-4", 0, ""], [O + "/dun-p-5", 0, ""]] } }));
   // "Günde bir" İstanbul takvim günü: dün 23:59'da okunan ürün (20 saatten yeni olsa da) bugün yeniden okunur
   const gunBasi = Math.floor((Date.now() + 3 * 3600e3) / 86400000) * 1440 - 180;   // bugünün İstanbul 00:00'ı (dakika)
@@ -164,6 +180,7 @@ async function okuyucuTesti() {
   srv.close(); fs.rmSync(TMP, { recursive: true, force: true });
   t("okuyucu: dürüst User-Agent, robots.txt yasağına uyuldu (/yasak istenmedi)", istek.every(x => x.endsWith("DipbuBot/1.0 (+https://dipbu.app)")) && !istek.some(x => x.startsWith("/yasak")));
   t("okuyucu: okunan ürünün stoktaki bedeni yazıldı; 502 ve ürün verisiz sayfa yazılmadı", D.u[O + "/iyi-p-1"] && JSON.stringify(D.u[O + "/iyi-p-1"][1]) === '["38"]' && !D.u[O + "/bozuk-p-2"] && !D.u[O + "/bos-p-3"]);
+  t("okuyucu: fiyat ve stok aynı istekten kayda geçer", JSON.stringify(D.u[O + "/iyi-p-1"].slice(3)) === "[80,100,1]" && D.fiyatBas.yerel > 0);
   t("okuyucu: hata kodları raporda (502)", /hata kodları \{"502":1\}/.test(c1), c1.split("\n").find(l => l.startsWith("yerel")));
   t("okuyucu: aynı gün ikinci çalışma hiçbir ürünü yeniden istemez, okunamayanları da (yalnızca robots.txt)", n1 === 5 && n2 === 1, n1 + " / " + n2);
   t("okuyucu: dün (İstanbul) okunan ürün bugün yeniden okunur, 20 saat geçmemiş olsa da", istek.filter(x => x.startsWith("/dun-p-5")).length === 1 && D.u[O + "/dun-p-5"] && D.u[O + "/dun-p-5"][1][0] === "41");

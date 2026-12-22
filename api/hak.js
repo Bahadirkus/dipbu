@@ -100,6 +100,7 @@ export class Defter extends DurableObject {
     /* Yönetim (22 Aralık 2026). magaza_tik: hangi mağazaya kaç kez gidildi, yalnızca gün + mağaza toplamı (kimlik yazılmaz).
        islem: yönetim sayfasından yapılan değişiklikler; üyenin e-postası değil numarası yazılır (hesap silinince kime ait olduğu bulunamaz). */
     q("CREATE TABLE IF NOT EXISTS magaza_tik (gun TEXT NOT NULL, magaza TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (gun, magaza))");
+    q("CREATE TABLE IF NOT EXISTS anlik (u TEXT PRIMARY KEY, t INTEGER NOT NULL, deger TEXT NOT NULL)");   // api/anlik.js: ürün sayfasından son okuma (1 gün saklanır, kişi bilgisi yok)
     q("CREATE TABLE IF NOT EXISTS islem (t INTEGER NOT NULL, tur TEXT NOT NULL, no TEXT, ayrinti TEXT)");
     ctx.storage.sql.exec("INSERT OR IGNORE INTO ayar (ad, deger) VALUES ('magaza_bas', ?)", String(Date.now()));
     ctx.storage.sql.exec("INSERT OR IGNORE INTO ayar (ad, deger) VALUES ('tuketim_bas', ?)", String(Date.now()));   // sayacın başladığı an
@@ -406,6 +407,20 @@ export class Defter extends DurableObject {
   }
   ayarYaz(ad, deger) { this._q("INSERT OR REPLACE INTO ayar (ad, deger) VALUES (?, ?)", ad, String(deger)); return this._ayar(ad); }
   ayarOku(ad) { return this._ayar(ad); }
+  /* Anlık fiyat (api/anlik.js): taze okuma varsa o; yoksa mağazaya istek hakkı (engel, günlük sınır, saniyede bir). Hak verilince sayılır. */
+  anlikAl(u, m, t, taze, gunluk) {
+    const e = this._bir("SELECT t, deger FROM anlik WHERE u = ?", u); if (e && t - e.t < taze) return { veri: JSON.parse(e.deger) };
+    const M = this._anlikM(m), g = gunAnahtari(t); if (M.gun !== g) { M.gun = g; M.n = 0; M.bos = 0; }
+    if (M.dur > t) return { bos: "engel" }; if (M.n >= gunluk) return { bos: "sınır" }; if (t - (M.son || 0) < 1000) return { bos: "yoğun" };
+    M.n++; M.son = t; this.ayarYaz("anlik:" + m, JSON.stringify(M));
+    return { robots: t - (M.rt || 0) < GUN ? this._ayar("anlikR:" + m) || "" : null };
+  }
+  _anlikM(m) { try { return JSON.parse(this._ayar("anlik:" + m)) || {}; } catch (e) { return {}; } }
+  anlikRobots(m, metin, t) { const M = this._anlikM(m); M.rt = t; this.ayarYaz("anlikR:" + m, metin); this.ayarYaz("anlik:" + m, JSON.stringify(M)); }
+  anlikYaz(u, m, t, v, ek) {
+    this._q("INSERT OR REPLACE INTO anlik (u, t, deger) VALUES (?, ?, ?)", u, t, JSON.stringify(v));
+    if (v.bos) { const M = this._anlikM(m); M.bos = (M.bos || 0) + 1; M.neden = v.bos; if (ek && ek.dur) M.dur = t + GUN; this.ayarYaz("anlik:" + m, JSON.stringify(M)); }
+  }
   kodEkle(kod, ad) {
     kod = String(kod || "").trim().toUpperCase(); if (!/^[A-Z0-9_-]{2,24}$/.test(kod)) return { hata: "Kod 2-24 harf, rakam, - ya da _ olmalı." };
     if (this._bir("SELECT kod FROM kod WHERE kod = ?", kod)) return { hata: "Bu kod zaten var." };
@@ -429,6 +444,7 @@ export class Defter extends DurableObject {
     const t = Date.now(), bugun = gunAnahtari(t); if (this._ayar("temizlik") === bugun) return false;
     this._q("DELETE FROM olay WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM aktif WHERE gun < ?", gunAnahtari(t - 400 * GUN));
     this._q("DELETE FROM magaza_tik WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM islem WHERE t < ?", t - 400 * GUN);
+    this._q("DELETE FROM anlik WHERE t < ?", t - GUN);
     this._tuketimAyir("gun < ?", gunAnahtari(t - 400 * GUN));   // 400 günden eski tüketim kişiden ayrılır, toplamda kalır
     this.ayarYaz("temizlik", bugun); return true;
   }

@@ -28,7 +28,7 @@
   "use strict";
   var API = "https://dipbu-api.dipbu-app.workers.dev/hak/yonetim", GH = "https://api.github.com/repos/Bahadirkus/dipbu/actions/workflows/";
   // V: kullanım özeti (/ozet) · G: gelir, tüketim ve üyeler (/genel) · IS: GitHub işleri (null: alınamadı) · SG: sunucu sağlığı · YN: son feed okuması (data/yenileme.json)
-  var P = "", V = null, G = null, IS = {}, SG = null, YN = null, DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100;
+  var P = "", V = null, G = null, IS = {}, SG = null, YN = null, TU = [], DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var sayi = function (n) { return (+n || 0).toLocaleString("tr-TR"); };
@@ -62,7 +62,8 @@
     var al = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }, bitti = function () { if (/^(ozet|urunler)$/.test(sekme())) ciz(); };
     Promise.all(ISLER.map(function (x) { return al(GH + x[0] + "/runs?branch=main&per_page=1").then(function (j) { var r = (j.workflow_runs || [])[0]; IS[x[0]] = r ? { t: Date.parse(r.run_started_at || r.created_at), s: r.status === "completed" ? r.conclusion : "suruyor", u: r.html_url } : null; }).catch(function () { IS[x[0]] = null; }); })
       .concat(al(API.replace("/hak/yonetim", "/saglik")).then(function (j) { SG = j; }).catch(function () { SG = null; }))
-      .concat(al("data/yenileme.json?t=" + Date.now()).then(function (j) { YN = j; }).catch(function () { YN = null; }))).then(bitti);
+      .concat(al("data/yenileme.json?t=" + Date.now()).then(function (j) { YN = j; }).catch(function () { YN = null; }))
+      .concat(al("data/test-uyari.json?t=" + Date.now()).then(function (j) { TU = Array.isArray(j) ? j : []; }).catch(function () { TU = []; }))).then(bitti);
     ["data/campaigns.js", "data/katalog/index.js"].forEach(function (u) { var s = document.createElement("script"); s.src = u + "?t=" + Math.floor(Date.now() / 6e5); s.onload = bitti; document.head.appendChild(s); });
   }
 
@@ -94,7 +95,10 @@
     if (g && !g.anahtar) l.push(["urunler", "Güncelleme anahtarı girilmedi", "Güncelleme GitHub saatine kalıyor"]);
     else if (g && g.hata === "anahtar geçersiz") l.push(["urunler", "Güncelleme anahtarı geçersiz", "Yenisi oluşturulmalı"]);
     else if (g && g.bitis && g.bitis - Date.now() < 21 * 864e5) l.push(["urunler", "Güncelleme anahtarının süresi doluyor", gun(g.bitis)]);
-    if (e.length) l.push(["urunler", sayi(e.length) + " mağaza fiyat dosyasını yenilemiyor", e.map(function (k) { return esc((B[k] || {}).name || k) + " (" + kisaGun(YN.eski[k]) + ")"; }).join(", ")]);
+    if (TU.length) l.push(["urunler", sayi(TU.length) + " test uyarısı, fiyatlar yayınlandı", TU.map(esc).join(", ")]);
+    Object.keys((YN && YN.toplu) || {}).forEach(function (k) { var t = YN.toplu[k], ad = esc((B[k] || {}).name || k), ne = t.art + t.az ? sayi(t.ort) + " üründen " + sayi(t.art) + " zamlandı, " + sayi(t.az) + " ucuzladı" : sayi(t.kayip) + " ürün birden kalktı";
+      if (t.sonuc === "uyusmuyor") l.push(["urunler", ad + " fiyatları sitesiyle uyuşmuyor, ürünleri gizlendi", ne]); else if (t.sonuc === "belirsiz") l.push(["urunler", ad + " fiyatları topluca değişti, sitesinden doğrulanamadı", ne]); });
+    if (e.length) l.push(["urunler", sayi(e.length) + " mağaza fiyat dosyasını yenilemiyor", e.map(function (k) { return esc((B[k] || {}).name || k) + " (" + kisaGun(YN.eski[k]) + ((YN.gizli || []).indexOf(k) >= 0 ? ", ürünleri gizlendi" : (YN.sayfa || []).indexOf(k) >= 0 ? ", fiyat sitesinden okunuyor" : "") + ")"; }).join(", ")]);
     return l;
   }
   // Yalnızca bir şey yapılması gereken durumlar
