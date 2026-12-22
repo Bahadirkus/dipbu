@@ -96,7 +96,8 @@ function katalogFiyat(izle, dir, kat) {   // kat verilirse ürünün kategorisi 
   let l = []; try { l = fs.readdirSync(dir); } catch (e) { return out; }
   for (const f of l) {
     if (!/\.js$/.test(f) || /^(ek|renk)-|^(index|suzgec)/.test(f)) continue;
-    for (const [ad, d] of Object.entries(pencere(path.join(dir, f), {}).KATALOG || {})) {
+    const w = pencere(path.join(dir, f), {});   // gizli.js: daha ucuzu başka mağazada olan ürün listelenmez ama favorideyse bildirimi sürer
+    for (const [ad, d] of Object.entries(w.KATALOG || w.KATGIZLI || {})) {
       if (!d || !d.r || Date.now() - an(d.at) > TAZE_MS) continue;   // bu okumada okunamamış mağaza: fiyatı doğrulanamaz
       for (const a of d.r) { const p = pidOf(d.ub + a[3]); if (ist.has(p) && a[1] > 0) { out[p] = a[1]; if (kat) kat[p] = ad.split("|")[1]; } }
     }
