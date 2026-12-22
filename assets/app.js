@@ -7337,7 +7337,7 @@
       /* iOS Ayarlar düzeni: hesap → alışveriş (kişiler, adres, özel alarm) → bildirimler → hesap işlemleri → bilgi → silme */
       '<section class="section"><h2 class="pr-baslik">Kişilerim</h2><div class="p-card pr-grup">' +
           KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '">' + kisiYuz(k) + "<span><b>" + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
-          '<a class="p-row" href="#/kisi/yeni"><i class="kisi-yuz arti" aria-hidden="true">' + I.plus + "</i><span>" + (KISILER.length ? "Yeni kişi ekle" : "Kişi ekle") + "<br><small>Beden, ölçü ve avatar</small></span>" + I.chev + "</a>" +
+          '<a class="p-row" href="#/kisi/yeni"><i class="kisi-yuz arti" aria-hidden="true">' + I.plus + "</i><span>" + (KISILER.length ? "Yeni kişi ekle<br><small>Eşin, çocuğun ya da bir yakının için" : "Kendini ekle<br><small>Beden, ölçü ve avatar") + "</small></span>" + I.chev + "</a>" +
         "</div></section>" + (ADRES_ACIK() || (UYE && HAK && HAK.plus && PUSH) ? '<section class="section"><h2 class="pr-baslik">Alışveriş</h2>' + (ADRES_ACIK() ? '<div class="p-card pr-grup">' : "") : "") +
           (ADRES_ACIK() ? '<a class="p-row" href="#/adres"><span>' + (addr ? "Teslimat adresim<br><small>" + esc(addrLines(addr)[2] || "") + "</small>" : "Teslimat adresi ekle<br><small>Mağazanın ödeme formu senin yerine doldurulur</small>") + "</span>" + I.chev + "</a></div>" : "") +
         (ADRES_ACIK() && addr && !addrOk(addr) ? '<p class="note fld-err">Adresinde eksik ya da hatalı bilgi var; düzenleyip yeniden kaydet.</p>' : "") +

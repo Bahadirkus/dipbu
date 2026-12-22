@@ -2104,9 +2104,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const y = id => t.d.querySelector('#app a.p-row[href$="kisi/' + id + '"] .kisi-yuz'), src = id => { const im = y(id) && y(id).querySelector("img"); return im ? im.getAttribute("src") : ""; };
     bak("Kişilerim: her kişide kendi avatarı", src("k1").endsWith("/avatar/" + A + ".jpg") && src("k2").endsWith("/avatar/" + B + ".jpg"), src("k1") + " " + src("k2"));
     bak("Kişilerim: avatarı olmayanda baş harf (Türkçe büyük harfle), yeni kişide artı", !src("k3") && y("k3").textContent === "İ" && !src("k4") && y("k4").textContent === "K" && !!y("yeni").querySelector("svg"));
+    bak("Kişilerim: kişi varken ekleme satırı yakınlar için olduğunu söyler", /Yeni kişi ekle.*Eşin, çocuğun ya da bir yakının için/.test(y("yeni").parentNode.textContent), y("yeni").parentNode.textContent);
     y("k1").querySelector("img").dispatchEvent(new t.w.Event("error"));
     bak("Kişilerim: avatar görseli inmezse baş harf kalır", !src("k1") && y("k1").textContent === "B");
     bak("Kişilerim: hesap dairesi baş harf, JS hatası yok", t.d.querySelector("#app .pr-bas").textContent === "A" && !t.d.querySelector("#app .pr-bas img") && !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+    const b = await ac("/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); }), bs = (b.d.querySelector('#app a.p-row[href$="kisi/yeni"]') || {}).textContent;
+    bak("Kişilerim: liste boşken “Kendini ekle”", /Kendini ekle.*Beden, ölçü ve avatar/.test(bs), bs); b.w.close();
   } });
   // 5i) 19 Aralık: mağazadan kombin, mağaza tercihi, beden profili, günün kombini kartı, kupon bölümü yok, tek kaynaktan mağaza sayısı, eski veri
   bolum(79, async () => { {
