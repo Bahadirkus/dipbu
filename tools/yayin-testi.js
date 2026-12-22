@@ -2987,6 +2987,35 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("sepette geçerli fiyat: etiket eski fiyatla aynıysa iki kez yazılmaz", rakam(esit.l) === tr(A.old) && esit.m.split(esit.l).length === 2 && esit.y === once.y, esit.m);
     bak("sepette geçerli fiyat: JS hatası yok", !once.h.concat(son.h).length, once.h.concat(son.h).join(" · "));
   });
+  /* "/urun/mont/kadin" (arama motorundan gelinen sayfa): süzgeç, sıralama ve arama cinsiyeti korur. Eskiden beden seçince "Hepsi"ye dönüyordu */
+  bolum(15, async () => { if (katVar) {
+    const hata = [];
+    for (const k of ["kadin", "erkek", "cocuk"]) {
+      const t = await ac("/urun/tisort/" + k), tik = e => { if (e) e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); }, kNe = () => new t.w.URLSearchParams(t.w.location.search).get("k");
+      const bag = [...t.d.querySelectorAll(".lbar a.lb.tg, .falt a")].map(a => a.getAttribute("href"));
+      bak("cinsiyet sayfası " + k + ": hazır süzgeç bağlantıları cinsiyeti taşır", bag.length > 0 && bag.every(h => h.includes("k=" + k)), bag.slice(0, 3).join(" "));
+      tik(t.d.querySelector('.lbar [data-fopen="i"]')); for (let i = 0; i < 100 && !t.d.querySelector('#fs-body [data-f="i"][data-v]:not([disabled])'); i++) await bekle(100);
+      tik([...t.d.querySelectorAll('#fs-body [data-f="i"][data-v]:not([disabled])')].find(e => +e.dataset.v > 0)); await bekle(100); tik(t.d.querySelector("#fs-apply"));
+      for (let i = 0; i < 40 && !/[?&]i=\d/.test(t.w.location.search); i++) await bekle(100); await t.durul();
+      bak("cinsiyet sayfası " + k + ": süzgeç seçilince cinsiyet korunur", kNe() === k && /[?&]i=\d/.test(t.w.location.search), t.w.location.pathname + t.w.location.search);
+      const l = [...t.d.querySelectorAll(".pcard .pn")].map(e => e.textContent), ters = k === "kadin" ? /(^| )erkek( |$)/i : k === "erkek" ? /(^| )kadın( |$)/i : /^$/;
+      bak("cinsiyet sayfası " + k + ": listede öbür cinsiyetin ürünü yok", l.length > 0 && !l.some(n => ters.test(n)), l.filter(n => ters.test(n)).slice(0, 3).join(" | ") || l.length + " kart"); hata.push(...t.hatalar); t.w.close();
+    }
+    bak("cinsiyet sayfası: JS hatası yok", !hata.length, hata.join(" · "));
+  } });
+  /* sw.js: ürün listesi her yenilemede başka ?v= ile iner. Bağlantı kopunca en son kaydedilen açılır, eskisi önbellekte kalmaz */
+  bolum(2, async () => {
+    const D = new Map(), dinle = {}, yolu = u => u.split("?")[0], adr = r => typeof r === "string" ? new URL(r, "https://dipbu.app/").href : r.url;
+    const bul = (r, o) => [...D.keys()].filter(k => k === adr(r) || (o && o.ignoreSearch && yolu(k) === yolu(adr(r))));   // gerçek önbellek gibi: kayıt sırasıyla
+    const c = { put: async (r, v) => { D.set(adr(r), v); }, keys: async (r, o) => (r ? bul(r, o) : [...D.keys()]).map(url => ({ url })), delete: async r => D.delete(adr(r)), addAll: async () => {} };
+    const caches = { open: async () => c, keys: async () => [], match: async (r, o) => { const k = bul(r, o)[0]; return k ? D.get(k).clone() : undefined; } }; let kopuk = 0;
+    new Function("self", "caches", "fetch", "location", fs.readFileSync(path.join(ROOT, "sw.js"), "utf8"))({ addEventListener: (a, f) => { dinle[a] = f; } }, caches, async r => { if (kopuk === 1) throw new Error("ağ yok"); return kopuk === 2 ? new Response("x", { status: 503 }) : new Response("liste " + r.url); }, { origin: "https://dipbu.app" });
+    const iste = async u => { const is = []; let y; dinle.fetch({ request: { url: "https://dipbu.app" + u, method: "GET", mode: "no-cors" }, respondWith: p => { y = p; }, waitUntil: p => is.push(p) }); const m = await (await y).text(); await Promise.all(is); return m; };
+    for (const v of [1, 2, 3]) await iste("/data/products.js?v=" + v); await iste("/data/campaigns.js?v=1");
+    bak("çevrimdışı kopya: aynı dosyanın yalnız son hâli durur, başka dosyaya dokunulmaz", [...D.keys()].map(k => k.slice(17)).join() === "/data/products.js?v=3,/data/campaigns.js?v=1", [...D.keys()].join());
+    kopuk = 1; const a = await iste("/data/products.js?v=4"); kopuk = 2; const b = await iste("/data/products.js?v=4");
+    bak("çevrimdışı kopya: ağ yokken ve sunucu hatasında en son liste açılır", /v=3$/.test(a) && /v=3$/.test(b), a + " · " + b);
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }

@@ -8086,7 +8086,11 @@
   function parse(h) {
     const raw = (h || "#/").replace(/^#/, "") || "/";
     const [path, qs] = raw.split("?");
-    return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
+    const parts = path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params = Object.fromEntries(new URLSearchParams(qs || ""));
+    // "/urun/mont/kadin" (arama motorundan ve paylaşılan bağlantıdan gelinir): cinsiyet adresin yolunda. Süzgeç, sıralama ve arama da onu bilmeli,
+    // yoksa kadın sayfasında beden seçince "Hepsi"ye dönüp erkek ürünü geliyordu
+    if (parts[0] === "urun" && !params.k && WHO.some(w => w[0] === parts[2])) params.k = parts[2];
+    return { parts, params };
   }
 
   /* Cinsiyete göre süzülen liste ekranları (v167): ana sayfa, Dipbu, kategori, mağaza ve marka sayfaları (ev ürünleri hariç).
@@ -8201,7 +8205,7 @@
       case "kategoriler": ondenIndir(false); r = scrCategories(); break;
       case "markalar": r = scrPBrands(params); break;
       case "indirim": r = scrPBrand(parts[1], parts[2], params); if (r.title) title = r.title; break;
-      case "urun": if (parts[2] && WHO.some(w => w[0] === parts[2]) && !params.k) params.k = parts[2]; r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; if (PMAP[parts[1]] && parts[2] && WHO.some(w => w[0] === parts[2])) title = WHO.find(w => w[0] === parts[2])[1] + " " + PMAP[parts[1]].name.toLocaleLowerCase("tr-TR") + " indirimleri"; break;
+      case "urun": r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; if (PMAP[parts[1]] && parts[2] && WHO.some(w => w[0] === parts[2])) title = WHO.find(w => w[0] === parts[2])[1] + " " + PMAP[parts[1]].name.toLocaleLowerCase("tr-TR") + " indirimleri"; break;
       case "magazalar": r = scrStores(params); break;
       // "Mağaza kampanyaları ve kuponları" bölümü kaldırıldı (19 Aralık 2026): eski adresler mağazalara gider
       case "kuponlar": case "kampanyalar": case "takvim": r = scrStores(params); break;
