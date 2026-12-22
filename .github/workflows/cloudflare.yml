@@ -54,7 +54,7 @@ jobs:
           [ -n "$OLDU" ] && exit 0; echo "yeni veri siteye çıkmadı"; exit 1
       - name: Canlıyla karşılaştır
         if: ${{ inputs.deneme }}
-        run: node tools/site/karsilastir.mjs "$RUNNER_TEMP/site" "$SITE" https://dipbu.app
+        run: sleep 90 && node tools/site/karsilastir.mjs "$RUNNER_TEMP/site" "$SITE" https://dipbu.app
       - name: Tarayıcı (service worker, internetsiz açılış, yenilenen veri, uygulama)
         if: ${{ inputs.deneme && !cancelled() }}
         run: PW="$RUNNER_TEMP/pw" node tools/site/tarayici.mjs sonra "$SITE" "$RUNNER_TEMP/profil"
