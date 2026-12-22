@@ -2862,7 +2862,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         const ds = await D.dosya(w, async u => fs.existsSync(path.join(KAT, u.slice(13)))), eks = await D.dosya(w, async u => !/koton-elbise\.js/.test(u)); bak("site testi: ürün dosyaları bulunur, eksik dosya yakalanır", ds[0].durum === "iyi" && eks[0].durum === "sorun" && eks[0].bul[0].n === 1, yaz(ds) + yaz(eks));
       } else bak("site testi: süzgeç dizini hazır", !process.env.CI, "suzgec.js ya da adlar.js yok");
     }
-    bak("site testi: ev terliği, takım elbise, cüzdan yanlış kategori sayılmaz; kazak pantolonda sayılır", !D.yanlisKategori("Gri Ev Terliği", "pijama") && !D.yanlisKategori("Slim Takım Elbise", "takim") && !D.yanlisKategori("Deri Cüzdan", "aksesuar") && D.yanlisKategori("Kadın Kazak", "pantolon") === "triko");
+    { let n = 0; const k = await D.dosya({ KATINDEX: { m: { a: { b: 1 } } } }, async () => ++n > 2); bak("site testi: kopan istek yeniden denenir, dosya eksik sayılmaz", k[0].durum === "iyi" && n === 3, n); }
+    bak("site testi: ev terliği, takım elbise, cüzdan yanlış kategori sayılmaz; kazak pantolonda sayılır", !D.yanlisKategori("Gri Ev Terliği", "pijama") && !D.yanlisKategori("Slim Takım Elbise", "takim") && !D.yanlisKategori("Deri Cüzdan", "aksesuar") && !D.yanlisKategori("Örme Pantolon", "pijama") && !D.yanlisKategori("Tül Babet", "corap") && D.yanlisKategori("Kadın Kazak", "pantolon") === "triko");
     { const h = x.hatalar.filter(m => !/Could not load/.test(m)); bak("site testi: sayfa hatası yok", !h.length, h.join(" | ")); }; w.close();
   } });
   bolum(12, async () => { {

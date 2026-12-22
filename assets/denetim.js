@@ -48,9 +48,9 @@
     ["pantolon", /(^|\s)(pantolon|pantolonu)$/], ["gomlek", /(^|\s)(gömlek|gömleği)$/], ["tisort", /(^|\s)(t-shirt|tişört|tişörtü)$/], ["triko", /(^|\s)(kazak|kazağı|hırka)$/],
     ["sweat", /(^|\s)sweatshirt$/], ["corap", /(^|\s)(çorap|çorabı)$/], ["canta", /(^|\s)(çanta|çantası)$/]];
   // Bu türlerin karışması yanlış sayılmaz (bot/ayakkabı, spor kategorisindeki eşofman üstü gibi)
-  var YAKIN = { "ayakkabi>bot": 1, "bot>ayakkabi": 1, "canta>aksesuar": 1 };
+  var YAKIN = { "ayakkabi>bot": 1, "bot>ayakkabi": 1, "canta>aksesuar": 1 };   // ev giyimi takımının parçaları (pantolon, tişört…) mağazada pijama bölümündedir: pijama hiç sorgulanmaz
   function yanlisKategori(ad, p) {
-    var a = String(ad).toLocaleLowerCase("tr").trim(), i, t;
+    var a = String(ad).toLocaleLowerCase("tr").trim(), i, t; if (p === "pijama" || (p === "corap" && /babet$/.test(a))) return "";   // babet çorap da var
     for (i = 0; i < TUR.length; i++) { t = TUR[i]; if (t[1].test(a)) return t[0] !== p && !YAKIN[t[0] + ">" + p] && !(t[2] && t[2].test(a)) && !(p === "ceket" && /ceket/.test(a)) ? t[0] : ""; }
     return "";
   }
@@ -195,7 +195,10 @@
   function dosya(W, iste) {
     var I = W.KATINDEX || {}, l = [], r = new Satir("Ürün dosyaları"), i = 0;
     Object.keys(I.m || {}).forEach(function (s) { Object.keys(I.m[s]).forEach(function (p) { var k = ((I.k || {})[s] || {})[p] || 1, n; for (n = 1; n <= k; n++) l.push(s + "-" + p + (n > 1 ? "-" + n : "")); }); });
-    var kol = function () { if (i >= l.length) return Promise.resolve(); var a = l[i++]; return iste("data/katalog/" + a + ".js").catch(function () { return false; }).then(function (ok) { if (!ok) r.ekle("sorun", "Dosya açılmıyor, içindeki ürünler görünmez", { ad: a }); return kol(); }); };
+    var kol = function () { if (i >= l.length) return Promise.resolve(); var a = l[i++];
+      // Tek bir kopan istek "dosya yok" demek değildir: iki kez daha denenir
+      var dene = function (kalan) { return iste("data/katalog/" + a + ".js").catch(function () { return false; }).then(function (ok) { return ok || !kalan ? ok : new Promise(function (z) { setTimeout(z, 700); }).then(function () { return dene(kalan - 1); }); }); };
+      return dene(2).then(function (ok) { if (!ok) r.ekle("sorun", "Dosya açılmıyor, içindeki ürünler görünmez", { ad: a }); return kol(); }); };
     return Promise.all([1, 2, 3, 4, 5, 6].map(kol)).then(function () { if (!l.length) r.ekle("sorun", "Katalog dizini boş", null, 0); r.ozet = say(l.length) + " dosyanın yayında olduğuna bakıldı"; return bitir([r]); });
   }
 

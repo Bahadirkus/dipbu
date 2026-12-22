@@ -126,7 +126,7 @@
   function testBaslat() {
     if (T && T.calis) return; T = { calis: true, adim: "Site açılıyor…", l: [] }; testYaz();
     var cerceve = null, D = window.DENETIM;
-    (D ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "assets/denetim.js?v=1"; s.onload = ok; s.onerror = function () { no(new Error("Test dosyası inmedi. Yeniden dene.")); }; document.head.appendChild(s); })).then(function () {
+    (D ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "assets/denetim.js?v=2"; s.onload = ok; s.onerror = function () { no(new Error("Test dosyası inmedi. Yeniden dene.")); }; document.head.appendChild(s); })).then(function () {
       D = window.DENETIM; return D.siteyiAc(document);
     }).then(function (f) {
       cerceve = f; testAdim("Ürünler taranıyor…"); return new Promise(function (ok) { setTimeout(ok, 50); });
