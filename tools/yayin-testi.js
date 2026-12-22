@@ -139,21 +139,21 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const urun = s => (w0.DEALS || []).find(x => x.s === s), uc = ["kutahyaporselen", "hotic", "dagi"].map(urun);
     bak("sırayla öde: denenecek üç mağazanın ürünü var", uc.every(Boolean));
     if (uc.every(Boolean)) {
-      const adr = { ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", tel: "5000000000", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa", adres: "Deneme Sokak No 1 Daire 1", pk: "", izin: 1 };
-      const kur = async (adres, l) => {
+      const adr = { id: "a1", ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", tel: "5000000000", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa", adres: "Deneme Sokak No 1 Daire 1", pk: "", izin: 1 };
+      const kur = async (adres, l, ek) => {
         const acilan = [], dinle = {};
         const SC = { open: async o => { acilan.push(o); }, close: async () => {}, addListener: (n, f) => { dinle[n] = f; } };
         const t = await ac("/#/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear();
           w.localStorage.setItem("ir-cart", JSON.stringify(l.map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n }))));
-          if (adres) w.localStorage.setItem("ir-addr", JSON.stringify(adr));
+          if (adres) w.localStorage.setItem("ir-addr", JSON.stringify(ek && ek.kayit ? ek.kayit(adr) : { s: 2, l: [Object.assign({}, adr, ek && ek.adr)], v: "a1", ep: ek && ek.ep || [adr.eposta] })); if (ek && ek.uye) w.localStorage.setItem("ir-uye", JSON.stringify(ek.uye));
           w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { StoreCart: SC } };
-          w.fetch = async u => /sepet-surucu/.test(String(u)) ? { ok: true, status: 200, text: async () => "window.DIPBU_DRV=function(){}" } : { ok: false, status: 404, text: async () => "", json: async () => ({}) }; });
+          w.fetch = async (u, o) => /\/eposta\//.test(String(u)) && ek && ek.posta ? ek.posta(String(u).split("/eposta/")[1], JSON.parse(o.body)) : /sepet-surucu/.test(String(u)) ? { ok: true, status: 200, text: async () => "window.DIPBU_DRV=function(){}" } : { ok: false, status: 404, text: async () => "", json: async () => ({}) }; });
         const bas = async q => { const b = t.d.querySelector(q); if (b) b.click(); await bekle(400); return !!b; };
         const kapan = async j => { if (j) dinle.cart({ json: JSON.stringify(j) }); dinle.closed({}); await bekle(300); };
         return { t, acilan, bas, kapan };
       };
       const p = await kur(true, uc), ad = s => p.t.w.BRANDS[s].name;
-      bak("sırayla öde: düğme mağaza sayısını yazar", /Sırayla öde 3 mağaza/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
+      bak("sırayla öde: düğme kaç mağazada ödeme, kaçında sepet olduğunu yazar", /Sırayla öde 2 ödeme, 1 sepet/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
       await p.bas("[data-sira-basla]");
       bak("sırayla öde: ilk mağaza açılır (ödemeye gidenler ada göre)", p.acilan.length === 1 && p.acilan[0].title === ad("dagi"), p.acilan.map(o => o.title).join());
       bak("sırayla öde: ödemeye giden mağazaya adres yazılır", /"sadeceSepet":0/.test((p.acilan[0] || {}).fill || "") && /Caferağa/.test((p.acilan[0] || {}).fill || ""));
@@ -177,6 +177,59 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
         sh().querySelector("[data-cart-ac]").click(); await bekle(400);
         bak("site sepeti: ürünler mağazanın sitesinde açılabilir", !!sh().querySelector('a.step-link[href^="https:"]') && s.hatalar.length === 0, s.hatalar.join(" | ")); s.w.close(); }
+      // Ödeme ekranına geçilemeyen mağaza (Hatemoğlu T.C., Saat&Saat onay kodu istiyor): "Sepete git" yazar, sepette durur, adres verilmez
+      for (const s of ["hatemoglu", "saatsaat"]) { const x = urun(s); if (!x) continue;
+        const h = await kur(true, [x]), b = h.t.d.querySelector("[data-cart-auto]"), yz = (b || {}).textContent; await h.bas("[data-cart-auto]");
+        bak("sepet: " + s + " 'Sepete git' yazar, sepette durur, adres verilmez ve sorulmaz", yz === "Sepete git" && h.acilan.length === 1 && /"sadeceSepet":1/.test(h.acilan[0].fill) && !/Caferağa/.test(JSON.stringify(h.acilan[0])) && !h.t.d.querySelector(".cadres"), yz + " " + h.acilan.length); h.t.w.close(); }
+      // "Ürün ekle" en düşük fiyat sırasıyla açılmaz: önerilen sıra, sepettekinin cinsiyeti, eksik tutarı tamamlayan fiyat
+      { const x = (w0.DEALS || []).find(y => y.s === "dagi" && !y.bp && y.now > 500 && y.now < 1200 && (y.g || []).length === 1);
+        bak("ürün ekle: denenecek ürün var", !!x);
+        if (x) { const h = await kur(true, [x]), l = (h.t.d.querySelector(".cfree") || { getAttribute: () => "" }).getAttribute("href"), q = new URLSearchParams(l.split("?")[1] || ""), eksik = Math.ceil(Math.round((1500 - x.now) * 100) / 100); h.t.w.close();
+          bak("ürün ekle: sıralama önerilen, cinsiyet ve eksik tutar seçili", !!l && !q.get("s") && q.get("k") === x.g[0] && +q.get("fa") === eksik, l + " " + x.now);
+          const m = await ac(l.replace(/^#/, "")); bak("ürün ekle: açılan mağaza sayfasında ürün var", m.adet() > 0, m.adet()); m.w.close(); } }
+      { const h = await kur(true, uc.slice(1)); bak("adres: yeni biçimde kaydedilen adres açılışta silinmez", JSON.parse(h.t.w.localStorage.getItem("ir-addr")).l[0].mahalle === "Caferağa");
+        { const o = await kur(true, uc.slice(1), { kayit: a => Object.assign({ tc: "10000000146" }, a) }), L = o.t.w.localStorage; await o.bas("[data-cart-auto]"); bak("adres: doğrulamadan önceki kayıt bütünüyle silinir, sepet kalır, ödemede form istenir", L.getItem("ir-addr") === null && JSON.parse(L.getItem("ir-cart")).length === 2 && o.acilan.length === 0 && !!o.t.d.querySelector("[data-cart-adres]")); o.t.w.close(); } h.t.w.location.hash = "#/adres"; await bekle(700);
+        { const w = {}; const ko = f => new Function("window", fs.readFileSync(path.join(ROOT, "data/adres", f + ".js"), "utf8"))(w); ko("iller"); w.ADRES_IL.forEach(x => ko(x[0]));
+          bak("adres listesi: 81 il, her ilçenin mahallesi var", w.ADRES_IL.length === 81 && w.ADRES_IL.every(x => x[2].length && x[2].every(i => (w.ADRES_MAH[x[0]][i] || []).length))); }
+        bak("adres formu: T.C. kimlik numarası sorulmaz", !!h.t.d.querySelector("[name=ilce]") && !h.t.d.querySelector("[name=tc]") && !/kimlik/i.test(h.t.d.querySelector("form").textContent)); h.t.w.close(); }
+      // Teslimat e-postası (22 Aralık): hesaptan dolmaz, Apple'ın gizli adresi geçmez, kodla doğrulanmadan ödemeye geçilmez
+      { const tek = uc.slice(1, 2), J = (s, j) => ({ ok: s === 200, status: s, json: async () => j, text: async () => JSON.stringify(j) }), uye = e => ({ oturum: "o.i", ad: "Ali", eposta: e, saglayici: "apple", taban: {}, at: Date.now() });
+        const epl = h => JSON.parse(h.t.w.localStorage.getItem("ir-addr")).ep; const gizli = "x7ab@privaterelay.appleid.com", sh = h => h.t.d.getElementById("sheet") || { textContent: "", querySelector: () => null };
+        const yazKod = async (h, v) => { const f = h.t.d.getElementById("ep-form"); f.elements.kod.value = v; f.dispatchEvent(new h.t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300); };
+        { const h = await kur(false, tek, { uye: uye("ali@ornek.com") }); h.t.w.location.hash = "#/adres"; await bekle(700);
+          bak("e-posta: adres formu hesaptaki e-postayı yazmaz, otomatik doldurma kapalı", h.t.d.querySelector("[name=eposta]").value === "" && h.t.d.querySelector("[name=eposta]").autocomplete === "off"); h.t.w.close(); }
+        { const h = await kur(true, tek, { uye: uye(gizli) }); h.t.w.location.hash = "#/adres"; await bekle(700);
+          const i = h.t.d.querySelector("[name=eposta]"); i.value = gizli; h.t.d.querySelector("[name=tel]").value = "5321234567"; await h.bas("[data-addr-save]");
+          bak("e-posta: gizli adres kaydedilmez", /Apple'ın gizli adresi/.test(h.t.d.getElementById("addr-err").textContent)); h.t.w.close(); }
+        { const h = await kur(true, tek, { adr: { eposta: "ali@ornek.com" }, ep: [" "], uye: uye("Ali@ornek.com") }); await h.bas("[data-cart-auto]");
+          bak("e-posta: girişte doğrulanmış adresle aynıysa kod istenmez", h.acilan.length === 1); h.t.w.close(); }
+        { const is = []; const h = await kur(true, tek, { ep: [" "], posta: async (y, g) => { is.push([y, g]); return y === "kod" ? J(200, { ok: true, bekle: 60 }) : g.kod === "123456" ? J(200, { ok: true }) : J(400, { hata: "Kod yanlış." }); } });
+          await h.bas("[data-cart-auto]");
+          bak("e-posta: doğrulanmamış adresle mağaza açılmaz, yazılan adrese kod gider", h.acilan.length === 0 && is.length === 1 && is[0][1].eposta === "deneme@example.com" && /kod gönderdik/.test(sh(h).textContent), JSON.stringify(is) + sh(h).textContent);
+          bak("e-posta: yeniden gönder bir dakika bekletir, adresi düzelt var", sh(h).querySelector("[data-ep-yeni]").disabled && !!sh(h).querySelector("[data-ep-duzelt]"));
+          await yazKod(h, "000000"); bak("e-posta: yanlış kodda ödeme açılmaz", /Kod yanlış/.test(sh(h).textContent) && !epl(h).includes("deneme@example.com"));
+          await yazKod(h, "123456"); await h.bas("[data-cart-auto]"); bak("e-posta: doğru koddan sonra ödemeye geçilir", h.acilan.length === 1 && h.t.hatalar.length === 0, h.t.hatalar.join(" | "));
+          h.t.w.location.hash = "#/adres"; await bekle(900); const f = h.t.d.getElementById("addr-form"); f.elements.adres.value = "Moda Caddesi No 12 Daire 3"; f.elements.tel.value = "5321234567"; f.elements.eposta.value = "yeni@example.com";
+          const ko = a => new Function("window", fs.readFileSync(path.join(ROOT, "data/adres", a + ".js"), "utf8"))(h.t.w); ko("iller"); ko("34"); const sec = (n, v) => { const o = h.t.d.createElement("option"); o.textContent = v; f.elements[n].innerHTML = ""; f.elements[n].appendChild(o); f.elements[n].value = v; };
+          sec("il", "İstanbul"); sec("ilce", "Kadıköy"); sec("mahalle", (h.t.w.ADRES_MAH["34"]["Kadıköy"] || [])[0]); await h.bas("[data-addr-save]");
+          bak("e-posta: adres değişince yeniden doğrulanır", is[is.length - 1][0] === "kod" && is[is.length - 1][1].eposta === "yeni@example.com" && !epl(h).includes("yeni@example.com"), h.t.d.getElementById("addr-err") && h.t.d.getElementById("addr-err").textContent); h.t.w.close(); }
+        // Adreslerim: birden fazla adres; varsayılan seçili gelir, sepette tek dokunuşla değişir; doğrulanmış e-posta ikinci adreste kod istemez
+        { const is = [], h = await kur(true, tek, { kayit: a => ({ s: 2, l: [a, Object.assign({}, a, { id: "a2", etk: "İş", mahalle: "Barbaros", eposta: "is@example.com" })], v: "a1", ep: [a.eposta] }), posta: async (y, g) => { is.push(g.eposta); return J(200, { ok: true, bekle: 60 }); } }), L = () => JSON.parse(h.t.w.localStorage.getItem("ir-addr"));
+          bak("adreslerim: sepette varsayılan adres yazar", /Kadıköy, İstanbul/.test(h.t.d.querySelector(".cadres").textContent)); await h.bas(".cadres"); await h.bas('[data-adr-sec="a2"]');
+          bak("adreslerim: sepette dokununca adres değişir, varsayılan kalır", /İş/.test(h.t.d.querySelector(".cadres").textContent) && L().v === "a1"); await h.bas("[data-cart-auto]");
+          bak("adreslerim: yeni e-postalı adres doğrulanmadan ödemeye geçmez", h.acilan.length === 0 && is.join() === "is@example.com"); await h.bas("[data-ep-duzelt]"); await bekle(700);
+          bak("adreslerim: 'adresi düzelt' seçili adresi açar", h.t.w.location.hash === "#/adres/a2" || h.t.d.querySelector("[name=etk]").value === "İş");
+          h.t.w.location.hash = "#/adres/yeni"; await bekle(900); const f = h.t.d.getElementById("addr-form");
+          bak("adreslerim: yeni adres boş açılır, doğrulanmış e-posta tek dokunuşla yazılır", !f.elements.ad.value && !f.elements.eposta.value && await h.bas('[data-ep-kullan="deneme@example.com"]') && f.elements.eposta.value === "deneme@example.com");
+          const sec = (n, v) => { const o = h.t.d.createElement("option"); o.textContent = v; f.elements[n].innerHTML = ""; f.elements[n].appendChild(o); f.elements[n].value = v; }, ko = a => new Function("window", fs.readFileSync(path.join(ROOT, "data/adres", a + ".js"), "utf8"))(h.t.w); ko("iller"); ko("34");
+          f.elements.ad.value = "Ayşe"; f.elements.soyad.value = "Kaya"; f.elements.tel.value = "5321234567"; f.elements.adres.value = "Moda Caddesi No 12 Daire 3"; f.elements.izin.checked = true; f.elements.vars.checked = true; sec("il", "İstanbul"); sec("ilce", "Kadıköy"); sec("mahalle", h.t.w.ADRES_MAH["34"]["Kadıköy"][0]); await h.bas("[data-addr-save]");
+          bak("adreslerim: doğrulanmış e-postayla eklenen adres kod istemez, varsayılan olur", is.length === 1 && L().l.length === 3 && L().v === L().l[2].id, JSON.stringify(L()).slice(0, 300) + (h.t.d.getElementById("addr-err") || {}).textContent);
+          h.t.w.location.hash = "#/profil"; await bekle(700); bak("adreslerim: profilde üç adres ve ekle satırı", h.t.d.querySelectorAll('a.p-row[href^="#/adres/a"]').length === 3 && !!h.t.d.querySelector('a.p-row[href="#/adres/yeni"]') && /Varsayılan/.test(h.t.d.body.textContent) && /E-posta doğrulanmadı/.test(h.t.d.body.textContent));
+          h.t.w.location.hash = "#/adres/" + L().v; await bekle(700); await h.bas("[data-addr-del]"); await h.bas("[data-addr-del]");
+          bak("adreslerim: silinen adres gider, varsayılan kalan adrese geçer", L().l.length === 2 && L().v === "a1" && h.t.hatalar.length === 0, h.t.hatalar.join(" | ")); h.t.w.close(); }
+        { const h = await kur(true, tek, { ep: [" "], posta: async () => J(503, { kapali: true }) }); await h.bas("[data-cart-auto]");
+          bak("e-posta: kod gönderilemiyorsa adres ikinci kez yazdırılır", /bir kez daha yaz/.test(sh(h).textContent)); await yazKod(h, "baska@example.com"); bak("e-posta: iki adres farklıysa geçilmez", /aynı değil/.test(sh(h).textContent));
+          await yazKod(h, "Deneme@example.com"); await h.bas("[data-cart-auto]"); bak("e-posta: iki adres aynıysa ödemeye geçilir", h.acilan.length === 1); h.t.w.close(); } }
       const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
       await q.bas("[data-sira-sepet]");
