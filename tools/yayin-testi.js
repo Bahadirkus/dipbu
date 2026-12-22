@@ -1925,6 +1925,13 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("haklar: JS hatası yok (site)", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();
+    // Mağaza fiyat vermezse uygulamada tahmini fiyat yazılmaz, satın alma açılmaz
+    await (async () => { {
+      let al = 0, var_ = false; const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuSatin: { urunler: async () => { if (!var_) throw new Error("yok"); return { urunler: [{ urun: "jeton_20", fiyat: "₺59.99" }] }; }, satinAl: async () => { al++; return { iptal: true }; }, bekleyenler: async () => ({ islemler: [] }) } } }; w.fetch = sahteFetch(w); });
+      t.w.DIPBU_TEST.hak.kaydet(HAK0({ odeme: true })); t.w.DIPBU_TEST.hak.jeton(); await bekle(250); const y = t.d.getElementById("sheet").textContent.split("Dipbu Plus her dönemin")[0]; await tikla(t, '#sheet [data-satin="jeton_20"]', 300);
+      const a0 = al, m = t.d.getElementById("toast").textContent; var_ = true; await tikla(t, '#sheet [data-satin="jeton_20"]', 300);
+      bak("fiyat: mağazadan gelmeden sayı yazılmaz ve satın alma açılmaz; gelince açılır", !/\d TL|NaN|undefined/.test(y) && /…/.test(y) && a0 === 0 && /Fiyat mağazadan alınamadı/.test(m) && al === 1 && /₺59\.99/.test(t.d.querySelector('#sheet [data-satin="jeton_20"]').textContent), [y.slice(0, 200), a0, m, al].join(" · ")); t.w.close();
+    } })();
     // Uygulamada satın alma: fiyat mağazadan, işlem sunucuya bildirilir, sunucu yazınca kapatılır; geri yükleme
     await (async () => { {
       const satin = [];
@@ -1951,8 +1958,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("uygulama: ödeme ekranı görüntülemesi sayıldı", istek.some(i => i.yol === "/hak/olay" && i.g && i.g.ad === "odeme_ekrani"));
       const sira = sh ? [".jt-bitti", ".jt-bak", ".jt-plus", ".jt-h", "[data-satin-geri]", '.jt-s a[href="#/kosullar"]'].map(q => { const e = sh.querySelector(q); return e ? [...sh.querySelectorAll("*")].indexOf(e) : -1; }) : [];
       bak("jeton ekranı: sırayla bakiye, Plus kartı, ek jeton, geri yükleme ve koşullar", sira.every(x => x >= 0) && sira.every((x, i) => !i || x > sira[i - 1]), sira.join(","));
-      bak("jeton ekranı: Plus yıllık varsayılan seçili (aylık 58 TL'ye gelir), aylık, tek düğme “Plus'a geç”", !!sh.querySelector('[data-plus-sec="plus_yillik"].on') && /aylık 58 TL'ye gelir/.test(sh.textContent) && !!sh.querySelector('[data-plus-sec="plus_aylik"]') && sh.querySelectorAll("[data-plus-al]").length === 1 && /Plus'a geç/.test(sh.querySelector("[data-plus-al]").textContent) && /Her ay 100 jeton \+ marka ve beden fiyat alarmı/.test(sh.textContent), sh.textContent.slice(0, 300));
-      bak("jeton ekranı: 20/40/60 jeton, fiyatlar mağazadan, 60'ın altında “Plus ile 99 TL'ye 100 jeton”", ["jeton_20", "jeton_40", "jeton_60"].every(u => !!sh.querySelector('[data-satin="' + u + '"]')) && /119,99 TL/.test(sh.querySelector('[data-satin="jeton_60"]').textContent) && /Plus ile 99 TL'ye 100 jeton/.test(sh.querySelector('[data-satin="jeton_60"]').textContent) && /kendiliğinden yenilenir/.test(sh.textContent) && !!sh.querySelector('a[href="#/gizlilik"]'), sh.textContent.slice(0, 300));
+      bak("jeton ekranı: Plus yıllık varsayılan seçili (aylık karşılığı ve kazancı mağaza fiyatından), aylık, tek düğme “Plus'a geç”", !!sh.querySelector('[data-plus-sec="plus_yillik"].on') && /aylık 58,34 TL · %41 daha ucuz/.test(sh.textContent) && !!sh.querySelector('[data-plus-sec="plus_aylik"]') && sh.querySelectorAll("[data-plus-al]").length === 1 && /Plus'a geç/.test(sh.querySelector("[data-plus-al]").textContent) && /Her ay 100 jeton \+ marka ve beden fiyat alarmı/.test(sh.textContent), sh.textContent.slice(0, 300));
+      bak("jeton ekranı: 20/40/60 jeton, fiyatlar mağazadan, 60'ın altında “Plus ile 99,99 TL'ye 100 jeton”", ["jeton_20", "jeton_40", "jeton_60"].every(u => !!sh.querySelector('[data-satin="' + u + '"]')) && /119,99 TL/.test(sh.querySelector('[data-satin="jeton_60"]').textContent) && /Plus ile 99,99 TL'ye 100 jeton/.test(sh.querySelector('[data-satin="jeton_60"]').textContent) && /kendiliğinden yenilenir/.test(sh.textContent) && !!sh.querySelector('a[href="#/gizlilik"]'), sh.textContent.slice(0, 300));
       const nm0 = istek.filter(i => i.yol === "/manken" && !(i.g && i.g.varsa)).length;
       await tikla(t, '#sheet [data-plus-sec="plus_aylik"]', 200);
       bak("jeton ekranı: aylık seçilince seçim değişiyor", !!t.d.querySelector('#sheet [data-plus-sec="plus_aylik"].on') && !t.d.querySelector('#sheet [data-plus-sec="plus_yillik"].on'));
@@ -1965,7 +1972,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       t.w.DIPBU_TEST.hak.kaydet(HAK0({ plus: true, odeme: true, manken: { kalan: 64, sinir: 100, ek: 0, yenilenme: Date.now() + 5 * 864e5 } }));
       t.w.DIPBU_TEST.hak.jeton(); await bekle(300);
       const sp = t.d.getElementById("sheet");
-      bak("jeton ekranı (Plus üyesi): tek toplam (64 jeton), kaynak satırı “100 jeton … yenilenir”, Aboneliği yönet; Plus satışı yok, ek jeton var", !!sp && /Dipbu Plus üyesisin/.test(sp.textContent) && /100 jeton \d+ \S+'(ta|da|te|de) yenilenir/.test(sp.textContent) && !/64 \/ 100/.test(sp.textContent) && /64 jeton/.test(sp.textContent) && !!sp.querySelector('a.jt-link[href*="apps.apple.com/account/subscriptions"]') && !sp.querySelector("[data-plus-al]") && !!sp.querySelector('[data-satin="jeton_20"]') && !/Plus ile 99 TL/.test(sp.textContent), sp ? sp.textContent.slice(0, 260) : "");
+      bak("jeton ekranı (Plus üyesi): tek toplam (64 jeton), kaynak satırı “100 jeton … yenilenir”, Aboneliği yönet; Plus satışı yok, ek jeton var", !!sp && /Dipbu Plus üyesisin/.test(sp.textContent) && /100 jeton \d+ \S+'(ta|da|te|de) yenilenir/.test(sp.textContent) && !/64 \/ 100/.test(sp.textContent) && /64 jeton/.test(sp.textContent) && !!sp.querySelector('a.jt-link[href*="apps.apple.com/account/subscriptions"]') && !sp.querySelector("[data-plus-al]") && !!sp.querySelector('[data-satin="jeton_20"]') && !/Plus ile/.test(sp.textContent), sp ? sp.textContent.slice(0, 260) : "");
+      // Yönetimdeki indirim: yalnız mağaza aynı fiyatı veriyorsa üstü çizili; farklıysa mağazanın fiyatı tek başına
+      { const son = Date.now() + 5 * 864e5, F = (f, bitis) => ({ jeton_20: { fiyat: f, eski: 99.99, bas: Date.now() - 864e5, bitis }, jeton_40: { fiyat: 89.99 }, jeton_60: { fiyat: 119.99 }, plus_aylik: { fiyat: 99.99 }, plus_yillik: { fiyat: 699.99 } });
+        const j20 = async (f, bitis) => { t.w.DIPBU_TEST.hak.kaydet(HAK0({ odeme: true, fiyat: F(f, bitis) })); t.w.DIPBU_TEST.hak.jeton(); await bekle(250); return t.d.querySelector('#sheet [data-satin="jeton_20"]'); };
+        const a1 = await j20(49.99, son), y1 = a1.textContent, s1 = (a1.querySelector("s") || {}).textContent, a2 = await j20(39.99, son), y2 = a2.textContent, a3 = await j20(49.99, Date.now() - 1000), y3 = a3.textContent;
+        bak("fiyat: mağaza indirimli fiyatı veriyorsa eski fiyat, yüzde ve tarih; vermiyorsa ya da süre bittiyse yalnız mağazanın fiyatı", s1 === "99,99 TL" && /%50 indirim, \d+ \S+ – \d+ \S+/.test(y1) && /49,99 TL/.test(y1) && [y2, y3].every(y => /49,99 TL/.test(y) && !/99,99|39,99|indirim/.test(y.replace("49,99", ""))), [y1, y2, y3].join(" | ")); }
       await tikla(t, "#sheet [data-close-sheet]", 300);
       t.w.DIPBU_TEST.hak.kaydet(HAK0());
       await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU); await bekle(600);
