@@ -78,6 +78,7 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
             let vc = StoreCartViewController(startURL: startURL, checkoutURL: checkoutURL, host: host, storeTitle: title, cartScript: cart, fillScript: fill, prepScript: prep, checkoutScript: checkoutScript)
             vc.entryURL = entryURL
             vc.coverMax = coverMax
+            vc.adimSayisi = min(max(call.getInt("adim") ?? 4, 1), 4)
             vc.resumeScript = call.getString("resume") ?? ""
             vc.onEvent = { [weak self] name, data in self?.notifyListeners(name, data: data) }
             vc.modalPresentationStyle = .fullScreen
@@ -107,9 +108,12 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private var stepsDone = false
     private var web: WKWebView!
     private let status = UILabel()
-    private let spinner = UIActivityIndicatorView(style: .medium)
     // Hazırlık bitene kadar mağaza sayfasının üstünü kapatır; kullanıcı sayfaya dokunamaz.
     private let cover = UIView()
+    private let yukleme = SepetYukleme()
+    private let statusBox = UIStackView()
+    // Hazırlık ekranında gösterilecek adım sayısı (yalnızca sepet dolduruluyorsa 2)
+    var adimSayisi = 4
     // 0: mağaza sayfası yükleniyor, 1: sepete ekleniyor, 2: ödeme sayfası, 3: otomatik işlem yok
     private var phase = 0
     private var closed = false
@@ -167,19 +171,19 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         name.font = .systemFont(ofSize: 17, weight: .semibold)
         name.textAlignment = .center
 
-        spinner.hidesWhenStopped = true
-        spinner.setContentHuggingPriority(.required, for: .horizontal)
+        // Mağaza adı tam ortada dursun: solda "Kapat" kadar yer sağda da bırakılır
+        let bosluk = UIView()
 
-        let head = UIStackView(arrangedSubviews: [close, name, spinner])
+        let head = UIStackView(arrangedSubviews: [close, name, bosluk])
         head.axis = .horizontal
         head.alignment = .center
         head.spacing = 12
         head.isLayoutMarginsRelativeArrangement = true
         head.layoutMargins = UIEdgeInsets(top: 6, left: 16, bottom: 6, right: 16)
 
-        status.font = .systemFont(ofSize: 13)
+        status.font = .systemFont(ofSize: 15)
         status.textColor = .secondaryLabel
-        status.numberOfLines = 3
+        status.numberOfLines = 2
         devam.setTitle("Devam et", for: .normal)
         devam.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
         devam.setContentHuggingPriority(.required, for: .horizontal)
@@ -187,7 +191,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         devam.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         devam.addTarget(self, action: #selector(devamTapped), for: .touchUpInside)
         devam.isHidden = true
-        let statusBox = UIStackView(arrangedSubviews: [status, devam])
+        statusBox.addArrangedSubview(status)
+        statusBox.addArrangedSubview(devam)
+        statusBox.isHidden = true
         statusBox.axis = .horizontal
         statusBox.alignment = .center
         statusBox.spacing = 12
@@ -203,61 +209,34 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             all.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             all.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             all.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            bosluk.widthAnchor.constraint(equalTo: close.widthAnchor),
             head.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
         ])
 
         cover.backgroundColor = .systemBackground
         cover.translatesAutoresizingMaskIntoConstraints = false
-        let mark = UIImageView(image: UIImage(named: "Logo"))
-        mark.contentMode = .scaleAspectFit
-        mark.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        // Hafif nefes alan logo: beklerken bir şeyin sürdüğü belli olsun
-        let pulse = CABasicAnimation(keyPath: "opacity")
-        pulse.fromValue = 1.0
-        pulse.toValue = 0.45
-        pulse.duration = 0.9
-        pulse.autoreverses = true
-        pulse.repeatCount = .infinity
-        pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        mark.layer.add(pulse, forKey: "dipbuPulse")
-        let big = UIActivityIndicatorView(style: .medium)
-        big.startAnimating()
-        let coverTitle = UILabel()
-        coverTitle.text = "\(storeTitle) sepetin hazırlanıyor"
-        coverTitle.font = .systemFont(ofSize: 19, weight: .semibold)
-        coverTitle.textAlignment = .center
-        coverTitle.numberOfLines = 0
-        let coverText = UILabel()
-        coverText.text = "Ürünler mağazanın sepetine ekleniyor, ardından ödeme sayfası açılacak. Birkaç saniye sürer."
-        coverText.font = .systemFont(ofSize: 15)
-        coverText.textColor = .secondaryLabel
-        coverText.textAlignment = .center
-        coverText.numberOfLines = 0
-        let coverStack = UIStackView(arrangedSubviews: [mark, coverTitle, coverText, big])
-        coverStack.axis = .vertical
-        coverStack.alignment = .center
-        coverStack.spacing = 16
-        coverStack.translatesAutoresizingMaskIntoConstraints = false
-        cover.addSubview(coverStack)
+        yukleme.kur(adimSayisi)
+        yukleme.translatesAutoresizingMaskIntoConstraints = false
+        cover.addSubview(yukleme)
         view.addSubview(cover)
         NSLayoutConstraint.activate([
             cover.topAnchor.constraint(equalTo: web.topAnchor),
             cover.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             cover.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             cover.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            coverStack.centerYAnchor.constraint(equalTo: cover.centerYAnchor, constant: -40),
-            coverStack.leadingAnchor.constraint(equalTo: cover.leadingAnchor, constant: 32),
-            coverStack.trailingAnchor.constraint(equalTo: cover.trailingAnchor, constant: -32)
+            yukleme.centerXAnchor.constraint(equalTo: cover.centerXAnchor),
+            yukleme.centerYAnchor.constraint(equalTo: cover.centerYAnchor, constant: -40),
+            yukleme.leadingAnchor.constraint(greaterThanOrEqualTo: cover.leadingAnchor, constant: 32)
         ])
         // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın.
         DispatchQueue.main.asyncAfter(deadline: .now() + coverMax) { [weak self] in
-            guard let self = self, !self.closed, !self.cover.isHidden else { return }
+            guard let self = self, !self.closed, !self.cover.isHidden, self.devamNo == 0 else { return }
             self.stopBot()
-            self.say("Otomatik ilerleme burada durdu. Kaldığın yerden sen devam edebilirsin.")
+            self.say("Kalan adım sende")
             self.uncover()
         }
 
-        say("Mağaza sitesi açılıyor…", busy: true)
+        yukleme.adimaGec(0)
         web.load(URLRequest(url: entryURL ?? startURL))
         // Ortaklık bağlantısı mağazaya ulaşmazsa mağazanın kendi adresinden devam et
         if entryURL != nil {
@@ -271,7 +250,6 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     // Ekran kullanıcıya açılınca otomatik işlem tamamen biter: sayfada çalışan sürücüye dur denir, yeni sayfalarda betik çalışmaz
     private func stopBot() {
         phase = 3
-        spinner.stopAnimating()
         web.evaluateJavaScript("try { window.__dipbuStop = 1; sessionStorage.setItem('dipbuStop', '1'); } catch (e) {}", completionHandler: nil)
     }
 
@@ -282,20 +260,26 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         fillScript = resumeScript.replacingOccurrences(of: "DEVAM_NO", with: "d\(devamNo)")
         devam.isHidden = true
         view.endEditing(true)
+        let adim = lastCode == "sec" ? 0 : lastCode == "login" ? 1 : 2
         lastCode = ""
         stepsDone = false
+        // Hazırlık ekranı geri gelir: kullanıcı sürerken sayfaya yanlışlıkla dokunmaz
+        yukleme.sifirla()
+        yukleme.adimaGec(adim)
+        statusBox.isHidden = true
+        cover.alpha = 1
+        cover.isHidden = false
         phase = 2
         kayit("devam \(devamNo)")
         web.evaluateJavaScript("try { delete window.__dipbuStop; sessionStorage.removeItem('dipbuStop'); } catch (e) {}") { [weak self] _, _ in
             guard let self = self, !self.closed, self.phase == 2 else { return }
             self.runFill()
-            self.say("Kaldığı yerden sürdürülüyor…", busy: true)
             // Yeni sayfa açılmadan 60 saniye geçerse kullanıcıya bırakılır
             let gen = self.loadGen, no = self.devamNo
             DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
                 guard let self = self, !self.closed, gen == self.loadGen, no == self.devamNo, self.phase == 2 else { return }
                 self.stopBot()
-                self.say("Otomatik ilerleme burada durdu. Kaldığın yerden sen devam edebilirsin.")
+                self.say("Kalan adım sende")
                 self.uncover()
             }
         }
@@ -306,7 +290,13 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         devam.isHidden = resumeScript.isEmpty || phase != 3 || lastCode == "pay" || lastCode.isEmpty
         if cover.isHidden { return }
         kayit("BITTI \(lastCode)")
-        UIView.animate(withDuration: 0.25, delay: delay, options: [], animations: { self.cover.alpha = 0 }, completion: { _ in self.cover.isHidden = true })
+        let ac = { [weak self] in
+            guard let self = self else { return }
+            self.statusBox.isHidden = (self.status.text ?? "").isEmpty
+            UIView.animate(withDuration: 0.3, delay: delay, options: [.curveEaseOut], animations: { self.cover.alpha = 0 }, completion: { _ in if self.cover.alpha == 0 { self.cover.isHidden = true } })
+        }
+        // Halka yalnızca ödeme (ya da istenen dolu sepet) ekranına gerçekten varıldıysa tamamlanır; yarıda durulduysa ekran olduğu gibi açılır
+        if lastCode == "pay" || (lastCode == "cart" && adimSayisi == 2) { yukleme.bitir(ac) } else { ac() }
     }
 
     // Ölçüm kaydı: yalnızca geliştirme derlemesinde konsola yazılır (geçen süre + olay)
@@ -318,11 +308,15 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         #endif
     }
 
-    private func say(_ text: String, busy: Bool = false) {
+    // Kısa durum yazısı: yalnızca ekran kullanıcıya açıkken görünür. Hazırlık sürerken yükleme ekranındaki adım başlıkları yeter
+    private func say(_ text: String) {
         kayit("durum: \(text)")
         status.text = text
-        if busy { spinner.startAnimating() } else { spinner.stopAnimating() }
+        if cover.isHidden { statusBox.isHidden = text.isEmpty }
     }
+
+    // Kullanıcının bir adımı kaldıysa: "Devam et" düğmesi olan sürümde ne yapacağı da yazılır
+    private func devamli(_ text: String) -> String { resumeScript.isEmpty ? text : text + ", sonra Devam et" }
 
     // Betikler yalnızca mağazanın kendi alan adında çalışır (banka ya da başka site açıldığında çalışmaz).
     private func onStore(_ url: URL?) -> Bool {
@@ -342,7 +336,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     // MARK: Sepete ekleme
 
     private func runCart() {
-        say("Ürünler mağazanın sepetine ekleniyor…", busy: true)
+        yukleme.adimaGec(0)
         web.evaluateJavaScript("try { delete window.__dipbuStop; sessionStorage.removeItem('dipbuStop'); } catch (e) {}", completionHandler: nil)
         web.callAsyncJavaScript(cartScript, arguments: [:], in: nil, in: .page) { [weak self] result in
             guard let self = self, !self.closed else { return }
@@ -358,12 +352,12 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             self.onEvent?("cart", ["json": json])
             self.kayit("sepet: \(json.prefix(600))")
             if added > 0 {
-                self.say("\(total) üründen \(added) tanesi sepete eklendi. Bilgilerin mağazaya giriliyor…", busy: true)
+                self.kayit("eklendi: \(added)/\(total)")
                 self.runCheckout()
             } else {
                 self.stopBot()
                 self.uncover()
-                self.say(json.isEmpty ? "Sepete ekleme yapılamadı. Mağaza sitesi açık; ürünleri buradan kendin ekleyebilirsin." : "Ürünler sepete eklenemedi (stok ya da beden değişmiş olabilir). Mağaza sitesi açık; buradan kendin devam edebilirsin.")
+                self.say("Ürünler eklenemedi")
             }
         }
     }
@@ -376,6 +370,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             self.web.load(URLRequest(url: self.checkoutURL))
         }
         if checkoutScript.isEmpty { goCheckout(); return }
+        yukleme.adimaGec(2)
         web.callAsyncJavaScript(checkoutScript, arguments: [:], in: nil, in: .page) { [weak self] result in
             guard let self = self, !self.closed else { return }
             var json = ""
@@ -394,11 +389,11 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     private func runFill() {
         if fillScript.isEmpty {
-            say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende.")
+            say("Bilgilerini gir")
             uncover()
             return
         }
-        say(stepsDone ? "Adres ve kargo girildi, kontrol ediliyor…" : "Bilgilerin giriliyor, ödeme adımına geçiliyor…", busy: true)
+        if stepsDone { yukleme.adimaGec(3) }
         web.evaluateJavaScript(fillScript, completionHandler: nil)
     }
 
@@ -417,19 +412,17 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         // "manual" eski sürümlerle uyum için her devirde ayrıca gönderilir; daha açıklayıcı bir ileti yazıldıysa onu ezme
         if code == "manual" && ["login", "self", "stuck", "cart", "sec"].contains(before) { lastCode = before; stopBot(); uncover(); return }
         switch code {
-        case "add": say("Ürünler mağazanın sepetine ekleniyor…", busy: true)
-        case "tocart": say("Mağazanın sepeti denetleniyor…", busy: true)
-        case "login": say("Bu mağaza ödeme için üyelik istiyor. Ürünlerin sepette; giriş yapıp devam edebilirsin."); stopBot(); uncover()
-        case "sec": say("Bedenini sen seç, sonra “Devam et”e bas."); stopBot(); uncover()
-        case "self": say("Ürünler sepette. Bilgilerini sen yazacaksın; onay ve ödeme sende."); stopBot(); uncover()
-        case "cart": say("Ürünler mağazanın sepetinde. Adresini ve ödemeni burada sen tamamlarsın."); stopBot(); uncover()
-        case "stuck": say("Buradan sonrası otomatik ilerletilemedi. Kaldığın yerden sen sürdürebilirsin."); stopBot(); uncover()
-        case "guest": say("E-posta ve telefonun giriliyor…", busy: true)
-        case "addr": say("Adres bilgilerin giriliyor…", busy: true)
-        case "addrsel": say("Teslimat adresi seçiliyor…", busy: true)
-        case "ship": say("Kargo seçiliyor…", busy: true)
-        case "pay": say("Hazır. Bilgileri kontrol edip ödemeni yapabilirsin."); stopBot(); uncover()
-        case "manual": say("Otomatik ilerleme burada durdu. Kalan adımı sen tamamla."); stopBot(); uncover()
+        case "add": yukleme.adimaGec(0)
+        case "tocart": yukleme.adimaGec(1)
+        case "login": say(devamli("Giriş yap")); stopBot(); uncover()
+        case "sec": say(devamli("Bedenini seç")); stopBot(); uncover()
+        case "self": say("Bilgilerini gir"); stopBot(); uncover()
+        case "cart": say(resumeScript.isEmpty ? "Ürünlerin sepette" : devamli("Sepetini kontrol et")); stopBot(); uncover()
+        case "stuck": say("Kalan adım sende"); stopBot(); uncover()
+        case "guest", "addr", "addrsel": yukleme.adimaGec(2)
+        case "ship": yukleme.adimaGec(3)
+        case "pay": say("Ödemeye hazır"); stopBot(); uncover()
+        case "manual": say("Kalan adım sende"); stopBot(); uncover()
         default: break
         }
     }
@@ -475,7 +468,6 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         let gen = loadGen
         kayit("sayfa: \(webView.url?.host ?? "")\(webView.url?.path ?? "")")
         guard !closed, onStore(webView.url) else {
-            spinner.stopAnimating()
             // Mağaza dışı bir sayfa (ortaklık yönlendirmesi olabilir): birkaç saniye sonra hâlâ oradaysak ekranı aç
             if phase >= 2 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
@@ -491,13 +483,12 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             phase = 1
             runCart()
         } else if phase == 2 {
-            spinner.stopAnimating()
             runFill()
             // Adımlar sürerken sayfa kapalı kalır; son sayfa yüklenişinden 40 saniye sonra hâlâ bitmediyse sürücü durdurulup ekran açılır
             DispatchQueue.main.asyncAfter(deadline: .now() + 40) { [weak self] in
                 guard let self = self, gen == self.loadGen, self.phase == 2 else { return }
                 self.stopBot()
-                self.say("Otomatik ilerleme burada durdu. Kaldığın yerden sen devam edebilirsin.")
+                self.say("Kalan adım sende")
                 self.uncover()
             }
         }
@@ -514,7 +505,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             guard let self = self, !self.closed, gen == self.loadGen, !self.web.isLoading else { return }
             if self.phase <= 2 { self.stopBot() }
             self.uncover()
-            self.say("Sayfa açılamadı. İnternet bağlantını kontrol edip yeniden dene.")
+            self.say("Sayfa açılamadı")
         }
     }
 
@@ -551,6 +542,140 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         a.addAction(UIAlertAction(title: "Vazgeç", style: .cancel) { _ in completionHandler(false) })
         a.addAction(UIAlertAction(title: "Tamam", style: .default) { _ in completionHandler(true) })
         present(a, animated: true)
+    }
+}
+
+// MARK: - Sepet hazırlık ekranı
+
+/// Mağaza sepeti hazırlanırken görünen yükleme ekranı: ortada logo, çevresinde dolan halka, altında yalnızca adım başlıkları.
+/// Halka her adımda o adımın payı kadar dolar ve yavaşlayarak ilerler; sonuna yalnızca iş bitince gelir.
+final class SepetYukleme: UIView {
+    private static let vurgu = UIColor(red: 0xd6 / 255, green: 0x14 / 255, blue: 0x3f / 255, alpha: 1)
+    private static let basliklar = ["Ürünler ekleniyor", "Sepet kontrol ediliyor", "Adres giriliyor", "Ödeme açılıyor"]
+    private let kutu = UIView()
+    private let iz = CAShapeLayer()
+    private let halka = CAShapeLayer()
+    private var satirlar: [(ikon: UIImageView, yazi: UILabel)] = []
+    private let liste = UIStackView()
+    private var adim = -1
+
+    func kur(_ sayi: Int) {
+        let cap: CGFloat = 112
+        let yol = UIBezierPath(arcCenter: CGPoint(x: cap / 2, y: cap / 2), radius: cap / 2 - 3, startAngle: -.pi / 2, endAngle: 1.5 * .pi, clockwise: true).cgPath
+        for k in [iz, halka] {
+            k.path = yol
+            k.fillColor = UIColor.clear.cgColor
+            k.lineWidth = 4
+            k.lineCap = .round
+            kutu.layer.addSublayer(k)
+        }
+        halka.strokeEnd = 0
+        let logo = UIImageView(image: UIImage(named: "Logo"))
+        logo.contentMode = .scaleAspectFit
+        logo.translatesAutoresizingMaskIntoConstraints = false
+        kutu.addSubview(logo)
+
+        liste.axis = .vertical
+        liste.spacing = 16
+        for b in SepetYukleme.basliklar.prefix(sayi) {
+            let ikon = UIImageView()
+            ikon.contentMode = .scaleAspectFit
+            ikon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)
+            ikon.widthAnchor.constraint(equalToConstant: 24).isActive = true
+            let yazi = UILabel()
+            yazi.text = b
+            yazi.font = .preferredFont(forTextStyle: .body)
+            yazi.adjustsFontForContentSizeCategory = true
+            let satir = UIStackView(arrangedSubviews: [ikon, yazi])
+            satir.spacing = 12
+            satir.alignment = .center
+            liste.addArrangedSubview(satir)
+            satirlar.append((ikon, yazi))
+        }
+
+        let hepsi = UIStackView(arrangedSubviews: [kutu, liste])
+        hepsi.axis = .vertical
+        hepsi.alignment = .center
+        hepsi.spacing = 40
+        hepsi.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(hepsi)
+        NSLayoutConstraint.activate([
+            kutu.widthAnchor.constraint(equalToConstant: cap),
+            kutu.heightAnchor.constraint(equalToConstant: cap),
+            logo.centerXAnchor.constraint(equalTo: kutu.centerXAnchor),
+            logo.centerYAnchor.constraint(equalTo: kutu.centerYAnchor),
+            logo.widthAnchor.constraint(equalToConstant: 48),
+            logo.heightAnchor.constraint(equalToConstant: 48),
+            hepsi.topAnchor.constraint(equalTo: topAnchor),
+            hepsi.bottomAnchor.constraint(equalTo: bottomAnchor),
+            hepsi.leadingAnchor.constraint(equalTo: leadingAnchor),
+            hepsi.trailingAnchor.constraint(equalTo: trailingAnchor)
+        ])
+        renkler()
+        yaz()
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        renkler()
+    }
+
+    private func renkler() {
+        iz.strokeColor = UIColor.systemGray5.resolvedColor(with: traitCollection).cgColor
+        halka.strokeColor = SepetYukleme.vurgu.cgColor
+    }
+
+    /// Adım yalnızca ileri gider; mağaza sepet sayfasına geri dönse de başlık geri sarmaz
+    func adimaGec(_ yeni: Int) {
+        let n = min(yeni, satirlar.count - 1)
+        guard n > adim, !satirlar.isEmpty else { return }
+        adim = n
+        let pay = 1 / CGFloat(satirlar.count)
+        doldur([CGFloat(n) * pay + 0.03, (CGFloat(n) + 0.88) * pay], [0.05, 1], 16)
+        UIView.transition(with: liste, duration: 0.25, options: [.transitionCrossDissolve, .allowUserInteraction], animations: { self.yaz() })
+        UIAccessibility.post(notification: .announcement, argument: SepetYukleme.basliklar[n])
+    }
+
+    func sifirla() {
+        adim = -1
+        halka.removeAllAnimations()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        halka.strokeEnd = 0
+        CATransaction.commit()
+        yaz()
+    }
+
+    /// Halka tamamlanır, bütün başlıklar işaretlenir, sonra ekran açılır
+    func bitir(_ sonra: @escaping () -> Void) {
+        adim = satirlar.count
+        doldur([1], [1], 0.45)
+        UIView.transition(with: liste, duration: 0.25, options: [.transitionCrossDissolve], animations: { self.yaz() })
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65, execute: sonra)
+    }
+
+    private func doldur(_ hedef: [CGFloat], _ zaman: [NSNumber], _ sure: TimeInterval) {
+        let simdi = halka.presentation()?.strokeEnd ?? halka.strokeEnd
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        halka.strokeEnd = hedef[hedef.count - 1]
+        CATransaction.commit()
+        guard !UIAccessibility.isReduceMotionEnabled else { halka.removeAllAnimations(); return }
+        let a = CAKeyframeAnimation(keyPath: "strokeEnd")
+        a.values = [simdi] + hedef.map { max($0, simdi) }
+        a.keyTimes = [0] + zaman
+        a.timingFunctions = hedef.map { _ in CAMediaTimingFunction(name: .easeOut) }
+        a.duration = sure
+        halka.add(a, forKey: "dolum")
+    }
+
+    private func yaz() {
+        for (i, s) in satirlar.enumerated() {
+            let bitti = i < adim, simdi = i == adim
+            s.ikon.image = UIImage(systemName: bitti ? "checkmark.circle.fill" : simdi ? "circle.inset.filled" : "circle")
+            s.ikon.tintColor = bitti || simdi ? SepetYukleme.vurgu : .tertiaryLabel
+            s.yazi.textColor = simdi ? .label : bitti ? .secondaryLabel : .tertiaryLabel
+        }
     }
 }
 

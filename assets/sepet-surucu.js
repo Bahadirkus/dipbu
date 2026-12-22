@@ -121,9 +121,9 @@ window.DIPBU_DRV = function (CFG) {
     var kodEkrani = /auth|giris|login|uyelik|membership|register|kayit/.test(here()) || [].slice.call(document.querySelectorAll("input")).some(function (x) { return gorunur(x) && kindOf(x) === "tel"; }) && ![].slice.call(document.querySelectorAll("input,textarea")).some(function (x) { return gorunur(x) && kindOf(x) === "adres"; });
     if (n.c && kodEkrani) { note("tekrar basilmadi (kod ekrani): " + (ad || txt(el).slice(0, 30))); return false; }
     // Misafir alışverişte SMS/e-posta kodu gönderdiği bilinen mağaza: kimlik formundaki "Devam"a kullanıcı basar
-    if ((CFG.kod || /^(tac|linens)$/.test(CFG.store || "")) && kodEkrani && ad !== "misafir") { S.kodDur = "Bu mağaza misafir alışverişte telefonuna ya da e-postana onay kodu gönderiyor. Bilgilerin yazıldı; 'Devam et'e basıp gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
+    if ((CFG.kod || /^(tac|linens)$/.test(CFG.store || "")) && kodEkrani && ad !== "misafir") { S.kodDur = "Mağaza onay kodu gönderecek. Mağazanın devam düğmesine bas, gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
     // Saat&Saat misafir siparişte adres kaydedilirken telefona kod gönderiyor: adres yazılır, "Kaydet"e kullanıcı basar
-    if (/^saatsaat$/.test(CFG.store || "") && !CART_RX.test(here()) && ad === "ilerle") { S.kodDur = "Bu mağaza misafir alışverişte telefonuna onay kodu gönderiyor. Bilgilerin yazıldı; 'Kaydet'e basıp gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
+    if (/^saatsaat$/.test(CFG.store || "") && !CART_RX.test(here()) && ad === "ilerle") { S.kodDur = "Mağaza onay kodu gönderecek. Kaydet'e bas, gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
     if (n.c >= 2 || (n.c && Date.now() - n.t < 6000)) { if (n.c >= 2) note("tekrar basilmadi: " + (ad || txt(el).slice(0, 30))); return false; }
     S.bas[k] = { c: n.c + 1, t: Date.now() }; save();
     try { el.scrollIntoView({ block: "center" }); } catch (e) {}
@@ -383,7 +383,7 @@ window.DIPBU_DRV = function (CFG) {
     post("add"); hookNet();
     for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3 || w === 9) closeOverlays(); }   // sayfa çizilene kadar bekle
     await sleep(500); closeOverlays();
-    var sec = function () { devamYeri("sec"); st.st = ""; S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner("Bedenini seç, sonra yukarıdaki Devam et düğmesine bas."); post("sec"); post("manual"); return "end"; };
+    var sec = function () { devamYeri("sec"); st.st = ""; S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner("Bedenini seç"); post("sec"); post("manual"); return "end"; };
     if (CFG.dvm && !it.sz && S.elle !== S.i && bedenCok()) return sec();
     var p0 = here(), sz = it.sz || S.elle !== S.i ? await pickSize(it.sz) : { el: null };
     if (sz.err) return fail(sz.err);
@@ -485,7 +485,7 @@ window.DIPBU_DRV = function (CFG) {
   }
   function bosDur(neden) {
     S.step = "done"; save(); note("bosaltma durdu: " + neden);
-    banner(neden + ". Yanlış adet ya da başka ürün ödemeye gitmesin diye durduk. Sepeti kendin boşaltıp Dipbu'dan yeniden dene.", "bad");
+    banner(neden + ". Sepeti boşaltıp yeniden dene.", "bad");
     post("stuck"); post("manual"); return "end";
   }
 
@@ -618,10 +618,10 @@ window.DIPBU_DRV = function (CFG) {
     if (empty || (!ok && any)) { S.step = "done"; save(); report(true); post("manual"); return "end"; }          // sepette ilerlenecek ürün yok
     // Adet: sepet boşaltılarak başlandı; her ürün bir kez eklendi. Mağazanın sepetindeki toplam adet bundan farklıysa ödemeye geçilmez.
     var nOk = S.it.filter(function (x) { return x.st === "var" || x.st === "ok" || x.st === "ok?"; }).length, adet = await adetDenetle(nOk);
-    if (adet) { S.step = "done"; save(); note("adet tutmadi: " + adet); banner(adet + ". Yanlış adet ödemeye gitmesin diye durduk; mağazanın sepetini kontrol et.", "bad"); post("stuck"); post("manual"); return "end"; }
+    if (adet) { S.step = "done"; save(); note("adet tutmadi: " + adet); banner(adet + ". Sepetini kontrol et.", "bad"); post("stuck"); post("manual"); return "end"; }
     note(adet === "" ? "adet dogrulandi (" + nOk + ")" : "adet okunamadi");
     // Sepette beden yazmıyorsa doğru beden kanıtlanamaz: ödemeye kullanıcı kendi gözüyle bakıp geçer
-    if (okunmayan && !CFG.sadeceSepet && !S.bedenTamam) { devamYeri("beden"); S.step = "done"; save(); banner("Bu mağazanın sepetinde bedeni okuyamadık. Bedeni kontrol et, sonra ödemeye sen geç.", "bad"); post("cart"); return "end"; }
+    if (okunmayan && !CFG.sadeceSepet && !S.bedenTamam) { devamYeri("beden"); S.step = "done"; save(); banner("Mağaza sepetinde beden yazmıyor. Bedenini kontrol et.", "bad"); post("cart"); return "end"; }
     if (CFG.dry === "cart") { S.step = "done"; save(); return "end"; }
     // Yalnızca sepet: ödemeye geçme düğmesine basılmaz; adım "pay"e geçer ve orada sepet sayfasında durulur
     if (CFG.sadeceSepet) { S.step = "pay"; save(); return ""; }
@@ -897,26 +897,26 @@ window.DIPBU_DRV = function (CFG) {
     // Yalnızca sepet istendi (kayıtlı adres yok): mağazanın sepet sayfasında durulur, ödeme adımına geçilmez
     if (CFG.sadeceSepet) {
       if (!CART_RX.test(here()) && CFG.cart && !S.sepeteGitti) { S.sepeteGitti = 1; save(); location.assign(new URL(CFG.cart, location.origin).href); return; }
-      dur("cart", "Ürünlerin mağazanın sepetinde. Adresini ve ödemeni buradan sen tamamlarsın."); return;
+      dur("cart", ""); return;
     }
     for (var n = 0; n < 260; n++) {
       await sleep(700);
       // Sayfa yükleniyor ya da istek bekliyor: hiçbir şeye dokunma (en çok ~45 sn)
-      if (mesgul()) { if (++bekleme > 65) { dur("stuck", "Mağazanın sayfası yanıt vermiyor. Ürünlerin sepette; kalan adımı sen tamamlayabilirsin."); return; } continue; }
+      if (mesgul()) { if (++bekleme > 65) { dur("stuck", "Mağazanın sayfası yanıt vermiyor."); return; } continue; }
       bekleme = 0;
       if (S.kodDur) { dur("manual", S.kodDur); return; }
       // Mağaza bir onay kodu gönderdiyse (SMS / e-posta) kodu kullanıcı girer
       if (/sms dogrulama|otp dogrulama|telefonunuza gonderilen (kodu|sifreyi)|onay kodunu giriniz|dogrulama kodunu giriniz|telefonunuza gelen|e posta adresinize gelen|e-posta adresinize gelen/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000)) || [].slice.call(document.querySelectorAll('input[autocomplete="one-time-code"],input[name="code"],input[name*="otp" i]')).some(function (x) { return gorunur(x) && !kapaliKutu(x); })) {
-        dur("manual", "Mağaza bir onay kodu gönderdi. Gelen kodu girip devam et; ürünlerin sepette."); return;
+        dur("manual", "Mağaza onay kodu gönderdi. Kodu gir."); return;
       }
       // Mağaza telefonu ya da e-postayı kayıtlı üyeye ait sayıp misafir siparişi reddettiyse beklenmez: nedeni söylenip bırakılır
       var uye = ""; try { uye = sessionStorage.getItem("dipbuUye") || ""; } catch (e) {}      // mağazanın servisi söylediyse (Madame Coco)
       if (uye === "1" || /ayni (telefon numarasina|e ?posta adresine) sahip (aktif )?kullanici|(telefon numarasi|e ?posta adresi) sistemimizde kayitli/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000))) {
-        dur("manual", "Mağaza telefonunu ya da e-postanı kayıtlı bir üyeye ait görüyor, misafir devam ettirmiyor. Ürünlerin sepette; mağazaya giriş yapıp devam et.", "cart"); return;
+        dur("manual", "Telefonun ya da e-postan bu mağazada kayıtlı. Giriş yap.", "cart"); return;
       }
       // Mağazanın güvenlik doğrulaması (Cloudflare, reCAPTCHA vb.) devreye girdiyse sürücü onu aşmaya çalışmaz: kullanıcıya bırakır
       if (/guvenlik dogrulamasi (tamamlanamadi|basarisiz)|robot olmadiginizi dogrulayin|dogrulamayi tamamlayin/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000)) || [].slice.call(document.querySelectorAll('iframe[src*="challenges.cloudflare"],iframe[src*="recaptcha/api2/bframe"],iframe[src*="hcaptcha"]')).some(vis)) {
-        dur("manual", "Mağaza bir güvenlik doğrulaması istiyor. Bilgilerin yazıldı; doğrulamayı yapıp devam etmen yeterli."); return;
+        dur("manual", "Mağaza güvenlik doğrulaması istiyor."); return;
       }
       var pr = payReady() || kartVar(), left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && !done.get(el) && kindOf(el) && !el.value; }).length + acilirlar().length + (adresAcik(idle) ? 1 : 0) : 0;
       // Kart bölümü göründü ama teslimat adresi henüz eklenmemiş ("Adres ekle"): önce adres eklenir
@@ -936,11 +936,11 @@ window.DIPBU_DRV = function (CFG) {
       var otpE = [].slice.call(document.querySelectorAll("input")).filter(function (x) { return gorunur(x) && kindOf(x) === "eposta" && otpForm(otpKutu(x)); })[0];
       if (otpE && !CFG.dry) {
         if (!otpE.value && a) setVal(otpE, a.eposta);
-        dur("manual", "Bu mağaza misafir siparişte e-postana doğrulama kodu gönderiyor. E-postan yazıldı; devam düğmesine basıp gelen kodu gir."); return;
+        dur("manual", "Mağaza e-postana kod gönderecek. Mağazanın devam düğmesine bas, gelen kodu gir."); return;
       }
       if (!gb && (pw ? ![].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && !(pw.form && el.form === pw.form) && /^(ad|soyad|adsoyad|adres|tel|il|ilce)$/.test(kindOf(el)); }) : girisDuvari())) {
         if (CFG.dry) break;
-        dur("login", "Bu mağaza ödemeye geçmek için üyelik istiyor. Giriş yap ya da üye ol; ürünlerin sepette.", "cart"); return;
+        dur("login", "Bu mağaza üyelik istiyor. Giriş yap ya da üye ol.", "cart"); return;
       }
       if (!a && !CFG.dry) { dur("self"); return; }
       // 2) boş alanları doldur (misafir yolunda da önce e-posta ve zorunlu onay yazılır, sonra düğmeye basılır)
@@ -985,7 +985,7 @@ window.DIPBU_DRV = function (CFG) {
       if (!k && !combo && ro) { var rr = await listedenSec(ro); if (rr === 1) k++; else if (rr === -2) wait = true; else unknown++; }
       if (!k && !combo && !ro) { var dr = await acilirDoldur(); if (dr === 1) k++; else if (dr === -2) wait = true; else if (dr === -1) unknown++; }
       if (k) { say("addr"); acted = true; }
-      if (unknown) { miss++; if (miss >= 10) { dur("manual", "Adresindeki il, ilçe ya da mahalle mağazanın listesinde bulunamadı. Kalan alanı sen seçip devam et."); return; } }
+      if (unknown) { miss++; if (miss >= 10) { dur("manual", "İl, ilçe ya da mahalle bulunamadı. Listeden sen seç."); return; } }
       consents(document);
       // Yalnızca e-posta alan misafir formu (ör. Koton: e-posta + gönder): düğmenin adı ne olursa olsun basılabilir;
       // bu formla sipariş verilemez (şifre, adres ve kart alanı yok)
@@ -1030,7 +1030,7 @@ window.DIPBU_DRV = function (CFG) {
         // Kullanıcı profilinde T.C. kimlik numarasını verdiyse (yalnızca cihazında saklanır) zorunlu kutuya yazılır; yoksa kullanıcıya bırakılır
         var tcNo = a && /^[1-9]\d{10}$/.test(String(a.tc || "")) ? String(a.tc) : "";
         if (tc && tcNo && !done.get(tc)) { done.set(tc, 1); setVal(tc, tcNo); note("tc yazildi"); idle = 0; continue; }
-        if (tc) { try { tc.scrollIntoView({ block: "center" }); } catch (z) {} dur("manual", "Bu mağaza T.C. kimlik numarası istiyor. Diğer bilgilerin yazıldı; kimlik numaranı yazıp devam et (Profil > Teslimat adresim bölümüne eklersen bir dahakine kendiliğinden yazılır)."); return; }
+        if (tc) { try { tc.scrollIntoView({ block: "center" }); } catch (z) {} dur("manual", "Bu mağaza T.C. kimlik numarası istiyor."); return; }
       }
       if (ready && !acted) {
         var af = [].slice.call(document.querySelectorAll("input,textarea")).filter(function (el) { return gorunur(el) && kindOf(el) === "adres" && el.value; })[0], kok = af && (af.closest("form,[role=dialog],[aria-modal=true],.modal.show") || null);
@@ -1046,7 +1046,7 @@ window.DIPBU_DRV = function (CFG) {
       idle = acted ? 0 : idle + 1;
       if (idle >= 22) {      // ~15 sn yapacak bir şey kalmadı: dur, arkada denemeye devam etme
         if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true);
-        dur("stuck", "Buradan sonrasını otomatik ilerletemedik. Ürünlerin sepette; kalan adımı sen tamamlayabilirsin."); return;
+        dur("stuck", ""); return;
       }
     }
     if (CFG.dry) { window.__dipbuDry = dry; note("kuru: " + dry.join("; ")); }

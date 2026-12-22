@@ -112,12 +112,12 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   // 8) Mağaza telefonu kayıtlı üyeye ait sayarsa beklenmeden bırakılır
   is.push((async () => {
     const p = odeme('<form><label>Ad<input name="firstName"></label></form><p>Aynı telefon numarasına sahip aktif kullanıcı mevcut!</p>'); p.basla(); await bekle(2000);
-    bak("kayıtlı telefon: kullanıcıya bırakıldı", p.msj.includes("manual") && /kayıtlı bir üyeye/.test(p.w.document.body.textContent), p.msj.join(",")); await son(p);
+    bak("kayıtlı telefon: kullanıcıya bırakıldı", p.msj.includes("manual") && /bu mağazada kayıtlı/.test(p.w.document.body.textContent), p.msj.join(",")); await son(p);
   })());
   // 8b) Aynı bilgi mağazanın servisinden geldiyse (dipbuUye) sayfada yazmasa da nedeni söylenir
   is.push((async () => {
     const p = odeme('<form><label>Ad<input name="firstName"></label><button type="button">Devam et</button></form>', {}, w => w.sessionStorage.setItem("dipbuUye", "1")), b = say(p, "button"); p.basla(); await bekle(2500);
-    bak("servis 'kayıtlı' dedi: nedeni söylendi, düğmeye basılmadı", b.n === 0 && p.msj.includes("manual") && /kayıtlı bir üyeye/.test(p.w.document.body.textContent), p.msj.join(",")); await son(p);
+    bak("servis 'kayıtlı' dedi: nedeni söylendi, düğmeye basılmadı", b.n === 0 && p.msj.includes("manual") && /bu mağazada kayıtlı/.test(p.w.document.body.textContent), p.msj.join(",")); await son(p);
   })());
   // 9) Telefona gönderilen kod penceresi açıldıysa hiçbir düğmeye basılmaz
   is.push((async () => {

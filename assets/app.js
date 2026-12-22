@@ -2253,7 +2253,7 @@
     const nOk = rows.filter(r => r.ok).length;
     return { tab: "sepet", html: head +
       '<div class="hello"><p>' + nOk + " ürün, " + keys.filter(k => groups[k].some(r => r.ok)).length + " mağaza. Ödemeyi her mağazanın kendi sitesinde yaparsın; satıcı mağazadır, Dipbu para almaz.</p></div>" +
-      (siraMagazalar().length > 1 ? '<section class="cgroup"><button class="btn accent block" data-sira-basla>Sırayla öde (' + siraMagazalar().length + ' mağaza)</button><p class="cnote">Mağazalar arka arkaya açılır, ürünlerin sepete eklenir. Kart bilgini her mağazada sen girersin.</p></section>' : "") +
+      (siraMagazalar().length > 1 ? '<section class="cgroup"><button class="btn accent block" data-sira-basla>Sırayla öde (' + siraMagazalar().length + ' mağaza)</button><p class="cnote">Mağazalar arka arkaya açılır, kartını her birinde sen girersin.</p></section>' : "") +
       keys.map(s => {
         const g = groups[s], okRows = g.filter(r => r.ok), sum = okRows.reduce((t, r) => t + r.x.eff, 0), link = cartLink(s, okRows);
         const sm = Math.round(sum * 100) / 100, si = okRows.length ? shipInfo(s, sm) : null;
@@ -2268,7 +2268,7 @@
                 : '<a class="btn accent block" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet">' + esc(BRANDS[s].name) + " ödeme sayfasına geç" + I.ext + "</a>") +
                 '<p class="cnote">Ürünler mağazanın sepetine eklenmiş olarak, üye olmadan ödeme sayfası açılır.</p>'
               : AUTO(s) ? '<button class="btn' + (siraMagazalar().length > 1 ? "" : " accent") + ' block" data-cart-auto="' + s + '">' + esc(BRANDS[s].name) + " sepetini hazırla</button>" +
-                '<p class="cnote">' + (SEPET_YALNIZ[s] ? "Mağazanın kendi sitesi uygulamanın içinde açılır ve ürünler sepetine eklenir. Bu mağaza " + SEPET_YALNIZ[s] + "; kalan adımları mağazada sen tamamlarsın.</p>" : 'Mağazanın kendi sitesi uygulamanın içinde açılır; ürünler sepetine eklenir ve ödeme adımına geçilir. ' + (addrOk(addr) ? "Kayıtlı adresin mağazanın formuna yazılır; ödemeyi mağazanın kendi sayfasında sen yaparsın.</p>" : 'Teslimat bilgilerini ve ödemeyi mağazanın kendi sayfasında sen tamamlarsın. <a href="#/adres">Adresini profiline eklersen</a> form senin yerine doldurulur.</p>'))
+                '<p class="cnote">' + (SEPET_YALNIZ[s] ? "Mağaza " + SEPET_YALNIZ[s] + ". Sepetin hazırlanır, ödemeyi mağazada tamamlarsın.</p>" : addrOk(addr) ? "Sepetin ve adresin hazırlanır, kartını mağazada sen girersin.</p>" : 'Sepetin hazırlanır. <a href="#/adres">Adresini ekle</a>, formu da biz dolduralım.</p>')
               : '<button class="btn block" data-cart-go="' + s + '">' + esc(BRANDS[s].name) + " sitesinde tamamla</button>" +
                 '<p class="cnote">Bu mağaza, sepetine dışarıdan bağlantıyla ürün eklemeye izin vermiyor. Ürünlerini sırayla açarız; bedenini seçip mağazanın sepetine sen eklersin.</p>')
             : '<p class="cnote">Bu mağazadaki ürünlerin hiçbiri şu an stokta görünmüyor.</p>') + "</section>";
@@ -2470,10 +2470,9 @@
     const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length) return;
     if (SEPET_YALNIZ[s]) sadece = true;
     if (!sadece && !addrOk(addr)) {
-      openSheet('<h2 id="sheet-t">Teslimat adresin kayıtlı değil</h2><p>Adresini bir kez kaydedersen ' + esc(BRANDS[s].name) + ' ödeme formunu senin yerine doldurur, ödeme sayfasına kadar götürürüz.</p>' +
+      openSheet('<h2 id="sheet-t">Teslimat adresin kayıtlı değil</h2><p>Bir kez kaydet, mağazanın formunu biz dolduralım.</p>' +
         '<button class="btn accent block" data-cart-adres>Adres bilgilerimi gir</button>' +
-        '<button class="btn block ghost" data-cart-only="' + esc(s) + '">Sadece mağazanın sepetinde aç</button>' +
-        '<p class="cnote">Sadece sepette açarsan ürünler mağazanın sepetine eklenir; adresini ve ödemeni mağazanın sayfasında sen tamamlarsın.</p>');
+        '<button class="btn block ghost" data-cart-only="' + esc(s) + '">Yalnızca sepeti doldur</button>');
       return;
     }
     drvSrc().then(src => cartAutoGo(s, rows, src, !!sadece || !addrOk(addr)), () => toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."));
@@ -2489,9 +2488,9 @@
   function siraBasla(sadece) {
     const l = siraMagazalar(); if (!l.length) return;
     if (!sadece && !addrOk(addr) && l.some(s => !SEPET_YALNIZ[s])) {
-      openSheet('<h2 id="sheet-t">Teslimat adresin kayıtlı değil</h2><p>Adresini bir kez kaydedersen mağazaların ödeme formunu senin yerine doldururuz.</p>' +
+      openSheet('<h2 id="sheet-t">Teslimat adresin kayıtlı değil</h2><p>Bir kez kaydet, mağazaların formunu biz dolduralım.</p>' +
         '<button class="btn accent block" data-cart-adres>Adres bilgilerimi gir</button>' +
-        '<button class="btn block ghost" data-sira-sepet>Yalnızca mağazaların sepetini doldur</button>');
+        '<button class="btn block ghost" data-sira-sepet>Yalnızca sepetleri doldur</button>');
       return;
     }
     sira = { l: l, i: 0, sadece: !!sadece }; cartAuto(l[0], sira.sadece);
@@ -2543,7 +2542,7 @@
       const dv = c => "{" + src + ";window.DIPBU_DRV(" + JSON.stringify(Object.assign({}, c, { devam: "DEVAM_NO" })) + ");}";
       o.resume = aki ? "if (sessionStorage.getItem('dipbuUseDrv')) " + dv(cfg) + " else " + dv(Object.assign({}, cfg, { run: cfg.run + "p", basla: "pay" })) + "0" : dv(cfg) + "0";
     }
-    o.title = BRANDS[s].name; o.prep = prep; if (entry) o.entry = entry;
+    o.title = BRANDS[s].name; o.prep = prep; o.adim = sadece ? 2 : 4; if (entry) o.entry = entry;
     NP.StoreCart.open(o).catch(() => toast("Mağaza sayfası açılamadı"));
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length });
   }
@@ -2561,16 +2560,16 @@
   function autoDone() {      // mağaza ekranı kapanınca: neyin eklendiğini, neyin eklenemediğini olduğu gibi göster
     const s = autoStore, r = autoRes; autoStore = ""; const sirada = !!sira && sira.l[sira.i] === s;
     if (s && sirada && !(r && r.items)) {
-      openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>Ürünlerin eklenip eklenmediği okunamadı. Mağazanın sepetini kontrol et.</p>" + siraAlt()); return;
+      openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>Sonuç okunamadı. Mağazanın sepetini kontrol et.</p>" + siraAlt()); return;
     }
     if (!s || !r || !r.items) return;
     const kf = u => { try { return decodeURIComponent(new URL(u, "https://x").pathname).toLowerCase().replace(/\/+$/, ""); } catch (e) { return String(u); } };
     const by = {}; cartRows().forEach(c => { if (c.x && c.x.s === s) by[kf(c.x.u)] = c.x; });
     r.items.forEach(i => { i.u = kf(i.u); });
     const bad = r.items.filter(i => !i.ok), ok = r.items.length - bad.length;
-    openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>" + r.items.length + " üründen " + ok + " tanesi mağazanın sepetine eklendi." + (r.total != null && ok ? " Mağaza sepet tutarı: " + tlx(+r.total) + "." : "") + "</p>" +
+    openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>" + r.items.length + " üründen " + ok + " tanesi sepete eklendi." + (r.total != null && ok ? " Mağaza sepet tutarı: " + tlx(+r.total) + "." : "") + "</p>" +
       (bad.length ? '<ol class="steps">' + bad.map(i => '<li class="step"><div class="step-b"><p>' + esc(by[i.u] ? by[i.u].n : i.u) + (i.sz && !yerTutucu(i.sz) ? ", beden " + esc(i.sz) : "") + "</p><small>" + esc(i.err || "Eklenemedi") + "</small></div></li>").join("") + "</ol>" : "") +
-      '<p class="cnote">Sipariş verdiysen ürünleri Dipbu sepetinden kendin çıkarabilirsin; ödemeni göremediğimiz için sepetine dokunmuyoruz.</p>' + (sirada ? siraAlt() : '<button class="btn block ghost" data-close-sheet>Kapat</button>'));
+      '<p class="cnote">Sipariş verdiysen ürünleri Dipbu sepetinden çıkarabilirsin.</p>' + (sirada ? siraAlt() : '<button class="btn block ghost" data-close-sheet>Kapat</button>'));
   }
   if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
     // Sürücüye devredilen denemenin ilk (boş) sonucu rapor sayılmaz; sürücünün kendi raporu gelince o yazılır
