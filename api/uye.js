@@ -5,12 +5,13 @@
    veren (iss) Google ya da Apple, süresi geçmemiş olmalı. Geçerliyse Dipbu kendi oturum anahtarını verir (180 gün).
 
    Her üyenin verisi kendi Durable Object'inde durur (SQLite): profil (sağlayıcı, e-posta, ad) ve eşitlenen veri
-   (favori ürünler, favori mağazalar, kaydedilen kampanyalar, kombinler, beden profilleri). Hesap silinince hepsi silinir.
+   (favori ürünler, favori mağazalar, kaydedilen kampanyalar, kombinler, beden profilleri) ve Dipbu AI sohbetleri. Hesap silinince hepsi silinir.
 
    Uç noktalar (hepsi JSON):
      POST /uye/giris  { saglayici: "google" | "apple", token, ad? }  → { oturum, uye }
      GET  /uye/veri   (Authorization: Bearer <oturum>)            → { veri, surum, uye }
      PUT  /uye/veri   { veri, taban }                              → { surum }  ya da 409 { veri, surum } (başka cihaz yazmış)
+     POST /uye/sohbet { surum, yaz, sil, hepsi }                   → { surum, yaz, sil }  (Dipbu AI sohbetleri; aşağıda Uye.sohbet)
      POST /uye/sil                                                 → { ok: true }  (hesap ve bütün veri silinir) */
 import { DurableObject } from "cloudflare:workers";
 
@@ -79,6 +80,17 @@ function veriTemizle(v) {
   return o;
 }
 
+/* Dipbu AI sohbetleri: favorilerden ayrı tutulur (her sohbet kendi satırında), sohbetin büyümesi favori eşitlemesini bozmaz.
+   Yapay zekâya gitmez. Sunucu içeriğe bakmaz; biçim ve boyut denetlenir. */
+const SOHBET_EN_COK = 30, SOHBET_BOYUT = 60000, SOHBET_SILINEN = 200, SOHBET_ISTEK = 2.5e6;
+const sohbetNo = i => typeof i === "string" && /^[A-Za-z0-9-]{6,40}$/.test(i);
+function sohbetTemizle(s) {
+  if (!s || !sohbetNo(s.id) || !Array.isArray(s.m) || !s.m.length || !Number.isFinite(s.g) || !Number.isFinite(s.at)) return null;
+  const o = { id: s.id, t: String(s.t || "").slice(0, 80), at: Math.floor(s.at), g: Math.floor(s.g), m: s.m.slice(-30), bil: s.bil || {}, kb: s.kb || null, ist: String(s.ist || "").slice(0, 500), stil: s.stil };
+  const d = JSON.stringify(o);
+  return d.length > SOHBET_BOYUT ? null : { id: o.id, at: o.at, g: o.g, d };
+}
+
 export class Uye extends DurableObject {
   // "__ayar__" nesnesi: oturum imza anahtarı (bir kez üretilir, sonra hep aynı)
   async anahtar() {
@@ -109,6 +121,29 @@ export class Uye extends DurableObject {
     for (const u of veri.like || []) { if (!once.has(u)) yeniAn[u] = Date.now(); else if (an[u]) yeniAn[u] = an[u]; }
     await this.ctx.storage.put({ veri, surum: surum + 1, likeAn: yeniAn });
     return { surum: surum + 1, kombin: JSON.stringify(eski.kombinler || []) !== JSON.stringify(veri.kombinler || []) };
+  }
+  /* Sohbet eşitleme, tek istekte iki yön: cihazın değişiklikleri yazılır, cihazın gördüğü son sürümden (surum) sonrakiler döner.
+     Aynı sohbette değişiklik anı (g) yeni olan geçerli; silinen sohbet iz bırakır (d boş) ve geri yazılmaz. hepsi: "Tümünü temizle"
+     anı; o ana kadarki bütün sohbetler silinir (bu cihazın henüz görmedikleri de). */
+  async sohbet(t, surum, yaz, sil, hepsi) {
+    const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return null;
+    const q = (s, ...b) => this.ctx.storage.sql.exec(s, ...b).toArray();
+    q("CREATE TABLE IF NOT EXISTS sohbet (id TEXT PRIMARY KEY, v INTEGER, g INTEGER, at INTEGER, d TEXT)");
+    const ilk = (await this.ctx.storage.get("sohbetV")) || 0; let v = ilk;
+    if (surum > v) surum = 0;   // hesap silinip yeniden açılmış
+    const kayit = new Map(q("SELECT id, g, at, d IS NULL AS yok FROM sohbet").map(r => [r.id, r])), yazilan = new Set();
+    const sil_ = new Set(sil); if (hepsi) for (const r of kayit.values()) if (r.at <= hepsi) sil_.add(r.id);
+    for (const id of sil_) { const r = kayit.get(id); if (r && r.yok) continue;
+      q("INSERT OR REPLACE INTO sohbet (id, v, g, at, d) VALUES (?, ?, 0, 0, NULL)", id, ++v); kayit.set(id, { id, yok: 1 }); }
+    for (const s of yaz) { const r = kayit.get(s.id); if (r && (r.yok || r.g >= s.g)) continue;
+      q("INSERT OR REPLACE INTO sohbet (id, v, g, at, d) VALUES (?, ?, ?, ?, ?)", s.id, ++v, s.g, s.at, s.d); yazilan.add(s.id); }
+    if (v !== ilk) {
+      q("DELETE FROM sohbet WHERE d IS NOT NULL AND id NOT IN (SELECT id FROM sohbet WHERE d IS NOT NULL ORDER BY at DESC LIMIT ?)", SOHBET_EN_COK);
+      q("DELETE FROM sohbet WHERE d IS NULL AND id NOT IN (SELECT id FROM sohbet WHERE d IS NULL ORDER BY v DESC LIMIT ?)", SOHBET_SILINEN);
+      await this.ctx.storage.put("sohbetV", v);
+    }
+    const yeni = q("SELECT id, d FROM sohbet WHERE v > ?", surum);
+    return { surum: v, yaz: yeni.filter(r => r.d && !yazilan.has(r.id)).map(r => JSON.parse(r.d)), sil: yeni.filter(r => !r.d).map(r => r.id) };
   }
   // Bildirimler (api/bildirim.js): favori ürünler [adres, favoriye giriş anı (bilinmiyorsa 0)], kombinler ve test hesabını tanımak için e-posta
   async bildirimVeri() {
@@ -165,6 +200,14 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
       if (r.cakisma) return cevap({ cakisma: true, veri: r.veri, surum: r.surum }, 409, izinli);
       if (r.kombin && kanca && kanca.kombin) try { await kanca.kombin(env, o.k, await stub.bildirimVeri()); } catch (e) {}   // favori kombin fiyat alarmı; hatası eşitlemeyi bozmaz
       return cevap({ surum: r.surum }, 200, izinli);
+    }
+    if (yol === "/uye/sohbet" && req.method === "POST") {
+      const ham = await req.text(); if (ham.length > SOHBET_ISTEK) return cevap({ hata: "Veri çok büyük." }, 413, izinli);
+      let g; try { g = JSON.parse(ham); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
+      const d = a => Array.isArray(a) ? a : [];
+      const r = await stub.sohbet(o.t, Math.max(0, +(g && g.surum) || 0), d(g && g.yaz).slice(0, SOHBET_EN_COK).map(sohbetTemizle).filter(Boolean), d(g && g.sil).slice(0, SOHBET_SILINEN).filter(sohbetNo), Math.max(0, +(g && g.hepsi) || 0));
+      if (!r) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
+      return cevap(r, 200, izinli);
     }
     if (yol === "/uye/sil" && req.method === "POST") {
       const ok = await stub.sil(o.t); if (!ok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);

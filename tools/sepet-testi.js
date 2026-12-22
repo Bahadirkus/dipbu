@@ -116,7 +116,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   })());
   // 8b) Aynı bilgi mağazanın servisinden geldiyse (dipbuUye) sayfada yazmasa da nedeni söylenir
   is.push((async () => {
-    const p = odeme('<form><label>Ad<input name="firstName"></label><button type="button">Devam et</button></form>', {}, w => w.sessionStorage.setItem("dipbuUye", "1")), b = say(p, "button"); p.basla(); await bekle(2500);
+    const p = odeme('<form><label>Ad<input name="firstName"></label><button type="button">Devam et</button></form>', {}, w => w.sessionStorage.setItem("dipbuUye", "1")), b = say(p, "button"); p.basla(); await bekle(6000);
     bak("servis 'kayıtlı' dedi: nedeni söylendi, düğmeye basılmadı", b.n === 0 && p.msj.includes("manual") && /bu mağazada kayıtlı/.test(p.w.document.body.textContent), p.msj.join(",")); await son(p);
   })());
   // 9) Telefona gönderilen kod penceresi açıldıysa hiçbir düğmeye basılmaz
@@ -196,6 +196,48 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     p.w.DIPBU_DRV(cfg); await bekle(4000); const once = e.n, sordu = p.msj.includes("sec");
     p.w.document.querySelector("select").value = "2"; p.w.DIPBU_DRV(Object.assign({}, cfg, { devam: "d1" })); await bekle(4000);
     bak("bedeni bilinmeyen ürün: önce soruldu, seçimden sonra eklendi, seçim değişmedi", sordu && once === 0 && e.n === 1 && p.w.document.querySelector("select").value === "2", sordu + " " + once + "/" + e.n + " " + kayit(p)); await son(p);
+  })());
+  // 22) Kargo penceresi (Ayakkabı Dünyası): önceden seçili "adrese teslim" kargo firması seçimini gizlemez; kutuya yeniden basılıp seçim silinmez
+  is.push((async () => {
+    const p = odeme("<p>" + ADR.adres + '</p><div><input type="radio" name="delivery-type" value="1" checked> Adrese teslim</div><button id="t">Lütfen teslimat tercihi ekleyiniz</button><button id="g">Ödemeye Geç</button><section></section>'), d = p.w.document, k = d.querySelector("section");
+    p.ac = 0; d.getElementById("t").addEventListener("click", () => {
+      p.ac++; k.innerHTML = '<div class="modal">' + [["12", "100,00"], ["6", "75,00"], ["7", "125,00"]].map(x => '<div><input type="radio" name="shipping-method" value="' + x[0] + '"> Kargo ile ' + x[1] + " TL</div>").join("") + '<button id="s">Kaydet</button></div>';
+      d.getElementById("s").addEventListener("click", () => { const c = d.querySelector("[name=shipping-method]:checked"); if (c) { p.secilen = c.value; k.innerHTML = ""; d.getElementById("t").remove(); } });
+    });
+    d.getElementById("g").addEventListener("click", () => { if (p.secilen) k.innerHTML = '<form><label>Kart Numarası<input name="card_number"></label></form>'; });
+    p.basla(); await bekle(16000);
+    bak("kargo penceresi: en ucuzu seçildi, bir kez açıldı, kart adımına vardı", p.secilen === "6" && p.ac === 1 && p.msj.includes("pay"), p.secilen + " " + p.ac + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // 23) Kapalı duran "Kredi kartı" bölümü (GAP): "Siparişi tamamla" açıksa ödeme ekranıdır, bölüm açılır, siparişe basılmaz; düğme kapalıysa ödeme ekranı sayılmaz
+  for (const kapali of [0, 1]) is.push((async () => {
+    const p = odeme("<p>" + ADR.adres + '</p><button id="k">Kredi Kartı</button><button id="o"' + (kapali ? " disabled" : "") + ">Siparişi Tamamla</button>"), k = say(p, "#k"), o = say(p, "#o"); p.basla(); await bekle(12000);
+    bak("kapalı kart bölümü: " + (kapali ? "sipariş düğmesi kapalı, 'pay' denmedi" : "açıldı, 'pay' dendi, siparişe basılmadı"), o.n === 0 && (kapali ? !p.msj.includes("pay") : k.n === 1 && p.msj.includes("pay")), k.n + "/" + o.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // 24) Hatemoğlu sepeti: beden "Siyah S" diye yazar; görsel açıklaması doğruluyorsa okunur. Farklı beden geçmez, tanınmayan biçim okunmamış sayılır
+  for (const [sec, sz, alt, gecer] of [["Siyah S", "S", 1, 1], ["Siyah M", "S", 1, 0], ["Açık Mavi 50", "50", 1, 1], ["Lacivert 48 6", "6", 1, 0], ["Siyah S", "S", 0, 0]]) is.push((async () => {
+    const ad = "Slim Fit Kaşe Palto", p = sepette('<a href="/kot-pantolon-1"><img alt="' + ad + (alt ? " " + sec : "") + '"></a><a href="/kot-pantolon-1"><b></b><span>' + ad + "</span></a><span>" + sec + "</span><span>adet</span>", sz); await bekle(6000);
+    bak("sepette seçenek yazısı " + sec + " / istenen " + sz + (alt ? "" : " (görsel doğrulamıyor)") + ": " + (gecer ? "geçildi" : "geçilmedi"), gecer ? p.og.n > 0 : p.og.n === 0, p.og.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // 25) Kod penceresi sayfada hazır ama kapalı (Koton): kod istendi denmez; aynı pencere açıksa durulur, hiçbir düğmeye basılmaz
+  for (const acik of [0, 1]) is.push((async () => {
+    const p = odeme('<div class="otp-modal"' + (acik ? "" : ' style="opacity:0;pointer-events:none"') + '><p>Lütfen telefonunuza gelen SMS doğrulamasını giriniz</p><input name="code"></div><button id="m">Üye olmadan devam et</button>'), b = say(p, "#m"); p.basla(); await bekle(4000);
+    bak("kod penceresi " + (acik ? "açık: durdu" : "kapalı: misafir yolu denendi"), acik ? b.n === 0 && /onay kodu gönderdi/.test(p.w.document.body.textContent) : b.n > 0 && !/onay kodu gönderdi/.test(p.w.document.body.textContent), b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // 26) Servis "kayıtlı" dedi ama sayfada misafir düğmesi var (M&S): önce o denenir
+  is.push((async () => {
+    const p = odeme('<button id="m">Üye olmadan devam et</button>', {}, w => w.sessionStorage.setItem("dipbuUye", "1")), b = say(p, "#m"); p.basla(); await bekle(4000);
+    bak("servis 'kayıtlı' dedi, misafir düğmesi var: denendi", b.n > 0, b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // 27) Misafir formunun gönder düğmesi "Siparişi tamamla" yazıyorsa (Koton) basılmaz, kullanıcıya bırakılır
+  is.push((async () => {
+    const p = odeme('<form onsubmit="return false"><label>E-posta<input name="email" type="email"></label><label>Telefon<input name="phone"></label><button type="submit" id="s">Siparişi tamamla</button></form>'), b = say(p, "#s"); p.basla(); await bekle(7000);
+    bak("misafir formunda 'Siparişi tamamla': basılmadı, kullanıcıya bırakıldı", b.n === 0 && p.msj.includes("manual") && !p.msj.includes("pay") && /düğmesine sen bas/.test(p.w.document.body.textContent), b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // 28) Kargo adımında ödeme bölümü de yazıyorsa (Koton) ödeme ekranı sayılmaz, önce adım kaydedilir
+  is.push((async () => {
+    const p = odeme("<p>" + ADR.adres + '</p><main>Kart numarası Son kullanma tarihi CVV</main><button id="k">Kaydet ve devam et</button><button id="s">Siparişi tamamla</button><section></section>'), d = p.w.document, b = say(p, "#s");
+    d.getElementById("k").addEventListener("click", () => { p.kay = p.msj.includes("pay") ? 0 : 1; d.getElementById("k").remove(); d.querySelector("section").innerHTML = '<form><label>Kart Numarası<input name="card_number"></label></form>'; });
+    p.basla(); await bekle(9000); bak("kargo adımı ödeme sayılmadı, kaydedildikten sonra 'pay' dendi", p.kay === 1 && b.n === 0 && p.msj.includes("pay"), p.kay + " " + b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
   await Promise.all(is);
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");

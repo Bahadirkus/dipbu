@@ -616,15 +616,11 @@ body.sheet-open{overflow:hidden}
 .fs-clear{min-height:44px;padding:0 10px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .fs-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 20px}
 .fsec{padding:18px 0 4px}
-/* Beden profili sayfası: süzgeç bölümleri kendi kutusundan kenar boşluğu almıyordu, içerik ekranın kenarına yapışıyordu */
 /* Aşağı çekince yenile göstergesi */
 .ptr{position:fixed;left:50%;top:calc(-44px + var(--safe-t));z-index:40;margin-left:-18px;width:36px;height:36px;border-radius:50%;background:var(--paper);box-shadow:0 2px 10px #00000026;display:grid;place-items:center;transition:transform .12s ease}
 .ptr span{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--ink)}
 .ptr.cek span{animation:dn .7s linear infinite}
 @keyframes dn{to{transform:rotate(360deg)}}
-.kisi-duzen{padding:0 16px 96px}
-.kisi-duzen .fopts{padding-bottom:16px}
-.kisi-duzen .fld input{width:100%}
 .fsec + .fsec{border-top:1px solid var(--line)}
 .fsec h3{margin:0 0 12px;font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-.01em}
 .fsec h3 span{font-family:var(--body,inherit);font-size:13px;font-weight:500;color:var(--muted);margin-left:6px}
@@ -1692,16 +1688,7 @@ div.jt-pk{cursor:default}
 .tani{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 10px;table-layout:fixed}
 .tani th,.tani td{padding:4px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
 /* Kendinde gör (20 Aralık 2026): Kişilerim'de boy-kilo ve avatar, yüz tarama, aday seçimi, kişi seçimi, profilde kupon */
-.av-olcu{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:16px}
-.av-olcu .fld{grid-column:auto}
-.av-bol{padding-bottom:16px}
-.av-bol .fs-not{margin-top:0}
-.av-olustur{gap:8px}
-.av-olustur svg,.pano-kendinde svg{width:17px;height:17px;flex:none}
-.av-kilit-not{margin-top:8px}
-.av-kart{display:flex;gap:14px;align-items:flex-start}
-.av-kart img{width:84px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#f1f1f1;flex:none}
-.av-kart p{margin:2px 0 10px;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.pano-kendinde svg{width:17px;height:17px;flex:none}
 .av-dug{display:flex;gap:8px;flex-wrap:wrap}
 .av-dug .btn{min-height:40px;padding:0 14px;font-size:14px}
 .av-s h2{display:flex;align-items:center;gap:8px}
@@ -2114,3 +2101,58 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ks-alt{position:absolute;right:12px;bottom:12px}
 .ks .pcard{min-height:95px}
 .ks .p-price{padding-right:92px}
+/* Dipbu AI sohbet geçmişi: başlıktaki düğme, alt penceredeki liste. Dokunmatikte satır sola kayar, altından "Sil" çıkar */
+.ai-gec{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 9px;margin-left:auto;border:0;border-radius:999px;background:var(--fog);color:var(--ink);font:600 13.5px/1 var(--body,inherit);cursor:pointer;flex:none;transition:transform .1s var(--press)}
+.ai-gec svg{width:18px;height:18px}
+.ai-gec span{padding-right:3px}
+.ai-gec:active{transform:scale(.95)}
+.ai-gec + .ai-yeni{margin-left:0}
+.sg-l{margin:0 -16px}
+.sg{position:relative;overflow:hidden}
+.sg-on{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:60px;padding:9px 16px;background:var(--paper);text-align:left;touch-action:pan-y;-webkit-user-select:none;user-select:none;transition:transform .3s var(--sheet-ease)}
+.sg-on::after{content:"";position:absolute;left:16px;right:0;bottom:0;border-bottom:.5px solid var(--sep)}
+.sg-on b{font-size:16px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .sg-on small{text-align:left}
+.sg.acik .sg-on{transform:translateX(-84px)}
+.sg-sil{position:absolute;top:0;right:0;bottom:0;width:84px;background:var(--red);color:#fff;font-size:15px;font-weight:600}
+.sg-sil:focus-visible{z-index:1}
+.sheet .sg-hepsi{color:var(--red)}
+@media (hover:hover) and (pointer:fine){
+  .sg-sil{z-index:1;width:auto;padding:0 16px;background:none;color:var(--red);opacity:0}
+  .sg:hover .sg-sil,.sg-sil:focus-visible{opacity:1}
+  .sg-on{padding-right:64px}
+}
+/* Jeton sayacı da başlıktayken telefonda "Yeni sohbet" yalnızca + (dört öğe yan yana sığsın) */
+@media (max-width:459px){
+  .ai-yeni:has(+ .jt-pill){width:36px;padding:0;justify-content:center}
+  .ai-yeni:has(+ .jt-pill) span{display:none}
+}
+
+/* ===== Kişi ekle / düzenle (22 Ara): Profil'deki gibi gruplu satırlar. Solda ad, sağda değer; beden, numara ve marka
+   seçenekleri sayfada değil, satıra dokununca açılan alt sayfada. ===== */
+.kisi-duzen{padding-bottom:calc(96px + var(--safe-b))}
+.kisi-duzen > .section:first-child{margin-top:14px}
+.kisi-s{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left}
+.kisi-s > span{flex:none;font-size:16px}
+.kisi-s > b{flex:1;min-width:0;text-align:right;font-size:16px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kisi-s > b.on{color:var(--ink)}
+.kisi-s > svg{width:18px;height:18px;flex:none}
+.kisi-s > .chev{margin-left:auto}
+.kisi-s > input{flex:1;min-width:0;height:52px;padding:0;border:0;background:none;outline:none;text-align:right;font:inherit;font-size:16px;font-weight:400;color:var(--ink);-webkit-appearance:none;appearance:textfield;-moz-appearance:textfield}
+.kisi-s > input::-webkit-inner-spin-button,.kisi-s > input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.kisi-s > input::placeholder{color:#8e8e93}
+.kisi-s:focus-within > span{font-weight:600}
+label.kisi-s:active{opacity:1}
+.kisi-s > i{flex:none;width:22px;font-style:normal;color:var(--muted)}
+.kisi-sil{justify-content:center;color:var(--red)}
+.kisi-av{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
+.kisi-av:active{opacity:1}
+.kisi-av img{width:60px;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#f1f1f1;flex:none}
+.kisi-av .btn.line{background:var(--paper)}
+.kisi-sec .fs-clear[hidden]{display:none}
+.kisi-sec .fs-head{min-height:52px}
+.kisi-sec.tek .fs-body{padding-top:14px}
+.kisi-sec .fo{background:var(--fog);box-shadow:none}
+.kisi-sec .fo.on{background:var(--ink)}
+.kisi-sec .fs-not{margin:10px 0 4px}
+.kisi-sec .fs-h:first-child{margin-top:4px}
