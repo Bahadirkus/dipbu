@@ -5759,10 +5759,13 @@
         AI.odak = false; } };
   }
   // Kombin parçasını değiştir: o parçanın adayları bir sayfada; dosyaları inene kadar kısa bekleme
+  let SECENEK = 0;
   async function kombinSecenek(i) {
-    const kb = AI.kb, s = kb && kb.slotlar[i]; if (!s) return;
+    const kb = AI.kb, s = kb && kb.slotlar[i], sira = ++SECENEK; if (!s) return;
     const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(), l = slotListe(s, kb, src).slice(0, 24);
     for (let d = 0; d < 24 && l.some(x => katCoz(x) === null); d++) { if (d === 2) toast("Seçenekler yükleniyor…"); await new Promise(r => setTimeout(r, 250)); }
+    // Beklerken başka sayfaya geçildiyse, kombin ya da parça değiştiyse pencere sonradan açılmaz (açık pencere sayfanın yenilenmesini de tutar)
+    if (sira !== SECENEK || AI.kb !== kb || kb.slotlar[i] !== s || routeNow().indexOf("#/ai") !== 0) return;
     const kart = (x, j) => { const t = katCoz(x); if (!t) return "";
       return '<button class="ksa' + (j === s.sec ? " on" : "") + '" data-kssec="' + i + "|" + j + '" aria-pressed="' + (j === s.sec) + '">' + (t.img ? '<img src="' + esc(kucukGorsel(t.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "<span></span>") +
         "<b>" + esc(t.b) + "</b><small>" + esc(t.n) + "</small><em>" + tlx(t.eff) + (t.pct > 0 ? " · %" + t.pct : "") + "</em></button>"; };
@@ -7352,6 +7355,20 @@
     const ciz = () => { if (document.querySelector("#sheet.open, .sheet-open")) setTimeout(ciz, 1000); else soft(); };
     ciz();
   };
+  /* Aynı görsel yeniden oluşturulmaz: ekran yenilenince (açılışta tam liste, günün kombini, katalog… art arda gelir) yüklenmiş
+     fotoğrafın kendisi yeni karta taşınır. Yeniden oluşturulan fotoğraf telefonda bir an boş kalıp geri geliyordu. */
+  function gorselKoru(app, yaz) {
+    const eski = new Map();
+    app.querySelectorAll("img[src]").forEach(im => { if (im.complete && im.naturalWidth) { const u = im.getAttribute("src"); eski.has(u) ? eski.get(u).push(im) : eski.set(u, [im]); } });
+    yaz();
+    if (eski.size) app.querySelectorAll("img[src]").forEach(y => {
+      if (y.hasAttribute("onload") || y.classList.contains("br-logo") || (y.classList.contains("lg-img") && !y.closest(".has-img"))) return;   // yüklenince iş yapan görsel: yeniden yüklenmeli
+      const l = eski.get(y.getAttribute("src")), im = l && l.shift(); if (!im) return;
+      [...im.attributes].forEach(a => { if (!y.hasAttribute(a.name)) im.removeAttribute(a.name); });
+      [...y.attributes].forEach(a => { if (im.getAttribute(a.name) !== a.value) im.setAttribute(a.name, a.value); });
+      y.replaceWith(im);
+    });
+  }
   const KAYAN = ".chips, .lbar, .falt, .kbub, .lact, .ltabs";
   function renderHam(opts) {
     refresh();
@@ -7411,7 +7428,7 @@
     // Aynı ekran yenilenirken (katalog parçası indi…) arama kutusuna yazmaya devam edilebilsin: odak, yazı ve öneriler korunur
     const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || opts.keepChips !== false) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;
     document.body.classList.remove("qacik");
-    app.innerHTML = r.html;
+    gorselKoru(app, () => { app.innerHTML = r.html; });
     eskiNot(app);
     araPh();
     if (odak) { const el = document.getElementById("pq"); if (el) { if (el.value !== odak.v) el.value = odak.v; try { el.focus({ preventScroll: true }); el.setSelectionRange(odak.a, odak.b); } catch (e) {} if (odak.acik) qOneriGoster(); } }
