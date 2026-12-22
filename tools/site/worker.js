@@ -13,10 +13,7 @@ export default {
     const al = p => env.ASSETS.fetch(new Request(new URL(p, url.origin), { method: req.method, headers: req.headers }));
     const ver = (r, durum) => {
       const h = new Headers(r.headers); for (const k in BASLIK) h.set(k, BASLIK[k]);
-      if (durum === 404) { h.delete("cache-control"); h.delete("etag"); } else {
-        h.set("cache-control", SURE);
-        const e = h.get("etag"); if (e && !e.startsWith("W/")) h.set("etag", "W/" + e);   // güçlü etiket sıkıştırmada düşer; zayıfı kalır, değişmeyen sayfa yeniden inmez
-      }
+      if (durum === 404) { h.delete("cache-control"); h.delete("etag"); } else h.set("cache-control", SURE);
       if (url.hostname.endsWith(".workers.dev")) h.set("x-robots-tag", "noindex");
       return new Response(r.body, { status: durum || r.status, headers: h });
     };

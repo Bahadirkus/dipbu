@@ -2,6 +2,12 @@
 
 Depo, testler ve ürün güncellemesi GitHub'da kalır. Yalnız sitenin sunulduğu yer değişir. Adresler ve uygulamanın okuduğu dosyalar aynıdır.
 
+## Denemede ölçülenler (22 Aralık 2026, dipbu-site.dipbu-app.workers.dev)
+- 2.556 dosya bayt bayt aynı, 73 adres kuralı canlıyla aynı. Tek fark: ana sayfa 10 dakikadan sonra yeniden iner (~7 KB).
+- Yükleme sürerken 2.148 istekte kesinti 0.
+- Yeni sürüm bütün isteklere ~60 sn'de ulaşıyor. Tek seferde yüklenince 45 kez yeni işaretle eski dosya geldi; aşamalı yüklemede (yukle.mjs) iki turda 0.
+  Bedeli: ürün yenileme yayını ~3,5 dakika uzar.
+
 ## Hazırlık (canlıyı etkilemez)
 1. Bu dal birleşir: her yayın aynı paketi hem GitHub Pages'e hem dipbu-site Worker'ına yükler. dipbu.app hâlâ GitHub'dan gelir.
 2. Deneme adresinde en az bir gerçek ürün yenilemesinin göründüğü doğrulanır.
@@ -18,8 +24,8 @@ DNS > Records: `dipbu.app` adlı dört A kaydında (185.199.108-111.153) bulut *
 Kayıtların ömrü 5 dakikadır; bu sürede kimi ziyaretçi GitHub'dan, kimi Cloudflare'den aynı dosyaları alır, kesinti olmaz.
 
 Hemen ardından:
-- `node tools/site/karsilastir.mjs <paket klasörü> https://dipbu.app` ve `server: cloudflare` başlığı
-- API'nin dipbu.app'ten okudukları: günün kombini, Hatemoğlu ürün fotoğrafı (data/gorsel), yayin-bak
+- `node tools/site/karsilastir.mjs <paket klasörü> https://dipbu.app` (tarayici.mjs ve tutarlilik.mjs de aynı adresle) ve `server: cloudflare` başlığı
+- API'nin dipbu.app'ten okudukları: günün kombini, Hatemoğlu ürün fotoğrafı (data/gorsel), yayin-bak (deneme adresinde denenemedi: iki Worker aynı workers.dev alanında birbirini okuyamaz)
 - telefonda uygulama: açılış, kategori, ürün
 
 ## Geri dönüş (tek adım)

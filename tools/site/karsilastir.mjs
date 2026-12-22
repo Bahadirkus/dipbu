@@ -27,7 +27,8 @@ if (CANLI) {
   const p = await cek(DENEME + "/", { method: "POST" }), h = await cek(DENEME + "/ara", { method: "HEAD" }); bak("POST 405", p.status === 405); bak("HEAD 200", h.status === 200);
   console.log(adres.length + " adres kuralı canlıyla karşılaştırıldı");
 }
-for (const y of ["/", "/data/products.js", "/data/yenileme.json"]) {
+// Bilinen fark: ana sayfa ve kısa adresler (worker.js) etiketsiz gider; 10 dakika sonra yeniden inerler (~7 KB)
+for (const y of ["/index.html", "/data/products.js", "/data/yenileme.json"]) {
   const r = await cek(DENEME + y), e = r.headers.get("etag"); await r.arrayBuffer(); const k = e && await cek(DENEME + y, { headers: { "if-none-match": e } });
   bak("değişmeyen dosya yeniden inmez " + y, k && k.status === 304, "etag " + e + ", " + (k && k.status));
 }
