@@ -145,6 +145,8 @@ window.DIPBU_DRV = function (CFG) {
     if (n.c && kodEkrani) { note("tekrar basilmadi (kod ekrani): " + (ad || txt(el).slice(0, 30))); return false; }
     // Misafir alışverişte SMS/e-posta kodu gönderdiği bilinen mağaza: kimlik formundaki "Devam"a kullanıcı basar
     if ((CFG.kod || /^(tac|linens)$/.test(CFG.store || "")) && kodEkrani && ad !== "misafir") { S.kodDur = "Mağaza onay kodu gönderecek. Mağazanın devam düğmesine bas, gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
+    // Fitmoda misafir formunun gönder düğmesi e-postaya kod yollayabiliyor: form dolar, düğmeye kullanıcı basar
+    if (/^fitmoda$/.test(CFG.store || "") && S.misafir && /^siparise devam( et)?$/.test(txt(el)) && [].slice.call(document.querySelectorAll("input")).some(function (x) { return gorunur(x) && /^(eposta|tel)$/.test(kindOf(x)); })) { S.kodDur = "Mağaza onay kodu gönderebilir. Siparişe devam et'e bas, kod gelirse gir."; save(); note("kod ekrani: basilmadi"); return false; }
     // Saat&Saat misafir siparişte adres kaydedilirken telefona kod gönderiyor: adres yazılır, "Kaydet"e kullanıcı basar
     if (/^saatsaat$/.test(CFG.store || "") && !CART_RX.test(here()) && ad === "ilerle") { S.kodDur = "Mağaza onay kodu gönderecek. Kaydet'e bas, gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
     if (n.c >= 2 || (n.c && Date.now() - n.t < 6000)) { if (n.c >= 2) note("tekrar basilmadi: " + (ad || txt(el).slice(0, 30))); return false; }

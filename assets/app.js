@@ -2368,15 +2368,16 @@
         ödeme adımında adresi yazıp kart adımında duran genel sürücü. */
   const SEPET_AKINON = ["gap", "koton", "ms", "sportive", "madamecoco"];
   // Misafir alışverişte telefona/e-postaya onay kodu gönderen mağazalar: sürücü kimlik formundaki "Devam"a basmaz, kullanıcı basar
-  const SEPET_KOD = ["tac", "linens"];
+  const SEPET_KOD = ["tac", "linens", "fitmoda"];
   const SEPET_YOL = { dagi: "/cart", colins: "/cart", columbia: "/basket", puma: "/checkout/cart/", sporthink: "/sepet", hatemoglu: "/sepet", koton: "/baskets/basket/", gap: "/baskets/basket/", ms: "/baskets/basket/",
     sportive: "/baskets/basket/", ayakkabidunyasi: "/cart", jeanslab: "/sepetim", hotic: "/sepetim", saatsaat: "/checkout/cart/index/",
     madamecoco: "/baskets/basket/", tac: "/sepetim", linens: "/sepetim", fitmoda: "/cart", konyalisaat: "/cart", slazenger: "/sepet",
     flo: "https://checkout.flo.com.tr/basket" };      // sepeti ayrı alt alanda: tam adres yazılır, sürücü durumunu iki alan arasında taşır
   const SEPET_DENENMEDI = [];   // sepeti henüz gerçek mağazada denenmedi: ürünler mağazada açılır
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
-  // Ödeme ekranına üyelik, onay kodu ya da güvenlik doğrulaması olmadan ulaşılamayan mağazalar: yalnızca sepet doldurulur, kalanını kullanıcı mağazada yapar
-  const SEPET_YALNIZ = load("ir-kayit", 0) === 1 && load("ir-tam", 0) === 1 ? {} : { kutahyaporselen: "üyelik istiyor", tac: "telefonuna onay kodu gönderiyor", linens: "telefonuna onay kodu gönderiyor", fitmoda: "e-postana onay kodu gönderiyor", konyalisaat: "güvenlik doğrulaması istiyor", hatemoglu: "T.C. kimlik numarası istiyor", saatsaat: "telefonuna onay kodu gönderiyor" };
+  // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok; Hatemoğlu ve Saat&Saat Bahadır'ın kararı (22 Aralık).
+  // Taç, Linens, Fitmoda (kod) ve Konyalı Saat (güvenlik doğrulaması) ödemeye götürülür: form dolar, o adımı kullanıcı geçer, "Devam et" sürdürür
+  const SEPET_YALNIZ = load("ir-kayit", 0) === 1 && load("ir-tam", 0) === 1 ? {} : { kutahyaporselen: "üyelik istiyor", hatemoglu: "T.C. kimlik numarası istiyor", saatsaat: "telefonuna onay kodu gönderiyor" };
   const sepetYazi = s => SEPET_YALNIZ[s] ? "Sepete git" : "Ödemeye geç";
   // Sürücü önce siteden okunur (mağaza sayfası değişince uygulama güncellemesi beklemeden düzeltilebilsin), olmazsa paketteki kopya kullanılır
   // Ölçüm kipi (tools/sepet-olcum.sh, yalnızca geliştirme derlemesinde kullanılır): paketteki sürücü denenir, adım kaydı açılır, ortaklık bağlantısına tıklanmaz

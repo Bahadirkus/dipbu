@@ -94,6 +94,14 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     bak("alt alanlar arasında adım taşınır", gec === "https://www.magaza.com.tr/urun-1" && q.w.__dipbuState && q.w.__dipbuState.step === "add", gec + " " + (q.w.__dipbuState || {}).step);
     bak("taşınan çerezde kişisel bilgi yok", !/bahad|ornek\.com|5321234567|park vega/i.test(decodeURIComponent(cz)), cz.slice(0, 200)); q.w.close();
   })());
+  // 1f) Fitmoda: misafir formu dolar, kod gönderebilen "Siparişe Devam Et"e basılmaz, kullanıcıya bırakılır
+  is.push((async () => {
+    const p = sayfa("https://magaza.test/cart", '<main><div role="dialog"><button type="button" id="m">Üye Olmadan Devam Et</button><form id="f" hidden><label>E-posta<input name="email" type="email"></label><button type="button" id="g">Siparişe Devam Et</button></form></div></main>',
+      w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document; let n = 0;
+    d.getElementById("m").addEventListener("click", () => { d.getElementById("m").remove(); d.getElementById("f").hidden = false; }); d.getElementById("g").addEventListener("click", () => n++);
+    p.w.DIPBU_DRV({ run: "rk", store: "fitmoda", kod: 1, basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(12000);
+    bak("Fitmoda: misafir formu dolar, kod gönderen düğmeye basılmaz", n === 0 && d.querySelector("[name=email]").value === ADR.eposta && /basilmadi/.test((p.w.__dipbuLog || []).join("|")), n + " " + (p.w.__dipbuLog || []).join("|").slice(0, 400)); p.w.close();
+  })());
   // 2) Kart ekranı: kart kutularına dokunulmaz, "pay" denir
   is.push((async () => {
     const kart = '<form><label>Kart Numarası<input name="card_number" autocomplete="cc-number" required></label>' +
