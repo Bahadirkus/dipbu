@@ -40,7 +40,7 @@ export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25
       bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
    2) hediye kodu (kod.tur = "hediye"): yönetimden üretilir, tek kullanımlık (yalnızca bir kişi), içindeki kadar jeton verir.
    3) deneme kodu: yalnızca özeti gizli değişkende (TEST_KOD_OZETI); giren hesap/cihaz sınırsız jeton alır (en çok TEST_EN_COK hesap).
-      Sunucunun günlük toplam manken sınırı (MANKEN_GUNLUK) yine geçerlidir. */
+      Acil durum freni (MANKEN_GUNLUK) yalnızca ücretsiz haftalık hakkı durdurur; deneme hesabına, Plus'a ve jetona dokunmaz. */
 export const DAVET_HEDIYE = 20, TEST_EN_COK = 10, SINIRSIZ = 9999;
 export const INCELEME_GUN = 30, INCELEME_EN_COK = 200;   // App Store / Google Play inceleme ekibi için Plus açan kod
 export const INCELEME_ESIK_GUN = 3;   // inceleme hesabı girişte: Plus'ın bu kadar günden az süresi kaldıysa (ya da bittiyse) uzatılır
@@ -632,6 +632,15 @@ export async function kimlikBul(req, env, govde) {
   if (cihaz) return { kim: cihaz, cihaz };
   return { kim: "i:" + (await sha256("dipbu|" + (req.headers.get("cf-connecting-ip") || "x"))).slice(0, 24), cihaz: "" };
 }
+/* Dakikalık sınırın anahtarı: üyede hesap, girişsizde adres. Adres mobil şebekede binlerce kişide ortak; üye başkasının denemesi yüzünden beklemez. */
+export async function dakikaAnahtari(req, env, govde) {
+  let K = null; try { K = await kimlikBul(req, env, govde); } catch (e) {}
+  return "m|" + (K && K.uye ? K.kim : req.headers.get("cf-connecting-ip") || "x");
+}
+// Acil durum freni (wrangler.toml MANKEN_GUNLUK): günde en çok bu kadar ücretsiz çıktı
+export const frenSiniri = env => Math.max(1, +(env.MANKEN_GUNLUK || 5000) || 5000);
+// Ücretsiz haftalık hak ("d:h:…") dışındaki her hak frenden muaf: Plus ("d:p:…"), jeton, hediye, deneme hesabı. Hak okunamadıysa (null) ücretsiz sayılır
+export const ucretliHak = hak => !!(hak && hak.izin && !/^d:h:/.test(hak.kaynak));
 // Limit cevabı: ödeme anahtarı kapalıyken yalnızca ne zaman yenileneceği; açıkken Plus ve (Mankende gör'de) jeton
 export function limitCevabi(tur, d) {
   const x = d.tur[tur], ad = tur === "manken" ? "Mankende gör" : "fotoğraf";
@@ -653,7 +662,7 @@ export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, odeme: d.
 
 /* Özelliklerin kullandığı yardımcılar (worker.js /kombin, manken.js /manken). Defter yoksa ya da cevap vermezse özellik
    açık kalır (kotalar bozulsa da arama ve manken çalışır); kötüye kullanıma karşı yine adres başına dakikalık sınır (RL)
-   ve mankende günlük toplam sınır var. */
+   ve mankende acil durum freni var. */
 const hakHata = e => { try { console.log(JSON.stringify({ olay: "hak", hata: String((e && e.message) || e).slice(0, 160) })); } catch (x) {} return null; };
 export async function hakAl(req, env, tur, govde, o) {
   const D = defter(env); if (!D) return null;
@@ -728,9 +737,9 @@ export async function googleIslem(env, urun, belirtec) {
 }
 
 /* ---------- Uç noktalar ---------- */
-// Bugün üretilen ücretsiz görsel / günlük sınır (manken.js "sayac|<gün>"); okunamazsa null
+// Bugün: yeni görsel (n), ücretsiz çıktı (ucretsiz) / acil durum freni (sinir), küçültme kotası doldu mu (manken.js "sayac|<gün>"); okunamazsa null
 async function gunlukGorsel(env) {
-  try { return { n: await env.MANKEN.get(env.MANKEN.idFromName("sayac|" + gunAnahtari(Date.now()))).kac(), sinir: Math.max(0, +(env.MANKEN_GUNLUK || 150)) }; } catch (e) { return null; }
+  try { return { ...(await env.MANKEN.get(env.MANKEN.idFromName("sayac|" + gunAnahtari(Date.now()))).kac()), sinir: frenSiniri(env) }; } catch (e) { return null; }
 }
 async function epostaTamamla(D, env, liste) {
   // E-postası deftere henüz yazılmamış üyeler (bu özellikten önce girenler): Uye nesnesinden okunur, deftere yazılır

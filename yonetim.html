@@ -109,7 +109,8 @@
     l = l.concat(guncellemeUyari());
     if (SG && !SG.manken.acik) l.push(["urunler", "Mankende gör kapalı", ""]);
     if (SG && !SG.bildirim.acik) l.push(["urunler", "Bildirim gönderilemiyor", "Firebase anahtarı yok"]);
-    if (k && k.sinir && k.n >= k.sinir * .8) l.push(["urunler", "Günlük görsel sınırına yaklaşıldı", sayi(k.n) + " / " + sayi(k.sinir)]);
+    if (k && k.sinir && k.ucretsiz >= k.sinir * .5) l.push(["urunler", "Ücretsiz görsel üretimi çok yükseldi", sayi(k.ucretsiz) + " / " + sayi(k.sinir)]);
+    if (k && k.kotaDolu) l.push(["urunler", "Görsel üretilemiyor", "Cloudflare'in aylık görsel küçültme hakkı doldu"]);
     G.fiyatlar.forEach(function (f) {
       if (f.bekleyen) l.push(["fiyatlar", esc(f.ad) + ": yeni fiyat mağazada değiştirilmeyi bekliyor", tl(f.bekleyen.fiyat)]);
       else if (f.normal > f.fiyat && f.bitis < Date.now()) l.push(["fiyatlar", esc(f.ad) + ": indirim bitti, mağazadaki fiyat hâlâ indirimli", tl(f.normal) + " olacak"]);
@@ -222,7 +223,7 @@
     urunler: function () {
       var M = magazalar(), top = M.reduce(function (a, m) { return a + m.n; }, 0), k = G.kapasite, son = M.length ? Math.min.apply(null, M.map(function (m) { return m.t; })) : 0;
       var D = { success: '<span class="iyi">Başarılı</span>', suruyor: "Sürüyor", cancelled: "İptal edildi", skipped: "Atlandı" }, acik = function (ad, v) { return "<div><span>" + ad + "</span><span>" + (SG ? (v(SG) ? '<span class="iyi">Çalışıyor</span>' : '<span class="eksi">Kapalı</span>') : "Alınamadı") + "</span></div>"; };
-      return baslik("Ürünler ve sistem") + '<div class="kpi">' + kart("Yayındaki ürün", M.length ? sayi(top) : "–") + kart("Mağaza", M.length ? sayi(M.length) : "–") + kart("En eski yenileme", son ? tarih(son) : "–") + kart("Bugünkü yeni görsel", k ? sayi(k.n) : "–", k ? "günlük sınır " + sayi(k.sinir) : "Alınamadı") + "</div>" +
+      return baslik("Ürünler ve sistem") + '<div class="kpi">' + kart("Yayındaki ürün", M.length ? sayi(top) : "–") + kart("Mağaza", M.length ? sayi(M.length) : "–") + kart("En eski yenileme", son ? tarih(son) : "–") + kart("Bugünkü yeni görsel", k ? sayi(k.n) : "–", k ? "ücretsiz " + sayi(k.ucretsiz) + " / " + sayi(k.sinir) : "Alınamadı") + "</div>" +
         '<div class="iki2"><section><h2>Otomatik işler</h2><div class="liste"><div><span>Fiyat güncellemesi</span><span>' + (YN ? (gecikme() ? '<span class="eksi">Gecikti</span>' : '<span class="iyi">Zamanında</span>') + " · " + tarih(YN.at) : "Alınamadı") + "</span></div>" + ISLER.map(function (x) { var r = IS[x[0]]; return r ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener"><span>' + x[1] + "</span><span>" + (D[r.s] || '<span class="eksi">Başarısız</span>') + " · " + tarih(r.t) + "</span></a>" : "<div><span>" + x[1] + "</span><span>" + (r === null ? "Alınamadı" : "Yükleniyor…") + "</span></div>"; }).join("") + "</div></section>" +
         '<section><h2>Hizmetler</h2><div class="liste">' + acik("Mankende gör", function (s) { return s.manken.acik; }) + acik("Bildirim", function (s) { return s.bildirim.acik; }) + acik("Google ile giriş", function (s) { return s.uye.google; }) + acik("Apple ile giriş", function (s) { return s.uye.apple; }) + "</div></section></div>" +
         "<h2>Mağazalar</h2>" + tablo(["Mağaza", "Ürün", "Son yenileme"], M.map(function (m) { return [esc(m.ad), sayi(m.n), (Date.now() - m.t > 36 * 36e5 ? '<span class="eksi">' : "<span>") + tarih(m.t) + "</span>"]; }), "Ürün listesi alınamadı.") + '<p class="not">Kırmızı: 36 saatten uzun süredir yenilenmedi.</p>';
