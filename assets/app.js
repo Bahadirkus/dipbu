@@ -528,18 +528,20 @@
   /* Anlık fiyat ve stok: ürün açılınca, sepete eklenince ve sepete girilince mağazanın kendi sayfasından okunur (api/anlik.js; okumaya izin
      veren mağazalar). Okuma, mağazanın ürün listesinden yeniyse onun yerine geçer: fiyat, beden ve tükenmişlik her yerde aynı kaynaktan görünür.
      Okunamayan üründe hiçbir şey değişmez; "Son kontrol" satırı listenin saatini yazmayı sürdürür. */
-  const ANLIK_API = "https://dipbu-api.dipbu-app.workers.dev/anlik", ANLIK_M = new Set("sportive puma hatemoglu koton gap saatsaat slazenger kutahyaporselen columbia hotic jeanslab tac linens".split(" "));
+  const ANLIK_API = "https://dipbu-api.dipbu-app.workers.dev/anlik", ANLIK_M = new Set("ms sportive puma hatemoglu koton gap saatsaat slazenger kutahyaporselen columbia hotic jeanslab tac linens".split(" "));
   const ANL = {}, ANLT = {}, OLCU = /^((1[6-9]|[2-5]\d)([.,]5)?|\d?x{0,4}[sl]|m)$/i;
   const anlOf = x => { const v = ANL[x.u], g = (window.PRODUCT_SEEN || {})[x.s]; return v && (!g || v.t > veriAn(g)) ? v : null; };
   function anlUygula(x) {
     const v = anlOf(x); if (!v) return x;
     if (v.yok || v.stok === false) { x.tuk = 1; x.sz = []; return x; }
     const od = x.bp > 0 && x.bp < x.now ? x.bp : x.now, ayni = p => Math.abs(v.now - p) <= Math.max(1, p * 0.002);
-    if (v.now > 0 && !ayni(od) && !ayni(x.now)) { x.now = v.now; delete x.bp; if (!(x.old > x.now)) x.old = x.now; }
+    if (v.bp > 0 && v.bp < v.now) { x.now = v.now; x.bp = v.bp; if (!(x.old > x.now)) x.old = x.now; }   // ödenecek tutar yalnızca sepette geçerli: "Sepette" diye yazılır
+    else if (v.now > 0 && !ayni(od) && !ayni(x.now)) { x.now = v.now; delete x.bp; if (!(x.old > x.now)) x.old = x.now; }
     // Beden yalnızca iki taraf da aynı dille yazıyorsa (S, M, 38…) ya da listede hiç beden yoksa değişir; "Çift kişilik" ile "160X200" karşılaştırılmaz
     if (v.sz && v.sz.length && v.sz.every(b => OLCU.test(b)) && (x.sz || []).every(b => yerTutucu(b) || OLCU.test(b))) { x.sz = v.sz.slice(); x.szYok = null; }
     return x;
   }
+  const anlTutar = x => { x.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now; x.ref = x.old; x.pct = x.old > x.eff ? Math.round((1 - x.eff / x.old) * 100) : 0; };
   function anlSor(x) {
     if (!x || !x.u || !ANLIK_M.has(x.s) || Date.now() - (ANLT[x.u] || 0) < 12e5) return; ANLT[x.u] = Date.now();
     const u = x.u, e0 = x.eff, z0 = (x.sz || []).join("|");
@@ -547,7 +549,7 @@
       if (!v || v.bos) { if (v && /^(engel|izin|kapalı)$/.test(v.bos)) ANLIK_M.delete(x.s); else if (v && v.bos === "yoğun") ANLT[u] = Date.now() - 119e4; return; }
       if (!(v.t > 0)) return;
       ANL[u] = v; FINDS = null;
-      Object.keys(KBYID).forEach(k => { const y = KBYID[k]; if (y.u !== u) return; anlUygula(y); y.eff = y.now; y.ref = y.old; y.pct = y.old > y.now ? Math.round((1 - y.now / y.old) * 100) : 0; if (y.sz.length) y.szt = szTok(y); });
+      Object.keys(KBYID).forEach(k => { const y = KBYID[k]; if (y.u !== u) return; anlUygula(y); anlTutar(y); if (y.sz.length) y.szt = szTok(y); });
       const y = findsRaw().find(y => y.u === u) || INDIRIMSIZ[u] || Object.values(KBYID).find(y => y.u === u) || anlUygula(Object.assign({}, x)), tuk = !!y.tuk, fark = !tuk && Math.abs((y.eff || y.now) - e0) > 0.5;
       const r = parse(routeNow()), urunde = r.params.p === x.id, sepette = cart.some(c => c.u === u);
       if (urunde || sepette) { if (tuk) toast("Bu ürün mağazada tükendi"); else if (fark) toast("Mağazadaki fiyat değişti: " + tlx(y.eff || y.now)); }
@@ -1107,8 +1109,7 @@
       const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], old: a[2] || a[1], p,
         g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean), u, img: a[4] && IMG_OK[s2] ? d.ib + a[4] : "",
         sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1, md: a[10] || "", rs: a[11] || 0 };
-      anlUygula(x);
-      x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
+      anlUygula(x); anlTutar(x);
       x.id = pidOf(u);
       bedenAyikla(x);
       if (x.sz.length) x.szt = szTok(x);
@@ -1120,7 +1121,7 @@
   // Sepete eklenen katalog ürününün küçük kopyası saklanır: dosya yüklenmemişken de sepette görünsün
   function katNot(x, zorla) {
     if (!x || (!x.kat && !zorla)) return;
-    katSnap[x.u] = { s: x.s, b: x.b, n: x.n, now: x.now, old: x.old, p: x.p, g: x.g, img: x.img || "", sz: x.sz || [], aff: x.aff || "", seen: x.seen, kat: 1 };
+    katSnap[x.u] = { s: x.s, b: x.b, n: x.n, now: x.kat ? x.eff : x.now, old: x.old, p: x.p, g: x.g, img: x.img || "", sz: x.sz || [], aff: x.aff || "", seen: x.seen, kat: 1 };
     const ks = Object.keys(katSnap); if (ks.length > 120) delete katSnap[ks[0]];
     save("ir-katsnap", katSnap);
   }
@@ -1147,7 +1148,7 @@
   }
   function gizliBul(u) { const m = gizliMap(); return m ? m[u] || null : m; }
   function gizliId(id) { const m = gizliMap(); return m ? KBYID[id] || null : m; }
-  const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); if (x.sz) x.sz = x.sz.slice(); anlUygula(x); x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0; x.id = pidOf(u); return bedenAyikla(x); };
+  const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); if (x.sz) x.sz = x.sz.slice(); anlUygula(x); anlTutar(x); x.id = pidOf(u); return bedenAyikla(x); };
 
   /* Fiyat takibi kutusu: yalnızca Dipbu'nun kendi ölçümleri yazılır, mağazanın iddiası değil. */
   function takipKutu(x) {
