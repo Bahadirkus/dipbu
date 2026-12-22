@@ -2371,7 +2371,7 @@
   const SEPET_YOL = { dagi: "/cart", colins: "/cart", columbia: "/basket", puma: "/checkout/cart/", sporthink: "/sepet", hatemoglu: "/sepet", koton: "/baskets/basket/", gap: "/baskets/basket/", ms: "/baskets/basket/",
     sportive: "/baskets/basket/", ayakkabidunyasi: "/cart", jeanslab: "/sepetim", hotic: "/sepetim", saatsaat: "/checkout/cart/index/",
     madamecoco: "/baskets/basket/", tac: "/sepetim", linens: "/sepetim", fitmoda: "/cart", konyalisaat: "/cart" };
-  const SEPET_DENENMEDI = ["slazenger", "flo"];   // sepeti henüz gerçek mağazada denenmedi: ürünler mağazada açılır
+  const SEPET_DENENMEDI = [];   // sepeti henüz gerçek mağazada denenmedi: ürünler mağazada açılır
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
   // Ödeme ekranına üyelik, onay kodu ya da güvenlik doğrulaması olmadan ulaşılamayan mağazalar: yalnızca sepet doldurulur, kalanını kullanıcı mağazada yapar
   const SEPET_YALNIZ = { kutahyaporselen: "üyelik istiyor", tac: "telefonuna onay kodu gönderiyor", linens: "telefonuna onay kodu gönderiyor", fitmoda: "e-postana onay kodu gönderiyor", konyalisaat: "güvenlik doğrulaması istiyor" };
@@ -2610,7 +2610,7 @@
       addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", tc: addr.tc && tcGecerli(addr.tc) ? addr.tc : "" } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")();0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
-    const entry = !sepetOlcum() && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
+    const entry = (!sepetOlcum() || load("ir-ortak", 0) === 1) && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
     autoRes = null; autoStore = s;
     let o;
     if (aki) {
