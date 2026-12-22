@@ -562,6 +562,7 @@
     if (v.sz && v.sz.length && v.sz.every(b => OLCU.test(b)) && (x.sz || []).every(b => yerTutucu(b) || OLCU.test(b))) { x.sz = v.sz.slice(); x.szYok = null; }
     return x;
   }
+  const etiketli = x => { if (x.et > x.now) { x.bp = x.now; x.now = x.et; x.old = Math.max(x.old || 0, x.et); } return x; };   // et: fiyat yalnızca sepette geçerli, etikette et yazıyor
   const anlTutar = x => { x.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now; x.ref = x.old; x.pct = x.old > x.eff ? Math.round((1 - x.eff / x.old) * 100) : 0; };
   function anlSor(x) {
     if (!x || !x.u || !window.fetch || !ANLIK_M.has(x.s) || Date.now() - (ANLT[x.u] || 0) < 12e5) return; ANLT[x.u] = Date.now();
@@ -591,7 +592,7 @@
     FINDS = (window.DEALS || []).filter(x => BRANDS[x.s] && PMAP[x.p] && x.u && fresh(x))
       .map(x => {
         // eff: ödenecek tutar. Mağaza ürün sayfasında sepet fiyatını kendisi hesaplayıp veriyorsa o, yoksa etiket fiyatı
-        const o = anlUygula(Object.assign({}, x)); x = o; o.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now;
+        const o = anlUygula(etiketli(Object.assign({}, x))); x = o; o.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now;
         /* Kıyas fiyatı: mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Dipbu her ürünün fiyatını günde dört kez kendi ölçer;
            ölçüm varsa indirim, son 30 günde uygulanan en düşük fiyata göre hesaplanır (Fiyat Etiketi Yönetmeliği'nin ölçütü). */
         const olcRef = x.onc > o.eff ? x.onc : x.r30 > o.eff ? x.r30 : 0;   // kendi ölçümümüzden gelen kıyas fiyatı
@@ -1135,8 +1136,8 @@
       const u = d.ub + a[3];
       const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], old: a[2] || a[1], p,
         g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean), u, img: a[4] && IMG_OK[s2] ? d.ib + a[4] : "",
-        sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1, md: a[10] || "", rs: a[11] || 0 };
-      anlUygula(x); anlTutar(x);
+        sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1, md: a[10] || "", rs: a[11] || 0, et: a[12] || 0 };
+      anlUygula(etiketli(x)); anlTutar(x);
       x.id = pidOf(u);
       bedenAyikla(x);
       if (x.sz.length) { x.szt = szTok(x); yasKoy(x); }
@@ -1388,7 +1389,7 @@
       (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") +
       '<button class="plike' + (likes.has(x.u) ? " on" : "") + '" data-like="' + esc(x.u) + '" aria-pressed="' + likes.has(x.u) + '" aria-label="' + (likes.has(x.u) ? "Favorilerden çıkar" : "Favorilere ekle") + '">' + I.heart + "</button></span>" + rozetler(x) + '<span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" + (x.rs > 1 ? '<span class="prs">' + x.rs + " renk</span>" : "") +
       (x.eff < x.now
-        ? '<span class="p-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
+        ? '<span class="p-price">' + ((x.ref || x.old) > x.now ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + '<span class="pl">' + tlx(x.now) + '</span></span><span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span>"
         : '<span class="p-price">' + ((x.ref || x.old) > x.eff ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + "<b>" + tlx(x.eff) + "</b></span>") + "</a>";
   }
   // Mağazada stokta görülen bedenler; seçili bedenler koyu ve önde gösterilir
@@ -2268,7 +2269,7 @@
           (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + "</div>") +
       '<div class="it-main">' + rozetler(x) + '<p class="it-brand"><a href="#/indirim/' + bslug(x.b) + '">' + esc(x.b) + "</a>" + viaTxt(x) + '</p><h2 class="it-name">' + esc(x.n) + "</h2>" +
         (x.eff < x.now
-          ? '<p class="it-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></p><p class="pbk it-bk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></p>"
+          ? '<p class="it-price">' + ((x.ref || x.old) > x.now ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + '<span class="pl">' + tlx(x.now) + '</span></p><p class="pbk it-bk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></p>"
           : '<p class="it-price">' + ((x.ref || x.old) > x.eff ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + "<b>" + tlx(x.eff) + "</b></p>") +
         ((x.ref || x.old) > x.eff ? '<p class="it-save">' + (x.ger ? "Ölçtüğümüz önceki fiyattan " : "Mağazanın yazdığı eski fiyattan ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" : "") +
         renkBolum(x) + kargoNot + takipKutu(x) +
@@ -6173,7 +6174,7 @@
       '<span class="dk-st like">Beğendim</span><span class="dk-st pass">Geç</span><span class="dk-st cart">Sepete</span></div>' +
       '<div class="dk-b">' + rozetler(x) + '<span class="pb"><span class="nm">' + esc(x.b) + "</span>" + viaTxt(x) + '</span><span class="pn">' + esc(x.n) + "</span>" +
       (x.eff < x.now
-        ? '<span class="p-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span> <span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span></span>"
+        ? '<span class="p-price">' + ((x.ref || x.old) > x.now ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + '<span class="pl">' + tlx(x.now) + '</span> <span class="pbk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></span></span>"
         : '<span class="p-price">' + ((x.ref || x.old) > x.eff ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + "<b>" + tlx(x.eff) + "</b></span>") + szRow(x, null, true) + "</div></article>";
   }
   function scrDeck() {

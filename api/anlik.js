@@ -4,7 +4,7 @@
    mağaza saniyede en çok bir ve günde en çok GUNLUK kez okunur. Yapay zekâ kullanılmaz. Sayfa açıkça söylemiyorsa sonuç boştur, tahmin yok.
    Cevap: { t, now, old, stok, sz, bp? (yalnız sepette geçerli tutar) } · { yok: 1 } ürün mağazada kalkmış · { bos: neden } okunamadı (uygulama eldekini saatiyle gösterir). */
 const UA = "DipbuBot/1.0 (+https://dipbu.app)", DK = 60e3, TAZE = 20 * DK, GUNLUK = 3000;
-// M&S: yapılandırılmış fiyat etiket fiyatıdır; ödenecek tutar sayfada "SEPETTE 2294.92 2699.90" diye yazar, msSepet onu ayrıca okur (22 Aralık 2026 ölçümü)
+// M&S: yapılandırılmış fiyat etiket fiyatıdır; ödenecek tutar sayfada "SEPETTE 2294.92 2699.90" diye yazar, sepetFiyati onu ayrıca okur (22 Aralık 2026 ölçümü)
 export const MAGAZA = { ms: "www.marksandspencer.com.tr", sportive: "www.sportive.com.tr", puma: "tr.puma.com", hatemoglu: "www.hatemoglu.com", koton: "www.koton.com", gap: "gap.com.tr", saatsaat: "www.saatvesaat.com.tr",
   slazenger: "www.slazenger.com.tr", kutahyaporselen: "kutahyaporselen.com", columbia: "www.columbia.com.tr", hotic: "www.hotic.com.tr", jeanslab: "www.jeanslab.com", tac: "www.tac.com.tr", linens: "www.linens.com.tr" };
 const ENGEL = s => s === 401 || s === 403 || s === 429 || s === 503;
@@ -50,11 +50,17 @@ export function sayfaOku(h, simdi = Date.now()) {
   if (fv.length > 1) return null;   // bedenlerin fiyatı farklı: tek fiyat söylenemez
   return { now: fv[0] || F[0], old: 0, stok: v.length > 0, sz: [...new Set(v.map(t => t.b).filter(Boolean))] };
 }
-/* M&S sayfasındaki sepet fiyatı: "SEPETTE <sepet> <etiket>". Etiket, ürünün yapılandırılmış fiyatıyla aynıysa bu ürünündür (öneri kartları karışmaz). */
-export function msSepet(h, now) {
+/* Sayfada görünen, yalnızca sepette geçerli tutar: [sepet, etiket] ya da null. Yapılandırılmış fiyat M&S'te etikettir, Hatemoğlu ve Sportive'de
+   sepet tutarıdır; ikisinden biri onunla aynı değilse o yazı bu ürünün değildir (öneri kartları karışmaz). 22 Aralık 2026'da görülen yazılar:
+     M&S "SEPETTE 2294.92 2699.90" · Hatemoğlu "698,00 TL Sepette EKSTRA %20 558,40 TL" · Sportive "Sepette %30 İndirim 874,93 TL 1.249,90 TL" */
+const TLY = "(\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})?) TL", SEPET = {   // [kalıp, sepet tutarının sırası, etiketin sırası, yapılandırılmış fiyatın sırası]
+  ms: [/SEPETTE (\d+\.\d{2}) (\d+\.\d{2}) /g, 1, 2, 2], hatemoglu: [new RegExp(TLY + " Sepette EKSTRA %\\d+ " + TLY, "g"), 2, 1, 2], sportive: [new RegExp("Sepette (?:%\\d+ )?.ndirim " + TLY + " " + TLY, "g"), 1, 2, 1] };
+export function sepetFiyati(m, h, now) {
+  const K = SEPET[m]; if (!K || !(now > 0)) return null;
   const t = h.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
-  for (const m of t.matchAll(/SEPETTE (\d+\.\d{2}) (\d+\.\d{2}) /g)) if (Math.abs(+m[2] - now) < 0.01 && +m[1] > 0 && +m[1] < now) return +m[1];
-  return 0;
+  const tl = v => m === "ms" ? +v : +v.replace(/\./g, "").replace(",", ".");
+  for (const x of t.matchAll(K[0])) { const b = tl(x[K[1]]), e = tl(x[K[2]]); if (Math.abs(tl(x[K[3]]) - now) < 0.01 && b > 0 && b < e) return [b, e]; }
+  return null;
 }
 const cek0 = (cek, u) => cek(u, { headers: { "user-agent": UA, accept: "text/html", "accept-language": "tr-TR,tr" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
 const yolu = u => { const x = new URL(u); return x.pathname + x.search; };
@@ -72,7 +78,7 @@ export async function anlikOku(D, m, adres, simdi = Date.now(), cek = fetch) {
     if (r.status !== 200) return bitir({ bos: "hata" });
     const h = await r.text(); if (/cf-challenge|Just a moment|captcha-delivery/i.test(h.slice(0, 5000))) return bitir({ bos: "engel" }, { dur: 1 });
     if (r.url && new URL(r.url).pathname !== x.pathname) return bitir({ bos: "başka sayfa" });   // başka ürüne ya da ana sayfaya yönlendi: o fiyat bu ürünün değil
-    const v = sayfaOku(h, simdi); if (v && m === "ms") { const b = msSepet(h, v.now); if (b) v.bp = b; } return bitir(v ? Object.assign({ t: simdi }, v) : { bos: "veri" });
+    const v = sayfaOku(h, simdi); const b = v && sepetFiyati(m, h, v.now); if (b) { v.bp = b[0]; v.now = b[1]; } return bitir(v ? Object.assign({ t: simdi }, v) : { bos: "veri" });
   } catch (e) { return bitir({ bos: "hata" }); }
 }
 export async function anlikIstek(req, env, url, cevap, izinli, D) {
