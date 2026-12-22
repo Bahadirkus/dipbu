@@ -9,18 +9,18 @@
    - Kendinde gör: 2 jeton (hak.js al(..., { adet: 2, plus: true })). Aynı avatar + aynı ürünler ikinci kez istenirse
      önbellekten ücretsiz gelir (yalnızca o kişinin anahtarıyla; başkasıyla paylaşılmaz).
 
-   Model ve maliyet: avatar Workers AI FLUX.2 [klein] 9B, 864x1152, 4 girdi, 2 aday → aday başına ≈ $0.0165. Kendinde gör Mankende gör'le
+   Model ve maliyet: avatar Workers AI FLUX.2 [klein] 9B, 768x1344, 4 girdi, 2 aday → aday başına ≈ $0.0165. Kendinde gör Mankende gör'le
    aynı (4B, 768x1024): avatar sabit mankenin yerine geçer, girdi sayısı ve boyutu aynı → görsel başına ≈ $0.0014.
    Ölçüm (yüz benzerliği, vücut oranı): tools/avatar-olcum.
 
    Uç noktalar (JSON; kimlik Authorization: Bearer <oturum>):
-     POST /avatar      { kisi, cins, boy, kilo, kareler: [önden, sağa, sola, (baş+omuz)] (data:image/jpeg;base64) } → { adaylar, (deneme: etiketler) }
+     POST /avatar      { kisi, cins, boy, kilo, kareler: [önden, sağa, sola, (baş+omuz)] (data:image/jpeg;base64) } → { adaylar }
      POST /avatar/sec  { kisi, aday: 0|1|2 }                     → { av: { t, at, cins }, resim }
      POST /avatar/sil  { kisi }                                → { ok: true }
      GET  /avatar/<t>.jpg                                      → görsel (adres tahmin edilemez: 32 haneli rastgele)
    Kendinde gör isteği /manken'e gider ({ ..., avatar: kisi }); manken.js bu dosyadaki kendindeUcu'ya devreder. */
 import { DurableObject } from "cloudflare:workers";
-import { kimlikBul, defter, hakAl, hakTamam, hakGeri, hakTuket, incelemeHesabi } from "./hak.js";
+import { kimlikBul, defter, hakAl, hakTamam, hakGeri, hakTuket } from "./hak.js";
 import { mankenIstek, panolar, aksIzin } from "./manken.js";
 
 const MODEL_AVATAR = "@cf/black-forest-labs/flux-2-klein-9b"; // avatar oluşturma (21 Aralık 2026 kararı); Mankende/Kendinde gör 4B'de kalır (manken.js)
@@ -46,29 +46,12 @@ const ozet = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256",
 const ayAnahtari = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 7);
 const kayit = o => { try { console.log(JSON.stringify(Object.assign({ olay: "avatar" }, o))); } catch (e) {} };
 
-/* Önceki tarif (v182): yalnızca deneme ekranındaki A adayı, karşılaştırma için */
-function yapiTarifiEski(cins, boy, kilo) {
-  const bmi = kilo / Math.pow(boy / 100, 2);
-  const yapi = bmi < 20 ? "a very slim, slender body" : bmi < 24 ? "a slim body with a flat stomach" : bmi < 29.5 ? "a healthy average body with a flat stomach"
-    : bmi < 33 ? "an average body with a slightly soft stomach" : "a heavier body with a soft, rounded stomach";
-  return { yapi, bmi: Math.round(bmi * 10) / 10 };
-}
-export function avatarIstemEski(cins, boy, kilo, genis) {
-  const k = cins === "kadin", o = k ? "She" : "He";
-  return "Full-body studio photograph of the " + (k ? "woman" : "man") + " from image 1, standing straight and relaxed, facing the camera, arms slightly away from the body. " +
-    "Keep " + (k ? "her" : "his") + " face from image 1 unchanged: the same facial features, face shape, age, skin tone, hairstyle and facial hair. " +
-    "Everything worn on the head and face in image 1 stays exactly as it is, and nothing else is added. Images 2 and 3 show the same head from the sides. " +
-    (genis ? "Image 4 shows the same person with shoulders: match the neck and shoulders. " : "") +
-    o + " has " + yapiTarifiEski(cins, boy, kilo).yapi + ". " + o + " wears a plain fitted heather grey crew-neck " + (k ? "long-sleeve top" : "t-shirt") + ", plain grey straight trousers and plain white low sneakers. " +
-    "The whole body is in the frame from the top of the head to the shoes. Plain light grey seamless background, soft daylight, 85mm lens, natural skin texture.";
-}
-
 /* Avatar tarifi (22 Aralık 2026, tools/avatar-olcum ile ölçüldü; 6 kişi, kamu malı fotoğraflar, yüz benzerliği ArcFace):
    önceki tarif 0,51 → 0,64 (aynı kişinin iki ayrı fotoğrafı arasında bile 0,69). Değişenler:
    - Yüz karesinin ortası (YUZ_ORTA) gider: yüz modele daha büyük girer. 
    - Kısa tarif, görseller 1'den sayılır. "Gözlük ya da başörtüsü varsa" demek olmayan gözlüğü ve başörtüsünü ekletiyordu; yerine "ne
      takılıysa aynen kalır, başka bir şey eklenmez".
-   - Çıktı 864x1152: ilk megapikselin içinde, ücreti aynı; yüz ~%10 daha büyük.
+   - Çıktı 768x1344 (UZUN; önce 864x1152): ilk megapikselin içinde, ücreti aynı; yüz ~%16 daha büyük. 36 eşli karşılaştırmada benzerlik ortalama +0,03.
    Boy ve kilo sayı olarak yazılmaz (model "kg" görünce gövdeyi büyütüyordu).
    İnce gövde (aynı gün, Bahadır'ın denemesinden sonra; tur 6-7): yakından çekilen omuz karesi gövdeyi kutu gibi genişletiyordu (omuz mankenden %7,
    bel %10 geniş). Geniş karenin yalnızca başı gider (BAS_ORTA), oran cümlesi eklendi: omuz %5, bel %6 inceldi, yüz benzerliği aynı (0,63 → 0,64).
@@ -207,8 +190,6 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
   const ay = ayAnahtari();
   if (!P.sinirsiz && !(await A.ayBak(ay, AVATAR_AY))) return cevap({ hata: "Bu ay en çok " + AVATAR_AY + " kez avatar oluşturabilirsin." }, 429, izinli);
   if (env.RL) { const { success } = await env.RL.limit({ key: "av|" + P.K.kim }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
-  // Deneme ekranı: ekibin deneme hesapları (sınırsız kod) ve mağaza inceleme hesabı (test@dipbu.app) aynı taramadan önceki ve yeni ayarı (A/B) görür
-  const deneme = P.sinirsiz || await incelemeHesabi(req, env, g);
   const t0 = Date.now(); let harcanan = () => 0;   // üretilen çıktıların toplam maliyeti (yarıda kalırsa da)
   try {
     // Kareler yalnızca bu istekte, bellekte kullanılır, saklanmaz. Belge: girdi 512x512'den küçük.
@@ -219,22 +200,20 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
       let t = {}; try { const b = await env.IMAGES.info(akis(v)), x = Math.round(b.width * (1 - o) / 2), y = Math.round(b.height * (1 - o) / 2); if (b.width >= 360 && b.height >= 400 && Math.abs(b.width / b.height - en / boy_) < 0.02) t = { trim: { top: y, bottom: y, left: x, right: x } }; } catch (e) {}
       return cevir(v, Object.assign(t, { width: en, height: boy_ }));
     };
-    const [yuz, bas, omuz] = await Promise.all([Promise.all(veri.slice(0, 3).map((v, i) => orta(v, YUZ_ORTA, i ? 378 : 504, i ? 378 : 504))), veri[3] ? orta(veri[3], BAS_ORTA, 378, 504) : null,
-      deneme && veri[3] ? cevir(veri[3], { width: 378, height: 504 }) : null]);
-    const aday = (e, tarif, ek, cik) => ({ e, ist: tarif(cins, boy, kilo, !!ek), gir: ek ? yuz.concat([ek]) : yuz, girMP: (504 * 504 + 2 * 378 * 378 + (ek ? 378 * 504 : 0)) / 1e6, cik: cik || UZUN });
-    const Y = aday("B · yeni ayar", avatarIstem, bas), plan = deneme ? [aday("A · önceki ayar", avatarIstem, bas, [864, 1152]), Y] : [Y, Y];
-    const tohum = Math.floor(Math.random() * 2147483647);   // denemede A/B aynı tohum: adil karşılaştırma
+    const [yuz, bas] = await Promise.all([Promise.all(veri.slice(0, 3).map((v, i) => orta(v, YUZ_ORTA, i ? 378 : 504, i ? 378 : 504))), veri[3] ? orta(veri[3], BAS_ORTA, 378, 504) : null]);
+    // İki aday, aynı ayar, ayrı tohum: benzerlik tohumdan tohuma değiştiği için kullanıcı iki sonuçtan benzeyeni seçer (22 Aralık 2026'ya kadar deneme hesabı A/B ayar karşılaştırması görüyordu)
+    const Y = { ist: avatarIstem(cins, boy, kilo, !!bas), gir: bas ? yuz.concat([bas]) : yuz, girMP: (504 * 504 + 2 * 378 * 378 + (bas ? 378 * 504 : 0)) / 1e6, cik: UZUN }, plan = [Y, Y];
     const maliyet = plan.map(a => Math.round(MALIYET(a.cik[0] * a.cik[1] / 1048576, a.girMP) * 1e5) / 1e5);
     const say = plan.map(() => ({ n: 0 })); harcanan = () => maliyet.reduce((t, x, i) => t + x * say[i].n, 0);
-    const cik = await Promise.all(plan.map((a, i) => flux(env, a.ist, a.gir, deneme ? tohum : undefined, a.cik, say[i]).then(v => yanEkle(env, v))));
+    const cik = await Promise.all(plan.map((a, i) => flux(env, a.ist, a.gir, undefined, a.cik, say[i]).then(v => yanEkle(env, v))));
     const l = cik.map(() => rastgele());
     await Promise.all(cik.map((v, i) => tek(env, l[i]).gorselYaz(v, true)));
     await silTumu(env, await A.adayYaz(kisi, l, cins));   // önceki seçilmemiş adaylar
     await A.aySay(ay);
     await hakTuket(env, P.K.kim, { tur: "avatar", adet: 1, gorsel: cik.length, usd: harcanan() }); harcanan = () => 0;   // yalnızca sayı ve maliyet
     // Kayıt: aday başına model ve hesaplanan maliyet (fiyat listesine göre; gerçek tutar Cloudflare kullanım ekranından doğrulanır)
-    kayit({ ok: true, cins, deneme, genis: !!bas, sn: (Date.now() - t0) / 1000, adaylar: plan.map((a, i) => ({ e: a.e, girdi: a.gir.length, usd: maliyet[i] })), toplamUsd: Math.round(maliyet.reduce((t, x) => t + x, 0) * 1e5) / 1e5 });
-    return cevap(Object.assign({ adaylar: l.map(adres) }, deneme ? { etiketler: plan.map(a => a.e) } : {}), 200, izinli);
+    kayit({ ok: true, cins, genis: !!bas, sn: (Date.now() - t0) / 1000, adaylar: plan.map((a, i) => ({ girdi: a.gir.length, usd: maliyet[i] })), toplamUsd: Math.round(maliyet.reduce((t, x) => t + x, 0) * 1e5) / 1e5 });
+    return cevap({ adaylar: l.map(adres) }, 200, izinli);
   } catch (e) {
     const m = String((e && e.message) || e); kayit({ ok: false, hata: m.slice(0, 160), sn: (Date.now() - t0) / 1000 });
     if (harcanan()) await hakTuket(env, P.K.kim, { tur: "avatar", usd: harcanan() });
