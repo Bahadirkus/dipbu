@@ -97,8 +97,8 @@ export function mankenIstek(g, aks, aksEnCok) {
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
-    const tur = rol === "canta" ? cantaTuru(u.ad) : disTuru(k, u.ad);   // dış giyimin (v165) ve çantanın türü ürün adından
-    urunler.push(Object.assign({ img: a.toString(), ad: adTemizle(u.ad, u.m), k, rol }, tur ? { tur } : {}, /^https:\/\/[a-z0-9.-]+$/i.test(u.o || "") ? { o: u.o } : {}));   // o: mağazanın adresi (Referer)
+    const renk = renkTarif(u.ad, +u.r, rol), tur = rol === "canta" ? cantaTuru(u.ad) : disTuru(k, u.ad);   // dış giyimin (v165) ve çantanın türü ürün adından
+    urunler.push(Object.assign({ img: a.toString(), ad: adTemizle(u.ad, u.m), k, rol }, tur ? { tur } : {}, renk ? { renk } : {}, /^https:\/\/[a-z0-9.-]+$/i.test(u.o || "") ? { o: u.o } : {}));   // o: mağazanın adresi (Referer)
   }
   // Giysi, ayakkabı ve çanta en çok 6; aksesuar ayrıca (tür başına bir, izinli sırayla, en çok aksSinir)
   const giysi = urunler.filter(u => !aksMi(u.rol)).slice(0, EN_COK_URUN);
@@ -159,8 +159,24 @@ export function cantaTuru(adi) {
 }
 const CANTA_YER = { backpack: "The person wears the backpack on the back. ", "waist bag": "The person wears the waist bag around the waist and rests one hand on the hip. " };
 const CANTA_EL = "The person holds the bag in the right hand and rests the other hand on the hip. ";
+/* Ürünün rengi ve deseni İngilizce, türün önüne yazılır (22 Aralık 2026): "the light blue striped shirt (…)". Koton, M&S, Puma ve Columbia ürün
+   adında renk yazmaz; model rengi yalnızca küçük fotoğraftan okuyor ve ara sıra yanlış renk ya da desen çiziyordu. Kaynak: ürün adındaki
+   renk sözcüğü, yoksa istemcinin gönderdiği renk maskesi (r; tools/renk.js RENKLER sırası). Bilinmeyen renk ya da desen yazılmaz (tahmin yok). */
+const RENK_EN = ["black", "white", "grey", "navy blue", "blue", "green", "brown", "beige", "red", "pink", "purple", "yellow", "orange", ""];
+const RENK_AD = [[/^(siyah|black)$/, "black"], [/^beyaz$/, "white"], [/^(ekru|krem|kirik)$/, "off-white"], [/^antrasit$/, "dark grey"], [/^(gri|fume)$/, "grey"], [/^lacivert$/, "navy blue"], [/^(mavi|mavisi)$/, "blue"], [/^indigo$/, "indigo blue"],
+  [/^turkuaz$/, "turquoise"], [/^petrol$/, "teal"], [/^yesil$/, "green"], [/^haki$/, "khaki green"], [/^(kahve|kahverengi)$/, "brown"], [/^taba$/, "tan brown"], [/^vizon$/, "taupe"], [/^bej$/, "beige"], [/^kirmizi$/, "red"], [/^bordo$/, "burgundy"],
+  [/^pembe$/, "pink"], [/^pudra$/, "powder pink"], [/^fusya$/, "fuchsia"], [/^mor$/, "purple"], [/^lila$/, "lilac"], [/^sari$/, "yellow"], [/^hardal$/, "mustard yellow"], [/^turuncu$/, "orange"]];
+const DESEN_AD = [[/\scizgili\s/, "striped"], [/\s(ekose|ekoseli|kareli|pitikare|oduncu)\s/, "checked"], [/\s(cicek|cicekli|cicek desenli)\s/, "floral"], [/\s(puantiye|puantiyeli|puanli)\s/, "polka dot"], [/\s(leopar|zebra|yilan)\s/, "animal print"], [/\skamuflaj\s/, "camouflage"], [/\sdesenli\s/, "patterned"]];
+export function renkTarif(adi, rk, rol) {
+  const w = trSade(adi).replace(/[^a-z0-9]+/g, " ").trim().split(" "), l = [];
+  w.forEach((x, i) => { const r = RENK_AD.find(([d]) => d.test(x)); if (!r) return;
+    const ton = /^(acik|koyu)$/.test(w[i - 1] || "") && !/ /.test(r[1]) ? (w[i - 1] === "acik" ? "light " : "dark ") : ""; if (!l.includes(ton + r[1])) l.push(ton + r[1]); });
+  if (!l.length && rk > 0) RENK_EN.forEach((r, i) => { if (r && rk & (1 << i)) l.push(r); });
+  const t = " " + w.join(" ") + " ", d = DESEN_AD.find(([x]) => x.test(t)), duz = !d && /^(ust|tek)$/.test(rol || "ust") && /\sduz\s(?!(paca|kesim|taban|burun|fit|topuk|bilek)\s)/.test(t);
+  return [duz ? "plain" : "", l.length > 2 ? "multicoloured" : l.join(" and "), d ? d[1] : ""].filter(Boolean).join(" ");
+}
 const ad = u => AKS_AD[u.rol] || u.tur || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
-const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
+const tarif = u => (u.renk ? u.renk + " " : "") + ad(u) + (u.ad ? " (" + u.ad + ")" : "");
 // Fotoğrafı alınamayan parçanın adı (iyelik): "Gömleğin fotoğrafı mağazadan alınamadı"
 const IYELIK = { mont: "Montun", ceket: "Ceketin", takim: "Takımın", triko: "Kazağın", sweat: "Sweatshirtün", gomlek: "Gömleğin", tisort: "Tişörtün", bluz: "Bluzun",
   elbise: "Elbisenin", tesettur: "Elbisenin", pantolon: "Pantolonun", spor: "Eşofmanın", ayakkabi: "Ayakkabının", bot: "Botun", canta: "Çantanın",

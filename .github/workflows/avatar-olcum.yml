@@ -21,6 +21,7 @@ jobs:
           mkdir -p /tmp/model && cd /tmp/model
           curl -sSL --fail -o b.zip https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip && unzip -qo b.zip
           curl -sSL --fail -O https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_human_seg.onnx
+          curl -sSL --fail -O https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_cloth_seg.onnx
       - run: npm i --no-save --no-audit --no-fund miniflare@4
       - name: Ölç
         env:
