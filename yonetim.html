@@ -4,188 +4,265 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dipbu · Yönetim özeti</title>
+<title>Dipbu · Yönetim</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:"Outfit";src:url(assets/fonts/outfit-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
-@font-face{font-family:"Outfit";src:url(assets/fonts/outfit-latin-ext.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
-:root{--ink:#000;--ink-2:#3a3a40;--muted:#6b6b72;--line:#e6e6ea;--fog:#f3f3f6;--red:#d6143f;--ok:#0a7a38;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--display:"Outfit",var(--font)}
-*{box-sizing:border-box}
-[hidden]{display:none !important}
-body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
-main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header img{height:26px;display:block}
-h1{font:600 28px/1.1 var(--display);letter-spacing:-.02em;margin:18px 0 4px}
-h2{font:600 19px var(--display);letter-spacing:-.01em;margin:30px 0 10px}
-.alt{color:var(--muted);font-size:13.5px;margin:0}
-button,input{font:inherit}
-.btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
-.btn.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.btn:disabled{opacity:.5;cursor:default}
-input{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4d4da;background:#fff;font-size:16px}
-.giris{max-width:360px;margin:60px auto;display:flex;flex-direction:column;gap:10px}
-.hata{color:var(--red);font-size:14px;min-height:20px;margin:0}
-.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.kart{padding:14px;border-radius:14px;background:var(--fog)}
-.kart small{display:block;color:var(--muted);font-size:12.5px}
-.kart b{display:block;font:600 26px/1.15 var(--display);letter-spacing:-.02em;margin-top:2px}
-.kart i{font-style:normal;font-size:12.5px;color:var(--ink-2)}
-.tablo{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
-table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
-th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}
-thead th{font-weight:600;color:var(--ink-2);background:#fafafb}
-thead th:first-child{background:#fafafb}
-tr:last-child td{border-bottom:0}
-.sec{display:flex;gap:8px;flex-wrap:wrap}
-.sec button{min-height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--fog);font-weight:600;cursor:pointer}
-.sec button.on{background:var(--ink);color:#fff}
-.satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.anahtar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border-radius:14px;border:1px solid var(--line)}
-.anahtar p{margin:0}
-.durum{font-weight:700}
-.durum.acik{color:var(--ok)}
-.not{color:var(--muted);font-size:13px;margin:8px 0 0}
-.kodlink{color:var(--muted);font-size:12.5px}
-.uyearac{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
-.uyearac input{min-height:38px;font-size:14px;width:240px}
-#uyeTablo td:first-child{max-width:280px;overflow:hidden;text-overflow:ellipsis}
-.rozet{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--fog);font-size:12px;font-weight:600;color:var(--ink-2)}
-.rozet.plus{background:#000;color:#fff}
-</style>
+<link rel="stylesheet" href="assets/yonetim.css?v=1">
 </head>
 <body>
-<main id="m">
-  <header><a href="./"><img src="assets/logo.svg" alt="Dipbu"></a><span class="alt" id="saat"></span></header>
+<header class="ust"><div>
+  <div class="ilk"><a href="./"><img src="assets/logo.svg" alt="Dipbu"></a><span class="satir"><span class="alt" id="saat"></span><button class="btn line mini" id="yenile" hidden>Yenile</button></span></div>
+  <nav class="sekme" id="sekme" aria-label="Yönetim" hidden></nav>
+</div></header>
+<main>
   <div class="giris" id="giris">
-    <h1>Yönetim özeti</h1>
-    <p class="alt">Üyeler, gelir modeli ölçümü, influencer kuponları, hediye kodları ve ödeme ekranı anahtarı.</p>
-    <input id="parola" type="password" autocomplete="current-password" placeholder="Yönetim parolası">
+    <h1>Yönetim</h1>
+    <input id="parola" type="password" autocomplete="current-password" placeholder="Yönetim parolası" aria-label="Yönetim parolası">
     <button class="btn" id="gir">Aç</button>
-    <p class="hata" id="hata"></p>
+    <p class="hata" id="hata" role="alert"></p>
   </div>
   <div id="ozet" hidden></div>
 </main>
+<dialog id="uye" aria-label="Üye"></dialog>
 <script>
 (function () {
   "use strict";
-  var API = "https://dipbu-api.dipbu-app.workers.dev/hak/yonetim";
-  var P = "", V = null, DONEM = "hafta", U = null, USIRA = "yeni", UARA = "";
+  var API = "https://dipbu-api.dipbu-app.workers.dev/hak/yonetim", GH = "https://api.github.com/repos/Bahadirkus/dipbu/actions/workflows/";
+  // V: kullanım özeti (/ozet) · G: gelir, tüketim ve üyeler (/genel) · IS: GitHub işleri (null: alınamadı) · SG: sunucu sağlığı
+  var P = "", V = null, G = null, IS = {}, SG = null, DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var sayi = function (n) { return (+n || 0).toLocaleString("tr-TR"); };
-  var tl = function (n) { return (+n || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " TL"; };
-  var yuzde = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
+  var tl = function (n) { return (+n || 0).toLocaleString("tr-TR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL"; };
+  // Küçük tutarlar yuvarlanıp sıfır görünmesin: 1 doların altı dört hane
+  var usd = function (n) { n = +n || 0; return "$" + n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: n && n < 1 ? 4 : 2 }); };
+  var diger = function (d) { return Object.keys(d || {}).map(function (k) { return d[k].toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " " + esc(k); }).join(" + "); };
+  var yuzde = function (a, b) { return b ? "%" + Math.round(a / b * 100) : "–"; };
+  var bicim = function (o) { return function (t) { return t ? new Date(t).toLocaleString("tr-TR", Object.assign({ timeZone: "Europe/Istanbul" }, o)) : "–"; }; };
+  var tarih = bicim({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), gun = bicim({ day: "numeric", month: "short", year: "numeric" }), kisaGun = bicim({ day: "numeric", month: "short" });
+  var kart = function (ad, n, alt) { return '<div class="kart"><small>' + ad + "</small><b>" + n + "</b>" + (alt ? "<i>" + alt + "</i>" : "") + "</div>"; };
+  var tablo = function (bas, satir, bos, sol) { sol = sol || []; return '<div class="tablo"><table><thead><tr>' + bas.map(function (x, i) { return "<th" + (sol.indexOf(i) >= 0 ? ' class="sol"' : "") + ">" + x + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    (satir.length ? satir.map(function (r) { return "<tr" + (r.ek || "") + ">" + r.map(function (x, i) { return "<td" + (sol.indexOf(i) >= 0 ? ' class="sol"' : "") + ">" + x + "</td>"; }).join("") + "</tr>"; }).join("") : '<tr><td colspan="' + bas.length + '">' + bos + "</td></tr>") + "</tbody></table></div>"; };
+  var secici = function (ad, l, v) { return '<div class="sec">' + l.map(function (x) { return '<button data-' + ad + '="' + x[0] + '" aria-pressed="' + (v === x[0]) + '" class="' + (v === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>"; };
   function cagir(yol, govde) {
     return fetch(API + yol, { method: govde ? "POST" : "GET", headers: { "content-type": "application/json", "x-dipbu-yonetim": P }, body: govde ? JSON.stringify(govde) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.hata || ("HTTP " + r.status)); return j; }); });
   }
+  /* Önce tek istek: parola yanlışsa ikinci deneme hakkı harcanmaz. Dış bilgiler (GitHub, sağlık, katalog) sonradan gelir; gelmezse sayfa çalışır. */
   function yukle() {
-    return cagir("/ozet").then(function (j) { V = j; try { sessionStorage.setItem("dipbu-yonetim", P); } catch (e) {} $("giris").hidden = true; $("ozet").hidden = false; ciz(); uyeYukle(); })
-      .catch(function (e) { $("hata").textContent = e.message || "Açılamadı"; $("giris").hidden = false; $("ozet").hidden = true; });
+    $("yenile").disabled = true;
+    return cagir("/ozet").then(function (j) { V = j; return cagir("/genel"); }).then(function (j) {
+      G = j; try { sessionStorage.setItem("dipbu-yonetim", P); } catch (e) {}
+      $("giris").hidden = true; $("ozet").hidden = $("sekme").hidden = $("yenile").hidden = false; $("saat").textContent = tarih(V.at); ciz(); disari();
+    }).catch(function (e) { if (G) { $("saat").textContent = "Yenilenemedi: " + e.message; return; } $("hata").textContent = e.message || "Açılamadı"; }).then(function () { $("yenile").disabled = false; });
   }
-  var DONEMLER = [["bugun", "Bugün"], ["dun", "Dün"], ["hafta", "Son 7 gün"], ["gecenHafta", "Önceki 7 gün"], ["ay", "Son 30 gün"]];
+  var ISLER = [["yayin.yml", "Site yayını"], ["feed.yml", "Ürün yenileme"], ["beden.yml", "Beden okuma"], ["api.yml", "Sunucu yayını"]];
+  var DIS = 0;
+  function disari() {
+    if (Date.now() - DIS < 3e5) return; DIS = Date.now();   // GitHub kimliksiz istekte saatte 60 ile sınırlı
+    var al = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }, bitti = function () { if (/^(ozet|urunler)$/.test(sekme())) ciz(); };
+    Promise.all(ISLER.map(function (x) { return al(GH + x[0] + "/runs?branch=main&per_page=1").then(function (j) { var r = (j.workflow_runs || [])[0]; IS[x[0]] = r ? { t: Date.parse(r.run_started_at || r.created_at), s: r.status === "completed" ? r.conclusion : "suruyor", u: r.html_url } : null; }).catch(function () { IS[x[0]] = null; }); })
+      .concat(al(API.replace("/hak/yonetim", "/saglik")).then(function (j) { SG = j; }).catch(function () { SG = null; }))).then(bitti);
+    ["data/campaigns.js", "data/katalog/index.js"].forEach(function (u) { var s = document.createElement("script"); s.src = u + "?t=" + Math.floor(Date.now() / 6e5); s.onload = bitti; document.head.appendChild(s); });
+  }
+
+  // --- Sekmeler ---
+  var SEKMELER = [["ozet", "Özet"], ["uyeler", "Üyeler"], ["gelir", "Gelir"], ["kodlar", "Kodlar"], ["urunler", "Sistem"], ["bildirim", "Bildirim"], ["ayarlar", "Ayarlar"]];
+  function sekme() { var h = location.hash.slice(1); return SAYFA[h] ? h : "ozet"; }
   function ciz() {
-    var b = V[DONEM], d7 = V.d7, o = "";
-    $("saat").textContent = "Güncel: " + new Date(V.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-    o += '<h1>Yönetim özeti</h1><p class="alt"><a href="yonetim-ozet.html" style="color:inherit;font-weight:600">Gelir ve maliyet</a> · <a href="yonetim-bildirim.html" style="color:inherit;font-weight:600">Bildirim gönder</a></p><p class="alt">Toplam ' + sayi(V.toplam.uye) + " üye · " + sayi(V.toplam.cihaz) + " girişsiz cihaz (yapay zekâ kullanan) · " + sayi(V.toplam.plus) + " aktif Plus</p>";
-    o += '<h2>Dönem</h2><div class="sec">' + DONEMLER.map(function (x) { return '<button data-donem="' + x[0] + '" class="' + (DONEM === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
-    var kart = function (ad, n, alt) { return '<div class="kart"><small>' + esc(ad) + "</small><b>" + n + "</b>" + (alt ? "<i>" + alt + "</i>" : "") + "</div>"; };
-    o += '<h2>Kullanım</h2><div class="kpi">' +
-      kart("Gelen kişi (tekil)", sayi(b.aktif), sayi(b.aktif_uye) + " üye") +
-      kart("Kayıt", sayi(b.kayit), sayi(b.davet) + " davet koduyla") +
-      kart("Mankende gör", sayi(b.manken), sayi(b.manken_kisi) + " kişi · önbellekten " + sayi(b.manken_onbellek)) +
-      kart("Fotoğraf özelliği", sayi(b.foto), sayi(b.foto_kisi) + " kişi") +
-      kart("Limite takılma: manken", sayi(b.limit_manken), sayi(b.limit_manken_kisi) + " kişi") +
-      kart("Limite takılma: fotoğraf", sayi(b.limit_foto), sayi(b.limit_foto_kisi) + " kişi") +
-      kart("Mağazaya gitme", sayi(b.magaza_git), sayi(b.magaza_git_kisi) + " kişi") +
-      kart("Sitede uygulama penceresi", sayi(b.uyg_pencere), sayi(b.uyg_pencere_kisi) + " kişi") +
-      kart("Uygulamayı indir tıklaması", sayi(b.uyg_indir), "pencereyi görenlerin " + yuzde(b.uyg_indir_kisi, b.uyg_pencere_kisi)) +
-      "</div>";
-    o += '<h2>Gelir</h2><div class="kpi">' +
-      kart("Ödeme ekranı görüntüleme", sayi(b.odeme_ekrani), sayi(b.odeme_ekrani_kisi) + " kişi") +
-      kart("Satın alma", sayi(b.satin_alma), "dönüşüm " + yuzde(b.satin_alma_kisi, b.odeme_ekrani_kisi)) +
-      kart("Satın alma tutarı", tl(b.satin_tutar), "iade " + sayi(b.iade)) +
-      kart("7. gün geri dönüş (tümü)", yuzde(d7.tum.d, d7.tum.n), sayi(d7.tum.d) + " / " + sayi(d7.tum.n) + " üye") +
-      kart("7. gün geri dönüş (son 14 gün kaydı)", yuzde(d7.son.d, d7.son.n), sayi(d7.son.d) + " / " + sayi(d7.son.n) + " üye") +
-      "</div><p class=\"not\">7. gün geri dönüş: kayıttan en az 7 gün sonra Dipbu'yu yeniden açan üyeler (kaydı 7 günü geçmiş üyeler içinde). Tutarlar mağazanın bildirdiği satış fiyatıdır (Apple/Google payı düşülmemiş).</p>";
-    var G = V.gunler, alan = [["aktif", "Gelen"], ["kayit", "Kayıt"], ["manken", "Manken"], ["manken_onbellek", "Önbellek"], ["foto", "Fotoğraf"], ["limit_manken", "Limit M"], ["limit_foto", "Limit F"], ["magaza_git", "Mağaza"], ["odeme_ekrani", "Ödeme ekr."], ["satin_alma", "Satın alma"]];
-    o += '<h2>Son 14 gün</h2><div class="tablo"><table><thead><tr><th>Gün</th>' + alan.map(function (a) { return "<th>" + a[1] + "</th>"; }).join("") + "</tr></thead><tbody>" +
-      G.slice().reverse().map(function (g) { return "<tr><td>" + new Date(g.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" }) + "</td>" + alan.map(function (a) { return "<td>" + sayi(g[a[0]]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
-    o += '<h2>Influencer kuponları</h2><div class="tablo"><table><thead><tr><th>Kod</th><th>Tıklama</th><th>Kayıt</th><th>7. gün dönen</th><th>Plus ödemeleri</th><th>İlk 6 ay</th><th>%20 pay</th></tr></thead><tbody>' +
-      (V.kodlar.length ? V.kodlar.map(function (k) { return "<tr><td><b>" + esc(k.kod) + "</b> " + esc(k.ad || "") + '<br><span class="kodlink">dipbu.app/k/' + esc(k.kod) + "</span></td><td>" + sayi(k.tik) + "</td><td>" + sayi(k.kayit) + "</td><td>" + sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : "") + "</td><td>" + tl(k.plus_toplam) + "</td><td>" + tl(k.plus_6ay) + "</td><td><b>" + tl(k.pay) + "</b></td></tr>"; }).join("")
-        : '<tr><td colspan="7">Henüz kod yok.</td></tr>') + "</tbody></table></div>" +
-      '<p class="not">Pay: kodla gelen üyelerin, kodu girdikleri günden sonraki ilk 6 ayda yaptığı Plus ödemelerinin %20\'si.</p>' +
-      '<div class="satir" style="margin-top:12px"><input id="kkod" maxlength="24" placeholder="Yeni kod (ör. AYSE)" autocapitalize="characters" style="text-transform:uppercase"><input id="kad" maxlength="60" placeholder="Kimin (ör. Ayşe · Instagram)"><button class="btn" id="kekle">Kod ekle</button></div><p class="hata" id="khata"></p>';
-    var HD = V.hediyeler || [];
-    o += '<h2>Hediye kodları</h2><p class="not">Tek kullanımlık: her kodu yalnızca bir kişi kullanabilir; içindeki jeton hesabına eklenir (süresi dolmaz). Influencer kuponundan ayrıdır, hesabın influencer\'ını değiştirmez.</p>' +
-      '<div class="satir" style="margin-top:8px"><input id="hadet" type="number" min="1" max="50" value="1" style="width:90px" aria-label="Adet"><input id="hjeton" type="number" min="1" max="500" value="20" style="width:110px" aria-label="Jeton"><input id="had" maxlength="60" placeholder="Not (ör. çekiliş)"><button class="btn" id="hekle">Kod üret</button></div><p class="hata" id="hhata"></p>' +
-      (HD.length ? '<div class="tablo"><table><thead><tr><th>Kod</th><th>Jeton</th><th>Durum</th><th>Not</th></tr></thead><tbody>' + HD.map(function (h) { return "<tr><td><b>" + esc(h.kod) + "</b></td><td>" + sayi(h.jeton) + "</td><td>" + (h.kullanildi ? "Kullanıldı" + (h.kullanim_at ? " · " + new Date(h.kullanim_at).toLocaleDateString("tr-TR") : "") : "Kullanılmadı") + "</td><td>" + esc(h.ad || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : "");
-    o += '<h2>Üyeler</h2><div class="uyearac"><div class="sec" id="usira">' + USIRALAR.map(function (x) { return '<button data-usira="' + x[0] + '" class="' + (USIRA === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="satir"><input id="uara" type="search" placeholder="E-posta, ad ya da kupon ara" value="' + esc(UARA) + '"><button class="btn line" id="ucsv" style="min-height:38px">CSV indir</button></div></div>' +
-      '<div id="uyeTablo"><p class="not">Üyeler yükleniyor…</p></div><p class="not">Apple\'da “e-postamı gizle” seçenler privaterelay.appleid.com adresiyle görünür; o adrese yazılan e-posta kişiye ulaşır. Silinen hesaplar listede yoktur.</p>';
-    o += '<h2>Ödeme ekranı</h2><div class="anahtar"><p>Jeton bitince Dipbu Plus ve jeton paketleri teklifi (jeton penceresinde de satın alma): <span class="durum' + (V.odeme ? " acik" : "") + '">' + (V.odeme ? "AÇIK" : "KAPALI") + "</span><br><span class=\"alt\">Kapalıyken yalnızca “jetonun bitti, Pazartesi yenilenir” yazar.</span></p>" +
-      '<button class="btn ' + (V.odeme ? "line" : "") + '" id="anahtar">' + (V.odeme ? "Kapat" : "Aç") + "</button></div>" +
-      '<p class="not">Açmadan önce: App Store Connect ve Google Play\'de ürünler (plus_aylik, plus_yillik, jeton_20, jeton_40, jeton_60) ve sunucudaki mağaza anahtarları hazır olmalı.</p>' +
-      '<p class="not" style="margin-top:24px"><button class="btn line" id="yenile">Yenile</button> <button class="btn line" id="cik">Çıkış</button></p>';
-    $("ozet").innerHTML = o;
+    var s = sekme(); if (!V || !G) return;
+    $("sekme").innerHTML = SEKMELER.map(function (x) { return '<a href="' + (x[0] === "bildirim" ? "yonetim-bildirim.html" : "#" + x[0]) + '"' + (x[0] === s ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
+    var ak = document.querySelector("#sekme [aria-current]"); $("sekme").scrollLeft = ak.offsetLeft - $("sekme").offsetLeft - 60;
+    $("ozet").innerHTML = SAYFA[s](); if (s === "uyeler") uyeCiz();
   }
-  var USIRALAR = [["yeni", "Yeni kayıt"], ["eski", "Eski kayıt"], ["son", "Son giriş"], ["eposta", "E-posta A-Z"], ["jeton", "Jeton"], ["plus", "Plus önce"]];
-  var tarih = function (t) { return t ? new Date(t).toLocaleString("tr-TR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–"; };
-  function uyeYukle() {
-    cagir("/uyeler").then(function (j) { U = j.uyeler || []; uyeCiz(); })
-      .catch(function (e) { var el = $("uyeTablo"); if (el) el.innerHTML = '<p class="hata">Üyeler alınamadı: ' + esc(e.message) + "</p>"; });
+  var DONEMLER = [["bugun", "Bugün"], ["hafta", "7 gün"], ["ay", "30 gün"]], ONCE = { bugun: ["dun", "dün"], hafta: ["gecenHafta", "önceki 7 gün"], ay: ["gecenAy", "önceki 30 gün"] };
+  var baslik = function (ad, sag) { return '<div class="bas"><h1>' + ad + "</h1>" + (sag || "") + "</div>"; };
+
+  // Katalog: mağaza başına ürün sayısı ve son yenileme (yayındaki dizinden); dizin inmediyse boş
+  function magazalar() {
+    var K = window.KATINDEX, B = window.BRANDS || {}, gizli = window.HIDDEN_BRANDS || {}; if (!K || !K.m) return [];
+    return Object.keys(K.m).filter(function (s) { return Array.isArray(gizli) ? gizli.indexOf(s) < 0 : !gizli[s]; }).map(function (s) {
+      return { k: s, ad: (B[s] || {}).name || s, n: Object.keys(K.m[s]).reduce(function (a, k) { return a + K.m[s][k]; }, 0), t: Date.parse((K.at || {})[s] + ":00+03:00") || 0 }; }).sort(function (a, b) { return b.n - a.n; });
   }
+  // Yalnızca bir şey yapılması gereken durumlar
+  function uyarilar() {
+    var l = [], A = G.ayar, k = G.kapasite, eski = magazalar().filter(function (m) { return m.t && Date.now() - m.t > 36 * 36e5; });
+    ISLER.forEach(function (x) { var r = IS[x[0]]; if (r && /^(failure|timed_out|startup_failure)$/.test(r.s)) l.push(["urunler", x[1] + " başarısız oldu", tarih(r.t)]); });
+    if (eski.length) l.push(["urunler", sayi(eski.length) + " mağazanın ürünleri 36 saattir yenilenmedi", esc(eski.slice(0, 3).map(function (m) { return m.ad; }).join(", ")) + (eski.length > 3 ? "…" : "")]);
+    if (SG && !SG.manken.acik) l.push(["urunler", "Mankende gör kapalı", ""]);
+    if (SG && !SG.bildirim.acik) l.push(["urunler", "Bildirim gönderilemiyor", "Firebase anahtarı yok"]);
+    if (k && k.sinir && k.n >= k.sinir * .8) l.push(["urunler", "Günlük görsel sınırına yaklaşıldı", sayi(k.n) + " / " + sayi(k.sinir)]);
+    if (!A.kur) l.push(["ayarlar", "Dolar kuru girilmedi", "Gider TL'ye çevrilemiyor"]);
+    else if (Date.now() - A.kurAt > 30 * 864e5) l.push(["ayarlar", "Dolar kuru 30 günden eski", gun(A.kurAt)]);
+    return l;
+  }
+  var GRAFLAR = [["aktif", "Gelen"], ["kayit", "Kayıt"], ["manken", "Mankende gör"], ["foto", "Fotoğraf"], ["magaza_git", "Mağazaya gitme"], ["odeme_ekrani", "Ödeme ekranı"]];
+  var gunAd = function (g) { return new Date(g.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" }); };
+  function yatay(l) { var m = Math.max.apply(null, l.map(function (x) { return x[1]; }).concat(1)); return '<div class="yatay">' + l.map(function (x) { return "<span>" + esc(x[0]) + '</span><span><i style="width:' + (x[1] / m * 100).toFixed(1) + '%"></i></span><span>' + sayi(x[1]) + "</span>"; }).join("") + "</div>"; }
+  var SAYFA = {
+    ozet: function () {
+      var d = DONEM === "tumu" ? "ay" : DONEM, b = V[d], p = V[ONCE[d][0]] || {}, g = G.donem[d], u = uyarilar(), od = ONCE[d][1];
+      var once = function (k) { return od + " " + sayi(p[k]); };
+      var o = baslik("Özet", secici("donem", DONEMLER, d));
+      o += '<div style="margin-top:16px">' + (u.length ? '<div class="liste dikkat">' + u.map(function (x) { return '<a href="#' + x[0] + '"><span>' + x[1] + "</span><span>" + x[2] + "</span></a>"; }).join("") + "</div>" : '<p class="iyi" style="margin:0">Dikkat gerektiren bir şey yok.</p>') + "</div>";
+      o += '<div class="kpi">' + kart("Gelen kişi", sayi(b.aktif), once("aktif")) + kart("Yeni üye", sayi(b.kayit), once("kayit") + " · toplam " + sayi(G.uye)) + kart("Mankende gör", sayi(b.manken), once("manken")) + kart("Mağazaya gitme", sayi(b.magaza_git), once("magaza_git")) +
+        kart("Satış", sayi(g.satis), tl(g.brut)) + kart("Yapay zekâ gideri", g.aiTL === null ? usd(g.usd) : tl(g.aiTL), g.aiTL === null ? "" : usd(g.usd)) + kart("Net fark", g.fark === null ? "–" : '<span class="' + (g.fark < 0 ? "eksi" : "") + '">' + tl(g.fark) + "</span>", g.fark === null ? "Kur girilince hesaplanır" : "net gelir − gider") + kart("Plus üye", sayi(G.plus), G.plusBedelsiz ? sayi(G.plusBedelsiz) + " tanesi ödemesiz" : "şu an") + "</div>";
+      o += '<h2>Son 30 gün</h2>' + secici("graf", GRAFLAR, GRAF) + '<p class="not" id="grafYazi">' + grafYazi() + "</p>" + cubuk() + "<details><summary>Tablo olarak gör</summary>" +
+        tablo(["Gün"].concat(GRAFLAR.map(function (x) { return x[1]; })), V.gunler.slice().reverse().map(function (r) { return [gunAd(r)].concat(GRAFLAR.map(function (x) { return sayi(r[x[0]]); })); }), "") + "</details>";
+      var M = (V.magaza || {})[d] || [], B = window.BRANDS || {};
+      o += '<div class="iki2"><section><h2>Kaç kişi hangi adıma geldi</h2>' + yatay([["Dipbu'yu açtı", b.aktif], ["Mankende gör", b.manken_kisi], ["Mağazaya gitti", b.magaza_git_kisi], ["Ödeme ekranı", b.odeme_ekrani_kisi], ["Satın aldı", g.alan || 0]]) + '<p class="not">Sitede yalnızca istatistik izni verenlerin ziyareti sayılır; Mankende gör ve satın alma herkeste sayılır.</p></section>' +
+        "<section><h2>En çok gidilen mağazalar</h2>" + (M.length ? yatay(M.slice(0, 8).map(function (m) { return [(B[m.magaza] || {}).name || m.magaza, m.n]; })) : '<p class="alt">Bu dönemde kayıt yok.</p>') + '<p class="not">Sayaç ' + kisaGun(V.magazaBas) + " tarihinde başladı; uygulamada yeni sürümle sayılır.</p></section></div>";
+      o += "<details><summary>Diğer sayılar</summary><div class=\"kpi\">" + kart("Fotoğrafla arama", sayi(b.foto), sayi(b.foto_kisi) + " kişi") + kart("Jetonu yetmeyen", sayi(b.limit_manken_kisi) + " kişi", sayi(b.limit_manken) + " kez") + kart("Fotoğraf sınırına takılan", sayi(b.limit_foto_kisi) + " kişi", sayi(b.limit_foto) + " kez") + kart("Hazır görsel", sayi(b.manken_onbellek), "yeniden üretilmeden gösterildi") +
+        kart("Kuponla kayıt", sayi(b.davet)) + kart("Uygulama penceresi", sayi(b.uyg_pencere_kisi) + " kişi", "sitede gördü") + kart("Uygulamayı indir", sayi(b.uyg_indir_kisi) + " kişi", "görenlerin " + yuzde(b.uyg_indir_kisi, b.uyg_pencere_kisi)) + kart("Girişsiz cihaz", sayi(V.toplam.cihaz), "bütün zamanlar") + "</div></details>";
+      return o;
+    },
+    uyeler: function () {
+      var K = V.kohort || [], d7 = V.d7;
+      return baslik("Üyeler", '<button class="btn line mini" id="ucsv">CSV indir</button>') +
+        '<div class="uyearac"><input id="uara" type="search" placeholder="E-posta, ad ya da kupon ara" aria-label="Üye ara" value="' + esc(UARA) + '"><select id="usuz" aria-label="Göster">' + secenek(USUZLER, USUZ) + '</select><select id="usira" aria-label="Sırala">' + secenek(USIRALAR, USIRA) + "</select></div>" +
+        '<div id="uyeTablo"></div><p class="not">Ayrıntı, jeton ekleme ve hediye Plus için üyeye dokun. Tutarlar ve görseller bütün zamanların toplamıdır. Silinen hesaplar listede yoktur.</p>' +
+        "<h2>Geri dönüş</h2>" + tablo(["Kayıt haftası", "Üye", "1. hafta", "2. hafta", "3. hafta", "4. hafta"], K.map(function (k) { return [kisaGun(k.hafta + "T12:00:00Z"), sayi(k.uye)].concat(k.donen.map(function (n) { return n === null ? "–" : yuzde(n, k.uye) + ' <span class="alt">' + sayi(n) + "</span>"; })); }), "Son 8 haftada kayıt yok.") +
+        '<p class="not">O hafta kaydolanlardan kaçı kayıttan 1, 2, 3, 4 hafta sonra yeniden geldi. “–”: süresi dolmadı. Bütün üyelerde 7 günden sonra dönen: ' + yuzde(d7.tum.d, d7.tum.n) + " (" + sayi(d7.tum.d) + " / " + sayi(d7.tum.n) + ").</p>";
+    },
+    gelir: function () {
+      var b = G.donem[DONEM], not = [], T = b.usdTur;
+      if (b.test) not.push(sayi(b.test) + " test satın alması gelire katılmadı.");
+      if (b.iade) not.push(sayi(b.iade) + " iade edilen satış gelirden düşüldü (satışın yapıldığı güne göre).");
+      if (b.belirsiz) not.push("Google'ın " + sayi(b.belirsiz) + " eski satışının test olup olmadığı bilinmiyor; gelire katıldı.");
+      if (diger(b.diger)) not.push("TL dışındaki satışlar toplama girmez: " + diger(b.diger) + ".");
+      if (b.gecmis.gorsel) not.push(sayi(b.gecmis.gorsel) + " görsel sayaçtan önce (" + gun(G.bas) + ") üretildi: maliyeti tahmini, 1 jeton ve Mankende gör sayıldı.");
+      if (b.gecmis.foto) not.push(sayi(b.gecmis.foto) + " eski fotoğraf aramasının maliyeti bilinmiyor, gidere katılmadı.");
+      if (b.olcusuz) not.push(sayi(b.olcusuz) + " isteğin maliyetini model bildirmedi; gider olduğundan düşük görünür.");
+      not.push("Net gelir = satış ÷ (1 + KDV) × (1 − mağaza payı). Oranlar ve kur <a href=\"#ayarlar\" style=\"color:inherit\">Ayarlar</a>'da.", "Gider Cloudflare liste fiyatıdır; günlük 10.000 ücretsiz nöron ve aylık sabit ücret hesaba katılmaz.");
+      var tur = [["mankende", "Mankende gör", sayi(b.mankende) + " görsel"], ["kendinde", "Kendinde gör", sayi(b.kendinde) + " görsel"], ["avatar", "Avatar", sayi(b.avatar) + " görsel"], ["foto", "Fotoğrafla arama", ""], ["asistan", "Dipbu AI yazı", ""], ["sistem", "Günün kombini", sayi(b.sistem) + " görsel"]];
+      return baslik("Gelir ve gider", secici("donem", DONEMLER.concat([["tumu", "Tümü"]]), DONEM)) +
+        '<div class="kpi">' + kart("Brüt gelir", tl(b.brut), sayi(b.satis) + " satış") + kart("Tahmini net gelir", tl(b.net), "KDV ve mağaza payı düşülmüş") + kart("Yapay zekâ gideri", b.aiTL === null ? usd(b.usd) : tl(b.aiTL), b.aiTL === null ? "TL için kur gir" : usd(b.usd)) +
+        kart("Net fark", b.fark === null ? "–" : '<span class="' + (b.fark < 0 ? "eksi" : "") + '">' + tl(b.fark) + "</span>", b.fark === null ? "Kur girilince hesaplanır" : "net gelir − gider") + "</div>" +
+        '<div class="iki2"><section><h2>Satış yeri</h2><div class="liste"><div><span>App Store</span><span>' + tl(b.apple) + "</span></div><div><span>Google Play</span><span>" + tl(b.google) + "</span></div></div></section>" +
+        '<section><h2>Üyelik</h2><div class="liste"><div><span>Plus üye (şu an)</span><span>' + sayi(G.plus) + (G.plusBedelsiz ? " · " + sayi(G.plusBedelsiz) + " ödemesiz" : "") + "</span></div><div><span>Tüketilen jeton</span><span>" + sayi(b.jeton) + "</span></div></div></section></div>" +
+        "<h2>Gider nereye gitti</h2>" + tablo(["Özellik", "Üretilen", "Ölçülen gider"], tur.map(function (x) { return [x[1], x[2] || "–", usd(T[x[0]])]; }), "") +
+        '<details open><summary>Bu sayılar nasıl hesaplandı</summary><p class="not" style="margin-top:0">' + not.join("<br>") + "</p></details>";
+    },
+    kodlar: function () {
+      var H = V.hediyeler || [], dug = function (k) { return '<button class="btn line mini" data-kod="' + esc(k.kod) + '" data-kapali="' + (k.kapali ? 0 : 1) + '">' + (k.kapali ? "Yeniden aç" : "Durdur") + "</button>"; };
+      return baslik("Kodlar") + '<h2>Influencer kuponları</h2><div class="satir" style="margin-bottom:12px"><input id="kkod" maxlength="24" placeholder="Yeni kod (ör. AYSE)" aria-label="Yeni kod" autocapitalize="characters" style="text-transform:uppercase"><input id="kad" maxlength="60" placeholder="Kimin (ör. Ayşe · Instagram)" aria-label="Kimin"><button class="btn" id="kekle">Kod ekle</button></div><p class="hata" id="khata" role="alert"></p>' +
+        tablo(["Kod", "Tıklama", "Kayıt", "7. gün dönen", "Plus geliri", "%20 pay", ""], V.kodlar.map(function (k) { return ["<b>" + esc(k.kod) + "</b> " + esc(k.ad) + (k.kapali ? ' <span class="rozet">durduruldu</span>' : "") + '<br><span class="kodlink">dipbu.app/k/' + esc(k.kod) + "</span>", sayi(k.tik), sayi(k.kayit), sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : ""), tl(k.plus_toplam), "<b>" + tl(k.pay) + "</b>", dug(k)]; }), "Henüz kod yok.") +
+        '<p class="not">Pay: kodla gelen üyelerin ilk 6 aydaki Plus ödemelerinin %20\'si. Test, iade ve TL dışı satışlar girmez.</p>' +
+        '<h2>Hediye kodları</h2><div class="ayar" style="margin-bottom:12px"><label>Kaç kod<input id="hadet" type="number" min="1" max="50" value="1"></label><label>Kod başına jeton<input id="hjeton" type="number" min="1" max="500" value="20"></label><label>Not<input id="had" maxlength="60" placeholder="ör. çekiliş" style="width:200px"></label><button class="btn" id="hekle">Kod üret</button></div><p class="hata" id="hhata" role="alert"></p>' +
+        tablo(["Kod", "Jeton", "Durum", "Not", ""], H.map(function (h) { return ["<b>" + esc(h.kod) + "</b>", sayi(h.jeton), h.kullanildi ? "Kullanıldı" + (h.kullanim_at ? " · " + kisaGun(h.kullanim_at) : "") : h.kapali ? "Durduruldu" : "Kullanılmadı", esc(h.ad), h.kullanildi ? "" : dug(h)]; }), "Henüz hediye kodu yok.", [2, 3]) +
+        '<p class="not">Her kodu yalnızca bir kişi kullanır; jeton hesabına eklenir ve süresi dolmaz.</p>';
+    },
+    urunler: function () {
+      var M = magazalar(), top = M.reduce(function (a, m) { return a + m.n; }, 0), k = G.kapasite, son = M.length ? Math.min.apply(null, M.map(function (m) { return m.t; })) : 0;
+      var D = { success: '<span class="iyi">Başarılı</span>', suruyor: "Sürüyor", cancelled: "İptal edildi", skipped: "Atlandı" }, acik = function (ad, v) { return "<div><span>" + ad + "</span><span>" + (SG ? (v(SG) ? '<span class="iyi">Çalışıyor</span>' : '<span class="eksi">Kapalı</span>') : "Alınamadı") + "</span></div>"; };
+      return baslik("Ürünler ve sistem") + '<div class="kpi">' + kart("Yayındaki ürün", M.length ? sayi(top) : "–") + kart("Mağaza", M.length ? sayi(M.length) : "–") + kart("En eski yenileme", son ? tarih(son) : "–") + kart("Bugünkü yeni görsel", k ? sayi(k.n) : "–", k ? "günlük sınır " + sayi(k.sinir) : "Alınamadı") + "</div>" +
+        '<div class="iki2"><section><h2>Otomatik işler</h2><div class="liste">' + ISLER.map(function (x) { var r = IS[x[0]]; return r ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener"><span>' + x[1] + "</span><span>" + (D[r.s] || '<span class="eksi">Başarısız</span>') + " · " + tarih(r.t) + "</span></a>" : "<div><span>" + x[1] + "</span><span>" + (r === null ? "Alınamadı" : "Yükleniyor…") + "</span></div>"; }).join("") + "</div></section>" +
+        '<section><h2>Hizmetler</h2><div class="liste">' + acik("Mankende gör", function (s) { return s.manken.acik; }) + acik("Bildirim", function (s) { return s.bildirim.acik; }) + acik("Google ile giriş", function (s) { return s.uye.google; }) + acik("Apple ile giriş", function (s) { return s.uye.apple; }) + "</div></section></div>" +
+        "<h2>Mağazalar</h2>" + tablo(["Mağaza", "Ürün", "Son yenileme"], M.map(function (m) { return [esc(m.ad), sayi(m.n), (Date.now() - m.t > 36 * 36e5 ? '<span class="eksi">' : "<span>") + tarih(m.t) + "</span>"]; }), "Ürün listesi alınamadı.") + '<p class="not">Kırmızı: 36 saatten uzun süredir yenilenmedi.</p>';
+    },
+    ayarlar: function () {
+      var A = G.ayar, uy = {}; G.uyeler.forEach(function (u) { uy[u.no] = u.eposta || u.ad || "e-posta yok"; });
+      var TUR = { odeme: "Ödeme ekranı", kod: "Kod", hediye: "Hediye kodu", hesap: "Kur ve kesintiler", jeton: "Jeton", plus: "Plus" };
+      return baslik("Ayarlar") + '<h2>Ödeme ekranı</h2><div class="anahtar"><p><span class="durum' + (V.odeme ? " acik" : "") + '">' + (V.odeme ? "Açık" : "Kapalı") + '</span><br><span class="alt">Açıkken jetonu biten kişiye Dipbu Plus ve jeton paketleri gösterilir. Kapalıyken yalnızca jetonun ne zaman yenileneceği yazar.</span></p><button class="btn ' + (V.odeme ? "line" : "") + '" id="anahtar">' + (V.odeme ? "Kapat" : "Aç") + "</button></div>" +
+        '<p class="not">Açmadan önce App Store Connect ve Google Play\'de ürünler (plus_aylik, plus_yillik, jeton_20, jeton_40, jeton_60) hazır olmalı.</p>' +
+        '<h2>Kur ve kesintiler</h2><div class="ayar">' + [["kur", "1 USD kaç TL"], ["apple", "Apple payı %"], ["google", "Google payı %"], ["kdv", "Fiyattaki KDV %"]].map(function (x) { return "<label>" + x[1] + '<input id="a_' + x[0] + '" inputmode="decimal" value="' + (x[0] === "kur" && !A.kur ? "" : String(A[x[0]]).replace(".", ",")) + '"></label>'; }).join("") + '<button class="btn" id="kaydet">Kaydet</button></div><p class="hata" id="ahata" role="alert"></p>' +
+        '<p class="not">' + (A.kurAt ? "Kur " + gun(A.kurAt) + " tarihinde girildi. " : "") + "Değerler bütün dönemlere uygulanır. Apple payı Small Business Program onaylanınca 15 olur.</p>" +
+        "<h2>Yapılan değişiklikler</h2>" + tablo(["Zaman", "Ne", "Ayrıntı", "Üye"], (V.islemler || []).map(function (i) { return [tarih(i.t), TUR[i.tur] || esc(i.tur), esc(i.ayrinti), i.no ? esc(uy[i.no] || "silinen hesap") : "–"]; }), "Henüz kayıt yok.", [1, 2, 3]) +
+        '<p style="margin-top:28px"><button class="btn line" id="cik">Çıkış yap</button></p>';
+    }
+  };
+  function cubuk() {
+    var l = V.gunler, m = Math.max.apply(null, l.map(function (r) { return r[GRAF] || 0; }).concat(1));
+    return '<div class="cubuk">' + l.map(function (r, i) { var n = r[GRAF] || 0; return '<button data-gun="' + i + '" aria-label="' + gunAd(r) + ": " + sayi(n) + '"><i style="height:' + (n ? Math.max(2, n / m * 100) : 0).toFixed(1) + '%"></i></button>'; }).join("") + '</div><div class="uclar"><span>' + gunAd(l[0]) + "</span><span>Bugün</span></div>";
+  }
+  function grafYazi(i) { var l = V.gunler, r = l[i]; return r ? gunAd(r) + ": <b>" + sayi(r[GRAF]) + "</b>" : GRAF === "aktif" ? "Günlük gelen kişi. En yüksek: " + sayi(Math.max.apply(null, l.map(function (x) { return x.aktif || 0; }))) : "Toplam " + sayi(l.reduce(function (a, x) { return a + (x[GRAF] || 0); }, 0)); }
+
+  // --- Üyeler ---
+  var secenek = function (l, v) { return l.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? " selected" : "") + ">" + x[1] + "</option>"; }).join(""); };
+  var USUZLER = [["hepsi", "Bütün üyeler"], ["plus", "Plus üyeler"], ["odeyen", "Ödeme yapanlar"], ["yakin", "Son 7 günde gelenler"], ["uzak", "30 gündür gelmeyenler"]];
+  var USIRALAR = [["yeni", "Yeni kayıt önce"], ["son", "Son gelen önce"], ["odenen", "Çok ödeyen önce"], ["usd", "Maliyeti yüksek önce"], ["gorsel", "Çok görsel önce"], ["bakiye", "Çok jetonu olan önce"], ["eposta", "E-posta A-Z"]];
+  var gorsel = function (u) { return u.mankende + u.kendinde + u.avatar; };
   function uyeSuz() {
-    var q = UARA.trim().toLocaleLowerCase("tr");
-    var l = (U || []).filter(function (u) { return !q || (u.eposta + " " + u.ad + " " + u.kupon).toLocaleLowerCase("tr").indexOf(q) >= 0; });
-    var f = {
-      yeni: function (a, b) { return b.olusturma - a.olusturma; }, eski: function (a, b) { return a.olusturma - b.olusturma; },
-      son: function (a, b) { return b.son - a.son; }, eposta: function (a, b) { return (a.eposta || "~").localeCompare(b.eposta || "~", "tr"); },
-      jeton: function (a, b) { return (b.sinirsiz - a.sinirsiz) || (b.jeton - a.jeton); }, plus: function (a, b) { return (b.plus - a.plus) || (b.olusturma - a.olusturma); }
-    }[USIRA];
-    return l.slice().sort(f);
+    var q = UARA.trim().toLocaleLowerCase("tr"), t = Date.now();
+    var yeni = function (a, b) { return b.olusturma - a.olusturma; }, cok = function (f) { return function (a, b) { return f(b) - f(a) || yeni(a, b); }; };
+    var suz = { hepsi: function () { return true; }, plus: function (u) { return u.plus; }, odeyen: function (u) { return u.odenen > 0 || diger(u.diger); }, yakin: function (u) { return t - u.son <= 7 * 864e5; }, uzak: function (u) { return t - u.son > 30 * 864e5; } }[USUZ];
+    return G.uyeler.filter(function (u) { return suz(u) && (!q || (u.eposta + " " + u.ad + " " + u.kupon).toLocaleLowerCase("tr").indexOf(q) >= 0); }).sort({
+      yeni: yeni, son: cok(function (u) { return u.son; }), eposta: function (a, b) { return (a.eposta || "~").localeCompare(b.eposta || "~", "tr"); }, bakiye: cok(function (u) { return u.sinirsiz ? 1e9 : u.bakiye; }),
+      odenen: cok(function (u) { return u.odenen; }), gorsel: cok(gorsel), usd: cok(function (u) { return u.usd; }) }[USIRA]);
   }
+  var rozetler = function (u) { return (u.plus ? '<span class="rozet plus">Plus</span>' + (u.bedelsiz ? ' <span class="rozet">ödemesiz</span>' : "") : '<span class="rozet">Ücretsiz</span>') + (u.inceleme ? ' <span class="rozet">inceleme</span>' : ""); };
   function uyeCiz() {
-    var el = $("uyeTablo"); if (!el || !U) return;
-    var l = uyeSuz();
-    el.innerHTML = '<p class="alt" style="margin-bottom:8px">' + sayi(l.length) + (l.length !== U.length ? " / " + sayi(U.length) : "") + " üye</p>" +
-      '<div class="tablo"><table><thead><tr><th>E-posta</th><th>Ad</th><th>Giriş</th><th>Kayıt</th><th>Son giriş</th><th>Üyelik</th><th>Jeton</th><th>Kupon</th></tr></thead><tbody>' +
-      (l.length ? l.map(function (u) {
-        return "<tr><td>" + (u.eposta ? '<a href="mailto:' + esc(u.eposta) + '" style="color:inherit">' + esc(u.eposta) + "</a>" : '<span class="alt">e-posta yok</span>') + "</td><td>" + esc(u.ad || "–") + "</td><td>" + (u.saglayici === "apple" ? "Apple" : u.saglayici === "google" ? "Google" : esc(u.saglayici)) +
-          "</td><td>" + tarih(u.olusturma) + "</td><td>" + tarih(u.son) + "</td><td>" + (u.plus ? '<span class="rozet plus">Plus</span>' : '<span class="rozet">Ücretsiz</span>') + (u.inceleme ? ' <span class="rozet">inceleme</span>' : "") +
-          "</td><td>" + (u.sinirsiz ? "Sınırsız" : sayi(u.jeton)) + "</td><td>" + esc(u.kupon || "–") + "</td></tr>";
-      }).join("") : '<tr><td colspan="8">Üye bulunamadı.</td></tr>') + "</tbody></table></div>";
+    var l = uyeSuz(), n = G.uyeler.length;
+    $("uyeTablo").innerHTML = '<p class="alt" style="margin-bottom:8px">' + sayi(l.length) + (l.length !== n ? " / " + sayi(n) : "") + " üye</p>" +
+      tablo(["Üye", "Üyelik", "Kayıt", "Son geliş", "Kalan jeton", "Görsel", "Ödediği", "Bize maliyeti"], l.slice(0, UN).map(function (u) {
+        var r = ['<button class="ad">' + (u.eposta ? esc(u.eposta) : "e-posta yok") + "<small>" + esc(u.ad || "–") + "</small></button>", rozetler(u), kisaGun(u.olusturma), tarih(u.son), u.sinirsiz ? "Sınırsız" : sayi(u.bakiye), sayi(gorsel(u)), tl(u.odenen) + (diger(u.diger) ? " + " + diger(u.diger) : ""), G.ayar.kur ? tl(u.usd * G.ayar.kur) : usd(u.usd)];
+        r.ek = ' data-uye="' + esc(u.no) + '"'; return r;
+      }), "Üye bulunamadı.", [1]) + (l.length > UN ? '<p style="margin:10px 0 0"><button class="btn line mini" id="dahaUye">100 üye daha göster</button></p>' : "");
+  }
+  function uyeAc(no) {
+    var u = G.uyeler.filter(function (x) { return x.no === no; })[0], d = $("uye"); if (!u) return;
+    UYE = no; d.innerHTML = '<p class="alt">Yükleniyor…</p>'; if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+    return cagir("/uye", { no: no }).then(function (x) { if (UYE === no) uyeYaz(u, x); }).catch(function (e) { if (UYE === no) d.innerHTML = '<p class="hata">' + esc(e.message) + '</p><p><button class="btn line" id="uyeKapat">Kapat</button></p>'; });
+  }
+  function uyeYaz(u, x) {
+    var ADLAR = { mankende: "Mankende gör", kendinde: "Kendinde gör", avatar: "Avatar", foto: "Fotoğrafla arama", asistan: "Dipbu AI yazı" };
+    $("uye").innerHTML = '<div class="bas" style="align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0;overflow-wrap:anywhere"><b>' + (u.eposta ? '<a href="mailto:' + esc(u.eposta) + '" style="color:inherit">' + esc(u.eposta) + "</a>" : "E-posta yok") + '</b><p class="alt">' + esc(u.ad || "Ad yok") + " · " + (u.saglayici === "apple" ? "Apple" : u.saglayici === "google" ? "Google" : esc(u.saglayici)) + " ile girdi</p></div><button class=\"btn line mini\" id=\"uyeKapat\">Kapat</button></div>" +
+      '<div class="kpi">' + kart("Üyelik", x.plus ? "Plus" : "Ücretsiz", x.plus ? gun(x.plusBitis) + " tarihine kadar" + (x.plusHediye ? " · hediye" : "") : "") + kart("Kullanabileceği jeton", x.kalan === null ? "Sınırsız" : sayi(x.kalan), "eklenen ve satın alınan: " + sayi(x.jeton + x.hediye)) + kart("Son 30 günde geldiği", sayi(x.gun30) + " gün", "son geliş " + tarih(u.son)) + kart("Kayıt", gun(u.olusturma), x.kupon ? "kupon " + esc(x.kupon) : "kuponsuz") + "</div>" +
+      '<h2>Destek</h2><div class="ayar"><label>Jeton<input id="uj" inputmode="numeric" value="10" style="width:80px"></label><label>Neden (isteğe bağlı)<input id="un" maxlength="80" style="width:170px"></label><button class="btn" id="ujver">Jeton ekle</button></div>' +
+      '<p class="not">Eksi sayı yazarsan jeton geri alınır.</p><div class="ayar" style="margin-top:12px">' + (x.plusHediye ? '<button class="btn line" id="upbitir">Hediye Plus\'ı bitir</button>' : x.plus ? '<p class="alt">Plus açık olduğu için hediye Plus verilemez.</p>' : '<label>Kaç gün<input id="up" inputmode="numeric" value="30" style="width:80px"></label><button class="btn line" id="upver">Hediye Plus ver</button>') + '</div><p class="hata" id="uhata" role="alert"></p>' +
+      "<h2>Kullanım</h2>" + (x.tuketim.length ? '<div class="liste">' + x.tuketim.map(function (r) { return "<div><span>" + (ADLAR[r.tur] || esc(r.tur)) + "</span><span>" + sayi(r.gorsel || r.adet) + " kez" + (r.jeton ? " · " + sayi(r.jeton) + " jeton" : "") + " · " + usd(r.usd) + "</span></div>"; }).join("") + "</div>" : '<p class="alt">Kayıt yok.</p>') +
+      "<h2>Satın almalar</h2>" + (x.satin.length ? '<div class="liste">' + x.satin.map(function (s) { return "<div><span>" + esc(s.ad) + '<br><span class="alt">' + gun(s.t) + " · " + (s.ios ? "App Store" : "Google Play") + "</span></span><span>" + (s.para === "TRY" ? tl(s.tutar) : diger((function (o) { o[s.para] = s.tutar; return o; })({}))) + (s.test ? " · test" : s.iade ? " · iade" : !s.gelir ? " · ücretsiz dönem" : "") + "</span></div>"; }).join("") + "</div>" : '<p class="alt">Satın alma yok.</p>') +
+      (x.islemler.length ? "<h2>Destek kaydı</h2><div class=\"liste\">" + x.islemler.map(function (i) { return "<div><span>" + esc(i.ayrinti) + "</span><span>" + tarih(i.t) + "</span></div>"; }).join("") + "</div>" : "");
+  }
+  // CSV: Excel (Türkçe) için ; ayraç ve ondalık virgül; = + - @ ile başlayan ad ya da e-posta formül olarak çalışmasın
+  function csvMetin() {
+    var q = function (v) { v = typeof v === "number" ? String(v).replace(".", ",") : String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var iso = function (t) { return t ? new Date(t).toISOString() : ""; };
+    return [["eposta", "ad", "giris", "kayit", "son_gelis", "kupon", "plus", "plus_bitis", "plus_odemesiz", "kalan_jeton", "odenen_tl", "odenen_diger", "tuketilen_jeton", "mankende_gor", "kendinde_gor", "avatar", "maliyet_usd", "maliyet_tl"]].concat(uyeSuz().map(function (u) {
+      return [u.eposta, u.ad, u.saglayici, iso(u.olusturma), iso(u.son), u.kupon, u.plus ? "evet" : "hayir", u.plus ? iso(u.plusBitis) : "", u.bedelsiz ? "evet" : "", u.sinirsiz ? "sinirsiz" : u.bakiye, u.odenen, diger(u.diger), u.jeton, u.mankende, u.kendinde, u.avatar, u.usd, G.ayar.kur ? Math.round(u.usd * G.ayar.kur * 100) / 100 : ""];
+    })).map(function (r) { return r.map(q).join(";"); }).join("\r\n");
   }
   function uyeCsv() {
-    var l = uyeSuz(), q = function (v) { v = String(v == null ? "" : v); return /[";,\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var iso = function (t) { return t ? new Date(t).toISOString() : ""; };
-    var satir = [["eposta", "ad", "giris", "kayit", "son_giris", "plus", "jeton", "kupon"]].concat(l.map(function (u) { return [u.eposta, u.ad, u.saglayici, iso(u.olusturma), iso(u.son), u.plus ? "evet" : "hayir", u.sinirsiz ? "sinirsiz" : u.jeton, u.kupon]; }));
-    var b = new Blob(["\ufeff" + satir.map(function (r) { return r.map(q).join(";"); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "dipbu-uyeler-" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click();
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csvMetin()], { type: "text/csv;charset=utf-8" })); a.download = "dipbu-uyeler-" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
-  document.addEventListener("input", function (e) { if (e.target.id === "uara") { UARA = e.target.value; uyeCiz(); } });
+
+  // --- Olaylar ---
+  function uyeKapat() { UYE = null; var d = $("uye"); if (d.close) d.close(); else d.removeAttribute("open"); }
+  // Değişiklik: düğme kilitlenir, sonuç gelince sayfa yenilenir; hata kendi satırında yazar
+  function yap(t, yol, g, hataId) {
+    var h = $(hataId), no = UYE; t.disabled = true; if (h) h.textContent = "";
+    return cagir(yol, g).then(yukle).then(function () { if (no && UYE === no) return uyeAc(no); }).catch(function (x) { var e = $(hataId); if (e) e.textContent = x.message; else alert(x.message); t.disabled = false; });
+  }
+  window.addEventListener("hashchange", function () { ciz(); scrollTo(0, 0); });
+  document.addEventListener("input", function (e) { if (e.target.id === "uara") { UARA = e.target.value; UN = 100; uyeCiz(); } });
+  document.addEventListener("change", function (e) { if (e.target.id === "usuz") { USUZ = e.target.value; UN = 100; uyeCiz(); } else if (e.target.id === "usira") { USIRA = e.target.value; uyeCiz(); } });
+  document.addEventListener("mouseover", function (e) { var t = e.target.closest("[data-gun]"); if (t) $("grafYazi").innerHTML = grafYazi(+t.dataset.gun); });
+  document.addEventListener("focusin", function (e) { var t = e.target.closest("[data-gun]"); if (t) $("grafYazi").innerHTML = grafYazi(+t.dataset.gun); });
+  $("uye").addEventListener("close", function () { UYE = null; });
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("button"); if (!t) return;
+    if (e.target === $("uye")) { uyeKapat(); return; }
+    var s = e.target.closest("[data-uye]"); if (s) { uyeAc(s.dataset.uye); return; }
+    var t = e.target.closest("button"), n; if (!t) return;
     if (t.id === "gir") { P = $("parola").value; $("hata").textContent = ""; yukle(); }
-    else if (t.dataset.donem) { DONEM = t.dataset.donem; ciz(); uyeCiz(); }
-    else if (t.dataset.usira) { USIRA = t.dataset.usira; Array.prototype.forEach.call(document.querySelectorAll("[data-usira]"), function (b) { b.classList.toggle("on", b === t); }); uyeCiz(); }
+    else if (t.dataset.donem) { DONEM = t.dataset.donem; ciz(); }
+    else if (t.dataset.graf) { GRAF = t.dataset.graf; ciz(); }
+    else if (t.dataset.gun) { Array.prototype.forEach.call(document.querySelectorAll("[data-gun]"), function (b) { b.classList.toggle("on", b === t); }); $("grafYazi").innerHTML = grafYazi(+t.dataset.gun); }
     else if (t.id === "ucsv") uyeCsv();
+    else if (t.id === "dahaUye") { UN += 100; uyeCiz(); }
+    else if (t.id === "uyeKapat") uyeKapat();
     else if (t.id === "yenile") yukle();
     else if (t.id === "cik") { P = ""; try { sessionStorage.removeItem("dipbu-yonetim"); } catch (x) {} location.reload(); }
-    else if (t.id === "kekle") {
-      t.disabled = true; $("khata").textContent = "";
-      cagir("/kod", { kod: $("kkod").value, ad: $("kad").value }).then(yukle).catch(function (x) { $("khata").textContent = x.message; t.disabled = false; });
-    } else if (t.id === "hekle") {
-      t.disabled = true; $("hhata").textContent = "";
-      cagir("/hediye", { adet: $("hadet").value, jeton: $("hjeton").value, ad: $("had").value }).then(yukle).catch(function (x) { $("hhata").textContent = x.message; t.disabled = false; });
-        } else if (t.id === "anahtar") {
-      var ac = !V.odeme;
-      if (ac && !confirm("Ödeme ekranı açılsın mı? Limit dolunca kullanıcılar Dipbu Plus ve görsel paketi teklifini görecek.")) return;
-      t.disabled = true; cagir("/ayar", { odeme: ac }).then(yukle).catch(function (x) { alert(x.message); t.disabled = false; });
+    else if (t.id === "kekle") yap(t, "/kod", { kod: $("kkod").value, ad: $("kad").value }, "khata");
+    else if (t.id === "hekle") yap(t, "/hediye", { adet: $("hadet").value, jeton: $("hjeton").value, ad: $("had").value }, "hhata");
+    else if (t.dataset.kod) { n = t.dataset.kapali === "1"; if (!n || confirm(t.dataset.kod + " durdurulsun mu? Yeni kimse kullanamaz; daha önce kullananlar etkilenmez.")) yap(t, "/koddurum", { kod: t.dataset.kod, kapali: n }, ""); }
+    else if (t.id === "ujver") { n = +$("uj").value.trim(); if (!Number.isInteger(n) || !n) { $("uhata").textContent = "Jeton için tam sayı yaz."; return; } if (confirm(n > 0 ? "Bu üyeye " + n + " jeton eklensin mi?" : "Bu üyeden " + -n + " jeton geri alınsın mı?")) yap(t, "/uyejeton", { no: UYE, adet: n, neden: $("un").value.trim() }, "uhata"); }
+    else if (t.id === "upver") { n = +$("up").value.trim(); if (!Number.isInteger(n) || n < 1) { $("uhata").textContent = "Gün için tam sayı yaz."; return; } if (confirm("Bu üyeye " + n + " gün ödemesiz Plus verilsin mi? Ayda 100 jeton hakkı açılır.")) yap(t, "/uyeplus", { no: UYE, gun: n }, "uhata"); }
+    else if (t.id === "upbitir") { if (confirm("Hediye Plus şimdi bitsin mi?")) yap(t, "/uyeplus", { no: UYE, gun: 0 }, "uhata"); }
+    else if (t.id === "anahtar") { n = !V.odeme; if (!n || confirm("Ödeme ekranı açılsın mı? Jetonu biten herkes Dipbu Plus ve jeton paketi teklifini görecek.")) yap(t, "/ayar", { odeme: n }, ""); }
+    else if (t.id === "kaydet") {
+      var g = {}; ["kur", "apple", "google", "kdv"].forEach(function (k) { var v = $("a_" + k).value.trim().replace(",", "."); g[k] = v === "" ? (k === "kur" ? 0 : NaN) : +v; });
+      if (Object.keys(g).some(function (k) { return isNaN(g[k]); })) { $("ahata").textContent = "Yalnızca sayı yaz (ör. 42,5)."; return; }
+      yap(t, "/genelayar", g, "ahata");
     }
   });
   $("parola").addEventListener("keydown", function (e) { if (e.key === "Enter") $("gir").click(); });
