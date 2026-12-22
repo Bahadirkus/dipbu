@@ -61,18 +61,18 @@ try {
   // === Yetki: bütün yönetim uçları ===
   const uc = (d, on) => [...new Set([...oku("api", d).matchAll(new RegExp('yol === "(' + on + '[a-z]+)" && req\\.method === "(GET|POST)"', "g"))].map(m => m[2] + " " + m[1]))];
   const uclar = uc("hak.js", "/hak/yonetim/"), sayfa = [...new Set([...oku("yonetim.html").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort();
-  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 11 && sayfa.length === 10 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
+  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 12 && sayfa.length === 11 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
   const A = await uye("ayse", "ayse@ornek.com"), B = await uye("bora", "bora@ornek.com"), T = await uye("inceleme", "test@dipbu.app");
   bak("giriş: üç üye", A.o && B.o && T.o);
-  const once = JSON.stringify([await sql("SELECT * FROM ayar"), await sql("SELECT * FROM kod")]);
+  const once = JSON.stringify([await sql("SELECT * FROM ayar"), await sql("SELECT * FROM kod"), await sql("SELECT * FROM fiyat")]);
   for (const u of uclar) {
-    const [y, yol] = u.split(" "), g = y === "POST" ? { kur: 99, odeme: true, kod: "KOTU", adet: 1, jeton: 5, no: "0".repeat(20), gun: 5, kapali: true } : null;
+    const [y, yol] = u.split(" "), g = y === "POST" ? { kur: 99, odeme: true, kod: "KOTU", adet: 1, jeton: 5, no: "0".repeat(20), gun: 5, kapali: true, urun: "jeton_20", islem: "basla" } : null;
     const st = (await api(y, yol, g)).st; bak("kimliksiz istek 403: " + u, st === 403, st);
     const d = {}; d.yanlis = await api(y, yol, g, null, { "x-dipbu-yonetim": "yanlis" }); d.uye = await api(y, yol, g, A); d.test = await api(y, yol, g, T); d.adres = await api(y, yol + "?x-dipbu-yonetim=" + PAROLA, g);
     d.ozet = await api(y, yol, g, null, { "x-dipbu-yonetim": OZET }); d.site = await api(y, yol, g, null, { "x-dipbu-yonetim": PAROLA, origin: "https://kotu.com" });
     bak("yetkisiz istek 403 ve veri yok (yanlış parola, üye, test hesabı, adreste parola, özet, başka site): " + u, Object.values(d).every(r => r.st === 403 && !/ornek\.com|uyeler|donem/.test(r.ham)), Object.fromEntries(Object.entries(d).map(([k, r]) => [k, r.st])));
   }
-  bak("reddedilen isteklerden sonra ayarlar ve kodlar aynı", JSON.stringify([await sql("SELECT * FROM ayar"), await sql("SELECT * FROM kod")]) === once);
+  bak("reddedilen isteklerden sonra ayarlar ve kodlar aynı", JSON.stringify([await sql("SELECT * FROM ayar"), await sql("SELECT * FROM kod"), await sql("SELECT * FROM fiyat")]) === once);
   { const m2 = new MF.Miniflare(secenek({})), k = String(await m2.ready).replace(/\/$/, ""), l = []; for (const u of uclar) { const [y, yol] = u.split(" "); l.push((await fetch(k + yol, { method: y, headers: { origin: KOKEN, "x-dipbu-yonetim": PAROLA }, body: y === "POST" ? "{}" : undefined })).status); } await m2.dispose(); bak("gizli değişken yoksa doğru parolayla da hepsi 403", l.every(x => x === 403), l); }
 
   // === Boş durum ===
@@ -139,6 +139,29 @@ try {
   bak("kur: geçersiz değer kabul edilmez", (await yon("genelayar", { kur: -1 })).st === 400 && (await yon("genelayar", { kur: "42" })).st === 400 && (await yon("genelayar", { apple: 80 })).st === 400 && (await yon("genelayar", { baska: 1 })).st === 400 && (await genel()).ayar.kur === 40.5);
   bak("eski yönetim uçları aynı çalışır", (await yon("ozet")).st === 200 && (await yon("uyeler")).j.uyeler.length === 3 && Object.keys((await yon("uyeler")).j.uyeler[0]).join() === "eposta,ad,saglayici,olusturma,son,kupon,plus,plusBitis,jeton,sinirsiz,inceleme");
 
+  // === Plus ve jeton fiyatları ===
+  {
+    const f = async (urun, islem, ek) => yon("fiyat", { urun, islem, ...ek }), bul = async u => (await genel()).fiyatlar.find(x => x.urun === u), gunS = n => new Date(Date.now() + n * GUN + 108e5).toISOString().slice(0, 10), durum = async () => (await api("GET", "/hak/durum", null, B)).j.fiyat;
+    const j0 = await bul("jeton_20"); bak("fiyat: başta eski fiyatlar; ödeme ekranı kapalıyken uygulamaya gitmez", j0.fiyat === 49 && !j0.bas && j0.esas.hazir === 0 && (await durum()) === undefined, j0);
+    await yon("ayar", { odeme: true }); const i0 = await f("jeton_20", "kaydet", { normal: 100, fiyat: 50, bitis: gunS(5) });
+    bak("fiyat: hiç uygulanmamış fiyattan indirim yapılamaz", i0.st === 400 && (await durum()).jeton_20.fiyat === 49, i0.j);
+    const kotu = []; for (const [u, i, e] of [["yok", "kaydet", { normal: 5, fiyat: 5 }], ["constructor", "basla"], ["jeton_20", "kaydet", { normal: "60", fiyat: 60 }], ["jeton_20", "kaydet", { normal: 60, fiyat: 70 }], ["jeton_20", "kaydet", { normal: 60.123, fiyat: 60.123 }], ["jeton_20", "kaydet", { normal: 0, fiyat: 0 }], ["jeton_20", "kaydet", { normal: 49, fiyat: 49 }], ["jeton_20", "uygula"], ["jeton_20", "sil"]]) kotu.push((await f(u, i, e)).st);
+    bak("fiyat: geçersiz değer, ürün ve işlem kabul edilmez", kotu.every(x => x === 400), kotu);
+    const k1 = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 59.99 }), d1 = (await durum()).jeton_20, b1 = (await bul("jeton_20")).bekleyen, u1 = await f("jeton_20", "uygula"), d2 = (await durum()).jeton_20;
+    bak("fiyat: kaydedilen bekler, mağaza onaylanınca yürürlüğe girer", k1.st === 200 && d1.fiyat === 49 && b1.fiyat === 59.99 && u1.st === 200 && d2.fiyat === 59.99 && !d2.eski && !(await bul("jeton_20")).bekleyen, [k1.j, d1, b1, d2]);
+    const erken = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(5) }); await sql("UPDATE fiyat SET bas = bas - ?", 12 * GUN);
+    const yalan = await f("jeton_20", "kaydet", { normal: 100, fiyat: 29.99, bitis: gunS(5) }), tarihsiz = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99 }), uzun = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(40) }), gecmis = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(-1) }), iyi = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(5) });
+    await f("jeton_20", "uygula"); const d3 = (await durum()).jeton_20;
+    bak("indirim: 10 gün uygulanmadan, uygulanmamış fiyattan, tarihsiz, geçmiş ya da 30 günden uzun olmaz; doğrusu eski fiyat ve tarihle gider", [erken, yalan, tarihsiz, uzun, gecmis].every(x => x.st === 400) && iyi.st === 200 && d3.fiyat === 29.99 && d3.eski === 59.99 && d3.bitis > Date.now(), [erken.j, yalan.j, tarihsiz.j, uzun.j, gecmis.j, iyi.j, d3]);
+    await sql("UPDATE fiyat SET bitis = ? WHERE bitis > 0", Date.now() - 1000); const d4 = (await durum()).jeton_20; await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 59.99 }); await f("jeton_20", "uygula"); const yine = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(5) });
+    bak("indirim: süresi dolunca eski fiyat gitmez; hemen ardından yeniden indirim yapılamaz (sürekli indirim olmaz)", d4.fiyat === 29.99 && !d4.eski && yine.st === 400 && /29,99/.test(yine.j.hata), [d4, yine.j]);
+    // Google tek seferlik üründe tutar bildirmez: yürürlükteki fiyat yazılır; abonelikte Google'ın bildirdiği
+    GOOGLE.f1 = { purchaseState: 0, orderId: "GPA.f1" }; GOOGLE.f2 = { subscriptionState: "SUBSCRIPTION_STATE_ACTIVE", latestOrderId: "GPA.f2", lineItems: [{ productId: "plus_aylik", expiryTime: new Date(son).toISOString(), autoRenewingPlan: { recurringPrice: { currencyCode: "TRY", units: "129", nanos: 990000000 } } }] };
+    await satis(B, "android", "jeton_20", "f1"); await satis(B, "android", "plus_aylik", "f2"); const sf = await sql("SELECT id, tutar FROM satin WHERE id LIKE 'GPA.f%' ORDER BY id"); bak("satış tutarı yürürlükteki fiyattan", sf[0].tutar === 59.99 && sf[1].tutar === 129.99, sf);
+    await f("jeton_40", "basla"); bak("fiyat: satış başlangıcı bir kez kaydedilir; değişiklikler işlem kaydında", (await bul("jeton_40")).bas > 0 && (await f("jeton_40", "basla")).st === 400 && (await yon("ozet")).j.islemler.some(i => i.tur === "fiyat" && /59,99 → 29,99|59,99 TL → 29,99 TL/.test(i.ayrinti)));
+    await sql("DELETE FROM satin WHERE id LIKE 'GPA.f%'"); await sql("DELETE FROM satin_ek WHERE id LIKE 'GPA.f%'"); await sql("UPDATE hesap SET jeton = jeton - 20 WHERE kim = ?", B.kim); await yon("ayar", { odeme: false }); V = await genel();
+  }
+
   // === Üye ayrıntısı, destek jetonu, hediye Plus, kod durdurma, mağaza sayacı, işlem kaydı ===
   {
     const no = e => uyeBul(V, e).no, C = await uye("cem", "cem@ornek.com"), durum = async k => (await api("GET", "/hak/durum", null, k)).j; V = await genel();
@@ -193,12 +216,14 @@ try {
     $("parola").value = "yanlis"; $("gir").click(); await bekle(); bak("sayfa: yanlış parolada veri yok, hata görünür, tek deneme harcanır", $("ozet").hidden && /yanlış/.test($("hata").textContent) && istek.length === 1);
     $("parola").value = PAROLA; $("gir").click(); await bekle(); bak("sayfa: doğru parolada özet; dış bilgi gelmese de açılır", !$("ozet").hidden && /Net fark/.test(yaz($)) && /koton/i.test(yaz($)) && d.document.querySelectorAll("[data-gun]").length === 30);
     d.document.querySelector('[data-donem="bugun"]').click(); bak("sayfa: dönem seçimi", d.document.querySelector('[data-donem="bugun"]').classList.contains("on") && /dün /.test(yaz($)));
-    const bos = []; for (const s of ["uyeler", "gelir", "kodlar", "urunler", "ayarlar", "ozet"]) { await git(s); if (!d.document.querySelector("h1") || /undefined|NaN|null|\[object/.test(yaz($)) || $("kotu")) bos.push(s); } bak("sayfa: bütün sekmeler açılır; boş ya da bozuk değer yok; ad, e-posta ve kod notu HTML olarak çalışmaz", !bos.length, bos);
+    const bos = []; for (const s of ["uyeler", "gelir", "fiyatlar", "kodlar", "urunler", "test", "ayarlar", "ozet"]) { await git(s); if (!d.document.querySelector("h1") || /undefined|NaN|null|\[object/.test(yaz($)) || $("kotu")) bos.push(s); } bak("sayfa: bütün sekmeler açılır; boş ya da bozuk değer yok; ad, e-posta ve kod notu HTML olarak çalışmaz", !bos.length, bos);
     await git("uyeler"); const hepsi = satir().length; sec("usira", "usd"); bak("üyeler: maliyete göre sıralama", hepsi === V.uyeler.length && satir()[0].dataset.uye === [...V.uyeler].sort((a, b) => b.usd - a.usd)[0].no);
     $("uara").value = "TEST@"; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); const ns = satir().length; $("uara").value = ""; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); sec("usuz", "plus"); const np = satir().length; sec("usuz", "hepsi"); bak("üyeler: arama ve süzme", ns === 1 && np === V.plus && satir().length === hepsi, [ns, np]);
     $("ucsv").click(); const csv = await new Promise(x => { const f = new d.FileReader(); f.onload = () => x(f.result); f.readAsText(d.__csv); }); bak("CSV: başlık ve bütün satırlar; formülle başlayan ad etkisiz", csv.replace(/^\ufeff/, "").startsWith("eposta;ad;giris") && csv.split("\r\n").length === hepsi + 1 && csv.includes("'=HYPERLINK"), csv);
     satir()[0].click(); await bekle(); $("uj").value = "7"; $("ujver").click(); await bekle(); const g7 = son(/uyejeton$/); bak("üye penceresi: jeton doğru üyeye, sayı olarak gider; pencere açık kalır", g7 && g7.adet === 7 && g7.no === son(/\/uye$/).no && $("uye").hasAttribute("open"), g7); $("uyeKapat").click();
     await git("kodlar"); d.document.querySelector("[data-kod]").click(); await bekle(); bak("kodlar: durdur düğmesi", son(/koddurum$/).kod === "AYSE" && son(/koddurum$/).kapali === true, son(/koddurum$/));
+    await git("fiyatlar"); d.document.querySelector('[data-fac="jeton_60"]').click(); $("fn").value = "150"; $("fn").dispatchEvent(new d.Event("input", { bubbles: true })); const o1 = $("fs").value; $("fs").value = "129,99"; $("fs").dispatchEvent(new d.Event("input", { bubbles: true })); const o2 = $("fy").value; d.document.querySelector('[data-fis="kaydet"]').click(); await bekle();
+    bak("fiyatlar: alanlar birbirini hesaplar, virgüllü sayı doğru gider", o1 === "150" && o2 === "13,34" && son(/fiyat$/).fiyat === 129.99 && son(/fiyat$/).normal === 150 && son(/fiyat$/).urun === "jeton_60", [o1, o2, son(/fiyat$/)]);
     await git("ayarlar"); $("a_kur").value = "41,25"; $("kaydet").click(); await bekle(); bak("ayarlar: kur virgülle yazılınca sayı olarak gider", son(/genelayar$/).kur === 41.25); d.close();
   }
 } catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }

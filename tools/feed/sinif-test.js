@@ -49,6 +49,11 @@ K("Desenli Su Geçirmez Bebek Yağmurluk Tulum", "", "mont");
 K("Kadın Keten Karışımlı Kruvaze Kimono", "KADIN > Giyim > Kimono", "ceket");
 K("Siyah Kimono", "Kadın > Plaj giyim > Kimono", "icgiyim");
 K("Lacivert Relaxed Fit M SERENO PT", "Giyim > Eşofman Altı", "spor", { tipOnce: true });   // FLO
+K("RAID Kadın Kapüşonlu Fermuarlı Kırmızı Rüzgarlık", "KADIN > SPOR GİYİM > RÜZGARLIK", "mont");   // Slazenger: 17 rüzgarlık hiç alınmıyordu
+K("Erkek Siyah Rüzgarlık Ceket", "", "ceket");
+K("Dalga Unisex Mavi Silikon", "SPOR EKİPMANLARI > YÜZME > BONE", "malzeme");
+K("Unisex Siyah Yüzücü Gözlüğü", "SPOR EKİPMANLARI > YÜZME > YÜZÜCÜ GÖZLÜĞÜ", "malzeme");
+K("Kadın Siyah Sport Bra", "Giyim > Sport Bra", "icgiyim");
 // Kimin için
 C("Suede Charles UNISEX Ayakkabı", { yol: "Erkek > Ayakkabı" }, "kadin+erkek");
 C("X Selected by Şahika Ercümen - Riviera Gömlek", { yol: "KADIN > Giyim > Gömlek", gen: "female" }, "kadin");
@@ -67,5 +72,20 @@ C("SR8101 Kol Saati", { yol: "Erkek Saat > Erkek Spor Saat", gen: "male", u: "ht
 C("Blaze 26 Training Futbol Topu", { yol: "Erkek > Spor Malzemeleri > Futbol Topu", sz: ["5 YAŞ"] }, "erkek");
 C("Kadın Deri Kemer", { yol: "Erkek > Aksesuar" }, "kadin");
 C("Skyrocket LITE Koşu Ayakkabısı", { yol: "Spor > Koşu" }, "");   // bilinmiyorsa uydurulmaz
+
+// Beden: aynı beden süzgeçte tek yazım; ayrı bedenler birleşmez
+const B = (gr, l, bekle) => l.forEach(v => es("beden " + gr + ":" + v, S.bedenYaz(v, gr), bekle));
+B("g", ["2XL", "XXL", "xxl", "XXLREG", "2XL BEDEN"], "XXL"); B("g", ["3XL", "XXXL"], "3XL"); B("g", ["M", "MREG", "M REG"], "M"); B("g", ["S-M", "S/M"], "S/M");
+B("g", ["31/32", "31-32", "31X32", "3132"], "31-32"); B("g", ["8REG", "8"], "8"); B("g", ["MSHT"], "MSHT"); B("g", ["34B"], "34B"); B("g", ["44 BEDEN"], "44"); B("g", ["36-38"], "36-38");
+B("a", ["40.5", "40,5"], "40,5"); B("a", ["6.0"], "6"); B("a", ["41 ⅓"], "41 ⅓"); B("a", ["8 SSTD"], "8 SSTD");
+B("c", ["7/8 Yaş", "7-8 YAŞ", "7-8Y", "7-8 Y", "7/8", "07-08 Yaş"], "7-8 Yaş"); B("c", ["2YRS", "2 Yaş", "2Yaş"], "2 Yaş"); B("c", ["6-12M", "6/12 Ay", "6-12 AY"], "6-12 Ay"); B("c", ["12-18", "12/18 Ay"], "12-18 Ay");
+B("c", ["6"], "6"); B("c", ["3-6"], "3-6"); B("e", ["160x220 cm"], "160x220 cm");
+{ // Uygulamadaki kural ile özel alarmın kuralı aynı kalmalı
+  const al = (dosya, ad) => { const t = require("fs").readFileSync(require("path").join(__dirname, dosya), "utf8"), i = t.indexOf("const " + ad + " = (v, gr) => {"); return t.slice(i + 6 + ad.length, t.indexOf("\n" + (ad === "szYaz" ? "  " : "") + "};", i)).replace(/\s+/g, ""); };
+  es("szYaz (app.js) ile bedenYaz (sinif.js) aynı", al("../../assets/app.js", "szYaz") === al("sinif.js", "bedenYaz"), true); }
+
+// Renk: mağazanın yazdığı ek almış ya da az görülen renkler; renk söylemeyen değer uydurulmaz
+{ const R = require("../renk.js"), ad = h => { const m = R.renkMaske(h); return R.RENKLER.filter((r, i) => m >> i & 1).map(r => r[0]).join("+"); };
+  for (const [h, b] of [["Süt Beyazı", "beyaz"], ["Grimelanj", "gri"], ["Bahar Sarısı", "sari"], ["Nane", "yesil"], ["Çoklu Renk", "cok"], ["Terracotta", "kirmizi"], ["Metalik", ""], ["Renksiz", ""], ["Safari", ""]]) es("renk: " + h, ad(h), b); }
 
 console.log(bad ? bad + " hata" : "hepsi geçti (" + say + ")"); process.exit(bad ? 1 : 0);

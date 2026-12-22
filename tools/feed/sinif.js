@@ -75,4 +75,21 @@ function kategori(catOf, cfg, n, pt) {
   if (p === "ayakkabi" && catOf(son) === "corap") return "corap";
   return p;
 }
-module.exports = { kategori, cinsiyetYaz, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };
+/* Süzgeç belirtecinin bedeni: assets/app.js szYaz ile birebir aynı kural (özel alarm konuları iki tarafta aynı yazılmalı). */
+const bedenYaz = (v, gr) => {
+  const s = String(v == null ? "" : v).trim().replace(/\s+/g, " "); if (gr === "e") return s;
+  const u = s.toUpperCase().replace(/ BEDEN$/, "").replace(/^(X{0,4}[SL]|M|\d{1,2}) ?REG$/, "$1"); let m;
+  const harf = t => ({ "2XS": "XXS", "2XL": "XXL", XXXL: "3XL", XXXXL: "4XL" })[t] || (/^(XXS|XS|S|M|L|XL|XXL|[3-6]XL)$/.test(t) ? t : "");
+  if (harf(u)) return harf(u);
+  if ((m = u.match(/^([A-Z0-9]+) ?[-/] ?([A-Z0-9]+)$/)) && harf(m[1]) && harf(m[2])) return harf(m[1]) + "/" + harf(m[2]);
+  if ((m = u.match(/^(\d{1,2})[.,]([05])0?$/))) return m[1] + (m[2] === "5" ? ",5" : "");
+  if ((m = u.match(/^(\d{1,2})(?: ?[-/] ?(\d{1,2}))? ?(YAŞ|YAS|YRS?|Y|AYLIK|AY|M)$/))) return +m[1] + (m[2] ? "-" + +m[2] : "") + (/^[YA]Y|^M/.test(m[3]) ? " Ay" : " Yaş");
+  if (gr === "c" && (m = u.match(/^(\d{1,2}) ?[-/] ?(\d{1,2})$/))) {
+    const a = +m[1], b = +m[2];
+    if (b <= 16 && b - a >= 1 && b - a <= 2) return a + "-" + b + " Yaş";
+    if ((a === 12 && b === 18) || (a === 18 && b === 24) || (a === 24 && b === 36)) return a + "-" + b + " Ay";
+  }
+  if ((m = u.match(/^(\d{2}) ?[-/X] ?(\d{2})$/)) || (gr === "g" && (m = u.match(/^(2[3-9]|3\d|4[0-4])(2[6-9]|3[0-8])$/)))) return m[1] + "-" + m[2];
+  return s === s.toUpperCase() || harf(u) ? u : s.replace(/ beden$/i, "");
+};
+module.exports = { bedenYaz, kategori, cinsiyetYaz, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };

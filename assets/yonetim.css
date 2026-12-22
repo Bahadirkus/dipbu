@@ -92,3 +92,23 @@ dialog h2{margin:22px 0 8px;font-size:16px}
 dialog .kpi{grid-template-columns:repeat(2,1fr)}
 @media (max-width:760px){.kpi{grid-template-columns:1fr 1fr}.iki2{grid-template-columns:1fr}.anahtar{align-items:flex-start;flex-direction:column}
   dialog{margin:auto 0 0;max-width:none;width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+/* Test sonucu: açılır satır */
+.liste .bulgu{display:block;margin:0}
+.bulgu summary{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:400;font-size:inherit;list-style:none}
+.bulgu summary::-webkit-details-marker{display:none}
+.liste .bulgu li,.liste .bulgu p{font-size:13.5px}
+.bulgu p{margin:10px 0 0}
+.bulgu ul{margin:4px 0 0;padding-left:18px;color:var(--ink-2)}
+.bulgu li{overflow-wrap:anywhere;margin:4px 0}
+.sonuc>div>span:last-child,.bulgu summary>span:last-child{flex:none}
+.sonuc .alt:last-child{text-align:left}
+/* Fiyatlar */
+.liste>.fiyat{display:block}
+.fust{display:flex;align-items:center;gap:12px}
+.fust>span{flex:1;min-width:0}
+.liste .fust span:last-child{text-align:left}
+.fust s{font-weight:400;color:var(--muted)}
+.fust>b{white-space:nowrap}
+.fbek{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--fog)}
+.fbek p{margin:0 0 8px}
+.fbek .btn.line{background:#fff}

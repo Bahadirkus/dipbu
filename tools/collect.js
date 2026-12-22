@@ -19,7 +19,7 @@
     ["taki", /\b(yüzü[kğ]|kolye|küpe|bilekli[kğ]|bilezik|pırlanta|charm(s|lar|ları)?(?![a-zçğıöşü])|kol saati|(?<!\d\s?)saat(?:i|ler|leri)?(?![a-zçğıöşü])|necklace|pendant|earring|bracelet|bangle|brooch|ring\b|cufflink|watch\b)/],
     ["corap", /(çora[pb]|\bsocks?\b)/],
     ["pijama", /(pijama|gecelik|sabahlık|sabahlik|robdöşambr|ev terliği|panduf|bornoz)/],
-    ["icgiyim", /(sütyen|sutyen|külot|mayo ?şort(u|ları)?|boxer( brief)? ?şort|boxer|bralet|slip\b(?![- ]?on)|bikini|tankini|yüzme takımı|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içli[kğ]|iç çamaşır|bustiyer|büstiyer|deniz şortu|deniz şort|yüzme şortu|(?<!(kayak|kar|yağmur|bebek) )kombinezon(?![a-zçğıöşü])|pareo)/],
+    ["icgiyim", /(sütyen|sutyen|\bsports? bra\b|külot|mayo ?şort(u|ları)?|boxer( brief)? ?şort|boxer|bralet|slip\b(?![- ]?on)|bikini|tankini|yüzme takımı|mayo\b|mayokini|atlet|fanila|korse|jartiyer|içli[kğ]|iç çamaşır|bustiyer|büstiyer|deniz şortu|deniz şort|yüzme şortu|(?<!(kayak|kar|yağmur|bebek) )kombinezon(?![a-zçğıöşü])|pareo)/],
     ["canta", /(çanta|valiz|portföy|clutch|\bbags?\b|backpack|tote\b|crossbody|cross ?body|xbody)/],
     ["aksesuar", /(kemer|şapka|bere\b|atkı|eldiven|kravat|papyon|fular|şal\b|eşar[pb]|cüzdan|\bwallet\b|kartlı[kğ]|gözlü[kğ]|şemsiye|kol düğmesi|anahtarlı[kğ]|bandana|boyunlu[kğ]|mendil|kasket|ushanka|balaklava|kulaklık|uyku maskesi|pantolon askı)/],
     /* Ayakkabı bakım ürünleri (boya, sprey, tabanlık, bağcık, kaşık, süs) giyim değildir: "bakim" diye tanınır ve
@@ -28,12 +28,12 @@
     ["bakim", /(ayakkabı deodorant|ayakkabı spreyi|deri boyası|ayakkabı boyası|süet boyası|boyası$|(?<![a-zçğıöşü])sprey(i)?(?![a-zçğıöşü])|ayakkabı bakım|bakım seti|temizleme köpüğü|(?<![a-zçğıöşü])tabanlı[kğ](ı)?(?![a-zçğıöşü])|(?<![a-zçğıöşü])bağcı(k|ğı)(?![a-zçğıöşü])|ayakkabı kaşığı|ayakkabı süsü|jibbitz|tabanex|süngeri|fırçası$|(?<![a-zçğıöşü])taban(?![a-zçğıöşü])|re-?fresh ball|(?<![a-zçğıöşü])odor(?![a-zçğıöşü])|^renksiz\s*\.?$)/],
     // \b Türkçe harflerde (ç, ş) çalışmaz: sözcük sınırı harf sınıfıyla aranır
     // Spor malzemesi giyim değildir: "Futbol Topu" bluz, "Masa Tenisi Raket Seti" bluz kovasına düşüyordu
-    ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|deniz gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|şnorkel seti|matara|dizlik|spor havlu)/],
+    ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|(deniz|yüzücü|yüzme) gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|(?<![a-zçğıöşü])bone(si)?(?![a-zçğıöşü])|şnorkel seti|matara|dizlik|spor havlu)/],
     ["bot", /(?<![a-zçğıöşü])(bot|botu|çizme|çizmesi|postal|boots?)(?![a-zçğıöşü])/],
     ["ayakkabi", /(ayakkabı|ayakkbı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen|oxford|kalın topuk|\btopuk$|slip[- ]on)/],
     ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
     ["takim", /(takım elbise|smokin|damatlık)/],
-    ["mont", /((?<![a-zçğıöşü])mont(u|lar|ları)?(?![a-zçğıöşü])|kaban|parka|trençkot|trenckot|yağmurluk( tulum)?|palto|manto|pardösü|pardesü|puffer|anorak|şişme yelek|kürk(?!l[üu])|\bcoat\b|peacoat|\bpuffa\b)/],
+    ["mont", /((?<![a-zçğıöşü])mont(u|lar|ları)?(?![a-zçğıöşü])|kaban|parka|trençkot|trenckot|yağmurluk( tulum)?|palto|manto|pardösü|pardesü|puffer|anorak|rüzgarlı[kğ]|softshell|şişme yelek|kürk(?!l[üu])|\bcoat\b|peacoat|\bpuffa\b)/],
     ["ceket", /(ceket|blazer|yele[kğ](?!en)|overshirt|panço|pelerin|kimono|shacket|\bjacket\b|\bvest\b)/],
     ["elbise", /(elbise|(?<![a-zçğıöşü])ete[kğ]|tulum|jile|\bdress\b|\bskirt\b|jumpsuit)/],
     ["triko", /(kaza[kğ]|hırka|triko|süveter|\bsweater\b|\bcardigan\b|\bknit\b|\bjumper\b)/],

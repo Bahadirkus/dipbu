@@ -9,19 +9,19 @@ const duz = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").
 // [anahtar, görünen ad, renk kodu, feed değerinde aranan, üründe ADINDA aranan (daha dar)]
 const RENKLER = [
   ["siyah", "Siyah", "#111111", /\b(siyah|black)\b/, /\bsiyah\b/],
-  ["beyaz", "Beyaz & ekru", "#ffffff", /\b(beyaz|white|ekru|krem|kirik|optik|fildisi|off white|ecru|ivory)\b/, /\b(beyaz|ekru)\b/],
-  ["gri", "Gri", "#9a9a9a", /\b(gri|antrasit|antra|fume|grey|gray|gumus|silver|celik|platin)\b/, /\b(gri|antrasit|fume)\b/],
+  ["beyaz", "Beyaz & ekru", "#ffffff", /\b(beyaz|beyazi|white|ekru|krem|kirik|optik|fildisi|off white|ecru|ivory|inci)\b/, /\b(beyaz|ekru)\b/],
+  ["gri", "Gri", "#9a9a9a", /\b(gri|grimelanj|antrasit|antra|fume|grey|gray|gumus|silver|celik|platin|kursun)\b/, /\b(gri|antrasit|fume)\b/],
   ["lacivert", "Lacivert", "#1d2a57", /\b(lacivert|navy)\b/, /\blacivert\b/],
   ["mavi", "Mavi", "#3b82f6", /\b((acik|koyu)?mavi|mavisi|indigo|blue|turkuaz|petrol|saks|sax|aqua|denim)\b/, /\b(mavi|indigo|turkuaz)\b/],
-  ["yesil", "Yeşil & haki", "#3f7d4f", /\b(yesil|yesili|haki|green|duckgreen|mint|zumrut|nefti|fistik|zeytin|olive|cagla|sage|ada cayi)\b/, /\b(yesil|haki)\b/],
-  ["kahve", "Kahverengi", "#7b4b2a", /\b(kahve|kahverengi|taba|camel|brown|vizon|mink|bakir|tarcin|cinnamon|caramel|karamel|bronz|cikolata)\b/, /\b(kahve|kahverengi|taba|vizon)\b/],
+  ["yesil", "Yeşil & haki", "#3f7d4f", /\b(yesil|yesili|haki|green|duckgreen|mint|zumrut|nefti|fistik|zeytin|olive|cagla|sage|ada cayi|nane)\b/, /\b(yesil|haki)\b/],
+  ["kahve", "Kahverengi", "#7b4b2a", /\b(kahve|kahverengi|taba|camel|brown|vizon|mink|bakir|tarcin|cinnamon|caramel|karamel|bronz|cikolata|toprak|findik|mocha)\b/, /\b(kahve|kahverengi|taba|vizon)\b/],
   ["bej", "Bej & ten", "#d9c3a3", /\b(bej|kum|tas|ten|nude|deve tuyu|beige|sampanya|latte)\b/, /\bbej\b/],
-  ["kirmizi", "Kırmızı & bordo", "#c81e2b", /\b(kirmizi|red|bordo|nar|sarap|visne|burgundy|kiremit)\b/, /\b(kirmizi|bordo)\b/],
+  ["kirmizi", "Kırmızı & bordo", "#c81e2b", /\b(kirmizi|red|bordo|nar|sarap|visne|burgundy|kiremit|terracotta)\b/, /\b(kirmizi|bordo)\b/],
   ["pembe", "Pembe", "#f29bb8", /\b(pembe|pudra|pink|fusya|fuchsia|gul kurusu|rose|somon)\b/, /\b(pembe|pudra|fusya)\b/],
   ["mor", "Mor & lila", "#7c4dbe", /\b(mor|lila|murdum|purple|plum|eflatun|lavanta|leylak)\b/, /\b(mor|lila)\b/],
-  ["sari", "Sarı & altın", "#e2b93b", /\b(sari|yellow|hardal|mustard|safran|altin|gold|limon)\b/, /\b(sari|hardal)\b/],
+  ["sari", "Sarı & altın", "#e2b93b", /\b(sari|sarisi|yellow|hardal|mustard|safran|altin|gold|limon)\b/, /\b(sari|hardal)\b/],
   ["turuncu", "Turuncu", "#f08a24", /\b(turuncu|orange|oranj|mercan)\b/, /\bturuncu\b/],
-  ["cok", "Çok renkli", "", /\b(multicolor|cok renkli|multi|karisik|desenli|renkli)\b/, null]
+  ["cok", "Çok renkli", "", /\b(multicolor|cok renkli|coklu renk|multi|karisik|desenli|renkli)\b/, null]
 ];
 // Feed değeri → maske. Değer "|" ile ayrılmış birden çok renk olabilir.
 function renkMaske(ham) {
