@@ -2,7 +2,7 @@
    Biri bile geçmezse çıkış kodu 1 olur ve yayın durur; böylece bozuk sürüm kullanıcıya ulaşmaz.
    Gerekli: npm i --no-save jsdom  ·  KAT=<katalog klasörü> (varsayılan data/katalog; yoksa katalog testleri atlanır) */
 const fs = require("fs"), path = require("path");
-let J; try { J = require("jsdom"); } catch (e) { console.log("ATLANDI: jsdom kurulu değil (" + e.code + ")"); process.exit(0); }
+let J; try { J = require("jsdom"); } catch (e) { console.log("ATLANDI: jsdom kurulu değil (" + e.code + ")"); process.exit(process.env.CI ? 1 : 0); }   // GitHub'da testsiz yayın olmaz
 const { JSDOM, requestInterceptor, VirtualConsole } = J;
 const ROOT = path.join(__dirname, ".."), KAT = process.env.KAT || path.join(ROOT, "data/katalog");
 const katVar = fs.existsSync(path.join(KAT, "index.js"));
@@ -18,6 +18,7 @@ async function ac(yol, once) {   // once(window): betikler çalışmadan önce p
     if (u.startsWith("/data/katalog/") && GECIK.has(u.slice(14))) await bekle(GECIK.get(u.slice(14)));
     if (GECIK.has(u)) await bekle(GECIK.get(u));      // tam yol: katalog dışı dosya (ör. /data/products.js)
     if (ENGEL.has(u)) return new Response("", { status: 404 });
+    if (SAHTE.has(u)) return new Response(SAHTE.get(u), { headers: { "Content-Type": "application/javascript" } });
     let p;
     if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); if (ENGEL.has(u.slice(14))) return new Response("", { status: 404 }); if (SAHTE.has(u.slice(14))) return new Response(SAHTE.get(u.slice(14)), { headers: { "Content-Type": "application/javascript" } }); p = path.join(KAT, u.slice(14)); }
     else p = path.join(ROOT, u.replace(/^\//, ""));
@@ -781,6 +782,25 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("kategori sayıları: seçenek = ana liste = kategori sayfası", !tutmayan.length, tutmayan.join(" · "));
       } })();
       });
+      // Beden, çocuk yaşı ve çocuk araması (22 Aralık 2026 denetimi)
+      bolum(30, async () => { {
+        const Z = {}; new Function("window", fs.readFileSync(path.join(KAT, "suzgec.js"), "utf8"))(Z);
+        const ham = new Set(); Object.values(Z.KATSUZ.m).forEach(o => o.r.forEach(r => String(r[3] || "").split("|").forEach(v => ham.add(v))));
+        const iki = [["g:XXL", "g:2XL"], ["c:7-8 Yaş", "c:7/8 Yaş"]].filter(x => ham.has(x[1].slice(2)));
+        for (const [bir, obur] of iki) { const a = await ac("/?b=" + encodeURIComponent(bir)), b = await ac("/?b=" + encodeURIComponent(obur));
+          bak("beden süzgeci: " + bir.slice(2) + " ile " + obur.slice(2) + " aynı liste", a.adet() > 0 && a.adet() === b.adet(), a.adet() + " / " + b.adet()); a.w.close(); b.w.close(); }
+        const f = await ac("/?k=kadin"); tik(f, f.d.querySelector('.lbar [data-fopen="b"]')); await sheetBekle(f, '#fs-body [data-f="b"]');
+        const bd = [...f.d.querySelectorAll('#fs-body [data-f="b"]')].map(x => x.getAttribute("data-v"));
+        bak("beden sayfası: aynı bedenin ikinci yazımı düğme olmaz", bd.length > 5 && !bd.some(v => /:(2XL|2XS|XXXL)$|REG$|\dX\d/.test(v)), bd.length + " düğme"); f.w.close();
+        const y = await ac("/?k=cocuk&y=3-6");
+        bak("çocuk yaşı: 3-6 yaş bütün katalogda aranır", y.adet() > 500 && y.kart() === 60, y.adet() + " ürün"); y.w.close();
+        const kiz = await ac("/ara?q=" + encodeURIComponent("kız çocuk mont")), erk = await ac("/ara?q=" + encodeURIComponent("erkek çocuk mont"));
+        const adlar = t => [...t.d.querySelectorAll(".pcard")].map(x => x.textContent.toLocaleLowerCase("tr-TR"));
+        bak("arama: kız çocuk montunda erkek çocuk ürünü yok", adlar(kiz).length > 0 && !adlar(kiz).some(x => /erkek (çocuk|bebek)/.test(x)), kiz.adet() + " ürün");
+        bak("arama: erkek çocuk montunda kız çocuk ürünü yok", adlar(erk).length > 0 && !adlar(erk).some(x => /kız (çocuk|bebek)/.test(x)), erk.adet() + " ürün");
+        bak("beden, yaş, çocuk araması: JS hatası yok", !kiz.hatalar.concat(erk.hatalar).length, kiz.hatalar.concat(erk.hatalar).join(" · "));
+        kiz.w.close(); erk.w.close();
+      } });
       // Alt türler (Saat, Kolye, Küpe…): sayılar tutarlı, dokununca çıkan liste yalnızca o türden
       bolum(6, async () => { {
         const t = await ac("/urun/taki");
@@ -1143,6 +1163,71 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       } })();
     } else bak("Dipbu Home: katalogda ev ürünü yok, Home testleri atlandı", true); })();
   } });
+  /* Ekran incelemesi (22 Aralık 2026): "bütün bilgilerimi sil" gerçekten siliyor, silinen kişinin sayfası geçmişte kalmıyor, indirimi bitmiş
+     ürünün düğmeleri çalışıyor, favori mağazada kampanya yerine indirimli ürün sayısı yazıyor. */
+  bolum(22, async () => {
+    const kur = (ek, sonra) => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) }); if (sonra) sonra(w); };
+    const metin = t => t.d.getElementById("app").textContent, tik = (t, s) => { const e = t.d.querySelector(s); if (e) e.click(); return !!e; };
+    const olana = async (f, sure) => { for (let i = 0; i < (sure || 6000) / 100; i++) { if (f()) return true; await bekle(100); } return !!f(); };
+    const kisi = { id: "kx", ad: "Zeynepcan", k: "kadin", g: ["g:M"], a: [], c: [], m: [] }, hata = [];
+    // Uygulamanın kaydettiği bütün anahtarlar kodun kendisinden okunur: yeni eklenen kayıt da silinmeli
+    const adlar = [...new Set([...fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").matchAll(/(?:save|setItem)\("(ir-[a-z-]+)"/g)].map(m => m[1]))];
+    const t = await ac("/profil", kur({ "ir-kisiler": [kisi], "ir-like": ["https://ornek.com/u"], "ir-seenp": ["https://ornek.com/u"], "ir-kombinler": [{ id: "k1", t: "Deneme", at: 1, slotlar: [] }] }));
+    bak("bilgilerimi sil: kişi önce profilde", /Zeynepcan/.test(metin(t)));
+    adlar.forEach(k => { if (t.w.localStorage.getItem(k) === null) t.w.localStorage.setItem(k, '"eski-deger"'); });
+    tik(t, "[data-reset]"); tik(t, "[data-reset]"); await olana(() => t.w.location.pathname === "/");
+    const kalan = Object.keys(t.w.localStorage).filter(k => k.startsWith("ir-") && k !== "ir-cihaz" && /eski-deger|Zeynepcan|ornek\.com|Deneme/.test(t.w.localStorage.getItem(k)));
+    bak("bilgilerimi sil: bu cihazda hiçbir kayıt kalmıyor", adlar.length > 25 && !kalan.length, kalan.join(", ") || adlar.length + " anahtar");
+    t.w.history.pushState(null, "", "/profil"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await olana(() => /Kişi ekle/.test(metin(t)));
+    bak("bilgilerimi sil: kişi ekranda da kalmıyor (sayfa yenilenmeden)", /Kişi ekle/.test(metin(t)) && !/Zeynepcan/.test(metin(t))); hata.push(...t.hatalar); t.w.close();
+
+    const s = await ac("/profil", kur({ "ir-kisiler": [kisi] }));
+    tik(s, 'a[href*="/kisi/kx"]'); await olana(() => s.d.querySelector("[data-kisi-sil]")); tik(s, "[data-kisi-sil]"); await olana(() => s.d.querySelector("#sheet [data-onay]")); tik(s, "#sheet [data-onay]");
+    await olana(() => s.w.location.pathname === "/profil" && /Kişi ekle/.test(metin(s))); s.w.history.back(); await bekle(500);
+    bak("kişi silinince geri tuşu silinen kişiyi açmıyor", !/bulunamadı/.test(metin(s)) && !/\/kisi\//.test(s.w.location.pathname), s.w.location.pathname); hata.push(...s.hatalar); s.w.close();
+
+    const paylas = [], g = await ac("/", kur({}, w => { w.navigator.share = async o => { paylas.push(o.text); }; }));
+    const D = g.w.DEALS.find(x => x.now > 100 && !(x.sz || []).length) || g.w.DEALS[0], U = D.u + (D.u.includes("?") ? "&" : "?") + "indirimsiz=1";
+    g.w.DEALS.push(Object.assign({}, D, { u: U, n: "İndirimi biten deneme ürünü", old: D.now, onc: 0, r30: 0, bp: 0, sz: [] })); g.w.DIPBU_VERI(true); await bekle(300);
+    g.w.history.pushState(null, "", "/dipbu?p=" + g.w.DIPBU_TEST.bil.pidOf(U)); g.w.dispatchEvent(new g.w.PopStateEvent("popstate")); await olana(() => /İndirimi biten deneme/.test(metin(g)));
+    tik(g, "[data-item-share]"); bak("indirimsiz ürün paylaşılıyor, metinde %0 yok", paylas.length === 1 && !/%0/.test(paylas[0]), paylas[0] || "paylaşım açılmadı");
+    tik(g, "[data-item-add]"); bak("indirimsiz ürün sepete giriyor", JSON.parse(g.w.localStorage.getItem("ir-cart") || "[]").some(c => c.u === U && c.n)); hata.push(...g.hatalar); g.w.close();
+
+    const f = await ac("/favoriler?s=magaza", kur({ "ir-fav": ["koton"] })), fs1 = (f.d.querySelector(".mrow") || {}).textContent || "";
+    bak("favori mağaza: indirimli ürün sayısı yazıyor, kampanya yazmıyor", /indirimli/.test(fs1) && !/kampanya/.test(fs1), fs1); hata.push(...f.hatalar); f.w.close();
+    // Özel alarm katalog dizini inmeden açılırsa markalar yine gelir; üye olmayana "0 jeton" satırı çıkmaz
+    if (katVar) {
+      GECIK.set("index.js", 4000);
+      const uygulama = w => { const bos = async () => ({}); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: { requestPermissions: async () => ({ receive: "granted" }), checkPermissions: async () => ({ receive: "granted" }), getToken: async () => ({ token: "t" }), subscribeToTopic: bos, unsubscribeFromTopic: bos, deleteToken: bos, addListener: () => {} } } }; };
+      const hk = o => Object.assign({ plus: false, odeme: true, jeton: 0, hediye: 0, manken: { kalan: 0, sinir: 3, ek: 0, yenilenme: 0 }, foto: { kalan: 25, sinir: 25 }, at: Date.now() }, o || {});
+      const kayit = await ac("/", kur({}, w => { uygulama(w); w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "x", ad: "Ayşe", eposta: "a@ornek.com", saglayici: "apple", taban: {}, surum: 1, at: Date.now() })); w.localStorage.setItem("ir-hak", JSON.stringify(hk({ uye: true, plus: true, manken: { kalan: 80, sinir: 100, ek: 0, yenilenme: 0 } }))); }));
+      kayit.w.DIPBU_TEST.hak.alarmAc(); const geldi = await olana(() => kayit.d.querySelectorAll("#sheet [data-alarm-sec^='s|']").length > 3, 9000);
+      bak("özel alarm: markalar dizin geç inse de geliyor", geldi, kayit.d.querySelectorAll("#sheet [data-alarm-sec^='s|']").length + " marka"); kayit.w.close(); GECIK.clear();
+      const z = await ac("/profil", kur({ "ir-hak": hk() })); bak("üye olmayan: profilde \"Jetonlarım: 0\" yok", /Giriş yap/.test(metin(z)) && !/Jetonlarım/.test(metin(z)), metin(z).slice(0, 80)); z.w.close();
+    }
+    bak("ekran incelemesi: JS hatası yok", !hata.length, hata.join(" · "));
+  });
+  // İnternet kesikken "yok" denmez: liste, favori ve bildirim "yüklenemedi" der, yeniden denenince gelir; favori yanlışlıkla temizlenemez
+  bolum(30, async () => { if (!katVar) return;
+    const kur = ek => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); w.fetch = async () => { throw new TypeError("Failed to fetch"); }; };
+    const metin = t => t.d.getElementById("app").textContent, olana = async (f, sure) => { for (let i = 0; i < (sure || 15000) / 100; i++) { if (f()) return true; await bekle(100); } return !!f(); }, hata = [];
+    const dizin = ["index.js", "suzgec.js"], U = "https://www.koton.com/deneme-favori-p-1";
+    try {
+      dizin.forEach(x => ENGEL.add(x));
+      const m = await ac("/marka/koton", kur()); await olana(() => /yüklenemedi/.test(metin(m)));
+      bak("internet yok: mağaza \"yüklenemedi\" der, süzgeç suçlanmaz", /Ürünler yüklenemedi/.test(metin(m)) && !/Bu seçimlere uyan/.test(metin(m)), metin(m).slice(0, 200));
+      ENGEL.clear(); const b = m.d.querySelector("[data-yeniden]"); if (b) b.click(); await olana(() => m.kart() > 0);
+      bak("internet gelince \"Yeniden dene\" ürünleri getiriyor", m.kart() > 0 && !/yüklenemedi/.test(metin(m)), m.kart() + " kart"); hata.push(...m.hatalar); m.w.close();
+      dizin.forEach(x => ENGEL.add(x));
+      const f = await ac("/favoriler", kur({ "ir-like": [U] })); await olana(() => /yüklenemedi/.test(metin(f)));
+      bak("internet yok: favori \"artık listede değil\" demiyor, temizlenemiyor", /yüklenemedi/.test(metin(f)) && !/artık listede değil|Henüz favori/.test(metin(f)) && !f.d.querySelector("[data-clear-likes]"), metin(f).slice(0, 200)); hata.push(...f.hatalar); f.w.close();
+      ENGEL.clear();
+      const n = await ac("/bildirimler", kur({ "ir-like": [U] })); await olana(() => /yüklenemedi/.test(metin(n)));
+      bak("internet yok: bildirimler \"henüz yok\" demiyor", /Bildirimler yüklenemedi/.test(metin(n)) && !/Henüz bildirimin yok/.test(metin(n)), metin(n).slice(0, 150)); hata.push(...n.hatalar); n.w.close();
+      const n2 = await ac("/bildirimler", kur()); bak("bildirimi olmayan: \"henüz bildirimin yok\"", /Henüz bildirimin yok/.test(metin(n2)), metin(n2).slice(0, 150)); hata.push(...n2.hatalar); n2.w.close();
+      { const h = hata.filter(x => !/Could not load script/.test(x)); bak("internet yok: JS hatası yok", !h.length, h.join(" · ")); }   // inmeyen dosya testin kendisi
+    } finally { ENGEL.clear(); }
+  });
   // 5) Dipbu AI: sorularla kombin, parça değiştirme/kilit/ekleme, tek ürün, fotoğrafta numaralı işaretler, Home Dipbu onaylı (API sahte)
   bolum(82, async () => { if (katVar) {
     const metin = d => ((d.getElementById("app") || {}).textContent || "").replace(/\s+/g, " ");
@@ -2605,77 +2690,35 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("gizlenen ürün: JS hatası yok", !hata.length, hata.join(" · "));
     } finally { SAHTE.clear(); }
   } });
-  /* Ekran incelemesi (22 Aralık 2026): "bütün bilgilerimi sil" gerçekten siliyor, silinen kişinin sayfası geçmişte kalmıyor, indirimi bitmiş
-     ürünün düğmeleri çalışıyor, favori mağazada kampanya yerine indirimli ürün sayısı yazıyor. */
-  bolum(22, async () => {
-    const kur = (ek, sonra) => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) }); if (sonra) sonra(w); };
-    const metin = t => t.d.getElementById("app").textContent, tik = (t, s) => { const e = t.d.querySelector(s); if (e) e.click(); return !!e; };
-    const olana = async (f, sure) => { for (let i = 0; i < (sure || 6000) / 100; i++) { if (f()) return true; await bekle(100); } return !!f(); };
-    const kisi = { id: "kx", ad: "Zeynepcan", k: "kadin", g: ["g:M"], a: [], c: [], m: [] }, hata = [];
-    // Uygulamanın kaydettiği bütün anahtarlar kodun kendisinden okunur: yeni eklenen kayıt da silinmeli
-    const adlar = [...new Set([...fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").matchAll(/(?:save|setItem)\("(ir-[a-z-]+)"/g)].map(m => m[1]))];
-    const t = await ac("/profil", kur({ "ir-kisiler": [kisi], "ir-like": ["https://ornek.com/u"], "ir-seenp": ["https://ornek.com/u"], "ir-kombinler": [{ id: "k1", t: "Deneme", at: 1, slotlar: [] }] }));
-    bak("bilgilerimi sil: kişi önce profilde", /Zeynepcan/.test(metin(t)));
-    adlar.forEach(k => { if (t.w.localStorage.getItem(k) === null) t.w.localStorage.setItem(k, '"eski-deger"'); });
-    tik(t, "[data-reset]"); tik(t, "[data-reset]"); await olana(() => t.w.location.pathname === "/");
-    const kalan = Object.keys(t.w.localStorage).filter(k => k.startsWith("ir-") && k !== "ir-cihaz" && /eski-deger|Zeynepcan|ornek\.com|Deneme/.test(t.w.localStorage.getItem(k)));
-    bak("bilgilerimi sil: bu cihazda hiçbir kayıt kalmıyor", adlar.length > 25 && !kalan.length, kalan.join(", ") || adlar.length + " anahtar");
-    t.w.history.pushState(null, "", "/profil"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await olana(() => /Kişi ekle/.test(metin(t)));
-    bak("bilgilerimi sil: kişi ekranda da kalmıyor (sayfa yenilenmeden)", /Kişi ekle/.test(metin(t)) && !/Zeynepcan/.test(metin(t))); hata.push(...t.hatalar); t.w.close();
-
-    const s = await ac("/profil", kur({ "ir-kisiler": [kisi] }));
-    tik(s, 'a[href*="/kisi/kx"]'); await olana(() => s.d.querySelector("[data-kisi-sil]")); tik(s, "[data-kisi-sil]"); await olana(() => s.d.querySelector("#sheet [data-onay]")); tik(s, "#sheet [data-onay]");
-    await olana(() => s.w.location.pathname === "/profil" && /Kişi ekle/.test(metin(s))); s.w.history.back(); await bekle(500);
-    bak("kişi silinince geri tuşu silinen kişiyi açmıyor", !/bulunamadı/.test(metin(s)) && !/\/kisi\//.test(s.w.location.pathname), s.w.location.pathname); hata.push(...s.hatalar); s.w.close();
-
-    const paylas = [], g = await ac("/", kur({}, w => { w.navigator.share = async o => { paylas.push(o.text); }; }));
-    const D = g.w.DEALS.find(x => x.now > 100 && !(x.sz || []).length) || g.w.DEALS[0], U = D.u + (D.u.includes("?") ? "&" : "?") + "indirimsiz=1";
-    g.w.DEALS.push(Object.assign({}, D, { u: U, n: "İndirimi biten deneme ürünü", old: D.now, onc: 0, r30: 0, bp: 0, sz: [] })); g.w.DIPBU_VERI(true); await bekle(300);
-    g.w.history.pushState(null, "", "/dipbu?p=" + g.w.DIPBU_TEST.bil.pidOf(U)); g.w.dispatchEvent(new g.w.PopStateEvent("popstate")); await olana(() => /İndirimi biten deneme/.test(metin(g)));
-    tik(g, "[data-item-share]"); bak("indirimsiz ürün paylaşılıyor, metinde %0 yok", paylas.length === 1 && !/%0/.test(paylas[0]), paylas[0] || "paylaşım açılmadı");
-    tik(g, "[data-item-add]"); bak("indirimsiz ürün sepete giriyor", JSON.parse(g.w.localStorage.getItem("ir-cart") || "[]").some(c => c.u === U && c.n)); hata.push(...g.hatalar); g.w.close();
-
-    const f = await ac("/favoriler?s=magaza", kur({ "ir-fav": ["koton"] })), fs1 = (f.d.querySelector(".mrow") || {}).textContent || "";
-    bak("favori mağaza: indirimli ürün sayısı yazıyor, kampanya yazmıyor", /indirimli/.test(fs1) && !/kampanya/.test(fs1), fs1); hata.push(...f.hatalar); f.w.close();
-    // Özel alarm katalog dizini inmeden açılırsa markalar yine gelir; üye olmayana "0 jeton" satırı çıkmaz
-    if (katVar) {
-      GECIK.set("index.js", 4000);
-      const uygulama = w => { const bos = async () => ({}); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: { requestPermissions: async () => ({ receive: "granted" }), checkPermissions: async () => ({ receive: "granted" }), getToken: async () => ({ token: "t" }), subscribeToTopic: bos, unsubscribeFromTopic: bos, deleteToken: bos, addListener: () => {} } } }; };
-      const hk = o => Object.assign({ plus: false, odeme: true, jeton: 0, hediye: 0, manken: { kalan: 0, sinir: 3, ek: 0, yenilenme: 0 }, foto: { kalan: 25, sinir: 25 }, at: Date.now() }, o || {});
-      const kayit = await ac("/", kur({}, w => { uygulama(w); w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "x", ad: "Ayşe", eposta: "a@ornek.com", saglayici: "apple", taban: {}, surum: 1, at: Date.now() })); w.localStorage.setItem("ir-hak", JSON.stringify(hk({ uye: true, plus: true, manken: { kalan: 80, sinir: 100, ek: 0, yenilenme: 0 } }))); }));
-      kayit.w.DIPBU_TEST.hak.alarmAc(); const geldi = await olana(() => kayit.d.querySelectorAll("#sheet [data-alarm-sec^='s|']").length > 3, 9000);
-      bak("özel alarm: markalar dizin geç inse de geliyor", geldi, kayit.d.querySelectorAll("#sheet [data-alarm-sec^='s|']").length + " marka"); kayit.w.close(); GECIK.clear();
-      const z = await ac("/profil", kur({ "ir-hak": hk() })); bak("üye olmayan: profilde \"Jetonlarım: 0\" yok", /Giriş yap/.test(metin(z)) && !/Jetonlarım/.test(metin(z)), metin(z).slice(0, 80)); z.w.close();
-    }
-    bak("ekran incelemesi: JS hatası yok", !hata.length, hata.join(" · "));
-  });
-  // İnternet kesikken "yok" denmez: liste, favori ve bildirim "yüklenemedi" der, yeniden denenince gelir; favori yanlışlıkla temizlenemez
-  bolum(30, async () => { if (!katVar) return;
-    const kur = ek => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); w.fetch = async () => { throw new TypeError("Failed to fetch"); }; };
-    const metin = t => t.d.getElementById("app").textContent, olana = async (f, sure) => { for (let i = 0; i < (sure || 15000) / 100; i++) { if (f()) return true; await bekle(100); } return !!f(); }, hata = [];
-    const dizin = ["index.js", "suzgec.js"], U = "https://www.koton.com/deneme-favori-p-1";
-    try {
-      dizin.forEach(x => ENGEL.add(x));
-      const m = await ac("/marka/koton", kur()); await olana(() => /yüklenemedi/.test(metin(m)));
-      bak("internet yok: mağaza \"yüklenemedi\" der, süzgeç suçlanmaz", /Ürünler yüklenemedi/.test(metin(m)) && !/Bu seçimlere uyan/.test(metin(m)), metin(m).slice(0, 200));
-      ENGEL.clear(); const b = m.d.querySelector("[data-yeniden]"); if (b) b.click(); await olana(() => m.kart() > 0);
-      bak("internet gelince \"Yeniden dene\" ürünleri getiriyor", m.kart() > 0 && !/yüklenemedi/.test(metin(m)), m.kart() + " kart"); hata.push(...m.hatalar); m.w.close();
-      dizin.forEach(x => ENGEL.add(x));
-      const f = await ac("/favoriler", kur({ "ir-like": [U] })); await olana(() => /yüklenemedi/.test(metin(f)));
-      bak("internet yok: favori \"artık listede değil\" demiyor, temizlenemiyor", /yüklenemedi/.test(metin(f)) && !/artık listede değil|Henüz favori/.test(metin(f)) && !f.d.querySelector("[data-clear-likes]"), metin(f).slice(0, 200)); hata.push(...f.hatalar); f.w.close();
-      ENGEL.clear();
-      const n = await ac("/bildirimler", kur({ "ir-like": [U] })); await olana(() => /yüklenemedi/.test(metin(n)));
-      bak("internet yok: bildirimler \"henüz yok\" demiyor", /Bildirimler yüklenemedi/.test(metin(n)) && !/Henüz bildirimin yok/.test(metin(n)), metin(n).slice(0, 150)); hata.push(...n.hatalar); n.w.close();
-      const n2 = await ac("/bildirimler", kur()); bak("bildirimi olmayan: \"henüz bildirimin yok\"", /Henüz bildirimin yok/.test(metin(n2)), metin(n2).slice(0, 150)); hata.push(...n2.hatalar); n2.w.close();
-      { const h = hata.filter(x => !/Could not load script/.test(x)); bak("internet yok: JS hatası yok", !h.length, h.join(" · ")); }   // inmeyen dosya testin kendisi
-    } finally { ENGEL.clear(); }
+  /* Açık kalan uygulama ya da sekme (veriBak): ekrana dönülünce yeni okuma varsa fiyat değişir, tükenen ürün ve beden favoriden ve sepetten düşer */
+  bolum(6, async () => {
+    const ham = fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"), W0 = {}; new Function("window", ham)(W0); const say = {}; W0.DEALS.forEach(x => { say[x.n] = (say[x.n] || 0) + 1; });
+    const uyg = W0.DEALS.filter(x => x.sz && x.sz.length > 1 && x.now > 300 && !x.bp && !/["\\&'<]/.test(x.n) && say[x.n] === 1).slice(0, 3), [A, B, C] = uyg; bak("açık kalan ekran: denenecek ürün var", uyg.length === 3); if (uyg.length < 3) return;
+    const iso = d => new Date(d + 108e5).toISOString().slice(0, 16), an = Date.parse(W0.PRODUCTS_SEEN_AT + ":00+03:00") + 12 * 36e5, yeniF = B.now - 101;
+    const satir = x => { const i = ham.indexOf(', n:' + JSON.stringify(x.n) + ','), a = ham.lastIndexOf("\n", i) + 1; return ham.slice(a, ham.indexOf("\n", i)); };
+    const yeni = ham.replace(satir(A) + "\n", "").replace(satir(B), satir(B).replace("now:" + B.now + ",", "now:" + yeniF + ",")).replace(satir(C), satir(C).replace("sz:" + JSON.stringify(C.sz), "sz:" + JSON.stringify(C.sz.slice(1)))).replace(/PRODUCTS_SEEN_AT = "[^"]+"/, 'PRODUCTS_SEEN_AT = "' + iso(an) + '"');
+    let ileri = 0, istek = 0;
+    const t = await ac("/favoriler", w => { w.localStorage.clear(); w.localStorage.setItem("ir-like", JSON.stringify([A.u, B.u, C.u])); w.localStorage.setItem("ir-cart", JSON.stringify([{ u: A.u, sz: A.sz[0], n: A.n }, { u: B.u, sz: B.sz[0] }, { u: C.u, sz: C.sz[0] }]));
+      const D = w.Date; w.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + ileri); } static now() { return D.now() + ileri; } };
+      w.fetch = async u => { if (/yenileme\.json/.test(String(u))) { istek++; return { ok: true, status: 200, json: async () => ({ at: new Date(an).toISOString() }) }; } throw new Error("yok"); }; });
+    const pu = () => [...t.d.querySelectorAll(".pcard")].map(e => e.dataset.pu), don = () => t.d.dispatchEvent(new t.w.Event("visibilitychange")), rozet = () => (t.d.getElementById("cart-badge") || {}).textContent;
+    const once = pu(), r0 = rozet(); don(); await bekle(300); const erken = istek; SAHTE.set("/data/products.js", yeni);
+    try { ileri = 11 * 6e4; don(); for (let i = 0; i < 40 && t.w.PRODUCTS_SEEN_AT !== iso(an); i++) await bekle(250); await t.durul(); } finally { SAHTE.delete("/data/products.js"); }
+    const kart = u => t.d.querySelector('.pcard[data-pu="' + u + '"]'), rakam = s => String(s).replace(/[^\d,]/g, "");
+    bak("açık kalan ekran: ilk 10 dakikada yeniden sorulmaz, sonra bir kez sorulur", erken === 0 && istek === 1, erken + " " + istek);
+    bak("açık kalan ekran: tükenen ürün favoriden düşer, öbürleri kalır", once.length === 3 && pu().length === 2 && !kart(A.u) && /artık listede değil/.test(t.d.getElementById("app").textContent), once.length + " → " + pu().length);
+    bak("açık kalan ekran: fiyat yerinde değişir", !!kart(B.u) && rakam(kart(B.u).textContent).includes(rakam(yeniF.toLocaleString("tr-TR"))), kart(B.u) && kart(B.u).textContent.slice(0, 120) + " beklenen " + yeniF);
+    bak("açık kalan ekran: tükenen ürün ve tükenen beden sepette satılmaz sayılır", r0 === "3" && rozet() === "1", r0 + " → " + rozet());
+    bak("açık kalan ekran: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
   });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }
   if (!sonuc.length) { console.log("Bu parçada hiç test çalışmadı — yayın durduruldu"); process.exit(1); }
-  let kalan = 0;
-  sonuc.forEach(([ok, ad, ay]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ay ? "  (" + ay + ")" : "")); });
-  console.log(kalan ? "SONUÇ: " + kalan + " test kaldı — yayın durduruldu" : "SONUÇ: " + sonuc.length + " testin hepsi geçti");
+  let kalan = 0; const { uyariMi } = require("./yayin-kapisi.js"), veri = process.env.VERI === "1", uyari = [];   // VERI=1: yalnız ürün verisi değişti (yayin-kapisi.js)
+  sonuc.forEach(([ok, ad, ay]) => { const u = !ok && veri && uyariMi(ad); if (u) uyari.push(ad); else if (!ok) kalan++; console.log((ok ? "  geçti  " : u ? "  UYARI  " : "  KALDI  ") + ad + (ay ? "  (" + ay + ")" : "")); });
+  if (uyari.length > 5) { console.log(uyari.length + " uyarı birden: tek bir ilgisiz test değil, yayın durduruldu"); kalan += uyari.length; }   // topluca bozulma veri bozulmasıdır
+  if (uyari.length && process.env.UYARI_DOSYA) fs.writeFileSync(process.env.UYARI_DOSYA, JSON.stringify(uyari));
+  console.log(kalan ? "SONUÇ: " + kalan + " test kaldı — yayın durduruldu" : "SONUÇ: " + sonuc.length + " testin " + (uyari.length ? uyari.length + " tanesi uyarı, kalanı geçti" : "hepsi geçti"));
   process.exit(kalan ? 1 : 0);
 })().catch(e => { console.log("TEST ÇALIŞTIRILAMADI: " + (e && e.stack || e)); process.exit(1); });
