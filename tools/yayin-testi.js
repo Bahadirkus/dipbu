@@ -1410,7 +1410,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const ESKI = { m: [{ r: "a", t: "Kaydettiğin kombini açtım.", tur: "kombin" }], bil: { cins: "cocuk", cc: "kiz" }, ist: "", kb: { baslik: "Davet kombini", cins: "cocuk", cc: "kiz", butce: 0, sec: false, slotlar: [
       { pc: { kategori: "elbise", arama: "elbise", renk: "" }, kilit: false, u: "" }, { pc: { kategori: "ayakkabi", arama: "babet", renk: "" }, kilit: false, u: "" },
       { pc: { kategori: "aksesuar", arama: "şapka", renk: "" }, kilit: false, u: "" }, { pc: { kategori: "tisort", arama: "baskılı tişört", renk: "" }, kilit: false, u: "" }] } };
-    const z = await ac("/ai", w => { onceE(w); w.sessionStorage.setItem("ir-ai-ot", "1"); w.localStorage.setItem("ir-ai", JSON.stringify(ESKI)); });
+    const z = await ac("/ai", w => { onceE(w); w.sessionStorage.setItem("ir-ai-ot", String(Date.now())); w.localStorage.setItem("ir-ai", JSON.stringify(ESKI)); });
     const zb = [...z.d.querySelectorAll(".pano .ks")].filter(k => k.querySelector(".pcard")).map(k => k.querySelector(".ks-ust b").textContent);
     bak("AI kalite: ortamı yazılmamış eski davet kombininde şapka ve tişört gösterilmez", zb.length >= 2 && !zb.some(t => /şapka|tişört/i.test(t)), zb.join(", "));
     z.w.close();
@@ -1506,7 +1506,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     u.w.close();
   } });
   // 5c2) Sohbet geçmişi: AI'a her gidişte yeni sohbet, liste, silme, sınır, geç gelen cevap, hesapla eşitleme (sahte sunucu; gerçeği tools/sohbet-testi.mjs)
-  bolum(20, async () => { {
+  bolum(32, async () => { {
     const DEPO = new Map(); let v = 0, birak = null; const istek = [];   // sunucu: id → { v, s } (s boş: silinmiş)
     const once = (depo, yolla) => w => { w.DIPBU_TEST = { modelZorla: !!yolla }; w.localStorage.clear(); Object.keys(depo || {}).forEach(k => w.localStorage.setItem(k, JSON.stringify(depo[k])));
       w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+/, ""), g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j });
@@ -1527,6 +1527,14 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("AI geçmiş: alt menüden AI'a dönünce soru sorulmadan boş sohbet, önceki listede", !P.ai().m.length && !p.d.getElementById("sheet") && P.bas() === "merhaba" && !!p.d.querySelector("[data-sohbetler]"), P.bas());
     await P.yaz("selam"); const acikId = P.ai().id; await P.tik('#tabbar a', 300); p.w.history.back(); await bekle(500);
     bak("AI geçmiş: geri tuşuyla dönünce sohbet yerinde", P.ai().id === acikId && P.ai().m.length === 2, P.ai().m.length + "");
+    // Uygulamaya dönüş: kısa arada sohbet yerinde; yarım saatten uzun arada boş sohbet, önceki geçmişte (yarım yazı varsa dokunulmaz)
+    { const g = await ac("/ai", once()), G = arac(g); let gor = "visible"; Object.defineProperty(g.d, "visibilityState", { configurable: true, get: () => gor });
+      const git = dk => { gor = "hidden"; g.d.dispatchEvent(new g.w.Event("visibilitychange")); g.w.sessionStorage.setItem("ir-ai-ot", String(Date.now() - dk * 6e4)); gor = "visible"; g.d.dispatchEvent(new g.w.Event("visibilitychange")); };
+      await G.yaz("merhaba"); git(10); const kisa = G.ai().m.length; g.d.getElementById("aiq").value = "yarım"; git(40); const yarim = G.ai().m.length; g.d.getElementById("aiq").value = ""; git(40);
+      bak("AI geçmiş: uygulamaya uzun aradan sonra dönünce yeni sohbet, kısa arada ve yarım yazıda yerinde", kisa === 2 && yarim === 2 && !G.ai().m.length && G.bas() === "merhaba" && !g.d.querySelector(".ai-akis"), kisa + "/" + yarim + "/" + G.ai().m.length);
+      const kayit = g.w.localStorage.getItem("ir-sohbet"), k = JSON.parse(kayit)[0], ac2 = dk => ac("/ai", w => { once()(w); w.localStorage.setItem("ir-sohbet", kayit); w.localStorage.setItem("ir-ai", JSON.stringify(k)); if (dk !== null) w.sessionStorage.setItem("ir-ai-ot", String(Date.now() - dk * 6e4)); });
+      const r = []; for (const dk of [null, 1, 60]) { const z = await ac2(dk); r.push(z.w.DIPBU_TEST.ai.durum().m.length + "+" + z.w.DIPBU_TEST.sohbet.liste().length); z.w.close(); }
+      bak("AI geçmiş: yeniden açılışta boş sohbet, sayfa yenilenince yerinde, eski sekme geri açılınca boş", r.join() === "0+1,2+1,0+1", r.join()); g.w.close(); }
     await P.tik("[data-sohbetler]");
     bak("AI geçmiş: liste yeniden eskiye, açık olan işaretli", [...p.d.querySelectorAll("#sheet .sg-on")].map(b => b.textContent).join("|").replace(/\d\d:\d\d/, "S") === "selamŞu an açık|merhabaBugün S", (p.d.getElementById("sheet") || {}).textContent);
     await P.tik(p.d.querySelectorAll("#sheet [data-sohbet-sil]")[1]);
