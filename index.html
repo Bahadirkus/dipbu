@@ -74,7 +74,8 @@
         if (text != null) { s.text = text; document.body.appendChild(s); if (cb) cb(); return; }
         s.src = src; s.onload = s.onerror = function () { if (cb) cb(); }; document.body.appendChild(s);
       }
-      function app() { add("assets/app.js?v=" + V); }
+      var cizildi = null;   // uygulama ilk ekranı çizince çağrılır
+      function app() { add("assets/app.js?v=" + V, null, function () { if (cizildi) setTimeout(cizildi, 100); }); }
       function yerel(name, cb) { add("data/" + name + "?v=" + V + (name !== "campaigns.js" ? "." + Math.floor(Date.now() / 108e5) : ""), null, cb); }
       function indir(name, mark, sure) {   // dipbu.app'teki güncel dosya; sure (ms) dolarsa ya da dosya geçersizse hata
         var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, sure);
@@ -139,11 +140,12 @@
         if (location.protocol === "https:" && /^\/(index\.html)?$/.test(location.pathname) && /^(\?k=[a-z]+)?$/.test(location.search) && !/^#\/./.test(location.hash)) {
           yerel("ilk.js", function () {
             if (!window.DIPBU_ILK) { tam(done); return; }
-            done();
-            (function iste() { var once = window.DEALS; tam(function () {
+            // Tam liste ilk ekran çizildikten sonra istenir: önce istenirse ağı ve işlemciyi ilk ekranla paylaşır
+            cizildi = function iste() { var once = window.DEALS; tam(function () {
               if (window.DEALS === once) { setTimeout(iste, 5000); return; }   // inmedi: yeniden denenir
               window.DIPBU_ILK = null; if (window.DIPBU_VERI) window.DIPBU_VERI(true);
-            }); })();
+            }); };
+            done();
           });
         } else tam(done);
       } else { kampanyaYukle(done); urunYukle(done); }
@@ -151,7 +153,8 @@
   </script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
-      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+      // Kopya dosyaları (~1 MB) ilk ekranla aynı anda inmesin diye biraz sonra
+      window.addEventListener("load", function () { setTimeout(function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }, 6000); });
     }
   </script>
 </body>
