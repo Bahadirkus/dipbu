@@ -12,7 +12,4 @@ binding = "ASSETS"
 html_handling = "none"       # /ara.html adresi olduğu gibi kalsın; Cloudflare'in kendi .html yönlendirmesi kapalı
 not_found_handling = "none"
 
-# GEÇİŞ (Bahadır onaylayınca açılır; tools/site/GECIS.md). DNS kaydı "DNS only" iken yolların etkisi yoktur.
-# [[routes]]
-# pattern = "dipbu.app/*"
-# zone_name = "dipbu.app"
+# dipbu.app/* yolu panelden eklenir (tools/site/GECIS.md); burada yazılmaz, yayın anahtarının alan adı yetkisi yoktur.

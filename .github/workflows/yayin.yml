@@ -51,10 +51,16 @@ jobs:
       - id: deploy2
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
+  # Aynı paket Cloudflare'e de yüklenir (tools/site/GECIS.md). Geçişten sonra dipbu.app buradan sunulur; GitHub Pages yedekte güncel kalır.
+  cloudflare:
+    needs: testler
+    permissions: { contents: read, actions: read }
+    uses: ./.github/workflows/cloudflare.yml
+    secrets: inherit
   # Yayın durursa: veri yayını bir kez daha denenir; yine durursa ya da kod yayınıysa Worker'a "bak" denir. Worker sonucu GitHub'dan
   # kendisi okur ve bildirim gönderir (api/yayin-bak.js); bu adres kimseye bir şey göndertemez, gizli değer taşımaz.
   durdu:
-    needs: [testler, yayin]
+    needs: [testler, yayin, cloudflare]
     if: ${{ failure() }}
     runs-on: ubuntu-latest
     permissions: { actions: write }
