@@ -3565,7 +3565,7 @@
     o = o || {};
     const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
     const yakinda = acik && !NATIVE && magazaYok();   // sitede mağaza adresi yokken "Uygulamadan satın al" çıkmaz: fiyat listesi yerine tek satır
-    const fy = u => esc(FIYAT[u] || "");
+    const fy = fiyatHtml, not = (u, ...l) => [indirimNot(u), ...l].filter(Boolean).join(" · ");
     let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti. Pazartesi " + HAFTA_HAK + " jeton yenilenecek.")) + "</p>" : "") +
       '<div class="jt-bak"><h2 id="sheet-t">' + I.spark + "<span>" + esc(jetonYaz(H)) + " jeton</span></h2>" +
       (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + "</div>";
@@ -3575,14 +3575,15 @@
     } else if (acik && !yakinda) {
       const sec = (u, ad, alt) => '<button class="jt-sec' + (PLUS_SEC === u ? " on" : "") + '" data-plus-sec="' + u + '" aria-pressed="' + (PLUS_SEC === u) + '"><span><b>' + ad + "</b>" + (alt ? "<small>" + alt + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>";
       h += '<div class="jt-plus"><h3>Dipbu Plus</h3><p>Her ay 100 jeton + marka ve beden fiyat alarmı</p>' +
-        '<div class="jt-secler">' + sec("plus_yillik", "Yıllık", "aylık 58 TL'ye gelir") + sec("plus_aylik", "Aylık", "") + "</div>" +
+        '<div class="jt-secler">' + sec("plus_yillik", "Yıllık", not("plus_yillik", yillikNot())) + sec("plus_aylik", "Aylık", not("plus_aylik")) + "</div>" +
         (uyg ? '<button class="btn accent block" data-plus-al>Plus\'a geç</button>' : '<button class="btn line block" data-uyg-al>Uygulamadan satın al</button>') + "</div>";
     }
     if (yakinda) h += '<p class="jt-not">Satın alma, uygulama yayınlanınca açılacak.</p>';   // kupon profilde (20 Aralık 2026)
     else if (acik) {
       const pk = (u, n, not) => uyg ? '<button class="jt-pk" data-satin="' + u + '"><span><b>' + n + " jeton</b>" + (not ? "<small>" + not + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>"
         : '<div class="jt-pk"><span><b>' + n + " jeton</b>" + (not ? "<small>" + not + "</small>" : "") + "</span><b>" + fy(u) + "</b></div>";
-      h += '<h3 class="jt-h">Ek jeton al</h3><div class="jt-pkler">' + pk("jeton_20", 20) + pk("jeton_40", 40) + pk("jeton_60", 60, plus ? "" : "Plus ile 99 TL'ye 100 jeton") + "</div>" +
+      h += '<h3 class="jt-h">Ek jeton al</h3><div class="jt-pkler">' + pk("jeton_20", 20, not("jeton_20")) + pk("jeton_40", 40, not("jeton_40", jetonNot("jeton_40", 40))) +
+        pk("jeton_60", 60, not("jeton_60", !plus && fiyatYazi("plus_aylik") ? "Plus ile " + esc(fiyatYazi("plus_aylik")) + "'ye 100 jeton" : jetonNot("jeton_60", 60))) + "</div>" +
         (uyg ? "" : '<button class="btn line block" data-uyg-al>Uygulamadan satın al</button>');
       if (uyg) h += '<button class="hak-geri" data-satin-geri>Satın alımları geri yükle</button>';
       h += '<p class="note">' + (uyg ? "Dipbu Plus her dönemin sonunda kendiliğinden yenilenir; " + (PLATFORM === "android" ? "Google Play" : "App Store") + " hesap ayarlarından istediğin zaman iptal edebilirsin. Ücret, onayladığında " + (PLATFORM === "android" ? "Google Play" : "App Store") + " hesabından alınır. " : "Satın alma Dipbu uygulamasında yapılır; aynı hesapla sitede de geçerli olur. ") +
@@ -3653,12 +3654,37 @@
      (Mankende gör'de) 20 jeton. Fiyatlar mağazadan (App Store / Google Play) okunur. */
   const SATIN = NATIVE ? (NP.DipbuSatin || null) : null;
   const PLATFORM = NATIVE && window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";
-  const FIYAT = { plus_aylik: "99 TL", plus_yillik: "699 TL", jeton_20: "49 TL", jeton_40: "89 TL", jeton_60: "119 TL" };
-  let fiyatAlindi = false;
-  async function satinFiyatlar() {
-    if (!SATIN || fiyatAlindi) return; fiyatAlindi = true;
-    try { const r = await SATIN.urunler({ urunler: Object.keys(FIYAT) }); let d = false; ((r && r.urunler) || []).forEach(u => { if (FIYAT[u.urun] && u.fiyat) { FIYAT[u.urun] = u.fiyat; d = true; } }); if (d) { jetonCiz(); const el = document.querySelector(".hak-limit"); if (el) el.querySelectorAll("[data-satin]").forEach(b => { const f = b.querySelector("b"); if (f) f.textContent = FIYAT[b.dataset.satin]; }); } }
-    catch (e) { fiyatAlindi = false; }
+  /* Fiyatlar. Uygulamada YALNIZCA mağazanın (App Store / Google Play) verdiği fiyat yazılır: çekilen tutar odur; gelene kadar "…" görünür.
+     Sitede yönetimden girilip yürürlüğe giren fiyat (HAK.fiyat). İndirim (üstü çizili fiyat, yüzde, tarih) yalnızca sunucudaki indirimli
+     fiyat ekrandaki fiyatla aynıysa gösterilir; yıllık ve jeton karşılaştırmaları ekrandaki fiyatlardan hesaplanır. */
+  const FIYAT_ILK = { plus_aylik: 99, plus_yillik: 699, jeton_20: 49, jeton_40: 89, jeton_60: 119 }, FIYAT_MAGAZA = {};
+  const tlYazi = n => n.toLocaleString("tr-TR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL";
+  const fiyatKayit = u => (HAK && HAK.fiyat && HAK.fiyat[u]) || { fiyat: FIYAT_ILK[u] };
+  const fiyatYazi = u => SATIN ? FIYAT_MAGAZA[u] || "" : tlYazi(fiyatKayit(u).fiyat);
+  // "99,99 TL", "₺1.299", "TRY 1,299.00" → sayı; okunamazsa 0
+  function fiyatSayi(m) {
+    m = String(m || "").replace(/[^\d.,]/g, ""); const k = /^(.*?)[.,](\d{1,2})$/.exec(m), t = (k ? k[1] : m).replace(/[.,]/g, "");
+    return t ? +(t + "." + (k ? k[2] : "0")) : 0;
+  }
+  const fiyatTL = u => /TL|₺|TRY/i.test(fiyatYazi(u));
+  const indirimi = u => { const k = fiyatKayit(u); return k.eski > k.fiyat && k.bitis > Date.now() && fiyatTL(u) && Math.abs(fiyatSayi(fiyatYazi(u)) - k.fiyat) < .005 ? k : null; };
+  const fiyatHtml = u => { const k = indirimi(u); return (k ? '<s aria-label="Önceki fiyat ' + tlYazi(k.eski) + '">' + tlYazi(k.eski) + "</s> " : "") + esc(fiyatYazi(u) || "…"); };
+  const indirimNot = u => { const k = indirimi(u), g = t => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" });
+    return k ? "%" + Math.floor((1 - k.fiyat / k.eski) * 100 + 1e-9) + " indirim, " + g(k.bas) + " – " + g(k.bitis) : ""; };
+  const ucuzluk = (a, b) => a > 0 && b > 0 ? Math.floor((1 - a / b) * 100 + 1e-9) : 0;
+  function yillikNot() {
+    const y = fiyatSayi(fiyatYazi("plus_yillik")), a = fiyatSayi(fiyatYazi("plus_aylik")), n = ucuzluk(y, 12 * a);
+    return y ? [fiyatTL("plus_yillik") ? "aylık " + tlYazi(Math.ceil(y / 12 * 100 - 1e-6) / 100) : "", n > 0 ? "%" + n + " daha ucuz" : ""].filter(Boolean).join(" · ") : "";
+  }
+  const jetonNot = (u, n) => { const x = ucuzluk(fiyatSayi(fiyatYazi(u)) / n, fiyatSayi(fiyatYazi("jeton_20")) / 20); return x > 0 ? "jetonu %" + x + " daha ucuz" : ""; };
+  let fiyatSorgu = null;
+  function satinFiyatlar() {
+    if (!SATIN) return Promise.resolve();
+    return fiyatSorgu || (fiyatSorgu = Promise.resolve().then(() => SATIN.urunler({ urunler: Object.keys(FIYAT_ILK) })).then(r => {
+      const l = ((r && r.urunler) || []).filter(u => FIYAT_ILK[u.urun] && u.fiyat); l.forEach(u => { FIYAT_MAGAZA[u.urun] = u.fiyat; });
+      if (l.length < Object.keys(FIYAT_ILK).length) fiyatSorgu = null;   // eksik geldi: ekran yeniden açılınca bir daha sorulur
+      if (l.length) { jetonCiz(); document.querySelectorAll(".hak-limit [data-satin] b").forEach(b => { b.innerHTML = fiyatHtml(b.closest("[data-satin]").dataset.satin); }); }
+    }).catch(() => { fiyatSorgu = null; }));
   }
   function hakLimitHtml(L, sayfa) {
     L = L || {}; const T = L.teklif, kapat = sayfa ? '<button class="btn block ghost" data-close-sheet>Kapat</button>' : '<div class="kmb-dug"><button class="btn line" data-back="#/ai">Geri dön</button></div>';
@@ -3666,7 +3692,7 @@
       '<p class="hak-l-a">Aramak, kombin kurmak, fotoğraftan kombin ve favoriler her zaman ücretsiz.</p>' + (L.uyeOl && !UYE && uyelikAcik() ? girisDugmeleri() : "");
     if (!T || (!T.plus && !T.jeton)) return h + "</div>" + kapat;
     if (SATIN) satinFiyatlar();
-    const dug = (urun, ad, cls) => '<button class="btn ' + cls + '" data-satin="' + urun + '"><span>' + ad + "</span><b>" + esc(FIYAT[urun]) + "</b></button>";
+    const dug = (urun, ad, cls) => '<button class="btn ' + cls + '" data-satin="' + urun + '"><span>' + ad + "</span><b>" + fiyatHtml(urun) + "</b></button>";
     if (T.plus) h += '<div class="hak-plus"><h3>Dipbu Plus</h3><ul><li>Her ay 100 jeton</li><li>Özel alarm: seçtiğin markada bedenin dip fiyata inince haber</li></ul>' +
       (SATIN ? '<div class="hak-fiyat">' + dug("plus_aylik", "Aylık", "accent") + dug("plus_yillik", "Yıllık", "line") + "</div>" : "") + "</div>";
     if (T.jeton && SATIN) h += '<div class="hak-jeton"><div class="jt-pkler">' + (Array.isArray(T.jeton) ? T.jeton : [T.jeton]).map((p, i, a) => dug(p.urun, p.adet + " jeton", i === a.length - 1 ? "accent" : "line")).join("") + '</div><p class="note">1 jeton = 1 Mankende gör. Tek seferlik; süresi dolmaz.</p></div>';
@@ -3680,6 +3706,7 @@
   function hakTeklifGoruldu(L) { if (!L || !L.teklif || L.gorundu) return; L.gorundu = 1; hakOlay("odeme_ekrani", { deger: L.tur === "manken" ? 1 : 2 }); }
   async function satinAl(urun) {
     if (!SATIN) { toast("Satın alma Dipbu uygulamasında yapılır."); return; }
+    if (!FIYAT_MAGAZA[urun]) { await satinFiyatlar(); if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; } }   // fiyatı görünmeyen ürün satılmaz
     let r; try { r = await SATIN.satinAl({ urun }); }
     catch (e) { const m = String((e && e.message) || e); toast(/iptal|cancel/i.test(m) ? "Satın alma yapılmadı." : "Satın alma tamamlanamadı. Biraz sonra yeniden dene."); return; }
     if (!r || !(r.islem || r.belirtec)) { if (r && r.bekliyor) toast("Satın alma onay bekliyor. Onaylanınca jetonun eklenecek."); return; }

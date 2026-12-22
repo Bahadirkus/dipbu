@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dipbu · Yönetim</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/yonetim.css?v=2">
+<link rel="stylesheet" href="assets/yonetim.css?v=3">
 </head>
 <body>
 <header class="ust"><div>
@@ -28,7 +28,7 @@
   "use strict";
   var API = "https://dipbu-api.dipbu-app.workers.dev/hak/yonetim", GH = "https://api.github.com/repos/Bahadirkus/dipbu/actions/workflows/";
   // V: kullanım özeti (/ozet) · G: gelir, tüketim ve üyeler (/genel) · IS: GitHub işleri (null: alınamadı) · SG: sunucu sağlığı
-  var P = "", V = null, G = null, IS = {}, SG = null, DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100;
+  var P = "", V = null, G = null, IS = {}, SG = null, DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100, FU = "";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var sayi = function (n) { return (+n || 0).toLocaleString("tr-TR"); };
@@ -66,7 +66,7 @@
   }
 
   // --- Sekmeler ---
-  var SEKMELER = [["ozet", "Özet"], ["uyeler", "Üyeler"], ["gelir", "Gelir"], ["kodlar", "Kodlar"], ["urunler", "Sistem"], ["test", "Test"], ["bildirim", "Bildirim"], ["ayarlar", "Ayarlar"]];
+  var SEKMELER = [["ozet", "Özet"], ["uyeler", "Üyeler"], ["gelir", "Gelir"], ["fiyatlar", "Fiyatlar"], ["kodlar", "Kodlar"], ["urunler", "Sistem"], ["test", "Test"], ["bildirim", "Bildirim"], ["ayarlar", "Ayarlar"]];
   function sekme() { var h = location.hash.slice(1); return SAYFA[h] ? h : "ozet"; }
   function ciz() {
     var s = sekme(); if (!V || !G) return;
@@ -91,6 +91,10 @@
     if (SG && !SG.manken.acik) l.push(["urunler", "Mankende gör kapalı", ""]);
     if (SG && !SG.bildirim.acik) l.push(["urunler", "Bildirim gönderilemiyor", "Firebase anahtarı yok"]);
     if (k && k.sinir && k.n >= k.sinir * .8) l.push(["urunler", "Günlük görsel sınırına yaklaşıldı", sayi(k.n) + " / " + sayi(k.sinir)]);
+    G.fiyatlar.forEach(function (f) {
+      if (f.bekleyen) l.push(["fiyatlar", esc(f.ad) + ": yeni fiyat mağazada değiştirilmeyi bekliyor", tl(f.bekleyen.fiyat)]);
+      else if (f.normal > f.fiyat && f.bitis < Date.now()) l.push(["fiyatlar", esc(f.ad) + ": indirim bitti, mağazadaki fiyat hâlâ indirimli", tl(f.normal) + " olacak"]);
+    });
     if (!A.kur) l.push(["ayarlar", "Dolar kuru girilmedi", "Gider TL'ye çevrilemiyor"]);
     else if (Date.now() - A.kurAt > 30 * 864e5) l.push(["ayarlar", "Dolar kuru 30 günden eski", gun(A.kurAt)]);
     return l;
@@ -171,6 +175,17 @@
         "<h2>Gider nereye gitti</h2>" + tablo(["Özellik", "Üretilen", "Ölçülen gider"], tur.map(function (x) { return [x[1], x[2] || "–", usd(T[x[0]])]; }), "") +
         '<details open><summary>Bu sayılar nasıl hesaplandı</summary><p class="not" style="margin-top:0">' + not.join("<br>") + "</p></details>";
     },
+    fiyatlar: function () {
+      return baslik("Fiyatlar") + '<p class="alt">iPhone\'da çekilen tutarı App Store Connect belirler. Yeni fiyatı buraya kaydet, App Store\'da aynısını yap, sonra onayla.</p>' +
+        '<div class="liste" style="margin-top:16px">' + G.fiyatlar.map(function (f) {
+          var ind = f.normal > f.fiyat && f.bitis > Date.now(), b = f.bekleyen, u = esc(f.urun);
+          return '<div class="fiyat" data-fiyat="' + u + '"><div class="fust"><span><b>' + esc(f.ad) + '</b><br><span class="alt">' + (ind ? indirimYaz(f) + ", " + kisaGun(f.bitis) + " gününe kadar" : f.bas ? gun(f.bas) + " gününden beri" : "Satışa çıktığı gün kayıtlı değil") +
+            (f.apple ? " · App Store\'da son " + (f.apple.test ? "test satışı " : "satış ") + tl(f.apple.tutar) : "") + "</span></span><b>" + (ind ? "<s>" + tl(f.normal) + "</s> " : "") + tl(f.fiyat) + '</b><button class="btn line mini" data-fac="' + u + '" aria-expanded="' + (FU === f.urun) + '">' + (FU === f.urun ? "Kapat" : "Değiştir") + "</button></div>" +
+            (b ? '<div class="fbek"><p><b>Bekleyen fiyat: ' + tl(b.fiyat) + "</b>" + (b.normal > b.fiyat ? " · " + tl(b.normal) + " yerine, " + indirimYaz(b) + ", " + kisaGun(b.bitis) + " gününe kadar" : "") + '</p><p class="alt">1. <a href="https://appstoreconnect.apple.com/apps" target="_blank" rel="noopener">App Store Connect</a>\'te ' + u + " fiyatını " + tl(b.fiyat) + ' yap.<br>2. Değişiklik App Store\'da başlayınca onayla.</p><div class="satir"><button class="btn mini" data-fis="uygula">Mağazada değiştirdim</button><button class="btn line mini" data-fis="vazgec">Vazgeç</button></div></div>' : "") +
+            (FU === f.urun ? fiyatForm(f) : "") + '<p class="hata" id="fh_' + u + '" role="alert"></p></div>';
+        }).join("") + "</div>" +
+        '<p class="not">Üstü çizili fiyat yalnızca gerçekten uygulanmış fiyattır: indirimden önceki 10 günün en düşüğü. Uygulamada ekrandaki fiyat her zaman mağazadan gelir; ikisi aynı değilse indirim gösterilmez. Yıllık planın ve büyük jeton paketlerinin kazancı kendiliğinden hesaplanır.</p>';
+    },
     kodlar: function () {
       var H = V.hediyeler || [], dug = function (k) { return '<button class="btn line mini" data-kod="' + esc(k.kod) + '" data-kapali="' + (k.kapali ? 0 : 1) + '">' + (k.kapali ? "Yeniden aç" : "Durdur") + "</button>"; };
       return baslik("Kodlar") + '<h2>Influencer kuponları</h2><div class="satir" style="margin-bottom:12px"><input id="kkod" maxlength="24" placeholder="Yeni kod (ör. AYSE)" aria-label="Yeni kod" autocapitalize="characters" style="text-transform:uppercase"><input id="kad" maxlength="60" placeholder="Kimin (ör. Ayşe · Instagram)" aria-label="Kimin"><button class="btn" id="kekle">Kod ekle</button></div><p class="hata" id="khata" role="alert"></p>' +
@@ -195,7 +210,7 @@
     },
     ayarlar: function () {
       var A = G.ayar, uy = {}; G.uyeler.forEach(function (u) { uy[u.no] = u.eposta || u.ad || "e-posta yok"; });
-      var TUR = { odeme: "Ödeme ekranı", kod: "Kod", hediye: "Hediye kodu", hesap: "Kur ve kesintiler", jeton: "Jeton", plus: "Plus" };
+      var TUR = { odeme: "Ödeme ekranı", kod: "Kod", hediye: "Hediye kodu", hesap: "Kur ve kesintiler", jeton: "Jeton", plus: "Plus", fiyat: "Fiyat" };
       return baslik("Ayarlar") + '<h2>Ödeme ekranı</h2><div class="anahtar"><p><span class="durum' + (V.odeme ? " acik" : "") + '">' + (V.odeme ? "Açık" : "Kapalı") + '</span><br><span class="alt">Açıkken jetonu biten kişiye Dipbu Plus ve jeton paketleri gösterilir. Kapalıyken yalnızca jetonun ne zaman yenileneceği yazar.</span></p><button class="btn ' + (V.odeme ? "line" : "") + '" id="anahtar">' + (V.odeme ? "Kapat" : "Aç") + "</button></div>" +
         '<p class="not">Açmadan önce App Store Connect ve Google Play\'de ürünler (plus_aylik, plus_yillik, jeton_20, jeton_40, jeton_60) hazır olmalı.</p>' +
         '<h2>Kur ve kesintiler</h2><div class="ayar">' + [["kur", "1 USD kaç TL"], ["apple", "Apple payı %"], ["google", "Google payı %"], ["kdv", "Fiyattaki KDV %"]].map(function (x) { return "<label>" + x[1] + '<input id="a_' + x[0] + '" inputmode="decimal" value="' + (x[0] === "kur" && !A.kur ? "" : String(A[x[0]]).replace(".", ",")) + '"></label>'; }).join("") + '<button class="btn" id="kaydet">Kaydet</button></div><p class="hata" id="ahata" role="alert"></p>' +
@@ -204,6 +219,34 @@
         '<p style="margin-top:28px"><button class="btn line" id="cik">Çıkış yap</button></p>';
     }
   };
+  // --- Fiyatlar ---
+  var indirimYaz = function (f) { return "%" + Math.floor((1 - f.fiyat / f.normal) * 100 + 1e-9) + " indirim"; };
+  var ondalik = function (n) { return String(Math.round(n * 100) / 100).replace(".", ","); };
+  var fsayi = function (id) { var v = $(id).value.trim().replace(/\s|TL/gi, "").replace(",", "."); return v === "" ? NaN : +v; };
+  function fiyatForm(f) {
+    var e = f.esas, t = Date.now(), g = function (n) { return new Date(t + n * 864e5 + 108e5).toISOString().slice(0, 10); }, hazir = e.hazir && e.hazir <= t, taban = hazir ? e.dusuk : f.normal;
+    return '<div class="ayar" style="margin-top:14px"><label>Gerçek fiyat (TL)<input id="fn" inputmode="decimal" value="' + ondalik(taban) + '"></label><label>İndirim %<input id="fy" inputmode="decimal" value="0"' + (hazir ? "" : " disabled") + '></label><label>Son fiyat (TL)<input id="fs" inputmode="decimal" value="' + ondalik(taban) + '"></label>' +
+      '<label>İndirimin son günü<input id="fb" type="date" style="width:170px" min="' + g(0) + '" max="' + g(30) + '" value="' + g(14) + '"' + (hazir ? "" : " disabled") + '></label><button class="btn" data-fis="kaydet">Kaydet</button></div>' +
+      '<p class="not">' + (hazir ? "İndirim yaparsan gerçek fiyat " + tl(e.dusuk) + " olmalı (son 10 günün en düşüğü). İndirim en çok 30 gün sürer." : e.hazir ? "İndirim " + gun(e.hazir) + " gününden sonra yapılabilir: fiyat önce 10 gün uygulanmalı." : "İndirim için önce bu ürünün satışa çıktığını kaydet; fiyat 10 gün uygulanınca indirim açılır.") +
+      (f.plus ? " Abonelik fiyatı düşünce şimdiki aboneler de düşük fiyata geçer; sonradan yükseltirken Apple onlardan onay isteyebilir." : "") + "</p>" + (f.bas ? "" : '<p style="margin:10px 0 0"><button class="btn line mini" data-fis="basla">' + tl(f.fiyat) + " ile satışta</button></p>");
+  }
+  // Üç alan birbirine bağlı: fiyat ya da yüzde yazılınca son fiyat, son fiyat yazılınca yüzde hesaplanır
+  function fiyatHesap(id) {
+    var n = fsayi("fn"), y = fsayi("fy"), s = fsayi("fs");
+    if (id === "fs") { if (n > 0 && s >= 0) $("fy").value = s < n ? ondalik((1 - s / n) * 100) : "0"; }
+    else if (n > 0) $("fs").value = ondalik(n * (1 - (y > 0 && y < 100 ? y : 0) / 100));
+  }
+  function fiyatIslem(t) {
+    var u = t.closest("[data-fiyat]").dataset.fiyat, f = G.fiyatlar.filter(function (x) { return x.urun === u; })[0], is = t.dataset.fis, g = { urun: u, islem: is }, h = "fh_" + u;
+    if (is === "kaydet") {
+      g.normal = fsayi("fn"); g.fiyat = fsayi("fs"); g.bitis = $("fb").value;
+      if (isNaN(g.normal) || isNaN(g.fiyat)) { $(h).textContent = "Yalnızca sayı yaz (ör. 99,99)."; return; }
+    }
+    if (is === "uygula" && !confirm(f.ad + " App Store'da " + tl(f.bekleyen.fiyat) + " oldu mu? Sitedeki fiyat da şimdi değişecek.")) return;
+    if (is === "basla" && !confirm(f.ad + " bugün App Store'da " + tl(f.fiyat) + " ile satışta mı?")) return;
+    if (is === "kaydet") return yap(t, "/fiyat", g, h, function () { FU = ""; });
+    return yap(t, "/fiyat", g, h);
+  }
   function cubuk() {
     var l = V.gunler, m = Math.max.apply(null, l.map(function (r) { return r[GRAF] || 0; }).concat(1));
     return '<div class="cubuk">' + l.map(function (r, i) { var n = r[GRAF] || 0; return '<button data-gun="' + i + '" aria-label="' + gunAd(r) + ": " + sayi(n) + '"><i style="height:' + (n ? Math.max(2, n / m * 100) : 0).toFixed(1) + '%"></i></button>'; }).join("") + '</div><div class="uclar"><span>' + gunAd(l[0]) + "</span><span>Bugün</span></div>";
@@ -263,12 +306,12 @@
   // --- Olaylar ---
   function uyeKapat() { UYE = null; var d = $("uye"); if (d.close) d.close(); else d.removeAttribute("open"); }
   // Değişiklik: düğme kilitlenir, sonuç gelince sayfa yenilenir; hata kendi satırında yazar
-  function yap(t, yol, g, hataId) {
+  function yap(t, yol, g, hataId, sonra) {
     var h = $(hataId), no = UYE; t.disabled = true; if (h) h.textContent = "";
-    return cagir(yol, g).then(yukle).then(function () { if (no && UYE === no) return uyeAc(no); }).catch(function (x) { var e = $(hataId); if (e) e.textContent = x.message; else alert(x.message); t.disabled = false; });
+    return cagir(yol, g).then(function () { if (sonra) sonra(); return yukle(); }).then(function () { if (no && UYE === no) return uyeAc(no); }).catch(function (x) { var e = $(hataId); if (e) e.textContent = x.message; else alert(x.message); t.disabled = false; });
   }
   window.addEventListener("hashchange", function () { ciz(); scrollTo(0, 0); });
-  document.addEventListener("input", function (e) { if (e.target.id === "uara") { UARA = e.target.value; UN = 100; uyeCiz(); } });
+  document.addEventListener("input", function (e) { if (e.target.id === "uara") { UARA = e.target.value; UN = 100; uyeCiz(); } else if (/^f[nys]$/.test(e.target.id)) fiyatHesap(e.target.id); });
   document.addEventListener("change", function (e) { if (e.target.id === "usuz") { USUZ = e.target.value; UN = 100; uyeCiz(); } else if (e.target.id === "usira") { USIRA = e.target.value; uyeCiz(); } });
   document.addEventListener("mouseover", function (e) { var t = e.target.closest("[data-gun]"); if (t) $("grafYazi").innerHTML = grafYazi(+t.dataset.gun); });
   document.addEventListener("focusin", function (e) { var t = e.target.closest("[data-gun]"); if (t) $("grafYazi").innerHTML = grafYazi(+t.dataset.gun); });
@@ -287,6 +330,8 @@
     else if (t.id === "yenile") yukle();
     else if (t.id === "testbas") testBaslat();
     else if (t.id === "cik") { P = ""; try { sessionStorage.removeItem("dipbu-yonetim"); } catch (x) {} location.reload(); }
+    else if (t.dataset.fac) { FU = FU === t.dataset.fac ? "" : t.dataset.fac; ciz(); }
+    else if (t.dataset.fis) fiyatIslem(t);
     else if (t.id === "kekle") yap(t, "/kod", { kod: $("kkod").value, ad: $("kad").value }, "khata");
     else if (t.id === "hekle") yap(t, "/hediye", { adet: $("hadet").value, jeton: $("hjeton").value, ad: $("had").value }, "hhata");
     else if (t.dataset.kod) { n = t.dataset.kapali === "1"; if (!n || confirm(t.dataset.kod + " durdurulsun mu? Yeni kimse kullanamaz; daha önce kullananlar etkilenmez.")) yap(t, "/koddurum", { kod: t.dataset.kod, kapali: n }, ""); }
