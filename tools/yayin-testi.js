@@ -1316,6 +1316,23 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       { const h = hata.filter(x => !/Could not load script/.test(x)); bak("internet yok: JS hatası yok", !h.length, h.join(" · ")); }   // inmeyen dosya testin kendisi
     } finally { ENGEL.clear(); }
   });
+  /* Mağaza kampanyaları (22 Aralık 2026, tools/kampanya): kendiliğinden okunan kampanya mağaza sayfasında; bitince, 48 saattir doğrulanmayınca
+     ya da hiç kampanya yoksa bölüm kalkar, boş başlık kalmaz. Gün içinde biten kampanyada gerçek bitiş saati yazar. */
+  bolum(12, async () => {
+    let cik = ""; try { cik = require("child_process").execFileSync("node", [path.join(__dirname, "kampanya", "test.js")], { encoding: "utf8" }); } catch (e) { cik = String(e.stdout || e); }
+    bak("kampanya: okuyucunun kendi testi geçiyor", /hepsi geçti/.test(cik), cik.split("\n").filter(x => /KALDI/.test(x)).join(" · "));
+    const gun = n => new Date(Date.now() + 108e5 + n * 864e5).toISOString().slice(0, 10), an = sa => new Date(Date.now() + sa * 36e5).toISOString(), son = an(30), hata = [];
+    const k = (title, x) => Object.assign({ brand: "koton", title, badge: "%15", pct: 15, type: "indirim", gen: ["kadin", "erkek", "cocuk"], prod: ["Seçili ürünler"], channel: "online", end: gun(3), gor: an(-2), checked: gun(0) }, x);
+    const kur = l => w => { w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); let v; Object.defineProperty(w, "CAMPAIGNS", { configurable: true, get: () => v && l, set: y => { v = y; } }); };
+    const l = [k("Seçili ürünlerde sepette %15 indirim"), k("Öğlen biten kampanya denemesi", { end: gun(0), son }), k("Bitmiş kampanya denemesi", { end: gun(-1) }), k("Saati geçmiş kampanya denemesi", { son: an(-1) }), k("Doğrulanmamış kampanya denemesi", { gor: an(-49) }), k("Axess kartlara 6 aya varan taksit", { type: "taksit", perk: ["axess"] })];
+    const t = await ac("/marka/koton", kur(l)); await bekle(300); const b = t.d.querySelector("details.camps"), y = b ? b.textContent : "";
+    bak("kampanya: mağaza sayfasında yalnız geçerli olanlar", !!b && /sepette %15 indirim/.test(y) && /Öğlen biten/.test(y) && !/Bitmiş|Saati geçmiş|Doğrulanmamış/.test(y) && b.querySelector("summary b").textContent === "2", y.slice(0, 300));
+    const a = [...(b || t.d).querySelectorAll("a.deal")].find(x => /Öğlen/.test(x.textContent)); if (a) { a.click(); await bekle(400); } const s = new Date(son), dt = (t.d.querySelector(".timer") || {}).textContent || "", bilgi = (t.d.querySelector(".info") || {}).textContent || "";
+    bak("kampanya: gün içinde bitenin saati yazar, kapsamı “Seçili ürünler”", dt.includes("saat " + String(s.getHours()).padStart(2, "0") + ":" + String(s.getMinutes()).padStart(2, "0")) && /Seçili ürünler/.test(bilgi) && !/Mağazanın geneli/.test(bilgi), dt + " | " + bilgi); hata.push(...t.hatalar); t.w.close();
+    const o = await ac("/marka/koton", kur([])); await bekle(300);
+    bak("kampanya: hiç kampanya yoksa bölüm yok, ürünler duruyor", !o.d.querySelector("details.camps") && !/kampanyaları/.test(o.d.getElementById("app").textContent) && o.kart() > 0); hata.push(...o.hatalar); o.w.close();
+    bak("kampanya: JS hatası yok", !hata.length, hata.join(" · "));
+  });
   /* Yanlış anlaşılmayan yazılar (22 Aralık 2026): jetonun ne işe yaradığı, kuponun mağazada geçmediği, boy ve kilonun niye sorulduğu,
      kampanyası olmayan kartın "şu an yok" (desteklenmiyor) gibi görünmemesi ve silmenin sonucu, o ekranda yazar. */
   bolum(14, async () => {

@@ -26,6 +26,7 @@ if (errors.length) return finish();
 
 const B = W.BRANDS;
 const PRODS = new Set(W.PRODUCTS.map(p => p.k).concat("genel"));
+const KAPSAM = new Set(require("./kampanya/coz.js").KAPSAM);   // kampanyada "Seçili ürünler" gibi kategori olmayan kapsam
 const EVK = new Set(W.PRODUCTS.filter(p => p.g === "ev").map(p => p.k));   // ev ürününde cinsiyet yok
 const PERKS = new Set(W.PERK_GROUPS.flatMap(g => g.items.map(i => i.k)));
 const KINDS = new Set(["giyim", "ayakkabi", "icgiyim", "tesettur", "taki", "spor", "kozmetik", "ev", "coklu"]);
@@ -58,7 +59,7 @@ W.CAMPAIGNS.forEach((c, i) => {
   if (!TYPES.has(c.type)) err(`${id}: geçersiz type "${c.type}"`);
   if (typeof c.pct !== "number" || c.pct < 0 || c.pct > 95) err(`${id}: pct 0–95 arası sayı olmalı`);
   if (!Array.isArray(c.gen) || !c.gen.length || c.gen.some(g => !GENS.has(g))) err(`${id}: gen geçersiz`);
-  if (!Array.isArray(c.prod) || !c.prod.length || c.prod.some(p => !PRODS.has(p))) err(`${id}: prod geçersiz (${c.prod})`);
+  if (!Array.isArray(c.prod) || !c.prod.length || c.prod.some(p => !PRODS.has(p) && !KAPSAM.has(p))) err(`${id}: prod geçersiz (${c.prod})`);
   if (c.channel && !CHANNELS.has(c.channel)) err(`${id}: geçersiz channel "${c.channel}"`);
   (c.perk || []).forEach(p => { if (!PERKS.has(p)) err(`${id}: tanımsız perk "${p}"`); });
   if (c.start != null && !isDate(c.start)) err(`${id}: start tarihi geçersiz`);
