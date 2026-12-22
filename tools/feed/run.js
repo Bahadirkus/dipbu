@@ -22,7 +22,7 @@ const { evKat, evOlcu } = require("./ev.js");   // Dipbu Home: ev ürünlerinin 
 /* Beden kuralı (20 Aralık 2026, tools/feed/beden.js): feed'inde beden olmayan üründe bedenler ürün sayfasından okunur
    (tools/feed/beden-oku.js, "beden-sayfa" dalı, BEDEN_FILE); doğrulanmış gerçek bedeni olmayan ürün bedenli
    kategorilerde gizlenir (yalnızca tools/feed/beden-ayar.json "gizle" açıkken). */
-const BEDEN = require("./beden.js");
+const BEDEN = require("./beden.js"), PENCERE = require("./pencere.js");
 const AYNI = require("./ayni.js");   // aynı ürün birden çok mağazadaysa yalnız ucuz olanı listelenir
 let BDURUM = { v: 1, u: {} };
 const BADAY = {};   // mağaza → sayfası okunacak ürünler (katalog dalına beden-aday.json olarak yazılır)
@@ -567,6 +567,9 @@ function ayniAyikla(okunan, stores, report) {
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "degisti=" + (ayni ? "0" : "1") + "\n");
   if (ayni) console.log("Feed dosyalarının hiçbiri yenilenmemiş (ETag'ler bir öncekiyle aynı) — ağır yayın adımları atlanacak.");
   fs.writeFileSync(path.join(__dirname, "last-run.json"), JSON.stringify(report, null, 1));
+  /* Yönetim sayfası ve Worker için özet: hangi dönem tamamlandı, hangi mağazanın dosyası günlerdir üretilmiyor */
+  { const f = path.join(ROOT, "data", "yenileme.json"); let o = null; try { o = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) {}
+    fs.writeFileSync(f, JSON.stringify(PENCERE.ozet(report, o)) + "\n"); }
   if (!report.okStores) { console.error("Hiçbir feed okunamadı; dosyalar değiştirilmedi."); process.exit(1); }
   console.log(execFileSync("node", [path.join(ROOT, "tools", "build-products.js"), raw], { encoding: "utf8" }));
   console.log(execFileSync("node", [path.join(ROOT, "tools", "build-catalog.js"), raw], { encoding: "utf8" }));
