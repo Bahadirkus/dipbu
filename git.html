@@ -13,7 +13,7 @@
 <noscript><p>Mağazaya gitmek için JavaScript gerekiyor. <a href="/">Dipbu'ya dön</a></p></noscript>
 <script>
 (function () {
-  var A = ["ad.reklm.com","ayakkabidunyasi.com.tr","colins.com.tr","columbia.com.tr","dagi.com.tr","fitmoda.com","gap.com.tr","hatemoglu.com","hotic.com.tr","jeanslab.com","konyalisaat.com.tr","koton.com","kutahyaporselen.com","linens.com.tr","madamecoco.com","marksandspencer.com.tr","modanisa.com","reklm.com","saatvesaat.com.tr","sporthink.com.tr","sportive.com.tr","tac.com.tr","tr.puma.com"];
+  var A = ["ad.reklm.com","ayakkabidunyasi.com.tr","colins.com.tr","columbia.com.tr","dagi.com.tr","fitmoda.com","gap.com.tr","hatemoglu.com","hotic.com.tr","jeanslab.com","konyalisaat.com.tr","koton.com","kutahyaporselen.com","linens.com.tr","madamecoco.com","marksandspencer.com.tr","modanisa.com","reklm.com","saatvesaat.com.tr","slazenger.com.tr","sporthink.com.tr","sportive.com.tr","tac.com.tr","tr.puma.com"];
   var q = new URLSearchParams(location.search).get("u") || "", u = "", ok = false;
   try { u = decodeURIComponent(escape(atob(q.replace(/-/g, "+").replace(/_/g, "/")))); } catch (e) {}
   try { var h = new URL(u); ok = h.protocol === "https:" && A.some(function (d) { return h.hostname === d || h.hostname.slice(-d.length - 1) === "." + d; }); } catch (e) {}

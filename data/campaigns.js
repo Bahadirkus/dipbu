@@ -184,6 +184,7 @@ window.BRANDS = {
   konyalisaat:{ name:"Konyalı Saat",         kind:"taki",     url:"https://www.konyalisaat.com.tr",       color:"#7c2d12", checked:"2026-12-16" },
   fitmoda:    { name:"Fitmoda",              kind:"spor",     url:"https://www.fitmoda.com",              color:"#111827", checked:"2026-12-17" },
   /* Dipbu Home: ev & yaşam mağazaları */
+  slazenger:  { name:"Slazenger",            kind:"spor",     url:"https://www.slazenger.com.tr",         color:"#b91c1c", checked:"2026-12-22" },
   tac:        { name:"Taç",                  kind:"ev",       url:"https://www.tac.com.tr",               color:"#c8102e", checked:"2026-12-17" },
   linens:     { name:"Linens",               kind:"ev",       url:"https://www.linens.com.tr",            color:"#1f2937", checked:"2026-12-17" },
   madamecoco: { name:"Madame Coco",          kind:"ev",       url:"https://www.madamecoco.com",           color:"#111111", checked:"2026-12-17" },
@@ -686,7 +687,7 @@ window.TACTICS = [
 // Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
 window.AFF_OFFERS = { colins: 3678, sportive: 1603, columbia: 2487, puma: 56351, sporthink: 60536, hatemoglu: 62033, hotic: 60315,
   koton: 5533, ayakkabidunyasi: 61684, dagi: 61267, jeanslab: 62074, gap: 55899, ms: 56329, saatsaat: 4363, konyalisaat: 61796,
-  modanisa: 580, fitmoda: 61275, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144 };
+  modanisa: 580, fitmoda: 61275, slazenger: 61650, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144 };
 Object.entries(window.AFF_OFFERS).forEach(([k, id]) => { if (window.BRANDS[k]) window.BRANDS[k].aff = "https://ad.reklm.com/aff_c?offer_id=" + id + "&aff_id=44037"; });
 
 // ReklamStore feed'i ürün görsellerini yayıncıların kullanması için veriyor: feed mağazalarının görselleri gösterilir
