@@ -1190,8 +1190,36 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   await tik('[data-ksdeg="2"]', 1200); for (let i = 0; i < 40 && !t.d.querySelector("#sheet .ksa"); i++) await bekle(200);
   const sec = t.d.querySelectorAll("#sheet .ksa");
   bak("AI: Değiştir sayfası seçeneklerle açılıyor", sec.length >= 6, sec.length + " seçenek");
+  const secAd = sec[3] ? sec[3].querySelector("small").textContent : "";
   await (async () => { if (sec[3]) { sec[3].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul(); } })();
-  bak("AI: seçilen ürün panoya geldi", /seçenekten 4\./.test(t.d.querySelectorAll(".pano .ks")[2].querySelector(".ks-sira").textContent));
+  const parcaMetni = i => t.d.querySelectorAll(".pano .ks")[i].textContent;
+  bak("AI: seçilen ürün panoya geldi", !!secAd && parcaMetni(2).includes(secAd), secAd + " / " + parcaMetni(2).slice(0, 120));
+  /* Tümünü gör (22 Aralık 2026): parçanın kategorisindeki bütün modeller; arama ve tür süzer, seçilen model kombine gelir ve saklanır */
+  const secAc = async i => { await tik('[data-ksdeg="' + i + '"]', 600); for (let k = 0; k < 40 && !t.d.querySelector("#sheet [data-kssec]"); k++) await bekle(200); };
+  const tumBekle = async () => { for (let k = 0; k < 60 && (!t.d.querySelector("#tum-g [data-tumsecim]") || t.d.querySelector("#tum-g [data-tumbos]")); k++) await bekle(200); };
+  await secAc(2); await tik("#sheet [data-kstum]", 300); await tumBekle();
+  const tumN = () => +((t.d.getElementById("tum-say") || {}).textContent || "").replace(/ model.*/, "").replace(/\D/g, ""), tum0 = tumN();
+  bak("AI: Tümünü gör bütün modelleri açıyor", tum0 > 24 && t.d.querySelectorAll("#tum-g [data-tumsecim]").length >= 20, tum0 + " model");
+  const tumTur = t.d.querySelectorAll("#sheet [data-tumtur]");
+  if (tumTur[1]) { tumTur[1].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await tumBekle(); bak("AI: Tümünü gör'de tür süzülüyor", tumN() > 0 && tumN() < tum0, tumN() + " / " + tum0); tumTur[0].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await tumBekle(); }
+  const tq = t.d.getElementById("tum-q"); tq.value = "zzqqxx"; tq.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(500);
+  bak("AI: Tümünü gör'de olmayan model açıkça söyleniyor", /bulamadım/.test(t.d.getElementById("tum-say").textContent) && !t.d.querySelector("#tum-g .ksa"));
+  tq.value = ""; tq.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(500);
+  t.d.querySelector("#sheet [data-tumdaha]").dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await tumBekle();
+  const tumK = [...t.d.querySelectorAll("#tum-g [data-tumsecim]")], tumS = tumK[tumK.length - 1], tumAd = tumS.querySelector("small").textContent;
+  bak("AI: Daha fazla göster", tumK.length > 24, tumK.length + " kart");
+  tumS.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul();
+  bak("AI: Tümünü gör'den seçilen model kombine geldi", !t.d.querySelector("#sheet.open") && parcaMetni(2).includes(tumAd), tumAd + " / " + parcaMetni(2).slice(0, 120));
+  bak("AI: Tümünü gör'den seçilen model saklanıyor", (JSON.parse(t.w.localStorage.getItem("ir-ai") || "{}").kb.slotlar[2] || {}).u && t.d.querySelectorAll(".pano .ks")[1].querySelector(".pcard").getAttribute("href") === kilitli);
+  // Tümünü gör'den gelen modelden sonra da öneriler açılır ve kombine uyan bir ürüne dönülür
+  await secAc(2); const geriS = t.d.querySelectorAll("#sheet [data-kssec]")[1], geriAd = geriS ? geriS.querySelector("small").textContent : "";
+  if (geriS) { geriS.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul(); }
+  bak("AI: Tümünü gör'den sonra önerilere dönülüyor", !!geriAd && parcaMetni(2).includes(geriAd), geriAd);
+  /* Değiştir'de marka karışık gelir: havuzda çok marka varken tek marka pencereyi doldurmaz (koşu ayakkabısının 24 seçeneği Slazenger'dı) */
+  for (const [a, c] of [[{ kategori: "ayakkabi", arama: "koşu ayakkabısı", o: "spor" }, "erkek"], [{ kategori: "tisort", arama: "tişört", o: "gunluk" }, "kadin"], [{ kategori: "ayakkabi", arama: "sneaker", o: "gunluk" }, "kadin"]]) {
+    const r = t.w.DIPBU_TEST.ai.secenekler(a, c), m = {}; r.l.forEach(b => { m[b] = (m[b] || 0) + 1; }); const en = Math.max(...Object.values(m));
+    bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.havuz < 6 || (Object.keys(m).length >= 6 && en <= r.l.length / 2), Object.keys(m).length + " marka, en çok " + en + "/" + r.l.length + ", havuzda " + r.havuz);
+  }
   // Kombini kaydet: Favoriler → Kombinler'de ayrı kayıt, ürün favorilerine karışmaz
   const favOnce = [...JSON.parse(t.w.localStorage.getItem("ir-like") || "[]")].length;
   await tik("[data-kskaydet]", 300);
