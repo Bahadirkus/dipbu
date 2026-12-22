@@ -986,8 +986,6 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .seenrail{margin-top:18px}
 
 /* ===== Kargo birleştirme ve bildirim (v62) ===== */
-.it-ship{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--yellow-soft);color:var(--ink);font-size:13.5px;line-height:1.45}
-.it-ship.ok{background:var(--ok-soft);color:var(--ok)}
 .push-p{margin:4px 0 8px;font-size:15px;line-height:1.5;color:var(--ink-2)}
 
 /* Doğal dille arama: sorgudan anlaşılan şartlar (dokunulmaz; değiştirmek için arama düzenlenir) */

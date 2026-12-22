@@ -2324,12 +2324,8 @@
     const inCart = cart.some(c => c.u === x.u && (c.sz || "") === sel), need = sizes.length && !sel;
     const seen = (window.PRODUCT_SEEN || {})[x.s], seenTxt = an ? new Date(an.t + 108e5).toISOString().slice(11, 16) + ", mağazanın sayfasından" : seen ? fDay(parseDay(seen.slice(0, 10))) + " " + seen.slice(11, 16) : fLong(parseDay(x.seen));
     const genTxt = (x.g || []).length >= 3 ? "Herkes" : (x.g || []).map(g => GENDER_LABEL[g]).join(", ");
-    /* Kargo birleştirme: her mağaza ayrı kargo gönderir. Sepette başka mağaza varken bu açıkça söylenir ve
-       sepetteki mağazalarda aynı türden ürün varsa gösterilir (tek kargoda gelsin). */
-    const sm = new Set(cartRows().filter(r => r.ok).map(r => r.x.s)), adM = [...sm].filter(k => BRANDS[k]).map(k => BRANDS[k].name);   // yalnızca satın alınabilir sepet ürünlerinin mağazaları
-    const kargoNot = !sm.size || cart.some(c => c.u === x.u) ? "" : sm.has(x.s)
-      ? '<p class="it-ship ok">Sepetinde ' + esc(BRANDS[x.s].name) + " ürünü var; bu ürün onunla aynı kargoda gelir.</p>"
-      : '<p class="it-ship">Sepetindeki ürünler ' + esc(adM.join(", ")) + " mağazasından. Bu ürün " + esc(BRANDS[x.s].name) + " tarafından ayrı kargoyla gönderilir.</p>";
+    // Sepetteki mağazalarda aynı türden ürün varsa altta gösterilir (tek kargoda gelsin). "Ayrı kargoyla gönderilir" uyarısı kaldırıldı (22 Aralık 2026): kafa karıştırıyordu, sepet zaten mağaza mağaza ayrı.
+    const sm = new Set(cartRows().filter(r => r.ok).map(r => r.x.s));   // yalnızca satın alınabilir sepet ürünlerinin mağazaları
     const simSepet = sm.size && !sm.has(x.s) ? findsRaw().filter(y => y !== x && sm.has(y.s) && y.p === x.p && (y.g || []).some(g => (x.g || []).includes(g))).slice(0, 10) : [];
     const sim = mixBy(findsRaw().filter(y => y !== x && y.u !== x.u && !(x.md && y.md === x.md && y.s === x.s) && y.p === x.p && (y.g || []).some(g => (x.g || []).includes(g))), 10);   // aynı modelin başka rengi "benzer" değildir
     const nSepet = sepetSay(), cartBtn = '<a class="icon-btn cart-btn" href="#/sepet" aria-label="Sepetim' + (nSepet ? ", " + nSepet + " ürün" : "") + '">' + I.bag + (nSepet ? '<i class="cart-n">' + nSepet + "</i>" : "") + "</a>";
@@ -2348,7 +2344,7 @@
           ? '<p class="it-price"><s>' + tlx(x.ref || x.old) + '</s> <span class="pl">' + tlx(x.now) + '</span></p><p class="pbk it-bk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></p>"
           : '<p class="it-price">' + ((x.ref || x.old) > x.eff ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + "<b>" + tlx(x.eff) + "</b></p>") +
         ((x.ref || x.old) > x.eff ? '<p class="it-save">' + (x.ger ? "Ölçtüğümüz önceki fiyattan " : "Mağazanın yazdığı eski fiyattan ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" : "") +
-        renkBolum(x) + kargoNot + takipKutu(x) +
+        renkBolum(x) + takipKutu(x) +
         (sizes.length
           ? '<div class="it-sz" id="it-sz"><h3>' + bAdX(x) + (sel ? ' <span>' + esc(sel) + "</span>" : sik ? " <span>Sık seçtiğin: " + esc(sik) + "</span>" : "") + '</h3><div class="fopts">' +
               sizes.map(v => '<button class="fo sq' + (v === sel ? " on" : "") + (st[v] > 0 && st[v] <= 3 ? " low" : "") + '" data-item-sz="' + esc(v) + '" data-id="' + x.id + '" aria-pressed="' + (v === sel) + '">' + esc(v) + (st[v] > 0 && st[v] <= 3 ? '<i>son ' + st[v] + "</i>" : "") + "</button>").join("") +

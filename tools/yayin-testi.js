@@ -1245,6 +1245,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("anlaşılır: Dipbu onaylı listesinde ne demek olduğu yazıyor", /fiyatı son 30 günde düştü/.test((o.d.querySelector(".lsay") || {}).textContent || ""), (o.d.querySelector(".lsay") || {}).textContent); kapat(o);
     const a = await ac("/ai", kur()); await bekle(300);
     bak("anlaşılır: AI sayfasındaki davet ne kazandıracağını söylüyor", /haftada 3 kombini mankende ücretsiz gör/.test(metin(a)), metin(a).slice(0, 160)); kapat(a);
+    const W = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(W); const B = W.DEALS.find(x => x.sz && x.sz.length), D = W.DEALS.find(x => x.sz && x.sz.length && x.s !== B.s);
+    const u = await ac("/dipbu", kur({ "ir-cart": [{ u: B.u, sz: B.sz[0] }] })); await bekle(400); const kart = [...u.d.querySelectorAll(".pcard")].find(e => (W.DEALS.find(x => x.u === e.dataset.pu) || { s: B.s }).s !== B.s);
+    if (kart) { (kart.matches("a") ? kart : kart.querySelector("a[href]")).click(); await bekle(500); }
+    bak("ürün sayfası: sepette başka mağaza varken “ayrı kargoyla gönderilir” uyarısı yok", !!D && !!u.d.querySelector(".it-main") && !!u.d.querySelector(".cart-n") && !/ayrı kargo|aynı kargoda gelir\./.test(metin(u)), metin(u).slice(0, 160)); kapat(u);
     bak("anlaşılır: JS hatası yok", !hata.length, hata.join(" · "));
   });
   // 5) Dipbu AI: sorularla kombin, parça değiştirme/kilit/ekleme, tek ürün, fotoğrafta numaralı işaretler, Home Dipbu onaylı (API sahte)
