@@ -3506,7 +3506,9 @@
     try {
       let srv = !cekmek && typeof UYE.surum === "number" ? { veri: UYE.taban || {}, surum: UYE.surum } : null;
       for (let d = 0; d < 4; d++) {
-        if (!srv) { const r = await uyeCagir("GET", "/uye/veri"); if (r.hata) return false; srv = r; if (r.uye) Object.assign(UYE, { ad: r.uye.ad || UYE.ad, eposta: r.uye.eposta || UYE.eposta }); }
+        if (!srv) { const ot = UYE.oturum, r = await uyeCagir("GET", "/uye/veri"); if (r.hata || !UYE) return false; srv = r;
+          if (r.oturum && UYE.oturum === ot) { UYE.oturum = r.oturum; uyeKaydet(); }   // giriş süresi kullandıkça uzar
+          if (r.uye) Object.assign(UYE, { ad: r.uye.ad || UYE.ad, eposta: r.uye.eposta || UYE.eposta }); }
         const taban = UYE.taban || {}, sv = srv.veri || {}, bir = {};
         Object.keys(ES).forEach(k => { bir[k] = birlestir(ES[k].tur, taban[k], ES[k].al(), sv[k]); });
         const ayni = Object.keys(ES).every(k => JSON.stringify(bir[k]) === JSON.stringify(sv[k] || []));
@@ -3528,11 +3530,11 @@
     } finally { esKilit = false; if (esTekrar) { esTekrar = false; esitleZamanla(800); } }
   }
   // Giriş: sağlayıcının kimlik belgesi Dipbu'ya gider, oturum alınır, bu cihazdaki favoriler hesaba eklenir
-  async function uyeGiris(saglayici, token, ad) {
+  async function uyeGiris(saglayici, token, ad, kod) {
     if (!token) return;
     toast("Giriş yapılıyor…");
     const davet = load("ir-davet", "");   // kupon (davet bağlantısından ya da elle girilen): hesabı koda bağlar, ek hak vermez
-    const r = await uyeCagir("POST", "/uye/giris", Object.assign({ saglayici, token, ad: ad || "" }, davet ? { davet } : {}));
+    const r = await uyeCagir("POST", "/uye/giris", Object.assign({ saglayici, token, ad: ad || "" }, kod ? { kod } : {}, davet ? { davet } : {}));
     if (r.hata) { toast(r.hata); return; }
     UYE = { oturum: r.oturum, ad: r.uye.ad || "", eposta: r.uye.eposta || "", saglayici: r.uye.saglayici, taban: {}, at: 0 };
     uyeKaydet();
@@ -3558,7 +3560,7 @@
   }
   async function appleGiris() {
     if (NATIVE) {
-      try { const r = await NP.DipbuGiris.apple(); const ad = [r.givenName, r.familyName].filter(Boolean).join(" "); await uyeGiris("apple", r.identityToken, ad); }
+      try { const r = await NP.DipbuGiris.apple(); const ad = [r.givenName, r.familyName].filter(Boolean).join(" "); await uyeGiris("apple", r.identityToken, ad, r.authorizationCode); }
       catch (e) { const m = String((e && e.message) || e); if (!/iptal|cancel|1001/i.test(m)) toast("Apple ile giriş yapılamadı."); }
       return;
     }
@@ -3576,7 +3578,12 @@
     const r = await uyeCagir("POST", "/uye/sil");
     if (r.hata && r.oturum !== false) { toast(r.hata); return; }
     UYE = null; uyeKaydet(); sohbetCikis(true); bilHesapBitti(); track("account_delete", {});
-    toast("Hesabın ve hesaptaki bütün verilerin silindi."); soft(); hakDurum(true);
+    toast("Hesabın ve hesaptaki bütün verilerin silindi."); soft(); hakDurum(true); return r.apple;
+  }
+  // Apple bağlantısı bizden iptal edilemediyse (eski giriş): Apple bunu kişinin kendi ayarlarından kaldırmasını ister
+  function appleElle() {
+    openSheet('<div class="uyesil-s"><h2 id="sheet-t">Hesabın silindi</h2><p>Apple hesabında Dipbu bağlantısı duruyor. İstersen Apple hesabı ayarlarındaki “Apple ile Giriş Yap” listesinden kaldırabilirsin.</p>' +
+      '<a class="btn accent block" href="https://support.apple.com/tr-tr/102571" target="_blank" rel="noopener">Nasıl kaldırılır?</a><button class="btn line block" data-close-sheet>Tamam</button></div>');
   }
   /* Hesap silme onayı: alt pencerede hesaptaki favori, kombin ve beden profili sayıları (son eşitlenen hâl; sunucudaki
      güncel hâl gelince yenilenir). Pencere açıldıktan sonraki 0,7 sn içindeki dokunuş silmez: satıra çift dokunuş hesabı silmesin. */
@@ -3674,7 +3681,7 @@
     GIRIS_BEK = null;
     try { if (B.w) B.w.close(); } catch (e) {}
     if (NATIVE && NP.Browser && NP.Browser.close) NP.Browser.close().catch(() => {});
-    await uyeGiris(r.saglayici, r.token, r.ad || "");
+    await uyeGiris(r.saglayici, r.token, r.ad || "", r.kod);
     if (B.don && B.don !== routeNow() && /^#\//.test(B.don)) go(B.don);   // aynı sekmede girişten sonra kaldığı sayfa
     if (B.donus && !UYE) soft();   // giriş olmadı: "Giriş yapılıyor…" yerine yine giriş düğmeleri
     if (UYE && (B.is === "ai" || B.is === "kendinde") && !NATIVE) mankenSurdur(0, B.is);
@@ -4228,11 +4235,11 @@
   async function sohbetEsitle() {
     if (!UYE || !UYE.oturum) return false;
     if (sbKilit) { sbTekrar = true; return false; }
-    sbKilit = true; clearTimeout(sbSaat); const ot = UYE.oturum, hesap = sohbetHesap();
+    sbKilit = true; clearTimeout(sbSaat); const hesap = sohbetHesap();
     try {
       const E = sohbetEs(), yaz = sohbetler().filter(s => s.y), sil = E.sil || [];
       const r = await uyeCagir("POST", "/uye/sohbet", { surum: E.s || 0, sil, hepsi: E.hepsi || 0, yaz: yaz.map(s => { const o = Object.assign({}, s); delete o.y; delete o.h; return o; }) });
-      if (r.hata || !Array.isArray(r.yaz) || !Array.isArray(r.sil) || !UYE || UYE.oturum !== ot) return false;
+      if (r.hata || !Array.isArray(r.yaz) || !Array.isArray(r.sil) || !UYE || sohbetHesap() !== hesap) return false;
       const giden = new Map(yaz.map(s => [s.id, s.g])), gitti = new Set(sil), E2 = sohbetEs(), bekleyenSil = (E2.sil || []).filter(i => !gitti.has(i)), yok = new Set(r.sil.concat(bekleyenSil));
       const l = new Map(sohbetler().filter(s => !yok.has(s.id)).map(s => { if (s.y && giden.get(s.id) === s.g) { delete s.y; s.h = hesap; } return [s.id, s]; }));
       let degisti = r.sil.some(i => i === AI.id);
@@ -8795,7 +8802,7 @@
     if (d.uyeSilOnay !== undefined) {
       if (Date.now() - (uyeSilPencere.t || 0) < 700 || t.disabled) return;   // pencereyi açan dokunuşun ikincisi (çift dokunuş) silmez
       t.disabled = true; t.textContent = "Siliniyor…";
-      uyeSil().then(() => { if (!UYE) closeSheet(true); else { t.disabled = false; t.textContent = "Hesabımı kalıcı olarak sil"; } });
+      uyeSil().then(apple => { if (!UYE) { closeSheet(true); if (apple === "elle") appleElle(); } else { t.disabled = false; t.textContent = "Hesabımı kalıcı olarak sil"; } });
       return;
     }
     if (d.satin) { satinAl(d.satin); return; }

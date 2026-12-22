@@ -1941,14 +1941,14 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         istek.push([y, yol, g, (o && o.headers && o.headers.authorization) || ""]);
         const J = (st, j) => ({ ok: st < 300, status: st, json: async () => j });
         if (yol === "/uye/giris") return J(200, { oturum: "oturum.imza", uye: { ad: "Ali Veli", eposta: "ali@ornek.com", saglayici: g.saglayici }, yeni: false });
-        if (yol === "/uye/veri" && y === "GET") return J(200, { veri: sunucu.veri, surum: sunucu.surum, uye: { ad: "Ali Veli", eposta: "ali@ornek.com", saglayici: "google" } });
+        if (yol === "/uye/veri" && y === "GET") return J(200, { veri: sunucu.veri, surum: sunucu.surum, uye: { ad: "Ali Veli", eposta: "ali@ornek.com", saglayici: "google" }, oturum: istek[istek.length - 1][3] === "Bearer oturum.imza" ? "uzayan.imza" : undefined });
         if (yol === "/uye/veri" && y === "PUT") {
           // İlk yazışta başka cihaz araya girmiş olsun: 409 ve hesaptaki yeni hâl
           if (cakis) { cakis = 0; sunucu = { veri: Object.assign({}, sunucu.veri, { like: sunucu.veri.like.concat("https://www.koton.com/obur-cihaz") }), surum: 4 }; return J(409, { cakisma: true, veri: sunucu.veri, surum: 4 }); }
           if (g.taban !== sunucu.surum) return J(409, { cakisma: true, veri: sunucu.veri, surum: sunucu.surum });
           sunucu = { veri: g.veri, surum: sunucu.surum + 1 }; return J(200, { surum: sunucu.surum });
         }
-        if (yol === "/uye/sil") return J(200, { ok: true });
+        if (yol === "/uye/sil") return J(200, { ok: true, apple: "elle" });
         return J(404, { hata: "yok" });
       };
     };
@@ -1961,10 +1961,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("üyelik: birleştirme (kombin): değişen bu cihazdan, silinen düşer, yeniler ikisinden", JSON.stringify(N.map(o => o.id + ":" + o.v).sort()) === JSON.stringify(["1:2", "3:1", "4:1"]), JSON.stringify(N));
     await u.w.DIPBU_TEST.uye.giris("google", "sahte-belge", ""); await bekle(400); await u.durul();
     const durum = u.w.DIPBU_TEST.uye.durum(), likeler = JSON.parse(u.w.localStorage.getItem("ir-like") || "[]"), kayitK = JSON.parse(u.w.localStorage.getItem("ir-kombinler") || "[]");
-    bak("üyelik: giriş sonrası oturum kaydı ve ad", durum && durum.oturum === "oturum.imza" && durum.ad === "Ali Veli" && /Hesabım/.test(u.d.getElementById("app").textContent) && /Ali Veli/.test(u.d.getElementById("app").textContent), JSON.stringify(durum || {}).slice(0, 120));
+    bak("üyelik: giriş sonrası oturum kaydı ve ad", durum && durum.oturum === "uzayan.imza" && durum.ad === "Ali Veli" && /Hesabım/.test(u.d.getElementById("app").textContent) && /Ali Veli/.test(u.d.getElementById("app").textContent), JSON.stringify(durum || {}).slice(0, 120));
     bak("üyelik: bu cihazdaki, hesaptaki ve başka cihazın favorisi birleşti (çakışmadan sonra)", ["bu-cihazdaki-favori", "sunucudaki-favori", "obur-cihaz"].every(x => likeler.some(l => l.includes(x))) && kayitK.some(k => k.id === "srv1"), JSON.stringify(likeler));
     const putlar = istek.filter(i => i[0] === "PUT");
-    bak("üyelik: hesaba yazılan veri birleşik, oturum anahtarıyla", putlar.length === 2 && putlar[1][2].taban === 4 && putlar[1][2].veri.like.length === 3 && /^Bearer oturum\.imza$/.test(putlar[1][3]), JSON.stringify(putlar.map(p => [p[2].taban, (p[2].veri.like || []).length])));
+    bak("üyelik: hesaba yazılan veri birleşik, oturum anahtarıyla", putlar.length === 2 && putlar[1][2].taban === 4 && putlar[1][2].veri.like.length === 3 && /^Bearer uzayan\.imza$/.test(putlar[1][3]), JSON.stringify(putlar.map(p => [p[2].taban, (p[2].veri.like || []).length])));
     bak("üyelik: Google düğmesi profilde", /Google ile devam et/.test((u.d.querySelector('[data-uye-giris="google"]') || {}).textContent || "") || !!u.d.querySelector("[data-uye-cikis]"));
     // Bu cihazda favoriye eklenince birkaç saniye içinde hesaba yazılır
     const n0 = istek.filter(i => i[0] === "PUT").length, yeni = "https://www.koton.com/yeni-eklenen";
@@ -1988,6 +1988,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await tikU(sil(), 800); await tikU(onay(), 500);
     bak("üyelik: hesabımı sil alt pencereyle; sayılar yazar, çift dokunuş ve Vazgeç silmez, onaylayınca silinir, sonra oturum yok",
       /\d+ favori/.test(pencere) && /\d+ kombin/.test(pencere) && /\d+ kişi/.test(pencere) && !silindiMi1 && vazgec && istek.filter(i => i[1] === "/uye/sil").length === 1 && !u.w.localStorage.getItem("ir-uye"), pencere);
+    bak("üyelik: giriş süresi kullandıkça uzar (sunucunun verdiği yeni oturum hemen kullanılır)", istek.some(i => i[1] === "/uye/veri" && i[0] === "GET" && i[3] === "Bearer oturum.imza") && istek.filter(i => i[0] === "PUT" || i[1] === "/uye/sil").every(i => i[3] === "Bearer uzayan.imza"), istek.map(i => i[0] + i[1] + " " + i[3]).join(" | "));
+    bak("üyelik: Apple bağlantısı iptal edilemediyse nasıl kaldırılacağı söylenir", /Hesabın silindi/.test((u.d.querySelector("#sheet") || {}).textContent || "") && !!u.d.querySelector('#sheet a[href^="https://support.apple.com/"]'), (u.d.querySelector("#sheet") || {}).textContent);
     bak("üyelik: JS hatası yok", u.hatalar.length === 0, u.hatalar.join(" · "));
     u.w.close();
   } });

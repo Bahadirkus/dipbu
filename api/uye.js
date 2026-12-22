@@ -3,19 +3,25 @@
    Şifre yok: kimliği Google ya da Apple doğrular. Uygulama ya da site sağlayıcının verdiği kimlik belgesini (ID token)
    buraya gönderir; imza sağlayıcının yayımladığı açık anahtarlarla denetlenir, alıcı (aud) Dipbu'nun istemci kimliği,
    veren (iss) Google ya da Apple, süresi geçmemiş olmalı. Geçerliyse Dipbu kendi oturum anahtarını verir (180 gün).
+   Kullandıkça uzar: anahtar 30 günden eskiyse açılıştaki eşitleme (GET /uye/veri) yenisini de döndürür; 180 gün hiç açmayan çıkmış olur.
 
    Her üyenin verisi kendi Durable Object'inde durur (SQLite): profil (sağlayıcı, e-posta, ad) ve eşitlenen veri
    (favori ürünler, favori mağazalar, kaydedilen kampanyalar, kombinler, beden profilleri) ve Dipbu AI sohbetleri. Hesap silinince hepsi silinir.
 
    Uç noktalar (hepsi JSON):
      POST /uye/giris  { saglayici: "google" | "apple", token, ad? }  → { oturum, uye }
-     GET  /uye/veri   (Authorization: Bearer <oturum>)            → { veri, surum, uye }
+     GET  /uye/veri   (Authorization: Bearer <oturum>)            → { veri, surum, uye, oturum? }
      PUT  /uye/veri   { veri, taban }                              → { surum }  ya da 409 { veri, surum } (başka cihaz yazmış)
      POST /uye/sohbet { surum, yaz, sil, hepsi }                   → { surum, yaz, sil }  (Dipbu AI sohbetleri; aşağıda Uye.sohbet)
-     POST /uye/sil                                                 → { ok: true }  (hesap ve bütün veri silinir) */
-import { DurableObject } from "cloudflare:workers";
+     POST /uye/sil                                                 → { ok: true, apple? }  (hesap ve bütün veri silinir)
 
-const GUN = 864e5, OTURUM_SURE = 180 * GUN, EN_BUYUK_VERI = 512 * 1024;
+   Apple girişinin iptali (Apple TN3194): girişte Apple'ın verdiği tek kullanımlık kod, yenileme belirtecine çevrilip üyenin kendi nesnesinde
+   durur; yalnızca hesap silinirken Apple'a "bu bağlantıyı kaldır" demek için kullanılır. Gizli değişkenler APPLE_GIRIS_KEY (.p8 içeriği) ve
+   APPLE_GIRIS_KEY_ID; yoksa giriş ve silme aynen çalışır, silen kişiye bağlantıyı Apple ayarlarından kaldıracağı söylenir (apple: "elle"). */
+import { DurableObject } from "cloudflare:workers";
+import { jwtImzala } from "./hak.js";
+
+const GUN = 864e5, OTURUM_SURE = 180 * GUN, OTURUM_YENI = 30 * GUN, EN_BUYUK_VERI = 512 * 1024;
 const SAGLAYICI = {
   google: { jwks: "https://www.googleapis.com/oauth2/v3/certs", iss: ["accounts.google.com", "https://accounts.google.com"], aud: env => liste(env.GOOGLE_AUD) },
   apple: { jwks: "https://appleid.apple.com/auth/keys", iss: ["https://appleid.apple.com"], aud: env => liste(env.APPLE_AUD) }
@@ -72,6 +78,25 @@ export async function oturumOku(env, req) {
   return o && o.k && o.e > Date.now() ? o : null;
 }
 
+const appleHazir = env => !!(env.APPLE_GIRIS_KEY && env.APPLE_GIRIS_KEY_ID && env.APPLE_TEAM_ID);
+async function appleIste(env, yol, istemci, alan) {
+  const t = Math.floor(Date.now() / 1000), kid = String(env.APPLE_GIRIS_KEY_ID).trim();
+  const sir = await jwtImzala("ES256", env.APPLE_GIRIS_KEY, { alg: "ES256", kid }, { iss: env.APPLE_TEAM_ID, iat: t, exp: t + 300, aud: "https://appleid.apple.com", sub: istemci });
+  return fetch("https://appleid.apple.com/auth/" + yol, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(Object.assign({ client_id: istemci, client_secret: sir }, alan)).toString(), signal: AbortSignal.timeout(8000) });
+}
+// Girişteki kod → yenileme belirteci (kod 5 dakika geçerli, bir kez). Belirteç başka bir Apple kimliğine aitse saklanmaz. Hatası girişi etkilemez
+async function appleBagla(env, stub, ic, kod, donus) {
+  try {
+    const cid = Array.isArray(ic.aud) ? ic.aud[0] : ic.aud, r = await appleIste(env, "token", cid, Object.assign({ grant_type: "authorization_code", code: kod }, cid === (env.APPLE_BUNDLE || "app.dipbu") ? {} : { redirect_uri: donus }));
+    const j = await r.json().catch(() => ({})); let kim = ""; try { kim = JSON.parse(metin(b64uCoz(String(j.id_token).split(".")[1]))).sub; } catch (e) {}
+    if (!r.ok || !j.refresh_token || kim !== ic.sub) throw new Error("belirteç " + r.status + " " + String(j.error || "").slice(0, 40));
+    await stub.appleYaz({ b: j.refresh_token, c: cid });
+  } catch (e) { console.log(JSON.stringify({ olay: "apple_bagla", hata: String((e && e.message) || e).slice(0, 120) })); }
+}
+// Apple, daha önce geçersiz olmuş belirtece de 200 döner
+async function appleIptal(env, a) { try { return (await appleIste(env, "revoke", a.c, { token: a.b, token_type_hint: "refresh_token" })).ok; } catch (e) { return false; } }
+const IPTAL_ARA = [10 * 60e3, 3600e3, 6 * 3600e3, GUN, 2 * GUN];   // iptal olmazsa yeniden deneme araları; sonra belirteç de silinir
+
 /* Eşitlenen veri: yalnızca bilinen alanlar, makul boyutlarda. Sunucu içeriğe bakmaz; yalnızca biçimi ve boyutu denetler. */
 const ALAN = { like: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20 };
 function veriTemizle(v) {
@@ -101,7 +126,7 @@ export class Uye extends DurableObject {
   async kayit(p) {
     const eski = (await this.ctx.storage.get("profil")) || null, simdi = Date.now();
     const profil = { saglayici: p.saglayici, eposta: p.eposta || (eski && eski.eposta) || "", ad: p.ad || (eski && eski.ad) || "", olusturma: eski ? eski.olusturma : simdi, son: simdi, t: eski ? eski.t || 1 : 1 };
-    await this.ctx.storage.put("profil", profil);
+    await this.ctx.storage.put("profil", profil); await this.ctx.storage.delete("iptal");   // silip yeniden gelen: eski iptal yeni girişi düşürmesin
     return { ad: profil.ad, eposta: profil.eposta, saglayici: profil.saglayici, t: profil.t, yeni: !eski, olusturma: profil.olusturma };
   }
   // Yönetim (üye listesi): yalnızca profil bilgisi; eşitlenen veri verilmez
@@ -156,13 +181,24 @@ export class Uye extends DurableObject {
   async donusAl() {
     const v = await this.ctx.storage.get("donus"); if (!v) return null;
     await this.ctx.storage.deleteAll();
-    return Date.now() - v.at > 10 * 60e3 ? null : { saglayici: v.saglayici, token: v.token, ad: v.ad || "" };
+    return Date.now() - v.at > 10 * 60e3 ? null : { saglayici: v.saglayici, token: v.token, ad: v.ad || "", kod: v.kod || "" };
   }
-  async alarm() { if (await this.ctx.storage.get("donus")) await this.ctx.storage.deleteAll(); }   // yalnızca alınmamış giriş kayıtları
+  async appleYaz(a) { if (await this.ctx.storage.get("profil")) await this.ctx.storage.put("apple", a); }
+  // Silinen hesaptan yalnızca Apple'ın kabul etmediği iptal kalır; IPTAL_ARA aralıklarıyla yeniden denenir, sonra o da silinir
+  async iptalBekle(a) { if (await this.ctx.storage.get("profil")) return; await this.ctx.storage.put("iptal", { a, n: 0 }); await this.ctx.storage.setAlarm(Date.now() + IPTAL_ARA[0]); }
+  async alarm() {
+    if (await this.ctx.storage.get("donus")) return this.ctx.storage.deleteAll();   // alınmamış giriş kaydı
+    const i = await this.ctx.storage.get("iptal"); if (!i) return;
+    const ok = await appleIptal(this.env, i.a);
+    if (!(await this.ctx.storage.get("iptal"))) return;   // bu sırada yeniden üye oldu
+    if (ok || i.n + 1 >= IPTAL_ARA.length) return this.ctx.storage.delete("iptal");
+    await this.ctx.storage.put("iptal", { a: i.a, n: i.n + 1 }); await this.ctx.storage.setAlarm(Date.now() + IPTAL_ARA[i.n + 1]);
+  }
   async sil(t) {
     const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return false;
+    const apple = profil.saglayici === "apple" ? (await this.ctx.storage.get("apple")) || {} : null;
     await this.ctx.storage.deleteAll();
-    return true;
+    return { apple };
   }
 }
 
@@ -180,7 +216,8 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
       // Ad: Google belgesinde yazar; Apple adı yalnızca ilk girişte uygulamaya verir, uygulama onu da gönderir
       const ad = String(ic.name || [ic.given_name, ic.family_name].filter(Boolean).join(" ") || g.ad || "").trim().slice(0, 60);
       const eposta = ic.email && (ic.email_verified === undefined || ic.email_verified === true || ic.email_verified === "true") ? String(ic.email).slice(0, 120) : "";
-      const k = anahtarOf(s, ic.sub), u = await env.UYE.get(env.UYE.idFromName(k)).kayit({ saglayici: s, eposta, ad });
+      const k = anahtarOf(s, ic.sub), nesne = env.UYE.get(env.UYE.idFromName(k)), u = await nesne.kayit({ saglayici: s, eposta, ad });
+      if (s === "apple" && typeof g.kod === "string" && g.kod && g.kod.length < 2000 && appleHazir(env)) { const is = appleBagla(env, nesne, ic, g.kod, url.origin + "/uye/donus/apple"); if (kanca && kanca.arka) kanca.arka(is); else await is; }
       let hak = null; if (kanca && kanca.giris) try { hak = await kanca.giris(env, req, k, u, g); } catch (e) { hak = null; }
       return cevap(Object.assign({ oturum: await oturumYaz(env, k, u.t), uye: { ad: u.ad, eposta: u.eposta, saglayici: u.saglayici }, yeni: u.yeni }, hak ? { hak } : {}), 200, izinli);
     }
@@ -189,6 +226,7 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
     const stub = env.UYE.get(env.UYE.idFromName(o.k));
     if (yol === "/uye/veri" && req.method === "GET") {
       const r = await stub.oku(o.t); if (!r) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
+      if (o.e - Date.now() < OTURUM_SURE - OTURUM_YENI) r.oturum = await oturumYaz(env, o.k, o.t);   // kullandıkça uzar
       return cevap(r, 200, izinli);
     }
     if (yol === "/uye/veri" && req.method === "PUT") {
@@ -212,7 +250,10 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
     if (yol === "/uye/sil" && req.method === "POST") {
       const ok = await stub.sil(o.t); if (!ok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
       if (kanca && kanca.sil) try { await kanca.sil(env, o.k); } catch (e) {}
-      return cevap({ ok: true }, 200, izinli);
+      let apple; if (ok.apple) {
+        apple = "elle"; if (ok.apple.b && appleHazir(env)) { apple = "iptal"; if (!(await appleIptal(env, ok.apple))) try { await stub.iptalBekle(ok.apple); } catch (e) { apple = "elle"; } }
+      }
+      return cevap({ ok: true, apple }, 200, izinli);
     }
     return cevap({ hata: "yok" }, 404, izinli);
   } catch (e) {
@@ -254,6 +295,6 @@ export async function uyeDonus(req, env, url, cevap, izinli) {
   let ic = null; try { ic = await belgeDenetle(env, s, token); } catch (e) {}
   if (!ic || (ic.nonce && ic.nonce !== istek)) return donusSayfasi(false, kaynak);
   let ad = ""; if (s === "apple") try { const u = JSON.parse(String(f.get("user") || "{}")); ad = [u.name && u.name.firstName, u.name && u.name.lastName].filter(Boolean).join(" ").slice(0, 60); } catch (e) {}
-  await env.UYE.get(env.UYE.idFromName("donus:" + istek)).donusYaz({ saglayici: s, token, ad });
+  await env.UYE.get(env.UYE.idFromName("donus:" + istek)).donusYaz({ saglayici: s, token, ad, kod: s === "apple" ? String(f.get("code") || "").slice(0, 2000) : "" });
   return donusSayfasi(true, kaynak, istek);
 }
