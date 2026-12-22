@@ -134,6 +134,18 @@ const T2 = [
   T2.push(["toplu değişim mağazanın sitesiyle uyuşmuyorsa mağaza gizlenir; geçmiş ve fiyat alarmı yazılmaz", !!a && a.y.toplu.koton && a.y.toplu.koton.sonuc === "uyusmuyor" && a.n === 0 && a.h && !a.alarm]);
   if (process.env.AYRINTI && a) console.log(a.log.split("\n").filter(x => /TOPLU|GİZLİ/.test(x)).join("\n"), a.y, a.n, a.h, a.alarm);
 }
+/* Feed kopyası (sakli.js): sayfa okumasından sonraki kurulum feed'e hiç istek atmadan aynı listeyi verir, yeni okunan sepet fiyatını ekler */
+{
+  const D = path.join(T, "kopya"), kos = ek => { fs.rmSync(path.join(T, "data", "katalog"), { recursive: true, force: true }); fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true }); calis(ek);
+    return fs.readFileSync(path.join(T, "data", "products.js"), "utf8") + fs.readdirSync(path.join(T, "data", "katalog")).sort().filter(f => /^ms-/.test(f) || /^koton-/.test(f)).map(f => fs.readFileSync(path.join(T, "data", "katalog", f), "utf8")).join(""); };
+  const sade = s => s.replace(/\d{4}-\d\d-\d\d[T ][\d:.]+Z?/g, "").replace(/\d{4}-\d\d-\d\d/g, ""), uy = d => { try { execFileSync("node", [path.join(T, "tools", "feed", "sakli.js"), d], { stdio: "ignore" }); return true; } catch (e) { return false; } };
+  let a = "", b = "x", c = "", u = [], hata = ""; try { a = kos({ FEED_YAZ: D }); u.push(uy(D)); b = kos({ FEED_OKU: D, FEED_KAPALI: "1" }); c = kos({ FEED_OKU: D, FEED_KAPALI: "1", BEDEN_FILE: path.join(T, "b.json") });
+    const f = path.join(D, "koton.json"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("deneme", "baska")); u.push(uy(D)); u.push(uy(path.join(T, "yok"))); } catch (e) { hata = String(e.stdout || e).slice(-500) + String(e.stderr || "").slice(-500); }
+  if (hata) console.log(hata);
+  T2.push(["feed kopyasından kurulan liste feed'den kurulanla aynı, feed'e istek yok", a.length > 1000 && sade(a) === sade(b)]);
+  T2.push(["feed kopyasından kurulumda yeni okunan sepet fiyatı eklenir", c.includes("799.9") && !b.includes("799.9")]);
+  T2.push(["feed kopyası son okumanın değilse ya da yoksa kullanılmaz", u.join() === "true,false,false"]);
+}
 let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
 if (!process.env.TUT) fs.rmSync(T, { recursive: true, force: true }); else console.log(T);
 console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T2.length + ")");
