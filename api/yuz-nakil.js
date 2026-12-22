@@ -38,39 +38,41 @@ const gri = (a, x0, y0, w, h, adim) => {   // adim x adim ortalama
   return g;
 };
 // Avatarın yüz yaması (merkez cx,cy; yarı boy rx,ry) s ölçeğinde çıktının (cx+dx, cy+dy) noktasına en çok nerede benziyor
-function ara(A, O, y, adim, olcekler, mx, my, dx0, dy0) {
+function ara(A, O, y, adim, ayarlar, mx, my, dx0, dy0) {
   const rx = y.h * .28, ry = y.h * .34, cx = y.x, cy = y.y + y.h * .58, w = Math.floor(2 * rx / adim), h = Math.floor(2 * ry / adim), px = { data: new Uint8ClampedArray(4) };
   const ox = Math.round(cx + dx0 - mx - rx), oy = Math.round(cy + dy0 - my - ry), nx = Math.floor(2 * mx / adim) + 1, ny = Math.floor(2 * my / adim) + 1, gw = w + nx, G = gri(O, ox, oy, gw, h + ny, adim);
   // Yalnızca elipsin içi (yüz): köşelerdeki yaka, kapüşon ve zemin hizalamayı bozuyordu
   const I = [], J = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (Math.hypot((i + .5) / w * 2 - 1, (j + .5) / h * 2 - 1) < 1) { I.push(i); J.push(j); }
   const n = I.length, T = new Float32Array(n), K = Int32Array.from(I, (i, q) => J[q] * gw + i);
-  let en = { v: -2 };
-  for (const s of olcekler) {
-    let o = 0, k2 = 0;
-    for (let q = 0; q < n; q++) { const i = I[q], j = J[q]; ornek(A, cx + ((i + .5) * adim - rx) / s, cy + ((j + .5) * adim - ry) / s, px.data, 0); const g = px.data[0] * .3 + px.data[1] * .59 + px.data[2] * .11; T[q] = g; o += g; }
+  let en = { p: -2, v: -2 };   // p: baş boyu neredeyse hiç değişmez (0,97–1,04); uç ölçek ancak çok daha iyi benziyorsa seçilir
+  for (const [s, r] of ayarlar) {   // ölçek ve baş eğimi (radyan)
+    let o = 0, k2 = 0; const C = Math.cos(r) / s, S = Math.sin(r) / s;
+    for (let q = 0; q < n; q++) { const i = I[q], j = J[q]; const u = (i + .5) * adim - rx, t = (j + .5) * adim - ry; ornek(A, cx + u * C + t * S, cy - u * S + t * C, px.data, 0); const g = px.data[0] * .3 + px.data[1] * .59 + px.data[2] * .11; T[q] = g; o += g; }
     o /= n; for (let i = 0; i < n; i++) { T[i] -= o; k2 += T[i] * T[i]; }
     for (let b = 0; b < ny; b++) for (let a = 0; a < nx; a++) {
       let st = 0, sg = 0, gg = 0;
       for (let q = 0, p = b * gw + a; q < n; q++) { const g = G[p + K[q]]; st += T[q] * g; sg += g; gg += g * g; }
-      const v = st / Math.sqrt(k2 * Math.max(1, gg - sg * sg / n)); if (v > en.v) en = { v, s, dx: ox + a * adim - (cx - rx), dy: oy + b * adim - (cy - ry) };
+      const v = st / Math.sqrt(k2 * Math.max(1, gg - sg * sg / n)), p = v - 5 * (s - 1) * (s - 1) - r * r; if (p > en.p) en = { p, v, s, r, dx: ox + a * adim - (cx - rx), dy: oy + b * adim - (cy - ry) };
     }
   }
   return en;
 }
-// O yerinde değişir. Döner { ok, v, s, dx, dy }
+// O yerinde değişir. Döner { ok, v, s, r, dx, dy }
 export function nakil(A, O) {
   A = boyutla(A, O.width, O.height);
   const y = basYeri(A); if (!y) return { ok: false, neden: "bas" };
-  let e = ara(A, O, y, 4, [.9, .94, .98, 1.02, 1.06, 1.1], 24, 24, 0, -4);
-  if (e.v > .4) e = ara(A, O, y, 1, [-.03, -.015, 0, .015, .03].map(d => e.s + d), 4, 4, e.dx, e.dy);
+  const carp = (L, M) => L.flatMap(s => M.map(r => [s, r]));
+  let e = ara(A, O, y, 4, carp([.92, .95, .98, 1.01, 1.04, 1.07], [-.1, -.05, 0, .05, .1]), 24, 24, 0, -4);
+  if (e.v > .4) e = ara(A, O, y, 2, carp([e.s - .015, e.s, e.s + .015], [e.r - .025, e.r, e.r + .025]), 4, 4, e.dx, e.dy);
+  if (e.v > .4) e = ara(A, O, y, 1, carp([e.s - .007, e.s, e.s + .007], [e.r - .012, e.r, e.r + .012]), 2, 2, e.dx, e.dy);
   if (e.v < ESIK) return Object.assign(e, { ok: false, neden: "benzemez" });
-  const cx = y.x, cy = y.y + y.h * .6, ry = y.h * .4 * e.s, rx = y.h * .33 * e.s, W = O.width, merkezY = y.y + y.h * .58, X = cx + e.dx, Y = merkezY + e.dy + (cy - merkezY) * e.s;
+  const cx = y.x, cy = y.y + y.h * .6, ry = y.h * .4 * e.s, rx = y.h * .33 * e.s, W = O.width, merkezY = y.y + y.h * .58, C = Math.cos(e.r), S = Math.sin(e.r), X = cx + e.dx - (cy - merkezY) * e.s * S, Y = merkezY + e.dy + (cy - merkezY) * e.s * C;
   const x0 = Math.max(0, Math.floor(X - rx)), x1 = Math.min(W - 1, Math.ceil(X + rx)), y0 = Math.max(0, Math.floor(Y - ry)), y1 = Math.min(O.height - 1, Math.ceil(Y + ry)), w = x1 - x0 + 1, h = y1 - y0 + 1;
   const P = new Uint8ClampedArray(w * h * 4), M = new Float32Array(w * h), fo = [0, 0, 0], fp = [0, 0, 0]; let n = 0, k1 = 0, k2 = 0;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const k = j * w + i, d = Math.hypot((x0 + i - X) / rx, (y0 + j - Y) / ry); if (d >= 1) continue;
+    const k = j * w + i, u = (x0 + i - X) * C + (y0 + j - Y) * S, t = (y0 + j - Y) * C - (x0 + i - X) * S, d = Math.hypot(u / rx, t / ry); if (d >= 1) continue;
     const a = Math.min(1, (1 - d) / .28); M[k] = a * a * (3 - 2 * a);
-    ornek(A, cx + (x0 + i - X) / e.s, cy + (y0 + j - Y) / e.s, P, k * 4);
+    ornek(A, cx + u / e.s, cy + t / e.s, P, k * 4);
     if (d < .8) { const q = ((y0 + j) * W + x0 + i) * 4; for (let c = 0; c < 3; c++) { fo[c] += O.data[q + c]; fp[c] += P[k * 4 + c]; } k1 += O.data[q + 1] ** 2; k2 += P[k * 4 + 1] ** 2; n++; }
   }
   for (let c = 0; c < 3; c++) { fo[c] /= n; fp[c] /= n; }   // ışık, ten rengi ve karşıtlık çıktıdakine uyar
