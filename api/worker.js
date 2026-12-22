@@ -15,7 +15,7 @@ const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek, uyeDonus } from "./uye.js";
 import { Manken, mankenUcu, gkMankenUret } from "./manken.js";
-import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul } from "./hak.js";
+import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, frenSiniri } from "./hak.js";
 import { metinUsd } from "./maliyet.js";
 import { guncellemeTik, guncellemeOku } from "./guncelleme.js";
 import { Avatar, avatarUcu, avatarHesapSil } from "./avatar.js";
@@ -225,7 +225,7 @@ export default {
     const url = new URL(req.url), koken = req.headers.get("origin") || "", izinli = IZINLI_KOKEN.test(koken) ? koken : "";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: izinli ? {
       "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-dipbu-cihaz, x-dipbu-yonetim", "access-control-max-age": "86400", vary: "Origin" } : {} });
-    if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; return cevap({ ok: true, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", gunluk: +(env.MANKEN_GUNLUK || 40) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
+    if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; return cevap({ ok: true, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", fren: frenSiniri(env) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
     if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
     if (url.pathname.startsWith("/uye/donus/")) return uyeDonus(req, env, url, cevap, izinli);   // Google/Apple dönüşü (köken sağlayıcı)
     if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli, UYE_KANCA); }

@@ -16,7 +16,8 @@
    tohumla en çok iki kez daha denenir (yalnızca işaretlenince, ortalama maliyet ~%20 artar).
 
    Önbellek: aynı cinsiyet + aynı ürün fotoğrafları + aynı istem sürümü = aynı anahtar; görsel o anahtarın Durable
-   Object'inde saklanır, bir daha üretilmez. Günlük yeni görsel sınırı MANKEN_GUNLUK (varsayılan 150, yalnızca başarılı üretim sayılır).
+   Object'inde saklanır, bir daha üretilmez. Kişiyi yalnızca kendi hakkı durdurur; MANKEN_GUNLUK
+   (varsayılan 5000) kullanıcının görmediği acil durum frenidir: yalnızca ücretsiz üretimi sayar ve durdurur, Plus ve jetona dokunmaz.
 
    Uç noktalar:
      POST /manken { cins: "kadin" | "erkek", urunler: [{ img, ad, k, rol }], varsa? }  → { resim: "<adres>", yeni, kullanilan }
@@ -24,7 +25,7 @@
      GET  /manken/<anahtar>.jpg                                                → görsel (30 gün önbellek)
      GET  /manken/taban/<cins>/<tohum>.jpg                                     → manken adayları (tohum 1-8; bir kez üretilir) */
 import { DurableObject } from "cloudflare:workers";
-import { hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi } from "./hak.js";
+import { hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi, dakikaAnahtari, ucretliHak, frenSiniri } from "./hak.js";
 import { mankenUsd } from "./maliyet.js";
 import { kendindeUcu } from "./avatar.js";
 
@@ -352,11 +353,13 @@ async function jpegYap(env, veri) {
 
 export class Manken extends DurableObject {
   // Nesne türleri (adıyla): "k|<anahtar>" bir kombinin görseli · "sayac|<gün>" günlük üretim · "taban|<sürüm>|<cins>|<tohum>" manken
-  async kac() { return (await this.ctx.storage.get("n")) || 0; }   // yönetim özeti: bugün kaç görsel
+  // Sayaç: n bugünkü yeni görsel (hepsi) · u ücretsiz üretimde modelin çizdiği çıktı (işaretlenip atılanlar dahil: masraf onlarda da var) · d görsel küçültme kotası doldu (9422)
+  async kac() { const m = await this.ctx.storage.get(["n", "u", "d"]); return { n: m.get("n") || 0, ucretsiz: m.get("u") || 0, kotaDolu: !!m.get("d") }; }
   async bak(sinir) { return ((await this.ctx.storage.get("n")) || 0) < sinir; }
-  async say() {
-    const n = (await this.ctx.storage.get("n")) || 0;
-    await this.ctx.storage.put("n", n + 1);
+  async frenBak(sinir) { return ((await this.ctx.storage.get("u")) || 0) < sinir; }
+  async say(o) {   // o: { gorsel, ucretsiz, dolu }; boşsa bir görsel
+    const { gorsel = 0, ucretsiz = 0, dolu = 0 } = o || { gorsel: 1 }, m = await this.ctx.storage.get(["n", "u"]);
+    await this.ctx.storage.put({ n: (m.get("n") || 0) + gorsel, u: (m.get("u") || 0) + ucretsiz, ...(dolu ? { d: 1 } : {}) });
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 3 * 864e5);
     return true;
   }
@@ -381,15 +384,16 @@ export class Manken extends DurableObject {
     })();
     return this.isliyor;
   }
-  async olustur(istek, sinir, gun) {
+  // fren: ücretsiz üretimde günlük acil durum sınırı; 0 / boş: ücretli (Plus, jeton) ya da sistem görseli, sayılmaz ve durmaz
+  async olustur(istek, fren, gun) {
     if (await this.var_()) return { ok: true, yeni: false, kullanilan: await this.kullanilan() };
     // Aynı anda gelen aynı kombin bir kez üretilir; süren üretime katılan istek ücretsizdir (yeni: false → hakkı geri verilir)
     if (this.isliyor) return this.isliyor.then(s => Object.assign({}, s, { usd: 0 }, s.ok ? { yeni: false } : {}));   // maliyet yalnızca ilk isteğe yazılır
     this.isliyor = (async () => {
       const t0 = Date.now(); let birim = 0;   // bir denemenin maliyeti (liste fiyatı)
+      const sayac = this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun));
       try {
-        const sayac = this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun));
-        if (!(await sayac.bak(sinir))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
+        if (fren && !(await sayac.frenBak(fren))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
         const P = panolar(istek.urunler), tohum = TABAN_TOHUM[istek.cins];
         const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
         const yy = istek.taban && istek.yuzEkle ? yuzYeri(P) : null, yuz = yy ? await avatarYuzu(this.env, istek.taban) : null;   // Kendinde gör: yüz yakından
@@ -404,11 +408,12 @@ export class Manken extends DurableObject {
         const veri = await jpegYap(this.env, f.veri);
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
-        await sayac.say();
+        await sayac.say({ gorsel: 1, ucretsiz: fren ? f.deneme : 0 });
         kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, sn: (Date.now() - t0) / 1000 });
         return { ok: true, yeni: true, kullanilan: kul, usd: birim * f.deneme };
       } catch (e) {
-        const m = String((e && e.message) || e);
+        const m = String((e && e.message) || e), bos = fren && birim ? (e && e.isaret) || 0 : 0, dolu = /9422/.test(m) ? 1 : 0;
+        if (bos || dolu) try { await sayac.say({ ucretsiz: bos, dolu }); } catch (x) {}   // görsel çıkmasa da masrafı olan deneme frene yazılır
         kayit({ ok: false, cins: istek.cins, hata: m.slice(0, 200), parca: e && e.urun ? e.urun.k + " " + e.urun.img.slice(0, 120) : undefined, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
         return { ok: false, durum: 503, usd: birim * ((e && e.isaret) || 0), ayrinti: m.slice(0, 160), img: /^gorsel/.test(m) && e.urun ? e.urun.img : undefined,   // istemci o parçayı panoda işaretler
           hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
@@ -441,7 +446,7 @@ export async function gkMankenUret(env, kaynak) {
     const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
     if (await nes.var_()) { sonuc.push({ gun, cins, var: 1 }); continue; }
     if (!(await sayac.bak(8))) { sonuc.push({ gun, cins, sinir: 1 }); continue; }
-    const s = await nes.olustur(ist, 1e9, bugun);
+    const s = await nes.olustur(ist, 0, bugun);
     if (s.ok && s.yeni) await sayac.say();
     if (s.usd) await hakTuket(env, "", { tur: "sistem", adet: s.yeni ? 1 : 0, gorsel: s.yeni ? 1 : 0, usd: s.usd });
     sonuc.push({ gun, cins, ok: !!s.ok, yeni: !!s.yeni, hata: s.ok ? undefined : s.ayrinti || s.hata });
@@ -481,18 +486,16 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   }
   // varsa: yalnızca daha önce üretilmişse ver, üretme (günün kombini kartı: başkası ürettiyse görsel herkese ücretsiz görünür)
   if (g && g.varsa) return cevap({ yok: 1 }, 200, izinli);
-  // Önbellekte yoksa yeni üretim: adres başına dakikalık sınır (RL) ve günlük toplam sınır
-  if (env.RL) { const { success } = await env.RL.limit({ key: "m|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
-  const sinir = Math.max(0, +(env.MANKEN_GUNLUK || 150)), gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  // Önbellekte yoksa yeni üretim: kişi başına dakikalık sınır (RL) ve ücretsiz üretimde acil durum freni
+  if (env.RL) { const { success } = await env.RL.limit({ key: await dakikaAnahtari(req, env, g) }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+  const gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   /* Hak ayırma → üretim → sonuç (kesinleştir ya da geri ver) tek iş. İstemci beklerken sayfayı yenilerse Worker'ın isteği iptal
      edilir; iş ctx.waitUntil'e verildiği için yarıda kalmaz: görsel önbelleğe yazılır ve hak ya kesinleşir ya geri verilir. */
   const is = (async () => {
     // Kişinin hakkı (haftalık / Plus aylık / davet hediyesi / jeton): üretimden önce ayrılır, görsel çıkmazsa geri verilir
     const hak = await hakAl(req, env, "manken", g);
     if (hak && !hak.izin) return { limit: hak.limit };
-    // Ücretli haklar (Plus, jeton) günlük toplam sınıra takılmaz; o sınır yalnızca ücretsiz üretimi korur
-    const ucretli = !!(hak && hak.izin && (hak.kaynak === "jeton" || /^d:a:/.test(hak.kaynak)));
-    const s = await nes.olustur(ist, ucretli ? 1e9 : sinir, gun);
+    const s = await nes.olustur(ist, ucretliHak(hak) ? 0 : frenSiniri(env), gun);   // Plus ve jeton frene takılmaz
     if (!s.ok) { await hakGeri(env, hak); if (s.usd) await hakTuket(env, hak && hak.k, { tur: "mankende", usd: s.usd }); return { s }; }
     let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak, { tur: "mankende", gorsel: 1, usd: s.usd }); else await hakGeri(env, hak);   // aynı anda başkası ürettiyse ücretsiz
     return { s, kalan };

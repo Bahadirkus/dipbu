@@ -38,12 +38,13 @@ const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "IMAGES
 export class MankenT extends Manken { constructor(c, e) { super(c, E(e)); } }
 export class AvatarT extends Avatar { constructor(c, e) { super(c, E(e)); } }
 export class DefterT extends Defter { sql(s, b) { return this._q(s, ...(b || [])); } temizleT() { return this.temizle(); } }
-export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__t") { const g = await r.json(); return Response.json({ r: (await env.DEFTER.get(env.DEFTER.idFromName("defter"))[g.m](...(g.a || []))) ?? null }); } return W.fetch(r, E(env), ctx); } };` };
+export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__t") { const g = await r.json(), N = g.n ? env.MANKEN.get(env.MANKEN.idFromName(g.n)) : env.DEFTER.get(env.DEFTER.idFromName("defter")); return Response.json({ r: (await N[g.m](...(g.a || []))) ?? null }); } return W.fetch(r, E(env), ctx); } };` };
 const PS = oku("tools", "yonetim-parola.html"), OZET = await new Function(PS.slice(PS.indexOf("/*ozet*/"), PS.indexOf("/*son*/")) + ";return ozetUret;")()(PAROLA);
 const secenek = ek => ({ modules: [giris, ...fs.readdirSync(path.join(KOK, "api")).filter(f => f.endsWith(".js")).map(dosya)], modulesRoot: path.join(KOK, "api"), compatibilityDate: "2026-08-01", outboundService: disari,
   durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "MankenT"], ["DEFTER", "DefterT"], ["AVATAR", "AvatarT"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])),
   bindings: { GOOGLE_AUD: "gaud", APPLE_AUD: "", INCELEME_EPOSTA: "test@dipbu.app", GIRISSIZ_HAFTA: "0", MANKEN_GUNLUK: "150", APPLE_IAP_KEY: pem(ec), APPLE_IAP_KEY_ID: "k", APPLE_IAP_ISSUER: "i", GOOGLE_PLAY_SA: JSON.stringify({ client_email: "a@b", private_key: pem(rsa) }), ...ek } });
 const mf = new MF.Miniflare(secenek({ YONETIM_PAROLA_OZETI: OZET })), URL_ = String(await mf.ready).replace(/\/$/, "");
+const sayacIs = async (m, ...a) => (await (await fetch(URL_ + "/__t", { method: "POST", body: JSON.stringify({ n: "sayac|" + new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), m, a }) })).json()).r;
 const D = async (m, ...a) => (await (await fetch(URL_ + "/__t", { method: "POST", body: JSON.stringify({ m, a }) })).json()).r, sql = (s, ...b) => D("sql", s, b);
 const api = async (y, yol, g, kim, ek) => { const r = await fetch(URL_ + yol, { method: y, headers: Object.assign({ origin: KOKEN, "content-type": "application/json" }, kim && kim.c ? { "x-dipbu-cihaz": kim.c } : {}, kim && kim.o ? { authorization: "Bearer " + kim.o } : {}, ek || {}), body: g ? JSON.stringify(g) : undefined }); const ham = await r.text(); let j = {}; try { j = JSON.parse(ham); } catch (e) {} return { st: r.status, j, ham }; };
 const yon = (yol, g) => api(g ? "POST" : "GET", "/hak/yonetim/" + yol, g, null, { "x-dipbu-yonetim": PAROLA });
@@ -168,9 +169,21 @@ try {
     bak("geri dönüş: 9 gün sonra gelen 1. haftada sayılır; süresi dolmayan hafta boş; önceki 30 gün ve 30 günlük döküm var", kh && kh.donen[0] === 1 && kh.donen[1] === 0 && kh.donen[3] === null && O.gecenAy && O.gunler.length === 30, O.kohort); await sql("DELETE FROM hesap WHERE kim LIKE 'u:t:%'"); await sql("DELETE FROM aktif WHERE kim LIKE 'u:t:%'");
     await yon("ayar", { odeme: true }); await yon("ayar", { odeme: false }); O = (await yon("ozet")).j; const isl = O.islemler.map(i => i.tur + ":" + i.ayrinti);
     bak("işlem kaydı: yapılan her değişiklik yazılır, e-posta yazılmaz", O.odeme === false && ["odeme:Açıldı", "jeton:+10 jeton · görsel çıkmadı", "plus:30 gün Plus", "kod:AYSE durduruldu", "hesap:Kur 0 → 40,5, Apple payı 30 → 15"].every(x => isl.includes(x)) && !/@|u:google/.test(JSON.stringify(await sql("SELECT * FROM islem"))), isl);
-    bak("günlük görsel sınırı: bugünkü sayı ve sınır", V.kapasite && V.kapasite.sinir === 150 && V.kapasite.n === 4, V.kapasite);
+    bak("yeni görsel sayısı, ücretsiz çıktı (atılan denemeler dahil, ücretliler hariç) ve acil durum freni", V.kapasite && V.kapasite.sinir === 150 && V.kapasite.n === 4 && [6, 7].includes(V.kapasite.ucretsiz) && V.kapasite.kotaDolu === false, V.kapasite);
     await api("POST", "/uye/sil", {}, C); bak("hesap silinince numarası bulunamaz", (await yon("uye", { no: c })).st === 404); V = await genel();
   }
+
+  // === Acil durum freni: yalnızca ücretsiz haftalık hakkı durdurur ===
+  { const F = await uye("fren", "fren@ornek.com"), P = await uye("arti", "arti@ornek.com"), J = await uye("jetonlu", "jetonlu@ornek.com"), S = await uye("deneme", "deneme@ornek.com"), kalan = async k => (await api("GET", "/hak/durum", null, k)).j;
+    await sql("UPDATE hesap SET plus_bitis = ? WHERE kim = ?", Date.now() + 20 * GUN, P.kim); await sql("UPDATE hesap SET jeton = 5 WHERE kim = ?", J.kim); await sql("UPDATE hesap SET sinirsiz = 1 WHERE kim = ?", S.kim);
+    const ilk = await manken(F); for (let i = 0; i < 3; i++) await manken(J);   // J'nin ücretsiz hakkı bitti, sırada jeton
+    await sayacIs("say", { ucretsiz: 150 }); const s0 = await sayacIs("kac");
+    const f = await manken(F), kf = await kalan(F); bak("fren dolunca: ücretsiz üretim durur, hakkı geri verilir", ilk.st === 200 && f.st === 429 && /bugünlük doldu/.test(f.j.hata) && kf.manken.kalan === 2, [f.j, kf]);
+    const l = []; for (const k of [P, J, S]) l.push((await manken(k)).st); const s1 = await sayacIs("kac");
+    bak("fren dolu olsa da: Plus, jeton ve deneme hesabı üretir; ücretsiz sayacını artırmaz", l.join() === "200,200,200" && (await kalan(J)).jeton === 4 && s1.ucretsiz === s0.ucretsiz && s1.n === s0.n + 3, [l, s0, s1]);
+    await sayacIs("say", { ucretsiz: -150 }); const b0 = await sayacIs("kac"); await manken(F, "Hatauc"); const b1 = await sayacIs("kac");
+    bak("görsel çıkmayan ücretsiz deneme de frene yazılır (hakkı geri verilse bile)", b1.ucretsiz === b0.ucretsiz + 3 && b1.n === b0.n && (await kalan(F)).manken.kalan === 2, [b0, b1]);
+    for (const k of [F, P, J, S]) await api("POST", "/uye/sil", {}, k); V = await genel(); }
 
   // === Saklama ve silme ===
   const tb = V.donem.tumu; await api("POST", "/uye/sil", {}, A); V = await genel();
