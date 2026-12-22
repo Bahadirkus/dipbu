@@ -1254,7 +1254,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
 
     const s = await ac("/profil", kur({ "ir-kisiler": [kisi] }));
     tik(s, 'a[href*="/kisi/kx"]'); await olana(() => s.d.querySelector("[data-kisi-sil]")); tik(s, "[data-kisi-sil]"); await olana(() => s.d.querySelector("#sheet [data-onay]")); tik(s, "#sheet [data-onay]");
-    await olana(() => s.w.location.pathname === "/profil" && /Kişi ekle/.test(metin(s))); s.w.history.back(); await bekle(500);
+    await olana(() => s.w.location.pathname === "/profil" && /Kendini ekle/.test(metin(s))); s.w.history.back(); await bekle(500);
     bak("kişi silinince geri tuşu silinen kişiyi açmıyor", !/bulunamadı/.test(metin(s)) && !/\/kisi\//.test(s.w.location.pathname), s.w.location.pathname); hata.push(...s.hatalar); s.w.close();
 
     const paylas = [], g = await ac("/", kur({}, w => { w.navigator.share = async o => { paylas.push(o.text); }; }));
