@@ -158,6 +158,15 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       await p.kapan(null);
       bak("sırayla öde: son mağazadan sonra 'Sıradaki' yok", !p.t.d.querySelector("[data-sira-sonraki]") && !!p.t.d.querySelector("[data-sira-bitir]"));
       bak("sırayla öde: JS hatası yok", p.t.hatalar.length === 0, p.t.hatalar.join(" | ")); p.t.w.close();
+      bak("sepet: genel sürücü mağazanın sepet sayfasında başlar, arada ürün sayfası yüklenmez", p.acilan[0].yerinde === 1 && /\/cart$/.test(p.acilan[0].url), JSON.stringify([p.acilan[0].yerinde, p.acilan[0].url]));
+      // Sitede (uygulama dışında): "Ödemeye geç" uygulamayı indirme penceresini açar; mağaza adresi yokken bağlantı konmaz, ürünleri mağazada açma yolu kalır
+      { const s = await ac("/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-cart", JSON.stringify(uc.slice(1).map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n })))); });
+        const d = [...s.d.querySelectorAll("[data-cart-go]")], sh = () => s.d.querySelector("#sheet.open") || s.d.getElementById("sheet");
+        bak("site sepeti: mağaza düğmesi 'Ödemeye geç' yazar", d.length === 2 && d.every(b => b.textContent === "Ödemeye geç"), d.map(b => b.textContent).join());
+        s.w.DIPBU_UYGULAMA = { ios: "", android: "" }; d[0].click(); await bekle(400);
+        bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
+        sh().querySelector("[data-cart-ac]").click(); await bekle(400);
+        bak("site sepeti: ürünler mağazanın sitesinde açılabilir", !!sh().querySelector('a.step-link[href^="https:"]') && s.hatalar.length === 0, s.hatalar.join(" | ")); s.w.close(); }
       const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
       await q.bas("[data-sira-sepet]");
