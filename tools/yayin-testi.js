@@ -1322,7 +1322,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const kur = ek => w => { w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); }, hata = [];
     const metin = t => t.d.getElementById("app").textContent, kapat = t => { hata.push(...t.hatalar); t.w.close(); };
     const p = await ac("/profil", kur()); await bekle(300);
-    bak("anlaşılır: girişte jetonun ne olduğu ve ilk girişin üyelik olduğu yazıyor", /1 jeton = 1 Mankende gör/.test(metin(p)) && /ilk girişte üye olursun/i.test(metin(p)), metin(p).slice(0, 200));
+    bak("anlaşılır: girişte jetonun ne olduğu ve ilk girişin üyelik olduğu yazıyor", /1 jeton = 1 Mankende gör/.test(metin(p)) && /İlk girişte üye olursun/.test(metin(p)), metin(p).slice(0, 200));
     bak("anlaşılır: kupon mağaza kuponu sanılmıyor", /Dipbu kuponun var mı\?/.test(metin(p)) && /mağazada geçmez/.test(metin(p)));
     p.d.querySelector("[data-reset]").click(); bak("anlaşılır: silmeden önce geri alınamayacağı yazıyor", /Geri alınamaz/.test(p.d.getElementById("reset-label").textContent), p.d.getElementById("reset-label").textContent); kapat(p);
     const k = await ac("/kisi/yeni", kur()); await bekle(300);
