@@ -40,10 +40,7 @@ jobs:
           BEDEN: "1"
           ORNEK: ${{ inputs.ornek }}
           MARKA_TUM: ${{ inputs.marka_tum }}
-        run: ${{ inputs.magazalar == 'ayni' && 'bash tools/feed/ayni-tani.sh' || format('node tools/feed/alanlar.js {0}', inputs.magazalar) }}
+        run: node tools/feed/alanlar.js ${{ inputs.magazalar }}
       - name: Mağaza geneli sepet indirimleri (dosyaya yazılmaz, yalnızca log)
         if: ${{ always() }}
         run: cp data/products.js /tmp/p.js && AYRINTI=1 node tools/feed/sepet-teklif.js /tmp/p.js
-      - uses: actions/upload-artifact@v4
-        if: ${{ inputs.magazalar == 'ayni' }}
-        with: { name: kat, path: /tmp/cikti, retention-days: 1 }
