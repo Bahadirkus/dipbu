@@ -101,12 +101,30 @@
     if (e.length) l.push(["urunler", sayi(e.length) + " mağaza fiyat dosyasını yenilemiyor", e.map(function (k) { return esc((B[k] || {}).name || k) + " (" + kisaGun(YN.eski[k]) + ((YN.gizli || []).indexOf(k) >= 0 ? ", ürünleri gizlendi" : (YN.sayfa || []).indexOf(k) >= 0 ? ", fiyat sitesinden okunuyor" : "") + ")"; }).join(", ")]);
     return l;
   }
+  // Kendiliğinden izleme (api/izleme.js): bozulan mağaza, yapay zekâ modelleri
+  var MODEL_AD = { foto: "Fotoğraf araması", yazi: "Dipbu AI" };
+  function izlemeUyari() {
+    var l = [], Z = G.izleme, B = window.BRANDS || {}; if (!Z) return l;
+    var hazir = function (is, m) { return Z.sinav.some(function (x) { return x.is === is && x.yedek && x.ok && x.model !== m; }); };
+    Z.bozuk.forEach(function (b) { if (b.ne === "gizli") return;   // dosyası eski mağaza yukarıda yazıyor
+      l.push(["urunler", esc((B[b.s] || {}).name || b.s) + (b.ne === "azaldi" ? ": ürün sayısı birden düştü" : ": ürün dosyası okunamıyor"), b.ne === "azaldi" ? sayi(b.once) + " yerine " + sayi(b.n) : tarih(Date.parse(b.t)) + " gününden beri"]); });
+    Z.kapali.forEach(function (m) { var is = Object.keys(MODEL_AD).filter(function (i) { return Z.sinav.some(function (x) { return x.is === i && x.model === m && !x.yedek; }); })[0]; l.push(["urunler", "Bir yapay zekâ modeli kapandı", is && hazir(is, m) ? MODEL_AD[is] + " yedek modelle çalışıyor" : "Yerine yenisi seçilmeli"]); });
+    Z.duyuru.forEach(function (d) { l.push(["urunler", "Bir yapay zekâ modeli kapanacak", esc(d.model.split("/").pop()) + (d.tarih ? ", " + gun(Date.parse(d.tarih)) : "")]); });
+    Z.sinav.forEach(function (x) { if (!x.ok && x.n >= 3) l.push(["urunler", MODEL_AD[x.is] + (x.yedek ? ": yedek model hazır değil" : ": model denemeyi geçemedi"), esc(x.model.split("/").pop())]); });
+    return l;
+  }
+  // Türü tanınmadığı için listeye alınmayan ürünler (tools/feed/izle.js). Öneri yalnızca aynı türün tanınan ürünleri tek kategorideyse yazılır.
+  function turler() {
+    var t = (G.izleme || {}).tur, B = window.BRANDS || {}, P2 = {}; if (!t || !t.n) return ""; (window.PRODUCTS || []).forEach(function (p) { P2[p.k] = p.name; });
+    return "<h2>Türü tanınmayan ürünler</h2>" + tablo(["Mağaza", "Mağazadaki türü", "Ürün", "Örnek", "Öneri"], t.l.map(function (x) { return [esc((B[x[0]] || {}).name || x[0]), esc(x[1] || "–"), sayi(x[2]), esc(x[3]), x[4] ? esc(P2[x[4]] || x[4]) : "–"]; }), "3 ve daha çok ürünü olan tür yok.", [1, 3, 4]) +
+      '<p class="not">Son okumada ' + sayi(t.n) + " ürünün türü anlaşılamadı, yanlış yere konmasın diye listeye alınmadı.</p>";
+  }
   // Yalnızca bir şey yapılması gereken durumlar
   function uyarilar() {
     var l = [], A = G.ayar, k = G.kapasite, eski = magazalar().filter(function (m) { return m.t && Date.now() - m.t > 36 * 36e5; });
     ISLER.forEach(function (x) { var r = IS[x[0]]; if (r && /^(failure|timed_out|startup_failure)$/.test(r.s)) l.push(["urunler", x[1] + " başarısız oldu", tarih(r.t)]); });
     if (eski.length) l.push(["urunler", sayi(eski.length) + " mağazanın ürünleri 36 saattir yenilenmedi", esc(eski.slice(0, 3).map(function (m) { return m.ad; }).join(", ")) + (eski.length > 3 ? "…" : "")]);
-    l = l.concat(guncellemeUyari());
+    l = l.concat(guncellemeUyari(), izlemeUyari());
     if (SG && !SG.manken.acik) l.push(["urunler", "Mankende gör kapalı", ""]);
     if (SG && !SG.bildirim.acik) l.push(["urunler", "Bildirim gönderilemiyor", "Firebase anahtarı yok"]);
     if (G.geri && !G.geri.ok) l.push(["urunler", "Üye kaydını geri yükleme denemesi çalışmadı", tarih(G.geri.t)]);
@@ -116,8 +134,9 @@
       if (f.bekleyen) l.push(["fiyatlar", esc(f.ad) + ": yeni fiyat mağazada değiştirilmeyi bekliyor", tl(f.bekleyen.fiyat)]);
       else if (f.normal > f.fiyat && f.bitis < Date.now()) l.push(["fiyatlar", esc(f.ad) + ": indirim bitti, mağazadaki fiyat hâlâ indirimli", tl(f.normal) + " olacak"]);
     });
-    if (!A.kur) l.push(["ayarlar", "Dolar kuru girilmedi", "Gider TL'ye çevrilemiyor"]);
-    else if (Date.now() - A.kurAt > 30 * 864e5) l.push(["ayarlar", "Dolar kuru 30 günden eski", gun(A.kurAt)]);
+    if (!A.kur) l.push(["ayarlar", "Dolar kuru henüz alınmadı", "Gider TL'ye çevrilemiyor"]);
+    else if (A.kurElle && Date.now() - A.kurAt > 30 * 864e5) l.push(["ayarlar", "Elle girilen dolar kuru 30 günden eski", gun(A.kurAt)]);
+    else if (!A.kurElle && Date.now() - A.kurAt > 10 * 864e5) l.push(["ayarlar", "Resmî dolar kuru 10 gündür alınamıyor", gun(A.kurAt)]);
     return l;
   }
   // --- Test: canlı siteyi denetler (assets/denetim.js). Hiçbir şeyi değiştirmez, mağazalara istek gitmez ---
@@ -228,6 +247,8 @@
         '<div class="iki2"><section><h2>Otomatik işler</h2><div class="liste"><div><span>Fiyat güncellemesi</span><span>' + (YN ? (gecikme() ? '<span class="eksi">Gecikti</span>' : '<span class="iyi">Zamanında</span>') + " · " + tarih(YN.at) : "Alınamadı") + "</span></div>" + ISLER.map(function (x) { var r = IS[x[0]]; return r ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener"><span>' + x[1] + "</span><span>" + (D[r.s] || '<span class="eksi">Başarısız</span>') + " · " + tarih(r.t) + "</span></a>" : "<div><span>" + x[1] + "</span><span>" + (r === null ? "Alınamadı" : "Yükleniyor…") + "</span></div>"; }).join("") + "</div></section>" +
         '<section><h2>Hizmetler</h2><div class="liste">' + acik("Mankende gör", function (s) { return s.manken.acik; }) + acik("Bildirim", function (s) { return s.bildirim.acik; }) + acik("Google ile giriş", function (s) { return s.uye.google; }) + acik("Apple ile giriş", function (s) { return s.uye.apple; }) + "<div><span>Üye kaydını geri yükleme</span><span>" + (G.geri ? (G.geri.ok ? '<span class="iyi">Denendi</span>' : '<span class="eksi">Çalışmadı</span>') + " · " + tarih(G.geri.t) : "Henüz denenmedi") + "</span></div></div></section></div>" +
         "<h2>Mağazalar</h2>" + tablo(["Mağaza", "Ürün", "Son yenileme"], M.map(function (m) { return [esc(m.ad), sayi(m.n), (Date.now() - m.t > 36 * 36e5 ? '<span class="eksi">' : "<span>") + tarih(m.t) + "</span>"]; }), "Ürün listesi alınamadı.") + '<p class="not">Kırmızı: 36 saatten uzun süredir yenilenmedi.</p>';
+        '<section><h2>Hizmetler</h2><div class="liste">' + acik("Mankende gör", function (s) { return s.manken.acik; }) + acik("Bildirim", function (s) { return s.bildirim.acik; }) + acik("Google ile giriş", function (s) { return s.uye.google; }) + acik("Apple ile giriş", function (s) { return s.uye.apple; }) + "</div></section></div>" +
+        "<h2>Mağazalar</h2>" + tablo(["Mağaza", "Ürün", "Son yenileme"], M.map(function (m) { return [esc(m.ad), sayi(m.n), (Date.now() - m.t > 36 * 36e5 ? '<span class="eksi">' : "<span>") + tarih(m.t) + "</span>"]; }), "Ürün listesi alınamadı.") + '<p class="not">Kırmızı: 36 saatten uzun süredir yenilenmedi.</p>' + turler();
     },
     ayarlar: function () {
       var A = G.ayar, uy = {}; G.uyeler.forEach(function (u) { uy[u.no] = u.eposta || u.ad || "e-posta yok"; });
@@ -235,7 +256,7 @@
       return baslik("Ayarlar") + '<h2>Ödeme ekranı</h2><div class="anahtar"><p><span class="durum' + (V.odeme ? " acik" : "") + '">' + (V.odeme ? "Açık" : "Kapalı") + '</span><br><span class="alt">Açıkken jetonu biten kişiye Dipbu Plus ve jeton paketleri gösterilir. Kapalıyken yalnızca jetonun ne zaman yenileneceği yazar.</span></p><button class="btn ' + (V.odeme ? "line" : "") + '" id="anahtar">' + (V.odeme ? "Kapat" : "Aç") + "</button></div>" +
         '<p class="not">Açmadan önce App Store Connect ve Google Play\'de ürünler (plus_aylik, plus_yillik, jeton_20, jeton_40, jeton_60) hazır olmalı.</p>' +
         '<h2>Kur ve kesintiler</h2><div class="ayar">' + [["kur", "1 USD kaç TL"], ["apple", "Apple payı %"], ["google", "Google payı %"], ["kdv", "Fiyattaki KDV %"]].map(function (x) { return "<label>" + x[1] + '<input id="a_' + x[0] + '" inputmode="decimal" value="' + (x[0] === "kur" && !A.kur ? "" : String(A[x[0]]).replace(".", ",")) + '"></label>'; }).join("") + '<button class="btn" id="kaydet">Kaydet</button></div><p class="hata" id="ahata" role="alert"></p>' +
-        '<p class="not">' + (A.kurAt ? "Kur " + gun(A.kurAt) + " tarihinde girildi. " : "") + "Değerler bütün dönemlere uygulanır. Apple payı Small Business Program onaylanınca 15 olur.</p>" +
+        '<p class="not">' + (!A.kur ? "Kur her iş günü Merkez Bankası'ndan kendiliğinden alınır. " : A.kurElle ? "Kur " + gun(A.kurAt) + " tarihinde elle girildi. " + (A.kurResmi ? "Resmî kur: " + String(A.kurResmi).replace(".", ",") + ". " : "") : "Kur " + (A.kurTarih ? A.kurTarih + " tarihli Merkez Bankası satış kuru; " : "") + "her iş günü kendiliğinden yenilenir. ") + "Değerler bütün dönemlere uygulanır. Apple payı Small Business Program onaylanınca 15 olur.</p>" + (A.kurElle ? '<p style="margin:10px 0 0"><button class="btn line mini" id="kuroto">Resmî kura dön</button></p>' : "") +
         "<h2>Yapılan değişiklikler</h2>" + tablo(["Zaman", "Ne", "Ayrıntı", "Üye"], (V.islemler || []).map(function (i) { return [tarih(i.t), TUR[i.tur] || esc(i.tur), esc(i.ayrinti), i.no ? esc(uy[i.no] || "silinen hesap") : "–"]; }), "Henüz kayıt yok.", [1, 2, 3]) +
         '<p style="margin-top:28px"><button class="btn line" id="cik">Çıkış yap</button></p>';
     }
@@ -376,6 +397,7 @@
     else if (t.id === "gonay") { if (confirm("Bu üyenin kaydı geri yüklensin mi?")) yap(t, "/uyegeri", { onay: t.dataset.onay }, "ghata"); }
     else if (t.dataset.gal) { if (confirm(t.dataset.gne === "hak" ? "Geri yükleme geri alınsın mı?" : "Geri yükleme geri alınsın mı? Ondan sonra eklenen favori ve sohbetler gider.")) yap(t, "/uyegeri", { al: t.dataset.gal }, "ghata"); }
     else if (t.id === "anahtar") { n = !V.odeme; if (!n || confirm("Ödeme ekranı açılsın mı? Jetonu biten herkes Dipbu Plus ve jeton paketi teklifini görecek.")) yap(t, "/ayar", { odeme: n }, ""); }
+    else if (t.id === "kuroto") yap(t, "/genelayar", { kurOto: true }, "ahata");
     else if (t.id === "kaydet") {
       var g = {}; ["kur", "apple", "google", "kdv"].forEach(function (k) { var v = $("a_" + k).value.trim().replace(",", "."); g[k] = v === "" ? (k === "kur" ? 0 : NaN) : +v; });
       if (Object.keys(g).some(function (k) { return isNaN(g[k]); })) { $("ahata").textContent = "Yalnızca sayı yaz (ör. 42,5)."; return; }

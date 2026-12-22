@@ -26,6 +26,7 @@ const BEDEN = require("./beden.js"), PENCERE = require("./pencere.js");
 const DOGRULA = require("./dogrula.js");
 const AYNI = require("./ayni.js");   // aynı ürün birden çok mağazadaysa yalnız ucuz olanı listelenir
 const AYIR = require("./ayir.js");   // aynı grupta ve renkte duran ayrı modeller; ad ile bağlantı denetimi
+const IZLE = require("./izle.js");     // bozulan mağaza ve tanınmayan ürün türü sayımı
 const SINIF = require("./sinif.js");   // kategori ve kimin için (kadın / erkek / çocuk) kuralları
 let BDURUM = { v: 1, u: {} };
 const SEPETTE = require("./sepette.js");
@@ -117,7 +118,7 @@ async function eachItem(url, fn) {
 const kisa = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 const renkSlug = c => String(c).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "x";
 async function readStore(cfg) {
-  const groups = new Map();
+  const groups = new Map(); IZLE.basla(cfg.store);
   let alanlar = "";   // feed'in ilk satırındaki alan adları: stok adedi gibi kullanmadığımız bir alan var mı, logdan görülür
   /* Yalnızca seçili markalar (stores.json "markalar"): çok markalı mağazada (Modanisa, Fitmoda) tanınan markaların
      ürünleri alınır, butik ve mağazanın kendi markası alınmaz. "tipIzin": mağazanın ürün tipi yolu bu kalıba uymalı
@@ -256,12 +257,15 @@ async function readStore(cfg) {
     /* Dipbu Home mağazası (stores.json "bolum": "ev"): kategori ev kategorilerinden biridir (tools/feed/ev.js);
        giyim kuralları uygulanmaz. Moda mağazasında ev ürünü yine elenir (haric). */
     let p;
-    if (EV) { p = evKat(n, ptHam, cfg.tipKategori); if (!p || !n) continue; }
+    if (EV) { p = evKat(n, ptHam, cfg.tipKategori); if (!p && n) IZLE.atlandi(cfg.store, pt, n); if (!p || !n) continue; }
     else {
       if (haric(n)) continue;
       /* "tipOnce" (FLO): mağazanın ürün tipi yolunun son adımı kesin ("Kısa Kollu Tişört", "Eşofman Altı"), addaki model
          kodu ise yanıltıyor ("… M SERENO PT", "… CROPPED BOMBER"): önce o adıma bakılır. Bütün kural: tools/feed/sinif.js */
-      p = SINIF.kategori(catOf, cfg, n, pt); if (!p || !n) continue;
+      p = SINIF.kategori(catOf, cfg, n, pt);
+      if (!p && n && !(cfg.turler && (catOf(n) || catOf(pt.join(" "))))) IZLE.atlandi(cfg.store, pt, n);   // "turler" dışındaki ürün bilerek alınmaz, sayılmaz
+      if (!p || !n) continue;
+      IZLE.tanindi(cfg.store, pt, p);
       /* Tesettür (stores.json "tesettur": true, Modanisa): mağaza ürünü "Tesettür Giyim" yolunda tutuyorsa ve ürün bir
          giyim parçasıysa Tesettür kategorisine girer. Şal, eşarp, ayakkabı ve çanta kendi kategorisinde kalır. */
       if (cfg.tesettur && /^tesettür giyim/.test(kucukTR(pt[0])) && /^(elbise|bluz|mont|ceket|triko|pantolon|tisort|gomlek|sweat|takim|spor)$/.test(p)) p = "tesettur";
@@ -588,6 +592,9 @@ function ayniAyikla(okunan, stores, report) {
     }
   }
   report.okStores = report.stores.filter(s => s.ok).length;
+  report.izle = IZLE.guncelle(OKUNAN.map(o => ({ store: o.cfg.store, n: (o.r.katalog || []).length, hata: o.r.error, gizli: o.r.bayat })), ONCEKI.izle, report.at);
+  for (const [s, x] of Object.entries(report.izle.m)) if (x.d) console.log("BOZUK " + s + ": " + x.d.ne + ", " + x.d.n + " ürün (olağan " + x.d.once + ")");
+  console.log("türü tanınmayan ürün: " + report.izle.t.n + report.izle.t.l.slice(0, 15).map(x => "\n     " + x[0] + " · " + x[1] + ": " + x[2] + " (" + x[3] + ")" + (x[4] ? " → " + x[4] : "")).join(""));
   report.bedenAt = BDURUM.at || ""; report.bedenGizle = BEDEN.gizleAyar();
   /* Sayfası okunacak ürünler: katalog dalına yazılır (beden-oku.js oradan okur). Feed'i bu sefer okunamayan mağazanın
      önceki listesi korunur (o gün de okunabilsin diye). */

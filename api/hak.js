@@ -32,6 +32,7 @@ import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
 import { guncellemeOku } from "./guncelleme.js";
+import { izlemeOzet } from "./izleme.js";
 import { GECMIS_USD } from "./maliyet.js";
 import { ozelKod, COK_SIK } from "./ozet.js";
 
@@ -594,15 +595,23 @@ export class Defter extends DurableObject {
   // --- Genel özet (yonetim.html): gelir, tüketim ve maliyet; yalnızca okur ---
   genelAyar() {
     let k = {}; try { k = JSON.parse(this._ayar("genel") || "{}") || {}; } catch (e) {}
-    const o = { kurAt: +k.kurAt || 0 }; for (const [a, [v]] of Object.entries(GENEL_AYAR)) o[a] = typeof k[a] === "number" ? k[a] : v;
+    const o = { kurAt: +k.kurAt || 0, kurElle: !!k.kurElle, kurResmi: +k.kurResmi || 0, kurTarih: k.kurTarih || "" }; for (const [a, [v]] of Object.entries(GENEL_AYAR)) o[a] = typeof k[a] === "number" ? k[a] : v;
     return o;
+  }
+  // Günlük resmî kur (TCMB, api/izleme.js): elle kur girildiyse yalnızca saklanır, kullanılmaz
+  kurResmi(kur, tarih) {
+    if (!(kur > 5 && kur < 1000)) return null;
+    const o = this.genelAyar(); o.kurResmi = kur; o.kurTarih = String(tarih || ""); if (!o.kurElle) { o.kur = kur; o.kurAt = Date.now(); }
+    this.ayarYaz("genel", JSON.stringify(o)); return o;
   }
   genelAyarYaz(g) {
     const o = this.genelAyar(), once = Object.assign({}, o); let n = 0;
+    // "Resmî kura dön": elle girilen kur bırakılır, son resmî kur kullanılır (henüz yoksa ilk okumada gelir)
+    if (g && g.kurOto === true) { o.kurElle = false; if (o.kurResmi) { o.kur = o.kurResmi; o.kurAt = Date.now(); } g = Object.assign({}, g, { kur: undefined }); n++; }
     for (const [a, [, en, cok]] of Object.entries(GENEL_AYAR)) {
       if (!g || g[a] === undefined) continue;
       if (typeof g[a] !== "number" || !(g[a] >= en && g[a] <= cok)) return { hata: { kur: "Kur 0 ile 1000 arasında bir sayı olmalı.", kdv: "KDV % 0-50 arasında olmalı." }[a] || "Mağaza payı % 0-50 arasında olmalı." };
-      if (a === "kur" && g.kur !== o.kur) o.kurAt = Date.now();
+      if (a === "kur" && g.kur !== o.kur) { o.kurAt = Date.now(); o.kurElle = g.kur > 0; }   // 0: elle kur bırakılır
       o[a] = g[a]; n++;
     }
     if (!n) return { hata: "Ayar yok." };
@@ -866,6 +875,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         const o = await D.genel(); await epostaTamamla(D, env, o.uyeler);
         o.kapasite = await gunlukGorsel(env); o.geri = await geriDeneOku(D);
         { const y = await guncellemeOku(D); o.guncelleme = { anahtar: !!env.GITHUB_ANAHTAR, bitis: y.bitis || 0, hata: y.hata || "", donem: y.donem || 0, n: y.n || 0, ilk: y.ilk || 0 }; }   // api/guncelleme.js
+        o.izleme = await izlemeOzet(D);   // api/izleme.js
         return cevap(Object.assign(o, { uyeler: o.uyeler.map(r => ({ no: r.no, saglayici: r.saglayici || r.kim.slice(2).split(":")[0], kupon: r.kod || "", bakiye: (r.jeton || 0) + (r.hediye || 0), eposta: r.eposta || "", ad: r.ad || "", olusturma: r.olusturma || 0, son: r.son || 0, plus: !!r.plus, plusBitis: r.plus_bitis || 0, bedelsiz: r.bedelsiz, inceleme: !!r.inceleme_hesap, sinirsiz: !!r.sinirsiz,
           odenen: r.odenen, diger: r.diger, test: r.test, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
       }
