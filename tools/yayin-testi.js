@@ -1077,7 +1077,6 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   const onceH = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u) => /asistan/.test(String(u)) ? { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu. Yarın yeniden dene; bu arada aramayı kullanabilirsin." }) } : { ok: false, json: async () => ({}) }; };
   const y = await ac("/ai", onceH);
   const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 150);
-    if (sec === "[data-aiyeni]") { const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(150); } }   // kaydedilmemiş kombin: "Kaydetmeden devam et"
     return true; };
   await tikY('[data-aigonder="Sade bir mezuniyet kombini"]', 200); await tikY('[data-kurkim="erkek"]', 200); await tikY("[data-kurkur]", 900); await y.durul();
   await tikY(".pano [data-kbtur]", 300); await tikY('#sheet [data-kbsec="tur|takim"]', 900); await y.durul();
@@ -1109,7 +1108,6 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       ? (mod ? { ok: true, json: async () => JSON.parse(JSON.stringify(mod)) } : { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) }) : { ok: false, json: async () => ({}) }; };
     const y = await ac("/ai", once);
     const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200);
-      if (sec === "[data-aiyeni]") { const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(150); } }   // kaydedilmemiş kombin: "Kaydetmeden devam et"
       return true; };
     const dene = async (q, cins, ortam, plan) => {
       mod = plan || null; y.w.DIPBU_TEST.modelZorla = !!plan;   // hatalı model planı denemesinde istek modele gitsin (kendi kurallarımız anlasa da)
@@ -1177,11 +1175,13 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const ta = y.d.getElementById("aiq"); ta.value = "ceketi kahverengi yap"; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(700); await y.durul();
     const kb2 = y.w.DIPBU_TEST.ai.durum().kb, p2 = y.w.DIPBU_TEST.ai.pano();
     bak("AI senaryo: değişiklikte ortam korunur, kot ceket/tişört/sneaker resmi kombine girmez", kb2 && kb2.ortam === "resmi" && p2.every(p => p.n && ["resmi", "sik"].includes(p.ts[1])), p2.map(p => "[" + p.pc.arama + "] " + p.ad.slice(0, 30) + " " + (p.ts || []).join("/")).join(" | "));
-    // Kaydedilmemiş kombin varken "Yeni sohbet" alt pencereyle sorar; "Kaydetmeden devam et" sohbeti temizler (kayıt yok)
-    { const dug = y.d.querySelector("[data-aiyeni]"); if (dug) { dug.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(200); }
-      const ds = [...y.d.querySelectorAll("#sheet [data-aidegis]")].map(b => b.textContent.trim()), kay0 = JSON.parse(y.w.localStorage.getItem("ir-kombinler") || "[]").length;
-      const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(200); }
-      bak("AI: kaydedilmemiş kombinde Yeni sohbet önce sorar, Kaydetmeden devam et sohbeti temizler", ds.join("|") === "Kombini kaydet ve yeni sohbet|Kaydetmeden devam et" && !y.d.querySelector("#sheet") && !y.w.DIPBU_TEST.ai.durum().kb && JSON.parse(y.w.localStorage.getItem("ir-kombinler") || "[]").length === kay0, ds.join(" | ")); }
+    // "Yeni sohbet" sormaz: pano boşalır, önceki sohbet kombiniyle Geçmiş'te durur; Geçmiş'ten açılınca aynı ürünlerle gelir
+    { const A = () => y.w.DIPBU_TEST.ai.durum(), id0 = A().id, u0 = A().kb.slotlar.map(s => s.u).join("|");
+      await tikY("[data-aiyeni]", 200);
+      const bos = !y.d.querySelector("#sheet") && !A().kb && !A().m.length, kay = y.w.DIPBU_TEST.sohbet.liste().find(s => s.id === id0);
+      bak("AI geçmiş: Yeni sohbet sormadan boş sayfa açar, önceki sohbet kombiniyle geçmişte", bos && !!kay && kay.t === "iş görüşmesi için kombin" && kay.kb.slotlar.map(s => s.u).join("|") === u0, JSON.stringify(kay || {}).slice(0, 150));
+      await tikY("[data-sohbetler]", 200); await tikY('#sheet [data-sohbet-ac="' + id0 + '"]', 500); await y.durul();
+      bak("AI geçmiş: listeden açınca aynı sohbet aynı ürünlerle", A().id === id0 && !y.d.querySelector("#sheet") && A().kb.slotlar.map(s => s.u).join("|") === u0 && y.d.querySelectorAll(".pano .ks .pcard").length === u0.split("|").length, A().kb && A().kb.slotlar.map(s => s.u).join("|").slice(0, 150)); }
     // Çocuk için sorulur: kız mı erkek mi
     mod = null; y.w.DIPBU_TEST.modelZorla = false; await tikY("[data-aiyeni]", 100);
     const ta3 = y.d.getElementById("aiq"); ta3.value = "çocuğum için bayramlık kombin"; ta3.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300);
@@ -1196,7 +1196,6 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const onceY = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u, o) => { if (/asistan/.test(String(u))) { istek.push(JSON.parse(o.body).metin); return { ok: true, json: async () => JSON.parse(JSON.stringify(PLANM)) }; } return { ok: false, json: async () => ({}) }; }; };
     const y = await ac("/ai", onceY);
     const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200);
-      if (sec === "[data-aiyeni]") { const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(150); } }   // kaydedilmemiş kombin: "Kaydetmeden devam et"
       return true; };
     const yaz = async (q, ms) => { const ta = y.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(ms || 500); await y.durul(); };
     const kb = () => y.w.DIPBU_TEST.ai.durum().kb, son = () => { const m = y.w.DIPBU_TEST.ai.durum().m; return (m[m.length - 1] || {}).t || ""; };
@@ -1310,12 +1309,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     let kb = a.w.DIPBU_TEST.ai.durum().kb;
     bak("günün kombini: Dipbu AI'da değiştir (açık kombin yokken) aynı ürünlerle panoyu kuruyor", /\/ai/.test(a.w.location.pathname + a.w.location.hash) && kb && kb.cins === "erkek" && kb.slotlar.length === G.erkek.parcalar.length &&
       kb.slotlar.every((sl, i) => sl.u === G.erkek.parcalar[i].u) && a.d.querySelectorAll(".pano .ks .pcard").length === G.erkek.parcalar.length, kb ? kb.slotlar.filter((sl, i) => sl.u !== G.erkek.parcalar[i].u).length + " farklı" : "kombin yok");
-    // Dipbu AI'da kombin açıkken başka kombin açılacaksa önce sorulur
+    // Dipbu AI'da kombin açıkken başka kombin açılır: sorulmaz
     a.w.history.pushState(null, "", "/gunun-kombini/kadin"); a.w.dispatchEvent(new a.w.PopStateEvent("popstate")); await bekle(500); await a.durul();
     await gkTik("[data-gkduzenle]", 400);
-    const sor = a.d.getElementById("sheet");
-    bak("günün kombini: Dipbu AI'da açık kombin varken önce soruyor (kaydet / kaydetmeden aç / vazgeç)", !!sor && /yerine açılsın mı/.test(sor.textContent) && !!sor.querySelector('[data-aidegis="kaydet"]') && !!sor.querySelector('[data-aidegis="ac"]') && a.w.DIPBU_TEST.ai.durum().kb.cins === "erkek", sor ? sor.textContent.slice(0, 120) : "sorulmadı");
-    await gkTik('#sheet [data-aidegis="ac"]', 700);
+    bak("günün kombini: Dipbu AI'da açık kombin varken sormadan açılır, önceki geçmişte durur", !a.d.getElementById("sheet") && a.w.DIPBU_TEST.sohbet.liste().some(x => x.kb && x.kb.cins === "erkek") && a.w.DIPBU_TEST.sohbet.liste().length === 2, a.w.DIPBU_TEST.sohbet.liste().map(x => x.t).join(" | "));
     kb = a.w.DIPBU_TEST.ai.durum().kb;
     bak("günün kombini: Kaydetmeden aç → kadın kombini Dipbu AI'da", !!kb && kb.cins === "kadin" && kb.slotlar.every((sl, i) => sl.u === G.kadin.parcalar[i].u),
       kb ? kb.cins + " · " + kb.slotlar.map((sl, i) => sl.u === G.kadin.parcalar[i].u ? "=" : i + ":" + String(sl.u).slice(8, 50) + (sl.uX ? " uX" : "") + (sl.uAra ? " uAra" : "")).join(" ") : "yok");
@@ -1371,7 +1368,6 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const onceE = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u) => /asistan/.test(String(u)) ? { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) } : { ok: false, json: async () => ({}) }; };
     const y = await ac("/ai", onceE);
     const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200);
-      if (sec === "[data-aiyeni]") { const g = y.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) { g.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(150); } }   // kaydedilmemiş kombin: "Kaydetmeden devam et"
       return true; };
     const yaz = async (q, ms) => { const ta = y.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(ms || 500); await y.durul(); };
     const YANLIS_KAT = /\b(sort|etek|elbise|pantolon|tisort|takimi?|tulum|body)\b/;
@@ -1401,7 +1397,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const ESKI = { m: [{ r: "a", t: "Kaydettiğin kombini açtım.", tur: "kombin" }], bil: { cins: "cocuk", cc: "kiz" }, ist: "", kb: { baslik: "Davet kombini", cins: "cocuk", cc: "kiz", butce: 0, sec: false, slotlar: [
       { pc: { kategori: "elbise", arama: "elbise", renk: "" }, kilit: false, u: "" }, { pc: { kategori: "ayakkabi", arama: "babet", renk: "" }, kilit: false, u: "" },
       { pc: { kategori: "aksesuar", arama: "şapka", renk: "" }, kilit: false, u: "" }, { pc: { kategori: "tisort", arama: "baskılı tişört", renk: "" }, kilit: false, u: "" }] } };
-    const z = await ac("/ai", w => { onceE(w); w.localStorage.setItem("ir-ai", JSON.stringify(ESKI)); });
+    const z = await ac("/ai", w => { onceE(w); w.sessionStorage.setItem("ir-ai-ot", "1"); w.localStorage.setItem("ir-ai", JSON.stringify(ESKI)); });
     const zb = [...z.d.querySelectorAll(".pano .ks")].filter(k => k.querySelector(".pcard")).map(k => k.querySelector(".ks-ust b").textContent);
     bak("AI kalite: ortamı yazılmamış eski davet kombininde şapka ve tişört gösterilmez", zb.length >= 2 && !zb.some(t => /şapka|tişört/i.test(t)), zb.join(", "));
     z.w.close();
@@ -1495,6 +1491,64 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       /\d+ favori/.test(pencere) && /\d+ kombin/.test(pencere) && /\d+ kişi/.test(pencere) && !silindiMi1 && vazgec && istek.filter(i => i[1] === "/uye/sil").length === 1 && !u.w.localStorage.getItem("ir-uye"), pencere);
     bak("üyelik: JS hatası yok", u.hatalar.length === 0, u.hatalar.join(" · "));
     u.w.close();
+  } });
+  // 5c2) Sohbet geçmişi: AI'a her gidişte yeni sohbet, liste, silme, sınır, geç gelen cevap, hesapla eşitleme (sahte sunucu; gerçeği tools/sohbet-testi.mjs)
+  bolum(20, async () => { {
+    const DEPO = new Map(); let v = 0, birak = null; const istek = [];   // sunucu: id → { v, s } (s boş: silinmiş)
+    const once = (depo, yolla) => w => { w.DIPBU_TEST = { modelZorla: !!yolla }; w.localStorage.clear(); Object.keys(depo || {}).forEach(k => w.localStorage.setItem(k, JSON.stringify(depo[k])));
+      w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+/, ""), g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j });
+        if (/asistan/.test(yol)) { await new Promise(r => { birak = r; }); return J({ niyet: "urun", cinsiyet: "kadin", arama: "siyah bot", cevap: "Geç cevap", oneriler: [], parcalar: [] }); }
+        if (yol === "/uye/giris") return J({ oturum: "o.i", uye: { ad: "Ali", eposta: "ali@ornek.com", saglayici: "google" } });
+        if (yol === "/uye/veri") return J(o.method === "PUT" ? { surum: 1 } : { veri: {}, surum: 0, uye: {} });
+        if (yol === "/uye/sohbet") { istek.push(g); const yz = new Set();
+          g.sil.forEach(i => { if (!DEPO.has(i) || DEPO.get(i).s) DEPO.set(i, { v: ++v }); });
+          g.yaz.forEach(s => { const e = DEPO.get(s.id); if (!e || (e.s && e.s.g < s.g)) { DEPO.set(s.id, { v: ++v, s }); yz.add(s.id); } });
+          const l = [...DEPO].filter(([i, e]) => e.v > g.surum && !yz.has(i)); return J({ surum: v, yaz: l.filter(x => x[1].s).map(x => x[1].s), sil: l.filter(x => !x[1].s).map(x => x[0]) }); }
+        return { ok: false, status: 404, json: async () => ({}) }; }; };
+    const arac = p => { const tik = async (q, ms) => { const el = typeof q === "string" ? p.d.querySelector(q) : q; if (!el) return false; el.dispatchEvent(new p.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 200); return true; };
+      const yaz = async q => { const ta = p.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new p.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(250); };
+      return { tik, yaz, ai: () => p.w.DIPBU_TEST.ai.durum(), sb: p.w.DIPBU_TEST.sohbet, bas: () => p.w.DIPBU_TEST.sohbet.liste().map(s => s.t).join("|") }; };
+    const p = await ac("/ai", once()), P = arac(p);
+    bak("AI geçmiş: hiç sohbet yokken düğme yok", !p.d.querySelector("[data-sohbetler]"));
+    await P.yaz("merhaba"); await P.tik('#tabbar a[data-tab="kesfet"], #tabbar a', 400); await P.tik('#tabbar [data-tab="ai"]', 400);
+    bak("AI geçmiş: alt menüden AI'a dönünce soru sorulmadan boş sohbet, önceki listede", !P.ai().m.length && !p.d.getElementById("sheet") && P.bas() === "merhaba" && !!p.d.querySelector("[data-sohbetler]"), P.bas());
+    await P.yaz("selam"); const acikId = P.ai().id; await P.tik('#tabbar a', 300); p.w.history.back(); await bekle(500);
+    bak("AI geçmiş: geri tuşuyla dönünce sohbet yerinde", P.ai().id === acikId && P.ai().m.length === 2, P.ai().m.length + "");
+    await P.tik("[data-sohbetler]");
+    bak("AI geçmiş: liste yeniden eskiye, açık olan işaretli", [...p.d.querySelectorAll("#sheet .sg-on")].map(b => b.textContent).join("|").replace(/\d\d:\d\d/, "S") === "selamŞu an açık|merhabaBugün S", (p.d.getElementById("sheet") || {}).textContent);
+    await P.tik(p.d.querySelectorAll("#sheet [data-sohbet-sil]")[1]);
+    bak("AI geçmiş: tek sohbet silinir, liste açık kalır", P.bas() === "selam" && p.d.querySelectorAll("#sheet .sg").length === 1 && P.ai().m.length === 2);
+    await P.tik("[data-sohbet-hepsi]"); const onayda = P.bas(); await P.tik("[data-sohbet-geri]"); const donus = p.d.querySelectorAll("#sheet .sg").length;
+    await P.tik("[data-sohbet-hepsi]"); await P.tik("[data-sohbet-hepsi-evet]", 400);
+    bak("AI geçmiş: Tümünü temizle önce sorar, Vazgeç listeye döner, onayda hepsi silinir", onayda === "selam" && donus === 1 && P.bas() === "" && !P.ai().m.length && !p.d.querySelector("[data-sohbetler]") && !p.d.getElementById("sheet"));
+    for (let i = 0; i < 32; i++) { P.sb.yeni(); P.ai().m.push({ r: "k", t: "s" + i }); P.sb.yeni(); await bekle(3); }
+    bak("AI geçmiş: en çok 30 sohbet, en eskiler düşer", P.sb.liste().length === 30 && P.sb.liste()[0].t === "s31" && P.sb.liste()[29].t === "s2", P.sb.liste().length + "");
+    bak("AI geçmiş: girişsizken sunucuya istek gitmez", istek.length === 0); p.w.close();
+    // Cevap gelmeden yeni sohbet açılırsa cevap sorulduğu sohbete yazılır; o arada silinen sohbet geri gelmez
+    const c = await ac("/ai", once({}, true)), C = arac(c); await C.yaz("qwx bir soru"); const cid = C.ai().id;
+    await C.tik("[data-aiyeni]"); await C.yaz("başka soru zxq").catch(() => {}); const birak2 = birak; birak && birak(); await bekle(300);
+    bak("AI geçmiş: iki sohbet cevap beklerken karışmaz", C.ai().id !== cid && C.ai().m.filter(m => m.r === "a").length === 1, C.ai().m.length + "");
+    c.w.close();
+    const e = await ac("/ai", once({}, true)), E = arac(e); await E.yaz("qwx bir soru"); const eid = E.ai().id; await E.tik("[data-aiyeni]"); birak(); await bekle(300);
+    const ek = E.sb.liste().find(s => s.id === eid);
+    bak("AI geçmiş: geç gelen cevap kendi sohbetine yazılır, açık sohbet boş kalır", !!ek && ek.m.length === 2 && ek.m[1].t === "Geç cevap" && !E.ai().m.length, JSON.stringify(ek || {}).slice(0, 150));
+    await E.yaz("qwx ikinci"); const e2 = E.ai().id; await E.tik("[data-sohbetler]"); await E.tik('[data-sohbet-sil="' + e2 + '"]'); birak(); await bekle(300);
+    bak("AI geçmiş: cevap beklerken silinen sohbet geri gelmez", !E.sb.liste().some(s => s.id === e2)); e.w.close();
+    // Eşitleme: A cihazında girişsiz sohbet girişte hesaba taşınır, B'de görünür; B'de silinen A'dan da gider
+    const a = await ac("/ai", once()), A = arac(a); await A.yaz("merhaba"); await a.w.DIPBU_TEST.uye.giris("google", "x", ""); await bekle(200);
+    bak("AI eşitleme: girişte bu cihazdaki sohbet hesaba taşındı", [...DEPO.values()].filter(x => x.s && x.s.t === "merhaba" && !("y" in x.s) && !("h" in x.s)).length === 1 && !A.sb.liste().some(s => s.y));
+    const n1 = istek.length; await A.tik("[data-aiyeni]"); await A.yaz("selam"); await bekle(1900);
+    bak("AI eşitleme: yeni sohbet düğmesiz, kendiliğinden yazıldı (yalnız değişen gider)", istek.length > n1 && istek[istek.length - 1].yaz.map(s => s.t).join() === "selam", JSON.stringify(istek.slice(n1).map(i => i.yaz.map(s => s.t))));
+    const b = await ac("/ai", once({ "ir-uye": { oturum: "o.i", ad: "Ali", eposta: "ali@ornek.com", saglayici: "google", taban: {} } })), B = arac(b); await bekle(400);
+    bak("AI eşitleme: öteki cihaz açılınca aynı liste", B.bas() === "selam|merhaba", B.bas());
+    B.sb.ac(A.ai().id); await bekle(200); await B.yaz("teşekkürler selam"); await B.sb.esitle(); await A.sb.esitle(); await bekle(200);
+    bak("AI eşitleme: öteki cihazda süren sohbet burada da güncel", A.ai().m.length === B.ai().m.length && A.ai().m.length > 2, A.ai().m.length + "/" + B.ai().m.length);
+    a.d.getElementById("aiq").value = "yarım yazı"; await B.tik("[data-sohbetler]"); await B.tik("[data-sohbet-hepsi]"); await B.tik("[data-sohbet-hepsi-evet]", 300); await B.sb.esitle(); await bekle(200); await A.sb.esitle(); await bekle(200);
+    bak("AI eşitleme: bir cihazda temizlenen öbüründen de silinir, yazılmakta olan metin kalır", A.bas() === "" && !A.ai().m.length && (a.d.getElementById("aiq") || {}).value === "yarım yazı", A.bas() + " · " + (a.d.getElementById("aiq") || {}).value);
+    await A.yaz("merhaba"); await a.w.DIPBU_TEST.sohbet.esitle(); a.w.history.pushState(null, "", "/profil"); a.w.dispatchEvent(new a.w.PopStateEvent("popstate")); await bekle(300); await A.tik("[data-uye-cikis]", 500);
+    bak("AI eşitleme: çıkışta hesabın sohbetleri cihazda kalmaz", !a.w.localStorage.getItem("ir-uye") && A.bas() === "" && !A.ai().m.length);
+    await a.w.DIPBU_TEST.uye.giris("google", "x", ""); await bekle(200); bak("AI eşitleme: yeniden girişte geri gelir", A.bas() === "merhaba", A.bas());
+    bak("AI geçmiş ve eşitleme: JS hatası yok", ![p, c, e, a, b].some(x => x.hatalar.length), [p, c, e, a, b].flatMap(x => x.hatalar).join(" · ")); a.w.close(); b.w.close();
   } });
   // 5h) Haklar: davet bağlantısı, cihaz kimliği, limit ekranı (ödeme anahtarı kapalı ve açık), satın alma ve geri yükleme, davet kodu
   bolum(54, async () => { {
@@ -1877,7 +1931,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const t = await ac("/ai", once), A = t.w.DIPBU_TEST.ai;
     const tk = async (sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 250); return true; };
     const yaz = async q => { const ta = t.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300); };
-    const yeni = async () => { if (await tk("[data-aiyeni]", 150)) { const g = t.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) await tk(g, 150); } };
+    const yeni = async () => { await tk("[data-aiyeni]", 150); };
     const toplam = () => A.pano().reduce((s, p) => s + (p.n ? p.f || 0 : 0), 0);
     const kur = async (q, cins) => { await yeni(); await yaz(q); await tk('[data-kurkim="' + cins + '"]', 250); await tk("[data-kurkur]", 700); await t.durul(); };
     // A1: tek adım soru; kimin için seçilmeden "Kombini kur" kapalı; bütçe, beden ve tür sorulmaz
@@ -2009,7 +2063,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const t = await ac("/ai", once), A = t.w.DIPBU_TEST.ai;
     const tk = async (sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 250); return true; };
     const yaz = async q => { const ta = t.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300); };
-    const yeni = async () => { if (await tk("[data-aiyeni]", 150)) { const g = t.d.querySelector('#sheet [data-aidegis="ac"]'); if (g) await tk(g, 150); } };
+    const yeni = async () => { await tk("[data-aiyeni]", 150); };
     const kur = async (q, cins) => { await yeni(); await yaz(q); await tk('[data-kurkim="' + cins + '"]', 250); await tk("[data-kurkur]", 700); await t.durul(); };
     // 5) Mevsim tablosu: cümle × ay (aralık = 11, temmuz = 6) → beklenen mevsim
     const TABLO = [["New York tatili kombini", "kis", "yaz"], ["Dubai tatili kombini", "yaz", "yaz"], ["tatil kombini", "kis", "yaz"], ["yaz tatili kombini", "yaz", "yaz"],
