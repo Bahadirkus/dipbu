@@ -1,7 +1,7 @@
 // Sahte feed: fetch yerine küçük bir XML döner (gerçek feed okunmaz, gizli adres gerekmez)
 const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<item><g:id>${magaza}-${i}-${beden}</g:id><title>${ad}</title><description>Deneme</description>
 <link>https://ad.reklm.com/aff_c?offer_id=1&amp;aff_id=2&amp;url=${encodeURIComponent("https://www." + magaza + ".com" + (String(yol || "").startsWith("/") ? yol : "/urun-" + (yol || i)))}</link>
-<g:image_link>https://cdn.${magaza}.com/${i}.jpg</g:image_link><g:price>${fiyat} TRY</g:price><g:sale_price>${indirimli} TRY</g:sale_price>
+<g:image_link>https://cdn.${magaza}.com/${ek && ek.img ? ek.img : i}.jpg</g:image_link><g:price>${fiyat} TRY</g:price><g:sale_price>${indirimli} TRY</g:sale_price>
 <g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>${ek && ek.marka != null ? ek.marka : "Marka"}</g:brand><g:item_group_id>g${i}</g:item_group_id>
 <g:product_type>${ek && ek.tip ? ek.tip : "Kadın &gt; Giyim"}</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>female</g:gender></item>`;
 global.fetch = async (url) => {
@@ -63,6 +63,16 @@ global.fetch = async (url) => {
   x += urun(13, magaza, "Kadın Keten Gömlek", "Bej", "S", 2000, 1200, true, "/product/777/") + urun(13, magaza, "Kadın Keten Gömlek", "Bej", "M", 2000, 1200, true, "13-bej");
   // Giyim olmayan ürün alınmaz (ev tekstili)
   x += urun(11, magaza, "Saf Pamuklu Çarşaf", "Beyaz", "DBL", 1000, 500, true);
+  /* Konyalı Saat: bir grupta aynı renkte ayrı saatler (tools/feed/ayir.js). Her saat kendi adı, fotoğrafı, bağlantısı, fiyatı ve
+     stoğuyla ayrı ürün olmalı; en kısa adres (PWG1) tükenmiş ve en pahalı olanın. Adı bağlantısıyla çelişen ve adresinde kod olmayan saat alınmaz. */
+  if (magaza === "konyalisaat") {
+    const saat = (i, kod, fiyat, stok, yol) => urun(i, magaza, "Quantum " + kod + " Kadın Kol Saati", "Gümüş", "OSFA", fiyat, fiyat, stok, "/" + (yol || "quantum-" + kod.toLowerCase().replace(/\./g, "") + "-kol-saati"), { img: kod, tip: "Saat &gt; Kadın Kol Saati" });
+    x += saat(201, "PWG1283.650", 9999, true) + saat(201, "PWG1283.390", 7999, true) + saat(201, "PWG1283.350", 9999, false, "pwg1283350") + saat(202, "PWG1290.110", 5000, true, "quantum-pwg1290220-kol-saati") + saat(203, "PWG1291.110", 5000, true, "quantum-kadin-kol-saati");
+    for (let i = 0; i < 25; i++) x += saat(204 + (i >> 2), "PWG13" + (10 + i) + ".100", 3000 + i, true);
+  }
+  // Aynı grup ve renkte iki model kodu (Sportive, Sporthink): bedenler karışmaz; kod aynıysa adı farklı yazılsa da tek ürün
+  if (magaza === "sportive") x += [["415445-101", "40", 3000], ["415445-101", "41", 3000], ["415445-102", "44", 4000]].map(([k, b, f], i) =>
+    urun(210, magaza, (i === 1 ? "Air Monarch IV Antrenman Ayakkabısı Kadın " : "Air Monarch IV Kadın Antrenman Ayakkabısı ") + k, "Beyaz", b, f, f, true, i === 1 ? "/product/9101/" : "/air-monarch-" + k + "/", { img: k, tip: "Kadın &gt; Ayakkabı" })).join("");
   x += "</channel></rss>";
   return new Response(x, { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
 };

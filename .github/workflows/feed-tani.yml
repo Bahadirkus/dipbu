@@ -28,6 +28,10 @@ on:
         description: "1 ise yalnızca feed dökümü yazılır (tools/feed/dokum.js): kategori ve cinsiyet kurallarını bütün ürünlerde denemek için"
         required: false
         default: ""
+      deneme:
+        description: "1 ise bütün hat gerçek feed'le denenir (feed başına 1 istek), HİÇBİR ŞEY yayınlanmaz ve kaydedilmez; çıkan katalog günlüğe yazılır"
+        required: false
+        default: ""
 jobs:
   tani:
     runs-on: ubuntu-latest
@@ -36,13 +40,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Hattı gerçek feed'le dene (yayın ve kayıt yok)
+        if: ${{ inputs.deneme == '1' }}
+        env:
+          FEED_BASE: ${{ secrets.FEED_BASE }}
+          HISTORY_FILE: /tmp/history.json
+          BEDEN_FILE: /tmp/beden.json
+          DUSEN_FILE: /tmp/dusenler.json
+          ZORLA: "1"
+        run: |
+          git fetch -q --depth 1 origin fiyat-gecmisi && git show FETCH_HEAD:history.json > /tmp/history.json
+          (git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json) || true
+          mkdir -p data/katalog && node tools/feed/run.js && node tools/feed/dokum.js --katalog
       - name: Feed dökümü
-        if: ${{ inputs.dokum == '1' }}
+        if: ${{ inputs.dokum == '1' && inputs.deneme != '1' }}
         env:
           FEED_BASE: ${{ secrets.FEED_BASE }}
         run: node tools/feed/dokum.js ${{ inputs.magazalar }}
       - name: Feed alanlarını incele
-        if: ${{ inputs.dokum != '1' }}
+        if: ${{ inputs.dokum != '1' && inputs.deneme != '1' }}
         env:
           FEED_BASE: ${{ secrets.FEED_BASE }}
           LIMIT: ${{ inputs.limit }}
@@ -52,5 +68,5 @@ jobs:
           MARKA_TUM: ${{ inputs.marka_tum }}
         run: node tools/feed/alanlar.js ${{ inputs.magazalar }}
       - name: Mağaza geneli sepet indirimleri (dosyaya yazılmaz, yalnızca log)
-        if: ${{ always() && inputs.dokum != '1' }}
+        if: ${{ always() && inputs.dokum != '1' && inputs.deneme != '1' }}
         run: cp data/products.js /tmp/p.js && AYRINTI=1 node tools/feed/sepet-teklif.js /tmp/p.js
