@@ -1,0 +1,906 @@
+[
+ {
+  "id": "c1",
+  "t": "yaz düğünü için şık kombin",
+  "cins": "kadin",
+  "tohum": 1000,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/04/03/3188820/16f14392-516a-42ec-8883-05e1d4266b6e_size870x1142.jpg",
+    "ad": "Kadın Kolsuz U Yaka Slim Fit Saten Midi Abiye Elbise",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.koton.com"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336240A100-1-260909055750939.jpg",
+    "ad": "Kadın Deri Siyah Klasik İnce Topuklu Ayakkabı",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0246747_0.jpeg",
+    "ad": "Bej Kadın Abiye Çanta",
+    "m": "Provoq",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c2",
+  "t": "sokak stili kombin",
+  "cins": "kadin",
+  "tohum": 1007,
+  "urunler": [
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/26SW11493BB_316_1.jpg?v=1768201277",
+    "ad": "Ekru Dikiş Detaylı Bisiklet Yaka Sweatshirt",
+    "m": "DAGİ",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.dagi.com.tr"
+   },
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2024/08/16/686335/8a176262-8f72-4dcd-b786-88afed62c05c.jpg",
+    "ad": "Gri Low Rise Baggy Kargo Khaki Pantolon",
+    "m": "GAP",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://gap.com.tr"
+   },
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/FW0FW09034.AFE-1-260305010055988.jpg",
+    "ad": "BEJ KADIN SNEAKER CASUAL FASHION RUNNER",
+    "m": "Tommy Hilfiger",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.jeanslab.com"
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/thumb_98480_0_98480-0-eastpak-bel-canta-springer-7h1-112984.jpeg",
+    "ad": "Springer Gri Bel Çantası",
+    "m": "Eastpak",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.sporthink.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c3",
+  "t": "yaz tatili kombini",
+  "cins": "kadin",
+  "tohum": 1014,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2025/04/30/775581/76a66640-5407-4594-bb03-5a1edde1bc23.jpg",
+    "ad": "Jersey Baskılı Plaj Elbisesi​",
+    "m": "Marks & Spencer",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.marksandspencer.com.tr"
+   },
+   {
+    "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/BL8683_247-0-260921083346864.jpg",
+    "ad": "Konos Hiker 2-Strap Kadın Sandalet",
+    "m": "Columbia",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.columbia.com.tr"
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/04/15/3227678/e388e88b-bf10-40f1-8a06-feaf24ae4ed0_size870x1142.jpg",
+    "ad": "Kadın Kiraz Nakışlı Hasır Tote Çanta",
+    "m": "Koton",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.koton.com"
+   }
+  ]
+ },
+ {
+  "id": "c4",
+  "t": "yılbaşı gecesi için şık kombin",
+  "cins": "kadin",
+  "tohum": 1021,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/03/13/2963495/935948de-2d4b-4f66-935b-90156974daaf_size870x1142.jpg",
+    "ad": "Kadın Pullu Payetli Uzun Kollu Mini Bodycon Elbise",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.koton.com"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH328980A100-1-260909055735252.jpg",
+    "ad": "Kadın Deri Siyah Sivri Burunlu İnce Topuklu Ayakkabı",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0266660_0.jpeg",
+    "ad": "Gümüş Kadın Abiye Çanta",
+    "m": "Provoq",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c5",
+  "t": "kamp için kombin",
+  "cins": "kadin",
+  "tohum": 1028,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/12/20/4684805/d6dd12fc-1d02-4e32-a722-9c12453fa33c.jpg",
+    "ad": "Hyalite Kadın Siyah Outdoor Mont",
+    "m": "The North Face",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/09/25/8350042/54595f37-e712-422e-8f82-2fd8f7712e50.jpg",
+    "ad": "Zana Kadın Beyaz Antrenman T-Shirt",
+    "m": "Sportive",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25SW15416BB_366_1.webp?v=1760455721",
+    "ad": "Siyah Kadın Modal Karışımlı Yan Şerit Detaylı Jogger Pantolon",
+    "m": "DAGİ",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.dagi.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/07/31/13711430/a82e5e6e-8c98-46f7-8c02-66298c1c2789.jpg",
+    "ad": "Transport Hike Gore-Tex Kadın Siyah Outdoor Bot",
+    "m": "Hoka",
+    "k": "bot",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://fitmoda.mncdn.com/mnresize/500/-/Assets/Supplementler/Thumbs/puma_phase_backpack_srt_antas_siyah_gold_119006.jpeg",
+    "ad": "Phase Backpack Sırt Çantası Siyah Gold",
+    "m": "Puma",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.fitmoda.com"
+   }
+  ]
+ },
+ {
+  "id": "c6",
+  "t": "sade kombin",
+  "cins": "kadin",
+  "tohum": 1035,
+  "urunler": [
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/26WW11592BB_304_1.jpg?v=1793633410",
+    "ad": "Bej Yakalı Örgü Detaylı Triko Kazak",
+    "m": "DAGİ",
+    "k": "triko",
+    "rol": "ust",
+    "o": "https://www.dagi.com.tr"
+   },
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/A17887.09N89.02-1-260110010036898.jpg",
+    "ad": "1970 D-BLEESS SİYAH KADIN FLARE JEAN PANTOLON",
+    "m": "Diesel",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.jeanslab.com"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOH329080A100-1-260924075509607.jpg",
+    "ad": "Kadın Deri Siyah Bağcık Detaylı Fermuarlı Postal Düz Bot",
+    "m": "Hotiç",
+    "k": "bot",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH316660A100-1-251224055718939.jpg",
+    "ad": "Kadın Deri Siyah Bowling Omuz Çantası",
+    "m": "Hotiç",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.hotic.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c7",
+  "t": "sade bir mezuniyet kombini",
+  "cins": "kadin",
+  "tohum": 1042,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/07/22/901107/5017466e-959f-4714-9950-39961e9b1612.jpg",
+    "ad": "Fular Detaylı Saten Bluz",
+    "m": "Marks & Spencer",
+    "k": "bluz",
+    "rol": "ust",
+    "o": "https://www.marksandspencer.com.tr"
+   },
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/24AW15366BB_304_1.webp?v=1759930017",
+    "ad": "Bej Yünlü Pantolon",
+    "m": "DAGİ",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.dagi.com.tr"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336240A100-1-260909055750939.jpg",
+    "ad": "Kadın Deri Siyah Klasik İnce Topuklu Ayakkabı",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   },
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/11/25/949948/de59995b-96dd-4142-8012-678d8a0db4b9.jpg",
+    "ad": "Saten Büzgülü El Çantası",
+    "m": "Marks & Spencer",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.marksandspencer.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c8",
+  "t": "plaj kombini",
+  "cins": "kadin",
+  "tohum": 1049,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/07/22/901485/103aa6b4-96d7-446e-966e-3b942975aa74.jpg",
+    "ad": "Saf Pamuklu Plaj Elbisesi",
+    "m": "Marks & Spencer",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.marksandspencer.com.tr"
+   },
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25SW53025UK_337_1.webp?v=1760455645",
+    "ad": "Lacivert Kadın Bantlı Mat Jelly Sandalet",
+    "m": "DAGİ",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.dagi.com.tr"
+   },
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25SW79044UK_620_1.webp?v=1760455872",
+    "ad": "Ekru-Kırmızı Kadın Dörtgen Desenli Hasır Plaj Çantası",
+    "m": "DAGİ",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.dagi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c9",
+  "t": "toplantı için kombin",
+  "cins": "kadin",
+  "tohum": 1056,
+  "urunler": [
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/09/23/708442/e9280498-b935-401d-9328-b75438376c3c.jpg",
+    "ad": "Siyah Tül Detaylı Midi Elbise",
+    "m": "GAP",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://gap.com.tr"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336190A100-1-260909055748214.jpg",
+    "ad": "Kadın Rugan Deri Siyah Küt Burunlu Bantlı Kalın Topuklu Ayakkabı",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   },
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/07/03/746070/39f3bd88-3ef1-4029-9594-d70a76db88b8.jpg",
+    "ad": "Siyah Gap Logo Omuz Çantası",
+    "m": "GAP",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://gap.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c10",
+  "t": "nişan için kombin",
+  "cins": "kadin",
+  "tohum": 1063,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/02/04/3185590/08e684e1-f905-4308-9bc7-bc4d7d81d108_size870x1142.jpg",
+    "ad": "Kadın Kolsuz U Yaka Slim Fit Saten Midi Abiye Elbise",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.koton.com"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336210A100-1-260909055749303.jpg",
+    "ad": "Kadın Deri Siyah Sivri Burunlu Kalın Topuklu Ayakkabı",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0263033_0.jpeg",
+    "ad": "Yeşil Kadın Abiye Çanta",
+    "m": "Provoq",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c11",
+  "t": "sade kombin",
+  "cins": "kadin",
+  "tohum": 1070,
+  "urunler": [
+   {
+    "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/312470_0.jpeg",
+    "ad": "Regular Fit Yuvarlak Yaka Düz Kadın Bej Kazak",
+    "m": "Colin's",
+    "k": "triko",
+    "rol": "ust",
+    "o": "https://www.colins.com.tr"
+   },
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/A16586.068VD.02-1-260228010041780.jpg",
+    "ad": "2078 D-AINTY SİYAH KADIN JOGG JEAN PANTOLON",
+    "m": "Diesel",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.jeanslab.com"
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_145140_1.jpeg",
+    "ad": "Nuptse II Wp Kadın Siyah Bot",
+    "m": "The North Face",
+    "k": "bot",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH290350A100-2-250529084847691.jpg",
+    "ad": "Kadın Deri Siyah Omuz Çantası",
+    "m": "Hotiç",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.hotic.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c12",
+  "t": "sokak stili kombin",
+  "cins": "kadin",
+  "tohum": 1077,
+  "urunler": [
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/12/04/769311/e9ff4708-bafe-41b0-85be-f3dcff351169.jpg",
+    "ad": "Açık Mavi Gap × Summer Fridays Oversized Raglan Logo Sweatshirt",
+    "m": "GAP",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://gap.com.tr"
+   },
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/12/08/659772/a38cde6f-75d2-435f-bbed-7d6006f463a1.jpg",
+    "ad": "Kırık Beyaz Kargo Paraşüt Pull-On Pantolon",
+    "m": "GAP",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://gap.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2023/01/05/397911/0b18c8cd-c421-4ab6-9702-675226fc01d7.jpg",
+    "ad": "Chuck Taylor All Star Unisex Siyah Sneaker Ayakkabı M9166C",
+    "m": "Converse",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_161023_1.jpeg",
+    "ad": "Trom Waist Siyah Bel Çantası",
+    "m": "Lumberjack",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.sporthink.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c13",
+  "t": "yılbaşı gecesi için şık kombin",
+  "cins": "kadin",
+  "tohum": 1084,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/11/17/3338015/b0a1e6b0-f3d2-4747-b68f-c67e64b56333_size870x1142.jpg",
+    "ad": "X Sibil Çetinkaya - Tek Omuz Pelerin Kol Payetli Kısa Elbise",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.koton.com"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYY332080A100-1-261215081511556.jpg",
+    "ad": "Kadın Siyah Kroko Desenli Sivri Burunlu Kalın Topuklu Ayakkabı",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0267166_0.jpeg",
+    "ad": "Siyah Kadın Abiye Çanta",
+    "m": "Provoq",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c14",
+  "t": "yaz düğünü için şık kombin",
+  "cins": "kadin",
+  "tohum": 1091,
+  "urunler": [
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/12/08/694919/4ae72c63-b135-4ebe-99a9-8f5f8d71cc43.jpg",
+    "ad": "Kahverengi Leopar Desenli Saten Bluz",
+    "m": "GAP",
+    "k": "bluz",
+    "rol": "ust",
+    "o": "https://gap.com.tr"
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/08/28/3297606/8a78c9b3-ed9e-45d4-bc23-18a31ed92303_size870x1142.jpg",
+    "ad": "Kadın Rahat Kalıp Pilili Cepli Balon Kesim Kumaş Pantolon",
+    "m": "Koton",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.koton.com"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYY310690A100-1-261211133223259.jpg",
+    "ad": "Kadın Siyah Sivri Burunlu İnce Topuklu Ayakkabı",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0246732_0.jpeg",
+    "ad": "Gümüş Kadın Abiye Çanta",
+    "m": "Provoq",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c15",
+  "t": "nişan için kombin",
+  "cins": "kadin",
+  "tohum": 1098,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/03/27/3217331/8b20962f-e5f5-41aa-b88a-cfa0d60f3c5c_size870x1142.jpg",
+    "ad": "Kadın Straplez Yaka Kolsuz Saten Taşlı Mini Abiye Elbise",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.koton.com"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336210A400-1-260909055749843.jpg",
+    "ad": "Kadın Deri Ekru Sivri Burunlu Kalın Topuklu Ayakkabı",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH312280A540-7-250825081514251.jpg",
+    "ad": "Kadın Gold Metalik Dokulu Portföy Çanta",
+    "m": "Hotiç",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.hotic.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c16",
+  "t": "yaz tatili kombini",
+  "cins": "kadin",
+  "tohum": 1105,
+  "urunler": [
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/10/06/758486/2ad5f3e1-30d3-4c6c-82f9-f91c87856f13.jpg",
+    "ad": "Lacivert Heavyweight Fransız Havlu Kumaş Logo Sweatshirt Elbise",
+    "m": "GAP",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://gap.com.tr"
+   },
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/02/12/844808/82221502-65b6-4020-ab8e-4b4b4696a815.jpg",
+    "ad": "Süet Kadın Sandalet",
+    "m": "Marks & Spencer",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.marksandspencer.com.tr"
+   },
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/26SW79043UK_366_1.jpg?v=1779372706",
+    "ad": "Siyah Kadın Püsküllü Hasır Çanta",
+    "m": "DAGİ",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.dagi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c17",
+  "t": "halı saha kombini",
+  "cins": "erkek",
+  "tohum": 1112,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/12/12/5358500/f69eeab2-ecc7-4796-ada2-172175e2ccc7.jpg",
+    "ad": "Strike24 Dri-Fit Erkek Mavi Spor T-Shirt",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/AM9165_010-0-260521154446837.jpg",
+    "ad": "Cove Beach Unisex Şort",
+    "m": "Columbia",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.columbia.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/12/14/16089603/5c6f3b06-cdaa-4ba1-ad09-939aa315cff3.jpg",
+    "ad": "Mercurial Vapor 17 Club Tf Erkek Siyah Halı Saha Ayakkabısı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0248991_0.jpeg",
+    "ad": "4Athlts S Siyah Unisex Spor Çantası Im5523",
+    "m": "adidas",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c18",
+  "t": "koşu için kombin",
+  "cins": "erkek",
+  "tohum": 1119,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_173519_1.jpeg",
+    "ad": "Dri Fit Sport Jumpman Erkek Beyaz Tişört",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/625335/01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "PUMA x DEXTER'S LABORATORY Basketbol DIME Erkek Eşofman Altı",
+    "m": "Puma",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://tr.puma.com"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/06/20/6686506/033a3753-6962-4a99-ac4e-dfb96b79f543.jpg",
+    "ad": "Bondi 9 Erkek Siyah Koşu Ayakkabısı",
+    "m": "Hoka",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/078853/01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "TRAINING MEDIUM Spor Çantası",
+    "m": "Puma",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://tr.puma.com"
+   }
+  ]
+ },
+ {
+  "id": "c19",
+  "t": "spor salonu kombini",
+  "cins": "erkek",
+  "tohum": 1126,
+  "urunler": [
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/23WM12190AK_366_1.webp?v=1759930237",
+    "ad": "Siyah Dagi Active Baskılı Spor T-Shirt",
+    "m": "DAGİ",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.dagi.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/05/16/5909654/6b15ff9a-2aad-4f7d-89f5-5902ee6de01b.jpg",
+    "ad": "Yuki Erkek Siyah Günlük Stil Eşofman Altı",
+    "m": "Sportive",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/09/15/14528003/1aa7ec6e-7c7d-434f-8093-6c96c6f71b61.jpg",
+    "ad": "Clifton 11 Erkek Beyaz Koşu Ayakkabısı",
+    "m": "Hoka",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/07/01/4859774/c74c3895-cf23-453b-8048-ea7ffb783273.jpg",
+    "ad": "Spt Unisex Gri Günlük Stil Spor Çantası",
+    "m": "Sportive",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.sportive.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c20",
+  "t": "yoga için kombin",
+  "cins": "erkek",
+  "tohum": 1133,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/12/12/449466/24b61497-bfb6-4b27-bfee-aab368ce2bad.jpg",
+    "ad": "Strike III Dri-Fit Erkek Beyaz Spor T-Shirt",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/05/13/4609891/fcf5c9d5-3735-497f-beb5-e501a1c32870.jpg",
+    "ad": "Lifestyle Erkek Siyah Günlük Stil Eşofman Altı",
+    "m": "New Balance",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/312134/13/sv01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "FAST-Trac NITRO™ 4 Erkek Arazi Koşu Ayakkabısı",
+    "m": "Puma",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://tr.puma.com"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/08/21/14084826/eb6be215-cb6a-4a16-90e7-60153ea69cc7.jpg",
+    "ad": "Tiro Duffle M Erkek Lacivert Futbol Spor Çantası KD4243",
+    "m": "adidas",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.sportive.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c21",
+  "t": "halı saha kombini",
+  "cins": "erkek",
+  "tohum": 1140,
+  "urunler": [
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/23WM12190AK_366_1.webp?v=1759930237",
+    "ad": "Siyah Dagi Active Baskılı Spor T-Shirt",
+    "m": "DAGİ",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.dagi.com.tr"
+   },
+   {
+    "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/AM9165_010-0-260521154446837.jpg",
+    "ad": "Cove Beach Unisex Şort",
+    "m": "Columbia",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.columbia.com.tr"
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_173480_1.jpeg",
+    "ad": "Tiempo Maestro Clup Tf Erkek Siyah Halı Saha Ayakkabısı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr"
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0257169_0.jpeg",
+    "ad": "Buzz Heather S Gri Unisex Spor Çantası",
+    "m": "Puma",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "c22",
+  "t": "kamp için kombin",
+  "cins": "erkek",
+  "tohum": 1147,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/09/18/4774859/07c30873-5d5f-479e-8d89-814a2e47a4af.jpg",
+    "ad": "Bugaboo III Erkek Siyah Outdoor Mont",
+    "m": "Columbia",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/09/25/8349995/b9560349-de43-4911-8596-23dad63cb7c4.jpg",
+    "ad": "Yuma Slim Erkek Siyah Antrenman T-Shirt",
+    "m": "Sportive",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/WM4199_027-0-260921090931065.jpg",
+    "ad": "Challenger Erkek Pantolon",
+    "m": "Columbia",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.columbia.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2023/08/15/424148/c4e96681-0ce3-4c9b-bd22-054975853a24.jpg",
+    "ad": "Storm Strike III Waterproof Erkek Siyah Outdoor Bot",
+    "m": "The North Face",
+    "k": "bot",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://fitmoda.mncdn.com/mnresize/500/-/Assets/Supplementler/Thumbs/puma_individualrise_backpack_srt_antas_siyah_100752.jpeg",
+    "ad": "individualRISE Backpack Sırt Çantası Siyah",
+    "m": "Puma",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.fitmoda.com"
+   }
+  ]
+ },
+ {
+  "id": "c23",
+  "t": "yoga için kombin",
+  "cins": "erkek",
+  "tohum": 1154,
+  "urunler": [
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/23WM12190AK_366_1.webp?v=1759930237",
+    "ad": "Siyah Dagi Active Baskılı Spor T-Shirt",
+    "m": "DAGİ",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.dagi.com.tr"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/627784/01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "MELO 1Love Dime Erkek Basketbol Eşofman Altı",
+    "m": "Puma",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://tr.puma.com"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/312125/20/sv01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "MagMax NITRO™ 2 Erkek Koşu Ayakkabısı",
+    "m": "Puma",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://tr.puma.com"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/078853/06/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "TRAINING MEDIUM Spor Çantası",
+    "m": "Puma",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://tr.puma.com"
+   }
+  ]
+ },
+ {
+  "id": "c24",
+  "t": "spor salonu kombini",
+  "cins": "erkek",
+  "tohum": 1161,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/05/04/12247273/455e82ab-1eda-4b23-9ab2-80c2b7b36b09.jpg",
+    "ad": "Jordan Sport Essentials Dri-Fit Erkek Beyaz Basketbol T-Shirt",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/03/18/6286892/eec78bb9-0ad0-4f37-ac94-ab08910a0c63.jpg",
+    "ad": "Pumatech Erkek Siyah Günlük Stil Eşofman Altı",
+    "m": "Puma",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/09/15/14527962/761502df-35b4-412c-b043-c549239b2dc6.jpg",
+    "ad": "Mafate X Erkek Siyah Koşu Ayakkabısı",
+    "m": "Hoka",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr"
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0264688_0.jpeg",
+    "ad": "Attacanto M Siyah Unisex Spor Çantası",
+    "m": "Puma",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ }
+]

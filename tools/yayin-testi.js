@@ -137,6 +137,47 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak(ad + " ekranı çiziliyor", !!t.d.querySelector("#app " + sec) && !t.d.querySelector(".iskelet") && !t.d.querySelector("#app-fail") && t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
   } });
+  // Mankende gör istemi: çanta tek yerde (elde, öteki el belde; bel ve sırt çantası kendi yerinde); aynı rolden iki ürün modele gitmez
+  bolum(2, async () => { {
+    const os = require("os"), gecici = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "mnk-")), "manken.mjs");
+    fs.writeFileSync(gecici, fs.readFileSync(path.join(ROOT, "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("extends DurableObject", ""));
+    const M = await import(require("url").pathToFileURL(gecici)), u = (k, rol, ad, n) => ({ img: "https://cdn.shopify.com/" + n + ".jpg", k, rol, ad });
+    const kur = (...c) => { const i = M.mankenIstek({ cins: "kadin", urunler: [u("elbise", "tek", "Siyah Elbise", 1), u("ayakkabi", "ayak", "Topuklu", 2)].concat(c.map((ad, n) => u("canta", "canta", ad, 9 + n))) }, [], 0), P = M.panolar(i.urunler || []); return { P, t: P.length ? M.istem("kadin", P) : String(i) }; };
+    const el = kur("Siyah Omuz Çantası", "Gold Abiye Çanta"), bel = kur("Gri Bel Çantası"), sirt = kur("Phase Backpack Sırt Çantası"), yok = kur();
+    bak("mankende gör: iki çanta gönderilse de modele tek çanta gider", el.P.flat().filter(x => x.rol === "canta").length === 1, el.t.slice(0, 80));
+    bak("mankende gör: çanta elde, öteki el belde; bel ve sırt çantası kendi yerinde; çantasız kombinde çanta yazmaz", /holds the bag in the right hand and rests the other hand on the hip/.test(el.t) && /waist bag around the waist/.test(bel.t) && /backpack on the back/.test(sirt.t) && !/on the hip/.test(yok.t + sirt.t));
+  } });
+  /* Kombin çeşitliliği ve uyumu (21 Aralık 2026): aynı istek hep aynı kombini veriyordu (1.140 kombinin %93'ü tekrar). Her istek
+     6 kez kurulur: kombinler farklı, hepsi giyilebilir (üst + alt ya da elbise ya da takım, ayakkabı), adıyla yanlış ürün yok. */
+  bolum(12, async () => { if (katVar) {
+    const t = await ac("/ai", w => { w.DIPBU_TEST = {}; }), A = t.w.DIPBU_TEST.ai;
+    for (let i = 0; i < 60 && !A.kur("günlük kombin", "kadin", "", 0, 0); i++) await bekle(500);
+    A.ayAyarla(11);
+    const L = [["günlük kombin", "kadin"], ["günlük kombin", "erkek"], ["ofis için kombin", "kadin"], ["ofis için kombin", "erkek"], ["randevu için şık kombin", "kadin"], ["randevu için şık kombin", "erkek"], ["düğün için kombin", "kadin"], ["nişan için kombin", "erkek"],
+      ["yaz tatili kombini", "kadin"], ["spor salonu kombini", "erkek"], ["bordo kazakla kombin", "kadin"], ["doğum günü kombini", "cocuk", "erkek"], ["okul için kombin", "cocuk", "kiz"]];
+    const gor = new Set(), eksik = [], kotu = [], desen = []; let top = 0, tekrar = 0, sayi = 0;
+    const KOTU = /\b(hamile|maternity|lohusa|emzirme|pijama|gecelik|noel|christmas|batman|stitch|kilifi|kayak)\b/, EV = /\b(modal|penye|havlu|beli lastikli|esofman)\b/;
+    for (const [m, c, cc] of L) for (let i = 0; i < 6; i++) {
+      const P = (A.kur(m, c, cc, ((++sayi) * 0.6180339) % 1, 1000 + sayi * 7919) || []).filter(p => p.kod), R = new Set(P.map(p => p.rol)), ne = m + "/" + c + (cc || "") + ": ";
+      const kod = c + (cc || "") + P.map(p => p.kod).sort().join(); top++; if (gor.has(kod)) tekrar++; gor.add(kod);
+      if (!R.has("ayak") || !(R.has("tek") || R.has("takim") || (R.has("ust") && R.has("alt")))) eksik.push(ne + P.map(p => p.arama).join(", "));
+      const k = P.find(p => KOTU.test(p.ad) || (/ofis|düğün|nişan/.test(m) && /^(ust|alt|tek|takim)$/.test(p.rol) && EV.test(p.ad))); if (k) kotu.push(ne + k.ad);
+      if (!/spor/.test(m) && P.filter(p => p.desen && /^(ust|alt|tek|takim|ceket|dis)$/.test(p.rol)).length > 1) desen.push(ne + P.filter(p => p.desen).map(p => p.ad).join(" + "));
+    }
+    bak("kombin çeşitliliği: aynı istek 6 kez, tekrar en çok %5", tekrar <= top * 0.05, tekrar + " / " + top + " tekrar");
+    bak("kombin: her çeşit giyilebilir (üst + alt ya da elbise ya da takım, ayakkabı)", !eksik.length, eksik.slice(0, 4).join(" · "));
+    bak("kombin: hamile, pijama, temalı, kılıf, kayak ürünü ve resmi kombinde ev kumaşı yok", !kotu.length, kotu.slice(0, 4).join(" · "));
+    bak("kombin: iki desenli giysi yan yana gelmiyor", !desen.length, desen.slice(0, 3).join(" · "));
+    const e = JSON.stringify(A.kur("ofis için kombin", "kadin", "", 0.4, 42)), e2 = JSON.stringify(A.kur("ofis için kombin", "kadin", "", 0.4, 42));
+    bak("kombin: aynı tohum aynı kombini verir (sayfa yenilenince değişmez)", e === e2 && e.length > 50);
+    const k1 = A.kur("günlük kombin", "erkek", "", 0.3, 77), k2 = A.kur("günlük kombin", "erkek", "", 0.3, 77, true);
+    bak("karıştır: kilitli parça kalır, ötekilerin hepsi değişir", k1[0].kod === k2[0].kod && k1.slice(1).every((p, i) => p.kod !== k2[i + 1].kod), k2.map(p => p.ad).join(" | "));
+    const kahve = [0, 0.2, 0.5, 0.8].flatMap(r => A.kur("kahve buluşması için kombin", "kadin", "", r, 5).filter(p => /^(ust|tek|takim)$/.test(p.rol) && p.renk === "kahve"));
+    bak("kombin: 'kahve buluşması' kahverengi istemek değildir; 'kahverengi bir kombin' istemektir", !kahve.length && A.kur("kahverengi bir kombin", "kadin", "", 0, 5).some(p => /^(ust|tek)$/.test(p.rol) && p.renk === "kahve"), kahve.map(p => p.arama).join(", "));
+    const bozuk = A.cesitler().filter(x => !x[4]); bak("kombin çeşitleri: her satırın kategorisi ve rengi geçerli", A.cesitler().length > 200 && !bozuk.length, JSON.stringify(bozuk.slice(0, 3)));
+    bak("kombin çeşitliliği: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+    t.w.close();
+  } });
   // Mağazaya yönlendirme sayfası: yalnızca mağaza ve ortaklık alan adlarına gider (başka siteye yönlendirmez)
   bolum(6, async () => {
     const kodla = u => Buffer.from(u, "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
