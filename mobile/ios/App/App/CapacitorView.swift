@@ -684,13 +684,20 @@ final class AdresSatiri: UIControl {
 // MARK: - Sepet hazırlık ekranı
 
 /// Mağaza sepeti hazırlanırken görünen yükleme ekranı: ortada logo, çevresinde dolan halka, altında yalnızca adım başlıkları.
-/// Halka her adımda o adımın payı kadar dolar ve yavaşlayarak ilerler; sonuna yalnızca iş bitince gelir.
+/// Halka hiç durmaz: yavaşlayarak ilerler, adım bitince yumuşakça yetişir, geri gitmez; sonuna yalnızca iş bitince gelir.
+/// Uzun süren adımda da hareket görünsün diye dolu kısmın üstünden sürekli bir ışık geçer.
 final class SepetYukleme: UIView {
     private static let vurgu = UIColor(red: 0xd6 / 255, green: 0x14 / 255, blue: 0x3f / 255, alpha: 1)
     private static let basliklar = ["Ürünler ekleniyor", "Sepet kontrol ediliyor", "Adres giriliyor", "Ödeme açılıyor"]
     private let kutu = UIView()
     private let iz = CAShapeLayer()
     private let halka = CAShapeLayer()
+    private let isik = CAShapeLayer()
+    private var saat: CADisplayLink?
+    private var oran: CGFloat = 0
+    private var sonKare: CFTimeInterval = 0
+    private var gecen: CFTimeInterval = 0
+    private var bitiyor = false
     private var satirlar: [(ikon: UIImageView, yazi: UILabel)] = []
     private let liste = UIStackView()
     private var adim = -1
@@ -698,7 +705,7 @@ final class SepetYukleme: UIView {
     func kur(_ sayi: Int) {
         let cap: CGFloat = 112
         let yol = UIBezierPath(arcCenter: CGPoint(x: cap / 2, y: cap / 2), radius: cap / 2 - 3, startAngle: -.pi / 2, endAngle: 1.5 * .pi, clockwise: true).cgPath
-        for k in [iz, halka] {
+        for k in [iz, halka, isik] {
             k.path = yol
             k.fillColor = UIColor.clear.cgColor
             k.lineWidth = 4
@@ -706,6 +713,8 @@ final class SepetYukleme: UIView {
             kutu.layer.addSublayer(k)
         }
         halka.strokeEnd = 0
+        isik.strokeEnd = 0
+        isik.strokeColor = UIColor.white.withAlphaComponent(0.45).cgColor
         let logo = UIImageView(image: UIImage(named: "Logo"))
         logo.contentMode = .scaleAspectFit
         logo.translatesAutoresizingMaskIntoConstraints = false
@@ -767,43 +776,79 @@ final class SepetYukleme: UIView {
         let n = min(yeni, satirlar.count - 1)
         guard n > adim, !satirlar.isEmpty else { return }
         adim = n
-        let pay = 1 / CGFloat(satirlar.count)
-        doldur([CGFloat(n) * pay + 0.03, (CGFloat(n) + 0.88) * pay], [0.05, 1], 16)
+        basla()
         UIView.transition(with: liste, duration: 0.25, options: [.transitionCrossDissolve, .allowUserInteraction], animations: { self.yaz() })
         UIAccessibility.post(notification: .announcement, argument: SepetYukleme.basliklar[n])
     }
 
     func sifirla() {
         adim = -1
-        halka.removeAllAnimations()
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        halka.strokeEnd = 0
-        CATransaction.commit()
+        bitiyor = false
+        oran = 0
+        gecen = 0
+        ciz()
         yaz()
     }
 
     /// Halka tamamlanır, bütün başlıklar işaretlenir, sonra ekran açılır
     func bitir(_ sonra: @escaping () -> Void) {
         adim = satirlar.count
-        doldur([1], [1], 0.45)
+        bitiyor = true
+        basla()
         UIView.transition(with: liste, duration: 0.25, options: [.transitionCrossDissolve], animations: { self.yaz() })
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.65, execute: sonra)
     }
 
-    private func doldur(_ hedef: [CGFloat], _ zaman: [NSNumber], _ sure: TimeInterval) {
-        let simdi = halka.presentation()?.strokeEnd ?? halka.strokeEnd
+    private func basla() {
+        guard saat == nil else { return }
+        sonKare = 0
+        let s = CADisplayLink(target: self, selector: #selector(kare(_:)))
+        s.add(to: .main, forMode: .common)
+        saat = s
+    }
+
+    private func dur() {
+        saat?.invalidate()
+        saat = nil
+    }
+
+    // Pencere kapanınca sayaç da biter (yoksa ekran bellekte kalırdı)
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { dur() } else if adim >= 0 { basla() }
+    }
+
+    @objc private func kare(_ s: CADisplayLink) {
+        if superview?.isHidden == true { dur(); return }
+        let dt = sonKare > 0 ? min(s.timestamp - sonKare, 0.1) : 0      // arka plandan dönünce sıçramasın
+        sonKare = s.timestamp
+        gecen += dt
+        if bitiyor {
+            oran += (1 - oran) * CGFloat(1 - exp(-9 * dt))
+            if oran > 0.997 { oran = 1; ciz(); dur(); return }
+        } else {
+            let pay = 1 / CGFloat(max(1, satirlar.count)), taban = CGFloat(adim) * pay
+            if oran < taban { oran += (taban - oran) * CGFloat(1 - exp(-3 * dt)) }      // adım bitti: yetiş
+            // Adımın payı dolduysa daha yavaş sürer; 0,97'yi geçmez (iş bitmeden halka kapanmaz)
+            let hiz = max((0.97 - oran) * (oran < taban + pay * 0.9 ? 0.05 : 0.02), 0.002)
+            oran = max(oran, min(0.97, oran + hiz * CGFloat(dt)))
+        }
+        ciz()
+    }
+
+    private func ciz() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        halka.strokeEnd = hedef[hedef.count - 1]
+        halka.strokeEnd = oran
+        if bitiyor || oran < 0.04 || UIAccessibility.isReduceMotionEnabled {
+            isik.opacity = 0
+        } else {
+            let tur = CGFloat((gecen / 1.8).truncatingRemainder(dividingBy: 1)), bas = tur * (oran + 0.12)
+            isik.strokeStart = min(oran, max(0, bas - 0.12))
+            isik.strokeEnd = min(oran, bas)
+            isik.opacity = isik.strokeEnd - isik.strokeStart > 0.002 ? Float(sin(tur * .pi)) : 0
+        }
         CATransaction.commit()
-        guard !UIAccessibility.isReduceMotionEnabled else { halka.removeAllAnimations(); return }
-        let a = CAKeyframeAnimation(keyPath: "strokeEnd")
-        a.values = [simdi] + hedef.map { max($0, simdi) }
-        a.keyTimes = [0] + zaman
-        a.timingFunctions = hedef.map { _ in CAMediaTimingFunction(name: .easeOut) }
-        a.duration = sure
-        halka.add(a, forKey: "dolum")
     }
 
     private func yaz() {
