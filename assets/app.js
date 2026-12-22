@@ -2004,6 +2004,9 @@
   }
   /* ===== Ürün detayı: beden seçilir, Dipbu sepetine eklenir; mağazadaki sayfa isteyen için ikincil bağlantıdır ===== */
   const itemSz = {};   // ürün detayında seçilen beden (ürün kimliğine göre, oturum boyunca)
+  /* Üründe seçili beden: ekran ve "Sepete ekle" aynı yerden okur. Yalnızca kullanıcının dokunduğu beden (ya da tek beden) seçilidir;
+     tahmin edilen beden (benimBeden) seçili gösterilmez, başlığın yanında "Sık seçtiğin" diye yazar. */
+  const seciliBeden = x => { const l = x.sz || [], s = l.length === 1 ? l[0] : itemSz[x.id] || ""; return l.includes(s) ? s : ""; };
   /* Detay verisi (fotoğraflar, açıklama, kumaş, stok adedi) mağaza başına ayrı dosyadadır (data/detay/<mağaza>.js); ürün açılınca yüklenir.
      Dosya ürün listesiyle aynı okumaya ait değilse (yayın sırasında) kullanılmaz: eski stok adedi gösterilmez. */
   const DSTATE = {}, galAt = {};
@@ -2095,9 +2098,7 @@
     // Açıklama, kumaş ve fotoğraflar kataloğun ek dosyasından (dip listesindeki ürünün kendi detayı yoksa)
     if (!D.d || !D.f || !D.im) { const E = ekBul(x); if (E) { if (!D.d && E.d) D.d = E.d; if (!D.f && E.f) D.f = E.f; if (!D.im && E.im) D.im = E.im; } }
     const b = BRANDS[x.s], sizes = x.sz && x.sz.length ? sortSizes(x.sz) : [];
-    /* Kullanıcının kendi bedeni stoktaysa önceden seçili gelir: kartta "L" yazarken sepete M eklenmesi
-       karışıklığının kaynağı, seçimin boş başlayıp listedeki ilk bedene dokunulmasıydı. */
-    let sel = sizes.length === 1 ? sizes[0] : (itemSz[id] || benimBeden(x) || ""); if (sel && !sizes.includes(sel)) sel = "";
+    const sel = seciliBeden(x), sik = sizes.length > 1 && !sel ? benimBeden(x) : "";
     const inCart = cart.some(c => c.u === x.u && (c.sz || "") === sel), need = sizes.length && !sel;
     const seen = (window.PRODUCT_SEEN || {})[x.s], seenTxt = seen ? fDay(parseDay(seen.slice(0, 10))) + " " + seen.slice(11, 16) : fLong(parseDay(x.seen));
     const genTxt = (x.g || []).length >= 3 ? "Herkes" : (x.g || []).map(g => GENDER_LABEL[g]).join(", ");
@@ -2127,7 +2128,7 @@
         ((x.ref || x.old) > x.eff ? '<p class="it-save">' + (x.ger ? "Ölçtüğümüz önceki fiyattan " : "Mağazanın yazdığı eski fiyattan ") + tlx(Math.round(((x.ref || x.old) - x.eff) * 100) / 100) + " ucuz" + (x.eff < x.now ? "; “Sepette” tutarı mağazanın ürün sayfasında gösterdiği sepet fiyatıdır" : "") + ".</p>" : "") +
         renkBolum(x) + kargoNot + takipKutu(x) +
         (sizes.length
-          ? '<div class="it-sz" id="it-sz"><h3>' + bAdX(x) + (sel ? ' <span>' + esc(sel) + "</span>" : "") + '</h3><div class="fopts">' +
+          ? '<div class="it-sz" id="it-sz"><h3>' + bAdX(x) + (sel ? ' <span>' + esc(sel) + "</span>" : sik ? " <span>Sık seçtiğin: " + esc(sik) + "</span>" : "") + '</h3><div class="fopts">' +
               sizes.map(v => '<button class="fo sq' + (v === sel ? " on" : "") + (st[v] > 0 && st[v] <= 3 ? " low" : "") + '" data-item-sz="' + esc(v) + '" data-id="' + x.id + '" aria-pressed="' + (v === sel) + '">' + esc(v) + (st[v] > 0 && st[v] <= 3 ? '<i>son ' + st[v] + "</i>" : "") + "</button>").join("") +
               "</div>" + (sel && st[sel] > 0 ? '<p class="it-stock' + (st[sel] <= 3 ? " low" : "") + '">' + (st[sel] <= 3 ? "Bu " + (evMi(x) ? "ölçüden" : "bedenden") + " son " + st[sel] + " adet" : "Bu " + (evMi(x) ? "ölçüden" : "bedenden") + " mağazada " + st[sel].toLocaleString("tr-TR") + " adet görüldü") + ".</p>" : "") +
               "<small>Mağazanın ürün listesinde stokta görünen " + (evMi(x) ? "ölçüler. Mağazanın sitesinde başka ölçüler" : "bedenler. Mağazanın sitesinde başka bedenler") + " de olabilir.</small></div>"
@@ -2198,8 +2199,8 @@
   }
   function cartSheet(x, eski) {    // beden seçimi: yalnızca mağazada stokta görülen bedenler
     openSheet('<h2 id="sheet-t">' + bAdX(x) + ' seç</h2><p>' + esc(x.b) + ", " + esc(x.n) + '</p><div class="fopts">' +
-      sortSizes(x.sz).map(v => '<button class="fo sq' + ((eski === undefined ? cart.some(c => c.u === x.u && c.sz === v) : v === eski) ? " on" : "") + (v === benimBeden(x) ? " benim" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '"' + (eski === undefined ? "" : ' data-eski="' + esc(eski) + '"') + ">" + esc(v) + "</button>").join("") +
-      '</div><small>' + (benimBeden(x) ? "Senin bedenin <b>" + esc(benimBeden(x)) + "</b> işaretli. " : "") +
+      sortSizes(x.sz).map(v => '<button class="fo sq' + ((eski === undefined ? cart.some(c => c.u === x.u && c.sz === v) : v === eski) ? " on" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '"' + (eski === undefined ? "" : ' data-eski="' + esc(eski) + '"') + ">" + esc(v) + "</button>").join("") +
+      '</div><small>' + (benimBeden(x) ? "Sık seçtiğin: <b>" + esc(benimBeden(x)) + "</b>. " : "") +
       'Mağazanın ürün listesinde stokta görünen ' + (evMi(x) ? "ölçüler. Mağazanın sitesinde başka ölçüler" : "bedenler. Mağazanın sitesinde başka bedenler") + ' de olabilir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
   }
   // Mağazada otomatik sepet: bağlantıyla sepete eklemeye izin veren mağazada (Shopify) tek dokunuşla ödeme sayfası açılır
@@ -7708,7 +7709,7 @@
     if (d.itemSz) { itemSz[d.id] = itemSz[d.id] === d.itemSz ? "" : d.itemSz; soft(); return; }
     if (d.itemAdd) {       // ürün detayındaki düğme: bedenli üründe önce beden seçilir
       const x = FBYID[d.itemAdd] || KBYID[d.itemAdd]; if (!x) return;   // katalogdan açılan (dip listesinde olmayan) ürün de sepete girer
-      const sizes = x.sz || [], sel = sizes.length === 1 ? sizes[0] : (itemSz[x.id] || "");
+      const sizes = x.sz || [], sel = seciliBeden(x);
       if (sizes.length && !sel) { toast(evMi(x) ? "Önce ölçüsünü seç" : "Önce bedenini seç"); const el = document.getElementById("it-sz"); if (el) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); el.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
       cartPut(x.u, sel); toast("Sepete eklendi" + (sel ? ", beden " + sel : "")); soft(); return;
     }
