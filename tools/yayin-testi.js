@@ -143,7 +143,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         return { t, acilan, bas, kapan };
       };
       const p = await kur(true, uc), ad = s => p.t.w.BRANDS[s].name;
-      bak("sırayla öde: düğme mağaza sayısını yazar", /Sırayla öde \(3 mağaza\)/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
+      bak("sırayla öde: düğme mağaza sayısını yazar", /Sırayla öde 3 mağaza/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
       await p.bas("[data-sira-basla]");
       bak("sırayla öde: ilk mağaza açılır (ödemeye gidenler ada göre)", p.acilan.length === 1 && p.acilan[0].title === ad("dagi"), p.acilan.map(o => o.title).join());
       bak("sırayla öde: ödemeye giden mağazaya adres yazılır", /"sadeceSepet":0/.test((p.acilan[0] || {}).fill || "") && /Caferağa/.test((p.acilan[0] || {}).fill || ""));
@@ -191,12 +191,40 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
           return ss.dipbuUye || "";
         };
         bak("sepet: 'telefon kayıtlı' yanıtı tanınır, başka hata karışmaz", (await misafir("Bu telefon numarası sistemimizde kayıtlıdır")) === "1" && (await misafir("Geçersiz istek")) === "");
+        // GAP: aynı adres ikinci kez "zaten mevcut" denirse adres başlığı değiştirilip bir kez daha denenir, sonra durulur
+        const adresTekrar = async kabul => {
+          const ss = {}, basliklar = [], yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) }), sf = (...n) => ({ context_list: n.map(x => ({ page_name: x, page_context: { country: { pk: 1 }, addresses: [], shipping_options: [{ pk: 5 }] } })) });
+          const f = async (u, o) => {
+            if (/address\/city/.test(u)) return yanit([{ pk: 1, name: "İstanbul" }]); if (/address\/township/.test(u)) return yanit([{ pk: 2, name: "Kadıköy" }]); if (/district/.test(u)) return yanit([{ pk: 3, name: "Caferağa" }]);
+            if (o && o.method === "POST" && /\/address\//.test(u)) { const b = String(o.body), m = /title=([^&]*)/.exec(b) || /"title":"([^"]*)"/.exec(b); basliklar.push(decodeURIComponent(m[1])); return kabul && basliklar.length > 1 ? yanit({ pk: 9 }) : yanit({ non_field_errors: "hash_data zaten mevcut" }, 406); }
+            if (o && o.method === "POST") return yanit(sf("ShippingOptionSelectionPage"));
+            return yanit(sf("AddressSelectionPage"));
+          };
+          const AF = Object.getPrototypeOf(async function () {}).constructor;
+          const c = JSON.parse(await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null }));
+          return { c, basliklar };
+        };
+        const g1 = await adresTekrar(true), g2 = await adresTekrar(false);
+        bak("sepet: aynı adres reddedilirse yeni başlıkla kaydedilir; yine reddedilirse durulur", g1.c.done && g1.basliklar.length === 2 && g1.basliklar[0] !== g1.basliklar[1] && !g2.c.done && g2.basliklar.length <= 3, JSON.stringify([g1, g2]).slice(0, 300));
+        bak("devam et: uygulamaya sürdürme betiği verilir, yalnızca sepette verilmez", /"devam":"DEVAM_NO"/.test(k.acilan[0].resume || "") && !p.acilan[2].resume && /"devam":"DEVAM_NO"/.test(p.acilan[0].resume || ""));
         const tuk = await calistir(false), yok = await calistir(null);
         bak("sepet: mağaza 'tükendi' derse sürücü denenmez, ürün eklendi sayılmaz", !tuk.drv && !tuk.j.items[0].ok && tuk.j.items[0].err === "Stokta kalmamış", JSON.stringify(tuk));
         bak("sepet: servis ürünü okuyamazsa sürücüye düşülür", yok.drv, JSON.stringify(yok)); k.t.w.close();
       } else bak("sepet: Akinon mağazası verisi var", false);
       const z = await kur(true, uc.slice(2));
       bak("sırayla öde: tek mağazada düğme çıkmaz", !z.t.d.querySelector("[data-sira-basla]") && !!z.t.d.querySelector("[data-cart-auto]")); z.t.w.close();
+      // Sepet sayfası: satırdan beden değişir, eski beden sepette kalmaz; ekrandaki genel toplam ürünlerin toplamından az olamaz
+      const bx = (w0.DEALS || []).find(x => x.s === "koton" && (x.sz || []).length > 2), v = await kur(true, [bx, uc[1]]);
+      const sep = () => JSON.parse(v.t.w.localStorage.getItem("ir-cart")), para = s => parseFloat(String(s).replace(/[^\d,]/g, "").replace(",", "."));
+      const topl = para((v.t.d.querySelector(".cbar-t b") || {}).textContent), kart = [...v.t.d.querySelectorAll(".cgroup h3 .n")].reduce((q, e) => q + para(e.textContent), 0);
+      bak("sepet sayfası: genel toplam mağaza tutarları ve bilinen kargodur", kart > 0 && topl >= kart - 0.01 && topl < kart + 300, topl + " / " + kart);
+      await v.bas("[data-cart-beden]"); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
+      bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
+      bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector("[data-cart-beden]") || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      // Fiyatı düşmediği için listeden çıkan ürün sepette satılmaya devam eder; doğrulanmamış indirimi yazılmaz
+      const gx = (w0.DEALS || []).find(x => x.r30 > 0 && x.tk >= 7 && x.now >= x.r30 && !(x.bp > 0) && !(x.onc > x.now) && (x.sz || []).length && x.old > x.now);
+      if (gx) { const g = await kur(true, [gx]), sat = g.t.d.querySelector(".crow");
+        bak("sepet sayfası: listeden çıkan ama satılan ürün sepette kalır, indirimi yazılmaz", !!sat && !sat.classList.contains("off") && !sat.querySelector("s") && !!g.t.d.querySelector(".cbar [data-cart-auto]") && !g.t.d.querySelector(".cbar em"), gx.u); g.t.w.close(); }
     }
   } });
   // 0) Yüzdenin yönelme eki: uygulamanın yardımcısı (yuzdeYe) 1–100 arası her sayıda, sayının okunuşundan bağımsız
