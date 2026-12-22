@@ -1,0 +1,47 @@
+/* Anlık fiyat ve stok okumasının testi (api/anlik.js): sahte mağaza sayfaları, ağ yok. Okuma kuralları tools/feed/sayfa-beden.js ile karşılaştırılır. */
+import fs from "node:fs"; import { createRequire } from "node:module"; import { DatabaseSync } from "node:sqlite";
+const require = createRequire(import.meta.url), SB = require("./feed/sayfa-beden.js"), RB = require("./feed/robots.js");
+const A = await import("../api/anlik.js".replace("..", new URL("..", import.meta.url).href.replace(/\/$/, "")));
+let kaldi = 0; const bak = (ad, ok, ay) => { if (!ok) kaldi++; console.log((ok ? "geçti " : "HATA  ") + ad + (ok ? "" : " " + JSON.stringify(ay))); };
+const T0 = Date.parse("2026-12-22T12:00:00Z"), ld = o => '<html><script type="application/ld+json">' + JSON.stringify(o) + "</script></html>", nx = p => '<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { product: p } } }) + "</script>";
+const IN = "https://schema.org/InStock", OUT = "https://schema.org/OutOfStock";
+// Defter'in gerçek yöntemleri, bellekte SQLite ile
+const kod = fs.readFileSync(new URL("../api/hak.js", import.meta.url), "utf8"), al = ad => { const i = kod.indexOf("\n  " + ad + "("); let j = kod.indexOf("{", kod.indexOf(")", i)), d = 0, k = j; do { d += kod[k] === "{" ? 1 : kod[k] === "}" ? -1 : 0; k++; } while (d); return kod.slice(i, k); };
+const S = new Function("gunAnahtari", "GUN", "return class {" + ["anlikAl", "_anlikM", "anlikRobots", "anlikYaz"].map(al).join("\n") + "}")(t => new Date(t).toISOString().slice(0, 10), 864e5);
+const kur = sayfa => { const db = new DatabaseSync(":memory:"); db.exec("CREATE TABLE ayar (ad TEXT PRIMARY KEY, deger TEXT); CREATE TABLE anlik (u TEXT PRIMARY KEY, t INTEGER, deger TEXT)");
+  const D = new S(); D._bir = (q, ...a) => db.prepare(q).get(...a) || null; D._q = (q, ...a) => db.prepare(q).run(...a); D._ayar = ad => (D._bir("SELECT deger FROM ayar WHERE ad = ?", ad) || {}).deger || ""; D.ayarYaz = (ad, v) => D._q("INSERT OR REPLACE INTO ayar VALUES (?, ?)", ad, v);
+  const P = {}; for (const k of ["anlikAl", "anlikRobots", "anlikYaz"]) P[k] = async (...a) => D[k](...a);
+  const istek = [], cek = async (u, i) => { istek.push([u, i]); const y = new URL(u).pathname; if (y === "/robots.txt") return sayfa.robots || new Response("User-agent: *\nDisallow: /sepet", { status: 200 }); const r = sayfa.urun(u); if (r instanceof Error) throw r; return r; };
+  return { istek, oku: (t = 0, u = "https://www.koton.com/urun-1", m = "koton") => A.anlikOku(P, m, u, T0 + t, cek) }; };
+const cev = (h, s = 200) => new Response(h, { status: s });
+const tek = { "@type": "Product", offers: { "@type": "Offer", price: "1.299,90", priceCurrency: "TRY", availability: IN } };
+
+let k = kur({ urun: () => cev(ld(tek)) }), r = await k.oku();
+bak("fiyat ve stok okunur, okunduğu an yazılır", r.now === 1299.9 && r.stok === true && r.t === T0, r);
+await k.oku(5 * 6e4); bak("20 dakika içinde aynı ürün için yeni istek yok", k.istek.length === 2, k.istek.length);
+await k.oku(21 * 6e4); bak("sonra yeniden okunur; robots.txt günde bir", k.istek.length === 3);
+bak("kendini tanıtır", k.istek.every(x => /^DipbuBot\/1\.0/.test(x[1].headers["user-agent"])));
+k = kur({ urun: () => cev(ld({ "@type": "ProductGroup", hasVariant: [["S", IN], ["M", OUT], ["L", IN]].map(([b, a]) => ({ size: b, offers: { price: 500, availability: a } })) })) }); r = await k.oku(); bak("yalnız stoktaki bedenler", r.sz.join() === "S,L" && r.now === 500, r);
+k = kur({ urun: () => cev(ld({ "@type": "Product", offers: [{ price: 500, availability: OUT }] })) }); r = await k.oku(); bak("tükenen ürün: stok yok", r.stok === false, r);
+k = kur({ urun: () => cev(ld({ "@type": "Product", offers: [{ price: 500, availability: IN }, { price: 700, availability: IN }] })) }); r = await k.oku(); bak("bedenlere göre farklı fiyat: tek fiyat söylenmez", r.bos === "veri", r);
+k = kur({ urun: () => cev(ld({ "@type": "Product", offers: { price: 500 } })) }); r = await k.oku(); bak("sayfa stoğu yazmıyorsa tahmin yok", r.bos === "veri", r);
+k = kur({ urun: () => cev("", 404) }); r = await k.oku(); bak("kalkmış ürün", r.yok === 1, r);
+for (const s of [403, 429, 503]) { k = kur({ urun: () => cev("", s) }); r = await k.oku(); const n = k.istek.length; const r2 = await k.oku(60 * 6e4, "https://www.koton.com/urun-2"); bak("engel " + s + ": mağazaya 24 saat istek gitmez", r.bos === "engel" && r2.bos === "engel" && k.istek.length === n, [r, r2]); }
+k = kur({ urun: () => cev("<title>Just a moment...</title>") }); r = await k.oku(); bak("doğrulama sayfası engeldir", r.bos === "engel", r);
+k = kur({ robots: cev("User-agent: *\nDisallow: /urun-"), urun: () => cev(ld(tek)) }); r = await k.oku(); bak("robots.txt izin vermiyorsa ürün sayfası istenmez", r.bos === "izin" && k.istek.length === 1, r);
+k = kur({ robots: cev("", 403), urun: () => cev(ld(tek)) }); r = await k.oku(); bak("robots.txt okunamıyorsa istenmez", r.bos === "izin" && k.istek.length === 1, r);
+k = kur({ urun: () => new Error("ağ") }); r = await k.oku(); bak("ağ hatası boş döner", r.bos === "hata", r);
+k = kur({ urun: () => { const c = cev(ld(tek)); Object.defineProperty(c, "url", { value: "https://www.koton.com/" }); return c; } }); r = await k.oku(); bak("başka sayfaya yönlenirse fiyat alınmaz", r.bos === "başka sayfa", r);
+k = kur({ urun: () => cev(ld(tek)) }); { const l = []; for (const [m, u] of [["koton", "https://kotu.com/x"], ["koton", "http://www.koton.com/x"], ["koton", "https://www.koton.com:8443/x"], ["koton", "https://a@www.koton.com/x"], ["flo", "https://www.flo.com.tr/x"], ["koton", "x"]]) l.push((await k.oku(0, u, m)).bos); bak("yalnız izinli mağazanın kendi adresi", l.every(x => x === "adres") && !k.istek.length, l); }
+k = kur({ urun: () => cev(ld(tek)) }); await k.oku(0); r = await k.oku(400, "https://www.koton.com/urun-2"); bak("mağazaya saniyede en çok bir istek; ret saklanmaz", r.bos === "yoğun" && (await k.oku(1500, "https://www.koton.com/urun-2")).now > 0, r);
+
+// Next.js sayfası: günlük okumayla (tools/feed/sayfa-beden.js) aynı sonuç
+const V = (b, q) => ({ quantity: q, barcode: "1", specs: [{ specName: "size", specValueName: b }] }), sepet = (t, a, b) => ({ x: [{ showOnWeb: true, text: t, startDate: a, endDate: b }] });
+for (const [ad, p] of [["düz", { price: { newPrice: 1999.9, oldPrice: 2999 }, variants: [V("S", 2), V("M", 0)] }], ["sepet fiyatı", { price: { newPrice: 1999.9, oldPrice: 1999.9 }, variants: [V("S", 2)], sectionGroupedTexts: { ProductDetail: sepet("Sepette 1.599,92 TL", "2026-12-01T00:00:00", "2026-12-31T00:00:00") } }],
+  ["2 ürün koşulu", { price: { newPrice: 1999.9 }, variants: [V("S", 2)], sectionGroupedTexts: { ProductDetail: sepet("2 Ürün ve Üzerinde Sepette 1.599,92 TL", "2026-12-01T00:00:00", "2026-12-31T00:00:00") } }], ["süresi bitmiş", { price: { newPrice: 1999.9 }, variants: [V("S", 2)], sectionGroupedTexts: { ProductDetail: sepet("Sepette 1.599,92 TL", "2026-11-01T00:00:00", "2026-11-30T00:00:00") } }],
+  ["sepete eklenemiyor", { addToBasketDisabled: true, price: { newPrice: 100 }, variants: [V("S", 2)] }]]) { const a = A.sayfaOku(nx(p), T0), b = SB.nextOku(nx(p)), f = SB.nextFiyat(p, T0); bak("Next.js " + ad + ": günlük okumayla aynı", a.now === f[0] && a.old === f[1] && a.stok === b.varMi && a.sz.join() === b.stok.join(), [a, b, f]); }
+const R = "User-agent: *\nDisallow: /*?sort\nAllow: /a/b\nDisallow: /a\nDisallow: /x$\n\nUser-agent: GPTBot\nDisallow: /"; bak("robots.txt kararı günlük okumayla aynı", ["/", "/a", "/a/b/c", "/x", "/xy", "/p?sort=1"].every(y => A.robotIzin(R, y) === RB.coz(R).izin("DipbuBot/1.0", y)));
+bak("robots.txt: bize özel grup öncelikli", !A.robotIzin("User-agent: *\nAllow: /\n\nUser-agent: DipbuBot\nDisallow: /", "/a"));
+{ const kart = (b, n) => "<div><span>SEPETTE</span> <b>" + b + "</b>\n<i>" + n + "</i> <s>3999.95</s></div>";
+  bak("M&S: sepet fiyatı etiket fiyatıyla eşleşen karttan okunur, öneri kartından okunmaz", A.msSepet(kart("679.92", "799.90") + kart("2294.92", "2699.90"), 2699.9) === 2294.92 && A.msSepet(kart("679.92", "799.90"), 2699.9) === 0 && A.msSepet("<b>2699.90</b>", 2699.9) === 0 && A.msSepet("<script>SEPETTE 1.00 2699.90 </script>", 2699.9) === 0); }
+console.log(kaldi ? kaldi + " test başarısız" : "hepsi geçti"); process.exit(kaldi ? 1 : 0);

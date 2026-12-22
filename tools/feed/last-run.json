@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T10:23:59.396Z",
+ "at": "2026-12-22T13:22:50.838Z",
  "stores": [
   {
    "store": "colins",
@@ -97,18 +97,18 @@
    "products": 4202,
    "rows": 900,
    "sayac": {
-    "gercek": 283,
-    "sahte": 5,
-    "yeni": 6067,
+    "gercek": 212,
+    "sahte": 3,
+    "yeni": 6696,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
-    "bedenli": 5483,
-    "feedBeden": 5471,
+    "bedenli": 5925,
+    "feedBeden": 5912,
     "tekBeden": 0,
-    "bedensizTur": 12,
+    "bedensizTur": 13,
     "aday": 0,
     "dolu": 0,
     "sayfaTek": 0,
@@ -116,32 +116,32 @@
     "neden": {},
     "kat": {
      "ayakkabi": {
-      "toplam": 2086,
+      "toplam": 2382,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 357,
+      "toplam": 368,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 178,
+      "toplam": 186,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 1128,
+      "toplam": 1172,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 745,
+      "toplam": 770,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 354,
+      "toplam": 388,
       "dolu": 0,
       "gizli": 0
      },
@@ -151,22 +151,22 @@
       "gizli": 0
      },
      "bot": {
-      "toplam": 48,
+      "toplam": 50,
       "dolu": 0,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 385,
+      "toplam": 400,
       "dolu": 0,
       "gizli": 0
      },
      "mont": {
-      "toplam": 158,
+      "toplam": 164,
       "dolu": 0,
       "gizli": 0
      },
      "elbise": {
-      "toplam": 33,
+      "toplam": 34,
       "dolu": 0,
       "gizli": 0
      },
@@ -272,7 +272,7 @@
    "lm": "Tue, 22 Dec 2026 09:20:46 GMT",
    "items": 13498,
    "products": 3113,
-   "rows": 404,
+   "rows": 390,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
@@ -303,12 +303,12 @@
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 56,
+      "toplam": 57,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 152,
+      "toplam": 151,
       "dolu": 0,
       "gizli": 0
      },
@@ -367,18 +367,18 @@
    "lm": "Tue, 22 Dec 2026 09:22:46 GMT",
    "items": 36818,
    "products": 8772,
-   "rows": 1116,
+   "rows": 1065,
    "sayac": {
-    "gercek": 1381,
+    "gercek": 1317,
     "sahte": 1,
-    "yeni": 8149,
+    "yeni": 8605,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
-    "bedenli": 8555,
-    "feedBeden": 8552,
+    "bedenli": 8896,
+    "feedBeden": 8893,
     "tekBeden": 0,
     "bedensizTur": 2,
     "aday": 1,
@@ -390,57 +390,57 @@
     },
     "kat": {
      "pantolon": {
-      "toplam": 706,
+      "toplam": 735,
       "dolu": 0,
       "gizli": 0
      },
      "ayakkabi": {
-      "toplam": 2848,
+      "toplam": 2910,
       "dolu": 0,
       "gizli": 0
      },
      "bot": {
-      "toplam": 199,
+      "toplam": 204,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 872,
+      "toplam": 881,
       "dolu": 0,
       "gizli": 0
      },
      "mont": {
-      "toplam": 324,
+      "toplam": 327,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 648,
+      "toplam": 654,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 1848,
+      "toplam": 1930,
       "dolu": 0,
       "gizli": 1
      },
      "triko": {
-      "toplam": 4,
+      "toplam": 3,
       "dolu": 0,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 743,
+      "toplam": 752,
       "dolu": 0,
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 42,
+      "toplam": 46,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 305,
+      "toplam": 438,
       "dolu": 0,
       "gizli": 0
      },
@@ -469,7 +469,7 @@
    "lm": "Tue, 22 Dec 2026 09:17:23 GMT",
    "items": 8025,
    "products": 3299,
-   "rows": 297,
+   "rows": 289,
    "sayac": {
     "gercek": 127,
     "sahte": 0,
@@ -562,7 +562,7 @@
     "toplu": 2183
    },
    "kesik": {},
-   "secs": 0,
+   "secs": 1,
    "beden": {
     "bedenli": 2031,
     "feedBeden": 0,
@@ -600,81 +600,81 @@
    "sayac": {
     "gercek": 51,
     "sahte": 0,
-    "yeni": 21334,
+    "yeni": 21368,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 6,
    "beden": {
-    "bedenli": 19012,
-    "feedBeden": 18994,
+    "bedenli": 19097,
+    "feedBeden": 19080,
     "tekBeden": 0,
-    "bedensizTur": 14,
-    "aday": 4,
+    "bedensizTur": 11,
+    "aday": 6,
     "dolu": 0,
     "sayfaTek": 0,
-    "gizli": 4,
+    "gizli": 6,
     "neden": {
-     "feed-yer-tutucu": 4
+     "feed-yer-tutucu": 6
     },
     "kat": {
      "elbise": {
-      "toplam": 2894,
+      "toplam": 2908,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 2530,
+      "toplam": 2531,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 984,
+      "toplam": 982,
       "dolu": 0,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 1271,
+      "toplam": 1256,
       "dolu": 0,
       "gizli": 0
      },
      "bluz": {
-      "toplam": 1747,
+      "toplam": 1739,
       "dolu": 0,
       "gizli": 0
      },
      "triko": {
-      "toplam": 1641,
+      "toplam": 1638,
       "dolu": 0,
       "gizli": 4
      },
      "gomlek": {
-      "toplam": 1249,
+      "toplam": 1250,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 3301,
+      "toplam": 3297,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 1479,
+      "toplam": 1529,
       "dolu": 0,
-      "gizli": 0
+      "gizli": 2
      },
      "mont": {
-      "toplam": 641,
+      "toplam": 677,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 892,
+      "toplam": 893,
       "dolu": 0,
       "gizli": 0
      },
      "pijama": {
-      "toplam": 378,
+      "toplam": 392,
       "dolu": 0,
       "gizli": 0
      },
@@ -697,28 +697,28 @@
    "sayac": {
     "gercek": 63,
     "sahte": 0,
-    "yeni": 7298,
+    "yeni": 7303,
     "toplu": 0
    },
    "kesik": {},
    "secs": 2,
    "beden": {
-    "bedenli": 5560,
+    "bedenli": 5554,
     "feedBeden": 0,
     "tekBeden": 0,
     "bedensizTur": 1,
-    "aday": 5559,
+    "aday": 5553,
     "dolu": 0,
     "sayfaTek": 0,
-    "gizli": 5559,
+    "gizli": 5553,
     "neden": {
-     "sayfa-okunamiyor": 5559
+     "sayfa-okunamiyor": 5553
     },
     "kat": {
      "ayakkabi": {
-      "toplam": 4532,
+      "toplam": 4557,
       "dolu": 0,
-      "gizli": 4531
+      "gizli": 4556
      },
      "pijama": {
       "toplam": 171,
@@ -729,11 +729,6 @@
       "toplam": 826,
       "dolu": 0,
       "gizli": 826
-     },
-     "spor": {
-      "toplam": 31,
-      "dolu": 0,
-      "gizli": 31
      }
     }
    }
@@ -745,27 +740,25 @@
    "lm": "Tue, 22 Dec 2026 09:07:25 GMT",
    "items": 15644,
    "products": 3467,
-   "rows": 900,
+   "rows": 889,
    "sayac": {
     "gercek": 3,
     "sahte": 1,
-    "yeni": 3347,
+    "yeni": 3368,
     "toplu": 0
    },
    "kesik": {},
    "secs": 1,
    "beden": {
-    "bedenli": 3075,
-    "feedBeden": 3069,
+    "bedenli": 3093,
+    "feedBeden": 3090,
     "tekBeden": 0,
     "bedensizTur": 3,
-    "aday": 3,
+    "aday": 0,
     "dolu": 0,
     "sayfaTek": 0,
-    "gizli": 3,
-    "neden": {
-     "feed-yer-tutucu": 3
-    },
+    "gizli": 0,
+    "neden": {},
     "kat": {
      "spor": {
       "toplam": 52,
@@ -778,27 +771,27 @@
       "gizli": 0
      },
      "tisort": {
-      "toplam": 286,
+      "toplam": 268,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 1198,
+      "toplam": 1220,
       "dolu": 0,
       "gizli": 0
      },
      "pijama": {
-      "toplam": 287,
+      "toplam": 900,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 939,
+      "toplam": 367,
       "dolu": 0,
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 83,
+      "toplam": 60,
       "dolu": 0,
       "gizli": 0
      },
@@ -813,7 +806,7 @@
       "gizli": 0
      },
      "ceket": {
-      "toplam": 6,
+      "toplam": 5,
       "dolu": 0,
       "gizli": 0
      },
@@ -823,9 +816,9 @@
       "gizli": 0
      },
      "ayakkabi": {
-      "toplam": 11,
+      "toplam": 8,
       "dolu": 0,
-      "gizli": 3
+      "gizli": 0
      },
      "mont": {
       "toplam": 5,
@@ -850,7 +843,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0,
+   "secs": 1,
    "beden": {
     "bedenli": 3354,
     "feedBeden": 0,
@@ -865,13 +858,13 @@
     },
     "kat": {
      "icgiyim": {
-      "toplam": 59,
-      "dolu": 59,
+      "toplam": 64,
+      "dolu": 64,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 538,
-      "dolu": 510,
+      "toplam": 533,
+      "dolu": 505,
       "gizli": 2
      },
      "spor": {
@@ -953,7 +946,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 7559,
     "feedBeden": 7554,
@@ -966,12 +959,12 @@
     "neden": {},
     "kat": {
      "sweat": {
-      "toplam": 833,
+      "toplam": 829,
       "dolu": 0,
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 381,
+      "toplam": 380,
       "dolu": 0,
       "gizli": 0
      },
@@ -981,22 +974,22 @@
       "gizli": 0
      },
      "elbise": {
-      "toplam": 728,
+      "toplam": 726,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 1561,
+      "toplam": 1558,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 1618,
+      "toplam": 1570,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 311,
+      "toplam": 322,
       "dolu": 0,
       "gizli": 0
      },
@@ -1011,7 +1004,7 @@
       "gizli": 0
      },
      "pijama": {
-      "toplam": 389,
+      "toplam": 436,
       "dolu": 0,
       "gizli": 0
      },
@@ -1044,14 +1037,14 @@
    "sayac": {
     "gercek": 8,
     "sahte": 0,
-    "yeni": 8216,
+    "yeni": 8221,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
-    "bedenli": 7583,
-    "feedBeden": 7575,
+    "bedenli": 7588,
+    "feedBeden": 7580,
     "tekBeden": 8,
     "bedensizTur": 0,
     "aday": 0,
@@ -1061,37 +1054,37 @@
     "neden": {},
     "kat": {
      "pantolon": {
-      "toplam": 1438,
+      "toplam": 1405,
       "dolu": 0,
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 422,
+      "toplam": 419,
       "dolu": 0,
       "gizli": 0
      },
      "elbise": {
-      "toplam": 668,
+      "toplam": 660,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 642,
+      "toplam": 643,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 1692,
+      "toplam": 1699,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 159,
+      "toplam": 154,
       "dolu": 0,
       "gizli": 0
      },
      "bluz": {
-      "toplam": 515,
+      "toplam": 513,
       "dolu": 0,
       "gizli": 0
      },
@@ -1101,27 +1094,27 @@
       "gizli": 0
      },
      "pijama": {
-      "toplam": 693,
+      "toplam": 758,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 364,
+      "toplam": 365,
       "dolu": 0,
       "gizli": 0
      },
      "triko": {
-      "toplam": 369,
+      "toplam": 365,
       "dolu": 0,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 271,
+      "toplam": 254,
       "dolu": 0,
       "gizli": 0
      },
      "mont": {
-      "toplam": 185,
+      "toplam": 188,
       "dolu": 0,
       "gizli": 0
      },
@@ -1144,11 +1137,11 @@
    "sayac": {
     "gercek": 1767,
     "sahte": 99,
-    "yeni": 10686,
+    "yeni": 10684,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1169,32 +1162,26 @@
    "lm": "Tue, 22 Dec 2026 09:18:14 GMT",
    "items": 12891,
    "products": 6681,
-   "rows": 263,
+   "rows": 150,
    "sayac": {
-    "gercek": 263,
-    "sahte": 23,
-    "yeni": 5763,
+    "gercek": 10,
+    "sahte": 6,
+    "yeni": 8364,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
-    "bedenli": 1,
+    "bedenli": 0,
     "feedBeden": 0,
-    "tekBeden": 1,
+    "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
     "dolu": 0,
     "sayfaTek": 0,
     "gizli": 0,
     "neden": {},
-    "kat": {
-     "ayakkabi": {
-      "toplam": 1,
-      "dolu": 0,
-      "gizli": 0
-     }
-    }
+    "kat": {}
    }
   },
   {
@@ -1274,7 +1261,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
     "bedenli": 5773,
     "feedBeden": 5769,
@@ -1367,14 +1354,14 @@
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5445,
+    "yeni": 5443,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 3,
    "beden": {
-    "bedenli": 4988,
-    "feedBeden": 4988,
+    "bedenli": 4986,
+    "feedBeden": 4986,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
@@ -1404,7 +1391,7 @@
       "gizli": 0
      },
      "ayakkabi": {
-      "toplam": 2993,
+      "toplam": 2991,
       "dolu": 0,
       "gizli": 0
      },
@@ -1443,7 +1430,7 @@
   },
   {
    "store": "tac",
-   "ok": false,
+   "ok": true,
    "etag": "\"6b2a4190-12b72\"",
    "lm": "Tue, 22 Dec 2026 09:23:28 GMT",
    "items": 1202,
@@ -1460,7 +1447,7 @@
   },
   {
    "store": "linens",
-   "ok": false,
+   "ok": true,
    "etag": "\"6b2a40b9-15019\"",
    "lm": "Tue, 22 Dec 2026 09:19:53 GMT",
    "items": 1228,
@@ -1482,15 +1469,15 @@
    "lm": "Tue, 22 Dec 2026 09:20:33 GMT",
    "items": 3615,
    "products": 1479,
-   "rows": 24,
+   "rows": 8,
    "sayac": {
-    "gercek": 29,
+    "gercek": 8,
     "sahte": 0,
-    "yeni": 2351,
+    "yeni": 3410,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "kutahyaporselen",
@@ -1503,14 +1490,53 @@
    "sayac": {
     "gercek": 29,
     "sahte": 2,
-    "yeni": 448,
+    "yeni": 446,
     "toplu": 0
    },
    "kesik": {},
    "secs": 0
   }
  ],
- "okStores": 19,
+ "ayni": {
+  "gizlenen": 1591,
+  "bedenIcinKalan": 1471,
+  "yon": {
+   "ayakkabidunyasi > sporthink": 158,
+   "linens > tac": 222,
+   "sportive > fitmoda": 11,
+   "tac > linens": 71,
+   "flo > sporthink": 88,
+   "sporthink > flo": 27,
+   "sporthink > sportive": 97,
+   "puma > sporthink": 110,
+   "sportive > sporthink": 261,
+   "sporthink > puma": 30,
+   "sporthink > fitmoda": 12,
+   "gap > sportive": 5,
+   "sportive > puma": 61,
+   "puma > sportive": 50,
+   "puma > fitmoda": 13,
+   "sportive > gap": 28,
+   "flo > sportive": 30,
+   "puma > ayakkabidunyasi": 16,
+   "sportive > ayakkabidunyasi": 17,
+   "sporthink > ayakkabidunyasi": 28,
+   "ayakkabidunyasi > puma": 26,
+   "ayakkabidunyasi > fitmoda": 3,
+   "ayakkabidunyasi > sportive": 100,
+   "sportive > columbia": 4,
+   "flo > ayakkabidunyasi": 4,
+   "sportive > flo": 39,
+   "ayakkabidunyasi > flo": 45,
+   "flo > fitmoda": 3,
+   "flo > puma": 6,
+   "columbia > sportive": 12,
+   "puma > flo": 3,
+   "saatsaat > jeanslab": 10,
+   "jeanslab > sporthink": 1
+  }
+ },
+ "okStores": 21,
  "bedenAt": "2026-12-22T07:42:57.262Z",
  "bedenGizle": "[\"hotic\",\"jeanslab\",\"columbia\"]",
  "dusen": 0,

@@ -29,7 +29,7 @@ import { mankenUsd } from "./maliyet.js";
 import { kendindeUcu } from "./avatar.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "10";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
+const ISTEM_SURUM = "11";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_ROL = /^(ust|dis|ceket)$/;
@@ -108,7 +108,7 @@ export function mankenIstek(g, aks, aksEnCok) {
 }
 
 /* Ürünler panolara dağılır (en çok 3 pano): 1) üst katman: takım + içindeki gömlek / elbise + üstüne giyilen / blazer ya da
-   mont + içindeki üst, 2) alt, 3) ayakkabı + çanta. Takım ya da elbisede alt pano yoktur. Sığmayan parça mankende gösterilmez
+   mont + içindeki üst, 2) alt, 3) ayakkabı + çanta. Ceketin (montun) altına üst giyiliyorsa üst tek başına, ceket altın yanında: katman(). Takım ya da elbisede alt pano yoktur. Sığmayan parça mankende gösterilmez
    ve istemciye "kullanilan" listesinde bildirilir. */
 export function panolar(urunler) {
   const ilk = r => urunler.find(u => u.rol === r);
@@ -118,7 +118,8 @@ export function panolar(urunler) {
   if (takim) { P.push([takim, ust].filter(Boolean)); if (mont) P.push([mont]); }
   else if (tek) { if (iki) P.push([tek], [mont, ceket]); else P.push([tek, dis].filter(Boolean)); }
   else if (iki) { P.push([mont, ceket]); if (ust || alt) P.push([ust, alt].filter(Boolean)); }
-  else { if (dis || ust) P.push([dis, ust].filter(Boolean)); if (alt) P.push([alt]); }
+  else if (dis && ust) P.push([ust], [dis, alt].filter(Boolean));   // 22 Aralık 2026: içteki üst büyük ve tek başına (katman)
+  else { if (dis || ust) P.push([dis || ust]); if (alt) P.push([alt]); }
   if (ayak || canta) P.push([ayak, canta].filter(Boolean));
   const Q = P.filter(p => p.length).slice(0, 3);
   /* Aksesuar yeni pano açmaz (referans görsel sayısı, dolayısıyla maliyet değişmez): kemer önce alt giyimin panosuna, diğerleri önce
@@ -168,6 +169,16 @@ const IYELIK = { mont: "Montun", ceket: "Ceketin", takim: "Takımın", triko: "K
 const KOSE = ["at the top left", "at the top right", "at the bottom left", "at the bottom right"];
 const AKS_GIY = { sapka: "The hat is worn on the head. ", atki: "The scarf is worn around the neck. ", kemer: "The belt is worn at the waist. ", kolye: "The necklace is worn around the neck. ",
   kupe: "The earrings are worn on both ears. ", saat: "The watch is worn on the left wrist. " };
+/* Kat kat giyimde içteki parça (22 Aralık 2026). Mağazanın ceket fotoğrafındaki kişi içine başka bir şey giyer; model kombinin gömleği yerine onu
+   (düz mavi gömlek yerine kahverengi ekose), mankenin ya da avatarın gri tişörtünü çiziyordu. Tek başına giyilen üstte bu hata yok. Çözüm: içteki üst
+   kendi panosunda + bu cümleler. Ölçülüp bırakılan: rengi ve deseni istemde yazmak (mağazanın renk bilgisi fotoğrafla her zaman aynı değil: beyaz desenli
+   mont düz beyaz çizildi). */
+function katman(P) {
+  const bul = r => { for (let i = 0; i < P.length; i++) { const j = P[i].findIndex(u => u.rol === r); if (j >= 0) return { ad: ad(P[i][j]), yer: "image " + (i + 1) + (P[i].length >= 3 ? " " + KOSE[j] : P[i].length === 2 ? (j ? " on the right" : " on the left") : "") }; } };
+  const d = bul("ceket") || bul("dis"), u = bul("ust") || bul("tek");
+  return "Every product photo is the source of only its own one product: the other clothes worn by the person in that photo are not used. " +
+    (d && u ? "The " + d.ad + " is worn open. Under it the person wears the " + u.ad + " from " + u.yer + ", clearly visible, with its own colour and pattern; the clothes that are seen under the " + d.ad + " in " + d.yer + " and the grey top of image 0 are replaced by this " + u.ad + ". " : "");
+}
 export function istem(cins, P) {
   const kim = cins === "kadin" ? "woman" : "man";
   const satir = P.map((p, i) => "image " + (i + 1) + " shows " + (p.length >= 3 ? p.map((u, j) => "the " + tarif(u) + " " + KOSE[j]).join(", ").replace(/, ([^,]*)$/, " and $1")
@@ -185,6 +196,7 @@ export function istem(cins, P) {
     (var_("dis") && (var_("ceket") || var_("takim")) ? "The coat is the outermost layer, worn open over the jacket so both are visible. " : var_("dis") || var_("ceket") ? "The jacket or coat is worn over the top. " : "") +
     (var_("dis") || var_("ceket") ? "The outerwear keeps exactly the length and the closure (zip or buttons) shown in its reference image. " : "") +   // v165
     (P.some(p => p.length >= 2) ? "Each product keeps its own colour and material from its own reference image; colours and materials never pass from one product to another shown in the same image. " : "") +
+    katman(P) +
     (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
     (var_("canta") ? CANTA_YER[(tum.find(u => u.rol === "canta") || {}).tur] || CANTA_EL : "") +
     AKS_SIRA.filter(var_).map(r => AKS_GIY[r]).join("") +
