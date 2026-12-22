@@ -51,11 +51,16 @@ const bedenAdi = (cfg, v) => {
 
 /* Ürün adına yazılmış beden (stores.json "adBeden"): bazı feed'lerde her beden satırının adında kendi rengi ve bedeni var
    ("… Sandalet - Lacivert - 19"). Kartta tek ad gösterildiği için ilk satırın bedeni ürünün bedeni sanılırdı: sondaki
-   " - renk - beden" çıkarılır, yalnızca satırın kendi renk ve beden alanıyla birebir aynıysa. */
+   " - renk - beden" çıkarılır, yalnızca satırın kendi renk ve beden alanıyla birebir aynıysa. FLO bedeni adın ortasına
+   yazıyor ("… Tişört L Beden Jordan Modeli", "… Bot 42 Numara …", "… Çantası STD …"): o da aynı koşulla çıkarılır.
+   "adSon": adın sonundaki kalıp sözcük (FLO "Modeli"). */
 function adOku(cfg, b) {
   let n = one(b, "title"); if (!cfg.adBeden) return n;
   for (const v of [one(b, "size"), one(b, "color")]) if (v && kucukTR(n).endsWith(" - " + kucukTR(v))) n = n.slice(0, n.length - v.length - 3).trim();
-  return n;
+  const bd = one(b, "size"), kac = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (bd) n = n.replace(new RegExp(" " + kac(bd) + (/^STD$/i.test(bd) ? "(?= |$)" : " (?:Beden|Numara)(?= |$)")), "");
+  if (cfg.adSon && n.endsWith(" " + cfg.adSon)) n = n.slice(0, -cfg.adSon.length - 1);
+  return n.trim();
 }
 
 const DUSENLER = [];   // bu okumada fiyatı düşen ürünler (tools/feed/bildir.js okur)
@@ -209,7 +214,9 @@ async function readStore(cfg) {
     if (EV) { p = evKat(n, ptHam, cfg.tipKategori); if (!p || !n) continue; }
     else {
       if (haric(n)) continue;
-      p = catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
+      /* "tipOnce" (FLO): mağazanın ürün tipi yolunun son adımı kesin ("Kısa Kollu Tişört", "Eşofman Altı"), addaki model
+         kodu ise yanıltıyor ("… M SERENO PT", "… CROPPED BOMBER"): önce o adıma bakılır. */
+      p = (cfg.tipOnce && catOf(pt[pt.length - 1] || "")) || catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
       /* Tesettür (stores.json "tesettur": true, Modanisa): mağaza ürünü "Tesettür Giyim" yolunda tutuyorsa ve ürün bir
          giyim parçasıysa Tesettür kategorisine girer. Şal, eşarp, ayakkabı ve çanta kendi kategorisinde kalır. */
       if (cfg.tesettur && /^tesettür giyim/.test(kucukTR(pt[0])) && /^(elbise|bluz|mont|ceket|triko|pantolon|tisort|gomlek|sweat|takim|spor)$/.test(p)) p = "tesettur";

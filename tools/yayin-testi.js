@@ -90,7 +90,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     c.w.close();
   } });
   /* İlk ekran listesi (tools/build-ilk.js): ana sayfa küçük listeyle açılır, tam liste gelince yerinde tamamlanır */
-  if (fs.existsSync(path.join(ROOT, "data/ilk.js"))) bolum(35, async () => { {
+  if (fs.existsSync(path.join(ROOT, "data/ilk.js"))) bolum(45, async () => { {
     const wt = {}, wi = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(wt); new Function("window", fs.readFileSync(path.join(ROOT, "data/ilk.js"), "utf8"))(wi);
     const tm = new Map(wt.DEALS.map(x => [x.u, JSON.stringify(x)]));
     bak("ilk liste: ürünler tam listeyle birebir aynı (fiyat, beden, tarih), okuma anı aynı", wi.DEALS.length >= 200 && wi.DEALS.length < wt.DEALS.length / 3 && wi.DEALS.every(x => tm.get(x.u) === JSON.stringify(x)) && wi.PRODUCTS_SEEN_AT === wt.PRODUCTS_SEEN_AT, wi.DEALS.length + " / " + wt.DEALS.length);
@@ -105,6 +105,12 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       bak("ilk liste (" + yol + "): tam liste gelince kartlar ve kategoriler yer değiştirmez, sayılar yazılır", !t.w.DIPBU_ILK && t.w.DEALS.length === wt.DEALS.length && JSON.stringify(son) === JSON.stringify(o.k) && [...t.d.querySelectorAll(".kbub .kb")].map(e => e.textContent).join() === o.kb && t.d.querySelectorAll(".lbar .tg .n").length > 0 && t.hatalar.length === 0, son.filter((u, i) => u !== (o.k || [])[i]).length + " farklı · " + t.hatalar.join(" · "));
       t.w.close();
     }
+    /* Açılışta ekran birkaç kez yenilenir; yüklenmiş fotoğraf yeniden oluşturulmaz, aynı öğe yerinde kalır (yoksa telefonda gidip geliyor) */
+    const [g1, g0] = await kur("/", w => { w.__foto = [...w.document.querySelectorAll(".pgrid .pcard")].slice(0, 12).map(k => [k.dataset.pu, k.querySelector(".pimg img:not(.lg-img)")]).filter(x => x[1]); return { n: w.__foto.length, kutu: w.document.querySelector(".pgrid") }; },
+      w => { Object.defineProperty(w.HTMLImageElement.prototype, "complete", { get: () => true }); Object.defineProperty(w.HTMLImageElement.prototype, "naturalWidth", { get: () => 400 }); });
+    const yerinde = (g1.w.__foto || []).filter(([u, im]) => im.isConnected && im.closest(".pcard").dataset.pu === u).length;
+    bak("açılış: ekran yenilenince yüklenmiş ürün fotoğrafları yeniden oluşturulmaz", g0.n >= 8 && yerinde === g0.n && !g0.kutu.isConnected && g1.hatalar.length === 0, yerinde + " / " + g0.n + " · " + g1.hatalar.join(" · "));
+    g1.w.close();
     const u0 = wt.DEALS.find(x => !wi.DEALS.some(y => y.u === x.u) && wi.PRODUCT_SEEN[x.s] && x.old > x.now && x.sz && x.sz.length);
     const [s1, o1] = await kur("/", w => { w.document.querySelector('#tabbar [data-tab="sepet"]').click(); return { y: /Ürünler yükleniyor/.test(w.document.getElementById("app").textContent), r: (w.document.getElementById("cart-badge") || {}).textContent }; }, w => w.localStorage.setItem("ir-cart", JSON.stringify([{ u: u0.u, sz: u0.sz[0] }])));
     bak("ilk liste: Sepet'e hemen geçilirse eksik listeyle çizilmez, tam liste gelince ürün görünür", o1.y && o1.r === "1" && s1.d.getElementById("app").textContent.includes(u0.n) && s1.hatalar.length === 0, JSON.stringify(o1) + " " + u0.n + " " + s1.hatalar.join(" · "));
@@ -160,6 +166,15 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       await p.kapan(null);
       bak("sırayla öde: son mağazadan sonra 'Sıradaki' yok", !p.t.d.querySelector("[data-sira-sonraki]") && !!p.t.d.querySelector("[data-sira-bitir]"));
       bak("sırayla öde: JS hatası yok", p.t.hatalar.length === 0, p.t.hatalar.join(" | ")); p.t.w.close();
+      bak("sepet: genel sürücü mağazanın sepet sayfasında başlar, arada ürün sayfası yüklenmez", p.acilan[0].yerinde === 1 && /\/cart$/.test(p.acilan[0].url), JSON.stringify([p.acilan[0].yerinde, p.acilan[0].url]));
+      // Sitede (uygulama dışında): "Ödemeye geç" uygulamayı indirme penceresini açar; mağaza adresi yokken bağlantı konmaz, ürünleri mağazada açma yolu kalır
+      { const s = await ac("/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-cart", JSON.stringify(uc.slice(1).map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n })))); });
+        const d = [...s.d.querySelectorAll("[data-cart-go]")], sh = () => s.d.querySelector("#sheet.open") || s.d.getElementById("sheet");
+        bak("site sepeti: mağaza düğmesi 'Ödemeye geç' yazar", d.length === 2 && d.every(b => b.textContent === "Ödemeye geç"), d.map(b => b.textContent).join());
+        s.w.DIPBU_UYGULAMA = { ios: "", android: "" }; d[0].click(); await bekle(400);
+        bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
+        sh().querySelector("[data-cart-ac]").click(); await bekle(400);
+        bak("site sepeti: ürünler mağazanın sitesinde açılabilir", !!sh().querySelector('a.step-link[href^="https:"]') && s.hatalar.length === 0, s.hatalar.join(" | ")); s.w.close(); }
       const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
       await q.bas("[data-sira-sepet]");
@@ -1155,7 +1170,8 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   bak("AI: + Saat ile saat parçası eklendi", ks.length === n0 + 1 && /saat/i.test((ks[n0].querySelector(".pcard") || {}).textContent || ""), ((ks[n0] && ks[n0].querySelector(".pcard")) || {}).textContent);
   await tik("[data-kskaristir]", 500); await t.durul();
   bak("AI: karıştırınca kilitli parça kalır", t.d.querySelectorAll(".pano .ks")[1].querySelector(".pcard").getAttribute("href") === kilitli);
-  await tik('[data-ksdeg="2"]', 1200);
+  // Pencere, seçeneklerin mağaza dosyaları inince açılır (en çok 6 sn bekler); test de açılmasını bekler
+  await tik('[data-ksdeg="2"]', 1200); for (let i = 0; i < 40 && !t.d.querySelector("#sheet .ksa"); i++) await bekle(200);
   const sec = t.d.querySelectorAll("#sheet .ksa");
   bak("AI: Değiştir sayfası seçeneklerle açılıyor", sec.length >= 6, sec.length + " seçenek");
   await (async () => { if (sec[3]) { sec[3].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul(); } })();

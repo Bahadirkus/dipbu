@@ -151,7 +151,7 @@ window.BRANDS = {
   hm:         { name:"H&M",                  kind:"giyim",    url:"https://www2.hm.com/tr_tr/index.html", color:"#dc2626", src:SRC+"hm-indirim-kodu",           checked:"2026-12-12" },
   beymen:     { name:"Beymen",               kind:"coklu",    url:"https://www.beymen.com",               color:"#0b0b0b", src:SRC+"beymen-indirim-kodu",       checked:"2026-12-12" },
   boyner:     { name:"Boyner",               kind:"coklu",    url:"https://www.boyner.com.tr",            color:"#be123c", src:SRC+"boyner-indirim-kodu",       checked:"2026-12-13", sale:"https://www.boyner.com.tr/outlet-x-c3357225" },
-  flo:        { name:"FLO",                  kind:"ayakkabi", url:"https://www.flo.com.tr",               color:"#ea580c", src:SRC+"flo-indirim-kodu",          checked:"2026-12-07" },
+  flo:        { name:"FLO",                  kind:"ayakkabi", url:"https://www.flo.com.tr",               color:"#ea580c", checked:"2026-12-22" },
   ayakkabidunyasi:{ name:"Ayakkabı Dünyası", kind:"ayakkabi", url:"https://www.ayakkabidunyasi.com.tr",   color:"#b45309", src:SRC+"ayakkabi-dunyasi-indirim-kodu", checked:"2026-12-12" },
   hotic:      { name:"Hotiç",                kind:"ayakkabi", url:"https://www.hotic.com.tr",             color:"#991b1b", src:SRC+"hotic-indirim-kodu",        checked:"2026-12-12" },
   derimod:    { name:"Derimod",              kind:"ayakkabi", url:"https://www.derimod.com.tr",           color:"#713f12", src:SRC+"derimod-indirim-kodu",      checked:"2026-12-13" },
@@ -411,10 +411,6 @@ window.CAMPAIGNS = [
   { brand:"boyner", title:"GAP dış giyimde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:ALL, prod:["mont"], channel:"online", end:"2026-12-14" },
   { brand:"boyner", title:"Tüm indirimlerde 3.000 TL sepete 500 TL indirim", badge:"500 TL", pct:0, type:"kupon", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-20" },
 
-  /* ===== FLO ===== */
-  { brand:"flo", title:"Sepette 2 ve üzeri üründe %50 indirim", badge:"2 alana %50", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"flo", title:"Seçili markalarda 1.000 TL üzeri alışverişe %40 indirim", badge:"%40", pct:40, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"flo", title:"Akbank Mobil üzerinden katılan Akbank müşterilerine 3.000 TL üzerine 500 TL indirim (mağazalarda geçerli değil)", badge:"500 TL", pct:0, type:"kart", perk:["axess"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
 
   /* ===== Ayakkabı Dünyası ===== */
   { brand:"ayakkabidunyasi", title:"Dolgu topuklu ayakkabılarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-21" },
@@ -619,7 +615,6 @@ window.CAMPAIGNS = [
   { brand:"defacto", title:"Turkcell'lilere özel tüm indirimlere ek 500 TL indirim", badge:"Ek 500 TL", pct:0, type:"kart", perk:["turkcell"], gen:ALL, prod:["genel"], channel:"online", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
   { brand:"dsdamat", title:"Turkcell'lilere özel D'S Damat mağazalarında %10 indirim", badge:"%10", pct:10, type:"kart", perk:["turkcell"], gen:E, prod:["genel"], channel:"magaza", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
   { brand:"dsdamat", title:"Turkcell'lilere özel Ceremony takım elbiselerde %40 indirim", badge:"%40", pct:40, type:"kart", perk:["turkcell"], gen:E, prod:["takim"], channel:"magaza", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
-  { brand:"flo", title:"Turkcell'lilere özel %15 indirim", badge:"%15", pct:15, type:"kart", perk:["turkcell"], gen:ALL, prod:["genel"], channel:"belirsiz", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
   { brand:"intersport", title:"Turkcell'lilere özel 400 TL indirim", badge:"400 TL", pct:0, type:"kart", perk:["turkcell"], gen:ALL, prod:["spor","ayakkabi"], channel:"belirsiz", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
   { brand:"superstep", title:"Turkcell'lilere özel 300 TL indirim", badge:"300 TL", pct:0, type:"kart", perk:["turkcell"], gen:ALL, prod:["ayakkabi"], channel:"belirsiz", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
   /* --- Türk Telekom --- */
@@ -687,7 +682,7 @@ window.TACTICS = [
 // Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
 window.AFF_OFFERS = { colins: 3678, sportive: 1603, columbia: 2487, puma: 56351, sporthink: 60536, hatemoglu: 62033, hotic: 60315,
   koton: 5533, ayakkabidunyasi: 61684, dagi: 61267, jeanslab: 62074, gap: 55899, ms: 56329, saatsaat: 4363, konyalisaat: 61796,
-  modanisa: 580, fitmoda: 61275, slazenger: 61650, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144 };
+  modanisa: 580, fitmoda: 61275, slazenger: 61650, flo: 62376, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144 };
 Object.entries(window.AFF_OFFERS).forEach(([k, id]) => { if (window.BRANDS[k]) window.BRANDS[k].aff = "https://ad.reklm.com/aff_c?offer_id=" + id + "&aff_id=44037"; });
 
 // ReklamStore feed'i ürün görsellerini yayıncıların kullanması için veriyor: feed mağazalarının görselleri gösterilir

@@ -80,6 +80,7 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
             vc.coverMax = coverMax
             vc.adimSayisi = min(max(call.getInt("adim") ?? 4, 1), 4)
             vc.resumeScript = call.getString("resume") ?? ""
+            vc.yerinde = call.getInt("yerinde") == 1
             vc.onEvent = { [weak self] name, data in self?.notifyListeners(name, data: data) }
             vc.modalPresentationStyle = .fullScreen
             self.shown = vc
@@ -121,6 +122,8 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private var loadGen = 0
     private var lastCode = ""
     var entryURL: URL?
+    // Sürücü ilk açılan mağaza sayfasında başlar; önce checkoutURL'ye gidilmez (sürücü oradan da sepete geçeceği için o sayfa boşuna yükleniyordu)
+    var yerinde = false
     // "Devam et": kullanıcı kendi adımını (giriş, onay kodu, beden seçimi) bitirince sürücü kaldığı yerden sürer. Boşsa düğme çıkmaz
     var resumeScript = ""
     private var devamNo = 0
@@ -148,6 +151,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
         let cfg = WKWebViewConfiguration()
         cfg.applicationNameForUserAgent = "Version/17.0 Mobile/15E148 Safari/604.1"
+        // Mağazanın tanıtım videosu kendiliğinden (hele tam ekran) açılmasın: video yalnızca kullanıcı dokununca, sayfanın içinde oynar
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = .all
         cfg.userContentController.add(self, name: "dipbu")
         // Gömülü üçüncü taraf içeriklerin "çerezlere ve web sitesi verilerine erişim" isteği sorulmadan reddedilir.
         let deny = "try{var d=function(){return Promise.reject(new DOMException('denied','NotAllowedError'))};Document.prototype.requestStorageAccess=d;if('requestStorageAccessFor' in Document.prototype){Document.prototype.requestStorageAccessFor=d}}catch(e){}"
@@ -370,6 +376,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             self.phase = 2
             self.web.load(URLRequest(url: self.checkoutURL))
         }
+        if yerinde { phase = 2; surucuBaslat(); return }
         if checkoutScript.isEmpty { goCheckout(); return }
         yukleme.adimaGec(2)
         web.callAsyncJavaScript(checkoutScript, arguments: [:], in: nil, in: .page) { [weak self] result in
@@ -385,6 +392,18 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             self.kayit("odeme: \(json.prefix(1500))")
             self.onEvent?("checkout", ["json": json])
             goCheckout()
+        }
+    }
+
+    // Sürücüyü sayfada başlatır. Adımlar sürerken sayfa kapalı kalır; son sayfa yüklenişinden 40 saniye sonra hâlâ bitmediyse sürücü durdurulup ekran açılır
+    private func surucuBaslat() {
+        let gen = loadGen
+        runFill()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 40) { [weak self] in
+            guard let self = self, !self.closed, gen == self.loadGen, self.phase == 2 else { return }
+            self.stopBot()
+            self.say("Kalan adım sende")
+            self.uncover()
         }
     }
 
@@ -430,30 +449,35 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     // MARK: WKNavigationDelegate
 
-    // Mağaza sayfası çizilmiş olsa da arkadaki tek bir isteği (sohbet, ölçüm) bitmeyince didFinish hiç gelmeyebiliyor (JeansLab).
-    // Sayfanın kendisi okunduysa beklenmez: açılış sayfasında ~1 sn, ürün/sepet/ödeme sayfasında 6 sn sonra hazır sayılır
+    // Mağaza sayfasında arkadaki tek bir istek (sohbet, ölçüm, video) bitmeyince didFinish geç gelir ya da hiç gelmez (JeansLab).
+    // Beklenmez: sayfa yarım saniyede bir yoklanır; belge okunmuş ve sayfanın kendi betikleri çalışmışsa hazır sayılır
     private var hazirNav: WKNavigation?
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        hazirBak(navigation, commitGen: nextCommit(), kalan: 40)
+        commitNo += 1
+        kayit("sayfa geldi: \(webView.url?.path ?? "")")
+        hazirBak(navigation, commitGen: commitNo, ilk: Date())
     }
     private var commitNo = 0
     private var yenidenAc = 0
-    private func nextCommit() -> Int { commitNo += 1; return commitNo }
-    private func hazirBak(_ nav: WKNavigation?, commitGen: Int, kalan: Int) {
-        guard let nav = nav, kalan > 0 else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + (phase == 0 ? 1 : 6)) { [weak self] in
+    private static let hazirJS = "(function(){var n=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};var t=n.domContentLoadedEventEnd||0;return document.readyState+' '+(document.body?document.body.childElementCount:0)+' '+(t>0?Math.round(performance.now()-t):-1)})()"
+    private func hazirBak(_ nav: WKNavigation?, commitGen: Int, ilk: Date) {
+        guard let nav = nav, Date().timeIntervalSince(ilk) < 240 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self = self, !self.closed, commitGen == self.commitNo, self.hazirNav !== nav, self.phase == 0 || self.phase == 2 else { return }
-            // Açılış sayfasında gövdenin gelmesi yeter (orada düğmeye basılmaz); öbür sayfalarda belgenin tamamı okunmuş olmalı
-            self.web.evaluateJavaScript("document.readyState + ' ' + (document.body ? document.body.childElementCount : 0)") { [weak self] r, e in
+            self.web.evaluateJavaScript(StoreCartViewController.hazirJS) { [weak self] r, _ in
                 guard let self = self, !self.closed, commitGen == self.commitNo, self.hazirNav !== nav else { return }
-                let d = (r as? String) ?? "", acilis = self.phase == 0 && kalan <= 37 && !d.hasSuffix(" 0")
-                if kalan > 36 { self.kayit("sayfa durumu: \(d) \(e.map { String(describing: $0) } ?? "")") }
-                if !d.isEmpty, !d.hasPrefix("loading") || acilis { self.kayit("sayfa erken hazir"); self.sayfaHazir(nav) }
-                else if self.phase == 2, kalan <= 39, d.hasPrefix("loading"), self.yenidenAc < 2, let u = self.web.url, self.onStore(u) {
-                    // Belge ~12 saniyedir okunamıyor (takılan bir betik): aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
+                let p = ((r as? String) ?? "").split(separator: " ").map(String.init), sure = Date().timeIntervalSince(ilk)
+                let durum = p.first ?? "", govde = p.count > 1 && p[1] != "0", dcl = p.count > 2 ? (Int(p[2]) ?? -1) : -1
+                let okunuyor = durum.isEmpty || durum == "loading"
+                // Açılış sayfasında düğmeye basılmaz: betiklerinin çalışması yeter, 4 saniyeden sonra gövdenin gelmesi yeter.
+                // Öbür sayfalarda düğmeler bağlansın diye betiklerden sonra 1 saniye daha verilir; ölçüm yoksa eskisi gibi 6 saniye beklenir
+                let hazir = self.phase == 0 ? (dcl >= 0 || (sure >= 1 && !okunuyor) || (sure >= 4 && govde)) : (dcl >= 1000 || (sure >= 6 && !okunuyor))
+                if hazir { self.kayit("sayfa erken hazir (\(durum))"); self.sayfaHazir(nav) }
+                else if self.phase == 2, sure >= 12, okunuyor, self.yenidenAc < 2, let u = self.web.url, self.onStore(u) {
+                    // Belge 12 saniyedir okunamıyor (takılan bir betik): aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
                     self.yenidenAc += 1; self.kayit("sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u))
                 }
-                else { self.hazirBak(nav, commitGen: commitGen, kalan: kalan - 1) }
+                else { self.hazirBak(nav, commitGen: commitGen, ilk: ilk) }
             }
         }
     }
@@ -484,14 +508,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             phase = 1
             runCart()
         } else if phase == 2 {
-            runFill()
-            // Adımlar sürerken sayfa kapalı kalır; son sayfa yüklenişinden 40 saniye sonra hâlâ bitmediyse sürücü durdurulup ekran açılır
-            DispatchQueue.main.asyncAfter(deadline: .now() + 40) { [weak self] in
-                guard let self = self, gen == self.loadGen, self.phase == 2 else { return }
-                self.stopBot()
-                self.say("Kalan adım sende")
-                self.uncover()
-            }
+            surucuBaslat()
         }
     }
 

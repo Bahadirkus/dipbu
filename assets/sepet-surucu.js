@@ -393,6 +393,7 @@ window.DIPBU_DRV = function (CFG) {
       location.assign(nu); return "nav";
     }
     post("add"); hookNet();
+    if (document.readyState !== "complete") await sakin(6000);      // sayfa tam bitmeden başlandıysa: kendi istekleri durulsun
     for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3 || w === 9) closeOverlays(); }   // sayfa çizilene kadar bekle
     await sleep(500); closeOverlays();
     var sec = function () { devamYeri("sec"); st.st = ""; S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner("Bedenini seç"); var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} post("sec"); post("manual"); return "end"; };
@@ -1106,7 +1107,7 @@ window.DIPBU_DRV = function (CFG) {
 
   (async function run() {
     try {
-      if (document.readyState === "loading") await new Promise(function (r) { document.addEventListener("DOMContentLoaded", r, { once: true }); });
+      if (document.readyState === "loading") await new Promise(function (r) { document.addEventListener("DOMContentLoaded", r, { once: true }); if (S.step === "bos" && !CART_RX.test(here())) setTimeout(r, 4000); });      // buradan yalnızca sepete geçilecekse takılan sayfa beklenmez
       await sleep(600);
       for (var g = 0; g < 60; g++) {
         var r = "";
