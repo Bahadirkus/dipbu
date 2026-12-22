@@ -24,7 +24,20 @@ class DipbuBridgeViewController: CAPBridgeViewController {
         // Uygulamanın kendi ekranında iki parmakla yakınlaştırma ve kenardan taşma yok.
         webView?.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView?.scrollView.bouncesZoom = false
+        #if DEBUG
+        olcumBaslat()
+        #endif
     }
+
+    #if DEBUG
+    // Sepet ölçümü (tools/sepet-olcum.sh): simülatörde verilen betik uygulamanın kendi ekranında çalışır. Yayın derlemesinde yoktur.
+    private func olcumBaslat() {
+        guard let b64 = ProcessInfo.processInfo.environment["DIPBU_OLCUM"], let d = Data(base64Encoded: b64), let js = String(data: d, encoding: .utf8) else { return }
+        for t in [5.0, 12.0, 20.0, 30.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + t) { [weak self] in self?.webView?.evaluateJavaScript(js, completionHandler: nil) }
+        }
+    }
+    #endif
 }
 
 // MARK: - Mağaza sepeti
@@ -249,10 +262,21 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     private func uncover(after delay: TimeInterval = 0) {
         if cover.isHidden { return }
+        kayit("BITTI \(lastCode)")
         UIView.animate(withDuration: 0.25, delay: delay, options: [], animations: { self.cover.alpha = 0 }, completion: { _ in self.cover.isHidden = true })
     }
 
+    // Ölçüm kaydı: yalnızca geliştirme derlemesinde konsola yazılır (geçen süre + olay)
+    private let basladi = Date()
+    private func kayit(_ s: @autoclosure () -> String) {
+        #if DEBUG
+        print("DIPBU-KAYIT \(String(format: "%.1f", Date().timeIntervalSince(basladi))) \(s())")
+        fflush(stdout)
+        #endif
+    }
+
     private func say(_ text: String, busy: Bool = false) {
+        kayit("durum: \(text)")
         status.text = text
         if busy { spinner.startAnimating() } else { spinner.stopAnimating() }
     }
@@ -289,6 +313,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 json = ""
             }
             self.onEvent?("cart", ["json": json])
+            self.kayit("sepet: \(json.prefix(600))")
             if added > 0 {
                 self.say("\(total) üründen \(added) tanesi sepete eklendi. Bilgilerin mağazaya giriliyor…", busy: true)
                 self.runCheckout()
@@ -318,7 +343,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             } else {
                 self.stopCode = "err"
             }
-            print("DIPBU-CHECKOUT \(json)")
+            self.kayit("odeme: \(json.prefix(1500))")
             self.onEvent?("checkout", ["json": json])
             goCheckout()
         }
@@ -335,6 +360,8 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        // Sürücünün ölçüm kaydı: ekrana yazılmaz, son kodu değiştirmez
+        if let l = message.body as? String, l.hasPrefix("log:") { kayit("adim: \(l.dropFirst(4).prefix(200))"); return }
         // Sayfadan yalnızca bilinen kısa kodlar kabul edilir; sayfanın gönderdiği metin ekrana yazılmaz.
         guard phase == 2, let code = message.body as? String, onStore(message.frameInfo.request.url ?? web.url) else { return }
         // Sürücünün sonuç raporu: ekrana yazılmaz, yalnızca Dipbu'nun kendi ekranına iletilir
@@ -365,9 +392,44 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     // MARK: WKNavigationDelegate
 
+    // Mağaza sayfası çizilmiş olsa da arkadaki tek bir isteği (sohbet, ölçüm) bitmeyince didFinish hiç gelmeyebiliyor (JeansLab).
+    // Sayfanın kendisi okunduysa beklenmez: açılış sayfasında ~1 sn, ürün/sepet/ödeme sayfasında 6 sn sonra hazır sayılır
+    private var hazirNav: WKNavigation?
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        hazirBak(navigation, commitGen: nextCommit(), kalan: 40)
+    }
+    private var commitNo = 0
+    private var yenidenAc = 0
+    private func nextCommit() -> Int { commitNo += 1; return commitNo }
+    private func hazirBak(_ nav: WKNavigation?, commitGen: Int, kalan: Int) {
+        guard let nav = nav, kalan > 0 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (phase == 0 ? 1 : 6)) { [weak self] in
+            guard let self = self, !self.closed, commitGen == self.commitNo, self.hazirNav !== nav, self.phase == 0 || self.phase == 2 else { return }
+            // Açılış sayfasında gövdenin gelmesi yeter (orada düğmeye basılmaz); öbür sayfalarda belgenin tamamı okunmuş olmalı
+            self.web.evaluateJavaScript("document.readyState + ' ' + (document.body ? document.body.childElementCount : 0)") { [weak self] r, e in
+                guard let self = self, !self.closed, commitGen == self.commitNo, self.hazirNav !== nav else { return }
+                let d = (r as? String) ?? "", acilis = self.phase == 0 && kalan <= 37 && !d.hasSuffix(" 0")
+                if kalan > 36 { self.kayit("sayfa durumu: \(d) \(e.map { String(describing: $0) } ?? "")") }
+                if !d.isEmpty, !d.hasPrefix("loading") || acilis { self.kayit("sayfa erken hazir"); self.sayfaHazir(nav) }
+                else if self.phase == 2, kalan <= 39, d.hasPrefix("loading"), self.yenidenAc < 2, let u = self.web.url, self.onStore(u) {
+                    // Belge ~12 saniyedir okunamıyor (takılan bir betik): aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
+                    self.yenidenAc += 1; self.kayit("sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u))
+                }
+                else { self.hazirBak(nav, commitGen: commitGen, kalan: kalan - 1) }
+            }
+        }
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        sayfaHazir(navigation)
+    }
+
+    private func sayfaHazir(_ navigation: WKNavigation?) {
+        if let n = navigation { if hazirNav === n { return }; hazirNav = n }      // aynı yükleme iki kez işlenmez
+        guard let webView = web else { return }
         loadGen += 1
         let gen = loadGen
+        kayit("sayfa: \(webView.url?.host ?? "")\(webView.url?.path ?? "")")
         guard !closed, onStore(webView.url) else {
             spinner.stopAnimating()
             // Mağaza dışı bir sayfa (ortaklık yönlendirmesi olabilir): birkaç saniye sonra hâlâ oradaysak ekranı aç
@@ -398,10 +460,18 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code == NSURLErrorCancelled { return }
-        if phase <= 2 { stopBot() }
-        uncover()
-        say("Sayfa açılamadı. İnternet bağlantını kontrol edip yeniden dene.")
+        let e = error as NSError
+        kayit("yukleme hatasi: \(e.domain) \(e.code)")
+        // Yarıda kesilen yükleme (yeni sayfaya geçiş) hata değildir
+        if e.code == NSURLErrorCancelled || (e.domain == "WebKitErrorDomain" && e.code == 102) { return }
+        // Mağaza hemen ardından başka bir sayfa açabiliyor (Sporthink): 6 saniye içinde sayfa gelirse akış sürer, gelmezse durulur
+        let gen = loadGen
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            guard let self = self, !self.closed, gen == self.loadGen, !self.web.isLoading else { return }
+            if self.phase <= 2 { self.stopBot() }
+            self.uncover()
+            self.say("Sayfa açılamadı. İnternet bağlantını kontrol edip yeniden dene.")
+        }
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
