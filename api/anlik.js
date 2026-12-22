@@ -4,7 +4,8 @@
    mağaza saniyede en çok bir ve günde en çok GUNLUK kez okunur. Yapay zekâ kullanılmaz. Sayfa açıkça söylemiyorsa sonuç boştur, tahmin yok.
    Cevap: { t, now, old, stok, sz } · { yok: 1 } ürün mağazada kalkmış · { bos: neden } okunamadı (uygulama eldekini saatiyle gösterir). */
 const UA = "DipbuBot/1.0 (+https://dipbu.app)", DK = 60e3, TAZE = 20 * DK, GUNLUK = 3000;
-export const MAGAZA = { sportive: "www.sportive.com.tr", puma: "tr.puma.com", hatemoglu: "www.hatemoglu.com", koton: "www.koton.com", gap: "gap.com.tr", ms: "www.marksandspencer.com.tr", saatsaat: "www.saatvesaat.com.tr",
+// M&S yok: sayfasındaki yapılandırılmış fiyat, sepette uygulanan "SEPETTE" fiyatını içermiyor (22 Aralık 2026 ölçümü)
+export const MAGAZA = { sportive: "www.sportive.com.tr", puma: "tr.puma.com", hatemoglu: "www.hatemoglu.com", koton: "www.koton.com", gap: "gap.com.tr", saatsaat: "www.saatvesaat.com.tr",
   slazenger: "www.slazenger.com.tr", kutahyaporselen: "kutahyaporselen.com", columbia: "www.columbia.com.tr", hotic: "www.hotic.com.tr", jeanslab: "www.jeanslab.com", tac: "www.tac.com.tr", linens: "www.linens.com.tr" };
 const ENGEL = s => s === 401 || s === 403 || s === 429 || s === 503;
 const temiz = v => String(v == null ? "" : v).replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();

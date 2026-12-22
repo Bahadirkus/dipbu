@@ -7,6 +7,8 @@ const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<
 // Dosyanın üretim saati: bir saat önce; ESKI_FEED'deki mağazalarınki 6 gün önce ("*": hepsi)
 const LM = m => new Date(Date.now() - (new RegExp("^(" + (process.env.ESKI_FEED || "-").replace("*", ".*") + ")$").test(m) ? 144 : 1) * 3600e3).toUTCString();
 global.fetch = async (url) => {
+  // Mağazanın ürün sayfası (toplu değişim doğrulaması, dogrula.js): her ürün SITE_FIYAT lira
+  if (/^https:\/\/www\.koton\.com\//.test(url)) return new Response(/robots\.txt$/.test(url) ? "" : `<script type="application/ld+json">{"@type":"Product","offers":{"price":${process.env.SITE_FIYAT || 0},"availability":"https://schema.org/InStock"}}</script>`, { status: 200 });
   const m = String(url).match(/\/([a-z0-9-]+)\.xml$/), magaza = (m ? m[1] : "x").replace(/[^a-z0-9]/g, "");
   let x = "<rss><channel>";
   /* Dipbu Home mağazaları (stores.json "bolum": "ev") ve seçili markalı mağazalar kendi ürünlerini verir */

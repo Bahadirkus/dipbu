@@ -4,7 +4,7 @@
    run.js → build-products.js → build-catalog.js. Hat çökmemeli, katalog satırları beklenen alanları taşımalı. */
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
 const ROOT = path.join(__dirname, "..", ".."), T = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-e2e-"));
-for (const d of ["tools", "data", "assets"]) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true, filter: s => !/[\\/]data[\\/]katalog([\\/]|$)/.test(s) });
+for (const d of ["tools", "data", "assets", "api"]) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true, filter: s => !/[\\/]data[\\/]katalog([\\/]|$)/.test(s) });
 fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true });
 /* Eski düzende ikinci renk "<ilk rengin adresi>#renk-<renk>" adıyla tutuluyordu: o adla kayıtlı fiyat geçmişi
    rengin kendi adresine taşınmalı (ölçtüğümüz gün sayısı sıfırlanmasın) */
@@ -112,6 +112,16 @@ const T2 = [
   let a, b, c; try { a = kos({}); b = kos({ ESKI_FEED: "koton" }); c = kos({ ESKI_FEED: "*" }); } catch (e) { console.log(String(e.stdout || e).slice(-500) + String(e.stderr || "").slice(-500)); }
   T2.push(["feed dosyası eski mağaza: ürünleri listeden ve katalogdan çıkar, öbür mağazalar kalır", !!b && a.deal("koton") > 0 && a.kat("koton") > 0 && b.deal("koton") === 0 && b.kat("koton") === 0 && !b.gz.some(k => k.startsWith("koton|")) && b.deal("colins") === a.deal("colins") && b.y.gizli.join() === "koton" && !!b.y.eski.koton && !a.y.gizli.length]);
   T2.push(["feed dosyalarının hepsi eskiyse site boşaltılmaz, dönem tamamlanmış sayılmaz", !!c && c.deal("koton") === a.deal("koton") && !c.y.gizli.length && Object.keys(c.y.eski).length > 10]);
+}
+/* Toplu fiyat değişimi (dogrula.js): koton'un bütün fiyatları önceki ölçümün yarısına indi. Sitesinde de öyle değilse mağaza gizlenir, geçmiş ve alarm yazılmaz */
+{
+  const H0 = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8")); Object.keys(H0.p.koton).forEach(u => { const a = H0.p.koton[u]; H0.p.koton[u] = [[GUN - 5, a[a.length - 1][1] * 2]]; H0.seen.koton[u] = GUN - 1; });
+  const kos = ek => { fs.writeFileSync(path.join(T, "h.json"), JSON.stringify(H0)); fs.rmSync(path.join(T, "data", "katalog"), { recursive: true, force: true }); fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true }); const log = calis(Object.assign({ TOPLU_EN_AZ: "3" }, ek)), o = {};
+    ["products.js", "katalog/index.js"].forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", f), "utf8"))(o)); const h = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8"));
+    return { log, n: Object.keys((o.KATINDEX.m || {}).koton || {}).length, h: JSON.stringify(h.p.koton) === JSON.stringify(H0.p.koton), alarm: JSON.parse(fs.readFileSync(path.join(T, "d.json"), "utf8")).d.filter(x => x.s === "koton").length, y: JSON.parse(fs.readFileSync(path.join(T, "data", "yenileme.json"), "utf8")) }; };
+  let a; try { a = kos({ SITE_FIYAT: "99999" }); } catch (e) { console.log(String(e.stdout || e).slice(-500) + String(e.stderr || "").slice(-900)); }
+  T2.push(["toplu değişim mağazanın sitesiyle uyuşmuyorsa mağaza gizlenir; geçmiş ve fiyat alarmı yazılmaz", !!a && a.y.toplu.koton && a.y.toplu.koton.sonuc === "uyusmuyor" && a.n === 0 && a.h && !a.alarm]);
+  if (process.env.AYRINTI && a) console.log(a.log.split("\n").filter(x => /TOPLU|GİZLİ/.test(x)).join("\n"), a.y, a.n, a.h, a.alarm);
 }
 let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
 if (!process.env.TUT) fs.rmSync(T, { recursive: true, force: true }); else console.log(T);
