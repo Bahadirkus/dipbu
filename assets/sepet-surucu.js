@@ -1014,7 +1014,8 @@ window.DIPBU_DRV = function (CFG) {
       // 1) giriş duvarı: üyeliksiz yol yoksa kullanıcıya bırak (şifreye ve SMS girişine dokunulmaz)
       // Misafir siparişte e-postaya doğrulama kodu (OTP) gönderen form: düğmeye basılmaz, kod istenmeden kullanıcıya bırakılır
       var otpE = [].slice.call(document.querySelectorAll("input")).filter(function (x) { return gorunur(x) && kindOf(x) === "eposta" && otpForm(otpKutu(x)); })[0];
-      if (otpE && !CFG.dry) {
+      // Fitmoda'nın giriş penceresinde gizli bir kod kutusu hazır duruyor; kod ancak "Siparişe devam et"te gider (orada basBir durur): önce misafir formu açılır
+      if (otpE && !CFG.dry && CFG.store !== "fitmoda") {
         if (!otpE.value && a) setVal(otpE, a.eposta);
         dur("manual", "Mağaza e-postana kod gönderecek. Mağazanın devam düğmesine bas, gelen kodu gir."); return;
       }

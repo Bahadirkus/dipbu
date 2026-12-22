@@ -96,11 +96,11 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   })());
   // 1f) Fitmoda: misafir formu dolar, kod gönderebilen "Siparişe Devam Et"e basılmaz, kullanıcıya bırakılır
   is.push((async () => {
-    const p = sayfa("https://magaza.test/cart", '<main><div role="dialog"><button type="button" id="m">Üye Olmadan Devam Et</button><form id="f" hidden><label>E-posta<input name="email" type="email"></label><button type="button" id="g">Siparişe Devam Et</button></form></div></main>',
+    const p = sayfa("https://magaza.test/cart", '<main><div role="dialog"><form id="u"><label>E-posta<input name="uyeposta" type="email"></label><label>Şifre<input type="password" name="pw"></label><button type="button" id="gy">Giriş Yap</button></form><div id="modal-otp" hidden><input name="otpcode" hidden></div><button type="button" id="m">Üye Olmadan Devam Et</button><form id="f" hidden><label>Ad<input name="firstName" hidden></label><label>E-posta<input name="email" type="email" hidden></label><button type="button" id="g" hidden>Siparişe Devam Et</button></form></div></main>',
       w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document; let n = 0;
-    d.getElementById("m").addEventListener("click", () => { d.getElementById("m").remove(); d.getElementById("f").hidden = false; }); d.getElementById("g").addEventListener("click", () => n++);
+    d.getElementById("m").addEventListener("click", () => { d.getElementById("m").remove(); d.getElementById("u").remove(); d.querySelectorAll("#f,#f *").forEach(x => { x.hidden = false; }); }); let gy = 0; d.getElementById("gy").addEventListener("click", () => gy++); d.getElementById("g").addEventListener("click", () => n++);
     p.w.DIPBU_DRV({ run: "rk", store: "fitmoda", kod: 1, basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(12000);
-    bak("Fitmoda: misafir formu dolar, kod gönderen düğmeye basılmaz", n === 0 && d.querySelector("[name=email]").value === ADR.eposta && /basilmadi/.test((p.w.__dipbuLog || []).join("|")), n + " " + (p.w.__dipbuLog || []).join("|").slice(0, 400)); p.w.close();
+    bak("Fitmoda: misafir formu dolar, kod gönderen düğmeye basılmaz", n === 0 && gy === 0 && d.querySelector("[name=email]").value === ADR.eposta && d.querySelector("[name=firstName]").value === ADR.ad && /basilmadi/.test((p.w.__dipbuLog || []).join("|")), n + " " + (p.w.__dipbuLog || []).join("|").slice(0, 400)); p.w.close();
   })());
   // 2) Kart ekranı: kart kutularına dokunulmaz, "pay" denir
   is.push((async () => {
