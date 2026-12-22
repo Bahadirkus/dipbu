@@ -1,0 +1,40 @@
+name: API'yi önceki sürüme döndür
+# Tek adım: Actions > "API'yi önceki sürüme döndür" > Run workflow. Adres boş bırakılırsa api/ klasörünün son değişikliğinden önceki hâli yüklenir (yaklaşık 1 dakika).
+# Yalnız kod döner: üye, jeton ve Plus kayıtlarına ve gizli anahtarlara dokunulmaz. Önceki sürümün yeni kayıtları okuyabildiği her yayından önce
+# denenir (tools/surum-gecis-testi.mjs). main'deki api/ bir sonraki kez değişince yeni sürüm yeniden yüklenir; hata önce orada düzeltilir.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Dönülecek commit (boşsa bir önceki API sürümü)"
+        required: false
+        default: ""
+concurrency: { group: api, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  geri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Önceki sürümü bul
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          H="$COMMIT"; [ -n "$H" ] || H="$(git log --first-parent -1 --format=%H -- api)^1"
+          H=$(git rev-parse --verify "$H^{commit}"); git merge-base --is-ancestor "$H" HEAD || { echo "::error::bu commit main'de değil"; exit 1; }
+          rm -rf api; git checkout "$H" -- api
+          echo "Dönülen sürüm: $(git log -1 --format='%h %s' "$H")" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Yükle
+        working-directory: api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
+      - name: Açılıyor mu
+        run: |
+          for i in $(seq 1 15); do S=$(curl -s -o /dev/null -w "%{http_code}" https://dipbu-api.dipbu-app.workers.dev/saglik); [ "$S" = 200 ] && exit 0; sleep 4; done
+          echo "::error::API cevap vermiyor ($S)"; exit 1

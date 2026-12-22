@@ -33,6 +33,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }   # sürüm geçişi testi önceki sürümün kodunu ister
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       # Bildirim sunucusu gerçek Worker koduyla, sahte Firebase'le denenir (kimseye bildirim gitmez). Kalırsa API yayınlanmaz.
@@ -52,6 +53,10 @@ jobs:
       # Yönetimden üye kaydını geri yükleme: iki adım, yalnız seçilen üye, geri alma. Kalırsa API yayınlanmaz.
       - name: Geri yükleme testi
         run: node tools/geri-testi.mjs
+      # Önceki sürümün yazdığı üye, jeton ve Plus kayıtları yeni sürümde (ve geri dönülürse öncekinde) aynen okunuyor mu. Kalırsa API yayınlanmaz.
+      # Yayından sonra geri dönüş: Actions > "API'yi önceki sürüme döndür" (api-geri.yml), tek adım.
+      - name: Sürüm geçişi testi
+        run: node tools/surum-gecis-testi.mjs
       # Teslimat e-postasına kod: süre, deneme ve günlük sınırlar, sahte postayla (kimseye e-posta gitmez). Kalırsa API yayınlanmaz.
       - name: E-posta doğrulama testi
         run: node tools/eposta-testi.mjs
