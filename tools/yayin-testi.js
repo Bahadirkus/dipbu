@@ -151,7 +151,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         return { t, acilan, bas, kapan };
       };
       const p = await kur(true, uc), ad = s => p.t.w.BRANDS[s].name;
-      bak("sırayla öde: düğme mağaza sayısını yazar", /Sırayla öde 3 mağaza/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
+      bak("sırayla öde: düğme kaç mağazada ödeme, kaçında sepet olduğunu yazar", /Sırayla öde 2 ödeme, 1 sepet/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
       await p.bas("[data-sira-basla]");
       bak("sırayla öde: ilk mağaza açılır (ödemeye gidenler ada göre)", p.acilan.length === 1 && p.acilan[0].title === ad("dagi"), p.acilan.map(o => o.title).join());
       bak("sırayla öde: ödemeye giden mağazaya adres yazılır", /"sadeceSepet":0/.test((p.acilan[0] || {}).fill || "") && /Caferağa/.test((p.acilan[0] || {}).fill || ""));
@@ -175,6 +175,12 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
         sh().querySelector("[data-cart-ac]").click(); await bekle(400);
         bak("site sepeti: ürünler mağazanın sitesinde açılabilir", !!sh().querySelector('a.step-link[href^="https:"]') && s.hatalar.length === 0, s.hatalar.join(" | ")); s.w.close(); }
+      // Ödeme ekranına geçilemeyen mağaza (Hatemoğlu T.C., Saat&Saat onay kodu istiyor): "Sepete git" yazar, sepette durur, adres verilmez
+      for (const s of ["hatemoglu", "saatsaat"]) { const x = urun(s); if (!x) continue;
+        const h = await kur(true, [x]), b = h.t.d.querySelector("[data-cart-auto]"), yz = (b || {}).textContent; await h.bas("[data-cart-auto]");
+        bak("sepet: " + s + " 'Sepete git' yazar, sepette durur, adres verilmez ve sorulmaz", yz === "Sepete git" && h.acilan.length === 1 && /"sadeceSepet":1/.test(h.acilan[0].fill) && !/Caferağa/.test(JSON.stringify(h.acilan[0])) && !h.t.d.querySelector(".cadres"), yz + " " + h.acilan.length); h.t.w.close(); }
+      { const h = await kur(true, uc.slice(1)); h.t.w.location.hash = "#/adres"; await bekle(700);
+        bak("adres formu: T.C. kimlik numarası sorulmaz", !!h.t.d.querySelector("[name=ilce]") && !h.t.d.querySelector("[name=tc]") && !/kimlik/i.test(h.t.d.querySelector("form").textContent)); h.t.w.close(); }
       const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
       await q.bas("[data-sira-sepet]");

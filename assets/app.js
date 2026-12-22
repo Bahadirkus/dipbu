@@ -2328,13 +2328,13 @@
           '<a class="cgor" ' + storeAttrs(x) + ">" + esc(BRANDS[x.s].name) + " mağazasında gör" + I.ext + "</a>" : "") + "</span>" +
         '<button class="clear-btn" data-cart-del="' + esc(r.c.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="Sepetten çıkar">' + I.x + "</button></div>";
     };
-    const sirada = siraMagazalar(), coklu = sirada.length > 1, acik = keys.filter(s => groups[s].some(r => r.ok)), tek = acik.length === 1;
+    const sirada = siraMagazalar(), coklu = sirada.length > 1, odeme = sirada.filter(s => !SEPET_YALNIZ[s]).length, acik = keys.filter(s => groups[s].some(r => r.ok)), tek = acik.length === 1;
     const eylem = (s, ok, cls) => {      // mağazanın kendi düğmesi: tek mağazada alttaki çubukta, çoksa kartın içinde
       const link = cartLink(s, ok), ad = '" aria-label="' + esc(BRANDS[s].name) + ": ";
       if (link) return NATIVE && NP.StoreCart ? '<button class="' + cls + '" data-cart-shop="' + s + ad + 'ödemeye geç">Ödemeye geç</button>'
         : '<a class="' + cls + '" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet' + ad + 'ödemeye geç">Ödemeye geç</a>';
-      if (AUTO(s)) { const y = !SEPET_YALNIZ[s] && addrOk(addr) ? "Ödemeye geç" : "Sepeti hazırla"; return '<button class="' + cls + '" data-cart-auto="' + s + ad + y + '">' + y + "</button>"; }
-      return '<button class="' + cls + '" data-cart-go="' + s + ad + (NATIVE ? 'mağazada tamamla">Mağazada tamamla' : 'ödemeye geç">Ödemeye geç') + "</button>";
+      if (AUTO(s)) { const y = sepetYazi(s); return '<button class="' + cls + '" data-cart-auto="' + s + ad + y + '">' + y + "</button>"; }
+      return '<button class="' + cls + '" data-cart-go="' + s + ad + (NATIVE ? 'mağazada tamamla">Mağazada tamamla' : sepetYazi(s) + '">' + sepetYazi(s)) + "</button>";
     };
     let toplam = 0, indirim = 0, kargo = 0, belirsiz = false, cubuk = "";
     const kartlar = keys.map(s => {
@@ -2352,11 +2352,11 @@
     }).join("");
     const nOk = rows.filter(r => r.ok).length;
     return { tab: "sepet", html: head +
-      (sirada.length ? '<a class="cadres" href="#/adres"><span>Teslimat adresi</span><b>' + (addrOk(addr) ? esc([addr.ilce, addr.il].filter(Boolean).join(", ")) : "Ekle") + "</b>" + I.chev + "</a>" : "") +
+      (odeme ? '<a class="cadres" href="#/adres"><span>Teslimat adresi</span><b>' + (addrOk(addr) ? esc([addr.ilce, addr.il].filter(Boolean).join(", ")) : "Ekle") + "</b>" + I.chev + "</a>" : "") +
       kartlar + (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
       '<p class="note cdip">Satıcı mağazadır, ödeme mağazanın sitesinde yapılır. Fiyat ve stok son okunduğu andaki durumdur.</p>' +
       (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [belirsiz ? "+ kargo" : "", indirim >= 1 ? "<em>" + tlx(Math.floor(indirim)) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
-        (coklu ? '<button class="btn accent cikili" data-sira-basla>Sırayla öde <small>' + sirada.length + " mağaza</small></button>" : cubuk) + "</div></div>" : "") };
+        (coklu ? '<button class="btn accent cikili" data-sira-basla>' + (odeme ? "Sırayla öde" : "Sırayla sepete git") + " <small>" + (odeme && odeme < sirada.length ? odeme + " ödeme, " + (sirada.length - odeme) + " sepet" : sirada.length + " mağaza") + "</small></button>" : cubuk) + "</div></div>" : "") };
   }
   /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
      aşağıdaki iki işlev o sayfada çalışır. Sitede (tarayıcıda) bu yol yoktur; başka sitenin sepetine yazılamaz. */
@@ -2374,7 +2374,8 @@
   const SEPET_DENENMEDI = [];   // sepeti henüz gerçek mağazada denenmedi: ürünler mağazada açılır
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
   // Ödeme ekranına üyelik, onay kodu ya da güvenlik doğrulaması olmadan ulaşılamayan mağazalar: yalnızca sepet doldurulur, kalanını kullanıcı mağazada yapar
-  const SEPET_YALNIZ = { kutahyaporselen: "üyelik istiyor", tac: "telefonuna onay kodu gönderiyor", linens: "telefonuna onay kodu gönderiyor", fitmoda: "e-postana onay kodu gönderiyor", konyalisaat: "güvenlik doğrulaması istiyor" };
+  const SEPET_YALNIZ = { kutahyaporselen: "üyelik istiyor", tac: "telefonuna onay kodu gönderiyor", linens: "telefonuna onay kodu gönderiyor", fitmoda: "e-postana onay kodu gönderiyor", konyalisaat: "güvenlik doğrulaması istiyor", hatemoglu: "T.C. kimlik numarası istiyor", saatsaat: "telefonuna onay kodu gönderiyor" };
+  const sepetYazi = s => SEPET_YALNIZ[s] ? "Sepete git" : "Ödemeye geç";
   // Sürücü önce siteden okunur (mağaza sayfası değişince uygulama güncellemesi beklemeden düzeltilebilsin), olmazsa paketteki kopya kullanılır
   // Ölçüm kipi (tools/sepet-olcum.sh, yalnızca geliştirme derlemesinde kullanılır): paketteki sürücü denenir, adım kaydı açılır, ortaklık bağlantısına tıklanmaz
   const sepetOlcum = () => load("ir-kayit", 0) === 1;
@@ -2607,7 +2608,7 @@
   function cartAutoGo(s, rows, src, sadece) {
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
     const cfg = { run: "r" + Date.now(), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && addrOk(addr) ? 1 : 0, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
-      addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", tc: addr.tc && tcGecerli(addr.tc) ? addr.tc : "" } : null };
+      addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "" } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")();0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
     const entry = (!sepetOlcum() || load("ir-ortak", 0) === 1) && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
@@ -3760,7 +3761,7 @@
     uygLinkler(L => {
       if (kendi && !uygUygun()) return;
       const ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document), android = /Android/i.test(ua);
-      const n = (neden === "sepet" && SEPET_YALNIZ[magaza] ? [UYG_NEDEN.sepet[0], "Uygulama ürünlerini mağazanın sepetine ekler. Kalanını sen yaparsın."] : UYG_NEDEN[neden]) || ["Dipbu uygulamasını indir", "İndirimleri cebinde takip et; fiyat düşünce haber al."];
+      const n = (neden === "sepet" && SEPET_YALNIZ[magaza] ? ["Sepetini uygulamada hazırla", "Uygulama ürünlerini mağazanın sepetine ekler. Kalanını sen yaparsın."] : UYG_NEDEN[neden]) || ["Dipbu uygulamasını indir", "İndirimleri cebinde takip et; fiyat düşünce haber al."];
       const ios_ = /^https:\/\//.test(L.ios || "") ? L.ios : "", and_ = /^https:\/\//.test(L.android || "") ? L.android : "";
       const dug = (u, m, ad, cls) => '<a class="btn ' + cls + ' block" href="' + esc(u) + '" target="_blank" rel="noopener" data-uyg-indir="' + m + '">' + ad + "</a>";
       let alt;
@@ -7074,8 +7075,8 @@
   /* ===== Teslimat adresi (yalnızca uygulamada; Profil > Teslimat adresim) =====
      Mağazaların ödeme formlarının istediği alanlar (20 Aralık 2026 ölçümü: Koton, Hatemoğlu, Sporthink): ad, soyad, cep telefonu, e-posta,
      il, ilçe, mahalle, açık adres; posta kodu isteğe bağlı. İl, ilçe ve mahalle elle yazılmaz, PTT listesinden seçilir (data/adres/):
-     mağazanın kendi listesiyle eşleşmeyen yazım ödeme adımını tıkıyor. Kurala uymayan bilgi kaydedilmez. T.C. kimlik numarası isteğe bağlıdır
-     (doğrulama hanesiyle denetlenir); yalnızca onu zorunlu tutan mağazanın (ör. Hatemoğlu) formuna yazılır.
+     mağazanın kendi listesiyle eşleşmeyen yazım ödeme adımını tıkıyor. Kurala uymayan bilgi kaydedilmez.
+     T.C. kimlik numarası sorulmaz: yalnızca Hatemoğlu istiyordu, orada sepette durulur (22 Aralık).
      Bilgiler yalnızca bu cihazda durur (ir-addr); sunucuya ve istatistiklere gönderilmez. */
   const ADRES_ACIK = () => NATIVE && !!NP.StoreCart;
   const ADRES = { t: null };     // t: yazılmakta olan taslak (sayfa yeniden çizilince yazılanlar kaybolmasın)
@@ -7094,9 +7095,6 @@
     dene(0);
   }
   const ADDR_AD = { ad: "Ad", soyad: "Soyad", tel: "Cep telefonu", eposta: "E-posta", il: "İl", ilce: "İlçe", mahalle: "Mahalle", adres: "Adres" };
-  // T.C. kimlik numarası: 11 hane, ilk hane 0 değil, 10. ve 11. haneler doğrulama hanesi
-  const tcGecerli = t => { if (!/^[1-9]\d{10}$/.test(t)) return false; const d = t.split("").map(Number), tek = d[0] + d[2] + d[4] + d[6] + d[8], cift = d[1] + d[3] + d[5] + d[7];
-    return ((tek * 7 - cift) % 10 + 10) % 10 === d[9] && d.slice(0, 10).reduce((x, y) => x + y, 0) % 10 === d[10]; };
   const telTemiz = t => String(t || "").replace(/\D/g, "").replace(/^(90|0)+(?=5)/, "");
   // Kurallar: mağazaların reddettiği yazımlar burada kabul edilmez. [hatalı alan, ileti] döner; hata yoksa ["", ""].
   function addrDenetle(v, iller, mahalleler) {
@@ -7122,7 +7120,6 @@
     if (!/\d/.test(v.adres)) return ["adres", "Adrese bina ya da daire numarasını da ekle."];
     if (v.adres.replace(new RegExp("[^" + HARF + "]", "g"), "").length < 8 || v.adres.split(" ").filter(w => w.length > 1).length < 3) return ["adres", "Adresi açık yaz: cadde ya da sokak adı, bina ve daire numarası."];
     if (v.pk && (!/^\d{5}$/.test(v.pk) || v.pk.slice(0, 2) !== il[0])) return ["pk", "Posta kodu 5 rakam olmalı ve " + il[0] + " ile başlamalı (" + v.il + "). Bilmiyorsan boş bırak."];
-    if (v.tc && !tcGecerli(v.tc)) return ["tc", "T.C. kimlik numarası geçerli değil (11 rakam, 0 ile başlamaz). Vermek istemiyorsan boş bırak."];
     return ["", ""];
   }
   // Kayıtlı adres mağazaya yazılabilir mi: zorunlu alanlar dolu, telefon ve e-posta biçimi doğru, ileti izni verilmiş
@@ -7130,7 +7127,7 @@
   const addrLines = a => [(a.ad || "") + " " + (a.soyad || ""), String(a.tel || "").replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, "0$1 $2 $3 $4") + (a.eposta ? ", " + a.eposta : ""),
     (a.mahalle ? a.mahalle + ", " : "") + (a.adres || ""), (a.ilce || "") + " / " + (a.il || "") + (a.pk ? " " + a.pk : "")];
   const adresOku = f => {
-    const v = {}; ["ad", "soyad", "tel", "eposta", "il", "ilce", "mahalle", "adres", "pk", "tc"].forEach(k => { v[k] = String((f.elements[k] || {}).value || "").replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim(); });
+    const v = {}; ["ad", "soyad", "tel", "eposta", "il", "ilce", "mahalle", "adres", "pk"].forEach(k => { v[k] = String((f.elements[k] || {}).value || "").replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim(); });
     v.tel = telTemiz(v.tel); v.eposta = v.eposta.toLowerCase(); return v;
   };
   function scrAddr() {
@@ -7145,9 +7142,7 @@
       sel("il", "İl", "address-level1", "Yükleniyor…") + sel("ilce", "İlçe", "address-level2", "Önce ili seç") + sel("mahalle", "Mahalle", "address-level3", "Önce ilçeyi seç") +
       '<label class="fld"><span>Adres (cadde ya da sokak, bina ve daire no)</span><textarea name="adres" rows="3" autocomplete="street-address" maxlength="200" required>' + esc(a.adres || "") + "</textarea></label>" +
       inp("pk", "Posta kodu <i>isteğe bağlı</i>", "text", "postal-code", a.pk, ' inputmode="numeric" maxlength="5"') +
-      inp("tc", "T.C. kimlik no <i>isteğe bağlı</i>", "text", "off", a.tc, ' inputmode="numeric" maxlength="11"') +
-      '<p class="note" style="margin:-4px 0 10px">Yalnızca kimlik numarasını zorunlu tutan mağazaların (ör. Hatemoğlu) ödeme formuna yazılır. Boş bırakırsan o mağazada son adımda kendin yazarsın.</p>' +
-      '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazaya adımı, e-postamı, telefonumu ve adresimi (verdiysem T.C. kimlik numaramı yalnızca onu zorunlu tutan mağazaya) ilet; mağazanın üyeliksiz alışveriş için istediği zorunlu bilgilendirme onayını benim adıma ver. Pazarlama izinlerine dokunma.</span></label>' +
+      '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazaya adımı, e-postamı, telefonumu ve adresimi ilet; mağazanın üyeliksiz alışveriş için istediği zorunlu bilgilendirme onayını benim adıma ver. Pazarlama izinlerine dokunma.</span></label>' +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p>' +
       '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır; Dipbu\'ya gönderilmez. Bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kart bilgisi istemiyoruz.</p></form>' +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent block" data-addr-save>Kaydet</button></div></div>' };
@@ -7178,7 +7173,6 @@
     E.ilce.addEventListener("change", () => mahKur(""));
     E.tel.addEventListener("input", () => { const d = telTemiz(E.tel.value).slice(0, 10); if (d !== E.tel.value) E.tel.value = d; });
     E.pk.addEventListener("input", () => { const d = E.pk.value.replace(/\D/g, "").slice(0, 5); if (d !== E.pk.value) E.pk.value = d; });
-    E.tc.addEventListener("input", () => { const d = E.tc.value.replace(/\D/g, "").slice(0, 11); if (d !== E.tc.value) E.tc.value = d; });
     const taslak = () => { const v = adresOku(f); v.izin = E.izin && E.izin.checked ? 1 : 0; ADRES.t = v; };
     f.addEventListener("input", taslak); f.addEventListener("change", taslak);
   }
@@ -7232,7 +7226,7 @@
         (SITE.email ? '<h3>İletişim</h3><p>Öneri, hata bildirimi ya da kampanya eklemek için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       gizlilik: ["Gizlilik ve çerezler",
         "<p>Son güncelleme: " + upd + "</p>" +
-        (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresini ve isteğe bağlı olarak T.C. kimlik numaranı profiline ekleyebilirsin: yalnızca bu cihazda saklanır, Dipbu'ya gönderilmez; sepetini hazırlattığın mağazanın ödeme formuna senin yerine yazılır (kimlik numarası yalnızca onu zorunlu tutan mağazanın formuna) ve istediğin an silebilirsin. Ödemeyi mağazanın kendi sayfasında yaparsın.</p>" : "Kimlik numaranı ve teslimat adresini istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
+        (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresini profiline ekleyebilirsin: yalnızca bu cihazda saklanır, Dipbu'ya gönderilmez; sepetini hazırlattığın mağazanın ödeme formuna senin yerine yazılır ve istediğin an silebilirsin. Ödemeyi mağazanın kendi sayfasında yaparsın.</p>" : "Kimlik numaranı ve teslimat adresini istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
         (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>İstersen Google ya da Apple hesabınla giriş yapabilirsin; şifre yoktur. Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini (Apple'da gizli e-posta olabilir) iletir. Giriş yaparsan adın, e-posta adresin, giriş yöntemin ve hesabın açılış ve son giriş zamanı ile favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin (en çok son 30) hesabına yazılır ve Dipbu'nun Cloudflare üzerindeki sunucusunda, her hesap kendi ayrı kaydında saklanır; böylece başka cihazda giriş yapınca da görürsün. Sepetin ve son aramaların hesaba yazılmaz. Bunları eşitleme ve bildirimler (aşağıda) dışında hiçbir amaçla kullanmayız, kimseyle paylaşmayız. Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün veriyi istediğin an silebilirsin. Giriş yapmazsan favorilerin, kombinlerin ve sohbetlerin hesaba yazılmaz.</p>" : "") +
         "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, kaydettiğin kombinler, sepetin, kaydettiğin kampanyalar ve son aramaların senin cihazında, " + (NATIVE ? "uygulamanın yerel hafızasında" : "tarayıcının yerel hafızasında (localStorage)") + " saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan favorilerin, kampanyaların, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin yukarıda yazdığı gibi hesabına da yazılır." : "; sunucumuza gönderilmez.") + (PUSH ? " Bildirimleri açarsan nelerin tutulduğu aşağıda, Hatırlatmalar ve bildirimler bölümünde yazar." : "") + " Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz. Uygulamayı geliştirmek için yalnızca aşağıda yazan kendi sayacımız çalışır.") + "</p>" +
