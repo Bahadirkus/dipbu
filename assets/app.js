@@ -4262,6 +4262,21 @@
       takim: k => { const r = k === "is" || k === "yilbasi" ? "siyah" : "bej";
         return [["ceket", RENK_TR[r] + " blazer ceket", r], ["pantolon", RENK_TR[r] + " kumaş pantolon", r], k === "is" ? ["gomlek", "beyaz klasik gömlek", "beyaz"] : ["bluz", "saten bluz", ""],
           ["ayakkabi", k === "is" ? "siyah loafer" : "topuklu ayakkabı", "siyah"], ["canta", k === "is" ? "siyah omuz çantası" : "el çantası", k === "is" ? "siyah" : ""]]; } } };
+  /* Günlük, kış ve yaz kombininde de kadın elbise, pantolon ya da etek seçebilir (22 Aralık 2026). Yalnızca seçilince geçerli:
+     seçmeyenin kombini eskisi gibi kurulur. m: mevsim. */
+  const GUN_SABLON = { kadin: {
+    elbise: (k, m) => k === "yaz" ? [["elbise", "beyaz yazlık elbise", "beyaz"], ["ayakkabi", "kahverengi sandalet", "kahve"], ["canta", "bej hasır çanta", "bej"]]
+      : kisMi(m) ? [["elbise", "gri triko elbise", "gri"], ["bot", "siyah çizme", "siyah"], ["canta", "siyah omuz çantası", "siyah"]]
+      : [["elbise", "midi elbise", ""], ["ayakkabi", "beyaz sneaker", "beyaz"], ["canta", "omuz çantası", ""]],
+    pantolon: (k, m) => k === "yaz" ? [["gomlek", "beyaz keten gömlek", "beyaz"], ["pantolon", "bej keten pantolon", "bej"], ["ayakkabi", "kahverengi sandalet", "kahve"], ["canta", "bej hasır çanta", "bej"]]
+      : kisMi(m) ? [["triko", "bej triko kazak", "bej"], ["pantolon", "siyah jean", "siyah"], ["bot", "siyah bot", "siyah"], ["canta", "siyah omuz çantası", "siyah"]]
+      : [["tisort", "beyaz basic tişört", "beyaz"], ["pantolon", "mavi jean", "mavi"], ["ayakkabi", "beyaz sneaker", "beyaz"], ["canta", "siyah omuz çantası", "siyah"]],
+    etek: (k, m) => k === "yaz" ? [["bluz", "beyaz bluz", "beyaz"], ["elbise", "bej midi etek", "bej"], ["ayakkabi", "kahverengi sandalet", "kahve"], ["canta", "bej hasır çanta", "bej"]]
+      : kisMi(m) ? [["triko", "siyah triko kazak", "siyah"], ["elbise", "midi etek", ""], ["bot", "siyah çizme", "siyah"], ["canta", "siyah omuz çantası", "siyah"]]
+      : [["tisort", "beyaz basic tişört", "beyaz"], ["elbise", "midi etek", ""], ["ayakkabi", "beyaz sneaker", "beyaz"], ["canta", "siyah omuz çantası", "siyah"]] } };
+  const GUN_ETK = /^(gunluk|kis|yaz)$/;
+  const turSablon = (c, k, stil, m) => !stil ? null : STIL_ETK.has(k) ? (STIL_SABLON[c] && STIL_SABLON[c][stil] ? STIL_SABLON[c][stil](k) : null)
+    : GUN_ETK.test(k) && GUN_SABLON[c] && GUN_SABLON[c][stil] ? GUN_SABLON[c][stil](k, m) : null;
   /* Şablon çeşitleri (21 Aralık 2026): her etkinlik ve türün tek şablonu vardı, "günlük kombin" hep beyaz tişört + mavi jean'di.
      Temel şablon da çeşitlerden biridir; hangisi olduğu isteğin sayısından (rnd) çıkar: aynı istekte soru, mağaza listesi ve kombin
      aynı çeşidi kullanır. Anahtar: cins|etkinlik ya da cins|etkinlik|tür. m: yalnız bu mevsimlerde (k: kış ve sonbahar, y: yaz ve
@@ -4270,6 +4285,14 @@
     "kadin|gunluk": ["y pantolon:siyah:jean tisort:gri:basic tişört ayakkabi:beyaz:sneaker canta:siyah:omuz çantası", "tisort:siyah:basic tişört pantolon:bej:pantolon ayakkabi:beyaz:sneaker canta:siyah:omuz çantası",
       "y gomlek:mavi:gömlek pantolon:beyaz:jean ayakkabi:beyaz:sneaker canta:bej:omuz çantası", "y tisort:beyaz:tişört elbise:mavi:jean etek ayakkabi:beyaz:sneaker canta:siyah:omuz çantası",
       "k sweat:gri:sweatshirt pantolon:mavi:jean ayakkabi:beyaz:sneaker canta:siyah:omuz çantası", "k triko:bej:triko kazak pantolon:siyah:jean ayakkabi:beyaz:sneaker canta:siyah:omuz çantası", "k triko:lacivert:triko kazak pantolon:mavi:jean ayakkabi:siyah:loafer canta:siyah:omuz çantası"],
+    "kadin|gunluk|elbise": ["y elbise:siyah:midi elbise ayakkabi:beyaz:sneaker canta:siyah:omuz çantası", "y elbise:mavi:elbise ayakkabi:beyaz:sneaker canta:bej:omuz çantası"],
+    "kadin|gunluk|pantolon": ["y tisort:siyah:basic tişört pantolon:bej:pantolon ayakkabi:beyaz:sneaker canta:siyah:omuz çantası", "y gomlek:mavi:gömlek pantolon:beyaz:jean ayakkabi:beyaz:sneaker canta:bej:omuz çantası"],
+    "kadin|gunluk|etek": ["y tisort:beyaz:tişört elbise:mavi:jean etek ayakkabi:beyaz:sneaker canta:siyah:omuz çantası", "y tisort:siyah:basic tişört elbise:bej:midi etek ayakkabi:beyaz:sneaker canta:siyah:omuz çantası"],
+    "kadin|kis|elbise": ["elbise:siyah:triko elbise bot:siyah:bot canta:siyah:omuz çantası", "elbise:siyah:triko elbise bot:siyah:çizme canta:siyah:omuz çantası"],
+    "kadin|kis|pantolon": ["triko:siyah:triko kazak pantolon:mavi:jean bot:siyah:bot canta:siyah:omuz çantası", "triko:beyaz:triko kazak pantolon:kahve:pantolon bot:kahve:bot canta:kahve:omuz çantası", "sweat:gri:sweatshirt pantolon:mavi:jean ayakkabi:beyaz:sneaker canta:siyah:omuz çantası"],
+    "kadin|kis|etek": ["triko:bej:triko kazak elbise:siyah:midi etek bot:siyah:çizme canta:siyah:omuz çantası", "triko:siyah:triko kazak elbise:gri:midi etek bot:siyah:bot canta:siyah:omuz çantası"],
+    "kadin|yaz|elbise": ["elbise:mavi:yazlık elbise ayakkabi:beyaz:sandalet canta:bej:hasır çanta"],
+    "kadin|yaz|pantolon": ["tisort:beyaz:tişört pantolon:mavi:jean ayakkabi:kahve:sandalet canta:bej:hasır çanta"],
     "erkek|gunluk": ["tisort:siyah:basic tişört pantolon:bej:chino pantolon ayakkabi:beyaz:sneaker", "tisort:lacivert:tişört pantolon:mavi:jean ayakkabi:beyaz:sneaker", "tisort:beyaz:tişört pantolon:siyah:jean ayakkabi:siyah:sneaker",
       "y gomlek:mavi:gömlek pantolon:bej:chino pantolon ayakkabi:beyaz:sneaker", "y tisort:beyaz:polo tişört pantolon:lacivert:chino pantolon ayakkabi:beyaz:sneaker",
       "k sweat:gri:sweatshirt pantolon:siyah:jean ayakkabi:beyaz:sneaker", "k triko:lacivert:triko kazak pantolon:mavi:jean ayakkabi:beyaz:sneaker", "k gomlek:mavi:jean gömlek pantolon:bej:chino pantolon ayakkabi:beyaz:sneaker"],
@@ -4326,7 +4349,7 @@
   // Etkinliğin çeşitlerinden biri (0: temel şablon → null). Sayı, tür seçimiyle aynı rnd'nin alt haneleri: ikisi birbirine bağlı çıkmaz
   function cesitSec(k, cins, stil, m, rnd) {
     if (!rnd) return null;
-    const l = (CESIT[cins + "|" + k + "|" + stil] || CESIT[cins + "|" + k] || []).map(cesitCoz).filter(x => !x.m || (x.m === "k") === kisMi(m)), i = Math.floor((rnd * 9973 % 1) * (l.length + 1));
+    const l = (CESIT[cins + "|" + k + "|" + stil] || (stil ? [] : CESIT[cins + "|" + k]) || []).map(cesitCoz).filter(x => !x.m || (x.m === "k") === kisMi(m)), i = Math.floor((rnd * 9973 % 1) * (l.length + 1));
     return i ? l[i - 1].l : null;
   }
   // Stil sorulur mu: kadın ya da erkek, resmi ya da şık etkinlik ve giysi yazılmamış ("takım elbiseyle", "kırmızı elbiseyle" yazdıysa sorulmaz)
@@ -4353,8 +4376,7 @@
      yalnızca kullanıcının kendi seçtiği türün ceketi kalır (stilAcik: "Ceket + pantolon", "Takım (ceket + pantolon)"). */
   function sablonKur(k, cins, cc, stil, mevsim, dis, stilAcik, rnd) {
     const c = cins === "kadin" || cins === "erkek" || cins === "cocuk" ? cins : "kadin", S = SABLON[k] || SABLON.gunluk;
-    const st = stil && STIL_ETK.has(k) && STIL_SABLON[c] && STIL_SABLON[c][stil] ? STIL_SABLON[c][stil](k) : null;
-    const m = mevsim || planMevsim(k), sade = k === "taziye" ? 2 : k === "is" ? 1 : 0;
+    const m = mevsim || planMevsim(k), st = turSablon(c, k, stil, m), sade = k === "taziye" ? 2 : k === "is" ? 1 : 0;
     const temel = st || (c === "cocuk" && cc === "kiz" && S.cocuk_kiz) || S[c] || SABLON.gunluk[c];
     const tl_ = typeof temel === "function" ? temel(m) : temel, cs = cesitSec(k, c, st ? stil : "", m, rnd);
     let l = (cs ? tl_.filter(a => a[0] === "mont").concat(cs) : tl_).map(sablonParca);   // kış şablonunun montu çeşitte de kalır (dış mekân isteğinde)
@@ -5318,11 +5340,10 @@
   function kbTercihHtml(kb, src) {
     if (!kb.cins) return "";
     const bd = bedenAdi(kb.beden), on = kb.mag || "", liste = m => m ? kurabilenMagazalar(kb, src, m) : [];
-    const tur = turSecenek(kb), turAd = tur ? ((tur.find(x => x[0] === (kb.stilAcik ? kb.stil : "fark")) || [])[1] || "Otomatik") : "";
     let h = '<div class="kb-ter"><div class="kb-sec"><button class="kb-bd" data-kbbutce>Bütçe: <b>' + esc(kb.butce > 0 ? tl(kb.butce) : "yok") + "</b></button>" +
       '<button class="kb-bd" data-kbbeden>Beden: <b>' + esc(bd || "karışık") + "</b></button>" +
       (kb.slotlar.every(s => EVK.has(s.pc.kategori)) || kb.k === "hediye" ? "" : '<button class="kb-bd" data-kbmevsim>Mevsim: <b>' + esc(MEVSIM_AD[kbMevsim(kb)] || "") + "</b></button>") +   // v164
-      (tur ? '<button class="kb-bd" data-kbtur>Tür: <b>' + esc(turAd) + "</b></button>" : "") + "</div>" +
+      "</div>" +
       '<div class="kb-mag" role="group" aria-label="Mağaza tercihi">' + MAG_MOD.map(m => { const kapali = m[0] && !liste(m[0]).length;
         return '<button class="ai-cip ince' + (m[0] === on ? " on" : "") + (kapali ? " kapali" : "") + '" data-kbmag="' + m[0] + '" aria-pressed="' + (m[0] === on) + '"' + (kapali ? ' aria-disabled="true"' : "") + ">" + esc(m[1]) + "</button>"; }).join("") + "</div></div>";
     if (on) {
@@ -5336,8 +5357,20 @@
   /* Panonun üstünde bütçe, beden ve tür (20 Aralık 2026): dokununca seçenekler alttan açılır, seçilince kombin yerinde yeniden
      kurulur (sohbete yeni mesaj eklenmez). Tür yalnızca kadın/erkek resmi ve şık etkinlikte (takım elbise mi, elbise mi…). */
   const BUTCE_SECENEK = [0, 2000, 3000, 5000, 7500, 10000, 15000];
-  const turSecenek = kb => (kb.cins === "kadin" || kb.cins === "erkek") && STIL_ETK.has(kb.k) && !kb.slotlar.every(s => EVK.has(s.pc.kategori)) ?
-    STIL_SECENEK[kb.cins].map(x => x[0] === "fark" ? ["fark", "Otomatik"] : x) : null;
+  /* Elbise mi pantolon mu (22 Aralık 2026): başlığın altında tek sıra; o anki kombinin türü seçili gelir, dokunulan tür kombini yerinde
+     yeniden kurar. Zorunlu değildir. Sade sayfada (v179) ayarların içine girince bulunamıyordu. Yalnızca seçimin anlamlı olduğu yerde:
+     kadında günlük, iş, davet, şık; erkekte takım/ceket seçilen resmi ve şık etkinlikler. Kişi giysiyi kendisi yazdıysa ("kırmızı
+     elbiseyle…"), kombin fotoğraftan, kayıttan ya da paylaşımdan geldiyse gösterilmez. */
+  const TUR_AD_KISA = { kadin: { elbise: "Elbise", pantolon: "Pantolon", etek: "Etek", takim: "Takım" }, erkek: { takim: "Takım elbise", ceket: "Ceketli", gomlek: "Ceketsiz" } };
+  const turSecenek = kb => {
+    const A = TUR_AD_KISA[kb.cins]; if (!A || !kb.ist || !kb.slotlar.length || parcalarBul(kb.ist).some(p => !/^(aksesuar|taki|canta)$/.test(p.kategori))) return null;
+    const l = Object.keys(A).filter(t => turSablon(kb.cins, kb.k, t, kbMevsim(kb))); return l.length > 1 ? l.map(t => [t, A[t]]) : null;
+  };
+  const turSimdi = kb => { const R = new Set(kb.slotlar.map(s => rolBul(s.pc))), ceket = R.has("ceket");
+    if (kb.cins === "erkek") return R.has("takim") ? "takim" : ceket ? "ceket" : R.has("alt") ? "gomlek" : "";
+    return R.has("tek") ? "elbise" : kb.slotlar.some(s => s.pc.kategori === "elbise") ? "etek" : R.has("takim") || (ceket && R.has("alt")) ? "takim" : R.has("alt") ? "pantolon" : ""; };
+  const turHtml = kb => { const l = turSecenek(kb); if (!l) return ""; const on = turSimdi(kb);
+    return '<div class="pano-tur" role="group" aria-label="Kombinin türü">' + l.map(x => '<button class="ai-cip' + (x[0] === on ? " on" : "") + '" data-kbsec="tur|' + x[0] + '" aria-pressed="' + (x[0] === on) + '">' + esc(x[1]) + "</button>").join("") + "</div>"; };
   // Cümlede yazılan beden ve numara o kombine (kalıcı tercihe değil); yetişkin kombininde (v164)
   function cumleBeden(kb, text) { if (kb.cins !== "kadin" && kb.cins !== "erkek") return; const t = bedenOku(text); if (t.length) kb.beden = t; }
   // Kombinin mevsimi: kurulurken bulunan, yoksa parçaların mevsimi, o da yoksa etkinliğin/bugünün
@@ -5352,8 +5385,6 @@
       const prof = KISILER.filter(k => k && k.id && (k.k === kb.cins || !k.k || k.k === "all") && kisiBedenler(k).length);
       secenek = prof.map(k => cip("data-kbsec", "beden|kisi-" + k.id, k.ad + " (" + bedenAdi(kisiBedenler(k)) + ")", kisiBedenler(k).join(",") === bd && !!bd)).join("") +
         (kb.cins === "cocuk" ? "" : HIZLI_BEDEN.map(b => cip("data-kbsec", "beden|g:" + b, b, bd === "g:" + b)).join("")) + cip("data-kbsec", "beden|karisik", "Karışık (beden fark etmez)", !bd); }
-    else if (tur === "tur") { baslik = "Tür"; const l = turSecenek(kb) || [], on = kb.stilAcik ? kb.stil : "fark";
-      secenek = l.map(x => cip("data-kbsec", "tur|" + x[0], x[1], x[0] === on)).join(""); }
     else if (tur === "mevsim") { baslik = "Mevsim"; const on = kbMevsim(kb);
       secenek = ["ilkbahar", "yaz", "sonbahar", "kis"].map(m => cip("data-kbsec", "mevsim|" + m, MEVSIM_AD[m], m === on)).join(""); }
     openSheet('<h2 id="sheet-t">' + esc(baslik) + '</h2><div class="kb-secp">' + secenek + '</div><button class="btn block ghost" data-close-sheet>Kapat</button>');
@@ -5367,6 +5398,7 @@
       let t = [], kisi = ""; if (/^kisi-/.test(v)) { const k = kisiBul(v.slice(5)); if (k) { t = kisiBedenler(k); kisi = k.id; } } else if (v !== "karisik") t = [v];
       kb.beden = t; AI.bil.beden = t; AITER.beden[cinsAnahtar(kb.cins, kb.cc)] = { t, kisi }; aiTerKaydet(); kbYenidenSec(kb); track("ai_beden", { tur: kisi ? "profil" : t.length ? "hizli" : "karisik" });
     } else if (tur === "tur") {
+      if (v === turSimdi(kb)) return;
       const plan = aiYerelPlan(kb.ist || kb.baslik || "", kb.cins, kb.cc, v, v === "fark" ? (window.DIPBU_TEST ? 0 : Math.random()) : undefined); if (!plan) return;
       const kilitli = kb.slotlar.filter(s => s.kilit), roller = new Set(kilitli.map(s => rolBul(s.pc)));
       const yeni = plan.parcalar.filter(p => !roller.has(rolBul(p)) && !kilitli.some(s => rolCakisir(rolBul(p), new Set([rolBul(s.pc)]))));
@@ -5495,6 +5527,7 @@
     return '<section class="pano" aria-label="Kombin">' +
       '<div class="pano-bas"><div><h2>' + esc(kb.baslik || "Kombinin") + "</h2><p>" + (kb.cins ? CINS_AD[kb.cins] + " · " : "") + (bekle ? "Ürünler seçiliyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p></div>" +
       (n ? '<p class="pano-top"><small>Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
+      (bekle ? "" : turHtml(kb)) +
       (not ? '<p class="pano-not">' + esc(not) + "</p>" : "") +
       /* Ayarlar (bütçe, beden, mevsim, tür, mağaza) tek satırın altında kapalı; açıkken yeniden çizimde açık kalır (AI.ayarAcik) */
       (evMi_ || bekle ? "" : '<details class="pano-ayar"' + (AI.ayarAcik ? " open" : "") + '><summary><span>Bütçe, beden, mağaza</span><small>' +
@@ -7882,7 +7915,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbtur],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -7925,7 +7958,6 @@
     if (d.kbmags && AI.kb) { const kb = AI.kb; kb.magS = d.kbmags; kb._magNot = ""; kbYenidenSec(kb); track("ai_magaza_sec", {}); AI.odak = true; aiKaydet(); soft(); return; }   // tek mağazada mağaza seçimi: kombin o mağazadan yeniden kurulur
     if (d.kbbeden !== undefined && AI.kb) { kbSecimPencere("beden"); return; }
     if (d.kbbutce !== undefined && AI.kb) { kbSecimPencere("butce"); return; }
-    if (d.kbtur !== undefined && AI.kb) { kbSecimPencere("tur"); return; }
     if (d.kbmevsim !== undefined && AI.kb) { kbSecimPencere("mevsim"); return; }
     if (d.kbsec && AI.kb) { kbSecimUygula(d.kbsec); return; }
     if (d.magkombin) { const k = d.magkombin; yeniSohbet({ magS: k }); track("magaza_kombin", { magaza: k }); aiGonder(BRANDS[k].name + " mağazasından günlük kombin"); return; }

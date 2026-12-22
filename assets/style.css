@@ -2025,6 +2025,10 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pano-top b{font-size:22px;font-weight:700;letter-spacing:-.02em}
 .pano-not{margin:0 0 12px;padding:0;border:0;background:none;color:var(--muted);font-size:14px;line-height:1.45}
 .pano .qnot{background:var(--paper);border-radius:12px}
+.pano-tur{display:flex;gap:8px;margin:10px 0 12px;overflow-x:auto;scrollbar-width:none}
+.pano-tur::-webkit-scrollbar{display:none}
+.pano .pano-tur .ai-cip{flex:none;margin:0}
+.pano .pano-tur .ai-cip:not(.on){background:var(--paper)}
 .pano-ayar{margin:0 0 12px;border-radius:14px;background:var(--paper)}
 .pano-ayar summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px 0 14px;list-style:none;cursor:pointer;font-size:15px;font-weight:600}
 .pano-ayar summary::-webkit-details-marker{display:none}
