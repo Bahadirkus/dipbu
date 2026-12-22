@@ -72,4 +72,8 @@ B("c", ["6"], "6"); B("c", ["3-6"], "3-6"); B("e", ["160x220 cm"], "160x220 cm")
   const al = (dosya, ad) => { const t = require("fs").readFileSync(require("path").join(__dirname, dosya), "utf8"), i = t.indexOf("const " + ad + " = (v, gr) => {"); return t.slice(i + 6 + ad.length, t.indexOf("\n" + (ad === "szYaz" ? "  " : "") + "};", i)).replace(/\s+/g, ""); };
   es("szYaz (app.js) ile bedenYaz (sinif.js) aynı", al("../../assets/app.js", "szYaz") === al("sinif.js", "bedenYaz"), true); }
 
+// Renk: mağazanın yazdığı ek almış ya da az görülen renkler; renk söylemeyen değer uydurulmaz
+{ const R = require("../renk.js"), ad = h => { const m = R.renkMaske(h); return R.RENKLER.filter((r, i) => m >> i & 1).map(r => r[0]).join("+"); };
+  for (const [h, b] of [["Süt Beyazı", "beyaz"], ["Grimelanj", "gri"], ["Bahar Sarısı", "sari"], ["Nane", "yesil"], ["Çoklu Renk", "cok"], ["Terracotta", "kirmizi"], ["Metalik", ""], ["Renksiz", ""], ["Safari", ""]]) es("renk: " + h, ad(h), b); }
+
 console.log(bad ? bad + " hata" : "hepsi geçti (" + say + ")"); process.exit(bad ? 1 : 0);

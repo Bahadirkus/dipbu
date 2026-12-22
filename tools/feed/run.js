@@ -61,6 +61,12 @@ function adOku(cfg, b) {
   for (const v of [one(b, "size"), one(b, "color")]) if (v && kucukTR(n).endsWith(" - " + kucukTR(v))) n = n.slice(0, n.length - v.length - 3).trim();
   const bd = one(b, "size"), kac = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   if (bd) n = n.replace(new RegExp(" " + kac(bd) + (/^STD$|\d (Yaş|Ay)$/i.test(bd) ? "(?: Beden| Numara)?(?= |$)" : " (?:Beden|Numara)(?= |$)")), "");
+  /* FLO bazı adlarda bedeni "Numara" yazmadan, ürün tipinin hemen ardına koyuyor ("Düz Terlik 36 GOLDA", "Ceket S NIKE …"):
+     yalnızca tipin son sözcüğünün ardındaysa çıkarılır (model kodundaki "S", "36" kalır). */
+  if (cfg.tipOnce && /^(\d{1,2}([.,]5)?|\d?X{0,3}[SL]|M|STD)$/i.test(bd)) {
+    const tip = (one(b, "product_type").split(/\s*>\s*/).filter(Boolean).pop() || "").split(" ").pop();
+    if (tip) n = n.replace(new RegExp("( " + kac(tip) + ") " + kac(bd) + "(?= |$)"), "$1");
+  }
   if (cfg.adSon && n.endsWith(" " + cfg.adSon)) n = n.slice(0, -cfg.adSon.length - 1);
   return n.trim();
 }

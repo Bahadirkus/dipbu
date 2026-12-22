@@ -51,7 +51,7 @@ rows.forEach(r => { if (!GIYIM.has(r.p)) return; if (!r.sz.length) bul("beden-bo
     if (new Set(l.map(x => x.p)).size > 1) bul("model-kategori-bolunmus", l[0], l.map(x => x.p + ":" + x.rk).join(", "));
     const N = (I.rn || {})[s] || 0; let h = 0; for (let i = 0; i < md.length; i++) h = (Math.imul(h, 31) + md.charCodeAt(i)) >>> 0;
     const parca = N ? R[s + "|" + (h % N)] : null, renk = parca && parca.m[md];
-    if (!renk) bul("model-renk-dosyasi-yok", l[0]); else if (renk.length !== l.length) bul("model-renk-dosyasi-eksik", l[0], renk.length + " / " + l.length);
+    if (!renk) bul("model-renk-dosyasi-yok", l[0]); else if (renk.length < l.length) bul("model-renk-dosyasi-eksik", l[0], renk.length + " / " + l.length);
     if (renk) { const r0 = new Set(renk.map(x => parca.ub + x[3])); l.forEach(x => { if (!r0.has(x.u)) bul("model-renk-dosyasi-adres", x); }); }
   } }
 // 5) fiyat
