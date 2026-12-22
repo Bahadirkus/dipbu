@@ -2371,7 +2371,8 @@
   const SEPET_KOD = ["tac", "linens"];
   const SEPET_YOL = { dagi: "/cart", colins: "/cart", columbia: "/basket", puma: "/checkout/cart/", sporthink: "/sepet", hatemoglu: "/sepet", koton: "/baskets/basket/", gap: "/baskets/basket/", ms: "/baskets/basket/",
     sportive: "/baskets/basket/", ayakkabidunyasi: "/cart", jeanslab: "/sepetim", hotic: "/sepetim", saatsaat: "/checkout/cart/index/",
-    madamecoco: "/baskets/basket/", tac: "/sepetim", linens: "/sepetim", fitmoda: "/cart", konyalisaat: "/cart" };
+    madamecoco: "/baskets/basket/", tac: "/sepetim", linens: "/sepetim", fitmoda: "/cart", konyalisaat: "/cart", slazenger: "/sepet",
+    flo: "https://checkout.flo.com.tr/basket" };      // sepeti ayrı alt alanda: tam adres yazılır, sürücü durumunu iki alan arasında taşır
   const SEPET_DENENMEDI = [];   // sepeti henüz gerçek mağazada denenmedi: ürünler mağazada açılır
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
   // Ödeme ekranına üyelik, onay kodu ya da güvenlik doğrulaması olmadan ulaşılamayan mağazalar: yalnızca sepet doldurulur, kalanını kullanıcı mağazada yapar
@@ -2632,7 +2633,7 @@
       if (sadece) { o.checkout = base + (SEPET_YOL[s] || "/baskets/basket/"); o.checkoutScript = "if (sessionStorage.getItem('dipbuUseDrv')) return JSON.stringify({ done: false, stop: 'drv' }); return JSON.stringify({ done: false, stop: 'cart' });";
         o.fill = "if (sessionStorage.getItem('dipbuUseDrv')) {" + drv + "} else { try { window.webkit.messageHandlers.dipbu.postMessage('cart'); } catch (e) {} }0"; }    } else {
       // Sürücünün ilk işi mağazanın sepetini boşaltmak: doğrudan sepet sayfası açılır, arada boşuna sayfa yüklenmez
-      o = { url: base + (SEPET_YOL[s] || "/"), checkout: rows[0].x.u, yerinde: 1, cover: 150, cart: bos, checkoutScript: "", fill: drv };
+      o = { url: base + (SEPET_YOL[s] || "/").replace(/^https:\/\/[^/]+/, ""), checkout: rows[0].x.u, yerinde: 1, cover: 150, cart: bos, checkoutScript: "", fill: drv };
     }
     // "Devam et" düğmesi (yeni uygulama): kullanıcı girişini, kodunu ya da beden seçimini bitirince sürücü kaldığı yerden sürer
     if (!sadece && cfg.addr) {

@@ -53,6 +53,47 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     await bekle(11000);
     bak("sepet boşaltma: okunamayan sepette ürün eklenmez, sayfa bir kez yeniden açılır", !p.w.__dipbuNext && (p.w.__dipbuLog || []).filter(x => /yeniden aciliyor/.test(String(x.m || x.t || x))).length <= 1 && /yeniden aciliyor/.test(JSON.stringify(p.w.__dipbuLog || [])), JSON.stringify(p.w.__dipbuLog)); p.w.close();
   })());
+  // 1c) FLO: il / ilçe / mahalle düz kutudan açılan listeden seçilir, bitmeden "Adresi Kaydet"e basılmaz; başka mağazada bu kutulara dokunulmaz
+  for (const mgz of ["flo", "x"]) is.push((async () => {
+    const p = sayfa("https://checkout.magaza.test/payment", '<form><input name="firstName" placeholder="Ad"><input name="lastName" placeholder="Soyad"><div id="b"></div><textarea name="street" placeholder="Adres"></textarea><button type="button" id="k">Adresi Kaydet</button></form>',
+      w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document, sec = [], L = [["İl", ["Adana", "Ankara"]], ["İlçe", ["Çankaya", "Keçiören"]], ["Mahalle", ["Yayla mah", "Bağlum mah"]]]; let kayit = "";
+    const ekle = i => { if (i > 2) return; const w = d.createElement("div"); w.innerHTML = "<div class=kutu><span>" + L[i][0] + "</span><svg></svg></div>"; d.getElementById("b").appendChild(w);
+      w.firstChild.addEventListener("click", () => { if (w.children.length > 1) return; const l = d.createElement("div"); l.innerHTML = '<input placeholder="Filtrele">' + L[i][1].map(x => "<div><p>" + x + "</p></div>").join(""); w.appendChild(l);
+        l.addEventListener("click", e => { const t = e.target.textContent; if (L[i][1].indexOf(t) < 0) return; sec.push(t); w.querySelector("span").textContent = t; l.remove(); ekle(i + 1); }); }); };
+    ekle(0); d.getElementById("k").addEventListener("click", () => { kayit = kayit || sec.join(","); });
+    p.w.DIPBU_DRV({ run: "rf", store: mgz, basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
+    await bekle(14000);
+    if (mgz === "flo") bak("FLO: il, ilçe ve mahalle listeden seçildi, sonra kaydedildi", kayit === "Ankara,Keçiören,Yayla mah", kayit + " / " + sec.join(",") + " " + (p.w.__dipbuLog || []).join("|").slice(0, 600));
+    else bak("düz kutudan seçim yalnızca FLO'da", sec.length === 0, sec.join(","));
+    p.w.close();
+  })());
+  // 1c2) Slazenger: sepetteki düğmede tutar da yazıyor ("899,80 TL - SATIN AL")
+  is.push((async () => {
+    const p = sayfa("https://magaza.test/sepet", '<main><a href="/urun-1">Ürün</a><p>Ürün 799,90 TL</p><a id="g" role="button" class="btn">899,80 TL - &nbsp; SATIN AL</a></main>', w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })); let n = 0;
+    p.w.document.getElementById("g").addEventListener("click", () => n++); p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run: "rz", i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run: "rz", store: "slazenger", cart: "/sepet", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(9000);
+    bak("tutar yazan 'satın al' düğmesine basıldı", n >= 1, n + " " + (p.w.__dipbuLog || []).join("|").slice(0, 400)); p.w.close();
+  })());
+  // 1d) Slazenger: il listeden seçilince silinip listeye dönen ilçe kutusu yeniden doldurulur
+  is.push((async () => {
+    const p = sayfa("https://magaza.test/order", '<form><label>İl<input name="city" readonly></label><div id="l1"></div><label>İlçe<input name="town"></label><div id="l2"></div><textarea name="address" placeholder="Adres"></textarea></form>',
+      w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document, il = d.querySelector("[name=city]"), ic = d.querySelector("[name=town]");
+    const liste = (kutu, yer, l, son) => kutu.addEventListener("click", () => { if (!kutu.readOnly || yer.innerHTML) return; yer.innerHTML = l.map(x => '<li class="selection-li">' + x + "</li>").join(""); [...yer.children].forEach(o => o.addEventListener("click", () => { kutu.value = o.textContent; yer.innerHTML = ""; if (son) son(); })); });
+    liste(il, d.getElementById("l1"), ["Adana", "Ankara"], () => { ic.value = ""; ic.readOnly = true; }); liste(ic, d.getElementById("l2"), ["Çankaya", "KEÇİÖREN"]);
+    p.w.DIPBU_DRV({ run: "rs", store: "slazenger", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
+    await bekle(9000);
+    bak("silinen ilçe listeden yeniden seçildi", il.value === "Ankara" && ic.value === "KEÇİÖREN", il.value + "/" + ic.value + " " + (p.w.__dipbuLog || []).join("|").slice(0, 400)); p.w.close();
+  })());
+  // 1e) Sepeti ayrı alt alanda olan mağaza (FLO): sepette boşaltma bitince ürün sayfasında (öteki alan) ekleme adımından sürülür
+  is.push((async () => {
+    const cfg = { run: "ro", store: "flo", cart: "https://checkout.magaza.com.tr/basket", hold: 1, items: [{ u: "https://www.magaza.com.tr/urun-1", sz: "" }], addr: ADR };
+    const p = sayfa("https://checkout.magaza.com.tr/basket", "<main><p>Sepetinizde ürün bulunmamaktadır</p></main>", w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true }));
+    p.w.DIPBU_DRV(cfg); await bekle(5000); const cz = p.w.document.cookie, gec = p.w.__dipbuNext; p.w.close();
+    const q = sayfa("https://www.magaza.com.tr/urun-1", "<main></main>", w => { cz.split("; ").forEach(c => { w.document.cookie = c + ";domain=magaza.com.tr;path=/"; }); });
+    q.w.DIPBU_DRV(cfg); await bekle(300);
+    bak("alt alanlar arasında adım taşınır", gec === "https://www.magaza.com.tr/urun-1" && q.w.__dipbuState && q.w.__dipbuState.step === "add", gec + " " + (q.w.__dipbuState || {}).step);
+    bak("taşınan çerezde kişisel bilgi yok", !/bahad|ornek\.com|5321234567|park vega/i.test(decodeURIComponent(cz)), cz.slice(0, 200)); q.w.close();
+  })());
   // 2) Kart ekranı: kart kutularına dokunulmaz, "pay" denir
   is.push((async () => {
     const kart = '<form><label>Kart Numarası<input name="card_number" autocomplete="cc-number" required></label>' +
