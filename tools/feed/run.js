@@ -24,6 +24,7 @@ const { evKat, evOlcu } = require("./ev.js");   // Dipbu Home: ev ürünlerinin 
    kategorilerde gizlenir (yalnızca tools/feed/beden-ayar.json "gizle" açıkken). */
 const BEDEN = require("./beden.js");
 const AYNI = require("./ayni.js");   // aynı ürün birden çok mağazadaysa yalnız ucuz olanı listelenir
+const SINIF = require("./sinif.js");   // kategori ve kimin için (kadın / erkek / çocuk) kuralları
 let BDURUM = { v: 1, u: {} };
 const BADAY = {};   // mağaza → sayfası okunacak ürünler (katalog dalına beden-aday.json olarak yazılır)
 const kucukTR = s => String(s || "").toLocaleLowerCase("tr-TR");
@@ -219,21 +220,16 @@ async function readStore(cfg) {
     else {
       if (haric(n)) continue;
       /* "tipOnce" (FLO): mağazanın ürün tipi yolunun son adımı kesin ("Kısa Kollu Tişört", "Eşofman Altı"), addaki model
-         kodu ise yanıltıyor ("… M SERENO PT", "… CROPPED BOMBER"): önce o adıma bakılır. */
-      p = (cfg.tipOnce && catOf(pt[pt.length - 1] || "")) || catOf(n) || catOf(n + " " + (pt[pt.length - 1] || "")) || catOf(pt.join(" ")); if (!p || !n) continue;
+         kodu ise yanıltıyor ("… M SERENO PT", "… CROPPED BOMBER"): önce o adıma bakılır. Bütün kural: tools/feed/sinif.js */
+      p = SINIF.kategori(catOf, cfg, n, pt); if (!p || !n) continue;
       /* Tesettür (stores.json "tesettur": true, Modanisa): mağaza ürünü "Tesettür Giyim" yolunda tutuyorsa ve ürün bir
          giyim parçasıysa Tesettür kategorisine girer. Şal, eşarp, ayakkabı ve çanta kendi kategorisinde kalır. */
       if (cfg.tesettur && /^tesettür giyim/.test(kucukTR(pt[0])) && /^(elbise|bluz|mont|ceket|triko|pantolon|tisort|gomlek|sweat|takim|spor)$/.test(p)) p = "tesettur";
     }
-    const gen = one(b, "gender").toLowerCase(), age = one(b, "age_group").toLowerCase();
-    /* Cinsiyet de ÖNCE ürünün kendi adından okunur (kategoride olduğu gibi): "Erkek Deri Kemer" mağazanın
-       kadın yolunda dursa bile erkektir. Ad söylemiyorsa mağazanın kategori yolu, o da söylemiyorsa feed'in
-       gender alanı kullanılır. */
-    const adCins = n.toLocaleLowerCase("tr").match(/(kadın|bayan|erkek|çocuk|kız|bebek|unisex|women|\bmen\b)/g);
-    let gr = adCins ? adCins.join(" ") : pt.join(" ");
-    if (!/(kadın|kadin|erkek|çocuk|cocuk|kız|bebek|unisex|women|\bmen\b)/i.test(gr.toLocaleLowerCase("tr"))) gr += " " + (G[gen] || "");
-    if (/(kids|infant|toddler|newborn)/.test(age)) gr += " çocuk";
-    if (EV) gr = adCins && /(çocuk|bebek)/.test(adCins.join(" ")) ? "çocuk" : "";   // ev ürününde kadın/erkek ayrımı yok
+    /* Kimin için: ürünün adı, mağazanın adresi, kategori yolu, feed'in cinsiyet alanı (bu sırayla); bütün bedenleri yaş ya da
+       ay olan ürün çocuktur (tools/feed/sinif.js). */
+    let gr = SINIF.cinsiyetYaz({ n, pt, gen: one(b, "gender"), age: one(b, "age_group"), sz: inS.map(x => x.size), u: bu });
+    if (EV) gr = /(çocuk|bebek)/.test(SINIF.kucuk(n)) ? "çocuk" : "";   // ev ürününde kadın/erkek ayrımı yok
     // Ev ürününde beden yerine ölçü: kişilik ya da en × boy; anlaşılmazsa yazılmaz (giyimdeki "STD" yer tutucusu yok)
     const sizeOf = EV ? x => evOlcu(x.size, one(b, "title"), p) : x => bedenAdi(cfg, x.size) || "STD";
     let ds = one(b, "description"); if (/^.{0,120}Ürünü\s+\S+\.com['’]da\.?$/i.test(ds)) ds = "";
@@ -325,8 +321,8 @@ async function readStore(cfg) {
   { const R = new Map(rows.map(r => [r.u, r])), YT = /^(STD|STND|ST|STANDART|STANDARD|TEK ?EBAT|TEK ?BEDEN|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE|U|NS)$/i;
     dusenAday.forEach(d => {
       const r = R.get(d.u); if (!r || !(r.dip > 0) || r.now > r.dip || cfg.bolum === "ev" || /^ev/.test(r.p || "")) return;
-      const g = String(r.gr || "").toLocaleLowerCase("tr"), kad = /(kadın|kadin|bayan|women)/.test(g), erk = /(erkek|\bmen\b)/.test(g);
-      if (!kad && !erk && /(çocuk|cocuk|bebek|kız|kids)/.test(g)) return;
+      const g = SINIF.genderOf(r.gr, r.n, cfg.store) || [], kad = g.includes("kadin"), erk = g.includes("erkek");
+      if (g.includes("cocuk")) return;
       const grup = r.p === "ayakkabi" || r.p === "bot" ? "a" : "g";
       const szt = [...new Set((r.sz || []).filter(v => v && !YT.test(String(v).trim())).map(v => grup + ":" + String(v).replace(/^(\d{1,2})\.5$/, "$1,5")))];
       if (!szt.length) return;
