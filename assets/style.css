@@ -1699,31 +1699,66 @@ div.jt-pk{cursor:default}
 .av-madde li+li{margin-top:6px}
 .av-s .fld-chk{margin:4px 0 14px}
 .av-s .fld-chk a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-/* Yüz tarama (22 Aralık 2026): tam ekran kamera, baş-omuz çerçevesi; yalnızca mevcut renkler */
+/* Yüz tarama (22 Aralık 2026, ikinci tasarım): beyaz zemin, oval kamera penceresi, çizgi halkası; yalnızca mevcut renkler */
 body.tr-acik{overflow:hidden}
-.tr{position:fixed;inset:0;z-index:200;background:#000;color:var(--paper);font-family:var(--font);overflow:hidden}
-.tr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .25s}
+.tr{position:fixed;inset:0;z-index:200;background:var(--paper);color:var(--ink);font-family:var(--font);overflow:hidden}
+.tr video{position:absolute;max-width:none;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .4s}
 .tr.tr-acildi video{opacity:1}
+.tr-foto{position:absolute;left:calc(50% - var(--tr-ry));top:calc(var(--tr-orta) - var(--tr-ry));width:calc(var(--tr-ry)*2);height:calc(var(--tr-ry)*2);max-width:none;object-fit:cover;transform:scaleX(-1)}
 .tr-cer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.tr-kar{fill:rgba(0,0,0,.45)}
-.tr-cizgi{fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
-.tr-cizgi.tr-dolum{stroke:var(--red);stroke-width:4;stroke-dasharray:1 2;stroke-dashoffset:1;stroke-linecap:butt;transition:none}
-.tr.tr-cekti::after{content:"";position:absolute;inset:0;background:var(--paper);opacity:0;animation:tr-flas .35s ease-out;pointer-events:none}
-@keyframes tr-flas{0%{opacity:.35}100%{opacity:0}}
-.tr-adim{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 14px);display:flex;justify-content:center;gap:8px;margin:0;padding:0 16px;list-style:none}
-.tr-adim li{flex:0 1 96px;padding-top:8px;border-top:3px solid rgba(255,255,255,.35);font-size:13px;font-weight:600;text-align:center;color:rgba(255,255,255,.7)}
-.tr-adim li.on{border-color:var(--paper);color:var(--paper)}
-.tr-adim li.ok{border-color:var(--red);color:var(--paper)}
-.tr-alt{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(var(--safe-b) + 16px);background:linear-gradient(transparent,rgba(0,0,0,.55) 35%)}
-.tr-yon{min-height:24px;margin:0 0 12px;text-align:center;font-size:17px;font-weight:600;line-height:1.35}
-.tr-dug{display:flex;flex-direction:column;gap:8px;max-width:420px;margin:0 auto}
-.tr-dug .btn{width:100%}
-.tr .tr-vaz{color:var(--paper)}
-.tr-hazir{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
-.tr-hazir p{margin:0;font-size:17px;font-weight:600}
-.tr-hazir small{max-width:300px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.75)}
-.tr-hazir .nokta{margin:0}
-.tr-hazir .nokta b{background:var(--paper)}
+.tr-kar{fill:var(--paper);stroke:none}
+.tr-halka line,.tr-ck line{stroke:#c9c9d0;stroke-width:2.5;stroke-linecap:round;transition:stroke .18s}
+.tr-halka line.on{stroke:var(--ink)}
+.tr-cekti .tr-halka line{animation:tr-yesil .75s ease-out}
+@keyframes tr-yesil{0%,65%{stroke:var(--ok)}}
+.tr-bas{position:absolute;z-index:1;left:0;right:0;top:0;height:calc(var(--safe-t) + 52px);padding:var(--safe-t) 56px 0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
+.tr-bas .clear-btn{position:absolute;left:10px;bottom:4px;width:44px;height:44px}
+.tr-tamam{position:absolute;left:50%;top:var(--tr-orta);width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--ok);color:var(--paper);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none}
+.tr-tamam svg{width:34px;height:34px}
+.tr-cekti .tr-tamam{animation:tr-onay .75s var(--press)}
+@keyframes tr-onay{0%{opacity:0;transform:scale(.7)}22%,65%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+.tr-ok{position:absolute;top:calc(var(--tr-orta) - 13px);left:calc(50% + var(--tr-rx) + 22px);display:flex;color:var(--ink);opacity:0;transition:opacity .2s;pointer-events:none}
+.tr-ok svg{width:26px;height:26px;margin-right:-17px;stroke-width:2.4;animation:tr-kay 1.2s ease-in-out infinite}
+.tr-ok svg + svg{animation-delay:.18s}
+.tr-ok[data-y="1"],.tr-ok[data-y="-1"]{opacity:1}
+.tr-ok[data-y="-1"]{left:auto;right:calc(50% + var(--tr-rx) + 22px);transform:scaleX(-1)}
+@keyframes tr-kay{0%,100%{opacity:.25}50%{opacity:1}}
+.tr-alt{position:absolute;left:0;right:0;top:var(--tr-alt);bottom:0;padding:0 24px calc(var(--safe-b) + 18px);display:flex;flex-direction:column;align-items:center;text-align:center}
+.tr-metin{min-height:84px}
+.tr-yon{margin:0;font-family:var(--display);font-size:23px;font-weight:700;letter-spacing:-.022em;line-height:1.2;text-wrap:balance}
+.tr-acik{margin:6px 0 0;max-width:320px;font-size:15.5px;line-height:1.4;color:var(--muted)}
+.tr-adim{display:flex;width:100%;max-width:290px;margin:10px 0 0;padding:0;list-style:none}
+.tr-adim li{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.tr-adim li + li::before{content:"";position:absolute;top:13px;right:calc(50% + 20px);left:calc(-50% + 20px);height:2px;border-radius:1px;background:var(--fog-2)}
+.tr-adim i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--fog);font-style:normal;font-size:13px;font-weight:600;transition:background .2s,color .2s}
+.tr-adim i svg{display:none;width:16px;height:16px;stroke-width:2.6}
+.tr-adim li.on{color:var(--ink);font-weight:600}
+.tr-adim li.on i{background:var(--ink);color:var(--paper)}
+.tr-adim li.ok{color:var(--ink)}
+.tr-adim li.ok i{background:var(--ok);color:var(--paper);font-size:0}
+.tr-adim li.ok i svg{display:block}
+.tr-adim li.ok + li::before{background:var(--ok)}
+.tr-dug{width:100%;max-width:420px;margin-top:auto}
+.tr-not{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 0;font-size:13px;color:var(--muted)}
+.tr-not svg{width:15px;height:15px}
+@media (max-height:740px){.tr-dug .btn:not([hidden]) + .tr-not{display:none}}
+/* Hazırlanırken ve avatar oluşturulurken halkada dönen iz */
+.tr-bekler::before{content:"";position:absolute;left:calc(50% - var(--tr-rx));top:calc(var(--tr-orta) - var(--tr-ry));width:calc(var(--tr-rx)*2);height:calc(var(--tr-ry)*2);background:var(--fog)}
+.tr-bekler .tr-adim{opacity:0}
+.tr-bekler .tr-halka line,.tr-isler .tr-halka line{animation:tr-iz 1.6s linear infinite;animation-delay:calc(var(--i)*1.6s/72 - 1.6s)}
+@keyframes tr-iz{0%{stroke:var(--ink)}45%,100%{stroke:#c9c9d0}}
+@media (max-height:640px){.tr-metin{min-height:70px}.tr-yon{font-size:20px}.tr-adim{margin-top:4px}.tr-not{margin-top:8px}}
+/* Bilgilendirme penceresi */
+.av-kapak{display:flex;justify-content:center;margin:4px 0 10px;color:var(--ink)}
+.av-kapak svg{width:104px;height:125px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tr-ck line:nth-child(-n+26){stroke:var(--ink)}
+.av-giris h2{justify-content:center}
+.av-giris .av-madde{list-style:none;padding:0;margin:14px 0 16px}
+.av-giris .av-madde li{display:flex;gap:14px;line-height:1.42}
+.av-giris .av-madde li+li{margin-top:14px}
+.av-giris .av-madde svg{flex:none;width:24px;height:24px;margin-top:1px;color:var(--ink)}
+.av-giris .av-madde b{display:block;color:var(--ink);font-size:15.5px;font-weight:600}
+@media (max-height:740px){.av-kapak{margin:0 0 4px}.av-kapak svg{width:70px;height:84px}.av-giris .av-madde{margin:10px 0 12px}.av-giris .av-madde li+li{margin-top:9px}.av-giris .av-madde li{line-height:1.36}}
 .av-ben{display:flex;align-items:center;gap:10px;margin:6px 0 12px;font-size:14px;color:var(--ink-2)}
 .av-ben img{width:64px;height:64px;border-radius:50%;object-fit:cover;transform:scaleX(-1);background:#f1f1f1;flex:none}
 .av-adaylar{display:flex;flex-direction:column;gap:18px;margin:4px 0 8px}
@@ -1767,7 +1802,6 @@ body.tr-acik{overflow:hidden}
 .bil-r small{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
 .bil-ul{margin:4px 0 12px;padding-left:20px;font-size:15px;line-height:1.5;color:var(--ink-2)}
 .bil-ul li + li{margin-top:4px}
-.tr .tr-elle{background:var(--paper);color:var(--ink)}
 
 /* =====================================================================================================
    Apple katmanı (v178): Apple'ın tasarım ilkeleri (Designing Fluid Interfaces, UI Typography, Materials)
