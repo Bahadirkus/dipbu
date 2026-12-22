@@ -7855,12 +7855,16 @@
       '<button class="btn accent block" data-cart-adres>Adres bilgilerimi gir</button>' + sepet);
   }
 
+  /* Kişilerim satırındaki daire: kişinin kendi avatarının yüzü (var olan avatar görseli CSS ile yakından; yeni görsel üretilmez,
+     taramadaki fotoğraf kullanılmaz). Avatarı yoksa ya da görsel inmezse adının baş harfi. */
+  const kisiYuz = k => '<i class="kisi-yuz" aria-hidden="true">' + esc((String(k.ad || "").trim()[0] || "K").toLocaleUpperCase("tr-TR")) +
+    (k.k !== "cocuk" && avVar(k) ? '<img src="' + esc(avAdres(k.av.t)) + '" alt="" onerror="this.remove()">' : "") + "</i>";
   function scrProfile() {
     return { tab: "", after: () => { googleDugme(); mpOnYukle(); if (UYE || SATIN || NATIVE) hakDurum().then(() => { const k = load("ir-davet", ""); if (UYE && k && HAK && HAK.davet && !davetUygula.calisti) { davetUygula.calisti = 1; davetUygula(k, true); } }); }, html: appbarBack("Profilim", "#/") + jetonSatiri() + uyeBolum() +
       /* iOS Ayarlar düzeni: hesap → alışveriş (kişiler, adres, özel alarm) → bildirimler → hesap işlemleri → bilgi → silme */
       '<section class="section"><h2 class="pr-baslik">Kişilerim</h2><div class="p-card pr-grup">' +
-          KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '"><span><b>' + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
-          '<a class="p-row" href="#/kisi/yeni"><span>' + (KISILER.length ? "Yeni kişi ekle" : "Kişi ekle") + "<br><small>Beden, ölçü ve avatar</small></span>" + I.chev + "</a>" +
+          KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '">' + kisiYuz(k) + "<span><b>" + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
+          '<a class="p-row" href="#/kisi/yeni"><i class="kisi-yuz arti" aria-hidden="true">' + I.plus + "</i><span>" + (KISILER.length ? "Yeni kişi ekle<br><small>Eşin, çocuğun ya da bir yakının için" : "Kendini ekle<br><small>Beden, ölçü ve avatar") + "</small></span>" + I.chev + "</a>" +
         "</div></section>" + adresBolum() +
         (UYE && HAK && HAK.plus && PUSH ? '<section class="section"><h2 class="pr-baslik">Alışveriş</h2>' + hakBolum() + "</section>" : UYE ? hakBolum() : "") +
       bilBolum() + hesapBolum() +
