@@ -476,7 +476,7 @@
     return PERK_GROUPS.map(g => '<div class="pgroup"><div class="pg-title">' + esc(g.name) + '</div><div class="pchips">' + g.items.map(i => {
       const n = withCount ? ITEMS.filter(c => isLive(c) && genOK(c) && (c.perk || []).includes(i.k)).length + dealsFor(i.k).length : null;
       return '<button class="pchip' + (selected.has(i.k) ? " on" : "") + '" ' + attr + '="' + i.k + '" aria-pressed="' + selected.has(i.k) + '"><span class="ck"></span><span class="pc-t"><span class="pc-n">' + esc(i.name) + "</span>" +
-        (i.sub || n != null ? '<span class="pc-s">' + esc(i.sub || "") + (n != null ? '<span class="pc-k">' + (n ? "<b>" + n + " kampanya</b>" : "şu an yok") + "</span>" : "") + "</span>" : "") + "</span></button>";
+        (i.sub || n != null ? '<span class="pc-s">' + esc(i.sub || "") + (n != null ? '<span class="pc-k">' + (n ? "<b>" + n + " kampanya</b>" : "kampanya yok") + "</span>" : "") + "</span>" : "") + "</span></button>";
     }).join("") + "</div></div>").join("");
   }
   const perkCount = () => ITEMS.filter(c => isLive(c) && genOK(c) && c.perk && c.perk.some(p => userPerks.has(p))).length;
@@ -1868,7 +1868,7 @@
   const F_FIYAT = [[0, 500], [500, 1000], [1000, 2500], [2500, 5000], [5000, 0]];
   const fiyatAd = (a, b) => a && b ? tl(a) + " – " + tl(b) : b ? tl(b) + " ve altı" : a ? tl(a) + " ve üzeri" : "";
   const indirimAd = v => v === 1 ? "İndirimli" : v ? "%" + v + " ve üzeri" : "";
-  const zAd = z => z === "g" ? "Son 24 saat" : z === "h" ? "Bu hafta düşenler" : z === "a" ? "Bu ay düşenler" : z === "d" ? "Dip fiyat" : "";
+  const zAd = z => z === "g" ? "Son 24 saatte düşen" : z === "h" ? "Bu hafta düşenler" : z === "a" ? "Bu ay düşenler" : z === "d" ? "Dip fiyat" : "";
   const altAd = F => { const l = altListe(FCTX.cat ? Object.assign({}, F, { u: [FCTX.cat] }) : F), e = l && l.find(x => x[0] === F.t); return e ? e[1] : F.t; };
   const renkAd = v => (renkPalet().find(e => e[0] === v) || [0, v])[1];
   // Ana sayfa akışı: süzgeç, sıralama ve arama yok (yalnızca cinsiyet). Dipbu'nun seçtikleri anında gelir.
@@ -1926,7 +1926,7 @@
     const html =
       listeAltTur(F) + listeCubuk(F) + listeUygulanan(F) + qNot + qSaw +
       (FCTX.yukleniyor ? '<p class="lsay">Ürünler yükleniyor…</p><div class="pgrid">' + ISK_KART.repeat(6) + "</div>" : sayi
-        ? (akis ? '<p class="lsay">En iyi indirimler önce</p>' : '<p class="lsay"><b>' + sayi.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length || Q.sz.length ? ", " + (Q.sz.length && !F.b.length ? "aradığın" : "seçtiğin") + " beden stokta" : "") + "</p>") +
+        ? (akis ? '<p class="lsay">En iyi indirimler önce</p>' : '<p class="lsay"><b>' + sayi.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length || Q.sz.length ? ", " + (Q.sz.length && !F.b.length ? "aradığın" : "seçtiğin") + " beden stokta" : "") + (F.d ? ", fiyatı son 30 günde düştü" : "") + "</p>") +
           '<div class="pgrid">' + l.slice(0, shown).map(x => { const t = katCoz(x); return t ? findCard(t, F.b) : t === null ? ISK_KART : ""; }).join("") + "</div>" +
           (l.slice(shown, shown + 24).forEach(x => { if (x.hafif) katCoz(x); }), "") +   // sonraki sayfanın dosyaları önden istenir
           (dipBitti ? '<p class="lsay">Diğer ürünler yükleniyor…</p>' : daha ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster' + (akis && !FCTX.dizin ? "" : " (" + (sayi - shown).toLocaleString("tr-TR") + " ürün daha)") + "</button></div>" : "") +
@@ -1956,7 +1956,7 @@
     return '<div class="lbar" role="toolbar" aria-label="Sırala ve süz">' +
       '<button class="lb' + (F.s ? " on" : "") + '" data-fsrt aria-haspopup="dialog">' + I_SORT + esc(F.s ? sAd : "Sırala") + "</button>" +
       '<button class="lb' + (nF ? " on" : "") + '" data-fopen="" aria-haspopup="dialog">' + I_FILTER + "Filtrele" + (nF ? " <b>" + nF + "</b>" : "") + "</button>" +
-      tg("z", "g", "Son 24 saat", n24, F.z === "g", ILK) + tg("d", 1, "Dipbu onaylı", nD, !!F.d, ILK || !FCTX.store && !FCTX.br && kapsamEv(F)) +
+      tg("z", "g", "Son 24 saatte düşen", n24, F.z === "g", ILK) + tg("d", 1, "Dipbu onaylı", nD, !!F.d, ILK || !FCTX.store && !FCTX.br && kapsamEv(F)) +
       dugme("b", bedenAd(F), F.b.length > 0, coklu(bedenAd(F), F.b, v => v.slice(2))) +
       dugme("m", "Marka", F.m.length > 0, coklu("Marka", F.m, v => v)) +
       (FCTX.cat ? (tur ? dugme("t", "Tür", !!F.t, altAd(F)) : "") : dugme("u", "Kategori", F.u.length > 0, coklu("Kategori", F.u, v => PMAP[v].name))) +
@@ -2037,7 +2037,7 @@
     if (v === "k") {
       const l = fApply(F, "k"), cY = F.k === "cocuk" ? cntM(fApply(F, "y"), x => x.age || []) : {};
       // Kayıtlı profiller (Bedenlerim) burada: profil kişiyi, bedenlerini ve markalarını birlikte seçer
-      const kisi = KISILER.length ? '<h3 class="fs-h">Kayıtlı profiller</h3><div class="fs-kisi">' + KISILER.map(k => '<button class="kisi-b" data-fkisi="' + esc(k.id) + '"><b>' + esc(k.ad) + "</b><span>" + esc(kisiOzet(k) || "beden yok") + "</span></button>").join("") + "</div>" : "";
+      const kisi = KISILER.length ? '<h3 class="fs-h">Kişilerim</h3><div class="fs-kisi">' + KISILER.map(k => '<button class="kisi-b" data-fkisi="' + esc(k.id) + '"><b>' + esc(k.ad) + "</b><span>" + esc(kisiOzet(k) || "beden yok") + "</span></button>").join("") + "</div>" : "";
       return kisi + (kisi ? '<h3 class="fs-h">Kimin için</h3>' : "") + '<div class="fs-list">' + WHO.map(w => secS("k", w[0], w[1], sayM(l, x => kimeUyar(x, w[0])), F.k === w[0], "rad")).join("") + "</div>" +
         (F.k === "cocuk" ? '<h3 class="fs-h">Yaş</h3><div class="fs-list">' + AGES.map(a => secS("y", a[0], a[1], cY[a[0]] || 0, F.y.includes(a[0]))).join("") + "</div>" : "");
     }
@@ -2066,7 +2066,7 @@
       const govde = (ev ? "" : (gosterG ? grup("g", "Giyim bedeni") : "") + (gosterA ? grup("a", "Ayakkabı numarası") : "") + (gosterC ? grup("c", "Çocuk bedeni") : "")) + grup("e", ev ? "" : "Ölçü");   // ev bölümünde başlık zaten "Ölçü"
       if (ev) return (govde || '<p class="fs-wait">Bu seçimde ölçü bilgisi olan ürün yok.</p>') + '<p class="fs-not">Yalnızca seçtiğin ölçüsü stokta görünen ürünler kalır.</p>';
       return (govde || '<p class="fs-wait">Bu seçimde beden bilgisi olan ürün yok.</p>') +
-        '<p class="fs-not">Yalnızca seçtiğin bedeni stokta görünen ürünler kalır. ' + (KISILER.length ? "Kayıtlı profillerin “Kimin için”de." : '<a href="#/kisi/yeni">Bedenlerini kaydet</a>, “Kimin için”den bir dokunuşla seç.') + "</p>";
+        '<p class="fs-not">Yalnızca seçtiğin bedeni stokta görünen ürünler kalır. ' + (KISILER.length ? "Kişilerinin bedenini “Kimin için”den bir dokunuşla seçersin." : '<a href="#/kisi/yeni">Bedenlerini kaydet</a>, “Kimin için”den bir dokunuşla seç.') + "</p>";
     }
     if (v === "m") {
       const c = cntM(fApply(F, "m"), x => [x.b]), hepsi = Object.keys(c).concat(F.m.filter(k => !c[k]));
@@ -2097,7 +2097,7 @@
     const l24 = fApply(F, "z"), lD = fApply(F, "d");
     const tekKat = FCTX.cat || (F.u.length === 1 ? F.u[0] : ""), tur = tekKat && altListe(Object.assign({}, F, { u: [tekKat] }));
     return '<div class="fs-list">' +
-      anahtarS("z", "g", "Son 24 saat", "Dipbu onaylı, son 24 saatte düşenler", sayM(l24, son24), F.z === "g") +
+      anahtarS("z", "g", "Son 24 saatte düşen", "Dipbu onaylı, son 24 saatte düşenler", sayM(l24, son24), F.z === "g") +
       anahtarS("d", 1, "Dipbu onaylı", "Düşüşünü kendi ölçümümüzde gördüklerimiz", sayM(lD, x => x.ger), !!F.d) +
       (olcuMu(F) ? "" : satirS("k", "Kimin için", F.k !== "all" ? GENDER_LABEL[F.k] + (F.k === "cocuk" && F.y.length ? ", " + F.y.map(y => AGES.find(a => a[0] === y)[1]).join(", ") : "") : "")) +
       (FCTX.cat ? (tur ? satirS("t", "Tür", F.t ? altAd(F) : "") : "") : satirS("u", "Kategori", F.u.map(k => PMAP[k].name).join(", "))) +
@@ -2231,7 +2231,7 @@
     if (!x) { const su = Object.keys(katSnap).find(u => pidOf(u) === id); if (su) { x = katCanli(su); if (!x && katBekliyor(su)) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; } }
     if (!x) { x = gizliId(id); if (x === undefined) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; }
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
-    if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir. Liste günde 4 kez mağazaların ürün listelerinden yeniden okunur.", "#/dipbu", "İndirimli ürünlere dön") };
+    if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir. Liste gün içinde birkaç kez yenilenir.", "#/dipbu", "İndirimli ürünlere dön") };
     loadDetail(x.s);
     const D = Object.assign({}, detailOf(x) || {}), st = D.st || {};
     // Katalog ürününün (dip listesinde olmayan) diğer fotoğrafları renk dosyasından gelir
@@ -3472,9 +3472,9 @@
         jetonSatiri(true) + "</div></section>";
     }
     if (GIRIS_BEK && GIRIS_BEK.donus) return '<section class="section" style="margin-top:18px">' + secHead("Giriş yapılıyor…", "Hesabın doğrulanıyor, birkaç saniye sürer") + "</section>";   // aynı sekmede dönüş: giriş arkada sürüyor
-    return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her pazartesi " + HAFTA_HAK + " ücretsiz jeton") +
+    return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her pazartesi " + HAFTA_HAK + " ücretsiz jeton (1 jeton = 1 Mankende gör)") +
       girisDugmeleri() +
-      '<p class="note">Şifre yok: Google ya da Apple hesabınla girersin. Adın ve e-posta adresin dışında bir şey almayız; favorilerin, kombinlerin ve kişilerin hesabına yazılır. Hesabını istediğin zaman buradan silebilirsin.</p>' +
+      '<p class="note">Şifre yok: Google ya da Apple hesabınla girersin, ilk girişte üye olursun. Adın ve e-posta adresin dışında bir şey almayız; favorilerin, kombinlerin ve kişilerin hesabına yazılır. Hesabını istediğin zaman buradan silebilirsin.</p>' +
       (load("ir-davet", "") ? '<p class="note davet-not">Kuponun: <b>' + esc(load("ir-davet", "")) + "</b>. Üye olunca hesabına eklenir.</p>" : kuponForm()) +
       (SATIN ? '<div class="p-card hak-kart"><button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button></div>' : "") + "</section>";
   }
@@ -3484,7 +3484,7 @@
     if (!UYE) return "";
     const son = UYE.at ? new Date(UYE.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
     return '<section class="section"><h2 class="pr-baslik">Hesap</h2><div class="p-card pr-kupon">' + kuponSatiri(HAK) + "</div>" +
-      '<div class="p-card pr-grup"><button class="p-row" data-uye-esitle><span>Şimdi eşitle' + (son ? "<br><small>Son eşitleme: " + esc(son) + "</small>" : "") + "</span></button>" +
+      '<div class="p-card pr-grup"><button class="p-row" data-uye-esitle><span>Cihazlarımı şimdi eşitle' + (son ? "<br><small>Son eşitleme: " + esc(son) + "</small>" : "") + "</span></button>" +
       '<button class="p-row" data-uye-cikis><span>Çıkış yap</span></button></div></section>';
   }
   const girisDugmeleri = () => { const y = girisYollari(); return '<div class="uye-giris">' +
@@ -3586,7 +3586,7 @@
       hakBolum() + kuponForm() + "</section>";
   }
   // Kupon alanı (influencer kuponu ve mağaza inceleme kodu): herkes görür; üye olmayan kullanınca üye ol ekranı açılır
-  const kuponForm = () => '<details class="davet-d"><summary>Kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Kupon ya da hediye kodunu yaz.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
+  const kuponForm = () => '<details class="davet-d"><summary>Dipbu kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Jeton ya da Plus kazandırır; mağazada geçmez.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
   // Girişsiz kupon: inceleme kodu hemen Plus açar; influencer kuponu saklanır ve üye ol ekranı açılır (üye olunca hesaba eklenir)
   async function kodGirissiz(kod) {
     const r = await hakCagir("POST", "/davet", { kod });
@@ -3631,7 +3631,7 @@
   function jetonKaynak(H) {
     if (!H || !H.manken || H.sinirsiz) return "";
     const kal = Math.max(0, H.manken.ek || 0), ilk = H.plus ? ((H.manken.sinir || 100) + " jeton " + (H.manken.yenilenme ? tarihEkli(H.manken.yenilenme) + " " : "") + "yenilenir") : UYE || H.uye ? "Her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : uyelikAcik() ? "Üye olunca her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : "";
-    return [ilk, kal ? kal + " jeton kalıcı" : ""].filter(Boolean).join(" · ");
+    return [ilk, kal ? kal + " jetonun süresi dolmaz" : ""].filter(Boolean).join(" · ");
   }
   // Sayfaların üstündeki jeton (profil düğmesinin yanında): üyeye ya da jetonu olana; dokununca jeton penceresi
   // Jeton sayacı (simge + sayı): Dipbu AI ekranının üstünde ve Mankende gör düğmesinin yanında; dokununca jeton ekranı
@@ -3643,7 +3643,7 @@
   function aiHakHtml() {
     const H = HAK && HAK.manken ? HAK : null;
     if (UYE || (H && (H.uye || H.plus || jetonSay(H)))) return "";
-    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol: her pazartesi " + HAFTA_HAK + " ücretsiz jeton</span></button>" : "";
+    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol: haftada " + HAFTA_HAK + " kombini mankende ücretsiz gör</span></button>" : "";
   }
 
   /* ===== Jeton ekranı (alttan açılan tek sayfa; ayrı jeton sayfası yok) =====
@@ -3659,7 +3659,8 @@
     const fy = u => esc(FIYAT[u] || "");
     let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti." + (UYE || (H && H.uye) ? " Pazartesi " + HAFTA_HAK + " jeton yenilenecek." : ""))) + "</p>" : "") +
       '<div class="jt-bak"><h2 id="sheet-t">' + I.spark + "<span>" + esc(jetonYaz(H)) + " jeton</span></h2>" +
-      (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + "</div>";
+      (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + "</div>" +
+      '<p class="jt-ne">1 jeton = 1 Mankende gör' + (plus ? ", Kendinde gör " + KENDINDE_JETON + " jeton" : "") + ". Arama, kombin ve fotoğraftan kombin ücretsiz.</p>";
     if (plus) {
       h += '<div class="jt-plus uye"><b>Dipbu Plus üyesisin</b>' +
         (uyg ? '<a class="jt-link" href="' + aboneUrl() + '" target="_blank" rel="noopener">Aboneliği yönet</a>' : "") + "</div>";
@@ -3682,7 +3683,7 @@
     return h + '<button class="btn block ghost" data-close-sheet>Kapat</button></div>';
   }
   // "Kupon gir" satırı (açılınca alan): influencer kuponu ve hediye kodları
-  const kuponSatiri = H => UYE || (H && H.uye) ? '<details class="jt-kupon"' + (load("ir-davet", "") ? " open" : "") + '><summary>Kupon gir' + (H && H.kod ? " <small>Kuponun: " + esc(H.kod) + "</small>" : "") + "</summary>" +
+  const kuponSatiri = H => UYE || (H && H.uye) ? '<details class="jt-kupon"' + (load("ir-davet", "") ? " open" : "") + '><summary>Dipbu kuponu gir' + (H && H.kod ? " <small>Kuponun: " + esc(H.kod) + "</small>" : "") + "</summary>" +
     '<form class="davet-f" data-davet-form><label for="davet-k" class="sr">Kupon ya da hediye kodu</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon ya da hediye kodu" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form></details>' : "";
   function jetonPencere(o) {
     o = o || {};
@@ -6475,7 +6476,7 @@
       (userPerks.size && params.duzenle === "1" ? '<div class="pad" style="margin-top:16px"><a class="btn block" href="#/sana-ozel">Tamam, ' + perkCount() + " kampanyayı gör</a></div>" : "");
     return { tab: "sana", html: appbarRoot("Sana özel") +
       (editing ? picker : summary) +
-      (editing && params.duzenle === "1" ? "" : sections) + (sections ? "" : empty("👆", "Yukarıdan seç", "Örneğin <b style=\"display:inline\">Turkcell</b>'e dokun, Turkcell'lilere özel indirimler burada listelensin.")) +
+      (editing && params.duzenle === "1" ? "" : sections) + (sections ? "" : empty("👆", "Yukarıdan seç", "Seçtiğin kartın ve üyeliğin kampanyaları burada listelenir.")) +
       '<p class="note">DenizBank kredi kartları 6 Aralık 2026 itibarıyla Maximum programında; DenizBank kartın varsa Maximum seçeneğini işaretle. Turkcell kampanyalarında operatörün sitesinde bitiş tarihi yazmıyor; mağazada sormanı öneririz. Taksit kampanyaları indirim değil, ödeme kolaylığıdır. Seçimlerin sadece bu cihazda saklanır.</p>' };
   }
 
@@ -6693,12 +6694,12 @@
   // --- Kişi sayfası: Avatar grubu: boy, kilo ve avatar satırı (çocuk kişide çağrılmaz) ---
   function kisiAvatarHtml(T) {
     const olcu = (id, ad, birim, a, b, ornek, v) => '<label class="p-row kisi-s"><span>' + ad + '</span><input id="' + id + '" type="number" inputmode="numeric" min="' + a + '" max="' + b + '" step="1" value="' + esc(v ? String(v) : "") + '" placeholder="' + ornek + '" autocomplete="off"><i>' + birim + "</i></label>";
-    let h = '<section class="section"><h2 class="pr-baslik">Avatar</h2><div class="p-card pr-grup">' + olcu("kisi-boy", "Boy", "cm", 120, 220, "170", T.boy) + olcu("kisi-kilo", "Kilo", "kg", 30, 220, "65", T.kilo);
+    let h = '<section class="section"><h2 class="pr-baslik">Avatar</h2><div class="p-card pr-grup">' + olcu("kisi-boy", "Boy", "cm", 120, 220, "ör. 170", T.boy) + olcu("kisi-kilo", "Kilo", "kg", 30, 220, "ör. 65", T.kilo);
     if (avVar(T)) h += '<div class="p-row kisi-av"><img src="' + esc(avAdres(T.av.t)) + '" alt="' + esc((T.ad || "Kişi") + " avatarı") + '" decoding="async"><div class="av-dug">' +
       (NATIVE ? '<button class="btn line" data-av-olustur>Yeniden oluştur</button>' : "") + '<button class="btn line" data-av-sil>Avatarı sil</button></div></div>';
     else if (NATIVE) h += '<button class="p-row kisi-s" data-av-olustur>' + (HAK && !avPlus() ? I.kilit : I.spark) + "<span>Yüzünü tara, avatar oluştur</span>" + (HAK && !avPlus() ? "<b>Plus</b>" : "") + I.chev + "</button>";
     else h += '<div class="p-row kisi-s"><span>Avatar</span><b>Uygulamada oluşturulur</b></div>';
-    return h + "</div></section>";
+    return h + '</div><p class="note">Boy ve kilo yalnızca avatar için. Avatarla kombinleri kendi üstünde görürsün.</p></section>';
   }
   // Kutulardaki boy ve kilo taslağa (sayfa yeniden çizilince kaybolmasın); aralık dışı değer taslağa girmez
   function avOlcuAl() {
@@ -6722,7 +6723,7 @@
     if (!NATIVE && !window.DIPBU_UYGULAMA) await new Promise(r => { uygLinkler(r); setTimeout(r, 1500); });
     if (kb !== AI.kb) return;
     const giris = !UYE && uyelikAcik(), yok = !NATIVE && magazaYok();
-    openSheet('<div class="av-s"><h2 id="sheet-t">' + I.kilit + "<span>" + esc(ne || "Kendinde gör") + "</span></h2><p>Dipbu Plus'a özel. Önce " + (NATIVE ? "yüzünü tarayıp" : "uygulamada") + " avatarını oluşturursun." +
+    openSheet('<div class="av-s"><h2 id="sheet-t">' + I.kilit + "<span>" + esc(ne || "Kendinde gör") + "</span></h2><p>Kombini kendi avatarının üstünde görürsün. Dipbu Plus'a özel. Önce " + (NATIVE ? "yüzünü tarayıp" : "uygulamada") + " avatarını oluşturursun." +
       (yok ? " Uygulama çok yakında App Store ve Google Play'de." : "") + "</p>" +
       (NATIVE ? '<button class="btn accent block" data-av-plus>Dipbu Plus\'a bak</button>' : yok ? "" : '<button class="btn accent block" data-uyg-al>Uygulamayı indir</button>') +
       (giris ? '<button class="btn line block" data-av-giris>Plus üyesiyim, giriş yap</button>' : "") +
@@ -6734,7 +6735,7 @@
     if (!TASLAK || TASLAK.k === "cocuk") return;
     avOlcuAl();
     if (!NATIVE) { toast("Avatarı Dipbu uygulamasından oluşturabilirsin"); return; }
-    if (!UYE) { if (uyelikAcik()) uyeOlPencere(); else toast("Avatar için giriş yapmalısın"); return; }
+    if (!UYE) { if (!uyelikAcik()) toast("Avatar için giriş yapmalısın"); else if (avPlus()) uyeOlPencere("plus"); else avPlusPencere("Avatar"); return; }   // ücretsiz jeton avatara yetmez: üye ol ekranı onu vaat etmez
     if (!HAK) { try { await hakDurum(true); } catch (e) {} }
     if (!avPlus()) { avPlusPencere("Avatar"); return; }
     const adEl = document.getElementById("kisi-ad"); if (adEl) TASLAK.ad = String(adEl.value).trim().slice(0, 24);
@@ -7442,7 +7443,7 @@
         (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresini ve isteğe bağlı olarak T.C. kimlik numaranı profiline ekleyebilirsin: yalnızca bu cihazda saklanır, Dipbu'ya gönderilmez; sepetini hazırlattığın mağazanın ödeme formuna senin yerine yazılır (kimlik numarası yalnızca onu zorunlu tutan mağazanın formuna) ve istediğin an silebilirsin. Ödemeyi mağazanın kendi sayfasında yaparsın.</p>" : "Kimlik numaranı ve teslimat adresini istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
         (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>İstersen Google ya da Apple hesabınla giriş yapabilirsin; şifre yoktur. Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini (Apple'da gizli e-posta olabilir) iletir. Giriş yaparsan adın, e-posta adresin, giriş yöntemin ve hesabın açılış ve son giriş zamanı ile favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin (en çok son 30) hesabına yazılır ve Dipbu'nun Cloudflare üzerindeki sunucusunda, her hesap kendi ayrı kaydında saklanır; böylece başka cihazda giriş yapınca da görürsün. Sepetin ve son aramaların hesaba yazılmaz. Bunları eşitleme ve bildirimler (aşağıda) dışında hiçbir amaçla kullanmayız, kimseyle paylaşmayız. Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün veriyi istediğin an silebilirsin. Giriş yapmazsan favorilerin, kombinlerin ve sohbetlerin hesaba yazılmaz.</p>" : "") +
         "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, kaydettiğin kombinler, sepetin, kaydettiğin kampanyalar ve son aramaların senin cihazında, " + (NATIVE ? "uygulamanın yerel hafızasında" : "tarayıcının yerel hafızasında (localStorage)") + " saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan favorilerin, kampanyaların, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin yukarıda yazdığı gibi hesabına da yazılır." : "; sunucumuza gönderilmez.") + (PUSH ? " Bildirimleri açarsan nelerin tutulduğu aşağıda, Hatırlatmalar ve bildirimler bölümünde yazar." : "") + " Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
-        "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz. Uygulamayı geliştirmek için yalnızca aşağıda yazan kendi sayacımız çalışır.") + "</p>" +
+        "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'deki “Bu cihazdaki tüm bilgilerimi sil”i kullan; izin yeniden sorulur." : "Çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz. Uygulamayı geliştirmek için yalnızca aşağıda yazan kendi sayacımız çalışır.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Fotoğrafla arama</h3><p>“Fotoğrafla kombin bul”u kullanırsan seçtiğin fotoğraf cihazında küçültülür ve içindeki giyim parçalarını çözümlemek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir. Fotoğraf yalnızca bu çözümleme için kullanılır; biz saklamayız ve kaydetmeyiz. Geriye yalnızca parçaların kategorisi, rengi ve kısa tarifi döner; ürünler cihazında, Dipbu'nun ürün listesinde aranır. İstek sırasında IP adresin gibi teknik bilgiler Cloudflare'e iletilir. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
         "<h3>Dipbu AI</h3><p>Dipbu AI'a yazdığın istek, verdiğin cevaplar (kimin için, bütçe) ve kombinin parça tarifleri, isteği aranacak parçalara çevirmek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir; bu hizmet yazdıklarını saklamaz. Son 30 sohbetin cihazında durur; giriş yaptıysan bütün cihazlarında aynı olsun diye hesabına da yazılır. Geçmiş'ten tek tek ya da “Tümünü temizle” ile silersin; hesabından da silinir. Ürünler ve fiyatlar modelden değil, mağazaların ürün listelerinden gelir. İsteğine kişisel bilgi yazma.</p>" +
@@ -8305,7 +8306,7 @@
     if (d.alarmKur !== undefined) { alarmKur(); return; }
     if (d.reset !== undefined) {
       const lbl = document.getElementById("reset-label");
-      if (!t.dataset.armed) { t.dataset.armed = "1"; lbl.textContent = "Emin misin? Silmek için tekrar dokun"; return; }
+      if (!t.dataset.armed) { t.dataset.armed = "1"; lbl.textContent = UYE ? "Çıkış yapılır, hesabındakiler durur. Silmek için tekrar dokun" : "Geri alınamaz. Silmek için tekrar dokun"; return; }
       if (PUSH && pushSt.g) bilCagir("PUT", "/kayit", { sil: 1 });   // bu cihazın bildirim kaydı sunucudan da silinir
       if (PUSH) { const eski = pushSt.t; (async () => { for (const k of eski) try { await PUSH.unsubscribeFromTopic({ topic: k }); } catch (er) {} try { if (PUSH.deleteToken) await PUSH.deleteToken(); } catch (er) {} })(); }
       pushSt = { ok: 0, kam: 0, sor: 0, t: [] }; BIL = { at: 0, okundu: 0, ac: [], l: [] }; likeAn = null; clearTimeout(bilSaat);
