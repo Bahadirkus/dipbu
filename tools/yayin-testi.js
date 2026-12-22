@@ -405,19 +405,21 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("uygulama içinde mağazanın tüm ürünleri açılıyor (katalog kökten iniyor)", t.kart() > 0 && !/açılamadı/.test((t.d.getElementById("app") || {}).textContent || ""), t.kart() + " kart" + (yanlis.length ? ", yanlış yol: " + yanlis[0] : ""));
     t.w.close();
   } });
-  // 2c) Beden listesi vermeyen mağaza (feed'de beden yok, "STD" yazılı): beden düğmesi ve süzgeçte "STD" yok, açıklama var.
-  //     21 Aralık'tan beri Hotiç'in bedenleri ürün sayfasından okunuyor (tools/feed/beden-oku.js), artık bedensiz değil:
-  //     bedeni hiçbir yerden gelmeyen ve gizlenmeyen mağaza Ayakkabı Dünyası (GitHub'dan sayfası okunamıyor).
-  bolum(5, async () => { if (katVar) {
-    const t = await ac("/marka/ayakkabidunyasi");
-    // bedeni olan bir ürün seç (kemer, çanta gibi bedensiz aksesuarda beden bölümü hiç çıkmaz; sıra saate göre değişiyor)
-    // (yük altında ürün adları geç gelebilir: ad görünene kadar bekle)
-    const bul = () => [...t.d.querySelectorAll(".pcard")].find(k => /bot|çizme|ayakkabı|sneaker|loafer|babet|terlik|sandalet/i.test((k.querySelector(".pn") || {}).textContent || ""));   // yalnızca ürün adı: mağaza adında da "ayakkabı" geçiyor, kemer seçilebiliyordu
-    for (let i = 0; i < 40 && !bul(); i++) await bekle(500);
-    const ilk = bul(); if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(600); await t.durul(); for (let i = 0; i < 30 && !t.d.querySelector(".it-szyok, [data-item-sz]"); i++) await bekle(500); }
-    const app = (t.d.getElementById("app") || {}).textContent || "";
-    bak("bedensiz ürün: 'STD' beden düğmesi yok, beden bilgisinin mağazada olduğu yazıyor", !!ilk && !t.d.querySelector("[data-item-sz]") && !!t.d.querySelector(".it-szyok") && !/\bSTD\b/.test(app), app.slice(0, 80));
-    t.w.close();
+  // 2c) Mağazanın beden bildirmediği ürün (Ayakkabı Dünyası, Fitmoda): 22 Aralık'tan beri hiçbir listede görünmez (tools/feed/beden-ayar.json), numara gelince
+  //     kendiliğinden döner. Favoride, sepette ve bağlantıda gizli.js'ten çalışır: "STD" düğmesi yok, bedenin mağazada seçileceği yazıyor.
+  //     Liste henüz gizlemeden önceki yenilemeden kaldıysa ürün katalog dosyasından alınır.
+  bolum(12, async () => { if (katVar) {
+    const oku = f => { const w = {}; try { new Function("window", fs.readFileSync(path.join(KAT, f), "utf8"))(w); } catch (e) {} return w; }, G = oku("gizli.js").KATGIZLI || {}, K = "ayakkabidunyasi|bot", STD = a => (a[6] || []).join() === "STD";
+    const D = (G[K] && G[K].r.some(STD) ? G[K] : (oku("ayakkabidunyasi-bot.js").KATALOG || {})[K]) || { r: [] }, X = D.r.find(STD), gizliMi = !(((oku("ayakkabidunyasi-bot.js").KATALOG || {})[K] || { r: [] }).r.some(STD));
+    if (!X) { console.log("NOT: bedeni bildirilmeyen bot yok, deneme atlandı"); return; }
+    const U = D.ub + X[3], kur = ek => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) }); }, app = t => (t.d.getElementById("app") || {}).textContent || "", hata = [];
+    const snap = { [U]: { s: "ayakkabidunyasi", b: X[7], n: X[0], now: X[1], old: X[2] || X[1], p: "bot", g: ["kadin"], img: X[4] ? D.ib + X[4] : "", sz: X[6], aff: "", seen: "", kat: 1 } };
+    const f = await ac("/favoriler", kur({ "ir-like": [U], "ir-katsnap": snap })), id = f.w.DIPBU_TEST.bil.pidOf(U); bak("bedeni bildirilmeyen ürün: favoride duruyor", [...f.d.querySelectorAll(".pcard")].some(a => a.dataset.pu === U) && !/artık listede değil/.test(app(f)), app(f).slice(0, 120)); hata.push(...f.hatalar); f.w.close();
+    const c = await ac("/sepet", kur({ "ir-cart": [{ u: U, sz: "", n: X[0] }], "ir-katsnap": snap })); bak("bedeni bildirilmeyen ürün: sepette duruyor", app(c).includes(X[0]) && !/stokta (değil|görünmüyor)|artık listede/i.test(app(c)), app(c).slice(0, 200)); hata.push(...c.hatalar); c.w.close();
+    const t = await ac("/dipbu?p=" + id + "&mz=ayakkabidunyasi&kt=bot", kur()); bak("bedensiz ürün: 'STD' beden düğmesi yok, beden bilgisinin mağazada olduğu yazıyor", !t.d.querySelector("[data-item-sz]") && !!t.d.querySelector(".it-szyok") && !/\bSTD\b/.test(app(t)), app(t).slice(0, 80)); hata.push(...t.hatalar); t.w.close();
+    if (gizliMi) { const m = await ac("/marka/ayakkabidunyasi", kur()); bak("bedeni bildirilmeyen ürün: mağaza sayfasında bot ve ayakkabı yok, sayfa çalışıyor", m.kart() > 0 && ![...m.d.querySelectorAll(".pcard")].some(k => /(^|\s)(bot|sneaker|babet|loafer|sandalet|terlik)$/i.test(((k.querySelector(".pn") || {}).textContent || "").trim())), m.kart() + " kart"); hata.push(...m.hatalar); m.w.close(); }
+    const kotu = hata.filter(h => !(gizliMi && /ayakkabidunyasi-bot\.js/.test(h)));   // dizin gelmeden istenen, artık olmayan kategori dosyası: uygulama gizli.js'e geçer
+    bak("bedeni bildirilmeyen ürün: JS hatası yok", !kotu.length, kotu.join(" · "));
   } });
   // 3) Diğer ekranlar
   bolum(17, async () => { for (const [ad, yol, sec] of [["kategoriler", "/kategoriler", ".kt-izgara a.kt"], ["arama", "/ara", "input"], ["sepet", "/sepet", ".appbar"], ["profil", "/profil", ".appbar"], ["favoriler", "/favoriler", ".appbar"], ["mağaza sayfası", "/marka/koton", ".appbar"], ["kategori sayfası", "/urun/ayakkabi", ".appbar"]]) {

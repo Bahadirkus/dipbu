@@ -1185,7 +1185,8 @@
     };
   }
   const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, k: {}, at: {} }; };
-  const katParca = (s2, p) => ((katIndex().k || {})[s2] || {})[p] || 1;            // kategori kaç parçaya bölünmüş
+  // Kategori kaç parçaya bölünmüş. Dizinde hiç ürünü olmayan kategorinin dosyası yoktur (0): istenirse kayıtlı favori gizli.js'e bakılmadan "listede yok" oluyordu
+  const katParca = (s2, p) => { const I = katIndex(); return ((I.k || {})[s2] || {})[p] || (window.KATINDEX && I.m && Object.keys(I.m).length && !((I.m[s2] || {})[p] > 0) ? 0 : 1); };
   const katAd = (s2, p, i) => s2 + "-" + p + (i > 1 ? "-" + i : "");               // dosya adı
   const katVar = (s2, p, i) => (window.KATALOG || {})[s2 + "|" + p + (i > 1 ? "|" + i : "")];
   /* Gereken parçaları sırayla yükler. n = en az kaç ürün gerektiği (0 = hepsi).
@@ -2385,7 +2386,7 @@
     if (!x && params && BRANDS[params.mz] && PMAP[params.kt]) {
       const bekle = { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' };
       if (!window.KATINDEX) { katIndex(); if (KS.index !== "bad") return bekle; }
-      else if (katNeed(params.mz, params.kt, 0)) x = KBYID[id] || null;
+      else if (katNeed(params.mz, params.kt, 0)) { katRows(params.mz, params.kt); x = KBYID[id] || null; }
       else if (katYukleniyor(params.mz, params.kt)) return bekle;
     }
     if (!x && RN[id] && RN[id].kat) katNot(RN[id], true);   // renk seçiminden (ya da geri/ileri ile) gelindi
@@ -6958,7 +6959,7 @@
     const parca = String(pay || "").split("~").filter(Boolean).slice(0, 60).map(t => t.split("."));
     const l = parca.map(([id, s2, p]) => {
       let x = FBYID[id] || KBYID[id] || null;
-      if (!x && BRANDS[s2] && PMAP[p]) { if (!window.KATINDEX) { katIndex(); bekle = KS.index !== "bad"; } else if (katNeed(s2, p, 0)) x = KBYID[id] || null; else if (katYukleniyor(s2, p)) bekle = true; }
+      if (!x && BRANDS[s2] && PMAP[p]) { if (!window.KATINDEX) { katIndex(); bekle = KS.index !== "bad"; } else if (katNeed(s2, p, 0)) { katRows(s2, p); x = KBYID[id] || null; } else if (katYukleniyor(s2, p)) bekle = true; }
       if (!x && !bekle) { x = gizliId(id); if (x === undefined) bekle = true; }
       return x;
     }).filter(Boolean);

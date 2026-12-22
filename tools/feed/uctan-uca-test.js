@@ -32,7 +32,8 @@ const ck = Object.values(w3.KATALOG || {}).flatMap(o => (o.r || []).map(r => Obj
 let HJ = {}; try { HJ = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8")); } catch (e) {}
 // Dipbu Home ve seçili markalı mağazalar: mağazanın bütün katalog dosyaları (renk dosyaları hariç)
 const katOf = s => { const w4 = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => f.startsWith(s + "-")).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w4)); return w4.KATALOG || {}; };
-const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KF = katOf("fitmoda"), KSL = katOf("slazenger"), KFL = katOf("flo");
+const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KG = (w => { try { new Function("window", fs.readFileSync(path.join(T, "data", "katalog", "gizli.js"), "utf8"))(w); } catch (e) {} return w.KATGIZLI || {}; })({}), KF = Object.fromEntries(Object.entries(KG).filter(([k]) => k.startsWith("fitmoda|"))),   // Fitmoda feed'de beden vermez: ürünleri gizli.js'te
+   KSL = katOf("slazenger"), KFL = katOf("flo");
 const duzRow = K => Object.values(K).flatMap(o => o.r.map(a => ({ n: a[0], now: a[1], u: o.ub + a[3], im: JSON.stringify(a), sz: a[6] }))), SA = duzRow(katOf("konyalisaat")).filter(x => /PWG/.test(x.n)), SP = duzRow(katOf("sportive")).filter(x => /Monarch/.test(x.n));
 const bul = (K, k, re) => (((K[k] || {}).r) || []).find(a => re.test(a[0])) || null;
 const JL = duzRow(katOf("jeanslab")), KD = (() => { try { return JSON.parse(fs.readFileSync(path.join(T, "data", "katalog", "denetim-kategori.json"), "utf8")); } catch (e) { return { s: {} }; } })();
@@ -67,7 +68,8 @@ const T2 = [
   ["dip listesi: renk paleti yazılmış (14 renk)", Array.isArray(pw.RENKLER) && pw.RENKLER.length === 14 && pw.RENKLER[0][0] === "siyah"],
   /* Her mağaza katalogda (indirimi olmayan mağaza da: Taç, Linens, Modanisa feed'inde indirimli fiyat yok; dip listesine
      yalnızca ölçülen düşüş ya da mağazanın %30+ indirimi girer) */
-  ["hat stores.json'daki her mağazayı işledi (her mağaza katalog dizininde)", require("./stores.json").every(c => ((w2.KATINDEX || {}).m || {})[c.store])],
+  ["hat stores.json'daki her mağazayı işledi (her mağaza katalog dizininde ya da gizli.js'te)", require("./stores.json").every(c => ((w2.KATINDEX || {}).m || {})[c.store] || Object.keys(KG).some(k => k.startsWith(c.store + "|")))],
+  ["bedeni bildirilmeyen ürün (Fitmoda) hiçbir listede ve sayımda yok, kaydı gizli.js'te", !Object.keys(katOf("fitmoda")).length && !((w2.KATINDEX || {}).m || {}).fitmoda && Object.keys(KF).length > 1 && !fs.readFileSync(path.join(T, "data", "products.js"), "utf8").includes("fitmoda.com")],
   ["tişört: renk feed'den geliyor", satir("koton|tisort")[9] === "SİYAH"],
   ["tişört: stoktaki iki beden", JSON.stringify(satir("koton|tisort")[6]) === '["S","M"]'],
   ["bot: üç renkli modelde kartta gösterilen seçeneğin rengi yazılıyor (diğer renkler değil)", satir("koton|bot")[9] === "Kahverengi"],

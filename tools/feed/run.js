@@ -21,7 +21,7 @@ const catOf = global.window.__dipbuCat, haric = global.window.__dipbuHaric;
 const { evKat, evOlcu } = require("./ev.js");   // Dipbu Home: ev ürünlerinin kategorisi ve ölçüsü
 /* Beden kuralı (20 Aralık 2026, tools/feed/beden.js): feed'inde beden olmayan üründe bedenler ürün sayfasından okunur
    (tools/feed/beden-oku.js, "beden-sayfa" dalı, BEDEN_FILE); doğrulanmış gerçek bedeni olmayan ürün bedenli
-   kategorilerde gizlenir (yalnızca tools/feed/beden-ayar.json "gizle" açıkken). */
+   kategorilerde gizlenir (tools/feed/beden-ayar.json "gizle"; 22 Aralık'tan beri bütün mağazalarda açık). */
 const BEDEN = require("./beden.js"), KISA = require("./kisa-ad.js"), PENCERE = require("./pencere.js");
 const DOGRULA = require("./dogrula.js");
 const AYNI = require("./ayni.js");   // aynı ürün birden çok mağazadaysa yalnız ucuz olanı listelenir
@@ -416,10 +416,12 @@ async function readStore(cfg) {
     return Math.max(0, Math.round(s));
   };
   const gor = GIZLE ? rows.filter(r => !r.gizli) : rows;   // gizlenen ürün listeye, kataloga ve aramaya girmez
+  // Mağazanın beden bildirmediği ürün (BILDIRMEZ): hiçbir listeye ve "aynı ürün" karşılaştırmasına girmez; favori ve sepet için gizli.js'e (x.yd) yazılır
+  const bedensiz = GIZLE ? rows.filter(r => BEDEN.BILDIRMEZ.has(r.gizli)) : []; bedensiz.forEach(r => { r.yd = 1; delete r.md; });
   rows.forEach(r => { delete r.gizli; });
   rows.forEach(r => { r.pz = puan(r); r.ol = olculen(r) ? 1 : 0; r.se = secilir(r) ? 1 : 0; if (olculen(r)) sayac.gercek++; else if (dususYok(r)) sayac.sahte++; else sayac.yeni++; });
   if (elenen) console.log("     seçili marka / ürün tipi dışında kalan satır: " + elenen);
-  return { items, groups: groups.size, gor: JSON.parse(JSON.stringify(gor)),   // kopya: satırlar feed metnini bellekte tutmasın (bütün mağazalar birlikte bekler)
+  return { items, groups: groups.size, bedensiz: JSON.parse(JSON.stringify(bedensiz)), gor: JSON.parse(JSON.stringify(gor)),   // kopya: satırlar feed metnini bellekte tutmasın (bütün mağazalar birlikte bekler)
     prices, sayac, alanlar, KD: cfg.bolum === "ev" ? null : KD, sayfaFiyat, ilkOkuma: !!cfg.sayfaFiyat && !(BDURUM.fiyatBas || {})[cfg.store], degisti, beden: BZ ? BZ.sayac : undefined };
 }
 
@@ -582,7 +584,7 @@ function ayniAyikla(okunan, stores, report) {
     DUSENLER.splice(0, DUSENLER.length, ...DUSENLER.filter(d => !giz.has(d.s))); } }
   ayniAyikla(OKUNAN, stores, report);
   for (const { cfg, r, tz, secs } of OKUNAN) {
-    if (r.gor) { Object.assign(r, secim(r.gor)); r.gor = null; }
+    if (r.gor) { const bz = r.gor.length || !r.bayat ? r.bedensiz || [] : []; Object.assign(r, secim(r.gor)); r.katalog = r.katalog.concat(bz); r.gor = r.bedensiz = null; }
     const ok = !r.error && (r.katalog.length > 0 || !!r.bayat);   // okunan mağazada indirimli ürün kalmadıysa (ya da mağaza gizlendiyse) eski listesi eski fiyatlarla yerinde kalmaz
     if (tz.lm || tz.etag) console.log("     feed üretim: " + (tz.lm || "-") + (tz.etag ? " · etag " + tz.etag : ""));
     if (r.alanlar) console.log("     feed alanları: " + r.alanlar);
@@ -596,6 +598,7 @@ function ayniAyikla(okunan, stores, report) {
       fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: report.at, rows: r.katalog }));
     }
   }
+  { const bz = report.stores.filter(s => s.beden && s.beden.gizli && BEDEN.gizle(s.store)).map(s => s.store + " " + s.beden.gizli); console.log("bedeni bilinmediği için gizlenen: " + (bz.join(", ") || "yok")); }
   report.okStores = report.stores.filter(s => s.ok).length;
   report.bedenAt = BDURUM.at || ""; report.bedenGizle = BEDEN.gizleAyar();
   /* Sayfası okunacak ürünler: katalog dalına yazılır (beden-oku.js oradan okur). Feed'i bu sefer okunamayan mağazanın

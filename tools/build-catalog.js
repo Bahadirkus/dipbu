@@ -126,7 +126,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
 const mevcut = {};
 try { global.window.KATINDEX = undefined; require(path.join(DIR, "index.js")); mevcut.eski = global.window.KATINDEX; } catch (e) {}
 const eski = (mevcut.eski || {}).m || {};
-Object.keys(eski).forEach(s => { if (!index[s] && fs.existsSync(path.join(DIR, s + "-" + Object.keys(eski[s])[0] + ".js"))) { index[s] = eski[s]; parca[s] = (mevcut.eski.k || {})[s]; if (!parca[s]) delete parca[s]; zaman[s] = (mevcut.eski.at || {})[s] || ""; } });
+Object.keys(eski).forEach(s => { if (!index[s] && !zaman[s] && fs.existsSync(path.join(DIR, s + "-" + Object.keys(eski[s])[0] + ".js"))) { index[s] = eski[s]; parca[s] = (mevcut.eski.k || {})[s]; if (!parca[s]) delete parca[s]; zaman[s] = (mevcut.eski.at || {})[s] || ""; } });
 
 fs.writeFileSync(path.join(DIR, "gizli.js"), "/* Dipbu: aynı ürünün daha ucuzu başka mağazada olduğu için listelenmeyen " + gzSay + " ürün · tools/build-catalog.js yazar. Yalnızca favori, sepet,\n" +
   "   kayıtlı kombin ya da bağlantıdaki ürün listelerde bulunamayınca iner. Biçim katalog dosyalarıyla aynı. */\nwindow.KATGIZLI = " + JSON.stringify(GZ) + ";\n");

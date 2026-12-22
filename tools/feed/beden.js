@@ -36,7 +36,7 @@ const BEDENSIZ = new RegExp([
   "saç band(?:ı)?", "kafa band(?:ı)?", "kafa koruma band(?:ı)?", "ter band(?:ı)?", "headband", "eldiven(?:i)?", "kemer(?:i)?", "pantolon askısı",
   "havlu(?:su)?", "towel", "ayakkabı çekeceği", "çekeceği", "kaşık", "bağcık", "tabanlık", "sprey", "spray", "buğu giderici", "boya(?:sı)?",
   "bilek ağırlığı", "ağırlık", "weights?", "zincir(?:i)?", "anahtarlık", "gözlük", "şemsiye", "maske(?:si)?", "matara", "shaker", "suluk",
-  "yoga mat(?:ı)?", "mat", "top(?:u)?", "raket", "strap", "dirsek(?:lik)?", "dizlik", "parfüm", "deodorant"
+  "yoga mat(?:ı)?", "mat", "(?:futbol|pilates|antrenman|fitness|yoga) aksesuar(?:ı|ları)", "topu", "(?:futbol|basketbol|voleybol|tenis|hentbol|maç|sağlık|pilates|denge) top", "raket", "strap", "dirsek(?:lik)?", "dizlik", "parfüm", "deodorant"
 ].map(T).join("|"), "g");
 const GIYSI = new RegExp([
   "mont(?:u)?", "kaban", "parka", "ceket(?:i)?", "yelek", "kazak", "hırka", "triko", "sweatshirt", "hoodie", "tişört", "t-shirt", "tshirt", "polo", "gömlek",
@@ -67,14 +67,12 @@ function uygula(cfg, rows, durum, simdiDk) {
     const K = sayac.kat[r.p] = sayac.kat[r.p] || { toplam: 0, dolu: 0, gizli: 0 }; K.toplam++;
     if ((r.sz || []).some(v => !yerTutucu(v))) { sayac.feedBeden++; continue; }
     /* Mağaza ayarı "tekBedenDogrulanmaz" (stores.json; 21 Aralık: JeansLab, mont/elbise/pantolon/ceket sayfasında yalnızca
-       "TekEbat"): o mağazanın tek beden bilgisi doğrulama sayılmaz. Ürün gizlenmez; bedeni bilinmeyen ürün gibi davranır
-       (beden yer tutucu "STD" kalır → uygulama "Bedeni mağazada seçersin" yazar, beden süzgecinde, bedenli aramada ve
-       beden seçilmiş Dipbu AI kombininde çıkmaz; Ayakkabı Dünyası ile aynı). */
+       "TekEbat"): o mağazanın tek beden bilgisi doğrulama sayılmaz, ürün bedeni bilinmeyen ürün gibi gizlenir (22 Aralık kararı,
+       genel kontrol 20); sayfası her gece yeniden okunur, gerçek beden gelince kendiliğinden döner. */
     const tekGuven = !cfg.tekBedenDogrulanmaz;
-    if ((r.sz || []).some(tekBeden)) {   // mağazanın feed'de yazdığı tek beden
-      if (tekGuven) { sayac.tekBeden++; continue; }
-      r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue;
-    }
+    const feedTek = (r.sz || []).some(tekBeden);   // mağazanın feed'de yazdığı tek beden
+    if (feedTek && tekGuven) { sayac.tekBeden++; continue; }
+    if (feedTek) r.sz = r.sza = ["STD"];
     if (bedensizTur(r.n)) { sayac.bedensizTur++; continue; }
     sayac.aday++;
     const okunur = !!cfg.sayfa && !String(r.u).includes("#");   // "#renk-" adresi mağazanın başka rengin sayfası: okunamaz
@@ -87,9 +85,8 @@ function uygula(cfg, rows, durum, simdiDk) {
       // Sayfada stokta yalnızca tek seçenek ve o da yer tutucu (Tek Beden, STD, ONE SIZE): mağaza tek beden doğruluyor
       if ((e[1] || []).length && !tum.length) {
         if (tekGuven) { r.sz = r.sza = ["Tek Beden"]; r.bt = e[0]; sayac.sayfaTek++; K.dolu++; continue; }
-        r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue;   // gizlenmez, bedeni bilinmeyen
-      }
-      neden = "sayfada-stok-yok";
+        r.sz = r.sza = ["STD"]; neden = "tek-beden-dogrulanmaz";
+      } else neden = "sayfada-stok-yok";
     } else neden = !cfg.sayfa ? (cfg.sayfaYok ? "sayfa-okunamiyor" : "feed-yer-tutucu") : !okunur ? "renk-adresi" : e ? "okuma-eski" : "henuz-okunmadi";
     r.gizli = neden; sayac.gizli++; K.gizli++; sayac.neden[neden] = (sayac.neden[neden] || 0) + 1;
   }
@@ -116,5 +113,8 @@ function gizle(store) {
   const e = process.env.BEDEN_GIZLE, g = e !== undefined && e !== "" ? (e === "1" ? true : e === "0" ? false : e.split(",")) : AYAR.gizle;
   return Array.isArray(g) ? (store === undefined ? g.length > 0 : g.includes(store)) : !!g;
 }
+/* Mağaza bedeni hiç bildirmediği için gizlenen ürün (stoğu bitmiş değil): listelere girmez ama gizli.js'e yazılır; favoride, sepette
+   ve bağlantıda çalışmayı sürdürür. Stoğu biten ya da okuması eskiyen ürün buraya girmez (tükenen ürün satılır gibi görünmesin). */
+const BILDIRMEZ = new Set(["feed-yer-tutucu", "sayfa-okunamiyor", "tek-beden-dogrulanmaz"]);
 const gizleAyar = () => { const e = process.env.BEDEN_GIZLE; return e !== undefined && e !== "" ? e : JSON.stringify(AYAR.gizle); };
-module.exports = { BEDENLI, YER_TUTUCU, yerTutucu, TEK_BEDEN, tekBeden, bedensizTur, uygula, sayfaFiyat, SINIR_DK, gizle, gizleAyar };
+module.exports = { BEDENLI, YER_TUTUCU, yerTutucu, TEK_BEDEN, tekBeden, bedensizTur, uygula, sayfaFiyat, SINIR_DK, gizle, gizleAyar, BILDIRMEZ };
