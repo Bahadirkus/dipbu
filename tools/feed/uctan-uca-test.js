@@ -30,7 +30,7 @@ const ck = Object.values(w3.KATALOG || {}).flatMap(o => (o.r || []).map(r => Obj
 let HJ = {}; try { HJ = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8")); } catch (e) {}
 // Dipbu Home ve seçili markalı mağazalar: mağazanın bütün katalog dosyaları (renk dosyaları hariç)
 const katOf = s => { const w4 = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => f.startsWith(s + "-")).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w4)); return w4.KATALOG || {}; };
-const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KF = katOf("fitmoda"), KSL = katOf("slazenger");
+const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KF = katOf("fitmoda"), KSL = katOf("slazenger"), KFL = katOf("flo");
 const bul = (K, k, re) => (((K[k] || {}).r) || []).find(a => re.test(a[0])) || null;
 const T2 = [
   ["aynı grupta adı farklı satır başka ürün sayılır, renk olarak eklenmez", !Object.values(rn.m).some(l => l.some(a => /Koşu/.test(a[0]))) && !(pw.DEALS || []).some(x => x.s === "colins" && /Koşu/.test(x.n))],
@@ -79,6 +79,8 @@ const T2 = [
     return !!m && m[7] === "Mizalle" && !!l && l[7] === "Lumberjack" && !Object.values(KN).some(o => o.r.some(a => /Butik/.test(a[0]))); })()],
   ["ortaklık bağlantısı feed'deki hâliyle (Slazenger, linkAynen): adresin sorgusu silinmez", (() => { const x = (pw.DEALS || []).find(y => y.s === "slazenger") || {}; return /^https:\/\/ad\.reklm\.com\/aff_c\?offer_id=1&aff_id=2&url=/.test(x.aff || "") && /urun-151\?size=19$/.test(decodeURIComponent(x.aff)) && /urun-151$/.test(x.u); })()],
   ["ada yazılmış renk ve beden çıkarılıyor (Slazenger), yalnız stoktaki bedenler", (() => { const a = bul(KSL, "slazenger|ayakkabi", /^UNNI Erkek Çocuk Cırtlı Lacivert Sandalet$/); return !!a && JSON.stringify(a[6]) === '["19","20"]'; })()],
+  ["FLO: addaki beden ve 'Modeli' çıkarılıyor, bedenler tam; kategori ürün tipinden (PANT pantolon değil)", (() => { const e = bul(KFL, "flo|spor", /^Erkek Mavi Eşofman Altı INZARO PANT$/), s2 = bul(KFL, "flo|ayakkabi", /^Kadın Beyaz Klasik Sneaker COURT MID 2$/), c = bul(KFL, "flo|canta", /^Unisex Pembe Sırt Çantası PUMA PHASE II$/);
+    return !!e && !!s2 && !!c && JSON.stringify(e[6].slice().sort()) === '["M","S"]' && /38[.,]5/.test(s2[6][0]); })()],
   ["seçili markalar ve ürün tipi: Fitmoda'da Puma tişört var, matara (tip dışı) ve MuscleCloth (marka dışı) yok", !!bul(KF, "fitmoda|tisort", /Puma|Essentials/) && !Object.values(KF).some(o => o.r.some(a => /Matara|MuscleCloth|Tech Kısa/.test(a[0] + " " + a[7])))],
   ["ürün adresi ortaklık bağlantısından çıkarılıyor", /^https:\/\/www\.koton\.com\/urun-1$/.test(((K["koton|tisort"] || {}).ub || "") + satir("koton|tisort")[3])],
   ["ad: Türkçe harf dönüşümünün bozduğu Latin sözcük düzelir (W Nıke Swoosh Wınd → W Nike Swoosh Wind), Türkçe sözcük ve ek (Kadın, 6-Lı) değişmez",
