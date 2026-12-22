@@ -23,9 +23,9 @@ global.fetch = async (url) => {
       urun(134, magaza, "Wild Glamour 48 Saat Etkili Antiperspirant Roll-on Deodorant - 50 Ml", "", "", 300, 300, true, "", { marka: "Pierre Cardin", tip: "Kozmetik &gt; Deodorant" }) +
       urun(135, magaza, "Body Lotion 350 Ml - Exotic Passion Vücut Losyonu", "", "", 400, 400, true, "", { marka: "Pierre Cardin", tip: "Kozmetik &gt; Vücut Bakımı" }),
     // Slazenger: her beden satırının adında kendi rengi ve bedeni yazıyor; tükenen beden "out of stock" satırı
-    slazenger: () => urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 19", "Lacivert", "19", 495.9, 249.9, true, "", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }) +
-      urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 20", "Lacivert", "20", 495.9, 249.9, true, "", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }) +
-      urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 21", "Lacivert", "21", 495.9, 249.9, false, "", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }),
+    slazenger: () => urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 19", "Lacivert", "19", 495.9, 249.9, true, "/urun-151?size=19", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }) +
+      urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 20", "Lacivert", "20", 495.9, 249.9, true, "/urun-151?size=20", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }) +
+      urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 21", "Lacivert", "21", 495.9, 249.9, false, "/urun-151?size=21", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }),
     fitmoda: () => urun(141, magaza, "Puma Essentials Erkek Kısa Kollu T-Shirt Siyah", "", "", 999, 999, true, "", { marka: "Puma", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" }) +
       urun(142, magaza, "Nike Refuel Bottle Grip 700 ml Matara Mavi", "", "", 999, 999, true, "", { marka: "Nike", tip: "Spor Aksesuar &gt; Shaker &amp; Su Matarası" }) +
       urun(143, magaza, "MuscleCloth Tech Kısa Kollu T-Shirt Siyah", "", "", 799, 799, true, "", { marka: "MuscleCloth", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" }) +

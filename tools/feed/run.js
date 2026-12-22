@@ -111,7 +111,8 @@ async function readStore(cfg) {
   const items = await eachItem(BASE + cfg.slug + ".xml", b => {
     if (!alanlar) alanlar = [...new Set([...b.matchAll(/<(?:g:)?([a-z_0-9]+)>/g)].map(m => m[1]))].join(" ");
     if ((MK && !MK.has(kucukTR(one(b, "brand")))) || (TI && !TI.test(one(b, "product_type")))) { elenen++; return; }
-    const { u, aff } = links(one(b, "link")); if (!u) return;
+    const ham = one(b, "link"), { u, aff: duz } = links(ham); if (!u) return;
+    const aff = duz && cfg.linkAynen ? https(ham) : duz;   // "linkAynen": ortaklık bağlantısı feed'deki hâliyle, hiç değiştirilmeden (ReklamAction kuralı)
     const key = one(b, "item_group_id") || u;
     let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b, rb: new Map(), rl: new Map() });
     /* Her rengin ilk satırı: o rengin adı, fotoğrafları ve KENDİ bağlantısı. Ölçüm (17 Aralık 2026, feed tanı):
