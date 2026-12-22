@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:   # ürün yenileme (feed.yml) yeni veri yazınca buradan başlatır; yeni veri yoksa boşuna yayın yapılmaz
+    inputs:
+      deneme: { description: "Kaçıncı deneme (kalan veri yayını kendiliğinden bir kez daha denenir)", required: false, default: "1" }
 permissions:
   contents: read
   pages: write
@@ -19,6 +21,7 @@ jobs:
     uses: ./.github/workflows/testler.yml
     permissions:
       contents: read
+      actions: read
   yayin:
     needs: testler
     runs-on: ubuntu-latest
@@ -30,6 +33,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: paket, path: "${{ runner.temp }}" }
       - run: tar -xzf "$RUNNER_TEMP/paket.tgz"
+      # Yayını durdurmayan test uyarıları (yalnız veri yayınında): yönetim sayfası gösterir. Uyarı yoksa boş liste.
+      - uses: actions/download-artifact@v4
+        with: { pattern: "uyari-*", path: "${{ runner.temp }}/uyari", merge-multiple: true }
+      - run: mkdir -p "$RUNNER_TEMP/uyari" && (cat "$RUNNER_TEMP"/uyari/*.json 2>/dev/null || echo '[]') | jq -cs 'add' > data/test-uyari.json && cat data/test-uyari.json
       - name: Yayınlanmayacak dosyaları çıkar
         run: rm -rf mobile node_modules .github tools
       - uses: actions/configure-pages@v5
@@ -44,3 +51,15 @@ jobs:
       - id: deploy2
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
+  # Yayın durursa: veri yayını bir kez daha denenir; yine durursa ya da kod yayınıysa Worker'a "bak" denir. Worker sonucu GitHub'dan
+  # kendisi okur ve bildirim gönderir (api/yayin-bak.js); bu adres kimseye bir şey göndertemez, gizli değer taşımaz.
+  durdu:
+    needs: [testler, yayin]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}", OLAY: "${{ github.event_name }}", DENEME: "${{ inputs.deneme }}" }
+        run: |
+          if [ "$OLAY" = workflow_dispatch ] && [ "$DENEME" != 2 ]; then gh workflow run yayin.yml -R "$GITHUB_REPOSITORY" --ref main -f deneme=2 && exit 0; fi
+          curl -s -m 30 -X POST https://dipbu-api.dipbu-app.workers.dev/yayin-bak

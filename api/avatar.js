@@ -234,7 +234,7 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
   const ist = mankenIstek(g, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") return cevap({ hata: ist }, 400, izinli);
   if (ist.cins !== av.cins) return cevap({ hata: "Bu kombin " + (ist.cins === "kadin" ? "kadın" : "erkek") + " için; seçtiğin kişinin avatarı " + (av.cins === "kadin" ? "kadın" : "erkek") + "." }, 400, izinli);
-  const anahtar = (await ozet("kendinde|3|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
+  const anahtar = (await ozet("kendinde|5|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
   const adres = url.origin + "/manken/" + anahtar + ".jpg", nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
   if (await nes.var_()) return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli);
   if (env.RL) { const { success } = await env.RL.limit({ key: await dakikaAnahtari(req, env, g) }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }

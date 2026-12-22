@@ -28,9 +28,10 @@ import { DurableObject } from "cloudflare:workers";
 import { hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi, dakikaAnahtari, ucretliHak, frenSiniri } from "./hak.js";
 import { mankenUsd } from "./maliyet.js";
 import { kendindeUcu } from "./avatar.js";
+import { yuzNakli } from "./yuz-nakil.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "11";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
+const ISTEM_SURUM = "12";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_ROL = /^(ust|dis|ceket)$/;
@@ -154,15 +155,19 @@ export function disTuru(k, adi) {
 /* Çantanın yeri (21 Aralık 2026). İstem "bir elde ya da bir omuzda, ikisinde birden değil" diyordu: model boştaki ele de aynı
    çantayı çiziyordu. Aynı 72 kombin ve tohumda çift çanta 7 → 3 (%10 → %4). Ölçülüp bırakılanlar: "tek çanta, öteki el boş, omuzda bir
    şey yok" (%22: olumsuz cümle oranı artırıyor), "çanta sağ elde" tek başına (%34), el belde yalnız duruş cümlesinde (%11).
-   İşe yarayan, öteki ele iş vermek: el belde. Sırt ve bel çantası kendi yerinde, diğerleri elde. Araç: tools/manken-testi/. */
+   İşe yarayan, öteki ele iş vermek: el belde. Sırt ve bel çantası kendi yerinde, diğerleri elde. Araç: tools/manken-testi/.
+   22 Aralık 2026 (tools/avatar-olcum tur 12, 14, 15): daha çok kombinle çift çanta yine %13'tü (Kendinde gör 15/116, Mankende gör 8/57). İki neden:
+   "görsel 0'daki rahat duruş korunur" cümlesi el belde tarifiyle çelişiyordu; çantanın adındaki "çapraz", "omuz" sözü omza ikinci çanta çizdiriyordu.
+   Elde taşınan çantada adı yazılmaz, duruş cümlesinden "relaxed" çıkar, kolların yeni duruşu açıkça yazılır: Kendinde gör 0/58 (uçtan uca denemede 1/10), Mankende gör 1/58. */
 export function cantaTuru(adi) {
   const t = " " + trSade(adi).replace(/[^a-z0-9]+/g, " ") + " ";
   return /\s(sirt|backpack|rucksack)\s/.test(t) ? "backpack" : /\s(bel|waist|bum|belt|fanny)\s/.test(t) ? "waist bag" : "";
 }
 const CANTA_YER = { backpack: "The person wears the backpack on the back. ", "waist bag": "The person wears the waist bag around the waist and rests one hand on the hip. " };
-const CANTA_EL = "The person holds the bag in the right hand and rests the other hand on the hip. ";
+const CANTA_EL = "The arms are not as in image 0: the right hand holds the bag and the left hand rests on the hip with the elbow bent. ";
+const eldeMi = u => u.rol === "canta" && !u.tur;
 const ad = u => AKS_AD[u.rol] || u.tur || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
-const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
+const tarif = u => ad(u) + (u.ad && !eldeMi(u) ? " (" + u.ad + ")" : "");
 // Fotoğrafı alınamayan parçanın adı (iyelik): "Gömleğin fotoğrafı mağazadan alınamadı"
 const IYELIK = { mont: "Montun", ceket: "Ceketin", takim: "Takımın", triko: "Kazağın", sweat: "Sweatshirtün", gomlek: "Gömleğin", tisort: "Tişörtün", bluz: "Bluzun",
   elbise: "Elbisenin", tesettur: "Elbisenin", pantolon: "Pantolonun", spor: "Eşofmanın", ayakkabi: "Ayakkabının", bot: "Botun", canta: "Çantanın",
@@ -188,7 +193,7 @@ export function istem(cins, P) {
   const yasak = [["sunglasses", ""], ["glasses", ""], ["hat", "sapka"], ["jewellery", "kolye|kupe"], ["necklace", "kolye"], ["earrings", "kupe"], ["watch", "saat"], ["belt", "kemer"], ["scarf", "atki"], ["tie", ""]]
     .filter(([, r]) => !r || !r.split("|").some(var_)).map(([a]) => a).join(", ");
   return "Fashion catalog photo edit. Image 0 shows the " + kim + " who is the model. Keep exactly this same person from image 0: same face, hair, skin tone, body, " +
-    "relaxed standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
+    (tum.some(eldeMi) ? "" : "relaxed ") + "standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
     "The hairstyle stays exactly as in image 0, including how the hair is tied or pulled back; the hair is not let down or restyled. " +
     "Only image 0 shows the model: the face, head, hairstyle and hair colour in the result come from image 0 alone; never take a face, head or hair from the product images. " +
     "Remove all of the person's original clothing and dress the person only in these products: " + satir + ". " +
@@ -405,11 +410,12 @@ export class Manken extends DurableObject {
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
         const f = await flux(this.env, istem(istek.cins, P) + ek, [taban, ...panoB], istek.tohum);
-        const veri = await jpegYap(this.env, f.veri);
+        let veri = await jpegYap(this.env, f.veri), nk;
+        if (istek.taban && !P.flat().some(u => u.rol === "sapka")) { const n = yuzNakli(istek.taban, veri); veri = n.veri; nk = n.r.ok ? Math.round(n.r.v * 100) / 100 : n.r.neden; }   // Kendinde gör: yüz avatarın kendisi (yuz-nakil.js)
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
         await sayac.say({ gorsel: 1, ucretsiz: fren ? f.deneme : 0 });
-        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, sn: (Date.now() - t0) / 1000 });
+        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, nakil: nk, sn: (Date.now() - t0) / 1000 });
         return { ok: true, yeni: true, kullanilan: kul, usd: birim * f.deneme };
       } catch (e) {
         const m = String((e && e.message) || e), bos = fren && birim ? (e && e.isaret) || 0 : 0, dolu = /9422/.test(m) ? 1 : 0;

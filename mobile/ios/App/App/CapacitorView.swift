@@ -69,7 +69,8 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
         let checkoutScript = call.getString("checkoutScript") ?? ""
         // entry: mağazaya ortaklık bağlantısı üzerinden girilecekse ilk açılacak adres (başka alan adı olabilir, mağazaya yönlenir).
         var entryURL: URL? = nil
-        if let e = call.getString("entry"), let u = URL(string: e), u.scheme == "https" { entryURL = u }
+        // Bağlantıdaki {…} yer tutucuları iOS 16'da adres sayılmıyor: tarayıcının yaptığı gibi kodlanır, başka bir şeyi değişmez
+        if let e = call.getString("entry"), let u = URL(string: e.replacingOccurrences(of: "{", with: "%7B").replacingOccurrences(of: "}", with: "%7D")), u.scheme == "https" { entryURL = u }
         // cover: hazırlık ekranının en uzun kalacağı süre (saniye). Ürünleri tek tek açan mağazalarda uzun tutulur.
         let coverMax = min(max(call.getDouble("cover") ?? 45, 20), 180)
         DispatchQueue.main.async { [weak self] in
@@ -299,6 +300,11 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         devam.isHidden = resumeScript.isEmpty || phase != 3 || lastCode == "pay" || lastCode.isEmpty
         if cover.isHidden { return }
         kayit("BITTI \(lastCode)")
+        #if DEBUG
+        web.configuration.websiteDataStore.httpCookieStore.getAllCookies { [weak self] l in
+            self?.kayit("cerezler: " + l.filter { self?.host.hasSuffix($0.domain.replacingOccurrences(of: "www.", with: "").trimmingCharacters(in: CharacterSet(charactersIn: "."))) == true }.map { $0.name + ($0.value.contains("reklamaction") ? "*" : "") }.joined(separator: " "))
+        }
+        #endif
         let ac = { [weak self] in
             guard let self = self else { return }
             self.statusBox.isHidden = (self.status.text ?? "").isEmpty
@@ -457,7 +463,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private var hazirNav: WKNavigation?
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         commitNo += 1
-        kayit("sayfa geldi: \(webView.url?.path ?? "")")
+        kayit("sayfa geldi: \(webView.url?.path ?? "")\((webView.url?.query ?? "").contains("transaction_id=") ? " [takip bilgisi var]" : "")")
         hazirBak(navigation, commitGen: commitNo, ilk: Date())
     }
     private var commitNo = 0
@@ -532,6 +538,17 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         let scheme = navigationAction.request.url?.scheme?.lowercased() ?? ""
+        // Ortaklık bağlantısı FLO'nun http adresine yönlendiriyor; iOS şifresiz sayfayı açmaz. Aynı adres (takip bilgisiyle) https açılır
+        if scheme == "http", navigationAction.targetFrame?.isMainFrame != false, let u = navigationAction.request.url,
+           var c = URLComponents(url: u, resolvingAgainstBaseURL: false) {
+            c.scheme = "https"
+            if let g = c.url, onStore(g) {
+                kayit("http yerine https: \(g.path)")
+                decisionHandler(.cancel)
+                webView.load(URLRequest(url: g))
+                return
+            }
+        }
         if ["https", "http", "about", "blob", "data"].contains(scheme) {
             decisionHandler(.allow)
         } else {

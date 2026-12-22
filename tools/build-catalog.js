@@ -56,7 +56,8 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
     });
   });
   zaman[s] = ist(d.at);
-  const mdSay = {}; Object.values(kat).forEach(l => l.forEach(x => { if (x.md) mdSay[x.md] = (mdSay[x.md] || 0) + 1; }));
+  // Karttaki renk sayısı: başka mağazada ucuzu olduğu için listelenmeyen renk (yd) sayılmaz
+  const mdSay = {}; Object.values(kat).forEach(l => l.forEach(x => { if (x.md && !x.yd) mdSay[x.md] = (mdSay[x.md] || 0) + 1; }));
   /* Renk dosyaları: aynı modelin bütün renkleri (ürün sayfasındaki renk seçimi için), yalnızca ürün sayfası
      açılınca iner. Büyük mağazada tek dosya 4-5 MB tutuyordu: modeller ~300 satırlık parçalara bölünür,
      parça = model kimliğinin özeti mod parça sayısı (istemci aynı hesabı yapar; parça sayısı dizinde: rn).

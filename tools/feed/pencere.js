@@ -10,11 +10,14 @@ const taze = (lm, d) => { const t = Date.parse(lm || ""); return !isNaN(t) && t 
 const nobetciler = (stores = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8"))) =>
   stores.filter(s => !s.kapali).sort((a, b) => a.slug < b.slug ? 1 : -1).slice(0, 2);
 /* Okumanın özeti (data/yenileme.json; yönetim sayfası ve Worker okur). donem: bütün dosyaları yeni okunan son dönem;
-   okuma erken ya da eksikse bir önceki değer kalır. eski: dosyası 36 saatten uzun süredir üretilmeyen mağazalar. */
+   okuma erken ya da eksikse bir önceki değer kalır. eski: dosyası 36 saatten uzun süredir üretilmeyen mağazalar;
+   gizli: bu yüzden ürünleri gösterilmeyenler, sayfa: fiyatı ürün sayfasından okunanlar (bayat.js); toplu: fiyatları topluca değişenler ve doğrulama sonucu (dogrula.js). */
 function ozet(rapor, onceki, stores) {
   const at = Date.parse(rapor.at), d = donem(at), lm = {}; for (const s of rapor.stores) if (!s.error && s.items > 0) lm[s.store] = s.lm;
   const tam = nobetciler(stores).some(s => taze(lm[s.store], d)), eski = {};
   for (const k of Object.keys(lm)) { const t = Date.parse(lm[k] || ""); if (at - t > 36 * SAAT) eski[k] = new Date(t).toISOString(); }
-  return { donem: tam ? new Date(d).toISOString() : (onceki && onceki.donem) || "", at: rapor.at, eski };
+  const sec = a => rapor.stores.filter(s => s[a]).map(s => s.store);
+  return { donem: tam ? new Date(d).toISOString() : (onceki && onceki.donem) || "", at: rapor.at, eski, gizli: sec("gizli"), sayfa: sec("sayfaFiyat"),
+    toplu: Object.fromEntries(rapor.stores.filter(s => s.dogrulama).map(s => [s.store, s.dogrulama])) };
 }
 module.exports = { donem, taze, nobetciler, ozet, SAAT };
