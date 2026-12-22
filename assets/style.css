@@ -2225,3 +2225,13 @@ label.kisi-s:active{opacity:1}
 .ep-s p b{word-break:break-word}
 .ep-s [name=kod][inputmode=numeric]{font-size:22px;letter-spacing:6px}
 .ep-s .btn{margin:0}
+/* Adreslerim (profil), sepette adres seçimi */
+button.cadres{width:calc(100% - 32px);text-align:left}
+.addr-form .fld-chk{grid-column:1 / -1}
+.ep-oner{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 0}
+.ep-oner .btn{min-height:44px;padding:0 14px;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ep-oner + .fld,.ep-oner + .fld + .fld{grid-column:auto}
+.sheet .adr-l{margin:12px 0 0;max-height:60vh;overflow-y:auto}
+.adr-l .p-row > svg{width:20px;height:20px;flex:none}
+.adr-v{flex:none}
+.adr-uyari{font-style:normal;color:var(--red)}

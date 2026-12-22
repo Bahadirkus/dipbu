@@ -14,8 +14,8 @@ const elle = (process.env.DIPBU_URUN || "").split("\n").filter(Boolean).map(r =>
 const sec = elle.length ? elle : (bedenli.length ? bedenli : l).slice(0, n);
 if (!sec.length) { console.error("ürün yok: " + s); process.exit(2); }
 const sepet = sec.map(x => ({ u: x.u, sz: (x.sz && x.sz[Math.floor(x.sz.length / 2)]) || "", n: x.n }));
-const adres = { ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", epOk: "deneme@example.com", tel: "5000000000", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa", adres: "Deneme Sokak No 1 Daire 1", pk: "34710", izin: 1, s: 2 };
-const js = `(function(){var K={"ir-cart":${JSON.stringify(sepet)},${process.env.KENDI_ADRES ? "" : `"ir-addr":${JSON.stringify(adres)},`}"ir-kayit":1,"ir-tam":${process.env.TAM ? 1 : 0},"ir-ortak":${process.env.ORTAK ? 1 : 0},"ir-onb":1};
+const adres = { id: "a1", ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", tel: "5000000000", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa", adres: "Deneme Sokak No 1 Daire 1", pk: "34710", izin: 1 };
+const js = `(function(){var K={"ir-cart":${JSON.stringify(sepet)},${process.env.KENDI_ADRES ? "" : `"ir-addr":${JSON.stringify({ s: 2, l: [adres], v: "a1", ep: [adres.eposta] })},`}"ir-kayit":1,"ir-tam":${process.env.TAM ? 1 : 0},"ir-ortak":${process.env.ORTAK ? 1 : 0},"ir-onb":1};
 if(!sessionStorage.getItem("olcum")){sessionStorage.setItem("olcum","1");for(var k in K)localStorage.setItem(k,JSON.stringify(K[k]));location.reload();return}
 if(window.__olcum)return;window.__olcum=1;location.hash="#/sepet";var i=0,t=setInterval(function(){var b=document.querySelector('[data-cart-auto="${s}"]');if(b){clearInterval(t);b.click()}else if(++i>120)clearInterval(t);else if(i%16===0){location.hash="#/";setTimeout(function(){location.hash="#/sepet"},250)}},500)})();0`;
 console.error(sepet.map(x => x.sz + " " + x.u).join("\n"));
