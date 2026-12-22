@@ -88,7 +88,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     c.w.close();
   } });
   /* İlk ekran listesi (tools/build-ilk.js): ana sayfa küçük listeyle açılır, tam liste gelince yerinde tamamlanır */
-  if (fs.existsSync(path.join(ROOT, "data/ilk.js"))) bolum(35, async () => { {
+  if (fs.existsSync(path.join(ROOT, "data/ilk.js"))) bolum(45, async () => { {
     const wt = {}, wi = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(wt); new Function("window", fs.readFileSync(path.join(ROOT, "data/ilk.js"), "utf8"))(wi);
     const tm = new Map(wt.DEALS.map(x => [x.u, JSON.stringify(x)]));
     bak("ilk liste: ürünler tam listeyle birebir aynı (fiyat, beden, tarih), okuma anı aynı", wi.DEALS.length >= 200 && wi.DEALS.length < wt.DEALS.length / 3 && wi.DEALS.every(x => tm.get(x.u) === JSON.stringify(x)) && wi.PRODUCTS_SEEN_AT === wt.PRODUCTS_SEEN_AT, wi.DEALS.length + " / " + wt.DEALS.length);
@@ -103,6 +103,12 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       bak("ilk liste (" + yol + "): tam liste gelince kartlar ve kategoriler yer değiştirmez, sayılar yazılır", !t.w.DIPBU_ILK && t.w.DEALS.length === wt.DEALS.length && JSON.stringify(son) === JSON.stringify(o.k) && [...t.d.querySelectorAll(".kbub .kb")].map(e => e.textContent).join() === o.kb && t.d.querySelectorAll(".lbar .tg .n").length > 0 && t.hatalar.length === 0, son.filter((u, i) => u !== (o.k || [])[i]).length + " farklı · " + t.hatalar.join(" · "));
       t.w.close();
     }
+    /* Açılışta ekran birkaç kez yenilenir; yüklenmiş fotoğraf yeniden oluşturulmaz, aynı öğe yerinde kalır (yoksa telefonda gidip geliyor) */
+    const [g1, g0] = await kur("/", w => { w.__foto = [...w.document.querySelectorAll(".pgrid .pcard")].slice(0, 12).map(k => [k.dataset.pu, k.querySelector(".pimg img:not(.lg-img)")]).filter(x => x[1]); return { n: w.__foto.length, kutu: w.document.querySelector(".pgrid") }; },
+      w => { Object.defineProperty(w.HTMLImageElement.prototype, "complete", { get: () => true }); Object.defineProperty(w.HTMLImageElement.prototype, "naturalWidth", { get: () => 400 }); });
+    const yerinde = (g1.w.__foto || []).filter(([u, im]) => im.isConnected && im.closest(".pcard").dataset.pu === u).length;
+    bak("açılış: ekran yenilenince yüklenmiş ürün fotoğrafları yeniden oluşturulmaz", g0.n >= 8 && yerinde === g0.n && !g0.kutu.isConnected && g1.hatalar.length === 0, yerinde + " / " + g0.n + " · " + g1.hatalar.join(" · "));
+    g1.w.close();
     const u0 = wt.DEALS.find(x => !wi.DEALS.some(y => y.u === x.u) && wi.PRODUCT_SEEN[x.s] && x.old > x.now && x.sz && x.sz.length);
     const [s1, o1] = await kur("/", w => { w.document.querySelector('#tabbar [data-tab="sepet"]').click(); return { y: /Ürünler yükleniyor/.test(w.document.getElementById("app").textContent), r: (w.document.getElementById("cart-badge") || {}).textContent }; }, w => w.localStorage.setItem("ir-cart", JSON.stringify([{ u: u0.u, sz: u0.sz[0] }])));
     bak("ilk liste: Sepet'e hemen geçilirse eksik listeyle çizilmez, tam liste gelince ürün görünür", o1.y && o1.r === "1" && s1.d.getElementById("app").textContent.includes(u0.n) && s1.hatalar.length === 0, JSON.stringify(o1) + " " + u0.n + " " + s1.hatalar.join(" · "));
