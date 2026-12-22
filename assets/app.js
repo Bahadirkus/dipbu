@@ -767,7 +767,7 @@
   function bilOnayPencere() {
     openSheet('<div class="fs-head bil-onay"><h2 id="sheet-t">Kampanya ve indirim bildirimleri</h2><button class="clear-btn" data-close-sheet aria-label="Kapat">' + I.x + "</button></div>" +
       '<div class="fs-body"><p class="push-p">Açarsan telefonuna tanıtım amaçlı şu bildirimler gelir:</p><ul class="bil-ul"><li>Haftada bir, favori marka ve kategorilerinde en düşük fiyatına inen ürünlerin özeti' + (UYE ? "" : " (üyelere)") + "</li><li>Dipbu'nun seçtiği kampanya ve indirim duyuruları</li></ul>" +
-      '<p class="push-p">Günde en çok 1, haftada en çok 3 bildirim. 22:00 ile 09:00 arasında göndermeyiz. Bunun için kimin için baktığın ile favori mağaza, marka ve kategorilerin Dipbu\'da tutulur; kapatınca silinir. Profil\'den, aynı anahtardan kapatırsın.</p></div>' +
+      '<p class="push-p">Sayı sınırı yok, aynı gün birden çok bildirim gelebilir. 22:00 ile 09:00 arasında göndermeyiz. Bunun için kimin için baktığın ile favori mağaza, marka ve kategorilerin Dipbu\'da tutulur; kapatınca silinir. Profil\'den, aynı anahtardan kapatırsın.</p></div>' +
       '<div class="fs-foot"><button class="btn accent block" data-bil-onay>Kabul ediyorum, aç</button><button class="btn block ghost" data-close-sheet style="margin-top:8px">Vazgeç</button></div>');
   }
   async function bilOnay() {

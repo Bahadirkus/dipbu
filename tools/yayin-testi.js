@@ -2578,6 +2578,48 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     t.w.close();
   } });
   // Ürün sayfasında kullanıcı dokunmadan hiçbir beden seçili görünmez; ekranda seçili olan beden ile sepete giren aynıdır
+  /* Yönetim → Test (assets/denetim.js): sitenin kuralıyla denetimin kuralı aynı ürünleri bulur; bozulan her şey yakalanır.
+     Günün verisindeki bir kusur yayını durdurmasın diye verinin kendisi değil, denetimin davranışı denenir. */
+  bolum(20, async () => { {
+    const x = await ac("/dipbu?k=all"), w = x.w; w.eval(fs.readFileSync(path.join(ROOT, "assets/denetim.js"), "utf8")); const D = w.DENETIM, an = () => Date.now();
+    const yaz = l => l.map(r => r.ad + ": " + r.bul.map(b => b.yazi + " " + b.n + " " + b.ornek.map(o => o.ad).slice(0, 2).join(" ; ")).join(", ")).join(" | ");
+    const s1 = await D.sayfa(w, an); bak("site testi: onaylı, son 24 saat ve bütün kategori sayfaları denetimin kuralıyla aynı", s1.length === 2 && s1.every(r => r.durum === "iyi"), yaz(s1));
+    await (async () => { const a = w.document.createElement("a"); a.href = "#/dipbu?k=all&d=1"; w.document.body.appendChild(a); a.click(); a.remove(); await bekle(800); })();
+    const [k1, k2] = [...w.document.querySelectorAll(".pcard[data-pu]")].map(k => w.DEALS.find(d => d.u === k.dataset.pu)); bak("site testi: onaylı sayfada kart var", k1 && k2);
+    if (k1 && k2) { const e1 = Object.assign({}, k1), e2 = Object.assign({}, k2); k1.now += 700; k1.bp = 0; k1.r30 = k1.now * 2; k1.tk = 9; k2.r30 = k2.onc = 0;
+      const s2 = await D.sayfa(w, an), t = yaz(s2); Object.assign(k1, e1); Object.assign(k2, e2); bak("site testi: ekranda yanlış fiyat ve onaysız ürün yakalanır", /Kartta yazan fiyat/.test(t) && /olmaması gereken ürün/.test(t), t); }
+    if (katVar) {
+      const yukle = f => { const y = path.join(KAT, f); if (fs.existsSync(y)) w.eval(fs.readFileSync(y, "utf8")); return fs.existsSync(y); };
+      if (yukle("index.js") && yukle("suzgec.js") && yukle("adlar.js")) {
+        const A = ["DEALS", "PRODUCT_SEEN", "PRODUCTS_SEEN_AT", "BRANDS", "PRODUCTS", "IMG_OK", "KATSUZ", "KATINDEX", "KATAD"], HAM = {}; A.forEach(k => { HAM[k] = JSON.stringify(w[k]); });
+        const kop = (...k) => { const o = {}; A.forEach(a => { o[a] = k.includes(a) ? JSON.parse(HAM[a]) : w[a]; }); return o; }, son = Math.max(...Object.values(w.PRODUCT_SEEN).map(v => Date.parse(v + ":00+03:00"))), t0 = son + 36e5;
+        const say = (l, yazi) => l.reduce((n, r) => n + r.bul.filter(b => b.yazi.startsWith(yazi)).reduce((a, b) => a + (b.n || 1), 0), 0), temel = D.veri(kop(), t0);
+        bak("site testi: sekiz başlık, hepsinde özet var", temel.length === 8 && temel.every(r => r.ozet && r.ad), temel.map(r => r.ad + ": " + r.ozet).join(" | "));
+        const dene = (ad, yazi, k, boz, t) => { const o = kop(...k); boz(o); const l = D.veri(o, t || t0), a = say(temel, yazi), b = say(l, yazi); bak("site testi yakalar: " + ad, b > a, a + " → " + b + " · " + yaz(l).slice(0, 300)); };
+        const ES = o => { for (const s in o.KATSUZ.m) for (const r of o.KATSUZ.m[s].r) if (r[5] >= 0 && r[3]) return [o.DEALS[r[5]], r, s]; }, ON = o => o.DEALS.find(d => D.onayli(d)), S0 = Object.keys(w.PRODUCT_SEEN)[0];
+        dene("mağaza 14 saattir okunmadı", "Mağaza okunamıyor", ["PRODUCT_SEEN"], o => { o.PRODUCT_SEEN[S0] = "2026-01-01T10:00"; });
+        dene("hiçbir şey okunmadı", "Hiçbir mağaza", [], () => {}, son + 40 * 36e5);
+        dene("dip fiyat bugünküden yüksek", "Ölçtüğümüz en düşük", ["DEALS"], o => { ON(o).dip = 1e6; });
+        dene("onaylı ürün kalmadı", "Onaylı ürün kalmamış", ["DEALS"], o => { o.DEALS.forEach(d => { d.r30 = d.onc = 0; }); });
+        dene("eski düşüş bugün düştü sanılır", "24 saat içinde yazıyor", ["DEALS"], o => { const d = ON(o); d.dz = t0 / 6e4 - 60; d.dd = 9; });
+        dene("düşüş saati gelecekte", "Düşüş saati gelecekte", ["DEALS"], o => { ON(o).dz = t0 / 6e4 + 600; });
+        dene("fiyat iki listede farklı", "Fiyat iki listede", ["DEALS"], o => { ES(o)[0].now += 100; });
+        dene("eski fiyat düşük", "Eski fiyat", ["KATSUZ"], o => { const r = ES(o)[1]; r[1] = r[0] - 1; });
+        dene("aynı ürün iki kez", "Aynı ürün listede", ["DEALS"], o => { o.DEALS[1] = Object.assign({}, o.DEALS[0]); });
+        dene("stokta olmayan ürün indirimde", "Mağazanın listesinde artık yok", ["KATSUZ"], o => { ES(o)[1][5] = -1; });
+        dene("tükenmiş beden", "Tükenmiş beden", ["KATSUZ", "DEALS"], o => { const [d, r] = ES(o); r[3] = "M"; d.sz = ["M", "L"]; });
+        dene("bedeni olmayan giyim", w.BRANDS.koton.name + ", bedeni", ["KATSUZ"], o => { const m = o.KATSUZ.m.koton; let i = 0; for (const e of m.p) { if (e[0] === "elbise") { m.r[i][3] = "STD"; return; } i += e[2]; } });
+        dene("kategori sayısı tutmuyor", "Kategoride yazan sayı", ["KATINDEX"], o => { o.KATINDEX.m.koton.elbise++; });
+        dene("sitede olmayan kategori", "Sitede karşılığı olmayan", ["KATINDEX"], o => { o.KATINDEX.m.koton.uzay = 5; });
+        dene("ürün iki listede farklı kategoride", "Ürün iki listede farklı", ["DEALS"], o => { const d = ES(o)[0]; d.p = d.p === "taki" ? "elbise" : "taki"; });
+        dene("adı başka kategoriyi söylüyor", "Adı başka", ["KATAD"], o => { const m = w.KATSUZ.m.koton; let i = 0; for (const e of m.p) { if (e[0] === "elbise") { o.KATAD.m.koton[i] = "Siyah Kadın Sneaker"; return; } i += e[2]; } });
+        dene("kazanç bağlantısı yok", "Satıştan kazanç", ["DEALS"], o => { delete o.DEALS[0].aff; });
+        const ds = await D.dosya(w, async u => fs.existsSync(path.join(KAT, u.slice(13)))), eks = await D.dosya(w, async u => !/koton-elbise\.js/.test(u)); bak("site testi: ürün dosyaları bulunur, eksik dosya yakalanır", ds[0].durum === "iyi" && eks[0].durum === "sorun" && eks[0].bul[0].n === 1, yaz(ds) + yaz(eks));
+      } else bak("site testi: süzgeç dizini hazır", !process.env.CI, "suzgec.js ya da adlar.js yok");
+    }
+    bak("site testi: ev terliği, takım elbise, cüzdan yanlış kategori sayılmaz; kazak pantolonda sayılır", !D.yanlisKategori("Gri Ev Terliği", "pijama") && !D.yanlisKategori("Slim Takım Elbise", "takim") && !D.yanlisKategori("Deri Cüzdan", "aksesuar") && D.yanlisKategori("Kadın Kazak", "pantolon") === "triko");
+    { const h = x.hatalar.filter(m => !/Could not load/.test(m)); bak("site testi: sayfa hatası yok", !h.length, h.join(" | ")); }; w.close();
+  } });
   bolum(12, async () => { {
     const w0 = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(w0);
     const u = (w0.DEALS || []).find(x => x.c !== "evtekstil" && (x.sz || []).length >= 3 && x.sz.includes("M") && x.sz.includes("L"));
