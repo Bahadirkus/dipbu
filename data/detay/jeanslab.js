@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-22T13:23", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-22T16:22", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/yesil-erkek-pantolon-p-363693": {"im":["D25219.D388.H527-1-251017074932387.jpg","D25219.D388.H527-2-251017074932498.jpg"]},
   "https://www.jeanslab.com/gomlek-p-323671": {"im":["76GALY10.N0132.003-1-260128010037082.jpg","76GALY10.N0132.003-2-260128010037233.jpg"]},
   "https://www.jeanslab.com/mont-p-336172": {"im":["77GAUD01.CQD55.899-1-240906075422973.jpg","77GAUD01.CQD55.899-2-240906075423154.jpg"]},
@@ -632,6 +632,7 @@
   "https://www.jeanslab.com/beyaz-erkek-sneaker-brooklyn-p-379513": {"im":["80YA3SD6.ZPB85.G03-1-260330104635343.jpg","80YA3SD6.ZPB85.G03-2-260330104635443.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-terlik-p-379524": {"im":["80YA3SQ1.71352.899-1-260330104636224.jpg","80YA3SQ1.71352.899-2-260330104636283.jpg"]},
   "https://www.jeanslab.com/gomlek-p-379900": {"im":["A20214.0PGBS.129-1-260408010052972.jpg","A20214.0PGBS.129-2-260408010053133.jpg"]},
+  "https://www.jeanslab.com/mayo-sort-p-379967": {"im":["A20536.0QKBF.E7395-1-260408010100600.jpg","A20536.0QKBF.E7395-2-260408010100682.jpg"]},
   "https://www.jeanslab.com/s-pagodha-slip-on-w-sneakers-p-380278": {"im":["Y03732.P8404.HA672-1-260408010128980.jpg","Y03732.P8404.HA672-2-260408010129069.jpg"]},
   "https://www.jeanslab.com/gomlek-p-380489": {"im":["D25196.D454.D418-1-260421082322903.jpg","D25196.D454.D418-2-260421082322959.jpg"]},
   "https://www.jeanslab.com/jean-mont-p-380595": {"im":["D28419.E362.082-1-260421082334063.jpg","D28419.E362.082-2-260421082334152.jpg"]},
@@ -643,6 +644,7 @@
   "https://www.jeanslab.com/beyaz-erkek-sneaker-trackstr-275-p-381433": {"im":["809P07293.001-1-260421082305768.jpg","809P07293.001-2-260421082305815.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-sneaker-trackstr-275-p-381443": {"im":["809P07293.003-1-260421082306439.jpg","809P07293.003-2-260421082306529.jpg"]},
   "https://www.jeanslab.com/beyaz-erkek-sneaker-boerum-p-381451": {"im":["809P07533.001-1-260421082307329.jpg","809P07533.001-2-260421082307399.jpg"]},
+  "https://www.jeanslab.com/mayo-sort-p-382879": {"im":["D28347.C331.J047-1-260522143018477.jpg","D28347.C331.J047-2-260522143018528.jpg"]},
   "https://www.jeanslab.com/esofman-p-383179": {"im":["D29348.E553.6484-1-260522143057542.jpg","D29348.E553.6484-2-260522143057610.jpg"]},
   "https://www.jeanslab.com/tulum-p-384305": {"im":["D29029.D522.1214-1-260630010042808.jpg","D29029.D522.1214-2-260630010042879.jpg"]},
   "https://www.jeanslab.com/tulum-p-384322": {"im":["D29029.D522.H871-1-260630010043417.jpg","D29029.D522.H871-2-260630010043485.jpg"]},
@@ -791,6 +793,7 @@
   "https://www.jeanslab.com/acik-yesil-cicek-desenli-kadin-gomlek-p-381733": {"im":["LV044F107G.3Q0-1-260502010032772.jpg","LV044F107G.3Q0-2-260502010032845.jpg"]},
   "https://www.jeanslab.com/acik-yesil-kadin-gomlek-p-381739": {"im":["LV044F154G.3Q0-1-260502010033141.jpg","LV044F154G.3Q0-2-260502010033183.jpg"]},
   "https://www.jeanslab.com/siyah-kadin-espadril-oblique-p-382103": {"im":["HW0HW02933.0GT-1-260520144956738.jpg","HW0HW02933.0GT-2-260520144956881.jpg"]},
+  "https://www.jeanslab.com/mayo-sort-p-382875": {"im":["D28342.A505.H871-1-260522143018152.jpg","D28342.A505.H871-2-260522143018249.jpg"]},
   "https://www.jeanslab.com/pembe-logolu-fermuarli-kadin-sweatshirt-p-383985": {"im":["V3RQ12.KB3P2.G67B-1-260616010050940.jpg","V3RQ12.KB3P2.G67B-2-260616010051028.jpg"]},
   "https://www.jeanslab.com/siyah-kadin-sneaker-vulc-flatf-laceup-p-384978": {"im":["HW0HW03265.BEH-1-260703010044266.jpg","HW0HW03265.BEH-2-260703010044340.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-logolu-cuzdan-p-389319": {"im":["X08844.P9181.T8013-1-260710010040150.jpg","X08844.P9181.T8013-2-260710010040248.jpg"]},
@@ -855,16 +858,13 @@
   "https://www.jeanslab.com/beyaz-bej-erkek-sneaker-the-greenwich-edge-p-377603": {"im":["EM0EM01752.02Z-1-260307010037850.jpg","EM0EM01752.02Z-2-260307010037928.jpg"]},
   "https://www.jeanslab.com/bej-kadin-sneaker-casual-fashion-runner-p-377688": {"im":["FW0FW09034.AFE-1-260305010055988.jpg","FW0FW09034.AFE-2-260305010056118.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-kadin-sapka-p-378159": {"im":["AW0AW17631.YBL-1-260307010036259.jpg","AW0AW17631.YBL-2-260307010036303.jpg"]},
+  "https://www.jeanslab.com/mayo-sort-p-379969": {"im":["A20519.0PLCA.9XX-1-260408010100188.jpg","A20519.0PLCA.9XX-2-260408010100304.jpg"]},
+  "https://www.jeanslab.com/mayo-sort-p-379975": {"im":["A20519.0PLCA.8AT-1-260408010059821.jpg","A20519.0PLCA.8AT-2-260408010059883.jpg"]},
   "https://www.jeanslab.com/kemer-p-380185": {"im":["X10538.P1660.H2382-1-260408010127361.jpg","X10538.P1660.H2382-2-260408010127422.jpg"]},
   "https://www.jeanslab.com/gomlek-p-380439": {"im":["D23616.D920.D418-1-260421082318025.jpg","D23616.D920.D418-2-260421082318105.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-keten-erkek-gomlek-p-381760": {"im":["MW0MW41530.YBR-1-260502010035769.jpg","MW0MW41530.YBR-2-260502010035805.jpg"]},
   "https://www.jeanslab.com/esofman-p-382771": {"im":["D15653.C235.G106-1-260522142943425.jpg","D15653.C235.G106-2-260522142943966.jpg"]},
   "https://www.jeanslab.com/gomlek-p-384250": {"im":["D27681.E356.H944-1-260630010032897.jpg","D27681.E356.H944-2-260630010032988.jpg"]},
   "https://www.jeanslab.com/gumus-siyah-kadin-multi-iii-charms-el-cantasi-p-389331": {"im":["X10804.P9136.HB520-1-261102144623714.jpg","X10804.P9136.HB520-2-261102144623847.jpg"]},
-  "https://www.jeanslab.com/gumus-kadin-charm-brave-charms-el-cantasi-p-389335": {"im":["X10875.P9132.HA060-1-261102144630655.jpg","X10875.P9132.HA060-2-261102144630742.jpg"]},
-  "https://www.jeanslab.com/gumus-kadin-charm-party-charms-el-cantasi-p-389336": {"im":["X10876.P9132.HA060-1-261102144630844.jpg","X10876.P9132.HA060-2-261102144630924.jpg"]},
-  "https://www.jeanslab.com/siyah-kadin-charm-lock-ii-charms-p-389337": {"im":["X10880.P9191.H1669-1-261102144632144.jpg","X10880.P9191.H1669-2-261102144632247.jpg"]},
-  "https://www.jeanslab.com/siyah-erkek-capraz-canta-p-390223": {"im":["50563525.007-1-260730142208687.jpg","50563525.007-2-260730142208757.jpg"]},
-  "https://www.jeanslab.com/elbise-p-391053": {"im":["WELI2602.BRD-1-261116132328286.jpg","WELI2602.BRD-2-261116132329163.jpg"]},
-  "https://www.jeanslab.com/elbise-p-391056": {"im":["WELI2603.YSL-1-261116132329836.jpg","WELI2603.YSL-2-261116132330199.jpg"]}
+  "https://www.jeanslab.com/gumus-kadin-charm-brave-charms-el-cantasi-p-389335": {"im":["X10875.P9132.HA060-1-261102144630655.jpg","X10875.P9132.HA060-2-261102144630742.jpg"]}
 } };

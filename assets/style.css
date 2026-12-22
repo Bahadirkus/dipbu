@@ -635,7 +635,7 @@ body.sheet-open{overflow:hidden}
 .fseg button{min-height:44px;border-radius:10px;font-size:15px;font-weight:600}
 .fseg button.on{background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .fs-foot{padding:12px 16px calc(12px + var(--safe-b));border-top:1px solid var(--line);background:var(--paper)}
-.fs-foot .btn[disabled]{background:var(--fog-2);color:var(--muted)}
+.fs-foot .btn[disabled],.it-bar .btn[disabled]{background:var(--fog-2);color:var(--muted)}
 
 /* Dipbu sepeti */
 .cart-btn{position:relative}
@@ -1332,6 +1332,14 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .ksa b{margin-top:5px;font-size:12px}
 .ksa small{font-size:11.5px;color:var(--ink-2);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ksa em{font-style:normal;font-size:12.5px;font-weight:700}
+.tum-bas{display:flex;align-items:center;gap:4px;margin-left:-10px}
+.sheet .tum-ara{flex:none;margin-top:8px}
+.tum-ara input{font-size:16px}
+.sheet .tum-suz,.sheet .tum-tur{flex:none;margin:0 -16px;padding:10px 16px 0}
+.tum-suz select{max-width:114px;font-size:14px;padding:0 28px 0 14px;text-overflow:ellipsis}
+#tum-say{margin:10px 0 0;font-size:13.5px}
+#tum-g{height:56vh;max-height:56vh;margin-bottom:0;align-content:start}
+.tum-daha{grid-column:1/-1}
 /* ana sayfada Dipbu AI kısa yolu */
 .ai-serit{display:flex;gap:8px;margin:2px 16px 14px}
 .ai-s-yaz{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:16px;background:var(--fog);color:var(--ink)}

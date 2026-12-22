@@ -96,6 +96,7 @@ INCELEME_EPOSTA = "test@dipbu.app"
 APPLE_BUNDLE = "app.dipbu"
 GOOGLE_PLAY_PAKET = "app.dipbu"
 
-# Zamanlanmış iş: günün kombini görsellerini sistem üretir (yarım saatte bir; görsel varsa bir şey yapmaz)
+# Zamanlanmış iş: günün kombini görsellerini sistem üretir (7 ve 37; görsel varsa bir şey yapmaz). 24: feed'ler TR 00:23 ve 12:23'te
+# hazır olunca ürün yenilemeyi başlatır (api/guncelleme.js; gizli değişken GITHUB_ANAHTAR). Tek satır = tek zamanlanmış görev hakkı.
 [triggers]
-crons = ["7,37 * * * *"]
+crons = ["7,24,37 * * * *"]
