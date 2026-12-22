@@ -681,7 +681,7 @@ const b64u = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,
 const b64uMetin = s => b64u(new TextEncoder().encode(s));
 const pemDer = pem => { const t = atob(String(pem).replace(/-----[^-]+-----/g, "").replace(/\\n/g, "").replace(/\s+/g, "")); const a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a.buffer; };
 const jwsIc = jws => { try { const p = String(jws).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(atob(p + "===".slice((p.length + 3) % 4))))); } catch (e) { return null; } };
-async function jwtImzala(alg, anahtarPem, bas, ic) {
+export async function jwtImzala(alg, anahtarPem, bas, ic) {
   const giris = b64uMetin(JSON.stringify(bas)) + "." + b64uMetin(JSON.stringify(ic));
   const key = await crypto.subtle.importKey("pkcs8", pemDer(anahtarPem), alg === "ES256" ? { name: "ECDSA", namedCurve: "P-256" } : { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   const imza = await crypto.subtle.sign(alg === "ES256" ? { name: "ECDSA", hash: "SHA-256" } : "RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(giris));
