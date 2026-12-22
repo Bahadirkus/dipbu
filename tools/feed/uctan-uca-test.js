@@ -36,6 +36,7 @@ const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen")
 const duzRow = K => Object.values(K).flatMap(o => o.r.map(a => ({ n: a[0], now: a[1], u: o.ub + a[3], im: JSON.stringify(a), sz: a[6] }))), SA = duzRow(katOf("konyalisaat")).filter(x => /PWG/.test(x.n)), SP = duzRow(katOf("sportive")).filter(x => /Monarch/.test(x.n));
 const bul = (K, k, re) => (((K[k] || {}).r) || []).find(a => re.test(a[0])) || null;
 const T2 = [
+  ["okuma denetimi (izle) last-run.json'a yazılır: her mağaza var, sağlam mağazada sorun yok", (() => { const z = JSON.parse(fs.readFileSync(path.join(T, "tools", "feed", "last-run.json"), "utf8")).izle || { m: {} }; return require("./stores.json").every(c => z.m[c.store]) && !z.m.koton.d && z.m.koton.s.slice(-1)[0] > 0 && Array.isArray(z.t.l); })()],
   ["aynı grupta adı farklı satır başka ürün sayılır, renk olarak eklenmez", !Object.values(rn.m).some(l => l.some(a => /Koşu/.test(a[0]))) && !(pw.DEALS || []).some(x => x.s === "colins" && /Koşu/.test(x.n))],
   ["renk birleştirme: iki renk katalogda aynı model kimliğiyle", sw.length === 2 && !!sw[0][10] && sw[0][10] === sw[1][10]],
   ["renk birleştirme: dip listesinde modelin yalnızca bir rengi", (pw.DEALS || []).filter(x => x.s === "colins" && /Sweatshirt/.test(x.n)).length === 1],

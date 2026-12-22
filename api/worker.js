@@ -14,13 +14,15 @@ const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında de
 const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek, uyeDonus } from "./uye.js";
-import { Manken, mankenUcu, gkMankenUret } from "./manken.js";
+import { Manken, mankenUcu, gkMankenUret, MODEL_MANKEN } from "./manken.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, frenSiniri } from "./hak.js";
 import { metinUsd } from "./maliyet.js";
 import { guncellemeTik, guncellemeOku } from "./guncelleme.js";
 import { yayinBak } from "./yayin-bak.js";
+import { yapay, cagir, yanit, YEDEK, SINAV_RESIM } from "./yapay.js";   // yazı ve fotoğraf modelleri, yedekleri
+import { izlemeTik } from "./izleme.js";
 import { anlikIstek } from "./anlik.js";
-import { Avatar, avatarUcu, avatarHesapSil } from "./avatar.js";
+import { Avatar, avatarUcu, avatarHesapSil, MODEL_AVATAR } from "./avatar.js";
 import { Bildirim, bildirimIstek, bildirimNesne, bildirimUye, bildirimHesapSil, saOku } from "./bildirim.js";
 import { yonetimAcik } from "./yonetim.js";
 import { ozetVar } from "./ozet.js";
@@ -95,14 +97,14 @@ function jsonBul(t) {
   try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
 }
 // olcu (isteğe bağlı): modelin bildirdiği kullanımdan maliyet { usd } (ölçülemezse null); yalnızca yönetim özeti için
-async function modelSor(env, resim, semali, olcu) {
+async function modelSor(env, resim, semali, olcu, sinav) {   // sinav: yalnızca bu model denenir (haftalık sınav)
   const mesaj = [{ role: "system", content: ISTEM }, { role: "user", content: [
     { type: "text", text: "Bu fotoğraftaki kombini çıkar." }, { type: "image_url", image_url: { url: resim } }] }];
   const o = { messages: mesaj, max_tokens: 420, temperature: 0.1 };   // tarif 3-7 kelime: ayrıntı eşleşmeyi güçlendirir
   if (semali) o.response_format = { type: "json_schema", json_schema: SEMA };   // şemasız da çalışır: yanıt metninden JSON ayıklanır
-  const r = await env.AI.run(modelAdi(env), o);
-  if (olcu) olcu.usd = metinUsd(modelAdi(env), r);
-  return jsonBul(r && (r.response !== undefined ? r.response : r));
+  const { r, model } = sinav ? { r: await cagir(env, sinav, o), model: sinav } : await yapay(env, "foto", modelAdi(env), o, defter(env));
+  if (olcu) olcu.usd = metinUsd(model, r);
+  return jsonBul(yanit(r));
 }
 
 /* ===== /asistan: yazıyla alışveriş =====
@@ -184,7 +186,7 @@ function asTemizle(j) {
     baslik: ilk(kisa(j && j.baslik, 60)), parcalar, arama: kisa(j && j.arama, 80), cevap: kisa(j && j.cevap, 400),
     oneriler: (Array.isArray(j && j.oneriler) ? j.oneriler : []).map(o => ilk(kisa(o, 40))).filter(Boolean).slice(0, 4) };
 }
-async function asistanSor(env, g, olcu) {
+async function asistanSor(env, g, olcu, sinav) {
   const bil = g.bilinen || {}, satir = [];
   if (Array.isArray(g.gecmis)) g.gecmis.slice(-6).forEach(m => { const t = kisa(m && m.metin, 300); if (t) satir.push((m.rol === "asistan" ? "Asistan: " : "Kullanıcı: ") + t); });
   const kombin = Array.isArray(g.kombin) ? g.kombin.slice(0, 8).map(p => "- " + kisa(p.arama, 60) + " (" + kisa(p.kategori, 12) + ", " + kisa(p.renk, 10) + ")").join("\n") : "";
@@ -192,11 +194,17 @@ async function asistanSor(env, g, olcu) {
     "Bilinenler: cinsiyet " + (CINS.includes(bil.cinsiyet) ? bil.cinsiyet : "belirsiz") + (bil.cinsiyet === "cocuk" && (bil.cocuk === "kiz" || bil.cocuk === "erkek") ? " (" + (bil.cocuk === "kiz" ? "kız" : "erkek") + " çocuk)" : "") + ", bütçe " + (+bil.butce > 0 ? Math.round(+bil.butce) + " TL" : "yok") +
       (/^(kis|ilkbahar|yaz|sonbahar)$/.test(bil.mevsim || "") ? ", mevsim " + { kis: "kış", ilkbahar: "ilkbahar", yaz: "yaz", sonbahar: "sonbahar" }[bil.mevsim] + " (Türkiye)" : "") + "\n" +
     (kombin ? "Mevcut kombin:\n" + kombin + "\n" : "") + "Kullanıcının yeni mesajı: " + kisa(g.metin, 500);
-  const r = await env.AI.run(metinModeli(env), { messages: [{ role: "system", content: AS_ISTEM }, { role: "user", content: icerik }], max_tokens: 700, temperature: 0.3,
-    response_format: { type: "json_schema", json_schema: AS_SEMA } });
-  if (olcu) olcu.usd = metinUsd(metinModeli(env), r);
-  return jsonBul(r && (r.response !== undefined ? r.response : r));
+  const o = { messages: [{ role: "system", content: AS_ISTEM }, { role: "user", content: icerik }], max_tokens: 700, temperature: 0.3,
+    response_format: { type: "json_schema", json_schema: AS_SEMA } };
+  const { r, model } = sinav ? { r: await cagir(env, sinav, o), model: sinav } : await yapay(env, "yazi", metinModeli(env), o, defter(env));
+  if (olcu) olcu.usd = metinUsd(model, r);
+  return jsonBul(yanit(r));
 }
+/* İzlenen modeller ve sınav soruları (api/izleme.js). Geçme: gerçek istekle aynı istem ve şemayla, resimdeki kırmızı üst ya da yazıdaki siyah bot bulunur. */
+const izlenen = env => ({ foto: modelAdi(env), yazi: metinModeli(env), asil: [modelAdi(env), metinModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR],
+  modeller: [...new Set([modelAdi(env), metinModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR, ...YEDEK.foto, ...YEDEK.yazi])],
+  sina: async (is, m) => is === "foto" ? temizle(await modelSor(env, SINAV_RESIM, true, null, m)).parcalar.some(p => p.renk === "kirmizi")
+    : (j => /bot/i.test(j.arama + JSON.stringify(j.parcalar)) && j.niyet !== "diger" && !!j.cevap)(asTemizle(await asistanSor(env, { metin: "siyah kadın bot arıyorum" }, null, m))) });
 
 // Girişte: cihaz hesaba bağlanır, yeni hesapta "kayıt" sayılır, davet kodu uygulanır; hesap silinince haklar özetle saklanır
 const UYE_KANCA = {
@@ -223,6 +231,7 @@ export default {
   async scheduled(event, env, ctx) { const D = defter(env); if (D) ctx.waitUntil(guncellemeTik(env, D).catch(() => {}));   // ürün yenilemeyi başlatır (api/guncelleme.js)
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 24) return;   // bu dakika yalnızca ürün yenileme içindir
     if (D) ctx.waitUntil(yayinBak(env, D, o => bildirimNesne(env).denemeGonder(o)).catch(() => {}));   // yayın durduysa haber ver
+    if (D && new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 37) ctx.waitUntil(izlemeTik(env, D, o => bildirimNesne(env).denemeGonder(o), izlenen(env)).catch(() => {}));   // kur, model duyuruları, bozulan mağaza (api/izleme.js)
     ctx.waitUntil(gkMankenUret(env)); if (D) ctx.waitUntil(D.temizle().catch(() => {}));
     const B = bildirimNesne(env); if (B) ctx.waitUntil(B.tik().catch(() => {})); },   // bildirimler kendi alarmıyla çalışır; bu yedeği
   async fetch(req, env, ctx) {
