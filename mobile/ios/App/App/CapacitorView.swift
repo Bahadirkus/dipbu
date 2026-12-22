@@ -131,6 +131,12 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     var resumeScript = ""
     private var devamNo = 0
     private let devam = UIButton(type: .system)
+    private let baslik = UILabel()
+    // Sayfa kullanıcıya açıkken mağaza adının yerinde duran, değiştirilemeyen adres satırı
+    private let adres = AdresSatiri()
+    // Ekranda gerçekten açık olan sayfanın adresi. web.url açılmakta olan sayfayı da gösterir; içerik gelmeden adres değişmiş görünmesin
+    private var acikSayfa: URL?
+    private var izle: [NSKeyValueObservation] = []
     var coverMax: TimeInterval = 45
     var onEvent: ((String, [String: Any]) -> Void)?
 
@@ -174,16 +180,26 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         close.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
         close.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
         close.setContentHuggingPriority(.required, for: .horizontal)
+        close.setContentCompressionResistancePriority(.required, for: .horizontal)      // uzun alan adı "Kapat"ı ekrandan itmesin
 
-        let name = UILabel()
-        name.text = storeTitle
-        name.font = .systemFont(ofSize: 17, weight: .semibold)
-        name.textAlignment = .center
+        baslik.text = storeTitle
+        baslik.font = .systemFont(ofSize: 17, weight: .semibold)
+        baslik.textAlignment = .center
+        adres.isHidden = true
+        adres.addTarget(self, action: #selector(adresTapped), for: .touchUpInside)
+        izle = [
+            // Sayfa yenilenmeden değişen yol (aynı alan adı): tam adres güncel kalsın
+            web.observe(\.url) { [weak self] w, _ in
+                guard let self = self, let y = w.url, let a = self.acikSayfa, y.host == a.host, y.scheme == a.scheme else { return }
+                self.acikSayfa = y; self.adresYaz()
+            },
+            web.observe(\.hasOnlySecureContent) { [weak self] _, _ in self?.adresYaz() }
+        ]
 
         // Mağaza adı tam ortada dursun: solda "Kapat" kadar yer sağda da bırakılır
         let bosluk = UIView()
 
-        let head = UIStackView(arrangedSubviews: [close, name, bosluk])
+        let head = UIStackView(arrangedSubviews: [close, baslik, adres, bosluk])
         head.axis = .horizontal
         head.alignment = .center
         head.spacing = 12
@@ -277,6 +293,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         yukleme.sifirla()
         yukleme.adimaGec(adim)
         statusBox.isHidden = true
+        adresGoster(false)
         cover.alpha = 1
         cover.isHidden = false
         phase = 2
@@ -308,10 +325,33 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         let ac = { [weak self] in
             guard let self = self else { return }
             self.statusBox.isHidden = (self.status.text ?? "").isEmpty
+            self.adresGoster(true)
             UIView.animate(withDuration: 0.3, delay: delay, options: [.curveEaseOut], animations: { self.cover.alpha = 0 }, completion: { _ in if self.cover.alpha == 0 { self.cover.isHidden = true } })
         }
         // Halka yalnızca ödeme (ya da istenen dolu sepet) ekranına gerçekten varıldıysa tamamlanır; yarıda durulduysa ekran olduğu gibi açılır
         if lastCode == "pay" || (lastCode == "cart" && adimSayisi == 2) { yukleme.bitir(ac) } else { ac() }
+    }
+
+    // Hazırlık ekranında mağaza adı, sayfa açıkken adres satırı görünür (ikisi aynı yerde durur, satır eklenmez)
+    private func adresGoster(_ acik: Bool) {
+        let g = acik && !(acikSayfa?.host ?? "").isEmpty
+        adres.isHidden = !g
+        baslik.isHidden = g
+    }
+
+    private func adresYaz() {
+        guard let u = acikSayfa, let h = u.host?.lowercased(), !h.isEmpty else { return }
+        // Geçersiz sertifikalı sayfayı iOS hiç açmaz; içinde şifresiz içerik varsa da kilit gösterilmez
+        adres.yaz(h.hasPrefix("www.") ? String(h.dropFirst(4)) : h, guvenli: u.scheme == "https" && web.hasOnlySecureContent && web.serverTrust != nil)
+        if cover.isHidden || cover.alpha == 0 { adresGoster(true) }
+    }
+
+    @objc private func adresTapped() {
+        guard !closed, presentedViewController == nil, let u = acikSayfa else { return }
+        let tam = u.absoluteString
+        let a = UIAlertController(title: adres.guvenli ? "Güvenli bağlantı" : "Güvenli olmayan bağlantı", message: tam.count > 300 ? String(tam.prefix(300)) + "…" : tam, preferredStyle: .alert)
+        a.addAction(UIAlertAction(title: "Tamam", style: .default))
+        present(a, animated: true)
     }
 
     // Ölçüm kaydı: yalnızca geliştirme derlemesinde konsola yazılır (geçen süre + olay)
@@ -463,6 +503,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private var hazirNav: WKNavigation?
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         commitNo += 1
+        acikSayfa = webView.url
+        adresYaz()
+        if status.text == "Sayfa açılamadı" { say("") }      // sonraki sayfa açıldıysa eski uyarı kalmasın
         kayit("sayfa geldi: \(webView.url?.path ?? "")\((webView.url?.query ?? "").contains("transaction_id=") ? " [takip bilgisi var]" : "")")
         hazirBak(navigation, commitGen: commitNo, ilk: Date())
     }
@@ -581,6 +624,61 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         a.addAction(UIAlertAction(title: "Tamam", style: .default) { _ in completionHandler(true) })
         present(a, animated: true)
     }
+}
+
+// MARK: - Adres satırı
+
+/// Safari'deki gibi, açık sayfanın alan adı ve bağlantı güvenliyse kilit. Yazılamaz; dokununca tam adres gösterilir.
+final class AdresSatiri: UIControl {
+    private let kilit = UIImageView()
+    private let yazi = UILabel()
+    private(set) var guvenli = false
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .tertiarySystemFill
+        layer.cornerRadius = 10
+        layer.cornerCurve = .continuous
+        kilit.image = UIImage(systemName: "lock.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold))
+        kilit.tintColor = .secondaryLabel
+        kilit.setContentHuggingPriority(.required, for: .horizontal)
+        kilit.setContentCompressionResistancePriority(.required, for: .horizontal)
+        yazi.font = .systemFont(ofSize: 15)
+        yazi.textColor = .label
+        yazi.lineBreakMode = .byTruncatingHead      // uzun adreste asıl alan adı (sonu) hep görünür
+        let s = UIStackView(arrangedSubviews: [kilit, yazi])
+        s.spacing = 5
+        s.alignment = .center
+        s.isUserInteractionEnabled = false
+        s.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(s)
+        let y = heightAnchor.constraint(equalToConstant: 36)
+        y.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            y,
+            s.centerXAnchor.constraint(equalTo: centerXAnchor),
+            s.centerYAnchor.constraint(equalTo: centerYAnchor),
+            s.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 10)
+        ])
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityHint = "Tam adresi gösterir"
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) kullanılmıyor") }
+
+    func yaz(_ alan: String, guvenli g: Bool) {
+        guvenli = g
+        kilit.isHidden = !g
+        yazi.text = g ? alan : "Güvenli değil: " + alan
+        yazi.lineBreakMode = g ? .byTruncatingHead : .byTruncatingMiddle
+        accessibilityLabel = (g ? "Güvenli bağlantı, " : "Güvenli olmayan bağlantı, ") + alan
+    }
+
+    override var isHighlighted: Bool { didSet { alpha = isHighlighted ? 0.5 : 1 } }
+
+    // Dokunma alanı en az 44 nokta
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { bounds.insetBy(dx: 0, dy: min(0, (bounds.height - 44) / 2)).contains(point) }
 }
 
 // MARK: - Sepet hazırlık ekranı
@@ -714,7 +812,28 @@ final class SepetYukleme: UIView {
             s.ikon.image = UIImage(systemName: bitti ? "checkmark.circle.fill" : simdi ? "circle.inset.filled" : "circle")
             s.ikon.tintColor = bitti || simdi ? SepetYukleme.vurgu : .tertiaryLabel
             s.yazi.textColor = simdi ? .label : bitti ? .secondaryLabel : .tertiaryLabel
+            nabiz(s.ikon.layer, simdi)
         }
+    }
+
+    /// Süren adımın yuvarlağı nabız gibi atar: uzun süren adımda ekran donmuş sanılmasın. Hareketi Azalt açıksa boyu değişmez, yalnızca yavaşça soluklaşır
+    private func nabiz(_ k: CALayer, _ acik: Bool) {
+        guard acik else { k.removeAnimation(forKey: "nabiz"); return }
+        let sakin = UIAccessibility.isReduceMotionEnabled
+        let sol = CABasicAnimation(keyPath: "opacity")
+        sol.fromValue = 1
+        sol.toValue = sakin ? 0.55 : 0.35
+        let boy = CABasicAnimation(keyPath: "transform.scale")
+        boy.fromValue = 1
+        boy.toValue = sakin ? 1 : 0.84
+        let g = CAAnimationGroup()
+        g.animations = [sol, boy]
+        g.duration = sakin ? 1.4 : 0.75
+        g.autoreverses = true
+        g.repeatCount = .infinity
+        g.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        g.isRemovedOnCompletion = false      // uygulama arka plandan dönünce de sürsün
+        k.add(g, forKey: "nabiz")
     }
 }
 
