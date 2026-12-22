@@ -43,6 +43,9 @@ jobs:
       # "Tüm ürünler"de süzgeç açılınca 220 dosya yerine bu dosya iner (tools/build-suzgec.js).
       - name: Süzgeç dizinini üret
         run: node tools/build-suzgec.js data/katalog data/products.js
+      # Ana sayfa bu küçük listeyle hemen açılır, tam liste arkadan iner.
+      - name: İlk ekran listesini üret
+        run: node tools/build-ilk.js
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Hızlı denetimler ve günün kombini
