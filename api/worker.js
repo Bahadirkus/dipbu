@@ -24,7 +24,8 @@ import { Avatar, avatarUcu, avatarHesapSil } from "./avatar.js";
 import { Bildirim, bildirimIstek, bildirimNesne, bildirimUye, bildirimHesapSil, saOku } from "./bildirim.js";
 import { yonetimAcik } from "./yonetim.js";
 import { ozetVar } from "./ozet.js";
-export { Uye, Manken, Defter, Avatar, Bildirim };
+import { Dogrula, epostaIstek } from "./eposta.js";
+export { Uye, Manken, Defter, Avatar, Bildirim, Dogrula };
 const IZINLI_KOKEN = /^(https:\/\/(www\.)?dipbu\.app|capacitor:\/\/localhost|ionic:\/\/localhost|https?:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const EN_BUYUK = 1600000;   // gövde sınırı (uygulama fotoğrafı 640 piksele küçültüp ~60 KB gönderir)
 
@@ -234,6 +235,7 @@ export default {
     if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
     if (url.pathname.startsWith("/uye/donus/")) return uyeDonus(req, env, url, cevap, izinli);   // Google/Apple dönüşü (köken sağlayıcı)
     if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli, UYE_KANCA); }
+    if (url.pathname.startsWith("/eposta/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return epostaIstek(req, env, url, cevap, izinli); }   // teslimat e-postasını doğrulama (api/eposta.js)
     if (url.pathname.startsWith("/hak/")) return hakIstek(req, env, url, cevap, izinli);
     if (url.pathname.startsWith("/bildirim/")) return bildirimIstek(req, env, url, cevap, izinli);   // fiyat alarmları, kampanya, bildirim listesi (api/bildirim.js)
     if (url.pathname === "/avatar" || url.pathname.startsWith("/avatar/")) return avatarUcu(req, env, url, cevap, izinli);   // Kendinde gör: avatar (api/avatar.js)

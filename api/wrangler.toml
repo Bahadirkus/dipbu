@@ -60,6 +60,19 @@ new_sqlite_classes = ["Avatar"]
 tag = "bildirim-v1"
 new_sqlite_classes = ["Bildirim"]
 
+# Teslimat adresindeki e-postayı doğrulama kodu (api/eposta.js). Cloudflare panelinde Email Service > Email Sending > Onboard Domain ile
+# dipbu.app açılmalı; açılana kadar uç "kapali" döner ve uygulama adresi ikinci kez yazdırır. Workers Paid: ayda 3.000 e-posta dahil, sonrası 1.000'i 0,35 $.
+[[durable_objects.bindings]]
+name = "DOGRULA"
+class_name = "Dogrula"
+
+[[send_email]]
+name = "EMAIL"
+
+[[migrations]]
+tag = "dogrula-v1"
+new_sqlite_classes = ["Dogrula"]
+
 # Ürün fotoğraflarını modele vermeden önce küçültmek için (ücretsiz plan: ayda 5.000 dönüşüm)
 [images]
 binding = "IMAGES"
