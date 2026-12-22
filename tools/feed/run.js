@@ -319,14 +319,12 @@ async function readStore(cfg) {
      sisteminden gelen kuruş gürültüsüdür; kartta "%0" yazan ürüne onay vermek rozeti değersizleştirir. */
   const yeterli = (ref, now) => ref > now && ref - now >= 5 && (ref - now) / ref >= 0.01;
   const olculen = r => !r.toplu && ((r.r30 > r.now && r.tk >= 1 && yeterli(r.r30, r.now)) || (r.dd >= 0 && r.dd <= 30 && yeterli(r.onc, r.now)));
-  /* Hangi ürünü ölçümümüzle yargılayabiliriz: düşüşü gördüysek (onc) ya da en az 30 gündür ölçüyorsak.
-     30 gün, Fiyat Etiketi Yönetmeliği'nin ölçütü ve sitede kullanıcıya verdiğimiz söz. Daha kısa bir pencerede
-     "fiyat düşmedi" demek haksızlık olur: indirim biz ölçmeye başlamadan önce başlamış olabilir ve 7 günlük
-     geçmiş üç hafta önceki bir düşüşü göremez. O ürünler mağazanın kendi indirimiyle aday kalır ama
-     "Dipbu onaylı" sayılmaz. */
-  const yargila = r => (r.r30 > 0 && r.tk >= 30) || r.onc > 0;
-  // Onaylı ürün her hâlükârda girer; onaysız ürün yalnızca henüz yargılayamadığımız ve mağazanın %30+ indirim yazdığı üründür
-  const secilir = r => olculen(r) || (!yargila(r) && magPct(r) >= 0.3);
+  /* Onaysız ürün: düşüşünü ölçemediğimiz ama mağazanın %30+ indirim yazdığı ürün, ne kadar süredir izlersek izleyelim listede kalır;
+     uygulama onu mağazanın yüzdesiyle, onay işareti olmadan gösterir. Eskiden 30 gün izlenip düşüşü görülmeyen ürün atılıyordu:
+     indirimi biz ölçmeye başlamadan önce başlayan mağazalar 30. günde boşalacaktı (22 Aralık 2026, Bahadır'ın kararı). */
+  const secilir = r => olculen(r) || magPct(r) >= 0.3;
+  // Yalnızca okuma özeti için: 30 gün izlendiği ya da eski bir düşüşü görüldüğü hâlde son 30 günde ölçülmüş düşüşü olmayan ürün
+  const dususYok = r => (r.r30 > 0 && r.tk >= 30) || r.onc > 0;
   const puan = r => {
     /* Kıyas fiyatı = savunabildiğimiz en yüksek referans: önce düşüşten önceki kendi ölçümümüz (onc),
        sonra son 30 günün en düşüğü (r30), en son mağazanın yazdığı eski fiyat. */
@@ -346,7 +344,7 @@ async function readStore(cfg) {
   const perCat = {}, out = [];
   const gor = GIZLE ? rows.filter(r => !r.gizli) : rows;   // gizlenen ürün listeye, kataloga ve aramaya girmez
   rows.forEach(r => { delete r.gizli; });
-  rows.forEach(r => { r.pz = puan(r); if (olculen(r)) sayac.gercek++; else if (yargila(r)) sayac.sahte++; else sayac.yeni++; });
+  rows.forEach(r => { r.pz = puan(r); if (olculen(r)) sayac.gercek++; else if (dususYok(r)) sayac.sahte++; else sayac.yeni++; });
   /* Dipbu onaylı ürünler (düşüşü kendi ölçümümüzde gördüklerimiz) kategori kotasına takılmadan listeye girer: işimizin aslı budur
      (yalnızca mağaza başına CAP_ONAYLI üst sınırı var; puanı yüksek olan önce).
      Mağazanın kendi indirim iddiasıyla gelen adaylar kalan kontenjanı doldurur (mağaza başına CAP_STORE, kategori başına CAP_CAT). */
@@ -477,7 +475,7 @@ function hYaz(file, H, day) {
     if (tz.lm || tz.etag) console.log("     feed üretim: " + (tz.lm || "-") + (tz.etag ? " · etag " + tz.etag : ""));
     if (r.alanlar) console.log("     feed alanları: " + r.alanlar);
     report.stores.push({ store: cfg.store, ok, etag: tz.etag || "", lm: tz.lm || "", items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, kesik: r.kesik, secs: Math.round((Date.now() - t0) / 1000), error: r.error, beden: r.beden });
-    console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", indirim değil " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : "") +
+    console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", düşüşü ölçülmeyen " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : "") +
       (r.kesik && Object.keys(r.kesik).length ? ", katalog sınırına takılan: " + Object.entries(r.kesik).sort((x, y) => y[1] - x[1]).map(x => x[0] + " " + x[1]).join(", ") : ""))));
     if (ok) {
       fs.writeFileSync(path.join(raw, cfg.store + ".json"), JSON.stringify({ store: cfg.store, type: "feed", origin: new URL(r.rows[0].u).origin, at: report.at, lists: [cfg.slug], thumb: "", n: r.rows.length, rows: r.rows, aday: r.tum || undefined }));
