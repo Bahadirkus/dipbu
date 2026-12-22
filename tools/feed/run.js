@@ -28,6 +28,7 @@ const AYNI = require("./ayni.js");   // aynı ürün birden çok mağazadaysa ya
 const AYIR = require("./ayir.js");   // aynı grupta ve renkte duran ayrı modeller; ad ile bağlantı denetimi
 const SINIF = require("./sinif.js");   // kategori ve kimin için (kadın / erkek / çocuk) kuralları
 let BDURUM = { v: 1, u: {} };
+const SEPETTE = require("./sepette.js");
 const BADAY = {};   // mağaza → sayfası okunacak ürünler (katalog dalına beden-aday.json olarak yazılır)
 const kucukTR = s => String(s || "").toLocaleLowerCase("tr-TR");
 /* Marka adı (stores.json): "markaAd" feed'deki yazımı sitedeki yazıma çevirir ("TAÇ" → "Taç", "LumberJack" → "Lumberjack");
@@ -314,6 +315,7 @@ async function readStore(cfg) {
   /* Beden kuralı: feed'de gerçek bedeni olmayan ürünün bedenleri sayfa okumasından (38 saatten yeniyse) doldurulur;
      yine bedeni olmayan ürün "gizli" işaretlenir. Fiyat geçmişi her ürün için eskisi gibi tutulur (gizlenen de ölçülür). */
   const BZ = cfg.bolum === "ev" ? null : BEDEN.uygula(cfg, rows, BDURUM, Math.floor(Date.now() / 60000));
+  if (cfg.sepetSayfa) { const z = SEPETTE.uygula(cfg.sepetSayfa, rows, prices, BDURUM, Math.floor(Date.now() / 60000)); if (z.aday.length) BADAY[cfg.store] = z.aday; console.log("     yalnız sepette geçerli fiyat: aday " + z.aday.length + ", sayfada görülen " + z.gorulen + ", feed ucuz kalmış, fiyatı sayfadan alınan " + z.duzelen + ", tükenen bedeni düşen " + z.tukenen); }
   rows.forEach(r => { delete r.gt; });
   let sayfaFiyat = 0;
   { const f = BEDEN.sayfaFiyat(cfg, rows, prices, BDURUM, (global.__feedTazelik || {}).lm, Math.floor(Date.now() / 60000));

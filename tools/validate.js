@@ -140,6 +140,7 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
     if (!PRODS.has(x.p) || x.p === "genel") err(`${id}: geçersiz kategori "${x.p}"`);
     if (!Array.isArray(x.g) || (!x.g.length && !EVK.has(x.p)) || x.g.some(g => !GENS.has(g))) err(`${id}: geçersiz cinsiyet`);
     if (x.bp !== undefined && !(x.bp > 0 && x.bp < x.now && typeof x.bl === "string" && x.bl.trim().length > 0)) err(`${id}: sepet fiyatı (bp) etiket fiyatından düşük olmalı ve teklif adı (bl) yazmalı`);
+    if (x.et !== undefined && !(x.et > x.now)) err(`${id}: etiket fiyatı (et) sepette geçerli fiyattan yüksek olmalı`);
     if (W.PRODUCT_COLLECT && !W.PRODUCT_COLLECT[x.s]) err(`${id}: mağaza otomatik doğrulanan mağazalar arasında değil`);
     if (x.sz !== undefined && (!Array.isArray(x.sz) || !x.sz.length || x.sz.some(v => typeof v !== "string" || !v || v.length > 12))) err(`${id}: sz (stoktaki bedenler) geçersiz`);
     if (x.q !== undefined && !(Number.isInteger(x.q) && x.q >= 1 && x.q <= 5)) err(`${id}: q (kalan adet) 1-5 arası tam sayı olmalı`);

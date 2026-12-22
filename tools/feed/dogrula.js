@@ -19,7 +19,7 @@ function degisim(PH, SH, prices, gun) {
 }
 const ayni = (a, b) => Math.abs(a - b) <= Math.max(1, b * 0.01);
 async function dogrula(store, d, cek = fetch, bekle = ms => new Promise(r => setTimeout(r, ms))) {
-  const { MAGAZA, robotIzin, sayfaOku } = await import(pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href), host = MAGAZA[store], s = { okunan: 0, tutan: 0, fark: [] };
+  const { MAGAZA, robotIzin, sayfaOku, sepetFiyati } = await import(pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href), host = MAGAZA[store], s = { okunan: 0, tutan: 0, fark: [] };
   if (!host) return Object.assign(s, { sonuc: "belirsiz", neden: "sayfası okunmuyor" });
   const al = u => cek(u, { headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "tr-TR,tr" }, signal: AbortSignal.timeout(15000) });
   try {
@@ -28,7 +28,8 @@ async function dogrula(store, d, cek = fetch, bekle = ms => new Promise(r => set
       const x = new URL(u); if (x.hostname !== host || !robotIzin(rb, x.pathname + x.search)) continue; await bekle(1100);
       let q; try { q = await al(u); } catch (e) { continue; } if ([401, 403, 429, 503].includes(q.status)) { s.neden = "engel " + q.status; break; }
       if (q.status === 404 || q.status === 410) { s.okunan++; s.fark.push(u + " kalkmış"); continue; } if (q.status !== 200) continue;
-      const v = sayfaOku(await q.text()); if (!v || (q.url && new URL(q.url).pathname !== x.pathname)) continue; s.okunan++;
+      const h = await q.text(), v = sayfaOku(h); if (v) v.now = (sepetFiyati(store, h, v.now) || [v.now])[0];   // feed sepette geçerli tutarı verir
+      if (!v || (q.url && new URL(q.url).pathname !== x.pathname)) continue; s.okunan++;
       if (v.stok && ayni(p, v.now)) s.tutan++; else s.fark.push(u + " feed " + p + ", site " + v.now + (v.stok ? "" : " (tükenmiş)"));
     }
   } catch (e) { s.neden = "ağ hatası"; }

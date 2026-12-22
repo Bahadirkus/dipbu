@@ -16,7 +16,8 @@
    tohumla en çok iki kez daha denenir (yalnızca işaretlenince, ortalama maliyet ~%20 artar).
 
    Önbellek: aynı cinsiyet + aynı ürün fotoğrafları + aynı istem sürümü = aynı anahtar; görsel o anahtarın Durable
-   Object'inde saklanır, bir daha üretilmez. Günlük yeni görsel sınırı MANKEN_GUNLUK (varsayılan 150, yalnızca başarılı üretim sayılır).
+   Object'inde saklanır, bir daha üretilmez. Kişiyi yalnızca kendi hakkı durdurur; MANKEN_GUNLUK
+   (varsayılan 5000) kullanıcının görmediği acil durum frenidir: yalnızca ücretsiz üretimi sayar ve durdurur, Plus ve jetona dokunmaz.
 
    Uç noktalar:
      POST /manken { cins: "kadin" | "erkek", urunler: [{ img, ad, k, rol }], varsa? }  → { resim: "<adres>", yeni, kullanilan }
@@ -24,12 +25,13 @@
      GET  /manken/<anahtar>.jpg                                                → görsel (30 gün önbellek)
      GET  /manken/taban/<cins>/<tohum>.jpg                                     → manken adayları (tohum 1-8; bir kez üretilir) */
 import { DurableObject } from "cloudflare:workers";
-import { hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi } from "./hak.js";
+import { hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi, dakikaAnahtari, ucretliHak, frenSiniri } from "./hak.js";
 import { mankenUsd } from "./maliyet.js";
 import { kendindeUcu } from "./avatar.js";
+import { yuzNakli } from "./yuz-nakil.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "11";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
+const ISTEM_SURUM = "12";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_ROL = /^(ust|dis|ceket)$/;
@@ -153,15 +155,19 @@ export function disTuru(k, adi) {
 /* Çantanın yeri (21 Aralık 2026). İstem "bir elde ya da bir omuzda, ikisinde birden değil" diyordu: model boştaki ele de aynı
    çantayı çiziyordu. Aynı 72 kombin ve tohumda çift çanta 7 → 3 (%10 → %4). Ölçülüp bırakılanlar: "tek çanta, öteki el boş, omuzda bir
    şey yok" (%22: olumsuz cümle oranı artırıyor), "çanta sağ elde" tek başına (%34), el belde yalnız duruş cümlesinde (%11).
-   İşe yarayan, öteki ele iş vermek: el belde. Sırt ve bel çantası kendi yerinde, diğerleri elde. Araç: tools/manken-testi/. */
+   İşe yarayan, öteki ele iş vermek: el belde. Sırt ve bel çantası kendi yerinde, diğerleri elde. Araç: tools/manken-testi/.
+   22 Aralık 2026 (tools/avatar-olcum tur 12, 14, 15): daha çok kombinle çift çanta yine %13'tü (Kendinde gör 15/116, Mankende gör 8/57). İki neden:
+   "görsel 0'daki rahat duruş korunur" cümlesi el belde tarifiyle çelişiyordu; çantanın adındaki "çapraz", "omuz" sözü omza ikinci çanta çizdiriyordu.
+   Elde taşınan çantada adı yazılmaz, duruş cümlesinden "relaxed" çıkar, kolların yeni duruşu açıkça yazılır: Kendinde gör 0/58 (uçtan uca denemede 1/10), Mankende gör 1/58. */
 export function cantaTuru(adi) {
   const t = " " + trSade(adi).replace(/[^a-z0-9]+/g, " ") + " ";
   return /\s(sirt|backpack|rucksack)\s/.test(t) ? "backpack" : /\s(bel|waist|bum|belt|fanny)\s/.test(t) ? "waist bag" : "";
 }
 const CANTA_YER = { backpack: "The person wears the backpack on the back. ", "waist bag": "The person wears the waist bag around the waist and rests one hand on the hip. " };
-const CANTA_EL = "The person holds the bag in the right hand and rests the other hand on the hip. ";
+const CANTA_EL = "The arms are not as in image 0: the right hand holds the bag and the left hand rests on the hip with the elbow bent. ";
+const eldeMi = u => u.rol === "canta" && !u.tur;
 const ad = u => AKS_AD[u.rol] || u.tur || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
-const tarif = u => ad(u) + (u.ad ? " (" + u.ad + ")" : "");
+const tarif = u => ad(u) + (u.ad && !eldeMi(u) ? " (" + u.ad + ")" : "");
 // Fotoğrafı alınamayan parçanın adı (iyelik): "Gömleğin fotoğrafı mağazadan alınamadı"
 const IYELIK = { mont: "Montun", ceket: "Ceketin", takim: "Takımın", triko: "Kazağın", sweat: "Sweatshirtün", gomlek: "Gömleğin", tisort: "Tişörtün", bluz: "Bluzun",
   elbise: "Elbisenin", tesettur: "Elbisenin", pantolon: "Pantolonun", spor: "Eşofmanın", ayakkabi: "Ayakkabının", bot: "Botun", canta: "Çantanın",
@@ -187,7 +193,7 @@ export function istem(cins, P) {
   const yasak = [["sunglasses", ""], ["glasses", ""], ["hat", "sapka"], ["jewellery", "kolye|kupe"], ["necklace", "kolye"], ["earrings", "kupe"], ["watch", "saat"], ["belt", "kemer"], ["scarf", "atki"], ["tie", ""]]
     .filter(([, r]) => !r || !r.split("|").some(var_)).map(([a]) => a).join(", ");
   return "Fashion catalog photo edit. Image 0 shows the " + kim + " who is the model. Keep exactly this same person from image 0: same face, hair, skin tone, body, " +
-    "relaxed standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
+    (tum.some(eldeMi) ? "" : "relaxed ") + "standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. " +
     "The hairstyle stays exactly as in image 0, including how the hair is tied or pulled back; the hair is not let down or restyled. " +
     "Only image 0 shows the model: the face, head, hairstyle and hair colour in the result come from image 0 alone; never take a face, head or hair from the product images. " +
     "Remove all of the person's original clothing and dress the person only in these products: " + satir + ". " +
@@ -352,11 +358,13 @@ async function jpegYap(env, veri) {
 
 export class Manken extends DurableObject {
   // Nesne türleri (adıyla): "k|<anahtar>" bir kombinin görseli · "sayac|<gün>" günlük üretim · "taban|<sürüm>|<cins>|<tohum>" manken
-  async kac() { return (await this.ctx.storage.get("n")) || 0; }   // yönetim özeti: bugün kaç görsel
+  // Sayaç: n bugünkü yeni görsel (hepsi) · u ücretsiz üretimde modelin çizdiği çıktı (işaretlenip atılanlar dahil: masraf onlarda da var) · d görsel küçültme kotası doldu (9422)
+  async kac() { const m = await this.ctx.storage.get(["n", "u", "d"]); return { n: m.get("n") || 0, ucretsiz: m.get("u") || 0, kotaDolu: !!m.get("d") }; }
   async bak(sinir) { return ((await this.ctx.storage.get("n")) || 0) < sinir; }
-  async say() {
-    const n = (await this.ctx.storage.get("n")) || 0;
-    await this.ctx.storage.put("n", n + 1);
+  async frenBak(sinir) { return ((await this.ctx.storage.get("u")) || 0) < sinir; }
+  async say(o) {   // o: { gorsel, ucretsiz, dolu }; boşsa bir görsel
+    const { gorsel = 0, ucretsiz = 0, dolu = 0 } = o || { gorsel: 1 }, m = await this.ctx.storage.get(["n", "u"]);
+    await this.ctx.storage.put({ n: (m.get("n") || 0) + gorsel, u: (m.get("u") || 0) + ucretsiz, ...(dolu ? { d: 1 } : {}) });
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 3 * 864e5);
     return true;
   }
@@ -381,15 +389,16 @@ export class Manken extends DurableObject {
     })();
     return this.isliyor;
   }
-  async olustur(istek, sinir, gun) {
+  // fren: ücretsiz üretimde günlük acil durum sınırı; 0 / boş: ücretli (Plus, jeton) ya da sistem görseli, sayılmaz ve durmaz
+  async olustur(istek, fren, gun) {
     if (await this.var_()) return { ok: true, yeni: false, kullanilan: await this.kullanilan() };
     // Aynı anda gelen aynı kombin bir kez üretilir; süren üretime katılan istek ücretsizdir (yeni: false → hakkı geri verilir)
     if (this.isliyor) return this.isliyor.then(s => Object.assign({}, s, { usd: 0 }, s.ok ? { yeni: false } : {}));   // maliyet yalnızca ilk isteğe yazılır
     this.isliyor = (async () => {
       const t0 = Date.now(); let birim = 0;   // bir denemenin maliyeti (liste fiyatı)
+      const sayac = this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun));
       try {
-        const sayac = this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun));
-        if (!(await sayac.bak(sinir))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
+        if (fren && !(await sayac.frenBak(fren))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
         const P = panolar(istek.urunler), tohum = TABAN_TOHUM[istek.cins];
         const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
         const yy = istek.taban && istek.yuzEkle ? yuzYeri(P) : null, yuz = yy ? await avatarYuzu(this.env, istek.taban) : null;   // Kendinde gör: yüz yakından
@@ -401,14 +410,16 @@ export class Manken extends DurableObject {
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
         const f = await flux(this.env, istem(istek.cins, P) + ek, [taban, ...panoB], istek.tohum);
-        const veri = await jpegYap(this.env, f.veri);
+        let veri = await jpegYap(this.env, f.veri), nk;
+        if (istek.taban && !P.flat().some(u => u.rol === "sapka")) { const n = yuzNakli(istek.taban, veri); veri = n.veri; nk = n.r.ok ? Math.round(n.r.v * 100) / 100 : n.r.neden; }   // Kendinde gör: yüz avatarın kendisi (yuz-nakil.js)
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
-        await sayac.say();
-        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, sn: (Date.now() - t0) / 1000 });
+        await sayac.say({ gorsel: 1, ucretsiz: fren ? f.deneme : 0 });
+        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, nakil: nk, sn: (Date.now() - t0) / 1000 });
         return { ok: true, yeni: true, kullanilan: kul, usd: birim * f.deneme };
       } catch (e) {
-        const m = String((e && e.message) || e);
+        const m = String((e && e.message) || e), bos = fren && birim ? (e && e.isaret) || 0 : 0, dolu = /9422/.test(m) ? 1 : 0;
+        if (bos || dolu) try { await sayac.say({ ucretsiz: bos, dolu }); } catch (x) {}   // görsel çıkmasa da masrafı olan deneme frene yazılır
         kayit({ ok: false, cins: istek.cins, hata: m.slice(0, 200), parca: e && e.urun ? e.urun.k + " " + e.urun.img.slice(0, 120) : undefined, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
         return { ok: false, durum: 503, usd: birim * ((e && e.isaret) || 0), ayrinti: m.slice(0, 160), img: /^gorsel/.test(m) && e.urun ? e.urun.img : undefined,   // istemci o parçayı panoda işaretler
           hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
@@ -441,7 +452,7 @@ export async function gkMankenUret(env, kaynak) {
     const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
     if (await nes.var_()) { sonuc.push({ gun, cins, var: 1 }); continue; }
     if (!(await sayac.bak(8))) { sonuc.push({ gun, cins, sinir: 1 }); continue; }
-    const s = await nes.olustur(ist, 1e9, bugun);
+    const s = await nes.olustur(ist, 0, bugun);
     if (s.ok && s.yeni) await sayac.say();
     if (s.usd) await hakTuket(env, "", { tur: "sistem", adet: s.yeni ? 1 : 0, gorsel: s.yeni ? 1 : 0, usd: s.usd });
     sonuc.push({ gun, cins, ok: !!s.ok, yeni: !!s.yeni, hata: s.ok ? undefined : s.ayrinti || s.hata });
@@ -481,18 +492,16 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   }
   // varsa: yalnızca daha önce üretilmişse ver, üretme (günün kombini kartı: başkası ürettiyse görsel herkese ücretsiz görünür)
   if (g && g.varsa) return cevap({ yok: 1 }, 200, izinli);
-  // Önbellekte yoksa yeni üretim: adres başına dakikalık sınır (RL) ve günlük toplam sınır
-  if (env.RL) { const { success } = await env.RL.limit({ key: "m|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
-  const sinir = Math.max(0, +(env.MANKEN_GUNLUK || 150)), gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  // Önbellekte yoksa yeni üretim: kişi başına dakikalık sınır (RL) ve ücretsiz üretimde acil durum freni
+  if (env.RL) { const { success } = await env.RL.limit({ key: await dakikaAnahtari(req, env, g) }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+  const gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   /* Hak ayırma → üretim → sonuç (kesinleştir ya da geri ver) tek iş. İstemci beklerken sayfayı yenilerse Worker'ın isteği iptal
      edilir; iş ctx.waitUntil'e verildiği için yarıda kalmaz: görsel önbelleğe yazılır ve hak ya kesinleşir ya geri verilir. */
   const is = (async () => {
     // Kişinin hakkı (haftalık / Plus aylık / davet hediyesi / jeton): üretimden önce ayrılır, görsel çıkmazsa geri verilir
     const hak = await hakAl(req, env, "manken", g);
     if (hak && !hak.izin) return { limit: hak.limit };
-    // Ücretli haklar (Plus, jeton) günlük toplam sınıra takılmaz; o sınır yalnızca ücretsiz üretimi korur
-    const ucretli = !!(hak && hak.izin && (hak.kaynak === "jeton" || /^d:a:/.test(hak.kaynak)));
-    const s = await nes.olustur(ist, ucretli ? 1e9 : sinir, gun);
+    const s = await nes.olustur(ist, ucretliHak(hak) ? 0 : frenSiniri(env), gun);   // Plus ve jeton frene takılmaz
     if (!s.ok) { await hakGeri(env, hak); if (s.usd) await hakTuket(env, hak && hak.k, { tur: "mankende", usd: s.usd }); return { s }; }
     let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak, { tur: "mankende", gorsel: 1, usd: s.usd }); else await hakGeri(env, hak);   // aynı anda başkası ürettiyse ücretsiz
     return { s, kalan };

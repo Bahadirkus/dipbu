@@ -16,6 +16,9 @@ const cek = f => { const l = []; return Object.assign(async u => { l.push(u); re
   r = await dogrula("koton", d, cek(u => sayfa(site(u), "OutOfStock")), hemen); bak("hepsi tükenmişse uyuşmuyor", r.sonuc === "uyusmuyor", r);
   c = cek(() => new Response("", { status: 403 })); r = await dogrula("koton", d, c, hemen); bak("engelde durulur, belirsiz", r.sonuc === "belirsiz" && c.l.length === 2, r);
   c = cek(() => sayfa(1)); r = await dogrula("flo", d, c, hemen); bak("okunmasına izin olmayan mağazaya istek gitmez, belirsiz", r.sonuc === "belirsiz" && !c.l.length, r);
+  const dm = { ornek: d.ornek.map(([u, q]) => [u.replace("www.koton.com", "www.marksandspencer.com.tr"), q]) }, etiket = ek => cek(u => new Response(`<script type="application/ld+json">${JSON.stringify({ "@type": "Product", offers: { price: 200, availability: "https://schema.org/InStock" } })}</script>` + ek(dm.ornek.find(x => x[0] === u)[1])));
+  r = await dogrula("ms", dm, etiket(q => `<b>SEPETTE</b> <i>${q.toFixed(2)}</i> <i>200.00</i> `), hemen); bak("M&S: sepet fiyatı bizdekiyle aynıysa uyuyor", r.sonuc === "uyuyor" && r.tutan === 8, r);
+  r = await dogrula("ms", dm, etiket(() => ""), hemen); bak("M&S: sayfada sepet fiyatı yoksa etiket fiyatına bakılır, uyuşmuyor", r.sonuc === "uyusmuyor", r);
   r = await dogrula("koton", d, async () => { throw new Error("ağ"); }, hemen); bak("ağ hatası belirsiz", r.sonuc === "belirsiz", r);
   console.log(kaldi ? kaldi + " test kaldı" : "hepsi geçti"); process.exit(kaldi ? 1 : 0);
 })();

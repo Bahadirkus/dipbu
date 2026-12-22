@@ -66,6 +66,8 @@ global.fetch = async (url) => {
        urun(12, magaza, "Kadın Kargo Pantolon", "Gri", "L", 1500, 900, true, "12-gri");
   // Sahte düşüş onarımı: kalıcı adreste eski bir kayıt var, aynı rengin başka adresi zaten bugünkü fiyatta
   x += urun(13, magaza, "Kadın Keten Gömlek", "Bej", "S", 2000, 1200, true, "/product/777/") + urun(13, magaza, "Kadın Keten Gömlek", "Bej", "M", 2000, 1200, true, "13-bej");
+  // M&S: feed yalnız sepette geçerli tutarı düz fiyat gibi verir (tools/feed/sepette.js)
+  if (magaza === "ms") x += urun(301, magaza, "Kadın Asimetrik Kesim Tişört", "Siyah", "S", 1299.95, 679.92, true) + urun(302, magaza, "Kadın Çizgili Gömlek", "Yeşil", "M", 4499.95, 2549.92, true);
   // Giyim olmayan ürün alınmaz (ev tekstili)
   x += urun(11, magaza, "Saf Pamuklu Çarşaf", "Beyaz", "DBL", 1000, 500, true);
   /* Konyalı Saat: bir grupta aynı renkte ayrı saatler (tools/feed/ayir.js). Her saat kendi adı, fotoğrafı, bağlantısı, fiyatı ve

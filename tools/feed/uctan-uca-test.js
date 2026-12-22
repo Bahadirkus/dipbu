@@ -18,7 +18,8 @@ let cikti = "";
 const calis = ek => execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
   env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }, ek) });
 try {
-  cikti = calis({});
+  fs.writeFileSync(path.join(T, "b.json"), JSON.stringify({ v: 1, u: {}, sp: { "https://www.ms.com/urun-301": [Math.floor(Date.now() / 6e4) - 60, 679.92, 799.9, 679.92, "", 1], "https://www.ms.com/urun-302": [Math.floor(Date.now() / 6e4) - 60, 2499.92, 2999.9, 2499.92, "", 1] } }));
+  cikti = calis({ BEDEN_FILE: path.join(T, "b.json") });
 } catch (e) { console.log("KALDI: feed hattı çöktü\n" + String(e.stdout || "").slice(-600) + String(e.stderr || "").slice(-600)); process.exit(1); }
 const w = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^koton-/.test(f)).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w));
 const K = w.KATALOG || {}, satir = k => ((K[k] || {}).r || [])[0] || [];
@@ -74,6 +75,8 @@ const T2 = [
   ["Dipbu Home: havlu banyo kategorisinde, indirimi yazılıyor, ölçü 50x90 cm", (() => { const a = bul(KT, "tac|evbanyo", /Havlu/); return !!a && a[1] === 400 && a[2] === 655 && JSON.stringify(a[6]) === '["50x90 cm"]'; })()],
   ["Dipbu Home: ev mağazasındaki giyim ürünü alınmıyor", !Object.keys(KT).some(k => !/^tac\|ev/.test(k)) && Object.keys(KT).length >= 3],
   ["kozmetik giyim mağazasında da kozmetik: \"48 Saat Etkili Deodorant\" takı, \"Body Lotion\" bluz değil", !!bul(KN, "modanisa|kozmetik", /Deodorant/) && !!bul(KN, "modanisa|kozmetik", /Body Lotion/) && !bul(KN, "modanisa|taki", /Deodorant/) && !bul(KN, "modanisa|bluz", /Lotion/)],
+  ["sepette geçerli fiyat: sayfada görülen tutar aynıysa etiket fiyatı listeye ve kataloğa yazılır, fiyat değişmez", (() => { const d = (pw.DEALS || []).find(x => x.u === "https://www.ms.com/urun-301") || {}, k = Object.values(katOf("ms")).flatMap(o => o.r).find(r => /Asimetrik/.test(r[0])) || []; return d.now === 679.92 && d.et === 799.9 && k[1] === 679.92 && k[12] === 799.9; })()],
+  ["sepette geçerli fiyat: tutar sonradan değiştiyse yazılmaz, ürün gecelik okumaya aday olur", (() => { const k = Object.values(katOf("ms")).flatMap(o => o.r).find(r => /Çizgili/.test(r[0])) || [], a = JSON.parse(fs.readFileSync(path.join(T, "data", "katalog", "beden-aday.json"), "utf8")).s.ms || []; return k[1] === 2549.92 && !k[12] && a.length === 2 && a.some(x => x[3] === 2549.92); })()],
   ["Dipbu Home: indirimli ev ürünü cinsiyetsiz de dip listesine girer (Taç havlu, g boş)", (pw.DEALS || []).some(x => x.s === "tac" && x.p === "evbanyo" && Array.isArray(x.g) && !x.g.length)],
   ["Dipbu Home: mağazanın kategori yolu okunuyor (Madame Coco çay tabağı → sofra), terlik alınmıyor", !!bul(KM, "madamecoco|evsofra", /Çay Tabağı/) && !Object.values(KM).some(o => o.r.some(a => /Terlik/.test(a[0])))],
   ["Dipbu Home: markası boş feed'de marka adın başından (Kütahya Porselen), ad markasız", (() => { const a = bul(KK, "kutahyaporselen|evsofra", /Yemek Takımı/); return !!a && a[7] === "Kütahya Porselen" && /^Moderna/.test(a[0]); })()],
