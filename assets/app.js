@@ -542,12 +542,12 @@
         const olcRef = x.onc > o.eff ? x.onc : x.r30 > o.eff ? x.r30 : 0;   // kendi ölçümümüzden gelen kıyas fiyatı
         const dus = olcRef ? olcRef - o.eff : 0;
         const yeter = dus >= 5 && dus / olcRef >= 0.01;                     // eşiğin altı: gürültü, kıyas olarak kullanılmaz
-        o.ref = yeter ? olcRef : x.old;
-        o.pct = o.ref > o.eff ? Math.round((1 - o.eff / o.ref) * 100) : 0;
         /* Dipbu onayı: fiyatın düştüğünü kendi ölçümümüzde gördük — ister son 30 günün en düşüğünün altına insin,
            ister gün içinde düşsün. Eşik: düşüş hem %1 hem 5 TL'yi geçmeli. Altındaki oynamalar mağazanın fiyat
            sisteminden gelen gürültüdür (kuruş yuvarlaması); kartta "%0" yazan ürüne onay vermek rozeti değersizleştirir. */
         o.ger = yeter && ((x.r30 > 0 && x.tk >= 1 && o.eff < x.r30) || (x.onc > o.eff && x.dd >= 0 && x.dd <= 30));
+        o.ref = o.ger ? olcRef : x.old;                           // onaysız üründe kıyas mağazanın yazdığı eski fiyattır (30 günden eski düşüş kullanılmaz)
+        o.pct = o.ref > o.eff ? Math.round((1 - o.eff / o.ref) * 100) : 0;
         // Dip fiyat: düşüşünü gördüğümüz ve ölçtüğümüz en düşük fiyattaki ürün. Fiyatı hiç değişmemiş ürün de "en düşüğünde" sayılırdı; onaysıza yazılmaz
         o.dipmi = o.ger && x.dip > 0 && x.tk >= 14 && o.eff <= x.dip;
         bedenAyikla(o);

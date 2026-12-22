@@ -370,7 +370,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const kur = yol => ac(yol, w => { let l = []; Object.defineProperty(w, "DEALS", { configurable: true, get: () => l, set: v => {
       const s = Object.keys(w.PRODUCT_SEEN || {}).length ? v.slice().sort((a, b) => String((w.PRODUCT_SEEN || {})[b.s]).localeCompare(String((w.PRODUCT_SEEN || {})[a.s])))[0].s : v[0].s;
       const o = v.find(x => x.s === s && !/^ev/.test(x.p)) || v[0], yap = (ad, ek) => { const x = Object.assign({}, o, { n: ad, u: o.u + "#" + ad, now: 1000, old: 2000, g: ["kadin", "erkek"] }); ["bp", "bl", "r30", "dip", "tk", "sbt", "dd", "onc", "dz", "md"].forEach(k => delete x[k]); return Object.assign(x, ek); };
-      l = [yap("DENEMEA", { r30: 1000, dip: 1000, tk: 8, sbt: 8 }), yap("DENEMEB", { r30: 1000, dip: 1000, tk: 20, sbt: 20 }), yap("DENEMEC", { r30: 1250, dip: 1000, tk: 8 }), yap("DENEMED", { old: 1000, r30: 1000, tk: 8 }), yap("DENEMEE", { r30: 1250, dip: 1000, tk: 20 })].map(x => Object.assign(x, { pz: 900 }))
+      l = [yap("DENEMEA", { r30: 1000, dip: 1000, tk: 8, sbt: 8 }), yap("DENEMEB", { r30: 1000, dip: 1000, tk: 20, sbt: 20 }), yap("DENEMEC", { r30: 1250, dip: 1000, tk: 8 }), yap("DENEMED", { old: 1000, r30: 1000, tk: 8 }), yap("DENEMEE", { r30: 1250, dip: 1000, tk: 20 }), yap("DENEMEF", { r30: 1000, dip: 1000, tk: 60, dd: 40, onc: 1600 })].map(x => Object.assign(x, { pz: 900 }))
         .concat(Array.from({ length: 70 }, (_, i) => yap("DOLGU" + i, { pz: 1 })));   // ana sayfa 60 karttan azsa katalog listesine geçer, sahte ürünler orada yok
     } }); });
     const t = await kur("/"), kart = (t2, ad) => [...t2.d.querySelectorAll(".pcard")].find(k => k.textContent.includes(ad)), roz = k => k ? ((k.querySelector(".pver") || {}).textContent || "").trim() : "kart yok";
@@ -379,6 +379,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("düşüşü ölçülmeyen ürün: Dipbu onaylı ya da Dip fiyat rozeti yok", roz(A) === "" && roz(B) === "", roz(A) + " | " + roz(B));
     bak("düşüşü ölçülen ürün: rozet kalır, yüzde kendi ölçümümüzden", /Dipbu onaylı/.test(roz(C)) && /%20/.test(C.textContent) && /Dip fiyat/.test(roz(E)), roz(C) + " | " + roz(E));
     bak("indirimi olmayan ürün indirim listesine girmez", !D && t.hatalar.length === 0, t.hatalar.join(" · "));
+    const Fk = kart(t, "DENEMEF"); bak("düşüşü 30 günden eski ürün: mağazanın yüzdesiyle, onaysız", !!Fk && /%50/.test(Fk.textContent) && roz(Fk) === "", Fk ? Fk.textContent.slice(0, 80) : "kart yok");
     if (A) { A.click(); await bekle(1500); }
     const kutu = (t.d.querySelector(".it-track") || {}).textContent || "";
     bak("düşüşü ölçülmeyen ürünün sayfası: eski fiyatın mağaza beyanı olduğu yazar", /Dipbu doğrulamadı/.test(kutu) && !/kendi ölçümüyle doğruladı/.test(kutu), kutu.slice(0, 160));
