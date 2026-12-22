@@ -680,6 +680,8 @@ body.sheet-open{overflow:hidden}
 .cfree u{display:block;height:100%;border-radius:2px;background:var(--red)}
 .cfree-b{display:inline-flex;align-items:center;gap:2px;font-weight:600;color:var(--red)}
 .cfree-b svg{width:14px;height:14px;stroke:currentColor}
+.cteklif{margin:0;padding:8px 0 2px;font-size:14px;line-height:1.4;color:var(--muted)}
+.cteklif b{font-weight:600;color:var(--ok)}
 .cfoot{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 12px}
 .cfoot details{flex:1 1 auto}
 .cfoot details[open]{flex-basis:100%}

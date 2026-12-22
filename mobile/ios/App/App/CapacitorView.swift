@@ -107,6 +107,8 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private let checkoutScript: String
     private var stopCode = ""
     private var stepsDone = false
+    // Mağazanın sepet tutarı Dipbu'dakinden farklıysa ödeme ekranında durum yazısı olarak görünür
+    private var fark = ""
     private var web: WKWebView!
     private let status = UILabel()
     // Hazırlık bitene kadar mağaza sayfasının üstünü kapatır; kullanıcı sayfaya dokunamaz.
@@ -353,6 +355,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             if let data = json.data(using: .utf8), let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let items = obj["items"] as? [[String: Any]] {
                 total = items.count
                 added = items.filter { ($0["ok"] as? Bool) == true }.count
+                self.fark = String(((obj["fark"] as? String) ?? "").prefix(120))
             } else {
                 json = ""
             }
@@ -441,7 +444,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         case "stuck": say("Kalan adım sende"); stopBot(); uncover()
         case "guest", "addr", "addrsel": yukleme.adimaGec(2)
         case "ship": yukleme.adimaGec(3)
-        case "pay": say("Ödemeye hazır"); stopBot(); uncover()
+        case "pay": say(fark.isEmpty ? "Ödemeye hazır" : fark); stopBot(); uncover()
         case "manual": say("Kalan adım sende"); stopBot(); uncover()
         default: break
         }

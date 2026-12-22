@@ -240,6 +240,18 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       await v.bas("[data-cart-beden]"); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
       bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector("[data-cart-beden]") || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      // Mağazanın sepette kendisi yaptığı indirim yazılır, toplamdan düşülmez; süresi geçince görünmez
+      { const kn = (w0.DEALS || []).find(x => x.s === "koton" && (x.sz || []).length), v2 = await kur(true, [kn]), W = v2.t.w, topl2 = () => (v2.t.d.querySelector(".cgroup h3 .n") || {}).textContent, once = topl2();
+        const ciz = async son => { W.SEPET_TEKLIF = { koton: { t: [[2500, 500], [3500, 1000]], son: new Date(Date.now() + son).toISOString() } }; W.location.hash = "#/favoriler"; await bekle(300); W.location.hash = "#/sepet"; await bekle(400); return (v2.t.d.querySelector(".cteklif") || {}).textContent || ""; };
+        const g1 = await ciz(864e5), t1 = topl2(), g2 = await ciz(-1000);
+        bak("sepet sayfası: mağazanın sepet indirimi yazılır, tutardan düşülmez, süresi geçince görünmez", g1 === "Koton seçili ürünlerde sepette indirim yapıyor: 2.500 TL üzeri 500 TL, 3.500 TL üzeri 1.000 TL." && t1 === once && g2 === "", JSON.stringify([g1, g2, once, t1]));
+        // Mağazanın sepet tutarı farklıysa söylenir, aynıysa söylenmez
+        await v2.bas("[data-cart-auto]");
+        const tutar = async top => { const ss = {}; let sepet = []; const yanit = j => ({ status: 200, text: async () => JSON.stringify(j) }), AF = Object.getPrototypeOf(async function () {}).constructor;
+          const f = async (u, o) => { if (/format=json/.test(u)) return yanit({ product: { pk: 1 }, variants: [{ attribute_key: "beden", options: [{ label: kn.sz[0], is_selectable: true, product: { pk: 2, in_stock: true } }] }] }); if (o && o.method === "POST") sepet = [{ product: { pk: 2 } }]; return yanit({ basket: { basketitem_set: sepet, total_quantity: 1, total_amount: top } }); };
+          return JSON.parse(await new AF("fetch", "document", "sessionStorage", v2.acilan[0].cart)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null })).fark || ""; };
+        const f1 = await tutar(String(kn.now + 700)), f2 = await tutar(String(kn.now));
+        bak("sepet: mağazanın tutarı Dipbu'dakinden farklıysa yazılır, aynıysa yazılmaz", /^Mağaza tutarı .* TL, Dipbu'da .* TL$/.test(f1) && f2 === "", JSON.stringify([f1, f2])); W.close(); }
       // Düşüşü ölçülmeyen ürün sepette satılmaya devam eder, mağazanın yazdığı eski fiyatla (indirimi hiç olmayan: aşağıda DENEMED)
       const gx = (w0.DEALS || []).find(x => x.r30 > 0 && x.tk >= 7 && x.now >= x.r30 && !(x.bp > 0) && !(x.onc > x.now) && (x.sz || []).length && x.old > x.now);
       if (gx) { const g = await kur(true, [gx]), sat = g.t.d.querySelector(".crow");
