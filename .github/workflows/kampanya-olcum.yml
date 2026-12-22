@@ -13,5 +13,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/kampanya/olcum.js
-      - uses: actions/upload-artifact@v4
-        with: { name: cikti, path: cikti, retention-days: 1 }
+      - run: tar cJf - cikti | base64 -w 4000 | sed "s/^/B64:/"
