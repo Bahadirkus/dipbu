@@ -1,0 +1,44 @@
+/* Dipbu AI sohbet eşitlemesinin sunucu testi (api/uye.js Uye.sohbet): gerçek Worker kodu, sahte Google girişi, ağa çıkmaz.
+       npm i --no-save miniflare@4 && node tools/sohbet-testi.mjs      (miniflare yoksa atlanır) */
+import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto";
+import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
+const require = createRequire(import.meta.url), API = path.join(path.dirname(fileURLToPath(import.meta.url)), "../api");
+let MF; try { MF = require("miniflare"); } catch (e) { console.log("ATLANDI: miniflare kurulu değil (" + e.code + ")"); process.exit(0); }
+const sonuc = []; const bak = (ad, ok, ay) => { sonuc.push(!!ok); console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : "  (" + JSON.stringify(ay) + ")")); };
+const rsa = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }), b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+const mf = new MF.Miniflare({ modules: fs.readdirSync(API).filter(f => f.endsWith(".js")).sort(a => a === "worker.js" ? -1 : 1).map(f => ({ type: "ESModule", path: path.join(API, f), contents: fs.readFileSync(path.join(API, f), "utf8") })),
+  modulesRoot: API, compatibilityDate: "2026-08-01", port: +(process.env.PORT || 0),
+  outboundService: async req => /oauth2\/v3\/certs/.test(req.url) ? Response.json({ keys: [Object.assign(rsa.publicKey.export({ format: "jwk" }), { kid: "k1", alg: "RS256" })] }) : new Response("{}", { status: 599 }),
+  durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "Manken"], ["DEFTER", "Defter"], ["AVATAR", "Avatar"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])),
+  bindings: { GOOGLE_AUD: "gaud", APPLE_AUD: "", GIRISSIZ_HAFTA: "0", MANKEN_GUNLUK: "150" } });
+const U = String(await mf.ready).replace(/\/$/, "");
+const api = async (yol, g, o, y) => { const r = await fetch(U + yol, { method: y || "POST", headers: Object.assign({ origin: "https://dipbu.app", "content-type": "application/json" }, o ? { authorization: "Bearer " + o } : {}), body: g ? JSON.stringify(g) : undefined }); return { st: r.status, j: await r.json().catch(() => ({})) }; };
+const giris = async ad => { const s = Date.now() / 1000 | 0, g = b64({ alg: "RS256", kid: "k1" }) + "." + b64({ iss: "https://accounts.google.com", aud: "gaud", sub: ad, email: ad + "@ornek.com", email_verified: true, name: ad, iat: s, exp: s + 3000 });
+  return (await api("/uye/giris", { saglayici: "google", token: g + "." + crypto.createSign("RSA-SHA256").update(g).sign(rsa.privateKey, "base64url") })).j.oturum; };
+if (process.env.SUNUCU) { console.log(JSON.stringify({ url: U, a: await giris("ayse") })); await new Promise(() => {}); }
+const S = (id, at, t, g) => ({ id: "sohbet-" + id, t: t || "Soru " + id, at, g: g || at, m: [{ r: "k", t: t || "Soru " + id }], bil: {}, kb: null, ist: "" });
+const es = async (o, g) => (await api("/uye/sohbet", Object.assign({ surum: 0, yaz: [], sil: [], hepsi: 0 }, g), o)).j, no = l => (l || []).map(s => s.id.replace("sohbet-", "")).sort().join();
+try {
+  const A = await giris("ayse"), B = await giris("bora");
+  bak("oturumsuz istek 401", (await api("/uye/sohbet", { surum: 0 })).st === 401);
+  const r1 = await es(A, { yaz: [S("a", 100), S("b", 200)] });
+  bak("yazılan sohbet geri gönderilmez, sürüm artar", r1.surum === 2 && !r1.yaz.length && !r1.sil.length, r1);
+  const r2 = await es(A); bak("ikinci cihaz hepsini alır", no(r2.yaz) === "a,b" && r2.yaz[0].m[0].r === "k", r2);
+  bak("değişiklik yoksa boş döner", !(await es(A, { surum: 2 })).yaz.length);
+  bak("başka hesap görmez", !(await es(B)).yaz.length);
+  const r3 = await es(A, { surum: 2, yaz: [S("a", 300, "Yeni hâl")] }); const r3b = await es(A, { surum: 2 });
+  bak("değişen sohbet yalnız kendisi iner", r3.surum === 3 && no(r3b.yaz) === "a" && r3b.yaz[0].t === "Yeni hâl", r3b);
+  await es(A, { surum: 3, yaz: [S("a", 150, "Eski hâl")] }); bak("eski değişiklik yenisini ezmez", (await es(A)).yaz.find(s => s.id === "sohbet-a").t === "Yeni hâl");
+  const r4 = await es(A, { surum: 3, sil: ["sohbet-a"] }), r5 = await es(A, { surum: 3, yaz: [S("a", 999)] });
+  bak("silinen öteki cihaza bildirilir ve geri yazılamaz", r4.surum === 4 && r5.sil.join() === "sohbet-a" && no((await es(A)).yaz) === "b", r5);
+  await es(A, { yaz: Array.from({ length: 30 }, (_, i) => S("n" + String(i).padStart(2, "0"), 1000 + i)) }); const r6 = await es(A);
+  bak("en çok 30 sohbet; en eskisi düşer", r6.yaz.length === 30 && !no(r6.yaz).split(",").includes("b"), r6.yaz.length);
+  await es(A, { hepsi: 5000, yaz: [S("yeni", 6000)] }); const r7 = await es(A);
+  bak("Tümünü temizle: bu cihazın görmediği eskiler de silinir, sonraki kalır", no(r7.yaz) === "yeni" && r7.sil.length === 31, [no(r7.yaz), r7.sil.length]);
+  const r8 = await es(A, { surum: r7.surum, yaz: [{ id: "x" }, null, S("kötü id!", 1), Object.assign(S("buyuk", 1), { m: [{ r: "k", t: "x".repeat(70000) }] })], sil: [5, null, "'; DROP TABLE sohbet"] });
+  bak("bozuk ve aşırı büyük kayıt alınmaz", r8.surum === r7.surum && no((await es(A)).yaz) === "yeni", r8);
+  await api("/uye/veri", { veri: { like: ["u1"] }, taban: 0 }, A, "PUT"); bak("favori eşitlemesi etkilenmez", (await api("/uye/veri", null, A, "GET")).j.veri.like.join() === "u1" && no((await es(A)).yaz) === "yeni");
+  bak("hesap silinince sohbetler de silinir", (await api("/uye/sil", {}, A)).st === 200 && (await api("/uye/sohbet", { surum: 0 }, A)).st === 401);
+  const A2 = await giris("ayse"), r9 = await es(A2, { surum: 99 }); bak("yeniden açılan hesap boş başlar", r9.surum === 0 && !r9.yaz.length && !r9.sil.length, r9);
+} finally { await mf.dispose(); }
+console.log(sonuc.filter(Boolean).length + "/" + sonuc.length + " geçti"); process.exit(sonuc.every(Boolean) ? 0 : 1);

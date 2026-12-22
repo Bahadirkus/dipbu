@@ -86,7 +86,7 @@
   // Eski "#/..." bağlantıları gerçek adrese taşınır
   if (PATHS && /^#\//.test(location.hash)) { try { history.replaceState(null, "", location.hash.slice(1) || "/"); } catch (e) {} }
   if (PATHS && "scrollRestoration" in history) history.scrollRestoration = "manual";
-  const LS_KEYS = ["ir-uye","ir-addr","ir-like","ir-swiped","ir-cart","ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent","ir-hak","ir-davet","ir-alarm","ir-aktif","ir-uyg","ir-push","ir-bil","ir-like-an"];
+  const LS_KEYS = ["ir-uye","ir-addr","ir-like","ir-swiped","ir-cart","ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent","ir-hak","ir-davet","ir-alarm","ir-aktif","ir-uyg","ir-push","ir-bil","ir-like-an","ir-ai","ir-sohbet","ir-sohbet-es"];
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   let esKanca = null;   // üyelik: eşitlenen bir kayıt değişince hesaba yazmayı zamanlar (aşağıda Üyelik bölümünde kurulur)
   let bilKanca = null;  // bildirimler: favori, kombin ya da hesap değişince cihaz kaydını zamanlar (Bildirimler bölümünde kurulur)
@@ -747,7 +747,7 @@
   }
   function kombinAc(k) {
     if (AI.kb && AI.kb.kid === k.id) { AI.odak = true; go("#/ai"); return; }   // zaten açık: yine panoya kayar
-    aiKombinDegis(() => kayitliKombinAc(k));
+    kayitliKombinAc(k);   // açık olan sohbet geçmişte kalır
   }
   function bilZaman(t) {
     const d = new Date(t), g = Math.round((today0() - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5), s = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
@@ -3201,7 +3201,7 @@
     track("login", { method: saglayici });
     if (r.hak) { hakKaydet(r.hak.durum); if (davet) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } }
     if (document.querySelector("#sheet .uyeol-s")) closeSheet(true);
-    await esitle(true);
+    await Promise.all([esitle(true), sohbetGiris()]);
     toast(davet && r.hak && r.hak.davet ? "Giriş yapıldı. Kupon eklenemedi: " + r.hak.davet : davet && r.hak ? "Giriş yapıldı. " + (r.hak.hediye ? "Kupon eklendi: " + r.hak.hediye + " jeton hediye." : "Kuponun hesabına eklendi.") :
       (UYE && UYE.ad ? UYE.ad.split(" ")[0] + ", hoş geldin. " : "Giriş yapıldı. ") + "Favorilerin ve kombinlerin hesabına kaydedildi.");
     soft(); satinBekleyenler(); bilCek(true);
@@ -3233,11 +3233,11 @@
     } catch (e) { const m = String((e && e.error) || (e && e.message) || e); if (!/popup_closed|user_cancelled|user_trigger/i.test(m)) toast("Apple ile giriş yapılamadı."); }
   }
   // Çıkış: ilk hâline döner (jeton sayacı ve jeton ekranı yok; Mankende gör üye ol ekranını açar). Hesabın jetonu hesapta durur.
-  async function uyeCikis() { UYE = null; uyeKaydet(); HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} bilHesapBitti(); track("logout", {}); toast("Çıkış yapıldı. Favorilerin bu cihazda duruyor."); soft(); }
+  async function uyeCikis() { if (UYE) await Promise.race([sohbetEsitle(), new Promise(r => setTimeout(r, 3000))]); sohbetCikis(); UYE = null; uyeKaydet(); HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} bilHesapBitti(); track("logout", {}); toast("Çıkış yapıldı. Favorilerin bu cihazda, AI sohbetlerin hesabında duruyor."); soft(); }
   async function uyeSil() {
     const r = await uyeCagir("POST", "/uye/sil");
     if (r.hata && r.oturum !== false) { toast(r.hata); return; }
-    UYE = null; uyeKaydet(); bilHesapBitti(); track("account_delete", {});
+    UYE = null; uyeKaydet(); sohbetCikis(true); bilHesapBitti(); track("account_delete", {});
     toast("Hesabın ve hesaptaki bütün verilerin silindi."); soft(); hakDurum(true);
   }
   /* Hesap silme onayı: alt pencerede hesaptaki favori, kombin ve beden profili sayıları (son eşitlenen hâl; sunucudaki
@@ -3246,7 +3246,7 @@
     v = v || {}; const n = k => Array.isArray(v[k]) ? v[k].length : 0;
     const fav = [[n("like"), "ürün"], [n("fav"), "mağaza"], [n("saved"), "kampanya"]].filter(e => e[0]);
     return "Hesaptaki <b>" + fav.reduce((t, e) => t + e[0], 0) + "</b> favori" + (fav.length ? " (" + fav.map(e => e[0] + " " + e[1]).join(", ") + ")" : "") +
-      ", <b>" + n("kombinler") + "</b> kombin ve <b>" + n("kisiler") + "</b> kişi (avatarlarıyla) kalıcı olarak silinir. Bu cihazdakiler durur.";
+      ", <b>" + n("kombinler") + "</b> kombin ve <b>" + n("kisiler") + "</b> kişi (avatarlarıyla), Dipbu AI sohbetlerin kalıcı olarak silinir. Bu cihazdakiler durur.";
   }
   function uyeSilPencere() {
     if (!UYE) return;
@@ -3393,9 +3393,12 @@
     toast((r && r.hata) || "Kupon şu an denenemedi. Biraz sonra yeniden dene.");
   }
   // Açılışta ve uygulamaya/sekmeye dönünce hesaptaki güncel hâl alınır
-  if (UYE && UYE.oturum) setTimeout(() => esitle(true), 1500);
+  if (UYE && UYE.oturum) setTimeout(() => { esitle(true); sohbetEsitle(); }, 1500);
+  document.addEventListener("visibilitychange", () => { if (!UYE) return;   // dönünce al; ayrılırken bekleyen değişiklik varsa hemen yaz
+    if (document.visibilityState === "visible" ? Date.now() - sbSon > 20e3 : sohbetler().some(s => s.y) || (sohbetEs().sil || []).length) sohbetEsitle(); });
+  window.addEventListener("online", () => sohbetZamanla(500));
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && UYE && Date.now() - (UYE.at || 0) > 60e3) esitle(true); });
-  esKanca = k => { if (UYE && ES_ANAHTAR[k] && !esUyguluyor) esitleZamanla(); };
+  esKanca = k => { if (k === "ir-sohbet" && !sbUyguluyor) sohbetZamanla(); if (UYE && ES_ANAHTAR[k] && !esUyguluyor) esitleZamanla(); };
   if (window.DIPBU_TEST) window.DIPBU_TEST.uyeGir = sg => girisBaslat(sg);
   if (window.DIPBU_TEST) window.DIPBU_TEST.bil = { cek: bilCek, kayit: bilKayit, durum: () => BIL, push: () => pushSt, pidOf };
   if (window.DIPBU_TEST) window.DIPBU_TEST.uye = { giris: uyeGiris, esitle, birlestir, durum: () => UYE };
@@ -3761,6 +3764,7 @@
       const u = /^https:\/\//.test(a[3] || "") ? a[3] : "", sm = u ? magazaAdresten(u) : "";
       return Object.assign({ pc, kilit: false, u }, sm ? { s: sm } : {}); });
     if (!slotlar.length) return false;
+    yeniSohbet();
     const cins = ["kadin", "erkek", "cocuk"].includes(o.c) ? o.c : "";
     // Kendi ürünleriyle ve karışık modda açılır: açanın kayıtlı tercihi (tek mağaza, beden) uygulanmaz; ancak sonradan mod ya da
     // beden değiştirilirse uygulanır (yoksa tercih "Hepsi tek mağaza" iken başka mağazadan başka bir kombin kuruluyordu)
@@ -3782,10 +3786,145 @@
       '<div class="kk-dug"><button class="btn accent kk-ac" data-kmbac="' + esc(k.id) + '">Kombini aç</button><button class="btn line" data-kmbpaylas="' + esc(k.id) + '">' + I.share + "Paylaş</button>" + '<button class="btn line" data-kmbsil="' + esc(k.id) + '" aria-label="' + esc(k.t) + ' kombinini sil">Sil</button></div></div></article>';
   }
   AI.bekliyor = false;
-  const aiKaydet = () => save("ir-ai", { m: AI.m.slice(-30).map(m => Object.assign({}, m, { soru: m.soru && !m.cevaplandi ? m.soru : undefined })), bil: AI.bil, ist: AI.ist || "",
+  const aiVeri = () => ({ m: AI.m.slice(-30).map(m => Object.assign({}, m, { soru: m.soru && !m.cevaplandi ? m.soru : undefined })), bil: AI.bil, ist: AI.ist || "",
     kb: AI.kb ? { baslik: AI.kb.baslik, cins: AI.kb.cins, cc: AI.kb.cc || "", butce: AI.kb.butce, ortam: AI.kb.ortam || "", k: AI.kb.k || "", kid: AI.kb.kid || undefined, ucuz: AI.kb.ucuz || 0, renkli: AI.kb.renkli || 0,
       ortamOk: AI.kb.ortam ? 1 : AI.kb.ortamOk || 0, stil: AI.kb.stil || "", beden: AI.kb.beden || undefined, mag: AI.kb.mag || "", magS: AI.kb.magS || "", mnk: AI.kb.mnk || undefined,
       dis: AI.kb.dis || 0, stilAcik: AI.kb.stilAcik || 0, st: AI.kb.st || undefined, ist: AI.kb.ist || undefined, tz: AI.kb.tz || undefined, slotlar: AI.kb.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {}, s.elle ? { elle: 1 } : {})) } : null, stil: AI.stil });
+  const aiKaydet = () => { const v = aiVeri(); sohbetYaz(v); save("ir-ai", Object.assign({ id: AI.id, t: AI.t }, v)); };
+  /* ===== Sohbet geçmişi =====
+     Soru sorulmadan saklanır: açık sohbet her değişiklikte "ir-sohbet" listesine de yazılır; AI sayfasına yeniden girilince boş
+     sohbet açılır, önceki listede durur (Geçmiş). En çok 30 sohbet. Kayıt: { id, t: ilk soru, at: son mesaj, g: son değişiklik
+     (cihazlar arasında yenisi geçerli), y: hesaba yazılmadı, h: ait olduğu hesap, m, bil, kb, ist, stil }. Liste bellekte tutulmaz,
+     her seferinde depodan okunur: iki sekme birbirinin sohbetini ezmesin. */
+  const SOHBET_EN_COK = 30, SOHBET_ALAN = ["m", "bil", "kb", "ist", "stil"];
+  const sohbetler = () => { const l = load("ir-sohbet", []); return Array.isArray(l) ? l.filter(s => s && s.id && Array.isArray(s.m) && s.m.length) : []; };
+  const sohbetListeYaz = l => save("ir-sohbet", l.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, SOHBET_EN_COK));
+  const sohbetIcerik = s => JSON.stringify(SOHBET_ALAN.map(k => s[k] === undefined ? null : s[k]));
+  const sohbetHesap = () => UYE ? (UYE.saglayici || "") + "|" + (UYE.eposta || UYE.ad || "") : "";
+  const sohbetEs = () => load("ir-sohbet-es", null) || {};   // { s: hesaptan alınan son sürüm, sil: [hesaba yazılacak silmeler], hepsi: "Tümünü temizle" anı }
+  const SOHBET_SILINEN = new Set();   // cevabı beklenirken silinen sohbet, cevap gelince geri yazılmasın
+  let AI_BEKLEYEN = null;             // cevabı beklenen sohbet (kişi bu arada başka sohbete geçmiş olabilir)
+  function sohbetYaz(v) {
+    if (!v.m.length || (AI.id && SOHBET_SILINEN.has(AI.id))) return;
+    if (!AI.id) AI.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    if (!AI.t) { const k = v.m.find(m => m.r === "k"); AI.t = String((k && k.t) || (v.kb && v.kb.baslik) || "Sohbet").slice(0, 80); }
+    const l = sohbetler(), eski = l.find(s => s.id === AI.id);
+    if (eski && sohbetIcerik(eski) === sohbetIcerik(JSON.parse(JSON.stringify(v)))) return;   // yalnızca bakıldı: ne sıra değişir ne hesaba yazılır
+    const n = Date.now(), yeniMesaj = !eski || JSON.stringify(eski.m.map(m => m.t)) !== JSON.stringify(v.m.map(m => m.t));
+    sohbetListeYaz([Object.assign({ id: AI.id, t: AI.t, at: yeniMesaj ? n : eski.at, g: Math.max(n, ((eski && eski.g) || 0) + 1), y: 1 }, UYE ? { h: sohbetHesap() } : {}, v)].concat(l.filter(s => s.id !== AI.id)));
+  }
+  const aiBos = bil => ({ m: [], bil: bil || {}, kb: null, ist: "", bekliyor: false });
+  // Yeni sohbet: açık olan geçmişte kalır
+  function yeniSohbet(bil) { if (AI.m.length) aiKaydet(); AI = aiBos(bil); aiKaydet(); }
+  // Kayıtlı ya da günün kombini AI'da açılınca: hiç yazışılmamış eski açılışının yerine geçer (aynı kombin listede çoğalmaz)
+  function sohbetYerine(baslik, kid, cins) { const s = sohbetler().find(x => x.kb && !x.m.some(m => m.r === "k") && (kid ? x.kb.kid === kid : x.kb.baslik === baslik && x.kb.cins === cins)); if (s) AI.id = s.id; }
+  function sohbetAc(id) {
+    const s = sohbetler().find(x => x.id === id); if (!s) { sohbetCiz(); return; }
+    closeSheet(true);
+    if (AI.id !== id) {
+      if (AI.m.length) aiKaydet();
+      if (AI_BEKLEYEN && AI_BEKLEYEN.id === id) AI = AI_BEKLEYEN;
+      else { AI = aiBos(); SOHBET_ALAN.concat("id", "t").forEach(k => { if (s[k] !== undefined) AI[k] = s[k]; }); }
+      aiKaydet(); track("ai_gecmis_ac", {});
+    }
+    AI.odak = !!AI.kb;
+    if (routeNow().indexOf("#/ai") !== 0) go("#/ai"); else render({ scroll: 0 });
+    if (!AI.kb) aiKaydir();
+  }
+  function sohbetSil(idler, hepsi) {
+    const S = new Set(idler), E = sohbetEs(); idler.forEach(i => SOHBET_SILINEN.add(i));
+    if (UYE) { E.sil = [...new Set((E.sil || []).concat(idler))]; if (hepsi) E.hepsi = Date.now(); save("ir-sohbet-es", E); }
+    sohbetListeYaz(sohbetler().filter(s => !S.has(s.id)));
+    if (AI.id && S.has(AI.id)) { AI = aiBos(); aiKaydet(); return true; }
+    return false;
+  }
+  function sohbetTarih(at) {
+    const d = new Date(at || 0), b = new Date(), gun = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), f = Math.round((gun(b) - gun(d)) / 864e5);
+    const saat = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    return f <= 0 ? "Bugün " + saat : f === 1 ? "Dün " + saat : d.toLocaleDateString("tr-TR", Object.assign({ day: "numeric", month: "long" }, d.getFullYear() === b.getFullYear() ? {} : { year: "numeric" }));
+  }
+  const sohbetHtml = () => { const l = sohbetler();
+    return '<h2 id="sheet-t">Geçmiş</h2>' + (l.length ? '<div class="sg-l" data-sg>' + l.map(s => '<div class="sg"><button class="sg-sil" data-sohbet-sil="' + esc(s.id) + '" aria-label="' + esc(s.t || "Sohbet") + ' sohbetini sil">Sil</button>' +
+        '<button class="sg-on" data-sohbet-ac="' + esc(s.id) + '"><b>' + esc(s.t || "Sohbet") + "</b><small>" + (s.id === AI.id ? "Şu an açık" : esc(sohbetTarih(s.at))) + "</small></button></div>").join("") + "</div>" +
+        '<button class="btn block ghost sg-hepsi" data-sohbet-hepsi>Tümünü temizle</button>'
+      : '<p data-sg>Henüz sohbet yok.</p><button class="btn block ghost" data-close-sheet>Kapat</button>'); };
+  const sohbetCiz = () => { const sh = document.querySelector("#sheet .sheet"); if (sh && sh.querySelector("[data-sg]")) sh.innerHTML = '<div class="sheet-grab"></div>' + sohbetHtml(); };
+  /* Hesapla eşitleme (yalnızca girişliyken, düğmesiz): bu cihazda değişen sohbetler ve silmeler gider, başka cihazda değişenler
+     aynı istekte gelir (api/uye.js Uye.sohbet). Aynı sohbette son değişiklik geçerlidir; silinen sohbet geri gelmez. */
+  let sbKilit = false, sbTekrar = false, sbSaat = 0, sbSon = 0;
+  const sohbetZamanla = ms => { if (!UYE) return; clearTimeout(sbSaat); sbSaat = setTimeout(sohbetEsitle, ms || 1500); };
+  async function sohbetEsitle() {
+    if (!UYE || !UYE.oturum) return false;
+    if (sbKilit) { sbTekrar = true; return false; }
+    sbKilit = true; clearTimeout(sbSaat); const ot = UYE.oturum, hesap = sohbetHesap();
+    try {
+      const E = sohbetEs(), yaz = sohbetler().filter(s => s.y), sil = E.sil || [];
+      const r = await uyeCagir("POST", "/uye/sohbet", { surum: E.s || 0, sil, hepsi: E.hepsi || 0, yaz: yaz.map(s => { const o = Object.assign({}, s); delete o.y; delete o.h; return o; }) });
+      if (r.hata || !Array.isArray(r.yaz) || !Array.isArray(r.sil) || !UYE || UYE.oturum !== ot) return false;
+      const giden = new Map(yaz.map(s => [s.id, s.g])), gitti = new Set(sil), E2 = sohbetEs(), bekleyenSil = (E2.sil || []).filter(i => !gitti.has(i)), yok = new Set(r.sil.concat(bekleyenSil));
+      const l = new Map(sohbetler().filter(s => !yok.has(s.id)).map(s => { if (s.y && giden.get(s.id) === s.g) { delete s.y; s.h = hesap; } return [s.id, s]; }));
+      let degisti = r.sil.some(i => i === AI.id);
+      r.sil.forEach(i => SOHBET_SILINEN.add(i));
+      r.yaz.forEach(s => { if (!s || !s.id || !Array.isArray(s.m) || yok.has(s.id)) return; const e = l.get(s.id);
+        if (e && (e.g || 0) >= (s.g || 0)) return;
+        l.set(s.id, Object.assign({}, s, { h: hesap }));
+        if (s.id === AI.id && !AI.bekliyor) { SOHBET_ALAN.forEach(k => { AI[k] = s[k]; }); degisti = true; } });
+      if (degisti && r.sil.includes(AI.id)) AI = aiBos();
+      const iz = () => sohbetler().map(s => s.id + s.g).join(), onceIz = iz(), once = sohbetler().length;
+      sbUyguluyor = true; try { sohbetListeYaz([...l.values()]); if (degisti) aiKaydet(); } finally { sbUyguluyor = false; }
+      save("ir-sohbet-es", { s: r.surum, sil: bekleyenSil, hepsi: E2.hepsi === E.hepsi ? 0 : E2.hepsi });
+      sbSon = Date.now();
+      if (iz() !== onceIz) sohbetCiz();   // değişmediyse açık listeye dokunulmaz (kaydırılmış satır kapanmasın)
+      if (degisti || !once !== !l.size) sohbetTazele();
+      return true;
+    } finally { sbKilit = false; if (sbTekrar) { sbTekrar = false; sohbetZamanla(600); } }
+  }
+  let sbUyguluyor = false, SOHBET_YENILE = false;
+  // Açık AI sayfası yenilenir: kutuya yazılmakta olan metin kaybolmaz; üstünde pencere varsa pencere kapanınca
+  function sohbetTazele() {
+    if (routeNow().indexOf("#/ai") !== 0) return;
+    if (document.getElementById("sheet")) { SOHBET_YENILE = true; return; }
+    const q = document.getElementById("aiq"), v = q ? q.value : "", od = q && document.activeElement === q; soft();
+    const y = document.getElementById("aiq"); if (y && v) y.value = v; if (y && od) y.focus({ preventScroll: true });
+  }
+  // Giriş: bu cihazdaki sohbetler hesaba taşınır; cihazda başka bir hesaptan kalan varsa bu hesaba karışmaz
+  function sohbetGiris() {
+    const h = sohbetHesap(), l = sohbetler(), k = l.filter(s => !s.h || s.h === h);
+    save("ir-sohbet-es", {}); if (k.length !== l.length) { sohbetListeYaz(k); if (AI.id && !k.some(s => s.id === AI.id)) { AI = aiBos(); aiKaydet(); } }
+    return sohbetEsitle();
+  }
+  // Çıkış: hesaba yazılmış sohbetler cihazda kalmaz (girişte geri gelir). silindi: hesap silindi, sohbetler bu cihazda kalır
+  function sohbetCikis(silindi) {
+    clearTimeout(sbSaat); save("ir-sohbet-es", {});
+    if (silindi) { sohbetListeYaz(sohbetler().map(s => { delete s.h; s.y = 1; return s; })); return; }
+    const k = sohbetler().filter(s => s.y); sohbetListeYaz(k);
+    if (AI.id && !k.some(s => s.id === AI.id)) { AI = aiBos(); aiKaydet(); }
+  }
+  /* Açılış: tarayıcı ya da uygulama yeniden açıldıysa boş sohbet (önceki geçmişe düşer); sayfa yenilenince ya da aynı sekmede
+     girişten dönünce sohbet yerinde kalır (oturum deposu). */
+  (() => { let ayni = false; try { ayni = !!sessionStorage.getItem("ir-ai-ot"); sessionStorage.setItem("ir-ai-ot", "1"); } catch (e) {}
+    if (AI.m.length) { if (ayni) aiKaydet(); else yeniSohbet(); } })();
+  // Dipbu AI'a götüren her bağlantı (alt menü, ana sayfadaki kutu) yeni sohbet açar; geri tuşu ve sayfa içi geçişler açmaz
+  document.addEventListener("click", e => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href="#/ai"],a[href="/ai"]'); if (!a || routeNow().indexOf("#/ai") === 0) return;
+    yeniSohbet(); if (UYE && Date.now() - sbSon > 15e3) sohbetZamanla(100);
+  }, true);
+  // Geçmiş satırı sola kaydırılınca "Sil" açılır (dokunmatik); farede "Sil" satırın üstüne gelince görünür (CSS)
+  (() => { const EN = 84; let on = null, x0 = 0, y0 = 0, b0 = 0, x = 0, kay = false, son = 0;
+    const birak = el => { el.style.transition = ""; el.style.transform = ""; };
+    document.addEventListener("pointerdown", e => { const el = e.pointerType !== "mouse" && e.target.closest && e.target.closest(".sg-on"); if (!el) return;
+      document.querySelectorAll(".sg.acik").forEach(s => { if (s !== el.parentNode) s.classList.remove("acik"); });
+      on = el; x0 = e.clientX; y0 = e.clientY; b0 = x = el.parentNode.classList.contains("acik") ? -EN : 0; kay = false; });
+    document.addEventListener("pointermove", e => { if (!on) return; const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!kay) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return; kay = true; on.style.transition = "none"; try { on.setPointerCapture(e.pointerId); } catch (er) {} }
+      x = Math.min(0, b0 + dx); if (x < -EN) x = -EN + (x + EN) / 4; on.style.transform = "translateX(" + x + "px)"; });
+    const bit = () => { if (!on) return; const el = on; on = null; if (!kay) return; son = Date.now(); el.parentNode.classList.toggle("acik", x < -EN / 2); birak(el); };
+    document.addEventListener("pointerup", bit); document.addEventListener("pointercancel", bit);
+    document.addEventListener("click", e => { const el = e.target.closest && e.target.closest(".sg-on"); if (!el) return;
+      const s = el.parentNode, acik = s.classList.contains("acik"); if (Date.now() - son > 350 && !acik) return;
+      e.preventDefault(); e.stopPropagation(); if (Date.now() - son > 350) s.classList.remove("acik"); }, true); })();
+  if (window.DIPBU_TEST) window.DIPBU_TEST.sohbet = { liste: sohbetler, esitle: sohbetEsitle, ac: sohbetAc, yeni: yeniSohbet, es: sohbetEs };
   const CINS_AD = { kadin: "Kadın", erkek: "Erkek", cocuk: "Çocuk" };
   // Yazılandan cinsiyet, bütçe ve isteğin türü (kombin mi, ev ürünü mü) çıkarılır; eksikse soru sorulur
   function aiOku(text) {
@@ -4450,6 +4589,7 @@
   }
   function aiGonder(text) {
     text = String(text || "").trim().slice(0, 500); if (!text || AI.bekliyor) return;
+    if (routeNow().indexOf("#/ai") !== 0 && AI.m.length) yeniSohbet(AI.kb ? {} : AI.bil);   // başka sayfadan sorulan yeni sohbettir
     AI.m.forEach(m => { if (m.soru) m.cevaplandi = true; });
     AI.m.push({ r: "k", t: text }); AI.ist = text; AI.stil = undefined; AI.stilRnd = undefined; track("ai_mesaj", {});
     if (routeNow().indexOf("#/ai") !== 0) { go("#/ai"); setTimeout(aiDevam, 0); } else aiDevam();
@@ -4495,7 +4635,7 @@
       if (routeNow().indexOf("#/ai") === 0) { const odak = AI.odak; render({ keepChips: true }); if (!odak) aiKaydir(); }   // değişiklikte panoya, yeni mesajda mesaja
       return;
     }
-    AI.bekliyor = true; render({ keepChips: true }); aiKaydir();
+    const S = AI; AI.bekliyor = true; aiKaydet(); AI_BEKLEYEN = S; render({ keepChips: true }); aiKaydir();
     const kb = AI.kb, gecmis = AI.m.slice(-8, -1).filter(m => m.t && !m.soru).map(m => ({ rol: m.r === "k" ? "kullanici" : "asistan", metin: m.t }));
     let j = null, hata = "", sonraki = "";
     try {
@@ -4505,7 +4645,9 @@
       clearTimeout(zt); j = await r.json().catch(() => null);
       if (!r.ok || !j || j.hata) { hata = (j && j.hata) || "Şu an cevap veremedim. Biraz sonra yeniden dene."; j = null; }
     } catch (e) { hata = navigator.onLine === false ? "İnternet bağlantısı yok. Bağlanınca yeniden dene." : "Şu an cevap veremedim. Biraz sonra yeniden dene."; }
-    AI.bekliyor = false;
+    /* Cevap, sorulduğu sohbete yazılır: kişi bu arada başka sohbete geçtiyse o sohbet yalnızca geçmişte güncellenir */
+    const acik = AI; AI = S; S.bekliyor = false; if (AI_BEKLEYEN === S) AI_BEKLEYEN = null;
+    try {
     if (!j) {
       const e = aiOku(text), tn = " " + norm(text) + " ", plan = e.kombin && !e.ev ? aiYerelPlan(text, AI.bil.cins, AI.bil.cc) : null;
       const kisa = hata.replace(/;[^.]*\.?$/, ".");   // "…; bu arada aramayı kullanabilirsin." kısmı burada gereksiz
@@ -4558,7 +4700,11 @@
       else if (j.niyet === "urun") AI.m.push({ r: "a", t: (!icNot(j.cevap) && j.cevap) || "Bunları buldum.", oneriler: j.oneriler, tur: "urun", arama: j.arama || text, cins: (j.cinsiyet !== "belirsiz" ? j.cinsiyet : "") || (aiOku(text).ev ? "" : AI.bil.cins || ""), butce: j.butce || 0 });
       else AI.m.push(ANLASILMADI());   // anlaşılmadı ya da alışverişle ilgisiz: modelin cümlesi değil, sabit metin
     }
-    AI.ist = sonraki; aiKaydet();
+    AI.ist = sonraki;
+    if (acik !== S) sohbetYaz(aiVeri());
+    } finally { AI = acik; }
+    if (acik !== S) return;
+    aiKaydet();
     if (routeNow().indexOf("#/ai") === 0) { const odak = AI.odak; render({ keepChips: true }); if (!odak) aiKaydir(); }
   }
   const aiKaydir = () => requestAnimationFrame(() => { const el = document.querySelector(".aim:last-of-type, .ai-yazar"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); });
@@ -5478,17 +5624,8 @@
     track("gunun_kombini", { cins, eylem: "paylas" });
     kombinPaylas({ baslik: "Günün kombini: " + G.baslik, cins, ortam: G.ortam || "", k: G.k || "" }, G.parcalar.map((p, i) => ({ pc: gkSlotlar(G)[i].pc, u: p.u, n: p.n, b: p.b, f: p.f })));
   }
-  /* Dipbu AI'da açık bir kombin varken başka kombin (günün kombini, kayıtlı kombin) açılacaksa önce sorulur: mevcut kombin
-     kaybolmasın. "Önce kaydet" kombini Favoriler → Kombinler'e yazar (kayıtlıysa kaydı günceller). */
-  let AI_DEGIS = null;
-  function aiKombinDegis(ac) {
-    if (!AI.kb || !AI.kb.slotlar || !AI.kb.slotlar.length) { ac(); return; }
-    AI_DEGIS = ac;
-    const kayitli = AI.kb.kid && KOMBINLER.some(k => k.id === AI.kb.kid);
-    openSheet('<h2 id="sheet-t">Dipbu AI\'daki kombinin yerine açılsın mı?</h2><p>“' + esc(AI.kb.baslik || "Kombinin") + "” şu an Dipbu AI'da açık. " + (kayitli ? "Kayıtlı; değişikliklerini kaydedebilirsin." : "Henüz kaydedilmedi.") + "</p>" +
-      '<button class="btn accent block" data-aidegis="kaydet">' + (kayitli ? "Kaydı güncelle, sonra aç" : "Önce kaydet, sonra aç") + '</button><button class="btn line block" data-aidegis="ac">Kaydetmeden aç</button><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
-  }
   function kayitliKombinAc(k) {
+    yeniSohbet(); sohbetYerine("", k.id);
     AI.kb = { baslik: k.t, cins: k.cins, cc: k.cc || "", butce: k.butce || 0, sec: false, kid: k.id, ortam: k.ortam || (k.slotlar[0] && k.slotlar[0].pc.o) || "", k: k.k || "", mnk: k.mnk && k.mnk.resim ? k.mnk : undefined, mag: "", magS: "", beden: [], slotlar: k.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {})) };
     if (k.cins) { AI.bil.cins = k.cins; AI.bil.cc = k.cc || ""; }
     AI.m.push({ r: "a", t: "Kaydettiğin kombini açtım: " + k.t + ". Parçaları değiştirip yeniden kaydedebilirsin.", tur: "kombin" });
@@ -5497,6 +5634,7 @@
   // Dipbu AI panosuna aynı ürünlerle kurulur (değiştir, kilitle, kaydet, paylaş)
   function gkAc(cins) {
     const G = gkBul(cins); if (!G) return;
+    yeniSohbet(); sohbetYerine("Günün kombini: " + G.baslik, "", cins);
     AI.kb = { baslik: "Günün kombini: " + G.baslik, cins, cc: "", butce: 0, sec: false, ortam: G.ortam, k: G.k, ortamOk: 1, stil: G.stil || "", mag: "", magS: "", beden: [],
       slotlar: gkSlotlar(G) };   // paylaşılan ve kayıtlı kombin gibi: kendi ürünleriyle, karışık modda
     AI.bil.cins = cins; AI.stil = undefined;
@@ -5524,7 +5662,8 @@
   function scrAI() {
     // Yeni sohbet: üstte yazılı düğme (yalnızca simge çoğu kişi tarafından bulunamıyordu) ve sohbetin sonunda bir kez daha
     const yeni = AI.m.length ? '<button class="ai-yeni" data-aiyeni aria-label="Yeni sohbet">' + I.yeni + "<span>Yeni sohbet</span></button>" : "";   // dar ekranda yalnızca + (CSS)
-    const head = '<header class="appbar ai-bar"><div class="appbar-in"><h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + yeni + jetonPill() + profBtn() + "</div></header>" + aiHakHtml();
+    const gecmis = sohbetler().length ? '<button class="ai-gec" data-sohbetler aria-label="Sohbet geçmişi">' + I.clock + (AI.m.length ? "" : "<span>Geçmiş</span>") + "</button>" : "";
+    const head = '<header class="appbar ai-bar"><div class="appbar-in"><h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + gecmis + yeni + jetonPill() + profBtn() + "</div></header>" + aiHakHtml();
     // Jeton: sayfa açılınca ilk çizimde sunucudan (önbellekteki değer bir dakika eski olabilir), sonra dakikada bir tazelenir
     if ((UYE || HAK) && !/jsdom/i.test(navigator.userAgent || "")) { const ilk = !scrAI.tazelendi; scrAI.tazelendi = 1; setTimeout(() => hakDurum(ilk), 0); }
     /* Boş sayfa sade (Apple: önce en sık yol): başlık, tek satır açıklama, yazma kutusu; altında fotoğraf satırı ve 4 örnek */
@@ -6902,12 +7041,12 @@
       gizlilik: ["Gizlilik ve çerezler",
         "<p>Son güncelleme: " + upd + "</p>" +
         (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresini ve isteğe bağlı olarak T.C. kimlik numaranı profiline ekleyebilirsin: yalnızca bu cihazda saklanır, Dipbu'ya gönderilmez; sepetini hazırlattığın mağazanın ödeme formuna senin yerine yazılır (kimlik numarası yalnızca onu zorunlu tutan mağazanın formuna) ve istediğin an silebilirsin. Ödemeyi mağazanın kendi sayfasında yaparsın.</p>" : "Kimlik numaranı ve teslimat adresini istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
-        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>İstersen Google ya da Apple hesabınla giriş yapabilirsin; şifre yoktur. Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini (Apple'da gizli e-posta olabilir) iletir. Giriş yaparsan adın, e-posta adresin, giriş yöntemin ve hesabın açılış ve son giriş zamanı ile favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin ve beden profillerin hesabına yazılır ve Dipbu'nun Cloudflare üzerindeki sunucusunda, her hesap kendi ayrı kaydında saklanır; böylece başka cihazda giriş yapınca da görürsün. Sepetin, son aramaların ve Dipbu AI sohbetin hesaba yazılmaz. Bunları eşitleme ve bildirimler (aşağıda) dışında hiçbir amaçla kullanmayız, kimseyle paylaşmayız. Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün veriyi istediğin an silebilirsin. Giriş yapmazsan favorilerin ve kombinlerin hesaba yazılmaz.</p>" : "") +
-        "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, kaydettiğin kombinler, sepetin, kaydettiğin kampanyalar ve son aramaların senin cihazında, " + (NATIVE ? "uygulamanın yerel hafızasında" : "tarayıcının yerel hafızasında (localStorage)") + " saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan favorilerin, kampanyaların, kombinlerin ve beden profillerin yukarıda yazdığı gibi hesabına da yazılır." : "; sunucumuza gönderilmez.") + (PUSH ? " Bildirimleri açarsan nelerin tutulduğu aşağıda, Hatırlatmalar ve bildirimler bölümünde yazar." : "") + " Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
+        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>İstersen Google ya da Apple hesabınla giriş yapabilirsin; şifre yoktur. Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini (Apple'da gizli e-posta olabilir) iletir. Giriş yaparsan adın, e-posta adresin, giriş yöntemin ve hesabın açılış ve son giriş zamanı ile favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin (en çok son 30) hesabına yazılır ve Dipbu'nun Cloudflare üzerindeki sunucusunda, her hesap kendi ayrı kaydında saklanır; böylece başka cihazda giriş yapınca da görürsün. Sepetin ve son aramaların hesaba yazılmaz. Bunları eşitleme ve bildirimler (aşağıda) dışında hiçbir amaçla kullanmayız, kimseyle paylaşmayız. Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün veriyi istediğin an silebilirsin. Giriş yapmazsan favorilerin, kombinlerin ve sohbetlerin hesaba yazılmaz.</p>" : "") +
+        "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, kaydettiğin kombinler, sepetin, kaydettiğin kampanyalar ve son aramaların senin cihazında, " + (NATIVE ? "uygulamanın yerel hafızasında" : "tarayıcının yerel hafızasında (localStorage)") + " saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan favorilerin, kampanyaların, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin yukarıda yazdığı gibi hesabına da yazılır." : "; sunucumuza gönderilmez.") + (PUSH ? " Bildirimleri açarsan nelerin tutulduğu aşağıda, Hatırlatmalar ve bildirimler bölümünde yazar." : "") + " Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz. Uygulamayı geliştirmek için yalnızca aşağıda yazan kendi sayacımız çalışır.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Fotoğrafla arama</h3><p>“Fotoğrafla kombin bul”u kullanırsan seçtiğin fotoğraf cihazında küçültülür ve içindeki giyim parçalarını çözümlemek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir. Fotoğraf yalnızca bu çözümleme için kullanılır; biz saklamayız ve kaydetmeyiz. Geriye yalnızca parçaların kategorisi, rengi ve kısa tarifi döner; ürünler cihazında, Dipbu'nun ürün listesinde aranır. İstek sırasında IP adresin gibi teknik bilgiler Cloudflare'e iletilir. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
-        "<h3>Dipbu AI</h3><p>Dipbu AI'a yazdığın istek, verdiğin cevaplar (kimin için, bütçe) ve kombinin parça tarifleri, isteği aranacak parçalara çevirmek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir; biz saklamayız ve kaydetmeyiz. Sohbet ve kombin yalnızca cihazında durur, \u201cYeni sohbet\u201d ile silinir. Ürünler ve fiyatlar modelden değil, mağazaların ürün listelerinden gelir. İsteğine kişisel bilgi yazma.</p>" +
+        "<h3>Dipbu AI</h3><p>Dipbu AI'a yazdığın istek, verdiğin cevaplar (kimin için, bütçe) ve kombinin parça tarifleri, isteği aranacak parçalara çevirmek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir; bu hizmet yazdıklarını saklamaz. Son 30 sohbetin cihazında durur; giriş yaptıysan bütün cihazlarında aynı olsun diye hesabına da yazılır. Geçmiş'ten tek tek ya da “Tümünü temizle” ile silersin; hesabından da silinir. Ürünler ve fiyatlar modelden değil, mağazaların ürün listelerinden gelir. İsteğine kişisel bilgi yazma.</p>" +
         "<h3>Jeton ve satın almalar</h3><p>Mankende gör jetonla çalışır (üyeye her pazartesi 3 ücretsiz jeton); fotoğraf özellikleri ücretsizdir, kötüye kullanıma karşı günlük kullanım sayılır. Hakları saymak için bu cihaza rastgele bir kimlik verilir (adın, e-postan ya da cihazının bilgisi değildir); giriş yaptıysan hesabının kimliği kullanılır. Bu kimlikle Cloudflare üzerindeki sunucumuzda kaç hak kullandığın, Dipbu Plus ya da jetonun olup olmadığı, kuponun ve satın almanın mağazadaki işlem numarası tutulur. Yönetim özetimiz için aynı kimlikle gün gün kaç jeton harcadığın, kaç görsel ürettiğin ve bunların bize yapay zekâ maliyeti ile satın almalarının tutarı da tutulur; fotoğrafın, yazdığın istek, avatarın ve üretilen görseller bu kayıtta yoktur. Bu kayıt 400 gün sonra, hesabını silersen hemen kimliğinden ayrılır ve yalnızca toplam olarak kalır. Ödeme App Store ya da Google Play'de yapılır; kart bilgini görmeyiz. Hesabını silersen bu kayıtlarda kimliğin yerine onun geri çevrilemeyen özeti kalır; aynı hesapla yeniden girersen satın aldıkların geri gelir.</p>" +
         "<h3>Kendinde gör ve avatar</h3><p>Kendinde gör Dipbu Plus üyelerine açık isteğe bağlı bir özelliktir. Avatarı yalnızca Dipbu uygulamasında, kendi açık rızanla oluşturursun: kamera yüzünü önden ve iki yana dönükken üç kez çeker, önden çekimde kameranın tam görüntüsünü de alır (bu taramanın gerçek bir kişi olduğunu anlamak için yüz hatların cihazında incelenir, sunucuya gönderilmez). Bu dört fotoğraf, yazdığın boy ve kilo ile birlikte yalnızca avatar üretilsin diye Dipbu'nun Cloudflare üzerindeki sunucusuna gönderilir; fotoğraflar işlem bitince silinir, hiçbir yerde saklanmaz ve yapay zekâ eğitiminde kullanılmaz. Saklanan tek şey üretilen avatar görseli ve kişi profilindeki boy ve kilodur; avatar yalnızca senin hesabına bağlıdır, başkasına gösterilmez. Kendinde gör görselleri de yalnızca sana aittir. Avatarı Kişilerim'den istediğin zaman silebilirsin; kişiyi ya da hesabını silince avatar da silinir. Çocuk profillerinde avatar yoktur.</p>" +
         "<h3>Kullanım ölçümü</h3><p>Dipbu'yu geliştirmek için kendi sayacımızla şu olayları aynı kimlikle sayarız: kayıt, Dipbu'yu açtığın günler, Mankende gör ve fotoğraf özelliğinin kullanılması, hakkın dolması, mağazaya gitme, ödeme ekranının açılması ve satın alma. Bu sayılar reklam için kullanılmaz, kimseyle paylaşılmaz ve 400 günden eski olanlar silinir." + (NATIVE ? "" : " Sitede uygulama penceresinin gösterilmesi ve “indir”e dokunulması da sayılır; sitede bu sayaç yalnızca kullanım istatistiğine izin verirsen çalışır, davet bağlantısına tıklanması kimliksiz sayılır.") + "</p>" +
@@ -6982,6 +7121,7 @@
     document.body.classList.remove("sheet-open");
     if (instant) el.remove(); else { el.classList.remove("open"); setTimeout(() => el.remove(), 200); }
     if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
+    if (SOHBET_YENILE) { SOHBET_YENILE = false; setTimeout(sohbetTazele, instant ? 0 : 220); }
     if (GK_YENILE) { GK_YENILE = false; setTimeout(soft, instant ? 0 : 220); }   // günün kombininin görseli üretildi: kartta görünsün
   }
   function remindSheet(c) {
@@ -7268,7 +7408,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-sira-basla],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbtur],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-aidegis],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-sira-basla],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbtur],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -7314,17 +7454,16 @@
     if (d.kbtur !== undefined && AI.kb) { kbSecimPencere("tur"); return; }
     if (d.kbmevsim !== undefined && AI.kb) { kbSecimPencere("mevsim"); return; }
     if (d.kbsec && AI.kb) { kbSecimUygula(d.kbsec); return; }
-    if (d.magkombin) { const k = d.magkombin; AI = { m: [], bil: { magS: k }, kb: null, ist: "" }; AI.bekliyor = false; track("magaza_kombin", { magaza: k }); aiGonder(BRANDS[k].name + " mağazasından günlük kombin"); return; }
-    if (d.aiyeni !== undefined) {
-      const yeni = () => { AI = { m: [], bil: {}, kb: null, ist: "" }; AI.bekliyor = false; aiKaydet(); render({ scroll: 0 }); };
-      // Panoda kaydedilmemiş kombin varsa önce sorulur (kombin yoksa ya da kayıtlıysa sorulmaz); cevap aidegis ile işlenir
-      const kayitsiz = AI.kb && AI.kb.slotlar && AI.kb.slotlar.length && !(AI.kb.kid && KOMBINLER.some(k => k.id === AI.kb.kid));
-      if (!kayitsiz) { yeni(); return; }
-      AI_DEGIS = yeni;
-      openSheet('<h2 id="sheet-t">Kombin kaydedilmedi</h2><p>“' + esc(AI.kb.baslik || "Kombinin") + "” yeni sohbette kaybolur.</p>" +
-        '<button class="btn accent block" data-aidegis="kaydet">Kombini kaydet ve yeni sohbet</button><button class="btn line block" data-aidegis="ac">Kaydetmeden devam et</button>');
-      return;
-    }
+    if (d.magkombin) { const k = d.magkombin; yeniSohbet({ magS: k }); track("magaza_kombin", { magaza: k }); aiGonder(BRANDS[k].name + " mağazasından günlük kombin"); return; }
+    if (d.aiyeni !== undefined) { yeniSohbet(); render({ scroll: 0 }); return; }   // sorulmaz: açık sohbet Geçmiş'te durur
+    if (d.sohbetler !== undefined) { openSheet(sohbetHtml()); if (UYE) sohbetEsitle(); return; }
+    if (d.sohbetAc) { sohbetAc(d.sohbetAc); return; }
+    if (d.sohbetSil) { const acik = sohbetSil([d.sohbetSil]); sohbetCiz(); if (acik || !sohbetler().length) soft(); return; }
+    if (d.sohbetGeri !== undefined) { const sh = document.querySelector("#sheet .sheet"); if (sh) sh.innerHTML = '<div class="sheet-grab"></div>' + sohbetHtml(); return; }
+    if (d.sohbetHepsi !== undefined) { const sh = document.querySelector("#sheet .sheet"), n = sohbetler().length; if (!sh) return;
+      sh.innerHTML = '<div class="sheet-grab"></div><h2 id="sheet-t">Bütün sohbetler silinsin mi?</h2><p>' + n + " sohbet " + (UYE ? "bu cihazdan ve hesabından, yani bütün cihazlarından" : "bu cihazdan") + " silinir. Kaydettiğin kombinler durur.</p>" +
+        '<button class="btn accent block" data-sohbet-hepsi-evet>Tümünü sil</button><button class="btn line block" data-sohbet-geri>Vazgeç</button>'; return; }
+    if (d.sohbetHepsiEvet !== undefined) { sohbetSil(sohbetler().map(s => s.id), true); closeSheet(); toast("Sohbet geçmişin silindi"); track("ai_gecmis_temizle", {}); soft(); return; }
     if (AI.kb && (d.kskilit || d.kssil || d.ksgec || d.ksdeg || d.kssec || d.ksekle || d.kskaristir !== undefined || d.kskaydet !== undefined || d.ksbutce !== undefined)) {
       const kb = AI.kb, rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
       if (d.kskilit) { const sl = kb.slotlar[+d.kskilit]; if (sl) { sl.kilit = !sl.kilit; toast(sl.kilit ? "Parça kilitlendi; karıştırınca kalır" : "Kilit açıldı"); } }
@@ -7347,8 +7486,7 @@
     if (d.gkac) { e.preventDefault(); track("gunun_kombini", { cins: d.gkac, eylem: "ac" }); go("#/gunun-kombini/" + d.gkac); return; }
     if (d.gkkaydet) { gkKaydet(d.gkkaydet); if (KOMBINLER.some(k => String(k.id).startsWith("gk-"))) pushAsk(); return; }
     if (d.gkpaylas) { gkPaylas(d.gkpaylas); return; }
-    if (d.gkduzenle) { const c = d.gkduzenle; aiKombinDegis(() => gkAc(c)); return; }
-    if (d.aidegis) { const ac = AI_DEGIS; AI_DEGIS = null; if (!ac) { closeSheet(); return; } if (d.aidegis === "kaydet" && AI.kb && !kombinKaydet(AI.kb)) { AI_DEGIS = ac; return; } closeSheet(true); ac(); return; }
+    if (d.gkduzenle) { gkAc(d.gkduzenle); return; }
     if (d.uygSeritKapat !== undefined) { const b = document.getElementById("uyg-serit"); if (b) b.remove(); try { sessionStorage.setItem("ir-serit", "1"); } catch (er) {} return; }
     if (d.uygSerit !== undefined) {   // mağaza adresi varsa doğrudan mağaza, yoksa indirme penceresi ("çok yakında")
       uygLinkler(L => { const ios = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent || ""), u = ios ? L.ios : L.android;
@@ -7382,6 +7520,7 @@
     if (d.kmbkur !== undefined) {
       const S = KOMBIN && KOMBIN.sonuc; if (!S) return;
       const cins = S.cinsiyet !== "belirsiz" ? S.cinsiyet : "", fo = fotoOrtam(S);
+      yeniSohbet();
       AI = { m: [{ r: "k", t: "Fotoğraftaki kombini kur" }, { r: "a", t: "Fotoğraftaki parçalarla kombini kurdum. Beğenmediğin parçayı değiştir, istediğini kilitle; saat, şapka gibi parça da ekleyebilirsin.", oneriler: ["Daha ucuz olsun", "Saat ekle", "Daha şık olsun"], tur: "kombin" }],
         bil: { cins }, ist: "", kb: { baslik: String(S.ozet || "Fotoğraftaki kombin").split(" — ")[0], cins, butce: 0, sec: false, ortam: fo, slotlar: (S.parcalar || []).filter(p => PMAP[p.kategori]).map(pc => ({ pc: { kategori: pc.kategori, renk: pc.renk, arama: pc.arama, ana: true, o: fo }, kilit: false, u: "" })) } };
       AI.bekliyor = false; aiKaydet(); track("ai_fotodan_kombin", {}); go("#/ai"); return;
@@ -7587,7 +7726,7 @@
       if (PUSH) { const eski = pushSt.t; (async () => { for (const k of eski) try { await PUSH.unsubscribeFromTopic({ topic: k }); } catch (er) {} try { if (PUSH.deleteToken) await PUSH.deleteToken(); } catch (er) {} })(); }
       pushSt = { ok: 0, kam: 0, sor: 0, t: [] }; BIL = { at: 0, okundu: 0, ac: [], l: [] }; likeAn = null; clearTimeout(bilSaat);
       LS_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
-      UYE = null; favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); cart = []; gender = "all"; userPerks = new Set(); onboarded = false; recent = []; seen = null; addr = null; ADRES.t = null; trackSeen();
+      UYE = null; favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); cart = []; gender = "all"; userPerks = new Set(); onboarded = false; recent = []; seen = null; addr = null; ADRES.t = null; AI = aiBos(); trackSeen();
       stack.length = 0; goReplace("#/"); return;
     }
   });
@@ -7936,7 +8075,7 @@
   // Geri sayımları dakikada bir güncelle (yazı yazarken, form ya da pencere açıkken dokunma)
   setInterval(() => {
     const a = document.activeElement;
-    if (a && (a.tagName === "INPUT" || a.tagName === "SELECT")) return;
+    if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) return;
     if (document.getElementById("sheet")) return;
     if (/^#\/(hosgeldin|ara)/.test(routeNow())) return;
     soft();

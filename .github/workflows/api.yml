@@ -43,6 +43,9 @@ jobs:
       # Yönetim uçları (kimliksiz istek 403), gelir/tüketim/maliyet sayaçları: sahte yapay zekâ ve mağazalarla. Kalırsa API yayınlanmaz.
       - name: Yönetim özeti testi
         run: node tools/yonetim-ozet-testi.mjs
+      # Dipbu AI sohbetlerinin cihazlar arasında eşitlenmesi. Kalırsa API yayınlanmaz.
+      - name: Sohbet eşitleme testi
+        run: node tools/sohbet-testi.mjs
       - name: workers.dev alt alan adı (yoksa kaydedilir)
         id: alt
         run: |
