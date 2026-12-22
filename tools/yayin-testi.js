@@ -363,12 +363,30 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const kur = (...c) => { const i = M.mankenIstek({ cins: "kadin", urunler: [u("elbise", "tek", "Siyah Elbise", 1), u("ayakkabi", "ayak", "Topuklu", 2)].concat(c.map((ad, n) => u("canta", "canta", ad, 9 + n))) }, [], 0), P = M.panolar(i.urunler || []); return { P, t: P.length ? M.istem("kadin", P) : String(i) }; };
     const el = kur("Siyah Omuz Çantası", "Gold Abiye Çanta"), bel = kur("Gri Bel Çantası"), sirt = kur("Phase Backpack Sırt Çantası"), yok = kur();
     bak("mankende gör: iki çanta gönderilse de modele tek çanta gider", el.P.flat().filter(x => x.rol === "canta").length === 1, el.t.slice(0, 80));
-    bak("mankende gör: çanta elde, öteki el belde; bel ve sırt çantası kendi yerinde; çantasız kombinde çanta yazmaz", /holds the bag in the right hand and rests the other hand on the hip/.test(el.t) && /waist bag around the waist/.test(bel.t) && /backpack on the back/.test(sirt.t) && !/on the hip/.test(yok.t + sirt.t));
+    bak("mankende gör: çanta elde, öteki el belde; bel ve sırt çantası kendi yerinde; çantasız kombinde çanta yazmaz", /right hand holds the bag and the left hand rests on the hip/.test(el.t) && !/relaxed|Omuz/.test(el.t) && /relaxed standing pose/.test(yok.t) && /Bel Çantası/.test(bel.t) && /waist bag around the waist/.test(bel.t) && /backpack on the back/.test(sirt.t) && !/on the hip/.test(yok.t + sirt.t));
     // Ceketin altındaki üst (22 Aralık 2026): kendi panosunda tek başına ve istemde adıyla; ceket fotoğrafındaki kişinin kıyafeti çizilmez
     const kat = (...l) => { const P = M.panolar(M.mankenIstek({ cins: "erkek", urunler: l }, [], 0).urunler); return { P, t: M.istem("erkek", P) }; };
     const g = u("gomlek", "ust", "Mavi Gömlek", 1), p = u("pantolon", "alt", "Siyah Pantolon", 2), b = u("ayakkabi", "ayak", "Bot", 3), c = u("mont", "dis", "Yeşil Yelek", 4), kt = kat(c, g, p, b), tk = kat(g, p, b), el2 = kat(u("elbise", "tek", "Elbise", 5), c, b);
     bak("mankende gör: ceket altındaki üst kendi panosunda, istemde adıyla; en çok 3 pano, parça kaybolmaz", kt.P.length === 3 && kt.P[0].length === 1 && kt.P[0][0].rol === "ust" && kt.P.flat().length === 4 && /Under it the person wears the shirt from image 1,/.test(kt.t) && /under the vest in image 2 on the left/.test(kt.t) && !/Under it/.test(tk.t) && tk.P.length === 3 && /Under it the person wears the dress from image 1 on the left/.test(el2.t), kt.t.slice(0, 60));
   } });
+  /* Kendinde gör yüz nakli (api/yuz-nakil.js, 22 Aralık 2026): çıktıdaki yüz avatarın yüzüyle değişir; başın dışı aynen kalır; hizalanamayan
+     ya da okunamayan görsele dokunulmaz. Çizilmiş baş ile, gerçek JPEG açma/kapama dahil. */
+  bolum(3, async () => {
+    const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "nkl-")); fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}');
+    for (const f of ["jpeg.js", "yuz-nakil.js"]) fs.copyFileSync(path.join(ROOT, "api", f), path.join(d, f));
+    const yol = f => require("url").pathToFileURL(path.join(d, f)).href, N = await import(yol("yuz-nakil.js")), J = await import(yol("jpeg.js")), W = 480, H = 640;
+    // baş boyu 80: düz zemin, gövde, yüz (gözler, kaş, ağız). k: gözlerin arası (kişiden kişiye değişir), dx/dy: başın yeri
+    const ciz = (k, dx, dy, bas = true) => { const v = new Uint8ClampedArray(W * H * 4).fill(255), kutu = (x0, y0, x1, y1, r) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; v[i] = r[0]; v[i + 1] = r[1]; v[i + 2] = r[2]; } };
+      kutu(0, 0, W, H, [205, 206, 208]); kutu(195, 100, 285, 620, [40, 50, 90]); if (!bas) return { width: W, height: H, data: v };
+      for (let y = -42; y < 42; y++) for (let x = -30; x < 30; x++) if (Math.hypot(x / 29, y / 41) < 1) kutu(240 + dx + x, 62 + dy + y, 241 + dx + x, 63 + dy + y, y < -24 ? [50, 35, 25] : [215 - x * x / 9 - y, 165 - x * x / 9 - y, 130 - y]);
+      for (const s of [-1, 1]) { kutu(240 + dx + s * k - 4, 60 + dy, 240 + dx + s * k + 4, 64 + dy, [30, 25, 25]); kutu(240 + dx + s * k - 6, 52 + dy, 240 + dx + s * k + 6, 54 + dy, [70, 45, 35]); } kutu(231 + dx, 84 + dy, 249 + dx, 88 + dy, [170, 70, 70]);
+      return { width: W, height: H, data: v }; };
+    const jpg = g => J.encode(g, 92).data, fark = (a, b, x0, y0, x1, y1) => { let t = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { t += Math.abs(a.data[(y * W + x) * 4 + 1] - b.data[(y * W + x) * 4 + 1]); n++; } return t / n; };
+    const av = ciz(11, 0, 0), cik = ciz(13, 4, 4), hedef = ciz(11, 4, 4), s = N.yuzNakli(jpg(av), jpg(cik)), y = J.decode(s.veri), goz = g => fark(g, hedef, 226, 64, 229, 68) + fark(g, hedef, 259, 64, 262, 68), once = goz(cik), sonra = goz(y);   // yalnız çıktıdaki yüzde göz olan yer
+    bak("kendinde gör: çıktıdaki yüz avatarın yüzü olur, kıyafet ve zemin değişmez", s.r.ok && sonra < once * .55 && fark(y, cik, 0, 130, W, H) < 1.5, JSON.stringify([s.r, once, sonra]));
+    const bos = jpg(ciz(11, 0, 0, false)), b1 = N.yuzNakli(jpg(av), bos), b2 = N.yuzNakli(jpg(av), new Uint8Array([255, 216, 1, 2])), b3 = N.yuzNakli(new Uint8Array([1, 2, 3]), bos);
+    bak("kendinde gör: yüz bulunamazsa ya da görsel okunamazsa çıktı olduğu gibi kalır", !b1.r.ok && b1.veri === bos && !b2.r.ok && b2.veri.length === 4 && !b3.r.ok && b3.veri === bos, JSON.stringify([b1.r, b2.r, b3.r]));
+  });
   /* Kombin çeşitliliği ve uyumu (21 Aralık 2026): aynı istek hep aynı kombini veriyordu (1.140 kombinin %93'ü tekrar). Her istek
      6 kez kurulur: kombinler farklı, hepsi giyilebilir (üst + alt ya da elbise ya da takım, ayakkabı), adıyla yanlış ürün yok. */
   bolum(12, async () => { if (katVar) {
