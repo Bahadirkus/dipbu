@@ -5759,10 +5759,13 @@
         AI.odak = false; } };
   }
   // Kombin parçasını değiştir: o parçanın adayları bir sayfada; dosyaları inene kadar kısa bekleme
+  let SECENEK = 0;
   async function kombinSecenek(i) {
-    const kb = AI.kb, s = kb && kb.slotlar[i]; if (!s) return;
+    const kb = AI.kb, s = kb && kb.slotlar[i], sira = ++SECENEK; if (!s) return;
     const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(), l = slotListe(s, kb, src).slice(0, 24);
     for (let d = 0; d < 24 && l.some(x => katCoz(x) === null); d++) { if (d === 2) toast("Seçenekler yükleniyor…"); await new Promise(r => setTimeout(r, 250)); }
+    // Beklerken başka sayfaya geçildiyse, kombin ya da parça değiştiyse pencere sonradan açılmaz (açık pencere sayfanın yenilenmesini de tutar)
+    if (sira !== SECENEK || AI.kb !== kb || kb.slotlar[i] !== s || routeNow().indexOf("#/ai") !== 0) return;
     const kart = (x, j) => { const t = katCoz(x); if (!t) return "";
       return '<button class="ksa' + (j === s.sec ? " on" : "") + '" data-kssec="' + i + "|" + j + '" aria-pressed="' + (j === s.sec) + '">' + (t.img ? '<img src="' + esc(kucukGorsel(t.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "<span></span>") +
         "<b>" + esc(t.b) + "</b><small>" + esc(t.n) + "</small><em>" + tlx(t.eff) + (t.pct > 0 ? " · %" + t.pct : "") + "</em></button>"; };
