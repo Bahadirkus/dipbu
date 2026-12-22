@@ -30,7 +30,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=190">
+  <link rel="stylesheet" href="assets/style.css?v=191">
   <script>
     document.documentElement.className = "js";
     // Eski tarayıcılar için eksik işlevler; uygulama açılamazsa boş ekran yerine bağlantılı düz sayfa ve nedeni gösterilir
@@ -67,15 +67,16 @@
     // Veri + uygulama yükleyici. Sitede: data/campaigns.js → app.js.
     // iOS/Android uygulamasında: en güncel veri dipbu.app'ten çekilir; internet yoksa son kopya, o da yoksa paketteki veri tarihiyle gösterilir.
     (function () {
-      var V = "190";
+      var V = "191";
       var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
       function add(src, text, cb) {
         var s = document.createElement("script");
         if (text != null) { s.text = text; document.body.appendChild(s); if (cb) cb(); return; }
         s.src = src; s.onload = s.onerror = function () { if (cb) cb(); }; document.body.appendChild(s);
       }
-      function app() { add("assets/app.js?v=" + V); }
-      function yerel(name, cb) { add("data/" + name + "?v=" + V + (name === "products.js" ? "." + Math.floor(Date.now() / 108e5) : ""), null, cb); }
+      var cizildi = null;   // uygulama ilk ekranı çizince çağrılır
+      function app() { add("assets/app.js?v=" + V, null, function () { if (cizildi) setTimeout(cizildi, 100); }); }
+      function yerel(name, cb) { add("data/" + name + "?v=" + V + (name !== "campaigns.js" ? "." + Math.floor(Date.now() / 108e5) : ""), null, cb); }
       function indir(name, mark, sure) {   // dipbu.app'teki güncel dosya; sure (ms) dolarsa ya da dosya geçersizse hata
         var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, sure);
         return fetch("https://dipbu.app/data/" + name + "?t=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-store" } : { cache: "no-store" })
@@ -109,16 +110,19 @@
         var okundu = new Promise(function (ok) { var t = setTimeout(ok, 1500); depo("readonly", function (o) { return o.get("products"); }).then(function (v) { clearTimeout(t); kopya = v || null; ok(); }).catch(function () { clearTimeout(t); ok(); }); });
         function yeniMi() { var m = /PRODUCTS_SEEN_AT = "([^"]+)"/.exec((kopya || "").slice(0, 5000)); return !!m && Date.now() - new Date(m[1] + ":00+03:00").getTime() < 14 * 3600e3; }
         function eskiyleAc() { okundu.then(function () { if (acildi) return; acildi = true; window.DIPBU_ESKI = suruyor ? "iniyor" : "yok"; if (kopya) add(null, kopya, cb); else yerel("products.js", cb); }); }
+        function ilkle() {   // önce küçük liste: güncel fiyatlarla hemen açılır; gelmezse tam liste beklenir
+          return indir("ilk.js", "window.DIPBU_ILK", 8000).then(function (txt) { if (!acildi && !geldi) { acildi = true; add(null, txt, cb); } }).catch(function () {});
+        }
         function durum(d) { if (window.DIPBU_ESKI === d) return; window.DIPBU_ESKI = d; if (window.DIPBU_VERI) window.DIPBU_VERI(false); }
         function dene() {
           if (geldi || suruyor) return; suruyor = true;
           indir("products.js", "window.DEALS", 120000).then(function (txt) {
-            suruyor = false; geldi = true; window.DIPBU_ESKI = "";
+            suruyor = false; geldi = true; window.DIPBU_ESKI = ""; window.DIPBU_ILK = null;
             if (!acildi) { acildi = true; add(null, txt, cb); } else { add(null, txt); if (window.DIPBU_VERI) window.DIPBU_VERI(true); }
             depo("readwrite", function (o) { return o.put(txt, "products"); }).catch(function () {});
-          }).catch(function () { suruyor = false; if (acildi) durum("yok"); else eskiyleAc(); setTimeout(dene, 30000); });
+          }).catch(function () { suruyor = false; if (window.DIPBU_ILK) { setTimeout(dene, 5000); return; } if (acildi) durum("yok"); else eskiyleAc(); setTimeout(dene, 30000); });
         }
-        dene();
+        if (/^#\/./.test(location.hash)) dene(); else { ilkle().then(dene); setTimeout(dene, 2000); }
         setTimeout(function () { okundu.then(function () { if (yeniMi()) eskiyleAc(); }); }, 4000);
         setTimeout(eskiyleAc, 20000);
         window.addEventListener("online", dene);
@@ -129,13 +133,28 @@
       if (!native) {
         // Uygulama kodu da beklemeden, veriyle aynı anda indirilmeye başlar (çalışması yine veriden sonra)
         try { var pl = document.createElement("link"); pl.rel = "preload"; pl.as = "script"; pl.href = "assets/app.js?v=" + V; document.head.appendChild(pl); } catch (e) {}
-        yerel("campaigns.js", done); yerel("products.js", done);
+        yerel("campaigns.js", done);
+        /* Ana sayfa önce küçük listeyle (data/ilk.js, tools/build-ilk.js) açılır; tam liste arkadan iner ve ekran yerinde tamamlanır.
+           Diğer sayfalar ve küçük liste yoksa ana sayfa tam listeyi bekler. */
+        var tam = function (cb) { yerel("products.js", cb); };
+        if (location.protocol === "https:" && /^\/(index\.html)?$/.test(location.pathname) && /^(\?k=[a-z]+)?$/.test(location.search) && !/^#\/./.test(location.hash)) {
+          yerel("ilk.js", function () {
+            if (!window.DIPBU_ILK) { tam(done); return; }
+            // Tam liste ilk ekran çizildikten sonra istenir: önce istenirse ağı ve işlemciyi ilk ekranla paylaşır
+            cizildi = function iste() { var once = window.DEALS; tam(function () {
+              if (window.DEALS === once) { setTimeout(iste, 5000); return; }   // inmedi: yeniden denenir
+              window.DIPBU_ILK = null; if (window.DIPBU_VERI) window.DIPBU_VERI(true);
+            }); };
+            done();
+          });
+        } else tam(done);
       } else { kampanyaYukle(done); urunYukle(done); }
     })();
   </script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
-      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+      // Kopya dosyaları (~1 MB) ilk ekranla aynı anda inmesin diye biraz sonra
+      window.addEventListener("load", function () { setTimeout(function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }, 6000); });
     }
   </script>
 </body>

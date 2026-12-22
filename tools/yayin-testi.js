@@ -14,6 +14,8 @@ async function ac(yol, once) {   // once(window): betikler çalışmadan önce p
   const yakala = requestInterceptor(async req => {
     const u = String(req.url).replace(/^https?:\/\/[^/]+/, "").split("?")[0];
     if (u.startsWith("/data/katalog/") && GECIK.has(u.slice(14))) await bekle(GECIK.get(u.slice(14)));
+    if (GECIK.has(u)) await bekle(GECIK.get(u));      // tam yol: katalog dışı dosya (ör. /data/products.js)
+    if (ENGEL.has(u)) return new Response("", { status: 404 });
     let p;
     if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); if (ENGEL.has(u.slice(14))) return new Response("", { status: 404 }); p = path.join(KAT, u.slice(14)); }
     else p = path.join(ROOT, u.replace(/^\//, ""));
@@ -84,6 +86,31 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     birak(); await bekle(2500);
     bak("uygulama, yavaş ağ: güncel liste gelince uyarısız açılır", c.kart() > 0 && !c.not() && c.w.PRODUCTS_SEEN_AT === yeniT && c.hatalar.length === 0, c.kart() + " kart " + c.hatalar.join(" · "));
     c.w.close();
+  } });
+  /* İlk ekran listesi (tools/build-ilk.js): ana sayfa küçük listeyle açılır, tam liste gelince yerinde tamamlanır */
+  if (fs.existsSync(path.join(ROOT, "data/ilk.js"))) bolum(35, async () => { {
+    const wt = {}, wi = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(wt); new Function("window", fs.readFileSync(path.join(ROOT, "data/ilk.js"), "utf8"))(wi);
+    const tm = new Map(wt.DEALS.map(x => [x.u, JSON.stringify(x)]));
+    bak("ilk liste: ürünler tam listeyle birebir aynı (fiyat, beden, tarih), okuma anı aynı", wi.DEALS.length >= 200 && wi.DEALS.length < wt.DEALS.length / 3 && wi.DEALS.every(x => tm.get(x.u) === JSON.stringify(x)) && wi.PRODUCTS_SEEN_AT === wt.PRODUCTS_SEEN_AT, wi.DEALS.length + " / " + wt.DEALS.length);
+    const kartlar = d => [...d.querySelectorAll(".pgrid .pcard")].map(e => e.dataset.pu);
+    const kur = async (yol, an, hazir) => { let orta = null; GECIK.set("/data/products.js", 5000);
+      try { const t = await ac(yol, w => { w.localStorage.clear(); if (hazir) hazir(w); const t0 = Date.now(), z = setInterval(() => { try { if (w.DIPBU_ILK && w.document.querySelector(".pgrid .pcard")) { clearInterval(z); orta = an(w); } else if (Date.now() - t0 > 20000) clearInterval(z); } catch (e) { clearInterval(z); orta = { hata: String(e) }; } }, 50); }); if (t.w.DIPBU_ILK) { await bekle(5500); await t.durul(); } return [t, orta || {}]; }
+      finally { GECIK.delete("/data/products.js"); } };
+    for (const yol of ["/", "/?k=erkek"]) {
+      const [t, o] = await kur(yol, w => ({ k: kartlar(w.document), n: w.DEALS.length, sayi: w.document.querySelectorAll(".lbar .tg .n").length, kb: [...w.document.querySelectorAll(".kbub .kb")].map(e => e.textContent).join() }));
+      const son = kartlar(t.d);
+      bak("ilk liste (" + yol + "): ana sayfa tam liste inmeden 60 kartla açılır, eksik listeden sayı yazmaz", o.k && o.k.length === 60 && o.n < 2000 && o.sayi === 0, JSON.stringify([o.hata, o.n, (o.k || []).length, o.sayi]));
+      bak("ilk liste (" + yol + "): tam liste gelince kartlar ve kategoriler yer değiştirmez, sayılar yazılır", !t.w.DIPBU_ILK && t.w.DEALS.length === wt.DEALS.length && JSON.stringify(son) === JSON.stringify(o.k) && [...t.d.querySelectorAll(".kbub .kb")].map(e => e.textContent).join() === o.kb && t.d.querySelectorAll(".lbar .tg .n").length > 0 && t.hatalar.length === 0, son.filter((u, i) => u !== (o.k || [])[i]).length + " farklı · " + t.hatalar.join(" · "));
+      t.w.close();
+    }
+    const u0 = wt.DEALS.find(x => !wi.DEALS.some(y => y.u === x.u) && wi.PRODUCT_SEEN[x.s] && x.old > x.now && x.sz && x.sz.length);
+    const [s1, o1] = await kur("/", w => { w.document.querySelector('#tabbar [data-tab="sepet"]').click(); return { y: /Ürünler yükleniyor/.test(w.document.getElementById("app").textContent), r: (w.document.getElementById("cart-badge") || {}).textContent }; }, w => w.localStorage.setItem("ir-cart", JSON.stringify([{ u: u0.u, sz: u0.sz[0] }])));
+    bak("ilk liste: Sepet'e hemen geçilirse eksik listeyle çizilmez, tam liste gelince ürün görünür", o1.y && o1.r === "1" && s1.d.getElementById("app").textContent.includes(u0.n) && s1.hatalar.length === 0, JSON.stringify(o1) + " " + u0.n + " " + s1.hatalar.join(" · "));
+    s1.w.close();
+    const [f1, o2] = await kur("/", w => { w.document.querySelector('.lbar [data-fopen=""]').click(); return { ac: !!w.document.querySelector("#fs-body") }; });
+    bak("ilk liste: Filtrele'ye erken dokunulursa tam liste gelince açılır", o2.ac === false && !!f1.d.getElementById("fs-body") && f1.hatalar.length === 0, JSON.stringify(o2) + f1.hatalar.join(" · "));
+    f1.w.close();
+    ENGEL.add("/data/ilk.js"); try { const y = await ac("/"); bak("ilk liste inmezse ana sayfa tam listeyle açılır", y.kart() === 60 && y.w.DEALS.length === wt.DEALS.length); y.w.close(); } finally { ENGEL.delete("/data/ilk.js"); }
   } });
   /* Önden indirme: arama kutusuna dokununca dizin ve adlar iner, sayfa bu yüzden yeniden çizilmez */
   if (katVar) bolum(15, async () => { {
@@ -797,7 +824,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
          "Sırayla keşfet" yok, büyük başlık yok (ekran okuyucu başlığı var); sıra ana sayfadaki satırla aynı; başka kategoriye
          dokununca sayfa yerinde değişiyor (geçmiş uzunluğu aynı, geri tuşu kategoriye girilen sayfaya); kategori o cinsiyetin
          satırında yoksa sekme Dipbu sayfasını o cinsiyetle açıyor. */
-      bolum(26, async () => { {
+      bolum(38, async () => { {
         const ana = await ac("/?k=kadin");
         const anaSira = [...ana.d.querySelectorAll(".kbub a.kb:not(.kdk)")].map(a => a.getAttribute("href").split("?")[0].replace("/urun/", ""));
         ana.w.close();
@@ -808,6 +835,11 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("kategori satırı: seçili kategori işaretli (Çanta, aria-current), Sırayla keşfet yok", !!on && /Çanta/.test(on.textContent) && on.getAttribute("aria-current") === "page" && !row.querySelector(".kdk, [href*='kaydir']"), on ? on.textContent : "yok");
         const sira = row ? [...row.querySelectorAll(".kb")].map(a => a.classList.contains("on") ? "canta" : a.getAttribute("href").split("?")[0].replace("/urun/", "")) : [];
         bak("kategori satırı: ana sayfadaki satırla aynı kategoriler, aynı sıra (Kadın)", sira.length >= 4 && JSON.stringify(sira) === JSON.stringify(anaSira), sira.join(",") + " / " + anaSira.join(","));
+        for (const c of ["all", "erkek", "cocuk"]) {
+          const oku = async (yol, sec) => { const s = await ac(yol), r = [...s.d.querySelectorAll(sec)].map(a => a.classList.contains("on") ? "ayakkabi" : a.getAttribute("href").split("?")[0].replace("/urun/", "")).join(","); s.w.close(); return r; };
+          const [a1, a2] = [await oku("/?k=" + c, ".kbub a.kb:not(.kdk)"), await oku("/urun/ayakkabi?k=" + c, ".kbub.kbk .kb")];
+          bak("kategori satırı: ana sayfayla aynı sıra (" + c + ")", a1.split(",").length >= 4 && a1 === a2, a2 + " / " + a1);
+        }
         bak("kategori satırı: büyük başlık yok, ekran okuyucu başlığı ve 'Çanta içinde ara' var", !t.d.querySelector(".lhead") && /Çanta/.test((t.d.querySelector("h1.sr") || {}).textContent || "") && /Çanta içinde ara/.test(t.d.getElementById("pq").getAttribute("data-ph")));
         bak("kategori satırı: bağlantılar cinsiyeti taşıyor ve yerinde geçiş (data-kgec)", row && [...row.querySelectorAll("a.kb")].every(a => /\?k=kadin$/.test(a.getAttribute("href")) && a.hasAttribute("data-kgec")));
         const uz = t.w.history.length, hedef = row && row.querySelector('a.kb[href^="/urun/"]:not([href^="/urun/canta"])');
