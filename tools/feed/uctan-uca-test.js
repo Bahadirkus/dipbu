@@ -4,15 +4,16 @@
    run.js → build-products.js → build-catalog.js. Hat çökmemeli, katalog satırları beklenen alanları taşımalı. */
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
 const ROOT = path.join(__dirname, "..", ".."), T = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-e2e-"));
-for (const d of ["tools", "data", "assets"]) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true, filter: s => !/[\\/]data[\\/]katalog([\\/]|$)/.test(s) });
+for (const d of ["tools", "data", "assets", "api"]) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true, filter: s => !/[\\/]data[\\/]katalog([\\/]|$)/.test(s) });
 fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true });
 /* Eski düzende ikinci renk "<ilk rengin adresi>#renk-<renk>" adıyla tutuluyordu: o adla kayıtlı fiyat geçmişi
    rengin kendi adresine taşınmalı (ölçtüğümüz gün sayısı sıfırlanmasın) */
 const GUN = Math.floor((Date.now() + 3 * 3600e3 - Date.UTC(2026, 11, 1)) / 864e5), ESKI_U = "https://www.colins.com/urun-8-siyah#renk-bej", YENI_U = "https://www.colins.com/urun-8-bej";
 const ILK_SATIR_U = "https://www.colins.com/product/555/", KALICI_U = "https://www.colins.com/urun-12-gri";
 const ONAR_U = "https://www.colins.com/urun-13-bej", ONAR_ADAY = "https://www.colins.com/product/777/";
-fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN } },
-  p: { colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
+const KARISIK_U = "https://www.konyalisaat.com/quantum-pwg1283390-kol-saati";   // karışık grupta kalmış, başka saatin fiyatı
+fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { konyalisaat: { [KARISIK_U]: GUN - 1 }, colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN } },
+  p: { konyalisaat: { [KARISIK_U]: [[GUN - 10, 9999]] }, colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
 let cikti = "";
 const calis = ek => execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
   env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }, ek) });
@@ -31,6 +32,7 @@ let HJ = {}; try { HJ = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8
 // Dipbu Home ve seçili markalı mağazalar: mağazanın bütün katalog dosyaları (renk dosyaları hariç)
 const katOf = s => { const w4 = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => f.startsWith(s + "-")).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w4)); return w4.KATALOG || {}; };
 const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KF = katOf("fitmoda"), KSL = katOf("slazenger"), KFL = katOf("flo");
+const duzRow = K => Object.values(K).flatMap(o => o.r.map(a => ({ n: a[0], now: a[1], u: o.ub + a[3], im: JSON.stringify(a), sz: a[6] }))), SA = duzRow(katOf("konyalisaat")).filter(x => /PWG/.test(x.n)), SP = duzRow(katOf("sportive")).filter(x => /Monarch/.test(x.n));
 const bul = (K, k, re) => (((K[k] || {}).r) || []).find(a => re.test(a[0])) || null;
 const T2 = [
   ["aynı grupta adı farklı satır başka ürün sayılır, renk olarak eklenmez", !Object.values(rn.m).some(l => l.some(a => /Koşu/.test(a[0]))) && !(pw.DEALS || []).some(x => x.s === "colins" && /Koşu/.test(x.n))],
@@ -81,8 +83,14 @@ const T2 = [
   ["ada yazılmış renk ve beden çıkarılıyor (Slazenger), yalnız stoktaki bedenler", (() => { const a = bul(KSL, "slazenger|ayakkabi", /^UNNI Erkek Çocuk Cırtlı Lacivert Sandalet$/); return !!a && JSON.stringify(a[6]) === '["19","20"]'; })()],
   ["FLO: addaki beden ve 'Modeli' çıkarılıyor, bedenler tam; kategori ürün tipinden (PANT pantolon değil)", (() => { const e = bul(KFL, "flo|spor", /^Erkek Mavi Eşofman Altı INZARO PANT$/), s2 = bul(KFL, "flo|ayakkabi", /^Kadın Beyaz Klasik Sneaker COURT MID 2$/), c = bul(KFL, "flo|canta", /^Unisex Pembe Sırt Çantası PUMA PHASE II$/);
     if (!bul(KFL, "flo|aksesuar", /^Unisex Bej Şapka ABBEY HAT$/) || !bul(KFL, "flo|ceket", /^Erkek Çocuk Bej Ceket JJESOHO JACKET$/)) return false;   // "STD Beden" bütünüyle, "12 Yaş" tek başına
+    if (!bul(KFL, "flo|ayakkabi", /^Kadın Siyah Düz Terlik GOLDA S 6PR$/)) return false;   // "Numara" yazmayan beden, tipin ardında
     return !!e && !!s2 && !!c && JSON.stringify(e[6].slice().sort()) === '["M","S"]' && /38[.,]5/.test(s2[6][0]); })()],
   ["seçili markalar ve ürün tipi: Fitmoda'da Puma tişört var, matara (tip dışı) ve MuscleCloth (marka dışı) yok", !!bul(KF, "fitmoda|tisort", /Puma|Essentials/) && !Object.values(KF).some(o => o.r.some(a => /Matara|MuscleCloth|Tech Kısa/.test(a[0] + " " + a[7])))],
+  ["aynı gruptaki ayrı saatler ayrı ürün: ad, fotoğraf, bağlantı ve fiyat aynı saatin; tükenen saat yok", (() => { const a = SA.find(x => /1283\.650/.test(x.n)), b = SA.find(x => /1283\.390/.test(x.n));
+    return !!a && !!b && /pwg1283650-/.test(a.u) && a.now === 9999 && /PWG1283\.650\.jpg/.test(a.im) && /pwg1283390-/.test(b.u) && b.now === 7999 && /PWG1283\.390\.jpg/.test(b.im) && !SA.some(x => /1283\.350|pwg1283350/.test(x.n + x.u)); })()],
+  ["adı bağlantısıyla çelişen ve adresinde kod olmayan saat listeye alınmıyor", SA.length === 27 && !SA.some(x => /1290|1291/.test(x.n + x.u))],
+  ["karışık grubun eski fiyat geçmişi silindi (başka saatin fiyatından sahte düşüş doğmaz)", JSON.stringify(((HJ.p || {}).konyalisaat || {})[KARISIK_U] || []) === JSON.stringify([[GUN, 7999]])],
+  ["aynı renkte iki model kodu iki ürün, bedenler karışmıyor; kodu aynı satırlar tek ürün", SP.length === 2 && SP.some(x => /-101\/?$/.test(x.u) && x.now === 3000 && x.sz.join() === "40,41") && SP.some(x => /-102\/?$/.test(x.u) && x.now === 4000 && x.sz.join() === "44")],
   ["ürün adresi ortaklık bağlantısından çıkarılıyor", /^https:\/\/www\.koton\.com\/urun-1$/.test(((K["koton|tisort"] || {}).ub || "") + satir("koton|tisort")[3])],
   ["ad: Türkçe harf dönüşümünün bozduğu Latin sözcük düzelir (W Nıke Swoosh Wınd → W Nike Swoosh Wind), Türkçe sözcük ve ek (Kadın, 6-Lı) değişmez",
     !!bul(KF, "fitmoda|sweat", /^W Nike Swoosh Wind Kadın Sweatshirt Siyah$/) && !!bul(KM, "madamecoco|evsofra", /^Travis 6-Lı Çay Tabağı$/)]
@@ -103,6 +111,25 @@ const T2 = [
   const s2 = say(pw2), I = pw2.INDIRIMLI || {};
   T2.push(["gerçek indirimli sayısı: liste üst sınırla kesilince mağazanın sayısı INDIRIMLI'de ve sınırsız çalışmadakiyle aynı (" + JSON.stringify(I) + ")",
     Object.keys(I).length > 0 && Object.keys(s1).every(k => (I[k] || s2[k]) === s1[k]) && Object.keys(I).every(k => s2[k] < I[k])]);
+}
+/* Dosyası 36 saatten eski mağaza (bayat.js): koton'un bütün ürünleri çıkar, öbürleri kalır; hepsi eskiyse site boşaltılmaz */
+{
+  const kos = ek => { fs.rmSync(path.join(T, "data", "katalog"), { recursive: true, force: true }); fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true }); calis(ek);
+    const o = {}; ["products.js", "katalog/index.js", "katalog/gizli.js"].forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", f), "utf8"))(o));
+    return { deal: s => (o.DEALS || []).filter(x => x.s === s).length, kat: s => Object.keys((o.KATINDEX.m || {})[s] || {}).length, gz: Object.keys(o.KATGIZLI || {}), y: JSON.parse(fs.readFileSync(path.join(T, "data", "yenileme.json"), "utf8")) }; };
+  let a, b, c; try { a = kos({}); b = kos({ ESKI_FEED: "koton" }); c = kos({ ESKI_FEED: "*" }); } catch (e) { console.log(String(e.stdout || e).slice(-500) + String(e.stderr || "").slice(-500)); }
+  T2.push(["feed dosyası eski mağaza: ürünleri listeden ve katalogdan çıkar, öbür mağazalar kalır", !!b && a.deal("koton") > 0 && a.kat("koton") > 0 && b.deal("koton") === 0 && b.kat("koton") === 0 && !b.gz.some(k => k.startsWith("koton|")) && b.deal("colins") === a.deal("colins") && b.y.gizli.join() === "koton" && !!b.y.eski.koton && !a.y.gizli.length]);
+  T2.push(["feed dosyalarının hepsi eskiyse site boşaltılmaz, dönem tamamlanmış sayılmaz", !!c && c.deal("koton") === a.deal("koton") && !c.y.gizli.length && Object.keys(c.y.eski).length > 10]);
+}
+/* Toplu fiyat değişimi (dogrula.js): koton'un bütün fiyatları önceki ölçümün yarısına indi. Sitesinde de öyle değilse mağaza gizlenir, geçmiş ve alarm yazılmaz */
+{
+  const H0 = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8")); Object.keys(H0.p.koton).forEach(u => { const a = H0.p.koton[u]; H0.p.koton[u] = [[GUN - 5, a[a.length - 1][1] * 2]]; H0.seen.koton[u] = GUN - 1; });
+  const kos = ek => { fs.writeFileSync(path.join(T, "h.json"), JSON.stringify(H0)); fs.rmSync(path.join(T, "data", "katalog"), { recursive: true, force: true }); fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true }); const log = calis(Object.assign({ TOPLU_EN_AZ: "3" }, ek)), o = {};
+    ["products.js", "katalog/index.js"].forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", f), "utf8"))(o)); const h = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8"));
+    return { log, n: Object.keys((o.KATINDEX.m || {}).koton || {}).length, h: JSON.stringify(h.p.koton) === JSON.stringify(H0.p.koton), alarm: JSON.parse(fs.readFileSync(path.join(T, "d.json"), "utf8")).d.filter(x => x.s === "koton").length, y: JSON.parse(fs.readFileSync(path.join(T, "data", "yenileme.json"), "utf8")) }; };
+  let a; try { a = kos({ SITE_FIYAT: "99999" }); } catch (e) { console.log(String(e.stdout || e).slice(-500) + String(e.stderr || "").slice(-900)); }
+  T2.push(["toplu değişim mağazanın sitesiyle uyuşmuyorsa mağaza gizlenir; geçmiş ve fiyat alarmı yazılmaz", !!a && a.y.toplu.koton && a.y.toplu.koton.sonuc === "uyusmuyor" && a.n === 0 && a.h && !a.alarm]);
+  if (process.env.AYRINTI && a) console.log(a.log.split("\n").filter(x => /TOPLU|GİZLİ/.test(x)).join("\n"), a.y, a.n, a.h, a.alarm);
 }
 let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
 if (!process.env.TUT) fs.rmSync(T, { recursive: true, force: true }); else console.log(T);

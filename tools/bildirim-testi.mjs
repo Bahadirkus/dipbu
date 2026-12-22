@@ -82,7 +82,7 @@ try {
   bak("ayar: sessiz saat 22:00-09:00; 21:59 açık, 22:00 ve 08:59 sessiz, 09:00 açık", !sessizMi(trAn(t0, 21) + 59 * 60e3) && sessizMi(trAn(t0, 22)) && sessizMi(trAn(t0, 8) + 59 * 60e3) && !sessizMi(trAn(t0, 9)));
   bak("ayar: 00:40 aynı günün 09:00'una, 23:00 ertesi günün 09:00'una ertelenir", etkinAn(trAn(t0, 0) + 40 * 60e3) === trAn(t0, 9) && etkinAn(trAn(t0, 23)) === trAn(t0, 9, 1) && trSaat(etkinAn(trAn(t0, 23))) === 9);
   bak("ürün kimliği üç yerde aynı (uygulama, ürün yenileme, sunucu)", (() => { const src = fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8"), i = src.indexOf("function pidOf("), g = src.slice(i, src.indexOf("\n  }", i) + 4); return i > 0 && [U("a"), "https://x.com/ş?y=1"].every(u => new Function(g + ";return pidOf(" + JSON.stringify(u) + ")")() === F.pidOf(u)); })());
-  bak("uygulamadaki onay metni sınırlarla aynı", new RegExp("Günde en çok " + AYAR.KAMPANYA_GUN + ", haftada en çok " + AYAR.KAMPANYA_HAFTA + " bildirim\\. " + AYAR.SESSIZ_BAS + ":00 ile 0" + AYAR.SESSIZ_BIT + ":00 arasında").test(fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8")));
+  bak("uygulamadaki onay metni sınırlarla aynı", new RegExp((AYAR.KAMPANYA_GUN || AYAR.KAMPANYA_HAFTA ? "Günde en çok " + AYAR.KAMPANYA_GUN + ", haftada en çok " + AYAR.KAMPANYA_HAFTA + " bildirim" : "Sayı sınırı yok, aynı gün birden çok bildirim gelebilir") + "\\. " + AYAR.SESSIZ_BAS + ":00 ile 0" + AYAR.SESSIZ_BIT + ":00 arasında").test(fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8")));
 
   const D = await uye("deneme", "test@dipbu.app"), A = await uye("ayse", "ayse@ornek.com"), B = await uye("web", "web@ornek.com"), M = { ad: "misafir" };
   bak("giriş: üç üye", D.oturum && A.oturum && B.oturum);
@@ -123,7 +123,7 @@ try {
     const dene = async (kok, parola) => { const o = {}; for (const [yol, g] of hepsi) { const r = await fetch(kok + yol, { method: g ? "POST" : "GET", headers: Object.assign({ origin: KOKEN, "content-type": "application/json" }, parola ? { "x-dipbu-yonetim": parola } : {}), body: g ? JSON.stringify(g) : undefined }); o[yol] = r.status; await r.text(); } return o; };
     const hep403 = o => Object.keys(o).length === hepsi.length && Object.values(o).every(x => x === 403);
     const hk = [await dene(URL_, ""), await dene(URL_, "Eski-parola-artik-gecersiz-1")];
-    bak("parola: " + hakUc.map(u => "/hak/yonetim/" + u).join(", ") + " da kimliksiz ve eski parolayla 403", hakUc.join() === "ayar,genel,genelayar,hediye,kod,koddurum,ozet,uye,uyejeton,uyeplus" && hk.every(hep403), hk);
+    bak("parola: " + hakUc.map(u => "/hak/yonetim/" + u).join(", ") + " da kimliksiz ve eski parolayla 403", hakUc.join() === "ayar,fiyat,genel,genelayar,hediye,kod,koddurum,ozet,uye,uyejeton,uyeplus" && hk.every(hep403), hk);
     for (const [ad, ek] of [["gizli değişken yok", {}], ["gizli değişken boş", { YONETIM_PAROLA_OZETI: "" }], ["gizli değişken yok, eski YONETIM_OZETI duruyor", { YONETIM_OZETI: ESKI_OZET }], ["gizli değişkene eski biçimde özet yazılmış", { YONETIM_PAROLA_OZETI: ESKI_OZET }], ["gizli değişkene özet yerine parola yazılmış", { YONETIM_PAROLA_OZETI: PAROLA }]]) {
       const m2 = new MF.Miniflare(secenek(ek)), k = String(await m2.ready).replace(/\/$/, ""), s1 = await dene(k, PAROLA), s2 = await dene(k, ""), sg = await (await fetch(k + "/saglik")).json(); await m2.dispose();
       bak("parola: " + ad + " → doğru parolayla da kimliksiz de " + hepsi.length + " ucun hepsi 403, /saglik kapalı der", hep403(s1) && hep403(s2) && sg.yonetim.acik === false, [s1, sg.yonetim]);
@@ -234,11 +234,14 @@ try {
   await yonet("gonder", kam({ hedef: { tur: "cins", v: "kadin" } })); g = await calis();
   bak("kampanya: hedefteki kişinin iki cihazına, Dipbu sayfasıyla", g.length === 2 && g.every(m => m.data.yol === "#/urun/bot?k=kadin" && m.notification.title === "Hafta sonu"), g);
   await yonet("gonder", kam({ baslik: "İkinci" })); g = await calis(); let kp = (await yonet("ozet")).j.kampanyalar[0];
-  bak("sınır: günde en çok 1; bugün almış kişi atlanır, kayda geçer", g.length === 2 && !g.some(m => /ayse/.test(m.token)) && kp.kisi === 2 && kp.sinir === 1 && kp.durum === "gitti", kp);
+  bak("sınır yok: bugün almış kişiye aynı gün ikinci bildirim de gider", g.length === 4 && g.filter(m => /ayse/.test(m.token)).length === 2 && kp.kisi === 3 && kp.sinir === 0 && kp.durum === "gitti", kp);
+  { const n = async (o) => { const r = await yonet("gonder", kam(Object.assign({ baslik: "İkinci" }, o))); return [r.st, (await calis()).length, r.j]; }, a = await n(), b = await n({ tekrar: "evet" }), c = await n({ tekrar: true }), d = await n({ metin: "Çizmelerde indirim" });
+    bak("iki kez gönderme: aynı yazı aynı hedefe bir gün içinde onaysız gitmez, onaylanınca gider; farklı yazı serbest", a[0] === 409 && a[1] === 0 && a[2].ayni > 0 && b[0] === 409 && b[1] === 0 && c[0] === 200 && c[1] === 4 && d[0] === 200 && d[1] === 4, [a, b, c, d]); }
   for (const [gun, ad] of [[11, "G2"], [12, "G3"]]) { await git(gun, 10); await yonet("gonder", kam({ baslik: ad })); await calis(); }
   await git(13, 10); const s2 = await say({ tur: "herkes" }); await yonet("gonder", kam({ baslik: "G4" }));
-  bak("sınır: 7 günde en çok 3; dördüncüsü gitmez, sayım bunu önceden gösterir", (await calis()).length === 0 && s2.kisi === 0 && s2.sinir === 3, s2);
-  await yenile(13, 11, { a: 300 }, [{ a: "a", once: 600, simdi: 300 }]); bak("sınır: fiyat alarmı kampanya sınırına takılmaz", (await calis()).some(m => m.topic));
+  bak("sınır yok: 7 günde üçten çok bildirim de herkese gider", (await calis()).length === 4 && s2.kisi === 3 && s2.sinir === 0, s2);
+  { const { sinirda } = await import("../api/bildirim-ayar.js"), A2 = { KAMPANYA_GUN: 1, KAMPANYA_HAFTA: 3 }; bak("sınır: ayar dosyasına sayı yazılırsa geri gelir", sinirda(1, 1, A2) && sinirda(0, 3, A2) && !sinirda(0, 2, A2) && !sinirda(9, 99)); }
+  await yenile(13, 11, { a: 300 }, [{ a: "a", once: 600, simdi: 300 }]); bak("fiyat alarmı: çok kampanya alan kişiye de gider", (await calis()).some(m => m.topic));
   await git(20, 23); const z = (await yonet("gonder", kam({ baslik: "Gece" }))).j; bak("sessiz saat: 23:00'te gönderilen kampanya 09:00'a kurulur", z.zaman === an(21, 9) && !(await calis()).length, z);
   await git(21, 9.01); bak("sessiz saat: 09:00'da gider", (await calis()).filter(m => m.notification.title === "Gece").length === 4);
   const ip = (await yonet("gonder", kam({ baslik: "İptal", zaman: an(22, 20) }))).j; await yonet("iptal", { id: ip.id }); await git(22, 20.01); bak("kampanya: zamanlanan iptal edilince gitmez", !(await calis()).length);

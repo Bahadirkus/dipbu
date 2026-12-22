@@ -59,6 +59,7 @@ function bedensizTur(ad) {
 function uygula(cfg, rows, durum, simdiDk) {
   const U = (durum && durum.u) || {}, sayac = { bedenli: 0, feedBeden: 0, tekBeden: 0, bedensizTur: 0, aday: 0, dolu: 0, sayfaTek: 0, gizli: 0, neden: {}, kat: {} }, aday = [];
   for (const r of rows) {
+    if (cfg.sayfaFiyat && cfg.sayfa && !String(r.u).includes("#")) aday.push([r.u, r.old > r.now ? 1 : 0, r.gt || ""]);   // fiyatı da okunur: her tür
     if (!BEDENLI.has(r.p)) continue;
     sayac.bedenli++;
     const K = sayac.kat[r.p] = sayac.kat[r.p] || { toplam: 0, dolu: 0, gizli: 0 }; K.toplam++;
@@ -75,7 +76,7 @@ function uygula(cfg, rows, durum, simdiDk) {
     if (bedensizTur(r.n)) { sayac.bedensizTur++; continue; }
     sayac.aday++;
     const okunur = !!cfg.sayfa && !String(r.u).includes("#");   // "#renk-" adresi mağazanın başka rengin sayfası: okunamaz
-    if (okunur) aday.push([r.u, r.old > r.now ? 1 : 0, r.gt || ""]);
+    if (okunur && !cfg.sayfaFiyat) aday.push([r.u, r.old > r.now ? 1 : 0, r.gt || ""]);
     const e = okunur ? U[r.u] : null;
     let neden;
     if (e && simdiDk - e[0] <= SINIR_DK) {
@@ -92,10 +93,26 @@ function uygula(cfg, rows, durum, simdiDk) {
   }
   return { sayac, aday };
 }
+/* Sayfadan okunan fiyat (stores.json "sayfaFiyat"; 22 Aralık 2026: Columbia'nın feed dosyası 16 Aralık'tan beri üretilmiyor). Yalnızca feed dosyası
+   36 saatten eskiyse çalışır; dosya yeniden gelince feed fiyatına dönülür. Okunan fiyat satıra ve fiyat geçmişine yazılır; 38 saattir okunamayan,
+   satıştan kalkan ya da stoğu biten ürün listeden çıkar (eski fiyatla gösterilmez, geçmişe de yazılmaz). Mağazanın fiyatı hiç okunmadıysa
+   (ilk okumadan önce) dokunulmaz. rows ve prices yerinde değişir. Döner: { okunan, cikan } ya da null (gerek yok). */
+const FEED_ESKI_DK = 36 * 60;
+function sayfaFiyat(cfg, rows, prices, durum, lm, simdiDk) {
+  const t = Date.parse(lm || ""); if (!cfg.sayfaFiyat || !(simdiDk - t / 60000 > FEED_ESKI_DK) || !((durum && durum.fiyatBas) || {})[cfg.store]) return null;
+  const U = durum.u || {}, tamam = new Set(); let cikan = 0;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i], e = U[r.u];
+    if (e && simdiDk - e[0] <= SINIR_DK && e[3] > 0 && e[5]) { r.now = e[3]; r.old = Math.max(e[4] || 0, e[3]); prices[r.u] = r.now; tamam.add(r.u); }
+    else { rows.splice(i, 1); cikan++; }
+  }
+  for (const u of Object.keys(prices)) if (!tamam.has(u)) delete prices[u];
+  return { okunan: tamam.size, cikan };
+}
 /* Gizleme bu mağazada açık mı: BEDEN_GIZLE ortam değişkeni (test: "1" hepsi, "0" hiçbiri, ya da virgüllü mağaza listesi), yoksa beden-ayar.json */
 function gizle(store) {
   const e = process.env.BEDEN_GIZLE, g = e !== undefined && e !== "" ? (e === "1" ? true : e === "0" ? false : e.split(",")) : AYAR.gizle;
   return Array.isArray(g) ? (store === undefined ? g.length > 0 : g.includes(store)) : !!g;
 }
 const gizleAyar = () => { const e = process.env.BEDEN_GIZLE; return e !== undefined && e !== "" ? e : JSON.stringify(AYAR.gizle); };
-module.exports = { BEDENLI, YER_TUTUCU, yerTutucu, TEK_BEDEN, tekBeden, bedensizTur, uygula, SINIR_DK, gizle, gizleAyar };
+module.exports = { BEDENLI, YER_TUTUCU, yerTutucu, TEK_BEDEN, tekBeden, bedensizTur, uygula, sayfaFiyat, SINIR_DK, gizle, gizleAyar };
