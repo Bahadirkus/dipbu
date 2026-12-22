@@ -61,4 +61,15 @@ C("Blaze 26 Training Futbol Topu", { yol: "Erkek > Spor Malzemeleri > Futbol Top
 C("Kadın Deri Kemer", { yol: "Erkek > Aksesuar" }, "kadin");
 C("Skyrocket LITE Koşu Ayakkabısı", { yol: "Spor > Koşu" }, "");   // bilinmiyorsa uydurulmaz
 
+// Beden: aynı beden süzgeçte tek yazım; ayrı bedenler birleşmez
+const B = (gr, l, bekle) => l.forEach(v => es("beden " + gr + ":" + v, S.bedenYaz(v, gr), bekle));
+B("g", ["2XL", "XXL", "xxl", "XXLREG", "2XL BEDEN"], "XXL"); B("g", ["3XL", "XXXL"], "3XL"); B("g", ["M", "MREG", "M REG"], "M"); B("g", ["S-M", "S/M"], "S/M");
+B("g", ["31/32", "31-32", "31X32", "3132"], "31-32"); B("g", ["8REG", "8"], "8"); B("g", ["MSHT"], "MSHT"); B("g", ["34B"], "34B"); B("g", ["44 BEDEN"], "44"); B("g", ["36-38"], "36-38");
+B("a", ["40.5", "40,5"], "40,5"); B("a", ["6.0"], "6"); B("a", ["41 ⅓"], "41 ⅓"); B("a", ["8 SSTD"], "8 SSTD");
+B("c", ["7/8 Yaş", "7-8 YAŞ", "7-8Y", "7-8 Y", "7/8", "07-08 Yaş"], "7-8 Yaş"); B("c", ["2YRS", "2 Yaş", "2Yaş"], "2 Yaş"); B("c", ["6-12M", "6/12 Ay", "6-12 AY"], "6-12 Ay"); B("c", ["12-18", "12/18 Ay"], "12-18 Ay");
+B("c", ["6"], "6"); B("c", ["3-6"], "3-6"); B("e", ["160x220 cm"], "160x220 cm");
+{ // Uygulamadaki kural ile özel alarmın kuralı aynı kalmalı
+  const al = (dosya, ad) => { const t = require("fs").readFileSync(require("path").join(__dirname, dosya), "utf8"), i = t.indexOf("const " + ad + " = (v, gr) => {"); return t.slice(i + 6 + ad.length, t.indexOf("\n" + (ad === "szYaz" ? "  " : "") + "};", i)).replace(/\s+/g, ""); };
+  es("szYaz (app.js) ile bedenYaz (sinif.js) aynı", al("../../assets/app.js", "szYaz") === al("sinif.js", "bedenYaz"), true); }
+
 console.log(bad ? bad + " hata" : "hepsi geçti (" + say + ")"); process.exit(bad ? 1 : 0);

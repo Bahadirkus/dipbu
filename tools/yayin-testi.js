@@ -781,6 +781,25 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("kategori sayıları: seçenek = ana liste = kategori sayfası", !tutmayan.length, tutmayan.join(" · "));
       } })();
       });
+      // Beden, çocuk yaşı ve çocuk araması (22 Aralık 2026 denetimi)
+      bolum(30, async () => { {
+        const Z = {}; new Function("window", fs.readFileSync(path.join(KAT, "suzgec.js"), "utf8"))(Z);
+        const ham = new Set(); Object.values(Z.KATSUZ.m).forEach(o => o.r.forEach(r => String(r[3] || "").split("|").forEach(v => ham.add(v))));
+        const iki = [["g:XXL", "g:2XL"], ["c:7-8 Yaş", "c:7/8 Yaş"]].filter(x => ham.has(x[1].slice(2)));
+        for (const [bir, obur] of iki) { const a = await ac("/?b=" + encodeURIComponent(bir)), b = await ac("/?b=" + encodeURIComponent(obur));
+          bak("beden süzgeci: " + bir.slice(2) + " ile " + obur.slice(2) + " aynı liste", a.adet() > 0 && a.adet() === b.adet(), a.adet() + " / " + b.adet()); a.w.close(); b.w.close(); }
+        const f = await ac("/?k=kadin"); tik(f, f.d.querySelector('.lbar [data-fopen="b"]')); await sheetBekle(f, '#fs-body [data-f="b"]');
+        const bd = [...f.d.querySelectorAll('#fs-body [data-f="b"]')].map(x => x.getAttribute("data-v"));
+        bak("beden sayfası: aynı bedenin ikinci yazımı düğme olmaz", bd.length > 5 && !bd.some(v => /:(2XL|2XS|XXXL)$|REG$|\dX\d/.test(v)), bd.length + " düğme"); f.w.close();
+        const y = await ac("/?k=cocuk&y=3-6");
+        bak("çocuk yaşı: 3-6 yaş bütün katalogda aranır", y.adet() > 500 && y.kart() === 60, y.adet() + " ürün"); y.w.close();
+        const kiz = await ac("/ara?q=" + encodeURIComponent("kız çocuk mont")), erk = await ac("/ara?q=" + encodeURIComponent("erkek çocuk mont"));
+        const adlar = t => [...t.d.querySelectorAll(".pcard")].map(x => x.textContent.toLocaleLowerCase("tr-TR"));
+        bak("arama: kız çocuk montunda erkek çocuk ürünü yok", adlar(kiz).length > 0 && !adlar(kiz).some(x => /erkek (çocuk|bebek)/.test(x)), kiz.adet() + " ürün");
+        bak("arama: erkek çocuk montunda kız çocuk ürünü yok", adlar(erk).length > 0 && !adlar(erk).some(x => /kız (çocuk|bebek)/.test(x)), erk.adet() + " ürün");
+        bak("beden, yaş, çocuk araması: JS hatası yok", !kiz.hatalar.concat(erk.hatalar).length, kiz.hatalar.concat(erk.hatalar).join(" · "));
+        kiz.w.close(); erk.w.close();
+      } });
       // Alt türler (Saat, Kolye, Küpe…): sayılar tutarlı, dokununca çıkan liste yalnızca o türden
       bolum(6, async () => { {
         const t = await ac("/urun/taki");

@@ -324,7 +324,7 @@ async function readStore(cfg) {
       const g = SINIF.genderOf(r.gr, r.n, cfg.store) || [], kad = g.includes("kadin"), erk = g.includes("erkek");
       if (g.includes("cocuk")) return;
       const grup = r.p === "ayakkabi" || r.p === "bot" ? "a" : "g";
-      const szt = [...new Set((r.sz || []).filter(v => v && !YT.test(String(v).trim())).map(v => grup + ":" + String(v).replace(/^(\d{1,2})\.5$/, "$1,5")))];
+      const szt = [...new Set((r.sz || []).filter(v => v && !YT.test(String(v).trim())).map(v => grup + ":" + SINIF.bedenYaz(v, grup)))];
       if (!szt.length) return;
       d.dip = 1; d.szt = szt; d.gs = kad || erk ? [].concat(kad ? ["k"] : [], erk ? ["e"] : []) : ["k", "e"];
     }); }
