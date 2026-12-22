@@ -1689,9 +1689,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   } });
   // 5f) Yerel anlama: kombinde renk/tür değişikliği, çıkar, ekle, "yerine"; hediye; selam; anlaşılmayan istek modele gider
   bolum(41, async () => { if (katVar) {
-    const istek = [];
+    const istek = []; let baslikY = {};
     const PLANM = { niyet: "kombin", cinsiyet: "kadin", butce: 0, baslik: "Sürpriz kombin", parcalar: [{ kategori: "elbise", renk: "siyah", arama: "siyah midi elbise", ana: true }, { kategori: "ayakkabi", renk: "siyah", arama: "siyah babet", ana: true }], arama: "", cevap: "Bir kombin hazırladım.", oneriler: [] };
-    const onceY = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u, o) => { if (/asistan/.test(String(u))) { istek.push(JSON.parse(o.body).metin); return { ok: true, json: async () => JSON.parse(JSON.stringify(PLANM)) }; } return { ok: false, json: async () => ({}) }; }; };
+    const onceY = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u, o) => { if (/asistan/.test(String(u))) { istek.push(JSON.parse(o.body).metin); baslikY = o.headers; return { ok: true, json: async () => JSON.parse(JSON.stringify(PLANM)) }; } return { ok: false, json: async () => ({}) }; }; };
     const y = await ac("/ai", onceY);
     const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200);
       return true; };
@@ -1723,6 +1723,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Yerel: anlaşılmayan istek Dipbu AI'a gidiyor", istek.length === 1 && /sürpriz/.test(istek[0]), istek.join(" | "));
     await tikY("[data-aiyeni]", 100);
     await yaz("merhaba", 300);
+    bak("Dipbu AI: istek cihaz kimliğiyle gider (üye, üye olmayanın günlük sınırına takılmaz)", /^[A-Za-z0-9_-]{16,64}$/.test(baslikY["x-dipbu-cihaz"] || "") && baslikY["content-type"] === "application/json");
     bak("Yerel: selama modele gitmeden cevap", istek.length === 1 && /Merhaba/.test(son()), son());
     // Yazılan parça plana girer: "siyah deri ceketle günlük kombin"
     await yaz("siyah deri ceketle günlük kombin", 300); await tikY('[data-kurkim="erkek"]', 250); await tikY("[data-kurkur]", 700); await y.durul();

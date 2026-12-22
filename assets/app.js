@@ -5215,7 +5215,7 @@
     let j = null, hata = "", sonraki = "";
     try {
       const ctrl = typeof AbortController === "function" ? new AbortController() : null, zt = ctrl ? setTimeout(() => ctrl.abort(), 60000) : 0;
-      const r = await fetch(AI_API, { method: "POST", headers: { "content-type": "application/json" }, signal: ctrl ? ctrl.signal : undefined,
+      const r = await fetch(AI_API, { method: "POST", headers: apiBaslik(), signal: ctrl ? ctrl.signal : undefined,
         body: JSON.stringify({ metin: text, gecmis, bilinen: { cinsiyet: AI.bil.cins || "belirsiz", cocuk: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, mevsim: MEVSIM() }, kombin: kb ? kb.slotlar.map(s => s.pc) : undefined }) });
       clearTimeout(zt); j = await r.json().catch(() => null);
       if (!r.ok || !j || j.hata) { hata = (j && j.hata) || "Şu an cevap veremedim. Biraz sonra yeniden dene."; j = null; }

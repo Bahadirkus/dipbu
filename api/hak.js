@@ -35,6 +35,7 @@ import { ozelKod, COK_SIK } from "./ozet.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
+export const ASISTAN_GUN = { cihaz: 60, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
 /* Kuponlar (19 Aralık 2026):
    1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesaba
       bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
@@ -217,6 +218,15 @@ export class Defter extends DurableObject {
         gunAnahtari(t), String(kim || "").startsWith("u:") ? kim : "", m.tur, m.adet || 0, m.gorsel || 0, m.jeton || 0, m.usd > 0 ? +m.usd : 0, m.usd == null ? 1 : 0);
     } catch (e) { hakHata(e); }
   }
+  /* Dipbu AI: üye olmayanın günlük sınırı (yalnızca kötüye kullanıma karşı; sıradan kullanım yaklaşmaz). Üyeye, Plus'a ve jetonu olana sınır yok.
+     cihaz: bu cihaz, ip: aynı adres (mobil şebekede binlerce kişide ortak, bu yüzden yüksek), genel: bütün üye olmayanlar (fatura tavanı) */
+  asistanSay(kim, ip, genel) {
+    const t = Date.now(), k = this._coz(kim), h = this._h(k); if (k.startsWith("u:") || h.plus_bitis > t || h.jeton > 0 || h.sinirsiz) return true;
+    const donem = "g:" + gunAnahtari(t), l = [["i:ai:" + ip, ASISTAN_GUN.ip], ["i:ai", genel]]; if (k.startsWith("c:")) l.push([k, ASISTAN_GUN.cihaz]);
+    for (const [a, sinir] of l) { const x = this._bir("SELECT sayi FROM kullanim WHERE kim = ? AND tur = 'asistan' AND donem = ?", a, donem); if (x && x.sayi >= sinir) return false; }
+    for (const [a] of l) this._q("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, 'asistan', ?, 1) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = sayi + 1", a, donem);
+    return true;
+  }
   // Hak harcamayan tüketim (avatar, asistan, sistem görseli) ve görsel çıkmadan harcanan maliyet
   tuket(kim, m) { this._tuket(this._coz(kim), m, Date.now()); return true; }
   // Üretim olmadı (hata ya da başkası aynı anda üretti): ayrılan hak geri
@@ -350,7 +360,11 @@ export class Defter extends DurableObject {
       var_ = { kim };
     }
     if (s.iade) {   // iade ya da iptal: Plus biter, jeton geri alınır
-      if (var_) { this._satinEk(s); this._q("UPDATE satin SET bitis = ? WHERE id = ?", t, s.id); if (u.tur === "plus") this._q("UPDATE hesap SET plus_bitis = MIN(plus_bitis, ?) WHERE kim = ?", t, kim); else this._q("UPDATE hesap SET jeton = MAX(0, jeton - ?) WHERE kim = ?", u.adet, kim); this._olay(kim, "iade", t, s.tutar || this._fiyatSimdi(s.urun).fiyat); }
+      /* Mağaza aynı iadeyi birden çok kez bildirebilir, geri yükleme de onu yeniden getirir: bir kez işlenir. Yoksa her tekrarda jeton yeniden
+         düşer, eski bir aboneliğin iadesi sonradan alınan Plus'ı da bitirirdi. Jetonda satin.bitis yalnızca iadede dolar (eski kayıtlar için de geçerli). */
+      const once = var_ && this._bir("SELECT s.bitis, e.iade FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.id = ?", s.id);
+      if (once && (u.tur === "jeton" ? once.bitis > 0 : once.iade)) this._satinEk(s);
+      else if (var_) { this._satinEk(s); this._q("UPDATE satin SET bitis = ? WHERE id = ?", t, s.id); if (u.tur === "plus") this._q("UPDATE hesap SET plus_bitis = MIN(plus_bitis, ?) WHERE kim = ?", t, kim); else this._q("UPDATE hesap SET jeton = MAX(0, jeton - ?) WHERE kim = ?", u.adet, kim); this._olay(kim, "iade", t, s.tutar || this._fiyatSimdi(s.urun).fiyat); }
       return { ok: true, durum: durumKisa(this._durum(kim, t)) };
     }
     this._hesap(kim, t);
@@ -506,7 +520,7 @@ export class Defter extends DurableObject {
     const t = Date.now(), bugun = gunAnahtari(t); if (this._ayar("temizlik") === bugun) return false;
     this._q("DELETE FROM olay WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM aktif WHERE gun < ?", gunAnahtari(t - 400 * GUN));
     this._q("DELETE FROM magaza_tik WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM islem WHERE t < ?", t - 400 * GUN);
-    this._q("DELETE FROM anlik WHERE t < ?", t - GUN);
+    this._q("DELETE FROM anlik WHERE t < ?", t - GUN); this._q("DELETE FROM kullanim WHERE tur = 'asistan' AND donem <> ?", "g:" + bugun);
     this._tuketimAyir("gun < ?", gunAnahtari(t - 400 * GUN));   // 400 günden eski tüketim kişiden ayrılır, toplamda kalır
     this.ayarYaz("temizlik", bugun); return true;
   }
@@ -671,6 +685,11 @@ export async function hakAl(req, env, tur, govde, o) {
 export async function hakTamam(env, hak, m) { if (!hak || !hak.izin) return null; try { return await defter(env).tamam(hak, m); } catch (e) { return hakHata(e); } }
 // Genel özetin sayacı: hak harcamayan üretim ve görsel çıkmadan harcanan maliyet. Hatası özelliği bozmaz
 export async function hakTuket(env, kim, m) { const D = defter(env); if (!D) return; try { await D.tuket(kim, m); } catch (e) { hakHata(e); } }
+// Dipbu AI sorusu yapay zekâya gidebilir mi (asistanSay). Sayaç okunamazsa özellik durmaz. Adres yalnızca o güne özel özetiyle tutulur, ertesi gün silinir
+export async function asistanIzin(req, env, kim) {
+  const D = defter(env); if (!D) return true;
+  try { return await D.asistanSay(kim, (await sha256("dipbu-ai|" + gunAnahtari(Date.now()) + "|" + (req.headers.get("cf-connecting-ip") || "x"))).slice(0, 24), Math.max(1, +(env.ASISTAN_GUNLUK || 20000) || 20000)); } catch (e) { hakHata(e); return true; }
+}
 export async function hakGeri(env, hak) { if (!hak || !hak.izin) return; try { await defter(env).geriVer(hak); } catch (e) { hakHata(e); } }
 // İstek mağaza inceleme hesabından mı (INCELEME_EPOSTA ile giriş yapmış üye): Mankende gör aksesuar değerlendirmesi
 export async function incelemeHesabi(req, env, govde) { const D = defter(env); if (!D) return false; try { const K = await kimlikBul(req, env, govde); return !!K.uye && !!(await D.incelemeMi(K.kim)); } catch (e) { return false; } }
