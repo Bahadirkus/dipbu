@@ -19,6 +19,7 @@ import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul
 import { metinUsd } from "./maliyet.js";
 import { guncellemeTik, guncellemeOku } from "./guncelleme.js";
 import { yayinBak } from "./yayin-bak.js";
+import { anlikIstek } from "./anlik.js";
 import { Avatar, avatarUcu, avatarHesapSil } from "./avatar.js";
 import { Bildirim, bildirimIstek, bildirimNesne, bildirimUye, bildirimHesapSil, saOku } from "./bildirim.js";
 import { yonetimAcik } from "./yonetim.js";
@@ -227,6 +228,7 @@ export default {
     const url = new URL(req.url), koken = req.headers.get("origin") || "", izinli = IZINLI_KOKEN.test(koken) ? koken : "";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: izinli ? {
       "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-dipbu-cihaz, x-dipbu-yonetim", "access-control-max-age": "86400", vary: "Origin" } : {} });
+    if (url.pathname === "/anlik" && req.method === "GET") return anlikIstek(req, env, url, cevap, izinli, defter(env));   // ürün açılınca mağazadan fiyat ve stok (api/anlik.js)
     if (url.pathname === "/yayin-bak" && req.method === "POST") { const D = defter(env); if (D) ctx.waitUntil(yayinBak(env, D, o => bildirimNesne(env).denemeGonder(o), true).catch(() => {})); return cevap({ ok: true }, 200, izinli); }
     if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; return cevap({ ok: true, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", gunluk: +(env.MANKEN_GUNLUK || 40) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
     if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
