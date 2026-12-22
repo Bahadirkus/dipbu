@@ -946,7 +946,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       bak("fotoğraftan kombin: bekleme adımları", /Kıyafetleri tek tek ayırıyoruz/.test(metin(t.d)) && t.d.querySelectorAll("#kmb-adim li").length === 3);
       await bekle(800); await t.durul();
       const bol = [...t.d.querySelectorAll(".kmb-p")];
-      bak("fotoğraftan kombin: “Gördüğümüz” özeti", /Gördüğümüz: Şık bir iş kombini/.test(metin(t.d)));
+      bak("fotoğraftan kombin: kombinin tarzı başlıkta", ((t.d.querySelector(".kmb-bil h2") || {}).textContent || "") === "Şık bir iş kombini");
       bak("fotoğraftan kombin: her parçada ürün", bol.length === 3 && bol.every(b => b.querySelectorAll(".pcard").length >= 3), bol.map(b => b.querySelectorAll(".pcard").length).join(","));
       bak("fotoğraftan kombin: takım elbise parçasında takım elbiseler", bol[0] && [...bol[0].querySelectorAll(".pcard")].slice(0, 3).every(a => /takım|takim/i.test(a.textContent)), bol[0] ? [...bol[0].querySelectorAll(".pcard")].slice(0, 3).map(a => a.textContent.replace(/\s+/g, " ").slice(0, 40)).join(" | ") : "");
       bak("fotoğraftan kombin: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
@@ -1073,7 +1073,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     parcalar: [{ kategori: "pantolon", renk: "mavi", arama: "açık mavi kot pantolon", x: 50, y: 62 }, { kategori: "triko", renk: "yesil", arama: "yeşil triko", x: 50, y: 30 }, { kategori: "ayakkabi", renk: "siyah", arama: "siyah ayakkabı", x: -1, y: -1 }] }) }; }; };
   const f = await ac("/kombin", once2);
   f.w.DIPBU_TEST.kombin(); await bekle(1500); await f.durul();
-  bak("foto: numaralı işaretler ve çipler", f.d.querySelectorAll(".kmb-no").length === 3 && f.d.querySelectorAll(".kmb-cip").length === 3, [...f.d.querySelectorAll(".kmb-no")].map(b => b.getAttribute("style")).join(" "));
+  bak("foto: tek parça açık, görselin üstünde tür etiketi yok", [...f.d.querySelectorAll(".kmb-p")].filter(b => !b.hidden).length === 1 && !f.d.querySelector(".kmb .ks-ne"));
+  { const c2 = f.d.querySelector('.kmb-cip[data-kmbgit="1"]'); if (c2) c2.dispatchEvent(new f.w.MouseEvent("click", { bubbles: true })); await bekle(100); await f.durul(); }
+  bak("foto: parça seçince yalnız onun ürünleri görünüyor, noktası seçili", [...f.d.querySelectorAll(".kmb-p")].filter(b => !b.hidden).map(b => b.id).join() === "kmbp-1" && [...f.d.querySelectorAll(".kmb-no.on")].map(b => b.dataset.kmbgit).join() === "1");
+  bak("foto: işaretler ve parça sekmeleri", f.d.querySelectorAll(".kmb-no").length === 3 && f.d.querySelectorAll(".kmb-cip").length === 3, [...f.d.querySelectorAll(".kmb-no")].map(b => b.getAttribute("style")).join(" "));
   const p0 = f.d.querySelector("#kmbp-0");
   bak("foto: kot pantolon bölümünde şort yok", p0 && p0.querySelectorAll(".pcard").length >= 4 && ![...p0.querySelectorAll(".pcard")].some(a => /şort|bermuda/i.test(a.textContent)), p0 ? [...p0.querySelectorAll(".pcard")].slice(0, 4).map(a => a.textContent.replace(/\s+/g, " ").slice(0, 40)).join(" | ") : "");
   bak("foto: bekleme yazıları LookFoundMe'nin yazıları değil", !/Fotoğraftaki parçaları buluyoruz|Renkleri ve stili okuyoruz|Bütün markalarımızda arıyoruz/.test(fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8")));
@@ -1081,6 +1084,13 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   bak("foto: Bu parçalarla kombin kur → AI panosu", /\/ai$|#\/ai$/.test(f.w.location.pathname + f.w.location.hash) && f.d.querySelectorAll(".pano .ks").length === 3, f.w.location.pathname + f.w.location.hash);
   bak("foto: JS hatası yok", f.hatalar.length === 0, f.hatalar.join(" · "));
   f.w.close();
+  // "Şık" kombindeki jean ve sandalet: kombinin ortamı parçayı elemez (0 ürün çıkıyordu); bulunan ürün yine jean ve terlik/sandalettir
+  const fs2 = await ac("/kombin", w => { w.DIPBU_TEST = {}; w.fetch = async () => ({ ok: true, json: async () => ({ ozet: "Günlük şık kadın kombin \u2014 beyaz kare yakalı bluz, mavi dar paça jean ve bej sandalet.", cinsiyet: "kadin",
+    parcalar: [{ kategori: "bluz", renk: "beyaz", arama: "beyaz kare yakalı bluz" }, { kategori: "pantolon", renk: "mavi", arama: "mavi dar paça jean" }, { kategori: "ayakkabi", renk: "bej", arama: "bej sandalet" }] }) }); });
+  fs2.w.DIPBU_TEST.kombin(); await bekle(1500); await fs2.durul();
+  bak("foto: şık kombinde jean ve sandalet de bulunuyor", fs2.d.querySelectorAll(".kmb-cip").length === 3 && ["#kmbp-1", "#kmbp-2"].every(q => fs2.d.querySelectorAll(q + " .pcard").length >= 3) && [...fs2.d.querySelectorAll("#kmbp-1 .pcard")].every(a => /jean|denim|kot/i.test(a.textContent)), [...fs2.d.querySelectorAll(".kmb-p")].map(b => b.querySelectorAll(".pcard").length).join(","));
+  bak("foto: JS hatası yok (şık)", fs2.hatalar.length === 0, fs2.hatalar.join(" · "));
+  fs2.w.close();
   // Home: Dipbu onaylı
   const h = await ac("/ev");
   bak("Home: Dipbu onaylı düğmesi", [...h.d.querySelectorAll(".lbar .lb")].some(b => /Dipbu onaylı/.test(b.textContent)), [...h.d.querySelectorAll(".lbar .lb")].map(b => b.textContent).join(","));
