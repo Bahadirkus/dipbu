@@ -1,0 +1,18 @@
+# dipbu.app sitesi (Cloudflare Workers, static assets). Yayın: .github/workflows/cloudflare.yml; API ayrı Worker'dır (api/wrangler.toml).
+# Dosyalar doğrudan sunulur (ücretsiz, sınırsız); worker.js yalnızca adıyla bulunamayan adreslerde çalışır (/, /ara, 404).
+name = "dipbu-site"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true          # deneme adresi: dipbu-site.dipbu-app.workers.dev (arama motorlarına kapalı, _headers)
+preview_urls = false
+
+[assets]
+directory = "../../../site"  # yayın paketi (cloudflare.yml açar); --assets ile de verilir
+binding = "ASSETS"
+html_handling = "none"       # /ara.html adresi olduğu gibi kalsın; Cloudflare'in kendi .html yönlendirmesi kapalı
+not_found_handling = "none"
+
+# GEÇİŞ (Bahadır onaylayınca açılır; tools/site/GECIS.md). DNS kaydı "DNS only" iken yolların etkisi yoktur.
+# [[routes]]
+# pattern = "dipbu.app/*"
+# zone_name = "dipbu.app"

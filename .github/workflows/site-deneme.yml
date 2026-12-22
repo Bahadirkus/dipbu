@@ -1,0 +1,26 @@
+name: Site denemesi (geçici)
+# Geçici: yalnızca bu dalda, deneme adresine kurulum. Birleştirmeden önce silinir.
+on: { push: { branches: [claude/project-thread-apk5va] } }
+permissions: { contents: read, actions: read }
+concurrency: { group: site-deneme, cancel-in-progress: true }
+jobs:
+  testler:
+    uses: ./.github/workflows/testler.yml
+  cloudflare:
+    needs: testler
+    uses: ./.github/workflows/cloudflare.yml
+    with: { deneme: true }
+    secrets: inherit
+  # Yalnız okuma: geçişte alan adına yol eklemeye anahtarın yetkisi var mı, alan adı ayarları ne
+  yetki:
+    runs-on: ubuntu-latest
+    env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+    steps:
+      - run: |
+          al() { curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/$1"; }
+          Z=$(al "zones?name=dipbu.app" | jq -r '.result[0].id // empty'); [ -n "$Z" ] && echo "alan adı: okunuyor" || { echo "alan adı: yetki yok"; exit 0; }
+          al "zones/$Z/workers/routes" | jq -c '{yollar:.success,n:(.result|length)}'
+          al "zones/$Z/dns_records?per_page=100" | jq -c '{dns:.success,kayit:[.result[]?|select(.type|test("^(A|AAAA|CNAME)$"))|[.type,.name,.proxied]]}'
+          for a in ssl always_use_https email_obfuscation rocket_loader browser_check security_level; do al "zones/$Z/settings/$a" | jq -c --arg a $a '[$a,.success,.result.value]'; done
+          al "zones/$Z/bot_management" | jq -c '{bot:.success,fight:.result.fight_mode}'
+          al "zones/$Z/ssl/universal/settings" | jq -c '{sertifika:.success,acik:.result.enabled}'

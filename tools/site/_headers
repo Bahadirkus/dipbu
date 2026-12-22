@@ -1,0 +1,7 @@
+# GitHub Pages'in bugünkü başlıkları: tarayıcı 10 dakika saklar; uygulama (capacitor://localhost) dosyaları başka adresten okur
+/*
+  Cache-Control: max-age=600
+  Access-Control-Allow-Origin: *
+
+https://dipbu-site.dipbu-app.workers.dev/*
+  X-Robots-Tag: noindex
