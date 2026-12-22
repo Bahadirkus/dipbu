@@ -17,20 +17,7 @@ const EVK = new Set((W.PRODUCTS || []).filter(p => p.g === "ev").map(p => p.k));
 const ist = iso => new Date(new Date(iso).getTime() + 3 * 3600e3).toISOString().slice(0, 16);   // İstanbul saati
 
 // Mağazanın varsayılan cinsiyeti (ürün verisinde yazmıyorsa); boşsa ve veride de yoksa ürün alınmaz
-const DEF_G = { flormar: ["kadin"], kip: ["erkek"], penti: ["kadin"], suwen: ["kadin"], damattween: ["erkek"], dsdamat: ["erkek"], tudors: ["erkek"], altinyildiz: ["erkek"] };
-function genderOf(gr, name, store) {
-  const t = (String(gr || "") + " ").toLocaleLowerCase("tr"), n = String(name || "").toLocaleLowerCase("tr");
-  const kid = /(çocuk|cocuk|bebek|kız\b|kiz\b|genç|junior|kids|infant|toddler|boys|girls)/;
-  if (kid.test(t)) return ["cocuk"];
-  if (/unisex/.test(t)) return kid.test(n) ? ["cocuk"] : ["kadin", "erkek"];
-  if (/(kadın|kadin|women|bayan)/.test(t)) return ["kadin"];
-  if (/(erkek|men\b|bay\b)/.test(t)) return ["erkek"];
-  if (kid.test(n)) return ["cocuk"];
-  if (/unisex/.test(n)) return ["kadin", "erkek"];
-  if (/kadın/.test(n)) return ["kadin"];
-  if (/erkek/.test(n)) return ["erkek"];
-  return DEF_G[store] || null;
-}
+const { genderOf } = require("./feed/sinif");   // kimin için: okuma hattıyla aynı kural
 const ONE = /^(std|standart|standard|tek ebat|tek beden|one size|onesize|os|u|tek|-|n\/a|na)$/i;
 const TEK_BEDEN = require("./feed/beden.js").TEK_BEDEN;
 function normSize(v) {
