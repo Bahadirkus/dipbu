@@ -267,9 +267,25 @@ async function gorselAl(env, url, o) {
   if (nes && g.veri.byteLength <= GORSEL_SAKLA_EN_COK) try { await nes.gorselYaz(g.veri, g.tip); } catch (e) {}
   return new Response(g.veri, { headers: { "content-type": g.tip } });
 }
+/* Kendinde gör (22 Aralık 2026): avatarın yüzü yakından, var olan panolardan birine eklenir (yeni girdi açılmaz, maliyet aynı). Önce tek
+   ürünlü ayakkabı ya da alt giyim panosu; yoksa başı kırpılmayan, en az ürünlü pano. Döner: panonun sırası ve yüzün istemdeki yeri. */
+export function yuzYeri(P) {
+  const tekil = r => P.findIndex(p => p.length === 1 && r.test(p[0].rol));
+  let i = tekil(/^ayak$/); if (i < 0) i = tekil(/^alt$/); if (i < 0) i = tekil(/^(canta|tek|takim)$/);
+  if (i < 0) P.forEach((p, j) => { if (p.length < 4 && !(p.length === 1 && BAS_ROL.test(p[0].rol)) && (i < 0 || p.length <= P[i].length)) i = j; });
+  return i < 0 ? null : { i, yer: (P[i].length === 1 ? "The right half" : P[i].length === 2 ? "The bottom left" : "The bottom right") + " of image " + (i + 1) };
+}
+// Avatarın başı: bütün avatarlar aynı kadrajda (baş üstte ortada), sabit bölge yeter. Ölçü okunamazsa null (yüz eklenmez)
+const YUZ_BOLGE = { ust: 0.035, boy: 0.18, en: 0.135 };   // hepsi görselin boyuna oranla
+async function avatarYuzu(env, veri) {
+  try {
+    const b = await env.IMAGES.info(akis(veri)), H = b.height, W = b.width, yan = Math.round((W - H * YUZ_BOLGE.en) / 2); if (!(H > 600) || yan < 0) return null;
+    return bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(H * YUZ_BOLGE.ust), bottom: Math.round(H * (1 - YUZ_BOLGE.ust - YUZ_BOLGE.boy)), left: yan, right: yan } }).output({ format: "image/jpeg", quality: 92 })).response());
+  } catch (e) { return null; }
+}
 // Bir, iki ya da dört ürünü 504x504 panoya yerleştirir: tek ürün tam pano, iki ürün yan yana (248x496), 3-4 ürün 2x2 (248x248)
 async function pano(env, l) {
-  const r = await Promise.all(l.map(u => gorselAl(env, u.img, u.o).catch(e => { e.urun = u; throw e; })));   // hata hangi ürünün (mesaj ve panoda işaret)
+  const r = await Promise.all(l.map(u => u.veri ? Promise.resolve(new Response(u.veri)) : gorselAl(env, u.img, u.o).catch(e => { e.urun = u; throw e; })));   // hata hangi ürünün (mesaj ve panoda işaret)
   const opt = { format: "image/jpeg", quality: 88 };
   if (r.length === 1) {
     const ham = await bayt(r[0]), kutu = { width: PANO, height: PANO, fit: "pad", background: "#ffffff" };
@@ -312,7 +328,7 @@ async function flux(env, prompt, girdiler, tohum) {
     } catch (e) {
       son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
       try { e.isaret = isaret; } catch (x) {}
-      if (!f) throw e;
+      if (!f && !/bos cikti/.test(String((e && e.message) || e))) throw e;   // boş çıktı: yeniden denenir
     }
   }
   throw son;
@@ -363,13 +379,15 @@ export class Manken extends DurableObject {
         if (!(await sayac.bak(sinir))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
         const P = panolar(istek.urunler), tohum = TABAN_TOHUM[istek.cins];
         const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
-        const [tabanB, ...panoB] = await Promise.all([istek.taban ? istek.taban : tabanNes.taban(istek.cins, tohum), ...P.map(p => pano(this.env, p))]);   // istek.taban: Kendinde gör (api/avatar.js) kişinin avatarı
+        const yy = istek.taban && istek.yuzEkle ? yuzYeri(P) : null, yuz = yy ? await avatarYuzu(this.env, istek.taban) : null;   // Kendinde gör: yüz yakından
+        const ek = !istek.ekIstem ? "" : " " + (yuz ? istek.ekIstem.replace("{yer}", yy.yer) : istek.ekIstem.replace(/^\{yer\}[^.]*\. /, ""));
+        const [tabanB, ...panoB] = await Promise.all([istek.taban ? istek.taban : tabanNes.taban(istek.cins, tohum), ...P.map((p, i) => pano(this.env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p))]);   // istek.taban: Kendinde gör (api/avatar.js) kişinin avatarı
         // Manken girdisi 378x504 (512'nin altı, tek kare): Cloudflare belgesine göre her girdi 512x512'den küçük olmalı — Kendinde gör'ün
         // avatarı da aynı boyutta gider (v171'deki 768x1024 bu sınırı aşıyordu, 21 Aralık 2026 geri alındı). Kendinde gör'de yalnızca
         // tohum ve ek istem farklı (avatar.js); maliyet Mankende gör'le aynı.
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
-        const f = await flux(this.env, istem(istek.cins, P) + (istek.ekIstem ? " " + istek.ekIstem : ""), [taban, ...panoB], istek.tohum);
+        const f = await flux(this.env, istem(istek.cins, P) + ek, [taban, ...panoB], istek.tohum);
         const veri = await jpegYap(this.env, f.veri);
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
