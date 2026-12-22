@@ -275,10 +275,23 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("profil: teslimat adresi ve adres formu yok", !/Üyelik bilgilerim|Teslimat adresi/.test(p.d.getElementById("app").textContent) && !p.d.querySelector("#addr-form"), p.d.getElementById("app").textContent.replace(/\s+/g, " ").slice(0, 120));
     p.w.close();
     const k = await ac("/kisi/yeni");
-    const ilk = k.d.querySelector(".kisi-marka [data-km]");
-    bak("beden profili: marka seçimi (isteğe bağlı)", !!ilk && /isteğe bağlı/.test(k.d.getElementById("app").textContent), k.d.querySelectorAll(".kisi-marka [data-km]").length + " marka");
+    const kTik = async s => { const el = k.d.querySelector(s); if (el) { el.dispatchEvent(new k.w.MouseEvent("click", { bubbles: true })); await bekle(250); } return !!el; };
+    bak("kişi formu: sade sayfa (seçenek düğmeleri sayfada değil, satırlarda)", !k.d.querySelector("#app [data-kz], #app [data-km]") && ["g", "a", "m"].every(g => k.d.querySelector('#app [data-kisi-ac="' + g + '"]')) && !!k.d.querySelector("#app #kisi-boy"));
+    // Beden satırı: alt sayfada seçilir, satırda görünür, "Temizle" siler; yazılan ad kaybolmaz
+    k.d.getElementById("kisi-ad").value = "Ben";
+    await kTik('[data-kisi-ac="g"]'); await kTik('#sheet [data-kz="g:M"]');
+    const deger = g => (k.d.querySelector('#app [data-kisi-ac="' + g + '"] b') || {}).textContent;
+    const secildi = deger("g") === "M" && k.d.querySelector('#sheet [data-kz="g:M"]').classList.contains("on");
+    // Beden boş bırakılır: aşağıda seçilen marka yalnızca ayakkabı satıyorsa M bedenle liste haklı olarak boş kalır
+    await kTik("#sheet [data-kisi-temizle]"); const temiz = deger("g") === "Seç" && !k.d.querySelector("#sheet [data-kz].on");
+    await kTik("#sheet .fs-foot [data-close-sheet]"); await bekle(300);
+    bak("kişi formu: beden alt sayfada seçilir, satırda görünür, temizlenir; ad kaybolmaz", secildi && temiz && k.d.getElementById("kisi-ad").value === "Ben" && !k.d.getElementById("sheet"), [secildi, temiz].join(" · "));
+    const bosMarka = deger("m"); await kTik('[data-kisi-ac="m"]');
+    const ilk = k.d.querySelector("#sheet .kisi-marka [data-km]");
+    bak("beden profili: marka seçimi (isteğe bağlı)", !!ilk && bosMarka === "Hepsi" && /Boş bırakırsan bütün markalar/.test(k.d.getElementById("sheet").textContent), k.d.querySelectorAll(".kisi-marka [data-km]").length + " marka");
     const marka = ilk ? ilk.getAttribute("data-km") : "";
-    await (async () => { if (ilk) { ilk.dispatchEvent(new k.w.MouseEvent("click", { bubbles: true })); await bekle(250); } })();
+    if (ilk) { ilk.dispatchEvent(new k.w.MouseEvent("click", { bubbles: true })); await bekle(250); }
+    await kTik("#sheet .fs-foot [data-close-sheet]"); await bekle(300);
     const ad = k.d.getElementById("kisi-ad"); if (ad) ad.value = "Ben";
     const kay = k.d.querySelector("[data-kisi-kaydet]"); if (kay) { kay.dispatchEvent(new k.w.MouseEvent("click", { bubbles: true })); await bekle(900); await k.durul(); }
     const prm = new k.w.URLSearchParams(k.w.location.search), kayit = JSON.parse(k.w.localStorage.getItem("ir-kisiler") || "[]");
