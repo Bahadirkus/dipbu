@@ -2202,3 +2202,5 @@ label.kisi-s:active{opacity:1}
 @media (prefers-reduced-motion:reduce){.kmb-no::after{transition:none}}
 .kmb .p-price{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px}
 .kmb .p-price b{margin-left:0}
+/* Mağaza sayfası: mağazanın kategorileri (alt tür satırıyla aynı çipler) */
+.mkat{padding-top:10px}

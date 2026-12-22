@@ -8,6 +8,7 @@ const ROOT = path.join(__dirname, ".."), KAT = process.env.KAT || path.join(ROOT
 const katVar = fs.existsSync(path.join(KAT, "index.js"));
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 const ENGEL = new Set();   // testte "inmiyor" sayılacak katalog dosyaları (eski yolun hâlâ çalıştığını denemek için)
+const DEGIS = new Map();   // testte bir kez değiştirilip verilecek katalog dosyaları (ad → metin => metin): eski kopya taklidi
 const GECIK = new Map();   // testte geç inecek katalog dosyaları (ad → ms): yavaş bağlantı taklidi
 async function ac(yol, once) {   // once(window): betikler çalışmadan önce pencereyi hazırlar (ör. uygulama ortamı taklidi)
   const istenen = [], hatalar = [];
@@ -20,7 +21,8 @@ async function ac(yol, once) {   // once(window): betikler çalışmadan önce p
     if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); if (ENGEL.has(u.slice(14))) return new Response("", { status: 404 }); p = path.join(KAT, u.slice(14)); }
     else p = path.join(ROOT, u.replace(/^\//, ""));
     if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return new Response("", { status: 404 });
-    return new Response(fs.readFileSync(p), { headers: { "Content-Type": /\.css$/.test(u) ? "text/css" : "application/javascript" } });
+    const dg = u.startsWith("/data/katalog/") && DEGIS.get(u.slice(14)); if (dg) DEGIS.delete(u.slice(14));
+    return new Response(dg ? dg(fs.readFileSync(p, "utf8")) : fs.readFileSync(p), { headers: { "Content-Type": /\.css$/.test(u) ? "text/css" : "application/javascript" } });
   });
   const vc = new VirtualConsole();
   vc.on("jsdomError", e => { const m = String(e && e.message || e); if (!/Not implemented/.test(m)) hatalar.push(m.slice(0, 200)); });
@@ -933,6 +935,35 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         const nk = await ac("/indirim/nike");
         bak("marka sayfası (Nike): bütün mağazalardaki Nike ürünleri", nk.kart() > 0 && nk.adet() > 0 && [...nk.d.querySelectorAll(".pcard")].slice(0, 10).every(c => /nike/i.test(c.textContent)) && !nk.hatalar.length, nk.adet() + " ürün");
         nk.w.close();
+      } });
+      // Mağaza sayfasında kategori çipleri: sayı listeyle aynı, liste yalnızca o kategoriden, sıralama ve cinsiyet korunur
+      bolum(8, async () => { {
+        const t = await ac("/marka/gap?s=ucuz&k=kadin"), cip = () => [...t.d.querySelectorAll(".mkat a.ac")], toplam = t.adet();
+        const say = cip().filter(x => x.querySelector(".n")).map(x => n(x.querySelector(".n")));
+        bak("mağaza kategorileri: çipler var, sayıların toplamı mağazanın sayısı, Tümü seçili", say.length >= 5 && say.reduce((a, b) => a + b, 0) === toplam && /Tümü/.test((t.d.querySelector(".mkat .on") || {}).textContent || ""), say.join("+") + " / " + toplam);
+        const c = cip()[1], yazan = n(c.querySelector(".n")), kat = (c.getAttribute("href").match(/[?&]u=([a-z]+)/) || [])[1];
+        tik(t, c); await t.durul();
+        bak("mağaza kategorileri: dokununca liste o kategoriye iner, sıralama ve cinsiyet kalır", !!kat && t.adet() === yazan && t.w.location.pathname === "/marka/gap" && ["u=" + kat, "s=ucuz", "k=kadin"].every(x => t.w.location.search.includes(x)) && t.kart() === Math.min(60, yazan), t.w.location.search + " " + t.adet() + " / " + yazan);
+        tik(t, cip()[0]); await t.durul();
+        bak("mağaza kategorileri: Tümü seçimi kaldırır", t.adet() === toplam && !/[?&]u=/.test(t.w.location.search) && !t.hatalar.length, t.adet() + " / " + toplam + t.hatalar.join(" · "));
+        t.w.close();
+      } });
+      /* Katalog, uygulama açıkken yenilendi (elde eski dizin, yeni ürün dosyaları) ya da dizin hiç inmiyor: mağaza listesi eksiksiz
+         ve gerçekten en ucuzdan başlar, bütün mağazaların dosyaları inmez */
+      bolum(12, async () => { {
+        const fiyat = t => [...t.d.querySelectorAll(".pcard")].map(a => { const el = a.querySelector(".pbk b") || a.querySelector(".p-price b"), m = el && el.textContent.match(/^([\d.]+)(?:,(\d+))? TL$/); return m ? +(m[1].replace(/\./g, "") + "." + (m[2] || "0")) : NaN; });
+        const iyi = await ac("/marka/gap?s=ucuz"), f0 = fiyat(iyi), a0 = iyi.adet(); iyi.w.close();
+        const Z = {}; new Function("window", fs.readFileSync(path.join(KAT, "suzgec.js"), "utf8"))(Z);
+        const enUcuz = Math.min(...Z.KATSUZ.m.gap.r.map(a => a[0]));
+        bak("mağazada En düşük fiyat: en ucuz üründen başlar, fiyatlar artan", f0.length === 60 && f0[0] <= enUcuz && f0.every((x, i) => !i || x >= f0[i - 1]), f0.slice(0, 4).join(", ") + " / en ucuz " + enUcuz);
+        DEGIS.set("suzgec.js", m => { const w = {}; new Function("window", m)(w); w.KATSUZ.m.gap.r.forEach((a, i) => { if (i % 50 === 0) a[0] = Math.max(1, a[0] / 2); }); return "window.KATSUZ = " + JSON.stringify(w.KATSUZ); });
+        const eski = await ac("/marka/gap?s=ucuz"), f1 = fiyat(eski);
+        bak("mağaza listesi, eski dizin: kendiliğinden tazelenir, sayı ve sıra doğru", eski.adet() === a0 && f1.join() === f0.join() && eski.istenen.length < 80 && !eski.hatalar.length, eski.adet() + " / " + a0 + " · " + f1.slice(0, 4).join(", ") + " · " + eski.istenen.length + " dosya");
+        eski.w.close(); DEGIS.clear();
+        ENGEL.add("suzgec.js"); const yok = await ac("/marka/gap?s=ucuz"), f2 = fiyat(yok); ENGEL.delete("suzgec.js");
+        bak("mağaza listesi, dizin inmiyor: yalnızca mağazanın dosyalarıyla sayı ve sıra doğru", yok.adet() === a0 && f2.join() === f0.join() && yok.istenen.every(x => /^(gap-|ek-|index|suzgec)/.test(x)) && yok.hatalar.every(h => /suzgec\.js/.test(h)),   // inmeyen dizinin kendi hatası beklenir
+          yok.adet() + " / " + a0 + " · " + f2.slice(0, 4).join(", ") + " · " + yok.istenen.length + " dosya");
+        yok.w.close();
       } });
       // Liste her açılışta farklı sırayla gelir (oturum içinde sabit); sayı değişmez
       bolum(7, async () => { {
