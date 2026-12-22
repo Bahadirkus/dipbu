@@ -1249,8 +1249,8 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     tik(t, "[data-reset]"); tik(t, "[data-reset]"); await olana(() => t.w.location.pathname === "/");
     const kalan = Object.keys(t.w.localStorage).filter(k => k.startsWith("ir-") && k !== "ir-cihaz" && /eski-deger|Zeynepcan|ornek\.com|Deneme/.test(t.w.localStorage.getItem(k)));
     bak("bilgilerimi sil: bu cihazda hiçbir kayıt kalmıyor", adlar.length > 25 && !kalan.length, kalan.join(", ") || adlar.length + " anahtar");
-    t.w.history.pushState(null, "", "/profil"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await olana(() => /Kişi ekle/.test(metin(t)));
-    bak("bilgilerimi sil: kişi ekranda da kalmıyor (sayfa yenilenmeden)", /Kişi ekle/.test(metin(t)) && !/Zeynepcan/.test(metin(t))); hata.push(...t.hatalar); t.w.close();
+    t.w.history.pushState(null, "", "/profil"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await olana(() => /Kendini ekle/.test(metin(t)));
+    bak("bilgilerimi sil: kişi ekranda da kalmıyor (sayfa yenilenmeden)", /Kendini ekle/.test(metin(t)) && !/Zeynepcan/.test(metin(t))); hata.push(...t.hatalar); t.w.close();
 
     const s = await ac("/profil", kur({ "ir-kisiler": [kisi] }));
     tik(s, 'a[href*="/kisi/kx"]'); await olana(() => s.d.querySelector("[data-kisi-sil]")); tik(s, "[data-kisi-sil]"); await olana(() => s.d.querySelector("#sheet [data-onay]")); tik(s, "#sheet [data-onay]");
