@@ -525,6 +525,36 @@
      okuma yapılır). Ölçüt "şimdi" değil son veri yenilemesidir: yenileme gecikirse ya da sürerken liste boşalmaz, son geçerli
      veri gösterilmeye devam eder; yalnızca okunamayan mağaza düşer. */
   const STALE_MS = 14 * 3600e3;
+  /* Anlık fiyat ve stok: ürün açılınca, sepete eklenince ve sepete girilince mağazanın kendi sayfasından okunur (api/anlik.js; okumaya izin
+     veren mağazalar). Okuma, mağazanın ürün listesinden yeniyse onun yerine geçer: fiyat, beden ve tükenmişlik her yerde aynı kaynaktan görünür.
+     Okunamayan üründe hiçbir şey değişmez; "Son kontrol" satırı listenin saatini yazmayı sürdürür. */
+  const ANLIK_API = "https://dipbu-api.dipbu-app.workers.dev/anlik", ANLIK_M = new Set("sportive puma hatemoglu koton gap saatsaat slazenger kutahyaporselen columbia hotic jeanslab tac linens".split(" "));
+  const ANL = {}, ANLT = {}, OLCU = /^((1[6-9]|[2-5]\d)([.,]5)?|\d?x{0,4}[sl]|m)$/i;
+  const anlOf = x => { const v = ANL[x.u], g = (window.PRODUCT_SEEN || {})[x.s]; return v && (!g || v.t > veriAn(g)) ? v : null; };
+  function anlUygula(x) {
+    const v = anlOf(x); if (!v) return x;
+    if (v.yok || v.stok === false) { x.tuk = 1; x.sz = []; return x; }
+    const od = x.bp > 0 && x.bp < x.now ? x.bp : x.now, ayni = p => Math.abs(v.now - p) <= Math.max(1, p * 0.002);
+    if (v.now > 0 && !ayni(od) && !ayni(x.now)) { x.now = v.now; delete x.bp; if (!(x.old > x.now)) x.old = x.now; }
+    // Beden yalnızca iki taraf da aynı dille yazıyorsa (S, M, 38…) ya da listede hiç beden yoksa değişir; "Çift kişilik" ile "160X200" karşılaştırılmaz
+    if (v.sz && v.sz.length && v.sz.every(b => OLCU.test(b)) && (x.sz || []).every(b => yerTutucu(b) || OLCU.test(b))) { x.sz = v.sz.slice(); x.szYok = null; }
+    return x;
+  }
+  function anlSor(x) {
+    if (!x || !x.u || !ANLIK_M.has(x.s) || Date.now() - (ANLT[x.u] || 0) < 12e5) return; ANLT[x.u] = Date.now();
+    const u = x.u, e0 = x.eff, z0 = (x.sz || []).join("|");
+    fetch(ANLIK_API + "?m=" + x.s + "&u=" + encodeURIComponent(u)).then(r => r.ok ? r.json() : null).then(v => {
+      if (!v || v.bos) { if (v && /^(engel|izin|kapalı)$/.test(v.bos)) ANLIK_M.delete(x.s); else if (v && v.bos === "yoğun") ANLT[u] = Date.now() - 119e4; return; }
+      if (!(v.t > 0)) return;
+      ANL[u] = v; FINDS = null;
+      Object.keys(KBYID).forEach(k => { const y = KBYID[k]; if (y.u !== u) return; anlUygula(y); y.eff = y.now; y.ref = y.old; y.pct = y.old > y.now ? Math.round((1 - y.now / y.old) * 100) : 0; if (y.sz.length) y.szt = szTok(y); });
+      const y = findsRaw().find(y => y.u === u) || INDIRIMSIZ[u] || Object.values(KBYID).find(y => y.u === u) || anlUygula(Object.assign({}, x)), tuk = !!y.tuk, fark = !tuk && Math.abs((y.eff || y.now) - e0) > 0.5;
+      const r = parse(routeNow()), urunde = r.params.p === x.id, sepette = cart.some(c => c.u === u);
+      if (urunde || sepette) { if (tuk) toast("Bu ürün mağazada tükendi"); else if (fark) toast("Mağazadaki fiyat değişti: " + tlx(y.eff || y.now)); }
+      const ciz = () => { if (document.querySelector("#sheet.open, .sheet-open")) setTimeout(ciz, 1000); else soft(); };
+      if (urunde || ((tuk || fark || y.sz.join("|") !== z0) && sepette)) ciz();
+    }).catch(() => {});
+  }
   const veriAn = v => new Date(v + ":00+03:00").getTime();
   function findsRaw() {       // güncel ve geçerli tüm ürünler (cinsiyet süzgeci yok); saatte bir yeniden hesaplanır
     const t0 = today0(), now = Date.now(), key = isoDay(t0) + "-" + new Date().getHours();
@@ -538,7 +568,7 @@
     FINDS = (window.DEALS || []).filter(x => BRANDS[x.s] && PMAP[x.p] && x.u && fresh(x))
       .map(x => {
         // eff: ödenecek tutar. Mağaza ürün sayfasında sepet fiyatını kendisi hesaplayıp veriyorsa o, yoksa etiket fiyatı
-        const o = Object.assign({}, x); o.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now;
+        const o = anlUygula(Object.assign({}, x)); x = o; o.eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now;
         /* Kıyas fiyatı: mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Dipbu her ürünün fiyatını günde dört kez kendi ölçer;
            ölçüm varsa indirim, son 30 günde uygulanan en düşük fiyata göre hesaplanır (Fiyat Etiketi Yönetmeliği'nin ölçütü). */
         const olcRef = x.onc > o.eff ? x.onc : x.r30 > o.eff ? x.r30 : 0;   // kendi ölçümümüzden gelen kıyas fiyatı
@@ -562,7 +592,7 @@
          yazdığı eski fiyat şart: ürün mağazanın yüzdesiyle, onaysız gösterilir. Eskiden 7 gün ölçülüp düşüşü görülmeyen ürün
          gizleniyordu; ölçüm 7. güne gelince JeansLab, Dagi, Columbia ve Puma neredeyse boşaldı (22 Aralık 2026, Bahadır'ın kararı).
          İndirimi olmayan ürün sepette duruyorsa satılmaya devam eder: INDIRIMSIZ'da, üstü çizili fiyatı ve yüzdesi olmadan tutulur. */
-      .filter(o => o.ger || o.old > o.eff || (o.ref = o.eff, o.pct = 0, INDIRIMSIZ[o.u] = o, false))
+      .filter(o => !o.tuk && (o.ger || o.old > o.eff) || (o.ref = o.eff, o.pct = 0, INDIRIMSIZ[o.u] = o, false))
       .sort((a, b) => (b.pz || 0) - (a.pz || 0) || b.pct - a.pct || a.eff - b.eff);
     FBYID = {}; FINDS.forEach(x => { FBYID[x.id] = x; });
     return FINDS;
@@ -1077,6 +1107,7 @@
       const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], old: a[2] || a[1], p,
         g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean), u, img: a[4] && IMG_OK[s2] ? d.ib + a[4] : "",
         sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1, md: a[10] || "", rs: a[11] || 0 };
+      anlUygula(x);
       x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
       x.id = pidOf(u);
       bedenAyikla(x);
@@ -1096,7 +1127,7 @@
   // Kopyası duran ürünün GÜNCEL hâli: katalog dosyası yüklenir, ürün hâlâ oradaysa canlı kayıt döner (kopyadaki fiyat gösterilmez)
   function katCanli(u) {
     const v = katSnap[u];
-    if (v && v.p && BRANDS[v.s]) { if (!katNeed(v.s, v.p, 0)) return null; katRows(v.s, v.p); const x = KBYID[pidOf(u)]; if (x) return x; }
+    if (v && v.p && BRANDS[v.s]) { if (!katNeed(v.s, v.p, 0)) return null; katRows(v.s, v.p); const x = KBYID[pidOf(u)]; if (x) return x.tuk ? null : x; }
     return gizliBul(u) || null;
   }
   const katBekliyor = u => { const v = katSnap[u]; return (!!v && !!v.p && katYukleniyor(v.s, v.p)) || gizliBul(u) === undefined; };
@@ -1116,7 +1147,7 @@
   }
   function gizliBul(u) { const m = gizliMap(); return m ? m[u] || null : m; }
   function gizliId(id) { const m = gizliMap(); return m ? KBYID[id] || null : m; }
-  const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); if (x.sz) x.sz = x.sz.slice(); x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0; x.id = pidOf(u); return bedenAyikla(x); };
+  const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); if (x.sz) x.sz = x.sz.slice(); anlUygula(x); x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0; x.id = pidOf(u); return bedenAyikla(x); };
 
   /* Fiyat takibi kutusu: yalnızca Dipbu'nun kendi ölçümleri yazılır, mağazanın iddiası değil. */
   function takipKutu(x) {
@@ -2167,7 +2198,7 @@
     if (!x) { x = gizliId(id); if (x === undefined) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; }
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir. Liste günde 4 kez mağazaların ürün listelerinden yeniden okunur.", "#/dipbu", "İndirimli ürünlere dön") };
-    loadDetail(x.s);
+    loadDetail(x.s); anlSor(x); const an = anlOf(x);
     const D = Object.assign({}, detailOf(x) || {}), st = D.st || {};
     // Katalog ürününün (dip listesinde olmayan) diğer fotoğrafları renk dosyasından gelir
     if (!D.im && IMG_OK[x.s]) { const rv = renkVaryant(x), bu = rv && rv.find(e => e.u === x.u); if (bu && bu.ims.length > 1) D.im = bu.ims; }
@@ -2176,7 +2207,7 @@
     const b = BRANDS[x.s], sizes = x.sz && x.sz.length ? sortSizes(x.sz) : [];
     const sel = seciliBeden(x), sik = sizes.length > 1 && !sel ? benimBeden(x) : "";
     const inCart = cart.some(c => c.u === x.u && (c.sz || "") === sel), need = sizes.length && !sel;
-    const seen = (window.PRODUCT_SEEN || {})[x.s], seenTxt = seen ? fDay(parseDay(seen.slice(0, 10))) + " " + seen.slice(11, 16) : fLong(parseDay(x.seen));
+    const seen = (window.PRODUCT_SEEN || {})[x.s], seenTxt = an ? new Date(an.t + 108e5).toISOString().slice(11, 16) + ", mağazanın sayfasından" : seen ? fDay(parseDay(seen.slice(0, 10))) + " " + seen.slice(11, 16) : fLong(parseDay(x.seen));
     const genTxt = (x.g || []).length >= 3 ? "Herkes" : (x.g || []).map(g => GENDER_LABEL[g]).join(", ");
     /* Kargo birleştirme: her mağaza ayrı kargo gönderir. Sepette başka mağaza varken bu açıkça söylenir ve
        sepetteki mağazalarda aynı türden ürün varsa gösterilir (tek kargoda gelsin). */
@@ -2228,7 +2259,7 @@
          Dipbu sepeti ürünleri toplar, ödeme her mağazanın kendi sayfasında yapılır. */
       '<div class="actionbar"><div class="actionbar-in it-bar"><div class="it-barp"><small>' + (x.eff < x.now ? "Sepette" : x.pct > 0 ? "%" + x.pct + " indirimli" : "Fiyat") + "</small><b>" + tlx(x.eff) + "</b></div>" +
         '<a class="btn line it-git" ' + storeAttrs(x) + ">Mağazaya git" + I.ext + "</a>" +
-        (inCart
+        (x.tuk ? '<button class="btn accent it-sep" disabled>Mağazada tükendi</button>' : inCart
           ? '<a class="btn accent it-sep" href="#/sepet">' + I.check + "Sepette</a>"
           : '<button class="btn accent it-sep" data-item-add="' + x.id + '">' + (need ? bAdX(x) + " seç" : "Sepete ekle") + "</button>") +
       "</div></div>",
@@ -2257,7 +2288,7 @@
       let x = by[c.u] || INDIRIMSIZ[c.u] || katCanli(c.u), yok = false;
       if (!x) { x = katSnapRow(c.u); yok = !!x && !katBekliyor(c.u); }   // katalog yüklendi ve ürün yoksa: stokta değil
       const csz = yerTutucu(c.sz) ? "" : c.sz;
-      return { c, x, ok: !!x && !yok && (csz ? (x.sz || []).includes(csz) : !(x.sz && x.sz.length)) };
+      return { c, x, ok: !!x && !yok && !x.tuk && (csz ? (x.sz || []).includes(csz) : !(x.sz && x.sz.length)) };
     });
   }
   // Sepetteki satın alınabilir ürün sayısı (stokta olmayan ve listeden kalkan sayılmaz): bütün rozet ve başlıklar bunu gösterir
@@ -2270,7 +2301,7 @@
     if (!cart.some(c => c.u === u && (c.sz || "") === sz)) {
       const e = sz ? { u, sz } : { u }, cx = kx || (FINDS || []).find(x => x.u === u);   // ad ve görsel: ürün listeden kalkınca sepette gösterilir
       if (cx && cx.n) e.n = cx.n; if (cx && cx.img) e.img = cx.img;
-      cart.push(e); cartSave(); track("add_to_cart", { product: u });
+      cart.push(e); cartSave(); track("add_to_cart", { product: u }); anlSor(cx);
     }
   }
   function cartSheet(x, eski) {    // beden seçimi: yalnızca mağazada stokta görülen bedenler
@@ -2330,6 +2361,7 @@
   // Sepet: her mağaza tek kart (ürünler, kargo durumu, küçük düğme); genel toplam ve asıl düğme altta sabit çubukta
   function scrCart() {
     const rows = cartRows(), groups = {}, r2 = v => Math.round(v * 100) / 100;
+    rows.filter(r => r.ok).slice(0, 12).forEach((r, i) => setTimeout(() => anlSor(r.x), i * 1100));   // sepete girilince fiyat ve stok mağazadan (mağazaya saniyede en çok bir istek)
     rows.forEach(r => { const s = r.x ? r.x.s : "_"; (groups[s] = groups[s] || []).push(r); });
     const keys = Object.keys(groups).filter(k => k !== "_").sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
     const gone = groups._ || [];
