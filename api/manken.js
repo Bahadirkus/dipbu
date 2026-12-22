@@ -27,6 +27,7 @@ import { DurableObject } from "cloudflare:workers";
 import { hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi } from "./hak.js";
 import { mankenUsd } from "./maliyet.js";
 import { kendindeUcu } from "./avatar.js";
+import { yuzNakli } from "./yuz-nakil.js";
 
 const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "11";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
@@ -401,11 +402,12 @@ export class Manken extends DurableObject {
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
         const f = await flux(this.env, istem(istek.cins, P) + ek, [taban, ...panoB], istek.tohum);
-        const veri = await jpegYap(this.env, f.veri);
+        let veri = await jpegYap(this.env, f.veri), nk;
+        if (istek.taban && !P.flat().some(u => u.rol === "sapka")) { const n = yuzNakli(istek.taban, veri); veri = n.veri; nk = n.r.ok ? Math.round(n.r.v * 100) / 100 : n.r.neden; }   // Kendinde gör: yüz avatarın kendisi (yuz-nakil.js)
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
         await sayac.say();
-        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, sn: (Date.now() - t0) / 1000 });
+        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, nakil: nk, sn: (Date.now() - t0) / 1000 });
         return { ok: true, yeni: true, kullanilan: kul, usd: birim * f.deneme };
       } catch (e) {
         const m = String((e && e.message) || e);
