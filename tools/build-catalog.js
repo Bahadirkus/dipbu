@@ -50,7 +50,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
     (kat[r.p] = kat[r.p] || []).push({
       n: AD(String(r.n).replace(/\s+/g, " ").trim()), now: r.now, old: r.old > r.now ? r.old : 0,
       u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join(""),
-      sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? MARKA(r.br) : "", rk: r.rk || "", md: r.md || "",
+      sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? MARKA(r.br) : "", rk: r.rk || "", md: r.md || "", et: r.et > r.now ? r.et : 0,
       ims: r.md && IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 7) : [],   // renk dosyası için: o rengin diğer fotoğrafları
       yd: r.yd ? 1 : 0, ds: r.ds || "", fb: r.fb || "", ek: IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 6) : []   // ek dosyası: açıklama, kumaş, fotoğraflar
     });
@@ -90,7 +90,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
         "(window.KATRENK = window.KATRENK || {})[" + JSON.stringify(s + "|" + i) + "] = {ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",m:" + JSON.stringify(om) + "};\n"));
     }
   }
-  const satirYaz = (ub, ib, ab) => x => { const a = [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : ""]; if (x.rk || x.md) a.push(x.rk || ""); if (x.md) a.push(x.md, mdSay[x.md] || 1); return a; };
+  const satirYaz = (ub, ib, ab) => x => { const a = [x.n, x.now, x.old || 0, x.u.slice(ub.length), x.img ? x.img.slice(ib.length) : "", x.g, x.sz, x.br, x.aff ? x.aff.slice(ab.length) : ""]; if (x.rk || x.md) a.push(x.rk || ""); if (x.md) a.push(x.md, mdSay[x.md] || 1); if (x.et) { while (a.length < 12) a.push(a.length === 11 ? 0 : ""); a.push(x.et); } return a; };
   const baslar = l => [ortakBas(l.map(x => x.u)), ortakBas(l.filter(x => x.img).map(x => x.img)), ortakBas(l.filter(x => x.aff).map(x => x.aff))];
   Object.entries(kat).forEach(([p, tumu]) => {
     /* Aynı ürünün daha ucuzu başka mağazadaysa (r.yd, tools/feed/ayni.js) ürün hiçbir listeye, sayıma ve aramaya girmez; ama
@@ -108,7 +108,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
       // Yer kazanmak için ortak adres başları bir kez yazılır
       const [ub, ib, ab] = baslar(bolum), dizi = bolum.map(satirYaz(ub, ib, ab));
       const out = "/* Dipbu katalog: " + s + " · " + p + " · " + i + ". parça (" + n + " parçanın) · " + bolum.length + " ürün · tools/build-catalog.js yazar, elle düzenlenmez.\n" +
-        "   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı] */\n" +
+        "   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */\n" +
         "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(s + "|" + p + (i > 1 ? "|" + i : "")) + "] = {" +
         "ub:" + JSON.stringify(ub) + ",ib:" + JSON.stringify(ib) + ",ab:" + JSON.stringify(ab) + ",at:" + JSON.stringify(zaman[s]) + ",r:[\n" +
         dizi.map(x => JSON.stringify(x)).join(",\n") + "\n]};\n";   // satır başına bir ürün: fiyat değişince dosyanın yalnızca o satırı değişir

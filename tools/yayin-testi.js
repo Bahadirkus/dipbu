@@ -2957,6 +2957,18 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("anlık fiyat: tükenen ürün ve beden sepette satılmaz sayılır", r0 === "4" && rozet() === "1", r0 + " → " + rozet());
     bak("anlık fiyat: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
   });
+  /* Yalnız sepette geçerli fiyat (et; tools/feed/sepette.js): listedeki kartta da "Sepette" yazar, ödenecek tutar ve yüzde değişmez */
+  bolum(4, async () => {
+    const ham = fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"), W0 = {}; new Function("window", ham)(W0);
+    const A = W0.DEALS.find(x => x.s === "ms" && !x.et && !(x.r30 > x.now) && !(x.onc > x.now) && x.old > x.now + 300); bak("sepette geçerli fiyat: denenecek ürün var", !!A); if (!A) return;
+    const i = ham.indexOf(", u:" + JSON.stringify(A.u)), b = ham.lastIndexOf("\n", i) + 1, satir = ham.slice(b, ham.indexOf("\n", i)), et = A.now + 120, kart = async veri => { SAHTE.set("/data/products.js", veri); try { const t = await ac("/favoriler", w => { w.localStorage.clear(); w.localStorage.setItem("ir-like", JSON.stringify([A.u])); }); const k = t.d.querySelector(".pcard"), o = { m: k ? k.textContent : "", s: k && k.querySelector(".pbk b") ? k.querySelector(".pbk b").textContent : "", l: k && k.querySelector(".pl") ? k.querySelector(".pl").textContent : "", y: k && k.querySelector(".pct") ? k.querySelector(".pct").textContent : "", h: t.hatalar }; t.w.close(); return o; } finally { SAHTE.delete("/data/products.js"); } };
+    const once = await kart(ham), son = await kart(ham.replace(satir, satir.replace("now:" + A.now + ",", "now:" + A.now + ", et:" + et + ","))), rakam = s => String(s).replace(/[^\d,]/g, ""), tr = v => rakam(v.toLocaleString("tr-TR", { maximumFractionDigits: 2 })).replace(/,(\d)$/, ",$10");
+    bak("sepette geçerli fiyat: işaretsiz ürünün kartında \"Sepette\" yazmaz", !!once.m && !once.s, once.m);
+    bak("sepette geçerli fiyat: kartta \"Sepette\" ödenecek tutar, yanında etiket fiyatı; yüzde aynı", /Sepette/.test(son.m) && rakam(son.s) === tr(A.now) && rakam(son.l) === tr(et) && son.y === once.y, JSON.stringify(son) + " beklenen " + A.now + " " + et);
+    const esit = await kart(ham.replace(satir, satir.replace("now:" + A.now + ",", "now:" + A.now + ", et:" + A.old + ",")));   // Hatemoğlu, Sportive: etiket, üstü çizili fiyatın kendisi
+    bak("sepette geçerli fiyat: etiket eski fiyatla aynıysa iki kez yazılmaz", rakam(esit.l) === tr(A.old) && esit.m.split(esit.l).length === 2 && esit.y === once.y, esit.m);
+    bak("sepette geçerli fiyat: JS hatası yok", !once.h.concat(son.h).length, once.h.concat(son.h).join(" · "));
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }
