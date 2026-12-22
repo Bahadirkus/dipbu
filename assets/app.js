@@ -2509,9 +2509,12 @@
         const v = (d.j.variants || []).find(x => /beden|numara|size|boy$|ebat/i.test(x.attribute_key || ""));
         if (it.sz || v) {
           const alt = l => { const m = String(l || "").trim().match(/^(.+?)\s*\(\s*(?:UK|EU|US|TR|EUR)?\s*([^)]+?)\s*\)$/i); return m ? [norm(m[1]), norm(m[2])] : []; };   // "37 (UK 4)" gibi iki adlı beden
+          // Çocuk bedeni iki türlü yazılıyor: "9-10 Yaş" ile "9-10Y" (M&S), "6-9 Ay" ile "6-9A"/"6-9M". Birebir ad yoksa ve tek seçenek uyuyorsa o alınır
+          const yas = l => { const m = norm(l).replace(/\s+/g, "").match(/^(\d{1,2}(?:-\d{1,2})?)(YAŞ|YAS|YIL|Y|AY|A|M)$/); return m ? m[1] + (/^Y/.test(m[2]) ? "Y" : "A") : ""; };
           let o = null;
           if (it.sz) o = v && (v.options.find(o => norm(o.label) === norm(it.sz)) || v.options.find(o => alt(o.label).includes(norm(it.sz))));
           else { const tek = (v.options || []).filter(o => o.product && o.is_selectable !== false && o.in_stock !== false); if (tek.length === 1) o = tek[0]; }   // tek ebatlı ürün: mağazadaki tek seçenek ("Tek Beden")
+          if (it.sz && !o && v && yas(it.sz)) { const y = v.options.filter(o => yas(o.label) === yas(it.sz)); if (y.length === 1) o = y[0]; }
           // Ölçü seçenek değil, bu adresteki ürünün kendi özelliğiyse (Madame Coco "EbatBoyut": "50 x 70 cm") ürün zaten doğru ölçüdür
           const sade = x => norm(x).replace(/\s+/g, "").replace(/CM$/, ""), at = d.j.product.attributes || {};
           if (!v && it.sz && Object.keys(at).some(k => /ebat|boyut|beden|size/i.test(k) && sade(at[k]) === sade(it.sz))) o = { product: { pk: pk, in_stock: ok }, is_selectable: true };
