@@ -1,5 +1,5 @@
 /* Yapay zekâ maliyeti: Cloudflare Workers AI liste fiyatları (21 Aralık 2026, developers.cloudflare.com/workers-ai/platform/pricing).
-   Yönetimdeki genel özet (yonetim-ozet.html) için hesaplanır; hiçbir hakkı, sınırı ya da kullanıcıya görünen bir şeyi etkilemez.
+   Yönetimdeki genel özet (yonetim.html) için hesaplanır; hiçbir hakkı, sınırı ya da kullanıcıya görünen bir şeyi etkilemez.
    Tutarlar liste fiyatıdır: Cloudflare'in günlük 10.000 ücretsiz nöronu (≈ $0.11) ve aylık sabit Workers ücreti hesaba katılmaz.
    Fiyat değişirse yalnızca bu dosya güncellenir; eski günlerin yazılmış maliyeti değişmez. */
 // FLUX.2 [klein] 4B: 512x512 kare başına

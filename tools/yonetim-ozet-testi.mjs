@@ -1,4 +1,4 @@
-/* Genel özetin testi (yonetim-ozet.html, /hak/yonetim/genel ve genelayar): gerçek Worker kodu; sahte yapay zekâ, Google girişi, App Store
+/* Yönetim sayfasının testi (yonetim.html ve /hak/yonetim/ uçları): gerçek Worker kodu; sahte yapay zekâ, Google girişi, App Store
    ve Google Play. Ağa çıkmaz. Yönetim uçlarının HEPSİ (hak.js ve bildirim.js kaynağından okunur) kimliksiz denenir: 403.
        npm i --no-save miniflare@4 && node tools/yonetim-ozet-testi.mjs      (miniflare yoksa atlanır) */
 import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto";
@@ -60,13 +60,13 @@ const BIRIM = 4 * 0.000287 + 3 * 0.000059;   // iki pano + manken
 try {
   // === Yetki: bütün yönetim uçları ===
   const uc = (d, on) => [...new Set([...oku("api", d).matchAll(new RegExp('yol === "(' + on + '[a-z]+)" && req\\.method === "(GET|POST)"', "g"))].map(m => m[2] + " " + m[1]))];
-  const uclar = uc("hak.js", "/hak/yonetim/"), sayfa = [...new Set([...oku("yonetim-ozet.html").matchAll(/cagir\("\/([a-z]+)"/g)].map(m => m[1]))].sort();
-  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 7 && sayfa.join() === "genel,genelayar" && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
+  const uclar = uc("hak.js", "/hak/yonetim/"), sayfa = [...new Set([...oku("yonetim.html").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort();
+  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 11 && sayfa.length === 10 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
   const A = await uye("ayse", "ayse@ornek.com"), B = await uye("bora", "bora@ornek.com"), T = await uye("inceleme", "test@dipbu.app");
   bak("giriş: üç üye", A.o && B.o && T.o);
   const once = JSON.stringify([await sql("SELECT * FROM ayar"), await sql("SELECT * FROM kod")]);
   for (const u of uclar) {
-    const [y, yol] = u.split(" "), g = y === "POST" ? { kur: 99, odeme: true, kod: "KOTU", adet: 1, jeton: 5 } : null;
+    const [y, yol] = u.split(" "), g = y === "POST" ? { kur: 99, odeme: true, kod: "KOTU", adet: 1, jeton: 5, no: "0".repeat(20), gun: 5, kapali: true } : null;
     const st = (await api(y, yol, g)).st; bak("kimliksiz istek 403: " + u, st === 403, st);
     const d = {}; d.yanlis = await api(y, yol, g, null, { "x-dipbu-yonetim": "yanlis" }); d.uye = await api(y, yol, g, A); d.test = await api(y, yol, g, T); d.adres = await api(y, yol + "?x-dipbu-yonetim=" + PAROLA, g);
     d.ozet = await api(y, yol, g, null, { "x-dipbu-yonetim": OZET }); d.site = await api(y, yol, g, null, { "x-dipbu-yonetim": PAROLA, origin: "https://kotu.com" });
@@ -139,6 +139,39 @@ try {
   bak("kur: geçersiz değer kabul edilmez", (await yon("genelayar", { kur: -1 })).st === 400 && (await yon("genelayar", { kur: "42" })).st === 400 && (await yon("genelayar", { apple: 80 })).st === 400 && (await yon("genelayar", { baska: 1 })).st === 400 && (await genel()).ayar.kur === 40.5);
   bak("eski yönetim uçları aynı çalışır", (await yon("ozet")).st === 200 && (await yon("uyeler")).j.uyeler.length === 3 && Object.keys((await yon("uyeler")).j.uyeler[0]).join() === "eposta,ad,saglayici,olusturma,son,kupon,plus,plusBitis,jeton,sinirsiz,inceleme");
 
+  // === Üye ayrıntısı, destek jetonu, hediye Plus, kod durdurma, mağaza sayacı, işlem kaydı ===
+  {
+    const no = e => uyeBul(V, e).no, C = await uye("cem", "cem@ornek.com"), durum = async k => (await api("GET", "/hak/durum", null, k)).j; V = await genel();
+    const c = no("cem@ornek.com"), ilk = (await durum(C)).jeton;
+    bak("üye numarası kimliği açığa vermez ve herkeste farklı", /^[0-9a-f]{20}$/.test(c) && new Set(V.uyeler.map(u => u.no)).size === V.uyeler.length);
+    const j1 = await yon("uyejeton", { no: c, adet: 10, neden: "görsel çıkmadı" }), d1 = await durum(C), j2 = await yon("uyejeton", { no: c, adet: -4 }), d2 = await durum(C), j3 = await yon("uyejeton", { no: c, adet: -100 }), d3 = await durum(C);
+    bak("destek jetonu: eklenir, geri alınır, sıfırın altına inmez; gerçek fark yazılır", j1.st === 200 && d1.jeton === ilk + 10 && d2.jeton === ilk + 6 && d3.jeton === 0 && j3.j.fark === -(ilk + 6), [j1.j, j2.j, j3.j, d3.jeton]);
+    const kotu = []; for (const g of [{ no: c, adet: 0 }, { no: c, adet: 201 }, { no: c, adet: 1.5 }, { no: c, adet: "5" }, { no: "0".repeat(20), adet: 5 }, { adet: 5 }, { no: "u:google:cem", adet: 5 }]) kotu.push((await yon("uyejeton", g)).st);
+    bak("destek jetonu: geçersiz sayı ve bilinmeyen üye kabul edilmez", kotu.every(x => x === 400) && (await durum(C)).jeton === 0, kotu);
+    const p1 = await yon("uyeplus", { no: c, gun: 30 }), e1 = await durum(C), x1 = (await yon("uye", { no: c })).j, p2 = await yon("uyeplus", { no: c, gun: 30 }), p3 = await yon("uyeplus", { no: c, gun: 0 }), e2 = await durum(C);
+    bak("hediye Plus: açılır, üstüne eklenmez, bitirilir", p1.st === 200 && e1.plus === true && Math.abs(e1.plusBitis - Date.now() - 30 * GUN) < 6e4 && x1.plusHediye && p2.st === 400 && p3.st === 200 && e2.plus === false, [p1.j, p2.j, p3.j]);
+    const od = await yon("uyeplus", { no: no("ayse@ornek.com"), gun: 0 }), od2 = await yon("uyeplus", { no: no("ayse@ornek.com"), gun: 5 }); bak("hediye Plus: ödenmiş aboneliğe dokunmaz", od.st === 400 && od2.st === 400 && (await durum(A)).plus === true);
+    const ay = await yon("uye", { no: no("bora@ornek.com") }); bak("üye ayrıntısı: satın almalar durumuyla, tüketim; kimlik ve işlem numarası yok; bilinmeyen üye 404", ay.st === 200 && ay.j.satin.length === 4 && ay.j.satin.some(s => s.test) && ay.j.satin.some(s => s.iade) && ay.j.gun30 >= 1 && ay.j.tuketim.length === 2 && !/u:google|710001/.test(ay.ham) && (await yon("uye", { no: "f".repeat(20) })).st === 404, ay.j);
+    // Kuponlar: durdurulan yeni kayıt almaz; pay yalnızca gerçek gelirden
+    await yon("kod", { kod: "AYSE", ad: "Ayşe" }); await yon("koddurum", { kod: "ayse", kapali: true }); const k0 = await api("POST", "/hak/davet", { kod: "AYSE" }, C); await yon("koddurum", { kod: "AYSE", kapali: false }); const k1 = await api("POST", "/hak/davet", { kod: "AYSE" }, C);
+    bak("kupon: durdurulunca kullanılamaz, yeniden açılınca kullanılır", k0.st === 400 && /artık geçerli değil/.test(k0.j.hata) && k1.st === 200, [k0.j, k1.j]);
+    const hk = (await yon("hediye", { adet: 1, jeton: 5 })).j.kodlar[0]; await yon("koddurum", { kod: hk, kapali: true }); const h0 = await api("POST", "/hak/davet", { kod: hk }, C); await yon("koddurum", { kod: hk, kapali: false }); const h1 = await api("POST", "/hak/davet", { kod: hk }, C);
+    bak("hediye kodu: durdurulunca kullanılamaz; kullanılmış kod durdurulamaz; olmayan kod 400", h0.st === 400 && h1.st === 200 && (await yon("koddurum", { kod: hk, kapali: true })).st === 400 && (await yon("koddurum", { kod: "YOKBOYLE", kapali: true })).st === 400);
+    APPLE["710010"] = { transactionId: "710010", productId: "plus_aylik", price: 99990, expiresDate: son }; APPLE["2000000123456799"] = { sandbox: 1, transactionId: "2000000123456799", productId: "plus_yillik", price: 699990, expiresDate: son };
+    await satis(C, "ios", "plus_yillik", "2000000123456799"); await satis(C, "ios", "plus_aylik", "710010"); const kd = (await yon("ozet")).j.kodlar.find(k => k.kod === "AYSE");
+    bak("influencer payı: test satın alması paya girmez", kd.plus_toplam === 99.99 && kd.pay === 20, kd);
+    // Mağaza sayacı
+    for (const m of ["koton", "koton", "gap", "<b>", "KOTON", undefined]) await api("POST", "/hak/olay", { ad: "magaza_git", magaza: m }, C); await api("POST", "/hak/olay", { ad: "odeme_ekrani", magaza: "gap" }, C); let O = (await yon("ozet")).j;
+    bak("mağaza sayacı: gün ve mağaza toplamı, kimliksiz; geçersiz ad yazılmaz, tıklama yine sayılır", JSON.stringify(O.magaza.bugun) === '[{"magaza":"koton","n":2},{"magaza":"gap","n":1}]' && O.bugun.magaza_git === 6 && Object.keys((await sql("SELECT * FROM magaza_tik"))[0]).join() === "gun,magaza,n", O.magaza);
+    // Haftalık geri dönüş
+    await sql("INSERT INTO hesap (kim, olusturma, uye) VALUES ('u:t:k1', ?, 1), ('u:t:k2', ?, 1)", Date.now() - 28 * GUN, Date.now() - 28 * GUN); await sql("INSERT INTO aktif (kim, gun) VALUES ('u:t:k1', ?)", gunAd(Date.now() - 19 * GUN)); O = (await yon("ozet")).j; const kh = O.kohort.find(k => k.uye === 2);
+    bak("geri dönüş: 9 gün sonra gelen 1. haftada sayılır; süresi dolmayan hafta boş; önceki 30 gün ve 30 günlük döküm var", kh && kh.donen[0] === 1 && kh.donen[1] === 0 && kh.donen[3] === null && O.gecenAy && O.gunler.length === 30, O.kohort); await sql("DELETE FROM hesap WHERE kim LIKE 'u:t:%'"); await sql("DELETE FROM aktif WHERE kim LIKE 'u:t:%'");
+    await yon("ayar", { odeme: true }); await yon("ayar", { odeme: false }); O = (await yon("ozet")).j; const isl = O.islemler.map(i => i.tur + ":" + i.ayrinti);
+    bak("işlem kaydı: yapılan her değişiklik yazılır, e-posta yazılmaz", O.odeme === false && ["odeme:Açıldı", "jeton:+10 jeton · görsel çıkmadı", "plus:30 gün Plus", "kod:AYSE durduruldu", "hesap:Kur 0 → 40,5, Apple payı 30 → 15"].every(x => isl.includes(x)) && !/@|u:google/.test(JSON.stringify(await sql("SELECT * FROM islem"))), isl);
+    bak("günlük görsel sınırı: bugünkü sayı ve sınır", V.kapasite && V.kapasite.sinir === 150 && V.kapasite.n === 4, V.kapasite);
+    await api("POST", "/uye/sil", {}, C); bak("hesap silinince numarası bulunamaz", (await yon("uye", { no: c })).st === 404); V = await genel();
+  }
+
   // === Saklama ve silme ===
   const tb = V.donem.tumu; await api("POST", "/uye/sil", {}, A); V = await genel();
   bak("hesap silinince: üye listeden çıkar, tüketimi kişiden ayrılır, toplam değişmez", V.uye === 2 && !uyeBul(V, "ayse@ornek.com") && !(await sql("SELECT 1 x FROM tuketim WHERE kim = ?", A.kim)).length && V.donem.tumu.mankende === tb.mankende && V.donem.tumu.jeton === tb.jeton && yakin(V.donem.tumu.usd, tb.usd) && V.donem.tumu.brut === tb.brut, [V.donem.tumu, tb]);
@@ -146,20 +179,27 @@ try {
   bak("saklama: 400 günden eski tüketim kişiden ayrılır, toplamda kalır", !(await sql("SELECT 1 x FROM tuketim WHERE kim <> '' AND gun < ?", gunAd(Date.now() - 400 * GUN))).length && uyeBul(V, "bora@ornek.com").mankende === 0 && V.donem.tumu.mankende === tb.mankende + 4);
 
   // === Sayfa ===
-  { const s = oku("yonetim-ozet.html"), y = oku("yonetim.html"), stil = x => x.slice(x.indexOf("<style>"), x.indexOf("</style>"));
-    bak("sayfa: arama motoruna kapalı, görsel göstermez (yalnızca logo), üye listesi sayfasının stiliyle", /noindex,nofollow/.test(s) && (s.match(/<img/g) || []).length === 1 && stil(y).split("\n").every(l => stil(s).includes(l))); }
+  { const y = oku("yonetim.html"), b = oku("yonetim-bildirim.html"), o = oku("yonetim-ozet.html"), sekme = s => [...s.matchAll(/yonetim(?:-bildirim)?\.html(?:#[a-z]+)?"[^>]*>([^<]+)</g)].map(m => m[1]).join();
+    bak("sayfa: hepsi arama motoruna kapalı; görsel göstermez (yalnızca logo); eski adres yeni sayfaya gider", [y, b, o].every(s => /noindex,nofollow/.test(s)) && (y.match(/<img/g) || []).length === 1 && /url=yonetim\.html#gelir/.test(o));
+    bak("sayfa: iki yönetim sayfası aynı stil ve aynı sekmelerle", [y, b].every(s => s.includes('href="assets/yonetim.css?v=')) && sekme(b) === [...y.match(/SEKMELER = \[(.+)\];/)[1].matchAll(/\["[a-z]+", "([^"]+)"\]/g)].map(m => m[1]).join(), sekme(b)); }
   let J; try { J = require("jsdom"); } catch (e) { console.log("  atlandı  sayfa testi (jsdom yok)"); }
   if (J) {
-    V.uyeler[0].ad = "=HYPERLINK(1)"; V.uyeler[0].eposta = "<b>x</b>@ornek.com";
-    const istek = [], d = new J.JSDOM(oku("yonetim-ozet.html"), { url: "https://dipbu.app/yonetim-ozet.html", runScripts: "dangerously", beforeParse(w) { w.fetch = async (u, o) => { istek.push([u, o]); const ok = o.headers["x-dipbu-yonetim"] === PAROLA; return { ok, status: ok ? 200 : 403, json: async () => ok ? V : { hata: "Yönetim parolası yanlış." } }; }; w.URL.createObjectURL = b => { w.__csv = b; return "blob:x"; }; w.URL.revokeObjectURL = () => {}; w.HTMLAnchorElement.prototype.click = () => {}; } }).window, $ = i => d.document.getElementById(i), bekle = () => new Promise(x => setTimeout(x, 30));
-    $("parola").value = "yanlis"; $("gir").click(); await bekle(); bak("sayfa: yanlış parolada veri yok, hata görünür", $("ozet").hidden && /yanlış/.test($("hata").textContent));
-    $("parola").value = PAROLA; $("gir").click(); await bekle(); const satir = () => [...d.document.querySelectorAll("#uyeTablo tbody tr")];
-    bak("sayfa: doğru parolada toplamlar ve üye tablosu; ad ve e-posta HTML olarak çalışmaz", !$("ozet").hidden && satir().length === 2 && !d.document.querySelector("#uyeTablo td b") && /Net fark/.test($("ozet").textContent));
-    d.document.querySelector('[data-donem="bugun"]').click(); bak("sayfa: dönem seçimi", d.document.querySelector('[data-donem="bugun"]').classList.contains("on"));
-    d.document.querySelector('[data-usira="usd"]').click(); bak("sayfa: maliyete göre sıralama", /bora/.test(satir()[0].textContent) || V.uyeler[0].usd >= V.uyeler[1].usd);
-    $("uara").value = "TEST@"; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); const ns = satir().length; $("uara").value = ""; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); bak("sayfa: arama", ns === 1 && satir().length === 2, ns);
-    $("ucsv").click(); const csv = await new Promise(x => { const f = new d.FileReader(); f.onload = () => x(f.result); f.readAsText(d.__csv); }); bak("CSV: başlık ve bütün satırlar; formülle başlayan ad etkisiz", csv.replace(/^\ufeff/, "").startsWith("eposta;ad;kayit") && csv.split("\r\n").length === 3 && csv.includes("'=HYPERLINK"), csv);
-    $("a_kur").value = "41,25"; $("kaydet").click(); await bekle(); bak("sayfa: kur virgülle yazılınca sayı olarak gider", istek.some(([u, o]) => /genelayar$/.test(u) && JSON.parse(o.body).kur === 41.25)); d.close();
+    const O = (await yon("ozet")).j, UY = (await yon("uye", { no: V.uyeler[0].no })).j; O.kodlar[0].ad = "<b id=kotu>x</b>"; O.magaza.hafta = [{ magaza: "koton", n: 3 }];
+    V.uyeler[0].ad = "=HYPERLINK(1)"; V.uyeler[0].eposta = "<b id=kotu>x</b>@ornek.com";
+    const istek = [], d = new J.JSDOM(oku("yonetim.html"), { url: "https://dipbu.app/yonetim.html", runScripts: "dangerously", beforeParse(w) { w.scrollTo = () => {}; w.confirm = () => true;
+      w.fetch = async (u, o) => { if (!o) throw new Error("ağ yok"); istek.push([u, o]); const ok = o.headers["x-dipbu-yonetim"] === PAROLA; return { ok, status: ok ? 200 : 403, json: async () => !ok ? { hata: "Yönetim parolası yanlış." } : /ozet$/.test(u) ? O : /genel$/.test(u) ? V : /uye$/.test(u) ? UY : { ok: true } }; };
+      w.URL.createObjectURL = b => { w.__csv = b; return "blob:x"; }; w.URL.revokeObjectURL = () => {}; w.HTMLAnchorElement.prototype.click = () => {}; } }).window;
+    const $ = i => d.document.getElementById(i), bekle = () => new Promise(x => setTimeout(x, 40)), git = async s => { d.location.hash = s; await bekle(); }, yaz = $ => $("ozet").textContent, son = r => istek.filter(([u]) => r.test(u)).map(([, o]) => o.body && JSON.parse(o.body)).pop(), sec = (i, v) => { $(i).value = v; $(i).dispatchEvent(new d.Event("change", { bubbles: true })); }, satir = () => [...d.document.querySelectorAll("#uyeTablo tbody tr")];
+    $("parola").value = "yanlis"; $("gir").click(); await bekle(); bak("sayfa: yanlış parolada veri yok, hata görünür, tek deneme harcanır", $("ozet").hidden && /yanlış/.test($("hata").textContent) && istek.length === 1);
+    $("parola").value = PAROLA; $("gir").click(); await bekle(); bak("sayfa: doğru parolada özet; dış bilgi gelmese de açılır", !$("ozet").hidden && /Net fark/.test(yaz($)) && /koton/i.test(yaz($)) && d.document.querySelectorAll("[data-gun]").length === 30);
+    d.document.querySelector('[data-donem="bugun"]').click(); bak("sayfa: dönem seçimi", d.document.querySelector('[data-donem="bugun"]').classList.contains("on") && /dün /.test(yaz($)));
+    const bos = []; for (const s of ["uyeler", "gelir", "kodlar", "urunler", "ayarlar", "ozet"]) { await git(s); if (!d.document.querySelector("h1") || /undefined|NaN|null|\[object/.test(yaz($)) || $("kotu")) bos.push(s); } bak("sayfa: bütün sekmeler açılır; boş ya da bozuk değer yok; ad, e-posta ve kod notu HTML olarak çalışmaz", !bos.length, bos);
+    await git("uyeler"); const hepsi = satir().length; sec("usira", "usd"); bak("üyeler: maliyete göre sıralama", hepsi === V.uyeler.length && satir()[0].dataset.uye === [...V.uyeler].sort((a, b) => b.usd - a.usd)[0].no);
+    $("uara").value = "TEST@"; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); const ns = satir().length; $("uara").value = ""; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); sec("usuz", "plus"); const np = satir().length; sec("usuz", "hepsi"); bak("üyeler: arama ve süzme", ns === 1 && np === V.plus && satir().length === hepsi, [ns, np]);
+    $("ucsv").click(); const csv = await new Promise(x => { const f = new d.FileReader(); f.onload = () => x(f.result); f.readAsText(d.__csv); }); bak("CSV: başlık ve bütün satırlar; formülle başlayan ad etkisiz", csv.replace(/^\ufeff/, "").startsWith("eposta;ad;giris") && csv.split("\r\n").length === hepsi + 1 && csv.includes("'=HYPERLINK"), csv);
+    satir()[0].click(); await bekle(); $("uj").value = "7"; $("ujver").click(); await bekle(); const g7 = son(/uyejeton$/); bak("üye penceresi: jeton doğru üyeye, sayı olarak gider; pencere açık kalır", g7 && g7.adet === 7 && g7.no === son(/\/uye$/).no && $("uye").hasAttribute("open"), g7); $("uyeKapat").click();
+    await git("kodlar"); d.document.querySelector("[data-kod]").click(); await bekle(); bak("kodlar: durdur düğmesi", son(/koddurum$/).kod === "AYSE" && son(/koddurum$/).kapali === true, son(/koddurum$/));
+    await git("ayarlar"); $("a_kur").value = "41,25"; $("kaydet").click(); await bekle(); bak("ayarlar: kur virgülle yazılınca sayı olarak gider", son(/genelayar$/).kur === 41.25); d.close();
   }
 } catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }
 await mf.dispose();
