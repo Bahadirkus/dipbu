@@ -1,0 +1,38 @@
+name: Siteyi Cloudflare'e yükle
+# Testlerden geçmiş yayın paketini (testler.yml "paket") dipbu-site Worker'ına yükler. yayin.yml her yayında çağırır.
+# Yalnızca değişen dosyalar gider, aşamalı yüklenir (nedeni tools/site/yukle.mjs). Yükleme kalırsa sitede eski sürüm kalır.
+on:
+  workflow_call:
+jobs:
+  yukle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: read, actions: read }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SITE: https://dipbu-site.dipbu-app.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: paket, path: "${{ runner.temp }}" }
+      # GitHub Pages'e giden dosyaların aynısı (yayin.yml "Yayınlanmayacak dosyaları çıkar" ile aynı liste) + başlık kuralları
+      - uses: actions/download-artifact@v4
+        with: { pattern: "uyari-*", path: "${{ runner.temp }}/uyari", merge-multiple: true }
+      - name: Paketi hazırla
+        run: |
+          S="$RUNNER_TEMP/site"; mkdir -p "$S" "$RUNNER_TEMP/uyari" && tar -xzf "$RUNNER_TEMP/paket.tgz" -C "$S"
+          (cat "$RUNNER_TEMP"/uyari/*.json 2>/dev/null || echo '[]') | jq -cs 'add' > "$S/data/test-uyari.json"
+          rm -rf "$S/mobile" "$S/node_modules" "$S/.github" "$S/tools"
+          cp tools/site/_headers "$S/_headers"; printf '.nojekyll\n.gitignore\n.assetsignore\n' > "$S/.assetsignore"
+          echo "$(find "$S" -type f | wc -l) dosya, $(du -sh "$S" | cut -f1)"
+      # Son aşamadan sonra yeni veri tarihi ve ürün listesi sitede görünmeli
+      - name: Yükle
+        run: |
+          node tools/site/yukle.mjs "$RUNNER_TEMP/site" "$SITE"
+          B=$(sha256sum < "$RUNNER_TEMP/site/data/yenileme.json"); C=$(sha256sum < "$RUNNER_TEMP/site/data/products.js")
+          for i in $(seq 1 60); do
+            [ "$(curl -s "$SITE/data/yenileme.json" | sha256sum)" = "$B" ] && [ "$(curl -s "$SITE/data/products.js" | sha256sum)" = "$C" ] && echo "yeni veri sitede" && exit 0; sleep 2
+          done; echo "yeni veri siteye çıkmadı"; exit 1
