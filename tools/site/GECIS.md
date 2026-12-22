@@ -16,6 +16,8 @@ Depo, testler ve ürün güncellemesi GitHub'da kalır. Yalnız sitenin sunuldu�
    - SSL/TLS > Edge Certificates: dipbu.app sertifikası **Active** görünmeli. Görünmüyorsa geçiş yapılmaz.
    - Edge Certificates > Always Use HTTPS: açık.
    - Email Address Obfuscation, Rocket Loader ve Bot Fight Mode: **kapalı**. (Açık kalırsa sayfaya betik ekler ya da uygulamanın istekleri engellenebilir.)
+     Email Address Obfuscation bulunamazsa: sayfalardaki adresler `<!--email_off-->` ile korunur, ayar açık olsa da değişmez.
+     Yeni bir sayfaya e-posta yazılırsa o da böyle sarılır.
 4. Workers & Pages > dipbu-site > Settings > Domains & Routes > Add > Route: alan adı `dipbu.app`, yol `dipbu.app/*`.
    DNS kaydı gri bulutken bu yolun etkisi yoktur.
 
@@ -24,7 +26,8 @@ DNS > Records: `dipbu.app` adlı dört A kaydında (185.199.108-111.153) bulut *
 Kayıtların ömrü 5 dakikadır; bu sürede kimi ziyaretçi GitHub'dan, kimi Cloudflare'den aynı dosyaları alır, kesinti olmaz.
 
 Hemen ardından:
-- `node tools/site/karsilastir.mjs <paket klasörü> https://dipbu.app` (tarayici.mjs ve tutarlilik.mjs de aynı adresle) ve `server: cloudflare` başlığı
+- `node tools/site/karsilastir.mjs <paket klasörü> https://dipbu.app` (tarayici.mjs ve tutarlilik.mjs de aynı adresle) ve `server: cloudflare` başlığı.
+  Bayt bayt aynılık, Cloudflare'in sayfalara (e-posta gizleme, betik) dokunmadığını da gösterir
 - API'nin dipbu.app'ten okudukları: günün kombini, Hatemoğlu ürün fotoğrafı (data/gorsel), yayin-bak (deneme adresinde denenemedi: iki Worker aynı workers.dev alanında birbirini okuyamaz)
 - telefonda uygulama: açılış, kategori, ürün
 
