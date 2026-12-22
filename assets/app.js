@@ -3900,10 +3900,24 @@
     const k = sohbetler().filter(s => s.y); sohbetListeYaz(k);
     if (AI.id && !k.some(s => s.id === AI.id)) { AI = aiBos(); aiKaydet(); }
   }
-  /* Açılış: tarayıcı ya da uygulama yeniden açıldıysa boş sohbet (önceki geçmişe düşer); sayfa yenilenince ya da aynı sekmede
-     girişten dönünce sohbet yerinde kalır (oturum deposu). */
-  (() => { let ayni = false; try { ayni = !!sessionStorage.getItem("ir-ai-ot"); sessionStorage.setItem("ir-ai-ot", "1"); } catch (e) {}
-    if (AI.m.length) { if (ayni) aiKaydet(); else yeniSohbet(); } })();
+  /* Yeni giriş = yeni sohbet (önceki geçmişe düşer): uygulama ya da tarayıcı yeniden açılınca ve yarım saatten uzun aradan sonra
+     dönülünce. Kısa ara (mağazaya bakıp dönmek), sayfayı yenilemek ve aynı sekmede girişten dönmek sohbeti yerinde bırakır.
+     Son görülme anı oturum deposunda; tarayıcı eski sekmeyi günler sonra geri açsa da süre geçmiş olur. */
+  const AI_ARA = 30 * 60e3;
+  const aiGorul = () => { try { sessionStorage.setItem("ir-ai-ot", String(Date.now())); } catch (e) {} };
+  const aiAraUzun = () => { let t = 0; try { t = +sessionStorage.getItem("ir-ai-ot") || 0; } catch (e) {} return Date.now() - t > AI_ARA; };
+  if (AI.m.length) { if (aiAraUzun()) yeniSohbet(); else aiKaydet(); }
+  aiGorul();
+  window.addEventListener("pagehide", aiGorul);
+  const aiDonus = () => {
+    if (document.visibilityState !== "visible") { aiGorul(); return; }
+    const uzun = aiAraUzun(); aiGorul();
+    const q = document.getElementById("aiq");   // yarım yazı, beklenen cevap ya da açık pencere (giriş, Mankende gör) varsa dokunulmaz
+    if (!uzun || !AI.m.length || AI.bekliyor || (q && q.value.trim()) || document.getElementById("sheet")) return;
+    yeniSohbet(); if (routeNow().indexOf("#/ai") === 0) render({ scroll: 0 });
+  };
+  document.addEventListener("visibilitychange", aiDonus);
+  window.addEventListener("pageshow", e => { if (e.persisted) aiDonus(); });
   // Dipbu AI'a götüren her bağlantı (alt menü, ana sayfadaki kutu) yeni sohbet açar; geri tuşu ve sayfa içi geçişler açmaz
   document.addEventListener("click", e => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
