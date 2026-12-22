@@ -129,6 +129,7 @@
   let swiped = new Set(load("ir-swiped", []));    // "Sırayla keşfet"te bakılan ürünler (ürün kimliği)
   // Teslimat adresi (yalnızca uygulamada, Profil'den eklenir): bu cihazda saklanır; sunucuya ve istatistiklere gönderilmez
   let addr = load("ir-addr", null);
+  if (addr && "tc" in addr) { delete addr.tc; save("ir-addr", addr); }      // T.C. kimlik no artık sorulmuyor; eski kayıttan silinir (Bahadır, 22 Aralık)
   let tmpPerks = null;
   let welcomeStep = 1;   // karşılama adımları aynı adreste; geri tuşu tanıtıma dönmesin
 

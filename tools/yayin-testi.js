@@ -137,7 +137,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const urun = s => (w0.DEALS || []).find(x => x.s === s), uc = ["kutahyaporselen", "hotic", "dagi"].map(urun);
     bak("sırayla öde: denenecek üç mağazanın ürünü var", uc.every(Boolean));
     if (uc.every(Boolean)) {
-      const adr = { ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", tel: "5000000000", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa", adres: "Deneme Sokak No 1 Daire 1", pk: "", izin: 1 };
+      const adr = { ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", tel: "5000000000", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa", adres: "Deneme Sokak No 1 Daire 1", pk: "", tc: "10000000146", izin: 1 };
       const kur = async (adres, l) => {
         const acilan = [], dinle = {};
         const SC = { open: async o => { acilan.push(o); }, close: async () => {}, addListener: (n, f) => { dinle[n] = f; } };
@@ -179,7 +179,8 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       for (const s of ["hatemoglu", "saatsaat"]) { const x = urun(s); if (!x) continue;
         const h = await kur(true, [x]), b = h.t.d.querySelector("[data-cart-auto]"), yz = (b || {}).textContent; await h.bas("[data-cart-auto]");
         bak("sepet: " + s + " 'Sepete git' yazar, sepette durur, adres verilmez ve sorulmaz", yz === "Sepete git" && h.acilan.length === 1 && /"sadeceSepet":1/.test(h.acilan[0].fill) && !/Caferağa/.test(JSON.stringify(h.acilan[0])) && !h.t.d.querySelector(".cadres"), yz + " " + h.acilan.length); h.t.w.close(); }
-      { const h = await kur(true, uc.slice(1)); h.t.w.location.hash = "#/adres"; await bekle(700);
+      { const h = await kur(true, uc.slice(1)); const ka = JSON.parse(h.t.w.localStorage.getItem("ir-addr"));
+        bak("adres: eski kayıttaki T.C. kimlik numarası silinir, adres kalır", !("tc" in ka) && ka.mahalle === "Caferağa"); h.t.w.location.hash = "#/adres"; await bekle(700);
         bak("adres formu: T.C. kimlik numarası sorulmaz", !!h.t.d.querySelector("[name=ilce]") && !h.t.d.querySelector("[name=tc]") && !/kimlik/i.test(h.t.d.querySelector("form").textContent)); h.t.w.close(); }
       const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
