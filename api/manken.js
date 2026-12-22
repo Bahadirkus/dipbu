@@ -97,7 +97,7 @@ export function mankenIstek(g, aks, aksEnCok) {
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
-    const renk = renkTarif(u.ad, +u.r, rol), tur = rol === "canta" ? cantaTuru(u.ad) : disTuru(k, u.ad);   // dış giyimin (v165) ve çantanın türü ürün adından
+    const renk = renkTarif(u.ad, 0, rol), tur = rol === "canta" ? cantaTuru(u.ad) : disTuru(k, u.ad);   // dış giyimin (v165) ve çantanın türü ürün adından
     urunler.push(Object.assign({ img: a.toString(), ad: adTemizle(u.ad, u.m), k, rol }, tur ? { tur } : {}, renk ? { renk } : {}, /^https:\/\/[a-z0-9.-]+$/i.test(u.o || "") ? { o: u.o } : {}));   // o: mağazanın adresi (Referer)
   }
   // Giysi, ayakkabı ve çanta en çok 6; aksesuar ayrıca (tür başına bir, izinli sırayla, en çok aksSinir)
@@ -110,6 +110,7 @@ export function mankenIstek(g, aks, aksEnCok) {
 /* Ürünler panolara dağılır (en çok 3 pano): 1) üst katman: takım + içindeki gömlek / elbise + üstüne giyilen / blazer ya da
    mont + içindeki üst, 2) alt, 3) ayakkabı + çanta. Takım ya da elbisede alt pano yoktur. Sığmayan parça mankende gösterilmez
    ve istemciye "kullanilan" listesinde bildirilir. */
+export const AYAR = { duzen: 1, kat: 1, renk: 1 };   // ölçüm anahtarı
 export function panolar(urunler) {
   const ilk = r => urunler.find(u => u.rol === r);
   const ust = ilk("ust"), alt = ilk("alt"), tek = ilk("tek"), takim = ilk("takim"), ceket = ilk("ceket"), mont = ilk("dis"), ayak = ilk("ayak"), canta = ilk("canta");
@@ -118,6 +119,7 @@ export function panolar(urunler) {
   if (takim) { P.push([takim, ust].filter(Boolean)); if (mont) P.push([mont]); }
   else if (tek) { if (iki) P.push([tek], [mont, ceket]); else P.push([tek, dis].filter(Boolean)); }
   else if (iki) { P.push([mont, ceket]); if (ust || alt) P.push([ust, alt].filter(Boolean)); }
+  else if (AYAR.duzen && dis && ust) { P.push([ust], [dis, alt].filter(Boolean)); }
   else { if (dis || ust) P.push([dis, ust].filter(Boolean)); if (alt) P.push([alt]); }
   if (ayak || canta) P.push([ayak, canta].filter(Boolean));
   const Q = P.filter(p => p.length).slice(0, 3);
@@ -176,7 +178,7 @@ export function renkTarif(adi, rk, rol) {
   return [duz ? "plain" : "", l.length > 2 ? "multicoloured" : l.join(" and "), d ? d[1] : ""].filter(Boolean).join(" ");
 }
 const ad = u => AKS_AD[u.rol] || u.tur || (u.k === "elbise" && u.rol === "alt" ? "skirt" : KAT_AD[u.k] || (u.rol === "ayak" ? "shoes" : u.rol === "canta" ? "bag" : "garment"));
-const tarif = u => (u.renk ? u.renk + " " : "") + ad(u) + (u.ad ? " (" + u.ad + ")" : "");
+const tarif = u => (AYAR.renk && u.renk ? u.renk + " " : "") + ad(u) + (u.ad ? " (" + u.ad + ")" : "");
 // Fotoğrafı alınamayan parçanın adı (iyelik): "Gömleğin fotoğrafı mağazadan alınamadı"
 const IYELIK = { mont: "Montun", ceket: "Ceketin", takim: "Takımın", triko: "Kazağın", sweat: "Sweatshirtün", gomlek: "Gömleğin", tisort: "Tişörtün", bluz: "Bluzun",
   elbise: "Elbisenin", tesettur: "Elbisenin", pantolon: "Pantolonun", spor: "Eşofmanın", ayakkabi: "Ayakkabının", bot: "Botun", canta: "Çantanın",
@@ -184,6 +186,13 @@ const IYELIK = { mont: "Montun", ceket: "Ceketin", takim: "Takımın", triko: "K
 const KOSE = ["at the top left", "at the top right", "at the bottom left", "at the bottom right"];
 const AKS_GIY = { sapka: "The hat is worn on the head. ", atki: "The scarf is worn around the neck. ", kemer: "The belt is worn at the waist. ", kolye: "The necklace is worn around the neck. ",
   kupe: "The earrings are worn on both ears. ", saat: "The watch is worn on the left wrist. " };
+/* Kat kat giyimde içteki parça (22 Aralık 2026) */
+function katman(P) {
+  const bul = r => { for (let i = 0; i < P.length; i++) { const j = P[i].findIndex(u => r.test(u.rol)); if (j >= 0) return { u: P[i][j], yer: "image " + (i + 1) + (P[i].length >= 3 ? " " + KOSE[j] : P[i].length === 2 ? (j ? " on the right" : " on the left") : "") }; } };
+  const d = bul(/^ceket$/) || bul(/^dis$/), u = bul(/^ust$/);
+  return "Every product photo is the source of only its own one product: the other clothes worn by the person in that photo are not used. " +
+    (d && u ? "The " + ad(d.u) + " is worn open. Under it the person wears the " + ad(u.u) + " from " + u.yer + ", clearly visible, with its own colour and pattern; the top that is seen under the " + ad(d.u) + " in " + d.yer + " and the grey top of image 0 are replaced by this " + ad(u.u) + ". " : "");
+}
 export function istem(cins, P) {
   const kim = cins === "kadin" ? "woman" : "man";
   const satir = P.map((p, i) => "image " + (i + 1) + " shows " + (p.length >= 3 ? p.map((u, j) => "the " + tarif(u) + " " + KOSE[j]).join(", ").replace(/, ([^,]*)$/, " and $1")
@@ -201,6 +210,7 @@ export function istem(cins, P) {
     (var_("dis") && (var_("ceket") || var_("takim")) ? "The coat is the outermost layer, worn open over the jacket so both are visible. " : var_("dis") || var_("ceket") ? "The jacket or coat is worn over the top. " : "") +
     (var_("dis") || var_("ceket") ? "The outerwear keeps exactly the length and the closure (zip or buttons) shown in its reference image. " : "") +   // v165
     (P.some(p => p.length >= 2) ? "Each product keeps its own colour and material from its own reference image; colours and materials never pass from one product to another shown in the same image. " : "") +
+    (AYAR.kat ? katman(P) : "") +
     (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
     (var_("canta") ? CANTA_YER[(tum.find(u => u.rol === "canta") || {}).tur] || CANTA_EL : "") +
     AKS_SIRA.filter(var_).map(r => AKS_GIY[r]).join("") +
