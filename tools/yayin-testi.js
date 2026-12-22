@@ -522,7 +522,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("kişi formu: beden alt sayfada seçilir, satırda görünür, temizlenir; ad kaybolmaz", secildi && temiz && k.d.getElementById("kisi-ad").value === "Ben" && !k.d.getElementById("sheet"), [secildi, temiz].join(" · "));
     const bosMarka = deger("m"); await kTik('[data-kisi-ac="m"]');
     const ilk = k.d.querySelector("#sheet .kisi-marka [data-km]");
-    bak("beden profili: marka seçimi (isteğe bağlı)", !!ilk && bosMarka === "Hepsi" && /Boş bırakırsan bütün markalar/.test(k.d.getElementById("sheet").textContent), k.d.querySelectorAll(".kisi-marka [data-km]").length + " marka");
+    bak("beden profili: marka seçimi (isteğe bağlı)", !!ilk && bosMarka === "Hepsi" && /Seçmezsen bütün markalar/.test(k.d.getElementById("sheet").textContent), k.d.querySelectorAll(".kisi-marka [data-km]").length + " marka");
     const marka = ilk ? ilk.getAttribute("data-km") : "";
     if (ilk) { ilk.dispatchEvent(new k.w.MouseEvent("click", { bubbles: true })); await bekle(250); }
     await kTik("#sheet .fs-foot [data-close-sheet]"); await bekle(300);
@@ -1322,11 +1322,17 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const kur = ek => w => { w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); }, hata = [];
     const metin = t => t.d.getElementById("app").textContent, kapat = t => { hata.push(...t.hatalar); t.w.close(); };
     const p = await ac("/profil", kur()); await bekle(300);
-    bak("anlaşılır: girişte jetonun ne olduğu ve ilk girişin üyelik olduğu yazıyor", /1 jeton = 1 Mankende gör/.test(metin(p)) && /ilk girişte üye olursun/.test(metin(p)), metin(p).slice(0, 200));
+    bak("anlaşılır: girişte jetonun ne olduğu ve ilk girişin üyelik olduğu yazıyor", /1 jeton = 1 Mankende gör/.test(metin(p)) && /ilk girişte üye olursun/i.test(metin(p)), metin(p).slice(0, 200));
     bak("anlaşılır: kupon mağaza kuponu sanılmıyor", /Dipbu kuponun var mı\?/.test(metin(p)) && /mağazada geçmez/.test(metin(p)));
     p.d.querySelector("[data-reset]").click(); bak("anlaşılır: silmeden önce geri alınamayacağı yazıyor", /Geri alınamaz/.test(p.d.getElementById("reset-label").textContent), p.d.getElementById("reset-label").textContent); kapat(p);
     const k = await ac("/kisi/yeni", kur()); await bekle(300);
     bak("anlaşılır: boy ve kilonun niye sorulduğu yazıyor, örnek değer dolu gibi durmuyor", /Boy ve kilo yalnızca avatar için/.test(metin(k)) && /^ör\. /.test(k.d.getElementById("kisi-boy").placeholder) && /^ör\. /.test(k.d.getElementById("kisi-kilo").placeholder)); kapat(k);
+    // Bahadır 22 Ara 2026: gereksiz açıklama yazılmaz (süzgeçte indirim notu, ürün sayfasında "… TL ucuz" satırı); fiyat takibi kutusu kalır
+    { const l = await ac("/", kur()); const dg = l.d.querySelector('[data-fopen="i"]'); if (dg) dg.click(); await bekle(300); const sh = l.d.getElementById("sheet");
+      bak("sade: İndirim süzgecinde açıklama yok, seçenekler yerinde", !!sh && sh.querySelectorAll('[data-f="i"]').length === 4 && !sh.querySelector(".fs-not"), sh && sh.textContent.slice(0, 200)); kapat(l);
+      const u = await ac("/dipbu", kur()); const h = u.d.querySelector('a[href*="p="]'), hr = h && h.getAttribute("href").replace(/^#/, ""); kapat(u);
+      { const t = await ac(hr || "/dipbu", kur()); await bekle(300); const it = t.d.querySelector(".it");
+        bak("sade: ürün sayfasında fiyatın altında “… TL ucuz” satırı yok, fiyat duruyor", !!it && !!it.querySelector(".it-price") && !it.querySelector(".it-save") && !/fiyattan [\d.,]+ TL ucuz/.test(it.textContent), it && it.textContent.slice(0, 200)); kapat(t); } }
     const s = await ac("/sana-ozel", kur()); await bekle(300);
     bak("anlaşılır: kampanyası olmayan kartta “kampanya yok” yazıyor", s.d.querySelectorAll(".pchip").length > 5 && ![...s.d.querySelectorAll(".pchip")].some(b => /şu an yok/.test(b.textContent))); kapat(s);
     const o = await ac("/dipbu?d=1", kur({ "ir-kisiler": [{ id: "kx", ad: "Zeynepcan", k: "kadin", g: ["g:M"], a: [], c: [], m: [] }] })); await bekle(600);
@@ -2215,7 +2221,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const n0 = istek.filter(i => i.yol === "/manken").length;
       await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU2); await bekle(400);
       const sh = t.d.getElementById("sheet");
-      bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her pazartesi 3 ücretsiz jeton/.test(sh.textContent) && /Fotoğraftan kombin herkese ücretsiz/.test(sh.textContent) &&
+      bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her pazartesi 3 ücretsiz jeton/.test(sh.textContent) &&
         !!sh.querySelector('[data-uye-giris="apple"]') && !!sh.querySelector('[data-uye-giris="google"]') && istek.filter(i => i.yol === "/manken").length === n0, sh ? sh.textContent.slice(0, 160) : "ekran yok");
       await tikla(t, '#sheet [data-uye-giris="google"]', 2600);
       const u = acilan[0] ? new URL(acilan[0]) : null, st = u ? u.searchParams.get("state") || "" : "";
@@ -2659,7 +2665,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       li.length + "/" + kartImg.length + " · " + href.slice(0, 2).join(" ") + " · " + srImg.filter(x => !kartImg.includes(x)).join(" ").slice(0, 160));
     const yok = li.filter(l => l.classList.contains("yok"));
     bak("v164 (4): mankende gösterilmeyen parça şeritte soluk ve “mankende yok”; ayrı “Mankende gösterilmeyen” satırı ve eski çipler yok; Kombini kaydet ve temsili görsel notu yerinde",
-      yok.length >= 1 && yok.every(l => /mankende yok/.test(l.textContent)) && !/Mankende gösterilmeyen/.test(sh.textContent) && !sh.querySelector(".mnk-l") && !!sh.querySelector("[data-mnkkaydet]") && /temsili görsel/.test(sh.textContent),
+      yok.length >= 1 && yok.every(l => /mankende yok/.test(l.textContent)) && !/Mankende gösterilmeyen/.test(sh.textContent) && !sh.querySelector(".mnk-l") && !!sh.querySelector("[data-mnkkaydet]") && /temsili görsel/.test(sh.textContent) && /farklı olabilir/.test(sh.textContent),
       yok.length + " yok · " + (sh ? sh.textContent.slice(0, 80) : ""));
     // v165 (4): şeritte her küçük resmin altında önce parçanın türü (panodaki yuva adının renksiz kısa hâli), altında marka
     const kartB = [...t.d.querySelectorAll(".pano .ks")].map(k => { const a = k.querySelector(".pcard"), i = a && a.querySelector(".pimg > img, .pimg .cgal img");
