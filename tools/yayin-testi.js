@@ -216,7 +216,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         // Adreslerim: birden fazla adres; varsayılan seçili gelir, sepette tek dokunuşla değişir; doğrulanmış e-posta ikinci adreste kod istemez
         { const is = [], h = await kur(true, tek, { kayit: a => ({ s: 2, l: [a, Object.assign({}, a, { id: "a2", etk: "İş", mahalle: "Barbaros", eposta: "is@example.com" })], v: "a1", ep: [a.eposta] }), posta: async (y, g) => { is.push(g.eposta); return J(200, { ok: true, bekle: 60 }); } }), L = () => JSON.parse(h.t.w.localStorage.getItem("ir-addr"));
           bak("adreslerim: sepette varsayılan adres yazar", /Kadıköy, İstanbul/.test(h.t.d.querySelector(".cadres").textContent)); await h.bas(".cadres"); await h.bas('[data-adr-sec="a2"]');
-          bak("adreslerim: sepette dokununca adres değişir, varsayılan kalır", /İş/.test(h.t.d.querySelector(".cadres").textContent) && L().v === "a1"); await h.bas("[data-cart-auto]");
+          bak("adreslerim: sepette dokununca adres değişir, varsayılan kalır", /İş/.test(h.t.d.querySelector(".cadres").textContent) && L().v === "a1"); await h.bas(".cadres"); await h.bas("[data-adr-yeni]"); await bekle(500);
+          bak("pencereden sayfaya geçiş: sepette 'Yeni adres ekle' formu açar, geçmişte pencere durumu kalmaz", h.t.w.location.hash === "#/adres/yeni" && !!h.t.d.getElementById("addr-form") && !(h.t.w.history.state && h.t.w.history.state.pencere), h.t.w.location.hash);
+          bak("pencereden sayfaya geçiş: iPhone'da bozulan location.replace kullanılmaz", !/location\.replace\((?!["'])/.test(fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")));
+          h.t.w.history.back(); await bekle(600); await h.bas("[data-cart-auto]");
           bak("adreslerim: yeni e-postalı adres doğrulanmadan ödemeye geçmez", h.acilan.length === 0 && is.join() === "is@example.com"); await h.bas("[data-ep-duzelt]"); await bekle(700);
           bak("adreslerim: 'adresi düzelt' seçili adresi açar", h.t.w.location.hash === "#/adres/a2" || h.t.d.querySelector("[name=etk]").value === "İş");
           h.t.w.location.hash = "#/adres/yeni"; await bekle(900); const f = h.t.d.getElementById("addr-form");

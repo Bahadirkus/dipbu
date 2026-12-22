@@ -8307,7 +8307,9 @@
     if (PG.geri) { PG.is = () => go(h); return; }      // kapanan pencerenin kaydı geri alınırken gidilmez, bitince gidilir
     if (routeNow() === h) return;
     const ust = PG.ust && !acikPencere(); PG.ust = false;   // kapatılan pencereden gidiliyor: yeni sayfa pencere kaydının yerine geçer; açıksa kayıt durur, geri gelince pencere açılır
-    if (!PATHS) { if (ust) location.replace(h); else location.hash = h; return; }
+    /* Safari motoru (iPhone uygulaması) location.replace("#…") sonrası eski kaydın pencere durumunu korur: kapanan pencere hâlâ geçmişte sanılıp
+       geri alınıyor, yeni sayfa açılmadan kapanıyordu (sepette "Yeni adres ekle", süzgeçte "Uygula"). replaceState durumu da değiştirir. */
+    if (!PATHS && !ust) { location.hash = h; return; }
     history[ust ? "replaceState" : "pushState"](null, "", urlOf(h)); onRoute();
   }
   function goReplace(h) {     // geçmişe eklemeden git: geçmişteki son kayıt bu adres olur (yığın da öyle)
@@ -8315,7 +8317,6 @@
     if (PG.geri) { PG.is = () => goReplace(h); return; }
     if (routeNow() === h) return;
     yerine = true;
-    if (!PATHS) { location.replace(h); return; }
     history.replaceState(null, "", urlOf(h)); onRoute();
   }
 
