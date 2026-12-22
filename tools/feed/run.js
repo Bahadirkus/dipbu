@@ -487,14 +487,14 @@ function hYaz(file, H, day) {
    bildirimi sürer; özel alarma (yeni fırsat bildirimi) girmez. */
 function ayniAyikla(okunan, stores, report) {
   const hepsi = []; okunan.forEach(({ cfg, r }) => (r.gor || []).forEach(x => { x.s = cfg.store; hepsi.push(x); }));
-  const gz = [...AYNI.pahaliBul(hepsi, stores.map(c => c.store))], say = {}, U = new Set();
+  const sonuc = AYNI.pahaliBul(hepsi, stores.map(c => c.store)), gz = [...sonuc], say = {}, U = new Set();
   gz.forEach(([x, o]) => { x.yd = 1; U.add(x.s + "|" + x.u); const k = x.s + " > " + o.s; say[k] = (say[k] || 0) + 1; });
   const yaz = x => x.s + " " + x.now + " TL · " + x.br + " " + x.n.slice(0, 50) + " [" + (x.sz || []).join(" ") + "]", adim = Math.max(1, Math.ceil(gz.length / 24));
   const ornek = gz.filter((e, i) => i % adim === 0).map(([x, o]) => "  " + yaz(x) + "  →  " + yaz(o));   // günlükte göz denetimi için
   hepsi.forEach(x => { delete x.s; delete x.bk; delete x.bs; delete x.kd; });
   DUSENLER.forEach(d => { if (U.has(d.s + "|" + d.u)) { delete d.dip; delete d.szt; delete d.gs; } });
-  report.ayni = { gizlenen: gz.length, yon: say };
-  console.log("aynı ürün: daha ucuzu başka mağazada olduğu için listelerden çıkan " + gz.length + " ürün " + JSON.stringify(say) + (ornek.length ? "\n" + ornek.join("\n") : ""));
+  report.ayni = { gizlenen: gz.length, bedenIcinKalan: sonuc.kalan, yon: say };
+  console.log("aynı ürün: daha ucuzu başka mağazada olduğu için listelerden çıkan " + gz.length + " ürün, bedeni ucuzda olmadığı için kalan " + sonuc.kalan + " " + JSON.stringify(say) + (ornek.length ? "\n" + ornek.join("\n") : ""));
 }
 
 (async () => {

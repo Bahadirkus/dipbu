@@ -10,6 +10,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
 const ENGEL = new Set();   // testte "inmiyor" sayılacak katalog dosyaları (eski yolun hâlâ çalıştığını denemek için)
 const DEGIS = new Map();   // testte bir kez değiştirilip verilecek katalog dosyaları (ad → metin => metin): eski kopya taklidi
 const GECIK = new Map();   // testte geç inecek katalog dosyaları (ad → ms): yavaş bağlantı taklidi
+const SAHTE = new Map();   // testte dosyadaki yerine verilecek katalog dosyaları (ad → metin; dosya diskte olmayabilir)
 async function ac(yol, once) {   // once(window): betikler çalışmadan önce pencereyi hazırlar (ör. uygulama ortamı taklidi)
   const istenen = [], hatalar = [];
   const yakala = requestInterceptor(async req => {
@@ -18,7 +19,7 @@ async function ac(yol, once) {   // once(window): betikler çalışmadan önce p
     if (GECIK.has(u)) await bekle(GECIK.get(u));      // tam yol: katalog dışı dosya (ör. /data/products.js)
     if (ENGEL.has(u)) return new Response("", { status: 404 });
     let p;
-    if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); if (ENGEL.has(u.slice(14))) return new Response("", { status: 404 }); p = path.join(KAT, u.slice(14)); }
+    if (u.startsWith("/data/katalog/")) { istenen.push(u.slice(14)); if (ENGEL.has(u.slice(14))) return new Response("", { status: 404 }); if (SAHTE.has(u.slice(14))) return new Response(SAHTE.get(u.slice(14)), { headers: { "Content-Type": "application/javascript" } }); p = path.join(KAT, u.slice(14)); }
     else p = path.join(ROOT, u.replace(/^\//, ""));
     if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return new Response("", { status: 404 });
     const dg = u.startsWith("/data/katalog/") && DEGIS.get(u.slice(14)); if (dg) DEGIS.delete(u.slice(14));
@@ -2496,6 +2497,36 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     await tik(t.d.querySelector('[data-item-sz="L"]'));
     bak("beden seçimi: seçili bedene yeniden dokununca seçim kalkar", on() === "" && /seç/.test(dug()), on() + " · " + dug());
     bak("beden seçimi: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
+  } });
+  /* Aynı ürünün daha ucuzu başka mağazadaysa (tools/feed/ayni.js) pahalısı listelerde görünmez; favoride, sepette, kombinde ve
+     bağlantıda çalışır. Katalogdan bir ürün gizlenmiş gibi yapılır: dosyasından, sayımdan ve süzgeç dizininden çıkar, gizli.js'e girer. */
+  bolum(25, async () => { if (katVar) {
+    const oku = f => { const w = {}; new Function("window", fs.readFileSync(path.join(KAT, f), "utf8"))(w); return w; }, I = oku("index.js").KATINDEX, dw = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(dw);
+    const dipte = new Set((dw.DEALS || []).map(x => x.u)); let S = "", P = "", D = null, no = -1;
+    for (const s of Object.keys(I.m).filter(k => fs.existsSync(path.join(ROOT, "data/detay", k + ".js")))) for (const p of ["gomlek", "bluz", "triko"]) { if (no >= 0 || !(I.m[s][p] > 20) || ((I.k || {})[s] || {})[p] > 1) continue;
+      const d = oku(s + "-" + p + ".js").KATALOG[s + "|" + p], j = d.r.findIndex(a => a[4] && a[5] === "k" && (a[6] || []).includes("M") && !a[10] && !dipte.has(d.ub + a[3])); if (j >= 0) { S = s; P = p; D = d; no = j; } }
+    bak("gizlenen ürün: denenecek ürün var", no >= 0); if (no < 0) return;
+    const X = D.r[no], U = D.ub + X[3], ad = X[0], K = S + "|" + P, ayni = o => JSON.parse(JSON.stringify(o));
+    const I2 = ayni(I), D2 = ayni(D); D2.r.splice(no, 1); I2.m[S][P]--; I2.gz = 1; if (I2.t && I2.t[S] && I2.t[S][P]) I2.t[S][P]--;
+    SAHTE.set("index.js", "window.KATINDEX = " + JSON.stringify(I2) + ";"); SAHTE.set(S + "-" + P + ".js", "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(K) + "] = " + JSON.stringify(D2) + ";");
+    SAHTE.set("gizli.js", "window.KATGIZLI = " + JSON.stringify({ [K]: Object.assign({}, D, { r: [X] }) }) + ";");
+    if (fs.existsSync(path.join(KAT, "suzgec.js"))) { const Z = oku("suzgec.js").KATSUZ, m = Z.m[S]; let b = 0; for (const e of m.p) { if (e[0] === P) { m.r.splice(b + no, 1); e[2]--; break; } b += e[2]; } Z.n--; SAHTE.set("suzgec.js", "window.KATSUZ = " + JSON.stringify(Z) + ";"); }
+    const snap = { [U]: { s: S, b: X[7], n: ad, now: X[1], old: X[2] || X[1], p: P, g: ["kadin"], img: D.ib + X[4], sz: X[6], aff: "", seen: "", kat: 1 } };
+    const kur = ek => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) }); };
+    const var_ = t => [...t.d.querySelectorAll(".pcard")].some(a => a.dataset.pu === U), hata = [];
+    try {
+      const m = await ac("/marka/" + S + "?u=" + P, kur()); bak("gizlenen ürün: mağaza sayfasında yok, dosyası istenmiyor", !var_(m) && !m.istenen.includes("gizli.js"), m.kart() + " kart"); hata.push(...m.hatalar); m.w.close();
+      const f = await ac("/favoriler", kur({ "ir-like": [U], "ir-katsnap": snap })); bak("gizlenen ürün: favorilerde güncel fiyatıyla duruyor", var_(f) && !/artık listede değil/.test(f.d.getElementById("app").textContent), f.d.getElementById("app").textContent.slice(0, 120)); hata.push(...f.hatalar); f.w.close();
+      const f2 = await ac("/favoriler", kur({ "ir-like": [U] })); bak("gizlenen ürün: küçük kopyası olmayan favori de bulunuyor", var_(f2)); hata.push(...f2.hatalar); f2.w.close();
+      const c = await ac("/sepet", kur({ "ir-cart": [{ u: U, sz: "M", n: ad }] })), ct = c.d.getElementById("app").textContent; bak("gizlenen ürün: sepette satın alınabilir", ct.includes(ad) && !/stokta (değil|görünmüyor)|artık listede/i.test(ct), ct.slice(0, 200)); hata.push(...c.hatalar);
+      const id = c.w.DIPBU_TEST.bil.pidOf(U); c.w.close();
+      const b = await ac("/dipbu?p=" + id + "&mz=" + S + "&kt=" + P, kur()); bak("gizlenen ürün: paylaşılan bağlantısı açılıyor", (b.d.querySelector(".it-name") || {}).textContent === ad, b.d.getElementById("app").textContent.slice(0, 100)); hata.push(...b.hatalar); b.w.close();
+      const b2 = await ac("/dipbu?p=" + id, kur()); bak("gizlenen ürün: yalnız kimlikli eski bağlantı da açılıyor", (b2.d.querySelector(".it-name") || {}).textContent === ad); hata.push(...b2.hatalar); b2.w.close();
+      const y = await ac("/dipbu?p=olmayan123", kur()); bak("gizlenen ürün: gerçekten olmayan ürün \"artık listede yok\" der, yüklenirken kalmaz", /artık listede yok/.test(y.d.getElementById("app").textContent)); hata.push(...y.hatalar); y.w.close();
+      const kod = Buffer.from(JSON.stringify({ c: "kadin", s: [[P, ad.toLocaleLowerCase("tr-TR"), "", U, S]] }), "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const a = await ac("/ai?kombin=" + kod, kur()); bak("gizlenen ürün: kombindeki parça aynı ürün kalıyor", [...a.d.querySelectorAll(".pano .pcard")].some(k => k.dataset.pu === U) && !/satışta değil/.test(a.d.getElementById("app").textContent), (a.d.querySelector(".pano") || a.d.getElementById("app")).textContent.slice(0, 160)); hata.push(...a.hatalar); a.w.close();
+      bak("gizlenen ürün: JS hatası yok", !hata.length, hata.join(" · "));
+    } finally { SAHTE.clear(); }
   } });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");

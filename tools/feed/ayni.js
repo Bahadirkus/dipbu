@@ -4,12 +4,14 @@
      - marka + üreticinin model kodu (stores.json "kodAlan"): barkod vermeyen mağaza için (Ayakkabı Dünyası; Taç ve Linens'in ortak
        stok kodu). Kod o mağazada tek ürünü göstermiyorsa (rengi içermeyen kod) kullanılmaz.
    Beden kaybolmaz: pahalı ürün ancak stoktaki HER bedeni daha ucuz eşlerinde de varsa gizlenir; tek bedeni bile yalnız
-   ondaysa listede kalır. Bedeni bilinmeyen ucuz ürün bedeni bilinen ürünü gizleyemez. Bedeni bilinmeyen (ya da bedensiz)
-   pahalı ürünün gösterdiğimiz bir bedeni yoktur; kesin eşi daha ucuzsa gizlenir.
+   ondaysa listede kalır. Bedeni bilinmeyen ucuz ürün bedeni bilinen ürünü gizleyemez. Bedensiz pahalı ürün (çanta, top)
+   eşi daha ucuzsa gizlenir; bedeni bilinmeyen pahalı ayakkabı ve giysi, ucuz eşlerinde en az 3 beden varsa gizlenir (ucuzda
+   bir iki beden kaldıysa diğer bedenler pahalı mağazada olabilir, o yüzden kalır).
    Kayıt tutulmaz: her ürün güncellemesinde o anki fiyat ve stokla baştan hesaplanır. Ucuz olan tükenir ya da pahalanırsa
    gizlenen ürün o güncellemede kendiliğinden geri gelir. */
 "use strict";
-const { yerTutucu } = require("./beden.js");
+const { yerTutucu, BEDENLI, bedensizTur } = require("./beden.js");
+const EN_AZ_BEDEN = 3, bedenliMi = r => BEDENLI.has(r.p) && !bedensizTur(r.n);
 const kod = v => String(v == null ? "" : v).toUpperCase().replace(/[^A-Z0-9]/g, "");
 const markaK = v => String(v || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]/g, "");
 // Geçerli barkod (EAN-8, UPC-12, EAN-13, GTIN-14; sağlama hanesi tutmalı) → 14 hane; değilse ""
@@ -47,18 +49,19 @@ function pahaliBul(rows, sira) {
   const kendi = r => markaK(r.br) === markaK(r.s) ? 0 : 1;
   // Ucuz önce; fiyat eşitse bedeni çok olan, sonra markanın kendi mağazası, sonra mağaza sırası (sonuç her okumada aynı olsun)
   aday.sort((a, b) => a.now - b.now || gercek(b).length - gercek(a).length || kendi(a) - kendi(b) || (no[a.s] || 0) - (no[b.s] || 0) || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0));
-  const gosterilen = new Map(), out = new Map();
+  const gosterilen = new Map(), out = new Map(); out.kalan = 0;   // kalan: daha ucuz eşi olduğu hâlde bedeni için listede kalan
   for (const r of aday) {
     const K = kimlik(r), es = []; K.forEach(k => (gosterilen.get(k) || []).forEach(o => { if (o.s !== r.s && !es.includes(o)) es.push(o); }));
     const bd = gercek(r); let gizle = false;
     if (es.length) {
-      if (!bd.length) gizle = true;
+      if (!bd.length) { const n = new Set([].concat(...es.map(o => gercek(o).map(bedenK)))).size; gizle = !n || n >= EN_AZ_BEDEN || !bedenliMi(r); }
       else {
         const bilinen = es.filter(o => gercek(o).length), bar = new Set([].concat(...bilinen.map(o => (o.bs || []).map(x => x[1])))), ad = new Set([].concat(...bilinen.map(o => gercek(o).map(bedenK))));
         gizle = bd.every(v => ad.has(bedenK(v)) || (r.bs || []).some(x => x[0] === v && bar.has(x[1])));
       }
     }
     if (gizle) { out.set(r, es.reduce((a, o) => o.now < a.now ? o : a)); continue; }
+    if (es.length) out.kalan++;
     K.forEach(k => { const l = gosterilen.get(k); if (l) l.push(r); else gosterilen.set(k, [r]); });
   }
   return out;
