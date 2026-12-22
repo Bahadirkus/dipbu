@@ -2219,3 +2219,9 @@ label.kisi-s:active{opacity:1}
 .p-row span{min-width:0;overflow-wrap:anywhere}
 .bil-bolum .fsr{padding-right:14px}
 .bil-bolum .p-card > .fsr:last-child{border-bottom:0}
+/* E-postayı kodla doğrulama penceresi (assets/app.js epKod) */
+.ep-s{display:flex;flex-direction:column;gap:12px}
+.ep-s h2,.ep-s p{margin:0}
+.ep-s p b{word-break:break-word}
+.ep-s [name=kod][inputmode=numeric]{font-size:22px;letter-spacing:6px}
+.ep-s .btn{margin:0}

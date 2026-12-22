@@ -138,15 +138,15 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const urun = s => (w0.DEALS || []).find(x => x.s === s), uc = ["kutahyaporselen", "hotic", "dagi"].map(urun);
     bak("sırayla öde: denenecek üç mağazanın ürünü var", uc.every(Boolean));
     if (uc.every(Boolean)) {
-      const adr = { ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", tel: "5000000000", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa", adres: "Deneme Sokak No 1 Daire 1", pk: "", tc: "10000000146", izin: 1 };
-      const kur = async (adres, l) => {
+      const adr = { ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", epOk: "deneme@example.com", tel: "5000000000", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa", adres: "Deneme Sokak No 1 Daire 1", pk: "", tc: "10000000146", izin: 1 };
+      const kur = async (adres, l, ek) => {
         const acilan = [], dinle = {};
         const SC = { open: async o => { acilan.push(o); }, close: async () => {}, addListener: (n, f) => { dinle[n] = f; } };
         const t = await ac("/#/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear();
           w.localStorage.setItem("ir-cart", JSON.stringify(l.map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n }))));
-          if (adres) w.localStorage.setItem("ir-addr", JSON.stringify(adr));
+          if (adres) w.localStorage.setItem("ir-addr", JSON.stringify(Object.assign({}, adr, ek && ek.adr))); if (ek && ek.uye) w.localStorage.setItem("ir-uye", JSON.stringify(ek.uye));
           w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { StoreCart: SC } };
-          w.fetch = async u => /sepet-surucu/.test(String(u)) ? { ok: true, status: 200, text: async () => "window.DIPBU_DRV=function(){}" } : { ok: false, status: 404, text: async () => "", json: async () => ({}) }; });
+          w.fetch = async (u, o) => /\/eposta\//.test(String(u)) && ek && ek.posta ? ek.posta(String(u).split("/eposta/")[1], JSON.parse(o.body)) : /sepet-surucu/.test(String(u)) ? { ok: true, status: 200, text: async () => "window.DIPBU_DRV=function(){}" } : { ok: false, status: 404, text: async () => "", json: async () => ({}) }; });
         const bas = async q => { const b = t.d.querySelector(q); if (b) b.click(); await bekle(400); return !!b; };
         const kapan = async j => { if (j) dinle.cart({ json: JSON.stringify(j) }); dinle.closed({}); await bekle(300); };
         return { t, acilan, bas, kapan };
@@ -191,6 +191,31 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         { const w = {}; const ko = f => new Function("window", fs.readFileSync(path.join(ROOT, "data/adres", f + ".js"), "utf8"))(w); ko("iller"); w.ADRES_IL.forEach(x => ko(x[0]));
           bak("adres listesi: 81 il, her ilçenin mahallesi var", w.ADRES_IL.length === 81 && w.ADRES_IL.every(x => x[2].length && x[2].every(i => (w.ADRES_MAH[x[0]][i] || []).length))); }
         bak("adres formu: T.C. kimlik numarası sorulmaz", !!h.t.d.querySelector("[name=ilce]") && !h.t.d.querySelector("[name=tc]") && !/kimlik/i.test(h.t.d.querySelector("form").textContent)); h.t.w.close(); }
+      // Teslimat e-postası (22 Aralık): hesaptan dolmaz, Apple'ın gizli adresi geçmez, kodla doğrulanmadan ödemeye geçilmez
+      { const tek = uc.slice(1, 2), J = (s, j) => ({ ok: s === 200, status: s, json: async () => j, text: async () => JSON.stringify(j) }), uye = e => ({ oturum: "o.i", ad: "Ali", eposta: e, saglayici: "apple", taban: {}, at: Date.now() });
+        const gizli = "x7ab@privaterelay.appleid.com", sh = h => h.t.d.getElementById("sheet") || { textContent: "", querySelector: () => null };
+        const yazKod = async (h, v) => { const f = h.t.d.getElementById("ep-form"); f.elements.kod.value = v; f.dispatchEvent(new h.t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(300); };
+        { const h = await kur(false, tek, { uye: uye("ali@ornek.com") }); h.t.w.location.hash = "#/adres"; await bekle(700);
+          bak("e-posta: adres formu hesaptaki e-postayı yazmaz, otomatik doldurma kapalı", h.t.d.querySelector("[name=eposta]").value === "" && h.t.d.querySelector("[name=eposta]").autocomplete === "off"); h.t.w.close(); }
+        { const h = await kur(true, tek, { adr: { eposta: gizli, epOk: gizli }, uye: uye(gizli) }); await h.bas("[data-cart-auto]");
+          bak("e-posta: kayıtlı Apple gizli adresiyle ödemeye geçilmez", h.acilan.length === 0 && /Apple'ın gizli adresi/.test(sh(h).textContent), sh(h).textContent); await h.bas("[data-cart-adres]"); await bekle(700);
+          const i = h.t.d.querySelector("[name=eposta]"); bak("e-posta: gizli adres formda önerilmez", !!i && i.value === ""); i.value = gizli; h.t.d.querySelector("[name=tel]").value = "5321234567"; await h.bas("[data-addr-save]");
+          bak("e-posta: gizli adres kaydedilmez", /Apple'ın gizli adresi/.test(h.t.d.getElementById("addr-err").textContent)); h.t.w.close(); }
+        { const h = await kur(true, tek, { adr: { eposta: "ali@ornek.com", epOk: "" }, uye: uye("Ali@ornek.com") }); await h.bas("[data-cart-auto]");
+          bak("e-posta: girişte doğrulanmış adresle aynıysa kod istenmez", h.acilan.length === 1); h.t.w.close(); }
+        { const is = []; const h = await kur(true, tek, { adr: { epOk: "" }, posta: async (y, g) => { is.push([y, g]); return y === "kod" ? J(200, { ok: true, bekle: 60 }) : g.kod === "123456" ? J(200, { ok: true }) : J(400, { hata: "Kod yanlış." }); } });
+          await h.bas("[data-cart-auto]");
+          bak("e-posta: doğrulanmamış adresle mağaza açılmaz, yazılan adrese kod gider", h.acilan.length === 0 && is.length === 1 && is[0][1].eposta === "deneme@example.com" && /kod gönderdik/.test(sh(h).textContent), JSON.stringify(is) + sh(h).textContent);
+          bak("e-posta: yeniden gönder bir dakika bekletir, adresi düzelt var", sh(h).querySelector("[data-ep-yeni]").disabled && !!sh(h).querySelector("[data-ep-duzelt]"));
+          await yazKod(h, "000000"); bak("e-posta: yanlış kodda ödeme açılmaz", /Kod yanlış/.test(sh(h).textContent) && !JSON.parse(h.t.w.localStorage.getItem("ir-addr")).epOk);
+          await yazKod(h, "123456"); await h.bas("[data-cart-auto]"); bak("e-posta: doğru koddan sonra ödemeye geçilir", h.acilan.length === 1 && h.t.hatalar.length === 0, h.t.hatalar.join(" | "));
+          h.t.w.location.hash = "#/adres"; await bekle(900); const f = h.t.d.getElementById("addr-form"); f.elements.adres.value = "Moda Caddesi No 12 Daire 3"; f.elements.tel.value = "5321234567"; f.elements.eposta.value = "yeni@example.com";
+          const ko = a => new Function("window", fs.readFileSync(path.join(ROOT, "data/adres", a + ".js"), "utf8"))(h.t.w); ko("iller"); ko("34"); const sec = (n, v) => { const o = h.t.d.createElement("option"); o.textContent = v; f.elements[n].innerHTML = ""; f.elements[n].appendChild(o); f.elements[n].value = v; };
+          sec("il", "İstanbul"); sec("ilce", "Kadıköy"); sec("mahalle", (h.t.w.ADRES_MAH["34"]["Kadıköy"] || [])[0]); await h.bas("[data-addr-save]");
+          bak("e-posta: adres değişince yeniden doğrulanır", is[is.length - 1][0] === "kod" && is[is.length - 1][1].eposta === "yeni@example.com" && !JSON.parse(h.t.w.localStorage.getItem("ir-addr")).epOk, h.t.d.getElementById("addr-err") && h.t.d.getElementById("addr-err").textContent); h.t.w.close(); }
+        { const h = await kur(true, tek, { adr: { epOk: "" }, posta: async () => J(503, { kapali: true }) }); await h.bas("[data-cart-auto]");
+          bak("e-posta: kod gönderilemiyorsa adres ikinci kez yazdırılır", /bir kez daha yaz/.test(sh(h).textContent)); await yazKod(h, "baska@example.com"); bak("e-posta: iki adres farklıysa geçilmez", /aynı değil/.test(sh(h).textContent));
+          await yazKod(h, "Deneme@example.com"); await h.bas("[data-cart-auto]"); bak("e-posta: iki adres aynıysa ödemeye geçilir", h.acilan.length === 1); h.t.w.close(); } }
       const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
       await q.bas("[data-sira-sepet]");

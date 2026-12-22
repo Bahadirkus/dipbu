@@ -127,7 +127,7 @@
     };
   }
   let swiped = new Set(load("ir-swiped", []));    // "Sırayla keşfet"te bakılan ürünler (ürün kimliği)
-  // Teslimat adresi (yalnızca uygulamada, Profil'den eklenir): bu cihazda saklanır; sunucuya ve istatistiklere gönderilmez
+  // Teslimat adresi (yalnızca uygulamada, Profil'den eklenir): bu cihazda saklanır; sunucuya yalnızca e-posta, doğrulama kodu için gider (saklanmaz)
   let addr = load("ir-addr", null);
   if (addr && "tc" in addr) { delete addr.tc; save("ir-addr", addr); }      // T.C. kimlik no artık sorulmuyor; eski kayıttan silinir (Bahadır, 22 Aralık)
   let tmpPerks = null;
@@ -2384,7 +2384,7 @@
     }).join("");
     const nOk = rows.filter(r => r.ok).length;
     return { tab: "sepet", html: head +
-      (odeme ? '<a class="cadres" href="#/adres"><span>Teslimat adresi</span><b>' + (addrOk(addr) ? esc([addr.ilce, addr.il].filter(Boolean).join(", ")) : "Ekle") + "</b>" + I.chev + "</a>" : "") +
+      (odeme ? '<a class="cadres" href="#/adres"><span>Teslimat adresi</span><b>' + (addrOk(addr) ? esc([addr.ilce, addr.il].filter(Boolean).join(", ")) : epEksik(addr) ? "E-postanı doğrula" : addr ? "Düzenle" : "Ekle") + "</b>" + I.chev + "</a>" : "") +
       kartlar + (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
       '<p class="note cdip">Satıcı mağazadır, ödeme mağazanın sitesinde yapılır. Fiyat ve stok son okunduğu andaki durumdur.</p>' +
       (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [belirsiz ? "+ kargo" : "", indirim >= 1 ? "<em>" + tlx(Math.floor(indirim)) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
@@ -2599,9 +2599,7 @@
     const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length) return;
     if (SEPET_YALNIZ[s]) sadece = true;
     if (!sadece && !addrOk(addr)) {
-      openSheet('<h2 id="sheet-t">Teslimat adresin kayıtlı değil</h2><p>Bir kez kaydet, mağazanın formunu biz dolduralım.</p>' +
-        '<button class="btn accent block" data-cart-adres>Adres bilgilerimi gir</button>' +
-        '<button class="btn block ghost" data-cart-only="' + esc(s) + '">Yalnızca sepeti doldur</button>');
+      adresIste(false, '<button class="btn block ghost" data-cart-only="' + esc(s) + '">Yalnızca sepeti doldur</button>');
       return;
     }
     drvSrc().then(src => cartAutoGo(s, rows, src, !!sadece || !addrOk(addr)), () => toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."));
@@ -2617,9 +2615,7 @@
   function siraBasla(sadece) {
     const l = siraMagazalar(); if (!l.length) return;
     if (!sadece && !addrOk(addr) && l.some(s => !SEPET_YALNIZ[s])) {
-      openSheet('<h2 id="sheet-t">Teslimat adresin kayıtlı değil</h2><p>Bir kez kaydet, mağazaların formunu biz dolduralım.</p>' +
-        '<button class="btn accent block" data-cart-adres>Adres bilgilerimi gir</button>' +
-        '<button class="btn block ghost" data-sira-sepet>Yalnızca sepetleri doldur</button>');
+      adresIste(true, '<button class="btn block ghost" data-sira-sepet>Yalnızca sepetleri doldur</button>');
       return;
     }
     sira = { l: l, i: 0, sadece: !!sadece }; cartAuto(l[0], sira.sadece);
@@ -7224,7 +7220,7 @@
      il, ilçe, mahalle, açık adres; posta kodu isteğe bağlı. İl, ilçe ve mahalle elle yazılmaz, PTT listesinden seçilir (data/adres/):
      mağazanın kendi listesiyle eşleşmeyen yazım ödeme adımını tıkıyor. Kurala uymayan bilgi kaydedilmez.
      T.C. kimlik numarası sorulmaz: yalnızca Hatemoğlu istiyordu, orada sepette durulur (22 Aralık).
-     Bilgiler yalnızca bu cihazda durur (ir-addr); sunucuya ve istatistiklere gönderilmez. */
+     Bilgiler yalnızca bu cihazda durur (ir-addr). Sunucuya yalnızca e-posta, doğrulama kodu için gider ve saklanmaz (api/eposta.js). */
   const ADRES_ACIK = () => NATIVE && !!NP.StoreCart;
   const ADRES = { t: null };     // t: yazılmakta olan taslak (sayfa yeniden çizilince yazılanlar kaybolmasın)
   // Uygulamada önce paket içindeki kopya (internet gerekmez), olmazsa dipbu.app denenir
@@ -7254,6 +7250,7 @@
     if (v.soyad.replace(/ /g, "").length < 2 || v.soyad.length > 30 || !AD_RX.test(v.soyad)) return ["soyad", "Soyadını yalnızca harflerle yaz (en az 2 harf; rakam ve işaret olmaz)."];
     if (bos("tel")) return ["tel", "Cep telefonu alanını doldur."];
     if (!/^5\d{9}$/.test(v.tel) || /^5(\d)\1{8}$/.test(v.tel)) return ["tel", "Cep telefonunu 5 ile başlayan 10 rakam olarak yaz (ör. 532 123 45 67)."];
+    if (epGizli(v.eposta)) return ["eposta", "Bu, Apple'ın gizli adresi; mağazanın iletileri sana ulaşmayabilir. Kendi e-postanı yaz."];
     if (bos("eposta")) return ["eposta", "E-posta alanını doldur."];
     if (v.eposta.length > 120 || !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v.eposta)) return ["eposta", "E-posta adresini kontrol et (ör. ad@ornek.com)."];
     const il = iller.find(x => x[1] === v.il);
@@ -7270,7 +7267,15 @@
     return ["", ""];
   }
   // Kayıtlı adres mağazaya yazılabilir mi: zorunlu alanlar dolu, telefon ve e-posta biçimi doğru, ileti izni verilmiş
-  const addrOk = a => !!a && !!a.izin && Object.keys(ADDR_AD).every(k => !!a[k]) && /^5\d{9}$/.test(a.tel) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.eposta);
+  /* E-posta hesaptan kendiliğinden yazılmaz (Bahadır, 22 Aralık): Apple ile girişte hesaptaki adres Apple'ın gizli adresi olabilir, mağazanın iletisi
+     ona ulaşmaz. Yazılan adres kodla doğrulanmadan (epOk) ödemeye geçilmez; hesabın Google/Apple'ca doğrulanmış adresiyle aynıysa kod istenmez. */
+  const epGizli = e => /@privaterelay\.appleid\.com$/i.test(String(e || ""));
+  const epHesap = e => !!e && !epGizli(e) && !!UYE && String(UYE.eposta || "").trim().toLowerCase() === e;
+  const epDogru = a => !!a && !!a.eposta && !epGizli(a.eposta) && (a.epOk === a.eposta || epHesap(a.eposta));
+  // Adres tamam, yalnızca e-postası eksik/gizli/doğrulanmamış: "gizli" | "kod" | ""
+  const epEksik = a => !addrTam(a) || epDogru(a) ? "" : epGizli(a.eposta) ? "gizli" : "kod";
+  const addrOk = a => addrTam(a) && epDogru(a);
+  const addrTam = a => !!a && !!a.izin && Object.keys(ADDR_AD).every(k => !!a[k]) && /^5\d{9}$/.test(a.tel) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.eposta);
   const addrLines = a => [(a.ad || "") + " " + (a.soyad || ""), String(a.tel || "").replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, "0$1 $2 $3 $4") + (a.eposta ? ", " + a.eposta : ""),
     (a.mahalle ? a.mahalle + ", " : "") + (a.adres || ""), (a.ilce || "") + " / " + (a.il || "") + (a.pk ? " " + a.pk : "")];
   const adresOku = f => {
@@ -7278,20 +7283,20 @@
     v.tel = telTemiz(v.tel); v.eposta = v.eposta.toLowerCase(); return v;
   };
   function scrAddr() {
-    const a = ADRES.t || addr || {}, ep = a.eposta || (UYE && UYE.eposta) || "";
+    const a = ADRES.t || addr || {}, ep = epGizli(a.eposta) ? "" : a.eposta || "";
     const inp = (k, l, t, ac, v, ek) => '<label class="fld"><span>' + l + '</span><input name="' + k + '" type="' + t + '" value="' + esc(v || "") + '" autocomplete="' + ac + '"' + ek + "></label>";
     const sel = (k, l, ac, bos) => '<label class="fld"><span>' + l + '</span><select name="' + k + '" autocomplete="' + ac + '" required disabled><option value="">' + bos + "</option></select></label>";
     return { tab: "", noTab: true, after: adresFormKur, html: appbarBack(addr ? "Teslimat adresim" : "Adres ekle", "#/profil") +
       '<form class="addr-form" id="addr-form" novalidate>' +
       inp("ad", "Ad", "text", "given-name", a.ad, ' maxlength="30" required') + inp("soyad", "Soyad", "text", "family-name", a.soyad, ' maxlength="30" required') +
       inp("tel", "Cep telefonu", "tel", "tel-national", a.tel, ' inputmode="numeric" maxlength="14" placeholder="5xx xxx xx xx" required') +
-      inp("eposta", "E-posta", "email", "email", ep, ' maxlength="120" required') +
+      inp("eposta", "E-posta <i>sipariş bilgisi buraya gelir</i>", "email", "off", ep, ' maxlength="120" autocapitalize="none" spellcheck="false" required') +
       sel("il", "İl", "address-level1", "Yükleniyor…") + sel("ilce", "İlçe", "address-level2", "Önce ili seç") + sel("mahalle", "Mahalle", "address-level3", "Önce ilçeyi seç") +
       '<label class="fld"><span>Adres (cadde ya da sokak, bina ve daire no)</span><textarea name="adres" rows="3" autocomplete="street-address" maxlength="200" required>' + esc(a.adres || "") + "</textarea></label>" +
       inp("pk", "Posta kodu <i>isteğe bağlı</i>", "text", "postal-code", a.pk, ' inputmode="numeric" maxlength="5"') +
       '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazaya adımı, e-postamı, telefonumu ve adresimi ilet; mağazanın üyeliksiz alışveriş için istediği zorunlu bilgilendirme onayını benim adıma ver. Pazarlama izinlerine dokunma.</span></label>' +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p>' +
-      '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır; Dipbu\'ya gönderilmez. Bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kart bilgisi istemiyoruz.</p></form>' +
+      '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır. E-postana doğrulama kodu göndermek için adresi bir kez sunucumuza iletilir, orada saklanmaz. Bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kart bilgisi istemiyoruz.</p></form>' +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent block" data-addr-save>Kaydet</button></div></div>' };
   }
   // Formu canlandırır: il > ilçe > mahalle listeleri sırayla dolar; telefon ve posta kodu yalnızca rakam alır; yazılanlar taslakta tutulur
@@ -7332,7 +7337,66 @@
     const box = document.getElementById("addr-err");
     if (bad) { if (box) { box.textContent = err; box.hidden = false; } try { f.elements[bad].focus(); } catch (e) {} return; }
     v.izin = 1; v.ilk = il[0];
-    addr = v; save("ir-addr", addr); ADRES.t = null; toast("Adresin kaydedildi"); goBack("#/profil");
+    if (addr && addr.epOk === v.eposta) v.epOk = v.eposta;       // e-posta değiştiyse yeniden doğrulanır
+    addr = v; save("ir-addr", addr); ADRES.t = null;
+    if (epDogru(addr)) { toast("Adresin kaydedildi"); goBack("#/profil"); } else epKod("form");
+  }
+  // --- E-postayı kodla doğrulama penceresi. nereden: "form" (adres sayfası) | "sepet" ---
+  const EP = { e: "", nereden: "", bekle: 0, say: 0 };
+  async function epKod(nereden, yeniden) {
+    const e = addr && addr.eposta; if (!e) return;
+    if (!yeniden) {
+      EP.e = e; EP.nereden = nereden;
+      openSheet('<form class="ep-s" id="ep-form" novalidate><h2 id="sheet-t">E-postanı doğrula</h2><p id="ep-ac"><b>' + esc(e) + '</b> adresine kod gönderiliyor…</p>' +
+        '<label class="fld"><span>6 haneli kod</span><input name="kod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······"></label>' +
+        '<p class="fld-err" id="ep-err" role="alert" hidden></p><button class="btn accent block">Onayla</button>' +
+        '<button type="button" class="btn line block" data-ep-yeni disabled>Kodu yeniden gönder</button><button type="button" class="btn ghost block" data-ep-duzelt>Adresi düzelt</button></form>');
+      setTimeout(() => { const k = document.querySelector("#ep-form [name=kod]"); if (k) k.focus(); }, 300);
+    }
+    const r = await epIste("kod", { eposta: e }), f = document.getElementById("ep-form"); if (!f || EP.e !== e) return;
+    const ac = document.getElementById("ep-ac");
+    if (r.kapali) {     // kod gönderilemiyor (posta hizmeti kapalı ya da günlük kota dolu): adres ikinci kez yazdırılıp karşılaştırılır
+      f.dataset.tekrar = "1"; ac.innerHTML = "Kod şu an gönderilemiyor. Yanlış olmadığından emin olmak için e-postanı bir kez daha yaz.";
+      const l = f.querySelector(".fld"); l.innerHTML = '<span>E-posta (tekrar)</span><input name="kod" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120">';
+      f.querySelector("[data-ep-yeni]").remove(); epHata(""); l.querySelector("input").focus(); return;
+    }
+    if (r.ok) { ac.innerHTML = "<b>" + esc(e) + "</b> adresine kod gönderdik. Gelmediyse gereksiz klasörüne bak."; epHata(""); epSay(r.bekle || 60); }
+    else { ac.innerHTML = "<b>" + esc(e) + "</b>"; epHata(r.hata); epSay(0); }
+  }
+  async function epIste(yol, govde) {
+    try { const r = await fetch(UYE_API + "/eposta/" + yol, { method: "POST", headers: apiBaslik(), body: JSON.stringify(govde) }), j = await r.json().catch(() => null);
+      if (r.status === 404 || (j && j.kapali)) return { kapali: true };
+      return r.ok && j && j.ok ? j : { hata: (j && j.hata) || "Şu an bağlanılamadı. Biraz sonra yeniden dene." };
+    } catch (e) { return { hata: "Bağlantı kurulamadı. İnternetini denetleyip yeniden dene." }; }
+  }
+  function epHata(m) { const b = document.getElementById("ep-err"); if (b) { b.textContent = m || ""; b.hidden = !m; } }
+  function epSay(sn) {      // yeniden gönder düğmesi geri sayar
+    clearInterval(EP.say); EP.bekle = Date.now() + sn * 1000;
+    const ciz = () => { const b = document.querySelector("#ep-form [data-ep-yeni]"); if (!b) { clearInterval(EP.say); return; }
+      const k = Math.ceil((EP.bekle - Date.now()) / 1000); b.disabled = k > 0; b.textContent = "Kodu yeniden gönder" + (k > 0 ? " (" + k + ")" : ""); if (k <= 0) clearInterval(EP.say); };
+    EP.say = setInterval(ciz, 1000); ciz();
+  }
+  async function epOnay() {
+    const f = document.getElementById("ep-form"); if (!f || f.dataset.is) return;
+    const y = String(f.elements.kod.value || "").trim(), e = EP.e;
+    if (f.dataset.tekrar) { if (y.toLowerCase() !== e) { epHata("İki adres aynı değil. Adresi düzelt ya da yeniden yaz."); return; } }
+    else {
+      const kod = y.replace(/\D/g, ""); if (kod.length !== 6) { epHata("6 haneli kodu yaz."); return; }
+      f.dataset.is = "1"; const r = await epIste("dogrula", { eposta: e, kod: kod }); delete f.dataset.is;
+      if (!document.body.contains(f)) return;
+      if (!r.ok) { epHata(r.hata || "Şu an bağlanılamadı. Biraz sonra yeniden dene."); return; }
+    }
+    if (!addr || addr.eposta !== e) return;
+    addr.epOk = e; save("ir-addr", addr); clearInterval(EP.say); closeSheet(true);
+    toast(EP.nereden === "form" ? "E-postan doğrulandı, adresin kaydedildi" : "E-postan doğrulandı. Ödemeye geçebilirsin");
+    if (EP.nereden === "form") goBack("#/profil"); else soft();
+  }
+  /* Adres yokken ya da e-postası hazır değilken ödeme düğmesinin açtığı pencere. sepet: "yalnızca sepeti doldur" düğmesi */
+  function adresIste(cok, sepet) {
+    const x = epEksik(addr); if (x === "kod") { epKod("sepet"); return; }
+    openSheet('<h2 id="sheet-t">' + (x ? "E-postanı yaz" : addr ? "Teslimat adresin eksik" : "Teslimat adresin kayıtlı değil") + "</h2><p>" +
+      (x ? "Adresindeki e-posta Apple'ın gizli adresi; mağazanın iletileri sana ulaşmayabilir." : "Bir kez kaydet, " + (cok ? "mağazaların" : "mağazanın") + " formunu biz dolduralım.") + "</p>" +
+      '<button class="btn accent block" data-cart-adres>' + (x ? "E-postamı yaz" : "Adres bilgilerimi gir") + "</button>" + sepet);
   }
 
   function scrProfile() {
@@ -7343,7 +7407,7 @@
           '<a class="p-row" href="#/kisi/yeni"><span>' + (KISILER.length ? "Yeni kişi ekle" : "Kişi ekle") + "<br><small>Beden, ölçü ve avatar</small></span>" + I.chev + "</a>" +
         "</div></section>" + (ADRES_ACIK() || (UYE && HAK && HAK.plus && PUSH) ? '<section class="section"><h2 class="pr-baslik">Alışveriş</h2>' + (ADRES_ACIK() ? '<div class="p-card pr-grup">' : "") : "") +
           (ADRES_ACIK() ? '<a class="p-row" href="#/adres"><span>' + (addr ? "Teslimat adresim<br><small>" + esc(addrLines(addr)[2] || "") + "</small>" : "Teslimat adresi ekle<br><small>Mağazanın ödeme formu senin yerine doldurulur</small>") + "</span>" + I.chev + "</a></div>" : "") +
-        (ADRES_ACIK() && addr && !addrOk(addr) ? '<p class="note fld-err">Adresinde eksik ya da hatalı bilgi var; düzenleyip yeniden kaydet.</p>' : "") +
+        (ADRES_ACIK() && addr && !addrOk(addr) ? '<p class="note fld-err">' + ({ kod: "E-postan doğrulanmadı. Adresini açıp Kaydet'e dokun, kod gönderelim.", gizli: "Adresindeki e-posta Apple'ın gizli adresi. Kendi e-postanı yaz." }[epEksik(addr)] || "Adresinde eksik ya da hatalı bilgi var; düzenleyip yeniden kaydet.") + "</p>" : "") +
         (UYE ? hakBolum() : "") + (ADRES_ACIK() || (UYE && HAK && HAK.plus && PUSH) ? "</section>" : "") +
       bilBolum() + hesapBolum() +
       '<section class="section"><div class="p-card pr-grup">' +
@@ -7362,7 +7426,7 @@
 
   // --- Bilgi sayfaları ---
   function scrInfo(page) {
-    const upd = "21 Aralık 2026";
+    const upd = "22 Aralık 2026";
     const pages = {
       hakkinda: ["Hakkımızda",
         "<h3>Dipbu nedir?</h3><p>Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmıyoruz; “Mağazaya git” seni mağazanın kendi sitesine götürür.</p>" +
@@ -7373,7 +7437,7 @@
         (SITE.email ? '<h3>İletişim</h3><p>Öneri, hata bildirimi ya da kampanya eklemek için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       gizlilik: ["Gizlilik ve çerezler",
         "<p>Son güncelleme: " + upd + "</p>" +
-        (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresini profiline ekleyebilirsin: yalnızca bu cihazda saklanır, Dipbu'ya gönderilmez; sepetini hazırlattığın mağazanın ödeme formuna senin yerine yazılır ve istediğin an silebilirsin. Ödemeyi mağazanın kendi sayfasında yaparsın.</p>" : "Kimlik numaranı ve teslimat adresini istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
+        (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresini profiline ekleyebilirsin: yalnızca bu cihazda saklanır; sepetini hazırlattığın mağazanın ödeme formuna senin yerine yazılır ve istediğin an silebilirsin. Adresindeki e-postayı doğrulamak için o e-posta Dipbu'nun Cloudflare üzerindeki sunucusuna gönderilir ve oraya 6 haneli kod yollanır; adres saklanmaz, kötüye kullanıma karşı yalnızca geri çevrilemeyen bir özeti en çok bir gün tutulur. Ödemeyi mağazanın kendi sayfasında yaparsın.</p>" : "Kimlik numaranı ve teslimat adresini istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
         (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>İstersen Google ya da Apple hesabınla giriş yapabilirsin; şifre yoktur. Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini (Apple'da gizli e-posta olabilir) iletir. Giriş yaparsan adın, e-posta adresin, giriş yöntemin ve hesabın açılış ve son giriş zamanı ile favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin (en çok son 30) hesabına yazılır ve Dipbu'nun Cloudflare üzerindeki sunucusunda, her hesap kendi ayrı kaydında saklanır; böylece başka cihazda giriş yapınca da görürsün. Sepetin ve son aramaların hesaba yazılmaz. Bunları eşitleme ve bildirimler (aşağıda) dışında hiçbir amaçla kullanmayız, kimseyle paylaşmayız. Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün veriyi istediğin an silebilirsin. Giriş yapmazsan favorilerin, kombinlerin ve sohbetlerin hesaba yazılmaz.</p>" : "") +
         "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, kaydettiğin kombinler, sepetin, kaydettiğin kampanyalar ve son aramaların senin cihazında, " + (NATIVE ? "uygulamanın yerel hafızasında" : "tarayıcının yerel hafızasında (localStorage)") + " saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan favorilerin, kampanyaların, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin yukarıda yazdığı gibi hesabına da yazılır." : "; sunucumuza gönderilmez.") + (PUSH ? " Bildirimleri açarsan nelerin tutulduğu aşağıda, Hatırlatmalar ve bildirimler bölümünde yazar." : "") + " Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz. Uygulamayı geliştirmek için yalnızca aşağıda yazan kendi sayacımız çalışır.") + "</p>" +
@@ -7889,7 +7953,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbtur],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbtur],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -7900,6 +7964,8 @@
     }
     if (d.closeSheet !== undefined) { closeSheet(); return; }
     if (d.addrSave !== undefined) { e.preventDefault(); addrSave(); return; }
+    if (d.epYeni !== undefined) { epSay(60); epKod("", true); return; }
+    if (d.epDuzelt !== undefined) { const n = EP.nereden; closeSheet(true); if (n === "form") { const i = document.querySelector("#addr-form [name=eposta]"); if (i) i.focus(); } else go("#/adres"); return; }
     if (d.addrDel !== undefined) {
       if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "Silmek için tekrar dokun"; return; }
       addr = null; ADRES.t = null; try { localStorage.removeItem("ir-addr"); } catch (er) {} toast("Adres silindi"); soft(); return;
@@ -8236,6 +8302,7 @@
 
   document.addEventListener("submit", e => {
     if (e.target && e.target.id === "addr-form") { e.preventDefault(); addrSave(); return; }
+    if (e.target && e.target.id === "ep-form") { e.preventDefault(); epOnay(); return; }
     const df = e.target && e.target.closest && e.target.closest("[data-davet-form]");
     if (df) {   // kupon: girişliyse hemen uygulanır, değilse saklanır ve üye ol ekranı açılır
       e.preventDefault(); const kod = davetKod((df.querySelector("input") || {}).value);
