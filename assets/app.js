@@ -86,7 +86,9 @@
   // Eski "#/..." bağlantıları gerçek adrese taşınır
   if (PATHS && /^#\//.test(location.hash)) { try { history.replaceState(null, "", location.hash.slice(1) || "/"); } catch (e) {} }
   if (PATHS && "scrollRestoration" in history) history.scrollRestoration = "manual";
-  const LS_KEYS = ["ir-uye","ir-addr","ir-like","ir-swiped","ir-cart","ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent","ir-hak","ir-davet","ir-alarm","ir-aktif","ir-uyg","ir-push","ir-bil","ir-like-an","ir-ai","ir-sohbet","ir-sohbet-es"];
+  // "Bu cihazdaki tüm bilgilerimi sil": Dipbu'nun bu cihaza yazdığı HER kayıt silinir (tek tek ad yazılan listede yeni kayıtlar unutuluyordu).
+  // Yalnızca ir-cihaz kalır: satın alınan jeton bu rastgele kimliğe bağlıdır
+  const lsSil = () => [["localStorage", ["ir-cihaz"]], ["sessionStorage", []]].forEach(([d, kalir]) => { try { const S = window[d]; Object.keys(S).filter(k => k.indexOf("ir-") === 0 && !kalir.includes(k)).forEach(k => S.removeItem(k)); } catch (e) {} });
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   let esKanca = null;   // üyelik: eşitlenen bir kayıt değişince hesaba yazmayı zamanlar (aşağıda Üyelik bölümünde kurulur)
   let bilKanca = null;  // bildirimler: favori, kombin ya da hesap değişince cihaz kaydını zamanlar (Bildirimler bölümünde kurulur)
@@ -456,6 +458,8 @@
   function empty(icon, title, text, btnHref, btnText) {
     return '<div class="empty"><b>' + title + "</b><p>" + text + "</p>" + (btnHref ? '<a class="btn" href="' + btnHref + '">' + btnText + "</a>" : "") + "</div>";
   }
+  // İnternet yüzünden gelmeyen liste: "yok" denmez, yeniden denenir (data-yeniden)
+  const yuklenemedi = baslik => '<div class="empty" role="status"><b>' + baslik + '</b><p>İnternetini denetleyip yeniden dene.</p><button class="btn" data-yeniden>Yeniden dene</button></div>';
   function timeChips(t, base, hrefFor) {
     const tabs = [["all","Tümü"],["today","Bugün biter"],["week","7 gün içinde"],["soon","Yakında"],["new","Yeni"]];
     return tabs.map(([k, l]) => {
@@ -732,7 +736,7 @@
   function bilCek(zorla) {
     if (bilSorgu) return bilSorgu;
     let al = []; try { al = HAK && HAK.plus ? ALARM : []; } catch (e) {}
-    if (!UYE && !likes.size && !al.length && !pushSt.ok && !pushSt.kam) return Promise.resolve(false);   // bildirimi olamaz: istek gitmez
+    if (!UYE && !likes.size && !al.length && !pushSt.ok && !pushSt.kam) return Promise.resolve(null);   // bildirimi olamaz: istek gitmez
     if (!zorla && Date.now() - BIL.at < 10 * 60e3) return Promise.resolve(true);
     likeAnGuncel();
     const konular = al.map(a => [alarmKonu(a), a.t || 0]).concat(UYE ? [] : [...likes].slice(-400).map(u => ["u_" + pidOf(u), likeAn[u] || 0]));
@@ -760,11 +764,13 @@
     return g <= 0 ? "Bugün " + s : g === 1 ? "Dün " + s : d.toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
   }
   function scrBildirimler() {
-    if (!BIL_ZIYARET) { BIL_ZIYARET = { okundu: BIL.okundu, ac: BIL.ac.slice() }; setTimeout(() => bilCek(true), 0); }   // bu ziyarette yeni olanlar koyu kalır
+    if (!BIL_ZIYARET) { BIL_ZIYARET = { okundu: BIL.okundu, ac: BIL.ac.slice(), bek: 1, hata: 0 };
+      const Y = BIL_ZIYARET; setTimeout(() => bilCek(true).then(ok => { Y.bek = 0; Y.hata = ok === false; if (BIL_ZIYARET === Y && !BIL.l.length) soft(); }), 0); }   // bu ziyarette yeni olanlar koyu kalır
     const Z = BIL_ZIYARET, l = BIL.l.filter(n => Date.now() - n.t < 30 * 864e5);
     return { tab: "", after: () => { const son = l.length ? l[0].t : 0; if (son > BIL.okundu) { BIL.okundu = son; save("ir-bil", BIL); bilCagir("POST", "/okundu", { t: son }); } },
       html: appbarBack("Bildirimler", "#/profil") + (l.length ? '<div class="bil-l">' + l.map(n => '<a class="bil-r' + (bilOkunmamis(n, Z.okundu, Z.ac) ? " yeni" : "") + '" href="' + esc(bilHref(n.v || {})) + '" data-bil="' + n.id + '"><b>' + esc(n.b) + "</b><span>" + esc(n.m) + "</span><small>" + bilZaman(n.t) + "</small></a>").join("") + '</div><p class="note">Son 30 günün bildirimleri.</p>'
-        : !BIL.at && bilSorgu ? '<p class="count" style="padding-top:18px">Yükleniyor…</p>'
+        : Z.bek ? '<p class="count" style="padding-top:18px">Yükleniyor…</p>'
+        : Z.hata ? yuklenemedi("Bildirimler yüklenemedi")
         : empty("", "Henüz bildirimin yok", "Favorindeki ürün ya da kombin ucuzlayınca burada görünür." + (UYE || !uyelikAcik() ? "" : " Giriş yaparsan bütün cihazlarındaki bildirimler burada toplanır."), "#/", "Ürünlere göz at")) };
   }
   if (PUSH) {
@@ -818,6 +824,16 @@
   /* Katalog, uygulama açıkken yenilendiyse elimizdeki dizin ile yeni inen ürün dosyaları birbirini tutmaz. Hepsi güncel
      hâliyle yeniden istenir (en çok 10 dakikada bir). Eskiden dizin o oturumda tamamen bırakılıyor, liste bütün mağazaların
      yüzlerce dosyasından parça parça kuruluyordu: uygulama donuyor, "En düşük fiyat" mağazanın birkaç ürününü sıralıyordu. */
+  // İnmemiş dosyalar yeniden istenebilsin: "Yeniden dene" düğmesi ve internet geri gelince. Döner: böyle dosya var mıydı
+  function katYeniden() {
+    const l = Object.keys(KS).filter(n => KS[n] === "bad"); if (!l.length) return false;
+    l.forEach(n => { delete KS[n]; delete KTEKRAR[n]; });
+    SUZ = null; SUZ_T = -1; ADLAR = null; FMEMO.clear(); KCAT = { k: "", n: -1, rows: [] }; KTUM = { imza: "", rows: [], bekleyen: 0 }; KMAG = { k: "", n: -1, rows: [] };
+    return true;
+  }
+  window.addEventListener("online", () => { if (katYeniden() && !document.querySelector("#sheet.open, .sheet-open")) soft(); });
+  // Açık listenin dosyaları inmedi mi (dizin ya da o mağazanın, o kategorinin dosyası): boş liste "ürün yok" demek değildir
+  const katInmedi = () => KS.index === "bad" || Object.keys(KS).some(n => KS[n] === "bad" && ((FCTX.store && n.indexOf(FCTX.store + "-") === 0) || (FCTX.cat && n.split("-")[1] === FCTX.cat)));
   let KTAZE = 0;
   function katTazele() {
     if (KTAZE && Date.now() - KTAZE < 6e5) return false;
@@ -1116,6 +1132,8 @@
   }
   function gizliBul(u) { const m = gizliMap(); return m ? m[u] || null : m; }
   function gizliId(id) { const m = gizliMap(); return m ? KBYID[id] || null : m; }
+  // Ürünün dosyası internet yüzünden inmediyse bilinmez: "listede yok" ya da "stokta yok" denmez, favoriden temizlenmez
+  const katBilinmez = u => { const v = katSnap[u]; if (KS.index === "bad" || KS.gizli === "bad") return true; if (!v || !v.p) return false; for (let i = 1; i <= katParca(v.s, v.p); i++) if (KS[katAd(v.s, v.p, i)] === "bad") return true; return false; };
   const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); if (x.sz) x.sz = x.sz.slice(); x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0; x.id = pidOf(u); return bedenAyikla(x); };
 
   /* Fiyat takibi kutusu: yalnızca Dipbu'nun kendi ölçümleri yazılır, mağazanın iddiası değil. */
@@ -1873,6 +1891,9 @@
           qKopru +
           '<p class="note">Fiyat ve stok mağazada değişebilir; geçerli olan mağazanın kendi sayfasıdır. Ürünü mağaza satar ve gönderir. <a href="#/hakkinda">İndirimi nasıl ölçüyoruz?</a></p>'
         : F.d && !FCTX.store && !FCTX.br && kapsamEv(F) && !F.q ? empty("", "Ev ürünlerinde henüz ölçülmüş düşüş yok", "Ev ürünlerinin fiyatlarını " + EV_IZLEME + " beri ölçüyoruz. Bir ürünün fiyatının düştüğünü kendi ölçümümüzde gördüğümüzde burada listelenir.", findsLink(F, { d: 0, n: 0 }), "Bütün ev ürünleri") + qKopru
+        : katInmedi() ? yuklenemedi("Ürünler yüklenemedi")
+        : !F.q && !fCount(F) ? (F.k !== "all" && !kapsamEv(F) ? empty("", "Bu seçimde ürün yok", "“Hepsi”ni seçersen bütün ürünleri görürsün.", findsLink({ k: "all" }), "Hepsini göster")
+          : empty("", "Şu an ürün yok", "Mağazalarda bu türden stokta ürün görünmüyor.", "#/kategoriler", "Kategorilere dön")) + qKopru
         : empty("", "Bu seçimlere uyan ürün yok", (F.z === "g" ? "Son 24 saatte ölçümümüzle doğrulanmış düşüş yok. " : F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + "Bir süzgeci kaldır ya da aramayı değiştir.", findsLink({ k: F.k }), "Süzgeçleri temizle") + qKopru);
     return { html, total: sayi, akis, q: F.q };
   }
@@ -2153,8 +2174,10 @@
     if (RN[a.dataset.rn] && RN[a.dataset.rn].kat) katNot(RN[a.dataset.rn], true);
     if (!a.classList.contains("on")) { renkGecis = true; goReplace(a.getAttribute("href")); }
   }, true);
+  // Kimliğinden ürün: Dipbu listesi, inmiş katalog, indirimi bitmiş ama satışta olan (sepetten açılan) ürün. Ürün sayfası ve düğmeleri ortak kullanır
+  const urunId = id => FBYID[id] || KBYID[id] || Object.values(INDIRIMSIZ).find(y => y.id === id) || null;
   function scrItem(id, params) {
-    findsRaw(); let x = FBYID[id] || KBYID[id] || Object.values(INDIRIMSIZ).find(y => y.id === id) || null;
+    findsRaw(); let x = urunId(id);
     // Paylaşılan katalog ürünü: mağazanın o kategorideki dosyaları istenir, gelince sayfa kendini tazeler
     if (!x && params && BRANDS[params.mz] && PMAP[params.kt]) {
       const bekle = { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' };
@@ -2246,7 +2269,7 @@
   function shareItem(x) {
     if (!x) return;
     track("share", { content_type: "product", item_id: x.id });
-    share(x.b + " " + x.n, x.b + " " + x.n + ": " + tlx(x.eff) + " (%" + x.pct + " indirim) · Dipbu'da buldum", pageUrl(itemHref(x)));
+    share(x.b + " " + x.n, x.b + " " + x.n + ": " + tlx(x.eff) + (x.pct > 0 ? " (%" + x.pct + " indirim)" : "") + " · Dipbu'da buldum", pageUrl(itemHref(x)));
   }
   /* ===== Dipbu sepeti: ürünler mağazalarına göre gruplanır, ödeme her mağazanın kendi sitesinde yapılır ===== */
   const cartSave = () => save("ir-cart", cart);
@@ -2268,7 +2291,7 @@
     const k0 = KBYID[pidOf(u)], kx = k0 && k0.u !== u ? Object.values(KBYID).find(x => x.u === u) : k0; if (kx) katNot(kx);
     { const cx = kx || (FINDS || []).find(x => x.u === u); if (cx) { tasteAdd(cx, 5); if (sz) tasteSize(szGroup(cx) + ":" + szYaz(sz)); } }
     if (!cart.some(c => c.u === u && (c.sz || "") === sz)) {
-      const e = sz ? { u, sz } : { u }, cx = kx || (FINDS || []).find(x => x.u === u);   // ad ve görsel: ürün listeden kalkınca sepette gösterilir
+      const e = sz ? { u, sz } : { u }, cx = kx || (FINDS || []).find(x => x.u === u) || INDIRIMSIZ[u];   // ad ve görsel: ürün listeden kalkınca sepette gösterilir
       if (cx && cx.n) e.n = cx.n; if (cx && cx.img) e.img = cx.img;
       cart.push(e); cartSave(); track("add_to_cart", { product: u });
     }
@@ -2344,7 +2367,7 @@
       return '<div class="crow' + (r.ok ? "" : " off") + '">' +
         '<span class="cimg">' + im(x ? x.img : r.c.img) + "</span>" +
         '<span class="cbody"><b>' + (x ? '<a class="cad" href="' + itemHref(x) + '">' + esc(x.n) + "</a>" : esc(r.c.n || "Bu ürün artık listede yok")) + "</b>" +
-        '<span class="cmeta">' + beden + (r.ok ? "" : "<em>" + (x ? "Stokta görünmüyor" : "Artık listede yok") + "</em>") + "</span>" +
+        '<span class="cmeta">' + beden + (r.ok ? "" : "<em>" + (katBilinmez(r.c.u) ? "Şu an denetlenemedi" : x ? "Stokta görünmüyor" : "Artık listede yok") + "</em>") + "</span>" +
         (x ? '<span class="cprice">' + tlx(x.eff) + (r.ok && ref > x.eff ? " <s>" + tlx(ref) + "</s>" : "") + (x.eff < x.now ? "<i>Sepette</i>" : "") + "</span>" +
           '<a class="cgor" ' + storeAttrs(x) + ">" + esc(BRANDS[x.s].name) + " mağazasında gör" + I.ext + "</a>" : "") + "</span>" +
         '<button class="clear-btn" data-cart-del="' + esc(r.c.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="Sepetten çıkar">' + I.x + "</button></div>";
@@ -6200,18 +6223,16 @@
      yazdığı bilgi: indirimli ürün sayısı ve en yüksek indirim (Dipbu listesinden), toplam ürün (katalogdan),
      ücretsiz kargo eşiği (mağazanın kendi sayfasından; yazmıyorsa hiç gösterilmez). */
   const kargoKisa = k => { const g = KARGO[k]; if (!g) return ""; if (g.all) return "Kargo her siparişte ücretsiz"; return g.free ? tl(g.free) + (g.ust ? " üzeri" : " ve üzeri") + " kargo ücretsiz" : ""; };
-  function scrStores() {
-    const ps = prodStores(), maxP = {};
-    finds().forEach(x => { maxP[x.s] = Math.max(maxP[x.s] || 0, x.pct); });
-    const urun = ps.reduce((n, e) => n + katTotal(e[0]), 0);
-    /* İndirimli ürün sayısı: Dipbu listesi mağaza başına üst sınırla kesilir (tools/feed/run.js CAP_STORE 900, CAP_CAT, CAP_ONAYLI);
-       kesilen mağazanın gerçek sayısı window.INDIRIMLI'de (feed yenilemesi yazar), diğerlerinde listedeki sayı gerçektir.
-       Bu bilgiyi taşımayan eski veride gerçek sayı bilinmez: sayı yazılmaz (null). */
-    const IND = window.INDIRIMLI, indSay = (k, n) => !n ? 0 : !IND ? null : IND[k] > 0 ? IND[k] : n >= 900 ? null : n;
-    const dipL = ps.map(e => indSay(e[0], e[1])), dip = dipL.includes(null) ? null : dipL.reduce((a, b) => a + b, 0);
-    // Sakin liste: tek renk ailesi, marka rengi yalnızca logoda; bilgi iki kısa satırda
-    const kart = ([k, n]) => {
-      const b = BRANDS[k], top = katTotal(k), kg = kargoKisa(k), say = indSay(k, n);
+  /* İndirimli ürün sayısı: Dipbu listesi mağaza başına üst sınırla kesilir (tools/feed/run.js CAP_STORE 900, CAP_CAT, CAP_ONAYLI);
+     kesilen mağazanın gerçek sayısı window.INDIRIMLI'de (feed yenilemesi yazar), diğerlerinde listedeki sayı gerçektir.
+     Bu bilgiyi taşımayan eski veride gerçek sayı bilinmez: sayı yazılmaz (null). */
+  const indSay = (k, n) => { const IND = window.INDIRIMLI; return !n ? 0 : !IND ? null : IND[k] > 0 ? IND[k] : n >= 900 ? null : n; };
+  // Mağaza satırı (Mağazalar sekmesi ve Favoriler > Mağazalar aynı satırı gösterir). Sakin liste: tek renk ailesi, marka rengi yalnızca logoda; bilgi iki kısa satırda
+  function magazaSatiri() {
+    const maxP = {}, adet = {};
+    finds().forEach(x => { maxP[x.s] = Math.max(maxP[x.s] || 0, x.pct); adet[x.s] = (adet[x.s] || 0) + 1; });
+    return k => {
+      const b = BRANDS[k], top = katTotal(k), kg = kargoKisa(k), say = indSay(k, adet[k]);
       const ust = say ? '<b>' + say.toLocaleString("tr-TR") + "</b> indirimli" + (maxP[k] ? " · " + yuzdeYe(maxP[k]) + " kadar" : "")
         : say === null ? (maxP[k] ? "En çok %" + maxP[k] + " indirim" : "İndirimli ürün var") : "Şu an indirimli ürün yok";
       const alt = [top ? top.toLocaleString("tr-TR") + " ürün" : "", kg.replace(/ kargo ücretsiz$/, " kargo bedava")].filter(Boolean).join(" · ");
@@ -6220,9 +6241,13 @@
         (alt ? '<span class="mr-b">' + esc(alt) + "</span>" : "") + "</span></a>" +
         '<button class="star-btn mr-star' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(b.name) + ' favori">' + I.star + "</button></li>";
     };
+  }
+  function scrStores() {
+    const ps = prodStores(), urun = ps.reduce((n, e) => n + katTotal(e[0]), 0);
+    const dipL = ps.map(e => indSay(e[0], e[1])), dip = dipL.includes(null) ? null : dipL.reduce((a, b) => a + b, 0);
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("mag") +
       '<p class="mc-ozet">' + [magazaSayisi() + " mağaza", window.KATINDEX ? urun.toLocaleString("tr-TR") + " ürün" : "", dip !== null ? dip.toLocaleString("tr-TR") + " indirimli" : ""].filter(Boolean).join(" · ") + "</p>" +   // toplam ürün dizin gelince yazılır (0 görünmesin)
-      '<ul class="mlist">' + ps.map(kart).join("") + "</ul>" };
+      '<ul class="mlist">' + ps.map(e => e[0]).map(magazaSatiri()).join("") + "</ul>" };
   }
 
 
@@ -6334,7 +6359,8 @@
     if (params.pay) return scrPaylasilan(params);
     const seg = params.s === "magaza" ? "magaza" : params.s === "kampanya" ? "kampanya" : params.s === "kombin" ? "kombin" : "urun";
     const byU = {}; findsRaw().forEach(x => { byU[x.u] = x; });
-    const liked = [...likes].map(u => byU[u] || katCanli(u)).filter(Boolean).reverse(), bekleyenL = [...likes].filter(u => !byU[u] && katBekliyor(u)).length, goneL = likes.size - liked.length - bekleyenL;
+    const canli = u => byU[u] || INDIRIMSIZ[u] || katCanli(u), liked = [...likes].map(canli).filter(Boolean).reverse(), olmayan = [...likes].filter(u => !canli(u)),
+      bekleyenL = olmayan.filter(katBekliyor).length, inmeyen = olmayan.filter(u => !katBekliyor(u) && katBilinmez(u)).length, goneL = olmayan.length - bekleyenL - inmeyen;
     const keys = [...saved];
     const liveSaved = keys.map(k => BYKEY[k]).filter(c => c && c.st.kind !== "expired").sort(byEnd);
     const gone = keys.length - liveSaved.length;
@@ -6352,15 +6378,17 @@
         : empty("♡", "Henüz kayıtlı kampanya yok", "Bir kampanyayı açıp “Kaydet”e dokun; burada toplansın, istersen WhatsApp'tan paylaş.", "#/magazalar", "Mağazalara göz at");
       if (gone) body += '<p class="note">' + gone + ' kaydının süresi doldu. <button class="link-btn" data-clear-gone>Temizle</button></p>';
     } else if (seg === "magaza") {
-      body = favStores.length ? '<div class="list">' + favStores.map(storeRow).join("") + "</div>"
+      body = favStores.length ? '<ul class="mlist">' + favStores.map(magazaSatiri()).join("") + "</ul>"
         : empty("☆", "Favori mağazan yok", "Mağaza sayfasındaki yıldıza dokun; mağaza burada dursun.", "#/magazalar", "Mağazalara git");
     } else {
-      body = (liked.length ? '<p class="fcount"><b>' + liked.length + '</b> favori ürün, güncel fiyat ve stokla</p><div class="pgrid">' + liked.map(x => findCard(x)).join("") + "</div>" +
+      body = (liked.length ? '<p class="fcount"><b>' + liked.length + '</b> favori ürün, güncel fiyat ve stokla' + (bekleyenL ? "; diğerleri yükleniyor…" : "") + '</p><div class="pgrid">' + liked.map(x => findCard(x)).join("") + "</div>" +
           '<div class="pad" style="margin-top:16px"><button class="btn block line" data-share-favs>' + I.share + " Favorilerimi paylaş</button></div>"
-        : empty("", "Henüz favori ürünün yok", "Beğendiğin ürünün üzerindeki kalbe dokun; güncel fiyatı ve stoktaki bedenleriyle burada dursun.", "#/", "Ürünlere göz at")) +
+        : bekleyenL ? '<p class="count" style="padding-top:18px">Favorilerin yükleniyor…</p>' : inmeyen ? yuklenemedi("Favorilerin yüklenemedi")
+        : goneL ? "" : empty("", "Henüz favori ürünün yok", "Beğendiğin ürünün üzerindeki kalbe dokun; güncel fiyatı ve stoktaki bedenleriyle burada dursun.", "#/", "Ürünlere göz at")) +
+        (inmeyen && liked.length ? '<p class="note">' + inmeyen + ' favorin yüklenemedi. <button class="link-btn" data-yeniden>Yeniden dene</button></p>' : "") +
         (goneL ? '<p class="note">' + goneL + ' favorin artık listede değil (indirimi bitmiş ya da stoğu tükenmiş olabilir). <button class="link-btn" data-clear-likes>Temizle</button></p>' : "");
     }
-    const seg3 = [["urun","Ürünler",liked.length,"#/favoriler"],["kombin","Kombinler",KOMBINLER.length,"#/favoriler?s=kombin"],["magaza","Mağazalar",favStores.length,"#/favoriler?s=magaza"],["kampanya","Kampanyalar",liveSaved.length,"#/favoriler?s=kampanya"]];
+    const seg3 = [["urun","Ürünler",liked.length + bekleyenL + inmeyen,"#/favoriler"],["kombin","Kombinler",KOMBINLER.length,"#/favoriler?s=kombin"],["magaza","Mağazalar",favStores.length,"#/favoriler?s=magaza"],["kampanya","Kampanyalar",liveSaved.length,"#/favoriler?s=kampanya"]];
     const uyeBilgi = !UYE && uyelikAcik() ? '<a class="uye-serit" href="#/profil">' + I.heart + "<span>Giriş yap; favorilerin ve kombinlerin telefonunda ve bilgisayarında aynı olsun</span>" + I.chev + "</a>" : "";
     return { tab: "fav", html: appbarRoot("Favoriler", shareBtn) +
       '<div class="chips">' + seg3.map(([k, l, n, h]) => '<a class="chip' + (seg === k ? " on" : "") + '" href="' + h + '">' + l + ' <span class="n">' + n + "</span></a>").join("") + "</div>" + uyeBilgi + body };
@@ -7247,12 +7275,13 @@
     const upd = "21 Aralık 2026";
     const pages = {
       hakkinda: ["Hakkımızda",
-        "<h3>Dipbu nedir?</h3><p>Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmıyoruz; “Mağazaya git” seni mağazanın kendi sitesine götürür.</p>" +
-        "<h3>Veriler nereden geliyor?</h3><p>Kampanyalar mağazaların, bankaların ve operatörlerin kamuya açık duyurularından derlenir. Her kampanyanın altında son kontrol tarihi yazar. Bitiş tarihi ya da koşulu çelişkili olan kayıtları listeye almayız.</p>" +
+        "<h3>Dipbu nedir?</h3><p>Giyim, ayakkabı, aksesuar ve ev mağazalarının ürünlerini ve indirimlerini tek yerde toplayan bağımsız bir rehberdir. Ürün satmıyoruz; “Mağazaya git” seni mağazanın kendi sitesine götürür.</p>" +
+        "<h3>Veriler nereden geliyor?</h3><p>Fiyat, stok ve beden bilgisi mağazaların ürün listelerinden gün içinde birkaç kez okunur; ürün sayfasında son kontrol zamanı yazar. Kampanyalar mağazaların, bankaların ve operatörlerin kamuya açık duyurularından derlenir.</p>" +
+        "<h3>İndirimi nasıl ölçüyoruz?</h3><p>Ürünlerin fiyatını kendimiz de kaydederiz. “Dipbu onaylı”, son 30 günde fiyatının düştüğünü kendi ölçümümüzde gördüğümüz üründür; indirimi ölçtüğümüz önceki fiyata göre hesaplanır. Diğer ürünlerde indirim, mağazanın yazdığı eski fiyata göredir.</p>" +
         "<h3>Doğruluk</h3><p>Mağazalar kampanyaları önceden haber vermeden değiştirebilir ya da bitirebilir. Fiyat, stok ve koşullar için son söz mağazanındır; satın almadan önce mağazanın sitesinde ya da mağazada kontrol et.</p>" +
-        "<h3>Nasıl para kazanıyoruz?</h3><p>Bazı mağaza bağlantıları satış ortaklığı (affiliate) bağlantısı olabilir. Bu bağlantıdan alışveriş yaparsan mağaza bize küçük bir komisyon ödeyebilir; senin ödediğin fiyat değişmez. Hangi kampanyanın listeleneceğine ya da sıralamaya komisyon karar vermez.</p>" +
+        "<h3>Nasıl para kazanıyoruz?</h3><p>Bazı mağaza bağlantıları satış ortaklığı (affiliate) bağlantısı olabilir. Bu bağlantıdan alışveriş yaparsan mağaza bize küçük bir komisyon ödeyebilir; senin ödediğin fiyat değişmez. Hangi ürünün listeleneceğine ya da sıralamaya komisyon karar vermez.</p>" +
         "<h3>Markalar ve logolar</h3><p>Sitede geçen marka adları ve logoları sahiplerine aittir; yalnızca mağazayı tanımanı kolaylaştırmak için gösterilir. Logolar mağazaların kendi sitelerindeki simgelerden otomatik alınır; alınamazsa renkli harf kutusu görünür. Dipbu listelenen markalarla resmi bir bağa sahip değildir. Logosunun kaldırılmasını isteyen marka bize ulaşırsa kaldırırız. Ürün fotoğrafları yalnızca mağazanın izin verdiği (satış ortaklığı ürün akışı ya da yazılı izin) durumlarda gösterilir; izin olmayan mağazanın ürünleri fotoğrafsız, adı, fiyatı ve mağaza bağlantısıyla listelenir. Ürün ya da kampanyasının listelenmesini istemeyen marka bize ulaşırsa kaldırırız.</p>" +
-        (SITE.email ? '<h3>İletişim</h3><p>Öneri, hata bildirimi ya da kampanya eklemek için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
+        (SITE.email ? '<h3>İletişim</h3><p>Öneri ve hata bildirimi için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       gizlilik: ["Gizlilik ve çerezler",
         "<p>Son güncelleme: " + upd + "</p>" +
         (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresini ve isteğe bağlı olarak T.C. kimlik numaranı profiline ekleyebilirsin: yalnızca bu cihazda saklanır, Dipbu'ya gönderilmez; sepetini hazırlattığın mağazanın ödeme formuna senin yerine yazılır (kimlik numarası yalnızca onu zorunlu tutan mağazanın formuna) ve istediğin an silebilirsin. Ödemeyi mağazanın kendi sayfasında yaparsın.</p>" : "Kimlik numaranı ve teslimat adresini istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
@@ -7625,7 +7654,7 @@
     const onceki = current;
     if (onceki.indexOf("#/ai") === 0 && h.indexOf("#/ai") !== 0) aiGorul();   // yarım saat AI sayfasından çıkınca başlar
     let back = false;
-    if (yerine) { yerine = false; stack[stack.length - 1] = h; }   // goReplace: geçmişe kayıt eklenmedi, yığına da eklenmez
+    if (yerine) { yerine = false; stack[Math.max(0, stack.length - 1)] = h; }   // goReplace: geçmişe kayıt eklenmedi, yığına da eklenmez
     else if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; }
     else { if (pen) pencereSakla(pen, onceki); stack.push(h); }
     if (stack.length > 60) { const n = stack.length - 60; stack.splice(0, n); PG.sakli.forEach(s => { s.y -= n; }); }
@@ -7771,7 +7800,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbtur],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-yeniden],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbtur],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -7781,6 +7810,7 @@
       track("outbound_click", { brand: d.out, campaign: d.ck || "" }); hakOlay("magaza_git", { magaza: d.out }); return;
     }
     if (d.closeSheet !== undefined) { closeSheet(); return; }
+    if (d.yeniden !== undefined) { if (BIL_ZIYARET && BIL_ZIYARET.hata) BIL_ZIYARET = null; katYeniden(); soft(); return; }
     if (d.addrSave !== undefined) { e.preventDefault(); addrSave(); return; }
     if (d.addrDel !== undefined) {
       if (!t.dataset.armed) { t.dataset.armed = "1"; t.textContent = "Silmek için tekrar dokun"; return; }
@@ -7918,7 +7948,7 @@
       { const lx = (FINDS || []).find(y => y.u === d.like) || Object.values(KBYID).find(y => y.u === d.like); if (on) { if (lx) { likeP[d.like] = lx.eff; tasteAdd(lx, 3); katNot(lx, true); } pushAsk(); } else delete likeP[d.like]; save("ir-likep", likeP); pushSync(); }
       track(on ? "like_product" : "unlike_product", { product: d.like }); toast(on ? "Favorilere eklendi" : "Favorilerden çıkarıldı"); soft(); return;
     }
-    if (d.clearLikes !== undefined) { findsRaw(); const ok = new Set(FINDS.map(x => x.u)); likes = new Set([...likes].filter(u => ok.has(u) || katCanli(u) || katBekliyor(u))); save("ir-like", [...likes]); soft(); return; }   // katalogdaki favori silinmez
+    if (d.clearLikes !== undefined) { findsRaw(); const ok = new Set(FINDS.map(x => x.u)); likes = new Set([...likes].filter(u => ok.has(u) || INDIRIMSIZ[u] || katCanli(u) || katBekliyor(u) || katBilinmez(u))); save("ir-like", [...likes]); soft(); return; }   // katalogdaki favori silinmez
     if (d.shareFavs !== undefined) { shareFavs(); return; }
     if (d.favHepsi) {
       const r = payCoz(d.favHepsi); let n = 0;
@@ -7947,7 +7977,7 @@
       kisiKaydet(); const kaydedilen = TASLAK; TASLAK = null;
       toast(kaydedilen.ad + " kaydedildi");
       const bd = kisiBedenler(kaydedilen), km = kaydedilen.m || [];
-      go("#/?k=" + kaydedilen.k + (bd.length ? "&b=" + encodeURIComponent(bd.join(FSEP)) : "") + (km.length ? "&m=" + encodeURIComponent(km.join(FSEP)) : ""));   // her zaman ana listeye
+      goReplace("#/?k=" + kaydedilen.k + (bd.length ? "&b=" + encodeURIComponent(bd.join(FSEP)) : "") + (km.length ? "&m=" + encodeURIComponent(km.join(FSEP)) : ""));   // her zaman ana listeye
       return;
     }
     if (d.kisiSil && d.onay === undefined) {
@@ -7957,18 +7987,18 @@
     if (d.kisiSil) {
       closeSheet(true); avSunucuSil(kisiBul(d.kisiSil));   // avatarı da (Kendinde gör)
       KISILER = KISILER.filter(k => k.id !== d.kisiSil); kisiKaydet(); TASLAK = null;
-      toast("Kişi silindi"); go("#/profil"); return;
+      toast("Kişi silindi"); goBack("#/profil"); return;   // silinen kişinin sayfası geçmişte kalmaz
     }
     if (d.deckReset !== undefined) { swiped = new Set(); save("ir-swiped", []); render({ scroll: 0 }); return; }
     if (d.gal) { const g = document.getElementById("it-gal"); if (g) { try { g.scrollTo({ left: +d.gal * g.clientWidth, behavior: "smooth" }); } catch (er) { g.scrollLeft = +d.gal * g.clientWidth; } } return; }
     if (d.itemSz) { itemSz[d.id] = itemSz[d.id] === d.itemSz ? "" : d.itemSz; soft(); return; }
     if (d.itemAdd) {       // ürün detayındaki düğme: bedenli üründe önce beden seçilir
-      const x = FBYID[d.itemAdd] || KBYID[d.itemAdd]; if (!x) return;   // katalogdan açılan (dip listesinde olmayan) ürün de sepete girer
+      const x = urunId(d.itemAdd); if (!x) return;   // katalogdan açılan (dip listesinde olmayan) ürün de sepete girer
       const sizes = x.sz || [], sel = seciliBeden(x);
       if (sizes.length && !sel) { toast(evMi(x) ? "Önce ölçüsünü seç" : "Önce bedenini seç"); const el = document.getElementById("it-sz"); if (el) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); el.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
       cartPut(x.u, sel); toast("Sepete eklendi" + (sel ? ", beden " + sel : "")); soft(); return;
     }
-    if (d.itemShare) { shareItem(FBYID[d.itemShare] || KBYID[d.itemShare]); return; }
+    if (d.itemShare) { shareItem(urunId(d.itemShare)); return; }
     if (d.cartBeden) { const r = cartRows().find(y => y.x && y.c.u === d.cartBeden); if (r) cartSheet(r.x, d.sz || ""); return; }
     if (d.cartPut && d.eski !== undefined) {      // sepetteki satırın bedeni değişir, yeri aynı kalır
       const c = cart.find(y => y.u === d.cartPut && (y.sz || "") === d.eski); closeSheet(true);
@@ -8105,9 +8135,11 @@
       if (PUSH && pushSt.g) bilCagir("PUT", "/kayit", { sil: 1 });   // bu cihazın bildirim kaydı sunucudan da silinir
       if (PUSH) { const eski = pushSt.t; (async () => { for (const k of eski) try { await PUSH.unsubscribeFromTopic({ topic: k }); } catch (er) {} try { if (PUSH.deleteToken) await PUSH.deleteToken(); } catch (er) {} })(); }
       pushSt = { ok: 0, kam: 0, sor: 0, t: [] }; BIL = { at: 0, okundu: 0, ac: [], l: [] }; likeAn = null; clearTimeout(bilSaat);
-      LS_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
-      UYE = null; favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); cart = []; gender = "all"; userPerks = new Set(); onboarded = false; recent = []; seen = null; addr = null; ADRES.t = null; AI = aiBos(); trackSeen();
-      stack.length = 0; goReplace("#/"); return;
+      UYE = null; lsSil();
+      KISILER = []; KOMBINLER = []; ALARM = []; HAK = null; likeP = {}; seenP = []; taste = { c: {}, b: {}, z: {}, f: [], t: 0 }; katSnap = {}; AITER = { mag: "", beden: {} }; GORDU = null; TASLAK = null; KOMBIN = null; sira = null;
+      [itemSz, GK_MNK].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
+      [RECO, FMEMO].forEach(m => m.clear()); DECK = { k: "", l: [] }; favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); cart = []; gender = "all"; userPerks = new Set(); onboarded = false; recent = []; seen = null; addr = null; ADRES.t = null; AI = aiBos(); trackSeen();
+      stack.length = 0; goReplace("#/"); toast("Bu cihazdaki bilgilerin silindi"); return;
     }
   });
 
@@ -8236,7 +8268,7 @@
   }
 
   let toastT;
-  window.addEventListener("offline", () => toast("İnternet yok. Son kaydedilen kampanyalar gösteriliyor"));
+  window.addEventListener("offline", () => toast("İnternet yok. Son indirilen ürünler gösteriliyor"));
   // geriAl verilirse bildirimde "Geri al" düğmesi çıkar ve bildirim 5 sn durur (silme ve sepetten çıkarma geri alınabilsin)
   function toast(m, geriAl) {
     const el = document.getElementById("toast"); el.textContent = m; el.classList.toggle("eylem", !!geriAl);

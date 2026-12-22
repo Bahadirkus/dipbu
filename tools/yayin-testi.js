@@ -2569,6 +2569,61 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       bak("gizlenen ürün: JS hatası yok", !hata.length, hata.join(" · "));
     } finally { SAHTE.clear(); }
   } });
+  /* Ekran incelemesi (22 Aralık 2026): "bütün bilgilerimi sil" gerçekten siliyor, silinen kişinin sayfası geçmişte kalmıyor, indirimi bitmiş
+     ürünün düğmeleri çalışıyor, favori mağazada kampanya yerine indirimli ürün sayısı yazıyor. */
+  bolum(22, async () => {
+    const kur = (ek, sonra) => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) }); if (sonra) sonra(w); };
+    const metin = t => t.d.getElementById("app").textContent, tik = (t, s) => { const e = t.d.querySelector(s); if (e) e.click(); return !!e; };
+    const olana = async (f, sure) => { for (let i = 0; i < (sure || 6000) / 100; i++) { if (f()) return true; await bekle(100); } return !!f(); };
+    const kisi = { id: "kx", ad: "Zeynepcan", k: "kadin", g: ["g:M"], a: [], c: [], m: [] }, hata = [];
+    // Uygulamanın kaydettiği bütün anahtarlar kodun kendisinden okunur: yeni eklenen kayıt da silinmeli
+    const adlar = [...new Set([...fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").matchAll(/(?:save|setItem)\("(ir-[a-z-]+)"/g)].map(m => m[1]))];
+    const t = await ac("/profil", kur({ "ir-kisiler": [kisi], "ir-like": ["https://ornek.com/u"], "ir-seenp": ["https://ornek.com/u"], "ir-kombinler": [{ id: "k1", t: "Deneme", at: 1, slotlar: [] }] }));
+    bak("bilgilerimi sil: kişi önce profilde", /Zeynepcan/.test(metin(t)));
+    adlar.forEach(k => { if (t.w.localStorage.getItem(k) === null) t.w.localStorage.setItem(k, '"eski-deger"'); });
+    tik(t, "[data-reset]"); tik(t, "[data-reset]"); await olana(() => t.w.location.pathname === "/");
+    const kalan = Object.keys(t.w.localStorage).filter(k => k.startsWith("ir-") && k !== "ir-cihaz" && /eski-deger|Zeynepcan|ornek\.com|Deneme/.test(t.w.localStorage.getItem(k)));
+    bak("bilgilerimi sil: bu cihazda hiçbir kayıt kalmıyor", adlar.length > 25 && !kalan.length, kalan.join(", ") || adlar.length + " anahtar");
+    t.w.history.pushState(null, "", "/profil"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await olana(() => /Kişi ekle/.test(metin(t)));
+    bak("bilgilerimi sil: kişi ekranda da kalmıyor (sayfa yenilenmeden)", /Kişi ekle/.test(metin(t)) && !/Zeynepcan/.test(metin(t))); hata.push(...t.hatalar); t.w.close();
+
+    const s = await ac("/profil", kur({ "ir-kisiler": [kisi] }));
+    tik(s, 'a[href*="/kisi/kx"]'); await olana(() => s.d.querySelector("[data-kisi-sil]")); tik(s, "[data-kisi-sil]"); await olana(() => s.d.querySelector("#sheet [data-onay]")); tik(s, "#sheet [data-onay]");
+    await olana(() => s.w.location.pathname === "/profil" && /Kişi ekle/.test(metin(s))); s.w.history.back(); await bekle(500);
+    bak("kişi silinince geri tuşu silinen kişiyi açmıyor", !/bulunamadı/.test(metin(s)) && !/\/kisi\//.test(s.w.location.pathname), s.w.location.pathname); hata.push(...s.hatalar); s.w.close();
+
+    const paylas = [], g = await ac("/", kur({}, w => { w.navigator.share = async o => { paylas.push(o.text); }; }));
+    const D = g.w.DEALS.find(x => x.now > 100 && !(x.sz || []).length) || g.w.DEALS[0], U = D.u + (D.u.includes("?") ? "&" : "?") + "indirimsiz=1";
+    g.w.DEALS.push(Object.assign({}, D, { u: U, n: "İndirimi biten deneme ürünü", old: D.now, onc: 0, r30: 0, bp: 0, sz: [] })); g.w.DIPBU_VERI(true); await bekle(300);
+    g.w.history.pushState(null, "", "/dipbu?p=" + g.w.DIPBU_TEST.bil.pidOf(U)); g.w.dispatchEvent(new g.w.PopStateEvent("popstate")); await olana(() => /İndirimi biten deneme/.test(metin(g)));
+    tik(g, "[data-item-share]"); bak("indirimsiz ürün paylaşılıyor, metinde %0 yok", paylas.length === 1 && !/%0/.test(paylas[0]), paylas[0] || "paylaşım açılmadı");
+    tik(g, "[data-item-add]"); bak("indirimsiz ürün sepete giriyor", JSON.parse(g.w.localStorage.getItem("ir-cart") || "[]").some(c => c.u === U && c.n)); hata.push(...g.hatalar); g.w.close();
+
+    const f = await ac("/favoriler?s=magaza", kur({ "ir-fav": ["koton"] })), fs1 = (f.d.querySelector(".mrow") || {}).textContent || "";
+    bak("favori mağaza: indirimli ürün sayısı yazıyor, kampanya yazmıyor", /indirimli/.test(fs1) && !/kampanya/.test(fs1), fs1); hata.push(...f.hatalar); f.w.close();
+    bak("ekran incelemesi: JS hatası yok", !hata.length, hata.join(" · "));
+  });
+  // İnternet kesikken "yok" denmez: liste, favori ve bildirim "yüklenemedi" der, yeniden denenince gelir; favori yanlışlıkla temizlenemez
+  bolum(30, async () => { if (!katVar) return;
+    const kur = ek => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); w.fetch = async () => { throw new TypeError("Failed to fetch"); }; };
+    const metin = t => t.d.getElementById("app").textContent, olana = async (f, sure) => { for (let i = 0; i < (sure || 15000) / 100; i++) { if (f()) return true; await bekle(100); } return !!f(); }, hata = [];
+    const dizin = ["index.js", "suzgec.js"], U = "https://www.koton.com/deneme-favori-p-1";
+    try {
+      dizin.forEach(x => ENGEL.add(x));
+      const m = await ac("/marka/koton", kur()); await olana(() => /yüklenemedi/.test(metin(m)));
+      bak("internet yok: mağaza \"yüklenemedi\" der, süzgeç suçlanmaz", /Ürünler yüklenemedi/.test(metin(m)) && !/Bu seçimlere uyan/.test(metin(m)), metin(m).slice(0, 200));
+      ENGEL.clear(); const b = m.d.querySelector("[data-yeniden]"); if (b) b.click(); await olana(() => m.kart() > 0);
+      bak("internet gelince \"Yeniden dene\" ürünleri getiriyor", m.kart() > 0 && !/yüklenemedi/.test(metin(m)), m.kart() + " kart"); hata.push(...m.hatalar); m.w.close();
+      dizin.forEach(x => ENGEL.add(x));
+      const f = await ac("/favoriler", kur({ "ir-like": [U] })); await olana(() => /yüklenemedi/.test(metin(f)));
+      bak("internet yok: favori \"artık listede değil\" demiyor, temizlenemiyor", /yüklenemedi/.test(metin(f)) && !/artık listede değil|Henüz favori/.test(metin(f)) && !f.d.querySelector("[data-clear-likes]"), metin(f).slice(0, 200)); hata.push(...f.hatalar); f.w.close();
+      ENGEL.clear();
+      const n = await ac("/bildirimler", kur({ "ir-like": [U] })); await olana(() => /yüklenemedi/.test(metin(n)));
+      bak("internet yok: bildirimler \"henüz yok\" demiyor", /Bildirimler yüklenemedi/.test(metin(n)) && !/Henüz bildirimin yok/.test(metin(n)), metin(n).slice(0, 150)); hata.push(...n.hatalar); n.w.close();
+      const n2 = await ac("/bildirimler", kur()); bak("bildirimi olmayan: \"henüz bildirimin yok\"", /Henüz bildirimin yok/.test(metin(n2)), metin(n2).slice(0, 150)); hata.push(...n2.hatalar); n2.w.close();
+      { const h = hata.filter(x => !/Could not load script/.test(x)); bak("internet yok: JS hatası yok", !h.length, h.join(" · ")); }   // inmeyen dosya testin kendisi
+    } finally { ENGEL.clear(); }
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }
