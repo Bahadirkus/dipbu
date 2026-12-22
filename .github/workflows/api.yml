@@ -49,6 +49,9 @@ jobs:
       # Ürün yenilemeyi zamanında başlatan görev: sahte GitHub ve saatle. Kalırsa API yayınlanmaz.
       - name: Güncelleme zamanlaması testi
         run: node tools/feed/pencere-test.mjs
+      # Ürün açılınca mağazadan fiyat ve stok okuma: sahte sayfalarla, ağ yok. Kalırsa API yayınlanmaz.
+      - name: Anlık fiyat testi
+        run: node --no-warnings tools/anlik-testi.mjs
       - name: workers.dev alt alan adı (yoksa kaydedilir)
         id: alt
         run: |

@@ -13,6 +13,8 @@
        377 ürünü aynı gün yeniden istedi; bu kayıt onu önler. Sıra: indirimli ürünler önce, sonra en eski okunan.
        (Favoriler cihazda ve üyenin kendi kaydında durur; sunucuda toplu favori listesi yok, bu yüzden sıraya girmez.
         Bütçe yettiği sürece her ürün her gün okunduğu için sıra yalnızca bütçe biterse önem taşır.)
+     - Fiyat: stores.json "sayfaFiyat" mağazasında (Columbia) aynı sayfadan fiyat da alınır, ek istek yoktur; kayda [fiyat, liste fiyatı, stokta mı]
+       eklenir. Bu mağazada bedensiz türler (çanta, şapka) de okunur. Kullanımı: tools/feed/run.js, yalnızca feed dosyası eskiyse.
      - Stokta olmayan beden yazılmaz. Sonuç: durum.u[adres] = [okunduğu an (dakika), [stoktaki bedenler], [bütün bedenler]].
        Okunamayan ürünün eski kaydına dokunulmaz (süresi dolunca kendiliğinden geçersiz olur: tools/feed/beden.js SINIR_DK).
      - Yönlendirilen sayfa ancak feed'deki barkod (gtin) sayfadaki bedenlerden birinin barkoduysa kabul edilir
@@ -76,7 +78,8 @@ async function magaza(cfg, liste, D, t0, gunluk) {
       else if (yon && !(gt && (o.barkod || []).includes(gt))) st.yonlendi++;
       else {
         const stok = cfg.sayfa === "akinon" && o.urunStok === false ? [] : o.stok;
-        U[u] = [dk(), stok, o.sz]; st.okunan++; ok = true;
+        U[u] = [dk(), stok, o.sz]; st.okunan++;
+        if (cfg.sayfaFiyat && o.fiyat) { U[u].push(o.fiyat[0], o.fiyat[1], o.varMi ? 1 : 0); st.fiyat = (st.fiyat || 0) + 1; (D.fiyatBas = D.fiyatBas || {})[s] = D.fiyatBas[s] || dk(); } ok = true;
         if (stok.length) st.dolu++; else st.stokYok++;
       }
     } else { st.hata++; const k = String(r.st || r.err); st.kod[k] = (st.kod[k] || 0) + 1; if (r.st === 429 || r.st === 503) { yogun++; if (yogun >= 5) { st.durdu = "mağaza yoğunluk bildirdi (429/503)"; st.kalan = sira.length - i - 1; break; } await sleep(30000); } }
@@ -105,7 +108,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   D.at = new Date().toISOString(); D.son = Object.assign(D.son || {}, sonuc);
   fs.writeFileSync(durumF, JSON.stringify(D));
   console.log("mağaza | aday | bugün zaten okunmuş | istek | okunan | stokta bedeni olan | stokta bedeni yok | kalkmış (404) | yönlenen (reddedildi) | okunamayan | hata | robots yasak | kalan | süre | not");
-  for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", (x.durdu || "tamam") + (Object.keys(x.kod).length ? " · hata kodları " + JSON.stringify(x.kod) : "")].join(" | "));
+  for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", (x.durdu || "tamam") + (Object.keys(x.kod).length ? " · hata kodları " + JSON.stringify(x.kod) : "") + (x.fiyat ? " · fiyatı okunan " + x.fiyat : "")].join(" | "));
   console.log("kayıtlı okuma: " + Object.keys(D.u).length + " ürün · toplam süre " + Math.round((Date.now() - t0) / 60000) + " dk");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Beden okuma\n\n| mağaza | aday | istek | okunan | stokta bedeni olan | kalan | süre | not |\n|---|---|---|---|---|---|---|---|\n" +
     Object.entries(sonuc).map(([s, x]) => "| " + [s, x.aday, x.istek, x.okunan, x.dolu, x.kalan, Math.round(x.sure / 60) + " dk", x.durdu || "tamam"].join(" | ") + " |").join("\n") + "\n");

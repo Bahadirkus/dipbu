@@ -4,7 +4,11 @@ const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<
 <g:image_link>https://cdn.${magaza}.com/${ek && ek.img ? ek.img : i}.jpg</g:image_link><g:price>${fiyat} TRY</g:price><g:sale_price>${indirimli} TRY</g:sale_price>
 <g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>${ek && ek.marka != null ? ek.marka : "Marka"}</g:brand><g:item_group_id>g${i}</g:item_group_id>
 <g:product_type>${ek && ek.tip ? ek.tip : /^(saatsaat|konyalisaat)$/.test(magaza) ? "Kadın Saat &gt; Kadın Klasik Saat" : "Kadın &gt; Giyim"}</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>female</g:gender></item>`;
+// Dosyanın üretim saati: bir saat önce; ESKI_FEED'deki mağazalarınki 6 gün önce ("*": hepsi)
+const LM = m => new Date(Date.now() - (new RegExp("^(" + (process.env.ESKI_FEED || "-").replace("*", ".*") + ")$").test(m) ? 144 : 1) * 3600e3).toUTCString();
 global.fetch = async (url) => {
+  // Mağazanın ürün sayfası (toplu değişim doğrulaması, dogrula.js): her ürün SITE_FIYAT lira
+  if (/^https:\/\/www\.koton\.com\//.test(url)) return new Response(/robots\.txt$/.test(url) ? "" : `<script type="application/ld+json">{"@type":"Product","offers":{"price":${process.env.SITE_FIYAT || 0},"availability":"https://schema.org/InStock"}}</script>`, { status: 200 });
   const m = String(url).match(/\/([a-z0-9-]+)\.xml$/), magaza = (m ? m[1] : "x").replace(/[^a-z0-9]/g, "");
   let x = "<rss><channel>";
   /* Dipbu Home mağazaları (stores.json "bolum": "ev") ve seçili markalı mağazalar kendi ürünlerini verir */
@@ -41,7 +45,7 @@ global.fetch = async (url) => {
       urun(144, magaza, "W Nıke Swoosh Wınd Kadın Sweatshirt Siyah", "", "", 1200, 900, true, "", { marka: "Nike", tip: "Kadın Spor Giyim &gt; Sweatshirt" }) +
       urun(145, magaza, "Nike Club Erkek Sweatshirt Gri", "", "", 1100, 800, true, "", { marka: "Nike", tip: "Erkek Spor Giyim &gt; Sweatshirt" })
   };
-  if (EV[magaza]) return new Response(x + EV[magaza]() + "</channel></rss>", { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
+  if (EV[magaza]) return new Response(x + EV[magaza]() + "</channel></rss>", { status: 200, headers: { etag: '"deneme"', "last-modified": LM(magaza) } });
   x += urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "S", 500, 250, true) + urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "M", 500, 250, true);
   x += urun(2, magaza, "Kadın Keten Gömlek", "Ekru", "M", 900, 900, true);
   x += urun(3, magaza, "Kadın Yün Kazak", "", "L", 1200, 600, true);                                   // renk alanı boş
@@ -75,5 +79,5 @@ global.fetch = async (url) => {
   if (magaza === "sportive") x += [["415445-101", "40", 3000], ["415445-101", "41", 3000], ["415445-102", "44", 4000]].map(([k, b, f], i) =>
     urun(210, magaza, (i === 1 ? "Air Monarch IV Antrenman Ayakkabısı Kadın " : "Air Monarch IV Kadın Antrenman Ayakkabısı ") + k, "Beyaz", b, f, f, true, i === 1 ? "/product/9101/" : "/air-monarch-" + k + "/", { img: k, tip: "Kadın &gt; Ayakkabı" })).join("");
   x += "</channel></rss>";
-  return new Response(x, { status: 200, headers: { etag: '"deneme"', "last-modified": "Wed, 16 Dec 2026 00:00:00 GMT" } });
+  return new Response(x, { status: 200, headers: { etag: '"deneme"', "last-modified": LM(magaza) } });
 };
