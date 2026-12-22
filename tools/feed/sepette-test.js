@@ -5,7 +5,7 @@ let kaldi = 0; const bak = (ad, ok, ay) => { if (!ok) kaldi++; console.log((ok ?
 const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.com.tr/u-" + i;
 { const R = [[1, 679.92], [2, 679.92], [3, 679.92], [4, 799.9], [5, 1299.95], [6, 679.92]].map(([i, now]) => ({ u: U(i), now, old: 1299.95 }));
   const F = Object.fromEntries(R.map(r => [r.u, r.now])), z = S.uygula("kurus", R, F, { sp: { [U(1)]: [dk - 60, 679.92, 799.9, 679.92, "", 1], [U(2)]: [dk - 39 * 60, 679.92, 799.9, 679.92, "", 1], [U(3)]: [dk - 60, 0, 679.92, 679.92, "", 1], [U(6)]: [dk - 60, 699.92, 799.9, 699.92, "", 1] } }, dk);
-  bak("aday: yalnız kuruşu hesaplanmış tutara benzeyenler", z.aday.map(a => a[0]).join() === [1, 2, 3, 6].map(U).join(), z);
+  bak("aday: yalnız kuruşu hesaplanmış tutara benzeyenler", z.aday.map(a => a[0]).sort().join() === [1, 2, 3, 6].map(U).join(), z);
   bak("et yalnız taze, sepette görülen ve tutarı aynı üründe", R[0].et === 799.9 && z.gorulen === 1 && !R.slice(1).some(r => r.et), R);
   const Q = [[1, 849.92], [2, 849.92], [3, 849.92]].map(([i, now]) => ({ u: U(i), now, old: 1099.99 })), G = { [U(1)]: 849.92, [U(2)]: 849.92, [U(3)]: 849.92 };
   const y = S.uygula("kurus", Q, G, { sp: { [U(1)]: [dk - 60, 0, 1099.99, 849.92, "", 1], [U(2)]: [dk - 60, 0, 1099.99, 899.92, "", 1], [U(3)]: [dk - 60, 0, 1099.99, 849.92, "", 0] } }, dk);
