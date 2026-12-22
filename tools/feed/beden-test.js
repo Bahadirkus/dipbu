@@ -36,7 +36,7 @@ const UA = "DipbuBot/1.0 (+https://dipbu.app)";
 { const T = require("./sepet-teklif.js"), et = "2.500'e 500 TL | 3.500'e 1000 TL + KTN20 KODU İLE EK %20 İndirim", son = "2099-01-01T00:00:00Z", d = (l, s) => ({ product: { basket_offers: [{ label: l, end_datetime: s }] } }), a = n => Array.from({ length: n }, () => d(et, son));
   t("sepet indirimi: basamaklar okunur, kodlu yüzde atlanır", JSON.stringify(T.basamak(et)) === "[[2500,500],[3500,1000]]");
   t("sepet indirimi: kargo, yüzde ve çoklu alım tutar indirimi sayılmaz", ["3.500TL ve Üzeri Ücretsiz Kargo", "2 ürüne %22", "Sepette %50", "500 TL"].every(x => !T.basamak(x).length));
-  t("sepet indirimi: altı üründe de aynıysa mağaza geneli", !!T.ortak(a(6), Date.now()) && !T.ortak(a(5), Date.now()) && !T.ortak(a(5).concat({ product: {} }), Date.now()));
+  t("sepet indirimi: altı ürünün en az dördünde aynıysa alınır", !!T.ortak(a(4).concat({ product: {} }, {}), Date.now()) && !T.ortak(a(5), Date.now()) && !T.ortak(a(3).concat({ product: {} }, {}, {}), Date.now()));
   t("sepet indirimi: süresi geçen ya da bitişi yazmayan alınmaz", !T.ortak(Array.from({ length: 6 }, () => d(et, "2020-01-01T00:00:00Z")), Date.now()) && !T.ortak(Array.from({ length: 6 }, () => d(et, "")), Date.now())); }
 // Akinon ?format=json
 { const j = { in_stock: true, variants: [{ attribute_key: "integration_size_id", options: [
