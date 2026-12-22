@@ -1218,7 +1218,9 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   /* Değiştir'de marka karışık gelir: havuzda çok marka varken tek marka pencereyi doldurmaz (koşu ayakkabısının 24 seçeneği Slazenger'dı) */
   for (const [a, c] of [[{ kategori: "ayakkabi", arama: "koşu ayakkabısı", o: "spor" }, "erkek"], [{ kategori: "tisort", arama: "tişört", o: "gunluk" }, "kadin"], [{ kategori: "ayakkabi", arama: "sneaker", o: "gunluk" }, "kadin"]]) {
     const r = t.w.DIPBU_TEST.ai.secenekler(a, c), m = {}; r.l.forEach(b => { m[b] = (m[b] || 0) + 1; }); const en = Math.max(...Object.values(m));
-    bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.havuz < 6 || (Object.keys(m).length >= 6 && en <= r.l.length / 2), Object.keys(m).length + " marka, en çok " + en + "/" + r.l.length + ", havuzda " + r.havuz);
+bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 || (Object.keys(m).length >= 6 && en <= r.l.length / 2), Object.keys(m).length + " marka, en çok " + en + "/" + r.l.length + ", eşit uyanlarda " + r.esMarka);
+    // Marka çeşidi uyumun önüne geçmez: liste uyum sırasında ve en uygun ürünlerden
+    bak("AI: Değiştir'de önce kombine uyum: " + c + " " + a.arama, r.uy.length > 0 && r.uy.every((u, i) => (!i || u <= r.uy[i - 1]) && u >= r.enUygun[Math.min(i + 1, r.enUygun.length - 1)]), r.uy.join(","));
   }
   // Kombini kaydet: Favoriler → Kombinler'de ayrı kayıt, ürün favorilerine karışmaz
   const favOnce = [...JSON.parse(t.w.localStorage.getItem("ir-like") || "[]")].length;
