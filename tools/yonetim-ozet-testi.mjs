@@ -56,6 +56,7 @@ let no = 0; const urunler = ad => [["gomlek", "ust"], ["pantolon", "alt"]].map((
 const manken = (kim, ad, ek) => api("POST", "/manken", Object.assign({ cins: "kadin", urunler: urunler(ad) }, ek || {}), kim);
 const satis = (kim, platform, urun, x) => api("POST", "/hak/satin", platform === "ios" ? { platform, urun, islem: x } : { platform, urun, belirtec: x }, kim);
 const genel = async () => (await yon("genel")).j, uyeBul = (V, e) => V.uyeler.find(u => u.eposta === e);
+const gunS0 = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 const BIRIM = 4 * 0.000287 + 3 * 0.000059;   // iki pano + manken
 
 try {
@@ -133,6 +134,34 @@ try {
   bak("Plus: ödeyen üye ödemesiz görünmez, ücretsiz dönemdeki görünür", !uyeBul(V, "ayse@ornek.com").bedelsiz && uyeBul(V, "bora@ornek.com").bedelsiz && V.plus === 3 && V.plusBedelsiz === 2);
   await satis(B, "ios", "jeton_40", "710001"); APPLE["710001"].revocationDate = Date.now(); await api("POST", "/hak/bildirim/apple", { signedPayload: "a." + b64({ data: { signedTransactionInfo: "a." + b64({ transactionId: "710001" }) + ".b" } }) + ".b" }); V = await genel();
   bak("iade: aynı işlem iki kez sayılmaz, iade gelirden düşer", V.donem.bugun.apple === 0 && V.donem.bugun.iade === 1 && uyeBul(V, "bora@ornek.com").odenen === 0, V.donem.bugun);
+
+  // === Aynı iade yeniden bildirilirse (mağaza tekrarlar, geri yükleme de getirir) ===
+  {
+    const iadeBildir = id => api("POST", "/hak/bildirim/apple", { signedPayload: "a." + b64({ data: { signedTransactionInfo: "a." + b64({ transactionId: id }) + ".b" } }) + ".b" }), jeton = async () => (await sql("SELECT jeton FROM hesap WHERE kim = ?", B.kim))[0].jeton, plusB = async k => (await sql("SELECT plus_bitis FROM hesap WHERE kim = ?", k.kim))[0].plus_bitis;
+    const iadeSay = async () => (await sql("SELECT COUNT(*) n FROM olay WHERE ad = 'iade'"))[0].n, j0 = await jeton(), n0 = await iadeSay(); await iadeBildir("710001"); await iadeBildir("710001"); const g = await satis(B, "ios", "jeton_40", "710001");
+    bak("iade: tekrar bildirilince ve yeniden gönderilince jeton bir daha düşmez, olay bir kez yazılır", j0 > 0 && (await jeton()) === j0 && n0 === 1 && (await iadeSay()) === 1, [j0, await jeton(), n0, g.j]);
+    await sql("DELETE FROM satin_ek WHERE id = '710001'"); await iadeBildir("710001"); bak("iade: iade bilgisi ayrı yazılmadan önceki kayıtta da jeton bir daha düşmez", (await jeton()) === j0, await jeton());
+    const p0 = await plusB(T), son1 = Date.now() + 20 * GUN, son2 = Date.now() + 400 * GUN; await sql("UPDATE hesap SET plus_bitis = 0 WHERE kim = ?", T.kim);
+    APPLE["720001"] = { transactionId: "720001", originalTransactionId: "720001", productId: "plus_aylik", price: 129990, expiresDate: son1 }; APPLE["720002"] = { transactionId: "720002", originalTransactionId: "720002", productId: "plus_yillik", price: 699000, expiresDate: son2 };
+    await satis(T, "ios", "plus_aylik", "720001"); const p1 = await plusB(T); APPLE["720001"].revocationDate = Date.now(); await iadeBildir("720001"); const p2 = await plusB(T);
+    await satis(T, "ios", "plus_yillik", "720002"); await iadeBildir("720001"); const p3 = await plusB(T);
+    bak("iade: Plus iadede biter; eski iadenin tekrarı sonradan alınan Plus'ı bitirmez", p1 === son1 && p2 <= Date.now() && p3 === son2, [p1, p2, p3]);
+    await sql("DELETE FROM satin WHERE id LIKE '72000%'"); await sql("DELETE FROM satin_ek WHERE id LIKE '72000%'"); await sql("DELETE FROM olay WHERE kim = ? AND ad IN ('iade','satin_alma')", T.kim); await sql("UPDATE hesap SET plus_bitis = ? WHERE kim = ?", p0, T.kim);
+  }
+
+  // === Dipbu AI: üye olmayanın günlük sınırı ===
+  {
+    const M = { c: "misafir-cihaz-111111111" }, M2 = { c: "misafir-cihaz-222222222" }, gun = "g:" + gunS0(), sor = (k, ek) => api("POST", "/asistan", { metin: "olcusuz deneme" }, k, ek), koy = (kim, n) => sql("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, 'asistan', ?, ?) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = excluded.sayi", kim, gun, n);
+    const T0 = await sql("SELECT * FROM tuketim"), say = async kim => ((await sql("SELECT sayi FROM kullanim WHERE kim = ? AND tur = 'asistan' AND donem = ?", kim, gun))[0] || { sayi: 0 }).sayi;
+    await koy("c:" + M.c, 59); const s1 = await sor(M), s2 = await sor(M), s3 = await sor(M2), s4 = await sor(A), s5 = await sor({ c: A.c });
+    bak("Dipbu AI: üye olmayan cihaz 60. soruda cevap alır, 61.'de üyelik önerilir; başka cihaz etkilenmez", s1.st === 200 && s2.st === 429 && s2.j.uyelik && /Üye ol/.test(s2.j.hata) && s3.st === 200, [s1.st, s2.st, s2.j, s3.st]);
+    const ip = (await sql("SELECT kim, sayi FROM kullanim WHERE kim LIKE 'i:ai:%'"))[0]; await koy(ip.kim, 1000); const s6 = await sor(M2), s7 = await sor(A), s8 = await sor({ c: A.c }); await koy(ip.kim, 1);
+    bak("Dipbu AI: adres sınırı yalnızca üye olmayanı durdurur; üye ve üyenin oturumu kapalı cihazı sayılmaz", s4.st === 200 && s5.st === 200 && s6.st === 429 && s7.st === 200 && s8.st === 200 && (await say("c:" + A.c)) === 0 && (await say(A.kim)) === 0 && /^i:ai:[0-9a-f]{24}$/.test(ip.kim), [s4.st, s5.st, s6.st, s7.st, s8.st, ip]);
+    await koy("i:ai", 20000); const s9 = await sor(M2), s10 = await sor(A), n9 = await say("c:" + M2.c); await koy("i:ai", 1); await sor(M2);
+    bak("Dipbu AI: toplam tavan üyeyi durdurmaz; geri çevrilen soru sayılmaz", s9.st === 429 && s10.st === 200 && (await say("c:" + M2.c)) === n9 + 1, [s9.st, s10.st, n9]);
+    await sql("UPDATE kullanim SET donem = 'g:2026-01-01' WHERE tur = 'asistan'"); await sql("DELETE FROM ayar WHERE ad = 'temizlik'"); await D("temizleT"); bak("Dipbu AI: eski günün sayaçları kendiliğinden silinir", (await sql("SELECT COUNT(*) n FROM kullanim WHERE tur = 'asistan'"))[0].n === 0);
+    await new Promise(x => setTimeout(x, 300)); await sql("DELETE FROM tuketim"); await sql("DELETE FROM ayar WHERE ad = 'temizlik'"); for (const r of T0) await sql("INSERT INTO tuketim (" + Object.keys(r).join() + ") VALUES (" + Object.keys(r).map(() => "?").join() + ")", ...Object.values(r));
+  }
 
   // === Kur ve kesintiler ===
   const k2 = await yon("genelayar", { kur: 40.5, apple: 15 }); V = await genel(); t = V.donem.bugun;

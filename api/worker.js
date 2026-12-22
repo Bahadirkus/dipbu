@@ -15,7 +15,7 @@ const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { Uye, uyeIstek, uyeDonus } from "./uye.js";
 import { Manken, mankenUcu, gkMankenUret } from "./manken.js";
-import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, frenSiniri } from "./hak.js";
+import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, frenSiniri } from "./hak.js";
 import { metinUsd } from "./maliyet.js";
 import { guncellemeTik, guncellemeOku } from "./guncelleme.js";
 import { yayinBak } from "./yayin-bak.js";
@@ -246,10 +246,12 @@ export default {
     if (url.pathname === "/asistan") {
       let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
       if (!g || !String(g.metin || "").trim() || String(g.metin).length > 600) return cevap({ hata: "Mesaj okunamadı." }, 400, izinli);
+      const K = await kimlikBul(req, env, g).catch(() => null);
+      if (K && !(await asistanIzin(req, env, K.kim))) return cevap({ hata: "Dipbu AI'ın üyeliksiz günlük sınırı doldu. Üye olursan hemen devam edebilirsin.", uyelik: true }, 429, izinli);
       try {
         const olcu = {}, j = await asistanSor(env, g, olcu);
-        const say = kimlikBul(req, env, g).then(K => hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd })).catch(() => {});   // yalnızca sayı ve maliyet; yazı saklanmaz
-        if (ctx && ctx.waitUntil) ctx.waitUntil(say);
+        const say = K ? hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd }) : null;   // yalnızca sayı ve maliyet; yazı saklanmaz
+        if (say && ctx && ctx.waitUntil) ctx.waitUntil(say);
         if (!j) return cevap({ hata: "Şu an cevap veremedim. Bir daha dener misin?" }, 502, izinli);
         return cevap(asTemizle(j), 200, izinli);
       } catch (e) {

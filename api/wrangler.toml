@@ -91,6 +91,9 @@ APPLE_AUD = "app.dipbu,app.dipbu.web"
 # yapılacak kötüye kullanımda faturayı tutar: çıktı başına ≈ $0.0014, en çok ≈ $7/gün (Images Paid açıksa küçültme ücreti ayrıca).
 # Yarısı dolunca yönetimde uyarı çıkar; gerçek kullanımsa büyütülür (3 x üye sayısından büyük tutmak yeter).
 MANKEN_GUNLUK = "5000"
+# Dipbu AI: ÜYE OLMAYANLARIN hepsinin günlük toplam sorusu (kendi kurallarımızla çözülen istek sayılmaz). Üyeyi durdurmaz; yalnızca kötüye
+# kullanımda faturayı tutar. Cihaz (60) ve adres (1.000) sınırı api/hak.js ASISTAN_GUN'de.
+ASISTAN_GUNLUK = "20000"
 # Mankende gör aksesuarları (öncelik sırasıyla, virgülle): sapka, atki, kemer, kolye, kupe, saat. Boşsa aksesuar mankene gitmez
 # ("Mankende gösterilmeyen" notunda yazar). Aksesuar var olan ürün panolarına girer, referans görsel sayısı değişmez: görsel başına
 # maliyet değişmez. Görsel testinde güvenilir çizilen türler buraya yazılır.
