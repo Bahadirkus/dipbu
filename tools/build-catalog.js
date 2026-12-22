@@ -18,18 +18,7 @@ const W = global.window, BRANDS = W.BRANDS, IMG_OK = W.IMG_OK || {};
 const DIR = path.join(ROOT, "data", "katalog");
 const ist = iso => new Date(new Date(iso).getTime() + 3 * 3600e3).toISOString().slice(0, 16);
 
-const DEF_G = { flormar: ["kadin"], kip: ["erkek"] };
-function genderOf(gr, name, store) {
-  const t = (String(gr || "") + " ").toLocaleLowerCase("tr"), n = String(name || "").toLocaleLowerCase("tr");
-  const kid = /(çocuk|cocuk|bebek|kız\b|kiz\b|genç|junior|kids|infant|toddler|boys|girls)/;
-  if (kid.test(t)) return ["cocuk"];
-  if (/unisex/.test(t)) return kid.test(n) ? ["cocuk"] : ["kadin", "erkek"];
-  if (/(kadın|kadin|women|bayan)/.test(t)) return ["kadin"];
-  if (/(erkek|men\b|bay\b)/.test(t)) return ["erkek"];
-  if (kid.test(n)) return ["cocuk"];
-  if (/unisex/.test(n)) return ["kadin", "erkek"];
-  return DEF_G[store] || null;
-}
+const { genderOf } = require("./feed/sinif");   // kimin için: okuma hattıyla aynı kural
 const GK = { kadin: "k", erkek: "e", cocuk: "c" };
 const ortakBas = (list) => { if (list.length < 2) return ""; let b = list[0]; list.forEach(u => { while (b && !u.startsWith(b)) b = b.slice(0, -1); }); return b.slice(0, b.lastIndexOf("/") + 1); };
 

@@ -1743,8 +1743,8 @@
     }
     return fApplyHam(F, skip, null);
   }
-  // Kimin için: ürün o cinsiyete uyuyor mu (katalogda cinsiyeti yazılmamış ürün herkese uyar)
-  const kimeUyar = (x, k) => k === "all" || (x.kat && !(x.g || []).length) || (x.g || []).includes(k);
+  // Kimin için: ürün o cinsiyete uyuyor mu (katalogda kimin için olduğu yazılmamış ürün kadın ve erkekte görünür; çocukta görünmez: yetişkin ayakkabısı çocuk listesine girmesin)
+  const kimeUyar = (x, k) => k === "all" || (k !== "cocuk" && x.kat && !(x.g || []).length) || (x.g || []).includes(k);
   const discOK = (x, i) => i === 1 ? x.pct > 0 : x.pct >= i;
   /* Son 24 saat: Dipbu onaylı ve düşüşünü son 24 saatte gördüğümüz ürün. Feed günde dört kez okunur. Düşüşün görüldüğü
      an (dz) veride varsa ona bakılır; yoksa yalnızca bugün (Türkiye saatiyle) düştüğü kesin olanlar alınır.
