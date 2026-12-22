@@ -67,6 +67,11 @@ y = yb(); y.S.canli = { at: new Date(D0 - 12 * 36e5).toISOString() }; await y.ba
 y = yb(); y.S.ana = y.S.canli = { donem: new Date(D0 - 12 * 36e5).toISOString(), at: new Date(D0 - 11 * 36e5).toISOString() }; await y.bak("13:37:00"); const e1 = y.S.gitti.length; await y.bak("13:45:00"); bak("yayın: dönem 100 dakikada okunmadıysa haber", !e1 && y.S.gitti.length === 1 && y.S.gitti[0].baslik === "Fiyatlar güncellenmedi", y.S.gitti);
 y = yb(); y.S.kopuk = 1; await y.bak("14:37:00"); bak("yayın: ağ hatasında yanlış haber yok", !y.S.gitti.length);
 
+// --- Eski feed dosyası (bayat.js) ---
+{ const { bayatlar } = require("./bayat.js"), t = T(GUN + "12:26:00"), m = (s, saat, r = {}) => ({ cfg: { store: s }, r: Object.assign({ items: 5 }, r), tz: { lm: new Date(t - saat * 36e5).toUTCString() } }), g = (...x) => bayatlar([m("a", 0.2), m("b", 0.3), m("c", 12.2), ...x], t).gizle.join();
+  bak("eski dosya: 36 saati geçen gizlenir, geçmeyen kalır", g(m("x", 35), m("y", 37)) === "y");
+  bak("eski dosya: fiyatı sayfasından okunan gizlenmez; ilk okumayı bekleyen en çok 9 gün", g(m("x", 200, { sayfaFiyat: 1 })) === "" && g(m("x", 170, { ilkOkuma: true })) === "" && g(m("x", 220, { ilkOkuma: true })) === "x"); }
+
 // --- Yayın kapısı (tools/yayin-kapisi.js) ---
 const { veriMi, uyariMi } = require("../yayin-kapisi.js"), BOT = "dipbu-bot@users.noreply.github.com", VER = ["data/products.js", "data/detay/gap.js", "data/yenileme.json", "indirim/x-1.html", "index.html", "tools/feed/last-run.json", "sitemap.xml"];
 bak("kapı: yalnız botun ürettiği dosyalar veri yayınıdır", veriMi([BOT, BOT], VER));

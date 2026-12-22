@@ -375,7 +375,7 @@ async function readStore(cfg) {
   rows.forEach(r => { r.pz = puan(r); r.ol = olculen(r) ? 1 : 0; r.se = secilir(r) ? 1 : 0; if (olculen(r)) sayac.gercek++; else if (dususYok(r)) sayac.sahte++; else sayac.yeni++; });
   if (elenen) console.log("     seçili marka / ürün tipi dışında kalan satır: " + elenen);
   return { items, groups: groups.size, gor: JSON.parse(JSON.stringify(gor)),   // kopya: satırlar feed metnini bellekte tutmasın (bütün mağazalar birlikte bekler)
-    prices, sayac, alanlar, sayfaFiyat, degisti, beden: BZ ? BZ.sayac : undefined };
+    prices, sayac, alanlar, sayfaFiyat, ilkOkuma: !!cfg.sayfaFiyat && !(BDURUM.fiyatBas || {})[cfg.store], degisti, beden: BZ ? BZ.sayac : undefined };
 }
 
 /* Mağazanın listeleri: dip listesi (rows), sınırsız sayım (aday) ve katalog. Bütün mağazalar okunup daha ucuzu başka mağazada
