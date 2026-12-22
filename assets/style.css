@@ -1675,6 +1675,7 @@ div.jt-pk{cursor:default}
 .av-s h2{display:flex;align-items:center;gap:8px}
 .av-s h2 svg{width:20px;height:20px;flex:none;fill:none}
 .av-s > p{margin:6px 0 14px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.av-s > .btn.accent + .btn.line{margin-top:8px}
 .av-madde{margin:8px 0 14px;padding-left:18px;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
 .av-madde li+li{margin-top:6px}
 .av-s .fld-chk{margin:4px 0 14px}
