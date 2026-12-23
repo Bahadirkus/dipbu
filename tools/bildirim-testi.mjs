@@ -154,6 +154,10 @@ try {
       }
       const v = await kur({ no: 9, INCELEME_KOD_OZETI: await SAYFA.ozetUret("YENILENMIS-KOD-0003") }), e = await v.gir(INC), w = await v.gir("YENILENMIS-KOD-0003"); await v.m.dispose(); fs.rmSync(dir, { recursive: true, force: true });
       bak("kod: kod değişince eskisi çalışmaz, yenisi çalışır", e.st === 401 && w.st === 200 && w.j.plus, [e, w]);
+      for (const [no, ad, b, c] of [[20, "süresi içinde açar", 60e3, 1], [21, "süresi dolunca açmaz", -1e3, 0], [22, "3 saatten uzun süreliyi kabul etmez", 4 * 3600e3, 0]]) {   // emülatör denemesi (.github/workflows/android-deneme.yml)
+        const g = new MF.Miniflare(secenek({ GECICI_KOD_OZETI: Date.now() + b + "|" + I })), k = String(await g.ready).replace(/\/$/, ""), r = await fetch(k + "/hak/davet", { method: "POST", headers: { origin: KOKEN, "content-type": "application/json", "x-dipbu-cihaz": cihazAd("gecici-" + no) }, body: JSON.stringify({ kod: INC }) }), j = await r.json(); await g.dispose();
+        bak("kod: süreli deneme kodu " + ad, c ? r.status === 200 && j.plus : r.status === 401 && !j.plus, [r.status, j]);
+      }
       const m4 = new MF.Miniflare(Object.assign(secenek({ TEST_KOD_OZETI: S }), { ratelimits: { RL: { namespace_id: "1001", simple: { limit: 8, period: 60 } } } })), k4 = String(await m4.ready).replace(/\/$/, ""), l = [], kisaL = [];
       const at = async kod => (await fetch(k4 + "/hak/davet", { method: "POST", headers: { origin: KOKEN, "content-type": "application/json", "x-dipbu-cihaz": cihazAd("deneyen") }, body: JSON.stringify({ kod }) })).status;
       for (let q = 0; q < 20; q++) l.push(await at("YANLIS-KOD-1234567-" + q)); for (let q = 0; q < 12; q++) kisaL.push(await at("KUPON" + q)); await m4.dispose();

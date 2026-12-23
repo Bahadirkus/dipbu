@@ -588,7 +588,7 @@ final class MagazaEkrani extends ComponentDialog {
     // Kullanıcının bir adımı kaldıysa: "Devam et" düğmesi varsa ne yapacağı da yazılır
     private String devamli(String m) { return i.resume.isEmpty() ? m : m + ", sonra Devam et"; }
 
-    private static final List<String> ACIKLAYAN = Arrays.asList("login", "self", "stuck", "cart", "sec");
+    private static final List<String> ACIKLAYAN = Arrays.asList("login", "self", "stuck", "cart", "sec", "bos");
 
     private void ileti(String kod) {
         if (kapandi) return;
@@ -612,6 +612,7 @@ final class MagazaEkrani extends ComponentDialog {
             case "self": birak("Bilgilerini gir"); break;
             case "cart": birak(i.resume.isEmpty() ? "Ürünlerin sepette" : devamli("Sepetini kontrol et")); break;
             case "stuck": case "manual": birak("Kalan adım sende"); break;
+            case "bos": birak("Ürün eklenemedi"); break;   // sepet boş: sürdürülecek adım yok
             case "pay": birak(fark.isEmpty() ? "Ödemeye hazır" : fark); break;
             default: break;
         }
@@ -620,7 +621,7 @@ final class MagazaEkrani extends ComponentDialog {
     /** Hazırlık ekranını kaldırır, sayfayı kullanıcıya açar */
     private void ac() {
         // Ödeme ekranına ulaşıldıysa ya da ürün hiç eklenemediyse sürdürülecek bir şey yoktur
-        devam.setVisibility(i.resume.isEmpty() || evre != 3 || "pay".equals(sonKod) || sonKod.isEmpty() ? View.GONE : View.VISIBLE);
+        devam.setVisibility(i.resume.isEmpty() || evre != 3 || "pay".equals(sonKod) || "bos".equals(sonKod) || sonKod.isEmpty() ? View.GONE : View.VISIBLE);
         if (!ortuAcik()) return;
         kayit("BITTI " + sonKod);
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

@@ -7,6 +7,7 @@ on:
     inputs:
       magazalar: { description: "Sepeti de denenecek mağazalar (boşlukla ayrılır, ör. puma dagi)", required: false, default: "" }
       yalniz: { description: "Yalnız mağazalar (1)", required: false, default: "" }
+      haklar: { description: "Plus isteyen bölümler de denensin (1): Mankende gör, fotoğraftan kombin, AI sohbet; birkaç görsel üretir", required: false, default: "" }
   pull_request:
     branches: [main]
     paths: ["mobile/**", "tools/android-deneme.mjs", ".github/workflows/android-deneme.yml"]
@@ -16,7 +17,7 @@ concurrency: { group: "android-deneme-${{ github.ref }}", cancel-in-progress: tr
 jobs:
   dene:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       IMAJ: "system-images;android-36;google_apis;x86_64"
       MAGAZALAR: ${{ inputs.magazalar }}
@@ -44,6 +45,20 @@ jobs:
           node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f,"utf8"));delete c.android.includePlugins;fs.writeFileSync(f,JSON.stringify(c,null,2))'
           npx cap sync android && cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug assembleRelease lintVitalRelease
           ls -la app/build/outputs/apk/*/
+      # Plus isteyen bölümler için süreli kod: rastgele üretilir, kayda ve depoya yazılmaz; Worker'a yalnız özeti gider (api/ozet.js), iş bitince silinir
+      - name: Süreli deneme kodu
+        if: inputs.haklar == '1'
+        working-directory: api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node -e '
+            const c=require("crypto"),fs=require("fs"),kod=c.randomBytes(12).toString("hex").toUpperCase().slice(0,24),tuz=c.randomBytes(16);
+            console.log("::add-mask::"+kod); let g=Buffer.from(kod); for(let i=0;i<6;i++)g=c.pbkdf2Sync(g,tuz,100000,32,"sha256");
+            fs.appendFileSync(process.env.GITHUB_ENV,"DIPBU_DENEME_KOD="+kod+"\n");
+            fs.writeFileSync("/tmp/ozet",(Date.now()+2*3600e3)+"|pbkdf2-sha256$100000x6$"+tuz.toString("hex")+"$"+g.toString("hex"))'
+          npx --yes wrangler@4 secret put GECICI_KOD_OZETI < /tmp/ozet; rm /tmp/ozet
       - name: Emülatörde dene
         run: |
           for i in $(seq 120); do [ -f /tmp/avd.bitti ] && break; sleep 2; done; tail -c 300 /tmp/sdk.log; ls -la /dev/kvm
@@ -68,9 +83,16 @@ jobs:
           import glob,os
           from PIL import Image
           os.makedirs('/tmp/k')
-          for f in glob.glob('cikti/08*.png')+glob.glob('cikti/10*.png')+glob.glob('cikti/hata*.png'): Image.open(f).convert('RGB').resize((432,960)).save('/tmp/k/'+os.path.basename(f)[:-4]+'.jpg',quality=60)"
-          echo BAS_B64; tar cz -C /tmp/k . | base64 -w 1000; echo SON_B64
+          for f in glob.glob('cikti/08*.png')+glob.glob('cikti/10*.png')+glob.glob('cikti/hata*.png')+glob.glob('cikti/*-[12345]-*.png'): Image.open(f).convert('RGB').resize((432,960)).save('/tmp/k/'+os.path.basename(f)[:-4]+'.jpg',quality=60)"
+          cp cikti/*.log /tmp/k/ 2>/dev/null; echo BAS_B64; tar cz -C /tmp/k . | base64 -w 1000; echo SON_B64
           exit $K
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-deneme, path: "cikti", if-no-files-found: ignore }
+      - name: Süreli kodu sil
+        if: always() && inputs.haklar == '1'
+        working-directory: api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: echo y | npx --yes wrangler@4 secret delete GECICI_KOD_OZETI

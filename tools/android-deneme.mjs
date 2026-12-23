@@ -4,7 +4,7 @@
    Kullanım: node tools/android-deneme.mjs <çıktı klasörü> [mağaza…]
      Mağaza verilirse sepet akışı o mağazalarda gerçekten denenir (mağaza başına bir açılış; ürün ve uydurma adres: tools/sepet-olcum.js).
    ADB=adb yolu · Sonuç: <çıktı>/sonuc.json; bir denetim kalırsa çıkış kodu 1. */
-import { execFileSync, spawn } from "node:child_process";
+import { spawnSync, execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -181,14 +181,20 @@ async function uygulama() {
 /* ---------- Mağaza sepeti ---------- */
 async function magaza(m) {
   console.log("Mağaza: " + m);
-  let betik; try { betik = Buffer.from(execFileSync(process.execPath, ["tools/sepet-olcum.js", m, "1"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }), "base64").toString("utf8"); } catch (e) { ok(m + ": ürün bulundu", false); return; }
+  // Canlı katalogdan iki ayrı kategoriden iki ürün: birinde ilk, ötekinde son beden (tek açılış)
+  const sr = spawnSync(process.execPath, ["tools/sepet-olcum.js", m, "2"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1" }) }); if (sr.status) { ok(m + ": ürün bulundu", false, sr.stderr); return; }
+  const betik = Buffer.from(sr.stdout, "base64").toString("utf8"), urun = JSON.parse(sr.stderr.slice(sr.stderr.indexOf("URUN ") + 5));
+  urun.forEach((x, i) => console.log("  ürün #" + i + ": " + x.sz + " · " + x.f + " TL · " + x.n + " · " + x.u));
   adb("shell", "am", "force-stop", PK); adbS("logcat", "-c"); baslat();
   const gun = fs.createWriteStream(path.join(OUT, m + ".log")), lc = spawn(ADB, ["logcat", "-v", "raw", "-s", "DIPBU-KAYIT:I", "AndroidRuntime:E"]); let tum = ""; lc.stdout.on("data", d => { tum += d; gun.write(d); });
   try {
     for (let i = 0; i < 3; i++) { const p = await uyg(); if (!p) break; await bekle(2500); try { await p.js(betik); } catch (e) {} p.kapat(); await bekle(2500); if (i === 1) foto(m + "-1-sepetim"); if (/sayfa geldi/.test(tum)) break; }
     await kadar(() => /sayfa geldi/.test(tum), 30000); await bekle(5000); foto(m + "-2-hazirlik");
-    await kadar(() => /BITTI/.test(tum), 170000, 1000); await bekle(3000); foto(m + "-3-sonuc");
+    await kadar(() => /BITTI/.test(tum), 240000, 1000); await bekle(3000); foto(m + "-3-sonuc");
     const son = (tum.match(/([\d.]+) BITTI ?(\w*)/) || []), durum = (tum.match(/durum: .*/g) || []).pop() || "";
+    const adim = tum.split("\n").filter(x => /adim: (beden|sepette|tek secenek|olcu|sonuc|eklenemedi|adet|sepet|durdu|kart|kod|hata|odemeye|telefon|yonlendirilen)|durum:|eklendi:|sepet: |BITTI/.test(x)); console.log(adim.map(x => "    " + x.slice(0, 260)).join("\n"));
+    urun.forEach((x, i) => ok(m + ": #" + i + " sepette, bedeni doğru (" + (x.sz || "bedensiz") + ")", new RegExp("(sepette beden dogrulandi|sonuc) #" + i + "(\\D|$)").test(tum) && !new RegExp("(yanlis beden|eklenemedi) #" + i + "(\\D|$)").test(tum)));
+    try { const p = await uyg(); if (p) { console.log("    Dipbu sepet ekranı: " + String(await p.js('(document.getElementById("app")||{}).innerText||""')).replace(/\s+/g, " ").slice(0, 1200)); p.kapat(); } } catch (e) { console.log("    Dipbu ekranı okunamadı: " + e.message); }
     ok(m + ": akış", son[2] === "pay", (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
     if (son[2]) {   // kod almak için başka uygulamaya geçip simgeden dönen kullanıcı mağaza sayfasını yerinde bulmalı
       tus("KEYCODE_HOME"); await bekle(1500); baslat(); await bekle(2000); foto(m + "-4-donus");
