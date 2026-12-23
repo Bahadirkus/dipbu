@@ -177,8 +177,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
         sh().querySelector("[data-cart-ac]").click(); await bekle(400);
         bak("site sepeti: ürünler mağazanın sitesinde açılabilir", !!sh().querySelector('a.step-link[href^="https:"]') && s.hatalar.length === 0, s.hatalar.join(" | ")); s.w.close(); }
-      // Ödeme ekranına geçilemeyen mağaza (Hatemoğlu T.C., Saat&Saat onay kodu istiyor): "Sepete git" yazar, sepette durur, adres verilmez
-      for (const s of ["hatemoglu", "saatsaat"]) { const x = urun(s); if (!x) continue;
+      // Ödeme ekranına geçilemeyen mağaza (Saat&Saat onay kodu istiyor): "Sepete git" yazar, sepette durur, adres verilmez
+      { const x = urun("hatemoglu"); if (x) { const h = await kur(true, [x]), yz = (h.t.d.querySelector("[data-cart-auto]") || {}).textContent; await h.bas("[data-cart-auto]");
+        bak("sepet: Hatemoğlu 'Ödemeye geç' yazar, adres verilir, T.C. sorulmaz", yz === "Ödemeye geç" && h.acilan.length === 1 && /"sadeceSepet":0/.test(h.acilan[0].fill) && /Caferağa/.test(h.acilan[0].fill) && !/"tc":/.test(h.acilan[0].fill), yz + " " + h.acilan.length); h.t.w.close(); } }
+      for (const s of ["saatsaat"]) { const x = urun(s); if (!x) continue;
         const h = await kur(true, [x]), b = h.t.d.querySelector("[data-cart-auto]"), yz = (b || {}).textContent; await h.bas("[data-cart-auto]");
         bak("sepet: " + s + " 'Sepete git' yazar, sepette durur, adres verilmez ve sorulmaz", yz === "Sepete git" && h.acilan.length === 1 && /"sadeceSepet":1/.test(h.acilan[0].fill) && !/Caferağa/.test(JSON.stringify(h.acilan[0])) && !h.t.d.querySelector(".cadres"), yz + " " + h.acilan.length); h.t.w.close(); }
       // "Ürün ekle" en düşük fiyat sırasıyla açılmaz: önerilen sıra, sepettekinin cinsiyeti, eksik tutarı tamamlayan fiyat
@@ -2181,7 +2183,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       t.w.DIPBU_UYGULAMA = { ios: "https://apps.apple.com/tr/app/dipbu/id1", android: "https://play.google.com/store/apps/details?id=app.dipbu" };
       await tikla(t, ".ai-bar .jt-pill", 300);
       const jsh2 = t.d.getElementById("sheet");
-      bak("jeton ekranı (site, mağaza adresi var): paketler var, satın alma düğmesi yerine “Uygulamadan satın al”", !!jsh2 && /20 jeton/.test(jsh2.textContent) && /89 TL/.test(jsh2.textContent) && /119 TL/.test(jsh2.textContent) && !jsh2.querySelector("[data-satin], [data-plus-al], .jt-not") && /Uygulamadan satın al/.test(jsh2.textContent), jsh2 ? jsh2.textContent.slice(0, 220) : "");
+      bak("jeton ekranı (site, mağaza adresi var): paketler var, satın alma düğmesi yerine “Uygulamadan satın al”", !!jsh2 && /20 jeton/.test(jsh2.textContent) && /89,99 TL/.test(jsh2.textContent) && /119,99 TL/.test(jsh2.textContent) && !jsh2.querySelector("[data-satin], [data-plus-al], .jt-not") && /Uygulamadan satın al/.test(jsh2.textContent), jsh2 ? jsh2.textContent.slice(0, 220) : "");
       await tikla(t, "#sheet [data-close-sheet]", 300);
       bak("haklar: JS hatası yok (site)", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
@@ -2844,7 +2846,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const tikla = async (t, sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 300); return true; };
     for (const uyg of [false, true]) {
       const ad = uyg ? "uygulama" : "site", sf = t => uyg ? t.w.location.hash.slice(1) : t.w.location.pathname + t.w.location.search;
-      const t = await ac(uyg ? "/" : "/sepet", w => { w.localStorage.clear(); if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} };
+      const t = await ac(uyg ? "/" : "/sepet", w => { w.localStorage.clear(); if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuGeri: { izin: async o => { w.__geri.push(o.acik); } } } }; w.__geri = [];
         w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu-api/.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
       const pencere = () => !!t.d.getElementById("sheet"), geri = async () => { t.w.history.back(); await bekle(600); };
       if (uyg) { t.w.location.hash = "#/sepet"; await bekle(500); }
@@ -2860,6 +2862,13 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const g1 = sf(t); await geri();
       bak("geri (" + ad + "): pencere kapanır kapanmaz sekme değişince sekme açılır, geri tek basışta listeye", /^\/kategoriler/.test(g1) && sf(t) === l2, g1 + " → " + sf(t));
       bak("geri (" + ad + "): JS hatası yok, geçmiş büyümüyor", t.hatalar.length === 0 && t.w.history.length <= n0 + 2, t.hatalar.join(" · ") + " " + n0 + " → " + t.w.history.length);
+      if (uyg) {   // iPhone'da kenardan kaydırarak geri (DipbuGeri): yalnız gidilecek sayfa varken ve üstte pencere yokken açık
+        const izin = t.w.__geri; bak("kenardan geri: uygulama açılınca kapalı, gidilecek sayfa olunca açık", izin[0] === false && izin[1] === true, izin.join());
+        t.w.location.hash = "#/marka/koton"; await bekle(700); await t.durul(); izin.length = 0; await tikla(t, "#app [data-fopen]", 400);
+        const a1 = pencere() && izin.join(); await tikla(t, "#sheet [data-close-sheet]", 700); const a2 = izin.join();
+        const tr = t.d.createElement("div"); tr.className = "tr"; t.d.body.appendChild(tr); await bekle(50); tr.remove(); await bekle(50);
+        bak("kenardan geri: alt pencere ve yüz tarama açıkken kapalı, kapanınca yeniden açık", a1 === "false" && a2 === "false,true" && izin.join() === "false,true,false,true", a1 + " | " + a2 + " | " + izin.join());
+      }
       t.w.close();
     }
     if (!katVar) return;

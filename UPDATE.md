@@ -71,7 +71,8 @@ Sitede her sayfanın kendi adresi ve kendi HTML dosyası vardır (dipbu.app/kupo
 ## Plus ve jeton fiyatını App Store'a yazma (23 Aralık 2026, `api/magaza-fiyat.js`)
 - Yönetim > Fiyatlar: kaydet, "App Store'a gönder", son onay. Fiyat App Store'dan geri okununca yürürlüğe girer. Saatte bir okunur; App Store Connect'te doğrudan değişen fiyat kendiliğinden kayda geçer ve Özet'te 7 gün yazar.
 - Gizli değişkenler (Cloudflare > `dipbu-api`, tür Secret): `APPLE_FIYAT_KEY` (.p8 içeriği), `APPLE_FIYAT_KEY_ID`. Anahtar: App Store Connect > Users and Access > Integrations > App Store Connect API > Team Keys, rol **App Manager** (fiyat değiştirebilen en dar rol). Issuer ID `APPLE_IAP_ISSUER`'dan alınır; farklıysa `APPLE_FIYAT_ISSUER`. Anahtar yoksa fiyat elle değiştirilip onaylanır.
-- Denetim: `/saglik` → `fiyat.gecerli`, `fiyat.hata`. Test: `node tools/fiyat-testi.mjs` (gerçek fiyata dokunmaz).
+- Google Play: aynı onayla gider. Ek anahtar yok, `GOOGLE_PLAY_SA` hesabına Play Console'da yalnız app.dipbu için "Manage store presence" izni gerekir. Ürün başına tek açık temel plan ya da satın alma seçeneği olmalı; yalnız Türkiye fiyatı değişir. Bir mağaza almazsa öteki yürür, eksik olan ekranda yazar. Google'da şimdiki aboneler eski fiyatta kalır.
+- Denetim: `/saglik` → `fiyat` ve `fiyatGoogle` (`gecerli`, `hata`, `urun`: okunan, `farkli`: kayıttan farklı fiyat sayısı). Test: `node tools/fiyat-testi.mjs` (gerçek fiyata dokunmaz).
 
 ## Uygulamada otomatik sepet (v46, yalnızca iOS/Android uygulaması)
 

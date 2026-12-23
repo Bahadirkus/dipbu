@@ -1368,6 +1368,7 @@
       if (e.touches.length !== 1) { cok = true; return; }
       cok = false;
       const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; s0 = gal.scrollLeft; yon = 0; kaydi = false;
+      if (NATIVE && NP.DipbuGeri && stack.length > 1 && x0 < 20) yon = 2;   // sol kenar: kenardan kaydırarak geri (aşağıda); galeri dokunuşu tutarsa hızlı fiske çalışmıyordu
       sx = t.clientX; st = performance.now(); hiz = 0;
     }, { passive: true });
     gal.addEventListener("touchmove", e => {
@@ -2686,9 +2687,10 @@
     flo: "https://checkout.flo.com.tr/basket" };      // sepeti ayrı alt alanda: tam adres yazılır, sürücü durumunu iki alan arasında taşır
   const SEPET_DENENMEDI = Object.keys(BRANDS).filter(s => BRANDS[s].yeni);   // yönetimden yeni eklenen mağaza (campaigns.js "yeni"): sepeti henüz gerçek mağazada denenmedi, ürünler mağazada açılır
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
-  // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok; Hatemoğlu ve Saat&Saat Bahadır'ın kararı (22 Aralık).
-  // Taç, Linens, Fitmoda (kod) ve Konyalı Saat (güvenlik doğrulaması) ödemeye götürülür: form dolar, o adımı kullanıcı geçer, "Devam et" sürdürür
-  const SEPET_YALNIZ = load("ir-kayit", 0) === 1 && load("ir-tam", 0) === 1 ? {} : { kutahyaporselen: "üyelik istiyor", hatemoglu: "T.C. kimlik numarası istiyor", saatsaat: "telefonuna onay kodu gönderiyor" };
+  // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok; Saat&Saat Bahadır'ın kararı (22 Aralık).
+  // Taç, Linens, Fitmoda (kod) ve Konyalı Saat (güvenlik doğrulaması) ödemeye götürülür: form dolar, o adımı kullanıcı geçer, "Devam et" sürdürür.
+  // Hatemoğlu da öyle (Bahadır, 23 Aralık): T.C. kimlik numarası Dipbu'da sorulmaz ve saklanmaz, mağaza isterse kullanıcı mağazanın kutusuna yazar
+  const SEPET_YALNIZ = load("ir-kayit", 0) === 1 && load("ir-tam", 0) === 1 ? {} : { kutahyaporselen: "üyelik istiyor", saatsaat: "telefonuna onay kodu gönderiyor" };
   const sepetYazi = s => SEPET_YALNIZ[s] ? "Sepete git" : "Ödemeye geç";
   // Sürücü önce siteden okunur (mağaza sayfası değişince uygulama güncellemesi beklemeden düzeltilebilsin), olmazsa paketteki kopya kullanılır
   // Ölçüm kipi (tools/sepet-olcum.sh, yalnızca geliştirme derlemesinde kullanılır): paketteki sürücü denenir, adım kaydı açılır, ortaklık bağlantısına tıklanmaz
@@ -3996,7 +3998,7 @@
   /* Fiyatlar. Uygulamada YALNIZCA mağazanın (App Store / Google Play) verdiği fiyat yazılır: çekilen tutar odur; gelene kadar "…" görünür.
      Sitede yönetimden girilip yürürlüğe giren fiyat (HAK.fiyat). İndirim (üstü çizili fiyat, yüzde, tarih) yalnızca sunucudaki indirimli
      fiyat ekrandaki fiyatla aynıysa gösterilir; yıllık ve jeton karşılaştırmaları ekrandaki fiyatlardan hesaplanır. */
-  const FIYAT_ILK = { plus_aylik: 99, plus_yillik: 699, jeton_20: 49, jeton_40: 89, jeton_60: 119 }, FIYAT_MAGAZA = {};
+  const FIYAT_ILK = { plus_aylik: 99.99, plus_yillik: 699.99, jeton_20: 49.99, jeton_40: 89.99, jeton_60: 119.99 }, FIYAT_MAGAZA = {};
   const tlYazi = n => n.toLocaleString("tr-TR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL";
   const fiyatKayit = u => (HAK && HAK.fiyat && HAK.fiyat[u]) || { fiyat: FIYAT_ILK[u] };
   const fiyatYazi = u => SATIN ? FIYAT_MAGAZA[u] || "" : tlYazi(fiyatKayit(u).fiyat);
@@ -8531,6 +8533,17 @@
     if (stack.length > 1) history.back();
     else { stack.length = 0; go(parent || "#/"); }
   }
+  /* iPhone uygulamasında sol kenardan sağa kaydırınca geri gidilir. Hareketi iOS'un kendisi çizer (CapacitorView.swift, DipbuGeri) ve geçmişte
+     bir adım geri gider; burada yalnız ne zaman açık olduğu söylenir: gidilecek sayfa varken, alt pencere ya da yüz tarama ekranı açık değilken.
+     Ekranlar tek tek haber vermez: sayfa ve üstüne açılanlar izlenir. Sitede Safari'nin, Android'de telefonun kendi hareketi çalışır. */
+  if (NATIVE && NP.DipbuGeri && window.MutationObserver) (function () {
+    let son = null;
+    const bak = () => {
+      const acik = stack.length > 1 && !document.querySelector("#sheet, .tr"); if (acik === son) return;
+      son = acik; try { const s = NP.DipbuGeri.izin({ acik }); if (s && s.catch) s.catch(() => {}); } catch (e) {}
+    };
+    const g = new MutationObserver(bak); g.observe(document.body, { childList: true }); g.observe(document.getElementById("app"), { childList: true }); bak();
+  })();
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* Sayfanın başına dön. Tarayıcının kendi yumuşak kaydırması bazı ortamlarda (uygulama içi görünüm)
