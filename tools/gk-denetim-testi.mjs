@@ -5,12 +5,13 @@ import fs from "node:fs"; import path from "node:path"; import { createRequire }
 import * as D from "../api/denetim.js";
 const require = createRequire(import.meta.url), KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), oku = (...p) => fs.readFileSync(path.join(KOK, ...p), "utf8");
 const sonuc = []; const bak = (ad, ok, ay) => { sonuc.push(!!ok); console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : "  (" + JSON.stringify(ay) + ")")); };
-const dis = { rol: "dis", k: "mont", tur: "coat", ad: "Kaşe Kaban" }, K = o => ({ color: "black", pattern: "plain", collar: "notched lapel", length: "hip", closure: "double-breasted buttons", sleeve: "long", ...o });
+const dis = { rol: "dis", k: "mont", tur: "coat", ad: "Kaşe Kaban" }, K = o => ({ color: "black", color2: "none", pattern: "plain", collar: "notched lapel", length: "hip", closure: "double-breasted buttons", sleeve: "long", ...o });
 const f = (a, b, u = dis, p) => D.kiyas(u, a, b, p).join();
 bak("kıyas: aynı parça uyar; yakın renk ve bir basamak boy uyar", !f(K(), K()) && !f(K({ color: "navy" }), K()) && !f(K({ length: "mid-thigh" }), K()));
 bak("kıyas: yaka, boy, kapama, kol, renk, desen farkı yakalanır", f(K({ collar: "stand collar" }), K()) === "yaka" && f(K({ length: "knee" }), K()) === "boy" && f(K({ closure: "single-breasted buttons" }), K()) === "kapama" && f(K({ sleeve: "short" }), K()) === "kol" && f(K({ color: "camel" }), K()) === "renk" && f(K({ pattern: "checked" }), K()) === "desen");
 bak("kıyas: okunamayan tarif uymuyor sayılır", f(null, K()) === "okunamadı" && D.tarifCoz(dis, "anlamadım") === null && D.tarifCoz(dis, JSON.stringify(K({ collar: "bilmem" }))) === null);
-const ay = { rol: "ayak", k: "bot" }, A = o => ({ color: "black", pattern: "plain", kind: "ankle boot", laces: "no", heel: "flat", ...o });
+const DS = (color, color2) => K({ color, color2, pattern: "checked" }); bak("kıyas: desenli parçada iki renk de tutmalı (gri kareli gömlek yerine renkli kareli yakalanır)", f(DS("red", "blue"), DS("white", "light grey")) === "renk" && f(DS("white", "red"), DS("white", "light grey")) === "renk" && !f(DS("light grey", "white"), DS("white", "dark grey")));
+const ay = { rol: "ayak", k: "bot" }, A = o => ({ color: "black", color2: "none", pattern: "plain", kind: "ankle boot", laces: "no", heel: "flat", ...o });
 bak("kıyas: botun boyu yalnız pantolon altında önemsizdir; bağcık her zaman önemlidir", !f(A(), A({ kind: "tall boot" }), ay, true) && f(A(), A({ kind: "tall boot" }), ay, false) === "tür" && f(A(), A({ laces: "yes" }), ay, true) === "bağcık");
 bak("ürün adı tarifi düzeltir", D.adDuzelt({ rol: "dis", ad: "Kadın Kruvaze Şal Yaka Kısa Kaşe Kaban" }, K({ closure: "zip", length: "knee" })).collar === "shawl collar" && D.adDuzelt({ rol: "dis", ad: "Kadın Dik Yaka Kaban" }, K()).collar === "stand collar" && D.adDuzelt({ rol: "dis", ad: "Kadın Kısa Kaban" }, K({ length: "knee" })).length === "hip" && D.adDuzelt({ rol: "dis", ad: "Kısa Kollu Ceket" }, K({ length: "knee" })).length === "knee");
 const YOK = { "bag or bag strap": "no", scarf: "no", hat: "no", gloves: "no", "wristband or watch": "no", sunglasses: "no", necklace: "no" };
@@ -27,7 +28,7 @@ if (MF) {
 import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Defter, Avatar, Bildirim }; import { gkMankenUret } from "./manken.js";
 const G = new Uint8Array([255, 216, 255, 224, 9, 9, 9, 9]), S = { gorsel: 0, soru: 0, istem: "", mod: "" };
 const IM = () => { const o = { transform: () => o, draw: () => o, output: async () => ({ response: () => new Response(G) }) }; return o; };
-const TAR = { color: "black", pattern: "plain", collar: "notched lapel", length: "mid-thigh", closure: "double-breasted buttons", sleeve: "long", neck: "crew neck", kind: "jeans", cut: "straight", ripped: "no" };
+const TAR = { color: "black", color2: "none", pattern: "plain", collar: "notched lapel", length: "mid-thigh", closure: "double-breasted buttons", sleeve: "long", neck: "crew neck", kind: "jeans", cut: "straight", ripped: "no" };
 const AI = { async run(m, o) {
   if (o.multipart) { S.gorsel++; S.n = (S.n || 0) + 1; S.istem = (await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData()).get("prompt"); return { image: btoa(String.fromCharCode(...G)) }; }
   S.soru++; const t = o.messages[0].content[0].text, usage = { prompt_tokens: 400, completion_tokens: 60 }; let c = { ...TAR };
