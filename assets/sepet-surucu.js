@@ -413,7 +413,6 @@ window.DIPBU_DRV = function (CFG) {
   /* ---------- sepete ekle ---------- */
   var ADD = /^(sepete ekle|sepete at|sepete ekleyin|sepetime ekle|hemen sepete ekle|add to cart|add to bag|add to basket|sepete ekle \+)$/;
   var ADDID = /add-?to-?cart|addtocart|add-?to-?basket|addtobasket|add-?basket|sepete-?ekle|btn-?basket/i;
-  function ctxCard(e) { for (var p = e, d = 0; p && p !== document.body && d < 6; p = p.parentElement, d++) if (CARD.test(String(p.className && p.className.baseVal != null ? p.className.baseVal : p.className || ""))) return true; return false; }
   function findAdd(near) {
     var l = [].slice.call(document.querySelectorAll("button,a,input[type=submit],input[type=button],[role=button],pz-button")).filter(function (b) {
       if (b.closest("header,footer,nav")) return false;
@@ -496,7 +495,6 @@ window.DIPBU_DRV = function (CFG) {
     post("add"); hookNet();
     if (document.readyState !== "complete") await sakin(6000);      // sayfa tam bitmeden başlandıysa: kendi istekleri durulsun
     for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3 || w === 9) closeOverlays(); }   // sayfa çizilene kadar bekle
-    for (var wm = 0; wm < 12000 && !findAdd(null) && mesgul(); wm += 400) await sleep(400);      // hâlâ yükleniyorsa en çok 12 sn daha
     await sleep(500); closeOverlays();
     var etk = !!it.sz && ETIKET.test(nz(it.sz));
     var tekrar = false, sec = function () { devamYeri("sec"); st.st = ""; st.ad = baslik(); S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? (tekrar ? "Ölçüye dokunup seç, sonra Devam et'e bas." : "Ölçünü seç") : st.boy ? "Bedenin " + it.sz + ". Boyunu seç." : "Bedenini seç"); try { sessionStorage.removeItem("dipbuDok"); } catch (e) {} var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} if (etk) post("olcu"); post("sec"); post("manual"); return "end"; };
@@ -517,8 +515,6 @@ window.DIPBU_DRV = function (CFG) {
     if (here() !== p0 && lastSeg(location.href) !== lastSeg(it.u)) { note("sayfa baska urune gecti: " + here()); return fail("Seçim başka bir ürüne geçti; yanlış ürün eklenmesin diye eklenmedi"); }
     st.img = anaGorsel();
     var btn = findAdd(sz.el);
-    if (!btn && [].slice.call(document.querySelectorAll("button,a,[role=button],span,p,div,strong")).some(function (e) { return e.childElementCount < 3 && (e.textContent || "").length < 60 && /^(urun )?(tukendi|tukenmistir|stokta yok(tur)?|stokta bulunmamaktadir|(stoga |stok )?gelince haber ver|haber ver|satisa kapali)$/.test(txt(e)) && vis(e) && !e.closest("header,footer,nav") && !ctxCard(e); })) return fail("Mağazada tükenmiş");
-    if (!btn) note("dugmeler: " + [].slice.call(document.querySelectorAll("button,[role=button],input[type=submit]")).filter(function (e) { return vis(e) && !e.closest("header,footer,nav"); }).map(function (e) { return txt(e).slice(0, 18); }).filter(Boolean).slice(0, 8).join("/"));
     if (!btn) return fail("Mağaza sayfasında sepete ekle düğmesi bulunamadı");
     if (btn.disabled && !sz.el) { await pickOnly(); btn = findAdd(null) || btn; }
     for (var round = 0; round < 2; round++) {
@@ -809,15 +805,6 @@ window.DIPBU_DRV = function (CFG) {
     }
     var body = fold((document.body && document.body.innerText) || ""), empty = EMPTY.test(body), any = false;
     var seen = CFG.items.map(function (it, i) { var tk = lastSeg(it.u), t2 = S.it[i].seg || ""; var f = (tk.length > 5 && links.some(function (p) { return p.indexOf(tk) >= 0; })) || (t2.length > 5 && links.some(function (p) { return p.indexOf(t2) >= 0; })); if (!f && S.it[i].img && S.it[i].img.length) f = [].slice.call(document.querySelectorAll("img")).some(function (e) { return vis(e) && !e.closest("header,footer,nav") && S.it[i].img.indexOf(gorselAd(e)) >= 0; }); if (!f && it.n) { var nm = fold(it.n); f = nm.length > 12 && body.indexOf(nm) >= 0; } if (f) any = true; return f; });
-    // Sepet gerçekten boşsa sayfadaki "son incelediklerin" ürünü sepette göstermez. Ürünler mağazaya hiç girmemiş demektir: bir kez yeniden eklenir
-    if (empty && !silDugmeleri().length) {
-      if (!S.yenidenEkle && !CFG.dry && S.it.some(function (x) { return x.st === "ok?" || x.st === "ok"; }) && !S.it.some(function (x) { return x.elle; })) {
-        await sleep(2000); await sakin(6000);
-        if (EMPTY.test(fold((document.body && document.body.innerText) || "")) && !silDugmeleri().length) { S.yenidenEkle = 1; S.it.forEach(function (x) { if (x.st !== "err") x.st = ""; x.nav = 0; x.went = 0; }); S.i = 0; S.step = "add"; S.cnav = 0; save(); note("sepet bos kaldi, bir kez yeniden eklenecek"); return ""; }
-        body = fold((document.body && document.body.innerText) || ""); empty = EMPTY.test(body);
-      }
-      if (empty) { seen = seen.map(function () { return false; }); any = false; }
-    }
     // Beden: sepetteki satırda yazan beden istenenle birebir tutmazsa ürün yanlıştır (GAP: tükenen beden seçilince sayfadaki eski beden eklenebiliyor)
     var yanlisBeden = "", okunmayan = 0;
     CFG.items.forEach(function (it, i) {
@@ -917,8 +904,6 @@ window.DIPBU_DRV = function (CFG) {
     if (son.length !== 1 || ara.length > 1 || kargo.length > 1) return null;
     var t = Math.round((son[0] - (kargo[0] || 0)) * 100) / 100, ayni = function (a, b) { return Math.abs(a - b) < 0.06; };
     if (!(t > 0)) return null;
-    // Linens, Taç: indirim satırlarından birinin adı tanınmıyor. Ara toplam − tanınan indirimler − sayfada yazan tek bir tutar = toplam ise satırlar birbirini doğrular
-    if (/^(linens|tac)$/.test(CFG.store || "") && ara.length && ara[0] > t && diger.some(function (x) { return ayni(ara[0] - (topInd.length === 1 ? topInd[0] : ind) - x, t); })) return t;
     return (ara.length ? ayni(ara[0] - ind, t) || topInd.length === 1 && ayni(ara[0] - topInd[0], t) || ayni(ara[0], t) : CFG.items.length === 1 && diger.some(function (x) { return ayni(x, t); })) ? t : null;
   }
   // Adet kutusu okunamayan sepette yazan ürün sayısı ("Sepetim (1)", "2 ürün"): yalnız tutar için; yazılar çelişiyorsa 0
@@ -1182,7 +1167,6 @@ window.DIPBU_DRV = function (CFG) {
       if (/sms|e posta|eposta|email|ticari ileti|kampanya|pazarlama|bulten|haberdar|indirim haber|uye ol|uyelik|hesap olustur|beni hatirla|fatura adresim farkli|kurumsal/.test(lab)) return;
       var must = c.required || /confirm|agreement|sozlesme|contract|kvkk/.test(fold(c.getAttribute("name") || "")) || /okudum|onayliyorum|kabul ediyorum|aydinlatma|on bilgilendirme|mesafeli|sozlesme/.test(lab);
       if (!must || soluk(c)) return;
-      if (/yurt ?disi/.test(lab)) { if (CFG.store === "sportive") return; note("yurt disi onayi isaretlendi"); }
       // Kart adımındaki satış sözleşmesi onayı siparişin son onayıdır: kullanıcı ödemeyi yaparken kendisi işaretler
       if (/mesafeli|on bilgilendirme|satis sozlesmesi/.test(lab) && (payReady() || siparisVar())) return;
       done.set(c, 1); c.click(); if (!c.checked) { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -1256,20 +1240,6 @@ window.DIPBU_DRV = function (CFG) {
     return /kart numarasi|kart uzerindeki (isim|ad)|kart sahibi|son kullanma tarihi|guvenlik kodu|cvv|cvc/.test(b);
   }
   // Telefonla giriş / üye ol duvarı (şifre kutusu yok): numara yazılırsa mağaza SMS kodu gönderir, kullanıcıya bırakılır
-  // Üyeliksiz yol: düğmede açıklama da yazıyorsa (Sportive: "Üye Olmadan Devam Et" + "Üye olmadan tek adımda…") yazının kendisi bulunur, onu saran tıklanır kutuya basılır
-  function misafirBul() {
-    var b = findBtn(document, GUEST); if (b) return b;
-    var y = [].slice.call(document.querySelectorAll("body *")).filter(function (e) { return !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION|H1)$/.test(e.tagName) && (e.textContent || "").length < 60 && GUEST.test(txt(e)) && vis(e) && !panelde(e) && !e.closest("header,footer,nav,#dipbu-serit"); });
-    for (var i = 0; i < y.length; i++) {
-      var k = y[i].closest("button,a,pz-button,[role=button],[role=tab],label"); if (k && (k.textContent || "").length < 250 && !k.disabled) return k;
-      if (getComputedStyle(y[i]).cursor === "pointer") return y[i];
-    }
-    return null;
-  }
-  // Kişisel verinin yurt dışına aktarımına açık rıza kullanıcının kendi kararıdır: işaretlenmez
-  function rizaKutusu(root) {
-    return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { return !c.checked && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && /yurt ?disi/.test(fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + ((c.closest("label") || c.parentElement || {}).innerText || ""))); })[0] || null;
-  }
   function girisDuvari() {
     var dg = [].slice.call(document.querySelectorAll("button,a,pz-button,[role=button],[role=tab]")).filter(function (b) { return vis(b) && !b.closest("header,footer,nav") && /^(giris|giris yap|uye ol|uye girisi|kayit ol|sms ile giris|telefon ile giris)$/.test(txt(b)); });
     if (!dg.length) return false;
@@ -1326,7 +1296,7 @@ window.DIPBU_DRV = function (CFG) {
       // Mağaza telefonu ya da e-postayı kayıtlı üyeye ait sayıp misafir siparişi reddettiyse beklenmez: nedeni söylenip bırakılır
       var uye = ""; try { uye = sessionStorage.getItem("dipbuUye") || ""; } catch (e) {}      // mağazanın servisi söylediyse (Madame Coco)
       // Servis "kayıtlı" dese de sayfadaki misafir formu kabul edebiliyor (M&S): misafir düğmesi varsa önce o denenir, yoksa durulur
-      var uyeDur = uye === "1" && !S.misafir && !misafirBul();
+      var uyeDur = uye === "1" && !S.misafir && !findBtn(document, GUEST);
       if (uyeDur && ++uyeB < 9) continue;
       if (uyeDur || /ayni (telefon numarasina|e ?posta adresine) sahip (aktif )?kullanici|(telefon numarasi|e ?posta adresi) sistemimizde kayitli/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000))) {
         dur("manual", "Telefonun ya da e-postan bu mağazada kayıtlı. Giriş yap.", "cart"); return;
@@ -1368,9 +1338,7 @@ window.DIPBU_DRV = function (CFG) {
       var pw = [].slice.call(document.querySelectorAll("input[type=password]")).filter(function (x) { return vis(x) && x.getBoundingClientRect().bottom + (window.pageYOffset || 0) > -500; })[0];
       // Giriş formu: kutuları beklenmez, yalnız e-postası yazılır. Şifre kutusu ekran dışında olsa da (Saat&Saat) form giriş formudur; içinde adres varsa sayılmaz
       var gf = pw ? pw.form : ([].slice.call(document.querySelectorAll("input[type=password]")).filter(function (x) { return vis(x) && x.form && ![].slice.call(x.form.elements).some(function (el) { return gorunur(el) && /^(ad|soyad|adsoyad|adres|il|ilce)$/.test(kindOf(el)); }); })[0] || {}).form;
-      var gb = misafirBul();
-      // Üyeliksiz form açıldı (adres değişmeden, Sportive): e-posta kutusu giriş formunun dışında duruyorsa giriş duvarı değildir, düğmeye yeniden basılmaz
-      var mf = (S.misafir || CFG.store === "sportive") && [].slice.call(document.querySelectorAll("input")).some(function (x) { return gorunur(x) && kindOf(x) === "eposta" && !(x.form && x.form.querySelector("input[type=password]")); });
+      var gb = findBtn(document, GUEST);
       if (CFG.dry && (pw || gb)) dry.push(gb ? "misafir yolu: " + txt(gb) : "giris duvari");
       // 1) giriş duvarı: üyeliksiz yol yoksa kullanıcıya bırak (şifreye ve SMS girişine dokunulmaz)
       // Misafir siparişte e-postaya doğrulama kodu (OTP) gönderen form: düğmeye basılmaz, kod istenmeden kullanıcıya bırakılır
@@ -1387,7 +1355,7 @@ window.DIPBU_DRV = function (CFG) {
         var fk = [].slice.call(document.querySelectorAll("input")).filter(gorunur), fe = fk.filter(function (x) { return kindOf(x) === "eposta"; })[0];
         if (fe && !fk.some(function (x) { return /^(ad|soyad|adsoyad|tel|adres)$/.test(kindOf(x)); })) { if (!fe.value && a) setVal(fe, a.eposta); dur("manual", "Mağaza e-postana kod gönderebilir. Siparişe Devam Et'e bas, kod gelirse gir."); return; }
       }
-      if (!gb && !mf && (pw ? ![].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && !(pw.form && el.form === pw.form) && /^(ad|soyad|adsoyad|adres|tel|il|ilce)$/.test(kindOf(el)); }) : girisDuvari())) {
+      if (!gb && (pw ? ![].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && !(pw.form && el.form === pw.form) && /^(ad|soyad|adsoyad|adres|tel|il|ilce)$/.test(kindOf(el)); }) : girisDuvari())) {
         if (CFG.dry) break;
         dur("login", "Bu mağaza üyelik istiyor. Giriş yap ya da üye ol.", "cart"); return;
       }
@@ -1463,12 +1431,11 @@ window.DIPBU_DRV = function (CFG) {
           return al.length >= 1 && al.length <= 2 && al.every(function (x) { return x.type !== "password" && (kindOf(x) === "eposta" || !x.required); }) && al.some(function (x) { return kindOf(x) === "eposta" && x.value; });
         })[0];
         var eb = ef && [].slice.call(ef.querySelectorAll("button,input[type=submit],pz-button")).filter(function (b) { return vis(b) && (b.type === "submit" || b.getAttribute("type") === "submit"); })[0];
-        if (eb && CFG.store === "sportive" && rizaKutusu(ef)) { dur("manual", "E-postan yazıldı. Yurt dışına veri aktarımı onayı senin kararın: okuyup işaretle, sonra mağazanın düğmesine bas."); return; }
-        if (eb && SIPARIS.test(txt(eb))) { if (ef.querySelector(":invalid")) { idle++; if (idle < 10) continue; } dur("manual", "Bilgilerin yazıldı. “" + String(eb.innerText || eb.textContent || eb.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas. Mağaza giriş isterse giriş yap."); return; }
+        if (eb && SIPARIS.test(txt(eb))) { if (ef.querySelector(":invalid")) { idle++; if (idle < 10) continue; } dur("manual", "Bilgilerin yazıldı. Mağazanın düğmesine sen bas."); return; }
         if (eb && basBir(eb, "eposta-gonder")) { say("guest"); await sleep(600); await sakin(15000); idle = 0; continue; }
       }
       // 3) misafir yolu: alanlar yazıldıktan sonra bir kez basılır
-      if (gb && !mf && !acted) { if (basBir(gb, "misafir")) { S.misafir = 1; save(); say("guest"); await gecis(gb); await sleep(600); await sakin(15000); idle = 0; continue; } }
+      if (gb && !acted) { if (basBir(gb, "misafir")) { S.misafir = 1; save(); say("guest"); await gecis(gb); await sleep(600); await sakin(15000); idle = 0; continue; } }
       // 4) kayıtlı adres / kargo seçimi
       var rad = [].slice.call(document.querySelectorAll('input[type=radio][name*="address" i],input[type=radio][name*="adres" i]')).filter(function (r) { return (vis(r) || vis(r.closest("label") || r.parentElement)) && !/invoice|fatura|type|tip|kurumsal|bireysel|company|corporate/i.test(r.name + " " + (r.id || "") + " " + ((r.closest("label") || r.parentElement || {}).innerText || "")); });      // fatura tipi (bireysel/kurumsal) adres seçimi değildir
       if (rad.length && !rad.some(function (r) { return r.checked; })) { clickEl(rad[0]); say("addrsel"); acted = true; }

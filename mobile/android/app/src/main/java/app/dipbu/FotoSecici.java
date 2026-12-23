@@ -35,7 +35,8 @@ class FotoSecici extends BridgeWebChromeClient {
         galeri = bridge.registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), this::secildi);
     }
 
-    // Seçilen fotoğraf önce uygulamanın geçici klasörüne alınır, sayfaya o verilir: seçicinin adresini Android sayfaya ara sıra okutmuyor.
+    // Seçilen fotoğraf önce uygulamanın geçici klasörüne alınır, sayfaya o verilir. Android galerisi bir fotoğrafı ilk kez
+    // verirken değişiklik saatini "şimdi" yazıyor; saat okuma sırasında oynarsa sayfa "dosya değişti" deyip okumuyordu (NotReadableError).
     // Kamerayla çekilen gibi saklanmaz, sayfa okuduktan sonra silinir. Alınamazsa eskisi gibi seçicinin adresi verilir.
     private void secildi(Uri uri) {
         if (uri == null) { bildir(null); return; }
