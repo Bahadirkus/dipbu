@@ -376,6 +376,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             // Sayfa yenilenmeden değişen yol (aynı alan adı): tam adres güncel kalsın
             web.observe(\.url) { [weak self] w, _ in
                 guard let self = self, let y = w.url, let a = self.acikSayfa, y.host == a.host, y.scheme == a.scheme else { return }
+                self.odemedenCikti(y)
                 self.acikSayfa = y; self.adresYaz()
             },
             web.observe(\.hasOnlySecureContent) { [weak self] _, _ in self?.adresYaz() }
@@ -438,17 +439,121 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             yukleme.centerYAnchor.constraint(equalTo: cover.centerYAnchor, constant: -40),
             yukleme.leadingAnchor.constraint(greaterThanOrEqualTo: cover.leadingAnchor, constant: 32)
         ])
-        // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın.
+        hataKur()
+        yukleme.adimaGec(0)
+        kapakSuresi()
+        web.load(URLRequest(url: entryURL ?? startURL))
+        girisBekle()
+        yavasBak()
+    }
+
+    // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın. İlk sayfa hâlâ gelmediyse yükleme kesilmez; süre, sayfa gelince yeniden başlar
+    private var kapakNo = 0
+    private var kapakDoldu = false
+    private func kapakSuresi() {
+        kapakNo += 1
+        kapakDoldu = false
+        let no = kapakNo
         DispatchQueue.main.asyncAfter(deadline: .now() + coverMax) { [weak self] in
-            guard let self = self, !self.closed, !self.cover.isHidden, self.devamNo == 0 else { return }
+            guard let self = self, !self.closed, no == self.kapakNo, !self.cover.isHidden, self.devamNo == 0 else { return }
+            if self.phase == 0 { self.kapakDoldu = true; if self.hataKutu.isHidden { self.hataGoster("Sayfa geç açılıyor", 0, nil) }; return }
+            if !self.hataKutu.isHidden { return }
             self.stopBot()
             self.say("Kalan adım sende")
             self.uncover()
         }
+    }
 
-        yukleme.adimaGec(0)
-        web.load(URLRequest(url: entryURL ?? startURL))
-        girisBekle()
+    // MARK: Açılmayan sayfa
+
+    // Sayfa açılmayınca (internet yok, mağaza cevap vermiyor) boş beyaz ekran yerine ne olduğu ve "Yeniden dene" görünür.
+    // Ürün ve beden sepet betiğinde durduğu için yeniden denemede kaybolmaz
+    private let hataKutu = UIView()
+    private let hataBaslik = UILabel()
+    private var hataEvre = 0
+    private var hataURL: URL?
+    private var denendi = false, durTemizle = false
+
+    private func hataKur() {
+        hataBaslik.font = .systemFont(ofSize: 17, weight: .semibold)
+        hataBaslik.textAlignment = .center
+        hataBaslik.numberOfLines = 0
+        let alt = UILabel()
+        alt.text = "İnternetini kontrol et."
+        alt.font = .systemFont(ofSize: 15)
+        alt.textColor = .secondaryLabel
+        alt.textAlignment = .center
+        alt.numberOfLines = 0
+        let dene = UIButton(type: .system)
+        dene.setTitle("Yeniden dene", for: .normal)
+        dene.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
+        dene.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        dene.addTarget(self, action: #selector(yenidenDene), for: .touchUpInside)
+        let s = UIStackView(arrangedSubviews: [hataBaslik, alt, dene])
+        s.axis = .vertical
+        s.alignment = .center
+        s.spacing = 6
+        s.setCustomSpacing(14, after: alt)
+        s.translatesAutoresizingMaskIntoConstraints = false
+        hataKutu.backgroundColor = .systemBackground
+        hataKutu.isHidden = true
+        hataKutu.translatesAutoresizingMaskIntoConstraints = false
+        hataKutu.addSubview(s)
+        view.addSubview(hataKutu)
+        NSLayoutConstraint.activate([
+            hataKutu.topAnchor.constraint(equalTo: web.topAnchor),
+            hataKutu.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            hataKutu.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            hataKutu.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            s.centerXAnchor.constraint(equalTo: hataKutu.centerXAnchor),
+            s.centerYAnchor.constraint(equalTo: hataKutu.centerYAnchor, constant: -40),
+            s.leadingAnchor.constraint(greaterThanOrEqualTo: hataKutu.leadingAnchor, constant: 32)
+        ])
+    }
+
+    private func hataGoster(_ yazi: String, _ evre: Int, _ url: URL?) {
+        kayit("acilmayan sayfa: \(yazi)")
+        hataEvre = evre
+        hataURL = url
+        hataBaslik.text = yazi
+        hataKutu.isHidden = false
+        UIAccessibility.post(notification: .screenChanged, argument: hataBaslik)
+    }
+
+    // Cevap 20 saniyede gelmezse söylenir; yükleme sürer, sayfa gelirse akış kendiliğinden devam eder
+    private func yavasBak() {
+        let no = kapakNo, gen = loadGen
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+            guard let self = self, !self.closed, no == self.kapakNo, self.hataKutu.isHidden else { return }
+            if self.phase == 0 { self.hataGoster("Sayfa geç açılıyor", 0, nil) }
+            else if self.phase == 2, gen == self.loadGen { self.hataGoster("Sayfa geç açılıyor", 2, self.hataURL) }
+        }
+    }
+
+    @objc private func yenidenDene() {
+        guard !closed, !hataKutu.isHidden else { return }
+        hataKutu.isHidden = true
+        denendi = true
+        loadGen += 1       // önceki denemenin süreleri bu denemeyi yarıda kesmesin
+        commitNo += 1
+        kayit("yeniden dene \(hataEvre)")
+        kapakSuresi()
+        if hataEvre == 0 {
+            phase = 0
+            girisNo = 0
+            ilkAc = 0
+            yukleme.sifirla()
+            yukleme.adimaGec(0)
+            web.load(URLRequest(url: entryURL ?? startURL))
+            girisBekle()
+        } else {
+            // Sepete eklenmiş ürünler durur: açılmayan sayfa yeniden açılır, sürücü kaldığı yerden sürer
+            phase = 2
+            yenidenAc = 0
+            durTemizle = true
+            web.load(URLRequest(url: hataURL ?? checkoutURL))
+        }
+        yavasBak()
     }
 
     // Ortaklık bağlantısı mağazaya ulaşmazsa (8 saniye ya da yükleme hatası): önce aynı bağlantı bir kez daha açılır, o da olmazsa mağazanın kendi adresi.
@@ -673,6 +778,10 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             return
         }
         if stepsDone { yukleme.adimaGec(3) }
+        if durTemizle {
+            durTemizle = false
+            web.evaluateJavaScript("try { delete window.__dipbuStop; sessionStorage.removeItem('dipbuStop'); } catch (e) {}", completionHandler: nil)
+        }
         web.evaluateJavaScript(fillScript, completionHandler: nil)
     }
 
@@ -701,7 +810,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         case "stuck": say("Kalan adım sende"); stopBot(); uncover()
         case "guest", "addr", "addrsel": yukleme.adimaGec(2)
         case "ship": yukleme.adimaGec(3)
-        case "pay": say(fark.isEmpty ? "Ödemeye hazır" : fark); stopBot(); uncover()
+        case "pay": odemeYolu = fark.isEmpty ? web.url?.path : nil; say(fark.isEmpty ? "Ödemeye hazır" : fark); stopBot(); uncover()
         case "manual": say("Kalan adım sende"); stopBot(); uncover()
         default: break
         }
@@ -712,10 +821,18 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     // Mağaza sayfasında arkadaki tek bir istek (sohbet, ölçüm, video) bitmeyince didFinish geç gelir ya da hiç gelmez (JeansLab).
     // Beklenmez: sayfa yarım saniyede bir yoklanır; belge okunmuş ve sayfanın kendi betikleri çalışmışsa hazır sayılır
     private var hazirNav: WKNavigation?
+    // "Ödemeye hazır" yazısı kart ekranına aittir: mağazanın sepetine geri dönülünce kalkar
+    private var odemeYolu: String?
+    private func odemedenCikti(_ u: URL?) {
+        guard let yol = odemeYolu, let u = u, u.path != yol else { return }
+        odemeYolu = nil; say("")
+    }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         commitNo += 1
         acikSayfa = webView.url
         adresYaz()
+        odemedenCikti(webView.url)
+        if !hataKutu.isHidden, phase == 3 { hataKutu.isHidden = true; uncover() }      // geç de olsa sayfa geldi
         if durumYazi == "Sayfa açılamadı" { say("") }      // sonraki sayfa açıldıysa eski uyarı kalmasın
         kayit("sayfa geldi: \(webView.url?.path ?? "")\((webView.url?.query ?? "").contains("transaction_id=") ? " [takip bilgisi var]" : "")")
         hazirBak(navigation, commitGen: commitNo, ilk: Date())
@@ -739,7 +856,11 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 else if self.phase == 0, sure >= 12, okunuyor, self.onStore(self.web.url) {
                     // İlk sayfa gövdesiz takıldı (JeansLab 150 saniye beyaz kaldı): o anki adres (ortaklık bilgisiyle) en çok iki kez yeniden açılır, yine gelmezse beklenmez
                     if self.ilkAc < 2, let u = self.web.url { self.ilkAc += 1; self.kayit("ilk sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u)) }
-                    else { self.kayit("ilk sayfa acilmadi"); self.stopBot(); self.say("Sayfa açılamadı"); self.uncover() }
+                    else {
+                        // Yükleme kesilmez (JeansLab 66. saniyede açıldı): söylenir, yoklama sürer
+                        if self.hataKutu.isHidden { self.hataGoster("Sayfa geç açılıyor", 0, nil) }
+                        self.hazirBak(nav, commitGen: commitGen, ilk: ilk)
+                    }
                 }
                 else if self.phase == 2, sure >= 12, okunuyor, self.yenidenAc < 2, let u = self.web.url, self.onStore(u) {
                     // Belge 12 saniyedir okunamıyor (takılan bir betik): aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
@@ -772,7 +893,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             return
         }
         if !prepScript.isEmpty { webView.evaluateJavaScript(prepScript, completionHandler: nil) }
+        if phase == 0 || phase == 2 { hataKutu.isHidden = true }
         if phase == 0 {
+            if kapakDoldu { kapakSuresi() }
             phase = 1
             runCart()
         } else if phase == 2 {
@@ -785,11 +908,16 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         kayit("yukleme hatasi: \(e.domain) \(e.code)")
         // Yarıda kesilen yükleme (yeni sayfaya geçiş) hata değildir
         if e.code == NSURLErrorCancelled || (e.domain == "WebKitErrorDomain" && e.code == 102) { return }
-        if !onStore((e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? webView.url), girisIlerle() { return }
+        let acilmayan = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? webView.url
+        if !onStore(acilmayan), girisIlerle() { return }
         // Mağaza hemen ardından başka bir sayfa açabiliyor (Sporthink): 6 saniye içinde sayfa gelirse akış sürer, gelmezse durulur
         let gen = loadGen
-        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + (denendi ? 1 : 6)) { [weak self] in
             guard let self = self, !self.closed, gen == self.loadGen, !self.web.isLoading else { return }
+            // İlk sayfa hiç gelmedi ya da otomatik adımların sayfası açılmadı: ortada yazı ve "Yeniden dene"
+            if self.phase == 0 { self.hataGoster("Sayfa açılamadı", 0, nil); return }
+            if self.phase == 2 { self.stopBot(); self.hataGoster("Sayfa açılamadı", 2, acilmayan); return }
+            // Kullanıcı sayfadayken: önceki sayfa ekranda durur, yalnız üstte söylenir
             if self.phase <= 2 { self.stopBot() }
             self.say("Sayfa açılamadı")
             self.uncover()
