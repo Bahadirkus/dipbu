@@ -106,12 +106,8 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - Sezon indirimleri `start` ile girilir; başladıktan sonra "İndirim başladı" görünür.
 - Kampanya anahtarı = marka + başlık özeti. Başlık değişirse kampanya "Yeni" sayılır.
 
-## Kampanya eklemek
-`data/campaigns.js` içinde `window.CAMPAIGNS` dizisine:
-```js
-{ brand:"koton", title:"…", badge:"%30", pct:30, type:"indirim", gen:["kadin","erkek"], prod:["mont"], channel:"online", end:"2026-12-31" }
-```
-Sonra `window.DATA_UPDATED` ve markanın `checked` tarihini güncelle, `index.html` içindeki `?v=` ve `var V` numarasını artır.
+## Mağaza kampanyaları
+Elle eklenmez: günde iki kez mağazaların kendi sayfasından okunur (`tools/kampanya/`, kurallar `UPDATE.md`).
 
 ## Dosyalar
 `index.html` · `assets/app.js` · `assets/style.css` · `data/campaigns.js` · `manifest.webmanifest` · `assets/icon-*.png`
