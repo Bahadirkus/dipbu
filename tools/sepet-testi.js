@@ -238,6 +238,11 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const p = odeme('<p>' + yazan + '</p><button id="y">Yeni adres ekle</button><h2>Ödeme yöntemi</h2><form><input name="cardnumber"></form>', { addr: Object.assign({}, ADR, { adres: "1539. Cadde Park Vega No 6 D 12" }) }), y = say(p, "#y"); p.basla(); await bekle(7000);
     bak("kayıtlı adres: " + ad, acar ? y.n === 1 : y.n === 0 && /kart adimi/.test(kayit(p)), y.n + " " + kayit(p)); await son(p);
   })());
+  // Hotiç: kart bölümü görünmeyen adres adımında yalnız eski adres kayıtlı ve seçili; "Ödeme adımına geç"e basılmadan yeni adres açılır
+  for (const [ad, yazan, acar] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "Yayla, 1539. Cadde Park Vega No 6", 0]]) is.push((async () => {
+    const p = odeme('<label><input type="radio" name="address" checked>' + yazan + '</label> <button id="y">Yeni adres ekle</button> <button id="g">Ödeme adımına geç</button>'), y = say(p, "#y"), g = say(p, "#g"); p.basla(); await bekle(10000);
+    bak("adres adımı, kayıtlı " + ad, acar ? y.n === 1 && g.n === 0 : y.n === 0 && g.n > 0, y.n + "/" + g.n + " " + kayit(p)); await son(p);
+  })());
   // 8) Mağaza telefonu kayıtlı üyeye ait sayarsa beklenmeden bırakılır
   is.push((async () => {
     const p = odeme('<form><label>Ad<input name="firstName"></label></form><p>Aynı telefon numarasına sahip aktif kullanıcı mevcut!</p>'); p.basla(); await bekle(2000);

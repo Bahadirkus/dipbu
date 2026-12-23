@@ -68,7 +68,7 @@ window.DIPBU_DRV = function (CFG) {
   if (CFG.devam && S.devam !== CFG.devam) {
     var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); } catch (e) {}
     if (ORTAK && !dv) dv = S.dvy || "";
-    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0;
+    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.adEkle = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
     if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" ? "cart" : "pay";
   }
   // Durulan yerde "Devam et"in hangi adımdan süreceği
@@ -915,8 +915,8 @@ window.DIPBU_DRV = function (CFG) {
     var k = el.closest("form,[role=dialog],[aria-modal=true]") || document;
     return [].slice.call(k.querySelectorAll("label,legend,[role=combobox],[aria-haspopup=listbox]")).some(function (e) { return vis(e) && !e.contains(el) && rx.test(fold(String(e.textContent || "").replace(/\*/g, "")).trim()); });
   }
-  // Kutuda sınır yazmayan mağazaların ölçülen sınırı (JeansLab'ın hatası "en fazla 200" der, doğrulaması 100'den uzununu reddeder)
-  var ADRES_EN_COK = { jeanslab: 100 };
+  // Kutuda sınır yazmayan mağazaların ölçülen sınırı (JeansLab ve Columbia'nın hatası "en fazla 200" der, doğrulaması 100'den uzununu reddeder)
+  var ADRES_EN_COK = { jeanslab: 100, columbia: 100 };
   function adresSatiri(el, tur, enCok) {
     var m = tur.mahalle || alanVar(el, /^(mahalle|semt|mahalle ?\/ ?semt|mahalle sec(iniz)?)$/), c = tur.ilce || alanVar(el, /^(ilce|ilce sec(iniz)?)$/), i = tur.il || alanVar(el, /^(il|sehir|il sec(iniz)?|sehir sec(iniz)?)$/);
     var md = mah(a.mahalle), icinde = md && (" " + fold(a.adres) + " ").indexOf(" " + md + " mah") >= 0, kur = function (s) { return (m || icinde ? "" : a.mahalle + ", ") + s + (c ? "" : ", " + a.ilce) + (i || c ? "" : " / " + a.il); };
@@ -1222,8 +1222,9 @@ window.DIPBU_DRV = function (CFG) {
       // Seçenekler zaten açıksa kutuya yeniden basılmaz: pencere baştan yüklenir, yapılan seçim silinir (Ayakkabı Dünyası)
       if (!acted && !kargoPen) { var tp = findBtn(document, /^(lutfen teslimat tercihi ekleyiniz|teslimat tercihi ekle|lutfen kargo seciniz|kargo secimi yapiniz)$/); if (tp && basBir(tp, "teslimat-tercihi")) { say("ship"); await sleep(600); await sakin(15000); idle = 0; continue; } }      // açılan pencerede önce seçim yapılsın
       var anyField = [].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && kindOf(el); });
+      // Adresimiz henüz ne yazıldı ne görüldüyse seçenek listesi (kayıtlı adresler) olsa da önce yeni adres açılır: eski adresle ilerlenmez
       // Kayıtlı adres sayfada görünüyorsa yeni adres açılmaz ("Kargo adımına geç" ile ilerlenir)
-      if (!anyField && !rad.length && !(a && adresYazili())) { var nb = yeniAdresBtn(); if (nb && idle < 4) wait = true; else if (nb && basBir(nb, "adres-ekle")) { acted = true; await sleep(500); await sakin(15000); } }
+      if (!anyField && (!rad.length || (a && !S.adYaz && !S.adGor)) && !(a && adresYazili())) { var nb = yeniAdresBtn(); if (nb && idle < 4) wait = true; else if (nb && basBir(nb, "adres-ekle")) { S.adEkle = 1; save(); acted = true; await sleep(500); await sakin(15000); } }
       var req = [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && kindOf(el) && !/^(pk|baslik|mahalleyazi)$/.test(kindOf(el)) && !tekUlke(el) && !(pw && el.form && pw.form === el.form); });      // üye giriş kutusu (şifreli form) beklenmez
       var ready = !wait && req.every(function (el) { return !!el.value; }) && !acilirlar().some(function (x) { return x.tur[0] !== "mahalle" || done.get(x.el) < 3; });
       // Zorunlu T.C. kimlik numarası: Dipbu bunu bilmez ve yazmaz; diğer alanlar yazıldıktan sonra kullanıcıya bırakılır
@@ -1246,6 +1247,8 @@ window.DIPBU_DRV = function (CFG) {
         // Adres mağazada zaten kayıtlıysa (GAP: "zaten mevcut") pencere açık kalır: arkadaki listede adres görünüyorsa pencere kapatılıp onunla sürdürülür
         if (go && basilan.has(go) && idle >= 7 && adresYazili() && pencereKapat(go)) { note("adres zaten kayitli, pencere kapatildi"); idle = 0; await sleep(1200); continue; }
         if (go && kargoPen && !kargoPen.contains(go)) go = null;      // pencere açıkken arkadaki düğmeye basılmaz
+        // Yeni adres istendi ama form açılmadıysa mağazadaki eski adresle ilerlenmez, kullanıcı seçer ("Devam et" ile sürer)
+        if (go && !pr && !anyField && S.adEkle && !S.adYaz && !S.adGor && !adresYazili()) { go = null; if (idle >= 12) { S.adKontrol = 1; dur("manual", "Teslimat adresini seç ya da ekle."); return; } }
         if (go && basBir(go, "ilerle")) { basilan.add(go); acted = true; await sleep(600); await sakin(15000); }
       }
       // Hâlâ sepet sayfasındaysa (ödemeye geç tıklaması boşa gittiyse) düğmeye bir kez daha basılır
