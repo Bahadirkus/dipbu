@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Son okunan feed dosyalarının kopyası. Sayfa okumasından ("Sepette", beden-oku.js HIZLI=1) sonra ürün listesi yeniden kurulurken feed'e yeni istek
    atılmaz (feed başına günde 15 sınırı); aynı dosyalar kopyadan okunur. Kopya GitHub Actions önbelleğinde durur, depoya ve siteye girmez.
+     Dosyası o an okunamayan mağaza (ağ hatası, HTTP 5xx) da son kopyasından okunur; ürünleri kaybolmaz. Kopya 36 saatten eskiyse bayat.js gizler.
      FEED_YAZ=<klasör>  her feed okunurken kopyası yazılır · FEED_OKU=<klasör>  feed'ler ağdan değil kopyadan okunur
      node tools/feed/sakli.js <klasör>   kopya, sitedeki son okumanın (last-run.json) kopyası mı: çıkış kodu 0 / 1
    Eski kopya eski fiyat demektir: tek bir mağazanın kimliği (ETag) bile tutmuyorsa kopya kullanılmaz. */
@@ -8,17 +9,19 @@
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), { Readable } = require("stream"), { once } = require("events");
 const ad = url => path.basename(new URL(url).pathname, ".xml").replace(/[^a-z0-9-]/gi, "");
 const kimlik = t => (t && (t.etag || t.lm)) || "", oku = f => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { return null; } };
-async function getir(url, agdan) {
-  const D = process.env.FEED_OKU; if (!D) return agdan();
+/* kopyadan: bu mağaza ağdan okunamadı, son kopyası kullanılır. bilgi.okundu: kopyanın feed'den okunduğu an (listede "son okuma" budur, şimdi değil) */
+async function getir(url, agdan, kopyadan, bilgi) {
+  const D = process.env.FEED_OKU || (kopyadan && process.env.FEED_YAZ); if (!D) return agdan();
   const f = path.join(D, ad(url)), t = oku(f + ".json"); if (!t) throw new Error("kopyası yok");
+  if (bilgi) bilgi.okundu = t.okundu || "";
   return { ok: true, status: 200, headers: new Headers({ "last-modified": t.lm, etag: t.etag, age: t.age }), body: Readable.toWeb(fs.createReadStream(f + ".gz").pipe(zlib.createGunzip())) };
 }
-/* Kimlik dosyası ancak kopya eksiksiz bitince yazılır: yarım kalan okuma kopya sayılmaz */
-function yazar(url, tazelik) {
-  const D = process.env.FEED_YAZ; if (!D || process.env.FEED_OKU) return { ekle: async () => {}, bitir: async () => {} };
-  fs.mkdirSync(D, { recursive: true }); const f = path.join(D, ad(url)); fs.rmSync(f + ".json", { force: true });
-  const z = zlib.createGzip({ level: 4 }), o = fs.createWriteStream(f + ".gz"); z.pipe(o);
-  return { ekle: async b => { if (!z.write(b)) await once(z, "drain"); }, bitir: async () => { z.end(); await once(o, "finish"); fs.writeFileSync(f + ".json", JSON.stringify(tazelik)); } };
+/* Önceki kopyanın yerine ancak okuma eksiksiz bitince geçilir: yarım kalan okuma son sağlam kopyayı bozmaz */
+function yazar(url, tazelik, kopyadan) {
+  const D = process.env.FEED_YAZ; if (!D || process.env.FEED_OKU || kopyadan) return { ekle: async () => {}, bitir: async () => {} };
+  fs.mkdirSync(D, { recursive: true }); const f = path.join(D, ad(url)), okundu = new Date().toISOString();
+  const z = zlib.createGzip({ level: 4 }), o = fs.createWriteStream(f + ".yeni"); z.pipe(o);
+  return { ekle: async b => { if (!z.write(b)) await once(z, "drain"); }, bitir: async () => { z.end(); await once(o, "finish"); fs.renameSync(f + ".yeni", f + ".gz"); fs.writeFileSync(f + ".json", JSON.stringify(Object.assign({ okundu }, tazelik))); } };
 }
 function uyumlu(D, son, stores) {
   const slug = Object.fromEntries(stores.map(s => [s.store, s.slug])), L = ((son || {}).stores || []).filter(s => !s.error && s.items > 0);

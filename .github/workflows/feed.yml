@@ -61,17 +61,20 @@ jobs:
       - name: Hat testi (sahte feed, okuma hakkı harcamaz)
         run: node tools/feed/uctan-uca-test.js && node tools/feed/secim-test.js && node tools/feed/toplu-test.js && node tools/feed/beden-test.js && node tools/feed/pencere-test.mjs && node tools/feed/ayni-test.js && node tools/feed/sinif-test.js && node tools/feed/ayir-test.js && node tools/feed/dogrula-test.js && node tools/feed/sepette-test.js
       - name: Fiyat geçmişini al ("fiyat-gecmisi" dalı)
-        run: git fetch -q --depth 1 origin fiyat-gecmisi && git show FETCH_HEAD:history.json > /tmp/history.json || echo "Fiyat geçmişi yok, yeni başlıyor"
+        # Geçmiş alınamazsa iş durur (Worker yeniden başlatır): boş geçmişle sürerse aylarca biriken kayıt üzerine yazılıp kaybolurdu
+        run: |
+          for i in 1 2 3 4; do git fetch -q --depth 1 origin fiyat-gecmisi && git show FETCH_HEAD:history.json > /tmp/history.json && node -e 'if(!JSON.parse(require("fs").readFileSync("/tmp/history.json","utf8")).p)process.exit(1)' && exit 0; echo "geçmiş alınamadı ($i)"; sleep $((i * 10)); done; exit 1
       # Beden kuralı (20 Aralık 2026, tools/feed/beden.js): feed'inde beden olmayan ürünlerin sayfadan okunan bedenleri
       # (tools/feed/beden-oku.js, "beden-sayfa" dalı) ve bir önceki aday listesi (katalog dalı). Yoksa hat eskisi gibi çalışır.
       - name: Sayfadan okunan bedenleri al ("beden-sayfa" dalı)
         run: |
-          (git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json) || echo "Beden okuma kaydı yok"
+          for i in 1 2 3; do git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json && break; echo "Beden okuma kaydı alınamadı ($i)"; sleep 10; done
           mkdir -p data/katalog && (git fetch -q --depth 1 origin katalog && git show FETCH_HEAD:beden-aday.json > data/katalog/beden-aday.json) || echo "Aday listesi yok"
-      # Son okunan feed dosyalarının kopyası (tools/feed/sakli.js). Kopya kaybolduysa ve günlük istek sınırına yer varsa feed yeniden okunur;
+      # Son okunan feed dosyalarının kopyası (tools/feed/sakli.js). Her okumada alınır: dosyası o an okunamayan mağaza kopyasından kurulur, ürünleri
+      # kaybolmaz (en çok 36 saat). "sakli" çalışmasında bütün mağazalar kopyadan okunur; kopya kaybolduysa ve günlük istek sınırına yer varsa feed yeniden okunur;
       # yer yoksa hiçbir şey değişmez, sayfa okuması bir sonraki güncellemede uygulanır.
       - name: Feed kopyasını al
-        if: ${{ inputs.kaynak == 'sakli' }}
+        continue-on-error: true
         uses: actions/cache/restore@v4
         with: { path: /tmp/feed-kopya, key: "feed-kopya-${{ github.run_id }}", restore-keys: "feed-kopya-" }
       - name: Kopya son okumanın mı
@@ -91,6 +94,7 @@ jobs:
           HISTORY_FILE: /tmp/history.json
           DUSEN_FILE: /tmp/dusenler.json
           FEED_YAZ: /tmp/feed-kopya
+          SAYI: ${{ needs.hazir.outputs.sayi }}
           ZORLA: ${{ github.event_name == 'workflow_dispatch' && inputs.kaynak != 'sunucu' && '1' || '' }}
         run: |
           if [ "${{ steps.kopya.outputs.atla }}" = 1 ]; then echo "degisti=0" >> "$GITHUB_OUTPUT"; exit 0; fi

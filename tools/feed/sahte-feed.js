@@ -7,6 +7,8 @@ const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<
 // Dosyanın üretim saati: bir saat önce; ESKI_FEED'deki mağazalarınki 6 gün önce ("*": hepsi)
 const LM = m => new Date(Date.now() - (new RegExp("^(" + (process.env.ESKI_FEED || "-").replace("*", ".*") + ")$").test(m) ? 144 : 1) * 3600e3).toUTCString();
 global.fetch = async (url) => {
+  // FEED_BOZUK="koton:1": bu mağaza ilk 1 istekte HTTP 503 döner ("koton:9": hep; "koton:9:404": başka kod)
+  { const [b, kez, kod] = (process.env.FEED_BOZUK || "").split(":"), N = global.__istek = global.__istek || {}; if (b && url.endsWith("/" + b + ".xml") && (N[b] = (N[b] || 0) + 1) && console.log("İSTEK " + b) === undefined && N[b] <= +kez) return new Response("", { status: +kod || 503 }); }
   if (process.env.FEED_KAPALI && /\.xml$/.test(url)) { console.log("FEED İSTEĞİ"); process.exit(9); }
   // Mağazanın ürün sayfası (toplu değişim doğrulaması, dogrula.js): her ürün SITE_FIYAT lira
   if (/^https:\/\/www\.koton\.com\//.test(url)) return new Response(/robots\.txt$/.test(url) ? "" : `<script type="application/ld+json">{"@type":"Product","offers":{"price":${process.env.SITE_FIYAT || 0},"availability":"https://schema.org/InStock"}}</script>`, { status: 200 });
