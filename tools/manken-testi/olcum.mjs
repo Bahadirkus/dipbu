@@ -24,9 +24,9 @@ let cagri = 0;
 /* Set adı "denetim" ile başlarsa günün kombini yolu ölçülür: ürün fotoğrafı tarifi → üretim → görselin tarifi → kıyas (api/denetim.js).
    DUZ=1 (tohum "var"): görsel üretilmez, gorsel/<id>.jpg denetlenir (elle konmuş "fark" ile kıyaslanır). */
 const DEN = /^denetim/.test(process.env.SET || ""), VAR = process.env.TOHUM_EK === "var"; let metin = 0;
-const tarif = async (u, veri, tip, urun) => { for (let d = 0; d < 2; d++) { const o = { ...D.tarifIstek(u, "data:" + tip + ";base64," + Buffer.from(veri).toString("base64"), urun), chat_template_kwargs: { enable_thinking: false } };
-  const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + D.MODEL_DENETIM, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": "application/json" }, body: JSON.stringify(o) }), j = await r.json().catch(() => null);
-  if (!r.ok || !j) { console.log("UYARI tarif " + r.status); continue; } metin += metinUsd(D.MODEL_DENETIM, j.result) || 0; const c = D.tarifCoz(u, yanit(j.result)); if (c) return c; console.log("UYARI okunamadı " + JSON.stringify(yanit(j.result)).slice(0, 300)); } return null; };
+const sorgu = async o => { const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + D.MODEL_DENETIM, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ ...o, chat_template_kwargs: { enable_thinking: false } }) }), j = await r.json().catch(() => null);
+  if (!r.ok || !j) { console.log("UYARI tarif " + r.status); return null; } metin += metinUsd(D.MODEL_DENETIM, j.result) || 0; return yanit(j.result); };
+const adres = (veri, tip) => "data:" + tip + ";base64," + Buffer.from(veri).toString("base64");
 const env = { IMAGES: { input: girdi, info: async a => sharp(await oku(a)).metadata() }, AI: { async run(model, o) {
   if (cagri >= EN_COK) throw new Error("üretim sınırı (" + EN_COK + ")"); cagri++;
   const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + model, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": o.multipart.contentType }, body: await oku(o.multipart.body) });
@@ -42,11 +42,14 @@ const biri = async x => {
   try {
     const ist = M.mankenIstek({ cins: x.cins, urunler: x.urunler }, ["atki", "kemer"], 2); if (typeof ist === "string") throw new Error(ist);
     const P = M.panolar(ist.urunler, DEN), T = new Map();
-    if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, await tarif({ ...u, ad: h.ad }, r.veri, r.tip.split(";")[0], true)); const y = D.turu(u, T.get(u)); if (y) u.tur = y; }));
+    if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, D.adDuzelt(h, D.tarifCoz(u, await sorgu(D.tarifIstek({ ...u, ad: h.ad }, adres(r.veri, r.tip.split(";")[0]), true))))); const y = D.turu(u, T.get(u)); if (y) u.tur = y; }));
     const B = VAR ? [] : await Promise.all(P.map(p => M.pano(env, p, DEN ? M.BAS_KIRP_GK : 0))); let den = 1;
     const f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(env, M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : ""), [taban[x.cins], ...B], x.tohum);
     den = f.deneme;
-    if (DEN) await Promise.all(P.flat().map(async u => { const a = await tarif(u, f.veri, "image/jpeg", false), b = T.get(u); console.log("DENET " + JSON.stringify({ id: x.id, rol: u.rol, el: (x.fark || {})[u.rol] || "", fark: D.kiyas(u, a, b, P.flat().some(y => y.k === "pantolon")), a, b })); }));
+    const tam = adres(f.veri, "image/jpeg"), yakin = async rol => { const m = await sharp(Buffer.from(f.veri)).metadata(), [us, al, ya] = D.BOLGE[rol];
+      return adres(await sharp(Buffer.from(f.veri)).extract({ left: Math.round(m.width * ya), top: Math.round(m.height * us), width: Math.round(m.width * (1 - 2 * ya)), height: Math.round(m.height * (1 - us - al)) }).resize({ width: 640 }).jpeg({ quality: 88 }).toBuffer(), "image/jpeg"); };
+    if (DEN) console.log("DENET " + JSON.stringify({ id: x.id, rol: "ek", el: (x.fark || {}).ek || "", fark: D.ekCoz(await sorgu(D.tarifIstek({ rol: "ek" }, tam)), P.flat().map(u => u.rol)) || ["okunamadı"] }));
+    if (DEN) await Promise.all(P.flat().map(async u => { const a = await D.gorselTarif(u, tam, yakin, sorgu), b = T.get(u); console.log("DENET " + JSON.stringify({ id: x.id, rol: u.rol, el: (x.fark || {})[u.rol] || "", fark: D.kiyas(u, a, b, P.flat().some(y => y.k === "pantolon")), a, b })); }));
     if (VAR) { ok++; return; }
     usd += den * (4 * 0.000287 + (1 + B.length) * 0.000059); ok++;
     // Tek satır görsel: solda sonuç, sağda modele giden panolar

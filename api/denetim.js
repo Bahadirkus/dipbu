@@ -5,7 +5,7 @@
    Tarif başına ≈ $0,0001. Ölçüm: tools/manken-testi/olcum.mjs. */
 export const MODEL_DENETIM = "@cf/google/gemma-4-26b-a4b-it";
 const RENK = ["black", "dark grey", "light grey", "white", "cream", "beige", "camel", "brown", "navy", "blue", "light blue", "green", "red", "burgundy", "pink", "purple", "yellow", "orange", "multicolor"];
-const YAKA = { collar: ["notched lapel", "shawl collar", "shirt collar", "stand collar", "hood", "no collar", "fur collar", "biker collar"], length: ["waist", "hip", "mid-thigh", "knee", "below knee"], closure: ["single-breasted buttons", "double-breasted buttons", "zip", "asymmetric zip", "tie belt", "hooks", "not visible"] };
+const YAKA = { collar: ["notched lapel", "shawl collar", "shirt collar", "stand collar", "hood", "no collar", "fur collar", "biker collar"], length: ["waist", "hip", "mid-thigh", "knee", "below knee"], closure: ["single-breasted buttons", "double-breasted buttons", "zip", "asymmetric zip", "tie belt", "hooks", "not visible"], sleeve: ["long", "three-quarter", "short", "sleeveless"] };
 const OZ = { dis: YAKA, ceket: YAKA,
   ust: { neck: ["crew neck", "v-neck", "turtleneck", "shirt collar", "henley neck with buttons", "hood", "half zip", "off-shoulder", "cardigan"], sleeve: ["long", "short", "sleeveless"] },
   alt: { kind: ["jeans", "tailored trousers", "casual trousers", "skirt", "shorts"], cut: ["slim", "straight", "wide"], ripped: ["no", "yes"] },
@@ -19,11 +19,38 @@ const alan = u => u.k === "elbise" && u.rol === "alt" ? OZ.etek : OZ[u.rol] || {
 const ad = u => u.k === "elbise" && u.rol === "alt" ? "skirt" : AD[u.k] || "item";
 const ISINIF = { dis: "outermost coat or jacket", ceket: "jacket", ust: "top worn under the jacket or coat (or the only top)" };
 /* u: { ad, k, rol } · resim: data adresi · urun: mağaza fotoğrafı mı (yoksa üretilen manken görseli) */
-export function tarifIstek(u, resim, urun) {
+export function tarifIstek(u, resim, urun) {   // u.rol "ek": görselin tamamında kombinde olmayan aksesuar aranır
+  if (u.rol === "ek") return sor("This is a full-body picture of one person. For each item, is it visible on the person? Look at the shoulders, neck, wrists, hands and waist. {" + EK.map(k => "\"" + k + "\": one of [no, yes]").join(", ") + "}. Answer only with that JSON object.", resim, 120);
   const a = ad(u), o = Object.assign({ color: RENK, pattern: DESEN }, alan(u)), s = Object.entries(o).map(([k, v]) => "\"" + k + "\": one of [" + v.join(", ") + "]").join(", ");
   const t = urun ? "This is a shop photo of one product: " + a + ", named " + JSON.stringify(String(u.ad || "").slice(0, 120)) + ". Other clothes in the photo are not the product. Describe only the " + a + "."
     : "This is a full-body picture of a person. Look only at the " + (ISINIF[u.rol] || a) + ". Describe it exactly as drawn.";
-  return { max_tokens: 160, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text: t + " Look carefully at every detail. Answer only with one JSON object: {" + s + "}" }, { type: "image_url", image_url: { url: resim } }] }] };
+  return sor(t + " Look carefully at every detail. Answer only with one JSON object: {" + s + "}", resim, 160);
+}
+const sor = (text, url, max_tokens) => ({ max_tokens, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text }, { type: "image_url", image_url: { url } }] }] });
+const EK = ["bag or bag strap", "scarf", "hat", "gloves", "wristband or watch", "sunglasses", "necklace"], EK_ROL = { "bag or bag strap": "canta", scarf: "atki", hat: "sapka", "wristband or watch": "saat", necklace: "kolye" };
+/* Üretilen görselde bakılacak yer (oranla: üst, alt, yan): model küçük görür, yaka ve bağcık yakından sorulur. Kadraj hep aynı (manken sabit).
+   Dış giyimde boy bütün görselden, kalanı yakından okunur (görselTarif). */
+export const BOLGE = { dis: [0.1, 0.38, 0.2], ceket: [0.1, 0.38, 0.2], ust: [0.1, 0.42, 0.22], ayak: [0.78, 0, 0.25] };
+/* sorgu(istek) → modelin cevabı · yakin(rol) → o bölgenin data adresi · tam: görselin data adresi. Döner: tarif ya da null */
+export async function gorselTarif(u, tam, yakin, sorgu) {
+  const al = async r => { for (let d = 0; d < 2; d++) { const t = tarifCoz(u, await sorgu(tarifIstek(u, r, false))); if (t) return t; } return null; };
+  if (!BOLGE[u.rol]) return al(tam);
+  if (u.rol !== "dis" && u.rol !== "ceket") return al(await yakin(u.rol));
+  const [a, b] = await Promise.all([yakin(u.rol).then(al), al(tam)]); return a && b ? Object.assign(a, { length: b.length }) : null;
+}
+// Kombinde olmayan aksesuarlar ([] = yok, null = okunamadı)
+export function ekCoz(yanit, roller) {
+  let j = yanit; if (typeof j === "string") { try { j = JSON.parse(j.slice(j.indexOf("{"), j.lastIndexOf("}") + 1)); } catch (e) { return null; } }
+  if (!j || EK.some(k => !/^(yes|no)$/i.test(String(j[k])))) return null;
+  return EK.filter(k => /yes/i.test(j[k]) && !roller.includes(EK_ROL[k]));
+}
+/* Ürünün adı fotoğraftan okunanı düzeltir: mağaza "Dik Yaka", "Kruvaze", "V Yaka" yazdıysa doğrusu odur (tarif hem isteme yazılır hem ölçüt olur). */
+export function adDuzelt(u, t) {
+  if (!t) return t; const a = " " + String(u.ad || "").toLocaleLowerCase("tr-TR") + " ", v = Object.assign({}, t), k = (r, alan, d) => { if (r.test(a) && alan in v) v[alan] = d; };
+  if (u.rol === "dis" || u.rol === "ceket") { k(/ kruvaze /, "closure", "double-breasted buttons"); k(/ şal yaka/, "collar", "shawl collar"); k(/ (dik|hakim) yaka/, "collar", "stand collar"); k(/ gömlek yaka/, "collar", "shirt collar"); k(/ (kapüşonlu|kapşonlu) /, "collar", "hood"); }
+  if (u.rol === "ust") { k(/ (v|v-) ?yaka/, "neck", "v-neck"); k(/ (balıkçı|boğazlı)/, "neck", "turtleneck"); k(/ bisiklet yaka/, "neck", "crew neck"); k(/ henley/, "neck", "henley neck with buttons"); k(/ (kapüşonlu|kapşonlu) /, "neck", "hood"); }
+  if (u.rol === "alt") { k(/ (yırtık|yırtıklı) /, "ripped", "yes"); }
+  return v;
 }
 // Modelin cevabı → tarif; istenen alanlardan biri eksikse ya da listede yoksa null (okunamadı)
 export function tarifCoz(u, yanit) {
