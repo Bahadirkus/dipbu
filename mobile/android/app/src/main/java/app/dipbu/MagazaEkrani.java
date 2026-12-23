@@ -104,7 +104,7 @@ final class MagazaEkrani extends ComponentDialog {
     private int evre = 0;
     private boolean kapandi = false, adimlarBitti = false, yuklemeHata = false, yolda = false;
     private int yuklemeNo = 0, sayfaNo = 0, hazirNo = -1, devamNo = 0, yenidenAc = 0, ilkAc = 0, girisNo = 0;
-    private String sonKod = "", fark = "", eksik = "", durumYazi = "", doldur, acikSayfa = null;
+    private String sonKod = "", fark = "", eksik = "", durumYazi = "", odemeYolu = null, doldur, acikSayfa = null;
     // Sonucu beklenen betik (tek seferde bir tane): anahtarı ve alıcısı
     private String bekleyenAnahtar = null;
     private Sonuc bekleyenSonuc = null;
@@ -382,6 +382,7 @@ final class MagazaEkrani extends ComponentDialog {
             yuklemeHata = false;
             acikSayfa = url;
             adresYaz();
+            odemedenCikti(url);
             if ("Sayfa açılamadı".equals(durumYazi)) soyle("");      // sonraki sayfa açıldıysa eski uyarı kalmasın
             Uri u = Uri.parse(url);
             String q = u.getEncodedQuery();
@@ -403,7 +404,7 @@ final class MagazaEkrani extends ComponentDialog {
             // Sayfa yenilenmeden değişen yol (aynı alan adı): tam adres güncel kalsın
             if (kapandi || acikSayfa == null || url == null) return;
             Uri a = Uri.parse(acikSayfa), y = Uri.parse(url);
-            if (TextUtils.equals(a.getHost(), y.getHost()) && TextUtils.equals(a.getScheme(), y.getScheme())) { acikSayfa = url; adresYaz(); }
+            if (TextUtils.equals(a.getHost(), y.getHost()) && TextUtils.equals(a.getScheme(), y.getScheme())) { acikSayfa = url; adresYaz(); odemedenCikti(url); }
         }
 
         @Override
@@ -650,9 +651,16 @@ final class MagazaEkrani extends ComponentDialog {
             case "cart": birak(i.resume.isEmpty() ? "Ürünlerin sepette" : devamli("Sepetini kontrol et")); break;
             case "stuck": case "manual": birak("Kalan adım sende"); break;
             case "bos": birak("Ürün eklenemedi"); break;   // sepet boş: sürdürülecek adım yok
-            case "pay": birak(fark.isEmpty() ? "Ödemeye hazır" : fark); break;
+            case "pay": odemeYolu = fark.isEmpty() ? yol(acikSayfa) : null; birak(fark.isEmpty() ? "Ödemeye hazır" : fark); break;
             default: break;
         }
+    }
+
+    // "Ödemeye hazır" yazısı kart ekranına aittir: mağazanın sepetine geri dönülünce kalkar
+    private static String yol(String adresi) { return adresi == null ? null : Uri.parse(adresi).getPath(); }
+    private void odemedenCikti(String adresi) {
+        if (odemeYolu == null || TextUtils.equals(odemeYolu, yol(adresi))) return;
+        odemeYolu = null; soyle("");
     }
 
     /** Hazırlık ekranını kaldırır, sayfayı kullanıcıya açar */

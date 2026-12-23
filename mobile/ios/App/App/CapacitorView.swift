@@ -376,6 +376,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             // Sayfa yenilenmeden değişen yol (aynı alan adı): tam adres güncel kalsın
             web.observe(\.url) { [weak self] w, _ in
                 guard let self = self, let y = w.url, let a = self.acikSayfa, y.host == a.host, y.scheme == a.scheme else { return }
+                self.odemedenCikti(y)
                 self.acikSayfa = y; self.adresYaz()
             },
             web.observe(\.hasOnlySecureContent) { [weak self] _, _ in self?.adresYaz() }
@@ -701,7 +702,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         case "stuck": say("Kalan adım sende"); stopBot(); uncover()
         case "guest", "addr", "addrsel": yukleme.adimaGec(2)
         case "ship": yukleme.adimaGec(3)
-        case "pay": say(fark.isEmpty ? "Ödemeye hazır" : fark); stopBot(); uncover()
+        case "pay": odemeYolu = fark.isEmpty ? web.url?.path : nil; say(fark.isEmpty ? "Ödemeye hazır" : fark); stopBot(); uncover()
         case "manual": say("Kalan adım sende"); stopBot(); uncover()
         default: break
         }
@@ -712,10 +713,17 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     // Mağaza sayfasında arkadaki tek bir istek (sohbet, ölçüm, video) bitmeyince didFinish geç gelir ya da hiç gelmez (JeansLab).
     // Beklenmez: sayfa yarım saniyede bir yoklanır; belge okunmuş ve sayfanın kendi betikleri çalışmışsa hazır sayılır
     private var hazirNav: WKNavigation?
+    // "Ödemeye hazır" yazısı kart ekranına aittir: mağazanın sepetine geri dönülünce kalkar
+    private var odemeYolu: String?
+    private func odemedenCikti(_ u: URL?) {
+        guard let yol = odemeYolu, let u = u, u.path != yol else { return }
+        odemeYolu = nil; say("")
+    }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         commitNo += 1
         acikSayfa = webView.url
         adresYaz()
+        odemedenCikti(webView.url)
         if durumYazi == "Sayfa açılamadı" { say("") }      // sonraki sayfa açıldıysa eski uyarı kalmasın
         kayit("sayfa geldi: \(webView.url?.path ?? "")\((webView.url?.query ?? "").contains("transaction_id=") ? " [takip bilgisi var]" : "")")
         hazirBak(navigation, commitGen: commitNo, ilk: Date())
