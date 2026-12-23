@@ -20,7 +20,7 @@ t("14 gün içinde paylaşılan ürün yinelenmez", !sec(dort, { urun: { "https:
 const saat = [5, 6].map(i => urun(i, { p: "taki", onc: 3000 }));
 t("gönderide en çok bir saat/takı", sec([...dort, ...saat]).filter(u => u === "5" || u === "6").length === 1);
 t("haftada bir saat/takı", !sec([...dort, ...saat], { taki: "2026-12-18" }).some(u => u === "5" || u === "6"));
-const O = S.gonderi(kur(dort), GUN, {}, G0(dort), SIMDI);
+const O = S.gonderi(kur(dort), GUN, {}, G0(dort), SIMDI, [], "onayli");
 t("açıklama Reklam ile başlar, sınırlar içinde, en çok 5 etiket", O.tur === "onayli" && O.yazi.startsWith("Reklam") && O.yazi.length < 2200 && (O.yazi.match(/#/g) || []).length <= 5);
 
 const pc = (rol, f, ad = "Parça") => ({ p: { b: "M", n: ad, f, img: "https://x/" + rol + ".jpg", u: "https://x/" + rol }, m: { img: "https://x/" + rol + ".jpg", rol } });
@@ -28,6 +28,8 @@ const K = (...l) => ({ baslik: "Ofis için", parcalar: l.map(x => x.p), mnk: l.m
 const V = (bugun, yarin, erkek) => ({ ...kur(dort), GUNUN_KOMBINI: { at: "2026-12-24T09:30:00Z", gunler: { "2026-12-24": { kadin: bugun, erkek }, "2026-12-25": { kadin: yarin } } } });
 const P = "2026-12-24", PS = Date.parse("2026-12-24T13:40:00+03:00"), uygun = K(pc("ust", 900), pc("alt", 1200), pc("ayak", 1500));
 const kg = (W, g = P) => S.kombinGonderi(W, g, "kadin", {}, PS);
+t("açıklamada o gönderinin sayfası var; aynı gün aynı ürünlerle numara değişmez", O.yazi.includes("dipbu.app/k/1\n") && S.gonderi(kur(dort), GUN, { no: 4 }, G0(dort), SIMDI, [], "onayli").no === 5 && S.gonderi(kur(dort), GUN, { no: 4, sayfa: { [GUN]: { no: 4, a: O.urunAdres.join(" ") } } }, G0(dort), SIMDI, [], "onayli").no === 4);
+t("planda boş günde ve ayda 20 gönderiden sonra paylaşılmaz", !S.gonderi(kur(dort), "2026-12-26", {}, G0(dort), SIMDI) && !S.gonderi(kur(dort), "2026-12-24", { gonderi: Object.fromEntries(Array.from({ length: 20 }, (_, i) => ["2026-12-" + String(i + 1).padStart(2, "0"), {}])) }, G0(dort), SIMDI, [], "onayli"));
 t("uygun kombin: toplam doğru, yapay zekâ işaretli", kg(V(uygun)).toplam === 3600 && kg(V(uygun)).yapayZeka && kg(V(uygun)).yazi.includes("3.600 TL") && kg(V(uygun)).yazi.includes("yapay zekâ"));
 t("7.500 TL üstü yerine yarınki kombin", kg(V(K(pc("ust", 5000), pc("alt", 1500), pc("ayak", 1500)), uygun)).kombin === "2026-12-25|kadin");
 t("kışın dış giyimsiz elbise yok", kg(V(K(pc("tek", 1000), pc("ayak", 1000), pc("canta", 1000)))) === null);
@@ -53,7 +55,7 @@ t("görseldeki kısa ad ürünün kendi adından", [["Uzun Kollu Kruvaze Ekose K
   }); }).listen(0, "127.0.0.1"); await new Promise(r => srv.on("listening", r));
   const A = "http://127.0.0.1:" + srv.address().port; Object.assign(process.env, { BUFFER_KEY: "anahtar", BUFFER_API: A, BUFFER_YUKLE: A + "/yukle", BEKLE_MS: "1", DURUM: path.join(D, "durum.json") }); delete process.env.KONTROL;
   process.argv[2] = D; const { calis } = require("./yayinla"), log = console.log; console.log = () => {};
-  const yaz = o => fs.writeFileSync(path.join(D, "gonderiler.json"), JSON.stringify([{ tur: "onayli", bicim: "kaydirmali", gun: GUN, saat: "20:30", baslik: "Başlık", yazi: "Reklam", dosyalar: ["1.jpg", "2.jpg"], urunAdres: ["https://x/1"], ...o }]));
+  const yaz = o => fs.writeFileSync(path.join(D, "gonderiler.json"), JSON.stringify([{ tur: "onayli", bicim: "kaydirmali", gun: GUN, saat: "20:30", baslik: "Başlık", yazi: "Reklam", dosyalar: ["1.jpg", "2.jpg"], urunAdres: ["https://x/1"], sayfa: { no: 1, tur: "onayli", gun: GUN, baslik: "Başlık", parcalar: [{ u: "https://x/1", b: "Marka", n: "Ürün", f: 100 }] }, ...o }]));
   const postlar = () => istek.filter(x => x.post).map(x => x.post), oku = () => JSON.parse(fs.readFileSync(process.env.DURUM)), hata = async s => { try { await calis(s); return ""; } catch (e) { return e.message; } };
   fs.writeFileSync(path.join(D, "1.jpg"), "bir"); fs.writeFileSync(path.join(D, "2.jpg"), "iki2");
   yaz({}); await calis(SIMDI); let p = postlar();
@@ -61,6 +63,14 @@ t("görseldeki kısa ad ürünün kendi adından", [["Uzun Kollu Kruvaze Ekose K
   t("dosyalar bir kez yüklenir, boyu doğru", istek.filter(x => x.yukle).length === 2 && istek.every(x => !x.yukle || x.boy === x.bas) && p[1].assets.length === 2 && p[1].assets[0].image.id === "a1");
   t("20:30 İstanbul = 17:30 UTC", p[0].dueAt === "2026-12-22T17:30:00.000Z" && p[0].mode === "customScheduled" && p[0].schedulingType === "automatic");
   await calis(SIMDI); t("ikinci çalışma yeniden göndermez", postlar().length === 2);
+  t("kalıcı sayfa kaydı yazılır, numara ilerler", oku().no === 1 && JSON.parse(fs.readFileSync(path.join(D, "sayfa/1.json"))).baslik === "Başlık");
+  { const { yaz: sayfaYaz } = require("./sayfa"), K = path.join(D, "kok"), M = "https://dipbu-api.dipbu-app.workers.dev/manken/" + "a".repeat(32) + ".jpg"; fs.mkdirSync(path.join(K, "gunun-kombini"), { recursive: true }); fs.copyFileSync(path.join(__dirname, "../../gunun-kombini/kadin.html"), path.join(K, "gunun-kombini/kadin.html"));
+    const P = (i, o) => ({ u: "https://x/" + i, b: "Marka", n: "Ürün <" + i + ">", f: 100, ...o });
+    fs.writeFileSync(path.join(D, "sayfa/12.json"), JSON.stringify({ no: 12, tur: "kombin", gun: GUN, cins: "kadin", baslik: "Hafta sonu", gorsel: M, taze: 1, parcalar: [P(1), P(2), P(3, { yok: 1 })] })); fs.writeFileSync(path.join(D, "sayfa/13.json"), "{bozuk");
+    const n2 = sayfaYaz(path.join(D, "sayfa"), K), w = {}, h = fs.readFileSync(path.join(K, "k/12.html"), "utf8"); for (const f of ["liste", "12", "1"]) new Function("window", fs.readFileSync(path.join(K, "data/k", f + ".js"), "utf8"))(w);
+    t("sayfalar: yeni başta, bozuk kayıt atlanır, satıştan kalkan toplama girmez", n2 === 2 && w.DIPBU_K_LISTE.map(x => x.no).join() === "12,1" && w.DIPBU_K_LISTE[0].top === 200 && !w.DIPBU_K[12].eski && w.DIPBU_K[1].eski === 1);
+    t("sayfa başlığı, görseli ve adresi o gönderinin", h.includes("<title>Hafta sonu · Dipbu</title>") && h.includes('og:image" content="' + M) && h.includes('canonical" href="https://dipbu.app/k/12"') && !h.includes("og:image:width") && !h.includes("<1>") && h.includes('content="noindex'));
+    t("kayıt yokken liste boş yazılır, yayın durmaz", sayfaYaz(path.join(D, "yok"), K) === 0 && /= \[\];/.test(fs.readFileSync(path.join(K, "data/k/liste.js"), "utf8"))); }
   t("ürün kayda geçer", oku().urun["https://x/1"] === GUN);
   const G2 = "2026-12-23", S2 = SIMDI + 864e5; yaz({ gun: G2, tur: "kombin", bicim: "video", yapayZeka: true, kapakSn: 1, dosyalar: ["1.jpg"], kombin: "k" }); kopuk = true;
   t("kopuk kanal hata verir, diğeri yine gider", /1 hata/.test(await hata(S2)) && postlar().length === 3); p = postlar()[2];

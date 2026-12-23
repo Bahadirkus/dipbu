@@ -53,6 +53,17 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
       console.log(gun + " " + cins + (korundu ? " (korundu)" : "") + " · " + k.baslik + " (" + k.k + (k.stil ? ", " + k.stil : "") + "): " + k.parcalar.map(p => p.pc.arama + " = " + p.b + " " + p.n).join(" | "));
     }
   }
+  /* Sosyal medyada paylaşılan gönderilerin kalıcı sayfaları (tools/sosyal/sayfa.js, "sosyal" dalı): son 30 gönderinin fiyatları bu
+     katalogla tazelenir, satıştan kalkan parça işaretlenir. Süre dolarsa paylaşıldığı günkü fiyat ve tarihi kalır. */
+  if (process.env.SAYFA && fs.existsSync(process.env.SAYFA)) {
+    const D = process.env.SAYFA, l = fs.readdirSync(D).filter(f => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(b) - parseInt(a)).slice(0, 30), t1 = Date.now(); let taze = 0;
+    for (const f of l) {
+      const G = JSON.parse(fs.readFileSync(path.join(D, f), "utf8")), yeni = [];
+      for (const p of G.parcalar) { let t = null; while (Date.now() - t1 < 120e3) { t = T.parca(p); if (t !== null) break; await bekle(100); } if (t === null) break; yeni.push(t || Object.assign({}, p, { yok: 1 })); }
+      if (yeni.length === G.parcalar.length) { G.parcalar = yeni; G.taze = 1; fs.writeFileSync(path.join(D, f), JSON.stringify(G)); taze++; }
+    }
+    console.log("paylaşılan gönderiler: " + taze + "/" + l.length + " tazelendi");
+  }
   const dolu = Object.values(gunler).filter(g => g.kadin && g.erkek).length;
   if (!dolu) { bos("hiç kombin kurulamadı" + (hatalar.length ? " · " + hatalar.join(" · ") : "")); process.exit(1); }
   fs.writeFileSync(CIKTI, "/* Günün kombini: tools/gunun-kombini.js yazar, elle düzenlenmez. Kombin yayın anındaki katalogla kurulur;\n" +

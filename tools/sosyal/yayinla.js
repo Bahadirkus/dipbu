@@ -70,6 +70,9 @@ async function calis(simdi = Date.now()) {
         if (!r.post) throw new Error(r.message || r.__typename);
         D[kanal.service] = { id: r.post.id, tur: G.tur, dueAt };
         (G.urunAdres || []).forEach(u => { durum.urun[u] = G.gun; }); if (G.taki) durum.taki = G.gun; if (G.kombin) durum.kombin[G.kombin] = G.gun;
+        // Kalıcı sayfanın kaydı (dipbu.app/k/<no>): "sosyal" dalında durur, silinmez; site yayını sayfayı buradan yazar (sayfa.js)
+        if (G.sayfa) { const no = G.sayfa.no; durum.sayfa = { [G.gun]: { no, a: G.sayfa.parcalar.map(p => p.u).join(" ") } }; durum.no = Math.max(durum.no || 0, no);
+          if (DF) { const s = path.join(path.dirname(DF), "sayfa"); fs.mkdirSync(s, { recursive: true }); fs.writeFileSync(path.join(s, no + ".json"), JSON.stringify(G.sayfa)); } }
         yaz(); console.log(kanal.service + ": " + G.tur + " zamanlandı · " + dueAt);
       } catch (e) { hata++; console.log("::error::" + kanal.service + ": " + e.message); }
     }

@@ -69,11 +69,13 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - **Test**: `node tools/bildirim-testi.mjs` (gerçek Worker kodu ve gerçek `bildir.js`, sahte Firebase; `miniflare@4` gerekir), uygulama tarafı `tools/yayin-testi.js` sonunda.
 
 ## Sosyal medya paylaşımı (`.github/workflows/sosyal.yml`, `tools/sosyal/`)
-- Günde bir gönderi, 20:30, Instagram ve TikTok: kombin videosu (Pzt, Per kadın; Çar, Cmt erkek; Paz bütçe) ya da Dipbu onaylı ürünler (Sal, Cum; kaydırmalı görsel). Plan ve sınırlar: `tools/sosyal/ayar.js`; görsel dil: `tools/sosyal/tasarim.js`.
+- Haftada beş gönderi (ayda en çok 20), 20:30, Instagram ve TikTok: kombin videosu (Pzt, Cum kadın; Çar erkek; Paz bütçe) ya da Dipbu onaylı ürünler (Per; kaydırmalı görsel). Plan ve sınırlar: `tools/sosyal/ayar.js`; görsel dil: `tools/sosyal/tasarim.js`.
 - Kombin en çok 7.500 TL ve mevsime uygun olmalı; bugünkü uymazsa yarınki, o da uymazsa Dipbu onaylı paylaşılır. Fiyat düşüşünde kıyas, `fiyat-gecmisi` dalındaki düşüşten önceki en düşük fiyattır. Uygun içerik ya da taze fiyat yoksa o gün paylaşım yapılmaz.
 - Gönderim Buffer ile (gizli değişken `BUFFER_KEY`). TikTok, yalnızca kendi hesabına yükleyen uygulamaya herkese açık paylaşım izni vermediği için doğrudan bağlanılmaz. Buffer anahtarının süresi en çok 1 yıldır; dolunca iş hata verir.
 - Açma/kapama: Actions değişkeni `SOSYAL_ACIK` = `1`. Yokken yalnızca üretir (çalışma sayfasında "gonderi" dosyası). Bağlantı denemesi: elle çalıştır, `denetle`.
 - Paylaşılanların kaydı `sosyal` dalında (`durum.json`): aynı gün iki kez gönderilmez, ürün 14 gün yinelenmez. Test: `node tools/sosyal/test.js`.
+- Her gönderinin değişmeyen sayfası var: `dipbu.app/k/<no>` (kayıt `sosyal` dalında `sayfa/<no>.json`; her yayında `tools/sosyal/sayfa.js` yazar, fiyatları `tools/gunun-kombini.js` tazeler). `dipbu.app/k` son paylaşılanlardır; `dipbu.app/indir` Instagram ve TikTok içinden açılınca oraya gider. Uygulama yüklüyse sayfadaki "Uygulamada aç" `app.dipbu://k/<no>` ile uygulamayı açar (yeni uygulama derlemesi gerekir).
+- Manken görseli `tools/sosyal/kes.py` ile zemininden ayrılır; kesim denetimi geçmezse o kombin paylaşılmaz.
 
 ## Yayın testleri (`.github/workflows/testler.yml`)
 - Her yayından önce ve her pull request'te çalışır. `tools/yayin-testi.js` 8 parçaya bölünür, parçalar ayrı makinelerde aynı anda döner; hepsi geçmeden yayın başlamaz.

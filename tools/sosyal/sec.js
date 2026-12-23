@@ -55,13 +55,16 @@ function onayliSec(W, gun, durum, gecmis, simdi = Date.now()) {
 const SON = g => `Gönderideki ürün bağlantıları ortaklık bağlantısıdır; Dipbu bu alışverişlerden komisyon kazanabilir. Fiyatlar ${tarih(g)} ${g.slice(0, 4)} tarihinde kontrol edilmiştir ve değişebilir.`;
 const tam = n => tl(Math.round(n));
 
+/* Gönderinin kalıcı sayfası: dipbu.app/k/<no> (sayfa.js). Aynı gün aynı ürünlerle yeniden çalışınca (eksik kanal) numara değişmez. */
+const noBul = (durum, gun, adresler) => { const e = ((durum || {}).sayfa || {})[gun]; return e && e.a === adresler.join(" ") ? e.no : ((durum || {}).no || 0) + 1; };
+
 function onayliGonderi(W, gun, durum, gecmis, simdi) {
-  const l = onayliSec(W, gun, durum, gecmis, simdi); if (!l.length) return null;
-  const urunler = l.map(x => ({ kisaAd: x.b + " " + kisaAd(x.n, x.p).toLocaleLowerCase("tr-TR"), u: x.u, img: x.img, p: x.p, b: x.b, n: kisa(temizAd(x.n), 80), f: tl(x.eff), eski: tl(x.ref), fark: tam(x.fark), pct: x.pct, cins: x.g.length === 1 ? CINS[x.g[0]] : "Kadın ve erkek", magaza: (W.BRANDS[x.s] || {}).name || x.s }));
+  const l = onayliSec(W, gun, durum, gecmis, simdi); if (!l.length) return null; const no = noBul(durum, gun, l.map(x => x.u));
+  const urunler = l.map(x => ({ kisaAd: x.b + " " + kisaAd(x.n, x.p).toLocaleLowerCase("tr-TR"), u: x.u, img: x.img, p: x.p, b: x.b, tur: kisaAd(x.n, x.p), n: kisa(temizAd(x.n), 80), f: tl(x.eff), eski: tl(x.ref), fark: tam(x.fark), pct: x.pct, cins: x.g.length === 1 ? CINS[x.g[0]] : "Kadın ve erkek", magaza: (W.BRANDS[x.s] || {}).name || x.s }));
   const yazi = `Reklam · Fiyatı yeni düşen ${l.length} ürün. En yüksek düşüş: ${urunler[0].fark}\n\n`
     + urunler.map((x, i) => `${i + 1}. ${x.b} ${x.n}\nÖnceki fiyat: ${x.eski} · Yeni fiyat: ${x.f}${x.magaza === x.b ? "" : " · " + x.magaza}`).join("\n\n")
-    + `\n\nÖnceki fiyatlar, Dipbu'nun düşüşten önce kaydettiği en düşük fiyatlardır.\n\nÜrünleri daha sonra incelemek için bu gönderiyi kaydedebilirsin. Ürünlere profildeki bağlantıdan ulaşabilirsin.\n\n${SON(gun)}\n\n#indirim #modaindirimi #dipbu`;
-  return { tur: "onayli", bicim: "kaydirmali", gun, baslik: `Fiyatı yeni düşen ${l.length} ürün`, urunler, yazi, yapayZeka: false, urunAdres: l.map(x => x.u), taki: l.some(x => x.p === "taki") };
+    + `\n\nÖnceki fiyatlar, Dipbu'nun düşüşten önce kaydettiği en düşük fiyatlardır.\n\nBu ürünlerin sayfası: dipbu.app/k/${no}\nSayfaya profildeki bağlantıdan da ulaşabilirsin.\n\n${SON(gun)}\n\n#indirim #modaindirimi #dipbu`;
+  return { tur: "onayli", bicim: "kaydirmali", gun, no, ham: l, baslik: `Fiyatı yeni düşen ${l.length} ürün`, urunler, yazi, yapayZeka: false, urunAdres: l.map(x => x.u), taki: l.some(x => x.p === "taki") };
 }
 
 // Kasım-mart: yazlık parça ve üstünde dış giyim olmayan elbise paylaşılmaz
@@ -83,15 +86,15 @@ function kombinGonderi(W, gun, tur, durum, simdi = Date.now()) {
   let l = [gun, yarin].flatMap(g => cinsler.map(c => kombinAl(V, g, c, gun))).filter(k => k && k.toplam <= AYAR.kombin.enCokTL && !(son[k.gun + "|" + k.cins] && son[k.gun + "|" + k.cins] !== gun));
   if (tur === "butce") l = l.sort((a, b) => a.toplam - b.toplam);
   const K = l[0]; if (!K) return null;
-  const { G, parca, cins, toplam } = K, but = tur === "butce" && toplam <= AYAR.kombin.butceTL, ust = but ? "Bütçe kombini" : G.baslik;
+  const { G, parca, cins, toplam } = K, but = tur === "butce" && toplam <= AYAR.kombin.butceTL, ust = but ? "Bütçe kombini" : G.baslik, no = noBul(durum, gun, G.parcalar.map(p => p.u));
   const yazi = `Reklam · ${CINS[cins]} kombini, toplam ${tam(toplam)}\nTema: ${ust}\n\n`
     + parca.map(p => `${p.b} ${p.n}: ${p.f}`).join("\n")
-    + `\n\nBeden ve güncel fiyat bilgisi için ürünleri Dipbu'da aratabilirsin. Kombini daha sonra incelemek için bu gönderiyi kaydedebilirsin.\n\nGönderideki manken yapay zekâ ile oluşturulmuştur, ürünler mağazalarda satıştadır. ${SON(gun)}\n\n#kombin #${cins === "kadin" ? "kadınkombin" : "erkekkombin"} #dipbu`;
-  return { tur: "kombin", bicim: "video", gun, cins, baslik: ust, parca, toplam, toplamYazi: tam(toplam), mnk: G.mnk, yazi, yapayZeka: true, urunAdres: [], kombin: K.gun + "|" + cins };
+    + `\n\nBu kombinin sayfası: dipbu.app/k/${no}\nBedenleri ve güncel fiyatları orada görebilirsin. Sayfaya profildeki bağlantıdan da ulaşabilirsin.\n\nGönderideki manken yapay zekâ ile oluşturulmuştur, ürünler mağazalarda satıştadır. ${SON(gun)}\n\n#kombin #${cins === "kadin" ? "kadınkombin" : "erkekkombin"} #dipbu`;
+  return { tur: "kombin", bicim: "video", gun, cins, no, ham: G.parcalar, k: G.k, ortam: G.ortam, stil: G.stil, baslik: ust, parca, toplam, toplamYazi: tam(toplam), mnk: G.mnk, yazi, yapayZeka: true, kisi: CINS[cins], urunAdres: [], kombin: K.gun + "|" + cins };
 }
 /* O günün gönderisi: planlanan tür; uygun kombin yoksa Dipbu onaylı, o da yoksa hiçbir şey. disi: denenip görseli alınamayan türler */
-function gonderi(W, gun, durum, gecmis, simdi, disi = []) {
-  const plan = AYAR.hafta[haftaGunu(gun)];
+function gonderi(W, gun, durum, gecmis, simdi, disi = [], plan = AYAR.hafta[haftaGunu(gun)]) {
+  if (!plan || Object.keys((durum || {}).gonderi || {}).filter(g => g !== gun && g.slice(0, 7) === gun.slice(0, 7)).length >= AYAR.aylikEnCok) return null;
   if (plan !== "onayli" && !disi.includes("kombin")) { const k = kombinGonderi(W, gun, plan, durum, simdi); if (k) return k; }
   return disi.includes("onayli") ? null : onayliGonderi(W, gun, durum, gecmis, simdi);
 }
