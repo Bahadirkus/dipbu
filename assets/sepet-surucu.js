@@ -1158,7 +1158,7 @@ window.DIPBU_DRV = function (CFG) {
           note("adres gorulmedi");
         }
       }
-      if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); if (gorulmedi) banner("Teslimat adresini kontrol et."); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
+      if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); var es = document.getElementById("dipbu-serit"); if (es && !S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) es.remove(); if (gorulmedi) banner("Teslimat adresini kontrol et."); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
       if (EMPTY.test(fold((document.body && document.body.innerText) || "").slice(0, 3000)) && CART_RX.test(here())) { dur("manual"); banner("Mağazanın sepeti boş görünüyor.", "bad"); return; }
       var acted = false;
       var pw = [].slice.call(document.querySelectorAll("input[type=password]")).filter(vis)[0];
@@ -1288,6 +1288,8 @@ window.DIPBU_DRV = function (CFG) {
         // Kullanıcı profilinde T.C. kimlik numarasını verdiyse (yalnızca cihazında saklanır) zorunlu kutuya yazılır; yoksa kullanıcıya bırakılır
         var tcNo = a && /^[1-9]\d{10}$/.test(String(a.tc || "")) ? String(a.tc) : "";
         if (tc && tcNo && !done.get(tc)) { done.set(tc, 1); setVal(tc, tcNo); note("tc yazildi"); idle = 0; continue; }
+        // Yalnız yıldızla işaretli kutu (Hatemoğlu) boşken de kabul edilebiliyor: bir kez boş bırakılıp ilerlenir, form ~5 sn sonra hâlâ duruyorsa kullanıcı yazar
+        if (tc && !tc.required && tc.getAttribute("aria-required") !== "true" && !(S.tcBos && idle >= 12)) { if (!S.tcBos) { S.tcBos = 1; save(); note("tc bos birakildi"); } tc = null; }
         if (tc) { try { tc.scrollIntoView({ block: "center" }); } catch (z) {} dur("manual", "Mağaza T.C. kimlik numarası istiyor. Kutuya yaz, sonra Devam et'e bas."); return; }
       }
       if (ready && !acted) {

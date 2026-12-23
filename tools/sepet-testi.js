@@ -321,6 +321,12 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     p.w.document.querySelector("select").addEventListener("change", e => { e.target.selectedIndex = -1; }); p.w.document.querySelector("select").selectedIndex = -1; p.basla(); await bekle(6000);
     bak("T.C. isteyen form: nedeni söylendi, düğmeye basılmadı", b.n === 0 && /T\.C\. kimlik numarası istiyor/.test(p.w.document.body.textContent) && p.w.document.querySelector("[name=identity_number]").value === "", b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
+  // Hatemoğlu: yıldızlı ama zorunlu işaretlenmemiş T.C. kutusu boşken adres kaydoluyor; mağaza kabul etmezse durulup söylenir
+  for (const [ad, kabul] of [["kabul ediyor", 1], ["kabul etmiyor", 0]]) is.push((async () => {
+    const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label>T.C. Kimlik No *<input name="identity_number" class="required"></label><button type="button">Devam Et</button></form>', { store: "hatemoglu" }), d = p.w.document, b = say(p, "button"), t = d.querySelector("[name=identity_number]");
+    d.querySelector("button").addEventListener("click", () => { if (kabul) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; }); p.basla(); await bekle(12000);
+    bak("T.C. boş, mağaza " + ad, b.n > 0 && t.value === "" && (kabul ? /kart adimi/.test(kayit(p)) && !d.getElementById("dipbu-serit") : /T\.C\. kimlik numarası istiyor/.test(d.body.textContent) && !/kart adimi/.test(kayit(p))), b.n + " " + kayit(p)); await son(p);
+  })());
   // Kullanıcı T.C. numarasını mağazanın kutusuna kendisi yazıp "Devam et"e basınca form ilerler, yazdığı değişmez
   is.push((async () => {
     const run = "tc" + Math.random(), cfg = { run, store: "hatemoglu" }, p = odeme('<form><label>Ad Soyad *<input name="fullname"></label><label>Adres *<textarea name="address"></textarea></label><label>T.C. Kimlik No *<input name="identity_number" required></label><button type="button">Devam Et</button></form>', cfg), b = say(p, "button"), t = p.w.document.querySelector("[name=identity_number]");
