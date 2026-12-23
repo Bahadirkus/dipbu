@@ -2682,10 +2682,10 @@
     flo: "https://checkout.flo.com.tr/basket" };      // sepeti ayrı alt alanda: tam adres yazılır, sürücü durumunu iki alan arasında taşır
   const SEPET_DENENMEDI = Object.keys(BRANDS).filter(s => BRANDS[s].yeni);   // yönetimden yeni eklenen mağaza (campaigns.js "yeni"): sepeti henüz gerçek mağazada denenmedi, ürünler mağazada açılır
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
-  // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok; Saat&Saat Bahadır'ın kararı (22 Aralık).
+  // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok.
   // Taç, Linens, Fitmoda (kod) ve Konyalı Saat (güvenlik doğrulaması) ödemeye götürülür: form dolar, o adımı kullanıcı geçer, "Devam et" sürdürür.
-  // Hatemoğlu da öyle (Bahadır, 23 Aralık): T.C. kimlik numarası Dipbu'da sorulmaz ve saklanmaz, mağaza isterse kullanıcı mağazanın kutusuna yazar
-  const SEPET_YALNIZ = load("ir-kayit", 0) === 1 && load("ir-tam", 0) === 1 ? {} : { kutahyaporselen: "üyelik istiyor", saatsaat: "telefonuna onay kodu gönderiyor" };
+  // Saat&Saat (telefona kod) ve Hatemoğlu da öyle (Bahadır, 23 Aralık): T.C. kimlik numarası Dipbu'da sorulmaz ve saklanmaz, mağaza isterse kullanıcı mağazanın kutusuna yazar
+  const SEPET_YALNIZ = load("ir-kayit", 0) === 1 && load("ir-tam", 0) === 1 ? {} : { kutahyaporselen: "üyelik istiyor" };
   const sepetYazi = s => SEPET_YALNIZ[s] ? "Sepete git" : "Ödemeye geç";
   // Sürücü önce siteden okunur (mağaza sayfası değişince uygulama güncellemesi beklemeden düzeltilebilsin), olmazsa paketteki kopya kullanılır
   // Ölçüm kipi (tools/sepet-olcum.sh, yalnızca geliştirme derlemesinde kullanılır): paketteki sürücü denenir, adım kaydı açılır, ortaklık bağlantısına tıklanmaz

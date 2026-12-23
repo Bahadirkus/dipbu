@@ -305,6 +305,13 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const p = odeme('<form><label>İsim<input name="firstname"></label><label>Soyisim<input name="lastname"></label><label>Adres<input name="street"></label><button type="button">Kaydet</button></form>', { store }), b = say(p, "button"); p.basla(); await bekle(5000);
     bak(store + ": Kaydet'e " + (basar ? "basıldı" : "basılmadı"), (basar ? b.n > 0 : b.n === 0 && p.msj.includes("manual")) && p.w.document.querySelector("[name=firstname]").value === ADR.ad, b.n + " " + p.msj.join(",")); await son(p);
   })());
+  // Kullanıcı Kaydet'e basıp kodu girince (form kapanır) "Devam et" ödemeye kadar sürer; form hâlâ açıksa yine Kaydet'e basılmaz
+  for (const [ad, kapandi] of [["kod girildi", 1], ["form hâlâ açık", 0]]) is.push((async () => {
+    const run = "sk" + Math.random(), p = odeme('<form id="f"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label><button type="button" id="k">Kaydet</button></form>', { run, store: "saatsaat" }), d = p.w.document, k = say(p, "#k"); p.basla(); await bekle(5000);
+    let n = 0; if (kapandi) { d.getElementById("f").outerHTML = "<p>" + ADR.adres + ' Keçiören Ankara</p><button id="g">Devam et</button>'; d.getElementById("g").addEventListener("click", () => { n++; d.body.innerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; }); }
+    p.w.DIPBU_DRV({ run, devam: 1, store: "saatsaat", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(6000);
+    bak("Saat&Saat, " + ad, k.n === 0 && (kapandi ? n === 1 && /kart adimi/.test(kayit(p)) : !/kart adimi/.test(kayit(p))), k.n + "/" + n + " " + kayit(p)); await son(p);
+  })());
   // 11) Kilitli ödeme seçeneğine basılmaz
   is.push((async () => {
     const p = odeme('<form><label>Ad<input name="firstName"></label></form><label><input type="radio" name="paymentMethod" value="kk" disabled>Kredi kartı</label>'); p.basla(); await bekle(4000);
