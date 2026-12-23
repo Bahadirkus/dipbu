@@ -2838,7 +2838,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const tikla = async (t, sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 300); return true; };
     for (const uyg of [false, true]) {
       const ad = uyg ? "uygulama" : "site", sf = t => uyg ? t.w.location.hash.slice(1) : t.w.location.pathname + t.w.location.search;
-      const t = await ac(uyg ? "/" : "/sepet", w => { w.localStorage.clear(); if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuGeri: { izin: async o => { w.__geri.push(o.acik); } } } }; w.__geri = [];
+      const t = await ac(uyg ? "/" : "/sepet", w => { w.localStorage.clear(); if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuGeri: { izin: async o => { w.__geri.push(o.acik); } } } }; w.__geri = []; w.__gor = []; w.webkit = { messageHandlers: { dipbuGeri: { postMessage: o => { w.__gor.push([o.y, o.h]); } } } };
         w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu-api/.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
       const pencere = () => !!t.d.getElementById("sheet"), geri = async () => { t.w.history.back(); await bekle(600); };
       if (uyg) { t.w.location.hash = "#/sepet"; await bekle(500); }
@@ -2855,6 +2855,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("geri (" + ad + "): pencere kapanır kapanmaz sekme değişince sekme açılır, geri tek basışta listeye", /^\/kategoriler/.test(g1) && sf(t) === l2, g1 + " → " + sf(t));
       bak("geri (" + ad + "): JS hatası yok, geçmiş büyümüyor", t.hatalar.length === 0 && t.w.history.length <= n0 + 2, t.hatalar.join(" · ") + " " + n0 + " → " + t.w.history.length);
       if (uyg) {   // iPhone'da kenardan kaydırarak geri (DipbuGeri): yalnız gidilecek sayfa varken ve üstte pencere yokken açık
+        const gor = t.w.__gor.filter(o => o[0] !== "hazir").map(o => o[0] + " " + o[1].split("?")[0]);
+        bak("kenardan geri: sayfa görüntüsü ayrılınan sayfanın adresiyle istenir, geri gelinen sayfa çizilince haber verilir", gor[0] === "geri #/" && gor.every(x => /^(geri|simdi) #\//.test(x)) && gor.includes("simdi #/") && t.w.__gor.some(o => o[0] === "hazir"), gor.join(" · "));
         const izin = t.w.__geri; bak("kenardan geri: uygulama açılınca kapalı, gidilecek sayfa olunca açık", izin[0] === false && izin[1] === true, izin.join());
         t.w.location.hash = "#/marka/koton"; await bekle(700); await t.durul(); izin.length = 0; await tikla(t, "#app [data-fopen]", 400);
         const a1 = pencere() && izin.join(); await tikla(t, "#sheet [data-close-sheet]", 700); const a2 = izin.join();

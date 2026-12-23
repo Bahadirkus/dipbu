@@ -103,7 +103,7 @@ async function google(env) {
     if (r.status === 401 || r.status === 403) throw hata("Google Play servis hesabının fiyat izni yok (Manage store presence).");
     throw hata("Google Play " + r.status + (j && j.error && j.error.message ? ": " + String(j.error.message).slice(0, 160) : ""), { belirsiz: r.ok || r.status >= 500 });
   };
-  const abone = p => p.startsWith("plus_"), yol = p => (abone(p) ? "/subscriptions/" : "/onetimeproducts/") + p;
+  const abone = p => p.startsWith("plus_"), yol = (p, yaz) => (abone(p) ? "/subscriptions/" : yaz ? "/onetimeproducts/" : "/oneTimeProducts/") + p;   // Google tek seferlik üründe okuma ve yazma adresini farklı harflerle ister
   // Satıştaki tek plan ya da satın alma seçeneğinin Türkiye satırı; satışta değilse null
   const satir = (p, x) => {
     const l = (abone(p) ? (x.basePlans || []).filter(b => b.autoRenewingBasePlanType) : (x.purchaseOptions || []).filter(o => o.buyOption)).filter(o => o.state === "ACTIVE"); if (!l.length) return null;
@@ -118,7 +118,7 @@ async function google(env) {
       const k = await oku1(u.id); if (!k) throw hata("Ürün Google Play'de satışta değil."); if (k.fiyat !== u.fiyat) throw hata("Google Play'deki fiyat bu arada değişti.");
       const kurus = Math.round(fiyat * 100); k.c.price = { currencyCode: PARA, units: String(Math.floor(kurus / 100)), nanos: kurus % 100 * 1e7 };   // ürün okunduğu gibi geri verilir, yalnızca bu satır değişir
       const s = (k.x.regionsVersion || {}).version || ((await iste("/pricing:convertRegionPrices", "POST", { price: { currencyCode: "USD", units: "1" } })).regionVersion || {}).version; if (!s) throw hata("Google Play bölge sürümü okunamadı.");
-      return iste(yol(u.id) + "?updateMask=" + (abone(u.id) ? "basePlans" : "purchaseOptions") + "&regionsVersion.version=" + encodeURIComponent(s), "PATCH", k.x);
+      return iste(yol(u.id, true) + "?updateMask=" + (abone(u.id) ? "basePlans" : "purchaseOptions") + "&regionsVersion.version=" + encodeURIComponent(s), "PATCH", k.x);
     }
   };
 }
@@ -156,6 +156,6 @@ export async function fiyatTik(env, D, saatlik) {
   if (fiyatHazir(env)) for (const ad of Object.keys(MAGAZA)) if (MAGAZA[ad].hazir(env) && (saatlik || await D.fiyatBakilsin(ad))) await esitle(env, D, ad, await D.fiyatUrunleri()).catch(() => {});
 }
 export async function fiyatAnahtar(env, D, ad = "apple") {
-  const m = D && MAGAZA[ad].hazir(env) ? await D.fiyatMagazaDurum(ad) : {}, o = { gecerli: !!(m.t && !m.hata), t: m.t || 0, hata: m.hata || "", urun: Object.keys(m.urun || {}).length, farkli: m.t ? await D.fiyatFarkli(ad) : 0 };
+  const m = D && MAGAZA[ad].hazir(env) ? await D.fiyatMagazaDurum(ad) : {}, o = { gecerli: !!(m.t && !m.hata), t: m.t || 0, hata: m.hata || "", urun: Object.keys(m.urun || {}).length, farkli: m.t ? await D.fiyatFarkli(ad) : {} };
   return Object.assign(ad === "apple" ? { anahtar: !!env.APPLE_FIYAT_KEY, no: !!env.APPLE_FIYAT_KEY_ID } : { anahtar: googleHazir(env) }, o);
 }

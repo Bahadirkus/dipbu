@@ -58,8 +58,16 @@ public class DipbuGeriPlugin: CAPPlugin, CAPBridgedPlugin {
             self?.bridge?.webView?.allowsBackForwardNavigationGestures = true
             self?.kenarBul()
             self?.yaridanSonraTamamla()
+            self?.yedekBaslat()
             self?.uygula(false)
         }
+    }
+
+    private var yedek: SayfaYedegi?
+    private func yedekBaslat() {
+        guard let w = bridge?.webView else { return }
+        yedek = SayfaYedegi(w)
+        kenar.forEach { yedek?.izle($0) }
     }
 
     // iOS 26 her yön için iki tanıyıcı ekler: kenardan başlayan ve (kapalı gelen) ekranın ortasından başlayan. İkincisi hiç açılmaz: galeriler ve yatay şeritler ortadan kaydırılıyor.
@@ -104,6 +112,112 @@ public class DipbuGeriPlugin: CAPPlugin, CAPBridgedPlugin {
             self?.uygula(acik)
             call.resolve()
         }
+    }
+}
+
+// Ekrandan kalktığını haber veren görüntü (SayfaYedegi)
+private final class YedekGorunum: UIImageView {
+    var kalkti: (() -> Void)?
+    override func didMoveToWindow() { super.didMoveToWindow(); if window == nil, let k = kalkti { kalkti = nil; k() } }
+}
+
+// Kenardan geri giderken alttaki sayfanın görüntüsünü iOS yalnız son birkaç sayfa için saklar; daha eskisine dönerken altta boş sayfa çıkıyordu.
+// Burada sayfadan ayrılırken küçük bir görüntü ayrıca saklanır ve YALNIZCA iOS'unki yoksa kullanılır. Site haber verir (app.js, geriGor): sayfa yeniden
+// çizilmeden hemen önce, bu yüzden görüntü ayrılınan sayfanındır. Kayıt geçmiş kaydına bağlıdır; adres tutmazsa ya da emin olunamazsa boş bırakılır.
+private final class SayfaYedegi: NSObject, WKScriptMessageHandler {
+    private struct Kayit { let oge: WKBackForwardListItem; let elle: Bool; var veri: Data?; var no: Int; let boy: CGSize; let koyu: Bool }
+    private weak var web: WKWebView?
+    private var kayitlar: [Kayit] = []      // eskiden yeniye
+    private var no = 0
+    private var hazir = false
+    private let sira = DispatchQueue(label: "dipbu.geri", qos: .utility)
+
+    init(_ w: WKWebView) {
+        web = w
+        super.init()
+        w.configuration.userContentController.add(self, name: "dipbuGeri")
+        NotificationCenter.default.addObserver(self, selector: #selector(bosalt), name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+    }
+    @objc private func bosalt() { for i in kayitlar.indices { kayitlar[i].veri = nil; kayitlar[i].no = 0 } }
+
+    // y: "geri" yeni sayfaya geçildi, ekrandaki bir önceki kayıt · "simdi" ekrandaki geçerli kayıt · h: ayrılınan adres · elle: o kayıt dokunuşla mı açılmıştı
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        guard m.frameInfo.isMainFrame, let w = web, let d = m.body as? [String: Any], let y = d["y"] as? String else { return }
+        if y == "hazir" { hazir = true; return }
+        guard let h = d["h"] as? String else { return }
+        let l = w.backForwardList
+        guard let oge = y == "geri" ? l.backItem : l.currentItem else { return }
+        let eski = kayitlar.firstIndex { $0.oge === oge }.map { kayitlar.remove(at: $0) }      // eski görüntü her durumda düşer
+        var k = Kayit(oge: oge, elle: eski?.elle ?? (d["elle"] as? Bool ?? false), veri: nil, no: 0, boy: w.bounds.size, koyu: w.traitCollection.userInterfaceStyle == .dark)
+        let gecerli = l.backList + [l.currentItem].compactMap { $0 }
+        kayitlar.removeAll { e in !gecerli.contains { $0 === e.oge } }
+        defer { kayitlar.append(k); if kayitlar.count > 20 { kayitlar.removeFirst(kayitlar.count - 20) } }
+        let f = oge.url.fragment(percentEncoded: false) ?? "/"
+        guard ("#" + f) == (h.removingPercentEncoding ?? h), w.window != nil, k.boy.width > 0, k.boy.height > 0 else { return }
+        // Ekrandakinin görüntüsü çağrı dönmeden hazır olur (birkaç ms). Sonradan gelirse yeni sayfayı gösteriyor olabilir: kullanılmaz.
+        let ayar = WKSnapshotConfiguration(); ayar.afterScreenUpdates = false
+        var g: UIImage?, bitti = false
+        w.takeSnapshot(with: ayar) { im, _ in if !bitti { g = im } }
+        bitti = true
+        guard let resim = g else { return }
+        no += 1; k.no = no
+        let n = no, boy = k.boy
+        sira.async { [weak self] in
+            let b = UIGraphicsImageRendererFormat(); b.scale = 2; b.opaque = true
+            let v = UIGraphicsImageRenderer(size: boy, format: b).jpegData(withCompressionQuality: 0.7) { _ in resim.draw(in: CGRect(origin: .zero, size: boy)) }
+            if n == 1 { _ = UIImage(data: v)?.preparingForDisplay() }      // ilk açılış ~30 ms sürüyor: hareketin başında değil burada harcanır
+            DispatchQueue.main.async {
+                guard let self = self, let i = self.kayitlar.firstIndex(where: { $0.no == n }) else { return }
+                self.kayitlar[i].veri = v
+            }
+        }
+    }
+
+    func izle(_ g: UIGestureRecognizer) { g.addTarget(self, action: #selector(hareket(_:))) }
+
+    // Hareket başladı: iOS'un alttaki sayfa için koyduğu görünüm boşsa yedek onun içine konur; hareket bitince iOS o görünümü kendisi kaldırır.
+    // Görünüm düzeni beklenenden farklıysa hiçbir şey yapılmaz.
+    @objc private func hareket(_ g: UIGestureRecognizer) {
+        guard g.state == .began, let w = web else { return }
+        guard let yer = altYer(w) else { return }
+        guard let oge = w.backForwardList.backItem, let k = kayitlar.last(where: { $0.oge === oge }), k.elle, k.boy == w.bounds.size,
+              k.koyu == (w.traitCollection.userInterfaceStyle == .dark), let v = k.veri, let im = UIImage(data: v) else { return }
+        hazir = false
+        // iOS'un görüntüsü varsa ona dokunulmaz; yalnız kalktığı an izlenir
+        let r = YedekGorunum(image: yer.layer.contents == nil ? im : nil); r.frame = yer.bounds
+        r.kalkti = { [weak self] in self?.ortuKoy(im, oge) }
+        if yer.layer.contents != nil { im.prepareForDisplay { _ in } }
+        yer.addSubview(r)
+    }
+
+    // iOS yedeği kaldırdığında geri gidilen sayfa bir iki kare daha çizilmemiş olabiliyor (beyaz görünüyordu): aynı görüntü, site "çizildi" diyene kadar
+    // (en az 0,12, en çok 0,7 sn) üstte kalır. Dokunuşu engellemez. Vazgeçildiyse geçerli kayıt değişmemiştir, konmaz.
+    private func ortuKoy(_ im: UIImage, _ oge: WKBackForwardListItem) {
+        guard let w = web, w.window != nil, w.backForwardList.currentItem === oge else { return }
+        let o = UIImageView(image: im); o.frame = w.bounds
+        w.addSubview(o)
+        let t0 = CACurrentMediaTime()
+        func bak() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
+                let s = CACurrentMediaTime() - t0
+                if s < 0.7, self != nil, s < 0.12 || self?.hazir == false { bak(); return }
+                o.removeFromSuperview()
+            }
+        }
+        bak()
+    }
+
+    // Hareket sürerken sayfa bir kabın içine alınır; kapta sayfanın dışında kalan, onunla aynı boyda ve içi boş tek düz görünüm alttaki sayfanın yeridir
+    private func altYer(_ w: WKWebView) -> UIView? {
+        guard let kap = w.subviews.first(where: { $0 !== w.scrollView && w.scrollView.isDescendant(of: $0) }) else { return nil }
+        var aday: [UIView] = []
+        func bak(_ v: UIView) {
+            if v === w.scrollView { return }
+            if v.subviews.isEmpty { if type(of: v) == UIView.self, v.bounds.size == w.bounds.size { aday.append(v) }; return }
+            v.subviews.forEach(bak)
+        }
+        bak(kap)
+        return aday.count == 1 ? aday[0] : nil
     }
 }
 
