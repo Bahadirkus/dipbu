@@ -50,8 +50,11 @@ async function dokun(p, sec) {
 }
 
 // Telefonun kendi pencerelerinde (sayfanın dışında) yazıya dokunur
+// Ekranda bir şey dönüyorken Android döküm vermez: eski döküm okunmasın diye önce silinir. "Yeniden dene" o zaman yerinden (orta) bulunur
+function ekranXml() { for (let i = 0; i < 2; i++) { adbS("shell", "rm", "-f", "/sdcard/u.xml"); adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const x = adbS("shell", "cat", "/sdcard/u.xml"); if (/<node/.test(x)) return x; } return ""; }
 function ekrandaDokun(yazi) {
-  adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const x = adbS("shell", "cat", "/sdcard/u.xml"), d = (x.match(/<node [^>]*>/g) || []).find(n => n.includes('text="' + yazi + '"')), b = d && d.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  const x = ekranXml(); if (!x && yazi === "Yeniden dene") { const [, w, h] = (adbS("shell", "wm", "size").match(/(\d+)x(\d+)\s*$/) || [0, 1080, 2400]).map(Number); console.log("    döküm yok, ortaya dokunuldu"); adb("shell", "input", "tap", String(w / 2 | 0), String(h * 0.53 | 0)); return true; }
+  const d = (x.match(/<node [^>]*>/g) || []).find(n => n.includes('text="' + yazi + '"')), b = d && d.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
   if (!b) { console.log("    ekranda yok: " + yazi); return false; } adb("shell", "input", "tap", String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return true;
 }
 
@@ -203,7 +206,7 @@ async function gez() {
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
   const fotoSec = () => { adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const x = adbS("shell", "cat", "/sdcard/u.xml"), d = (x.match(/<node [^>]*>/g) || []).find(n => /content-desc="[^"]*(Photo taken|Media item|Photo on)/i.test(n)), b = d && d.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!b) { console.log("    galeride fotoğraf yok: " + (x.match(/content-desc="[^"]+"/g) || []).join(" ").slice(0, 400)); return false; } adb("shell", "input", "tap", String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return true; };
   const parmak = async (p, sec) => { adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const ust = +((adbS("shell", "cat", "/sdcard/u.xml").match(/class="android\.webkit\.WebView"[^>]*bounds="\[\d+,(\d+)\]/) || [0, 0])[1]); const [x, y] = await p.js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length);e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()`); adb("shell", "input", "tap", String(x | 0), String((y + ust) | 0)); await bekle(1500); };
-  await gezinti({ parmak, p, ok, foto, tus, bekle, kadar, dokun, ekrandaDokun, onde, adbS, baslat, uyg, PK, fotoSec: var_ && fotoSec, cevrim: a => adbS("shell", "cmd", "connectivity", "airplane-mode", a ? "disable" : "enable") });
+  await gezinti({ ekranXml, parmak, p, ok, foto, tus, bekle, kadar, dokun, ekrandaDokun, onde, adbS, baslat, uyg, PK, fotoSec: var_ && fotoSec, cevrim: a => adbS("shell", "cmd", "connectivity", "airplane-mode", a ? "disable" : "enable") });
 }
 
 /* ---------- Mağaza sepeti ---------- */
@@ -240,11 +243,11 @@ async function magaza(m) {
     }
     // Kart ekranından geri: mağazanın önceki sayfası görünür, üstteki "Ödemeye hazır" kalkar, pencere kapanmaz
     if (son[2] === "pay") {
-      const goz = () => { adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); return (adbS("shell", "cat", "/sdcard/u.xml").match(/text="[^"]+"/g) || []).slice(0, 6).join(" "); }, adr = async () => { const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid); const x = (await (await fetch("http://127.0.0.1:9333/json")).json()).find(x => /^https:/.test(x.url) && !/localhost/.test(x.url) && x.type === "page"); return x ? x.url.slice(0, 90) : ""; };
+      const goz = () => { return (ekranXml().match(/text="[^"]+"/g) || []).slice(0, 6).join(" "); }, adr = async () => { const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid); const x = (await (await fetch("http://127.0.0.1:9333/json")).json()).find(x => /^https:/.test(x.url) && !/localhost/.test(x.url) && x.type === "page"); return x ? x.url.slice(0, 90) : ""; };
       // Kart ekranında internet kesilip sayfa yenilenirse açıklama çıkar, "Yeniden dene" kart ekranını geri getirir (yalnız ilk mağazada)
       if (m === (process.argv[3] || "")) {
         const ucak = a => adbS("shell", "cmd", "connectivity", "airplane-mode", a); ucak("enable"); await bekle(3000); try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); y.js("setTimeout(()=>location.reload(),100);0").catch(() => {}); await bekle(500); y.kapat(); } catch (e) {} await bekle(9000);
-        const h0 = goz(); foto(m + "-4b-kesik"); ucak("disable"); await bekle(10000); ekrandaDokun("Yeniden dene"); await bekle(15000); foto(m + "-4c-geldi"); const h1 = goz(); ok(m + ": kart ekranında internet kesilince açıklar, Yeniden dene geri getirir", /Yeniden dene/.test(h0) && !/Yeniden dene/.test(h1), h0.slice(0, 160) + " → " + h1.slice(0, 160) + " · " + await adr());
+        const h0 = goz(); foto(m + "-4b-kesik"); ucak("disable"); await bekle(10000); ekrandaDokun("Yeniden dene"); await bekle(15000); foto(m + "-4c-geldi"); const h1 = goz(); ok(m + ": kart ekranında internet kesilince açıklar, Yeniden dene geri getirir", (/Yeniden dene/.test(h0) || /acilmayan sayfa/.test(tum)) && !/Yeniden dene/.test(h1) && /https:/.test(await adr()), h0.slice(0, 160) + " → " + h1.slice(0, 160) + " · " + await adr());
       }
       const a0 = await adr(), g0 = goz(); tus("KEYCODE_BACK"); await bekle(7000); const a1 = await adr(), g1 = goz(); foto(m + "-5-geri");
       ok(m + ": kart ekranından geri düzgün", !a1 || a1 === a0 || !/Ödemeye hazır/.test(g1), a0 + " → " + (a1 || "pencere kapandı") + " · " + g0.slice(0, 90) + " → " + g1.slice(0, 90));
