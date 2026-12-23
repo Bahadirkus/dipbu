@@ -115,9 +115,10 @@ async function uygulama() {
   const kanal = (adbS("shell", "dumpsys", "notification").match(/NotificationChannel\{mId='dipbu',[^\n]*?mImportance=(\d)/) || [])[1]; ok("bildirim kanalı şerit gösterir", kanal === "4", kanal);
   if (kok) {
     await p.js("location.hash='#/'"); await bekle(800);
+    await p.js(`window.__b=[];["FirebaseMessaging/notificationReceived","FirebaseMessaging/notificationActionPerformed","LocalNotifications/localNotificationActionPerformed"].forEach(x=>{const[a,b]=x.split("/");Capacitor.Plugins[a].addListener(b,v=>__b.push(b+" "+JSON.stringify(v)))})`);
     adbS("shell", `am broadcast -a com.google.android.c2dm.intent.RECEIVE -n ${PK}/com.google.firebase.iid.FirebaseInstanceIdReceiver --es from 1 --es google.message_id deneme1 --es gcm.n.e 1 --es gcm.notification.title AnlikDeneme --es gcm.notification.body Govde --es yol '#/kategoriler'`);
-    const g2 = await kadar(() => /AnlikDeneme/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 12000, 700); foto("08b-serit"); ok("uygulama açıkken anlık bildirim üstte görünür", g2);
-    if (g2) { adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1500); ok("anlık bildirime dokununca sayfası açılır", ekrandaDokun("AnlikDeneme") && await kadar(() => p.js("location.hash==='#/kategoriler'"), 8000), await p.js("location.hash")); adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800); }
+    const g2 = await kadar(() => /AnlikDeneme/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 12000, 700); await bekle(900); foto("08b-serit"); ok("uygulama açıkken anlık bildirim üstte görünür", g2);
+    if (g2) { adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1500); ok("anlık bildirime dokununca sayfası açılır", ekrandaDokun("AnlikDeneme") && await kadar(() => p.js("location.hash==='#/kategoriler'"), 8000), await p.js("location.hash+' '+__b.join(' | ')")); console.log("    " + await p.js("__b.join(' | ')")); foto("08b2-dokununca"); adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800); }
   } else ok("anlık bildirim denemesi (yalnız emülatörde)", true, "atlandı");
   // Fotoğraftan kombin: iPhone gibi önce "çek" ya da "seç" sorulur
   const sec = async yazi => { await p.js("document.getElementById('fotoq').click()"); await bekle(1500); if (yazi === "Fotoğraf çek") foto("08c-fotograf"); return ekrandaDokun(yazi); };
@@ -127,9 +128,12 @@ async function uygulama() {
   ok("fotoğraflardan seç: galeri açılır", await sec("Fotoğraflardan seç") && await kadar(() => !/app\.dipbu\/\.MainActivity/.test(onde()), 8000), onde()); await bekle(1500); foto("08e-galeri");
   for (let i = 0; i < 4 && !/app\.dipbu\/\.MainActivity/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(1200); }
   await p.js("document.getElementById('fotoq').click()"); await bekle(1200); ok("fotoğraf seçiminden vazgeçilir, uygulama kalır", ekrandaDokun("Vazgeç") && (await bekle(800), /app\.dipbu\/\.MainActivity/.test(onde())), onde());
-  // Jeton ve Plus penceresi
-  await p.js("location.hash='#/profil'"); await bekle(1200); ok("jeton ve Plus penceresi açılıyor", await dokun(p, "[data-jeton]") && await kadar(() => p.js("!!document.querySelector('#sheet')"), 5000)); await bekle(2500); foto("08f-plus");
-  ok("satın alma yazıları Google Play'i söyler", await p.js("!/App Store|Apple/.test((document.querySelector('#sheet')||{}).innerText||'')"), await p.js("((document.querySelector('#sheet')||{}).innerText||'').slice(0,250).replace(/\\n/g,' ')")); tus("KEYCODE_BACK"); await bekle(1000);
+  // Jeton ve Plus penceresi (girişsiz de çizilsin diye yayın testlerinin kapısından açılır; fiyat, Play hesabı olmayan emülatörde gelmez)
+  await p.gonder("Page.enable"); const tk = await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: "window.DIPBU_TEST={}" }); await p.gonder("Page.reload"); await bekle(3000);
+  await kadar(() => p.js("!!(window.DIPBU_TEST&&DIPBU_TEST.hak)&&document.querySelectorAll('.pcard').length>0"), 30000); await bekle(1500); await p.js("[...document.querySelectorAll('#sheet [data-close-sheet]')].forEach(b=>b.click())"); await bekle(800);
+  await p.js("(async()=>{const h=DIPBU_TEST.hak;h.kaydet({manken:{kalan:3,sinir:3,ek:0,yenilenme:Date.now()+4e8},odeme:true});h.jeton({})})()"); await bekle(3000); foto("08f-plus");
+  const pl = await p.js("((document.querySelector('#sheet')||{}).innerText||'').replace(/\\n+/g,' ')"); ok("jeton ve Plus penceresi açılıyor, Google Play'i söyler", /Google Play/.test(pl) && !/App Store|Apple/.test(pl), pl);
+  await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: tk.result.identifier }); await p.gonder("Page.reload"); await bekle(3000); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 30000); await p.js("[...document.querySelectorAll('#sheet [data-close-sheet]')].forEach(b=>b.click())"); await bekle(800);
   // Giriş sayfası (tarayıcı penceresi) ve oradan dönüş
   await p.js("location.hash='#/profil'"); await bekle(1200);
   if (await dokun(p, '[data-uye-giris="google"]')) {
@@ -150,7 +154,7 @@ async function uygulama() {
   // Telefon yan çevrilince ekran dönmez; telefonun yazı ayarı tasarımı bozmaz (ikisi de iPhone gibi)
   adbS("shell", "settings", "put", "system", "accelerometer_rotation", "0"); adbS("shell", "settings", "put", "system", "user_rotation", "1"); await bekle(2500);
   ok("yan çevrilince dik kalır", await p.js("innerWidth<innerHeight"), await p.js("innerWidth+'x'+innerHeight")); adbS("shell", "settings", "put", "system", "user_rotation", "0");
-  adbS("shell", "settings", "put", "system", "font_scale", "1.3"); await bekle(1500); adb("shell", "am", "force-stop", PK); p.kapat(); baslat(); p = await uyg(); await bekle(4000); foto("10c-buyuk-yazi");
+  adbS("shell", "settings", "put", "system", "font_scale", "1.3"); await bekle(1500); adb("shell", "am", "force-stop", PK); p.kapat(); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length"), 30000); await bekle(1500); foto("10c-buyuk-yazi");
   const yz = await p.js(`(()=>{const d=document.createElement("div");d.style.cssText="position:absolute;font-size:20px;line-height:1.5";d.textContent="a";document.body.append(d);const r=getComputedStyle(d).fontSize+" "+d.offsetHeight;d.remove();return r})()`); ok("büyük yazı ayarında düzen aynı", yz === "20px 30", yz);
   adbS("shell", "settings", "put", "system", "font_scale", "1.0"); await bekle(1000);
   // Koyu tema: uygulama açık renkli kalır

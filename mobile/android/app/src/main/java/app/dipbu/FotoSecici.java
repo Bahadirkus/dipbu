@@ -44,7 +44,7 @@ class FotoSecici extends BridgeWebChromeClient {
         bekleyen = geri;
         if (!kamera) { galeriAc(); return true; }
         boolean[] secildi = { false };
-        new AlertDialog.Builder(kopru.getActivity())
+        new AlertDialog.Builder(kopru.getActivity(), R.style.FotoPenceresi)
             .setItems(new CharSequence[] { "Fotoğraf çek", "Fotoğraflardan seç" }, (d, i) -> {
                 secildi[0] = true;
                 if (i == 1) { galeriAc(); return; }

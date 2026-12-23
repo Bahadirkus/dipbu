@@ -25,6 +25,16 @@
         <item name="colorControlActivated">#D6143F</item>
     </style>
 
+    <!-- "Fotoğraf çek / Fotoğraflardan seç" penceresi (FotoSecici): sitedeki pencereler gibi beyaz, köşeleri yuvarlak -->
+    <style name="FotoPenceresi" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/foto_pencere</item>
+        <item name="buttonBarNegativeButtonStyle">@style/FotoPenceresi.Dugme</item>
+    </style>
+    <style name="FotoPenceresi.Dugme" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">#111111</item>
+    </style>
+
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@android:color/white</item>
         <!-- Açılışta iPhone'daki gibi beyaz zeminde Dipbu yazısı (yoksa Android uygulama simgesini gösterir) -->
