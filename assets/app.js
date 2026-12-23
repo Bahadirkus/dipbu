@@ -4077,7 +4077,7 @@
   async function satinGeriYukle() {
     if (!SATIN) return;
     toast("Satın alımların denetleniyor…");
-    let r; try { r = await SATIN.geriYukle(); } catch (e) { toast("Geri yükleme yapılamadı. Biraz sonra yeniden dene."); return; }
+    let r; try { r = await SATIN.geriYukle(); } catch (e) { toast(/iptal|cancel/i.test(String((e && e.message) || e)) ? "Geri yükleme yapılmadı." : "Geri yükleme yapılamadı. Biraz sonra yeniden dene."); return; }
     const l = (r && r.islemler) || []; if (!l.length) { toast("Geri yüklenecek satın alma bulunamadı."); return; }
     const s = await hakCagir("POST", "/geriyukle", { islemler: l.map(x => ({ platform: PLATFORM, urun: x.urun, islem: x.islem, belirtec: x.belirtec })) });
     if (s.hata) { toast(s.hata); return; }
