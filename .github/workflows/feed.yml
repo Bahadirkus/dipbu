@@ -59,11 +59,11 @@ jobs:
         with: { node-version: 22 }
       # Gerçek feed okunmadan önce hat sahte bir feed'le denenir: kod bozuksa okuma hakkı harcanmaz, eski veri yerinde kalır.
       - name: Hat testi (sahte feed, okuma hakkı harcamaz)
-        run: node tools/feed/uctan-uca-test.js && node tools/feed/secim-test.js && node tools/feed/toplu-test.js && node tools/feed/beden-test.js && node tools/feed/pencere-test.mjs && node tools/feed/ayni-test.js && node tools/feed/sinif-test.js && node tools/feed/ayir-test.js && node tools/feed/dogrula-test.js && node tools/feed/sepette-test.js
+        run: node tools/feed/uctan-uca-test.js && node tools/feed/secim-test.js && node tools/feed/toplu-test.js && node tools/feed/beden-test.js && node tools/feed/pencere-test.mjs && node tools/feed/ayni-test.js && node tools/feed/sinif-test.js && node tools/feed/ayir-test.js && node tools/feed/dogrula-test.js && node tools/feed/sepette-test.js && node tools/feed/gecmis-bol-test.js
       - name: Fiyat geçmişini al ("fiyat-gecmisi" dalı)
         # Geçmiş alınamazsa iş durur (Worker yeniden başlatır): boş geçmişle sürerse aylarca biriken kayıt üzerine yazılıp kaybolurdu
         run: |
-          for i in 1 2 3 4; do git fetch -q --depth 1 origin fiyat-gecmisi && git show FETCH_HEAD:history.json > /tmp/history.json && node -e 'if(!JSON.parse(require("fs").readFileSync("/tmp/history.json","utf8")).p)process.exit(1)' && exit 0; echo "geçmiş alınamadı ($i)"; sleep $((i * 10)); done; exit 1
+          for i in 1 2 3 4; do git fetch -q --depth 1 origin fiyat-gecmisi && rm -rf /tmp/hg0 && mkdir -p /tmp/hg0 && git archive FETCH_HEAD | tar x -C /tmp/hg0 && node tools/feed/gecmis-bol.js birlestir /tmp/hg0 /tmp/history.json && exit 0; echo "geçmiş alınamadı ($i)"; sleep $((i * 10)); done; exit 1
       # Beden kuralı (20 Aralık 2026, tools/feed/beden.js): feed'inde beden olmayan ürünlerin sayfadan okunan bedenleri
       # (tools/feed/beden-oku.js, "beden-sayfa" dalı) ve bir önceki aday listesi (katalog dalı). Yoksa hat eskisi gibi çalışır.
       - name: Sayfadan okunan bedenleri al ("beden-sayfa" dalı)
@@ -130,8 +130,8 @@ jobs:
       - name: Fiyat geçmişini kaydet (tek commit, üzerine yazılır; ana dal şişmez)
         if: ${{ steps.feed.outputs.degisti != '0' }}
         run: |
-          rm -rf /tmp/hg && mkdir /tmp/hg && cp /tmp/history.json /tmp/hg/ && cd /tmp/hg
-          git init -q && git add history.json
+          node tools/feed/gecmis-bol.js bol /tmp/history.json /tmp/hg && cd /tmp/hg
+          git init -q && git add -A
           git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Fiyat geçmişi $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:fiyat-gecmisi
       - name: Katalogu "katalog" dalına yaz (tek commit, üzerine yazılır; ana dal şişmez)

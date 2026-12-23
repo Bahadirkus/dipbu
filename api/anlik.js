@@ -1,9 +1,10 @@
 /* Ürün açılınca fiyat ve stok mağazanın kendi sayfasından okunur (GET /anlik?m=<mağaza>&u=<ürün adresi>).
    Kurallar: yalnızca robots.txt'si izin veren ve sayfası engelsiz açılan mağazalar (MAGAZA); kendimizi açıkça tanıtırız; bot koruması ya da
    doğrulama görülürse (401/403/429/503) o mağazaya 24 saat hiç istek gitmez, aşmaya çalışılmaz. Aynı ürün 20 dakikada en çok bir kez, bir
-   mağaza saniyede en çok bir ve günde en çok GUNLUK kez okunur. Yapay zekâ kullanılmaz. Sayfa açıkça söylemiyorsa sonuç boştur, tahmin yok.
-   Cevap: { t, now, old, stok, sz, bp? (yalnız sepette geçerli tutar) } · { yok: 1 } ürün mağazada kalkmış · { bos: neden } okunamadı (uygulama eldekini saatiyle gösterir). */
-const UA = "DipbuBot/1.0 (+https://dipbu.app)", DK = 60e3, TAZE = 20 * DK, GUNLUK = 3000;
+   mağaza saniyede en çok bir ve günde en çok yönetim sayfasındaki sınır (GUNLUK) kadar okunur. Yapay zekâ kullanılmaz. Sayfa açıkça söylemiyorsa sonuç boştur, tahmin yok.
+   Cevap: { t, now, old, stok, sz, bp? (yalnız sepette geçerli tutar) } · { yok: 1 } ürün mağazada kalkmış · { bos: neden, kod? } okunamadı (uygulama eldekini saatiyle gösterir).
+   GET /anlik?tuk=1: son bir günde mağazasında tükendiği ya da kalktığı görülen ürünler { l: [[adres, an], ...] }; uygulama bunları herkese göstermez. */
+const UA = "DipbuBot/1.0 (+https://dipbu.app)", DK = 60e3, TAZE = 20 * DK, GUNLUK = 3000;   // GUNLUK: ayar okunamazsa; asıl değer yönetim sayfasındaki "anlik" ayarı (api/hak.js GENEL_AYAR)
 // M&S: yapılandırılmış fiyat etiket fiyatıdır; ödenecek tutar sayfada "SEPETTE 2294.92 2699.90" diye yazar, sepetFiyati onu ayrıca okur (22 Aralık 2026 ölçümü)
 export const MAGAZA = { ms: "www.marksandspencer.com.tr", sportive: "www.sportive.com.tr", puma: "tr.puma.com", hatemoglu: "www.hatemoglu.com", koton: "www.koton.com", gap: "gap.com.tr", saatsaat: "www.saatvesaat.com.tr",
   slazenger: "www.slazenger.com.tr", kutahyaporselen: "kutahyaporselen.com", columbia: "www.columbia.com.tr", hotic: "www.hotic.com.tr", jeanslab: "www.jeanslab.com", tac: "www.tac.com.tr", linens: "www.linens.com.tr" };
@@ -48,20 +49,44 @@ export function sayfaOku(h, simdi = Date.now()) {
   const F = [...new Set(T.map(t => t.p).filter(p => p > 0))]; if (!F.length || !T.some(t => t.a)) return null;   // stok yazmıyorsa bilinmiyor
   const v = T.filter(t => stokta(t.a)), fv = [...new Set(v.map(t => t.p).filter(p => p > 0))];
   if (fv.length > 1) return null;   // bedenlerin fiyatı farklı: tek fiyat söylenemez
+  const pm = v.length && magentoBeden(h, String((U.find(o => o.sku) || {}).sku || ""), fv[0]); if (pm) return { now: fv[0], old: 0, stok: pm.length > 0, sz: pm };
   return { now: fv[0] || F[0], old: 0, stok: v.length > 0, sz: [...new Set(v.map(t => t.b).filter(Boolean))] };
+}
+/* Puma: yapılandırılmış veride beden yoktur; bedenler sayfanın seçim ayarındadır (spConfig) ve bütün renkler bir aradadır. Rengi ürün kodu
+   (395205_54) ile o rengin görsel adresi (/395205/54/) eşler; eşleşmezse ya da fiyatı tutmuyorsa null (beden söylenmez). "products": stoktakiler. */
+function magentoBeden(h, sku, fiyat) {
+  const k = sku.match(/^(\d{5,7})_(\d{2,3})$/), i = k ? h.indexOf('"spConfig"') : -1; if (i < 0) return null;
+  let d = 0, q = false, j = h.indexOf("{", i); const b = j; if (b < 0) return null;
+  for (; j < h.length; j++) { const c = h[j]; if (q) { if (c === "\\") j++; else if (c === '"') q = false; } else if (c === '"') q = true; else if (c === "{") d++; else if (c === "}" && !--d) break; }
+  let c; try { c = JSON.parse(h.slice(b, j + 1)); } catch (e) { return null; }
+  const N = Object.values(c.attributes || {}), renk = N.find(n => n.code === "color"), bed = N.find(n => n.code === "size"); if (!renk || !bed || !c.images) return null;
+  const yol = "/" + k[1] + "/" + k[2] + "/", R = (renk.options || []).filter(o => (o.all_products || o.products || []).some(p => JSON.stringify(c.images[p] || "").replace(/\\\//g, "/").includes(yol))); if (R.length !== 1) return null;
+  const P = new Set((R[0].products || []).map(String)); if ([...P].some(p => { const f = ((c.optionPrices || {})[p] || {}).finalPrice; return !f || Math.abs(f.amount - fiyat) > 0.01; })) return null;
+  return (bed.options || []).filter(o => (o.products || []).some(p => P.has(String(p)))).map(o => temiz(o.label)).filter(Boolean);
 }
 /* Sayfada görünen, yalnızca sepette geçerli tutar: [sepet, etiket] ya da null. Yapılandırılmış fiyat M&S'te etikettir, Hatemoğlu ve Sportive'de
    sepet tutarıdır; ikisinden biri onunla aynı değilse o yazı bu ürünün değildir (öneri kartları karışmaz). 22 Aralık 2026'da görülen yazılar:
+     Saat&Saat "Sepette 150TL indirim" ve hemen altında mağazanın hesapladığı tutar (formatPrice(3033.0000)) · Kütahya "689 TL Fiyat Alarmı Sepette %40
+     İndirim 413 TL" (sayfa kuruşu yazmaz, yüzdeyle tam tutar bulunur; bir liradan fazla ayrılırsa okunmaz) ·
      M&S "SEPETTE 2294.92 2699.90" · Hatemoğlu "698,00 TL Sepette EKSTRA %20 558,40 TL" · Sportive "Sepette %30 İndirim 874,93 TL 1.249,90 TL" */
-const TLY = "(\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})?) TL", SEPET = {   // [kalıp, sepet tutarının sırası, etiketin sırası, yapılandırılmış fiyatın sırası]
-  ms: [/SEPETTE (\d+\.\d{2}) (\d+\.\d{2}) /g, 1, 2, 2], hatemoglu: [new RegExp(TLY + " Sepette EKSTRA %\\d+ " + TLY, "g"), 2, 1, 2], sportive: [new RegExp("Sepette (?:%\\d+ )?.ndirim " + TLY + " " + TLY, "g"), 1, 2, 1] };
+const TLY = "(\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})?) TL", SEPET = {   // [kalıp, sepet tutarının sırası, etiketin sırası, yapılandırılmış fiyatın sırası (0: ikisinden biri)]
+  ms: [/SEPETTE (\d+\.\d{2}) (\d+\.\d{2}) /g, 1, 2, 2], hatemoglu: [new RegExp(TLY + " Sepette EKSTRA %\\d+ " + TLY, "g"), 2, 1, 0], sportive: [new RegExp("Sepette (?:%\\d+ )?.ndirim " + TLY + " " + TLY, "g"), 1, 2, 1] };
 export function sepetFiyati(m, h, now) {
-  const K = SEPET[m]; if (!K || !(now > 0)) return null;
+  if (!(now > 0)) return null;
+  if (m === "saatsaat") {
+    const l = [...h.matchAll(/>\s*Sepette\s+(%?)\s*(\d+(?:[.,]\d+)*)\s*(?:TL)?\s+indirim\s*<\/span>\s*<span[^>]*formatPrice\((\d+(?:\.\d+)?)\)/gi)].map(x => { const s = +x[3], y = say(x[2].includes(",") ? x[2] : x[2] + ",00"); return [s, x[1] ? now : Math.round((s + y) * 100) / 100, x[1] ? Math.abs(now * (1 - y / 100) - s) < 1 : Math.abs(now - s) < 0.01 || Math.abs(now - s - y) < 0.01]; });
+    return l.length && l.every(x => x[2] && x[0] === l[0][0] && x[1] === l[0][1] && x[0] > 0 && x[0] < x[1]) ? [l[0][0], l[0][1]] : null;   // yapılandırılmış fiyat sepet tutarıdır (3.033), etiket 3.183
+  }
+  const K = m === "kutahyaporselen" ? 1 : SEPET[m]; if (!K) return null;
   const t = h.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
   const tl = v => m === "ms" ? +v : +v.replace(/\./g, "").replace(",", ".");
-  for (const x of t.matchAll(K[0])) { const b = tl(x[K[1]]), e = tl(x[K[2]]); if (Math.abs(tl(x[K[3]]) - now) < 0.01 && b > 0 && b < e) return [b, e]; }
+  if (K === 1) { const x = new RegExp(TLY + " Fiyat Alarmı Sepette %(\\d+) İndirim " + TLY).exec(t), b = x && Math.round(now * (100 - x[2])) / 100; return x && Math.abs(tl(x[1]) - now) < 1 && Math.abs(b - tl(x[3])) < 1 && b < now ? [b, now] : null; }
+  for (const x of t.matchAll(K[0])) { const b = tl(x[K[1]]), e = tl(x[K[2]]); if ((K[3] ? [K[3]] : [1, 2]).some(i => Math.abs(tl(x[i]) - now) < 0.01) && b > 0 && b < e) return [b, e]; }
   return null;
 }
+/* Next.js mağazasında (Columbia, Hotiç…) ürün adresi kategori listesine yönleniyorsa ürün kaldırılmıştır: sayfada liste var, ürün yok
+   (22 Aralık 2026: Columbia'da böyle 37 adres; bakılan 3'ünün barkodu yönlendiği listede yok). */
+export function kategoriSayfasi(h) { const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); try { const p = JSON.parse(m[1]).props.pageProps; return !!p.productList && !p.product; } catch (e) { return false; } }
 const cek0 = (cek, u) => cek(u, { headers: { "user-agent": UA, accept: "text/html", "accept-language": "tr-TR,tr" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
 const yolu = u => { const x = new URL(u); return x.pathname + x.search; };
 export async function anlikOku(D, m, adres, simdi = Date.now(), cek = fetch) {
@@ -75,14 +100,22 @@ export async function anlikOku(D, m, adres, simdi = Date.now(), cek = fetch) {
     if (!robotIzin(rb, yolu(u))) return bitir({ bos: "izin" });
     const r = await cek0(cek, u); if (ENGEL(r.status)) return bitir({ bos: "engel" }, { dur: 1 });
     if (r.status === 404 || r.status === 410) return bitir({ t: simdi, yok: 1 });
-    if (r.status !== 200) return bitir({ bos: "hata" });
+    if (r.status !== 200) return bitir({ bos: "hata", kod: r.status });
     const h = await r.text(); if (/cf-challenge|Just a moment|captcha-delivery/i.test(h.slice(0, 5000))) return bitir({ bos: "engel" }, { dur: 1 });
-    if (r.url && new URL(r.url).pathname !== x.pathname) return bitir({ bos: "başka sayfa" });   // başka ürüne ya da ana sayfaya yönlendi: o fiyat bu ürünün değil
-    const v = sayfaOku(h, simdi); const b = v && sepetFiyati(m, h, v.now); if (b) { v.bp = b[0]; v.now = b[1]; } return bitir(v ? Object.assign({ t: simdi }, v) : { bos: "veri" });
-  } catch (e) { return bitir({ bos: "hata" }); }
+    if (r.url && new URL(r.url).pathname !== x.pathname) return bitir(kategoriSayfasi(h) ? { t: simdi, yok: 1 } : { bos: "başka sayfa" });   // başka ürüne ya da ana sayfaya yönlendi: o fiyat bu ürünün değil
+    const v = sayfaOku(h, simdi); if (v && !v.stok && /[?&]integration_size(?:_id)?=/.test(r.url || "")) return bitir({ bos: "beden" });   // M&S ve Koton yalnız bir bedeni gösterdi: ürün tükenmiş sayılmaz
+    const b = v && sepetFiyati(m, h, v.now); if (b) { v.bp = b[0]; v.now = b[1]; } return bitir(v ? Object.assign({ t: simdi }, v) : { bos: "veri" });
+  } catch (e) { return bitir({ bos: "hata", kod: String((e && (e.name + " " + e.message)) || e).slice(0, 80) }); }
 }
+/* Günlük sınırın %80'ine gelen mağaza için yöneticiye günde bir bildirim (saatlik işten); sınır dolunca o mağazada yalnız gün sonuna kadar okuma durur. */
+export async function anlikBak(D, gonder, simdi = Date.now()) {
+  const l = await D.anlikSinir(simdi); if (!l.length) return null;
+  return gonder({ baslik: "Canlı fiyat sınırına yaklaşıldı", metin: l.map(x => x.m + " " + x.n + "/" + x.sinir).join(", ") + ". Yönetim sayfasında Ayarlar'dan yükseltebilirsin.", yol: "/" });
+}
+let TUK = null;   // tükenenler listesi 3 dakika bellekte tutulur
 export async function anlikIstek(req, env, url, cevap, izinli, D) {
   if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
   if (!D) return cevap({ bos: "kapalı" }, 200, izinli);
+  if (url.searchParams.get("tuk")) { const t = Date.now(); if (!TUK || t - TUK.t > 3 * DK) TUK = { t, l: await D.anlikTuk(t - 864e5) }; return cevap({ l: TUK.l }, 200, izinli); }
   return cevap(await anlikOku(D, url.searchParams.get("m") || "", url.searchParams.get("u") || ""), 200, izinli);
 }

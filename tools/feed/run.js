@@ -325,7 +325,7 @@ async function readStore(cfg, kopyadan) {
   /* Beden kuralı: feed'de gerçek bedeni olmayan ürünün bedenleri sayfa okumasından (38 saatten yeniyse) doldurulur;
      yine bedeni olmayan ürün "gizli" işaretlenir. Fiyat geçmişi her ürün için eskisi gibi tutulur (gizlenen de ölçülür). */
   const BZ = cfg.bolum === "ev" ? null : BEDEN.uygula(cfg, rows, BDURUM, Math.floor(Date.now() / 60000));
-  if (cfg.sepetSayfa) { const z = SEPETTE.uygula(cfg.sepetSayfa, rows, prices, BDURUM, Math.floor(Date.now() / 60000)); if (z.aday.length) BADAY[cfg.store] = z.aday; console.log("     yalnız sepette geçerli fiyat: aday " + z.aday.length + ", sayfada görülen " + z.gorulen + ", feed ucuz kalmış, fiyatı sayfadan alınan " + z.duzelen + ", tükenen bedeni düşen " + z.tukenen); }
+  if (cfg.sepetSayfa) { const z = SEPETTE.uygula(cfg.sepetSayfa, rows, prices, BDURUM, Math.floor(Date.now() / 60000)); if (z.aday.length) BADAY[cfg.store] = z.aday; console.log("     yalnız sepette geçerli fiyat: aday " + z.aday.length + ", sayfada görülen " + z.gorulen + ", feed etiketi vermiş, sepette daha ucuz " + z.sepetUcuz + ", feed ucuz kalmış, fiyatı sayfadan alınan " + z.duzelen + ", tükenen bedeni düşen " + z.tukenen); }
   rows.forEach(r => { delete r.gt; });
   /* Adı "MONT" gibi yalnız tür olan ürün (stores.json "kisaAd": Jeanslab): feed'de renk yok, renk her gece okunan ürün sayfasından gelir
      (beden-oku.js, durum.r); ad renk ve kimin için olduğuyla tamamlanır (kisa-ad.js). Renk birleştirmeden (modelKur) SONRA yazılır:
@@ -426,6 +426,7 @@ async function readStore(cfg, kopyadan) {
   // Mağazanın beden bildirmediği ürün (BILDIRMEZ): hiçbir listeye ve "aynı ürün" karşılaştırmasına girmez; favori ve sepet için gizli.js'e (x.yd) yazılır
   const bedensiz = GIZLE ? rows.filter(r => BEDEN.BILDIRMEZ.has(r.gizli)) : []; bedensiz.forEach(r => { r.yd = 1; delete r.md; });
   rows.forEach(r => { delete r.gizli; });
+  SEPETTE.bitir(rows, olculen);
   rows.forEach(r => { r.pz = puan(r); r.ol = olculen(r) ? 1 : 0; r.se = secilir(r) ? 1 : 0; if (olculen(r)) sayac.gercek++; else if (dususYok(r)) sayac.sahte++; else sayac.yeni++; });
   if (elenen) console.log("     seçili marka / ürün tipi dışında kalan satır: " + elenen);
   return { items, groups: groups.size, bedensiz: JSON.parse(JSON.stringify(bedensiz)), gor: JSON.parse(JSON.stringify(gor)),   // kopya: satırlar feed metnini bellekte tutmasın (bütün mağazalar birlikte bekler)
@@ -464,7 +465,7 @@ function secim(hepsi) {
 /* Fiyat geçmişi (HISTORY_FILE): mağaza → ürün adresi → [[gün, fiyat], ...]; gün = 2026-12-01'den beri geçen gün.
    Yalnızca fiyat değişince yeni kayıt eklenir; iki kayıt arasında fiyat sabit kabul edilir (basamak eğrisi).
    180 günden eski kayıtlar silinir (en son kayıt kalır); 60 gündür görülmeyen ürün çıkarılır.
-   Dosya depoda değil, "fiyat-gecmisi" dalında tek commit olarak durur (workflow her seferinde üzerine yazar). */
+   Dosya depoda değil, "fiyat-gecmisi" dalında mağaza başına bölünmüş durur (gecmis-bol.js; tek commit, workflow her seferinde üzerine yazar). */
 const D0 = Date.UTC(2026, 11, 1);
 const gun = Math.floor((Date.now() + 3 * 3600e3 - D0) / 864e5);
 function hYukle(file) {

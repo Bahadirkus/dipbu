@@ -13,7 +13,13 @@ const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.c
   const X = [["1", ["14", "16"]], ["2", ["14", "20"]], ["3", ["7-8 Y", "11-12"]], ["4", ["18"]]].map(([i, sz]) => ({ u: U(i), now: 849.92, old: 1299.9, sz })), XP = Object.fromEntries(X.map(r => [r.u, r.now])), e = (bd, stok) => [dk - 60, 0, 1099.99, 849.92, bd, stok];
   S.uygula("kurus", X, XP, { sp: { [U(1)]: e("20", 1), [U(2)]: e("20", 1), [U(3)]: e("7-8 Y", 0), [U(4)]: e("18", 0) } }, dk);
   bak("sayfanın gösterdiği beden: bizde yoksa fiyat değişmez, varsa sayfanın fiyatı geçer; tükenen beden düşer, bedeni kalmayan ürün çıkar", X.length === 3 && X[0].now === 849.92 && X[1].now === 1099.99 && X[2].sz.join() === "11-12" && X[2].now === 849.92 && !(U(4) in XP), X);
-  bak("aday (indirimli): düz kuruşlu indirimli ürün de okunur, indirimsiz okunmaz", S.uygula("indirimli", [{ u: "a", now: 349, old: 698 }, { u: "b", now: 698, old: 698 }], {}, {}, dk).aday.length === 1); }
+  bak("aday (hepsi, sira): indirimsiz ürün de okunur", ["hepsi", "sira"].every(t => S.uygula(t, [{ u: "a", now: 349, old: 698 }, { u: "b", now: 698, old: 698 }], {}, {}, dk).aday.length === 2)); }
+{ /* Feed etiketi veriyor, sayfada sepette daha ucuz (Saat&Saat, Hatemoğlu indirimsiz, Kütahya) */
+  const R = [1, 2, 3, 4].map(i => ({ u: U(i), now: 3183, old: 3183, r30: i === 4 ? 4000 : 3183, tk: 9 })), F = Object.fromEntries(R.map(r => [r.u, r.now])), e = (b, l, t = 60) => [dk - t, b, l, 3183, "", 1];
+  const z = S.uygula("sira", R, F, { sp: { [U(1)]: e(3033, 3183), [U(2)]: e(3033, 3200), [U(3)]: e(3033, 3183, 39 * 60), [U(4)]: e(3033, 3183) } }, dk);
+  bak("sepette ucuz: ölçümden önce satır ve geçmiş etikette kalır; etiket farklıysa ya da okuma eskiyse dokunulmaz", z.sepetUcuz === 2 && R.every(r => r.now === 3183 && !r.et) && Object.values(F).every(p => p === 3183) && !R[1].sk && !R[2].sk, R);
+  S.bitir(R, r => r.r30 > r.now); bak("sepette ucuz: ödenen tutar ve etiket yazılır", R[0].now === 3033 && R[0].et === 3183 && R[0].old === 3183 && R[1].now === 3183 && !R[1].et, R[0]);
+  bak("sepette ucuz: ölçülmüş düşüşü yoksa onaylı görünmez, varsa kalır", !("r30" in R[0]) && R[3].r30 === 4000 && !("sk" in R[0]), R); }
 { const T = fs.mkdtempSync(path.join(os.tmpdir(), "sepette-")), y = f => path.join(T, f);
   const sayfa = (etiket, sepet) => `<script type="application/ld+json">{"@type":"Product","offers":{"price":${etiket},"availability":"https://schema.org/InStock"}}</script>` + (sepet ? `<b>SEPETTE</b> <i>${sepet}</i> <i>${etiket.toFixed(2)}</i> ` : "");
   const kur = P => fs.writeFileSync(y("on.js"), `const P=${JSON.stringify(P)};global.fetch=async u=>{const k=u.split("/").pop();require("fs").appendFileSync(${JSON.stringify(y("l"))},k+"\\n");const p=k==="robots.txt"?[200,"User-agent: *\\nDisallow: /u-9"]:P[k]||[403,""];const r=new Response(p[1],{status:p[0]});Object.defineProperty(r,"url",{value:p[2]||u});return r}`);
@@ -32,6 +38,9 @@ const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.c
     execFileSync("node", ["-r", y("on.js"), path.join(__dirname, "beden-oku.js"), y("a.json"), y("d.json")], { encoding: "utf8", env: Object.assign({}, process.env, { GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: y("o"), HIZLI: hizli }) }); return [fs.readFileSync(y("l"), "utf8").split("\n").filter(k => /^u-/.test(k)).sort().join(), fs.readFileSync(y("l"), "utf8").includes("x\n"), fs.readFileSync(y("o"), "utf8")]; };
   const sp = { [U(1)]: [dk, 679.92, 799.9, 679.92, "", 1], [U(2)]: [dk, 849.92, 999.9, 849.92, "", 1], [U(3)]: [dk - 30 * 60, 679.92, 799.9, 679.92, "", 1], [U(4)]: [dk - 39 * 60, 679.92, 799.9, 679.92, "", 1] }, d = { [U(2)]: dk };
   const h = oku(sp, d, "1"), g = oku(sp, d, "");
+  { const K = [1, 2, 3].map(i => ["https://www.saatvesaat.com.tr/u-" + i, 0, "", 3183]); fs.writeFileSync(y("a.json"), JSON.stringify({ s: { saatsaat: K } })); const S0 = { [K[1][0]]: [dk - 39 * 60, 3033, 3183, 3183, "", 1] };
+    const cal = hizli => { fs.writeFileSync(y("d.json"), JSON.stringify({ v: 1, u: {}, sp: S0 })); fs.writeFileSync(y("l"), ""); execFileSync("node", ["-r", y("on.js"), path.join(__dirname, "beden-oku.js"), y("a.json"), y("d.json")], { encoding: "utf8", env: Object.assign({}, process.env, { GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "", HIZLI: hizli }) }); return fs.readFileSync(y("l"), "utf8").split("\n").filter(k => /^u-/.test(k)).join(); };
+    const a = cal("1"), b = cal(""); bak("Saat&Saat: hızlıda yalnız sepette ucuz bilinen, gece önce onlar", a === "u-2" && b === "u-2,u-1,u-3", [a, b]); }
   bak("hızlı: yeni, fiyatı değişen ve okuması eskiyen ürün okunur; geçerli okuması olan ve beden mağazası okunmaz", h[0] === "u-2,u-4,u-5" && !h[1] && h[2] === "okunan=3\n", h);
   bak("gece: bugün okunmamış bütün adaylar ve beden mağazası okunur", g[0] === "u-2,u-3,u-4,u-5" && g[1], g); }
 { /* Mağazaya bağlanılamadıysa sonda yeniden denenir */

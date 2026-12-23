@@ -3008,6 +3008,16 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("anlık fiyat: tükenen ürün ve beden sepette satılmaz sayılır", r0 === "4" && rozet() === "1", r0 + " → " + rozet());
     bak("anlık fiyat: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
   });
+  /* Mağazada tükendiği görülen ürün (Worker /anlik?tuk=1) kimsede listelenmez; mağazanın listesi daha yeniyse sayılmaz */
+  bolum(6, async () => {
+    const W0 = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(W0); const L = W0.DEALS.filter(x => /^(koton|gap|hatemoglu|slazenger)$/.test(x.s) && x.sz && x.sz.length > 1 && x.now > 300 && x.old > x.now + 300 && !x.bp).slice(0, 3), [A, B, C] = L;
+    bak("tükenenler: denenecek ürün var", L.length === 3); if (L.length < 3) return; let sor = 0;
+    const t = await ac("/favoriler", w => { w.localStorage.clear(); w.localStorage.setItem("ir-like", JSON.stringify(L.map(x => x.u)));
+      w.fetch = async u => { if (!/\/anlik\?tuk=1$/.test(String(u))) throw new Error("yok"); sor++; return { ok: true, status: 200, json: async () => ({ l: [[A.u, Date.now()], [B.u, 1e12], ["https://baska", Date.now()]] }) }; }; });
+    await bekle(3200); await t.durul(); const pu = [...t.d.querySelectorAll(".pcard")].map(e => e.dataset.pu);
+    bak("tükenenler: açılışta bir kez alınır", sor === 1, sor); bak("tükenenler: tükenen ürün düşer; listeden eski okuma ve öbür ürünler etkilenmez", !pu.includes(A.u) && pu.includes(B.u) && pu.includes(C.u), pu.length + " kart");
+    bak("tükenenler: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+  });
   /* Yalnız sepette geçerli fiyat (et; tools/feed/sepette.js): listedeki kartta da "Sepette" yazar, ödenecek tutar ve yüzde değişmez */
   bolum(4, async () => {
     const ham = fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"), W0 = {}; new Function("window", ham)(W0);
@@ -3080,6 +3090,20 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("sepette geçerli fiyat: süzülen liste süzülmüş kalır, kartlar \"Sepette\" yazar", n > 0 && yazan > 0 && t.adet() === yazan && kart.length === Math.min(60, yazan) && kart.every(k => /Sepette/.test(k.textContent)), tur[1] + " " + yazan + " / " + t.adet() + " · " + kart.length + " kart, " + n + " ürün");
       bak("sepette geçerli fiyat, süzgeç: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
     } finally { SAHTE.clear(); }
+  });
+  /* Telefondaki eski paketler bugünün listesini eski kodla okur (tools/eski-surum.js): süzgeç, arama ve sepet fiyatlı kart onlarda da çalışır */
+  bolum(40, async () => {
+    const D = path.join(__dirname, "eski"), L = katVar && fs.existsSync(D) ? fs.readdirSync(D).filter(f => /\.js$/.test(f)) : [];
+    if (!L.length) { console.log("NOT: eski sürüm yok, eski uygulama testleri atlandı"); return; }
+    for (const f of L) { const ad = "eski uygulama " + f.slice(0, -3) + ": "; SAHTE.set("/assets/app.js", fs.readFileSync(path.join(D, f), "utf8"));
+      try {
+        for (const kat of ["taki", "gomlek"]) { const t = await ac("/urun/" + kat), c = [...t.d.querySelectorAll(".falt a.ac")].filter(x => x.querySelector(".n")).pop(), n = c ? +c.querySelector(".n").textContent.replace(/\D/g, "") : 0, hepsi = t.adet(), tur = c ? c.textContent : "";
+          if (c) { c.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await t.durul(); }
+          bak(ad + kat + " kategorisinde tür süzgeci çalışır", n > 0 && n < hepsi && t.adet() === n && t.kart() === Math.min(60, n) && !t.hatalar.length, tur + " → " + t.adet() + " / " + hepsi + " · " + t.kart() + " kart " + t.hatalar.join(" · ")); t.w.close(); }
+        const t = await ac("/ara?q=" + encodeURIComponent("siyah gömlek")); bak(ad + "yazıyla arama tek dizinden sonuç verir", t.kart() > 0 && t.istenen.length < 80 && !t.hatalar.length, t.adet() + " ürün, " + t.istenen.length + " dosya " + t.hatalar.join(" · ")); t.w.close();
+        const s = await ac("/urun/gomlek?k=all&s=ucuz"), fiyat = [...s.d.querySelectorAll(".pcard")].filter(k => !/Sepette/.test(k.textContent)).map(k => +((k.querySelector(".price b, .pprice b, b") || {}).textContent || "").replace(/[^\d,]/g, "").replace(",", ".")).filter(Boolean);
+        bak(ad + "en düşük fiyat sıralaması çalışır", s.kart() === 60 && fiyat.every((v, i) => !i || v >= fiyat[i - 1] - 0.01) && !s.hatalar.length, fiyat.slice(0, 6).join(" ") + " … " + fiyat.slice(-2).join(" ") + " " + s.hatalar.join(" · ")); s.w.close();
+      } finally { SAHTE.clear(); } }
   });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
