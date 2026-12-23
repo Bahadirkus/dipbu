@@ -827,12 +827,23 @@ window.DIPBU_DRV = function (CFG) {
     var first = el.tagName === "SELECT" && el.options && el.options[0] ? el.options[0].text : "";
     return { lab: fold(lb + " " + (el.getAttribute("placeholder") || "") + " " + (el.getAttribute("aria-label") || "") + " " + first), nm: fold((el.getAttribute("name") || "") + " " + (el.id || "") + " " + (el.getAttribute("autocomplete") || "")) };
   }
+  // Fırsat / bülten penceresindeki e-posta kutusu (Hotiç: "Fırsat Listesine Katıl"): müşterinin e-postası oraya yazılmaz. Ödemedeki misafir
+  // formunda da "kampanyalardan haberdar ol" yazabildiği için, içinde devam ya da misafir düğmesi olan kutu abonelik sayılmaz
+  function aboneKutu(el) {
+    if (!/^(email|text|)$/.test(el.getAttribute("type") || "")) return false;
+    for (var k = el.parentElement, d = 0; k && k !== document.body && d < 8; k = k.parentElement, d++) {
+      if (k.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea").length > 2) return false;
+      if (/firsat listesi|surprizleri kacirma|suprizleri kacirma|bultenimize|e ?bulten|haber listesi/.test(fold(k.innerText || k.textContent || "").slice(0, 600))) return !findBtn(k, GO) && !findBtn(k, GUEST);
+    }
+    return false;
+  }
   function kindOf(el) {
     var tp = (el.getAttribute("type") || "").toLowerCase(), d = descOf(el), L = d.lab, N = d.nm, B = L + " | " + N;
     if (/^(hidden|password|checkbox|radio|file|search|submit|button|image)$/.test(tp)) return "";
     if (kartAlani(el)) return "";      // kart kutusu (Puma: "AY/YIL") adres alanı sanılmasın
     if (el.closest("footer,header,nav,[class*=newsletter],[class*=bulten],[id*=newsletter]")) return "";      // bülten aboneliği vb.
     var fk = el.closest("form"); if (fk && /bulten|newsletter|abone ol|e-?bulten/.test(fold(fk.innerText || "").slice(0, 400))) return "";
+    if (aboneKutu(el)) return "";
     var sb = sarmal(el);
     if (sb === el && (el.getAttribute("aria-hidden") === "true" || el.getAttribute("tabindex") === "-1" || el.closest("[aria-hidden=true]"))) return "";       // mağazanın gizli tuttuğu yardımcı alan
     if (panelde(sb)) return "";
@@ -915,8 +926,8 @@ window.DIPBU_DRV = function (CFG) {
     var k = el.closest("form,[role=dialog],[aria-modal=true]") || document;
     return [].slice.call(k.querySelectorAll("label,legend,[role=combobox],[aria-haspopup=listbox]")).some(function (e) { return vis(e) && !e.contains(el) && rx.test(fold(String(e.textContent || "").replace(/\*/g, "")).trim()); });
   }
-  // Kutuda sınır yazmayan mağazaların ölçülen sınırı (JeansLab ve Columbia'nın hatası "en fazla 200" der, doğrulaması 100'den uzununu reddeder)
-  var ADRES_EN_COK = { jeanslab: 100, columbia: 100 };
+  // Kutuda sınır yazmayan mağazaların ölçülen sınırı (JeansLab, Columbia ve Hotiç'in hatası "en fazla 200" der, doğrulaması 100'den uzununu reddeder)
+  var ADRES_EN_COK = { jeanslab: 100, columbia: 100, hotic: 100 };
   function adresSatiri(el, tur, enCok) {
     var m = tur.mahalle || alanVar(el, /^(mahalle|semt|mahalle ?\/ ?semt|mahalle sec(iniz)?)$/), c = tur.ilce || alanVar(el, /^(ilce|ilce sec(iniz)?)$/), i = tur.il || alanVar(el, /^(il|sehir|il sec(iniz)?|sehir sec(iniz)?)$/);
     var md = mah(a.mahalle), icinde = md && (" " + fold(a.adres) + " ").indexOf(" " + md + " mah") >= 0, kur = function (s) { return (m || icinde ? "" : a.mahalle + ", ") + s + (c ? "" : ", " + a.ilce) + (i || c ? "" : " / " + a.il); };
@@ -932,7 +943,7 @@ window.DIPBU_DRV = function (CFG) {
   function adresHata(el) {
     for (var k = el.parentElement, d = 0; k && d < 4; d++, k = k.parentElement) {
       if ([].slice.call(k.querySelectorAll("input:not([type=hidden]),textarea,select")).filter(gorunur).filter(function (x) { return x.getAttribute("aria-hidden") !== "true"; }).length > 1) break;      // MUI ölçü için gizli bir ikinci kutu koyar, sayılmaz
-      var h = fold(k.innerText || k.textContent || "").match(/en (?:fazla|cok) (\d{2,3}) karakter|(\d{2,3}) karakter(?:den|i) (?:fazla|gec|uzun)/); if (h) return +(h[1] || h[2]);
+      var h = fold(k.innerText || k.textContent || "").match(/(?:en (?:fazla|cok)|maksimum|azami) (\d{2,3}) karakter|(\d{2,3}) karakter(?:den|i) (?:fazla|gec|uzun)/); if (h) return +(h[1] || h[2]);
     }
     return 0;
   }
@@ -1099,7 +1110,9 @@ window.DIPBU_DRV = function (CFG) {
       if (a && !CFG.dry && !S.adYaz && !S.adGor) adresYazili();
       // Kart kutusu görünmüyor ve "Kaydet ve devam et" duruyorsa önceki adımdayız (Koton: ödeme bölümü kargo adımında da sayfada yazıyor)
       if (pr && !kartKutusu() && findBtn(document, /^kaydet ve devam( et)?$/)) pr = false;
+      var ahk = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea")).filter(function (x) { return gorunur(x) && kindOf(x) === "adres" && x.value; })[0] : null;
       var left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && !done.get(el) && kindOf(el) && !el.value; }).length + acilirlar().length + (adresAcik(idle) ? 1 : 0) : 0;
+      if (ahk && (adresUzun || (ahk.__dipbuAh || 0) < 2 && adresHata(ahk))) left++;      // tek sayfalık ödemede (Dagi) adres kutusu hata veriyorsa kart adımı sayılmaz
       // Kart bölümü göründü ama teslimat adresi henüz eklenmemiş ("Adres ekle"): önce adres eklenir
       if (pr && a && !CFG.dry && !left && !adresYazili()) {
         var nb0 = yeniAdresBtn();
@@ -1221,10 +1234,11 @@ window.DIPBU_DRV = function (CFG) {
       // Teslimat/kargo tercihi ayrı bir kutudan açılıyorsa ("Lütfen teslimat tercihi ekleyiniz") ödemeye geçmeden önce açılır
       // Seçenekler zaten açıksa kutuya yeniden basılmaz: pencere baştan yüklenir, yapılan seçim silinir (Ayakkabı Dünyası)
       if (!acted && !kargoPen) { var tp = findBtn(document, /^(lutfen teslimat tercihi ekleyiniz|teslimat tercihi ekle|lutfen kargo seciniz|kargo secimi yapiniz)$/); if (tp && basBir(tp, "teslimat-tercihi")) { say("ship"); await sleep(600); await sakin(15000); idle = 0; continue; } }      // açılan pencerede önce seçim yapılsın
-      var anyField = [].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && kindOf(el); });
       // Adresimiz henüz ne yazıldı ne görüldüyse seçenek listesi (kayıtlı adresler) olsa da önce yeni adres açılır: eski adresle ilerlenmez
       // Kayıtlı adres sayfada görünüyorsa yeni adres açılmaz ("Kargo adımına geç" ile ilerlenir)
-      if (!anyField && (!rad.length || (a && !S.adYaz && !S.adGor)) && !(a && adresYazili())) { var nb = yeniAdresBtn(); if (nb && idle < 4) wait = true; else if (nb && basBir(nb, "adres-ekle")) { S.adEkle = 1; save(); acted = true; await sleep(500); await sakin(15000); } }
+      // Dolu e-posta kutusu engel sayılmaz: bakılan teslimat alanlarıdır
+      var tesAlan = [].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && kindOf(el) && (kindOf(el) !== "eposta" || !el.value); });
+      if (!tesAlan && (!rad.length || (a && !S.adYaz && !S.adGor)) && !(a && adresYazili())) { var nb = yeniAdresBtn(); if (nb && idle < 4) wait = true; else if (nb && basBir(nb, "adres-ekle")) { S.adEkle = 1; save(); acted = true; await sleep(500); await sakin(15000); } }
       var req = [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && kindOf(el) && !/^(pk|baslik|mahalleyazi)$/.test(kindOf(el)) && !tekUlke(el) && !(pw && el.form && pw.form === el.form); });      // üye giriş kutusu (şifreli form) beklenmez
       var ready = !wait && req.every(function (el) { return !!el.value; }) && !acilirlar().some(function (x) { return x.tur[0] !== "mahalle" || done.get(x.el) < 3; });
       // Zorunlu T.C. kimlik numarası: Dipbu bunu bilmez ve yazmaz; diğer alanlar yazıldıktan sonra kullanıcıya bırakılır
@@ -1248,7 +1262,7 @@ window.DIPBU_DRV = function (CFG) {
         if (go && basilan.has(go) && idle >= 7 && adresYazili() && pencereKapat(go)) { note("adres zaten kayitli, pencere kapatildi"); idle = 0; await sleep(1200); continue; }
         if (go && kargoPen && !kargoPen.contains(go)) go = null;      // pencere açıkken arkadaki düğmeye basılmaz
         // Yeni adres istendi ama form açılmadıysa mağazadaki eski adresle ilerlenmez, kullanıcı seçer ("Devam et" ile sürer)
-        if (go && !pr && !anyField && S.adEkle && !S.adYaz && !S.adGor && !adresYazili()) { go = null; if (idle >= 12) { S.adKontrol = 1; dur("manual", "Teslimat adresini seç ya da ekle."); return; } }
+        if (go && !pr && !tesAlan && (S.adEkle || yeniAdresBtn()) && !S.adYaz && !S.adGor && !adresYazili()) { go = null; if (idle >= 12) { S.adKontrol = 1; dur("manual", "Teslimat adresini seç ya da ekle."); return; } }
         if (go && basBir(go, "ilerle")) { basilan.add(go); acted = true; await sleep(600); await sakin(15000); }
       }
       // Hâlâ sepet sayfasındaysa (ödemeye geç tıklaması boşa gittiyse) düğmeye bir kez daha basılır

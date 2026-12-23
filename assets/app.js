@@ -7799,8 +7799,8 @@
   const ADDR_AD = { ad: "Ad", soyad: "Soyad", tel: "Cep telefonu", eposta: "E-posta", il: "İl", ilce: "İlçe", mahalle: "Mahalle", adres: "Adres" };
   const telTemiz = t => String(t || "").replace(/\D/g, "").replace(/^(90|0)+(?=5)/, "");
   // Kurallar: mağazaların reddettiği yazımlar burada kabul edilmez. [hatalı alan, ileti] döner; hata yoksa ["", ""].
-  /* Adres satırının sınırı: en dar mağaza, başına eklenen mahalle ("…, ") payı düşülerek. (JeansLab: 200, eklenen mahalleyle birlikte) */
-  const ADRES_SINIR = 160;
+  /* Adres satırının sınırı: en dar mağazalar (23 Aralık ölçümü: JeansLab, Columbia, Hotiç) başa eklenen "Mahalle, " ile birlikte 100 karakter alır */
+  const ADRES_SINIR = 100, adrSinir = mah => Math.max(60, ADRES_SINIR - (mah ? String(mah).length + 2 : 0));
   function addrDenetle(v, iller, mahalleler) {
     const HARF = "A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû", AD_RX = new RegExp("^[" + HARF + "]+( [" + HARF + "]+)*$");
     const bos = k => !v[k];
@@ -7820,7 +7820,7 @@
     if (mahalleler.indexOf(v.mahalle) < 0) return ["mahalle", bos("mahalle") ? "Mahalle alanını doldur." : "Mahalleyi listeden seç."];
     if (bos("adres")) return ["adres", "Adres alanını doldur."];
     if (v.adres.length < 15) return ["adres", "Adres çok kısa. Cadde ya da sokak adını, bina ve daire numarasını yaz (en az 15 karakter)."];
-    if (v.adres.length > ADRES_SINIR) return ["adres", "Adres çok uzun (en çok " + ADRES_SINIR + " karakter). Mahalle, ilçe ve ili yukarıda seçtin, burada tekrar yazma."];
+    if (v.adres.length > adrSinir(v.mahalle)) return ["adres", "Adres çok uzun (en çok " + adrSinir(v.mahalle) + " karakter). Mahalle, ilçe ve ili yukarıda seçtin, burada tekrar yazma."];
     if (!new RegExp("^[0-9" + HARF + " .,:/()'#-]+$").test(v.adres)) return ["adres", "Adreste yalnızca harf, rakam ve . , : / - ( ) işaretleri olabilir."];
     if (!/\d/.test(v.adres)) return ["adres", "Adrese bina ya da daire numarasını da ekle."];
     if (v.adres.replace(new RegExp("[^" + HARF + "]", "g"), "").length < 8 || v.adres.split(" ").filter(w => w.length > 1).length < 3) return ["adres", "Adresi açık yaz: cadde ya da sokak adı, bina ve daire numarası."];
@@ -7843,7 +7843,7 @@
     v.tel = telTemiz(v.tel); v.eposta = v.eposta.toLowerCase(); return v;
   };
   const ADRES_EN_COK = 10;
-  const adrUzun = a => String((a && a.adres) || "").length > ADRES_SINIR;      // sınır konmadan önce kaydedilmiş: silinmez, düzeltmesi istenir
+  const adrUzun = a => String((a && a.adres) || "").length > adrSinir(a && a.mahalle);      // sınır konmadan önce kaydedilmiş: silinmez, düzeltmesi istenir
   const adrAd = a => a.etk || [a.ilce, a.il].filter(Boolean).join(", ");
   const adrAlt = a => (a.etk ? [a.mahalle, a.ilce, a.il] : [a.mahalle, a.adres]).filter(Boolean).join(", ");
   const adresForm = () => ADRES.t || adrBul(ADRES.id) || {};
@@ -7860,7 +7860,7 @@
       inp("eposta", "E-posta <i>sipariş bilgisi buraya gelir</i>", "email", "off", ep, ' maxlength="120" autocapitalize="none" spellcheck="false" required') +
       (bilinen.length && !ep ? '<p class="ep-oner">' + bilinen.map(e => '<button type="button" class="btn line" data-ep-kullan="' + esc(e) + '">' + esc(e) + "</button>").join("") + "</p>" : "") +
       sel("il", "İl", "address-level1", "Yükleniyor…") + sel("ilce", "İlçe", "address-level2", "Önce ili seç") + sel("mahalle", "Mahalle", "address-level3", "Önce ilçeyi seç") +
-      '<label class="fld"><span>Adres (cadde ya da sokak, bina ve daire no)</span><textarea name="adres" rows="3" autocomplete="street-address" maxlength="' + ADRES_SINIR + '" required>' + esc(a.adres || "") + '</textarea><small class="adr-say" id="adr-say" aria-live="polite" hidden></small></label>' +
+      '<label class="fld"><span>Adres (cadde ya da sokak, bina ve daire no)</span><textarea name="adres" rows="3" autocomplete="street-address" maxlength="' + adrSinir(a.mahalle) + '" required>' + esc(a.adres || "") + '</textarea><small class="adr-say" id="adr-say" aria-live="polite" hidden></small></label>' +
       inp("pk", "Posta kodu <i>isteğe bağlı</i>", "text", "postal-code", a.pk, ' inputmode="numeric" maxlength="5"') +
       inp("etk", "Adres adı <i>isteğe bağlı</i>", "text", "off", a.etk, ' maxlength="20" placeholder="Ev, İş…"') +
       (cok ? '<label class="fld-chk"><input type="checkbox" name="vars"' + ((a.vars === undefined ? id && ADR.v === id : a.vars) ? " checked" : "") + (id && ADR.v === id ? " disabled" : "") + "><span>Varsayılan adresim olsun</span></label>" : "") +
@@ -7897,9 +7897,9 @@
     E.tel.addEventListener("input", () => { const d = telTemiz(E.tel.value).slice(0, 10); if (d !== E.tel.value) E.tel.value = d; });
     E.pk.addEventListener("input", () => { const d = E.pk.value.replace(/\D/g, "").slice(0, 5); if (d !== E.pk.value) E.pk.value = d; });
     // Kalan yer yalnızca sınıra yaklaşınca yazar
-    const say = () => { const k = document.getElementById("adr-say"), n = E.adres.value.length; if (!k) return; k.hidden = n < ADRES_SINIR * .8; k.classList.toggle("dolu", n >= ADRES_SINIR);
-      k.textContent = n > ADRES_SINIR ? n + "/" + ADRES_SINIR + " · Mağazalar bu kadar uzun adresi kabul etmeyebilir, biraz kısalt." : n === ADRES_SINIR ? n + "/" + ADRES_SINIR + " · Bina ve daire numarası sığdı mı?" : n + "/" + ADRES_SINIR; };
-    E.adres.addEventListener("input", say); say();
+    const say = () => { const k = document.getElementById("adr-say"), n = E.adres.value.length, m = adrSinir(E.mahalle.value || a.mahalle); if (!k) return; E.adres.maxLength = m; k.hidden = n < m * .8; k.classList.toggle("dolu", n >= m);
+      k.textContent = n + "/" + m + (n > m ? " · Mağazalar bu kadar uzun adresi kabul etmeyebilir, biraz kısalt." : n === m ? " · Bina ve daire numarası sığdı mı?" : ""); };
+    E.adres.addEventListener("input", say); E.mahalle.addEventListener("change", say); say();
     const taslak = () => { const v = adresOku(f); v.izin = E.izin && E.izin.checked ? 1 : 0; if (E.vars) v.vars = E.vars.checked ? 1 : 0; ADRES.t = v; };
     f.addEventListener("input", taslak); f.addEventListener("change", taslak);
   }

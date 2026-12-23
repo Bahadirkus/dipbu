@@ -240,8 +240,20 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   })());
   // Hotiç: kart bölümü görünmeyen adres adımında yalnız eski adres kayıtlı ve seçili; "Ödeme adımına geç"e basılmadan yeni adres açılır
   for (const [ad, yazan, acar] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "Yayla, 1539. Cadde Park Vega No 6", 0]]) is.push((async () => {
-    const p = odeme('<label><input type="radio" name="address" checked>' + yazan + '</label> <button id="y">Yeni adres ekle</button> <button id="g">Ödeme adımına geç</button>'), y = say(p, "#y"), g = say(p, "#g"); p.basla(); await bekle(10000);
+    const p = odeme('<label><input type="radio" name="address" checked>' + yazan + '</label> <button id="y">Yeni adres ekle</button> <button id="g">Ödeme adımına geç</button>'), y = say(p, "#y"), g = say(p, "#g"); p.basla(); for (let i = 0; i < 25 && !(acar ? p.msj.includes("manual") : g.n); i++) await bekle(1000);
     bak("adres adımı, kayıtlı " + ad, acar ? y.n > 0 && g.n === 0 && p.msj.includes("manual") : y.n === 0 && g.n > 0, y.n + "/" + g.n + " " + kayit(p)); await son(p);
+  })());
+  // Hotiç: açık "Fırsat Listesine Katıl" penceresindeki kutuya e-posta yazılmaz; pencere yeni adres açılmasını da engellemez
+  is.push((async () => {
+    const p = odeme('<div class="pen"><h3>Süprizleri Kaçırma</h3><p>Fırsat Listesine Katıl</p><input type="email" name="mail"><button>Katıl</button></div><p>Deneme Sokak No 1 Daire 1</p> <button id="y">Yeni adres ekle</button> <button id="g">Ödeme adımına geç</button>'), y = say(p, "#y"), g = say(p, "#g"); p.basla();
+    for (let i = 0; i < 25 && !p.msj.includes("manual"); i++) await bekle(1000);
+    bak("fırsat penceresi: e-posta yazılmaz, yeni adres açılır", !p.w.document.querySelector("[name=mail]").value && y.n > 0 && g.n === 0, y.n + "/" + g.n + " " + kayit(p)); await son(p);
+  })());
+  // Dagi (Shopify, tek sayfa): "maksimum 255 karakter" hatası varken kart ekranına ulaşıldı denmez
+  is.push((async () => {
+    const p = odeme('<form><div><label>Adres<input name="address1"></label><p id="h"></p></div></form><h2>Ödeme</h2><form><input name="cardnumber"></form>', { addr: Object.assign({}, ADR, { adres: "Uzun yazılmış uydurma deneme yolu tarifi ".repeat(7) + "No 12" }) }), d = p.w.document, x = d.querySelector("[name=address1]");
+    x.addEventListener("focusout", () => { d.getElementById("h").textContent = x.value.length > 255 ? "İlk adres satırı çok uzun (maksimum 255 karakter olmalı)" : ""; }); p.basla(); await bekle(6000);
+    bak("adres sınırı: maksimum 255 yazan mağaza", /en çok 255 karakter/.test(d.body.textContent) && !/kart adimi/.test(kayit(p)), kayit(p)); await son(p);
   })());
   // 8) Mağaza telefonu kayıtlı üyeye ait sayarsa beklenmeden bırakılır
   is.push((async () => {
