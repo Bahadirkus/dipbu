@@ -84,6 +84,7 @@ jobs:
           node tools/feed/izle-test.js
           node tools/feed/magaza-test.js
           node tools/feed/ayir-test.js
+          node tools/moda/test.js
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
           # Sepet sürücüsü güvenlik testi: dur işareti, kart kutularına dokunmama, yalnızca sepet (ağ yok)
           node tools/sepet-testi.js
@@ -92,7 +93,9 @@ jobs:
           # Paylaşılan gönderilerin kalıcı sayfaları (dipbu.app/k/<no>): kayıtlar "sosyal" dalında, fiyatları burada tazelenir.
           S="$RUNNER_TEMP/sosyal"; mkdir -p "$S"
           if [ -n "$(git ls-remote --heads origin sosyal)" ]; then git fetch -q --depth 1 origin sosyal && git archive FETCH_HEAD | tar -x -C "$S"; fi
-          SAYFA="$S/sayfa" GK_ESKI=https://dipbu.app/data/gunun-kombini.js KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"
+          # Moda trendleri (moda.yml, haftalık): "moda" dalı varsa depodaki ilk araştırmanın yerine geçer
+          if [ -n "$(git ls-remote --heads origin moda)" ]; then git fetch -q --depth 1 origin moda && git show FETCH_HEAD:moda.json > "$RUNNER_TEMP/moda.json" && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1]))' "$RUNNER_TEMP/moda.json" && cp "$RUNNER_TEMP/moda.json" data/moda.json || echo "moda dalı okunamadı, depodaki araştırma kullanılır"; fi
+          SAYFA="$S/sayfa" GK_ESKI=https://dipbu.app/data/gunun-kombini.js GK_DENET=https://dipbu-api.dipbu-app.workers.dev/manken/gk.json KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"
           node tools/sosyal/sayfa.js "$S/sayfa"
       - name: Paketle
         run: tar --exclude=./.git -czf "$RUNNER_TEMP/paket.tgz" . && ls -lh "$RUNNER_TEMP/paket.tgz"

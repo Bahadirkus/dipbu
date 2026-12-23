@@ -112,3 +112,15 @@ dialog .kpi{grid-template-columns:repeat(2,1fr)}
 .fbek{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--fog)}
 .fbek p{margin:0 0 8px}
 .fbek .btn.line{background:#fff}
+/* Kombinler */
+.kombinler{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px 16px;margin-top:16px}
+.kombin img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:var(--fog)}
+.kurun{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kombin small{display:block;margin-top:10px;color:var(--muted);font-size:13px}
+.kombin p{margin:4px 0;font-size:13.5px}
+.kombin ul{margin:6px 0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
+.kombin li{display:flex;justify-content:space-between;gap:10px;margin:3px 0}
+.kombin li a{color:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kombin li span{white-space:nowrap}
+.kombin .iyi{color:var(--ok)}
+.kombin .eksi{color:var(--red)}

@@ -96,8 +96,8 @@ function kombinGonderi(W, gun, cins, durum, simdi = Date.now()) {
   const V = W.GUNUN_KOMBINI || {}, yarin = new Date(Date.parse(gun) + 864e5).toISOString().slice(0, 10), son = (durum && durum.kombin) || {};
   if (!(simdi - new Date(V.at).getTime() <= AYAR.enEskiSaat * 3600e3)) return null;
   const K = [gun, yarin].map(g => kombinAl(V, g, cins, gun)).find(k => k && k.toplam <= AYAR.kombin.enCokTL && !son[k.gun + "|" + cins]); if (!K) return null;
-  const { G, parca, toplam } = K, ust = G.baslik, no = yeniNo(durum), moda = typeof G.moda === "string" ? kisa(G.moda.trim(), 60) : "";   // moda: kombinin izlediği trendin kısa adı (varsa)
-  const yazi = `Reklam · ${CINS[cins]} kombini, toplam ${tam(toplam)}\nTema: ${ust}\n${moda ? "Sezonun modası: " + moda + "\n" : ""}\n`
+  const { G, parca, toplam } = K, ust = G.baslik, no = yeniNo(durum), moda = typeof G.moda === "string" ? kisa(G.moda.trim(), 60) : "", cumle = moda && typeof G.modaCumle === "string" ? G.modaCumle.trim() : "";   // moda: kombinin izlediği trendin kısa adı (varsa)
+  const yazi = `Reklam · ${CINS[cins]} kombini, toplam ${tam(toplam)}\nTema: ${ust}\n${moda ? "Sezonun modası: " + moda + "\n" + (cumle ? cumle + "\n" : "") : ""}\n`
     + parca.map(p => `${p.b} ${p.n}: ${p.f}`).join("\n")
     + `\n\nBu kombinin sayfası: dipbu.app/k/${no}\nBedenleri ve güncel fiyatları orada görebilirsin. Sayfaya profildeki bağlantıdan da ulaşabilirsin.\n\nGönderideki manken yapay zekâ ile oluşturulmuştur, ürünler mağazalarda satıştadır. ${SON(gun)}\n\n#kombin #${cins === "kadin" ? "kadınkombin" : "erkekkombin"} #dipbu`;
   return { tur: "kombin", bicim: "video", acilis: acilis(no, parca, toplam), gun, cins, no, ham: G.parcalar, k: G.k, ortam: G.ortam, stil: G.stil, moda, baslik: ust, parca, toplam, toplamYazi: tam(toplam), mnk: G.mnk, yazi, yapayZeka: true, kisi: CINS[cins], urunAdres: [], kombin: K.gun + "|" + cins };

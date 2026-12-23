@@ -1,0 +1,924 @@
+{
+ "v": 1,
+ "bulgu": [
+  {
+   "id": "gri-palto",
+   "cins": "erkek",
+   "alinti": "uzun yün paltolarda özellikle koyu gri tonları öne çıktı.",
+   "ad": "GQ Türkiye",
+   "url": "https://gq.com.tr/2026-2027-kis-erkek-kaban-ve-mont-trendleri",
+   "tarih": "2026-12-15"
+  },
+  {
+   "id": "deri-ceket",
+   "cins": "erkek",
+   "alinti": "daha zarif ve şık bir alternatif olan deri blouson ceketler öne çıktı.",
+   "ad": "GQ Türkiye",
+   "url": "https://gq.com.tr/2026-2027-kis-erkek-kaban-ve-mont-trendleri",
+   "tarih": "2026-12-15"
+  },
+  {
+   "id": "bordo",
+   "cins": "erkek",
+   "alinti": "bordo yün pelerinlerden kızıl trençkotlara kadar",
+   "ad": "GQ Türkiye",
+   "url": "https://gq.com.tr/2026-2027-kis-erkek-kaban-ve-mont-trendleri",
+   "tarih": "2026-12-15"
+  },
+  {
+   "id": "mor",
+   "cins": "kadin",
+   "alinti": "rich jewel tones like ochre, amethyst, and ruby",
+   "ad": "Who What Wear",
+   "url": "https://www.whowhatwear.com/fashion/winter/winter-fashion-trends-2026",
+   "tarih": "2026-11-24"
+  },
+  {
+   "id": "kadife",
+   "cins": "kadin",
+   "alinti": "Rich textiles like jacquard, brocade, and velvet are all showing up",
+   "ad": "Who What Wear",
+   "url": "https://www.whowhatwear.com/fashion/winter/winter-fashion-trends-2026",
+   "tarih": "2026-11-24"
+  },
+  {
+   "id": "suni-kurk",
+   "cins": "kadin",
+   "alinti": "If one piece defines this winter, it’s the fur-trimmed coat",
+   "ad": "Who What Wear",
+   "url": "https://www.whowhatwear.com/fashion/winter/winter-fashion-trends-2026",
+   "tarih": "2026-11-24"
+  },
+  {
+   "id": "kobalt",
+   "cins": "erkek",
+   "alinti": "kobalt mavisiyle vermilyon kırmızısının birleşimini seviyorum",
+   "ad": "GQ Türkiye",
+   "url": "https://gq.com.tr/erkekler-icin-kirmizi-giyinme-rehberi-kombin-onerileri",
+   "tarih": "2026-11-23"
+  },
+  {
+   "id": "kirmizi",
+   "cins": "erkek",
+   "alinti": "Parlak kırmızıyla kraliyet morunun birlikteliği kesinlikle şu sıralar çok popüler",
+   "ad": "GQ Türkiye",
+   "url": "https://gq.com.tr/erkekler-icin-kirmizi-giyinme-rehberi-kombin-onerileri",
+   "tarih": "2026-11-23"
+  },
+  {
+   "id": "ekose",
+   "cins": "erkek",
+   "alinti": "kırmızı ekose veya flanel bir gömlek",
+   "ad": "GQ Türkiye",
+   "url": "https://gq.com.tr/erkekler-icin-kirmizi-giyinme-rehberi-kombin-onerileri",
+   "tarih": "2026-11-23"
+  },
+  {
+   "id": "suni-kurk",
+   "cins": "kadin",
+   "alinti": "Suni kürk, 2026-27 Sonbahar/Kış sezonunda nostaljik bir estetikle yeniden karşımıza çıkıyor",
+   "ad": "Vogue Türkiye",
+   "url": "https://vogue.com.tr/trend/2026-27-kis-sezonunun-one-cikan-6-palto-trendi",
+   "tarih": "2026-11-23"
+  },
+  {
+   "id": "gri-palto",
+   "cins": "erkek",
+   "alinti": "Long, narrow coats have a spare, almost severe look",
+   "ad": "Fashionography",
+   "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+   "tarih": "2026-11-17"
+  },
+  {
+   "id": "hacimli-mont",
+   "cins": "erkek",
+   "alinti": "Broad quilting, generous sleeves and a rounded body",
+   "ad": "Fashionography",
+   "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+   "tarih": "2026-11-17"
+  },
+  {
+   "id": "kahve-tonlari",
+   "cins": "erkek",
+   "alinti": "deep browns and wine reds that hold their own",
+   "ad": "Fashionography",
+   "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+   "tarih": "2026-11-17"
+  },
+  {
+   "id": "deri-ceket",
+   "cins": "erkek",
+   "alinti": "Brown and burgundy give short leather jackets two distinct moods.",
+   "ad": "Fashionography",
+   "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+   "tarih": "2026-11-17"
+  },
+  {
+   "id": "desenli-triko",
+   "cins": "erkek",
+   "alinti": "Diamonds and bands of geometric motifs look familiar",
+   "ad": "Fashionography",
+   "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+   "tarih": "2026-11-17"
+  },
+  {
+   "id": "ekose",
+   "cins": "erkek",
+   "alinti": "A large check in closely related shades can look quieter",
+   "ad": "Fashionography",
+   "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+   "tarih": "2026-11-17"
+  },
+  {
+   "id": "bordo",
+   "cins": "erkek",
+   "alinti": "Brown and burgundy give short leather jackets two distinct moods.",
+   "ad": "Fashionography",
+   "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+   "tarih": "2026-11-17"
+  },
+  {
+   "id": "kirmizi",
+   "cins": "kadin",
+   "alinti": "vivid shades of red, yellow, and cobalt blue",
+   "ad": "Marie Claire",
+   "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+   "tarih": "2026-11-03"
+  },
+  {
+   "id": "guclu-blazer",
+   "cins": "kadin",
+   "alinti": "oversized suiting, sculptural jackets, and blouses finished with airy, flowing details",
+   "ad": "Marie Claire",
+   "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+   "tarih": "2026-11-03"
+  },
+  {
+   "id": "hayvan-deseni",
+   "cins": "kadin",
+   "alinti": "From zebra stripes to leopard spots",
+   "ad": "Marie Claire",
+   "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+   "tarih": "2026-11-03"
+  },
+  {
+   "id": "kobalt",
+   "cins": "kadin",
+   "alinti": "vivid shades of red, yellow, and cobalt blue",
+   "ad": "Marie Claire",
+   "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+   "tarih": "2026-11-03"
+  },
+  {
+   "id": "suni-kurk",
+   "cins": "kadin",
+   "alinti": "a substantial faux-fur coat",
+   "ad": "Marie Claire",
+   "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+   "tarih": "2026-11-03"
+  },
+  {
+   "id": "fermuarli-triko",
+   "cins": "erkek",
+   "alinti": "Fermuarlar triko dünyasını ele geçirmeye devam ediyor.",
+   "ad": "GQ Türkiye",
+   "url": "https://gq.com.tr/sonbahar-kis-2026-erkek-giyim-trendleri",
+   "tarih": "2026-10-09"
+  },
+  {
+   "id": "desenli-triko",
+   "cins": "erkek",
+   "alinti": "Bu sonbaharda trikolar; Fair Isle desenleri, kalın örgüler, retro çizgiler",
+   "ad": "GQ Türkiye",
+   "url": "https://gq.com.tr/sonbahar-kis-2026-erkek-giyim-trendleri",
+   "tarih": "2026-10-09"
+  },
+  {
+   "id": "hayvan-deseni",
+   "cins": "kadin",
+   "alinti": "zebra ve yılan derisi çizmeler",
+   "ad": "Vogue Türkiye",
+   "url": "https://vogue.com.tr/trend/70lerin-cizmeleri-geri-dondu-sonbaharin-en-buyuk-ayakkabi-trendi-nasil-uygulanir",
+   "tarih": "2026-10-02"
+  },
+  {
+   "id": "kirmizi",
+   "cins": "erkek",
+   "alinti": "From spicy scarlet to deep Bordeaux, the colour makes its presence felt",
+   "ad": "Esquire",
+   "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+   "tarih": "2026-09-09"
+  },
+  {
+   "id": "fermuarli-triko",
+   "cins": "erkek",
+   "alinti": "Cable knits, Fair Isle patterns, quarter-zips, and plush cardigans",
+   "ad": "Esquire",
+   "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+   "tarih": "2026-09-09"
+  },
+  {
+   "id": "deri-ceket",
+   "cins": "erkek",
+   "alinti": "Biker jackets return with a polished attitude",
+   "ad": "Esquire",
+   "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+   "tarih": "2026-09-09"
+  },
+  {
+   "id": "desenli-triko",
+   "cins": "erkek",
+   "alinti": "Cable knits, Fair Isle patterns, quarter-zips, and plush cardigans",
+   "ad": "Esquire",
+   "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+   "tarih": "2026-09-09"
+  },
+  {
+   "id": "ekose",
+   "cins": "erkek",
+   "alinti": "Checks are everywhere this season, from classic shirts and plaid jackets",
+   "ad": "Esquire",
+   "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+   "tarih": "2026-09-09"
+  },
+  {
+   "id": "bordo",
+   "cins": "erkek",
+   "alinti": "From spicy scarlet to deep Bordeaux, the colour makes its presence felt",
+   "ad": "Esquire",
+   "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+   "tarih": "2026-09-09"
+  },
+  {
+   "id": "hacimli-mont",
+   "cins": "erkek",
+   "alinti": "Kayak kazakları, büyük atkılar ve hacimli dış giyim parçaları",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+   "tarih": "2026-09-08"
+  },
+  {
+   "id": "deri-ceket",
+   "cins": "erkek",
+   "alinti": "Krokodil kabartmalar ve kapitone yüzeyler, deriyi görünümün merkezine taşıyor.",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+   "tarih": "2026-09-08"
+  },
+  {
+   "id": "desenli-triko",
+   "cins": "erkek",
+   "alinti": "Kablo örgüler, Fair Isle ve şevron desenleri retro trikoları yeniden gündeme getiriyor.",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+   "tarih": "2026-09-08"
+  },
+  {
+   "id": "ekose",
+   "cins": "erkek",
+   "alinti": "Ekose, köklü havasını korurken değişen oranlar ve yıpranmış yüzeylerle",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+   "tarih": "2026-09-08"
+  },
+  {
+   "id": "bordo",
+   "cins": "erkek",
+   "alinti": "Acı biber kırmızısı ve bordo, kışın nötr renk paletine canlılık katıyor.",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+   "tarih": "2026-09-08"
+  },
+  {
+   "id": "kirmizi",
+   "cins": "kadin",
+   "alinti": "domates kırmızısı, mevsim değişimiyle sonbahara da taşınıyor",
+   "ad": "Vogue Türkiye",
+   "url": "https://vogue.com.tr/trend/2026-sonbahar-modasinin-en-trend-renkleri",
+   "tarih": "2026-09-08"
+  },
+  {
+   "id": "mor",
+   "cins": "kadin",
+   "alinti": "belki de en sık gördüğümüz renklerden biri",
+   "ad": "Vogue Türkiye",
+   "url": "https://vogue.com.tr/trend/2026-sonbahar-modasinin-en-trend-renkleri",
+   "tarih": "2026-09-08"
+  },
+  {
+   "id": "toz-pembe",
+   "cins": "kadin",
+   "alinti": "beklenmedik bir popülerliğe sahip",
+   "ad": "Vogue Türkiye",
+   "url": "https://vogue.com.tr/trend/2026-sonbahar-modasinin-en-trend-renkleri",
+   "tarih": "2026-09-08"
+  },
+  {
+   "id": "kobalt",
+   "cins": "kadin",
+   "alinti": "Geçtiğimiz sonbaharda da çokça gördüğümüz elektrik ve kobalt mavisi tonları",
+   "ad": "Vogue Türkiye",
+   "url": "https://vogue.com.tr/trend/2026-sonbahar-modasinin-en-trend-renkleri",
+   "tarih": "2026-09-08"
+  },
+  {
+   "id": "ekose",
+   "cins": "kadin",
+   "alinti": "the leading print on the A/W 26 runways",
+   "ad": "Who What Wear",
+   "url": "https://www.whowhatwear.com/fashion/trends/autumn-winter-2026-trends",
+   "tarih": "2026-08-30"
+  },
+  {
+   "id": "kobalt",
+   "cins": "erkek",
+   "alinti": "sonbahara en yakışan canlı tonu kobalt mavi",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+   "tarih": "2026-08-28"
+  },
+  {
+   "id": "kirmizi",
+   "cins": "erkek",
+   "alinti": "Tasarımcıların gözdesi olan bu parlak domates kırmızısını",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+   "tarih": "2026-08-28"
+  },
+  {
+   "id": "kahve-tonlari",
+   "cins": "erkek",
+   "alinti": "Takım elbisede yıllarca uzak durulan kahve tonları",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+   "tarih": "2026-08-28"
+  },
+  {
+   "id": "kirmizi",
+   "cins": "kadin",
+   "alinti": "kadın ve erkek modasında sezonun ortak renkleri",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+   "tarih": "2026-08-28"
+  },
+  {
+   "id": "mor",
+   "cins": "kadin",
+   "alinti": "Gizemli ve dengede bir renk olan mor",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+   "tarih": "2026-08-28"
+  },
+  {
+   "id": "toz-pembe",
+   "cins": "kadin",
+   "alinti": "bu sonbaharda uçuşan elbiseler için romantik bir dokunuş",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+   "tarih": "2026-08-28"
+  },
+  {
+   "id": "kobalt",
+   "cins": "kadin",
+   "alinti": "kadın ve erkek modasında sezonun ortak renkleri",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+   "tarih": "2026-08-28"
+  },
+  {
+   "id": "guclu-blazer",
+   "cins": "kadin",
+   "alinti": "Bu sezon güç omuzlarda toplanıyor.",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbahar-kis-moda-trendleri-2",
+   "tarih": "2026-08-25"
+  },
+  {
+   "id": "kadife",
+   "cins": "kadin",
+   "alinti": "Kadife, özellikle gece kıyafetlerinde bu sezonun en çok arzulanan dokularından",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbahar-kis-moda-trendleri-2",
+   "tarih": "2026-08-25"
+  },
+  {
+   "id": "ekose",
+   "cins": "kadin",
+   "alinti": "Ekose ve kareli desenler bu sezon klasik tartan yorumlarından",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbahar-kis-moda-trendleri-2",
+   "tarih": "2026-08-25"
+  },
+  {
+   "id": "suni-kurk",
+   "cins": "kadin",
+   "alinti": "Kürk yaka ve post detaylar kombinlere vahşi doğadan bir doku katıyor.",
+   "ad": "Oggusto",
+   "url": "https://www.oggusto.com/moda/moda-trendleri/sonbahar-kis-moda-trendleri-2",
+   "tarih": "2026-08-25"
+  }
+ ],
+ "yazi": {
+  "https://vogue.com.tr/trend/2026-sonbahar-modasinin-en-trend-renkleri": "2026-09-08",
+  "https://vogue.com.tr/trend/2026-27-kis-sezonunun-one-cikan-6-palto-trendi": "2026-11-23",
+  "https://vogue.com.tr/trend/70lerin-cizmeleri-geri-dondu-sonbaharin-en-buyuk-ayakkabi-trendi-nasil-uygulanir": "2026-10-02",
+  "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/": "2026-11-03",
+  "https://www.oggusto.com/moda/moda-trendleri/sonbahar-kis-moda-trendleri-2": "2026-08-25",
+  "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri": "2026-08-28",
+  "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi": "2026-09-08",
+  "https://www.whowhatwear.com/fashion/trends/autumn-winter-2026-trends": "2026-08-30",
+  "https://www.whowhatwear.com/fashion/winter/winter-fashion-trends-2026": "2026-11-24",
+  "https://gq.com.tr/sonbahar-kis-2026-erkek-giyim-trendleri": "2026-10-09",
+  "https://gq.com.tr/2026-2027-kis-erkek-kaban-ve-mont-trendleri": "2026-12-15",
+  "https://gq.com.tr/erkekler-icin-kirmizi-giyinme-rehberi-kombin-onerileri": "2026-11-23",
+  "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know": "2026-09-09",
+  "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/": "2026-11-17"
+ },
+ "okundu": "2026-12-23T10:39:22.336Z",
+ "at": "2026-12-23T10:39:22.336Z",
+ "trendler": [
+  {
+   "id": "bordo",
+   "ad": "bordo",
+   "tur": "renk",
+   "cins": "erkek",
+   "bitis": "2027-04-16",
+   "kaynaklar": [
+    {
+     "ad": "GQ Türkiye",
+     "url": "https://gq.com.tr/2026-2027-kis-erkek-kaban-ve-mont-trendleri",
+     "tarih": "2026-12-15",
+     "alinti": "bordo yün pelerinlerden kızıl trençkotlara kadar"
+    },
+    {
+     "ad": "Fashionography",
+     "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+     "tarih": "2026-11-17",
+     "alinti": "Brown and burgundy give short leather jackets two distinct moods."
+    },
+    {
+     "ad": "Esquire",
+     "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+     "tarih": "2026-09-09",
+     "alinti": "From spicy scarlet to deep Bordeaux, the colour makes its presence felt"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+     "tarih": "2026-09-08",
+     "alinti": "Acı biber kırmızısı ve bordo, kışın nötr renk paletine canlılık katıyor."
+    }
+   ]
+  },
+  {
+   "id": "deri-ceket",
+   "ad": "deri ceket",
+   "tur": "parça",
+   "cins": "erkek",
+   "bitis": "2027-04-16",
+   "kaynaklar": [
+    {
+     "ad": "GQ Türkiye",
+     "url": "https://gq.com.tr/2026-2027-kis-erkek-kaban-ve-mont-trendleri",
+     "tarih": "2026-12-15",
+     "alinti": "daha zarif ve şık bir alternatif olan deri blouson ceketler öne çıktı."
+    },
+    {
+     "ad": "Fashionography",
+     "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+     "tarih": "2026-11-17",
+     "alinti": "Brown and burgundy give short leather jackets two distinct moods."
+    },
+    {
+     "ad": "Esquire",
+     "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+     "tarih": "2026-09-09",
+     "alinti": "Biker jackets return with a polished attitude"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+     "tarih": "2026-09-08",
+     "alinti": "Krokodil kabartmalar ve kapitone yüzeyler, deriyi görünümün merkezine taşıyor."
+    }
+   ]
+  },
+  {
+   "id": "desenli-triko",
+   "ad": "desenli retro triko",
+   "tur": "parça",
+   "cins": "erkek",
+   "bitis": "2027-03-08",
+   "kaynaklar": [
+    {
+     "ad": "Fashionography",
+     "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+     "tarih": "2026-11-17",
+     "alinti": "Diamonds and bands of geometric motifs look familiar"
+    },
+    {
+     "ad": "GQ Türkiye",
+     "url": "https://gq.com.tr/sonbahar-kis-2026-erkek-giyim-trendleri",
+     "tarih": "2026-10-09",
+     "alinti": "Bu sonbaharda trikolar; Fair Isle desenleri, kalın örgüler, retro çizgiler"
+    },
+    {
+     "ad": "Esquire",
+     "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+     "tarih": "2026-09-09",
+     "alinti": "Cable knits, Fair Isle patterns, quarter-zips, and plush cardigans"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+     "tarih": "2026-09-08",
+     "alinti": "Kablo örgüler, Fair Isle ve şevron desenleri retro trikoları yeniden gündeme getiriyor."
+    }
+   ]
+  },
+  {
+   "id": "ekose",
+   "ad": "ekose",
+   "tur": "desen",
+   "cins": "erkek",
+   "bitis": "2027-04-16",
+   "kaynaklar": [
+    {
+     "ad": "GQ Türkiye",
+     "url": "https://gq.com.tr/erkekler-icin-kirmizi-giyinme-rehberi-kombin-onerileri",
+     "tarih": "2026-11-23",
+     "alinti": "kırmızı ekose veya flanel bir gömlek"
+    },
+    {
+     "ad": "Fashionography",
+     "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+     "tarih": "2026-11-17",
+     "alinti": "A large check in closely related shades can look quieter"
+    },
+    {
+     "ad": "Esquire",
+     "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+     "tarih": "2026-09-09",
+     "alinti": "Checks are everywhere this season, from classic shirts and plaid jackets"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+     "tarih": "2026-09-08",
+     "alinti": "Ekose, köklü havasını korurken değişen oranlar ve yıpranmış yüzeylerle"
+    }
+   ]
+  },
+  {
+   "id": "suni-kurk",
+   "ad": "suni kürk",
+   "tur": "kumaş",
+   "cins": "kadin",
+   "bitis": "2027-04-22",
+   "kaynaklar": [
+    {
+     "ad": "Who What Wear",
+     "url": "https://www.whowhatwear.com/fashion/winter/winter-fashion-trends-2026",
+     "tarih": "2026-11-24",
+     "alinti": "If one piece defines this winter, it’s the fur-trimmed coat"
+    },
+    {
+     "ad": "Vogue Türkiye",
+     "url": "https://vogue.com.tr/trend/2026-27-kis-sezonunun-one-cikan-6-palto-trendi",
+     "tarih": "2026-11-23",
+     "alinti": "Suni kürk, 2026-27 Sonbahar/Kış sezonunda nostaljik bir estetikle yeniden karşımıza çıkıyor"
+    },
+    {
+     "ad": "Marie Claire",
+     "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+     "tarih": "2026-11-03",
+     "alinti": "a substantial faux-fur coat"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbahar-kis-moda-trendleri-2",
+     "tarih": "2026-08-25",
+     "alinti": "Kürk yaka ve post detaylar kombinlere vahşi doğadan bir doku katıyor."
+    }
+   ]
+  },
+  {
+   "id": "kirmizi",
+   "ad": "kırmızı",
+   "tur": "renk",
+   "cins": "kadin",
+   "bitis": "2027-02-05",
+   "kaynaklar": [
+    {
+     "ad": "Marie Claire",
+     "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+     "tarih": "2026-11-03",
+     "alinti": "vivid shades of red, yellow, and cobalt blue"
+    },
+    {
+     "ad": "Vogue Türkiye",
+     "url": "https://vogue.com.tr/trend/2026-sonbahar-modasinin-en-trend-renkleri",
+     "tarih": "2026-09-08",
+     "alinti": "domates kırmızısı, mevsim değişimiyle sonbahara da taşınıyor"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+     "tarih": "2026-08-28",
+     "alinti": "kadın ve erkek modasında sezonun ortak renkleri"
+    }
+   ]
+  },
+  {
+   "id": "kirmizi",
+   "ad": "kırmızı",
+   "tur": "renk",
+   "cins": "erkek",
+   "bitis": "2027-02-06",
+   "kaynaklar": [
+    {
+     "ad": "GQ Türkiye",
+     "url": "https://gq.com.tr/erkekler-icin-kirmizi-giyinme-rehberi-kombin-onerileri",
+     "tarih": "2026-11-23",
+     "alinti": "Parlak kırmızıyla kraliyet morunun birlikteliği kesinlikle şu sıralar çok popüler"
+    },
+    {
+     "ad": "Esquire",
+     "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+     "tarih": "2026-09-09",
+     "alinti": "From spicy scarlet to deep Bordeaux, the colour makes its presence felt"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+     "tarih": "2026-08-28",
+     "alinti": "Tasarımcıların gözdesi olan bu parlak domates kırmızısını"
+    }
+   ]
+  },
+  {
+   "id": "kobalt",
+   "ad": "kobalt mavisi",
+   "tur": "renk",
+   "cins": "kadin",
+   "bitis": "2027-02-05",
+   "kaynaklar": [
+    {
+     "ad": "Marie Claire",
+     "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+     "tarih": "2026-11-03",
+     "alinti": "vivid shades of red, yellow, and cobalt blue"
+    },
+    {
+     "ad": "Vogue Türkiye",
+     "url": "https://vogue.com.tr/trend/2026-sonbahar-modasinin-en-trend-renkleri",
+     "tarih": "2026-09-08",
+     "alinti": "Geçtiğimiz sonbaharda da çokça gördüğümüz elektrik ve kobalt mavisi tonları"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+     "tarih": "2026-08-28",
+     "alinti": "kadın ve erkek modasında sezonun ortak renkleri"
+    }
+   ]
+  },
+  {
+   "id": "mor",
+   "ad": "mor",
+   "tur": "renk",
+   "cins": "kadin",
+   "bitis": "2027-02-05",
+   "kaynaklar": [
+    {
+     "ad": "Who What Wear",
+     "url": "https://www.whowhatwear.com/fashion/winter/winter-fashion-trends-2026",
+     "tarih": "2026-11-24",
+     "alinti": "rich jewel tones like ochre, amethyst, and ruby"
+    },
+    {
+     "ad": "Vogue Türkiye",
+     "url": "https://vogue.com.tr/trend/2026-sonbahar-modasinin-en-trend-renkleri",
+     "tarih": "2026-09-08",
+     "alinti": "belki de en sık gördüğümüz renklerden biri"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+     "tarih": "2026-08-28",
+     "alinti": "Gizemli ve dengede bir renk olan mor"
+    }
+   ]
+  },
+  {
+   "id": "ekose",
+   "ad": "ekose",
+   "tur": "desen",
+   "cins": "kadin",
+   "bitis": "2027-01-22",
+   "kaynaklar": [
+    {
+     "ad": "Who What Wear",
+     "url": "https://www.whowhatwear.com/fashion/trends/autumn-winter-2026-trends",
+     "tarih": "2026-08-30",
+     "alinti": "the leading print on the A/W 26 runways"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbahar-kis-moda-trendleri-2",
+     "tarih": "2026-08-25",
+     "alinti": "Ekose ve kareli desenler bu sezon klasik tartan yorumlarından"
+    }
+   ]
+  },
+  {
+   "id": "fermuarli-triko",
+   "ad": "fermuarlı triko",
+   "tur": "parça",
+   "cins": "erkek",
+   "bitis": "2027-02-06",
+   "kaynaklar": [
+    {
+     "ad": "GQ Türkiye",
+     "url": "https://gq.com.tr/sonbahar-kis-2026-erkek-giyim-trendleri",
+     "tarih": "2026-10-09",
+     "alinti": "Fermuarlar triko dünyasını ele geçirmeye devam ediyor."
+    },
+    {
+     "ad": "Esquire",
+     "url": "https://www.esquireme.com/style/7-mens-fall-winter-2026-2027-trends-to-know",
+     "tarih": "2026-09-09",
+     "alinti": "Cable knits, Fair Isle patterns, quarter-zips, and plush cardigans"
+    }
+   ]
+  },
+  {
+   "id": "gri-palto",
+   "ad": "gri palto",
+   "tur": "parça",
+   "cins": "erkek",
+   "bitis": "2027-04-16",
+   "kaynaklar": [
+    {
+     "ad": "GQ Türkiye",
+     "url": "https://gq.com.tr/2026-2027-kis-erkek-kaban-ve-mont-trendleri",
+     "tarih": "2026-12-15",
+     "alinti": "uzun yün paltolarda özellikle koyu gri tonları öne çıktı."
+    },
+    {
+     "ad": "Fashionography",
+     "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+     "tarih": "2026-11-17",
+     "alinti": "Long, narrow coats have a spare, almost severe look"
+    }
+   ]
+  },
+  {
+   "id": "guclu-blazer",
+   "ad": "güçlü omuzlu blazer",
+   "tur": "kesim",
+   "cins": "kadin",
+   "bitis": "2027-01-22",
+   "kaynaklar": [
+    {
+     "ad": "Marie Claire",
+     "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+     "tarih": "2026-11-03",
+     "alinti": "oversized suiting, sculptural jackets, and blouses finished with airy, flowing details"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbahar-kis-moda-trendleri-2",
+     "tarih": "2026-08-25",
+     "alinti": "Bu sezon güç omuzlarda toplanıyor."
+    }
+   ]
+  },
+  {
+   "id": "hacimli-mont",
+   "ad": "hacimli şişme mont",
+   "tur": "kesim",
+   "cins": "erkek",
+   "bitis": "2027-02-05",
+   "kaynaklar": [
+    {
+     "ad": "Fashionography",
+     "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+     "tarih": "2026-11-17",
+     "alinti": "Broad quilting, generous sleeves and a rounded body"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/gentlemen/erkek-modasi/sonbahar-erkek-modasi",
+     "tarih": "2026-09-08",
+     "alinti": "Kayak kazakları, büyük atkılar ve hacimli dış giyim parçaları"
+    }
+   ]
+  },
+  {
+   "id": "hayvan-deseni",
+   "ad": "hayvan deseni",
+   "tur": "desen",
+   "cins": "kadin",
+   "bitis": "2027-03-01",
+   "kaynaklar": [
+    {
+     "ad": "Marie Claire",
+     "url": "https://www.marieclaire.com/fashion/winter-fashion/resort-2027-winter-fashion-trends/",
+     "tarih": "2026-11-03",
+     "alinti": "From zebra stripes to leopard spots"
+    },
+    {
+     "ad": "Vogue Türkiye",
+     "url": "https://vogue.com.tr/trend/70lerin-cizmeleri-geri-dondu-sonbaharin-en-buyuk-ayakkabi-trendi-nasil-uygulanir",
+     "tarih": "2026-10-02",
+     "alinti": "zebra ve yılan derisi çizmeler"
+    }
+   ]
+  },
+  {
+   "id": "kadife",
+   "ad": "kadife",
+   "tur": "kumaş",
+   "cins": "kadin",
+   "bitis": "2027-01-22",
+   "kaynaklar": [
+    {
+     "ad": "Who What Wear",
+     "url": "https://www.whowhatwear.com/fashion/winter/winter-fashion-trends-2026",
+     "tarih": "2026-11-24",
+     "alinti": "Rich textiles like jacquard, brocade, and velvet are all showing up"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbahar-kis-moda-trendleri-2",
+     "tarih": "2026-08-25",
+     "alinti": "Kadife, özellikle gece kıyafetlerinde bu sezonun en çok arzulanan dokularından"
+    }
+   ]
+  },
+  {
+   "id": "kahve-tonlari",
+   "ad": "kahve tonları",
+   "tur": "renk",
+   "cins": "erkek",
+   "bitis": "2027-01-25",
+   "kaynaklar": [
+    {
+     "ad": "Fashionography",
+     "url": "https://thefashionography.com/men/fashion-trends/mens-fashion-trends-to-know-for-winter-2026/",
+     "tarih": "2026-11-17",
+     "alinti": "deep browns and wine reds that hold their own"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+     "tarih": "2026-08-28",
+     "alinti": "Takım elbisede yıllarca uzak durulan kahve tonları"
+    }
+   ]
+  },
+  {
+   "id": "kobalt",
+   "ad": "kobalt mavisi",
+   "tur": "renk",
+   "cins": "erkek",
+   "bitis": "2027-01-25",
+   "kaynaklar": [
+    {
+     "ad": "GQ Türkiye",
+     "url": "https://gq.com.tr/erkekler-icin-kirmizi-giyinme-rehberi-kombin-onerileri",
+     "tarih": "2026-11-23",
+     "alinti": "kobalt mavisiyle vermilyon kırmızısının birleşimini seviyorum"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+     "tarih": "2026-08-28",
+     "alinti": "sonbahara en yakışan canlı tonu kobalt mavi"
+    }
+   ]
+  },
+  {
+   "id": "toz-pembe",
+   "ad": "toz pembe",
+   "tur": "renk",
+   "cins": "kadin",
+   "bitis": "2027-01-25",
+   "kaynaklar": [
+    {
+     "ad": "Vogue Türkiye",
+     "url": "https://vogue.com.tr/trend/2026-sonbahar-modasinin-en-trend-renkleri",
+     "tarih": "2026-09-08",
+     "alinti": "beklenmedik bir popülerliğe sahip"
+    },
+    {
+     "ad": "Oggusto",
+     "url": "https://www.oggusto.com/moda/moda-trendleri/sonbaharin-trend-renkleri",
+     "tarih": "2026-08-28",
+     "alinti": "bu sonbaharda uçuşan elbiseler için romantik bir dokunuş"
+    }
+   ]
+  }
+ ]
+}
