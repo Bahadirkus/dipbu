@@ -68,6 +68,13 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - **Android**: Firebase eklentisi ancak `mobile/android/app/google-services.json` depoda varsa derlemeye girer; yoksa Android'de anlık bildirim yoktur (liste çalışır).
 - **Test**: `node tools/bildirim-testi.mjs` (gerçek Worker kodu ve gerçek `bildir.js`, sahte Firebase; `miniflare@4` gerekir), uygulama tarafı `tools/yayin-testi.js` sonunda.
 
+## Sosyal medya paylaşımı (`.github/workflows/sosyal.yml`, `tools/sosyal/`)
+- Günde bir gönderi, 20:30, Instagram ve TikTok: kombin videosu (Pzt, Per kadın; Çar, Cmt erkek; Paz bütçe) ya da Dipbu onaylı ürünler (Sal, Cum; kaydırmalı görsel). Plan, sınırlar ve renkler: `tools/sosyal/ayar.js`.
+- Kombin en çok 7.500 TL ve mevsime uygun olmalı; bugünkü uymazsa yarınki, o da uymazsa Dipbu onaylı paylaşılır. Fiyat düşüşünde kıyas, `fiyat-gecmisi` dalındaki düşüşten önceki en düşük fiyattır. Uygun içerik ya da taze fiyat yoksa o gün paylaşım yapılmaz.
+- Gönderim Buffer ile (gizli değişken `BUFFER_KEY`). TikTok, yalnızca kendi hesabına yükleyen uygulamaya herkese açık paylaşım izni vermediği için doğrudan bağlanılmaz. Buffer anahtarının süresi en çok 1 yıldır; dolunca iş hata verir.
+- Açma/kapama: Actions değişkeni `SOSYAL_ACIK` = `1`. Yokken yalnızca üretir (çalışma sayfasında "gonderi" dosyası). Bağlantı denemesi: elle çalıştır, `denetle`.
+- Paylaşılanların kaydı `sosyal` dalında (`durum.json`): aynı gün iki kez gönderilmez, ürün 14 gün yinelenmez. Test: `node tools/sosyal/test.js`.
+
 ## Yayın testleri (`.github/workflows/testler.yml`)
 - Her yayından önce ve her pull request'te çalışır. `tools/yayin-testi.js` 8 parçaya bölünür, parçalar ayrı makinelerde aynı anda döner; hepsi geçmeden yayın başlamaz.
 - Yeni test `bolum(yaklaşık saniye, async () => { ... })` içine yazılır; parçalara dağıtım kendiliğindendir. Elle: `KAT=data/katalog node tools/yayin-testi.js` (hepsi) ya da başına `PARCA=2/8` (tek parça).

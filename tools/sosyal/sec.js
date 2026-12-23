@@ -1,0 +1,92 @@
+/* Ne paylaşılacak: yayındaki veriden (data/products.js, data/gunun-kombini.js) o günün gönderileri ve yazıları.
+   Uydurma yok: fiyat ve düşüş yalnızca Dipbu'nun kendi ölçümünden (onc ve "fiyat-gecmisi" dalı), mağazanın
+   yazdığı "eski fiyat" kullanılmaz. Uygun ürün yoksa ya da veri eskiyse gönderi üretilmez. */
+"use strict";
+const AYAR = require("./ayar");
+const TR = 3 * 3600e3;
+const gunTR = (t = Date.now()) => new Date(t + TR).toISOString().slice(0, 10);
+const tl = n => { const k = Math.round(n * 100) % 100; return new Intl.NumberFormat("tr-TR", k ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 }).format(n) + " TL"; };
+const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const tarih = g => +g.slice(8, 10) + " " + AY[+g.slice(5, 7) - 1];
+const haftaGunu = g => new Date(g + "T12:00:00Z").getUTCDay();
+const CINS = { kadin: "Kadın", erkek: "Erkek" };
+// Gönderiye giren kategoriler: ev, çocuk, iç giyim, pijama, çorap, kozmetik yok
+const KAT = new Set(["mont", "triko", "sweat", "tisort", "gomlek", "bluz", "pantolon", "elbise", "ceket", "takim", "ayakkabi", "bot", "canta", "spor", "taki"]);
+const BEDENSIZ = new Set(["canta", "taki"]);
+const gunFark = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
+
+// Ürün adının sonundaki mağaza kodu ("… N.101.5976.001.XS") ve baştaki "Kadın/Erkek" yazılmaz
+const temizAd = n => String(n).replace(/\s+[A-Z]{1,3}\.[\w.]{6,}$/, "").replace(/^(Kadın|Erkek)\s+/, "").replace(/\s+/g, " ").trim();
+const kisa = (s, n) => { if (s.length <= n) return s; const k = s.slice(0, n); return k.slice(0, Math.max(k.lastIndexOf(" "), n * 0.6)).trim() + "…"; };
+
+/* Eski fiyat: düşüşten önce kaydettiğimiz fiyatların EN DÜŞÜĞÜ (Fiyat Etiketi Yönetmeliği'nin ölçütü; kısa süreli zam yüzdeyi şişirmez).
+   gecmis(mağaza) → { ürün adresi: [[gün, fiyat], …] } ("fiyat-gecmisi" dalı). Şu anki fiyat ölçtüğümüz en düşük fiyat değilse ürün alınmaz. */
+function olc(x, gecmis) {
+  const eff = x.bp > 0 && x.bp < x.now ? x.bp : x.now, a = (gecmis(x.s) || {})[x.u] || [], once = a.slice(0, -1).map(k => k[1]);
+  const ref = once.length && x.onc > 0 && a[a.length - 1][1] === x.now ? Math.min(...once, x.onc) : 0;
+  return { ...x, eff, ref: ref > eff ? ref : 0, fark: ref - eff, pct: ref > eff ? Math.round((1 - eff / ref) * 100) : 0 };
+}
+/* Fiyatı dün ya da bugün düşen (dd ≤ 1) ürünler. Çeşit için: mağaza başına en çok 2, kategori ve marka başına 1 (yetmezse 2), saat/takı 1. */
+function onayliSec(W, gun, durum, gecmis, simdi = Date.now()) {
+  const A = AYAR.onayli, eski = (durum && durum.urun) || {}, taki = durum && durum.taki, seen = W.PRODUCT_SEEN || {};
+  const taze = x => seen[x.s] && simdi - new Date(seen[x.s] + ":00+03:00").getTime() <= AYAR.enEskiSaat * 3600e3;
+  const takiOlmaz = taki && taki !== gun && gunFark(gun, taki) < A.takiGun;
+  const aday = (W.DEALS || []).filter(x => KAT.has(x.p) && x.img && /^https:\/\//.test(x.img) && (W.IMG_OK || {})[x.s] && !AYAR.haricMagaza.includes(x.s)
+    && x.dd >= 0 && x.dd <= 1 && x.tk >= 3 && x.onc > 0 && x.now <= x.dip && (x.g || []).length && !x.g.includes("cocuk") && !(x.p === "taki" && takiOlmaz)
+    && (BEDENSIZ.has(x.p) || (x.sz || []).length >= A.enAzBeden) && taze(x) && !(eski[x.u] && eski[x.u] !== gun && gunFark(gun, eski[x.u]) < A.tekrarGun))
+    .map(x => olc(x, gecmis)).filter(x => x.pct >= A.enAzYuzde && x.fark >= A.enAzTL)
+    .sort((a, b) => b.pct - a.pct || b.fark - a.fark || (a.u < b.u ? -1 : 1));
+  const l = [];
+  for (const sinir of [1, 2]) for (const x of aday) {
+    if (l.length >= A.adet) break;
+    const say = f => l.filter(f).length;
+    if (l.includes(x) || (x.md && say(y => y.md === x.md)) || say(y => temizAd(y.n) === temizAd(x.n)) || say(y => y.s === x.s) >= 2 || say(y => y.p === x.p) >= (x.p === "taki" ? 1 : sinir) || say(y => y.b === x.b) >= sinir) continue;
+    l.push(x);
+  }
+  // Kapaktaki ürün: en çok TL düşen (kapakta tek büyük rakam var)
+  return l.length >= A.enAz ? l.sort((a, b) => b.fark - a.fark) : [];
+}
+const SON = g => `Gönderideki ürün bağlantıları ortaklık bağlantısıdır; Dipbu bu alışverişlerden komisyon kazanabilir. Fiyatlar ${tarih(g)} ${g.slice(0, 4)} tarihinde kontrol edilmiştir ve değişebilir.`;
+const tam = n => tl(Math.round(n));
+
+function onayliGonderi(W, gun, durum, gecmis, simdi) {
+  const l = onayliSec(W, gun, durum, gecmis, simdi); if (!l.length) return null;
+  const urunler = l.map(x => ({ u: x.u, img: x.img, p: x.p, b: x.b, n: kisa(temizAd(x.n), 60), f: tl(x.eff), eski: tl(x.ref), fark: tam(x.fark), pct: x.pct, cins: x.g.length === 1 ? CINS[x.g[0]] : "Kadın ve erkek", magaza: (W.BRANDS[x.s] || {}).name || x.s }));
+  const yazi = `Reklam · Fiyatı yeni düşen ${l.length} ürün. En yüksek düşüş: ${urunler[0].fark}\n\n`
+    + urunler.map((x, i) => `${i + 1}. ${x.b} ${x.n}\nÖnceki fiyat: ${x.eski} · Yeni fiyat: ${x.f}${x.magaza === x.b ? "" : " · " + x.magaza}`).join("\n\n")
+    + `\n\nÖnceki fiyatlar, Dipbu'nun düşüşten önce kaydettiği en düşük fiyatlardır.\n\nÜrünleri daha sonra incelemek için bu gönderiyi kaydedebilirsin. Ürünlere profildeki bağlantıdan ulaşabilirsin.\n\n${SON(gun)}\n\n#indirim #modaindirimi #dipbu`;
+  return { tur: "onayli", bicim: "kaydirmali", gun, baslik: `Fiyatı yeni düşen ${l.length} ürün`, urunler, yazi, yapayZeka: false, urunAdres: l.map(x => x.u), taki: l.some(x => x.p === "taki") };
+}
+
+// Kasım-mart: yazlık parça ve üstünde dış giyim olmayan elbise paylaşılmaz
+const YAZLIK = /askılı|askısız|straplez|kolsuz|kısa kollu|şort|sandalet|terlik|keten|arkası açık|bikini|mayo|plaj/i;
+const kisMi = gun => [11, 12, 1, 2, 3].includes(+gun.slice(5, 7));
+function kombinAl(V, gun, cins, bugun) {
+  const G = V.gunler && V.gunler[gun] && V.gunler[gun][cins]; if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) return null;
+  const parca = G.parcalar.map(p => ({ b: p.b, n: kisa(temizAd(p.n), 44), ad: p.n, fiyat: p.f, f: tl(p.f), img: p.img, u: p.u, rol: (G.mnk.find(m => m.img === p.img) || {}).rol || "" }));
+  if (parca.length < 3 || parca.some(p => !(p.fiyat > 0))) return null;   // toplam eksik çıkmasın
+  const roller = parca.map(p => p.rol);
+  if (kisMi(bugun) && (parca.some(p => YAZLIK.test(p.ad)) || (roller.includes("tek") && !roller.some(r => r === "dis" || r === "ceket")))) return null;
+  return { G, parca, cins, gun, toplam: parca.reduce((t, p) => t + p.fiyat, 0) };
+}
+/* Manken görseli yalnızca bugün ve yarının kombinleri için hazır olur (api/manken.js gkMankenUret): önce bugünkü, olmazsa yarınki. */
+function kombinGonderi(W, gun, tur, durum, simdi = Date.now()) {
+  const V = W.GUNUN_KOMBINI || {}, yarin = new Date(Date.parse(gun) + 864e5).toISOString().slice(0, 10), son = (durum && durum.kombin) || {};
+  if (!(simdi - new Date(V.at).getTime() <= AYAR.enEskiSaat * 3600e3)) return null;
+  const cinsler = tur === "butce" ? ["kadin", "erkek"] : [tur];
+  let l = [gun, yarin].flatMap(g => cinsler.map(c => kombinAl(V, g, c, gun))).filter(k => k && k.toplam <= AYAR.kombin.enCokTL && !(son[k.gun + "|" + k.cins] && son[k.gun + "|" + k.cins] !== gun));
+  if (tur === "butce") l = l.sort((a, b) => a.toplam - b.toplam);
+  const K = l[0]; if (!K) return null;
+  const { G, parca, cins, toplam } = K, but = tur === "butce" && toplam <= AYAR.kombin.butceTL, ust = but ? "Bütçe kombini" : G.baslik;
+  const yazi = `Reklam · ${CINS[cins]} kombini, toplam ${tam(toplam)}\nTema: ${ust}\n\n`
+    + parca.map(p => `${p.b} ${p.n}: ${p.f}`).join("\n")
+    + `\n\nBeden ve güncel fiyat bilgisi için ürünleri Dipbu'da aratabilirsin. Kombini daha sonra incelemek için bu gönderiyi kaydedebilirsin.\n\nGönderideki manken yapay zekâ ile oluşturulmuştur, ürünler mağazalarda satıştadır. ${SON(gun)}\n\n#kombin #${cins === "kadin" ? "kadınkombin" : "erkekkombin"} #dipbu`;
+  return { tur: "kombin", bicim: "video", gun, cins, baslik: ust, parca, toplam, toplamYazi: tam(toplam), mnk: G.mnk, yazi, yapayZeka: true, urunAdres: [], kombin: K.gun + "|" + cins };
+}
+/* O günün gönderisi: planlanan tür; uygun kombin yoksa Dipbu onaylı, o da yoksa hiçbir şey. disi: denenip görseli alınamayan türler */
+function gonderi(W, gun, durum, gecmis, simdi, disi = []) {
+  const plan = AYAR.hafta[haftaGunu(gun)];
+  if (plan !== "onayli" && !disi.includes("kombin")) { const k = kombinGonderi(W, gun, plan, durum, simdi); if (k) return k; }
+  return disi.includes("onayli") ? null : onayliGonderi(W, gun, durum, gecmis, simdi);
+}
+module.exports = { gonderi, onayliSec, onayliGonderi, kombinGonderi, tl, gunTR, temizAd, kisa, tarih, haftaGunu };
