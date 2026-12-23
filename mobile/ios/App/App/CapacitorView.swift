@@ -240,7 +240,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
         web.uiDelegate = self
-        web.allowsBackForwardNavigationGestures = true
+        // Hazırlık sürerken kapalı: iOS bütün uygulamada yalnız son birkaç sayfanın görüntüsünü saklar; otomatik adımların açtığı sayfalar Dipbu'nunkileri
+        // siliyor, pencere kapandıktan sonra kenardan geri giderken altta boş sayfa çıkıyordu. Ekran kullanıcıya açılınca açılır (uncover).
+        web.allowsBackForwardNavigationGestures = false
 
         let close = UIButton(type: .system)
         close.setTitle("Kapat", for: .normal)
@@ -363,6 +365,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         adresGoster(false)
         cover.alpha = 1
         cover.isHidden = false
+        web.allowsBackForwardNavigationGestures = false
         phase = 2
         kayit("devam \(devamNo)")
         web.evaluateJavaScript("try { delete window.__dipbuStop; sessionStorage.removeItem('dipbuStop'); } catch (e) {}") { [weak self] _, _ in
@@ -393,6 +396,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             guard let self = self else { return }
             self.statusBox.isHidden = (self.status.text ?? "").isEmpty
             self.adresGoster(true)
+            self.web.allowsBackForwardNavigationGestures = true
             UIView.animate(withDuration: 0.3, delay: delay, options: [.curveEaseOut], animations: { self.cover.alpha = 0 }, completion: { _ in if self.cover.alpha == 0 { self.cover.isHidden = true } })
         }
         // Halka yalnızca ödeme (ya da istenen dolu sepet) ekranına gerçekten varıldıysa tamamlanır; yarıda durulduysa ekran olduğu gibi açılır
