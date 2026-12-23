@@ -223,7 +223,7 @@ async function magaza(m) {
     await kadar(() => /BITTI/.test(tum), 240000, 1000); await bekle(3000); foto(m + "-3-sonuc");
     // Ölçü kullanıcıya bırakıldıysa kullanıcı gibi ilk ölçü seçilir, "Devam et"e basılır (Linens King)
     if (/BITTI sec/.test(tum)) try {
-      const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)), sc = await y.js(`(()=>{const l=[...document.querySelectorAll("a,button,label,option")].filter(e=>/\\d{2,3} ?x ?\\d{2,3}/i.test(e.textContent)&&e.textContent.trim().length<40&&!e.closest("header,footer,nav")&&(e.tagName==="OPTION"||e.getClientRects().length)&&!e.disabled);console.log(l.length);const e=l[0];if(!e)return "";const t=l.map(x=>x.tagName+":"+x.textContent.trim().replace(/\\s+/g," ")).slice(0,8).join(" | ");if(e.tagName==="OPTION"){const s=e.closest("select");s.value=e.value;s.dispatchEvent(new Event("change",{bubbles:true}))}else e.click();return t})()`);
+      const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); await bekle(8000); const sc = await y.js(`(()=>{const l=[...document.querySelectorAll("a,button,label,option")].filter(e=>/\\d{2,3} ?x ?\\d{2,3}/i.test(e.textContent)&&e.textContent.trim().length<40&&!e.closest("header,footer,nav")&&(e.tagName==="OPTION"||e.getClientRects().length)&&!e.disabled);const e=l[1]||l[0];if(!e)return "";const t=l.map(x=>x.tagName+":"+x.textContent.trim().replace(/\\s+/g," ")).slice(0,8).join(" | ");if(e.tagName==="OPTION"){const s=e.closest("select");s.value=e.value;s.dispatchEvent(new Event("change",{bubbles:true}))}else e.click();return t})()`);
       y.kapat(); console.log("    ölçü seçildi: " + sc); await bekle(6000); foto(m + "-3a-olcu"); const n0 = (tum.match(/BITTI/g) || []).length; ok(m + ": Devam et'e basıldı", ekrandaDokun("Devam et")); await kadar(() => (tum.match(/BITTI/g) || []).length > n0, 240000, 1000); await bekle(3000); foto(m + "-3b-sonuc");
     } catch (e) { console.log("    ölçü seçilemedi: " + e.message); }
     const son = [...tum.matchAll(/([\d.]+) BITTI ?(\w*)/g)].pop() || [], durum = (tum.match(/durum: .*/g) || []).pop() || "";
@@ -241,6 +241,11 @@ async function magaza(m) {
     // Kart ekranından geri: mağazanın önceki sayfası görünür, üstteki "Ödemeye hazır" kalkar, pencere kapanmaz
     if (son[2] === "pay") {
       const goz = () => { adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); return (adbS("shell", "cat", "/sdcard/u.xml").match(/text="[^"]+"/g) || []).slice(0, 6).join(" "); }, adr = async () => { const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid); const x = (await (await fetch("http://127.0.0.1:9333/json")).json()).find(x => /^https:/.test(x.url) && !/localhost/.test(x.url) && x.type === "page"); return x ? x.url.slice(0, 90) : ""; };
+      // Kart ekranında internet kesilip sayfa yenilenirse açıklama çıkar, "Yeniden dene" kart ekranını geri getirir (yalnız ilk mağazada)
+      if (m === (process.argv[3] || "")) {
+        const ucak = a => adbS("shell", "cmd", "connectivity", "airplane-mode", a); ucak("enable"); await bekle(3000); try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); y.js("setTimeout(()=>location.reload(),100);0").catch(() => {}); await bekle(500); y.kapat(); } catch (e) {} await bekle(9000);
+        const h0 = goz(); foto(m + "-4b-kesik"); ucak("disable"); await bekle(10000); ekrandaDokun("Yeniden dene"); await bekle(15000); foto(m + "-4c-geldi"); const h1 = goz(); ok(m + ": kart ekranında internet kesilince açıklar, Yeniden dene geri getirir", /Yeniden dene/.test(h0) && !/Yeniden dene/.test(h1), h0.slice(0, 160) + " → " + h1.slice(0, 160) + " · " + await adr());
+      }
       const a0 = await adr(), g0 = goz(); tus("KEYCODE_BACK"); await bekle(7000); const a1 = await adr(), g1 = goz(); foto(m + "-5-geri");
       ok(m + ": kart ekranından geri düzgün", !a1 || a1 === a0 || !/Ödemeye hazır/.test(g1), a0 + " → " + (a1 || "pencere kapandı") + " · " + g0.slice(0, 90) + " → " + g1.slice(0, 90));
     }
