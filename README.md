@@ -72,6 +72,7 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - Her gün bir erkek (18:30) ve bir kadın (20:30) kombini: video, hikâye görseli, açıklama ve kalıcı bağlantı. Kurallar: `tools/sosyal/ayar.js`; görsel dil: `tools/sosyal/tasarim.js`.
 - Günün kombini 7.500 TL altında, mevsime uygun ve yedi gün içinde ürün yinelemeden kurulmaya çalışılır (`tools/gunun-kombini.js`). 10.000 TL üstü ya da mevsime uymayan paylaşılmaz: yarınki kombin, o da uymazsa Dipbu onaylı (kaydırmalı görsel, günde en çok bir) hazırlanır. Fiyat düşüşünde kıyas, `fiyat-gecmisi` dalındaki düşüşten önceki en düşük fiyattır. Uygun içerik ya da taze fiyat yoksa o yuva boş kalır.
 - Sistem hiçbir hesaba bağlanmaz. Her gün 13:40'ta (yedek 15:40) paket hazırlanır; paylaşım tarayıcıdan yapılır. Liste ve dosya adresleri: `https://raw.githubusercontent.com/bahadirkus/dipbu/sosyal/paket/paket.json`. Dosyalar 4 gün durur.
+- Günün kombininde `moda` alanı (trendin kısa adı) varsa videoda ve açıklamada yazar. Hikâye görselinde yalnız ürün fotoğrafları vardır; mankenli her videoda `yapayZeka: true` olur ve paylaşırken yapay zekâ etiketi açılır.
 - Videonun açılış cümlesi üç seçenek arasında döner (`sec.js`, `acilis`); hangisinin kullanıldığı `paket.json` ve `durum.json` içindedir, izlenmelerle karşılaştırılır.
 - Elle: Actions → Sosyal medya → `paketle` (bugünü hazırlar) ya da `uret` (yalnızca dener).
 - Kayıt `sosyal` dalında (`durum.json`): aynı gün ve tür ikinci kez hazırlanmaz, onaylı ürün 14 gün yinelenmez. Test: `node tools/sosyal/test.js`.
