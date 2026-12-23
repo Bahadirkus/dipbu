@@ -185,6 +185,11 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     ["tek ürün, fiyatı toplamla aynı", '<p><del>7.984,00 TL</del> <b>5.738,00 TL</b></p>' + oz(["Toplam", "5.738,00 TL"]), 5738],
     ["üstü çizili fiyat doğrulama sayılmaz", '<p><del>5.738,00 TL</del></p>' + oz(["Toplam", "5.738,00 TL"]), null],
     ["Puma: Sipariş toplamı", oz(["Ara Toplam", "1.900,00 TL"], ["Sipariş Toplamı", "1.900,00 TL"]), 1900],
+    ["Hatemoğlu: iki toplam satırı, kargo tutarsız", "<div>" + oz(["Ürünlerin Toplamı", "34.190,00 TL"]) + "<p>Kargo</p>" + oz(["Toplam İndirim", "\n" + " ".repeat(70) + "-23.711,00 TL\n"], ["Genel Toplam", "10.479,00 TL"], ["Toplam", "10.479,00 TL"]) + "</div>", 10479],
+    ["Sporthink: toplamın yanında indirim kodu yazısı", "<p><span>5.999,00 TL</span> <b>3.399,99 TL</b></p><div>" + oz(["Toplam", "3.399,99 TL"]) + "<p>İndirim kodu gir</p></div>", 3399.99],
+    ["Saat&Saat: gizli adet kutusu", '<div class="qty"><input type="hidden" name="cart[1][qty]" value="1">1</div>' + oz(["Ara Toplam", "5.210,00 TL"], ["İndirim (Sana Özel 250 TL İndirim)", "-250,00 TL"], ["GENEL TOPLAM", "4.960,00 TL"]), 4960, "", 1],
+    ["Hotiç: adı olmayan adet kutusu", '<div><div><input type="text" value="1"></div><div><label>Adet</label></div></div>' + oz(["Ara Toplam", "7.199,00 TL"], ["Toplam", "7.199,00 TL"]), 7199, "", 1],
+    ["adet kutusu 2 yazıyor", '<div><div><input type="text" value="2"></div><div><label>Adet</label></div></div>' + oz(["Ara Toplam", "7.199,00 TL"], ["Toplam", "7.199,00 TL"]), null, "", 1],
     ["satırlar tutmuyor", oz(["Ara Toplam", "7.984,00 TL"], ["Genel Toplam", "5.738,00 TL"]), null],
     ["iki ayrı toplam yazıyor", oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"], ["Genel Toplam", "950 TL"]), null],
     ["adet yalnız başlıkta yazıyor", "<h1>Sepetim (1)</h1>" + oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), 900, "", 1],
@@ -250,6 +255,16 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const p = odeme(html, { run }); p.basla(); await bekle(7000); const k1 = kayit(p), dn = p.msj.includes("manual") && !/kart adimi/.test(k1);
     if (durur) { p.w.DIPBU_DRV({ run, devam: 1, store: "x", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(4000); }
     bak("tek sayfada kayıtlı " + ad, durur ? dn && /kart adimi/.test(kayit(p)) : /kart adimi/.test(k1) && !p.msj.includes("manual"), kayit(p)); await son(p);
+  })());
+  // Ayakkabı Dünyası: kargo ve adres penceresi aynı anda açık; adres penceresinin "Kaydet"ine basılır
+  is.push((async () => {
+    const p = odeme('<div class="modal show" id="shipmentsModal"><label><input type="radio" name="shipping" value="1" checked>Standart kargo</label></div><div class="modal show" id="addAddressModal"><label>Adres<input name="address1"></label><a id="k" role="button">Kaydet</a></div>'), k = say(p, "#k"); p.basla(); await bekle(6000);
+    bak("iki pencere açık: adresin Kaydet'ine basılır", k.n > 0, kayit(p)); await son(p);
+  })());
+  // M&S: aynı adres ikinci kez kaydolmuyor, neden yazmıyor: adres başlığı değiştirilip bir kez daha denenir
+  is.push((async () => {
+    const p = odeme('<form><label>Adres başlığı<input name="title"></label><label>Adres<input name="line"></label><button type="button" id="k">Kaydet ve devam et</button></form>'), d = p.w.document, b = []; d.getElementById("k").addEventListener("click", () => b.push(d.querySelector("[name=title]").value)); p.basla(); await bekle(14000);
+    bak("adres kaydolmuyor: başlık bir kez değişir", b[0] === "Ev" && b.some(x => /^Ev \d{4}$/.test(x)) && b.length <= 4, JSON.stringify(b) + kayit(p)); await son(p);
   })());
   // Hotiç: açık "Fırsat Listesine Katıl" penceresindeki kutuya e-posta yazılmaz; pencere yeni adres açılmasını da engellemez
   is.push((async () => {
