@@ -310,9 +310,9 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       bak("sepet sayfası: genel toplam mağaza tutarları ve bilinen kargodur", kart > 0 && topl >= kart - 0.01 && topl < kart + 300, topl + " / " + kart);
       const hz = [...v.t.d.querySelectorAll(".crow")].map(e => [(e.querySelector("a.cad") || {}).hash || "", (e.querySelector("a.cgor") || {}).textContent, (e.querySelector("a.cgor") || {}).href || ""]);
       bak("sepet sayfası: ürün Dipbu sayfasına, alt bağlantı mağazadaki ürüne gider", hz.length === 2 && hz.every(h => /^#\/dipbu\?p=/.test(h[0]) && /mağazasında gör$/.test(h[1]) && /^https:/.test(h[2])) && hz.some(h => h[1] === "Koton mağazasında gör"), JSON.stringify(hz));
-      await v.bas("[data-cart-beden]"); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
+      const bdn = '[data-cart-beden="' + bx.u + '"]'; await v.bas(bdn); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
-      bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector("[data-cart-beden]") || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector(bdn) || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
       /* Mağazanın sepet indirimi ve kargo sınırı (Bahadır'ın 22 Aralık Koton denemesi: 2.999,99 + 429,99 TL sepet mağazada 500 TL indirimle
          2.929,98 TL oldu, 79,99 TL kargo eklendi; Dipbu "Kargo bedava" yazıyordu). Hangi ürünün indirime girdiği bilinmez: tahmin düşülmez. */
       { const kn = (w0.DEALS || []).filter(x => x.s === "koton" && (x.sz || []).length).slice(0, 2), v2 = await kur(true, kn), W = v2.t.w, D = v2.t.d, q = s => (D.querySelector(s) || {}).textContent || "";
