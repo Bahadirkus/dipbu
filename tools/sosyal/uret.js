@@ -1,7 +1,7 @@
 /* Günün gönderilerini üretir: node tools/sosyal/uret.js <çıktı klasörü>
    Veri yayındaki siteden okunur (VERI=<klasör> verilirse oradan: products.js, campaigns.js, gunun-kombini.js, manken-<cins>.jpg, gorsel/<sha1>.jpg).
    Çıktı: gonderiler.json + <tur>-1.jpg … ya da <tur>.mp4 ve kapak. Hiçbir yere göndermez (gönderen: yayinla.js).
-   Gerekli: playwright-core (ya da playwright), Chrome, ffmpeg. KROM=<Chrome yolu>, FFMPEG=<ffmpeg yolu>, GUN=YYYY-AA-GG ile başka gün, DURUM=<durum.json>. */
+   Gerekli: playwright-core (ya da playwright), Chrome, ffmpeg. KROM=<Chrome yolu>, FFMPEG=<ffmpeg yolu>, GUN=YYYY-AA-GG ile başka gün, TUR=onayli, DURUM=<durum.json>. */
 "use strict";
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawn } = require("child_process"), { once } = require("events");
 const S = require("./sec"), T = require("./tasarim"), AYAR = require("./ayar"), ses = require("./ses");
@@ -60,7 +60,7 @@ async function video(tr, G) {
   const gun = process.env.GUN || S.gunTR(), simdi = process.env.SIMDI ? Date.parse(process.env.SIMDI) : Date.now();
   let durum = {}; try { durum = JSON.parse(fs.readFileSync(process.env.DURUM, "utf8")); } catch (e) { /* ilk çalışma */ }
   const W = await veriOku(), tr = await chromium.launch(process.env.KROM ? { executablePath: process.env.KROM } : {}), hazir = [];
-  const disi = []; let G, s;
+  const disi = process.env.TUR === "onayli" ? ["kombin"] : []; let G, s;   // TUR=onayli: günü ne olursa olsun ürün gönderisi (deneme)
   for (let i = 0; i < 5; i++) {
     G = S.gonderi(W, gun, durum, gecmis, simdi, disi); if (!G) break;
     G.tarihYazi = S.tarih(gun); s = G.bicim === "video" ? await video(tr, G) : await kaydirmali(tr, G);

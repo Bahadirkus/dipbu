@@ -17,7 +17,7 @@ permissions:
   contents: read
 concurrency:
   group: sosyal-${{ github.event.pull_request.number || 'yayin' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   sosyal:
     runs-on: ubuntu-latest
@@ -52,8 +52,10 @@ jobs:
         if: ${{ inputs.is != 'denetle' }}
         env: { GUN: "${{ github.event_name == 'workflow_dispatch' && inputs.is == 'uret' && inputs.gun || '' }}" }
         run: |
-          NODE_PATH="$RUNNER_TEMP/arac/node_modules" FFMPEG="$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" KROM="$(command -v google-chrome || command -v chromium)" GECMIS="$RUNNER_TEMP/gecmis" DURUM="$RUNNER_TEMP/durum/durum.json" \
-            node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi"
+          export NODE_PATH="$RUNNER_TEMP/arac/node_modules" FFMPEG="$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" KROM="$(command -v google-chrome || command -v chromium)" GECMIS="$RUNNER_TEMP/gecmis" DURUM="$RUNNER_TEMP/durum/durum.json"
+          node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi"
+          # Denemede (paylaşım yokken) ürün gönderisi de üretilir: iki biçim de görülsün
+          if [ -z "$PAYLAS" ]; then TUR=onayli node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi/deneme-onayli"; fi
           node -e 'for (const g of require(process.argv[1])) console.log(g.yazi)' "$RUNNER_TEMP/gonderi/gonderiler.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.is != 'denetle' }}
