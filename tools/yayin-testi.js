@@ -2899,6 +2899,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         dene("eski düşüş bugün düştü sanılır", "24 saat içinde yazıyor", ["DEALS"], o => { const d = ON(o); d.dz = t0 / 6e4 - 60; d.dd = 9; });
         dene("düşüş saati gelecekte", "Düşüş saati gelecekte", ["DEALS"], o => { ON(o).dz = t0 / 6e4 + 600; });
         dene("fiyat iki listede farklı", "Fiyat iki listede", ["DEALS"], o => { ES(o)[0].now += 100; });
+        { const SP = (o, ek) => { const [d, r] = ES(o); d.et = d.now + 100; r[9] = d.now; r[0] = d.et; r[1] = 0; if (ek) ek(d, r); };
+          const o = kop("DEALS", "KATSUZ"); SP(o); const f = l => say(l, "Fiyat iki listede") + say(l, "Sepetten önceki"); bak("site testi: 'Sepette' fiyatı iki listede aynıysa sorun sayılmaz", f(D.veri(o, t0)) <= f(temel), f(temel) + " → " + f(D.veri(o, t0)));
+          dene("sepetteki fiyat iki listede farklı", "Fiyat iki listede", ["DEALS", "KATSUZ"], o => SP(o, (d, r) => { r[9] += 5; }));
+          dene("sepetten önceki fiyat farklı", "Sepetten önceki", ["DEALS", "KATSUZ"], o => SP(o, (d, r) => { r[0] += 5; })); }
         dene("eski fiyat düşük", "Eski fiyat", ["KATSUZ"], o => { const r = ES(o)[1]; r[1] = r[0] - 1; });
         dene("aynı ürün iki kez", "Aynı ürün listede", ["DEALS"], o => { o.DEALS[1] = Object.assign({}, o.DEALS[0]); });
         dene("stokta olmayan ürün indirimde", "Mağazanın listesinde artık yok", ["KATSUZ"], o => { ES(o)[1][5] = -1; });

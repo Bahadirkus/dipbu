@@ -122,7 +122,9 @@
             if (ad && P[p] && (y = yanlisKategori(ad, p))) K.ekle("bak", "Adı başka bir kategoriyi söylüyor", { ad: g.ad + " · " + kat(p) + " içinde, " + kat(y) + " olabilir", href: g.href });
             if (!x) continue; var1[a[5]] = 1;
             if (x.p !== p) K.ekle("sorun", "Ürün iki listede farklı kategoride", orn(x, kat(x.p) + " / " + kat(p)));
-            if (x.now !== a[0]) F.ekle("sorun", "Fiyat iki listede farklı", orn(x, tl(x.now) + " / " + tl(a[0])));
+            var ode = a[9] || a[0];   // "Sepette" ürününde ilk alan etiket, a[9] ödenecek tutar (tools/build-suzgec.js); kendi içinde ikisi de tutmalı
+            if (x.now !== ode) F.ekle("sorun", "Fiyat iki listede farklı", orn(x, tl(x.now) + " / " + tl(ode)));
+            else if ((x.et > x.now ? x.et : x.now) !== a[0]) F.ekle("sorun", "Sepetten önceki fiyat iki listede farklı", orn(x, tl(x.et || x.now) + " / " + tl(a[0])));
             var bs = a[3] ? a[3].split("|").length : 0; if (bs < 24 && (x.sz || []).length > bs)   // katalog satırı en çok 24 beden tutar
               S.ekle("sorun", "Tükenmiş beden stokta görünüyor", orn(x));
           }

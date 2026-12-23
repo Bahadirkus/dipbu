@@ -8,7 +8,7 @@ const UA = "DipbuBot/1.0 (+https://dipbu.app)", DK = 60e3, TAZE = 20 * DK, GUNLU
 // M&S: yapılandırılmış fiyat etiket fiyatıdır; ödenecek tutar sayfada "SEPETTE 2294.92 2699.90" diye yazar, sepetFiyati onu ayrıca okur (22 Aralık 2026 ölçümü)
 export const MAGAZA = { ms: "www.marksandspencer.com.tr", sportive: "www.sportive.com.tr", puma: "tr.puma.com", hatemoglu: "www.hatemoglu.com", koton: "www.koton.com", gap: "gap.com.tr", saatsaat: "www.saatvesaat.com.tr",
   slazenger: "www.slazenger.com.tr", kutahyaporselen: "kutahyaporselen.com", columbia: "www.columbia.com.tr", hotic: "www.hotic.com.tr", jeanslab: "www.jeanslab.com", tac: "www.tac.com.tr", linens: "www.linens.com.tr" };
-const ENGEL = s => s === 401 || s === 403 || s === 429 || s === 503;
+const ENGEL = s => s === 401 || s === 403 || s === 406 || s === 429 || s === 503;   // 406: Hatemoğlu ve Kütahya sunucumuza böyle yanıt verdi (23 Aralık 2026); ret sayılır, 24 saat istenmez
 const temiz = v => String(v == null ? "" : v).replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 const say = v => { if (typeof v === "number") return v; let s = String(v || "").replace(/[^\d.,]/g, ""); s = /,\d{1,2}$/.test(s) ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, ""); return +s || 0; };
 const stokta = a => /instock|in_stock|limitedavailability|onlineonly/i.test(String(a || "")) && !/outofstock|soldout|discontinued/i.test(String(a || ""));
@@ -87,7 +87,7 @@ export function sepetFiyati(m, h, now) {
 /* Next.js mağazasında (Columbia, Hotiç…) ürün adresi kategori listesine yönleniyorsa ürün kaldırılmıştır: sayfada liste var, ürün yok
    (22 Aralık 2026: Columbia'da böyle 37 adres; bakılan 3'ünün barkodu yönlendiği listede yok). */
 export function kategoriSayfasi(h) { const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); try { const p = JSON.parse(m[1]).props.pageProps; return !!p.productList && !p.product; } catch (e) { return false; } }
-const cek0 = (cek, u) => cek(u, { headers: { "user-agent": UA, accept: "text/html", "accept-language": "tr-TR,tr" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
+const cek0 = (cek, u) => cek(u, { headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml", "accept-language": "tr-TR,tr;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
 const yolu = u => { const x = new URL(u); return x.pathname + x.search; };
 export async function anlikOku(D, m, adres, simdi = Date.now(), cek = fetch) {
   let x; try { x = new URL(adres); } catch (e) { return { bos: "adres" }; }

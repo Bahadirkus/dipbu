@@ -218,23 +218,29 @@ async function readStore(cfg, kopyadan) {
      günde görülen bir düşüşten önce aynı rengin başka bir adresi zaten bu fiyattaysa düşüş sahtedir: o adresin kesintisiz
      geçmişi alınır. Böylece ne "Dipbu onaylı" ne "Son 24 saat" ölçmediğimiz bir düşüşü gösterir. */
   { const P = H.p[cfg.store] = H.p[cfg.store] || {}, S = H.seen[cfg.store] = H.seen[cfg.store] || {};
-    let tasinan = 0, onarilan = 0;
+    const Z = (H.dz = H.dz || {})[cfg.store] = H.dz[cfg.store] || {}, tasi = (u, c) => { P[u] = P[c].slice(); if (Z[c]) Z[u] = Z[c]; else delete Z[u]; };   // düşüşün saati de geçmişle birlikte taşınır
+    let tasinan = 0, onarilan = 0, guncel = 0;
     for (const e of birimler) {
       const aday = (e.adaylar || []).filter(a => a !== e.u && P[a] && P[a].length);
       if (!P[e.u]) {
         let en = "";
         for (const a of aday) if (!en || (S[a] || 0) > (S[en] || 0) || ((S[a] || 0) === (S[en] || 0) && P[a][0][0] < P[en][0][0])) en = a;
-        if (en) { P[e.u] = P[en].slice(); if (S[en] != null) S[e.u] = S[en]; tasinan++; }
+        if (en) { tasi(e.u, en); if (S[en] != null) S[e.u] = S[en]; tasinan++; }
         continue;
       }
+      /* Seçilen adres bir süredir görülmemiş, aynı rengin başka adresi ondan sonra görülmüşse güncel geçmiş ötekindedir. Eskisine bugünkü
+         fiyat yazılınca günler önceki düşüş "bugün düştü" görünüyordu (23 Aralık 2026, Sportive'de 2 ürün, bir okuma boyunca). */
+      { let en = ""; for (const a of aday) if ((S[a] || 0) > (S[e.u] || 0) && (!en || S[a] > S[en])) en = a;
+        if (en) { tasi(e.u, en); S[e.u] = S[en]; guncel++; continue; } }
       const a = P[e.u], son = a[a.length - 1];
       if (a.length >= 2 && son[0] >= gun - 2 && a[a.length - 2][1] > son[1]) {
         const onceki = h => { let p = 0; for (const x of h) { if (x[0] < son[0]) p = x[1]; else break; } return p; };
         const c = aday.find(x => (S[x] || 0) >= son[0] - 1 && Math.abs(onceki(P[x]) - son[1]) < 0.005);
-        if (c) { P[e.u] = P[c].slice(); S[e.u] = Math.max(S[e.u] || 0, S[c] || 0); onarilan++; }
+        if (c) { tasi(e.u, c); S[e.u] = Math.max(S[e.u] || 0, S[c] || 0); onarilan++; }
       }
     }
     if (tasinan) console.log("     adresi değişen ürünlerin fiyat geçmişi taşındı: " + tasinan);
+    if (guncel) console.log("     aynı rengin daha yeni görülen adresinden alınan fiyat geçmişi: " + guncel);
     if (onarilan) console.log("     adres değişiminden doğan sahte düşüş onarıldı: " + onarilan); }
   for (const { g, b, u: bu, aff: baff, vs, mdG } of birimler) {
     let inS = vs.filter(x => x.stock && x.old > 0); if (!inS.length) continue;
@@ -374,7 +380,7 @@ async function readStore(cfg, kopyadan) {
     if (o.ref30 > 0) r.r30 = o.ref30;
     if (o.dusGun >= 0 && o.onceki > 0) {
       if (topluMu(TG, gun - o.dusGun, Math.round((1 - r.now / o.onceki) * 100))) { r.toplu = 1; delete r.r30; sayac.toplu++; }   // toplu yeniden fiyatlama: ölçülmüş düşüş sayılmaz
-      else { r.dd = o.dusGun; r.onc = o.onceki; const dz = ((H.dz || {})[cfg.store] || {})[r.u]; if (dz) r.dz = dz; }
+      else { r.dd = o.dusGun; r.onc = o.onceki; const dz = ((H.dz || {})[cfg.store] || {})[r.u]; if (dz && Math.abs(Math.floor((dz * 6e4 + 3 * 3600e3 - D0) / 864e5) - (gun - o.dusGun)) <= 1) r.dz = dz; }   // saat, geçmişteki düşüş günüyle tutmuyorsa yazılmaz
     }
   }
   /* Özel alarm (Dipbu Plus; gönderen tools/feed/bildir.js): fiyatı bu okumada düşen ürün gördüğümüz en düşük fiyattaysa

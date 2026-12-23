@@ -69,6 +69,8 @@ global.fetch = async (url) => {
        urun(12, magaza, "Kadın Kargo Pantolon", "Gri", "L", 1500, 900, true, "12-gri");
   // Sahte düşüş onarımı: kalıcı adreste eski bir kayıt var, aynı rengin başka adresi zaten bugünkü fiyatta
   x += urun(13, magaza, "Kadın Keten Gömlek", "Bej", "S", 2000, 1200, true, "/product/777/") + urun(13, magaza, "Kadın Keten Gömlek", "Bej", "M", 2000, 1200, true, "13-bej");
+  // Seçilen adresi günlerdir görülmemiş, aynı rengin öteki adresi dün görülmüş ürün
+  x += urun(63, magaza, "Kadın Poplin Bluz", "Bej", "S", 2000, 1200, true, "/product/6377/") + urun(63, magaza, "Kadın Poplin Bluz", "Bej", "M", 2000, 1200, true, "63-bej");
   // M&S: feed yalnız sepette geçerli tutarı düz fiyat gibi verir (tools/feed/sepette.js)
   if (magaza === "ms") x += urun(301, magaza, "Kadın Asimetrik Kesim Tişört", "Siyah", "S", 1299.95, 679.92, true) + urun(302, magaza, "Kadın Çizgili Gömlek", "Yeşil", "M", 4499.95, 2549.92, true);
   // Jeanslab: adı yalnız "MONT", feed'de renk yok (tools/feed/kisa-ad.js); iki ayrı mont aynı fiyatta. Bilinmeyen tür sayılır, listeye girmez
