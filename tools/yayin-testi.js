@@ -3174,6 +3174,41 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         bak(ad + "en düşük fiyat sıralaması çalışır", s.kart() === 60 && fiyat.every((v, i) => !i || v >= fiyat[i - 1] - 0.01) && !s.hatalar.length, fiyat.slice(0, 6).join(" ") + " … " + fiyat.slice(-2).join(" ") + " " + s.hatalar.join(" · ")); s.w.close();
       } finally { SAHTE.clear(); } }
   });
+  /* 24 Aralık 2026 gezinme: geri gelinen kayıt adresinden değil numarasından anlaşılır; Filtrele'nin alt listesi ve arama geri ile kapanır; açılıp bakılan kombin sohbet sayılmaz */
+  bolum(40, async () => {
+    for (const uyg of [false, true]) {
+      const ad = "gezinme (" + (uyg ? "uygulama" : "site") + "): ", now = Date.now();
+      const soh = Array.from({ length: 30 }, (_, i) => ({ id: "s" + i, t: "Sohbet " + i, at: now - (i + 1) * 36e5, g: 1, m: [{ r: "k", t: "soru " + i }, { r: "a", t: "cevap" }], bil: {}, kb: null, ist: "" }));
+      const kmb = [{ id: "kk1", t: "Deneme kombini", cins: "erkek", at: now, slotlar: [{ pc: { kategori: "ayakkabi", arama: "", renk: "", ana: true, o: "" }, u: "", n: "x", b: "y", f: 100, img: "" }, { pc: { kategori: "tisort", arama: "", renk: "", ana: true, o: "" }, u: "", n: "x", b: "y", f: 100, img: "" }] }];
+      const t = await ac("/", w => { let y = 0; w.localStorage.clear(); w.DIPBU_TEST = {}; w.scrollTo = (a, b) => { y = typeof a === "object" ? a.top || 0 : b || 0; }; ["scrollY", "pageYOffset"].forEach(k => Object.defineProperty(w, k, { configurable: true, get: () => y }));
+        w.localStorage.setItem("ir-sohbet", JSON.stringify(soh)); w.localStorage.setItem("ir-kombinler", JSON.stringify(kmb)); w.localStorage.setItem("ir-bil", JSON.stringify({ l: [{ id: 5, t: now - 1e6, b: "Kombin ucuzladı", m: "Deneme", v: { kb: "kk1" } }], okundu: 0, ac: [] }));
+        if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {} };
+          w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu-api/.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
+      const yer = () => uyg ? t.w.location.hash.slice(1) : t.w.location.pathname + t.w.location.search, geri = async () => { t.w.history.back(); await bekle(700); }, bas = () => (t.d.querySelector("#sheet h2") || {}).textContent || "";
+      const tik = async (s, ms) => { const e = t.d.querySelector(s); if (!e) return false; e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 500); return true; };
+      const yaz = async v => { const e = t.d.getElementById("pq"); if (!e) return; e.value = v; e.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(500); };
+      // Alt menüyle aynı sayfaya dönülünce araya giren kayıt geri sanılmaz
+      await tik('#tabbar [data-tab="kategoriler"]', 700); const kt = yer(); t.w.scrollTo(0, 900); await tik('#tabbar [data-tab="dipbu"]', 700); await geri();
+      bak(ad + "alt menüden Dipbu'ya geçip geri gelince önceki sayfa bırakılan yerinde", yer() === kt && t.w.scrollY === 900, yer() + " y" + t.w.scrollY);
+      await geri(); const ilk = yer(); await t.durul();
+      await tik('[data-fopen=""]', 700); await tik('[data-fview="i"]'); await tik('.fo2[data-f="i"][data-v="50"]'); const alt = bas(); await geri(); const b1 = bas(), sec = /50/.test((t.d.querySelector('[data-fview="i"]') || {}).textContent || "");
+      bak(ad + "Filtrele'nin alt listesinde geri önce Filtrele'ye döner, seçim durur", alt === "İndirim" && b1 === "Filtrele" && sec && yer() === ilk, alt + " → " + b1);
+      await geri(); bak(ad + "ikinci geri pencereyi kapatır, sayfa aynı", !t.d.getElementById("sheet") && yer() === ilk, bas() + " " + yer());
+      await tik('[data-fopen=""]', 700); await tik('[data-fview="i"]'); await tik('.fo2[data-f="i"][data-v="50"]'); await tik("[data-fapply]", 1200); const suz = yer(); await geri();
+      bak(ad + "alt listeden uygulanan süzgeçten tek geri ile önceki listeye dönülür", /i=50/.test(suz) && yer() === ilk && !t.d.getElementById("sheet"), suz + " → " + yer());
+      await yaz("mo"); await yaz("mont"); const ar = yer(); await geri();
+      bak(ad + "arama yazınca geri aramayı kapatır, uygulamadan çıkmaz", /q=mont/.test(ar) && yer() === ilk && (t.d.getElementById("pq") || {}).value === "", ar + " → " + yer());
+      const H = () => JSON.parse(t.w.localStorage.getItem("ir-sohbet") || "[]"), eski = () => H().length === 30 && H().some(s => s.id === "s29");
+      if (uyg) t.w.location.hash = "#/bildirimler"; else await tik('a[href$="/profil"]', 700); if (!uyg) await tik('a[href$="/bildirimler"]', 700); await bekle(700);
+      await tik("[data-bil]", 1200); const acildi = /\/ai/.test(yer()) && /Deneme kombini/.test(t.d.getElementById("app").textContent), d1 = eski(), dug = !!t.d.querySelector(".ai-bar [data-back]");
+      bak(ad + "bildirimden açılan kombin 30 sohbetin en eskisini silmez, Geri düğmesi vardır", acildi && d1 && dug, acildi + " " + d1 + " " + dug);
+      await tik(".ai-bar [data-back]", 700); bak(ad + "Geri düğmesi Bildirimler'e döner", /bildirimler/.test(yer()), yer());
+      await tik('#tabbar [data-tab="ai"]', 700); bak(ad + "alt menüden açılan AI'da Geri düğmesi yoktur, sohbetler durur", /\/ai/.test(yer()) && !t.d.querySelector(".ai-bar [data-back]") && eski(), yer());
+      await tik("[data-kskilit]", 500); bak(ad + "kombin değiştirilince sohbet olarak saklanır", H().length === 30 && H().some(s => s.kb && s.kb.kid === "kk1"), H().length + "");
+      bak(ad + "JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+    }
+    if (katVar) { const t = await ac("/ara?q=" + encodeURIComponent("lacivert mont öner misin")); bak("arama: \"öner\", \"misin\" gibi istek sözleri ürün sözcüğü sanılmaz", t.adet() > 0 && !/yerine “|geçmiyor/.test((t.d.querySelector(".qnot") || {}).textContent || ""), t.adet() + " " + ((t.d.querySelector(".qnot") || {}).textContent || "")); t.w.close(); }
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }
