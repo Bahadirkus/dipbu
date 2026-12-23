@@ -67,7 +67,7 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   }
   if (top() > enCokTL || desen > 1 || canli > 1) return { eksik: "bütçe" };
   secim.forEach(p => { delete p._l; });
-  return { cins, gun, baslik: A.r.baslik, k: A.r.o === "sik" ? "sik" : "gunluk", ortam: A.r.o || "gunluk", stil: "", moda: A.r.moda, trend: A.s.id, tarif: A.i, parcalar: secim.map(p => { p.pc = { kategori: p.pc.kategori, arama: p._et ? p._et + " " + p.pc.arama.replace(/^\S+ /, "") : p.pc.arama, renk: p.pc.renk, yok: "", o: p.pc.o === undefined ? null : p.pc.o, m: p.pc.m, sade: 0, ana: true }; delete p._et; return p; }) };
+  return { cins, gun, baslik: A.r.baslik, k: A.r.o === "sik" ? "sik" : "gunluk", ortam: A.r.o || "gunluk", stil: "", moda: A.s.ad.charAt(0).toLocaleUpperCase("tr-TR") + A.s.ad.slice(1), modaCumle: A.r.moda, trend: A.s.id, tarif: A.i, parcalar: secim.map(p => { p.pc = { kategori: p.pc.kategori, arama: p._et ? p._et + " " + p.pc.arama.replace(/^\S+ /, "") : p.pc.arama, renk: p.pc.renk, yok: "", o: p.pc.o === undefined ? null : p.pc.o, m: p.pc.m, sade: 0, ana: true }; delete p._et; return p; }) };
 }
 const adKod = p => p.b + "|" + p.n;   // aynı ürünün başka renk ya da adresi de aynı hafta yinelenmesin
 module.exports = { adKod, adaylar, sec, tohum };

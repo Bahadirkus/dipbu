@@ -40,7 +40,7 @@ const U = (kat, ad, renk, f, ek) => Object.assign({ kat, ad: M.norm(ad), metin: 
 const havuz = [U("mont", "Siyah Kaşe Kaban A", "siyah", 2000), U("mont", "Gri Kaşe Kaban B", "gri", 6000), U("triko", "Bordo Kazak", "kirmizi", 900), U("triko", "Kırmızı Kazak", "kirmizi", 100), U("pantolon", "Siyah Jean", "siyah", 1000), U("bot", "Siyah Topuklu Bot", "siyah", 2000)];
 const T = h => ({ renkler: () => P, aday: pc => h.filter(u => u.kat === pc.kategori && (!pc.renk || u.rk & bit(pc.renk))), al: (x, pc) => ({ pc, u: "https://x/" + x.ad, img: "https://x/i", n: x.ad, b: "M", s: "m", id: "1", p: pc.kategori, f: x.f, old: 0 }) });
 const bos = () => ({ u: new Set(), ad: new Set(), trend: {}, tarif: {} }), s = S.find(q => q.id === "bordo"), A = { s, r: s.kur.kadin[0], i: 0 }, kur = (h, k, hava, ust = 10000) => K.sec(A, W, T(h), "kadin", "2026-12-26", k || bos(), hava, ust, 7500);
-let k = kur(havuz); bak("seçici: trendi adında yazan ürün seçilir (bordo isteğine kırmızı gelmez)", k.parcalar && k.parcalar.length === 4 && k.parcalar[1].n === "Bordo Kazak" && k.moda && k.trend === "bordo", JSON.stringify(k).slice(0, 200));
+let k = kur(havuz); bak("seçici: trendi adında yazan ürün seçilir (bordo isteğine kırmızı gelmez)", k.parcalar && k.parcalar.length === 4 && k.parcalar[1].n === "Bordo Kazak" && k.moda === "Bordo" && k.modaCumle && k.trend === "bordo", JSON.stringify(k).slice(0, 200));
 bak("seçici: parça adında rengin asıl adı yazar", k.parcalar && k.parcalar[1].pc.arama === "bordo kazak");
 bak("seçici: bu hafta kullanılan ürün gelmez", !kur(havuz, Object.assign(bos(), { u: new Set(["https://x/Bordo Kazak"]) })).parcalar);
 bak("seçici: bedeni az ürün gelmez", !kur(havuz.map(u => u.kat === "bot" ? Object.assign({}, u, { sz: 1 }) : u)).parcalar);

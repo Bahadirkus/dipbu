@@ -40,7 +40,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
     console.log(eski ? "önceki yayın okundu (" + Object.keys(eski.gunler || {}).length + " gün)" : "önceki yayın boş");
   } catch (e) { console.log("önceki yayın okunamadı: " + String(e && e.message || e).slice(0, 120)); }
   /* Kombin her gün sosyal medyada da paylaşılır. Önce yürürlükteki bir moda trendine dayanan kombin kurulur (tools/moda): yedi gün içinde ürün yinelenmez,
-     toplam enCokTL'yi aşmaz, her parçada beden vardır, havaya uygundur. "moda" alanı trendi bir cümleyle anlatır, "trend" sözlükteki adıdır. Yürürlükte trend
+     toplam enCokTL'yi aşmaz, her parçada beden vardır, havaya uygundur. "moda" trendin kısa adı, "modaCumle" onu anlatan tek cümle, "trend" sözlükteki anahtardır. Yürürlükte trend
      yoksa ya da kurulamazsa Dipbu AI'ın kendi kurallarıyla kurulur ve "moda" yazılmaz. Bugünkü ve yarınki kombin değişmez (manken görselleri hazırdır);
      ancak ürünü satıştan kalkarsa, yarınki bir de sınırı aşarsa yeniden kurulur. */
   const { mevsimUygun } = require("./sosyal/sec"), AY = require("./sosyal/ayar").kombin, EN_COK = AY.hedefTL, DENEME = 150, kullanilan = { kadin: new Set(), erkek: new Set() };

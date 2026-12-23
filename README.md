@@ -65,13 +65,14 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - **Silinen uygulama**: her gece 04:00'te kayıtlı cihaz adresleri Firebase'e `validate_only` ile sorulur (telefona bir şey gitmez); artık tanınmayan silinir, hata alınan kalır. Silinen uygulamayı Firebase geç fark ederse kayıt ilk gerçek gönderimde silinir.
 - **Liste**: Profil > Bildirimler (`/bildirimler`), uygulama ve site, son 30 gün. Okunmamış varsa profil düğmesinde tek nokta.
 - **Gizli değişken**: Worker'daki `FCM_SERVICE_ACCOUNT`'u `api.yml` GitHub'daki aynı adlı değişkenden aktarır. Denetim: `/saglik` → `bildirim.acik`.
-- **Android**: Firebase eklentisi ancak `mobile/android/app/google-services.json` depoda varsa derlemeye girer; yoksa Android'de anlık bildirim yoktur (liste çalışır).
+- **Android**: Firebase eklentisi ancak `google-services.json` varsa derlemeye girer (depoda durmaz; GitHub'daki `GOOGLE_SERVICES_ANDROID` gizli değerinden yazılır); yoksa Android'de anlık bildirim yoktur (liste çalışır).
 - **Test**: `node tools/bildirim-testi.mjs` (gerçek Worker kodu ve gerçek `bildir.js`, sahte Firebase; `miniflare@4` gerekir), uygulama tarafı `tools/yayin-testi.js` sonunda.
 
 ## Sosyal medya paylaşımı (`.github/workflows/sosyal.yml`, `tools/sosyal/`)
 - Her gün bir erkek (18:30) ve bir kadın (20:30) kombini: video, hikâye görseli, açıklama ve kalıcı bağlantı. Kurallar: `tools/sosyal/ayar.js`; görsel dil: `tools/sosyal/tasarim.js`.
 - Günün kombini 7.500 TL altında, mevsime uygun ve yedi gün içinde ürün yinelemeden kurulmaya çalışılır (`tools/gunun-kombini.js`). 10.000 TL üstü ya da mevsime uymayan paylaşılmaz: yarınki kombin, o da uymazsa Dipbu onaylı (kaydırmalı görsel, günde en çok bir) hazırlanır. Fiyat düşüşünde kıyas, `fiyat-gecmisi` dalındaki düşüşten önceki en düşük fiyattır. Uygun içerik ya da taze fiyat yoksa o yuva boş kalır.
 - Sistem hiçbir hesaba bağlanmaz. Her gün 13:40'ta (yedek 15:40) paket hazırlanır; paylaşım tarayıcıdan yapılır. Liste ve dosya adresleri: `https://raw.githubusercontent.com/bahadirkus/dipbu/sosyal/paket/paket.json`. Dosyalar 4 gün durur.
+- Günün kombininde `moda` alanı (trendin kısa adı) varsa videoda ve açıklamada yazar. Hikâye görselinde yalnız ürün fotoğrafları vardır; mankenli her videoda `yapayZeka: true` olur ve paylaşırken yapay zekâ etiketi açılır.
 - Videonun açılış cümlesi üç seçenek arasında döner (`sec.js`, `acilis`); hangisinin kullanıldığı `paket.json` ve `durum.json` içindedir, izlenmelerle karşılaştırılır.
 - Elle: Actions → Sosyal medya → `paketle` (bugünü hazırlar) ya da `uret` (yalnızca dener).
 - Kayıt `sosyal` dalında (`durum.json`): aynı gün ve tür ikinci kez hazırlanmaz, onaylı ürün 14 gün yinelenmez. Test: `node tools/sosyal/test.js`.
@@ -85,7 +86,10 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 ## Android derlemesi (`.github/workflows/android.yml`)
 - Elle ya da `mobile/android`, `capacitor.config.json`, `package.json` değişince çalışır: web paketi + `cap sync android` → imzasız AAB ve hizalanmış imzasız APK, `android-cikti` dalına yazılır (her derlemede baştan) ile birlikte `apksigner.jar`, `izinler.txt` (son APK'nın izinleri; AD_ID denetimi) ve `bilgi.txt`.
 - İmza depo dışında: yükleme anahtarı (`mobile/android/imza/dipbu-yukleme.jks`, parolalar `mobile/android/keystore.properties`) sahibinin bilgisayarında; ikisi de `.gitignore`'da. AAB `jarsigner`, APK `java -jar apksigner.jar sign` ile imzalanır. Android Studio'da `bundleRelease` bu dosyalar varsa kendiliğinden imzalar. Play Uygulama İmzalama açık: kullanıcıya giden paketi Google'ın anahtarı imzalar.
-- Android iOS ile aynı: satın alma (`DipbuSatinPlugin`, Play Billing 8), Google ve Apple ile giriş (tarayıcı penceresi, yukarıdaki Giriş akışı; dönüşte `app.dipbu://giris` uygulamayı öne getirir), bildirimler (Firebase; `mobile/android/app/google-services.json` eklenince derleme bildirim eklentisini katar). Reklam kimliği izni manifestte birleştirmeden çıkarılır.
+- Android iOS ile aynı: satın alma (`DipbuSatinPlugin`, Play Billing 8), Google ve Apple ile giriş (tarayıcı penceresi, yukarıdaki Giriş akışı; dönüşte `app.dipbu://giris` uygulamayı öne getirir), bildirimler (Firebase; `GOOGLE_SERVICES_ANDROID` gizli değeri varsa derleme bildirim eklentisini katar). Reklam kimliği izni manifestte birleştirmeden çıkarılır.
+- Mağaza sepeti: `MagazaEkrani.java`, iOS'taki `StoreCartViewController`ın karşılığıdır; ileti kodu, süre ya da metin birinde değişirse ötekinde de değişir. Sürücüdeki `window.webkit.messageHandlers.dipbu.postMessage(` yazımı aynen kalmalıdır (Android onu kendi köprüsüne çevirir).
+- versionCode yazılmazsa sitenin sürüm numarasıdır.
+- Deneme: `.github/workflows/android-deneme.yml` Android'e dokunan her PR'da uygulamayı emülatörde açıp dener (`tools/android-deneme.mjs`); elle başlatılıp mağaza adı yazılırsa sepet akışını da dener, sipariş vermez.
 
 
 ## Çevrimdışı ve mağaza (store) hazırlığı

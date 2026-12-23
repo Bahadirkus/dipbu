@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+/* Android uygulaması denemesi (emülatör ya da USB'den bağlı telefon; geliştirme derlemesi kurulu olmalı). Sipariş verilmez.
+   Uygulamanın kendi ekranına WebView'un hata ayıklama kapısından (CDP) bağlanır, gerçek geri tuşu ve dokunuş gönderir, ekran görüntüsü alır.
+   Kullanım: node tools/android-deneme.mjs <çıktı klasörü> [mağaza…]
+     Mağaza verilirse sepet akışı o mağazalarda gerçekten denenir (mağaza başına bir açılış; ürün ve uydurma adres: tools/sepet-olcum.js).
+   ADB=adb yolu · Sonuç: <çıktı>/sonuc.json; bir denetim kalırsa çıkış kodu 1. */
+import { execFileSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+const OUT = process.argv[2] || "android-cikti", MAGAZA = process.argv.slice(3), PK = "app.dipbu", ADB = process.env.ADB || "adb";
+fs.mkdirSync(OUT, { recursive: true });
+const adb = (...a) => execFileSync(ADB, a, { encoding: "utf8", maxBuffer: 1 << 26 });
+const adbS = (...a) => { try { return adb(...a); } catch (e) { return ""; } };
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+const foto = ad => fs.writeFileSync(path.join(OUT, ad + ".png"), execFileSync(ADB, ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 27 }));
+const S = []; const ok = (ad, c, ek) => { S.push({ ad, gecti: !!c, ek: ek === undefined ? "" : String(ek).slice(0, 300) }); console.log((c ? "  ✓ " : "  ✗ ") + ad + (ek !== undefined ? " · " + String(ek).slice(0, 200) : "")); };
+const kadar = async (f, ms = 15000, ara = 300) => { const t = Date.now(); let r; while (Date.now() - t < ms) { try { r = await f(); if (r) return r; } catch (e) {} await bekle(ara); } return r; };
+
+/* ---------- CDP ---------- */
+class Sayfa {
+  static async bagla(suz) {
+    const pid = adbS("shell", "pidof", PK).trim().split(/\s+/)[0]; if (!pid) throw new Error("uygulama açık değil");
+    adb("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid);
+    const l = await (await fetch("http://127.0.0.1:9333/json")).json(), h = l.filter(x => x.type === "page").find(suz);
+    if (!h) throw new Error("sayfa yok: " + l.map(x => x.url).join(" "));
+    const s = new Sayfa(); s.ws = new WebSocket(h.webSocketDebuggerUrl); s.no = 0; s.bek = new Map(); s.hatalar = [];
+    s.ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && s.bek.has(m.id)) { s.bek.get(m.id)(m); s.bek.delete(m.id); }
+      else if (m.method === "Runtime.exceptionThrown") s.hatalar.push(((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text || "").slice(0, 300)); };
+    await new Promise((r, x) => { s.ws.onopen = r; s.ws.onerror = () => x(new Error("ws")); });
+    await s.gonder("Runtime.enable"); return s;
+  }
+  gonder(method, params = {}) { const id = ++this.no; return new Promise((r, x) => { this.bek.set(id, r); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.bek.delete(id)) x(new Error("zaman: " + method)); }, 20000); }); }
+  async js(kod) { const r = await this.gonder("Runtime.evaluate", { expression: kod, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.result && r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result && r.result.result ? r.result.result.value : undefined; }
+  kapat() { try { this.ws.close(); } catch (e) {} }
+}
+const uyg = () => kadar(() => Sayfa.bagla(x => /^https:\/\/localhost/.test(x.url)), 40000, 1000);
+const tus = k => adb("shell", "input", "keyevent", k);
+const onde = () => (adbS("shell", "dumpsys", "activity", "activities").match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=].*/) || [""])[0];
+const baslat = () => adb("shell", "monkey", "-p", PK, "-c", "android.intent.category.LAUNCHER", "1");
+// Öğenin ortasına gerçek (isTrusted) dokunuş; sayfa ekrandaki yerinden bağımsız
+async function dokun(p, sec) {
+  const bul = `[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length)`;
+  if (!await p.js(`(()=>{const e=${bul};if(e)e.scrollIntoView({block:"center"});return !!e})()`)) return false; await bekle(500);
+  const [x, y] = await p.js(`(()=>{const r=${bul}.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`), ust = await p.js(`(()=>{const e=document.elementFromPoint(${x},${y});return e?e.tagName+"."+e.className+(e.closest(${JSON.stringify(sec)})?"":" (ÖRTÜLÜ)"):"yok"})()`), m = { x, y, button: "left", clickCount: 1 };
+  if (/ÖRTÜLÜ|yok/.test(ust)) console.log("    dokunuş engelli: " + sec + " → " + ust + " " + Math.round(x) + "," + Math.round(y));
+  await p.gonder("Input.dispatchMouseEvent", { type: "mousePressed", ...m }); await p.gonder("Input.dispatchMouseEvent", { type: "mouseReleased", ...m }); await bekle(700); return true;
+}
+
+/* ---------- Uygulamanın kendisi ---------- */
+async function uygulama() {
+  console.log("Uygulama");
+  adbS("shell", "pm", "clear", PK); adbS("logcat", "-c"); baslat();
+  let p = await uyg(); if (!p) { ok("uygulama açılıyor", false); return; }
+  // Telefon yeni açıldıysa ana ekran birkaç saniye sonra uygulamanın önüne geçebiliyor: bir kez öne alınır (uygulamanın kendisi arkaya gitseydi yine giderdi)
+  await bekle(6000); if (!/app\.dipbu/.test(onde())) { console.log("    öne alındı: " + onde()); p.kapat(); baslat(); await bekle(4000); ok("uygulama önde kalıyor", /app\.dipbu/.test(onde()), onde()); p = await uyg(); }
+  const surum = await p.js("navigator.userAgent"); fs.writeFileSync(path.join(OUT, "tarayici.txt"), surum);
+  ok("uygulama açılıyor", true, (surum.match(/Android [\d.]+|Chrome\/\d+/g) || []).join(" "));
+  ok("eklentiler", await p.js(`["StoreCart","DipbuSatin","Browser","Share","Haptics","LocalNotifications"].every(n=>Capacitor.isPluginAvailable(n))`), await p.js("Capacitor.getPlatform()+' '+Object.keys(Capacitor.Plugins).join(',')"));
+  const n = await kadar(() => p.js("document.querySelectorAll('.pcard').length"), 40000); ok("ürünler geliyor", n > 0, n + " kart");
+  await bekle(2500); foto("01-ana");
+  // İlk açılışta kendiliğinden gelen pencere: geri tuşu onu kapatır, sayfa kalır
+  const PEN = "!!document.querySelector('#sheet')", ilk = await kadar(() => p.js(PEN), 20000); await bekle(800); foto("01b-ilk-pencere");
+  if (ilk) { tus("KEYCODE_BACK"); ok("geri: açık pencereyi kapatır, uygulama kalır", await kadar(() => p.js("!document.querySelector('#sheet')"), 5000) && /app\.dipbu/.test(onde())); } else ok("ilk açılış penceresi geliyor", false);
+  await p.js("[...document.querySelectorAll('#sheet [data-close-sheet],#consent button')].forEach(b=>b.click())"); await bekle(800);
+  const g = JSON.parse(await p.js(`(()=>{const d=document.createElement("div");d.style.cssText="position:fixed;top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.body.append(d);const c=getComputedStyle(d),t=document.querySelector("#tabbar"),r=t&&t.getBoundingClientRect(),b=document.querySelector(".appbar"),br=b&&b.getBoundingClientRect(),s=JSON.stringify({ust:c.top,alt:c.paddingBottom,ih:innerHeight,sh:screen.height,sekmeAlt:r&&r.bottom,bas:br&&br.top,tasma:document.documentElement.scrollWidth-innerWidth});d.remove();return s})()`));
+  ok("ekran kenarları", g.sekmeAlt <= g.ih + 1 && g.tasma <= 1, JSON.stringify(g));
+
+  // Geri tuşu
+  ok("ürün açılıyor", await dokun(p, ".pcard a, a.pcard") && await kadar(() => p.js("location.hash.indexOf('#/dipbu')===0||/urun|p=|u=/.test(location.hash)"), 6000), await p.js("location.hash")); await bekle(1500); foto("02-urun");
+  const once = await p.js("location.hash"); tus("KEYCODE_BACK"); await bekle(1200);
+  ok("geri: üründen listeye döner", await p.js("location.hash") !== once && /app\.dipbu/.test(onde()), await p.js("location.hash"));
+  await p.js("location.hash='#/profil'"); await bekle(1500); foto("03-profil");
+  await p.js("location.hash='#/sepet'"); await bekle(1200); foto("04-sepet");
+  await p.js("location.hash='#/ai'"); await bekle(1800); foto("05-ai");
+  await p.js("location.hash='#/kategoriler'"); await bekle(1500); foto("06-kategoriler");
+  await p.js("location.hash='#/'"); await bekle(1500);
+  if (await dokun(p, "[data-fopen]")) {
+    const v = await p.js("!!document.getElementById('sheet')");
+    if (v) { foto("07-pencere"); const h = await p.js("location.hash"); tus("KEYCODE_BACK"); await bekle(1200); ok("geri: açık pencereyi kapatır, sayfa kalır", await p.js("!document.querySelector('#sheet')") && await p.js("location.hash") === h, h); }
+    else ok("süzgeç penceresi açılıyor", false);
+  } else ok("süzgeç düğmesi", false);
+  // Adres formu: klavye açılınca yazılan kutu klavyenin altında kalmaz
+  await p.js("location.hash='#/adres/yeni'"); await bekle(2000); const KUTU = "#addr-form [name=etk]";
+  if (await p.js(`!!document.querySelector('${KUTU}')`)) {
+    ok("il listesi paketten geliyor", await kadar(() => p.js("document.querySelector('#addr-form [name=il]').options.length>80"), 8000));
+    const once = await p.js("innerHeight"); await p.js(`(()=>{const l=[...document.querySelectorAll('${KUTU}')].filter(e=>e.getClientRects().length);l[l.length-1].setAttribute("data-deneme","1")})()`);
+    await dokun(p, "[data-deneme]"); await bekle(4000); foto("07b-adres-klavye");
+    const k = JSON.parse(await p.js(`(()=>{const r=document.querySelector("[data-deneme]").getBoundingClientRect(),v=visualViewport;return JSON.stringify({kutuAlt:Math.round(r.bottom),gorunen:Math.round(v.height+v.offsetTop),once:${once},odak:document.activeElement===document.querySelector("[data-deneme]"),ortulu:!!(document.elementFromPoint(r.x+20,r.bottom-8)||document.body).closest(".actionbar,#tabbar")})})()`));
+    ok("adres formu: klavye kutuyu örtmüyor", k.odak && !k.ortulu && k.gorunen < k.once - 100 && k.kutuAlt <= k.gorunen, JSON.stringify(k));
+    tus("KEYCODE_BACK"); ok("klavye kapanınca Kaydet düğmesi döner", await kadar(() => p.js("(e=>!!e&&e.getClientRects().length>0)(document.querySelector('[data-addr-save]'))"), 5000));
+  } else { foto("07b-adres-klavye"); ok("adres formu açılıyor", false); }
+  await p.js("location.hash='#/'"); await bekle(1000);
+  for (let i = 0; i < 25 && /app\.dipbu/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(500); }
+  ok("geri: geçmiş bitince uygulama arkaya gider, kapanmaz", !/app\.dipbu/.test(onde()) && !!adbS("shell", "pidof", PK).trim(), onde());
+  p.kapat(); baslat(); await bekle(1500); p = await uyg();
+  ok("yeniden öne gelir, sayfa durur", p && await p.js("document.querySelectorAll('.pcard').length") > 0);
+
+  // Satın alma: Play hesabı olmayan emülatörde hata döner, uygulama kapanmaz ve takılmaz
+  const sat = await p.js(`Promise.all([1,2].map(i=>Promise.race([(i==1?Capacitor.Plugins.DipbuSatin.urunler({}):Capacitor.Plugins.DipbuSatin.bekleyenler()).then(r=>"yanıt",e=>"hata: "+e.message),new Promise(r=>setTimeout(()=>r("TAKILDI"),12000))]))).then(r=>r.join(" | "))`);
+  ok("satın alma isteği takılmıyor", !/TAKILDI/.test(sat), sat);
+  // Hatırlatma bildirimi
+  adbS("shell", "pm", "grant", PK, "android.permission.POST_NOTIFICATIONS");
+  const bil = await p.js(`Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:7,title:"Deneme",body:"Bildirim simgesi",schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true},isExactNotification:false}]}).then(()=>"tamam",e=>"hata: "+e.message)`);
+  const geldi = await kadar(() => /pkg=app\.dipbu/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 90000, 3000);
+  ok("hatırlatma bildirimi geliyor", geldi, bil); adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1500); foto("08-bildirim"); adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800);
+  // Giriş sayfası (tarayıcı penceresi) ve oradan dönüş
+  await p.js("location.hash='#/profil'"); await bekle(1200);
+  if (await dokun(p, '[data-uye-giris="google"]')) {
+    await bekle(7000); foto("09-google-giris"); const o = onde(); ok("Google girişi tarayıcı penceresinde açılıyor", !/MainActivity/.test(o), o);
+    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", "app.dipbu://giris"); await bekle(2500);
+    ok("giriş bitince uygulama öne gelir", /MainActivity/.test(onde()), onde()); foto("10-giris-donus");
+  } else ok("Google giriş düğmesi", false);
+  // Paylaşılan kombin sayfasındaki "Uygulamada aç": uygulama açıkken ve kapalıyken o kombine gider
+  const kAc = () => adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", "app.dipbu://k/1");
+  kAc(); ok("paylaşılan kombin bağlantısı uygulamada açılıyor", await kadar(() => p.js("location.hash.indexOf('#/k')===0"), 8000) && /MainActivity/.test(onde()), await p.js("location.hash")); await bekle(2000); foto("10b-kombin");
+  const kOnce = await p.js("location.hash"); tus("KEYCODE_BACK"); await bekle(1200); ok("geri: kombinden önceki sayfaya döner", await p.js("location.hash") !== kOnce && /app\.dipbu/.test(onde()), await p.js("location.hash"));
+  adb("shell", "am", "force-stop", PK); p.kapat(); await bekle(1000); kAc(); p = await uyg();
+  ok("kapalıyken bağlantıyla açılıyor", p && await kadar(() => p.js("location.hash.indexOf('#/k')===0"), 25000), p && await p.js("location.hash"));
+  // Kamera ve yüz modeli
+  adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
+  const kam = await p.js(`navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(s=>{const t=s.getVideoTracks()[0],a=t.getSettings();t.stop();return a.width+"x"+a.height},e=>"hata: "+e.name+" "+e.message)`); ok("ön kamera açılıyor", /^\d+x\d+/.test(kam), kam);
+  const mp = await p.js(`(async()=>{try{const t=performance.now(),k=new URL("assets/mp/",location.origin+"/").href,m=await import(k+"vision_bundle.mjs"),f=await m.FaceLandmarker.createFromOptions(await m.FilesetResolver.forVisionTasks(k+"wasm"),{baseOptions:{modelAssetPath:k+"face_landmarker.task"},runningMode:"IMAGE",numFaces:1});const c=document.createElement("canvas");c.width=c.height=64;c.getContext("2d").fillRect(0,0,64,64);const r=f.detect(c);f.close();return "tamam "+Math.round(performance.now()-t)+" ms, yüz "+r.faceLandmarks.length}catch(e){return "hata: "+(e&&e.message||e)}})()`); ok("yüz modeli paketten yükleniyor", /^tamam/.test(mp), mp);
+  // Koyu tema: uygulama açık renkli kalır
+  adbS("shell", "cmd", "uimode", "night", "yes"); await bekle(1500); adb("shell", "am", "force-stop", PK); p.kapat(); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length"), 30000); await bekle(1500);
+  ok("telefon koyu temadayken açık renk", !(await p.js("matchMedia('(prefers-color-scheme: dark)').matches"))); foto("11-koyu-tema"); adbS("shell", "cmd", "uimode", "night", "no");
+  const cubuk = adbS("shell", "dumpsys", "window", "windows").split(/\n\s*Window #/).find(x => /app\.dipbu\/\S*MainActivity\}/.test(x.split("\n")[0])) || "";
+  ok("koyu temada durum çubuğu okunuyor", /LIGHT_STATUS_BARS/.test(cubuk), (cubuk.match(/apr=\S+.*/) || [""])[0]);
+  ok("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | ")); p.kapat();
+}
+
+/* ---------- Mağaza sepeti ---------- */
+async function magaza(m) {
+  console.log("Mağaza: " + m);
+  let betik; try { betik = Buffer.from(execFileSync(process.execPath, ["tools/sepet-olcum.js", m, "1"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }), "base64").toString("utf8"); } catch (e) { ok(m + ": ürün bulundu", false); return; }
+  adb("shell", "am", "force-stop", PK); adbS("logcat", "-c"); baslat();
+  const gun = fs.createWriteStream(path.join(OUT, m + ".log")), lc = spawn(ADB, ["logcat", "-v", "raw", "-s", "DIPBU-KAYIT:I", "AndroidRuntime:E"]); let tum = ""; lc.stdout.on("data", d => { tum += d; gun.write(d); });
+  try {
+    for (let i = 0; i < 3; i++) { const p = await uyg(); if (!p) break; await bekle(2500); try { await p.js(betik); } catch (e) {} p.kapat(); await bekle(2500); if (i === 1) foto(m + "-1-sepetim"); if (/sayfa geldi/.test(tum)) break; }
+    await kadar(() => /sayfa geldi/.test(tum), 30000); await bekle(5000); foto(m + "-2-hazirlik");
+    await kadar(() => /BITTI/.test(tum), 170000, 1000); await bekle(3000); foto(m + "-3-sonuc");
+    const son = (tum.match(/([\d.]+) BITTI ?(\w*)/) || []), durum = (tum.match(/durum: .*/g) || []).pop() || "";
+    ok(m + ": akış", son[2] === "pay", (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
+    if (son[2]) {   // kod almak için başka uygulamaya geçip simgeden dönen kullanıcı mağaza sayfasını yerinde bulmalı
+      tus("KEYCODE_HOME"); await bekle(1500); baslat(); await bekle(2000); foto(m + "-4-donus");
+      const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid);
+      const l = await (await fetch("http://127.0.0.1:9333/json")).json(); ok(m + ": başka uygulamadan dönünce mağaza sayfası durur", l.some(x => /^https:/.test(x.url) && !/localhost/.test(x.url)), l.map(x => x.url.slice(0, 80)).join(" "));
+    }
+    ok(m + ": çökme yok", !/FATAL EXCEPTION/.test(tum));
+  } finally { lc.kill(); gun.end(); }
+}
+
+try { if (process.env.YALNIZ_MAGAZA !== "1") await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} }
+for (const m of MAGAZA) try { await magaza(m); } catch (e) { ok(m + ": beklenmeyen hata", false, e.stack); try { foto(m + "-hata"); } catch (x) {} }
+const kayitlar = adbS("logcat", "-d", "-v", "time", "*:E"); fs.writeFileSync(path.join(OUT, "logcat-hatalar.txt"), kayitlar.split("\n").slice(-400).join("\n"));
+ok("uygulama hiç çökmedi", !new RegExp("FATAL EXCEPTION[\\s\\S]{0,200}" + PK.replace(".", "\\.")).test(kayitlar));
+fs.writeFileSync(path.join(OUT, "sonuc.json"), JSON.stringify(S, null, 1));
+const kalan = S.filter(x => !x.gecti); console.log("\n" + (S.length - kalan.length) + "/" + S.length + " geçti"); process.exit(kalan.length ? 1 : 0);

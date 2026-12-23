@@ -28,6 +28,7 @@
       "showSpinner": false
     },
     "LocalNotifications": {
+      "smallIcon": "ic_bildirim",
       "iconColor": "#d6143f"
     }
   }

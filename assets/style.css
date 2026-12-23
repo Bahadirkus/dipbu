@@ -2259,3 +2259,8 @@ button.cadres{width:calc(100% - 32px);text-align:left}
 .adr-l .p-row > svg{width:20px;height:20px;flex:none}
 .adr-v{flex:none}
 .adr-uyari{font-style:normal;color:var(--red)}
+
+/* Android uygulamasında klavye açıkken alttaki çubuklar görünmez (app.js, PLATFORM === "android") */
+html.klavye{--tabbar-h:0px}
+.klavye .tabbar,.klavye .actionbar{display:none}
+.klavye input,.klavye textarea{scroll-margin:72px 0 16px}

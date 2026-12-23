@@ -1,0 +1,7 @@
+<!-- Durum çubuğundaki bildirim simgesi: Dipbu'nun "d"si (assets/favicon.svg ile aynı çizim). Android yalnızca biçimini kullanır, rengini kendi verir. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="236" android:viewportHeight="236">
+    <group android:translateX="62" android:translateY="68">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="23" android:pathData="M50,50m-38.5,0a38.5,38.5 0,1 1,77 0a38.5,38.5 0,1 1,-77 0"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M77,-58h23v186h15l-26.5,26l-26.5,-26h15z"/>
+    </group>
+</vector>
