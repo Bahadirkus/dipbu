@@ -3993,7 +3993,7 @@
   /* Fiyatlar. Uygulamada YALNIZCA mağazanın (App Store / Google Play) verdiği fiyat yazılır: çekilen tutar odur; gelene kadar "…" görünür.
      Sitede yönetimden girilip yürürlüğe giren fiyat (HAK.fiyat). İndirim (üstü çizili fiyat, yüzde, tarih) yalnızca sunucudaki indirimli
      fiyat ekrandaki fiyatla aynıysa gösterilir; yıllık ve jeton karşılaştırmaları ekrandaki fiyatlardan hesaplanır. */
-  const FIYAT_ILK = { plus_aylik: 99, plus_yillik: 699, jeton_20: 49, jeton_40: 89, jeton_60: 119 }, FIYAT_MAGAZA = {};
+  const FIYAT_ILK = { plus_aylik: 99.99, plus_yillik: 699.99, jeton_20: 49.99, jeton_40: 89.99, jeton_60: 119.99 }, FIYAT_MAGAZA = {};
   const tlYazi = n => n.toLocaleString("tr-TR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL";
   const fiyatKayit = u => (HAK && HAK.fiyat && HAK.fiyat[u]) || { fiyat: FIYAT_ILK[u] };
   const fiyatYazi = u => SATIN ? FIYAT_MAGAZA[u] || "" : tlYazi(fiyatKayit(u).fiyat);

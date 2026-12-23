@@ -1,4 +1,4 @@
-/* Plus ve jeton fiyatlarının App Store'a yazılması ve geri okunması (api/magaza-fiyat.js, yonetim.html): gerçek Worker kodu, sahte App Store Connect. Ağa çıkmaz,
+/* Plus ve jeton fiyatlarının App Store'a yazılması ve geri okunması (api/magaza-fiyat.js, yonetim.html): gerçek Worker kodu, sahte App Store Connect ve Google Play. Ağa çıkmaz,
    gerçek fiyata dokunmaz.      npm i --no-save miniflare@4 && node tools/fiyat-testi.mjs      (miniflare yoksa atlanır) */
 import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url), KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -37,13 +37,28 @@ const apple = async req => {
   if ((m = /^\/v[12]\/(subscriptions|inAppPurchases)\/\w+\/pricePoints$/.exec(y)) && q("filter[territory]") === "TUR") return ver({ data: BASAMAK.map(f => nokta(m[1] === "subscriptions" ? "subscriptionPricePoints" : "inAppPurchasePricePoints", "TUR", f)) });
   return Response.json({ errors: [{ detail: "yol " + y }] }, { status: 404 });
 };
+// --- sahte Google Play: öteki ülke satırı ve kapalı plan aynen korunmalı ---
+const RSA = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }), SA = JSON.stringify({ client_email: "a@b", private_key: RSA.privateKey.export({ type: "pkcs8", format: "pem" }) });
+const para = n => ({ currencyCode: "TRY", units: String(Math.floor(n)), nanos: Math.round(n * 100) % 100 * 1e7 }), sayi = m => +m.units + (m.nanos || 0) / 1e9, P = { u: {}, yaz: [], mod: "" };
+const abo = (id, n) => { P.u[id] = { packageName: "app.dipbu", productId: id, listings: [{ languageCode: "tr-TR", title: id }], basePlans: [{ basePlanId: "eski", state: "INACTIVE", autoRenewingBasePlanType: {}, regionalConfigs: [{ regionCode: "TR", newSubscriberAvailability: true, price: para(1) }] }, { basePlanId: "ana", state: "ACTIVE", autoRenewingBasePlanType: { billingPeriodDuration: "P1M" }, regionalConfigs: [{ regionCode: "DE", newSubscriberAvailability: true, price: { currencyCode: "EUR", units: "3" } }, { regionCode: "TR", newSubscriberAvailability: true, price: para(n) }] }] }; };
+const jet = (id, n) => { P.u[id] = { packageName: "app.dipbu", productId: id, regionsVersion: { version: "2025/02" }, purchaseOptions: [{ purchaseOptionId: "satinal", state: "ACTIVE", buyOption: { legacyCompatible: true }, regionalPricingAndAvailabilityConfigs: [{ regionCode: "TR", availability: "AVAILABLE", price: para(n) }] }] }; };
+const play = async req => {
+  const u = new URL(req.url), y = u.pathname.split("/applications/app.dipbu")[1], id = y.split("/")[2]; if (req.headers.get("authorization") !== "Bearer play") return new Response("{}", { status: 401 });
+  if (P.mod === "yetkisiz") return Response.json({ error: { message: "no" } }, { status: 403 });
+  if (y === "/pricing:convertRegionPrices") return Response.json({ regionVersion: { version: "2025/03" } });
+  if (!P.u[id]) return Response.json({ error: { message: "yok" } }, { status: 404 });
+  if (req.method === "PATCH") { const g = await req.json(); P.yaz.push([y, u.searchParams.get("updateMask"), u.searchParams.get("regionsVersion.version"), g]); if (P.mod === "red") return Response.json({ error: { message: "Price out of range" } }, { status: 400 }); if (P.mod !== "gec") P.u[id] = g; return Response.json(g); }
+  return Response.json(P.u[id]);
+};
 const giris = { type: "ESModule", path: path.join(KOK, "api", "__test.js"), contents: `import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; import { fiyatTik } from "./magaza-fiyat.js"; export { Uye, Manken, Avatar, Bildirim };
 export class DefterT extends Defter { sql(s, b) { return this._q(s, ...(b || [])); } }
 export default { async fetch(r, env, ctx) { const y = new URL(r.url).pathname, D = env.DEFTER.get(env.DEFTER.idFromName("defter")); if (y === "/__tik") { await fiyatTik(env, D, true); return new Response("ok"); } if (y === "/__sql") { const g = await r.json(); return Response.json(await D.sql(g.s, g.b)); } return W.fetch(r, env, ctx); } };` };
 const kur = async ek => { const mf = new MF.Miniflare({ modules: [giris, ...fs.readdirSync(path.join(KOK, "api")).filter(f => f.endsWith(".js")).map(f => ({ type: "ESModule", path: path.join(KOK, "api", f), contents: oku("api", f) }))], modulesRoot: path.join(KOK, "api"), compatibilityDate: "2026-08-01",
-  outboundService: r => r.url.startsWith(ASC) ? apple(r) : new Response("yok", { status: 599 }), durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "Manken"], ["DEFTER", "DefterT"], ["AVATAR", "Avatar"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])),
+  outboundService: r => r.url.startsWith(ASC) ? apple(r) : r.url.includes("oauth2.googleapis.com") ? Response.json({ access_token: "play", expires_in: 3600 }) : r.url.startsWith("https://androidpublisher.googleapis.com") ? play(r) : new Response("yok", { status: 599 }), durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "Manken"], ["DEFTER", "DefterT"], ["AVATAR", "Avatar"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])),
   bindings: Object.assign({ YONETIM_PAROLA_OZETI: OZET, APPLE_IAP_ISSUER: "ekip-id" }, ek) }), U = String(await mf.ready).replace(/\/$/, "");
   const yon = async (yol, g) => { const r = await fetch(U + "/hak/yonetim/" + yol, { method: g ? "POST" : "GET", headers: { origin: KOKEN, "content-type": "application/json", "x-dipbu-yonetim": PAROLA }, body: g && JSON.stringify(g) }); return { st: r.status, j: await r.json() }; };
+  // Başlangıç fiyatları testinkiler olsun (gerçek listeye bağlı kalmasın)
+  await yon("ozet"); await fetch(U + "/__sql", { method: "POST", body: JSON.stringify({ s: "INSERT OR REPLACE INTO ayar (ad, deger) VALUES ('fiyat_ilk', ?)", b: [JSON.stringify({ plus_aylik: 99, plus_yillik: 699, jeton_20: 49, jeton_40: 89, jeton_60: 119 })] }) });
   return { mf, U, yon, f: async (urun, islem, ek) => { const r = await yon("fiyat", Object.assign({ urun, islem }, ek)); return Object.assign({ st: r.st }, r.j); }, bul: async u => (await yon("genel")).j.fiyatlar.find(x => x.urun === u), tik: () => fetch(U + "/__tik"), sql: async (s, ...b) => (await fetch(U + "/__sql", { method: "POST", body: JSON.stringify({ s, b }) })).json(), saglik: async () => (await (await fetch(U + "/saglik")).json()).fiyat }; };
 const acik = [];
 try {
@@ -79,7 +94,7 @@ try {
 
   // === Aksayan gönderimler ===
   A.mod = "red"; await f("jeton_60", "kaydet", { normal: 129.99, fiyat: 129.99 }); const r1 = await f("jeton_60", "gonder", { fiyat: 129.99, eski: 119 }), rb = await bul("jeton_60"); A.mod = "";
-  bak("Apple reddederse: fiyat değişmez, nedeni yazar, yeniden denenebilir", r1.st === 400 && /Price not allowed/.test(r1.hata) && rb.fiyat === 119 && rb.bekleyen.gonder.durum === "hata", [r1, rb]);
+  bak("Apple reddederse: fiyat değişmez, nedeni yazar, yeniden denenebilir", r1.st === 400 && /Price not allowed/.test(r1.hata) && rb.fiyat === 119 && rb.bekleyen.gonder.apple.durum === "hata", [r1, rb]);
   A.mod = "gec"; const g2 = await f("jeton_60", "gonder", { fiyat: 129.99, eski: 119 }), n = A.yaz.length, g3 = await f("jeton_60", "gonder", { fiyat: 129.99, eski: 119 }), v = await f("jeton_60", "vazgec"), k3 = await f("jeton_60", "kaydet", { normal: 99, fiyat: 99 }), c = await bul("jeton_60");
   bak("Apple aldı ama henüz görünmüyor: uygulandı denmez; ikinci kez gönderilmez, vazgeçilmez, üstüne yazılmaz", g2.st === 200 && !g2.uygulandi && c.fiyat === 119 && [g3, v, k3].every(x => x.st === 400) && A.yaz.length === n, [g2, g3, v, k3]);
   A.mod = ""; A.iap.i3 = [{ u: "TUR", f: 129.99 }]; await K.tik(); const c2 = await bul("jeton_60"); bak("sonraki okumada görününce kendiliğinden yürürlüğe girer", c2.fiyat === 129.99 && !c2.bekleyen, c2);
@@ -103,12 +118,44 @@ try {
     const $ = i => d.document.getElementById(i), kutu = u => d.document.querySelector('[data-fiyat="' + u + '"]'), bekle = async k => { for (let i = 0; i < 100 && !k(); i++) await new Promise(x => setTimeout(x, 30)); return k(); };
     $("parola").value = PAROLA; $("gir").click(); await bekle(() => kutu("plus_aylik")); const ilk = $("ozet").textContent; kutu("plus_aylik").querySelector("[data-fac]").click(); $("fn").value = $("fs").value = "99"; kutu("plus_aylik").querySelector('[data-fis="kaydet"]').click();
     await bekle(() => kutu("plus_aylik").querySelector('[data-fis="gonder"]')); const t1 = kutu("plus_aylik").textContent, n1 = A.yaz.length; kutu("plus_aylik").querySelector('[data-fis="gonder"]').click(); await new Promise(x => setTimeout(x, 150));
-    bak("sayfa: gönderimden önce eski fiyat, yeni fiyat ve aboneler sorulur; hayır denirse bir şey gitmez", /App Store'da 89/.test(ilk) && !/Mağazada değiştirdim/.test(t1) && /Şimdiki aboneler/.test(t1) && /Şimdi: 89[\s\S]*Yeni: 99[\s\S]*eski fiyatta kalır/.test(soru) && A.yaz.length === n1 && !/undefined|NaN|null/.test($("ozet").textContent), [t1, soru]);
+    bak("sayfa: gönderimden önce eski fiyat, yeni fiyat ve aboneler sorulur; hayır denirse bir şey gitmez", /App Store'da 89/.test(ilk) && !/Mağazada değiştirdim/.test(t1) && /şimdiki aboneler/i.test(t1) && /App Store'da şimdi: 89[\s\S]*Yeni: 99[\s\S]*eski fiyatta kalır/.test(soru) && A.yaz.length === n1 && !/undefined|NaN|null/.test($("ozet").textContent), [t1, soru]);
     if (process.env.EKRAN) fs.writeFileSync(process.env.EKRAN, d.document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ""));
     A.sub.s1.at(-1).d = "2026-12-02"; $("fk_plus_aylik").value = ""; evet = true; kutu("plus_aylik").querySelector('[data-fis="gonder"]').click(); await bekle(() => !kutu("plus_aylik").querySelector(".fbek"));
     bak("sayfa: evet denince gider, doğrulanınca yeni fiyat görünür; seçilen abone kuralı yazılır", A.yaz.length === n1 + 1 && !("preserveCurrentPrice" in A.yaz.at(-1)[1].data.attributes) && /yeni fiyata geçer/.test(soru) && (await bul("plus_aylik")).fiyat === 99 && !kutu("plus_aylik").querySelector(".fbek"), kutu("plus_aylik").textContent);
     d.location.hash = "ozet"; await new Promise(x => setTimeout(x, 60)); d.close();
   }
+
+  // === İki mağaza ===
+  Object.assign(A, { mod: "", sub: { s1: [{ f: 99, d: null }], s2: [{ f: 699, d: null }] }, iap: { i1: [{ u: "TUR", f: 49 }], i2: [{ u: "TUR", f: 89 }], i3: [{ u: "TUR", f: 119 }] }, temel: { i1: "TUR", i2: "TUR", i3: "TUR" } });
+  { const K = await kur({ APPLE_FIYAT_KEY: PEM, APPLE_FIYAT_KEY_ID: "FIYAT12345", GOOGLE_PLAY_SA: SA }), { f, bul } = K, sag = async () => (await (await fetch(K.U + "/saglik")).json()).fiyatGoogle; acik.push(K.mf);
+    await K.tik(); const s0 = await sag(), g0 = await bul("jeton_20"); await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 59.99 }); const t0 = await f("jeton_20", "gonder", { fiyat: 59.99, eski: 49 });
+    bak("Google'da ürün açılmadan: yalnız App Store'a gider, hata sayılmaz", s0.gecerli && s0.urun === 0 && !g0.google && t0.uygulandi && !P.yaz.length, [s0, g0, t0]);
+    abo("plus_aylik", 99); abo("plus_yillik", 699); jet("jeton_20", 49); jet("jeton_40", 89); jet("jeton_60", 119); await K.tik(); const s1 = await sag(), g1 = await bul("jeton_20");
+    bak("Google okunur: beş ürün, farklı kalan sayılır; Google'ın fiyatı deftere geçmez", s1.urun === 5 && s1.farkli === 1 && g1.google.fiyat === 49 && g1.fiyat === 59.99 && !P.yaz.length, [s1, g1]);
+    const n0 = A.yaz.length, es = await f("jeton_20", "gonder", { fiyat: 59.99, eski: 59.99, eskiGoogle: 49, esle: true });
+    bak("farklı kalan mağaza eşitlenir, öteki yeniden yazılmaz", es.uygulandi && A.yaz.length === n0 && sayi(P.u.jeton_20.purchaseOptions[0].regionalPricingAndAvailabilityConfigs[0].price) === 59.99 && P.yaz[0][1] === "purchaseOptions" && P.yaz[0][2] === "2025/02" && !(await bul("jeton_20")).bekleyen, [es, P.yaz]);
+    await f("plus_aylik", "kaydet", { normal: 119, fiyat: 119 }); const e1 = await f("plus_aylik", "gonder", { fiyat: 119, eski: 99 }), n1 = A.yaz.length, g2 = await f("plus_aylik", "gonder", { fiyat: 119, eski: 99, eskiGoogle: 99, koru: true }), b2 = await bul("plus_aylik"), x = P.u.plus_aylik.basePlans;
+    bak("tek onay iki mağazaya gider; ekranda Google fiyatı görünmeden onaylanamaz", e1.st === 400 && g2.uygulandi && A.yaz.length === n1 + 1 && b2.fiyat === 119 && b2.google.fiyat === 119 && !b2.bekleyen, [e1, g2, b2]);
+    bak("Google: yalnız açık planın Türkiye satırı değişir", sayi(x[1].regionalConfigs[1].price) === 119 && x[1].regionalConfigs[0].price.units === "3" && sayi(x[0].regionalConfigs[0].price) === 1 && P.yaz.at(-1)[1] === "basePlans" && P.yaz.at(-1)[2] === "2025/03", x);
+    P.mod = "red"; await f("jeton_40", "kaydet", { normal: 99, fiyat: 99 }); const r1 = await f("jeton_40", "gonder", { fiyat: 99, eski: 89, eskiGoogle: 89 }), c1 = await bul("jeton_40"), n2 = A.yaz.length; P.mod = "";
+    const r2 = await f("jeton_40", "gonder", { fiyat: 99, eski: 99, eskiGoogle: 89 }), c2 = await bul("jeton_40");
+    bak("Google almazsa: App Store yürür, eksik mağaza ve nedeni kalır; yeniden göndermek yalnız eksik olana gider", r1.st === 200 && !r1.uygulandi && c1.fiyat === 99 && c1.bekleyen.gonder.google.durum === "hata" && /out of range/.test(c1.bekleyen.gonder.google.neden) && r2.uygulandi && !c2.bekleyen && c2.google.fiyat === 99 && A.yaz.length === n2, [r1, c1, r2, c2]);
+    A.mod = "red"; await f("jeton_60", "kaydet", { normal: 129.99, fiyat: 129.99 }); const r3 = await f("jeton_60", "gonder", { fiyat: 129.99, eski: 119, eskiGoogle: 119 }), c3 = await bul("jeton_60"); A.mod = ""; await K.tik(); const c4 = await bul("jeton_60");
+    bak("App Store almazsa: defter eski fiyatta kalır, eksik mağaza yazar", r3.st === 200 && !r3.uygulandi && c4.fiyat === 119 && c3.google.fiyat === 129.99 && c4.bekleyen.gonder.apple.durum === "hata" && !c4.bekleyen.gonder.google, [r3, c3, c4]);
+    const r4 = await f("jeton_60", "gonder", { fiyat: 129.99, eski: 119, eskiGoogle: 129.99 }); bak("sonra App Store da alınca kapanır", r4.uygulandi && (await bul("jeton_60")).fiyat === 129.99, r4);
+    P.mod = "gec"; await f("jeton_60", "kaydet", { normal: 119, fiyat: 119 }); const r5 = await f("jeton_60", "gonder", { fiyat: 119, eski: 129.99, eskiGoogle: 129.99 }), n3 = P.yaz.length, r6 = await f("jeton_60", "gonder", { fiyat: 119, eski: 119, eskiGoogle: 129.99 }), r7 = await f("jeton_60", "uygula"); P.mod = ""; jet("jeton_60", 119); const r8 = await f("jeton_60", "uygula");
+    bak("Google'da geç görünen fiyat: yinelenmez, okununca kapanır", !r5.uygulandi && r6.st === 400 && r7.st === 400 && /Google Play/.test(r7.hata) && P.yaz.length === n3 && r8.st === 200 && !(await bul("jeton_60")).bekleyen, [r5, r6, r7, r8]);
+    P.mod = "yetkisiz"; const k1 = await f("jeton_40", "kaydet", { normal: 89, fiyat: 89 }), s2 = await sag(), g3 = await f("jeton_40", "gonder", { fiyat: 89, eski: 99, eskiGoogle: 99 }), c5 = await bul("jeton_40"); P.mod = "";
+    bak("Google izni yoksa: hangi izin gerektiği yazar, App Store çalışır, Google açık kalır", k1.st === 200 && /Manage store presence/.test(s2.hata) && g3.st === 200 && !g3.uygulandi && c5.fiyat === 89 && !!c5.bekleyen, [k1, s2, g3, c5]);
+    P.u.plus_yillik.basePlans[0].state = "ACTIVE"; await K.tik(); bak("iki açık plan varsa tahmin edilmez", /birden çok/.test((await sag()).hata)); P.u.plus_yillik.basePlans[0].state = "INACTIVE"; await K.tik();
+    let J; try { J = require("jsdom"); } catch (e) {}
+    if (J) { let soru = ""; await f("plus_aylik", "kaydet", { normal: 99, fiyat: 99 }); const d = new J.JSDOM(oku("yonetim.html"), { url: "https://dipbu.app/yonetim.html#fiyatlar", runScripts: "dangerously", beforeParse(w) { w.scrollTo = () => {}; w.confirm = m => { soru = m; return true; }; w.fetch = (u, o) => o ? fetch(K.U + new URL(u).pathname, { ...o, headers: { ...o.headers, origin: KOKEN } }) : Promise.reject(new Error("yok")); } }).window;
+      const $ = i => d.document.getElementById(i), kutu = u => d.document.querySelector('[data-fiyat="' + u + '"]'), bekle = async k => { for (let i = 0; i < 100 && !k(); i++) await new Promise(x => setTimeout(x, 30)); };
+      $("parola").value = PAROLA; $("gir").click(); await bekle(() => kutu("plus_aylik")); const t1 = kutu("plus_aylik").textContent, t2 = kutu("jeton_40").textContent; P.mod = "red"; kutu("plus_aylik").querySelector('[data-fis="gonder"]').click(); await bekle(() => /almadı/.test(kutu("plus_aylik").textContent)); const t3 = kutu("plus_aylik").textContent, s3 = soru; P.mod = "";
+      if (process.env.EKRAN) fs.writeFileSync(process.env.EKRAN + "2", d.document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ""));
+      kutu("plus_aylik").querySelector('[data-fis="gonder"]').click(); await bekle(() => !kutu("plus_aylik").querySelector(".fbek"));
+      bak("sayfa: iki mağaza tek onayda; biri almazsa hangisi olduğu ve nedeni yazar, yeniden gönderilince kapanır", /Mağazalara gönder/.test(t1) && /Google Play'de 119/.test(t1) && /Google Play'de 99/.test(t2) && /App Store: oldu/.test(t3) && /Google Play: almadı. .*out of range/.test(t3) && /Google Play'e yeniden gönder/.test(t3) && /App Store'da şimdi: 119[\s\S]*Google Play'de şimdi: 119/.test(s3) && !/App Store/.test(soru) && !kutu("plus_aylik").querySelector(".fbek") && !/undefined|NaN|null/.test($("ozet").textContent), [t1, t2, t3, s3, soru]);
+      d.location.hash = "ozet"; await new Promise(x => setTimeout(x, 60)); d.close(); } }
 } catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }
 for (const m of acik) await m.dispose();
 const kalan = sonuc.filter(x => !x).length; console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + sonuc.length + ")"); process.exit(kalan ? 1 : 0);
