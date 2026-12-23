@@ -21,7 +21,9 @@
      - Stokta olmayan beden yazılmaz. Sonuç: durum.u[adres] = [okunduğu an (dakika), [stoktaki bedenler], [bütün bedenler]].
        Okunamayan ürünün eski kaydına dokunulmaz (süresi dolunca kendiliğinden geçersiz olur: tools/feed/beden.js SINIR_DK).
      - Yönlendirilen sayfa ancak feed'deki barkod (gtin) sayfadaki bedenlerden birinin barkoduysa kabul edilir
-       (başka renge ya da kategoriye yönlenen adresten beden alınmaz).
+       (başka renge yönlenen adresten beden alınmaz). Mağazanın kendi kategori listesine yönlenen ürün kaldırılmıştır (sayfa-beden.js kategoriSayfasi):
+       stoksuz yazılır, başarısız istek sayılmaz (23 Aralık 2026: Columbia'da 50 böyle ürün sıranın başında toplanıp okumayı 209. istekte durdurdu).
+       Bir okumada bunlar isteklerin beşte birini geçerse mağaza arızalıdır, hiçbiri yazılmaz. Dün istenip okunamayan ürünler sıranın sonundadır.
      - Devre kesici: art arda 15 başarısız istek ya da 5 kez 429/503 olursa o mağaza o gün bırakılır.
      node tools/feed/beden-oku.js <beden-aday.json> <durum.json> */
 "use strict";
@@ -63,11 +65,12 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   await sleep(ara);
   // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
   const bugun = gunu(sim);
+  const kategori = [], takilan = a => !U[a[0]] && Q[a[0]] ? 1 : 0;
   const sira = liste.filter(([u, , , bizim]) => { const e = U[u];
     if (SP && e && e[3] && Math.abs(e[3] - bizim) >= 0.01) return true;   // fiyatı okumadan sonra değişti: eski okuma kullanılamaz, aynı gün bir kez daha okunur
     if ((e && gunu(e[0]) === bugun) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; }
     if (HIZLI && e && e[3] && sim - e[0] < 38 * 60) { st.gecerli++; return false; } return true; })
-    .sort((a, b) => (b[1] - a[1]) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
+    .sort((a, b) => (takilan(a) - takilan(b)) || (b[1] - a[1]) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
   let ardisik = 0, yogun = 0;
   const ts = Date.now();
   for (let i = 0; i < sira.length; i++) {
@@ -90,7 +93,8 @@ async function magaza(cfg, liste, D, t0, gunluk) {
     else if (r.st === 200) {
       const o = cfg.sayfa === "akinon" ? sayfa.akinonOku(r.body) : sayfa.nextOku(r.body);
       const yon = r.url && yolu(r.url) !== yolu(istek);
-      if (!o) st.okunamadi++;
+      if (!o && yon && new URL(r.url).origin === origin && sayfa.kategoriSayfasi(r.body)) { kategori.push(u); ok = true; }
+      else if (!o) st.okunamadi++;
       else if (yon && !(gt && (o.barkod || []).includes(gt))) st.yonlendi++;
       else {
         const stok = cfg.sayfa === "akinon" && o.urunStok === false ? [] : o.stok;
@@ -104,6 +108,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
     if (ardisik >= 15) { st.durdu = "art arda 15 başarısız istek (son: " + (r.st || r.err) + ")"; st.kalan = sira.length - i - 1; break; }
     await sleep(ara);
   }
+  if (kategori.length <= Math.max(5, st.istek / 5)) { kategori.forEach(u => { U[u] = [dk(), [], []]; st.kalkmis++; }); } else st.yonlendi += kategori.length;
   st.sure = Math.round((Date.now() - ts) / 1000);
   const g = gunluk[s] = gunluk[s] || {}; g[gunAnahtari()] = (g[gunAnahtari()] || 0) + st.istek;
   return st;
