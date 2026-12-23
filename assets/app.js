@@ -8391,7 +8391,8 @@
       case "hakkinda": case "gizlilik": case "kosullar": r = scrInfo(parts[0]); break;
       default: r = scrNotFound();
     }
-    document.title = (r && r.yok ? "Sayfa bulunamadı" : title || TITLES[parts[0]] || "Giyim, ayakkabı ve takı indirimleri tek yerde") + " · Dipbu";   // ana sayfa: index.html <title> ve tools/build-pages.js HOME_T ile aynı metin
+    const ad = r && r.yok ? "Sayfa bulunamadı" : title || TITLES[parts[0]];
+    document.title = ad ? ad + " · Dipbu" : "Dipbu: giyim, ayakkabı ve takı indirimleri tek yerde";   // ana sayfa: index.html <title> ve tools/build-pages.js HOME_BASLIK ile aynı metin
     const app = document.getElementById("app");
     // Aynı ekran yenilenirken (katalog parçası indi…) arama kutusuna yazmaya devam edilebilsin: odak, yazı ve öneriler korunur
     const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || opts.keepChips !== false) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;
