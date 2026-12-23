@@ -156,4 +156,5 @@ Set adı `denetim` ile başlarsa `olcum.mjs` canlıdaki yolu izler: ürün foto�
 (elle konmuş `fark` alanıyla karşılaştırılır; görseller ölçümden sonra depodan silinir).
 - Neden uymuyordu: kaban fotoğrafı pantolonla yarım panoda küçük kalıyor, istemde boy, yaka ve düğme yazmıyordu. 22 kombinin 20'si denetimden geçmiyordu.
 - Kaban kendi panosunda + fotoğraftan okunan biçim istemde: yayına girecek haftanın 14 kombininden 10'u ilk görselde geçti.
-- Denetimin kaçırdığı: geçen 24 görselin 3'ünde küçük fark vardı (bir yaka biçimi, iki renk tonu). Yani yanlış "uyuyor" oranı yaklaşık 8'de 1.
+- Denetimin kaçırdığı: geçen 24 görselin 5'inde küçük fark vardı (3'ü aynı montun saks mavisi soluk, bir yaka biçimi, bir renk tonu). Yani yanlış "uyuyor" oranı yaklaşık 5'te 1.
+  Saks/kobalt sonradan isteme "royal blue" diye yazıldı; etkisi ayrıca ölçülmedi.
