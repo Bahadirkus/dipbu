@@ -3011,6 +3011,20 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("sepette geçerli fiyat, süzgeç: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
     } finally { SAHTE.clear(); }
   });
+  /* Telefondaki eski paketler bugünün listesini eski kodla okur (tools/eski-surum.js): süzgeç, arama ve sepet fiyatlı kart onlarda da çalışır */
+  bolum(40, async () => {
+    const D = path.join(__dirname, "eski"), L = katVar && fs.existsSync(D) ? fs.readdirSync(D).filter(f => /\.js$/.test(f)) : [];
+    if (!L.length) { console.log("NOT: eski sürüm yok, eski uygulama testleri atlandı"); return; }
+    for (const f of L) { const ad = "eski uygulama " + f.slice(0, -3) + ": "; SAHTE.set("/assets/app.js", fs.readFileSync(path.join(D, f), "utf8"));
+      try {
+        for (const kat of ["taki", "gomlek"]) { const t = await ac("/urun/" + kat), c = [...t.d.querySelectorAll(".falt a.ac")].filter(x => x.querySelector(".n")).pop(), n = c ? +c.querySelector(".n").textContent.replace(/\D/g, "") : 0, hepsi = t.adet(), tur = c ? c.textContent : "";
+          if (c) { c.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await t.durul(); }
+          bak(ad + kat + " kategorisinde tür süzgeci çalışır", n > 0 && n < hepsi && t.adet() === n && t.kart() === Math.min(60, n) && !t.hatalar.length, tur + " → " + t.adet() + " / " + hepsi + " · " + t.kart() + " kart " + t.hatalar.join(" · ")); t.w.close(); }
+        const t = await ac("/ara?q=" + encodeURIComponent("siyah gömlek")); bak(ad + "yazıyla arama tek dizinden sonuç verir", t.kart() > 0 && t.istenen.length < 80 && !t.hatalar.length, t.adet() + " ürün, " + t.istenen.length + " dosya " + t.hatalar.join(" · ")); t.w.close();
+        const s = await ac("/urun/gomlek?k=all&s=ucuz"), fiyat = [...s.d.querySelectorAll(".pcard")].filter(k => !/Sepette/.test(k.textContent)).map(k => +((k.querySelector(".price b, .pprice b, b") || {}).textContent || "").replace(/[^\d,]/g, "").replace(",", ".")).filter(Boolean);
+        bak(ad + "en düşük fiyat sıralaması çalışır", s.kart() === 60 && fiyat.every((v, i) => !i || v >= fiyat[i - 1] - 0.01) && !s.hatalar.length, fiyat.slice(0, 6).join(" ") + " … " + fiyat.slice(-2).join(" ") + " " + s.hatalar.join(" · ")); s.w.close();
+      } finally { SAHTE.clear(); } }
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }

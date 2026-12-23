@@ -64,6 +64,11 @@ jobs:
       # Ana sayfa bu küçük listeyle hemen açılır, tam liste arkadan iner.
       - name: İlk ekran listesini üret
         run: node tools/build-ilk.js
+      # Telefondaki eski paketlerin kodu: test, bugünün listesini onunla da açar (tools/eski-surum.js)
+      - name: Eski uygulama sürümlerini al
+        run: |
+          for i in 1 2 3; do node tools/eski-surum.js "https://github.com/$GITHUB_REPOSITORY" tools/eski && exit 0; sleep $((i * 5)); done
+          echo "::warning::Eski sürümler alınamadı, bu yayında denenmeyecek"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Hızlı denetimler ve günün kombini
