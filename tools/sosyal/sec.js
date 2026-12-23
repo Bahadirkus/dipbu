@@ -64,7 +64,7 @@ function onayliGonderi(W, gun, durum, gecmis, simdi) {
   const yazi = `Reklam · Fiyatı yeni düşen ${l.length} ürün. En yüksek düşüş: ${urunler[0].fark}\n\n`
     + urunler.map((x, i) => `${i + 1}. ${x.b} ${x.n}\nÖnceki fiyat: ${x.eski} · Yeni fiyat: ${x.f}${x.magaza === x.b ? "" : " · " + x.magaza}`).join("\n\n")
     + `\n\nÖnceki fiyatlar, Dipbu'nun düşüşten önce kaydettiği en düşük fiyatlardır.\n\nBu ürünlerin sayfası: dipbu.app/k/${no}\nSayfaya profildeki bağlantıdan da ulaşabilirsin.\n\n${SON(gun)}\n\n#indirim #modaindirimi #dipbu`;
-  return { tur: "onayli", bicim: "kaydirmali", gun, no, ham: l, baslik: `Fiyatı yeni düşen ${l.length} ürün`, urunler, yazi, yapayZeka: false, urunAdres: l.map(x => x.u), taki: l.some(x => x.p === "taki") };
+  return { tur: "onayli", bicim: "kaydirmali", gun, no, ham: l, baslik: `Fiyatı yeni düşen ${l.length} ürün`, urunler, yazi, urunAdres: l.map(x => x.u), taki: l.some(x => x.p === "taki") };
 }
 
 // Kasım-mart: yazlık parça ve üstünde dış giyim olmayan elbise paylaşılmaz
@@ -83,7 +83,7 @@ function kombinAl(V, gun, cins, bugun) {
   if (!mevsimUygun(G, bugun)) return null;
   return { G, parca, cins, gun, toplam: parca.reduce((t, p) => t + p.fiyat, 0) };
 }
-/* Manken görseli yalnızca bugün ve yarının kombinleri için hazır olur (api/manken.js gkMankenUret): önce bugünkü, olmazsa yarınki. */
+/* Önce bugünkü kombin, uygun değilse yarınki. */
 /* Videonun ilk iki saniyesi: iki açılış döner (günde iki gönderi olduğundan sıra 0-1-1-0: aynı açılış hep aynı cinse düşmez); hangisinin kullanıldığı pakete ve kayda yazılır, izlenmeler karşılaştırılır.
    tavan yalnızca üst, alt ve ayakkabı birlikteyse; rakam toplamın 500'e yuvarlanmış üstüdür, yani hep doğrudur. Koşulu tutmayan yerine soru.
    Farklı markaların parçalarını fiyatla karşılaştıran açılış yazılmaz (Bahadir, 23 Aralık 2026). */
@@ -99,8 +99,8 @@ function kombinGonderi(W, gun, cins, durum, simdi = Date.now()) {
   const { G, parca, toplam } = K, ust = G.baslik, no = yeniNo(durum), moda = typeof G.moda === "string" ? kisa(G.moda.trim(), 60) : "", cumle = moda && typeof G.modaCumle === "string" ? G.modaCumle.trim() : "";   // moda: kombinin izlediği trendin kısa adı (varsa)
   const yazi = `Reklam · ${CINS[cins]} kombini, toplam ${tam(toplam)}\nTema: ${ust}\n${moda ? "Sezonun modası: " + moda + "\n" + (cumle ? cumle + "\n" : "") : ""}\n`
     + parca.map(p => `${p.b} ${p.n}: ${p.f}`).join("\n")
-    + `\n\nBu kombinin sayfası: dipbu.app/k/${no}\nBedenleri ve güncel fiyatları orada görebilirsin. Sayfaya profildeki bağlantıdan da ulaşabilirsin.\n\nGönderideki manken yapay zekâ ile oluşturulmuştur, ürünler mağazalarda satıştadır. ${SON(gun)}\n\n#kombin #${cins === "kadin" ? "kadınkombin" : "erkekkombin"} #dipbu`;
-  return { tur: "kombin", bicim: "video", acilis: acilis(no, parca, toplam), gun, cins, no, ham: G.parcalar, k: G.k, ortam: G.ortam, stil: G.stil, moda, baslik: ust, parca, toplam, toplamYazi: tam(toplam), mnk: G.mnk, yazi, yapayZeka: true, kisi: CINS[cins], urunAdres: [], kombin: K.gun + "|" + cins };
+    + `\n\nBu kombinin sayfası: dipbu.app/k/${no}\nBedenleri ve güncel fiyatları orada görebilirsin. Sayfaya profildeki bağlantıdan da ulaşabilirsin.\n\nFotoğraflar mağazaların kendi ürün fotoğraflarıdır. ${SON(gun)}\n\n#kombin #${cins === "kadin" ? "kadınkombin" : "erkekkombin"} #dipbu`;
+  return { tur: "kombin", bicim: "video", acilis: acilis(no, parca, toplam), gun, cins, no, ham: G.parcalar, k: G.k, ortam: G.ortam, stil: G.stil, moda, baslik: ust, parca, toplam, toplamYazi: tam(toplam), mnk: G.mnk, yazi, kisi: CINS[cins], urunAdres: [], kombin: K.gun + "|" + cins };
 }
 /* Bir yuvanın (erkek, kadin) gönderisi: uygun kombin yoksa Dipbu onaylı (günde en çok bir kez), o da yoksa hiçbir şey. disi: denenip görseli alınamayan türler */
 function gonderi(W, gun, durum, gecmis, simdi, disi, yuva) {

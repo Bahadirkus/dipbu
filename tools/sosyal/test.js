@@ -32,7 +32,10 @@ const kg = (W, g = P) => S.kombinGonderi(W, g, "kadin", {}, PS);
 t("açıklamada o gönderinin sayfası var, numara ilerler", O.yazi.includes("dipbu.app/k/1\n") && S.gonderi(kur(dort), GUN, { no: 4 }, G0(dort), SIMDI, [], "onayli").no === 5);
 t("uygun kombin yoksa Dipbu onaylı, günde en çok bir kez", S.gonderi(kur(dort), GUN, {}, G0(dort), SIMDI, [], "erkek").tur === "onayli" && !S.gonderi(kur(dort), GUN, { paket: { [GUN + "|erkek"]: { tur: "onayli" } } }, G0(dort), SIMDI, [], "kadin"));
 t("her gün bir erkek, bir kadın", require("./ayar").gunluk.map(x => x.tur + x.saat).join() === "erkek18:30,kadin20:30");
-t("uygun kombin: toplam doğru, yapay zekâ işaretli", kg(V(uygun)).toplam === 3600 && kg(V(uygun)).yapayZeka && kg(V(uygun)).yazi.includes("3.600 TL") && kg(V(uygun)).yazi.includes("yapay zekâ"));
+t("uygun kombin: toplam doğru, açıklamada yazar", kg(V(uygun)).toplam === 3600 && kg(V(uygun)).yazi.includes("3.600 TL"));
+{ const T = require("./tasarim"), G = kg(V({ ...uygun, moda: "Bordo" })); G.parca.forEach(p => p.veri = "data:," + p.rol); const h = T.video(G), g = [...h.matchAll(/<img[^>]*src="([^"]+)"/g)].map(m => m[1]).filter(a => !/svg/.test(a));
+  t("videoda ve açıklamada yapay zekâ mankeni yok: yalnız ürün fotoğrafları", new Set(g).size === 3 && g.every(a => /^data:,(ust|alt|ayak)$/.test(a)) && !/manken|yapay zek/i.test(h.replace(/<style>[\s\S]*?<\/style>/, "") + G.yazi));
+  t("video müziğin vuruşuyla biter, moda adı ve toplam yazar", Math.abs(T.sureOf(G) / require("./ses").VURUS % 1) < 1e-6 && h.includes("Bordo") && h.includes("3.600 TL")); }
 t("moda adı varsa açıklamada, yoksa satır yok", kg(V({ ...uygun, moda: "Bordo ve gri" })).yazi.includes("\nSezonun modası: Bordo ve gri\n\n") && !kg(V(uygun)).yazi.includes("modası"));
 t("moda cümlesi adın altında, ad yoksa yazılmaz", kg(V({ ...uygun, moda: "Bordo", modaCumle: "Kışın rengi bordo." })).yazi.includes("\nSezonun modası: Bordo\nKışın rengi bordo.\n\n") && !kg(V({ ...uygun, modaCumle: "Kışın rengi bordo." })).yazi.includes("Kışın rengi"));
 t("10.000 TL üstü yerine yarınki kombin", kg(V(K(pc("ust", 7500), pc("alt", 1500), pc("ayak", 1500)), uygun)).kombin === "2026-12-25|kadin");
@@ -50,7 +53,7 @@ t("görseldeki kısa ad ürünün kendi adından", [["Uzun Kollu Kruvaze Ekose K
 const D = fs.mkdtempSync(path.join(os.tmpdir(), "sosyal-"));
 try {
   const { paketle } = require("./paketle"), C = path.join(D, "cikti"), DF = path.join(D, "durum.json"); fs.mkdirSync(C); for (const f of ["kadin.mp4", "erkek.mp4", "kadin-hikaye.jpg", "erkek-hikaye.jpg"]) fs.writeFileSync(path.join(C, f), f);
-  const g = (gun, yuva, no, o) => ({ yuva, tur: "kombin", bicim: "video", gun, saat: yuva === "erkek" ? "18:30" : "20:30", yazi: "Reklam " + no, yapayZeka: true, dosyalar: [yuva + ".mp4"], hikaye: yuva + "-hikaye.jpg", urunAdres: ["https://x/" + no], kombin: gun + "|" + yuva, sayfa: { no, tur: "onayli", gun, baslik: "Başlık", parcalar: [{ u: "https://x/1", b: "Marka", n: "Ürün", f: 100 }] }, ...o });
+  const g = (gun, yuva, no, o) => ({ yuva, tur: "kombin", bicim: "video", gun, saat: yuva === "erkek" ? "18:30" : "20:30", yazi: "Reklam " + no, dosyalar: [yuva + ".mp4"], hikaye: yuva + "-hikaye.jpg", urunAdres: ["https://x/" + no], kombin: gun + "|" + yuva, sayfa: { no, tur: "onayli", gun, baslik: "Başlık", parcalar: [{ u: "https://x/1", b: "Marka", n: "Ürün", f: 100 }] }, ...o });
   const calis = (...l) => { fs.writeFileSync(path.join(C, "gonderiler.json"), JSON.stringify(l)); return paketle(C, DF); }, oku = f => JSON.parse(fs.readFileSync(path.join(D, f))), var_ = f => fs.existsSync(path.join(D, f));
   t("iki gönderi paketlenir, saat sırasıyla", calis(g(GUN, "kadin", 1), g(GUN, "erkek", 2)) === 2 && oku("paket/paket.json").map(x => x.yuva).join() === "erkek,kadin");
   const p = oku("paket/paket.json")[1];
