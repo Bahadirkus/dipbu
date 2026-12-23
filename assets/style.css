@@ -2148,6 +2148,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ks-alt{position:absolute;right:12px;bottom:12px}
 .ks .pcard{min-height:95px}
 .ks .p-price{padding-right:92px}
+@media (min-width:360px) and (max-width:401px){.ks .pcard{min-height:112px}}   /* eski fiyatı olmayan parçada düğme ürün adının ikinci satırına binmesin */
 .ks .pbk{justify-self:start}
 .ks:has(.pbk) .p-price{padding-right:0}   /* düğme "Sepette … TL" etiketinin yanında durur, fiyat satırı serbest */
 @media (max-width:459px){.ks:has(.pbk){flex-wrap:wrap;row-gap:4px}.ks:has(.pbk) .pcard{flex:1 0 100%}.ks:has(.pbk) .ks-alt{position:static;margin-left:auto}}   /* etiketle yan yana sığmıyorsa düğme alt satıra iner */
@@ -2178,6 +2179,13 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
   .ai-yeni:has(+ .jt-pill){width:36px;padding:0;justify-content:center}
   .ai-yeni:has(+ .jt-pill) span{display:none}
 }
+/* Geri düğmesi de varken (kayıtlı kombin, günün kombini) "Dipbu AI" kesilmesin */
+@media (max-width:399px){
+  .ai-bar [data-back] ~ .ai-yeni{width:36px;padding:0;justify-content:center}
+  .ai-bar [data-back] ~ .ai-yeni span{display:none}
+}
+@media (max-width:379px){.ai-bar .appbar-in:has([data-back]){gap:2px}}
+@media (max-width:349px){.ai-bar .appbar-in:has([data-back]):has(.jt-pill) .ai-gec{display:none}}   /* Geçmiş, alt menüdeki AI'da durur */
 
 /* ===== Kişi ekle / düzenle (22 Ara): Profil'deki gibi gruplu satırlar. Solda ad, sağda değer; beden, numara ve marka
    seçenekleri sayfada değil, satıra dokununca açılan alt sayfada. ===== */
