@@ -1057,8 +1057,7 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .mr-a b{font-weight:650;color:var(--ink)}
 .mr-b{font-size:12px;color:var(--muted);line-height:1.4}
 .mr-star{position:absolute;right:-6px;top:50%;transform:translateY(-50%)}
-.it-track li.onayli>span{display:flex;flex-direction:column}
-.it-track li.onayli small{font-size:12px;color:var(--muted);margin-top:1px}
+.it-track li.onayli small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
 
 /* Renk seçimi (ürün sayfası): fotoğraflı küçük kutular, seçili olan koyu çerçeveli */
 .it-rn{margin:16px 0 4px}

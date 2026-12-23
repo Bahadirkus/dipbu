@@ -4,7 +4,10 @@
    Kullanım: node tools/build-suzgec.js <katalog klasörü> [data/products.js]
    Çıktı: <katalog klasörü>/suzgec.js   (yayın sırasında üretilir, depoya girmez)
    Satır: [fiyat, eski fiyat (0 = indirim yok), cinsiyet, bedenler ("|" ile; bedenlerde virgül olabiliyor: 36,5), marka sırası,
-           dip listesindeki sırası (yoksa -1), alt tür sırası (KATSUZ.t[kategori] içinde, 1'den; yoksa 0), renk maskesi (tools/renk.js), model (aynı modelin renkleri; varsa)] — sondaki boş alanlar yazılmaz.
+           dip listesindeki sırası (yoksa -1), alt tür sırası (KATSUZ.t[kategori] içinde, 1'den; yoksa 0), renk maskesi (tools/renk.js), model (aynı modelin renkleri; varsa), ödenecek tutar (yalnızca fiyat sepette
+           geçerliyse; o zaman ilk alan etiket fiyatıdır)] — sondaki boş alanlar yazılmaz.
+   İlk alan etiket fiyatıdır, çünkü sürüm 222-225 (telefondaki paketler dahil) yüklenen ürünün etiketiyle karşılaştırır; tutmazsa dizini
+   bırakıp süzülmemiş listeyi gösterir. Alanların anlamı bu yüzden değiştirilmez, yeni bilgi sona eklenir.
    Satırların sırası katalog dosyalarındaki sırayla birebir aynıdır: p = [[kategori, parça, adet], ...]. */
 const fs = require("fs"), path = require("path"), { renkBul, PALET } = require("./renk.js");
 const DIR = process.argv[2] || "data/katalog", PJS = process.argv[3] || "data/products.js";
@@ -51,11 +54,11 @@ Object.keys(K).sort().forEach(k => {
   d.r.forEach(a => {
     const marka = a[7] || "";
     let bi = o.b.indexOf(marka); if (bi < 0) { bi = o.b.length; o.b.push(marka); }
-    const row = [a[1], a[2] || 0, a[5] || "", (a[6] || []).join("|"), bi];
+    const et = a[12] > a[1] ? a[12] : 0, row = [et || a[1], a[2] || 0, a[5] || "", (a[6] || []).join("|"), bi];
     const di = dipSira.get(d.ub + a[3]), at = altBul(p, a[0]);
     if (di != null) dipli++;
     const rk = renkBul(a[9], a[0]); if (rk) renkli++;
-    row._e = { di: di != null ? di : -1, at, rk, md: a[10] || "", p, ad: aramaMetni(a[0], d.ub + a[3]) };           // ek alanlar: alt türler numaralandıktan sonra satıra yazılır
+    row._e = { di: di != null ? di : -1, at, rk, md: a[10] || "", bp: et ? a[1] : 0, p, ad: aramaMetni(a[0], d.ub + a[3]) };           // ek alanlar: alt türler numaralandıktan sonra satıra yazılır
     o.r.push(row); toplam++;
   });
 });
@@ -70,7 +73,7 @@ const adlar = {};
 Object.keys(m).forEach(s2 => { adlar[s2] = m[s2].r.map(r => r._e.ad); });
 Object.values(m).forEach(o => o.r.forEach(r => {
   const e = r._e; delete r._e;
-  if (e.md) r.push(e.di, e.at, e.rk || 0, e.md); else if (e.rk) r.push(e.di, e.at, e.rk); else if (e.at) r.push(e.di, e.at); else if (e.di >= 0) r.push(e.di);
+  if (e.bp) r.push(e.di, e.at, e.rk || 0, e.md, e.bp); else if (e.md) r.push(e.di, e.at, e.rk || 0, e.md); else if (e.rk) r.push(e.di, e.at, e.rk); else if (e.at) r.push(e.di, e.at); else if (e.di >= 0) r.push(e.di);
 }));
 const js = "/* Dipbu süzgeç dizini · " + toplam + " ürün · tools/build-suzgec.js yazar, elle düzenlenmez. */\nwindow.KATSUZ = " +
   JSON.stringify({ n: toplam, dk, t, rk: PALET, m }) + ";\n";

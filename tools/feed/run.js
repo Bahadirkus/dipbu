@@ -29,6 +29,7 @@ const AYIR = require("./ayir.js");   // aynı grupta ve renkte duran ayrı model
 const SINIF = require("./sinif.js");   // kategori ve kimin için (kadın / erkek / çocuk) kuralları
 let BDURUM = { v: 1, u: {} };
 const SEPETTE = require("./sepette.js");
+const SAKLI = require("./sakli.js");   // son okunan feed dosyaları: sayfa okumasından sonra yeniden kullanılır, feed'e istek gitmez
 const BADAY = {};   // mağaza → sayfası okunacak ürünler (katalog dalına beden-aday.json olarak yazılır)
 const kucukTR = s => String(s || "").toLocaleLowerCase("tr-TR");
 /* Marka adı (stores.json): "markaAd" feed'deki yazımı sitedeki yazıma çevirir ("TAÇ" → "Taç", "LumberJack" → "Lumberjack");
@@ -100,14 +101,15 @@ const G = { female: "kadın", male: "erkek", unisex: "unisex", kadin: "kadın", 
 
 // Bir feed'i parça parça okur (Koton gibi büyük feed'ler belleğe tek seferde alınmaz); her <item> için fn çağrılır
 async function eachItem(url, fn) {
-  const r = await fetch(url, { headers: { "User-Agent": "Dipbu feed okuyucu (dipbu.app)" }, signal: AbortSignal.timeout(300000) });
+  const r = await SAKLI.getir(url, () => fetch(url, { headers: { "User-Agent": "Dipbu feed okuyucu (dipbu.app)" }, signal: AbortSignal.timeout(300000) }));
   if (!r.ok) throw new Error("HTTP " + r.status);
   /* Feed dosyasının sunucudaki üretim zamanı: okuma sıklığını belirlemek için kayda geçer (ek istek maliyeti yok) */
   global.__feedTazelik = { lm: r.headers.get("last-modified") || "", etag: (r.headers.get("etag") || "").slice(0, 24), age: r.headers.get("age") || "" };
   const dec = new TextDecoder(); let buf = "", n = 0;
-  const rd = r.body.getReader();
+  const rd = r.body.getReader(), kopya = SAKLI.yazar(url, global.__feedTazelik);
   for (;;) {
-    const { value, done } = await rd.read(); if (done) break;
+    const { value, done } = await rd.read(); if (done) { await kopya.bitir(); break; }
+    await kopya.ekle(value);
     buf += dec.decode(value, { stream: true });
     let e; while ((e = buf.indexOf("</item>")) >= 0) { const s = buf.lastIndexOf("<item>", e); if (s >= 0) { fn(buf.slice(s + 6, e)); n++; } buf = buf.slice(e + 7); }
   }
