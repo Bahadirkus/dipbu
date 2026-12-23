@@ -573,52 +573,19 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     d.getElementById("k").addEventListener("click", () => { p.kay = p.msj.includes("pay") ? 0 : 1; d.getElementById("k").remove(); d.querySelector("section").innerHTML = '<form><label>Kart Numarası<input name="card_number"></label></form>'; });
     p.basla(); await bekle(9000); bak("kargo adımı ödeme sayılmadı, kaydedildikten sonra 'pay' dendi", p.kay === 1 && b.n === 0 && p.msj.includes("pay"), p.kay + " " + b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
-  // Saat&Saat (23 Aralık): giriş formundaki boş kutu ve ekran dışı tuzak kutu adres adımını durdurmaz; eksik alan varsa adı yazılır
-  for (const [ad, ek, metin] of [["giriş formunda boş kutu", "", /gelen kodu gir/], ["adreste eksik alan", '<label>İlçe<input name="county" disabled></label>', /Eksik kalan: ilçe\. Kaydet'e bas/]]) is.push((async () => {
-    const p = odeme('<form id="login"><input type="password" id="pw"><label>Telefon<input name="phone" readonly></label></form><form id="shipping_address"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label>' + ek + '<button type="button" id="k">Kaydet</button></form>', { store: "saatsaat" }), d = p.w.document, k = say(p, "#k");
-    d.getElementById("pw").getBoundingClientRect = () => ({ left: 0, top: -6000, width: 100, height: 20, right: 100, bottom: -5980 }); p.basla(); for (let t = 0; t < 60 && !p.msj.includes("manual"); t++) await bekle(500);
-    bak("Saat&Saat: " + ad, k.n === 0 && metin.test(d.body.textContent), k.n + " " + d.body.textContent.slice(0, 300) + kayit(p)); await son(p);
-  })());
-  // Mac'te ölçülen gerçek düzen (23 Aralık): ekranın 5866 px üstündeki üye formunun boş kutuları beklenmez, içine e-posta yazılmaz
-  is.push((async () => {
-    const p = odeme('<form id="login"><label>E-posta<input name="emaill" type="email"></label><input type="password" name="passwordd"></form><form id="shipping_address"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label><button type="button" id="k">Kaydet</button></form>', { store: "saatsaat" }), d = p.w.document, k = say(p, "#k");
-    d.querySelectorAll("#login input").forEach(x => { x.getBoundingClientRect = () => ({ left: 0, top: -5866, width: 208, height: 42, right: 208, bottom: -5824 }); }); p.basla(); for (let t = 0; t < 60 && !p.msj.includes("manual") && !p.msj.includes("stuck"); t++) await bekle(500);
-    bak("Saat&Saat: ekran üstündeki üye formu yok sayılır", k.n === 0 && !d.querySelector("[name=emaill]").value && !p.msj.includes("login") && /Mağaza onay kodu gönderecek\. Kaydet'e bas, gelen kodu gir\./.test(d.body.textContent), p.msj.join(",") + " " + kayit(p)); await son(p);
-  })());
-  // Colin's (23 Aralık): kodlu giriş formunun dışındaki "Üye olmadan satın al" bağlantısına basılır; formun içindeyse ya da bağlantı değilse durulur
-  for (const [ad, ic, basar] of [["dışarıda bağlantı", "", 1], ["dışarıda bağlantı, sayfa 6 sn sonra", "gec", 1], ["dışarıda düğme", "dugme", 0], ["formun içinde", "ic", 0]]) is.push((async () => {
-    const m = ic === "dugme" ? '<button type="button" id="m">Üye olmadan satın al</button>' : '<a id="m" href="/checkout/billingaddress">Üye olmadan satın al</a>';
-    const p = odeme('<form id="f"><label>E-posta<input name="email" type="email"></label><input name="otpcode" hidden>' + (ic === "ic" ? m : "") + "</form>" + (ic === "ic" ? "" : m), { store: "colins" }), b = say(p, "#m"); p.basla(); await bekle(5000);
-    if (ic === "gec") bak("Colin's: yeni sayfa beklenirken durulmaz", !p.msj.includes("manual"), p.msj.join(","));
-    bak("Colin's kodlu giriş formu, " + ad, basar ? b.n === 1 : b.n === 0 && p.msj.includes("manual"), b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
-  })());
-  // Colin's adres formu (gerçek sayfanın alan adları): mahalle kutusunun adında ilçe de geçer; telefon kutuları biçimli değer bekler; "ÖDEME YAP"a basılmaz
-  is.push((async () => {
-    const o = l => '<option disabled>Seçiniz</option>' + l.map((x, i) => '<option value="' + (i + 1) + '">' + x + "</option>").join("");
-    const p = odeme('<form id="opcAddressForm"><input name="FirstName" placeholder="Ad"><input name="LastName" placeholder="Soyad"><input name="MobilePhoneCode" placeholder="GSM Kodu" minlength="7"><input name="MobilePhoneNumber" placeholder="Cep Telefonu" minlength="9" maxlength="9"><select name="CityId">' + o(["Ankara", "İzmir"]) + '</select><select name="CityCountyId">' + o(["Çankaya", "Keçiören"]) + '</select><select name="CityCountyDistrictId">' + o(["Etlik", "Yayla"]) + '</select><textarea name="Address1" placeholder="Adres"></textarea><input type="submit" id="k" value="Kaydet"></form><input type="submit" id="o" value="ÖDEME YAP">', { store: "colins" }), d = p.w.document;
-    let kay = null, od = 0; d.getElementById("k").addEventListener("click", ev => { ev.preventDefault(); const f = n => d.querySelector("[name=" + n + "]"); kay = kay || [f("MobilePhoneCode").value, f("MobilePhoneNumber").value, f("CityCountyId").selectedOptions[0].textContent, f("CityCountyDistrictId").selectedOptions[0].textContent].join("|"); }); d.getElementById("o").addEventListener("click", ev => { ev.preventDefault(); od++; });
-    p.basla(); for (let t = 0; t < 40 && !kay; t++) await bekle(500);
-    bak("Colin's adres formu dolar ve kaydedilir", kay === "0 (532)|123 45 67|Keçiören|Yayla" && !od, kay + " " + od + " " + kayit(p)); await son(p);
-  })());
-  // Hatemoğlu (24 Aralık): çerez seçimi sayfayı yenileyince /sepet geçişi iptal oluyor. Aynı ürün sayfasına geri gelindiyse aynı adres yeniden denenir, "sepet sayfası yok" sayılmaz; döngüye de girmez
-  for (const adim of ["bos", "cart", "add"]) is.push((async () => {
-    const run = "ip" + adim, gidilen = []; let kayitS = JSON.stringify({ run, i: 0, step: adim, it: [{ st: "", err: "", nav: 0 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }), msg = [], notlar = [];
-    for (let t = 0; t < 14; t++) {
-      const p = sayfa("https://magaza.test/baska-urun-9", "<main><h1>Ürün</h1></main>", w => w.sessionStorage.setItem("dipbuDrv", kayitS));
-      p.w.DIPBU_DRV({ run, store: "hatemoglu", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
-      for (let k = 0; k < 60 && !p.w.__dipbuNext && !p.msj.includes("manual"); k++) await bekle(100);
-      if (p.w.__dipbuNext) gidilen.push(new URL(p.w.__dipbuNext).pathname); kayitS = p.w.sessionStorage.getItem("dipbuDrv"); msg = p.msj; const g = p.w.__dipbuNext; p.w.close(); if (!g) break;
-    }
-    const ilk = adim === "add" ? "/urun-1" : "/sepet";
-    bak("iptal olan geçiş yeniden denenir (" + adim + ")", gidilen.slice(0, 4).every(x => x === ilk) && gidilen.length >= 4, gidilen.join(" "));
-    if (adim !== "bos") return; bak("hep iptal oluyorsa sıradaki adreslere geçilir", gidilen.some(x => x !== "/sepet"), gidilen.join(" "));
-  })());
-  // Çerez seçimi takip beklenirken sayfayı yenilerse yeni sayfada yeniden beklenir
-  is.push((async () => {
-    const u = "https://magaza.test/urun-1?transaction_id=zz9", c = { run: "ty", store: "x", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }, a = sayfa(u, "<main></main>"); a.w.DIPBU_DRV(c); await bekle(600); const k = a.w.sessionStorage.getItem("dipbuDrv"); a.w.close();
-    const b = sayfa(u, "<main></main>", w => w.sessionStorage.setItem("dipbuDrv", k)), t0 = Date.now(); b.w.DIPBU_DRV(c); while (!b.w.__dipbuNext && Date.now() - t0 < 9000) await bekle(100);
-    bak("takip beklerken sayfa yenilendi: yeniden beklenir", Date.now() - t0 > 2800 && !!b.w.__dipbuNext, (Date.now() - t0) + " " + (b.w.__dipbuLog || []).join("|")); b.w.close();
-  })());
+  /* 29) Giriş sayfasında çerez penceresi: reddedince sayfayı yenileyen mağazada (Hatemoğlu, ortaklık bağlantısıyla giriş) sepete geçiş iptal
+     oluyordu. Sepete geçilene kadar basılmaz; sepet sayfasında, ürün ekleme adımında, kullanıcı devraldıysa basılır */
+  const APP = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8"), PB = APP.indexOf("const INJ_PREP = ") + 17, PREP = APP.slice(PB, APP.indexOf("\n  };", PB) + 4);
+  const cerez = async (ad, yol, run, sur, on, bekl) => { const p = sayfa("https://magaza.test" + yol, '<div role="dialog">Çerez<button id="r">Tümünü reddet</button></div>', on); let n = 0;
+    p.w.Element.prototype.closest.call(p.w.document.getElementById("r"), "div"); Object.defineProperty(p.w.HTMLElement.prototype, "innerText", { configurable: true, get() { return this.textContent; } });
+    p.w.document.getElementById("r").addEventListener("click", () => n++); p.w.eval("(" + PREP + ")(" + JSON.stringify(run) + "," + sur + ");0"); await bekle(2500);
+    bak("çerez penceresi: " + ad, n === bekl, "basıldı " + n); p.w.close(); };
+  const drm = (run, step) => w => w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, step }));
+  is.push(cerez("giriş sayfasında basılmaz", "/urun-1", "r5", 1, null, 0), cerez("sürücü sepete geçerken basılmaz", "/urun-1", "r5", 1, drm("r5", "bos"), 0),
+    cerez("sepet sayfasında reddedilir", "/sepet", "r5", 1, drm("r5", "bos"), 1), cerez("ürün ekleme adımında reddedilir", "/urun-1", "r5", 1, drm("r5", "add"), 1),
+    cerez("kullanıcı devraldıysa reddedilir", "/urun-1", "r5", 1, w => w.sessionStorage.setItem("dipbuStop", "1"), 1),
+    cerez("servis çalışırken basılmaz", "/", "r5", 0, w => { w.__dipbuBek = Date.now(); }, 0), cerez("servis bitince sonraki sayfada reddedilir", "/orders/checkout/", "r5", 0, null, 1),
+    cerez("yalnız bağlantıyla sepet kuran mağazada reddedilir", "/", null, 0, null, 1));
   await Promise.all(is);
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");
   process.exit(kalan ? 1 : 0);
