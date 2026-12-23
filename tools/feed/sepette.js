@@ -5,7 +5,7 @@
    Okuma 38 saatten yeni ve bizdeki fiyat okumadan beri aynıysa:
      sayfada aynı sepet tutarı varsa satıra et (etiket fiyatı) yazılır · sepet tutarı yoksa ve sayfadaki fiyat bizdekinden yüksekse feed geride
      kalmıştır, sayfadaki fiyat geçerlidir (sayfa bizde olmayan bir bedeni gösteriyorsa değil: o bedenin fiyatı farklı olabilir) · sayfanın
-     gösterdiği beden tükenmişse o beden düşer, başka bedeni kalmayan ürün listeden çıkar. Başka durumda dokunulmaz, tahmin yok.
+     gösterdiği beden tükenmişse o beden düşer, başka bedeni kalmayan ürün listeden çıkar; beden göstermeden "stokta yok" diyorsa ürün çıkar. Başka durumda dokunulmaz, tahmin yok.
      feed etiket fiyatını veriyor, sayfada daha düşük sepet tutarı var ve etiket bizdekiyle aynıysa sepet tutarı r.sk'ye yazılır. Fiyat geçmişine
      ve ölçüme etiket girer (geçmişte sepet tutarı ölçülmedi, düşüş sayılmaz); satıra ölçümden sonra bitir() ile geçer. */
 "use strict";
@@ -21,6 +21,7 @@ function uygula(tur, rows, prices, durum, simdiDk) {
     z.aday.push([r.u, r.old > r.now ? 1 : 0, "", r.now]); const e = SP[r.u];
     if (!e || simdiDk - e[0] > SINIR_DK || !ayni(e[3], r.now)) continue;
     const bd = e[4] || "", bizde = !bd || (r.sz || []).some(b => sade(b) === sade(bd));
+    if (e[5] === 0 && !bd) { z.tukenen++; rows.splice(i, 1); delete prices[r.u]; continue; }   // sayfa ürünün kendisi için "stokta yok" diyor (23 Aralık 2026: Sportive'de son bedeni biten 5 ürün feed'de duruyordu)
     if (e[5] === 0 && bd && bizde) {
       z.tukenen++; r.sz = r.sz.filter(b => sade(b) !== sade(bd));
       if (!r.sz.length) { rows.splice(i, 1); delete prices[r.u]; continue; }

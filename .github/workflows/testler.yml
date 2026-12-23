@@ -89,7 +89,11 @@ jobs:
           node tools/sepet-testi.js
           # Günün kombini (7 gün, kadın ve erkek) uygulamanın kendi kurallarıyla, bütün katalogla: data/gunun-kombini.js.
           # Kurulamazsa boş dosya yazılır ve yayın sürer (ana sayfada o bölüm görünmez).
-          GK_ESKI=https://dipbu.app/data/gunun-kombini.js KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"
+          # Paylaşılan gönderilerin kalıcı sayfaları (dipbu.app/k/<no>): kayıtlar "sosyal" dalında, fiyatları burada tazelenir.
+          S="$RUNNER_TEMP/sosyal"; mkdir -p "$S"
+          if [ -n "$(git ls-remote --heads origin sosyal)" ]; then git fetch -q --depth 1 origin sosyal && git archive FETCH_HEAD | tar -x -C "$S"; fi
+          SAYFA="$S/sayfa" GK_ESKI=https://dipbu.app/data/gunun-kombini.js KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"
+          node tools/sosyal/sayfa.js "$S/sayfa"
       - name: Paketle
         run: tar --exclude=./.git -czf "$RUNNER_TEMP/paket.tgz" . && ls -lh "$RUNNER_TEMP/paket.tgz"
       - uses: actions/upload-artifact@v4

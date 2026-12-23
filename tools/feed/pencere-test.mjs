@@ -53,6 +53,11 @@ k = kur(); k.S.kod = 422; s = await k.tik("18:07:05"); await k.tik("18:37:05"); 
 k = kur(); k.S.kod = 403; s = await k.tik("18:07:05"); bak("anahtar sınavı: yetkisiz anahtar yazılır", s.hata === "anahtar geçersiz", s);
 k = kur(); await k.tik("18:07:05", {}); bak("anahtar yoksa sınav da yok", !k.S.istek.length);
 
+// --- Gündüz "Sepette" okuması (gunduzTik) ---
+{ const A = {}, S = { bas: 0, kod: 204 }, D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; } }, tik = (s, env = { GITHUB_ANAHTAR: "x" }) => W.gunduzTik(env, D, T(GUN + s), async (u, i) => { if (S.kopuk) throw 0; if (u.endsWith("beden.yml/dispatches") && JSON.parse(i.body).inputs.tazele === "1") S.bas++; return new Response(null, { status: S.kod }); });
+  await tik("09:37:00"); await tik("11:07:00"); await tik("12:24:00"); await tik("20:07:00"); await tik("10:07:00", {}); bak("gündüz: saat dışında, 12:24 yenilemesine yakın ve anahtarsız başlatmaz", S.bas === 0, S.bas);
+  await tik("10:07:00"); await tik("10:24:00"); await tik("10:37:00"); await tik("17:07:00"); await tik("18:07:00"); bak("gündüz: 10:07 ve 17:07'de birer kez başlatır", S.bas === 2, S.bas);
+  A.gunduz = ""; S.kopuk = 1; await tik("10:07:00"); S.kopuk = 0; await tik("10:24:00"); bak("gündüz: GitHub'a ulaşılamazsa sonraki uyanışta başlatır", S.bas === 3, S.bas); }
 // --- Gece sayfa okuması (geceTik) ---
 { const gk = () => { const A = {}, S = { isler: [], kod: 204, bas: 0 }, D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; } };
     const cek = async (u, i) => { if (S.kopuk) throw 0; if (u.includes("/runs")) return Response.json({ workflow_runs: S.isler }); if (i.method === "POST" && u.includes("beden.yml/dispatches") && !JSON.parse(i.body).inputs) S.bas++; return new Response(null, { status: S.kod }); };

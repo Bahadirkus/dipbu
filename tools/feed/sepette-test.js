@@ -9,7 +9,11 @@ const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.c
   bak("et yalnız taze, sepette görülen ve tutarı aynı üründe", R[0].et === 799.9 && z.gorulen === 1 && !R.slice(1).some(r => r.et), R);
   const Q = [[1, 849.92], [2, 849.92], [3, 849.92]].map(([i, now]) => ({ u: U(i), now, old: 1099.99 })), G = { [U(1)]: 849.92, [U(2)]: 849.92, [U(3)]: 849.92 };
   const y = S.uygula("kurus", Q, G, { sp: { [U(1)]: [dk - 60, 0, 1099.99, 849.92, "", 1], [U(2)]: [dk - 60, 0, 1099.99, 899.92, "", 1], [U(3)]: [dk - 60, 0, 1099.99, 849.92, "", 0] } }, dk);
-  bak("feed geride: sepet tutarı yoksa ve sayfa pahalıysa sayfanın fiyatı geçer; fiyat değiştiyse ya da ürün stokta değilse dokunulmaz", y.duzelen === 1 && Q[0].now === 1099.99 && G[U(1)] === 1099.99 && Q[1].now === 849.92 && Q[2].now === 849.92, Q);
+  { const R = [{ u: U(1), now: 1999.92, old: 2499.9, sz: ["25"] }, { u: U(2), now: 1999.92, old: 2499.9, sz: ["25"] }], F = { [U(1)]: 1999.92, [U(2)]: 1999.92 }, z = S.uygula("hepsi", R, F, { sp: { [U(1)]: [dk - 60, 0, 2499.9, 1999.92, "", 0], [U(2)]: [dk - 60, 1999.92, 2499.9, 1999.92, "", 1] } }, dk);
+    bak("sayfası 'stokta yok' diyen ürün listeden çıkar, stokta olan kalır", R.length === 1 && R[0].u === U(2) && !(U(1) in F) && z.tukenen === 1, R); }
+  { const D2 = { sp: { [U(1)]: [dk - 60, 0, 9980, 7984, "", 1] } }, tur = () => { const R = [{ u: U(1), now: 7984, old: 29900, sz: ["M"] }], F = { [U(1)]: 7984 }; S.uygula("hepsi", R, F, D2, dk); S.bitir(R, () => false); return R[0].now === 9980 && !R[0].et && F[U(1)] === 9980; };
+    bak("kampanyası kalkan ürün: feed eski sepet tutarını vermeyi sürdürse de her yenilemede sayfadaki fiyat yazılır", tur() && tur()); }
+  bak("feed geride: sepet tutarı yoksa ve sayfa pahalıysa sayfanın fiyatı geçer; fiyat değiştiyse dokunulmaz, ürün stokta değilse çıkar", y.duzelen === 1 && Q[0].now === 1099.99 && G[U(1)] === 1099.99 && Q[1].now === 849.92 && Q.length === 2, Q);
   const X = [["1", ["14", "16"]], ["2", ["14", "20"]], ["3", ["7-8 Y", "11-12"]], ["4", ["18"]]].map(([i, sz]) => ({ u: U(i), now: 849.92, old: 1299.9, sz })), XP = Object.fromEntries(X.map(r => [r.u, r.now])), e = (bd, stok) => [dk - 60, 0, 1099.99, 849.92, bd, stok];
   S.uygula("kurus", X, XP, { sp: { [U(1)]: e("20", 1), [U(2)]: e("20", 1), [U(3)]: e("7-8 Y", 0), [U(4)]: e("18", 0) } }, dk);
   bak("sayfanın gösterdiği beden: bizde yoksa fiyat değişmez, varsa sayfanın fiyatı geçer; tükenen beden düşer, bedeni kalmayan ürün çıkar", X.length === 3 && X[0].now === 849.92 && X[1].now === 1099.99 && X[2].sz.join() === "11-12" && X[2].now === 849.92 && !(U(4) in XP), X);
@@ -42,6 +46,9 @@ const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.c
     const cal = hizli => { fs.writeFileSync(y("d.json"), JSON.stringify({ v: 1, u: {}, sp: S0 })); fs.writeFileSync(y("l"), ""); execFileSync("node", ["-r", y("on.js"), path.join(__dirname, "beden-oku.js"), y("a.json"), y("d.json")], { encoding: "utf8", env: Object.assign({}, process.env, { GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "", HIZLI: hizli }) }); return fs.readFileSync(y("l"), "utf8").split("\n").filter(k => /^u-/.test(k)).join(); };
     const a = cal("1"), b = cal(""); bak("Saat&Saat: hızlıda yalnız sepette ucuz bilinen, gece önce onlar", a === "u-2" && b === "u-2,u-1,u-3", [a, b]); }
   bak("hızlı: yeni, fiyatı değişen ve okuması eskiyen ürün okunur; geçerli okuması olan ve beden mağazası okunmaz", h[0] === "u-2,u-4,u-5" && !h[1] && h[2] === "okunan=3\n", h);
+  { const sp2 = { [U(1)]: [dk - 300, 679.92, 799.9, 679.92, "", 1], [U(2)]: [dk - 400, 849.92, 999.9, 679.92, "", 1], [U(3)]: [dk - 30, 679.92, 799.9, 679.92, "", 1], [U(4)]: [dk - 300, 0, 799.9, 679.92, "", 1] };
+    process.env.TAZELE = "1"; const t = oku(sp2, d, ""), e = JSON.parse(fs.readFileSync(y("d.json"), "utf8")).sp; delete process.env.TAZELE;
+    bak("tazele: sepette fiyatı gösterilen ürünler aynı gün yeniden okunur; yeni okunan, sepette olmayan ve beden mağazası okunmaz; yalnız değişen sayılır", t[0] === "u-1,u-2" && !t[1] && t[2] === "okunan=1\n" && e[U(2)][1] === 679.92 && e[U(1)][0] >= dk, t); }
   bak("gece: bugün okunmamış bütün adaylar ve beden mağazası okunur", g[0] === "u-2,u-3,u-4,u-5" && g[1], g); }
 { /* Mağazaya bağlanılamadıysa sonda yeniden denenir */
   const T = fs.mkdtempSync(path.join(os.tmpdir(), "kopuk-")), y = f => path.join(T, f);

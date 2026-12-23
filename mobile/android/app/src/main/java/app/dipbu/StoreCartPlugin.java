@@ -1,0 +1,74 @@
+package app.dipbu;
+
+/* Mağaza sepeti (iOS'taki StoreCart eklentisinin Android karşılığı: mobile/ios/App/App/CapacitorView.swift).
+   Mağazanın kendi sitesini uygulama içinde açar; Dipbu'nun verdiği betik o sayfada çalışır: ürünleri mağazanın sepetine ekler,
+   sonra ödeme sayfasına geçer ve kayıtlı adresi boş alanlara yazar. Ödeme yapılmaz, kart bilgisi kullanıcıdadır.
+     open({ url, checkout, cart, title, fill, prep, checkoutScript, entry, cover, adim, resume, yerinde }) · close()
+     olaylar: "cart" { json }, "checkout" { json }, "closed"
+   Ekranın kendisi: MagazaEkrani. */
+
+import android.net.Uri;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "StoreCart")
+public class StoreCartPlugin extends Plugin {
+    private MagazaEkrani acik;
+
+    @PluginMethod
+    public void open(PluginCall call) {
+        MagazaEkrani.Istek i = new MagazaEkrani.Istek();
+        i.url = call.getString("url", "");
+        i.checkout = call.getString("checkout", "");
+        i.cart = call.getString("cart", "");
+        Uri u = Uri.parse(i.url), c = Uri.parse(i.checkout);
+        i.host = u.getHost();
+        if (!"https".equals(u.getScheme()) || i.host == null || !"https".equals(c.getScheme()) || !i.host.equals(c.getHost()) || i.cart.isEmpty()) {
+            call.reject("Eksik ya da geçersiz bilgi");
+            return;
+        }
+        i.title = call.getString("title", i.host);
+        i.fill = call.getString("fill", "");
+        i.prep = call.getString("prep", "");
+        i.checkoutScript = call.getString("checkoutScript", "");
+        i.resume = call.getString("resume", "");
+        i.yerinde = call.getInt("yerinde", 0) == 1;
+        i.adim = Math.min(Math.max(call.getInt("adim", 4), 1), 4);
+        // cover: hazırlık ekranının en uzun kalacağı süre (saniye)
+        i.cover = Math.min(Math.max(call.getInt("cover", 45), 20), 180);
+        // entry: mağazaya ortaklık bağlantısıyla girilecekse ilk açılacak adres (başka alan adı olabilir, mağazaya yönlenir)
+        String e = call.getString("entry", "").replace("{", "%7B").replace("}", "%7D");
+        if (e.startsWith("https://")) i.entry = e;
+
+        getActivity().runOnUiThread(() -> {
+            if (getActivity().isFinishing() || getActivity().isDestroyed()) { call.reject("Ekran açılamadı"); return; }
+            if (acik != null) { call.reject("Mağaza ekranı zaten açık"); return; }
+            try {
+                MagazaEkrani m = new MagazaEkrani(getActivity(), i, (ad, veri) -> {
+                    if ("closed".equals(ad)) acik = null;
+                    notifyListeners(ad, veri == null ? new JSObject() : veri);
+                });
+                m.show();
+                acik = m;
+                call.resolve();
+            } catch (Exception x) {      // telefonda WebView güncellenirken ya da devre dışıyken
+                acik = null;
+                call.reject("Ekran açılamadı");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void close(PluginCall call) {
+        getActivity().runOnUiThread(() -> { if (acik != null) acik.kapat(); call.resolve(); });
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (acik != null) { acik.kapat(); acik = null; }
+        super.handleOnDestroy();
+    }
+}

@@ -7,7 +7,8 @@
 <title>Dipbu'yu indir</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <!-- Sosyal medya biyografilerindeki ve sitedeki karekodun tek linki: dipbu.app/indir
-     Mağaza adresleri data/uygulama.js'te (sitedeki "Uygulamayı indir" penceresiyle aynı dosya). Adres boşken herkes siteye gider. -->
+     Mağaza adresleri data/uygulama.js'te (sitedeki "Uygulamayı indir" penceresiyle aynı dosya). Adres boşken herkes siteye gider.
+     Instagram ya da TikTok içinden gelen, son paylaşılan kombinlere gider (dipbu.app/k). -->
 <script src="/data/uygulama.js"></script>
 <script>
 (function () {
@@ -15,6 +16,9 @@
   var ua = navigator.userAgent || "";
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
   var android = /Android/i.test(ua);
+  // Instagram ve TikTok'un kendi tarayıcısı: profil bağlantısına dokunan kişi paylaşılan kombini arıyor (gönderi metnindeki adrese
+  // dokunulamıyor). Son paylaşılanlar açılır; uygulama mağazadaysa kombin sayfasında "Uygulamada aç" düğmesi var.
+  if (/Instagram|musical_ly|BytedanceWebview|TikTok|trill_/i.test(ua)) { location.replace("/k" + location.search); return; }
   var to = (ios && IOS_URL) || (android && ANDROID_URL) || WEB_URL;
   location.replace(to + (to === WEB_URL ? location.search : ""));
 })();

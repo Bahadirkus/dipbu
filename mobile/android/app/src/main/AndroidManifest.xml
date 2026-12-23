@@ -31,7 +31,20 @@
                 <data android:scheme="app.dipbu" android:host="giris" />
             </intent-filter>
 
+            <!-- Paylaşılan kombin sayfasındaki "Uygulamada aç" (app.dipbu://k/12): assets/app.js uygYol -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="app.dipbu" android:host="k" />
+            </intent-filter>
+
         </activity>
+
+        <!-- Bildirim (Firebase, yalnızca google-services.json varsa derlemede): adres ancak kullanıcı izin verince oluşur (iOS ile aynı) -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_bildirim" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/dipbu_kirmizi" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
