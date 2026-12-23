@@ -100,25 +100,27 @@ function links(link) {
 const G = { female: "kadın", male: "erkek", unisex: "unisex", kadin: "kadın", erkek: "erkek" };
 
 // Bir feed'i parça parça okur (Koton gibi büyük feed'ler belleğe tek seferde alınmaz); her <item> için fn çağrılır
-async function eachItem(url, fn) {
-  const r = await SAKLI.getir(url, () => fetch(url, { headers: { "User-Agent": "Dipbu feed okuyucu (dipbu.app)" }, signal: AbortSignal.timeout(300000) }));
+async function eachItem(url, fn, kopyadan) {
+  const bilgi = {}, r = await SAKLI.getir(url, () => fetch(url, { headers: { "User-Agent": "Dipbu feed okuyucu (dipbu.app)" }, signal: AbortSignal.timeout(300000) }), kopyadan, bilgi);
   if (!r.ok) throw new Error("HTTP " + r.status);
   /* Feed dosyasının sunucudaki üretim zamanı: okuma sıklığını belirlemek için kayda geçer (ek istek maliyeti yok) */
   global.__feedTazelik = { lm: r.headers.get("last-modified") || "", etag: (r.headers.get("etag") || "").slice(0, 24), age: r.headers.get("age") || "" };
+  const okundu = bilgi.okundu || "";
   const dec = new TextDecoder(); let buf = "", n = 0;
-  const rd = r.body.getReader(), kopya = SAKLI.yazar(url, global.__feedTazelik);
+  const rd = r.body.getReader(), kopya = SAKLI.yazar(url, global.__feedTazelik, kopyadan);
   for (;;) {
-    const { value, done } = await rd.read(); if (done) { await kopya.bitir(); break; }
+    const { value, done } = await rd.read(); if (done) { if (!n) throw new Error("boş dosya"); await kopya.bitir(); break; }
     await kopya.ekle(value);
     buf += dec.decode(value, { stream: true });
     let e; while ((e = buf.indexOf("</item>")) >= 0) { const s = buf.lastIndexOf("<item>", e); if (s >= 0) { fn(buf.slice(s + 6, e)); n++; } buf = buf.slice(e + 7); }
   }
+  if (okundu) global.__feedTazelik.okundu = okundu;
   return n;
 }
 
 const kisa = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 const renkSlug = c => String(c).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "x";
-async function readStore(cfg) {
+async function readStore(cfg, kopyadan) {
   const groups = new Map();
   let alanlar = "";   // feed'in ilk satırındaki alan adları: stok adedi gibi kullanmadığımız bir alan var mı, logdan görülür
   /* Yalnızca seçili markalar (stores.json "markalar"): çok markalı mağazada (Modanisa, Fitmoda) tanınan markaların
@@ -141,7 +143,7 @@ async function readStore(cfg) {
     const renk = one(b, "color"), ad = adOku(cfg, b), im = one(b, "image_link").split(/[?#]/)[0].replace(/^.*\//, ""), ck = renk + "|" + ad + "|" + im;
     let cs = g.cs.get(ck); if (!cs) g.cs.set(ck, cs = { b, renk, ad, im });
     g.v.push({ u, aff, cs, old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: renk, stock: /^in[ _]stock$/i.test(one(b, "availability")), gt: AYNI.barkod(one(b, "gtin")) });
-  });
+  }, kopyadan);
   const rows = [], prices = {};
   /* Bir grupta birden çok renk olabilir (Sportive, Sporthink, Ayakkabı Dünyası, GAP, M&S, Konyalı Saat): her renk
      AYRI ürün olur — kendi adı, fotoğrafları, bedenleri, stoğu ve fiyatıyla — ve aynı model kimliğini (md) taşır;
@@ -561,6 +563,19 @@ function ayniAyikla(okunan, stores, report) {
     try { r = await readStore(cfg); } catch (e) { r = { error: String(e.message || e) }; }
     OKUNAN.push({ cfg, r, tz: global.__feedTazelik || {}, secs: Math.round((Date.now() - t0) / 1000) });
   }
+  /* Okunamayan mağaza (ağ hatası, HTTP 5xx) bütün mağazalardan sonra yeniden denenir: 30 ve 90 sn arayla en çok 2 kez. Feed başına günde 15 istek
+     sınırı: yoklanan iki mağazada 1 kez, son 24 saatte 9'dan çok çalışma varsa hiç. Yine okunamazsa son kopyası kullanılır (sakli.js); böylece
+     ürünleri bir aksaklıkta kaybolmaz. Kopyanın üretim saati de aynen geçerlidir: 36 saati aşınca bayat.js mağazayı gizler. */
+  if (OKUNAN.some(o => !o.r.error)) {
+    const gecici = e => !/^HTTP 4|kopyası yok/.test(e), NB = new Set(PENCERE.nobetciler(stores).map(s => s.store)), hak = +(process.env.SAYI || 0) > 9 || process.env.FEED_OKU ? 0 : 2;
+    const oku = async (o, kopyadan) => { global.__feedTazelik = null; try { const r = await readStore(o.cfg, kopyadan); o.r = r; o.tz = global.__feedTazelik || {}; return true; } catch (e) { if (!kopyadan) o.r = { error: String(e.message || e) }; return false; } };
+    for (let k = 0; k < hak; k++) {
+      const L = OKUNAN.filter(o => o.r.error && gecici(o.r.error) && !(k && NB.has(o.cfg.store))); if (!L.length) break;
+      await new Promise(r => setTimeout(r, process.env.FEED_BEKLE ? +process.env.FEED_BEKLE : k ? 90e3 : 30e3));
+      for (const o of L) console.log("YENİDEN " + o.cfg.store + " (" + o.r.error + "): " + (await oku(o) ? "okundu" : "yine okunamadı"));
+    }
+    for (const o of OKUNAN.filter(x => x.r.error)) { const neden = o.r.error; if (await oku(o, true)) { o.kopya = neden; console.log("KOPYA " + o.cfg.store + ": feed okunamadı (" + neden + "), " + (o.tz.okundu || "?") + " okuması kullanılıyor"); } }
+  }
   const BY = require("./bayat.js").bayatlar(OKUNAN, Date.now());   // dosyası 36 saatten eski mağaza: ürünleri çıkar (karşılaştırmadan önce)
   if (BY.toplu) console.log("UYARI feed dosyalarının yarısından fazlası eski (" + BY.toplu.join(", ") + "): feed sunucusu durmuş olabilir, hiçbir mağaza gizlenmedi");
   OKUNAN.forEach(({ cfg, r, tz }) => { if (BY.gizle.includes(cfg.store)) { console.log("GİZLİ " + cfg.store + ": feed dosyası " + tz.lm + " tarihli, eski fiyat gösterilmez (" + (r.gor || []).length + " ürün)"); r.gor = []; r.bayat = 1; } });
@@ -574,19 +589,19 @@ function ayniAyikla(okunan, stores, report) {
   { const giz = new Set(OKUNAN.filter(o => o.r.bayat).map(o => o.cfg.store)); if (giz.size) { const H0 = hYukle(HF); for (const s of giz) for (const a of ["p", "seen", "dz"]) if (H[a]) { if ((H0[a] || {})[s]) H[a][s] = H0[a][s]; else delete H[a][s]; }
     DUSENLER.splice(0, DUSENLER.length, ...DUSENLER.filter(d => !giz.has(d.s))); } }
   ayniAyikla(OKUNAN, stores, report);
-  for (const { cfg, r, tz, secs } of OKUNAN) {
+  for (const { cfg, r, tz, secs, kopya } of OKUNAN) {
     if (r.gor) { Object.assign(r, secim(r.gor)); r.gor = null; }
     const ok = !r.error && (r.katalog.length > 0 || !!r.bayat);   // okunan mağazada indirimli ürün kalmadıysa (ya da mağaza gizlendiyse) eski listesi eski fiyatlarla yerinde kalmaz
     if (tz.lm || tz.etag) console.log("     feed üretim: " + (tz.lm || "-") + (tz.etag ? " · etag " + tz.etag : ""));
     if (r.alanlar) console.log("     feed alanları: " + r.alanlar);
-    report.stores.push({ store: cfg.store, ok, etag: tz.etag || "", lm: tz.lm || "", items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, kesik: r.kesik, secs, error: r.error, beden: r.beden, gizli: r.bayat, dogrulama: r.dogrulama && { sonuc: r.dogrulama.sonuc, art: r.dogrulama.art, az: r.dogrulama.az, ort: r.dogrulama.ort, kayip: r.dogrulama.kayip }, sayfaFiyat: r.sayfaFiyat || undefined });
+    report.stores.push({ store: cfg.store, ok, etag: tz.etag || "", lm: tz.lm || "", items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, sayac: r.sayac, kesik: r.kesik, secs, error: r.error, kopya, beden: r.beden, gizli: r.bayat, dogrulama: r.dogrulama && { sonuc: r.dogrulama.sonuc, art: r.dogrulama.art, az: r.dogrulama.az, ort: r.dogrulama.ort, kayip: r.dogrulama.kayip }, sayfaFiyat: r.sayfaFiyat || undefined });
     console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", düşüşü ölçülmeyen " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : "") +
       (r.kesik && Object.keys(r.kesik).length ? ", katalog sınırına takılan: " + Object.entries(r.kesik).sort((x, y) => y[1] - x[1]).map(x => x[0] + " " + x[1]).join(", ") : ""))));
     if (ok) {
-      fs.writeFileSync(path.join(raw, cfg.store + ".json"), JSON.stringify({ store: cfg.store, type: "feed", origin: r.katalog[0] ? new URL(r.katalog[0].u).origin : "", at: report.at, lists: [cfg.slug], thumb: "", n: r.rows.length, rows: r.rows, aday: r.tum || undefined }));
-      fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: report.at, rows: r.katalog }));
+      fs.writeFileSync(path.join(raw, cfg.store + ".json"), JSON.stringify({ store: cfg.store, type: "feed", origin: r.katalog[0] ? new URL(r.katalog[0].u).origin : "", at: tz.okundu || report.at, lists: [cfg.slug], thumb: "", n: r.rows.length, rows: r.rows, aday: r.tum || undefined }));
+      fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: tz.okundu || report.at, rows: r.katalog }));
     } else if (r.katalog && r.katalog.length) {
-      fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: report.at, rows: r.katalog }));
+      fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: tz.okundu || report.at, rows: r.katalog }));
     }
   }
   report.okStores = report.stores.filter(s => s.ok).length;

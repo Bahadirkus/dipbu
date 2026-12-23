@@ -43,7 +43,8 @@ jobs:
       - name: Aday listesini ve önceki okumaları al
         run: |
           git fetch -q --depth 1 origin katalog && git show FETCH_HEAD:beden-aday.json > /tmp/aday.json
-          (git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json) || echo '{"v":1,"u":{}}' > /tmp/beden.json
+          # Önceki okumalar alınamazsa iş durur: boş kayıtla sürerse eldeki bedenler silinirdi
+          for i in 1 2 3 4; do git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json && exit 0; echo "önceki okumalar alınamadı ($i)"; sleep $((i * 10)); done; exit 1
       # Hızlı okuma en çok 45 dk sürer; kalanı gece okuması tamamlar
       - name: Ürün sayfalarından bedenleri oku
         id: oku
