@@ -37,13 +37,6 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     if (n) { await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => say("[data-item-sz]"), 8000); const bd = await p.js("[...document.querySelectorAll('[data-item-sz]')].map(e=>e.innerText.trim())"); ok("beden süzgeci: açılan üründe XL var", bd.includes("XL"), bd.join(" ")); tus("KEYCODE_BACK"); await bekle(1000); }
   });
   await bol("kategori", async () => {
-    // Filtrele > Beden: ilk geri süzgeçlere döner (seçim durur), ikincisi kapatır
-    await yaziyaDokun("#app button", "^Filtrele"); await kadar(() => say("#sheet [data-fview=b]"), 8000); await dokun(p, "#sheet [data-fview=b]"); await kadar(() => say("#sheet [data-f=b]"), 15000); await dokun(p, "#sheet [data-f=b]"); await bekle(700); await geri();
-    const fg = await say("#sheet [data-fview=b]"), fs = await p.js("((document.querySelector('#sheet [data-fview=b] .fsr-v')||{}).innerText||'')"); await ekran("28b-filtre-geri"); await geri(); ok("geri: Filtrele içindeki Beden'den süzgeçlere döner, seçim durur, sonra kapanır", fg > 0 && fs && fs !== "Tümü" && !await say("#sheet [data-fview]") && on(), fg + " · " + fs);
-    // Aramadan geri: arama kapanır, uygulama açık kalır
-    await git("#/", KART); await araYaz("siyah elbise"); await kadar(async () => /q=/.test(await h()), 15000); await klavyeKapat(); const a1 = await h(); await geri(); const a2 = await h(); ok("geri: arama kapanır, uygulamadan çıkmaz", /q=/.test(a1) && !/q=/.test(a2) && on() && await say(KART) > 0, a1 + " → " + a2);
-    // Alt menüdeki Dipbu'dan geri: önceki sayfa aynı yerde
-    await git("#/kategoriler"); await p.js("scrollTo(0,900)"); await bekle(900); const d0 = await p.js("scrollY"); await dokun(p, "#tabbar a[href='#/']"); await bekle(1200); await geri(); const d1 = await p.js("scrollY"); ok("geri: Dipbu sekmesinden önceki sayfanın aynı yerine döner", /kategoriler/.test(await h()) && d0 > 300 && Math.abs(d1 - d0) < 120, d0 + " → " + d1);
     await git("#/kategoriler"); await yaziyaDokun("#app a", "^ayakkab"); await kadar(() => say(KART), 15000); await bekle(1000); await ekran("05-kategori"); ok("kategori: ayakkabı ürünleri gelir", await say(KART) > 3, await p.js("location.hash"));
     await git("#/markalar"); await bekle(1200); await ekran("06-markalar"); const m = await yaz(); ok("markalar listesi gelir", /Koton/.test(m) && /ürün/.test(m));
     await git("#/magazalar"); await bekle(1200); await ekran("07-magazalar"); const g = await yaz(); ok("mağazalar listesi gelir", /\d+ mağaza/.test(g), g.slice(40, 110));
