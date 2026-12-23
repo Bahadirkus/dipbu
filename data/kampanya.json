@@ -2,36 +2,15 @@
  "v": 1,
  "k": {
   "sportive:teklif": {
-   "t": "2026-12-22T20:12:16.385Z",
+   "t": "2026-12-23T06:33:34.769Z",
    "l": []
   },
   "koton:teklif": {
-   "t": "2026-12-22T20:12:16.385Z",
-   "l": [
-    {
-     "brand": "koton",
-     "title": "Seçili ürünlerde sepette 2.500 TL alışverişe 500 TL, 3.500 TL alışverişe 1.000 TL indirim",
-     "badge": "1.000 TL'ye varan",
-     "pct": 0,
-     "type": "indirim",
-     "gen": [
-      "kadin",
-      "erkek",
-      "cocuk"
-     ],
-     "prod": [
-      "Seçili ürünler"
-     ],
-     "channel": "online",
-     "src": "https://www.koton.com",
-     "start": "2026-12-14",
-     "end": "2026-12-24",
-     "son": "2026-12-25T09:00:00.000Z"
-    }
-   ]
+   "t": "2026-12-23T06:33:34.769Z",
+   "l": []
   },
   "koton:sayfa": {
-   "t": "2026-12-22T20:12:16.385Z",
+   "t": "2026-12-23T06:33:34.769Z",
    "l": [
     {
      "brand": "koton",
@@ -80,7 +59,7 @@
    ]
   },
   "saatsaat:sayfa": {
-   "t": "2026-12-22T20:12:16.385Z",
+   "t": "2026-12-23T06:33:34.769Z",
    "l": [
     {
      "brand": "saatsaat",
@@ -123,7 +102,7 @@
    ]
   },
   "hotic:sayfa": {
-   "t": "2026-12-22T20:12:16.385Z",
+   "t": "2026-12-23T06:33:34.769Z",
    "l": [
     {
      "brand": "hotic",
@@ -145,7 +124,7 @@
    ]
   },
   "hatemoglu:sayfa": {
-   "t": "2026-12-22T20:12:16.385Z",
+   "t": "2026-12-23T06:33:34.769Z",
    "l": [
     {
      "brand": "hatemoglu",
