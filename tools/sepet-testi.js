@@ -97,12 +97,14 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     bak("Columbia sepet satırı, " + ad + (gecer ? ": geçilir" : ": geçilmez"), (n > 0) === !!gecer, n + " " + p.msj.join(",").slice(0, 200) + (p.w.__dipbuLog || []).join("|").slice(0, 500)); p.w.close();
   })());
   // Linens (23 Aralık): her ölçünün sayfası ayrı. Kullanıcı ölçüyü seçip mağaza o sayfaya geçtiyse oradan eklenir; başka renk ya da ürün sayfasındaysa eklenmez, ürüne dönülür
-  for (const [ad, yol, h1, ekle] of [["ölçünün sayfası", "x-tencel-cift-kisilik-carsaf-rose-p-162", "X Tencel Çift Kişilik Çarşaf Rose 160X200", 1], ["aynı adres adı", "x-tencel-king-carsaf-rose-p-163", "X Tencel King Çarşaf Rose", 1], ["başka renk", "x-tencel-king-carsaf-mavi-p-170", "X Tencel King Çarşaf Mavi", 0], ["başka ürün", "pamuk-saten-king-carsaf-rose-p-9", "Pamuk Saten King Çarşaf Rose", 0]]) is.push((async () => {
+  for (const [ad, yol, h1, ekle] of [["ölçünün sayfası", "x-tencel-cift-kisilik-carsaf-rose-p-162", "X Tencel Çift Kişilik Çarşaf Rose 160X200", 1], ["aynı adres adı", "x-tencel-king-carsaf-rose-p-163", "X Tencel King Çarşaf Rose", 1], ["başka renk", "x-tencel-king-carsaf-mavi-p-170", "X Tencel King Çarşaf Mavi", 0], ["lastikli", "x-tencel-lastikli-carsaf-rose-p-162", "X Tencel Lastikli Çarşaf Rose 160X200", 0], ["başka ürün", "pamuk-saten-king-carsaf-rose-p-9", "Pamuk Saten King Çarşaf Rose", 0]]) is.push((async () => {
     const run = "ln" + ad, u = "https://magaza.test/x-tencel-king-carsaf-rose-p-160", p = sayfa("https://magaza.test/" + yol, "<main><h1>" + h1 + '</h1><div class="size-options">Ölçü<button type=button>160X200</button><button type=button>260X270</button></div><button type="button" id="e">Sepete ekle</button><p id="m"></p></main>', w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document; let n = 0;
     d.getElementById("e").addEventListener("click", () => { n++; d.getElementById("m").textContent = "Ürün sepete eklendi"; });
     p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "done", it: [{ st: "", err: "", nav: 1, ad: "x tencel carsaf rose" }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} })); p.w.sessionStorage.setItem("dipbuDevam", "sec");
-    p.w.DIPBU_DRV({ run, devam: 1, store: "linens", dvm: 1, cart: "/sepetim", hold: 1, items: [{ u, sz: "King size", n: "Çarşaf" }], addr: ADR }); for (let t = 0; t < 24 && !p.w.__dipbuNext; t++) await bekle(500);
-    bak("Linens, seçimden sonra " + ad + (ekle ? ": oradan eklenir" : ": eklenmez, ürüne dönülür"), n === ekle && (ekle ? p.w.__dipbuNext !== u : p.w.__dipbuNext === u), n + " " + p.w.__dipbuNext + " " + (p.w.__dipbuLog || []).join("|")); p.w.close();
+    p.w.DIPBU_DRV({ run, devam: 1, store: "linens", dvm: 1, cart: "/sepetim", hold: 1, items: [{ u, sz: "King size", n: "Çarşaf" }], addr: ADR }); for (let t = 0; t < 24 && !p.w.__dipbuNext && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("Linens, seçimden sonra " + ad + (ekle ? ": oradan eklenir" : ": eklenmez, söylenir"), n === ekle && (ekle ? p.w.__dipbuNext !== u : !p.w.__dipbuNext && /ayrı bir ürün/.test(d.body.textContent)), n + " " + p.w.__dipbuNext + " " + (p.w.__dipbuLog || []).join("|"));
+    if (!ekle) { p.w.DIPBU_DRV({ run, devam: 2, store: "linens", dvm: 1, cart: "/sepetim", hold: 1, items: [{ u, sz: "King size", n: "Çarşaf" }], addr: ADR }); for (let t = 0; t < 16 && !p.w.__dipbuNext; t++) await bekle(500); bak("Linens, " + ad + ": kullanıcı ekleyip Devam et'e basınca sepete gidilir", n === 0 && p.w.__dipbuNext === "https://magaza.test/sepetim", n + " " + p.w.__dipbuNext); }
+    p.w.close();
   })());
   // JeansLab (23 Aralık): içeriği gelmiş ama yüklemesi süren sepet yeniden açılmaz; ürün satırı geç çizilirse beklenir
   is.push((async () => {
@@ -265,7 +267,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 1 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
     const cfg = { run, store: "linens", dvm: 1, cart: "/sepetim", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: iste, n: "Çarşaf" }], addr: ADR }; p.w.DIPBU_DRV(cfg); await bekle(7000);
     bak("yatak ölçüsü: " + iste + " / [" + bd + "]", sec.join() === sec1 && n === ekle && p.msj.includes("sec") === !!son1 && p.msj.join().includes("olcu,sec") === !!son1, sec.join() + " " + n + " " + p.msj.join() + " " + kayit(p).slice(0, 300));
-    if (son1) { p.w.DIPBU_DRV(Object.assign({ devam: 1 }, cfg)); await bekle(6000); bak("yatak ölçüsü: kullanıcı seçince eklenir / [" + bd + "]", n === 1 && sec.length === 0, n + " " + kayit(p).slice(0, 300)); }
+    if (son1) { p.w.DIPBU_DRV(Object.assign({ devam: 1 }, cfg)); await bekle(4000); bak("yatak ölçüsü: dokunmadan Devam et'e basılırsa hazır seçili ölçü eklenmez / [" + bd + "]", n === 0 && /Ölçüye dokunup seç/.test(d.body.textContent), n + " " + kayit(p).slice(0, 300)); p.w.sessionStorage.setItem("dipbuDok", "1"); p.w.DIPBU_DRV(Object.assign({ devam: 2 }, cfg)); await bekle(6000); bak("yatak ölçüsü: kullanıcı seçince eklenir / [" + bd + "]", n === 1 && sec.length === 0, n + " " + kayit(p).slice(0, 300)); }
     await son(p);
   })());
   // Kart adımında tutar farkı: ölçü seçilince mağazanın tutarı Dipbu'dakinden ayrılabilir

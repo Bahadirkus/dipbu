@@ -27,7 +27,9 @@ window.DIPBU_DRV = function (CFG) {
   // Kullanıcı sayfaya kendisi dokunur ya da yazarsa sürücü hemen durur (uygulamanın eski sürümleri ekranı açınca sürücüyü durduramıyordu)
   if (!window.__dipbuElle) {
     window.__dipbuElle = 1;
-    var elle = function (e) { if (!e.isTrusted) return; window.__dipbuStop = 1; try { sessionStorage.setItem("dipbuStop", "1"); } catch (x) {} if (ORTAK) cYaz("dipbuDur", CFG.run + "/" + (CFG.devam || 0)); };
+    // Kullanıcı ölçüyü gerçekten seçti mi: ölçü yazan bir düğmeye ya da listeye dokunduysa işaretlenir (seçim beklenirken)
+    var olcuDok = function (e) { try { var x = e.target && e.target.closest && e.target.closest("select,button,a,li,label,[role=button],[role=radio],[role=option],span,div"), t = x ? String(x.textContent || "").trim() : ""; if (x && (x.tagName === "SELECT" || t.length < 60 && /\d+\s*[x*×]\s*\d+|kişilik|kisilik|king|queen|battal|standart/i.test(t))) sessionStorage.setItem("dipbuDok", "1"); } catch (z) {} };
+    var elle = function (e) { if (!e.isTrusted) return; olcuDok(e); window.__dipbuStop = 1; try { sessionStorage.setItem("dipbuStop", "1"); } catch (x) {} if (ORTAK) cYaz("dipbuDur", CFG.run + "/" + (CFG.devam || 0)); };
     ["pointerdown", "touchstart", "mousedown", "keydown"].forEach(function (t) { document.addEventListener(t, elle, true); });
   }
   var ACIK = CFG.run + "/" + (CFG.devam || 0);
@@ -69,7 +71,7 @@ window.DIPBU_DRV = function (CFG) {
     var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); } catch (e) {}
     if (ORTAK && !dv) dv = S.dvy || "";
     S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.adEkle = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
-    if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" || dv === "bos" ? dv : "pay";
+    if (dv === "kendin") { S.step = "add"; S.kendinDon = 1; } else if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" || dv === "bos" ? dv : "pay";
   }
   // Durulan yerde "Devam et"in hangi adımdan süreceği
   var devamYeri = function (y) { try { sessionStorage.setItem("dipbuDevam", y); } catch (e) {} S.dvy = y; };
@@ -455,6 +457,12 @@ window.DIPBU_DRV = function (CFG) {
   function olcuSayfasi(it, st) { var a = olcusuz(lastSeg(it.u)); return a.length > 9 && olcusuz(lastSeg(location.href)) === a || !!st.ad && st.ad.length > 9 && baslik() === st.ad; }
   async function stepAdd() {
     var it = CFG.items[S.i], st = S.it[S.i];
+    // Seçilen ölçü mağazada ayrı bir ürünün sayfasıydı ve kullanıcıya bırakıldı: o sayfadan (ya da sepetten) dönülüyorsa ürünü kendi eklemiştir, sepette denetlenir; başka bir ölçüye geçtiyse seçim sürer
+    if (S.kendinDon && it) {
+      S.kendinDon = 0;
+      if (st.kendin && (here() === st.kendin || CART_RX.test(here()))) { st.st = "ok?"; st.elle = 1; st.seg = lastSeg(location.origin + st.kendin); note("kullanici ekledi, sepette denetlenecek #" + S.i); S.i++; save(); return ""; }
+      S.elle = S.i;
+    }
     if (!it) { S.step = "cart"; save(); return ""; }
     var fail = function (why) { st.st = "err"; st.err = why; note("eklenemedi #" + S.i + ": " + why); S.i++; save(); return ""; };
     if (st.st === "sent") { st.st = "ok?"; note("sayfa yenilendi, sepette denetlenecek #" + S.i); S.i++; save(); return ""; }   // form gönderimiyle ekleyen mağaza
@@ -468,6 +476,11 @@ window.DIPBU_DRV = function (CFG) {
     if (!same && S.elle === S.i) {
       if (!CART_RX.test(here())) for (var w1 = 0; w1 < 10 && !findAdd(null); w1++) await sleep(400);
       if (!CART_RX.test(here()) && findAdd(null) && olcuSayfasi(it, st)) { same = true; note("secilen olcunun sayfasi: " + here()); }
+      else if (!CART_RX.test(here()) && findAdd(null)) {
+        // Adı ölçüden başka bir şeyde de ayrılıyor ("lastikli çarşaf"): aynı ürün olduğu kanıtlanamaz, uygulama eklemez ve kullanıcıyı döndürüp durmaz
+        st.kendin = here(); devamYeri("kendin"); S.step = "done"; save(); note("secilen olcu ayri urun: " + here());
+        banner("Bu ölçü mağazada ayrı bir ürün. Almak istersen sepete kendin ekle, sonra Devam et'e bas.", "bad"); post("manual"); return "end";
+      }
       else { S.elle = null; st.nav = 0; note("secim baska sayfada, urune donuluyor: " + here()); }
     }
     if (same) st.seg = lastSeg(location.href);
@@ -483,8 +496,10 @@ window.DIPBU_DRV = function (CFG) {
     for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3 || w === 9) closeOverlays(); }   // sayfa çizilene kadar bekle
     await sleep(500); closeOverlays();
     var etk = !!it.sz && ETIKET.test(nz(it.sz));
-    var sec = function () { devamYeri("sec"); st.st = ""; st.ad = baslik(); S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? "Ölçünü seç" : st.boy ? "Bedenin " + it.sz + ". Boyunu seç." : "Bedenini seç"); var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} if (etk) post("olcu"); post("sec"); post("manual"); return "end"; };
+    var tekrar = false, sec = function () { devamYeri("sec"); st.st = ""; st.ad = baslik(); S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? (tekrar ? "Ölçüye dokunup seç, sonra Devam et'e bas." : "Ölçünü seç") : st.boy ? "Bedenin " + it.sz + ". Boyunu seç." : "Bedenini seç"); try { sessionStorage.removeItem("dipbuDok"); } catch (e) {} var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} if (etk) post("olcu"); post("sec"); post("manual"); return "end"; };
     if (CFG.dvm && !it.sz && S.elle !== S.i && bedenCok()) return sec();
+    // Kullanıcı hiçbir ölçüye dokunmadan "Devam et"e bastı: mağazanın hazır seçtiği ölçü eklenmez, yeniden sorulur
+    if (etk && CFG.dvm && S.elle === S.i && here() === pathOf(it.u)) { var dok = ""; try { dok = sessionStorage.getItem("dipbuDok"); } catch (e) {} if (!dok) { tekrar = true; note("olcu secilmedi"); return sec(); } }
     var p0 = here(), sz = S.elle === S.i && (!it.sz || etk || st.boy === "?") ? { el: null } : await pickSize(it.sz, st);
     if (sz.boy) { note("birden cok boy: " + sz.boy.join(",")); st.boy = "?"; if (CFG.dvm) return sec(); return fail("Bu bedenin birden çok boyu var; boyunu mağazada seç"); }
     if (S.elle === S.i && etk) st.elle = 1;                         // ölçüyü kullanıcı seçti: sepette listemizdeki adla karşılaştırılmaz
@@ -765,10 +780,11 @@ window.DIPBU_DRV = function (CFG) {
     for (var w3 = 0, durgun = 0; w3 < 30000 && durgun < 2000 && eksikBeden(); w3 += 400) { if (mesgul()) durgun = 0; else { if (EMPTY.test(fold((document.body && document.body.innerText) || ""))) break; durgun += 400; } await sleep(400); }
     var links = [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href]")).map(function (a) { return pathOf(a.href || a.getAttribute("data-url") || a.getAttribute("data-href") || ""); });
     // Columbia sepet bağlantısının sonuna bedenin numarasını yazar ("…-p-57828" yerine "…-p-57833"): numarasız adres (renk ve ad) birebir aynıysa satır odur. İki farklı satır ya da iki ürünümüz aynı ada geliyorsa eşlenmez
-    if (CFG.store === "columbia") {
+    if (/^(columbia|linens|tac)$/.test(CFG.store || "")) {
       var nosuz = function (x) { return x.replace(/-p-\d+$/, ""); }, sg = links.map(function (p) { return p.split("/").pop(); }).filter(function (x, j, l) { return /-p-\d+$/.test(x) && l.indexOf(x) === j; });
       CFG.items.forEach(function (it, i) {
         var tk = lastSeg(it.u), t2 = S.it[i].seg || "", k = nosuz(tk);
+        if (S.it[i].elle && t2) k = nosuz(t2);      // seçilen ölçünün kendi sayfası
         if (k === tk || sg.indexOf(tk) >= 0 || (t2 && sg.indexOf(t2) >= 0) || CFG.items.filter(function (x) { return nosuz(lastSeg(x.u)) === k; }).length > 1) return;
         var es = sg.filter(function (x) { return nosuz(x) === k; });
         if (es.length === 1) { S.it[i].seg = es[0]; note("sepet satiri eslendi #" + i); }
@@ -808,6 +824,7 @@ window.DIPBU_DRV = function (CFG) {
     if (okunmayan && !CFG.sadeceSepet && !S.bedenTamam) { devamYeri("beden"); S.step = "done"; save(); banner("Mağaza sepetinde beden yazmıyor. Bedenini kontrol et.", "bad"); post("cart"); return "end"; }
     // Tutar yalnızca ürün, beden ve adet doğrulandıysa ve kendi içinde tutuyorsa uygulamaya bildirilir; yoksa Dipbu'daki tutar kalır
     if ((adet === "" || adetYazisi() === nOk) && !okunmayan && S.it.every(function (x) { return x.st === "var"; })) { S.tutar = await tutarOku(); save(); note("sepet tutari: " + (S.tutar || "okunamadi")); if (S.tutar) report(false); }
+    else note("sepet tutari atlandi: adet " + (adet === "" ? "tamam" : adetYazisi() || "yok") + ", beden " + (okunmayan ? "okunamadi" : "tamam") + ", urun " + S.it.map(function (x) { return x.st; }).join(","));
     if (CFG.dry === "cart") { S.step = "done"; save(); return "end"; }
     // Yalnızca sepet: ödemeye geçme düğmesine basılmaz; adım "pay"e geçer ve orada sepet sayfasında durulur
     if (CFG.sadeceSepet) { S.step = "pay"; save(); return ""; }
