@@ -46,6 +46,7 @@ const play = async req => {
   const u = new URL(req.url), y = u.pathname.split("/applications/app.dipbu")[1], id = y.split("/")[2]; if (req.headers.get("authorization") !== "Bearer play") return new Response("{}", { status: 401 });
   if (P.mod === "yetkisiz") return Response.json({ error: { message: "no" } }, { status: 403 });
   if (y === "/pricing:convertRegionPrices") return Response.json({ regionVersion: { version: "2025/03" } });
+  if (/^\/onetime/i.test(y) && !y.startsWith(req.method === "PATCH" ? "/onetimeproducts/" : "/oneTimeProducts/")) return new Response("Not Found", { status: 404 });   // gerçek Google harfe bakar
   if (!P.u[id]) return Response.json({ error: { message: "yok" } }, { status: 404 });
   if (req.method === "PATCH") { const g = await req.json(); P.yaz.push([y, u.searchParams.get("updateMask"), u.searchParams.get("regionsVersion.version"), g]); if (P.mod === "red") return Response.json({ error: { message: "Price out of range" } }, { status: 400 }); if (P.mod !== "gec") P.u[id] = g; return Response.json(g); }
   return Response.json(P.u[id]);
@@ -131,7 +132,7 @@ try {
     await K.tik(); const s0 = await sag(), g0 = await bul("jeton_20"); await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 59.99 }); const t0 = await f("jeton_20", "gonder", { fiyat: 59.99, eski: 49 });
     bak("Google'da ürün açılmadan: yalnız App Store'a gider, hata sayılmaz", s0.gecerli && s0.urun === 0 && !g0.google && t0.uygulandi && !P.yaz.length, [s0, g0, t0]);
     abo("plus_aylik", 99); abo("plus_yillik", 699); jet("jeton_20", 49); jet("jeton_40", 89); jet("jeton_60", 119); await K.tik(); const s1 = await sag(), g1 = await bul("jeton_20");
-    bak("Google okunur: beş ürün, farklı kalan sayılır; Google'ın fiyatı deftere geçmez", s1.urun === 5 && s1.farkli === 1 && g1.google.fiyat === 49 && g1.fiyat === 59.99 && !P.yaz.length, [s1, g1]);
+    bak("Google okunur: beş ürün, farklı kalan sayılır; Google'ın fiyatı deftere geçmez", s1.urun === 5 && JSON.stringify(s1.farkli) === '{"jeton_20":49}' && g1.google.fiyat === 49 && g1.fiyat === 59.99 && !P.yaz.length, [s1, g1]);
     const n0 = A.yaz.length, es = await f("jeton_20", "gonder", { fiyat: 59.99, eski: 59.99, eskiGoogle: 49, esle: true });
     bak("farklı kalan mağaza eşitlenir, öteki yeniden yazılmaz", es.uygulandi && A.yaz.length === n0 && sayi(P.u.jeton_20.purchaseOptions[0].regionalPricingAndAvailabilityConfigs[0].price) === 59.99 && P.yaz[0][1] === "purchaseOptions" && P.yaz[0][2] === "2025/02" && !(await bul("jeton_20")).bekleyen, [es, P.yaz]);
     await f("plus_aylik", "kaydet", { normal: 119, fiyat: 119 }); const e1 = await f("plus_aylik", "gonder", { fiyat: 119, eski: 99 }), n1 = A.yaz.length, g2 = await f("plus_aylik", "gonder", { fiyat: 119, eski: 99, eskiGoogle: 99, koru: true }), b2 = await bul("plus_aylik"), x = P.u.plus_aylik.basePlans;
