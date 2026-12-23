@@ -85,7 +85,7 @@ async function video(tr, G) {
       G = null;
     }
     if (!G) { console.log("::warning::" + k + ": uygun gönderi yok"); continue; }
-    hazir.push({ yuva: Y.tur, tur: G.tur, acilis: G.acilis && G.acilis.ad, bicim: G.bicim, gun, saat: Y.saat, baslik: G.baslik, yazi: G.yazi, yapayZeka: G.yapayZeka, dosyalar: s.dosyalar, hikaye: await hikaye(tr, G), urunAdres: G.urunAdres, taki: G.taki, kombin: G.kombin, sayfa: kayit(G, G.no, G.mankenAdres), kapakSn: s.sure ? +(s.sure - 0.8).toFixed(1) : undefined });
+    hazir.push({ yuva: Y.tur, tur: G.tur, acilis: G.acilis && G.acilis.ad, moda: G.moda || undefined, bicim: G.bicim, gun, saat: Y.saat, baslik: G.baslik, yazi: G.yazi, yapayZeka: G.yapayZeka, dosyalar: s.dosyalar, hikaye: await hikaye(tr, G), urunAdres: G.urunAdres, taki: G.taki, kombin: G.kombin, sayfa: kayit(G, G.no, G.mankenAdres), kapakSn: s.sure ? +(s.sure - 0.8).toFixed(1) : undefined });
     durum = { ...durum, no: G.no, paket: { ...durum.paket, [k]: { no: G.no, tur: G.tur } } };   // ikinci gönderi kendi numarasını alır
     console.log("hazır: " + k + " · " + G.tur + " · " + s.dosyalar.join(", ") + (s.sure ? " · " + s.sure.toFixed(1) + " sn" : ""));
   }
