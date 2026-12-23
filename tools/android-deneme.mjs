@@ -56,7 +56,8 @@ function ekrandaDokun(yazi) {
 /* ---------- Uygulamanın kendisi ---------- */
 async function uygulama() {
   console.log("Uygulama");
-  const kokYanit = adbS("root").trim(), kok = /root/.test(kokYanit) && !!await kadar(() => /uid=0/.test(adbS("shell", "id")), 20000, 1000); console.log("    adb root: " + kokYanit + " → " + kok);   // yalnız emülatörde: Firebase iletisi taklit edilebilsin
+  let kokYanit = ""; for (let i = 0; i < 4 && !kokYanit; i++) { kokYanit = adbS("root").trim(); await bekle(2000); }
+  const kok = /root/.test(kokYanit) && !!await kadar(() => /uid=0/.test(adbS("shell", "id")), 20000, 1000); console.log("    adb root: " + kokYanit + " → " + kok);   // yalnız emülatörde: Firebase iletisi taklit edilebilsin
   adbS("shell", "pm", "clear", PK); adbS("logcat", "-c"); baslat();
   let p = await uyg(); if (!p) { ok("uygulama açılıyor", false); return; }
   // Telefon yeni açıldıysa ana ekran birkaç saniye sonra uygulamanın önüne geçebiliyor: bir kez öne alınır (uygulamanın kendisi arkaya gitseydi yine giderdi)
