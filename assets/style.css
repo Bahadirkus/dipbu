@@ -1487,11 +1487,17 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .mnk-su.yok b{color:var(--muted)}
 /* Yatay telefon: görsel solda (ekran yüksekliğinin çoğu), başlık, liste ve not sağda */
 @media (orientation:landscape) and (max-height:500px){
-  .mnk-s{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:16px;row-gap:8px;align-items:start}
+  .mnk-s{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:16px;row-gap:8px;align-items:start}
   .mnk-s>*{grid-column:2;min-width:0}
   .mnk-s>.mnk-f,.mnk-s>.mnk-bekle{grid-column:1;grid-row:1/-1;width:auto;height:calc(100vh - 60px - var(--safe-t) - var(--safe-b));height:calc(100dvh - 60px - var(--safe-t) - var(--safe-b));margin:0}
 }
 .sheet .mnk-sr + .note{margin-bottom:12px}
+/* Yapay zekâ sonucunu bildirme: üç yerde aynı satır */
+.bildir{font-size:13.5px;color:var(--muted)}
+.bildir p{margin:8px 0;font-size:13.5px;color:var(--muted)}
+.bildir-ac{min-height:44px;padding:0;font-size:13.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.aim .bildir{padding:0 0 0 36px}
+.sheet .izin-g{margin:4px 0 0;font-size:13.5px;text-align:center}
 /* Haklar: limit ekranı, Dipbu Plus teklifi, kalan hak satırı, davet kodu ve özel alarm (uygulamanın kendi düğme ve kartlarıyla) */
 .hak-limit{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin:0 auto}
 .hak-limit .note{margin:0;font-size:13px;color:var(--muted)}

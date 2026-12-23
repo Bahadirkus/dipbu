@@ -76,6 +76,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   });
   if (fotoSec) await bol("fotoğraftan kombin", async () => {
     await git("#/kombin"); await dokun(p, "#app [data-foto]"); await bekle(1800); ekrandaDokun("Fotoğraflardan seç"); await bekle(3500); await foto("g-22-galeri"); const s = fotoSec(); await bekle(2500);
+    if (s) { ok("fotoğraf yapay zekâya gitmeden izin sorulur", await say("#sheet [data-foto-izin]") > 0); await foto("g-22b-foto-izni"); await dokun(p, "#sheet [data-foto-izin]"); await bekle(1500); }
     const bak = () => kadar(async () => (await say("#app [data-pu]")) > 1 || /çözümlenemedi/.test(await yaz()), 90000, 1000); let t0 = Date.now(); if (s) await bak(); if (s && /çözümlenemedi/.test(await yaz())) { console.log("    çözümleme yetişmedi, kullanıcı gibi yeniden denenir"); await yaziyaDokun("#app button", "^Yeniden dene"); t0 = Date.now(); await bak(); } console.log("    fotoğraf çözümleme: " + Math.round((Date.now() - t0) / 1000) + " sn"); const r = s && (await say("#app [data-pu]")) > 1; await bekle(2000); await ekran("23-fotograftan"); ok("fotoğraftan kombin: galeriden seçilen fotoğraf parçalara ayrılır, ürün bulunur", r, (await yaz()).slice(0, 240));
   });
   await bol("keşfet", async () => {
