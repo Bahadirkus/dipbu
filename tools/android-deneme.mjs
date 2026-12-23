@@ -85,10 +85,10 @@ async function uygulama() {
   if (await p.js(`!!document.querySelector('${KUTU}')`)) {
     ok("il listesi paketten geliyor", await kadar(() => p.js("document.querySelector('#addr-form [name=il]').options.length>80"), 8000));
     const once = await p.js("innerHeight"); await p.js(`(()=>{const l=[...document.querySelectorAll('${KUTU}')].filter(e=>e.getClientRects().length);l[l.length-1].setAttribute("data-deneme","1")})()`);
-    await dokun(p, "[data-deneme]"); await bekle(2500); foto("07b-adres-klavye");
+    await dokun(p, "[data-deneme]"); await bekle(4000); foto("07b-adres-klavye");
     const k = JSON.parse(await p.js(`(()=>{const r=document.querySelector("[data-deneme]").getBoundingClientRect(),v=visualViewport;return JSON.stringify({kutuAlt:Math.round(r.bottom),gorunen:Math.round(v.height+v.offsetTop),once:${once},odak:document.activeElement===document.querySelector("[data-deneme]"),ortulu:!!(document.elementFromPoint(r.x+20,r.bottom-8)||document.body).closest(".actionbar,#tabbar")})})()`));
     ok("adres formu: klavye kutuyu örtmüyor", k.odak && !k.ortulu && k.gorunen < k.once - 100 && k.kutuAlt <= k.gorunen, JSON.stringify(k));
-    tus("KEYCODE_BACK"); await bekle(1000);
+    tus("KEYCODE_BACK"); ok("klavye kapanınca Kaydet düğmesi döner", await kadar(() => p.js("(e=>!!e&&e.getClientRects().length>0)(document.querySelector('[data-addr-save]'))"), 5000));
   } else { foto("07b-adres-klavye"); ok("adres formu açılıyor", false); }
   await p.js("location.hash='#/'"); await bekle(1000);
   for (let i = 0; i < 25 && /app\.dipbu/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(500); }

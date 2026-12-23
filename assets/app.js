@@ -3977,6 +3977,17 @@
      (Mankende gör'de) 20 jeton. Fiyatlar mağazadan (App Store / Google Play) okunur. */
   const SATIN = NATIVE ? (NP.DipbuSatin || null) : null;
   const PLATFORM = NATIVE && window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";
+  /* Android'de klavye açılınca sayfa kısalır, alttaki çubuklar klavyenin üstüne çıkıp yazılan kutuyu örterdi. iPhone'daki gibi klavye açıkken görünmezler
+     (html.klavye, style.css). Ekran dönünce ölçü baştan alınır. */
+  if (PLATFORM === "android") {
+    let en = innerWidth, boy = innerHeight;
+    addEventListener("resize", () => {
+      if (innerWidth !== en) { en = innerWidth; boy = innerHeight; } else boy = Math.max(boy, innerHeight);
+      const ac = innerHeight < boy - 150, kok = document.documentElement; if (ac === kok.classList.contains("klavye")) return;
+      kok.classList.toggle("klavye", ac);
+      if (ac) requestAnimationFrame(() => { const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) e.scrollIntoView({ block: "nearest" }); });
+    });
+  }
   /* Fiyatlar. Uygulamada YALNIZCA mağazanın (App Store / Google Play) verdiği fiyat yazılır: çekilen tutar odur; gelene kadar "…" görünür.
      Sitede yönetimden girilip yürürlüğe giren fiyat (HAK.fiyat). İndirim (üstü çizili fiyat, yüzde, tarih) yalnızca sunucudaki indirimli
      fiyat ekrandaki fiyatla aynıysa gösterilir; yıllık ve jeton karşılaştırmaları ekrandaki fiyatlardan hesaplanır. */
