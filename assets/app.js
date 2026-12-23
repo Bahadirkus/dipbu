@@ -3743,7 +3743,7 @@
   function hesapBolum() {
     if (!UYE) return "";
     const son = UYE.at ? new Date(UYE.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
-    return '<section class="section"><h2 class="pr-baslik">Hesap</h2><div class="p-card pr-kupon">' + kuponSatiri(HAK) + "</div>" +
+    return '<section class="section"><h2 class="pr-baslik">Hesap</h2>' + (kuponYok() ? "" : '<div class="p-card pr-kupon">' + kuponSatiri(HAK) + "</div>") +
       '<div class="p-card pr-grup"><button class="p-row" data-uye-esitle><span>Cihazlarımı şimdi eşitle' + (son ? "<br><small>Son eşitleme: " + esc(son) + "</small>" : "") + "</span></button>" +
       (SATIN ? '<button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button>' : "") +
       '<button class="p-row" data-uye-cikis><span>Çıkış yap</span></button></div></section>';
@@ -3841,12 +3841,15 @@
   }
   // Girişin olmadığı uygulamada (Android): kalan haklar ve kod alanı (mağaza inceleme kodu da burada girilir)
   function kodBolum() {
-    const H = HAK;
+    if (kuponYok()) { const h = hakBolum(); return h ? '<section class="section" style="margin-top:18px">' + h + "</section>" : ""; }
     return '<section class="section" style="margin-top:18px">' + secHead("Kupon", "Kupon ya da hediye kodu") +
       hakBolum() + kuponForm() + "</section>";
   }
   // Kupon alanı (influencer kuponu ve mağaza inceleme kodu): herkes görür; üye olmayan kullanınca üye ol ekranı açılır
-  const kuponForm = () => '<details class="davet-d"><summary>Dipbu kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Jeton ya da Plus kazandırır; mağazada geçmez.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
+  /* iPhone uygulamasında kupon kutusu yok (App Store 3.1.1: uygulamanın kendi koduyla jeton ya da Plus açılamaz). Kupon her yerde aynı bağlantıyla
+     gelir (dipbu.app/k/KOD): sitede üye olan kişi uygulamaya aynı hesapla girince jetonu ve kuponu hesabındadır. */
+  const kuponYok = () => PLATFORM === "ios";
+  const kuponForm = () => kuponYok() ? "" : '<details class="davet-d"><summary>Dipbu kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Jeton ya da Plus kazandırır; mağazada geçmez.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
   // Girişsiz kupon: inceleme kodu hemen Plus açar; influencer kuponu saklanır ve üye ol ekranı açılır (üye olunca hesaba eklenir)
   async function kodGirissiz(kod) {
     const r = await hakCagir("POST", "/davet", { kod });
@@ -3944,7 +3947,7 @@
     return h + '<button class="btn block ghost" data-close-sheet>Kapat</button></div>';
   }
   // "Kupon gir" satırı (açılınca alan): influencer kuponu ve hediye kodları
-  const kuponSatiri = H => UYE || (H && H.uye) ? '<details class="jt-kupon"' + (load("ir-davet", "") ? " open" : "") + '><summary>Dipbu kuponu gir' + (H && H.kod ? " <small>Kuponun: " + esc(H.kod) + "</small>" : "") + "</summary>" +
+  const kuponSatiri = H => kuponYok() ? "" : UYE || (H && H.uye) ? '<details class="jt-kupon"' + (load("ir-davet", "") ? " open" : "") + '><summary>Dipbu kuponu gir' + (H && H.kod ? " <small>Kuponun: " + esc(H.kod) + "</small>" : "") + "</summary>" +
     '<form class="davet-f" data-davet-form><label for="davet-k" class="sr">Kupon ya da hediye kodu</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon ya da hediye kodu" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form></details>' : "";
   function jetonPencere(o) {
     o = o || {};

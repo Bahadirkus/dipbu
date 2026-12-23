@@ -2221,6 +2221,13 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const t3 = await ac("/#/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-uye", uye); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuSatin: { urunler: async () => ({ urunler: [] }), bekleyenler: async () => ({ islemler: [] }) } } }; w.fetch = sahteFetch(w); }); await bekle(500);
       bak("uygulama: girişliyken de profilde “Satın alımları geri yükle” var, bir kez", t3.d.querySelectorAll("#app [data-satin-geri]").length === 1 && !!t3.d.querySelector("#app [data-uye-cikis]"), t3.d.getElementById("app").textContent.slice(-300)); t3.w.close();
     } })();
+    // Kupon kutusu iPhone uygulamasında yok (App Store 3.1.1), Android'de var; kupon her yerde dipbu.app/k/KOD bağlantısıyla hesaba yazılır
+    await (async () => { {
+      const say = {}; for (const plat of ["ios", "android"]) for (const uye of [0, 1]) {
+        const t = await ac("/#/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); if (uye) w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "oturum.imza", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() })); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: {} }; w.fetch = sahteFetch(w); });
+        await bekle(500); const a = t.d.getElementById("app"); say[plat + uye] = [a.querySelectorAll("[data-davet-form]").length, /kupon/i.test(a.textContent), [...a.querySelectorAll(".p-card")].filter(x => !x.textContent.trim()).length, t.hatalar.length]; t.w.close(); }
+      bak("kupon kutusu: iPhone uygulamasında yok ve boş kart kalmıyor, Android'de var", ["ios0", "ios1"].every(k => say[k].join() === "0,false,0,0") && ["android0", "android1"].every(k => say[k][0] === 1 && !say[k][2] && !say[k][3]), JSON.stringify(say));
+    } })();
     // Android: onayı sonradan gelen ödeme bir kez yazılır; uygulama açıkken gelen bildirim üstte gösterilir, dokununca sayfası açılır
     await (async () => { {
       const D = {}, bitti = [], ser = [], din = ad => ({ addListener: (o, f) => { D[ad + o] = f; return { remove() {} }; } });
