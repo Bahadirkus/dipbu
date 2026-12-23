@@ -3077,6 +3077,7 @@
     if (kat === "gomlek" && stil === "resmi" && /\bkisa kol/.test(ad)) stil = "sik";
     if (kat === "elbise" && tur !== "abiye" && SPOR_ELBISE.test(ad)) { if (tur !== "etek") tur = "spor"; stil = "spor"; }   // tenis elbisesi, kayak tulumu günlük elbise değildir
     if (kat === "mont" && tur === "kaban" && /\b(kapusonlu|sisme|suya dayanikli)\b/.test(ad)) stil = "gunluk";
+    if (kat === "ayakkabi" && tur === "terlik" && /\babiye\b/.test(ad)) stil = "resmi";   // abiye sandalet yaz tatili kombinine önerilmez
     if (kat === "ceket" && tur === "blazer" && /\b(denim|kot|jean)\b/.test(ad)) { tur = "kot"; stil = "gunluk"; }
     // Moda taytı (ispanyol paça, jean, krep) günlüktür; adında spor geçen tayt ve şort spordur
     if (kat === "pantolon" && (tur === "tayt" || tur === "sort") && /\b(spor|training|antrenman|kosu|running|fitness|gym|yoga|pilates|dikissiz|toparlayici|biker|basketbol|futbol|tenis)\b/.test(ad)) stil = "spor";
