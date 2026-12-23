@@ -3,7 +3,12 @@
    adresinde, en az EN_AZ_BEDEN beden (çanta, kemer hariç), fiyatı son TAZE_SAAT içinde okunmuş mağaza, son 7 günde kullanılmamış ürün.
    Kombinde en çok bir desenli parça ve en çok bir canlı renk olur; toplam enCokTL'yi aşmaz. Tutmayan tarif hiç kurulmaz. */
 "use strict";
-const KAZAK_OLMAZ = /\b(panco|pelerin|yarasa|3 4|crop|kolsuz|kisa kol|kisa kollu|yelek|suveter|payetli|tasli)\b/;
+const KAZAK_OLMAZ = /\b(panco|pelerin|yarasa|3 4|crop|kolsuz|kisa kol|kisa kollu|askili|kisa|kayik|krose|straplez|yelek|suveter|payetli|tasli)\b/;
+/* Rengin sağlaması: mağazanın renk alanı kaba olabiliyor (Koton'da antrasit "siyah", taş "gri" geliyor; "gri palto" diye bej palto çıkmıştı).
+   Renk, ürünün adındaki ya da adresindeki renk sözüyle de aynı olmalı; adı da adresi de renk söylemeyen ürünün rengi doğrulanamaz, seçilmez. */
+const RENK_SOZ = { siyah: /\b(siyah|black)\b/, beyaz: /\b(beyaz|ekru|krem|krema|kirik beyaz|fildisi|optik)\b/, gri: /\b(gri|antrasit|fume|grimelanj)\b/, lacivert: /\b(lacivert|navy|indigo)\b/, mavi: /\b(mavi|indigo|saks|turkuaz|petrol|kobalt|denim)\b/,
+  yesil: /\b(yesil|haki|zeytin|mint|zumrut)\b/, kahve: /\b(kahve|kahverengi|taba|camel|cikolata|karamel|vizon|konyak)\b/, bej: /\b(bej|kum|tas|camel|deve tuyu|nude)\b/, kirmizi: /\b(kirmizi|bordo|visne|kiremit)\b/, pembe: /\b(pembe|pudra|fusya)\b/,
+  mor: /\b(mor|lila|murdum|patlican)\b/, sari: /\b(sari|hardal)\b/, turuncu: /\b(turuncu|mercan)\b/ };
 const EN_AZ_BEDEN = 3, TAZE_SAAT = 24, BEDENSIZ = new Set(["canta", "aksesuar", "taki"]);
 const CANLI = ["yesil", "kirmizi", "pembe", "mor", "sari", "turuncu", "cok"], RENK_AD = { siyah: "siyah", beyaz: "beyaz", gri: "gri", lacivert: "lacivert", mavi: "mavi", yesil: "yeşil", kahve: "kahverengi", bej: "bej", kirmizi: "kırmızı", pembe: "pembe", mor: "mor", sari: "sarı", turuncu: "turuncu" };
 const tohum = t => { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -21,6 +26,7 @@ function adaylar(sozluk, trendler, cins, gun, kul) {
 function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   const P = T.renkler(), bit = r => { const i = P.indexOf(r); return i < 0 ? 0 : 1 << i; }, CB = CANLI.reduce((m, r) => m | bit(r), 0);
   const gor = W.PRODUCT_SEEN || {}, simdi = Date.now(), taze = s => gor[s] && simdi - new Date(gor[s] + ":00+03:00").getTime() <= TAZE_SAAT * 3600e3;
+  const soz = t => Object.keys(RENK_SOZ).reduce((k, r) => k | (RENK_SOZ[r].test(t) ? bit(r) : 0), 0);
   const m = [12, 1, 2].includes(+gun.slice(5, 7)) ? "kis" : [3, 4, 5].includes(+gun.slice(5, 7)) ? "ilkbahar" : [6, 7, 8].includes(+gun.slice(5, 7)) ? "yaz" : "sonbahar";
   const parca = A.r.p.filter(q => !(q[3] && q[3].dis && !q[3].t && hava && hava.ust >= 17));
   // Kışın dış giyimi olmayan tarif (blazer, deri ceket) ancak hava elveriyorsa
@@ -34,6 +40,7 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
       const pc = { kategori: kat, arama: (r ? RENK_AD[r] + " " : "") + tur, renk: r, yok: "", o: (ek.o === undefined ? A.r.o : ek.o) || undefined, m, sade: 0, ana: true }, a = T.aday(pc, cins); if (a === null) return null;
       const izinBit = izin ? izin.reduce((t, q) => t | bit(q), 0) : ~0;
       a.forEach(c => { if ((izin && (!c.rk || (c.rk & ~(izinBit | (ek.desen ? ~0 : 0))))) || !taze(c.s) || KOTU.test(c.ad)) return;
+        if (izin) { const sz = soz(c.metin); if (!(sz & c.rk) || (!ek.desen && (sz & ~c.rk & ~izinBit))) return; }
         if (!BEDENSIZ.has(kat) && c.sz < EN_AZ_BEDEN) return;
         if (ek.ad && !ek.ad.test(ek.t && /renk/.test(A.s.tur) ? c.metin : c.ad)) return; if ((yok && yok.test(c.metin)) || (kat === "triko" && KAZAK_OLMAZ.test(c.ad))) return; if (yagmur && /\bsuet\b/.test(c.ad)) return;
         if (!ek.desen && c.desen) return; if (!ek.t && !ek.desen && (c.rk & CB)) return;

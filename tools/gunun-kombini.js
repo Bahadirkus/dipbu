@@ -60,8 +60,9 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
     const kl = kul(cins, gun);
     for (const A of KUR.adaylar(SOZLUK, MODA.guncel(moda, gun), cins, gun, kl)) {
       let y = null; while (Date.now() - t0 < 240e3) { y = KUR.sec(A, w, T, cins, gun, kl, hava[gun], AY.enCokTL, AY.hedefTL); if (y !== null) break; await bekle(100); }
-      if (!y || !y.parcalar) continue; y.mnk = T.mnk(y);
+      if (!y || !y.parcalar) { if (process.env.GK_AYRINTI) console.log("  elenen:", gun, cins, A.s.id + A.i, JSON.stringify(y)); continue; } y.mnk = T.mnk(y);
       if (y.parcalar.length >= 3 && y.mnk.length >= 3 && mevsimUygun(y, gun) && !kl.imza.has(imza(y.parcalar.map(p => p.u)))) return y;
+      if (process.env.GK_AYRINTI) console.log("  elenen:", gun, cins, A.s.id + A.i, y.mnk.length < 3 ? "görsele uymuyor" : !mevsimUygun(y, gun) ? "mevsim" : "tekrar", y.parcalar.map(p => p.n).join(" | "));
     }
     return null; };
   // Önce korunacaklar yerine konur: yeni kombin, sonraki günlerin seçilmiş ürünlerini de kullanmasın
