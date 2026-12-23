@@ -1,4 +1,5 @@
 name: Beden okuma (ürün sayfası)
+run-name: ${{ inputs.hizli == '1' && 'Beden okuma (hızlı)' || 'Beden okuma' }}
 # Feed'inde beden alanı olmayan mağazalarda (Hotiç, Jeanslab, Columbia) bedenler ürün sayfasının yapılandırılmış
 # verisinden okunur: tools/feed/beden-oku.js. Yalnızca feed'de bedeni olmayan ürünler; dürüst User-Agent
 # (DipbuBot/1.0 +https://dipbu.app); robots.txt'ye uyulur; mağaza başına istekler arası en az 1 sn; her ürün günde
@@ -9,7 +10,8 @@ name: Beden okuma (ürün sayfası)
 # Ayakkabı Dünyası (GitHub'dan bağlantı kabul etmiyor), Fitmoda ve Sporthink (Cloudflare doğrulaması) okunmaz.
 on:
   schedule:
-    - cron: "10 0 * * *"   # İstanbul 03:10 (02:40 feed güncellemesinden sonra)
+    # Asıl başlatan Cloudflare Worker (TR 03:07; api/guncelleme.js geceTik). Bu yalnız yedek: o gün tam okuma yapıldıysa durur.
+    - cron: "10 3 * * *"   # İstanbul 06:10
   workflow_dispatch:
     inputs:
       magazalar:
@@ -31,7 +33,24 @@ concurrency:
   group: beden
   cancel-in-progress: false
 jobs:
+  gerek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      oku: ${{ steps.k.outputs.oku }}
+    steps:
+      - id: k
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=0
+          if [ "${{ github.event_name }}" = schedule ]; then
+            N=$(gh api -X GET "repos/${{ github.repository }}/actions/workflows/beden.yml/runs" -f per_page=30 -f status=success -f created=">=$(date -u +%Y-%m-%dT00:00:00Z)" -q '[.workflow_runs[] | select(.display_title != "Beden okuma (hızlı)")] | length') || N=0
+          fi
+          echo "bugünkü tam okuma: $N"; [ "$N" = 0 ] && echo "oku=1" >> "$GITHUB_OUTPUT" || echo "oku=0" >> "$GITHUB_OUTPUT"
   oku:
+    needs: gerek
+    if: ${{ needs.gerek.outputs.oku == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 320
     steps:
