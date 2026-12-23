@@ -61,6 +61,14 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     p.w.DIPBU_DRV({ run: "rx" + bd, store: "dagi", cart: "/cart", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: iste, n: "Tişört" }], addr: ADR }); await bekle(6000);
     bak("beden adı: " + iste + " istenince [" + bd + "] içinden " + (sonuc || "hiçbiri"), sec.join() === sonuc && n === (sonuc ? 1 : 0), sec.join() + " " + n + " " + (p.w.__dipbuLog || []).join("|").slice(0, 300)); p.w.close();
   })());
+  // Taç (23 Aralık): ölçü düğmesi aynı sayfayı yeniden açıyor. Bir kez basıldıktan sonra mağaza seçili bedeni yazıyorsa yeniden basılmaz, sepete eklenir; başka beden yazıyorsa yine basılır; hiç oturmuyorsa durur
+  for (const [yazan, bs, bas_, ekle] of [["Tek Kişilik", 1, 0, 1], ["Tek Kişilik", 0, 1, 1], ["Çift Kişilik", 1, 1, 1], ["Çift Kişilik", 6, 0, 0]]) is.push((async () => {
+    const p = sayfa("https://magaza.test/urun-1", '<main><h1>Battaniyeli Set</h1><div class="size-options"><div><span>Beden:</span><span>' + yazan + '</span></div><button type=button>Çift Kişilik</button><button type=button id="t">Tek Kişilik</button></div><button type="button" id="e">Sepete ekle</button><p id="m"></p></main>'), d = p.w.document, run = "rt" + yazan + bs; let t = 0, n = 0;
+    d.getElementById("t").addEventListener("click", () => t++); d.getElementById("e").addEventListener("click", () => { n++; d.getElementById("m").textContent = "Ürün sepete eklendi"; });
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 1, bs }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "tac", cart: "/sepetim", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "Tek kişilik", n: "Set" }], addr: ADR }); await bekle(6000);
+    bak("beden düğmesi sayfayı yeniler: mağaza \"" + yazan + "\" yazıyor, " + bs + " kez basılmış", t === bas_ && n === ekle, t + "/" + n + " " + (p.w.__dipbuLog || []).join("|").slice(0, 300)); p.w.close();
+  })());
   is.push((async () => {
     const p = sayfa("https://magaza.test/cart", "<main><p>Sepetiniz Boş</p></main>", w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true }));
     p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run: "ry", i: 1, step: "cart", it: [{ st: "err", err: "Bu beden mağazanın sayfasında bulunamadı", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} }));
@@ -332,6 +340,11 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const ilk = ay(), dur1 = /gelen kodu gir/.test(d.body.textContent); d.getElementById("shipping_address").innerHTML = "<p>" + ADR.adres + " Keçiören Ankara</p>";
     p.w.DIPBU_DRV({ run, devam: 1, store: "saatsaat", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(3000); d.getElementById("kart").innerHTML = '<input name="cardnumber">'; await bekle(4000);
     bak("Saat&Saat gerçek düzen: kod uyarısı, sonra kart; başka düğmeye ve sözleşmeye dokunulmaz", dur1 && ilk === "0/0/0/0" && ay() === "0/0/0/0" && !d.getElementById("c1").checked && /kart adimi/.test(kayit(p)), ilk + " " + ay() + " " + d.getElementById("c1").checked + " " + kayit(p)); await son(p);
+  })());
+  // Saat&Saat (23 Aralık): sayfa yavaş çizilirken ekran dışındaki tuzak şifre kutusu giriş duvarı sanılmaz
+  for (const [ust, duvar] of [[-6000, 0], [100, 1]]) is.push((async () => {
+    const p = odeme('<form id="login"><input type="password" id="pw"><label>Email<input type="email" name="login.email"></label></form>', { store: "saatsaat" }); p.w.document.getElementById("pw").getBoundingClientRect = () => ({ left: 0, top: ust, width: 100, height: 20, right: 100, bottom: ust + 20 }); p.basla(); await bekle(4000);
+    bak("şifre kutusu " + (duvar ? "ekranda: giriş istenir" : "ekran dışında: giriş istenmez"), p.msj.includes("login") === !!duvar, p.msj.join(",")); await son(p);
   })());
   // 11) Kilitli ödeme seçeneğine basılmaz
   is.push((async () => {

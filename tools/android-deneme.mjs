@@ -62,13 +62,16 @@ function neden() {
     adbS("shell", "for f in $(ls -t /data/anr/* 2>/dev/null | head -2); do echo \"== $f\"; grep -m1 'Cmd line' $f; sed -n '/^\"main\" /,/^$/p' $f | head -45; done"));
 }
 
+// Öykünücü yazılımla çizer: önceki işin yükü geçmeden açılan uygulamanın ilk karesi 5 saniyeyi aşabiliyor (Android kapatır)
+async function durul() { if (process.env.CI) { const yuk = () => parseFloat(adbS("shell", "cat", "/proc/loadavg")) || 0, t = Date.now(); while (yuk() > 1.5 && Date.now() - t < 180000) await bekle(5000); console.log("    telefon duruldu: " + Math.round((Date.now() - t) / 1000) + " sn, yük " + yuk()); } }
+
 /* ---------- Uygulamanın kendisi ---------- */
 async function uygulama() {
   console.log("Uygulama");
   let kokYanit = ""; for (let i = 0; i < 4 && !kokYanit; i++) { kokYanit = adbS("root").trim(); await bekle(2000); }
   const kok = /root/.test(kokYanit) && !!await kadar(() => /uid=0/.test(adbS("shell", "id")), 20000, 1000); console.log("    adb root: " + kokYanit + " → " + kok);   // yalnız emülatörde: Firebase iletisi taklit edilebilsin
   // Telefon yeni açılmışken kendi işleri işlemciyi doldurur; o sırada açılan her uygulama "yanıt vermiyor" sayılabilir. Durulması beklenir (en çok 3 dakika)
-  if (process.env.CI) { const yuk = () => parseFloat(adbS("shell", "cat", "/proc/loadavg")) || 0, t = Date.now(); while (yuk() > 1.5 && Date.now() - t < 180000) await bekle(5000); console.log("    telefon duruldu: " + Math.round((Date.now() - t) / 1000) + " sn, yük " + yuk()); }
+  await durul();
   adbS("shell", "settings", "put", "system", "notification_cooldown_enabled", "0");   // Android 16 telefon yeni açılınca iki dakika şerit göstermez
   adbS("shell", "pm", "clear", PK); adbS("logcat", "-c"); baslat();
   let p = await uyg(); if (!p) { ok("uygulama açılıyor", false); return; }
@@ -181,7 +184,7 @@ async function uygulama() {
 
 /* ---------- Bütün ekranlar (tools/android-gezinti.mjs) ---------- */
 async function gez() {
-  adbS("shell", "am", "force-stop", PK); adbS("shell", "pm", "clear", PK); baslat(); const p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
+  adbS("shell", "am", "force-stop", PK); adbS("shell", "pm", "clear", PK); await durul(); baslat(); const p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
   // Galeriye bir kombin fotoğrafı konur (mağaza fotoğrafı); telefonun kendi galerisinden seçilir
   let var_ = false; try { const u = "https://ktnimg2.mncdn.com/products/" + fs.readFileSync("data/products.js", "utf8").match(/s:"koton"[^\n]*p:"elbise"[^\n]*img:"(20[^"]+\.jpg)"/)[1], r = await fetch(u); fs.writeFileSync("/tmp/kombin.jpg", Buffer.from(await r.arrayBuffer())); console.log("    fotoğraf: " + r.status + " " + r.headers.get("content-type") + " " + fs.statSync("/tmp/kombin.jpg").size + " " + u); adb("push", "/tmp/kombin.jpg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "content", "call", "--method", "scan_file", "--uri", "content://media", "--arg", "/sdcard/Pictures/kombin.jpg"); var_ = true; } catch (e) { console.log("    fotoğraf konamadı: " + e.message); }
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
@@ -197,7 +200,7 @@ async function magaza(m) {
   const sr = spawnSync(process.execPath, ["tools/sepet-olcum.js", m, "2"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1" }) }); if (sr.status) { ok(m + ": ürün bulundu", false, sr.stderr); return; }
   const betik = Buffer.from(sr.stdout, "base64").toString("utf8"), urun = JSON.parse(sr.stderr.slice(sr.stderr.indexOf("URUN ") + 5));
   urun.forEach((x, i) => console.log("  ürün #" + i + ": " + x.sz + " · " + x.f + " TL · " + x.n + " · " + x.u));
-  adb("shell", "am", "force-stop", PK); adbS("logcat", "-c"); baslat();
+  adb("shell", "am", "force-stop", PK); await durul(); adbS("logcat", "-c"); baslat();
   const gun = fs.createWriteStream(path.join(OUT, m + ".log")), lc = spawn(ADB, ["logcat", "-v", "raw", "-s", "DIPBU-KAYIT:I", "AndroidRuntime:E"]); let tum = ""; lc.stdout.on("data", d => { tum += d; gun.write(d); });
   try {
     // Uygulama açılırken kapandıysa neden yazılır, bir kez daha açılır (mağaza daha açılmadı)
@@ -210,7 +213,7 @@ async function magaza(m) {
     urun.forEach((x, i) => ok(m + ": #" + i + " sepette, bedeni doğru (" + (x.sz || "bedensiz") + ")", (new RegExp("(sepette beden dogrulandi|sonuc) #" + i + "(\\D|$)").test(tum) || [...tum.matchAll(/sepet: (\{.*\})/g)].some(k => { try { const y = JSON.parse(k[1]).items[i]; return y && y.ok && y.u && y.sz === x.sz; } catch (e) { return false; } })) && !new RegExp("(yanlis beden|eklenemedi) #" + i + "(\\D|$)").test(tum)));
     try { const p = await uyg(); if (p) { console.log("    Dipbu sepet ekranı: " + String(await p.js('(document.getElementById("app")||{}).innerText||""')).replace(/\s+/g, " ").slice(0, 1200)); p.kapat(); } } catch (e) { console.log("    Dipbu ekranı okunamadı: " + e.message); }
     // Kart ekranına varmadıysa mağaza sayfasının o anki hâli saklanır (betiksiz, gizli alansız): sürücünün neyi okuyamadığı buradan bulunur
-    if (son[2] !== "pay") try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); const h = await y.js(`(()=>{const d=document.body.cloneNode(true);d.querySelectorAll("script,style,svg,noscript,input[type=hidden]").forEach(e=>e.remove());return location.host+location.pathname+"\\n"+document.title+"\\n"+d.innerHTML.replace(/\\s+/g," ").slice(0,400000)})()`); y.kapat(); fs.writeFileSync(path.join(OUT, m + ".html.log"), h); } catch (e) { console.log("    sayfa okunamadı: " + e.message); }
+    if (son[2] !== "pay") try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); const ag = await y.js(`performance.getEntriesByType("resource").filter(e=>/fetch|xmlhttprequest/.test(e.initiatorType)&&(e.responseStatus>=400||!e.responseStatus||new URL(e.name).host.endsWith(location.host.replace(/^www\\./,"")))).slice(-40).map(e=>e.responseStatus+" "+Math.round(e.duration)+" ms "+e.name.split("?")[0].slice(0,110)).join("\\n")`); fs.writeFileSync(path.join(OUT, m + ".ag.log"), ag); const h = await y.js(`(()=>{const d=document.body.cloneNode(true);d.querySelectorAll("script,style,svg,noscript,input[type=hidden]").forEach(e=>e.remove());return location.host+location.pathname+"\\n"+document.title+"\\n"+d.innerHTML.replace(/\\s+/g," ").slice(0,400000)})()`); y.kapat(); fs.writeFileSync(path.join(OUT, m + ".html.log"), h); } catch (e) { console.log("    sayfa okunamadı: " + e.message); }
     ok(m + ": akış", son[2] === "pay" || son[2] === "cart" && /^(kutahyaporselen)$/.test(m), (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
     if (son[2]) {   // kod almak için başka uygulamaya geçip simgeden dönen kullanıcı mağaza sayfasını yerinde bulmalı
       tus("KEYCODE_HOME"); await bekle(1500); baslat(); await bekle(2000); foto(m + "-4-donus");

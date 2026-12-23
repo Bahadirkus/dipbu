@@ -301,13 +301,23 @@ window.DIPBU_DRV = function (CFG) {
       var g = gorselAd(e); if (g && o.indexOf(g) < 0) o.push(g);
     }); return o;
   }
-  async function pickSize(sz) {
+  // Mağazanın kendi yazdığı seçili beden: "Beden:" yazısının hemen yanındaki değer
+  function seciliYazi(want) {
+    return [].slice.call(document.querySelectorAll("span,label,p,div,b,strong")).some(function (e) {
+      var n = e.nextElementSibling; return !e.children.length && vis(e) && !e.closest("header,footer,nav") && /:\s*$/.test(e.textContent) && /^(secili |secilen )?(beden|numara|olcu|ebat)$/.test(txt(e)) && n && !n.children.length && vis(n) && szSame(n.textContent || "", want) === 2;
+    });
+  }
+  async function pickSize(sz, st) {
     var want = nz(sz), none = SZ_NONE.test(want);
     for (var round = 0; round < 2; round++) {
       var c = want ? sizeCands(want) : [];             // beden yoksa yazısız düğme "beden" sanılmasın
       if (none && !(c.length && c[0].sc >= 4)) { c = []; ["STD", "STANDART", "STANDARD", "TEKEBAT", "TEKBEDEN", "ONESIZE", "O/S", "OS"].forEach(function (w) { if (!c.length || c[0].sc < 4) { var x = sizeCands(w); if (x.length && x[0].sc >= 4) c = x; } }); }      // tek ebatlı ürün: mağaza "STD" gibi tek bir seçenek gösteriyorsa onu seç
       if (c.length && c[0].sc >= 4) {
         if (c[0].off) return { err: "Bu beden mağazada stokta kalmamış" };
+        // Beden düğmesi sayfayı yeniden açıyorsa (Taç: ölçü düğmesi aynı sayfaya bağlantı) her açılışta yeniden basmak bitmez: mağaza "Beden: Tek Kişilik" diye seçili yazıyorsa basılmadan sürülür
+        if (st && st.bs && seciliYazi(want)) { note("beden secili: " + want); return { el: c[0].el }; }
+        if (st && st.bs > 5) return { err: "Mağaza beden seçilince sayfayı yeniden açıyor" };
+        if (st) { st.bs = (st.bs || 0) + 1; save(); }
         clickEl(c[0].el); note("beden secildi " + want + " (" + c[0].el.tagName + "," + c[0].sc + ")"); await sleep(700);
         return { el: c[0].el };
       }
@@ -419,7 +429,7 @@ window.DIPBU_DRV = function (CFG) {
     await sleep(500); closeOverlays();
     var sec = function () { devamYeri("sec"); st.st = ""; S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner("Bedenini seç"); var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} post("sec"); post("manual"); return "end"; };
     if (CFG.dvm && !it.sz && S.elle !== S.i && bedenCok()) return sec();
-    var p0 = here(), sz = it.sz || S.elle !== S.i ? await pickSize(it.sz) : { el: null };
+    var p0 = here(), sz = it.sz || S.elle !== S.i ? await pickSize(it.sz, st) : { el: null };
     if (sz.err) return fail(sz.err);
     // Seçim başka bir ürüne/varyanta geçirdiyse (renk/model düğmesi) eklenmez: yanlış ürün sepete girmesin
     await sleep(300);
@@ -1182,7 +1192,8 @@ window.DIPBU_DRV = function (CFG) {
       if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); var es = document.getElementById("dipbu-serit"); if (es && !S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) es.remove(); if (gorulmedi || S.tcBos) banner([gorulmedi ? "Teslimat adresini kontrol et." : "", S.tcBos ? "T.C. kimlik numarası boş bırakıldı. Mağaza isterse adresini düzenleyip yazabilirsin." : ""].filter(Boolean).join("\n")); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
       if (EMPTY.test(fold((document.body && document.body.innerText) || "").slice(0, 3000)) && CART_RX.test(here())) { dur("manual"); banner("Mağazanın sepeti boş görünüyor.", "bad"); return; }
       var acted = false;
-      var pw = [].slice.call(document.querySelectorAll("input[type=password]")).filter(vis)[0];
+      // Ekran dışına atılmış şifre kutusu (Saat&Saat: tarayıcının kendiliğinden doldurmasına karşı, top:-6000px) giriş duvarı değildir
+      var pw = [].slice.call(document.querySelectorAll("input[type=password]")).filter(function (x) { return vis(x) && x.getBoundingClientRect().bottom + (window.pageYOffset || 0) > -500; })[0];
       var gb = findBtn(document, GUEST);
       if (CFG.dry && (pw || gb)) dry.push(gb ? "misafir yolu: " + txt(gb) : "giris duvari");
       // 1) giriş duvarı: üyeliksiz yol yoksa kullanıcıya bırak (şifreye ve SMS girişine dokunulmaz)
