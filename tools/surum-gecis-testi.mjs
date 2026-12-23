@@ -53,7 +53,7 @@ try {
     const al = (kim, s) => D("satinUygula", "u:" + kim, Object.assign({ platform: "ios", ortam: "Production", para: "TRY" }, s));
     await al("google:ayse", { id: "p1", asil: "p1", urun: "plus_yillik", bitis: yil, tutar: 699 }); await al("google:ayse", { id: "j1", urun: "jeton_40", tutar: 89 }); await al("google:ayse", { id: "j2", urun: "jeton_20", tutar: 49 }); await al("google:ayse", { id: "j2", urun: "jeton_20", iade: true });
     await al("apple:ali", { id: "j3", urun: "jeton_60", tutar: 119 }); await al("apple:ali", { id: "p2", asil: "p2", urun: "plus_aylik", bitis: t0 + 20 * GUN, tutar: 99 }); await al("apple:ali", { id: "p2", asil: "p2", urun: "plus_aylik", iade: true });
-    await D("kodEkle", "INFL", "Deneme"); await D("davet", "u:google:eski", "INFL"); await D("sinirsizAc", "u:google:bos");
+    await D("kodEkle", "INFL", 20); await D("davet", "u:google:eski", "INFL"); await D("sinirsizAc", "u:google:bos");
     for (let i = 0; i < 5; i++) await D("al", "u:apple:ali", "manken"); await D("al", "u:google:eski", "manken");
     A = await resim(o);
     bak("deneme verisi dolu: jeton, Plus, iade, kupon, kullanım, favori, sohbet", satir(A, "google:ayse").jeton === 40 && satir(A, "google:ayse").plus_bitis === yil && satir(A, "apple:ali").jeton > 0 && satir(A, "apple:ali").jeton < 60 && satir(A, "google:eski").hediye > 0 && satir(A, "google:bos").sinirsiz === 1 && A.ham.kullanim.length >= 2 && A.gorunen["google:ayse"].hak.j.plus === true && A.gorunen["google:ayse"].veri.j.veri.like.length === 2 && A.gorunen["google:ayse"].sohbet.j.yaz.length === 1, A);

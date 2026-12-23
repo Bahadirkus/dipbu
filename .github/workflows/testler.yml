@@ -88,6 +88,7 @@ jobs:
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
           # Sepet sürücüsü güvenlik testi: dur işareti, kart kutularına dokunmama, yalnızca sepet (ağ yok)
           node tools/sepet-testi.js
+          node tools/site/test.mjs
           # Günün kombini (7 gün, kadın ve erkek) uygulamanın kendi kurallarıyla, bütün katalogla: data/gunun-kombini.js.
           # Kurulamazsa boş dosya yazılır ve yayın sürer (ana sayfada o bölüm görünmez).
           # Paylaşılan gönderilerin kalıcı sayfaları (dipbu.app/k/<no>): kayıtlar "sosyal" dalında, fiyatları burada tazelenir.

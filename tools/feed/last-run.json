@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T21:25:39.260Z",
+ "at": "2026-12-23T22:16:56.670Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 4715,
     "feedBeden": 4709,
@@ -96,19 +96,19 @@
    "lm": "Wed, 23 Dec 2026 21:23:22 GMT",
    "items": 20975,
    "products": 4173,
-   "rows": 1201,
-   "kat": 6868,
+   "rows": 1205,
+   "kat": 6889,
    "sayac": {
-    "gercek": 1378,
+    "gercek": 1382,
     "sahte": 33,
-    "yeni": 5457,
+    "yeni": 5474,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
-    "bedenli": 5778,
-    "feedBeden": 5778,
+    "bedenli": 5782,
+    "feedBeden": 5782,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
@@ -153,7 +153,7 @@
       "gizli": 0
      },
      "spor": {
-      "toplam": 675,
+      "toplam": 679,
       "dolu": 0,
       "gizli": 0
      },
@@ -178,13 +178,6 @@
       "gizli": 0
      }
     }
-   },
-   "dogrulama": {
-    "sonuc": "uyuyor",
-    "art": 27,
-    "az": 1260,
-    "ort": 6912,
-    "kayip": 162
    }
   },
   {
@@ -203,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1284,
     "feedBeden": 0,
@@ -285,19 +278,19 @@
    "lm": "Wed, 23 Dec 2026 21:20:49 GMT",
    "items": 13430,
    "products": 3122,
-   "rows": 391,
-   "kat": 2999,
+   "rows": 419,
+   "kat": 3099,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 2999,
+    "yeni": 3099,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
-    "bedenli": 2701,
-    "feedBeden": 2701,
+    "bedenli": 2783,
+    "feedBeden": 2783,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
@@ -312,7 +305,7 @@
       "gizli": 0
      },
      "spor": {
-      "toplam": 335,
+      "toplam": 387,
       "dolu": 0,
       "gizli": 0
      },
@@ -327,7 +320,7 @@
       "gizli": 0
      },
      "tisort": {
-      "toplam": 420,
+      "toplam": 450,
       "dolu": 0,
       "gizli": 0
      },
@@ -382,15 +375,15 @@
    "items": 36927,
    "products": 8795,
    "rows": 1069,
-   "kat": 9966,
+   "kat": 10080,
    "sayac": {
     "gercek": 1320,
     "sahte": 1,
-    "yeni": 8645,
+    "yeni": 8759,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 8917,
     "feedBeden": 8913,
@@ -484,12 +477,12 @@
    "lm": "Wed, 23 Dec 2026 21:17:22 GMT",
    "items": 8121,
    "products": 3328,
-   "rows": 289,
-   "kat": 1949,
+   "rows": 290,
+   "kat": 1977,
    "sayac": {
     "gercek": 123,
     "sahte": 0,
-    "yeni": 1826,
+    "yeni": 1854,
     "toplu": 0
    },
    "kesik": {},
@@ -570,8 +563,8 @@
    "lm": "Wed, 23 Dec 2026 21:17:28 GMT",
    "items": 6080,
    "products": 6080,
-   "rows": 644,
-   "kat": 2381,
+   "rows": 636,
+   "kat": 2348,
    "sayac": {
     "gercek": 650,
     "sahte": 2,
@@ -586,33 +579,26 @@
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 2133,
-    "dolu": 2047,
+    "dolu": 2014,
     "sayfaTek": 0,
-    "gizli": 86,
+    "gizli": 119,
     "neden": {
-     "okuma-eski": 78,
+     "okuma-eski": 111,
      "henuz-okunmadi": 7,
      "sayfada-stok-yok": 1
     },
     "kat": {
      "ayakkabi": {
       "toplam": 1537,
-      "dolu": 1461,
-      "gizli": 76
+      "dolu": 1437,
+      "gizli": 100
      },
      "bot": {
       "toplam": 596,
-      "dolu": 586,
-      "gizli": 10
+      "dolu": 577,
+      "gizli": 19
      }
     }
-   },
-   "dogrulama": {
-    "sonuc": "uyuyor",
-    "art": 1806,
-    "az": 140,
-    "ort": 2464,
-    "kayip": 10
    }
   },
   {
@@ -623,15 +609,15 @@
    "items": 74147,
    "products": 24532,
    "rows": 1400,
-   "kat": 23551,
+   "kat": 23696,
    "sayac": {
-    "gercek": 4538,
+    "gercek": 4534,
     "sahte": 0,
-    "yeni": 19019,
+    "yeni": 19168,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 9,
+   "secs": 7,
    "beden": {
     "bedenli": 20754,
     "feedBeden": 20743,
@@ -729,7 +715,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 5546,
     "feedBeden": 0,
@@ -769,18 +755,18 @@
    "items": 19461,
    "products": 4252,
    "rows": 900,
-   "kat": 4172,
+   "kat": 4200,
    "sayac": {
     "gercek": 4,
     "sahte": 1,
-    "yeni": 4168,
+    "yeni": 4196,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
-    "bedenli": 3891,
-    "feedBeden": 3887,
+    "bedenli": 3919,
+    "feedBeden": 3915,
     "tekBeden": 0,
     "bedensizTur": 3,
     "aday": 1,
@@ -812,7 +798,7 @@
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 1660,
+      "toplam": 1688,
       "dolu": 0,
       "gizli": 1
      },
@@ -869,25 +855,25 @@
    "rows": 900,
    "kat": 3871,
    "sayac": {
-    "gercek": 727,
+    "gercek": 730,
     "sahte": 0,
-    "yeni": 3494,
+    "yeni": 3620,
     "toplu": 0
    },
    "kesik": {},
    "secs": 1,
    "beden": {
-    "bedenli": 3305,
+    "bedenli": 3434,
     "feedBeden": 0,
     "tekBeden": 0,
     "bedensizTur": 0,
-    "aday": 3305,
+    "aday": 3434,
     "dolu": 2836,
     "sayfaTek": 0,
-    "gizli": 350,
+    "gizli": 479,
     "neden": {
      "okuma-eski": 332,
-     "henuz-okunmadi": 18
+     "henuz-okunmadi": 147
     },
     "kat": {
      "icgiyim": {
@@ -900,15 +886,15 @@
       "dolu": 450,
       "gizli": 67
      },
+     "tisort": {
+      "toplam": 898,
+      "dolu": 745,
+      "gizli": 153
+     },
      "spor": {
       "toplam": 122,
       "dolu": 102,
       "gizli": 20
-     },
-     "tisort": {
-      "toplam": 837,
-      "dolu": 745,
-      "gizli": 92
      },
      "ayakkabi": {
       "toplam": 415,
@@ -946,9 +932,9 @@
       "gizli": 16
      },
      "bluz": {
-      "toplam": 44,
+      "toplam": 112,
       "dolu": 38,
-      "gizli": 6
+      "gizli": 74
      },
      "elbise": {
       "toplam": 149,
@@ -980,7 +966,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 7629,
     "feedBeden": 7624,
@@ -1068,18 +1054,18 @@
    "items": 42348,
    "products": 7002,
    "rows": 900,
-   "kat": 8513,
+   "kat": 8549,
    "sayac": {
     "gercek": 10,
     "sahte": 0,
-    "yeni": 8503,
+    "yeni": 8539,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
-    "bedenli": 7790,
-    "feedBeden": 7784,
+    "bedenli": 7826,
+    "feedBeden": 7820,
     "tekBeden": 6,
     "bedensizTur": 0,
     "aday": 0,
@@ -1109,7 +1095,7 @@
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 1733,
+      "toplam": 1769,
       "dolu": 0,
       "gizli": 0
      },
@@ -1169,15 +1155,15 @@
    "items": 25853,
    "products": 25853,
    "rows": 1400,
-   "kat": 12512,
+   "kat": 12685,
    "sayac": {
     "gercek": 2071,
     "sahte": 67,
-    "yeni": 10374,
+    "yeni": 10547,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1199,15 +1185,15 @@
    "items": 12898,
    "products": 6681,
    "rows": 150,
-   "kat": 8453,
+   "kat": 8457,
    "sayac": {
     "gercek": 12,
     "sahte": 0,
-    "yeni": 8441,
+    "yeni": 8445,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1237,7 +1223,7 @@
     "toplu": 87
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 50,
     "feedBeden": 0,
@@ -1292,15 +1278,15 @@
    "items": 29373,
    "products": 6217,
    "rows": 900,
-   "kat": 6157,
+   "kat": 6199,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 6157,
+    "yeni": 6199,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5772,
     "feedBeden": 5769,
@@ -1396,7 +1382,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5460,
     "feedBeden": 5460,
@@ -1474,15 +1460,15 @@
    "items": 1204,
    "products": 1204,
    "rows": 0,
-   "kat": 1101,
+   "kat": 1120,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1101,
+    "yeni": 1120,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1492,11 +1478,11 @@
    "items": 1231,
    "products": 1231,
    "rows": 0,
-   "kat": 1146,
+   "kat": 1153,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1146,
+    "yeni": 1153,
     "toplu": 0
    },
    "kesik": {},
@@ -1540,25 +1526,25 @@
   }
  ],
  "ayni": {
-  "gizlenen": 1270,
-  "bedenIcinKalan": 1138,
+  "gizlenen": 1290,
+  "bedenIcinKalan": 1158,
   "yon": {
-   "linens > tac": 225,
+   "linens > tac": 232,
    "flo > sporthink": 90,
    "sportive > fitmoda": 10,
    "tac > linens": 71,
    "sporthink > flo": 26,
-   "sporthink > sportive": 114,
+   "sporthink > sportive": 115,
    "sportive > sporthink": 244,
-   "puma > sporthink": 117,
-   "sporthink > puma": 30,
-   "puma > sportive": 64,
+   "puma > sporthink": 119,
+   "sportive > puma": 60,
+   "sporthink > puma": 31,
+   "puma > sportive": 67,
    "sporthink > fitmoda": 8,
    "gap > sportive": 4,
    "puma > fitmoda": 6,
    "sportive > gap": 30,
    "flo > sportive": 36,
-   "sportive > puma": 54,
    "puma > ayakkabidunyasi": 10,
    "sportive > ayakkabidunyasi": 5,
    "sporthink > ayakkabidunyasi": 24,
@@ -1588,6 +1574,7 @@
      5467,
      5467,
      5467,
+     5467,
      5467
     ]
    },
@@ -1598,11 +1585,13 @@
      6886,
      6885,
      6884,
-     6868
+     6868,
+     6889
     ]
    },
    "columbia": {
     "s": [
+     1382,
      1382,
      1382,
      1382,
@@ -1618,7 +1607,8 @@
      2990,
      2990,
      2990,
-     2999
+     2999,
+     3099
     ]
    },
    "sporthink": {
@@ -1628,7 +1618,8 @@
      9981,
      9981,
      9981,
-     9966
+     9966,
+     10080
     ]
    },
    "hatemoglu": {
@@ -1638,7 +1629,8 @@
      1927,
      1927,
      1925,
-     1949
+     1949,
+     1977
     ]
    },
    "hotic": {
@@ -1648,7 +1640,8 @@
      2449,
      2449,
      2449,
-     2381
+     2381,
+     2348
     ]
    },
    "koton": {
@@ -1658,7 +1651,8 @@
      21753,
      21753,
      21753,
-     23557
+     23557,
+     23702
     ]
    },
    "ayakkabidunyasi": {
@@ -1668,6 +1662,7 @@
      7363,
      7363,
      7363,
+     7353,
      7353
     ]
    },
@@ -1678,7 +1673,8 @@
      4177,
      4177,
      4177,
-     4173
+     4173,
+     4201
     ]
    },
    "jeanslab": {
@@ -1688,6 +1684,7 @@
      3919,
      3919,
      3919,
+     3871,
      3871
     ]
    },
@@ -1695,6 +1692,7 @@
     "s": [
      8159,
      8159,
+     8171,
      8171,
      8171,
      8171,
@@ -1708,7 +1706,8 @@
      8486,
      8483,
      8481,
-     8513
+     8513,
+     8549
     ]
    },
    "saatsaat": {
@@ -1718,7 +1717,8 @@
      12527,
      12527,
      12527,
-     12512
+     12512,
+     12685
     ]
    },
    "konyalisaat": {
@@ -1728,7 +1728,8 @@
      8323,
      8323,
      8323,
-     8453
+     8453,
+     8457
     ]
    },
    "fitmoda": {
@@ -1738,6 +1739,7 @@
      92,
      92,
      92,
+     89,
      89
     ]
    },
@@ -1748,7 +1750,8 @@
      6175,
      6175,
      6175,
-     6157
+     6157,
+     6199
     ]
    },
    "flo": {
@@ -1758,6 +1761,7 @@
      5451,
      5451,
      5451,
+     5921,
      5921
     ]
    },
@@ -1768,7 +1772,8 @@
      1094,
      1094,
      1094,
-     1101
+     1101,
+     1120
     ]
    },
    "linens": {
@@ -1778,7 +1783,8 @@
      1145,
      1145,
      1145,
-     1146
+     1146,
+     1153
     ]
    },
    "madamecoco": {
@@ -1788,6 +1794,7 @@
      3462,
      3462,
      3462,
+     3617,
      3617
     ]
    },
@@ -1798,61 +1805,20 @@
      484,
      484,
      484,
+     483,
      483
     ]
    }
   },
   "t": {
-   "n": 1879,
+   "n": 1030,
    "l": [
-    [
-     "saatsaat",
-     "Aksesuar > Kordon",
-     173,
-     "SS-RPS2-LS327-07 Saat Kordonu (18 mm)",
-     "taki"
-    ],
     [
      "konyalisaat",
      "Aksesuarlar > Kayışlar",
-     105,
-     "AGB754 Saat Kayışı",
-     ""
-    ],
-    [
-     "sporthink",
-     "Erkek > Spor Malzemeleri",
-     98,
-     "The Transit Fliptop Gri Mug 0.35L",
-     "malzeme"
-    ],
-    [
-     "koton",
-     "KADIN > AKSESUAR > Saç Aksesuarları",
-     92,
-     "Kadın Geyik Boynuzu Yılbaşı Tacı",
-     "aksesuar"
-    ],
-    [
-     "jeanslab",
-     "KADIN > GİYİM > TOP",
-     82,
-     "TOP",
-     ""
-    ],
-    [
-     "jeanslab",
-     "ERKEK > GİYİM > POLO",
-     61,
-     "POLO",
-     "tisort"
-    ],
-    [
-     "koton",
-     "ÇOCUK > KIZ ÇOCUK > Saç Aksesuarları",
-     53,
-     "Simli Ponpon Aplikeli Yılbaşı Tacı",
-     "aksesuar"
+     101,
+     "AGM416B",
+     "taki"
     ],
     [
      "konyalisaat",
@@ -1869,38 +1835,17 @@
      ""
     ],
     [
+     "sporthink",
+     "Erkek > Spor Malzemeleri",
+     45,
+     "The Transit Fliptop Gri Mug 0.35L",
+     "malzeme"
+    ],
+    [
      "linens",
      "Tüm Ürünler Kampanya",
-     44,
-     "Lisanslı Disney Frozen Sisters Pamuk Tek Kişilik Complete Se",
-     ""
-    ],
-    [
-     "ms",
-     "İÇ GİYİM > Termal > Termal Üst",
-     34,
-     "Kaşmir Karışımlı Modal Termal Üst",
-     "icgiyim"
-    ],
-    [
-     "sporthink",
-     "Erkek > Spor Malzemeleri > Tozluk",
-     31,
-     "Team Fenerbahçe SK Plain Replica Lacivert Tozluk",
-     ""
-    ],
-    [
-     "tac",
-     "1000 tl üstü ürünler",
-     31,
-     "Magie Ranforce Çift Kişilik Complete Set Siyah",
-     ""
-    ],
-    [
-     "sporthink",
-     "Erkek > Spor Malzemeleri > Tekmelik",
-     30,
-     "Ultra Light Strap Turuncu Tekmelik",
+     37,
+     "Aegean Sunset 8 ml Araç Kokusu",
      ""
     ],
     [
@@ -1925,20 +1870,6 @@
      ""
     ],
     [
-     "hatemoglu",
-     "Koleksiyon > Aksesuar > Yaka Çiçeği",
-     27,
-     "Hatemoğlu Damat Yaka Çiçeği",
-     ""
-    ],
-    [
-     "slazenger",
-     "SPOR EKİPMANLARI > PİLATES & YOGA > PİLATES AKSESUARLARI",
-     27,
-     "Mini Loop Band Light Unisex Pilates Aksesuarları",
-     "malzeme"
-    ],
-    [
      "sporthink",
      "Kadın > Aksesuar > Kalem Kutusu",
      25,
@@ -1950,20 +1881,6 @@
      "Pati Koleksiyonu > Aksesuar > Tasma",
      23,
      "Beyaz Provoq T1067 Beyaz İnceTasma Kedi",
-     ""
-    ],
-    [
-     "puma",
-     "1 ALANA 1 BEDAVA > Erkek > Giyim",
-     22,
-     "Al-Hilal SFC 25/26 Erkek İç Saha Forması",
-     ""
-    ],
-    [
-     "dagi",
-     "Kadın > İç giyim > Kaşmir",
-     22,
-     "Sütlü Kahve Modal Kaşmir Balıkçı Yaka Uzun Kollu Üst",
      ""
     ],
     [
@@ -1995,383 +1912,123 @@
      ""
     ],
     [
-     "puma",
-     "Spor > Futbol > Galatasaray",
-     18,
-     "GALATASARAY 25/26 Erkek Deplasman Forması",
+     "tac",
+     "1000 tl üstü ürünler",
+     16,
+     "Laura Çeyiz Seti",
+     ""
+    ],
+    [
+     "tac",
+     "Büyük Linens İndirimi",
+     15,
+     "Aegean Sunset 8 ml Araç Kokusu",
+     ""
+    ],
+    [
+     "jeanslab",
+     "KADIN > GİYİM > TOP",
+     14,
+     "BORDO TAŞLI LOGOLU KADIN ÜST",
+     "bluz"
+    ],
+    [
+     "tac",
+     "",
+     13,
+     "Deneme bundle ürün",
+     ""
+    ],
+    [
+     "tac",
+     "Sepette %20 Az Öde - Kampanya",
+     13,
+     "Adria Pure Cotton Pamuk 6'lı M/L Aile Seti Beyaz-Gri",
      ""
     ],
     [
      "sportive",
-     "Sporlar > Futbol > Tekmelik",
-     17,
-     "Mercurial Lite Unisex Siyah Futbol Tekmelik",
+     "Sporlar > Diğer Sporlar > Diğer Ekipmanlar",
+     11,
+     "Jordan NBA Siyah Basketbol Kolluğu J.KS.04.010.LX",
      ""
     ],
     [
-     "puma",
-     "Çocuk > Yaşa Göre > Junior",
-     16,
-     "SUPER PUMA Genç Polo",
+     "linens",
+     "Yılbaşı Ürünleri",
+     11,
+     "Angel 9x8,5x20 cm Dekor Gold",
+     ""
+    ],
+    [
+     "hatemoglu",
+     "Koleksiyon > Aksesuar > Oda Kokusu",
+     10,
+     "Serenity 100 ML Çubuklu Oda Kokusu",
+     ""
+    ],
+    [
+     "ayakkabidunyasi",
+     "Pati Koleksiyonu > Aksesuar > Kostüm",
+     10,
+     "Siyah Provoq T400 Kostüm Kemik",
+     ""
+    ],
+    [
+     "gap",
+     "Anasayfa > Bebek > Kız | 6 Ay - 6 Yaş > Takım-Set",
+     10,
+     "Açık Mavi Disney Two-Piece Outfit Set",
+     ""
+    ],
+    [
+     "slazenger",
+     "ÇOCUK > KIZ ÇOCUK > SPOR GİYİM > ALT ÜST TAKIM",
+     10,
+     "DESTA IN Kız Çocuk Koyu Gri Alt Üst Takım",
+     ""
+    ],
+    [
+     "madamecoco",
+     "Kozmetik > Tamamlayıcı Ürünler > Makyaj Çantası",
+     10,
+     "Abondance Makyaj Çantası - Bej",
+     ""
+    ],
+    [
+     "sporthink",
+     "Kadın > Aksesuar > Ekipman",
+     9,
+     "Performance Beyaz Ekipman",
+     "malzeme"
+    ],
+    [
+     "dagi",
+     "Kadın > İç giyim > Brazillian",
+     9,
+     "Ekru Önü V Kesim Dantelli Brazilian",
+     "icgiyim"
+    ],
+    [
+     "ms",
+     "EV ve DEKORASYON > Ev Aksesuarı ve Tekstili > Oda Kokusu & Mum > Oda Kokusu",
+     9,
+     "Sleep Oda Kokusu Difüzörü",
+     ""
+    ],
+    [
+     "linens",
+     "Seçili Pierre Cardin Ürünlerinde Sepette %40 Az Öde!",
+     9,
+     "Pierre Cardin Arty Platin 31 Parça Cam Su Takımı",
      ""
     ]
    ]
   }
  },
- "bedenAt": "2026-12-23T14:57:41.592Z",
+ "bedenAt": "2026-12-23T22:15:14.470Z",
  "bedenGizle": "true",
- "dusen": 3320,
- "dusenler": [
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Farce Halı - Bej - 80x300 cm",
-   "u": "https://www.madamecoco.com/farce-hali-bej-80x300-cm-hali0000000112-149/",
-   "once": 5587.49,
-   "simdi": 1912.49
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's 511 Slim Fit Erkek Mavi Jean A2081-0024",
-   "u": "https://www.sporthink.com.tr/levis-511-slim-fit-erkek-mavi-jean-a2081-0024",
-   "once": 3199.9,
-   "simdi": 1149.9
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Payetli Yırtmaç Detaylı Slim Fit Standart ",
-   "u": "https://www.koton.com/payetli-yirtmac-detayli-slim-fit-standart-bel-midi-kalem-etek-kahve-4255887/",
-   "once": 2599.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kruvaze Cepli Uzun Kollu Kaşe Ceket",
-   "u": "https://www.koton.com/kruvaze-cepli-uzun-kollu-kase-ceket-kirmizi-4235772-1/",
-   "once": 3799.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Siyah Kalın Tabanlı Spor Ayakkabı",
-   "u": "https://www.hotic.com.tr/siyah-kadin-siyah-kalin-tabanli-spor-ayakkabi-01ayy307780a100-p-16517",
-   "once": 2999,
-   "simdi": 1199
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kemerli Cepli Süet Görünümlü Oversize Kruv",
-   "u": "https://www.koton.com/kemerli-cepli-suet-gorunumlu-oversize-kruvaze-trenckot-gri-4227360-2/",
-   "once": 4999.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton X Selected by Melis Ağazat - Süslü Düğmeli Peplu",
-   "u": "https://www.koton.com/koton-x-selected-by-melis-agazat-suslu-dugmeli-peplum-triko-yelek-bisiklet-yaka-kolsuz-siyah-4214552/",
-   "once": 1799.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Dik Yaka Süslü Düğmeli Ekose Triko Hırka U",
-   "u": "https://www.koton.com/dik-yaka-suslu-dugmeli-ekose-triko-hirka-uzun-kollu-gri-ekoseli-4230963/",
-   "once": 2299.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Düğmeli Cepli Kapşonlu Kaban",
-   "u": "https://www.koton.com/uzun-kollu-dugmeli-cepli-kapsonlu-kaban-lacivert-4145418/",
-   "once": 4599.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Şardonlu Kapüşonlu Çiçek Baskılı Oversize ",
-   "u": "https://www.koton.com/sardonlu-kapusonlu-cicek-baskili-oversize-sweatshirt-gul-4103396-3/",
-   "once": 999.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kemerli A Kesim Bisiklet Yaka Kolsuz Uzun ",
-   "u": "https://www.koton.com/kemerli-a-kesim-bisiklet-yaka-kolsuz-uzun-elbise-kahve-4256775/",
-   "once": 2199.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Bol Kesim Uzun Kollu Kruvaze Düğmeli Ekose",
-   "u": "https://www.koton.com/bol-kesim-uzun-kollu-kruvaze-dugmeli-ekose-blazer-ceket-antrasit-ekoseli-4231911/",
-   "once": 3299.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Çift Cepli Dik Yaka Kaşe Bomber",
-   "u": "https://www.koton.com/uzun-kollu-cift-cepli-dik-yaka-kase-bomber-ceket-lacivert-4237093/",
-   "once": 3299.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Regular Fit Fermuarlı Cepli Uzun Kollu Kaş",
-   "u": "https://www.koton.com/regular-fit-fermuarli-cepli-uzun-kollu-kase-bomber-ceket-kahve-4237108/",
-   "once": 3299.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kruvaze Şal Yaka Kısa Kaşe Kaban Düğmeli U",
-   "u": "https://www.koton.com/kruvaze-sal-yaka-kisa-kase-kaban-dugmeli-uzun-kollu-mavi-4209954/",
-   "once": 3299.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton X Sibil Çetinkaya - Suni Deri Crop Ceket Uzun Ko",
-   "u": "https://www.koton.com/koton-x-sibil-cetinkaya-suni-deri-crop-ceket-uzun-kollu-kapakli-cift-cepli-siyah-4242156/",
-   "once": 4399.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kız Bebek Çiçek İşlemeli Fiyonk Bağlama Detaylı ",
-   "u": "https://www.koton.com/cicek-islemeli-fiyonk-baglama-detayli-bisiklet-yaka-kolsuz-triko-kazak-ekru-4240778/",
-   "once": 1299.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Cepli Mini Şort Etek",
-   "u": "https://www.koton.com/slim-fit-cepli-mini-sort-etek-mor-4248976/",
-   "once": 1299.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kalıp Lastikli Paçalı Pileli Kadife ",
-   "u": "https://www.koton.com/rahat-kalip-lastikli-pacali-pileli-kadife-balon-pantolon-siyah-4247373/",
-   "once": 1299.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Mandel Halı - Bej - 120x180 cm",
-   "u": "https://www.madamecoco.com/mandel-hali-bej-120x180-cm-hali0000000088-149/",
-   "once": 3974.99,
-   "simdi": 1837.49
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kemerli Dik Yaka Kaşe Kaban Uzun Kollu Cep",
-   "u": "https://www.koton.com/kemerli-dik-yaka-kase-kaban-uzun-kollu-cepli-lila-4243830/",
-   "once": 4299.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Cepli Süslü Düğmeli Gömlek Yaka",
-   "u": "https://www.koton.com/uzun-kollu-cepli-suslu-dugmeli-gomlek-yaka-kase-ceket-lacivert-4233790/",
-   "once": 4299.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Bisiklet Yaka Uzun Kollu Bel Vurgulu Yünlü",
-   "u": "https://www.koton.com/bisiklet-yaka-uzun-kollu-bel-vurgulu-yunlu-kazak-vizon-4236514/",
-   "once": 1499.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Simli Şardonlu Rahat Kalıp Reglan Kollu Bi",
-   "u": "https://www.koton.com/simli-sardonlu-rahat-kalip-reglan-kollu-bisiklet-yaka-sweatshirt-antrasit-4230008/",
-   "once": 1499.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Süet Görünümlü Bisiklet Yaka Kolsuz Çıtçıt",
-   "u": "https://www.koton.com/suet-gorunumlu-bisiklet-yaka-kolsuz-citcitli-pelus-kopek-ceketi-taba-4168273/",
-   "once": 1499.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yün Karışımlı Düğmeli Dik Yaka Triko Kazak",
-   "u": "https://www.koton.com/yun-karisimli-dugmeli-dik-yaka-triko-kazak-uzun-kollu-antrasit-4234634/",
-   "once": 1499.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Dik Yaka Kısa Kollu Mini Elbise",
-   "u": "https://www.koton.com/dik-yaka-kisa-kollu-mini-elbise-mor-4246835/",
-   "once": 1499.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Süslü Düğmeli Mandarin Yaka Bluz Jakarlı Ç",
-   "u": "https://www.koton.com/suslu-dugmeli-mandarin-yaka-bluz-jakarli-cicekli-uzun-kollu-4249311/",
-   "once": 1699.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton X Selected by Şahika Ercümen - Uzun Kollu Yün Ka",
-   "u": "https://www.koton.com/koton-x-selected-by-sahika-ercumen-uzun-kollu-yun-karisimli-triko-balikci-yaka-atkili-kazak-gri-4241197/",
-   "once": 1899.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yırtmaçlı Dikiş Detaylı Bisiklet Yaka Uzun",
-   "u": "https://www.koton.com/yirtmacli-dikis-detayli-bisiklet-yaka-uzun-kollu-modal-kumas-kazak-taba-4238733/",
-   "once": 1899.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Saç Örgü Dokulu Cepli Fermuarlı Crop Boy D",
-   "u": "https://www.koton.com/sac-orgu-dokulu-cepli-fermuarli-crop-boy-dik-yaka-sisme-yelek-ekru-4145208/",
-   "once": 3799.99,
-   "simdi": 1799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Çıkarılabilir Suni Kürk Yakalı Fermuarlı C",
-   "u": "https://www.koton.com/cikarilabilir-suni-kurk-yakali-fermuarli-cepli-uzun-kollu-kase-kaban-lacivert-4239629/",
-   "once": 3799.99,
-   "simdi": 1799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Regular Fit Klasik Yaka Uzun Kollu Kemerli",
-   "u": "https://www.koton.com/product/1629769/",
-   "once": 3799.99,
-   "simdi": 1799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Şal Yaka Cepli Kemerli Kaşe Kab",
-   "u": "https://www.koton.com/uzun-kollu-sal-yaka-cepli-kemerli-kase-kaban-siyah-4241832/",
-   "once": 4799.99,
-   "simdi": 2299.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Şal Yaka Cepli Kemerli Kaşe Kab",
-   "u": "https://www.koton.com/uzun-kollu-sal-yaka-cepli-kemerli-kase-kaban-bordo-4241833/",
-   "once": 4799.99,
-   "simdi": 2299.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Mandel Halı - Bej - 80x300 cm",
-   "u": "https://www.madamecoco.com/mandel-hali-bej-80x300-cm-hali0000000088-149/",
-   "once": 3974.99,
-   "simdi": 1912.49
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Fermuarlı Dik Yaka Kaşe Bomber Ceket Cepli",
-   "u": "https://www.koton.com/fermuarli-dik-yaka-kase-bomber-ceket-cepli-uzun-kollu-bordo-4239898/",
-   "once": 2699.99,
-   "simdi": 1299.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Cepli Uzun Kollu Gömlek Yaka Fermu",
-   "u": "https://www.koton.com/pamuklu-cepli-uzun-kollu-gomlek-yaka-fermuarli-fitilli-kadife-ceket-taba-4243805/",
-   "once": 3299.99,
-   "simdi": 1599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Kontrast Yakalı Uzun Kollu Fermuarlı Cepli",
-   "u": "https://www.koton.com/kontrast-yakali-uzun-kollu-fermuarli-cepli-spor-kase-ceket-ekru-4240977/",
-   "once": 3299.99,
-   "simdi": 1599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Cepli Düğmeli Kruvaze Çıkarılabilir Suni K",
-   "u": "https://www.koton.com/cepli-dugmeli-kruvaze-cikarilabilir-suni-kurk-yaka-gabardin-trenc-ceket-ekru-4145043-1/",
-   "once": 3499.99,
-   "simdi": 1699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kuşaklı Kemerli Cepli Düğmeli Dik Yaka Uzu",
-   "u": "https://www.koton.com/kusakli-kemerli-cepli-dugmeli-dik-yaka-uzun-kollu-kruvaze-kase-kaban-gri-4221635/",
-   "once": 3699.99,
-   "simdi": 1799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Kontrast Yakalı Uzun Kollu Fermuarlı Cepli",
-   "u": "https://www.koton.com/kontrast-yakali-uzun-kollu-fermuarli-cepli-spor-kase-ceket-haki-4240976-1/",
-   "once": 3699.99,
-   "simdi": 1799.99
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Siyah Stiletto",
-   "u": "https://www.hotic.com.tr/siyah-kadin-siyah-stiletto-01ayh295110a100-p-1008",
-   "once": 1439,
-   "simdi": 719
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Beyaz Spor Ayakkabı",
-   "u": "https://www.hotic.com.tr/beyaz-kadin-beyaz-spor-ayakkabi-01ayh296450a905-p-1088",
-   "once": 1799,
-   "simdi": 899
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Beyaz Spor Ayakkabı",
-   "u": "https://www.hotic.com.tr/beyaz-kadin-beyaz-spor-ayakkabi-01ayh296450a925-p-1094",
-   "once": 1799,
-   "simdi": 899
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Ekru Spor Ayakkabı",
-   "u": "https://www.hotic.com.tr/beyaz-kadin-ekru-spor-ayakkabi-01ayh301140a400-p-1510",
-   "once": 1799,
-   "simdi": 899
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Erkek Deri Siyah Günlük Ayakkabı",
-   "u": "https://www.hotic.com.tr/siyah-erkek-deri-siyah-gunluk-ayakkabi-02ayh296300a100-p-7577",
-   "once": 2399,
-   "simdi": 1199
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Deri Bej Spor Ayakkabı",
-   "u": "https://www.hotic.com.tr/bej-kadin-deri-bej-spor-ayakkabi-01ayh284150a395-p-18691",
-   "once": 2399,
-   "simdi": 1199
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Deri Siyah Loafer",
-   "u": "https://www.hotic.com.tr/siyah-kadin-deri-siyah-loafer-01ayh291480a100-p-258",
-   "once": 2999,
-   "simdi": 1499
-  },
-  {
-   "s": "hotic",
-   "n": "HOTİÇ Kadın Deri Bordo Loafer",
-   "u": "https://www.hotic.com.tr/bordo-kadin-deri-bordo-loafer-01ayh294670a178-p-783",
-   "once": 2999,
-   "simdi": 1499
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }

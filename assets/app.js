@@ -2873,6 +2873,14 @@
       } catch (e) { return false; }
     };
     var RX = /^(tüm çerezleri reddet|tüm çerezlerin kullanımı(nı)? reddet|tümünü reddet|hepsini reddet|sadece zorunlu( çerezler(i kabul et)?)?|yalnızca (zorunlu|gerekli)( çerezler)?|zorunlu çerezler(le devam et)?|reject all( cookies)?)$/;
+    // Yalnız "Reddet" yazan düğme çerez penceresinin içindeyse sayılır. Cookiebot'ta (Ayakkabı Dünyası) düğmenin ve sarmalayanlarının kendi
+    // kimliğinde de "cookie" geçer: en yakın kutuda durulmaz, "çerez" yazan kutuya kadar çıkılır
+    var cerezMi = function (e) {
+      if (e.id === "CybotCookiebotDialogBodyButtonDecline") return true;
+      for (var p = e.parentElement; p && p !== document.body; p = p.parentElement)
+        if (/çerez/i.test((p.textContent || "").slice(0, 3000)) && (p === e.parentElement || p.matches("[role=dialog],[aria-modal=true],[class*=cookie i],[class*=cerez i],[id*=cookie i],[class*=modal i],form"))) return true;
+      return false;
+    };
     var n = 0, tm = setInterval(function () {
       if (bekle()) return;
       if (++n > 40) return clearInterval(tm);
@@ -2882,7 +2890,7 @@
         var c = roots[r].querySelectorAll("[data-name],button,a,[role=button]");
         for (var i = 0; i < c.length; i++) {
           var e = c[i], t = String(e.innerText || e.textContent || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("tr");
-          if ((e.getAttribute("data-name") === "Tümünü Reddet" || RX.test(t) || (t === "reddet" && /çerez/i.test(((e.closest("[role=dialog],[aria-modal=true],[class*=cookie i],[class*=cerez i],[id*=cookie i],[class*=modal i],form") || e.parentElement || e).textContent || "").slice(0, 3000)))) && e.getClientRects().length) { hit = e; break; }
+          if ((e.getAttribute("data-name") === "Tümünü Reddet" || RX.test(t) || (t === "reddet" && cerezMi(e))) && e.getClientRects().length) { hit = e; break; }
         }
       }
       if (hit) {
@@ -3761,7 +3769,7 @@
   function hesapBolum() {
     if (!UYE) return "";
     const son = UYE.at ? new Date(UYE.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
-    return '<section class="section"><h2 class="pr-baslik">Hesap</h2><div class="p-card pr-kupon">' + kuponSatiri(HAK) + "</div>" +
+    return '<section class="section"><h2 class="pr-baslik">Hesap</h2>' + (kuponYok() ? "" : '<div class="p-card pr-kupon">' + kuponSatiri(HAK) + "</div>") +
       '<div class="p-card pr-grup"><button class="p-row" data-uye-esitle><span>Cihazlarımı şimdi eşitle' + (son ? "<br><small>Son eşitleme: " + esc(son) + "</small>" : "") + "</span></button>" +
       (SATIN ? '<button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button>' : "") +
       '<button class="p-row" data-uye-cikis><span>Çıkış yap</span></button></div></section>';
@@ -3862,12 +3870,15 @@
   }
   // Girişin olmadığı uygulamada (Android): kalan haklar ve kod alanı (mağaza inceleme kodu da burada girilir)
   function kodBolum() {
-    const H = HAK;
+    if (kuponYok()) { const h = hakBolum(); return h ? '<section class="section" style="margin-top:18px">' + h + "</section>" : ""; }
     return '<section class="section" style="margin-top:18px">' + secHead("Kupon", "Kupon ya da hediye kodu") +
       hakBolum() + kuponForm() + "</section>";
   }
   // Kupon alanı (influencer kuponu ve mağaza inceleme kodu): herkes görür; üye olmayan kullanınca üye ol ekranı açılır
-  const kuponForm = () => '<details class="davet-d"><summary>Dipbu kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Jeton ya da Plus kazandırır; mağazada geçmez.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
+  /* iPhone uygulamasında kupon kutusu yok (App Store 3.1.1: uygulamanın kendi koduyla jeton ya da Plus açılamaz). Kupon her yerde aynı bağlantıyla
+     gelir (dipbu.app/k/KOD): sitede üye olan kişi uygulamaya aynı hesapla girince jetonu ve kuponu hesabındadır. */
+  const kuponYok = () => PLATFORM === "ios";
+  const kuponForm = () => kuponYok() ? "" : '<details class="davet-d"><summary>Dipbu kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Jeton ya da Plus kazandırır; mağazada geçmez.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
   // Girişsiz kupon: inceleme kodu hemen Plus açar; influencer kuponu saklanır ve üye ol ekranı açılır (üye olunca hesaba eklenir)
   async function kodGirissiz(kod) {
     const r = await hakCagir("POST", "/davet", { kod });
@@ -3965,7 +3976,7 @@
     return h + '<button class="btn block ghost" data-close-sheet>Kapat</button></div>';
   }
   // "Kupon gir" satırı (açılınca alan): influencer kuponu ve hediye kodları
-  const kuponSatiri = H => UYE || (H && H.uye) ? '<details class="jt-kupon"' + (load("ir-davet", "") ? " open" : "") + '><summary>Dipbu kuponu gir' + (H && H.kod ? " <small>Kuponun: " + esc(H.kod) + "</small>" : "") + "</summary>" +
+  const kuponSatiri = H => kuponYok() ? "" : UYE || (H && H.uye) ? '<details class="jt-kupon"' + (load("ir-davet", "") ? " open" : "") + '><summary>Dipbu kuponu gir' + (H && H.kod ? " <small>Kuponun: " + esc(H.kod) + "</small>" : "") + "</summary>" +
     '<form class="davet-f" data-davet-form><label for="davet-k" class="sr">Kupon ya da hediye kodu</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon ya da hediye kodu" value="' + esc(load("ir-davet", "")) + '"><button class="btn line">Kullan</button></div></form></details>' : "";
   function jetonPencere(o) {
     o = o || {};
@@ -4035,7 +4046,7 @@
       if (innerWidth !== en) { en = innerWidth; boy = innerHeight; } else boy = Math.max(boy, innerHeight);
       const ac = innerHeight < boy - 150, kok = document.documentElement; if (ac === kok.classList.contains("klavye")) return;
       kok.classList.toggle("klavye", ac);
-      if (ac) requestAnimationFrame(() => { const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) e.scrollIntoView({ block: "nearest" }); });
+      if (ac) requestAnimationFrame(() => { const e = document.activeElement, k = e && e.closest && e.closest("label"); if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) ((k && k.querySelector(".fld-err:not([hidden])")) || e).scrollIntoView({ block: "nearest" }); });      // hata yazısı varsa o da görünür
     });
   }
   /* iPhone'da klavye açılınca sayfa kısalmaz, görünen alan aşağı kayar: üstte duran başlık saatin altına giriyordu. Klavye açıkken o kadar aşağı alınır. */
@@ -8076,7 +8087,17 @@
     let [bad, err] = addrDenetle(v, iller, mah);
     if (!bad && !(f.elements.izin && f.elements.izin.checked)) { bad = "izin"; err = "Mağazanın formunu senin yerine doldurabilmemiz için izin kutusunu işaretle."; }
     const box = document.getElementById("addr-err");
-    if (bad) { if (box) { box.textContent = err; box.hidden = false; } try { f.elements[bad].focus(); } catch (e) {} return; }
+    if (bad) {      // uyarı formun sonunda görünmüyordu: hatalı alanın içinde, altında yazar; sayfa oraya kayar, alan değişince kalkar
+      const alan = f.elements[bad], et = alan && alan.closest("label");
+      if (box) { box.textContent = err; box.hidden = false; if (et) { if (et.classList.contains("fld-chk")) et.after(box); else et.appendChild(box); } }
+      if (alan) {
+        const sil = () => { if (box) box.hidden = true; alan.removeEventListener("input", sil); alan.removeEventListener("change", sil); }; alan.addEventListener("input", sil); alan.addEventListener("change", sil);
+        try { alan.focus({ preventScroll: true }); } catch (e) {}
+        const y = box && et ? box : alan; if (y.scrollIntoView) y.scrollIntoView({ block: "center" });
+      }
+      return;
+    }
+    if (box) box.hidden = true;
     v.izin = 1; v.ilk = il[0]; 
     const eski = adrBul(ADRES.id); if (!ADR) ADR = { s: 2, l: [], v: "", ep: [] };
     v.id = eski ? eski.id : "a" + Date.now().toString(36);
@@ -9297,11 +9318,17 @@
   let toastT;
   window.addEventListener("offline", () => toast("İnternet yok. Son indirilen ürünler gösteriliyor"));
   // geriAl verilirse bildirimde "Geri al" düğmesi çıkar ve bildirim 5 sn durur (silme ve sepetten çıkarma geri alınabilsin)
+  // iPhone'da klavye açıkken bildirim klavyenin arkasında kalıyordu: üstüne alınır
+  function toastYer() {
+    const V = window.visualViewport, el = document.getElementById("toast"); if (!V || !el) return;
+    const k = V.scale < 1.02 ? Math.round(innerHeight - V.height - V.offsetTop) : 0; el.style.bottom = k > 120 ? k + 16 + "px" : "";
+  }
+  if (window.visualViewport) ["resize", "scroll"].forEach(o => visualViewport.addEventListener(o, toastYer));
   function toast(m, geriAl) {
     const el = document.getElementById("toast"); el.textContent = m; el.classList.toggle("eylem", !!geriAl);
     if (geriAl) { const b = document.createElement("button"); b.type = "button"; b.className = "toast-geri"; b.textContent = "Geri al";
       b.onclick = () => { clearTimeout(toastT); el.classList.remove("show", "eylem"); geriAl(); }; el.appendChild(b); }
-    el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show", "eylem"), geriAl ? 5000 : Math.max(2200, Math.min(6000, String(m).length * 55)));      // uzun yazı okunacak kadar durur
+    toastYer(); el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show", "eylem"), geriAl ? 5000 : Math.max(2200, Math.min(6000, String(m).length * 55)));      // uzun yazı okunacak kadar durur
   }
 
   /* ================= Uygulama (iOS/Android) ================= */
