@@ -600,6 +600,25 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     p.basla(); for (let t = 0; t < 40 && !kay; t++) await bekle(500);
     bak("Colin's adres formu dolar ve kaydedilir", kay === "0 (532)|123 45 67|Keçiören|Yayla" && !od, kay + " " + od + " " + kayit(p)); await son(p);
   })());
+  // Hatemoğlu (24 Aralık): çerez seçimi sayfayı yenileyince /sepet geçişi iptal oluyor. Aynı ürün sayfasına geri gelindiyse aynı adres yeniden denenir, "sepet sayfası yok" sayılmaz; döngüye de girmez
+  for (const adim of ["bos", "cart", "add"]) is.push((async () => {
+    const run = "ip" + adim, gidilen = []; let kayitS = JSON.stringify({ run, i: 0, step: adim, it: [{ st: "", err: "", nav: 0 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }), msg = [], notlar = [];
+    for (let t = 0; t < 14; t++) {
+      const p = sayfa("https://magaza.test/baska-urun-9", "<main><h1>Ürün</h1></main>", w => w.sessionStorage.setItem("dipbuDrv", kayitS));
+      p.w.DIPBU_DRV({ run, store: "hatemoglu", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
+      for (let k = 0; k < 60 && !p.w.__dipbuNext && !p.msj.includes("manual"); k++) await bekle(100);
+      if (p.w.__dipbuNext) gidilen.push(new URL(p.w.__dipbuNext).pathname); kayitS = p.w.sessionStorage.getItem("dipbuDrv"); msg = p.msj; const g = p.w.__dipbuNext; p.w.close(); if (!g) break;
+    }
+    const ilk = adim === "add" ? "/urun-1" : "/sepet";
+    bak("iptal olan geçiş yeniden denenir (" + adim + ")", gidilen.slice(0, 4).every(x => x === ilk) && gidilen.length >= 4, gidilen.join(" "));
+    if (adim !== "bos") return; bak("hep iptal oluyorsa sıradaki adreslere geçilir", gidilen.some(x => x !== "/sepet"), gidilen.join(" "));
+  })());
+  // Çerez seçimi takip beklenirken sayfayı yenilerse yeni sayfada yeniden beklenir
+  is.push((async () => {
+    const u = "https://magaza.test/urun-1?transaction_id=zz9", c = { run: "ty", store: "x", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }, a = sayfa(u, "<main></main>"); a.w.DIPBU_DRV(c); await bekle(600); const k = a.w.sessionStorage.getItem("dipbuDrv"); a.w.close();
+    const b = sayfa(u, "<main></main>", w => w.sessionStorage.setItem("dipbuDrv", k)), t0 = Date.now(); b.w.DIPBU_DRV(c); while (!b.w.__dipbuNext && Date.now() - t0 < 9000) await bekle(100);
+    bak("takip beklerken sayfa yenilendi: yeniden beklenir", Date.now() - t0 > 2800 && !!b.w.__dipbuNext, (Date.now() - t0) + " " + (b.w.__dipbuLog || []).join("|")); b.w.close();
+  })());
   await Promise.all(is);
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");
   process.exit(kalan ? 1 : 0);

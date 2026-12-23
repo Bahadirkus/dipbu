@@ -488,6 +488,7 @@ window.DIPBU_DRV = function (CFG) {
       if (st.nav >= 2) return fail("Ürün sayfası mağazada açılmadı (kaldırılmış olabilir)");
       st.nav++; st.went = 1; save(); post("add");
       var nu = S.i === 0 && st.nav === 1 && it.aff ? it.aff : it.u;               // ilk ürün ortaklık bağlantısıyla açılır
+      git(nu, "it");
       if (CFG.hold) { window.__dipbuNext = nu; return "end"; }
       location.assign(nu); return "nav";
     }
@@ -576,6 +577,17 @@ window.DIPBU_DRV = function (CFG) {
     devamYeri(yer); S.step = "done"; save(); note("durdu: guvenlik dogrulamasi " + here());
     banner("Mağaza güvenlik doğrulaması istiyor. Tamamla, sonra Devam et'e bas."); post("stuck"); post("manual"); return "end";
   }
+  /* Başlatılan geçiş yolda iptal olabilir (Hatemoğlu: çerez seçimi sayfayı yeniler, /sepet'e geçiş düşer). Aynı sayfaya geri gelindiyse o adres
+     denenmiş sayılmaz: sayaç geri alınır, aynı adrese yeniden gidilir. Art arda en çok 3 kez; sonra deneme sayılır */
+  function git(u, tur) { S.git = { u: pathOf(u), k: here(), t: tur }; save(); }
+  function iptalBak() {
+    var g = S.git; if (!g) return; S.git = null;
+    if (here() !== g.k || g.u === here()) { S.iptal = 0; save(); return; }
+    S.iptal = (S.iptal || 0) + 1;
+    if (S.iptal <= 3) { if (g.t === "it") { var x = S.it[S.i]; if (x) { x.nav = Math.max(0, x.nav - 1); x.went = 0; } } else S[g.t] = Math.max(0, S[g.t] - 1); note("gecis iptal olmus, yeniden: " + g.u); }
+    else S.iptal = 0;
+    save();
+  }
   async function stepBos() {
     post("add");
     if (CFG.dry) { S.step = "add"; save(); return ""; }
@@ -590,7 +602,7 @@ window.DIPBU_DRV = function (CFG) {
     var lost = /sayfa bulunamad|404|aradiginiz sayfa/.test(fold(document.title + " " + ((document.querySelector("h1") || {}).textContent || "")));
     if (!CART_RX.test(here()) || lost) {
       if (S.bnav >= 7) return bosDur("Mağazanın sepet sayfası bulunamadı");
-      var u = cartUrl(S.bnav); S.bnav++; save(); note("bosaltmak icin sepete: " + u);
+      var u = cartUrl(S.bnav); S.bnav++; save(); note("bosaltmak icin sepete: " + u); git(u, "bnav");
       if (CFG.hold) { window.__dipbuNext = u; return "end"; }
       location.assign(u); return "nav";
     }
@@ -766,11 +778,12 @@ window.DIPBU_DRV = function (CFG) {
     var lost = /sayfa bulunamad|404|aradiginiz sayfa/.test(fold(document.title + " " + ((document.querySelector("h1") || {}).textContent || "")));
     if (!CART_RX.test(here()) || lost) {
       if (S.cnav >= 7) { S.step = "done"; save(); report(true); post("stuck"); post("manual"); return "end"; }
-      var u = cartUrl(); S.cnav++; save(); post("tocart"); note("sepete gidiliyor " + u);
+      var u = cartUrl(); S.cnav++; save(); post("tocart"); note("sepete gidiliyor " + u); git(u, "cnav");
       if (CFG.hold) { window.__dipbuNext = u; return "end"; }
       location.assign(u); return "nav";
     }
     post("tocart");
+    if (S.takipId && CFG.kayit) { var tv = document.cookie; try { for (var ti = 0; ti < localStorage.length; ti++) tv += " " + localStorage.getItem(localStorage.key(ti)); } catch (e) {} note("takip sepette: " + (tv.indexOf(S.takipId) >= 0 || tv.indexOf(encodeURIComponent(S.takipId)) >= 0 ? "duruyor" : "gorunmuyor")); }
     await sleep(600); await sakin(15000);
     for (var w = 0; w < 10; w++) { if (document.querySelectorAll("a[href]").length > 5) break; await sleep(500); }
     // İçeriği geç çizilen sepet: tutar yazana kadar kısa süre beklenir ("boş" yazısı da bu sırada geçici olabilir)
@@ -1519,18 +1532,20 @@ window.DIPBU_DRV = function (CFG) {
     var id = ""; try { id = new URLSearchParams(location.search).get("transaction_id") || ""; } catch (e) {}
     if (!id && !S.takip && S.step === "bos" && /reklamaction|affiliate/i.test(location.search)) { S.takip = 1; save(); note("takip numarasi adreste yok"); }
     if (!id || S.takip || S.step !== "bos") return;
-    S.takip = 1; save();
+    // Bekleme sırasında mağaza sayfayı yenilerse (çerez seçimi) yeni sayfada yeniden beklenir, en çok 3 kez
+    S.takipN = (S.takipN || 0) + 1; S.takipId = id; if (S.takipN >= 3) S.takip = 1; save();
     var kayitli = function () { try { var y = document.cookie; for (var i = 0; i < localStorage.length; i++) y += " " + localStorage.getItem(localStorage.key(i)); return y.indexOf(id) >= 0 || y.indexOf(encodeURIComponent(id)) >= 0; } catch (e) { return false; } };
     for (var t = 0, tam = 0; t < 6000; t += 200) {
-      if (kayitli()) { note("takip kaydedildi: " + t + " ms"); return; }
+      if (kayitli()) { S.takip = 1; save(); note("takip kaydedildi: " + t + " ms"); return; }
       if (document.readyState === "complete" && (tam += 200) > 3000) break;
       await sleep(200);
     }
-    note("takip kaydi gorulmedi: " + t + " ms");
+    S.takip = 1; save(); note("takip kaydi gorulmedi: " + t + " ms");
   }
 
   (async function run() {
     try {
+      iptalBak();
       await takipBekle();
       if (await belgeBekle()) { window.__dipbuEnd = 1; return; }
       await sleep(S.step === "bos" || S.step === "cart" ? 200 : 600);      // sepet adımlarının kendi beklemesi var
