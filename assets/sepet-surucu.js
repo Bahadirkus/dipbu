@@ -715,7 +715,7 @@ window.DIPBU_DRV = function (CFG) {
     if (window.Shopify) {
       try { var c = await (await fetch("/cart.js", { credentials: "same-origin", headers: { Accept: "application/json" } })).json(); return c && c.currency === "TRY" && c.total_price > 0 ? c.total_price / 100 : null; } catch (e) { return null; }
     }
-    var yaz = function (e) { return String(e.innerText || e.textContent || "").replace(/\s+/g, " ").trim(); }, ust = "header,footer,nav,#dipbu-serit", son = [], ara = [], diger = [], kargo = [], ind = 0;
+    var yaz = function (e) { return String(e.innerText || e.textContent || "").replace(/\s+/g, " ").trim(); }, ust = "header,footer,nav,#dipbu-serit", son = [], ara = [], diger = [], kargo = [], ind = 0, topInd = [];
     var l = [].slice.call(document.querySelectorAll("body *")).filter(function (e) { return !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName) && (e.textContent || "").length < 600 && e.textContent.replace(/\s+/g, " ").trim().length < 60 && !e.closest(ust) && vis(e); });
     var p = l.filter(function (e) { return para(yaz(e)) !== null && ![].some.call(e.children, function (x) { return para(yaz(x)) !== null; }); });
     var koy = function (a, v) { if (a.indexOf(v) < 0) a.push(v); };
@@ -734,15 +734,17 @@ window.DIPBU_DRV = function (CFG) {
       if (/^(genel toplam|odenecek (toplam )?(tutar|toplam)|toplam odenecek( tutar)?|toplam( tutar)?|sepet toplami|siparis (toplami|tutari))$/.test(ad)) koy(son, v);
       else if (/^(ara toplam|urun(ler)?(in)? (toplami?|tutari)|sepet (ara toplami?|tutari)|toplam urun tutari)$/.test(ad)) koy(ara, v);
       else if (/^(kargo|teslimat)( (ucreti|bedeli|tutari|toplami?))?$/.test(ad)) koy(kargo, v);
-      else if (ad.length < 60 && /indirim|kampanya|kupon/.test(ad) && !/kazanc|kalan|uzeri|sonra/.test(ad)) ind += v;
+      else if (ad.length < 60 && /indirim|kampanya|kupon/.test(ad) && !/kazanc|kalan|uzeri|sonra/.test(ad)) { if (/^(toplam indirim|indirim(ler)? toplami?)$/.test(ad)) koy(topInd, v); else ind += v; }
       else koy(diger, v);
     });
     if (l.some(function (e) { return /^(kargo|teslimat)( (ucreti|bedeli|tutari))? ?:? ?(ucretsiz|bedava)$/.test(fold(yaz(e))); })) koy(kargo, 0);
-    if (CFG.kayit) note("sepet ozeti: toplam " + son + " ara " + ara + " kargo " + kargo + " indirim " + ind + " diger " + diger.slice(0, 6));
+    if (CFG.kayit) note("sepet ozeti: toplam " + son + " ara " + ara + " kargo " + kargo + " indirim " + ind + "/" + topInd + " diger " + diger.slice(0, 6));
+    // Ürün satırlarında da "Ara Toplam" yazıyorsa (Saat&Saat) ürünlerin toplamına eşit olan genel ara toplamdır
+    if (ara.length === CFG.items.length + 1) { var gn = ara.filter(function (x) { return Math.abs(2 * x - ara.reduce(function (m, y) { return m + y; }, 0)) < 0.06; }); if (gn.length === 1) ara = gn; }
     if (son.length !== 1 || ara.length > 1 || kargo.length > 1) return null;
     var t = Math.round((son[0] - (kargo[0] || 0)) * 100) / 100, ayni = function (a, b) { return Math.abs(a - b) < 0.06; };
     if (!(t > 0)) return null;
-    return (ara.length ? ayni(ara[0] - ind, t) || ayni(ara[0], t) : CFG.items.length === 1 && diger.some(function (x) { return ayni(x, t); })) ? t : null;
+    return (ara.length ? ayni(ara[0] - ind, t) || topInd.length === 1 && ayni(ara[0] - topInd[0], t) || ayni(ara[0], t) : CFG.items.length === 1 && diger.some(function (x) { return ayni(x, t); })) ? t : null;
   }
   // Adet kutusu okunamayan sepette yazan ürün sayısı ("Sepetim (1)", "2 ürün"): yalnız tutar için; yazılar çelişiyorsa 0
   function adetYazisi() {

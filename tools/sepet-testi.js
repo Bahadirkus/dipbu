@@ -190,6 +190,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     ["Saat&Saat: gizli adet kutusu", '<div class="qty"><input type="hidden" name="cart[1][qty]" value="1">1</div>' + oz(["Ara Toplam", "5.210,00 TL"], ["İndirim (Sana Özel 250 TL İndirim)", "-250,00 TL"], ["GENEL TOPLAM", "4.960,00 TL"]), 4960, "", 1],
     ["Hotiç: adı olmayan adet kutusu", '<div><div><input type="text" value="1"></div><div><label>Adet</label></div></div>' + oz(["Ara Toplam", "7.199,00 TL"], ["Toplam", "7.199,00 TL"]), 7199, "", 1],
     ["adet kutusu 2 yazıyor", '<div><div><input type="text" value="2"></div><div><label>Adet</label></div></div>' + oz(["Ara Toplam", "7.199,00 TL"], ["Toplam", "7.199,00 TL"]), null, "", 1],
+    ["Hatemoğlu: ürün satırındaki kampanya ayrıca yazar, toplam indirim yeter", oz(["Kampanya İndirimi", "-250,00 TL"]) + "<hr>" + oz(["Öneri ürün indirimi", "6.000,00 TL"], ["Ürünlerin Toplamı", "29.900,00 TL"], ["Toplam İndirim", "-20.170,00 TL"], ["Genel Toplam", "9.730,00 TL"]), 9730],
     ["satırlar tutmuyor", oz(["Ara Toplam", "7.984,00 TL"], ["Genel Toplam", "5.738,00 TL"]), null],
     ["iki ayrı toplam yazıyor", oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"], ["Genel Toplam", "950 TL"]), null],
     ["adet yalnız başlıkta yazıyor", "<h1>Sepetim (1)</h1>" + oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), 900, "", 1],
@@ -255,6 +256,12 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const p = odeme(html, { run }); p.basla(); await bekle(7000); const k1 = kayit(p), dn = p.msj.includes("manual") && !/kart adimi/.test(k1);
     if (durur) { p.w.DIPBU_DRV({ run, devam: 1, store: "x", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(4000); }
     bak("tek sayfada kayıtlı " + ad, durur ? dn && /kart adimi/.test(kayit(p)) : /kart adimi/.test(k1) && !p.msj.includes("manual"), kayit(p)); await son(p);
+  })());
+  // Saat&Saat, iki ürün: her satırda "Ara Toplam" yazar; genel ara toplam satırların toplamıdır
+  for (const [ad, gen, beklenen] of [["tutuyor", "5.210,00 TL", 4960], ["tutmuyor", "5.300,00 TL", null]]) is.push((async () => {
+    const run = "ss" + Math.random(), p = sayfa("https://magaza.test/sepet", '<main><a href="/kol-saati-1">Kol saati bir</a>' + oz(["Ara Toplam:", "2.498,00 TL"]) + '<a href="/kol-saati-2">Kol saati iki</a>' + oz(["Ara Toplam:", "2.712,00 TL"]) + '<h1>Sepetim (2)</h1><a href="/c">c</a><a href="/d">d</a><a href="/e">e</a><a href="/f">f</a>' + oz(["Ara Toplam", gen], ["İndirim", "-250,00 TL"], ["GENEL TOPLAM", "4.960,00 TL"]) + "</main>", w => { yazi(w); w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 2, step: "cart", it: [{ st: "ok", err: "", nav: 1 }, { st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); });
+    p.w.DIPBU_DRV({ run, store: "x", cart: "/sepet", sadeceSepet: 1, items: [{ u: "https://magaza.test/kol-saati-1", sz: "" }, { u: "https://magaza.test/kol-saati-2", sz: "" }], addr: ADR }); await bekle(6000);
+    const r = p.msj.filter(m => m.startsWith("res:")).map(m => JSON.parse(m.slice(4))).pop() || {}; bak("iki ürünlü ara toplam " + ad, (r.total == null ? null : r.total) === beklenen, JSON.stringify(r) + kayit(p)); await son(p);
   })());
   // Ayakkabı Dünyası: kargo ve adres penceresi aynı anda açık; adres penceresinin "Kaydet"ine basılır
   is.push((async () => {
