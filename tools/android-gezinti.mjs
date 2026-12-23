@@ -6,7 +6,7 @@ const IZLE = `(()=>{if(window.__iz)return;const z=window.__iz=[],t=x=>z.length<4
   const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(Element.prototype,"innerHTML",{...d,set(v){if(this.id==="app")t("çizim < "+new Error().stack.split("\\n").slice(2,7).map(x=>x.trim().split("/").pop()).join(" < "));d.set.call(this,v)}})})()`;
 const para = s => { const m = String(s || "").match(/[\d.]+(?:,\d{1,2})? TL/g); return m ? m.map(x => parseFloat(x.replace(/\.|\s*TL/g, "").replace(",", "."))) : []; };
 
-export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDokun, onde, adbS, baslat, uyg, cevrim, PK, fotoSec, parmak, ekranXml }) {
+export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDokun, onde, adbS, baslat, uyg, cevrim, PK, fotoKoy, fotoSec, parmak, ekranXml }) {
   console.log("Bütün ekranlar");
   const J = JSON.stringify, yaz = (s = "#app") => p.js(`((document.querySelector(${J(s)})||{}).innerText||"").replace(/\\s+/g," ")`), say = s => p.js(`[...document.querySelectorAll(${J(s)})].filter(e=>e.getClientRects().length).length`);
   const git = async (h, s) => { await p.js(`location.hash=${J(h)}`); await bekle(1200); return s ? kadar(() => say(s), 15000) : 1; };
@@ -82,10 +82,16 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     if (s) { ok("fotoğraf yapay zekâya gitmeden izin sorulur", await say("#sheet [data-foto-izin]") > 0); await foto("g-22b-foto-izni"); await dokun(p, "#sheet [data-foto-izin]"); await bekle(1500); }
     const bak = () => kadar(async () => (await say("#app [data-pu]")) > 1 || /çözümlenemedi/.test(await yaz()), 90000, 1000); let t0 = Date.now(); if (s) await bak(); if (s && /çözümlenemedi/.test(await yaz())) { console.log("    çözümleme yetişmedi, kullanıcı gibi yeniden denenir"); await yaziyaDokun("#app button", "^Yeniden dene"); t0 = Date.now(); await bak(); } console.log("    fotoğraf çözümleme: " + Math.round((Date.now() - t0) / 1000) + " sn"); const r = s && (await say("#app [data-pu]")) > 1; await bekle(2000); await ekran("23-fotograftan"); ok("fotoğraftan kombin: galeriden seçilen fotoğraf parçalara ayrılır, ürün bulunur", r, (await yaz()).slice(0, 240));
   });
-  // Aynı fotoğraf arka arkaya seçilir: Android dosyayı ara sıra okutmuyordu
+  // Her seferinde yeni bir fotoğraf seçilir: Android galerisi ilk verişte değişiklik saatini oynatıyor, dosya okunamıyordu
   if (fotoSec) await bol("fotoğraf tekrar", async () => {
-    await p.js(FOTO_IZ); let n = 0; const N = 8; for (let i = 0; i < N; i++) { await git("#/kombin"); await dokun(p, "#app [data-foto]"); await bekle(1800); ekrandaDokun("Fotoğraflardan seç"); await bekle(3500); if (!fotoSec()) continue; const v = await kadar(() => say("#sheet [data-foto-izin]"), 8000); if (v) n++; console.log("    seçim " + (i + 1) + ": " + (v ? "açıldı" : "AÇILMADI")); await fotoIz(); if (!v) fotoGunluk(); await kap(); }
-    ok("aynı fotoğraf " + N + " kez seçilir, hepsi açılır", n === N, n + "/" + N);
+    await p.js(FOTO_IZ); let n = 0; const N = 8; for (let i = 0; i < N; i++) { await fotoKoy(i); await p.js("localStorage.removeItem('ir-foto-izin')"); await git("#/"); await git("#/kombin"); await dokun(p, "#app [data-foto]"); await bekle(1800); ekrandaDokun("Fotoğraflardan seç"); await bekle(3500); if (!fotoSec()) continue; const v = await kadar(() => say("#sheet [data-foto-izin]"), 8000); if (v) n++; console.log("    seçim " + (i + 1) + ": " + (v ? "açıldı" : "AÇILMADI")); await fotoIz(); if (!v) fotoGunluk(); await kap(); }
+    ok(N + " yeni fotoğraf seçilir, hepsi açılır", n === N, n + "/" + N);
+    // Seçilen fotoğrafın geçici kopyası kalmaz: uygulama hemen kapatılırsa açılışta, açık kalırsa 2 dakikada silinir
+    const kalan = () => adbS("shell", "run-as", PK, "ls", "cache/secilen").split("\n").filter(x => /JPEG_/.test(x)).length;
+    const k0 = kalan(); adbS("shell", "am", "force-stop", PK); const k1 = kalan(); p.kapat(); baslat(); p = await uyg(); await kadar(() => say(KART), 40000); const k2 = kalan();
+    ok("seçilen fotoğrafın kopyası: uygulama kapatılınca açılışta silinir", k0 > 0 && k1 > 0 && k2 === 0, k0 + " → kapatıldı " + k1 + " → açıldı " + k2);
+    await fotoKoy(N); await git("#/kombin"); await dokun(p, "#app [data-foto]"); await bekle(1800); ekrandaDokun("Fotoğraflardan seç"); await bekle(3500); fotoSec(); await bekle(3000); const k3 = kalan(); await bekle(122000); const k4 = kalan();
+    ok("seçilen fotoğrafın kopyası: 2 dakikada silinir", k3 === 1 && k4 === 0, k3 + " → " + k4); await kap();
   });
   await bol("keşfet", async () => {
     await git("#/kaydir"); await kadar(() => say("[data-deck=like]"), 15000); await bekle(1000); await ekran("24-kesfet"); const a = await yaz(); await dokun(p, "[data-deck=pass]"); await bekle(1200); const b = await yaz(); await dokun(p, "[data-deck=like]"); await bekle(1500); await kap(); ok("sırayla keşfet: geç ve beğen çalışır", a !== b && (await git("#/favoriler"), await bekle(800), /Ürünler 2/.test(await yaz())), (await yaz()).slice(0, 60));
