@@ -186,12 +186,12 @@ async function uygulama() {
 async function gez() {
   // Kayıtlar sayfadan silinir: "pm clear" çizim önbelleğini de siliyor, öykünücü (ekran kartı yok) ilk kareyi 5 saniyeden uzun çiziyor ve Android uygulamayı kapatıyor. Sıfırdan ilk açılış uygulama() içinde ayrıca denenir
   adbS("shell", "am", "force-stop", PK); await durul(); baslat(); let p = await uyg(); if (!p) { neden(); adbS("shell", "am", "force-stop", PK); baslat(); p = await uyg(); }
-  await p.js("localStorage.clear();sessionStorage.clear();(async()=>{for(const d of await indexedDB.databases())indexedDB.deleteDatabase(d.name)})()"); await bekle(1500); adbS("shell", "am", "force-stop", PK); p.kapat(); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
+  await p.js("localStorage.clear();sessionStorage.clear();(async()=>{for(const d of await indexedDB.databases())indexedDB.deleteDatabase(d.name)})()"); await bekle(1500); adbS("shell", "am", "force-stop", PK); p.kapat(); adbS("shell", "pm", "revoke", PK, "android.permission.POST_NOTIFICATIONS"); adbS("shell", "pm", "clear-permission-flags", PK, "android.permission.POST_NOTIFICATIONS", "user-set", "user-fixed"); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
   // Galeriye bir kombin fotoğrafı konur (mağaza fotoğrafı); telefonun kendi galerisinden seçilir
   let var_ = false; try { const u = "https://ktnimg2.mncdn.com/products/" + fs.readFileSync("data/products.js", "utf8").match(/s:"koton"[^\n]*p:"elbise"[^\n]*img:"(20[^"]+\.jpg)"/)[1], r = await fetch(u); fs.writeFileSync("/tmp/kombin.jpg", Buffer.from(await r.arrayBuffer())); console.log("    fotoğraf: " + r.status + " " + r.headers.get("content-type") + " " + fs.statSync("/tmp/kombin.jpg").size + " " + u); adb("push", "/tmp/kombin.jpg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "content", "call", "--method", "scan_file", "--uri", "content://media", "--arg", "/sdcard/Pictures/kombin.jpg"); var_ = true; } catch (e) { console.log("    fotoğraf konamadı: " + e.message); }
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
   const fotoSec = () => { adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const x = adbS("shell", "cat", "/sdcard/u.xml"), d = (x.match(/<node [^>]*>/g) || []).find(n => /content-desc="[^"]*(Photo taken|Media item|Photo on)/i.test(n)), b = d && d.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!b) { console.log("    galeride fotoğraf yok: " + (x.match(/content-desc="[^"]+"/g) || []).join(" ").slice(0, 400)); return false; } adb("shell", "input", "tap", String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return true; };
-  const parmak = async (p, sec) => { const [x, y] = await p.js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length);e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()`); adb("shell", "input", "tap", String(x | 0), String(y | 0)); await bekle(1500); };
+  const parmak = async (p, sec) => { adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const ust = +((adbS("shell", "cat", "/sdcard/u.xml").match(/class="android\.webkit\.WebView"[^>]*bounds="\[\d+,(\d+)\]/) || [0, 0])[1]); const [x, y] = await p.js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length);e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()`); adb("shell", "input", "tap", String(x | 0), String((y + ust) | 0)); await bekle(1500); };
   await gezinti({ parmak, p, ok, foto, tus, bekle, kadar, dokun, ekrandaDokun, onde, adbS, baslat, uyg, PK, fotoSec: var_ && fotoSec, cevrim: a => adbS("shell", "cmd", "connectivity", "airplane-mode", a ? "disable" : "enable") });
 }
 
@@ -226,8 +226,9 @@ async function magaza(m) {
   } finally { lc.kill(); gun.end(); }
 }
 
-try { if (process.env.YALNIZ_MAGAZA !== "1") await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} neden(); }
-try { if (process.env.YALNIZ_MAGAZA !== "1") await gez(); } catch (e) { ok("gezinti: beklenmeyen hata", false, e.stack); try { foto("g-hata"); } catch (x) {} neden(); }
+try { if (!process.env.YALNIZ_MAGAZA) await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} neden(); }
+try { if (process.env.YALNIZ_MAGAZA !== "1") await gez();   // "ekran": yalnız gezinti
+ } catch (e) { ok("gezinti: beklenmeyen hata", false, e.stack); try { foto("g-hata"); } catch (x) {} neden(); }
 for (const m of MAGAZA) try { await magaza(m); } catch (e) { ok(m + ": beklenmeyen hata", false, e.stack); try { foto(m + "-hata"); } catch (x) {} }
 const kayitlar = adbS("logcat", "-d", "-v", "time", "*:E"); fs.writeFileSync(path.join(OUT, "logcat-hatalar.txt"), kayitlar.split("\n").slice(-400).join("\n"));
 ok("uygulama hiç çökmedi", !new RegExp("FATAL EXCEPTION[\\s\\S]{0,200}" + PK.replace(".", "\\.")).test(kayitlar));

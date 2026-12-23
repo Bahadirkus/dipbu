@@ -7,6 +7,7 @@ on:
     inputs:
       magazalar: { description: "Sepeti de denenecek mağazalar (boşlukla ayrılır, ör. puma dagi)", required: false, default: "" }
       yalniz: { description: "Yalnız mağazalar (1)", required: false, default: "" }
+      bolum: { description: "yalniz=ekran iken: gezintinin bölüm adı süzgeci (ör. AI)", required: false, default: "" }
       dokum: { description: "1: geçse de ekran görüntülerini günlüğe yaz", required: false, default: "" }
       gercek: { description: "Gerçek Firebase dosyasıyla (1): bildirim adresi gerçekten alınır, deneme sonunda kayıt kapatılır", required: false, default: "" }
   pull_request:
@@ -23,6 +24,7 @@ jobs:
       IMAJ: "system-images;android-36;google_apis;x86_64"
       MAGAZALAR: ${{ inputs.magazalar }}
       GERCEK: ${{ inputs.gercek }}
+      BOLUM: ${{ inputs.bolum }}
       YALNIZ_MAGAZA: ${{ inputs.yalniz }}
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
