@@ -328,11 +328,12 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("sepet sayfası: indirimle sınırın altına inebilecek sepete 'Kargo bedava' yazılmaz", s1.k === "Kargo 3.000 TL ve üzeri bedava" && /79,99 TL olur/.test(s1.a) && /kargo ve mağaza indirimi hariç/.test(s1.b) && /en az/.test(s2.f) && s4.k === "Kargo bedava", JSON.stringify([s1.k, s2.f, s4.k]));
         // Mağazanın sepetinde okunan tutar aynı ürünler için mağaza toplamı olur; ürün ya da adet uymuyorsa kullanılmaz
         // Ürün verisi arkada geç yüklenirse sepetteki ürün nesneleri yenilenir, testin koyduğu fiyatlar silinir: o zaman baştan kurulur
-        const kondu = () => W.DIPBU_TEST.sepetSatir().every((r, i) => r.x.eff === [2999.99, 429.99][i]);
-        const gor = async (total, count) => { for (let n = 0; n < 4; n++) { await ciz(2999.99, 429.99, 864e5); W.localStorage.removeItem("ir-mgt"); await v2.bas("[data-cart-auto]"); await v2.kapan({ items: kn.map(x => ({ u: x.u, ok: true })), count, total }); if (kondu()) break; } return { n: q(".cgroup h3 .n"), t: q(".cteklif"), k: q(".cfoot summary"), b: q(".cbar-t b"), f: q(".cfree") }; };
+        let ikinci = 429.99; const kondu = () => W.DIPBU_TEST.sepetSatir().every((r, i) => r.x.eff === [2999.99, ikinci][i]);
+        const gor = async (total, count) => { for (let n = 0; n < 4; n++) { await ciz(2999.99, 429.99, 864e5); W.localStorage.removeItem("ir-mgt"); await v2.bas("[data-cart-auto]"); W.DIPBU_TEST.sepetSatir()[1].x.now = W.DIPBU_TEST.sepetSatir()[1].x.eff = ikinci; await v2.kapan({ items: kn.map(x => ({ u: x.u, ok: true })), count, total }); if (kondu()) break; } return { n: q(".cgroup h3 .n"), t: q(".cteklif"), k: q(".cfoot summary"), b: q(".cbar-t b"), f: q(".cfree") }; };
         const m1 = await gor("2929.98", 2), m2 = await ciz(2999.99, 459.99, 864e5), m3 = await gor("2929.98", 3), m4 = await gor("3429.98", 2);
         bak("sepet sayfası: mağazada okunan tutar indirimi ve kargosuyla toplama yansır", m1.n === "2.929,98 TL" && /sepette 500 TL indirim yaptı/.test(m1.t) && m1.k === "Kargo 79,99 TL" && m1.b === "3.009,97 TL", JSON.stringify(m1));
-        bak("sepet sayfası: sepet değişince ya da adet uymazsa okunan tutar kullanılmaz", m2.n === "3.459,98 TL" && m3.n === "3.429,98 TL" && m4.k === "Kargo bedava" && m4.t === "", JSON.stringify([m2, m3, m4])); W.close(); }
+        bak("sepet sayfası: sepet değişince ya da adet uymazsa okunan tutar kullanılmaz", m2.n === "3.459,98 TL" && m3.n === "3.429,98 TL" && m4.k === "Kargo bedava" && m4.t === "", JSON.stringify([m2, m3, m4]));
+        ikinci = 399.99; const m5 = await gor("2899.98", 2); bak("sepet sayfası: mağaza açıkken canlı fiyat değişse de okunan tutar yazılır", m5.n === "2.899,98 TL", JSON.stringify(m5)); W.close(); }
       { const kn = (w0.DEALS || []).find(x => x.s === "koton" && (x.sz || []).length), v2 = await kur(true, [kn]), W = v2.t.w;
         // Mağazanın sepet tutarı farklıysa söylenir, aynıysa söylenmez
         await v2.bas("[data-cart-auto]");

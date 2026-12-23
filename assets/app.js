@@ -2593,6 +2593,11 @@
   /* Mağazanın kendi sepetinde okunan tutar (uygulama, Akinon mağazaları): aynı ürün, beden ve fiyatlar için 6 saat boyunca
      mağaza toplamı olarak bu yazılır. Sepette bir şey değişince geçersiz olur. */
   const gorAnahtar = l => l.map(r => r.x.u + "|" + (r.c.sz || "") + "|" + r.x.eff).sort().join("\n");
+  // Mağaza ekranı açıkken canlı fiyat geldiyse (ürün ve beden aynı) okunan tutar o anki fiyatlarla kaydedilir; yoksa kayıt hemen geçersiz kalırdı
+  function gorTaze(s, anahtar) {
+    const y = gorAnahtar(cartRows().filter(r => r.ok && r.x && r.x.s === s)), duz = k => k.split("\n").map(v => v.slice(0, v.lastIndexOf("|"))).sort().join("\n");
+    return anahtar && duz(y) === duz(anahtar) ? y : anahtar;
+  }
   function gorYaz(s, anahtar, j) {
     const n = anahtar ? anahtar.split("\n").length : 0, t = +(j && j.total);
     if (!s || !n || !(t > 0) || !j.items || j.items.length !== n || +j.count !== n || !j.items.every(i => i.ok)) return;
@@ -2972,7 +2977,7 @@
   }
   if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
     // Sürücüye devredilen denemenin ilk (boş) sonucu rapor sayılmaz; sürücünün kendi raporu gelince o yazılır
-    NP.StoreCart.addListener("cart", e => { let j = null; try { j = JSON.parse(e.json); } catch (er) {} if (j && j.fallback) return; autoRes = j; gorYaz(autoStore, autoKey, j); });
+    NP.StoreCart.addListener("cart", e => { let j = null; try { j = JSON.parse(e.json); } catch (er) {} if (j && j.fallback) return; autoRes = j; gorYaz(autoStore, gorTaze(autoStore, autoKey), j); });
     NP.StoreCart.addListener("closed", autoDone);
   }
   // Sitede (uygulama dışında) otomatik ekleyemediğimiz mağaza: ürünler sırayla açılır
