@@ -68,6 +68,11 @@ Sitede her sayfanın kendi adresi ve kendi HTML dosyası vardır (dipbu.app/kupo
 - Değiştirmek: `tools/yonetim-parola.html` dosyasını bilgisayarda aç, "Ne için"i seç, özeti oluştur; Cloudflare > Workers & Pages > `dipbu-api` > Settings > Variables and Secrets'ta sayfada yazan adla **Secret** türünde yaz, Deploy. Yayın gerekmez, eskisi o anda geçersiz olur. İnceleme kodu değişince App Store Connect ve Play Console'daki inceleme notu da güncellenir.
 - Denetim: `/saglik` → `yonetim.acik`, `kod.inceleme`, `kod.deneme`.
 
+## Plus ve jeton fiyatını App Store'a yazma (23 Aralık 2026, `api/magaza-fiyat.js`)
+- Yönetim > Fiyatlar: kaydet, "App Store'a gönder", son onay. Fiyat App Store'dan geri okununca yürürlüğe girer. Saatte bir okunur; App Store Connect'te doğrudan değişen fiyat kendiliğinden kayda geçer ve Özet'te 7 gün yazar.
+- Gizli değişkenler (Cloudflare > `dipbu-api`, tür Secret): `APPLE_FIYAT_KEY` (.p8 içeriği), `APPLE_FIYAT_KEY_ID`. Anahtar: App Store Connect > Users and Access > Integrations > App Store Connect API > Team Keys, rol **App Manager** (fiyat değiştirebilen en dar rol). Issuer ID `APPLE_IAP_ISSUER`'dan alınır; farklıysa `APPLE_FIYAT_ISSUER`. Anahtar yoksa fiyat elle değiştirilip onaylanır.
+- Denetim: `/saglik` → `fiyat.gecerli`, `fiyat.hata`. Test: `node tools/fiyat-testi.mjs` (gerçek fiyata dokunmaz).
+
 ## Uygulamada otomatik sepet (v46, yalnızca iOS/Android uygulaması)
 
 - Sitede (tarayıcıda) başka mağazanın sepetine yazılamaz; bu yol yalnızca uygulamada vardır. `assets/app.js` içinde `AUTO_STORES` listesindeki mağazalar için sepette "… sepetini hazırla" düğmesi çıkar.
