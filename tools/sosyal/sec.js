@@ -95,10 +95,10 @@ function kombinGonderi(W, gun, cins, durum, simdi = Date.now()) {
   if (!(simdi - new Date(V.at).getTime() <= AYAR.enEskiSaat * 3600e3)) return null;
   const K = [gun, yarin].map(g => kombinAl(V, g, cins, gun)).find(k => k && k.toplam <= AYAR.kombin.enCokTL && !son[k.gun + "|" + cins]); if (!K) return null;
   const { G, parca, toplam } = K, ust = G.baslik, no = yeniNo(durum);
-  const yazi = `Reklam · ${CINS[cins]} kombini, toplam ${tam(toplam)}\nTema: ${ust}\n\n`
+  const yazi = `Reklam · ${CINS[cins]} kombini, toplam ${tam(toplam)}\nTema: ${ust}\n${G.moda ? G.moda + "\n" : ""}\n`
     + parca.map(p => `${p.b} ${p.n}: ${p.f}`).join("\n")
     + `\n\nBu kombinin sayfası: dipbu.app/k/${no}\nBedenleri ve güncel fiyatları orada görebilirsin. Sayfaya profildeki bağlantıdan da ulaşabilirsin.\n\nGönderideki manken yapay zekâ ile oluşturulmuştur, ürünler mağazalarda satıştadır. ${SON(gun)}\n\n#kombin #${cins === "kadin" ? "kadınkombin" : "erkekkombin"} #dipbu`;
-  return { tur: "kombin", bicim: "video", acilis: acilis(no, parca, toplam), gun, cins, no, ham: G.parcalar, k: G.k, ortam: G.ortam, stil: G.stil, baslik: ust, parca, toplam, toplamYazi: tam(toplam), mnk: G.mnk, yazi, yapayZeka: true, kisi: CINS[cins], urunAdres: [], kombin: K.gun + "|" + cins };
+  return { tur: "kombin", bicim: "video", acilis: acilis(no, parca, toplam), gun, cins, no, ham: G.parcalar, k: G.k, ortam: G.ortam, stil: G.stil, baslik: ust, moda: G.moda || "", parca, toplam, toplamYazi: tam(toplam), mnk: G.mnk, yazi, yapayZeka: true, kisi: CINS[cins], urunAdres: [], kombin: K.gun + "|" + cins };
 }
 /* Bir yuvanın (erkek, kadin) gönderisi: uygun kombin yoksa Dipbu onaylı (günde en çok bir kez), o da yoksa hiçbir şey. disi: denenip görseli alınamayan türler */
 function gonderi(W, gun, durum, gecmis, simdi, disi, yuva) {
