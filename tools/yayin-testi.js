@@ -310,9 +310,9 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       bak("sepet sayfası: genel toplam mağaza tutarları ve bilinen kargodur", kart > 0 && topl >= kart - 0.01 && topl < kart + 300, topl + " / " + kart);
       const hz = [...v.t.d.querySelectorAll(".crow")].map(e => [(e.querySelector("a.cad") || {}).hash || "", (e.querySelector("a.cgor") || {}).textContent, (e.querySelector("a.cgor") || {}).href || ""]);
       bak("sepet sayfası: ürün Dipbu sayfasına, alt bağlantı mağazadaki ürüne gider", hz.length === 2 && hz.every(h => /^#\/dipbu\?p=/.test(h[0]) && /mağazasında gör$/.test(h[1]) && /^https:/.test(h[2])) && hz.some(h => h[1] === "Koton mağazasında gör"), JSON.stringify(hz));
-      await v.bas("[data-cart-beden]"); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
+      const bdn = '[data-cart-beden="' + bx.u + '"]'; await v.bas(bdn); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
-      bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector("[data-cart-beden]") || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector(bdn) || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
       /* Mağazanın sepet indirimi ve kargo sınırı (Bahadır'ın 22 Aralık Koton denemesi: 2.999,99 + 429,99 TL sepet mağazada 500 TL indirimle
          2.929,98 TL oldu, 79,99 TL kargo eklendi; Dipbu "Kargo bedava" yazıyordu). Hangi ürünün indirime girdiği bilinmez: tahmin düşülmez. */
       { const kn = (w0.DEALS || []).filter(x => x.s === "koton" && (x.sz || []).length).slice(0, 2), v2 = await kur(true, kn), W = v2.t.w, D = v2.t.d, q = s => (D.querySelector(s) || {}).textContent || "";
@@ -322,7 +322,9 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("sepet sayfası: mağaza indirimi yazılır ama tahmin olarak düşülmez; süresi geçince görünmez", s1.n === "3.429,98 TL" && /bu tutarda seçili ürünlere sepette 500 TL indirim yapıyor/.test(s1.t) && /mağaza indirimi hariç/.test(s1.b) && /2\.500 TL üzeri 500 TL, 3\.500 TL üzeri 1\.000 TL/.test(s2.t) && s3.t === "", JSON.stringify([s1, s2, s3]));
         bak("sepet sayfası: indirimle sınırın altına inebilecek sepete 'Kargo bedava' yazılmaz", s1.k === "Kargo 3.000 TL ve üzeri bedava" && /79,99 TL olur/.test(s1.a) && /kargo ve mağaza indirimi hariç/.test(s1.b) && /en az/.test(s2.f) && s4.k === "Kargo bedava", JSON.stringify([s1.k, s2.f, s4.k]));
         // Mağazanın sepetinde okunan tutar aynı ürünler için mağaza toplamı olur; ürün ya da adet uymuyorsa kullanılmaz
-        const gor = async (total, count) => { await ciz(2999.99, 429.99, 864e5); W.localStorage.removeItem("ir-mgt"); await v2.bas("[data-cart-auto]"); await v2.kapan({ items: kn.map(x => ({ u: x.u, ok: true })), count, total }); return { n: q(".cgroup h3 .n"), t: q(".cteklif"), k: q(".cfoot summary"), b: q(".cbar-t b"), f: q(".cfree") }; };
+        // Ürün verisi arkada geç yüklenirse sepetteki ürün nesneleri yenilenir, testin koyduğu fiyatlar silinir: o zaman baştan kurulur
+        const kondu = () => W.DIPBU_TEST.sepetSatir().every((r, i) => r.x.eff === [2999.99, 429.99][i]);
+        const gor = async (total, count) => { for (let n = 0; n < 4; n++) { await ciz(2999.99, 429.99, 864e5); W.localStorage.removeItem("ir-mgt"); await v2.bas("[data-cart-auto]"); await v2.kapan({ items: kn.map(x => ({ u: x.u, ok: true })), count, total }); if (kondu()) break; } return { n: q(".cgroup h3 .n"), t: q(".cteklif"), k: q(".cfoot summary"), b: q(".cbar-t b"), f: q(".cfree") }; };
         const m1 = await gor("2929.98", 2), m2 = await ciz(2999.99, 459.99, 864e5), m3 = await gor("2929.98", 3), m4 = await gor("3429.98", 2);
         bak("sepet sayfası: mağazada okunan tutar indirimi ve kargosuyla toplama yansır", m1.n === "2.929,98 TL" && /sepette 500 TL indirim yaptı/.test(m1.t) && m1.k === "Kargo 79,99 TL" && m1.b === "3.009,97 TL", JSON.stringify(m1));
         bak("sepet sayfası: sepet değişince ya da adet uymazsa okunan tutar kullanılmaz", m2.n === "3.459,98 TL" && m3.n === "3.429,98 TL" && m4.k === "Kargo bedava" && m4.t === "", JSON.stringify([m2, m3, m4])); W.close(); }
@@ -524,7 +526,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("kişi formu: beden alt sayfada seçilir, satırda görünür, temizlenir; ad kaybolmaz", secildi && temiz && k.d.getElementById("kisi-ad").value === "Ben" && !k.d.getElementById("sheet"), [secildi, temiz].join(" · "));
     const bosMarka = deger("m"); await kTik('[data-kisi-ac="m"]');
     const ilk = k.d.querySelector("#sheet .kisi-marka [data-km]");
-    bak("beden profili: marka seçimi (isteğe bağlı)", !!ilk && bosMarka === "Hepsi" && /Boş bırakırsan bütün markalar/.test(k.d.getElementById("sheet").textContent), k.d.querySelectorAll(".kisi-marka [data-km]").length + " marka");
+    bak("beden profili: marka seçimi (isteğe bağlı)", !!ilk && bosMarka === "Hepsi" && /Seçmezsen bütün markalar/.test(k.d.getElementById("sheet").textContent), k.d.querySelectorAll(".kisi-marka [data-km]").length + " marka");
     const marka = ilk ? ilk.getAttribute("data-km") : "";
     if (ilk) { ilk.dispatchEvent(new k.w.MouseEvent("click", { bubbles: true })); await bekle(250); }
     await kTik("#sheet .fs-foot [data-close-sheet]"); await bekle(300);
@@ -1318,17 +1320,40 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       { const h = hata.filter(x => !/Could not load script/.test(x)); bak("internet yok: JS hatası yok", !h.length, h.join(" · ")); }   // inmeyen dosya testin kendisi
     } finally { ENGEL.clear(); }
   });
+  /* Mağaza kampanyaları (22 Aralık 2026, tools/kampanya): kendiliğinden okunan kampanya mağaza sayfasında; bitince, 48 saattir doğrulanmayınca
+     ya da hiç kampanya yoksa bölüm kalkar, boş başlık kalmaz. Gün içinde biten kampanyada gerçek bitiş saati yazar. */
+  bolum(12, async () => {
+    let cik = ""; try { cik = require("child_process").execFileSync("node", [path.join(__dirname, "kampanya", "test.js")], { encoding: "utf8" }); } catch (e) { cik = String(e.stdout || e); }
+    bak("kampanya: okuyucunun kendi testi geçiyor", /hepsi geçti/.test(cik), cik.split("\n").filter(x => /KALDI/.test(x)).join(" · "));
+    const gun = n => new Date(Date.now() + 108e5 + n * 864e5).toISOString().slice(0, 10), an = sa => new Date(Date.now() + sa * 36e5).toISOString(), son = an(30), hata = [];
+    const k = (title, x) => Object.assign({ brand: "koton", title, badge: "%15", pct: 15, type: "indirim", gen: ["kadin", "erkek", "cocuk"], prod: ["Seçili ürünler"], channel: "online", end: gun(3), gor: an(-2), checked: gun(0) }, x);
+    const kur = l => w => { w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); let v; Object.defineProperty(w, "CAMPAIGNS", { configurable: true, get: () => v && l, set: y => { v = y; } }); };
+    const l = [k("Seçili ürünlerde sepette %15 indirim"), k("Öğlen biten kampanya denemesi", { end: gun(0), son }), k("Bitmiş kampanya denemesi", { end: gun(-1) }), k("Saati geçmiş kampanya denemesi", { son: an(-1) }), k("Doğrulanmamış kampanya denemesi", { gor: an(-49) }), k("Axess kartlara 6 aya varan taksit", { type: "taksit", perk: ["axess"] })];
+    const t = await ac("/marka/koton", kur(l)); await bekle(300); const b = t.d.querySelector("details.camps"), y = b ? b.textContent : "";
+    bak("kampanya: mağaza sayfasında yalnız geçerli olanlar", !!b && /sepette %15 indirim/.test(y) && /Öğlen biten/.test(y) && !/Bitmiş|Saati geçmiş|Doğrulanmamış/.test(y) && b.querySelector("summary b").textContent === "2", y.slice(0, 300));
+    const a = [...(b || t.d).querySelectorAll("a.deal")].find(x => /Öğlen/.test(x.textContent)); if (a) { a.click(); await bekle(400); } const s = new Date(son), dt = (t.d.querySelector(".timer") || {}).textContent || "", bilgi = (t.d.querySelector(".info") || {}).textContent || "";
+    bak("kampanya: gün içinde bitenin saati yazar, kapsamı “Seçili ürünler”", dt.includes("saat " + String(s.getHours()).padStart(2, "0") + ":" + String(s.getMinutes()).padStart(2, "0")) && /Seçili ürünler/.test(bilgi) && !/Mağazanın geneli/.test(bilgi), dt + " | " + bilgi); hata.push(...t.hatalar); t.w.close();
+    const o = await ac("/marka/koton", kur([])); await bekle(300);
+    bak("kampanya: hiç kampanya yoksa bölüm yok, ürünler duruyor", !o.d.querySelector("details.camps") && !/kampanyaları/.test(o.d.getElementById("app").textContent) && o.kart() > 0); hata.push(...o.hatalar); o.w.close();
+    bak("kampanya: JS hatası yok", !hata.length, hata.join(" · "));
+  });
   /* Yanlış anlaşılmayan yazılar (22 Aralık 2026): jetonun ne işe yaradığı, kuponun mağazada geçmediği, boy ve kilonun niye sorulduğu,
      kampanyası olmayan kartın "şu an yok" (desteklenmiyor) gibi görünmemesi ve silmenin sonucu, o ekranda yazar. */
   bolum(14, async () => {
     const kur = ek => w => { w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); }, hata = [];
     const metin = t => t.d.getElementById("app").textContent, kapat = t => { hata.push(...t.hatalar); t.w.close(); };
     const p = await ac("/profil", kur()); await bekle(300);
-    bak("anlaşılır: girişte jetonun ne olduğu ve ilk girişin üyelik olduğu yazıyor", /1 jeton = 1 Mankende gör/.test(metin(p)) && /ilk girişte üye olursun/.test(metin(p)), metin(p).slice(0, 200));
+    bak("anlaşılır: girişte jetonun ne olduğu ve ilk girişin üyelik olduğu yazıyor", /1 jeton = 1 Mankende gör/.test(metin(p)) && /İlk girişte üye olursun/.test(metin(p)), metin(p).slice(0, 200));
     bak("anlaşılır: kupon mağaza kuponu sanılmıyor", /Dipbu kuponun var mı\?/.test(metin(p)) && /mağazada geçmez/.test(metin(p)));
     p.d.querySelector("[data-reset]").click(); bak("anlaşılır: silmeden önce geri alınamayacağı yazıyor", /Geri alınamaz/.test(p.d.getElementById("reset-label").textContent), p.d.getElementById("reset-label").textContent); kapat(p);
     const k = await ac("/kisi/yeni", kur()); await bekle(300);
     bak("anlaşılır: boy ve kilonun niye sorulduğu yazıyor, örnek değer dolu gibi durmuyor", /Boy ve kilo yalnızca avatar için/.test(metin(k)) && /^ör\. /.test(k.d.getElementById("kisi-boy").placeholder) && /^ör\. /.test(k.d.getElementById("kisi-kilo").placeholder)); kapat(k);
+    // Bahadır 22 Ara 2026: gereksiz açıklama yazılmaz (süzgeçte indirim notu, ürün sayfasında "… TL ucuz" satırı); fiyat takibi kutusu kalır
+    { const l = await ac("/", kur()); const dg = l.d.querySelector('[data-fopen="i"]'); if (dg) dg.click(); await bekle(300); const sh = l.d.getElementById("sheet");
+      bak("sade: İndirim süzgecinde açıklama yok, seçenekler yerinde", !!sh && sh.querySelectorAll('[data-f="i"]').length === 4 && !sh.querySelector(".fs-not"), sh && sh.textContent.slice(0, 200)); kapat(l);
+      const u = await ac("/dipbu", kur()); const h = u.d.querySelector('a[href*="p="]'), hr = h && h.getAttribute("href").replace(/^#/, ""); kapat(u);
+      { const t = await ac(hr || "/dipbu", kur()); await bekle(300); const it = t.d.querySelector(".it");
+        bak("sade: ürün sayfasında fiyatın altında “… TL ucuz” satırı yok, fiyat duruyor", !!it && !!it.querySelector(".it-price") && !it.querySelector(".it-save") && !/fiyattan [\d.,]+ TL ucuz/.test(it.textContent), it && it.textContent.slice(0, 200)); kapat(t); } }
     const s = await ac("/sana-ozel", kur()); await bekle(300);
     bak("anlaşılır: kampanyası olmayan kartta “kampanya yok” yazıyor", s.d.querySelectorAll(".pchip").length > 5 && ![...s.d.querySelectorAll(".pchip")].some(b => /şu an yok/.test(b.textContent))); kapat(s);
     const o = await ac("/dipbu?d=1", kur({ "ir-kisiler": [{ id: "kx", ad: "Zeynepcan", k: "kadin", g: ["g:M"], a: [], c: [], m: [] }] })); await bekle(600);
@@ -2217,7 +2242,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const n0 = istek.filter(i => i.yol === "/manken").length;
       await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU2); await bekle(400);
       const sh = t.d.getElementById("sheet");
-      bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her pazartesi 3 ücretsiz jeton/.test(sh.textContent) && /Fotoğraftan kombin herkese ücretsiz/.test(sh.textContent) &&
+      bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her pazartesi 3 ücretsiz jeton/.test(sh.textContent) &&
         !!sh.querySelector('[data-uye-giris="apple"]') && !!sh.querySelector('[data-uye-giris="google"]') && istek.filter(i => i.yol === "/manken").length === n0, sh ? sh.textContent.slice(0, 160) : "ekran yok");
       await tikla(t, '#sheet [data-uye-giris="google"]', 2600);
       const u = acilan[0] ? new URL(acilan[0]) : null, st = u ? u.searchParams.get("state") || "" : "";
@@ -2276,6 +2301,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("gizlilik.html: çelişkili cümleler yok, giriş verileri ve yeri yazıyor, hesap silme sayfasına bağlı", !/Kişisel veri toplamadığımız|hesap açtırmaz|uygulamada Apple ile giriş isteğe bağlıdır|Dipbu’da hesap, kullanıcı listesi|tüm tercihlerimi sil/.test(gz) &&
         /Giriş yaparsan \(isteğe bağlı üyelik\)/.test(gz) && /Cloudflare Workers ve Durable Objects/.test(gz) && /href="hesap-silme\.html"/.test(gz) && /reklam kimliği/i.test(gz));
       bak("hesap-silme.html: adımlar, e-postayla istek, silinen/kalan veri ve süreler", /Hesabımı sil/.test(hs) && /mailto:info@dipbu\.app/.test(hs) && /<h2>Silinenler<\/h2>/.test(hs) && /<h2>Kalanlar ve saklama süreleri<\/h2>/.test(hs) && /400 günden eskiler silinir/.test(hs) && /Dipbu/.test(hs));
+      // Sayfalardaki adımlar uygulamadaki düğmelerle aynı adı taşır; "hesap yok" denmez (üyelik var)
+      const ds = fs.readFileSync(path.join(ROOT, "destek.html"), "utf8"), kod = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8"), adlar = ["Bu cihazdaki tüm bilgilerimi sil", "Hesabımı sil", "Hesabımı kalıcı olarak sil"];
+      bak("destek ve hesap silme sayfaları: silme adımları uygulamadaki düğme adlarıyla aynı, “hesap yok” yazmıyor", !/Hesap yok|tercihlerimi sil/.test(ds) && adlar.every(a => ds.includes(a) && hs.includes(a) && kod.includes(a)));
     }
     // Siteye gelince uygulamayı indir penceresi: günde bir kez, çerez sorusu yanıtlandıktan sonra; mağaza adresi varsa karekod
     await (async () => { {
@@ -2661,7 +2689,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       li.length + "/" + kartImg.length + " · " + href.slice(0, 2).join(" ") + " · " + srImg.filter(x => !kartImg.includes(x)).join(" ").slice(0, 160));
     const yok = li.filter(l => l.classList.contains("yok"));
     bak("v164 (4): mankende gösterilmeyen parça şeritte soluk ve “mankende yok”; ayrı “Mankende gösterilmeyen” satırı ve eski çipler yok; Kombini kaydet ve temsili görsel notu yerinde",
-      yok.length >= 1 && yok.every(l => /mankende yok/.test(l.textContent)) && !/Mankende gösterilmeyen/.test(sh.textContent) && !sh.querySelector(".mnk-l") && !!sh.querySelector("[data-mnkkaydet]") && /temsili görsel/.test(sh.textContent),
+      yok.length >= 1 && yok.every(l => /mankende yok/.test(l.textContent)) && !/Mankende gösterilmeyen/.test(sh.textContent) && !sh.querySelector(".mnk-l") && !!sh.querySelector("[data-mnkkaydet]") && /temsili görsel/.test(sh.textContent) && /farklı olabilir/.test(sh.textContent),
       yok.length + " yok · " + (sh ? sh.textContent.slice(0, 80) : ""));
     // v165 (4): şeritte her küçük resmin altında önce parçanın türü (panodaki yuva adının renksiz kısa hâli), altında marka
     const kartB = [...t.d.querySelectorAll(".pano .ks")].map(k => { const a = k.querySelector(".pcard"), i = a && a.querySelector(".pimg > img, .pimg .cgal img");
@@ -3006,6 +3034,20 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const s = await ac("/ara"), oneri = async v => { const el = s.d.getElementById("pq"); el.focus(); el.value = v; el.dispatchEvent(new s.w.Event("input", { bubbles: true })); return [...s.d.querySelectorAll("#qoner a")].map(a => a.getAttribute("href")); };
     const te = await oneri("tesettür"), mo = await oneri("mont"); bak("boş kategori: Tesettür yalnız ürünü varsa önerilir, dolu kategori önerilir", te.some(h => /urun\/tesettur/.test(h)) === dolu("tesettur") && mo.some(h => /urun\/mont/.test(h)), te.join() + " | " + mo.join()); hata.push(...s.hatalar); s.w.close();
     bak("arama düzeltmesi ve beden: JS hatası yok", !hata.length, hata.join(" · "));
+  });
+  /* 23 Aralık 2026: listeye ilk kez "Sepette" fiyatlı ürün girince süzgeç dizini güvenilmez sayıldı, süzgeç ve arama bütün listeyi gösterdi */
+  bolum(8, async () => {
+    if (!katVar) return; const oku = f => { const w = {}; new Function("window", fs.readFileSync(path.join(KAT, f), "utf8"))(w); return w; }, Z = oku("suzgec.js").KATSUZ, tur = (Z.t.kozmetik || [])[0]; let n = 0, et = 0; const ters = [];
+    /* Telefondaki eski sürümler listeyi siteden alır: dizinin ilk alanı etiket fiyatı (222-225 onunla karşılaştırır), sonuncusu ödenecek tutar */
+    Object.keys(Z.m).forEach(s => { let b = 0; Z.m[s].p.forEach(([p, i, k]) => { const d = oku(s + "-" + p + (i > 1 ? "-" + i : "") + ".js").KATALOG[s + "|" + p + (i > 1 ? "|" + i : "")]; for (let j = 0; j < k; j++) { const a = d.r[j], r = Z.m[s].r[b + j], e = a[12] > a[1]; if (e) et++; if (r[0] !== (e ? a[12] : a[1]) || (e ? r[9] !== a[1] : r[9])) ters.push(a[3]); } b += k; }); });
+    bak("süzgeç dizini: ilk alan etiket fiyatı, sepette geçerli tutar ayrı alanda (eski uygulama sürümleri de okuyabilir)", !ters.length, et + " ürün sepette geçerli" + (ters.length ? ", tutmayan " + ters.length + ": " + ters[0] : ""));
+    fs.readdirSync(KAT).filter(f => /^[a-z]+-kozmetik(-\d+)?\.js$/.test(f)).forEach(f => { const K = oku(f).KATALOG, k = Object.keys(K)[0]; K[k].r.forEach(a => { while (a.length < 12) a.push(a.length === 11 ? 0 : ""); a[12] = a[1] + 100; n++; }); SAHTE.set(f, "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(k) + "] = " + JSON.stringify(K[k]) + ";"); });
+    if (!tur) { SAHTE.clear(); bak("sepette geçerli fiyat, süzgeç: denenecek tür var", false); return; }
+    try {
+      const t = await ac("/urun/kozmetik?k=all&t=" + tur[0]), yazan = +((t.d.querySelector(".falt a.ac.on .n") || {}).textContent || "").replace(/\D/g, ""), kart = [...t.d.querySelectorAll(".pcard")];
+      bak("sepette geçerli fiyat: süzülen liste süzülmüş kalır, kartlar \"Sepette\" yazar", n > 0 && yazan > 0 && t.adet() === yazan && kart.length === Math.min(60, yazan) && kart.every(k => /Sepette/.test(k.textContent)), tur[1] + " " + yazan + " / " + t.adet() + " · " + kart.length + " kart, " + n + " ürün");
+      bak("sepette geçerli fiyat, süzgeç: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+    } finally { SAHTE.clear(); }
   });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");

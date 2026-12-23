@@ -1057,8 +1057,7 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .mr-a b{font-weight:650;color:var(--ink)}
 .mr-b{font-size:12px;color:var(--muted);line-height:1.4}
 .mr-star{position:absolute;right:-6px;top:50%;transform:translateY(-50%)}
-.it-track li.onayli>span{display:flex;flex-direction:column}
-.it-track li.onayli small{font-size:12px;color:var(--muted);margin-top:1px}
+.it-track li.onayli small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
 
 /* Renk seçimi (ürün sayfası): fotoğraflı küçük kutular, seçili olan koyu çerçeveli */
 .it-rn{margin:16px 0 4px}
@@ -1977,6 +1976,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pr-grup + .note,.section > .note{margin-top:10px;padding:0 16px}
 /* Dipbu AI: sade karşılama. Yazma kutusu gri dolgu (iMessage gibi), örnekler tek sütun liste, fotoğraf tek satır */
 .ai-hero h2{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:-.028em}
+.ai-hero h2+.ai-yazar{margin-top:16px}
 .ai-hero>p{margin:0 0 18px;font-size:16px;color:var(--muted)}
 .ai-yazar{background:var(--fog);box-shadow:none}
 .ai-yazar:focus-within{box-shadow:0 0 0 2px var(--ink)}

@@ -13,6 +13,7 @@ const SA = { client_email: "test@ornek.iam", project_id: "sahte", private_key: p
 const SAAT = 3600e3, GUN = 24 * SAAT, PAROLA = "Test-parola-yalnizca-deneme-1", KOKEN = "https://dipbu.app";
 
 // --- sahte dış dünya ---
+const yoklanan = [];   // yalnızca adres denetimi (validate_only): telefona gitmez
 let giden = [], fcmHata = null, oauthHata = 0; const yanitlar = [];   // giden: FCM'e gelen iletiler; fcmHata(ileti) → durum kodu
 const disari = async req => {
   const u = req.url;
@@ -20,9 +21,9 @@ const disari = async req => {
   if (u.includes("oauth2.googleapis.com/token") && oauthHata) return new Response("hata", { status: oauthHata });
   if (u.includes("oauth2.googleapis.com/token")) return Response.json({ access_token: "erisim" });
   if (u.includes("messages:send")) {
-    const m = (await req.json()).message, h = fcmHata && fcmHata(m);
+    const b = await req.json(), m = b.message, h = fcmHata && fcmHata(m);
     if (h) return Response.json({ error: { status: h === 404 ? "UNREGISTERED" : "INTERNAL" } }, { status: h });
-    giden.push(m); return Response.json({ name: "x" });
+    (b.validate_only ? yoklanan : giden).push(m); return Response.json({ name: "x" });
   }
   return new Response("beklenmeyen istek: " + u, { status: 599 });
 };
@@ -277,6 +278,19 @@ try {
   await kayit({ ad: "misafir", oturum: B.oturum }, { fiyat: true }); bak("giriş: misafir cihaz üye olunca hesaba bağlanır, misafir kaydı kalmaz", (await T("sql", "SELECT kim FROM cihaz WHERE token = 'tok-misafir'"))[0].kim === "u:google:web" && !(await T("sql", "SELECT 1 x FROM kisi WHERE kim LIKE 'c:misafir%'")).length);
   await api("POST", "/uye/sil", {}, D); bak("hesap silme: cihaz, izlenen kombin ve bildirim listesi silinir", !(await T("sql", "SELECT 1 x FROM cihaz WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM kombin WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM gonderi WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM kisi WHERE kim = 'u:google:deneme'")).length);
   await git(95, 12); await T("tik"); bak("saklama: 31 günden eski gönderim kaydı silinir", !(await T("sql", "SELECT 1 x FROM gonderi WHERE t < ?", [an(63, 0)])).length);
+  // === Silinen uygulamanın kaydı ===
+  await kayit({ ad: "yok1" }); await kayit({ ad: "yok2" }); await kayit({ ad: "yok3" });
+  await git(96, 3.99); const varT = async ad => (await T("sql", "SELECT 1 x FROM cihaz WHERE token = ?", ["tok-" + ad])).length === 1;
+  giden = []; yoklanan.length = 0; fcmHata = m => m.token === "tok-yok1" ? 404 : m.token === "tok-yok2" ? 500 : 0;
+  await git(96, 4.01); await T("tik"); fcmHata = null;
+  bak("yoklama: gece 04:00'te Firebase'in artık tanımadığı cihaz silinir, telefona bir şey gitmez", !await varT("yok1") && !giden.length && yoklanan.some(m => m.token === "tok-yok3"), [giden.length, yoklanan.length]);
+  bak("yoklama: hata alınan ve geçerli cihazın kaydı durur", await varT("yok2") && await varT("yok3"));
+  yoklanan.length = 0; await git(96, 5); await T("tik"); bak("yoklama: günde bir kez", !yoklanan.length);
+  await T("sql", "WITH RECURSIVE s(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM s WHERE i < 650) INSERT INTO cihaz (cihaz, kim, token, platform, fiyat, kampanya, t) SELECT 'c:toplu' || i, 'c:toplu' || i, 'tok-toplu' || i, 'ios', 1, 0, 0 + ? FROM s", [an(96, 1)]);
+  await kayit({ ad: "taze" }); await git(97, 4.01); await kayit({ ad: "taze" }); yoklanan.length = 0; await T("tik");
+  const ara = await T("an"), simdi = Date.now(); for (let i = 0; i < 4; i++) await T("tik");
+  bak("yoklama: çok cihaz parça parça ve gece sürer, her adres bir kez; yeni açılan uygulama sorulmaz", ara - simdi < 60e3 && yoklanan.filter(m => /toplu/.test(m.token)).length === 650 && new Set(yoklanan.map(m => m.token)).size === yoklanan.length && !yoklanan.some(m => m.token === "tok-taze"), [ara - simdi, yoklanan.length]);
+  oauthHata = 500; await git(98, 4.01); await T("tik"); oauthHata = 0; bak("yoklama: Firebase'e ulaşılamazsa kayıt silinmez", await varT("yok3"));
   bak("üyelik: eşitleme yanıtı değişmedi", (await yaz(A, { like: [U("a")], kombinler: [K1] })).st === 200 && Object.keys((await api("GET", "/uye/veri", null, A)).j.veri).join() === "like,kombinler");
 } catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }
 await mf.dispose(); fs.rmSync(G, { recursive: true, force: true });

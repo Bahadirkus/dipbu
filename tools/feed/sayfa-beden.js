@@ -92,6 +92,8 @@ function nextFiyat(p, simdi = Date.now()) {
   }
   return [now, Math.max(f.oldPrice || 0, f.newPrice)];
 }
+// Kaldırılan ürünün adresi mağazanın kategori listesine yönlenir: sayfada liste var, ürün yok
+function kategoriSayfasi(h) { const m = String(h).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); try { const p = JSON.parse(m[1]).props.pageProps; return !!p.productList && !p.product; } catch (e) { return false; } }
 function htmlOku(html) {
   const ld = ldBeden(jsonLd(html));
   const r = { ld: { ozet: ld.ozet, bedenli: ld.bedenli }, gomulu: gomulu(html), kaynak: "", sz: [], stok: [] };
@@ -108,4 +110,4 @@ function kesit(html) {
   }
   return out.join(" ‖ ");
 }
-module.exports = { htmlOku, akinonOku, nextOku, nextFiyat, jsonLd, ldBeden, kesit, stoktaMi };
+module.exports = { htmlOku, kategoriSayfasi, akinonOku, nextOku, nextFiyat, jsonLd, ldBeden, kesit, stoktaMi };

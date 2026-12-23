@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (ayakkabidunyasi): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["ayakkabidunyasi"] = { at: "2026-12-23T00:25", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["ayakkabidunyasi"] = { at: "2026-12-23T05:56", base: "", items: {
   "https://www.ayakkabidunyasi.com.tr/eclipse-beyaz-deri-kadin-terlik-4020032031600": {"d":"Material;Deri. Taban;Poliüretan. İç Taban;Deri. Model;Kadın Deri Terlik. Topuk Boyu;3,5 Cm Materyal: Dana Menşei: Turkıye"},
   "https://www.ayakkabidunyasi.com.tr/eclipse-kahve-deri-kadin-ayakkabi-4315157224457": {"d":"Material;Deri. Taban;Poliüretan. İç Taban;Deri. Model;Konfor Ayakkabı. Topuk Boyu;4 Cm Materyal: Dana / Keçi Menşei: Turkıye Her Adımda Konforu Ön Planda Tutan Bu Tasarım, Destekleyici Yapısı Ve Modern Çizgileriyle Gün Boyu Özgürce Hareket Etmenizi Sağlarken Şehir Yaşamından Günlük Kullanıma Kadar Vazgeçilmez Bir Stil…"},
   "https://www.ayakkabidunyasi.com.tr/provoq-kahve-deri-erkek-bot-5129400031043": {"d":"Material;Deri. Taban;Kauçuk. İç Taban;Deri. Model;Günlük Chelsea. Topuk Boyu;3,5 Cm Materyal: Dana / Keçi / Tekstil Menşei: Turkıye İkonik Yan Lastik Detaylarıyla Öne Çıkan Chelsea Ayakkabı, Yalın Şıklığı Kusursuz İşçilikle Bir Araya Getirerek Klasik Giyimden Şehir Stiline Kadar Her Kombine Sofistike Bir Karakter…"},

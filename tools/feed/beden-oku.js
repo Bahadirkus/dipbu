@@ -21,7 +21,9 @@
      - Stokta olmayan beden yazılmaz. Sonuç: durum.u[adres] = [okunduğu an (dakika), [stoktaki bedenler], [bütün bedenler]].
        Okunamayan ürünün eski kaydına dokunulmaz (süresi dolunca kendiliğinden geçersiz olur: tools/feed/beden.js SINIR_DK).
      - Yönlendirilen sayfa ancak feed'deki barkod (gtin) sayfadaki bedenlerden birinin barkoduysa kabul edilir
-       (başka renge ya da kategoriye yönlenen adresten beden alınmaz).
+       (başka renge yönlenen adresten beden alınmaz). Mağazanın kendi kategori listesine yönlenen ürün kaldırılmıştır (sayfa-beden.js kategoriSayfasi):
+       stoksuz yazılır, başarısız istek sayılmaz (23 Aralık 2026: Columbia'da 50 böyle ürün sıranın başında toplanıp okumayı 209. istekte durdurdu).
+       Bir okumada bunlar isteklerin beşte birini geçerse mağaza arızalıdır, hiçbiri yazılmaz. Dün istenip okunamayan ürünler sıranın sonundadır.
      - Devre kesici: art arda 15 başarısız istek ya da 5 kez 429/503 olursa o mağaza o gün bırakılır.
      node tools/feed/beden-oku.js <beden-aday.json> <durum.json> */
 "use strict";
@@ -33,6 +35,9 @@ const BUTCE_MS = +(process.env.BUTCE_SN || 5 * 3600) * 1000;
 /* "Günde en çok bir kez" İstanbul takvim günüyle sayılır (20 saatlik pencere değil): 21 Aralık'taki ilk okuma geç
    (06:15–08:08) yapıldığı için 20 saatlik pencere ertesi 03:10 çalışmasında 07:10'dan sonra okunanları atlatıp 38 saat
    sınırını aşmalarına yol açacaktı. Aynı gün içindeki ikinci çalışma (geciken zamanlanmış çalışma gibi) hiçbir ürünü istemez. */
+/* HIZLI=1: ürün güncellemesinin hemen ardından yalnız "sepetSayfa" mağazaları, yalnız yeni gelen ya da fiyatı değişen ürünler okunur (feed.yml
+   başlatır). Kalanı bir sonraki okumada tamamlanır; gecelik okuma bütün adayları yeniler. */
+const HIZLI = process.env.HIZLI === "1";
 const gunu = dakika => new Date(dakika * 60000 + 3 * 3600e3).toISOString().slice(0, 10);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const dk = () => Math.floor(Date.now() / 60000);
@@ -49,19 +54,23 @@ const yolu = u => { try { const x = new URL(u); return x.pathname.replace(/\/+$/
 
 async function magaza(cfg, liste, D, t0, gunluk) {
   const s = cfg.store, SP = cfg.sepetSayfa && !cfg.sayfa ? await import(require("url").pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href) : null, U = SP ? (D.sp = D.sp || {}) : D.u, Q = D.d = D.d || {}, sim = dk();
-  const st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, kod: {}, robotsYasak: 0, bugunOkunmus: 0, kalan: 0, sure: 0, durdu: "" };
+  const st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, kod: {}, robotsYasak: 0, bugunOkunmus: 0, gecerli: 0, kalan: 0, sure: 0, durdu: "" };
   const origin = new URL(liste[0][0]).origin;
   // robots.txt: ağ hatası ya da 5xx geçici olabilir (20 Aralık ölçümünde Jeanslab bir kez yanıt vermedi): 3 deneme, 20 sn arayla
   let rb = await getir(origin + "/robots.txt"); st.istek++;
-  for (let d = 1; d < 3 && (rb.st === 0 || rb.st >= 500); d++) { await sleep(20000); rb = await getir(origin + "/robots.txt"); st.istek++; }
+  for (let d = 1; d < 3 && (rb.st === 0 || rb.st >= 500); d++) { await sleep(+(process.env.ROBOT_MS || 20000)); rb = await getir(origin + "/robots.txt"); st.istek++; }
   if (!(rb.st === 200 || rb.st === 404 || rb.st === 410)) { st.durdu = "robots.txt okunamadı (" + (rb.st || rb.err) + "): hiç istek atılmadı"; return st; }
   const kural = rb.st === 200 ? robots.coz(rb.body) : robots.coz("");
   const ara = Math.max(ARA_MS, Math.round(kural.gecikme() * 1000));
   await sleep(ara);
   // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
   const bugun = gunu(sim);
-  const sira = liste.filter(([u]) => { const e = U[u]; if ((e && gunu(e[0]) === bugun) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; } return true; })
-    .sort((a, b) => (b[1] - a[1]) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
+  const kategori = [], takilan = a => !U[a[0]] && Q[a[0]] ? 1 : 0;
+  const sira = liste.filter(([u, , , bizim]) => { const e = U[u];
+    if (SP && e && e[3] && Math.abs(e[3] - bizim) >= 0.01) return true;   // fiyatı okumadan sonra değişti: eski okuma kullanılamaz, aynı gün bir kez daha okunur
+    if ((e && gunu(e[0]) === bugun) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; }
+    if (HIZLI && e && e[3] && sim - e[0] < 38 * 60) { st.gecerli++; return false; } return true; })
+    .sort((a, b) => (takilan(a) - takilan(b)) || (b[1] - a[1]) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
   let ardisik = 0, yogun = 0;
   const ts = Date.now();
   for (let i = 0; i < sira.length; i++) {
@@ -84,7 +93,8 @@ async function magaza(cfg, liste, D, t0, gunluk) {
     else if (r.st === 200) {
       const o = cfg.sayfa === "akinon" ? sayfa.akinonOku(r.body) : sayfa.nextOku(r.body);
       const yon = r.url && yolu(r.url) !== yolu(istek);
-      if (!o) st.okunamadi++;
+      if (!o && yon && new URL(r.url).origin === origin && sayfa.kategoriSayfasi(r.body)) { kategori.push(u); ok = true; }
+      else if (!o) st.okunamadi++;
       else if (yon && !(gt && (o.barkod || []).includes(gt))) st.yonlendi++;
       else {
         const stok = cfg.sayfa === "akinon" && o.urunStok === false ? [] : o.stok;
@@ -99,6 +109,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
     if (ardisik >= 15) { st.durdu = "art arda 15 başarısız istek (son: " + (r.st || r.err) + ")"; st.kalan = sira.length - i - 1; break; }
     await sleep(ara);
   }
+  if (kategori.length <= Math.max(5, st.istek / 5)) { kategori.forEach(u => { U[u] = [dk(), [], []]; st.kalkmis++; }); } else st.yonlendi += kategori.length;
   st.sure = Math.round((Date.now() - ts) / 1000);
   const g = gunluk[s] = gunluk[s] || {}; g[gunAnahtari()] = (g[gunAnahtari()] || 0) + st.istek;
   return st;
@@ -109,9 +120,17 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const A = JSON.parse(fs.readFileSync(adayF, "utf8"));
   let D = { v: 1, u: {}, son: {}, gunluk: {} }; try { const x = JSON.parse(fs.readFileSync(durumF, "utf8")); if (x && x.v === 1) D = Object.assign(D, x); } catch (e) {}
   const stores = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8"));
-  const hedef = stores.filter(c => (c.sayfa || c.sepetSayfa) && (A.s || {})[c.store] && A.s[c.store].length && (!process.env.MAGAZALAR || process.env.MAGAZALAR.split(/\s+/).includes(c.store)));
+  const hedef = stores.filter(c => (HIZLI ? c.sepetSayfa && !c.sayfa : c.sayfa || c.sepetSayfa) && (A.s || {})[c.store] && A.s[c.store].length && (!process.env.MAGAZALAR || process.env.MAGAZALAR.split(/\s+/).includes(c.store)));
   const t0 = Date.now(), sonuc = {};
   await Promise.all(hedef.map(async c => { sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); }));
+  /* Bağlanılamayan mağaza (22 Aralık'ta Jeanslab'in robots.txt'si zaman aşımına uğradı, 3.344 ürün okunmadı) öbürleri bittikten sonra, en az
+     TEKRAR_SN aralıkla iki kez daha denenir. Engel (401/403/429/503) yeniden denenmez. */
+  const kopuk = x => /^robots\.txt okunamadı \((?![24]|503)|^art arda 15 başarısız istek \(son: (?![24]|503)/.test(x.durdu), ARA = +(process.env.TEKRAR_SN || 600) * 1000;
+  for (let k = 0; k < 2; k++) {
+    const L = hedef.filter(c => kopuk(sonuc[c.store])); if (!L.length || Date.now() - t0 + ARA > BUTCE_MS) break;
+    await sleep(ARA); console.log("yeniden deneniyor: " + L.map(c => c.store).join(", "));
+    await Promise.all(L.map(async c => { sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); }));
+  }
   // Artık aday olmayan ürünlerin 3 günden eski kayıtları silinir (dosya büyümesin)
   const hepsi = new Set([].concat(...Object.values(A.s || {}).map(l => l.map(x => x[0])))), sim = dk();
   for (const u of Object.keys(D.u)) if (!hepsi.has(u) && sim - D.u[u][0] > 3 * 1440) delete D.u[u];
@@ -124,6 +143,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   console.log("mağaza | aday | bugün zaten okunmuş | istek | okunan | stokta bedeni olan | stokta bedeni yok | kalkmış (404) | yönlenen (reddedildi) | okunamayan | hata | robots yasak | kalan | süre | not");
   for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", (x.durdu || "tamam") + (Object.keys(x.kod).length ? " · hata kodları " + JSON.stringify(x.kod) : "") + (x.fiyat ? " · fiyatı okunan " + x.fiyat : "") + (x.sepet ? " · sepet fiyatı yazan " + x.sepet : "")].join(" | "));
   console.log("kayıtlı okuma: " + Object.keys(D.u).length + " ürün · toplam süre " + Math.round((Date.now() - t0) / 60000) + " dk");
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "okunan=" + Object.values(sonuc).reduce((n, x) => n + x.okunan + x.kalkmis, 0) + "\n");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Beden okuma\n\n| mağaza | aday | istek | okunan | stokta bedeni olan | kalan | süre | not |\n|---|---|---|---|---|---|---|---|\n" +
     Object.entries(sonuc).map(([s, x]) => "| " + [s, x.aday, x.istek, x.okunan, x.dolu, x.kalan, Math.round(x.sure / 60) + " dk", x.durdu || "tamam"].join(" | ") + " |").join("\n") + "\n");
 })();
