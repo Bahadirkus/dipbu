@@ -54,6 +54,12 @@ function ekrandaDokun(yazi) {
   if (!b) { console.log("    ekranda yok: " + yazi); return false; } adb("shell", "input", "tap", String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return true;
 }
 
+// Uygulama kapandıysa nedeni (Android'in kendi kaydı: çökme, bellek, sistem)
+function neden() {
+  console.log("önde: " + onde() + " · pid " + adbS("shell", "pidof", PK).trim() + "\n" + adbS("shell", "dumpsys activity exit-info " + PK + " | grep -E 'reason=|description=|timestamp=' | head -12") + adbS("shell", "head -3 /proc/meminfo; uptime") +
+    adbS("shell", "logcat -d -b main,system,crash,events -v time | grep -iE 'lowmemorykiller|lmkd|am_kill|am_proc_died|am_crash|am_anr|Fatal signal|has died|WATCHDOG|system_server' | tail -40"));
+}
+
 /* ---------- Uygulamanın kendisi ---------- */
 async function uygulama() {
   console.log("Uygulama");
@@ -190,7 +196,7 @@ async function magaza(m) {
   } finally { lc.kill(); gun.end(); }
 }
 
-try { if (process.env.YALNIZ_MAGAZA !== "1") await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} console.log("önde: " + onde() + " pid " + adbS("shell", "pidof", PK) + "\n" + adbS("shell", "logcat -d -t 4000 -v time | grep -iE 'ANR in|chromium|app.dipbu|DIPBU|Capacitor' | grep -v 'local request' | tail -80")); }
+try { if (process.env.YALNIZ_MAGAZA !== "1") await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} neden(); }
 for (const m of MAGAZA) try { await magaza(m); } catch (e) { ok(m + ": beklenmeyen hata", false, e.stack); try { foto(m + "-hata"); } catch (x) {} }
 const kayitlar = adbS("logcat", "-d", "-v", "time", "*:E"); fs.writeFileSync(path.join(OUT, "logcat-hatalar.txt"), kayitlar.split("\n").slice(-400).join("\n"));
 ok("uygulama hiç çökmedi", !new RegExp("FATAL EXCEPTION[\\s\\S]{0,200}" + PK.replace(".", "\\.")).test(kayitlar));

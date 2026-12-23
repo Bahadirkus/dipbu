@@ -62,7 +62,7 @@ jobs:
             adb uninstall app.dipbu >/dev/null; adb install /tmp/r.apk; adb logcat -c; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15
             adb exec-out screencap -p > cikti/12-yayin-derlemesi.png
             if adb logcat -d | grep -A12 "FATAL EXCEPTION" | tee cikti/yayin-cokme.txt | grep -q .; then echo "Yayın derlemesi çöktü"; K=1; fi
-            adb shell pidof app.dipbu >/dev/null || { echo "Yayın derlemesi açık değil"; K=1; }
+            adb shell pidof app.dipbu >/dev/null || { echo "Yayın derlemesi açık değil"; adb shell dumpsys activity exit-info app.dipbu | grep -E "reason=|description=|timestamp=" | head -8; K=1; }
           fi
           pip install -q pillow; python3 -c "
           import glob,os
