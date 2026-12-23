@@ -291,6 +291,8 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private var stepsDone = false
     // Mağazanın sepet tutarı Dipbu'dakinden farklıysa ödeme ekranında durum yazısı olarak görünür
     private var fark = ""
+    // Ürünlerin bir kısmı sepete girmediyse hangisi olduğu: ödemeden önce görülsün diye durum yazısının altında hep durur
+    private var eksik = ""
     private var web: WKWebView!
     private let status = UILabel()
     // Hazırlık bitene kadar mağaza sayfasının üstünü kapatır; kullanıcı sayfaya dokunamaz.
@@ -391,7 +393,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
         status.font = .systemFont(ofSize: 15)
         status.textColor = .secondaryLabel
-        status.numberOfLines = 2
+        status.numberOfLines = 3
         devam.setTitle("Devam et", for: .normal)
         devam.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
         devam.setContentHuggingPriority(.required, for: .horizontal)
@@ -446,13 +448,27 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
         yukleme.adimaGec(0)
         web.load(URLRequest(url: entryURL ?? startURL))
-        // Ortaklık bağlantısı mağazaya ulaşmazsa mağazanın kendi adresinden devam et
-        if entryURL != nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 9) { [weak self] in
-                guard let self = self, !self.closed, self.phase == 0, !self.onStore(self.web.url) else { return }
-                self.web.load(URLRequest(url: self.startURL))
-            }
+        girisBekle()
+    }
+
+    // Ortaklık bağlantısı mağazaya ulaşmazsa (8 saniye ya da yükleme hatası): önce aynı bağlantı bir kez daha açılır, o da olmazsa mağazanın kendi adresi.
+    // Mağazaya yönlenmiş ama yavaş açılan sayfa bırakılmaz: web.url yönlendirmeyi sayfa gelmeden gösterir
+    private var girisNo = 0
+    private func girisBekle() {
+        guard entryURL != nil, girisNo < 2 else { return }
+        let no = girisNo
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            guard let self = self, no == self.girisNo, !self.onStore(self.web.url) else { return }
+            _ = self.girisIlerle()
         }
+    }
+    private func girisIlerle() -> Bool {
+        guard let giris = entryURL, !closed, phase == 0, girisNo < 2 else { return false }
+        girisNo += 1
+        kayit(girisNo == 1 ? "ortaklik baglantisi yeniden aciliyor" : "ortaklik baglantisi acilmadi")
+        web.load(URLRequest(url: girisNo == 1 ? giris : startURL))
+        girisBekle()
+        return true
     }
 
     // Ekran kullanıcıya açılınca otomatik işlem tamamen biter: sayfada çalışan sürücüye dur denir, yeni sayfalarda betik çalışmaz
@@ -549,10 +565,13 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     }
 
     // Kısa durum yazısı: yalnızca ekran kullanıcıya açıkken görünür. Hazırlık sürerken yükleme ekranındaki adım başlıkları yeter
+    private var durumYazi = ""
     private func say(_ text: String) {
         kayit("durum: \(text)")
-        status.text = text
-        if cover.isHidden { statusBox.isHidden = text.isEmpty }
+        durumYazi = text
+        let tam = [text, eksik].filter { !$0.isEmpty }.joined(separator: "\n")
+        status.text = tam
+        if cover.isHidden { statusBox.isHidden = tam.isEmpty }
     }
 
     // Kullanıcının bir adımı kaldıysa: "Devam et" düğmesi olan sürümde ne yapacağı da yazılır
@@ -587,6 +606,12 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 total = items.count
                 added = items.filter { ($0["ok"] as? Bool) == true }.count
                 self.fark = String(((obj["fark"] as? String) ?? "").prefix(120))
+                let yok = items.filter { ($0["ok"] as? Bool) != true }
+                if added > 0, let y = yok.first {
+                    let ad = (y["n"] as? String) ?? "", beden = (y["sz"] as? String) ?? ""
+                    self.eksik = yok.count > 1 || ad.isEmpty ? "\(yok.count) ürün sepete eklenemedi" : "Eklenemedi: \(ad.prefix(50))" + (beden.isEmpty ? "" : " (\(beden.prefix(12)))")
+                    self.say("")
+                }
             } else {
                 json = ""
             }
@@ -597,8 +622,8 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 self.runCheckout()
             } else {
                 self.stopBot()
+                self.say("Ürünler eklenemedi")      // yazı, ekran açılmadan önce konur: açılırken yazı boşsa kutusu gizli kalıyordu
                 self.uncover()
-                self.say("Ürünler eklenemedi")
             }
         }
     }
@@ -691,12 +716,12 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         commitNo += 1
         acikSayfa = webView.url
         adresYaz()
-        if status.text == "Sayfa açılamadı" { say("") }      // sonraki sayfa açıldıysa eski uyarı kalmasın
+        if durumYazi == "Sayfa açılamadı" { say("") }      // sonraki sayfa açıldıysa eski uyarı kalmasın
         kayit("sayfa geldi: \(webView.url?.path ?? "")\((webView.url?.query ?? "").contains("transaction_id=") ? " [takip bilgisi var]" : "")")
         hazirBak(navigation, commitGen: commitNo, ilk: Date())
     }
     private var commitNo = 0
-    private var yenidenAc = 0
+    private var yenidenAc = 0, ilkAc = 0
     private static let hazirJS = "(function(){var n=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};var t=n.domContentLoadedEventEnd||0;return document.readyState+' '+(document.body?document.body.childElementCount:0)+' '+(t>0?Math.round(performance.now()-t):-1)})()"
     private func hazirBak(_ nav: WKNavigation?, commitGen: Int, ilk: Date) {
         guard let nav = nav, Date().timeIntervalSince(ilk) < 240 else { return }
@@ -711,6 +736,11 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 // Öbür sayfalarda düğmeler bağlansın diye betiklerden sonra 1 saniye daha verilir; ölçüm yoksa eskisi gibi 6 saniye beklenir
                 let hazir = self.phase == 0 ? (dcl >= 0 || (sure >= 1 && !okunuyor) || (sure >= 4 && govde)) : (dcl >= 1000 || (sure >= 6 && !okunuyor))
                 if hazir { self.kayit("sayfa erken hazir (\(durum))"); self.sayfaHazir(nav) }
+                else if self.phase == 0, sure >= 12, okunuyor, self.onStore(self.web.url) {
+                    // İlk sayfa gövdesiz takıldı (JeansLab 150 saniye beyaz kaldı): o anki adres (ortaklık bilgisiyle) en çok iki kez yeniden açılır, yine gelmezse beklenmez
+                    if self.ilkAc < 2, let u = self.web.url { self.ilkAc += 1; self.kayit("ilk sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u)) }
+                    else { self.kayit("ilk sayfa acilmadi"); self.stopBot(); self.say("Sayfa açılamadı"); self.uncover() }
+                }
                 else if self.phase == 2, sure >= 12, okunuyor, self.yenidenAc < 2, let u = self.web.url, self.onStore(u) {
                     // Belge 12 saniyedir okunamıyor (takılan bir betik): aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
                     self.yenidenAc += 1; self.kayit("sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u))
@@ -755,13 +785,14 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         kayit("yukleme hatasi: \(e.domain) \(e.code)")
         // Yarıda kesilen yükleme (yeni sayfaya geçiş) hata değildir
         if e.code == NSURLErrorCancelled || (e.domain == "WebKitErrorDomain" && e.code == 102) { return }
+        if !onStore((e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? webView.url), girisIlerle() { return }
         // Mağaza hemen ardından başka bir sayfa açabiliyor (Sporthink): 6 saniye içinde sayfa gelirse akış sürer, gelmezse durulur
         let gen = loadGen
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
             guard let self = self, !self.closed, gen == self.loadGen, !self.web.isLoading else { return }
             if self.phase <= 2 { self.stopBot() }
-            self.uncover()
             self.say("Sayfa açılamadı")
+            self.uncover()
         }
     }
 

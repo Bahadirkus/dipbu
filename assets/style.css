@@ -2265,6 +2265,10 @@ button.cadres{width:calc(100% - 32px);text-align:left}
 .adr-v{flex:none}
 .adr-uyari{font-style:normal;color:var(--red)}
 
+/* iPhone: klavye açıkken görünen alan kaydıysa üstteki çubuklar da o kadar iner (app.js, --kay) */
+.kaymis .appbar,.kaymis .lbar,.kaymis .fbar{transform:translateY(var(--kay))}
+.fs-head.duz{padding:0;border:0}
+.fs-head.duz .clear-btn{margin-right:-8px}
 /* Android uygulamasında klavye açıkken alttaki çubuklar görünmez (app.js, PLATFORM === "android") */
 html.klavye{--tabbar-h:0px}
 .klavye .tabbar,.klavye .actionbar{display:none}

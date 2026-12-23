@@ -85,6 +85,7 @@
   const pageUrl = h => NATIVE ? "https://dipbu.app" + (h.slice(1) || "/") : PATHS ? location.origin + (h.slice(1) || "/") : location.href.split("#")[0] + h;
   // Eski "#/..." bağlantıları gerçek adrese taşınır
   if (PATHS && /^#\//.test(location.hash)) { try { history.replaceState(null, "", location.hash.slice(1) || "/"); } catch (e) {} }
+  if (!PATHS && !location.hash) { try { history.replaceState(history.state, "", "#/"); } catch (e) {} }      // uygulama "#" olmadan açılır: ana sayfada logoya dokununca aynı sayfa geçmişe ikinci kez ekleniyordu
   if (PATHS && "scrollRestoration" in history) history.scrollRestoration = "manual";
   // "Bu cihazdaki tüm bilgilerimi sil": Dipbu'nun bu cihaza yazdığı HER kayıt silinir (tek tek ad yazılan listede yeni kayıtlar unutuluyordu).
   // Yalnızca ir-cihaz kalır: satın alınan jeton bu rastgele kimliğe bağlıdır
@@ -893,7 +894,7 @@
     if (k) kombinAc(k); else go(bilHref(v));
   }
   function kombinAc(k) {
-    if (AI.kb && AI.kb.kid === k.id) { AI.odak = true; go("#/ai"); return; }   // zaten açık: yine panoya kayar
+    if (AI.kb && AI.kb.kid === k.id) { AI.odak = true; aiAcGeri(); return; }   // zaten açık: yine panoya kayar
     kayitliKombinAc(k);   // açık olan sohbet geçmişte kalır
   }
   function bilZaman(t) {
@@ -1594,7 +1595,7 @@
   /* ===== Doğal dille arama: "500 tl altı siyah erkek mont L beden" yazılınca fiyat, cinsiyet, beden, indirim ve sıralama
      süzgece çevrilir; kalan kelimeler ürünün adında, markasında ve mağazanın ürün adresinde aranır. Sunucu yok: cihazda çalışır.
      Anlaşılan her şart listenin üstünde yazılır; anlaşılmayan hiçbir şey sessizce yok sayılmaz, kelime olarak aranır. ===== */
-  const QC = {}, Q_STOP = new Set("tl lira fiyat fiyati fiyatli fiyata olan olsun olanlar icin ve ile bir bana goster bul ara ariyorum istiyorum lazim var mi mu en beden numara no renk renkli urun urunler urunleri model modeller modelleri daha".split(" "));
+  const QC = {}, Q_STOP = new Set("tl lira fiyat fiyati fiyatli fiyata olan olsun olanlar icin ve ile bir bana goster bul ara ariyorum istiyorum lazim var mi mu en beden numara no renk renkli urun urunler urunleri model modeller modelleri daha oner onerir onerirsin onersen onerin onerisi oneri misin misiniz musun musunuz goster gosterir gosterin bulur bulabilir verir isterim alabilir lutfen".split(" "));
   const szN = v => { const t = norm(v).replace(/\s+/g, "").replace(",", "."); const m = t.match(/^([2345])xl$/); return m ? "x".repeat(+m[1]) + "l" : t; };
   // Kelime → kategori: önce kategori adındaki kelimeler, sonra eş anlamlılar; birden çok kategoriye uyan genel kelimeler sayılmaz
   const Q_GENEL = new Set("giyim bakim deri kol cilt sac dus jeli ev dis ic el seti takimi ortusu kabi kisilik parca".split(" "));
@@ -1977,6 +1978,7 @@
   const FMEMO = new Map();
   function fApply(F, skip) {
     if (FCTX.dizin || FCTX.sheetDizin) {
+      if (!FCTX.src) katKaynakKur(FCTX.cat || "");      // süzgeç penceresi açıkken arkadaki sayfa yeniden çizildi: kaynak yeniden kurulur
       const src = FCTX.src();
       if (src === SUZ && Array.isArray(SUZ)) {
         const key = [skip || "", FCTX.store || "", FCTX.br || "", FCTX.cat || "", FCTX.bolum || "", F.k, F.y, F.q, F.u, F.t, F.b, F.m, F.r, F.i, F.f, F.fa, F.d, F.z].join("|"), h = FMEMO.get(key);
@@ -2310,7 +2312,9 @@
     katKaynakKur(FCTX.cat || "");   // sayılar bütün katalogdan: dizin henüz inmediyse istenir
     FD = fNorm(parse(routeNow()).params); FD.n = 0; FV = { v: v || "", tek: !!tek };
     openSheet('<div class="fs" id="fs">' + fSheetHtml() + "</div>");
-    const sh = document.querySelector("#sheet .sheet"); sh.classList.add("filters"); if (tek) sh.classList.add("tek");
+    const el = document.getElementById("sheet"), sh = el.querySelector(".sheet"); sh.classList.add("filters"); if (tek) sh.classList.add("tek");
+    el.ust = () => { if (!FV.v || FV.tek) return true; FV = { v: "", tek: false }; fRefresh(true); return true; };
+    el.sakla = () => { const a = FD, b = FV; el.don = () => { FD = a; FV = b; fRefresh(); }; };      // içindeki bağlantıdan (yeni kişi) geri gelinince seçimler durur
   }
   function fRefresh(yeniSayfa) {
     const kap = document.getElementById("fs"); if (!kap) return;
@@ -2819,7 +2823,7 @@
     const have = new Set(pks(b));
     const oku = items.map(it => J(it.u + "?format=json").catch(() => null));      // ürün bilgileri birlikte okunur, sepete tek tek eklenir
     for (const [no, it] of items.entries()) {
-      const res = { u: it.u, sz: it.sz || "" };
+      const res = { u: it.u, sz: it.sz || "", n: it.n || "" };      // n: eklenemezse mağaza ekranında yazar
       try {
         const d = await oku[no]; if (!d) throw 0;
         if (!d.j || !d.j.product) { res.err = "Ürün mağazada bulunamadı"; out.push(res); continue; }
@@ -2929,7 +2933,7 @@
     autoRes = null; autoStore = s; autoKey = gorAnahtar(rows);
     let o;
     if (aki) {
-      const items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "" }));
+      const items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n }));
       o = { url: base + "/", checkout: base + "/orders/checkout/", cover: 150,
         // Servis hiç ürün ekleyemezse sürücüye düşülür: aynı ekranda ürünler tek tek açılıp eklenir.
         // Mağaza "bu beden tükendi" dediyse düşülmez: sürücü sayfada başka bir bedeni ekleyebilir (GAP'te 30X32 yerine 28X30 eklendi)
@@ -3600,11 +3604,11 @@
   async function esitle(cekmek) {
     if (!UYE || !UYE.oturum) return false;
     if (esKilit) { esTekrar = true; return false; }
-    esKilit = true;
+    esKilit = true; const kim = UYE;      // beklerken çıkış yapılır ya da başka hesaba girilirse sonuç yazılmaz
     try {
       let srv = !cekmek && typeof UYE.surum === "number" ? { veri: UYE.taban || {}, surum: UYE.surum } : null;
       for (let d = 0; d < 4; d++) {
-        if (!srv) { const ot = UYE.oturum, r = await uyeCagir("GET", "/uye/veri"); if (r.hata || !UYE) return false; srv = r;
+        if (!srv) { const ot = UYE.oturum, r = await uyeCagir("GET", "/uye/veri"); if (r.hata || UYE !== kim) return false; srv = r;
           if (r.oturum && UYE.oturum === ot) { UYE.oturum = r.oturum; uyeKaydet(); }   // giriş süresi kullandıkça uzar
           if (r.uye) Object.assign(UYE, { ad: r.uye.ad || UYE.ad, eposta: r.uye.eposta || UYE.eposta }); }
         const taban = UYE.taban || {}, sv = srv.veri || {}, bir = {};
@@ -3612,7 +3616,7 @@
         const ayni = Object.keys(ES).every(k => JSON.stringify(bir[k]) === JSON.stringify(sv[k] || []));
         let surum = srv.surum;
         if (!ayni) {
-          const r = await uyeCagir("PUT", "/uye/veri", { veri: bir, taban: srv.surum });
+          const r = await uyeCagir("PUT", "/uye/veri", { veri: bir, taban: srv.surum }); if (UYE !== kim) return false;
           if (r.cakisma) { srv = { veri: r.veri, surum: r.surum }; continue; }
           if (r.hata) return false;
           surum = r.surum;
@@ -3759,8 +3763,8 @@
     const istek = istekUret(32);
     track("login_start", { method: sg });
     if (NATIVE) {
-      GIRIS_BEK = { istek, t: Date.now() };
-      try { await NP.Browser.open({ url: girisAdresi(sg, istek, "a") }); } catch (e) { GIRIS_BEK = null; toast("Giriş sayfası açılamadı."); return; }
+      GIRIS_BEK = { istek, t: Date.now() }; save("ir-giris-bek", GIRIS_BEK);   // giriş sayfası açıkken telefon uygulamayı bellekten atabilir: yeniden açılınca giriş sürer
+      try { await NP.Browser.open({ url: girisAdresi(sg, istek, "a") }); } catch (e) { GIRIS_BEK = null; girisBekSil(); toast("Giriş sayfası açılamadı."); return; }
     } else {
       /* Telefonda (iPhone Safari, Android tarayıcı) giriş aynı sekmede yapılır: ayrı sekmede Apple girişi "Giriş tamam" deyip
          siteye dönmüyordu (arka plandaki sekme yeniden yüklenince bekleyen giriş kayboluyor). Dönüşte kaldığı sayfaya geri gelinir. */
@@ -3769,15 +3773,17 @@
       if (!w) { try { sessionStorage.setItem("ir-giris", istek); sessionStorage.setItem("ir-giris-yol", routeNow()); if (is) sessionStorage.setItem("ir-giris-is", is); else sessionStorage.removeItem("ir-giris-is"); } catch (e) {} location.href = girisAdresi(sg, istek, "y"); return; }
       GIRIS_BEK = { istek, t: Date.now(), w, is };
     }
-    clearInterval(girisPencere.t); girisPencere.t = setInterval(() => { if (!GIRIS_BEK) clearInterval(girisPencere.t); else girisSor(); }, 2000);
+    girisBekle();
   }
+  const girisBekSil = () => { try { localStorage.removeItem("ir-giris-bek"); } catch (e) {} };
+  function girisBekle() { clearInterval(girisPencere.t); girisPencere.t = setInterval(() => { if (!GIRIS_BEK) clearInterval(girisPencere.t); else girisSor(); }, 2000); }
   async function girisSor() {
     const B = GIRIS_BEK; if (!B || B.sor) return;
-    if (Date.now() - B.t > 10 * 60e3) { GIRIS_BEK = null; if (B.donus) soft(); return; }
+    if (Date.now() - B.t > 10 * 60e3) { GIRIS_BEK = null; girisBekSil(); if (B.donus) soft(); return; }
     B.sor = 1; let r = null;
     try { const x = await fetch(UYE_API + "/uye/donus/sonuc?istek=" + encodeURIComponent(B.istek)); r = await x.json(); } catch (e) {}
     B.sor = 0; if (GIRIS_BEK !== B || !r || !r.token) return;
-    GIRIS_BEK = null;
+    GIRIS_BEK = null; girisBekSil();
     try { if (B.w) B.w.close(); } catch (e) {}
     if (NATIVE && NP.Browser && NP.Browser.close) NP.Browser.close().catch(() => {});
     await uyeGiris(r.saglayici, r.token, r.ad || "", r.kod);
@@ -3801,6 +3807,7 @@
       setTimeout(girisSor, 300);
       clearInterval(girisPencere.t); girisPencere.t = setInterval(() => { if (!GIRIS_BEK) clearInterval(girisPencere.t); else girisSor(); }, 2000);
     } })();
+  if (NATIVE) { const b = load("ir-giris-bek", null); if (b && b.istek && !UYE && Date.now() - b.t < 10 * 60e3) { GIRIS_BEK = { istek: b.istek, t: b.t }; setTimeout(girisSor, 300); girisBekle(); } else if (b) girisBekSil(); }
   // Düğme: iPhone'da Apple uygulamanın kendisinde, diğer her yerde tarayıcı penceresinde
   function girisBaslat(sg) {
     if (sg === "apple" && IOS && NP.DipbuGiris) { appleGiris(); return; }
@@ -3996,6 +4003,15 @@
       if (ac) requestAnimationFrame(() => { const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) e.scrollIntoView({ block: "nearest" }); });
     });
   }
+  /* iPhone'da klavye açılınca sayfa kısalmaz, görünen alan aşağı kayar: üstte duran başlık saatin altına giriyordu. Klavye açıkken o kadar aşağı alınır. */
+  if (PLATFORM === "ios" && window.visualViewport) {
+    const V = window.visualViewport, kok = document.documentElement; let son = 0, sira = 0;
+    const bak = () => { sira = 0; const a = document.activeElement, y = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && V.scale < 1.02 ? Math.max(0, Math.round(V.offsetTop)) : 0;
+      if (y === son) return; son = y; kok.classList.toggle("kaymis", y > 0); kok.style.setProperty("--kay", y + "px"); };
+    const iste = () => { if (!sira) sira = requestAnimationFrame(bak); };
+    V.addEventListener("resize", iste); V.addEventListener("scroll", iste); addEventListener("scroll", iste, { passive: true });
+    document.addEventListener("focusin", iste); document.addEventListener("focusout", () => setTimeout(iste, 50));
+  }
   /* Fiyatlar. Uygulamada YALNIZCA mağazanın (App Store / Google Play) verdiği fiyat yazılır: çekilen tutar odur; gelene kadar "…" görünür.
      Sitede yönetimden girilip yürürlüğe giren fiyat (HAK.fiyat). İndirim (üstü çizili fiyat, yüzde, tarih) yalnızca sunucudaki indirimli
      fiyat ekrandaki fiyatla aynıysa gösterilir; yıllık ve jeton karşılaştırmaları ekrandaki fiyatlardan hesaplanır. */
@@ -4047,12 +4063,14 @@
   }
   // Ödeme ekranı gösterildi (ölçüm; aynı ekran için bir kez)
   function hakTeklifGoruldu(L) { if (!L || !L.teklif || L.gorundu) return; L.gorundu = 1; hakOlay("odeme_ekrani", { deger: L.tur === "manken" ? 1 : 2 }); }
+  let satinSon = 0, satinKalan = false;   // satinKalan: ödemesi alındı ama sunucuya yazılamadı; internet gelince ve uygulamaya dönünce yeniden denenir
   async function satinAl(urun) {
     if (!SATIN) { toast("Satın alma Dipbu uygulamasında yapılır."); return; }
+    if (Date.now() - satinSon < 2000) return; satinSon = Date.now();   // çift dokunuş iki satın alma penceresi açmasın
     if (!FIYAT_MAGAZA[urun]) { await satinFiyatlar(); if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; } }   // fiyatı görünmeyen ürün satılmaz
     let r; try { r = await SATIN.satinAl({ urun }); }
     catch (e) { const m = String((e && e.message) || e); toast(/iptal|cancel/i.test(m) ? "Satın alma yapılmadı." : "Satın alma tamamlanamadı. Biraz sonra yeniden dene."); return; }
-    if (!r || !(r.islem || r.belirtec)) { if (r && r.bekliyor) toast("Satın alma onay bekliyor. Onaylanınca jetonun eklenecek."); return; }
+    if (!r || !(r.islem || r.belirtec)) { if (r && r.bekliyor) toast("Satın alma onay bekliyor. Onaylanınca " + (/^plus/.test(urun) ? "Dipbu Plus açılacak." : "jetonun eklenecek.")); return; }
     await satinBildir(Object.assign({ urun }, r), true);
   }
   // Mağazanın verdiği işlem Dipbu'ya bildirilir; sunucu mağazadan doğrulayıp hakkı yazar, sonra işlem kapatılır
@@ -4063,15 +4081,22 @@
   }
   async function satinYaz(x, sesli) {
     const s = await hakCagir("POST", "/satin", { platform: PLATFORM, urun: x.urun, islem: x.islem, belirtec: x.belirtec });
-    if (s.hata) { if (sesli) toast(s.ag ? "Ödeme alındı ama jetonun henüz yazılamadı; uygulama yeniden açılınca eklenecek." : s.hata); return false; }
+    if (s.hata) { if (s.ag) satinKalan = true; if (sesli) toast(s.ag ? "Ödemen alındı ama bağlantı koptu. İnternet gelince kendiliğinden eklenecek." : s.hata); return false; }
     try { await SATIN.bitir({ islem: x.islem, belirtec: x.belirtec, urun: x.urun }); } catch (e) {}
     hakKaydet(s.durum); pushSync();
-    if (sesli) { const sonra = JETON_SONRA; JETON_SONRA = null; closeSheet(); toast(/^plus/.test(x.urun) ? "Dipbu Plus açıldı. Teşekkürler!" : (((x.urun || "").match(/\d+/) || ["20"])[0] + " jeton eklendi.")); soft();
+    if (sesli && hesaptaKaldi(s.durum)) { JETON_SONRA = null; closeSheet(); return true; }
+    if (sesli) { const sonra = JETON_SONRA; JETON_SONRA = null; closeSheet(); toast(satinOldu(x.urun)); soft();
       if (sonra) setTimeout(sonra, 400); }
     return true;
   }
+  // Çıkış yapmış cihaz sunucuda hesaba bağlı kalır: alım hesaba yazılır, girişsiz ekranda görünmez. Nerede olduğu söylenir
+  function hesaptaKaldi(d) { if (UYE || !d || !d.uye) return false; toast("Satın alımın Dipbu hesabına yazıldı. Görmek için giriş yap."); return true; }
   // Açılışta: ödemesi alınmış ama Dipbu'ya bildirilememiş satın almalar (uygulama kapandı, bağlantı koptu…)
-  async function satinBekleyenler() { if (!SATIN) return; try { const r = await SATIN.bekleyenler(); for (const x of (r && r.islemler) || []) await satinBildir(x, false); } catch (e) {} }
+  async function satinBekleyenler(haber) { if (!SATIN) return; try { const r = await SATIN.bekleyenler(); for (const x of (r && r.islemler) || []) if (await satinBildir(x, false) && haber && !hesaptaKaldi(HAK || { uye: 1 })) toast(satinOldu(x.urun)); } catch (e) {} }
+  const satinOldu = u => /^plus/.test(u) ? "Dipbu Plus açıldı. Teşekkürler!" : ((String(u || "").match(/\d+/) || ["20"])[0] + " jeton eklendi.");
+  function satinKalanDene() { if (!satinKalan || !SATIN) return; satinKalan = false; satinBekleyenler(true); }
+  window.addEventListener("online", satinKalanDene);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") satinKalanDene(); });
   // Onayı sonradan gelen satın alma (aile onayı, bekleyen kart): uygulama açıkken de hemen yazılır
   if (SATIN && SATIN.addListener) try { SATIN.addListener("islem", async x => { if (x && x.urun && await satinBildir(x, false) && /^jeton/.test(x.urun)) toast((x.urun.match(/\d+/) || [""])[0] + " jeton eklendi."); }); } catch (e) {}
   async function satinGeriYukle() {
@@ -4081,7 +4106,7 @@
     const l = (r && r.islemler) || []; if (!l.length) { toast("Geri yüklenecek satın alma bulunamadı."); return; }
     const s = await hakCagir("POST", "/geriyukle", { islemler: l.map(x => ({ platform: PLATFORM, urun: x.urun, islem: x.islem, belirtec: x.belirtec })) });
     if (s.hata) { toast(s.hata); return; }
-    hakKaydet(s.durum); pushSync(); closeSheet(); toast(s.durum.plus ? "Dipbu Plus geri yüklendi." : "Satın alımların geri yüklendi."); soft();
+    hakKaydet(s.durum); pushSync(); closeSheet(); if (hesaptaKaldi(s.durum)) return; toast(s.durum.plus ? "Dipbu Plus geri yüklendi." : "Satın alımların geri yüklendi."); soft();
   }
   // Davet bağlantısı (dipbu.app/k/KOD): kupon bu cihazda saklanır; hesap açılınca hesaba bağlanır (ek hak yok)
   const davetKod = v => { const k = String(v || "").trim().toUpperCase(); return /^[A-Z0-9_-]{2,24}$/.test(k) ? k : ""; };
@@ -4274,6 +4299,7 @@
     AI.kb = { baslik: String(o.t || "Paylaşılan kombin").slice(0, 60), cins, cc: cins === "cocuk" && (o.cc === "kiz" || o.cc === "erkek") ? o.cc : "", butce: 0, sec: false, ortam: ORTAM_STIL[o.o] ? o.o : "", k: String(o.k || "").slice(0, 12), mag: "", magS: "", beden: [], slotlar };
     if (cins) AI.bil.cins = cins;
     AI.m.push({ r: "a", t: "Sana paylaşılan kombini açtım: " + AI.kb.baslik + ".", tur: "kombin" });
+    if (sohbetler().length >= SOHBET_EN_COK) AI.gecici = 1;   // Geçmiş doluysa bakmak eski sohbeti silmez
     aiKaydet(); track("kombin_paylasim_acildi", { parca: slotlar.length });
     return true;
   }
@@ -4293,7 +4319,11 @@
     kb: AI.kb ? { baslik: AI.kb.baslik, cins: AI.kb.cins, cc: AI.kb.cc || "", butce: AI.kb.butce, ortam: AI.kb.ortam || "", k: AI.kb.k || "", kid: AI.kb.kid || undefined, ucuz: AI.kb.ucuz || 0, renkli: AI.kb.renkli || 0,
       ortamOk: AI.kb.ortam ? 1 : AI.kb.ortamOk || 0, stil: AI.kb.stil || "", beden: AI.kb.beden || undefined, mag: AI.kb.mag || "", magS: AI.kb.magS || "", mnk: AI.kb.mnk || undefined,
       dis: AI.kb.dis || 0, olm: AI.kb.olm || undefined, olmRk: AI.kb.olmRk || undefined, marka: AI.kb.marka || undefined, yas: AI.kb.yas || undefined, tes: AI.kb.tes || undefined, nt: AI.kb.nt || undefined, stilAcik: AI.kb.stilAcik || 0, st: AI.kb.st || undefined, ist: AI.kb.ist || undefined, tz: AI.kb.tz || undefined, slotlar: AI.kb.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {}, s.elle ? { elle: 1 } : {})) } : null, stil: AI.stil });
-  const aiKaydet = () => { const v = aiVeri(); sohbetYaz(v); save("ir-ai", Object.assign({ id: AI.id, t: AI.t }, v)); };
+  /* Kayıtlı kombin, günün kombini (AI.gecici) yalnızca açılıp bakıldıysa sohbet sayılmaz, Geçmiş'e yazılmaz: 30 sohbeti olanda her açılış en eski
+     sohbeti haber vermeden (hesaptan da) siliyordu. Kişi yazınca ya da kombini değiştirince (aiDegisti) sohbet olur. yer: yerine geçeceği eski açılış */
+  const aiKaydet = () => { const v = aiVeri(); if (AI.gecici && AI.m.some(m => m.r === "k")) aiDegisti(); if (!AI.gecici) sohbetYaz(v);
+    save("ir-ai", Object.assign({ id: AI.id, t: AI.t }, AI.gecici ? { gecici: 1, yer: AI.yer } : {}, v)); };
+  const aiDegisti = () => { if (!AI.gecici) return; if (!AI.id && AI.yer && sohbetler().some(s => s.id === AI.yer)) AI.id = AI.yer; delete AI.gecici; delete AI.yer; };
   /* ===== Sohbet geçmişi =====
      Soru sorulmadan saklanır: açık sohbet her değişiklikte "ir-sohbet" listesine de yazılır; AI sayfasına yeniden girilince boş
      sohbet açılır, önceki listede durur (Geçmiş). En çok 30 sohbet. Kayıt: { id, t: ilk soru, at: son mesaj, g: son değişiklik
@@ -4320,7 +4350,7 @@
   // Yeni sohbet: açık olan geçmişte kalır
   function yeniSohbet(bil) { if (AI.m.length) aiKaydet(); AI = aiBos(bil); aiKaydet(); }
   // Kayıtlı ya da günün kombini AI'da açılınca: hiç yazışılmamış eski açılışının yerine geçer (aynı kombin listede çoğalmaz)
-  function sohbetYerine(baslik, kid, cins) { const s = sohbetler().find(x => x.kb && !x.m.some(m => m.r === "k") && (kid ? x.kb.kid === kid : x.kb.baslik === baslik && x.kb.cins === cins)); if (s) AI.id = s.id; }
+  function sohbetYerine(baslik, kid, cins) { const s = sohbetler().find(x => x.kb && !x.m.some(m => m.r === "k") && (kid ? x.kb.kid === kid : x.kb.baslik === baslik && x.kb.cins === cins)); AI.gecici = 1; if (s) AI.yer = s.id; }
   function sohbetAc(id) {
     const s = sohbetler().find(x => x.id === id); if (!s) { sohbetCiz(); return; }
     closeSheet(true);
@@ -4347,10 +4377,10 @@
     return f <= 0 ? "Bugün " + saat : f === 1 ? "Dün " + saat : d.toLocaleDateString("tr-TR", Object.assign({ day: "numeric", month: "long" }, d.getFullYear() === b.getFullYear() ? {} : { year: "numeric" }));
   }
   const sohbetHtml = () => { const l = sohbetler();
-    return '<h2 id="sheet-t">Geçmiş</h2>' + (l.length ? '<div class="sg-l" data-sg>' + l.map(s => '<div class="sg"><button class="sg-sil" data-sohbet-sil="' + esc(s.id) + '" aria-label="' + esc(s.t || "Sohbet") + ' sohbetini sil">Sil</button>' +
+    return pencereBas("Geçmiş") + (l.length ? '<div class="sg-l" data-sg>' + l.map(s => '<div class="sg"><button class="sg-sil" data-sohbet-sil="' + esc(s.id) + '" aria-label="' + esc(s.t || "Sohbet") + ' sohbetini sil">Sil</button>' +
         '<button class="sg-on" data-sohbet-ac="' + esc(s.id) + '"><b>' + esc(s.t || "Sohbet") + "</b><small>" + (s.id === AI.id ? "Şu an açık" : esc(sohbetTarih(s.at))) + "</small></button></div>").join("") + "</div>" +
         '<button class="btn block ghost sg-hepsi" data-sohbet-hepsi>Tümünü temizle</button>'
-      : '<p data-sg>Henüz sohbet yok.</p><button class="btn block ghost" data-close-sheet>Kapat</button>'); };
+      : '<p data-sg>Henüz sohbet yok.</p>'); };
   const sohbetCiz = () => { const sh = document.querySelector("#sheet .sheet"); if (sh && sh.querySelector("[data-sg]")) sh.innerHTML = '<div class="sheet-grab"></div>' + sohbetHtml(); };
   /* Hesapla eşitleme (yalnızca girişliyken, düğmesiz): bu cihazda değişen sohbetler ve silmeler gider, başka cihazda değişenler
      aynı istekte gelir (api/uye.js Uye.sohbet). Aynı sohbette son değişiklik geçerlidir; silinen sohbet geri gelmez. */
@@ -4401,7 +4431,7 @@
     clearTimeout(sbSaat); save("ir-sohbet-es", {});
     if (silindi) { sohbetListeYaz(sohbetler().map(s => { delete s.h; s.y = 1; return s; })); return; }
     const k = sohbetler().filter(s => s.y); sohbetListeYaz(k);
-    if (AI.id && !k.some(s => s.id === AI.id)) { AI = aiBos(); aiKaydet(); }
+    if (AI.gecici || (AI.id && !k.some(s => s.id === AI.id))) { AI = aiBos(); aiKaydet(); }
   }
   /* Yeni sohbet kendiliğinden (önceki geçmişe düşer): uygulama ya da tarayıcı yeniden açılınca ve AI sayfasından yarım saatten uzun
      ayrı kalınınca. Kısa ara (mağazaya ya da Dipbu'nun başka sayfasına bakıp dönmek), sayfayı yenilemek ve aynı sekmede girişten
@@ -5949,7 +5979,7 @@
       } else kb.slotlar.forEach(s => { if (!s.kilit) s.pc = Object.assign({}, s.pc, { m: v }); });
       kb.mevsim = v; delete kb.kid; kbYenidenSec(kb); track("ai_mevsim", { mevsim: v });
     }
-    AI.odak = true; aiKaydet(); closeSheet(); soft();
+    AI.odak = true; aiDegisti(); aiKaydet(); closeSheet(); soft();
   }
   /* Kombinin tercihleri: beden (soru ya da cihazdaki seçim) ve mağaza modu. Mağaza sayfasından açılan kombin o mağazadan:
      bütün parçaları kurabiliyorsa "Hepsi tek mağaza", yalnızca giysileri kurabiliyorsa "Giysiler tek mağaza", hiçbirini
@@ -6213,6 +6243,7 @@
   const mnkDugme = () => { const b = document.querySelector(".pano [data-ksmanken]"); if (b && AI.kb) b.innerHTML = I.spark + (mnkHazir(AI.kb, mankenUrunleri(AI.kb, kbKaynak())) ? "Mankeni aç" : 'Mankende gör<span class="jt-1">1 jeton</span>'); };
   function mnkSakla(kb, urunler, j) {
     kb.mnk = { imza: mnkImza(kb.cins, urunler), resim: j.resim, kul: Array.isArray(j.kullanilan) ? j.kullanilan : undefined };
+    if (!kb.kid) aiDegisti();   // görsel yalnızca bu sohbette durur
     aiKaydet();
     // Kayıtlı kombin aynı ürünlerdeyse görsel kayda da yazılır (Favoriler → Kombinler'den açınca da "Mankeni aç")
     const k = kb.kid && KOMBINLER.find(x => x.id === kb.kid);
@@ -6429,7 +6460,7 @@
     AI.kb = { baslik: k.t, cins: k.cins, cc: k.cc || "", butce: k.butce || 0, sec: false, kid: k.id, ortam: k.ortam || (k.slotlar[0] && k.slotlar[0].pc.o) || "", k: k.k || "", mnk: k.mnk && k.mnk.resim ? k.mnk : undefined, mag: "", magS: "", beden: [], slotlar: k.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {})) };
     if (k.cins) { AI.bil.cins = k.cins; AI.bil.cc = k.cc || ""; }
     AI.m.push({ r: "a", t: "Kaydettiğin kombini açtım: " + k.t + ".", tur: "kombin" });
-    AI.odak = true; aiKaydet(); go("#/ai");   // sayfa doğrudan panoya kayar
+    AI.odak = true; aiKaydet(); aiAcGeri();   // sayfa doğrudan panoya kayar
   }
   // Dipbu AI panosuna aynı ürünlerle kurulur (değiştir, kilitle, kaydet, paylaş)
   function gkAc(cins) {
@@ -6439,7 +6470,7 @@
       slotlar: gkSlotlar(G) };   // paylaşılan ve kayıtlı kombin gibi: kendi ürünleriyle, karışık modda
     AI.bil.cins = cins; AI.stil = undefined;
     AI.m.push({ r: "a", t: (G.no ? "Paylaşılan kombini açtım: " : "Günün kombinini açtım: ") + G.baslik + ".", tur: "kombin", oneriler: DEG_ONERI(G.ortam) });
-    aiKaydet(); track("gunun_kombini", { cins, eylem: "ac" }); go("#/ai");
+    aiKaydet(); track("gunun_kombini", { cins, eylem: "ac" }); aiAcGeri();
   }
   function gkManken(cins) {
     const G = gkBul(cins); if (!G) return;
@@ -6454,6 +6485,7 @@
     if (FCTX.yukleniyor) return '<div class="ai-grid">' + ISK_KART.repeat(4) + "</div>";
     const E = FCTX.qe; l = qSirala(onerilen(l, F), E ? E.Q : qParse(q));
     const kartlar = l.slice(0, 12).map(x => { const t = katCoz(x); return t ? findCard(t) : t === null ? ISK_KART : ""; }).join("");
+    if (!kartlar && Object.keys(KS).some(n => KS[n] === "bad")) return yuklenemedi("Ürünler yüklenemedi");
     return (E && E.not ? '<p class="qnot">' + E.not + "</p>" : "") + (kartlar ? '<div class="ai-grid">' + kartlar + "</div>" : "") +
       '<a class="btn line block" href="' + findsLink(F) + '">Hepsini gör (' + l.length.toLocaleString("tr-TR") + " ürün)</a>";
   }
@@ -6463,7 +6495,7 @@
     // Yeni sohbet: üstte yazılı düğme (yalnızca simge çoğu kişi tarafından bulunamıyordu) ve sohbetin sonunda bir kez daha
     const yeni = AI.m.length ? '<button class="ai-yeni" data-aiyeni aria-label="Yeni sohbet">' + I.yeni + "<span>Yeni sohbet</span></button>" : "";   // dar ekranda yalnızca + (CSS)
     const gecmis = sohbetler().length ? '<button class="ai-gec" data-sohbetler aria-label="Sohbet geçmişi">' + I.clock + (AI.m.length ? "" : "<span>Geçmiş</span>") + "</button>" : "";
-    const head = '<header class="appbar ai-bar"><div class="appbar-in"><h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + gecmis + yeni + jetonPill() + profBtn() + "</div></header>" + aiHakHtml();
+    const head = '<header class="appbar ai-bar"><div class="appbar-in">' + (AI_GERI.has(yigNo[stack.length - 1]) ? '<button class="icon-btn" data-back="#/" aria-label="Geri">' + I.back + "</button>" : "") + '<h1 class="ai-h">' + I.spark + "Dipbu AI</h1>" + gecmis + yeni + jetonPill() + profBtn() + "</div></header>" + aiHakHtml();
     // Jeton: sayfa açılınca ilk çizimde sunucudan (önbellekteki değer bir dakika eski olabilir), sonra dakikada bir tazelenir
     if ((UYE || HAK) && !/jsdom/i.test(navigator.userAgent || "")) { const ilk = !scrAI.tazelendi; scrAI.tazelendi = 1; setTimeout(() => hakDurum(ilk), 0); }
     /* Boş sayfa sade (Apple: önce en sık yol): başlık, tek satır açıklama, yazma kutusu; altında fotoğraf satırı ve 4 örnek */
@@ -8050,7 +8082,7 @@
   // Sepetteki "Teslimat adresi" satırı: kayıtlı adresler; dokunulan bu alışverişte kullanılır (varsayılan değişmez)
   function adresPencere() {
     if (!ADR) { ADRES.sec = 1; go("#/adres/yeni"); return; }
-    openSheet('<h2 id="sheet-t">Teslimat adresi</h2><div class="p-card pr-grup adr-l">' + ADR.l.map(a => '<button class="p-row" data-adr-sec="' + esc(a.id) + '" aria-pressed="' + (a === addr) + '"><span>' + esc(adrAd(a)) + "<br><small>" + (epEksik(a) ? '<em class="adr-uyari">E-posta doğrulanmadı</em>' : esc(adrAlt(a))) + "</small></span>" + (a === addr ? I.check : "") + "</button>").join("") +
+    openSheet(pencereBas("Teslimat adresi") + '<div class="p-card pr-grup adr-l">' + ADR.l.map(a => '<button class="p-row" data-adr-sec="' + esc(a.id) + '" aria-pressed="' + (a === addr) + '"><span>' + esc(adrAd(a)) + "<br><small>" + (epEksik(a) ? '<em class="adr-uyari">E-posta doğrulanmadı</em>' : esc(adrAlt(a))) + "</small></span>" + (a === addr ? I.check : "") + "</button>").join("") +
       (ADR.l.length < ADRES_EN_COK ? '<button class="p-row" data-adr-yeni><span>Yeni adres ekle</span>' + I.chev + "</button>" : "") + "</div>");
   }
   // Profil > Adreslerim
@@ -8175,13 +8207,20 @@
      pencere düğmeyle kapanırsa kayıt pencereBirak ile geri alınır; pencere kapatılıp başka sayfaya gidilirse yeni sayfa onun yerine yazılır (go).
      Pencere açıkken içindeki bağlantıya dokunulursa (Mankende gör'deki ürün) kayıt durur, pencere saklanır (PG.sakli) ve geri
      gelince olduğu gibi yeniden açılır: ürün → Mankende gör → sayfa. */
-  const PG = { ust: !!(history.state && history.state.pencere), geri: false, y: 0, is: null, sakli: [] };   // ust: geçmişin tepesi pencere kaydı · geri: kaydı biz geri alıyoruz · is: geri alma bitince yapılacak
+  const PG = { ust: !!(history.state && history.state.pencere), alt: !!(history.state && history.state.pencere === 2), geri: false, y: 0, is: null, sakli: [] };   // ust: geçmişin tepesi pencere kaydı · geri: kaydı biz geri alıyoruz · is: geri alma bitince yapılacak
   function pencereKaydi() {
     if (PG.geri) { PG.is = () => { if (document.getElementById("sheet")) pencereKaydi(); }; return; }   // önceki pencerenin kaydı henüz geri alınıyor
     if (PG.ust) return;                             // pencereden pencereye geçiş: aynı kayıt kullanılır
     geriGor("simdi", routeNow());
-    try { history.pushState({ pencere: 1 }, ""); PG.ust = true; } catch (e) {}
+    try { damga(); history.pushState({ pencere: 1, n: yigNo[yigNo.length - 1] }, ""); PG.ust = true; } catch (e) {}
   }
+  // Pencerenin içindeki alt liste (Filtrele → Beden) kendi kaydını alır: telefonun geri tuşu önce pencerenin ilk listesine döner (el.ust), seçim durur
+  function pencereAlt() {
+    if (PG.geri) { const is = PG.is; PG.is = () => { if (is) is(); if (acikPencere()) pencereAlt(); }; return; }
+    if (!PG.ust || PG.alt) return;
+    try { history.pushState({ pencere: 2, n: yigNo[yigNo.length - 1] }, ""); PG.alt = true; } catch (e) {}
+  }
+  function pencereAltBirak() { if (!PG.alt || PG.geri) return; PG.geri = true; PG.y = window.scrollY; PG.alt = false; history.back(); setTimeout(() => { if (PG.geri) gecmisGeldi(); }, 800); }
   /* iPhone uygulaması: sayfadan ayrılırken, yeni sayfa çizilmeden hemen önce haber verilir; uygulama ekrandaki sayfanın görüntüsünü kenardan geri
      hareketi için saklar (CapacitorView.swift, SayfaYedegi). elle: ayrılınan kayıt dokunuşla mı açılmıştı; değilse iOS o kaydı atlayabilir, görüntüsü kullanılmaz. */
   let gorElle = true;
@@ -8190,9 +8229,11 @@
     try { window.webkit.messageHandlers.dipbuGeri.postMessage({ y, h, elle: gorElle }); } catch (e) {}
     gorElle = !!(navigator.userActivation && navigator.userActivation.isActive);
   }
+  const pencereBas = b => '<div class="fs-head duz"><h2 id="sheet-t">' + b + '</h2><button class="clear-btn" data-close-sheet aria-label="Kapat">' + I.x + "</button></div>";
   const acikPencere = () => { const el = document.getElementById("sheet"); return el && !el.dataset.kapaniyor ? el : null; };
   function pencereSakla(el, h) {                    // yeni sayfa yığına eklenmeden önce çağrılır
     const y = stack.length, sh = el.querySelector(".sheet");
+    if (el.sakla) el.sakla();
     PG.sakli = PG.sakli.filter(s => s.y < y).slice(-4); PG.sakli.push({ y, h, el, st: PG.kay || 0, odak: PG.odak });
     if (sh) { sh.style.transition = sh.style.transform = ""; }
   }
@@ -8208,22 +8249,26 @@
     setTimeout(() => {                              // hemen değil: aynı anda yeni pencere açılabilir ya da sayfa değişebilir
       const el = document.getElementById("sheet");
       if (!PG.ust || PG.geri || (el && !el.dataset.kapaniyor)) return;
-      PG.geri = true; PG.y = window.scrollY; history.back();
+      PG.geri = true; PG.y = window.scrollY; if (PG.alt) history.go(-2); else history.back();
       setTimeout(() => { if (PG.geri) gecmisGeldi(); }, 800);   // tarayıcı haber vermediyse gezinme kilitli kalmasın
     }, 0);
   }
   /* Geçmişte gezinme aynı sayfada kaldıysa yalnızca pencere kaydı değişmiştir; true dönerse sayfa yeniden çizilmez */
   function gecmisGeldi() {
     const biz = PG.geri, is = PG.is; PG.geri = false; PG.is = null;
-    PG.ust = !!(history.state && history.state.pencere);
+    const alttaydi = PG.alt; PG.ust = !!(history.state && history.state.pencere); PG.alt = PG.ust && history.state.pencere === 2;
     const ayni = routeNow() === current;
     if (ayni) {
       const el = document.getElementById("sheet"), acik = el && !el.dataset.kapaniyor;
       if (biz) { if (!PATHS) window.scrollTo(0, PG.y); }   // # adreslerinde tarayıcı konumu kendisi geri yüklüyor
-      else if (acik && !PG.ust) closeSheet();
+      else if (acik && (!PG.ust || (alttaydi && !PG.alt && !(el.ust && el.ust())))) closeSheet();
       else if (!acik && PG.ust) pencereBirak();      // ileri tuşuyla boş kayda gelindi: geri alınır
     }
     if (is) setTimeout(is, 0);
+    else if (ayni && !biz && !alttaydi && !PG.ust && !document.getElementById("sheet")) {      // aynı adresin eski kaydı (silinen arama): boş basış olmasın, bir öncekine geçilir
+      const i = yigNo.lastIndexOf(history.state && history.state.n);
+      if (i >= 0 && i < stack.length - 1) { stack.length = yigNo.length = i + 1; geriIzni(); if (i > 0) history.back(); }
+    }
     return ayni;
   }
   const SILEN = "[data-sohbet-sil],[data-kisi-sil],[data-kisi-temizle],[data-av-sil-onay],[data-uye-sil-onay]";   // ilk düğme siliyorsa açılışta odak ona değil pencereye verilir
@@ -8266,8 +8311,19 @@
 
   /* ================= Yönlendirme, geri tuşu, kaydırma konumu ================= */
   const stack = [routeNow()];
-  const scrollPos = {};
+  const scrollPos = {}, YER = {};      // kaydırma yeri: adrese göre ve geçmiş kaydına göre (aynı sayfa geçmişte iki kez olabilir)
   let current = routeNow();
+  /* Her geçmiş kaydının kendi numarası var (history.state.n); yigNo, stack ile aynı sırada durur. Geri gelindiği adresten değil numaradan anlaşılır:
+     adrese bakınca Dipbu → Sepet → Dipbu (alt menü) geri sanılıyor, sonraki geride sayfa baştan açılıyor, eski bir sayfanın yeri de karışıyordu. */
+  const yigNo = [(history.state && history.state.n) || 0], yeniNo = (() => { const k = Date.now().toString(36); let i = 0; return () => k + "-" + (++i); })();
+  // Bildirimden, Favoriler'den ya da bir kombin sayfasından açılan Dipbu AI'da "Geri" düğmesi olur (alt menüden açılan ana sayfadır, olmaz)
+  let geriIzni = () => {};      // iPhone: kenardan geri açık mı, yeniden bakılır
+  const AI_GERI = new Set(); let aiGeri = false;
+  const aiAcGeri = () => { aiGeri = routeNow().indexOf("#/ai") !== 0; go("#/ai"); };
+  function damga() {
+    const i = Math.max(0, stack.length - 1), n = yigNo[i] = yigNo[i] || yeniNo(), st = history.state; yigNo.length = i + 1;
+    if (!st || st.n !== n) try { history.replaceState(Object.assign({}, st, { n }), ""); } catch (e) {}
+  }
 
   function parse(h) {
     const raw = (h || "#/").replace(/^#/, "") || "/";
@@ -8305,7 +8361,7 @@
   /* Çizim sırasında beklenmeyen bir hata olursa ekran boş ya da yarım kalmaz: kısa bir açıklama ve
      çıkış yolları gösterilir, hata da (ölçüm açıksa) bildirilir. */
   function render(opts) {
-    try { renderHam(opts); }
+    try { renderHam(opts); damga(); }
     catch (e) {
       try { console.error(e); } catch (e2) {}
       hataBildir("render", e);
@@ -8324,7 +8380,7 @@
   window.addEventListener("unhandledrejection", ev => hataBildir("promise", ev && ev.reason));
   /* Uygulama güncel listeyi henüz alamadıysa (yavaş ağ, internet yok) fiyatların tarihi açıkça yazılır (index.html, urunYukle) */
   function eskiNot(app) {
-    if (!window.DIPBU_ESKI) return;
+    if (!window.DIPBU_ESKI || /^#\/(adres|kisi|profil|bildirimler|hakkinda|gizlilik|kosullar|hosgeldin)([/?]|$)/.test(routeNow())) return;   // fiyat göstermeyen sayfada yazılmaz
     const bar = app.querySelector(".appbar"), t = seenText(); if (!bar) return;
     const p = document.createElement("p"); p.className = "lsay eski-not"; p.setAttribute("role", "status");
     p.textContent = (window.DIPBU_ESKI === "iniyor" ? "Fiyatlar güncelleniyor." : "Güncel fiyatlar alınamadı.") + (t ? " Gördüklerin " + t + " tarihli." : "");
@@ -8431,7 +8487,7 @@
     document.title = ad ? ad + " · Dipbu" : "Dipbu: giyim, ayakkabı ve takı indirimleri tek yerde";   // ana sayfa: index.html <title> ve tools/build-pages.js HOME_BASLIK ile aynı metin
     const app = document.getElementById("app");
     // Aynı ekran yenilenirken (katalog parçası indi…) arama kutusuna yazmaya devam edilebilsin: odak, yazı ve öneriler korunur
-    const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || opts.keepChips !== false) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;
+    const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || (opts.keepChips !== false && !opts.geri)) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;
     document.body.classList.remove("qacik");
     gorselKoru(app, () => { app.innerHTML = r.html; });
     eskiNot(app);
@@ -8496,27 +8552,33 @@
     let h = routeNow();
     /* Uygulamada (# adresleri) bağlantılar go()'dan geçmeden açılır: cinsiyetsiz liste adresine yeni gelindiyse (geri değil)
        hatırlanan cinsiyet burada adrese yazılır (sitede go() yazar) */
-    if (!PATHS && !yerine && !(stack.length > 1 && stack[stack.length - 2] === h)) { const h2 = kEkle(h); if (h2 !== h) { try { history.replaceState(null, "", h2); h = h2; } catch (e) {} } }
+    const no = history.state && history.state.n, yer = yerine || !no ? -1 : yigNo.lastIndexOf(no), son = stack.length - 1;
+    const geriMi = yer >= 0 && yer < son;
+    if (!PATHS && !yerine && !geriMi) { const h2 = kEkle(h); if (h2 !== h) { try { history.replaceState(null, "", h2); h = h2; } catch (e) {} } }
     /* Ürün sayfasından başka bir ürüne (benzer ürünler, sepetteki benzerler) geçilince sayfa başa döner.
        Yol aynı ("#/dipbu") olduğu için eskiden "aynı ekran" sayılıyor, yeni ürün eski kaydırma konumunda açılıyordu. */
     const baskaUrun = urunOf(h) !== urunOf(current) && !renkGecis;
     renkGecis = false;
     const ayniEkran = yol(h) === yol(current) && !baskaUrun;
-    scrollPos[current] = window.scrollY;
+    scrollPos[current] = window.scrollY; if (yigNo[son]) YER[yigNo[son]] = window.scrollY;
     const onceki = current;
     if (onceki.indexOf("#/ai") === 0 && h.indexOf("#/ai") !== 0) aiGorul();   // yarım saat AI sayfasından çıkınca başlar
-    let back = false;
+    let back = false, onceki2 = false;      // onceki2: bir önceki sayfaya bağlantıyla dönüldü (alt menü); yeni kayıttır ama yeri korunur
     if (yerine) { yerine = false; stack[Math.max(0, stack.length - 1)] = h; }   // goReplace: geçmişe kayıt eklenmedi, yığına da eklenmez
-    else if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; }
-    else { if (pen) pencereSakla(pen, onceki); if (PG.yerinde) PG.yerinde = false; else geriGor("geri", onceki); stack.push(h); }
-    if (stack.length > 60) { const n = stack.length - 60; stack.splice(0, n); PG.sakli.forEach(s => { s.y -= n; }); }
+    else if (geriMi) { stack.length = yigNo.length = yer + 1; stack[yer] = h; back = true; }
+    else { if (pen) pencereSakla(pen, onceki); if (PG.yerinde) PG.yerinde = false; else geriGor("geri", onceki); onceki2 = son > 0 && stack[son - 1] === h; stack.push(h); yigNo[stack.length - 1] = 0; }
+    if (stack.length > 60) { const n = stack.length - 60; stack.splice(0, n); yigNo.splice(0, n).forEach(k => { delete YER[k]; }); PG.sakli.forEach(s => { s.y -= n; }); }
     current = h;
     if (h.startsWith("#/hosgeldin")) { welcomeStep = 1; tmpPerks = null; }
     /* Aynı listede süzgeç ya da sıralama değişti (yalnızca "daha fazla göster" değil): liste aşağıdaysa başına dönülür,
        yoksa yeni sonuçlar eski kaydırma konumunda, ekranın ortasında açılıyordu */
     const pa = Object.assign({}, parse(onceki).params), pb = Object.assign({}, parse(h).params); delete pa.n; delete pb.n;
     const suzgecDegisti = ayniEkran && !back && JSON.stringify(pa) !== JSON.stringify(pb);
-    render({ scroll: ayniEkran ? window.scrollY : (back || (yerinde && h === "#/ai")) && scrollPos[h] != null ? scrollPos[h] : 0, keepChips: ayniEkran });
+    damga();
+    if (aiGeri && h.indexOf("#/ai") === 0) AI_GERI.add(yigNo[stack.length - 1]);
+    aiGeri = false;
+    const eskiYer = back && YER[no] != null ? YER[no] : back || onceki2 || (yerinde && h === "#/ai") ? scrollPos[h] : null;
+    render({ scroll: eskiYer != null && (back || !ayniEkran) ? eskiYer : ayniEkran ? window.scrollY : 0, keepChips: ayniEkran, geri: back });
     if (back) { pencereDon(h); if (NATIVE && NP.DipbuGeri) requestAnimationFrame(() => requestAnimationFrame(() => { try { window.webkit.messageHandlers.dipbuGeri.postMessage({ y: "hazir" }); } catch (e) {} })); }   // geri gelinen sayfa çizildi
     if (suzgecDegisti) listeBasinaDon();
   }
@@ -8531,7 +8593,8 @@
     h = kEkle(h);
     if (PG.geri) { PG.is = () => go(h); return; }      // kapanan pencerenin kaydı geri alınırken gidilmez, bitince gidilir
     if (routeNow() === h) return;
-    const ust = PG.ust && !acikPencere(); PG.ust = false;   // kapatılan pencereden gidiliyor: yeni sayfa pencere kaydının yerine geçer; açıksa kayıt durur, geri gelince pencere açılır
+    if (PG.alt && !acikPencere()) { PG.is = () => go(h); pencereAltBirak(); return; }      // alt listeden "Uygula": önce onun kaydı biter
+    const ust = PG.ust && !acikPencere(); PG.ust = PG.alt = false;   // kapatılan pencereden gidiliyor: yeni sayfa pencere kaydının yerine geçer; açıksa kayıt durur, geri gelince pencere açılır
     /* Safari motoru (iPhone uygulaması) location.replace("#…") sonrası eski kaydın pencere durumunu korur: kapanan pencere hâlâ geçmişte sanılıp
        geri alınıyor, yeni sayfa açılmadan kapanıyordu (sepette "Yeni adres ekle", süzgeçte "Uygula"). replaceState durumu da değiştirir. */
     if (!PATHS && !ust) { location.hash = h; return; }
@@ -8549,7 +8612,7 @@
   function goBack(parent) {
     if (PG.ust || PG.geri) { PG.is = () => goBack(parent); closeSheet(true); pencereBirak(); return; }   // önce pencere kaydı biter, sonra sayfa
     if (stack.length > 1) history.back();
-    else { stack.length = 0; go(parent || "#/"); }
+    else goReplace(parent || "#/");      // ilk açılan sayfa (bildirim, bağlantı): üst sayfa onun yerine geçer; eklenince telefonun geri tuşu yine buraya dönüyordu
   }
   /* iPhone uygulamasında sol kenardan sağa kaydırınca geri gidilir. Hareketi iOS'un kendisi çizer (CapacitorView.swift, DipbuGeri) ve geçmişte
      bir adım geri gider; burada yalnız ne zaman açık olduğu söylenir: gidilecek sayfa varken, alt pencere ya da yüz tarama ekranı açık değilken.
@@ -8560,6 +8623,7 @@
       const acik = stack.length > 1 && !document.querySelector("#sheet, .tr"); if (acik === son) return;
       son = acik; try { const s = NP.DipbuGeri.izin({ acik }); if (s && s.catch) s.catch(() => {}); } catch (e) {}
     };
+    geriIzni = bak;
     const g = new MutationObserver(bak); g.observe(document.body, { childList: true }); g.observe(document.getElementById("app"), { childList: true }); bak();
   })();
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
@@ -8710,8 +8774,8 @@
       kb.magS = v && S && kurabilenMagazalar(kb, src, v).some(o => o.s === S) ? S : "";   // seçilen mağaza yeni modda da kurabiliyorsa kalır
       if (!v) AI.bil.magS = "";
       AITER.mag = v; aiTerKaydet();
-      kbYenidenSec(kb); track("ai_magaza_tercih", { mod: v || "karisik" }); AI.odak = true; aiKaydet(); soft(); return; }
-    if (d.kbmags && AI.kb) { const kb = AI.kb; kb.magS = d.kbmags; kb._magNot = ""; kbYenidenSec(kb); track("ai_magaza_sec", {}); AI.odak = true; aiKaydet(); soft(); return; }   // tek mağazada mağaza seçimi: kombin o mağazadan yeniden kurulur
+      kbYenidenSec(kb); track("ai_magaza_tercih", { mod: v || "karisik" }); AI.odak = true; aiDegisti(); aiKaydet(); soft(); return; }
+    if (d.kbmags && AI.kb) { const kb = AI.kb; kb.magS = d.kbmags; kb._magNot = ""; kbYenidenSec(kb); track("ai_magaza_sec", {}); AI.odak = true; aiDegisti(); aiKaydet(); soft(); return; }   // tek mağazada mağaza seçimi: kombin o mağazadan yeniden kurulur
     if (d.kbbeden !== undefined && AI.kb) { kbSecimPencere("beden"); return; }
     if (d.kbbutce !== undefined && AI.kb) { kbSecimPencere("butce"); return; }
     if (d.kbmevsim !== undefined && AI.kb) { kbSecimPencere("mevsim"); return; }
@@ -8746,6 +8810,7 @@
       else if (d.ksbutce !== undefined) { if (!butceUydur(kb, src, kb.slotlar, true)) toast("Bütçeye uyan daha ucuz parça bulamadım"); }
       else if (d.kskaydet !== undefined) { if (kombinKaydet(kb)) pushAsk(); }
       if (d.kskaristir !== undefined || d.ksbutce !== undefined) AI.odak = true;   // panoya odak
+      if (d.kskaydet === undefined) aiDegisti();   // Favoriler'e kaydetmek kombini değiştirmez
       aiKaydet(); soft(); return;
     }
     if (d.ksmanken !== undefined && AI.kb) { mankenGoster(AI.kb); return; }
@@ -8800,7 +8865,7 @@
       yeniSohbet();
       AI = { m: [{ r: "k", t: "Fotoğraftaki kombini kur" }, { r: "a", t: "Fotoğraftaki parçalarla kombini kurdum.", oneriler: ["Daha ucuz olsun", "Saat ekle", "Daha şık olsun"], tur: "kombin" }],
         bil: { cins }, ist: "", kb: { baslik: String(S.ozet || "Fotoğraftaki kombin").split(" — ")[0], cins, butce: 0, sec: false, ortam: fo, slotlar: (S.parcalar || []).filter(p => PMAP[p.kategori]).map(pc => ({ pc: { kategori: pc.kategori, renk: pc.renk, arama: pc.arama, ana: true, o: fotoParca(pc, fo).o || "" }, kilit: false, u: "" })) } };
-      AI.bekliyor = false; aiKaydet(); track("ai_fotodan_kombin", {}); go("#/ai"); return;
+      AI.bekliyor = false; aiKaydet(); track("ai_fotodan_kombin", {}); aiAcGeri(); return;
     }
     if (d.kombinYeniden !== undefined) { if (KOMBIN) { KOMBIN.durum = "yukleniyor"; KOMBIN.t0 = Date.now(); KOMBIN.t1 = 0; render({ scroll: 0 }); kombinSor(KOMBIN); } return; }
     if (t.classList.contains("qo")) { const pq = document.getElementById("pq"); if (pq) qSonKaydet(pq.value); qOneriKapat(); return; }   // öneri bağlantısı kendisi açılır
@@ -8906,8 +8971,8 @@
     if (d.fopen !== undefined) { openFilters(d.fopen, !!d.fopen); return; }
     if (d.fsrt !== undefined) { openSort(); return; }
     if (d.fsort !== undefined) { const F = fNorm(parse(routeNow()).params); closeSheet(true); go(findsLink(F, { s: d.fsort, n: 0 })); return; }
-    if (d.fview !== undefined && FD) { FV = { v: d.fview, tek: false }; fRefresh(true); return; }
-    if (d.fback !== undefined && FD) { FV = { v: "", tek: false }; fRefresh(true); return; }
+    if (d.fview !== undefined && FD) { FV = { v: d.fview, tek: false }; fRefresh(true); pencereAlt(); return; }
+    if (d.fback !== undefined && FD) { FV = { v: "", tek: false }; fRefresh(true); pencereAltBirak(); return; }
     if (d.fkisi && FD) { const kisi = kisiBul(d.fkisi); if (kisi) { FD.k = kisi.k; FD.y = []; FD.b = kisiBedenler(kisi); FD.m = (kisi.m || []).slice(); fRefresh(); } return; }
     if (d.gtab) { gender = d.gtab; save("ir-gender", gender); return; }   // bağlantı kendisi açılır; seçim telefonda hatırlanır
     if (d.pushOk !== undefined) { pushAllow(); return; }
@@ -9067,10 +9132,14 @@
     i.addEventListener("change", () => { const f = i.files && i.files[0]; i.value = ""; if (f) kombinBaslat(f); }); document.body.appendChild(i); return i; })();
   // Dipbu sayfası: adresi güncelle ve yalnızca sonuçları yeniden çiz (arama kutusu odağını korur)
   function findsSet(over) {
-    const P = Object.assign({}, parse(routeNow()).params); if ("q" in over) P.q = over.q;   // arama değiştiyse süzgeç yeni aramaya göre kurulur
+    const P = Object.assign({}, parse(routeNow()).params), eskiQ = P.q; if ("q" in over) P.q = over.q;   // arama değiştiyse süzgeç yeni aramaya göre kurulur
     const F = Object.assign(fNorm(P), over), h = findsLink(F);
-    history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h;
-    const box = document.getElementById("pres"), y = window.scrollY; if (box) { box.innerHTML = findsView(parse(h).params).html; galeriBagla(box); window.scrollTo(0, y); }
+    // Aramasız listeden aramaya geçince geçmişe bir kayıt eklenir (geri, aramayı kapatır); sonraki harfler aynı kayda yazılır
+    if ("q" in over && F.q && !eskiQ && !PG.ust && !PG.geri) {
+      geriGor("geri", current); if (yigNo[stack.length - 1]) YER[yigNo[stack.length - 1]] = window.scrollY; scrollPos[current] = window.scrollY;
+      history.pushState(null, "", urlOf(h)); stack.push(h); yigNo[stack.length - 1] = 0; current = h; damga(); geriIzni();
+    } else { history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h; }
+    damga(); const box = document.getElementById("pres"), y = window.scrollY; if (box) { box.innerHTML = findsView(parse(h).params).html; galeriBagla(box); window.scrollTo(0, y); }
   }
   let qTimer;
   function runSearch(commit) {
@@ -9078,6 +9147,7 @@
     const v = el.value;
     const h = "#/ara" + (v ? "?q=" + encodeURIComponent(v) : "");
     history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h;
+    damga();
     refresh();
     document.getElementById("results").innerHTML = searchResults(v);
     const cb = document.querySelector("[data-clear-q]"); if (cb) cb.hidden = !v;
@@ -9154,7 +9224,7 @@
     const el = document.getElementById("toast"); el.textContent = m; el.classList.toggle("eylem", !!geriAl);
     if (geriAl) { const b = document.createElement("button"); b.type = "button"; b.className = "toast-geri"; b.textContent = "Geri al";
       b.onclick = () => { clearTimeout(toastT); el.classList.remove("show", "eylem"); geriAl(); }; el.appendChild(b); }
-    el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show", "eylem"), geriAl ? 5000 : 2200);
+    el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show", "eylem"), geriAl ? 5000 : Math.max(2200, Math.min(6000, String(m).length * 55)));      // uzun yazı okunacak kadar durur
   }
 
   /* ================= Uygulama (iOS/Android) ================= */
