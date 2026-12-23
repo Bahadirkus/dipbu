@@ -88,7 +88,7 @@ function kombinAl(V, gun, cins, bugun) {
    tavan yalnızca üst, alt ve ayakkabı birlikteyse; rakam toplamın 500'e yuvarlanmış üstüdür, yani hep doğrudur. Koşulu tutmayan yerine soru. */
 function acilis(no, parca, toplam) {
   const r = new Set(parca.map(p => p.rol)), tam_ = r.has("ayak") && (r.has("tek") || r.has("takim") || (r.has("ust") && r.has("alt")));
-  const l = [{ ad: "soru", yazi: ["Bu kombin", "ne kadar?"] }, tam_ && { ad: "tavan", yazi: [tl((Math.floor(toplam / 500) + 1) * 500) + "'nin altında", "baştan aşağı kombin"] }, { ad: "pahali", yazi: ["En pahalı parça", "hangisi?"] }];
+  const l = [{ ad: "soru", yazi: ["Bu kombin", "ne kadar?"] }, tam_ && { ad: "tavan", yazi: [tl((Math.floor(toplam / 500) + 1) * 500) + "'nin altında", "tam kombin"] }, { ad: "pahali", yazi: ["En pahalı parça", "hangisi?"] }];
   return l[no % 3] || l[0];
 }
 function kombinGonderi(W, gun, cins, durum, simdi = Date.now()) {

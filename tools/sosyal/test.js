@@ -37,7 +37,7 @@ t("moda adı varsa açıklamada, yoksa satır yok", kg(V({ ...uygun, moda: "Bord
 t("10.000 TL üstü yerine yarınki kombin", kg(V(K(pc("ust", 7500), pc("alt", 1500), pc("ayak", 1500)), uygun)).kombin === "2026-12-25|kadin");
 { const p = [{ rol: "ust" }, { rol: "alt" }, { rol: "ayak" }], a = [3, 4, 5].map(n => S.acilis(n, p, 4600));
   t("açılışlar döner, tavan toplamı aşmaz", a.map(x => x.ad).join() === "soru,tavan,pahali" && a[1].yazi[0] === "5.000 TL'nin altında" && S.acilis(4, p, 5000).yazi[0] === "5.500 TL'nin altında");
-  t("ayakkabısız kombine baştan aşağı denmez", S.acilis(4, p.slice(0, 2), 4600).ad === "soru"); }
+  t("ayakkabısız kombine tam kombin denmez", S.acilis(4, p.slice(0, 2), 4600).ad === "soru"); }
 t("kışın dış giyimsiz elbise yok", kg(V(K(pc("tek", 1000), pc("ayak", 1000), pc("canta", 1000)))) === null);
 t("kışın yazlık parça yok", kg(V(K(pc("ust", 900, "Kısa Kollu Gömlek"), pc("alt", 1200), pc("ayak", 1500)))) === null);
 t("fiyatı olmayan parça varsa toplam yazılmaz", kg(V(K(pc("ust", 0), pc("alt", 1200), pc("ayak", 1500)))) === null);
