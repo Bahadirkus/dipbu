@@ -1853,10 +1853,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     let kb = a.w.DIPBU_TEST.ai.durum().kb;
     bak("günün kombini: Dipbu AI'da değiştir (açık kombin yokken) aynı ürünlerle panoyu kuruyor", /\/ai/.test(a.w.location.pathname + a.w.location.hash) && kb && kb.cins === "erkek" && kb.slotlar.length === G.erkek.parcalar.length &&
       kb.slotlar.every((sl, i) => sl.u === G.erkek.parcalar[i].u) && a.d.querySelectorAll(".pano .ks .pcard").length === G.erkek.parcalar.length, kb ? kb.slotlar.filter((sl, i) => sl.u !== G.erkek.parcalar[i].u).length + " farklı" : "kombin yok");
+    bak("günün kombini: yalnız açılıp bakılan kombin sohbet sayılmaz, Geçmiş'e yazılmaz", a.w.DIPBU_TEST.sohbet.liste().length === 0);
+    await gkTik("[data-kskilit]", 400);   // değiştirildi: artık sohbettir
     // Dipbu AI'da kombin açıkken başka kombin açılır: sorulmaz
     a.w.history.pushState(null, "", "/gunun-kombini/kadin"); a.w.dispatchEvent(new a.w.PopStateEvent("popstate")); await bekle(500); await a.durul();
     await gkTik("[data-gkduzenle]", 400);
-    bak("günün kombini: Dipbu AI'da açık kombin varken sormadan açılır, önceki geçmişte durur", !a.d.getElementById("sheet") && a.w.DIPBU_TEST.sohbet.liste().some(x => x.kb && x.kb.cins === "erkek") && a.w.DIPBU_TEST.sohbet.liste().length === 2, a.w.DIPBU_TEST.sohbet.liste().map(x => x.t).join(" | "));
+    bak("günün kombini: Dipbu AI'da açık kombin varken sormadan açılır, önceki geçmişte durur", !a.d.getElementById("sheet") && a.w.DIPBU_TEST.sohbet.liste().some(x => x.kb && x.kb.cins === "erkek") && a.w.DIPBU_TEST.sohbet.liste().length === 1 && a.w.DIPBU_TEST.ai.durum().kb.cins === "kadin", a.w.DIPBU_TEST.sohbet.liste().map(x => x.t).join(" | "));
     kb = a.w.DIPBU_TEST.ai.durum().kb;
     bak("günün kombini: Kaydetmeden aç → kadın kombini Dipbu AI'da", !!kb && kb.cins === "kadin" && kb.slotlar.every((sl, i) => sl.u === G.kadin.parcalar[i].u),
       kb ? kb.cins + " · " + kb.slotlar.map((sl, i) => sl.u === G.kadin.parcalar[i].u ? "=" : i + ":" + String(sl.u).slice(8, 50) + (sl.uX ? " uX" : "") + (sl.uAra ? " uAra" : "")).join(" ") : "yok");
@@ -2086,7 +2088,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("AI geçmiş: yeniden açılışta boş sohbet, sayfa yenilenince yerinde, eski sekme geri açılınca boş", r.join() === "0+1,2+1,0+1", r.join()); g.w.close(); }
     await P.tik("[data-sohbetler]");
     bak("AI geçmiş: liste yeniden eskiye, açık olan işaretli", [...p.d.querySelectorAll("#sheet .sg-on")].map(b => b.textContent).join("|").replace(/\d\d:\d\d/, "S") === "selamŞu an açık|merhabaBugün S", (p.d.getElementById("sheet") || {}).textContent);
-    await bekle(60); bak("AI geçmiş: açılışta odak pencerede, Sil düğmesinde değil", !!p.d.activeElement && p.d.activeElement.matches("#sheet .sheet"), (p.d.activeElement || {}).outerHTML);
+    await bekle(60); bak("AI geçmiş: açılışta odak pencerede, Sil düğmesinde değil", !!p.d.activeElement && p.d.activeElement.matches("#sheet .sheet, #sheet .clear-btn[data-close-sheet]"), (p.d.activeElement || {}).outerHTML);
     await P.tik(p.d.querySelectorAll("#sheet [data-sohbet-sil]")[1]);
     bak("AI geçmiş: tek sohbet silinir, liste açık kalır", P.bas() === "selam" && p.d.querySelectorAll("#sheet .sg").length === 1 && P.ai().m.length === 2);
     await P.tik("[data-sohbet-hepsi]"); const onayda = P.bas(); await P.tik("[data-sohbet-geri]"); const donus = p.d.querySelectorAll("#sheet .sg").length;

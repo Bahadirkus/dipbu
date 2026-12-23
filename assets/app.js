@@ -4064,10 +4064,13 @@
   }
   // Ödeme ekranı gösterildi (ölçüm; aynı ekran için bir kez)
   function hakTeklifGoruldu(L) { if (!L || !L.teklif || L.gorundu) return; L.gorundu = 1; hakOlay("odeme_ekrani", { deger: L.tur === "manken" ? 1 : 2 }); }
-  let satinSon = 0, satinKalan = false;   // satinKalan: ödemesi alındı ama sunucuya yazılamadı; internet gelince ve uygulamaya dönünce yeniden denenir
+  let satinSuruyor = 0, satinKalan = false;   // satinKalan: ödemesi alındı ama sunucuya yazılamadı; internet gelince ve uygulamaya dönünce yeniden denenir
   async function satinAl(urun) {
     if (!SATIN) { toast("Satın alma Dipbu uygulamasında yapılır."); return; }
-    if (Date.now() - satinSon < 2000) return; satinSon = Date.now();   // çift dokunuş iki satın alma penceresi açmasın
+    if (Date.now() - satinSuruyor < 20e3) return; satinSuruyor = Date.now();   // çift dokunuş iki satın alma penceresi açmasın; mağaza yanıt vermezse 20 saniye sonra yine denenir
+    try { await satinAlis(urun); } finally { satinSuruyor = 0; }
+  }
+  async function satinAlis(urun) {
     if (!FIYAT_MAGAZA[urun]) { await satinFiyatlar(); if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; } }   // fiyatı görünmeyen ürün satılmaz
     let r; try { r = await SATIN.satinAl({ urun }); }
     catch (e) { const m = String((e && e.message) || e); toast(/iptal|cancel/i.test(m) ? "Satın alma yapılmadı." : "Satın alma tamamlanamadı. Biraz sonra yeniden dene."); return; }
