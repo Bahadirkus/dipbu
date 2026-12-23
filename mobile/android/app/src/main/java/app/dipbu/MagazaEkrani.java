@@ -26,6 +26,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.SslErrorHandler;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -97,14 +98,19 @@ final class MagazaEkrani extends ComponentDialog {
     private LinearLayout ust, durumKutu, adres;
     private TextView baslik, adresYazi, durum, devam;
     private ImageView kilit;
+    private LinearLayout hataKutu;
+    private TextView hataBaslik;
+    private int hataEvre = 0, kapakNo = 0;
+    private String hataAdres = null;
+    private boolean denendi = false, durTemizle = false, kapakDoldu = false;
     private FrameLayout ortu;
     private SepetYukleme yukleme;
 
     // 0: mağaza sayfası yükleniyor, 1: sepete ekleniyor, 2: ödeme sayfası, 3: otomatik işlem yok
     private int evre = 0;
-    private boolean kapandi = false, adimlarBitti = false, yuklemeHata = false;
-    private int yuklemeNo = 0, sayfaNo = 0, hazirNo = -1, devamNo = 0, yenidenAc = 0;
-    private String sonKod = "", fark = "", doldur, acikSayfa = null;
+    private boolean kapandi = false, adimlarBitti = false, yuklemeHata = false, yolda = false;
+    private int yuklemeNo = 0, sayfaNo = 0, hazirNo = -1, devamNo = 0, yenidenAc = 0, ilkAc = 0, girisNo = 0;
+    private String sonKod = "", fark = "", eksik = "", durumYazi = "", odemeYolu = null, doldur, acikSayfa = null;
     // Sonucu beklenen betik (tek seferde bir tane): anahtarı ve alıcısı
     private String bekleyenAnahtar = null;
     private Sonuc bekleyenSonuc = null;
@@ -196,7 +202,7 @@ final class MagazaEkrani extends ComponentDialog {
         durumKutu.setGravity(Gravity.CENTER_VERTICAL);
         durumKutu.setPadding(dp(16), 0, dp(8), dp(4));
         durum = yazi(c, "", 15, SepetYukleme.IKINCIL, false);
-        durum.setMaxLines(2);
+        durum.setMaxLines(3);
         durum.setEllipsize(TextUtils.TruncateAt.END);
         durum.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         durumKutu.addView(durum, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -226,6 +232,7 @@ final class MagazaEkrani extends ComponentDialog {
         yp.setMargins(dp(32), 0, dp(32), dp(40));
         ortu.addView(yukleme, yp);
         govde.addView(ortu, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        hataKur(c);
         setContentView(hepsi);
     }
 
@@ -253,19 +260,131 @@ final class MagazaEkrani extends ComponentDialog {
         // Geri tuşu: sayfa açıkken mağazanın önceki sayfası, hazırlıkta ya da geçmiş bitince mağaza ekranı kapanır
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                if (!ortuAcik() && web != null && web.canGoBack()) web.goBack(); else kapat();
+                if (ortuAcik() || web == null || !web.canGoBack()) { kapat(); return; }
+                // Geride kalan ortaklık sayfası (boş beyaz) atlanır: ya mağazanın önceki sayfasına dönülür ya da pencere kapanır
+                WebBackForwardList l = web.copyBackForwardList();
+                int son = l.getCurrentIndex(), k = son - 1;
+                while (k >= 0 && !magazada(l.getItemAtIndex(k).getUrl())) k--;
+                if (k < 0) kapat(); else if (k == son - 1) web.goBack(); else web.goBackOrForward(k - son);
             }
         });
 
-        // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın
+        yukleme.adimaGec(0);
+        kapakSuresi();
+        web.loadUrl(i.entry != null ? i.entry : i.url);
+        girisBekle();
+        yavasBak();
+    }
+
+    // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın. İlk sayfa hâlâ gelmediyse yükleme kesilmez; süre, sayfa gelince yeniden başlar
+    private void kapakSuresi() {
+        int no = ++kapakNo;
+        kapakDoldu = false;
         sonra(i.cover * 1000L, () -> {
-            if (!ortuAcik() || devamNo != 0) return;
+            if (no != kapakNo || !ortuAcik() || devamNo != 0) return;
+            if (evre == 0) { kapakDoldu = true; if (!hataAcik()) hataGoster("Sayfa geç açılıyor", 0, null); return; }
+            if (hataAcik()) return;
             birak("Kalan adım sende");
         });
-        yukleme.adimaGec(0);
-        web.loadUrl(i.entry != null ? i.entry : i.url);
-        // Ortaklık bağlantısı mağazaya ulaşmazsa mağazanın kendi adresinden devam et
-        if (i.entry != null) sonra(9000, () -> { if (evre == 0 && !magazada(acikSayfa)) web.loadUrl(i.url); });
+    }
+
+    // ---------- Açılmayan sayfa ----------
+
+    // Sayfa açılmayınca (internet yok, mağaza cevap vermiyor) boş beyaz ekran yerine ne olduğu ve "Yeniden dene" görünür.
+    // Ürün ve beden sepet betiğinde durduğu için yeniden denemede kaybolmaz
+    private void hataKur(Context c) {
+        hataKutu = new LinearLayout(c);
+        hataKutu.setOrientation(LinearLayout.VERTICAL);
+        hataKutu.setGravity(Gravity.CENTER);
+        hataKutu.setBackgroundColor(Color.WHITE);
+        hataKutu.setPadding(dp(32), 0, dp(32), dp(80));
+        hataKutu.setClickable(true);      // altındaki sayfaya dokunulmaz
+        hataBaslik = yazi(c, "", 17, SepetYukleme.YAZI, true);
+        hataBaslik.setGravity(Gravity.CENTER);
+        hataBaslik.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        TextView alt = yazi(c, "İnternetini kontrol et.", 15, SepetYukleme.IKINCIL, false);
+        alt.setGravity(Gravity.CENTER);
+        alt.setPadding(0, dp(6), 0, dp(8));
+        TextView dene = yazi(c, "Yeniden dene", 17, SepetYukleme.VURGU, true);
+        dene.setGravity(Gravity.CENTER);
+        dene.setMinHeight(dp(48));
+        dene.setPadding(dp(16), 0, dp(16), 0);
+        dokunulur(dene);
+        dene.setOnClickListener(v -> yenidenDene());
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hataKutu.addView(hataBaslik, p);
+        hataKutu.addView(alt, new LinearLayout.LayoutParams(p));
+        hataKutu.addView(dene, new LinearLayout.LayoutParams(p));
+        hataKutu.setVisibility(View.GONE);
+        govde.addView(hataKutu, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private boolean hataAcik() { return hataKutu.getVisibility() == View.VISIBLE; }
+
+    private void hataGoster(String m, int nerede, String adresi) {
+        kayit("acilmayan sayfa: " + m);
+        hataEvre = nerede;
+        hataAdres = adresi;
+        hataBaslik.setText(m);
+        hataKutu.setVisibility(View.VISIBLE);
+    }
+
+    // Cevap 20 saniyede gelmezse söylenir; yükleme sürer, sayfa gelirse akış kendiliğinden devam eder
+    private void yavasBak() {
+        int no = kapakNo, gen = yuklemeNo;
+        sonra(20000, () -> {
+            if (no != kapakNo || hataAcik()) return;
+            if (evre == 0) hataGoster("Sayfa geç açılıyor", 0, null);
+            else if (evre == 2 && gen == yuklemeNo) hataGoster("Sayfa geç açılıyor", 2, hataAdres);
+        });
+    }
+
+    private void yenidenDene() {
+        if (kapandi || !hataAcik()) return;
+        denendi = true;
+        kayit("yeniden dene " + hataEvre);
+        // Kullanıcı sayfadaydı: açılmayan sayfa yeniden yüklenir (form kendiliğinden yeniden gönderilmez); sayfa gelince yazı kalkar
+        if (hataEvre == 3) { web.reload(); return; }
+        hataKutu.setVisibility(View.GONE);
+        yuklemeNo++;      // önceki denemenin süreleri bu denemeyi yarıda kesmesin
+        sayfaNo++;
+        yuklemeHata = false;
+        kapakSuresi();
+        if (hataEvre == 0) {
+            evre = 0;
+            girisNo = 0;
+            ilkAc = 0;
+            yolda = false;
+            yukleme.sifirla();
+            yukleme.adimaGec(0);
+            web.loadUrl(i.entry != null ? i.entry : i.url);
+            girisBekle();
+        } else {
+            // Sepete eklenmiş ürünler durur: açılmayan sayfa yeniden açılır, sürücü kaldığı yerden sürer
+            evre = 2;
+            yenidenAc = 0;
+            durTemizle = true;
+            web.loadUrl(hataAdres != null ? hataAdres : i.checkout);
+        }
+        yavasBak();
+    }
+
+    // Ortaklık bağlantısı mağazaya ulaşmazsa (8 saniye ya da yükleme hatası): önce aynı bağlantı bir kez daha açılır, o da olmazsa mağazanın kendi adresi.
+    // Mağazaya yönlenmiş ama yavaş açılan sayfa bırakılmaz (yolda: yönlendirmede görülen mağaza adresi; acikSayfa ancak sayfa gelince değişir)
+    private void girisBekle() {
+        if (i.entry == null || girisNo >= 2) return;
+        int no = girisNo;
+        sonra(8000, () -> { if (no == girisNo && !yolda && !magazada(acikSayfa)) girisIlerle(); });
+    }
+
+    private boolean girisIlerle() {
+        if (i.entry == null || kapandi || evre != 0 || girisNo >= 2) return false;
+        girisNo++;
+        yolda = false;
+        kayit(girisNo == 1 ? "ortaklik baglantisi yeniden aciliyor" : "ortaklik baglantisi acilmadi");
+        web.loadUrl(girisNo == 1 ? i.entry : i.url);
+        girisBekle();
+        return true;
     }
 
     private boolean ortuAcik() { return ortu.getVisibility() == View.VISIBLE; }
@@ -363,9 +482,11 @@ final class MagazaEkrani extends ComponentDialog {
             if (kapandi) return;
             sayfaNo++;
             yuklemeHata = false;
+            v.setVisibility(View.VISIBLE);
             acikSayfa = url;
+            if (hataAcik() && evre == 3) { hataKutu.setVisibility(View.GONE); ac(); }      // geç de olsa sayfa geldi
             adresYaz();
-            if ("Sayfa açılamadı".contentEquals(durum.getText())) soyle("");      // sonraki sayfa açıldıysa eski uyarı kalmasın
+            odemedenCikti(url);
             Uri u = Uri.parse(url);
             String q = u.getEncodedQuery();
             kayit("sayfa geldi: " + u.getPath() + (q != null && q.contains("transaction_id=") ? " [takip bilgisi var]" : ""));
@@ -377,8 +498,9 @@ final class MagazaEkrani extends ComponentDialog {
         public void onPageFinished(WebView v, String url) {
             if (kapandi) return;
             int no = sayfaNo;
-            // Yarıda kesilen yüklemede de çağrılır: belgenin gerçekten bittiği sayfanın kendisinden okunur
-            v.evaluateJavascript("(function(){" + NO_JS.replace("NO", "" + no) + "return location.protocol+' '+document.readyState})()", r -> { if (!kapandi && no == sayfaNo && !yuklemeHata && "\"https: complete\"".equals(r)) sayfaHazir(no); });
+            // Yarıda kesilen yüklemede de çağrılır: belgenin gerçekten bittiği sayfanın kendisinden okunur. Betik o arada gelen yeni sayfada çalışabilir,
+            // bu yüzden sayfaya numara yazmaz (yazınca yeni sayfa eskisi sanılıp 12 saniye bekleniyor, sonra boşuna yeniden açılıyordu)
+            v.evaluateJavascript("(function(){if(window.__dipbuSayfa&&window.__dipbuSayfa!==" + no + ")return '';return location.protocol+' '+document.readyState})()", r -> { if (!kapandi && no == sayfaNo && !yuklemeHata && "\"https: complete\"".equals(r)) sayfaHazir(no); });
         }
 
         @Override
@@ -386,7 +508,7 @@ final class MagazaEkrani extends ComponentDialog {
             // Sayfa yenilenmeden değişen yol (aynı alan adı): tam adres güncel kalsın
             if (kapandi || acikSayfa == null || url == null) return;
             Uri a = Uri.parse(acikSayfa), y = Uri.parse(url);
-            if (TextUtils.equals(a.getHost(), y.getHost()) && TextUtils.equals(a.getScheme(), y.getScheme())) { acikSayfa = url; adresYaz(); }
+            if (TextUtils.equals(a.getHost(), y.getHost()) && TextUtils.equals(a.getScheme(), y.getScheme())) { acikSayfa = url; adresYaz(); odemedenCikti(url); }
         }
 
         @Override
@@ -396,18 +518,19 @@ final class MagazaEkrani extends ComponentDialog {
             // Ortaklık bağlantısı FLO'nun http adresine yönlendiriyor; Android şifresiz sayfayı açmaz. Aynı adres (takip bilgisiyle) https açılır
             if ("http".equals(s) && r.isForMainFrame()) {
                 String g = "https" + u.toString().substring(4);
-                if (magazada(g)) { kayit("http yerine https: " + u.getPath()); v.loadUrl(g); return true; }
+                if (magazada(g)) { yolda = true; kayit("http yerine https: " + u.getPath()); v.loadUrl(g); return true; }
             }
+            if (r.isForMainFrame() && magazada(u.toString())) yolda = true;
             return !Arrays.asList("https", "http", "about", "blob", "data").contains(s);
         }
 
         @Override
-        public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) hata(e.getErrorCode() + " " + e.getDescription()); }
+        public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) hata(e.getErrorCode() + " " + e.getDescription(), r.getUrl().toString()); }
 
         @Override
         public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) {
             h.cancel();      // geçersiz sertifikalı sayfa hiç açılmaz
-            if (e.getUrl() != null && e.getUrl().equals(v.getUrl())) hata("sertifika " + e.getPrimaryError());
+            if (e.getUrl() != null && e.getUrl().equals(v.getUrl())) hata("sertifika " + e.getPrimaryError(), e.getUrl());
         }
 
         @Override
@@ -419,17 +542,25 @@ final class MagazaEkrani extends ComponentDialog {
         }
     }
 
-    private void hata(String neden) {
+    private void hata(String neden, String adresi) {
         if (kapandi) return;
         kayit("yukleme hatasi: " + neden);
         yuklemeHata = true;
+        // Android'in İngilizce hata sayfası (uzun adresle) gösterilmez: yerine ortada "Sayfa açılamadı" ve "Yeniden dene"
+        web.setVisibility(View.INVISIBLE);
+        adresGoster(false);
+        if (i.entry != null && evre == 0 && girisNo < 2 && !magazada(adresi)) {
+            int g = girisNo;
+            sonra(300, () -> { if (g == girisNo) girisIlerle(); });      // hata sayfası yerleşsin, yeni yüklemeyi kesmesin
+            return;
+        }
         // Mağaza hemen ardından başka bir sayfa açabiliyor (Sporthink): 6 saniye içinde sayfa gelirse akış sürer, gelmezse durulur
         int no = yuklemeNo;
-        sonra(6000, () -> {
+        sonra(denendi ? 1000 : 6000, () -> {
             if (no != yuklemeNo || !yuklemeHata) return;
-            if (evre <= 2) dur();
-            ac();
-            soyle("Sayfa açılamadı");
+            int nerede = evre == 0 || evre == 2 ? evre : 3;
+            if (nerede == 3) { if (evre == 1) dur(); ac(); } else if (nerede == 2) dur();
+            hataGoster("Sayfa açılamadı", nerede, adresi);
         });
     }
 
@@ -457,7 +588,9 @@ final class MagazaEkrani extends ComponentDialog {
         if (SystemClock.elapsedRealtime() - ilk >= 240000) return;
         sonra(500, () -> {
             if (no != sayfaNo || hazirNo == no || web == null || !(evre == 0 || evre == 2)) return;
-            web.evaluateJavascript(HAZIR_JS.replace("NO", "" + no), r -> {
+            // Numara yalnızca eski sayfa henüz kapanmadıysa ayırt etmek içindir: 3 saniye sonra ekrandaki sayfa bu sayfadır
+            boolean kesin = SystemClock.elapsedRealtime() - ilk >= 3000;
+            web.evaluateJavascript((kesin ? HAZIR_JS.replace(NO_JS, "window.__dipbuSayfa=NO;") : HAZIR_JS).replace("NO", "" + no), r -> {
                 if (kapandi || no != sayfaNo || hazirNo == no) return;
                 String[] p = metin(r).split(" ");
                 double sure = (SystemClock.elapsedRealtime() - ilk) / 1000.0;
@@ -470,6 +603,15 @@ final class MagazaEkrani extends ComponentDialog {
                 // Öbür sayfalarda düğmeler bağlansın diye betiklerden sonra 1 saniye daha verilir; ölçüm yoksa 6 saniye beklenir
                 boolean hazir = sayfa && (evre == 0 ? (dcl >= 0 || (sure >= 1 && !okunuyor) || (sure >= 4 && dolu)) : (dcl >= 1000 || (sure >= 6 && !okunuyor)));
                 if (hazir) { kayit("sayfa erken hazir (" + hal + ")"); sayfaHazir(no); }
+                else if (evre == 0 && sure >= 12 && okunuyor && !yuklemeHata && magazada(acikSayfa)) {
+                    // İlk sayfa gövdesiz takıldı (JeansLab 150 saniye beyaz kaldı): o anki adres (ortaklık bilgisiyle) en çok iki kez yeniden açılır, yine gelmezse beklenmez
+                    if (ilkAc < 2) { ilkAc++; kayit("ilk sayfa takildi, yeniden aciliyor"); web.loadUrl(acikSayfa); }
+                    else {
+                        // Yükleme kesilmez (JeansLab 66. saniyede açıldı): söylenir, yoklama sürer
+                        if (!hataAcik()) hataGoster("Sayfa geç açılıyor", 0, null);
+                        hazirBak(no, ilk);
+                    }
+                }
                 else if (evre == 2 && sure >= 12 && okunuyor && !yuklemeHata && yenidenAc < 2 && magazada(acikSayfa)) {
                     // Belge 12 saniyedir okunamıyor (takılan bir betik): aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
                     yenidenAc++;
@@ -496,7 +638,8 @@ final class MagazaEkrani extends ComponentDialog {
             return;
         }
         if (!i.prep.isEmpty()) calistir(i.prep);
-        if (evre == 0) { evre = 1; sepeteEkle(); }
+        if (evre == 0 || evre == 2) hataKutu.setVisibility(View.GONE);
+        if (evre == 0) { if (kapakDoldu) kapakSuresi(); evre = 1; sepeteEkle(); }
         else if (evre == 2) surucuBaslat();
     }
 
@@ -519,6 +662,15 @@ final class MagazaEkrani extends ComponentDialog {
                 for (int k = 0; k < l.length(); k++) if (l.getJSONObject(k).optBoolean("ok")) eklenen++;
                 String f = o.optString("fark", "");
                 fark = f.length() > 120 ? f.substring(0, 120) : f;
+                // Ürünlerin bir kısmı sepete girmediyse hangisi olduğu: ödemeden önce görülsün diye durum yazısının altında hep durur
+                if (eklenen > 0 && eklenen < hepsiSayi) {
+                    JSONObject y = null;
+                    for (int k = 0; k < l.length() && y == null; k++) if (!l.getJSONObject(k).optBoolean("ok")) y = l.getJSONObject(k);
+                    String ad = y.optString("n", ""), beden = y.optString("sz", "");
+                    eksik = hepsiSayi - eklenen > 1 || ad.isEmpty() ? (hepsiSayi - eklenen) + " ürün sepete eklenemedi"
+                        : "Eklenemedi: " + ad.substring(0, Math.min(ad.length(), 50)) + (beden.isEmpty() ? "" : " (" + beden.substring(0, Math.min(beden.length(), 12)) + ")");
+                    soyle("");
+                }
             } catch (Exception e) { json = ""; }
             olay.gonder("cart", new JSObject().put("json", json));
             kayit("sepet: " + json);
@@ -549,8 +701,9 @@ final class MagazaEkrani extends ComponentDialog {
     }
 
     private void doldurmaBaslat() {
-        if (doldur.isEmpty()) { soyle("Bilgilerini gir"); ac(); return; }
+        if (doldur.isEmpty()) { birak("Bilgilerini gir"); return; }
         if (adimlarBitti) yukleme.adimaGec(3);
+        if (durTemizle) { durTemizle = false; calistir(DURMA); }
         calistir(doldur);
     }
 
@@ -613,9 +766,16 @@ final class MagazaEkrani extends ComponentDialog {
             case "cart": birak(i.resume.isEmpty() ? "Ürünlerin sepette" : devamli("Sepetini kontrol et")); break;
             case "stuck": case "manual": birak("Kalan adım sende"); break;
             case "bos": birak("Ürün eklenemedi"); break;   // sepet boş: sürdürülecek adım yok
-            case "pay": birak(fark.isEmpty() ? "Ödemeye hazır" : fark); break;
+            case "pay": odemeYolu = fark.isEmpty() ? yol(acikSayfa) : null; birak(fark.isEmpty() ? "Ödemeye hazır" : fark); break;
             default: break;
         }
+    }
+
+    // "Ödemeye hazır" yazısı kart ekranına aittir: mağazanın sepetine geri dönülünce kalkar
+    private static String yol(String adresi) { return adresi == null ? null : Uri.parse(adresi).getPath(); }
+    private void odemedenCikti(String adresi) {
+        if (odemeYolu == null || TextUtils.equals(odemeYolu, yol(adresi))) return;
+        odemeYolu = null; soyle("");
     }
 
     /** Hazırlık ekranını kaldırır, sayfayı kullanıcıya açar */
@@ -638,8 +798,10 @@ final class MagazaEkrani extends ComponentDialog {
     // Kısa durum yazısı: yalnızca ekran kullanıcıya açıkken görünür. Hazırlıkta adım başlıkları yeter
     private void soyle(String m) {
         kayit("durum: " + m);
-        durum.setText(m);
-        if (!ortuAcik()) durumKutu.setVisibility(m.isEmpty() ? View.GONE : View.VISIBLE);
+        durumYazi = m;
+        String tam = eksik.isEmpty() ? m : m.isEmpty() ? eksik : m + "\n" + eksik;
+        durum.setText(tam);
+        if (!ortuAcik()) durumKutu.setVisibility(tam.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     // ---------- Adres satırı ----------
@@ -647,7 +809,7 @@ final class MagazaEkrani extends ComponentDialog {
     private boolean guvenli() { return acikSayfa != null && acikSayfa.startsWith("https://") && !yuklemeHata; }
 
     private void adresGoster(boolean acik) {
-        boolean g = acik && acikSayfa != null && !TextUtils.isEmpty(Uri.parse(acikSayfa).getHost());
+        boolean g = acik && !yuklemeHata && acikSayfa != null && !TextUtils.isEmpty(Uri.parse(acikSayfa).getHost());
         adres.setVisibility(g ? View.VISIBLE : View.GONE);
         baslik.setVisibility(g ? View.INVISIBLE : View.VISIBLE);
     }
