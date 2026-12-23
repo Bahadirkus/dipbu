@@ -746,6 +746,16 @@ window.DIPBU_DRV = function (CFG) {
     // İçeriği geç çizilen sepet: tutar yazana kadar kısa süre beklenir ("boş" yazısı da bu sırada geçici olabilir)
     for (var w2 = 0; w2 < 6; w2++) { var bt = fold((document.body && document.body.innerText) || ""); if (!EMPTY.test(bt) && /\d ?(tl|₺)|(tl|₺) ?\d/.test(bt)) break; await sleep(400); }
     var links = [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href]")).map(function (a) { return pathOf(a.href || a.getAttribute("data-url") || a.getAttribute("data-href") || ""); });
+    // Columbia sepet bağlantısının sonuna bedenin numarasını yazar ("…-p-57828" yerine "…-p-57833"): numarasız adres (renk ve ad) birebir aynıysa satır odur. İki farklı satır ya da iki ürünümüz aynı ada geliyorsa eşlenmez
+    if (CFG.store === "columbia") {
+      var nosuz = function (x) { return x.replace(/-p-\d+$/, ""); }, sg = links.map(function (p) { return p.split("/").pop(); }).filter(function (x, j, l) { return /-p-\d+$/.test(x) && l.indexOf(x) === j; });
+      CFG.items.forEach(function (it, i) {
+        var tk = lastSeg(it.u), t2 = S.it[i].seg || "", k = nosuz(tk);
+        if (k === tk || sg.indexOf(tk) >= 0 || (t2 && sg.indexOf(t2) >= 0) || CFG.items.filter(function (x) { return nosuz(lastSeg(x.u)) === k; }).length > 1) return;
+        var es = sg.filter(function (x) { return nosuz(x) === k; });
+        if (es.length === 1) { S.it[i].seg = es[0]; note("sepet satiri eslendi #" + i); }
+      });
+    }
     var body = fold((document.body && document.body.innerText) || ""), empty = EMPTY.test(body), any = false;
     var seen = CFG.items.map(function (it, i) { var tk = lastSeg(it.u), t2 = S.it[i].seg || ""; var f = (tk.length > 5 && links.some(function (p) { return p.indexOf(tk) >= 0; })) || (t2.length > 5 && links.some(function (p) { return p.indexOf(t2) >= 0; })); if (!f && S.it[i].img && S.it[i].img.length) f = [].slice.call(document.querySelectorAll("img")).some(function (e) { return vis(e) && !e.closest("header,footer,nav") && S.it[i].img.indexOf(gorselAd(e)) >= 0; }); if (!f && it.n) { var nm = fold(it.n); f = nm.length > 12 && body.indexOf(nm) >= 0; } if (f) any = true; return f; });
     // Beden: sepetteki satırda yazan beden istenenle birebir tutmazsa ürün yanlıştır (GAP: tükenen beden seçilince sayfadaki eski beden eklenebiliyor)
@@ -1272,6 +1282,8 @@ window.DIPBU_DRV = function (CFG) {
       // Misafir siparişte e-postaya doğrulama kodu (OTP) gönderen form: düğmeye basılmaz, kod istenmeden kullanıcıya bırakılır
       var otpE = [].slice.call(document.querySelectorAll("input")).filter(function (x) { return gorunur(x) && kindOf(x) === "eposta" && otpForm(otpKutu(x)); })[0];
       // Fitmoda'nın giriş penceresinde gizli bir kod kutusu hazır duruyor; kod ancak "Siparişe devam et"te gider (orada basBir durur): önce misafir formu açılır
+      // Üyeliksiz yol o formun dışında, başka sayfaya giden bir bağlantıysa (Colin's) önce ona basılır; bir kez. Sonraki sayfa kod isterse yine durulur
+      if (otpE && gb && !CFG.dry && !S.misafir && CFG.store !== "fitmoda" && gb.tagName === "A" && /^https?:/.test(gb.href) && pathOf(gb.href) !== here() && !otpKutu(otpE).contains(gb) && basBir(gb, "misafir")) { S.misafir = 1; save(); say("guest"); await sleep(600); await sakin(15000); idle = 0; continue; }
       if (otpE && !CFG.dry && CFG.store !== "fitmoda") {
         if (!otpE.value && a) setVal(otpE, a.eposta);
         dur("manual", "Mağaza e-postana kod gönderecek. Mağazanın devam düğmesine bas, gelen kodu gir."); return;
