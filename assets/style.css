@@ -2148,6 +2148,9 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ks-alt{position:absolute;right:12px;bottom:12px}
 .ks .pcard{min-height:95px}
 .ks .p-price{padding-right:92px}
+.ks .pbk{justify-self:start}
+.ks:has(.pbk) .p-price{padding-right:0}   /* düğme "Sepette … TL" etiketinin yanında durur, fiyat satırı serbest */
+@media (max-width:399px){.ks:has(.pbk){flex-wrap:wrap;row-gap:4px}.ks:has(.pbk) .pcard{flex:1 0 100%}.ks:has(.pbk) .ks-alt{position:static;margin-left:auto}}   /* etiketle yan yana sığmıyorsa düğme alt satıra iner */
 @media (max-width:359px){.ks{flex-wrap:wrap;row-gap:4px}.ks .pcard{flex:1 0 100%}.ks-alt{position:static;margin-left:auto}.ks .p-price{padding-right:0}}   /* dar telefonda düğme fiyatın üstüne binmesin */
 /* Dipbu AI sohbet geçmişi: başlıktaki düğme, alt penceredeki liste. Dokunmatikte satır sola kayar, altından "Sil" çıkar */
 .ai-gec{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 9px;margin-left:auto;border:0;border-radius:999px;background:var(--fog);color:var(--ink);font:600 13.5px/1 var(--body,inherit);cursor:pointer;flex:none;transition:transform .1s var(--press)}

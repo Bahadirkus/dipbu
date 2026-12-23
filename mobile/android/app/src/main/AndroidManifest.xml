@@ -45,6 +45,8 @@
         <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_bildirim" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/dipbu_kirmizi" />
+        <!-- Kanal MainActivity.bildirimKanallari'nda kurulur -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="dipbu" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -56,6 +58,11 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
     </application>
+
+    <!-- Fotoğraf çekme: telefonun kamera uygulaması var mı (FotoSecici) -->
+    <queries>
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+    </queries>
 
     <!-- Permissions -->
 

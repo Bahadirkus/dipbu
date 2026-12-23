@@ -669,7 +669,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         case "add": yukleme.adimaGec(0)
         case "tocart": yukleme.adimaGec(1)
         case "login": say(devamli("Giriş yap")); stopBot(); uncover()
-        case "sec": say(devamli("Bedenini seç")); stopBot(); uncover()
+        case "sec": say(devamli(before == "olcu" ? "Ölçünü seç" : "Bedenini seç")); stopBot(); uncover()
         case "self": say("Bilgilerini gir"); stopBot(); uncover()
         case "cart": say(resumeScript.isEmpty ? "Ürünlerin sepette" : devamli("Sepetini kontrol et")); stopBot(); uncover()
         case "bos": say("Ürün eklenemedi"); stopBot(); uncover()      // hiçbir ürün eklenemedi: "Devam et" gösterilmez
