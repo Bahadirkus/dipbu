@@ -73,7 +73,7 @@ k = kur(); await k.tik("18:07:05", {}); bak("anahtar yoksa sınav da yok", !k.S.
 const YB = await import("data:text/javascript;base64," + Buffer.from(fs.readFileSync(new URL("../../api/yayin-bak.js", import.meta.url), "utf8").replace(/import \{ donem \}[^\n]*/, "const donem = " + W.donem.toString().replace(/SAAT/g, "3600e3") + ";")).toString("base64"));
 const yb = () => { const A = {}, S = { ana: { donem: new Date(D0).toISOString(), at: new Date(T(GUN + "12:26:00")).toISOString() }, isler: [], jobs: [], gitti: [], n: 0 }; S.canli = S.ana;
   const D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; } };
-  const cek = async u => { S.n++; if (S.kopuk) throw 0; return Response.json(u.includes("raw.github") ? S.ana : u.includes("dipbu.app") ? S.canli : u.includes("/jobs") ? { jobs: S.jobs } : { workflow_runs: S.isler }); };
+  const cek = async (u, i) => { S.n++; if (S.kopuk) throw 0; if (i && i.method === "POST") { if (u.includes("yayin.yml/dispatches") && JSON.parse(i.body).ref === "main") S.bas = (S.bas || 0) + 1; return new Response(null, { status: 204 }); } return Response.json(u.includes("raw.github") ? S.ana : u.includes("dipbu.app") ? S.canli : u.includes("/jobs") ? { jobs: S.jobs } : { workflow_runs: S.isler }); };
   return { S, bak: (s, haber) => YB.yayinBak({ GITHUB_ANAHTAR: "gizli-deger" }, D, async o => { S.gitti.push(o); return { ok: true }; }, haber, T(GUN + s), cek) }; };
 let y = yb(); y.S.isler = [{ id: 1, status: "completed", conclusion: "success" }]; await y.bak("14:37:00"); bak("yayın: her şey yolundaysa haber yok", !y.S.gitti.length, y.S.gitti);
 y.S.isler.unshift({ id: 2, status: "completed", conclusion: "failure" }); await y.bak("15:07:00"); await y.bak("15:37:00"); bak("yayın: kalan yayın tek kez haber verilir", y.S.gitti.length === 1 && y.S.gitti[0].baslik === "Site yayını durdu", y.S.gitti);
@@ -82,6 +82,16 @@ y.S.jobs = [{ conclusion: "failure" }]; await y.bak("12:37:00", true); bak("yay�
 y = yb(); y.S.canli = { at: new Date(D0 - 12 * 36e5).toISOString() }; await y.bak("12:50:00"); const erken = y.S.gitti.length; y.S.isler = [{ id: 4, status: "queued" }]; await y.bak("13:20:00"); const surerken = y.S.gitti.length; y.S.isler = []; await y.bak("13:20:30"); bak("yayın: fiyat 40 dk siteye çıkmazsa haber, süren yayın varken değil", !erken && !surerken && y.S.gitti.length === 1, y.S.gitti);
 y = yb(); y.S.ana = y.S.canli = { donem: new Date(D0 - 12 * 36e5).toISOString(), at: new Date(D0 - 11 * 36e5).toISOString() }; await y.bak("13:37:00"); const e1 = y.S.gitti.length; await y.bak("13:45:00"); bak("yayın: dönem 100 dakikada okunmadıysa haber", !e1 && y.S.gitti.length === 1 && y.S.gitti[0].baslik === "Fiyatlar güncellenmedi", y.S.gitti);
 y = yb(); y.S.kopuk = 1; await y.bak("14:37:00"); bak("yayın: ağ hatasında yanlış haber yok", !y.S.gitti.length);
+
+{ const an = s => new Date(T(GUN + s)).toISOString(), is = (id, s, conclusion = "failure", event = "workflow_dispatch") => ({ id, status: "completed", conclusion, event, updated_at: an(s) });
+  y = yb(); y.S.canli = { at: new Date(D0 - 12 * 36e5).toISOString() }; y.S.isler = [is(11, "12:50:00")];
+  await y.bak("12:51:00", true); await y.bak("13:07:00"); bak("yayın yeniden: ilk 25 dakikada başlatmaz", !y.S.bas);
+  await y.bak("13:37:00"); bak("yayın yeniden: bekleyen fiyat için kendiliğinden başlatır", y.S.bas === 1, y.S.bas);
+  y.S.isler.unshift({ id: 12, status: "in_progress", event: "workflow_dispatch" }); await y.bak("13:39:00"); bak("yayın yeniden: süren yayın varken başlatmaz", y.S.bas === 1);
+  y.S.isler[0] = is(12, "13:50:00"); await y.bak("14:37:00"); bak("yayın yeniden: yine kalırsa yeniden dener, haber tek kalır", y.S.bas === 2 && y.S.gitti.length === 1, [y.S.bas, y.S.gitti]);
+  for (const s of ["15:07:00", "15:37:00", "16:07:00", "16:37:00", "17:07:00"]) await y.bak(s); bak("yayın yeniden: aynı fiyatlar için en çok 5", y.S.bas === 5, y.S.bas);
+  y.S.canli = y.S.ana; await y.bak("17:37:00"); bak("yayın yeniden: fiyatlar canlıdaysa durur", y.S.bas === 5);
+  y = yb(); y.S.isler = [is(13, "12:50:00", "failure", "push")]; await y.bak("14:37:00"); bak("yayın yeniden: yalnız kod yayını kaldıysa başlatmaz", !y.S.bas && y.S.gitti.length === 1); }
 
 // --- Bir mağazanın ürünleri birden azaldı (pencere.js azalan) ---
 { const t0 = T(GUN + "00:26:00"), oz = (n, onceki, saat = 0, ek = {}) => P.ozet({ at: new Date(t0 + saat * 36e5).toISOString(), stores: [Object.assign({ store: "jeanslab", items: 9, lm: "", kat: n, beden: { neden: { "okuma-eski": 3300 } } }, ek)] }, onceki, []);
@@ -100,6 +110,6 @@ y = yb(); y.S.kopuk = 1; await y.bak("14:37:00"); bak("yayın: ağ hatasında ya
 const { veriMi, uyariMi } = require("../yayin-kapisi.js"), BOT = "dipbu-bot@users.noreply.github.com", VER = ["data/products.js", "data/detay/gap.js", "data/yenileme.json", "indirim/x-1.html", "index.html", "tools/feed/last-run.json", "sitemap.xml"];
 bak("kapı: yalnız botun ürettiği dosyalar veri yayınıdır", veriMi([BOT, BOT], VER));
 bak("kapı: araya kod girdiyse bütün testler zorunlu", !veriMi([BOT, "biri@x"], VER) && ["assets/app.js", "sw.js", "tools/feed/run.js", "api/worker.js", ".github/workflows/feed.yml", "data/uygulama.js", "assets/app.css"].every(d => !veriMi([BOT], VER.concat(d))) && !veriMi([], []));
-bak("kapı: kombin önerisi uyarı olur", ["AI senaryo: doğa yürüyüşü kombini · kadin", "AI senaryo (hatalı model planı): koşu için kombin · erkek", "günün kombini: sayfada toplam, Kaydet, Paylaş"].every(uyariMi));
-bak("kapı: ürün, fiyat, stok, beden, sepet ve bilinmeyen test durdurur", ["AI: toplam fiyat yazıyor", "AI: JS hatası yok", "günün kombini: bugün kadın ve erkek için en az 3 parça, her parça fotoğraflı, bağlantılı, fiyatlı", "gizlenen ürün: kombindeki parça aynı ürün kalıyor", "sepet: x", "arama: x", "yeni bir test", "AI (21 Aralık): beden M seçiliyken parça adaylarında bedeni bilinmeyen ürün yok", "fiyat takibi"].every(a => !uyariMi(a)));
+bak("kapı: kombin önerisi uyarı olur", ["AI senaryo: doğa yürüyüşü kombini · kadin", "AI senaryo (hatalı model planı): koşu için kombin · erkek", "kampanya: mağaza sayfasında yalnız geçerli olanlar", "kampanya: gün içinde bitenin saati yazar, kapsamı “Seçili ürünler”", "günün kombini: sayfada toplam, Kaydet, Paylaş"].every(uyariMi));
+bak("kapı: ürün, fiyat, stok, beden, sepet ve bilinmeyen test durdurur", ["kampanya: JS hatası yok", "kampanya: hiç kampanya yoksa bölüm yok, ürünler duruyor", "AI: toplam fiyat yazıyor", "AI: JS hatası yok", "günün kombini: bugün kadın ve erkek için en az 3 parça, her parça fotoğraflı, bağlantılı, fiyatlı", "gizlenen ürün: kombindeki parça aynı ürün kalıyor", "sepet: x", "arama: x", "yeni bir test", "AI (21 Aralık): beden M seçiliyken parça adaylarında bedeni bilinmeyen ürün yok", "fiyat takibi"].every(a => !uyariMi(a)));
 console.log(kaldi ? kaldi + " test başarısız" : "hepsi geçti"); process.exit(kaldi ? 1 : 0);
