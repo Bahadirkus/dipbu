@@ -1493,7 +1493,7 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 }
 .sheet .mnk-sr + .note{margin-bottom:12px}
 /* Yapay zekâ sonucunu bildirme: üç yerde aynı satır */
-.bildir{padding:0 16px;font-size:13.5px;color:var(--muted)}
+.bildir{font-size:13.5px;color:var(--muted)}
 .bildir p{margin:8px 0;font-size:13.5px;color:var(--muted)}
 .bildir-ac{min-height:44px;padding:0;font-size:13.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .aim .bildir{padding:0 0 0 36px}
