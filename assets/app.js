@@ -8514,6 +8514,17 @@
     if (stack.length > 1) history.back();
     else { stack.length = 0; go(parent || "#/"); }
   }
+  /* iPhone uygulamasında sol kenardan sağa kaydırınca geri gidilir. Hareketi iOS'un kendisi çizer (CapacitorView.swift, DipbuGeri) ve geçmişte
+     bir adım geri gider; burada yalnız ne zaman açık olduğu söylenir: gidilecek sayfa varken, alt pencere ya da yüz tarama ekranı açık değilken.
+     Ekranlar tek tek haber vermez: sayfa ve üstüne açılanlar izlenir. Sitede Safari'nin, Android'de telefonun kendi hareketi çalışır. */
+  if (NATIVE && NP.DipbuGeri && window.MutationObserver) (function () {
+    let son = null;
+    const bak = () => {
+      const acik = stack.length > 1 && !document.querySelector("#sheet, .tr"); if (acik === son) return;
+      son = acik; try { const s = NP.DipbuGeri.izin({ acik }); if (s && s.catch) s.catch(() => {}); } catch (e) {}
+    };
+    const g = new MutationObserver(bak); g.observe(document.body, { childList: true }); g.observe(document.getElementById("app"), { childList: true }); bak();
+  })();
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* Sayfanın başına dön. Tarayıcının kendi yumuşak kaydırması bazı ortamlarda (uygulama içi görünüm)

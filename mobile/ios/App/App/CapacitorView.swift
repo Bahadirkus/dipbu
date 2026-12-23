@@ -21,6 +21,7 @@ class DipbuBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(StoreCartPlugin())
         bridge?.registerPluginInstance(DipbuGirisPlugin())
         bridge?.registerPluginInstance(DipbuSatinPlugin())
+        bridge?.registerPluginInstance(DipbuGeriPlugin())
         // Uygulamanın kendi ekranında iki parmakla yakınlaştırma ve kenardan taşma yok.
         webView?.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView?.scrollView.bouncesZoom = false
@@ -38,6 +39,40 @@ class DipbuBridgeViewController: CAPBridgeViewController {
         }
     }
     #endif
+}
+
+// MARK: - Kenardan kaydırarak geri
+// Sayfa geçişini iOS'un kendi hareketi çizer (parmağı izleme, alttaki sayfanın kayması, gölge, yarıda bırakınca dönme).
+// Ayar bir kez açılır ve açık kalır: kapatılırsa iOS önceki sayfaların görüntüsünü saklamaz, altta boş sayfa çıkar.
+// Uygun olmayan anda (alt pencere, yüz tarama) yalnızca parmak hareketi durdurulur. İleri gitme hareketi hiç yok: uygulamalarda böyle bir alışkanlık yok,
+// sağ kenardan başlayan yatay listelerle de çakışırdı.
+
+@objc(DipbuGeriPlugin)
+public class DipbuGeriPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "DipbuGeriPlugin"
+    public let jsName = "DipbuGeri"
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "izin", returnType: CAPPluginReturnPromise)]
+
+    override public func load() {
+        DispatchQueue.main.async { [weak self] in
+            self?.bridge?.webView?.allowsBackForwardNavigationGestures = true
+            self?.uygula(false)
+        }
+    }
+
+    private func uygula(_ acik: Bool) {
+        for case let g as UIScreenEdgePanGestureRecognizer in bridge?.webView?.gestureRecognizers ?? [] {
+            g.isEnabled = acik && g.edges == .left
+        }
+    }
+
+    @objc func izin(_ call: CAPPluginCall) {
+        let acik = call.getBool("acik") ?? false
+        DispatchQueue.main.async { [weak self] in
+            self?.uygula(acik)
+            call.resolve()
+        }
+    }
 }
 
 // MARK: - Mağaza sepeti
