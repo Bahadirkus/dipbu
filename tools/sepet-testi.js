@@ -512,16 +512,18 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   /* 29) Giriş sayfasında çerez penceresi: reddedince sayfayı yenileyen mağazada (Hatemoğlu, ortaklık bağlantısıyla giriş) sepete geçiş iptal
      oluyordu. Sepete geçilene kadar basılmaz; sepet sayfasında, ürün ekleme adımında, kullanıcı devraldıysa basılır */
   const APP = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8"), PB = APP.indexOf("const INJ_PREP = ") + 17, PREP = APP.slice(PB, APP.indexOf("\n  };", PB) + 4);
-  const cerez = async (ad, yol, run, sur, on, bekl) => { const p = sayfa("https://magaza.test" + yol, '<div role="dialog">Çerez<button id="r">Tümünü reddet</button></div>', on); let n = 0;
-    p.w.Element.prototype.closest.call(p.w.document.getElementById("r"), "div"); Object.defineProperty(p.w.HTMLElement.prototype, "innerText", { configurable: true, get() { return this.textContent; } });
-    p.w.document.getElementById("r").addEventListener("click", () => n++); p.w.eval("(" + PREP + ")(" + JSON.stringify(run) + "," + sur + ");0"); await bekle(2500);
+  const cerez = async (ad, yol, run, sur, on, bekl, html) => { const p = sayfa("https://magaza.test" + yol, html || '<div role="dialog">Çerez<button id="r">Tümünü reddet</button></div>', on); let n = 0;
+    Object.defineProperty(p.w.HTMLElement.prototype, "innerText", { configurable: true, get() { return this.textContent; } });
+    p.w.document.querySelector("#r,[data-r]").addEventListener("click", () => n++); p.w.eval("(" + PREP + ")(" + JSON.stringify(run) + "," + sur + ");0"); await bekle(2500);
     bak("çerez penceresi: " + ad, n === bekl, "basıldı " + n); p.w.close(); };
   const drm = (run, step) => w => w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, step }));
   is.push(cerez("giriş sayfasında basılmaz", "/urun-1", "r5", 1, null, 0), cerez("sürücü sepete geçerken basılmaz", "/urun-1", "r5", 1, drm("r5", "bos"), 0),
     cerez("sepet sayfasında reddedilir", "/sepet", "r5", 1, drm("r5", "bos"), 1), cerez("ürün ekleme adımında reddedilir", "/urun-1", "r5", 1, drm("r5", "add"), 1),
     cerez("kullanıcı devraldıysa reddedilir", "/urun-1", "r5", 1, w => w.sessionStorage.setItem("dipbuStop", "1"), 1),
     cerez("servis çalışırken basılmaz", "/", "r5", 0, w => { w.__dipbuBek = Date.now(); }, 0), cerez("servis bitince sonraki sayfada reddedilir", "/orders/checkout/", "r5", 0, null, 1),
-    cerez("yalnız bağlantıyla sepet kuran mağazada reddedilir", "/", null, 0, null, 1));
+    cerez("yalnız bağlantıyla sepet kuran mağazada reddedilir", "/", null, 0, null, 1),
+    cerez("Cookiebot: düğme ve sarmalayanının kimliğinde cookie geçer, reddedilir", "/urun-1", null, 0, null, 1, '<div id="CybotCookiebotDialog"><p>Çerezleri kullanıyoruz</p><div id="CookiebotButtons"><button data-r id="CookiebotDecline">Reddet</button></div></div>'),
+    cerez("çerezle ilgisi olmayan Reddet'e basılmaz", "/urun-1", null, 0, null, 0, '<div role="dialog"><p>Bildirim almak ister misin?</p><button id="r">Reddet</button></div><footer>Çerez politikası</footer>'));
   await Promise.all(is);
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");
   process.exit(kalan ? 1 : 0);

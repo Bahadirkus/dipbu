@@ -2873,6 +2873,14 @@
       } catch (e) { return false; }
     };
     var RX = /^(tüm çerezleri reddet|tüm çerezlerin kullanımı(nı)? reddet|tümünü reddet|hepsini reddet|sadece zorunlu( çerezler(i kabul et)?)?|yalnızca (zorunlu|gerekli)( çerezler)?|zorunlu çerezler(le devam et)?|reject all( cookies)?)$/;
+    // Yalnız "Reddet" yazan düğme çerez penceresinin içindeyse sayılır. Cookiebot'ta (Ayakkabı Dünyası) düğmenin ve sarmalayanlarının kendi
+    // kimliğinde de "cookie" geçer: en yakın kutuda durulmaz, "çerez" yazan kutuya kadar çıkılır
+    var cerezMi = function (e) {
+      if (e.id === "CybotCookiebotDialogBodyButtonDecline") return true;
+      for (var p = e.parentElement; p && p !== document.body; p = p.parentElement)
+        if (/çerez/i.test((p.textContent || "").slice(0, 3000)) && (p === e.parentElement || p.matches("[role=dialog],[aria-modal=true],[class*=cookie i],[class*=cerez i],[id*=cookie i],[class*=modal i],form"))) return true;
+      return false;
+    };
     var n = 0, tm = setInterval(function () {
       if (bekle()) return;
       if (++n > 40) return clearInterval(tm);
@@ -2882,7 +2890,7 @@
         var c = roots[r].querySelectorAll("[data-name],button,a,[role=button]");
         for (var i = 0; i < c.length; i++) {
           var e = c[i], t = String(e.innerText || e.textContent || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("tr");
-          if ((e.getAttribute("data-name") === "Tümünü Reddet" || RX.test(t) || (t === "reddet" && /çerez/i.test(((e.closest("[role=dialog],[aria-modal=true],[class*=cookie i],[class*=cerez i],[id*=cookie i],[class*=modal i],form") || e.parentElement || e).textContent || "").slice(0, 3000)))) && e.getClientRects().length) { hit = e; break; }
+          if ((e.getAttribute("data-name") === "Tümünü Reddet" || RX.test(t) || (t === "reddet" && cerezMi(e))) && e.getClientRects().length) { hit = e; break; }
         }
       }
       if (hit) {
