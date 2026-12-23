@@ -233,7 +233,8 @@ window.DIPBU_DRV = function (CFG) {
 
   /* ---------- beden seçimi ---------- */
   var SZ_NONE = /^(STD|STANDART|STANDARD|TEKEBAT|TEKBEDEN|ONESIZE|TEK|U|NS|-|)$/;
-  var nz = function (v) { return String(v == null ? "" : v).toLocaleUpperCase("tr").replace(/İ/g, "I").replace(/\s+/g, "").replace(",", ".").replace(/^(\d+)\.0$/, "$1").replace(/(BEDEN|NUMARA)$/, "").replace(/^(\d+(?:-\d+)?)(?:YAŞ|YAS|Y)$/, "$1Y").replace(/^(\d+-\d+)(?:AY|M)$/, "$1AY").replace(/(^|[\/-])([2-6])X(?=[SL](?:$|[\/-]))/g, function (m, b, n) { return b + Array(+n + 1).join("X"); }); };      // "2XL" = "XXL": listemiz hepsini tek yazıma çevirir, Dagi, Columbia ve Sportive "2XL" yazar      // "3-4 Yaş" = "3-4Y" (Puma) · "6-12 Ay" = "6-12M" (GAP)
+  var nz = function (v) { return String(v == null ? "" : v).toLocaleUpperCase("tr").replace(/İ/g, "I").replace(/\s+/g, "").replace(",", ".").replace(/^(\d+)\.0$/, "$1").replace(/(BEDEN|NUMARA)$/, "").replace(/^(\d+(?:-\d+)?)(?:YAŞ|YAS|Y)$/, "$1Y").replace(/^(\d+-\d+)(?:AY|M)$/, "$1AY").replace(/(^|[\/-])([2-6])X(?=[SL](?:$|[\/-]))/g, function (m, b, n) { return b + Array(+n + 1).join("X"); }).replace(/(\d)[X*×](?=\d)/g, "$1X").replace(/^(\d+(?:\.\d+)?(?:X\d+(?:\.\d+)?)+)CM$/, "$1"); };
+  // "2XL" = "XXL": listemiz hepsini tek yazıma çevirir, Dagi, Columbia ve Sportive "2XL" yazar · "50x85 cm" = "50X85" (Linens sepeti cm yazmaz) · "3-4 Yaş" = "3-4Y" (Puma) · "6-12 Ay" = "6-12M" (GAP)
   var SZ_CTX = /beden|size|numara|varia|varya|option|swatch|attribute|ozellik|asorti/i, CARD = /product-?item|product-?card|productcard|product_card|product-?box|recommend|similar|benzer|carousel|related|cross|upsell|listing|list-item/i;
   var OFF = /disabled|passive|pasif|out-?of-?stock|outofstock|stokta-?yok|unavailable|sold-?out|no-?stock|tukendi|not-?available|inactive|is-off/i;
   function ctxScore(el) {
@@ -626,12 +627,14 @@ window.DIPBU_DRV = function (CFG) {
     return ok;
   }
   // Mağazanın sepetinde bu ürünün satırında yazan beden(ler). Okunamıyorsa boş döner
+  // "Çift Kişilik XL", "50 x 85 x 3": ölçünün devamı varsa istenen ölçü değildir, okunmamış sayılır
+  function olcuSurer(want, son) { son = String(son || ""); return /KIŞILIK$/.test(want) ? !!son && !/^(adet|renk|fiyat|\d)/i.test(son) : /^\d.*X\d/.test(want) && /^[x*×+]/i.test(son); }
   function bedenOku(t, want) {
-    var o = [], m, rx = /(?:^|[\s|,;(])(?:beden|numara|ölçü|size)\s*[:：]?\s*([^\n|,;]{1,18})/gi;
+    var o = [], m, rx = /(?:^|[\s|,;(])(?:beden|numara|ölçü|size|ebat|boyut)\s*[:：]?\s*([^\n|,;]{1,18})/gi;
     while ((m = rx.exec(String(t || "")))) {
       var v = m[1].trim(), par = v.split(/\s+/), tam = "";
       // "S REG" gibi iki parçalı beden: istenen beden satırın başında birebir yazıyorsa o okunur ("S" istenip "S REG" yazıyorsa aynı sayılmaz)
-      for (var n = 1; n <= par.length; n++) if (nz(par.slice(0, n).join(" ")) === want && !/^(reg|regular|petite|tall|long|short|kisa|uzun|normal)$/.test(fold(par[n] || ""))) tam = par.slice(0, n).join(" ");
+      for (var n = 1; n <= par.length; n++) if (nz(par.slice(0, n).join(" ")) === want && !/^(reg|regular|petite|tall|long|short|kisa|uzun|normal)$/.test(fold(par[n] || "")) && !olcuSurer(want, par[n])) tam = par.slice(0, n).join(" ");
       if (tam) { if (o.indexOf(tam) < 0) o.push(tam); continue; }
       var k = v.match(/^(\d+(?:[.\/-]\d+)?\s*(?:YAŞ|YAS|AY)(?![a-zçğıöşü])|\d+(?:[.\/xX-]\d+)*(?:\s*CM)?|(?:\d?X{0,4}[SL]|M)(?:\/(?:\d?X{0,4}[SL]|M))?)(?=$|[\s)])/i);
       if (!k) continue;
