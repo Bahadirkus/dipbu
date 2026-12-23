@@ -163,6 +163,12 @@
   }
   var KB_ROL = { dis: "dış giyim", ceket: "ceket", ust: "üst", alt: "alt", tek: "elbise", ayak: "ayakkabı", canta: "çanta", atki: "atkı", kemer: "kemer", ek: "" };
   var kbUrl = function (u) { return /^https:\/\//.test(u || "") ? esc(u) : ""; };
+  // Uygulamadaki "Bildir" (api/hak.js bildirYaz): kimin bildirdiği tutulmaz
+  function bildirilen() {
+    var B = G.bildir; if (!B) return "";
+    var Y = { mankende: "Mankende gör", kendinde: "Kendinde gör", ai: "Dipbu AI" }, N = { uygunsuz: "Uygunsuz", yanlis: "Hatalı", diger: "Diğer" };
+    return "<h2>Bildirilen yapay zekâ sonuçları</h2>" + tablo(["Tarih", "Yer", "Neden", "Ürünler"], B.l.map(function (r) { return [tarih(r.t), Y[r.yer] || "–", N[r.neden] || "–", r.urunler.map(esc).join("<br>") || "–"]; }), "Bildirim yok.", [1, 2, 3]);
+  }
   function kombinKart(x) {
     var k = x.k, ok = k && k.durum === "ok", P = x.parcalar, r = ok ? API.replace("/hak/yonetim", "/manken/") + esc(k.anahtar) + ".jpg" : "";
     var ne = ok ? '<span class="iyi">Görsel ürünlere uyuyor</span>' : !k ? "<span>Görsel sırada</span>" : '<span class="eksi">' + (k.elle ? "Görseli kaldırdın" : "Görsel uymadı: " + esc(k.fark.map(function (f) { return ((KB_ROL[f.rol] || "") + " " + f.ne.join(", ")).trim(); }).join("; "))) + "</span>";
@@ -182,6 +188,7 @@
     if (SG && SG.uye.appleIptal && SG.uye.appleIptal.t && !SG.uye.appleIptal.gecerli) l.push(["urunler", "Apple anahtarı çalışmıyor", "Hesap silinince Apple bağlantısı iptal edilemiyor"]);
     if (G.geri && !G.geri.ok) l.push(["urunler", "Üye kaydını geri yükleme denemesi çalışmadı", tarih(G.geri.t)]);
     if (k && k.sinir && k.ucretsiz >= k.sinir * .5) l.push(["urunler", "Ücretsiz görsel üretimi çok yükseldi", sayi(k.ucretsiz) + " / " + sayi(k.sinir)]);
+    if (G.bildir && G.bildir.hafta) l.push(["kombin", "Son 7 günde bildirilen yapay zekâ sonucu", sayi(G.bildir.hafta)]);
     if (k && k.kotaDolu) l.push(["urunler", "Görsel üretilemiyor", "Cloudflare'in aylık görsel küçültme hakkı doldu"]);
     if (G.fiyatMagaza.anahtar && G.fiyatMagaza.hata) l.push(["fiyatlar", "App Store fiyatları okunamıyor", esc(G.fiyatMagaza.hata)]);
     if (G.fiyatGoogle.hata) l.push(["fiyatlar", "Google Play fiyatları okunamıyor", esc(G.fiyatGoogle.hata)]);
@@ -232,10 +239,10 @@
   var SAYFA = {
     kombin: function () {
       var o = baslik("Kombinler", secici("kbh", [["0", "Bu hafta"], ["-1", "Gelecek hafta"], ["1", "Geçen hafta"], ["2", "2 hafta önce"], ["3", "3 hafta önce"]], String(KBH)));
-      if (!KB) return o + '<p class="not">Yükleniyor…</p>';
+      if (!KB) return o + '<p class="not">Yükleniyor…</p>' + bildirilen();
       var l = kombinHafta(KBH), v = (KB.kayit || []), iyi = v.filter(function (k) { return k.durum === "ok"; }).length;
       o += '<p class="hata" id="kbhata" role="alert">' + esc(KB.hata || "") + "</p>" + (l.length ? '<div class="kombinler">' + l.map(kombinKart).join("") + "</div>" : '<p class="not">Bu haftada kombin yok.</p>');
-      return o + '<p class="not">Son 40 günde ' + sayi(v.length) + " kombin denendi, " + sayi(iyi) + " tanesinin görseli ürünlere uydu. Denetim masrafı " + usd(KB.usd) + (KB.sinir ? " / " + usd(KB.sinir) : "") + (KB.bit ? ", deneme " + gun(Date.parse(KB.bit)) + " günü biter." : ".") + "</p>";
+      return o + '<p class="not">Son 40 günde ' + sayi(v.length) + " kombin denendi, " + sayi(iyi) + " tanesinin görseli ürünlere uydu. Denetim masrafı " + usd(KB.usd) + (KB.sinir ? " / " + usd(KB.sinir) : "") + (KB.bit ? ", deneme " + gun(Date.parse(KB.bit)) + " günü biter." : ".") + "</p>" + bildirilen();
     },
     ozet: function () {
       var d = DONEM === "tumu" ? "ay" : DONEM, b = V[d], p = V[ONCE[d][0]] || {}, g = G.donem[d], u = uyarilar(), od = ONCE[d][1];
