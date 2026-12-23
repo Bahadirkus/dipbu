@@ -1,7 +1,7 @@
 /* Teslimat adresindeki e-postayı doğrulama (22 Aralık 2026): POST /eposta/kod { eposta } → 6 haneli kod gider; POST /eposta/dogrula { eposta, kod }.
    Üyelik gerekmez. Adres hiçbir yere yazılmaz: kod süresince ve günlük sınır için yalnızca anahtarlı özeti durur, 1 gün sonra silinir. Kod da özet
    olarak durur. Gönderim: Cloudflare Email Service ([[send_email]] EMAIL). Alan adı orada açılmadıysa, günlük kota dolduysa { kapali: true } döner;
-   uygulama o zaman adresi ikinci kez yazdırır. */
+   uygulama o zaman ödemeye geçirmez, yeniden denetir (eski paketler adresi ikinci kez yazdırır). */
 import { DurableObject } from "cloudflare:workers";
 const DK = 60e3, GUN = 864e5, KOD_SURE = 10 * DK, BEKLE = DK, DENEME = 5;
 const SINIR = { e: 5, c: 10, i: 40, t: 1500 };   // günde: aynı adrese, aynı cihazdan, aynı ağdan (mobil hatlar ortak adres kullanır), toplam

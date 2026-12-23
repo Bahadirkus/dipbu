@@ -946,6 +946,7 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--ink)}
 .adr-say{font-size:12.5px;line-height:1.4;color:var(--muted);text-align:right}
 .adr-say.dolu{color:var(--red);font-weight:600}
+#ep-durum{text-align:left}
 .fld-err{grid-column:1 / -1;margin:0;padding:10px 12px;border-radius:10px;background:var(--red-soft);color:var(--red);font-size:14px;font-weight:600}
 .addr-form .note{grid-column:1 / -1}
 
