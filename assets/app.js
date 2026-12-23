@@ -8160,7 +8160,16 @@
   function pencereKaydi() {
     if (PG.geri) { PG.is = () => { if (document.getElementById("sheet")) pencereKaydi(); }; return; }   // önceki pencerenin kaydı henüz geri alınıyor
     if (PG.ust) return;                             // pencereden pencereye geçiş: aynı kayıt kullanılır
+    geriGor("simdi", routeNow());
     try { history.pushState({ pencere: 1 }, ""); PG.ust = true; } catch (e) {}
+  }
+  /* iPhone uygulaması: sayfadan ayrılırken, yeni sayfa çizilmeden hemen önce haber verilir; uygulama ekrandaki sayfanın görüntüsünü kenardan geri
+     hareketi için saklar (CapacitorView.swift, SayfaYedegi). elle: ayrılınan kayıt dokunuşla mı açılmıştı; değilse iOS o kaydı atlayabilir, görüntüsü kullanılmaz. */
+  let gorElle = true;
+  function geriGor(y, h) {
+    if (!NATIVE || !NP.DipbuGeri) return;
+    try { window.webkit.messageHandlers.dipbuGeri.postMessage({ y, h, elle: gorElle }); } catch (e) {}
+    gorElle = !!(navigator.userActivation && navigator.userActivation.isActive);
   }
   const acikPencere = () => { const el = document.getElementById("sheet"); return el && !el.dataset.kapaniyor ? el : null; };
   function pencereSakla(el, h) {                    // yeni sayfa yığına eklenmeden önce çağrılır
@@ -8479,7 +8488,7 @@
     let back = false;
     if (yerine) { yerine = false; stack[Math.max(0, stack.length - 1)] = h; }   // goReplace: geçmişe kayıt eklenmedi, yığına da eklenmez
     else if (stack.length > 1 && stack[stack.length - 2] === h) { stack.pop(); back = true; }
-    else { if (pen) pencereSakla(pen, onceki); stack.push(h); }
+    else { if (pen) pencereSakla(pen, onceki); if (PG.yerinde) PG.yerinde = false; else geriGor("geri", onceki); stack.push(h); }
     if (stack.length > 60) { const n = stack.length - 60; stack.splice(0, n); PG.sakli.forEach(s => { s.y -= n; }); }
     current = h;
     if (h.startsWith("#/hosgeldin")) { welcomeStep = 1; tmpPerks = null; }
@@ -8488,7 +8497,7 @@
     const pa = Object.assign({}, parse(onceki).params), pb = Object.assign({}, parse(h).params); delete pa.n; delete pb.n;
     const suzgecDegisti = ayniEkran && !back && JSON.stringify(pa) !== JSON.stringify(pb);
     render({ scroll: ayniEkran ? window.scrollY : (back || (yerinde && h === "#/ai")) && scrollPos[h] != null ? scrollPos[h] : 0, keepChips: ayniEkran });
-    if (back) pencereDon(h);
+    if (back) { pencereDon(h); if (NATIVE && NP.DipbuGeri) requestAnimationFrame(() => requestAnimationFrame(() => { try { window.webkit.messageHandlers.dipbuGeri.postMessage({ y: "hazir" }); } catch (e) {} })); }   // geri gelinen sayfa çizildi
     if (suzgecDegisti) listeBasinaDon();
   }
   function listeBasinaDon() {
@@ -8506,7 +8515,8 @@
     /* Safari motoru (iPhone uygulaması) location.replace("#…") sonrası eski kaydın pencere durumunu korur: kapanan pencere hâlâ geçmişte sanılıp
        geri alınıyor, yeni sayfa açılmadan kapanıyordu (sepette "Yeni adres ekle", süzgeçte "Uygula"). replaceState durumu da değiştirir. */
     if (!PATHS && !ust) { location.hash = h; return; }
-    history[ust ? "replaceState" : "pushState"](null, "", urlOf(h)); onRoute();
+    PG.yerinde = ust;   // pencere kaydının yerine yazıldı: ayrılınan sayfanın görüntüsü pencere açılmadan önce alındı
+    history[ust ? "replaceState" : "pushState"](null, "", urlOf(h)); onRoute(); PG.yerinde = false;
   }
   function goReplace(h) {     // geçmişe eklemeden git: geçmişteki son kayıt bu adres olur (yığın da öyle)
     h = kEkle(h);
