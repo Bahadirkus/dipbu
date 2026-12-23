@@ -38,12 +38,12 @@ const uyg = () => kadar(() => Sayfa.bagla(x => /^https:\/\/localhost/.test(x.url
 const tus = k => adb("shell", "input", "keyevent", k);
 const onde = () => (adbS("shell", "dumpsys", "activity", "activities").match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=].*/) || [""])[0];
 const baslat = () => adb("shell", "monkey", "-p", PK, "-c", "android.intent.category.LAUNCHER", "1");
-// Öğenin ortasına gerçek dokunuş (WebView ekranın tamamını kaplar)
+// Öğenin ortasına gerçek (isTrusted) dokunuş; sayfa ekrandaki yerinden bağımsız
 async function dokun(p, sec) {
-  const k = await p.js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length);if(!e)return null;e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,devicePixelRatio]})()`);
-  if (!k) return false; await bekle(300);
-  const y = await p.js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length);const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,devicePixelRatio]})()`);
-  adb("shell", "input", "tap", String(Math.round(y[0] * y[2])), String(Math.round(y[1] * y[2]))); await bekle(700); return true;
+  const bul = `[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length)`;
+  if (!await p.js(`(()=>{const e=${bul};if(e)e.scrollIntoView({block:"center"});return !!e})()`)) return false; await bekle(500);
+  const [x, y] = await p.js(`(()=>{const r=${bul}.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`), m = { x, y, button: "left", clickCount: 1 };
+  await p.gonder("Input.dispatchMouseEvent", { type: "mousePressed", ...m }); await p.gonder("Input.dispatchMouseEvent", { type: "mouseReleased", ...m }); await bekle(700); return true;
 }
 
 /* ---------- Uygulamanın kendisi ---------- */
@@ -69,7 +69,7 @@ async function uygulama() {
   await p.js("location.hash='#/ai'"); await bekle(1800); foto("05-ai");
   await p.js("location.hash='#/magazalar'"); await bekle(1500); foto("06-magazalar");
   await p.js("location.hash='#/'"); await bekle(1500);
-  if (await dokun(p, "[data-sort-open],[data-filter-open],.fbar button")) {
+  if (await dokun(p, ".fbar [data-fopen]")) {
     const v = await p.js("!!document.getElementById('sheet')");
     if (v) { foto("07-pencere"); const h = await p.js("location.hash"); tus("KEYCODE_BACK"); await bekle(1200); ok("geri: açık pencereyi kapatır, sayfa kalır", await p.js("!document.querySelector('#sheet.open')") && await p.js("location.hash") === h, h); }
     else ok("süzgeç penceresi açılıyor", false);
@@ -84,7 +84,7 @@ async function uygulama() {
   ok("satın alma isteği takılmıyor", !/TAKILDI/.test(sat), sat);
   // Hatırlatma bildirimi
   adbS("shell", "pm", "grant", PK, "android.permission.POST_NOTIFICATIONS");
-  const bil = await p.js(`Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:7,title:"Deneme",body:"Bildirim simgesi",schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true}}]}).then(()=>"tamam",e=>"hata: "+e.message)`);
+  const bil = await p.js(`Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:7,title:"Deneme",body:"Bildirim simgesi",schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true},isExactNotification:false}]}).then(()=>"tamam",e=>"hata: "+e.message)`);
   const geldi = await kadar(() => /pkg=app\.dipbu/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 90000, 3000);
   ok("hatırlatma bildirimi geliyor", geldi, bil); adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1500); foto("08-bildirim"); adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800);
   // Giriş sayfası (tarayıcı penceresi) ve oradan dönüş

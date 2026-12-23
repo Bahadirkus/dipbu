@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 45
     env:
       IMAJ: "system-images;android-36;google_apis;x86_64"
-      MAGAZALAR: ${{ inputs.magazalar || 'dagi madamecoco' }}
+      MAGAZALAR: ${{ inputs.magazalar || '' }}
       YALNIZ_MAGAZA: ${{ inputs.yalniz }}
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
@@ -63,6 +63,13 @@ jobs:
             if adb logcat -d | grep -A12 "FATAL EXCEPTION" | tee cikti/yayin-cokme.txt | grep -q .; then echo "Yayın derlemesi çöktü"; K=1; fi
             adb shell pidof app.dipbu >/dev/null || { echo "Yayın derlemesi açık değil"; K=1; }
           fi
+          # GECICI: ekran görüntüleri günlüğe
+          pip install -q pillow --break-system-packages; python3 -c "
+          import glob
+          from PIL import Image
+          for f in glob.glob('cikti/*.png'):
+              i=Image.open(f).convert('RGB'); i.thumbnail((420,1000)); i.save(f[:-3]+'jpg',quality=60)"
+          echo BAS_B64; tar cz -C cikti --exclude=*.png . | base64 -w 1000; echo SON_B64
           exit $K
       - uses: actions/upload-artifact@v4
         if: always()
