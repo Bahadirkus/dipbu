@@ -450,7 +450,7 @@ function secim(hepsi) {
 /* Fiyat geçmişi (HISTORY_FILE): mağaza → ürün adresi → [[gün, fiyat], ...]; gün = 2026-12-01'den beri geçen gün.
    Yalnızca fiyat değişince yeni kayıt eklenir; iki kayıt arasında fiyat sabit kabul edilir (basamak eğrisi).
    180 günden eski kayıtlar silinir (en son kayıt kalır); 60 gündür görülmeyen ürün çıkarılır.
-   Dosya depoda değil, "fiyat-gecmisi" dalında tek commit olarak durur (workflow her seferinde üzerine yazar). */
+   Dosya depoda değil, "fiyat-gecmisi" dalında mağaza başına bölünmüş durur (gecmis-bol.js; tek commit, workflow her seferinde üzerine yazar). */
 const D0 = Date.UTC(2026, 11, 1);
 const gun = Math.floor((Date.now() + 3 * 3600e3 - D0) / 864e5);
 function hYukle(file) {

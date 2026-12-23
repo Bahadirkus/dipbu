@@ -49,7 +49,7 @@ jobs:
           DUSEN_FILE: /tmp/dusenler.json
           ZORLA: "1"
         run: |
-          git fetch -q --depth 1 origin fiyat-gecmisi && git show FETCH_HEAD:history.json > /tmp/history.json
+          git fetch -q --depth 1 origin fiyat-gecmisi && mkdir -p /tmp/hg0 && git archive FETCH_HEAD | tar x -C /tmp/hg0 && node tools/feed/gecmis-bol.js birlestir /tmp/hg0 /tmp/history.json
           (git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json) || true
           mkdir -p data/katalog && node tools/feed/run.js && node tools/feed/dokum.js --katalog
       - name: Feed dökümü
