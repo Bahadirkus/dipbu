@@ -33,6 +33,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }   # sürüm geçişi testi önceki sürümün kodunu ister
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       # Bildirim sunucusu gerçek Worker koduyla, sahte Firebase'le denenir (kimseye bildirim gitmez). Kalırsa API yayınlanmaz.
@@ -46,12 +47,28 @@ jobs:
       # Dipbu AI sohbetlerinin cihazlar arasında eşitlenmesi. Kalırsa API yayınlanmaz.
       - name: Sohbet eşitleme testi
         run: node tools/sohbet-testi.mjs
+      # Giriş süresinin uzaması ve hesap silinince Apple girişinin iptali: sahte Apple ve Google ile. Kalırsa API yayınlanmaz.
+      - name: Giriş testi
+        run: node tools/giris-testi.mjs
+      # Yönetimden üye kaydını geri yükleme: iki adım, yalnız seçilen üye, geri alma. Kalırsa API yayınlanmaz.
+      - name: Geri yükleme testi
+        run: node tools/geri-testi.mjs
+      # Önceki sürümün yazdığı üye, jeton ve Plus kayıtları yeni sürümde (ve geri dönülürse öncekinde) aynen okunuyor mu. Kalırsa API yayınlanmaz.
+      # Yayından sonra geri dönüş: Actions > "API'yi önceki sürüme döndür" (api-geri.yml), tek adım.
+      - name: Sürüm geçişi testi
+        run: node tools/surum-gecis-testi.mjs
       # Teslimat e-postasına kod: süre, deneme ve günlük sınırlar, sahte postayla (kimseye e-posta gitmez). Kalırsa API yayınlanmaz.
       - name: E-posta doğrulama testi
         run: node tools/eposta-testi.mjs
       # Ürün yenilemeyi zamanında başlatan görev: sahte GitHub ve saatle. Kalırsa API yayınlanmaz.
       - name: Güncelleme zamanlaması testi
         run: node tools/feed/pencere-test.mjs
+      # Resmî kur, model kapatma duyurusu, yedek model, bozulan mağaza bildirimi: sahte saat ve ağla. Kalırsa API yayınlanmaz.
+      - name: İzleme testi
+        run: node --no-warnings tools/izleme-testi.mjs
+      # Yönetimden mağaza deneme ve ekleme isteği: sahte GitHub ve saatle. Kalırsa API yayınlanmaz.
+      - name: Mağaza ekleme testi
+        run: node --no-warnings tools/magaza-api-testi.mjs
       # Ürün açılınca mağazadan fiyat ve stok okuma: sahte sayfalarla, ağ yok. Kalırsa API yayınlanmaz.
       - name: Anlık fiyat testi
         run: node --no-warnings tools/anlik-testi.mjs

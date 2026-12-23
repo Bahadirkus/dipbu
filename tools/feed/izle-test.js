@@ -1,0 +1,25 @@
+/* tools/feed/izle.js: bozulan mağaza ve tanınmayan ürün türü sayımı (yalnız hesap; ağ yok) */
+"use strict";
+const I = require("./izle.js"); let kaldi = 0;
+const bak = (ad, ok, ay) => { console.log((ok ? "GEÇTİ " : "KALDI ") + ad + (ok ? "" : " · " + JSON.stringify(ay))); if (!ok) kaldi++; };
+const an = i => new Date(Date.UTC(2026, 11, 1) + i * 12 * 3600e3).toISOString(), kos = (l, o, bas = 0) => l.reduce((e, x, i) => I.guncelle([Object.assign({ store: "a" }, x)], e, an(bas + i)), o), N = n => ({ n });
+const olagan = kos([N(100), N(101), N(99), N(100)]);
+bak("olağan değişimde uyarı yok", !olagan.m.a.d && olagan.m.a.s.length === 4, olagan.m);
+let x = kos([N(40)], olagan, 4); bak("ürün sayısı yarının altına inince 'azaldi', olağan sayı yanında", x.m.a.d && x.m.a.d.ne === "azaldi" && x.m.a.d.n === 40 && x.m.a.d.once === 100 && x.m.a.s.length === 4, x.m);
+const x2 = kos([N(39)], x, 5); bak("sorun sürerken başladığı an değişmez (bir kez haber verilir)", x2.m.a.d.t === x.m.a.d.t, x2.m);
+bak("düzelince kalkar", !kos([N(98)], x2, 6).m.a.d);
+bak("iki hafta böyle kalırsa yeni olağan sayı olur", (() => { const y = kos(Array(32).fill(N(40)), olagan, 4); return !y.m.a.d && I.ortanca(y.m.a.s) === 40; })());
+x = kos([{ hata: "HTTP 503" }], olagan, 4); bak("tek okuma hatası uyarı değildir", !x.m.a.d, x.m);
+x = kos([{ hata: "HTTP 503" }], x, 5); bak("art arda iki okuma hatası 'okunamadi'; sayılar bozulmaz", x.m.a.d && x.m.a.d.ne === "okunamadi" && x.m.a.s.length === 4, x.m);
+bak("araya sağlam okuma girerse hata sayacı sıfırlanır", !kos([{ hata: "x" }, N(100), { hata: "x" }], olagan, 4).m.a.d);
+bak("fiyatı eski diye gizlenen mağaza 'gizli'", (kos([{ n: 0, gizli: 1 }], olagan, 4).m.a.d || {}).ne === "gizli");
+bak("yeni mağazada (3 okumadan az) düşüş uyarısı yok", !kos([N(90), N(10)]).m.a.d);
+bak("100 ve daha çok ürün birden azalınca burada sayılmaz (pencere.js azalan haber verir)", !kos([N(1000), N(1000), N(1000), N(400)]).m.a.d);
+bak("küçük mağazada (20'den az ürün) düşüş uyarısı yok", !kos([N(12), N(12), N(12), N(2)]).m.a.d);
+bak("önceki kayıt yoksa çökmez", !!I.guncelle([{ store: "a", n: 5 }], undefined, an(0)).m.a);
+I.basla("m"); for (let i = 0; i < 6; i++) I.tanindi("m", ["Kadın", "Üst"], "bluz"); for (let i = 0; i < 4; i++) I.atlandi("m", ["Kadın", "Üst"], "Zıbın " + i); for (let i = 0; i < 3; i++) I.atlandi("m", ["Kadın", "Başka"], "Bilinmez"); I.atlandi("m", ["Tek"], "Tek ürün");
+let t = I.tanimsiz(); bak("tanınmayanlar türüne göre toplanır, 3'ten azı listelenmez ama sayılır", t.n === 8 && t.l.length === 2 && t.l[0][1] === "Kadın > Üst" && t.l[0][2] === 4 && t.l[0][3] === "Zıbın 0", t);
+bak("öneri: aynı türün tanınan ürünleri tek kategorideyse; yoksa boş", t.l[0][4] === "bluz" && t.l[1][4] === "", t.l);
+for (let i = 0; i < 4; i++) I.tanindi("m", ["Kadın", "Üst"], "elbise"); bak("karışık türde öneri yazılmaz", I.tanimsiz().l[0][4] === "");
+I.basla("m"); bak("yeniden okunan mağaza iki kez sayılmaz", I.tanimsiz().n === 0);
+if (kaldi) { console.log(kaldi + " test kaldı"); process.exit(1); } console.log("izleme: bütün testler geçti");

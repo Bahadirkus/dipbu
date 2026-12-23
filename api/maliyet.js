@@ -9,7 +9,8 @@ export const mankenUsd = girdi => 4 * KLEIN4.cikti + girdi * KLEIN4.girdi;
 // Sayaç başlamadan önceki görseller için tahmin: en çok girdiyle (4) tek deneme
 export const GECMIS_USD = mankenUsd(4);
 // Yazı ve görme modelleri: milyon belirteç başına [girdi, çıktı]
-const METIN = { "@cf/meta/llama-4-scout-17b-16e-instruct": [0.27, 0.85], "@cf/mistralai/mistral-small-3.1-24b-instruct": [0.351, 0.555] };
+const METIN = { "@cf/meta/llama-4-scout-17b-16e-instruct": [0.27, 0.85], "@cf/mistralai/mistral-small-3.1-24b-instruct": [0.351, 0.555],
+  "@cf/google/gemma-4-26b-a4b-it": [0.10, 0.30] };   // yalnızca yedek (api/yapay.js)
 // Modelin bildirdiği kullanımdan tutar; model kullanım bildirmediyse ya da fiyatı bilinmiyorsa null (tahmin yazılmaz, "ölçülemedi" sayılır)
 export function metinUsd(model, r) {
   const f = METIN[model], u = r && r.usage, g = u && +u.prompt_tokens, c = u && +u.completion_tokens;

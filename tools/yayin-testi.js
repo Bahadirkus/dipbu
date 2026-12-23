@@ -1716,9 +1716,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   } });
   // 5f) Yerel anlama: kombinde renk/tür değişikliği, çıkar, ekle, "yerine"; hediye; selam; anlaşılmayan istek modele gider
   bolum(41, async () => { if (katVar) {
-    const istek = [];
+    const istek = []; let baslikY = {};
     const PLANM = { niyet: "kombin", cinsiyet: "kadin", butce: 0, baslik: "Sürpriz kombin", parcalar: [{ kategori: "elbise", renk: "siyah", arama: "siyah midi elbise", ana: true }, { kategori: "ayakkabi", renk: "siyah", arama: "siyah babet", ana: true }], arama: "", cevap: "Bir kombin hazırladım.", oneriler: [] };
-    const onceY = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u, o) => { if (/asistan/.test(String(u))) { istek.push(JSON.parse(o.body).metin); return { ok: true, json: async () => JSON.parse(JSON.stringify(PLANM)) }; } return { ok: false, json: async () => ({}) }; }; };
+    const onceY = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u, o) => { if (/asistan/.test(String(u))) { istek.push(JSON.parse(o.body).metin); baslikY = o.headers; return { ok: true, json: async () => JSON.parse(JSON.stringify(PLANM)) }; } return { ok: false, json: async () => ({}) }; }; };
     const y = await ac("/ai", onceY);
     const tikY = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200);
       return true; };
@@ -1750,6 +1750,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Yerel: anlaşılmayan istek Dipbu AI'a gidiyor", istek.length === 1 && /sürpriz/.test(istek[0]), istek.join(" | "));
     await tikY("[data-aiyeni]", 100);
     await yaz("merhaba", 300);
+    bak("Dipbu AI: istek cihaz kimliğiyle gider (üye, üye olmayanın günlük sınırına takılmaz)", /^[A-Za-z0-9_-]{16,64}$/.test(baslikY["x-dipbu-cihaz"] || "") && baslikY["content-type"] === "application/json");
     bak("Yerel: selama modele gitmeden cevap", istek.length === 1 && /Merhaba/.test(son()), son());
     // Yazılan parça plana girer: "siyah deri ceketle günlük kombin"
     await yaz("siyah deri ceketle günlük kombin", 300); await tikY('[data-kurkim="erkek"]', 250); await tikY("[data-kurkur]", 700); await y.durul();
@@ -1967,14 +1968,14 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         istek.push([y, yol, g, (o && o.headers && o.headers.authorization) || ""]);
         const J = (st, j) => ({ ok: st < 300, status: st, json: async () => j });
         if (yol === "/uye/giris") return J(200, { oturum: "oturum.imza", uye: { ad: "Ali Veli", eposta: "ali@ornek.com", saglayici: g.saglayici }, yeni: false });
-        if (yol === "/uye/veri" && y === "GET") return J(200, { veri: sunucu.veri, surum: sunucu.surum, uye: { ad: "Ali Veli", eposta: "ali@ornek.com", saglayici: "google" } });
+        if (yol === "/uye/veri" && y === "GET") return J(200, { veri: sunucu.veri, surum: sunucu.surum, uye: { ad: "Ali Veli", eposta: "ali@ornek.com", saglayici: "google" }, oturum: istek[istek.length - 1][3] === "Bearer oturum.imza" ? "uzayan.imza" : undefined });
         if (yol === "/uye/veri" && y === "PUT") {
           // İlk yazışta başka cihaz araya girmiş olsun: 409 ve hesaptaki yeni hâl
           if (cakis) { cakis = 0; sunucu = { veri: Object.assign({}, sunucu.veri, { like: sunucu.veri.like.concat("https://www.koton.com/obur-cihaz") }), surum: 4 }; return J(409, { cakisma: true, veri: sunucu.veri, surum: 4 }); }
           if (g.taban !== sunucu.surum) return J(409, { cakisma: true, veri: sunucu.veri, surum: sunucu.surum });
           sunucu = { veri: g.veri, surum: sunucu.surum + 1 }; return J(200, { surum: sunucu.surum });
         }
-        if (yol === "/uye/sil") return J(200, { ok: true });
+        if (yol === "/uye/sil") return J(200, { ok: true, apple: "elle" });
         return J(404, { hata: "yok" });
       };
     };
@@ -1987,10 +1988,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("üyelik: birleştirme (kombin): değişen bu cihazdan, silinen düşer, yeniler ikisinden", JSON.stringify(N.map(o => o.id + ":" + o.v).sort()) === JSON.stringify(["1:2", "3:1", "4:1"]), JSON.stringify(N));
     await u.w.DIPBU_TEST.uye.giris("google", "sahte-belge", ""); await bekle(400); await u.durul();
     const durum = u.w.DIPBU_TEST.uye.durum(), likeler = JSON.parse(u.w.localStorage.getItem("ir-like") || "[]"), kayitK = JSON.parse(u.w.localStorage.getItem("ir-kombinler") || "[]");
-    bak("üyelik: giriş sonrası oturum kaydı ve ad", durum && durum.oturum === "oturum.imza" && durum.ad === "Ali Veli" && /Hesabım/.test(u.d.getElementById("app").textContent) && /Ali Veli/.test(u.d.getElementById("app").textContent), JSON.stringify(durum || {}).slice(0, 120));
+    bak("üyelik: giriş sonrası oturum kaydı ve ad", durum && durum.oturum === "uzayan.imza" && durum.ad === "Ali Veli" && /Hesabım/.test(u.d.getElementById("app").textContent) && /Ali Veli/.test(u.d.getElementById("app").textContent), JSON.stringify(durum || {}).slice(0, 120));
     bak("üyelik: bu cihazdaki, hesaptaki ve başka cihazın favorisi birleşti (çakışmadan sonra)", ["bu-cihazdaki-favori", "sunucudaki-favori", "obur-cihaz"].every(x => likeler.some(l => l.includes(x))) && kayitK.some(k => k.id === "srv1"), JSON.stringify(likeler));
     const putlar = istek.filter(i => i[0] === "PUT");
-    bak("üyelik: hesaba yazılan veri birleşik, oturum anahtarıyla", putlar.length === 2 && putlar[1][2].taban === 4 && putlar[1][2].veri.like.length === 3 && /^Bearer oturum\.imza$/.test(putlar[1][3]), JSON.stringify(putlar.map(p => [p[2].taban, (p[2].veri.like || []).length])));
+    bak("üyelik: hesaba yazılan veri birleşik, oturum anahtarıyla", putlar.length === 2 && putlar[1][2].taban === 4 && putlar[1][2].veri.like.length === 3 && /^Bearer uzayan\.imza$/.test(putlar[1][3]), JSON.stringify(putlar.map(p => [p[2].taban, (p[2].veri.like || []).length])));
     bak("üyelik: Google düğmesi profilde", /Google ile devam et/.test((u.d.querySelector('[data-uye-giris="google"]') || {}).textContent || "") || !!u.d.querySelector("[data-uye-cikis]"));
     // Bu cihazda favoriye eklenince birkaç saniye içinde hesaba yazılır
     const n0 = istek.filter(i => i[0] === "PUT").length, yeni = "https://www.koton.com/yeni-eklenen";
@@ -2014,6 +2015,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await tikU(sil(), 800); await tikU(onay(), 500);
     bak("üyelik: hesabımı sil alt pencereyle; sayılar yazar, çift dokunuş ve Vazgeç silmez, onaylayınca silinir, sonra oturum yok",
       /\d+ favori/.test(pencere) && /\d+ kombin/.test(pencere) && /\d+ kişi/.test(pencere) && !silindiMi1 && vazgec && istek.filter(i => i[1] === "/uye/sil").length === 1 && !u.w.localStorage.getItem("ir-uye"), pencere);
+    bak("üyelik: giriş süresi kullandıkça uzar (sunucunun verdiği yeni oturum hemen kullanılır)", istek.some(i => i[1] === "/uye/veri" && i[0] === "GET" && i[3] === "Bearer oturum.imza") && istek.filter(i => i[0] === "PUT" || i[1] === "/uye/sil").every(i => i[3] === "Bearer uzayan.imza"), istek.map(i => i[0] + i[1] + " " + i[3]).join(" | "));
+    bak("üyelik: Apple bağlantısı iptal edilemediyse nasıl kaldırılacağı söylenir", /Hesabın silindi/.test((u.d.querySelector("#sheet") || {}).textContent || "") && !!u.d.querySelector('#sheet a[href^="https://support.apple.com/"]'), (u.d.querySelector("#sheet") || {}).textContent);
     bak("üyelik: JS hatası yok", u.hatalar.length === 0, u.hatalar.join(" · "));
     u.w.close();
   } });
@@ -3016,6 +3019,35 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const esit = await kart(ham.replace(satir, satir.replace("now:" + A.now + ",", "now:" + A.now + ", et:" + A.old + ",")));   // Hatemoğlu, Sportive: etiket, üstü çizili fiyatın kendisi
     bak("sepette geçerli fiyat: etiket eski fiyatla aynıysa iki kez yazılmaz", rakam(esit.l) === tr(A.old) && esit.m.split(esit.l).length === 2 && esit.y === once.y, esit.m);
     bak("sepette geçerli fiyat: JS hatası yok", !once.h.concat(son.h).length, once.h.concat(son.h).join(" · "));
+  });
+  /* "/urun/mont/kadin" (arama motorundan gelinen sayfa): süzgeç, sıralama ve arama cinsiyeti korur. Eskiden beden seçince "Hepsi"ye dönüyordu */
+  bolum(15, async () => { if (katVar) {
+    const hata = [];
+    for (const k of ["kadin", "erkek", "cocuk"]) {
+      const t = await ac("/urun/tisort/" + k), tik = e => { if (e) e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); }, kNe = () => new t.w.URLSearchParams(t.w.location.search).get("k");
+      const bag = [...t.d.querySelectorAll(".lbar a.lb.tg, .falt a")].map(a => a.getAttribute("href"));
+      bak("cinsiyet sayfası " + k + ": hazır süzgeç bağlantıları cinsiyeti taşır", bag.length > 0 && bag.every(h => h.includes("k=" + k)), bag.slice(0, 3).join(" "));
+      tik(t.d.querySelector('.lbar [data-fopen="i"]')); for (let i = 0; i < 100 && !t.d.querySelector('#fs-body [data-f="i"][data-v]:not([disabled])'); i++) await bekle(100);
+      tik([...t.d.querySelectorAll('#fs-body [data-f="i"][data-v]:not([disabled])')].find(e => +e.dataset.v > 0)); await bekle(100); tik(t.d.querySelector("#fs-apply"));
+      for (let i = 0; i < 40 && !/[?&]i=\d/.test(t.w.location.search); i++) await bekle(100); await t.durul();
+      bak("cinsiyet sayfası " + k + ": süzgeç seçilince cinsiyet korunur", kNe() === k && /[?&]i=\d/.test(t.w.location.search), t.w.location.pathname + t.w.location.search);
+      const l = [...t.d.querySelectorAll(".pcard .pn")].map(e => e.textContent), ters = k === "kadin" ? /(^| )erkek( |$)/i : k === "erkek" ? /(^| )kadın( |$)/i : /^$/;
+      bak("cinsiyet sayfası " + k + ": listede öbür cinsiyetin ürünü yok", l.length > 0 && !l.some(n => ters.test(n)), l.filter(n => ters.test(n)).slice(0, 3).join(" | ") || l.length + " kart"); hata.push(...t.hatalar); t.w.close();
+    }
+    bak("cinsiyet sayfası: JS hatası yok", !hata.length, hata.join(" · "));
+  } });
+  /* sw.js: ürün listesi her yenilemede başka ?v= ile iner. Bağlantı kopunca en son kaydedilen açılır, eskisi önbellekte kalmaz */
+  bolum(2, async () => {
+    const D = new Map(), dinle = {}, yolu = u => u.split("?")[0], adr = r => typeof r === "string" ? new URL(r, "https://dipbu.app/").href : r.url;
+    const bul = (r, o) => [...D.keys()].filter(k => k === adr(r) || (o && o.ignoreSearch && yolu(k) === yolu(adr(r))));   // gerçek önbellek gibi: kayıt sırasıyla
+    const c = { put: async (r, v) => { D.set(adr(r), v); }, keys: async (r, o) => (r ? bul(r, o) : [...D.keys()]).map(url => ({ url })), delete: async r => D.delete(adr(r)), addAll: async () => {} };
+    const caches = { open: async () => c, keys: async () => [], match: async (r, o) => { const k = bul(r, o)[0]; return k ? D.get(k).clone() : undefined; } }; let kopuk = 0;
+    new Function("self", "caches", "fetch", "location", fs.readFileSync(path.join(ROOT, "sw.js"), "utf8"))({ addEventListener: (a, f) => { dinle[a] = f; } }, caches, async r => { if (kopuk === 1) throw new Error("ağ yok"); return kopuk === 2 ? new Response("x", { status: 503 }) : new Response("liste " + r.url); }, { origin: "https://dipbu.app" });
+    const iste = async u => { const is = []; let y; dinle.fetch({ request: { url: "https://dipbu.app" + u, method: "GET", mode: "no-cors" }, respondWith: p => { y = p; }, waitUntil: p => is.push(p) }); const m = await (await y).text(); await Promise.all(is); return m; };
+    for (const v of [1, 2, 3]) await iste("/data/products.js?v=" + v); await iste("/data/campaigns.js?v=1");
+    bak("çevrimdışı kopya: aynı dosyanın yalnız son hâli durur, başka dosyaya dokunulmaz", [...D.keys()].map(k => k.slice(17)).join() === "/data/products.js?v=3,/data/campaigns.js?v=1", [...D.keys()].join());
+    kopuk = 1; const a = await iste("/data/products.js?v=4"); kopuk = 2; const b = await iste("/data/products.js?v=4");
+    bak("çevrimdışı kopya: ağ yokken ve sunucu hatasında en son liste açılır", /v=3$/.test(a) && /v=3$/.test(b), a + " · " + b);
   });
   /* Aramada yazım hatası, yazılan beden ve boş kategori (genel kontrol 21, 22, 28) */
   bolum(30, async () => { if (!katVar) return;

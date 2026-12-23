@@ -2656,7 +2656,7 @@
     sportive: "/baskets/basket/", ayakkabidunyasi: "/cart", jeanslab: "/sepetim", hotic: "/sepetim", saatsaat: "/checkout/cart/index/",
     madamecoco: "/baskets/basket/", tac: "/sepetim", linens: "/sepetim", fitmoda: "/cart", konyalisaat: "/cart", slazenger: "/sepet",
     flo: "https://checkout.flo.com.tr/basket" };      // sepeti ayrı alt alanda: tam adres yazılır, sürücü durumunu iki alan arasında taşır
-  const SEPET_DENENMEDI = [];   // sepeti henüz gerçek mağazada denenmedi: ürünler mağazada açılır
+  const SEPET_DENENMEDI = Object.keys(BRANDS).filter(s => BRANDS[s].yeni);   // yönetimden yeni eklenen mağaza (campaigns.js "yeni"): sepeti henüz gerçek mağazada denenmedi, ürünler mağazada açılır
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
   // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok; Hatemoğlu ve Saat&Saat Bahadır'ın kararı (22 Aralık).
   // Taç, Linens, Fitmoda (kod) ve Konyalı Saat (güvenlik doğrulaması) ödemeye götürülür: form dolar, o adımı kullanıcı geçer, "Devam et" sürdürür
@@ -3574,7 +3574,9 @@
     try {
       let srv = !cekmek && typeof UYE.surum === "number" ? { veri: UYE.taban || {}, surum: UYE.surum } : null;
       for (let d = 0; d < 4; d++) {
-        if (!srv) { const r = await uyeCagir("GET", "/uye/veri"); if (r.hata) return false; srv = r; if (r.uye) Object.assign(UYE, { ad: r.uye.ad || UYE.ad, eposta: r.uye.eposta || UYE.eposta }); }
+        if (!srv) { const ot = UYE.oturum, r = await uyeCagir("GET", "/uye/veri"); if (r.hata || !UYE) return false; srv = r;
+          if (r.oturum && UYE.oturum === ot) { UYE.oturum = r.oturum; uyeKaydet(); }   // giriş süresi kullandıkça uzar
+          if (r.uye) Object.assign(UYE, { ad: r.uye.ad || UYE.ad, eposta: r.uye.eposta || UYE.eposta }); }
         const taban = UYE.taban || {}, sv = srv.veri || {}, bir = {};
         Object.keys(ES).forEach(k => { bir[k] = birlestir(ES[k].tur, taban[k], ES[k].al(), sv[k]); });
         const ayni = Object.keys(ES).every(k => JSON.stringify(bir[k]) === JSON.stringify(sv[k] || []));
@@ -3596,11 +3598,11 @@
     } finally { esKilit = false; if (esTekrar) { esTekrar = false; esitleZamanla(800); } }
   }
   // Giriş: sağlayıcının kimlik belgesi Dipbu'ya gider, oturum alınır, bu cihazdaki favoriler hesaba eklenir
-  async function uyeGiris(saglayici, token, ad) {
+  async function uyeGiris(saglayici, token, ad, kod) {
     if (!token) return;
     toast("Giriş yapılıyor…");
     const davet = load("ir-davet", "");   // kupon (davet bağlantısından ya da elle girilen): hesabı koda bağlar, ek hak vermez
-    const r = await uyeCagir("POST", "/uye/giris", Object.assign({ saglayici, token, ad: ad || "" }, davet ? { davet } : {}));
+    const r = await uyeCagir("POST", "/uye/giris", Object.assign({ saglayici, token, ad: ad || "" }, kod ? { kod } : {}, davet ? { davet } : {}));
     if (r.hata) { toast(r.hata); return; }
     UYE = { oturum: r.oturum, ad: r.uye.ad || "", eposta: r.uye.eposta || "", saglayici: r.uye.saglayici, taban: {}, at: 0 };
     uyeKaydet();
@@ -3626,7 +3628,7 @@
   }
   async function appleGiris() {
     if (NATIVE) {
-      try { const r = await NP.DipbuGiris.apple(); const ad = [r.givenName, r.familyName].filter(Boolean).join(" "); await uyeGiris("apple", r.identityToken, ad); }
+      try { const r = await NP.DipbuGiris.apple(); const ad = [r.givenName, r.familyName].filter(Boolean).join(" "); await uyeGiris("apple", r.identityToken, ad, r.authorizationCode); }
       catch (e) { const m = String((e && e.message) || e); if (!/iptal|cancel|1001/i.test(m)) toast("Apple ile giriş yapılamadı."); }
       return;
     }
@@ -3644,7 +3646,12 @@
     const r = await uyeCagir("POST", "/uye/sil");
     if (r.hata && r.oturum !== false) { toast(r.hata); return; }
     UYE = null; uyeKaydet(); sohbetCikis(true); bilHesapBitti(); track("account_delete", {});
-    toast("Hesabın ve hesaptaki bütün verilerin silindi."); soft(); hakDurum(true);
+    toast("Hesabın ve hesaptaki bütün verilerin silindi."); soft(); hakDurum(true); return r.apple;
+  }
+  // Apple bağlantısı bizden iptal edilemediyse (eski giriş): Apple bunu kişinin kendi ayarlarından kaldırmasını ister
+  function appleElle() {
+    openSheet('<div class="uyesil-s"><h2 id="sheet-t">Hesabın silindi</h2><p>Apple hesabında Dipbu bağlantısı duruyor. İstersen Apple hesabı ayarlarındaki “Apple ile Giriş Yap” listesinden kaldırabilirsin.</p>' +
+      '<a class="btn accent block" href="https://support.apple.com/tr-tr/102571" target="_blank" rel="noopener">Nasıl kaldırılır?</a><button class="btn line block" data-close-sheet>Tamam</button></div>');
   }
   /* Hesap silme onayı: alt pencerede hesaptaki favori, kombin ve beden profili sayıları (son eşitlenen hâl; sunucudaki
      güncel hâl gelince yenilenir). Pencere açıldıktan sonraki 0,7 sn içindeki dokunuş silmez: satıra çift dokunuş hesabı silmesin. */
@@ -3742,7 +3749,7 @@
     GIRIS_BEK = null;
     try { if (B.w) B.w.close(); } catch (e) {}
     if (NATIVE && NP.Browser && NP.Browser.close) NP.Browser.close().catch(() => {});
-    await uyeGiris(r.saglayici, r.token, r.ad || "");
+    await uyeGiris(r.saglayici, r.token, r.ad || "", r.kod);
     if (B.don && B.don !== routeNow() && /^#\//.test(B.don)) go(B.don);   // aynı sekmede girişten sonra kaldığı sayfa
     if (B.donus && !UYE) soft();   // giriş olmadı: "Giriş yapılıyor…" yerine yine giriş düğmeleri
     if (UYE && (B.is === "ai" || B.is === "kendinde") && !NATIVE) mankenSurdur(0, B.is);
@@ -4295,11 +4302,11 @@
   async function sohbetEsitle() {
     if (!UYE || !UYE.oturum) return false;
     if (sbKilit) { sbTekrar = true; return false; }
-    sbKilit = true; clearTimeout(sbSaat); const ot = UYE.oturum, hesap = sohbetHesap();
+    sbKilit = true; clearTimeout(sbSaat); const hesap = sohbetHesap();
     try {
       const E = sohbetEs(), yaz = sohbetler().filter(s => s.y), sil = E.sil || [];
       const r = await uyeCagir("POST", "/uye/sohbet", { surum: E.s || 0, sil, hepsi: E.hepsi || 0, yaz: yaz.map(s => { const o = Object.assign({}, s); delete o.y; delete o.h; return o; }) });
-      if (r.hata || !Array.isArray(r.yaz) || !Array.isArray(r.sil) || !UYE || UYE.oturum !== ot) return false;
+      if (r.hata || !Array.isArray(r.yaz) || !Array.isArray(r.sil) || !UYE || sohbetHesap() !== hesap) return false;
       const giden = new Map(yaz.map(s => [s.id, s.g])), gitti = new Set(sil), E2 = sohbetEs(), bekleyenSil = (E2.sil || []).filter(i => !gitti.has(i)), yok = new Set(r.sil.concat(bekleyenSil));
       const l = new Map(sohbetler().filter(s => !yok.has(s.id)).map(s => { if (s.y && giden.get(s.id) === s.g) { delete s.y; s.h = hesap; } return [s.id, s]; }));
       let degisti = r.sil.some(i => i === AI.id);
@@ -5282,7 +5289,7 @@
     let j = null, hata = "", sonraki = "";
     try {
       const ctrl = typeof AbortController === "function" ? new AbortController() : null, zt = ctrl ? setTimeout(() => ctrl.abort(), 60000) : 0;
-      const r = await fetch(AI_API, { method: "POST", headers: { "content-type": "application/json" }, signal: ctrl ? ctrl.signal : undefined,
+      const r = await fetch(AI_API, { method: "POST", headers: apiBaslik(), signal: ctrl ? ctrl.signal : undefined,
         body: JSON.stringify({ metin: text, gecmis, bilinen: { cinsiyet: AI.bil.cins || "belirsiz", cocuk: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, mevsim: MEVSIM() }, kombin: kb ? kb.slotlar.map(s => s.pc) : undefined }) });
       clearTimeout(zt); j = await r.json().catch(() => null);
       if (!r.ok || !j || j.hata) { hata = (j && j.hata) || "Şu an cevap veremedim. Biraz sonra yeniden dene."; j = null; }
@@ -8153,7 +8160,11 @@
   function parse(h) {
     const raw = (h || "#/").replace(/^#/, "") || "/";
     const [path, qs] = raw.split("?");
-    return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
+    const parts = path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params = Object.fromEntries(new URLSearchParams(qs || ""));
+    // "/urun/mont/kadin" (arama motorundan ve paylaşılan bağlantıdan gelinir): cinsiyet adresin yolunda. Süzgeç, sıralama ve arama da onu bilmeli,
+    // yoksa kadın sayfasında beden seçince "Hepsi"ye dönüp erkek ürünü geliyordu
+    if (parts[0] === "urun" && !params.k && WHO.some(w => w[0] === parts[2])) params.k = parts[2];
+    return { parts, params };
   }
 
   /* Cinsiyete göre süzülen liste ekranları (v167): ana sayfa, Dipbu, kategori, mağaza ve marka sayfaları (ev ürünleri hariç).
@@ -8268,7 +8279,7 @@
       case "kategoriler": ondenIndir(false); r = scrCategories(); break;
       case "markalar": r = scrPBrands(params); break;
       case "indirim": r = scrPBrand(parts[1], parts[2], params); if (r.title) title = r.title; break;
-      case "urun": if (parts[2] && WHO.some(w => w[0] === parts[2]) && !params.k) params.k = parts[2]; r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; if (PMAP[parts[1]] && parts[2] && WHO.some(w => w[0] === parts[2])) title = WHO.find(w => w[0] === parts[2])[1] + " " + PMAP[parts[1]].name.toLocaleLowerCase("tr-TR") + " indirimleri"; break;
+      case "urun": r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; if (PMAP[parts[1]] && parts[2] && WHO.some(w => w[0] === parts[2])) title = WHO.find(w => w[0] === parts[2])[1] + " " + PMAP[parts[1]].name.toLocaleLowerCase("tr-TR") + " indirimleri"; break;
       case "magazalar": r = scrStores(params); break;
       // "Mağaza kampanyaları ve kuponları" bölümü kaldırıldı (19 Aralık 2026): eski adresler mağazalara gider
       case "kuponlar": case "kampanyalar": case "takvim": r = scrStores(params); break;
@@ -8858,7 +8869,7 @@
     if (d.uyeSilOnay !== undefined) {
       if (Date.now() - (uyeSilPencere.t || 0) < 700 || t.disabled) return;   // pencereyi açan dokunuşun ikincisi (çift dokunuş) silmez
       t.disabled = true; t.textContent = "Siliniyor…";
-      uyeSil().then(() => { if (!UYE) closeSheet(true); else { t.disabled = false; t.textContent = "Hesabımı kalıcı olarak sil"; } });
+      uyeSil().then(apple => { if (!UYE) { closeSheet(true); if (apple === "elle") appleElle(); } else { t.disabled = false; t.textContent = "Hesabımı kalıcı olarak sil"; } });
       return;
     }
     if (d.satin) { satinAl(d.satin); return; }

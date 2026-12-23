@@ -38,6 +38,7 @@ const duzRow = K => Object.values(K).flatMap(o => o.r.map(a => ({ n: a[0], now: 
 const bul = (K, k, re) => (((K[k] || {}).r) || []).find(a => re.test(a[0])) || null;
 const JL = duzRow(katOf("jeanslab")), KD = (() => { try { return JSON.parse(fs.readFileSync(path.join(T, "data", "katalog", "denetim-kategori.json"), "utf8")); } catch (e) { return { s: {} }; } })();
 const T2 = [
+  ["okuma denetimi (izle) last-run.json'a yazılır: her mağaza var, sağlam mağazada sorun yok", (() => { const z = JSON.parse(fs.readFileSync(path.join(T, "tools", "feed", "last-run.json"), "utf8")).izle || { m: {} }; return require("./stores.json").every(c => z.m[c.store]) && !z.m.koton.d && z.m.koton.s.slice(-1)[0] > 0 && Array.isArray(z.t.l); })()],
   ["Jeanslab: adı yalnız MONT olan ürün renk (sayfadan) ve kimin için olduğuyla yazılır; rengi okunmamış olanda renk uydurulmaz, ikisi tek model sayılmaz", JL.some(x => x.n === "GRİ ERKEK MONT" && /p-401$/.test(x.u) && /"Gri"/.test(x.im)) && JL.some(x => x.n === "ERKEK MONT" && /p-402$/.test(x.u))],
   ["30 bedenli ürünün bütün bedenleri katalogda", duzRow(katOf("gap")).some(x => /Yüksek Bel Jean/.test(x.n) && x.sz.length === 30)],
   ["kategori denetimi: mağaza başına ürün, yol çelişkisi ve tanınmayan tür sayısı yazılıyor", KD.s.jeanslab && KD.s.jeanslab.n > 1 && KD.s.jeanslab.yok["YENİ BÖLÜM"] === 1 && !KD.s.tac],
