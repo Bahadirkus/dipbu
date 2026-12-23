@@ -15,7 +15,7 @@
         Bütçe yettiği sürece her ürün her gün okunduğu için sıra yalnızca bütçe biterse önem taşır.)
      - Fiyat: stores.json "sayfaFiyat" mağazasında (Columbia) aynı sayfadan fiyat da alınır, ek istek yoktur; kayda [fiyat, liste fiyatı, stokta mı]
        eklenir. Bu mağazada bedensiz türler (çanta, şapka) de okunur. Kullanımı: tools/feed/run.js, yalnızca feed dosyası eskiyse.
-     - Sepet fiyatı: stores.json "sepetSayfa" mağazasında (M&S, Hatemoğlu, Sportive) feed yalnız sepette geçerli tutarı verir ama bunu söylemez.
+     - Sepet fiyatı: stores.json "sepetSayfa" mağazasında (M&S, Hatemoğlu, Sportive, Saat&Saat, Kütahya) feed yalnız sepette geçerli tutarı ya da yalnız etiketi verir.
        Aday ürünler (tools/feed/sepette.js) okunur: durum.sp[adres] = [okunduğu an, sepet tutarı (0 = sayfada yok), etiket fiyatı, okurken bizdeki
        fiyat, sayfanın gösterdiği beden, stokta mı]. Bu mağazalar en çok 55 dakika okunur (en uzun beden okumasından kısa: ürün yenilemeyi geciktirmez); kalanı ertesi gün öne geçer.
      - Stokta olmayan beden yazılmaz. Sonuç: durum.u[adres] = [okunduğu an (dakika), [stoktaki bedenler], [bütün bedenler]].
@@ -53,7 +53,7 @@ async function getir(u, json) {
 const yolu = u => { try { const x = new URL(u); return x.pathname.replace(/\/+$/, ""); } catch (e) { return u; } };
 
 async function magaza(cfg, liste, D, t0, gunluk) {
-  const s = cfg.store, SP = cfg.sepetSayfa && !cfg.sayfa ? await import(require("url").pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href) : null, U = SP ? (D.sp = D.sp || {}) : D.u, Q = D.d = D.d || {}, sim = dk();
+  const s = cfg.store, SP = cfg.sepetSayfa && !cfg.sayfa ? await import(require("url").pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href) : null, SIRA = cfg.sepetSayfa === "sira", kategori = [], U = SP ? (D.sp = D.sp || {}) : D.u, Q = D.d = D.d || {}, sim = dk();
   const st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, kod: {}, robotsYasak: 0, bugunOkunmus: 0, gecerli: 0, kalan: 0, sure: 0, durdu: "" };
   const origin = new URL(liste[0][0]).origin;
   // robots.txt: ağ hatası ya da 5xx geçici olabilir (20 Aralık ölçümünde Jeanslab bir kez yanıt vermedi): 3 deneme, 20 sn arayla
@@ -65,12 +65,12 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   await sleep(ara);
   // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
   const bugun = gunu(sim);
-  const kategori = [], takilan = a => !U[a[0]] && Q[a[0]] ? 1 : 0;
+  const sepetli = a => (U[a[0]] || [])[1] > 0 ? 1 : 0, takilan = a => !U[a[0]] && Q[a[0]] ? 1 : 0;
   const sira = liste.filter(([u, , , bizim]) => { const e = U[u];
     if (SP && e && e[3] && Math.abs(e[3] - bizim) >= 0.01) return true;   // fiyatı okumadan sonra değişti: eski okuma kullanılamaz, aynı gün bir kez daha okunur
     if ((e && gunu(e[0]) === bugun) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; }
-    if (HIZLI && e && e[3] && sim - e[0] < 38 * 60) { st.gecerli++; return false; } return true; })
-    .sort((a, b) => (takilan(a) - takilan(b)) || (b[1] - a[1]) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
+    if (HIZLI && (SIRA && !(e && e[1]) || e && e[3] && sim - e[0] < 38 * 60)) { st.gecerli++; return false; } return true; })   // sırayla okunan mağazada hızlı okuma yalnız sepette ucuz olduğu bilinenlere
+    .sort((a, b) => (takilan(a) - takilan(b)) || (SIRA ? sepetli(b) - sepetli(a) : b[1] - a[1]) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
   let ardisik = 0, yogun = 0;
   const ts = Date.now();
   for (let i = 0; i < sira.length; i++) {

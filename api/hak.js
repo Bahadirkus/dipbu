@@ -57,7 +57,7 @@ export const URUN = {
 };
 /* Genel özetin elle girilen ayarları (yonetim.html): [varsayılan, en az, en çok]. kur: 1 USD kaç TL (0: girilmedi). apple / google: mağaza payı %.
    Apple %15, Small Business Program onaylanınca geçerlidir; onaya kadar %30. kdv: satış fiyatının içindeki KDV %. */
-const GENEL_AYAR = { kur: [0, 0, 1000], apple: [30, 0, 50], google: [15, 0, 50], kdv: [20, 0, 50] };
+const GENEL_AYAR = { kur: [0, 0, 1000], apple: [30, 0, 50], google: [15, 0, 50], kdv: [20, 0, 50], anlik: [3000, 100, 20000] };   // anlik: mağaza başına günde en çok canlı okuma (api/anlik.js)
 const tlYaz = n => n.toLocaleString("tr-TR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL";
 const OLAY_ISTEMCI = new Set(["aktif", "magaza_git", "odeme_ekrani", "davet_tik", "uyg_pencere", "uyg_indir"]);
 const GUN = 864e5;
@@ -471,17 +471,27 @@ export class Defter extends DurableObject {
   ayarOku(ad) { return this._ayar(ad); }
   /* Anlık fiyat (api/anlik.js): taze okuma varsa o; yoksa mağazaya istek hakkı (engel, günlük sınır, saniyede bir). Hak verilince sayılır. */
   anlikAl(u, m, t, taze, gunluk) {
+    gunluk = this.genelAyar().anlik || gunluk;
     const e = this._bir("SELECT t, deger FROM anlik WHERE u = ?", u); if (e && t - e.t < taze) return { veri: JSON.parse(e.deger) };
     const M = this._anlikM(m), g = gunAnahtari(t); if (M.gun !== g) { M.gun = g; M.n = 0; M.bos = 0; }
     if (M.dur > t) return { bos: "engel" }; if (M.n >= gunluk) return { bos: "sınır" }; if (t - (M.son || 0) < 1000) return { bos: "yoğun" };
     M.n++; M.son = t; this.ayarYaz("anlik:" + m, JSON.stringify(M));
     return { robots: t - (M.rt || 0) < GUN ? this._ayar("anlikR:" + m) || "" : null };
   }
+  // Son okumasında tükendiği ya da kalktığı görülen ürünler: [[adres, an], ...]
+  anlikTuk(t) { return this._q("SELECT u, t FROM anlik WHERE t > ? AND (deger LIKE '%\"stok\":false%' OR deger LIKE '%\"yok\":1%') ORDER BY t DESC LIMIT 2000", t).map(r => [r.u, r.t]); }
+  _anlikHepsi() { return this._q("SELECT ad FROM ayar WHERE ad LIKE 'anlik:%'").map(r => { const m = r.ad.slice(6); return Object.assign({ m }, this._anlikM(m)); }); }
+  // Bugün sınırın %80'ine gelen ve henüz haber verilmeyen mağazalar; verilince işaretlenir
+  anlikSinir(t) {
+    const g = gunAnahtari(t), sinir = this.genelAyar().anlik, l = this._anlikHepsi().filter(M => M.gun === g && M.n >= sinir * .8 && M.haber !== g);
+    return l.map(M => { const m = M.m; delete M.m; M.haber = g; this.ayarYaz("anlik:" + m, JSON.stringify(M)); return { m, n: M.n, sinir }; });
+  }
+  anlikDurum(t) { const g = gunAnahtari(t); return this._anlikHepsi().map(M => ({ m: M.m, n: M.gun === g ? M.n || 0 : 0, bos: M.gun === g ? M.bos || 0 : 0, neden: M.neden || "", kod: M.kod || "", dur: M.dur > t ? M.dur : 0 })).sort((a, b) => b.n - a.n); }
   _anlikM(m) { try { return JSON.parse(this._ayar("anlik:" + m)) || {}; } catch (e) { return {}; } }
   anlikRobots(m, metin, t) { const M = this._anlikM(m); M.rt = t; this.ayarYaz("anlikR:" + m, metin); this.ayarYaz("anlik:" + m, JSON.stringify(M)); }
   anlikYaz(u, m, t, v, ek) {
     this._q("INSERT OR REPLACE INTO anlik (u, t, deger) VALUES (?, ?, ?)", u, t, JSON.stringify(v));
-    if (v.bos) { const M = this._anlikM(m); M.bos = (M.bos || 0) + 1; M.neden = v.bos; if (ek && ek.dur) M.dur = t + GUN; this.ayarYaz("anlik:" + m, JSON.stringify(M)); }
+    if (v.bos) { const M = this._anlikM(m); M.bos = (M.bos || 0) + 1; M.neden = v.bos; M.kod = v.kod || ""; if (ek && ek.dur) M.dur = t + GUN; this.ayarYaz("anlik:" + m, JSON.stringify(M)); }
   }
   kodEkle(kod, ad) {
     kod = String(kod || "").trim().toUpperCase(); if (!/^[A-Z0-9_-]{2,24}$/.test(kod)) return { hata: "Kod 2-24 harf, rakam, - ya da _ olmalı." };
@@ -521,12 +531,12 @@ export class Defter extends DurableObject {
     const o = this.genelAyar(), once = Object.assign({}, o); let n = 0;
     for (const [a, [, en, cok]] of Object.entries(GENEL_AYAR)) {
       if (!g || g[a] === undefined) continue;
-      if (typeof g[a] !== "number" || !(g[a] >= en && g[a] <= cok)) return { hata: { kur: "Kur 0 ile 1000 arasında bir sayı olmalı.", kdv: "KDV % 0-50 arasında olmalı." }[a] || "Mağaza payı % 0-50 arasında olmalı." };
+      if (typeof g[a] !== "number" || !(g[a] >= en && g[a] <= cok) || (a === "anlik" && g[a] % 1)) return { hata: { kur: "Kur 0 ile 1000 arasında bir sayı olmalı.", kdv: "KDV % 0-50 arasında olmalı.", anlik: "Canlı okuma sınırı 100 ile 20.000 arasında tam sayı olmalı." }[a] || "Mağaza payı % 0-50 arasında olmalı." };
       if (a === "kur" && g.kur !== o.kur) o.kurAt = Date.now();
       o[a] = g[a]; n++;
     }
     if (!n) return { hata: "Ayar yok." };
-    const fark = Object.keys(GENEL_AYAR).filter(a => o[a] !== once[a]).map(a => ({ kur: "Kur", apple: "Apple payı", google: "Google payı", kdv: "KDV" }[a]) + " " + String(once[a]).replace(".", ",") + " → " + String(o[a]).replace(".", ","));
+    const fark = Object.keys(GENEL_AYAR).filter(a => o[a] !== once[a]).map(a => ({ kur: "Kur", apple: "Apple payı", google: "Google payı", kdv: "KDV", anlik: "Canlı okuma sınırı" }[a]) + " " + String(once[a]).replace(".", ",") + " → " + String(o[a]).replace(".", ","));
     if (fark.length) this._islem("hesap", fark.join(", "));
     this.ayarYaz("genel", JSON.stringify(o)); return o;
   }
@@ -567,7 +577,7 @@ export class Defter extends DurableObject {
     for (const s of satis) if (s.kim.startsWith("u:")) kisi(s.kim).satis.push(s);
     const uyeler = (await this.numaraVer(this.uyeListe())).map(r => { const k = kisi(r.kim), G = gelir(k.satis);
       return Object.assign(r, { odenen: G.brut, diger: G.diger, test: G.test, tuketilen: k.jeton, mankende: k.mankende, kendinde: k.kendinde, avatar: k.avatar, usd: r6(k.usd), bedelsiz: !!r.plus && !k.satis.some(s => s.gelir && s.plus) }); });
-    return { at: t, bas: BAS, ayar: A, fiyatlar: this._fiyatOzet(satis, t), uye: uyeler.length, plus: uyeler.filter(u => u.plus).length, plusBedelsiz: uyeler.filter(u => u.bedelsiz).length,
+    return { at: t, bas: BAS, ayar: A, anlik: this.anlikDurum(t), fiyatlar: this._fiyatOzet(satis, t), uye: uyeler.length, plus: uyeler.filter(u => u.plus).length, plusBedelsiz: uyeler.filter(u => u.bedelsiz).length,
       donem: { bugun: donem(g(0)), hafta: donem(g(6)), ay: donem(g(29)), tumu: donem("") }, uyeler };
   }
   ozet() {

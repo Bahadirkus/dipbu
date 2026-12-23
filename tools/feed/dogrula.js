@@ -28,9 +28,9 @@ async function dogrula(store, d, cek = fetch, bekle = ms => new Promise(r => set
       const x = new URL(u); if (x.hostname !== host || !robotIzin(rb, x.pathname + x.search)) continue; await bekle(1100);
       let q; try { q = await al(u); } catch (e) { continue; } if ([401, 403, 429, 503].includes(q.status)) { s.neden = "engel " + q.status; break; }
       if (q.status === 404 || q.status === 410) { s.okunan++; s.fark.push(u + " kalkmış"); continue; } if (q.status !== 200) continue;
-      const h = await q.text(), v = sayfaOku(h); if (v) v.now = (sepetFiyati(store, h, v.now) || [v.now])[0];   // feed sepette geçerli tutarı verir
+      const h = await q.text(), v = sayfaOku(h), sf = v && sepetFiyati(store, h, v.now);   // feed ya sepette geçerli tutarı ya etiketi verir (sepette.js)
       if (!v || (q.url && new URL(q.url).pathname !== x.pathname)) continue; s.okunan++;
-      if (v.stok && ayni(p, v.now)) s.tutan++; else s.fark.push(u + " feed " + p + ", site " + v.now + (v.stok ? "" : " (tükenmiş)"));
+      if (v.stok && (sf || [v.now]).some(q => ayni(p, q))) s.tutan++; else s.fark.push(u + " feed " + p + ", site " + v.now + (v.stok ? "" : " (tükenmiş)"));
     }
   } catch (e) { s.neden = "ağ hatası"; }
   s.sonuc = s.okunan < 4 ? "belirsiz" : s.fark.length > s.okunan / 2 ? "uyusmuyor" : "uyuyor"; return s;

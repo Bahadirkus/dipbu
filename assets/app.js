@@ -573,7 +573,10 @@
     const v = anlOf(x); if (!v) return x;
     if (v.yok || v.stok === false) { x.tuk = 1; x.sz = []; return x; }
     const od = x.bp > 0 && x.bp < x.now ? x.bp : x.now, ayni = p => Math.abs(v.now - p) <= Math.max(1, p * 0.002);
-    if (v.bp > 0 && v.bp < v.now) { x.now = v.now; x.bp = v.bp; if (!(x.old > x.now)) x.old = x.now; }   // ödenecek tutar yalnızca sepette geçerli: "Sepette" diye yazılır
+    if (v.bp > 0 && v.bp < v.now) {
+      // Mağazanın listesi etiketi veriyorsa düşüş de etiketten ölçülür: yalnız sepette inen tutar "onaylı düşüş" sayılmaz
+      if (Math.abs(od - v.bp) > 1 && !(x.r30 - v.now >= 5 || x.onc - v.now >= 5)) x.r30 = x.onc = 0;
+      x.now = v.now; x.bp = v.bp; if (!(x.old > x.now)) x.old = x.now; }   // ödenecek tutar yalnızca sepette geçerli: "Sepette" diye yazılır
     else if (v.now > 0 && !ayni(od) && !ayni(x.now)) { x.now = v.now; delete x.bp; if (!(x.old > x.now)) x.old = x.now; }
     // Beden yalnızca iki taraf da aynı dille yazıyorsa (S, M, 38…) ya da listede hiç beden yoksa değişir; "Çift kişilik" ile "160X200" karşılaştırılmaz
     if (v.sz && v.sz.length && v.sz.every(b => OLCU.test(b)) && (x.sz || []).every(b => yerTutucu(b) || OLCU.test(b))) { x.sz = v.sz.slice(); x.szYok = null; }
@@ -596,6 +599,19 @@
       if (urunde || ((tuk || fark || y.sz.join("|") !== z0) && sepette)) ciz();
     }).catch(() => {});
   }
+  /* Bir kişinin açtığı ürün mağazada tükenmiş çıktıysa herkeste listeden düşer: Worker son bir günde tükendiği görülenleri verir (GET /anlik?tuk=1).
+     Açılışta ve açıkken 10 dakikada bir alınır; mağazanın listesi o okumadan yeniyse anlOf saymaz. */
+  let TUKT = 0;
+  function tukBak() {
+    if (!window.fetch || document.visibilityState === "hidden" || Date.now() - TUKT < 6e5) return; TUKT = Date.now();
+    fetch(ANLIK_API + "?tuk=1").then(r => r.ok ? r.json() : null).then(j => {
+      const y = new Set(); ((j && j.l) || []).forEach(e => { if (!e || typeof e[0] !== "string" || !(e[1] > 0) || (ANL[e[0]] && ANL[e[0]].t >= e[1])) return; ANL[e[0]] = { t: e[1], stok: false }; y.add(e[0]); });
+      if (!y.size) return; FINDS = null; Object.values(KBYID).forEach(x => { if (y.has(x.u)) anlUygula(x); });
+      const ekranda = () => [...document.querySelectorAll("[data-pu]")].some(e => y.has(e.dataset.pu)) || cart.some(c => y.has(c.u));
+      const ciz = () => { if (document.querySelector("#sheet.open, .sheet-open")) setTimeout(ciz, 1000); else if (ekranda()) soft(); }; ciz();
+    }).catch(() => {});
+  }
+  setTimeout(tukBak, 2500); document.addEventListener("visibilitychange", tukBak); setInterval(tukBak, 60e3);
   const veriAn = v => new Date(v + ":00+03:00").getTime();
   function findsRaw() {       // güncel ve geçerli tüm ürünler (cinsiyet süzgeci yok); saatte bir yeniden hesaplanır
     const t0 = today0(), now = Date.now(), key = isoDay(t0) + "-" + new Date().getHours();
@@ -1054,7 +1070,7 @@
         const d = katVar(s2, pk[0], pk[1]);
         if (!d) { eksik = ad; break; }
         const tam = katPart(s2, pk[0], d);
-        h.push(katSira(s2 + "|" + pk[0] + "|" + pk[1], tam.length).map(i => tam[i]));
+        h.push(katSira(s2 + "|" + pk[0] + "|" + pk[1], tam.length).map(i => tam[i]).filter(x => !x.tuk));
       }
       dizi[s2] = h.length === 1 ? h[0] : [].concat.apply([], h);
       siradaki[s2] = eksik;
@@ -1167,6 +1183,7 @@
     if (!tam || tam.kf !== x.now) {   // kf: katalogdaki fiyat; now, sepette geçerli fiyatta etiket ve mağazadan okunan yeni fiyatla değişir
       if (!katTazele()) SUZ = false; setTimeout(soft, 0); return null;
     }
+    if (tam.tuk) return false;   // mağazada tükendi: kart gösterilmez
     return dipMap()[tam.u] || tam;
   }
   const ISK_KART = '<div class="isk-k" aria-hidden="true"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div>';
@@ -1213,7 +1230,8 @@
   function katRows(s2, p) {
     const h = [];
     for (let i = 1; i <= katParca(s2, p); i++) { const d = katVar(s2, p, i); if (!d) break; h.push(katPart(s2, p, d)); }
-    return h.length === 1 ? h[0] : [].concat.apply([], h);
+    const l = h.length === 1 ? h[0] : [].concat.apply([], h);
+    return l.some(x => x.tuk) ? l.filter(x => !x.tuk) : l;   // mağazada tükendiği görülen ürün listelenmez
   }
   function katPart(s2, p, d) {
     if (!d._x) d._x = d.r.map(a => {

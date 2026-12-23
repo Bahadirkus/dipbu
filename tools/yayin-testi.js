@@ -2975,6 +2975,16 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("anlık fiyat: tükenen ürün ve beden sepette satılmaz sayılır", r0 === "4" && rozet() === "1", r0 + " → " + rozet());
     bak("anlık fiyat: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
   });
+  /* Mağazada tükendiği görülen ürün (Worker /anlik?tuk=1) kimsede listelenmez; mağazanın listesi daha yeniyse sayılmaz */
+  bolum(6, async () => {
+    const W0 = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(W0); const L = W0.DEALS.filter(x => /^(koton|gap|hatemoglu|slazenger)$/.test(x.s) && x.sz && x.sz.length > 1 && x.now > 300 && x.old > x.now + 300 && !x.bp).slice(0, 3), [A, B, C] = L;
+    bak("tükenenler: denenecek ürün var", L.length === 3); if (L.length < 3) return; let sor = 0;
+    const t = await ac("/favoriler", w => { w.localStorage.clear(); w.localStorage.setItem("ir-like", JSON.stringify(L.map(x => x.u)));
+      w.fetch = async u => { if (!/\/anlik\?tuk=1$/.test(String(u))) throw new Error("yok"); sor++; return { ok: true, status: 200, json: async () => ({ l: [[A.u, Date.now()], [B.u, 1e12], ["https://baska", Date.now()]] }) }; }; });
+    await bekle(3200); await t.durul(); const pu = [...t.d.querySelectorAll(".pcard")].map(e => e.dataset.pu);
+    bak("tükenenler: açılışta bir kez alınır", sor === 1, sor); bak("tükenenler: tükenen ürün düşer; listeden eski okuma ve öbür ürünler etkilenmez", !pu.includes(A.u) && pu.includes(B.u) && pu.includes(C.u), pu.length + " kart");
+    bak("tükenenler: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+  });
   /* Yalnız sepette geçerli fiyat (et; tools/feed/sepette.js): listedeki kartta da "Sepette" yazar, ödenecek tutar ve yüzde değişmez */
   bolum(4, async () => {
     const ham = fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"), W0 = {}; new Function("window", ham)(W0);
