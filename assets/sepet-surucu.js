@@ -594,7 +594,7 @@ window.DIPBU_DRV = function (CFG) {
   function report(final) {
     var its = CFG.items.map(function (it, i) { var s = S.it[i]; return { u: pathOf(it.u), sz: it.sz || "", ok: s.st === "var" || s.st === "ok", sure: s.st === "var", err: s.st === "err" ? s.err : s.st === "ok?" ? "Eklendiği doğrulanamadı; mağazanın sepetine bak" : "" }; });
     var ok = its.filter(function (x) { return x.ok; }).length, bad = CFG.items.filter(function (it, i) { return S.it[i].st === "err" || S.it[i].st === "ok?"; });
-    post("res:" + JSON.stringify({ drv: 1, items: its, count: ok, total: null }));
+    post("res:" + JSON.stringify({ drv: 1, items: its, count: ok, total: S.tutar || null }));
     if (bad.length || final) banner((ok ? CFG.items.length + " üründen " + ok + " tanesi sepette." : "Ürünler mağazanın sepetine eklenemedi.") + bad.map(function (it) { return "\nEklenemedi: " + String(it.n || "").slice(0, 46) + (it.sz ? " (" + it.sz + ")" : "") + " — " + (S.it[CFG.items.indexOf(it)].err || "eklendiği doğrulanamadı"); }).join(""), ok ? "" : "bad");
     return ok;
   }
@@ -684,6 +684,8 @@ window.DIPBU_DRV = function (CFG) {
     note(adet === "" ? "adet dogrulandi (" + nOk + ")" : "adet okunamadi");
     // Sepette beden yazmıyorsa doğru beden kanıtlanamaz: ödemeye kullanıcı kendi gözüyle bakıp geçer
     if (okunmayan && !CFG.sadeceSepet && !S.bedenTamam) { devamYeri("beden"); S.step = "done"; save(); banner("Mağaza sepetinde beden yazmıyor. Bedenini kontrol et.", "bad"); post("cart"); return "end"; }
+    // Tutar yalnızca ürün, beden ve adet doğrulandıysa ve kendi içinde tutuyorsa uygulamaya bildirilir; yoksa Dipbu'daki tutar kalır
+    if (adet === "" && !okunmayan && S.it.every(function (x) { return x.st === "var"; })) { S.tutar = await tutarOku(); save(); note("sepet tutari: " + (S.tutar || "okunamadi")); if (S.tutar) report(false); }
     if (CFG.dry === "cart") { S.step = "done"; save(); return "end"; }
     // Yalnızca sepet: ödemeye geçme düğmesine basılmaz; adım "pay"e geçer ve orada sepet sayfasında durulur
     if (CFG.sadeceSepet) { S.step = "pay"; save(); return ""; }
@@ -698,6 +700,41 @@ window.DIPBU_DRV = function (CFG) {
       await sleep(500);
     }
     S.step = "pay"; save(); return "";
+  }
+  // Mağazanın sepetinde yazan ürün tutarı (indirimden sonra, kargo hariç). Tek yazıya güvenilmez: özet satırları birbirini
+  // doğrulamalı (ara toplam − indirim + kargo = toplam) ya da tek ürünlü sepette ürünün kendi fiyatı aynı olmalı. Emin değilse null
+  var PARA = /^[-−+]?\s*(?:₺\s*)?[-−]?\s*\d[\d.,]*\s*(?:tl|₺|try)?$/i;
+  function para(t) {
+    t = String(t).replace(/\s+/g, " ").trim(); if (!PARA.test(t) || !/tl|₺|try/i.test(t)) return null;
+    var d = t.replace(/[^\d.,]/g, ""), m = d.match(/^(.*)[.,](\d{1,2})$/);
+    return m ? +(m[1].replace(/[.,]/g, "") + "." + m[2]) : /^\d{1,3}([.,]\d{3})*$|^\d+$/.test(d) ? +d.replace(/[.,]/g, "") : null;
+  }
+  async function tutarOku() {
+    if (window.Shopify) {
+      try { var c = await (await fetch("/cart.js", { credentials: "same-origin", headers: { Accept: "application/json" } })).json(); return c && c.currency === "TRY" && c.total_price > 0 ? c.total_price / 100 : null; } catch (e) { return null; }
+    }
+    var yaz = function (e) { return String(e.innerText || e.textContent || "").replace(/\s+/g, " ").trim(); }, ust = "header,footer,nav,#dipbu-serit", son = [], ara = [], diger = [], kargo = [], ind = 0;
+    var l = [].slice.call(document.querySelectorAll("body *")).filter(function (e) { return !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName) && (e.textContent || "").length < 60 && !e.closest(ust) && vis(e); });
+    var p = l.filter(function (e) { return para(yaz(e)) !== null && ![].some.call(e.children, function (x) { return para(yaz(x)) !== null; }); });
+    var koy = function (a, v) { if (a.indexOf(v) < 0) a.push(v); };
+    p.forEach(function (e) {
+      for (var q = e, cizik = false; q && q !== document.body && !cizik && q.contains(e) && yaz(q) === yaz(e); q = q.parentElement) cizik = /^(DEL|S|STRIKE)$/.test(q.tagName) || /line-through/.test(getComputedStyle(q).textDecorationLine || getComputedStyle(q).textDecoration || "");
+      if (cizik) return;
+      // Satır: içinde yalnızca bu tutarın yazdığı en geniş kutu; geriye kalan yazı satırın adıdır
+      var k = e; while (k.parentElement && k.parentElement !== document.body && p.filter(function (x) { return k.parentElement.contains(x); }).length === 1) k = k.parentElement;
+      var v = para(yaz(e)), ad = fold(yaz(k).replace(yaz(e), " ")).replace(/\(?kdv dahil\)?|[:：]/g, " ").replace(/\s+/g, " ").trim();
+      if (/^(genel toplam|odenecek (toplam )?(tutar|toplam)|toplam odenecek( tutar)?|toplam( tutar)?|sepet toplami)$/.test(ad)) koy(son, v);
+      else if (/^(ara toplam|urun(ler)?(in)? (toplami?|tutari)|sepet (ara toplami?|tutari)|toplam urun tutari)$/.test(ad)) koy(ara, v);
+      else if (/^(kargo|teslimat)( (ucreti|bedeli|tutari|toplami?))?$/.test(ad)) koy(kargo, v);
+      else if (ad.length < 60 && /indirim|kampanya|kupon/.test(ad) && !/kazanc|kalan|uzeri|sonra/.test(ad)) ind += v;
+      else koy(diger, v);
+    });
+    if (l.some(function (e) { return /^(kargo|teslimat)( (ucreti|bedeli|tutari))? ?:? ?(ucretsiz|bedava)$/.test(fold(yaz(e))); })) koy(kargo, 0);
+    if (CFG.kayit) note("sepet ozeti: toplam " + son + " ara " + ara + " kargo " + kargo + " indirim " + ind + " diger " + diger.slice(0, 6));
+    if (son.length !== 1 || ara.length > 1 || kargo.length > 1) return null;
+    var t = Math.round((son[0] - (kargo[0] || 0)) * 100) / 100, ayni = function (a, b) { return Math.abs(a - b) < 0.06; };
+    if (!(t > 0)) return null;
+    return (ara.length ? ayni(ara[0] - ind, t) || ayni(ara[0], t) : CFG.items.length === 1 && diger.some(function (x) { return ayni(x, t); })) ? t : null;
   }
   // Mağazanın sepetindeki adet: "" tutuyor, metin = tutmuyor (neden), null = okunamadı
   async function adetDenetle(n) {
