@@ -7,7 +7,7 @@
    ürün, marka, fiyat ya da stok üretmez. Parçaların ürünleri yine uygulamada, katalogdan seçilir.
    Yayın: .github/workflows/api.yml (wrangler). Model, istem ve sınırlar burada. */
 
-const MODEL_VARSAYILAN = "@cf/meta/llama-4-scout-17b-16e-instruct";
+const MODEL_VARSAYILAN = "@cf/google/gemma-4-26b-a4b-it";   // 23 Aralık 2026 ölçümü (tools/foto-testi/, 29 fotoğraf): ortanca 5 sn, öncekinde 31 sn; tutarı dörtte biri
 const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında değiştirilebilir (wrangler --var MODEL:…)
 /* Asistanın yazı modeli: fotoğraf görmediği için uydurma riski düşük, hızlı olan seçildi. Ölçüm (17 Aralık 2026, aynı 6 istek):
    Mistral Small 3.1 2,6-5,7 sn; Llama 4 Scout 10-29 sn, plan kalitesi benzer. */
@@ -49,7 +49,7 @@ const CINS = ["kadin", "erkek", "cocuk", "belirsiz"];
 const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve elindeki giyim, ayakkabı, çanta ve aksesuar parçalarını bul. " +
   "Yalnızca fotoğrafta açıkça görünen giysi, ayakkabı ve çanta parçalarını yaz; görünmeyen ya da emin olmadığın hiçbir şeyi yazma. " +
   "Şapka, atkı, kemer, gözlük, kravat gibi aksesuarı yalnızca belirgin ve büyükse yaz. Takı, saat, küpe, kolye, yüzük ve saç tokası yazma. Arka plandaki eşyaları yazma. En çok 5 parça.\n" +
-  "Rengi gördüğün gibi yaz (krem, haki → bej; taba, camel → kahve); deseni yalnızca açıkça görünüyorsa yaz.\n" +
+  "Rengi gördüğün gibi yaz (krem → bej; taba, camel → kahve; haki → yesil; bordo → kirmizi; mürdüm → mor); deseni yalnızca açıkça görünüyorsa yaz.\n" +
   "Her parça için önce a, sonra k ve r:\n" +
   "- a: parçanın 3-7 kelimelik Türkçe tarifi, Türkçe harflerle (ş, ğ, ı, ö, ü, ç): ton + renk + desen/malzeme + ayırt edici ayrıntı + parça adı. " +
   "Ayrıntı görünüyorsa mutlaka yaz: kapüşonlu, fermuarlı, düğmeli, kruvaze, balıkçı yaka, v yaka, kroşe, örgü, fitilli, kısa ya da uzun boy, oversize, " +

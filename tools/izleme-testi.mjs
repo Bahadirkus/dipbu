@@ -1,5 +1,5 @@
 /* api/izleme.js ve api/yapay.js: resmî kur, model kapatma duyurusu, yedek model, bozulan mağaza ve tür bildirimi. Sahte saat, sahte ağ; hiçbir yere istek ve bildirim gitmez. */
-import { izlemeTik, izlemeOzet, kurOku, duyuruOku } from "../api/izleme.js"; import { yapay, unut, YEDEK } from "../api/yapay.js";
+import { izlemeTik, izlemeOzet, kurOku, duyuruOku } from "../api/izleme.js"; import { yapay, unut, YEDEK, GEC } from "../api/yapay.js";
 let kaldi = 0; const bak = (ad, ok, ay) => { console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : " · " + JSON.stringify(ay))); if (!ok) kaldi++; };
 const SC = "@cf/meta/llama-4-scout-17b-16e-instruct", MI = "@cf/mistralai/mistral-small-3.1-24b-instruct", GE = "@cf/google/gemma-4-26b-a4b-it", F4 = "@cf/black-forest-labs/flux-2-klein-4b", F9 = "@cf/black-forest-labs/flux-2-klein-9b", HEP = [SC, MI, F4, F9, GE];
 const kurX = (k, t = "22.12.2026") => `<?xml version="1.0"?><Tarih_Date Tarih="${t}" Date="12/22/2026"  Bulten_No="2026/241" ><Currency CrossOrder="0" Kod="USD" CurrencyCode="USD"><Unit>1</Unit><Isim>ABD DOLARI</Isim><ForexBuying>51.3744</ForexBuying><ForexSelling>${k}</ForexSelling></Currency><Currency Kod="EUR"><Unit>1</Unit><ForexSelling>60</ForexSelling></Currency></Tarih_Date>`;
@@ -25,13 +25,25 @@ const gecti = a => JSON.stringify(Object.fromEntries(a.map(x => [x, { ok: true, 
   bak("yedek: model kapanınca aynı istek yedeğe gider; sonraki istek doğrudan yedeğe", x.model === SC && y.model === SC && E.l.map(a => a[0]).join() === [MI, SC, SC].join() && JSON.parse(D.m.yz_kapali)[MI] === 5e7, [E.l.map(a => a[0]), D.m]); }
 { unut(); const D = depo({ yz_sinav: JSON.stringify({ ["yazi|" + SC]: { ok: false }, ["yazi|" + GE]: { ok: true } }) }), E = ai([MI]), x = await yapay(E, "yazi", MI, istek, D);
   bak("yedek: sınavı geçemeyen yedek atlanır; düşünen modelde düşünme kapalı, yanıta yer var", x.model === GE && E.l[1][1].max_tokens === 300 && E.l[1][1].chat_template_kwargs.enable_thinking === false && E.l.length === 2, E.l); }
-{ unut(); const E = ai([SC]); let h = ""; try { await yapay(E, "foto", SC, istek, depo()); } catch (e) { h = e.message; } bak("yedek: sınavı geçmiş yedek yoksa eski hata döner, sınanmamış model kullanılmaz", /5028/.test(h) && E.l.length === 1, h); }
+{ unut(); const E = ai([GE]); let h = ""; try { await yapay(E, "foto", GE, istek, depo()); } catch (e) { h = e.message; } bak("yedek: sınavı geçmiş yedek yoksa eski hata döner, sınanmamış model kullanılmaz", /5028/.test(h) && E.l.length === 1, h); }
+// geciken cevap: süreler ms olarak küçültülür
+{ const G0 = GEC.foto, D = () => depo({ yz_sinav: gecti(["foto|" + SC]) }), bekle = (ms, v) => new Promise((c, r) => setTimeout(() => v instanceof Error ? r(v) : c({ response: v }), ms)); GEC.foto = 30;
+  const sor = async (S, d = D()) => { unut(); const l = []; try { const x = await yapay({ AI: { run: (m, o) => { l.push(m); return bekle(...S[m]); } } }, "foto", GE, istek, d); return [x.model, l.length, d.m.yz_kapali]; } catch (e) { return [e.message, l.length, d.m.yz_kapali]; } };
+  const es = (a, b) => JSON.stringify(a) === JSON.stringify(b); let y;
+  y = await sor({ [GE]: [1, "a"], [SC]: [1, "b"] }); bak("geciken: asıl model zamanında cevap verirse yedek çağrılmaz", es(y, [GE, 1, undefined]), y);
+  y = await sor({ [GE]: [400, "a"], [SC]: [20, "b"] }); bak("geciken: asıl model takılırsa yedeğin cevabı kullanılır, kapandı sayılmaz", es(y, [SC, 2, undefined]), y);
+  y = await sor({ [GE]: [60, "a"], [SC]: [400, "b"] }); bak("geciken: yedek daha yavaşsa asıl modelin cevabı kullanılır", es(y, [GE, 2, undefined]), y);
+  y = await sor({ [GE]: [80, "a"], [SC]: [1, new Error("3040: capacity")] }); bak("geciken: yedek hata verirse asıl modelin cevabı beklenir", es(y, [GE, 2, undefined]), y);
+  y = await sor({ [GE]: [80, "a"], [SC]: [1, "b"] }, depo()); bak("geciken: sınavını geçmemiş yedek kullanılmaz, asıl model beklenir", es(y, [GE, 1, undefined]), y);
+  y = await sor({ [GE]: [60, new Error("3040: capacity")], [SC]: [1, new Error("3036: account limited")] }); bak("geciken: ikisi de hata verirse asıl modelin hatası döner", es(y, ["3040: capacity", 2, undefined]), y);
+  y = await sor({ [GE]: [1, new Error("3036: account limited")], [SC]: [1, "b"] }); bak("geciken: hemen gelen hata bekletilmez, yedeğe geçilmez", es(y, ["3036: account limited", 1, undefined]), y);
+  bak("geciken: yedeğe geçiş, uygulamanın 60 saniyelik sınırından çok önce", G0 >= 8e3 && G0 <= 2e4); GEC.foto = G0; }
 { unut(); const D = depo({ yz_sinav: gecti(["yazi|" + SC]) }), E = { AI: { run: async () => { throw new Error("3036: account limited"); } } }; let h = ""; try { await yapay(E, "yazi", MI, istek, D); } catch (e) { h = e.message; } bak("yedek: kota dolması kapanma sayılmaz, yedeğe geçilmez", /3036/.test(h) && !D.m.yz_kapali); }
 
 // --- saatlik izleme ---
 const T0 = Date.UTC(2026, 11, 22, 14, 37);   // salı 17.37 TR
 const dunya = o => { const l = []; return { l, cek: async u => { l.push(u); const v = u.includes("tcmb") ? o.kur : u.includes("rss") ? o.rss : o.rapor && JSON.stringify(o.rapor); return v ? new Response(v) : new Response("x", { status: 503 }); } }; };
-const K = (ek = {}) => Object.assign({ foto: SC, yazi: MI, asil: [SC, MI, F4, F9], modeller: HEP, n: 0, async sina() { this.n++; return true; } }, ek), kos = async (D, o, t, k = K()) => { const g = [], w = dunya(o); await izlemeTik({}, D, async x => { g.push(x); }, k, t, w.cek); return { g, w, k, E: JSON.parse(D.m.izleme) }; };
+const K = (ek = {}) => Object.assign({ foto: GE, yazi: MI, asil: [GE, MI, F4, F9], modeller: HEP, n: 0, async sina() { this.n++; return true; } }, ek), kos = async (D, o, t, k = K()) => { const g = [], w = dunya(o); await izlemeTik({}, D, async x => { g.push(x); }, k, t, w.cek); return { g, w, k, E: JSON.parse(D.m.izleme) }; };
 const bosRss = rss(oge("Yeni", "Fri, 11 Dec 2026 17:00:00 GMT", "<p>x</p>"));
 { const D = depo(); let x = await kos(D, { kur: kurX("51.4670"), rss: bosRss }, T0); bak("kur: 16.00'dan sonra alınır ve yazılır; bildirim gitmez", D.kur.length === 1 && D.kur[0][0] === 51.467 && !x.g.length, D.kur);
   x = await kos(D, { kur: kurX("51.4670"), rss: bosRss }, T0 + 36e5); bak("kur ve duyuru günde bir okunur", !x.w.l.some(u => /tcmb|rss/.test(u)), x.w.l);
@@ -42,7 +54,7 @@ const bosRss = rss(oge("Yeni", "Fri, 11 Dec 2026 17:00:00 GMT", "<p>x</p>"));
   bak("sınav: uyanış başına en çok 2 model, hepsi birkaç saatte biter, geçen model o hafta yeniden sınanmaz", a === 2 && k.n === 5 && Object.keys(S).length === 5 && Object.values(S).every(x => x.ok), [a, k.n, S]);
   await kos(D, { rss: bosRss }, T0 + 7 * 864e5, k); bak("sınav: bir hafta sonra yenilenir", k.n > 5);
   const D2 = depo(), k2 = K({ async sina() { this.n++; throw new Error("5028: deprecated"); } }); for (let i = 0; i < 4; i++) await kos(D2, { rss: bosRss }, T0 + i * 36e5, k2); const n1 = k2.n, x = await izlemeOzet(D2);
-  bak("sınav: geçemeyen model o gün yeniden denenmez; kapanmış asıl model işaretlenir, yedek işaretlenmez", n1 === 5 && x.kapali.sort().join() === [SC, MI].sort().join() && x.sinav.every(s => !s.ok && s.neden), x);
+  bak("sınav: geçemeyen model o gün yeniden denenmez; kapanmış asıl model işaretlenir, yedek işaretlenmez", n1 === 5 && x.kapali.sort().join() === [GE, MI].sort().join() && x.sinav.every(s => !s.ok && s.neden), x);
   for (let i = 0; i < 4; i++) await kos(D2, { rss: bosRss }, T0 + 864e5 + i * 36e5); bak("sınav: model yeniden açılırsa işaret kalkar", (await izlemeOzet(D2)).kapali.length === 0); }
 { const D = depo({ yz_sinav: gecti(["foto|" + SC, "foto|" + GE, "yazi|" + MI, "yazi|" + SC]).replace(/"t":1/g, '"t":' + S1) }); const x = await kos(D, { rss: rss(kapat([[SC], [F4]])) }, S1), y = await kos(D, { rss: rss(kapat([[SC], [F4]])) }, S1 + 864e5);
   bak("duyuru bildirimi: yedeği hazır model için gitmez, görsel modeli için bir kez gider", x.g.length === 1 && /flux-2-klein-4b, 20\.11\.2026/.test(x.g[0].metin) && !y.g.length && (await izlemeOzet(D)).duyuru.length === 2, x.g); }
@@ -55,5 +67,5 @@ const rapor = (m, t) => ({ at: "x", izle: { m, t: t || { n: 0, l: [] } } }), bz 
   x = await kos(D, { rss: bosRss }, Date.UTC(2026, 11, 22, 9, 37)); bak("rapor okunamazsa çökmez", !x.g.length); }
 { const D = depo(), t = { n: 9, l: [["ms", "Kadın > Üst", 6, "Zıbın", ""], ["gap", "X", 3, "Y", ""]] }, pzt = Date.UTC(2026, 11, 21, 7, 37); let x = await kos(D, { rss: bosRss, rapor: rapor({}, t) }, pzt + 864e5); bak("türler: salı haber verilmez", !x.g.length);
   x = await kos(D, { rss: bosRss, rapor: rapor({}, t) }, pzt + 7 * 864e5); const y = await kos(D, { rss: bosRss, rapor: rapor({}, t) }, pzt + 7 * 864e5 + 36e5), z = await kos(D, { rss: bosRss, rapor: rapor({}, t) }, pzt + 14 * 864e5); bak("türler: pazartesi bir kez; liste değişmediyse sonraki hafta yinelenmez", x.g.length === 1 && /^9 ürün/.test(x.g[0].metin) && !y.g.length && !z.g.length, [x.g, y.g, z.g]); }
-bak("yedek listesinde asıl modelden başka en az bir model var", YEDEK.foto.some(m => m !== SC) && YEDEK.yazi.some(m => m !== MI));
+bak("yedek listesinde asıl modelden başka en az bir model var", YEDEK.foto.some(m => m !== GE) && YEDEK.yazi.some(m => m !== MI));
 console.log(kaldi ? kaldi + " test kaldı" : "izleme: hepsi geçti"); process.exit(kaldi ? 1 : 0);

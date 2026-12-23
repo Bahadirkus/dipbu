@@ -122,7 +122,7 @@ jobs:
         run: |
           U="https://dipbu-api.$SUB.workers.dev"
           echo "adres: $U"
-          BEKLENEN="${MODEL:-@cf/meta/llama-4-scout-17b-16e-instruct}"; BEKLENEN2="${MODEL_METIN:-@cf/mistralai/mistral-small-3.1-24b-instruct}"
+          BEKLENEN="${MODEL:-@cf/google/gemma-4-26b-a4b-it}"; BEKLENEN2="${MODEL_METIN:-@cf/mistralai/mistral-small-3.1-24b-instruct}"
           for i in $(seq 1 30); do S=$(curl -s "$U/saglik"); echo "$S" | grep -q "$BEKLENEN" && echo "$S" | grep -q "$BEKLENEN2" && break; sleep 4; done
           echo "$S"
           for R in $RESIM; do

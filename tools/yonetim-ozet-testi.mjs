@@ -175,7 +175,7 @@ try {
   await uyan(); V = await genel(); const kz = V.ayar;
   bak("kur: elle girilen kur günlük kurla ezilmez, resmî kur yanında durur", kz.kur === 40.5 && kz.kurElle === true && kz.kurResmi === 51.467 && kz.kurTarih === "22.12.2026", kz);
   await yon("genelayar", { kurOto: true }); const kr = (await genel()).ayar; bak("kur: resmî kura dönülür; öbür ayarlar korunur", kr.kur === 51.467 && kr.kurElle === false && kr.apple === 15, kr);
-  bak("izleme: yönetim özetinde; ilk uyanışta fotoğraf modelleri sınandı, kırmızı üstü bulan yedek geçti", V.izleme.sinav.length === 2 && V.izleme.sinav.some(x => /gemma/.test(x.model) && x.yedek && x.ok) && V.izleme.sinav.some(x => /scout/.test(x.model) && !x.ok) && !V.izleme.bozuk.length, V.izleme);
+  bak("izleme: yönetim özetinde; ilk uyanışta fotoğraf modelleri sınandı, kırmızı üstü bulan geçti", V.izleme.sinav.length === 2 && V.izleme.sinav.some(x => /gemma/.test(x.model) && !x.yedek && x.ok) && V.izleme.sinav.some(x => /scout/.test(x.model) && x.yedek && !x.ok) && !V.izleme.bozuk.length, V.izleme);
   await uyan(); await uyan(); const yz = (await genel()).izleme.sinav; bak("izleme: yazı modelleri de gerçek istemle sınandı", yz.filter(x => x.is === "yazi").length === 3 && yz.filter(x => x.is === "yazi").every(x => x.ok), yz);
   await yon("genelayar", { kur: 40.5 });
   bak("eski yönetim uçları aynı çalışır", (await yon("ozet")).st === 200 && (await yon("uyeler")).j.uyeler.length === 3 && Object.keys((await yon("uyeler")).j.uyeler[0]).join() === "eposta,ad,saglayici,olusturma,son,kupon,plus,plusBitis,jeton,sinirsiz,inceleme");
