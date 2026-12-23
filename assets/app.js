@@ -6594,7 +6594,12 @@
       if (++d < 80 && g.querySelector("[data-tumbos]")) T.z = setTimeout(bekle, 300); };
     if (g.querySelector("[data-tumbos]")) T.z = setTimeout(bekle, 300);
   }
-  if (window.DIPBU_TEST) window.DIPBU_TEST.gk = { hazirla: gkHazirla, gun: gkGun, gecerli: gkGecerli, parca: p => gkParca(p),
+  /* Yayın aracı için (tools/moda/kur.js): bir parçanın bütün uygun ürünleri, seçim için gereken alanlarla (gevşetme yok: tür, renk, mevsim ve ortam
+     tutmayan ürün gelmez); null: dizin iniyor. al: seçilen satırın kombin kaydı (gkHazirla ile aynı biçim; null: dosyası iniyor, false: satışta değil). */
+  const gkAday = (pc, cins) => { const rows = suzRows(); if (!Array.isArray(rows) || adlarDurum() === null) return null;
+    return (kombinBul(pc, cins, rows).tum || []).map(x => ({ x, ad: qAd(x), metin: qText(x), rk: x.rk || 0, f: +x.eff || 0, s: x.s, b: x.b || "", pct: x.pct || 0, sz: (x.sz || []).length, tur: urunTS(x)[0], desen: DESENLI.test(qAd(x)), g: x.g || [] })); };
+  const gkAl = (x, pc) => { const t = katCoz(x); return t === null ? null : !t || !t.img ? false : { pc, u: t.u, img: t.img, n: t.n, b: t.b, s: t.s, id: t.id, p: t.p, f: Math.round(t.eff || t.now || 0), old: t.old && t.old > (t.eff || t.now) ? t.old : 0 }; };
+  if (window.DIPBU_TEST) window.DIPBU_TEST.gk = { aday: gkAday, al: gkAl, renkler: () => renkPalet().map(e => e[0]), hazirla: gkHazirla, gun: gkGun, gecerli: gkGecerli, parca: p => gkParca(p),
     mnk: G => gkMankenUrunleri(G).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) };   // sistemin üreteceği görselin ürünleri (gkMankenGorsel ile aynı)
   if (window.DIPBU_TEST) window.DIPBU_TEST.ai = { yuvaAday: (pc, cins) => { const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(); return yuvaBul(Object.assign({ ana: true }, pc), cins, src).map(x => ({ ad: qAd(x), tur: urunTS(x)[0], rk: x.rk || 0, s: x.s, f: x.eff })); },
     // Değiştir penceresinin markaları (karışık mı) ve uygun ürünlerdeki marka sayısı

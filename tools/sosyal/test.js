@@ -34,6 +34,7 @@ t("uygun kombin yoksa Dipbu onaylı, günde en çok bir kez", S.gonderi(kur(dort
 t("her gün bir erkek, bir kadın", require("./ayar").gunluk.map(x => x.tur + x.saat).join() === "erkek18:30,kadin20:30");
 t("uygun kombin: toplam doğru, yapay zekâ işaretli", kg(V(uygun)).toplam === 3600 && kg(V(uygun)).yapayZeka && kg(V(uygun)).yazi.includes("3.600 TL") && kg(V(uygun)).yazi.includes("yapay zekâ"));
 t("moda adı varsa açıklamada, yoksa satır yok", kg(V({ ...uygun, moda: "Bordo ve gri" })).yazi.includes("\nSezonun modası: Bordo ve gri\n\n") && !kg(V(uygun)).yazi.includes("modası"));
+t("moda cümlesi adın altında, ad yoksa yazılmaz", kg(V({ ...uygun, moda: "Bordo", modaCumle: "Kışın rengi bordo." })).yazi.includes("\nSezonun modası: Bordo\nKışın rengi bordo.\n\n") && !kg(V({ ...uygun, modaCumle: "Kışın rengi bordo." })).yazi.includes("Kışın rengi"));
 t("10.000 TL üstü yerine yarınki kombin", kg(V(K(pc("ust", 7500), pc("alt", 1500), pc("ayak", 1500)), uygun)).kombin === "2026-12-25|kadin");
 { const p = [{ rol: "ust" }, { rol: "alt" }, { rol: "ayak" }], a = [4, 5, 6, 7].map(n => S.acilis(n, p, 4600));
   t("açılışlar döner, tavan toplamı aşmaz", a.map(x => x.ad).join() === "soru,tavan,tavan,soru" && a[1].yazi[0] === "5.000 TL'nin altında" && S.acilis(5, p, 5000).yazi[0] === "5.500 TL'nin altında");

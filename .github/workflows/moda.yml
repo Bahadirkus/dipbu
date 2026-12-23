@@ -1,0 +1,45 @@
+name: Moda trendleri
+# Haftada bir (pazartesi) moda dergilerinin yeni yazıları okunur, günün kombininin dayanacağı trendler kaynağı ve tarihiyle "moda" dalındaki moda.json'a
+# yazılır (kurallar ve dergiler: tools/moda/oku.js, trendler: tools/moda/sozluk.js). Yapay zekâ ve ücret yok, elle adım yok. Site yayını dosyayı
+# oradan alır (testler.yml). Pull request'te yalnızca dener: hiçbir şey yazmaz, sonucu çalışmanın sayfasında gösterir.
+on:
+  schedule:
+    - cron: "10 3 * * 1"    # pazartesi İstanbul 06:10
+    - cron: "10 3 * * 2,4"  # yedek: o hafta okunmadıysa
+  workflow_dispatch:
+  pull_request:
+    paths: ["tools/moda/**", ".github/workflows/moda.yml"]
+permissions:
+  contents: write   # yalnızca "moda" dalı
+concurrency:
+  group: moda
+  cancel-in-progress: false
+jobs:
+  oku:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/moda/test.js
+      - name: Dergileri oku
+        env: { OLAY: "${{ github.event_name }}" }
+        run: |
+          D="$RUNNER_TEMP/moda"; mkdir -p "$D"
+          # Dal henüz yoksa depodaki ilk araştırmayla başlanır
+          if [ -n "$(git ls-remote --heads origin moda)" ]; then git fetch -q --depth 1 origin moda && git show FETCH_HEAD:moda.json > "$D/moda.json"; else cp data/moda.json "$D/moda.json"; fi
+          GUN=$(node -p 'Math.floor((Date.now() - Date.parse(require(process.argv[1]).okundu || 0)) / 864e5)' "$D/moda.json")
+          if [ "$OLAY" = schedule ] && [ "$GUN" -lt 5 ] && [ "$(date -u +%u)" != 1 ]; then echo "bu hafta okundu"; exit 0; fi
+          MODA_FILE="$D/moda.json" node tools/moda/oku.js | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "yaz=1" >> "$GITHUB_ENV"
+      - name: Sakla ("moda" dalı, tek commit)
+        if: ${{ env.yaz == '1' && github.event_name != 'pull_request' }}
+        run: |
+          cd "$RUNNER_TEMP/moda" && git init -q && git add moda.json
+          git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Moda trendleri $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:moda && exit 0; sleep $((i * 5)); done; exit 1
+      # Üç haftadır hiçbir yazı okunamadıysa iş kırmızı biter (GitHub e-posta gönderir). Kombinler bu sırada eldeki trendlerle, süreleri dolunca trendsiz sürer
+      - name: Uzun süredir okunamadı mı?
+        if: ${{ github.event_name == 'schedule' }}
+        run: node -e 'const g=(Date.now()-Date.parse(require(process.argv[1]).okundu||0))/864e5; if(g>21){console.log("::error::Moda dergileri "+Math.floor(g)+" gündür okunamıyor");process.exit(1)}' "$RUNNER_TEMP/moda/moda.json"
