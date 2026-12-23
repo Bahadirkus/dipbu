@@ -492,8 +492,9 @@ final class MagazaEkrani extends ComponentDialog {
         public void onPageFinished(WebView v, String url) {
             if (kapandi) return;
             int no = sayfaNo;
-            // Yarıda kesilen yüklemede de çağrılır: belgenin gerçekten bittiği sayfanın kendisinden okunur
-            v.evaluateJavascript("(function(){" + NO_JS.replace("NO", "" + no) + "return location.protocol+' '+document.readyState})()", r -> { if (!kapandi && no == sayfaNo && !yuklemeHata && "\"https: complete\"".equals(r)) sayfaHazir(no); });
+            // Yarıda kesilen yüklemede de çağrılır: belgenin gerçekten bittiği sayfanın kendisinden okunur. Betik o arada gelen yeni sayfada çalışabilir,
+            // bu yüzden sayfaya numara yazmaz (yazınca yeni sayfa eskisi sanılıp 12 saniye bekleniyor, sonra boşuna yeniden açılıyordu)
+            v.evaluateJavascript("(function(){if(window.__dipbuSayfa&&window.__dipbuSayfa!==" + no + ")return '';return location.protocol+' '+document.readyState})()", r -> { if (!kapandi && no == sayfaNo && !yuklemeHata && "\"https: complete\"".equals(r)) sayfaHazir(no); });
         }
 
         @Override
@@ -581,7 +582,9 @@ final class MagazaEkrani extends ComponentDialog {
         if (SystemClock.elapsedRealtime() - ilk >= 240000) return;
         sonra(500, () -> {
             if (no != sayfaNo || hazirNo == no || web == null || !(evre == 0 || evre == 2)) return;
-            web.evaluateJavascript(HAZIR_JS.replace("NO", "" + no), r -> {
+            // Numara yalnızca eski sayfa henüz kapanmadıysa ayırt etmek içindir: 3 saniye sonra ekrandaki sayfa bu sayfadır
+            boolean kesin = SystemClock.elapsedRealtime() - ilk >= 3000;
+            web.evaluateJavascript((kesin ? HAZIR_JS.replace(NO_JS, "window.__dipbuSayfa=NO;") : HAZIR_JS).replace("NO", "" + no), r -> {
                 if (kapandi || no != sayfaNo || hazirNo == no) return;
                 String[] p = metin(r).split(" ");
                 double sure = (SystemClock.elapsedRealtime() - ilk) / 1000.0;
