@@ -14,13 +14,13 @@ const OZ = { dis: YAKA, ceket: YAKA,
   ayak: { kind: ["ankle boot", "tall boot", "sneaker", "loafer", "heeled shoe", "sandal", "flat shoe"], laces: ["no", "yes"], heel: ["flat", "block", "high thin"] },
   canta: { kind: ["shoulder bag", "handbag", "backpack", "clutch"], material: ["leather", "fabric"] } };
 const DESEN = ["plain", "checked", "striped", "animal print", "floral", "fair isle or argyle", "other print"];
-const AD = { mont: "coat or jacket", ceket: "jacket", triko: "sweater", gomlek: "shirt", bluz: "blouse", tisort: "t-shirt", sweat: "sweatshirt", elbise: "dress", pantolon: "trousers", bot: "boots", ayakkabi: "shoes", canta: "bag", takim: "suit" };
+const AD = { mont: "coat or jacket", ceket: "jacket", triko: "sweater", gomlek: "shirt", bluz: "blouse", tisort: "t-shirt", sweat: "sweatshirt", elbise: "dress", pantolon: "trousers", bot: "boots", ayakkabi: "shoes", canta: "bag", takim: "suit" }, AD_ROL = { atki: "scarf", kemer: "belt" };
 const alan = u => u.k === "elbise" && u.rol === "alt" ? OZ.etek : OZ[u.rol] || {};
-const ad = u => u.k === "elbise" && u.rol === "alt" ? "skirt" : AD[u.k] || "item";
+const ad = u => u.k === "elbise" && u.rol === "alt" ? "skirt" : AD_ROL[u.rol] || AD[u.k] || "item";
 const ISINIF = { dis: "outermost coat or jacket", ceket: "jacket", ust: "top worn under the jacket or coat (or the only top)" };
 /* u: { ad, k, rol } · resim: data adresi · urun: mağaza fotoğrafı mı (yoksa üretilen manken görseli) */
 export function tarifIstek(u, resim, urun) {   // u.rol "ek": görselin tamamında kombinde olmayan aksesuar aranır
-  if (u.rol === "ek") return sor("This is a full-body picture of one person. For each item, is it visible on the person? Look at the shoulders, neck, wrists, hands and waist. {" + EK.map(k => "\"" + k + "\": one of [no, yes]").join(", ") + "}. Answer only with that JSON object.", resim, 120);
+  if (u.rol === "ek") return sor("This is a full-body picture of one person. For each item, is it visible on the person? Look at the shoulders, neck, wrists, hands and waist. {" + EK.map(k => "\"" + k + "\": one of [no, yes]").join(", ") + ", \"bags\": the exact number of separate bags in the picture, one of [0, 1, 2, 3]}. Count every bag: one may hang from the shoulder while another is held in the hand. Answer only with that JSON object.", resim, 120);
   const a = ad(u), o = Object.assign({ color: RENK, color2: RENK2, pattern: DESEN }, alan(u)), s = Object.entries(o).map(([k, v]) => "\"" + k + "\": one of [" + v.join(", ") + "]").join(", ");
   const t = urun ? "This is a shop photo of one product: " + a + ", named " + JSON.stringify(String(u.ad || "").slice(0, 120)) + ". Other clothes in the photo are not the product. Describe only the " + a + "."
     : "This is a full-body picture of a person. Look only at the " + (ISINIF[u.rol] || a) + ". Describe it exactly as drawn.";
@@ -42,7 +42,8 @@ export async function gorselTarif(u, tam, yakin, sorgu) {
 export function ekCoz(yanit, roller) {
   let j = yanit; if (typeof j === "string") { try { j = JSON.parse(j.slice(j.indexOf("{"), j.lastIndexOf("}") + 1)); } catch (e) { return null; } }
   if (!j || EK.some(k => !/^(yes|no)$/i.test(String(j[k])))) return null;
-  return EK.filter(k => /yes/i.test(j[k]) && !roller.includes(EK_ROL[k]));
+  if (!/^[0-3]$/.test(String(j.bags))) return null;
+  return EK.filter(k => /yes/i.test(j[k]) && !roller.includes(EK_ROL[k])).concat(+j.bags > 1 ? ["ikinci çanta"] : []);
 }
 /* Ürünün adı fotoğraftan okunanı düzeltir: mağaza "Dik Yaka", "Kruvaze", "V Yaka" yazdıysa doğrusu odur (tarif hem isteme yazılır hem ölçüt olur). */
 export function adDuzelt(u, t) {
@@ -95,6 +96,8 @@ export function kiyas(u, a, b, pantolon) {
   if (F.material && a.material !== b.material) f.push("malzeme");
   return f;
 }
+/* Denetimin sürümü: kural sıkılaşınca eski onaylardan hangilerinin yeniden bakılacağı. 2: çift çanta sayılır (yalnız çantalı kombinler yeniden denetlenir). */
+export const SURUM = 2, gecerli = (s, roller) => (s || 1) >= (roller.includes("canta") ? 2 : 1);
 /* Üretilen görselin bütün denetimi. En çok hatanın çıktığı parça (dış giyim) önce; hata çıkınca kalanı sorulmaz. T: ürün tarifleri (Map).
    Döner: [] uyuyor · [{ rol, img, ne: [...] }] uymuyor · null: model cevap vermedi (karar yok) */
 export async function denetle(parcalar, T, tam, yakin, sorgu) {
