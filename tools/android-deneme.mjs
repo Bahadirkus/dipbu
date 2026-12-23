@@ -210,7 +210,7 @@ async function gez() {
 async function magaza(m) {
   console.log("Mağaza: " + m);
   // Canlı katalogdan iki ayrı kategoriden iki ürün: birinde ilk, ötekinde son beden (tek açılış)
-  const sr = spawnSync(process.execPath, ["tools/sepet-olcum.js", m, "2"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1" }) }); if (sr.status) { ok(m + ": ürün bulundu", false, sr.stderr); return; }
+  const sr = spawnSync(process.execPath, ["tools/sepet-olcum.js", m, "2"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1", DIPBU_URUN: (process.env.URUN || "").split(";;").filter(x => x.startsWith(m + ">")).map(x => x.slice(m.length + 1)).join("\n") }) }); if (sr.status) { ok(m + ": ürün bulundu", false, sr.stderr); return; }
   const betik = Buffer.from(sr.stdout, "base64").toString("utf8"), urun = JSON.parse(sr.stderr.slice(sr.stderr.indexOf("URUN ") + 5));
   urun.forEach((x, i) => console.log("  ürün #" + i + ": " + x.sz + " · " + x.f + " TL · " + x.n + " · " + x.u));
   adb("shell", "am", "force-stop", PK); await durul(); adbS("logcat", "-c"); baslat();

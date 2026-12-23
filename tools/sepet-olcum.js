@@ -32,7 +32,7 @@ async function cesit() {
 (async () => {
 const l = (window.DEALS || []).filter(x => x.s === s), bedenli = l.filter(x => x.sz && x.sz.length > 1);
 // DIPBU_URUN="adres|beden|ad" (birden çoksa satır satır) verilirse katalog yerine o ürün denenir
-const elle = (process.env.DIPBU_URUN || "").split("\n").filter(Boolean).map(r => { const p = r.split("|"); return { u: p[0], sz: p[1] ? [p[1]] : [], n: p[2] || "" }; });
+const elle = (process.env.DIPBU_URUN || "").split("\n").filter(Boolean).map(r => { const p = r.split("|"); return { u: p[0], sz: p[1] ? [p[1]] : [], sec: p[1] || "", n: p[2] || "" }; });
 const cs = !elle.length && process.env.CESIT ? await cesit() : [];
 const sec = elle.length ? elle : cs.length ? cs : (bedenli.length ? bedenli : l).slice(0, n);
 if (!sec.length) { console.error("ürün yok: " + s); process.exit(2); }
