@@ -57,7 +57,8 @@ function ekrandaDokun(yazi) {
 // Uygulama kapandıysa nedeni (Android'in kendi kaydı: çökme, bellek, sistem)
 function neden() {
   console.log("önde: " + onde() + " · pid " + adbS("shell", "pidof", PK).trim() + "\n" + adbS("shell", "dumpsys activity exit-info " + PK + " | grep -E 'reason=|description=|timestamp=' | head -12") + adbS("shell", "head -3 /proc/meminfo; uptime") +
-    adbS("shell", "logcat -d -b main,system,crash,events -v time | grep -iE 'lowmemorykiller|lmkd|am_kill|am_proc_died|am_crash|am_anr|Fatal signal|has died|WATCHDOG|system_server' | tail -40"));
+    adbS("shell", "logcat -d -b main,system,crash,events -v time | grep -E 'lowmemorykiller|am_kill|am_proc_died|am_crash|am_anr|Fatal signal|ANR in|Reason:|Load:' | grep -E 'app.dipbu|Reason:|Load:|lowmem' | tail -20") +
+    adbS("shell", "for f in $(ls -t /data/anr/* 2>/dev/null | head -2); do echo \"== $f\"; grep -m1 'Cmd line' $f; sed -n '/^\"main\" /,/^$/p' $f | head -45; done"));
 }
 
 /* ---------- Uygulamanın kendisi ---------- */
@@ -65,6 +66,8 @@ async function uygulama() {
   console.log("Uygulama");
   let kokYanit = ""; for (let i = 0; i < 4 && !kokYanit; i++) { kokYanit = adbS("root").trim(); await bekle(2000); }
   const kok = /root/.test(kokYanit) && !!await kadar(() => /uid=0/.test(adbS("shell", "id")), 20000, 1000); console.log("    adb root: " + kokYanit + " → " + kok);   // yalnız emülatörde: Firebase iletisi taklit edilebilsin
+  // Telefon yeni açılmışken kendi işleri işlemciyi doldurur; o sırada açılan her uygulama "yanıt vermiyor" sayılabilir. Durulması beklenir (en çok 3 dakika)
+  if (process.env.CI) { const yuk = () => parseFloat(adbS("shell", "cat", "/proc/loadavg")) || 0, t = Date.now(); while (yuk() > 1.5 && Date.now() - t < 180000) await bekle(5000); console.log("    telefon duruldu: " + Math.round((Date.now() - t) / 1000) + " sn, yük " + yuk()); }
   adbS("shell", "settings", "put", "system", "notification_cooldown_enabled", "0");   // Android 16 telefon yeni açılınca iki dakika şerit göstermez
   adbS("shell", "pm", "clear", PK); adbS("logcat", "-c"); baslat();
   let p = await uyg(); if (!p) { ok("uygulama açılıyor", false); return; }
