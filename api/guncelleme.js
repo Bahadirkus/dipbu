@@ -63,3 +63,12 @@ export async function geceTik(env, D, simdi = Date.now(), cek = fetch) {
     return yaz(y.ok ? { n: S.n + 1, hata: "" } : { hata: "GitHub HTTP " + y.status });
   } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
 }
+
+/* Gündüz "Sepette" okuması (beden.yml tazele=1): mağaza kampanyayı gün içinde değiştirebilir (23 Aralık 2026: Hatemoğlu montunun "Sepette %20"si 04:45
+   okumasından sonra kalktı). TR 10:07 ve 17:07'den sonra birer kez; 12:24 yenilemesine karışmaz. 40 dakika (akşam iki saat) içinde başlatılamazsa o sefer atlanır. "gunduz" ayarı. */
+export async function gunduzTik(env, D, simdi = Date.now(), cek = fetch) {
+  const tr = new Date(simdi + 3 * SAAT), dk = tr.getUTCHours() * 60 + tr.getUTCMinutes(), b = [607, 1027].find(x => dk >= x && dk < x + (x === 607 ? 40 : 120)); if (!D || !env.GITHUB_ANAHTAR || !b) return null;
+  const an = tr.toISOString().slice(0, 10) + "|" + b; let S = {}; try { S = JSON.parse(await D.ayarOku("gunduz")) || {}; } catch (e) {} if (S.an === an && !S.hata) return S;
+  const yaz = async o => { S = Object.assign({ an, t: simdi }, o); await D.ayarYaz("gunduz", JSON.stringify(S)); return S; };
+  try { const y = await cek(GECE + "/dispatches", { method: "POST", headers: baslik(env), body: JSON.stringify({ ref: "main", inputs: { tazele: "1" } }) }); return yaz({ hata: y.ok ? "" : "GitHub HTTP " + y.status }); } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
+}
