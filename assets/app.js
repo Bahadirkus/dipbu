@@ -2682,10 +2682,10 @@
     flo: "https://checkout.flo.com.tr/basket" };      // sepeti ayrı alt alanda: tam adres yazılır, sürücü durumunu iki alan arasında taşır
   const SEPET_DENENMEDI = Object.keys(BRANDS).filter(s => BRANDS[s].yeni);   // yönetimden yeni eklenen mağaza (campaigns.js "yeni"): sepeti henüz gerçek mağazada denenmedi, ürünler mağazada açılır
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
-  // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok; Saat&Saat Bahadır'ın kararı (22 Aralık).
+  // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok.
   // Taç, Linens, Fitmoda (kod) ve Konyalı Saat (güvenlik doğrulaması) ödemeye götürülür: form dolar, o adımı kullanıcı geçer, "Devam et" sürdürür.
-  // Hatemoğlu da öyle (Bahadır, 23 Aralık): T.C. kimlik numarası Dipbu'da sorulmaz ve saklanmaz, mağaza isterse kullanıcı mağazanın kutusuna yazar
-  const SEPET_YALNIZ = load("ir-kayit", 0) === 1 && load("ir-tam", 0) === 1 ? {} : { kutahyaporselen: "üyelik istiyor", saatsaat: "telefonuna onay kodu gönderiyor" };
+  // Saat&Saat (telefona kod) ve Hatemoğlu da öyle (Bahadır, 23 Aralık): T.C. kimlik numarası Dipbu'da sorulmaz ve saklanmaz, mağaza isterse kullanıcı mağazanın kutusuna yazar
+  const SEPET_YALNIZ = load("ir-kayit", 0) === 1 && load("ir-tam", 0) === 1 ? {} : { kutahyaporselen: "üyelik istiyor" };
   const sepetYazi = s => SEPET_YALNIZ[s] ? "Sepete git" : "Ödemeye geç";
   // Sürücü önce siteden okunur (mağaza sayfası değişince uygulama güncellemesi beklemeden düzeltilebilsin), olmazsa paketteki kopya kullanılır
   // Ölçüm kipi (tools/sepet-olcum.sh, yalnızca geliştirme derlemesinde kullanılır): paketteki sürücü denenir, adım kaydı açılır, ortaklık bağlantısına tıklanmaz
@@ -2799,7 +2799,7 @@
     const ck = n => (document.cookie.split("; ").find(c => c.indexOf(n + "=") === 0) || "").split("=")[1] || "";
     const H = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" };
     const J = async (u, o) => { const r = await fetch(u, Object.assign({ credentials: "same-origin", headers: H }, o || {})); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {} return { s: r.status, j }; };
-    const norm = v => String(v == null ? "" : v).trim().toUpperCase().replace(",", ".");
+    const norm = v => String(v == null ? "" : v).trim().toUpperCase().replace(",", ".").replace(/(^|[\/-])([2-6])X(?=[SL](?:$|[\/-]))/g, (m, b, n) => b + "X".repeat(+n));      // "2XL" = "XXL"
     const pks = r => ((r.j && r.j.basket && r.j.basket.basketitem_set) || []).map(i => i.product.pk);
     const out = [];
     let P = "", b = await J("/baskets/basket/");        // mağazanın sepet adresi iki türden biridir
@@ -7924,7 +7924,7 @@
       (cok ? '<label class="fld-chk"><input type="checkbox" name="vars"' + ((a.vars === undefined ? id && ADR.v === id : a.vars) ? " checked" : "") + (id && ADR.v === id ? " disabled" : "") + "><span>Varsayılan adresim olsun</span></label>" : "") +
       '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazaya adımı, e-postamı, telefonumu ve adresimi ilet; mağazanın üyeliksiz alışveriş için istediği zorunlu bilgilendirme onayını benim adıma ver. Pazarlama izinlerine dokunma.</span></label>' +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p>' +
-      '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır. E-postana doğrulama kodu göndermek için adresi bir kez sunucumuza iletilir, orada saklanmaz. Bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kart bilgisi istemiyoruz.</p></form>' +
+      '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır. ' + (UYE && UYE.eposta && !epGizli(UYE.eposta) ? "Giriş yaptığın e-posta için kod gerekmez; başka bir e-posta yazarsan doğrulama kodu" : "E-postana doğrulama kodu") + ' göndermek için adresi bir kez sunucumuza iletilir, orada saklanmaz. Bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kart bilgisi istemiyoruz.</p></form>' +
       (id ? '<section class="section"><div class="p-card pr-grup"><button class="p-row danger" data-addr-del="' + esc(id) + '"><span>Adresi sil</span></button></div></section>' : "") +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent block" data-addr-save>Kaydet</button></div></div>' };
   }
@@ -7976,7 +7976,7 @@
     if (f.elements.vars && f.elements.vars.checked) { ADR.v = v.id; adrSecili = ""; }
     if (ADRES.sec) { adrSecili = v.id; ADRES.sec = 0; }
     adrKaydet(); ADRES.t = null; ADRES.id = v.id;
-    if (epDogru(v)) { toast("Adresin kaydedildi"); goBack("#/profil"); } else epKod("form", v.eposta);
+    if (epDogru(v)) { toast("Adresin kaydedildi" + (ADR.ep.indexOf(v.eposta) < 0 ? ", e-postan " + (UYE.saglayici === "apple" ? "Apple" : "Google") + " ile zaten doğrulanmış" : "")); goBack("#/profil"); } else epKod("form", v.eposta);
   }
   // --- E-postayı kodla doğrulama penceresi. nereden: "form" (adres sayfası) | "sepet" ---
   const EP = { e: "", nereden: "", bekle: 0, say: 0 };

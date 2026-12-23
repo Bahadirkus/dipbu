@@ -498,7 +498,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
 
     private func uncover(after delay: TimeInterval = 0) {
         // Ödeme ekranına ulaşıldıysa ya da ürün hiç eklenemediyse sürdürülecek bir şey yoktur
-        devam.isHidden = resumeScript.isEmpty || phase != 3 || lastCode == "pay" || lastCode.isEmpty
+        devam.isHidden = resumeScript.isEmpty || phase != 3 || lastCode == "pay" || lastCode == "bos" || lastCode.isEmpty
         if cover.isHidden { return }
         kayit("BITTI \(lastCode)")
         #if DEBUG
@@ -664,7 +664,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         let before = lastCode
         lastCode = code
         // "manual" eski sürümlerle uyum için her devirde ayrıca gönderilir; daha açıklayıcı bir ileti yazıldıysa onu ezme
-        if code == "manual" && ["login", "self", "stuck", "cart", "sec"].contains(before) { lastCode = before; stopBot(); uncover(); return }
+        if code == "manual" && ["login", "self", "stuck", "cart", "sec", "bos"].contains(before) { lastCode = before; stopBot(); uncover(); return }
         switch code {
         case "add": yukleme.adimaGec(0)
         case "tocart": yukleme.adimaGec(1)
@@ -672,6 +672,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         case "sec": say(devamli("Bedenini seç")); stopBot(); uncover()
         case "self": say("Bilgilerini gir"); stopBot(); uncover()
         case "cart": say(resumeScript.isEmpty ? "Ürünlerin sepette" : devamli("Sepetini kontrol et")); stopBot(); uncover()
+        case "bos": say("Ürün eklenemedi"); stopBot(); uncover()      // hiçbir ürün eklenemedi: "Devam et" gösterilmez
         case "stuck": say("Kalan adım sende"); stopBot(); uncover()
         case "guest", "addr", "addrsel": yukleme.adimaGec(2)
         case "ship": yukleme.adimaGec(3)
