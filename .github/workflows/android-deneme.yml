@@ -54,6 +54,10 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           nohup emulator -avd deneme -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -camera-front emulated > /tmp/emu.log 2>&1 &
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail -40 /tmp/emu.log; exit 1; }
+          # Öykünücüde ekran kartı yok: WebView'in ilk karesi 5 saniyeyi aşabiliyor, Android uygulamayı "yanıt vermiyor" diye kapatıyor. Android'in yavaş öykünücüler
+          # için kendi çarpanı (ro.hw_timeout_multiplier) süreyi uzatır. Uygulamanın geç yanıtları yine de "yavaş yanıt" diye yazılır
+          adb root; sleep 3; adb wait-for-device; adb shell 'setprop ro.hw_timeout_multiplier 6; setprop sys.boot_completed 0; stop; start'
+          timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; echo "süre çarpanı: $(adb shell getprop ro.hw_timeout_multiplier)"; sleep 10
           adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
           adb shell dumpsys webviewupdate | grep -i "current" || true
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
