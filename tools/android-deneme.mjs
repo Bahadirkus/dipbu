@@ -59,7 +59,7 @@ function ekrandaDokun(yazi) {
 function neden() {
   console.log("önde: " + onde() + " · pid " + adbS("shell", "pidof", PK).trim() + "\n" + adbS("shell", "dumpsys activity exit-info " + PK + " | grep -E 'reason=|description=|timestamp=' | head -12") + adbS("shell", "head -3 /proc/meminfo; uptime") +
     adbS("shell", "logcat -d -b main,system,crash,events -v time | grep -E 'lowmemorykiller|am_kill|am_proc_died|am_crash|am_anr|Fatal signal|ANR in|Reason:|Load:' | grep -E 'app.dipbu|Reason:|Load:|lowmem' | tail -20") +
-    adbS("shell", "for f in $(ls -t /data/anr/* 2>/dev/null | head -2); do echo \"== $f\"; grep -m1 'Cmd line' $f; sed -n '/^\"main\" /,/^$/p' $f | head -45; done"));
+    adbS("shell", "for f in $(ls -t /data/anr/* 2>/dev/null | head -2); do echo \"== $f\"; grep -m1 'Cmd line' $f; sed -n '/^\"main\" /,/^$/p' $f | head -45; sed -n '/^\"RenderThread\"/,/^$/p' $f | head -40; done"));
 }
 
 // Öykünücü yazılımla çizer: önceki işin yükü geçmeden açılan uygulamanın ilk karesi 5 saniyeyi aşabiliyor (Android kapatır)
@@ -184,7 +184,9 @@ async function uygulama() {
 
 /* ---------- Bütün ekranlar (tools/android-gezinti.mjs) ---------- */
 async function gez() {
-  adbS("shell", "am", "force-stop", PK); adbS("shell", "pm", "clear", PK); await durul(); baslat(); const p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
+  // Kayıtlar sayfadan silinir: "pm clear" çizim önbelleğini de siliyor, öykünücü (ekran kartı yok) ilk kareyi 5 saniyeden uzun çiziyor ve Android uygulamayı kapatıyor. Sıfırdan ilk açılış uygulama() içinde ayrıca denenir
+  adbS("shell", "am", "force-stop", PK); await durul(); baslat(); let p = await uyg(); if (!p) { neden(); adbS("shell", "am", "force-stop", PK); baslat(); p = await uyg(); }
+  await p.js("localStorage.clear();sessionStorage.clear();(async()=>{for(const d of await indexedDB.databases())indexedDB.deleteDatabase(d.name)})()"); await bekle(1500); adbS("shell", "am", "force-stop", PK); p.kapat(); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
   // Galeriye bir kombin fotoğrafı konur (mağaza fotoğrafı); telefonun kendi galerisinden seçilir
   let var_ = false; try { const u = "https://ktnimg2.mncdn.com/products/" + fs.readFileSync("data/products.js", "utf8").match(/s:"koton"[^\n]*p:"elbise"[^\n]*img:"(20[^"]+\.jpg)"/)[1], r = await fetch(u); fs.writeFileSync("/tmp/kombin.jpg", Buffer.from(await r.arrayBuffer())); console.log("    fotoğraf: " + r.status + " " + r.headers.get("content-type") + " " + fs.statSync("/tmp/kombin.jpg").size + " " + u); adb("push", "/tmp/kombin.jpg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "content", "call", "--method", "scan_file", "--uri", "content://media", "--arg", "/sdcard/Pictures/kombin.jpg"); var_ = true; } catch (e) { console.log("    fotoğraf konamadı: " + e.message); }
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
