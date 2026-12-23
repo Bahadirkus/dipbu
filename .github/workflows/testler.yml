@@ -95,7 +95,7 @@ jobs:
           if [ -n "$(git ls-remote --heads origin sosyal)" ]; then git fetch -q --depth 1 origin sosyal && git archive FETCH_HEAD | tar -x -C "$S"; fi
           # Moda trendleri (moda.yml, haftalık): "moda" dalı varsa depodaki ilk araştırmanın yerine geçer
           if [ -n "$(git ls-remote --heads origin moda)" ]; then git fetch -q --depth 1 origin moda && git show FETCH_HEAD:moda.json > "$RUNNER_TEMP/moda.json" && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1]))' "$RUNNER_TEMP/moda.json" && cp "$RUNNER_TEMP/moda.json" data/moda.json || echo "moda dalı okunamadı, depodaki araştırma kullanılır"; fi
-          SAYFA="$S/sayfa" GK_ESKI=https://dipbu.app/data/gunun-kombini.js KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"
+          SAYFA="$S/sayfa" GK_ESKI=https://dipbu.app/data/gunun-kombini.js GK_DENET=https://dipbu-api.dipbu-app.workers.dev/manken/gk.json KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"
           node tools/sosyal/sayfa.js "$S/sayfa"
       - name: Paketle
         run: tar --exclude=./.git -czf "$RUNNER_TEMP/paket.tgz" . && ls -lh "$RUNNER_TEMP/paket.tgz"

@@ -33,6 +33,7 @@ import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
 import { guncellemeOku } from "./guncelleme.js";
 import { izlemeOzet } from "./izleme.js";
+import { gkYonetim } from "./manken.js";
 import { magazaListe, magazaIstek } from "./magaza.js";
 import { GECMIS_USD } from "./maliyet.js";
 import { ozelKod, COK_SIK } from "./ozet.js";
@@ -898,6 +899,8 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       }
       if (yol === "/hak/yonetim/magazalar" && req.method === "GET") return cevap(await magazaListe(env), 200, izinli);   // api/magaza.js
       const g = await req.json().catch(() => ({}));
+      if (yol === "/hak/yonetim/gk" && req.method === "GET") return cevap(await gkYonetim(env), 200, izinli);   // günün kombinleri ve görsel denetimi (api/manken.js)
+      if (yol === "/hak/yonetim/gkred" && req.method === "POST") { const r = await gkYonetim(env, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/magaza" && req.method === "POST") { const r = await magazaIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/kod" && req.method === "POST") { const r = await D.kodEkle(g.kod, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/genelayar" && req.method === "POST") { const r = await D.genelAyarYaz(g); return cevap(r, r.hata ? 400 : 200, izinli); }

@@ -54,7 +54,12 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   if (ESKI) try { const g = ESKI.replace(/gunun-kombini\.js$/, "gunun-kombini-gecmis.json"); const j = JSON.parse(/^https?:/.test(g) ? await (await fetch(g + "?v=" + Date.now())).text() : fs.readFileSync(g, "utf8")); if (Array.isArray(j)) gecmis = j; } catch (e) { console.log("kombin geçmişi yok: yenisi başlar"); }
   gecmis = gecmis.filter(x => x && x.gun < T.gun(0) && x.gun >= T.gun(-90) && Array.isArray(x.u));
   const imza = l => l.slice().sort().join("|"), kayitlar = () => gecmis.concat(Object.values(gunler).flatMap(g => Object.values(g)).map(k => ({ gun: k.gun, cins: k.cins, trend: k.trend || "", tarif: k.tarif, u: k.parcalar.map(p => p.u), ad: k.parcalar.map(KUR.adKod) })));
-  const kul = (cins, gun) => { const l = kayitlar(), yakin = l.filter(x => Math.abs(MODA.gunFark(gun, x.gun)) < 7), s = { u: new Set(yakin.flatMap(x => x.u)), ad: new Set(yakin.flatMap(x => x.ad || [])), trend: {}, tarif: {}, imza: new Set(l.map(x => imza(x.u))) };
+  /* Mankende görseli gerçek ürünlere uymayan kombinler (api/manken.js gkMankenUret; GK_DENET: adres ya da dosya): o gün için başka kombin kurulur, sorunlu parça
+     yeniden seçilmez. Aynı güne üç kombin denendiyse sonuncusu kalır (görselsiz). Okunamazsa kombinler olduğu gibi korunur. */
+  let red = []; const DENET = process.env.GK_DENET || "";
+  if (DENET) try { const j = JSON.parse(/^https?:/.test(DENET) ? await (await fetch(DENET, { signal: AbortSignal.timeout(15e3) })).text() : fs.readFileSync(DENET, "utf8")); red = (j.red || []).filter(x => x && Array.isArray(x.u)); console.log("görseli uymayan kombin: " + red.length); } catch (e) { console.log("görsel denetimi okunamadı: " + String(e && e.message || e).slice(0, 100)); }
+  const redMi = k => { const l = red.filter(x => x.gun === k.gun && x.cins === k.cins), i = imza(k.parcalar.map(p => p.u)); return l.length < 3 && l.some(x => imza(x.u) === i); }, kotu = new Set(red.flatMap(x => x.kotu || []));
+  const kul = (cins, gun) => { const l = kayitlar(), yakin = l.filter(x => Math.abs(MODA.gunFark(gun, x.gun)) < 7), s = { u: new Set(yakin.flatMap(x => x.u).concat([...kotu])), ad: new Set(yakin.flatMap(x => x.ad || [])), trend: {}, tarif: {}, imza: new Set(l.concat(red).map(x => imza(x.u))) };
     yakin.filter(x => x.cins === cins && x.trend).forEach(x => { s.trend[x.trend] = (s.trend[x.trend] || 0) + 1; }); l.filter(x => x.cins === cins && x.trend && MODA.gunFark(gun, x.gun) < 28).forEach(x => { const t = x.trend + x.tarif; s.tarif[t] = (s.tarif[t] || 0) + 1; }); return s; };
   const trendli = async (cins, gun) => {
     const kl = kul(cins, gun);
@@ -71,6 +76,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
       const E = eski && eski.gunler && eski.gunler[gun] && eski.gunler[gun][cins]; if (!E || !Array.isArray(E.parcalar) || E.parcalar.length < 3) continue;
       let g = null; while (Date.now() - t0 < 240e3) { g = T.gecerli(E); if (g !== null) break; await bekle(250); }
       if (!g || (ek && toplam(g) > AY.enCokTL) || (ek > 1 && !MODA.guncel(moda, gun).some(t => t.id === g.trend && t.cins === cins))) continue;
+      if (redMi(g)) { console.log(gun + " " + cins + ": görseli uymadı, yeniden kuruluyor (" + g.baslik + ")"); continue; }
       g.mnk = T.mnk(g); gunler[gun][cins] = g; korunan++;
     } }
   for (let ek = 0; ek < GUN_SAYISI; ek++) {

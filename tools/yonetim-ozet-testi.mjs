@@ -66,7 +66,7 @@ try {
   // === Yetki: bütün yönetim uçları ===
   const uc = (d, on) => [...new Set([...oku("api", d).matchAll(new RegExp('yol === "(' + on + '[a-z]+)" && req\\.method === "(GET|POST)"', "g"))].map(m => m[2] + " " + m[1]))];
   const uclar = uc("hak.js", "/hak/yonetim/"), sayfa = [...new Set([...oku("yonetim.html").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort();
-  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 15 && sayfa.length === 14 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
+  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 17 && sayfa.length === 16 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
   const A = await uye("ayse", "ayse@ornek.com"), B = await uye("bora", "bora@ornek.com"), T = await uye("inceleme", "test@dipbu.app");
   bak("giriş: üç üye", A.o && B.o && T.o);
   const once = JSON.stringify([await sql("SELECT * FROM ayar"), await sql("SELECT * FROM kod"), await sql("SELECT * FROM fiyat")]);
@@ -256,7 +256,7 @@ try {
 
   // === Sayfa ===
   { const y = oku("yonetim.html"), b = oku("yonetim-bildirim.html"), o = oku("yonetim-ozet.html"), sekme = s => [...s.matchAll(/yonetim(?:-bildirim)?\.html(?:#[a-z]+)?"[^>]*>([^<]+)</g)].map(m => m[1]).join();
-    bak("sayfa: hepsi arama motoruna kapalı; görsel göstermez (yalnızca logo); eski adres yeni sayfaya gider", [y, b, o].every(s => /noindex,nofollow/.test(s)) && (y.match(/<img/g) || []).length === 1 && /url=yonetim\.html#gelir/.test(o));
+    bak("sayfa: hepsi arama motoruna kapalı; kimsenin görselini göstermez (yalnızca logo ve günün kombinleri); eski adres yeni sayfaya gider", [y, b, o].every(s => /noindex,nofollow/.test(s)) && (y.match(/<img/g) || []).length === 3 && /url=yonetim\.html#gelir/.test(o));
     bak("sayfa: iki yönetim sayfası aynı stil ve aynı sekmelerle", [y, b].every(s => s.includes('href="assets/yonetim.css?v=')) && sekme(b) === [...y.match(/SEKMELER = \[(.+)\];/)[1].matchAll(/\["[a-z]+", "([^"]+)"\]/g)].map(m => m[1]).join(), sekme(b)); }
   { const s = await api("POST", "/asistan", { metin: "YEDEKDENE siyah bot" }, B), W = (await genel()).izleme; bak("yedek: yazı modeli kapanınca Dipbu AI yedek modelle cevap verir, kapanma kaydedilir", s.st === 200 && s.j.cevap === "ok" && W.kapali.length === 1 && /mistral/.test(W.kapali[0]), [s, W.kapali]); }
   let J; try { J = require("jsdom"); } catch (e) { console.log("  atlandı  sayfa testi (jsdom yok)"); }
@@ -270,7 +270,7 @@ try {
     $("parola").value = "yanlis"; $("gir").click(); await bekle(); bak("sayfa: yanlış parolada veri yok, hata görünür, tek deneme harcanır", $("ozet").hidden && /yanlış/.test($("hata").textContent) && istek.length === 1);
     $("parola").value = PAROLA; $("gir").click(); await bekle(); bak("sayfa: doğru parolada özet; dış bilgi gelmese de açılır", !$("ozet").hidden && /Net fark/.test(yaz($)) && /koton/i.test(yaz($)) && d.document.querySelectorAll("[data-gun]").length === 30);
     d.document.querySelector('[data-donem="bugun"]').click(); bak("sayfa: dönem seçimi", d.document.querySelector('[data-donem="bugun"]').classList.contains("on") && /dün /.test(yaz($)));
-    const bos = []; for (const s of ["uyeler", "gelir", "fiyatlar", "kodlar", "urunler", "test", "ayarlar", "ozet"]) { await git(s); if (!d.document.querySelector("h1") || /undefined|NaN|null|\[object/.test(yaz($)) || $("kotu")) bos.push(s); } bak("sayfa: bütün sekmeler açılır; boş ya da bozuk değer yok; ad, e-posta ve kod notu HTML olarak çalışmaz", !bos.length, bos);
+    const bos = []; for (const s of ["uyeler", "gelir", "fiyatlar", "kodlar", "kombin", "urunler", "test", "ayarlar", "ozet"]) { await git(s); if (!d.document.querySelector("h1") || /undefined|NaN|null|\[object/.test(yaz($)) || $("kotu")) bos.push(s); } bak("sayfa: bütün sekmeler açılır; boş ya da bozuk değer yok; ad, e-posta ve kod notu HTML olarak çalışmaz", !bos.length, bos);
     await git("uyeler"); const hepsi = satir().length; sec("usira", "usd"); bak("üyeler: maliyete göre sıralama", hepsi === V.uyeler.length && satir()[0].dataset.uye === [...V.uyeler].sort((a, b) => b.usd - a.usd)[0].no);
     $("uara").value = "TEST@"; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); const ns = satir().length; $("uara").value = ""; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); sec("usuz", "plus"); const np = satir().length; sec("usuz", "hepsi"); bak("üyeler: arama ve süzme", ns === 1 && np === V.plus && satir().length === hepsi, [ns, np]);
     $("ucsv").click(); const csv = await new Promise(x => { const f = new d.FileReader(); f.onload = () => x(f.result); f.readAsText(d.__csv); }); bak("CSV: başlık ve bütün satırlar; formülle başlayan ad etkisiz", csv.replace(/^\ufeff/, "").startsWith("eposta;ad;giris") && csv.split("\r\n").length === hepsi + 1 && csv.includes("'=HYPERLINK"), csv);

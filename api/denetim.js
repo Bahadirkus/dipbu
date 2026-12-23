@@ -47,7 +47,8 @@ export function ekCoz(yanit, roller) {
 /* Ürünün adı fotoğraftan okunanı düzeltir: mağaza "Dik Yaka", "Kruvaze", "V Yaka" yazdıysa doğrusu odur (tarif hem isteme yazılır hem ölçüt olur). */
 export function adDuzelt(u, t) {
   if (!t) return t; const a = " " + String(u.ad || "").toLocaleLowerCase("tr-TR") + " ", v = Object.assign({}, t), k = (r, alan, d) => { if (r.test(a) && alan in v) v[alan] = d; };
-  if (u.rol === "dis" || u.rol === "ceket") { k(/ kruvaze /, "closure", "double-breasted buttons"); k(/ şal yaka/, "collar", "shawl collar"); k(/ (dik|hakim) yaka/, "collar", "stand collar"); k(/ gömlek yaka/, "collar", "shirt collar"); k(/ (kapüşonlu|kapşonlu) /, "collar", "hood"); }
+  if (u.rol === "dis" || u.rol === "ceket") { k(/ kruvaze /, "closure", "double-breasted buttons"); k(/ şal yaka/, "collar", "shawl collar"); k(/ (dik|hakim) yaka/, "collar", "stand collar"); k(/ gömlek yaka/, "collar", "shirt collar"); k(/ (kruvaze|mono) yaka/, "collar", "notched lapel"); k(/ (crop|crop\-top) /, "length", "waist"); k(/ uzun kollu/, "sleeve", "long");
+    if (/ kısa (?!kol)/.test(a) && !/waist|hip/.test(v.length)) v.length = "hip"; k(/ (kapüşonlu|kapşonlu) /, "collar", "hood"); }
   if (u.rol === "ust") { k(/ (v|v-) ?yaka/, "neck", "v-neck"); k(/ (balıkçı|boğazlı)/, "neck", "turtleneck"); k(/ bisiklet yaka/, "neck", "crew neck"); k(/ henley/, "neck", "henley neck with buttons"); k(/ (kapüşonlu|kapşonlu) /, "neck", "hood"); }
   if (u.rol === "alt") { k(/ (yırtık|yırtıklı) /, "ripped", "yes"); }
   return v;
@@ -91,4 +92,23 @@ export function kiyas(u, a, b, pantolon) {
   if (F.heel && uzak("heel") > 1) f.push("topuk");
   if (F.material && a.material !== b.material) f.push("malzeme");
   return f;
+}
+/* Üretilen görselin bütün denetimi. En çok hatanın çıktığı parça (dış giyim) önce; hata çıkınca kalanı sorulmaz. T: ürün tarifleri (Map).
+   Döner: [] uyuyor · [{ rol, img, ne: [...] }] uymuyor · null: model cevap vermedi (karar yok) */
+export async function denetle(parcalar, T, tam, yakin, sorgu) {
+  const pantolon = parcalar.some(u => u.k === "pantolon"), S = r => r === "dis" || r === "ceket" ? 0 : 1;
+  const bir = async u => { const a = await gorselTarif(u, tam, yakin, sorgu); return a ? kiyas(u, a, T.get(u)) : null; };
+  for (const l of [parcalar.filter(u => !S(u.rol)), parcalar.filter(u => S(u.rol))]) {
+    const r = await Promise.all(l.map(bir)); if (r.includes(null)) return null;
+    const f = l.map((u, i) => ({ rol: u.rol, img: u.img, ne: r[i] })).filter(x => x.ne.length); if (f.length) return f;
+  }
+  const ek = ekCoz(await sorgu(tarifIstek({ rol: "ek" }, tam)), parcalar.map(u => u.rol));
+  return ek === null ? null : ek.length ? [{ rol: "ek", ne: ["fazla parça"] }] : [];
+}
+/* Harcama ayarı (api/wrangler.toml): GK_DENETIM_USD toplam sınır, GK_DENETIM_BAS ve GK_DENETIM_BIT günler. Harcama güne yayılır: ay sonuna kalmadan
+   bitmesin. Dönem ya da sınır dolunca yeni görsel üretilmez, denetlenmemiş görsel hiç gösterilmez. */
+export function butce(env, usd, bugun) {
+  const S = +(env.GK_DENETIM_USD || 0), a = Date.parse(env.GK_DENETIM_BAS || ""), b = Date.parse(env.GK_DENETIM_BIT || ""), t = Date.parse(bugun);
+  if (!(S > 0) || !(a <= t) || !(t < b)) return 0;
+  return Math.max(0, Math.min(S, S * ((t - a) / 864e5 + 5) / ((b - a) / 864e5)) - usd);
 }

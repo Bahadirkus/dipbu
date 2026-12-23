@@ -26,7 +26,8 @@
      GET  /manken/taban/<cins>/<tohum>.jpg                                     → manken adayları (tohum 1-8; bir kez üretilir) */
 import { DurableObject } from "cloudflare:workers";
 import { hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi, dakikaAnahtari, ucretliHak, frenSiniri } from "./hak.js";
-import { mankenUsd } from "./maliyet.js";
+import { mankenUsd, metinUsd } from "./maliyet.js";
+import * as DEN from "./denetim.js"; import { cagir, yanit } from "./yapay.js";
 import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
 
@@ -379,6 +380,12 @@ export class Manken extends DurableObject {
   async gorselYaz(veri, tip) { await this.ctx.storage.put("g", { veri: tampon(veri), tip, at: Date.now() }); await this.ctx.storage.setAlarm(Date.now() + GORSEL_SAKLA_GUN * 864e5); return true; }
   async oku() { const v = await this.ctx.storage.get("img"); return v ? { tip: (await this.ctx.storage.get("tip")) || "image/jpeg", veri: v } : null; }
   async var_() { return !!(await this.ctx.storage.get("tip")); }
+  async denetimli() { return !!(await this.ctx.storage.get("den")); }   // günün kombini görseli denetimden geçti mi
+  async denetimSil() { await this.ctx.storage.delete("den"); return true; }
+  // "gk-denetim": denetim kayıtları (40 gün) ve toplam harcama
+  async gkHarca(usd) { const v = ((await this.ctx.storage.get("usd")) || 0) + (usd || 0); if (usd) await this.ctx.storage.put("usd", v); return v; }
+  async gkYaz(k) { await this.ctx.storage.put("d|" + k.gun + "|" + k.cins + "|" + k.anahtar, k); const son = "d|" + new Date(Date.now() - 40 * 864e5).toISOString().slice(0, 10), e = [...(await this.ctx.storage.list({ prefix: "d|", end: son })).keys()]; if (e.length) await this.ctx.storage.delete(e.slice(0, 100)); return true; }
+  async gkListe() { return [...(await this.ctx.storage.list({ prefix: "d|" })).values()]; }
   async kullanilan() { return (await this.ctx.storage.get("kul")) || null; }
   // Manken (taban): bir kez üretilir, sonra hep aynı görsel
   async taban(cins, tohum) {
@@ -391,6 +398,38 @@ export class Manken extends DurableObject {
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now() });
         return veri;
       } finally { this.isliyor = null; }
+    })();
+    return this.isliyor;
+  }
+  /* Günün kombini görseli (23 Aralık 2026): üret, gerçek ürünlerle kıyasla (api/denetim.js), uymuyorsa yeni tohumla en çok enCok kez. Yalnız uyan görsel
+     saklanır. adlar: görsel adresi → ürünün mağazadaki tam adı. Döner: { durum: "ok" | "red" | "hata", deneme, fark, usd (hepsi), ekUsd (ilk görsel hariç) } */
+  async gkOlustur(istek, adlar, enCok, butce) {
+    const o = { durum: "hata", deneme: 0, fark: [], usd: 0, ekUsd: 0 }; if (this.isliyor) return o;
+    const say = (usd, ek) => { o.usd += usd; if (ek) o.ekUsd += usd; };
+    this.isliyor = (async () => {
+      try {
+        const env = this.env, P = panolar(istek.urunler, 1), l = P.flat(), T = new Map(), tohum = TABAN_TOHUM[istek.cins];
+        const sorgu = async q => { for (let d = 0; d < 2; d++) try { const r = await cagir(env, DEN.MODEL_DENETIM, q); say(metinUsd(DEN.MODEL_DENETIM, r) || 0, 1); return yanit(r); } catch (e) { if (d) throw e; } };
+        const adres = (b, t) => { let x = ""; for (let i = 0; i < b.length; i += 8192) x += String.fromCharCode(...b.subarray(i, i + 8192)); return "data:" + t + ";base64," + btoa(x); };
+        await Promise.all(l.map(async u => { const r = await gorselAl(env, u.img, u.o).catch(e => { e.urun = u; throw e; }), ham = { ...u, ad: adlar[u.img] || u.ad };
+          T.set(u, DEN.adDuzelt(ham, DEN.tarifCoz(u, await sorgu(DEN.tarifIstek(ham, adres(await bayt(r), (r.headers.get("content-type") || "image/jpeg").split(";")[0]), true))))); }));
+        const okunmaz = l.filter(u => !T.get(u)); if (okunmaz.length) { o.durum = "red"; o.fark = okunmaz.map(u => ({ rol: u.rol, img: u.img, ne: ["ürün fotoğrafı okunamadı"] })); return o; }
+        const cumle = l.map(u => DEN.cumle(u, T.get(u))).join(""); l.forEach(u => { const t = DEN.turu(u, T.get(u)); if (t) u.tur = t; });
+        const [tabanB, ...panoB] = await Promise.all([env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum)).taban(istek.cins, tohum), ...P.map(p => pano(env, p, BAS_KIRP_GK))]);
+        const taban = await bayt((await env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response()), birim = mankenUsd(1 + panoB.length);
+        while (o.deneme < enCok && (!o.deneme || o.ekUsd + birim < butce)) {
+          let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB]); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
+          say(birim, o.deneme > 0); if (f.deneme > 1) say(birim * (f.deneme - 1), 1); o.deneme++;
+          const veri = await jpegYap(env, f.veri), b = await env.IMAGES.info(akis(veri));
+          const yakin = async rol => { const [us, al, ya] = DEN.BOLGE[rol], yan = Math.round(b.width * ya);
+            return adres(await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 640 }).output({ format: "image/jpeg", quality: 88 })).response()), "image/jpeg"); };
+          const fark = await DEN.denetle(l, T, adres(veri, "image/jpeg"), yakin, sorgu); if (!fark) { o.durum = "hata"; continue; }
+          o.fark = fark; if (fark.length) { o.durum = "red"; continue; }
+          o.durum = "ok"; await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul: l.map(u => u.img), den: Date.now() }); return o;
+        }
+        return o;
+      } catch (e) { o.durum = "hata"; o.ayrinti = String((e && e.message) || e).slice(0, 160); return o; }
+      finally { this.isliyor = null; kayit({ gkDenetim: o }); }
     })();
     return this.isliyor;
   }
@@ -437,39 +476,59 @@ export class Manken extends DurableObject {
   }
 }
 
-/* Günün kombini görselleri sistem tarafından üretilir (worker.js scheduled, yarım saatte bir): yayındaki
-   data/gunun-kombini.js okunur, bugünün ve yarının kadın/erkek kombininin görseli yoksa üretilir. Kişinin hakkından
-   düşmez. Kombin gün içinde değişmezse (tools/gunun-kombini.js eski kombini korur) günde ~2 görsel; üst sınır günde 8. */
+/* Günün kombini görselleri sistem tarafından üretilir (worker.js scheduled, yarım saatte bir): yayındaki data/gunun-kombini.js okunur; bugünün ve
+   sonraki iki günün kombininin görseli üretilip gerçek ürünlerle kıyaslanır (gkOlustur). Uymayan kombin "red" yazılır: sıradaki site yayını (günde
+   birkaç kez) GET /manken/gk.json'dan okur ve o gün için başka kombin kurar (tools/gunun-kombini.js); bir gün için en çok GK_KOMBIN kombin denenir,
+   hiçbiri uymazsa o gün görsel yoktur. Kişinin hakkından düşmez. Uyan görselde günde ~2 görsel; günde en çok 14 görsel ve butce(). */
+const GK_GUN = 3, GK_DENEME = 3, GK_KOMBIN = 3, GK_GUNLUK = 14, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
 export async function gkMankenUret(env, kaynak) {
   if (!env.MANKEN || !env.IMAGES) return { atlandi: "manken kapalı" };
-  const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now()), yarin = tr(Date.now() + 864e5);
+  const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now()), gunler = Array.from({ length: GK_GUN }, (_, i) => tr(Date.now() + i * 864e5));
   let V; try {
     const r = await fetch((kaynak || "https://dipbu.app/data/gunun-kombini.js") + "?v=" + Date.now(), { cf: { cacheTtl: 0 } });
     const t = await r.text(), i = t.indexOf("{"), j = t.lastIndexOf("}"); V = JSON.parse(t.slice(i, j + 1));
   } catch (e) { return { hata: "günün kombini okunamadı: " + String((e && e.message) || e).slice(0, 120) }; }
-  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), sonuc = [];
-  for (const gun of [bugun, yarin]) for (const cins of ["kadin", "erkek"]) {
+  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), D = gkDen(env), eski = await D.gkListe(), sonuc = [];
+  for (const gun of gunler) for (const cins of ["kadin", "erkek"]) {
     const G = V && V.gunler && V.gunler[gun] && V.gunler[gun][cins];
     if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) continue;
     const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
-    const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
-    const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
-    if (await nes.var_()) { sonuc.push({ gun, cins, var: 1 }); continue; }
-    if (!(await sayac.bak(8))) { sonuc.push({ gun, cins, sinir: 1 }); continue; }
-    const s = await nes.olustur(ist, 0, bugun);
-    if (s.ok && s.yeni) await sayac.say();
-    if (s.usd) await hakTuket(env, "", { tur: "sistem", adet: s.yeni ? 1 : 0, gorsel: s.yeni ? 1 : 0, usd: s.usd });
-    sonuc.push({ gun, cins, ok: !!s.ok, yeni: !!s.yeni, hata: s.ok ? undefined : s.ayrinti || s.hata });
+    const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img)), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
+    const l = eski.filter(x => x.gun === gun && x.cins === cins), v = l.find(x => x.anahtar === anahtar);
+    if (v) { sonuc.push({ gun, cins, var: v.durum }); continue; }
+    if (l.filter(x => x.durum === "red").length >= GK_KOMBIN) { sonuc.push({ gun, cins, sinir: "kombin" }); continue; }
+    const kalan = DEN.butce(env, await D.gkHarca(0), bugun); if (kalan < 0.003) { sonuc.push({ gun, cins, sinir: "masraf" }); continue; }
+    if (!(await sayac.bak(GK_GUNLUK))) { sonuc.push({ gun, cins, sinir: "gün" }); continue; }
+    const adlar = {}; G.mnk.forEach(u => { try { adlar[new URL(u.img).toString()] = u.ad; } catch (e) {} });
+    // Aynı kombinin yeniden denenen ilk görseli de ek masraftır (o gün için ilk kombin değilse)
+    const s = await nes.gkOlustur(ist, adlar, GK_DENEME, kalan), ek = s.ekUsd + (l.length && s.deneme ? mankenUsd(4) : 0);
+    if (s.deneme) await sayac.say({ gorsel: s.deneme }); await D.gkHarca(ek);
+    if (s.usd) await hakTuket(env, "", { tur: "sistem", adet: s.deneme, gorsel: s.deneme, usd: s.usd });
+    if (s.durum !== "hata") { const P = Array.isArray(G.parcalar) ? G.parcalar : [], adr = i => (P.find(p => p.img === i) || {}).u;
+      await D.gkYaz({ gun, cins, anahtar, durum: s.durum, deneme: s.deneme, at: Date.now(), usd: s.usd, ad: G.baslik || "", moda: G.moda || "", cumle: G.modaCumle || "", toplam: P.reduce((t, p) => t + (+p.f || 0), 0),
+        parcalar: P.map(p => ({ n: p.n, b: p.b, f: p.f, u: p.u, img: p.img })), fark: s.fark.map(f => ({ rol: f.rol, u: adr(f.img) || "", ne: f.ne })) }); }
+    sonuc.push({ gun, cins, durum: s.durum, deneme: s.deneme, hata: s.ayrinti });
   }
   kayit({ gk: sonuc });
   return { sonuc };
 }
 
-// Worker'dan çağrılır: POST /manken, GET /manken/<anahtar>.jpg, GET /manken/taban/<cins>/<tohum>.jpg
+// Yönetim sayfası (api/hak.js): kayıtlar ve masraf; "red": yönetici görseli beğenmedi, gösterilmez ve o gün için başka kombin kurulur
+export async function gkYonetim(env, g) {
+  if (!env.MANKEN) return { hata: "Mankende gösterim kapalı." }; const D = gkDen(env);
+  if (g) { const k = (await D.gkListe()).find(x => x.gun === g.gun && x.cins === g.cins && x.anahtar === g.anahtar); if (!k) return { hata: "Kombin bulunamadı." };
+    await env.MANKEN.get(env.MANKEN.idFromName("k|" + k.anahtar)).denetimSil(); await D.gkYaz(Object.assign(k, { durum: "red", elle: 1 })); }
+  return { kayit: await D.gkListe(), usd: await D.gkHarca(0), sinir: +(env.GK_DENETIM_USD || 0), bit: env.GK_DENETIM_BIT || "" };
+}
+
+// Worker'dan çağrılır: GET /manken/gk.json, POST /manken, GET /manken/<anahtar>.jpg, GET /manken/taban/<cins>/<tohum>.jpg
 export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (!env.MANKEN || !env.IMAGES) return cevap({ hata: "Mankende gösterim şu an kapalı." }, 503, izinli);
   const resim = (veri, t) => new Response(veri, { headers: { "content-type": t || "image/jpeg", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
+  // Uymayan günün kombinleri: site yayını bunları yeniden kurmaz (yalnız ürün adresleri)
+  if (url.pathname === "/manken/gk.json" && req.method === "GET") return new Response(JSON.stringify({ red: (await gkDen(env).gkListe()).filter(k => k.durum === "red").map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u), kotu: k.fark.map(f => f.u).filter(Boolean) })) }),
+    { headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" } });
   const m = url.pathname.match(/^\/manken\/([0-9a-f]{32})\.jpg$/);
   if (m && req.method === "GET") {
     const o = await env.MANKEN.get(env.MANKEN.idFromName("k|" + m[1])).oku();
@@ -490,13 +549,13 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
   const adres = url.origin + "/manken/" + anahtar + ".jpg";
   const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
+  // varsa (günün kombini kartı ve sosyal medya): yalnız denetimden geçmiş görsel verilir, üretilmez
+  if (g && g.varsa && !(await nes.denetimli())) return cevap({ yok: 1 }, 200, izinli);
   // Daha önce üretilmiş görsel hak harcamaz (kim üretmiş olursa olsun)
   if (await nes.var_()) {
     if (!(g && g.varsa) && ctx && ctx.waitUntil) ctx.waitUntil(hakOlay(req, env, "manken_onbellek", g));
     return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli);
   }
-  // varsa: yalnızca daha önce üretilmişse ver, üretme (günün kombini kartı: başkası ürettiyse görsel herkese ücretsiz görünür)
-  if (g && g.varsa) return cevap({ yok: 1 }, 200, izinli);
   // Önbellekte yoksa yeni üretim: kişi başına dakikalık sınır (RL) ve ücretsiz üretimde acil durum freni
   if (env.RL) { const { success } = await env.RL.limit({ key: await dakikaAnahtari(req, env, g) }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   const gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);

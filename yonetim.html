@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dipbu · Yönetim</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/yonetim.css?v=4">
+<link rel="stylesheet" href="assets/yonetim.css?v=5">
 </head>
 <body>
 <header class="ust"><div>
@@ -68,13 +68,13 @@
   }
 
   // --- Sekmeler ---
-  var SEKMELER = [["ozet", "Özet"], ["uyeler", "Üyeler"], ["gelir", "Gelir"], ["fiyatlar", "Fiyatlar"], ["kodlar", "Kodlar"], ["urunler", "Sistem"], ["test", "Test"], ["bildirim", "Bildirim"], ["ayarlar", "Ayarlar"]];
+  var SEKMELER = [["ozet", "Özet"], ["uyeler", "Üyeler"], ["gelir", "Gelir"], ["fiyatlar", "Fiyatlar"], ["kodlar", "Kodlar"], ["kombin", "Kombinler"], ["urunler", "Sistem"], ["test", "Test"], ["bildirim", "Bildirim"], ["ayarlar", "Ayarlar"]];
   function sekme() { var h = location.hash.slice(1); return SAYFA[h] ? h : "ozet"; }
   function ciz() {
     var s = sekme(); if (!V || !G) return;
     $("sekme").innerHTML = SEKMELER.map(function (x) { return '<a href="' + (x[0] === "bildirim" ? "yonetim-bildirim.html" : "#" + x[0]) + '"' + (x[0] === s ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
     var ak = document.querySelector("#sekme [aria-current]"); $("sekme").scrollLeft = ak.offsetLeft - $("sekme").offsetLeft - 60;
-    $("ozet").innerHTML = SAYFA[s](); if (s === "uyeler") uyeCiz(); if (s === "urunler") magazaBak();
+    $("ozet").innerHTML = SAYFA[s](); if (s === "uyeler") uyeCiz(); if (s === "urunler") magazaBak(); if (s === "kombin") kombinBak();
   }
   var DONEMLER = [["bugun", "Bugün"], ["hafta", "7 gün"], ["ay", "30 gün"]], ONCE = { bugun: ["dun", "dün"], hafta: ["gecenHafta", "önceki 7 gün"], ay: ["gecenAy", "önceki 30 gün"] };
   var baslik = function (ad, sag) { return '<div class="bas"><h1>' + ad + "</h1>" + (sag || "") + "</div>"; };
@@ -144,6 +144,33 @@
         (s ? "" : var_ ? '<p><button class="btn line mini" data-mis="kapat" data-slug="' + esc(d.slug) + '" data-ad="' + esc(d.ad) + '">Mağazayı kapat</button></p>' : d.uygun ? '<p><button class="btn" data-mis="ekle" data-slug="' + esc(d.slug) + '" data-ad="' + esc(d.ad) + '">Siteye ekle</button></p>' : "");
     }).join("");
   }
+  // --- Kombinler: her haftanın günün kombinleri, mankende görseli ve gerçek ürünle kıyasının sonucu (api/manken.js gkYonetim) ---
+  var KB = null, KBA = 0, KBH = 0;   // KBH: kaç hafta önce
+  var trGun = function (t) { return new Date(t + 108e5).toISOString().slice(0, 10); };
+  function kombinBak() {
+    if (Date.now() - KBA < 5000) return; KBA = Date.now();
+    var s = document.createElement("script"), son = function () { cagir("/gk").then(function (j) { KB = j; }).catch(function (x) { KB = { kayit: [], hata: x.message }; }).then(function () { if (sekme() === "kombin") $("ozet").innerHTML = SAYFA.kombin(); }); };
+    s.src = "data/gunun-kombini.js?t=" + Date.now(); s.onload = s.onerror = son; document.head.appendChild(s);
+  }
+  var kbImza = function (l) { return l.map(function (p) { return p.u; }).sort().join("|"); };
+  function kombinHafta(h) {   // o haftanın yedi günü: yayındaki kombin, yoksa kayıttaki (uyan ya da son denenen)
+    var t = Date.now() - h * 7 * 864e5, pzt = Date.parse(trGun(t)), W = (window.GUNUN_KOMBINI || {}).gunler || {}, l = []; pzt -= ((new Date(pzt).getUTCDay() + 6) % 7) * 864e5;
+    for (var i = 0; i < 7; i++) { var g = new Date(pzt + i * 864e5).toISOString().slice(0, 10); ["kadin", "erkek"].forEach(function (c) {
+      var K = (KB.kayit || []).filter(function (x) { return x.gun === g && x.cins === c; }).sort(function (a, b) { return a.at - b.at; }), y = (W[g] || {})[c], k = y ? K.filter(function (x) { return kbImza(x.parcalar) === kbImza(y.parcalar); })[0] : K.filter(function (x) { return x.durum === "ok"; })[0] || K[K.length - 1];
+      if (!y && !k) return;
+      l.push({ gun: g, cins: c, k: k, red: K.filter(function (x) { return x.durum === "red" && x !== k; }).length, ad: y ? y.baslik : k.ad, cumle: y ? y.modaCumle : k.cumle, parcalar: y ? y.parcalar : k.parcalar }); }); }
+    return l;
+  }
+  var KB_ROL = { dis: "dış giyim", ceket: "ceket", ust: "üst", alt: "alt", tek: "elbise", ayak: "ayakkabı", canta: "çanta", atki: "atkı", kemer: "kemer", ek: "" };
+  var kbUrl = function (u) { return /^https:\/\//.test(u || "") ? esc(u) : ""; };
+  function kombinKart(x) {
+    var k = x.k, ok = k && k.durum === "ok", P = x.parcalar, r = ok ? API.replace("/hak/yonetim", "/manken/") + esc(k.anahtar) + ".jpg" : "";
+    var ne = ok ? '<span class="iyi">Görsel ürünlere uyuyor</span>' : !k ? "<span>Görsel sırada</span>" : '<span class="eksi">' + (k.elle ? "Görseli kaldırdın" : "Görsel uymadı: " + esc(k.fark.map(function (f) { return ((KB_ROL[f.rol] || "") + " " + f.ne.join(", ")).trim(); }).join("; "))) + "</span>";
+    return '<div class="kombin">' + (ok ? '<a href="' + r + '" target="_blank" rel="noopener"><img src="' + r + '" loading="lazy" alt="' + esc(x.ad) + '"></a>' : '<div class="kurun">' + P.slice(0, 4).map(function (p) { return kbUrl(p.img) ? '<img src="' + kbUrl(p.img) + '" loading="lazy" alt="">' : ""; }).join("") + "</div>") +
+      "<small>" + new Date(x.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }) + ", " + (x.cins === "kadin" ? "kadın" : "erkek") + "</small><b>" + esc(x.ad) + "</b>" + (x.cumle ? "<p>" + esc(x.cumle) + "</p>" : "") + "<p>" + ne + "</p><ul>" +
+      P.map(function (p) { return "<li>" + (kbUrl(p.u) ? '<a href="' + kbUrl(p.u) + '" target="_blank" rel="noopener">' + esc(p.n) + "</a>" : esc(p.n)) + " <span>" + tl(p.f) + "</span></li>"; }).join("") + "</ul><p><b>Toplam " + tl(P.reduce(function (t, p) { return t + (+p.f || 0); }, 0)) + "</b></p>" +
+      (ok ? '<button class="btn line mini" data-kbred="' + esc([k.gun, k.cins, k.anahtar].join("|")) + '">Bu görseli kullanma</button>' : "") + "</div>";
+  }
   // Yalnızca bir şey yapılması gereken durumlar
   function uyarilar() {
     var l = [], A = G.ayar, k = G.kapasite, eski = magazalar().filter(function (m) { return m.t && Date.now() - m.t > 36 * 36e5; });
@@ -198,6 +225,13 @@
   var gunAd = function (g) { return new Date(g.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" }); };
   function yatay(l) { var m = Math.max.apply(null, l.map(function (x) { return x[1]; }).concat(1)); return '<div class="yatay">' + l.map(function (x) { return "<span>" + esc(x[0]) + '</span><span><i style="width:' + (x[1] / m * 100).toFixed(1) + '%"></i></span><span>' + sayi(x[1]) + "</span>"; }).join("") + "</div>"; }
   var SAYFA = {
+    kombin: function () {
+      var o = baslik("Kombinler", secici("kbh", [["0", "Bu hafta"], ["-1", "Gelecek hafta"], ["1", "Geçen hafta"], ["2", "2 hafta önce"], ["3", "3 hafta önce"]], String(KBH)));
+      if (!KB) return o + '<p class="not">Yükleniyor…</p>';
+      var l = kombinHafta(KBH), v = (KB.kayit || []), iyi = v.filter(function (k) { return k.durum === "ok"; }).length;
+      o += '<p class="hata" id="kbhata" role="alert">' + esc(KB.hata || "") + "</p>" + (l.length ? '<div class="kombinler">' + l.map(kombinKart).join("") + "</div>" : '<p class="not">Bu haftada kombin yok.</p>');
+      return o + '<p class="not">Son 40 günde ' + sayi(v.length) + " kombin denendi, " + sayi(iyi) + " tanesinin görseli ürünlere uydu. Denetim masrafı " + usd(KB.usd) + (KB.sinir ? " / " + usd(KB.sinir) : "") + (KB.bit ? ", deneme " + gun(Date.parse(KB.bit)) + " günü biter." : ".") + "</p>";
+    },
     ozet: function () {
       var d = DONEM === "tumu" ? "ay" : DONEM, b = V[d], p = V[ONCE[d][0]] || {}, g = G.donem[d], u = uyarilar(), od = ONCE[d][1];
       var once = function (k) { return od + " " + sayi(p[k]); };
@@ -412,6 +446,8 @@
     else if (t.id === "mdene") { MF = { adres: $("madres").value.trim(), ad: $("mad").value.trim() }; magazaIs(t, { is: "dene", adres: MF.adres, ad: MF.ad }); }
     else if (t.dataset.mis) { n = t.dataset.mis === "ekle"; if (confirm(n ? t.dataset.ad + " siteye eklensin mi? Testler geçerse ürünleri yaklaşık 20 dakikada görünür." : t.dataset.ad + " kapatılsın mı? Ürünleri listeden kalkar.")) magazaIs(t, { is: t.dataset.mis, slug: t.dataset.slug }); }
     else if (t.id === "cik") { P = ""; try { sessionStorage.removeItem("dipbu-yonetim"); } catch (x) {} location.reload(); }
+    else if (t.dataset.kbh) { KBH = +t.dataset.kbh; ciz(); }
+    else if (t.dataset.kbred) { n = t.dataset.kbred.split("|"); if (confirm("Bu görsel siteden ve sosyal medya sırasından kalksın mı? O gün için başka kombin kurulur.")) { t.disabled = true; cagir("/gkred", { gun: n[0], cins: n[1], anahtar: n[2] }).then(function (j) { KB = j; ciz(); }).catch(function (x) { $("kbhata").textContent = x.message; t.disabled = false; }); } }
     else if (t.dataset.fac) { FU = FU === t.dataset.fac ? "" : t.dataset.fac; ciz(); }
     else if (t.dataset.fis) fiyatIslem(t);
     else if (t.id === "kekle") yap(t, "/kod", { kod: $("kkod").value, ad: $("kad").value }, "khata");
