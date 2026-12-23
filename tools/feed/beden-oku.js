@@ -58,7 +58,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const origin = new URL(liste[0][0]).origin;
   // robots.txt: ağ hatası ya da 5xx geçici olabilir (20 Aralık ölçümünde Jeanslab bir kez yanıt vermedi): 3 deneme, 20 sn arayla
   let rb = await getir(origin + "/robots.txt"); st.istek++;
-  for (let d = 1; d < 3 && (rb.st === 0 || rb.st >= 500); d++) { await sleep(20000); rb = await getir(origin + "/robots.txt"); st.istek++; }
+  for (let d = 1; d < 3 && (rb.st === 0 || rb.st >= 500); d++) { await sleep(+(process.env.ROBOT_MS || 20000)); rb = await getir(origin + "/robots.txt"); st.istek++; }
   if (!(rb.st === 200 || rb.st === 404 || rb.st === 410)) { st.durdu = "robots.txt okunamadı (" + (rb.st || rb.err) + "): hiç istek atılmadı"; return st; }
   const kural = rb.st === 200 ? robots.coz(rb.body) : robots.coz("");
   const ara = Math.max(ARA_MS, Math.round(kural.gecikme() * 1000));
@@ -122,6 +122,14 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const hedef = stores.filter(c => (HIZLI ? c.sepetSayfa && !c.sayfa : c.sayfa || c.sepetSayfa) && (A.s || {})[c.store] && A.s[c.store].length && (!process.env.MAGAZALAR || process.env.MAGAZALAR.split(/\s+/).includes(c.store)));
   const t0 = Date.now(), sonuc = {};
   await Promise.all(hedef.map(async c => { sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); }));
+  /* Bağlanılamayan mağaza (22 Aralık'ta Jeanslab'in robots.txt'si zaman aşımına uğradı, 3.344 ürün okunmadı) öbürleri bittikten sonra, en az
+     TEKRAR_SN aralıkla iki kez daha denenir. Engel (401/403/429/503) yeniden denenmez. */
+  const kopuk = x => /^robots\.txt okunamadı \((?![24]|503)|^art arda 15 başarısız istek \(son: (?![24]|503)/.test(x.durdu), ARA = +(process.env.TEKRAR_SN || 600) * 1000;
+  for (let k = 0; k < 2; k++) {
+    const L = hedef.filter(c => kopuk(sonuc[c.store])); if (!L.length || Date.now() - t0 + ARA > BUTCE_MS) break;
+    await sleep(ARA); console.log("yeniden deneniyor: " + L.map(c => c.store).join(", "));
+    await Promise.all(L.map(async c => { sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); }));
+  }
   // Artık aday olmayan ürünlerin 3 günden eski kayıtları silinir (dosya büyümesin)
   const hepsi = new Set([].concat(...Object.values(A.s || {}).map(l => l.map(x => x[0])))), sim = dk();
   for (const u of Object.keys(D.u)) if (!hepsi.has(u) && sim - D.u[u][0] > 3 * 1440) delete D.u[u];

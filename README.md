@@ -62,6 +62,7 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - **Akış**: `feed.yml` → `tools/feed/bildir.js` izlenen ürünlerin son fiyatını Worker'a bırakır (`/bildirim/besleme`, Firebase anahtarından türetilen imza). Gönderen Worker'dır; gönderim anında bu son veriden doğrular (14 saatten eskiyse ya da ürün listede yoksa göndermez). 22:00-09:00 arası hiçbir bildirim gitmez, 09:00'a kalır. Worker'a ulaşılamazsa gündüz eski yol (doğrudan FCM konusu) çalışır.
 - **Kampanya**: ayrı izin, varsayılan kapalı, onay metniyle açılır. Haftalık özet Cuma 20:00 (o gün sınırdaysa Cumartesi, Pazar): izinli üyenin favori mağaza, marka ve kategorilerinde bu hafta düşüp ölçtüğümüz en düşük fiyatta olan ürün sayısı; 3'ten azsa gönderilmez. "Dip" ölçütü sitedekiyle aynı (en az 14 gün ölçüm). Elle gönderim: `/yonetim-bildirim.html`. Kişi başı sayı sınırı yok (`KAMPANYA_GUN`, `KAMPANYA_HAFTA` 0); aynı yazı aynı hedefe bir gün içinde ikinci kez ancak ek onayla gider.
 - **Güvenlik anahtarı**: `/yonetim-bildirim.html` "Kime gider". Varsayılan yalnızca test hesabı (`INCELEME_EPOSTA`); kombin, kampanya ve özet "Herkese aç" denene kadar başkasına gitmez.
+- **Silinen uygulama**: her gece 04:00'te kayıtlı cihaz adresleri Firebase'e `validate_only` ile sorulur (telefona bir şey gitmez); artık tanınmayan silinir, hata alınan kalır. Silinen uygulamayı Firebase geç fark ederse kayıt ilk gerçek gönderimde silinir.
 - **Liste**: Profil > Bildirimler (`/bildirimler`), uygulama ve site, son 30 gün. Okunmamış varsa profil düğmesinde tek nokta.
 - **Gizli değişken**: Worker'daki `FCM_SERVICE_ACCOUNT`'u `api.yml` GitHub'daki aynı adlı değişkenden aktarır. Denetim: `/saglik` → `bildirim.acik`.
 - **Android**: Firebase eklentisi ancak `mobile/android/app/google-services.json` depoda varsa derlemeye girer; yoksa Android'de anlık bildirim yoktur (liste çalışır).
@@ -106,12 +107,8 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - Sezon indirimleri `start` ile girilir; başladıktan sonra "İndirim başladı" görünür.
 - Kampanya anahtarı = marka + başlık özeti. Başlık değişirse kampanya "Yeni" sayılır.
 
-## Kampanya eklemek
-`data/campaigns.js` içinde `window.CAMPAIGNS` dizisine:
-```js
-{ brand:"koton", title:"…", badge:"%30", pct:30, type:"indirim", gen:["kadin","erkek"], prod:["mont"], channel:"online", end:"2026-12-31" }
-```
-Sonra `window.DATA_UPDATED` ve markanın `checked` tarihini güncelle, `index.html` içindeki `?v=` ve `var V` numarasını artır.
+## Mağaza kampanyaları
+Elle eklenmez: günde iki kez mağazaların kendi sayfasından okunur (`tools/kampanya/`, kurallar `UPDATE.md`).
 
 ## Dosyalar
 `index.html` · `assets/app.js` · `assets/style.css` · `data/campaigns.js` · `manifest.webmanifest` · `assets/icon-*.png`

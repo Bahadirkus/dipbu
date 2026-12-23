@@ -66,6 +66,13 @@ select{width:100%}
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var sayi = function (n) { return (+n || 0).toLocaleString("tr-TR"); };
   var tarih = function (t) { return new Date(t).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+  function saatTR(t) { return new Date(t + 3 * 36e5).toISOString().slice(11, 16).replace(":", "."); }
+  // "bugün 14.30'da", "yarın 09.00'da", "25 Aralık Cuma 20.15'te": ek, son okunan sayıya göre
+  function neZaman(t) {
+    var s = saatTR(t), n = +s.slice(3) || +s.slice(0, 2), ek = n % 10 ? ["", "de", "de", "te", "te", "te", "da", "de", "de", "da"][n % 10] : ["da", "da", "de", "da", "ta", "de"][n / 10];
+    var g = Math.round((Date.parse(gunTR(t)) - Date.parse(gunTR(Date.now()))) / 864e5);
+    return (g === 0 ? "bugün" : g === 1 ? "yarın" : new Date(t).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", weekday: "long" })) + " " + s + "'" + ek;
+  }
   var gunTR = function (t) { return new Date(t + 3 * 36e5).toISOString().slice(0, 10); };
   function cagir(yol, g) {
     return fetch(API + yol, { method: g ? "POST" : "GET", headers: { "content-type": "application/json", "x-dipbu-yonetim": P }, body: g ? JSON.stringify(g) : undefined })
@@ -101,10 +108,10 @@ select{width:100%}
     clearTimeout(saat); saat = setTimeout(function () {
       cagir("say", { hedef: f.hedef, zaman: f.zaman }).then(function (s) {
         if (no !== sayNo) return; S = s;
-        var ayni = (V.kampanyalar || []).filter(function (k) { return k.durum === "bekliyor" && gunTR(k.zaman) === gunTR(s.zaman); }).length;
-        $("say").innerHTML = "<b>" + sayi(s.kisi) + " kişiye</b> gidecek (" + sayi(s.cihaz) + " cihaz), " + esc(tarih(s.zaman)) + "." +
-          (f.zaman && s.zaman - f.zaman > 6e4 || !f.zaman && s.zaman - Date.now() > 6e5 ? " Sessiz saat olduğu için sabaha ertelenir." : "") + (s.sinir ? " " + sayi(s.sinir) + " kişi günlük ya da haftalık sınırda, onlara gitmez." : "") +
-          (s.hedef === "deneme" ? " Şu an yalnızca test hesabı; herkese açık olsaydı izinli " + sayi(s.izinli) + " kişi." : "") + (ayni ? " Aynı gün planlı " + ayni + " gönderim daha var" + (V.ayar.KAMPANYA_GUN ? ": önce o giderse alan kişiler bunu almaz." : ".") : "");
+        var ayni = (V.kampanyalar || []).filter(function (k) { return k.durum === "bekliyor" && gunTR(k.zaman) === gunTR(s.zaman); });
+        $("say").innerHTML = "<b>" + sayi(s.cihaz) + " telefona</b>" + (s.zaman - Date.now() < 6e4 ? " hemen" : ", " + esc(neZaman(s.zaman))) + " gidecek." +
+          (f.zaman && s.zaman - f.zaman > 6e4 || !f.zaman && s.zaman - Date.now() > 6e5 ? " Gece gönderilmez." : "") + (s.sinir ? " " + sayi(s.sinir) + " kişi sınırda, onlara gitmez." : "") +
+          (s.hedef === "deneme" ? " Şu an yalnızca test hesabı." : "") + (ayni.length ? "<br>Aynı gün planlı: " + ayni.map(function (k) { return "“" + esc(k.baslik) + "” " + saatTR(k.zaman); }).join(", ") : "");
         $("gonder").disabled = !hazir(f) || !s.kisi;
       }).catch(function (e) { if (no === sayNo) $("say").textContent = e.message; });
     }, 250);
@@ -129,7 +136,7 @@ select{width:100%}
     var t = e.target.closest("button"); if (!t) return; var hata = function (x) { $("ghata").textContent = x.message; t.disabled = false; };
     if (t.id === "gir") { P = $("parola").value; $("hata").textContent = ""; yukle(); }
     else if (t.id === "kimeDug") { var ac = V.hedef !== "herkes"; if (ac && !confirm("Kombin alarmı, kampanya ve haftalık özet izni açık herkese gitsin mi?")) return; t.disabled = true; cagir("ayar", { hedef: ac ? "herkes" : "deneme" }).then(yukle).catch(hata).then(function () { t.disabled = false; }); }
-    else if (t.id === "gonder") { var f = form(); if (!S || !hazir(f) || !confirm(sayi(S.kisi) + " kişiye gönderilsin mi?\n\n" + f.baslik + "\n" + f.metin + "\n\n" + tarih(S.zaman))) return; t.disabled = true;
+    else if (t.id === "gonder") { var f = form(); if (!S || !hazir(f) || !confirm(sayi(S.cihaz) + " telefona " + (S.zaman - Date.now() < 6e4 ? "hemen" : neZaman(S.zaman)) + " gönderilsin mi?\n\n" + f.baslik + "\n" + f.metin)) return; t.disabled = true;
       cagir("gonder", f).catch(function (x) {   // aynı yazı bir gün içinde ikinci kez: ayrıca sorulur
         if (!x.ayni) throw x; if (!confirm(x.message + " (" + tarih(x.ayni) + ")\n\nYine de bir daha gönderilsin mi?")) throw new Error("Gönderilmedi."); f.tekrar = true; return cagir("gonder", f);
       }).then(function () { $("b").value = ""; $("m").value = ""; return yukle(); }).then(function () { setTimeout(yukle, 4000); }).catch(hata); }

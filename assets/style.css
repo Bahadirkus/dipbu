@@ -1976,6 +1976,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pr-grup + .note,.section > .note{margin-top:10px;padding:0 16px}
 /* Dipbu AI: sade karşılama. Yazma kutusu gri dolgu (iMessage gibi), örnekler tek sütun liste, fotoğraf tek satır */
 .ai-hero h2{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:-.028em}
+.ai-hero h2+.ai-yazar{margin-top:16px}
 .ai-hero>p{margin:0 0 18px;font-size:16px;color:var(--muted)}
 .ai-yazar{background:var(--fog);box-shadow:none}
 .ai-yazar:focus-within{box-shadow:0 0 0 2px var(--ink)}
