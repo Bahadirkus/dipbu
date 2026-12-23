@@ -11,7 +11,7 @@ const GUN_SAYISI = 7, bekle = ms => new Promise(r => setTimeout(r, ms));
 /* Önceki yayının dosyası (GK_ESKI: adres ya da dosya yolu). Bir günün kombini ürünleri hâlâ satıştaysa korunur: gün boyu
    aynı kombin ve aynı manken görseli (sistem görseli bir kez üretir). Kombin kuralları değişince GK_KURAL artırılır;
    eski dosya başka kuralla kurulduysa korunmaz. */
-const GK_KURAL = 4, ESKI = process.env.GK_ESKI || "";
+const GK_KURAL = 5, ESKI = process.env.GK_ESKI || "";
 // Kurulamazsa boş dosya yazılır: site dosyayı bulur (404 yok), "Günün kombini" bölümü görünmez
 const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)"); fs.writeFileSync(CIKTI, "/* Günün kombini kurulamadı: " + String(neden).replace(/\*\//g, "") + " */\nwindow.GUNUN_KOMBINI = { at: \"" + new Date().toISOString() + "\", gunler: {} };\n"); };
 
@@ -34,37 +34,71 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   let eski = null, korunan = 0;
   if (ESKI) try {
     const t = /^https?:/.test(ESKI) ? await (await fetch(ESKI + (ESKI.includes("?") ? "&" : "?") + "v=" + Date.now())).text() : fs.readFileSync(ESKI, "utf8");
-    const we = {}; new Function("window", t)(we); eski = we.GUNUN_KOMBINI && we.GUNUN_KOMBINI.kural === GK_KURAL ? we.GUNUN_KOMBINI : null;
-    console.log(eski ? "önceki yayın okundu (" + Object.keys(eski.gunler || {}).length + " gün)" : "önceki yayın başka kuralla kurulmuş: yeniden kurulacak");
+    const we = {}; new Function("window", t)(we); eski = we.GUNUN_KOMBINI || null;
+    // Kural değiştiyse yalnız bugünün kombini korunur (görseli hazır, belki paylaşıldı); yarından başlayarak hepsi yeni kuralla kurulur
+    if (eski && eski.kural !== GK_KURAL) { const b = T.gun(0); eski = { gunler: { [b]: (eski.gunler || {})[b] || {} } }; }
+    console.log(eski ? "önceki yayın okundu (" + Object.keys(eski.gunler || {}).length + " gün)" : "önceki yayın boş");
   } catch (e) { console.log("önceki yayın okunamadı: " + String(e && e.message || e).slice(0, 120)); }
-  /* Kombin her gün sosyal medyada da paylaşılır: yedi gün içinde ürün yinelenmesin, toplam sınırı aşmasın, kışa uygun olsun.
-     Uymayan için aynı günün başka kombinleri denenir, yalnız daha iyisi yerine geçer. Bugünkü değişmez; yarınki ancak pahalıysa ya da kışa uymuyorsa
-     değişir (manken görselleri hazırdır). */
-  const { mevsimUygun } = require("./sosyal/sec"), EN_COK = require("./sosyal/ayar").kombin.hedefTL, DENEME = 150, kullanilan = { kadin: new Set(), erkek: new Set() };
-  const sorun = (k, cins, gun) => k.parcalar.filter(p => kullanilan[cins].has(p.u)).length * 2 + (k.parcalar.reduce((t, p) => t + p.f, 0) > EN_COK ? 3 : 0) + (mevsimUygun(k, gun) ? 0 : 5) + (k.parcalar.length < 3 ? 20 : 0);
-  for (let ek = 0; ek < GUN_SAYISI; ek++) {
-    const gun = T.gun(ek); gunler[gun] = {};
+  /* Kombin her gün sosyal medyada da paylaşılır. Önce yürürlükteki bir moda trendine dayanan kombin kurulur (tools/moda): yedi gün içinde ürün yinelenmez,
+     toplam enCokTL'yi aşmaz, her parçada beden vardır, havaya uygundur. "moda" trendin kısa adı, "modaCumle" onu anlatan tek cümle, "trend" sözlükteki anahtardır. Yürürlükte trend
+     yoksa ya da kurulamazsa Dipbu AI'ın kendi kurallarıyla kurulur ve "moda" yazılmaz. Bugünkü ve yarınki kombin değişmez (manken görselleri hazırdır);
+     ancak ürünü satıştan kalkarsa, yarınki bir de sınırı aşarsa yeniden kurulur. */
+  const { mevsimUygun } = require("./sosyal/sec"), AY = require("./sosyal/ayar").kombin, EN_COK = AY.hedefTL, DENEME = 150, kullanilan = { kadin: new Set(), erkek: new Set() };
+  const toplam = k => k.parcalar.reduce((t, p) => t + p.f, 0), sorun = (k, cins, gun) => k.parcalar.filter(p => kullanilan[cins].has(p.u)).length * 2 + (toplam(k) > AY.enCokTL ? 15 : toplam(k) > EN_COK ? 3 : 0) + (mevsimUygun(k, gun) ? 0 : 5) + (k.parcalar.length < 3 ? 20 : 0);
+  const MODA = require("./moda/moda"), KUR = require("./moda/kur"), SOZLUK = require("./moda/sozluk");
+  let moda = {}; try { moda = JSON.parse(fs.readFileSync(process.env.MODA || path.join(ROOT, "data/moda.json"), "utf8")); } catch (e) { console.log("trend dosyası okunamadı: " + String(e.message).slice(0, 80)); }
+  const hava = process.env.HAVA === "0" ? {} : await require("./moda/hava")();
+  console.log("hava: " + (Object.entries(hava).map(([g, h]) => g.slice(5) + " " + h.ust + "°").join(", ") || "okunamadı, mevsime göre"));
+  // Son 90 günün kombinleri (site indirmez): aynı kombin yinelenmez, trendler dönüşümlü gelir, ürün yedi gün içinde tekrar seçilmez
+  const GECMIS = path.join(path.dirname(CIKTI), "gunun-kombini-gecmis.json"); let gecmis = [];
+  if (ESKI) try { const g = ESKI.replace(/gunun-kombini\.js$/, "gunun-kombini-gecmis.json"); const j = JSON.parse(/^https?:/.test(g) ? await (await fetch(g + "?v=" + Date.now())).text() : fs.readFileSync(g, "utf8")); if (Array.isArray(j)) gecmis = j; } catch (e) { console.log("kombin geçmişi yok: yenisi başlar"); }
+  gecmis = gecmis.filter(x => x && x.gun < T.gun(0) && x.gun >= T.gun(-90) && Array.isArray(x.u));
+  const imza = l => l.slice().sort().join("|"), kayitlar = () => gecmis.concat(Object.values(gunler).flatMap(g => Object.values(g)).map(k => ({ gun: k.gun, cins: k.cins, trend: k.trend || "", tarif: k.tarif, u: k.parcalar.map(p => p.u), ad: k.parcalar.map(KUR.adKod) })));
+  /* Mankende görseli gerçek ürünlere uymayan kombinler (api/manken.js gkMankenUret; GK_DENET: adres ya da dosya): o gün için başka kombin kurulur, sorunlu parça
+     yeniden seçilmez. Aynı güne üç kombin denendiyse sonuncusu kalır (görselsiz). Okunamazsa kombinler olduğu gibi korunur. */
+  let red = []; const DENET = process.env.GK_DENET || "";
+  if (DENET) try { const j = JSON.parse(/^https?:/.test(DENET) ? await (await fetch(DENET, { signal: AbortSignal.timeout(15e3) })).text() : fs.readFileSync(DENET, "utf8")); red = (j.red || []).filter(x => x && Array.isArray(x.u)); console.log("görseli uymayan kombin: " + red.length); } catch (e) { console.log("görsel denetimi okunamadı: " + String(e && e.message || e).slice(0, 100)); }
+  const redMi = k => { const l = red.filter(x => x.gun === k.gun && x.cins === k.cins), i = imza(k.parcalar.map(p => p.u)); return l.length < 3 && l.some(x => imza(x.u) === i); }, kotu = new Set(red.flatMap(x => x.kotu || []));
+  const kul = (cins, gun) => { const l = kayitlar(), yakin = l.filter(x => Math.abs(MODA.gunFark(gun, x.gun)) < 7), s = { u: new Set(yakin.flatMap(x => x.u).concat([...kotu])), ad: new Set(yakin.flatMap(x => x.ad || [])), trend: {}, tarif: {}, imza: new Set(l.concat(red).map(x => imza(x.u))) };
+    yakin.filter(x => x.cins === cins && x.trend).forEach(x => { s.trend[x.trend] = (s.trend[x.trend] || 0) + 1; }); l.filter(x => x.cins === cins && x.trend && MODA.gunFark(gun, x.gun) < 28).forEach(x => { const t = x.trend + x.tarif; s.tarif[t] = (s.tarif[t] || 0) + 1; }); return s; };
+  const trendli = async (cins, gun) => {
+    const kl = kul(cins, gun);
+    for (const A of KUR.adaylar(SOZLUK, MODA.guncel(moda, gun), cins, gun, kl)) {
+      let y = null; while (Date.now() - t0 < 240e3) { y = KUR.sec(A, w, T, cins, gun, kl, hava[gun], AY.enCokTL, AY.hedefTL); if (y !== null) break; await bekle(100); }
+      if (!y || !y.parcalar) { if (process.env.GK_AYRINTI) console.log("  elenen:", gun, cins, A.s.id + A.i, JSON.stringify(y)); continue; } y.mnk = T.mnk(y);
+      if (y.parcalar.length >= 3 && y.mnk.length >= 3 && mevsimUygun(y, gun) && !kl.imza.has(imza(y.parcalar.map(p => p.u)))) return y;
+      if (process.env.GK_AYRINTI) console.log("  elenen:", gun, cins, A.s.id + A.i, y.mnk.length < 3 ? "görsele uymuyor" : !mevsimUygun(y, gun) ? "mevsim" : "tekrar", y.parcalar.map(p => p.n).join(" | "));
+    }
+    return null; };
+  // Önce korunacaklar yerine konur: yeni kombin, sonraki günlerin seçilmiş ürünlerini de kullanmasın
+  for (let ek = 0; ek < GUN_SAYISI; ek++) { const gun = T.gun(ek); gunler[gun] = {};
     for (const cins of ["kadin", "erkek"]) {
-      let k = null, korundu = false;
-      const E = eski && eski.gunler && eski.gunler[gun] && eski.gunler[gun][cins];
-      if (E && Array.isArray(E.parcalar) && E.parcalar.length >= 3) {
-        let g = null; while (Date.now() - t0 < 240e3) { g = T.gecerli(E); if (g !== null) break; await bekle(250); }
-        if (g) { k = g; korundu = true; }
-      }
-      if (!k) while (Date.now() - t0 < 240e3) { k = T.hazirla(cins, gun); if (k !== null) break; await bekle(250); }   // null: dizin ya da ürün dosyası iniyor
-      if (k) {
-        k.mnk = T.mnk(k); let s = sorun(k, cins, gun); if (korundu && (ek === 0 || (ek === 1 && s < 3))) s = 0;
-        for (let n = 1; s && n <= DENEME && Date.now() - t0 < 240e3; n++) {
-          let y = null; while (Date.now() - t0 < 240e3) { y = T.hazirla(cins, gun, n); if (y !== null) break; await bekle(100); }
-          if (!y) continue; y.mnk = T.mnk(y); const s2 = sorun(y, cins, gun); if (s2 < s) { k = y; s = s2; korundu = false; }
+      const E = eski && eski.gunler && eski.gunler[gun] && eski.gunler[gun][cins]; if (!E || !Array.isArray(E.parcalar) || E.parcalar.length < 3) continue;
+      let g = null; while (Date.now() - t0 < 240e3) { g = T.gecerli(E); if (g !== null) break; await bekle(250); }
+      if (!g || (ek && toplam(g) > AY.enCokTL) || (ek > 1 && !MODA.guncel(moda, gun).some(t => t.id === g.trend && t.cins === cins))) continue;
+      if (redMi(g)) { console.log(gun + " " + cins + ": görseli uymadı, yeniden kuruluyor (" + g.baslik + ")"); continue; }
+      g.mnk = T.mnk(g); gunler[gun][cins] = g; korunan++;
+    } }
+  for (let ek = 0; ek < GUN_SAYISI; ek++) {
+    const gun = T.gun(ek);
+    for (const cins of ["kadin", "erkek"]) {
+      let k = gunler[gun][cins] || null; const korundu = !!k; if (!k) k = await trendli(cins, gun);
+      if (!k) {
+        kul(cins, gun).u.forEach(u => kullanilan[cins].add(u));
+        while (Date.now() - t0 < 240e3) { k = T.hazirla(cins, gun); if (k !== null) break; await bekle(250); }   // null: dizin ya da ürün dosyası iniyor
+        if (k) {
+          k.mnk = T.mnk(k); let s = sorun(k, cins, gun);
+          for (let n = 1; s && n <= DENEME && Date.now() - t0 < 240e3; n++) {
+            let y = null; while (Date.now() - t0 < 240e3) { y = T.hazirla(cins, gun, n); if (y !== null) break; await bekle(100); }
+            if (!y) continue; y.mnk = T.mnk(y); const s2 = sorun(y, cins, gun); if (s2 < s) { k = y; s = s2; }
+          }
+          if (s) console.log("UYARI: " + gun + " " + cins + " kuralların hepsine uyan kombin bulunamadı (sorun puanı " + s + ")");
         }
-        if (s) console.log("UYARI: " + gun + " " + cins + " kuralların hepsine uyan kombin bulunamadı (sorun puanı " + s + ")");
-        if (korundu) korunan++;
       }
       if (!k || k.parcalar.length < 3) { console.log("UYARI: " + gun + " " + cins + " kurulamadı (" + (k ? k.parcalar.length + " parça" : "zaman aşımı") + ")"); continue; }
       k.mnk = T.mnk(k);
-      gunler[gun][cins] = k; k.parcalar.forEach(p => kullanilan[cins].add(p.u));
-      console.log(gun + " " + cins + (korundu ? " (korundu)" : "") + " · " + k.baslik + " (" + k.k + (k.stil ? ", " + k.stil : "") + "): " + k.parcalar.map(p => p.pc.arama + " = " + p.b + " " + p.n).join(" | "));
+      gunler[gun][cins] = k;
+      console.log(gun + " " + cins + (korundu ? " (korundu)" : "") + " · " + (k.trend ? "[" + k.trend + "] " : "[trendsiz] ") + k.baslik + " (" + k.k + (k.stil ? ", " + k.stil : "") + "): " + k.parcalar.map(p => p.pc.arama + " = " + p.b + " " + p.n).join(" | ") + " · " + toplam(k) + " TL");
     }
   }
   /* Sosyal medyada paylaşılan gönderilerin kalıcı sayfaları (tools/sosyal/sayfa.js, "sosyal" dalı): son 30 gönderinin fiyatları bu
@@ -83,6 +117,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   fs.writeFileSync(CIKTI, "/* Günün kombini: tools/gunun-kombini.js yazar, elle düzenlenmez. Kombin yayın anındaki katalogla kurulur;\n" +
     "   fiyat ve stok mağazada değişebilir (\"Kombini aç\" ürünleri güncel katalogla yeniden bulur). */\n" +
     "window.GUNUN_KOMBINI = " + JSON.stringify({ at: new Date().toISOString(), kural: GK_KURAL, gunler }) + ";\n");
+  fs.writeFileSync(GECMIS, JSON.stringify(kayitlar()));
   console.log("yazıldı: " + path.relative(ROOT, CIKTI) + " · " + dolu + "/" + GUN_SAYISI + " gün · " + korunan + " kombin korundu · " + Math.round(fs.statSync(CIKTI).size / 1024) + " KB" + (hatalar.length ? " · JS hataları: " + hatalar.join(" · ") : ""));
   process.exit(0);
 })().catch(e => { bos(String(e && e.message || e)); process.exit(1); });

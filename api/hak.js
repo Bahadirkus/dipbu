@@ -26,6 +26,7 @@
      GET  /hak/yonetim/genel (toplamlar ve üye başına gelir/tüketim/maliyet), POST /hak/yonetim/genelayar { kur?, apple?, google?, kdv? }
      GET  /hak/yonetim/ozet, GET /hak/yonetim/uyeler, POST /hak/yonetim/kod, POST /hak/yonetim/ayar   (x-dipbu-yonetim: yönetim parolası)
      POST /hak/yonetim/uye { no }, uyejeton { no, adet, neden? }, uyeplus { no, gun }, koddurum { kod, kapali }, fiyat { urun, islem, … }   (yonetim.html; no: üyenin geri çevrilemeyen numarası) */
+import { fiyatIstek, fiyatAnahtar } from "./magaza-fiyat.js";
 import { geriIstek, geriDeneOku } from "./geri.js";
 import { bildirimUye } from "./bildirim.js";
 import { DurableObject } from "cloudflare:workers";
@@ -33,6 +34,7 @@ import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
 import { guncellemeOku } from "./guncelleme.js";
 import { izlemeOzet } from "./izleme.js";
+import { gkYonetim } from "./manken.js";
 import { magazaListe, magazaIstek } from "./magaza.js";
 import { GECMIS_USD } from "./maliyet.js";
 import { ozelKod, COK_SIK } from "./ozet.js";
@@ -449,7 +451,8 @@ export class Defter extends DurableObject {
   // --- Yönetim ---
   _islem(tur, ayrinti, no) { this._q("INSERT INTO islem (t, tur, no, ayrinti) VALUES (?, ?, ?, ?)", Date.now(), tur, no || null, String(ayrinti || "").slice(0, 160)); }
   // --- Plus ve jeton fiyatları ---
-  _fiyatSimdi(urun) { return this._bir("SELECT normal, fiyat, bas, bitis FROM fiyat WHERE urun = ? ORDER BY bas DESC, rowid DESC LIMIT 1", urun) || { normal: URUN[urun].fiyat, fiyat: URUN[urun].fiyat, bas: 0, bitis: 0 }; }
+  _fiyatSimdi(urun) { return this._bir("SELECT normal, fiyat, bas, bitis FROM fiyat WHERE urun = ? ORDER BY bas DESC, rowid DESC LIMIT 1", urun) || (f => ({ normal: f, fiyat: f, bas: 0, bitis: 0 }))(this._json("fiyat_ilk")[urun] || URUN[urun].fiyat); }
+  _json(ad) { try { return JSON.parse(this._ayar(ad) || "{}") || {}; } catch (e) { return {}; } }
   // Uygulamaya giden: fiyat; süren indirimde eski fiyat ve tarihleri
   _fiyatlar(t) {
     const o = {};
@@ -462,7 +465,53 @@ export class Defter extends DurableObject {
     if (!l.length) return { dusuk: null, hazir: 0 };
     return { dusuk: Math.min(...l.filter((r, i) => i === l.length - 1 || l[i + 1].bas > sinir).map(r => r.fiyat)), hazir: l[0].bas + INDIRIM_ESAS * GUN };
   }
-  _bekleyen() { try { return JSON.parse(this._ayar("fiyat_bekleyen") || "{}") || {}; } catch (e) { return {}; } }
+  _bekleyen() { return this._json("fiyat_bekleyen"); }
+  // Yürürlüğe giren fiyat. Satış başlamadan değişen fiyat kimseye uygulanmamıştır: 10 gün sayımını başlatmaz, yalnızca başlangıç fiyatı olur
+  _fiyatEkle(urun, y, t) {
+    if (this._fiyatSimdi(urun).bas) this._q("INSERT INTO fiyat (urun, normal, fiyat, bas, bitis) VALUES (?, ?, ?, ?, ?)", urun, y.normal, y.fiyat, t, y.bitis || 0);
+    else this.ayarYaz("fiyat_ilk", JSON.stringify(Object.assign(this._json("fiyat_ilk"), { [urun]: y.fiyat })));
+  }
+  // --- Mağazadan okunan fiyat (api/magaza-fiyat.js) ---
+  fiyatUrunleri() { return Object.keys(URUN); }
+  fiyatMagazaDurum() { return this._json("fiyat_magaza"); }
+  fiyatBekliyor(urun) { return !!this._bekleyen()[urun]; }
+  fiyatBakilsin() { const m = this.fiyatMagazaDurum(); return !m.t || !!m.hata || Object.values(m.urun || {}).some(u => u.aday) || Object.values(this._bekleyen()).some(b => b.gonder && b.gonder.durum === "gitti"); }
+  fiyatOkunamadi(neden) { this.ayarYaz("fiyat_magaza", JSON.stringify(Object.assign(this.fiyatMagazaDurum(), { hata: String(neden).slice(0, 200), hataAt: Date.now() }))); }
+  /* o: { urun: { fiyat, sonraki, abone } }. Bekleyen fiyat mağazada görünüyorsa yürürlüğe girer. Bizden habersiz değişen fiyat, en az 10 dakika arayla
+     iki okumada aynıysa deftere geçer: tek bir eski ya da hatalı cevap kaydı bozmaz. */
+  fiyatOkundu(o, bas) {
+    const t = Date.now(), m = this.fiyatMagazaDurum(), b = this._bekleyen(), U = {}; if (m.t && bas < m.t) return;
+    for (const urun of Object.keys(URUN)) {
+      const x = o[urun], e = (m.urun || {})[urun] || {}; if (!x) continue;
+      const k = U[urun] = { fiyat: x.fiyat, sonraki: x.sonraki || null, dis: e.dis && t - e.dis.t < 7 * GUN ? e.dis : null }; if (!(x.fiyat > 0)) continue;
+      const f = this._fiyatSimdi(urun), y = b[urun];
+      if (y && y.fiyat === x.fiyat) { this._fiyatUygula(urun, y, t); delete b[urun]; continue; }
+      if (x.fiyat === f.fiyat) continue;
+      k.aday = e.aday && e.aday.fiyat === x.fiyat ? e.aday : { fiyat: x.fiyat, t }; if (t - k.aday.t < 6e5) continue;
+      delete k.aday; k.dis = { eski: f.fiyat, yeni: x.fiyat, t }; this._fiyatEkle(urun, { normal: x.fiyat, fiyat: x.fiyat }, t);
+      this._islem("fiyat", URUN[urun].ad + ": " + tlYaz(f.fiyat) + " → " + tlYaz(x.fiyat) + " (App Store Connect'te değiştirilmiş)");
+    }
+    this.ayarYaz("fiyat_bekleyen", JSON.stringify(b)); this.ayarYaz("fiyat_magaza", JSON.stringify({ t: bas, urun: U, hata: "" }));
+  }
+  _fiyatUygula(urun, y, t) {
+    const f = this._fiyatSimdi(urun), z = this._fiyatDenetle(urun, y, t) ? { normal: y.fiyat, fiyat: y.fiyat, bitis: 0 } : y;   // bu arada kuralı bozulan indirim, indirim olarak yazılmaz
+    this._fiyatEkle(urun, z, t); this._islem("fiyat", URUN[urun].ad + ": " + tlYaz(f.fiyat) + " → " + this._fiyatYazi(z));
+  }
+  _fiyatYazi(y) { return tlYaz(y.fiyat) + (y.normal > y.fiyat ? " (" + tlYaz(y.normal) + " yerine, " + gunAnahtari(y.bitis) + " sonuna kadar)" : ""); }
+  // Sonucu belli olmayan gönderim varken yenisi yapılmaz; bir saatte mağazada görünmediyse yeniden denenebilir
+  _fiyatYolda(y, t) { return !!(y && y.gonder && y.gonder.durum === "gitti" && t - y.gonder.t < 36e5); }
+  // Son onay: ekranda görülen eski ve yeni fiyat hâlâ geçerliyse gönderim kilitlenir
+  fiyatGonderBasla({ urun, fiyat, eski, magaza, sonraki }) {
+    const t = Date.now(), b = this._bekleyen(), y = b[urun]; if (!y) return magaza === fiyat && this._fiyatSimdi(urun).fiyat === fiyat ? { ok: true, uygulandi: true } : { hata: "Bekleyen fiyat yok." };
+    if (this._fiyatYolda(y, t)) return { hata: "Bu fiyat gönderildi, App Store'da görünmesi bekleniyor." };
+    if (y.fiyat !== fiyat || magaza !== (eski === undefined ? null : eski)) return { hata: "Fiyat bu arada değişti. Yeni değerlere bakıp yeniden onayla." };
+    if (sonraki) return { hata: "App Store'da ileri tarihli bir fiyat değişikliği var. Önce onu App Store Connect'te kaldır." };
+    const h = this._fiyatDenetle(urun, y, t) || this._fiyatAyni(urun, y, magaza); if (h) return { hata: h };
+    y.gonder = { durum: "gitti", t }; this.ayarYaz("fiyat_bekleyen", JSON.stringify(b)); this._islem("fiyat", URUN[urun].ad + ": " + this._fiyatYazi(y) + " App Store'a gönderildi"); return { ok: true };
+  }
+  fiyatGonderHata(urun, neden) { const b = this._bekleyen(), y = b[urun]; if (!y) return; y.gonder = { durum: "hata", t: Date.now(), neden: String(neden).slice(0, 200) }; this.ayarYaz("fiyat_bekleyen", JSON.stringify(b)); this._islem("fiyat", URUN[urun].ad + ": App Store " + tlYaz(y.fiyat) + " fiyatını almadı"); }
+  // İndirim, mağazadaki gerçek fiyat defterdekiyle aynıyken yapılabilir
+  _fiyatAyni(urun, y, magaza) { return y.normal > y.fiyat && magaza > 0 && magaza !== this._fiyatSimdi(urun).fiyat ? "App Store'daki fiyat " + tlYaz(magaza) + ". Buraya işlenince (en geç bir saat) indirim yapılabilir." : ""; }
   _fiyatDenetle(urun, y, t) {
     if (!(y.normal > y.fiyat)) return "";
     const e = this._fiyatEsas(urun, t);
@@ -473,13 +522,13 @@ export class Defter extends DurableObject {
     if (y.bitis > t + (INDIRIM_EN_COK + 1) * GUN) return "İndirim en çok " + INDIRIM_EN_COK + " gün sürebilir.";
     return "";
   }
-  /* islem: basla (şimdiki fiyat bugün satışta) · kaydet { normal, fiyat, bitis: "YYYY-AA-GG" } · uygula (mağazada değiştirildi) · vazgec */
+  /* islem: basla (şimdiki fiyat bugün satışta) · kaydet { normal, fiyat, bitis: "YYYY-AA-GG" } · uygula (mağazada değiştirildi) · vazgec
+     magaza: mağazadan az önce okunan fiyat (anahtar varsa api/magaza-fiyat.js verir) */
   fiyatYaz(g) {
     const urun = String((g && g.urun) || ""), t = Date.now(); if (!Object.hasOwn(URUN, urun)) return { hata: "Bilinmeyen ürün." };
     const ad = URUN[urun].ad, b = this._bekleyen(), f = this._fiyatSimdi(urun), sakla = () => this.ayarYaz("fiyat_bekleyen", JSON.stringify(b));
-    const yazi = y => tlYaz(y.fiyat) + (y.normal > y.fiyat ? " (" + tlYaz(y.normal) + " yerine, " + gunAnahtari(y.bitis) + " sonuna kadar)" : "");
-    const ekle = y => this._q("INSERT INTO fiyat (urun, normal, fiyat, bas, bitis) VALUES (?, ?, ?, ?, ?)", urun, y.normal, y.fiyat, t, y.bitis || 0);
-    if (g.islem === "basla") { if (f.bas) return { hata: "Satış başlangıcı zaten kayıtlı." }; ekle(f); this._islem("fiyat", ad + ": " + tlYaz(f.fiyat) + " ile satışta"); return { ok: true }; }
+    if (g.islem === "basla") { if (f.bas) return { hata: "Satış başlangıcı zaten kayıtlı." }; if (g.magaza > 0) f.normal = f.fiyat = g.magaza;
+      this._q("INSERT INTO fiyat (urun, normal, fiyat, bas, bitis) VALUES (?, ?, ?, ?, 0)", urun, f.normal, f.fiyat, t); this._islem("fiyat", ad + ": " + tlYaz(f.fiyat) + " ile satışta"); return { ok: true }; }
     if (g.islem === "kaydet") {
       const uygun = n => typeof n === "number" && n >= 1 && n <= 50000 && Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
       if (!uygun(g.normal) || !uygun(g.fiyat)) return { hata: "Fiyat 1 ile 50.000 TL arasında, en çok iki kuruş haneli olmalı." };
@@ -487,21 +536,23 @@ export class Defter extends DurableObject {
       const y = { normal: g.normal, fiyat: g.fiyat, bitis: 0, t };
       if (y.normal > y.fiyat) y.bitis = /^\d{4}-\d{2}-\d{2}$/.test(g.bitis || "") ? Date.parse(g.bitis + "T23:59:59+03:00") || 0 : 0;
       if (y.normal > y.fiyat && !y.bitis) return { hata: "İndirimin biteceği günü seç." };
-      const h = this._fiyatDenetle(urun, y, t); if (h) return { hata: h };
+      if (this._fiyatYolda(b[urun], t)) return { hata: "Gönderilen fiyat App Store'da doğrulanıyor. Bitince yenisi kaydedilebilir." };
+      const h = this._fiyatDenetle(urun, y, t) || this._fiyatAyni(urun, y, g.magaza); if (h) return { hata: h };
       if (y.fiyat === f.fiyat && y.normal === f.normal) return { hata: "Fiyat zaten bu." };
-      b[urun] = y; sakla(); this._islem("fiyat", ad + ": " + yazi(y) + " kaydedildi, mağaza bekleniyor"); return { ok: true };
+      b[urun] = y; sakla(); this._islem("fiyat", ad + ": " + this._fiyatYazi(y) + " kaydedildi, mağaza bekleniyor"); return { ok: true };
     }
     const y = b[urun]; if (!y) return { hata: "Bekleyen fiyat yok." };
-    if (g.islem === "vazgec") { delete b[urun]; sakla(); this._islem("fiyat", ad + ": " + tlYaz(y.fiyat) + " kaydından vazgeçildi"); return { ok: true }; }
+    if (g.islem === "vazgec") { if (this._fiyatYolda(y, t)) return { hata: "Fiyat App Store'a gönderildi, vazgeçilemez." }; delete b[urun]; sakla(); this._islem("fiyat", ad + ": " + tlYaz(y.fiyat) + " kaydından vazgeçildi"); return { ok: true }; }
     if (g.islem !== "uygula") return { hata: "Bilinmeyen işlem." };
+    if (g.magaza !== undefined) return { hata: "App Store'da fiyat hâlâ " + (g.magaza > 0 ? tlYaz(g.magaza) : "yok") + "." };   // aynı olsaydı okuma uygulamıştı
     const h = this._fiyatDenetle(urun, y, t); if (h) return { hata: h };
-    ekle(y); delete b[urun]; sakla(); this._islem("fiyat", ad + ": " + tlYaz(f.fiyat) + " → " + yazi(y)); return { ok: true };
+    this._fiyatUygula(urun, y, t); delete b[urun]; sakla(); return { ok: true };
   }
   _fiyatOzet(satis, t) {
-    const b = this._bekleyen();
+    const b = this._bekleyen(), m = this.fiyatMagazaDurum().urun || {};
     return Object.entries(URUN).map(([urun, u]) => {
       const s = satis.filter(x => x.urun === urun && x.ios && x.para === "TRY" && x.tutar && !x.ucretsiz).sort((x, y) => y.t - x.t)[0];
-      return Object.assign({ urun, ad: u.ad, plus: u.tur === "plus" }, this._fiyatSimdi(urun), { esas: this._fiyatEsas(urun, t), bekleyen: b[urun] || null, apple: s ? { tutar: s.tutar, t: s.t, test: s.test } : null });
+      return Object.assign({ urun, ad: u.ad, plus: u.tur === "plus" }, this._fiyatSimdi(urun), { esas: this._fiyatEsas(urun, t), bekleyen: b[urun] || null, magaza: m[urun] || null, apple: s ? { tutar: s.tutar, t: s.t, test: s.test } : null });
     });
   }
   // Ödeme ekranı anahtarı (yönetimden)
@@ -886,6 +937,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         const o = await D.genel(); await epostaTamamla(D, env, o.uyeler);
         o.kapasite = await gunlukGorsel(env); o.geri = await geriDeneOku(D);
         { const y = await guncellemeOku(D); o.guncelleme = { anahtar: !!env.GITHUB_ANAHTAR, bitis: y.bitis || 0, hata: y.hata || "", donem: y.donem || 0, n: y.n || 0, ilk: y.ilk || 0 }; }   // api/guncelleme.js
+        o.fiyatMagaza = await fiyatAnahtar(env, D);   // api/magaza-fiyat.js
         o.izleme = await izlemeOzet(D);   // api/izleme.js
         return cevap(Object.assign(o, { uyeler: o.uyeler.map(r => ({ no: r.no, saglayici: r.saglayici || r.kim.slice(2).split(":")[0], kupon: r.kod || "", bakiye: (r.jeton || 0) + (r.hediye || 0), eposta: r.eposta || "", ad: r.ad || "", olusturma: r.olusturma || 0, son: r.son || 0, plus: !!r.plus, plusBitis: r.plus_bitis || 0, bedelsiz: r.bedelsiz, inceleme: !!r.inceleme_hesap, sinirsiz: !!r.sinirsiz,
           odenen: r.odenen, diger: r.diger, test: r.test, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
@@ -898,11 +950,13 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       }
       if (yol === "/hak/yonetim/magazalar" && req.method === "GET") return cevap(await magazaListe(env), 200, izinli);   // api/magaza.js
       const g = await req.json().catch(() => ({}));
+      if (yol === "/hak/yonetim/gk" && req.method === "GET") return cevap(await gkYonetim(env), 200, izinli);   // günün kombinleri ve görsel denetimi (api/manken.js)
+      if (yol === "/hak/yonetim/gkred" && req.method === "POST") { const r = await gkYonetim(env, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/magaza" && req.method === "POST") { const r = await magazaIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/kod" && req.method === "POST") { const r = await D.kodEkle(g.kod, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/genelayar" && req.method === "POST") { const r = await D.genelAyarYaz(g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/hediye" && req.method === "POST") { const r = await D.hediyeUret(g.adet, g.jeton, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
-      if (yol === "/hak/yonetim/fiyat" && req.method === "POST") { const r = await D.fiyatYaz(g); return cevap(r, r.hata ? 400 : 200, izinli); }
+      if (yol === "/hak/yonetim/fiyat" && req.method === "POST") { const r = await fiyatIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/ayar" && req.method === "POST") { if (g.odeme === undefined) return cevap({ hata: "Ayar yok." }, 400, izinli); return cevap({ odeme: await D.odemeYaz(!!g.odeme) }, 200, izinli); }
       if (yol === "/hak/yonetim/uye" && req.method === "POST") { const r = await D.uyeBak(g.no); return cevap(r, r.hata ? 404 : 200, izinli); }
       if (yol === "/hak/yonetim/uyejeton" && req.method === "POST") { const r = await D.uyeJeton(g.no, g.adet, g.neden); return cevap(r, r.hata ? 400 : 200, izinli); }

@@ -105,6 +105,11 @@ MANKEN_AKSESUAR = "atki,kemer"
 # Hesap girişte işaretlenir: değerlendirme için hesaptan çıkıp yeniden giriş yapılır.
 MANKEN_AKSESUAR_INCELEME = "atki,kemer,sapka,saat,kolye,kupe"
 MANKEN_AKS_EN_COK = "2"
+# Günün kombini görselinin denetimi (api/denetim.js): bir aylık deneme. Toplam ek masraf sınırı (dolar) ve dönemi; dolunca yeni görsel üretilmez.
+# Onaylanan 0,25 doların ölçümde harcanmayan bölümü.
+GK_DENETIM_USD = "0.12"
+GK_DENETIM_BAS = "2026-12-23"
+GK_DENETIM_BIT = "2027-01-23"
 # Giriş yapmamış cihazın haftalık Mankende gör / fotoğraf hakkı (üyenin hakkı 3). 0: haklar yalnızca üyeye.
 GIRISSIZ_HAFTA = "0"
 # Mağaza inceleme hesabı: bu e-postayla giriş yapan hesaba her girişte 30 gün Dipbu Plus
@@ -116,6 +121,8 @@ INCELEME_EPOSTA = "test@dipbu.app"
 # Uygulama içi satın alma: App Store paket kimliği ve Google Play paket adı. Gizli anahtarlar (APPLE_IAP_KEY, APPLE_IAP_KEY_ID,
 # APPLE_IAP_ISSUER, GOOGLE_PLAY_SA) "wrangler secret put" ile girilir; girilmeden satın alma doğrulanmaz (503).
 APPLE_BUNDLE = "app.dipbu"
+# Plus ve jeton fiyatlarını App Store'a yazma (api/magaza-fiyat.js). Gizli değişkenler: APPLE_FIYAT_KEY (App Store Connect > Users and Access >
+# Integrations > Team Keys, rol App Manager; .p8 içeriği) ve APPLE_FIYAT_KEY_ID. Girilmeden fiyat mağazada elle değiştirilip onaylanır.
 GOOGLE_PLAY_PAKET = "app.dipbu"
 
 # Zamanlanmış iş: günün kombini görsellerini sistem üretir (7 ve 37; görsel varsa bir şey yapmaz). 24: feed'ler TR 00:23 ve 12:23'te

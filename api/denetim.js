@@ -1,0 +1,116 @@
+/* Günün kombini görselinin denetimi (23 Aralık 2026). Görsel ancak bütün parçaları gerçek ürüne uyunca gösterilir ve paylaşılır.
+   1) Her ürünün mağaza fotoğrafı görme modeline tarif ettirilir (renk, desen, yaka, boy, kapama…). Bu tarif üretimin istemine de yazılır.
+   2) Üretilen görseldeki aynı parça ayrı bir istekle tarif ettirilir. İki resim aynı istekte sorulmaz: model birinin özelliğini ötekine yazıyor.
+   3) Kararı bu dosya verir (kiyas); "aynı mı" diye sorulunca model çoğu zaman evet diyor. Okunamayan tarif uymuyor sayılır.
+   Tarif başına ≈ $0,0001. Ölçüm: tools/manken-testi/olcum.mjs. */
+export const MODEL_DENETIM = "@cf/google/gemma-4-26b-a4b-it";
+const RENK = ["black", "dark grey", "light grey", "white", "cream", "beige", "camel", "brown", "navy", "royal blue", "blue", "light blue", "green", "red", "burgundy", "pink", "purple", "yellow", "orange"], RENK2 = ["none", ...RENK];   // color2: desenli parçada zeminden sonraki en belirgin renk
+const YAKA = { collar: ["notched lapel", "shawl collar", "shirt collar", "stand collar", "hood", "no collar", "fur collar", "biker collar"], length: ["waist", "hip", "mid-thigh", "knee", "below knee"], closure: ["single-breasted buttons", "double-breasted buttons", "zip", "asymmetric zip", "tie belt", "hooks", "not visible"], sleeve: ["long", "three-quarter", "short", "sleeveless"] };
+const OZ = { dis: YAKA, ceket: YAKA,
+  ust: { neck: ["crew neck", "v-neck", "turtleneck", "shirt collar", "henley neck with buttons", "hood", "half zip", "off-shoulder", "cardigan"], sleeve: ["long", "short", "sleeveless"] },
+  alt: { kind: ["jeans", "tailored trousers", "casual trousers", "skirt", "shorts"], cut: ["slim", "straight", "wide"], ripped: ["no", "yes"] },
+  etek: { shape: ["pencil", "a-line", "pleated"], length: ["mini", "knee", "midi", "maxi"] },
+  tek: { length: ["mini", "knee", "midi", "maxi"], sleeve: ["long", "short", "sleeveless"] },
+  ayak: { kind: ["ankle boot", "tall boot", "sneaker", "loafer", "heeled shoe", "sandal", "flat shoe"], laces: ["no", "yes"], heel: ["flat", "block", "high thin"] },
+  canta: { kind: ["shoulder bag", "handbag", "backpack", "clutch"], material: ["leather", "fabric"] } };
+const DESEN = ["plain", "checked", "striped", "animal print", "floral", "fair isle or argyle", "other print"];
+const AD = { mont: "coat or jacket", ceket: "jacket", triko: "sweater", gomlek: "shirt", bluz: "blouse", tisort: "t-shirt", sweat: "sweatshirt", elbise: "dress", pantolon: "trousers", bot: "boots", ayakkabi: "shoes", canta: "bag", takim: "suit" };
+const alan = u => u.k === "elbise" && u.rol === "alt" ? OZ.etek : OZ[u.rol] || {};
+const ad = u => u.k === "elbise" && u.rol === "alt" ? "skirt" : AD[u.k] || "item";
+const ISINIF = { dis: "outermost coat or jacket", ceket: "jacket", ust: "top worn under the jacket or coat (or the only top)" };
+/* u: { ad, k, rol } · resim: data adresi · urun: mağaza fotoğrafı mı (yoksa üretilen manken görseli) */
+export function tarifIstek(u, resim, urun) {   // u.rol "ek": görselin tamamında kombinde olmayan aksesuar aranır
+  if (u.rol === "ek") return sor("This is a full-body picture of one person. For each item, is it visible on the person? Look at the shoulders, neck, wrists, hands and waist. {" + EK.map(k => "\"" + k + "\": one of [no, yes]").join(", ") + "}. Answer only with that JSON object.", resim, 120);
+  const a = ad(u), o = Object.assign({ color: RENK, color2: RENK2, pattern: DESEN }, alan(u)), s = Object.entries(o).map(([k, v]) => "\"" + k + "\": one of [" + v.join(", ") + "]").join(", ");
+  const t = urun ? "This is a shop photo of one product: " + a + ", named " + JSON.stringify(String(u.ad || "").slice(0, 120)) + ". Other clothes in the photo are not the product. Describe only the " + a + "."
+    : "This is a full-body picture of a person. Look only at the " + (ISINIF[u.rol] || a) + ". Describe it exactly as drawn.";
+  return sor(t + " The color is the largest (background) color of the item; color2 is the second most visible color of its pattern, or none if it is plain. Look carefully at every detail. Answer only with one JSON object: {" + s + "}", resim, 160);
+}
+const sor = (text, url, max_tokens) => ({ max_tokens, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text }, { type: "image_url", image_url: { url } }] }] });
+const EK = ["bag or bag strap", "scarf", "hat", "gloves", "wristband or watch", "sunglasses", "necklace"], EK_ROL = { "bag or bag strap": "canta", scarf: "atki", hat: "sapka", "wristband or watch": "saat", necklace: "kolye" };
+/* Üretilen görselde bakılacak yer (oranla: üst, alt, yan): model küçük görür, yaka ve bağcık yakından sorulur. Kadraj hep aynı (manken sabit).
+   Dış giyimde boy bütün görselden, kalanı yakından okunur (görselTarif). */
+export const BOLGE = { dis: [0.1, 0.38, 0.2], ceket: [0.1, 0.38, 0.2], ust: [0.1, 0.42, 0.22], ayak: [0.78, 0, 0.25] };
+/* sorgu(istek) → modelin cevabı · yakin(rol) → o bölgenin data adresi · tam: görselin data adresi. Döner: tarif ya da null */
+export async function gorselTarif(u, tam, yakin, sorgu) {
+  const al = async r => { for (let d = 0; d < 2; d++) { const t = tarifCoz(u, await sorgu(tarifIstek(u, r, false))); if (t) return t; } return null; };
+  if (!BOLGE[u.rol]) return al(tam);
+  if (u.rol !== "dis" && u.rol !== "ceket") return al(await yakin(u.rol));
+  const [a, b] = await Promise.all([yakin(u.rol).then(al), al(tam)]); return a && b ? Object.assign(a, { length: b.length }) : null;
+}
+// Kombinde olmayan aksesuarlar ([] = yok, null = okunamadı)
+export function ekCoz(yanit, roller) {
+  let j = yanit; if (typeof j === "string") { try { j = JSON.parse(j.slice(j.indexOf("{"), j.lastIndexOf("}") + 1)); } catch (e) { return null; } }
+  if (!j || EK.some(k => !/^(yes|no)$/i.test(String(j[k])))) return null;
+  return EK.filter(k => /yes/i.test(j[k]) && !roller.includes(EK_ROL[k]));
+}
+/* Ürünün adı fotoğraftan okunanı düzeltir: mağaza "Dik Yaka", "Kruvaze", "V Yaka" yazdıysa doğrusu odur (tarif hem isteme yazılır hem ölçüt olur). */
+export function adDuzelt(u, t) {
+  if (!t) return t; const a = " " + String(u.ad || "").toLocaleLowerCase("tr-TR") + " ", v = Object.assign({}, t), k = (r, alan, d) => { if (r.test(a) && alan in v) v[alan] = d; };
+  if (u.rol === "dis" || u.rol === "ceket") { k(/ kruvaze /, "closure", "double-breasted buttons"); k(/ şal yaka/, "collar", "shawl collar"); k(/ (dik|hakim) yaka/, "collar", "stand collar"); k(/ gömlek yaka/, "collar", "shirt collar"); k(/ (kruvaze|mono) yaka/, "collar", "notched lapel"); k(/ (crop|crop\-top) /, "length", "waist"); k(/ uzun kollu/, "sleeve", "long");
+    if (/ kısa (?!kol)/.test(a) && !/waist|hip/.test(v.length)) v.length = "hip"; k(/ (kapüşonlu|kapşonlu) /, "collar", "hood"); }
+  if (u.rol === "ust") { k(/ (v|v-) ?yaka/, "neck", "v-neck"); k(/ (balıkçı|boğazlı)/, "neck", "turtleneck"); k(/ bisiklet yaka/, "neck", "crew neck"); k(/ henley/, "neck", "henley neck with buttons"); k(/ (kapüşonlu|kapşonlu) /, "neck", "hood"); }
+  k(/ (saks|kobalt)/, "color", "royal blue"); if (v.pattern === "plain") k(/ bordo /, "color", "burgundy");   // canlı mavi istemde yalnız "blue" yazınca soluk çiziliyordu
+  if (u.rol === "alt") { k(/ (yırtık|yırtıklı) /, "ripped", "yes"); }
+  return v;
+}
+// Modelin cevabı → tarif; istenen alanlardan biri eksikse ya da listede yoksa null (okunamadı)
+export function tarifCoz(u, yanit) {
+  let j = yanit; if (typeof j === "string") { const a = j.indexOf("{"), b = j.lastIndexOf("}"); try { j = JSON.parse(j.slice(a, b + 1)); } catch (e) { return null; } }
+  if (!j || typeof j !== "object") return null; const c = {};
+  for (const [k, v] of Object.entries(Object.assign({ color: RENK, color2: RENK2, pattern: DESEN }, alan(u)))) { const d = String(j[k] === undefined ? "" : j[k]).toLowerCase().trim(); if (!v.includes(d)) return null; c[k] = d; }
+  return c;
+}
+// Üretimin istemine yazılan cümle: fotoğraftan okunan kesim (yalnız boy, yaka, kapama gibi biçim ve renk)
+export function cumle(u, t) {
+  if (!t) return ""; const a = u.rol === "dis" ? "coat" : ad(u), p = t.pattern === "plain" ? "" : (t.color2 === "none" ? "" : "and " + t.color2 + " ") + t.pattern + " ";
+  if (u.rol === "dis" || u.rol === "ceket") return "The " + a + " is " + t.color + " " + p + "and ends at the " + (t.length === "knee" ? "knee" : t.length === "below knee" ? "calf" : t.length) + (/waist|hip/.test(t.length) ? ", it is short and does not reach the thighs" : t.length === "mid-thigh" ? ", well above the knees" : "") + "; it has a " + t.collar.replace("no collar", "collarless neckline") + (t.closure === "not visible" ? "" : " and " + t.closure) + (t.closure === "double-breasted buttons" ? " in two vertical rows" : "") + ". ";
+  if (u.rol === "ust") return "The " + a + " is " + t.color + " " + p + "with a " + t.neck + " and " + (t.sleeve === "sleeveless" ? "no" : t.sleeve) + " sleeves. ";
+  if (u.rol === "ayak") return "The " + a + " are " + t.color + " " + t.kind + "s" + (t.laces === "yes" ? " with laces" : "") + ". ";
+  if (u.rol === "alt" && t.kind) return "The trousers are " + t.color + " " + p + t.cut + "-cut " + t.kind + (t.ripped === "yes" ? " with ripped knees" : "") + ". ";
+  return "";
+}
+/* Dış giyimin istemdeki adı: ürün adındaki "kaban" istemde "coat" olunca model dize inen kaban çiziyordu; kısa olan kısa diye yazılır. */
+export const turu = (u, t) => t && u.rol === "dis" && u.tur === "coat" ? (/waist|hip/.test(t.length) ? "short wool jacket" : t.length === "mid-thigh" ? "short coat" : "") : "";
+// Işık ve gölgenin karıştırdığı komşu renkler aynı sayılır
+const YAKIN = [["black", "dark grey"], ["black", "navy"], ["dark grey", "light grey"], ["white", "cream"], ["cream", "beige"], ["beige", "camel"], ["camel", "brown"], ["navy", "blue"], ["royal blue", "blue"], ["blue", "light blue"], ["burgundy", "red"], ["burgundy", "purple"]];
+const ayni = (l, a, b) => a === b || l.some(p => p.includes(a) && p.includes(b));
+/* a: görseldeki, b: üründeki tarif → farklı alanların adları ([] = uyuyor). pantolon: altta pantolon var, botun boyu görünmez */
+export function kiyas(u, a, b, pantolon) {
+  if (!a || !b) return ["okunamadı"]; const f = [], F = alan(u), uzak = k => Math.abs(F[k].indexOf(a[k]) - F[k].indexOf(b[k]));
+  const r = (x, y) => ayni(YAKIN, x, y), desenli = a.pattern !== "plain" && b.pattern !== "plain" && a.color2 !== "none" && b.color2 !== "none";   // desende zemin ile ikinci renk yer değiştirebilir
+  if (desenli ? !(r(a.color, b.color) && r(a.color2, b.color2)) && !(r(a.color, b.color2) && r(a.color2, b.color)) : !r(a.color, b.color)) f.push("renk");
+  if (a.pattern !== b.pattern) f.push("desen");
+  if (F.collar && a.collar !== b.collar) f.push("yaka");
+  if (F.length && uzak("length") > 1) f.push("boy");
+  if (F.closure && a.closure !== b.closure && a.closure !== "not visible" && b.closure !== "not visible") f.push("kapama");
+  if (F.neck && a.neck !== b.neck) f.push("yaka");
+  if (F.sleeve && a.sleeve !== b.sleeve) f.push("kol");
+  if (F.kind && !ayni([["tailored trousers", "casual trousers"], ["shoulder bag", "handbag"]].concat(pantolon ? [["ankle boot", "tall boot"]] : []), a.kind, b.kind)) f.push("tür");
+  if (F.cut && uzak("cut") > 1) f.push("kesim");
+  if (F.shape && a.shape !== b.shape && (a.shape === "pencil" || b.shape === "pencil")) f.push("kesim");
+  if (F.ripped && a.ripped !== b.ripped) f.push("yırtık");
+  if (F.laces && a.laces !== b.laces) f.push("bağcık");
+  if (F.heel && uzak("heel") > 1) f.push("topuk");
+  if (F.material && a.material !== b.material) f.push("malzeme");
+  return f;
+}
+/* Üretilen görselin bütün denetimi. En çok hatanın çıktığı parça (dış giyim) önce; hata çıkınca kalanı sorulmaz. T: ürün tarifleri (Map).
+   Döner: [] uyuyor · [{ rol, img, ne: [...] }] uymuyor · null: model cevap vermedi (karar yok) */
+export async function denetle(parcalar, T, tam, yakin, sorgu) {
+  const pantolon = parcalar.some(u => u.k === "pantolon"), S = r => r === "dis" || r === "ceket" ? 0 : 1;
+  const bir = async u => { const a = await gorselTarif(u, tam, yakin, sorgu); return a ? kiyas(u, a, T.get(u)) : null; };
+  for (const l of [parcalar.filter(u => !S(u.rol)), parcalar.filter(u => S(u.rol))]) {
+    const r = await Promise.all(l.map(bir)); if (r.includes(null)) return null;
+    const f = l.map((u, i) => ({ rol: u.rol, img: u.img, ne: r[i] })).filter(x => x.ne.length); if (f.length) return f;
+  }
+  const ek = ekCoz(await sorgu(tarifIstek({ rol: "ek" }, tam)), parcalar.map(u => u.rol));
+  return ek === null ? null : ek.length ? [{ rol: "ek", ne: ["fazla parça"] }] : [];
+}
+/* Harcama ayarı (api/wrangler.toml): GK_DENETIM_USD toplam sınır, GK_DENETIM_BAS ve GK_DENETIM_BIT günler. Harcama güne yayılır: ay sonuna kalmadan
+   bitmesin. Dönem ya da sınır dolunca yeni görsel üretilmez, denetlenmemiş görsel hiç gösterilmez. */
+export function butce(env, usd, bugun) {
+  const S = +(env.GK_DENETIM_USD || 0), a = Date.parse(env.GK_DENETIM_BAS || ""), b = Date.parse(env.GK_DENETIM_BIT || ""), t = Date.parse(bugun);
+  if (!(S > 0) || !(a <= t) || !(t < b)) return 0;
+  return Math.max(0, Math.min(S, S * ((t - a) / 864e5 + 5) / ((b - a) / 864e5)) - usd);
+}

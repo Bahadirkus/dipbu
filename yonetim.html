@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dipbu · Yönetim</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/yonetim.css?v=4">
+<link rel="stylesheet" href="assets/yonetim.css?v=5">
 </head>
 <body>
 <header class="ust"><div>
@@ -51,7 +51,7 @@
   function yukle() {
     $("yenile").disabled = true;
     return cagir("/ozet").then(function (j) { V = j; return cagir("/genel"); }).then(function (j) {
-      G = j; try { sessionStorage.setItem("dipbu-yonetim", P); } catch (e) {}
+      G = j; G.fiyatMagaza = G.fiyatMagaza || {}; try { sessionStorage.setItem("dipbu-yonetim", P); } catch (e) {}
       $("giris").hidden = true; $("ozet").hidden = $("sekme").hidden = $("yenile").hidden = false; $("saat").textContent = tarih(V.at); ciz(); disari();
     }).catch(function (e) { if (G) { $("saat").textContent = "Yenilenemedi: " + e.message; return; } $("hata").textContent = e.message || "Açılamadı"; }).then(function () { $("yenile").disabled = false; });
   }
@@ -68,13 +68,13 @@
   }
 
   // --- Sekmeler ---
-  var SEKMELER = [["ozet", "Özet"], ["uyeler", "Üyeler"], ["gelir", "Gelir"], ["fiyatlar", "Fiyatlar"], ["kodlar", "Kodlar"], ["urunler", "Sistem"], ["test", "Test"], ["bildirim", "Bildirim"], ["ayarlar", "Ayarlar"]];
+  var SEKMELER = [["ozet", "Özet"], ["uyeler", "Üyeler"], ["gelir", "Gelir"], ["fiyatlar", "Fiyatlar"], ["kodlar", "Kodlar"], ["kombin", "Kombinler"], ["urunler", "Sistem"], ["test", "Test"], ["bildirim", "Bildirim"], ["ayarlar", "Ayarlar"]];
   function sekme() { var h = location.hash.slice(1); return SAYFA[h] ? h : "ozet"; }
   function ciz() {
     var s = sekme(); if (!V || !G) return;
     $("sekme").innerHTML = SEKMELER.map(function (x) { return '<a href="' + (x[0] === "bildirim" ? "yonetim-bildirim.html" : "#" + x[0]) + '"' + (x[0] === s ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
     var ak = document.querySelector("#sekme [aria-current]"); $("sekme").scrollLeft = ak.offsetLeft - $("sekme").offsetLeft - 60;
-    $("ozet").innerHTML = SAYFA[s](); if (s === "uyeler") uyeCiz(); if (s === "urunler") magazaBak();
+    $("ozet").innerHTML = SAYFA[s](); if (s === "uyeler") uyeCiz(); if (s === "urunler") magazaBak(); if (s === "fiyatlar") fiyatOku(); if (s === "kombin") kombinBak();
   }
   var DONEMLER = [["bugun", "Bugün"], ["hafta", "7 gün"], ["ay", "30 gün"]], ONCE = { bugun: ["dun", "dün"], hafta: ["gecenHafta", "önceki 7 gün"], ay: ["gecenAy", "önceki 30 gün"] };
   var baslik = function (ad, sag) { return '<div class="bas"><h1>' + ad + "</h1>" + (sag || "") + "</div>"; };
@@ -144,6 +144,33 @@
         (s ? "" : var_ ? '<p><button class="btn line mini" data-mis="kapat" data-slug="' + esc(d.slug) + '" data-ad="' + esc(d.ad) + '">Mağazayı kapat</button></p>' : d.uygun ? '<p><button class="btn" data-mis="ekle" data-slug="' + esc(d.slug) + '" data-ad="' + esc(d.ad) + '">Siteye ekle</button></p>' : "");
     }).join("");
   }
+  // --- Kombinler: her haftanın günün kombinleri, mankende görseli ve gerçek ürünle kıyasının sonucu (api/manken.js gkYonetim) ---
+  var KB = null, KBA = 0, KBH = 0;   // KBH: kaç hafta önce
+  var trGun = function (t) { return new Date(t + 108e5).toISOString().slice(0, 10); };
+  function kombinBak() {
+    if (Date.now() - KBA < 5000) return; KBA = Date.now();
+    var s = document.createElement("script"), son = function () { cagir("/gk").then(function (j) { KB = j; }).catch(function (x) { KB = { kayit: [], hata: x.message }; }).then(function () { if (sekme() === "kombin") $("ozet").innerHTML = SAYFA.kombin(); }); };
+    s.src = "data/gunun-kombini.js?t=" + Date.now(); s.onload = s.onerror = son; document.head.appendChild(s);
+  }
+  var kbImza = function (l) { return l.map(function (p) { return p.u; }).sort().join("|"); };
+  function kombinHafta(h) {   // o haftanın yedi günü: yayındaki kombin, yoksa kayıttaki (uyan ya da son denenen)
+    var t = Date.now() - h * 7 * 864e5, pzt = Date.parse(trGun(t)), W = (window.GUNUN_KOMBINI || {}).gunler || {}, l = []; pzt -= ((new Date(pzt).getUTCDay() + 6) % 7) * 864e5;
+    for (var i = 0; i < 7; i++) { var g = new Date(pzt + i * 864e5).toISOString().slice(0, 10); ["kadin", "erkek"].forEach(function (c) {
+      var K = (KB.kayit || []).filter(function (x) { return x.gun === g && x.cins === c; }).sort(function (a, b) { return a.at - b.at; }), y = (W[g] || {})[c], k = y ? K.filter(function (x) { return kbImza(x.parcalar) === kbImza(y.parcalar); })[0] : K.filter(function (x) { return x.durum === "ok"; })[0] || K[K.length - 1];
+      if (!y && !k) return;
+      l.push({ gun: g, cins: c, k: k, red: K.filter(function (x) { return x.durum === "red" && x !== k; }).length, ad: y ? y.baslik : k.ad, cumle: y ? y.modaCumle : k.cumle, parcalar: y ? y.parcalar : k.parcalar }); }); }
+    return l;
+  }
+  var KB_ROL = { dis: "dış giyim", ceket: "ceket", ust: "üst", alt: "alt", tek: "elbise", ayak: "ayakkabı", canta: "çanta", atki: "atkı", kemer: "kemer", ek: "" };
+  var kbUrl = function (u) { return /^https:\/\//.test(u || "") ? esc(u) : ""; };
+  function kombinKart(x) {
+    var k = x.k, ok = k && k.durum === "ok", P = x.parcalar, r = ok ? API.replace("/hak/yonetim", "/manken/") + esc(k.anahtar) + ".jpg" : "";
+    var ne = ok ? '<span class="iyi">Görsel ürünlere uyuyor</span>' : !k ? "<span>Görsel sırada</span>" : '<span class="eksi">' + (k.elle ? "Görseli kaldırdın" : "Görsel uymadı: " + esc(k.fark.map(function (f) { return ((KB_ROL[f.rol] || "") + " " + f.ne.join(", ")).trim(); }).join("; "))) + "</span>";
+    return '<div class="kombin">' + (ok ? '<a href="' + r + '" target="_blank" rel="noopener"><img src="' + r + '" loading="lazy" alt="' + esc(x.ad) + '"></a>' : '<div class="kurun">' + P.slice(0, 4).map(function (p) { return kbUrl(p.img) ? '<img src="' + kbUrl(p.img) + '" loading="lazy" alt="">' : ""; }).join("") + "</div>") +
+      "<small>" + new Date(x.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }) + ", " + (x.cins === "kadin" ? "kadın" : "erkek") + "</small><b>" + esc(x.ad) + "</b>" + (x.cumle ? "<p>" + esc(x.cumle) + "</p>" : "") + "<p>" + ne + "</p><ul>" +
+      P.map(function (p) { return "<li>" + (kbUrl(p.u) ? '<a href="' + kbUrl(p.u) + '" target="_blank" rel="noopener">' + esc(p.n) + "</a>" : esc(p.n)) + " <span>" + tl(p.f) + "</span></li>"; }).join("") + "</ul><p><b>Toplam " + tl(P.reduce(function (t, p) { return t + (+p.f || 0); }, 0)) + "</b></p>" +
+      (ok ? '<button class="btn line mini" data-kbred="' + esc([k.gun, k.cins, k.anahtar].join("|")) + '">Bu görseli kullanma</button>' : "") + "</div>";
+  }
   // Yalnızca bir şey yapılması gereken durumlar
   function uyarilar() {
     var l = [], A = G.ayar, k = G.kapasite, eski = magazalar().filter(function (m) { return m.t && Date.now() - m.t > 36 * 36e5; });
@@ -156,8 +183,11 @@
     if (G.geri && !G.geri.ok) l.push(["urunler", "Üye kaydını geri yükleme denemesi çalışmadı", tarih(G.geri.t)]);
     if (k && k.sinir && k.ucretsiz >= k.sinir * .5) l.push(["urunler", "Ücretsiz görsel üretimi çok yükseldi", sayi(k.ucretsiz) + " / " + sayi(k.sinir)]);
     if (k && k.kotaDolu) l.push(["urunler", "Görsel üretilemiyor", "Cloudflare'in aylık görsel küçültme hakkı doldu"]);
+    if (G.fiyatMagaza.anahtar && G.fiyatMagaza.hata) l.push(["fiyatlar", "App Store fiyatları okunamıyor", esc(G.fiyatMagaza.hata)]);
     G.fiyatlar.forEach(function (f) {
-      if (f.bekleyen) l.push(["fiyatlar", esc(f.ad) + ": yeni fiyat mağazada değiştirilmeyi bekliyor", tl(f.bekleyen.fiyat)]);
+      var m = FM() && f.magaza; if (m && m.dis) l.push(["fiyatlar", esc(f.ad) + ": fiyat App Store Connect\'te değiştirilmiş", tl(m.dis.eski) + " yerine " + tl(m.dis.yeni)]);
+      else if (m && m.aday) l.push(["fiyatlar", esc(f.ad) + ": App Store\'daki fiyat buradakinden farklı", tl(m.aday.fiyat)]);
+      if (f.bekleyen) { var bg = (f.bekleyen.gonder || {}).durum; l.push(["fiyatlar", esc(f.ad) + (bg === "gitti" ? ": yeni fiyat App Store\'da doğrulanıyor" : bg === "hata" ? ": App Store yeni fiyatı almadı" : FM() ? ": yeni fiyat App Store\'a gönderilmeyi bekliyor" : ": yeni fiyat mağazada değiştirilmeyi bekliyor"), tl(f.bekleyen.fiyat)]); }
       else if (f.normal > f.fiyat && f.bitis < Date.now()) l.push(["fiyatlar", esc(f.ad) + ": indirim bitti, mağazadaki fiyat hâlâ indirimli", tl(f.normal) + " olacak"]);
     });
     if (!A.kur) l.push(["ayarlar", "Dolar kuru henüz alınmadı", "Gider TL'ye çevrilemiyor"]);
@@ -198,6 +228,13 @@
   var gunAd = function (g) { return new Date(g.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" }); };
   function yatay(l) { var m = Math.max.apply(null, l.map(function (x) { return x[1]; }).concat(1)); return '<div class="yatay">' + l.map(function (x) { return "<span>" + esc(x[0]) + '</span><span><i style="width:' + (x[1] / m * 100).toFixed(1) + '%"></i></span><span>' + sayi(x[1]) + "</span>"; }).join("") + "</div>"; }
   var SAYFA = {
+    kombin: function () {
+      var o = baslik("Kombinler", secici("kbh", [["0", "Bu hafta"], ["-1", "Gelecek hafta"], ["1", "Geçen hafta"], ["2", "2 hafta önce"], ["3", "3 hafta önce"]], String(KBH)));
+      if (!KB) return o + '<p class="not">Yükleniyor…</p>';
+      var l = kombinHafta(KBH), v = (KB.kayit || []), iyi = v.filter(function (k) { return k.durum === "ok"; }).length;
+      o += '<p class="hata" id="kbhata" role="alert">' + esc(KB.hata || "") + "</p>" + (l.length ? '<div class="kombinler">' + l.map(kombinKart).join("") + "</div>" : '<p class="not">Bu haftada kombin yok.</p>');
+      return o + '<p class="not">Son 40 günde ' + sayi(v.length) + " kombin denendi, " + sayi(iyi) + " tanesinin görseli ürünlere uydu. Denetim masrafı " + usd(KB.usd) + (KB.sinir ? " / " + usd(KB.sinir) : "") + (KB.bit ? ", deneme " + gun(Date.parse(KB.bit)) + " günü biter." : ".") + "</p>";
+    },
     ozet: function () {
       var d = DONEM === "tumu" ? "ay" : DONEM, b = V[d], p = V[ONCE[d][0]] || {}, g = G.donem[d], u = uyarilar(), od = ONCE[d][1];
       var once = function (k) { return od + " " + sayi(p[k]); };
@@ -242,12 +279,12 @@
         '<details open><summary>Bu sayılar nasıl hesaplandı</summary><p class="not" style="margin-top:0">' + not.join("<br>") + "</p></details>";
     },
     fiyatlar: function () {
-      return baslik("Fiyatlar") + '<p class="alt">iPhone\'da çekilen tutarı App Store Connect belirler. Yeni fiyatı buraya kaydet, App Store\'da aynısını yap, sonra onayla.</p>' +
+      return baslik("Fiyatlar") + '<p class="alt">' + (FM() ? "Yeni fiyatı kaydet, sonra App Store\'a gönder." : G.fiyatMagaza.hata && G.fiyatMagaza.anahtar ? '<span class="eksi">App Store okunamıyor: ' + esc(G.fiyatMagaza.hata) + "</span>" : "iPhone\'da çekilen tutarı App Store Connect belirler. Yeni fiyatı buraya kaydet, App Store\'da aynısını yap, sonra onayla.") + "</p>" +
         '<div class="liste" style="margin-top:16px">' + G.fiyatlar.map(function (f) {
           var ind = f.normal > f.fiyat && f.bitis > Date.now(), b = f.bekleyen, u = esc(f.urun);
           return '<div class="fiyat" data-fiyat="' + u + '"><div class="fust"><span><b>' + esc(f.ad) + '</b><br><span class="alt">' + (ind ? indirimYaz(f) + ", " + kisaGun(f.bitis) + " gününe kadar" : f.bas ? gun(f.bas) + " gününden beri" : "Satışa çıktığı gün kayıtlı değil") +
-            (f.apple ? " · App Store\'da son " + (f.apple.test ? "test satışı " : "satış ") + tl(f.apple.tutar) : "") + "</span></span><b>" + (ind ? "<s>" + tl(f.normal) + "</s> " : "") + tl(f.fiyat) + '</b><button class="btn line mini" data-fac="' + u + '" aria-expanded="' + (FU === f.urun) + '">' + (FU === f.urun ? "Kapat" : "Değiştir") + "</button></div>" +
-            (b ? '<div class="fbek"><p><b>Bekleyen fiyat: ' + tl(b.fiyat) + "</b>" + (b.normal > b.fiyat ? " · " + tl(b.normal) + " yerine, " + indirimYaz(b) + ", " + kisaGun(b.bitis) + " gününe kadar" : "") + '</p><p class="alt">1. <a href="https://appstoreconnect.apple.com/apps" target="_blank" rel="noopener">App Store Connect</a>\'te ' + u + " fiyatını " + tl(b.fiyat) + ' yap.<br>2. Değişiklik App Store\'da başlayınca onayla.</p><div class="satir"><button class="btn mini" data-fis="uygula">Mağazada değiştirdim</button><button class="btn line mini" data-fis="vazgec">Vazgeç</button></div></div>' : "") +
+            (FM() && f.magaza ? " · App Store\'da " + (f.magaza.fiyat ? tl(f.magaza.fiyat) : "fiyat yok") + (f.magaza.sonraki ? ", " + f.magaza.sonraki.gun.split("-").reverse().join(".") + " günü " + tl(f.magaza.sonraki.fiyat) + " olacak" : "") : f.apple ? " · App Store\'da son " + (f.apple.test ? "test satışı " : "satış ") + tl(f.apple.tutar) : "") + "</span></span><b>" + (ind ? "<s>" + tl(f.normal) + "</s> " : "") + tl(f.fiyat) + '</b><button class="btn line mini" data-fac="' + u + '" aria-expanded="' + (FU === f.urun) + '">' + (FU === f.urun ? "Kapat" : "Değiştir") + "</button></div>" +
+            (b && FM() ? fiyatBekleyen(f) : b ? '<div class="fbek"><p><b>Bekleyen fiyat: ' + tl(b.fiyat) + "</b>" + (b.normal > b.fiyat ? " · " + tl(b.normal) + " yerine, " + indirimYaz(b) + ", " + kisaGun(b.bitis) + " gününe kadar" : "") + '</p><p class="alt">1. <a href="https://appstoreconnect.apple.com/apps" target="_blank" rel="noopener">App Store Connect</a>\'te ' + u + " fiyatını " + tl(b.fiyat) + ' yap.<br>2. Değişiklik App Store\'da başlayınca onayla.</p><div class="satir"><button class="btn mini" data-fis="uygula">Mağazada değiştirdim</button><button class="btn line mini" data-fis="vazgec">Vazgeç</button></div></div>' : "") +
             (FU === f.urun ? fiyatForm(f) : "") + '<p class="hata" id="fh_' + u + '" role="alert"></p></div>';
         }).join("") + "</div>" +
         '<p class="not">Üstü çizili fiyat yalnızca gerçekten uygulanmış fiyattır: indirimden önceki 10 günün en düşüğü. Uygulamada ekrandaki fiyat her zaman mağazadan gelir; ikisi aynı değilse indirim gösterilmez. Yıllık planın ve büyük jeton paketlerinin kazancı kendiliğinden hesaplanır.</p>';
@@ -295,7 +332,24 @@
     return '<div class="ayar" style="margin-top:14px"><label>Gerçek fiyat (TL)<input id="fn" inputmode="decimal" value="' + ondalik(taban) + '"></label><label>İndirim %<input id="fy" inputmode="decimal" value="0"' + (hazir ? "" : " disabled") + '></label><label>Son fiyat (TL)<input id="fs" inputmode="decimal" value="' + ondalik(taban) + '"></label>' +
       '<label>İndirimin son günü<input id="fb" type="date" style="width:170px" min="' + g(0) + '" max="' + g(30) + '" value="' + g(14) + '"' + (hazir ? "" : " disabled") + '></label><button class="btn" data-fis="kaydet">Kaydet</button></div>' +
       '<p class="not">' + (hazir ? "İndirim yaparsan gerçek fiyat " + tl(e.dusuk) + " olmalı (son 10 günün en düşüğü). İndirim en çok 30 gün sürer." : e.hazir ? "İndirim " + gun(e.hazir) + " gününden sonra yapılabilir: fiyat önce 10 gün uygulanmalı." : "İndirim için önce bu ürünün satışa çıktığını kaydet; fiyat 10 gün uygulanınca indirim açılır.") +
-      (f.plus ? " Abonelik fiyatı düşünce şimdiki aboneler de düşük fiyata geçer; sonradan yükseltirken Apple onlardan onay isteyebilir." : "") + "</p>" + (f.bas ? "" : '<p style="margin:10px 0 0"><button class="btn line mini" data-fis="basla">' + tl(f.fiyat) + " ile satışta</button></p>");
+      (f.plus ? " Abonelik fiyatı düşünce şimdiki aboneler de düşük fiyata geçer; sonradan yükseltirken Apple onlardan onay isteyebilir." : "") + "</p>" + (f.bas ? "" : '<p style="margin:10px 0 0"><button class="btn line mini" data-fis="basla">' + tl(FM() && f.magaza && f.magaza.fiyat || f.fiyat) + " ile satışta</button></p>");
+  }
+  var FM = function () { return G.fiyatMagaza.gecerli; };   // App Store'a buradan yazılabiliyor
+  // Şimdiki abonelere etkisi (Apple'ın kuralı)
+  var artar = function (f) { return f.plus && f.magaza && f.magaza.fiyat && f.bekleyen.fiyat > f.magaza.fiyat; }, duser = function (f) { return f.plus && f.magaza && f.bekleyen.fiyat < f.magaza.fiyat; };
+  function fiyatBekleyen(f) {
+    var b = f.bekleyen, g = b.gonder || {}, yolda = g.durum === "gitti", yeni = !yolda || Date.now() - g.t > 36e5;
+    return '<div class="fbek"><p><b>' + (yolda ? "App Store\'a gönderildi, doğrulanıyor: " : "Bekleyen fiyat: ") + tl(b.fiyat) + "</b>" + (b.normal > b.fiyat ? " · " + tl(b.normal) + " yerine, " + indirimYaz(b) + ", " + kisaGun(b.bitis) + " gününe kadar" : "") + "</p>" +
+      (g.durum === "hata" ? '<p class="hata">' + esc(g.neden) + "</p>" : yolda && yeni ? '<p class="hata">Bir saattir App Store\'da görünmedi.</p>' : "") +
+      (yeni && duser(f) ? '<p class="alt">Şimdiki aboneler de sonraki yenilemede bu fiyata geçer.</p>' : "") +
+      (yeni && artar(f) ? '<p class="alt"><label>Şimdiki aboneler <select id="fk_' + esc(f.urun) + '"><option value="1">eski fiyatta kalsın</option><option value="">yeni fiyata geçsin (Apple onay isteyebilir)</option></select></label></p>' : "") +
+      '<div class="satir">' + (yolda ? '<button class="btn line mini" data-fis="uygula">Şimdi kontrol et</button>' : "") + (yeni ? '<button class="btn mini" data-fis="gonder">' + (yolda || g.durum ? "Yeniden gönder" : "App Store\'a gönder") + '</button><button class="btn line mini" data-fis="vazgec">Vazgeç</button>' : "") + "</div></div>";
+  }
+  // Sekme açılınca mağaza yeniden okunur (10 dakikada bir)
+  var FO = 0;
+  function fiyatOku() {
+    if (!G.fiyatMagaza.anahtar || !G.fiyatMagaza.no || Date.now() - Math.max(FO, G.fiyatMagaza.hata ? 0 : G.fiyatMagaza.t) < 6e5) return; FO = Date.now();
+    cagir("/fiyat", { islem: "yenile" }).catch(function () {}).then(function () { return cagir("/genel"); }).then(function (j) { G = j; G.fiyatMagaza = G.fiyatMagaza || {}; if (sekme() === "fiyatlar" && !FU) ciz(); }).catch(function () {});
   }
   // Üç alan birbirine bağlı: fiyat ya da yüzde yazılınca son fiyat, son fiyat yazılınca yüzde hesaplanır
   function fiyatHesap(id) {
@@ -309,8 +363,12 @@
       g.normal = fsayi("fn"); g.fiyat = fsayi("fs"); g.bitis = $("fb").value;
       if (isNaN(g.normal) || isNaN(g.fiyat)) { $(h).textContent = "Yalnızca sayı yaz (ör. 99,99)."; return; }
     }
-    if (is === "uygula" && !confirm(f.ad + " App Store'da " + tl(f.bekleyen.fiyat) + " oldu mu? Sitedeki fiyat da şimdi değişecek.")) return;
-    if (is === "basla" && !confirm(f.ad + " bugün App Store'da " + tl(f.fiyat) + " ile satışta mı?")) return;
+    if (is === "gonder") {
+      var s = $("fk_" + u), m = f.magaza && f.magaza.fiyat; g.fiyat = f.bekleyen.fiyat; g.eski = m || null; g.koru = !s || !!s.value;
+      if (!confirm(f.ad + " App Store'da hemen değişecek.\n\nŞimdi: " + (m ? tl(m) : "fiyat yok") + "\nYeni: " + tl(g.fiyat) + (duser(f) ? "\n\nŞimdiki aboneler de sonraki yenilemede bu fiyata geçer." : artar(f) ? "\n\nŞimdiki aboneler " + (g.koru ? "eski fiyatta kalır." : "yeni fiyata geçer; Apple onay isteyebilir.") : "") + "\n\nGönderilsin mi?")) return;
+    }
+    if (is === "uygula" && !FM() && !confirm(f.ad + " App Store'da " + tl(f.bekleyen.fiyat) + " oldu mu? Sitedeki fiyat da şimdi değişecek.")) return;
+    if (is === "basla" && !confirm(f.ad + " bugün App Store'da " + tl(FM() && f.magaza && f.magaza.fiyat || f.fiyat) + " ile satışta mı?")) return;
     if (is === "kaydet") return yap(t, "/fiyat", g, h, function () { FU = ""; });
     return yap(t, "/fiyat", g, h);
   }
@@ -412,6 +470,8 @@
     else if (t.id === "mdene") { MF = { adres: $("madres").value.trim(), ad: $("mad").value.trim() }; magazaIs(t, { is: "dene", adres: MF.adres, ad: MF.ad }); }
     else if (t.dataset.mis) { n = t.dataset.mis === "ekle"; if (confirm(n ? t.dataset.ad + " siteye eklensin mi? Testler geçerse ürünleri yaklaşık 20 dakikada görünür." : t.dataset.ad + " kapatılsın mı? Ürünleri listeden kalkar.")) magazaIs(t, { is: t.dataset.mis, slug: t.dataset.slug }); }
     else if (t.id === "cik") { P = ""; try { sessionStorage.removeItem("dipbu-yonetim"); } catch (x) {} location.reload(); }
+    else if (t.dataset.kbh) { KBH = +t.dataset.kbh; ciz(); }
+    else if (t.dataset.kbred) { n = t.dataset.kbred.split("|"); if (confirm("Bu görsel siteden ve sosyal medya sırasından kalksın mı? O gün için başka kombin kurulur.")) { t.disabled = true; cagir("/gkred", { gun: n[0], cins: n[1], anahtar: n[2] }).then(function (j) { KB = j; ciz(); }).catch(function (x) { $("kbhata").textContent = x.message; t.disabled = false; }); } }
     else if (t.dataset.fac) { FU = FU === t.dataset.fac ? "" : t.dataset.fac; ciz(); }
     else if (t.dataset.fis) fiyatIslem(t);
     else if (t.id === "kekle") yap(t, "/kod", { kod: $("kkod").value, ad: $("kad").value }, "khata");

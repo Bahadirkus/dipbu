@@ -44,6 +44,12 @@ jobs:
       # Yönetim uçları (kimliksiz istek 403), gelir/tüketim/maliyet sayaçları: sahte yapay zekâ ve mağazalarla. Kalırsa API yayınlanmaz.
       - name: Yönetim özeti testi
         run: node tools/yonetim-ozet-testi.mjs
+      # Günün kombini görseli gerçek ürünlere uymuyorsa gösterilmez; yeniden üretim ve masraf sınırı. Sahte modelle, ücretsiz. Kalırsa API yayınlanmaz.
+      - name: Günün kombini denetimi testi
+        run: node tools/gk-denetim-testi.mjs
+      # Plus ve jeton fiyatlarının App Store'a yazılıp geri okunması: sahte App Store Connect ile. Kalırsa API yayınlanmaz.
+      - name: Mağaza fiyatı testi
+        run: node tools/fiyat-testi.mjs
       # Dipbu AI sohbetlerinin cihazlar arasında eşitlenmesi. Kalırsa API yayınlanmaz.
       - name: Sohbet eşitleme testi
         run: node tools/sohbet-testi.mjs
