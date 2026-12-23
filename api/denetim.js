@@ -35,17 +35,19 @@ export function tarifCoz(u, yanit) {
 // Üretimin istemine yazılan cümle: fotoğraftan okunan kesim (yalnız boy, yaka, kapama gibi biçim ve renk)
 export function cumle(u, t) {
   if (!t) return ""; const a = u.rol === "dis" ? "coat" : ad(u), p = t.pattern === "plain" ? "" : t.pattern + " ";
-  if (u.rol === "dis" || u.rol === "ceket") return "The " + a + " is " + t.color + " " + p + "and ends at the " + (t.length === "knee" ? "knee" : t.length === "below knee" ? "calf" : t.length) + (/waist|hip/.test(t.length) ? ", it is short and does not reach the thighs" : "") + "; it has a " + t.collar.replace("no collar", "collarless neckline") + (t.closure === "not visible" ? "" : " and " + t.closure) + (t.closure === "double-breasted buttons" ? " in two vertical rows" : "") + ". ";
+  if (u.rol === "dis" || u.rol === "ceket") return "The " + a + " is " + t.color + " " + p + "and ends at the " + (t.length === "knee" ? "knee" : t.length === "below knee" ? "calf" : t.length) + (/waist|hip/.test(t.length) ? ", it is short and does not reach the thighs" : t.length === "mid-thigh" ? ", well above the knees" : "") + "; it has a " + t.collar.replace("no collar", "collarless neckline") + (t.closure === "not visible" ? "" : " and " + t.closure) + (t.closure === "double-breasted buttons" ? " in two vertical rows" : "") + ". ";
   if (u.rol === "ust") return "The " + a + " is " + t.color + " " + p + "with a " + t.neck + " and " + (t.sleeve === "sleeveless" ? "no" : t.sleeve) + " sleeves. ";
   if (u.rol === "ayak") return "The " + a + " are " + t.color + " " + t.kind + "s" + (t.laces === "yes" ? " with laces" : "") + ". ";
   if (u.rol === "alt" && t.kind) return "The trousers are " + t.color + " " + p + t.cut + "-cut " + t.kind + (t.ripped === "yes" ? " with ripped knees" : "") + ". ";
   return "";
 }
+/* Dış giyimin istemdeki adı: ürün adındaki "kaban" istemde "coat" olunca model dize inen kaban çiziyordu; kısa olan kısa diye yazılır. */
+export const turu = (u, t) => t && u.rol === "dis" && u.tur === "coat" ? (/waist|hip/.test(t.length) ? "short wool jacket" : t.length === "mid-thigh" ? "short coat" : "") : "";
 // Işık ve gölgenin karıştırdığı komşu renkler aynı sayılır
 const YAKIN = [["black", "dark grey"], ["black", "navy"], ["dark grey", "light grey"], ["white", "cream"], ["cream", "beige"], ["beige", "camel"], ["camel", "brown"], ["navy", "blue"], ["blue", "light blue"], ["burgundy", "red"], ["burgundy", "purple"]];
 const ayni = (l, a, b) => a === b || l.some(p => p.includes(a) && p.includes(b));
-/* a: görseldeki, b: üründeki tarif → farklı alanların adları ([] = uyuyor) */
-export function kiyas(u, a, b) {
+/* a: görseldeki, b: üründeki tarif → farklı alanların adları ([] = uyuyor). pantolon: altta pantolon var, botun boyu görünmez */
+export function kiyas(u, a, b, pantolon) {
   if (!a || !b) return ["okunamadı"]; const f = [], F = alan(u), uzak = k => Math.abs(F[k].indexOf(a[k]) - F[k].indexOf(b[k]));
   if (!ayni(YAKIN, a.color, b.color) && !((a.color === "multicolor" || b.color === "multicolor") && a.pattern === b.pattern && a.pattern !== "plain")) f.push("renk");
   if (a.pattern !== b.pattern) f.push("desen");
@@ -54,7 +56,7 @@ export function kiyas(u, a, b) {
   if (F.closure && a.closure !== b.closure && a.closure !== "not visible" && b.closure !== "not visible") f.push("kapama");
   if (F.neck && a.neck !== b.neck) f.push("yaka");
   if (F.sleeve && a.sleeve !== b.sleeve) f.push("kol");
-  if (F.kind && !ayni([["tailored trousers", "casual trousers"], ["shoulder bag", "handbag"]], a.kind, b.kind)) f.push("tür");
+  if (F.kind && !ayni([["tailored trousers", "casual trousers"], ["shoulder bag", "handbag"]].concat(pantolon ? [["ankle boot", "tall boot"]] : []), a.kind, b.kind)) f.push("tür");
   if (F.cut && uzak("cut") > 1) f.push("kesim");
   if (F.shape && a.shape !== b.shape && (a.shape === "pencil" || b.shape === "pencil")) f.push("kesim");
   if (F.ripped && a.ripped !== b.ripped) f.push("yırtık");

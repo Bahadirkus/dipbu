@@ -42,11 +42,11 @@ const biri = async x => {
   try {
     const ist = M.mankenIstek({ cins: x.cins, urunler: x.urunler }, ["atki", "kemer"], 2); if (typeof ist === "string") throw new Error(ist);
     const P = M.panolar(ist.urunler, DEN), T = new Map();
-    if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, await tarif({ ...u, ad: h.ad }, r.veri, r.tip.split(";")[0], true)); }));
+    if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, await tarif({ ...u, ad: h.ad }, r.veri, r.tip.split(";")[0], true)); const y = D.turu(u, T.get(u)); if (y) u.tur = y; }));
     const B = VAR ? [] : await Promise.all(P.map(p => M.pano(env, p, DEN ? M.BAS_KIRP_GK : 0))); let den = 1;
     const f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(env, M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : ""), [taban[x.cins], ...B], x.tohum);
     den = f.deneme;
-    if (DEN) await Promise.all(P.flat().map(async u => { const a = await tarif(u, f.veri, "image/jpeg", false), b = T.get(u); console.log("DENET " + JSON.stringify({ id: x.id, rol: u.rol, el: (x.fark || {})[u.rol] || "", fark: D.kiyas(u, a, b), a, b })); }));
+    if (DEN) await Promise.all(P.flat().map(async u => { const a = await tarif(u, f.veri, "image/jpeg", false), b = T.get(u); console.log("DENET " + JSON.stringify({ id: x.id, rol: u.rol, el: (x.fark || {})[u.rol] || "", fark: D.kiyas(u, a, b, P.flat().some(y => y.k === "pantolon")), a, b })); }));
     if (VAR) { ok++; return; }
     usd += den * (4 * 0.000287 + (1 + B.length) * 0.000059); ok++;
     // Tek satır görsel: solda sonuç, sağda modele giden panolar
