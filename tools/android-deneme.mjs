@@ -35,7 +35,7 @@ class Sayfa {
   kapat() { try { this.ws.close(); } catch (e) {} }
 }
 // Soğuk açılışta bağlanılan sayfa yenilenebilir ve yanıt vermez olur: yanıt vermeyen bağlantı bırakılır, yeniden bağlanılır
-const uyg = () => kadar(async () => { const s = await Sayfa.bagla(x => /^https:\/\/localhost/.test(x.url)); const r = await Promise.race([s.js("document.readyState").catch(() => ""), bekle(6000)]); if (r === "complete" || r === "interactive") return s; s.kapat(); return null; }, 90000, 1000);
+const uyg = () => kadar(async () => { const s = await Sayfa.bagla(x => /^https:\/\/localhost/.test(x.url)); const r = await Promise.race([s.js("document.readyState").catch(() => ""), bekle(6000)]); if (r) return s; console.log("    sayfa yanıt vermiyor, yeniden bağlanılıyor"); s.kapat(); return null; }, 90000, 1000);
 const tus = k => adb("shell", "input", "keyevent", k);
 const onde = () => (adbS("shell", "dumpsys", "activity", "activities").match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=].*/) || [""])[0];
 const baslat = () => adb("shell", "monkey", "-p", PK, "-c", "android.intent.category.LAUNCHER", "1");
@@ -59,6 +59,7 @@ async function uygulama() {
   console.log("Uygulama");
   let kokYanit = ""; for (let i = 0; i < 4 && !kokYanit; i++) { kokYanit = adbS("root").trim(); await bekle(2000); }
   const kok = /root/.test(kokYanit) && !!await kadar(() => /uid=0/.test(adbS("shell", "id")), 20000, 1000); console.log("    adb root: " + kokYanit + " → " + kok);   // yalnız emülatörde: Firebase iletisi taklit edilebilsin
+  adbS("shell", "settings", "put", "system", "notification_cooldown_enabled", "0");   // Android 16 telefon yeni açılınca iki dakika şerit göstermez
   adbS("shell", "pm", "clear", PK); adbS("logcat", "-c"); baslat();
   let p = await uyg(); if (!p) { ok("uygulama açılıyor", false); return; }
   // Telefon yeni açıldıysa ana ekran birkaç saniye sonra uygulamanın önüne geçebiliyor: bir kez öne alınır (uygulamanın kendisi arkaya gitseydi yine giderdi)
@@ -120,7 +121,7 @@ async function uygulama() {
     await p.js("Capacitor.Plugins.LocalNotifications.removeAllDeliveredNotifications()"); await bekle(1200);   // eski bildirimle öbeklenmesin
     await p.js(`window.__b=[];["FirebaseMessaging/notificationReceived","FirebaseMessaging/notificationActionPerformed","LocalNotifications/localNotificationActionPerformed"].forEach(x=>{const[a,b]=x.split("/");Capacitor.Plugins[a].addListener(b,v=>__b.push(b+" "+JSON.stringify(v)))})`);
     adbS("shell", `am broadcast -a com.google.android.c2dm.intent.RECEIVE -n ${PK}/com.google.firebase.iid.FirebaseInstanceIdReceiver --es from 1 --es google.message_id deneme1 --es gcm.n.e 1 --es gcm.notification.title AnlikDeneme --es gcm.notification.body Govde --es yol '#/kategoriler'`);
-    const g2 = await kadar(() => /AnlikDeneme/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 12000, 700); await bekle(900); foto("08b-serit"); for (let i = 0; i < 4; i++) { foto("08b-x" + i); await bekle(500); } console.log("TANI " + adbS("shell", "settings get global heads_up_notifications_enabled; settings get global device_provisioned; settings get secure user_setup_complete; settings get global zen_mode; dumpsys activity service com.android.systemui/.SystemUIService | grep -iE 'interrupt|headsup|heads-up|peek' | tail -60")); ok("uygulama açıkken anlık bildirim üstte görünür", g2);
+    const g2 = await kadar(() => /AnlikDeneme/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 12000, 700); await bekle(900); foto("08b-serit"); const serit = adbS("shell", "dumpsys activity service com.android.systemui/.SystemUIService | grep -iE 'headsUpGroupKeys|mHeadsUpPinnedMode|headsUpPinned='").replace(/\s+/g, " "); console.log("    şerit: " + serit); ok("uygulama açıkken anlık bildirim üstte görünür", g2);
     if (g2) { adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1500); ok("anlık bildirime dokununca sayfası açılır", ekrandaDokun("AnlikDeneme") && await kadar(() => p.js("location.hash==='#/kategoriler'"), 8000), await p.js("location.hash+' '+__b.join(' | ')")); console.log("    " + await p.js("__b.join(' | ')")); foto("08b2-dokununca"); adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800); }
   } else ok("anlık bildirim denemesi (yalnız emülatörde)", true, "atlandı");
   // Fotoğraftan kombin: iPhone gibi önce "çek" ya da "seç" sorulur
@@ -189,7 +190,7 @@ async function magaza(m) {
   } finally { lc.kill(); gun.end(); }
 }
 
-try { if (process.env.YALNIZ_MAGAZA !== "1") await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} }
+try { if (process.env.YALNIZ_MAGAZA !== "1") await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} console.log("önde: " + onde() + " pid " + adbS("shell", "pidof", PK) + "\n" + adbS("shell", "logcat -d -t 4000 -v time | grep -iE 'ANR in|chromium|app.dipbu|DIPBU|Capacitor' | grep -v 'local request' | tail -80")); }
 for (const m of MAGAZA) try { await magaza(m); } catch (e) { ok(m + ": beklenmeyen hata", false, e.stack); try { foto(m + "-hata"); } catch (x) {} }
 const kayitlar = adbS("logcat", "-d", "-v", "time", "*:E"); fs.writeFileSync(path.join(OUT, "logcat-hatalar.txt"), kayitlar.split("\n").slice(-400).join("\n"));
 ok("uygulama hiç çökmedi", !new RegExp("FATAL EXCEPTION[\\s\\S]{0,200}" + PK.replace(".", "\\.")).test(kayitlar));

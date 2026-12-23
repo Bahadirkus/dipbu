@@ -68,7 +68,7 @@ jobs:
           import glob,os
           from PIL import Image
           os.makedirs('/tmp/k')
-          for f in glob.glob('cikti/08*.png')+glob.glob('cikti/10*.png'): Image.open(f).convert('RGB').resize((432,960)).save('/tmp/k/'+os.path.basename(f)[:-4]+'.jpg',quality=60)"
+          for f in glob.glob('cikti/08*.png')+glob.glob('cikti/10*.png')+glob.glob('cikti/hata*.png'): Image.open(f).convert('RGB').resize((432,960)).save('/tmp/k/'+os.path.basename(f)[:-4]+'.jpg',quality=60)"
           echo BAS_B64; tar cz -C /tmp/k . | base64 -w 1000; echo SON_B64
           exit $K
       - uses: actions/upload-artifact@v4
