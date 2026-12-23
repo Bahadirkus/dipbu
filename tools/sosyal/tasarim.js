@@ -16,7 +16,7 @@ const TEMEL = `@font-face{font-family:I;font-weight:100 900;src:url(${veri("font
 /* Fotoğrafın dört kenarı tek ve açık renkse (stüdyoda tek başına çekilmiş ürün) kartın içine bütünüyle sığdırılır, beyazı kartın rengine karışır;
    değilse kartı doldurur. */
 const DUZ = `const duz=()=>document.querySelectorAll("img.f").forEach(f=>{const W=120,H=Math.round(120*f.naturalHeight/f.naturalWidth),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.drawImage(f,0,0,W,H);
-  const d=g.getImageData(0,0,W,H).data;for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(!x||!y||x===W-1||y===H-1)if(Math.min(d[(y*W+x)*4],d[(y*W+x)*4+1],d[(y*W+x)*4+2])<236)return;f.className="f duz";
+  const d=g.getImageData(0,0,W,H).data;let en=255;for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(!x||!y||x===W-1||y===H-1)en=Math.min(en,d[(y*W+x)*4],d[(y*W+x)*4+1],d[(y*W+x)*4+2]);if(en<232)return;f.className="f duz";if(en<253)f.style.filter="brightness("+255/(en-1)+")";
   // Fotoğrafın boş kenarı fazlaysa ürün kartta küçük kalmasın: ürünün kendi sınırına göre büyütülür
   let a=W,b=0,u=H,v=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Math.min(d[(y*W+x)*4],d[(y*W+x)*4+1],d[(y*W+x)*4+2])<225){a=Math.min(a,x);b=Math.max(b,x+1);u=Math.min(u,y);v=Math.max(v,y+1)}if(b<=a)return;
   const k=f.parentElement,G=k.clientWidth*.86,Y=k.clientHeight*.86,o=Math.min(G/W,Y/H),z=Math.min(1.9,G/((b-a)*o),Y/((v-u)*o));f.style.transform="scale("+z+") translate("+(W/2-(a+b)/2)*o+"px,"+(H/2-(u+v)/2)*o+"px)"});window.yerles=duz;`;
@@ -59,10 +59,10 @@ const video = G => { G.parca.forEach((p, i) => { p.i = i; p.manken = G.manken; }
   <div class="a" id="b2" style="left:606px;right:56px;top:270px;height:1290px;display:flex;flex-direction:column;opacity:0">${logo("align-self:flex-start", 56)}<div class="h" style="font-size:${bas}px;margin-top:44px">${esc(G.baslik)}</div><div class="m" style="font-size:32px;margin-top:14px">${esc(G.kisi)} · ${N} parça</div>${G.moda ? `<div style="font-size:28px;line-height:1.3;margin-top:10px"><span class="m">Sezonun modası</span><br><b>${esc(G.moda)}</b></div>` : ""}
     <div style="display:flex;flex-direction:column;gap:${b * .28}px;margin:auto 0">${G.parca.map(p => etiket(p, b)).join("")}</div>
     <div id="tp"><div class="m" style="font-size:32px;margin:0 0 14px 4px">Toplam</div><div class="d" style="font-size:${G.toplamYazi.length > 8 ? 80 : 92}px;border-radius:34px;padding:34px 0 36px;text-align:center" id="say">${esc(G.toplamYazi)}</div></div></div>`,
-  `const YER=${JSON.stringify(G.parca.map(p => YER[p.rol] || null))},ROL=${JSON.stringify(G.parca.map(p => p.rol))},G=${GIRIS},P=${PARCA},N=YER.length,TOP=${Math.round(G.toplam)};
+  `const YER=${JSON.stringify(G.parca.map(p => YER[p.rol] || null))},ROL=${JSON.stringify(G.parca.map(p => p.rol))},G=${GIRIS},P=${PARCA},N=YER.length;
   const $=i=>document.getElementById(i),S=s=>[...document.querySelectorAll(s)],KR=S(".kr"),FY=S(".fy"),ET=S(".et"),nk=S(".nk")[0],hl=S(".hl")[0];
   const s1=x=>Math.max(0,Math.min(1,x)),yum=x=>1-Math.pow(1-s1(x),4),gec=x=>{x=s1(x);return x<.5?8*x*x*x*x:1-Math.pow(2-2*x,4)/2},yay=x=>{x=s1(x);return x===1?1:1-Math.pow(2,-9*x)*Math.cos(x*7)},ara=(a,b,x)=>a.map((v,i)=>v+(b[i]-v)*x);
-  const bicim=n=>new Intl.NumberFormat("tr-TR",{maximumFractionDigits:0,useGrouping:"always"}).format(n)+" TL";
+
   let ALT=.97;
   window.yerles=()=>{duz();const W=192,H=256,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage($("m"),0,0,W,H);const d=g.getImageData(0,0,W,H).data,var_=(x,y)=>d[(y*W+x)*4+3]>128;
     for(let y=H-1;y>0;y--){let v=0;for(let x=0;x<W;x++)v+=var_(x,y);if(v>2){ALT=(y+1)/H;break}}
@@ -84,7 +84,7 @@ const video = G => { G.parca.forEach((p, i) => { p.i = i; p.manken = G.manken; }
     const n=t>=G&&t<bit&&YER[i];if(n){const r=yay((y-.62)/.55),x=l+n[0]*w,v=c[1]+n[1]*c[2],q=s1((y-.7)/.7),so=1-s1((y-P+.16)/.14);for(const e of[nk,hl]){e.style.left=x+"px";e.style.top=v+"px"}nk.style.opacity=(y>.62?1:0)*so;nk.style.transform="scale("+r+")";hl.style.opacity=(y>.7?.35*(1-q):0)*so;hl.style.transform="scale("+(1+2.4*q)+")"}else nk.style.opacity=hl.style.opacity=0;
     KR.forEach((k,j)=>{const u=t-G-j*P,gi=yay((u-.45)/.7),ck=gec((u-P+.12)/.36);k.style.opacity=s1((u-.45)/.12)*(1-s1((u-P-.02)/.16));k.style.transform="translateY("+((1-gi)*230+ck*120)+"px)";FY[j].style.transform="scale("+(.8+.2*yay((u-.72)/.6))+")"});
     const u=t-bit;$("b2").style.opacity=s1((u-.45)/.25);ET.forEach((e,j)=>{const q=(u-.6-j*.09)/.5;e.style.opacity=s1(q*2);e.style.transform="translateX("+(1-yum(q))*50+"px)"});
-    const q=u-.7-N*.09;$("tp").style.opacity=s1(q/.2);$("tp").style.transform="scale("+(.92+.08*yay(q/.6))+")";$("say").textContent=bicim(q>=.8?TOP:TOP*yum(q/.8))}`); };
+    const q=u-.7-N*.09;$("tp").style.opacity=s1(q/.2);$("tp").style.transform="scale("+(.92+.08*yay(q/.6))+")"}`); };
 /* ---- Hikâye: 1080×1920 görsel, yalnız ürün fotoğrafları (yapay zekâ mankeni yok: bağlantı eklenen ekranda yapay zekâ etiketi bulunmuyor).
    Alttaki 1400-1580 arası boştur: bağlantı çıkartması oraya konur. Üstte 250, altta 320 px uygulamanındır. ---- */
 const hikaye = G => { const K = !!G.parca, l = (K ? G.parca : G.urunler).slice(0, 6), uc = l.length > 4, sat = Math.ceil(l.length / (uc ? 3 : 2)), en = uc ? 306 : 472, boy = Math.floor((830 - 24 * (sat - 1)) / sat) - 88;
@@ -92,4 +92,4 @@ const hikaye = G => { const K = !!G.parca, l = (K ? G.parca : G.urunler).slice(0
   return sayfa(1080, 1920, `.g{left:56px;top:550px;width:968px;display:flex;flex-wrap:wrap;gap:24px;justify-content:center}.g>div{width:${en}px}.g .r{position:relative;overflow:hidden;height:${boy}px;border-radius:36px;background:${RENK.kart}}`,
   `<div class="a h" style="left:56px;top:256px;width:968px;font-size:${K ? 128 : 104}px">${esc(bas[0])}<br><span class="k">${esc(bas[1])}</span></div>
   <div class="a g">${l.map(x => `<div><div class="r">${x.veri ? `<img class="f" src="${x.veri}">` : `<div class="m" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:600;text-align:center;padding:20px">${esc(x.tur || x.kisaAd)}</div>`}</div><div style="display:flex;justify-content:space-between;gap:12px;margin:12px 6px 0;font-size:${uc ? 26 : 32}px;line-height:1.3;height:76px"><span class="m" style="${tek}">${esc(x.b)}</span><b style="white-space:nowrap">${esc(x.f)}</b></div></div>`).join("")}</div>`); };
-module.exports = { hikaye, kapak, urun, son, video, sureOf };
+module.exports = { RENK, YER, esc, sayfa, logo, tek, hikaye, kapak, urun, son, video, sureOf };
