@@ -1,5 +1,5 @@
 name: Beden okuma (ürün sayfası)
-run-name: ${{ inputs.hizli == '1' && 'Beden okuma (hızlı)' || 'Beden okuma' }}
+run-name: ${{ inputs.hizli == '1' && 'Beden okuma (hızlı)' || inputs.tazele == '1' && 'Beden okuma (hızlı, sepet)' || 'Beden okuma' }}
 # Feed'inde beden alanı olmayan mağazalarda (Hotiç, Jeanslab, Columbia) bedenler ürün sayfasının yapılandırılmış
 # verisinden okunur: tools/feed/beden-oku.js. Yalnızca feed'de bedeni olmayan ürünler; dürüst User-Agent
 # (DipbuBot/1.0 +https://dipbu.app); robots.txt'ye uyulur; mağaza başına istekler arası en az 1 sn; her ürün günde
@@ -20,6 +20,10 @@ on:
         default: ""
       hizli:
         description: "1: yalnız yeni ve fiyatı değişen ürünlerin sepet fiyatı (feed.yml her güncellemeden sonra başlatır)"
+        required: false
+        default: ""
+      tazele:
+        description: "1: yalnız Sepette fiyatı gösterilen ürünler yeniden okunur (kampanya gün içinde değişebilir; Worker başlatır)"
         required: false
         default: ""
       deneme:
@@ -45,7 +49,7 @@ jobs:
         run: |
           N=0
           if [ "${{ github.event_name }}" = schedule ]; then
-            N=$(gh api -X GET "repos/${{ github.repository }}/actions/workflows/beden.yml/runs" -f per_page=30 -f status=success -f created=">=$(date -u +%Y-%m-%dT00:00:00Z)" -q '[.workflow_runs[] | select(.display_title != "Beden okuma (hızlı)")] | length') || N=0
+            N=$(gh api -X GET "repos/${{ github.repository }}/actions/workflows/beden.yml/runs" -f per_page=30 -f status=success -f created=">=$(date -u +%Y-%m-%dT00:00:00Z)" -q '[.workflow_runs[] | select(.display_title | startswith("Beden okuma (hızlı") | not)] | length') || N=0
           fi
           echo "bugünkü tam okuma: $N"; [ "$N" = 0 ] && echo "oku=1" >> "$GITHUB_OUTPUT" || echo "oku=0" >> "$GITHUB_OUTPUT"
   oku:
@@ -70,6 +74,7 @@ jobs:
         env:
           BUTCE_SN: ${{ inputs.hizli == '1' && '2700' || '17400' }}
           HIZLI: ${{ inputs.hizli }}
+          TAZELE: ${{ inputs.tazele }}
           MAGAZALAR: ${{ inputs.magazalar }}
         run: node tools/feed/beden-oku.js /tmp/aday.json /tmp/beden.json
       - name: Okumaları "beden-sayfa" dalına yaz (tek commit, üzerine yazılır)
@@ -81,10 +86,10 @@ jobs:
       # Feed başına günde 15 istek sınırı var; bu, günün 5. okumasıdır.
       # Hızlı okumadan sonra feed'e istek atılmaz: liste son okunan kopyadan kurulur. Okunan ürün yoksa yayın yapılmaz.
       - name: Ürün yenilemeyi başlat (okunanlar yayına girsin)
-        if: ${{ inputs.hizli != '1' || steps.oku.outputs.okunan != '0' }}
+        if: ${{ (inputs.hizli != '1' && inputs.tazele != '1') || steps.oku.outputs.okunan != '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run feed.yml -R "${{ github.repository }}" --ref main -f kaynak=${{ inputs.hizli == '1' && 'sakli' || 'elle' }}
+        run: gh workflow run feed.yml -R "${{ github.repository }}" --ref main -f kaynak=${{ (inputs.hizli == '1' || inputs.tazele == '1') && 'sakli' || 'elle' }}
       - name: Hızlı okuma kaldıysa bir kez daha dene
         if: ${{ failure() && inputs.hizli == '1' && inputs.deneme == '1' }}
         env:
