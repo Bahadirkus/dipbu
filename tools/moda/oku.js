@@ -15,7 +15,6 @@ const KAYNAK = [
   { ad: "Vogue Türkiye", cins: "kadin", l: ["https://vogue.com.tr/trend"] },
   { ad: "GQ Türkiye", cins: "erkek", l: ["https://gq.com.tr/stil"] },
   { ad: "Oggusto", cins: "kadin", l: ["https://www.oggusto.com/rss/posts.xml", "https://www.oggusto.com/moda/moda-trendleri", "https://www.oggusto.com/gentlemen/erkek-modasi"] },
-  { ad: "InStyle Türkiye", cins: "kadin", l: ["https://www.instyle.com.tr/moda/"] },
   { ad: "Marie Claire", cins: "kadin", l: ["https://www.marieclaire.com/fashion/"] },
   { ad: "Who What Wear", cins: "kadin", l: ["https://www.whowhatwear.com/fashion/trends"] },
   { ad: "Elle", cins: "kadin", l: ["https://www.elle.com/fashion/trend-reports/"] },
