@@ -233,7 +233,7 @@ window.DIPBU_DRV = function (CFG) {
 
   /* ---------- beden seçimi ---------- */
   var SZ_NONE = /^(STD|STANDART|STANDARD|TEKEBAT|TEKBEDEN|ONESIZE|TEK|U|NS|-|)$/;
-  var nz = function (v) { return String(v == null ? "" : v).toLocaleUpperCase("tr").replace(/İ/g, "I").replace(/\s+/g, "").replace(",", ".").replace(/^(\d+)\.0$/, "$1").replace(/(BEDEN|NUMARA)$/, "").replace(/^(\d+(?:-\d+)?)(?:YAŞ|YAS|Y)$/, "$1Y").replace(/^(\d+-\d+)(?:AY|M)$/, "$1AY").replace(/(^|[\/-])([2-6])X(?=[SL](?:$|[\/-]))/g, function (m, b, n) { return b + Array(+n + 1).join("X"); }).replace(/(\d)[X*×](?=\d)/g, "$1X").replace(/^(\d+(?:\.\d+)?(?:X\d+(?:\.\d+)?)+)CM$/, "$1"); };
+  var nz = function (v) { return String(v == null ? "" : v).toLocaleUpperCase("tr").replace(/İ/g, "I").replace(/\s+/g, "").replace(",", ".").replace(/^(\d+)\.0$/, "$1").replace(/(BEDEN|NUMARA)$/, "").replace(/^(\d+(?:-\d+)?)(?:YAŞ|YAS|Y)$/, "$1Y").replace(/^(\d+-\d+)(?:AY|M)$/, "$1AY").replace(/(^|[\/-])([2-6])X(?=[SL](?:$|[\/-]))/g, function (m, b, n) { return b + Array(+n + 1).join("X"); }).replace(/(\d)[X*×](?=\d)/g, "$1X").replace(/^(\d+(?:\.\d+)?(?:X\d+(?:\.\d+)?)+)CM$/, "$1").replace(/^(KING|QUEEN)SIZE$/, "$1").replace(/^S[UÜ]PERKING(SIZE)?$/, "SÜPERKING"); };
   // "2XL" = "XXL": listemiz hepsini tek yazıma çevirir, Dagi, Columbia ve Sportive "2XL" yazar · "50x85 cm" = "50X85" (Linens sepeti cm yazmaz) · "3-4 Yaş" = "3-4Y" (Puma) · "6-12 Ay" = "6-12M" (GAP)
   var SZ_CTX = /beden|size|numara|varia|varya|option|swatch|attribute|ozellik|asorti/i, CARD = /product-?item|product-?card|productcard|product_card|product-?box|recommend|similar|benzer|carousel|related|cross|upsell|listing|list-item/i;
   var OFF = /disabled|passive|pasif|out-?of-?stock|outofstock|stokta-?yok|unavailable|sold-?out|no-?stock|tukendi|not-?available|inactive|is-off/i;
@@ -288,6 +288,16 @@ window.DIPBU_DRV = function (CFG) {
     }
     if (el.tagName === "INPUT" && !vis(el)) { var lb = (el.labels && el.labels[0]) || el.closest("label") || (el.parentElement && vis(el.parentElement) ? el.parentElement : null); if (lb) { lb.click(); return; } }   // gizli radyo: etiketine ya da görünen kutusuna basılır
     el.click();
+  }
+  /* Yatak ürünlerinde listemizdeki "King size", "Çift kişilik"… ürün adından gelir (tools/feed/ev.js); mağaza aynı üründe "160X200, 240X260" gibi
+     ölçüler satabilir (Linens). Hangisi olduğu bilinemez: birden çok ölçü varsa kullanıcı seçer, tek ölçülüyse seçim gerekmez */
+  var ETIKET = /^(BEBEK|TEKKIŞILIK|ÇIFTKIŞILIK|QUEEN|KING|SÜPERKING)$/;
+  function sayfaOlculeri() {      // Taç ve Linens'in sayfa verisindeki ölçüler; okunamazsa null
+    try {
+      var p = JSON.parse(document.getElementById("__NEXT_DATA__").textContent).props.pageProps.product, B = /^(size|beden|numara|ebat)$/i, o = [];
+      p.variants.forEach(function (v) { [].concat(v.specs || [], v).forEach(function (q) { if (B.test(String(q.specName || ""))) { var t = nz(q.specValueName); if (t && o.indexOf(t) < 0) o.push(t); } }); });
+      return o;
+    } catch (e) { return null; }
   }
   function olcuBaslikta(want) {
     var w = want.replace(/CM$/, "");
@@ -418,9 +428,16 @@ window.DIPBU_DRV = function (CFG) {
     if (document.readyState !== "complete") await sakin(6000);      // sayfa tam bitmeden başlandıysa: kendi istekleri durulsun
     for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3 || w === 9) closeOverlays(); }   // sayfa çizilene kadar bekle
     await sleep(500); closeOverlays();
-    var sec = function () { devamYeri("sec"); st.st = ""; S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner("Bedenini seç"); var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} post("sec"); post("manual"); return "end"; };
+    var etk = !!it.sz && ETIKET.test(nz(it.sz));
+    var sec = function () { devamYeri("sec"); st.st = ""; S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? "Ölçünü seç" : "Bedenini seç"); var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} post("sec"); post("manual"); return "end"; };
     if (CFG.dvm && !it.sz && S.elle !== S.i && bedenCok()) return sec();
-    var p0 = here(), sz = it.sz || S.elle !== S.i ? await pickSize(it.sz) : { el: null };
+    var p0 = here(), sz = S.elle === S.i && (!it.sz || etk) ? { el: null } : await pickSize(it.sz);
+    if (S.elle === S.i && etk) st.elle = 1;                         // ölçüyü kullanıcı seçti: sepette listemizdeki adla karşılaştırılmaz
+    else if (sz.err && etk) {
+      var ol = sayfaOlculeri();
+      if (ol ? ol.length > 1 : bedenCok()) { if (CFG.dvm) return sec(); return fail("Bu ürünün birden çok ölçüsü var; ölçüsünü mağazada seç"); }
+      if (ol) { st.elle = 2; sz = { el: null, none: true }; note("tek olculu urun"); }
+    }
     if (sz.err) return fail(sz.err);
     // Seçim başka bir ürüne/varyanta geçirdiyse (renk/model düğmesi) eklenmez: yanlış ürün sepete girmesin
     await sleep(300);
@@ -435,8 +452,8 @@ window.DIPBU_DRV = function (CFG) {
       try { btn.scrollIntoView({ block: "center" }); } catch (e) {}
       (btn.querySelector(".pz-button__text") || btn).click(); note("sepete ekle basildi #" + S.i);
       var r = await waitAdded(n0, base, 8000);
-      if (r.r === "size" && !round) { st.st = ""; var okk = sz.none ? await pickOnly() : false; if (!okk && sz.el) { clickEl(sz.el.querySelector("input,button,a,span") || sz.el); await sleep(600); okk = true; } if (okk) { btn = findAdd(sz.el) || btn; continue; } return it.sz || !CFG.dvm ? fail("Mağaza beden seçimini kabul etmedi") : sec(); }
-      if (r.r === "size" && !it.sz && CFG.dvm) return sec();
+      if (r.r === "size" && !round) { st.st = ""; var okk = sz.none ? await pickOnly() : false; if (!okk && sz.el) { clickEl(sz.el.querySelector("input,button,a,span") || sz.el); await sleep(600); okk = true; } if (okk) { btn = findAdd(sz.el) || btn; continue; } return (it.sz && !etk) || !CFG.dvm ? fail("Mağaza beden seçimini kabul etmedi") : sec(); }
+      if (r.r === "size" && (!it.sz || etk) && CFG.dvm) return sec();
       if (r.r === "size") return fail("Mağaza beden seçimini kabul etmedi");
       if (r.r === "err") { st.soft = !!r.soft; return fail(r.why); }
       st.st = r.r === "ok" ? "ok" : "ok?"; note("sonuc #" + S.i + ": " + st.st);
@@ -597,6 +614,14 @@ window.DIPBU_DRV = function (CFG) {
       try { var u = new URL(x.href); return u.host === location.host && /^(satin al|siparisi tamamla|odeme|alisverisi tamamla)$/.test(txt(x)) && /order|checkout|odeme|siparis|payment|login|giris|uyelik|address|adres/.test(u.pathname.toLowerCase()); } catch (e) { return false; }
     })[0] || null;
   }
+  // Kart adımında yazılır: mağazanın sepetinde okunan tutar Dipbu'dakinden (CFG.dm; CFG.ind: beklenen sepet indirimi) farklıysa. Kural app.js SEPET_FARK
+  // ile aynıdır. Tutar okunamadıysa ya da uygulama tutarı vermiyorsa, ölçüyü kullanıcının seçtiği üründe yalnızca kontrol etmesi istenir
+  function tutarFarki() {
+    var m = +S.tutar || 0, d = +CFG.dm || 0, y = function (v) { return v.toLocaleString("tr-TR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL"; };
+    if (!(m > 0) || !(d > 0)) return S.it.some(function (x) { return x.elle === 1; }) ? "Fiyat ölçüye göre değişebilir. Ödemeden önce tutarı kontrol et." : "";
+    if (Math.abs(m - d) < Math.max(1, d * 0.005)) return "";
+    return CFG.ind > 0 && Math.abs(d - m - CFG.ind) < 1 ? "Mağaza sepette " + y(CFG.ind) + " indirim yaptı" : "Mağaza tutarı " + y(m) + ", Dipbu'da " + y(d);
+  }
   function report(final) {
     var its = CFG.items.map(function (it, i) { var s = S.it[i]; return { u: pathOf(it.u), sz: it.sz || "", ok: s.st === "var" || s.st === "ok", sure: s.st === "var", err: s.st === "err" ? s.err : s.st === "ok?" ? "Eklendiği doğrulanamadı; mağazanın sepetine bak" : "" }; });
     var ok = its.filter(function (x) { return x.ok; }).length, bad = CFG.items.filter(function (it, i) { return S.it[i].st === "err" || S.it[i].st === "ok?"; });
@@ -606,7 +631,7 @@ window.DIPBU_DRV = function (CFG) {
   }
   // Mağazanın sepetinde bu ürünün satırında yazan beden(ler). Okunamıyorsa boş döner
   // "Çift Kişilik XL", "50 x 85 x 3": ölçünün devamı varsa istenen ölçü değildir, okunmamış sayılır
-  function olcuSurer(want, son) { son = String(son || ""); return /KIŞILIK$/.test(want) ? !!son && !/^(adet|renk|fiyat|\d)/i.test(son) : /^\d.*X\d/.test(want) && /^[x*×+]/i.test(son); }
+  function olcuSurer(want, son) { son = String(son || ""); return /(KIŞILIK|KING|QUEEN)$/.test(want) ? !!son && !/^(adet|renk|fiyat|\d)/i.test(son) : /^\d.*X\d/.test(want) && /^[x*×+]/i.test(son); }
   function bedenOku(t, want) {
     var o = [], m, rx = /(?:^|[\s|,;(])(?:beden|numara|ölçü|size|ebat|boyut)\s*[:：]?\s*([^\n|,;]{1,18})/gi;
     while ((m = rx.exec(String(t || "")))) {
@@ -669,7 +694,7 @@ window.DIPBU_DRV = function (CFG) {
     // Beden: sepetteki satırda yazan beden istenenle birebir tutmazsa ürün yanlıştır (GAP: tükenen beden seçilince sayfadaki eski beden eklenebiliyor)
     var yanlisBeden = "", okunmayan = 0;
     CFG.items.forEach(function (it, i) {
-      if (!it.sz || SZ_NONE.test(nz(it.sz)) || S.it[i].st === "err" && !S.it[i].soft) return;
+      if (!it.sz || S.it[i].elle || SZ_NONE.test(nz(it.sz)) || S.it[i].st === "err" && !S.it[i].soft) return;
       var b = sepetBedenleri(it, S.it[i]);
       if (!b.length) { if (seen[i] || !any) okunmayan++; note("sepette beden okunamadi #" + i); return; }
       if (b.some(function (x) { return szSame(x, nz(it.sz)); })) { note("sepette beden dogrulandi #" + i); return; }
@@ -1170,7 +1195,7 @@ window.DIPBU_DRV = function (CFG) {
           note("adres gorulmedi");
         }
       }
-      if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); var es = document.getElementById("dipbu-serit"); if (es && !S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) es.remove(); if (gorulmedi || S.tcBos) banner([gorulmedi ? "Teslimat adresini kontrol et." : "", S.tcBos ? "T.C. kimlik numarası boş bırakıldı. Mağaza isterse adresini düzenleyip yazabilirsin." : ""].filter(Boolean).join("\n")); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
+      if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); var es = document.getElementById("dipbu-serit"); if (es && !S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) es.remove(); var tf = tutarFarki(); if (tf) note("tutar farki yazildi"); if (tf || gorulmedi || S.tcBos) banner([tf, gorulmedi ? "Teslimat adresini kontrol et." : "", S.tcBos ? "T.C. kimlik numarası boş bırakıldı. Mağaza isterse adresini düzenleyip yazabilirsin." : ""].filter(Boolean).join("\n")); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
       if (EMPTY.test(fold((document.body && document.body.innerText) || "").slice(0, 3000)) && CART_RX.test(here())) { dur("manual"); banner("Mağazanın sepeti boş görünüyor.", "bad"); return; }
       var acted = false;
       var pw = [].slice.call(document.querySelectorAll("input[type=password]")).filter(vis)[0];
