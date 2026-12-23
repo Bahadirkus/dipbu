@@ -1,0 +1,13 @@
+/* Günün kombini görselinin denetimi: manken görselindeki her parça, gerçek ürünün fotoğrafıyla karşılaştırılır (görme modeli, api/manken.js gkMankenUret).
+   Parça başına bir istek: model iki resmi AYRI AYRI tarif eder, kararı bu dosya verir ("aynı mı" diye sorulunca model çoğu zaman evet diyor).
+   Ölçüm: tools/manken-testi/denetim.mjs. */
+export const MODEL_DENETIM = "@cf/google/gemma-4-26b-a4b-it";
+const AD = { mont: "coat or jacket", ceket: "jacket or blazer", triko: "knitwear", gomlek: "shirt", bluz: "blouse", tisort: "t-shirt", sweat: "sweatshirt", elbise: "dress or skirt", pantolon: "trousers", bot: "boots", ayakkabi: "shoes", canta: "bag", aksesuar: "accessory", takim: "suit" };
+const DIS = "\"collar\": one of [notched lapel, shawl, shirt collar, stand collar, hood, collarless, fur, biker], \"length\": one of [waist, hip, mid-thigh, knee or longer], \"closure\": one of [single-breasted buttons, double-breasted buttons, zip, asymmetric zip, belt, other]";
+const OZ = { dis: DIS, ceket: DIS, ust: "\"neck\": one of [crew, v-neck, turtleneck, shirt collar, henley buttons, hood, half zip, off-shoulder, cardigan], \"sleeve\": one of [long, short, sleeveless]",
+  alt: "\"kind\": one of [jeans, tailored trousers, casual trousers, skirt, shorts], \"cut\": one of [slim, straight, wide]", tek: "\"length\": one of [mini, midi, maxi], \"sleeve\": one of [long, short, sleeveless]",
+  ayak: "\"kind\": one of [ankle boot, tall boot, sneaker, loafer, heel, sandal, flat], \"laces\": one of [yes, no], \"heel\": one of [flat, block, high thin]", canta: "\"kind\": one of [shoulder bag, handbag, backpack, clutch, crossbody], \"material\": one of [leather, fabric]" };
+export const soru = u => "Image 1 is an AI picture of a person wearing an outfit. Image 2 is the shop photo of ONE product of that outfit: " + JSON.stringify(String(u.ad || "").slice(0, 120)) + " (" + (AD[u.k] || "item") + "). In image 2 other clothes may also be visible: ignore them.\n"
+  + "Look at each image separately and describe only this " + (AD[u.k] || "item") + " exactly as it is drawn in that image. Do not assume they match.\n"
+  + "Answer only with JSON: {\"image1\": X, \"image2\": X} where X is {\"color\": one of [black, dark grey, light grey, white, cream, beige, camel, brown, navy, blue, light blue, green, red, burgundy, pink, purple, yellow, orange, multicolor], \"pattern\": one of [plain, checked, striped, animal, floral, knit pattern, other], " + (OZ[u.rol] || "\"kind\": short text") + "}";
+export const istek = (u, gorsel, urun) => ({ max_tokens: 260, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text: soru(u) }, { type: "image_url", image_url: { url: gorsel } }, { type: "image_url", image_url: { url: urun } }] }] });

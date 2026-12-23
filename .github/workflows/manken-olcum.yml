@@ -8,6 +8,7 @@ on:
       yalniz: { description: "Yalnızca bu kombinler (ör. c1 c4); boş = hepsi", required: false, default: "" }
       tohum: { description: "Tohum farkları (ör. 0 100 200): aynı kombin her biriyle bir kez", required: false, default: "0" }
       en_cok: { description: "En çok üretim", required: false, default: "30" }
+      model: { description: "Denetim ölçümünde görme modeli (set adı denetim ile başlarsa)", required: false, default: "" }
 permissions:
   contents: read
 jobs:
@@ -27,4 +28,5 @@ jobs:
           YALNIZ: ${{ inputs.yalniz }}
           TOHUM_EK: ${{ inputs.tohum }}
           EN_COK: ${{ inputs.en_cok }}
-        run: node tools/manken-testi/olcum.mjs
+          MODEL: ${{ inputs.model }}
+        run: case "$SET" in denetim*) node tools/manken-testi/denetim.mjs ;; *) node tools/manken-testi/olcum.mjs ;; esac
