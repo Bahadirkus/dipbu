@@ -8492,10 +8492,13 @@
     const app = document.getElementById("app");
     // Aynı ekran yenilenirken (katalog parçası indi…) arama kutusuna yazmaya devam edilebilsin: odak, yazı ve öneriler korunur
     const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || (opts.keepChips !== false && !opts.geri)) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;
+    const aiYazi = ae && ae.id === "aiq" && ae.value && !YAZ.eylem && opts && opts.keepChips ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;   // cevap gelirken yazılan sonraki mesaj
+    YAZ.bek = false;
     document.body.classList.remove("qacik");
     gorselKoru(app, () => { app.innerHTML = r.html; });
     eskiNot(app);
     araPh();
+    if (aiYazi) { const el = document.getElementById("aiq"); if (el) { el.value = aiYazi.v; try { el.focus({ preventScroll: true }); el.setSelectionRange(aiYazi.a, aiYazi.b); } catch (e) {} } }
     if (odak) { const el = document.getElementById("pq"); if (el) { if (el.value !== odak.v) el.value = odak.v; try { el.focus({ preventScroll: true }); el.setSelectionRange(odak.a, odak.b); } catch (e) {} if (odak.acik) qOneriGoster(); } }
     app.classList.toggle("no-tabbar", !!r.noTab);
     const tb = document.getElementById("tabbar");
@@ -8630,7 +8633,24 @@
     geriIzni = bak;
     const g = new MutationObserver(bak); g.observe(document.body, { childList: true }); g.observe(document.getElementById("app"), { childList: true }); bak();
   })();
-  function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
+  /* Kişi yazarken ekran arkadan yenilenmez. Liste parçası, hesap, jeton ya da mağaza dosyası indiğinde ekran baştan çiziliyordu: yazı kutusu
+     değişince iPhone'da klavye kapanıyordu. Yazma bitince (kutudan çıkınca) çizilir. Kişinin kendi eylemi (dokunma, seçim, gönderme) bekletilmez. Ana arama kutusunu (#pq) render kendisi korur. */
+  const YAZ = { eylem: false, bek: false }, YAZI = 'textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])';
+  const yaziyor = () => { const a = document.activeElement; return !!a && a.id !== "pq" && a.matches(YAZI) && document.getElementById("app").contains(a); };
+  function yazBitti() {
+    clearTimeout(YAZ.s); YAZ.s = setTimeout(() => { if (!YAZ.bek) return; if (document.getElementById("sheet")) yazBitti(); else soft(); }, 500);
+  }
+  document.addEventListener("focusin", () => { YAZ.eylem = false; });
+  document.addEventListener("input", () => { YAZ.eylem = false; }, true);
+  ["click", "change", "submit"].forEach(o => document.addEventListener(o, e => { if (o !== "click" || !(e.target.matches && e.target.matches(YAZI))) YAZ.eylem = true; }, true));
+  document.addEventListener("focusout", () => { if (YAZ.bek) yazBitti(); });
+  // aynı ekranı yenile, konumu koru
+  function soft() {
+    if (!YAZ.eylem && yaziyor()) { YAZ.bek = true; return; }
+    const y = window.scrollY, eski = YAZ.eylem ? [] : ["aiq", "davet-k"].map(k => [k, (document.getElementById(k) || {}).value]);
+    render({ scroll: y });
+    eski.forEach(([k, v]) => { const e = document.getElementById(k); if (e && v && !e.value) e.value = v; });      // yarım kalan yazı
+  }
 
   /* Sayfanın başına dön. Tarayıcının kendi yumuşak kaydırması bazı ortamlarda (uygulama içi görünüm)
      hiç çalışmıyor, o yüzden kısa bir animasyon elle yapılır. */

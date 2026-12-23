@@ -3208,6 +3208,14 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       await tik(".ai-bar [data-back]", 700); bak(ad + "Geri düğmesi Bildirimler'e döner", /bildirimler/.test(yer()), yer());
       await tik('#tabbar [data-tab="ai"]', 700); bak(ad + "alt menüden açılan AI'da Geri düğmesi yoktur, sohbetler durur", /\/ai/.test(yer()) && !t.d.querySelector(".ai-bar [data-back]") && eski(), yer());
       await tik("[data-kskilit]", 500); bak(ad + "kombin değiştirilince sohbet olarak saklanır", H().length === 30 && H().some(s => s.kb && s.kb.kid === "kk1"), H().length + "");
+      // Yazarken arkadan inen veri ekranı yeniden çizmez (iPhone'da klavye kapanıyordu); yazma bitince çizilir, yarım yazı durur
+      const kut = async (yol2, sec) => { if (uyg) t.w.location.hash = "#" + yol2; else await tik('#tabbar [data-tab="ai"]', 700); await bekle(700); return t.d.querySelector(sec); };
+      for (const [yol2, sec, ne] of uyg ? [["/ai", "#aiq", "AI kutusu"], ["/kisi/yeni", "#kisi-ad", "kişi adı"]] : [["/ai", "#aiq", "AI kutusu"]]) {
+        const e = await kut(yol2, sec); if (!e) { bak(ad + ne + " bulundu", false, yer()); continue; }
+        e.focus(); e.value = "Deneme"; e.dispatchEvent(new t.w.Event("input", { bubbles: true })); t.w.DIPBU_VERI(false); await bekle(100);
+        const ayni = t.d.activeElement === e && t.d.contains(e); e.blur(); await bekle(800); const y = t.d.querySelector(sec);
+        bak(ad + ne + ": yazarken ekran yeniden çizilmez, bitince çizilir ve yazı durur", ayni && y && y !== e && y.value === "Deneme", ayni + " " + (y !== e) + " " + (y && y.value));
+      }
       bak(ad + "JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
     }
     if (katVar) { const t = await ac("/ara?q=" + encodeURIComponent("lacivert mont öner misin")); bak("arama: \"öner\", \"misin\" gibi istek sözleri ürün sözcüğü sanılmaz", t.adet() > 0 && !/yerine “|geçmiyor/.test((t.d.querySelector(".qnot") || {}).textContent || ""), t.adet() + " " + ((t.d.querySelector(".qnot") || {}).textContent || "")); t.w.close(); }
