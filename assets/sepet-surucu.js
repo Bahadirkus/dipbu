@@ -542,6 +542,9 @@ window.DIPBU_DRV = function (CFG) {
       if (on) { on.click(); note("silme onaylandi"); await sleep(600); }
       await sakin(15000);
     }
+    // Linens: hiç ürün eklenmemiş yeni ziyarette sepet sayfası dönen simgede kalıyor (ne ürün ne "boş" yazısı). Ürün eklenir; önceden kalan ürün
+    // varsa sepet denetiminde adet tutmaz. Adet okunamazsa da ödemeye geçilmez (bosSon)
+    if (CFG.store === "linens" && !silDugmeleri().length) { S.bosSon = 1; S.step = "add"; save(); note("sepet cizilmedi, adet sonra denetlenecek"); return ""; }
     // Ne ürün ne "boş" yazısı: içerik gelmemiş olabilir (JeansLab yavaşken): sayfa bir kez daha açılır
     if (!silDugmeleri().length && !S.byen) { S.byen = 1; save(); note("sepet okunamadi, yeniden aciliyor"); location.assign(location.href.split("#")[0]); return "nav"; }
     return bosDur(silDugmeleri().length ? "Mağazanın sepetinde önceden kalan ürünler var ve boşaltılamadı" : "Mağazanın sepeti okunamadı");
@@ -711,6 +714,7 @@ window.DIPBU_DRV = function (CFG) {
     // Adet: sepet boşaltılarak başlandı; her ürün bir kez eklendi. Mağazanın sepetindeki toplam adet bundan farklıysa ödemeye geçilmez.
     var nOk = S.it.filter(function (x) { return x.st === "var" || x.st === "ok" || x.st === "ok?"; }).length, adet = await adetDenetle(nOk);
     if (adet) { S.step = "done"; save(); note("adet tutmadi: " + adet); banner(adet + ". Sepetini kontrol et.", "bad"); post("stuck"); post("manual"); return "end"; }
+    if (adet === null && S.bosSon && !CFG.sadeceSepet && !S.bedenTamam) { devamYeri("beden"); S.step = "done"; save(); note("adet okunamadi, sepet basta da okunamamisti"); banner("Sepetini kontrol et. Fazla ürün varsa sil.", "bad"); post("cart"); return "end"; }
     note(adet === "" ? "adet dogrulandi (" + nOk + ")" : "adet okunamadi");
     // Sepette beden yazmıyorsa doğru beden kanıtlanamaz: ödemeye kullanıcı kendi gözüyle bakıp geçer
     // "Sepetiniz boş" yazısı sonradan geldiyse (Hotiç) sorun beden değildir: ürün sepete girmemiştir

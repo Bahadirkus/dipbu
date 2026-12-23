@@ -53,6 +53,17 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     await bekle(11000);
     bak("sepet boşaltma: okunamayan sepette ürün eklenmez, sayfa bir kez yeniden açılır", !p.w.__dipbuNext && (p.w.__dipbuLog || []).filter(x => /yeniden aciliyor/.test(String(x.m || x.t || x))).length <= 1 && /yeniden aciliyor/.test(JSON.stringify(p.w.__dipbuLog || [])), JSON.stringify(p.w.__dipbuLog)); p.w.close();
   })());
+  // Linens (23 Aralık): yeni ziyarette sepet sayfası hiç çizilmez; ürüne geçilir. Sonra sepette adet okunamıyorsa ya da fazlaysa ödemeye geçilmez, tutuyorsa geçilir
+  is.push((async () => {
+    const p = sayfa("https://magaza.test/sepetim", "<main></main>"); p.w.DIPBU_DRV({ run: "rl", store: "linens", cart: "/sepetim", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(12000);
+    bak("Linens: çizilmeyen boş sepette ürüne geçilir", p.w.__dipbuNext === "https://magaza.test/urun-1", p.w.__dipbuNext + " " + (p.w.__dipbuLog || []).join("|")); p.w.close();
+  })());
+  for (const [ad, ek, gecer] of [["okunamıyor", "", 0], ["fazla", '<input name="quantity" value="1"><input name="quantity" value="1">', 0], ["tutuyor", '<input name="quantity" value="1">', 1]]) is.push((async () => {
+    const run = "rm" + ad, p = sayfa("https://magaza.test/sepetim", '<main><div><a href="https://magaza.test/urun-1"><img src="a.jpg">Çarşaf</a><p>100 TL</p>' + ek + '</div><button type="button" id="g">Ödemeye geç</button></main>', w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })); let n = 0; p.w.document.getElementById("g").addEventListener("click", () => n++);
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1 }], bosSon: 1, cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "linens", cart: "/sepetim", items: [{ u: "https://magaza.test/urun-1", sz: "", n: "Çarşaf" }], addr: ADR }); for (let t = 0; t < 30 && !n && !p.msj.some(x => /^(cart|manual)$/.test(x)); t++) await bekle(500);
+    bak("Linens: başta okunamayan sepette adet " + ad + (gecer ? ": ödemeye geçilir" : ": ödemeye geçilmez"), (n > 0) === !!gecer, n + " " + p.msj.join(",") + " " + (p.w.__dipbuLog || []).join("|").slice(0, 400)); p.w.close();
+  })());
   // Dagi (23 Aralık): mağaza "2XL" yazar, listemiz "XXL" der. Aynı bedendir, komşu bedenlere basılmaz. Mağazada gerçekten yoksa eklenmez, "bos" denir
   for (const [bd, iste, sonuc] of [["S,M,L,XL,2XL", "XXL", "2XL"], ["S,M,L,XL,XXXL", "3XL", "XXXL"], ["XS/S,M/L,XL/2XL", "XL/XXL", "XL/2XL"], ["S,M,L,XL,3XL", "XXL", ""]]) is.push((async () => {
     const p = sayfa("https://magaza.test/urun-1", '<main><h1>Tişört</h1><div class="size-options">Beden' + bd.split(",").map(b => "<button type=button>" + b + "</button>").join("") + '</div><button type="button" id="e">Sepete ekle</button><p id="m"></p></main>', w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document, sec = []; let n = 0;
