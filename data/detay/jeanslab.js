@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-23T00:25", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-23T05:56", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/shoulder_bag-p-369685": {"im":["50552195.118-1-251104010340943.jpg","50552195.118-2-251104010341060.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-metal-tokali-erkek-kemer-p-332081": {"im":["X10127.P6364.T8013-1-260130144417187.jpg","X10127.P6364.T8013-2-260130144417267.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-kartlik-p-339769": {"im":["X09018.P0685.T8013-1-240927144226932.jpg","X09018.P0685.T8013-2-240927144227009.jpg"]},

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T21:25:08.495Z",
+ "at": "2026-12-23T02:56:10.514Z",
  "stores": [
   {
    "store": "colins",
@@ -103,7 +103,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5908,
     "feedBeden": 5894,
@@ -185,11 +185,11 @@
    "lm": "Tue, 15 Dec 2026 21:05:14 GMT",
    "items": 1449,
    "products": 1449,
-   "rows": 344,
+   "rows": 40,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 1440,
+    "yeni": 158,
     "toplu": 0
    },
    "kesik": {},
@@ -200,11 +200,11 @@
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 1284,
-    "dolu": 1230,
+    "dolu": 1248,
     "sayfaTek": 0,
-    "gizli": 54,
+    "gizli": 36,
     "neden": {
-     "henuz-okunmadi": 37,
+     "henuz-okunmadi": 19,
      "okuma-eski": 17
     },
     "kat": {
@@ -220,8 +220,8 @@
      },
      "sweat": {
       "toplam": 228,
-      "dolu": 218,
-      "gizli": 10
+      "dolu": 219,
+      "gizli": 9
      },
      "spor": {
       "toplam": 17,
@@ -250,8 +250,8 @@
      },
      "mont": {
       "toplam": 277,
-      "dolu": 257,
-      "gizli": 20
+      "dolu": 274,
+      "gizli": 3
      },
      "elbise": {
       "toplam": 13,
@@ -264,7 +264,8 @@
       "gizli": 1
      }
     }
-   }
+   },
+   "sayfaFiyat": 1
   },
   {
    "store": "puma",
@@ -376,7 +377,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 8931,
     "feedBeden": 8928,
@@ -570,24 +571,23 @@
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 2130,
-    "dolu": 2036,
+    "dolu": 2118,
     "sayfaTek": 0,
-    "gizli": 94,
+    "gizli": 12,
     "neden": {
-     "okuma-eski": 91,
-     "sayfada-stok-yok": 1,
-     "henuz-okunmadi": 2
+     "sayfada-stok-yok": 2,
+     "okuma-eski": 10
     },
     "kat": {
      "ayakkabi": {
       "toplam": 1536,
-      "dolu": 1452,
-      "gizli": 84
+      "dolu": 1524,
+      "gizli": 12
      },
      "bot": {
       "toplam": 594,
-      "dolu": 584,
-      "gizli": 10
+      "dolu": 594,
+      "gizli": 0
      }
     }
    }
@@ -599,11 +599,11 @@
    "lm": "Tue, 22 Dec 2026 21:17:49 GMT",
    "items": 67944,
    "products": 22481,
-   "rows": 52,
+   "rows": 51,
    "sayac": {
-    "gercek": 54,
+    "gercek": 53,
     "sahte": 0,
-    "yeni": 21490,
+    "yeni": 21491,
     "toplu": 0
    },
    "kesik": {},
@@ -704,7 +704,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 5552,
     "feedBeden": 0,
@@ -1040,7 +1040,7 @@
    "sayac": {
     "gercek": 8,
     "sahte": 0,
-    "yeni": 8221,
+    "yeni": 8219,
     "toplu": 0
    },
    "kesik": {},
@@ -1144,7 +1144,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1173,7 +1173,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1202,7 +1202,7 @@
     "toplu": 92
    },
    "kesik": {},
-   "secs": 0,
+   "secs": 1,
    "beden": {
     "bedenli": 52,
     "feedBeden": 0,
@@ -1264,7 +1264,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 5805,
     "feedBeden": 5801,
@@ -1501,8 +1501,8 @@
   }
  ],
  "ayni": {
-  "gizlenen": 1587,
-  "bedenIcinKalan": 1466,
+  "gizlenen": 1574,
+  "bedenIcinKalan": 1432,
   "yon": {
    "ayakkabidunyasi > sporthink": 159,
    "linens > tac": 222,
@@ -1527,372 +1527,20 @@
    "ayakkabidunyasi > puma": 26,
    "ayakkabidunyasi > fitmoda": 3,
    "ayakkabidunyasi > sportive": 99,
-   "sportive > columbia": 4,
    "flo > ayakkabidunyasi": 4,
    "sportive > flo": 38,
    "ayakkabidunyasi > flo": 45,
    "flo > fitmoda": 3,
    "flo > puma": 7,
-   "columbia > sportive": 12,
+   "columbia > sportive": 3,
    "puma > flo": 5,
    "saatsaat > jeanslab": 10
   }
  },
  "okStores": 22,
- "bedenAt": "2026-12-22T07:42:57.262Z",
+ "bedenAt": "2026-12-23T02:55:06.050Z",
  "bedenGizle": "[\"hotic\",\"jeanslab\",\"columbia\"]",
- "dusen": 50,
- "dusenler": [
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Eze Halı - Toprak - 80x150 cm",
-   "u": "https://www.madamecoco.com/eze-hali-toprak-80x150-cm-hali0000000141-102/",
-   "once": 1799.99,
-   "simdi": 629.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Eze Halı - Antrasit - 120x180 cm",
-   "u": "https://www.madamecoco.com/eze-hali-antrasit-120x180-cm-hali0000000141-244/",
-   "once": 2699.99,
-   "simdi": 1199.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Corbeau Welsoft Düz Tv Battaniye - Gri",
-   "u": "https://www.madamecoco.com/corbeau-welsoft-duz-tv-battaniye-gri-bat0000000180-123/",
-   "once": 1012.49,
-   "simdi": 494.99
-  },
-  {
-   "s": "gap",
-   "n": "GAP Kahverengi Slim Khaki Pantolon",
-   "u": "https://gap.com.tr/slim-khaki-pantolon-500357-kahverengi/",
-   "once": 2099.99,
-   "simdi": 1099.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Eze Halı - Ekru - 80x150 cm",
-   "u": "https://www.madamecoco.com/eze-hali-ekru-80x150-cm-hali0000000141-107/",
-   "once": 1199.99,
-   "simdi": 629.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Nord Tek Kişilik Sherpa Battaniye - Bej",
-   "u": "https://www.madamecoco.com/nord-tek-kisilik-sherpa-battaniye-bej-bat0000000088-149/",
-   "once": 1012.49,
-   "simdi": 659.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Under Armour Under Armour Cinch Waist Kadın Siyah Rüzgarlık ",
-   "u": "https://www.sporthink.com.tr/under-armour-rival-woven-kadin-siyah-ceket-1389502-001",
-   "once": 3999.99,
-   "simdi": 2899.99
-  },
-  {
-   "s": "jeanslab",
-   "n": "LACOSTE POLO",
-   "u": "https://www.jeanslab.com/polo-p-287431",
-   "once": 6990,
-   "simdi": 5242
-  },
-  {
-   "s": "jeanslab",
-   "n": "LACOSTE POLO",
-   "u": "https://www.jeanslab.com/polo-p-287505",
-   "once": 6990,
-   "simdi": 5242
-  },
-  {
-   "s": "jeanslab",
-   "n": "LACOSTE POLO",
-   "u": "https://www.jeanslab.com/polo-p-290041",
-   "once": 6990,
-   "simdi": 5242
-  },
-  {
-   "s": "flo",
-   "n": "Igor Igor Kadın Haki Yağmur Botu W10278 SOUL CARAMELO",
-   "u": "https://www.flo.com.tr/urun/igor-w10278-soul-caramelo-haki-kadin-yagmur-botu-101441923",
-   "once": 3959.9,
-   "simdi": 2969.93
-  },
-  {
-   "s": "flo",
-   "n": "Igor Igor Kadın Siyah Yağmur Botu W10278 SOUL CARAMELO",
-   "u": "https://www.flo.com.tr/urun/igor-w10278-soul-caramelo-siyah-kadin-yagmur-botu-101890196",
-   "once": 3959.9,
-   "simdi": 2969.93
-  },
-  {
-   "s": "flo",
-   "n": "Igor Igor Kadın Siyah Yağmur Botu CC173 TRAK MATE 90S (W10",
-   "u": "https://www.flo.com.tr/urun/igor-cc173-trak-mate-90s-w10-siyah-kadin-yagmur-botu-101441911",
-   "once": 3799.9,
-   "simdi": 2849.93
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kesim Çiçek Desenli Beli Bağcıklı Vi",
-   "u": "https://www.koton.com/rahat-kesim-cicek-desenli-beli-bagcikli-viskon-pijama-alti-cicek-desenli-4234978/",
-   "once": 1299.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Hummel Hummel T-Ic Ico Erkek Gri Sweatshirt 921835-7319",
-   "u": "https://www.sporthink.com.tr/hummel-t-ic-ico-erkek-gri-sweatshirt-921835-7319",
-   "once": 949.95,
-   "simdi": 749.95
-  },
-  {
-   "s": "sporthink",
-   "n": "Only Only Nora X-Long Puffer Kadın Siyah Dik Yaka Mont 15294",
-   "u": "https://www.sporthink.com.tr/only-nora-x-long-puffer-kadin-siyah-dik-yaka-mont-15294315-blk",
-   "once": 2649.99,
-   "simdi": 2099.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Fiance Tek Kişilik Pamuklu Baskılı Nevresim Seti",
-   "u": "https://www.madamecoco.com/fiance-tek-kisilik-pamuklu-baskili-nevresim-seti-pudra-nt0000000760-103/",
-   "once": 749.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Millard Tek Kişilik Pamuklu Baskılı Nevresim Set",
-   "u": "https://www.madamecoco.com/millard-tek-kisilik-pamuklu-baskili-nevresim-seti-tas-mavi-nt0000000761-240/",
-   "once": 749.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Adelaide Tek Kişilik Pamuklu Baskılı Çarşaflı Ne",
-   "u": "https://www.madamecoco.com/adelaide-tek-kisilik-pamuklu-baskili-carsafli-nevresim-takimi-mint-yesili-nt0000000653-529/",
-   "once": 1124.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "saatsaat",
-   "n": "Emporio Armani AJEGS2985-040 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/emporio-armani-erkek-bileklik-p-ajegs2985-040",
-   "once": 6228,
-   "simdi": 4982.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Emporio Armani AJEGS3039-040 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/emporio-armani-erkek-bileklik-p-ajegs3039-040",
-   "once": 6678,
-   "simdi": 5342.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Diesel DJDX1440-710 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/diesel-erkek-bileklik-p-djdx1440-710",
-   "once": 3984,
-   "simdi": 3187.2
-  },
-  {
-   "s": "saatsaat",
-   "n": "Diesel DJDX1434-040 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/diesel-erkek-bileklik-p-djdx1434-040",
-   "once": 3582,
-   "simdi": 2865.6
-  },
-  {
-   "s": "saatsaat",
-   "n": "Emporio Armani AJEGS2990-040 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/emporio-armani-erkek-bileklik-p-ajegs2990-040",
-   "once": 5784,
-   "simdi": 4627.2
-  },
-  {
-   "s": "saatsaat",
-   "n": "Fossil JOF00661-040 Erkek Kolye",
-   "u": "https://www.saatvesaat.com.tr/fossil-erkek-kolye-p-jof00661-040",
-   "once": 3474,
-   "simdi": 2779.2
-  },
-  {
-   "s": "saatsaat",
-   "n": "Emporio Armani AJEGS2212-040 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/emporio-armani-erkek-bileklik-p-ajegs2212-040",
-   "once": 4884,
-   "simdi": 3907.2
-  },
-  {
-   "s": "sportive",
-   "n": "Columbia Columbia Bar Split Crew Erkek Siyah Outdoor Sweatsh",
-   "u": "https://www.sportive.com.tr/columbia-bar-split-crew-erkek-siyah-outdoor-sweatshirt-cs0274-010/",
-   "once": 3979.9,
-   "simdi": 3183.92
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000572 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-erkek-bileklik-p-ckj35000572",
-   "once": 4830,
-   "simdi": 3864
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1750CZ-791 Kalpli Kadın Küpe",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kupe-p-mkc1750cz-791",
-   "once": 4932,
-   "simdi": 3945.6
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000080 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000080",
-   "once": 4218,
-   "simdi": 3374.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790474 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790474",
-   "once": 4146,
-   "simdi": 3316.8
-  },
-  {
-   "s": "saatsaat",
-   "n": "Fossil JF04089-040 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/fossil-erkek-bileklik-p-jf04089-040",
-   "once": 2598,
-   "simdi": 2078.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Fossil JF84068-040 Erkek Kolye",
-   "u": "https://www.saatvesaat.com.tr/fossil-erkek-kolye-p-jf84068-040",
-   "once": 2598,
-   "simdi": 2078.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790513 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790513",
-   "once": 5946,
-   "simdi": 4756.8
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790581 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790581",
-   "once": 4146,
-   "simdi": 3316.8
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790608 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790608",
-   "once": 3546,
-   "simdi": 2836.8
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790636 Erkek Kolye",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-kolye-p-thj2790636",
-   "once": 7152,
-   "simdi": 5721.6
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790626 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790626",
-   "once": 4146,
-   "simdi": 3316.8
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790625 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790625",
-   "once": 4146,
-   "simdi": 3316.8
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000056 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-erkek-bileklik-p-ckj35000056",
-   "once": 5442,
-   "simdi": 4353.6
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Transport Hike Gore-Tex Kadın Siyah Outdoor Bot 11",
-   "u": "https://www.sportive.com.tr/hoka-transport-hike-gore-tex-kadin-siyah-outdoor-bot-1172913-bblc-1/",
-   "once": 14499,
-   "simdi": 11599.9
-  },
-  {
-   "s": "sportive",
-   "n": "Hoka Hoka Clifton Pro Erkek Siyah Koşu Ayakkabısı 1176510-CC",
-   "u": "https://www.sportive.com.tr/hoka-clifton-pro-erkek-siyah-kosu-ayakkabisi-1176510-cckt-1/",
-   "once": 11599,
-   "simdi": 9279.9
-  },
-  {
-   "s": "sporthink",
-   "n": "Only Only New Camilla Quilt Fur Hood Coat Kadın Beyaz Kapüşo",
-   "u": "https://www.sporthink.com.tr/only-new-camilla-quilt-fur-hood-coat-kadin-beyaz-kapusonlu-mont-15304765-wht",
-   "once": 2199.99,
-   "simdi": 1799.99
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma St Runner V4 Mesh Erkek Siyah Sneaker Ayakkabı 399",
-   "u": "https://www.sportive.com.tr/puma-st-runner-v4-mesh-erkek-siyah-sneaker-ayakkabi-39966601-3/",
-   "once": 3749.9,
-   "simdi": 3187.42
-  },
-  {
-   "s": "hatemoglu",
-   "n": "Saykı Lacivert Dinamik Fit Kapüşonlu Şişme Mont",
-   "u": "https://www.hatemoglu.com/lacivert-dinamik-fit-kapusonlu-sisme-mont-p-27332010014a-005",
-   "once": 5598.4,
-   "simdi": 4798.4
-  },
-  {
-   "s": "sporthink",
-   "n": "The North Face The North Face Belleview Stretch Down Hoodie ",
-   "u": "https://www.sporthink.com.tr/the-north-face-belleview-stretch-down-hoodie-kadin-kahverengi-kapusonlu-mont-nf0a7uk5efu1",
-   "once": 7099.99,
-   "simdi": 6099.99
-  },
-  {
-   "s": "kutahyaporselen",
-   "n": "Kütahya Porselen Multi Günebakan 4 Parça 8 Cm Kase",
-   "u": "https://kutahyaporselen.com/kutahya-porselen-bone-multi-4-parca-8-cm-kase-5238",
-   "once": 399,
-   "simdi": 349
-  },
-  {
-   "s": "hatemoglu",
-   "n": "Hatemoğlu Kutulu 3'lü Pamuklu Erkek Boxer Seti",
-   "u": "https://www.hatemoglu.com/kutulu-3lu-pamuklu-erkek-boxer-seti-p-151320etc001-095",
-   "once": 749,
-   "simdi": 699
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pile Detaylı Cepli Kemerli Geniş Paça Sate",
-   "u": "https://www.koton.com/pile-detayli-cepli-kemerli-genis-paca-saten-pantolon-kahve-4145570/",
-   "once": 1599.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Modal Kumaş Loose Fit Beli Lastikli Cepli ",
-   "u": "https://www.koton.com/modal-kumas-loose-fit-cepli-genis-paca-palazzo-pantolon-ekru-4164932-1/",
-   "once": 1899.99,
-   "simdi": 1799.99
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
