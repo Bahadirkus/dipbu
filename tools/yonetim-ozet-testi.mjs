@@ -190,7 +190,7 @@ try {
     bak("fiyat: geçersiz değer, ürün ve işlem kabul edilmez", kotu.every(x => x === 400), kotu);
     const k1 = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 59.99 }), d1 = (await durum()).jeton_20, b1 = (await bul("jeton_20")).bekleyen, u1 = await f("jeton_20", "uygula"), d2 = (await durum()).jeton_20;
     bak("fiyat: kaydedilen bekler, mağaza onaylanınca yürürlüğe girer", k1.st === 200 && d1.fiyat === 49 && b1.fiyat === 59.99 && u1.st === 200 && d2.fiyat === 59.99 && !d2.eski && !(await bul("jeton_20")).bekleyen, [k1.j, d1, b1, d2]);
-    const erken = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(5) }); await sql("UPDATE fiyat SET bas = bas - ?", 12 * GUN);
+    const erken = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(5) }); await f("jeton_20", "basla"); await sql("UPDATE fiyat SET bas = bas - ?", 12 * GUN);
     const yalan = await f("jeton_20", "kaydet", { normal: 100, fiyat: 29.99, bitis: gunS(5) }), tarihsiz = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99 }), uzun = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(40) }), gecmis = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(-1) }), iyi = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(5) });
     await f("jeton_20", "uygula"); const d3 = (await durum()).jeton_20;
     bak("indirim: 10 gün uygulanmadan, uygulanmamış fiyattan, tarihsiz, geçmiş ya da 30 günden uzun olmaz; doğrusu eski fiyat ve tarihle gider", [erken, yalan, tarihsiz, uzun, gecmis].every(x => x.st === 400) && iyi.st === 200 && d3.fiyat === 29.99 && d3.eski === 59.99 && d3.bitis > Date.now(), [erken.j, yalan.j, tarihsiz.j, uzun.j, gecmis.j, iyi.j, d3]);
