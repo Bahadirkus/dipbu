@@ -95,6 +95,24 @@ async function appleBagla(env, stub, ic, kod, donus) {
 }
 // Apple, daha önce geçersiz olmuş belirtece de 200 döner
 async function appleIptal(env, a) { try { return (await appleIste(env, "revoke", a.c, { token: a.b, token_type_hint: "refresh_token" })).ok; } catch (e) { return false; } }
+/* Anahtar gerçekten geçerli mi: Apple'a bilerek geçersiz bir kod gönderilir. Anahtarı tanıyorsa "invalid_grant" (kod yanlış), tanımıyorsa "invalid_client"
+   der. Hiçbir hesaba dokunmaz. Geçerliyse haftada bir, değilse her uyanışta yeniden; sonucu /saglik ve yönetim sayfası gösterir, anahtar hiçbir yerde yazmaz. */
+export async function appleTik(env, D, t = Date.now()) {
+  if (!appleHazir(env)) return null;
+  const e = await appleDurum(D); if (e && e.ok && t - e.t < 7 * GUN) return null;
+  const s = { t, ok: false, hata: "" };
+  try {
+    for (const c of ["app.dipbu", "app.dipbu.web"].filter(c => String(env.APPLE_AUD || "").split(",").map(x => x.trim()).includes(c))) {
+      let r; try { r = await appleIste(env, "token", c, { grant_type: "authorization_code", code: "dipbu-anahtar-kontrolu" }); } catch (x) { throw new Error(/abort|timeout|network|fetch/i.test(String(x)) ? "ulasilamadi" : "anahtar-okunamadi"); }
+      const h = String(((await r.json().catch(() => ({}))) || {}).error || r.status).slice(0, 40); if (h !== "invalid_grant") throw new Error(c + ": " + h);
+    }
+    s.ok = true;
+  } catch (x) { s.hata = x.message; }
+  if (!s.ok && s.hata === "ulasilamadi" && e && e.ok) return null;   // bağlantı hatası, geçerli bilinen anahtarı bozuk göstermez
+  await D.ayarYaz("appleGiris", JSON.stringify(s)); return s;
+}
+async function appleDurum(D) { try { return JSON.parse(await D.ayarOku("appleGiris")) || null; } catch (e) { return null; } }
+export async function appleOzet(env, D) { const e = appleHazir(env) && D ? await appleDurum(D) : null; return { anahtar: !!env.APPLE_GIRIS_KEY, no: !!env.APPLE_GIRIS_KEY_ID, gecerli: !!(e && e.ok), t: e ? e.t : 0, hata: e ? e.hata : "" }; }
 const IPTAL_ARA = [10 * 60e3, 3600e3, 6 * 3600e3, GUN, 2 * GUN];   // iptal olmazsa yeniden deneme araları; sonra belirteç de silinir
 
 /* Eşitlenen veri: yalnızca bilinen alanlar, makul boyutlarda. Sunucu içeriğe bakmaz; yalnızca biçimi ve boyutu denetler. */

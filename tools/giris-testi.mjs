@@ -13,6 +13,7 @@ const disari = async req => {
   if (/oauth2\/v3\/certs|auth\/keys/.test(req.url)) return Response.json({ keys: [Object.assign(rsa.publicKey.export({ format: "jwk" }), { kid: "k1", alg: "RS256" })] });
   if (/appleid\.apple\.com\/auth\/(token|revoke)/.test(req.url)) {
     const g = Object.fromEntries(new URLSearchParams(await req.text())); g.yol = req.url.split("/").pop(); g.sir = sirDogru(g.client_secret); delete g.client_secret; ist.push(g);
+    if (!g.sir) return Response.json({ error: "invalid_client" }, { status: 400 });
     if (g.yol === "revoke") return new Response("", { status: iptalDurum });
     return /^kod-/.test(g.code) ? Response.json({ refresh_token: "yenile-" + g.code, id_token: "a." + b64({ sub: baskasi ? "baska" : g.code.slice(4) }) + ".b" }) : Response.json({ error: "invalid_grant" }, { status: 400 });
   }
@@ -20,7 +21,7 @@ const disari = async req => {
 };
 const kur = ek => new MF.Miniflare({ modules: [{ type: "ESModule", path: path.join(API, "__t.js"), contents: `import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Manken, Defter, Avatar, Bildirim };
 export class UyeT extends Uye { alarmT() { return this.alarm(); } async depoT() { return Object.fromEntries(await this.ctx.storage.list()); } }
-export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname !== "/__t") return W.fetch(r, env, ctx); const g = await r.json(), N = env.UYE.get(env.UYE.idFromName(g.n)); return Response.json({ r: (await N[g.m]()) ?? null }); } };` },
+export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__tik") { await W.scheduled({ scheduledTime: Date.UTC(2026, 11, 23, 6, 7) }, env, ctx); return new Response("ok"); } if (new URL(r.url).pathname !== "/__t") return W.fetch(r, env, ctx); const g = await r.json(), N = env.UYE.get(env.UYE.idFromName(g.n)); return Response.json({ r: (await N[g.m]()) ?? null }); } };` },
   ...fs.readdirSync(API).filter(f => f.endsWith(".js")).map(f => ({ type: "ESModule", path: path.join(API, f), contents: fs.readFileSync(path.join(API, f), "utf8") }))], modulesRoot: API, compatibilityDate: "2026-08-01", outboundService: disari,
   durableObjects: Object.fromEntries([["UYE", "UyeT"], ["MANKEN", "Manken"], ["DEFTER", "Defter"], ["AVATAR", "Avatar"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])),
   bindings: Object.assign({ GOOGLE_AUD: "gaud", APPLE_AUD: "app.dipbu,app.dipbu.web", GIRISSIZ_HAFTA: "0" }, ek) });
@@ -66,4 +67,11 @@ await dene(ANAHTAR, async ({ U, api, D, belge, depo }) => {
 });
 await dene({}, async ({ api, belge }) => { ist.length = 0; const a = await api("/uye/giris", { saglayici: "apple", token: belge("apple", "ali", "app.dipbu"), kod: "kod-ali" }), s = await api("/uye/sil", {}, a.j.oturum);
   bak("anahtar girilmeden giriş ve hesap silme eskisi gibi çalışır", a.st === 200 && s.st === 200 && s.j.ok && s.j.apple === "elle" && !ist.length, s.j); });
+const saglik = async (U, f) => { let s; await fetch(U + "/__tik"); for (let i = 0; i < 60; i++) { s = (await (await fetch(U + "/saglik")).json()).uye.appleIptal; if (f(s)) break; await new Promise(r => setTimeout(r, 50)); } return s; };
+await dene(ANAHTAR, async ({ U }) => { ist.length = 0; const s = await saglik(U, x => x.t), n = ist.length; await saglik(U, () => false);
+  bak("anahtar kontrolü: Apple anahtarı tanıyınca geçerli yazar, iki istemciyle, haftada bir; anahtar görünmez", s.gecerli && s.anahtar && s.no && !s.hata && n === 2 && ist.length === 2 && ist.map(i => i.sir).join() === "app.dipbu,app.dipbu.web" && !/PRIVATE|ANAHTAR123/.test(JSON.stringify(s)), [s, ist]); });
+await dene(Object.assign({}, ANAHTAR, { APPLE_GIRIS_KEY: ANAHTAR.APPLE_GIRIS_KEY.replace(/\n/g, " ") }), async ({ U }) => { const s = await saglik(U, x => x.t); bak("anahtar kontrolü: tek satıra yapıştırılmış anahtar da okunur", s.gecerli, s); });
+await dene(Object.assign({}, ANAHTAR, { APPLE_GIRIS_KEY_ID: "BASKA12345" }), async ({ U }) => { const s = await saglik(U, x => x.t); bak("anahtar kontrolü: Apple tanımazsa geçersiz", !s.gecerli && /invalid_client/.test(s.hata), s); });
+await dene(Object.assign({}, ANAHTAR, { APPLE_GIRIS_KEY: "bozuk" }), async ({ U }) => { const s = await saglik(U, x => x.t); bak("anahtar kontrolü: okunamayan anahtar geçersiz", !s.gecerli && s.hata === "anahtar-okunamadi" && !/bozuk/.test(JSON.stringify(s)), s); });
+await dene({}, async ({ U }) => { ist.length = 0; const s = await saglik(U, () => false); bak("anahtar kontrolü: anahtar yoksa Apple'a istek gitmez", !s.anahtar && !s.no && !s.gecerli && !s.t && !ist.length, s); });
 console.log(sonuc.filter(Boolean).length + "/" + sonuc.length + " geçti"); process.exit(sonuc.every(Boolean) ? 0 : 1);
