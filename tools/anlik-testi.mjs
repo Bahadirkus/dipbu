@@ -26,7 +26,7 @@ k = kur({ urun: () => cev(ld({ "@type": "Product", offers: [{ price: 500, availa
 k = kur({ urun: () => cev(ld({ "@type": "Product", offers: [{ price: 500, availability: IN }, { price: 700, availability: IN }] })) }); r = await k.oku(); bak("bedenlere göre farklı fiyat: tek fiyat söylenmez", r.bos === "veri", r);
 k = kur({ urun: () => cev(ld({ "@type": "Product", offers: { price: 500 } })) }); r = await k.oku(); bak("sayfa stoğu yazmıyorsa tahmin yok", r.bos === "veri", r);
 k = kur({ urun: () => cev("", 404) }); r = await k.oku(); bak("kalkmış ürün", r.yok === 1, r);
-for (const s of [403, 429, 503]) { k = kur({ urun: () => cev("", s) }); r = await k.oku(); const n = k.istek.length; const r2 = await k.oku(60 * 6e4, "https://www.koton.com/urun-2"); bak("engel " + s + ": mağazaya 24 saat istek gitmez", r.bos === "engel" && r2.bos === "engel" && k.istek.length === n, [r, r2]); }
+for (const s of [403, 406, 429, 503]) { k = kur({ urun: () => cev("", s) }); r = await k.oku(); const n = k.istek.length; const r2 = await k.oku(60 * 6e4, "https://www.koton.com/urun-2"); bak("engel " + s + ": mağazaya 24 saat istek gitmez", r.bos === "engel" && r2.bos === "engel" && k.istek.length === n, [r, r2]); }
 k = kur({ urun: () => cev("<title>Just a moment...</title>") }); r = await k.oku(); bak("doğrulama sayfası engeldir", r.bos === "engel", r);
 k = kur({ robots: cev("User-agent: *\nDisallow: /urun-"), urun: () => cev(ld(tek)) }); r = await k.oku(); bak("robots.txt izin vermiyorsa ürün sayfası istenmez", r.bos === "izin" && k.istek.length === 1, r);
 k = kur({ robots: cev("", 403), urun: () => cev(ld(tek)) }); r = await k.oku(); bak("robots.txt okunamıyorsa istenmez", r.bos === "izin" && k.istek.length === 1, r);
