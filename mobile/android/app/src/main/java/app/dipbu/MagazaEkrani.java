@@ -26,6 +26,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.SslErrorHandler;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -259,7 +260,12 @@ final class MagazaEkrani extends ComponentDialog {
         // Geri tuşu: sayfa açıkken mağazanın önceki sayfası, hazırlıkta ya da geçmiş bitince mağaza ekranı kapanır
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                if (!ortuAcik() && web != null && web.canGoBack()) web.goBack(); else kapat();
+                if (ortuAcik() || web == null || !web.canGoBack()) { kapat(); return; }
+                // Geride kalan ortaklık sayfası (boş beyaz) atlanır: ya mağazanın önceki sayfasına dönülür ya da pencere kapanır
+                WebBackForwardList l = web.copyBackForwardList();
+                int son = l.getCurrentIndex(), k = son - 1;
+                while (k >= 0 && !magazada(l.getItemAtIndex(k).getUrl())) k--;
+                if (k < 0) kapat(); else if (k == son - 1) web.goBack(); else web.goBackOrForward(k - son);
             }
         });
 

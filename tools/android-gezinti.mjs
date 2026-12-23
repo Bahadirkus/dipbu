@@ -141,6 +141,9 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     const x = (ekranXml().match(/text="[^"]+"/g) || []).join(" "); ok("sepete girmeyen ürün adıyla yazar", /Eklenemedi: Eklenmeyen ürün \(L\)/.test(x), x.slice(0, 250)); ekrandaDokun("Kapat"); await bekle(2000);
     // İlk sayfa daha yüklenirken geçilen ikinci sayfa "takıldı" sanılmamalı (yarıda kesilen yükleme yeni sayfayla karışıyordu)
     let tk = 0; const sn = []; for (let i = 0; i < 5; i++) { adbS("logcat", "-c"); await p.js(`Capacitor.Plugins.StoreCart.open(${J({ url: D + "?a=" + i, checkout: D + "?b=" + i, title: "Deneme", adim: 2, cover: 40, cart: 'return JSON.stringify({items:[{ok:true,n:"Birinci",sz:"M",u:"/a"}],count:1})' })}).catch(()=>{});0`); await kadar(() => /BITTI/.test(g()), 60000, 500); const y = g(); tk += (y.match(/takildi/g) || []).length; sn.push((y.match(/([\d.]+) BITTI/) || [])[1]); await bekle(1200); ekrandaDokun("Kapat"); await bekle(1500); }
+    // Mağaza sayfasının gerisinde yalnız ortaklık sayfası varsa geri tuşu boş sayfa göstermez, pencereyi kapatır
+    adbS("logcat", "-c"); await p.js(`Capacitor.Plugins.StoreCart.open(${J({ url: D, checkout: D, title: "Deneme", entry: "https://www.google.com/robots.txt", adim: 1, cover: 40, cart: 'return JSON.stringify({items:[{ok:true,n:"Birinci",sz:"M",u:"/a"}],count:1})' })}).catch(()=>{});0`); await kadar(() => /BITTI/.test(g()), 90000, 500); await bekle(1500); const gr = g(); for (let i = 0; i < 6 && /Kapat/.test(ekranXml()) ; i++) { ok("geri: ortaklık sayfası gösterilmez", !/google/.test(ekranXml())); tus("KEYCODE_BACK"); await bekle(2500); }
+    ok("geri: mağaza penceresi sonunda kapanır", !/text="Kapat"/.test(ekranXml()) && /MainActivity/.test(onde()), (gr.match(/ortaklik[^\n]*/g) || []).join(" | "));
     ok("ikinci sayfa takılmış sanılmaz (5 açılış)", !tk, tk + " takılma · sn: " + sn.join(", "));
   });
   await bol("kesinti", async () => {
