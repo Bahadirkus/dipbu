@@ -52,6 +52,24 @@ function genderOf(gr, name, store) {
 
 /* Kategori ÖNCE ürünün kendi adından çıkar; ad bir şey söylemiyorsa mağazanın kategori yoluna bakılır (geniş kovalar adı
    ezmesin: M&S'in "Cars Pamuklu Şapka"sı mağazada ayakkabı yolundadır). Yolun adı düzelttiği üç durum aşağıda. */
+/* Genel sözcükler (tools/collect.js) hiçbir şey bulamayınca bakılır; bu yüzden türü bilinen hiçbir ürünün yeri değişmez. Yalnızca adın ya da mağaza
+   yolunun açıkça söylediği tür yazılır (23 Aralık 2026: 1.817 tanınmayan ürünün incelemesi). Üst-alt takım gibi kendi kategorisi olmayanlar alınmaz. */
+const S0 = `(?<![${HARF}])`, S1 = `(?![${HARF}])`, EK = [
+  ["taki", `${S0}saat (kordon|kayış)(u|ı)?${S1}`],
+  ["malzeme", `${S0}(tekmeli[kğ]i?|termos|pilates|egzersiz (alet|lasti)|loop band|direnç lasti)`],
+  ["corap", `${S0}tozlu[kğ]u?${S1}`],
+  ["aksesuar", `${S0}(toka(sı|lar|ları)?( seti?)?|yaka çiçeği)$`],
+  ["spor", `${S0}formas[ıi]${S1}`],
+  ["tisort", `${S0}polo$`]
+].map(([k, r]) => [k, new RegExp(r)]);
+function ekTur(n, pt) {
+  const ad = kucuk(n).replace(/\s*\([^)]*\)\s*$/, "").trim(), yol = kucuk(pt.join(" > "));
+  for (const [k, re] of EK) if (re.test(ad)) return k === "tisort" && /(?<![a-zçğıöşü])örgü/.test(ad) ? "triko" : k;
+  if (/saç aksesuarları$/.test(yol)) return "aksesuar";
+  if (/iç giyim/.test(yol) && !/uyku/.test(yol) && new RegExp(`${S0}(üst|alt)(ü|ı)?$`).test(ad) && !/ (&|ve|-) | takım/.test(ad)) return "icgiyim";   // "Modal Termal Üst"
+  if (/^top$/.test(ad) && /giyim/.test(yol)) return "bluz";      // Jeanslab "TOP" [KADIN > GİYİM > TOP]; "Futbol Topu" değil
+  return null;
+}
 const GIYIM = /^(pantolon|gomlek|elbise|tisort|bluz|sweat|triko|spor|ceket|takim)$/;
 function kategori(catOf, cfg, n, pt) {
   const son = pt[pt.length - 1] || "", yol = kucuk(pt.join(" > "));
@@ -60,7 +78,7 @@ function kategori(catOf, cfg, n, pt) {
   if (/(^|\s)saat(ler)?$/.test(kucuk(pt[0]).trim())) return "taki";
   /* Ana bölüm "Kozmetik" ise ürün kozmetiktir (M&S "Body Butter" adındaki "body" yüzünden bluz sayılıyordu); çantası ve tokası kendi türünde kalır. */
   if (/^kozmetik(?![a-zçğıöşü])/.test(kucuk(pt[0]).trim())) { const a = catOf(n); return a === "canta" || a === "aksesuar" ? a : "kozmetik"; }
-  const p = (cfg.tipOnce && catOf(son)) || catOf(n) || catOf(n + " " + son) || catOf(pt.join(" "));
+  const p = (cfg.tipOnce && catOf(son)) || catOf(n) || catOf(n + " " + son) || catOf(pt.join(" ")) || ekTur(n, pt);
   /* Yalnız belli türleri satan mağaza (stores.json "turler": saatçiler, Hotiç): ad başka türe götürüyorsa ad yanıltmıştır, türü
      bilinmeyen ürün listeye alınmaz (Konyalı Saat "Classic Oxford Silver" bir saat kayışıdır, ayakkabı değil). */
   if (p && cfg.turler && !cfg.turler.includes(p)) return null;
