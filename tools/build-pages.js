@@ -66,6 +66,12 @@ const NAV = '<p><a href="/">Ana sayfa</a> · <a href="/kategoriler">Kategoriler<
 const crumbsLd = list => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x[0], item: ORIGIN + x[1] })) });
 
+// Ürünü olmayan kategori (Tesettür) listelerde ve site haritasında yer almaz; ürün gelince ilk yenilemede kendiliğinden döner. Adresi açılmaya devam eder.
+// Sayım katalog dizininden (indirimi olmayan ürün de sayılır: Banyo); dizin bu bilgisayarda yoksa yayındaki site haritasının kararı korunur.
+const KATVAR = (() => { try { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data", "katalog", "index.js"), "utf8"))(w); const m = Object.values(w.KATINDEX.m); return m.length ? k => m.some(o => o[k] > 0) : null; } catch (e) { return null; } })() ||
+  (() => { let h = ""; try { h = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8"); } catch (e) {} return k => !h || h.includes("/urun/" + k + "</loc>"); })();
+const DOLU = PRODUCTS.filter(p => deals.some(x => x.p === p.k) || KATVAR(p.k));
+
 /* ---------- sayfalar ---------- */
 const pages = [];
 const add = p => pages.push(p);
@@ -76,12 +82,12 @@ add({ url: "/", file: "index.html", title: HOME_T, desc: HOME_D, index: true, pr
   ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Dipbu", url: ORIGIN + "/", inLanguage: "tr" }],
   body: "<h1>" + HOME_T + "</h1><p>" + esc(HOME_D) + "</p>" + NAV +
     "<h2>Mağazalar</h2>" + ul(brandIds.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + " indirimleri</a>" + adetK((byBrand[k] || []).length) + "</li>")) +
-    "<h2>Kategoriler</h2>" + ul(PRODUCTS.map(p => '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a></li>")) +
+    "<h2>Kategoriler</h2>" + ul(DOLU.map(p => '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a></li>")) +
     "<h2>Markalar</h2>" + ul(pbIds.filter(k => PB[k].list.length >= 3).slice(0, 40).map(k => '<li><a href="/indirim/' + k + '">' + esc(PB[k].name) + " indirimleri</a></li>")) });
 
 add({ url: "/kategoriler", title: "Kategoriler", index: true, prio: "0.8",
-  desc: "Mont, bot, triko, takı, parfüm ve diğer " + PRODUCTS.length + " ürün kategorisinde hangi mağazada indirim olduğunu gör.",
-  body: "<h1>Kategoriler</h1>" + NAV + PGROUPS.map(g => "<h2>" + esc(g.name) + "</h2>" + ul(PRODUCTS.filter(p => p.g === g.k).map(p =>
+  desc: "Mont, bot, triko, takı, parfüm ve diğer " + DOLU.length + " ürün kategorisinde hangi mağazada indirim olduğunu gör.",
+  body: "<h1>Kategoriler</h1>" + NAV + PGROUPS.map(g => "<h2>" + esc(g.name) + "</h2>" + ul(DOLU.filter(p => p.g === g.k).map(p =>
     '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a>" + adetK(live.filter(c => (c.prod || []).includes(p.k)).length) + "</li>"))).join("") });
 
 { // Dipbu Home: ev ürünleri bölümü
@@ -132,7 +138,7 @@ PRODUCTS.forEach(p => {
     return;
   }
   const stores = new Set(list.map(c => c.brand)).size;
-  add({ url: "/urun/" + p.k, title: p.name + " indirimleri", index: true, prio: "0.8",
+  add({ url: "/urun/" + p.k, title: p.name + " indirimleri", index: DOLU.includes(p), prio: "0.8",
     desc: list.length ? p.name + " için bugün " + stores + " mağazada " + list.length + " kampanya var. Bitiş tarihlerini karşılaştır." : p.name + " indirimleri: mağazaların güncel fiyatlarını tek listede karşılaştır.",
     ld: [crumbsLd([["Dipbu", "/"], ["Kategoriler", "/kategoriler"], [p.name, "/urun/" + p.k]])],
     body: "<h1>" + esc(p.name) + " indirimleri</h1>" + NAV + ul(list.map(cLine)) +

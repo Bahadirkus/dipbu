@@ -21,8 +21,8 @@ const catOf = global.window.__dipbuCat, haric = global.window.__dipbuHaric;
 const { evKat, evOlcu } = require("./ev.js");   // Dipbu Home: ev ürünlerinin kategorisi ve ölçüsü
 /* Beden kuralı (20 Aralık 2026, tools/feed/beden.js): feed'inde beden olmayan üründe bedenler ürün sayfasından okunur
    (tools/feed/beden-oku.js, "beden-sayfa" dalı, BEDEN_FILE); doğrulanmış gerçek bedeni olmayan ürün bedenli
-   kategorilerde gizlenir (yalnızca tools/feed/beden-ayar.json "gizle" açıkken). */
-const BEDEN = require("./beden.js"), PENCERE = require("./pencere.js");
+   kategorilerde gizlenir (tools/feed/beden-ayar.json "gizle"; 22 Aralık'tan beri bütün mağazalarda açık). */
+const BEDEN = require("./beden.js"), KISA = require("./kisa-ad.js"), PENCERE = require("./pencere.js");
 const DOGRULA = require("./dogrula.js");
 const AYNI = require("./ayni.js");   // aynı ürün birden çok mağazadaysa yalnız ucuz olanı listelenir
 const AYIR = require("./ayir.js");   // aynı grupta ve renkte duran ayrı modeller; ad ile bağlantı denetimi
@@ -144,7 +144,7 @@ async function readStore(cfg, kopyadan) {
     let cs = g.cs.get(ck); if (!cs) g.cs.set(ck, cs = { b, renk, ad, im });
     g.v.push({ u, aff, cs, old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: renk, stock: /^in[ _]stock$/i.test(one(b, "availability")), gt: AYNI.barkod(one(b, "gtin")) });
   }, kopyadan);
-  const rows = [], prices = {};
+  const rows = [], prices = {}, KD = { n: 0, celiski: 0, ornek: [], yok: {} };   // KD: kategori denetimi (haftalık: tools/denetim.js --hafta)
   /* Bir grupta birden çok renk olabilir (Sportive, Sporthink, Ayakkabı Dünyası, GAP, M&S, Konyalı Saat): her renk
      AYRI ürün olur — kendi adı, fotoğrafları, bedenleri, stoğu ve fiyatıyla — ve aynı model kimliğini (md) taşır;
      listede tek kart, renk ürün sayfasında seçilir. İlk rengin adresi grubun adresidir (eski kayıtlar, favoriler,
@@ -265,7 +265,10 @@ async function readStore(cfg, kopyadan) {
       if (haric(n)) continue;
       /* "tipOnce" (FLO): mağazanın ürün tipi yolunun son adımı kesin ("Kısa Kollu Tişört", "Eşofman Altı"), addaki model
          kodu ise yanıltıyor ("… M SERENO PT", "… CROPPED BOMBER"): önce o adıma bakılır. Bütün kural: tools/feed/sinif.js */
-      p = SINIF.kategori(catOf, cfg, n, pt); if (!p || !n) continue;
+      p = SINIF.kategori(catOf, cfg, n, pt); const son = pt[pt.length - 1] || "";
+      if (!p && n) KD.yok[son] = (KD.yok[son] || 0) + 1;   // türü tanınmayan ürün listeye girmez, sayılır
+      if (!p || !n) continue;
+      KD.n++; if (SINIF.celiski(catOf, p, pt)) { KD.celiski++; if (KD.ornek.length < 12) KD.ornek.push([p, son, n.slice(0, 80), bu]); }
       /* Tesettür (stores.json "tesettur": true, Modanisa): mağaza ürünü "Tesettür Giyim" yolunda tutuyorsa ve ürün bir
          giyim parçasıysa Tesettür kategorisine girer. Şal, eşarp, ayakkabı ve çanta kendi kategorisinde kalır. */
       if (cfg.tesettur && /^tesettür giyim/.test(kucukTR(pt[0])) && /^(elbise|bluz|mont|ceket|triko|pantolon|tisort|gomlek|sweat|takim|spor)$/.test(p)) p = "tesettur";
@@ -288,7 +291,7 @@ async function readStore(cfg, kopyadan) {
       /* Renk: feed'in kendi "color" alanı (ham hâliyle; yorumlamayı tools/renk.js yapar). Kartta adı, fotoğrafı ve
          bağlantısı gösterilen seçeneğin (grubun ilk satırı) rengi yazılır — modelin diğer renkleri değil.
          Birçok mağazanın ürün adında renk yazmıyor (Koton, M&S, Columbia, Puma: %0–1), renk süzgeci bu alana dayanır. */
-      rk: (one(b, "color") || (inS.find(x => x.color) || {}).color || "").slice(0, 60) });
+      rk: (one(b, "color") || (inS.find(x => x.color) || {}).color || "").slice(0, 60), son: cfg.kisaAd ? pt[pt.length - 1] || "" : undefined });
   }
   // Aynı modelin renkleri (tools/feed/model.js): listede tek kart, renk ürün sayfasında seçilir
   const MD = modelKur(rows, cfg.kod ? new RegExp(cfg.kod) : null);
@@ -321,6 +324,12 @@ async function readStore(cfg, kopyadan) {
   const BZ = cfg.bolum === "ev" ? null : BEDEN.uygula(cfg, rows, BDURUM, Math.floor(Date.now() / 60000));
   if (cfg.sepetSayfa) { const z = SEPETTE.uygula(cfg.sepetSayfa, rows, prices, BDURUM, Math.floor(Date.now() / 60000)); if (z.aday.length) BADAY[cfg.store] = z.aday; console.log("     yalnız sepette geçerli fiyat: aday " + z.aday.length + ", sayfada görülen " + z.gorulen + ", feed ucuz kalmış, fiyatı sayfadan alınan " + z.duzelen + ", tükenen bedeni düşen " + z.tukenen); }
   rows.forEach(r => { delete r.gt; });
+  /* Adı "MONT" gibi yalnız tür olan ürün (stores.json "kisaAd": Jeanslab): feed'de renk yok, renk her gece okunan ürün sayfasından gelir
+     (beden-oku.js, durum.r); ad renk ve kimin için olduğuyla tamamlanır (kisa-ad.js). Renk birleştirmeden (modelKur) SONRA yazılır:
+     ayrı ürünler adları ve fiyatları benziyor diye tek model sayılmasın. */
+  if (cfg.kisaAd) { const RK = BDURUM.r || {}; let renk = 0, ad = 0;
+    rows.forEach(r => { if (!r.rk && RK[r.u]) { r.rk = RK[r.u].slice(0, 60); renk++; } const n = KISA.tamAd(r.n, { renk: r.rk, gr: r.gr, son: r.son }, catOf); if (n !== r.n) { r.n = n; ad++; } delete r.son; });
+    console.log("     sayfadan rengi gelen " + renk + ", kısa adı tamamlanan " + ad); }
   let sayfaFiyat = 0;
   { const f = BEDEN.sayfaFiyat(cfg, rows, prices, BDURUM, (global.__feedTazelik || {}).lm, Math.floor(Date.now() / 60000));
     if (f) sayfaFiyat = 1;
@@ -411,11 +420,13 @@ async function readStore(cfg, kopyadan) {
     return Math.max(0, Math.round(s));
   };
   const gor = GIZLE ? rows.filter(r => !r.gizli) : rows;   // gizlenen ürün listeye, kataloga ve aramaya girmez
+  // Mağazanın beden bildirmediği ürün (BILDIRMEZ): hiçbir listeye ve "aynı ürün" karşılaştırmasına girmez; favori ve sepet için gizli.js'e (x.yd) yazılır
+  const bedensiz = GIZLE ? rows.filter(r => BEDEN.BILDIRMEZ.has(r.gizli)) : []; bedensiz.forEach(r => { r.yd = 1; delete r.md; });
   rows.forEach(r => { delete r.gizli; });
   rows.forEach(r => { r.pz = puan(r); r.ol = olculen(r) ? 1 : 0; r.se = secilir(r) ? 1 : 0; if (olculen(r)) sayac.gercek++; else if (dususYok(r)) sayac.sahte++; else sayac.yeni++; });
   if (elenen) console.log("     seçili marka / ürün tipi dışında kalan satır: " + elenen);
-  return { items, groups: groups.size, gor: JSON.parse(JSON.stringify(gor)),   // kopya: satırlar feed metnini bellekte tutmasın (bütün mağazalar birlikte bekler)
-    prices, sayac, alanlar, sayfaFiyat, ilkOkuma: !!cfg.sayfaFiyat && !(BDURUM.fiyatBas || {})[cfg.store], degisti, beden: BZ ? BZ.sayac : undefined };
+  return { items, groups: groups.size, bedensiz: JSON.parse(JSON.stringify(bedensiz)), gor: JSON.parse(JSON.stringify(gor)),   // kopya: satırlar feed metnini bellekte tutmasın (bütün mağazalar birlikte bekler)
+    prices, sayac, alanlar, KD: cfg.bolum === "ev" ? null : KD, sayfaFiyat, ilkOkuma: !!cfg.sayfaFiyat && !(BDURUM.fiyatBas || {})[cfg.store], degisti, beden: BZ ? BZ.sayac : undefined };
 }
 
 /* Mağazanın listeleri: dip listesi (rows), sınırsız sayım (aday) ve katalog. Bütün mağazalar okunup daha ucuzu başka mağazada
@@ -589,12 +600,13 @@ function ayniAyikla(okunan, stores, report) {
   { const giz = new Set(OKUNAN.filter(o => o.r.bayat).map(o => o.cfg.store)); if (giz.size) { const H0 = hYukle(HF); for (const s of giz) for (const a of ["p", "seen", "dz"]) if (H[a]) { if ((H0[a] || {})[s]) H[a][s] = H0[a][s]; else delete H[a][s]; }
     DUSENLER.splice(0, DUSENLER.length, ...DUSENLER.filter(d => !giz.has(d.s))); } }
   ayniAyikla(OKUNAN, stores, report);
+  // kat (toplu düşüş uyarısı, pencere.js): beden vermeyi bırakan mağazanın gizlenen ürünleri sayılmaz ki haber gelsin; bedeni baştan vermediği bilinen mağaza (sayfaYok) uyarı üretmez
   for (const { cfg, r, tz, secs, kopya } of OKUNAN) {
-    if (r.gor) { Object.assign(r, secim(r.gor)); r.gor = null; }
+    if (r.gor) { const bz = r.gor.length || !r.bayat ? r.bedensiz || [] : []; Object.assign(r, secim(r.gor)); r.katalog = r.katalog.concat(bz); r.gor = r.bedensiz = null; }
     const ok = !r.error && (r.katalog.length > 0 || !!r.bayat);   // okunan mağazada indirimli ürün kalmadıysa (ya da mağaza gizlendiyse) eski listesi eski fiyatlarla yerinde kalmaz
     if (tz.lm || tz.etag) console.log("     feed üretim: " + (tz.lm || "-") + (tz.etag ? " · etag " + tz.etag : ""));
     if (r.alanlar) console.log("     feed alanları: " + r.alanlar);
-    report.stores.push({ store: cfg.store, ok, etag: tz.etag || "", lm: tz.lm || "", items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, kat: r.katalog && !r.error ? r.katalog.length : undefined, sayac: r.sayac, kesik: r.kesik, secs, error: r.error, kopya, beden: r.beden, gizli: r.bayat, dogrulama: r.dogrulama && { sonuc: r.dogrulama.sonuc, art: r.dogrulama.art, az: r.dogrulama.az, ort: r.dogrulama.ort, kayip: r.dogrulama.kayip }, sayfaFiyat: r.sayfaFiyat || undefined });
+    report.stores.push({ store: cfg.store, ok, etag: tz.etag || "", lm: tz.lm || "", items: r.items || 0, products: r.groups || 0, rows: (r.rows || []).length, kat: r.katalog && !r.error ? r.katalog.length - (((r.beden || {}).neden || {})["feed-yer-tutucu"] || 0) : undefined, sayac: r.sayac, kesik: r.kesik, secs, error: r.error, kopya, beden: r.beden, gizli: r.bayat, dogrulama: r.dogrulama && { sonuc: r.dogrulama.sonuc, art: r.dogrulama.art, az: r.dogrulama.az, ort: r.dogrulama.ort, kayip: r.dogrulama.kayip }, sayfaFiyat: r.sayfaFiyat || undefined });
     console.log((ok ? "OK   " : "ATLA ") + cfg.store + ": " + (r.error || (r.items + " satır, " + r.groups + " ürün, seçilen " + r.rows.length + (r.sayac ? " (ölçümle doğrulanan " + r.sayac.gercek + ", düşüşü ölçülmeyen " + r.sayac.sahte + ", geçmişi yok " + r.sayac.yeni + ")" : "") +
       (r.kesik && Object.keys(r.kesik).length ? ", katalog sınırına takılan: " + Object.entries(r.kesik).sort((x, y) => y[1] - x[1]).map(x => x[0] + " " + x[1]).join(", ") : ""))));
     if (ok) {
@@ -604,6 +616,7 @@ function ayniAyikla(okunan, stores, report) {
       fs.writeFileSync(path.join(raw, cfg.store + ".katalog.json"), JSON.stringify({ store: cfg.store, at: tz.okundu || report.at, rows: r.katalog }));
     }
   }
+  { const bz = report.stores.filter(s => s.beden && s.beden.gizli && BEDEN.gizle(s.store)).map(s => s.store + " " + s.beden.gizli); console.log("bedeni bilinmediği için gizlenen: " + (bz.join(", ") || "yok")); }
   report.okStores = report.stores.filter(s => s.ok).length;
   report.bedenAt = BDURUM.at || ""; report.bedenGizle = BEDEN.gizleAyar();
   /* Sayfası okunacak ürünler: katalog dalına yazılır (beden-oku.js oradan okur). Feed'i bu sefer okunamayan mağazanın
@@ -614,6 +627,8 @@ function ayniAyikla(okunan, stores, report) {
     for (const k of Object.keys(eski)) if (!okunan.has(k)) s2[k] = eski[k];
     Object.assign(s2, BADAY);
     fs.mkdirSync(KD, { recursive: true }); fs.writeFileSync(f, JSON.stringify({ at: report.at, s: s2 })); }
+  { const s = {}; for (const { cfg, r } of OKUNAN) if (r.KD && r.KD.n) s[cfg.store] = Object.assign(r.KD, { yok: Object.fromEntries(Object.entries(r.KD.yok).sort((a, z) => z[1] - a[1]).slice(0, 15)) });
+    fs.writeFileSync(path.join(ROOT, "data", "katalog", "denetim-kategori.json"), JSON.stringify({ at: report.at, s })); }
   hYaz(HF, H, gun);
   fs.writeFileSync(process.env.DUSEN_FILE || path.join(os.tmpdir(), "dipbu-dusenler.json"), JSON.stringify({ at: report.at, d: DUSENLER }));
   console.log("fiyatı düşen: " + DUSENLER.length + " ürün" +
