@@ -3,7 +3,7 @@
 const fs = require("fs"), os = require("os"), path = require("path"), assert = require("assert");
 const S = require("./sec"); let n = 0; const t = (ad, k) => { assert.ok(k, ad); n++; };
 const GUN = "2026-12-22", SIMDI = Date.parse("2026-12-22T13:40:00+03:00");   // Salı: onaylı günü
-const urun = (i, o = {}) => ({ s: "m" + i, b: "Marka" + i, n: "Kadın Kaban " + i, now: 1000, old: 5000, p: ["mont", "bot", "triko", "ceket", "canta", "gomlek"][i % 6], g: ["kadin"], u: "https://x/" + i, img: "https://x/" + i + ".jpg", sz: ["S", "M", "L", "XL"], dip: 1000, tk: 8, dd: 1, onc: 1500 + i * 100, ...o });
+const urun = (i, o = {}) => ({ s: "m" + i, b: "Marka" + i, n: "Kadın Kaban " + i, now: 1000, old: o.onc || 1500 + i * 100, p: ["mont", "bot", "triko", "ceket", "canta", "gomlek"][i % 6], g: ["kadin"], u: "https://x/" + i, img: "https://x/" + i + ".jpg", sz: ["S", "M", "L", "XL"], dip: 1000, tk: 8, dd: 1, onc: 1500 + i * 100, ...o });
 const kur = l => ({ DEALS: l, BRANDS: {}, IMG_OK: Object.fromEntries(l.map(x => [x.s, true])), PRODUCT_SEEN: Object.fromEntries(l.map(x => [x.s, "2026-12-22T12:24"])) });
 const G0 = l => { const g = {}; l.forEach(x => { (g[x.s] = g[x.s] || {})[x.u] = x.gec || [[1, x.onc], [9, x.now]]; }); return s => g[s]; };
 const sec = (l, d = {}, simdi = SIMDI) => S.onayliSec(kur(l), GUN, d, G0(l), simdi).map(x => x.u.slice(10));
@@ -12,6 +12,7 @@ t("dört uygun ürün seçilir, en çok düşen başta", sec(dort).join() === "3
 const cik = (ad, o) => t(ad, !sec([...dort, urun(4, { onc: 4000, ...o })]).includes("4"));
 cik("çocuk ürünü yok", { g: ["cocuk"] }); cik("iç giyim yok", { p: "icgiyim" }); cik("ev ürünü yok", { p: "evsofra" }); cik("üç bedenli giysi yok", { p: "gomlek", sz: ["S", "M", "L"] });
 cik("eski düşüş yok", { dd: 3 }); cik("daha ucuzu ölçülmüşse yok", { dip: 800 }); cik("%20'den az düşüş yok", { onc: 1200 }); cik("mağazanın yazdığı eski fiyat düşüş sayılmaz", { onc: undefined, gec: [[1, 1000]] });
+cik("mağazanın eski fiyatı kaydımızdan farklıysa yok", { old: 2000 });
 cik("kısa süreli zam düşüş sayılmaz (önceki en düşük fiyat ölçüt)", { gec: [[1, 1050], [7, 4000], [9, 1000]] });
 t("geçmişi okunamayan mağaza alınmaz", S.onayliSec(kur(dort), GUN, {}, () => null, SIMDI).length === 0);
 t("eski veriyle paylaşılmaz", sec(dort, {}, SIMDI + 20 * 3600e3).length === 0);
