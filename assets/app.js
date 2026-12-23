@@ -3719,6 +3719,7 @@
     const son = UYE.at ? new Date(UYE.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
     return '<section class="section"><h2 class="pr-baslik">Hesap</h2><div class="p-card pr-kupon">' + kuponSatiri(HAK) + "</div>" +
       '<div class="p-card pr-grup"><button class="p-row" data-uye-esitle><span>Cihazlarımı şimdi eşitle' + (son ? "<br><small>Son eşitleme: " + esc(son) + "</small>" : "") + "</span></button>" +
+      (SATIN ? '<button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button>' : "") +
       '<button class="p-row" data-uye-cikis><span>Çıkış yap</span></button></div></section>';
   }
   const girisDugmeleri = () => { const y = girisYollari(); return '<div class="uye-giris">' +
@@ -4013,13 +4014,14 @@
     return y ? [fiyatTL("plus_yillik") ? "aylık " + tlYazi(Math.ceil(y / 12 * 100 - 1e-6) / 100) : "", n > 0 ? "%" + n + " daha ucuz" : ""].filter(Boolean).join(" · ") : "";
   }
   const jetonNot = (u, n) => { const x = ucuzluk(fiyatSayi(fiyatYazi(u)) / n, fiyatSayi(fiyatYazi("jeton_20")) / 20); return x > 0 ? "jetonu %" + x + " daha ucuz" : ""; };
+  // Her ekran açılışında mağazaya yeniden sorulur: yönetimden değişen fiyat, uygulama kapatılıp açılmadan da görünsün (gelene kadar son bilinen fiyat durur)
   let fiyatSorgu = null;
   function satinFiyatlar() {
     if (!SATIN) return Promise.resolve();
     return fiyatSorgu || (fiyatSorgu = Promise.resolve().then(() => SATIN.urunler({ urunler: Object.keys(FIYAT_ILK) })).then(r => {
-      const l = ((r && r.urunler) || []).filter(u => FIYAT_ILK[u.urun] && u.fiyat); l.forEach(u => { FIYAT_MAGAZA[u.urun] = u.fiyat; });
-      if (l.length < Object.keys(FIYAT_ILK).length) fiyatSorgu = null;   // eksik geldi: ekran yeniden açılınca bir daha sorulur
-      if (l.length) { jetonCiz(); document.querySelectorAll(".hak-limit [data-satin] b").forEach(b => { b.innerHTML = fiyatHtml(b.closest("[data-satin]").dataset.satin); }); }
+      const l = ((r && r.urunler) || []).filter(u => FIYAT_ILK[u.urun] && u.fiyat), yeni = l.filter(u => FIYAT_MAGAZA[u.urun] !== u.fiyat); yeni.forEach(u => { FIYAT_MAGAZA[u.urun] = u.fiyat; });
+      fiyatSorgu = null;
+      if (yeni.length) { jetonCiz(); document.querySelectorAll(".hak-limit [data-satin] b").forEach(b => { b.innerHTML = fiyatHtml(b.closest("[data-satin]").dataset.satin); }); }
     }).catch(() => { fiyatSorgu = null; }));
   }
   function hakLimitHtml(L, sayfa) {
