@@ -30,8 +30,8 @@ class Sayfa {
     await new Promise((r, x) => { s.ws.onopen = r; s.ws.onerror = () => x(new Error("ws")); });
     await s.gonder("Runtime.enable"); return s;
   }
-  gonder(method, params = {}) { const id = ++this.no; return new Promise((r, x) => { this.bek.set(id, r); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.bek.delete(id)) x(new Error("zaman: " + method)); }, 20000); }); }
-  async js(kod) { const r = await this.gonder("Runtime.evaluate", { expression: kod, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.result && r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result && r.result.result ? r.result.result.value : undefined; }
+  gonder(method, params = {}) { const id = ++this.no; return new Promise((r, x) => { this.bek.set(id, r); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.bek.delete(id)) x(new Error("zaman: " + method + " " + String(params.expression || "").slice(0, 80))); }, 60000); }); }
+  async js(kod) { const t = Date.now(), r = await this.gonder("Runtime.evaluate", { expression: kod, awaitPromise: true, returnByValue: true, userGesture: true }); if (Date.now() - t > 5000 && !/setTimeout|import\(/.test(kod)) console.log("    yavaş yanıt " + (Date.now() - t) + " ms: " + kod.slice(0, 60)); if (r.result && r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result && r.result.result ? r.result.result.value : undefined; }
   kapat() { try { this.ws.close(); } catch (e) {} }
 }
 // Soğuk açılışta bağlanılan sayfa yenilenebilir ve yanıt vermez olur: yanıt vermeyen bağlantı bırakılır, yeniden bağlanılır
