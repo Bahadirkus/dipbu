@@ -481,8 +481,8 @@ export class Defter extends DurableObject {
   _fiyatMagazaYaz(ad, m) { this.ayarYaz(ad === "google" ? "fiyat_google" : "fiyat_magaza", JSON.stringify(m)); }
   fiyatBakilsin(ad) { const m = this.fiyatMagazaDurum(ad); return !m.t || !!m.hata || Object.values(m.urun || {}).some(u => u.aday) || Object.values(this._bekleyen()).some(b => ((b.gonder || {})[ad] || {}).durum === "gitti"); }
   fiyatOkunamadi(ad, neden) { this._fiyatMagazaYaz(ad, Object.assign(this.fiyatMagazaDurum(ad), { hata: String(neden).slice(0, 200), hataAt: Date.now() })); }
-  // Fiyatı defterdekinden farklı ürün sayısı
-  fiyatFarkli(ad) { return Object.entries(this.fiyatMagazaDurum(ad).urun || {}).filter(([u, x]) => URUN[u] && x.fiyat !== this._fiyatSimdi(u).fiyat).length; }
+  // Fiyatı defterdekinden farklı ürünler: { urun: mağazadaki fiyat }
+  fiyatFarkli(ad) { return Object.fromEntries(Object.entries(this.fiyatMagazaDurum(ad).urun || {}).filter(([u, x]) => URUN[u] && x.fiyat !== this._fiyatSimdi(u).fiyat).map(([u, x]) => [u, x.fiyat])); }
   /* o: { urun: { fiyat, sonraki } }. Defter App Store'u izler: bekleyen fiyat orada görününce yürürlüğe girer, kayıt ürünün satıldığı bütün mağazalarda
      görününce kapanır. Google Play'in farklı fiyatı deftere geçmez, yönetimde fark olarak görünür. App Store'da bizden habersiz değişen fiyat, en az 10 dakika arayla
      iki okumada aynıysa deftere geçer: tek bir eski ya da hatalı cevap kaydı bozmaz. */
