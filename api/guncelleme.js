@@ -45,3 +45,21 @@ export async function guncellemeTik(env, D, simdi = Date.now(), cek = fetch) {
     return yaz({ n: S.n + 1, hata: "", bitis: b, ilk: S.ilk || simdi });
   } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
 }
+/* Gece sayfa okuması (beden.yml): GitHub zamanlaması 22 Aralık'ta 6 saat geç başladığı için bunu da Worker başlatır. TR 03:07'den 09:00'a kadar her
+   uyanışta bakılır: o gün tam okuma bitmediyse ve süren okuma yoksa başlatılır, günde en çok 2 kez. Hızlı okuma ("(hızlı)") tam okuma sayılmaz.
+   GitHub'ın 06:10 zamanlaması yedektir; tam okuma yapıldıysa kendiliğinden durur. Durum "gece" ayarında. */
+const GECE = "https://api.github.com/repos/" + DEPO + "/actions/workflows/beden.yml";
+export async function geceTik(env, D, simdi = Date.now(), cek = fetch) {
+  const tr = new Date(simdi + 3 * SAAT), saat = tr.getUTCHours(), gun = tr.toISOString().slice(0, 10); if (!D || !env.GITHUB_ANAHTAR || saat < 3 || saat >= 9) return null;
+  let S = {}; try { S = JSON.parse(await D.ayarOku("gece")) || {}; } catch (e) {} if (S.gun !== gun) S = { gun, n: 0 }; if (S.tamam) return S;
+  const yaz = async o => { Object.assign(S, o, { t: simdi }); await D.ayarYaz("gece", JSON.stringify(S)); return S; }, bas = baslik(env);
+  try {
+    const r = await cek(GECE + "/runs?branch=main&per_page=20", { headers: bas }); if (!r.ok) return yaz({ hata: "GitHub HTTP " + r.status });
+    const L = (await r.json()).workflow_runs || [], bugun = L.filter(x => Date.parse(x.created_at) >= Date.parse(gun + "T00:00:00Z") && !/\(hızlı\)/.test(x.display_title || ""));
+    if (bugun.some(x => x.conclusion === "success")) return yaz({ tamam: simdi, hata: "" });
+    if (L.some(x => x.status !== "completed" && simdi - Date.parse(x.created_at) < 6 * SAAT)) return S;
+    if (S.n >= 2) return S;
+    const y = await cek(GECE + "/dispatches", { method: "POST", headers: bas, body: JSON.stringify({ ref: "main" }) });
+    return yaz(y.ok ? { n: S.n + 1, hata: "" } : { hata: "GitHub HTTP " + y.status });
+  } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
+}

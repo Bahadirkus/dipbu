@@ -11,7 +11,7 @@
   const EVERY = Math.min(7, Math.max(1, parseInt(SITE.updateEveryDays, 10) || 1));
   const BRANDS = window.BRANDS || {};
   const IMG_OK = window.IMG_OK || {};   // ürün fotoğrafı izni olan mağazalar (data/campaigns.js sonu)
-  const RAW = window.CAMPAIGNS || [];
+  const RAW = (window.CAMPAIGNS || []).filter(c => !c.gor || Date.now() - Date.parse(c.gor) < 1728e5);   // 48 saattir mağazada doğrulanmayan kampanya gösterilmez (tools/kampanya)
   const PRODUCTS = window.PRODUCTS || [];
   const PGROUPS = window.PRODUCT_GROUPS || [];
   const PMAP = Object.fromEntries(PRODUCTS.map(p => [p.k, p]));
@@ -163,7 +163,8 @@
       if (!c.end) return { kind: "open", started: s };           // sezon indirimi başladı, bitişi açıklanmadı
     }
     if (!c.end) return { kind: "open" };
-    const e = parseDay(c.end), eod = new Date(e.getFullYear(), e.getMonth(), e.getDate(), 23, 59, 59);
+    // son: gün içinde biten kampanyanın bitiş anı (tools/kampanya); yoksa son günün sonuna kadar
+    const an = c.son ? new Date(c.son) : null, e = an ? new Date(an.getFullYear(), an.getMonth(), an.getDate()) : parseDay(c.end), eod = an || new Date(e.getFullYear(), e.getMonth(), e.getDate(), 23, 59, 59);
     if (eod < now) return { kind: "expired" };
     return { kind: "active", daysLeft: dDiff(t0, e), endDate: e, msLeft: eod - now };
   }
@@ -1122,7 +1123,7 @@
             const a = o.r[y[0] + i];
             if (dkOK && a[5] != null && a[5] >= 0) { const dx = D[a[5]] && dip[D[a[5]].u]; if (dx) { dx.at = a[6] || 0; if (!dx.rk && a[7]) dx.rk = a[7]; h.push(dx); continue; } }
             const gk = a[2] || "", g = gO[gk] || (gO[gk] = gk.split("").map(c => KATG[c]).filter(Boolean));
-            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, rk: a[7] || 0, md: a[8] || "", _k: s2, _p: part, _i: i, _n: ord, _r: y[0] + i };
+            const x = { s: s2, b: o.b[a[4]] || BRANDS[s2].name, p, now: a[9] || a[0], old: a[1] || a[0], g, sz: a[3] ? a[3].split("|") : [], kat: 1, hafif: 1, at: a[6] || 0, rk: a[7] || 0, md: a[8] || "", _k: s2, _p: part, _i: i, _n: ord, _r: y[0] + i };
             x.eff = x.now; x.ref = x.old; x.pct = x.old > x.now ? Math.round((1 - x.now / x.old) * 100) : 0;
             bedenAyikla(x);
             if (x.sz.length) { x.szt = szTok(x); yasKoy(x); }
@@ -1164,7 +1165,9 @@
     const ad = katAd(x._k, x.p, x._p), d = katVar(x._k, x.p, x._p);
     if (!d) { if (KS[ad] === "bad") return false; katLoad(ad); return null; }
     const tam = katPart(x._k, x.p, d)[x._i];
-    if (!tam || tam.now !== x.now) { if (!katTazele()) SUZ = false; setTimeout(soft, 0); return null; }
+    if (!tam || tam.kf !== x.now) {   // kf: katalogdaki fiyat; now, sepette geçerli fiyatta etiket ve mağazadan okunan yeni fiyatla değişir
+      if (!katTazele()) SUZ = false; setTimeout(soft, 0); return null;
+    }
     return dipMap()[tam.u] || tam;
   }
   const ISK_KART = '<div class="isk-k" aria-hidden="true"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div>';
@@ -1216,7 +1219,7 @@
   function katPart(s2, p, d) {
     if (!d._x) d._x = d.r.map(a => {
       const u = d.ub + a[3];
-      const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], old: a[2] || a[1], p,
+      const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], kf: a[1], old: a[2] || a[1], p,
         g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean), u, img: a[4] && IMG_OK[s2] ? d.ib + a[4] : "",
         sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1, md: a[10] || "", rs: a[11] || 0, et: a[12] || 0 };
       anlUygula(etiketli(x)); anlTutar(x);
@@ -2908,7 +2911,7 @@
   function campNote(title, items, opts, open) {
     if (!items.length) return "";
     return '<section class="section"><details class="camps"' + (open ? " open" : "") + "><summary><span>" + title + "</span><b>" + items.length + "</b>" + I.chev + "</summary>" + list(items, opts) +
-      '<p class="note">Kampanya bilgileri duyurulara dayanır; geçerliliğini mağazanın sitesinde kontrol et.</p></details></section>';
+      '<p class="note">Kampanyalar mağazanın kendi sitesinden okunur. Ödemeden önce koşullarını mağazada kontrol et.</p></details></section>';
   }
   const seenText = s => { const v = s ? (window.PRODUCT_SEEN || {})[s] : window.PRODUCTS_SEEN_AT; return v ? fDay(parseDay(v.slice(0, 10))) + " " + v.slice(11, 16) : ""; };
   function scrFinds(params) {
@@ -3075,6 +3078,7 @@
     if (kat === "gomlek" && stil === "resmi" && /\bkisa kol/.test(ad)) stil = "sik";
     if (kat === "elbise" && tur !== "abiye" && SPOR_ELBISE.test(ad)) { if (tur !== "etek") tur = "spor"; stil = "spor"; }   // tenis elbisesi, kayak tulumu günlük elbise değildir
     if (kat === "mont" && tur === "kaban" && /\b(kapusonlu|sisme|suya dayanikli)\b/.test(ad)) stil = "gunluk";
+    if (kat === "ayakkabi" && tur === "terlik" && /\babiye\b/.test(ad)) stil = "resmi";   // abiye sandalet yaz tatili kombinine önerilmez
     if (kat === "ceket" && tur === "blazer" && /\b(denim|kot|jean)\b/.test(ad)) { tur = "kot"; stil = "gunluk"; }
     // Moda taytı (ispanyol paça, jean, krep) günlüktür; adında spor geçen tayt ve şort spordur
     if (kat === "pantolon" && (tur === "tayt" || tur === "sort") && /\b(spor|training|antrenman|kosu|running|fitness|gym|yoga|pilates|dikissiz|toparlayici|biker|basketbol|futbol|tenis)\b/.test(ad)) stil = "spor";
@@ -6881,7 +6885,7 @@
     return { tab: "sana", html: appbarRoot("Sana özel") +
       (editing ? picker : summary) +
       (editing && params.duzenle === "1" ? "" : sections) + (sections ? "" : empty("👆", "Yukarıdan seç", "Seçtiğin kartın ve üyeliğin kampanyaları burada listelenir.")) +
-      '<p class="note">DenizBank kredi kartları 6 Aralık 2026 itibarıyla Maximum programında; DenizBank kartın varsa Maximum seçeneğini işaretle. Turkcell kampanyalarında operatörün sitesinde bitiş tarihi yazmıyor; mağazada sormanı öneririz. Taksit kampanyaları indirim değil, ödeme kolaylığıdır. Seçimlerin sadece bu cihazda saklanır.</p>' };
+      '<p class="note">DenizBank kredi kartları 6 Aralık 2026 itibarıyla Maximum programında; DenizBank kartın varsa Maximum seçeneğini işaretle. Taksit kampanyaları indirim değil, ödeme kolaylığıdır. Seçimlerin sadece bu cihazda saklanır.</p>' };
   }
 
   // --- Favoriler: Kampanyalarım · Mağazalarım · Ürünlerim ---
@@ -7021,8 +7025,9 @@
   function remindInfo(c) {
     const s = c.st;
     if (s.kind === "soon") return { date: s.startDate, hour: 9, title: c.b.name + " indirimi bugün başlıyor", label: "Başlayınca hatırlat", when: fLong(s.startDate) + " sabah 09:00" };
-    if (s.kind === "active" && s.daysLeft >= 1) return { date: s.endDate, hour: 10, title: c.b.name + ": kampanyanın son günü", label: "Bitmeden hatırlat", when: "son gün, " + fLong(s.endDate) + " saat 10:00" };
-    if (s.kind === "active" && s.daysLeft === 0 && new Date().getHours() < 17) return { date: s.endDate, hour: 18, title: c.b.name + ": kampanya bu gece bitiyor", label: "Akşam hatırlat (18:00)", when: "bugün saat 18:00" };
+    const bit = c.son ? new Date(c.son).getHours() : 24;   // gün içinde bitiyorsa hatırlatma bitişten sonraya kalmasın
+    if (s.kind === "active" && s.daysLeft >= 1 && bit > 10) return { date: s.endDate, hour: 10, title: c.b.name + ": kampanyanın son günü", label: "Bitmeden hatırlat", when: "son gün, " + fLong(s.endDate) + " saat 10:00" };
+    if (s.kind === "active" && s.daysLeft === 0 && bit > 18 && new Date().getHours() < 17) return { date: s.endDate, hour: 18, title: c.b.name + ": kampanya bu gece bitiyor", label: "Akşam hatırlat (18:00)", when: "bugün saat 18:00" };
     return null;
   }
   function scrDeal(key) {
@@ -7038,7 +7043,7 @@
     else {
       const d = s.daysLeft, h = Math.floor(s.msLeft % DAY / 3600000), hh = Math.floor(s.msLeft / 3600000);
       timer = '<div class="timer' + (d <= 1 ? " hot" : "") + '"><div><b>' +
-        (d === 0 ? "Bugün bitiyor, " + hh + " saat kaldı" : d === 1 ? "Yarın bitiyor" : d + " gün " + h + " saat kaldı") + "</b><span>Son gün " + fLong(s.endDate) + "</span></div></div>";
+        (d === 0 ? "Bugün bitiyor, " + hh + " saat kaldı" : d === 1 ? "Yarın bitiyor" : d + " gün " + h + " saat kaldı") + "</b><span>Son gün " + fLong(s.endDate) + (c.son ? ", saat " + new Date(c.son).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "") + "</span></div></div>";
     }
     const r = remindInfo(c);
     const prodTxt = (c.prod || []).map(p => p === "genel" ? "Mağazanın geneli" : PMAP[p] ? PMAP[p].name : p).join(", ");

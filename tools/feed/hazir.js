@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Feed'ler okunmaya hazır mı? feed.yml'in ilk işi. Çıktı: oku=1 / oku=0.
      KAYNAK=elle      (elle ya da beden okumasından) her zaman okur
+     KAYNAK=sakli     (hızlı sayfa okumasından) son okunan kopya kullanılır, istek sayılmaz
      KAYNAK=schedule  (GitHub zamanlaması, yedek) bu dönem zaten okunduysa feed'e hiç istek atmadan durur
      KAYNAK=sunucu    (Cloudflare Worker, api/guncelleme.js) son sıradaki mağazanın dosyası yenilenene kadar bekler; yenilenmediyse
                       okumaz, Worker birazdan yeniden dener. DENEME=3 son denemedir: eldekini okur
@@ -11,6 +12,7 @@ const fs = require("fs"), path = require("path"), { donem, taze, nobetciler, SAA
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 async function karar(o) {   // o: { kaynak, deneme, sayi, son (yenileme.json), simdi(), bekle(ms), yokla(magaza) → Last-Modified ya da "" }
   const d = donem(o.simdi()), bitti = o.son && Date.parse(o.son.donem || "") >= d, G = n => ({ oku: 1, neden: n }), D = n => ({ oku: 0, neden: n });
+  if (o.kaynak === "sakli") return G("son okunan kopyadan kurulacak");   // feed'e istek gitmez
   if (o.sayi > 14) return D("günlük istek sınırına yaklaşıldı (" + o.sayi + " çalışma)");
   if (o.kaynak !== "sunucu" && o.kaynak !== "schedule") return G("elle başlatıldı");
   if (bitti) return D("bu dönem zaten okundu");

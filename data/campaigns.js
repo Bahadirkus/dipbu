@@ -1,7 +1,7 @@
 /*
   Dipbu — kampanya verisi
-  Son toplama: 13 Aralık 2026
-  Kural: Bitiş tarihi veya koşulu çelişkili olan, ya da bitiş tarihi olmayan kayıtlar eklenmez.
+  Mağaza kampanyaları (window.CAMPAIGNS) elle yazılmaz: günde iki kez, ürün güncellemesinde mağazanın kendi sayfasından okunur
+  (tools/kampanya). Bitiş tarihi ya da koşulu okunamayan kampanya alınmaz; biten ya da 36 saattir doğrulanamayan kendiliğinden çıkar.
 
   Kampanya alanları:
     brand   : BRANDS anahtarı
@@ -16,6 +16,8 @@
     channel : online | magaza | her_ikisi | uygulama | belirsiz
     start   : başlangıç (sadece yakında başlayacaklar)
     end     : son gün (gün sonuna kadar geçerli)
+    son     : gün içinde bitiyorsa gerçek bitiş anı (end o zaman bir önceki gündür)
+    gor     : mağazanın sayfasında en son görüldüğü an
     code    : kupon kodu (varsa)
 
   Marka alanı "kind": giyim | ayakkabi | icgiyim | tesettur | taki | spor | kozmetik | coklu
@@ -23,7 +25,7 @@
   Marka alanı "aff": satış ortaklığı (affiliate) linki — doluysa "Mağazaya git" bunu açar.
 */
 
-window.DATA_UPDATED = "2026-12-13";
+window.DATA_UPDATED = "2026-12-22";
 
 window.SITE = {
   name: "Dipbu",
@@ -213,443 +215,22 @@ window.BRANDS = {
 
 const K = ["kadin"], E = ["erkek"], C = ["cocuk"], KE = ["kadin","erkek"], ALL = ["kadin","erkek","cocuk"];
 
+/* KAMPANYA-BAŞ (tools/kampanya/yaz.js yazar, elle değiştirilmez) */
 window.CAMPAIGNS = [
-  /* ===== LC Waikiki ===== */
-  { brand:"lcw", title:"Seçili kadın çoraplarında 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:K, prod:["corap"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"lcw", title:"Seçili kadın iç giyim ürünlerinde sepette %20 indirim", badge:"%20", pct:20, type:"indirim", gen:K, prod:["icgiyim"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"lcw", title:"Seçili kadın ve erkek parfümlerinde %40 indirim (750 TL sepet, body sprey hariç)", badge:"%40", pct:40, type:"indirim", gen:KE, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"lcw", title:"Masterpass Mastercard ile 3.000 TL ve üzeri sepete 500 TL indirim (kupon Masterpass uygulamasından alınır)", badge:"500 TL", pct:0, type:"kart", perk:["mastercard"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
-
-  /* ===== Koton ===== */
-  { brand:"koton", title:"Koton Club ve Zubizu üyelerine 7.500 TL üzeri alışverişte %15 ek indirim", badge:"Ek %15", pct:15, type:"kart", perk:["zubizu"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
-
-  /* ===== DeFacto ===== */
-  { brand:"defacto", title:"Uygulamada 3.500 TL ve üzeri sepete 500 TL indirim", badge:"500 TL", pct:0, type:"kupon", code:"YENİ500", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
-  { brand:"defacto", title:"Uygulamada 2.000 TL ve üzeri sepete 200 TL indirim", badge:"200 TL", pct:0, type:"kupon", code:"YENİ200", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
-  { brand:"defacto", title:"Uygulamada ilk alışverişe 150 TL indirim + ücretsiz kargo", badge:"150 TL", pct:0, type:"kupon", code:"NEW150", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
-
-  /* ===== Mavi ===== */
-  { brand:"mavi", title:"Türk Telekom Prime üyelerine 2.500 TL ve üzeri alışverişte %20 indirim (en fazla 1.000 TL)", badge:"%20", pct:20, type:"kart", perk:["turktelekom"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"mavi", title:"E-bülten kaydına sonraki siparişte %10 indirim", badge:"%10", pct:10, type:"kupon", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-
-  /* ===== AVVA ===== */
-  { brand:"avva", title:"Yeni Yıl İndirimi: seçili ürünlerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"avva", title:"Mobil uygulamada ilk alışverişe %15 indirim", badge:"%15", pct:15, type:"kupon", code:"APP15", gen:E, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
-
-  /* ===== Ramsey ===== */
-  { brand:"ramsey", title:"Ramsey Outlet'te %90'a varan indirim (takım elbise, gömlek ve 1.200+ ürün)", badge:"%90'a varan", pct:90, type:"indirim", gen:E, prod:["takim","gomlek","genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ramsey", title:"Yeni sezon gömleklerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["gomlek"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ramsey", title:"Yeni sezon pantolonlarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["pantolon"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ramsey", title:"Yeni sezon takım elbiselerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["takim"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ramsey", title:"Yeni sezon ceketlerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["ceket"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ramsey", title:"Yeni sezon triko ve kazaklarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["triko"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ramsey", title:"Yeni sezon tişörtlerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["tisort"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ramsey", title:"Seçili aksesuarlarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"ramsey", title:"Yeni sezon ve basic ürünlerde 2 alana net %40 indirim", badge:"2 alana %40", pct:40, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"ramsey", title:"Online mağazada seçili ürünlerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-26" },
-
-  /* ===== Damat Tween ===== */
-  { brand:"damattween", title:"Erkek gömleklerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["gomlek"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"damattween", title:"Erkek ceketlerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["ceket"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"damattween", title:"Erkek ayakkabılarda %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"damattween", title:"Smokin ve damatlıkta %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["takim"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"damattween", title:"Erkek aksesuarda %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"damattween", title:"Card sahiplerine mağazada yeni sezon ürünlerde %20–40 indirim (online hariç)", badge:"%40'a varan", pct:40, type:"kart", gen:E, prod:["genel"], channel:"magaza", end:"2026-12-22" },
-
-  /* ===== Tudors ===== */
-  { brand:"tudors", title:"Kışlık gömleklerde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["gomlek"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"tudors", title:"Trikoda 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["triko"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"tudors", title:"Sweatshirtlerde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["sweat"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"tudors", title:"Kışlık ürünlerde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"tudors", title:"Çok satanlar ve flaş ürünlerde %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-13" },
-  { brand:"tudors", title:"2 eşofman altı 999,90 TL", badge:"2'si 999,90 TL", pct:0, type:"indirim", gen:E, prod:["spor"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"tudors", title:"3 polo tişört 999,90 TL", badge:"3'ü 999,90 TL", pct:0, type:"indirim", gen:E, prod:["tisort"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"tudors", title:"3 kemer 499,90 TL", badge:"3'ü 499,90 TL", pct:0, type:"indirim", gen:E, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"tudors", title:"5 paket 2'li çorap 299,90 TL", badge:"299,90 TL", pct:0, type:"indirim", gen:E, prod:["corap"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"tudors", title:"Kadın gömlek: 3 adet 999,99 TL", badge:"3'ü 999,99 TL", pct:0, type:"indirim", gen:K, prod:["gomlek"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"tudors", title:"Kadın sweatshirt: 2 adet 1.499,90 TL", badge:"2'si 1.499,90 TL", pct:0, type:"indirim", gen:K, prod:["sweat"], channel:"belirsiz", end:"2026-12-26" },
-
-  /* ===== Süvari ===== */
-  { brand:"suvari", title:"Erkek sweatshirtlerde %75'e varan indirim", badge:"%75'e varan", pct:75, type:"indirim", gen:E, prod:["sweat"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"suvari", title:"Erkek ceketlerde %75'e varan indirim", badge:"%75'e varan", pct:75, type:"indirim", gen:E, prod:["ceket"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"suvari", title:"Seçili takım elbise, sweatshirt, pantolon ve ayakkabıda 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["takim","sweat","pantolon","ayakkabi"], channel:"belirsiz", end:"2027-01-07" },
-  { brand:"suvari", title:"Seçili tişörtlerde 1. ürüne %20, 2. ürüne %40, 3. ürüne %70", badge:"3.'ye %70", pct:70, type:"indirim", gen:E, prod:["tisort"], channel:"online", end:"2026-12-21" },
-  { brand:"suvari", title:"Seçili takım elbise + gömlek + kravat seti 5.299 TL", badge:"5.299 TL", pct:0, type:"indirim", gen:E, prod:["takim"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"suvari", title:"2.000 TL ve üzeri ilk alışverişe 200 TL indirim", badge:"200 TL", pct:0, type:"kupon", code:"SVR200", gen:E, prod:["genel"], channel:"online", end:"2026-12-22" },
-
-  /* ===== Kip ===== */
-  { brand:"kip", title:"Outlet'te %65'e varan indirim", badge:"%65'e varan", pct:65, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-13" },
-  { brand:"kip", title:"Seçili erkek sezon ürünlerinde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-25" },
-  { brand:"kip", title:"Takım elbise, ceket ve dış giyimde 2 ve üzeri üründe %40", badge:"2 alana %40", pct:40, type:"indirim", gen:E, prod:["takim","ceket","mont"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"kip", title:"Trikoda 2 ve üzeri üründe %40 indirim", badge:"2 alana %40", pct:40, type:"indirim", gen:E, prod:["triko"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"kip", title:"Seçili aksesuarlarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-25" },
-  { brand:"kip", title:"Yeni sezon seçili ürünlerde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-21" },
-
-  /* ===== Altınyıldız Classics ===== */
-  { brand:"altinyildiz", title:"Festival indirimi: %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"altinyildiz", title:"Yeni yıl sepet fırsatı: %50'ye varan ek indirim", badge:"Ek %50'ye varan", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"altinyildiz", title:"Seçili takım elbiselerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:E, prod:["takim"], channel:"belirsiz", end:"2026-12-23" },
-  { brand:"altinyildiz", title:"Seçili ayakkabılarda sepette %25 indirim", badge:"%25", pct:25, type:"indirim", gen:E, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"altinyildiz", title:"İki pantolon alana birinde %15 indirim", badge:"%15", pct:15, type:"indirim", gen:E, prod:["pantolon"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"altinyildiz", title:"10.000 TL ve üzeri alışverişe 2.000 TL indirim", badge:"2.000 TL", pct:0, type:"kupon", code:"SPT2000", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"altinyildiz", title:"Üniversite öğrencilerine mağazada %15 indirim (edu.tr e-posta ile)", badge:"%15", pct:15, type:"kart", perk:["ogrenci"], gen:E, prod:["genel"], channel:"magaza", end:"2026-12-31" },
-
-  /* ===== Pierre Cardin ===== */
-  { brand:"pierre", title:"Yeni Yıl Kampanyası: %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2027-01-02" },
-  { brand:"pierre", title:"Yeni Yıl Fırsatları: ayakkabı ve çantada %71'e varan indirim", badge:"%71'e varan", pct:71, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"belirsiz", end:"2027-01-02" },
-  { brand:"pierre", title:"Seçili ürünlerde net %50 + 7.500 TL ve üzerine 1.000 TL indirim", badge:"%50 + 1.000 TL", pct:50, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2027-01-02" },
-  { brand:"pierre", title:"1.500 TL ve üzeri alışverişe %10 indirim", badge:"%10", pct:10, type:"kupon", code:"AFFYZD10", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
-
-  /* ===== Lacoste ===== */
-  { brand:"lacoste", title:"Seçili gömleklerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["gomlek"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"lacoste", title:"Seçili trikolarda %25 indirim", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["triko"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"lacoste", title:"Seçili erkek pantolonlarda %25 indirim", badge:"%25", pct:25, type:"indirim", gen:E, prod:["pantolon"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"lacoste", title:"Seçili kadın polo yakalarda %25 indirim", badge:"%25", pct:25, type:"indirim", gen:K, prod:["tisort"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"lacoste", title:"Seçili kadın etek ve elbiselerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:K, prod:["elbise"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"lacoste", title:"Seçili kadın sweatshirtlerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:K, prod:["sweat"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"lacoste", title:"Seçili ayakkabılarda %25 indirim", badge:"%25", pct:25, type:"indirim", gen:ALL, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"lacoste", title:"Seçili çocuk sneakerlarda sepette %20 indirim", badge:"%20", pct:20, type:"indirim", gen:C, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"lacoste", title:"Seçili aksesuarlarda (güneş gözlüğü, küpe) sepette %25 indirim", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-22" },
-
-  /* ===== Nautica ===== */
-  { brand:"nautica", title:"Gömlek kategorisinde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["gomlek"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"nautica", title:"Çorap ve boxerda 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:E, prod:["corap","icgiyim"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"nautica", title:"Outlet ürünlerinde sepette %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"nautica", title:"Yeni sezon ürünlerinde %40'a varan kış indirimi", badge:"%40'a varan", pct:40, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2027-01-05" },
-  { brand:"nautica", title:"Yılbaşı hediye rehberindeki seçili ürünlerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-29" },
-  { brand:"nautica", title:"Tüm ürünlerde sepette %10 indirim", badge:"%10", pct:10, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-26" },
-  { brand:"nautica", title:"Yeni üyelere ilk alışverişte %15 indirim (indirimsiz 2026 Sonbahar-Kış ürünleri)", badge:"%15", pct:15, type:"kupon", code:"WELCOME15", gen:KE, prod:["genel"], channel:"online", end:"2027-01-31" },
-
-  /* ===== GAP ===== */
-  { brand:"gap", title:"Az Öde: 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-20" },
-  { brand:"gap", title:"İndirimli ürünlerde %61'e varan indirim (kadın, erkek, çocuk, bebek)", badge:"%61'e varan", pct:61, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"gap", title:"Dış giyimde %20 indirim (online ve mağazalarda)", badge:"%20", pct:20, type:"indirim", gen:ALL, prod:["mont"], channel:"her_ikisi", end:"2026-12-14" },
-  { brand:"gap", title:"Tüm ürünlerde 2 ürün alana sepette %22 indirim", badge:"2 alana %22", pct:22, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-20" },
-  { brand:"gap", title:"Alt giyim ürünlerinde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:ALL, prod:["pantolon"], channel:"belirsiz", end:"2026-12-27" },
-  { brand:"gap", title:"Kampanya sayfasındaki seçili ürünlerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-
-  /* ===== LTB ===== */
-  { brand:"ltb", title:"Serisonu Outlet'te %50–72 indirim (1.100+ ürün)", badge:"%72'ye varan", pct:72, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ltb", title:"Son İndirim sayfasında %50–70 indirim (627 ürün)", badge:"%70'e varan", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ltb", title:"Online Exclusive baggy ve skinny jeanlerde %25–45 indirim", badge:"%45'e varan", pct:45, type:"indirim", gen:KE, prod:["pantolon"], channel:"online", end:"2026-12-22" },
-  { brand:"ltb", title:"Jean gruplarında %25 indirim (outlet hariç)", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["pantolon"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"ltb", title:"Yeni sezon ürünlerinde net %30 indirim", badge:"%30", pct:30, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"ltb", title:"Kadın ürünlerinde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-
-  /* ===== Lufian ===== */
-  { brand:"lufian", title:"Tüm ürünlerde sepette %20 indirim", badge:"%20", pct:20, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-25" },
-  { brand:"lufian", title:"Online alışverişte tüm ürünlerde sepette %15 indirim (diğer kampanyalarla birleşmez)", badge:"%15", pct:15, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-31" },
-
-  /* ===== Colin's ===== */
-  { brand:"colins", title:"2.000 TL ve üzeri alışverişe 500 TL indirim", badge:"500 TL", pct:0, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-16" },
-  { brand:"colins", title:"Gece fırsatı: 22:00–10:00 arası indirimli ürünlerde ek %20", badge:"Ek %20", pct:20, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-23" },
-  { brand:"colins", title:"Seçili iç giyim, boxer ve çoraplarda 4 al 3 öde", badge:"4 al 3 öde", pct:25, type:"indirim", gen:KE, prod:["icgiyim","corap"], channel:"online", end:"2026-12-22" },
-
-  /* ===== Network ===== */
-  { brand:"network", title:"Outlet: sepette 2 ve üzeri üründe %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-13" },
-  { brand:"network", title:"Outlet bluzlarda %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:K, prod:["bluz"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"network", title:"Outlet gömleklerde %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:KE, prod:["gomlek"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"network", title:"Outlet elbiselerde %55'e varan indirim", badge:"%55'e varan", pct:55, type:"indirim", gen:K, prod:["elbise"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"network", title:"Outlet erkek ürünlerinde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"network", title:"Yapı Kredi World kartla seçili Sonbahar-Kış ürünlerinde 2 ve üzeri üründe %45", badge:"%45", pct:45, type:"kart", perk:["world"], code:"NWYKB27KS", gen:KE, prod:["genel"], channel:"her_ikisi", end:"2026-12-17" },
-
-  /* ===== İpekyol ===== */
-  { brand:"ipekyol", title:"Seçili ürünlerde %20–50 indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-13" },
-  { brand:"ipekyol", title:"Seçili ürünlerde her 6.000 TL'ye 1.500 TL indirim", badge:"1.500 TL", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"ipekyol", title:"Outlet'te sepette ek %20 indirim", badge:"Ek %20", pct:20, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
-
-  /* ===== Twist ===== */
-  { brand:"twist", title:"%50'ye varan indirim sayfasındaki ürünler", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-13" },
-  { brand:"twist", title:"Yeni sezonda sepette 5.000 TL'ye 1.250 TL, 15.000 TL'ye 5.000 TL indirim", badge:"5.000 TL'ye varan", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"twist", title:"Outlet'te sepette ek %20 indirim", badge:"Ek %20", pct:20, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-
-  /* ===== Mudo ===== */
-  { brand:"mudo", title:"Erkek giyimde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"mudo", title:"Sonbahar-Kış aksesuarlarında 3 al 2 öde", badge:"3 al 2 öde", pct:33, type:"indirim", gen:KE, prod:["aksesuar"], channel:"belirsiz", end:"2027-01-01" },
-
-  /* ===== Trendyol Milla ===== */
-  { brand:"milla", title:"Jean pantolonlarda %25'e varan indirim", badge:"%25'e varan", pct:25, type:"indirim", gen:K, prod:["pantolon"], channel:"online", end:"2026-12-22" },
-  { brand:"milla", title:"Bluz ve gömleklerde %15'e varan indirim", badge:"%15'e varan", pct:15, type:"indirim", gen:K, prod:["bluz","gomlek"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"milla", title:"Tesettür (Modest) giyimde %15'e varan indirim", badge:"%15'e varan", pct:15, type:"indirim", gen:K, prod:["tesettur"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"milla", title:"Erkek giyimde (Man) %20'ye varan indirim", badge:"%20'ye varan", pct:20, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"milla", title:"Elbise ve eteklerde %10'a varan indirim", badge:"%10'a varan", pct:10, type:"indirim", gen:K, prod:["elbise"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"milla", title:"Mont ve kabanlarda %5'e varan indirim", badge:"%5'e varan", pct:5, type:"indirim", gen:K, prod:["mont"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"milla", title:"300 TL ve üzeri ilk siparişe 100 TL indirim", badge:"100 TL", pct:0, type:"kupon", code:"SELAM100", gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
-
-  /* ===== Mango ===== */
-  { brand:"mango", title:"Kadın indirim bölümünde %70'e varan indirim (elbise, pantolon, üst giyim, ayakkabı, çanta)", badge:"%70'e varan", pct:70, type:"indirim", gen:K, prod:["elbise","pantolon","bluz","ayakkabi","canta"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"mango", title:"Promosyonlu ürünlerde ek %10 indirim", badge:"Ek %10", pct:10, type:"kupon", code:"EXTRA10", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-25" },
-
-  /* ===== H&M ===== */
-  { brand:"hm", title:"Erkek tişört ve atletlerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["tisort"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"hm", title:"Vodafone müşterilerine 1.700 TL ve üzeri alışverişte 250 TL indirim (H&M uygulaması ve hm.com)", badge:"250 TL", pct:0, type:"kart", perk:["vodafone"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
-
-  /* ===== Beymen ===== */
-  { brand:"beymen", title:"Outlet'te %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-13" },
-  { brand:"beymen", title:"Beymen, Academia ve Beymen Collection seçili ürünlerinde 2 ve üzeri üründe %70", badge:"%70", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"beymen", title:"Network, Divarese ve George Hogg ürünlerinde %70 indirim", badge:"%70", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"beymen", title:"Pal Zileri'de 2 ve üzeri üründe ek %50 indirim", badge:"Ek %50", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"beymen", title:"Eski sezon ürünlerinde 2 üründe ek %20, 3 üründe ek %40", badge:"Ek %40'a varan", pct:40, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2027-01-09" },
-  { brand:"beymen", title:"Beymen Club üyelerine 2026 Sonbahar-Kış ürünlerinde %45 indirim", badge:"%45", pct:45, type:"kart", gen:KE, prod:["genel"], channel:"online", end:"2026-12-13" },
-
-  /* ===== Boyner ===== */
-  { brand:"boyner", title:"Benetton ve Pierre Cardin ayakkabılarında sepette %75 indirim", badge:"%75", pct:75, type:"indirim", gen:KE, prod:["ayakkabi"], channel:"online", end:"2026-12-20" },
-  { brand:"boyner", title:"DeFacto ürünlerinde %70'e varan indirim + 900 TL ve üzeri sepete 300 TL kupon", badge:"%70 + 300 TL", pct:70, type:"kupon", code:"DEFACTO300", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-21" },
-  { brand:"boyner", title:"Kozmetik ürünlerinde 2.000 TL ve üzeri alışverişe 750 TL indirim", badge:"750 TL", pct:0, type:"kupon", code:"KOZMO750", gen:KE, prod:["kozmetik"], channel:"online", end:"2026-12-22" },
-  { brand:"boyner", title:"Alışverişte %10 indirim kuponu (bazı ürünler hariç)", badge:"%10", pct:10, type:"kupon", code:"AGAC10", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-27" },
-  { brand:"boyner", title:"Kupon koduyla 1.000 TL ve üzeri alışverişe 200 TL indirim", badge:"200 TL", pct:0, type:"kupon", code:"BOYNERDEN200", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-14" },
-  { brand:"boyner", title:"U.S. Polo Assn. ürünlerinde sepette %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-15" },
-  { brand:"boyner", title:"Converse'te %60 indirim + 3.000 TL sepete ek 400 TL", badge:"%60 + 400 TL", pct:60, type:"indirim", gen:ALL, prod:["ayakkabi"], channel:"online", end:"2026-12-19" },
-  { brand:"boyner", title:"DKNY, Armani Exchange ve Guess ayakkabı ve çantalarında %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"online", end:"2026-12-18" },
-  { brand:"boyner", title:"Hotiç ürünlerinde sepette %50 indirim", badge:"%50", pct:50, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"online", end:"2026-12-17" },
-  { brand:"boyner", title:"D'S Damat'ta %50 indirim + 100 TL kupon", badge:"%50", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-20" },
-  { brand:"boyner", title:"Suwen'de sepette %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["icgiyim","pijama"], channel:"online", end:"2026-12-14" },
-  { brand:"boyner", title:"Benetton'da 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-15" },
-  { brand:"boyner", title:"Network'te 2 ürün alana %45 indirim", badge:"2 alana %45", pct:45, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-21" },
-  { brand:"boyner", title:"Kışlık botlarda %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:ALL, prod:["bot"], channel:"online", end:"2026-12-18" },
-  { brand:"boyner", title:"Dış giyim kategorisinde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:ALL, prod:["mont"], channel:"online", end:"2026-12-20" },
-  { brand:"boyner", title:"GAP dış giyimde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:ALL, prod:["mont"], channel:"online", end:"2026-12-14" },
-  { brand:"boyner", title:"Tüm indirimlerde 3.000 TL sepete 500 TL indirim", badge:"500 TL", pct:0, type:"kupon", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-20" },
-
-
-  /* ===== Ayakkabı Dünyası ===== */
-  { brand:"ayakkabidunyasi", title:"Dolgu topuklu ayakkabılarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"ayakkabidunyasi", title:"Kiddo çocuk sneakerlarda %47'ye varan indirim", badge:"%47'ye varan", pct:47, type:"indirim", gen:C, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ayakkabidunyasi", title:"Seçili casual ayakkabılarda %20 indirim", badge:"%20", pct:20, type:"indirim", gen:KE, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ayakkabidunyasi", title:"Yeni üyelere ilk alışverişte %5 indirim", badge:"%5", pct:5, type:"kupon", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
-
-  /* ===== Hotiç ===== */
-  { brand:"hotic", title:"Sepette net %40 indirim", badge:"%40", pct:40, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-15" },
-
-  /* ===== Derimod ===== */
-  { brand:"derimod", title:"Erkek ayakkabıda 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:E, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"derimod", title:"Ayakkabı ve çantada 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"belirsiz", end:"2026-12-25" },
-  { brand:"derimod", title:"Deri ceketlerde 2. ürüne %50 (10.999 TL alt limit, en fazla 2 ürün)", badge:"2.'ye %50", pct:50, type:"indirim", gen:KE, prod:["ceket"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"derimod", title:"Erkek giyimde 4.000 TL ve üzeri alışverişe 2.000 TL indirim", badge:"2.000 TL", pct:0, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"derimod", title:"Kadın giyimde 4.000 TL ve üzeri alışverişe 2.000 TL indirim", badge:"2.000 TL", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"derimod", title:"Erkek çanta ve aksesuarda 2. ürüne %30 indirim", badge:"2.'ye %30", pct:30, type:"indirim", gen:E, prod:["canta","aksesuar"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"derimod", title:"Gece kampanyası: ayakkabı ve çantalarda sepette ek %10", badge:"Ek %10", pct:10, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"belirsiz", end:"2026-12-23" },
-
-  /* ===== Desa ===== */
-  { brand:"desa", title:"Deri ceket kategorisinde 7.500 TL indirim", badge:"7.500 TL", pct:0, type:"indirim", gen:KE, prod:["ceket"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"desa", title:"Seçili bot, çizme ve ayakkabılarda 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:KE, prod:["bot","ayakkabi"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"desa", title:"Seçili ayakkabı ve çantalarda 1. ürüne %30, 2. ürüne %50", badge:"2.'ye %50", pct:50, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"desa", title:"Seçili deri ceketlerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:KE, prod:["ceket"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"desa", title:"American Tourister ve Samsonite seyahat ürünlerinde 2. ürüne %30", badge:"2.'ye %30", pct:30, type:"indirim", gen:KE, prod:["canta"], channel:"belirsiz", end:"2026-12-22" },
-
-  /* ===== Penti ===== */
-  { brand:"penti", title:"İç giyim, ev giyimi, çorap ve aksesuarda %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:K, prod:["icgiyim","pijama","corap"], channel:"belirsiz", end:"2026-12-13" },
-  { brand:"penti", title:"Kaşmir ürünlerde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:K, prod:["triko"], channel:"belirsiz", end:"2026-12-13" },
-  { brand:"penti", title:"Çoraplarda 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:ALL, prod:["corap"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"penti", title:"İç giyimde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:K, prod:["icgiyim"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"penti", title:"Pijama takımları 999 TL", badge:"999 TL", pct:0, type:"indirim", gen:K, prod:["pijama"], channel:"belirsiz", end:"2026-12-23" },
-  { brand:"penti", title:"Çocuk iç giyim ve aktif giyimde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:C, prod:["icgiyim","spor"], channel:"belirsiz", end:"2026-12-23" },
-  { brand:"penti", title:"Yün yeleklerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:K, prod:["triko"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"penti", title:"2 ürün alana %50 indirim", badge:"2 alana %50", pct:50, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-24" },
-  { brand:"penti", title:"Erkek ürünlerinde 1 alana 1 hediye", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-23" },
-  { brand:"penti", title:"Kadın, erkek ve çocuk ürünlerinde 3 al 2 öde", badge:"3 al 2 öde", pct:33, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-
-  /* ===== Modanisa ===== */
-  { brand:"modanisa", title:"Yıl sonu kampanyası: 3.000 TL üzeri alışverişe %30 indirim", badge:"%30", pct:30, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-
-  /* ===== Yargıcı ===== */
-  { brand:"yargici", title:"Erkek Sonbahar-Kış koleksiyonunda 2 ve üzeri üründe %50 indirim (Premium Essentials ve Homeworks hariç)", badge:"2 alana %50", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-20" },
-  { brand:"yargici", title:"Kadın Sonbahar-Kış koleksiyonunda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2027-01-04" },
-  { brand:"yargici", title:"Outlet koleksiyonunda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2027-01-04" },
-  { brand:"yargici", title:"Premium Essentials koleksiyonunda %30 indirim", badge:"%30", pct:30, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2027-01-04" },
-  { brand:"yargici", title:"Mobil uygulamada ilk alışverişe %10 indirim", badge:"%10", pct:10, type:"kupon", gen:KE, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
-
-  /* ===== OXXO ===== */
-  { brand:"oxxo", title:"Alışverişini 5.000 TL'ye tamamla, 500 TL indirim", badge:"500 TL", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"oxxo", title:"E-bülten abonelerine 1.500 TL üzeri alışverişte 150 TL hediye çeki (diğer kampanyalarla birleşmez)", badge:"150 TL", pct:0, type:"kupon", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-
-  /* ===== Kemal Tanca ===== */
-  { brand:"kemaltanca", title:"Yeni sezon ürünlerinde net %75 indirim", badge:"%75", pct:75, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-20" },
-  { brand:"kemaltanca", title:"Seçili hasır ayakkabı modellerinde %87 flaş indirim", badge:"%87", pct:87, type:"indirim", gen:KE, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"kemaltanca", title:"Sepette 1. ürüne %40, 2. ürüne %50, 3. ürüne %60 indirim", badge:"3.'ye %60", pct:60, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-20" },
-  { brand:"kemaltanca", title:"Seçili Guess kadın botlarında %50 indirim (stokla sınırlı)", badge:"%50", pct:50, type:"indirim", gen:K, prod:["bot"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"kemaltanca", title:"Seçili Gold erkek klasik ayakkabıda %55 indirim", badge:"%55", pct:55, type:"indirim", gen:E, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"kemaltanca", title:"Deri mont kategorisinde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:KE, prod:["mont","ceket"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"kemaltanca", title:"Bir ürün alana ikinci ürün bedava (seçili ürünler)", badge:"1 alana 1", pct:50, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-
-  /* ===== Converse ===== */
-  { brand:"converse", title:"Yeni üyelere ilk alışverişte %10 indirim", badge:"%10", pct:10, type:"kupon", code:"CON10", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"converse", title:"Özel Fiyatlar: seçili ayakkabı, giyim ve aksesuarda %50'ye varan sezon indirimi", badge:"%50'ye varan", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"converse", title:"Sitede sepette %30 indirim", badge:"%30", pct:30, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-26" },
-  { brand:"converse", title:"Chuck 70 De Luxe Heel platform botlarda sepette %50 indirim", badge:"%50", pct:50, type:"indirim", gen:K, prod:["bot"], channel:"online", end:"2026-12-22" },
-  { brand:"converse", title:"Çocuk koleksiyonunda %40'a varan indirim", badge:"%40'a varan", pct:40, type:"indirim", gen:C, prod:["ayakkabi"], channel:"online", end:"2026-12-26" },
-
-  /* ===== Sportive ===== */
-  { brand:"sportive", title:"Uygulamada seçili ürünlerde %15 indirim", badge:"%15", pct:15, type:"kupon", code:"APP15", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
-  { brand:"sportive", title:"Fırsat Çadırı'nda %50'ye varan indirim, ikinci ürüne ek %20 (web sitesi)", badge:"%50 + 2.'ye %20", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-25" },
-  { brand:"sportive", title:"%40'a varan indirim kampanyası", badge:"%40'a varan", pct:40, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"sportive", title:"adidas ayakkabı modellerinde %35'e varan indirim", badge:"%35'e varan", pct:35, type:"indirim", gen:ALL, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-25" },
-
-  /* ===== Nike ===== */
-  { brand:"nike", title:"Nike.com/tr Seri Sonu bölümünde ayakkabı, giyim ve ekipmanda %29'a varan indirim", badge:"%29'a varan", pct:29, type:"indirim", gen:ALL, prod:["ayakkabi","spor"], channel:"online", end:"2026-12-22" },
-
-  /* ===== adidas ===== */
-  { brand:"adidas", title:"Seçili Samba modellerinde %40 indirim", badge:"%40", pct:40, type:"indirim", gen:ALL, prod:["ayakkabi"], channel:"online", end:"2026-12-18" },
-  { brand:"adidas", title:"Sezon sonu: seçili ayakkabı ve giyimde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:ALL, prod:["ayakkabi","spor"], channel:"online", end:"2026-12-22" },
-  { brand:"adidas", title:"Ücretsiz üyelikle sitede %10 indirim (alt limit yok)", badge:"%10", pct:10, type:"kupon", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-26" },
-
-  /* ===== Puma ===== */
-  { brand:"puma", title:"Kış sezonu ürünlerinde %35'e varan indirim", badge:"%35'e varan", pct:35, type:"indirim", gen:ALL, prod:["spor","ayakkabi","mont"], channel:"belirsiz", end:"2026-12-23" },
-
-  /* ===== Decathlon ===== */
-  { brand:"decathlon", title:"İndirimler sayfasında 2.400'ü aşkın üründe %50'ye varan indirim ve seri sonları (mağaza, site ve uygulama)", badge:"%50'ye varan", pct:50, type:"indirim", gen:ALL, prod:["spor","ayakkabi","mont"], channel:"her_ikisi", end:"2026-12-22" },
-
-  /* ===== Atasay ===== */
-  { brand:"atasay", title:"İndirimli pırlanta modellerinde %40'a varan indirim", badge:"%40'a varan", pct:40, type:"indirim", gen:KE, prod:["taki"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"atasay", title:"Seçili renkli taşlı pırlanta modellerinde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:KE, prod:["taki"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"atasay", title:"Pırlantalı ürün alana pırlanta gümüş kolye hediye", badge:"Kolye hediye", pct:0, type:"indirim", gen:KE, prod:["taki"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"atasay", title:"Yeni üyelere ilk alışverişte sepette %10 (indirimli ürünler, 22 ayar, alyans, 1 karat üstü tektaş ve erkek ürünleri hariç)", badge:"%10", pct:10, type:"kupon", gen:K, prod:["taki"], channel:"belirsiz", end:"2026-12-22" },
-
-  /* ===== Altınbaş ===== */
-  { brand:"altinbas", title:"Pırlanta ürünlerinde %40 ve %50 indirim (ürüne göre)", badge:"%50'ye varan", pct:50, type:"indirim", gen:KE, prod:["taki"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"altinbas", title:"Seçili altın ürünlerde %30'a varan indirim (peşin ve tek çekim ödemelerde)", badge:"%30'a varan", pct:30, type:"indirim", gen:KE, prod:["taki"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"altinbas", title:"İnternete özel seçili ürünlerde sepette %15 indirim", badge:"%15", pct:15, type:"indirim", gen:KE, prod:["taki"], channel:"online", end:"2026-12-22" },
-  { brand:"altinbas", title:"Yeni üyelere 2.500 TL ve üzeri ilk alışverişte %15 (sadece web sitesi; 22 ayar, gram altın, sarrafiye hariç)", badge:"%15", pct:15, type:"kupon", gen:KE, prod:["taki"], channel:"online", end:"2026-12-31" },
-  { brand:"altinbas", title:"Tek seferde 20.000 TL ve üzeri alışverişe gümüş yıldız kolye hediye (stokla sınırlı)", badge:"Kolye hediye", pct:0, type:"indirim", gen:KE, prod:["taki"], channel:"belirsiz", end:"2026-12-31" },
-
-  /* ===== Pandora (resmi site) ===== */
-  { brand:"pandora", title:"Pandora Club üyelerine 3 al 2 öde: en ucuz ürün bedava (online ve mağazalarda, sınırlı süre)", badge:"3 al 2 öde", pct:33, type:"indirim", gen:KE, prod:["taki"], channel:"her_ikisi", end:null },
-
-  /* ===== Armine ===== */
-  { brand:"armine", title:"Tesettür elbiselerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["tesettur","elbise"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"armine", title:"Şehrin Ritmi koleksiyonunda sepette %50'ye varan indirim (site ve uygulama)", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["tesettur"], channel:"online", end:"2026-12-22" },
-  { brand:"armine", title:"Premium şallarda %46'ya varan indirim", badge:"%46'ya varan", pct:46, type:"indirim", gen:K, prod:["tesettur","aksesuar"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"armine", title:"Yeni sezonda sepette 5.000 TL'ye 1.000 TL, 10.000 TL'ye 2.500 TL indirim (site ve uygulama)", badge:"2.500 TL'ye varan", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"armine", title:"Seçili çantalarda sepette ek %20 indirim", badge:"Ek %20", pct:20, type:"indirim", gen:K, prod:["canta"], channel:"online", end:"2026-12-22" },
-  { brand:"armine", title:"Mobil uygulamada ilk alışverişe %5 indirim", badge:"%5", pct:5, type:"kupon", gen:K, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
-
-  /* ===== Aker ===== */
-  { brand:"aker", title:"Etiketin Yarısı: seçili ürünlerde %50 indirim, sepette ek %30", badge:"%50 + %30", pct:50, type:"indirim", gen:K, prod:["tesettur"], channel:"online", end:"2026-12-22" },
-  { brand:"aker", title:"Eşarp ve şallarda %40 indirim", badge:"%40", pct:40, type:"indirim", gen:K, prod:["tesettur","aksesuar"], channel:"online", end:"2026-12-22" },
-  { brand:"aker", title:"Giyimde 2. ve üzeri ürüne %25 indirim", badge:"2.'ye %25", pct:25, type:"indirim", gen:K, prod:["tesettur"], channel:"online", end:"2026-12-22" },
-  { brand:"aker", title:"7.500 TL'ye 1.000 TL, 10.000 TL'ye 2.000 TL indirim", badge:"2.000 TL'ye varan", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
-
-  /* ===== Suwen ===== */
-  { brand:"suwen", title:"Yeni üyelere 2.500 TL ve üzeri ilk siparişe 200 TL indirim", badge:"200 TL", pct:0, type:"kupon", code:"SWNILK", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"suwen", title:"Ev giyiminde net %70 indirim", badge:"%70", pct:70, type:"indirim", gen:K, prod:["pijama"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"suwen", title:"Sütyenlerde %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:K, prod:["icgiyim"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"suwen", title:"Outlet'te %61–80 indirim", badge:"%80'e varan", pct:80, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"suwen", title:"3'lü ve 5'li paket külotlarda %45 indirim", badge:"%45", pct:45, type:"indirim", gen:K, prod:["icgiyim"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"suwen", title:"Çoraplarda 3 al 2 öde", badge:"3 al 2 öde", pct:33, type:"indirim", gen:K, prod:["corap"], channel:"belirsiz", end:"2026-12-22" },
-
-  /* ===== Intersport ===== */
-  { brand:"intersport", title:"Uygulamada seçili indirimsiz ürünlerde %15 indirim", badge:"%15", pct:15, type:"kupon", code:"APP15", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
-  { brand:"intersport", title:"Uygulamada 1.500 TL ve üzeri alışverişe 250 TL indirim (seçili son kalan ürünler)", badge:"250 TL", pct:0, type:"kupon", code:"APP250", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-26" },
-  { brand:"intersport", title:"Seçili spor ürünlerinde 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:ALL, prod:["spor","ayakkabi"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"intersport", title:"Yıl sonu kampanyası: seçili ürünlerde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-27" },
-  { brand:"intersport", title:"İndirimli ürünlerde sepette %50'ye varan indirim (6.500'ü aşkın ürün)", badge:"%50'ye varan", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
-
-  /* ===== Superstep ===== */
-  { brand:"superstep", title:"Uygulamada seçili ürünlerde %15 indirim", badge:"%15", pct:15, type:"kupon", code:"APP15", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-31" },
-  { brand:"superstep", title:"Kadın giyimde %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-21" },
-  { brand:"superstep", title:"Erkek giyimde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-21" },
-  { brand:"superstep", title:"Erkek ayakkabıda %35'e varan indirim", badge:"%35'e varan", pct:35, type:"indirim", gen:E, prod:["ayakkabi"], channel:"online", end:"2026-12-21" },
-  { brand:"superstep", title:"Kadın ayakkabıda %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:K, prod:["ayakkabi"], channel:"online", end:"2026-12-21" },
-  { brand:"superstep", title:"Seçili Converse ürünlerinde %40'a varan indirim", badge:"%40'a varan", pct:40, type:"indirim", gen:ALL, prod:["ayakkabi"], channel:"online", end:"2026-12-23" },
-
-  /* ===== Rossmann ===== */
-  { brand:"rossmann", title:"Rossmann Card ile cilt bakım ürünlerinde %80'e varan indirim", badge:"%80'e varan", pct:80, type:"indirim", gen:KE, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"rossmann", title:"Rossmann Card ile parfüm ve deodorantta %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:KE, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"rossmann", title:"Rossmann Card ile saç bakım ürünlerinde %76'ya varan indirim", badge:"%76'ya varan", pct:76, type:"indirim", gen:KE, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-21" },
-  { brand:"rossmann", title:"Rossmann Card ile erkek bakım ürünlerinde %69'a varan indirim", badge:"%69'a varan", pct:69, type:"indirim", gen:E, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-21" },
-
-  /* ===== Gratis ===== */
-  { brand:"gratis", title:"Deodorant ürünlerinde %80 indirim", badge:"%80", pct:80, type:"indirim", gen:KE, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"gratis", title:"Flormar makyaj ürünlerinde %60 indirim", badge:"%60", pct:60, type:"indirim", gen:K, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"gratis", title:"Golden Rose makyaj ürünlerinde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:K, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"gratis", title:"Kore kozmetik ürünlerinde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:KE, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"gratis", title:"Yüz ve vücut bakım kremlerinde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:KE, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"gratis", title:"Tüm duş jellerinde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:KE, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"gratis", title:"L'Oréal ürünlerinde 1.000 TL ve üzerine 250 TL indirim (online)", badge:"250 TL", pct:0, type:"indirim", gen:K, prod:["kozmetik"], channel:"online", end:"2026-12-26" },
-
-  /* ===== Flormar ===== */
-  { brand:"flormar", title:"699 TL üzeri online makyaj alışverişinde %60 indirim (oje ve yüz ürünleri hariç)", badge:"%60", pct:60, type:"indirim", gen:K, prod:["kozmetik"], channel:"online", end:"2026-12-16" },
-  { brand:"flormar", title:"Vegan etiketli ürünlerde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:K, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"flormar", title:"999 TL ve üzeri alışverişte %30 indirim", badge:"%30", pct:30, type:"indirim", gen:K, prod:["kozmetik"], channel:"belirsiz", end:"2026-12-25" },
-  { brand:"flormar", title:"Flormar mağazalarında 1 alana 1 hediye (online geçerli değil)", badge:"1 alana 1", pct:50, type:"indirim", gen:K, prod:["kozmetik"], channel:"magaza", end:"2026-12-26" },
-
-  /* ===================== KİŞİYE ÖZEL (Sana özel sekmesi) ===================== */
-  /* --- Bonus (Garanti BBVA) --- */
-  { brand:"avva", title:"Garanti BBVA kartlarıyla 10.000 TL harcamaya 800 TL bonus (önce BonusFlaş'tan katılım)", badge:"800 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"defacto", title:"Yeni Garanti BBVA müşterilerine 750 TL indirim kodu", badge:"750 TL", pct:0, type:"kart", perk:["bonus"], code:"DFCT2026", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"defacto", title:"GarantiPay ile sitede 3.000 TL harcamaya 500 TL bonus", badge:"500 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-25" },
-  { brand:"defacto", title:"Bonus Çarşı üzerinden 2.500 TL harcamaya 500 TL bonus", badge:"500 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-25" },
-  { brand:"lacoste", title:"GarantiPay ile 10.000 TL ve üzeri alışverişe 1.200 TL bonus", badge:"1.200 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:KE, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"nautica", title:"GarantiPay ile ödemelerde 500 TL'ye varan bonus", badge:"500 TL'ye varan bonus", pct:0, type:"kart", perk:["bonus"], gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
-  { brand:"derimod", title:"Garanti BBVA kartlarıyla 7.500 TL'ye 750 TL bonus (BonusFlaş'tan katılım)", badge:"750 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"kip", title:"Bonus kartla 6.500 TL ve üzeri alışverişe 650 TL KİP Bonus", badge:"650 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-25" },
-  { brand:"yargici", title:"BonusFlaş'a özel 15.000 TL ve üzeri alışverişe 1.000 TL Yargıcı Bonus", badge:"1.000 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"nike", title:"Seçili Nike mağazalarında Bonus kartlara peşin fiyatına 4 taksit (Ticari, Altın Bonus, Bonus Genç, Flexi ve Paracard hariç)", badge:"4 taksit", pct:0, type:"taksit", perk:["bonus"], gen:ALL, prod:["genel"], channel:"magaza", end:"2026-12-31" },
-  { brand:"altinbas", title:"World, Bonus ve Paraf kartlarla online alışverişte 3 taksit", badge:"3 taksit", pct:0, type:"taksit", perk:["world","bonus"], gen:KE, prod:["genel"], channel:"online", end:"2026-12-22" },
-  /* --- World (Yapı Kredi) --- */
-  { brand:"twist", title:"Yapı Kredi World ile 4.500 TL ve üzeri alışverişe 750 TL Twist World Puan", badge:"750 TL puan", pct:0, type:"kart", perk:["world"], gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
-  { brand:"mango", title:"Yapı Kredi World kartlara peşin fiyatına 6 taksit (sadece Mango mağazaları)", badge:"6 taksit", pct:0, type:"taksit", perk:["world"], gen:KE, prod:["genel"], channel:"magaza", end:"2026-12-31" },
-  { brand:"adidas", title:"World kartlara seçili adidas mağazalarında peşin fiyatına 6 taksit (online hariç)", badge:"6 taksit", pct:0, type:"taksit", perk:["world"], gen:ALL, prod:["genel"], channel:"magaza", end:"2026-12-31" },
-  /* --- Axess (Akbank) --- */
-  { brand:"koton", title:"Axess kartlara 6 aya varan taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["axess"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
-  { brand:"mavi", title:"Axess kartlara 6 taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["axess"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2027-02-28" },
-  { brand:"ayakkabidunyasi", title:"Axess'e özel 6 aya varan taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["axess"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
-  /* --- Maximum (İş Bankası) --- */
-  { brand:"mavi", title:"Mavi mağazalarındaki alışverişlerde 500 TL'ye varan MaxiPuan", badge:"500 TL'ye varan puan", pct:0, type:"kart", perk:["maximum"], gen:ALL, prod:["genel"], channel:"magaza", end:"2026-12-26" },
-  { brand:"mavi", title:"Maximum kartlara peşin fiyatına 6 taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["maximum"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2027-02-28" },
-  { brand:"uspolo", title:"Seçili kadın elbiselerinde sepette %65'e varan indirim", badge:"%65'e varan", pct:65, type:"indirim", gen:K, prod:["elbise"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"uspolo", title:"Seçili erkek montlarında %65'e varan indirim", badge:"%65'e varan", pct:65, type:"indirim", gen:E, prod:["mont"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"uspolo", title:"Seçili çocuk sweatshirtlerinde %63'e varan indirim", badge:"%63'e varan", pct:63, type:"indirim", gen:C, prod:["sweat"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"uspolo", title:"GIFT an ICON ürünlerinde %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-27" },
-  { brand:"uspolo", title:"2.500 TL ve üzeri alışverişe 225 TL indirim", badge:"225 TL", pct:0, type:"kupon", code:"IND225TL", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"uspolo", title:"Yeni üyeye ilk alışverişte 2.000 TL üzeri 200 TL indirim (iletişim izni gerekir)", badge:"200 TL", pct:0, type:"kupon", code:"US1890", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"uspolo", title:"Mobil uygulamada 2.000 TL ve üzeri alışverişe 100 TL indirim", badge:"100 TL", pct:0, type:"kupon", code:"APP100", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-30" },
-  { brand:"uspolo", title:"Zubizu üyelerine 3.000 TL ve üzeri alışverişte 300 TL indirim (tüm indirimlerden sonra)", badge:"300 TL", pct:0, type:"kart", perk:["zubizu"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
-  { brand:"uspolo", title:"BonusFlaş ile 7.000 TL ve üzeri alışverişe 600 TL bonus", badge:"600 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
-  { brand:"sportive", title:"Maximum kartlara vade farksız 6 taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["maximum"], gen:ALL, prod:["genel"], channel:"belirsiz", end:"2027-02-28" },
-  { brand:"decathlon", title:"Maximum, Maximiles ve Privia kartlara 6 taksit (mağaza, site ve uygulama)", badge:"6 taksit", pct:0, type:"taksit", perk:["maximum"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
-  /* --- QNB --- */
-  { brand:"koton", title:"QNB kredi kartıyla peşin fiyatına 6 taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["qnb"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
-  /* --- Turkcell (Turkcell sitesinde bitiş tarihi yazmıyor) --- */
-  { brand:"mavi", title:"Turkcell'lilere özel %20 indirim", badge:"%20", pct:20, type:"kart", perk:["turkcell"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
-  { brand:"defacto", title:"Turkcell'lilere özel tüm indirimlere ek 500 TL indirim", badge:"Ek 500 TL", pct:0, type:"kart", perk:["turkcell"], gen:ALL, prod:["genel"], channel:"online", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
-  { brand:"dsdamat", title:"Turkcell'lilere özel D'S Damat mağazalarında %10 indirim", badge:"%10", pct:10, type:"kart", perk:["turkcell"], gen:E, prod:["genel"], channel:"magaza", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
-  { brand:"dsdamat", title:"Turkcell'lilere özel Ceremony takım elbiselerde %40 indirim", badge:"%40", pct:40, type:"kart", perk:["turkcell"], gen:E, prod:["takim"], channel:"magaza", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
-  { brand:"intersport", title:"Turkcell'lilere özel 400 TL indirim", badge:"400 TL", pct:0, type:"kart", perk:["turkcell"], gen:ALL, prod:["spor","ayakkabi"], channel:"belirsiz", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
-  { brand:"superstep", title:"Turkcell'lilere özel 300 TL indirim", badge:"300 TL", pct:0, type:"kart", perk:["turkcell"], gen:ALL, prod:["ayakkabi"], channel:"belirsiz", end:null, src:TURKCELL_SRC, checked:"2026-12-12" },
-  /* --- Türk Telekom --- */
-  { brand:"lcw", title:"LCW Outlet mağazalarında Türk Telekom abonelerine her 1.500 TL'ye 300 TL indirim", badge:"300 TL", pct:0, type:"kart", perk:["turktelekom"], gen:ALL, prod:["genel"], channel:"magaza", end:"2026-12-31" },
-  { brand:"avva", title:"TKPAY ile 5.000 TL ve üzeri alışverişe 500 TL iade (ilk 1.000 kullanım)", badge:"500 TL iade", pct:0, type:"kart", perk:["turktelekom"], gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
-  /* --- Vodafone --- */
-  { brand:"hm", title:"Vodafone FreeZone üyelerine seçili ürünlerde 1.700 TL ve üzeri alışverişte 350 TL indirim", badge:"350 TL", pct:0, type:"kart", perk:["vodafone"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
-  /* --- Hopi --- */
-  { brand:"boyner", title:"Hopi ile ödemede 3.000 TL ve üzeri tek faturaya %15 (online ve Boyner Now)", badge:"%15", pct:15, type:"kart", perk:["hopi"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"pierre", title:"Hopi Tıkla Kazan ile %4 Paracık", badge:"%4 Paracık", pct:0, type:"kart", perk:["hopi"], gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"hm", title:"Hopi Tıkla Kazan ile web alışverişlerinde %3 Paracık (alt limit yok)", badge:"%3 Paracık", pct:0, type:"kart", perk:["hopi"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"ipekyol", title:"Hopi Tıkla Kazan ile %3 Paracık (İpekyol uygulaması hariç)", badge:"%3 Paracık", pct:0, type:"kart", perk:["hopi"], gen:K, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"mavi", title:"Hopi Tıkla Kazan ile tüm indirimlere ek %2,5 Paracık", badge:"%2,5 Paracık", pct:0, type:"kart", perk:["hopi"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"hotic", title:"Hopi Tıkla Kazan ile %2,5 Paracık (Hotiç uygulaması hariç)", badge:"%2,5 Paracık", pct:0, type:"kart", perk:["hopi"], gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
-  { brand:"mango", title:"Hopi Tıkla Kazan ile 100 TL ve üzeri alışverişte %2 Paracık", badge:"%2 Paracık", pct:0, type:"kart", perk:["hopi"], gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
-  /* --- Zubizu --- */
-  { brand:"pierre", title:"Zubizu üyelerine 5.000 TL ve üzerinde 500 TL indirim", badge:"500 TL", pct:0, type:"kart", perk:["zubizu"], gen:KE, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
-  { brand:"converse", title:"BonusFlaş'a özel 500 TL bonus (koşullar BonusFlaş'ta)", badge:"500 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"oxxo", title:"Bonus, World, Maximum ve Axess kartlara vade farksız 2 taksit", badge:"2 taksit", pct:0, type:"taksit", perk:["bonus","world","maximum","axess"], gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  /* --- Öğrenci / öğretmen --- */
-  { brand:"converse", title:"Öğrencilere tüm ürünlerde %15 indirim (koşullar destek sayfasında)", badge:"%15", pct:15, type:"kart", perk:["ogrenci"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
-  { brand:"twist", title:"Twist 101: 30 yaş altı, edu.tr e-postalı üniversite öğrencilerine ilk etiket fiyatından net %20 (WhatsApp kulübüne katılarak)", badge:"%20", pct:20, type:"kart", perk:["ogrenci"], gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"altinyildiz", title:"Öğretmen kartıyla 4.000 TL ve üzeri alışverişe mağazada ek %10 (ayda bir kez)", badge:"Ek %10", pct:10, type:"kart", perk:["ogretmen"], gen:E, prod:["genel"], channel:"magaza", end:"2026-12-31" },
-
-  /* ===== Yaklaşan sezon indirimleri (haber: Yeni İzmir, 7 Aralık 2026) ===== */
-  { brand:"mango",   title:"Kış sezon sonu indirimi — online 16 Aralık, mağazalarda 17 Aralık", badge:"%30–70", pct:70, type:"sezon", gen:KE, prod:["genel"], channel:"her_ikisi", start:"2026-12-16", end:null },
-  { brand:"hm",      title:"Kış sezon sonu indirimi — online 20 Aralık, mağazalarda 21 Aralık", badge:"%30–70", pct:70, type:"sezon", gen:ALL, prod:["genel"], channel:"her_ikisi", start:"2026-12-20", end:null },
-  { brand:"zara",    title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:ALL, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
-  { brand:"pullbear",title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:KE, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
-  { brand:"bershka", title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:KE, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
-  { brand:"stradivarius", title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:K, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
-  { brand:"massimo", title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:KE, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
-  { brand:"oysho",   title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:K, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
-  { brand:"vs",      title:"Kış indirimi — online 7 Ocak, mağazalarda 8 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:K, prod:["genel"], channel:"her_ikisi", start:"2027-01-07", end:null }
+  {"brand":"hatemoglu","title":"Seçili ürünlerde ilk ürüne %20, sonrakilere %50 indirim","badge":"%20 + %50","pct":50,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/secili-urun-kampanyalari","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde sepette ilk ürüne %10, sonrakilere %15 indirim","badge":"%10 + %15","pct":15,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/yeni-sezon-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 gömlek alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["gomlek"],"channel":"belirsiz","src":"https://www.hatemoglu.com/gomlek-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 kazak alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["triko"],"channel":"belirsiz","src":"https://www.hatemoglu.com/kazak-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 pantolon alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["pantolon"],"channel":"belirsiz","src":"https://www.hatemoglu.com/pantolon-firsatlari-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 takım elbise alana 2.000 TL indirim","badge":"2.000 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["takim"],"channel":"belirsiz","src":"https://www.hatemoglu.com/takim-elbise-kampanyasi","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"hotic","title":"Sepette 2., 3. ve 4. ürüne %50 indirim","badge":"2–4. ürüne %50","pct":50,"type":"indirim","gen":["kadin","erkek"],"prod":["Kampanyaya dahil ürünler"],"channel":"belirsiz","src":"https://www.hotic.com.tr/","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"koton","title":"Axess kartlara 6 aya varan taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["axess"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"koton","title":"QNB kartlara peşin fiyatına 6 taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["qnb"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"koton","title":"Seçili ürünlerde sepette 2.500 TL alışverişe 500 TL, 3.500 TL alışverişe 1.000 TL indirim","badge":"1.000 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek","cocuk"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.koton.com","start":"2026-12-14","end":"2026-12-24","son":"2026-12-25T09:00:00.000Z","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"saatsaat","title":"Seçili online özel ürünlerde 1.500 TL ve üzeri alışverişe tutara göre 75 TL ile 750 TL arası indirim","badge":"750 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"},
+  {"brand":"saatsaat","title":"World kartla 15.000 TL ve üzeri alışverişe 3.035 TL puan (karta ait uygulamadan katılım gerekir)","badge":"3.035 TL puan","pct":0,"type":"kart","perk":["world"],"gen":["kadin","erkek"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","start":"2026-12-01","end":"2026-12-31","checked":"2026-12-22","gor":"2026-12-22T20:12:16.385Z"}
 ];
+/* KAMPANYA-SON */
 
 /* ===================== HAFTANIN AKILLI ALIŞVERİŞLERİ =====================
    Kural: Sadece kaynakta birlikte geçerli olduğu AÇIKÇA yazan kampanyalar birleştirilir
@@ -662,13 +243,6 @@ window.TACTICS = [
   // KURAL: Buraya yalnızca, birlikte kullanılabildiği mağazanın ya da kart/operatörün KENDİ sayfasında açıkça yazan
   // birleşimler girer ve her birinde proof (adres, o sayfadaki ifade, kontrol tarihi) bulunur. Kupon sitelerindeki
   // bilgiyle ya da tahminle birleşim yazılmaz. "Varan" oranlar birbiriyle çarpılıp toplam oran gösterilmez.
-  { id:"defacto-turkcell", brand:"defacto", gen:["kadin","erkek","cocuk"], perk:["turkcell"],
-    title:"İndirimli ürünler + Turkcell'e özel ek 500 TL", short:"Sitedeki indirimli fiyatın üstüne Turkcell'le ek 500 TL",
-    steps:[ { b:"defacto", t:"Turkcell'lilere özel tüm indirimlere ek 500 TL indirim", do:"Turkcell uygulamasındaki Marka Kampanyaları'ndan DeFacto avantajını al, defacto.com.tr'de indirimli ürünlerle sepet yap ve ödemede uygula." } ],
-    calc:{ base:2000, pct:[], tl:{ off:500, min:0 }, baseLabel:"İndirimli sepet tutarı (örnek)" },
-    proof:{ url:"https://www.turkcell.com.tr/kampanyalar/marka-kampanyalari", text:"Turkcell'in kampanya sayfasında “tüm indirimlere ek 500 TL indirim” yazıyor.", checked:"2026-12-13" },
-    why:"Turkcell'in sayfasında bu avantaj “tüm indirimlere ek” olarak geçiyor; sitedeki indirimli fiyatların üzerine uygulanıyor.",
-    warn:"Alt limit ve son kullanma tarihi Turkcell uygulamasında yazar; Turkcell sayfasında bitiş tarihi açıklanmamış. Başka bir kupon koduyla birlikte kullanılamayabilir." }
 ];
 
 /* ===== Görsel izni ve gizlenen markalar =====
