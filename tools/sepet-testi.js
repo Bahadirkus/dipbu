@@ -169,18 +169,121 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   const son = async p => { p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(800); p.w.close(); };
   const kayit = p => ((p.w.__dipbuState || {}).log || []).join(" ; ");
   const odeme = (html, cfg, onc) => { const p = sayfa("https://magaza.test/odeme/adres", html, w => { yazi(w); if (onc) onc(w); }); p.basla = () => p.w.DIPBU_DRV(Object.assign({ run: "o" + Math.random(), store: "x", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }, cfg || {})); return p; };
-  const sepette = (satir, sz) => { const run = "s" + Math.random(), p = sayfa("https://magaza.test/sepet", '<main><div class="satir"><a href="/kot-pantolon-1">Kot pantolon</a> <span>' + satir + '</span></div><a href="/a">a</a><a href="/b">b</a><a href="/c">c</a><a href="/d">d</a><a href="/e">e</a><button id="og">Ödemeye geç</button></main>', w => { yazi(w); w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); }); p.og = say(p, "#og"); p.w.DIPBU_DRV({ run, store: "x", cart: "/sepet", items: [{ u: "https://magaza.test/kot-pantolon-1", sz, n: "Kot pantolon" }], addr: ADR }); return p; };
+  const sepette = (satir, sz, ek) => { const run = "s" + Math.random(), p = sayfa("https://magaza.test/sepet", '<main><div class="satir"><a href="/kot-pantolon-1">Kot pantolon</a> <span>' + satir + '</span></div><a href="/a">a</a><a href="/b">b</a><a href="/c">c</a><a href="/d">d</a><a href="/e">e</a><button id="og">Ödemeye geç</button>' + (ek || "") + '</main>', w => { yazi(w); w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); }); p.og = say(p, "#og"); p.w.DIPBU_DRV({ run, store: "x", cart: "/sepet", items: [{ u: "https://magaza.test/kot-pantolon-1", sz, n: "Kot pantolon" }], addr: ADR }); return p; };
   // 7) Sepetteki beden istenenden farklıysa ödemeye geçilmez (GAP: 30X32 istenip 28X30 girmişti); aynıysa geçilir
   for (const [satir, sz, gecer] of [["Beden: 28X30", "30X32", 0], ["Beden: 30X32", "30X32", 1], ["Beden: 3-4 Yaş", "3-4Y", 1], ["Beden: 6-12 Ay", "6-12M", 1], ["Beden: S REG", "S", 0], ["Beden: 4-5 Yaş", "3-4Y", 0]]) is.push((async () => {
     const p = sepette(satir, sz); await bekle(6000);
     bak("sepet bedeni " + satir + " / istenen " + sz + ": ödemeye " + (gecer ? "geçildi" : "geçilmedi"), gecer ? p.og.n > 0 : p.og.n === 0 && p.msj.includes("stuck"), "basıldı: " + p.og.n + " · " + kayit(p));
     await son(p);
   })());
+  // 7a) Mağaza sepetindeki gerçek tutar (Hatemoğlu: Dipbu 7.984, mağazanın sepeti 5.738): özet satırları birbirini doğrularsa bildirilir, yoksa boş kalır
+  const adet = '<input name="qty" value="1">', oz = (...l) => l.map(([a, b]) => "<div><span>" + a + "</span><span>" + b + "</span></div>").join("");
+  for (const [ad, ozet, beklenen, sz, yok] of [
+    ["ara toplam, indirim, bedava kargo", oz(["Ara Toplam", "7.984,00 TL"], ["Sepette indirim", "-2.246,00 TL"], ["Kargo", "Ücretsiz"], ["Genel Toplam", "5.738,00 TL"]), 5738],
+    ["kargo toplamdan ayrılır", oz(["Ara Toplam", "₺1.000,00"], ["Kargo Ücreti", "₺79,99"], ["Toplam", "₺1.079,99"]), 1000],
+    ["ara toplam indirimli yazılmışsa", oz(["Sepet Tutarı", "900 TL"], ["Kampanya indirimi", "100 TL"], ["Toplam", "900 TL"]), 900],
+    ["tek ürün, fiyatı toplamla aynı", '<p><del>7.984,00 TL</del> <b>5.738,00 TL</b></p>' + oz(["Toplam", "5.738,00 TL"]), 5738],
+    ["üstü çizili fiyat doğrulama sayılmaz", '<p><del>5.738,00 TL</del></p>' + oz(["Toplam", "5.738,00 TL"]), null],
+    ["Puma: Sipariş toplamı", oz(["Ara Toplam", "1.900,00 TL"], ["Sipariş Toplamı", "1.900,00 TL"]), 1900],
+    ["Hatemoğlu: iki toplam satırı, kargo tutarsız", "<div>" + oz(["Ürünlerin Toplamı", "34.190,00 TL"]) + "<p>Kargo</p>" + oz(["Toplam İndirim", "\n" + " ".repeat(70) + "-23.711,00 TL\n"], ["Genel Toplam", "10.479,00 TL"], ["Toplam", "10.479,00 TL"]) + "</div>", 10479],
+    ["Sporthink: toplamın yanında indirim kodu yazısı", "<p><span>5.999,00 TL</span> <b>3.399,99 TL</b></p><div>" + oz(["Toplam", "3.399,99 TL"]) + "<p>İndirim kodu gir</p></div>", 3399.99],
+    ["Saat&Saat: gizli adet kutusu", '<div class="qty"><input type="hidden" name="cart[1][qty]" value="1">1</div>' + oz(["Ara Toplam", "5.210,00 TL"], ["İndirim (Sana Özel 250 TL İndirim)", "-250,00 TL"], ["GENEL TOPLAM", "4.960,00 TL"]), 4960, "", 1],
+    ["Hotiç: adı olmayan adet kutusu", '<div><div><input type="text" value="1"></div><div><label>Adet</label></div></div>' + oz(["Ara Toplam", "7.199,00 TL"], ["Toplam", "7.199,00 TL"]), 7199, "", 1],
+    ["adet kutusu 2 yazıyor", '<div><div><input type="text" value="2"></div><div><label>Adet</label></div></div>' + oz(["Ara Toplam", "7.199,00 TL"], ["Toplam", "7.199,00 TL"]), null, "", 1],
+    ["Hatemoğlu: ürün satırındaki kampanya ayrıca yazar, toplam indirim yeter", oz(["Kampanya İndirimi", "-250,00 TL"]) + "<hr>" + oz(["Öneri ürün indirimi", "6.000,00 TL"], ["Ürünlerin Toplamı", "29.900,00 TL"], ["Toplam İndirim", "-20.170,00 TL"], ["Genel Toplam", "9.730,00 TL"]), 9730],
+    ["satırlar tutmuyor", oz(["Ara Toplam", "7.984,00 TL"], ["Genel Toplam", "5.738,00 TL"]), null],
+    ["iki ayrı toplam yazıyor", oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"], ["Genel Toplam", "950 TL"]), null],
+    ["adet yalnız başlıkta yazıyor", "<h1>Sepetim (1)</h1>" + oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), 900, "", 1],
+    ["başlıktaki adet tutmuyor", "<h1>Sepetim (2)</h1>" + oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), null, "", 1],
+    ["beden okunamadı", oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), null, "38"]]) is.push((async () => {
+    const p = sepette((yok ? "Kot" : "1 adet") + "</span>" + (yok ? "" : adet) + "<span>", sz || "", ozet); await bekle(6000);
+    const r = p.msj.filter(m => m.startsWith("res:")).map(m => JSON.parse(m.slice(4))).pop() || {};
+    bak("mağaza tutarı: " + ad, (r.total == null ? null : r.total) === beklenen && (sz || p.og.n > 0), JSON.stringify(r) + " " + kayit(p)); await son(p);
+  })());
   // 7b) Sepette beden hiç yazmıyorsa ödemeye uygulama geçmez, kullanıcıya bırakılır; bedensiz üründe geçilir
   for (const [sz, gecer] of [["38", 0], ["", 1]]) is.push((async () => {
     const p = sepette("1 adet", sz); await bekle(6000);
     bak("sepette beden yazmıyor / istenen '" + sz + "': ödemeye " + (gecer ? "geçildi" : "geçilmedi"), gecer ? p.og.n > 0 : p.og.n === 0 && p.msj.includes("cart"), "basıldı: " + p.og.n + " · " + p.msj.join(",") + " " + kayit(p));
     await son(p);
+  })());
+  /* Adres satırı (Bahadır'ın 22 Aralık JeansLab denemesi: mahalle, ilçe ve il iki kez yazılıp 200 karakter sınırında takılmıştı) */
+  const ilceli = '<label>İlçe*<select name="ilce"><option value="1" selected>Keçiören</option></select></label><label>İl*<select name="il"><option value="1" selected>Ankara</option></select></label>', mahli = ilceli + '<label>Mahalle<select name="mahalle"><option value="1" selected>Yayla</option></select></label>';
+  for (const [ad, adres, form, beklenen] of [
+    ["tekrar eden mahalle, ilçe, il", "Yayla Mahallesi 15. Sok Bina No: 2 B Blok Daire: 32 Keçiören Ankara", ilceli, "Yayla, 15. Sok Bina No: 2 B Blok Daire: 32"],
+    ["mahallesi ayrı alanda", "Yayla Mah. 15. Sok No 2 D 3, Keçiören / Ankara", mahli, "15. Sok No 2 D 3"],
+    ["ilçe listesi select değilse", "15. Sok No 2 D 3 Ankara", '<label>İlçe*</label><div role="combobox">Keçiören</div>', "Yayla, 15. Sok No 2 D 3"],
+    ["ayrı alanı olmayan mağaza", "15. Sok No 2 D 3 Keçiören Ankara", "", "Yayla, 15. Sok No 2 D 3, Keçiören / Ankara"],
+    ["cadde adındaki il ellenmez", "Ankara Caddesi No 5 Daire 3", mahli, "Ankara Caddesi No 5 Daire 3"],
+    ["mahalle adlı cadde ellenmez", "Yayla Caddesi No 5 Daire 3", mahli, "Yayla Caddesi No 5 Daire 3"],
+    ["site adı ellenmez", "15. Sok No 2 Park Keçiören", mahli, "15. Sok No 2 Park Keçiören"]]) is.push((async () => {
+    const p = odeme("<form>" + form + '<label>Adres<textarea name="acik"></textarea></label></form>', { addr: Object.assign({}, ADR, { adres }) }); p.basla(); await bekle(2500);
+    const v = p.w.document.querySelector("textarea").value; bak("adres satırı: " + ad, v === beklenen, v); await son(p);
+  })());
+  // Sınırı aşan adres: bilinen sözcükler kısalır; yine sığmazsa kesilmez, kullanıcıya bırakılır. Eski hata kalmışsa doğrulama yeniden çalışır
+  for (const [ad, adres, sinir, uygun, durur] of [
+    ["kısaltınca sığar", "Uzunca Bir Sokak Adı Caddesi Papatya Apartmanı Gül Sitesi No 12 Daire 34", 70, /^Uzunca Bir Sok\. Adı Cad\. .*No 12 D\. 34$/, 0],
+    ["sığmazsa kesilmez", "Çok Uzun Bir Yer Adının Yazıldığı Örnek Yol Üzeri İkinci Kapı Girişi No 12 Daire 34", 40, /No 12 D(aire|\.) 34$/, 1]]) is.push((async () => {
+    const p = odeme("<form>" + mahli + '<div><label>Adres</label><textarea name="acik"></textarea><p id="h"></p></div></form><button id="k">Kaydet</button>', { addr: Object.assign({}, ADR, { adres }) }), d = p.w.document, x = d.querySelector("textarea"), b = say(p, "#k");
+    x.addEventListener("focusout", () => { d.getElementById("h").textContent = x.value.length > sinir ? "En fazla " + sinir + " karakter girebilirsiniz." : ""; }); p.basla(); await bekle(5000);
+    bak("adres sınırı: " + ad, uygun.test(x.value) && (durur ? b.n === 0 && p.msj.includes("manual") && /Adres kutusunu kısalt/.test(d.body.textContent) : b.n > 0 && !d.getElementById("h").textContent), x.value + " · " + b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // Kullanıcının kısalttığı adresin üstüne "Devam et"te yazılmaz, yalnızca doğrulama yenilenir
+  is.push((async () => {
+    const p = odeme("<form>" + mahli + '<div><label>Adres</label><textarea name="acik">Kısa Sok No 1 D 2</textarea><p id="h">En fazla 200 karakter girebilirsiniz.</p></div></form><button id="k">Kaydet</button>'), d = p.w.document, x = d.querySelector("textarea"), b = say(p, "#k");
+    x.addEventListener("focusout", () => { d.getElementById("h").textContent = x.value.length > 200 ? "En fazla 200 karakter girebilirsiniz." : ""; }); p.basla(); await bekle(4000);
+    bak("adres sınırı: kullanıcının düzelttiği metin kalır, eski hata kalkar", x.value === "Kısa Sok No 1 D 2" && !d.getElementById("h").textContent && b.n > 0, x.value + " " + b.n + " " + kayit(p)); await son(p);
+  })());
+  // JeansLab: sınır kutuda yazmaz, hatası 200 der ama 100'den uzununu reddeder; MUI kutusunun gizli bir ikinci kutusu vardır.
+  // Dipbu'daki adres uzun, kullanıcı mağazada kısaltmış: "Devam et" aynı uyarıda yeniden durmaz, kaydeder
+  for (const [ad, kutu, durur] of [["uzun adres kaydedilmeden durur", "", 1], ["kısaltılınca Devam et sürer", "Kısa Sok No 1 D 2", 0]]) is.push((async () => {
+    const p = odeme("<form>" + mahli + '<div><label>Adres</label><div><textarea name="streetAddress">' + kutu + '</textarea><textarea aria-hidden="true" readonly></textarea></div><p></p></div></form><button id="k">Kaydet</button>', { store: "jeanslab", addr: Object.assign({}, ADR, { adres: "Uzun yazılmış uydurma deneme yolu tarifi " .repeat(3) + "No 12" }) }), b = say(p, "#k");
+    p.basla(); await bekle(4000);
+    bak("adres sınırı: JeansLab, " + ad, durur ? b.n === 0 && /en çok 100 karakter/.test(p.w.document.body.textContent) : b.n > 0 && !/Adresin bu mağaza için uzun/.test(p.w.document.body.textContent), b.n + " " + kayit(p)); await son(p);
+  })());
+  // Mağazada kayıtlı eski adres aynı sokakla başlasa da kapı ya da daire numarası farklıysa bizim adres sayılmaz: yeni adres açılır
+  for (const [ad, yazan, acar] of [["daire farklı", "Yayla, 1539. Cadde Park Vega No 6 D 4, Keçiören", 1], ["kapı farklı", "Yayla, 1539. Cadde Park Vega No 61, Keçiören", 1], ["aynı adres", "Yayla, 1539. Cadde Park Vega No 6 D: 12, Keçiören", 0], ["kısaltılmış aynı adres", "1539. Cadde Park Vega…", 0], ["kısaltılmış başka adres", "1539. Cadde Park Orman…", 1]]) is.push((async () => {
+    const p = odeme('<p>' + yazan + '</p><button id="y">Yeni adres ekle</button><h2>Ödeme yöntemi</h2><form><input name="cardnumber"></form>', { addr: Object.assign({}, ADR, { adres: "1539. Cadde Park Vega No 6 D 12" }) }), y = say(p, "#y"); p.basla(); await bekle(7000);
+    bak("kayıtlı adres: " + ad, acar ? y.n === 1 : y.n === 0 && /kart adimi/.test(kayit(p)), y.n + " " + kayit(p)); await son(p);
+  })());
+  // Hotiç: kart bölümü görünmeyen adres adımında yalnız eski adres kayıtlı ve seçili; "Ödeme adımına geç"e basılmadan yeni adres açılır
+  for (const [ad, yazan, acar] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "Yayla, 1539. Cadde Park Vega No 6", 0]]) is.push((async () => {
+    const p = odeme('<label><input type="radio" name="address" checked>' + yazan + '</label> <button id="y">Yeni adres ekle</button> <button id="g">Ödeme adımına geç</button>'), y = say(p, "#y"), g = say(p, "#g"); p.basla(); for (let i = 0; i < 25 && !(acar ? p.msj.includes("manual") : g.n); i++) await bekle(1000);
+    bak("adres adımı, kayıtlı " + ad, acar ? y.n > 0 && g.n === 0 && p.msj.includes("manual") : y.n === 0 && g.n > 0, y.n + "/" + g.n + " " + kayit(p)); await son(p);
+  })());
+  // Slazenger: tek sayfada kayıtlı eski adres, "yeni adres" düğmesi yok: ödemeye hazır denmez; "Devam et" ile sürer. Aynı adreste durulmaz
+  for (const [ad, yazan, durur] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "1539. Cadde Park Vega No 6", 0]]) is.push((async () => {
+    const html = '<div><input type="radio" id="delivery-1" data-qa="delivery-address" checked><label for="delivery-1"><div>' + yazan + ' YAYLA MAH</div></label><span id="order-delivery-address-edit-btn-1" data-qa="delivery-address-edit">Düzenle</span></div><h2>Kart Bilgileri</h2><form><input name="cardnumber"></form>', run = "sl" + Math.random();
+    const p = odeme(html, { run }); p.basla(); await bekle(7000); const k1 = kayit(p), dn = p.msj.includes("manual") && !/kart adimi/.test(k1);
+    if (durur) { p.w.DIPBU_DRV({ run, devam: 1, store: "x", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(4000); }
+    bak("tek sayfada kayıtlı " + ad, durur ? dn && /kart adimi/.test(kayit(p)) : /kart adimi/.test(k1) && !p.msj.includes("manual"), kayit(p)); await son(p);
+  })());
+  // Saat&Saat, iki ürün: her satırda "Ara Toplam" yazar; genel ara toplam satırların toplamıdır
+  for (const [ad, gen, beklenen] of [["tutuyor", "5.210,00 TL", 4960], ["tutmuyor", "5.300,00 TL", null]]) is.push((async () => {
+    const run = "ss" + Math.random(), p = sayfa("https://magaza.test/sepet", '<main><a href="/kol-saati-1">Kol saati bir</a>' + oz(["Ara Toplam:", "2.498,00 TL"]) + '<a href="/kol-saati-2">Kol saati iki</a>' + oz(["Ara Toplam:", "2.712,00 TL"]) + '<h1>Sepetim (2)</h1><a href="/c">c</a><a href="/d">d</a><a href="/e">e</a><a href="/f">f</a>' + oz(["Ara Toplam", gen], ["İndirim", "-250,00 TL"], ["GENEL TOPLAM", "4.960,00 TL"]) + "</main>", w => { yazi(w); w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 2, step: "cart", it: [{ st: "ok", err: "", nav: 1 }, { st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); });
+    p.w.DIPBU_DRV({ run, store: "x", cart: "/sepet", sadeceSepet: 1, items: [{ u: "https://magaza.test/kol-saati-1", sz: "" }, { u: "https://magaza.test/kol-saati-2", sz: "" }], addr: ADR }); await bekle(6000);
+    const r = p.msj.filter(m => m.startsWith("res:")).map(m => JSON.parse(m.slice(4))).pop() || {}; bak("iki ürünlü ara toplam " + ad, (r.total == null ? null : r.total) === beklenen, JSON.stringify(r) + kayit(p)); await son(p);
+  })());
+  // Ayakkabı Dünyası: kargo ve adres penceresi aynı anda açık; adres penceresinin "Kaydet"ine basılır
+  is.push((async () => {
+    const p = odeme('<div class="modal show" id="shipmentsModal"><label><input type="radio" name="shipping" value="1" checked>Standart kargo</label></div><div class="modal show" id="addAddressModal"><label>Adres<input name="address1"></label><a id="k" role="button">Kaydet</a></div>'), k = say(p, "#k"); p.basla(); await bekle(6000);
+    bak("iki pencere açık: adresin Kaydet'ine basılır", k.n > 0, kayit(p)); await son(p);
+  })());
+  // M&S: aynı adres ikinci kez kaydolmuyor, neden yazmıyor: adres başlığı değiştirilip bir kez daha denenir
+  is.push((async () => {
+    const p = odeme('<form><label>Adres başlığı<input name="title"></label><label>Adres<input name="line"></label><button type="button" id="k">Kaydet ve devam et</button></form>'), d = p.w.document, b = []; d.getElementById("k").addEventListener("click", () => b.push(d.querySelector("[name=title]").value)); p.basla(); await bekle(14000);
+    bak("adres kaydolmuyor: başlık bir kez değişir", b[0] === "Ev" && b.some(x => /^Ev \d{4}$/.test(x)) && b.length <= 4, JSON.stringify(b) + kayit(p)); await son(p);
+  })());
+  // Hotiç: açık "Fırsat Listesine Katıl" penceresindeki kutuya e-posta yazılmaz; pencere yeni adres açılmasını da engellemez
+  is.push((async () => {
+    const p = odeme('<div class="pen"><h3>Süprizleri Kaçırma</h3><p>Fırsat Listesine Katıl</p><input type="email" name="mail"><button>Katıl</button></div><p>Deneme Sokak No 1 Daire 1</p> <button id="y">Yeni adres ekle</button> <button id="g">Ödeme adımına geç</button>'), y = say(p, "#y"), g = say(p, "#g"); p.basla();
+    for (let i = 0; i < 25 && !p.msj.includes("manual"); i++) await bekle(1000);
+    bak("fırsat penceresi: e-posta yazılmaz, yeni adres açılır", !p.w.document.querySelector("[name=mail]").value && y.n > 0 && g.n === 0, y.n + "/" + g.n + " " + kayit(p)); await son(p);
+  })());
+  // Dagi (Shopify, tek sayfa): "maksimum 255 karakter" hatası varken kart ekranına ulaşıldı denmez
+  is.push((async () => {
+    const p = odeme('<form><div><label>Adres<input name="address1"></label><p id="h"></p></div></form><h2>Ödeme</h2><form><input name="cardnumber"></form>', { addr: Object.assign({}, ADR, { adres: "Uzun yazılmış uydurma deneme yolu tarifi ".repeat(7) + "No 12" }) }), d = p.w.document, x = d.querySelector("[name=address1]");
+    x.addEventListener("focusout", () => { d.getElementById("h").textContent = x.value.length > 255 ? "İlk adres satırı çok uzun (maksimum 255 karakter olmalı)" : ""; }); p.basla(); await bekle(6000);
+    bak("adres sınırı: maksimum 255 yazan mağaza", /en çok 255 karakter/.test(d.body.textContent) && !/kart adimi/.test(kayit(p)), kayit(p)); await son(p);
   })());
   // 8) Mağaza telefonu kayıtlı üyeye ait sayarsa beklenmeden bırakılır
   is.push((async () => {
@@ -251,7 +354,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   })());
   // 19) Girişten sonra "Devam et": sepet yeniden denetlenir; üyenin eski ürünü sepetteyse (adet 2) ödemeye geçilmez
   for (const [ek, gecer] of [["", 1], ['<input name="qty2" class="quantity" value="1">', 0]]) is.push((async () => {
-    const run = "gr" + Math.random(), p = sayfa("https://magaza.test/sepet", '<main><div class="satir"><a href="/kot-pantolon-1">Kot pantolon</a> <span>Beden: 38</span><input name="qty" class="quantity" value="1"></div>' + ek + '<a href="/a">a</a><a href="/b">b</a><a href="/c">c</a><a href="/d">d</a><a href="/e">e</a><button id="og">Ödemeye geç</button></main>', w => { yazi(w); w.sessionStorage.setItem("dipbuDevam", "cart"); w.sessionStorage.setItem("dipbuUye", "1"); w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "done", it: [{ st: "var", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); });
+    const run = "gr" + Math.random(), p = sayfa("https://magaza.test/sepet", '<main><div class="satir"><a href="/kot-pantolon-1">Kot pantolon</a> <span>Beden: 38</span><input name="qty" class="quantity" value="1"></div>' + ek + '<a href="/a">a</a><a href="/b">b</a><a href="/c">c</a><a href="/d">d</a><a href="/e">e</a><button id="og">Ödemeye geç</button>' + (ek || "") + '</main>', w => { yazi(w); w.sessionStorage.setItem("dipbuDevam", "cart"); w.sessionStorage.setItem("dipbuUye", "1"); w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "done", it: [{ st: "var", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); });
     const og = say(p, "#og"); p.w.DIPBU_DRV({ run, devam: "d1", dvm: 1, store: "x", cart: "/sepet", items: [{ u: "https://magaza.test/kot-pantolon-1", sz: "38", n: "Kot pantolon" }], addr: ADR }); await bekle(6000);
     bak("girişten sonra devam: " + (gecer ? "ödemeye geçildi" : "fazla ürün var, geçilmedi"), gecer ? og.n > 0 : og.n === 0 && p.msj.includes("stuck"), og.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
