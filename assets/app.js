@@ -4032,7 +4032,7 @@
       if (innerWidth !== en) { en = innerWidth; boy = innerHeight; } else boy = Math.max(boy, innerHeight);
       const ac = innerHeight < boy - 150, kok = document.documentElement; if (ac === kok.classList.contains("klavye")) return;
       kok.classList.toggle("klavye", ac);
-      if (ac) requestAnimationFrame(() => { const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) e.scrollIntoView({ block: "nearest" }); });
+      if (ac) requestAnimationFrame(() => { const e = document.activeElement, k = e && e.closest && e.closest("label"); if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) ((k && k.querySelector(".fld-err:not([hidden])")) || e).scrollIntoView({ block: "nearest" }); });      // hata yazısı varsa o da görünür
     });
   }
   /* iPhone'da klavye açılınca sayfa kısalmaz, görünen alan aşağı kayar: üstte duran başlık saatin altına giriyordu. Klavye açıkken o kadar aşağı alınır. */
@@ -8073,7 +8073,17 @@
     let [bad, err] = addrDenetle(v, iller, mah);
     if (!bad && !(f.elements.izin && f.elements.izin.checked)) { bad = "izin"; err = "Mağazanın formunu senin yerine doldurabilmemiz için izin kutusunu işaretle."; }
     const box = document.getElementById("addr-err");
-    if (bad) { if (box) { box.textContent = err; box.hidden = false; } try { f.elements[bad].focus(); } catch (e) {} return; }
+    if (bad) {      // uyarı formun sonunda görünmüyordu: hatalı alanın içinde, altında yazar; sayfa oraya kayar, alan değişince kalkar
+      const alan = f.elements[bad], et = alan && alan.closest("label");
+      if (box) { box.textContent = err; box.hidden = false; if (et) { if (et.classList.contains("fld-chk")) et.after(box); else et.appendChild(box); } }
+      if (alan) {
+        const sil = () => { if (box) box.hidden = true; alan.removeEventListener("input", sil); alan.removeEventListener("change", sil); }; alan.addEventListener("input", sil); alan.addEventListener("change", sil);
+        try { alan.focus({ preventScroll: true }); } catch (e) {}
+        const y = box && et ? box : alan; if (y.scrollIntoView) y.scrollIntoView({ block: "center" });
+      }
+      return;
+    }
+    if (box) box.hidden = true;
     v.izin = 1; v.ilk = il[0]; 
     const eski = adrBul(ADRES.id); if (!ADR) ADR = { s: 2, l: [], v: "", ep: [] };
     v.id = eski ? eski.id : "a" + Date.now().toString(36);
@@ -9294,11 +9304,17 @@
   let toastT;
   window.addEventListener("offline", () => toast("İnternet yok. Son indirilen ürünler gösteriliyor"));
   // geriAl verilirse bildirimde "Geri al" düğmesi çıkar ve bildirim 5 sn durur (silme ve sepetten çıkarma geri alınabilsin)
+  // iPhone'da klavye açıkken bildirim klavyenin arkasında kalıyordu: üstüne alınır
+  function toastYer() {
+    const V = window.visualViewport, el = document.getElementById("toast"); if (!V || !el) return;
+    const k = V.scale < 1.02 ? Math.round(innerHeight - V.height - V.offsetTop) : 0; el.style.bottom = k > 120 ? k + 16 + "px" : "";
+  }
+  if (window.visualViewport) ["resize", "scroll"].forEach(o => visualViewport.addEventListener(o, toastYer));
   function toast(m, geriAl) {
     const el = document.getElementById("toast"); el.textContent = m; el.classList.toggle("eylem", !!geriAl);
     if (geriAl) { const b = document.createElement("button"); b.type = "button"; b.className = "toast-geri"; b.textContent = "Geri al";
       b.onclick = () => { clearTimeout(toastT); el.classList.remove("show", "eylem"); geriAl(); }; el.appendChild(b); }
-    el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show", "eylem"), geriAl ? 5000 : Math.max(2200, Math.min(6000, String(m).length * 55)));      // uzun yazı okunacak kadar durur
+    toastYer(); el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show", "eylem"), geriAl ? 5000 : Math.max(2200, Math.min(6000, String(m).length * 55)));      // uzun yazı okunacak kadar durur
   }
 
   /* ================= Uygulama (iOS/Android) ================= */

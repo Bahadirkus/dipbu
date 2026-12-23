@@ -203,7 +203,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
           bak("e-posta: adres formu hesaptaki e-postayı yazmaz, otomatik doldurma kapalı", h.t.d.querySelector("[name=eposta]").value === "" && h.t.d.querySelector("[name=eposta]").autocomplete === "off"); h.t.w.close(); }
         { const h = await kur(true, tek, { uye: uye(gizli) }); h.t.w.location.hash = "#/adres"; await bekle(700);
           const i = h.t.d.querySelector("[name=eposta]"); i.value = gizli; h.t.d.querySelector("[name=tel]").value = "5321234567"; await h.bas("[data-addr-save]");
-          bak("e-posta: gizli adres kaydedilmez", /Apple'ın gizli adresi/.test(h.t.d.getElementById("addr-err").textContent)); h.t.w.close(); }
+          bak("e-posta: gizli adres kaydedilmez", /Apple'ın gizli adresi/.test(h.t.d.getElementById("addr-err").textContent)); bak("adres formu: hata yazısı hatalı alanın içinde, altında", i.closest("label").contains(h.t.d.getElementById("addr-err")) && !h.t.d.getElementById("addr-err").hidden); h.t.w.close(); }
         { const h = await kur(true, tek, { adr: { eposta: "ali@ornek.com" }, ep: [" "], uye: uye("Ali@ornek.com") }); await h.bas("[data-cart-auto]");
           bak("e-posta: girişte doğrulanmış adresle aynıysa kod istenmez", h.acilan.length === 1);
           bak("e-posta: giriş adresi cihazda doğrulanmış kalır, çıkıştan sonra kod istenmez", epl(h).includes("ali@ornek.com")); h.t.w.close(); }
