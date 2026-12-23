@@ -1,9 +1,9 @@
 /* Günün gönderilerini üretir: node tools/sosyal/uret.js <çıktı klasörü>
    Veri yayındaki siteden okunur (VERI=<klasör> verilirse oradan: products.js, campaigns.js, gunun-kombini.js, manken-<cins>.jpg, gorsel/<sha1>.jpg).
    Çıktı: gonderiler.json + <tur>-1.jpg … ya da <tur>.mp4 ve kapak. Hiçbir yere göndermez (gönderen: yayinla.js).
-   Gerekli: playwright-core (ya da playwright), Chrome, ffmpeg. KROM=<Chrome yolu>, GUN=YYYY-AA-GG ile başka gün, DURUM=<durum.json>. */
+   Gerekli: playwright-core (ya da playwright), Chrome, ffmpeg. KROM=<Chrome yolu>, FFMPEG=<ffmpeg yolu>, GUN=YYYY-AA-GG ile başka gün, DURUM=<durum.json>. */
 "use strict";
-const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawn, execFileSync } = require("child_process"), { once } = require("events");
+const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawn } = require("child_process"), { once } = require("events");
 const S = require("./sec"), T = require("./tasarim"), AYAR = require("./ayar"), ses = require("./ses");
 const CIKTI = process.argv[2], VERI = process.env.VERI || "", SITE = "https://dipbu.app/data/", MANKEN = "https://dipbu-api.dipbu-app.workers.dev/manken", FPS = 30;
 const UA = { "user-agent": "DipbuBot/1.0 (+https://dipbu.app)" };
@@ -46,7 +46,7 @@ async function video(tr, G) {
   const sure = T.sureOf(G), wav = path.join(CIKTI, G.tur + ".wav"), mp4 = path.join(CIKTI, G.tur + ".mp4");
   ses(wav, sure, +G.gun.slice(8, 10));
   const sy = await tr.newPage({ viewport: { width: 1080, height: 1920 } }); await hazirla(sy, T.video(G));
-  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", FPS, "-c:v", "mjpeg", "-i", "-", "-i", wav, "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "19", "-g", "60",
+  const ff = spawn(process.env.FFMPEG || "ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", FPS, "-c:v", "mjpeg", "-i", "-", "-i", wav, "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "19", "-g", "60",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-movflags", "+faststart", "-t", String(sure), mp4], { stdio: ["pipe", "inherit", "inherit"] });
   const bitti = once(ff, "close");
   for (let k = 0; k < Math.round(sure * FPS); k++) { await sy.evaluate(t => window.sar(t), k / FPS); if (!ff.stdin.write(await sy.screenshot({ type: "jpeg", quality: 94 }))) await once(ff.stdin, "drain"); }

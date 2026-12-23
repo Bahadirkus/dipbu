@@ -43,14 +43,16 @@ jobs:
           if [ -n "$(git ls-remote --heads origin sosyal)" ]; then git fetch -q --depth 1 origin sosyal && git show FETCH_HEAD:durum.json > "$RUNNER_TEMP/durum/durum.json"; fi
       - name: Araçlar
         if: ${{ inputs.is != 'denetle' }}
+        timeout-minutes: 3
         run: |
-          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          mkdir -p "$RUNNER_TEMP/arac" && npm i --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/arac" playwright-core@1.49.1
+          # ffmpeg npm paketinden: apt ile kurulum GitHub makinesinde dakikalarca sürebiliyor
+          mkdir -p "$RUNNER_TEMP/arac" && npm i --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/arac" playwright-core@1.49.1 @ffmpeg-installer/linux-x64@4.1.0
+          chmod +x "$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg"
       - name: Gönderiyi üret
         if: ${{ inputs.is != 'denetle' }}
         env: { GUN: "${{ github.event_name == 'workflow_dispatch' && inputs.is == 'uret' && inputs.gun || '' }}" }
         run: |
-          NODE_PATH="$RUNNER_TEMP/arac/node_modules" KROM="$(command -v google-chrome || command -v chromium)" GECMIS="$RUNNER_TEMP/gecmis" DURUM="$RUNNER_TEMP/durum/durum.json" \
+          NODE_PATH="$RUNNER_TEMP/arac/node_modules" FFMPEG="$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" KROM="$(command -v google-chrome || command -v chromium)" GECMIS="$RUNNER_TEMP/gecmis" DURUM="$RUNNER_TEMP/durum/durum.json" \
             node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi"
           node -e 'for (const g of require(process.argv[1])) console.log(g.yazi)' "$RUNNER_TEMP/gonderi/gonderiler.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
