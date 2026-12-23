@@ -2,15 +2,15 @@
  "v": 1,
  "k": {
   "sportive:teklif": {
-   "t": "2026-12-23T10:21:02.695Z",
+   "t": "2026-12-23T15:00:57.648Z",
    "l": []
   },
   "koton:teklif": {
-   "t": "2026-12-23T10:21:02.695Z",
+   "t": "2026-12-23T15:00:57.648Z",
    "l": []
   },
   "koton:sayfa": {
-   "t": "2026-12-23T10:21:02.695Z",
+   "t": "2026-12-23T15:00:57.648Z",
    "l": [
     {
      "brand": "koton",
@@ -59,7 +59,7 @@
    ]
   },
   "saatsaat:sayfa": {
-   "t": "2026-12-23T10:21:02.695Z",
+   "t": "2026-12-23T15:00:57.648Z",
    "l": [
     {
      "brand": "saatsaat",
@@ -102,29 +102,11 @@
    ]
   },
   "hotic:sayfa": {
-   "t": "2026-12-23T10:21:02.695Z",
-   "l": [
-    {
-     "brand": "hotic",
-     "title": "Sepette 2., 3. ve 4. ürüne %50 indirim",
-     "badge": "2–4. ürüne %50",
-     "pct": 50,
-     "type": "indirim",
-     "gen": [
-      "kadin",
-      "erkek"
-     ],
-     "prod": [
-      "Kampanyaya dahil ürünler"
-     ],
-     "channel": "belirsiz",
-     "src": "https://www.hotic.com.tr/",
-     "end": "2026-12-31"
-    }
-   ]
+   "t": "2026-12-23T15:00:57.648Z",
+   "l": []
   },
   "hatemoglu:sayfa": {
-   "t": "2026-12-23T10:21:02.695Z",
+   "t": "2026-12-23T15:00:57.648Z",
    "l": [
     {
      "brand": "hatemoglu",
