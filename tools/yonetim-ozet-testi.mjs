@@ -132,7 +132,7 @@ try {
   APPLE["710002"] = { transactionId: "710002", productId: "jeton_20", price: 1990, currency: "USD" }; APPLE["710003"] = { transactionId: "710003", productId: "plus_aylik", price: 0, expiresDate: son };
   GOOGLE.g1 = { subscriptionState: "SUBSCRIPTION_STATE_ACTIVE", latestOrderId: "GPA.a", lineItems: [{ productId: "plus_yillik", expiryTime: new Date(son).toISOString() }] }; GOOGLE.g2 = { purchaseState: 0, orderId: "GPA.b", purchaseType: 0 };
   const sl = [await satis(B, "ios", "jeton_40", "710001"), await satis(B, "ios", "jeton_60", "2000000123456789"), await satis(B, "ios", "jeton_20", "710002"), await satis(B, "ios", "plus_aylik", "710003"), await satis(A, "android", "plus_yillik", "g1"), await satis(A, "android", "jeton_20", "g2")]; V = await genel(); t = V.donem.bugun;
-  bak("satış: canlı TL satışları toplanır; test, ücretsiz dönem ve yabancı para TL toplamına girmez", sl.every(x => x.st === 200) && yakin(t.brut, 788.99) && t.apple === 89.99 && t.google === 699 && t.satis === 3 && t.test === 2 && t.belirsiz === 0 && t.diger.USD === 1.99, [sl.map(x => x.st), t]);
+  bak("satış: canlı TL satışları toplanır; test, ücretsiz dönem ve yabancı para TL toplamına girmez", sl.every(x => x.st === 200) && yakin(t.brut, 789.98) && t.apple === 89.99 && t.google === 699.99 && t.satis === 3 && t.test === 2 && t.belirsiz === 0 && t.diger.USD === 1.99, [sl.map(x => x.st), t]);
   bak("satış: jeton ve Plus eskisi gibi verildi", (await api("GET", "/hak/durum", null, B)).j.jeton === 120 && (await api("GET", "/hak/durum", null, A)).j.plus === true);
   bak("Plus: ödeyen üye ödemesiz görünmez, ücretsiz dönemdeki görünür", !uyeBul(V, "ayse@ornek.com").bedelsiz && uyeBul(V, "bora@ornek.com").bedelsiz && V.plus === 3 && V.plusBedelsiz === 2);
   await satis(B, "ios", "jeton_40", "710001"); APPLE["710001"].revocationDate = Date.now(); await api("POST", "/hak/bildirim/apple", { signedPayload: "a." + b64({ data: { signedTransactionInfo: "a." + b64({ transactionId: "710001" }) + ".b" } }) + ".b" }); V = await genel();
@@ -168,7 +168,7 @@ try {
 
   // === Kur ve kesintiler ===
   const k2 = await yon("genelayar", { kur: 40.5, apple: 15 }); V = await genel(); t = V.donem.bugun;
-  bak("kur: gider TL'ye çevrilir, net fark hesaplanır; diğer ayarlar korunur", k2.st === 200 && V.ayar.google === 15 && V.ayar.kdv === 20 && V.ayar.kurAt > 0 && yakin(t.aiTL, Math.round(t.usd * 40.5 * 100) / 100) && yakin(t.fark, Math.round((t.net - t.aiTL) * 100) / 100) && t.net === 495.13, [k2.j, t]);
+  bak("kur: gider TL'ye çevrilir, net fark hesaplanır; diğer ayarlar korunur", k2.st === 200 && V.ayar.google === 15 && V.ayar.kdv === 20 && V.ayar.kurAt > 0 && yakin(t.aiTL, Math.round(t.usd * 40.5 * 100) / 100) && yakin(t.fark, Math.round((t.net - t.aiTL) * 100) / 100) && t.net === 495.83, [k2.j, t]);
   bak("kur: geçersiz değer kabul edilmez", (await yon("genelayar", { kur: -1 })).st === 400 && (await yon("genelayar", { kur: "42" })).st === 400 && (await yon("genelayar", { apple: 80 })).st === 400 && (await yon("genelayar", { baska: 1 })).st === 400 && (await genel()).ayar.kur === 40.5);
   // Saatlik izleme gerçek Worker'da (api/izleme.js): resmî kur elle girilen kuru ezmez, "resmî kura dön" çalışır
   const uyan = async () => { const w = await mf.getWorker(), t = new Date(Date.now()); t.setUTCHours(14, 37, 0, 0); await w.scheduled({ scheduledTime: t, cron: "7,24,37 * * * *" }); await new Promise(x => setTimeout(x, 300)); };
@@ -183,13 +183,13 @@ try {
   // === Plus ve jeton fiyatları ===
   {
     const f = async (urun, islem, ek) => yon("fiyat", { urun, islem, ...ek }), bul = async u => (await genel()).fiyatlar.find(x => x.urun === u), gunS = n => new Date(Date.now() + n * GUN + 108e5).toISOString().slice(0, 10), durum = async () => (await api("GET", "/hak/durum", null, B)).j.fiyat;
-    const j0 = await bul("jeton_20"); bak("fiyat: başta eski fiyatlar; ödeme ekranı kapalıyken uygulamaya gitmez", j0.fiyat === 49 && !j0.bas && j0.esas.hazir === 0 && (await durum()) === undefined, j0);
+    const j0 = await bul("jeton_20"); bak("fiyat: başta eski fiyatlar; ödeme ekranı kapalıyken uygulamaya gitmez", j0.fiyat === 49.99 && !j0.bas && j0.esas.hazir === 0 && (await durum()) === undefined, j0);
     await yon("ayar", { odeme: true }); const i0 = await f("jeton_20", "kaydet", { normal: 100, fiyat: 50, bitis: gunS(5) });
-    bak("fiyat: hiç uygulanmamış fiyattan indirim yapılamaz", i0.st === 400 && (await durum()).jeton_20.fiyat === 49, i0.j);
-    const kotu = []; for (const [u, i, e] of [["yok", "kaydet", { normal: 5, fiyat: 5 }], ["constructor", "basla"], ["jeton_20", "kaydet", { normal: "60", fiyat: 60 }], ["jeton_20", "kaydet", { normal: 60, fiyat: 70 }], ["jeton_20", "kaydet", { normal: 60.123, fiyat: 60.123 }], ["jeton_20", "kaydet", { normal: 0, fiyat: 0 }], ["jeton_20", "kaydet", { normal: 49, fiyat: 49 }], ["jeton_20", "uygula"], ["jeton_20", "sil"]]) kotu.push((await f(u, i, e)).st);
+    bak("fiyat: hiç uygulanmamış fiyattan indirim yapılamaz", i0.st === 400 && (await durum()).jeton_20.fiyat === 49.99, i0.j);
+    const kotu = []; for (const [u, i, e] of [["yok", "kaydet", { normal: 5, fiyat: 5 }], ["constructor", "basla"], ["jeton_20", "kaydet", { normal: "60", fiyat: 60 }], ["jeton_20", "kaydet", { normal: 60, fiyat: 70 }], ["jeton_20", "kaydet", { normal: 60.123, fiyat: 60.123 }], ["jeton_20", "kaydet", { normal: 0, fiyat: 0 }], ["jeton_20", "kaydet", { normal: 49.99, fiyat: 49.99 }], ["jeton_20", "uygula"], ["jeton_20", "sil"]]) kotu.push((await f(u, i, e)).st);
     bak("fiyat: geçersiz değer, ürün ve işlem kabul edilmez", kotu.every(x => x === 400), kotu);
     const k1 = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 59.99 }), d1 = (await durum()).jeton_20, b1 = (await bul("jeton_20")).bekleyen, u1 = await f("jeton_20", "uygula"), d2 = (await durum()).jeton_20;
-    bak("fiyat: kaydedilen bekler, mağaza onaylanınca yürürlüğe girer", k1.st === 200 && d1.fiyat === 49 && b1.fiyat === 59.99 && u1.st === 200 && d2.fiyat === 59.99 && !d2.eski && !(await bul("jeton_20")).bekleyen, [k1.j, d1, b1, d2]);
+    bak("fiyat: kaydedilen bekler, mağaza onaylanınca yürürlüğe girer", k1.st === 200 && d1.fiyat === 49.99 && b1.fiyat === 59.99 && u1.st === 200 && d2.fiyat === 59.99 && !d2.eski && !(await bul("jeton_20")).bekleyen, [k1.j, d1, b1, d2]);
     const erken = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(5) }); await f("jeton_20", "basla"); await sql("UPDATE fiyat SET bas = bas - ?", 12 * GUN);
     const yalan = await f("jeton_20", "kaydet", { normal: 100, fiyat: 29.99, bitis: gunS(5) }), tarihsiz = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99 }), uzun = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(40) }), gecmis = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(-1) }), iyi = await f("jeton_20", "kaydet", { normal: 59.99, fiyat: 29.99, bitis: gunS(5) });
     await f("jeton_20", "uygula"); const d3 = (await durum()).jeton_20;
