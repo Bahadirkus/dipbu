@@ -47,9 +47,16 @@ async function dokun(p, sec) {
   await p.gonder("Input.dispatchMouseEvent", { type: "mousePressed", ...m }); await p.gonder("Input.dispatchMouseEvent", { type: "mouseReleased", ...m }); await bekle(700); return true;
 }
 
+// Telefonun kendi pencerelerinde (sayfanın dışında) yazıya dokunur
+function ekrandaDokun(yazi) {
+  adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const x = adbS("shell", "cat", "/sdcard/u.xml"), d = (x.match(/<node [^>]*>/g) || []).find(n => n.includes('text="' + yazi + '"')), b = d && d.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  if (!b) { console.log("    ekranda yok: " + yazi); return false; } adb("shell", "input", "tap", String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return true;
+}
+
 /* ---------- Uygulamanın kendisi ---------- */
 async function uygulama() {
   console.log("Uygulama");
+  const kok = /root/.test(adbS("root")) && /uid=0/.test((await bekle(3000), adbS("wait-for-device", "shell", "id")));   // yalnız emülatörde: Firebase iletisi taklit edilebilsin
   adbS("shell", "pm", "clear", PK); adbS("logcat", "-c"); baslat();
   let p = await uyg(); if (!p) { ok("uygulama açılıyor", false); return; }
   // Telefon yeni açıldıysa ana ekran birkaç saniye sonra uygulamanın önüne geçebiliyor: bir kez öne alınır (uygulamanın kendisi arkaya gitseydi yine giderdi)
@@ -104,6 +111,25 @@ async function uygulama() {
   const bil = await p.js(`Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:7,title:"Deneme",body:"Bildirim simgesi",schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true},isExactNotification:false}]}).then(()=>"tamam",e=>"hata: "+e.message)`);
   const geldi = await kadar(() => /pkg=app\.dipbu/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 90000, 3000);
   ok("hatırlatma bildirimi geliyor", geldi, bil); adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1500); foto("08-bildirim"); adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800);
+  // Uygulama açıkken gelen anlık bildirim de üstte görünür (iPhone gibi); dokununca ilgili sayfa açılır
+  const kanal = (adbS("shell", "dumpsys", "notification").match(/NotificationChannel\{mId='dipbu',[^\n]*?mImportance=(\d)/) || [])[1]; ok("bildirim kanalı şerit gösterir", kanal === "4", kanal);
+  if (kok) {
+    await p.js("location.hash='#/'"); await bekle(800);
+    adbS("shell", `am broadcast -a com.google.android.c2dm.intent.RECEIVE -n ${PK}/com.google.firebase.iid.FirebaseInstanceIdReceiver --es from 1 --es google.message_id deneme1 --es gcm.n.e 1 --es gcm.notification.title AnlikDeneme --es gcm.notification.body Govde --es yol '#/kategoriler'`);
+    const g2 = await kadar(() => /AnlikDeneme/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 12000, 700); foto("08b-serit"); ok("uygulama açıkken anlık bildirim üstte görünür", g2);
+    if (g2) { adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1500); ok("anlık bildirime dokununca sayfası açılır", ekrandaDokun("AnlikDeneme") && await kadar(() => p.js("location.hash==='#/kategoriler'"), 8000), await p.js("location.hash")); adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800); }
+  } else ok("anlık bildirim denemesi (yalnız emülatörde)", true, "atlandı");
+  // Fotoğraftan kombin: iPhone gibi önce "çek" ya da "seç" sorulur
+  const sec = async yazi => { await p.js("document.getElementById('fotoq').click()"); await bekle(1500); if (yazi === "Fotoğraf çek") foto("08c-fotograf"); return ekrandaDokun(yazi); };
+  adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
+  ok("fotoğraf çek: kamera açılır", await sec("Fotoğraf çek") && await kadar(() => !/app\.dipbu/.test(onde()), 8000), onde()); await bekle(1500); foto("08d-kamera");
+  for (let i = 0; i < 4 && !/app\.dipbu/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(1200); }
+  ok("fotoğraflardan seç: galeri açılır", await sec("Fotoğraflardan seç") && await kadar(() => !/MainActivity/.test(onde()), 8000), onde()); await bekle(1500); foto("08e-galeri");
+  for (let i = 0; i < 4 && !/MainActivity/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(1200); }
+  await p.js("document.getElementById('fotoq').click()"); await bekle(1200); ok("fotoğraf seçiminden vazgeçilir, uygulama kalır", ekrandaDokun("Vazgeç") && (await bekle(800), /MainActivity/.test(onde())), onde());
+  // Jeton ve Plus penceresi
+  await p.js("location.hash='#/profil'"); await bekle(1200); ok("jeton ve Plus penceresi açılıyor", await dokun(p, "[data-jeton]") && await kadar(() => p.js("!!document.querySelector('#sheet')"), 5000)); await bekle(2500); foto("08f-plus");
+  ok("satın alma yazıları Google Play'i söyler", await p.js("!/App Store|Apple/.test((document.querySelector('#sheet')||{}).innerText||'')"), await p.js("((document.querySelector('#sheet')||{}).innerText||'').slice(0,250).replace(/\\n/g,' ')")); tus("KEYCODE_BACK"); await bekle(1000);
   // Giriş sayfası (tarayıcı penceresi) ve oradan dönüş
   await p.js("location.hash='#/profil'"); await bekle(1200);
   if (await dokun(p, '[data-uye-giris="google"]')) {
@@ -121,6 +147,12 @@ async function uygulama() {
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
   const kam = await p.js(`navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(s=>{const t=s.getVideoTracks()[0],a=t.getSettings();t.stop();return a.width+"x"+a.height},e=>"hata: "+e.name+" "+e.message)`); ok("ön kamera açılıyor", /^\d+x\d+/.test(kam), kam);
   const mp = await p.js(`(async()=>{try{const t=performance.now(),k=new URL("assets/mp/",location.origin+"/").href,m=await import(k+"vision_bundle.mjs"),f=await m.FaceLandmarker.createFromOptions(await m.FilesetResolver.forVisionTasks(k+"wasm"),{baseOptions:{modelAssetPath:k+"face_landmarker.task"},runningMode:"IMAGE",numFaces:1});const c=document.createElement("canvas");c.width=c.height=64;c.getContext("2d").fillRect(0,0,64,64);const r=f.detect(c);f.close();return "tamam "+Math.round(performance.now()-t)+" ms, yüz "+r.faceLandmarks.length}catch(e){return "hata: "+(e&&e.message||e)}})()`); ok("yüz modeli paketten yükleniyor", /^tamam/.test(mp), mp);
+  // Telefon yan çevrilince ekran dönmez; telefonun yazı ayarı tasarımı bozmaz (ikisi de iPhone gibi)
+  adbS("shell", "settings", "put", "system", "accelerometer_rotation", "0"); adbS("shell", "settings", "put", "system", "user_rotation", "1"); await bekle(2500);
+  ok("yan çevrilince dik kalır", await p.js("innerWidth<innerHeight"), await p.js("innerWidth+'x'+innerHeight")); adbS("shell", "settings", "put", "system", "user_rotation", "0");
+  adbS("shell", "settings", "put", "system", "font_scale", "1.3"); await bekle(1500); adb("shell", "am", "force-stop", PK); p.kapat(); baslat(); p = await uyg(); await bekle(4000); foto("10c-buyuk-yazi");
+  const yz = await p.js(`(()=>{const d=document.createElement("div");d.style.cssText="position:absolute;font-size:20px;line-height:1.5";d.textContent="a";document.body.append(d);const r=getComputedStyle(d).fontSize+" "+d.offsetHeight;d.remove();return r})()`); ok("büyük yazı ayarında düzen aynı", yz === "20px 30", yz);
+  adbS("shell", "settings", "put", "system", "font_scale", "1.0"); await bekle(1000);
   // Koyu tema: uygulama açık renkli kalır
   adbS("shell", "cmd", "uimode", "night", "yes"); await bekle(1500); adb("shell", "am", "force-stop", PK); p.kapat(); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length"), 30000); await bekle(1500);
   ok("telefon koyu temadayken açık renk", !(await p.js("matchMedia('(prefers-color-scheme: dark)').matches"))); foto("11-koyu-tema"); adbS("shell", "cmd", "uimode", "night", "no");
