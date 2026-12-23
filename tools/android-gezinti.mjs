@@ -79,6 +79,12 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     if (s) { ok("fotoğraf yapay zekâya gitmeden izin sorulur", await say("#sheet [data-foto-izin]") > 0); await foto("g-22b-foto-izni"); await dokun(p, "#sheet [data-foto-izin]"); await bekle(1500); }
     const bak = () => kadar(async () => (await say("#app [data-pu]")) > 1 || /çözümlenemedi/.test(await yaz()), 90000, 1000); let t0 = Date.now(); if (s) await bak(); if (s && /çözümlenemedi/.test(await yaz())) { console.log("    çözümleme yetişmedi, kullanıcı gibi yeniden denenir"); await yaziyaDokun("#app button", "^Yeniden dene"); t0 = Date.now(); await bak(); } console.log("    fotoğraf çözümleme: " + Math.round((Date.now() - t0) / 1000) + " sn"); const r = s && (await say("#app [data-pu]")) > 1; await bekle(2000); await ekran("23-fotograftan"); ok("fotoğraftan kombin: galeriden seçilen fotoğraf parçalara ayrılır, ürün bulunur", r, (await yaz()).slice(0, 240));
   });
+  // Aynı fotoğraf arka arkaya seçilir: Android dosyayı ara sıra okutmuyordu
+  if (fotoSec) await bol("fotoğraf tekrar", async () => {
+    await p.js(`(()=>{window.__fl=[];const o=URL.createObjectURL;URL.createObjectURL=function(f){if(f instanceof File){const m=f.name+" "+f.size+" "+f.lastModified;f.slice().arrayBuffer().then(b=>__fl.push(m+" okundu "+b.byteLength),e=>__fl.push(m+" HATA "+e.name+": "+e.message))}return o.call(URL,f)}})()`);
+    let n = 0; const N = 8; for (let i = 0; i < N; i++) { await git("#/kombin"); await dokun(p, "#app [data-foto]"); await bekle(1800); ekrandaDokun("Fotoğraflardan seç"); await bekle(3500); if (!fotoSec()) continue; const v = await kadar(() => say("#sheet [data-foto-izin]"), 8000); if (v) n++; console.log("    seçim " + (i + 1) + ": " + (v ? "açıldı" : "AÇILMADI") + " · " + await p.js("__fl.splice(0).join(' | ')")); await kap(); }
+    ok("aynı fotoğraf " + N + " kez seçilir, hepsi açılır", n === N, n + "/" + N);
+  });
   await bol("keşfet", async () => {
     await git("#/kaydir"); await kadar(() => say("[data-deck=like]"), 15000); await bekle(1000); await ekran("24-kesfet"); const a = await yaz(); await dokun(p, "[data-deck=pass]"); await bekle(1200); const b = await yaz(); await dokun(p, "[data-deck=like]"); await bekle(1500); await kap(); ok("sırayla keşfet: geç ve beğen çalışır", a !== b && (await git("#/favoriler"), await bekle(800), /Ürünler 2/.test(await yaz())), (await yaz()).slice(0, 60));
   });
