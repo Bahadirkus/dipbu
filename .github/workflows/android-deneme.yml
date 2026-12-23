@@ -9,6 +9,8 @@ on:
       yalniz: { description: "1: yalnız mağazalar, ekran: yalnız gezinti, uygulama: gezintisiz", required: false, default: "" }
       bolum: { description: "yalniz=ekran iken: gezintinin bölüm adı süzgeci (ör. AI)", required: false, default: "" }
       urun: { description: "Katalog yerine denenecek ürünler: mağaza>adres|beden|ad (birden çoksa ;; ile ayrılır)", required: false, default: "" }
+      ekran: { description: "Ekran boyu ve yoğunluğu, ör. 720x1280@320 (küçük telefon), 1344x2992@480 (büyük)", required: false, default: "" }
+      surum: { description: "Android sürümü (API), ör. 34", required: false, default: "" }
       dokum: { description: "1: geçse de ekran görüntülerini günlüğe yaz", required: false, default: "" }
       gercek: { description: "Gerçek Firebase dosyasıyla (1): bildirim adresi gerçekten alınır, deneme sonunda kayıt kapatılır", required: false, default: "" }
   pull_request:
@@ -16,13 +18,14 @@ on:
     paths: ["mobile/**", "tools/android-*.mjs", ".github/workflows/android-deneme.yml"]
 permissions:
   contents: read
-concurrency: { group: "android-deneme-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: "android-deneme-${{ github.ref }}-${{ inputs.ekran }}-${{ inputs.surum }}-${{ inputs.yalniz }}", cancel-in-progress: true }
 jobs:
   dene:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      IMAJ: "system-images;android-36;google_apis;x86_64"
+      IMAJ: "system-images;android-${{ inputs.surum || '36' }};google_apis;x86_64"
+      EKRAN: ${{ inputs.ekran }}
       MAGAZALAR: ${{ inputs.magazalar }}
       GERCEK: ${{ inputs.gercek }}
       URUN: ${{ inputs.urun }}
@@ -63,6 +66,7 @@ jobs:
           # için kendi çarpanı (ro.hw_timeout_multiplier) süreyi uzatır. Uygulamanın geç yanıtları yine de "yavaş yanıt" diye yazılır
           adb root; sleep 3; adb wait-for-device; adb shell 'setprop ro.hw_timeout_multiplier 6; setprop sys.boot_completed 0; stop; start'
           timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; echo "süre çarpanı: $(adb shell getprop ro.hw_timeout_multiplier)"; sleep 10
+          if [ -n "$EKRAN" ]; then adb shell wm size "${EKRAN%@*}"; adb shell wm density "${EKRAN#*@}"; sleep 3; adb shell wm size; fi
           adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
           adb shell dumpsys webviewupdate | grep -i "current" || true
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
@@ -86,7 +90,7 @@ jobs:
           import glob,os
           from PIL import Image
           os.makedirs('/tmp/k')
-          for f in glob.glob('cikti/08*.png')+glob.glob('cikti/10*.png')+glob.glob('cikti/hata*.png')+glob.glob('cikti/g-*.png')+glob.glob('cikti/*-[12345]-*.png'): Image.open(f).convert('RGB').resize((432,960)).save('/tmp/k/'+os.path.basename(f)[:-4]+'.jpg',quality=60)"
+          for f in glob.glob('cikti/08*.png')+glob.glob('cikti/10*.png')+glob.glob('cikti/hata*.png')+glob.glob('cikti/g-*.png')+glob.glob('cikti/*-[12345]-*.png'): Image.open(f).convert('RGB').resize((432,round(432*Image.open(f).height/Image.open(f).width))).save('/tmp/k/'+os.path.basename(f)[:-4]+'.jpg',quality=60)"
           cp cikti/*.log /tmp/k/ 2>/dev/null || true; echo BAS_B64; tar cz -C /tmp/k . | base64 -w 1000; echo SON_B64
       - uses: actions/upload-artifact@v4
         if: always()
