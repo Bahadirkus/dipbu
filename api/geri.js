@@ -41,18 +41,27 @@ export async function geriIstek(env, D, g, kombinKanca) {
 // Favori kombin fiyat alarmları da dönen hâle göre izlensin; hatası geri yüklemeyi bozmaz
 async function haber(env, kim, kanca) { try { if (kanca) await kanca(env, kim.slice(2), await env.UYE.get(env.UYE.idFromName(kim.slice(2))).bildirimVeri()); } catch (e) {} }
 
-export async function geriDene(env, D, ara = 4000) {
-  const N = () => env.UYE.get(env.UYE.idFromName(DENEME)), oku = async () => ((await dayan(() => N().bildirimVeri())) || { like: [] }).like.map(x => x[0]).join(), s = { t: Date.now(), ok: false, hata: "" };
+/* Gerçek kullanımdaki gibi: bir uyanışta "ilk" hâl yazılır, sonraki uyanışta (yarım saat sonra) "son" hâl yazılıp aradaki bir ana dönülür. Cloudflare
+   anı yaklaşık bulur; birkaç saniye arayla yapılan ilk deneme (23 Aralık 2026) bu yüzden güvenilir bir ölçü değildi. ilk: { v, t } önceki uyanıştan. */
+export async function geriDene(env, D, ilk, an = ilk.t + 10 * 6e4) {
+  const N = () => env.UYE.get(env.UYE.idFromName(DENEME)), oku = async () => ((await dayan(() => N().bildirimVeri())) || { like: [] }).like.map(x => x[0]).join(), s = { t: Date.now(), ok: false, hata: "" }, son = "son" + ilk.v;
+  let adim = "yazma";
   try {
-    await N().denemeYaz("ilk"); await bekle(ara); const an = Date.now(); await bekle(ara); await N().denemeYaz("son");
+    if (await oku() !== ilk.v) throw new Error("ilk hâl kayıtta yok");
+    await N().denemeYaz(son); adim = "dönüş";
     const r = await nesneDon(env, DENEME, an); if (r.hata) throw new Error(r.hata);
-    const a = await oku(); if (a !== "ilk") throw new Error("eski hâl gelmedi (" + a + ")");
-    const b = await nesneDon(env, DENEME, r.once); if (b.hata) throw new Error(b.hata);
-    const c = await oku(); if (c !== "son") throw new Error("geri alma çalışmadı (" + c + ")");
+    const a = await oku(); if (a !== ilk.v) throw new Error("eski hâl gelmedi (" + (a === son ? "son hâl duruyor" : a ? "daha eski hâl" : "boş") + ")");
+    adim = "geri alma"; const b = await nesneDon(env, DENEME, r.once); if (b.hata) throw new Error(b.hata);
+    const c = await oku(); if (c !== son) throw new Error("son hâl gelmedi (" + (c === ilk.v ? "ilk hâl duruyor" : c ? "başka hâl" : "boş") + ")");
     s.ok = true;
-  } catch (e) { s.hata = String((e && e.message) || e).slice(0, 120); }
+  } catch (e) { s.hata = (adim + ": " + String((e && e.message) || e)).slice(0, 140); }
   if (D) await D.ayarYaz("geriDene", JSON.stringify(s)); return s;
 }
 export async function geriDeneOku(D) { try { return JSON.parse(await D.ayarOku("geriDene")) || null; } catch (e) { return null; } }
-// Haftada bir; başarısızsa ertesi gün yeniden
-export async function geriTik(env, D, t = Date.now()) { const s = await geriDeneOku(D); if (s && t - s.t < (s.ok ? 7 : 1) * GUN) return null; return geriDene(env, D); }
+// Haftada bir, başarısızsa 3 saatte bir; iki uyanışta tamamlanır
+export async function geriTik(env, D, t = Date.now()) {
+  let ilk = null; try { ilk = JSON.parse(await D.ayarOku("geriDeneIlk")); } catch (e) {}
+  if (ilk && ilk.t) { if (t - ilk.t < 25 * 6e4) return null; try { return await geriDene(env, D, ilk); } finally { await D.ayarYaz("geriDeneIlk", ""); } }
+  const s = await geriDeneOku(D); if (s && t - s.t < (s.ok ? 7 * GUN : GUN / 8)) return null;
+  const v = "i" + t; await env.UYE.get(env.UYE.idFromName(DENEME)).denemeYaz(v); await D.ayarYaz("geriDeneIlk", JSON.stringify({ v, t })); return null;
+}
