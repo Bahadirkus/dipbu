@@ -135,6 +135,30 @@ const T2 = [
   T2.push(["toplu değişim mağazanın sitesiyle uyuşmuyorsa mağaza gizlenir; geçmiş ve fiyat alarmı yazılmaz", !!a && a.y.toplu.koton && a.y.toplu.koton.sonuc === "uyusmuyor" && a.n === 0 && a.h && !a.alarm]);
   if (process.env.AYRINTI && a) console.log(a.log.split("\n").filter(x => /TOPLU|GİZLİ/.test(x)).join("\n"), a.y, a.n, a.h, a.alarm);
 }
+/* Feed kopyası (sakli.js): sayfa okumasından sonraki kurulum feed'e hiç istek atmadan aynı listeyi verir, yeni okunan sepet fiyatını ekler */
+{
+  const D = path.join(T, "kopya"), kos = ek => { fs.rmSync(path.join(T, "data", "katalog"), { recursive: true, force: true }); fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true }); calis(ek);
+    return fs.readFileSync(path.join(T, "data", "products.js"), "utf8") + fs.readdirSync(path.join(T, "data", "katalog")).sort().filter(f => /^ms-/.test(f) || /^koton-/.test(f)).map(f => fs.readFileSync(path.join(T, "data", "katalog", f), "utf8")).join(""); };
+  const sade = s => s.replace(/\d{4}-\d\d-\d\d[T ][\d:.]+Z?/g, "").replace(/\d{4}-\d\d-\d\d/g, ""), uy = d => { try { execFileSync("node", [path.join(T, "tools", "feed", "sakli.js"), d], { stdio: "ignore" }); return true; } catch (e) { return false; } };
+  let a = "", b = "x", c = "", u = [], hata = ""; try { a = kos({ FEED_YAZ: D }); u.push(uy(D)); b = kos({ FEED_OKU: D, FEED_KAPALI: "1" }); c = kos({ FEED_OKU: D, FEED_KAPALI: "1", BEDEN_FILE: path.join(T, "b.json") });
+    const f = path.join(D, "koton.json"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("deneme", "baska")); u.push(uy(D)); u.push(uy(path.join(T, "yok"))); } catch (e) { hata = String(e.stdout || e).slice(-500) + String(e.stderr || "").slice(-500); }
+  if (hata) console.log(hata);
+  T2.push(["feed kopyasından kurulan liste feed'den kurulanla aynı, feed'e istek yok", a.length > 1000 && sade(a) === sade(b)]);
+  T2.push(["feed kopyasından kurulumda yeni okunan sepet fiyatı eklenir", c.includes("799.9") && !b.includes("799.9")]);
+  T2.push(["feed kopyası son okumanın değilse ya da yoksa kullanılmaz", u.join() === "true,false,false"]);
+}
+/* Dosyası o an okunamayan mağaza: yeniden denenir, olmazsa son kopyası kullanılır (okuma saati kopyanınki), 36 saatten sonra gizlenir */
+{
+  const D = path.join(T, "kopya2"), oku = () => { const o = {}; ["products.js", "katalog/index.js"].forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", f), "utf8"))(o)); return { n: Object.values((o.KATINDEX.m || {}).koton || {}).reduce((a, b) => a + b, 0), at: (o.KATINDEX.at || {}).koton, col: (o.KATINDEX.at || {}).colins }; };
+  const kos = ek => { fs.rmSync(path.join(T, "data", "katalog"), { recursive: true, force: true }); fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true }); const log = calis(Object.assign({ FEED_BEKLE: "1", FEED_YAZ: D, SAYI: "3" }, ek)); return Object.assign(oku(), { log, istek: (log.match(/^İSTEK koton$/mg) || []).length }); };
+  const yaz = (saat, lm) => { const f = path.join(D, "koton.json"), j = JSON.parse(fs.readFileSync(f, "utf8")); j.okundu = new Date(Date.now() - saat * 3600e3).toISOString(); j.lm = new Date(Date.now() - lm * 3600e3).toUTCString(); fs.writeFileSync(f, JSON.stringify(j)); return new Date(Date.now() + (3 - saat) * 3600e3).toISOString().slice(0, 15); };
+  let a = {}, b = {}, c = {}, d = {}, e = {}, f = {}, sa = ""; try { a = kos({}); b = kos({ FEED_BOZUK: "koton:1" }); sa = yaz(12, 12); c = kos({ FEED_BOZUK: "koton:9" }); e = kos({ FEED_BOZUK: "koton:9:404" }); f = kos({ FEED_BOZUK: "koton:9", SAYI: "12" }); yaz(37, 37); d = kos({ FEED_BOZUK: "koton:9" }); } catch (x) { console.log(String(x.stdout || x).slice(-800) + String(x.stderr || "").slice(-800)); }
+  T2.push(["okunamayan feed yeniden denenir: ikinci istekte okunur, ürünleri yerinde", a.n > 0 && b.n === a.n && b.istek === 2 && !/KOPYA/.test(b.log)]);
+  T2.push(["üç istekte de okunamayan mağaza son kopyasından gösterilir; okuma saati kopyanınki, öbür mağazanınki şimdi", c.n === a.n && c.istek === 3 && /KOPYA koton/.test(c.log) && String(c.at).startsWith(sa.slice(0, 15)) && c.col > c.at]);
+  T2.push(["HTTP 404'te ve günlük istek sınırına yakınken yeniden denenmez, kopya kullanılır", e.istek === 1 && e.n === a.n && f.istek === 1 && f.n === a.n]);
+  T2.push(["36 saatten eski kopya gösterilmez: mağaza gizlenir", d.n === 0 && /GİZLİ koton/.test(d.log || "")]);
+  if (process.env.AYRINTI) console.log(a.n, b.n, b.istek, c.n, c.istek, c.at, sa, d.n, e.istek, f.istek);
+}
 let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
 if (!process.env.TUT) fs.rmSync(T, { recursive: true, force: true }); else console.log(T);
 console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T2.length + ")");

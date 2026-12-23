@@ -16,6 +16,14 @@ on:
         description: "Yalnızca bu mağazalar (boşlukla ayrılmış; boş = hepsi)"
         required: false
         default: ""
+      hizli:
+        description: "1: yalnız yeni ve fiyatı değişen ürünlerin sepet fiyatı (feed.yml her güncellemeden sonra başlatır)"
+        required: false
+        default: ""
+      deneme:
+        description: "Kaçıncı deneme (kalan hızlı okuma kendiliğinden bir kez daha denenir)"
+        required: false
+        default: "1"
 permissions:
   contents: write
   actions: write
@@ -35,10 +43,14 @@ jobs:
       - name: Aday listesini ve önceki okumaları al
         run: |
           git fetch -q --depth 1 origin katalog && git show FETCH_HEAD:beden-aday.json > /tmp/aday.json
-          (git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json) || echo '{"v":1,"u":{}}' > /tmp/beden.json
+          # Önceki okumalar alınamazsa iş durur: boş kayıtla sürerse eldeki bedenler silinirdi
+          for i in 1 2 3 4; do git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json && exit 0; echo "önceki okumalar alınamadı ($i)"; sleep $((i * 10)); done; exit 1
+      # Hızlı okuma en çok 45 dk sürer; kalanı gece okuması tamamlar
       - name: Ürün sayfalarından bedenleri oku
+        id: oku
         env:
-          BUTCE_SN: "17400"
+          BUTCE_SN: ${{ inputs.hizli == '1' && '2700' || '17400' }}
+          HIZLI: ${{ inputs.hizli }}
           MAGAZALAR: ${{ inputs.magazalar }}
         run: node tools/feed/beden-oku.js /tmp/aday.json /tmp/beden.json
       - name: Okumaları "beden-sayfa" dalına yaz (tek commit, üzerine yazılır)
@@ -48,7 +60,14 @@ jobs:
           git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Beden okuma $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:beden-sayfa
       # Feed başına günde 15 istek sınırı var; bu, günün 5. okumasıdır.
-      - name: Ürün yenilemeyi başlat (yeni bedenler yayına girsin)
+      # Hızlı okumadan sonra feed'e istek atılmaz: liste son okunan kopyadan kurulur. Okunan ürün yoksa yayın yapılmaz.
+      - name: Ürün yenilemeyi başlat (okunanlar yayına girsin)
+        if: ${{ inputs.hizli != '1' || steps.oku.outputs.okunan != '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run feed.yml -R "${{ github.repository }}" --ref main
+        run: gh workflow run feed.yml -R "${{ github.repository }}" --ref main -f kaynak=${{ inputs.hizli == '1' && 'sakli' || 'elle' }}
+      - name: Hızlı okuma kaldıysa bir kez daha dene
+        if: ${{ failure() && inputs.hizli == '1' && inputs.deneme == '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sleep 120; gh workflow run beden.yml -R "${{ github.repository }}" --ref main -f hizli=1 -f deneme=2
