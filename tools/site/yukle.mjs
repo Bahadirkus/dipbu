@@ -6,7 +6,7 @@
    Değişmeyen aşama atlanır. Sitedeki dosyalar okunamazsa tek seferde yüklenir (fiyat hiç çıkmamaktan iyidir). */
 import fs from "node:fs"; import path from "node:path"; import { spawnSync } from "node:child_process";
 const [, , PAKET, SITE] = process.argv, BEKLE = +(process.env.BEKLE || 90) * 1000, uyu = ms => new Promise(r => setTimeout(r, ms));
-const asama = y => /^data\/(katalog|detay|gorsel|adres)\//.test(y) ? 1 : /^(assets\/|data\/(products|ilk|gunun-kombini|campaigns)\.js$)/.test(y) ? 2 : 3;
+const asama = y => /^data\/(katalog|detay|gorsel|adres)\//.test(y) ? 1 : /^(assets\/|data\/(products|ilk|gunun-kombini|campaigns)\.js$|data\/k\/)/.test(y) ? 2 : 3;
 const liste = []; (function gez(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? gez(p) : liste.push(path.relative(PAKET, p).split(path.sep).join("/")); } })(PAKET);
 const sonraki = liste.filter(y => asama(y) > 1 && !path.basename(y).startsWith(".") && y !== "_headers");
 const wr = (klasor, ad) => { const t = Date.now(), r = spawnSync("npx", ["--yes", "wrangler@4", "deploy", "-c", "tools/site/wrangler.toml", "--assets", klasor, "--message", ad], { stdio: "inherit" }); if (r.status !== 0) { console.error("Yüklenemedi: " + ad); process.exit(1); } console.log("== " + ad + ": yüklendi (" + Math.round((Date.now() - t) / 1000) + " sn)"); };

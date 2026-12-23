@@ -9,6 +9,7 @@
   },
   "android": {
     "includePlugins": [
+      "@capacitor/app",
       "@capacitor/browser",
       "@capacitor/haptics",
       "@capacitor/local-notifications",
@@ -17,6 +18,9 @@
     ]
   },
   "plugins": {
+    "App": {
+      "disableBackButtonHandler": true
+    },
     "SplashScreen": {
       "launchShowDuration": 600,
       "launchAutoHide": true,

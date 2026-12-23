@@ -111,6 +111,12 @@ async function uygulama() {
     adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", "app.dipbu://giris"); await bekle(2500);
     ok("giriş bitince uygulama öne gelir", /MainActivity/.test(onde()), onde()); foto("10-giris-donus");
   } else ok("Google giriş düğmesi", false);
+  // Paylaşılan kombin sayfasındaki "Uygulamada aç": uygulama açıkken ve kapalıyken o kombine gider
+  const kAc = () => adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", "app.dipbu://k/1");
+  kAc(); ok("paylaşılan kombin bağlantısı uygulamada açılıyor", await kadar(() => p.js("location.hash.indexOf('#/k')===0"), 8000) && /MainActivity/.test(onde()), await p.js("location.hash")); await bekle(2000); foto("10b-kombin");
+  const kOnce = await p.js("location.hash"); tus("KEYCODE_BACK"); await bekle(1200); ok("geri: kombinden önceki sayfaya döner", await p.js("location.hash") !== kOnce && /app\.dipbu/.test(onde()), await p.js("location.hash"));
+  adb("shell", "am", "force-stop", PK); p.kapat(); await bekle(1000); kAc(); p = await uyg();
+  ok("kapalıyken bağlantıyla açılıyor", p && await kadar(() => p.js("location.hash.indexOf('#/k')===0"), 25000), p && await p.js("location.hash"));
   // Kamera ve yüz modeli
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
   const kam = await p.js(`navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(s=>{const t=s.getVideoTracks()[0],a=t.getSettings();t.stop();return a.width+"x"+a.height},e=>"hata: "+e.name+" "+e.message)`); ok("ön kamera açılıyor", /^\d+x\d+/.test(kam), kam);

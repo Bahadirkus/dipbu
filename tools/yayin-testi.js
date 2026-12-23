@@ -1848,6 +1848,19 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     kb = a.w.DIPBU_TEST.ai.durum().kb;
     bak("günün kombini: Kaydetmeden aç → kadın kombini Dipbu AI'da", !!kb && kb.cins === "kadin" && kb.slotlar.every((sl, i) => sl.u === G.kadin.parcalar[i].u),
       kb ? kb.cins + " · " + kb.slotlar.map((sl, i) => sl.u === G.kadin.parcalar[i].u ? "=" : i + ":" + String(sl.u).slice(8, 50) + (sl.uX ? " uX" : "") + (sl.uAra ? " uAra" : "")).join(" ") : "yok");
+    // Sosyal medyada paylaşılan gönderinin kalıcı sayfası (dipbu.app/k/<no>): günün kombini değişse de aynı ürünler
+    {
+      const K = c => { const o = JSON.parse(JSON.stringify(G[c])); return { no: 7, tur: "kombin", gun: "2026-12-01", cins: c, baslik: "Deneme kombini", k: o.k, ortam: o.ortam, gorsel: "", parcalar: o.parcalar.map((p, i) => i ? p : Object.assign(p, { yok: 1 })) }; }, kayit = K("erkek");
+      const s = await ac("/k/7", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.DIPBU_K = { 7: kayit }; w.DIPBU_K_LISTE = [{ no: 7, gun: kayit.gun, tur: "kombin", cins: "erkek", baslik: kayit.baslik, top: 1000, gorsel: "" }]; });
+      const r = [...s.d.querySelectorAll(".gkp .gkp-r")], top = kayit.parcalar.slice(1).reduce((t, p) => t + p.f, 0);
+      bak("kombin paylaş: kalıcı sayfa (/k/7) o gönderinin ürünlerini gösteriyor; satıştan kalkan parça yazılı, toplama girmiyor", r.length === kayit.parcalar.length && /Satışta değil/.test(r[0].textContent) && !r[0].getAttribute("href") && r.slice(1).every((x, i) => x.getAttribute("data-pu") === kayit.parcalar[i + 1].u) &&
+        (s.d.querySelector(".gkp .pano-top b") || {}).textContent.replace(/\D/g, "") === String(top) && !s.d.querySelector("[data-uygac]") && !s.hatalar.length, r.length + " satır · " + s.hatalar.join(" | "));
+      s.w.history.pushState(null, "", "/k"); s.w.dispatchEvent(new s.w.PopStateEvent("popstate")); await bekle(500); await s.durul();
+      bak("kombin paylaş: /k son paylaşılanları listeliyor", (s.d.querySelector(".kpy-k") || { getAttribute() {} }).getAttribute("href") === "/k/7" || (s.d.querySelector(".kpy-k") || { getAttribute() {} }).getAttribute("href") === "#/k/7");
+      const y = s.w.DIPBU_TEST.uygYol;
+      bak("kombin paylaş: uygulamaya gelen bağlantıdan yalnızca paylaşılan sayfa açılıyor", y("app.dipbu://k/12") === "#/k/12" && y("https://dipbu.app/k/12?x=1") === "#/k/12" && !y("app.dipbu://giris") && !y("https://kotu.app/k/12") && !y("app.dipbu://k/12/../../git"));
+      s.w.close();
+    }
     // Seçili ürün panonun aday listesinde değilken dosyası daha iniyorsa yerine başka ürün konmaz (eskiden konuyor, ürün kayboluyordu); dosya inince o ürün gelir
     {
       const kb2 = a.w.DIPBU_TEST.ai.durum().kb, i = kb2 ? kb2.slotlar.findIndex(sl => sl.uOk && !sl.uX && sl.s) : -1;

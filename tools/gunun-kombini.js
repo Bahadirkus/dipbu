@@ -37,6 +37,11 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
     const we = {}; new Function("window", t)(we); eski = we.GUNUN_KOMBINI && we.GUNUN_KOMBINI.kural === GK_KURAL ? we.GUNUN_KOMBINI : null;
     console.log(eski ? "önceki yayın okundu (" + Object.keys(eski.gunler || {}).length + " gün)" : "önceki yayın başka kuralla kurulmuş: yeniden kurulacak");
   } catch (e) { console.log("önceki yayın okunamadı: " + String(e && e.message || e).slice(0, 120)); }
+  /* Kombin her gün sosyal medyada da paylaşılır: yedi gün içinde ürün yinelenmesin, toplam sınırı aşmasın, kışa uygun olsun.
+     Uymayan için aynı günün başka kombinleri denenir, yalnız daha iyisi yerine geçer. Bugünkü değişmez; yarınki ancak pahalıysa ya da kışa uymuyorsa
+     değişir (manken görselleri hazırdır). */
+  const { mevsimUygun } = require("./sosyal/sec"), EN_COK = require("./sosyal/ayar").kombin.hedefTL, DENEME = 150, kullanilan = { kadin: new Set(), erkek: new Set() };
+  const sorun = (k, cins, gun) => k.parcalar.filter(p => kullanilan[cins].has(p.u)).length * 2 + (k.parcalar.reduce((t, p) => t + p.f, 0) > EN_COK ? 3 : 0) + (mevsimUygun(k, gun) ? 0 : 5) + (k.parcalar.length < 3 ? 20 : 0);
   for (let ek = 0; ek < GUN_SAYISI; ek++) {
     const gun = T.gun(ek); gunler[gun] = {};
     for (const cins of ["kadin", "erkek"]) {
@@ -44,14 +49,34 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
       const E = eski && eski.gunler && eski.gunler[gun] && eski.gunler[gun][cins];
       if (E && Array.isArray(E.parcalar) && E.parcalar.length >= 3) {
         let g = null; while (Date.now() - t0 < 240e3) { g = T.gecerli(E); if (g !== null) break; await bekle(250); }
-        if (g) { k = g; korundu = true; korunan++; }
+        if (g) { k = g; korundu = true; }
       }
       if (!k) while (Date.now() - t0 < 240e3) { k = T.hazirla(cins, gun); if (k !== null) break; await bekle(250); }   // null: dizin ya da ürün dosyası iniyor
+      if (k) {
+        k.mnk = T.mnk(k); let s = sorun(k, cins, gun); if (korundu && (ek === 0 || (ek === 1 && s < 3))) s = 0;
+        for (let n = 1; s && n <= DENEME && Date.now() - t0 < 240e3; n++) {
+          let y = null; while (Date.now() - t0 < 240e3) { y = T.hazirla(cins, gun, n); if (y !== null) break; await bekle(100); }
+          if (!y) continue; y.mnk = T.mnk(y); const s2 = sorun(y, cins, gun); if (s2 < s) { k = y; s = s2; korundu = false; }
+        }
+        if (s) console.log("UYARI: " + gun + " " + cins + " kuralların hepsine uyan kombin bulunamadı (sorun puanı " + s + ")");
+        if (korundu) korunan++;
+      }
       if (!k || k.parcalar.length < 3) { console.log("UYARI: " + gun + " " + cins + " kurulamadı (" + (k ? k.parcalar.length + " parça" : "zaman aşımı") + ")"); continue; }
       k.mnk = T.mnk(k);
-      gunler[gun][cins] = k;
+      gunler[gun][cins] = k; k.parcalar.forEach(p => kullanilan[cins].add(p.u));
       console.log(gun + " " + cins + (korundu ? " (korundu)" : "") + " · " + k.baslik + " (" + k.k + (k.stil ? ", " + k.stil : "") + "): " + k.parcalar.map(p => p.pc.arama + " = " + p.b + " " + p.n).join(" | "));
     }
+  }
+  /* Sosyal medyada paylaşılan gönderilerin kalıcı sayfaları (tools/sosyal/sayfa.js, "sosyal" dalı): son 30 gönderinin fiyatları bu
+     katalogla tazelenir, satıştan kalkan parça işaretlenir. Süre dolarsa paylaşıldığı günkü fiyat ve tarihi kalır. */
+  if (process.env.SAYFA && fs.existsSync(process.env.SAYFA)) {
+    const D = process.env.SAYFA, l = fs.readdirSync(D).filter(f => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(b) - parseInt(a)).slice(0, 30), t1 = Date.now(); let taze = 0;
+    for (const f of l) {
+      const G = JSON.parse(fs.readFileSync(path.join(D, f), "utf8")), yeni = [];
+      for (const p of G.parcalar) { let t = null; while (Date.now() - t1 < 120e3) { t = T.parca(p); if (t !== null) break; await bekle(100); } if (t === null) break; yeni.push(t || Object.assign({}, p, { yok: 1 })); }
+      if (yeni.length === G.parcalar.length) { G.parcalar = yeni; G.taze = 1; fs.writeFileSync(path.join(D, f), JSON.stringify(G)); taze++; }
+    }
+    console.log("paylaşılan gönderiler: " + taze + "/" + l.length + " tazelendi");
   }
   const dolu = Object.values(gunler).filter(g => g.kadin && g.erkek).length;
   if (!dolu) { bos("hiç kombin kurulamadı" + (hatalar.length ? " · " + hatalar.join(" · ") : "")); process.exit(1); }
