@@ -883,6 +883,11 @@ window.DIPBU_DRV = function (CFG) {
     if (CFG.kayit) note("sepet ozeti: toplam " + son + " ara " + ara + " kargo " + kargo + " indirim " + ind + "/" + topInd + " diger " + diger.slice(0, 6));
     // Ürün satırlarında da "Ara Toplam" yazıyorsa (Saat&Saat) ürünlerin toplamına eşit olan genel ara toplamdır
     if (ara.length === CFG.items.length + 1) { var gn = ara.filter(function (x) { return Math.abs(2 * x - ara.reduce(function (m, y) { return m + y; }, 0)) < 0.06; }); if (gn.length === 1) ara = gn; }
+    // Linens, Taç: sepette genel toplam satırı yok. Ara toplamdan indirimler çıkınca ürün satırında yazan fiyat çıkıyorsa ödenecek tutar odur
+    if (/^(linens|tac)$/.test(CFG.store || "") && !son.length && ara.length === 1 && kargo.length <= 1 && CFG.items.length === 1) {
+      var ln = Math.round((ara[0] - (topInd.length === 1 ? topInd[0] : ind)) * 100) / 100;
+      return ln > 0 && diger.some(function (x) { return Math.abs(x - ln) < 0.06; }) ? ln : null;
+    }
     if (son.length !== 1 || ara.length > 1 || kargo.length > 1) return null;
     var t = Math.round((son[0] - (kargo[0] || 0)) * 100) / 100, ayni = function (a, b) { return Math.abs(a - b) < 0.06; };
     if (!(t > 0)) return null;
@@ -930,6 +935,13 @@ window.DIPBU_DRV = function (CFG) {
       var top = q.reduce(function (a, b) { return a + b; }, 0);
       return top !== n || q.some(function (v) { return v > 1; }) ? "Mağazanın sepetinde " + top + " adet var, " + n + " olmalıydı" : "";
     }
+    // Linens: adı olmayan iki düğmenin arasında yalnız sayı var. Sayısı ürün sayımıza eşit olan böyle kutular okunur; eşit değilse okunmamış sayılır
+    var ks = [].slice.call(document.querySelectorAll("main div,main span,body div")).filter(function (e) {
+      if (e.childElementCount !== 3 || !vis(e) || e.closest("header,footer,nav,#dipbu-serit,[role=dialog]")) return false;
+      var o = e.children[1], t = function (x) { return String(x.textContent || "").trim(); }, v = o.tagName === "INPUT" ? o.value : (o.querySelector("input") || {}).value || t(o);
+      return /^\d{1,3}$/.test(v) && /^[-−–]?$/.test(t(e.children[0])) && /^\+?$/.test(t(e.children[2])) && [e.children[0], e.children[2]].every(function (b) { return /^(BUTTON|A)$/.test(b.tagName) || b.getAttribute("role") === "button" || b.querySelector("svg,img,button,i") || t(b); });
+    }).map(function (e) { var o = e.children[1]; return +(o.tagName === "INPUT" ? o.value : (o.querySelector("input") || {}).value || o.textContent); });
+    if (ks.length && ks.length === n) { var tp = ks.reduce(function (a, b) { return a + b; }, 0); return tp === n ? "" : "Mağazanın sepetinde " + tp + " adet var, " + n + " olmalıydı"; }
     return null;
   }
 

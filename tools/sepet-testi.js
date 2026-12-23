@@ -299,6 +299,8 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     ["adet kutusu 2 yazıyor", '<div><div><input type="text" value="2"></div><div><label>Adet</label></div></div>' + oz(["Ara Toplam", "7.199,00 TL"], ["Toplam", "7.199,00 TL"]), null, "", 1],
     ["Hatemoğlu: ürün satırındaki kampanya ayrıca yazar, toplam indirim yeter", oz(["Kampanya İndirimi", "-250,00 TL"]) + "<hr>" + oz(["Öneri ürün indirimi", "6.000,00 TL"], ["Ürünlerin Toplamı", "29.900,00 TL"], ["Toplam İndirim", "-20.170,00 TL"], ["Genel Toplam", "9.730,00 TL"]), 9730],
     ["Slazenger: toplam ödeme düğmesinde, kazanç satırı indirim", '<p>Ücretsiz kargo için <strong>1.500,10 TL</strong> daha ürün ekleyin.</p>' + oz(["Ürün Toplamı", "2.599,90 TL"], ["Kazancınız:", "-1.800,00 TL"], ["Teslimat Ücreti", "99,90 TL"]) + '<a id="cart-checkout-btn"><span>899,80 TL -&nbsp;</span>Satın Al</a>', 799.9, "", 0, "slazenger"],
+    ["Linens: genel toplam satırı yok, adet iki düğme arasında", '<div><div><button></button><span>1</span><button></button></div><p><span>2.241,00 TL</span></p><p><span>2.749,00 TL</span> <span>Kazanç →</span></p></div>' + oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Fırsat İndirimi", "-2.500,00 TL"], ["Tüm İndirimlere Ek %10 Az Öde!", "-249,00 TL"]), 2241, "", 1, "linens"],
+    ["Linens: satırlar tutmuyor", '<div><div><button></button><span>1</span><button></button></div><p><span>2.241,00 TL</span></p><p><span>2.749,00 TL</span> <span>Kazanç →</span></p></div>' + oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Fırsat İndirimi", "-2.500,00 TL"], ["Tüm İndirimlere Ek %10 Az Öde!", "-149,00 TL"]), null, "", 1, "linens"],
     ["satırlar tutmuyor", oz(["Ara Toplam", "7.984,00 TL"], ["Genel Toplam", "5.738,00 TL"]), null],
     ["iki ayrı toplam yazıyor", oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"], ["Genel Toplam", "950 TL"]), null],
     ["adet yalnız başlıkta yazıyor", "<h1>Sepetim (1)</h1>" + oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), 900, "", 1],
@@ -307,6 +309,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const p = sepette((yok ? "Kot" : "1 adet") + "</span>" + (yok ? "" : adet) + "<span>", sz || "", ozet, magaza); await bekle(6000);
     const r = p.msj.filter(m => m.startsWith("res:")).map(m => JSON.parse(m.slice(4))).pop() || {};
     bak("mağaza tutarı: " + ad, (r.total == null ? null : r.total) === beklenen && (sz || p.og.n > 0), JSON.stringify(r) + " " + kayit(p)); await son(p);
+  })());
+  is.push((async () => {
+    const p = sepette("</span><span>", "", '<div><div><button></button><span>2</span><button></button></div><p><span>2.241,00 TL</span></p><p><span>2.749,00 TL</span> <span>Kazanç →</span></p></div>' + oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Fırsat İndirimi", "-2.500,00 TL"], ["Tüm İndirimlere Ek %10 Az Öde!", "-249,00 TL"]), "linens"); for (let t = 0; t < 24 && !p.og.n && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("Linens: iki düğme arasında 2 yazıyorsa ödemeye geçilmez", p.og.n === 0 && /adet tutmadi/.test(kayit(p)), kayit(p)); await son(p);
   })());
   // 7b) Sepette beden hiç yazmıyorsa ödemeye uygulama geçmez, kullanıcıya bırakılır; bedensiz üründe geçilir
   for (const [sz, gecer] of [["38", 0], ["", 1]]) is.push((async () => {
