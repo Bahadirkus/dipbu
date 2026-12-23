@@ -1,0 +1,74 @@
+name: Sosyal medya
+# Günde bir gönderi: kombin videosu ya da Dipbu onaylı ürünler (plan ve kurallar: tools/sosyal/ayar.js). Öğle ürün yenilemesinden sonra üretilir,
+# Buffer'da o akşama zamanlanır; böylece GitHub zamanlaması gecikse de paylaşım saati değişmez.
+# Paylaşım yalnızca iki koşul birlikte sağlanınca yapılır: SOSYAL_ACIK değişkeni "1" ve BUFFER_KEY gizli değişkeni var
+# (Settings → Secrets and variables → Actions). Yoksa ve pull request'te yalnızca üretir; çıktı çalışmanın sayfasındaki "gonderi" dosyasıdır.
+# Durdurmak için SOSYAL_ACIK silinir. Zamanlanmış gönderi Buffer'dan silinebilir ya da düzenlenebilir.
+on:
+  schedule:
+    - cron: "40 10,12 * * *"   # İstanbul 13:40; 15:40 yedek (ilki çalıştıysa ikinci kez göndermez)
+  workflow_dispatch:
+    inputs:
+      is: { description: "uret: yalnızca üret · paylas: üret ve zamanla · denetle: Buffer bağlantısını denetle", type: choice, options: [uret, paylas, denetle], default: uret }
+      gun: { description: "Üretilecek gün (YYYY-AA-GG; boş: bugün; yalnızca uret)", required: false, default: "" }
+  pull_request:
+    paths: ["tools/sosyal/**", ".github/workflows/sosyal.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: sosyal-${{ github.event.pull_request.number || 'yayin' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  sosyal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: write }   # yalnızca "sosyal" dalı (paylaşılanların kaydı)
+    env:
+      PAYLAS: ${{ vars.SOSYAL_ACIK == '1' && (github.event_name == 'schedule' || inputs.is == 'paylas') && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/sosyal/test.js
+      - name: Buffer bağlantısını denetle
+        if: ${{ inputs.is == 'denetle' }}
+        env: { BUFFER_KEY: "${{ secrets.BUFFER_KEY }}", KONTROL: "1" }
+        run: node tools/sosyal/yayinla.js
+      - name: Fiyat geçmişini ve paylaşım kaydını al
+        if: ${{ inputs.is != 'denetle' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gecmis" "$RUNNER_TEMP/durum"
+          git fetch -q --depth 1 origin fiyat-gecmisi && git archive FETCH_HEAD | tar x -C "$RUNNER_TEMP/gecmis"
+          # Dal henüz yoksa ilk çalışmadır; başka bir hatada durulur (kayıtsız sürerse aynı gönderi iki kez çıkabilir)
+          if [ -n "$(git ls-remote --heads origin sosyal)" ]; then git fetch -q --depth 1 origin sosyal && git show FETCH_HEAD:durum.json > "$RUNNER_TEMP/durum/durum.json"; fi
+      - name: Araçlar
+        if: ${{ inputs.is != 'denetle' }}
+        timeout-minutes: 3
+        run: |
+          # ffmpeg npm paketinden: apt ile kurulum GitHub makinesinde dakikalarca sürebiliyor
+          mkdir -p "$RUNNER_TEMP/arac" && npm i --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/arac" playwright-core@1.49.1 @ffmpeg-installer/linux-x64@4.1.0
+          chmod +x "$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg"
+      - name: Gönderiyi üret
+        if: ${{ inputs.is != 'denetle' }}
+        env: { GUN: "${{ github.event_name == 'workflow_dispatch' && inputs.is == 'uret' && inputs.gun || '' }}" }
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/arac/node_modules" FFMPEG="$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" KROM="$(command -v google-chrome || command -v chromium)" GECMIS="$RUNNER_TEMP/gecmis" DURUM="$RUNNER_TEMP/durum/durum.json"
+          node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi"
+          # Denemede (paylaşım yokken) ürün gönderisi de üretilir: iki biçim de görülsün
+          if [ -z "$PAYLAS" ]; then TUR=onayli node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi/deneme-onayli"; fi
+          node -e 'for (const g of require(process.argv[1])) console.log(g.yazi)' "$RUNNER_TEMP/gonderi/gonderiler.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.is != 'denetle' }}
+        with: { name: gonderi, path: "${{ runner.temp }}/gonderi", retention-days: 14 }
+      - name: Buffer'da zamanla
+        id: gonder
+        if: ${{ env.PAYLAS == '1' }}
+        env: { BUFFER_KEY: "${{ secrets.BUFFER_KEY }}" }
+        run: DURUM="$RUNNER_TEMP/durum/durum.json" node tools/sosyal/yayinla.js "$RUNNER_TEMP/gonderi"
+      # Gönderimin bir kısmı hata verse de kayıt saklanır: zamanlanan gönderi yinelenmesin
+      - name: Paylaşım kaydını sakla ("sosyal" dalı, tek commit)
+        if: ${{ always() && env.PAYLAS == '1' && steps.gonder.outcome != 'skipped' }}
+        run: |
+          cd "$RUNNER_TEMP/durum" && test -s durum.json && git init -q && git add durum.json
+          git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Paylaşım kaydı $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:sosyal && exit 0; sleep $((i * 5)); done; exit 1
