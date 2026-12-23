@@ -2987,6 +2987,15 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("sepette geçerli fiyat: etiket eski fiyatla aynıysa iki kez yazılmaz", rakam(esit.l) === tr(A.old) && esit.m.split(esit.l).length === 2 && esit.y === once.y, esit.m);
     bak("sepette geçerli fiyat: JS hatası yok", !once.h.concat(son.h).length, once.h.concat(son.h).join(" · "));
   });
+  /* 23 Aralık 2026: listeye ilk kez "Sepette" fiyatlı ürün girince süzgeç dizini güvenilmez sayıldı, süzgeç ve arama bütün listeyi gösterdi */
+  bolum(8, async () => {
+    if (!katVar) return; const w0 = {}; new Function("window", fs.readFileSync(path.join(KAT, "suzgec.js"), "utf8"))(w0); let n = 0;
+    fs.readdirSync(KAT).filter(f => /^[a-z]+-kozmetik(-\d+)?\.js$/.test(f)).forEach(f => DEGIS.set(f, m => { const w = {}; new Function("window", m)(w); const k = Object.keys(w.KATALOG)[0]; w.KATALOG[k].r.forEach(a => { while (a.length < 12) a.push(a.length === 11 ? 0 : ""); a[12] = a[1] + 100; n++; }); return "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(k) + "] = " + JSON.stringify(w.KATALOG[k]) + ";"; }));
+    const tur = ((w0.KATSUZ.t || {}).kozmetik || [])[0]; if (!tur) { DEGIS.clear(); bak("sepette geçerli fiyat, süzgeç: denenecek tür var", false); return; }
+    const t = await ac("/urun/kozmetik?k=all&t=" + tur[0]), c = [...t.d.querySelectorAll(".falt a.ac.on .n")][0], yazan = +((c || {}).textContent || "").replace(/\D/g, ""), kart = [...t.d.querySelectorAll(".pcard")]; DEGIS.clear();
+    bak("sepette geçerli fiyat: süzülen liste süzülmüş kalır, kartlar \"Sepette\" yazar", n > 0 && yazan > 0 && t.adet() === yazan && kart.length === Math.min(60, yazan) && kart.some(k => /Sepette/.test(k.textContent)), tur[1] + " " + yazan + " / " + t.adet() + " · " + kart.length + " kart, " + n + " ürün");
+    bak("sepette geçerli fiyat, süzgeç: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }

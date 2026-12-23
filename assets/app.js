@@ -1164,7 +1164,9 @@
     const ad = katAd(x._k, x.p, x._p), d = katVar(x._k, x.p, x._p);
     if (!d) { if (KS[ad] === "bad") return false; katLoad(ad); return null; }
     const tam = katPart(x._k, x.p, d)[x._i];
-    if (!tam || tam.now !== x.now) { if (!katTazele()) SUZ = false; setTimeout(soft, 0); return null; }
+    if (!tam || tam.kf !== x.now) {   // kf: katalogdaki fiyat; now, sepette geçerli fiyatta etiket ve mağazadan okunan yeni fiyatla değişir
+      if (!katTazele()) SUZ = false; setTimeout(soft, 0); return null;
+    }
     return dipMap()[tam.u] || tam;
   }
   const ISK_KART = '<div class="isk-k" aria-hidden="true"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div>';
@@ -1216,7 +1218,7 @@
   function katPart(s2, p, d) {
     if (!d._x) d._x = d.r.map(a => {
       const u = d.ub + a[3];
-      const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], old: a[2] || a[1], p,
+      const x = { s: s2, b: a[7] || BRANDS[s2].name, n: a[0], now: a[1], kf: a[1], old: a[2] || a[1], p,
         g: String(a[5] || "").split("").map(c => KATG[c]).filter(Boolean), u, img: a[4] && IMG_OK[s2] ? d.ib + a[4] : "",
         sz: (a[6] || []).slice(), aff: a[8] ? d.ab + a[8] : "", seen: String(d.at || "").slice(0, 10), kat: 1, md: a[10] || "", rs: a[11] || 0, et: a[12] || 0 };
       anlUygula(etiketli(x)); anlTutar(x);
