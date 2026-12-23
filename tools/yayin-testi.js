@@ -310,9 +310,9 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       bak("sepet sayfası: genel toplam mağaza tutarları ve bilinen kargodur", kart > 0 && topl >= kart - 0.01 && topl < kart + 300, topl + " / " + kart);
       const hz = [...v.t.d.querySelectorAll(".crow")].map(e => [(e.querySelector("a.cad") || {}).hash || "", (e.querySelector("a.cgor") || {}).textContent, (e.querySelector("a.cgor") || {}).href || ""]);
       bak("sepet sayfası: ürün Dipbu sayfasına, alt bağlantı mağazadaki ürüne gider", hz.length === 2 && hz.every(h => /^#\/dipbu\?p=/.test(h[0]) && /mağazasında gör$/.test(h[1]) && /^https:/.test(h[2])) && hz.some(h => h[1] === "Koton mağazasında gör"), JSON.stringify(hz));
-      await v.bas("[data-cart-beden]"); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
+      const bdn = '[data-cart-beden="' + bx.u + '"]'; await v.bas(bdn); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
-      bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector("[data-cart-beden]") || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector(bdn) || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
       /* Mağazanın sepet indirimi ve kargo sınırı (Bahadır'ın 22 Aralık Koton denemesi: 2.999,99 + 429,99 TL sepet mağazada 500 TL indirimle
          2.929,98 TL oldu, 79,99 TL kargo eklendi; Dipbu "Kargo bedava" yazıyordu). Hangi ürünün indirime girdiği bilinmez: tahmin düşülmez. */
       { const kn = (w0.DEALS || []).filter(x => x.s === "koton" && (x.sz || []).length).slice(0, 2), v2 = await kur(true, kn), W = v2.t.w, D = v2.t.d, q = s => (D.querySelector(s) || {}).textContent || "";
@@ -3003,6 +3003,20 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const esit = await kart(ham.replace(satir, satir.replace("now:" + A.now + ",", "now:" + A.now + ", et:" + A.old + ",")));   // Hatemoğlu, Sportive: etiket, üstü çizili fiyatın kendisi
     bak("sepette geçerli fiyat: etiket eski fiyatla aynıysa iki kez yazılmaz", rakam(esit.l) === tr(A.old) && esit.m.split(esit.l).length === 2 && esit.y === once.y, esit.m);
     bak("sepette geçerli fiyat: JS hatası yok", !once.h.concat(son.h).length, once.h.concat(son.h).join(" · "));
+  });
+  /* 23 Aralık 2026: listeye ilk kez "Sepette" fiyatlı ürün girince süzgeç dizini güvenilmez sayıldı, süzgeç ve arama bütün listeyi gösterdi */
+  bolum(8, async () => {
+    if (!katVar) return; const oku = f => { const w = {}; new Function("window", fs.readFileSync(path.join(KAT, f), "utf8"))(w); return w; }, Z = oku("suzgec.js").KATSUZ, tur = (Z.t.kozmetik || [])[0]; let n = 0, et = 0; const ters = [];
+    /* Telefondaki eski sürümler listeyi siteden alır: dizinin ilk alanı etiket fiyatı (222-225 onunla karşılaştırır), sonuncusu ödenecek tutar */
+    Object.keys(Z.m).forEach(s => { let b = 0; Z.m[s].p.forEach(([p, i, k]) => { const d = oku(s + "-" + p + (i > 1 ? "-" + i : "") + ".js").KATALOG[s + "|" + p + (i > 1 ? "|" + i : "")]; for (let j = 0; j < k; j++) { const a = d.r[j], r = Z.m[s].r[b + j], e = a[12] > a[1]; if (e) et++; if (r[0] !== (e ? a[12] : a[1]) || (e ? r[9] !== a[1] : r[9])) ters.push(a[3]); } b += k; }); });
+    bak("süzgeç dizini: ilk alan etiket fiyatı, sepette geçerli tutar ayrı alanda (eski uygulama sürümleri de okuyabilir)", !ters.length, et + " ürün sepette geçerli" + (ters.length ? ", tutmayan " + ters.length + ": " + ters[0] : ""));
+    fs.readdirSync(KAT).filter(f => /^[a-z]+-kozmetik(-\d+)?\.js$/.test(f)).forEach(f => { const K = oku(f).KATALOG, k = Object.keys(K)[0]; K[k].r.forEach(a => { while (a.length < 12) a.push(a.length === 11 ? 0 : ""); a[12] = a[1] + 100; n++; }); SAHTE.set(f, "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(k) + "] = " + JSON.stringify(K[k]) + ";"); });
+    if (!tur) { SAHTE.clear(); bak("sepette geçerli fiyat, süzgeç: denenecek tür var", false); return; }
+    try {
+      const t = await ac("/urun/kozmetik?k=all&t=" + tur[0]), yazan = +((t.d.querySelector(".falt a.ac.on .n") || {}).textContent || "").replace(/\D/g, ""), kart = [...t.d.querySelectorAll(".pcard")];
+      bak("sepette geçerli fiyat: süzülen liste süzülmüş kalır, kartlar \"Sepette\" yazar", n > 0 && yazan > 0 && t.adet() === yazan && kart.length === Math.min(60, yazan) && kart.every(k => /Sepette/.test(k.textContent)), tur[1] + " " + yazan + " / " + t.adet() + " · " + kart.length + " kart, " + n + " ürün");
+      bak("sepette geçerli fiyat, süzgeç: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+    } finally { SAHTE.clear(); }
   });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
