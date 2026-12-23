@@ -138,7 +138,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     await git("#/sepet"); adbS("logcat", "-c"); const D = "https://dipbu.app/";
     await p.js(`Capacitor.Plugins.StoreCart.open(${J({ url: D, checkout: D, title: "Deneme", entry: "https://acilmayan.invalid/a", adim: 2, cover: 40, cart: 'return JSON.stringify({items:[{ok:true,n:"Birinci",sz:"M",u:"/a"},{ok:false,n:"Eklenmeyen ürün",sz:"L",u:"/b"}],count:1})' })}).catch(e=>{window.__scHata=String(e&&e.message||e)});0`);
     const g = () => adbS("logcat", "-d", "-v", "raw", "-s", "DIPBU-KAYIT:I"); await kadar(() => /BITTI/.test(g()), 70000, 1000); await bekle(2500); await foto("g-34-ortaklik"); const t = g(); console.log(t.split("\n").map(x => "    " + x.slice(0, 200)).join("\n"));
-    ok("ortaklık bağlantısı açılmazsa bir kez daha denenir, sonra mağaza açılır", (t.match(/yeniden aciliyor/g) || []).length === 1 && /ortaklik baglantisi acilmadi/.test(t) && /sayfa geldi: \//.test(t.split("acilmadi")[1] || ""), await p.js("window.__scHata||''"));
+    ok("ortaklık bağlantısı açılmazsa bir kez daha denenir, sonra mağaza açılır", (t.match(/baglantisi yeniden aciliyor/g) || []).length === 1 && /ortaklik baglantisi acilmadi/.test(t) && /sayfa geldi: \//.test(t.split("baglantisi acilmadi")[1] || ""), await p.js("window.__scHata||''"));
     adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const x = (adbS("shell", "cat", "/sdcard/u.xml").match(/text="[^"]+"/g) || []).join(" "); ok("sepete girmeyen ürün adıyla yazar", /Eklenemedi: Eklenmeyen ürün \(L\)/.test(x), x.slice(0, 250)); ekrandaDokun("Kapat"); await bekle(2000);
   });
   await bol("kesinti", async () => {
