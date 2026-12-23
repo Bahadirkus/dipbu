@@ -30,14 +30,14 @@ async function manken(G) {   // yalnızca hazır görsel (varsa: 1): üretim ba�
   const j = await (await al(MANKEN, { method: "POST", headers: { "content-type": "application/json", origin: "https://dipbu.app" }, body: JSON.stringify({ cins: G.cins, varsa: 1, urunler: G.mnk }) })).json();
   return j.resim ? veriAdres(await (await al(j.resim)).arrayBuffer()) : null;
 }
-const hazirla = async (sy, html) => { await sy.setContent(html); await sy.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode())); }); };
+const hazirla = async (sy, html) => { await sy.setContent(html); await sy.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode())); if (window.yerles) window.yerles(); if (window.sar) window.sar(0); }); };
 
 async function kaydirmali(tr, G) {
   for (const x of G.urunler) x.veri = await gorsel(x.img);
   const kalan = G.urunler.filter(x => x.veri);
   if (kalan.length !== G.urunler.length) return { eksik: new Set(G.urunler.filter(x => !x.veri).map(x => x.u)) };
   const sy = await tr.newPage({ viewport: { width: 1080, height: 1350 } }), dosyalar = [];
-  for (const html of [T.kapak(G), ...G.urunler.map((_, i) => T.urun(G, i)), T.son(G)]) { const d = `${G.tur}-${dosyalar.length + 1}.jpg`; await hazirla(sy, html); await sy.screenshot({ path: path.join(CIKTI, d), type: "jpeg", quality: 92 }); dosyalar.push(d); }
+  for (const html of [T.kapak(G), ...G.urunler.slice(1).map((_, i) => T.urun(G, i + 1)), T.son(G)]) { const d = `${G.tur}-${dosyalar.length + 1}.jpg`; await hazirla(sy, html); await sy.screenshot({ path: path.join(CIKTI, d), type: "jpeg", quality: 92 }); dosyalar.push(d); }
   await sy.close(); return { dosyalar };
 }
 async function video(tr, G) {
@@ -70,7 +70,7 @@ async function video(tr, G) {
     G = null;
   }
   if (G) {
-    hazir.push({ tur: G.tur, bicim: G.bicim, gun, saat: AYAR.saat, baslik: G.baslik, yazi: G.yazi, yapayZeka: G.yapayZeka, dosyalar: s.dosyalar, urunAdres: G.urunAdres, taki: G.taki, kombin: G.kombin, kapakSn: G.bicim === "video" ? 1 : undefined });
+    hazir.push({ tur: G.tur, bicim: G.bicim, gun, saat: AYAR.saat, baslik: G.baslik, yazi: G.yazi, yapayZeka: G.yapayZeka, dosyalar: s.dosyalar, urunAdres: G.urunAdres, taki: G.taki, kombin: G.kombin, kapakSn: s.sure ? +(s.sure - 0.8).toFixed(1) : undefined });
     console.log("hazır: " + G.tur + " · " + s.dosyalar.join(", ") + (s.sure ? " · " + s.sure.toFixed(1) + " sn" : ""));
   }
   await tr.close();

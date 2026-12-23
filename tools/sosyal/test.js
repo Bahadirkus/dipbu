@@ -36,6 +36,8 @@ t("fiyatı olmayan parça varsa toplam yazılmaz", kg(V(K(pc("ust", 0), pc("alt"
 t("daha önce paylaşılan kombin yinelenmez", S.kombinGonderi(V(uygun), P, "kadin", { kombin: { [P + "|kadin"]: "2026-12-23" } }, PS) === null);
 t("ürün adındaki mağaza kodu ve baştaki cinsiyet yazılmaz", S.temizAd("Kadın Siyah Koşu Eldiveni N.101.5976.001.XS") === "Siyah Koşu Eldiveni" && S.temizAd("JOF01012-040 Kadın Kolye") === "Kolye");
 
+t("görseldeki kısa ad ürünün kendi adından", [["Uzun Kollu Kruvaze Ekose Kaban", "mont", "Kaban"], ["Süet Deri Taba Bağcıklı Loafer", "ayakkabi", "Loafer"], ["Deri Siyah Bowling Omuz Çantası", "canta", "Omuz çantası"], ["Gore-Tex Botanik", "bot", "Bot"], ["Regular Fit Gömlek - Beyaz", "gomlek", "Gömlek"]].every(([a, k, b]) => S.kisaAd(a, k) === b));
+
 (async () => {
   const D = fs.mkdtempSync(path.join(os.tmpdir(), "sosyal-")), istek = []; let kopuk = false, red = false, durumu = "sent", no = 0;
   const srv = http.createServer((q, r) => { const b = []; q.on("data", x => b.push(x)).on("end", () => {

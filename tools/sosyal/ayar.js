@@ -1,6 +1,5 @@
 /* Sosyal medya paylaşımı: kararların tek yeri (odak ve tasarım dili kararı: 23 Aralık 2026). Saatler İstanbul saati. */
 module.exports = {
-  renk: { kirmizi: "#d6143f", koyu: "#141417", zemin: "#f6f5f3", gri: "#6b6b72", beyaz: "#ffffff" },
   site: "dipbu.app",
   saat: "20:30",
   // Haftalık plan (0 Pazar … 6 Cumartesi): kadin / erkek = o günün kombin videosu, butce = en ucuz kombin, onayli = fiyatı düşen ürünler

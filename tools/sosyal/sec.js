@@ -19,6 +19,12 @@ const gunFark = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
 const temizAd = n => String(n).replace(/\s+[A-Z]{1,3}\.[\w.]{6,}$/, "").replace(/^(?=\S*\d)[A-Z0-9][A-Z0-9./-]{5,}\s+/, "").replace(/^(Kadın|Erkek)\s+/, "").replace(/\s+/g, " ").trim();
 const kisa = (s, n) => { if (s.length <= n) return s; const k = s.slice(0, n); return k.slice(0, Math.max(k.lastIndexOf(" "), n * 0.6)).trim() + "…"; };
 
+/* Görseldeki kısa ad: ürünün kendi adındaki tür sözcüğü ("… Kruvaze Kaşe Kaban" → "Kaban"); yoksa kategorinin adı. Tam ad açıklamada yazar. */
+const TUR = "gömlek|pantolon|jean|loafer|kemer|kaban|mont|palto|trençkot|parka|yağmurluk|rüzgarlık|yelek|ceket|blazer|kazak|hırka|triko|süveter|sweatshirt|hoodie|tişört|t-shirt|polo|bluz|elbise|etek|takım elbise|bot|çizme|sneaker|topuklu ayakkabı|babet|spor ayakkabı|ayakkabı|sırt çantası|omuz çantası|el çantası|çanta|cüzdan|eşofman altı|eşofman|tayt|kolye|küpe|bileklik|yüzük|saat|atkı|bere|şapka|eldiven".split("|").sort((a, b) => b.length - a.length);
+const TUR_RE = new RegExp("(^|[^\\p{L}])(" + TUR.join("|") + ")(ı|i|u|ü|sı|si)?(?=$|[^\\p{L}])", "gu");
+const KAT_AD = { mont: "Mont", triko: "Triko", sweat: "Sweatshirt", tisort: "Tişört", gomlek: "Gömlek", bluz: "Bluz", pantolon: "Pantolon", elbise: "Elbise", ceket: "Ceket", takim: "Takım elbise", ayakkabi: "Ayakkabı", bot: "Bot", canta: "Çanta", spor: "Spor giyim", taki: "Takı", aksesuar: "Aksesuar" };
+function kisaAd(ad, kat) { const m = [...String(ad).toLocaleLowerCase("tr-TR").matchAll(TUR_RE)].pop(), t = m ? m[2] : ""; return t ? t[0].toLocaleUpperCase("tr-TR") + t.slice(1) : KAT_AD[kat] || "Ürün"; }
+
 /* Eski fiyat: düşüşten önce kaydettiğimiz fiyatların EN DÜŞÜĞÜ (Fiyat Etiketi Yönetmeliği'nin ölçütü; kısa süreli zam yüzdeyi şişirmez).
    gecmis(mağaza) → { ürün adresi: [[gün, fiyat], …] } ("fiyat-gecmisi" dalı). Şu anki fiyat ölçtüğümüz en düşük fiyat değilse ürün alınmaz. */
 function olc(x, gecmis) {
@@ -51,7 +57,7 @@ const tam = n => tl(Math.round(n));
 
 function onayliGonderi(W, gun, durum, gecmis, simdi) {
   const l = onayliSec(W, gun, durum, gecmis, simdi); if (!l.length) return null;
-  const urunler = l.map(x => ({ u: x.u, img: x.img, p: x.p, b: x.b, n: kisa(temizAd(x.n), 80), f: tl(x.eff), eski: tl(x.ref), fark: tam(x.fark), pct: x.pct, cins: x.g.length === 1 ? CINS[x.g[0]] : "Kadın ve erkek", magaza: (W.BRANDS[x.s] || {}).name || x.s }));
+  const urunler = l.map(x => ({ kisaAd: x.b + " " + kisaAd(x.n, x.p).toLocaleLowerCase("tr-TR"), u: x.u, img: x.img, p: x.p, b: x.b, n: kisa(temizAd(x.n), 80), f: tl(x.eff), eski: tl(x.ref), fark: tam(x.fark), pct: x.pct, cins: x.g.length === 1 ? CINS[x.g[0]] : "Kadın ve erkek", magaza: (W.BRANDS[x.s] || {}).name || x.s }));
   const yazi = `Reklam · Fiyatı yeni düşen ${l.length} ürün. En yüksek düşüş: ${urunler[0].fark}\n\n`
     + urunler.map((x, i) => `${i + 1}. ${x.b} ${x.n}\nÖnceki fiyat: ${x.eski} · Yeni fiyat: ${x.f}${x.magaza === x.b ? "" : " · " + x.magaza}`).join("\n\n")
     + `\n\nÖnceki fiyatlar, Dipbu'nun düşüşten önce kaydettiği en düşük fiyatlardır.\n\nÜrünleri daha sonra incelemek için bu gönderiyi kaydedebilirsin. Ürünlere profildeki bağlantıdan ulaşabilirsin.\n\n${SON(gun)}\n\n#indirim #modaindirimi #dipbu`;
@@ -63,7 +69,7 @@ const YAZLIK = /askılı|askısız|straplez|kolsuz|kısa kollu|şort|sandalet|te
 const kisMi = gun => [11, 12, 1, 2, 3].includes(+gun.slice(5, 7));
 function kombinAl(V, gun, cins, bugun) {
   const G = V.gunler && V.gunler[gun] && V.gunler[gun][cins]; if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) return null;
-  const parca = G.parcalar.map(p => ({ b: p.b, n: kisa(temizAd(p.n), 44), ad: p.n, fiyat: p.f, f: tl(p.f), img: p.img, u: p.u, rol: (G.mnk.find(m => m.img === p.img) || {}).rol || "" }));
+  const parca = G.parcalar.map(p => ({ kisaAd: kisaAd(p.n, p.p), b: p.b, n: kisa(temizAd(p.n), 44), ad: p.n, fiyat: p.f, f: tl(p.f), img: p.img, u: p.u, rol: (G.mnk.find(m => m.img === p.img) || {}).rol || "" }));
   if (parca.length < 3 || parca.some(p => !(p.fiyat > 0))) return null;   // toplam eksik çıkmasın
   const roller = parca.map(p => p.rol);
   if (kisMi(bugun) && (parca.some(p => YAZLIK.test(p.ad)) || (roller.includes("tek") && !roller.some(r => r === "dis" || r === "ceket")))) return null;
@@ -89,4 +95,4 @@ function gonderi(W, gun, durum, gecmis, simdi, disi = []) {
   if (plan !== "onayli" && !disi.includes("kombin")) { const k = kombinGonderi(W, gun, plan, durum, simdi); if (k) return k; }
   return disi.includes("onayli") ? null : onayliGonderi(W, gun, durum, gecmis, simdi);
 }
-module.exports = { gonderi, onayliSec, onayliGonderi, kombinGonderi, tl, gunTR, temizAd, kisa, tarih, haftaGunu };
+module.exports = { gonderi, onayliSec, onayliGonderi, kombinGonderi, tl, gunTR, temizAd, kisaAd, kisa, tarih, haftaGunu };
