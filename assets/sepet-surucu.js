@@ -436,7 +436,7 @@ window.DIPBU_DRV = function (CFG) {
     else if (sz.err && etk) {
       var ol = sayfaOlculeri();
       if (ol ? ol.length > 1 : bedenCok()) { if (CFG.dvm) return sec(); return fail("Bu ürünün birden çok ölçüsü var; ölçüsünü mağazada seç"); }
-      if (ol) { st.elle = 1; sz = { el: null, none: true }; note("tek olculu urun"); }
+      if (ol) { st.elle = 2; sz = { el: null, none: true }; note("tek olculu urun"); }
     }
     if (sz.err) return fail(sz.err);
     // Seçim başka bir ürüne/varyanta geçirdiyse (renk/model düğmesi) eklenmez: yanlış ürün sepete girmesin
@@ -613,6 +613,14 @@ window.DIPBU_DRV = function (CFG) {
       if (!vis(x) || x.closest("header,footer,nav")) return false;
       try { var u = new URL(x.href); return u.host === location.host && /^(satin al|siparisi tamamla|odeme|alisverisi tamamla)$/.test(txt(x)) && /order|checkout|odeme|siparis|payment|login|giris|uyelik|address|adres/.test(u.pathname.toLowerCase()); } catch (e) { return false; }
     })[0] || null;
+  }
+  // Kart adımında yazılır: mağazanın sepetinde okunan tutar Dipbu'dakinden (CFG.dm; CFG.ind: beklenen sepet indirimi) farklıysa. Kural app.js SEPET_FARK
+  // ile aynıdır. Tutar okunamadıysa ya da uygulama tutarı vermiyorsa, ölçüyü kullanıcının seçtiği üründe yalnızca kontrol etmesi istenir
+  function tutarFarki() {
+    var m = +S.tutar || 0, d = +CFG.dm || 0, y = function (v) { return v.toLocaleString("tr-TR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL"; };
+    if (!(m > 0) || !(d > 0)) return S.it.some(function (x) { return x.elle === 1; }) ? "Fiyat ölçüye göre değişebilir. Ödemeden önce tutarı kontrol et." : "";
+    if (Math.abs(m - d) < Math.max(1, d * 0.005)) return "";
+    return CFG.ind > 0 && Math.abs(d - m - CFG.ind) < 1 ? "Mağaza sepette " + y(CFG.ind) + " indirim yaptı" : "Mağaza tutarı " + y(m) + ", Dipbu'da " + y(d);
   }
   function report(final) {
     var its = CFG.items.map(function (it, i) { var s = S.it[i]; return { u: pathOf(it.u), sz: it.sz || "", ok: s.st === "var" || s.st === "ok", sure: s.st === "var", err: s.st === "err" ? s.err : s.st === "ok?" ? "Eklendiği doğrulanamadı; mağazanın sepetine bak" : "" }; });
@@ -1187,7 +1195,7 @@ window.DIPBU_DRV = function (CFG) {
           note("adres gorulmedi");
         }
       }
-      if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); var es = document.getElementById("dipbu-serit"); if (es && !S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) es.remove(); if (gorulmedi || S.tcBos) banner([gorulmedi ? "Teslimat adresini kontrol et." : "", S.tcBos ? "T.C. kimlik numarası boş bırakıldı. Mağaza isterse adresini düzenleyip yazabilirsin." : ""].filter(Boolean).join("\n")); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
+      if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); var es = document.getElementById("dipbu-serit"); if (es && !S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) es.remove(); var tf = tutarFarki(); if (tf) note("tutar farki yazildi"); if (tf || gorulmedi || S.tcBos) banner([tf, gorulmedi ? "Teslimat adresini kontrol et." : "", S.tcBos ? "T.C. kimlik numarası boş bırakıldı. Mağaza isterse adresini düzenleyip yazabilirsin." : ""].filter(Boolean).join("\n")); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
       if (EMPTY.test(fold((document.body && document.body.innerText) || "").slice(0, 3000)) && CART_RX.test(here())) { dur("manual"); banner("Mağazanın sepeti boş görünüyor.", "bad"); return; }
       var acted = false;
       var pw = [].slice.call(document.querySelectorAll("input[type=password]")).filter(vis)[0];
