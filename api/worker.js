@@ -49,7 +49,7 @@ const CINS = ["kadin", "erkek", "cocuk", "belirsiz"];
 const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve elindeki giyim, ayakkabı, çanta ve aksesuar parçalarını bul. " +
   "Yalnızca fotoğrafta açıkça görünen giysi, ayakkabı ve çanta parçalarını yaz; görünmeyen ya da emin olmadığın hiçbir şeyi yazma. " +
   "Şapka, atkı, kemer, gözlük, kravat gibi aksesuarı yalnızca belirgin ve büyükse yaz. Takı, saat, küpe, kolye, yüzük ve saç tokası yazma. Arka plandaki eşyaları yazma. En çok 5 parça.\n" +
-  "Rengi gördüğün gibi yaz (krem → bej; taba, camel → kahve; haki → yesil; bordo → kirmizi; mürdüm → mor); deseni yalnızca açıkça görünüyorsa yaz.\n" +
+  "Rengi gördüğün gibi yaz (krem, haki → bej; taba, camel → kahve); deseni yalnızca açıkça görünüyorsa yaz.\n" +
   "Her parça için önce a, sonra k ve r:\n" +
   "- a: parçanın 3-7 kelimelik Türkçe tarifi, Türkçe harflerle (ş, ğ, ı, ö, ü, ç): ton + renk + desen/malzeme + ayırt edici ayrıntı + parça adı. " +
   "Ayrıntı görünüyorsa mutlaka yaz: kapüşonlu, fermuarlı, düğmeli, kruvaze, balıkçı yaka, v yaka, kroşe, örgü, fitilli, kısa ya da uzun boy, oversize, " +
