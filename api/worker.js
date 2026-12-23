@@ -13,7 +13,7 @@ const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında de
    Mistral Small 3.1 2,6-5,7 sn; Llama 4 Scout 10-29 sn, plan kalitesi benzer. */
 const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
-import { Uye, uyeIstek, uyeDonus } from "./uye.js";
+import { Uye, uyeIstek, uyeDonus, appleTik, appleOzet } from "./uye.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, frenSiniri } from "./hak.js";
 import { geriTik } from "./geri.js";
 import { Manken, mankenUcu, gkMankenUret, MODEL_MANKEN } from "./manken.js";
@@ -235,6 +235,7 @@ export default {
     if (D) ctx.waitUntil(anlikBak(D, o => bildirimNesne(env).denemeGonder(o)).catch(() => {}));   // canlı fiyat sınırı dolmadan haber ver
     if (D && env.UYE) ctx.waitUntil(geriTik(env, D).catch(() => {}));   // üye kaydını geri yükleme düzeni haftada bir deneme kaydında sınanır
     if (D && new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 37) ctx.waitUntil(izlemeTik(env, D, o => bildirimNesne(env).denemeGonder(o), izlenen(env), +new Date(event.scheduledTime || Date.now())).catch(() => {}));   // kur, model duyuruları, bozulan mağaza (api/izleme.js)
+    if (D) ctx.waitUntil(appleTik(env, D).catch(() => {}));   // Apple girişini iptal anahtarı geçerli mi (api/uye.js)
     ctx.waitUntil(gkMankenUret(env)); if (D) ctx.waitUntil(D.temizle().catch(() => {}));
     const B = bildirimNesne(env); if (B) ctx.waitUntil(B.tik().catch(() => {})); },   // bildirimler kendi alarmıyla çalışır; bu yedeği
   async fetch(req, env, ctx) {
@@ -243,7 +244,7 @@ export default {
       "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-dipbu-cihaz, x-dipbu-yonetim", "access-control-max-age": "86400", vary: "Origin" } : {} });
     if (url.pathname === "/anlik" && req.method === "GET") return anlikIstek(req, env, url, cevap, izinli, defter(env));   // ürün açılınca mağazadan fiyat ve stok (api/anlik.js)
     if (url.pathname === "/yayin-bak" && req.method === "POST") { const D = defter(env); if (D) ctx.waitUntil(yayinBak(env, D, o => bildirimNesne(env).denemeGonder(o), true).catch(() => {})); return cevap({ ok: true }, 200, izinli); }
-    if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; return cevap({ ok: true, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", fren: frenSiniri(env) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
+    if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; return cevap({ ok: true, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE, appleIptal: await appleOzet(env, D) }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", fren: frenSiniri(env) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
     if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
     if (url.pathname.startsWith("/uye/donus/")) return uyeDonus(req, env, url, cevap, izinli);   // Google/Apple dönüşü (köken sağlayıcı)
     if (url.pathname.startsWith("/uye/")) { if (!izinli) return cevap({ hata: "izin yok" }, 403, ""); return uyeIstek(req, env, url, cevap, izinli, ctx && ctx.waitUntil ? Object.assign({ arka: p => ctx.waitUntil(p) }, UYE_KANCA) : UYE_KANCA); }

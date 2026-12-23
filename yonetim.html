@@ -152,6 +152,7 @@
     l = l.concat(guncellemeUyari(), izlemeUyari());
     if (SG && !SG.manken.acik) l.push(["urunler", "Mankende gör kapalı", ""]);
     if (SG && !SG.bildirim.acik) l.push(["urunler", "Bildirim gönderilemiyor", "Firebase anahtarı yok"]);
+    if (SG && SG.uye.appleIptal && SG.uye.appleIptal.t && !SG.uye.appleIptal.gecerli) l.push(["urunler", "Apple anahtarı çalışmıyor", "Hesap silinince Apple bağlantısı iptal edilemiyor"]);
     if (G.geri && !G.geri.ok) l.push(["urunler", "Üye kaydını geri yükleme denemesi çalışmadı", tarih(G.geri.t)]);
     if (k && k.sinir && k.ucretsiz >= k.sinir * .5) l.push(["urunler", "Ücretsiz görsel üretimi çok yükseldi", sayi(k.ucretsiz) + " / " + sayi(k.sinir)]);
     if (k && k.kotaDolu) l.push(["urunler", "Görsel üretilemiyor", "Cloudflare'in aylık görsel küçültme hakkı doldu"]);
