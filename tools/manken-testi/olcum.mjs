@@ -58,5 +58,5 @@ const biri = async x => {
     const b = j.toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log("IMG " + x.id + " " + b.slice(i, i + 6000));
   } catch (e) { console.log("HATA " + x.id + " " + String((e && e.message) || e).slice(0, 200) + (e && e.urun ? " · " + e.urun.img : "")); }
 };
-for (let i = 0; i < S.length; i += 4) await Promise.all(S.slice(i, i + 4).map(biri));   // dörder dörder
+for (let i = 0; i < S.length; i += 8) await Promise.all(S.slice(i, i + 8).map(biri));   // sekizer sekizer
 console.log("BITTI " + ok + "/" + S.length + " görsel · " + cagri + " model çağrısı · ≈ $" + usd.toFixed(4) + " · tarif ≈ $" + metin.toFixed(4));
