@@ -460,8 +460,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   // Hatemoğlu: yıldızlı ama zorunlu işaretlenmemiş T.C. kutusu boşken adres kaydoluyor; mağaza kabul etmezse durulup söylenir
   for (const [ad, kabul] of [["kabul ediyor", 1], ["kabul etmiyor", 0]]) is.push((async () => {
     const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label>T.C. Kimlik No *<input name="identity_number" class="required"></label><button type="button">Devam Et</button></form>', { store: "hatemoglu" }), d = p.w.document, b = say(p, "button"), t = d.querySelector("[name=identity_number]");
-    d.querySelector("button").addEventListener("click", () => { if (kabul) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; }); p.basla(); await bekle(12000);
-    bak("T.C. boş, mağaza " + ad, b.n > 0 && t.value === "" && (kabul ? /kart adimi/.test(kayit(p)) && /boş bırakıldı/.test(d.body.textContent) && !/numarası istiyor/.test(d.body.textContent) : /T\.C\. kimlik numarası istiyor/.test(d.body.textContent) && !/kart adimi/.test(kayit(p))), b.n + " " + kayit(p)); await son(p);
+    d.querySelector("button").addEventListener("click", () => { if (kabul) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; }); p.basla();
+    // Yavaş makinede 12 sn sınırda kalıyordu (sürüm 258'in yayını burada durdu): beklenen sonuç görünene kadar, en çok 30 sn
+    for (let i = 0; i < 60 && !(kabul ? /kart adimi/.test(kayit(p)) : /numarası istiyor/.test(d.body.textContent)); i++) await bekle(500);
+    await bekle(1000); bak("T.C. boş, mağaza " + ad, b.n > 0 && t.value === "" && (kabul ? /kart adimi/.test(kayit(p)) && /boş bırakıldı/.test(d.body.textContent) && !/numarası istiyor/.test(d.body.textContent) : /T\.C\. kimlik numarası istiyor/.test(d.body.textContent) && !/kart adimi/.test(kayit(p))), b.n + " " + kayit(p)); await son(p);
   })());
   // Kullanıcı T.C. numarasını mağazanın kutusuna kendisi yazıp "Devam et"e basınca form ilerler, yazdığı değişmez
   is.push((async () => {
