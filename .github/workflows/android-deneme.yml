@@ -7,6 +7,7 @@ on:
     inputs:
       magazalar: { description: "Sepeti de denenecek mağazalar (boşlukla ayrılır, ör. puma dagi)", required: false, default: "" }
       yalniz: { description: "Yalnız mağazalar (1)", required: false, default: "" }
+      gercek: { description: "Gerçek Firebase dosyasıyla (1): bildirim adresi gerçekten alınır, deneme sonunda kayıt kapatılır", required: false, default: "" }
   pull_request:
     branches: [main]
     paths: ["mobile/**", "tools/android-*.mjs", ".github/workflows/android-deneme.yml"]
@@ -20,6 +21,7 @@ jobs:
     env:
       IMAJ: "system-images;android-36;google_apis;x86_64"
       MAGAZALAR: ${{ inputs.magazalar }}
+      GERCEK: ${{ inputs.gercek }}
       YALNIZ_MAGAZA: ${{ inputs.yalniz }}
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
@@ -36,9 +38,11 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           (yes | "$SM" "$IMAJ" emulator platform-tools > /tmp/sdk.log 2>&1; echo no | "$AM" create avd -n deneme -k "$IMAJ" -d pixel_6 >> /tmp/sdk.log 2>&1; echo $? > /tmp/avd.bitti) &
       - name: Derle (geliştirme ve yayın)
+        env: { GOOGLE_SERVICES: "${{ inputs.gercek == '1' && secrets.GOOGLE_SERVICES_ANDROID || '' }}" }
         working-directory: mobile
         run: |
           npm ci --no-audit --no-fund && node build-www.js
+          [ "$GERCEK" = 1 ] && [ -n "$GOOGLE_SERVICES" ] && echo "$GOOGLE_SERVICES" | base64 -d > android/app/google-services.json
           # Bildirim eklentisi de derlemede denensin: gerçek dosya yoksa uydurma bir dosya konur (yalnız bu denemede, hiçbir yere gönderilmez)
           [ -f android/app/google-services.json ] || echo '{"project_info":{"project_number":"1","project_id":"deneme","storage_bucket":"deneme"},"client":[{"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"app.dipbu"}},"oauth_client":[],"api_key":[{"current_key":"deneme"}],"services":{}}],"configuration_version":"1"}' > android/app/google-services.json
           node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f,"utf8"));delete c.android.includePlugins;fs.writeFileSync(f,JSON.stringify(c,null,2))'
