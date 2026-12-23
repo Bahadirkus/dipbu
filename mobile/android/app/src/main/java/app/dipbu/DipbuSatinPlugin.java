@@ -144,7 +144,10 @@ public class DipbuSatinPlugin extends Plugin implements PurchasesUpdatedListener
             bekleyenCagri = call;
             getActivity().runOnUiThread(() -> {
                 BillingResult b = istemci.launchBillingFlow(getActivity(), akis);
-                if (b.getResponseCode() != BillingClient.BillingResponseCode.OK && bekleyenCagri != null) { bekleyenCagri.reject("Satın alma açılamadı"); bekleyenCagri = null; }
+                PluginCall c = bekleyenCagri;
+                if (b.getResponseCode() == BillingClient.BillingResponseCode.OK || c == null) return;
+                bekleyenCagri = null;
+                if (b.getResponseCode() == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) zatenAlinmis(c); else c.reject("Satın alma açılamadı");
             });
         }));
     }
@@ -153,11 +156,26 @@ public class DipbuSatinPlugin extends Plugin implements PurchasesUpdatedListener
     public void onPurchasesUpdated(BillingResult r, List<Purchase> satinlar) {
         PluginCall call = bekleyenCagri; bekleyenCagri = null;
         if (r.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) { if (call != null) { JSObject o = new JSObject(); o.put("iptal", true); call.resolve(o); } return; }
+        if (r.getResponseCode() == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED && call != null) { zatenAlinmis(call); return; }
         if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || satinlar == null || satinlar.isEmpty()) { if (call != null) call.reject("Satın alma tamamlanamadı"); return; }
         Purchase p = satinlar.get(0);
-        if (call == null) { notifyListeners("islem", ozet(p)); return; }
-        if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) { JSObject o = new JSObject(); o.put("bekliyor", true); call.resolve(o); return; }
-        call.resolve(ozet(p));
+        // Onayı sonradan gelen ödeme: yalnız ödeme alındıysa bildirilir
+        if (call == null) { if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) notifyListeners("islem", ozet(p)); return; }
+        sonuclandir(call, p);
+    }
+
+    private void sonuclandir(PluginCall call, Purchase p) {
+        if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) { call.resolve(ozet(p)); return; }
+        JSObject o = new JSObject(); o.put("bekliyor", true); call.resolve(o);
+    }
+
+    // Ödemesi alınmış ama Dipbu'ya yazılamamış ürün yeniden istenirse Google yeni ücret almaz, "zaten alınmış" der: o satın alma işlenir
+    private void zatenAlinmis(PluginCall call) {
+        String urun = call.getString("urun", "");
+        bagla(call, () -> istemci.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(tur(urun)).build(), (r, l) -> {
+            for (Purchase p : l) if (p.getProducts().contains(urun)) { sonuclandir(call, p); return; }
+            call.reject("Satın alma tamamlanamadı");
+        }));
     }
 
     // Sunucu hakkı yazdıktan sonra: paket tüketilir (yeniden alınabilsin), abonelik onaylanmadıysa onaylanır

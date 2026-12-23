@@ -2083,6 +2083,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("AI geçmiş: yeniden açılışta boş sohbet, sayfa yenilenince yerinde, eski sekme geri açılınca boş", r.join() === "0+1,2+1,0+1", r.join()); g.w.close(); }
     await P.tik("[data-sohbetler]");
     bak("AI geçmiş: liste yeniden eskiye, açık olan işaretli", [...p.d.querySelectorAll("#sheet .sg-on")].map(b => b.textContent).join("|").replace(/\d\d:\d\d/, "S") === "selamŞu an açık|merhabaBugün S", (p.d.getElementById("sheet") || {}).textContent);
+    await bekle(60); bak("AI geçmiş: açılışta odak pencerede, Sil düğmesinde değil", !!p.d.activeElement && p.d.activeElement.matches("#sheet .sheet"), (p.d.activeElement || {}).outerHTML);
     await P.tik(p.d.querySelectorAll("#sheet [data-sohbet-sil]")[1]);
     bak("AI geçmiş: tek sohbet silinir, liste açık kalır", P.bas() === "selam" && p.d.querySelectorAll("#sheet .sg").length === 1 && P.ai().m.length === 2);
     await P.tik("[data-sohbet-hepsi]"); const onayda = P.bas(); await P.tik("[data-sohbet-geri]"); const donus = p.d.querySelectorAll("#sheet .sg").length;
@@ -2201,6 +2202,21 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       t.w.DIPBU_TEST.hak.kaydet(HAK0({ odeme: true })); t.w.DIPBU_TEST.hak.jeton(); await bekle(250); const y = t.d.getElementById("sheet").textContent.split("Dipbu Plus her dönemin")[0]; await tikla(t, '#sheet [data-satin="jeton_20"]', 300);
       const a0 = al, m = t.d.getElementById("toast").textContent; var_ = true; await tikla(t, '#sheet [data-satin="jeton_20"]', 300);
       bak("fiyat: mağazadan gelmeden sayı yazılmaz ve satın alma açılmaz; gelince açılır", !/\d TL|NaN|undefined/.test(y) && /…/.test(y) && a0 === 0 && /Fiyat mağazadan alınamadı/.test(m) && al === 1 && /₺59\.99/.test(t.d.querySelector('#sheet [data-satin="jeton_20"]').textContent), [y.slice(0, 200), a0, m, al].join(" · ")); t.w.close();
+    } })();
+    // Android: onayı sonradan gelen ödeme bir kez yazılır; uygulama açıkken gelen bildirim üstte gösterilir, dokununca sayfası açılır
+    await (async () => { {
+      const D = {}, bitti = [], ser = [], din = ad => ({ addListener: (o, f) => { D[ad + o] = f; return { remove() {} }; } });
+      const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {
+        DipbuSatin: Object.assign(din("s"), { urunler: async () => ({ urunler: [] }), bitir: async o => { bitti.push(o.belirtec); }, bekleyenler: async () => ({ islemler: [] }) }),
+        LocalNotifications: Object.assign(din("l"), { schedule: async o => { ser.push(...o.notifications); } }),
+        FirebaseMessaging: Object.assign(din("f"), { requestPermissions: async () => ({ receive: "granted" }), getToken: async () => ({ token: "t" }), subscribeToTopic: async () => {}, unsubscribeFromTopic: async () => {} }) } }; w.fetch = sahteFetch(w); });
+      const n0 = istek.filter(i => i.yol === "/hak/satin").length, x = { urun: "jeton_20", islem: "GPA.1", belirtec: "tk1" };
+      D.sislem(x); D.sislem(x); await bekle(500); const ys = istek.filter(i => i.yol === "/hak/satin").slice(n0);
+      bak("android: onayı sonradan gelen jeton hemen ve bir kez yazılıyor", ys.length === 1 && ys[0].g.platform === "android" && ys[0].g.belirtec === "tk1" && JSON.stringify(bitti) === '["tk1"]' && /20 jeton eklendi/.test(t.d.getElementById("toast").textContent), JSON.stringify([ys, bitti]));
+      D.fnotificationReceived({ notification: { title: "Ucuzladı", body: "Gömlek", data: { yol: "#/kategoriler" } } }); await bekle(200);
+      const b = ser[0] || {}; D.llocalNotificationActionPerformed({ notification: b }); await bekle(400);
+      bak("android: açıkken gelen bildirim şerit olarak gösteriliyor, dokununca sayfası açılıyor", ser.length === 1 && b.title === "Ucuzladı" && b.channelId === "dipbu" && b.isExactNotification === false && /kategoriler/.test(t.w.location.href), JSON.stringify(ser) + " " + t.w.location.href);
+      bak("android satın alma ve bildirim: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
     } })();
     // Uygulamada satın alma: fiyat mağazadan, işlem sunucuya bildirilir, sunucu yazınca kapatılır; geri yükleme
     await (async () => { {

@@ -910,11 +910,16 @@
         : Z.hata ? yuklenemedi("Bildirimler yüklenemedi")
         : empty("", "Henüz bildirimin yok", "Favorin ucuzlayınca burada görünür.", "#/", "Ürünlere göz at")) };
   }
+  // iPhone, uygulama açıkken gelen bildirimi de üstte gösterir; Android göstermez, burada gösterilir (dokununca: localNotificationActionPerformed)
+  function bilSerit(n) {
+    const LN = NP.LocalNotifications; if (!LN || !(n.title || n.body)) return;
+    try { LN.schedule({ notifications: [{ id: Date.now() % 2000000000 + 1, title: n.title || "Dipbu", body: n.body || "", channelId: "dipbu", isExactNotification: false, extra: { bil: Object.assign({}, n.data) } }] }).catch(() => {}); } catch (e) {}
+  }
   if (PUSH) {
     try {
       // Olay, betik yüklenirken gelebilir: hesap ve kombinler hazır olunca işlenir
       PUSH.addListener("notificationActionPerformed", ev => { const dd = (ev && ev.notification && ev.notification.data) || {}; setTimeout(() => bilAc(dd, dd.n), 0); });
-      PUSH.addListener("notificationReceived", () => { bilCek(true); });
+      PUSH.addListener("notificationReceived", ev => { bilCek(true); if (PLATFORM === "android") bilSerit((ev && ev.notification) || {}); });
       PUSH.addListener("tokenReceived", () => { if (pushSt.g) bilKayitZamanla(); });   // bildirim adresi yenilendi
     } catch (e) {}
     setTimeout(bilKayitZamanla, 0);
@@ -4049,7 +4054,12 @@
     await satinBildir(Object.assign({ urun }, r), true);
   }
   // Mağazanın verdiği işlem Dipbu'ya bildirilir; sunucu mağazadan doğrulayıp hakkı yazar, sonra işlem kapatılır
+  const satinSurer = new Set();   // aynı işlem aynı anda iki yerden bildirilmez (açılış denetimi ve sonradan gelen onay)
   async function satinBildir(x, sesli) {
+    const no = x.belirtec || x.islem; if (satinSurer.has(no)) return false;
+    satinSurer.add(no); try { return await satinYaz(x, sesli); } finally { satinSurer.delete(no); }
+  }
+  async function satinYaz(x, sesli) {
     const s = await hakCagir("POST", "/satin", { platform: PLATFORM, urun: x.urun, islem: x.islem, belirtec: x.belirtec });
     if (s.hata) { if (sesli) toast(s.ag ? "Ödeme alındı ama jetonun henüz yazılamadı; uygulama yeniden açılınca eklenecek." : s.hata); return false; }
     try { await SATIN.bitir({ islem: x.islem, belirtec: x.belirtec, urun: x.urun }); } catch (e) {}
@@ -4060,6 +4070,8 @@
   }
   // Açılışta: ödemesi alınmış ama Dipbu'ya bildirilememiş satın almalar (uygulama kapandı, bağlantı koptu…)
   async function satinBekleyenler() { if (!SATIN) return; try { const r = await SATIN.bekleyenler(); for (const x of (r && r.islemler) || []) await satinBildir(x, false); } catch (e) {} }
+  // Onayı sonradan gelen satın alma (aile onayı, bekleyen kart): uygulama açıkken de hemen yazılır
+  if (SATIN && SATIN.addListener) try { SATIN.addListener("islem", async x => { if (x && x.urun && await satinBildir(x, false) && /^jeton/.test(x.urun)) toast((x.urun.match(/\d+/) || [""])[0] + " jeton eklendi."); }); } catch (e) {}
   async function satinGeriYukle() {
     if (!SATIN) return;
     toast("Satın alımların denetleniyor…");
@@ -8207,6 +8219,7 @@
     if (is) setTimeout(is, 0);
     return ayni;
   }
+  const SILEN = "[data-sohbet-sil],[data-kisi-sil],[data-kisi-temizle],[data-av-sil-onay],[data-uye-sil-onay]";   // ilk düğme siliyorsa açılışta odak ona değil pencereye verilir
   function openSheet(html) {
     closeSheet(true);
     lastFocus = document.activeElement;
@@ -8216,7 +8229,7 @@
     document.body.appendChild(el);
     document.body.classList.add("sheet-open");
     pencereKaydi();
-    requestAnimationFrame(() => { el.classList.add("open"); const f = el.querySelector("button,a"); if (f) f.focus(); });
+    requestAnimationFrame(() => { el.classList.add("open"); let f = el.querySelector("button,a"); if (f && f.matches(SILEN)) { f = el.querySelector(".sheet"); f.tabIndex = -1; f.style.outline = "none"; } if (f) f.focus(); });
     return el;                                      // el.don: pencereye geri dönülünce çağrılır (pencereDon)
   }
   function closeSheet(instant, sure) {
@@ -9150,7 +9163,7 @@
       if (at <= new Date()) { toast("Bu kampanya için hatırlatma saati geçti"); return; }
       let id = 7; for (const ch of c.key + isoDay(r.date)) id = (id * 31 + ch.charCodeAt(0)) | 0;
       id = (Math.abs(id) % 2000000000) || 1;
-      await LN.schedule({ notifications: [{ id, title: r.title, body: c.b.name + " · " + c.badge, schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { key: c.key } }] });
+      await LN.schedule({ notifications: [{ id, title: r.title, body: c.b.name + " · " + c.badge, schedule: { at, allowWhileIdle: true }, isExactNotification: false, channelId: "dipbu", extra: { key: c.key } }] });
       track("reminder_add", { method: "notification", campaign: c.key });
       toast("Hatırlatma kuruldu: " + r.when);
     } catch (e) { toast("Hatırlatma kurulamadı"); }
@@ -9163,7 +9176,8 @@
     const vp = document.querySelector('meta[name="viewport"]'); if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
     // Bildirime dokununca ilgili kampanyayı aç
     if (NP.LocalNotifications) NP.LocalNotifications.addListener("localNotificationActionPerformed", a => {
-      const k = a && a.notification && a.notification.extra && a.notification.extra.key;
+      const x = (a && a.notification && a.notification.extra) || {}, k = x.key;
+      if (x.bil) { setTimeout(() => bilAc(x.bil, x.bil.n), 0); return; }
       if (k && BYKEY[k]) go("#/kampanya/" + k);
     });
     // Mağaza bağlantıları uygulama içi tarayıcıda açılır (Bitti ile Dipbu'ya dönülür)
