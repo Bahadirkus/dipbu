@@ -3185,6 +3185,7 @@
   const HAMILE_AD = /\b(hamile|maternity|lohusa|emzirme)\b/, SPOR_ELBISE = /\b(tenis|golf|kosu|running|training|fitness|sporcu|kayak|ski|goodmove|mountain shell)\b/;
   function turStil(kat, ad, metin) {
     if (HAMILE_AD.test(ad)) return ["hamile", "x"];   // hangi kategoride olursa olsun (hamile tişörtü günlük kombinin ilk önerisiydi)
+    if (kat === "taki" && /\b(kordon|kordonu|kayis|kayisi)\b/.test(ad)) return ["kordon", "x"];   // saat kordonu saat değildir: kombine saat diye girmez
     // "Mont & Kaban" bir mağaza kategorisi adıdır, ürünün kaban olduğunu göstermez (şişme mont "Kaban" yazılıp resmi kombine giriyordu)
     if (kat === "mont") ad = ad.replace(/\bmont (ve )?kaban\b/g, "mont");
     let tur = ""; for (const [k, re] of TUR_RE[kat] || []) if (re.test(ad)) { tur = k; break; }
@@ -4081,10 +4082,13 @@
   }
   // Ödeme ekranı gösterildi (ölçüm; aynı ekran için bir kez)
   function hakTeklifGoruldu(L) { if (!L || !L.teklif || L.gorundu) return; L.gorundu = 1; hakOlay("odeme_ekrani", { deger: L.tur === "manken" ? 1 : 2 }); }
-  let satinSon = 0, satinKalan = false;   // satinKalan: ödemesi alındı ama sunucuya yazılamadı; internet gelince ve uygulamaya dönünce yeniden denenir
+  let satinSuruyor = 0, satinKalan = false;   // satinKalan: ödemesi alındı ama sunucuya yazılamadı; internet gelince ve uygulamaya dönünce yeniden denenir
   async function satinAl(urun) {
     if (!SATIN) { toast("Satın alma Dipbu uygulamasında yapılır."); return; }
-    if (Date.now() - satinSon < 2000) return; satinSon = Date.now();   // çift dokunuş iki satın alma penceresi açmasın
+    if (Date.now() - satinSuruyor < 20e3) return; satinSuruyor = Date.now();   // çift dokunuş iki satın alma penceresi açmasın; mağaza yanıt vermezse 20 saniye sonra yine denenir
+    try { await satinAlis(urun); } finally { satinSuruyor = 0; }
+  }
+  async function satinAlis(urun) {
     if (!FIYAT_MAGAZA[urun]) { await satinFiyatlar(); if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; } }   // fiyatı görünmeyen ürün satılmaz
     let r; try { r = await SATIN.satinAl({ urun }); }
     catch (e) { const m = String((e && e.message) || e); toast(/iptal|cancel/i.test(m) ? "Satın alma yapılmadı." : "Satın alma tamamlanamadı. Biraz sonra yeniden dene."); return; }
