@@ -78,6 +78,7 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - Kayıt `sosyal` dalında (`durum.json`): aynı gün ve tür ikinci kez hazırlanmaz, onaylı ürün 14 gün yinelenmez. Test: `node tools/sosyal/test.js`.
 - Her gönderinin değişmeyen sayfası var: `dipbu.app/k/<no>` (kayıt `sosyal` dalında `sayfa/<no>.json`; her yayında `tools/sosyal/sayfa.js` yazar, fiyatları `tools/gunun-kombini.js` tazeler). `dipbu.app/k` son paylaşılanlardır; `dipbu.app/indir` Instagram ve TikTok içinden açılınca oraya gider. Uygulama yüklüyse sayfadaki "Uygulamada aç" `app.dipbu://k/<no>` ile uygulamayı açar (yeni uygulama derlemesi gerekir).
 - Videonun kesmeleri müziğin vuruşundadır (`ses.js`, `VURUS`). Kadraj, fotoğraftaki kişinin ya da ürünün sınırına göre kendiliğinden kurulur (`tasarim.js`, `yerles`). Fotoğrafı alınamayan kombin paylaşılmaz.
+- Fiyatlar kuruşuyla yazar (999,99 TL), toplam bunların tam toplamıdır. Kaynak: mağazanın o gün okunan ürün verisi (ürün kaydı, yoksa `fiyat-gecmisi`). İkisi uyuşmazsa ya da mağazanın verisi 14 saatten eskiyse o kombin paylaşılmaz.
 
 ## Yayın testleri (`.github/workflows/testler.yml`)
 - Her yayından önce ve her pull request'te çalışır. `tools/yayin-testi.js` 8 parçaya bölünür, parçalar ayrı makinelerde aynı anda döner; hepsi geçmeden yayın başlamaz.
