@@ -2,15 +2,15 @@
  "v": 1,
  "k": {
   "sportive:teklif": {
-   "t": "2026-12-23T15:00:57.648Z",
+   "t": "2026-12-23T21:27:40.722Z",
    "l": []
   },
   "koton:teklif": {
-   "t": "2026-12-23T15:00:57.648Z",
+   "t": "2026-12-23T21:27:40.722Z",
    "l": []
   },
   "koton:sayfa": {
-   "t": "2026-12-23T15:00:57.648Z",
+   "t": "2026-12-23T21:27:40.722Z",
    "l": [
     {
      "brand": "koton",
@@ -59,7 +59,7 @@
    ]
   },
   "saatsaat:sayfa": {
-   "t": "2026-12-23T15:00:57.648Z",
+   "t": "2026-12-23T21:27:40.722Z",
    "l": [
     {
      "brand": "saatsaat",
@@ -102,11 +102,11 @@
    ]
   },
   "hotic:sayfa": {
-   "t": "2026-12-23T15:00:57.648Z",
+   "t": "2026-12-23T21:27:40.722Z",
    "l": []
   },
   "hatemoglu:sayfa": {
-   "t": "2026-12-23T15:00:57.648Z",
+   "t": "2026-12-23T21:27:40.722Z",
    "l": [
     {
      "brand": "hatemoglu",
@@ -203,6 +203,31 @@
      "channel": "belirsiz",
      "src": "https://www.hatemoglu.com/yeni-sezon-kampanyasi",
      "end": "2026-12-31"
+    }
+   ]
+  },
+  "ms:teklif": {
+   "t": "2026-12-23T21:27:40.722Z",
+   "l": [
+    {
+     "brand": "ms",
+     "title": "Seçili ürünlerde sepette %15 indirim (Dipbu'daki fiyata dahil)",
+     "badge": "%15",
+     "pct": 15,
+     "type": "indirim",
+     "gen": [
+      "kadin",
+      "erkek",
+      "cocuk"
+     ],
+     "prod": [
+      "Seçili ürünler"
+     ],
+     "channel": "online",
+     "src": "https://www.marksandspencer.com.tr",
+     "start": "2026-12-22",
+     "end": "2026-12-23",
+     "son": "2026-12-24T20:45:00.000Z"
     }
    ]
   }
