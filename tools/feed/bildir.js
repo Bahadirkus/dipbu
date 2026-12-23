@@ -79,7 +79,7 @@ async function alarmlar(d, tk, url) {
     const body = l.length === 1 ? (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(x.simdi) + " (en düşük fiyat)" : l.length + " ürün en düşük fiyatına indi. En çok düşen: " + (x.n || "") + " " + tl(x.simdi);
     const msg = { message: { topic: konu, notification: { title: "Özel alarm: " + m + " " + bd + " beden", body: body.trim() },
       data: { s: a.s, b: a.b, k: a.k === "e" ? "erkek" : "kadin" },
-      android: { collapse_key: konu }, apns: Object.assign({ headers: { "apns-collapse-id": konu } }, sessiz ? { payload: { aps: { "interruption-level": "passive" } } } : {}) } };
+      android: Object.assign({ collapse_key: konu }, sessiz ? { notification: { channel_id: "dipbu_sessiz" } } : {}), apns: Object.assign({ headers: { "apns-collapse-id": konu } }, sessiz ? { payload: { aps: { "interruption-level": "passive" } } } : {}) } };
     try { const r = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify(msg) }); r.ok ? ok++ : hata++; }
     catch (e) { hata++; }
   };
