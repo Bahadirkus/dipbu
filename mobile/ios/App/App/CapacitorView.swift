@@ -21,6 +21,7 @@ class DipbuBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(StoreCartPlugin())
         bridge?.registerPluginInstance(DipbuGirisPlugin())
         bridge?.registerPluginInstance(DipbuSatinPlugin())
+        bridge?.registerPluginInstance(DipbuGeriPlugin())
         // Uygulamanın kendi ekranında iki parmakla yakınlaştırma ve kenardan taşma yok.
         webView?.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView?.scrollView.bouncesZoom = false
@@ -38,6 +39,72 @@ class DipbuBridgeViewController: CAPBridgeViewController {
         }
     }
     #endif
+}
+
+// MARK: - Kenardan kaydırarak geri
+// Sayfa geçişini iOS'un kendi hareketi çizer (parmağı izleme, alttaki sayfanın kayması, gölge, yarıda bırakınca dönme).
+// Ayar bir kez açılır ve açık kalır: kapatılırsa iOS önceki sayfaların görüntüsünü saklamaz, altta boş sayfa çıkar.
+// Uygun olmayan anda (alt pencere, yüz tarama) yalnızca parmak hareketi durdurulur. İleri gitme hareketi hiç yok: uygulamalarda böyle bir alışkanlık yok,
+// sağ kenardan başlayan yatay listelerle de çakışırdı.
+
+@objc(DipbuGeriPlugin)
+public class DipbuGeriPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "DipbuGeriPlugin"
+    public let jsName = "DipbuGeri"
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "izin", returnType: CAPPluginReturnPromise)]
+
+    override public func load() {
+        DispatchQueue.main.async { [weak self] in
+            self?.bridge?.webView?.allowsBackForwardNavigationGestures = true
+            self?.kenarBul()
+            self?.yaridanSonraTamamla()
+            self?.uygula(false)
+        }
+    }
+
+    // iOS 26 her yön için iki tanıyıcı ekler: kenardan başlayan ve (kapalı gelen) ekranın ortasından başlayan. İkincisi hiç açılmaz: galeriler ve yatay şeritler ortadan kaydırılıyor.
+    private var kenar: [UIScreenEdgePanGestureRecognizer] = []
+    private func kenarBul() {
+        for case let g as UIScreenEdgePanGestureRecognizer in bridge?.webView?.gestureRecognizers ?? [] where g.isEnabled {
+            if g.edges == .left { kenar.append(g) } else { g.isEnabled = false }
+        }
+    }
+
+    // iOS'un kendi uygulamalarında sayfa yarıyı geçince bırakılırsa geri gidilir; web görünümünde ise parmak yavaşlayarak bırakılırsa %80'de bile geri kapanıyor.
+    // iOS kararı parmağın hızına bakarak veriyor: hız sorulduğunda, yarı geçilmişse ve parmak geri çekilmiyorsa "ileri doğru hızlı" yanıtı verilir.
+    // Resmi bir ayarı yok; iOS bir gün başka türlü karar verirse bu bölüm etkisiz kalır ve hareket Safari'deki gibi çalışır.
+    private func yaridanSonraTamamla() {
+        for g in kenar {
+            guard let asil: AnyClass = object_getClass(g) else { continue }
+            let ad = "DipbuGeri_" + NSStringFromClass(asil), sec = #selector(UIPanGestureRecognizer.velocity(in:))
+            guard let m = class_getInstanceMethod(asil, sec) else { continue }
+            var yeni: AnyClass? = NSClassFromString(ad)
+            if yeni == nil, let c = objc_allocateClassPair(asil, ad, 0) {
+                typealias Hiz = @convention(c) (UIPanGestureRecognizer, Selector, UIView?) -> CGPoint
+                let onceki = unsafeBitCast(method_getImplementation(m), to: Hiz.self)
+                let blok: @convention(block) (UIPanGestureRecognizer, UIView?) -> CGPoint = { g, v in
+                    var h = onceki(g, sec, v)
+                    if g.state == .changed || g.state == .ended, let en = g.view?.bounds.width, en > 0, g.translation(in: g.view).x > en / 2, h.x > -50 { h.x = max(h.x, 1500) }
+                    return h
+                }
+                class_addMethod(c, sec, imp_implementationWithBlock(blok), method_getTypeEncoding(m))
+                objc_registerClassPair(c); yeni = c
+            }
+            if let c = yeni { object_setClass(g, c) }
+        }
+    }
+
+    private func uygula(_ acik: Bool) {
+        kenar.forEach { $0.isEnabled = acik }
+    }
+
+    @objc func izin(_ call: CAPPluginCall) {
+        let acik = call.getBool("acik") ?? false
+        DispatchQueue.main.async { [weak self] in
+            self?.uygula(acik)
+            call.resolve()
+        }
+    }
 }
 
 // MARK: - Mağaza sepeti
@@ -173,7 +240,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
         web.uiDelegate = self
-        web.allowsBackForwardNavigationGestures = true
+        // Hazırlık sürerken kapalı: iOS bütün uygulamada yalnız son birkaç sayfanın görüntüsünü saklar; otomatik adımların açtığı sayfalar Dipbu'nunkileri
+        // siliyor, pencere kapandıktan sonra kenardan geri giderken altta boş sayfa çıkıyordu. Ekran kullanıcıya açılınca açılır (uncover).
+        web.allowsBackForwardNavigationGestures = false
 
         let close = UIButton(type: .system)
         close.setTitle("Kapat", for: .normal)
@@ -296,6 +365,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         adresGoster(false)
         cover.alpha = 1
         cover.isHidden = false
+        web.allowsBackForwardNavigationGestures = false
         phase = 2
         kayit("devam \(devamNo)")
         web.evaluateJavaScript("try { delete window.__dipbuStop; sessionStorage.removeItem('dipbuStop'); } catch (e) {}") { [weak self] _, _ in
@@ -326,6 +396,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
             guard let self = self else { return }
             self.statusBox.isHidden = (self.status.text ?? "").isEmpty
             self.adresGoster(true)
+            self.web.allowsBackForwardNavigationGestures = true
             UIView.animate(withDuration: 0.3, delay: delay, options: [.curveEaseOut], animations: { self.cover.alpha = 0 }, completion: { _ in if self.cover.alpha == 0 { self.cover.isHidden = true } })
         }
         // Halka yalnızca ödeme (ya da istenen dolu sepet) ekranına gerçekten varıldıysa tamamlanır; yarıda durulduysa ekran olduğu gibi açılır
