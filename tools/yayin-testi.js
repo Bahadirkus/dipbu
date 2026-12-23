@@ -1,6 +1,7 @@
 /* Yayın öncesi duman testi: site gerçek bir tarayıcı motorunda (jsdom) açılır, temel ekranlar denenir.
    Biri bile geçmezse çıkış kodu 1 olur ve yayın durur; böylece bozuk sürüm kullanıcıya ulaşmaz.
    Gerekli: npm i --no-save jsdom  ·  KAT=<katalog klasörü> (varsayılan data/katalog; yoksa katalog testleri atlanır) */
+process.env.TZ = "Europe/Istanbul";   // kullanıcıların saati: 00:00-03:00 arası sunucunun (UTC) günü bir gün geride kaldığı için kampanya testi düşüyordu
 const fs = require("fs"), path = require("path");
 let J; try { J = require("jsdom"); } catch (e) { console.log("ATLANDI: jsdom kurulu değil (" + e.code + ")"); process.exit(process.env.CI ? 1 : 0); }   // GitHub'da testsiz yayın olmaz
 const { JSDOM, requestInterceptor, VirtualConsole } = J;
