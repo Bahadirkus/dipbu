@@ -184,6 +184,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     ["ara toplam indirimli yazılmışsa", oz(["Sepet Tutarı", "900 TL"], ["Kampanya indirimi", "100 TL"], ["Toplam", "900 TL"]), 900],
     ["tek ürün, fiyatı toplamla aynı", '<p><del>7.984,00 TL</del> <b>5.738,00 TL</b></p>' + oz(["Toplam", "5.738,00 TL"]), 5738],
     ["üstü çizili fiyat doğrulama sayılmaz", '<p><del>5.738,00 TL</del></p>' + oz(["Toplam", "5.738,00 TL"]), null],
+    ["Puma: Sipariş toplamı", oz(["Ara Toplam", "1.900,00 TL"], ["Sipariş Toplamı", "1.900,00 TL"]), 1900],
     ["satırlar tutmuyor", oz(["Ara Toplam", "7.984,00 TL"], ["Genel Toplam", "5.738,00 TL"]), null],
     ["iki ayrı toplam yazıyor", oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"], ["Genel Toplam", "950 TL"]), null],
     ["adet yalnız başlıkta yazıyor", "<h1>Sepetim (1)</h1>" + oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), 900, "", 1],
@@ -242,6 +243,13 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   for (const [ad, yazan, acar] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "Yayla, 1539. Cadde Park Vega No 6", 0]]) is.push((async () => {
     const p = odeme('<label><input type="radio" name="address" checked>' + yazan + '</label> <button id="y">Yeni adres ekle</button> <button id="g">Ödeme adımına geç</button>'), y = say(p, "#y"), g = say(p, "#g"); p.basla(); for (let i = 0; i < 25 && !(acar ? p.msj.includes("manual") : g.n); i++) await bekle(1000);
     bak("adres adımı, kayıtlı " + ad, acar ? y.n > 0 && g.n === 0 && p.msj.includes("manual") : y.n === 0 && g.n > 0, y.n + "/" + g.n + " " + kayit(p)); await son(p);
+  })());
+  // Slazenger: tek sayfada kayıtlı eski adres, "yeni adres" düğmesi yok: ödemeye hazır denmez; "Devam et" ile sürer. Aynı adreste durulmaz
+  for (const [ad, yazan, durur] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "1539. Cadde Park Vega No 6", 0]]) is.push((async () => {
+    const html = '<div><input type="radio" id="delivery-1" data-qa="delivery-address" checked><label for="delivery-1"><div>' + yazan + ' YAYLA MAH</div></label><span id="order-delivery-address-edit-btn-1" data-qa="delivery-address-edit">Düzenle</span></div><h2>Kart Bilgileri</h2><form><input name="cardnumber"></form>', run = "sl" + Math.random();
+    const p = odeme(html, { run }); p.basla(); await bekle(7000); const k1 = kayit(p), dn = p.msj.includes("manual") && !/kart adimi/.test(k1);
+    if (durur) { p.w.DIPBU_DRV({ run, devam: 1, store: "x", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(4000); }
+    bak("tek sayfada kayıtlı " + ad, durur ? dn && /kart adimi/.test(kayit(p)) : /kart adimi/.test(k1) && !p.msj.includes("manual"), kayit(p)); await son(p);
   })());
   // Hotiç: açık "Fırsat Listesine Katıl" penceresindeki kutuya e-posta yazılmaz; pencere yeni adres açılmasını da engellemez
   is.push((async () => {
