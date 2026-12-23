@@ -9072,7 +9072,7 @@
       if (at <= new Date()) { toast("Bu kampanya için hatırlatma saati geçti"); return; }
       let id = 7; for (const ch of c.key + isoDay(r.date)) id = (id * 31 + ch.charCodeAt(0)) | 0;
       id = (Math.abs(id) % 2000000000) || 1;
-      await LN.schedule({ notifications: [{ id, title: r.title, body: c.b.name + " · " + c.badge, schedule: { at, allowWhileIdle: true }, extra: { key: c.key } }] });
+      await LN.schedule({ notifications: [{ id, title: r.title, body: c.b.name + " · " + c.badge, schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { key: c.key } }] });
       track("reminder_add", { method: "notification", campaign: c.key });
       toast("Hatırlatma kuruldu: " + r.when);
     } catch (e) { toast("Hatırlatma kurulamadı"); }

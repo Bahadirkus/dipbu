@@ -57,7 +57,8 @@ jobs:
           # Yayın derlemesi (küçültülmüş kod) da açılıyor mu
           if [ "$YALNIZ_MAGAZA" != 1 ]; then
             BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; R=$(ls mobile/android/app/build/outputs/apk/release/*.apk)
-            "$BT/zipalign" -f 4 "$R" /tmp/r.apk && "$BT/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android /tmp/r.apk
+            keytool -genkeypair -keystore /tmp/deneme.jks -storepass android -alias deneme -keyalg RSA -validity 30 -dname CN=deneme
+            "$BT/zipalign" -f 4 "$R" /tmp/r.apk && "$BT/apksigner" sign --ks /tmp/deneme.jks --ks-pass pass:android /tmp/r.apk
             adb uninstall app.dipbu >/dev/null; adb install /tmp/r.apk; adb logcat -c; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15
             adb exec-out screencap -p > cikti/12-yayin-derlemesi.png
             if adb logcat -d | grep -A12 "FATAL EXCEPTION" | tee cikti/yayin-cokme.txt | grep -q .; then echo "Yayın derlemesi çöktü"; K=1; fi
