@@ -215,7 +215,12 @@ public class DipbuSatinPlugin extends Plugin implements PurchasesUpdatedListener
     public void geriYukle(PluginCall call) {
         bagla(call, () -> {
             List<JSObject> l = new ArrayList<>();
-            satinlar(BillingClient.ProductType.SUBS, l, false, () -> { JSObject c = new JSObject(); c.put("islemler", new JSArray(l)); call.resolve(c); });
+            // Google okunamadıysa boş liste "satın alma yok" sayılmaz
+            istemci.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(), (r, alinan) -> {
+                if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) { call.reject("Geri yükleme yapılamadı"); return; }
+                for (Purchase p : alinan) if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) l.add(ozet(p));
+                JSObject c = new JSObject(); c.put("islemler", new JSArray(l)); call.resolve(c);
+            });
         });
     }
 }

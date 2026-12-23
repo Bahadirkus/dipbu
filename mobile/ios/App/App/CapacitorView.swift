@@ -1319,14 +1319,24 @@ public class DipbuSatinPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     // Satın alımları geri yükle: App Store ile eşitlenir, süresi geçmemiş ve iade edilmemiş abonelikler bildirilir
+    // Parola penceresinde vazgeçilirse "iptal"; App Store'a ulaşılamaz ve telefonda kayıt da yoksa hata döner: ikisi de "satın alma yok" sayılmaz
     @objc func geriYukle(_ call: CAPPluginCall) {
         Task {
-            try? await AppStore.sync()
+            var esitlendi = true
+            do {
+                try await AppStore.sync()
+            } catch StoreKitError.userCancelled {
+                call.reject("iptal")
+                return
+            } catch {
+                esitlendi = false
+            }
             var liste: [[String: Any]] = []
             for await sonuc in StoreKit.Transaction.currentEntitlements {
                 guard case .verified(let islem) = sonuc, DipbuSatinPlugin.urunKimlikleri.contains(islem.productID), islem.revocationDate == nil else { continue }
                 liste.append(self.ozet(islem))
             }
+            if liste.isEmpty && !esitlendi { call.reject("Geri yükleme yapılamadı"); return }
             call.resolve(["islemler": liste])
         }
     }
