@@ -2278,6 +2278,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU); await bekle(600);
       await tikla(t, "#sheet [data-satin-geri]", 600);
       bak("uygulama: satın alımları geri yükle", satin.includes("geri") && istek.some(i => i.yol === "/hak/geriyukle" && i.g.islemler[0].islem === "1001") && /geri yüklendi/.test(t.d.getElementById("toast").textContent), t.d.getElementById("toast").textContent);
+      { const gy = DS.geriYukle, dene = async f => { DS.geriYukle = f; t.w.DIPBU_TEST.hak.kaydet(HAK0({ odeme: true })); t.w.DIPBU_TEST.hak.jeton(); await bekle(250); await tikla(t, "#sheet [data-satin-geri]", 300); return t.d.getElementById("toast").textContent; };
+        const v = await dene(async () => { throw new Error("iptal"); }), h = await dene(async () => { throw new Error("Geri yükleme yapılamadı"); }), b = await dene(async () => ({ islemler: [] })); DS.geriYukle = gy; await tikla(t, "#sheet [data-close-sheet]", 300);
+        bak("geri yükleme: vazgeçilince “yapılmadı”, mağazaya ulaşılamazsa “yapılamadı”, satın alma yoksa “bulunamadı”", v === "Geri yükleme yapılmadı." && /^Geri yükleme yapılamadı\./.test(h) && b === "Geri yüklenecek satın alma bulunamadı.", [v, h, b].join(" | ")); }
       // Özel alarm (Plus): marka + beden seçilir, konuya abone olunur
       t.w.DIPBU_TEST.hak.kaydet(HAK0({ plus: true }));
       t.w.DIPBU_TEST.hak.alarmAc(); await bekle(200);
