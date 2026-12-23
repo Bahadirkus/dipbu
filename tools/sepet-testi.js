@@ -209,7 +209,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     d.querySelectorAll(".size-options button").forEach(b => b.addEventListener("click", () => sec.push(b.textContent))); d.getElementById("e").addEventListener("click", () => { n++; d.getElementById("m").textContent = "Ürün sepete eklendi"; });
     p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 1 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
     const cfg = { run, store: "linens", dvm: 1, cart: "/sepetim", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: iste, n: "Çarşaf" }], addr: ADR }; p.w.DIPBU_DRV(cfg); await bekle(7000);
-    bak("yatak ölçüsü: " + iste + " / [" + bd + "]", sec.join() === sec1 && n === ekle && p.msj.includes("sec") === !!son1, sec.join() + " " + n + " " + p.msj.join() + " " + kayit(p).slice(0, 300));
+    bak("yatak ölçüsü: " + iste + " / [" + bd + "]", sec.join() === sec1 && n === ekle && p.msj.includes("sec") === !!son1 && p.msj.join().includes("olcu,sec") === !!son1, sec.join() + " " + n + " " + p.msj.join() + " " + kayit(p).slice(0, 300));
     if (son1) { p.w.DIPBU_DRV(Object.assign({ devam: 1 }, cfg)); await bekle(6000); bak("yatak ölçüsü: kullanıcı seçince eklenir / [" + bd + "]", n === 1 && sec.length === 0, n + " " + kayit(p).slice(0, 300)); }
     await son(p);
   })());

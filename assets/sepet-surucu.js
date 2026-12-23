@@ -439,7 +439,7 @@ window.DIPBU_DRV = function (CFG) {
     for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3 || w === 9) closeOverlays(); }   // sayfa çizilene kadar bekle
     await sleep(500); closeOverlays();
     var etk = !!it.sz && ETIKET.test(nz(it.sz));
-    var sec = function () { devamYeri("sec"); st.st = ""; S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? "Ölçünü seç" : "Bedenini seç"); var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} post("sec"); post("manual"); return "end"; };
+    var sec = function () { devamYeri("sec"); st.st = ""; S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? "Ölçünü seç" : "Bedenini seç"); var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} if (etk) post("olcu"); post("sec"); post("manual"); return "end"; };
     if (CFG.dvm && !it.sz && S.elle !== S.i && bedenCok()) return sec();
     var p0 = here(), sz = S.elle === S.i && (!it.sz || etk) ? { el: null } : await pickSize(it.sz, st);
     if (S.elle === S.i && etk) st.elle = 1;                         // ölçüyü kullanıcı seçti: sepette listemizdeki adla karşılaştırılmaz

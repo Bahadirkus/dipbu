@@ -608,7 +608,7 @@ final class MagazaEkrani extends ComponentDialog {
             case "guest": case "addr": case "addrsel": yukleme.adimaGec(2); break;
             case "ship": yukleme.adimaGec(3); break;
             case "login": birak(devamli("Giriş yap")); break;
-            case "sec": birak(devamli("Bedenini seç")); break;
+            case "sec": birak(devamli("olcu".equals(once) ? "Ölçünü seç" : "Bedenini seç")); break;
             case "self": birak("Bilgilerini gir"); break;
             case "cart": birak(i.resume.isEmpty() ? "Ürünlerin sepette" : devamli("Sepetini kontrol et")); break;
             case "stuck": case "manual": birak("Kalan adım sende"); break;
