@@ -76,11 +76,15 @@ const DOLU = PRODUCTS.filter(p => deals.some(x => x.p === p.k) || KATVAR(p.k));
 const pages = [];
 const add = p => pages.push(p);
 const HOME_T = "Giyim, ayakkabı ve takı indirimleri tek yerde";
+const HOME_BASLIK = "Dipbu: giyim, ayakkabı ve takı indirimleri tek yerde";   // ana sayfanın <title>'ı: marka adı başta (Google'da "dipbu" araması). index.html ve assets/app.js'te aynı metin
+// Google'ın markayı tanıması için: site adı ve Dipbu'nun kendi hesapları (assets/app.js alt bilgisindeki bağlantılarla aynı liste)
+const HESAPLAR = ["https://www.instagram.com/dipbu.app/", "https://www.tiktok.com/@dipbu.app", "https://x.com/dipbuapp", "https://www.facebook.com/profile.php?id=61597221013801"];
 const HOME_D = deals.length.toLocaleString("tr-TR") + " indirimli ürün, " + nStores + " mağaza: güncel fiyat, stoktaki bedenler ve mağazanın sepet fiyatı. Beğendiğini sepetine ekle, ödemeyi mağazanın kendi sitesinde yap.";
 
 add({ url: "/", file: "index.html", title: HOME_T, desc: HOME_D, index: true, prio: "1.0",
-  ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Dipbu", url: ORIGIN + "/", inLanguage: "tr" }],
-  body: "<h1>" + HOME_T + "</h1><p>" + esc(HOME_D) + "</p>" + NAV +
+  ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Dipbu", alternateName: "dipbu.app", url: ORIGIN + "/", inLanguage: "tr" },
+    { "@context": "https://schema.org", "@type": "Organization", name: "Dipbu", url: ORIGIN + "/", logo: ORIGIN + "/assets/icon-512.png", sameAs: HESAPLAR }],
+  body: "<h1>" + HOME_BASLIK + "</h1><p>" + esc(HOME_D) + "</p>" + NAV +
     "<h2>Mağazalar</h2>" + ul(brandIds.map(k => '<li><a href="/marka/' + k + '">' + esc(BRANDS[k].name) + " indirimleri</a>" + adetK((byBrand[k] || []).length) + "</li>")) +
     "<h2>Kategoriler</h2>" + ul(DOLU.map(p => '<li><a href="/urun/' + p.k + '">' + esc(p.name) + " indirimleri</a></li>")) +
     "<h2>Markalar</h2>" + ul(pbIds.filter(k => PB[k].list.length >= 3).slice(0, 40).map(k => '<li><a href="/indirim/' + k + '">' + esc(PB[k].name) + " indirimleri</a></li>")) });
@@ -203,6 +207,7 @@ const seoBlock = p => '<div class="seo">' + p.body + "</div>";
 const home = pages[0];
 tpl = between(tpl, "<!--seo-->", "<!--/seo-->", seoBlock(home));
 tpl = between(tpl, "<!--ld-->", "<!--/ld-->", ldTags(home));
+tpl = setTag(tpl, /<title>[^<]*<\/title>/, "<title>" + esc(HOME_BASLIK) + "</title>");
 tpl = setTag(tpl, /<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(home.desc) + '">');
 fs.writeFileSync(tplPath, tpl);
 
