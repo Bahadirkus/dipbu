@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 45
     env:
       IMAJ: "system-images;android-36;google_apis;x86_64"
-      MAGAZALAR: ${{ inputs.magazalar || 'gap slazenger' }}
+      MAGAZALAR: ${{ inputs.magazalar }}
       YALNIZ_MAGAZA: ${{ inputs.yalniz }}
       ANDROID_AVD_HOME: /home/runner/avd
     steps:

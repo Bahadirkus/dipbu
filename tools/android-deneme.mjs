@@ -52,6 +52,8 @@ async function uygulama() {
   console.log("Uygulama");
   adbS("shell", "pm", "clear", PK); adbS("logcat", "-c"); baslat();
   let p = await uyg(); if (!p) { ok("uygulama açılıyor", false); return; }
+  // Telefon yeni açıldıysa ana ekran birkaç saniye sonra uygulamanın önüne geçebiliyor: bir kez öne alınır (uygulamanın kendisi arkaya gitseydi yine giderdi)
+  await bekle(6000); if (!/app\.dipbu/.test(onde())) { console.log("    öne alındı: " + onde()); p.kapat(); baslat(); await bekle(4000); ok("uygulama önde kalıyor", /app\.dipbu/.test(onde()), onde()); p = await uyg(); }
   const surum = await p.js("navigator.userAgent"); fs.writeFileSync(path.join(OUT, "tarayici.txt"), surum);
   ok("uygulama açılıyor", true, (surum.match(/Android [\d.]+|Chrome\/\d+/g) || []).join(" "));
   ok("eklentiler", await p.js(`["StoreCart","DipbuSatin","Browser","Share","Haptics","LocalNotifications"].every(n=>Capacitor.isPluginAvailable(n))`), await p.js("Capacitor.getPlatform()+' '+Object.keys(Capacitor.Plugins).join(',')"));
