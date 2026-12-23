@@ -8351,7 +8351,6 @@
       case "dipbu": r = params.p ? scrItem(params.p, params) : scrFinds(params); if (r.title) title = r.title; break;
       case "kombin": r = scrKombin(); title = "Fotoğraftan kombin"; break;
       case "gunun-kombini": r = scrGK(parts[1] === "erkek" ? "erkek" : "kadin"); title = "Günün kombini"; break;
-      case "k": r = /^\d{1,6}$/.test(parts[1] || "") ? scrGK("k" + parts[1]) : scrK(); title = r.title || "Paylaştıklarımız"; break;
       case "ai": if (params.kombin) { kombinPaylasildi(params.kombin); history.replaceState(null, "", urlOf("#/ai")); stack[stack.length - 1] = "#/ai"; current = "#/ai"; }
         r = scrAI(); title = "Dipbu AI: kombin kur, ürün sor"; break;
       case "ev": r = scrEv(params); title = "Dipbu Home: nevresim, havlu, sofra ve dekorasyonda indirimler"; break;
@@ -8366,7 +8365,9 @@
         history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h;
         return renderHam(opts);
       }
-      case "k": {   // davet bağlantısı (dipbu.app/k/KOD): kod saklanır, ana sayfa açılır
+      case "k": {
+        // dipbu.app/k ve /k/<no> (yalnız rakam): paylaşılan gönderiler. Öbürü davet bağlantısı (dipbu.app/k/KOD): kod saklanır, ana sayfa açılır
+        if (!parts[1] || /^\d{1,6}$/.test(parts[1])) { r = parts[1] ? scrGK("k" + parts[1]) : scrK(); title = r.title || "Paylaştıklarımız"; break; }
         davetYakala(parts[1]);
         history.replaceState(null, "", urlOf("#/")); stack[stack.length - 1] = "#/"; current = "#/";
         return renderHam(opts);
