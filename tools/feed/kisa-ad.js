@@ -14,7 +14,7 @@ const kimAd = gr => { const t = kucuk(gr); return /(çocuk|bebek|kız(?![a-zçğ
 function tamAd(n, { renk, gr, son }, catOf) {
   if (!kisa(n)) return n;
   let ad = String(n).replace(/_/g, " ").trim(), tur = buyuk(YABANCI[kucuk(ad)] || ad); const ilk = kucuk(ad.split(/\s+/)[0]);
-  if (!catOf(tur)) {   // ad türünü söylemiyor (model kodu): tür mağazanın yolundan, model adı sonda kalır
+  if (!catOf(tur) && !/^(top|polo)$/.test(kucuk(ad))) {   // ad türünü söylemiyor (model kodu): tür mağazanın yolundan, model adı sonda kalır
     const y = catOf(son) ? buyuk(son) : ""; if (!y) return n;
     tur = y + " " + (YABANCI[ilk] ? buyuk(ad).split(/\s+/).slice(1).join(" ") : ad);
   }

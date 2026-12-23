@@ -18,6 +18,27 @@ K("Erkek Bebek Fermuarlı Kapüşonlu Şişme Mont Cep İçi Polarlı Uzun Kollu
 K("Pilot Şapka Polar Detaylı Kulak Kapaklı", "ÇOCUK > ERKEK ÇOCUK > Şapka", "aksesuar");
 K("Kadın Şardonlu Crop Sweat Korse Detaylı", "KADIN > Giyim > Sweatshirt", "sweat");
 K("ERKEK BASKILI T-SHIRT", "ERKEK > GİYİM", "tisort");
+// Genel sözcüklerle tanınmayanlar (23 Aralık 2026)
+K("SS-RPS2-LS327-07 Saat Kordonu (18 mm)", "Aksesuar > Kordon", "taki", { turler: ["taki", "aksesuar"] });
+K("AGB754 Saat Kayışı", "Aksesuarlar > Kayışlar", "taki", { turler: ["taki"] });
+K("Classic Oxford Silver", "Aksesuarlar > Kayışlar", null, { turler: ["taki"] });
+K("028006 Çakmak", "Aksesuarlar > Çakmaklar", null);
+K("Ultra Light Strap Turuncu Tekmelik", "Erkek > Spor Malzemeleri > Tekmelik", "malzeme");
+K("Team Fenerbahçe SK Plain Replica Lacivert Tozluk", "Erkek > Spor Malzemeleri > Tozluk", "corap");
+K("Al-Hilal SFC 25/26 Erkek İç Saha Forması", "1 ALANA 1 BEDAVA > Erkek > Giyim", "spor");
+K("Kadın 3'lü Çizgili Lastik Toka Seti", "KADIN > AKSESUAR > Saç Aksesuarları", "aksesuar");
+K("SUPER PUMA Genç Polo", "Çocuk > Yaşa Göre > Junior", "tisort");
+K("POLO", "ERKEK > GİYİM > POLO", "tisort");
+K("Saf Pamuk Yarım Fermuarlı Örgü Polo", "ERKEK > Giyim > Polo", "triko");
+K("TOP", "KADIN > GİYİM > TOP", "bluz");
+K("TAKIM", "KADIN > GİYİM > TAKIM", null);
+K("Yılbaşı Temalı Alt-Üst Takım (0-3 Yaş)", "ÇOCUK ve BEBEK > Bebek Takımları", null);
+K("Kaşmir Karışımlı Modal Termal Üst", "İÇ GİYİM > Termal > Termal Üst", "icgiyim");
+K("Ekru Modal Kaşmir Boğazlı Uzun Kollu Üst", "Kadın > İç giyim > Kaşmir", "icgiyim");
+K("Beyaz Provoq T1067 Beyaz İnceTasma Kedi", "Pati Koleksiyonu > Aksesuar > Tasma", null);
+K("Adidas Futbol Topu", "Sporlar > Futbol", "malzeme");
+es("ev: complete set nevresimdir", require("./ev.js").evKat("Magie Ranforce Çift Kişilik Complete Set Siyah", "1000 tl üstü ürünler"), "evyatak");
+es("kısa ad: POLO", require("./kisa-ad.js").tamAd("POLO", { renk: "Siyah", gr: "erkek", son: "POLO" }, catOf), "SİYAH ERKEK POLO");
 // Genel kontrol (22 Aralık): bakım ürünü giysi değildir, havlu ve suluk spor malzemesidir, "crop" kesimdir
 K("Mango Yağlı Body Butter 200 ml", "KOZMETİK > Vücut Bakımı > Vücut Kremi", "kozmetik");
 K("4’lü El Bakımı Seti", "KOZMETİK > Çanta & Hediye Setleri & Aksesuar", "kozmetik");
