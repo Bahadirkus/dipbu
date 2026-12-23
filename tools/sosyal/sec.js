@@ -84,12 +84,13 @@ function kombinAl(V, gun, cins, bugun) {
   return { G, parca, cins, gun, toplam: parca.reduce((t, p) => t + p.fiyat, 0) };
 }
 /* Manken görseli yalnızca bugün ve yarının kombinleri için hazır olur (api/manken.js gkMankenUret): önce bugünkü, olmazsa yarınki. */
-/* Videonun ilk iki saniyesi: üç açılış numaraya göre döner; hangisinin kullanıldığı pakete ve kayda yazılır, izlenmeler karşılaştırılır.
-   tavan yalnızca üst, alt ve ayakkabı birlikteyse; rakam toplamın 500'e yuvarlanmış üstüdür, yani hep doğrudur. Koşulu tutmayan yerine soru. */
+/* Videonun ilk iki saniyesi: iki açılış döner (günde iki gönderi olduğundan sıra 0-1-1-0: aynı açılış hep aynı cinse düşmez); hangisinin kullanıldığı pakete ve kayda yazılır, izlenmeler karşılaştırılır.
+   tavan yalnızca üst, alt ve ayakkabı birlikteyse; rakam toplamın 500'e yuvarlanmış üstüdür, yani hep doğrudur. Koşulu tutmayan yerine soru.
+   Farklı markaların parçalarını fiyatla karşılaştıran açılış yazılmaz (Bahadir, 23 Aralık 2026). */
 function acilis(no, parca, toplam) {
   const r = new Set(parca.map(p => p.rol)), tam_ = r.has("ayak") && (r.has("tek") || r.has("takim") || (r.has("ust") && r.has("alt")));
-  const l = [{ ad: "soru", yazi: ["Bu kombin", "ne kadar?"] }, tam_ && { ad: "tavan", yazi: [tl((Math.floor(toplam / 500) + 1) * 500) + "'nin altında", "tam kombin"] }, { ad: "pahali", yazi: ["En pahalı parça", "hangisi?"] }];
-  return l[no % 3] || l[0];
+  const l = [{ ad: "soru", yazi: ["Bu kombin", "ne kadar?"] }, tam_ && { ad: "tavan", yazi: [tl((Math.floor(toplam / 500) + 1) * 500) + "'nin altında", "tam kombin"] }];
+  return l[[0, 1, 1, 0][no % 4]] || l[0];
 }
 function kombinGonderi(W, gun, cins, durum, simdi = Date.now()) {
   const V = W.GUNUN_KOMBINI || {}, yarin = new Date(Date.parse(gun) + 864e5).toISOString().slice(0, 10), son = (durum && durum.kombin) || {};
