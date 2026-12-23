@@ -53,6 +53,17 @@ k = kur(); k.S.kod = 422; s = await k.tik("18:07:05"); await k.tik("18:37:05"); 
 k = kur(); k.S.kod = 403; s = await k.tik("18:07:05"); bak("anahtar sınavı: yetkisiz anahtar yazılır", s.hata === "anahtar geçersiz", s);
 k = kur(); await k.tik("18:07:05", {}); bak("anahtar yoksa sınav da yok", !k.S.istek.length);
 
+// --- Gece sayfa okuması (geceTik) ---
+{ const gk = () => { const A = {}, S = { isler: [], kod: 204, bas: 0 }, D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; } };
+    const cek = async (u, i) => { if (S.kopuk) throw 0; if (u.includes("/runs")) return Response.json({ workflow_runs: S.isler }); if (i.method === "POST" && u.includes("beden.yml/dispatches") && !JSON.parse(i.body).inputs) S.bas++; return new Response(null, { status: S.kod }); };
+    return { S, tik: (s, env = { GITHUB_ANAHTAR: "x" }) => W.geceTik(env, D, T(GUN + s), cek) }; }, is = (s, status, conclusion, display_title = "Beden okuma") => ({ created_at: new Date(T(GUN + s)).toISOString(), status, conclusion, display_title });
+  let g = gk(); await g.tik("02:37:00"); await g.tik("09:07:00"); await g.tik("03:07:00", {}); bak("gece: saat dışında ve anahtarsız başlatmaz", g.S.bas === 0);
+  g.S.isler = [is("00:40:00", "completed", "success", "Beden okuma (hızlı)")]; await g.tik("03:07:00"); bak("gece: 03:07'de başlatır, hızlı okuma tam okuma sayılmaz", g.S.bas === 1);
+  g.S.isler = [is("03:07:05", "in_progress", null)]; await g.tik("03:24:00"); await g.tik("04:24:00"); bak("gece: süren okuma varken başlatmaz", g.S.bas === 1);
+  g.S.isler = [is("03:07:05", "completed", "failure")]; await g.tik("04:37:00"); await g.tik("05:07:00"); await g.tik("05:24:00"); bak("gece: kalan okuma bir kez yeniden başlatılır", g.S.bas === 2, g.S.bas);
+  g = gk(); g.S.isler = [is("03:07:05", "completed", "success")]; const s1 = await g.tik("04:37:00"); bak("gece: tam okuma bittiyse durur", s1.tamam && g.S.bas === 0);
+  g = gk(); g.S.kopuk = 1; await g.tik("03:07:00"); g.S.kopuk = 0; await g.tik("03:24:00"); bak("gece: GitHub'a ulaşılamazsa sonraki uyanışta başlatır", g.S.bas === 1); }
+
 // --- Yayın durdu mu (api/yayin-bak.js) ---
 const YB = await import("data:text/javascript;base64," + Buffer.from(fs.readFileSync(new URL("../../api/yayin-bak.js", import.meta.url), "utf8").replace(/import \{ donem \}[^\n]*/, "const donem = " + W.donem.toString().replace(/SAAT/g, "3600e3") + ";")).toString("base64"));
 const yb = () => { const A = {}, S = { ana: { donem: new Date(D0).toISOString(), at: new Date(T(GUN + "12:26:00")).toISOString() }, isler: [], jobs: [], gitti: [], n: 0 }; S.canli = S.ana;
@@ -66,6 +77,14 @@ y.S.jobs = [{ conclusion: "failure" }]; await y.bak("12:37:00", true); bak("yay�
 y = yb(); y.S.canli = { at: new Date(D0 - 12 * 36e5).toISOString() }; await y.bak("12:50:00"); const erken = y.S.gitti.length; y.S.isler = [{ id: 4, status: "queued" }]; await y.bak("13:20:00"); const surerken = y.S.gitti.length; y.S.isler = []; await y.bak("13:20:30"); bak("yayın: fiyat 40 dk siteye çıkmazsa haber, süren yayın varken değil", !erken && !surerken && y.S.gitti.length === 1, y.S.gitti);
 y = yb(); y.S.ana = y.S.canli = { donem: new Date(D0 - 12 * 36e5).toISOString(), at: new Date(D0 - 11 * 36e5).toISOString() }; await y.bak("13:37:00"); const e1 = y.S.gitti.length; await y.bak("13:45:00"); bak("yayın: dönem 100 dakikada okunmadıysa haber", !e1 && y.S.gitti.length === 1 && y.S.gitti[0].baslik === "Fiyatlar güncellenmedi", y.S.gitti);
 y = yb(); y.S.kopuk = 1; await y.bak("14:37:00"); bak("yayın: ağ hatasında yanlış haber yok", !y.S.gitti.length);
+
+// --- Bir mağazanın ürünleri birden azaldı (pencere.js azalan) ---
+{ const t0 = T(GUN + "00:26:00"), oz = (n, onceki, saat = 0, ek = {}) => P.ozet({ at: new Date(t0 + saat * 36e5).toISOString(), stores: [Object.assign({ store: "jeanslab", items: 9, lm: "", kat: n, beden: { neden: { "okuma-eski": 3300 } } }, ek)] }, onceki, []);
+  const a = oz(4247, null), b = oz(927, a, 12), c = oz(930, b, 24), d = oz(4100, c, 36), e = oz(935, c, 90), f = oz(undefined, a, 12, { error: "HTTP 500" });
+  bak("azalan: ilk okumada ve küçük değişimde uyarı yok", !Object.keys(a.azalan).length && !Object.keys(oz(3500, a, 12).azalan).length);
+  bak("azalan: 4.247'den 927'ye inince yazılır, sürerken aynı olay kalır", b.azalan.jeanslab.join() === ["4247", "927", b.at, "okunmamis"].join() && c.azalan.jeanslab[0] === 4247 && c.azalan.jeanslab[2] === b.at, [b, c]);
+  bak("azalan: ürünler dönünce ya da 3 gün sonra kalkar", !d.azalan.jeanslab && !e.azalan.jeanslab, [d, e]); bak("azalan: okunamayan mağazada eski sayı durur, uyarı yok", f.say.jeanslab === 4247 && !f.azalan.jeanslab && !oz(0, a, 12, { gizli: 1 }).azalan.jeanslab, f);
+  const y = yb(); y.S.ana = y.S.canli = Object.assign({}, y.S.ana, { azalan: b.azalan }); await y.bak("14:37:00"); await y.bak("15:37:00"); bak("azalan: yöneticiye tek bildirim", y.S.gitti.length === 1 && /4247 üründen 927/.test(y.S.gitti[0].metin), y.S.gitti); }
 
 // --- Eski feed dosyası (bayat.js) ---
 { const { bayatlar } = require("./bayat.js"), t = T(GUN + "12:26:00"), m = (s, saat, r = {}) => ({ cfg: { store: s }, r: Object.assign({ items: 5 }, r), tz: { lm: new Date(t - saat * 36e5).toUTCString() } }), g = (...x) => bayatlar([m("a", 0.2), m("b", 0.3), m("c", 12.2), ...x], t).gizle.join();
