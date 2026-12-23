@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       magazalar: { description: "Sepeti de denenecek mağazalar (boşlukla ayrılır, ör. puma dagi)", required: false, default: "" }
-      yalniz: { description: "Yalnız mağazalar (1)", required: false, default: "" }
+      yalniz: { description: "1: yalnız mağazalar, ekran: yalnız gezinti, uygulama: gezintisiz", required: false, default: "" }
       bolum: { description: "yalniz=ekran iken: gezintinin bölüm adı süzgeci (ör. AI)", required: false, default: "" }
       dokum: { description: "1: geçse de ekran görüntülerini günlüğe yaz", required: false, default: "" }
       gercek: { description: "Gerçek Firebase dosyasıyla (1): bildirim adresi gerçekten alınır, deneme sonunda kayıt kapatılır", required: false, default: "" }
