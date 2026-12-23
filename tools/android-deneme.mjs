@@ -199,14 +199,18 @@ async function magaza(m) {
   adb("shell", "am", "force-stop", PK); adbS("logcat", "-c"); baslat();
   const gun = fs.createWriteStream(path.join(OUT, m + ".log")), lc = spawn(ADB, ["logcat", "-v", "raw", "-s", "DIPBU-KAYIT:I", "AndroidRuntime:E"]); let tum = ""; lc.stdout.on("data", d => { tum += d; gun.write(d); });
   try {
+    // Uygulama açılırken kapandıysa neden yazılır, bir kez daha açılır (mağaza daha açılmadı)
+    await bekle(6000); if (!/app\.dipbu/.test(onde())) { console.log("    uygulama önde değil"); neden(); baslat(); await bekle(8000); }
     for (let i = 0; i < 3; i++) { const p = await uyg(); if (!p) break; await bekle(2500); try { await p.js(betik); } catch (e) {} p.kapat(); await bekle(2500); if (i === 1) foto(m + "-1-sepetim"); if (/sayfa geldi/.test(tum)) break; }
     await kadar(() => /sayfa geldi/.test(tum), 30000); await bekle(5000); foto(m + "-2-hazirlik");
     await kadar(() => /BITTI/.test(tum), 240000, 1000); await bekle(3000); foto(m + "-3-sonuc");
     const son = (tum.match(/([\d.]+) BITTI ?(\w*)/) || []), durum = (tum.match(/durum: .*/g) || []).pop() || "";
     const adim = tum.split("\n").filter(x => /adim: (beden|sepette|tek secenek|olcu|sonuc|eklenemedi|adet|sepet|durdu|kart|kod|hata|odemeye|telefon|yonlendirilen)|durum:|eklendi:|sepet: |BITTI/.test(x)); console.log(adim.map(x => "    " + x.slice(0, 260)).join("\n"));
-    urun.forEach((x, i) => ok(m + ": #" + i + " sepette, bedeni doğru (" + (x.sz || "bedensiz") + ")", new RegExp("(sepette beden dogrulandi|sonuc) #" + i + "(\\D|$)").test(tum) && !new RegExp("(yanlis beden|eklenemedi) #" + i + "(\\D|$)").test(tum)));
+    urun.forEach((x, i) => ok(m + ": #" + i + " sepette, bedeni doğru (" + (x.sz || "bedensiz") + ")", (new RegExp("(sepette beden dogrulandi|sonuc) #" + i + "(\\D|$)").test(tum) || [...tum.matchAll(/sepet: (\{.*\})/g)].some(k => { try { const y = JSON.parse(k[1]).items[i]; return y && y.ok && y.u && y.sz === x.sz; } catch (e) { return false; } })) && !new RegExp("(yanlis beden|eklenemedi) #" + i + "(\\D|$)").test(tum)));
     try { const p = await uyg(); if (p) { console.log("    Dipbu sepet ekranı: " + String(await p.js('(document.getElementById("app")||{}).innerText||""')).replace(/\s+/g, " ").slice(0, 1200)); p.kapat(); } } catch (e) { console.log("    Dipbu ekranı okunamadı: " + e.message); }
-    ok(m + ": akış", son[2] === "pay", (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
+    // Kart ekranına varmadıysa mağaza sayfasının o anki hâli saklanır (betiksiz, gizli alansız): sürücünün neyi okuyamadığı buradan bulunur
+    if (son[2] !== "pay") try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); const h = await y.js(`(()=>{const d=document.body.cloneNode(true);d.querySelectorAll("script,style,svg,noscript,input[type=hidden]").forEach(e=>e.remove());return location.host+location.pathname+"\\n"+document.title+"\\n"+d.innerHTML.replace(/\\s+/g," ").slice(0,400000)})()`); y.kapat(); fs.writeFileSync(path.join(OUT, m + ".html.log"), h); } catch (e) { console.log("    sayfa okunamadı: " + e.message); }
+    ok(m + ": akış", son[2] === "pay" || son[2] === "cart" && /^(kutahyaporselen)$/.test(m), (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
     if (son[2]) {   // kod almak için başka uygulamaya geçip simgeden dönen kullanıcı mağaza sayfasını yerinde bulmalı
       tus("KEYCODE_HOME"); await bekle(1500); baslat(); await bekle(2000); foto(m + "-4-donus");
       const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid);

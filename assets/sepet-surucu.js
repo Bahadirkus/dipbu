@@ -69,7 +69,7 @@ window.DIPBU_DRV = function (CFG) {
     var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); } catch (e) {}
     if (ORTAK && !dv) dv = S.dvy || "";
     S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.adEkle = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
-    if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" ? "cart" : "pay";
+    if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" || dv === "bos" ? dv : "pay";
   }
   // Durulan yerde "Devam et"in hangi adımdan süreceği
   var devamYeri = function (y) { try { sessionStorage.setItem("dipbuDevam", y); } catch (e) {} S.dvy = y; };
@@ -477,6 +477,17 @@ window.DIPBU_DRV = function (CFG) {
     return l.map(function (e, i) { return { e: e, s: acik(e) * 2 + acikl(e), i: i }; }).sort(function (a, b) { return b.s - a.s || a.i - b.i; }).map(function (o) { return o.e; });
   }
   function tikla(e) { if (typeof e.click === "function") e.click(); else e.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window })); }
+  // Mağazanın güvenlik doğrulaması (Cloudflare, reCAPTCHA, hCaptcha). Aşılmaya çalışılmaz: sayfa yenilenmez, kutuya dokunulmaz, kullanıcıya bırakılır
+  function guvenlikVar() {
+    var b = fold((document.body && document.body.innerText) || "").slice(0, 20000);
+    return /guvenlik dogrulamasi (tamamlanamadi|basarisiz)|robot olmadiginizi dogrulayin|dogrulamayi tamamlayin/.test(b) ||
+      b.length < 1500 && /(performing )?security verification|verify(ing)? (that )?you are (a )?human|not a bot|checking your browser|insan oldugunuzu (dogrula|onayla)/.test(b) ||
+      [].slice.call(document.querySelectorAll('iframe[src*="challenges.cloudflare"],iframe[src*="recaptcha/api2/bframe"],iframe[src*="recaptcha/enterprise/bframe"],iframe[src*="hcaptcha"]')).some(vis);
+  }
+  function guvenlikDur(yer) {
+    devamYeri(yer); S.step = "done"; save(); note("durdu: guvenlik dogrulamasi " + here());
+    banner("Mağaza güvenlik doğrulaması istiyor. Tamamla, sonra Devam et'e bas."); post("stuck"); post("manual"); return "end";
+  }
   async function stepBos() {
     post("add");
     if (CFG.dry) { S.step = "add"; save(); return ""; }
@@ -506,6 +517,7 @@ window.DIPBU_DRV = function (CFG) {
     await sleep(600);
     for (var k = 0; k < 12; k++) {
       var body = fold((document.body && document.body.innerText) || "");
+      if (guvenlikVar()) return guvenlikDur("bos");
       if (EMPTY.test(body)) { S.step = "add"; save(); note("sepet bos" + (k ? " (" + k + " urun silindi)" : "")); return ""; }
       var l = silDugmeleri();
       if (!l.length) { await sleep(1000); if (k > 5) break; continue; }
@@ -1138,7 +1150,7 @@ window.DIPBU_DRV = function (CFG) {
         dur("manual", "Telefonun ya da e-postan bu mağazada kayıtlı. Giriş yap.", "cart"); return;
       }
       // Mağazanın güvenlik doğrulaması (Cloudflare, reCAPTCHA vb.) devreye girdiyse sürücü onu aşmaya çalışmaz: kullanıcıya bırakır
-      if (/guvenlik dogrulamasi (tamamlanamadi|basarisiz)|robot olmadiginizi dogrulayin|dogrulamayi tamamlayin/.test(fold((document.body && document.body.innerText) || "").slice(0, 20000)) || [].slice.call(document.querySelectorAll('iframe[src*="challenges.cloudflare"],iframe[src*="recaptcha/api2/bframe"],iframe[src*="hcaptcha"]')).some(vis)) {
+      if (guvenlikVar()) {
         dur("manual", "Mağaza güvenlik doğrulaması istiyor."); return;
       }
       var pr = payReady() || kartVar();

@@ -434,6 +434,14 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const ad = "Slim Fit Kaşe Palto", p = sepette('<a href="/kot-pantolon-1"><img alt="' + ad + (alt ? " " + sec : "") + '"></a><a href="/kot-pantolon-1"><b></b><span>' + ad + "</span></a><span>" + sec + "</span><span>adet</span>", sz); await bekle(6000);
     bak("sepette seçenek yazısı " + sec + " / istenen " + sz + (alt ? "" : " (görsel doğrulamıyor)") + ": " + (gecer ? "geçildi" : "geçilmedi"), gecer ? p.og.n > 0 : p.og.n === 0, p.og.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
+  // 24b) Mağazanın güvenlik doğrulaması sepet boşaltılırken çıktı (Konyalı Saat, FLO): sayfa yenilenmez, hiçbir şeye dokunulmaz, ne olduğu yazılır; "Devam et" boşaltmadan sürer
+  for (const html of ["<h1>www.magaza.test</h1><h2>Performing security verification</h2><p>This page is displayed while the website verifies you are not a bot.</p><input type=checkbox id=k>", '<iframe src="https://www.google.com/recaptcha/api2/bframe?k=1"></iframe><button id=k>Verify</button>']) is.push((async () => {
+    const run = "gd" + html.length, p = sayfa("https://magaza.test/sepet", html, w => yazi(w)), k = say(p, "#k"), c = { run, store: "x", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR };
+    p.w.DIPBU_DRV(c); await bekle(7000);
+    const ilk = k.n === 0 && p.msj.includes("manual") && /güvenlik doğrulaması istiyor/.test(p.w.document.body.textContent) && !/yeniden aciliyor/.test(kayit(p)); p.w.document.body.innerHTML = "<main>Sepetiniz boş</main>"; try { p.w.sessionStorage.removeItem("dipbuStop"); } catch (e) {} p.w.__dipbuStop = 0;
+    p.w.DIPBU_DRV(Object.assign({}, c, { devam: "d1" })); await bekle(5000);
+    bak("güvenlik doğrulaması: durdu ve yazdı; Devam et sepeti boşaltmadan sürdürdü", ilk && p.w.__dipbuNext === "https://magaza.test/urun-1", ilk + " " + p.w.__dipbuNext + " " + k.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
   // 25) Kod penceresi sayfada hazır ama kapalı (Koton): kod istendi denmez; aynı pencere açıksa durulur, hiçbir düğmeye basılmaz
   for (const acik of [0, 1]) is.push((async () => {
     const p = odeme('<div class="otp-modal"' + (acik ? "" : ' style="opacity:0;pointer-events:none"') + '><p>Lütfen telefonunuza gelen SMS doğrulamasını giriniz</p><input name="code"></div><button id="m">Üye olmadan devam et</button>'), b = say(p, "#m"); p.basla(); await bekle(4000);
