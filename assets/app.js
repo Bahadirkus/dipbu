@@ -416,7 +416,7 @@
       (back ? '<button class="icon-btn" data-back="' + esc(back) + '" aria-label="Geri">' + I.back + "</button>"
             : '<a class="brandmark sm" href="#/" aria-label="Dipbu ana sayfa"><img class="wm" src="/assets/logo.svg" alt="Dipbu" width="62" height="27"></a>') +
       '<label class="search-field sm">' + I.search + '<span class="sr">' + esc(ph) + '</span>' +
-      '<input type="search" id="pq" value="' + esc(val || "") + '" placeholder="' + esc(ph) + '" data-ph="' + esc(ph) + '" autocomplete="off" enterkeyhint="search">' +
+      '<input type="search" id="pq" value="' + esc(val || "") + '" placeholder="' + esc(ph) + '" data-ph="' + esc(ph) + '" autocomplete="off" spellcheck="false" enterkeyhint="search">' +
       '<button type="button" class="qcam" data-foto aria-label="Fotoğrafla kombin bul">' + I.cam + "</button></label>" +
       profBtn() + '</div><div class="qoner" id="qoner" role="listbox" aria-label="Arama önerileri" hidden></div></header>';
   }
@@ -2261,7 +2261,7 @@
       const c = cntM(fApply(F, "m"), x => [x.b]), hepsi = Object.keys(c).concat(F.m.filter(k => !c[k]));
       const abc = hepsi.slice().sort((a, b) => a.localeCompare(b, "tr")), pop = hepsi.slice().sort((a, b) => (c[b] || 0) - (c[a] || 0)).slice(0, 8);
       const satir = k => secS("m", k, k, c[k] || 0, F.m.includes(k));
-      return '<label class="search-field fq">' + I.search + '<span class="sr">Marka ara</span><input type="search" data-fq placeholder="Marka ara (' + hepsi.length + ' marka)" autocomplete="off"></label>' +
+      return '<label class="search-field fq">' + I.search + '<span class="sr">Marka ara</span><input type="search" spellcheck="false" data-fq placeholder="Marka ara (' + hepsi.length + ' marka)" autocomplete="off"></label>' +
         (F.m.length ? '<div class="fs-list fq-sec"><h3 class="fs-h">Seçili</h3>' + F.m.map(satir).join("") + "</div>" : "") +
         (hepsi.length > 14 ? '<div class="fs-list fq-sec"><h3 class="fs-h">En çok ürünü olanlar</h3>' + pop.map(satir).join("") + "</div>" : "") +
         '<div class="fs-list fq-tum"><h3 class="fs-h">' + (hepsi.length > 14 ? "Bütün markalar (A–Z)" : "Markalar") + "</h3>" + abc.map(satir).join("") + '<p class="fs-wait fq-yok" hidden>Bu adla marka yok.</p></div>';
@@ -2858,10 +2858,23 @@
     return JSON.stringify({ api: P, items: out, count: bk ? bk.total_quantity : null, total: bk ? bk.total_amount : null });
   };
   // Mağazanın her sayfasında çalışır: çerez penceresinde "tümünü reddet / yalnızca zorunlu" seçeneğine basar (kabul etmez)
-  const INJ_PREP = function () {
+  // Bazı mağazalar (Hatemoğlu) reddedince sayfayı yeniler; bu, giriş sayfasında başlatılan sepete geçişi ya da servis isteğini yarıda kesiyordu.
+  // O sayfada sepete geçilene kadar (en çok 15 sn; servis çalışırken 40 sn) basılmaz, pencere sonraki sayfada reddedilir
+  const INJ_PREP = function (run, surucu) {
     if (window.__dipbuPrep) return; window.__dipbuPrep = 1;
+    var bekSay = 0, SEPET = /(^|\/)(sepet(im)?|cart|basket|baskets\/basket|shopping-?cart|alisveris-?sepeti(m)?|bag|checkout\/cart)(\/index)?(\.html|\.aspx)?\/?$/i;
+    var bekle = function () {
+      try {
+        if (window.__dipbuStop || sessionStorage.getItem("dipbuStop")) return false;
+        if (window.__dipbuBek) return Date.now() - window.__dipbuBek < 40000;
+        if (!run || SEPET.test(location.pathname) || ++bekSay > 30) return false;
+        var S = JSON.parse(sessionStorage.getItem("dipbuDrv") || "null");
+        return S && S.run === run ? S.step === "bos" : !!surucu;
+      } catch (e) { return false; }
+    };
     var RX = /^(tüm çerezleri reddet|tüm çerezlerin kullanımı(nı)? reddet|tümünü reddet|hepsini reddet|sadece zorunlu( çerezler(i kabul et)?)?|yalnızca (zorunlu|gerekli)( çerezler)?|zorunlu çerezler(le devam et)?|reject all( cookies)?)$/;
     var n = 0, tm = setInterval(function () {
+      if (bekle()) return;
       if (++n > 40) return clearInterval(tm);
       var roots = [document], hit = null;
       document.querySelectorAll("*").forEach(function (e) { if (e.shadowRoot) roots.push(e.shadowRoot); });
@@ -2928,7 +2941,7 @@
     const cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && addrOk(addr) ? 1 : 0, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
       addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "" } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
-    const prep = "(" + INJ_PREP.toString() + ")();0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
+    const prep = "(" + INJ_PREP.toString() + ")(" + JSON.stringify(cfg.run) + "," + (aki ? 0 : 1) + ");0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
     const entry = (!sepetOlcum() || load("ir-ortak", 0) === 1) && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
     autoRes = null; autoStore = s; autoKey = gorAnahtar(rows);
     let o;
@@ -2937,7 +2950,7 @@
       o = { url: base + "/", checkout: base + "/orders/checkout/", cover: 150,
         // Servis hiç ürün ekleyemezse sürücüye düşülür: aynı ekranda ürünler tek tek açılıp eklenir.
         // Mağaza "bu beden tükendi" dediyse düşülmez: sürücü sayfada başka bir bedeni ekleyebilir (GAP'te 30X32 yerine 28X30 eklendi)
-        cart: "sessionStorage.removeItem('dipbuCo'); sessionStorage.removeItem('dipbuUye'); var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok || x.err === 'Stokta kalmamış'; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } if (typeof __j.total !== 'undefined' && __j.items.every(function (x) { return x.ok; })) { var __f = (" + SEPET_FARK.toString() + ")(+__j.total, " + dm + ", " + sepetInd(s, dm) + "); if (__f) { __j.fark = __f; __r = JSON.stringify(__j); } } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
+        cart: "try { window.__dipbuBek = Date.now(); } catch (e) {} sessionStorage.removeItem('dipbuCo'); sessionStorage.removeItem('dipbuUye'); var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok || x.err === 'Stokta kalmamış'; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } if (typeof __j.total !== 'undefined' && __j.items.every(function (x) { return x.ok; })) { var __f = (" + SEPET_FARK.toString() + ")(+__j.total, " + dm + ", " + sepetInd(s, dm) + "); if (__f) { __j.fark = __f; __r = JSON.stringify(__j); } } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
         // Ödeme adımları önce mağazanın servisiyle; olmazsa sürücü ödeme sayfasındaki formu doldurur. Adres yoksa kullanıcı kendisi yazar.
         checkoutScript: "if (sessionStorage.getItem('dipbuUseDrv')) return JSON.stringify({ done: false, stop: 'drv' });" + (cfg.addr
           ? " var __c = await (" + INJ_CHECKOUT.toString() + ")(" + JSON.stringify(cfg.addr) + "); try { var __d = JSON.parse(__c); sessionStorage.setItem('dipbuCo', __d.done ? '1' : '0'); if (__d.stop === 'uye') sessionStorage.setItem('dipbuUye', '1'); } catch (e) {} return __c;"
@@ -6628,7 +6641,7 @@
     const sirala = (a, b) => a.localeCompare(b, "tr"), sec = (k, ad, l) => '<label class="chip-select"><select data-tumsec="' + k + '" aria-label="' + ad + '"><option value="">' + ad + "</option>" + l.map(e => '<option value="' + esc(e[0]) + '">' + esc(e[1]) + "</option>").join("") + "</select></label>";
     const mg = adet(x => x.s), mk = adet(x => x.b);
     sh.innerHTML = '<div class="sheet-grab"></div><div class="tum-bas"><button class="icon-btn" data-kstumgeri="' + i + '" aria-label="Seçeneklere dön">' + I.back + '</button><h2 id="sheet-t">Tüm ' + esc(secTumAd(s)) + " modelleri</h2></div>" +
-      '<label class="search-field tum-ara">' + I.search + '<input type="search" id="tum-q" placeholder="Marka, renk, model ara" autocomplete="off" enterkeyhint="search" aria-label="Modellerde ara"></label>' +
+      '<label class="search-field tum-ara">' + I.search + '<input type="search" spellcheck="false" id="tum-q" placeholder="Marka, renk, model ara" autocomplete="off" enterkeyhint="search" aria-label="Modellerde ara"></label>' +
       '<div class="chips tum-suz">' + sec("s", "Önerilen", [["ucuz", "En düşük fiyat"], ["indirim", "En yüksek indirim"]]) + (Object.keys(mk).length > 1 ? sec("m", "Marka", Object.keys(mk).sort(sirala).map(k => [k, k + " (" + mk[k] + ")"])) : "") +
       (Object.keys(mg).length > 1 ? sec("g", "Mağaza", Object.keys(mg).map(k => [k, ((BRANDS[k] || {}).name || k) + " (" + mg[k] + ")"]).sort((a, b) => sirala(a[1], b[1]))) : "") + "</div>" +
       (turler.length > 1 ? '<div class="chips tum-tur"><button class="chip on" data-tumtur="">Hepsi</button>' + turler.map(k => '<button class="chip" data-tumtur="' + k + '">' + esc(turAd(k)) + "</button>").join("") + "</div>" : "") +
@@ -6933,7 +6946,7 @@
     const brIMG = {}; findsRaw().forEach(x => { const k = bslug(x.b); if (x.img && !brIMG[k]) brIMG[k] = x.img; });
     const brMag = {}; Object.keys(BRANDS).forEach(s2 => { brMag[bslug(BRANDS[s2].name)] = s2; });   // mağazası olan marka (GAP, COLIN'S…): mağazalar listesindeki logo
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("mar") + kimSekmeGlobal() +
-      '<div class="pad" style="margin:12px 0 6px"><label class="search-field">' + I.search + '<span class="sr">Marka ara</span><input type="search" id="brand-filter" placeholder="Marka ara (' + l.length + ' marka)" autocomplete="off"></label></div>' +
+      '<div class="pad" style="margin:12px 0 6px"><label class="search-field">' + I.search + '<span class="sr">Marka ara</span><input type="search" spellcheck="false" id="brand-filter" placeholder="Marka ara (' + l.length + ' marka)" autocomplete="off"></label></div>' +
       (l.length ? '<div class="list pbr" id="brand-list">' + l.map(e => '<a class="store" data-name="' + esc(norm(e.name)) + '" href="#/indirim/' + e.k + '">' +
           '<span class="brim">' + (brMag[e.k] ? logoOpen(brMag[e.k]) + "</span>" : markaLogo(e.k, brIMG[e.k], e.name)) + "</span>" +
           '<span class="s-main"><span class="s-nm">' + esc(e.name) + '</span><br><span class="s-sub">' + (tam ? "<b>" + e.n.toLocaleString("tr-TR") + "</b> ürün" + (e.pct ? ", " + yuzdeYe(e.pct) + " varan indirim" : "") + " · " : "") +
@@ -7178,7 +7191,7 @@
     const q = params.q || "";
     return { tab: "ara", html:
       '<header class="appbar"><div class="appbar-in">' +
-      '<label class="search-field" style="margin:0 8px 0 10px">' + I.search + '<span class="sr">Ara</span><input type="search" id="q" value="' + esc(q) + '" placeholder="Mont, bot, takı, mağaza ara…" autocomplete="off" enterkeyhint="search"></label>' +
+      '<label class="search-field" style="margin:0 8px 0 10px">' + I.search + '<span class="sr">Ara</span><input type="search" spellcheck="false" id="q" value="' + esc(q) + '" placeholder="Mont, bot, takı, mağaza ara…" autocomplete="off" enterkeyhint="search"></label>' +
       '<button class="clear-btn" data-clear-q aria-label="Aramayı temizle"' + (q ? "" : " hidden") + ">" + I.x + "</button></div></header>" +
       '<div id="results">' + searchResults(q) + "</div>", after: () => { const el = document.getElementById("q"); if (el && !q) setTimeout(() => el.focus(), 60); } };
   }
@@ -7858,7 +7871,7 @@
       const kaynak = (() => { const r = suzRows(); return Array.isArray(r) ? r : findsRaw(); })();   // bütün katalog (süzgeç dizini), yoksa inmiş olanlar
       const say = {}; kaynak.forEach(x => { if (x.b && !evMi(x) && kimeUyar(x, T.k)) say[x.b] = (say[x.b] || 0) + 1; });
       const l = sec.concat(Object.keys(say).filter(b => !sec.includes(b) && say[b] >= 3).sort((a, b) => say[b] - say[a]));   // seçililer, sonra en çok ürünü olanlar
-      ic = '<label class="search-field fq">' + I.search + '<input id="kisi-marka-ara" type="search" placeholder="Marka ara" aria-label="Marka ara" autocomplete="off"></label>' +
+      ic = '<label class="search-field fq">' + I.search + '<input id="kisi-marka-ara" type="search" spellcheck="false" placeholder="Marka ara" aria-label="Marka ara" autocomplete="off"></label>' +
         '<p class="fs-not">Seçmezsen bütün markalar gösterilir.</p><div class="fs-list kisi-marka">' +
         l.map(b => { const on = sec.includes(b); return '<button class="fo2 chk' + (on ? " on" : "") + '" data-km="' + esc(b) + '" role="checkbox" aria-checked="' + on + '"><i class="cb" aria-hidden="true"></i><span class="fo2-l">' + esc(b) + "</span></button>"; }).join("") + "</div>";
     } else {
