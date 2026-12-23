@@ -879,6 +879,8 @@ public class DipbuGirisPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationContr
         // Apple adı ve e-postayı yalnızca ilk girişte verir
         call.resolve([
             "identityToken": token,
+            // Tek kullanımlık kod: hesap silinince Apple bağlantısını sunucu bununla aldığı belirteçle iptal eder (api/uye.js)
+            "authorizationCode": credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? "",
             "user": credential.user,
             "givenName": credential.fullName?.givenName ?? "",
             "familyName": credential.fullName?.familyName ?? "",

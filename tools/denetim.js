@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Dipbu veri denetimi: katalogdaki bütün satırları tarayıp tutarsızlıkları sayar ve örnekler.
      node tools/denetim.js [katalog-klasörü]        (varsayılan: data/katalog)
+     node tools/denetim.js [klasör] --hafta         (haftalık, .github/workflows/denetim.yml: özet yazar, sınır aşılırsa hata koduyla biter)
    Hiçbir dosyayı değiştirmez; yalnızca rapor yazar. Kontroller:
      beden    giyim/ayakkabıda beden listesi boş ya da "STD"
      kopya    aynı mağazada aynı ad + renk + fiyat, farklı adres (bedenler ayrı ürün olmuş olabilir)
@@ -14,7 +15,7 @@
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
-const DIR = path.resolve(process.argv[2] || path.join(ROOT, "data", "katalog"));
+const DIR = path.resolve(process.argv.slice(2).find(a => !a.startsWith("--")) || path.join(ROOT, "data", "katalog"));
 const ctx = { window: {} }; vm.createContext(ctx);
 for (const f of fs.readdirSync(DIR).filter(f => f.endsWith(".js"))) vm.runInContext(fs.readFileSync(path.join(DIR, f), "utf8"), ctx, { filename: f });
 const W = ctx.window, I = W.KATINDEX || {}, K = W.KATALOG || {}, R = W.KATRENK || {};
@@ -74,3 +75,24 @@ console.log("\nMağaza başına giyim/ayakkabı beden durumu (satır · boş · 
 Object.entries(magSay).sort().forEach(([s, m]) => { const g = m.bos + m.std + m.bir + m.cok; if (g) console.log("  " + s.padEnd(16) + String(m.n).padStart(6) + " · boş " + m.bos + " · STD " + m.std + " · tek " + m.bir + " (%" + Math.round(m.bir / g * 100) + ") · çok " + m.cok + " · ort " + (m.toplamBeden / g).toFixed(1)); });
 console.log("\nBulgular:");
 Object.entries(say).sort((a, b) => b[1] - a[1]).forEach(([k, n]) => { console.log("  " + k + ": " + n); (ornek[k] || []).forEach(x => console.log("      " + x)); });
+
+/* Haftalık denetim: kategori kuralları gerçek ürünlerde bozulmuş mu? Sınırlar 22 Aralık 2026 ölçümünün yaklaşık üç katıdır (gerçek değerler
+   parantezde). Aşan satır varsa iş kırmızı biter ve GitHub depo sahibine e-posta gönderir; aşmıyorsa kimseye bir şey düşmez. */
+if (process.argv.includes("--hafta")) {
+  let D = { s: {} }; try { D = JSON.parse(fs.readFileSync(path.join(DIR, "denetim-kategori.json"), "utf8")); } catch (e) {}
+  const S = Object.entries(D.s), n = rows.length, cel = S.reduce((t, [, x]) => t + x.celiski, 0), out = [], yaz = (ad, v, sinir) => out.push([ad, v, sinir, v > sinir]);
+  yaz("Kategori sayımının yaşı, gün (feed yenilemesi yazar)", Math.round((Date.now() - (Date.parse(D.at) || 0)) / 864e5), 4);
+  yaz("Mağazanın bölümüyle çelişen kategori (yaklaşık 70)", cel, 250);
+  S.forEach(([s, x]) => { if (x.celiski > Math.max(60, x.n * 0.02)) yaz(s + ": mağazanın bölümüyle çelişen kategori", x.celiski, Math.round(Math.max(60, x.n * 0.02))); });
+  yaz("Giyimde kimin için olduğu bilinmeyen (43)", say["cinsiyet-bos"] || 0, 400);
+  yaz("Fiyatı sıfır", say["fiyat-sifir"] || 0, 0); yaz("Eski fiyatı fiyatından düşük", say["eski-fiyat-dusuk"] || 0, 0);
+  yaz("Görseli olmayan", say["gorsel-yok"] || 0, 0); yaz("Mağaza bağlantısı olmayan", say["affiliate-yok"] || 0, 0);
+  yaz("Aynı adres iki kategoride", say["adres-cift"] || 0, 50);
+  yaz("Yalnız tür adı olan ürün (\"MONT\")", rows.filter(r => !/^ev/.test(r.p) && catOf(r.n) && !/\s/.test(r.n.trim())).length, 1500);
+  const md = ["### Haftalık ürün denetimi", "", n.toLocaleString("tr-TR") + " ürün", "", "| ölçü | sayı | sınır | |", "|---|---|---|---|"].concat(out.map(x => "| " + x[0] + " | " + x[1] + " | " + x[2] + " | " + (x[3] ? "**AŞTI**" : "tamam") + " |"));
+  md.push("", "Çelişen örnekler:", ""); S.forEach(([s, x]) => (x.ornek || []).slice(0, 4).forEach(o => md.push("- " + s + ": " + o[2] + " (mağazada " + o[1] + ", bizde " + o[0] + ")")));
+  md.push("", "Türü tanınmadığı için listeye girmeyen (mağaza bölümü, ürün sayısı):", ""); S.forEach(([s, x]) => { const l = Object.entries(x.yok || {}).filter(e => e[1] >= 5).slice(0, 8); if (l.length) md.push("- " + s + ": " + l.map(e => (e[0] || "bölüm yok") + " " + e[1]).join(", ")); });
+  console.log("\n" + md.join("\n")); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join("\n") + "\n");
+  if (!n) { console.error("Katalog boş"); process.exitCode = 1; }
+  if (out.some(x => x[3])) { console.error("Sınırı aşan: " + out.filter(x => x[3]).map(x => x[0] + " " + x[1]).join("; ")); process.exitCode = 1; }
+}

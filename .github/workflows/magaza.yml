@@ -1,0 +1,85 @@
+name: Mağaza ekleme (yönetim sayfasından)
+# Yönetim sayfası başlatır (api/magaza.js). dene: feed bir kez okunur, hat geçici kopyada çalışır, sonuç "magaza-deneme" dalına yazılır; hiçbir şey yayınlanmaz.
+# ekle / kapat: değişiklik ayrı dalda hazırlanır, bütün site testleri o dalda döner; hepsi geçerse ana dala girer ve ürün yenileme başlar.
+# Biri kalırsa ana dal ve canlı site olduğu gibi kalır. Denemesi "uygun" çıkmayan mağaza eklenemez.
+on:
+  workflow_dispatch:
+    inputs:
+      is: { description: "dene, ekle ya da kapat", required: true, default: "dene" }
+      slug: { description: "Feed adresinin sonundaki ad (…/<ad>.xml)", required: true }
+      ad: { description: "Mağazanın adı (yalnızca dene)", required: false, default: "" }
+run-name: "Mağaza ${{ inputs.is }}: ${{ inputs.slug }}"
+permissions: { contents: read }
+concurrency: { group: magaza, cancel-in-progress: false }
+env: { IS: "${{ inputs.is }}", SLUG: "${{ inputs.slug }}", AD: "${{ inputs.ad }}", GIT_AUTHOR_NAME: dipbu-bot, GIT_COMMITTER_NAME: dipbu-bot, GIT_AUTHOR_EMAIL: dipbu-bot@users.noreply.github.com, GIT_COMMITTER_EMAIL: dipbu-bot@users.noreply.github.com }
+jobs:
+  dene:
+    if: ${{ inputs.is == 'dene' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Mağazayı dene (feed'e 1 istek)
+        env: { FEED_BASE: "${{ secrets.FEED_BASE }}" }
+        run: node tools/feed/magaza-test.js && node --max-old-space-size=6144 tools/feed/magaza-dene.js "$SLUG" "$AD" "$RUNNER_TEMP/rapor.json"
+      - name: Sonucu yaz ("magaza-deneme" dalı, tek commit)
+        run: |
+          rm -rf /tmp/d && mkdir /tmp/d && (git fetch -q --depth 1 origin magaza-deneme && git archive FETCH_HEAD | tar -x -C /tmp/d || true)
+          cd /tmp/d && node -e 'const fs=require("fs");let l=[];try{l=JSON.parse(fs.readFileSync("denemeler.json","utf8"))}catch(e){}const r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/rapor.json","utf8"));l=[r,...l.filter(x=>x.slug!==r.slug)].slice(0,20);fs.writeFileSync("denemeler.json",JSON.stringify(l))'
+          git init -q && git add denemeler.json && git commit -qm "Mağaza denemesi: $SLUG"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:magaza-deneme
+  hazirla:
+    if: ${{ inputs.is == 'ekle' || inputs.is == 'kapat' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    outputs: { sha: "${{ steps.d.outputs.sha }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: d
+        name: Değişikliği ayrı dalda hazırla
+        run: |
+          git fetch -q --depth 1 origin magaza-deneme && git show FETCH_HEAD:denemeler.json > "$RUNNER_TEMP/l.json"
+          node -e 'const fs=require("fs"),T=process.env.RUNNER_TEMP,r=JSON.parse(fs.readFileSync(T+"/l.json","utf8")).find(x=>x.slug===process.env.SLUG);if(!r)throw new Error("deneme yok");fs.writeFileSync(T+"/r.json",JSON.stringify(r))' 
+          node tools/feed/magaza-ekle.js "$IS" "$RUNNER_TEMP/r.json" && node tools/validate.js && node tools/build-pages.js && node tools/feed/uctan-uca-test.js
+          git checkout -q -b magaza-hazirlik && git add -A && git commit -qm "Mağaza $IS: $SLUG" && git push -qf origin magaza-hazirlik
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  testler:
+    needs: hazirla
+    uses: ./.github/workflows/testler.yml
+    permissions: { contents: read, actions: read }
+    with: { ref: "${{ needs.hazirla.outputs.sha }}" }
+  yayinla:
+    needs: [hazirla, testler]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write, actions: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Ana dala al (dal bu sırada değiştiyse güncel hâline yeniden uygulanır) ve ürünleri oku
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git fetch -q --depth 1 origin magaza-deneme && git show FETCH_HEAD:denemeler.json > "$RUNNER_TEMP/l.json"
+          node -e 'const fs=require("fs"),T=process.env.RUNNER_TEMP;fs.writeFileSync(T+"/r.json",JSON.stringify(JSON.parse(fs.readFileSync(T+"/l.json","utf8")).find(x=>x.slug===process.env.SLUG)))'
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main && : > "$RUNNER_TEMP/o"
+            GITHUB_OUTPUT="$RUNNER_TEMP/o" node tools/feed/magaza-ekle.js "$IS" "$RUNNER_TEMP/r.json" && node tools/validate.js && node tools/build-pages.js || exit 1
+            git add -A && git commit -qm "Mağaza $IS: $SLUG · sürüm $(sed -n 's/^surum=//p' "$RUNNER_TEMP/o")"
+            if git push -q origin HEAD:main; then
+              git push -q origin --delete magaza-hazirlik || true
+              if grep -q '^api=1' "$RUNNER_TEMP/o"; then gh workflow run api.yml -R "$GITHUB_REPOSITORY" --ref main; fi
+              gh workflow run feed.yml -R "$GITHUB_REPOSITORY" --ref main -f kaynak=elle; exit 0
+            fi
+            sleep 5
+          done
+          exit 1

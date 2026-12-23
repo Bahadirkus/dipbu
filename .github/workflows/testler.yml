@@ -4,6 +4,8 @@ name: Testler
 # Paket (site + katalog + süzgeç dizini + günün kombini) bir kez hazırlanır; bütün parçalar aynı paketi dener, yayın da o paketi gönderir.
 on:
   workflow_call:
+    inputs:
+      ref: { description: "Denenecek commit (magaza.yml); boşsa çağıranın kendi hâli", type: string, required: false, default: "" }
   pull_request:
     branches: [main]
 permissions:
@@ -21,12 +23,13 @@ jobs:
     outputs: { veri: "${{ steps.kapsam.outputs.veri }}" }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}" }
       # Ürün yenilemenin başlattığı yayında: son başarılı yayından beri yalnız ürün verisi mi değişti? Öyleyse ürün, fiyat, stok ve sepetle
       # ilgisi olmayan bir test (ör. kombin önerisi) yeni fiyatları durdurmaz, yönetim sayfasında uyarı olur (tools/yayin-kapisi.js).
       # Kanıtlanamazsa, kod gönderiminde ve pull request'te bütün testler zorunludur.
       - name: Yalnız veri mi değişti?
         id: kapsam
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.ref
         continue-on-error: true
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -78,6 +81,8 @@ jobs:
           node tools/validate.js
           # Ürünün kategorisi ve kimin için olduğu: denetimde bulunan gerçek adlar (ağ yok)
           node tools/feed/sinif-test.js
+          node tools/feed/izle-test.js
+          node tools/feed/magaza-test.js
           node tools/feed/ayir-test.js
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
           # Sepet sürücüsü güvenlik testi: dur işareti, kart kutularına dokunmama, yalnızca sepet (ağ yok)

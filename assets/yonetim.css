@@ -75,7 +75,7 @@ summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
 @media (max-width:760px){.uyearac input{flex-basis:100%}.uyearac select{flex:1 1 0;min-width:0}}
 .ayar{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:flex-end}
 .ayar label{font-size:13px;color:var(--ink-2)}
-.ayar input{display:block;width:120px;margin-top:4px}
+.ayar input,.ayar select{display:block;margin-top:4px}.ayar input{width:120px}.ayar input[type=date]{width:160px}
 /* Günlük çubuklar: tek seri, tek renk; sayı üstüne gelince ya da dokununca üst satırda yazar */
 .cubuk{display:flex;align-items:flex-end;gap:2px;height:130px;margin-top:8px;border-bottom:1px solid var(--line)}
 .cubuk button{flex:1;height:100%;min-width:0;padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}

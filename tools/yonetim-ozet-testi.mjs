@@ -21,6 +21,7 @@ const disari = async req => {
   if (u.hostname.startsWith("api.storekit")) { const x = APPLE[u.pathname.split("/").pop()]; if (!x || !!x.sandbox !== u.hostname.includes("sandbox")) return new Response("{}", { status: 404 });
     return Response.json({ signedTransactionInfo: "a." + b64(Object.assign({ bundleId: "app.dipbu", currency: "TRY" }, x)) + ".b" }); }
   if (u.hostname === "androidpublisher.googleapis.com") { if (u.pathname.endsWith(":acknowledge")) return Response.json({}); const x = GOOGLE[u.pathname.split("/").pop()]; return x ? Response.json(x) : new Response("{}", { status: 404 }); }
+  if (u.hostname === "www.tcmb.gov.tr") return new Response('<Tarih_Date Tarih="22.12.2026" Date="12/22/2026"><Currency Kod="USD"><Unit>1</Unit><ForexSelling>51.4670</ForexSelling></Currency></Tarih_Date>');
   if (u.hostname.endsWith("mncdn.com")) return new Response(PNG, { headers: { "content-type": "image/jpeg" } });
   return new Response("beklenmeyen istek: " + u, { status: 599 });
 };
@@ -33,12 +34,14 @@ const IM = () => { const o = { transform: () => o, draw: () => o, output: async 
 const AI = { async run(m, o) {
   if (o.multipart) { const p = (await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData()).get("prompt"); n = p === son ? n + 1 : 1; son = p;
     if (/HATAUC/i.test(p) || (/HATABIR/i.test(p) && n === 1)) throw new Error("3030: flagged"); return { image: btoa(String.fromCharCode(...G)) }; }
+  if (/YEDEKDENE/.test(JSON.stringify(o.messages)) && /mistral/.test(m)) throw new Error("5028: model was deprecated");
+  if (JSON.stringify(o.messages).includes("base64,/9j/") && /gemma/.test(m)) return { choices: [{ message: { content: 'Tamam: {"parcalar":[{"a":"kırmızı tişört","k":"tisort","r":"kirmizi","x":50,"y":40}],"cinsiyet":"belirsiz","stil":"günlük"}' } }] };
   const j = JSON.stringify(o.messages), r = { response: { parcalar: [], niyet: "urun", arama: "bot", cevap: "ok" } }; if (!/olcusuz/.test(j)) r.usage = { prompt_tokens: 1000000, completion_tokens: 100000 }; return r; } };
 const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "IMAGES" ? { input: IM, info: async () => ({ width: 1, height: 1 }) } : t[k] });
 export class MankenT extends Manken { constructor(c, e) { super(c, E(e)); } }
 export class AvatarT extends Avatar { constructor(c, e) { super(c, E(e)); } }
 export class DefterT extends Defter { sql(s, b) { return this._q(s, ...(b || [])); } temizleT() { return this.temizle(); } }
-export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__t") { const g = await r.json(), N = g.n ? env.MANKEN.get(env.MANKEN.idFromName(g.n)) : env.DEFTER.get(env.DEFTER.idFromName("defter")); return Response.json({ r: (await N[g.m](...(g.a || []))) ?? null }); } return W.fetch(r, E(env), ctx); } };` };
+export default { async scheduled(e, env, ctx) { return W.scheduled(e, E(env), ctx); }, async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__t") { const g = await r.json(), N = g.n ? env.MANKEN.get(env.MANKEN.idFromName(g.n)) : env.DEFTER.get(env.DEFTER.idFromName("defter")); return Response.json({ r: (await N[g.m](...(g.a || []))) ?? null }); } return W.fetch(r, E(env), ctx); } };` };
 const PS = oku("tools", "yonetim-parola.html"), OZET = await new Function(PS.slice(PS.indexOf("/*ozet*/"), PS.indexOf("/*son*/")) + ";return ozetUret;")()(PAROLA);
 const secenek = ek => ({ modules: [giris, ...fs.readdirSync(path.join(KOK, "api")).filter(f => f.endsWith(".js")).map(dosya)], modulesRoot: path.join(KOK, "api"), compatibilityDate: "2026-08-01", outboundService: disari,
   durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "MankenT"], ["DEFTER", "DefterT"], ["AVATAR", "AvatarT"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])),
@@ -56,13 +59,14 @@ let no = 0; const urunler = ad => [["gomlek", "ust"], ["pantolon", "alt"]].map((
 const manken = (kim, ad, ek) => api("POST", "/manken", Object.assign({ cins: "kadin", urunler: urunler(ad) }, ek || {}), kim);
 const satis = (kim, platform, urun, x) => api("POST", "/hak/satin", platform === "ios" ? { platform, urun, islem: x } : { platform, urun, belirtec: x }, kim);
 const genel = async () => (await yon("genel")).j, uyeBul = (V, e) => V.uyeler.find(u => u.eposta === e);
+const gunS0 = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 const BIRIM = 4 * 0.000287 + 3 * 0.000059;   // iki pano + manken
 
 try {
   // === Yetki: bütün yönetim uçları ===
   const uc = (d, on) => [...new Set([...oku("api", d).matchAll(new RegExp('yol === "(' + on + '[a-z]+)" && req\\.method === "(GET|POST)"', "g"))].map(m => m[2] + " " + m[1]))];
   const uclar = uc("hak.js", "/hak/yonetim/"), sayfa = [...new Set([...oku("yonetim.html").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort();
-  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 12 && sayfa.length === 11 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
+  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 15 && sayfa.length === 14 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
   const A = await uye("ayse", "ayse@ornek.com"), B = await uye("bora", "bora@ornek.com"), T = await uye("inceleme", "test@dipbu.app");
   bak("giriş: üç üye", A.o && B.o && T.o);
   const once = JSON.stringify([await sql("SELECT * FROM ayar"), await sql("SELECT * FROM kod"), await sql("SELECT * FROM fiyat")]);
@@ -134,10 +138,46 @@ try {
   await satis(B, "ios", "jeton_40", "710001"); APPLE["710001"].revocationDate = Date.now(); await api("POST", "/hak/bildirim/apple", { signedPayload: "a." + b64({ data: { signedTransactionInfo: "a." + b64({ transactionId: "710001" }) + ".b" } }) + ".b" }); V = await genel();
   bak("iade: aynı işlem iki kez sayılmaz, iade gelirden düşer", V.donem.bugun.apple === 0 && V.donem.bugun.iade === 1 && uyeBul(V, "bora@ornek.com").odenen === 0, V.donem.bugun);
 
+  // === Aynı iade yeniden bildirilirse (mağaza tekrarlar, geri yükleme de getirir) ===
+  {
+    const iadeBildir = id => api("POST", "/hak/bildirim/apple", { signedPayload: "a." + b64({ data: { signedTransactionInfo: "a." + b64({ transactionId: id }) + ".b" } }) + ".b" }), jeton = async () => (await sql("SELECT jeton FROM hesap WHERE kim = ?", B.kim))[0].jeton, plusB = async k => (await sql("SELECT plus_bitis FROM hesap WHERE kim = ?", k.kim))[0].plus_bitis;
+    const iadeSay = async () => (await sql("SELECT COUNT(*) n FROM olay WHERE ad = 'iade'"))[0].n, j0 = await jeton(), n0 = await iadeSay(); await iadeBildir("710001"); await iadeBildir("710001"); const g = await satis(B, "ios", "jeton_40", "710001");
+    bak("iade: tekrar bildirilince ve yeniden gönderilince jeton bir daha düşmez, olay bir kez yazılır", j0 > 0 && (await jeton()) === j0 && n0 === 1 && (await iadeSay()) === 1, [j0, await jeton(), n0, g.j]);
+    await sql("DELETE FROM satin_ek WHERE id = '710001'"); await iadeBildir("710001"); bak("iade: iade bilgisi ayrı yazılmadan önceki kayıtta da jeton bir daha düşmez", (await jeton()) === j0, await jeton());
+    const p0 = await plusB(T), son1 = Date.now() + 20 * GUN, son2 = Date.now() + 400 * GUN; await sql("UPDATE hesap SET plus_bitis = 0 WHERE kim = ?", T.kim);
+    APPLE["720001"] = { transactionId: "720001", originalTransactionId: "720001", productId: "plus_aylik", price: 129990, expiresDate: son1 }; APPLE["720002"] = { transactionId: "720002", originalTransactionId: "720002", productId: "plus_yillik", price: 699000, expiresDate: son2 };
+    await satis(T, "ios", "plus_aylik", "720001"); const p1 = await plusB(T); APPLE["720001"].revocationDate = Date.now(); await iadeBildir("720001"); const p2 = await plusB(T);
+    await satis(T, "ios", "plus_yillik", "720002"); await iadeBildir("720001"); const p3 = await plusB(T);
+    bak("iade: Plus iadede biter; eski iadenin tekrarı sonradan alınan Plus'ı bitirmez", p1 === son1 && p2 <= Date.now() && p3 === son2, [p1, p2, p3]);
+    await sql("DELETE FROM satin WHERE id LIKE '72000%'"); await sql("DELETE FROM satin_ek WHERE id LIKE '72000%'"); await sql("DELETE FROM olay WHERE kim = ? AND ad IN ('iade','satin_alma')", T.kim); await sql("UPDATE hesap SET plus_bitis = ? WHERE kim = ?", p0, T.kim);
+  }
+
+  // === Dipbu AI: üye olmayanın günlük sınırı ===
+  {
+    const M = { c: "misafir-cihaz-111111111" }, M2 = { c: "misafir-cihaz-222222222" }, gun = "g:" + gunS0(), sor = (k, ek) => api("POST", "/asistan", { metin: "olcusuz deneme" }, k, ek), koy = (kim, n) => sql("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, 'asistan', ?, ?) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = excluded.sayi", kim, gun, n);
+    const T0 = await sql("SELECT * FROM tuketim"), say = async kim => ((await sql("SELECT sayi FROM kullanim WHERE kim = ? AND tur = 'asistan' AND donem = ?", kim, gun))[0] || { sayi: 0 }).sayi;
+    await koy("c:" + M.c, 59); const s1 = await sor(M), s2 = await sor(M), s3 = await sor(M2), s4 = await sor(A), s5 = await sor({ c: A.c });
+    bak("Dipbu AI: üye olmayan cihaz 60. soruda cevap alır, 61.'de üyelik önerilir; başka cihaz etkilenmez", s1.st === 200 && s2.st === 429 && s2.j.uyelik && /Üye ol/.test(s2.j.hata) && s3.st === 200, [s1.st, s2.st, s2.j, s3.st]);
+    const ip = (await sql("SELECT kim, sayi FROM kullanim WHERE kim LIKE 'i:ai:%'"))[0]; await koy(ip.kim, 1000); const s6 = await sor(M2), s7 = await sor(A), s8 = await sor({ c: A.c }); await koy(ip.kim, 1);
+    bak("Dipbu AI: adres sınırı yalnızca üye olmayanı durdurur; üye ve üyenin oturumu kapalı cihazı sayılmaz", s4.st === 200 && s5.st === 200 && s6.st === 429 && s7.st === 200 && s8.st === 200 && (await say("c:" + A.c)) === 0 && (await say(A.kim)) === 0 && /^i:ai:[0-9a-f]{24}$/.test(ip.kim), [s4.st, s5.st, s6.st, s7.st, s8.st, ip]);
+    await koy("i:ai", 20000); const s9 = await sor(M2), s10 = await sor(A), n9 = await say("c:" + M2.c); await koy("i:ai", 1); await sor(M2);
+    bak("Dipbu AI: toplam tavan üyeyi durdurmaz; geri çevrilen soru sayılmaz", s9.st === 429 && s10.st === 200 && (await say("c:" + M2.c)) === n9 + 1, [s9.st, s10.st, n9]);
+    await sql("UPDATE kullanim SET donem = 'g:2026-01-01' WHERE tur = 'asistan'"); await sql("DELETE FROM ayar WHERE ad = 'temizlik'"); await D("temizleT"); bak("Dipbu AI: eski günün sayaçları kendiliğinden silinir", (await sql("SELECT COUNT(*) n FROM kullanim WHERE tur = 'asistan'"))[0].n === 0);
+    await new Promise(x => setTimeout(x, 300)); await sql("DELETE FROM tuketim"); await sql("DELETE FROM ayar WHERE ad = 'temizlik'"); for (const r of T0) await sql("INSERT INTO tuketim (" + Object.keys(r).join() + ") VALUES (" + Object.keys(r).map(() => "?").join() + ")", ...Object.values(r));
+  }
+
   // === Kur ve kesintiler ===
   const k2 = await yon("genelayar", { kur: 40.5, apple: 15 }); V = await genel(); t = V.donem.bugun;
   bak("kur: gider TL'ye çevrilir, net fark hesaplanır; diğer ayarlar korunur", k2.st === 200 && V.ayar.google === 15 && V.ayar.kdv === 20 && V.ayar.kurAt > 0 && yakin(t.aiTL, Math.round(t.usd * 40.5 * 100) / 100) && yakin(t.fark, Math.round((t.net - t.aiTL) * 100) / 100) && t.net === 495.13, [k2.j, t]);
   bak("kur: geçersiz değer kabul edilmez", (await yon("genelayar", { kur: -1 })).st === 400 && (await yon("genelayar", { kur: "42" })).st === 400 && (await yon("genelayar", { apple: 80 })).st === 400 && (await yon("genelayar", { baska: 1 })).st === 400 && (await genel()).ayar.kur === 40.5);
+  // Saatlik izleme gerçek Worker'da (api/izleme.js): resmî kur elle girilen kuru ezmez, "resmî kura dön" çalışır
+  const uyan = async () => { const w = await mf.getWorker(), t = new Date(Date.now()); t.setUTCHours(14, 37, 0, 0); await w.scheduled({ scheduledTime: t, cron: "7,24,37 * * * *" }); await new Promise(x => setTimeout(x, 300)); };
+  await uyan(); V = await genel(); const kz = V.ayar;
+  bak("kur: elle girilen kur günlük kurla ezilmez, resmî kur yanında durur", kz.kur === 40.5 && kz.kurElle === true && kz.kurResmi === 51.467 && kz.kurTarih === "22.12.2026", kz);
+  await yon("genelayar", { kurOto: true }); const kr = (await genel()).ayar; bak("kur: resmî kura dönülür; öbür ayarlar korunur", kr.kur === 51.467 && kr.kurElle === false && kr.apple === 15, kr);
+  bak("izleme: yönetim özetinde; ilk uyanışta fotoğraf modelleri sınandı, kırmızı üstü bulan yedek geçti", V.izleme.sinav.length === 2 && V.izleme.sinav.some(x => /gemma/.test(x.model) && x.yedek && x.ok) && V.izleme.sinav.some(x => /scout/.test(x.model) && !x.ok) && !V.izleme.bozuk.length, V.izleme);
+  await uyan(); await uyan(); const yz = (await genel()).izleme.sinav; bak("izleme: yazı modelleri de gerçek istemle sınandı", yz.filter(x => x.is === "yazi").length === 3 && yz.filter(x => x.is === "yazi").every(x => x.ok), yz);
+  await yon("genelayar", { kur: 40.5 });
   bak("eski yönetim uçları aynı çalışır", (await yon("ozet")).st === 200 && (await yon("uyeler")).j.uyeler.length === 3 && Object.keys((await yon("uyeler")).j.uyeler[0]).join() === "eposta,ad,saglayici,olusturma,son,kupon,plus,plusBitis,jeton,sinirsiz,inceleme");
 
   // === Plus ve jeton fiyatları ===
@@ -211,19 +251,20 @@ try {
   // === Saklama ve silme ===
   const tb = V.donem.tumu; await api("POST", "/uye/sil", {}, A); V = await genel();
   bak("hesap silinince: üye listeden çıkar, tüketimi kişiden ayrılır, toplam değişmez", V.uye === 2 && !uyeBul(V, "ayse@ornek.com") && !(await sql("SELECT 1 x FROM tuketim WHERE kim = ?", A.kim)).length && V.donem.tumu.mankende === tb.mankende && V.donem.tumu.jeton === tb.jeton && yakin(V.donem.tumu.usd, tb.usd) && V.donem.tumu.brut === tb.brut, [V.donem.tumu, tb]);
-  await sql("INSERT INTO tuketim (gun, kim, tur, adet, gorsel, jeton, usd) VALUES (?, ?, 'mankende', 4, 4, 4, 0.01)", gunAd(Date.now() - 500 * GUN), B.kim); await D("temizleT"); V = await genel();
+  await sql("INSERT INTO tuketim (gun, kim, tur, adet, gorsel, jeton, usd) VALUES (?, ?, 'mankende', 4, 4, 4, 0.01)", gunAd(Date.now() - 500 * GUN), B.kim); (await sql("DELETE FROM ayar WHERE ad = 'temizlik'"), await D("temizleT")); V = await genel();
   bak("saklama: 400 günden eski tüketim kişiden ayrılır, toplamda kalır", !(await sql("SELECT 1 x FROM tuketim WHERE kim <> '' AND gun < ?", gunAd(Date.now() - 400 * GUN))).length && uyeBul(V, "bora@ornek.com").mankende === 0 && V.donem.tumu.mankende === tb.mankende + 4);
 
   // === Sayfa ===
   { const y = oku("yonetim.html"), b = oku("yonetim-bildirim.html"), o = oku("yonetim-ozet.html"), sekme = s => [...s.matchAll(/yonetim(?:-bildirim)?\.html(?:#[a-z]+)?"[^>]*>([^<]+)</g)].map(m => m[1]).join();
     bak("sayfa: hepsi arama motoruna kapalı; görsel göstermez (yalnızca logo); eski adres yeni sayfaya gider", [y, b, o].every(s => /noindex,nofollow/.test(s)) && (y.match(/<img/g) || []).length === 1 && /url=yonetim\.html#gelir/.test(o));
     bak("sayfa: iki yönetim sayfası aynı stil ve aynı sekmelerle", [y, b].every(s => s.includes('href="assets/yonetim.css?v=')) && sekme(b) === [...y.match(/SEKMELER = \[(.+)\];/)[1].matchAll(/\["[a-z]+", "([^"]+)"\]/g)].map(m => m[1]).join(), sekme(b)); }
+  { const s = await api("POST", "/asistan", { metin: "YEDEKDENE siyah bot" }, B), W = (await genel()).izleme; bak("yedek: yazı modeli kapanınca Dipbu AI yedek modelle cevap verir, kapanma kaydedilir", s.st === 200 && s.j.cevap === "ok" && W.kapali.length === 1 && /mistral/.test(W.kapali[0]), [s, W.kapali]); }
   let J; try { J = require("jsdom"); } catch (e) { console.log("  atlandı  sayfa testi (jsdom yok)"); }
   if (J) {
-    const O = (await yon("ozet")).j, UY = (await yon("uye", { no: V.uyeler[0].no })).j; O.kodlar[0].ad = "<b id=kotu>x</b>"; O.magaza.hafta = [{ magaza: "koton", n: 3 }];
+    const O = (await yon("ozet")).j, UY = (await yon("uye", { no: V.uyeler[0].no })).j; O.kodlar[0].ad = "<b id=kotu>x</b>"; V = await genel(); V.izleme.bozuk = [{ s: "koton", ne: "azaldi", t: new Date().toISOString(), n: 9000, once: 22000 }]; V.izleme.duyuru = [{ model: "@cf/black-forest-labs/flux-2-klein-4b", tarih: "2027-02-01", bag: "" }]; V.izleme.tur = { n: 7, l: [["ms", "Kadın > <i id=kotu2>Üst</i>", 6, "Zıbın", "mont"]] }; O.magaza.hafta = [{ magaza: "koton", n: 3 }];
     V.uyeler[0].ad = "=HYPERLINK(1)"; V.uyeler[0].eposta = "<b id=kotu>x</b>@ornek.com";
     const istek = [], d = new J.JSDOM(oku("yonetim.html"), { url: "https://dipbu.app/yonetim.html", runScripts: "dangerously", beforeParse(w) { w.scrollTo = () => {}; w.confirm = () => true;
-      w.fetch = async (u, o) => { if (!o) throw new Error("ağ yok"); istek.push([u, o]); const ok = o.headers["x-dipbu-yonetim"] === PAROLA; return { ok, status: ok ? 200 : 403, json: async () => !ok ? { hata: "Yönetim parolası yanlış." } : /ozet$/.test(u) ? O : /genel$/.test(u) ? V : /uye$/.test(u) ? UY : { ok: true } }; };
+      w.fetch = async (u, o) => { if (!o) throw new Error("ağ yok"); istek.push([u, o]); const ok = o.headers["x-dipbu-yonetim"] === PAROLA; if (ok && /magazalar$/.test(u)) return { ok, status: 200, json: async () => ({ suren: null, son: null, denemeler: [{ slug: "yeni-moda", store: "yenimoda", ad: "Yeni Moda", at: new Date().toISOString(), uygun: true, urun: 40, sonuc: [["Fiyat", "uyari", "elle bak <i id=kotu3>x</i>"]], ornek: [["Tişört", 700, "https://www.yenimoda.com.tr/urun-1"], ["Kötü", 1, "javascript:alert(1)"]] }, { slug: "b", store: "b", ad: "B", at: new Date().toISOString(), uygun: false, sonuc: [["Beden", "sorun", "yok"]], ornek: [] }] }) }; return { ok, status: ok ? 200 : 403, json: async () => !ok ? { hata: "Yönetim parolası yanlış." } : /ozet$/.test(u) ? O : /genel$/.test(u) ? V : /uye$/.test(u) ? UY : /uyegeri$/.test(u) ? { onay: "o1", ne: "hak", gun: "2026-12-20", simdi: { jeton: 12, hediye: 0, plus: 0 }, olacak: { jeton: 40, hediye: 5, plus: 0 }, alim: 1, iade: 0 } : { ok: true } }; };
       w.URL.createObjectURL = b => { w.__csv = b; return "blob:x"; }; w.URL.revokeObjectURL = () => {}; w.HTMLAnchorElement.prototype.click = () => {}; } }).window;
     const $ = i => d.document.getElementById(i), bekle = () => new Promise(x => setTimeout(x, 40)), git = async s => { d.location.hash = s; await bekle(); }, yaz = $ => $("ozet").textContent, son = r => istek.filter(([u]) => r.test(u)).map(([, o]) => o.body && JSON.parse(o.body)).pop(), sec = (i, v) => { $(i).value = v; $(i).dispatchEvent(new d.Event("change", { bubbles: true })); }, satir = () => [...d.document.querySelectorAll("#uyeTablo tbody tr")];
     $("parola").value = "yanlis"; $("gir").click(); await bekle(); bak("sayfa: yanlış parolada veri yok, hata görünür, tek deneme harcanır", $("ozet").hidden && /yanlış/.test($("hata").textContent) && istek.length === 1);
@@ -233,10 +274,17 @@ try {
     await git("uyeler"); const hepsi = satir().length; sec("usira", "usd"); bak("üyeler: maliyete göre sıralama", hepsi === V.uyeler.length && satir()[0].dataset.uye === [...V.uyeler].sort((a, b) => b.usd - a.usd)[0].no);
     $("uara").value = "TEST@"; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); const ns = satir().length; $("uara").value = ""; $("uara").dispatchEvent(new d.Event("input", { bubbles: true })); sec("usuz", "plus"); const np = satir().length; sec("usuz", "hepsi"); bak("üyeler: arama ve süzme", ns === 1 && np === V.plus && satir().length === hepsi, [ns, np]);
     $("ucsv").click(); const csv = await new Promise(x => { const f = new d.FileReader(); f.onload = () => x(f.result); f.readAsText(d.__csv); }); bak("CSV: başlık ve bütün satırlar; formülle başlayan ad etkisiz", csv.replace(/^\ufeff/, "").startsWith("eposta;ad;giris") && csv.split("\r\n").length === hepsi + 1 && csv.includes("'=HYPERLINK"), csv);
-    satir()[0].click(); await bekle(); $("uj").value = "7"; $("ujver").click(); await bekle(); const g7 = son(/uyejeton$/); bak("üye penceresi: jeton doğru üyeye, sayı olarak gider; pencere açık kalır", g7 && g7.adet === 7 && g7.no === son(/\/uye$/).no && $("uye").hasAttribute("open"), g7); $("uyeKapat").click();
+    satir()[0].click(); await bekle(); $("uj").value = "7"; $("ujver").click(); await bekle(); const g7 = son(/uyejeton$/); bak("üye penceresi: jeton doğru üyeye, sayı olarak gider; pencere açık kalır", g7 && g7.adet === 7 && g7.no === son(/\/uye$/).no && $("uye").hasAttribute("open"), g7); 
+    $("gne").value = "hak"; $("gbak").click(); await bekle(); const ilkG = son(/uyegeri$/), yaziG = $("gsonuc").textContent, dugme = !!$("gonay"); $("gonay").click(); await bekle(); const ikiG = son(/uyegeri$/);
+    bak("üye penceresi: geri yükleme önce gösterir, onaylanınca yalnız onayı yollar", ilkG.ne === "hak" && ilkG.no === g7.no && /^\d{4}-\d\d-\d\d$/.test(ilkG.gun) && dugme && /12 jeton, Plus yok/.test(yaziG) && /45 jeton/.test(yaziG) && /1 satın alma korunur/.test(yaziG) && ikiG.onay === "o1" && Object.keys(ikiG).length === 1, [ilkG, yaziG, ikiG]); $("uyeKapat").click();
     await git("kodlar"); d.document.querySelector("[data-kod]").click(); await bekle(); bak("kodlar: durdur düğmesi", son(/koddurum$/).kod === "AYSE" && son(/koddurum$/).kapali === true, son(/koddurum$/));
     await git("fiyatlar"); d.document.querySelector('[data-fac="jeton_60"]').click(); $("fn").value = "150"; $("fn").dispatchEvent(new d.Event("input", { bubbles: true })); const o1 = $("fs").value; $("fs").value = "129,99"; $("fs").dispatchEvent(new d.Event("input", { bubbles: true })); const o2 = $("fy").value; d.document.querySelector('[data-fis="kaydet"]').click(); await bekle();
     bak("fiyatlar: alanlar birbirini hesaplar, virgüllü sayı doğru gider", o1 === "150" && o2 === "13,34" && son(/fiyat$/).fiyat === 129.99 && son(/fiyat$/).normal === 150 && son(/fiyat$/).urun === "jeton_60", [o1, o2, son(/fiyat$/)]);
+    await git("ozet"); bak("özet: bozulan mağaza, kapanan ve kapanacak model Dikkat listesinde", /ürün sayısı birden düştü22\.000 yerine 9\.000/.test(yaz($)) && /modeli kapandıDipbu AI yedek modelle çalışıyor/.test(yaz($)) && /modeli kapanacakflux-2-klein-4b, /.test(yaz($)), yaz($).slice(0, 500));
+    await git("urunler"); bak("ürünler: türü tanınmayanlar listesi, öneri yalnız varsa, mağaza verisi etkisiz yazılır", /Türü tanınmayan ürünler/.test(yaz($)) && /Son okumada 7 ürünün/.test(yaz($)) && !$("kotu2"));
+    V.ayar.kurElle = true; await git("ayarlar"); $("kuroto").click(); await bekle(); bak("ayarlar: resmî kura dön düğmesi", son(/genelayar$/).kurOto === true);
+    await git("urunler"); await bekle(); bak("mağaza ekle: denemenin sonucu, örnek ürünler ve ekleme düğmesi; geçmeyen denemede düğme yok; mağaza verisi etkisiz", /Yeni Moda/.test(yaz($)) && d.document.querySelectorAll('[data-mis="ekle"]').length === 1 && /Bu hâliyle eklenemez/.test(yaz($)) && !$("kotu3") && !d.document.querySelector('a[href^="javascript"]'), yaz($).slice(-900));
+    $("madres").value = "https://feed.reklamaction.com/1/a/yeni.xml"; $("mad").value = "Yeni"; $("mdene").click(); await bekle(); const md = son(/magaza$/); bak("mağaza ekle: dene düğmesi adres ve adı gönderir, sürdüğü yazar", md.is === "dene" && md.ad === "Yeni" && /yeni\.xml$/.test(md.adres) && /Deneme sürüyor/.test(yaz($)), md);
     await git("ayarlar"); $("a_kur").value = "41,25"; $("kaydet").click(); await bekle(); bak("ayarlar: kur virgülle yazılınca sayı olarak gider", son(/genelayar$/).kur === 41.25); d.close();
   }
 } catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }

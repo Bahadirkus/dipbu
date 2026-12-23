@@ -13,6 +13,7 @@ const SA = { client_email: "test@ornek.iam", project_id: "sahte", private_key: p
 const SAAT = 3600e3, GUN = 24 * SAAT, PAROLA = "Test-parola-yalnizca-deneme-1", KOKEN = "https://dipbu.app";
 
 // --- sahte dış dünya ---
+const yoklanan = [];   // yalnızca adres denetimi (validate_only): telefona gitmez
 let giden = [], fcmHata = null, oauthHata = 0; const yanitlar = [];   // giden: FCM'e gelen iletiler; fcmHata(ileti) → durum kodu
 const disari = async req => {
   const u = req.url;
@@ -20,9 +21,9 @@ const disari = async req => {
   if (u.includes("oauth2.googleapis.com/token") && oauthHata) return new Response("hata", { status: oauthHata });
   if (u.includes("oauth2.googleapis.com/token")) return Response.json({ access_token: "erisim" });
   if (u.includes("messages:send")) {
-    const m = (await req.json()).message, h = fcmHata && fcmHata(m);
+    const b = await req.json(), m = b.message, h = fcmHata && fcmHata(m);
     if (h) return Response.json({ error: { status: h === 404 ? "UNREGISTERED" : "INTERNAL" } }, { status: h });
-    giden.push(m); return Response.json({ name: "x" });
+    (b.validate_only ? yoklanan : giden).push(m); return Response.json({ name: "x" });
   }
   return new Response("beklenmeyen istek: " + u, { status: 599 });
 };
@@ -119,11 +120,11 @@ try {
     bak("yönetim: doğru parolayla aynı uçlar çalışır", Object.values(dogru).every(x => x === 200), dogru);
     /* Gizli değişken boş, bozuk ya da eski biçimdeyse (eski YONETIM_OZETI hâlâ dursa bile) doğru parola da dahil her şey 403.
        /hak/yonetim/ uçları aynı kapıdan geçer (liste yonetim.html kaynağından). */
-    const hakUc = [...new Set([...fs.readFileSync(path.join(KOK, "yonetim.html"), "utf8").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort(), hepsi = hakUc.map(u => ["/hak/yonetim/" + u, /^(ozet|genel)$/.test(u) ? null : {}]).concat(uclar.map(u => ["/bildirim/yonetim/" + u, G2[u]]));
+    const hakUc = [...new Set([...fs.readFileSync(path.join(KOK, "yonetim.html"), "utf8").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort(), hepsi = hakUc.map(u => ["/hak/yonetim/" + u, /^(ozet|genel|magazalar)$/.test(u) ? null : {}]).concat(uclar.map(u => ["/bildirim/yonetim/" + u, G2[u]]));
     const dene = async (kok, parola) => { const o = {}; for (const [yol, g] of hepsi) { const r = await fetch(kok + yol, { method: g ? "POST" : "GET", headers: Object.assign({ origin: KOKEN, "content-type": "application/json" }, parola ? { "x-dipbu-yonetim": parola } : {}), body: g ? JSON.stringify(g) : undefined }); o[yol] = r.status; await r.text(); } return o; };
     const hep403 = o => Object.keys(o).length === hepsi.length && Object.values(o).every(x => x === 403);
     const hk = [await dene(URL_, ""), await dene(URL_, "Eski-parola-artik-gecersiz-1")];
-    bak("parola: " + hakUc.map(u => "/hak/yonetim/" + u).join(", ") + " da kimliksiz ve eski parolayla 403", hakUc.join() === "ayar,fiyat,genel,genelayar,hediye,kod,koddurum,ozet,uye,uyejeton,uyeplus" && hk.every(hep403), hk);
+    bak("parola: " + hakUc.map(u => "/hak/yonetim/" + u).join(", ") + " da kimliksiz ve eski parolayla 403", hakUc.join() === "ayar,fiyat,genel,genelayar,hediye,kod,koddurum,magaza,magazalar,ozet,uye,uyegeri,uyejeton,uyeplus" && hk.every(hep403), hk);
     for (const [ad, ek] of [["gizli değişken yok", {}], ["gizli değişken boş", { YONETIM_PAROLA_OZETI: "" }], ["gizli değişken yok, eski YONETIM_OZETI duruyor", { YONETIM_OZETI: ESKI_OZET }], ["gizli değişkene eski biçimde özet yazılmış", { YONETIM_PAROLA_OZETI: ESKI_OZET }], ["gizli değişkene özet yerine parola yazılmış", { YONETIM_PAROLA_OZETI: PAROLA }]]) {
       const m2 = new MF.Miniflare(secenek(ek)), k = String(await m2.ready).replace(/\/$/, ""), s1 = await dene(k, PAROLA), s2 = await dene(k, ""), sg = await (await fetch(k + "/saglik")).json(); await m2.dispose();
       bak("parola: " + ad + " → doğru parolayla da kimliksiz de " + hepsi.length + " ucun hepsi 403, /saglik kapalı der", hep403(s1) && hep403(s2) && sg.yonetim.acik === false, [s1, sg.yonetim]);
@@ -277,6 +278,19 @@ try {
   await kayit({ ad: "misafir", oturum: B.oturum }, { fiyat: true }); bak("giriş: misafir cihaz üye olunca hesaba bağlanır, misafir kaydı kalmaz", (await T("sql", "SELECT kim FROM cihaz WHERE token = 'tok-misafir'"))[0].kim === "u:google:web" && !(await T("sql", "SELECT 1 x FROM kisi WHERE kim LIKE 'c:misafir%'")).length);
   await api("POST", "/uye/sil", {}, D); bak("hesap silme: cihaz, izlenen kombin ve bildirim listesi silinir", !(await T("sql", "SELECT 1 x FROM cihaz WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM kombin WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM gonderi WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM kisi WHERE kim = 'u:google:deneme'")).length);
   await git(95, 12); await T("tik"); bak("saklama: 31 günden eski gönderim kaydı silinir", !(await T("sql", "SELECT 1 x FROM gonderi WHERE t < ?", [an(63, 0)])).length);
+  // === Silinen uygulamanın kaydı ===
+  await kayit({ ad: "yok1" }); await kayit({ ad: "yok2" }); await kayit({ ad: "yok3" });
+  await git(96, 3.99); const varT = async ad => (await T("sql", "SELECT 1 x FROM cihaz WHERE token = ?", ["tok-" + ad])).length === 1;
+  giden = []; yoklanan.length = 0; fcmHata = m => m.token === "tok-yok1" ? 404 : m.token === "tok-yok2" ? 500 : 0;
+  await git(96, 4.01); await T("tik"); fcmHata = null;
+  bak("yoklama: gece 04:00'te Firebase'in artık tanımadığı cihaz silinir, telefona bir şey gitmez", !await varT("yok1") && !giden.length && yoklanan.some(m => m.token === "tok-yok3"), [giden.length, yoklanan.length]);
+  bak("yoklama: hata alınan ve geçerli cihazın kaydı durur", await varT("yok2") && await varT("yok3"));
+  yoklanan.length = 0; await git(96, 5); await T("tik"); bak("yoklama: günde bir kez", !yoklanan.length);
+  await T("sql", "WITH RECURSIVE s(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM s WHERE i < 650) INSERT INTO cihaz (cihaz, kim, token, platform, fiyat, kampanya, t) SELECT 'c:toplu' || i, 'c:toplu' || i, 'tok-toplu' || i, 'ios', 1, 0, 0 + ? FROM s", [an(96, 1)]);
+  await kayit({ ad: "taze" }); await git(97, 4.01); await kayit({ ad: "taze" }); yoklanan.length = 0; await T("tik");
+  const ara = await T("an"), simdi = Date.now(); for (let i = 0; i < 4; i++) await T("tik");
+  bak("yoklama: çok cihaz parça parça ve gece sürer, her adres bir kez; yeni açılan uygulama sorulmaz", ara - simdi < 60e3 && yoklanan.filter(m => /toplu/.test(m.token)).length === 650 && new Set(yoklanan.map(m => m.token)).size === yoklanan.length && !yoklanan.some(m => m.token === "tok-taze"), [ara - simdi, yoklanan.length]);
+  oauthHata = 500; await git(98, 4.01); await T("tik"); oauthHata = 0; bak("yoklama: Firebase'e ulaşılamazsa kayıt silinmez", await varT("yok3"));
   bak("üyelik: eşitleme yanıtı değişmedi", (await yaz(A, { like: [U("a")], kombinler: [K1] })).st === 200 && Object.keys((await api("GET", "/uye/veri", null, A)).j.veri).join() === "like,kombinler");
 } catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }
 await mf.dispose(); fs.rmSync(G, { recursive: true, force: true });

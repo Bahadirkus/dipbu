@@ -77,11 +77,13 @@ async function erisim(env) {
   return ERISIM.t;
 }
 // Tek ileti. Döner: "ok" · "gecersiz" (cihaz bildirimi kapatmış ya da uygulamayı silmiş: adres silinir) · "hata"
-async function fcm(env, tk, ileti) {
+// yokla: Firebase adresi yalnızca denetler, telefona hiçbir şey gitmez (validate_only)
+async function fcm(env, tk, ileti, yokla) {
   try {
-    const r = await fetch((env.FCM_BASE || "https://fcm.googleapis.com") + "/v1/projects/" + saOku(env).project_id + "/messages:send", { method: "POST", headers: { authorization: "Bearer " + tk, "content-type": "application/json" }, body: JSON.stringify({ message: ileti }) });
+    const r = await fetch((env.FCM_BASE || "https://fcm.googleapis.com") + "/v1/projects/" + saOku(env).project_id + "/messages:send", { method: "POST", headers: { authorization: "Bearer " + tk, "content-type": "application/json" }, body: JSON.stringify(yokla ? { validate_only: true, message: ileti } : { message: ileti }) });
     if (r.ok) { await r.text(); return "ok"; }
     const t = await r.text(); if (r.status === 401) ERISIM = null;
+    if (yokla) return r.status === 404 && /UNREGISTERED/.test(t) ? "gecersiz" : "hata";   // kuşkuluda kayıt silinmez
     return ileti.token && (r.status === 404 || /UNREGISTERED|registration token/i.test(t)) ? "gecersiz" : "hata";
   } catch (e) { return "hata"; }
 }
@@ -208,6 +210,7 @@ export class Bildirim extends DurableObject {
     const is = z => { if (z) l.push(etkinAn(Math.max(z, t + (enAz || 200)))); };   // gönderim işi: sessiz saatte uyanmaz
     is((this._bir("SELECT MIN(zaman) z FROM kuyruk") || {}).z); is(+this._ayar("kombin_an"));
     is((this._bir("SELECT MIN(zaman) z FROM kampanya WHERE durum IN ('bekliyor', 'gidiyor')") || {}).z); is(this._ozetAn(t));
+    if (saOku(this.env) && this._ayar("yokla_an")) l.push(t + Math.max(enAz || 0, 500));   // cihaz yoklaması yarım: sessiz saatte de sürer, telefona bir şey gitmez
     const an = Math.min(...l);
     await this.ctx.storage.setAlarm(an - (t - Date.now()));
     return an;
@@ -224,16 +227,25 @@ export class Bildirim extends DurableObject {
     let kalan = 0;
     try {
       const t = this._simdi();
-      if (this._ayar("temizlik") !== trGun(t)) { this._q("DELETE FROM gonderi WHERE t < ?", t - (AYAR.LISTE_GUN + 1) * GUN); this._q("DELETE FROM cihaz WHERE t < ?", t - 270 * GUN); this._ayarYaz("temizlik", trGun(t)); }
+      if (this._ayar("temizlik") !== trGun(t)) { this._q("DELETE FROM gonderi WHERE t < ?", t - (AYAR.LISTE_GUN + 1) * GUN); this._q("DELETE FROM cihaz WHERE t < ?", t - 270 * GUN); this._ayarYaz("temizlik", trGun(t)); this._ayarYaz("yokla_an", t); this._ayarYaz("yokla_imlec", ""); }
       if (!sessizMi(t) && saOku(this.env)) {
         const tk = await erisim(this.env);
         kalan += await this._kuyruk(t, tk); if (!kalan) kalan += await this._kombinler(t, tk);
         if (!kalan) kalan += await this._kampanyalar(t, tk); if (!kalan) kalan += await this._ozetler(t, tk);
       }
+      if (!kalan) await this._yokla(t);
     } finally { this._calisiyor = false; }
     // Anahtar yoksa ya da FCM'e ulaşılamıyorsa sıkı döngüye girilmez
     await this._kur(!saOku(this.env) ? 30 * DK : kalan ? 500 : 0);
     return true;
+  }
+  // Silinen uygulamanın kaydı: günde bir, son 6 saatte açılmamış cihazların adresi Firebase'e sorulur; "artık yok" denen silinir
+  async _yokla(t) {
+    if (!this._ayar("yokla_an") || !saOku(this.env)) return;
+    let tk; try { tk = await erisim(this.env); } catch (e) { this._ayarYaz("yokla_an", ""); return; }   // yarın yeniden
+    const l = this._q("SELECT cihaz, kim, token FROM cihaz WHERE cihaz > ? AND t < ? ORDER BY cihaz LIMIT ?", this._ayar("yokla_imlec"), t - 6 * 3600e3, PARTI);
+    await paralel(l, 6, async x => { if (await fcm(this.env, tk, { token: x.token }, true) === "gecersiz") { this._q("DELETE FROM cihaz WHERE cihaz = ? AND token = ?", x.cihaz, x.token); this._izin(x.kim, t); } });
+    if (l.length < PARTI) this._ayarYaz("yokla_an", ""); else this._ayarYaz("yokla_imlec", l[l.length - 1].cihaz);
   }
   _gonderi(tur, t, o) { return this._bir("INSERT INTO gonderi (tur, kim, konu, anahtar, gun, t, baslik, metin, veri) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id", tur, o.kim || null, o.konu || null, o.anahtar || null, trGun(t), t, o.b, o.m, JSON.stringify(o.v || {})).id; }
   // Kişinin izinli cihazlarına gönder. Önce listeye yazılır (yarıda kesilirse ikinci kez gitmez), hiçbirine ulaşmazsa listeden silinir

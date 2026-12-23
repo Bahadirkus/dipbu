@@ -22,7 +22,7 @@ const yerTutucu = v => YER_TUTUCU.test(String(v == null ? "" : v).trim()) || !St
 const TEK_BEDEN = /^(TEK ?EBAT|TEK ?BEDEN|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE|OS|TU)$/i;
 const tekBeden = v => TEK_BEDEN.test(String(v == null ? "" : v).trim());
 const SINIR_DK = 38 * 60;
-const AYAR = require("./beden-ayar.json");   // { gizle: false | true | ["hotic", ...] (yalnızca bu mağazalarda) }
+const { kisa } = require("./kisa-ad.js"), AYAR = require("./beden-ayar.json");   // { gizle: false | true | ["hotic", ...] (yalnızca bu mağazalarda) }
 
 /* Bedensiz ürün türü: adda bu sözcüklerden biri ürünün kendisi olarak geçiyorsa (bir giysinin süsü değilse).
    "Şal yaka", "atkı detaylı", "kemerli", "eldivenli" gibi niteleyiciler sayılmaz (sözcük sınırı + izleyen niteleyici).
@@ -36,7 +36,7 @@ const BEDENSIZ = new RegExp([
   "saç band(?:ı)?", "kafa band(?:ı)?", "kafa koruma band(?:ı)?", "ter band(?:ı)?", "headband", "eldiven(?:i)?", "kemer(?:i)?", "pantolon askısı",
   "havlu(?:su)?", "towel", "ayakkabı çekeceği", "çekeceği", "kaşık", "bağcık", "tabanlık", "sprey", "spray", "buğu giderici", "boya(?:sı)?",
   "bilek ağırlığı", "ağırlık", "weights?", "zincir(?:i)?", "anahtarlık", "gözlük", "şemsiye", "maske(?:si)?", "matara", "shaker", "suluk",
-  "yoga mat(?:ı)?", "mat", "top(?:u)?", "raket", "strap", "dirsek(?:lik)?", "dizlik", "parfüm", "deodorant"
+  "yoga mat(?:ı)?", "mat", "(?:futbol|pilates|antrenman|fitness|yoga) aksesuar(?:ı|ları)", "topu", "(?:futbol|basketbol|voleybol|tenis|hentbol|maç|sağlık|pilates|denge) top", "raket", "strap", "dirsek(?:lik)?", "dizlik", "parfüm", "deodorant"
 ].map(T).join("|"), "g");
 const GIYSI = new RegExp([
   "mont(?:u)?", "kaban", "parka", "ceket(?:i)?", "yelek", "kazak", "hırka", "triko", "sweatshirt", "hoodie", "tişört", "t-shirt", "tshirt", "polo", "gömlek",
@@ -60,19 +60,20 @@ function uygula(cfg, rows, durum, simdiDk) {
   const U = (durum && durum.u) || {}, sayac = { bedenli: 0, feedBeden: 0, tekBeden: 0, bedensizTur: 0, aday: 0, dolu: 0, sayfaTek: 0, gizli: 0, neden: {}, kat: {} }, aday = [];
   for (const r of rows) {
     if (cfg.sayfaFiyat && cfg.sayfa && !String(r.u).includes("#")) aday.push([r.u, r.old > r.now ? 1 : 0, r.gt || ""]);   // fiyatı da okunur: her tür
+    // Adı yalnız türü olan bedensiz ürün (Jeanslab "KEMER"): sayfası yalnız rengi için okunur
+    if (cfg.kisaAd && cfg.sayfa && !cfg.sayfaFiyat && kisa(r.n) && !String(r.u).includes("#") && (!BEDENLI.has(r.p) || bedensizTur(r.n))) aday.push([r.u, r.old > r.now ? 1 : 0, r.gt || ""]);
     if (!BEDENLI.has(r.p)) continue;
     sayac.bedenli++;
     const K = sayac.kat[r.p] = sayac.kat[r.p] || { toplam: 0, dolu: 0, gizli: 0 }; K.toplam++;
     if ((r.sz || []).some(v => !yerTutucu(v))) { sayac.feedBeden++; continue; }
     /* Mağaza ayarı "tekBedenDogrulanmaz" (stores.json; 21 Aralık: JeansLab, mont/elbise/pantolon/ceket sayfasında yalnızca
-       "TekEbat"): o mağazanın tek beden bilgisi doğrulama sayılmaz. Ürün gizlenmez; bedeni bilinmeyen ürün gibi davranır
-       (beden yer tutucu "STD" kalır → uygulama "Bedeni mağazada seçersin" yazar, beden süzgecinde, bedenli aramada ve
-       beden seçilmiş Dipbu AI kombininde çıkmaz; Ayakkabı Dünyası ile aynı). */
+       "TekEbat"): mağaza "TekEbat" yazdığı için ürün gizlenmez, ama tek beden bilgisi doğrulama da sayılmaz (beden yer tutucu
+       "STD" kalır → uygulama "Bedeni mağazada seçersin" yazar, beden süzgecinde, bedenli aramada ve beden seçilmiş Dipbu AI
+       kombininde çıkmaz). Sayfası henüz okunmamış, bedeni bilinmeyen ürünü gizlenir. */
     const tekGuven = !cfg.tekBedenDogrulanmaz;
-    if ((r.sz || []).some(tekBeden)) {   // mağazanın feed'de yazdığı tek beden
-      if (tekGuven) { sayac.tekBeden++; continue; }
-      r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue;
-    }
+    const feedTek = (r.sz || []).some(tekBeden);   // mağazanın feed'de yazdığı tek beden
+    if (feedTek && tekGuven) { sayac.tekBeden++; continue; }
+    if (feedTek) { r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue; }
     if (bedensizTur(r.n)) { sayac.bedensizTur++; continue; }
     sayac.aday++;
     const okunur = !!cfg.sayfa && !String(r.u).includes("#");   // "#renk-" adresi mağazanın başka rengin sayfası: okunamaz
@@ -85,7 +86,7 @@ function uygula(cfg, rows, durum, simdiDk) {
       // Sayfada stokta yalnızca tek seçenek ve o da yer tutucu (Tek Beden, STD, ONE SIZE): mağaza tek beden doğruluyor
       if ((e[1] || []).length && !tum.length) {
         if (tekGuven) { r.sz = r.sza = ["Tek Beden"]; r.bt = e[0]; sayac.sayfaTek++; K.dolu++; continue; }
-        r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue;   // gizlenmez, bedeni bilinmeyen
+        r.sz = r.sza = ["STD"]; sayac.tekDogrulanmaz = (sayac.tekDogrulanmaz || 0) + 1; continue;   // gizlenmez
       }
       neden = "sayfada-stok-yok";
     } else neden = !cfg.sayfa ? (cfg.sayfaYok ? "sayfa-okunamiyor" : "feed-yer-tutucu") : !okunur ? "renk-adresi" : e ? "okuma-eski" : "henuz-okunmadi";
@@ -114,5 +115,8 @@ function gizle(store) {
   const e = process.env.BEDEN_GIZLE, g = e !== undefined && e !== "" ? (e === "1" ? true : e === "0" ? false : e.split(",")) : AYAR.gizle;
   return Array.isArray(g) ? (store === undefined ? g.length > 0 : g.includes(store)) : !!g;
 }
+/* Mağaza bedeni hiç bildirmediği için gizlenen ürün (stoğu bitmiş değil): listelere girmez ama gizli.js'e yazılır; favoride, sepette
+   ve bağlantıda çalışmayı sürdürür. Stoğu biten ya da okuması eskiyen ürün buraya girmez (tükenen ürün satılır gibi görünmesin). */
+const BILDIRMEZ = new Set(["feed-yer-tutucu", "sayfa-okunamiyor"]);
 const gizleAyar = () => { const e = process.env.BEDEN_GIZLE; return e !== undefined && e !== "" ? e : JSON.stringify(AYAR.gizle); };
-module.exports = { BEDENLI, YER_TUTUCU, yerTutucu, TEK_BEDEN, tekBeden, bedensizTur, uygula, sayfaFiyat, SINIR_DK, gizle, gizleAyar };
+module.exports = { BEDENLI, YER_TUTUCU, yerTutucu, TEK_BEDEN, tekBeden, bedensizTur, uygula, sayfaFiyat, SINIR_DK, gizle, gizleAyar, BILDIRMEZ };

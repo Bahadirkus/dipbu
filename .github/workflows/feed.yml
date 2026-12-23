@@ -108,8 +108,17 @@ jobs:
       - name: Sepet indirimlerini oku
         if: ${{ steps.feed.outputs.degisti != '0' }}
         continue-on-error: true
-        timeout-minutes: 3
+        timeout-minutes: 4
+        env: { TEKLIF_FILE: /tmp/teklif.json }
         run: node tools/feed/sepet-teklif.js
+      # Mağaza kampanyaları (tools/kampanya): mağazanın kendi sayfasından, bitiş tarihi ve koşuluyla. Okunamazsa ürün güncellemesi etkilenmez;
+      # önceki okuma en çok 36 saat gösterilir, biten kampanya her durumda çıkar (yayın adımındaki yaz.js).
+      - name: Mağaza kampanyalarını oku
+        if: ${{ steps.feed.outputs.degisti != '0' }}
+        continue-on-error: true
+        timeout-minutes: 4
+        env: { TEKLIF_FILE: /tmp/teklif.json }
+        run: node tools/kampanya/test.js && node tools/kampanya/oku.js
       # Fiyat alarmları: son fiyatlar bildirim sunucusuna (api/bildirim.js) bırakılır, bildirimi o gönderir (sessiz saatte sabaha
       # erteler). Sunucuya ulaşılamazsa gündüz eski yoldan gönderilir. FCM_SERVICE_ACCOUNT gizli değişkeni yoksa hiçbir şey yapmaz.
       - name: Fiyat alarmları
@@ -154,6 +163,7 @@ jobs:
           git config user.name "dipbu-bot"
           git config user.email "dipbu-bot@users.noreply.github.com"
           mkdir -p /tmp/yeni && cp data/products.js data/yenileme.json tools/feed/last-run.json /tmp/yeni/ && cp -r data/detay /tmp/yeni/detay
+          cp data/kampanya.json /tmp/yeni/ || true
           for deneme in 1 2 3 4; do
             git fetch -q origin main
             git reset -q --hard origin/main
@@ -161,6 +171,8 @@ jobs:
             cp /tmp/yeni/yenileme.json data/yenileme.json
             cp /tmp/yeni/last-run.json tools/feed/last-run.json
             mkdir -p data/detay && cp /tmp/yeni/detay/*.js data/detay/
+            cp /tmp/yeni/kampanya.json data/kampanya.json || true
+            node tools/kampanya/yaz.js || echo "Kampanyalar yazılamadı, ürünler yayınlanır"
             node tools/validate.js
             node tools/build-pages.js
             git add -A

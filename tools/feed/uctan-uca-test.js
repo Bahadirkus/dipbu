@@ -18,7 +18,7 @@ let cikti = "";
 const calis = ek => execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
   env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }, ek) });
 try {
-  fs.writeFileSync(path.join(T, "b.json"), JSON.stringify({ v: 1, u: {}, sp: { "https://www.ms.com/urun-301": [Math.floor(Date.now() / 6e4) - 60, 679.92, 799.9, 679.92, "", 1], "https://www.ms.com/urun-302": [Math.floor(Date.now() / 6e4) - 60, 2499.92, 2999.9, 2499.92, "", 1] } }));
+  fs.writeFileSync(path.join(T, "b.json"), JSON.stringify({ v: 1, u: {}, r: { "https://www.jeanslab.com/mont-p-401": "Gri" }, sp: { "https://www.ms.com/urun-301": [Math.floor(Date.now() / 6e4) - 60, 679.92, 799.9, 679.92, "", 1], "https://www.ms.com/urun-302": [Math.floor(Date.now() / 6e4) - 60, 2499.92, 2999.9, 2499.92, "", 1] } }));
   cikti = calis({ BEDEN_FILE: path.join(T, "b.json") });
 } catch (e) { console.log("KALDI: feed hattı çöktü\n" + String(e.stdout || "").slice(-600) + String(e.stderr || "").slice(-600)); process.exit(1); }
 const w = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => /^koton-/.test(f)).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w));
@@ -32,10 +32,16 @@ const ck = Object.values(w3.KATALOG || {}).flatMap(o => (o.r || []).map(r => Obj
 let HJ = {}; try { HJ = JSON.parse(fs.readFileSync(path.join(T, "h.json"), "utf8")); } catch (e) {}
 // Dipbu Home ve seçili markalı mağazalar: mağazanın bütün katalog dosyaları (renk dosyaları hariç)
 const katOf = s => { const w4 = {}; fs.readdirSync(path.join(T, "data", "katalog")).filter(f => f.startsWith(s + "-")).forEach(f => new Function("window", fs.readFileSync(path.join(T, "data", "katalog", f), "utf8"))(w4)); return w4.KATALOG || {}; };
-const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KF = katOf("fitmoda"), KSL = katOf("slazenger"), KFL = katOf("flo");
+const KT = katOf("tac"), KM = katOf("madamecoco"), KK = katOf("kutahyaporselen"), KN = katOf("modanisa"), KG = (w => { try { new Function("window", fs.readFileSync(path.join(T, "data", "katalog", "gizli.js"), "utf8"))(w); } catch (e) {} return w.KATGIZLI || {}; })({}), KF = Object.fromEntries(Object.entries(KG).filter(([k]) => k.startsWith("fitmoda|"))),   // Fitmoda feed'de beden vermez: ürünleri gizli.js'te
+   KSL = katOf("slazenger"), KFL = katOf("flo");
 const duzRow = K => Object.values(K).flatMap(o => o.r.map(a => ({ n: a[0], now: a[1], u: o.ub + a[3], im: JSON.stringify(a), sz: a[6] }))), SA = duzRow(katOf("konyalisaat")).filter(x => /PWG/.test(x.n)), SP = duzRow(katOf("sportive")).filter(x => /Monarch/.test(x.n));
 const bul = (K, k, re) => (((K[k] || {}).r) || []).find(a => re.test(a[0])) || null;
+const JL = duzRow(katOf("jeanslab")), KD = (() => { try { return JSON.parse(fs.readFileSync(path.join(T, "data", "katalog", "denetim-kategori.json"), "utf8")); } catch (e) { return { s: {} }; } })();
 const T2 = [
+  ["okuma denetimi (izle) last-run.json'a yazılır: her mağaza var, sağlam mağazada sorun yok", (() => { const z = JSON.parse(fs.readFileSync(path.join(T, "tools", "feed", "last-run.json"), "utf8")).izle || { m: {} }; return require("./stores.json").every(c => z.m[c.store]) && !z.m.koton.d && z.m.koton.s.slice(-1)[0] > 0 && Array.isArray(z.t.l); })()],
+  ["Jeanslab: adı yalnız MONT olan ürün renk (sayfadan) ve kimin için olduğuyla yazılır; rengi okunmamış olanda renk uydurulmaz, ikisi tek model sayılmaz", JL.some(x => x.n === "GRİ ERKEK MONT" && /p-401$/.test(x.u) && /"Gri"/.test(x.im)) && JL.some(x => x.n === "ERKEK MONT" && /p-402$/.test(x.u))],
+  ["30 bedenli ürünün bütün bedenleri katalogda", duzRow(katOf("gap")).some(x => /Yüksek Bel Jean/.test(x.n) && x.sz.length === 30)],
+  ["kategori denetimi: mağaza başına ürün, yol çelişkisi ve tanınmayan tür sayısı yazılıyor", KD.s.jeanslab && KD.s.jeanslab.n > 1 && KD.s.jeanslab.yok["YENİ BÖLÜM"] === 1 && !KD.s.tac],
   ["aynı grupta adı farklı satır başka ürün sayılır, renk olarak eklenmez", !Object.values(rn.m).some(l => l.some(a => /Koşu/.test(a[0]))) && !(pw.DEALS || []).some(x => x.s === "colins" && /Koşu/.test(x.n))],
   ["renk birleştirme: iki renk katalogda aynı model kimliğiyle", sw.length === 2 && !!sw[0][10] && sw[0][10] === sw[1][10]],
   ["renk birleştirme: dip listesinde modelin yalnızca bir rengi", (pw.DEALS || []).filter(x => x.s === "colins" && /Sweatshirt/.test(x.n)).length === 1],
@@ -63,7 +69,8 @@ const T2 = [
   ["dip listesi: renk paleti yazılmış (14 renk)", Array.isArray(pw.RENKLER) && pw.RENKLER.length === 14 && pw.RENKLER[0][0] === "siyah"],
   /* Her mağaza katalogda (indirimi olmayan mağaza da: Taç, Linens, Modanisa feed'inde indirimli fiyat yok; dip listesine
      yalnızca ölçülen düşüş ya da mağazanın %30+ indirimi girer) */
-  ["hat stores.json'daki her mağazayı işledi (her mağaza katalog dizininde)", require("./stores.json").every(c => ((w2.KATINDEX || {}).m || {})[c.store])],
+  ["hat stores.json'daki her mağazayı işledi (her mağaza katalog dizininde ya da gizli.js'te)", require("./stores.json").every(c => ((w2.KATINDEX || {}).m || {})[c.store] || Object.keys(KG).some(k => k.startsWith(c.store + "|")))],
+  ["bedeni bildirilmeyen ürün (Fitmoda) hiçbir listede ve sayımda yok, kaydı gizli.js'te", !Object.keys(katOf("fitmoda")).length && !((w2.KATINDEX || {}).m || {}).fitmoda && Object.keys(KF).length > 1 && !fs.readFileSync(path.join(T, "data", "products.js"), "utf8").includes("fitmoda.com")],
   ["tişört: renk feed'den geliyor", satir("koton|tisort")[9] === "SİYAH"],
   ["tişört: stoktaki iki beden", JSON.stringify(satir("koton|tisort")[6]) === '["S","M"]'],
   ["bot: üç renkli modelde kartta gösterilen seçeneğin rengi yazılıyor (diğer renkler değil)", satir("koton|bot")[9] === "Kahverengi"],
