@@ -241,7 +241,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   // Hotiç: kart bölümü görünmeyen adres adımında yalnız eski adres kayıtlı ve seçili; "Ödeme adımına geç"e basılmadan yeni adres açılır
   for (const [ad, yazan, acar] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "Yayla, 1539. Cadde Park Vega No 6", 0]]) is.push((async () => {
     const p = odeme('<label><input type="radio" name="address" checked>' + yazan + '</label> <button id="y">Yeni adres ekle</button> <button id="g">Ödeme adımına geç</button>'), y = say(p, "#y"), g = say(p, "#g"); p.basla(); await bekle(10000);
-    bak("adres adımı, kayıtlı " + ad, acar ? y.n === 1 && g.n === 0 : y.n === 0 && g.n > 0, y.n + "/" + g.n + " " + kayit(p)); await son(p);
+    bak("adres adımı, kayıtlı " + ad, acar ? y.n > 0 && g.n === 0 && p.msj.includes("manual") : y.n === 0 && g.n > 0, y.n + "/" + g.n + " " + kayit(p)); await son(p);
   })());
   // 8) Mağaza telefonu kayıtlı üyeye ait sayarsa beklenmeden bırakılır
   is.push((async () => {
