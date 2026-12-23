@@ -57,6 +57,9 @@ async function uygulama() {
   ok("eklentiler", await p.js(`["StoreCart","DipbuSatin","Browser","Share","Haptics","LocalNotifications"].every(n=>Capacitor.isPluginAvailable(n))`), await p.js("Capacitor.getPlatform()+' '+Object.keys(Capacitor.Plugins).join(',')"));
   const n = await kadar(() => p.js("document.querySelectorAll('.pcard').length"), 40000); ok("ürünler geliyor", n > 0, n + " kart");
   await bekle(2500); foto("01-ana");
+  // İlk açılışta kendiliğinden gelen pencere: geri tuşu onu kapatır, sayfa kalır
+  const PEN = "!!document.querySelector('#sheet')", ilk = await kadar(() => p.js(PEN), 20000); await bekle(800); foto("01b-ilk-pencere");
+  if (ilk) { tus("KEYCODE_BACK"); ok("geri: açık pencereyi kapatır, uygulama kalır", await kadar(() => p.js("!document.querySelector('#sheet')"), 5000) && /app\.dipbu/.test(onde())); } else ok("ilk açılış penceresi geliyor", false);
   await p.js("[...document.querySelectorAll('#sheet [data-close-sheet],#consent button')].forEach(b=>b.click())"); await bekle(800);
   const g = JSON.parse(await p.js(`(()=>{const d=document.createElement("div");d.style.cssText="position:fixed;top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.body.append(d);const c=getComputedStyle(d),t=document.querySelector("#tabbar"),r=t&&t.getBoundingClientRect(),b=document.querySelector(".appbar"),br=b&&b.getBoundingClientRect(),s=JSON.stringify({ust:c.top,alt:c.paddingBottom,ih:innerHeight,sh:screen.height,sekmeAlt:r&&r.bottom,bas:br&&br.top,tasma:document.documentElement.scrollWidth-innerWidth});d.remove();return s})()`));
   ok("ekran kenarları", g.sekmeAlt <= g.ih + 1 && g.tasma <= 1, JSON.stringify(g));
@@ -68,13 +71,24 @@ async function uygulama() {
   await p.js("location.hash='#/profil'"); await bekle(1500); foto("03-profil");
   await p.js("location.hash='#/sepet'"); await bekle(1200); foto("04-sepet");
   await p.js("location.hash='#/ai'"); await bekle(1800); foto("05-ai");
-  await p.js("location.hash='#/magazalar'"); await bekle(1500); foto("06-magazalar");
+  await p.js("location.hash='#/kategoriler'"); await bekle(1500); foto("06-kategoriler");
   await p.js("location.hash='#/'"); await bekle(1500);
-  if (await dokun(p, ".fbar [data-fopen]")) {
+  if (await dokun(p, "[data-fopen]")) {
     const v = await p.js("!!document.getElementById('sheet')");
-    if (v) { foto("07-pencere"); const h = await p.js("location.hash"); tus("KEYCODE_BACK"); await bekle(1200); ok("geri: açık pencereyi kapatır, sayfa kalır", await p.js("!document.querySelector('#sheet.open')") && await p.js("location.hash") === h, h); }
+    if (v) { foto("07-pencere"); const h = await p.js("location.hash"); tus("KEYCODE_BACK"); await bekle(1200); ok("geri: açık pencereyi kapatır, sayfa kalır", await p.js("!document.querySelector('#sheet')") && await p.js("location.hash") === h, h); }
     else ok("süzgeç penceresi açılıyor", false);
-  }
+  } else ok("süzgeç düğmesi", false);
+  // Adres formu: klavye açılınca yazılan kutu klavyenin altında kalmaz
+  await p.js("location.hash='#/profil'"); await bekle(1500); const KUTU = "#sheet input:not([type=hidden]):not([type=checkbox])";
+  for (let i = 0; i < 2 && !(await p.js(`!!document.querySelector('${KUTU}')`)); i++) await dokun(p, i ? "[data-adr-yeni]" : "[data-adr-liste],[data-adr-yeni]");
+  if (await p.js(`!!document.querySelector('${KUTU}')`)) {
+    const once = await p.js("innerHeight"); await p.js(`(()=>{const l=[...document.querySelectorAll('${KUTU}')].filter(e=>e.getClientRects().length);l[l.length-1].setAttribute("data-deneme","1")})()`);
+    await dokun(p, "[data-deneme]"); await bekle(2500); foto("07b-adres-klavye");
+    const k = JSON.parse(await p.js(`(()=>{const r=document.querySelector("[data-deneme]").getBoundingClientRect(),v=visualViewport;return JSON.stringify({kutuAlt:Math.round(r.bottom),gorunen:Math.round(v.height+v.offsetTop),once:${once},odak:document.activeElement===document.querySelector("[data-deneme]")})})()`));
+    ok("adres formu: klavye kutuyu örtmüyor", k.odak && k.gorunen < k.once - 100 && k.kutuAlt <= k.gorunen, JSON.stringify(k));
+    tus("KEYCODE_BACK"); await bekle(1000); if (await p.js(PEN)) { tus("KEYCODE_BACK"); await bekle(1000); } await p.js("[...document.querySelectorAll('#sheet [data-close-sheet]')].slice(0,1).forEach(b=>b.click())"); await bekle(600);
+  } else { foto("07b-adres-klavye"); ok("adres formu açılıyor", false); }
+  await p.js("location.hash='#/'"); await bekle(1000);
   for (let i = 0; i < 25 && /app\.dipbu/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(500); }
   ok("geri: geçmiş bitince uygulama arkaya gider, kapanmaz", !/app\.dipbu/.test(onde()) && !!adbS("shell", "pidof", PK).trim(), onde());
   p.kapat(); baslat(); await bekle(1500); p = await uyg();
@@ -102,7 +116,8 @@ async function uygulama() {
   // Koyu tema: uygulama açık renkli kalır
   adbS("shell", "cmd", "uimode", "night", "yes"); await bekle(1500); adb("shell", "am", "force-stop", PK); p.kapat(); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length"), 30000); await bekle(1500);
   ok("telefon koyu temadayken açık renk", !(await p.js("matchMedia('(prefers-color-scheme: dark)').matches"))); foto("11-koyu-tema"); adbS("shell", "cmd", "uimode", "night", "no");
-  // Büyük yazı
+  const cubuk = adbS("shell", "dumpsys", "window", "windows").split(/\n\s*Window #/).find(x => /app\.dipbu\/\S*MainActivity\}/.test(x.split("\n")[0])) || "";
+  ok("koyu temada durum çubuğu okunuyor", /LIGHT_STATUS_BARS/.test(cubuk), (cubuk.match(/apr=\S+.*/) || [""])[0]);
   ok("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | ")); p.kapat();
 }
 
