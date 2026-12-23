@@ -150,7 +150,12 @@ window.DIPBU_DRV = function (CFG) {
     // Fitmoda misafir formunun gönder düğmesi e-postaya kod yollayabiliyor: form dolar, düğmeye kullanıcı basar
     if (/^fitmoda$/.test(CFG.store || "") && S.misafir && /^siparise devam( et)?$/.test(txt(el)) && [].slice.call(document.querySelectorAll("input")).some(function (x) { return gorunur(x) && /^(eposta|tel)$/.test(kindOf(x)); })) { S.kodDur = "Mağaza onay kodu gönderebilir. Siparişe devam et'e bas, kod gelirse gir."; save(); note("kod ekrani: basilmadi"); return false; }
     // Saat&Saat misafir siparişte adres kaydedilirken telefona kod gönderiyor: adres yazılır, "Kaydet"e kullanıcı basar. Adres formu kapandıktan (kod girildikten) sonra "Devam et" ile sürer
-    if (/^saatsaat$/.test(CFG.store || "") && !CART_RX.test(here()) && ad === "ilerle" && [].slice.call(document.querySelectorAll("input,textarea,select")).some(function (x) { return gorunur(x) && kindOf(x); })) { S.kodDur = "Mağaza onay kodu gönderecek. Kaydet'e bas, gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
+    if (/^saatsaat$/.test(CFG.store || "") && !CART_RX.test(here()) && ad === "ilerle") {
+      // Sayfada e-posta ve fatura formu ayrıca açık durur: yalnız teslimat formuna bakılır. O kapandıysa kod girilmiştir; öteki formların düğmesine basılmaz
+      var tf = document.querySelector("form#shipping_address"), acik = [].slice.call((tf || document).querySelectorAll("input,textarea,select")).some(function (x) { return gorunur(x) && kindOf(x); });
+      if (!acik && el.closest("form#login,form#billing_address,form#giftmessage")) return false;
+      if (acik) { S.kodDur = "Mağaza onay kodu gönderecek. Kaydet'e bas, gelen kodu gir."; save(); note("kod ekrani: basilmadi"); return false; }
+    }
     if (n.c >= 2 || (n.c && Date.now() - n.t < 6000)) { if (n.c >= 2) note("tekrar basilmadi: " + (ad || txt(el).slice(0, 30))); return false; }
     S.bas[k] = { c: n.c + 1, t: Date.now() }; save();
     try { el.scrollIntoView({ block: "center" }); } catch (e) {}
@@ -988,6 +993,8 @@ window.DIPBU_DRV = function (CFG) {
     }
     return 1;
   }
+  // Sipariş düğmesi bu sayfadaysa (Saat&Saat: tek sayfa, kart bölümü henüz kilitli) satış sözleşmesi de siparişin onayıdır
+  function siparisVar() { return CFG.store === "saatsaat" && !CART_RX.test(here()) && [].slice.call(document.querySelectorAll("button,input[type=submit],[role=button]")).some(function (b) { return vis(b) && !b.closest("header,footer,nav") && /^(siparisi (tamamla|onayla|ver)|siparis ver|odemeyi tamamla|simdi ode)$/.test(txt(b)); }); }
   function consents(root) {       // zorunlu sözleşme/bilgilendirme kutuları; pazarlama ve ileti izinlerine dokunulmaz
     [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).forEach(function (c) {
       if (c.checked || done.get(c) || !(vis(c) || vis(c.closest("label") || c.parentElement))) return;
@@ -997,7 +1004,7 @@ window.DIPBU_DRV = function (CFG) {
       var must = c.required || /confirm|agreement|sozlesme|contract|kvkk/.test(fold(c.getAttribute("name") || "")) || /okudum|onayliyorum|kabul ediyorum|aydinlatma|on bilgilendirme|mesafeli|sozlesme/.test(lab);
       if (!must || soluk(c)) return;
       // Kart adımındaki satış sözleşmesi onayı siparişin son onayıdır: kullanıcı ödemeyi yaparken kendisi işaretler
-      if (/mesafeli|on bilgilendirme|satis sozlesmesi/.test(lab) && payReady()) return;
+      if (/mesafeli|on bilgilendirme|satis sozlesmesi/.test(lab) && (payReady() || siparisVar())) return;
       done.set(c, 1); c.click(); if (!c.checked) { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }
     });
   }
@@ -1083,6 +1090,8 @@ window.DIPBU_DRV = function (CFG) {
   var ADKAYDET = /^(kaydet|ekle|adresi (kaydet|ekle)|kaydet ve devam( et)?|adres ekle ve devam et)$/;
   function adresAcik(idle) {
     var l = [].slice.call(document.querySelectorAll("input,textarea")).filter(function (el) { return gorunur(el) && kindOf(el) === "adres"; });
+    // Saat&Saat: fatura formu teslimat kapandıktan sonra da açık kalır, kart adımını gizlemesin
+    if (CFG.store === "saatsaat" && document.querySelector("form#shipping_address")) l = l.filter(function (el) { return !el.closest("form#billing_address"); });
     if (!l.length) return false;
     return l.some(function (el) { return !el.value; }) || !!findBtn(document, ADKAYDET) || !!acikPencere() || idle < 7;
   }
