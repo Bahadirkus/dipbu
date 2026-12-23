@@ -79,14 +79,14 @@ async function uygulama() {
     else ok("süzgeç penceresi açılıyor", false);
   } else ok("süzgeç düğmesi", false);
   // Adres formu: klavye açılınca yazılan kutu klavyenin altında kalmaz
-  await p.js("location.hash='#/profil'"); await bekle(1500); const KUTU = "#sheet input:not([type=hidden]):not([type=checkbox])";
-  for (let i = 0; i < 2 && !(await p.js(`!!document.querySelector('${KUTU}')`)); i++) await dokun(p, i ? "[data-adr-yeni]" : "[data-adr-liste],[data-adr-yeni]");
+  await p.js("location.hash='#/adres/yeni'"); await bekle(2000); const KUTU = "#addr-form [name=etk]";
   if (await p.js(`!!document.querySelector('${KUTU}')`)) {
+    ok("il listesi paketten geliyor", await kadar(() => p.js("document.querySelector('#addr-form [name=il]').options.length>80"), 8000));
     const once = await p.js("innerHeight"); await p.js(`(()=>{const l=[...document.querySelectorAll('${KUTU}')].filter(e=>e.getClientRects().length);l[l.length-1].setAttribute("data-deneme","1")})()`);
     await dokun(p, "[data-deneme]"); await bekle(2500); foto("07b-adres-klavye");
-    const k = JSON.parse(await p.js(`(()=>{const r=document.querySelector("[data-deneme]").getBoundingClientRect(),v=visualViewport;return JSON.stringify({kutuAlt:Math.round(r.bottom),gorunen:Math.round(v.height+v.offsetTop),once:${once},odak:document.activeElement===document.querySelector("[data-deneme]")})})()`));
-    ok("adres formu: klavye kutuyu örtmüyor", k.odak && k.gorunen < k.once - 100 && k.kutuAlt <= k.gorunen, JSON.stringify(k));
-    tus("KEYCODE_BACK"); await bekle(1000); if (await p.js(PEN)) { tus("KEYCODE_BACK"); await bekle(1000); } await p.js("[...document.querySelectorAll('#sheet [data-close-sheet]')].slice(0,1).forEach(b=>b.click())"); await bekle(600);
+    const k = JSON.parse(await p.js(`(()=>{const r=document.querySelector("[data-deneme]").getBoundingClientRect(),v=visualViewport;return JSON.stringify({kutuAlt:Math.round(r.bottom),gorunen:Math.round(v.height+v.offsetTop),once:${once},odak:document.activeElement===document.querySelector("[data-deneme]"),ortulu:!!(document.elementFromPoint(r.x+20,r.bottom-8)||document.body).closest(".actionbar,#tabbar")})})()`));
+    ok("adres formu: klavye kutuyu örtmüyor", k.odak && !k.ortulu && k.gorunen < k.once - 100 && k.kutuAlt <= k.gorunen, JSON.stringify(k));
+    tus("KEYCODE_BACK"); await bekle(1000);
   } else { foto("07b-adres-klavye"); ok("adres formu açılıyor", false); }
   await p.js("location.hash='#/'"); await bekle(1000);
   for (let i = 0; i < 25 && /app\.dipbu/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(500); }
