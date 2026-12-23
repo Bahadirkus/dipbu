@@ -380,6 +380,7 @@ final class MagazaEkrani extends ComponentDialog {
             if (kapandi) return;
             sayfaNo++;
             yuklemeHata = false;
+            v.setVisibility(View.VISIBLE);
             acikSayfa = url;
             adresYaz();
             if ("Sayfa açılamadı".equals(durumYazi)) soyle("");      // sonraki sayfa açıldıysa eski uyarı kalmasın
@@ -441,6 +442,9 @@ final class MagazaEkrani extends ComponentDialog {
         if (kapandi) return;
         kayit("yukleme hatasi: " + neden);
         yuklemeHata = true;
+        // Android'in İngilizce hata sayfası (uzun adresle) gösterilmez: iPhone'daki gibi boş sayfa, üstte "Sayfa açılamadı"
+        web.setVisibility(View.INVISIBLE);
+        adresGoster(false);
         if (i.entry != null && evre == 0 && girisNo < 2 && !magazada(adresi)) {
             int g = girisNo;
             sonra(300, () -> { if (g == girisNo) girisIlerle(); });      // hata sayfası yerleşsin, yeni yüklemeyi kesmesin
@@ -686,7 +690,7 @@ final class MagazaEkrani extends ComponentDialog {
     private boolean guvenli() { return acikSayfa != null && acikSayfa.startsWith("https://") && !yuklemeHata; }
 
     private void adresGoster(boolean acik) {
-        boolean g = acik && acikSayfa != null && !TextUtils.isEmpty(Uri.parse(acikSayfa).getHost());
+        boolean g = acik && !yuklemeHata && acikSayfa != null && !TextUtils.isEmpty(Uri.parse(acikSayfa).getHost());
         adres.setVisibility(g ? View.VISIBLE : View.GONE);
         baslik.setVisibility(g ? View.INVISIBLE : View.VISIBLE);
     }
