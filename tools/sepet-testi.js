@@ -178,7 +178,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   })());
   // 7a) Mağaza sepetindeki gerçek tutar (Hatemoğlu: Dipbu 7.984, mağazanın sepeti 5.738): özet satırları birbirini doğrularsa bildirilir, yoksa boş kalır
   const adet = '<input name="qty" value="1">', oz = (...l) => l.map(([a, b]) => "<div><span>" + a + "</span><span>" + b + "</span></div>").join("");
-  for (const [ad, ozet, beklenen, sz] of [
+  for (const [ad, ozet, beklenen, sz, yok] of [
     ["ara toplam, indirim, bedava kargo", oz(["Ara Toplam", "7.984,00 TL"], ["Sepette indirim", "-2.246,00 TL"], ["Kargo", "Ücretsiz"], ["Genel Toplam", "5.738,00 TL"]), 5738],
     ["kargo toplamdan ayrılır", oz(["Ara Toplam", "₺1.000,00"], ["Kargo Ücreti", "₺79,99"], ["Toplam", "₺1.079,99"]), 1000],
     ["ara toplam indirimli yazılmışsa", oz(["Sepet Tutarı", "900 TL"], ["Kampanya indirimi", "100 TL"], ["Toplam", "900 TL"]), 900],
@@ -186,8 +186,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     ["üstü çizili fiyat doğrulama sayılmaz", '<p><del>5.738,00 TL</del></p>' + oz(["Toplam", "5.738,00 TL"]), null],
     ["satırlar tutmuyor", oz(["Ara Toplam", "7.984,00 TL"], ["Genel Toplam", "5.738,00 TL"]), null],
     ["iki ayrı toplam yazıyor", oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"], ["Genel Toplam", "950 TL"]), null],
+    ["adet yalnız başlıkta yazıyor", "<h1>Sepetim (1)</h1>" + oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), 900, "", 1],
+    ["başlıktaki adet tutmuyor", "<h1>Sepetim (2)</h1>" + oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), null, "", 1],
     ["beden okunamadı", oz(["Ara Toplam", "900 TL"], ["Toplam", "900 TL"]), null, "38"]]) is.push((async () => {
-    const p = sepette("1 adet</span>" + adet + "<span>", sz || "", ozet); await bekle(6000);
+    const p = sepette((yok ? "Kot" : "1 adet") + "</span>" + (yok ? "" : adet) + "<span>", sz || "", ozet); await bekle(6000);
     const r = p.msj.filter(m => m.startsWith("res:")).map(m => JSON.parse(m.slice(4))).pop() || {};
     bak("mağaza tutarı: " + ad, (r.total == null ? null : r.total) === beklenen && (sz || p.og.n > 0), JSON.stringify(r) + " " + kayit(p)); await son(p);
   })());
@@ -223,6 +225,18 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     const p = odeme("<form>" + mahli + '<div><label>Adres</label><textarea name="acik">Kısa Sok No 1 D 2</textarea><p id="h">En fazla 200 karakter girebilirsiniz.</p></div></form><button id="k">Kaydet</button>'), d = p.w.document, x = d.querySelector("textarea"), b = say(p, "#k");
     x.addEventListener("focusout", () => { d.getElementById("h").textContent = x.value.length > 200 ? "En fazla 200 karakter girebilirsiniz." : ""; }); p.basla(); await bekle(4000);
     bak("adres sınırı: kullanıcının düzelttiği metin kalır, eski hata kalkar", x.value === "Kısa Sok No 1 D 2" && !d.getElementById("h").textContent && b.n > 0, x.value + " " + b.n + " " + kayit(p)); await son(p);
+  })());
+  // JeansLab: sınır kutuda yazmaz, hatası 200 der ama 100'den uzununu reddeder; MUI kutusunun gizli bir ikinci kutusu vardır.
+  // Dipbu'daki adres uzun, kullanıcı mağazada kısaltmış: "Devam et" aynı uyarıda yeniden durmaz, kaydeder
+  for (const [ad, kutu, durur] of [["uzun adres kaydedilmeden durur", "", 1], ["kısaltılınca Devam et sürer", "Kısa Sok No 1 D 2", 0]]) is.push((async () => {
+    const p = odeme("<form>" + mahli + '<div><label>Adres</label><div><textarea name="streetAddress">' + kutu + '</textarea><textarea aria-hidden="true" readonly></textarea></div><p></p></div></form><button id="k">Kaydet</button>', { store: "jeanslab", addr: Object.assign({}, ADR, { adres: "Uzun yazılmış uydurma deneme yolu tarifi " .repeat(3) + "No 12" }) }), b = say(p, "#k");
+    p.basla(); await bekle(4000);
+    bak("adres sınırı: JeansLab, " + ad, durur ? b.n === 0 && /en çok 100 karakter/.test(p.w.document.body.textContent) : b.n > 0 && !/Adresin bu mağaza için uzun/.test(p.w.document.body.textContent), b.n + " " + kayit(p)); await son(p);
+  })());
+  // Mağazada kayıtlı eski adres aynı sokakla başlasa da kapı ya da daire numarası farklıysa bizim adres sayılmaz: yeni adres açılır
+  for (const [ad, yazan, acar] of [["daire farklı", "Yayla, 1539. Cadde Park Vega No 6 D 4, Keçiören", 1], ["kapı farklı", "Yayla, 1539. Cadde Park Vega No 61, Keçiören", 1], ["aynı adres", "Yayla, 1539. Cadde Park Vega No 6 D: 12, Keçiören", 0], ["kısaltılmış aynı adres", "1539. Cadde Park Vega…", 0], ["kısaltılmış başka adres", "1539. Cadde Park Orman…", 1]]) is.push((async () => {
+    const p = odeme('<p>' + yazan + '</p><button id="y">Yeni adres ekle</button><h2>Ödeme yöntemi</h2><form><input name="cardnumber"></form>', { addr: Object.assign({}, ADR, { adres: "1539. Cadde Park Vega No 6 D 12" }) }), y = say(p, "#y"); p.basla(); await bekle(7000);
+    bak("kayıtlı adres: " + ad, acar ? y.n === 1 : y.n === 0 && /kart adimi/.test(kayit(p)), y.n + " " + kayit(p)); await son(p);
   })());
   // 8) Mağaza telefonu kayıtlı üyeye ait sayarsa beklenmeden bırakılır
   is.push((async () => {
