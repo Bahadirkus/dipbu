@@ -11,6 +11,7 @@ on:
       urun: { description: "Katalog yerine denenecek ürünler: mağaza>adres|beden|ad (birden çoksa ;; ile ayrılır)", required: false, default: "" }
       ekran: { description: "Ekran boyu ve yoğunluğu, ör. 720x1280@320 (küçük telefon), 1344x2992@480 (büyük)", required: false, default: "" }
       surum: { description: "Android sürümü (API), ör. 34", required: false, default: "" }
+      ortak: { description: "1: mağazaya ortaklık bağlantısıyla girilir (mağaza başına bir kez yeter)", required: false, default: "" }
       dokum: { description: "1: geçse de ekran görüntülerini günlüğe yaz", required: false, default: "" }
       gercek: { description: "Gerçek Firebase dosyasıyla (1): bildirim adresi gerçekten alınır, deneme sonunda kayıt kapatılır", required: false, default: "" }
   pull_request:
@@ -29,6 +30,7 @@ jobs:
       MAGAZALAR: ${{ inputs.magazalar }}
       GERCEK: ${{ inputs.gercek }}
       URUN: ${{ inputs.urun }}
+      ORTAK: ${{ inputs.ortak }}
       BOLUM: ${{ inputs.bolum }}
       YALNIZ_MAGAZA: ${{ inputs.yalniz }}
       ANDROID_AVD_HOME: /home/runner/avd
