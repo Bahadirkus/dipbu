@@ -56,14 +56,46 @@ public class DipbuGeriPlugin: CAPPlugin, CAPBridgedPlugin {
     override public func load() {
         DispatchQueue.main.async { [weak self] in
             self?.bridge?.webView?.allowsBackForwardNavigationGestures = true
+            self?.kenarBul()
+            self?.yaridanSonraTamamla()
             self?.uygula(false)
         }
     }
 
-    private func uygula(_ acik: Bool) {
-        for case let g as UIScreenEdgePanGestureRecognizer in bridge?.webView?.gestureRecognizers ?? [] {
-            g.isEnabled = acik && g.edges == .left
+    // iOS 26 her yön için iki tanıyıcı ekler: kenardan başlayan ve (kapalı gelen) ekranın ortasından başlayan. İkincisi hiç açılmaz: galeriler ve yatay şeritler ortadan kaydırılıyor.
+    private var kenar: [UIScreenEdgePanGestureRecognizer] = []
+    private func kenarBul() {
+        for case let g as UIScreenEdgePanGestureRecognizer in bridge?.webView?.gestureRecognizers ?? [] where g.isEnabled {
+            if g.edges == .left { kenar.append(g) } else { g.isEnabled = false }
         }
+    }
+
+    // iOS'un kendi uygulamalarında sayfa yarıyı geçince bırakılırsa geri gidilir; web görünümünde ise parmak yavaşlayarak bırakılırsa %80'de bile geri kapanıyor.
+    // iOS kararı parmağın hızına bakarak veriyor: hız sorulduğunda, yarı geçilmişse ve parmak geri çekilmiyorsa "ileri doğru hızlı" yanıtı verilir.
+    // Resmi bir ayarı yok; iOS bir gün başka türlü karar verirse bu bölüm etkisiz kalır ve hareket Safari'deki gibi çalışır.
+    private func yaridanSonraTamamla() {
+        for g in kenar {
+            guard let asil: AnyClass = object_getClass(g) else { continue }
+            let ad = "DipbuGeri_" + NSStringFromClass(asil), sec = #selector(UIPanGestureRecognizer.velocity(in:))
+            guard let m = class_getInstanceMethod(asil, sec) else { continue }
+            var yeni: AnyClass? = NSClassFromString(ad)
+            if yeni == nil, let c = objc_allocateClassPair(asil, ad, 0) {
+                typealias Hiz = @convention(c) (UIPanGestureRecognizer, Selector, UIView?) -> CGPoint
+                let onceki = unsafeBitCast(method_getImplementation(m), to: Hiz.self)
+                let blok: @convention(block) (UIPanGestureRecognizer, UIView?) -> CGPoint = { g, v in
+                    var h = onceki(g, sec, v)
+                    if g.state == .changed || g.state == .ended, let en = g.view?.bounds.width, en > 0, g.translation(in: g.view).x > en / 2, h.x > -50 { h.x = max(h.x, 1500) }
+                    return h
+                }
+                class_addMethod(c, sec, imp_implementationWithBlock(blok), method_getTypeEncoding(m))
+                objc_registerClassPair(c); yeni = c
+            }
+            if let c = yeni { object_setClass(g, c) }
+        }
+    }
+
+    private func uygula(_ acik: Bool) {
+        kenar.forEach { $0.isEnabled = acik }
     }
 
     @objc func izin(_ call: CAPPluginCall) {
