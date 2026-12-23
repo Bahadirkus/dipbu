@@ -1,0 +1,67 @@
+name: Android denemesi (emülatör)
+# Android uygulamasını derler, emülatöre kurar ve dener (tools/android-deneme.mjs): açılış, geri tuşu, bildirim, giriş penceresi, kamera,
+# yüz modeli. Android'e dokunan pull request'te kendiliğinden döner. Elle başlatılınca mağaza adı yazılırsa sepet akışı o mağazada da
+# denenir (mağaza başına bir açılış, sipariş verilmez). Ekran görüntüleri ve kayıtlar çalışmanın "android-deneme" ekindedir.
+on:
+  workflow_dispatch:
+    inputs:
+      magazalar: { description: "Sepeti de denenecek mağazalar (boşlukla ayrılır, ör. puma dagi)", required: false, default: "" }
+      yalniz: { description: "Yalnız mağazalar (1)", required: false, default: "" }
+  pull_request:
+    branches: [main]
+    paths: ["mobile/**", "tools/android-deneme.mjs", ".github/workflows/android-deneme.yml"]
+permissions:
+  contents: read
+concurrency: { group: "android-deneme-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      IMAJ: "system-images;android-36;google_apis;x86_64"
+      MAGAZALAR: ${{ inputs.magazalar }}
+      YALNIZ_MAGAZA: ${{ inputs.yalniz }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Emülatör kurulumu (arkada)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1); AM=$(dirname "$SM")/avdmanager
+          (yes | "$SM" "$IMAJ" emulator platform-tools > /tmp/sdk.log 2>&1; echo no | "$AM" create avd -n deneme -k "$IMAJ" -d pixel_6 >> /tmp/sdk.log 2>&1; echo $? > /tmp/avd.bitti) &
+      - name: Derle (geliştirme ve yayın)
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund && node build-www.js
+          # Bildirim eklentisi de derlemede denensin: gerçek dosya yoksa uydurma bir dosya konur (yalnız bu denemede, hiçbir yere gönderilmez)
+          [ -f android/app/google-services.json ] || echo '{"project_info":{"project_number":"1","project_id":"deneme","storage_bucket":"deneme"},"client":[{"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"app.dipbu"}},"oauth_client":[],"api_key":[{"current_key":"deneme"}],"services":{}}],"configuration_version":"1"}' > android/app/google-services.json
+          node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f,"utf8"));delete c.android.includePlugins;fs.writeFileSync(f,JSON.stringify(c,null,2))'
+          npx cap sync android && cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug assembleRelease lintVitalRelease
+          ls -la app/build/outputs/apk/*/
+      - name: Emülatörde dene
+        run: |
+          for i in $(seq 120); do [ -f /tmp/avd.bitti ] && break; sleep 2; done; tail -3 /tmp/sdk.log
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          nohup emulator -avd deneme -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -camera-front emulated > /tmp/emu.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+          adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
+          adb shell dumpsys webviewupdate | grep -i "current" || true
+          adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          K=0; node tools/android-deneme.mjs cikti $MAGAZALAR || K=1
+          # Yayın derlemesi (küçültülmüş kod) da açılıyor mu
+          if [ "$YALNIZ_MAGAZA" != 1 ]; then
+            BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; R=$(ls mobile/android/app/build/outputs/apk/release/*.apk)
+            "$BT/zipalign" -f 4 "$R" /tmp/r.apk && "$BT/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android /tmp/r.apk
+            adb uninstall app.dipbu >/dev/null; adb install /tmp/r.apk; adb logcat -c; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15
+            adb exec-out screencap -p > cikti/12-yayin-derlemesi.png
+            if adb logcat -d | grep -A12 "FATAL EXCEPTION" | tee cikti/yayin-cokme.txt | grep -q .; then echo "Yayın derlemesi çöktü"; K=1; fi
+            adb shell pidof app.dipbu >/dev/null || { echo "Yayın derlemesi açık değil"; K=1; }
+          fi
+          exit $K
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-deneme, path: "cikti", if-no-files-found: ignore }

@@ -45,20 +45,30 @@ public class DipbuSatinPlugin extends Plugin implements PurchasesUpdatedListener
     public void load() {
         istemci = BillingClient.newBuilder(getContext())
             .setListener(this)
+            .enableAutoServiceReconnection()
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .build();
     }
 
     private interface Hazir { void calis(); }
+    // Açılışta "fiyatlar" ve "bekleyenler" aynı anda sorulur. Bağlantı kurulurken ikinci kez bağlanılmaz (Play bunu hata sayar): istekler sıraya girer
+    private final List<Runnable> hazirSira = new ArrayList<>(), hataSira = new ArrayList<>();
     private void bagla(PluginCall call, Hazir sonra) {
-        if (istemci.isReady()) { sonra.calis(); return; }
-        istemci.startConnection(new BillingClientStateListener() {
-            @Override public void onBillingSetupFinished(BillingResult r) {
-                if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) sonra.calis();
-                else call.reject("Google Play'e bağlanılamadı");
-            }
-            @Override public void onBillingServiceDisconnected() {}
+        getBridge().executeOnMainThread(() -> {
+            if (istemci.isReady()) { sonra.calis(); return; }
+            hazirSira.add(sonra::calis);
+            hataSira.add(() -> call.reject("Google Play'e bağlanılamadı"));
+            if (hazirSira.size() > 1) return;
+            istemci.startConnection(new BillingClientStateListener() {
+                @Override public void onBillingSetupFinished(BillingResult r) { getBridge().executeOnMainThread(() -> bosalt(r.getResponseCode() == BillingClient.BillingResponseCode.OK)); }
+                @Override public void onBillingServiceDisconnected() { getBridge().executeOnMainThread(() -> bosalt(false)); }
+            });
         });
+    }
+    private void bosalt(boolean hazir) {
+        List<Runnable> l = new ArrayList<>(hazir ? hazirSira : hataSira);
+        hazirSira.clear(); hataSira.clear();
+        for (Runnable is : l) is.run();
     }
 
     private static String tur(String urun) { return ABONELIK.contains(urun) ? BillingClient.ProductType.SUBS : BillingClient.ProductType.INAPP; }
@@ -106,6 +116,17 @@ public class DipbuSatinPlugin extends Plugin implements PurchasesUpdatedListener
         String urun = call.getString("urun", "");
         if (!ABONELIK.contains(urun) && !PAKET.contains(urun)) { call.reject("Bilinmeyen ürün"); return; }
         if (bekleyenCagri != null) { call.reject("Satın alma ekranı zaten açık"); return; }
+        if (!ABONELIK.contains(urun)) { akisAc(call, urun, null); return; }
+        // Aylıktan yıllığa (ya da tersi) geçişte eski abonelik yenisiyle değiştirilir. Belirtilmezse Google ikisini birden sürdürür, iki ücret alır
+        bagla(call, () -> istemci.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(), (r, l) -> {
+            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) { call.reject("Abonelik durumu okunamadı"); return; }
+            String eski = null;
+            for (Purchase p : l) if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED && !p.getProducts().contains(urun)) for (String u : p.getProducts()) if (ABONELIK.contains(u)) eski = p.getPurchaseToken();
+            akisAc(call, urun, eski);
+        }));
+    }
+
+    private void akisAc(PluginCall call, String urun, String eskiBelirtec) {
         bagla(call, () -> istemci.queryProductDetailsAsync(sorgu(Arrays.asList(urun)), (r, s) -> {
             List<ProductDetails> l = s.getProductDetailsList();
             if (l.isEmpty()) { call.reject("Ürün Google Play'de bulunamadı"); return; }
@@ -116,7 +137,10 @@ public class DipbuSatinPlugin extends Plugin implements PurchasesUpdatedListener
                 if (o == null || o.isEmpty()) { call.reject("Abonelik planı bulunamadı"); return; }
                 pb.setOfferToken(o.get(0).getOfferToken());
             }
-            BillingFlowParams akis = BillingFlowParams.newBuilder().setProductDetailsParamsList(Arrays.asList(pb.build())).build();
+            BillingFlowParams.Builder ab = BillingFlowParams.newBuilder().setProductDetailsParamsList(Arrays.asList(pb.build()));
+            if (eskiBelirtec != null) ab.setSubscriptionUpdateParams(BillingFlowParams.SubscriptionUpdateParams.newBuilder().setOldPurchaseToken(eskiBelirtec)
+                .setSubscriptionReplacementMode(BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION).build());      // kalan süre yeni plana eklenir
+            BillingFlowParams akis = ab.build();
             bekleyenCagri = call;
             getActivity().runOnUiThread(() -> {
                 BillingResult b = istemci.launchBillingFlow(getActivity(), akis);
