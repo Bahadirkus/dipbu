@@ -1,7 +1,6 @@
 # Mağaza bilgileri (Dipbu 1.0) — App Store ve Google Play
 
-Bu dosya iki mağazanın da sorduğu bilgileri bir arada tutar. Veriler değiştikçe (mağaza sayısı, ürün sayısı)
-açıklamadaki rakamlar güncellenmelidir; sayılar data/products.js içindeki son okumaya göre yazılır.
+Bu dosya iki mağazanın da sorduğu bilgileri bir arada tutar (24 Aralık 2026). İnceleme kodu buraya yazılmaz.
 
 | Alan | Değer |
 |---|---|
@@ -16,109 +15,126 @@ açıklamadaki rakamlar güncellenmelidir; sayılar data/products.js içindeki s
 | Google Play satıcı statüsü | Satıcı (tacir) — komisyon geliri olduğu için |
 | Birincil dil | Türkçe |
 | Kategori | Alışveriş · ikincil: Yaşam Tarzı |
-| Fiyat | Ücretsiz, uygulama içi satın alma yok |
+| Fiyat | Ücretsiz; uygulama içi satın alma var (plus_aylik, plus_yillik, jeton_20, jeton_40, jeton_60) |
 | Yaş sınırı | 4+ / Everyone |
 | Destek URL | https://dipbu.app/destek.html |
 | Pazarlama URL | https://dipbu.app/ |
 | Gizlilik politikası URL | https://dipbu.app/gizlilik.html |
 | Telif hakkı | 2026 Bahadır Kuş |
-| Uygulama gizliliği | Device ID (bildirim adresi: uygulama işlevi + geliştiricinin pazarlaması, üyede kimliğe bağlı, takip yok) + Product Interaction (uygulama işlevi, kimliğe bağlı değil, takip yok) |
+| Uygulama gizliliği | Name, Email, User ID, Device ID, Purchase History, Product Interaction, Photos, Other User Content, Other Data Types (boy, kilo, beden), Phone Number, Physical Address: hepsi hesaba bağlı, takip yok |
 | Şifreleme | Yok (Info.plist: ITSAppUsesNonExemptEncryption = NO) |
 | İletişim | info@dipbu.app |
 
 ## Anahtar kelimeler (App Store, 100 karakter)
-indirim,kupon,kampanya,giyim,ayakkabı,outlet,indirim kodu,fırsat,moda,sneaker,mont,jean,saat
+indirim,kampanya,giyim,ayakkabı,outlet,fırsat,moda,kombin,sneaker,mont,saat,elbise,çanta,nevresim
 
 ## Tanıtım metni (App Store promo, 170)
-İndirime düşen giyim, ayakkabı ve aksesuar ürünleri tek listede. Bedenin stokta mı, fiyatı gerçekten düştü mü: tek ekranda gör.
+İndirimdeki giyim, ayakkabı ve ev ürünleri tek listede. Bedenini kaydet, kombinini kur, mankende gör. Fiyatın gerçekten düştüğünü ölçtüğümüz ürünler işaretli.
 
 ## Kısa açıklama (Google Play, 80)
-İndirimli giyim, ayakkabı ve saat ürünleri tek listede. Bedeni stokta mı, gör.
+İndirimli giyim, ayakkabı ve ev ürünleri tek listede. Bedenini seç, kombinle.
 
 ## Açıklama — App Store
-<!-- App Store metninde mağaza/marka adı ve yenileme sıklığı yazılmaz (Aralık 2026 kararı).
-     Apple açıklamayı aramada İNDEKSLEMEZ (yalnızca ad, alt başlık ve 100 karakterlik anahtar kelime alanı
-     indekslenir). Bu yüzden buraya marka adı yazmanın arama getirisi yok, 2.3.7/5.2.1 red riski var.
-     Dipbu bir WebView uygulaması; bu uygulamalar 5.2.1'den "gösterdiğiniz markayı kullanma hakkınız
-     doğrulanamadı" gerekçesiyle reddedilebiliyor. Satış ortaklığı sözleşmemiz olan MAĞAZA adları kalır,
-     ilişkimiz olmayan MARKA adları (Nike, Levi's, adidas) girmez. -->
-Dipbu, anlaşmalı mağazaların kendi sitelerinde indirime düşen ürünlerini tek listede toplar. Ürün, fiyat, stoktaki bedenler ve fotoğraflar doğrudan mağazaların yayıncılara verdiği resmi ürün listelerinden gelir ve düzenli olarak güncellenir. Yeni mağazalar eklendikçe liste büyür; güncel mağazalar uygulamanın Mağazalar sayfasındadır.
+<!-- Mağaza/marka adı, fiyat ve yenileme sıklığı yazılmaz (2.3.7 / 5.2.1). -->
+Dipbu, mağazaların indirimdeki giyim, ayakkabı, aksesuar ve ev ürünlerini tek listede toplar. Beğendiğini mağazanın kendi sitesinden alırsın.
 
-NELER YAPABİLİRSİN
-• Dipbu onaylı: Fiyatın düştüğünü mağaza öyle yazdığı için değil, kendi ölçümümüzde gördüğümüz için işaretleriz.
-• Tek liste: Bütün mağazaların indirimli ürünleri bir arada; indirim oranına, fiyata ya da öneriye göre sırala.
-• Beden profili: Bedenlerini bir kez kaydet, yalnızca sana uyan ve stokta olan ürünleri gör.
-• Markaya göre gez: Aynı markanın farklı mağazalardaki indirimli ürünleri tek sayfada.
-• Sırayla keşfet: Ürünler tek tek gelsin; sağa kaydır beğen, sola geç. Zevkini öğrendikçe daha iyi önerir.
-• Favoriler: Beğendiklerini kaydet, fiyatını biz takip edelim.
-• Sepet: Beğendiklerini mağaza mağaza biriktir, ödemeye mağazanın kendi sitesinde geç.
-• Hatırlat: Biten bir kampanya için telefonunda bildirim kur.
+ALIŞVERİŞ
+• Bütün mağazaların indirimli ürünleri bir arada; indirim oranına ya da fiyata göre sırala.
+• Dipbu onaylı: fiyatın düştüğünü kendi ölçümümüzde gördüğümüz ürünler.
+• Bedenlerini bir kez kaydet, sana uyan ve stokta olan ürünleri gör.
+• Sepetini mağaza mağaza hazırla, ödemeyi mağazanın kendi sayfasında yap.
+• Favorilerinin fiyatı düşünce bildirim al.
 
-HESAP YOK
-Üye olmana gerek yok; ad, e-posta ya da telefon numarası istemiyoruz. Beğendiklerin, sepetin ve bedenlerin yalnızca telefonunda saklanır.
+KOMBİN
+• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun.
+• Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
+• Mankende gör: kombini yapay zekâ mankeninde gör.
+• Kendinde gör: kombini kendi avatarında gör (Dipbu Plus).
 
-BAĞIMSIZ REHBER
-Dipbu ürün satmaz ve listelenen markalarla resmi bir bağı yoktur. "Mağazaya git" seni mağazanın kendi sitesine götürür; fiyat, stok ve koşullarda son söz mağazanındır. Mağazalara giden bağlantılar satış ortaklığı (affiliate) bağlantısıdır: bir satış olursa Dipbu komisyon alır, senin ödediğin fiyat değişmez.
+DİPBU PLUS VE JETON
+Uygulama ücretsizdir. Mankende gör jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, Kendinde gör ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
+Ödeme Apple hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Aboneliği App Store hesap ayarlarından yönetir ve iptal edersin.
 
-Öneri ve hata bildirimi: info@dipbu.app
+GİRİŞ İSTEĞE BAĞLI
+Hesap açmadan gezebilir, favori ve sepet kullanabilirsin. Giriş yaparsan favorilerin ve kombinlerin öbür cihazlarında da görünür. Hesabını uygulamadan silebilirsin.
+
+Dipbu ürün satmaz. Fiyat, stok ve koşullarda son söz mağazanındır. Mağaza bağlantıları satış ortaklığı bağlantısı olabilir; alışverişinden komisyon alabiliriz, ödediğin fiyat değişmez. Yapay zekâ görselleri temsilidir.
+
+Kullanım koşulları: https://dipbu.app/kosullar
+Gizlilik: https://dipbu.app/gizlilik.html
+İletişim: info@dipbu.app
 
 ## Açıklama — Google Play
-<!-- Play, Apple'ın aksine tam açıklamayı aramada indeksler; mağaza ve marka adları burada gerçek değer üretir. -->
-Dipbu, anlaşmalı mağazaların kendi sitelerinde indirime düşen ürünlerini tek listede toplar.
-Ürün, fiyat, stoktaki bedenler ve fotoğraflar doğrudan mağazaların yayıncılara verdiği resmi ürün
-listelerinden gelir; günde iki kez yenilenir.
+Dipbu, mağazaların indirimdeki giyim, ayakkabı, aksesuar ve ev ürünlerini tek listede toplar. Beğendiğini mağazanın kendi sitesinden alırsın.
 
-LİSTEDEKİ MAĞAZALARDAN BAZILARI
-Koton, GAP, Marks & Spencer, Puma, Columbia, Sporthink, Sportive, DAGİ, JeansLab, Hatemoğlu, Hotiç
-gibi mağazalar. Mağazalar düzenli olarak eklenir; güncel liste uygulamanın Mağazalar sayfasındadır.
+ALIŞVERİŞ
+• Bütün mağazaların indirimli ürünleri bir arada; indirim oranına ya da fiyata göre sırala.
+• Dipbu onaylı: fiyatın düştüğünü kendi ölçümümüzde gördüğümüz ürünler.
+• Bedenlerini bir kez kaydet, sana uyan ve stokta olan ürünleri gör.
+• Sepetini mağaza mağaza hazırla, ödemeyi mağazanın kendi sayfasında yap.
+• Favorilerinin fiyatı düşünce bildirim al.
 
-NELER YAPABİLİRSİN
-• Dipbu onaylı: Fiyatın düştüğünü mağaza öyle yazdığı için değil, kendi ölçümümüzde gördüğümüz için işaretleriz.
-• Tek liste: Bütün mağazaların indirimli ürünleri bir arada; indirim oranına, fiyata ya da öneriye göre sırala.
-• Bedenine göre süz: Yalnızca senin bedenin stokta olan ürünleri gör.
-• Markaya göre gez: Nike, Levi's, adidas gibi markaların farklı mağazalardaki indirimli ürünleri tek sayfada.
-• Sırayla keşfet: Ürünler tek tek gelsin; sağa kaydır beğen, sola geç, aşağı çek sepete at.
-• Sepet: Beğendiklerini mağaza mağaza biriktir, ödemeye mağazanın kendi sitesinde geç.
-• Favoriler: Ürünleri ve mağazaları kaydet, listeni paylaş.
-• Hatırlat: Biten bir kampanya için telefonunda yerel bildirim kur.
-• İnternetsiz çalışır: Son indirilen liste cihazında saklanır.
+KOMBİN
+• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun.
+• Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
+• Mankende gör: kombini yapay zekâ mankeninde gör.
+• Kendinde gör: kombini kendi avatarında gör (Dipbu Plus).
 
-HESAP YOK, TAKİP YOK
-Üye olmana gerek yok. Beğendiklerin, sepetin ve bedenin yalnızca telefonunda saklanır. Kişisel veri toplamıyoruz.
+DİPBU PLUS VE JETON
+Uygulama ücretsizdir. Mankende gör jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, Kendinde gör ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
+Ödeme Google Play hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Aboneliği Google Play'deki Abonelikler sayfasından yönetir ve iptal edersin.
 
-BAĞIMSIZ REHBER
-Dipbu ürün satmaz ve listelenen markalarla resmi bir bağı yoktur. "Mağazaya git" seni mağazanın kendi
-sitesine götürür; fiyat, stok ve koşullarda son söz mağazanındır. Mağazalara giden bağlantılar satış
-ortaklığı (affiliate) bağlantısıdır: bir satış olursa Dipbu komisyon alır, senin ödediğin fiyat değişmez.
+GİRİŞ İSTEĞE BAĞLI
+Hesap açmadan gezebilir, favori ve sepet kullanabilirsin. Giriş yaparsan favorilerin ve kombinlerin öbür cihazlarında da görünür. Hesabını uygulamadan silebilirsin.
 
-Öneri ve hata bildirimi: info@dipbu.app
+Dipbu ürün satmaz. Fiyat, stok ve koşullarda son söz mağazanındır. Mağaza bağlantıları satış ortaklığı bağlantısı olabilir; alışverişinden komisyon alabiliriz, ödediğin fiyat değişmez. Yapay zekâ görselleri temsilidir.
+
+Kullanım koşulları: https://dipbu.app/kosullar
+Gizlilik: https://dipbu.app/gizlilik.html
+İletişim: info@dipbu.app
 
 ## Bu sürümdeki yenilikler
-İlk sürüm.
+İlk sürümde alan çıkmaz.
 
 ## İnceleme notu (App Review Information → Notes, İngilizce)
-Dipbu lists discounted products (30% off or more) from Turkish clothing, footwear and watch retailers.
-No account or login is required anywhere in the app, so no demo account is needed.
+Dipbu lists discounted clothing, footwear, accessories and home products from Turkish retailers. The app is in Turkish.
 
-Data source: product, price, stock and image data comes from the official product feeds that these retailers
-publish to affiliate publishers through ReklamStore (reklamstore.com), where we are an approved publisher.
-We do not scrape the retailers' websites. Images are provided in those feeds for publisher use.
+SIGN-IN
+Browsing, favourites, cart and the AI outfit assistant work without an account. Sign-in is optional and uses only Sign in with Apple or Google; there is no password, so we cannot provide a username and password. Please use "Apple ile devam et" with your own Apple Account.
 
-Native functionality (not a web wrapper): (1) the full product catalogue is bundled and cached on the device,
-so browsing, filtering by size, the swipe deck and the cart all work offline; (2) "Hatırlat" (Remind)
-schedules a local notification on the device via UNUserNotificationCenter (Capacitor Local Notifications);
-(3) native share sheet for products and saved lists; (4) retailer links open in an in-app Safari view.
+IN-APP PURCHASES (please review these first)
+1. Profil > "Giriş yap" > "Apple ile devam et".
+2. Profil > "Jetonlarım" opens the purchase screen: Dipbu Plus monthly and yearly (auto-renewable) and three consumable token packs (20, 40, 60). "Satın alımları geri yükle" restores purchases.
+3. After Dipbu Plus is active, its purchase options are hidden on this screen.
 
-The app sells nothing and has no in-app purchases. Outbound retailer links are affiliate links; this is
-disclosed in the app (Hakkımızda) and in the store description. Prices for the user are unchanged.
+PLUS FEATURES
+Please buy Dipbu Plus in the sandbox environment to open "Kendinde gör" and the avatar. You will not be charged.
+
+AI FEATURES (Cloudflare Workers AI)
+- "Mankende gör": AI tab > ask for an outfit > "Mankende gör". It shows the selected products on an AI-generated model. 1 token per image. No user photo is used.
+- "Kendinde gör" (Plus): the user creates an avatar with a face scan of their own face, height and weight, after an explicit consent. The photos are sent only to generate the avatar and are deleted afterwards; only the avatar image is stored, privately.
+- "Fotoğraftan kombin bul": the app asks for permission before the first photo is sent. The photo is not stored.
+- Every AI result has a "Bildir" (Report) link below it.
+
+CHECKOUT
+Dipbu does not sell physical goods. The retailer's own website opens inside the app. Dipbu adds the chosen items to that site's cart and fills in the delivery address saved on the device. The user enters the card details on the retailer's page; Dipbu does not read them. Retailer links are affiliate links; this is stated in the app.
+
+DATA SOURCE
+Product data comes from retailers' affiliate product feeds; some current prices, sizes and campaigns are read from the retailers' public pages.
+
+ACCOUNT DELETION
+Profil > "Hesabımı sil" > "Hesabımı kalıcı olarak sil".
+
 Contact: info@dipbu.app
 
+Uygulama iPhone'da kupon kutusu göstermez (3.1.1). "Sign-in required" kutusu işaretlenmez.
+
 ## Google Play: beyanlar
-- Veri güvenliği formu: toplanan veri yok, paylaşılan veri yok, veriler cihazda şifrelenir (HTTPS), silme talebi gerekmez.
-- Reklam var mı: Hayır (reklam gösterilmiyor; mağaza bağlantıları satış ortaklığıdır).
-- Hedef kitle: 18+ / Everyone; çocuklara yönelik değil.
-- İçerik derecelendirmesi anketi: alışveriş uygulaması, hassas içerik yok.
-- Devlet uygulaması değil, finans uygulaması değil, sağlık uygulaması değil.
+- Veri güvenliği: veri toplanıyor (evet), aktarımda şifreli (evet), paylaşılan veri yok (Cloudflare ve Firebase hizmet sağlayıcı), hesap silme https://dipbu.app/hesap-silme.html
+- Toplananlar: ad, e-posta, kullanıcı kimliği, adres ve telefon, satın alma geçmişi, fotoğraf, boy/kilo/beden, kombin ve sohbet (isteğe bağlı); uygulama etkileşimi, cihaz kimliği (zorunlu).
+- Reklam ve reklam kimliği: hayır. Hedef kitle: 18 ve üzeri. Yapay zekâ içeriği: var, "Bildir" uygulamanın içinde.
+- Uygulama erişimi: The app can be browsed without an account. Sign-in is optional and uses only Google or Apple; please use your own Google account. To open Dipbu Plus features: Profil > Hesap > "Dipbu kuponu gir" > enter [REVIEW CODE] > "Kullan". This opens 30 days of Dipbu Plus for review.
+- Devlet, finans, sağlık, haber uygulaması değil.
 
 ## Ekran görüntüleri
 - App Store: iPhone 6.9" 1320×2868 — store/ios-screens/1.png … 5.png

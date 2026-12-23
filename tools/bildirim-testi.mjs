@@ -144,7 +144,7 @@ try {
         return { m, is, gir: (kod, c) => is("POST", "/hak/davet", { kod }, c), durum: c => is("GET", "/hak/durum", null, c), sag: async () => (await (await fetch(k + "/saglik")).json()).kod }; };
       const x = await kur({ no: 1, YONETIM_PAROLA_OZETI: OZET, INCELEME_KOD_OZETI: I, TEST_KOD_OZETI: S });
       const i1 = await x.gir(INC.toLowerCase(), "incelemeci"), s1 = await x.gir(" " + TST + " ", "testci"), y1 = await x.gir("YANLIS-KOD-1234567890"), k1 = await x.gir("AYSE");
-      await x.is("POST", "/hak/yonetim/kod", { kod: "AYSE", ad: "a" }); const kay = (await x.is("GET", "/hak/yonetim/ozet")).j.kodlar.some(e => e.kod === "AYSE");
+      await x.is("POST", "/hak/yonetim/kod", { ad: "Ayşe", jeton: 20 }); const kay = (await x.is("GET", "/hak/yonetim/ozet")).j.kodlar.some(e => e.kod === "AYSE");
       bak("kod: yeni inceleme kodu 30 gün Plus, yeni deneme kodu sınırsız jeton açar (küçük harf ve boşluk sorun değil)", i1.st === 200 && i1.j.plus && i1.j.gun === 30 && s1.st === 200 && s1.j.sinirsiz === true && (await x.sag()).inceleme && (await x.sag()).deneme, [i1, s1]);
       bak("kod: yanlış uzun kod ve sıradan kupon hak açmaz, kupon akışı değişmedi (üye ol)", y1.st === 401 && y1.j.giris && k1.st === 401 && k1.j.giris && kay, [y1, k1]);
       const once = [(await x.durum("incelemeci")).j, (await x.durum("testci")).j]; await x.m.dispose(); let no = 2;
