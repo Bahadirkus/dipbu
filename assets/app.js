@@ -2877,6 +2877,15 @@
     }, 500);
   };
   let autoRes = null, autoStore = "", autoKey = "";
+  // Ortaklık bağlantısıyla açılan sayfa, mağaza takip bilgisini kaydetmeden değiştirilmez (sürücüdeki takipBekle ile aynı kural; sepeti servisle kuran mağazalar)
+  const INJ_TAKIP = async function () {
+    var id = new URLSearchParams(location.search).get("transaction_id"); if (!id) return;
+    for (var t = 0, tam = 0; t < 6000; t += 200) {
+      var y = document.cookie; try { for (var i = 0; i < localStorage.length; i++) y += " " + localStorage.getItem(localStorage.key(i)); } catch (e) {}
+      if (y.indexOf(id) >= 0 || y.indexOf(encodeURIComponent(id)) >= 0 || document.readyState === "complete" && (tam += 200) > 3000) return;
+      await new Promise(function (r) { setTimeout(r, 200); });
+    }
+  };
   // Kayıtlı adres yoksa mağazaya gidilmez: kullanıcı adresini girer ya da ürünleri yalnızca mağazanın sepetine ekletir
   function cartAuto(s, sadece) {
     const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length) return;
@@ -2952,6 +2961,8 @@
       const dv = c => "{" + src + ";window.DIPBU_DRV(" + JSON.stringify(Object.assign({}, c, { devam: "DEVAM_NO" })) + ");}";
       o.resume = aki ? "if (sessionStorage.getItem('dipbuUseDrv')) " + dv(cfg) + " else " + dv(Object.assign({}, cfg, { run: cfg.run + "p", basla: "pay" })) + "0" : dv(cfg) + "0";
     }
+    // Servisle kurulan sepette bütün işler giriş sayfasında yapılır; oradan ayrılmadan önce takip kaydı beklenir (o ana dek çoğunlukla bitmiştir)
+    if (aki && entry) o.checkoutScript = "try { await (" + INJ_TAKIP.toString() + ")(); } catch (e) {} " + o.checkoutScript;
     o.title = BRANDS[s].name; o.prep = prep; o.adim = sadece ? 2 : 4; if (entry) o.entry = entry;
     NP.StoreCart.open(o).catch(() => toast("Mağaza sayfası açılamadı"));
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
@@ -2961,7 +2972,7 @@
     const rows = cartRows().filter(r => r.ok && r.x.s === s);
     if (!rows.length || !NATIVE || !NP.StoreCart) return;
     autoRes = null; autoStore = "";     // sepete ekleme mağazanın bağlantısıyla olur; sonuç raporu yazmayız
-    NP.StoreCart.open({ url: new URL(rows[0].x.u).origin + "/", checkout: link, title: BRANDS[s].name,
+    NP.StoreCart.open({ url: new URL(rows[0].x.u).origin + "/", checkout: link, title: BRANDS[s].name, ...(/^https:/.test(rows[0].x.aff || "") ? { entry: rows[0].x.aff } : {}),
       cart: "return JSON.stringify({ items: [{ ok: true }], count: " + rows.length + ", total: null });",
       prep: "(" + INJ_PREP.toString() + ")();0", fill: "" })
       .catch(() => toast("Mağaza sayfası açılamadı"));
