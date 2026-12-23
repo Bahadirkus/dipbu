@@ -42,6 +42,9 @@ const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.c
     const cal = hizli => { fs.writeFileSync(y("d.json"), JSON.stringify({ v: 1, u: {}, sp: S0 })); fs.writeFileSync(y("l"), ""); execFileSync("node", ["-r", y("on.js"), path.join(__dirname, "beden-oku.js"), y("a.json"), y("d.json")], { encoding: "utf8", env: Object.assign({}, process.env, { GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "", HIZLI: hizli }) }); return fs.readFileSync(y("l"), "utf8").split("\n").filter(k => /^u-/.test(k)).join(); };
     const a = cal("1"), b = cal(""); bak("Saat&Saat: hızlıda yalnız sepette ucuz bilinen, gece önce onlar", a === "u-2" && b === "u-2,u-1,u-3", [a, b]); }
   bak("hızlı: yeni, fiyatı değişen ve okuması eskiyen ürün okunur; geçerli okuması olan ve beden mağazası okunmaz", h[0] === "u-2,u-4,u-5" && !h[1] && h[2] === "okunan=3\n", h);
+  { const sp2 = { [U(1)]: [dk - 300, 679.92, 799.9, 679.92, "", 1], [U(2)]: [dk - 400, 849.92, 999.9, 679.92, "", 1], [U(3)]: [dk - 30, 679.92, 799.9, 679.92, "", 1], [U(4)]: [dk - 300, 0, 799.9, 679.92, "", 1] };
+    process.env.TAZELE = "1"; const t = oku(sp2, d, ""), e = JSON.parse(fs.readFileSync(y("d.json"), "utf8")).sp; delete process.env.TAZELE;
+    bak("tazele: sepette fiyatı gösterilen ürünler aynı gün yeniden okunur; yeni okunan, sepette olmayan ve beden mağazası okunmaz", t[0] === "u-1,u-2" && !t[1] && t[2] === "okunan=2\n" && e[U(2)][1] === 679.92 && e[U(1)][0] >= dk, t); }
   bak("gece: bugün okunmamış bütün adaylar ve beden mağazası okunur", g[0] === "u-2,u-3,u-4,u-5" && g[1], g); }
 { /* Mağazaya bağlanılamadıysa sonda yeniden denenir */
   const T = fs.mkdtempSync(path.join(os.tmpdir(), "kopuk-")), y = f => path.join(T, f);

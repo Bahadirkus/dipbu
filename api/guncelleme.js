@@ -55,7 +55,7 @@ export async function geceTik(env, D, simdi = Date.now(), cek = fetch) {
   const yaz = async o => { Object.assign(S, o, { t: simdi }); await D.ayarYaz("gece", JSON.stringify(S)); return S; }, bas = baslik(env);
   try {
     const r = await cek(GECE + "/runs?branch=main&per_page=20", { headers: bas }); if (!r.ok) return yaz({ hata: "GitHub HTTP " + r.status });
-    const L = (await r.json()).workflow_runs || [], bugun = L.filter(x => Date.parse(x.created_at) >= Date.parse(gun + "T00:00:00Z") && !/\(hızlı\)/.test(x.display_title || ""));
+    const L = (await r.json()).workflow_runs || [], bugun = L.filter(x => Date.parse(x.created_at) >= Date.parse(gun + "T00:00:00Z") && !/\(hızlı/.test(x.display_title || ""));
     if (bugun.some(x => x.conclusion === "success")) return yaz({ tamam: simdi, hata: "" });
     if (L.some(x => x.status !== "completed" && simdi - Date.parse(x.created_at) < 6 * SAAT)) return S;
     if (S.n >= 2) return S;
