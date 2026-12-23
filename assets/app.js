@@ -3091,13 +3091,16 @@
   /* Fotoğraf yapay zekâya gitmeden önce bir kez izin sorulur (App Store 5.1.2: kişisel veri üçüncü taraf yapay zekâya açık izinle gider).
      İzin verilmezse fotoğraf cihazdan çıkmaz. İzin cihazda (ir-foto-izin) durur, "Bu cihazdaki tüm bilgilerimi sil" onu da siler. */
   let FOTO_BEKLER = null;
-  const fotoIzinPencere = f => { FOTO_BEKLER = f;
+  const fotoIzinPencere = r => { FOTO_BEKLER = r;
     openSheet('<h2 id="sheet-t">Fotoğrafın incelensin mi?</h2><p>Kıyafetleri bulmak için seçtiğin fotoğraf Cloudflare\'in yapay zekâ hizmetine gönderilir. Fotoğrafı saklamayız.</p>' +
       '<button class="btn accent block" data-foto-izin>İzin ver</button><button class="btn block ghost" data-close-sheet>Vazgeç</button><p class="izin-g"><a href="#/gizlilik">Gizlilik</a></p>'); };
   async function kombinBaslat(file) {
     if (!file) return;
-    if (!load("ir-foto-izin", 0)) { fotoIzinPencere(file); return; }
+    // Fotoğraf seçilir seçilmez cihazda okunur: Android, pencere açıkken bekletilen dosyayı sonradan okutmuyor
     let resim; try { resim = await fotoKucult(file); } catch (e) { toast("Bu fotoğraf açılamadı. Başka bir fotoğraf dene."); return; }
+    if (load("ir-foto-izin", 0)) kombinGonder(resim); else fotoIzinPencere(resim);
+  }
+  function kombinGonder(resim) {
     KOMBIN = { resim, durum: "yukleniyor", t0: Date.now() };
     track("photo_search", {});
     suzRows(); adlarDurum();   // katalog dizini ve ürün adları bu arada insin
@@ -8855,7 +8858,7 @@
     if (d.ksmanken !== undefined && AI.kb) { mankenGoster(AI.kb); return; }
     if (d.mnkkaydet !== undefined) { mnkKaydet(); return; }
     if (d.bildirAc !== undefined || d.bildirNeden) { bildirDokun(t, d.bildirNeden); return; }
-    if (d.fotoIzin !== undefined) { const f = FOTO_BEKLER; FOTO_BEKLER = null; save("ir-foto-izin", 1); closeSheet(); kombinBaslat(f); return; }
+    if (d.fotoIzin !== undefined) { const f = FOTO_BEKLER; FOTO_BEKLER = null; save("ir-foto-izin", 1); closeSheet(); if (f) kombinGonder(f); return; }
     if (d.gkac) { e.preventDefault(); track("gunun_kombini", { cins: d.gkac, eylem: "ac" }); go("#/gunun-kombini/" + d.gkac); return; }
     if (d.gkkaydet) { gkKaydet(d.gkkaydet); if (KOMBINLER.some(k => String(k.id).startsWith("gk-"))) pushAsk(); return; }
     if (d.gkpaylas) { gkPaylas(d.gkpaylas); return; }
