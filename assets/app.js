@@ -7924,7 +7924,7 @@
       (cok ? '<label class="fld-chk"><input type="checkbox" name="vars"' + ((a.vars === undefined ? id && ADR.v === id : a.vars) ? " checked" : "") + (id && ADR.v === id ? " disabled" : "") + "><span>Varsayılan adresim olsun</span></label>" : "") +
       '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazaya adımı, e-postamı, telefonumu ve adresimi ilet; mağazanın üyeliksiz alışveriş için istediği zorunlu bilgilendirme onayını benim adıma ver. Pazarlama izinlerine dokunma.</span></label>' +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p>' +
-      '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır. E-postana doğrulama kodu göndermek için adresi bir kez sunucumuza iletilir, orada saklanmaz. Bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kart bilgisi istemiyoruz.</p></form>' +
+      '<p class="note" style="margin:6px 0 0">Bu bilgiler yalnızca bu cihazda saklanır. ' + (UYE && UYE.eposta && !epGizli(UYE.eposta) ? "Giriş yaptığın e-posta için kod gerekmez; başka bir e-posta yazarsan doğrulama kodu" : "E-postana doğrulama kodu") + ' göndermek için adresi bir kez sunucumuza iletilir, orada saklanmaz. Bir mağazanın sepetini hazırlattığında yalnızca o mağazanın ödeme formuna yazılır. Kart bilgisi istemiyoruz.</p></form>' +
       (id ? '<section class="section"><div class="p-card pr-grup"><button class="p-row danger" data-addr-del="' + esc(id) + '"><span>Adresi sil</span></button></div></section>' : "") +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent block" data-addr-save>Kaydet</button></div></div>' };
   }
@@ -7976,7 +7976,7 @@
     if (f.elements.vars && f.elements.vars.checked) { ADR.v = v.id; adrSecili = ""; }
     if (ADRES.sec) { adrSecili = v.id; ADRES.sec = 0; }
     adrKaydet(); ADRES.t = null; ADRES.id = v.id;
-    if (epDogru(v)) { toast("Adresin kaydedildi"); goBack("#/profil"); } else epKod("form", v.eposta);
+    if (epDogru(v)) { toast("Adresin kaydedildi" + (ADR.ep.indexOf(v.eposta) < 0 ? ", e-postan " + (UYE.saglayici === "apple" ? "Apple" : "Google") + " ile zaten doğrulanmış" : "")); goBack("#/profil"); } else epKod("form", v.eposta);
   }
   // --- E-postayı kodla doğrulama penceresi. nereden: "form" (adres sayfası) | "sepet" ---
   const EP = { e: "", nereden: "", bekle: 0, say: 0 };
