@@ -8219,6 +8219,7 @@
     if (is) setTimeout(is, 0);
     return ayni;
   }
+  const SILEN = "[data-sohbet-sil],[data-kisi-sil],[data-kisi-temizle],[data-av-sil-onay],[data-uye-sil-onay]";   // ilk düğme siliyorsa açılışta odak ona değil pencereye verilir
   function openSheet(html) {
     closeSheet(true);
     lastFocus = document.activeElement;
@@ -8228,7 +8229,7 @@
     document.body.appendChild(el);
     document.body.classList.add("sheet-open");
     pencereKaydi();
-    requestAnimationFrame(() => { el.classList.add("open"); const f = el.querySelector("button,a"); if (f) f.focus(); });
+    requestAnimationFrame(() => { el.classList.add("open"); let f = el.querySelector("button,a"); if (f && f.matches(SILEN)) { f = el.querySelector(".sheet"); f.tabIndex = -1; f.style.outline = "none"; } if (f) f.focus(); });
     return el;                                      // el.don: pencereye geri dönülünce çağrılır (pencereDon)
   }
   function closeSheet(instant, sure) {
