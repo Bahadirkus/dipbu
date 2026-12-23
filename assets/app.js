@@ -1188,7 +1188,8 @@
     };
   }
   const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, k: {}, at: {} }; };
-  const katParca = (s2, p) => ((katIndex().k || {})[s2] || {})[p] || 1;            // kategori kaç parçaya bölünmüş
+  // Kategori kaç parçaya bölünmüş. Dizinde hiç ürünü olmayan kategorinin dosyası yoktur (0): istenirse kayıtlı favori gizli.js'e bakılmadan "listede yok" oluyordu
+  const katParca = (s2, p) => { const I = katIndex(); return ((I.k || {})[s2] || {})[p] || (window.KATINDEX && I.m && Object.keys(I.m).length && !((I.m[s2] || {})[p] > 0) ? 0 : 1); };
   const katAd = (s2, p, i) => s2 + "-" + p + (i > 1 ? "-" + i : "");               // dosya adı
   const katVar = (s2, p, i) => (window.KATALOG || {})[s2 + "|" + p + (i > 1 ? "|" + i : "")];
   /* Gereken parçaları sırayla yükler. n = en az kaç ürün gerektiği (0 = hepsi).
@@ -1209,6 +1210,9 @@
   const katYukleniyor = (s2, p) => { for (let i = 1; i <= katParca(s2, p); i++) { const ad = katAd(s2, p, i); if (!katVar(s2, p, i)) return KS[ad] !== "bad"; } return false; };
   const katCats = s2 => Object.entries((katIndex().m || {})[s2] || {}).filter(x => PMAP[x[0]]).map(x => [x[0], katTekil(s2, x[0])]).sort((a, b) => b[1] - a[1]);
   const katTotal = s2 => katCats(s2).reduce((n, x) => n + x[1], 0);
+  /* Kategoride ürün var mı. Ürünü kalmayan kategori (Tesettür) hiçbir yerde önerilmez, ürün gelince kendiliğinden döner.
+     Dizin henüz inmediyse bilinmez: var sayılır. */
+  const katDolu = p => { const m = Object.values(katIndex().m || {}); return !m.length || m.some(o => o[p] > 0) || findsRaw().some(x => x.p === p); };
   const KATG = { k: "kadin", e: "erkek", c: "cocuk" };
   // Yüklü parçaların ürünleri (ucuzdan pahalıya sıralı); eksik parçanın yerinde durulur, atlanmaz
   function katRows(s2, p) {
@@ -1590,7 +1594,7 @@
     take(/(\d+)\s*(?:-|–)\s*(\d+)\s*(?:tl|lira|₺)/g, (m, a, b) => { Q.min = Math.min(+a, +b); Q.max = Math.max(+a, +b); });
     take(/(?:en az\s*)?(?:%|yuzde)\s*(\d{1,2})(?:\s*(?:ve\s*)?(?:uzeri\w*|ustu\w*))?(?:\s*indirim\w*)?/g, (m, a) => { Q.pct = +a; });
     take(new RegExp("(\\d+)" + C + "\\s*(?:ve\\s*)?(?:daha\\s*)?(?:alti\\w*|asagi\\w*|kadar|ucuz\\w*|dusuk|gecmesin|gecmeyen)", "g"), (m, a) => { Q.max = +a; });
-    take(/(?:en fazla|en cok|max|maksimum|butcem|butce)\s*(\d+)(?:\s*(?:tl|lira|₺))?/g, (m, a) => { Q.max = +a; });
+    take(/(?:en fazla|en cok|(?<!\bair )\bmax|maksimum|butcem|butce)\s*(\d+)(?:\s*(?:tl|lira|₺))?/g, (m, a) => { Q.max = +a; });
     take(new RegExp("(\\d+)" + C + "\\s*(?:ve\\s*)?(?:daha\\s*)?(?:ustu\\w*|uzeri\\w*|yukari\\w*|pahali|fazla)", "g"), (m, a) => { Q.min = +a; });
     take(/(?:en az|min|minimum)\s*(\d+)(?:\s*(?:tl|lira|₺))?/g, (m, a) => { Q.min = +a; });
     const szAdd = (v, ad) => { const k = szN(v); if (!Q.sz.some(x => x[0] === k)) Q.sz.push([k, ad]); };
@@ -1691,9 +1695,14 @@
     if (cg === "bebek") return (x.age || []).includes("0-2") || (!(x.age || []).length && / (bebek|yenidogan|baby)/.test(t));
     const kiz = / (kiz|girls?) /.test(t), erk = / (erkek|boys?) /.test(t); return cg === "kiz" ? kiz || !erk : erk || !kiz; };
   const qMetin = Q => Q.words.length > 0 || !!Q.cg;   // arama metni (adlar.js) gerekiyor mu
+  /* Sayıyla aranan beden, mağazanın o bedeni içeren yazımında da bulunur: "32-34" bel ve boy (32), "28long" (28); çorap, ayakkabı ve çift
+     bedende aralık ("39-42" → 40, "38/40" → 38 ve 40). Pantolonda ikinci sayı boydur, beden sayılmaz. */
+  const szIcinde = (k, n, p) => { if (!/^\d{2}$/.test(n) || k.length < 4 || !k.startsWith(n) && !/^\d{2}[-/]\d{2}$/.test(k)) return false;
+    if (new RegExp("^" + n + "(reg|long|lng|short|sht)$").test(k)) return true;
+    const m = k.match(/^(\d{2})[-/](\d{2})$/); return !!m && (m[1] === n || (p !== "pantolon" && +m[1] <= +n && +n <= +m[2])); };
   // Aramadaki fiyat, indirim ve beden şartları
   const qSart = (Q, x) => (!Q.max || x.eff <= Q.max) && (!Q.min || x.eff >= Q.min) && (Q.pct ? x.pct >= Q.pct : !Q.disc || x.pct > 0) &&
-    (!Q.sz.length || (x.szt || []).some(v => { const k = szN(v.slice(2)); return Q.sz.some(s => s[2] ? yasVar(v, s[2]) : s[0] === k); }));
+    (!Q.sz.length || (x.szt || []).some(v => { const k = szN(v.slice(2)); return Q.sz.some(s => s[2] ? yasVar(v, s[2]) : s[0] === k || szIcinde(k, s[0], x.p)); }));
   /* Sonuç sırası (kullanıcı sıralama seçmediyse): aranan kelime ürünün ADINDA geçiyorsa öne, aranan şey bir kategoriyse o
      kategorideki ürünler öne; eşitlerde liste kendi sırasını korur (karışık öneri / oturum sırası). */
   function qSirala(l, Q) {
@@ -1755,6 +1764,54 @@
     for (let i = 0; i < base.length && i < 30000; i++) { const t = qAdHam(base[i]); if (!t || !norm(t).includes(w)) continue; const k = t.toLocaleLowerCase("tr-TR").split(/[^a-zçğıöşüâîû0-9]+/).find(s => norm(s) === w); if (k) return k; }
     return w;
   }
+  /* ===== Az görülen yazım hatası =====
+     "ayakabı" yazan bir mağaza yüzünden kelime "bulunuyor" ve yalnız o 1 ürün çıkıyordu. Kelime çok az üründe geçiyorsa (en çok 20) ve bir harf
+     uzağında bir tür ya da renk kelimesi varsa ("ayakkabı"), yazım hatası sayılır. Güvence: kelimeyi yazan ürünlerin HEPSİ zaten o türde (o renkte)
+     olmalı (rengi bilinmeyen de sayılır); "Elise" adlı nevresim elbiseye, "Trivo" adlı perde trikoya çevrilmez. Yazıldığı gibi geçen ürünler listede kalır. */
+  let Q_TURS = null;
+  function qYakin(g, uyan, sayi, maskeSay) {
+    if (g.ham.length < 5 || /\d/.test(g.ham) || g.kat || g.renk >= 0 || Q_KAT[g.ham] || Q_KAT[g.w] || Q_ES[g.ham] || Q_ES[g.w]) return null;
+    if (!Q_TURS) Q_TURS = [...new Set(Object.keys(Q_KAT).concat(Object.keys(Q_KATTAM), ...renkPalet().map(r => r[0] === "cok" ? [] : norm(r[1]).split(/[^a-z]+/))))].filter(w => w.length >= 5);
+    let en = null;
+    for (const v of Q_TURS) {
+      if (Math.abs(v.length - g.ham.length) > 1 || qMesafe(g.ham, v, 1) !== 1) continue;
+      const kat = Q_KAT[v] || Q_KATTAM[v] || "", h = qGrupKur([v]).gs[0]; if (!kat && h.renk < 0) continue;
+      if (!uyan.every(x => kat ? x.p === kat : !x.rk || (x.rk >> h.renk) & 1)) continue;
+      const n = maskeSay(h); if (n >= 50 * sayi && (!en || n > en.n)) en = { v, n };
+    }
+    return en && { v: en.v, g: qGrupTest({ ham: en.v, w: qKok(en.v), kat: Q_KATTAM[en.v] || "", alt: [g.ham] }) };
+  }
+  /* ===== Aramada "beden" demeden yazılan beden: "kırmızı elbise 38", "nike 42", "siyah gömlek m" =====
+     Sayı ancak şunların hepsi tutarsa beden sayılır: aranan türde (tür yazmıyorsa aranan ürünlerde) o bedende ürün var; sayı ürün adlarında
+     yanındaki kelimeyle birlikte bir model adı değil ("Pegasus 41", "Ultraboost 22"); ardından bir ölçü gelmiyor ("40 denye", "50 ml").
+     Çocuk aramasında 16 ve altı yaştır. Tutmazsa eskisi gibi kelime olarak aranır. Döner: yeni arama ya da null. */
+  const Q_BEDENLI = new Set("mont triko sweat tisort gomlek bluz pantolon elbise ceket takim tesettur ayakkabi bot icgiyim pijama spor corap".split(" "));
+  const Q_OLCU = /^(denye|den|ml|cm|mm|gr|kg|lt|cc|adet|parca\w*|kisilik|cep|cepli|li|lu|inc|ay|aylik|saat\w*|gun|watt|jant|oz|litre|lik|luk)$/;
+  function qBedenBul(Q, maske, dolas) {
+    if (Q.sz.length) return null;
+    // Tek haneli sayı ("Air Force 1", "3 iplik") yalnız çocukta yaştır; birden çok aday varsa sondaki önce denenir ("Air Force 1 42")
+    const W = Q.words, uygun = i => (/^(\d{2}([.,]5)?|\d{2}[-/]\d{2}|[sml])$/.test(W[i]) || (Q.g === "cocuk" && /^\d$/.test(W[i]))) && !Q_OLCU.test(W[i + 1] || "");
+    for (let i = W.length - 1; i >= 0; i--) { if (!uygun(i)) continue; const Y = qBedenDene(Q, W, i && /^\d{2}$/.test(W[i]) && /^\d{2}$/.test(W[i - 1]) ? i - 1 : i, maske, dolas); if (Y) return Y; }
+    return null;
+  }
+  function qBedenDene(Q, W, i, maske, dolas) {
+    let w = W[i], kac = 1; const kalan = () => W.filter((x, j) => j < i || j >= i + kac), kat = qKatOf(kalan());
+    if (!kalan().length || (kat && !Q_BEDENLI.has(kat)) || (/^[sml]$/.test(w) && !kat)) return null;
+    // İlgili ürünler: tür yazıyorsa o tür, yazmıyorsa öbür kelimelerin hepsine uyanlar
+    const gs = qGrupKur([].concat(...kalan().map(x => x.split(/[^a-z0-9]+/).filter(Boolean)))).gs, iste = v => ({ min: 0, max: 0, pct: 0, disc: 0, sz: v });
+    const yas = Q.g === "cocuk" && /^\d{1,2}$/.test(w) && +w <= 16, sayi = /^[a-z]$/.test(w) || yas ? 99 : parseFloat(w.replace(",", "."));
+    if (sayi < 10) return null;
+    let sz = yas ? ["yas" + +w, +w + " yaş", +w] : [szN(w), ""];
+    // "jean 32 34": bel ve boy
+    if (kat === "pantolon" && /^\d{2}$/.test(w) && /^\d{2}$/.test(W[i + 1] || "")) { const c = [w + "-" + W[i + 1], ""]; let n = 0; dolas(gs, kat, x => { if (qSart(iste([c]), x)) n++; }); if (n) { sz = c; kac = 2; w = c[0]; } }
+    const on = i ? " " + W[i - 1] + " " + w + " " : "", son = W[i + kac] ? " " + w + " " + W[i + kac] + " " : ""; let bedenli = 0, model = 0;
+    // "Pegasus 42" satılıyorsa "pegasus 41" de modeldir (yakın sayı); "Air Max 90" satılması "air max 42"yi model yapmaz
+    const seri = i && /^\d{2}$/.test(w) && !qKatOf([W[i - 1]]) ? new RegExp(" " + reKac(W[i - 1]) + " (\\d{2}) ") : null;
+    dolas(gs, kat, (x, uyar) => { if (qSart(iste([sz]), x)) bedenli++; if (uyar && (on || son)) { const ad = qAd(x); if ((on && ad.includes(on)) || (son && ad.includes(son))) model++; else if (seri) { const m = ad.match(seri); if (m && Math.abs(+m[1] - +w) <= 5) model += 1e3; } } });
+    if (!bedenli || model > Math.max(1, bedenli * 0.02)) return null;
+    if (!sz[1]) sz[1] = w.toUpperCase().replace(".", ",") + (kat === "ayakkabi" || kat === "bot" ? " numara" : " beden");
+    const Y = Object.assign({}, Q, { sz: [sz], words: kalan(), kat, _t: null, _k: null, gs: null }); Y.et = qEtYaz(Y); return Y;
+  }
   /* ===== Arama hiç boş kalmaz =====
      Önce yazılan kelimelerin hepsi aranır. Hiç ürün çıkmazsa sırayla:
        1) hiç geçmeyen kelime yazım hatası olabilir: katalogdaki en yakın kelimeyle aranır ("pantolın" → pantolon),
@@ -1776,7 +1833,8 @@
     QSON = { k: F.q + "|" + FCTX.base, ev: E.ev };
     return E;
   }
-  function qGevset(F, Q, src, kapsamli, kb) {
+  function qGevset(F, Q0, src, kapsamli, kb) {
+    let Q = Q0;
     const base = src.filter(x => (!FCTX.cat || x.p === FCTX.cat) && (EVK.has(x.p) || kimeUyar(x, F.k)) && (F.k !== "cocuk" || !F.y.length || (x.age || []).some(a => F.y.includes(a))));
     const n = base.length, tx = new Array(n); for (let i = 0; i < n; i++) tx[i] = qText(base[i]);
     // Bit kümeleri: her kelime, şart ve bölüm için hangi ürünlerin uyduğu (binlerce olasılık hızla sayılır)
@@ -1786,6 +1844,9 @@
     const TUM = kur(() => true), EVB = kur(i => EVK.has(base[i].p)), MODB = kur(i => !EVK.has(base[i].p));
     const MK = new Map(), maske = g => { let m = MK.get(g); if (!m) { m = kur(i => g.test(tx[i], base[i])); MK.set(g, m); } return m; };
     const KZ = {}, katM = k => KZ[k] || (KZ[k] = kur(i => base[i].p === k));
+    // Bedeni aranan türde (kat) ya da kelimelere uyanlarda dolaş; uyar: ürün bütün kelimelere de uyuyor mu
+    const dolas = (gs, k, fn) => { const l = gs.map(maske); for (let i = 0; i < n; i++) { const b = 1 << (i & 31), u = l.every(m => m[i >>> 5] & b); if (k ? base[i].p === k || u : u) fn(base[i], u); } };
+    Q = qBedenBul(Q, maske, dolas) || Q;
     // Aramadaki şartlar ayrı ayrı: fiyat, indirim, beden (gevşetilirken tek tek kalkabilsin)
     const SART = [];
     if (Q.min || Q.max) SART.push({ ad: "fiyat", w: 1.5, sil: { min: 0, max: 0 }, m: kur(i => (!Q.max || base[i].eff <= Q.max) && (!Q.min || base[i].eff >= Q.min)) });
@@ -1799,13 +1860,19 @@
       if (c || kat) return { ev: p, c };
       const c2 = say(l.concat([p ? MODB : EVB])); return c2 ? { ev: !p, c: c2 } : { ev: p, c: 0 };
     };
-    const K = qGrupKur(qTokens(Q)); let gs = K.gs, kat = K.kat, r = coz(gs, kat, SART);
-    if (r.c) return { Q, ev: r.ev, not: "" };   // kelimesi kelimesine bulundu
+    const K = qGrupKur(qTokens(Q)), duz = []; let gs = K.gs, kat = K.kat;
+    // Az görülen yazım hatası: "ayakabı" 1 üründe geçiyor → "ayakkabı" (qYakin)
+    const adet = m => { let c = 0; for (let w = 0; w < W; w++) if (m[w]) c += pop(m[w]); return c; };
+    gs = gs.map(g => { const m = maske(g), c = adet(m); if (!c || c > 20) return g; const l = []; for (let i = 0; i < n; i++) if (m[i >>> 5] & (1 << (i & 31))) l.push(base[i]);
+      const y = qYakin(g, l, c, h => adet(maske(h))); if (!y) return g; duz.push([g.ham, y.v]); return y.g; });
+    if (duz.length) kat = qKatOf(gs.map(g => g.ham));
+    let r = coz(gs, kat, SART);
+    if (r.c && !duz.length) return { Q, ev: r.ev, not: "" };   // kelimesi kelimesine bulundu
     const tirnak = (w, ham) => "\u201c" + esc(qGoster(w, ham, base)) + "\u201d";
     const kimde = F.k !== "all" && !r.ev ? GENDER_LABEL[F.k].toLocaleLowerCase("tr-TR") + " ürünlerinde " : "";
     const bos = m => { for (let w = 0; w < W; w++) if (m[w]) return false; return true; };
     // 1-2) hiç geçmeyen kelime: kısa kelime kelime başından; değilse yazım düzeltmesi; o da olmazsa bırakılır
-    const duz = [], yok = [];
+    const yok = [];
     gs = gs.map(g => {
       if (!bos(maske(g))) return g;
       if (g.w.length <= 3) { const g2 = qGrupTest({ ham: g.ham, w: g.w, kat: g.kat }, true); if (!bos(maske(g2))) return g2; }
@@ -2014,7 +2081,7 @@
     if (sir === "yeni") l = l.slice().sort((a, b) => dusAn(b) - dusAn(a) || b.pct - a.pct);
     const qNot = E && E.not && !FCTX.yukleniyor ? '<p class="qnot" role="status">' + E.not + (/bulamadık|Hepsi birden/.test(E.not) ? ' <button class="qnot-ai" data-aigonder="' + esc(F.q) + '">' + I.spark + "Dipbu AI'a sor</button>" : "") + "</p>" : "";
     const qSaw = Q.et.length ? '<div class="qsaw"><span class="qsaw-l">Aramanı şöyle anladım</span>' + Q.et.filter(e => !(Q.sort && sir !== Q.sort && e.indexOf("Önce ") === 0)).map(e => '<span class="qsaw-c">' + esc(e) + "</span>").join("") +   // sıralama elle değiştirildiyse aramadaki yazılmaz
-      (Q.words.length ? '<span class="qsaw-w">' + Q.words.map(w => "\u201c" + esc(w) + "\u201d").join(" ") + " araması</span>" : "") + "</div>" : "";
+      (Q.words.length ? '<span class="qsaw-w">' + Q.words.map(w => "\u201c" + esc(qGoster(w, F.q, findsRaw())) + "\u201d").join(" ") + " araması</span>" : "") + "</div>" : "";
     // Aranan şey bir mağazanın adıysa mağaza sayfasına kısa yol
     const qMag = F.q && (FCTX.base === "#/" || FCTX.base === "#/ev") ? Object.keys(BRANDS).find(k => katTotal(k) > 0 && Q.words.length && norm(BRANDS[k].name).split(/[^a-z0-9]+/).filter(w => w.length > 2).every(w => Q.words.includes(w))) : "";
     const qKopru = qMag ? '<div class="more-row"><a class="btn line block" href="#/marka/' + qMag + '">' + esc(BRANDS[qMag].name) + " mağazasının sayfasına git" + I.chev + "</a></div>" : "";
@@ -2320,7 +2387,7 @@
     if (!x && params && BRANDS[params.mz] && PMAP[params.kt]) {
       const bekle = { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' };
       if (!window.KATINDEX) { katIndex(); if (KS.index !== "bad") return bekle; }
-      else if (katNeed(params.mz, params.kt, 0)) x = KBYID[id] || null;
+      else if (katNeed(params.mz, params.kt, 0)) { katRows(params.mz, params.kt); x = KBYID[id] || null; }
       else if (katYukleniyor(params.mz, params.kt)) return bekle;
     }
     if (!x && RN[id] && RN[id].kat) katNot(RN[id], true);   // renk seçiminden (ya da geri/ileri ile) gelindi
@@ -6491,8 +6558,8 @@
     }
     const uy = hay => ws.length && ws.every(w => (" " + hay).includes(" " + w));
     const cinsAd = Q.g ? WHO.find(w => w[0] === Q.g)[1] + " · " : "", cinsY = Q.g ? "/" + Q.g : "";
-    let kat = PRODUCTS.filter(p => p.g !== "kart" && PMAP[p.k] && uy(norm(p.name + " " + (SYN[p.k] || ""))));
-    if (!kat.length && ws.length === 1 && ws[0].length >= 4) { const w = ws[0], m = ws[0].length >= 7 ? 2 : 1; kat = PRODUCTS.filter(p => PMAP[p.k] && norm(p.name + " " + (SYN[p.k] || "")).split(/[^a-z0-9]+/).some(t => t.length >= 4 && qMesafe(w, t.slice(0, w.length + 1), m) <= m)); }
+    let kat = PRODUCTS.filter(p => p.g !== "kart" && PMAP[p.k] && katDolu(p.k) && uy(norm(p.name + " " + (SYN[p.k] || ""))));
+    if (!kat.length && ws.length === 1 && ws[0].length >= 4) { const w = ws[0], m = ws[0].length >= 7 ? 2 : 1; kat = PRODUCTS.filter(p => PMAP[p.k] && katDolu(p.k) && norm(p.name + " " + (SYN[p.k] || "")).split(/[^a-z0-9]+/).some(t => t.length >= 4 && qMesafe(w, t.slice(0, w.length + 1), m) <= m)); }
     const magaza = Object.keys(BRANDS).filter(k => katTotal(k) > 0 && uy(norm(BRANDS[k].name)));
     const mr = (pBrandsTam() || pBrands()).filter(e => uy(norm(e.name)) && !magaza.some(k => bslug(BRANDS[k].name) === e.k)).sort((a, b) => b.n - a.n);
     const aiSatir = aiOku(v).kombin || v.trim().split(/\s+/).length >= 4 ? '<button class="qo" data-aigonder="' + esc(v.trim()) + '">' + I.spark + '<span class="qo-ad">Dipbu AI\'a sor<small>\u201c' + esc(v.trim()) + "\u201d</small></span></button>" : "";
@@ -6898,7 +6965,7 @@
     const parca = String(pay || "").split("~").filter(Boolean).slice(0, 60).map(t => t.split("."));
     const l = parca.map(([id, s2, p]) => {
       let x = FBYID[id] || KBYID[id] || null;
-      if (!x && BRANDS[s2] && PMAP[p]) { if (!window.KATINDEX) { katIndex(); bekle = KS.index !== "bad"; } else if (katNeed(s2, p, 0)) x = KBYID[id] || null; else if (katYukleniyor(s2, p)) bekle = true; }
+      if (!x && BRANDS[s2] && PMAP[p]) { if (!window.KATINDEX) { katIndex(); bekle = KS.index !== "bad"; } else if (katNeed(s2, p, 0)) { katRows(s2, p); x = KBYID[id] || null; } else if (katYukleniyor(s2, p)) bekle = true; }
       if (!x && !bekle) { x = gizliId(id); if (x === undefined) bekle = true; }
       return x;
     }).filter(Boolean);
@@ -6968,7 +7035,7 @@
         secHead("Popüler aramalar", "", null) + '<div class="chips wrap" style="padding-top:0">' + POPULAR.map(r => '<button class="chip" data-q="' + esc(r) + '">' + esc(r) + "</button>").join("") + "</div></div>";
     }
     const words = nq.split(/\s+/);
-    const pMatch = PRODUCTS.filter(p => words.every(w => norm(p.name + " " + (SYN[p.k] || "")).includes(w)));
+    const pMatch = PRODUCTS.filter(p => katDolu(p.k) && words.every(w => norm(p.name + " " + (SYN[p.k] || "")).includes(w)));
     const bMatch = Object.keys(BRANDS).filter(k => ALL.some(c => c.brand === k) && words.every(w => norm(BRANDS[k].name).includes(w)));
     const deals = ITEMS.filter(c => vis(c) && (isLive(c) || c.st.kind === "soon")).filter(c => {
       const hay = norm(c.b.name + " " + c.title + " " + c.badge + " " + (c.code || "") + " " + (c.prod || []).map(p => (PMAP[p] ? PMAP[p].name : "") + " " + (SYN[p] || "")).join(" "));

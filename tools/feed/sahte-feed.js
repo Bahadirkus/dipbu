@@ -71,6 +71,11 @@ global.fetch = async (url) => {
   x += urun(13, magaza, "Kadın Keten Gömlek", "Bej", "S", 2000, 1200, true, "/product/777/") + urun(13, magaza, "Kadın Keten Gömlek", "Bej", "M", 2000, 1200, true, "13-bej");
   // M&S: feed yalnız sepette geçerli tutarı düz fiyat gibi verir (tools/feed/sepette.js)
   if (magaza === "ms") x += urun(301, magaza, "Kadın Asimetrik Kesim Tişört", "Siyah", "S", 1299.95, 679.92, true) + urun(302, magaza, "Kadın Çizgili Gömlek", "Yeşil", "M", 4499.95, 2549.92, true);
+  // Jeanslab: adı yalnız "MONT", feed'de renk yok (tools/feed/kisa-ad.js); iki ayrı mont aynı fiyatta. Bilinmeyen tür sayılır, listeye girmez
+  if (magaza === "jeanslab") x += urun(401, magaza, "MONT", "", "M", 9000, 6000, true, "/mont-p-401", { tip: "ERKEK &gt; GİYİM &gt; MONT" }) + urun(402, magaza, "MONT", "", "M", 9000, 6000, true, "/mont-p-402", { tip: "ERKEK &gt; GİYİM &gt; MONT" }) +
+    urun(403, magaza, "ZIMBIRTI", "", "", 900, 600, true, "/zimbirti-p-403", { tip: "ERKEK &gt; YENİ BÖLÜM" });
+  // Bel ve boy ayrı yazılan pantolon: 30 beden, hepsi kataloga girer (eskiden 24'te kesiliyordu)
+  if (magaza === "gap") for (let i = 0; i < 30; i++) x += urun(501, magaza, "Kadın Yüksek Bel Jean Pantolon", "Mavi", (24 + i % 10) + ["REG", "LONG", "SHORT"][Math.floor(i / 10)], 2000, 1500, true, "501-mavi");
   // Giyim olmayan ürün alınmaz (ev tekstili)
   x += urun(11, magaza, "Saf Pamuklu Çarşaf", "Beyaz", "DBL", 1000, 500, true);
   /* Konyalı Saat: bir grupta aynı renkte ayrı saatler (tools/feed/ayir.js). Her saat kendi adı, fotoğrafı, bağlantısı, fiyatı ve

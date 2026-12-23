@@ -99,6 +99,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
       else {
         const stok = cfg.sayfa === "akinon" && o.urunStok === false ? [] : o.stok;
         U[u] = [dk(), stok, o.sz]; st.okunan++;
+        if (cfg.kisaAd && o.renk) (D.r = D.r || {})[u] = o.renk;   // feed'inde renk olmayan mağaza: aynı sayfadan, ek istek yok; süresi dolmaz (adresin rengi değişmez)
         if (cfg.sayfaFiyat && o.fiyat) { U[u].push(o.fiyat[0], o.fiyat[1], o.varMi ? 1 : 0); st.fiyat = (st.fiyat || 0) + 1; (D.fiyatBas = D.fiyatBas || {})[s] = D.fiyatBas[s] || dk(); } ok = true;
         if (stok.length) st.dolu++; else st.stokYok++;
       }
@@ -134,6 +135,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const hepsi = new Set([].concat(...Object.values(A.s || {}).map(l => l.map(x => x[0])))), sim = dk();
   for (const u of Object.keys(D.u)) if (!hepsi.has(u) && sim - D.u[u][0] > 3 * 1440) delete D.u[u];
   for (const u of Object.keys(D.sp || {})) if (sim - D.sp[u][0] > 3 * 1440) delete D.sp[u];
+  for (const u of Object.keys(D.r || {})) if (!hepsi.has(u)) delete D.r[u];
   for (const u of Object.keys(D.d || {})) if (sim - D.d[u] > 2 * 1440) delete D.d[u];
   for (const s of Object.keys(D.gunluk)) for (const g of Object.keys(D.gunluk[s]).sort().slice(0, -14)) delete D.gunluk[s][g];
   D.at = new Date().toISOString(); D.son = Object.assign(D.son || {}, sonuc);

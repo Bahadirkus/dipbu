@@ -58,11 +58,17 @@ function kategori(catOf, cfg, n, pt) {
   /* Mağazanın ana bölümü "Saat" ise ürün saattir; adındaki sözcük ("Kol Saati ve Cüzdan Seti", "Classic Oxford")
      türünü değiştirmez. */
   if (/(^|\s)saat(ler)?$/.test(kucuk(pt[0]).trim())) return "taki";
+  /* Ana bölüm "Kozmetik" ise ürün kozmetiktir (M&S "Body Butter" adındaki "body" yüzünden bluz sayılıyordu); çantası ve tokası kendi türünde kalır. */
+  if (/^kozmetik(?![a-zçğıöşü])/.test(kucuk(pt[0]).trim())) { const a = catOf(n); return a === "canta" || a === "aksesuar" ? a : "kozmetik"; }
   const p = (cfg.tipOnce && catOf(son)) || catOf(n) || catOf(n + " " + son) || catOf(pt.join(" "));
   /* Yalnız belli türleri satan mağaza (stores.json "turler": saatçiler, Hotiç): ad başka türe götürüyorsa ad yanıltmıştır, türü
      bilinmeyen ürün listeye alınmaz (Konyalı Saat "Classic Oxford Silver" bir saat kayışıdır, ayakkabı değil). */
   if (p && cfg.turler && !cfg.turler.includes(p)) return null;
   if (!p) return null;
+  /* Yolun son adımı tek türü açıkça söylüyorsa iki yerde ad değil yol geçerlidir: çanta ya da atkı diye duran ürün giysi değildir
+     ("PUFFER REPORTER" [Çanta], "Atkı Uzun Suni Kürk" [Atkı]); takımda sonda yazan parça ürünün kendisi değildir ("Elbise ve Külotlu Çorap Seti" [Elbise]). */
+  const yp = catOf(son);
+  if (yp && yp !== p && ((/^(çanta|cüzdan|atkı|şal)$/.test(kucuk(son).trim()) && (GIYIM.test(p) || p === "mont")) || (/ ve |&| - |-[a-zçğıöşü]+ se?t/.test(kucuk(n)) && /(?<![a-zçğıöşü])(set|seti|takım|takımı)(?![a-zçğıöşü])/.test(kucuk(n)) && (GIYIM.test(yp) || yp === "pijama") && /^(corap|aksesuar)$/.test(p)))) return yp;
   // Mağaza uyku giyimi diyorsa adında "Tişört Pantolon Takım" yazan ürün pijamadır (Dagi, M&S, GAP)
   if (GIYIM.test(p) && /(uyku giyim|uyku koleksiyon|(?<!iç giyim ve )pijama)/.test(yol)) return "pijama";
   // Adında "pijama" yazan parça pijamadır: "Pijama Şort" pantolon, "Pijama Atlet Üstü" iç giyim değildir
@@ -74,6 +80,13 @@ function kategori(catOf, cfg, n, pt) {
   // "Tül Babet": çorap yolundaysa babet çoraptır
   if (p === "ayakkabi" && catOf(son) === "corap") return "corap";
   return p;
+}
+/* Haftalık denetim (tools/denetim.js --hafta): verilen kategori, mağazanın kendi yolunun son adımıyla başka bir gruba mı düşüyor (ayakkabı yolunda
+   gömlek)? "Çanta ve Aksesuar" gibi karışık bölümler ve kampanya adları bir şey söylemez, sayılmaz. */
+const GRUP = { ayakkabi: "ayakkabi", bot: "ayakkabi", canta: "canta", taki: "taki", aksesuar: "aksesuar", kozmetik: "kozmetik", corap: "corap", malzeme: "malzeme" };
+function celiski(catOf, p, pt) {
+  const son = kucuk(pt[pt.length - 1] || ""), q = /&| ve |,|\/|kampanya|antrenman|^oxford$/.test(son) ? null : catOf(pt[pt.length - 1]);
+  return !!(p && q) && (GRUP[p] || "giyim") !== (GRUP[q] || "giyim");
 }
 /* Süzgeç belirtecinin bedeni: assets/app.js szYaz ile birebir aynı kural (özel alarm konuları iki tarafta aynı yazılmalı). */
 const bedenYaz = (v, gr) => {
@@ -92,4 +105,4 @@ const bedenYaz = (v, gr) => {
   if ((m = u.match(/^(\d{2}) ?[-/X] ?(\d{2})$/)) || (gr === "g" && (m = u.match(/^(2[3-9]|3\d|4[0-4])(2[6-9]|3[0-8])$/)))) return m[1] + "-" + m[2];
   return s === s.toUpperCase() || harf(u) ? u : s.replace(/ beden$/i, "");
 };
-module.exports = { bedenYaz, kategori, cinsiyetYaz, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };
+module.exports = { bedenYaz, kategori, celiski, cinsiyetYaz, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };

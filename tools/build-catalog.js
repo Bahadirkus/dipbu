@@ -50,7 +50,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
     (kat[r.p] = kat[r.p] || []).push({
       n: AD(String(r.n).replace(/\s+/g, " ").trim()), now: r.now, old: r.old > r.now ? r.old : 0,
       u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join(""),
-      sz: (r.sz || []).slice(0, 24), aff: r.aff || "", br: r.br && r.br.length < 30 ? MARKA(r.br) : "", rk: r.rk || "", md: r.md || "", et: r.et > r.now ? r.et : 0,
+      sz: r.sz || [], aff: r.aff || "", br: r.br && r.br.length < 30 ? MARKA(r.br) : "", rk: r.rk || "", md: r.md || "", et: r.et > r.now ? r.et : 0,
       ims: r.md && IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 7) : [],   // renk dosyası için: o rengin diğer fotoğrafları
       yd: r.yd ? 1 : 0, ds: r.ds || "", fb: r.fb || "", ek: IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 6) : []   // ek dosyası: açıklama, kumaş, fotoğraflar
     });
@@ -126,7 +126,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
 const mevcut = {};
 try { global.window.KATINDEX = undefined; require(path.join(DIR, "index.js")); mevcut.eski = global.window.KATINDEX; } catch (e) {}
 const eski = (mevcut.eski || {}).m || {};
-Object.keys(eski).forEach(s => { if (!index[s] && fs.existsSync(path.join(DIR, s + "-" + Object.keys(eski[s])[0] + ".js"))) { index[s] = eski[s]; parca[s] = (mevcut.eski.k || {})[s]; if (!parca[s]) delete parca[s]; zaman[s] = (mevcut.eski.at || {})[s] || ""; } });
+Object.keys(eski).forEach(s => { if (!index[s] && !zaman[s] && fs.existsSync(path.join(DIR, s + "-" + Object.keys(eski[s])[0] + ".js"))) { index[s] = eski[s]; parca[s] = (mevcut.eski.k || {})[s]; if (!parca[s]) delete parca[s]; zaman[s] = (mevcut.eski.at || {})[s] || ""; } });
 
 fs.writeFileSync(path.join(DIR, "gizli.js"), "/* Dipbu: aynı ürünün daha ucuzu başka mağazada olduğu için listelenmeyen " + gzSay + " ürün · tools/build-catalog.js yazar. Yalnızca favori, sepet,\n" +
   "   kayıtlı kombin ya da bağlantıdaki ürün listelerde bulunamayınca iner. Biçim katalog dosyalarıyla aynı. */\nwindow.KATGIZLI = " + JSON.stringify(GZ) + ";\n");

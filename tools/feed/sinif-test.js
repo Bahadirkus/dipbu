@@ -18,6 +18,38 @@ K("Erkek Bebek Fermuarlı Kapüşonlu Şişme Mont Cep İçi Polarlı Uzun Kollu
 K("Pilot Şapka Polar Detaylı Kulak Kapaklı", "ÇOCUK > ERKEK ÇOCUK > Şapka", "aksesuar");
 K("Kadın Şardonlu Crop Sweat Korse Detaylı", "KADIN > Giyim > Sweatshirt", "sweat");
 K("ERKEK BASKILI T-SHIRT", "ERKEK > GİYİM", "tisort");
+// Genel kontrol (22 Aralık): bakım ürünü giysi değildir, havlu ve suluk spor malzemesidir, "crop" kesimdir
+K("Mango Yağlı Body Butter 200 ml", "KOZMETİK > Vücut Bakımı > Vücut Kremi", "kozmetik");
+K("4’lü El Bakımı Seti", "KOZMETİK > Çanta & Hediye Setleri & Aksesuar", "kozmetik");
+K("Boğa Burcu Desenli Makyaj ve Bakım Çantası", "KOZMETİK > Çanta & Hediye Setleri & Aksesuar", "canta");
+K("PUMA x HYROX Small Mikrofiber Havlu", "Kadın > Spor > Antrenman", "malzeme");
+K("Big Mouth Bottle 2.0 22 Oz Unisex Beyaz Antrenman Suluk", "Sporlar > Fitness & Pilates & Yoga > Suluk", "malzeme");
+K("Mavi VintageSoft Havlu Atlet", "Kadın > Atlet", "icgiyim");
+K("Sarı Fransız Havlu Kumaş Kısa Kol Sweatshirt", "Kadın > Sweatshirt", "sweat");
+K("Swoosh Classic Unisex Beyaz Antrenman Saç Bandı", "Sporlar > Diğer Sporlar > Tenis > Tenis Aksesuarları", "aksesuar");
+K("2'li Pamuklu Elbise ve Yıldızlı Saç Bandı Seti", "ÇOCUK ve BEBEK > Elbise", "elbise");
+K("Kadın Triko Saç Bandı", "KADIN > AKSESUAR > Saç Aksesuarları", "aksesuar");
+K("Metal Detaylı Desenli Toka", "KADIN > Çanta ve Aksesuar > Takı > Diğer", "aksesuar");
+K("Düğüm Desenli Kol Düğmeleri", "ERKEK > Çanta ve Aksesuar > Diğer Aksesuarlar", "aksesuar");
+K("Deri Geniş Tokalı Bel Kemeri", "KADIN > Çanta ve Aksesuar > Kemer", "aksesuar");
+K("2.5 Tog Dinazor Desenli Bebek Uyku Tulumu", "ÇOCUK ve BEBEK > Bebek (0-2 Yaş) > Body ve Tulum > Tulum", "pijama");
+K("Kadın Tanga (3'lü paket)", "Kadın > Aksesuar > İç Giyim & Çorap", "icgiyim");
+K("Body Sculpt Dikişsiz Tanga Şekillendirici Body", "İÇ GİYİM > Şekillendirici", "bluz");
+K("Kadın Suni Kürk Mont Crop Uzun Kollu Düğmeli Cepli", "KADIN > Giyim > Mont", "mont");
+K("Kadın Uzun Kollu Tişört Crop Bisiklet Yaka", "KADIN > Giyim > Tişört", "tisort");
+K("Lacivert Gingham Denim Crop Shell Kolsuz Üst", "Kadın > Bluz", "bluz");
+K("Kadın Triko Crop Top", "KADIN > Giyim > Bluz", "bluz");
+K("Kalp Desenli Bebek Elbise ve Külotlu Çorap Seti", "ÇOCUK ve BEBEK > Bebek (0-2 Yaş) > Elbise", "elbise");
+K("PUFFER REPORTER", "ERKEK > ÇANTA > ÇANTA", "canta");
+K("Cars Pamuklu Şapka", "ÇOCUK > Ayakkabı & Aksesuar", "aksesuar");
+{ const X = (p, yol, b) => es("yol çelişkisi: " + yol, S.celiski(catOf, p, yol.split(/\s*>\s*/)), b);
+  X("bluz", "Kadın > Ayakkabı", true); X("bot", "Kadın > Ayakkabı", false); X("aksesuar", "Kadın > Çanta ve Aksesuar", false); X("gomlek", "Erkek > Gömlek > Oxford", false); X("elbise", "", false); }
+// Adı yalnız türü olan ürün (Jeanslab): renk sayfadan, kimin için yoldan; bilinmeyen yazılmaz, açık ada dokunulmaz
+{ const A = (ad, x, b) => es("kısa ad: " + ad, require("./kisa-ad.js").tamAd(ad, x, catOf), b), E = "ERKEK > GİYİM > MONT";
+  A("MONT", { renk: "Gri", gr: E, son: "MONT" }, "GRİ ERKEK MONT"); A("TRİKO", { renk: "", gr: "KADIN > GİYİM", son: "TRİKO" }, "KADIN TRİKO"); A("KEMER", { renk: "Renksiz", gr: "", son: "KEMER" }, "KEMER");
+  A("T-SHIRT", { renk: "Koyu Mavi", gr: "KIZ ÇOCUK > GİYİM çocuk", son: "T-SHIRT" }, "KOYU MAVİ KIZ ÇOCUK T-SHIRT"); A("2001 D-MACRO", { renk: "Mavi", gr: E, son: "JEAN" }, "MAVİ ERKEK JEAN 2001 D-MACRO");
+  A("BORSA", { renk: "Siyah", gr: "KADIN > ÇANTA", son: "ÇANTA" }, "SİYAH KADIN ÇANTA"); A("SHOULDER_BAG", { renk: "Bej", gr: "KADIN", son: "ÇANTA" }, "BEJ KADIN OMUZ ÇANTASI");
+  A("SİYAH ERKEK POLO T-SHIRT", { renk: "Siyah", gr: E, son: "POLO" }, "SİYAH ERKEK POLO T-SHIRT"); A("D-AKII", { renk: "Mavi", gr: E, son: "" }, "D-AKII"); A("MONT", { renk: "A15780", gr: E, son: "MONT" }, "ERKEK MONT"); }
 // Yalnız saat satan mağazada addaki sözcük türü değiştirmez: saat bölümündeki ürün saattir, kayış ayakkabı olmaz
 const SAATCI = require("./stores.json").find(x => x.store === "konyalisaat");
 K("Classic Oxford Silver DW00200046", "Aksesuarlar > Kayışlar", null, SAATCI);
