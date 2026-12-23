@@ -1288,7 +1288,7 @@ window.DIPBU_DRV = function (CFG) {
         // Kullanıcı profilinde T.C. kimlik numarasını verdiyse (yalnızca cihazında saklanır) zorunlu kutuya yazılır; yoksa kullanıcıya bırakılır
         var tcNo = a && /^[1-9]\d{10}$/.test(String(a.tc || "")) ? String(a.tc) : "";
         if (tc && tcNo && !done.get(tc)) { done.set(tc, 1); setVal(tc, tcNo); note("tc yazildi"); idle = 0; continue; }
-        if (tc) { try { tc.scrollIntoView({ block: "center" }); } catch (z) {} dur("manual", "Bu mağaza T.C. kimlik numarası istiyor."); return; }
+        if (tc) { try { tc.scrollIntoView({ block: "center" }); } catch (z) {} dur("manual", "Mağaza T.C. kimlik numarası istiyor. Kutuya yaz, sonra Devam et'e bas."); return; }
       }
       if (ready && !acted) {
         var af = [].slice.call(document.querySelectorAll("input,textarea")).filter(function (el) { return gorunur(el) && kindOf(el) === "adres" && el.value; })[0], kok = af && (af.closest("form,[role=dialog],[aria-modal=true],.modal.show") || null), adPen = af && af.closest("[role=dialog],[aria-modal=true],.modal.show");

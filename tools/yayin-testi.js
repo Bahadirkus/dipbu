@@ -177,8 +177,10 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
         sh().querySelector("[data-cart-ac]").click(); await bekle(400);
         bak("site sepeti: ürünler mağazanın sitesinde açılabilir", !!sh().querySelector('a.step-link[href^="https:"]') && s.hatalar.length === 0, s.hatalar.join(" | ")); s.w.close(); }
-      // Ödeme ekranına geçilemeyen mağaza (Hatemoğlu T.C., Saat&Saat onay kodu istiyor): "Sepete git" yazar, sepette durur, adres verilmez
-      for (const s of ["hatemoglu", "saatsaat"]) { const x = urun(s); if (!x) continue;
+      // Ödeme ekranına geçilemeyen mağaza (Saat&Saat onay kodu istiyor): "Sepete git" yazar, sepette durur, adres verilmez
+      { const x = urun("hatemoglu"); if (x) { const h = await kur(true, [x]), yz = (h.t.d.querySelector("[data-cart-auto]") || {}).textContent; await h.bas("[data-cart-auto]");
+        bak("sepet: Hatemoğlu 'Ödemeye geç' yazar, adres verilir, T.C. sorulmaz", yz === "Ödemeye geç" && h.acilan.length === 1 && /"sadeceSepet":0/.test(h.acilan[0].fill) && /Caferağa/.test(h.acilan[0].fill) && !/"tc":/.test(h.acilan[0].fill), yz + " " + h.acilan.length); h.t.w.close(); } }
+      for (const s of ["saatsaat"]) { const x = urun(s); if (!x) continue;
         const h = await kur(true, [x]), b = h.t.d.querySelector("[data-cart-auto]"), yz = (b || {}).textContent; await h.bas("[data-cart-auto]");
         bak("sepet: " + s + " 'Sepete git' yazar, sepette durur, adres verilmez ve sorulmaz", yz === "Sepete git" && h.acilan.length === 1 && /"sadeceSepet":1/.test(h.acilan[0].fill) && !/Caferağa/.test(JSON.stringify(h.acilan[0])) && !h.t.d.querySelector(".cadres"), yz + " " + h.acilan.length); h.t.w.close(); }
       // "Ürün ekle" en düşük fiyat sırasıyla açılmaz: önerilen sıra, sepettekinin cinsiyeti, eksik tutarı tamamlayan fiyat
