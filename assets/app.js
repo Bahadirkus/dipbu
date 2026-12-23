@@ -4099,6 +4099,13 @@
     const el = document.createElement("script"); el.src = "/data/uygulama.js?v=" + gkGun();
     el.onload = () => cb(window.DIPBU_UYGULAMA || {}); el.onerror = () => cb({}); document.body.appendChild(el);
   }
+  // Sayfayı uygulamada açar (app.dipbu://k/12). Uygulama yoksa sayfa önde kalır: mağaza penceresi açılır
+  function uygulamadaAc(yol) {
+    track("app_open", { yol }); location.href = "app.dipbu://" + yol;
+    setTimeout(() => { if (!document.hidden) uygulamaPencere(""); }, 1600);
+  }
+  // Uygulamaya gelen bağlantı → içerideki sayfa. Yalnızca paylaşılan gönderi sayfaları; başka adres yok sayılır
+  const uygYol = u => { const m = /^(?:app\.dipbu:\/\/|https:\/\/(?:www\.)?dipbu\.app\/)k(?:\/(\d{1,6}))?\/?(?:[?#].*)?$/.exec(String(u || "")); return m ? "#/k" + (m[1] ? "/" + m[1] : "") : ""; };
   // data/uygulama.js'te iki mağaza adresi de boş mu (dosya yüklenmediyse de boş sayılır)
   function magazaYok() { const L = window.DIPBU_UYGULAMA || {}; return !/^https:\/\//.test(L.ios || "") && !/^https:\/\//.test(L.android || ""); }
   // magaza: sepetteki "Ödemeye geç"ten gelindiyse o mağaza; ürünleri mağazanın sitesinde açma yolu pencerede kalır
@@ -6244,12 +6251,12 @@
   const gkGun = (ek) => new Date(Date.now() + 3 * 3600e3 + (ek || 0) * 864e5).toISOString().slice(0, 10);
   function gkTohum(t) { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   // Yayın aracı için: o günün kombini (bütün katalogla); ürün dosyaları inmediyse null döner (dosyalar istenir, yeniden çağrılır)
-  function gkHazirla(cins, gun) {
+  function gkHazirla(cins, gun, deneme) {   // deneme: 1, 2… aynı gün için başka bir kombin (tools/gunun-kombini.js uygun olanı seçer)
     const rows = suzRows(); if (!Array.isArray(rows) || adlarDurum() === null) return null;
     const d = new Date(gun + "T12:00:00Z"), ay = d.getUTCMonth(), g = d.getUTCDate();
     let [, metin, baslik] = GK_GUN[d.getUTCDay()];
     if (/sik|aksam/.test(norm(metin)) && ((ay === 11 && g >= 24) || (ay === 0 && g === 1))) { metin = "yılbaşı kombini"; baslik = "Yılbaşı için"; }
-    const h = gkTohum(gun + "|" + cins), plan = aiYerelPlan(metin, cins, "", "fark", (h % 1000) / 1000, undefined, true); if (!plan) return false;
+    const h = gkTohum(gun + "|" + cins + (deneme ? "|" + deneme : "")), plan = aiYerelPlan(metin, cins, "", "fark", (h % 1000) / 1000, undefined, true); if (!plan) return false;
     // Bütçe: Dipbu'nun kombini ulaşılabilir olsun (parça payı ağırlığına göre; payın üstündeyse ilk sıradakilerin en ucuzu)
     const kb = { cins, cc: "", butce: GK_BUTCE, slotlar: plan.parcalar.slice(0, 6).map(pc => ({ pc, kilit: false, u: "" })) };
     kombinSec(kb, rows, h);
@@ -6266,15 +6273,18 @@
      aynı manken görseli); değilse false; dosyalar inmediyse null. */
   function gkGecerli(G) {
     const rows = suzRows(); if (!Array.isArray(rows) || adlarDurum() === null) return null;
-    let bekle = false; const parcalar = [];
-    for (const p of G.parcalar || []) {
-      if (!p.s || !p.p || !p.u) return false;
-      let t = false;
-      for (const x of rows) { if (x.s !== p.s || x.p !== p.p) continue; const c = katCoz(x); if (c === null) bekle = true; else if (c && c.u === p.u) { t = c; break; } }
-      if (!t) return bekle ? null : false;
-      parcalar.push(Object.assign({}, p, { id: t.id, f: Math.round(t.eff || t.now || 0), old: t.old && t.old > (t.eff || t.now) ? t.old : 0 }));
-    }
+    const parcalar = [];
+    for (const p of G.parcalar || []) { const t = gkParca(p, rows); if (!t) return t; parcalar.push(t); }
     return parcalar.length >= 3 ? Object.assign({}, G, { parcalar }) : false;
+  }
+  // Tek parça: güncel fiyatıyla · false: satışta değil · null: dosya iniyor (kalıcı kombin sayfaları da bununla tazelenir)
+  function gkParca(p, rows) {
+    rows = rows || suzRows(); if (!Array.isArray(rows) || adlarDurum() === null) return null;
+    if (!p.s || !p.p || !p.u) return false;
+    let bekle = false;
+    for (const x of rows) { if (x.s !== p.s || x.p !== p.p) continue; const c = katCoz(x); if (c === null) bekle = true; else if (c && c.u === p.u)
+      return Object.assign({}, p, { id: c.id, f: Math.round(c.eff || c.now || 0), old: c.old && c.old > (c.eff || c.now) ? c.old : 0 }); }
+    return bekle ? null : false;
   }
   // data/gunun-kombini.js (küçük dosya) bir kez iner; inince ekran yenilenir
   let GKS = "";
@@ -6284,7 +6294,19 @@
       el.onload = () => { GKS = "ok"; if (!document.querySelector("#sheet.open, .sheet-open")) soft(); }; el.onerror = () => { GKS = "bad"; }; document.body.appendChild(el); }
     return null;
   }
-  const gkBul = cins => { const V = gkVeri(), g = V && V.gunler && V.gunler[gkGun()]; return g && g[cins] && g[cins].parcalar && g[cins].parcalar.length >= 2 ? g[cins] : null; };
+  /* Sosyal medyada paylaşılan gönderilerin kalıcı sayfaları: dipbu.app/k/<no> (tools/sosyal/sayfa.js yazar: data/k/<no>.js, liste.js).
+     Günün kombini her gün değişir; bu sayfa hep paylaşılan ürünleri gösterir. Fiyatlar her yayında tazelenir, satıştan kalkan parça yazılır. */
+  const KS_K = {};
+  function kDosya(ad) {   // ad: gönderi numarası ya da "liste" · undefined: iniyor · null: yok
+    const V = ad === "liste" ? window.DIPBU_K_LISTE : (window.DIPBU_K || {})[ad]; if (V) return V;
+    if (KS_K[ad] === "bad") return null;
+    if (!KS_K[ad]) { KS_K[ad] = "load"; const el = document.createElement("script"); el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/k/" + ad + ".js?v=" + gkGun();
+      el.onload = () => { KS_K[ad] = (ad === "liste" ? window.DIPBU_K_LISTE : (window.DIPBU_K || {})[ad]) ? "ok" : "bad"; if (!document.querySelector("#sheet.open, .sheet-open")) soft(); };
+      el.onerror = () => { KS_K[ad] = "bad"; soft(); }; document.body.appendChild(el); }
+    return undefined;
+  }
+  const gkBul = cins => { if (/^k\d+$/.test(cins)) return kDosya(cins.slice(1)) || null;   // "k12": paylaşılan gönderi
+    const V = gkVeri(), g = V && V.gunler && V.gunler[gkGun()]; return g && g[cins] && g[cins].parcalar && g[cins].parcalar.length >= 2 ? g[cins] : null; };
   // Mankene gidecek parçalar (AI panosundaki mankenUrunleri ile aynı kural: aynı ürünler, aynı görsel)
   const gkMankenUrunleri = G => { const l = [];
     G.parcalar.forEach(p => { let r = rolBul(p.pc), sira = MANKEN_ROL.indexOf(r);
@@ -6299,6 +6321,7 @@
     // Görsel gelmeden kaydedilmiş günün kombini: kapağı bu görsel olur
     const kk = KOMBINLER.find(x => x.id === "gk-" + anahtar.replace("|", "-")); if (kk && !(kk.mnk && kk.mnk.resim)) { kk.mnk = { resim }; kombinlerKaydet(); } };
   function gkMankenGorsel(G) {
+    if (G.no) return G.gorsel || "";   // paylaşılan gönderi: görseli kayıtta
     const anahtar = G.gun + "|" + G.cins, kayit = load("ir-gk-mnk", {});
     if (kayit[anahtar]) return kayit[anahtar];
     if (GK_MNK[anahtar] !== undefined) return GK_MNK[anahtar];
@@ -6324,42 +6347,54 @@
   }
   /* "Kombini aç": kendi sayfasında açılır (Dipbu AI'daki kombine dokunmaz). Sayfa katalog indirmez: kombin dosyasındaki
      ürünler, fiyatlar ve sistemin ürettiği manken görseli. Kaydet, paylaş; değiştirmek isteyen Dipbu AI'da açar (sorarak). */
-  function scrGK(cins) {
-    const G = gkBul(cins);
+  function scrGK(anahtar) {
+    const k = /^k\d+$/.test(anahtar), G = gkBul(anahtar), ust_ = k ? "Paylaşılan" : "Günün kombini", geri = k ? "#/k" : "#/";
     if (!G) {
-      if (GKS !== "bad" && !(window.GUNUN_KOMBINI && window.GUNUN_KOMBINI.gunler)) return { tab: "", html: appbarBack("Günün kombini", "#/") + '<p class="count" style="padding-top:18px">Kombin yükleniyor…</p>' };
+      if (k ? kDosya(anahtar.slice(1)) === undefined : GKS !== "bad" && !(window.GUNUN_KOMBINI && window.GUNUN_KOMBINI.gunler)) return { tab: "", html: appbarBack(ust_, geri) + '<p class="count" style="padding-top:18px">Kombin yükleniyor…</p>' };
+      if (k) return { tab: "", html: appbarBack(ust_, geri) + empty("", "Bu sayfa bulunamadı", "Bağlantıyı kontrol et ya da son paylaşılanlara bak.", "#/k", "Son paylaşılanlar") };
       return { tab: "", html: appbarBack("Günün kombini", "#/") + empty("", "Bugünün kombini hazır değil", "Birazdan yeniden dene.", "#/ai", "Dipbu AI'a git") };
     }
-    const top = G.parcalar.reduce((t, p) => t + (+p.f || 0), 0), mnk = gkMankenGorsel(G);
-    const ust = mnk ? '<figure class="gkp-mnk"><img src="' + esc(mnk) + '" alt="' + esc(CINS_AD[cins]) + ' günün kombini mankende" decoding="async"></figure>'
-      : '<div class="gkp-foto">' + G.parcalar.slice(0, 4).map(p => "<span>" + (p.img ? '<img src="' + esc(kucukGorsel(p.img)) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>").join("") + "</div>";
-    const satir = p => { const h = p.id && BRANDS[p.s] && PMAP[p.p] ? "#/dipbu?p=" + p.id + "&mz=" + p.s + "&kt=" + p.p : "";
+    const cins = G.cins, urunler = k && G.tur !== "kombin", var_ = G.parcalar.filter(p => !p.yok), top = urunler ? 0 : var_.reduce((t, p) => t + (+p.f || 0), 0), mnk = gkMankenGorsel(G);
+    const ust = mnk ? '<figure class="gkp-mnk"><img src="' + esc(mnk) + '" alt="' + esc(k ? G.baslik + " kombini mankende" : CINS_AD[cins] + " günün kombini mankende") + '" decoding="async"></figure>'
+      : urunler ? "" : '<div class="gkp-foto">' + G.parcalar.slice(0, 4).map(p => "<span>" + (p.img ? '<img src="' + esc(kucukGorsel(p.img)) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>").join("") + "</div>";
+    const satir = p => { const h = !p.yok && p.u && BRANDS[p.s] && PMAP[p.p] ? "#/dipbu?p=" + (p.id || pidOf(p.u)) + "&mz=" + p.s + "&kt=" + p.p : "";
       const ic = (p.img ? '<img src="' + esc(kucukGorsel(p.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "<span></span>") +
-        '<span class="gkp-ad"><small>' + esc(pSlotAd({ pc: p.pc })) + "</small><b>" + esc(p.b || "") + "</b> " + esc(p.n || "") + "</span>" +
-        '<span class="gkp-f">' + (p.old > p.f ? "<s>" + tl(p.old) + "</s>" : "") + "<b>" + tl(p.f) + "</b></span>";   // kuruşsuz: parça fiyatı yuvarlanmış saklanır (gkHazirla), eski fiyat da öyle yazılır
+        '<span class="gkp-ad"><small>' + esc(p.pc && PMAP[p.pc.kategori] ? pSlotAd({ pc: p.pc }) : (PMAP[p.p] || {}).name || "") + "</small><b>" + esc(p.b || "") + "</b> " + esc(p.n || "") + "</span>" +
+        '<span class="gkp-f">' + (p.yok ? "<small>Satışta değil</small>" : (p.old > p.f ? "<s>" + tl(p.old) + "</s>" : "") + "<b>" + tl(p.f) + "</b>") + "</span>";   // kuruşsuz: parça fiyatı yuvarlanmış saklanır (gkHazirla), eski fiyat da öyle yazılır
       return h ? '<a class="gkp-r" href="' + h + '" data-pu="' + esc(p.u) + '">' + ic + "</a>" : '<div class="gkp-r">' + ic + "</div>"; };
-    const kayitli = KOMBINLER.some(k => k.id === "gk-" + G.gun + "-" + cins);
-    return { tab: "", html: appbarBack("Günün kombini", "#/") + '<section class="gkp">' + ust +
-      '<div class="gkp-bas"><div><h1>' + esc(G.baslik) + "</h1><p>" + esc(CINS_AD[cins] + " · " + G.parcalar.length + " parça") + "</p></div>" + (top ? '<p class="pano-top"><small>Toplam</small><b>' + tl(top) + "</b></p>" : "") + "</div>" +
+    const kayitli = KOMBINLER.some(x => x.id === gkKimlik(G)), eksik = G.parcalar.length - var_.length;
+    if (k && !NATIVE && !window.DIPBU_UYGULAMA) uygLinkler(L => { if (L.ios || L.android) soft(); });
+    return { tab: "", title: k ? G.baslik : "", html: appbarBack(ust_, geri) + '<section class="gkp">' + ust +
+      '<div class="gkp-bas"><div><h1>' + esc(G.baslik) + "</h1><p>" + esc([CINS_AD[cins], G.parcalar.length + (urunler ? " ürün" : " parça"), k ? fLong(parseDay(G.gun)) : ""].filter(Boolean).join(" · ")) + "</p></div>" + (top ? '<p class="pano-top"><small>' + (eksik ? "Satıştaki " + var_.length + " parça" : "Toplam") + "</small><b>" + tl(top) + "</b></p>" : "") + "</div>" +
       (mnk ? '<p class="note gkp-not">Yapay zekâyla oluşturulmuş temsili görsel.</p>' : "") +
       '<div class="gkp-l">' + G.parcalar.map(satir).join("") + "</div>" +
-      '<div class="pano-dug"><button class="btn line" data-gkkaydet="' + cins + '">' + I.kaydet + (kayitli ? "Kaydedildi" : "Kaydet") + '</button><button class="btn line" data-gkpaylas="' + cins + '">' + I.share + "Paylaş</button></div>" +
-      '<button class="btn line block gkp-duz" data-gkduzenle="' + cins + '">Dipbu AI\'da değiştir</button>' +
-      '<p class="note">Güncel fiyat ve stok ürünün sayfasında.</p></section>' };
+      (k && !NATIVE && TELEFON && !magazaYok() ? '<button class="btn accent block" data-uygac="k/' + G.no + '">Uygulamada aç</button>' : "") +
+      '<div class="pano-dug">' + (urunler ? "" : '<button class="btn line" data-gkkaydet="' + anahtar + '">' + I.kaydet + (kayitli ? "Kaydedildi" : "Kaydet") + "</button>") + '<button class="btn line" data-gkpaylas="' + anahtar + '">' + I.share + "Paylaş</button></div>" +
+      (urunler ? "" : '<button class="btn line block gkp-duz" data-gkduzenle="' + anahtar + '">Dipbu AI\'da ' + (eksik ? "eksik parçayı tamamla" : "değiştir") + "</button>") +
+      '<p class="note">' + (k && G.eski ? "Fiyatlar " + fLong(parseDay(G.gun)) + " tarihlidir. " : "") + "Güncel fiyat ve stok ürünün sayfasında.</p></section>" };
   }
+  // dipbu.app/k: son paylaşılanlar (Instagram ve TikTok profilindeki dipbu.app/indir bağlantısı oradan gelenleri buraya gönderir)
+  function scrK() {
+    const L = kDosya("liste"); if (L === undefined) return { tab: "", html: appbarBack("Paylaştıklarımız", "#/") + '<p class="count" style="padding-top:18px">Yükleniyor…</p>' };
+    const kart = x => '<a class="kpy-k" href="#/k/' + x.no + '"><span class="kpy-g">' + (x.gorsel ? '<img src="' + esc(x.tur === "kombin" ? x.gorsel : kucukGorsel(x.gorsel)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span><b>" + esc(x.baslik) + "</b><small>" + esc([CINS_AD[x.cins], fDay(parseDay(x.gun))].filter(Boolean).join(" · ")) + "</small>" + (x.top ? '<span class="kpy-f">' + tl(x.top) + "</span>" : "") + "</a>";
+    const l = (L || []).map(kart).join(""), bugun = gkBolum("all");
+    return { tab: "", html: appbarBack("Paylaştıklarımız", "#/") + (l ? '<p class="count">Instagram ve TikTok\'ta paylaştığımız kombinler ve ürünler</p><div class="kpy">' + l + "</div>" : "") + bugun + (l || bugun ? "" : empty("", "Henüz paylaşım yok", "Günün kombini birazdan burada olur.", "#/", "Ana sayfaya git")) };
+  }
+  const gkKimlik = G => G.no ? "k-" + G.no : "gk-" + G.gun + "-" + G.cins, gkAd = G => (G.no ? "" : "Günün kombini: ") + G.baslik;
   const gkSlotlar = G => G.parcalar.map(p => ({ pc: Object.assign({}, p.pc, { o: p.pc.o === null ? undefined : p.pc.o }), kilit: false, u: p.u, s: p.s }));
   function gkKaydet(cins) {
     const G = gkBul(cins); if (!G) return;
-    const id = "gk-" + G.gun + "-" + cins;
+    const id = gkKimlik(G);
     if (KOMBINLER.some(k => k.id === id)) { toast("Bu kombin zaten kayıtlı: Favoriler → Kombinler"); return; }
     const mnk = gkMankenGorsel(G);   // sistemin ürettiği manken görseli kaydın kapağı olur
-    KOMBINLER = [Object.assign({ id, t: "Günün kombini: " + G.baslik, cins, butce: 0, ortam: G.ortam || "", k: G.k || "", cc: "", at: Date.now(),
+    KOMBINLER = [Object.assign({ id, t: gkAd(G), cins: G.cins, butce: 0, ortam: G.ortam || "", k: G.k || "", cc: "", at: Date.now(),
       slotlar: G.parcalar.map((p, i) => Object.assign(gkSlotlar(G)[i], { img: p.img || "", n: p.n, b: p.b, f: p.f })) }, mnk ? { mnk: { resim: mnk } } : {})].concat(KOMBINLER);
-    kombinlerKaydet(); track("gunun_kombini", { cins, eylem: "kaydet" }); toast("Kombin kaydedildi: Favoriler → Kombinler"); soft();
+    kombinlerKaydet(); track("gunun_kombini", { cins: G.cins, eylem: "kaydet" }); toast("Kombin kaydedildi: Favoriler → Kombinler"); soft();
   }
   function gkPaylas(cins) {
     const G = gkBul(cins); if (!G) return;
-    track("gunun_kombini", { cins, eylem: "paylas" });
+    track("gunun_kombini", { cins: G.cins || "", eylem: "paylas" });
+    if (G.no) { track("share", { content_type: "kombin", item_id: "k" + G.no }); share("Dipbu · " + G.baslik, G.baslik, pageUrl("#/k/" + G.no)); return; }   // kalıcı sayfası var
     kombinPaylas({ baslik: "Günün kombini: " + G.baslik, cins, ortam: G.ortam || "", k: G.k || "" }, G.parcalar.map((p, i) => ({ pc: gkSlotlar(G)[i].pc, u: p.u, n: p.n, b: p.b, f: p.f })));
   }
   function kayitliKombinAc(k) {
@@ -6372,11 +6407,11 @@
   // Dipbu AI panosuna aynı ürünlerle kurulur (değiştir, kilitle, kaydet, paylaş)
   function gkAc(cins) {
     const G = gkBul(cins); if (!G) return;
-    yeniSohbet(); sohbetYerine("Günün kombini: " + G.baslik, "", cins);
-    AI.kb = { baslik: "Günün kombini: " + G.baslik, cins, cc: "", butce: 0, sec: false, ortam: G.ortam, k: G.k, ortamOk: 1, stil: G.stil || "", mag: "", magS: "", beden: [],
+    cins = G.cins; yeniSohbet(); sohbetYerine(gkAd(G), "", cins);
+    AI.kb = { baslik: gkAd(G), cins, cc: "", butce: 0, sec: false, ortam: G.ortam, k: G.k, ortamOk: 1, stil: G.stil || "", mag: "", magS: "", beden: [],
       slotlar: gkSlotlar(G) };   // paylaşılan ve kayıtlı kombin gibi: kendi ürünleriyle, karışık modda
     AI.bil.cins = cins; AI.stil = undefined;
-    AI.m.push({ r: "a", t: "Günün kombinini açtım: " + G.baslik + ".", tur: "kombin", oneriler: DEG_ONERI(G.ortam) });
+    AI.m.push({ r: "a", t: (G.no ? "Paylaşılan kombini açtım: " : "Günün kombinini açtım: ") + G.baslik + ".", tur: "kombin", oneriler: DEG_ONERI(G.ortam) });
     aiKaydet(); track("gunun_kombini", { cins, eylem: "ac" }); go("#/ai");
   }
   function gkManken(cins) {
@@ -6548,7 +6583,7 @@
       if (++d < 80 && g.querySelector("[data-tumbos]")) T.z = setTimeout(bekle, 300); };
     if (g.querySelector("[data-tumbos]")) T.z = setTimeout(bekle, 300);
   }
-  if (window.DIPBU_TEST) window.DIPBU_TEST.gk = { hazirla: gkHazirla, gun: gkGun, gecerli: gkGecerli,
+  if (window.DIPBU_TEST) window.DIPBU_TEST.gk = { hazirla: gkHazirla, gun: gkGun, gecerli: gkGecerli, parca: p => gkParca(p),
     mnk: G => gkMankenUrunleri(G).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) };   // sistemin üreteceği görselin ürünleri (gkMankenGorsel ile aynı)
   if (window.DIPBU_TEST) window.DIPBU_TEST.ai = { yuvaAday: (pc, cins) => { const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(); return yuvaBul(Object.assign({ ana: true }, pc), cins, src).map(x => ({ ad: qAd(x), tur: urunTS(x)[0], rk: x.rk || 0, s: x.s, f: x.eff })); },
     // Değiştir penceresinin markaları (karışık mı) ve uygun ürünlerdeki marka sayısı
@@ -8330,7 +8365,9 @@
         history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h;
         return renderHam(opts);
       }
-      case "k": {   // davet bağlantısı (dipbu.app/k/KOD): kod saklanır, ana sayfa açılır
+      case "k": {
+        // dipbu.app/k ve /k/<no> (yalnız rakam): paylaşılan gönderiler. Öbürü davet bağlantısı (dipbu.app/k/KOD): kod saklanır, ana sayfa açılır
+        if (!parts[1] || /^\d{1,6}$/.test(parts[1])) { r = parts[1] ? scrGK("k" + parts[1]) : scrK(); title = r.title || "Paylaştıklarımız"; break; }
         davetYakala(parts[1]);
         history.replaceState(null, "", urlOf("#/")); stack[stack.length - 1] = "#/"; current = "#/";
         return renderHam(opts);
@@ -8568,7 +8605,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -8656,6 +8693,7 @@
     if (d.gkac) { e.preventDefault(); track("gunun_kombini", { cins: d.gkac, eylem: "ac" }); go("#/gunun-kombini/" + d.gkac); return; }
     if (d.gkkaydet) { gkKaydet(d.gkkaydet); if (KOMBINLER.some(k => String(k.id).startsWith("gk-"))) pushAsk(); return; }
     if (d.gkpaylas) { gkPaylas(d.gkpaylas); return; }
+    if (d.uygac) { e.preventDefault(); uygulamadaAc(d.uygac); return; }
     if (d.gkduzenle) { gkAc(d.gkduzenle); return; }
     if (d.uygSeritKapat !== undefined) { const b = document.getElementById("uyg-serit"); if (b) b.remove(); try { sessionStorage.setItem("ir-serit", "1"); } catch (er) {} return; }
     if (d.uygSerit !== undefined) {   // mağaza adresi varsa doğrudan mağaza, yoksa indirme penceresi ("çok yakında")
@@ -9266,6 +9304,9 @@
   trackSeen();
   render({ scroll: 0 });
   consentBar();
+  // Uygulama bir bağlantıyla açıldı ya da öne geldi (soğuk açılışta olay dinleyici kurulana kadar bekletilir)
+  if (NATIVE && NP.App && NP.App.addListener) try { NP.App.addListener("appUrlOpen", e => { const h = uygYol(e && e.url); if (h) { closeSheet(true); go(h); } }); } catch (e) {}
+  if (window.DIPBU_TEST) window.DIPBU_TEST.uygYol = uygYol;
   if (recent.length) setTimeout(() => ondenIndir(true), 3000);   // arama kullanan kişi: ilk ekran çizildikten sonra
   // Geri sayımları dakikada bir güncelle (yazı yazarken, form ya da pencere açıkken dokunma)
   setInterval(() => {

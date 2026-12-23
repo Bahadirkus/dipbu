@@ -31,6 +31,14 @@
                 <data android:scheme="app.dipbu" android:host="giris" />
             </intent-filter>
 
+            <!-- Paylaşılan kombin sayfasındaki "Uygulamada aç" (app.dipbu://k/12): assets/app.js uygYol -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="app.dipbu" android:host="k" />
+            </intent-filter>
+
         </activity>
 
         <provider
