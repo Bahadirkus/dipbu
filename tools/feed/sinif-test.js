@@ -29,6 +29,7 @@ K("Al-Hilal SFC 25/26 Erkek İç Saha Forması", "1 ALANA 1 BEDAVA > Erkek > Giy
 K("Kadın 3'lü Çizgili Lastik Toka Seti", "KADIN > AKSESUAR > Saç Aksesuarları", "aksesuar");
 K("SUPER PUMA Genç Polo", "Çocuk > Yaşa Göre > Junior", "tisort");
 K("POLO", "ERKEK > GİYİM > POLO", "tisort");
+K("Saf Pamuk Yarım Fermuarlı Örgü Polo", "ERKEK > Giyim > Polo", "triko");
 K("TOP", "KADIN > GİYİM > TOP", "bluz");
 K("TAKIM", "KADIN > GİYİM > TAKIM", null);
 K("Yılbaşı Temalı Alt-Üst Takım (0-3 Yaş)", "ÇOCUK ve BEBEK > Bebek Takımları", null);

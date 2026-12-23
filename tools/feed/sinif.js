@@ -64,9 +64,9 @@ const S0 = `(?<![${HARF}])`, S1 = `(?![${HARF}])`, EK = [
 ].map(([k, r]) => [k, new RegExp(r)]);
 function ekTur(n, pt) {
   const ad = kucuk(n).replace(/\s*\([^)]*\)\s*$/, "").trim(), yol = kucuk(pt.join(" > "));
-  for (const [k, re] of EK) if (re.test(ad)) return k;
+  for (const [k, re] of EK) if (re.test(ad)) return k === "tisort" && /(?<![a-zçğıöşü])örgü/.test(ad) ? "triko" : k;
   if (/saç aksesuarları$/.test(yol)) return "aksesuar";
-  if (/iç giyim/.test(yol) && new RegExp(`${S0}(üst|alt)(ü|ı)?$`).test(ad) && !/ (&|ve|-) | takım/.test(ad)) return "icgiyim";   // "Modal Termal Üst"
+  if (/iç giyim/.test(yol) && !/uyku/.test(yol) && new RegExp(`${S0}(üst|alt)(ü|ı)?$`).test(ad) && !/ (&|ve|-) | takım/.test(ad)) return "icgiyim";   // "Modal Termal Üst"
   if (/^top$/.test(ad) && /giyim/.test(yol)) return "bluz";      // Jeanslab "TOP" [KADIN > GİYİM > TOP]; "Futbol Topu" değil
   return null;
 }
