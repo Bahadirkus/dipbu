@@ -2799,7 +2799,7 @@
     const ck = n => (document.cookie.split("; ").find(c => c.indexOf(n + "=") === 0) || "").split("=")[1] || "";
     const H = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" };
     const J = async (u, o) => { const r = await fetch(u, Object.assign({ credentials: "same-origin", headers: H }, o || {})); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {} return { s: r.status, j }; };
-    const norm = v => String(v == null ? "" : v).trim().toUpperCase().replace(",", ".");
+    const norm = v => String(v == null ? "" : v).trim().toUpperCase().replace(",", ".").replace(/(^|[\/-])([2-6])X(?=[SL](?:$|[\/-]))/g, (m, b, n) => b + "X".repeat(+n));      // "2XL" = "XXL"
     const pks = r => ((r.j && r.j.basket && r.j.basket.basketitem_set) || []).map(i => i.product.pk);
     const out = [];
     let P = "", b = await J("/baskets/basket/");        // mağazanın sepet adresi iki türden biridir

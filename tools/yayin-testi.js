@@ -284,6 +284,8 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         };
         const y1 = await yasB("9-10 Yaş", ["8-9Y", "9-10Y", "10-11Y"]), y2 = await yasB("9-10 Yaş", ["9-10 Ay", "10-11Y"]), y3 = await yasB("6-9 Ay", ["6-9M", "9-12M"]);
         bak("sepet: '9-10 Yaş' ile '9-10Y' aynı beden, ay ile yaş karışmaz", y1 === "9-10Y" && y2 === "" && y3 === "6-9M", JSON.stringify([y1, y2, y3]));
+        const x1 = await yasB("XXL", ["XL", "2XL", "3XL"]), x2 = await yasB("XXL", ["XL", "3XL"]), x3 = await yasB("3XL", ["XXL", "XXXL"]);
+        bak("sepet: 'XXL' ile '2XL' aynı beden, komşu beden alınmaz (Sportive)", x1 === "2XL" && x2 === "" && x3 === "XXXL", JSON.stringify([x1, x2, x3]));
         // Mağaza telefonu kayıtlı üyeye ait sayarsa (servis yanıtı) sürücüye "uye" işareti bırakılır; başka hatada bırakılmaz
         const misafir = async hata => {
           const ss = {}, yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) });
