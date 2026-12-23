@@ -2,6 +2,7 @@
    api/izleme.js bunu ana daldan okur: bozulan mağaza için bir kez, tanınmayan türler için haftada bir bildirim gönderir; yönetim sayfası da gösterir.
      m.<mağaza>.s : sorunsuz son 14 okumadaki ürün sayısı (olağan sayı = ortancası)
      m.<mağaza>.d : süren sorun { ne: okunamadi | gizli | azaldi, t: başladığı an, n: şimdiki sayı, once: olağan sayı }
+                    (azaldi yalnız küçük mağazada; 100 ve daha çok ürünün birden azalmasını pencere.js "azalan" haber verir, iki bildirim gitmesin)
      t : { n: atlanan ürün, l: [[mağaza, mağazanın türü, adet, örnek ürün, önerilen kategori]] } */
 "use strict";
 const EN = 14, GUN = 864e5, ortanca = l => { const s = l.slice().sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
@@ -23,7 +24,7 @@ function guncelle(okunan, onceki, at) {
   for (const o of okunan) {
     const e = M[o.store] || {}, s = (e.s || []).slice(), once = ortanca(s), x = m[o.store] = { s };
     if (o.hata) x.k = (e.k || 0) + 1;
-    let ne = o.hata ? (x.k >= 2 ? "okunamadi" : "") : o.gizli ? "gizli" : s.length >= 3 && once >= 20 && o.n < once / 2 ? "azaldi" : "";
+    let ne = o.hata ? (x.k >= 2 ? "okunamadi" : "") : o.gizli ? "gizli" : s.length >= 3 && once >= 20 && o.n < once / 2 && once - o.n < 100 ? "azaldi" : "";
     if (o.hata && !ne && e.d) ne = e.d.ne;   // süren sorun tek okuma hatasıyla kapanmış sayılmaz
     if (ne === "azaldi" && e.d && e.d.ne === ne && t - Date.parse(e.d.t) > 14 * GUN) { ne = ""; s.length = 0; }   // iki haftadır böyleyse yeni olağan sayı budur
     if (ne) x.d = { ne, t: e.d && e.d.ne === ne ? e.d.t : at, n: o.n || 0, once };
