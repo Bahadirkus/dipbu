@@ -21,6 +21,7 @@ jobs:
       IMAJ: "system-images;android-36;google_apis;x86_64"
       MAGAZALAR: ${{ inputs.magazalar || 'dagi madamecoco' }}
       YALNIZ_MAGAZA: ${{ inputs.yalniz }}
+      ANDROID_AVD_HOME: /home/runner/avd
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +33,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1); AM=$(dirname "$SM")/avdmanager
+          mkdir -p "$ANDROID_AVD_HOME"
           (yes | "$SM" "$IMAJ" emulator platform-tools > /tmp/sdk.log 2>&1; echo no | "$AM" create avd -n deneme -k "$IMAJ" -d pixel_6 >> /tmp/sdk.log 2>&1; echo $? > /tmp/avd.bitti) &
       - name: Derle (geliştirme ve yayın)
         working-directory: mobile
@@ -44,10 +46,10 @@ jobs:
           ls -la app/build/outputs/apk/*/
       - name: Emülatörde dene
         run: |
-          for i in $(seq 120); do [ -f /tmp/avd.bitti ] && break; sleep 2; done; tail -3 /tmp/sdk.log
+          for i in $(seq 120); do [ -f /tmp/avd.bitti ] && break; sleep 2; done; tail -c 300 /tmp/sdk.log; ls -la /dev/kvm
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           nohup emulator -avd deneme -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -camera-front emulated > /tmp/emu.log 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail -40 /tmp/emu.log; exit 1; }
           adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
           adb shell dumpsys webviewupdate | grep -i "current" || true
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
