@@ -37,7 +37,7 @@ public class MainActivity extends BridgeActivity {
         // Yazı boyutu iPhone'daki gibi tasarımdaki boyuttur (iPhone uygulama içi sayfaya telefonun yazı ayarını uygulamaz)
         getBridge().getWebView().getSettings().setTextZoom(100);
         getBridge().getWebView().setWebChromeClient(new FotoSecici(getBridge()));
-        if (savedInstanceState == null) FotoSecici.cekilenleriSil(getExternalFilesDir(Environment.DIRECTORY_PICTURES));
+        if (savedInstanceState == null) { FotoSecici.cekilenleriSil(getExternalFilesDir(Environment.DIRECTORY_PICTURES)); FotoSecici.cekilenleriSil(FotoSecici.secilenler(this)); }
 
         // Android'in geri tuşu/hareketi: önce açık pencere kapanır ya da önceki sayfaya dönülür (sayfanın kendi geçmişi),
         // geçmiş bitince uygulama kapanmaz, arkaya alınır
