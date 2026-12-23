@@ -38,7 +38,7 @@ const son = G => sayfa(1080, 1350, `.g{left:56px;top:330px;width:968px;display:f
   <div class="a m" style="left:60px;bottom:64px;width:700px;font-size:25px;line-height:1.4">Önceki fiyatlar Dipbu'nun kendi kaydıdır. Fiyatlar ${esc(G.tarihYazi)} tarihinde kontrol edildi, değişebilir.</div>${logo("position:absolute;right:60px;bottom:70px", 56)}`);
 
 /* ---- Dikey video: 1080×1920. Beyaz sayfa sabittir, manken gri kartın içinde hareket eder (zemininden ayrılmış PNG: kes.py).
-   Açılış: soru siyah başlar, kırmızı biter. Parçalar: kamera parçaya gider, kırmızı nokta ve uygulamadaki "Mankende gör" etiketi gelir.
+   Açılış (sec.js acilis): cümle siyah başlar, kırmızı biter. Parçalar: kamera parçaya gider, kırmızı nokta ve uygulamadaki "Mankende gör" etiketi gelir.
    Kapanış: bütün parçalar ve kırmızı düğmede toplam. sar(t) sayfayı t. saniyedeki hâline getirir (kare kare kaydedilir, hep aynı sonuç).
    Üstte 250, altta 320 px uygulamaların kendi düğmelerine kalır; yazı oraya girmez. ---- */
 // Parçanın mankendeki yeri: noktanın yatay ve dikey oranı, mankenin karedeki boyu. Ayak ve çantanın yeri görselden bulunur (yerles)
@@ -48,11 +48,11 @@ const sureOf = G => GIRIS + PARCA * G.parca.length + KAPANIS;
 const kare = (p, b) => `<div style="position:relative;overflow:hidden;flex:none;width:${b}px;height:${b}px;border-radius:${Math.round(b * .17)}px;background:${RENK.kart}">${p.veri ? `<img class="f" src="${p.veri}">` : `<img class="a kp" data-i="${p.i}" data-b="${b}" src="${p.manken}">`}</div>`;   // ürün fotoğrafı yoksa mankenden kesit
 const tek = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
 const etiket = (p, b) => `<div class="et" style="display:flex;align-items:center;gap:${b * .19}px">${kare(p, b)}<div style="flex:1;min-width:0;line-height:1.24"><div class="o" style="font-size:${b * .275}px;font-weight:600;${tek}">${esc(p.kisaAd)}</div><div class="m" style="font-size:${b * .23}px;${tek}">${esc(p.b)}</div><div style="font-size:${b * .29}px;font-weight:700;letter-spacing:-.02em">${esc(p.f)}</div></div></div>`;
-const video = G => { G.parca.forEach((p, i) => { p.i = i; p.manken = G.manken; }); const N = G.parca.length, b = N > 5 ? 84 : N > 4 ? 96 : 108, bas = sigdir(G.baslik, 418, 78);
+const video = G => { G.parca.forEach((p, i) => { p.i = i; p.manken = G.manken; }); const N = G.parca.length, b = N > 5 ? 84 : N > 4 ? 96 : 108, bas = sigdir(G.baslik, 418, 78), A = G.acilis.yazi, ab = Math.min(150, Math.floor(968 / (Math.max(...A.map(s => s.length)) * .52)));
   return sayfa(1080, 1920, `#z{will-change:left,top,width,height}#m{left:0;top:0;width:1536px;height:2048px;transform-origin:0 0;will-change:transform}#g{left:0;top:0;width:560px;height:64px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,20,30,.26),rgba(20,20,30,0));transform-origin:0 0}
   .kr{left:96px;top:1330px;width:888px;background:#fff;border-radius:44px;padding:28px 34px 28px 28px;box-shadow:0 20px 60px rgba(20,20,30,.16);display:flex;align-items:center;gap:30px;opacity:0;will-change:transform}
   .nk{width:44px;height:44px;margin:-22px;border-radius:50%;background:${RENK.vurgu};border:9px solid #fff;box-shadow:0 6px 20px rgba(20,20,30,.3);opacity:0}.hl{width:44px;height:44px;margin:-22px;border-radius:50%;background:${RENK.vurgu};opacity:0}`,
-  `<div class="a h" id="b1" style="left:56px;top:270px;font-size:150px"><div id="s1">Bu kombin</div><div id="s2" class="k">ne kadar?</div></div>
+  `<div class="a h" id="b1" style="left:56px;top:270px;font-size:${ab}px;white-space:nowrap"><div id="s1">${esc(A[0])}</div><div id="s2" class="k">${esc(A[1])}</div></div>
   <div class="z" id="z"><div class="a" id="g"></div><img class="a" id="m" src="${G.manken}"><div class="a hl"></div><div class="a nk"></div></div>
   <div class="a m" id="yz" style="font-size:24px">Yapay zekâ görseli</div>
   ${G.parca.map(p => `<div class="a kr">${kare(p, 176)}<div style="flex:1;min-width:0;line-height:1.24"><div style="font-size:44px;font-weight:650;letter-spacing:-.02em;${tek}">${esc(p.kisaAd)}</div><div class="m" style="font-size:34px;${tek}">${esc(p.b)}</div></div><div class="d fy" style="font-size:54px;border-radius:26px;padding:24px 28px">${esc(p.f)}</div></div>`).join("")}
@@ -85,4 +85,11 @@ const video = G => { G.parca.forEach((p, i) => { p.i = i; p.manken = G.manken; }
     KR.forEach((k,j)=>{const u=t-G-j*P,gi=yay((u-.45)/.7),ck=gec((u-P+.12)/.36);k.style.opacity=s1((u-.45)/.12)*(1-s1((u-P-.02)/.16));k.style.transform="translateY("+((1-gi)*230+ck*120)+"px)";FY[j].style.transform="scale("+(.8+.2*yay((u-.72)/.6))+")"});
     const u=t-bit;$("b2").style.opacity=s1((u-.45)/.25);ET.forEach((e,j)=>{const q=(u-.6-j*.09)/.5;e.style.opacity=s1(q*2);e.style.transform="translateX("+(1-yum(q))*50+"px)"});
     const q=u-.7-N*.09;$("tp").style.opacity=s1(q/.2);$("tp").style.transform="scale("+(.92+.08*yay(q/.6))+")";$("say").textContent=bicim(q>=.8?TOP:TOP*yum(q/.8))}`); };
-module.exports = { kapak, urun, son, video, sureOf };
+/* ---- Hikâye: 1080×1920 görsel. Alttaki 1390-1580 arası boştur: Instagram bağlantı çıkartması oraya konur. Üstte 250, altta 320 px uygulamanındır. ---- */
+const hikaye = G => { const K = !!G.parca, bas = K ? ["Bu kombin", G.toplamYazi] : ["Fiyatı yeni düşen", G.urunler.length + " ürün"];
+  return sayfa(1080, 1920, "", `<div class="a h" style="left:56px;top:256px;width:968px;font-size:${K ? 128 : 104}px">${esc(bas[0])}<br><span class="k">${esc(bas[1])}</span></div>
+  ${K ? `<div class="z" style="left:56px;top:570px;width:968px;height:790px"><img class="a" src="${G.manken}" style="height:760px;left:30px;top:20px"></div>
+  <div class="a m" style="right:92px;top:1308px;font-size:24px">Yapay zekâ görseli</div>
+  <div class="a" style="left:610px;width:374px;top:570px;height:790px;display:flex;flex-direction:column;justify-content:center;gap:${G.parca.length > 5 ? 18 : 28}px">${G.parca.map(p => `<div style="line-height:1.25"><div style="font-size:34px;font-weight:650;${tek}">${esc(p.kisaAd)}</div><div class="m" style="font-size:28px;${tek}">${esc(p.b)} · ${esc(p.f)}</div></div>`).join("")}</div>`
+    : `<div class="z" style="left:56px;top:510px;width:968px;height:850px"><img class="f" src="${G.urunler[0].veri}"></div>${rozet(G.urunler[0].pct, "left:92px;top:546px")}`}`); };
+module.exports = { hikaye, kapak, urun, son, video, sureOf };

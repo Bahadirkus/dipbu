@@ -1,5 +1,5 @@
 /* Paylaşılan gönderilerin kalıcı sayfaları: node tools/sosyal/sayfa.js <kayıt klasörü>   (her site yayınında, testler.yml)
-   Günün kombini sayfası her gün değişir; dipbu.app/k/<no> hep o gönderideki ürünleri gösterir. Kayıtları yayinla.js yazar ("sosyal" dalı,
+   Günün kombini sayfası her gün değişir; dipbu.app/k/<no> hep o gönderideki ürünleri gösterir. Kayıtları paketle.js yazar ("sosyal" dalı,
    sayfa/<no>.json), fiyatlarını tools/gunun-kombini.js tazeler. Yazılanlar: data/k/<no>.js, data/k/liste.js (son 60) ve k/<no>.html
    (başlığı ve görseli o gönderinin; içerik uygulamanın kendi ekranı: assets/app.js scrGK, scrK). KOK=<site klasörü> (denemede). */
 "use strict";

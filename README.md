@@ -69,11 +69,12 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - **Test**: `node tools/bildirim-testi.mjs` (gerçek Worker kodu ve gerçek `bildir.js`, sahte Firebase; `miniflare@4` gerekir), uygulama tarafı `tools/yayin-testi.js` sonunda.
 
 ## Sosyal medya paylaşımı (`.github/workflows/sosyal.yml`, `tools/sosyal/`)
-- Haftada beş gönderi (ayda en çok 20), 20:30, Instagram ve TikTok: kombin videosu (Pzt, Cum kadın; Çar erkek; Paz bütçe) ya da Dipbu onaylı ürünler (Per; kaydırmalı görsel). Plan ve sınırlar: `tools/sosyal/ayar.js`; görsel dil: `tools/sosyal/tasarim.js`.
-- Kombin en çok 7.500 TL ve mevsime uygun olmalı; bugünkü uymazsa yarınki, o da uymazsa Dipbu onaylı paylaşılır. Fiyat düşüşünde kıyas, `fiyat-gecmisi` dalındaki düşüşten önceki en düşük fiyattır. Uygun içerik ya da taze fiyat yoksa o gün paylaşım yapılmaz.
-- Gönderim Buffer ile (gizli değişken `BUFFER_KEY`). TikTok, yalnızca kendi hesabına yükleyen uygulamaya herkese açık paylaşım izni vermediği için doğrudan bağlanılmaz. Buffer anahtarının süresi en çok 1 yıldır; dolunca iş hata verir.
-- Açma/kapama: Actions değişkeni `SOSYAL_ACIK` = `1`. Yokken yalnızca üretir (çalışma sayfasında "gonderi" dosyası). Bağlantı denemesi: elle çalıştır, `denetle`.
-- Paylaşılanların kaydı `sosyal` dalında (`durum.json`): aynı gün iki kez gönderilmez, ürün 14 gün yinelenmez. Test: `node tools/sosyal/test.js`.
+- Her gün bir erkek (18:30) ve bir kadın (20:30) kombini: video, hikâye görseli, açıklama ve kalıcı bağlantı. Kurallar: `tools/sosyal/ayar.js`; görsel dil: `tools/sosyal/tasarim.js`.
+- Günün kombini 7.500 TL altında, mevsime uygun ve yedi gün içinde ürün yinelemeden kurulmaya çalışılır (`tools/gunun-kombini.js`). 10.000 TL üstü ya da mevsime uymayan paylaşılmaz: yarınki kombin, o da uymazsa Dipbu onaylı (kaydırmalı görsel, günde en çok bir) hazırlanır. Fiyat düşüşünde kıyas, `fiyat-gecmisi` dalındaki düşüşten önceki en düşük fiyattır. Uygun içerik ya da taze fiyat yoksa o yuva boş kalır.
+- Sistem hiçbir hesaba bağlanmaz. Her gün 13:40'ta (yedek 15:40) paket hazırlanır; paylaşım tarayıcıdan yapılır. Liste ve dosya adresleri: `https://raw.githubusercontent.com/bahadirkus/dipbu/sosyal/paket/paket.json`. Dosyalar 4 gün durur.
+- Videonun açılış cümlesi üç seçenek arasında döner (`sec.js`, `acilis`); hangisinin kullanıldığı `paket.json` ve `durum.json` içindedir, izlenmelerle karşılaştırılır.
+- Elle: Actions → Sosyal medya → `paketle` (bugünü hazırlar) ya da `uret` (yalnızca dener).
+- Kayıt `sosyal` dalında (`durum.json`): aynı gün ve tür ikinci kez hazırlanmaz, onaylı ürün 14 gün yinelenmez. Test: `node tools/sosyal/test.js`.
 - Her gönderinin değişmeyen sayfası var: `dipbu.app/k/<no>` (kayıt `sosyal` dalında `sayfa/<no>.json`; her yayında `tools/sosyal/sayfa.js` yazar, fiyatları `tools/gunun-kombini.js` tazeler). `dipbu.app/k` son paylaşılanlardır; `dipbu.app/indir` Instagram ve TikTok içinden açılınca oraya gider. Uygulama yüklüyse sayfadaki "Uygulamada aç" `app.dipbu://k/<no>` ile uygulamayı açar (yeni uygulama derlemesi gerekir).
 - Manken görseli `tools/sosyal/kes.py` ile zemininden ayrılır; kesim denetimi geçmezse o kombin paylaşılmaz.
 

@@ -1,7 +1,7 @@
 /* Günün gönderilerini üretir: node tools/sosyal/uret.js <çıktı klasörü>
    Veri yayındaki siteden okunur (VERI=<klasör> verilirse oradan: products.js, campaigns.js, gunun-kombini.js, manken-<cins>.jpg, gorsel/<sha1>.jpg).
-   Çıktı: gonderiler.json + <tur>-1.jpg … ya da <tur>.mp4 ve kapak. Hiçbir yere göndermez (gönderen: yayinla.js).
-   Gerekli: playwright-core (ya da playwright), Chrome, ffmpeg. KROM=<Chrome yolu>, FFMPEG=<ffmpeg yolu>, python3 (onnxruntime, scipy, pillow) ve KES_MODEL=<isnet-general-use.onnx>, GUN=YYYY-AA-GG ile başka gün, TUR=<tür>, DURUM=<durum.json>. */
+   Çıktı: gonderiler.json + <yuva>-1.jpg … ya da <yuva>.mp4 ve <yuva>-hikaye.jpg (yuva: erkek, kadin). Hiçbir yere göndermez (paylaşıma hazırlayan: paketle.js).
+   Gerekli: playwright-core (ya da playwright), Chrome, ffmpeg. KROM=<Chrome yolu>, FFMPEG=<ffmpeg yolu>, python3 (onnxruntime, scipy, pillow) ve KES_MODEL=<isnet-general-use.onnx>, GUN=YYYY-AA-GG ile başka gün, TUR=erkek|kadin|onayli (deneme: yalnızca o), DURUM=<durum.json>. */
 "use strict";
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawn, spawnSync } = require("child_process"), { once } = require("events");
 const S = require("./sec"), T = require("./tasarim"), AYAR = require("./ayar"), ses = require("./ses"), { kayit } = require("./sayfa");
@@ -40,19 +40,23 @@ function kes(jpg) {
 }
 const hazirla = async (sy, html) => { await sy.setContent(html); await sy.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode())); if (window.yerles) window.yerles(); if (window.sar) window.sar(0); }); };
 
+async function hikaye(tr, G) {
+  const sy = await tr.newPage({ viewport: { width: 1080, height: 1920 } }), d = G.yuva + "-hikaye.jpg";
+  await hazirla(sy, T.hikaye(G)); await sy.screenshot({ path: path.join(CIKTI, d), type: "jpeg", quality: 93 }); await sy.close(); return d;
+}
 async function kaydirmali(tr, G) {
   for (const x of G.urunler) x.veri = await gorsel(x.img);
   const kalan = G.urunler.filter(x => x.veri);
   if (kalan.length !== G.urunler.length) return { eksik: new Set(G.urunler.filter(x => !x.veri).map(x => x.u)) };
   const sy = await tr.newPage({ viewport: { width: 1080, height: 1350 } }), dosyalar = [];
-  for (const html of [T.kapak(G), ...G.urunler.slice(1).map((_, i) => T.urun(G, i + 1)), T.son(G)]) { const d = `${G.tur}-${dosyalar.length + 1}.jpg`; await hazirla(sy, html); await sy.screenshot({ path: path.join(CIKTI, d), type: "jpeg", quality: 92 }); dosyalar.push(d); }
+  for (const html of [T.kapak(G), ...G.urunler.slice(1).map((_, i) => T.urun(G, i + 1)), T.son(G)]) { const d = `${G.yuva}-${dosyalar.length + 1}.jpg`; await hazirla(sy, html); await sy.screenshot({ path: path.join(CIKTI, d), type: "jpeg", quality: 92 }); dosyalar.push(d); }
   await sy.close(); return { dosyalar };
 }
 async function video(tr, G) {
   const jpg = await manken(G); if (!jpg) return { neden: "manken görseli henüz üretilmemiş" };
   G.manken = kes(jpg); if (!G.manken) return { neden: "manken zemininden temiz ayrılamadı" };
   for (const p of G.parca) p.veri = await gorsel(p.img);
-  const sure = T.sureOf(G), wav = path.join(CIKTI, G.tur + ".wav"), mp4 = path.join(CIKTI, G.tur + ".mp4");
+  const sure = T.sureOf(G), wav = path.join(CIKTI, G.yuva + ".wav"), mp4 = path.join(CIKTI, G.yuva + ".mp4");
   ses(wav, sure, +G.gun.slice(8, 10));
   const sy = await tr.newPage({ viewport: { width: 1080, height: 1920 } }); await hazirla(sy, T.video(G));
   const ff = spawn(process.env.FFMPEG || "ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", FPS, "-c:v", "mjpeg", "-i", "-", "-i", wav, "-vf", "scale=in_color_matrix=bt601:in_range=pc,format=gbrp,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "19", "-g", "60",
@@ -60,7 +64,7 @@ async function video(tr, G) {
   const bitti = once(ff, "close");
   for (let k = 0; k < Math.round(sure * FPS); k++) { await sy.evaluate(t => window.sar(t), k / FPS); if (!ff.stdin.write(await sy.screenshot({ type: "jpeg", quality: 94 }))) await once(ff.stdin, "drain"); }
   ff.stdin.end(); const [kod] = await bitti; if (kod) throw new Error("ffmpeg " + kod);
-  await sy.close(); fs.unlinkSync(wav); return { dosyalar: [G.tur + ".mp4"], sure };
+  await sy.close(); fs.unlinkSync(wav); return { dosyalar: [G.yuva + ".mp4"], sure };
 }
 (async () => {
   if (!CIKTI) throw new Error("Kullanım: node tools/sosyal/uret.js <çıktı klasörü>");
@@ -69,18 +73,21 @@ async function video(tr, G) {
   const gun = process.env.GUN || S.gunTR(), simdi = process.env.SIMDI ? Date.parse(process.env.SIMDI) : Date.now();
   let durum = {}; try { durum = JSON.parse(fs.readFileSync(process.env.DURUM, "utf8")); } catch (e) { /* ilk çalışma */ }
   const W = await veriOku(), tr = await chromium.launch(process.env.KROM ? { executablePath: process.env.KROM } : {}), hazir = [];
-  const disi = [], TUR = process.env.TUR || undefined; let G, s;   // TUR=onayli, kadin, erkek ya da butce: haftalık plan yerine o tür (deneme)
-  for (let i = 0; i < 5; i++) {
-    G = S.gonderi(W, gun, durum, gecmis, simdi, disi, TUR); if (!G) break;
-    G.tarihYazi = S.tarih(gun); s = G.bicim === "video" ? await video(tr, G) : await kaydirmali(tr, G);
-    if (s.dosyalar) break;
-    if (s.eksik) W.DEALS = W.DEALS.filter(x => !s.eksik.has(x.u));   // fotoğrafı alınamayan ürün çıkarılıp yeniden seçilir
-    else { console.log("kombin atlandı: " + s.neden); disi.push(G.tur); }
-    G = null;
-  }
-  if (G) {
-    hazir.push({ tur: G.tur, bicim: G.bicim, gun, saat: AYAR.saat, baslik: G.baslik, yazi: G.yazi, yapayZeka: G.yapayZeka, dosyalar: s.dosyalar, urunAdres: G.urunAdres, taki: G.taki, kombin: G.kombin, sayfa: kayit(G, G.no, G.mankenAdres), kapakSn: s.sure ? +(s.sure - 0.8).toFixed(1) : undefined });
-    console.log("hazır: " + G.tur + " · " + s.dosyalar.join(", ") + (s.sure ? " · " + s.sure.toFixed(1) + " sn" : ""));
+  for (const Y of process.env.TUR ? [{ tur: process.env.TUR, saat: AYAR.gunluk[0].saat }] : AYAR.gunluk) {
+    const k = gun + "|" + Y.tur; if ((durum.paket || {})[k]) { console.log(k + ": zaten hazır"); continue; }
+    const disi = []; let G, s;
+    for (let i = 0; i < 5; i++) {
+      G = S.gonderi(W, gun, durum, gecmis, simdi, disi, Y.tur); if (!G) break;
+      G.yuva = Y.tur; G.tarihYazi = S.tarih(gun); s = G.bicim === "video" ? await video(tr, G) : await kaydirmali(tr, G);
+      if (s.dosyalar) break;
+      if (s.eksik) W.DEALS = W.DEALS.filter(x => !s.eksik.has(x.u));   // fotoğrafı alınamayan ürün çıkarılıp yeniden seçilir
+      else { console.log(k + ": kombin atlandı: " + s.neden); disi.push(G.tur); }
+      G = null;
+    }
+    if (!G) { console.log("::warning::" + k + ": uygun gönderi yok"); continue; }
+    hazir.push({ yuva: Y.tur, tur: G.tur, acilis: G.acilis && G.acilis.ad, bicim: G.bicim, gun, saat: Y.saat, baslik: G.baslik, yazi: G.yazi, yapayZeka: G.yapayZeka, dosyalar: s.dosyalar, hikaye: await hikaye(tr, G), urunAdres: G.urunAdres, taki: G.taki, kombin: G.kombin, sayfa: kayit(G, G.no, G.mankenAdres), kapakSn: s.sure ? +(s.sure - 0.8).toFixed(1) : undefined });
+    durum = { ...durum, no: G.no, paket: { ...durum.paket, [k]: { no: G.no, tur: G.tur } } };   // ikinci gönderi kendi numarasını alır
+    console.log("hazır: " + k + " · " + G.tur + " · " + s.dosyalar.join(", ") + (s.sure ? " · " + s.sure.toFixed(1) + " sn" : ""));
   }
   await tr.close();
   fs.writeFileSync(path.join(CIKTI, "gonderiler.json"), JSON.stringify(hazir, null, 1));

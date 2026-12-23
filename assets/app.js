@@ -6251,12 +6251,12 @@
   const gkGun = (ek) => new Date(Date.now() + 3 * 3600e3 + (ek || 0) * 864e5).toISOString().slice(0, 10);
   function gkTohum(t) { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   // Yayın aracı için: o günün kombini (bütün katalogla); ürün dosyaları inmediyse null döner (dosyalar istenir, yeniden çağrılır)
-  function gkHazirla(cins, gun) {
+  function gkHazirla(cins, gun, deneme) {   // deneme: 1, 2… aynı gün için başka bir kombin (tools/gunun-kombini.js uygun olanı seçer)
     const rows = suzRows(); if (!Array.isArray(rows) || adlarDurum() === null) return null;
     const d = new Date(gun + "T12:00:00Z"), ay = d.getUTCMonth(), g = d.getUTCDate();
     let [, metin, baslik] = GK_GUN[d.getUTCDay()];
     if (/sik|aksam/.test(norm(metin)) && ((ay === 11 && g >= 24) || (ay === 0 && g === 1))) { metin = "yılbaşı kombini"; baslik = "Yılbaşı için"; }
-    const h = gkTohum(gun + "|" + cins), plan = aiYerelPlan(metin, cins, "", "fark", (h % 1000) / 1000, undefined, true); if (!plan) return false;
+    const h = gkTohum(gun + "|" + cins + (deneme ? "|" + deneme : "")), plan = aiYerelPlan(metin, cins, "", "fark", (h % 1000) / 1000, undefined, true); if (!plan) return false;
     // Bütçe: Dipbu'nun kombini ulaşılabilir olsun (parça payı ağırlığına göre; payın üstündeyse ilk sıradakilerin en ucuzu)
     const kb = { cins, cc: "", butce: GK_BUTCE, slotlar: plan.parcalar.slice(0, 6).map(pc => ({ pc, kilit: false, u: "" })) };
     kombinSec(kb, rows, h);
