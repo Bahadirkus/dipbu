@@ -56,7 +56,7 @@ function ekrandaDokun(yazi) {
 /* ---------- Uygulamanın kendisi ---------- */
 async function uygulama() {
   console.log("Uygulama");
-  const kok = /root/.test(adbS("root")) && /uid=0/.test((await bekle(3000), adbS("wait-for-device", "shell", "id")));   // yalnız emülatörde: Firebase iletisi taklit edilebilsin
+  const kokYanit = adbS("root").trim(), kok = /root/.test(kokYanit) && !!await kadar(() => /uid=0/.test(adbS("shell", "id")), 20000, 1000); console.log("    adb root: " + kokYanit + " → " + kok);   // yalnız emülatörde: Firebase iletisi taklit edilebilsin
   adbS("shell", "pm", "clear", PK); adbS("logcat", "-c"); baslat();
   let p = await uyg(); if (!p) { ok("uygulama açılıyor", false); return; }
   // Telefon yeni açıldıysa ana ekran birkaç saniye sonra uygulamanın önüne geçebiliyor: bir kez öne alınır (uygulamanın kendisi arkaya gitseydi yine giderdi)
@@ -124,22 +124,22 @@ async function uygulama() {
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
   ok("fotoğraf çek: kamera açılır", await sec("Fotoğraf çek") && await kadar(() => !/app\.dipbu/.test(onde()), 8000), onde()); await bekle(1500); foto("08d-kamera");
   for (let i = 0; i < 4 && !/app\.dipbu/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(1200); }
-  ok("fotoğraflardan seç: galeri açılır", await sec("Fotoğraflardan seç") && await kadar(() => !/MainActivity/.test(onde()), 8000), onde()); await bekle(1500); foto("08e-galeri");
-  for (let i = 0; i < 4 && !/MainActivity/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(1200); }
-  await p.js("document.getElementById('fotoq').click()"); await bekle(1200); ok("fotoğraf seçiminden vazgeçilir, uygulama kalır", ekrandaDokun("Vazgeç") && (await bekle(800), /MainActivity/.test(onde())), onde());
+  ok("fotoğraflardan seç: galeri açılır", await sec("Fotoğraflardan seç") && await kadar(() => !/app\.dipbu\/\.MainActivity/.test(onde()), 8000), onde()); await bekle(1500); foto("08e-galeri");
+  for (let i = 0; i < 4 && !/app\.dipbu\/\.MainActivity/.test(onde()); i++) { tus("KEYCODE_BACK"); await bekle(1200); }
+  await p.js("document.getElementById('fotoq').click()"); await bekle(1200); ok("fotoğraf seçiminden vazgeçilir, uygulama kalır", ekrandaDokun("Vazgeç") && (await bekle(800), /app\.dipbu\/\.MainActivity/.test(onde())), onde());
   // Jeton ve Plus penceresi
   await p.js("location.hash='#/profil'"); await bekle(1200); ok("jeton ve Plus penceresi açılıyor", await dokun(p, "[data-jeton]") && await kadar(() => p.js("!!document.querySelector('#sheet')"), 5000)); await bekle(2500); foto("08f-plus");
   ok("satın alma yazıları Google Play'i söyler", await p.js("!/App Store|Apple/.test((document.querySelector('#sheet')||{}).innerText||'')"), await p.js("((document.querySelector('#sheet')||{}).innerText||'').slice(0,250).replace(/\\n/g,' ')")); tus("KEYCODE_BACK"); await bekle(1000);
   // Giriş sayfası (tarayıcı penceresi) ve oradan dönüş
   await p.js("location.hash='#/profil'"); await bekle(1200);
   if (await dokun(p, '[data-uye-giris="google"]')) {
-    await bekle(7000); foto("09-google-giris"); const o = onde(); ok("Google girişi tarayıcı penceresinde açılıyor", !/MainActivity/.test(o), o);
+    await bekle(7000); foto("09-google-giris"); const o = onde(); ok("Google girişi tarayıcı penceresinde açılıyor", !/app\.dipbu\/\.MainActivity/.test(o), o);
     adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", "app.dipbu://giris"); await bekle(2500);
-    ok("giriş bitince uygulama öne gelir", /MainActivity/.test(onde()), onde()); foto("10-giris-donus");
+    ok("giriş bitince uygulama öne gelir", /app\.dipbu\/\.MainActivity/.test(onde()), onde()); foto("10-giris-donus");
   } else ok("Google giriş düğmesi", false);
   // Paylaşılan kombin sayfasındaki "Uygulamada aç": uygulama açıkken ve kapalıyken o kombine gider
   const kAc = () => adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", "app.dipbu://k/1");
-  kAc(); ok("paylaşılan kombin bağlantısı uygulamada açılıyor", await kadar(() => p.js("location.hash.indexOf('#/k')===0"), 8000) && /MainActivity/.test(onde()), await p.js("location.hash")); await bekle(2000); foto("10b-kombin");
+  kAc(); ok("paylaşılan kombin bağlantısı uygulamada açılıyor", await kadar(() => p.js("location.hash.indexOf('#/k')===0"), 8000) && /app\.dipbu\/\.MainActivity/.test(onde()), await p.js("location.hash")); await bekle(2000); foto("10b-kombin");
   const kOnce = await p.js("location.hash"); tus("KEYCODE_BACK"); await bekle(1200); ok("geri: kombinden önceki sayfaya döner", await p.js("location.hash") !== kOnce && /app\.dipbu/.test(onde()), await p.js("location.hash"));
   adb("shell", "am", "force-stop", PK); p.kapat(); await bekle(1000); kAc(); p = await uyg();
   ok("kapalıyken bağlantıyla açılıyor", p && await kadar(() => p.js("location.hash.indexOf('#/k')===0"), 25000), p && await p.js("location.hash"));

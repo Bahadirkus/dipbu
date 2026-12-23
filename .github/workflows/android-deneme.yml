@@ -64,6 +64,12 @@ jobs:
             if adb logcat -d | grep -A12 "FATAL EXCEPTION" | tee cikti/yayin-cokme.txt | grep -q .; then echo "Yayın derlemesi çöktü"; K=1; fi
             adb shell pidof app.dipbu >/dev/null || { echo "Yayın derlemesi açık değil"; K=1; }
           fi
+          pip install -q pillow; python3 -c "
+          import glob,os
+          from PIL import Image
+          os.makedirs('/tmp/k')
+          for f in glob.glob('cikti/08*.png')+glob.glob('cikti/10*.png'): Image.open(f).convert('RGB').resize((432,960)).save('/tmp/k/'+os.path.basename(f)[:-4]+'.jpg',quality=60)"
+          echo BAS_B64; tar cz -C /tmp/k . | base64 -w 1000; echo SON_B64
           exit $K
       - uses: actions/upload-artifact@v4
         if: always()
