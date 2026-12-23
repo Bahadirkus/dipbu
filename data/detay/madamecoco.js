@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (madamecoco): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["madamecoco"] = { at: "2026-12-23T12:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["madamecoco"] = { at: "2026-12-23T12:29", base: "", items: {
   "https://www.madamecoco.com/eze-hali-toprak-80x150-cm-hali0000000141-102/": {"d":"Teknik Özellikler: Ürün Tipi: %100 Polyester Renk: Toprak Ölçü: 80x150 cm Hav İpliği: % 100 Polyester Ürün Kodu: 8684427051368 Üretim Yeri: Türkiye Paket İçeriği: Halı: 1 Adet"},
   "https://www.madamecoco.com/eze-hali-antrasit-120x180-cm-hali0000000141-244/": {"d":"Eze Halı - Antrasit Aradığınız halıyı sonunda bulacaksınız! Yatak odanıza, ofisinize, salonunuza ya da dilediğiniz her odanıza modern tasarımı ve büyüleyen zarafetiyle asillik katarken, renkleri ve ebatlarıyla da çok kullanışlı olan bu halı, en güzel desenleriyle tek başına bile bulunduğu ortamın havasını…"},
   "https://www.madamecoco.com/nord-tek-kisilik-sherpa-battaniye-bej-bat0000000088-149/": {"d":"Nord Tek Kişilik Sherpa Battaniye - Bej Hem serin havalardan korunmak hem de konfor alanını daha şık bir hale getirmek isteyenler için tasarlanmıştır.Madame Coco Evde film keyfiniz, balkon keyfiniz veya kamp aktiviteleriniz için sıcacık bir rahatlık sunmakla kalmayıp, hem yumuşacık dokunuşuyla mutlu edecek renkleriyle…"},

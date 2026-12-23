@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T09:28:12.780Z",
+ "at": "2026-12-23T10:19:33.289Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 4715,
     "feedBeden": 4709,
@@ -97,15 +97,15 @@
    "items": 21063,
    "products": 4186,
    "rows": 900,
-   "kat": 6886,
+   "kat": 6885,
    "sayac": {
     "gercek": 206,
     "sahte": 33,
-    "yeni": 6647,
+    "yeni": 6646,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5807,
     "feedBeden": 5807,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1284,
     "feedBeden": 0,
@@ -287,7 +287,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2691,
     "feedBeden": 2691,
@@ -383,7 +383,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 4,
    "beden": {
     "bedenli": 8935,
     "feedBeden": 8931,
@@ -486,7 +486,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 1002,
     "feedBeden": 1001,
@@ -616,7 +616,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 11,
+   "secs": 7,
    "beden": {
     "bedenli": 19355,
     "feedBeden": 19345,
@@ -696,13 +696,6 @@
       "gizli": 0
      }
     }
-   },
-   "dogrulama": {
-    "sonuc": "belirsiz",
-    "art": 101,
-    "az": 5408,
-    "ort": 21574,
-    "kayip": 1498
    }
   },
   {
@@ -721,7 +714,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 5552,
     "feedBeden": 0,
@@ -769,7 +762,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3896,
     "feedBeden": 3892,
@@ -972,7 +965,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 7629,
     "feedBeden": 7624,
@@ -1060,15 +1053,15 @@
    "items": 42019,
    "products": 7006,
    "rows": 900,
-   "kat": 8486,
+   "kat": 8483,
    "sayac": {
     "gercek": 12,
     "sahte": 0,
-    "yeni": 8474,
+    "yeni": 8471,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 7760,
     "feedBeden": 7754,
@@ -1169,7 +1162,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1199,7 +1192,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1229,7 +1222,7 @@
     "toplu": 90
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 52,
     "feedBeden": 0,
@@ -1292,7 +1285,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 4,
    "beden": {
     "bedenli": 5786,
     "feedBeden": 5783,
@@ -1388,7 +1381,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 4992,
     "feedBeden": 4992,
@@ -1474,7 +1467,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1492,7 +1485,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "madamecoco",
@@ -1519,7 +1512,7 @@
    "lm": "Wed, 23 Dec 2026 09:19:55 GMT",
    "items": 508,
    "products": 508,
-   "rows": 71,
+   "rows": 96,
    "kat": 484,
    "sayac": {
     "gercek": 30,
@@ -1577,6 +1570,7 @@
     "s": [
      5431,
      5431,
+     5467,
      5467
     ]
    },
@@ -1584,11 +1578,13 @@
     "s": [
      6904,
      6904,
-     6886
+     6886,
+     6885
     ]
    },
    "columbia": {
     "s": [
+     1382,
      1382,
      1382,
      1382
@@ -1598,6 +1594,7 @@
     "s": [
      3003,
      3003,
+     2990,
      2990
     ]
    },
@@ -1605,6 +1602,7 @@
     "s": [
      9974,
      9974,
+     9981,
      9981
     ]
    },
@@ -1612,6 +1610,7 @@
     "s": [
      1930,
      1930,
+     1927,
      1927
     ]
    },
@@ -1619,6 +1618,7 @@
     "s": [
      2446,
      2446,
+     2449,
      2449
     ]
    },
@@ -1626,11 +1626,13 @@
     "s": [
      21692,
      21692,
+     21753,
      21753
     ]
    },
    "ayakkabidunyasi": {
     "s": [
+     7363,
      7363,
      7363,
      7363
@@ -1640,11 +1642,13 @@
     "s": [
      3402,
      3402,
+     4177,
      4177
     ]
    },
    "jeanslab": {
     "s": [
+     3919,
      3919,
      3919,
      3919
@@ -1654,6 +1658,7 @@
     "s": [
      8159,
      8159,
+     8171,
      8171
     ]
    },
@@ -1661,13 +1666,15 @@
     "s": [
      8251,
      8250,
-     8486
+     8486,
+     8483
     ]
    },
    "saatsaat": {
     "s": [
      12540,
      12540,
+     12527,
      12527
     ]
    },
@@ -1675,6 +1682,7 @@
     "s": [
      8329,
      8329,
+     8323,
      8323
     ]
    },
@@ -1682,6 +1690,7 @@
     "s": [
      94,
      94,
+     92,
      92
     ]
    },
@@ -1689,6 +1698,7 @@
     "s": [
      6191,
      6191,
+     6175,
      6175
     ]
    },
@@ -1696,6 +1706,7 @@
     "s": [
      5455,
      5455,
+     5451,
      5451
     ]
    },
@@ -1703,6 +1714,7 @@
     "s": [
      1097,
      1097,
+     1094,
      1094
     ]
    },
@@ -1710,6 +1722,7 @@
     "s": [
      1146,
      1146,
+     1145,
      1145
     ]
    },
@@ -1717,6 +1730,7 @@
     "s": [
      3448,
      3448,
+     3462,
      3462
     ]
    },
@@ -1724,6 +1738,7 @@
     "s": [
      479,
      479,
+     484,
      484
     ]
    }
@@ -1944,360 +1959,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-23T08:24:41.976Z",
+ "bedenAt": "2026-12-23T10:17:46.042Z",
  "bedenGizle": "true",
- "dusen": 5828,
- "dusenler": [
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Regular Fit Kısa Kollu Çizgili Pol",
-   "u": "https://www.koton.com/product/1550607/",
-   "once": 1499.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Kısa Kollu Pamuklu Fitilli Polo Yaka Tişör",
-   "u": "https://www.koton.com/kisa-kollu-pamuklu-fitilli-polo-yaka-tisort-kahve-4095116/",
-   "once": 1199.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Taşlı A Kesim Saten Midi Etek",
-   "u": "https://www.koton.com/tasli-a-kesim-saten-midi-etek-siyah-4253344/",
-   "once": 1499.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Peluş Detaylı Uzun Kollu Cepli Kapşonlu Mont",
-   "u": "https://www.koton.com/product/1451104/",
-   "once": 2999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Regular Fit Dik Yaka Fermuarlı Uzun Kollu ",
-   "u": "https://www.koton.com/regular-fit-dik-yaka-fermuarli-uzun-kollu-triko-hirka-tas-4035103-2/",
-   "once": 2199.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Regular Fit Devrik Yaka Pamuklu Kısa Kollu",
-   "u": "https://www.koton.com/regular-fit-devrik-yaka-pamuklu-kisa-kollu-cizgili-gomlek-beyaz-cizgili-4099926-2/",
-   "once": 1599.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Cepli Uzun Kollu Suni Kürk Mont Kancalı Ka",
-   "u": "https://www.koton.com/cepli-uzun-kollu-suni-kurk-mont-kancali-kapamali-ekru-4156760/",
-   "once": 3999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Peluş Yaka Fermuarlı Slim Fit Uzun Kollu K",
-   "u": "https://www.koton.com/product/1581660/",
-   "once": 3999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Fermuarlı Suni Kürk Ceket",
-   "u": "https://www.koton.com/uzun-kollu-fermuarli-suni-kurk-ceket-siyah-4158340/",
-   "once": 3999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Peluş Yaka Fermuarlı Slim Fit Uzun Kollu K",
-   "u": "https://www.koton.com/pelus-yaka-fermuarli-slim-fit-uzun-kollu-kislik-suni-suet-ceket-ekru-4143329/",
-   "once": 3999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Yarım Fermuarlı Lisanslı Yale B",
-   "u": "https://www.koton.com/product/1464022/",
-   "once": 1299.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Yarım Fermuarlı Şardonlu Dik Ya",
-   "u": "https://www.koton.com/product/1460626/",
-   "once": 1299.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kemerli Yün Karışımlı El Yapımı Kruvaze Ka",
-   "u": "https://www.koton.com/kemerli-uzun-kollu-yun-karisimli-kaban-kahve-4158330/",
-   "once": 6499.99,
-   "simdi": 2499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kemerli Yün Karışımlı El Yapımı Kruvaze Ka",
-   "u": "https://www.koton.com/kemerli-uzun-kollu-yun-karisimli-kaban-tas-4158329/",
-   "once": 6499.99,
-   "simdi": 2499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Cepli Yün Karışımlı Uzun Kollu Oduncu Gömlek",
-   "u": "https://www.koton.com/cepli-yun-karisimli-uzun-kollu-oduncu-gomlek-kahverengi-ekoseli-4226969/",
-   "once": 899.99,
-   "simdi": 349.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Uzun Kollu Cepli Düğmeli Oduncu Gömlek",
-   "u": "https://www.koton.com/shirts-ls-kahverengi-ekoseli-4227164-1/",
-   "once": 899.99,
-   "simdi": 349.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kürk Yaka Uzun Kollu Yün Karışımlı Kaban",
-   "u": "https://www.koton.com/kurk-yaka-uzun-kollu-yun-karisimli-kaban-gri-4142304/",
-   "once": 3299.99,
-   "simdi": 1299.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Cepli Klasik Yaka Fermuarlı Sun",
-   "u": "https://www.koton.com/uzun-kollu-cepli-klasik-yaka-fermuarli-suni-kurk-ceket-kahve-4172286/",
-   "once": 3799.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Fermuarlı Uzun Kollu Klasik Yaka Crop Suni",
-   "u": "https://www.koton.com/fermuarli-uzun-kollu-klasik-yaka-crop-suni-kurk-ceket-ekru-4156523/",
-   "once": 3799.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kaşe Kaban Kruvaze Uzun Kollu Düğmeli",
-   "u": "https://www.koton.com/product/1461014/",
-   "once": 3799.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Fermuarlı Cepli Çıkarılabilir Suni Kürk Ya",
-   "u": "https://www.koton.com/fermuarli-cepli-cikarilabilir-suni-kurk-yakali-kase-ceket-kahve-4239806/",
-   "once": 3799.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kız Bebek Uzun Kollu Cepli Kapitone Kapşonlu Mon",
-   "u": "https://www.koton.com/uzun-kollu-cepli-kapitone-kapsonlu-mont-siyah/",
-   "once": 1999.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Simli Drapeli Bisiklet Yaka Uzun ",
-   "u": "https://www.koton.com/slim-fit-simli-drapeli-bisiklet-yaka-uzun-kollu-bodycon-mini-elbise-siyah-4250788/",
-   "once": 2499.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Şardonlu Cepli Rahat Kalıp Ferm",
-   "u": "https://www.koton.com/uzun-kollu-sardonlu-cepli-rahat-kalip-fermuarli-kapusonlu-sweatshirt-gri-melanj-4154606/",
-   "once": 1699.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Uzun Kollu Bisiklet Yaka Şardonlu Baskılı Sweats",
-   "u": "https://www.koton.com/uzun-kollu-bisiklet-yaka-sardonlu-baskili-sweatshirt-mavi-4204509/",
-   "once": 599.99,
-   "simdi": 249.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton X Sibil Çetinkaya - Taşlı Uzun Kollu Crop Tişört",
-   "u": "https://www.koton.com/koton-x-sibil-cetinkaya-tasli-uzun-kollu-crop-tisort-bisiklet-yaka-slim-fit-viskon-siyah-4241184/",
-   "once": 699.99,
-   "simdi": 299.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton X Sibil Çetinkaya - Dik Yaka Yılan Desenli Trans",
-   "u": "https://www.koton.com/koton-x-sibil-cetinkaya-dik-yaka-yilan-desenli-transparan-tul-tisort-uzun-kollu-slim-fit-sari-desenli-4242164/",
-   "once": 699.99,
-   "simdi": 299.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton X Sibil Çetinkaya - Transparan Yuvarlak Yaka Tül",
-   "u": "https://www.koton.com/koton-x-sibil-cetinkaya-transparan-yuvarlak-yaka-tul-tisort-uzun-kollu-slim-fit-beyaz-4242096/",
-   "once": 699.99,
-   "simdi": 299.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Jakarlı Çiçekli Ceket Mandarin Yaka Uzun K",
-   "u": "https://www.koton.com/jakarli-cicekli-ceket-mandarin-yaka-uzun-kollu-cepli-mavi-desenli-4233656/",
-   "once": 3499.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Balıksırtı Desenli Cepli Klasik",
-   "u": "https://www.koton.com/uzun-kollu-baliksirti-desenli-cepli-klasik-yaka-kase-ceket-siyah-desenli-4219628/",
-   "once": 3499.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Kapaklı Cepli Lastik Detaylı Di",
-   "u": "https://www.koton.com/uzun-kollu-kapakli-cepli-lastik-detayli-dik-yaka-fermuarli-ceket-haki-4239774/",
-   "once": 3499.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Hafif Dik Yaka Crop Triko Kazak",
-   "u": "https://www.koton.com/hafif-dik-yaka-crop-triko-kazak-siyah-cizgili-3926675/",
-   "once": 999.99,
-   "simdi": 429.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Üç İplik Şardonlu Lastikli Paça Beli Bağcı",
-   "u": "https://www.koton.com/product/1589585/",
-   "once": 1699.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Regular Fit Drapeli Bel Vurgulu Kolsuz Dik",
-   "u": "https://www.koton.com/regular-fit-drapeli-bel-vurgulu-kolsuz-dik-yaka-triko-ust-siyah-4230975/",
-   "once": 1699.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kadife Dantel Detaylı Slim Fit Kolsuz Halt",
-   "u": "https://www.koton.com/kadife-dantel-detayli-slim-fit-kolsuz-halter-yaka-kadife-bluz-siyah-4238714/",
-   "once": 899.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Dik Yaka Düğmeli Uzun Kollu Triko Hırka",
-   "u": "https://www.koton.com/dik-yaka-dugmeli-uzun-kollu-triko-hirka-mor-4240840/",
-   "once": 899.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Omzu Açık Taşlı Kadife Mini Elbise Bodycon",
-   "u": "https://www.koton.com/omzu-acik-tasli-kadife-mini-elbise-bodycon-asimetrik-yaka-uzun-kollu-yesil-4239940-1/",
-   "once": 1799.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Klasik Yaka Cepli Çoban Düğmeli İçi Suni K",
-   "u": "https://www.koton.com/klasik-yaka-cepli-coban-dugmeli-ici-suni-kurklu-suet-gorunumlu-ceket-kahve-4162072/",
-   "once": 4499.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Cepli Düğmeli Kemerli Uzun Kruv",
-   "u": "https://www.koton.com/uzun-kollu-cepli-dugmeli-kemerli-uzun-kruvaze-kase-kaban-siyah-4048757-1/",
-   "once": 4499.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Bebek Pamuklu Baskılı Şardonlu Uzun Kollu ",
-   "u": "https://www.koton.com/pamuklu-baskili-sardonlu-uzun-kollu-2-li-esofman-takimi-mor-4231128/",
-   "once": 999.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Bebek Şardonlu Uzun Kollu Bisiklet Yaka Ba",
-   "u": "https://www.koton.com/sardonlu-uzun-kollu-bisiklet-yaka-baskili-pamuklu-esofman-takimi-yesil-4154280/",
-   "once": 999.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Bebek Cepli Ekose Desenli Pamuklu Uzun Kol",
-   "u": "https://www.koton.com/cepli-ekose-desenli-pamuklu-uzun-kollu-oduncu-gomlek-bordo-ekoseli-4238340/",
-   "once": 1099.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Düğmeli Kısa Kollu Polo Yaka Triko Kazak",
-   "u": "https://www.koton.com/dugmeli-kisa-kollu-polo-yaka-triko-kazak-ekru-4235366/",
-   "once": 1099.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Düğmeli Uzun Kollu Fitilli Bluz Pamuklu Sl",
-   "u": "https://www.koton.com/dugmeli-uzun-kollu-fitilli-bluz-pamuklu-slim-fit-u-yaka-haki-4239133/",
-   "once": 1099.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Düğmeli Kısa Kollu Polo Yaka Triko Kazak",
-   "u": "https://www.koton.com/dugmeli-kisa-kollu-polo-yaka-triko-kazak-yesil-4243762/",
-   "once": 1099.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Bisiklet Yaka Uzun Kollu Desenli Triko Kaz",
-   "u": "https://www.koton.com/bisiklet-yaka-uzun-kollu-desenli-triko-kazak-ekru-4216843/",
-   "once": 2199.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kapüşonlu Uzun Kollu Fermuarlı Peluş Ceket",
-   "u": "https://www.koton.com/kapusonlu-uzun-kollu-fermuarli-pelus-ceket-taba-4150470/",
-   "once": 3299.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kısa Şişme Mont Kapüşonlu Cepli Fermuarlı ",
-   "u": "https://www.koton.com/kisa-sisme-mont-kapusonlu-cepli-fermuarli-cepli-rahat-kalip-3953050-1/",
-   "once": 4399.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Desenli Bisiklet Yaka Uzun Kollu Triko Pijama Ta",
-   "u": "https://www.koton.com/desenli-bisiklet-yaka-uzun-kollu-triko-pijama-takimi-ekru-desenli-4244411/",
-   "once": 1199.99,
-   "simdi": 549.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kısa Kollu Dik Yaka Triko Peluş Kazak Regu",
-   "u": "https://www.koton.com/kisa-kollu-dik-yaka-triko-pelus-kazak-regular-fit-gul-4247826/",
-   "once": 1299.99,
-   "simdi": 599.99
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }

@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-23T12:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-23T12:29", base: "", items: {
   "https://www.flo.com.tr/urun/igor-cc173-trak-mate-90s-w10-siyah-kadin-yagmur-botu-101441911": {"d":"Igor CC173 TRAK MATE 90S (W10 Siyah Kadın Yağmur Botu ile yağmurlu günlerde şıklığını koru. İspanyol kalitesini sunan bu Igor ayakkabı modeli, su geçirmez PVC dokusuyla adımlarını güvene alıyor. 4 cm topuk boyu ve poliüretan tabanı sayesinde konforlu bir yürüyüş yaşatır."},
   "https://www.flo.com.tr/urun/igor-w10278-soul-caramelo-haki-kadin-yagmur-botu-101441923": {"d":"Yağmurlu günlerde stilinden ödün verme! İspanyol kalitesiyle üretilen Igor marka W10278 SOUL CARAMELO Haki Kadın Yağmur Botu, vazgeçilmez ayakkabı modelin olacak. Chelsea tarzı, pratik lastikli yapısı ve 5 cm platform tabanıyla üstün konfor sunar."},
   "https://www.flo.com.tr/urun/adidas-streettalk-beyaz-erkek-sneaker-102264130": {"d":"Street Talk ile İddialı ve Zamansız Bir Görünüm adidas arşivlerinden ilham alan Street Talk, sportif çizgileri ve dikkat çekici kauçuk burun yapısıyla tarzını tamamlar. Sentetik deri üst yüzey modele dayanıklılık kazandırırken kauçuk taban, klasik spor ayakkabı görünümünü destekler."},
