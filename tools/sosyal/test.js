@@ -34,7 +34,7 @@ t("kışın dış giyimsiz elbise yok", kg(V(K(pc("tek", 1000), pc("ayak", 1000)
 t("kışın yazlık parça yok", kg(V(K(pc("ust", 900, "Kısa Kollu Gömlek"), pc("alt", 1200), pc("ayak", 1500)))) === null);
 t("fiyatı olmayan parça varsa toplam yazılmaz", kg(V(K(pc("ust", 0), pc("alt", 1200), pc("ayak", 1500)))) === null);
 t("daha önce paylaşılan kombin yinelenmez", S.kombinGonderi(V(uygun), P, "kadin", { kombin: { [P + "|kadin"]: "2026-12-23" } }, PS) === null);
-t("ürün adındaki mağaza kodu ve baştaki cinsiyet yazılmaz", S.temizAd("Kadın Siyah Koşu Eldiveni N.101.5976.001.XS") === "Siyah Koşu Eldiveni");
+t("ürün adındaki mağaza kodu ve baştaki cinsiyet yazılmaz", S.temizAd("Kadın Siyah Koşu Eldiveni N.101.5976.001.XS") === "Siyah Koşu Eldiveni" && S.temizAd("JOF01012-040 Kadın Kolye") === "Kolye");
 
 (async () => {
   const D = fs.mkdtempSync(path.join(os.tmpdir(), "sosyal-")), istek = []; let kopuk = false, red = false, durumu = "sent", no = 0;

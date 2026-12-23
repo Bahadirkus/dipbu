@@ -15,8 +15,8 @@ const KAT = new Set(["mont", "triko", "sweat", "tisort", "gomlek", "bluz", "pant
 const BEDENSIZ = new Set(["canta", "taki"]);
 const gunFark = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
 
-// Ürün adının sonundaki mağaza kodu ("… N.101.5976.001.XS") ve baştaki "Kadın/Erkek" yazılmaz
-const temizAd = n => String(n).replace(/\s+[A-Z]{1,3}\.[\w.]{6,}$/, "").replace(/^(Kadın|Erkek)\s+/, "").replace(/\s+/g, " ").trim();
+// Ürün adının sonundaki mağaza kodu ("… N.101.5976.001.XS") baştaki model kodu ve "Kadın/Erkek" yazılmaz
+const temizAd = n => String(n).replace(/\s+[A-Z]{1,3}\.[\w.]{6,}$/, "").replace(/^(?=\S*\d)[A-Z0-9][A-Z0-9./-]{5,}\s+/, "").replace(/^(Kadın|Erkek)\s+/, "").replace(/\s+/g, " ").trim();
 const kisa = (s, n) => { if (s.length <= n) return s; const k = s.slice(0, n); return k.slice(0, Math.max(k.lastIndexOf(" "), n * 0.6)).trim() + "…"; };
 
 /* Eski fiyat: düşüşten önce kaydettiğimiz fiyatların EN DÜŞÜĞÜ (Fiyat Etiketi Yönetmeliği'nin ölçütü; kısa süreli zam yüzdeyi şişirmez).
@@ -51,7 +51,7 @@ const tam = n => tl(Math.round(n));
 
 function onayliGonderi(W, gun, durum, gecmis, simdi) {
   const l = onayliSec(W, gun, durum, gecmis, simdi); if (!l.length) return null;
-  const urunler = l.map(x => ({ u: x.u, img: x.img, p: x.p, b: x.b, n: kisa(temizAd(x.n), 60), f: tl(x.eff), eski: tl(x.ref), fark: tam(x.fark), pct: x.pct, cins: x.g.length === 1 ? CINS[x.g[0]] : "Kadın ve erkek", magaza: (W.BRANDS[x.s] || {}).name || x.s }));
+  const urunler = l.map(x => ({ u: x.u, img: x.img, p: x.p, b: x.b, n: kisa(temizAd(x.n), 80), f: tl(x.eff), eski: tl(x.ref), fark: tam(x.fark), pct: x.pct, cins: x.g.length === 1 ? CINS[x.g[0]] : "Kadın ve erkek", magaza: (W.BRANDS[x.s] || {}).name || x.s }));
   const yazi = `Reklam · Fiyatı yeni düşen ${l.length} ürün. En yüksek düşüş: ${urunler[0].fark}\n\n`
     + urunler.map((x, i) => `${i + 1}. ${x.b} ${x.n}\nÖnceki fiyat: ${x.eski} · Yeni fiyat: ${x.f}${x.magaza === x.b ? "" : " · " + x.magaza}`).join("\n\n")
     + `\n\nÖnceki fiyatlar, Dipbu'nun düşüşten önce kaydettiği en düşük fiyatlardır.\n\nÜrünleri daha sonra incelemek için bu gönderiyi kaydedebilirsin. Ürünlere profildeki bağlantıdan ulaşabilirsin.\n\n${SON(gun)}\n\n#indirim #modaindirimi #dipbu`;
