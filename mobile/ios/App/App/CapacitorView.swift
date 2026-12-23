@@ -937,6 +937,11 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 return
             }
         }
+        // Kenardan geri: geride kalan ortaklık sayfası (boş beyaz) açılmaz, mağaza sayfası yerinde kalır
+        if navigationAction.navigationType == .backForward, let u = navigationAction.request.url, let g = entryURL?.host, u.host == g, !onStore(u) {
+            decisionHandler(.cancel)
+            return
+        }
         if ["https", "http", "about", "blob", "data"].contains(scheme) {
             decisionHandler(.allow)
         } else {
