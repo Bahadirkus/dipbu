@@ -4,10 +4,11 @@
    SET: tools/manken-testi/ altındaki dosya · YALNIZ: kimlikler (boşlukla; boş = hepsi) · TOHUM_EK: aynı kombin bu farklı tohumlarla
    da (ör. "0 100 200") · KAYNAK: başka bir manken.js (öncesi/sonrası karşılaştırması) · EN_COK: en çok üretim (işaretlenen denemeler dahil) */
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; import sharp from "sharp";
+import * as D from "../../api/denetim.js"; import { metinUsd } from "../../api/maliyet.js"; import { yanit } from "../../api/yapay.js";
 const { CF_TOKEN, CF_HESAP } = process.env, KOK = path.resolve(import.meta.dirname, "../.."), EN_COK = +(process.env.EN_COK || 30);
 if (!CF_TOKEN || !CF_HESAP) { console.error("CF_TOKEN / CF_HESAP yok"); process.exit(1); }
 // Worker kodu Node'da: yalnızca Cloudflare'e özgü içe aktarmalar çıkarılır, istem/pano/üretim işlevleri olduğu gibi kullanılır
-const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM };\n";
+const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM, BAS_KIRP_GK };\n";
 const gecici = path.join(fs.mkdtempSync("/tmp/mnk-"), "manken.mjs"); fs.writeFileSync(gecici, kaynak);
 const M = await import(pathToFileURL(gecici));
 const oku = async s => Buffer.from(await new Response(s).arrayBuffer());
@@ -20,23 +21,34 @@ const girdi = akim => { const X = { katman: [], o: null, transform(o) { X.o = o;
   async output(f) { let b = await X.ham(); if (X.katman.length) b = await sharp(b).composite(await Promise.all(X.katman.map(async ([g, y]) => ({ input: await g.ham(), left: y.left, top: y.top })))).png().toBuffer();
     const j = await sharp(b).jpeg({ quality: f.quality || 86 }).toBuffer(); return { response: () => new Response(j) }; } }; return X; };
 let cagri = 0;
+/* Set adı "denetim" ile başlarsa günün kombini yolu ölçülür: ürün fotoğrafı tarifi → üretim → görselin tarifi → kıyas (api/denetim.js).
+   DUZ=1 (tohum "var"): görsel üretilmez, gorsel/<id>.jpg denetlenir (elle konmuş "fark" ile kıyaslanır). */
+const DEN = /^denetim/.test(process.env.SET || ""), VAR = process.env.TOHUM_EK === "var"; let metin = 0;
+const tarif = async (u, veri, tip, urun) => { for (let d = 0; d < 2; d++) { const o = { ...D.tarifIstek(u, "data:" + tip + ";base64," + Buffer.from(veri).toString("base64"), urun), chat_template_kwargs: { enable_thinking: false } };
+  const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + D.MODEL_DENETIM, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": "application/json" }, body: JSON.stringify(o) }), j = await r.json().catch(() => null);
+  if (!r.ok || !j) { console.log("UYARI tarif " + r.status); continue; } metin += metinUsd(D.MODEL_DENETIM, j.result) || 0; const c = D.tarifCoz(u, yanit(j.result)); if (c) return c; console.log("UYARI okunamadı " + JSON.stringify(yanit(j.result)).slice(0, 300)); } return null; };
 const env = { IMAGES: { input: girdi, info: async a => sharp(await oku(a)).metadata() }, AI: { async run(model, o) {
   if (cagri >= EN_COK) throw new Error("üretim sınırı (" + EN_COK + ")"); cagri++;
   const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + model, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": o.multipart.contentType }, body: await oku(o.multipart.body) });
   const j = await r.json().catch(() => null); if (!r.ok || !j || !j.result) throw new Error("HTTP " + r.status + " " + JSON.stringify(j && j.errors).slice(0, 200)); return j.result; } } };
 const yalniz = new Set(String(process.env.YALNIZ || "").split(/\s+/).filter(Boolean));
 const S = JSON.parse(fs.readFileSync(path.join(KOK, "tools/manken-testi", process.env.SET || "set-canta.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.id))
-  .flatMap(x => String(process.env.TOHUM_EK || "0").split(/\s+/).map(e => +e ? Object.assign({}, x, { id: x.id + "+" + e, tohum: x.tohum + +e }) : x));
+  .flatMap(x => String(VAR ? "0" : process.env.TOHUM_EK || "0").split(/\s+/).map(e => +e ? Object.assign({}, x, { id: x.id + "+" + e, tohum: x.tohum + +e }) : x));
 const taban = {}; let usd = 0, ok = 0;
 for (const c of ["kadin", "erkek"]) { const r = await fetch("https://dipbu-api.dipbu-app.workers.dev/manken/taban/" + c + "/" + M.TABAN_TOHUM[c] + ".jpg"); if (!r.ok) throw new Error("taban " + r.status);
   taban[c] = await sharp(Buffer.from(await r.arrayBuffer())).resize(378, 504, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer(); }
 console.log("istem sürümü " + M.ISTEM_SURUM + " · " + S.length + " kombin");
-for (const x of S) {
+const biri = async x => {
   try {
     const ist = M.mankenIstek({ cins: x.cins, urunler: x.urunler }, ["atki", "kemer"], 2); if (typeof ist === "string") throw new Error(ist);
-    const P = M.panolar(ist.urunler), B = await Promise.all(P.map(p => M.pano(env, p))), once = cagri;
-    const f = await M.flux(env, M.istem(x.cins, P), [taban[x.cins], ...B], x.tohum);
-    usd += (cagri - once) * (4 * 0.000287 + (1 + B.length) * 0.000059); ok++;
+    const P = M.panolar(ist.urunler, DEN), T = new Map();
+    if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, await tarif({ ...u, ad: h.ad }, r.veri, r.tip.split(";")[0], true)); }));
+    const B = VAR ? [] : await Promise.all(P.map(p => M.pano(env, p, DEN ? M.BAS_KIRP_GK : 0))); let den = 1;
+    const f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(env, M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : ""), [taban[x.cins], ...B], x.tohum);
+    den = f.deneme;
+    if (DEN) await Promise.all(P.flat().map(async u => { const a = await tarif(u, f.veri, "image/jpeg", false), b = T.get(u); console.log("DENET " + JSON.stringify({ id: x.id, rol: u.rol, el: (x.fark || {})[u.rol] || "", fark: D.kiyas(u, a, b), a, b })); }));
+    if (VAR) { ok++; return; }
+    usd += den * (4 * 0.000287 + (1 + B.length) * 0.000059); ok++;
     // Tek satır görsel: solda sonuç, sağda modele giden panolar
     const parca = [{ input: await sharp(Buffer.from(f.veri)).resize(390, 520).toBuffer(), left: 0, top: 0 }];
     for (let i = 0; i < B.length; i++) parca.push({ input: await sharp(Buffer.from(B[i])).resize(256, 256).toBuffer(), left: 394 + (i >> 1) * 260, top: (i % 2) * 260 });
@@ -45,5 +57,6 @@ for (const x of S) {
     if (x.tam) { const t = (await sharp(Buffer.from(f.veri)).resize(600, 800).jpeg({ quality: 82 }).toBuffer()).toString("base64"); for (let i = 0; i < t.length; i += 6000) console.log("TAM " + x.id + " " + t.slice(i, i + 6000)); }   // set'te "tam": 1 → büyük görsel de
     const b = j.toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log("IMG " + x.id + " " + b.slice(i, i + 6000));
   } catch (e) { console.log("HATA " + x.id + " " + String((e && e.message) || e).slice(0, 200) + (e && e.urun ? " · " + e.urun.img : "")); }
-}
-console.log("BITTI " + ok + "/" + S.length + " görsel · " + cagri + " model çağrısı · ≈ $" + usd.toFixed(4));
+};
+for (let i = 0; i < S.length; i += 4) await Promise.all(S.slice(i, i + 4).map(biri));   // dörder dörder
+console.log("BITTI " + ok + "/" + S.length + " görsel · " + cagri + " model çağrısı · ≈ $" + usd.toFixed(4) + " · tarif ≈ $" + metin.toFixed(4));

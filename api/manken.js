@@ -34,7 +34,7 @@ export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "12";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
-const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_ROL = /^(ust|dis|ceket)$/;
+const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_KIRP_GK = 0.15, BAS_ROL = /^(ust|dis|ceket)$/;
 // Dipbu katalogundaki ürün fotoğraflarının sunucuları (data/katalog/*.js ve data/products.js görsel adresleri)
 const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|slazenger\.com\.tr|konyalisaat\.com\.tr|saatvesaat\.com\.tr|crwizard\.com)$/;
 const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knit sweater", sweat: "sweatshirt", gomlek: "shirt", tisort: "t-shirt", bluz: "blouse",
@@ -112,17 +112,21 @@ export function mankenIstek(g, aks, aksEnCok) {
 /* Ürünler panolara dağılır (en çok 3 pano): 1) üst katman: takım + içindeki gömlek / elbise + üstüne giyilen / blazer ya da
    mont + içindeki üst, 2) alt, 3) ayakkabı + çanta. Ceketin (montun) altına üst giyiliyorsa üst tek başına, ceket altın yanında: katman(). Takım ya da elbisede alt pano yoktur. Sığmayan parça mankende gösterilmez
    ve istemciye "kullanilan" listesinde bildirilir. */
-export function panolar(urunler) {
+export function panolar(urunler, tek_) {
   const ilk = r => urunler.find(u => u.rol === r);
   const ust = ilk("ust"), alt = ilk("alt"), tek = ilk("tek"), takim = ilk("takim"), ceket = ilk("ceket"), mont = ilk("dis"), ayak = ilk("ayak"), canta = ilk("canta");
   const iki = ceket && mont, dis = ceket || mont;   // ceket ve kaban birlikteyse ikisi aynı panoda (kaban üstte)
   const P = [];
-  if (takim) { P.push([takim, ust].filter(Boolean)); if (mont) P.push([mont]); }
+  /* tek_ (günün kombini): dış giyim ve üst ayrı ayrı, büyük; alt ve ayakkabı üçüncü panoda. Pano sayısı, dolayısıyla maliyet aynı. Kaban
+     pantolonla yarım panoya sığdırılınca yakası, boyu ve düğmesi okunmuyordu (23 Aralık 2026, tools/manken-testi/olcum.mjs) */
+  const ayri = tek_ && dis && ust && alt && !iki && !takim && !tek;
+  if (ayri) P.push([dis], [ust], [alt, ayak, canta].filter(Boolean));
+  else if (takim) { P.push([takim, ust].filter(Boolean)); if (mont) P.push([mont]); }
   else if (tek) { if (iki) P.push([tek], [mont, ceket]); else P.push([tek, dis].filter(Boolean)); }
   else if (iki) { P.push([mont, ceket]); if (ust || alt) P.push([ust, alt].filter(Boolean)); }
   else if (dis && ust) P.push([ust], [dis, alt].filter(Boolean));   // 22 Aralık 2026: içteki üst büyük ve tek başına (katman)
   else { if (dis || ust) P.push([dis || ust]); if (alt) P.push([alt]); }
-  if (ayak || canta) P.push([ayak, canta].filter(Boolean));
+  if (!ayri && (ayak || canta)) P.push([ayak, canta].filter(Boolean));
   const Q = P.filter(p => p.length).slice(0, 3);
   /* Aksesuar yeni pano açmaz (referans görsel sayısı, dolayısıyla maliyet değişmez): kemer önce alt giyimin panosuna, diğerleri önce
      ayakkabı/çanta panosuna; pano başına en çok 4 ürün (2x2). Yer kalmazsa aksesuar mankende gösterilmez. */
@@ -185,7 +189,7 @@ function katman(P) {
   return "Every product photo is the source of only its own one product: the other clothes worn by the person in that photo are not used. " +
     (d && u ? "The " + d.ad + " is worn open. Under it the person wears the " + u.ad + " from " + u.yer + ", clearly visible, with its own colour and pattern; the clothes that are seen under the " + d.ad + " in " + d.yer + " and the grey top of image 0 are replaced by this " + u.ad + ". " : "");
 }
-export function istem(cins, P) {
+export function istem(cins, P, tarif_) {   // tarif_: ürün fotoğraflarından okunan biçim (api/denetim.js cumle)
   const kim = cins === "kadin" ? "woman" : "man";
   const satir = P.map((p, i) => "image " + (i + 1) + " shows " + (p.length >= 3 ? p.map((u, j) => "the " + tarif(u) + " " + KOSE[j]).join(", ").replace(/, ([^,]*)$/, " and $1")
     : p.length === 2 ? "the " + tarif(p[0]) + " on the left and the " + tarif(p[1]) + " on the right" : "the " + tarif(p[0]))).join("; ");
@@ -203,6 +207,7 @@ export function istem(cins, P) {
     (var_("dis") || var_("ceket") ? "The outerwear keeps exactly the length and the closure (zip or buttons) shown in its reference image. " : "") +   // v165
     (P.some(p => p.length >= 2) ? "Each product keeps its own colour and material from its own reference image; colours and materials never pass from one product to another shown in the same image. " : "") +
     katman(P) +
+    (tarif_ ? "These details must be drawn exactly: " + tarif_ : "") +
     (var_("takim") ? "The suit is worn as a jacket and matching trousers. " : "") +
     (var_("canta") ? CANTA_YER[(tum.find(u => u.rol === "canta") || {}).tur] || CANTA_EL : "") +
     AKS_SIRA.filter(var_).map(r => AKS_GIY[r]).join("") +
@@ -302,7 +307,7 @@ async function avatarYuzu(env, veri) {
   } catch (e) { return null; }
 }
 // Bir, iki ya da dört ürünü 504x504 panoya yerleştirir: tek ürün tam pano, iki ürün yan yana (248x496), 3-4 ürün 2x2 (248x248)
-async function pano(env, l) {
+async function pano(env, l, kirp) {   // kirp: baş kırpma oranı (günün kombini: BAS_KIRP_GK, yaka kesilmesin)
   const r = await Promise.all(l.map(u => u.veri ? Promise.resolve(new Response(u.veri)) : gorselAl(env, u.img, u.o).catch(e => { e.urun = u; throw e; })));   // hata hangi ürünün (mesaj ve panoda işaret)
   const opt = { format: "image/jpeg", quality: 88 };
   if (r.length === 1) {
@@ -316,7 +321,7 @@ async function pano(env, l) {
        önce uygulanır): ek dönüşüm, girdi ya da boyut yok; info() ücretsiz. Kırpılamazsa (bilgi okunamadı, hata) eskisi gibi. */
     if (BAS_ROL.test(l[0].rol)) try {
       const b = await env.IMAGES.info(akis(ham));
-      if (b && b.width > 0 && b.height >= b.width * 1.25) return bayt((await env.IMAGES.input(akis(ham)).transform(Object.assign({ trim: { top: Math.round(b.height * BAS_KIRP) } }, kutu)).output(opt)).response());
+      if (b && b.width > 0 && b.height >= b.width * 1.25) return bayt((await env.IMAGES.input(akis(ham)).transform(Object.assign({ trim: { top: Math.round(b.height * (kirp || BAS_KIRP)) } }, kutu)).output(opt)).response());
     } catch (e) {}
     return bayt((await env.IMAGES.input(akis(ham)).transform(kutu).output(opt)).response());
   }
