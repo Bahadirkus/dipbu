@@ -56,11 +56,11 @@ export const INCELEME_ESIK_GUN = 3;   // inceleme hesabı girişte: Plus'ın bu 
    başlangıcından önceki INDIRIM_ESAS günde gerçekten uygulanan en düşük fiyattır (Ticari Reklam Yönetmeliği, 1 Ağustos 2026). */
 export const INDIRIM_ESAS = 10, INDIRIM_EN_COK = 30;
 export const URUN = {
-  plus_aylik: { tur: "plus", fiyat: 99, ad: "Dipbu Plus aylık", plan: "aylik" },
-  plus_yillik: { tur: "plus", fiyat: 699, ad: "Dipbu Plus yıllık", plan: "yillik" },
-  jeton_20: { tur: "jeton", adet: 20, fiyat: 49, ad: "20 jeton" },
-  jeton_40: { tur: "jeton", adet: 40, fiyat: 89, ad: "40 jeton" },
-  jeton_60: { tur: "jeton", adet: 60, fiyat: 119, ad: "60 jeton" }
+  plus_aylik: { tur: "plus", fiyat: 99.99, ad: "Dipbu Plus aylık", plan: "aylik" },
+  plus_yillik: { tur: "plus", fiyat: 699.99, ad: "Dipbu Plus yıllık", plan: "yillik" },
+  jeton_20: { tur: "jeton", adet: 20, fiyat: 49.99, ad: "20 jeton" },
+  jeton_40: { tur: "jeton", adet: 40, fiyat: 89.99, ad: "40 jeton" },
+  jeton_60: { tur: "jeton", adet: 60, fiyat: 119.99, ad: "60 jeton" }
 };
 /* Genel özetin elle girilen ayarları (yonetim.html): [varsayılan, en az, en çok]. kur: 1 USD kaç TL (0: girilmedi). apple / google: mağaza payı %.
    Apple %15, Small Business Program onaylanınca geçerlidir; onaya kadar %30. kdv: satış fiyatının içindeki KDV %. */

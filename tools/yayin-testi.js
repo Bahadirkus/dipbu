@@ -2183,7 +2183,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       t.w.DIPBU_UYGULAMA = { ios: "https://apps.apple.com/tr/app/dipbu/id1", android: "https://play.google.com/store/apps/details?id=app.dipbu" };
       await tikla(t, ".ai-bar .jt-pill", 300);
       const jsh2 = t.d.getElementById("sheet");
-      bak("jeton ekranı (site, mağaza adresi var): paketler var, satın alma düğmesi yerine “Uygulamadan satın al”", !!jsh2 && /20 jeton/.test(jsh2.textContent) && /89 TL/.test(jsh2.textContent) && /119 TL/.test(jsh2.textContent) && !jsh2.querySelector("[data-satin], [data-plus-al], .jt-not") && /Uygulamadan satın al/.test(jsh2.textContent), jsh2 ? jsh2.textContent.slice(0, 220) : "");
+      bak("jeton ekranı (site, mağaza adresi var): paketler var, satın alma düğmesi yerine “Uygulamadan satın al”", !!jsh2 && /20 jeton/.test(jsh2.textContent) && /89,99 TL/.test(jsh2.textContent) && /119,99 TL/.test(jsh2.textContent) && !jsh2.querySelector("[data-satin], [data-plus-al], .jt-not") && /Uygulamadan satın al/.test(jsh2.textContent), jsh2 ? jsh2.textContent.slice(0, 220) : "");
       await tikla(t, "#sheet [data-close-sheet]", 300);
       bak("haklar: JS hatası yok (site)", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
