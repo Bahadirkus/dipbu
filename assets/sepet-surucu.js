@@ -125,6 +125,8 @@ window.DIPBU_DRV = function (CFG) {
     for (var t = 0, ok = 0; t < (ms || 15000); t += 200) { if (!mesgul()) { if (++ok >= 3) return true; } else ok = 0; await sleep(200); }
     return false;
   }
+  // Sonucu görülür görülmez sürer; görünmezse eski sabit süre kadar bekler (f: beklenen şey, boş dönerse beklenir)
+  async function gorene(f, ms) { for (var t = 0; ; t += 100) { var v = f(); if (v || t >= ms) return v; await sleep(100); } }
   // Ekranın kimliği: adres + görünen form alanları + başlıklar. Aynı ekranda aynı düğmeye ikinci kez basılmaz;
   // düğme aynı adda kalsa da ekran değiştiyse (tek sayfalık ödemede sonraki adım) basılabilir.
   function ekran() {
@@ -434,7 +436,7 @@ window.DIPBU_DRV = function (CFG) {
       st.st = r.r === "ok" ? "ok" : "ok?"; note("sonuc #" + S.i + ": " + st.st);
       break;
     }
-    S.i++; save(); await sleep(500);
+    S.i++; save(); await sleep(st.st === "ok" ? 150 : 500);      // mağaza eklendiğini söylediyse beklenmez
     return "";
   }
 
@@ -505,9 +507,10 @@ window.DIPBU_DRV = function (CFG) {
       if (++S.bdeneme > 25) break; save();
       try { l[0].scrollIntoView({ block: "center" }); } catch (e) {}
       tikla(l[0]); note("sepetten silindi (" + txt(l[0]).slice(0, 20) + ")");
-      await sleep(900);
-      // silme onayı soran pencere
-      var on = [].slice.call(document.querySelectorAll("[role=dialog] button,[role=dialog] a,[aria-modal=true] button,[class*=modal] button,[class*=Modal] button,[class*=popup] button,[class*=Popup] button,[class*=confirm] button,.swal2-confirm")).filter(function (b) { return vis(b) && ONAY_TX.test(txt(b)); })[0];
+      // silme onayı soran pencere (en çok 0,9 sn beklenir; silinen satır sayfadan kalktıysa beklenmez)
+      await sleep(200);
+      var sd = l[0], onayBul = function () { return [].slice.call(document.querySelectorAll("[role=dialog] button,[role=dialog] a,[aria-modal=true] button,[class*=modal] button,[class*=Modal] button,[class*=popup] button,[class*=Popup] button,[class*=confirm] button,.swal2-confirm")).filter(function (b) { return vis(b) && ONAY_TX.test(txt(b)); })[0]; };
+      var on = await gorene(function () { return onayBul() || (sd.isConnected ? null : "gitti"); }, 700); if (on === "gitti") on = onayBul();
       if (on) { on.click(); note("silme onaylandi"); await sleep(600); }
       await sakin(15000);
     }
@@ -940,16 +943,16 @@ window.DIPBU_DRV = function (CFG) {
     if (e.disabled || e.getAttribute("aria-disabled") === "true" || e.hasAttribute("data-disabled")) return -2;
     if (done.get(e) > 2) return -1;
     done.set(e, (done.get(e) || 0) + 1);
-    bas(e); await sleep(800);
+    bas(e); await sleep(200);
     var want = soft ? mah(deger) : fold(deger);
     var sec = function () { return [].slice.call(document.querySelectorAll("[role=option],[role=listbox] li,[cmdk-item],[data-radix-collection-item]")).filter(function (o) { return vis(o) && (soft ? mah(o.textContent) : fold(o.textContent)) === want; })[0] || (x.kok ? icteki(x.kok, function (t) { return (soft ? mah(t) : fold(t)) === want; }) : null); };
-    var hit = sec();
+    var hit = await gorene(sec, 600);
     if (!hit) {        // uzun listede arama kutusu olabilir
       var ara = [].slice.call(document.querySelectorAll("[role=listbox] input,[cmdk-input],[data-radix-popper-content-wrapper] input,[role=dialog] input[type=search]")).filter(vis)[0];
-      if (ara) { setRaw(ara, deger); await sleep(900); hit = sec(); }
+      if (ara) { setRaw(ara, deger); await sleep(200); hit = await gorene(sec, 700); }
     }
-    if (!hit) { await sleep(1000); hit = sec(); }
-    if (hit) { try { hit.scrollIntoView({ block: "center" }); } catch (z) {} bas(hit); note("listeden secildi: " + want); await sleep(900); await sakin(8000); return 1; }
+    if (!hit) hit = await gorene(sec, 1000);
+    if (hit) { try { hit.scrollIntoView({ block: "center" }); } catch (z) {} bas(hit); note("listeden secildi: " + want); await sleep(400); await sakin(8000); return 1; }
     try { document.activeElement && document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); } catch (z) {}
     note("listede yok: " + x.tur[0] + " " + want); return -1;
   }
@@ -959,12 +962,11 @@ window.DIPBU_DRV = function (CFG) {
     if (e.disabled) return -2;
     if ((done.get(e) || 0) > 2) return -1;
     done.set(e, (done.get(e) || 0) + 1);
-    bas(e); try { e.focus(); } catch (z) {} await sleep(800);
+    bas(e); try { e.focus(); } catch (z) {} await sleep(200);
     var want = x.soft ? mah(x.v) : fold(x.v);
     var bul = function () { return [].slice.call(document.querySelectorAll(SECENEK)).filter(function (o) { return vis(o) && (x.soft ? mah(o.textContent) : fold(o.textContent)) === want; })[0]; };
-    var hit = bul();
-    if (!hit) { await sleep(1200); hit = bul(); }
-    if (hit) { try { hit.scrollIntoView({ block: "center" }); } catch (z) {} bas(hit); await sleep(900); await sakin(8000); note("listeden secildi: " + want); return e.value ? 1 : -1; }
+    var hit = await gorene(bul, 1800);
+    if (hit) { try { hit.scrollIntoView({ block: "center" }); } catch (z) {} bas(hit); await sleep(400); await sakin(8000); note("listeden secildi: " + want); return e.value ? 1 : -1; }
     note("listede yok: " + want); return [].slice.call(document.querySelectorAll(SECENEK)).filter(vis).length ? -1 : -2;
   }
   // Ödeme bölümüne gelindi mi (kart alanı ya da kart yazıları): buradan sonra "devam" türü hiçbir düğmeye basılmaz
@@ -1113,12 +1115,12 @@ window.DIPBU_DRV = function (CFG) {
         try {
           var cyaz = function (v) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(combo.el, v); combo.el.dispatchEvent(new Event("input", { bubbles: true })); };
           combo.el.focus(); combo.el.click(); cyaz(combo.v);
-          await sleep(900);
+          await sleep(200);
           var want = combo.soft ? mah(combo.v) : fold(combo.v);
           var cbul = function () { return [].slice.call(document.querySelectorAll("[role=option],[role=listbox] li,.autocomplete-item")).filter(function (o) { return vis(o) && (combo.soft ? mah(o.textContent) : fold(o.textContent)) === want; })[0]; };
-          var op = cbul();
+          var op = await gorene(cbul, 700);
           // Mağazanın süzgeci Türkçe harfi tanımıyorsa ("Kadıköy" ↔ "KADIKÖY") yazılan silinir, açık duran tam listede aynı ad aranır
-          if (!op) { cyaz(""); for (var cw = 0; cw < 5 && !op; cw++) { await sleep(600); op = cbul(); } }
+          if (!op) { cyaz(""); op = await gorene(cbul, 3000); }
           if (op) { try { op.scrollIntoView({ block: "center" }); } catch (z) {} op.click(); k++; note("listeden secildi: " + want); await sleep(500); }
           else { unknown++; combo.el.__dipbuCd = (combo.el.__dipbuCd || 0) + 1; note("listede yok: " + want); if (combo.el.__dipbuCd < 3) done.delete(combo.el); }       // liste geç gelmiş olabilir: en çok 3 kez denenir
         } catch (e) { if (/dipbu-dur/.test(String(e))) throw e; unknown++; }
@@ -1205,7 +1207,7 @@ window.DIPBU_DRV = function (CFG) {
   (async function run() {
     try {
       if (document.readyState === "loading") await new Promise(function (r) { document.addEventListener("DOMContentLoaded", r, { once: true }); if (S.step === "bos" && !CART_RX.test(here())) setTimeout(r, 4000); });      // buradan yalnızca sepete geçilecekse takılan sayfa beklenmez
-      await sleep(600);
+      await sleep(S.step === "bos" || S.step === "cart" ? 200 : 600);      // sepet adımlarının kendi beklemesi var
       for (var g = 0; g < 60; g++) {
         var r = "";
         if (S.step === "bos") r = await stepBos();
