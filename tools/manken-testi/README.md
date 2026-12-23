@@ -150,3 +150,10 @@ Fashion catalog photo edit. Image 0 shows the man who is the model. Keep exactly
 3. **Fotoğraf seçimi:** mağaza detay dosyasındaki fotoğraflardan yalnız ürünün göründüğünü (beyaz zemin) önce seç; testte "mankenli/yalnız ürün" notu bu kararı verir.
 4. **Çocuk mankeni:** kız ve erkek çocuk için sabit manken (yetişkinle aynı yol: `GET /manken/taban/<cins>/<1-8>.jpg` adayları bir kez üretilir, sen birini seçersin; tek seferlik ≈ 16 × $0.0011 ≈ $0.02: manken adayında girdi görseli yok, yalnızca çıktı). Görsel başına maliyet aynı. Aday seçimi senin bakmanı gerektirdiği için bu oturumda yapılmadı.
 5. **Aksesuar:** v162'de aksesuar deneme kodlu cihazda çiziliyor; güvenilir çizilen türleri `api/wrangler.toml` `MANKEN_AKSESUAR`'a öncelik sırasıyla yaz (ör. `sapka,kemer`), en çok sayıyı `MANKEN_AKS_EN_COK`'a.
+
+## Günün kombini görselinin denetimi (23 Aralık 2026)
+Set adı `denetim` ile başlarsa `olcum.mjs` canlıdaki yolu izler: ürün fotoğrafı tarifi → üretim → görselin tarifi → kıyas (`api/denetim.js`). `tohum: var` üretmeden `gorsel/<id>.jpg` dosyalarını denetler
+(elle konmuş `fark` alanıyla karşılaştırılır; görseller ölçümden sonra depodan silinir).
+- Neden uymuyordu: kaban fotoğrafı pantolonla yarım panoda küçük kalıyor, istemde boy, yaka ve düğme yazmıyordu. 22 kombinin 20'si denetimden geçmiyordu.
+- Kaban kendi panosunda + fotoğraftan okunan biçim istemde: yayına girecek haftanın 14 kombininden 10'u ilk görselde geçti.
+- Denetimin kaçırdığı: geçen 24 görselin 3'ünde küçük fark vardı (bir yaka biçimi, iki renk tonu). Yani yanlış "uyuyor" oranı yaklaşık 8'de 1.

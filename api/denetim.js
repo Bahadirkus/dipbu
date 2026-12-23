@@ -50,6 +50,7 @@ export function adDuzelt(u, t) {
   if (u.rol === "dis" || u.rol === "ceket") { k(/ kruvaze /, "closure", "double-breasted buttons"); k(/ şal yaka/, "collar", "shawl collar"); k(/ (dik|hakim) yaka/, "collar", "stand collar"); k(/ gömlek yaka/, "collar", "shirt collar"); k(/ (kruvaze|mono) yaka/, "collar", "notched lapel"); k(/ (crop|crop\-top) /, "length", "waist"); k(/ uzun kollu/, "sleeve", "long");
     if (/ kısa (?!kol)/.test(a) && !/waist|hip/.test(v.length)) v.length = "hip"; k(/ (kapüşonlu|kapşonlu) /, "collar", "hood"); }
   if (u.rol === "ust") { k(/ (v|v-) ?yaka/, "neck", "v-neck"); k(/ (balıkçı|boğazlı)/, "neck", "turtleneck"); k(/ bisiklet yaka/, "neck", "crew neck"); k(/ henley/, "neck", "henley neck with buttons"); k(/ (kapüşonlu|kapşonlu) /, "neck", "hood"); }
+  k(/ (saks|kobalt)/, "color", "royal blue"); if (v.pattern === "plain") k(/ bordo /, "color", "burgundy");   // canlı mavi istemde yalnız "blue" yazınca soluk çiziliyordu
   if (u.rol === "alt") { k(/ (yırtık|yırtıklı) /, "ripped", "yes"); }
   return v;
 }
