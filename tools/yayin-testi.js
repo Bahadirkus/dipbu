@@ -2168,6 +2168,14 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       await tikla(t, ".ai-serit [data-foto]", 500);
       sh = t.d.getElementById("sheet");
       bak("site: fotoğraf düğmesi pencere açmıyor (fotoğraf seçimine gider, ücretsiz)", !t.d.querySelector("#sheet.open"), sh ? sh.textContent.slice(0, 120) : "");
+      // Fotoğraf yapay zekâya gitmeden önce bir kez izin sorulur; verilmezse fotoğraf gönderilmez
+      { const i = t.d.getElementById("fotoq"), n0 = istek.filter(x => x.yol === "/kombin").length, sec = async () => { Object.defineProperty(i, "files", { configurable: true, value: [new t.w.File(["x"], "a.jpg", { type: "image/jpeg" })] }); i.dispatchEvent(new t.w.Event("change")); await bekle(400); }, pen = () => (t.d.querySelector("#sheet [data-foto-izin]") ? t.d.getElementById("sheet").textContent : "");
+        t.w.URL.createObjectURL = () => "blob:x"; t.w.URL.revokeObjectURL = () => {}; const G = t.w.Image; t.w.Image = function () { const o = { naturalWidth: 10, naturalHeight: 10 }; setTimeout(() => o.onload && o.onload(), 20); return o; };
+        const C = t.w.HTMLCanvasElement.prototype, c0 = [C.getContext, C.toDataURL]; C.getContext = () => ({ fillRect() {}, drawImage() {} }); C.toDataURL = () => "data:image/jpeg;base64,AAAA";
+        await sec(); const y1 = pen(); await tikla(t, "#sheet button[data-close-sheet]", 500); const n1 = istek.filter(x => x.yol === "/kombin").length - n0; await sec(); const y2 = pen(); await tikla(t, "#sheet [data-foto-izin]", 1300); const n2 = istek.filter(x => x.yol === "/kombin").length - n0, yer = t.w.location.pathname;
+        await sec(); await bekle(500); const y3 = pen(), n3 = istek.filter(x => x.yol === "/kombin").length - n0;
+        bak("fotoğraf izni: yapay zekâya gitmeden sorulur; vazgeçince gitmez, izin verince gider ve bir daha sorulmaz", /Cloudflare/.test(y1) && /yapay zekâ/.test(y1) && n1 === 0 && !!y2 && n2 === 1 && yer === "/kombin" && !y3 && n3 === 2, JSON.stringify([y1, n1, !!y2, n2, yer, y3, n3]));
+        t.w.Image = G; [C.getContext, C.toDataURL] = c0; }
       // Günlük fotoğraf sınırı (adil kullanım) dolunca fotoğraf ekranında sakin mesaj
       await t.w.DIPBU_TEST.hak.foto("data:image/jpeg;base64,AAAA"); await bekle(400);
       const ki = istek.filter(i => i.yol === "/kombin").slice(-1)[0];
@@ -2599,6 +2607,14 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await tk(".pano [data-ksmanken]", 1500);
     const dolu = [...t.d.querySelectorAll("#sheet .btn.accent")].map(b => b.textContent.trim());
     bak("B4: Mankende gör: görsel gelince tek dolu düğme “Kombini kaydet”", dolu.length === 1 && /Kombini kaydet/.test(dolu[0]), dolu.join(" | "));
+    // "Bildir" (App Store ve Google Play: yapay zekâ sonucu uygulamadan çıkmadan bildirilir): yalnız yer, neden ve ürün adları gider
+    { const f0 = t.w.fetch, giden = []; t.w.fetch = async (u, o) => { if (!/\/hak\/bildir$/.test(String(u))) return f0(u, o); giden.push(JSON.parse(o.body)); return { ok: true, status: 200, json: async () => ({ ok: true }) }; };
+      const kut = () => t.d.querySelector('#sheet [data-bildir="mankende"]'), y0 = kut() && kut().textContent; await tk('#sheet [data-bildir-ac]', 200); const n = kut().querySelectorAll("[data-bildir-neden]").length;
+      await tk('#sheet [data-bildir-neden="uygunsuz"]', 300); const g = giden[0] || {}, d1 = kut().textContent;
+      bak("Bildir (Mankende gör): neden seçilir, pencere açık kalır, görsel ve istek gitmez", y0 === "Bildir" && n === 3 && giden.length === 1 && Object.keys(g).join() === "yer,neden,urunler" && g.yer === "mankende" && g.neden === "uygunsuz" && g.urunler.length >= 2 && !/https?:|data:|düğün/i.test(JSON.stringify(g)) && /Bildirildi/.test(d1) && !!t.d.querySelector("#sheet .mnk-f img"), JSON.stringify([y0, n, giden, d1]));
+      await tk("#sheet button[data-close-sheet]", 400); const ai = () => t.d.querySelector('#app .aim:last-child [data-bildir="ai"]'), a0 = ai() && ai().textContent; await tk("#app [data-bildir-ac]", 200); await tk('#app [data-bildir-neden="yanlis"]', 300);
+      bak("Bildir (Dipbu AI): son cevabın altında aynı satır, bir kez; kombinin ürünleri gider", a0 === "Bildir" && t.d.querySelectorAll('#app [data-bildir="ai"]').length === 1 && giden.length === 2 && giden[1].yer === "ai" && giden[1].urunler.length >= 2 && !/düğün/i.test(JSON.stringify(giden[1])) && /Bildirildi/.test(ai().textContent), JSON.stringify([a0, giden[1]]));
+      t.w.fetch = f0; await tk(".pano [data-ksmanken]", 1500); bak("Bildir: aynı görsel yeniden açılınca bildirildiği yazar", /Bildirildi/.test((kut() || {}).textContent || ""), (kut() || {}).textContent); }
     await tk("#sheet [data-mnkkaydet]", 500);
     const kb4 = (t.d.querySelector("#sheet [data-mnkkaydet]") || {}), kay = JSON.parse(t.w.localStorage.getItem("ir-kombinler") || "[]");
     bak("B4: kaydedince “Kaydedildi”, kayıtta manken görseli", /Kaydedildi/.test(kb4.textContent || "") && kay.length === 1 && !!(kay[0].mnk && kay[0].mnk.resim), (kb4.textContent || "") + " " + JSON.stringify(kay.map(k => !!k.mnk)));
