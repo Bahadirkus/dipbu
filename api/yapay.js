@@ -12,7 +12,7 @@ const oku = async (D, ad) => { try { return JSON.parse(await D.ayarOku(ad)) || {
 // Modelin cevabı: { response } ya da { choices: [{ message: { content } }] }
 export const yanit = r => r && (r.response !== undefined ? r.response : r.choices && r.choices[0] ? (r.choices[0].message || {}).content : r);
 // Düşünerek cevap veren modelde düşünme kapatılır; kapanmazsa cevap yarım kalmasın diye yer bırakılır
-const ayarla = (m, o) => /gemma-4/.test(m) ? Object.assign({}, o, { max_tokens: o.max_tokens * 3, chat_template_kwargs: { enable_thinking: false } }) : o;
+export const ayarla = (m, o) => /gemma-4/.test(m) ? Object.assign({}, o, { max_tokens: o.max_tokens * 3, chat_template_kwargs: { enable_thinking: false } }) : o;
 export const cagir = (env, m, o) => env.AI.run(m, ayarla(m, o));
 /* is: "foto" | "yazi" · ilk: asıl model · D: Defter (yoksa yedek kullanılmaz) → { r, model } */
 export async function yapay(env, is, ilk, o, D, simdi = Date.now()) {

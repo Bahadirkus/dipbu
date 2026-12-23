@@ -98,12 +98,16 @@ function jsonBul(t) {
   if (a < 0 || b <= a) return null;
   try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
 }
-// olcu (isteğe bağlı): modelin bildirdiği kullanımdan maliyet { usd } (ölçülemezse null); yalnızca yönetim özeti için
-async function modelSor(env, resim, semali, olcu, sinav) {   // sinav: yalnızca bu model denenir (haftalık sınav)
+function fotoIstek(resim, semali) {
   const mesaj = [{ role: "system", content: ISTEM }, { role: "user", content: [
     { type: "text", text: "Bu fotoğraftaki kombini çıkar." }, { type: "image_url", image_url: { url: resim } }] }];
   const o = { messages: mesaj, max_tokens: 420, temperature: 0.1 };   // tarif 3-7 kelime: ayrıntı eşleşmeyi güçlendirir
   if (semali) o.response_format = { type: "json_schema", json_schema: SEMA };   // şemasız da çalışır: yanıt metninden JSON ayıklanır
+  return o;
+}
+// olcu (isteğe bağlı): modelin bildirdiği kullanımdan maliyet { usd } (ölçülemezse null); yalnızca yönetim özeti için
+async function modelSor(env, resim, semali, olcu, sinav) {   // sinav: yalnızca bu model denenir (haftalık sınav)
+  const o = fotoIstek(resim, semali);
   const { r, model } = sinav ? { r: await cagir(env, sinav, o), model: sinav } : await yapay(env, "foto", modelAdi(env), o, defter(env));
   if (olcu) olcu.usd = metinUsd(model, r);
   return jsonBul(yanit(r));

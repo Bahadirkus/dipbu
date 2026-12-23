@@ -1,0 +1,147 @@
+[
+{
+"id": "gap-elbise1",
+"ad": "Beyaz Keten Karışımı Dantel İşlemeli Maxi Elbise",
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/03/23/783813/c679ad5b-9ca4-4950-b1a5-c4447cfed518.jpg"
+},
+{
+"id": "gap-elbise2",
+"ad": "Siyah Kroşe Örgü Midi Triko Elbise",
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2024/07/11/674818/64d1700a-baaa-4916-981f-737d4a279d08.jpg"
+},
+{
+"id": "gap-elbise3",
+"ad": "Mavi UltraSoft Denim Maxi Gömlek Elbise",
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/05/12/793287/1b00f1e8-f602-46ce-8746-8b25ba84c84e.jpg"
+},
+{
+"id": "gap-ceket1",
+"ad": "Kahverengi Kadife Kısa Ceket",
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/11/19/829624/57cda8f6-88ea-47fc-ba0a-35e6870e7f98.jpg"
+},
+{
+"id": "gap-ceket2",
+"ad": "Siyah Vegan Deri Oversized Bomber Ceket",
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/09/03/810433/f9b34b54-017c-485a-9104-42ad096c9292.jpg"
+},
+{
+"id": "gap-mont1",
+"ad": "Kahverengi Relaxed Wool Wrap Kaban",
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/10/09/760702/9292b1f5-0e04-44ac-b500-1cc35e44bff4.jpg"
+},
+{
+"id": "ms-elbise1",
+"ad": "Yüksek Belli Triko Mini Etek",
+"img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/10/12/935955/dea03d6f-d924-4316-a117-a469034e6066.jpg"
+},
+{
+"id": "ms-elbise2",
+"ad": "Saf Keten Nakışlı Mini Shift Elbise",
+"img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/06/01/799303/6fa0daac-8d92-4950-af87-faf76b3eedd5.jpg"
+},
+{
+"id": "ms-mont1",
+"ad": "Şal Detaylı Kısa Kaban",
+"img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/10/12/936063/76c2bfe0-40d6-46aa-86f1-3d8a586402da.jpg"
+},
+{
+"id": "koton-elbise1",
+"ad": "Kadın Standart Bel A Kesim Kloş Ekose Etek",
+"img": "https://ktnimg2.mncdn.com/products/2026/08/06/3273470/a02bb981-1481-4b84-aa91-79668c67f1a1_size870x1142.jpg"
+},
+{
+"id": "koton-elbise2",
+"ad": "Kadın Kemerli Volanlı Normal Bel Rahat Kalıp Pamuklu Denim Midi Etek",
+"img": "https://ktnimg2.mncdn.com/products/2026/09/05/3291017/eddcd36e-d098-47e9-a2ce-2601144d3452_size870x1142.jpg"
+},
+{
+"id": "koton-elbise3",
+"ad": "Kadın Slim Fit Yuvarlak Yaka Kolsuz Drape Detaylı Mini Çizgili Kalem Elbise",
+"img": "https://ktnimg2.mncdn.com/products/2024/11/14/3014707/94230184-82be-4455-9b5e-6c44df8f91f5_size870x1142.jpg"
+},
+{
+"id": "koton-pantolon1",
+"ad": "Kadın Viskon Karışımlı Geniş Paça Palazzo Pantolon",
+"img": "https://ktnimg2.mncdn.com/products/2026/11/12/3276266/b59fbc35-0f25-4609-96db-9225324cf0f1_size870x1142.jpg"
+},
+{
+"id": "koton-pantolon2",
+"ad": "Kadın Viskon Karışımlı Beli Bağcıklı Cepli Rahat Kalıp Geniş Paça Pantolon",
+"img": "https://ktnimg2.mncdn.com/products/2026/09/09/3306571/bbfd3f21-a11e-4574-a91f-8e15726f7be6_size870x1142.jpg"
+},
+{
+"id": "koton-pantolon3",
+"ad": "Kadın Modal Cupro Kumaş Yüksek Bel Cepli Havuç Kesim Pantolon",
+"img": "https://ktnimg2.mncdn.com/products/2025/04/17/3069460/7f5295ad-3264-483e-b8aa-f49ec102560e_size870x1142.jpg"
+},
+{
+"id": "koton-ceket1",
+"ad": "Kadın Uzun Kollu Dik Yaka Cepli Düğmeli Peluş Ceket",
+"img": "https://ktnimg2.mncdn.com/products/2026/11/11/3317285/996d2ef0-4ec7-4f73-a62a-c02f8d17076d_size870x1142.jpg"
+},
+{
+"id": "koton-ceket2",
+"ad": "Kadın Yün Karışımlı Kemerli Cepli Kruvaze Yaka Tüvit Ceket",
+"img": "https://ktnimg2.mncdn.com/products/2026/10/06/3312434/bab12974-3ce1-4b60-a750-674e99b8fff1_size870x1142.jpg"
+},
+{
+"id": "koton-gomlek1",
+"ad": "Kadın Uzun Kollu Klasik Yaka Beli Bağcıklı Cepli Gömlek",
+"img": "https://ktnimg2.mncdn.com/products/2026/05/18/3241988/544f17a2-012c-4970-b2a0-f83a63f6fda3_size870x1142.jpg"
+},
+{
+"id": "ms-pantolon1",
+"ad": "Yüksek Bel Slim Flare Magic Jean Pantolon",
+"img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/06/02/657764/773af079-4375-4477-8775-572183139b69.jpg"
+},
+{
+"id": "koton-canta1",
+"ad": "Kadın Metal Aksesuarlı Cepli Fermuarlı Tote Çanta",
+"img": "https://ktnimg2.mncdn.com/products/2026/10/01/3320121/247526a8-fdde-4ce9-9734-a42bd69a252c_size870x1142.jpg"
+},
+{
+"id": "h1",
+"ad": "",
+"git": "hatemoglu/40ca6de95226debc18da.jpg"
+},
+{
+"id": "h6",
+"ad": "",
+"git": "hatemoglu/089e4b85b50e56120e66.jpg"
+},
+{
+"id": "h11",
+"ad": "",
+"git": "hatemoglu/419f53874bf5831deaaf.jpg"
+},
+{
+"id": "h13",
+"ad": "",
+"git": "hatemoglu/042ebe613ab74346f1da.jpg"
+},
+{
+"id": "h14",
+"ad": "",
+"git": "hatemoglu/d1d9b73b24debd261f87.jpg"
+},
+{
+"id": "h17",
+"ad": "",
+"git": "hatemoglu/01402fb3621358f4c53f.jpg"
+},
+{
+"id": "h19",
+"ad": "",
+"git": "hatemoglu/0a183e5e48e694134841.jpg"
+},
+{
+"id": "m4b",
+"ad": "",
+"img": "https://dipbu-api.dipbu-app.workers.dev/manken/4b0ced890a3fc131b630f9bac2545d7f.jpg"
+},
+{
+"id": "mfb",
+"ad": "",
+"img": "https://dipbu-api.dipbu-app.workers.dev/manken/fb5acfe8224e20cb338f47fde528b052.jpg"
+}
+]
