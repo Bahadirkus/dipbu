@@ -96,6 +96,22 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     p.w.DIPBU_DRV({ run, store: "columbia", cart: "/basket", items: [{ u: "https://magaza.test/yesil-elbise-p-57828", sz: "XS", n: "Elbise" }, { u: "https://magaza.test/siyah-pantolon-p-56240", sz: "36", n: "Pantolon" }], addr: ADR }); for (let t = 0; t < 30 && !n && !p.msj.some(x => /^(cart|manual)$/.test(x)); t++) await bekle(500);
     bak("Columbia sepet satırı, " + ad + (gecer ? ": geçilir" : ": geçilmez"), (n > 0) === !!gecer, n + " " + p.msj.join(",").slice(0, 200) + (p.w.__dipbuLog || []).join("|").slice(0, 500)); p.w.close();
   })());
+  // Linens (23 Aralık): her ölçünün sayfası ayrı. Kullanıcı ölçüyü seçip mağaza o sayfaya geçtiyse oradan eklenir; başka renk ya da ürün sayfasındaysa eklenmez, ürüne dönülür
+  for (const [ad, yol, h1, ekle] of [["ölçünün sayfası", "x-tencel-cift-kisilik-carsaf-rose-p-162", "X Tencel Çift Kişilik Çarşaf Rose 160X200", 1], ["aynı adres adı", "x-tencel-king-carsaf-rose-p-163", "X Tencel King Çarşaf Rose", 1], ["başka renk", "x-tencel-king-carsaf-mavi-p-170", "X Tencel King Çarşaf Mavi", 0], ["başka ürün", "pamuk-saten-king-carsaf-rose-p-9", "Pamuk Saten King Çarşaf Rose", 0]]) is.push((async () => {
+    const run = "ln" + ad, u = "https://magaza.test/x-tencel-king-carsaf-rose-p-160", p = sayfa("https://magaza.test/" + yol, "<main><h1>" + h1 + '</h1><div class="size-options">Ölçü<button type=button>160X200</button><button type=button>260X270</button></div><button type="button" id="e">Sepete ekle</button><p id="m"></p></main>', w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document; let n = 0;
+    d.getElementById("e").addEventListener("click", () => { n++; d.getElementById("m").textContent = "Ürün sepete eklendi"; });
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "done", it: [{ st: "", err: "", nav: 1, ad: "x tencel carsaf rose" }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} })); p.w.sessionStorage.setItem("dipbuDevam", "sec");
+    p.w.DIPBU_DRV({ run, devam: 1, store: "linens", dvm: 1, cart: "/sepetim", hold: 1, items: [{ u, sz: "King size", n: "Çarşaf" }], addr: ADR }); for (let t = 0; t < 24 && !p.w.__dipbuNext; t++) await bekle(500);
+    bak("Linens, seçimden sonra " + ad + (ekle ? ": oradan eklenir" : ": eklenmez, ürüne dönülür"), n === ekle && (ekle ? p.w.__dipbuNext !== u : p.w.__dipbuNext === u), n + " " + p.w.__dipbuNext + " " + (p.w.__dipbuLog || []).join("|")); p.w.close();
+  })());
+  // JeansLab (23 Aralık): içeriği gelmiş ama yüklemesi süren sepet yeniden açılmaz; ürün satırı geç çizilirse beklenir
+  is.push((async () => {
+    let hazir = "loading"; const run = "jg", p = sayfa("https://magaza.test/sepetim", "<main><p>" + "Sepet yükleniyor. ".repeat(20) + "</p><section></section></main>", w => { Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true }); Object.defineProperty(w.document, "readyState", { get: () => hazir }); }), d = p.w.document; let n = 0;
+    setTimeout(() => { d.querySelector("section").innerHTML = '<div><a href="https://magaza.test/urun-1"><img src="a.jpg">Kot</a>\n<p>Beden: 30-32</p>\n<p>100 TL</p><input name="quantity" value="1"></div><button type="button" id="g">Ödemeye geç</button>'; d.getElementById("g").addEventListener("click", () => n++); hazir = "complete"; }, 22000);
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "jeanslab", cart: "/sepetim", items: [{ u: "https://magaza.test/urun-1", sz: "30-32", n: "Kot" }], addr: ADR }); for (let t = 0; t < 80 && !n && !p.msj.some(x => /^(cart|manual)$/.test(x)); t++) await bekle(500);
+    bak("yavaş sepet: yeniden açılmaz, beklenip ödemeye geçilir", n === 1 && !/yeniden aciliyor/.test((p.w.__dipbuLog || []).join("|")), n + " " + p.msj.join(",").slice(0, 200) + (p.w.__dipbuLog || []).join("|")); p.w.close();
+  })());
   // JeansLab (23 Aralık): belge hiç okunamıyorsa iki kez yeniden açılır, sonra ne yapılacağı yazılır; "Devam et" boşaltmadan sürer
   for (const [takil, son1] of [[0, "yeniden aciliyor"], [2, "sayfa yuklenmedi"]]) is.push((async () => {
     const run = "jl" + takil, p = sayfa("https://magaza.test/sepetim", "<main></main>", w => Object.defineProperty(w.document, "readyState", { get: () => "loading" }));
@@ -104,7 +120,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     bak("yüklenmeyen sayfa: " + son1, (p.w.__dipbuLog || []).join("|").includes(son1) && (!takil || /Devam et'e bas/.test(p.w.document.documentElement.textContent) && p.msj.includes("stuck") && p.w.sessionStorage.getItem("dipbuDevam") === "bos"), p.msj.join(",") + (p.w.__dipbuLog || []).join("|")); p.w.close();
   })());
   // Komisyon: ortaklık bağlantısıyla açılan sayfadan, takip bilgisi kaydedilmeden ayrılınmaz; kaydedilince hemen, hiç görülmezse sınırlı süre sonra geçilir
-  for (const [ad, kayitMs, enAz, enCok] of [["1 sn'de kaydedildi", 1000, 900, 3500], ["kayıt görülmedi", 0, 1500, 5500], ["ortaklık bağlantısı değil", -1, 0, 1800]]) is.push((async () => {
+  for (const [ad, kayitMs, enAz, enCok] of [["1 sn'de kaydedildi", 1000, 900, 3500], ["kayıt görülmedi", 0, 3000, 6500], ["ortaklık bağlantısı değil", -1, 0, 1800]]) is.push((async () => {
     const p = sayfa("https://magaza.test/urun-1" + (kayitMs < 0 ? "" : "?utm_source=reklamaction&transaction_id=abc123"), '<main><h1>Ürün</h1></main>'), t0 = Date.now(); let t1 = 0;
     if (kayitMs > 0) setTimeout(() => { p.w.document.cookie = "tdl_default=" + encodeURIComponent('{"t":"abc123"}'); }, kayitMs);
     p.w.DIPBU_DRV({ run: "tk" + ad, store: "x", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
@@ -261,7 +277,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   })());
   // 7) Sepetteki beden istenenden farklıysa ödemeye geçilmez (GAP: 30X32 istenip 28X30 girmişti); aynıysa geçilir
   for (const [satir, sz, gecer] of [["Beden: 28X30", "30X32", 0], ["Beden: 30X32", "30X32", 1], ["Beden: 3-4 Yaş", "3-4Y", 1], ["Beden: 6-12 Ay", "6-12M", 1], ["Beden: S REG", "S", 0], ["Beden: 4-5 Yaş", "3-4Y", 0], ["Beden: 2XL", "XXL", 1], ["Beden: XL", "XXL", 0], ["Beden: 3XL", "XXL", 0], ["Ebat: 50X85", "50x85 cm", 1], ["Ebat: 50 x 85 cm", "50X85", 1], ["Ebat: 50*85 CM", "50x85 cm", 1], ["Ebat: 70X140", "50x85 cm", 0], ["Ebat: 85X50", "50x85 cm", 0], ["Ebat: 50X850", "50x85 cm", 0], ["Ebat: 150X85", "50x85 cm", 0], ["Ebat: 50 x 85 x 3", "50x85 cm", 0], ["Ebat: 50X85X3", "50x85 cm", 0], ["Ebat: Çift Kişilik", "Çift kişilik", 1], ["Ebat: Tek Kişilik", "Çift kişilik", -1], ["Ebat: Çift Kişilik XL", "Çift kişilik", -1], ["Ebat: King", "King size", 1], ["Ebat: King Size", "King size", 1], ["Ebat: Super King", "King size", -1], ["Ebat: Super King", "Süper king", 1]]) is.push((async () => {
-    const p = sepette(satir, sz); await bekle(6000);
+    const p = sepette(satir, sz); for (let t = 0; t < 24 && !p.og.n && !p.msj.some(x => /^(cart|manual)$/.test(x)); t++) await bekle(500);
     bak("sepet bedeni " + satir + " / istenen " + sz + ": ödemeye " + (gecer > 0 ? "geçildi" : "geçilmedi"), gecer > 0 ? p.og.n > 0 : p.og.n === 0 && (gecer < 0 ? /okunamadi/.test(kayit(p)) : p.msj.includes("stuck")), "basıldı: " + p.og.n + " · " + kayit(p));
     await son(p);
   })());
@@ -292,7 +308,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   })());
   // 7b) Sepette beden hiç yazmıyorsa ödemeye uygulama geçmez, kullanıcıya bırakılır; bedensiz üründe geçilir
   for (const [sz, gecer] of [["38", 0], ["", 1]]) is.push((async () => {
-    const p = sepette("1 adet", sz); await bekle(6000);
+    const p = sepette("1 adet", sz); for (let t = 0; t < 24 && !p.og.n && !p.msj.some(x => /^(cart|manual)$/.test(x)); t++) await bekle(500);
     bak("sepette beden yazmıyor / istenen '" + sz + "': ödemeye " + (gecer ? "geçildi" : "geçilmedi"), gecer ? p.og.n > 0 : p.og.n === 0 && p.msj.includes("cart"), "basıldı: " + p.og.n + " · " + p.msj.join(",") + " " + kayit(p));
     await son(p);
   })());
@@ -562,10 +578,19 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
     bak("Saat&Saat: ekran üstündeki üye formu yok sayılır", k.n === 0 && !d.querySelector("[name=emaill]").value && !p.msj.includes("login") && /Mağaza onay kodu gönderecek\. Kaydet'e bas, gelen kodu gir\./.test(d.body.textContent), p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
   // Colin's (23 Aralık): kodlu giriş formunun dışındaki "Üye olmadan satın al" bağlantısına basılır; formun içindeyse ya da bağlantı değilse durulur
-  for (const [ad, ic, basar] of [["dışarıda bağlantı", "", 1], ["dışarıda düğme", "dugme", 0], ["formun içinde", "ic", 0]]) is.push((async () => {
+  for (const [ad, ic, basar] of [["dışarıda bağlantı", "", 1], ["dışarıda bağlantı, sayfa 6 sn sonra", "gec", 1], ["dışarıda düğme", "dugme", 0], ["formun içinde", "ic", 0]]) is.push((async () => {
     const m = ic === "dugme" ? '<button type="button" id="m">Üye olmadan satın al</button>' : '<a id="m" href="/checkout/billingaddress">Üye olmadan satın al</a>';
     const p = odeme('<form id="f"><label>E-posta<input name="email" type="email"></label><input name="otpcode" hidden>' + (ic === "ic" ? m : "") + "</form>" + (ic === "ic" ? "" : m), { store: "colins" }), b = say(p, "#m"); p.basla(); await bekle(5000);
+    if (ic === "gec") bak("Colin's: yeni sayfa beklenirken durulmaz", !p.msj.includes("manual"), p.msj.join(","));
     bak("Colin's kodlu giriş formu, " + ad, basar ? b.n === 1 : b.n === 0 && p.msj.includes("manual"), b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // Colin's adres formu (gerçek sayfanın alan adları): mahalle kutusunun adında ilçe de geçer; telefon kutuları biçimli değer bekler; "ÖDEME YAP"a basılmaz
+  is.push((async () => {
+    const o = l => '<option disabled>Seçiniz</option>' + l.map((x, i) => '<option value="' + (i + 1) + '">' + x + "</option>").join("");
+    const p = odeme('<form id="opcAddressForm"><input name="FirstName" placeholder="Ad"><input name="LastName" placeholder="Soyad"><input name="MobilePhoneCode" placeholder="GSM Kodu" minlength="7"><input name="MobilePhoneNumber" placeholder="Cep Telefonu" minlength="9" maxlength="9"><select name="CityId">' + o(["Ankara", "İzmir"]) + '</select><select name="CityCountyId">' + o(["Çankaya", "Keçiören"]) + '</select><select name="CityCountyDistrictId">' + o(["Etlik", "Yayla"]) + '</select><textarea name="Address1" placeholder="Adres"></textarea><input type="submit" id="k" value="Kaydet"></form><input type="submit" id="o" value="ÖDEME YAP">', { store: "colins" }), d = p.w.document;
+    let kay = null, od = 0; d.getElementById("k").addEventListener("click", ev => { ev.preventDefault(); const f = n => d.querySelector("[name=" + n + "]"); kay = kay || [f("MobilePhoneCode").value, f("MobilePhoneNumber").value, f("CityCountyId").selectedOptions[0].textContent, f("CityCountyDistrictId").selectedOptions[0].textContent].join("|"); }); d.getElementById("o").addEventListener("click", ev => { ev.preventDefault(); od++; });
+    p.basla(); for (let t = 0; t < 40 && !kay; t++) await bekle(500);
+    bak("Colin's adres formu dolar ve kaydedilir", kay === "0 (532)|123 45 67|Keçiören|Yayla" && !od, kay + " " + od + " " + kayit(p)); await son(p);
   })());
   await Promise.all(is);
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");

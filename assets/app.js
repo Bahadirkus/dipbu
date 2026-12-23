@@ -2882,7 +2882,7 @@
     var id = new URLSearchParams(location.search).get("transaction_id"); if (!id) return;
     for (var t = 0, tam = 0; t < 6000; t += 200) {
       var y = document.cookie; try { for (var i = 0; i < localStorage.length; i++) y += " " + localStorage.getItem(localStorage.key(i)); } catch (e) {}
-      if (y.indexOf(id) >= 0 || y.indexOf(encodeURIComponent(id)) >= 0 || document.readyState === "complete" && (tam += 200) > 1500) return;
+      if (y.indexOf(id) >= 0 || y.indexOf(encodeURIComponent(id)) >= 0 || document.readyState === "complete" && (tam += 200) > 3000) return;
       await new Promise(function (r) { setTimeout(r, 200); });
     }
   };
