@@ -10,13 +10,23 @@ global.window = {};
 for (const f of ["campaigns", "products"]) vm.runInThisContext(fs.readFileSync(path.join(__dirname, "..", "data", f + ".js"), "utf8"));
 const s = process.argv[2], n = Math.max(1, +process.argv[3] || 1);
 /* Canlı katalogdan ürün: DEALS'te olmayan mağazalar da denensin, ürünler her gün değişsin. Uygulama kaydı ürünün dosyasından okur. */
-async function cesit() {
+async function cesit(istenen) {
   const al = async ad => { const r = await fetch("https://dipbu.app/data/katalog/" + ad + ".js"); if (!r.ok) throw new Error(ad + ": " + r.status); vm.runInThisContext(await r.text()); };
   await al("index");
   let t = parseInt(require("crypto").createHash("md5").update(s + (process.env.TOHUM || new Date().toISOString().slice(0, 10))).digest("hex").slice(0, 8), 16);
   const rast = k => { t = (t * 1103515245 + 12345) % 2147483648; return Math.floor(t / 2147483648 * k); };
   const say = window.KATINDEX.m[s] || {}, giyim = /^(tisort|gomlek|pantolon|ayakkabi|bot|mont|ceket|sweat|triko|elbise|bluz|pijama|spor|evyatak|evbanyo|evsofra|taki)$/;
   let ks = Object.keys(say).filter(k => giyim.test(k) && say[k] > 5); if (!ks.length) ks = Object.keys(say);
+  // İstenen ürünün katalog kaydı: kaydı olmayan ürünü uygulama "Artık listede yok" sayar
+  if (istenen) {
+    const bul = [];
+    for (const k of Object.keys(say)) {
+      if (bul.length === istenen.length) break; window.KATALOG = {}; try { await al(s + "-" + k); } catch (e) { continue; }
+      const D = window.KATALOG[s + "|" + k]; if (D) D.r.forEach(r => { const u = /^https?:/.test(r[3]) ? r[3] : D.ub + r[3], x = istenen.find(y => y.u === u); if (x && !bul.some(y => y.u === u)) bul.push({ u, s, b: r[7] || "", n: r[0], now: r[1], old: r[2] || 0, p: k, g: [{ k: "kadin", e: "erkek", c: "cocuk" }[r[5]]].filter(Boolean), img: "", sz: r[6] || [], aff: "", kat: 1, sec: x.sec }); });
+    }
+    const yok = istenen.filter(x => !bul.some(y => y.u === x.u)); if (yok.length) throw new Error("katalogda yok: " + yok.map(x => x.u).join(" "));
+    return istenen.map(x => bul.find(y => y.u === x.u));
+  }
   const cik = [], yer = v => /^(std|standart|tek ?(beden|ebat)|one ?size|osfa|-|0)?$/i.test(String(v).trim());
   for (let d = 0; cik.length < n && d < 12; d++) {
     const k = ks[rast(ks.length)]; if (ks.length > 1 && cik.some(x => x.p === k)) continue;
@@ -33,8 +43,8 @@ async function cesit() {
 const l = (window.DEALS || []).filter(x => x.s === s), bedenli = l.filter(x => x.sz && x.sz.length > 1);
 // DIPBU_URUN="adres|beden|ad" (birden çoksa satır satır) verilirse katalog yerine o ürün denenir
 const elle = (process.env.DIPBU_URUN || "").split("\n").filter(Boolean).map(r => { const p = r.split("|"); return { u: p[0], sz: p[1] ? [p[1]] : [], sec: p[1] || "", n: p[2] || "" }; });
-const cs = !elle.length && process.env.CESIT ? await cesit() : [];
-const sec = elle.length ? elle : cs.length ? cs : (bedenli.length ? bedenli : l).slice(0, n);
+const cs = process.env.CESIT ? await cesit(elle.length ? elle : null) : [];
+const sec = elle.length && !cs.length ? elle : cs.length ? cs : (bedenli.length ? bedenli : l).slice(0, n);
 if (!sec.length) { console.error("ürün yok: " + s); process.exit(2); }
 const sepet = sec.map(x => ({ u: x.u, sz: x.sec != null ? x.sec : (x.sz && x.sz[Math.floor(x.sz.length / 2)]) || "", n: x.n })), kopya = {};
 cs.forEach(x => { const y = Object.assign({}, x); delete y.u; delete y.sec; kopya[x.u] = y; });
