@@ -27,16 +27,11 @@ export async function denemeSiniri(req, env, ad) {
 }
 export const COK_SIK = "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene.";
 
-/* Emülatör denemesinin süreli kodu (GECICI_KOD_OZETI = "<bitiş, ms>|<özet>"): .github/workflows/android-deneme.yml her denemede rastgele
-   üretir, hiçbir yere yazmaz, deneme bitince değişkeni siler. Silinmese de süresi dolunca (en çok 3 saat) hiçbir kod uymaz. İnceleme kodu gibi o cihaza
-   30 gün Plus açar. */
-const gecici = env => { const [b, o] = String(env.GECICI_KOD_OZETI || "").split("|"), k = +b - Date.now(); return k > 0 && k <= 3 * 3600e3 ? o : ""; };
-
 /* Mağaza inceleme kodu ve deneme kodu. İkisi de en az 16 karakterdir: kısa kupon ve hediye kodları bu yavaş denetime hiç girmez.
    Döner: "test" · "inceleme" · "" (bu iki koddan biri değil) · "sinir" (çok sık deneme) */
 export async function ozelKod(req, env, kod) {
-  if (!/^[A-Z0-9_-]{16,24}$/.test(kod) || !(ozetVar(env.TEST_KOD_OZETI) || ozetVar(env.INCELEME_KOD_OZETI) || ozetVar(gecici(env)))) return "";
+  if (!/^[A-Z0-9_-]{16,24}$/.test(kod) || !(ozetVar(env.TEST_KOD_OZETI) || ozetVar(env.INCELEME_KOD_OZETI))) return "";
   if (!(await denemeSiniri(req, env, "kod"))) return "sinir";
   if (await ozetUyar(env.TEST_KOD_OZETI, kod)) return "test";
-  return (await ozetUyar(env.INCELEME_KOD_OZETI, kod)) || (await ozetUyar(gecici(env), kod)) ? "inceleme" : "";
+  return (await ozetUyar(env.INCELEME_KOD_OZETI, kod)) ? "inceleme" : "";
 }
