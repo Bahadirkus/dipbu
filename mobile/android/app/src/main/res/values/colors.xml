@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dipbu_kirmizi">#D6143F</color>
+    <color name="colorPrimary">#D6143F</color>
+    <color name="colorPrimaryDark">#A90F31</color>
+    <color name="colorAccent">#D6143F</color>
+</resources>

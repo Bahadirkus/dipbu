@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       surum_kodu:
-        description: "versionCode (boşsa build.gradle'daki)"
+        description: "versionCode (boşsa sitenin sürüm numarası)"
         required: false
         default: ""
       surum_adi:
@@ -27,6 +27,7 @@ jobs:
     env:
       SURUM_KODU: ${{ inputs.surum_kodu }}
       SURUM_ADI: ${{ inputs.surum_adi }}
+      GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_ANDROID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,6 +40,8 @@ jobs:
           npm ci --no-audit --no-fund
           node build-www.js
           # Bildirimler (Firebase): google-services.json varsa bildirim eklentisi Android'e de girer (iOS ile aynı)
+          # Depo herkese açık olduğundan dosya depoda durmaz: GitHub'daki GOOGLE_SERVICES_ANDROID gizli değerinden (base64) yazılır
+          if [ -n "$GOOGLE_SERVICES" ]; then echo "$GOOGLE_SERVICES" | base64 -d > android/app/google-services.json; fi
           if [ -f android/app/google-services.json ]; then
             node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f,"utf8"));if(c.android)delete c.android.includePlugins;fs.writeFileSync(f,JSON.stringify(c,null,2))'
             echo "google-services.json var: Firebase bildirimleri açık"
@@ -48,6 +51,8 @@ jobs:
       - name: Sürüm
         working-directory: mobile/android
         run: |
+          # Yazılmazsa sitenin sürüm numarası kullanılır (iPhone paketindeki derleme numarasıyla aynı, her yayında artar)
+          [ -n "$SURUM_KODU" ] || SURUM_KODU=$(sed -nE 's/.*var V = "([0-9]+)".*/\1/p' ../../index.html | head -1)
           if [ -n "$SURUM_KODU" ]; then [[ "$SURUM_KODU" =~ ^[0-9]+$ ]] && sed -i -E "s/versionCode [0-9]+/versionCode $SURUM_KODU/" app/build.gradle; fi
           if [ -n "$SURUM_ADI" ]; then [[ "$SURUM_ADI" =~ ^[0-9A-Za-z.\-]+$ ]] && sed -i -E "s/versionName \"[^\"]*\"/versionName \"$SURUM_ADI\"/" app/build.gradle; fi
           grep -E "applicationId|versionCode|versionName" app/build.gradle
