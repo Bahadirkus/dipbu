@@ -31,6 +31,8 @@ window.DIPBU_DRV = function (CFG) {
     var olcuDok = function (e) { try { var x = e.target && e.target.closest && e.target.closest("select,button,a,li,label,[role=button],[role=radio],[role=option],span,div"), t = x ? String(x.textContent || "").trim() : ""; if (x && (x.tagName === "SELECT" || t.length < 60 && /\d+\s*[x*×]\s*\d+|kişilik|kisilik|king|queen|battal|standart/i.test(t))) sessionStorage.setItem("dipbuDok", "1"); } catch (z) {} };
     var elle = function (e) { if (!e.isTrusted) return; olcuDok(e); window.__dipbuStop = 1; try { sessionStorage.setItem("dipbuStop", "1"); } catch (x) {} if (ORTAK) cYaz("dipbuDur", CFG.run + "/" + (CFG.devam || 0)); };
     ["pointerdown", "touchstart", "mousedown", "keydown"].forEach(function (t) { document.addEventListener(t, elle, true); });
+    // Teslimat seçeneğini kullanıcı kendisi seçtiyse "Devam et"ten sonra değiştirilmez
+    document.addEventListener("change", function (e) { try { if (e.isTrusted && e.target.type === "radio" && /shipping|kargo|cargo|delivery/i.test(e.target.name)) sessionStorage.setItem("dipbuKargoEl", CFG.run); } catch (z) {} }, true);
   }
   var ACIK = CFG.run + "/" + (CFG.devam || 0);
   if (window.__dipbuDrvOn === ACIK) return; window.__dipbuDrvOn = ACIK;
@@ -1310,6 +1312,28 @@ window.DIPBU_DRV = function (CFG) {
     }
     return false;
   }
+  // Kargo seçenekleri; fatura tipi ve adres seçimleri sayılmaz
+  function kargoSec() { return [].slice.call(document.querySelectorAll('input[type=radio][name*="shipping" i],input[type=radio][name*="kargo" i],input[type=radio][name*="cargo" i],input[type=radio][name*="delivery" i]')).filter(function (r) { return (vis(r) || vis(r.closest("label") || r.parentElement)) && !/invoice|fatura|_address|kurumsal|bireysel|company/i.test(r.name + " " + ((r.closest("label") || r.parentElement || {}).innerText || "")); }); }
+  // Seçeneğin kendi kutusu: aynı grubun başka seçeneğini içermeyen en geniş kutu
+  function kargoKutu(r) { var k = r.closest("label") || r.parentElement; while (k.parentElement && k.parentElement !== document.body && [].slice.call(k.parentElement.querySelectorAll("input[type=radio]")).every(function (x) { return x === r || x.name !== r.name; }) && (k.parentElement.textContent || "").length < 400) k = k.parentElement; return k; }
+  // Kargo ücreti: "ücretsiz" 0 sayılır. Mağazadan teslim adrese gönderim değildir; ücreti okunamayanla birlikte en sona kalır (1e9)
+  function kargoFiyat(r) {
+    var t = String(kargoKutu(r).innerText || kargoKutu(r).textContent || ""), f = fold(t);
+    if (/magazadan|magazada|teslim al|gel al|teslim(at)? noktasi|kargomat/.test(f)) return 1e9;
+    // "3.500 TL üzeri ücretsiz" koşuldur, ücret değildir
+    var l = t.replace(/\d[\d.,]*\s*(tl|₺)\s*(ve\s+)?(üzeri|üstü)[^\n]*/gi, " ").match(/(?:₺\s*)?\d{1,3}(?:\.\d{3})*(?:,\d{2})?\s*(?:tl|₺)|₺\s*\d{1,3}(?:\.\d{3})*(?:,\d{2})?/gi);
+    if (l) return Math.min.apply(null, l.map(function (x) { return parseFloat(x.replace(/[^\d.,]/g, "").replace(/\./g, "").replace(",", ".")); }));
+    return /ucretsiz|bedava/.test(f) && !/uzeri|ustu/.test(f) ? 0 : 1e9;
+  }
+  /* Mağaza (ya da hazırlık) pahalı teslimatı seçili getirdiyse (M&S 24 Aralık: "Ertesi Gün 149,99" seçiliydi, standart 99,99) adrese gönderilen en ucuz
+     seçenek seçilir; sepette yazan kargo budur. Bir kez yapılır; kullanıcının kendi seçimine dokunulmaz, ücreti okunamayan seçenekte bir şey yapılmaz */
+  function ucuzKargo() {
+    try { if (S.ucuzKargo || CFG.dry || sessionStorage.getItem("dipbuKargoEl") === CFG.run) return null; } catch (e) {}
+    var l = kargoSec().filter(function (r) { return !r.disabled; }), se = l.filter(function (r) { return r.checked && kargoFiyat(r) < 1e9; })[0]; if (!se) return null;
+    var g = l.filter(function (r) { return r.name === se.name; }), en = g.slice().sort(function (x, y) { return kargoFiyat(x) - kargoFiyat(y); })[0];
+    return kargoFiyat(en) < kargoFiyat(se) ? en : null;
+  }
+
   async function stepCheckout() {
     var idle = 0, said = "", miss = 0, dry = [], bekleme = 0, pmSay = 0, uyeB = 0, basilan = new WeakSet();
     var say = function (c) { if (said !== c) { said = c; post(c); } };
@@ -1342,6 +1366,8 @@ window.DIPBU_DRV = function (CFG) {
       if (guvenlikVar()) {
         dur("manual", "Mağaza güvenlik doğrulaması istiyor."); return;
       }
+      var uk = ucuzKargo();
+      if (uk) { note("ucuz kargo secildi: " + kargoFiyat(uk)); S.ucuzKargo = 1; save(); clickEl(uk); say("ship"); await sleep(600); await sakin(15000); idle = 0; continue; }
       var pr = payReady() || kartVar();
       if (a && !CFG.dry && !S.adYaz && !S.adGor) adresYazili();
       // Kart kutusu görünmüyor ve "Kaydet ve devam et" duruyorsa önceki adımdayız (Koton: ödeme bölümü kargo adımında da sayfada yazıyor)
@@ -1480,13 +1506,12 @@ window.DIPBU_DRV = function (CFG) {
       // 4) kayıtlı adres / kargo seçimi
       var rad = [].slice.call(document.querySelectorAll('input[type=radio][name*="address" i],input[type=radio][name*="adres" i]')).filter(function (r) { return (vis(r) || vis(r.closest("label") || r.parentElement)) && !/invoice|fatura|type|tip|kurumsal|bireysel|company|corporate/i.test(r.name + " " + (r.id || "") + " " + ((r.closest("label") || r.parentElement || {}).innerText || "")); });      // fatura tipi (bireysel/kurumsal) adres seçimi değildir
       if (rad.length && !rad.some(function (r) { return r.checked; })) { clickEl(rad[0]); say("addrsel"); acted = true; }
-      var sh = [].slice.call(document.querySelectorAll('input[type=radio][name*="shipping" i],input[type=radio][name*="kargo" i],input[type=radio][name*="cargo" i],input[type=radio][name*="delivery" i]')).filter(function (r) { return (vis(r) || vis(r.closest("label") || r.parentElement)) && !/invoice|fatura|_address|kurumsal|bireysel|company/i.test(r.name + " " + ((r.closest("label") || r.parentElement || {}).innerText || "")); });
+      var sh = kargoSec();
       // Her seçenek grubuna ayrı bakılır: "adrese teslim" gibi hazır seçili bir grup, seçilmemiş kargo firmasını gizlemesin
       var shB = sh.filter(function (r) { return !sh.some(function (x) { return x.name === r.name && x.checked; }); }); shB = shB.filter(function (r) { return r.name === shB[0].name; });
       var kargoPen = sh.map(function (r) { return r.closest("[role=dialog],[aria-modal=true],.modal"); }).filter(function (w) { return w && vis(w); })[0] || null;      // kargo seçenekleri bir pencerede açıldıysa o pencere
       if (shB.length) {          // en ucuz kargo (fiyat okunamazsa ilki)
-        var fiy = function (r) { var m = ((r.closest("label,li,tr") || r.parentElement || {}).innerText || "").match(/(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)\s*(tl|₺)/i); return m ? parseFloat(m[1].replace(/\./g, "").replace(",", ".")) : 1e9; };
-        var en = shB.slice().sort(function (x, y) { return fiy(x) - fiy(y); })[0];
+        var en = shB.slice().sort(function (x, y) { return kargoFiyat(x) - kargoFiyat(y); })[0];
         clickEl(en); say("ship"); acted = true;
       }
       // Ödeme yöntemi seçilmemişse "Kredi kartı" seçilir (kart alanları açılsın; ödeme yapılmaz)

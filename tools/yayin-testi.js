@@ -301,19 +301,21 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("sepet: 'telefon kayıtlı' yanıtı tanınır, başka hata karışmaz", (await misafir("Bu telefon numarası sistemimizde kayıtlıdır")) === "1" && (await misafir("Geçersiz istek")) === "");
         // GAP: aynı adres ikinci kez "zaten mevcut" denirse adres başlığı değiştirilip bir kez daha denenir, sonra durulur
         const adresTekrar = async kabul => {
-          const ss = {}, basliklar = [], yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) }), sf = (...n) => ({ context_list: n.map(x => ({ page_name: x, page_context: { country: { pk: 1 }, addresses: [], shipping_options: [{ pk: 5 }] } })) });
+          const ss = {}, basliklar = [], kargo = [], yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) }), sf = (...n) => ({ context_list: n.map(x => ({ page_name: x, page_context: { country: { pk: 1 }, addresses: [], shipping_options: [{ pk: 4, name: "Mağazadan Teslim", shipping_amount: "0.00" }, { pk: 6, name: "Ertesi Gün", shipping_amount: "149.99" }, { pk: 5, name: "Standart", shipping_amount: "99.99" }] } })) });
           const f = async (u, o) => {
             if (/address\/city/.test(u)) return yanit([{ pk: 1, name: "İstanbul" }]); if (/address\/township/.test(u)) return yanit([{ pk: 2, name: "Kadıköy" }]); if (/district/.test(u)) return yanit([{ pk: 3, name: "Caferağa" }]);
             if (o && o.method === "POST" && /\/address\//.test(u)) { const b = String(o.body), m = /title=([^&]*)/.exec(b) || /"title":"([^"]*)"/.exec(b); basliklar.push(decodeURIComponent(m[1])); return kabul && basliklar.length > 1 ? yanit({ pk: 9 }) : yanit({ non_field_errors: "hash_data zaten mevcut" }, 406); }
+            if (/ShippingOption/.test(u)) kargo.push((/shipping_option\D+(\d+)/.exec(String(o.body)) || [])[1]);
             if (o && o.method === "POST") return yanit(sf("ShippingOptionSelectionPage"));
             return yanit(sf("AddressSelectionPage"));
           };
           const AF = Object.getPrototypeOf(async function () {}).constructor;
           const c = JSON.parse(await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null }));
-          return { c, basliklar };
+          return { c, basliklar, kargo };
         };
         const g1 = await adresTekrar(true), g2 = await adresTekrar(false);
         bak("sepet: aynı adres reddedilirse yeni başlıkla kaydedilir; yine reddedilirse durulur", g1.c.done && g1.basliklar.length === 2 && g1.basliklar[0] !== g1.basliklar[1] && !g2.c.done && g2.basliklar.length <= 3, JSON.stringify([g1, g2]).slice(0, 300));
+        bak("sepet: ödeme hazırlığı en ucuz adrese teslimi seçer (M&S: ertesi gün değil standart)", g1.kargo.join() === "5", JSON.stringify(g1.kargo));
         bak("devam et: uygulamaya sürdürme betiği verilir, yalnızca sepette verilmez", /"devam":"DEVAM_NO"/.test(k.acilan[0].resume || "") && !p.acilan[2].resume && /"devam":"DEVAM_NO"/.test(p.acilan[0].resume || ""));
         const tuk = await calistir(false), yok = await calistir(null);
         bak("sepet: mağaza 'tükendi' derse sürücü denenmez, ürün eklendi sayılmaz", !tuk.drv && !tuk.j.items[0].ok && tuk.j.items[0].err === "Stokta kalmamış", JSON.stringify(tuk));

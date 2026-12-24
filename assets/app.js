@@ -2787,7 +2787,10 @@
         if (pg.indexOf("ShippingOptionSelectionPage") >= 0) {
           const x = ctx(c, "ShippingOptionSelectionPage"), l = (x && x.shipping_options) || [];
           if (!l.length) return out(false, "ship");
-          const r = await post("/orders/checkout/?page=ShippingOptionSelectionPage", { shipping_option: l[0].pk }); note("ship", r);
+          // Listenin ilki "Ertesi Gün" olabiliyor (M&S, 24 Aralık: 149,99; standart 99,99): en ucuzu seçilir. Ücret okunamazsa mağazanın sırası
+          const uc = o => { const v = parseFloat(String(o.shipping_amount == null ? o.price == null ? "" : o.price : o.shipping_amount)); return isFinite(v) && !/ma[ğg]aza/i.test(o.name || "") ? v : 1e9; };
+          const en = l.reduce((m, o) => uc(o) < uc(m) ? o : m, l[0]);
+          const r = await post("/orders/checkout/?page=ShippingOptionSelectionPage", { shipping_option: en.pk }); note("ship", r); log.push("shipopt:" + l.map(o => o.pk + "=" + uc(o)).join(",") + ">" + en.pk);
           if (bad(r)) return out(false, "ship");
           return out(true, "");
         }

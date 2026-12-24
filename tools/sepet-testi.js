@@ -648,6 +648,15 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     if (d.getElementById("rz")) d.getElementById("rz").checked = true; p.w.DIPBU_DRV({ run: run + "p", devam: 1, store: "sportive", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 16 && !gon; t++) await bekle(500);
     bak("Sportive: onaydan sonra Devam et aynı formdan sürer", gon >= 1 && bas === 1, bas + " " + gon + " " + kayit(p)); await son(p);
   })());
+  // M&S (24 Aralık): "Ertesi Gün" 149,99 seçili geldi, standart 99,99. En ucuz adrese teslim seçilir; mağazadan teslim, okunamayan ücret ve kullanıcının seçimi değişmez
+  { const O = (ad, u, sec) => [ad, u, sec], M = O("Mağazadan Teslimat", "ÜCRETSİZ"), S = O("Standart Gönderi", "99,99 TL <small>3.500 TL Üzeri Siparişlerde Ücretsiz</small>"), E = O("Ertesi Gün Teslimat", "149,99 TL <small>5.000 TL Üzeri Siparişlerde Ücretsiz</small>", 1);
+    for (const [ad, l, bek, el] of [["standart seçilir", [M, S, E], "1"], ["eşik geçildi, standart ücretsiz", [M, O("Standart Gönderi", "Ücretsiz"), E], "1"], ["seçim yok: ücretsiz standart", [M, O("Standart Gönderi", "Ücretsiz"), O("Ertesi Gün", "149,99 TL")], "1"], ["ücret okunamıyor: dokunulmaz", [M, O("Standart Gönderi", ""), E], "2"], ["kullanıcı seçti: dokunulmaz", [M, S, E], "2", 1]]) is.push((async () => {
+      const run = "kg" + Math.random(), p = odeme("<p>" + ADR.adres + "</p>" + l.map((x, i) => '<div class="o"><div><input type="radio" name="shipping" value="' + i + '"' + (x[2] ? " checked" : "") + "></div><div>" + x[0] + "</div><div>" + x[1] + "</div></div>").join("") + '<form><label>Kart Numarası<input name="card_number"></label></form>', { store: "ms", run }), d = p.w.document; if (el) p.w.sessionStorage.setItem("dipbuKargoEl", run);
+      const ek = ad.startsWith("seçim yok"); if (ek) { d.querySelector("form").remove(); d.body.insertAdjacentHTML("beforeend", '<button id="g">Devam Et</button>'); d.getElementById("g").addEventListener("click", () => { d.getElementById("g").outerHTML = '<form><input name="card_number"></form>'; }); }
+      p.basla(); for (let t = 0; t < 30 && !p.msj.includes("pay"); t++) await bekle(500);
+      const c = d.querySelector("[name=shipping]:checked"); bak("kargo: " + ad, p.msj.includes("pay") && c && c.value === bek, (c && c.value) + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+    })());
+  }
   // Yurt dışına aktarım ve kişisel veri onayı hiçbir mağazada kullanıcı adına verilmez (24 Aralık, M&S): zorunlu değilse onaysız ilerlenir, zorunluysa ya da mağaza ilerletmiyorsa kullanıcıya söylenir. Aydınlatma metni yine işaretlenir
   for (const [ad, etiket, zorunlu, kabul] of [
     ["zorunlu değil, mağaza kabul ediyor", "Kişisel verilerimin yurt dışına aktarılmasını kabul ediyorum", 0, 1],
