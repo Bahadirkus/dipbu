@@ -126,7 +126,9 @@ class Ayirici:
         if kat not in ("gomlek", "tisort", "bluz", "triko", "sweat", "elbise", "tesettur"): return M
         if any(n[0] in (4, 5, 9, 12, 25) and n[1] > .35 and ortusme(n[2], kutu) < .6 and min(n[2][2], kutu[2]) > max(n[2][0], kutu[0]) and min(n[2][3], kutu[3]) > max(n[2][1], kutu[1]) for n in N): return M
         x0, y0, x1, y1 = kutu; g, h = x1 - x0, y1 - y0; b = min(h, 1.3 * g); K = M.copy()   # b: elbisede de yalnız gövdenin üstü
-        K[max(0, int(y0 - .16 * b)):int(y0 + .4 * b), max(0, int(x0 - .1 * g)):int(x1 + .1 * g)] = True
+        # Kollar da görünsün (yarıda kesilince kısa kola uzun kol çiziliyordu), ama alt giyimin başladığı yere kadar
+        alt = min([y0 + .8 * b] + [n[2][1] - .02 * h for n in N if n[0] in (6, 7, 8) and n[1] > .4 and n[2][1] > y0 + .3 * h])
+        K[max(0, int(y0 - .16 * b)):max(0, int(alt)), max(0, int(x0 - .1 * g)):int(x1 + .1 * g)] = True
         return K
 
     def icsiz(self, im, E, N, kutu, M):
