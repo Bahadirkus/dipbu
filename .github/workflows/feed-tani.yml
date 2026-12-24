@@ -36,8 +36,22 @@ on:
         description: "1 ise yazılan mağazalarda örnek ürünlerin sayfası okunur, stokta olmayan ve fiyatı tutmayan sayılır (tools/feed/stok-tani.js)"
         required: false
         default: ""
+      kargo:
+        description: "1 ise yalnızca mağazaların kargo sayfaları okunur (tools/feed/kargo.js); hiçbir şey kaydedilmez"
+        required: false
+        default: ""
 jobs:
+  kargo:
+    if: ${{ inputs.kargo == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cp data/products.js /tmp/p.js && AYRINTI=1 node tools/feed/kargo.js /tmp/p.js
   tani:
+    if: ${{ inputs.kargo != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
