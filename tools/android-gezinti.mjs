@@ -152,6 +152,17 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } await dokun(p, "[data-aiform] textarea,[data-aiform] input"); await bekle(1500); const k0 = acik(); adbS("shell", "input", "text", "siyah%smont"); await bekle(5000);
     const d = await p.js("(document.activeElement||{}).value||''"); await foto("g-35-ai-klavye"); ok("AI kutusuna yazarken klavye kapanmaz", k0 && acik() && /siyah mont/i.test(d), k0 + " → " + acik() + " · " + d); await klavyeKapat();
   });
+  // Çıkışta mağaza penceresinde kalan giriş de gider: çerez ve site deposu silinir, uygulamanın kendi kaydı durur. Mağaza yerine kendi sitemiz
+  await bol("çıkışta mağaza girişi", async () => {
+    await git("#/sepet"); const D = "https://dipbu.app/", OKU = "ck:/denemegiris=1/.test(document.cookie),ls:localStorage.getItem('denemegiris')||''";
+    const gir = async (n, once) => { await p.js(`window.__cg=null;(async()=>{window.__cgl=await Capacitor.Plugins.StoreCart.addListener("cart",e=>{window.__cg=e.json});await Capacitor.Plugins.StoreCart.open(${J({ url: D + "?c=" + n, checkout: D + "?d=" + n, title: "Deneme", adim: 1, cover: 40, cart: once + "return JSON.stringify({items:[{ok:true,n:\"Birinci\",sz:\"M\",u:\"/a\"}],count:1," + OKU + "})" })})})().catch(()=>{});0`);
+      await kadar(() => p.js("!!window.__cg"), 60000, 500); const r = await p.js("window.__cg||''"); await bekle(1500); ekrandaDokun("Kapat"); await bekle(2000); await p.js("window.__cgl&&window.__cgl.remove();0"); try { return JSON.parse(r); } catch (e) { return { yok: r }; } };
+    const a = await gir(1, "document.cookie='denemegiris=1;path=/;max-age=86400';localStorage.setItem('denemegiris','1');"), b = await gir(2, "");
+    ok("mağaza penceresindeki giriş kapanıp açılınca durur (denemenin ön koşulu)", b.ck === true && b.ls === "1", J([a, b]));
+    await p.js("localStorage.setItem('ir-deneme','1');window.__tm=null;Capacitor.Plugins.StoreCart.temizle({siteler:['dipbu.app']}).then(r=>{window.__tm=JSON.stringify(r)},e=>{window.__tm='hata '+(e&&e.message)});0"); await kadar(() => p.js("!!window.__tm"), 10000); await bekle(1500);
+    const s = await p.js("window.__tm"), k = await p.js("localStorage.getItem('ir-deneme')"), c = await gir(3, ""); await p.js("localStorage.removeItem('ir-deneme');0");
+    ok("çıkışta mağaza girişi silinir: çerez de site deposu da kalmaz", c.ck === false && c.ls === "", s + " " + J(c)); ok("çıkışta uygulamanın kendi kaydı mağaza temizliğinden etkilenmez", k === "1", k); await kap();
+  });
   // Açılmayan ortaklık bağlantısı: bir kez daha denenir, sonra mağazanın adresi açılır; eksik ürün yazar. Mağaza yerine kendi sitemiz, bağlantı uydurma
   await bol("ortaklık bağlantısı", async () => {
     await git("#/sepet"); adbS("logcat", "-c"); const D = "https://dipbu.app/";
