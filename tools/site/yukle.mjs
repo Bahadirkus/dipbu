@@ -21,6 +21,14 @@ if (okunur && eski.get(VERI)) {
   // Katalog yalnız ürün yenilemeyle değişir; veri tarihi aynıysa 1. aşama gereksizdir
   if (farkli(VERI)) { wr(ara, "1/3 ürün kataloğu"); await uyu(BEKLE); } else console.log("== 1/3 atlandı: ürün verisi aynı");
   const iki = sonraki.filter(y => asama(y) === 2 && farkli(y));
+  /* Uygulama kodu API'yi dipbu.app/api'de aramaya bu yüklemede başlıyorsa: önce o yol çalışır hâle gelir (eski kodla birlikte), sonra kod gider.
+     Yol açılmazsa yükleme durur, sitede eski kod kalır. */
+  const K = "assets/app.js", yolVar = b => !!b && b.includes("https://dipbu.app/api");
+  if (yolVar(fs.readFileSync(path.join(PAKET, K))) && !yolVar(eski.get(K))) {
+    wr(ara, "API yolu"); let art = 0;
+    for (let i = 0; i < 80 && art < 10; i++) { await uyu(9000); let s = 0; try { s = (await fetch(SITE + "/api/saglik")).status; } catch (e) {} art = s === 200 ? art + 1 : 0; console.log("/api/saglik " + s); }
+    if (art < 10) { console.error("dipbu.app/api açılmadı; yeni uygulama kodu yüklenmedi"); process.exit(1); }
+  }
   if (iki.length) { for (const y of iki) { fs.mkdirSync(path.dirname(path.join(ara, y)), { recursive: true }); fs.copyFileSync(path.join(PAKET, y), path.join(ara, y)); } wr(ara, "2/3 ürün listesi ve kod"); await uyu(BEKLE); } else console.log("== 2/3 atlandı: değişen dosya yok");
 }
 wr(PAKET, "3/3 sayfalar ve yeni veri işareti");

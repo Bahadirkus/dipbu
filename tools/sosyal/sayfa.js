@@ -4,7 +4,7 @@
    (başlığı ve görseli o gönderinin; içerik uygulamanın kendi ekranı: assets/app.js scrGK, scrK). KOK=<site klasörü> (denemede). */
 "use strict";
 const fs = require("fs"), path = require("path");
-const KOK = process.env.KOK || path.join(__dirname, "../.."), GORSEL = /^https:\/\/dipbu-api\.dipbu-app\.workers\.dev\/manken\/[0-9a-f]{32}\.jpg$/;
+const KOK = process.env.KOK || path.join(__dirname, "../.."), GORSEL = /^https:\/\/dipbu\.app\/api\/manken\/[0-9a-f]{32}\.jpg$/;
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const js = o => JSON.stringify(o).replace(/</g, "\\u003c");
 const tl = n => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(n) + " TL";
@@ -31,6 +31,7 @@ function yaz(klasor, kok = KOK) {
   for (const d of [V, S]) { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
   const sablon = L.length ? fs.readFileSync(path.join(kok, "gunun-kombini/kadin.html"), "utf8") : "";
   for (const G of L) {
+    G.gorsel = String(G.gorsel || "").replace("https://dipbu-api.dipbu-app.workers.dev/", "https://dipbu.app/api/");   // workers.dev bazı hatlarda engelli
     const { taze, ...o } = G; if (!taze) o.eski = 1;   // fiyatı tazelenemeyen sayfa fiyatın tarihini yazar
     fs.writeFileSync(path.join(V, G.no + ".js"), `(window.DIPBU_K = window.DIPBU_K || {})[${G.no}] = ${js(o)};\n`);
     fs.writeFileSync(path.join(S, G.no + ".html"), html(sablon, G));

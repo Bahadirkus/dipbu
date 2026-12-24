@@ -499,7 +499,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     const HP = { plus: true, plusBitis: Date.now() + 9e9, odeme: true, jeton: 0, hediye: 0, uye: true, manken: { kalan: 50, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 3, sinir: 3, yenilenme: 0 } }, UYE = JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" });
     const kur = (H, kisiler, istek, uyg) => w => { w.DIPBU_TEST = {}; if (uyg) uyg(w); w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (H) { w.localStorage.setItem("ir-uye", UYE); w.localStorage.setItem("ir-hak", JSON.stringify(H)); } w.localStorage.setItem("ir-kisiler", JSON.stringify(kisiler));
       w.Image = class { set src(v) { setTimeout(() => this.onload && this.onload(), 5); } };
-      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
+      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
         if (y === "/manken") { istek.push(JSON.parse(o.body)); return J(200, { resim: "https://dipbu-api.dipbu-app.workers.dev/manken/" + "a".repeat(32) + ".jpg", yeni: true, kullanilan: [], jeton: 2, hak: Object.assign({}, HP, { manken: { kalan: 48, sinir: 100 } }) }); }
         if (y === "/avatar/sec") return J(200, { av: { t: "c".repeat(32), at: 1, cins: "erkek" } });
         if (y === "/uye/veri") return J(200, { veri: {}, surum: 0, uye: { ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" } });
@@ -533,7 +533,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     // S: sunucunun o anki cevabı; değiştirilebilir. bekle_: /hak/durum cevabının gecikmesi
     const kur = (S, ls) => w => { w.DIPBU_TEST = {}; w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ls).forEach(([k, v]) => w.localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)));
       w.Image = class { set src(v) { setTimeout(() => this.onload && this.onload(), 5); } };
-      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) }); S.istek.push(y);
+      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) }); S.istek.push(y);
         if (y === "/hak/durum") { const h = S.hak; if (S.gec) await bekle(S.gec); return h ? J(200, h) : J(500, {}); }
         if (y === "/manken") return S.manken ? J(S.manken[0], S.manken[1]) : J(200, { resim: "https://dipbu-api.dipbu-app.workers.dev/manken/" + "a".repeat(32) + ".jpg", yeni: true, kullanilan: [], hak: S.hak });
         if (y === "/uye/giris") return J(200, { oturum: "oturum.yeni", uye: { ad: "Yeni", eposta: "yeni@example.com", saglayici: "google" }, ...(S.girisHak ? { hak: { durum: S.girisHak } } : {}) });
@@ -568,7 +568,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     for (const pl of ["ios", "android", "web"]) for (let i = 0; i < DURUM.length; i += 3) bolum(24, async () => { if (katVar) for (const [ad, uye, H, kisiler, plus, agYok] of DURUM.slice(i, i + 3)) {
       const kac = [], t = await ac("/", w => { w.DIPBU_TEST = {}; if (pl !== "web") w.Capacitor = { isNativePlatform: () => true, getPlatform: () => pl, Plugins: {} }; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (uye) { w.localStorage.setItem("ir-uye", UY); w.localStorage.setItem("ir-hak", JSON.stringify(Object.assign({ at: T0 }, H))); } w.localStorage.setItem("ir-kisiler", JSON.stringify(kisiler));
         w.addEventListener("unhandledrejection", e => kac.push("yakalanmayan: " + String(e.reason).slice(0, 120)));
-        w.fetch = async u => { if (agYok) throw new w.TypeError("Failed to fetch"); const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) }); return y === "/hak/durum" && H ? J(200, H) : y === "/uye/veri" && uye ? J(200, { veri: {}, surum: 0, uye: { ad: "Deneme", eposta: "deneme@example.com", saglayici: "apple" } }) : y === "/uye/galeri" && uye ? J(200, { l: [{ id: "a".repeat(32), at: T0, tur: "kendinde", u: { s: "koton", p: "elbise", u: "https://www.koton.com/deneme-1/", n: "Deneme", img: "https://ktnimg2.mncdn.com/a.jpg" } }] }) : J(404, { hata: "yok" }); }; });
+        w.fetch = async u => { if (agYok) throw new w.TypeError("Failed to fetch"); const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) }); return y === "/hak/durum" && H ? J(200, H) : y === "/uye/veri" && uye ? J(200, { veri: {}, surum: 0, uye: { ad: "Deneme", eposta: "deneme@example.com", saglayici: "apple" } }) : y === "/uye/galeri" && uye ? J(200, { l: [{ id: "a".repeat(32), at: T0, tur: "kendinde", u: { s: "koton", p: "elbise", u: "https://www.koton.com/deneme-1/", n: "Deneme", img: "https://ktnimg2.mncdn.com/a.jpg" } }] }) : J(404, { hata: "yok" }); }; });
       const git = async y => { if (pl === "web") { t.w.history.pushState(null, "", y); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); } else t.w.location.hash = "#" + y; await bekle(350); }, sheet = () => (t.d.getElementById("sheet") || {}).textContent || "";
       const metin = k => { const c = k.cloneNode(true); c.querySelectorAll("script,style").forEach(x => x.remove()); return c.textContent; }, x = t.w.DEALS.find(d => d.p === "pantolon" && (d.g || []).join() === "erkek" && d.img), pid = x && t.w.DIPBU_TEST.bil.pidOf(x.u);
       for (const e of EKRAN) { await git(e === "URUN" ? "/dipbu?p=" + pid : e); const a = t.d.getElementById("app"), m = metin(a), b = BOZUK.exec(m); if (t.d.querySelector(".hata-ekrani")) kac.push(e + " hata ekranı"); if (m.trim().length < 15 && !a.querySelector(".gal-g")) kac.push(e + " boş"); if (b) kac.push(e + " «" + m.slice(Math.max(0, b.index - 40), b.index + 40) + "»"); }
@@ -735,11 +735,11 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
   /* Görsellerim (24 Aralık 2026): kendiliğinden kayıt için giden tarif, liste, ürüne ve kombine dönüş, seçerek silme, çıkışta iz kalmaması.
      Sunucu tarafı: tools/galeri-testi.mjs. */
   bolum(9, async () => {
-    const IMG = "https://dipbu-api.dipbu-app.workers.dev/manken/", N = c => c.repeat(32), UYE = JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" });
+    const IMG = "https://dipbu.app/api/manken/", N = c => c.repeat(32), UYE = JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" });
     const u = { id: "x", s: "koton", p: "elbise", u: "https://www.koton.com/deneme-elbise-1/", n: "Deneme Elbise", b: "Koton", img: "https://ktnimg2.mncdn.com/a.jpg" }, P = (k, i) => ({ pc: { kategori: k, arama: k, ana: true }, u: "https://www.koton.com/" + i + "/", s: "koton", img: "https://ktnimg2.mncdn.com/" + i + ".jpg", n: "Deneme " + i, b: "Koton" });
     const L0 = () => [{ id: N("a"), at: 3, tur: "kendinde", kisi: "k1", u }, { id: N("b"), at: 2, tur: "manken", kul: ["https://ktnimg2.mncdn.com/ust.jpg", "https://ktnimg2.mncdn.com/alt.jpg"], k: { t: "Ofis <b>kombini</b>", cins: "kadin", cc: "", butce: 0, ortam: "gunluk", k: "", slotlar: [P("gomlek", "ust"), P("pantolon", "alt")] } }, { id: N("c"), at: 1, tur: "manken", u }];
     const kur = (S, giris) => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (giris) w.localStorage.setItem("ir-uye", UYE);
-      w.fetch = async (a, o) => { const y = String(a).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
+      w.fetch = async (a, o) => { const y = String(a).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
         if (y === "/uye/galeri") { S.n = (S.n || 0) + 1; return S.hata ? J(500, { hata: "x" }) : J(200, { l: S.l }); }
         if (y === "/uye/galeri/sil") { S.sil = JSON.parse(o.body); S.l = S.l.filter(g => !S.sil.idler.includes(g.id)); return J(200, { ok: true }); }
         return y === "/uye/veri" ? J(200, { veri: {}, surum: 0 }) : J(404, { hata: "yok" }); }; };
@@ -2208,7 +2208,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       w.google = { accounts: { id: { initialize() {}, renderButton(el) { el.textContent = "Google ile devam et"; } } } };
       let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: { google: "test-web.apps.googleusercontent.com", apple: "app.dipbu.web" } }); } });
       w.fetch = async (u, o) => {
-        const yol = String(u).replace(/^https:\/\/[^/]+/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null;
+        const yol = String(u).replace(/^https:\/\/[^/]+(\/api(?=\/))?/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null;
         if (!/\/uye\//.test(yol)) return { ok: false, status: 404, json: async () => ({}) };
         istek.push([y, yol, g, (o && o.headers && o.headers.authorization) || ""]);
         const J = (st, j) => ({ ok: st < 300, status: st, json: async () => j });
@@ -2269,7 +2269,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   bolum(32, async () => { {
     const DEPO = new Map(); let v = 0, birak = null; const istek = [];   // sunucu: id → { v, s } (s boş: silinmiş)
     const once = (depo, yolla) => w => { w.DIPBU_TEST = { modelZorla: !!yolla }; w.localStorage.clear(); Object.keys(depo || {}).forEach(k => w.localStorage.setItem(k, JSON.stringify(depo[k])));
-      w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+/, ""), g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j });
+      w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+(\/api(?=\/))?/, ""), g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j });
         if (/asistan/.test(yol)) { await new Promise(r => { birak = r; }); return J({ niyet: "urun", cinsiyet: "kadin", arama: "siyah bot", cevap: "Geç cevap", oneriler: [], parcalar: [] }); }
         if (yol === "/uye/giris") return J({ oturum: "o.i", uye: { ad: "Ali", eposta: "ali@ornek.com", saglayici: "google" } });
         if (yol === "/uye/veri") return J(o.method === "PUT" ? { surum: 1 } : { veri: {}, surum: 0, uye: {} });
@@ -2339,8 +2339,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   bolum(30, async () => { {
     const HESAP = {}, cagri = []; let ag = true, dusuk = false, gec = null;
     const bos = () => ({ veri: {}, surum: 0, soh: [] }), AD = { ali: "Ali Yılmaz", ece: "Ece Kaya" };
-    const sahte = w => { w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null, kim = ((o && o.headers && o.headers.authorization) || "").slice(7), H = HESAP[kim], J = (j, st) => ({ ok: !st, status: st || 200, json: async () => j });
-      if (!ag) throw new Error("ağ yok"); if (!/dipbu-api/.test(String(u))) return J({}, 404);
+    const sahte = w => { w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+(\/api(?=\/))?/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null, kim = ((o && o.headers && o.headers.authorization) || "").slice(7), H = HESAP[kim], J = (j, st) => ({ ok: !st, status: st || 200, json: async () => j });
+      if (!ag) throw new Error("ağ yok"); if (!/dipbu\.app\/api\/|dipbu-api\./.test(String(u))) return J({}, 404);
       cagri.push([y, yol, g, kim]);
       if (yol === "/uye/giris") { HESAP[g.token] = HESAP[g.token] || bos(); return J({ oturum: g.token, uye: { ad: AD[g.token], eposta: g.token + "@ornek.com", saglayici: "google" } }); }
       if (/^\/uye\//.test(yol) && (dusuk || !H)) return J({ oturum: false }, 401);
@@ -2433,11 +2433,11 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const istek = [];
     let manken = () => ({ st: 429, j: LIMIT("manken", false) }), kombin = () => ({ st: 429, j: LIMIT("foto", false) });
     const sahteFetch = w => async (u, o) => {
-      const s = String(u), yol = s.replace(/^https:\/\/[^/]+/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, h = (o && o.headers) || {};
+      const s = String(u), yol = s.replace(/^https:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, h = (o && o.headers) || {};
       const J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
-      if (/dipbu-api/.test(s)) { istek.push({ yol, g, h }); }
-      if (/dipbu-api/.test(s) && yol === "/manken") { if (g && g.varsa) return J(200, { yok: 1 }); const r = manken(); return J(r.st, r.j); }
-      if (/dipbu-api/.test(s) && yol === "/kombin") { const r = kombin(); return J(r.st, r.j); }
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(s)) { istek.push({ yol, g, h }); }
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(s) && yol === "/manken") { if (g && g.varsa) return J(200, { yok: 1 }); const r = manken(); return J(r.st, r.j); }
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(s) && yol === "/kombin") { const r = kombin(); return J(r.st, r.j); }
       if (yol === "/hak/olay") return J(200, { ok: true });
       if (yol === "/hak/durum") return J(200, HAK0({ davet: true }));
       if (yol === "/hak/davet" && g && g.kod === "INCELEME-TEST") return J(200, { ok: true, plus: true, gun: 30, durum: HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
@@ -2448,7 +2448,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       if (yol === "/uye/donus/sonuc") return J(200, { saglayici: "google", token: "sahte-belge", ad: "" });
       if (yol === "/uye/giris") return J(200, { oturum: "oturum.y", uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: g.saglayici }, yeni: true, hak: { hediye: 0, durum: HAK0({ uye: true, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 } }) } });
       if (yol === "/uye/veri") return (o && o.method) === "PUT" ? J(200, { surum: 1 }) : J(200, { veri: {}, surum: 0, uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: "google" } });
-      if (/dipbu-api/.test(s)) return J(404, { hata: "yok" });
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(s)) return J(404, { hata: "yok" });
       // Uygulamada veri dosyaları da fetch ile gelir: diskten
       const p = path.join(ROOT, s.replace(/^https?:\/\/[^/]+\//, "").split("?")[0]); const var_ = fs.existsSync(p) && !fs.statSync(p).isDirectory();
       return { ok: var_, status: var_ ? 200 : 404, text: async () => var_ ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) };
@@ -2642,9 +2642,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her pazartesi 3 ücretsiz jeton/.test(sh.textContent) &&
         !!sh.querySelector('[data-uye-giris="apple"]') && !!sh.querySelector('[data-uye-giris="google"]') && istek.filter(i => i.yol === "/manken").length === n0, sh ? sh.textContent.slice(0, 160) : "ekran yok");
       await tikla(t, '#sheet [data-uye-giris="google"]', 2600);
-      const u = acilan[0] ? new URL(acilan[0]) : null, st = u ? u.searchParams.get("state") || "" : "";
-      bak("android: Google girişi tarayıcı penceresinde (form_post, sunucu dönüşü, istek + uygulama işareti)", !!u && u.hostname === "accounts.google.com" && u.searchParams.get("client_id") === "web-istemci.apps.googleusercontent.com" &&
-        /\/uye\/donus\/google$/.test(u.searchParams.get("redirect_uri") || "") && u.searchParams.get("response_mode") === "form_post" && /^[A-Za-z0-9_-]{32}\.a$/.test(st) && u.searchParams.get("nonce") === st.split(".")[0], acilan[0] || "açılmadı");
+      const u = acilan[0] ? new URL(acilan[0]) : null, st = u ? u.searchParams.get("istek") || "" : "";
+      bak("android: Google girişi tarayıcı penceresinde (sayfayı sunucu açar; istek + uygulama işareti)", !!u && u.origin + u.pathname === "https://dipbu.app/api/uye/basla/google" && /^[A-Za-z0-9_-]{32}$/.test(st) && u.searchParams.get("k") === "a", acilan[0] || "açılmadı");
       const so = istek.filter(i => i.yol === "/uye/donus/sonuc"), gi = istek.filter(i => i.yol === "/uye/giris").slice(-1)[0];
       bak("android: belge istekle alındı, girişe gönderildi; üye ol ekranı kapandı, hesap açık", so.length >= 1 && !!gi && gi.g.token === "sahte-belge" && gi.g.saglayici === "google" && !t.d.querySelector("#sheet.open .uyeol-s") &&
         JSON.parse(t.w.localStorage.getItem("ir-uye") || "{}").oturum === "oturum.y", JSON.stringify({ so: so.length, gi: gi && gi.g }));
@@ -3136,9 +3135,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       { id: 3, tur: "kampanya", t: Date.now() - 36e5, b: "Hafta sonu", m: "Botlarda indirim", v: { yol: "#/urun/bot?k=kadin" } },
       { id: 2, tur: "kombin", t: Date.now() - 864e5, b: "Favorindeki kombin ucuzladı", m: "Ofis kombini: 900 TL → 700 TL (%22)", v: { kb: "kbt1" } },
       { id: 1, tur: "urun", t: Date.now() - 5 * 864e5, b: "Favorindeki ürün ucuzladı", m: "Koton Kazak: 1.000 TL → 800 TL (%20)", v: { p: "abc12", u: urun, s: "koton", kt: "triko" } }] });
-    const fet = w => async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) });
+    const fet = w => async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) });
       if (/^\/bildirim\//.test(y)) { istek.push({ y, g, h: o.headers }); return J(y === "/bildirim/liste" ? LISTE() : { ok: true }); }
-      if (/dipbu-api/.test(String(u))) return { ok: false, status: 404, json: async () => ({}) };
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(String(u))) return { ok: false, status: 404, json: async () => ({}) };
       const p = path.join(ROOT, y.replace(/^\//, "")), v = fs.existsSync(p) && !fs.statSync(p).isDirectory(); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; };
     const once = ek => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-like", JSON.stringify([urun])); w.localStorage.setItem("ir-kombinler", JSON.stringify([KB])); w.fetch = fet(w); if (ek) ek(w); };
     const tikla = async (t, sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 300); return true; };
@@ -3251,7 +3250,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     for (const uyg of [false, true]) {
       const ad = uyg ? "uygulama" : "site", sf = t => uyg ? t.w.location.hash.slice(1) : t.w.location.pathname + t.w.location.search;
       const t = await ac(uyg ? "/" : "/sepet", w => { w.localStorage.clear(); if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuGeri: { izin: async o => { w.__geri.push(o.acik); } } } }; w.__geri = []; w.__gor = []; w.webkit = { messageHandlers: { dipbuGeri: { postMessage: o => { w.__gor.push([o.y, o.h]); } } } };
-        w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu-api/.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
+        w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu\.app\/api\/|dipbu-api\./.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
       const pencere = () => !!t.d.getElementById("sheet"), geri = async () => { t.w.history.back(); await bekle(600); };
       if (uyg) { t.w.location.hash = "#/sepet"; await bekle(500); }
       await tikla(t, '#tabbar [data-tab="dipbu"]', 900); await t.durul();
@@ -3281,7 +3280,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const istek = [], HAKU = { plus: false, plusBitis: 0, odeme: true, jeton: 0, hediye: 0, uye: true, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 }, foto: { kalan: 3, sinir: 3, yenilenme: 0 } };
     const hazir = depo => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); Object.entries(depo || {}).forEach(([k, v]) => w.localStorage.setItem(k, v)); w.localStorage.setItem("ir-consent", '"no"');
       let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: { google: "web-istemci.apps.googleusercontent.com", apple: "app.dipbu.web" } }); } });
-      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
+      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
         if (y === "/manken") istek.push(y);
         if (y === "/uye/donus/sonuc") return J(200, { saglayici: "google", token: "sahte-belge", ad: "" });
         if (y === "/uye/giris") return J(200, { oturum: "oturum.y", uye: { ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" }, yeni: true, hak: { hediye: 0, durum: HAKU } });
@@ -3579,7 +3578,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const t = await ac("/", w => { let y = 0; w.localStorage.clear(); w.DIPBU_TEST = {}; w.scrollTo = (a, b) => { y = typeof a === "object" ? a.top || 0 : b || 0; }; ["scrollY", "pageYOffset"].forEach(k => Object.defineProperty(w, k, { configurable: true, get: () => y }));
         w.localStorage.setItem("ir-sohbet", JSON.stringify(soh)); w.localStorage.setItem("ir-kombinler", JSON.stringify(kmb)); w.localStorage.setItem("ir-bil", JSON.stringify({ l: [{ id: 5, t: now - 1e6, b: "Kombin ucuzladı", m: "Deneme", v: { kb: "kk1" } }], okundu: 0, ac: [] }));
         if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {} };
-          w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu-api/.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
+          w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu\.app\/api\/|dipbu-api\./.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
       const yer = () => uyg ? t.w.location.hash.slice(1) : t.w.location.pathname + t.w.location.search, geri = async () => { t.w.history.back(); await bekle(700); }, bas = () => (t.d.querySelector("#sheet h2") || {}).textContent || "";
       const tik = async (s, ms) => { let e = t.d.querySelector(s); for (let i = 0; i < 50 && !e; i++) { await bekle(100); e = t.d.querySelector(s); } if (!e) return false; e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 500); return true; };
       const yaz = async v => { const e = t.d.getElementById("pq"); if (!e) return; e.value = v; e.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(500); };
