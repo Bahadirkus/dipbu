@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (columbia): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-24T04:57", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-24T12:28", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
   "https://www.columbia.com.tr/beyaz-silver-ridge-20-erkek-uzun-kollu-gomlek-p-2770": {"im":["AO0651_100-0-260520120123072.jpg","AO0651_100-1-260520120123386.jpg","AO0651_100-2-260520120123676.jpg","AO0651_100-3-260520120123993.jpg"]},
   "https://www.columbia.com.tr/kul-gri-castback-pfg-kadin-ayakkabi-p-40554": {"im":["BL5879_021-0-260720105906783.jpg","BL5879_021-1-260720105911003.jpg","BL5879_021-2-260720105914400.jpg","BL5879_021-3-260720105915274.jpg"]},
   "https://www.columbia.com.tr/beyaz-castback-tc-pfg-kadin-ayakkabi-p-40788": {"im":["BL6283_100-0-260720105552727.jpg","BL6283_100-1-260720105553774.jpg","BL6283_100-2-260720105555121.jpg","BL6283_100-3-260720105558067.jpg"]},
