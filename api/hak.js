@@ -478,8 +478,8 @@ export class Defter extends DurableObject {
     this._hesap(yeni, t);
     this._q("UPDATE satin SET kim = ? WHERE asil IN (?, ?) OR id IN (?, ?)", yeni, asil, onceki, asil, onceki);
     for (const eski of eskiler) {
-      const h = this._h(eski); if (!URUN[h.plus_urun]) continue;
-      if (h.plus_bitis > t) this._kullanimTasi(eski, h.plus_bitis, yeni, h.plus_bitis, t);
+      const h = this._h(eski); if (h.plus_bitis > t) this._kullanimTasi(eski, h.plus_bitis, yeni, h.plus_bitis, t);
+      if (!URUN[h.plus_urun]) continue;
       const bitis = this._plusKalan(eski, 0);
       this._q("UPDATE hesap_gun SET plus_bitis = MIN(plus_bitis, ?) WHERE kim = ? AND plus_urun LIKE 'plus%'", bitis, eski);   // günlük yedekten geri yüklenince de açılmaz
     }
