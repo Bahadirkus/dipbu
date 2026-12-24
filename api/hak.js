@@ -67,6 +67,7 @@ export const URUN = {
 const GENEL_AYAR = { kur: [0, 0, 1000], apple: [30, 0, 50], google: [15, 0, 50], kdv: [20, 0, 50], anlik: [3000, 100, 20000] };   // anlik: mağaza başına günde en çok canlı okuma (api/anlik.js)
 const MAGAZA_AD = { apple: "App Store", google: "Google Play" };
 const tlYaz = n => n.toLocaleString("tr-TR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL";
+const BILDIR_YER = new Set(["mankende", "kendinde", "ai"]), BILDIR_NEDEN = new Set(["uygunsuz", "yanlis", "diger"]);
 const OLAY_ISTEMCI = new Set(["aktif", "magaza_git", "odeme_ekrani", "davet_tik", "uyg_pencere", "uyg_indir"]);
 const GUN = 864e5;
 // Türkiye saati (UTC+3) ile gün, hafta (Pazartesi) ve ay
@@ -119,6 +120,8 @@ export class Defter extends DurableObject {
     // Üye kaydını geri yükleme (api/geri.js): hesap_gun, jeton ya da Plus'ı değişen üyenin günlük hâli (30 gün); geri, yapılan geri yüklemeler
     q("CREATE TABLE IF NOT EXISTS hesap_gun (kim TEXT NOT NULL, gun TEXT NOT NULL, t INTEGER NOT NULL, jeton INTEGER NOT NULL, hediye INTEGER NOT NULL, plus_bitis INTEGER NOT NULL, plus_urun TEXT, PRIMARY KEY (kim, gun))");
     q("CREATE TABLE IF NOT EXISTS geri (id TEXT PRIMARY KEY, t INTEGER NOT NULL, kim TEXT NOT NULL, no TEXT NOT NULL, gun TEXT NOT NULL, ne TEXT NOT NULL, once TEXT, sonra TEXT, yer TEXT, alindi INTEGER NOT NULL DEFAULT 0)");
+    // Yapay zekâ sonucu bildirimleri: kimin gönderdiği, görsel ve yazılan istek yazılmaz (180 gün)
+    q("CREATE TABLE IF NOT EXISTS yz_bildir (t INTEGER NOT NULL, yer TEXT NOT NULL, neden TEXT NOT NULL, urunler TEXT NOT NULL)");
     ctx.storage.sql.exec("INSERT OR IGNORE INTO ayar (ad, deger) VALUES ('magaza_bas', ?)", String(Date.now()));
     ctx.storage.sql.exec("INSERT OR IGNORE INTO ayar (ad, deger) VALUES ('tuketim_bas', ?)", String(Date.now()));   // sayacın başladığı an
     // Sonradan eklenen alanlar (tablo varsa sütun eklenir; varsa hata yutulur)
@@ -267,6 +270,8 @@ export class Defter extends DurableObject {
     const d = kod ? this._davet(uye, kod, t) : null;
     return { hediye: d && d.ok ? d.hediye : 0, davet: d && !d.ok ? d.hata : "", durum: durumKisa(this._durum(uye, t)) };
   }
+  // Influencer kuponunun jetonu: yönetimde yazılan sayı; sayısı yazılmadan açılmış eski kuponda DAVET_HEDIYE
+  _kuponJeton(row) { return (row && row.jeton) || Math.max(0, parseInt(String(this.env.DAVET_HEDIYE ?? DAVET_HEDIYE), 10) || 0); }
   _davet(kim, kod, t) {
     kod = String(kod || "").trim().toUpperCase();
     if (!/^[A-Z0-9_-]{2,24}$/.test(kod)) return { hata: "Kupon geçersiz." };
@@ -278,7 +283,7 @@ export class Defter extends DurableObject {
     if (!h) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };   // satırı olmayan üye eski hesaptır
     if (h.kod) return { hata: h.kod === kod ? "Bu kuponu zaten kullandın." : "Hesabında zaten bir influencer kuponu var (" + h.kod + "). Hediye kodu girebilirsin." };
     if (t - h.olusturma > 7 * GUN) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };
-    const hd = Math.max(0, parseInt(String(this.env.DAVET_HEDIYE ?? DAVET_HEDIYE), 10) || 0);
+    const hd = this._kuponJeton(row);
     this._q("UPDATE hesap SET kod = ?, kod_at = ?, hediye = hediye + ? WHERE kim = ?", kod, t, hd, kim);
     this._olay(kim, "davet", t, null, kod);
     return { ok: true, hediye: hd, kod };
@@ -359,7 +364,7 @@ export class Defter extends DurableObject {
       if (u.tur === "jeton") o.jeton += u.adet; else if (x.bitis > o.plus) { o.plus = x.bitis; o.urun = x.urun; }
     }
     for (const k of this._q("SELECT jeton FROM kod WHERE kullanan = ? AND kullanim_at > ?", kim, r.t)) o.jeton += k.jeton || 0;
-    if (h.kod && h.kod_at > r.t) o.hediye += Math.max(0, parseInt(String(this.env.DAVET_HEDIYE ?? DAVET_HEDIYE), 10) || 0);
+    if (h.kod && h.kod_at > r.t) o.hediye += this._kuponJeton(this._bir("SELECT jeton FROM kod WHERE kod = ?", h.kod));
     o.jeton = Math.max(0, o.jeton); return { o, alim, iade, kayit: r.gun };
   }
   async geriBak(no, gun, ne, sayim) {
@@ -651,10 +656,15 @@ export class Defter extends DurableObject {
     this._q("INSERT OR REPLACE INTO anlik (u, t, deger) VALUES (?, ?, ?)", u, t, JSON.stringify(v));
     if (v.bos) { const M = this._anlikM(m); M.bos = (M.bos || 0) + 1; M.neden = v.bos; M.kod = v.kod || ""; if (ek && ek.dur) M.dur = t + GUN; this.ayarYaz("anlik:" + m, JSON.stringify(M)); }
   }
-  kodEkle(kod, ad) {
-    kod = String(kod || "").trim().toUpperCase(); if (!/^[A-Z0-9_-]{2,24}$/.test(kod)) return { hata: "Kod 2-24 harf, rakam, - ya da _ olmalı." };
-    if (this._bir("SELECT kod FROM kod WHERE kod = ?", kod)) return { hata: "Bu kod zaten var." };
-    this._q("INSERT INTO kod (kod, ad, olusturma, tur) VALUES (?, ?, ?, 'davet')", kod, String(ad || "").slice(0, 60), Date.now()); this._islem("kod", kod + " eklendi"); return { ok: true, kod };
+  // Influencer kuponu: yalnız ad ve jeton yazılır, kod addan üretilir (Ayşe Yılmaz: AYSEYILMAZ; varsa AYSEYILMAZ2).
+  // Yalnız rakamdan oluşan kod olmaz: dipbu.app/k/12 sosyal medya gönderilerinin adresidir.
+  kodEkle(ad, jeton) {
+    ad = String(ad || "").trim().slice(0, 60); const n = Number(String(jeton ?? "").trim());
+    const kok = ad.replace(/[ıİ]/g, "I").normalize("NFD").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+    if (kok.length < 2 || !/[A-Z]/.test(kok)) return { hata: "Ad en az 2 karakter olmalı ve harf içermeli." };
+    if (!Number.isInteger(n) || n < 1 || n > 500) return { hata: "Jeton sayısı 1-500 olmalı." };
+    let kod = kok; for (let i = 2; this._bir("SELECT kod FROM kod WHERE kod = ?", kod); i++) kod = kok + i;
+    this._q("INSERT INTO kod (kod, ad, olusturma, tur, jeton) VALUES (?, ?, ?, 'davet', ?)", kod, ad, Date.now(), n); this._islem("kod", kod + " eklendi, " + n + " jeton"); return { ok: true, kod, jeton: n };
   }
   // Tek kullanımlık hediye kodları üret: adet kadar, her biri jeton kadar
   hediyeUret(adet, jeton, ad) {
@@ -675,7 +685,8 @@ export class Defter extends DurableObject {
     this._yedekle(t);
     this._q("DELETE FROM olay WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM aktif WHERE gun < ?", gunAnahtari(t - 400 * GUN));
     this._q("DELETE FROM magaza_tik WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM islem WHERE t < ?", t - 400 * GUN);
-    this._q("DELETE FROM anlik WHERE t < ?", t - GUN); this._q("DELETE FROM kullanim WHERE tur = 'asistan' AND donem <> ?", "g:" + bugun);
+    this._q("DELETE FROM anlik WHERE t < ?", t - GUN); this._q("DELETE FROM kullanim WHERE tur IN ('asistan', 'bildir') AND donem <> ?", "g:" + bugun);
+    this._q("DELETE FROM yz_bildir WHERE t < ?", t - 180 * GUN);
     this._tuketimAyir("gun < ?", gunAnahtari(t - 400 * GUN));   // 400 günden eski tüketim kişiden ayrılır, toplamda kalır
     this.ayarYaz("temizlik", bugun); return true;
   }
@@ -717,6 +728,18 @@ export class Defter extends DurableObject {
       return { kim: s.kim, t: s.t, urun: s.urun, plus: s.urun.startsWith("plus"), ios: s.platform === "ios", tutar: s.tutar || 0, para: s.para || "TRY", gun: gunAnahtari(s.t), test, iade: !test && iade, belirsiz: !test && !s.ortam && s.platform !== "ios", ucretsiz: !!s.ucretsiz, gelir: !test && !iade && !s.ucretsiz };
     });
   }
+  /* Yapay zekâ sonucu bildirimi (uygulamadaki "Bildir"). Günde kişi başına en çok 20; fazlası sessizce sayılmaz ki aynı kişi listeyi dolduramasın. */
+  bildirYaz(kim, g) {
+    const yer = String(g.yer || ""), neden = String(g.neden || ""), t = Date.now(), donem = "g:" + gunAnahtari(t);
+    if (!BILDIR_YER.has(yer) || !BILDIR_NEDEN.has(neden)) return { hata: "Bildirim gönderilemedi." };
+    const r = this._bir("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, 'bildir', ?, 1) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = sayi + 1 RETURNING sayi", kim, donem);
+    const u = (Array.isArray(g.urunler) ? g.urunler : []).filter(x => typeof x === "string").slice(0, 10).map(x => x.replace(/\s+/g, " ").trim().slice(0, 120)).filter(Boolean);
+    if (r.sayi <= 20) this._q("INSERT INTO yz_bildir (t, yer, neden, urunler) VALUES (?, ?, ?, ?)", t, yer, neden, JSON.stringify(u));
+    return { ok: true };
+  }
+  _bildirOzet(t) {
+    return { hafta: this._bir("SELECT COUNT(*) n FROM yz_bildir WHERE t >= ?", t - 7 * GUN).n, l: this._q("SELECT t, yer, neden, urunler FROM yz_bildir ORDER BY t DESC LIMIT 100").map(r => Object.assign(r, { urunler: JSON.parse(r.urunler) })) };
+  }
   async genel() {
     const t = Date.now(), g = n => gunAnahtari(t - n * GUN), A = this.genelAyar(), BAS = +this._ayar("tuketim_bas") || t, r2 = x => Math.round(x * 100) / 100, r6 = x => Math.round(x * 1e6) / 1e6;
     const satis = this._satislar();
@@ -744,7 +767,7 @@ export class Defter extends DurableObject {
     for (const s of satis) if (s.kim.startsWith("u:")) kisi(s.kim).satis.push(s);
     const uyeler = (await this.numaraVer(this.uyeListe())).map(r => { const k = kisi(r.kim), G = gelir(k.satis);
       return Object.assign(r, { odenen: G.brut, diger: G.diger, test: G.test, tuketilen: k.jeton, mankende: k.mankende, kendinde: k.kendinde, avatar: k.avatar, usd: r6(k.usd), bedelsiz: !!r.plus && !k.satis.some(s => s.gelir && s.plus) }); });
-    return { at: t, bas: BAS, ayar: A, anlik: this.anlikDurum(t), fiyatlar: this._fiyatOzet(satis, t), uye: uyeler.length, plus: uyeler.filter(u => u.plus).length, plusBedelsiz: uyeler.filter(u => u.bedelsiz).length,
+    return { at: t, bas: BAS, bildir: this._bildirOzet(t), ayar: A, anlik: this.anlikDurum(t), fiyatlar: this._fiyatOzet(satis, t), uye: uyeler.length, plus: uyeler.filter(u => u.plus).length, plusBedelsiz: uyeler.filter(u => u.bedelsiz).length,
       donem: { bugun: donem(g(0)), hafta: donem(g(6)), ay: donem(g(29)), tumu: donem("") }, uyeler };
   }
   ozet() {
@@ -768,8 +791,8 @@ export class Defter extends DurableObject {
         (SELECT COUNT(*) FROM hesap h WHERE h.kod = k.kod AND h.kod_at <= ?) kayit7,
         (SELECT COUNT(*) FROM hesap h WHERE h.kod = k.kod AND EXISTS (SELECT 1 FROM aktif a WHERE a.kim = h.kim AND a.gun >= date(h.kod_at / 1000, 'unixepoch', '+3 hours', '+7 day'))) d7,
         (SELECT COUNT(*) FROM olay o WHERE o.ad = 'davet_tik' AND o.kod = k.kod) tik,
-        k.kapali
-      FROM kod k WHERE k.tur = 'davet' ORDER BY kayit DESC, k.kod`, t - 7 * GUN).map(r => { const [tum, alti] = kodPlus[r.kod] || [0, 0]; return Object.assign(r, { plus_toplam: Math.round(tum * 100) / 100, plus_6ay: Math.round(alti * 100) / 100, pay: Math.round(alti * 20) / 100 }); });
+        k.kapali, k.jeton
+      FROM kod k WHERE k.tur = 'davet' ORDER BY k.olusturma DESC, k.kod`, t - 7 * GUN).map(r => { const [tum, alti] = kodPlus[r.kod] || [0, 0]; return Object.assign(r, { jeton: this._kuponJeton(r), plus_toplam: Math.round(tum * 100) / 100, plus_6ay: Math.round(alti * 100) / 100, pay: Math.round(alti * 20) / 100 }); });
     const hafta = this._q("SELECT gun, ad, COUNT(*) n FROM olay WHERE gun >= ? GROUP BY gun, ad", g(29)).reduce((o, r) => { (o[r.gun] = o[r.gun] || {})[r.ad] = r.n; return o; }, {});
     const aktifGun = this._q("SELECT gun, COUNT(*) n FROM aktif WHERE gun >= ? GROUP BY gun", g(29)).reduce((o, r) => { o[r.gun] = r.n; return o; }, {});
     /* Haftalık geri dönüş: o hafta (Pazartesi-Pazar) kaydolan üyelerden kaçı kayıttan 1, 2, 3, 4 hafta sonraki 7 günde yeniden geldi.
@@ -979,7 +1002,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       if (yol === "/hak/yonetim/gk" && req.method === "GET") return cevap(await gkYonetim(env), 200, izinli);   // günün kombinleri ve görsel denetimi (api/manken.js)
       if (yol === "/hak/yonetim/gkred" && req.method === "POST") { const r = await gkYonetim(env, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/magaza" && req.method === "POST") { const r = await magazaIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
-      if (yol === "/hak/yonetim/kod" && req.method === "POST") { const r = await D.kodEkle(g.kod, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
+      if (yol === "/hak/yonetim/kod" && req.method === "POST") { const r = await D.kodEkle(g.ad, g.jeton); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/genelayar" && req.method === "POST") { const r = await D.genelAyarYaz(g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/hediye" && req.method === "POST") { const r = await D.hediyeUret(g.adet, g.jeton, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/fiyat" && req.method === "POST") { const r = await fiyatIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
@@ -994,6 +1017,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
     const g = req.method === "POST" ? await req.json().catch(() => ({})) : {};
     const K = await kimlikBul(req, env, g);
     if (yol === "/hak/durum" && req.method === "GET") return cevap(await D.durum(K.kim, K.uye ? K.cihaz : ""), 200, izinli);
+    if (yol === "/hak/bildir" && req.method === "POST") { const r = await D.bildirYaz(K.kim, g); return cevap(r, r.hata ? 400 : 200, izinli); }
     if (yol === "/hak/olay" && req.method === "POST") {
       const ad = String(g.ad || ""); if (!OLAY_ISTEMCI.has(ad)) return cevap({ hata: "Bilinmeyen olay." }, 400, izinli);
       const kod = ad === "davet_tik" ? String(g.kod || "").trim().toUpperCase() : "";
