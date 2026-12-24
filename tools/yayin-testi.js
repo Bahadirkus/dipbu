@@ -1005,6 +1005,15 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         const ana = await ac("/?k=kadin");
         const anaSira = [...ana.d.querySelectorAll(".kbub a.kb:not(.kdk)")].map(a => a.getAttribute("href").split("?")[0].replace("/urun/", ""));
         ana.w.close();
+        /* Ana sayfa süzülünce ya da arama yapılınca kategori satırı kalır (küçük boy); kategori değişince süzgeç ve arama durur */
+        { const g = await ac("/?k=kadin&i=50"), satir = () => g.d.querySelector(".kbub.kbs"), href = a => decodeURIComponent(a.getAttribute("href"));
+          bak("süzülmüş ana sayfa: kategori satırı yerinde, bağlantılar süzgeci taşıyor", !!satir() && satir().children.length >= 4 && [...satir().children].every(a => /[?&]i=50/.test(href(a)) && /k=kadin/.test(href(a)) && /[?&]u=/.test(href(a))), satir() ? href(satir().children[0]) : "yok");
+          const h = satir() && satir().children[1], hk = h && (href(h).match(/u=([a-z]+)/) || [])[1]; if (h) { tik(g, h); await g.durul(); }
+          const on = satir() && satir().querySelector(".kb.on");
+          bak("süzülmüş ana sayfa: kategoriye dokununca süzgeç durur, kategori işaretlenir, ürün var", !!on && new RegExp("u=" + hk).test(g.w.location.search) && /i=50/.test(g.w.location.search) && g.adet() > 0 && !/u=/.test(href(on)), g.w.location.search);
+          bak("süzülmüş ana sayfa: JS hatası yok", g.hatalar.length === 0, g.hatalar.join(" · ")); g.w.close(); }
+        for (const [q, kat, kalan] of [["siyah mont", "Mont", "siyah"], ["mont", "Mont", ""], ["spor ayakkabı", "Ayakkabı", ""]]) { const g = await ac("/?k=all&q=" + encodeURIComponent(q)), r = g.d.querySelector(".kbub.kbs"), on = r && r.querySelector(".kb.on"), b = r && r.querySelector("a.kb:not(.on)");
+          bak("arama (" + q + "): kategori satırı durur, aranan kategori işaretli, başkasına geçince aramanın kalanı durur", !!on && on.textContent.includes(kat) && !!b && (new URLSearchParams(b.getAttribute("href").split("?")[1]).get("q") || "") === kalan, on ? on.textContent + " " + (b && b.getAttribute("href")) : "yok"); g.w.close(); }
         const t = await ac("/urun/canta?k=kadin");
         const row = t.d.querySelector(".kbub.kbk"), tabs = t.d.querySelector(".ltabs");
         bak("kategori satırı: kategori sayfasında, cinsiyet sekmelerinin hemen altında", !!row && !!tabs && tabs.nextElementSibling === row);
