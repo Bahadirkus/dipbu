@@ -1600,7 +1600,7 @@
   // Kelime → kategori: önce kategori adındaki kelimeler, sonra eş anlamlılar; birden çok kategoriye uyan genel kelimeler sayılmaz
   const Q_GENEL = new Set("giyim bakim deri kol cilt sac dus jeli ev dis ic el seti takimi ortusu kabi kisilik parca".split(" "));
   const Q_KAT = (() => { const m = {}, ek = (src) => PRODUCTS.forEach(p2 => norm(src(p2)).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 2 && !m[w] && !Q_GENEL.has(w)) m[w] = p2.k; })); ek(p2 => p2.name); ek(p2 => SYN[p2.k] || ""); return m; })();
-  const Q_IFADE = [["takim elbise", "takim"], ["ic giyim", "icgiyim"], ["ic camasir", "icgiyim"], ["ev giyim", "pijama"], ["dis giyim", "mont"], ["spor ayakkabi", "ayakkabi"], ["kol saati", "taki"], ["deri ceket", "ceket"], ["t shirt", "tisort"],
+  const Q_IFADE = [["takim elbise", "takim"], ["alt ust takim", "altust"], ["ic giyim", "icgiyim"], ["ic camasir", "icgiyim"], ["ev giyim", "pijama"], ["dis giyim", "mont"], ["spor ayakkabi", "ayakkabi"], ["kol saati", "taki"], ["deri ceket", "ceket"], ["t shirt", "tisort"],
     ["yemek takimi", "evsofra"], ["kahvalti takimi", "evsofra"], ["cay takimi", "evsofra"], ["kahve takimi", "evsofra"], ["masa ortusu", "evsofra"], ["nevresim takimi", "evyatak"],
     ["yatak ortusu", "evyatak"], ["uyku seti", "evyatak"], ["banyo paspasi", "evbanyo"], ["koltuk ortusu", "evtekstil"], ["esofman takimi", "spor"]];
   const qKatOf = ws => {   // Türkçede asıl kelime sonda durur: "spor ayakkabı" → ayakkabı
@@ -6904,23 +6904,30 @@
      görünür, başkasına geçince yalnız o sözcük aramadan çıkar. Seçimlere uyan ürünü olmayan kategori yazılmaz. */
   function qKatsiz(q, kat) {
     const w = q.trim().split(/\s+/);
-    for (const boy of [1, 2]) for (let i = w.length - boy; i >= 0; i--) {
+    for (const boy of [1, 2, 3]) for (let i = w.length - boy; i >= 0; i--) {
       if (qParse(w.slice(i, i + boy).join(" ")).kat !== kat) continue;
       const y = w.slice(0, i).concat(w.slice(i + boy)).join(" "); if (!qParse(y).kat) return y;
     }
     return null;
   }
+  /* Sonucun tamamı tek kategorideyse ("bikini": hepsi iç giyim) aranan sözcük o kategoridedir: kategori seçili görünür, başkasına geçince
+     ürünü anlatan sözcük aramadan çıkar; marka, renk, beden, fiyat ve cinsiyet kalır ("mavi bikini" → "mavi", "nike air max" → "nike"). */
+  function qUrunsuz(q, l) {
+    const soz = new Set(qParse(q).words), markalar = new Set(l.map(x => x.b + " " + BRANDS[x.s].name)), marka = new Set([...markalar].flatMap(b => norm(b).split(/[^a-z0-9]+/)));
+    return String(q || "").trim().split(/\s+/).filter(t => { const w = norm(t).replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ""); return !soz.has(w) || marka.has(w) || qRenkIdx(w) >= 0; }).join(" ");
+  }
   function katSuzSatiri(F) {
     const once = FCTX, qs = QSON, ev = kapsamEv(F);
     try {
       FCTX = Object.assign({}, FCTX, ev ? { base: "#/ev", bolum: "ev" } : {});
-      const Q = qParse(F.q), q2 = Q.kat ? qKatsiz(F.q, Q.kat) : F.q, KI = ev ? katIndex() : null;
-      if (q2 === null) return "";
-      const G = Object.assign({}, F, { q: q2, u: [], t: "", n: 0 }), secili = F.u.length ? F.u : Q.kat ? [Q.kat] : [];
+      const Q = qParse(F.q), q2 = Q.kat ? (qk => qk === null ? qUrunsuz(F.q, []) : qk)(qKatsiz(F.q, Q.kat)) : F.q, KI = ev ? katIndex() : null;
+      let G = Object.assign({}, F, { q: q2, u: [], t: "", n: 0 }), secili = F.u.length ? F.u : Q.kat ? [Q.kat] : [];
+      let l = fApply(G, "u"); const bekle = FCTX.yukleniyor || (FCTX.dizin && !Array.isArray(SUZ)); let c = bekle ? {} : cntM(l, x => [x.p]);
+      const tek = Object.keys(c), kalan = tek.length === 1 && secili.every(k => k === tek[0]) ? qUrunsuz(q2, l) : q2;
+      if (kalan !== q2) { secili = tek; G = Object.assign({}, G, { q: kalan }); l = fApply(G, "u"); c = cntM(l, x => [x.p]); }
       let keys, img;
       if (ev) { keys = [...EVK]; img = KI.ki || {}; } else ({ keys, img } = kisayolKatlar(F.k));
       keys = secili.filter(k => PMAP[k] && !keys.includes(k)).concat(keys);
-      const l = fApply(G, "u"), bekle = FCTX.yukleniyor || (FCTX.dizin && !Array.isArray(SUZ)), c = bekle ? {} : cntM(l, x => [x.p]);
       keys = keys.filter(k => bekle || c[k] || secili.includes(k)); if (keys.length < 2) return "";
       const foto = u => u ? '<img src="' + esc(ev ? kucukGorsel(u) : u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
       return '<div class="kbub kbk kbs" aria-label="Kategoriler">' + keys.map(k => { const g = katGorsel(k, 1), on = secili.includes(k);

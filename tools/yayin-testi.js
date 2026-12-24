@@ -1083,7 +1083,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
           const on = satir() && satir().querySelector(".kb.on");
           bak("süzülmüş ana sayfa: kategoriye dokununca süzgeç durur, kategori işaretlenir, ürün var", !!on && new RegExp("u=" + hk).test(g.w.location.search) && /i=50/.test(g.w.location.search) && g.adet() > 0 && !/u=/.test(href(on)), g.w.location.search);
           bak("süzülmüş ana sayfa: JS hatası yok", g.hatalar.length === 0, g.hatalar.join(" · ")); g.w.close(); }
-        for (const [q, kat, kalan] of [["siyah mont", "Mont", "siyah"], ["mont", "Mont", ""], ["spor ayakkabı", "Ayakkabı", ""]]) { const g = await ac("/?k=all&q=" + encodeURIComponent(q)), r = g.d.querySelector(".kbub.kbs"), on = r && r.querySelector(".kb.on"), b = r && r.querySelector("a.kb:not(.on)");
+        for (const [q, kat, kalan] of [["siyah mont", "Mont", "siyah"], ["mont", "Mont", ""], ["spor ayakkabı", "Ayakkabı", ""], ["bikini", "İç giyim", ""], ["mavi bikini", "İç giyim", "mavi"], ["alt üst takım", "takım", ""]]) { const g = await ac("/?k=all&q=" + encodeURIComponent(q)), r = g.d.querySelector(".kbub.kbs"), on = r && r.querySelector(".kb.on"), b = r && r.querySelector("a.kb:not(.on)");
           bak("arama (" + q + "): kategori satırı durur, aranan kategori işaretli, başkasına geçince aramanın kalanı durur", !!on && on.textContent.includes(kat) && !!b && (new URLSearchParams(b.getAttribute("href").split("?")[1]).get("q") || "") === kalan, on ? on.textContent + " " + (b && b.getAttribute("href")) : "yok"); g.w.close(); }
         const t = await ac("/urun/canta?k=kadin");
         const row = t.d.querySelector(".kbub.kbk"), tabs = t.d.querySelector(".ltabs");
