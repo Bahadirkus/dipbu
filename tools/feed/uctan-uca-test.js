@@ -90,6 +90,8 @@ const T2 = [
   ["yeni türler: Hatemoğlu oda kokusu Dekorasyon'da (beden yazmaz), Madame Coco valizi Çanta'da, M&S alt üst takımı bedeniyle, kayışın adında ne olduğu yazar, çakmak yok", (() => {
     const o = bul(katOf("hatemoglu"), "hatemoglu|evdekor", /Oda Kokusu/), v = bul(KM, "madamecoco|canta", /Valiz/), t = bul(katOf("ms"), "ms|altust", /Çocuk Takım/), k = katOf("konyalisaat");
     return !!o && !(o[6] || []).length && !o[5] && !!v && !!t && /5-6/.test(JSON.stringify(t[6])) && !!bul(k, "konyalisaat|taki", /^Classic Oxford Silver Saat Kayışı$/) && !Object.values(k).some(x => x.r.some(a => /Çakmak/.test(a[0]))); })()],
+  ["adına Mont yazılmış kaleci eldiveni: Spor malzemesi'nde, adı düzelmiş, Mont & kaban'da yok", (() => { const k = katOf("ms");
+    return !!bul(k, "ms|malzeme", /^Copa Gl Club .*Kaleci Eldiveni/) && !Object.values(k).some(o => o.r.some(a => /Copa.*Mont/.test(a[0]))); })()],
   ["Dipbu Home: mağazanın kategori yolu okunuyor (Madame Coco çay tabağı → sofra), terlik alınmıyor", !!bul(KM, "madamecoco|evsofra", /Çay Tabağı/) && !Object.values(KM).some(o => o.r.some(a => /Terlik/.test(a[0])))],
   ["Dipbu Home: markası boş feed'de marka adın başından (Kütahya Porselen), ad markasız", (() => { const a = bul(KK, "kutahyaporselen|evsofra", /Yemek Takımı/); return !!a && a[7] === "Kütahya Porselen" && /^Moderna/.test(a[0]); })()],
   ["seçili markalar: Mizalle tesettür kategorisinde (Mizalle yazımıyla), Lumberjack ayakkabıda, butik marka alınmıyor", (() => { const m = bul(KN, "modanisa|tesettur", /Tesettür Elbise/), l = bul(KN, "modanisa|ayakkabi", /Ayakkabı/);
