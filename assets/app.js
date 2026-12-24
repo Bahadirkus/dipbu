@@ -4155,7 +4155,7 @@
   }
   const aboneUrl = yer => (yer || PLATFORM) === "android" ? "https://play.google.com/store/account/subscriptions?package=app.dipbu" : "https://apps.apple.com/account/subscriptions";
   // Ön bilgilendirme (Mesafeli Sözleşmeler Yönetmeliği m.5 ve m.15/1-ğ): satın almadan önce, aynı ekranda
-  const SATIS_NOT = "Fiyatlara vergiler dahildir. Jeton hesabına anında yüklenir, bu yüzden cayma hakkı yoktur. ";
+  const SATIS_NOT = "Fiyatlara vergiler dahildir. Ek jeton hesabına anında yüklenir, bu yüzden ek jetonda cayma hakkı yoktur. ";
   function jetonHtml(o) {
     o = o || {};
     const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
