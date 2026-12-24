@@ -2,15 +2,15 @@
  "v": 1,
  "k": {
   "sportive:teklif": {
-   "t": "2026-12-24T10:00:47.124Z",
+   "t": "2026-12-24T12:47:43.910Z",
    "l": []
   },
   "koton:teklif": {
-   "t": "2026-12-24T10:00:47.124Z",
+   "t": "2026-12-24T12:47:43.910Z",
    "l": []
   },
   "koton:sayfa": {
-   "t": "2026-12-24T10:00:47.124Z",
+   "t": "2026-12-24T12:47:43.910Z",
    "l": [
     {
      "brand": "koton",
@@ -59,12 +59,12 @@
    ]
   },
   "saatsaat:sayfa": {
-   "t": "2026-12-24T10:00:47.124Z",
+   "t": "2026-12-24T12:47:43.910Z",
    "l": [
     {
      "brand": "saatsaat",
-     "title": "Seçili online özel ürünlerde 1.500 TL ve üzeri alışverişe tutara göre 75 TL ile 750 TL arası indirim",
-     "badge": "750 TL'ye varan",
+     "title": "Seçili online özel ürünlerde 1.000 TL ve üzeri alışverişe tutara göre 100 TL ile 1.000 TL arası indirim",
+     "badge": "1.000 TL'ye varan",
      "pct": 0,
      "type": "indirim",
      "gen": [
@@ -102,11 +102,11 @@
    ]
   },
   "hotic:sayfa": {
-   "t": "2026-12-24T10:00:47.124Z",
+   "t": "2026-12-24T12:47:43.910Z",
    "l": []
   },
   "hatemoglu:sayfa": {
-   "t": "2026-12-24T10:00:47.124Z",
+   "t": "2026-12-24T12:47:43.910Z",
    "l": [
     {
      "brand": "hatemoglu",
