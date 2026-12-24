@@ -7458,7 +7458,7 @@
   // MediaPipe yüz hatları (22 Aralık 2026). Uygulamada dosyalar pakette (assets/mp: vision_bundle.mjs, wasm, face_landmarker.task)
   // gelir, internet beklenmez; açılamazsa CDN'e düşer. Web'de tarama yok; yine de CDN yolu kalır. GPU açılmazsa işlemci.
   // Ölçüm (Mac, Lombok ağı, 21 Aralık 2026): CDN'den ilk yükleme 5,5 sn (wasm 2,9 MB 2,3 sn + model 3,6 MB 2,9 sn), önbellekten 0,5 sn.
-  let MP_YUZ = null, MP_OLCUM = null;
+  let MP_YUZ = null, MP_OLCUM = null, MP_ISLEMCI = null, mpKur = null;
   function mpYukle() {
     if (MP_YUZ) return MP_YUZ;
     /* MediaPipe 1.5.0 dakikada bir Google'a (odml.pa.googleapis.com/v1/log) kullanım istatistiği yolluyor: görev türü, süre, çağrı sayısı;
@@ -7471,6 +7471,7 @@
       const v = await import(kok.js + "/vision_bundle.mjs");
       const fs = await v.FilesetResolver.forVisionTasks(kok.js + "/wasm");
       const ayar = d => ({ baseOptions: { modelAssetPath: kok.model, delegate: d }, runningMode: "VIDEO", numFaces: 2 });
+      mpKur = () => v.FaceLandmarker.createFromOptions(fs, ayar("CPU"));
       try { return await v.FaceLandmarker.createFromOptions(fs, ayar("GPU")); } catch (e) { return v.FaceLandmarker.createFromOptions(fs, ayar("CPU")); }
     };
     const t0 = performance.now(), yerel = { js: new URL("assets/mp", location.href).href, model: new URL("assets/mp/face_landmarker.task", location.href).href }, uzak = { js: MP_KOK, model: MP_MODEL };
@@ -7479,6 +7480,8 @@
     MP_YUZ.catch(() => { MP_YUZ = null; });
     return MP_YUZ;
   }
+  // Bazı telefonların ekran kartı hatasız çalışıp hiçbir yüzü bulamıyor (Android öykünücüsünde ölçüldü: ekran kartı 0, işlemci 1 yüz)
+  function mpIslemci() { if (!MP_ISLEMCI && mpKur) { MP_ISLEMCI = mpKur(); MP_ISLEMCI.catch(() => { MP_ISLEMCI = null; }); } return MP_ISLEMCI || Promise.reject(new Error("model yok")); }
   // Kişi ekranı açılınca yüz algılama arka planda hazırlanır: taramaya basıldığında beklenmez
   function mpOnYukle() { if (!NATIVE || MP_YUZ) return; setTimeout(() => { try { mpYukle().catch(() => {}); } catch (e) {} }, 800); }
 
@@ -7505,7 +7508,7 @@
     if (T.akis) { T.akis.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); T.akis = null; }
     if (T.yol) window.removeEventListener(PATHS ? "popstate" : "hashchange", T.yol);
     if (T.boyut) window.removeEventListener("resize", T.boyut);
-    const el = trEl(); if (el) el.remove(); document.body.classList.remove("tr-acik");
+    const el = trEl(); if (el) { el.remove(); pencereBirak(); } document.body.classList.remove("tr-acik");
     if (AVT === T) AVT = null;
   }
   function avTaraHata(T, m) {
@@ -7636,7 +7639,7 @@
     if (!rizaVar) { const r = document.getElementById("av-riza"); if (!r || !r.checked) { toast("Devam etmek için açık rıza kutusunu işaretle"); return; } }
     if (!TASLAK) return;
     avTaraDur(AVT); closeSheet(true);
-    trKur("tr-bekler"); trYaz("Kamera hazırlanıyor");
+    trKur("tr-bekler"); pencereKaydi(); trYaz("Kamera hazırlanıyor");
     const T = AVT = { kareler: [], adim: 0, ek: { k: 1 }, d: {}, t0: performance.now() };
     T.yol = () => avTaraDur(T); window.addEventListener(PATHS ? "popstate" : "hashchange", T.yol);
     // Hazırlık: kamera izni ve yüz algılama birlikte; 10 sn'yi geçerse ne beklendiği yazılır
@@ -7665,13 +7668,22 @@
     let sonT = -1, kayipT = 0;
     // Ekrandaki baş çerçevesinin merkezi, videoda nereye düşer (önizleme ayna)
     const ekrandan = () => { const E = T.ekran; return { x: 1 - (E.hx - E.v.x) / E.v.g, y: (E.hy - E.v.y) / E.v.b }; };
-    const algila = ts => {
+    const algila = (ts, elle) => {
       // Algılama bölgesi: baş çerçevesinin çevresi (genişliğin %70'i) ya da yüz büyükse tam kare; 720x960'a küçültülür
       const vw = vid.videoWidth, vh = vid.videoHeight, m = ekrandan();
       let w = vw * T.ek.k, h = w * 4 / 3; if (h > vh) { h = vh; w = h * 3 / 4; }
       const x = Math.max(0, Math.min(vw - w, m.x * vw - w / 2)), y = Math.max(0, Math.min(vh - h, m.y * vh - h / 2));
       kg.drawImage(vid, x, y, w, h, 0, 0, 720, 960);
-      let r = null; try { r = yuz.detectForVideo(kc, ts); } catch (e) {}
+      const bul = m => { try { return m.detectForVideo(kc, ts); } catch (e) { return null; } }, bos = r => !(r && r.faceLandmarks && r.faceLandmarks.length);
+      let r = bul(yuz);
+      // 4 sn yüz bulunamazsa aynı kareye işlemciyle de bakılır; o bulursa tarama işlemciyle sürer
+      if (bos(r) && ts - T.adimT > 4000) {
+        if (!T.islemci) { T.islemci = 1; mpIslemci().then(f => { T.yedek = f; }, () => {}); }
+        else if (T.yedek && T.yedek !== yuz && (elle || ts - (T.yedekT || 0) > 1500)) {
+          T.yedekT = ts; const y = bul(T.yedek);
+          if (!bos(y)) { r = y; yuz = T.yedek; MP_YUZ = Promise.resolve(yuz); try { console.log(JSON.stringify({ olay: "tarama-islemci" })); } catch (e) {} }
+        }
+      }
       const L = ((r && r.faceLandmarks) || []).map(p => p.map(q => ({ x: (x + q.x * w) / vw, y: (y + q.y * h) / vh, z: q.z })));
       // Hızlı hareketde model aynı yüzü bir an iki kez görebiliyor (gerçek modelle ölçüldü): merkezleri üst üste binen iki yüz tek sayılır
       if (L.length === 2) {
@@ -7698,7 +7710,7 @@
     // Elle çek: o anki kare denetlenir; yüz yoksa, bulanıksa ya da karanlıksa nedeni söylenir
     T.elle = () => {
       if (T.bitti) return;
-      const L = algila(performance.now() + 0.001);
+      const L = algila(performance.now() + 0.001, true);
       if (L.length !== 1) { trZorla(T, L.length > 1 ? "Çerçevede yalnızca sen ol, yeniden çek" : "Yüz algılanamadı. Yüzün çerçevede görünsün, yeniden çek"); return; }
       const p = L[0];
       if (avIsik(vid, p).parlak < TR.isikAlt) { trZorla(T, "Işık yetersiz. Aydınlık bir yere geçip yeniden çek"); return; }
@@ -8324,7 +8336,7 @@
      gelince olduğu gibi yeniden açılır: ürün → Mankende gör → sayfa. */
   const PG = { ust: !!(history.state && history.state.pencere), alt: !!(history.state && history.state.pencere === 2), geri: false, y: 0, is: null, sakli: [] };   // ust: geçmişin tepesi pencere kaydı · geri: kaydı biz geri alıyoruz · is: geri alma bitince yapılacak
   function pencereKaydi() {
-    if (PG.geri) { PG.is = () => { if (document.getElementById("sheet")) pencereKaydi(); }; return; }   // önceki pencerenin kaydı henüz geri alınıyor
+    if (PG.geri) { PG.is = () => { if (document.getElementById("sheet") || trEl()) pencereKaydi(); }; return; }   // önceki pencerenin kaydı henüz geri alınıyor
     if (PG.ust) return;                             // pencereden pencereye geçiş: aynı kayıt kullanılır
     geriGor("simdi", routeNow());
     try { damga(); history.pushState({ pencere: 1, n: yigNo[yigNo.length - 1] }, ""); PG.ust = true; } catch (e) {}
@@ -8363,7 +8375,7 @@
   function pencereBirak() {
     setTimeout(() => {                              // hemen değil: aynı anda yeni pencere açılabilir ya da sayfa değişebilir
       const el = document.getElementById("sheet");
-      if (!PG.ust || PG.geri || (el && !el.dataset.kapaniyor)) return;
+      if (!PG.ust || PG.geri || trEl() || (el && !el.dataset.kapaniyor)) return;
       PG.geri = true; PG.y = window.scrollY; if (PG.alt) history.go(-2); else history.back();
       setTimeout(() => { if (PG.geri) gecmisGeldi(); }, 800);   // tarayıcı haber vermediyse gezinme kilitli kalmasın
     }, 0);
@@ -8374,6 +8386,7 @@
     const alttaydi = PG.alt; PG.ust = !!(history.state && history.state.pencere); PG.alt = PG.ust && history.state.pencere === 2;
     const ayni = routeNow() === current;
     if (ayni) {
+      if (!biz && !PG.ust && trEl()) avTaraDur(AVT);   // yüz taramasında geri: yalnız tarama kapanır, kişi sayfası ve yazılanlar durur
       const el = document.getElementById("sheet"), acik = el && !el.dataset.kapaniyor;
       if (biz) { if (!PATHS) window.scrollTo(0, PG.y); }   // # adreslerinde tarayıcı konumu kendisi geri yüklüyor
       else if (acik && (!PG.ust || (alttaydi && !PG.alt && !(el.ust && el.ust())))) closeSheet();

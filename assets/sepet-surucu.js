@@ -574,7 +574,14 @@ window.DIPBU_DRV = function (CFG) {
   }
   function tikla(e) { if (typeof e.click === "function") e.click(); else e.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window })); }
   // Mağazanın güvenlik doğrulaması (Cloudflare, reCAPTCHA, hCaptcha). Aşılmaya çalışılmaz: sayfa yenilenmez, kutuya dokunulmaz, kullanıcıya bırakılır
+  // Sayfanın yerine gelen doğrulama ekranı (Cloudflare "Just a moment..."); ürün sayfasındaki küçük doğrulama kutuları sayılmaz
+  function guvenlikSayfa() {
+    var b = fold((document.body && (document.body.innerText || document.body.textContent)) || "").trim();
+    return /^(just a moment|bir dakika lutfen|attention required)/.test(fold(document.title || "").trim()) ||
+      b.length < 1500 && /connection needs to be verified|baglantinizin dogrulanmasi gerek|verify(ing)? (that )?you are (a )?human|insan oldugunuzu (dogrula|onayla)/.test(b);
+  }
   function guvenlikVar() {
+    if (guvenlikSayfa()) return true;
     var b = fold((document.body && document.body.innerText) || "").slice(0, 20000);
     return /guvenlik dogrulamasi (tamamlanamadi|basarisiz)|robot olmadiginizi dogrulayin|dogrulamayi tamamlayin/.test(b) ||
       b.length < 1500 && /(performing )?security verification|verify(ing)? (that )?you are (a )?human|not a bot|checking your browser|insan oldugunuzu (dogrula|onayla)/.test(b) ||
@@ -1660,6 +1667,11 @@ window.DIPBU_DRV = function (CFG) {
       await takipBekle();
       if (await belgeBekle()) { window.__dipbuEnd = 1; return; }
       await sleep(S.step === "bos" || S.step === "cart" ? 200 : 600);      // sepet adımlarının kendi beklemesi var
+      // Doğrulama çoğu zaman kendiliğinden biter ve sayfa yeniden açılır: 15 sn beklenir, sürüyorsa kullanıcıya bırakılır ("beden bulunamadı" denmez)
+      if (S.step === "add" || S.step === "bos" || S.step === "cart") {
+        for (var gv = 0; gv < 30 && guvenlikSayfa(); gv++) await sleep(500);
+        if (gv >= 30) { guvenlikDur(S.step === "cart" ? "cart" : "bos"); window.__dipbuEnd = 1; return; }
+      }
       for (var g = 0; g < 60; g++) {
         var r = "";
         if (S.step === "bos") r = await stepBos();
