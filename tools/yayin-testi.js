@@ -2298,6 +2298,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     HESAP.ali = bos(); const a = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES, "ir-cart": [{ u: "https://www.koton.com/x", sz: "M" }], "ir-alarm": [], "ir-push": { ok: 1, kam: 0, sor: 1, ilk: 1, t: ["u_eski"], g: ["x", Date.now()] } }, VERI), true); hata.push(a);
     await a.w.DIPBU_TEST.uye.esitle(true); await git(a, "/profil");
     a.w.localStorage.setItem("ir-recent", '["alinin araması"]');
+    { const cs = [...a.d.querySelectorAll("#app [data-uye-cikis]")], sl = a.d.querySelector("#app [data-uye-sil]"), kart = e => e && e.closest(".p-card"); bak("profil: Çıkış yap altta, kırmızı, silme satırlarının üstünde ve ayrı kartta", cs.length === 1 && cs[0].classList.contains("danger") && !!sl && kart(cs[0]) !== kart(sl) && !!(cs[0].compareDocumentPosition(a.d.querySelector("#app [data-reset]")) & 4) && !!(a.d.querySelector('#app a[href="#/kosullar"], #app a[href="/kosullar"]').compareDocumentPosition(cs[0]) & 4)); }
     await tik(a, "[data-uye-cikis]");
     bak("çıkış: yalnız bu cihazda duran adres ve sepetin silineceği önce söylenir", /adresin ve sepetin silinir/.test(pencere(a)) && /Alicanım/.test(metin(a)) && !!a.w.localStorage.getItem("ir-addr"), pencere(a));
     await tik(a, "#sheet .btn.line[data-close-sheet]"); bak("çıkış: Vazgeç hiçbir şey silmez", !!a.w.localStorage.getItem("ir-uye") && !!a.w.localStorage.getItem("ir-addr") && !pencere(a));
@@ -2333,7 +2334,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await d.w.DIPBU_TEST.uye.giris("google", "ece", ""); await bekle(300); await git(d, "/profil");
     bak("oturum düşünce başka hesapla giriş: önceki hesabın bilgileri silinir, karışmaz", /Ece Kaya/.test(metin(d)) && !/Alicanım|Gizli Sokak/.test(metin(d)) && !d.w.localStorage.getItem("ir-addr") && !IZ.test(JSON.stringify(HESAP.ece)), JSON.stringify(HESAP.ece));
     // Çıkışa basıldığında oturum sunucuda çoktan düşmüş: onaylanınca yine temizlenir
-    const h = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES }, VERI), true); hata.push(h); dusuk = true; await git(h, "/profil"); await tik(h, "[data-uye-cikis]", 900);
+    const h = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES }, VERI), true); hata.push(h); await h.w.DIPBU_TEST.uye.esitle(true); await git(h, "/profil"); dusuk = true;
+    const fh = h.d.createElement("button"); fh.dataset.like = "https://www.koton.com/dusen-oturum"; h.d.body.appendChild(fh); fh.click(); await bekle(50); await git(h, "/profil"); h.d.querySelectorAll("#sheet [data-close-sheet]").forEach(e => e.click()); await bekle(200); await tik(h, "[data-uye-cikis]", 900);
     const hp = pencere(h), h1 = !!h.w.localStorage.getItem("ir-addr"); await tik(h, "#sheet [data-uye-cikis]", 900); dusuk = false; const k5 = await temizMi(h);
     bak("çıkış, oturum sunucuda düşmüş: önce sorulur, onaylanınca pencere kapanır ve her şey silinir", /çıkarsan silinir/.test(hp) && h1 && !pencere(h) && !k5.length, hp + " · " + k5.join(", ") + " · " + pencere(h));
 
