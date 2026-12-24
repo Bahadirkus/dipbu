@@ -3721,7 +3721,7 @@
       r = await fetch(UYE_API + yol, { method: yontem, headers: apiBaslik(), body: govde ? JSON.stringify(govde) : undefined });
     } catch (e) { return { hata: "Bağlantı kurulamadı. İnternetini denetleyip yeniden dene.", ag: true }; }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (r.status === 401 && j && j.oturum === false && UYE) { save("ir-sahip", sohbetHesap()); UYE = null; uyeKaydet(); bilHesapBitti(); toast("Oturumun kapandı. Yeniden giriş yapabilirsin."); soft(); return { hata: "oturum", oturum: false }; }
+    if (r.status === 401 && j && j.oturum === false && UYE) { save("ir-sahip", sohbetHesap()); UYE = null; uyeKaydet(); hakSil(); bilHesapBitti(); toast("Oturumun kapandı. Yeniden giriş yapabilirsin."); soft(); return { hata: "oturum", oturum: false }; }
     if (r.status === 409 && j && j.cakisma) return j;
     if (!r.ok || !j) return { hata: (j && j.hata) || "Şu an bağlanılamadı. Biraz sonra yeniden dene." };
     return j;
@@ -3807,6 +3807,7 @@
       await uyeGiris("apple", r && r.authorization && r.authorization.id_token, ad);
     } catch (e) { const m = String((e && e.error) || (e && e.message) || e); if (!/popup_closed|user_cancelled|user_trigger/i.test(m)) toast("Apple ile giriş yapılamadı."); }
   }
+  const hakSil = () => { HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} };   // hesabın jetonu ve Plus'ı hesaptadır, cihazda kalmaz
   /* Cihazdaki bilgiler ilk açılıştaki hâline döner: "Çıkış yap", hesap silme, "Bu cihazdaki tüm bilgilerimi sil" ve başka hesapla girişte.
      Kayıtların hepsi (lsSil), bellekteki karşılıkları, kurulmuş hatırlatmalar, bildirim aboneliği ve mağaza penceresindeki mağaza girişleri
      silinir. Hesaptakilere dokunulmaz: UYE önce boşaltılır, hiçbir silme hesaba yazılmaz. Yeni bir kişisel kayıt eklenince burada da boşaltılmalı. */
@@ -4154,17 +4155,18 @@
     return j;
   }
   // Kalan hakları sunucudan al (profil açılınca, giriş ve çıkışta); son bir dakikada alındıysa yeniden sorulmaz
-  let hakSorgu = null;
+  let hakSorgu = null, hakKim = null;   // hakKim: sorgu kimin için gitti; o arada giriş, çıkış ya da hesap değişimi olduysa cevap başkasınındır, yazılmaz
   function hakDurum(zorla) {
-    if (hakSorgu) return hakSorgu;
+    if (hakSorgu && hakKim === UYE) return hakSorgu;
     if (!zorla && HAK && Date.now() - (HAK.at || 0) < 60e3) return Promise.resolve(HAK);
     const once = JSON.stringify(Object.assign({}, HAK || {}, { at: 0 }));
-    hakSorgu = hakCagir("GET", "/durum").then(j => {
-      hakSorgu = null;
+    const kim = hakKim = UYE, s = hakSorgu = hakCagir("GET", "/durum").then(j => {
+      if (hakSorgu === s) hakSorgu = null;
+      if (UYE !== kim) return j;
       if (j && !j.hata) { hakKaydet(j); if (JSON.stringify(Object.assign({}, HAK, { at: 0 })) !== once) { pushSync(); if (routeNow().indexOf("#/profil") === 0 && !document.querySelector("#sheet.open")) soft(); } }
       return j;
     });
-    return hakSorgu;
+    return s;
   }
   // Ölçüm: Dipbu'nun kendi sayacı (reklam ya da üçüncü taraf yok). Sitede yalnızca kullanım istatistiğine izin verildiyse.
   const olcumIzin = () => NATIVE || load("ir-consent", null) === "yes";
@@ -7525,6 +7527,8 @@
   const MP_KOK = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0",
     MP_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
   const avAdres = t => AVATAR_API + "/" + t + ".jpg";
+  // Kayıtlı durum Plus değil diyorsa kilit göstermeden önce sunucuya sorulur (Plus başka cihazda alınmış ya da yeni yenilenmiş olabilir)
+  const plusBak = async () => { if (!avPlus()) try { await Promise.race([hakDurum(true), new Promise(r => setTimeout(r, 4000))]); } catch (e) {} return avPlus(); };
   const avPlus = () => !!(HAK && (HAK.plus || HAK.sinirsiz));
   const avVar = k => !!(k && k.av && k.av.t);
   const avKisiler = cins => KISILER.filter(k => avVar(k) && k.av.cins === cins && k.k !== "cocuk");
@@ -7543,7 +7547,7 @@
   function kisiAvatarHtml(T) {
     const olcu = (id, ad, birim, a, b, ornek, v) => '<label class="p-row kisi-s"><span>' + ad + '</span><input id="' + id + '" type="number" inputmode="numeric" min="' + a + '" max="' + b + '" step="1" value="' + esc(v ? String(v) : "") + '" placeholder="' + ornek + '" autocomplete="off"><i>' + birim + "</i></label>";
     let h = '<section class="section"><h2 class="pr-baslik">Avatar</h2><div class="p-card pr-grup">' + olcu("kisi-boy", "Boy", "cm", 120, 220, "ör. 170", T.boy) + olcu("kisi-kilo", "Kilo", "kg", 30, 220, "ör. 65", T.kilo);
-    if (avVar(T)) h += '<div class="p-row kisi-av"><img src="' + esc(avAdres(T.av.t)) + '" alt="' + esc((T.ad || "Kişi") + " avatarı") + '" decoding="async"><div class="av-dug">' +
+    if (avVar(T)) h += '<div class="p-row kisi-av"><img src="' + esc(avAdres(T.av.t)) + '" alt="' + esc((T.ad || "Kişi") + " avatarı") + '" decoding="async" onerror="this.remove()"><div class="av-dug">' +
       (NATIVE ? '<button class="btn line" data-av-olustur>Yeniden oluştur</button>' : "") + '<button class="btn line" data-av-sil>Avatarı sil</button></div></div>';
     else if (NATIVE) h += '<button class="p-row kisi-s" data-av-olustur>' + (HAK && !avPlus() ? I.kilit : I.spark) + "<span>Yüzünü tara, avatar oluştur</span>" + (HAK && !avPlus() ? "<b>Plus</b>" : "") + I.chev + "</button>";
     else h += '<div class="p-row kisi-s"><span>Avatar</span><b>Uygulamada oluşturulur</b></div>';
@@ -7584,8 +7588,7 @@
     avOlcuAl();
     if (!NATIVE) { toast("Avatarı Dipbu uygulamasından oluşturabilirsin"); return; }
     if (!UYE) { if (!uyelikAcik()) toast("Avatar için giriş yapmalısın"); else if (avPlus()) uyeOlPencere("plus"); else avPlusPencere("Avatar"); return; }   // ücretsiz jeton avatara yetmez: üye ol ekranı onu vaat etmez
-    if (!HAK) { try { await hakDurum(true); } catch (e) {} }
-    if (!avPlus()) { avPlusPencere("Avatar"); return; }
+    if (!await plusBak()) { avPlusPencere("Avatar"); return; }
     const adEl = document.getElementById("kisi-ad"); if (adEl) TASLAK.ad = String(adEl.value).trim().slice(0, 24);
     if (!TASLAK.ad) { toast("Önce kişiye bir ad ver"); if (adEl) adEl.focus(); return; }
     const oh = avOlcuHata(); if (oh) { toast(oh.m); oh.el.focus(); return; }
@@ -8016,8 +8019,7 @@
     if (!kb) return;
     AV_KB = kb;
     if (!UYE) { avPlusPencere("", kb.tek); return; }
-    if (!HAK) { try { await hakDurum(true); } catch (e) {} }
-    if (!avPlus()) { avPlusPencere("", kb.tek); return; }
+    if (!await plusBak()) { avPlusPencere("", kb.tek); return; }
     const l = kbKisiler(kb);
     if (!l.length && kb.tek) {
       const g = kb.tek.g || [], kim = g.includes("kadin") && g.includes("erkek") ? "" : g.includes("kadin") ? "kadın " : "erkek ";
@@ -8067,7 +8069,9 @@
         if (j.plusGerek) { avPlusPencere("", x); return; }
         hakLimitOldu(j); jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => kendindeUret(kb, k) }); return;
       }
-      if (r.status === 404 && j.avatarYok) { delete k.av; kisiKaydet(); }   // avatar sunucuda yok (başka cihazdan silinmiş)
+      if (r.status === 404 && j.avatarYok) {   // avatar bu hesapta yok (başka cihazdan silinmiş ya da önceki hesapta kalmış): "Yeniden dene" değil, avatar oluşturma gösterilir
+        delete k.av; kisiKaydet(); const acik = AV_M === M && document.querySelector("#sheet .av-sonuc"); if (AV_M === M) AV_M = null; M.bitti = true; if (acik) kendindeBasla(kb); return;
+      }
       if (!r.ok || !j.resim) throw Object.assign(new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene."), { img: j.img });
       if (j.hak) hakKaydet(j.hak);
       if (Array.isArray(j.kullanilan)) M.kullan = urunler.filter(u => j.kullanilan.includes(u.img));
@@ -9661,7 +9665,7 @@
   (function () {
     const EN_COK = 4.5;
     let im = null, kap = null, klon = null, perde = null, d0 = 0, m0 = null, k = 1;
-    const FOTO = ".it-gal img, .it-img img";   // çok fotoğraflı galeri ve tek fotoğraflı ürün
+    const FOTO = ".it-gal img, .it-img img, .mnk-f img";   // çok fotoğraflı galeri, tek fotoğraflı ürün, Mankende gör ve Kendinde gör sonucu (pencerede)
     const uzaklik = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const orta = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
     function hareket(e) {
@@ -9687,7 +9691,7 @@
       if (e.touches.length !== 2) { if (klon) bitir(); return; }
       const hedef = e.target.closest && e.target.closest(FOTO); if (!hedef || klon) return;
       const r = hedef.getBoundingClientRect(); if (!r.width) return;
-      im = hedef; kap = hedef.closest(".it-gal, .it-img");
+      im = hedef; kap = hedef.closest(".it-gal, .it-img, .mnk-f");
       d0 = uzaklik(e.touches) || 1; m0 = orta(e.touches); k = 1;
       perde = document.createElement("div"); perde.className = "zoom-perde";
       klon = document.createElement("img");
