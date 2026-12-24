@@ -31,16 +31,18 @@ const YUZ = `(async()=>{ const S=window.__sn,b=await (await fetch(S.resim)).blob
 
 export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz, say, kap, tus, klavyeKapat }) {
   const J = JSON.stringify, sn = k => p.js("JSON.stringify(window.__sn." + k + ")"), sayfa = () => p.js("(document.querySelector('#sheet.open,#sheet .sheet')||{}).innerText||''").then(t => String(t).replace(/\s+/g, " "));
+  // Deneme kancası yalnız sayfa yüklenirken kurulur
+  await p.gonder("Page.enable"); const kanca = await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: "window.DIPBU_TEST={}" }); await p.gonder("Page.reload"); await bekle(3000); await kadar(() => p.js("!!(window.DIPBU_TEST&&DIPBU_TEST.uye)&&!!document.querySelector('#app').children.length"), 30000); await bekle(1500); await kap();
   await p.js(SUNUCU);
   // Günün kombininin görseli: aday ve sonuç görseli olarak kullanılır
   await git("#/", "[data-gkac]"); const resim = await kadar(() => p.js("(()=>{const i=[...document.querySelectorAll('[data-gkac] img')].map(i=>i.currentSrc||i.src).find(u=>/^https/.test(u));return i||''})()"), 15000); await p.js("window.__sn.resim=" + J(resim || "")); console.log("    örnek görsel: " + resim);
 
   // Hesap: girişte cihazdaki favoriler hesaba yazılır, başka cihazdan gelen kişi iner
-  await p.js("window.__sn.veri={}"); const f0 = await p.js("(localStorage.getItem('ir-fav')||'').length");
+  await p.js("window.__sn.veri={}"); await git("#/", "#app .pcard [data-like]"); await p.js("(()=>{const b=[...document.querySelectorAll('#app .pcard [data-like]')].find(b=>!/true/.test(b.getAttribute('aria-pressed')));if(b)b.click()})()"); await bekle(800); await kap(); const f0 = await p.js("(localStorage.getItem('ir-fav')||'').length");
   await p.js("void DIPBU_TEST.uye.giris('google','deneme')"); const g = await kadar(() => p.js("!!(DIPBU_TEST.uye.durum()||{}).oturum"), 10000); await bekle(3000); await kap(); await git("#/profil"); await bekle(1200); await ekran("40-hesap-profil"); const pr = await yaz();
   ok("hesap: girişten sonra profil adı ve Plus'ı gösterir", g && /Deneme/.test(pr) && /Plus/.test(pr), pr.slice(0, 200));
   ok("hesap: cihazdaki bilgiler hesaba yazılır", /PUT/.test(await sn("cagri")) && (await sn("veri")).length > 40, (await sn("veri")).slice(0, 160) + " · " + f0);
-  await p.js("(()=>{const S=window.__sn,v=JSON.parse(JSON.stringify(S.veri)),k=Object.keys(v).find(k=>/kisi/i.test(k));S.kk=k;if(k)v[k]=[...(v[k]||[]),{id:'kuzak',ad:'Uzaktan',k:'kadin',g:[],a:[],c:[],m:[]}];S.veri=v;S.surum++})()"); await p.js("DIPBU_TEST.uye.esitle(true)"); await bekle(1500); await git("#/"); await git("#/profil"); await bekle(800);
+  await p.js("(()=>{const S=window.__sn,v=JSON.parse(JSON.stringify(S.veri)),k='kisiler';S.kk=k;if(k)v[k]=[...(v[k]||[]),{id:'kuzak',ad:'Uzaktan',k:'kadin',g:[],a:[],c:[],m:[]}];S.veri=v;S.surum++})()"); await p.js("DIPBU_TEST.uye.esitle(true)"); await bekle(1500); await git("#/"); await git("#/profil"); await bekle(800);
   ok("hesap: başka cihazda eklenen kişi bu telefona iner", /Uzaktan/.test(await yaz()), await sn("kk"));
 
   // Avatar: kişi, açık rıza, kamera, tarama, aday seçimi
@@ -50,7 +52,7 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
   await klavyeKapat(); await doldur("kisi-boy", "170"); await doldur("kisi-kilo", "62"); await klavyeKapat(); await dokun(p, "[data-av-olustur]"); await kadar(() => say("[data-av-tara]"), 5000); await ekran("41-avatar-riza");
   await dokun(p, "[data-av-tara]"); await bekle(700); ok("avatar: rıza kutusu işaretlenmeden tarama başlamaz", !await say("#av-tr") && /açık rıza/i.test(await p.js("document.body.innerText")));
   await dokun(p, "#av-riza"); await dokun(p, "[data-av-tara]"); const kam = await kadar(() => p.js("(()=>{const v=document.querySelector('#av-video');return !!(v&&v.videoWidth&&v.readyState>=2)&&/çerçeveye al|kameraya/.test(document.querySelector('#av-tr').innerText)})()"), 60000, 500); await bekle(1000); await foto("g-42-yuz-tarama"); const tr = await p.js("((document.querySelector('#av-tr')||document.querySelector('#sheet')||{}).innerText||'').replace(/\\s+/g,' ')");
-  ok("avatar: ön kamera ve yüz algılama açılır", kam, tr); const elle = await kadar(() => say("[data-av-elle]"), 25000, 500); if (elle) { await dokun(p, "[data-av-elle]"); await bekle(1200); } ok("avatar: yüz yokken elle çekim nedenini yazar", elle && /Yüz algılanamadı/.test(await p.js("(document.querySelector('#av-tr')||{}).innerText||''")));
+  ok("avatar: ön kamera ve yüz algılama açılır", kam, tr); const elle = await kadar(() => say("[data-av-elle]"), 25000, 500); if (elle) await dokun(p, "[data-av-elle]"); ok("avatar: yüz yokken elle çekim nedenini yazar", elle && await kadar(() => p.js("/Yüz algılanamadı/.test((document.querySelector('#av-tr')||{}).innerText||'')"), 3000, 100));
   tus("KEYCODE_BACK"); await bekle(1500); ok("avatar: geri tuşu taramayı kapatır, kişi sayfasında kalır", !await say("#av-tr") && /kisi/.test(await p.js("location.hash")), await p.js("location.hash")); ok("avatar: tarama kapanınca kamera kapanır", await p.js("!document.querySelector('#av-video')"));
   if (!await say("#kisi-ad")) await git("#/kisi/yeni", "#kisi-ad");
   const yz = await p.js(YUZ); console.log("    örnek yüz: " + yz);
@@ -84,5 +86,6 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
   await git("#/profil"); await bekle(600); const kid = await p.js("(()=>{const a=[...document.querySelectorAll('#app a[href^=\"#/kisi/\"]')].find(a=>/Avatarlı/.test(a.innerText));return a?a.getAttribute('href'):''})()");
   if (kid) { await git(kid, "[data-av-sil]"); await dokun(p, "[data-av-sil]"); await bekle(800); await dokun(p, "[data-av-sil-onay]"); await bekle(1500); ok("avatar silinir, kişi kalır", !await say("[data-av-sil]") && /avatar\/sil/.test(await sn("cagri")) && await say("#kisi-ad") > 0); } else ok("avatar silinir, kişi kalır", false, "kişi profilde yok");
   await git("#/profil"); await dokun(p, "[data-uye-cikis]"); await bekle(2500); if (await say("#sheet [data-uye-cikis]")) { await dokun(p, "#sheet [data-uye-cikis]"); await bekle(2500); } await ekran("49-cikis"); ok("hesaptan çıkılır, giriş düğmeleri döner", await p.js("!DIPBU_TEST.uye.durum()") && /Google ile devam et/.test(await yaz()));
-  await p.js("clearInterval((window.__yz||{}).saat)");
+  // Taklit sunucu kalkar, sonraki bölümler gerçek uygulamayla sürer
+  await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: kanca.identifier }); await p.gonder("Page.reload"); await bekle(3000); await kadar(() => say("#app .pcard"), 30000);
 }

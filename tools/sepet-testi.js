@@ -53,6 +53,13 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     for (let t = 0; t < 50 && !/yeniden aciliyor/.test(JSON.stringify(p.w.__dipbuLog || [])); t++) await bekle(500); await bekle(500);
     bak("sepet boşaltma: okunamayan sepette ürün eklenmez, sayfa bir kez yeniden açılır", !p.w.__dipbuNext && (p.w.__dipbuLog || []).filter(x => /yeniden aciliyor/.test(String(x.m || x.t || x))).length <= 1 && /yeniden aciliyor/.test(JSON.stringify(p.w.__dipbuLog || [])), JSON.stringify(p.w.__dipbuLog)); p.w.close();
   })());
+  // Dagi (24 Aralık): ürün sayfasının yerine güvenlik doğrulaması geldi; "beden bulunamadı" denmez, dokunulmaz, kullanıcıya bırakılır
+  is.push((async () => {
+    const p = sayfa("https://magaza.test/urun-1", '<h1>Your connection needs to be verified before you can proceed</h1><button id="k">Verify</button>', w => { w.document.title = "Just a moment..."; }); let bas = 0; p.w.document.getElementById("k").addEventListener("click", () => bas++);
+    p.w.DIPBU_DRV({ run: "rg", store: "x", cart: "/sepet", hold: 1, dvm: 1, items: [{ u: "https://magaza.test/urun-1", sz: "M" }], addr: ADR });
+    await bekle(17500); const g = JSON.stringify(p.w.__dipbuLog || []);
+    bak("güvenlik doğrulaması: nedeni yazılır, ürün eklenemedi denmez, dokunulmaz", /durdu: guvenlik dogrulamasi/.test(g) && !/eklenemedi/.test(g) && !bas && !p.w.__dipbuNext && p.msj.includes("manual") && /güvenlik doğrulaması istiyor/.test(p.w.document.body.textContent), g + " " + p.msj.join(",")); p.w.close();
+  })());
   // Linens (23 Aralık): yeni ziyarette sepet sayfası hiç çizilmez; ürüne geçilir. Sonra sepette adet okunamıyorsa ya da fazlaysa ödemeye geçilmez, tutuyorsa geçilir
   is.push((async () => {
     const p = sayfa("https://magaza.test/sepetim", "<main></main>"); p.w.DIPBU_DRV({ run: "rl", store: "linens", cart: "/sepetim", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(12000);

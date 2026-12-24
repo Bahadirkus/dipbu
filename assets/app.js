@@ -7466,7 +7466,7 @@
     if (T.akis) { T.akis.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); T.akis = null; }
     if (T.yol) window.removeEventListener(PATHS ? "popstate" : "hashchange", T.yol);
     if (T.boyut) window.removeEventListener("resize", T.boyut);
-    const el = trEl(); if (el) el.remove(); document.body.classList.remove("tr-acik");
+    const el = trEl(); if (el) { el.remove(); pencereBirak(); } document.body.classList.remove("tr-acik");
     if (AVT === T) AVT = null;
   }
   function avTaraHata(T, m) {
@@ -7597,7 +7597,7 @@
     if (!rizaVar) { const r = document.getElementById("av-riza"); if (!r || !r.checked) { toast("Devam etmek için açık rıza kutusunu işaretle"); return; } }
     if (!TASLAK) return;
     avTaraDur(AVT); closeSheet(true);
-    trKur("tr-bekler"); trYaz("Kamera hazırlanıyor");
+    trKur("tr-bekler"); pencereKaydi(); trYaz("Kamera hazırlanıyor");
     const T = AVT = { kareler: [], adim: 0, ek: { k: 1 }, d: {}, t0: performance.now() };
     T.yol = () => avTaraDur(T); window.addEventListener(PATHS ? "popstate" : "hashchange", T.yol);
     // Hazırlık: kamera izni ve yüz algılama birlikte; 10 sn'yi geçerse ne beklendiği yazılır
@@ -8285,7 +8285,7 @@
      gelince olduğu gibi yeniden açılır: ürün → Mankende gör → sayfa. */
   const PG = { ust: !!(history.state && history.state.pencere), alt: !!(history.state && history.state.pencere === 2), geri: false, y: 0, is: null, sakli: [] };   // ust: geçmişin tepesi pencere kaydı · geri: kaydı biz geri alıyoruz · is: geri alma bitince yapılacak
   function pencereKaydi() {
-    if (PG.geri) { PG.is = () => { if (document.getElementById("sheet")) pencereKaydi(); }; return; }   // önceki pencerenin kaydı henüz geri alınıyor
+    if (PG.geri) { PG.is = () => { if (document.getElementById("sheet") || trEl()) pencereKaydi(); }; return; }   // önceki pencerenin kaydı henüz geri alınıyor
     if (PG.ust) return;                             // pencereden pencereye geçiş: aynı kayıt kullanılır
     geriGor("simdi", routeNow());
     try { damga(); history.pushState({ pencere: 1, n: yigNo[yigNo.length - 1] }, ""); PG.ust = true; } catch (e) {}
@@ -8324,7 +8324,7 @@
   function pencereBirak() {
     setTimeout(() => {                              // hemen değil: aynı anda yeni pencere açılabilir ya da sayfa değişebilir
       const el = document.getElementById("sheet");
-      if (!PG.ust || PG.geri || (el && !el.dataset.kapaniyor)) return;
+      if (!PG.ust || PG.geri || trEl() || (el && !el.dataset.kapaniyor)) return;
       PG.geri = true; PG.y = window.scrollY; if (PG.alt) history.go(-2); else history.back();
       setTimeout(() => { if (PG.geri) gecmisGeldi(); }, 800);   // tarayıcı haber vermediyse gezinme kilitli kalmasın
     }, 0);
@@ -8335,6 +8335,7 @@
     const alttaydi = PG.alt; PG.ust = !!(history.state && history.state.pencere); PG.alt = PG.ust && history.state.pencere === 2;
     const ayni = routeNow() === current;
     if (ayni) {
+      if (!biz && !PG.ust && trEl()) avTaraDur(AVT);   // yüz taramasında geri: yalnız tarama kapanır, kişi sayfası ve yazılanlar durur
       const el = document.getElementById("sheet"), acik = el && !el.dataset.kapaniyor;
       if (biz) { if (!PATHS) window.scrollTo(0, PG.y); }   // # adreslerinde tarayıcı konumu kendisi geri yüklüyor
       else if (acik && (!PG.ust || (alttaydi && !PG.alt && !(el.ust && el.ust())))) closeSheet();
