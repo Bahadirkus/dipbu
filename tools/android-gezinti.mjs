@@ -148,7 +148,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   });
   // Yazarken klavye açık kalır (AI ve arama)
   await bol("hesap", () => hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz, say, kap, tus, klavyeKapat }));
-  await bol("iki-parmak", async () => { await git("#/", KART); await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => p.js("(()=>{const i=[...document.querySelectorAll('.it-gal img,.it-img img')].find(e=>e.getClientRects().length);return !!(i&&i.complete&&i.naturalWidth)})()"), 20000); await bekle(1000); const h = await p.js("location.hash"), z = await ikiParmak({ p, bekle, kadar }, ".it-gal img,.it-img img"); await ekran("54-iki-parmak"); ok("ürün fotoğrafı iki parmakla büyür, bırakınca yerine döner", z.ok && await p.js("location.hash") === h, z.not); });
+  await bol("iki-parmak", async () => { await git("#/", KART); await bekle(2500); await kap(); /* çıkıştan sonra ilk açılıştaki bildirim sorusu gelebilir */ await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => p.js("(()=>{const i=[...document.querySelectorAll('.it-gal img,.it-img img')].find(e=>e.getClientRects().length);return !!(i&&i.complete&&i.naturalWidth)})()"), 20000); await bekle(1000); const h = await p.js("location.hash"), z = await ikiParmak({ p, bekle, kadar }, ".it-gal img,.it-img img"); await ekran("54-iki-parmak"); ok("ürün fotoğrafı iki parmakla büyür, bırakınca yerine döner", z.ok && await p.js("location.hash") === h, z.not); });
   await bol("değişim", () => hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, say, kap, tus }));
   await bol("klavye", async () => {
     const acik = () => /mInputShown=true/.test(adbS("shell", "dumpsys", "input_method"));
