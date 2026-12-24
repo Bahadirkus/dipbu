@@ -150,6 +150,16 @@ async function uygulama() {
       adbS("shell", "cmd", "statusbar", "collapse"); await bekle(1200); tus("KEYCODE_BACK"); await bekle(1300); const g1 = await h(); foto("08b4-geri"); tus("KEYCODE_BACK"); await bekle(1300); const g2b = await h();
       ok("fiyat bildirimi: geri Favoriler'e, sonra önceki sayfaya", g1 === "#/favoriler" && g2b === h0 && /app\.dipbu/.test(onde()), g1 + " → " + g2b);
     } else ok("fiyat bildirimi geliyor", false);
+    // Aynı bildirim uygulama arkadayken ve kapalıyken (sistem kapatmış gibi; "Durmaya zorla" değil, o hâlde Android hiçbir uygulamaya bildirim vermez)
+    for (const [hal, kapat] of [["arkada", 0], ["kapalı", 1]]) {
+      const ad = "Fiyat" + (kapat ? "Kapali" : "Arka"); await p.js("location.hash='#/'"); await bekle(1200); tus("KEYCODE_HOME"); await bekle(2500);
+      if (kapat) { p.kapat(); for (let i = 0; i < 5 && adbS("shell", "pidof", PK).trim(); i++) { adbS("shell", "am", "kill", PK); await bekle(2000); } if (adbS("shell", "pidof", PK).trim()) { adbS("shell", "kill", "-9", ...adbS("shell", "pidof", PK).trim().split(/\s+/)); await bekle(2500); } ok("bildirim, uygulama kapalı: süreç kapandı", !adbS("shell", "pidof", PK).trim()); }
+      adbS("shell", `am broadcast -a com.google.android.c2dm.intent.RECEIVE -n ${PK}/com.google.firebase.iid.FirebaseInstanceIdReceiver --es from 1 --es google.message_id deneme3${kapat} --es gcm.n.e 1 --es gcm.notification.title ${ad} --es gcm.notification.body Govde --es p '${pid}' --es u 'https://x' --es n 9`);
+      if (!await kadar(() => adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0].includes(ad), 20000, 700)) { ok("fiyat bildirimi, uygulama " + hal + ": geliyor", false); if (kapat) { baslat(); p = await uyg(); } else baslat(); continue; }
+      adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1800); const dk = ekrandaDokun(ad); await bekle(1500); if (kapat) { p = await uyg(); await bekle(3000); }
+      const vardi = dk && p && await kadar(async () => (await p.js("location.hash")).includes("p=" + pid) && await p.js("!!document.querySelector('#app .it')"), 40000); foto("08b5-" + (kapat ? "kapali" : "arka")); ok("fiyat bildirimi, uygulama " + hal + ": o ürünün sayfası açılır", !!pid && vardi, p ? await p.js("location.hash") : "sayfa yok");
+      adbS("shell", "cmd", "statusbar", "collapse"); await bekle(1200); tus("KEYCODE_BACK"); await bekle(1500); ok("fiyat bildirimi, uygulama " + hal + ": geri uygulamada kalır", /app\.dipbu/.test(onde()) && !(await p.js("location.hash")).includes("p=" + pid), await p.js("location.hash"));
+    }
   } else ok("anlık bildirim denemesi (yalnız emülatörde)", true, "atlandı");
   // Fotoğraftan kombin: iPhone gibi önce "çek" ya da "seç" sorulur
   const sec = async yazi => { await p.js("document.getElementById('fotoq').click()"); await bekle(1500); if (yazi === "Fotoğraf çek") foto("08c-fotograf"); return ekrandaDokun(yazi); };
