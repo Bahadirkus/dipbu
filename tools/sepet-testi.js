@@ -648,6 +648,17 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     if (d.getElementById("rz")) d.getElementById("rz").checked = true; p.w.DIPBU_DRV({ run: run + "p", devam: 1, store: "sportive", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 16 && !gon; t++) await bekle(500);
     bak("Sportive: onaydan sonra Devam et aynı formdan sürer", gon >= 1 && bas === 1, bas + " " + gon + " " + kayit(p)); await son(p);
   })());
+  // Yurt dışına aktarım ve kişisel veri onayı hiçbir mağazada kullanıcı adına verilmez (24 Aralık, M&S): zorunlu değilse onaysız ilerlenir, zorunluysa ya da mağaza ilerletmiyorsa kullanıcıya söylenir. Aydınlatma metni yine işaretlenir
+  for (const [ad, etiket, zorunlu, kabul] of [
+    ["zorunlu değil, mağaza kabul ediyor", "Kişisel verilerimin yurt dışına aktarılmasını kabul ediyorum", 0, 1],
+    ["zorunlu değil, mağaza ilerletmiyor", "Kişisel verilerimin yurtdışına aktarılmasını okudum, onaylıyorum", 0, 0],
+    ["zorunlu", "Yurt içi ve dışına aktarım metnini okudum, kabul ediyorum", 1, 0],
+    ["kişisel veri rızası", "Kişisel verilerimin işlenmesine onay veriyorum, sözleşme", 1, 0]]) is.push((async () => {
+    const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label><input type="checkbox" id="rz"' + (zorunlu ? " required" : "") + '>' + etiket + '</label><label><input type="checkbox" id="ay">Kişisel verilerin işlenmesine ilişkin aydınlatma metnini okudum, kabul ediyorum</label><button type="button">Devam Et</button></form>', { store: "ms" }), d = p.w.document, b = say(p, "button"), rz = d.getElementById("rz"), ay = d.getElementById("ay"); let rzTik = 0; rz.addEventListener("click", () => rzTik++);
+    d.querySelector("button").addEventListener("click", () => { if (kabul) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
+    p.basla(); const bitti = () => kabul ? /kart adimi/.test(kayit(p)) : p.msj.includes("manual"); for (let t = 0; t < 40 && !bitti(); t++) await bekle(500);
+    bak("veri onayı kullanıcının: " + ad, bitti() && rzTik === 0 && !rz.checked && ay.checked && (zorunlu ? b.n === 0 : b.n > 0) && (kabul || (/işlen/.test(etiket) ? /Kişisel veri onayı senin kararın/ : /Yurt dışına veri aktarımı onayı senin kararın/).test(d.body.textContent)) && /veri onayi kullaniciya birakildi/.test(kayit(p)), b.n + " " + rzTik + " " + ay.checked + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
+  })());
   // Üyeliksiz yazısı yalnız başlıksa (tıklanır değilse) yol sayılmaz: üyelik isteyen mağaza yine tanınır
   is.push((async () => {
     const p = odeme('<h3>Üye olmadan devam et</h3><button type="button">Giriş Yap</button><button type="button">Üye Ol</button><form><input type="password" name="pw"></form>'); p.basla(); for (let t = 0; t < 16 && !p.msj.includes("login"); t++) await bekle(500);

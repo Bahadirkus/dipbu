@@ -1182,7 +1182,7 @@ window.DIPBU_DRV = function (CFG) {
       if (/sms|e posta|eposta|email|ticari ileti|kampanya|pazarlama|bulten|haberdar|indirim haber|uye ol|uyelik|hesap olustur|beni hatirla|fatura adresim farkli|kurumsal/.test(lab)) return;
       var must = c.required || /confirm|agreement|sozlesme|contract|kvkk/.test(fold(c.getAttribute("name") || "")) || /okudum|onayliyorum|kabul ediyorum|aydinlatma|on bilgilendirme|mesafeli|sozlesme/.test(lab);
       if (!must || soluk(c)) return;
-      if (/yurt ?disi/.test(lab)) { if (CFG.store === "sportive") return; note("yurt disi onayi isaretlendi"); }
+      if (rizaMi(lab)) { done.set(c, 1); note("veri onayi kullaniciya birakildi: " + lab.replace(/\s+/g, " ").trim().slice(0, 90)); return; }
       // Kart adımındaki satış sözleşmesi onayı siparişin son onayıdır: kullanıcı ödemeyi yaparken kendisi işaretler
       if (/mesafeli|on bilgilendirme|satis sozlesmesi/.test(lab) && (payReady() || siparisVar())) return;
       done.set(c, 1); c.click(); if (!c.checked) { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -1266,10 +1266,17 @@ window.DIPBU_DRV = function (CFG) {
     }
     return null;
   }
-  // Kişisel verinin yurt dışına aktarımına açık rıza kullanıcının kendi kararıdır: işaretlenmez
-  function rizaKutusu(root) {
-    return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { return !c.checked && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && /yurt ?disi/.test(fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + ((c.closest("label") || c.parentElement || {}).innerText || ""))); })[0] || null;
+  /* Kişisel verinin işlenmesine ya da yurt dışına aktarılmasına açık rıza kullanıcının kendi kararıdır: hiçbir mağazada onun adına işaretlenmez.
+     "Aydınlatma metnini okudum" bilgilendirmedir, rıza sayılmaz */
+  function rizaMi(t) {
+    return /yurt ?disi|yurt ?ici\w*\W+(\w+\W+)?disi|acik riza/.test(t) || (/kisisel veri/.test(t) && /(islenmesi|aktarilmasi|paylasilmasi|aktarimi)/.test(t) && /(onay|izin|kabul|muvafakat|riza)/.test(t) && !/aydinlatma/.test(t));
   }
+  function rizaYazi(c) { return fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + ((c.closest("label") || c.parentElement || {}).innerText || "")); }
+  function rizaKutusu(root) {
+    return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t); })[0] || null;
+  }
+  function rizaZorunlu(c) { return !!c && (CFG.store === "sportive" || c.required || c.getAttribute("aria-required") === "true" || /\*|zorunlu/.test(((c.labels && c.labels[0]) || c.closest("label") || {}).textContent || "")); }
+  function rizaSoz(c, bas) { try { c.scrollIntoView({ block: "center" }); } catch (z) {} note("veri onayi bekleniyor"); return bas + (/disi/.test(rizaYazi(c)) ? "Yurt dışına veri aktarımı" : "Kişisel veri") + " onayı senin kararın: okuyup işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas."); }
   function girisDuvari() {
     var dg = [].slice.call(document.querySelectorAll("button,a,pz-button,[role=button],[role=tab]")).filter(function (b) { return vis(b) && !b.closest("header,footer,nav") && /^(giris|giris yap|uye ol|uye girisi|kayit ol|sms ile giris|telefon ile giris)$/.test(txt(b)); });
     if (!dg.length) return false;
@@ -1463,7 +1470,8 @@ window.DIPBU_DRV = function (CFG) {
           return al.length >= 1 && al.length <= 2 && al.every(function (x) { return x.type !== "password" && (kindOf(x) === "eposta" || !x.required); }) && al.some(function (x) { return kindOf(x) === "eposta" && x.value; });
         })[0];
         var eb = ef && [].slice.call(ef.querySelectorAll("button,input[type=submit],pz-button")).filter(function (b) { return vis(b) && (b.type === "submit" || b.getAttribute("type") === "submit"); })[0];
-        if (eb && CFG.store === "sportive" && rizaKutusu(ef)) { dur("manual", "E-postan yazıldı. Yurt dışına veri aktarımı onayı senin kararın: okuyup işaretle, sonra mağazanın düğmesine bas."); return; }
+        var rk = eb && rizaKutusu(ef);
+        if (rk && (rizaZorunlu(rk) || idle >= 12)) { dur("manual", rizaSoz(rk, "E-postan yazıldı. ")); return; }
         if (eb && SIPARIS.test(txt(eb))) { if (ef.querySelector(":invalid")) { idle++; if (idle < 10) continue; } dur("manual", "Bilgilerin yazıldı. “" + String(eb.innerText || eb.textContent || eb.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas. Mağaza giriş isterse giriş yap."); return; }
         if (eb && basBir(eb, "eposta-gonder")) { say("guest"); await sleep(600); await sakin(15000); idle = 0; continue; }
       }
@@ -1526,6 +1534,9 @@ window.DIPBU_DRV = function (CFG) {
         if (go && kargoPen && !kargoPen.contains(go) && !(adPen && adPen.contains(go))) go = null;      // pencere açıkken arkadaki düğmeye basılmaz
         // Yeni adres istendi ama form açılmadıysa mağazadaki eski adresle ilerlenmez, kullanıcı seçer ("Devam et" ile sürer)
         if (go && !pr && !tesAlan && (S.adEkle || yeniAdresBtn()) && !S.adYaz && !S.adGor && !adresYazili()) { go = null; if (idle >= 12) { S.adKontrol = 1; dur("manual", "Teslimat adresini seç ya da ekle."); return; } }
+        // Veri onayı işaretsiz: zorunluysa hemen, değilse onaysız denenip ~5 sn ilerlemezse kullanıcıya bırakılır
+        var rz = !pr && !CART_RX.test(here()) ? rizaKutusu(document) : null;
+        if (rz && (go ? rizaZorunlu(rz) || (basilan.has(go) && idle >= 12) : idle >= 12)) { dur("manual", rizaSoz(rz, "Bilgilerin yazıldı. ")); return; }
         if (go && basBir(go, "ilerle")) { basilan.add(go); acted = true; await sleep(600); await sakin(15000); }
       }
       // Hâlâ sepet sayfasındaysa (ödemeye geç tıklaması boşa gittiyse) düğmeye bir kez daha basılır
