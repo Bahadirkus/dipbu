@@ -1,52 +1,138 @@
 {
- "2026-12-25-kadin": [
+ "2026-12-23-erkek": [
   {
-   "img": "https://ktnimg2.mncdn.com/products/2026/10/09/3320497/b5354002-2bd7-4b9d-bf44-4b3ce6a219c6_size870x1142.jpg",
-   "ad": "Kadın Uzun Kollu Cepli Düğmeli Kemerli Kruvaze Yaka Kaşe Kaban",
+   "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_158231_1.jpeg",
+   "ad": "Bradley Light Puffer Collar Erkek Bej Dik Yaka Mont",
    "k": "mont",
    "rol": "dis"
   },
   {
-   "img": "https://ktnimg2.mncdn.com/products/2026/11/25/3331970/1426edae-4a28-49de-bedd-2d1cf7fdbee4_size870x1142.jpg",
-   "ad": "Kadın Oversize Triko Kazak Bisiklet Yaka Uzun Kollu",
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/10/3268745/3cb7ea4c-9802-4007-81d7-ac376e91b768_size870x1142.jpg",
+   "ad": "Erkek Uzun Kollu Dokulu Bisiklet Yaka Triko Kazak",
    "k": "triko",
    "rol": "ust"
   },
   {
-   "img": "https://ktnimg2.mncdn.com/products/2026/02/04/3183959/1fea781b-55d8-4f19-a113-8819b32d96c7_size870x1142.jpg",
-   "ad": "Kadın Normal Bel Straight Fit Pamuklu Duble Paça Denim Pantolon - Straight Fit Jean",
+   "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_175540_1.jpeg",
+   "ad": "512 Slim Taper Erkek Lacivert Jean",
    "k": "pantolon",
    "rol": "alt"
   },
   {
-   "img": "https://floimages.mncdn.com/media/catalog/product/26-08/28/102716219_f2.jpg",
-   "ad": "Kadın Siyah Topuklu Bot MONRI-CM.Z 6PR",
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-10/08/102717783_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot POLMAR KRK 6PR",
    "k": "bot",
    "rol": "ayak"
   }
  ],
- "2026-12-27-kadin": [
+ "2026-12-23-erkek-dissiz": [
   {
-   "img": "https://ktnimg2.mncdn.com/products/2026/12/18/3281283/11b8a7a4-d20c-4a5d-a250-28de31cd4f2f_size870x1142.jpg",
-   "ad": "Kadın Yün Karışımlı El Yapımı Crop Kaşe Kaban Gömlek Yaka Cepli Düğmeli",
-   "k": "mont",
-   "rol": "dis"
-  },
-  {
-   "img": "https://ktnimg2.mncdn.com/products/2026/09/05/3249201/30dd6e5a-5786-40d5-8523-5417e2a3fd6b_size870x1142.jpg",
-   "ad": "Kadın Uzun Kollu Hafif Dik Yuvarlak Yaka Triko Oversize Kazak",
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/10/3268745/3cb7ea4c-9802-4007-81d7-ac376e91b768_size870x1142.jpg",
+   "ad": "Erkek Uzun Kollu Dokulu Bisiklet Yaka Triko Kazak",
    "k": "triko",
    "rol": "ust"
   },
   {
-   "img": "https://ktnimg2.mncdn.com/products/2026/11/19/3332073/1f893b38-f247-4bde-a5ae-7cf20bb01439_size870x1142.jpg",
-   "ad": "Kadın Normal Bel Şerit Lastik Detaylı Kalın Pileli Ekoseli Midi Etek",
-   "k": "elbise",
+   "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_175540_1.jpeg",
+   "ad": "512 Slim Taper Erkek Lacivert Jean",
+   "k": "pantolon",
    "rol": "alt"
   },
   {
-   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01CIY338310A100-1-261214080237255.jpg",
-   "ad": "Kadın Siyah Büzgülü Yumuşak Dokulu Sivri Burunlu Topuklu Çizme",
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-10/08/102717783_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot POLMAR KRK 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-24-erkek": [
+  {
+   "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_164659_1.jpeg",
+   "ad": "Union Seamless Life Puffer Erkek Lacivert Kapüşonlu Mont",
+   "k": "mont",
+   "rol": "dis"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/26/3297418/c26f3332-bfe7-4eae-a964-3f58baa35a93_size870x1142.jpg",
+   "ad": "Erkek Regular Fit Viskon Karışımlı Düğmeli Henley Yaka Triko Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_175879_1.jpeg",
+   "ad": "568 Loose Straight Erkek Lacivert Jean",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-09/04/102717784_f2.jpg",
+   "ad": "Erkek Kahverengi Chelsea Bot POLMAR KRK 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-24-erkek-dissiz": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/26/3297418/c26f3332-bfe7-4eae-a964-3f58baa35a93_size870x1142.jpg",
+   "ad": "Erkek Regular Fit Viskon Karışımlı Düğmeli Henley Yaka Triko Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_175879_1.jpeg",
+   "ad": "568 Loose Straight Erkek Lacivert Jean",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-09/04/102717784_f2.jpg",
+   "ad": "Erkek Kahverengi Chelsea Bot POLMAR KRK 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-25-erkek": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/04/3249021/d0ed60ed-3ded-4543-bc13-e7266db313cd_size870x1142.jpg",
+   "ad": "Erkek Regular Fit Gömlek Yaka Fermuarlı Cepli Uzun Kollu Klasik Suni Deri Ceket",
+   "k": "ceket",
+   "rol": "ceket"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/11/19/3337392/0d2f930c-5924-42d8-81ef-fa6b5f19250a_size870x1142.jpg",
+   "ad": "Erkek Uzun Kollu Pamuklu Dokulu Bisiklet Yaka Triko Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_175527_1.jpeg",
+   "ad": "511 Slim Fit Erkek Mavi Jean",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-08/28/102717038_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot BRENDA 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-25-erkek-dissiz": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/11/19/3337392/0d2f930c-5924-42d8-81ef-fa6b5f19250a_size870x1142.jpg",
+   "ad": "Erkek Uzun Kollu Pamuklu Dokulu Bisiklet Yaka Triko Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_175527_1.jpeg",
+   "ad": "511 Slim Fit Erkek Mavi Jean",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-08/28/102717038_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot BRENDA 6PR",
    "k": "bot",
    "rol": "ayak"
   }
@@ -73,6 +159,164 @@
   {
    "img": "https://floimages.mncdn.com/media/catalog/product/26-09/04/102716886_f2.jpg",
    "ad": "Erkek Siyah Chelsea Bot 358366.M P 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-26-erkek-dissiz": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/03/3268622/207b21ce-9375-4eee-a7e8-7bd10fd1f903_size870x1142.jpg",
+   "ad": "Erkek Uzun Kollu Bisiklet Yaka Basic Triko Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/07/3291215/0d7a6d84-b80b-48ee-a0f6-f44162a15153_size870x1142.jpg",
+   "ad": "Erkek Normal Bel Cepli Regular Fit Klasik Kesim Pantolon",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-09/04/102716886_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot 358366.M P 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-27-erkek": [
+  {
+   "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_164655_1.jpeg",
+   "ad": "Union Seamless Life Puffer Erkek Siyah Kapüşonlu Mont",
+   "k": "mont",
+   "rol": "dis"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/08/3283250/dc9b7482-9a66-4190-bdd6-3278c3a37d2b_size870x1142.jpg",
+   "ad": "Erkek Klasik Yaka Pamuklu Uzun Kollu Kareli Gömlek",
+   "k": "gomlek",
+   "rol": "ust"
+  },
+  {
+   "img": "https://a53e12-mns.akinoncloudcdn.com/products/2025/10/23/825756/c2ca8a3f-6e84-4521-82f0-c680d1ed86b1.jpg",
+   "ad": "Slim Fit Streç Jean Pantolon",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-10/26/102717071_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot EASTON 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-27-erkek-dissiz": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/08/3283250/dc9b7482-9a66-4190-bdd6-3278c3a37d2b_size870x1142.jpg",
+   "ad": "Erkek Klasik Yaka Pamuklu Uzun Kollu Kareli Gömlek",
+   "k": "gomlek",
+   "rol": "ust"
+  },
+  {
+   "img": "https://a53e12-mns.akinoncloudcdn.com/products/2025/10/23/825756/c2ca8a3f-6e84-4521-82f0-c680d1ed86b1.jpg",
+   "ad": "Slim Fit Streç Jean Pantolon",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-10/26/102717071_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot EASTON 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-28-erkek": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/10/3269916/c4770761-e0e6-4421-96aa-52176234950a_size870x1142.jpg",
+   "ad": "Erkek Cepli Uzun Kollu Düğmeli Dar Kalıp Kruvaze Yaka Kaşe Kaban",
+   "k": "mont",
+   "rol": "dis"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/11/13/3324307/296aa4eb-6dda-42a8-9603-058541366803_size870x1142.jpg",
+   "ad": "Erkek Bisiklet Yaka Uzun Kollu Desenli Triko Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/10/02/3306466/3f8af210-db3b-4785-9a2d-4bd122532c07_size870x1142.jpg",
+   "ad": "Erkek Cepli Normal Bel Pamuklu Vintage Straight Fit Jean Pantolon",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-10/20/102718191_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot NEROSA 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-28-erkek-dissiz": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/11/13/3324307/296aa4eb-6dda-42a8-9603-058541366803_size870x1142.jpg",
+   "ad": "Erkek Bisiklet Yaka Uzun Kollu Desenli Triko Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/10/02/3306466/3f8af210-db3b-4785-9a2d-4bd122532c07_size870x1142.jpg",
+   "ad": "Erkek Cepli Normal Bel Pamuklu Vintage Straight Fit Jean Pantolon",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-10/20/102718191_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot NEROSA 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-29-erkek": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/11/19/3332202/4ef71d6f-d1b7-4e6a-a261-e5786c707246_size870x1142.jpg",
+   "ad": "Erkek Uzun Kollu Cepli Düğmeli Kruvaze Kaşe Kaban",
+   "k": "mont",
+   "rol": "dis"
+  },
+  {
+   "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/312580_0.jpeg",
+   "ad": "Regular Fit Yuvarlak Yaka Düz Erkek Kirmizi Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/265161_0.jpeg",
+   "ad": "Slim Fit Düşük Bel Dar Paça Erkek Lacivert Jean Pantolon",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-10/20/102716889_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot KAVEN 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-29-erkek-dissiz": [
+  {
+   "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/312580_0.jpeg",
+   "ad": "Regular Fit Yuvarlak Yaka Düz Erkek Kirmizi Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/265161_0.jpeg",
+   "ad": "Slim Fit Düşük Bel Dar Paça Erkek Lacivert Jean Pantolon",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-10/20/102716889_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot KAVEN 6PR",
    "k": "bot",
    "rol": "ayak"
   }
