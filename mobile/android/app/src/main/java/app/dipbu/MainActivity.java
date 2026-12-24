@@ -46,7 +46,8 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void handleOnBackPressed() {
                 WebView w = getBridge() == null ? null : getBridge().getWebView();
-                if (w != null && w.canGoBack()) w.goBack(); else moveTaskToBack(true);
+                // goBack(), dokunulmadan açılmış kayıtları atlayabilir: bildirimden açılan ürünün altındaki Favoriler atlanmasın
+                if (w != null && w.canGoBackOrForward(-1)) w.goBackOrForward(-1); else moveTaskToBack(true);
             }
         });
 

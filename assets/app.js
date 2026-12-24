@@ -888,10 +888,22 @@
   const bilHref = v => v.kb ? "#/favoriler?s=kombin" : v.yol && /^#\//.test(v.yol) ? v.yol : v.p ? "#/dipbu?p=" + encodeURIComponent(v.p) + (BRANDS[v.s] && PMAP[v.kt] ? "&mz=" + v.s + "&kt=" + v.kt : "") :
     v.s && v.b && BRANDS[v.s] ? "#/marka/" + v.s + "?b=" + encodeURIComponent(v.b) + (v.k === "kadin" || v.k === "erkek" ? "&k=" + v.k : "") : "#/";
   // Bildirime ya da listedeki satıra dokununca: o ürün, o kombin ya da kampanyanın sayfası
-  function bilAc(v, id) {
+  function bilAc(v, id, disardan) {   // disardan: telefonun bildiriminden gelindi (listeden açılınca geri, listeye döner)
     if (id && !BIL.ac.includes(+id)) { BIL.ac.push(+id); save("ir-bil", BIL); }
     const k = v.kb && KOMBINLER.find(x => x.id === v.kb);
-    if (k) kombinAc(k); else go(bilHref(v));
+    if (k) kombinAc(k); else if (disardan && v.p && !v.kb && !v.yol) dusenAc(v); else go(bilHref(v));
+  }
+  /* Fiyatı düşen favori ürün (telefona gelen bildirim, ana sayfadaki yeşil kutu): ürünün sayfası açılır, altına Favoriler konur; geri orada kalır.
+     Ürün tükendi ya da listeden kalktıysa doğrudan Favoriler. Dosyası henüz inmemiş üründe bu, sayfası yüklenince anlaşılır (scrItem). */
+  let DUSEN = "";
+  function dusenAc(v) {
+    findsRaw(); const x = urunId(v.p);
+    if (x && x.tuk) { go("#/favoriler"); return; }
+    DUSEN = x ? "" : v.p; ustuneAc("#/favoriler", bilHref(v));
+  }
+  function dusenYok(id) {
+    if (DUSEN !== id) return; DUSEN = "";
+    setTimeout(() => { if (parse(routeNow()).params.p === id) { goBack("#/favoriler"); if (KS.index !== "bad" && KS.gizli !== "bad") toast("Bu ürün artık listede yok"); } }, 0);
   }
   function kombinAc(k) {
     if (AI.kb && AI.kb.kid === k.id) { AI.odak = true; aiAcGeri(); return; }   // zaten açık: yine panoya kayar
@@ -919,7 +931,7 @@
   if (PUSH) {
     try {
       // Olay, betik yüklenirken gelebilir: hesap ve kombinler hazır olunca işlenir
-      PUSH.addListener("notificationActionPerformed", ev => { const dd = (ev && ev.notification && ev.notification.data) || {}; setTimeout(() => bilAc(dd, dd.n), 0); });
+      PUSH.addListener("notificationActionPerformed", ev => { const dd = (ev && ev.notification && ev.notification.data) || {}; setTimeout(() => bilAc(dd, dd.n, true), 0); });
       PUSH.addListener("notificationReceived", ev => { bilCek(true); if (PLATFORM === "android") bilSerit((ev && ev.notification) || {}); });
       PUSH.addListener("tokenReceived", () => { if (pushSt.g) bilKayitZamanla(); });   // bildirim adresi yenilendi
     } catch (e) {}
@@ -2406,6 +2418,11 @@
     if (RN[a.dataset.rn] && RN[a.dataset.rn].kat) katNot(RN[a.dataset.rn], true);
     if (!a.classList.contains("on")) { renkGecis = true; goReplace(a.getAttribute("href")); }
   }, true);
+  // "Fiyat düştü" kutusu: adı yazan ürün açılır, geri Favoriler'e döner (ötekiler orada)
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("[data-dusen]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); e.stopPropagation(); dusenAc({ p: a.dataset.dusen });
+  }, true);
   // Kimliğinden ürün: Dipbu listesi, inmiş katalog, indirimi bitmiş ama satışta olan (sepetten açılan) ürün. Ürün sayfası ve düğmeleri ortak kullanır
   const indirimsizVar = u => { const x = INDIRIMSIZ[u]; return x && !x.tuk ? x : null; };   // indirimi biten ürün favoride durur, mağazada tükenen durmaz
   const urunId = id => FBYID[id] || KBYID[id] || Object.values(INDIRIMSIZ).find(y => y.id === id) || null;
@@ -2422,6 +2439,7 @@
     if (!x) { const su = Object.keys(katSnap).find(u => pidOf(u) === id); if (su) { x = katCanli(su); if (!x && katBekliyor(su)) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; } }
     if (!x) { x = gizliId(id); if (x === undefined) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; }
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
+    if (!x) dusenYok(id); else if (DUSEN === id) DUSEN = "";
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir.", "#/dipbu", "İndirimli ürünlere dön") };
     loadDetail(x.s); anlSor(x); const an = anlOf(x);
     const D = Object.assign({}, detailOf(x) || {}), st = D.st || {};
@@ -3134,7 +3152,7 @@
     // Favorilerde fiyatı düşenler: favoriye eklendiği andaki fiyata göre (kullanıcıyı geri getiren en güçlü neden)
     const byU = {}; if (!window.DIPBU_ILK) findsRaw().forEach(x => { byU[x.u] = x; });
     const dusen = [...likes].map(u => byU[u]).filter(x => x && likeP[x.u] > 0 && x.eff <= likeP[x.u] * 0.99);
-    const favNot = dusen.length ? '<a class="favdrop" href="#/favoriler"><b>Favorilerindeki ' + dusen.length + " üründe fiyat düştü</b><span>" + esc(dusen[0].b + " " + dusen[0].n).slice(0, 60) + ": " + tlx(likeP[dusen[0].u]) + " → " + tlx(dusen[0].eff) + "</span>" + I.chev + "</a>" : "";
+    const favNot = dusen.length ? '<a class="favdrop" href="#/favoriler" data-dusen="' + dusen[0].id + '"><b>Favorilerindeki ' + dusen.length + " üründe fiyat düştü</b><span>" + esc(dusen[0].b + " " + dusen[0].n).slice(0, 60) + ": " + tlx(likeP[dusen[0].u]) + " → " + tlx(dusen[0].eff) + "</span>" + I.chev + "</a>" : "";
     let ekler = "";
     if (akis) {
       const sm = cartStores(), sepU = new Set(cart.map(c => c.u)), zv = tasteScorer();
@@ -3977,7 +3995,7 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && UYE && Date.now() - (UYE.at || 0) > 60e3) esitle(true); });
   esKanca = k => { if (k === "ir-sohbet" && !sbUyguluyor) sohbetZamanla(); if (UYE && ES_ANAHTAR[k] && !esUyguluyor) esitleZamanla(); };
   if (window.DIPBU_TEST) window.DIPBU_TEST.uyeGir = sg => girisBaslat(sg);
-  if (window.DIPBU_TEST) window.DIPBU_TEST.bil = { cek: bilCek, kayit: bilKayit, durum: () => BIL, push: () => pushSt, pidOf };
+  if (window.DIPBU_TEST) window.DIPBU_TEST.bil = { cek: bilCek, kayit: bilKayit, durum: () => BIL, push: () => pushSt, pidOf, urun: id => urunId(id) };
   if (window.DIPBU_TEST) window.DIPBU_TEST.uye = { giris: uyeGiris, esitle, birlestir, durum: () => UYE };
   /* ===== Haklar: Mankende gör ve fotoğraf hakları, Dipbu Plus, jeton, davet kodu ve ölçüm (sunucu: api/hak.js) =====
      Uygulama ücretsiz; yalnızca görsel başına yapay zekâ maliyeti çıkaran Mankende gör sayılır (üyeye haftada 3). Fotoğraf
@@ -8851,6 +8869,18 @@
     PG.yerinde = ust;   // pencere kaydının yerine yazıldı: ayrılınan sayfanın görüntüsü pencere açılmadan önce alındı
     history[ust ? "replaceState" : "pushState"](null, "", urlOf(h)); onRoute(); PG.yerinde = false;
   }
+  /* h açılır, geçmişte altına alt konur: üç geri yolu da (düğme, iPhone'da kenardan kaydırma, Android geri tuşu) önce alt'a döner.
+     iPhone kenardan geride alttaki sayfanın görüntüsünü ekrandan alır: orada alt bir an çizilmeden h'ye geçilmez. */
+  function ustuneAc(alt, h) {
+    if (trEl()) avTaraDur(AVT);
+    if (PG.ust || PG.geri) { PG.is = () => ustuneAc(alt, h); closeSheet(true); pencereBirak(); return; }
+    if (routeNow() === h) return;
+    const ac = () => { if (routeNow() === alt) go(h); };
+    go(alt);
+    if (NATIVE && NP.DipbuGeri) { let n = 0; const bak = () => { if (current === alt) requestAnimationFrame(() => requestAnimationFrame(ac)); else if (++n < 40) setTimeout(bak, 25); }; bak(); }
+    else if (current === alt) ac();
+    else window.addEventListener("hashchange", ac, { once: true });      // uygulamada sayfa bu olayla çizilir; dinleyicimiz ondan sonra çalışır
+  }
   function goReplace(h) {     // geçmişe eklemeden git: geçmişteki son kayıt bu adres olur (yığın da öyle)
     h = kEkle(h);
     if (PG.geri) { PG.is = () => goReplace(h); return; }
@@ -9532,7 +9562,7 @@
     // Bildirime dokununca ilgili kampanyayı aç
     if (NP.LocalNotifications) NP.LocalNotifications.addListener("localNotificationActionPerformed", a => {
       const x = (a && a.notification && a.notification.extra) || {}, k = x.key;
-      if (x.bil) { setTimeout(() => bilAc(x.bil, x.bil.n), 0); return; }
+      if (x.bil) { setTimeout(() => bilAc(x.bil, x.bil.n, true), 0); return; }
       if (k && BYKEY[k]) go("#/kampanya/" + k);
     });
     // Mağaza bağlantıları uygulama içi tarayıcıda açılır (Bitti ile Dipbu'ya dönülür)

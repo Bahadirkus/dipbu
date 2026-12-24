@@ -2922,13 +2922,37 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     t.w.history.pushState(null, "", "/bildirimler"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(400);
     await tikla(t, '.bil-r[data-bil="2"]', 700); bak("bildirim (site): kombin satırı o kombini açar", t.w.location.pathname === "/ai" && t.w.DIPBU_TEST.ai.durum().kb.kid === "kbt1", t.w.location.pathname);
     bak("bildirim (site): JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
+    // "Fiyat düştü" kutusu (site): adı yazan ürün açılır, geri Favoriler'e, bir daha geri ana sayfaya; ürün o arada tükendiyse doğrudan Favoriler
+    { const k0 = await ac("/", once()), ids = [...k0.d.querySelectorAll('.pcard[href*="p="]')].slice(0, 2).map(c => new URLSearchParams(c.getAttribute("href").split("?")[1]).get("p")), xs = ids.map(i => k0.w.DIPBU_TEST.bil.urun(i)); k0.w.close();
+      const f = await ac("/", once(w => { w.localStorage.setItem("ir-like", JSON.stringify(xs.map(x => x.u))); w.localStorage.setItem("ir-likep", JSON.stringify(Object.fromEntries(xs.map(x => [x.u, x.eff * 2])))); }));
+      const kutu = () => f.d.querySelector(".favdrop"), yer = () => f.w.location.pathname + f.w.location.search, yazi = (kutu() || {}).textContent || "", ana = yer();
+      await tikla(f, kutu(), 500); const u1 = yer(), acik = !!f.d.querySelector(".it") && f.d.querySelector(".it").textContent.includes(xs[0].n);
+      await tikla(f, ".appbar [data-back]", 500); const g1 = yer(), iki = f.d.querySelectorAll("#app .pcard").length; f.w.history.back(); await bekle(500); const g2 = yer();
+      bak("fiyat düştü kutusu: adı yazan ürün açılır, geri Favoriler'e (ikisi de orada), sonra ana sayfaya", /2 üründe fiyat düştü/.test(yazi) && yazi.includes(xs[0].n.slice(0, 20)) && u1 === "/dipbu?p=" + ids[0] && acik && g1 === "/favoriler" && iki === 2 && g2 === ana, [yazi, u1, g1, iki, g2].join(" · "));
+      const x = f.w.DIPBU_TEST.bil.urun(ids[0]); x.tuk = 1; await tikla(f, kutu(), 500); bak("fiyat düştü kutusu: ürün tükendiyse doğrudan Favoriler", yer() === "/favoriler", yer()); delete x.tuk;
+      bak("fiyat düştü kutusu: JS hatası yok", !f.hatalar.length, f.hatalar.join(" · ")); f.w.close(); }
+    // Fiyat bildirimine dokununca: ürün, altında Favoriler (iOS'ta kenardan geri eklentisi varken Favoriler bir an çizilir, sonuç aynı)
+    const fiyatBil = async (a, dokun) => {
+      const W = a.w, h = () => W.location.hash, r = {}, kadar = async f => { for (let i = 0; i < 40 && !f(); i++) await bekle(100); return !!f(); };
+      W.location.hash = "#/"; await kadar(() => a.d.querySelector('.pcard[href*="p="]')); const id = new URLSearchParams(a.d.querySelector('.pcard[href*="p="]').getAttribute("href").split("?")[1]).get("p");
+      W.location.hash = "#/kategoriler"; await kadar(() => a.d.querySelector("a.kt"));
+      dokun({ p: id, u: "https://x", n: "7" }); r.urun = await kadar(() => h().includes("p=" + id) && a.d.querySelector(".it"));
+      a.d.querySelector(".appbar [data-back]").click(); r.geri = await kadar(() => h() === "#/favoriler" && !a.d.querySelector(".it"));
+      W.history.back(); r.once = await kadar(() => h() === "#/kategoriler");
+      W.location.hash = "#/"; await kadar(() => a.d.querySelector("[data-fsrt]")); a.d.querySelector("[data-fsrt]").click(); await kadar(() => a.d.getElementById("sheet"));
+      dokun({ p: id, u: "https://x" }); r.pencere = await kadar(() => h().includes("p=" + id) && a.d.querySelector(".it") && !a.d.getElementById("sheet"));
+      W.history.back(); r.pencere = r.pencere && await kadar(() => h() === "#/favoriler"); W.history.back(); r.pencere = r.pencere && await kadar(() => /^#\/(\?|$)/.test(h()));
+      dokun({ p: "abc12", s: "koton", u: urun }); await bekle(1500); r.kalkan = await kadar(() => h() === "#/favoriler" && !/artık listede yok/.test(a.d.getElementById("app").textContent));
+      W.location.hash = "#/kategoriler"; await bekle(300); const x = W.DIPBU_TEST.bil.urun(id); x.tuk = 1; dokun({ p: id, u: "https://x" }); await bekle(500); r.tukendi = h() === "#/favoriler"; delete x.tuk;
+      return r;
+    };
     // Uygulama: iOS ve Android
     const ozet = {};
     for (const plat of ["ios", "android"]) {
       istek.length = 0; const cagri = [], din = {}; let izin = "granted";
       const FM = { addListener: (ad, f) => { din[ad] = f; return { remove() {} }; }, requestPermissions: async () => { cagri.push("izin"); return { receive: izin }; }, checkPermissions: async () => ({ receive: izin }), getToken: async () => ({ token: "tok" }),
         deleteToken: async () => { cagri.push("adresSil"); }, subscribeToTopic: async o => { cagri.push("+" + o.topic); }, unsubscribeFromTopic: async o => { cagri.push("-" + o.topic); } };
-      const a = await ac("/", once(w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: { FirebaseMessaging: FM } }; }));
+      const a = await ac("/", once(w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: Object.assign({ FirebaseMessaging: FM }, plat === "ios" ? { DipbuGeri: { izin: async () => {} } } : {}) }; }));
       const kay = () => istek.filter(i => i.y === "/bildirim/kayit").map(i => i.g), an = tur => a.d.querySelector('[data-bil-anahtar="' + tur + '"]'), konu = "u_" + a.w.DIPBU_TEST.bil.pidOf(urun);
       a.w.location.hash = "#/profil"; await bekle(400);
       const r = {}; r.kapali = an("fiyat").getAttribute("aria-checked") + an("kampanya").getAttribute("aria-checked"); r.izinsiz = cagri.length + kay().length;
@@ -2943,12 +2967,13 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       r.kapat = k3.fiyat === false && k3.kampanya === false && !k3.token && cagri.includes("-" + konu) && cagri.includes("adresSil") && an("kampanya").getAttribute("aria-checked") === "false";
       izin = "denied"; await tikla(a, an("fiyat"), 400); r.red = an("fiyat").getAttribute("aria-checked") === "false" && /Ayarlar/.test(a.d.getElementById("toast").textContent);
       din.notificationActionPerformed({ notification: { data: { yol: "#/urun/bot?k=kadin", n: "3" } } }); await bekle(500); r.acKampanya = /^#\/urun\/bot/.test(a.w.location.hash);
-      din.notificationActionPerformed({ notification: { data: { p: "abc12", s: "koton", u: urun } } }); await bekle(400); r.acUrun = /^#\/dipbu\?p=abc12/.test(a.w.location.hash);
+      const fy = await fiyatBil(a, d => din.notificationActionPerformed({ notification: { data: d } })); r.acUrun = fy.urun; r.fiyat2 = fy;
       din.notificationActionPerformed({ notification: { data: { s: "koton", b: "g:M", k: "kadin" } } }); await bekle(400); r.acAlarm = /^#\/marka\/koton\?b=g%3AM&k=kadin/.test(a.w.location.hash);
       din.notificationActionPerformed({ notification: { data: { kb: "kbt1", n: "2" } } }); await bekle(700); r.acKombin = a.w.location.hash === "#/ai" && a.w.DIPBU_TEST.ai.durum().kb.kid === "kbt1";
       r.hata = a.hatalar.join(" · "); ozet[plat] = r; a.w.close();
     }
     const i = ozet.ios;
+    for (const pl of ["ios", "android"]) { const f = ozet[pl].fiyat2; bak("fiyat bildirimi (" + pl + "): ürün açılır, geri Favoriler'e, sonra önceki sayfaya; açık pencerede de; kalkan üründe doğrudan Favoriler", f.urun && f.geri && f.once && f.pencere && f.kalkan && f.tukendi, JSON.stringify(f)); }
     bak("bildirim (uygulama): iki anahtar da kapalı gelir, açılışta izin istenmez, kayıt gitmez", i.kapali === "falsefalse" && i.izinsiz === 0, JSON.stringify(i));
     bak("bildirim (uygulama): kampanya anahtarı önce açık onay metnini gösterir; Vazgeç hiçbir şey açmaz", i.onay && i.vazgec);
     bak("bildirim (uygulama): onaylayınca yalnızca kampanya açılır, fiyat alarmı kapalı kalır", i.kampanya);
