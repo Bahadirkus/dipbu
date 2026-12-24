@@ -9,7 +9,7 @@ import * as D from "../../api/denetim.js"; import * as MASKE from "../../api/mas
 const { CF_TOKEN, CF_HESAP } = process.env, KOK = path.resolve(import.meta.dirname, "../.."), EN_COK = +(process.env.EN_COK || 30);
 if (!CF_TOKEN || !CF_HESAP) { console.error("CF_TOKEN / CF_HESAP yok"); process.exit(1); }
 // Worker kodu Node'da: yalnızca Cloudflare'e özgü içe aktarmalar çıkarılır, istem/pano/üretim işlevleri olduğu gibi kullanılır
-const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nconst { maskeler, yerlestir, ortu } = globalThis.MASKE;\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM, BAS_KIRP_GK };\n";
+const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nconst { maskeler, yerlestir, ortu } = globalThis.MASKE;\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM, BAS_KIRP_GK, avatarYuzu };\n";
 globalThis.MASKE = MASKE;
 const gecici = path.join(fs.mkdtempSync("/tmp/mnk-"), "manken.mjs"); fs.writeFileSync(gecici, kaynak);
 const M = await import(pathToFileURL(gecici));
@@ -38,18 +38,20 @@ const yalniz = new Set(String(process.env.YALNIZ || "").split(/\s+/).filter(Bool
 const S = JSON.parse(fs.readFileSync(path.join(KOK, "tools/manken-testi", process.env.SET || "set-canta.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.id))
   .flatMap(x => String(VAR ? "0" : process.env.TOHUM_EK || "0").split(/\s+/).map(e => +e ? Object.assign({}, x, { id: x.id + "+" + e, tohum: x.tohum + +e }) : x));
 for (const x of S) for (const u of x.urunler) if (u.maske) MSK.set(new URL(u.img).toString(), u.maske);
-const taban = {}; let usd = 0, ok = 0;
+const taban = {}, tamTaban = {}, KENDI = !!process.env.KENDINDE;   // KENDINDE=1: Kendinde gör'ün düzeni (yüz panoda, ürün yarım panoda); kişi yerine sabit manken
+const EKI = /KENDINDE_EK = "([^"]*)"/.exec(fs.readFileSync(path.join(KOK, "api/avatar.js"), "utf8"))[1]; let usd = 0, ok = 0;
 for (const c of ["kadin", "erkek"]) { const r = await fetch("https://dipbu-api.dipbu-app.workers.dev/manken/taban/" + c + "/" + M.TABAN_TOHUM[c] + ".jpg"); if (!r.ok) throw new Error("taban " + r.status);
-  taban[c] = await sharp(Buffer.from(await r.arrayBuffer())).resize(378, 504, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer(); }
+  tamTaban[c] = new Uint8Array(await r.arrayBuffer()); taban[c] = await sharp(Buffer.from(tamTaban[c])).resize(378, 504, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer(); }
 console.log("istem sürümü " + M.ISTEM_SURUM + " · " + S.length + " kombin");
 const biri = async x => {
   try {
     const ist = M.mankenIstek({ cins: x.cins, urunler: x.urunler }, ["atki", "kemer"], 2); if (typeof ist === "string") throw new Error(ist);
     const P = M.panolar(ist.urunler, DEN), T = new Map();
     if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, D.adDuzelt(h, D.tarifCoz(u, await sorgu(D.tarifIstek({ ...u, ad: h.ad }, adres(r.veri, r.tip.split(";")[0]), true))))); const y = D.turu(u, T.get(u)); if (y) u.tur = y; }));
-    const B = VAR ? [] : await Promise.all(P.map(p => M.pano(env, p, DEN ? M.BAS_KIRP_GK : 0))); let den = 1;
+    const yy = KENDI ? M.yuzYeri(P) : null, yuz = yy ? await M.avatarYuzu(env, tamTaban[x.cins]) : null;
+    const B = VAR ? [] : await Promise.all(P.map((p, i) => M.pano(env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, DEN ? M.BAS_KIRP_GK : 0))); let den = 1;
     if (process.env.KURU) { B.forEach((b, i) => fs.writeFileSync(path.join(process.env.KURU, x.id + "-" + i + ".jpg"), b)); ok++; return; }   // yalnız panolar yazılır, model çağrılmaz
-    const f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(env, M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : ""), [taban[x.cins], ...B], x.tohum);
+    const f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(env, M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : "") + (yuz ? " " + EKI.replace("{yer}", yy.yer) : ""), [taban[x.cins], ...B], x.tohum);
     den = f.deneme;
     const tam = adres(f.veri, "image/jpeg"), yakin = async rol => { const m = await sharp(Buffer.from(f.veri)).metadata(), [us, al, ya] = D.BOLGE[rol];
       return adres(await sharp(Buffer.from(f.veri)).extract({ left: Math.round(m.width * ya), top: Math.round(m.height * us), width: Math.round(m.width * (1 - 2 * ya)), height: Math.round(m.height * (1 - us - al)) }).resize({ width: 640 }).jpeg({ quality: 88 }).toBuffer(), "image/jpeg"); };

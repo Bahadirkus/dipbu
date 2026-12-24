@@ -106,9 +106,11 @@ class Ayirici:
         if sec:
             M, iyi = self.birles(im, E, [n[2] for n in sec], kat)
             if iyi: return "tam", kodla(M)
-        G = self.adla(im, "skirt" if S == ETEK else "shorts" if kat == "pantolon" and "şort" in ad.lower() else AD[kat]); k = []
+        if kat == "aksesuar": N = []
+        G = self.adla(im, "skirt" if S == ETEK else "shorts" if kat == "pantolon" and "şort" in ad.lower() else AD[kat])
+        k = []
         for b_, p in G[:4]:
-            if (b_[2] - b_[0]) * (b_[3] - b_[1]) > .012 * W * H and all(ortusme(b_, c) < .5 for c in k) and (not k or (kat in ("ayakkabi", "bot") and len(k) < 2)): k.append(b_)
+            if (b_[2] - b_[0]) * (b_[3] - b_[1]) > .012 * W * H and not k: k.append(b_)
         if k:
             M2, iyi = self.birles(im, E, k, kat)
             if iyi: return "tam", kodla(M2)

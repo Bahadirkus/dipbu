@@ -10,6 +10,7 @@ on:
       yalniz: { description: "Yalnızca bu kombinler (ör. c1 c4); boş = hepsi", required: false, default: "" }
       tohum: { description: "Tohum farkları (ör. 0 100 200): aynı kombin her biriyle bir kez", required: false, default: "0" }
       maskesiz: { description: "1: ürün maskesi kullanılmaz (öncesi)", required: false, default: "" }
+      kendinde: { description: "1: Kendinde gör düzeni (yüz panoda)", required: false, default: "" }
       en_cok: { description: "En çok üretim", required: false, default: "30" }
 permissions:
   contents: read
@@ -39,6 +40,7 @@ jobs:
           SET: ${{ inputs.set }}
           YALNIZ: ${{ inputs.yalniz }}
           TOHUM_EK: ${{ inputs.tohum }}
+          KENDINDE: ${{ inputs.kendinde }}
           MASKESIZ: ${{ inputs.maskesiz }}
           EN_COK: ${{ inputs.en_cok }}
         run: node tools/manken-testi/olcum.mjs

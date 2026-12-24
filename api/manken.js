@@ -33,7 +33,7 @@ import { yuzNakli } from "./yuz-nakil.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "12";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
+const ISTEM_SURUM = "13";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_KIRP_GK = 0.15, BAS_ROL = /^(ust|dis|ceket)$/;
@@ -189,6 +189,7 @@ function katman(P) {
   const bul = r => { for (let i = 0; i < P.length; i++) { const j = P[i].findIndex(u => u.rol === r); if (j >= 0) return { ad: ad(P[i][j]), yer: "image " + (i + 1) + (P[i].length >= 3 ? " " + KOSE[j] : P[i].length === 2 ? (j ? " on the right" : " on the left") : "") }; } };
   const d = bul("ceket") || bul("dis"), u = bul("ust") || bul("tek");
   return "Every product photo is the source of only its own one product: the other clothes worn by the person in that photo are not used. " +
+    "Some products are cut out of their photo and placed on white: ragged edges, gaps and missing parts come from the cutting and are not part of the design; draw the product whole and clean. " +
     (d && u ? "The " + d.ad + " is worn open. Under it the person wears the " + u.ad + " from " + u.yer + ", clearly visible, with its own colour and pattern; the clothes that are seen under the " + d.ad + " in " + d.yer + " and the grey top of image 0 are replaced by this " + u.ad + ". " : "");
 }
 export function istem(cins, P, tarif_) {   // tarif_: ürün fotoğraflarından okunan biçim (api/denetim.js cumle)
