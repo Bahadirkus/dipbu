@@ -10,4 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: cd mobile && npm install --no-audit --no-fund && node build-www.js && npx cap sync ios
-      - run: cd mobile/ios/App && xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error|warning: .*CapacitorView|BUILD" | tail -30; exit ${PIPESTATUS[0]}
+      - run: |
+          cd mobile/ios/App
+          set +e; xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > /tmp/x.txt 2>&1; K=$?
+          grep -E "error:|CapacitorView.*warning:|BUILD" /tmp/x.txt | sort -u | tail -30; exit $K
