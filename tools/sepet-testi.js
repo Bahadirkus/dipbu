@@ -648,6 +648,41 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     if (d.getElementById("rz")) d.getElementById("rz").checked = true; p.w.DIPBU_DRV({ run: run + "p", devam: 1, store: "sportive", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 16 && !gon; t++) await bekle(500);
     bak("Sportive: onaydan sonra Devam et aynı formdan sürer", gon >= 1 && bas === 1, bas + " " + gon + " " + kayit(p)); await son(p);
   })());
+  // Puma (24 Aralık, geniş ekran): sürücünün tanımadığı şehir / ilçe kutuları boş kaldı, "zorunlu" dendi. Hata yazısının kutusu doldurulup yeniden basılır; dolmuyorsa eksik alanın adı söylenir
+  for (const dolar of [1, 0]) is.push((async () => {
+    const F = (ad, id, l) => '<div class="field"><label>' + ad + '</label><select id="' + id + '" tabindex="-1"><option value="">Seçiniz</option>' + l.map((x, i) => '<option value="' + (i + 1) + '">' + x + "</option>").join("") + '</select><div class="h"></div></div>';
+    const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label>' + F("Şehir", "x1", dolar ? ["İzmir", ADR.il] : ["İzmir"]) + F("İlçe", "x2", ["Konak", ADR.ilce]) + '<button type="button">Devam Et</button></form>', { store: "puma" }), d = p.w.document, b = say(p, "button");
+    d.querySelector("button").addEventListener("click", () => { let ok = 1; d.querySelectorAll(".field").forEach(f => { const v = f.querySelector("select").value; if (!v) ok = 0; f.querySelector(".h").textContent = v ? "" : "Bu alanı doldurmak zorunludur."; }); if (ok) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
+    p.basla(); const bitti = () => dolar ? /kart adimi/.test(kayit(p)) : p.msj.includes("manual"); for (let t = 0; t < 60 && !bitti(); t++) await bekle(500);
+    bak("tanınmayan zorunlu şehir/ilçe: " + (dolar ? "doldurulup ilerlenir" : "listede yoksa adı söylenir"), bitti() && (dolar || /Eksik kalan: il[,.]/.test(d.body.textContent) && !d.getElementById("x1").value), b.n + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p) + " " + (d.getElementById("dipbu-serit") || {}).textContent); await son(p);
+  })());
+  // Sepetten sil: düğme çalışmıyorsa sayfa bir kez yeniden açılır, yine çalışmıyorsa eski ürünle ödemeye gidilmez; favori listesinden silinmez
+  for (const [ad, once, html, bek] of [["düğme boşa basılıyor: yeniden açılır", 0, "", /silme ise yaramadi, sepet yeniden aciliyor/], ["ikinci kez: durulur", 1, "", /bosaltma durdu: Mağazanın sepetinde önceden kalan/], ["çalışan düğme", 0, "sil", /sepet bos \(1 silme\)/], ["favoriye dokunulmaz", 0, "fav", /sepet bos \(1 silme\)/]]) is.push((async () => {
+    const run = "sl" + Math.random(), p = sayfa("https://magaza.test/sepet", '<main><section>' + (html === "fav" ? '<div><img src="b.jpg"><span>50 TL</span><button id="f" class="remove-favorite">Sil</button></div>' : "") + '<div class="u"><img src="a.jpg"><a href="/bot">Bot</a><span>100 TL</span><button id="r">Ürünü kaldır</button></div></section></main>', yazi), d = p.w.document; let fav = 0;
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "bos", it: [{ st: "", err: "", nav: 0 }], silYen: once, cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} })); if (html) d.getElementById("r").addEventListener("click", () => { d.querySelector("main").innerHTML = "Sepetiniz boş"; }); if (html === "fav") d.getElementById("f").addEventListener("click", () => fav++);
+    p.w.DIPBU_DRV({ run, store: "puma", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 50 && !bek.test(kayit(p)); t++) await bekle(500);
+    bak("sepetten sil: " + ad, bek.test(kayit(p)) && !fav, fav + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
+  })());
+  // M&S (24 Aralık): "Ertesi Gün" 149,99 seçili geldi, standart 99,99. En ucuz adrese teslim seçilir; mağazadan teslim, okunamayan ücret ve kullanıcının seçimi değişmez
+  { const O = (ad, u, sec) => [ad, u, sec], M = O("Mağazadan Teslimat", "ÜCRETSİZ"), S = O("Standart Gönderi", "99,99 TL <small>3.500 TL Üzeri Siparişlerde Ücretsiz</small>"), E = O("Ertesi Gün Teslimat", "149,99 TL <small>5.000 TL Üzeri Siparişlerde Ücretsiz</small>", 1);
+    for (const [ad, l, bek, el] of [["standart seçilir", [M, S, E], "1"], ["eşik geçildi, standart ücretsiz", [M, O("Standart Gönderi", "Ücretsiz"), E], "1"], ["seçim yok: ücretsiz standart", [M, O("Standart Gönderi", "Ücretsiz"), O("Ertesi Gün", "149,99 TL")], "1"], ["ücret okunamıyor: dokunulmaz", [M, O("Standart Gönderi", ""), E], "2"], ["kullanıcı seçti: dokunulmaz", [M, S, E], "2", 1]]) is.push((async () => {
+      const run = "kg" + Math.random(), p = odeme("<p>" + ADR.adres + "</p>" + l.map((x, i) => '<div class="o"><div><input type="radio" name="shipping" value="' + i + '"' + (x[2] ? " checked" : "") + "></div><div>" + x[0] + "</div><div>" + x[1] + "</div></div>").join("") + '<form><label>Kart Numarası<input name="card_number"></label></form>', { store: "ms", run }), d = p.w.document; if (el) p.w.sessionStorage.setItem("dipbuKargoEl", run);
+      const ek = ad.startsWith("seçim yok"); if (ek) { d.querySelector("form").remove(); d.body.insertAdjacentHTML("beforeend", '<button id="g">Devam Et</button>'); d.getElementById("g").addEventListener("click", () => { d.getElementById("g").outerHTML = '<form><input name="card_number"></form>'; }); }
+      p.basla(); for (let t = 0; t < 30 && !p.msj.includes("pay"); t++) await bekle(500);
+      const c = d.querySelector("[name=shipping]:checked"); bak("kargo: " + ad, p.msj.includes("pay") && c && c.value === bek, (c && c.value) + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+    })());
+  }
+  // Yurt dışına aktarım ve kişisel veri onayı hiçbir mağazada kullanıcı adına verilmez (24 Aralık, M&S): zorunlu değilse onaysız ilerlenir, zorunluysa ya da mağaza ilerletmiyorsa kullanıcıya söylenir. Aydınlatma metni yine işaretlenir
+  for (const [ad, etiket, zorunlu, kabul] of [
+    ["zorunlu değil, mağaza kabul ediyor", "Kişisel verilerimin yurt dışına aktarılmasını kabul ediyorum", 0, 1],
+    ["zorunlu değil, mağaza ilerletmiyor", "Kişisel verilerimin yurtdışına aktarılmasını okudum, onaylıyorum", 0, 0],
+    ["zorunlu", "Yurt içi ve dışına aktarım metnini okudum, kabul ediyorum", 1, 0],
+    ["kişisel veri rızası", "Kişisel verilerimin işlenmesine onay veriyorum, sözleşme", 1, 0]]) is.push((async () => {
+    const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label><input type="checkbox" id="rz"' + (zorunlu ? " required" : "") + '>' + etiket + '</label><label><input type="checkbox" id="ay">Kişisel verilerin işlenmesine ilişkin aydınlatma metnini okudum, kabul ediyorum</label><button type="button">Devam Et</button></form>', { store: "ms" }), d = p.w.document, b = say(p, "button"), rz = d.getElementById("rz"), ay = d.getElementById("ay"); let rzTik = 0; rz.addEventListener("click", () => rzTik++);
+    d.querySelector("button").addEventListener("click", () => { if (kabul) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
+    p.basla(); const bitti = () => kabul ? /kart adimi/.test(kayit(p)) : p.msj.includes("manual"); for (let t = 0; t < 40 && !bitti(); t++) await bekle(500);
+    bak("veri onayı kullanıcının: " + ad, bitti() && rzTik === 0 && !rz.checked && ay.checked && (zorunlu ? b.n === 0 : b.n > 0) && (kabul || (/işlen/.test(etiket) ? /Kişisel veri onayı senin kararın/ : /Yurt dışına veri aktarımı onayı senin kararın/).test(d.body.textContent)) && /veri onayi kullaniciya birakildi/.test(kayit(p)), b.n + " " + rzTik + " " + ay.checked + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
+  })());
   // Üyeliksiz yazısı yalnız başlıksa (tıklanır değilse) yol sayılmaz: üyelik isteyen mağaza yine tanınır
   is.push((async () => {
     const p = odeme('<h3>Üye olmadan devam et</h3><button type="button">Giriş Yap</button><button type="button">Üye Ol</button><form><input type="password" name="pw"></form>'); p.basla(); for (let t = 0; t < 16 && !p.msj.includes("login"); t++) await bekle(500);

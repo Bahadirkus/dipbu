@@ -301,19 +301,21 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         bak("sepet: 'telefon kayıtlı' yanıtı tanınır, başka hata karışmaz", (await misafir("Bu telefon numarası sistemimizde kayıtlıdır")) === "1" && (await misafir("Geçersiz istek")) === "");
         // GAP: aynı adres ikinci kez "zaten mevcut" denirse adres başlığı değiştirilip bir kez daha denenir, sonra durulur
         const adresTekrar = async kabul => {
-          const ss = {}, basliklar = [], yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) }), sf = (...n) => ({ context_list: n.map(x => ({ page_name: x, page_context: { country: { pk: 1 }, addresses: [], shipping_options: [{ pk: 5 }] } })) });
+          const ss = {}, basliklar = [], kargo = [], yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) }), sf = (...n) => ({ context_list: n.map(x => ({ page_name: x, page_context: { country: { pk: 1 }, addresses: [], shipping_options: [{ pk: 4, name: "Mağazadan Teslim", shipping_amount: "0.00" }, { pk: 6, name: "Ertesi Gün", shipping_amount: "149.99" }, { pk: 5, name: "Standart", shipping_amount: "99.99" }] } })) });
           const f = async (u, o) => {
             if (/address\/city/.test(u)) return yanit([{ pk: 1, name: "İstanbul" }]); if (/address\/township/.test(u)) return yanit([{ pk: 2, name: "Kadıköy" }]); if (/district/.test(u)) return yanit([{ pk: 3, name: "Caferağa" }]);
             if (o && o.method === "POST" && /\/address\//.test(u)) { const b = String(o.body), m = /title=([^&]*)/.exec(b) || /"title":"([^"]*)"/.exec(b); basliklar.push(decodeURIComponent(m[1])); return kabul && basliklar.length > 1 ? yanit({ pk: 9 }) : yanit({ non_field_errors: "hash_data zaten mevcut" }, 406); }
+            if (/ShippingOption/.test(u)) kargo.push((/shipping_option\D+(\d+)/.exec(String(o.body)) || [])[1]);
             if (o && o.method === "POST") return yanit(sf("ShippingOptionSelectionPage"));
             return yanit(sf("AddressSelectionPage"));
           };
           const AF = Object.getPrototypeOf(async function () {}).constructor;
           const c = JSON.parse(await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null }));
-          return { c, basliklar };
+          return { c, basliklar, kargo };
         };
         const g1 = await adresTekrar(true), g2 = await adresTekrar(false);
         bak("sepet: aynı adres reddedilirse yeni başlıkla kaydedilir; yine reddedilirse durulur", g1.c.done && g1.basliklar.length === 2 && g1.basliklar[0] !== g1.basliklar[1] && !g2.c.done && g2.basliklar.length <= 3, JSON.stringify([g1, g2]).slice(0, 300));
+        bak("sepet: ödeme hazırlığı en ucuz adrese teslimi seçer (M&S: ertesi gün değil standart)", g1.kargo.join() === "5", JSON.stringify(g1.kargo));
         bak("devam et: uygulamaya sürdürme betiği verilir, yalnızca sepette verilmez", /"devam":"DEVAM_NO"/.test(k.acilan[0].resume || "") && !p.acilan[2].resume && /"devam":"DEVAM_NO"/.test(p.acilan[0].resume || ""));
         const tuk = await calistir(false), yok = await calistir(null);
         bak("sepet: mağaza 'tükendi' derse sürücü denenmez, ürün eklendi sayılmaz", !tuk.drv && !tuk.j.items[0].ok && tuk.j.items[0].err === "Stokta kalmamış", JSON.stringify(tuk));
@@ -334,11 +336,15 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       /* Mağazanın sepet indirimi ve kargo sınırı (Bahadır'ın 22 Aralık Koton denemesi: 2.999,99 + 429,99 TL sepet mağazada 500 TL indirimle
          2.929,98 TL oldu, 79,99 TL kargo eklendi; Dipbu "Kargo bedava" yazıyordu). Hangi ürünün indirime girdiği bilinmez: tahmin düşülmez. */
       { const kn = (w0.DEALS || []).filter(x => x.s === "koton" && (x.sz || []).length).slice(0, 2), v2 = await kur(true, kn), W = v2.t.w, D = v2.t.d, q = s => (D.querySelector(s) || {}).textContent || "";
-        const T = [[2500, 500], [3500, 1000]], ciz = async (a, b, son) => { W.DIPBU_TEST.sepetSatir().forEach((r, i) => { r.x.now = r.x.eff = [a, b][i]; r.x.bp = 0; }); W.SEPET_TEKLIF = { koton: { t: T, son: new Date(Date.now() + son).toISOString() } }; W.location.hash = "#/favoriler"; await bekle(300); W.location.hash = "#/sepet"; await bekle(400);
+        const gunOnce = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), T = [[2500, 500], [3500, 1000]], ciz = async (a, b, son) => { W.DIPBU_TEST.sepetSatir().forEach((r, i) => { r.x.now = r.x.eff = [a, b][i]; r.x.bp = 0; }); W.KARGO_OKU = { koton: { fee: 79.99, free: 3000, at: gunOnce(0) } }; W.SEPET_TEKLIF = { koton: { t: T, son: new Date(Date.now() + son).toISOString() } }; W.location.hash = "#/favoriler"; await bekle(300); W.location.hash = "#/sepet"; await bekle(400);
           return { n: q(".cgroup h3 .n"), t: q(".cteklif"), k: q(".cfoot summary"), f: q(".cfree"), b: q(".cbar-t"), a: q(".cfoot details") }; };
         const s1 = await ciz(2999.99, 429.99, 864e5), s2 = await ciz(1000, 500, 864e5), s3 = await ciz(2999.99, 429.99, -1000), s4 = await ciz(5000, 3000, 864e5);
         bak("sepet sayfası: mağaza indirimi yazılır ama tahmin olarak düşülmez; süresi geçince görünmez", s1.n === "3.429,98 TL" && /bu tutarda seçili ürünlere sepette 500 TL indirim yapıyor/.test(s1.t) && /mağaza indirimi hariç/.test(s1.b) && /2\.500 TL üzeri 500 TL, 3\.500 TL üzeri 1\.000 TL/.test(s2.t) && s3.t === "", JSON.stringify([s1, s2, s3]));
         bak("sepet sayfası: indirimle sınırın altına inebilecek sepete 'Kargo bedava' yazılmaz", s1.k === "Kargo 3.000 TL ve üzeri bedava" && /79,99 TL olur/.test(s1.a) && /kargo ve mağaza indirimi hariç/.test(s1.b) && /en az/.test(s2.f) && s4.k === "Kargo bedava", JSON.stringify([s1.k, s2.f, s4.k]));
+        // Kargo ücreti günlük okumadan gelir; cümle bulunamadıysa ya da okuma eskiyse tutar kesin gibi yazılmaz
+        const kg = async o => { await ciz(1000, 500, 864e5); W.KARGO_OKU = { koton: o }; W.location.hash = "#/favoriler"; await bekle(300); W.location.hash = "#/sepet"; await bekle(400); return q(".cfoot summary"); };
+        W.eval("window.__sim = Date.now"); const k1 = await kg({ fee: 89.99, free: 3000, at: gunOnce(0) }), k2 = await kg({ yok: 1, at: gunOnce(0) }); W.Date.now = () => W.__sim.call(W.Date) + 40 * 864e5; const k3 = await kg({ fee: 89.99, free: 3000, at: gunOnce(0) }); W.Date.now = W.__sim;
+        bak("sepet sayfası: kargo mağazadan okunan tutardır; doğrulanamayan kesin yazılmaz", k1 === "Kargo 89,99 TL" && k2 === "Kargo ödeme sayfasında" && k3 === "Kargo ödeme sayfasında", JSON.stringify([k1, k2, k3]));
         // Mağazanın sepetinde okunan tutar aynı ürünler için mağaza toplamı olur; ürün ya da adet uymuyorsa kullanılmaz
         // Ürün verisi arkada geç yüklenirse sepetteki ürün nesneleri yenilenir, testin koyduğu fiyatlar silinir: o zaman baştan kurulur
         let ikinci = 429.99; const kondu = () => W.DIPBU_TEST.sepetSatir().every((r, i) => r.x.eff === [2999.99, ikinci][i]);
