@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-24T12:29", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-24T22:50", base: "", items: {
   "https://www.flo.com.tr/urun/igor-cc173-trak-mate-90s-w10-siyah-kadin-yagmur-botu-101441911": {"d":"Igor CC173 TRAK MATE 90S (W10 Siyah Kadın Yağmur Botu ile yağmurlu günlerde şıklığını koru. İspanyol kalitesini sunan bu Igor ayakkabı modeli, su geçirmez PVC dokusuyla adımlarını güvene alıyor. 4 cm topuk boyu ve poliüretan tabanı sayesinde konforlu bir yürüyüş yaşatır."},
   "https://www.flo.com.tr/urun/igor-w10278-soul-caramelo-siyah-kadin-yagmur-botu-101890196": {"d":"İspanyol kalitesiyle tasarlanan Igor markalı W10278 SOUL CARAMELO Siyah Kadın Yağmur Botu, kapalı havalarda şıklığınızı koruyan kusursuz bir ayakkabı tercihidir. Su geçirmez PVC materyali ve kaymaz kauçuk tabanıyla ıslak zeminlerde adımlarınıza güven katar."},
   "https://www.flo.com.tr/urun/us-polo-assn-willow-siyah-kadin-postal-102709051": {"d":"Sokak tarzına iddialı ruh kazandırmak isteyenlere özel U.S. Polo Assn. çizgisini yansıtan WILLOW Siyah Kadın Postal, soğuk günlerin vazgeçilmezi olacak. 5 cm topuk yüksekliğine sahip termo tabanı kesintisiz konfor sunarken, suni deri yapısı dinamik görünüm sergiler."}
