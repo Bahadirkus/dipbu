@@ -24,7 +24,7 @@
     "markalar": ["Nike", "Under Armour", "Puma", "Adidas", "Reebok", "Slazenger"], "markaAd": { "Adidas": "adidas" },
     "tipIzin": "^(Erkek|Kadın) Spor Giyim|^Spor Aksesuar > (Spor Çanta|Çorap|Şapka)" },
   { "store": "slazenger",       "slug": "slazenger",        "offer": 61650, "adBeden": true, "linkAynen": true },
-  { "store": "flo",             "slug": "flo",              "offer": 62376, "adBeden": true, "adSon": "Modeli", "tipOnce": true, "linkAynen": true, "sayfaYok": "robots.txt ürün sayfalarını otomatik okumaya kapatıyor (22 Aralık 2026); feed'de beden var" },
+  { "store": "flo",             "slug": "flo",              "offer": 62376, "derinGizle": true, "adBeden": true, "adSon": "Modeli", "tipOnce": true, "linkAynen": true, "sayfaYok": "robots.txt ürün sayfalarını otomatik okumaya kapatıyor (22 Aralık 2026); feed'de beden var" },
   { "store": "tac",             "slug": "tac",              "offer": 56601, "bolum": "ev", "kodAlan": ["mpn", "^(.+)$"], "kodAile": "tac-linens",
     "markaAd": { "TAÇ": "Taç", "LINENS": "Linens", "VALERON": "Valeron", "LISANSLI": "", "OUTLET": "" }, "markaOnek": ["Taç", "Linens"] },
   { "store": "linens",          "slug": "linens",           "offer": 5951, "bolum": "ev", "kodAlan": ["mpn", "^(.+)$"], "kodAile": "tac-linens",

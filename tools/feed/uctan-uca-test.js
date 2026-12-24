@@ -96,6 +96,7 @@ const T2 = [
     return !!m && m[7] === "Mizalle" && !!l && l[7] === "Lumberjack" && !Object.values(KN).some(o => o.r.some(a => /Butik/.test(a[0]))); })()],
   ["ortaklık bağlantısı feed'deki hâliyle (Slazenger, linkAynen): adresin sorgusu silinmez", (() => { const x = (pw.DEALS || []).find(y => y.s === "slazenger") || {}; return /^https:\/\/ad\.reklm\.com\/aff_c\?offer_id=1&aff_id=2&url=/.test(x.aff || "") && /urun-151\?size=19$/.test(decodeURIComponent(x.aff)) && /urun-151$/.test(x.u); })()],
   ["ada yazılmış renk ve beden çıkarılıyor (Slazenger), yalnız stoktaki bedenler", (() => { const a = bul(KSL, "slazenger|ayakkabi", /^UNNI Erkek Çocuk Cırtlı Lacivert Sandalet$/); return !!a && JSON.stringify(a[6]) === '["19","20"]'; })()],
+  ["FLO: sayfası okunamadığı için olağandan derin indirim listeye, kataloga girmez", !JSON.stringify(KFL).includes("RESPONSE")],
   ["FLO: addaki beden ve 'Modeli' çıkarılıyor, bedenler tam; kategori ürün tipinden (PANT pantolon değil)", (() => { const e = bul(KFL, "flo|spor", /^Erkek Mavi Eşofman Altı INZARO PANT$/), s2 = bul(KFL, "flo|ayakkabi", /^Kadın Beyaz Klasik Sneaker COURT MID 2$/), c = bul(KFL, "flo|canta", /^Unisex Pembe Sırt Çantası PUMA PHASE II$/);
     if (!bul(KFL, "flo|aksesuar", /^Unisex Bej Şapka ABBEY HAT$/) || !bul(KFL, "flo|ceket", /^Erkek Çocuk Bej Ceket JJESOHO JACKET$/)) return false;   // "STD Beden" bütünüyle, "12 Yaş" tek başına
     if (!bul(KFL, "flo|ayakkabi", /^Kadın Siyah Düz Terlik GOLDA S 6PR$/)) return false;   // "Numara" yazmayan beden, tipin ardında
