@@ -39,14 +39,18 @@ indirim,kampanya,giyim,ayakkabı,outlet,fırsat,moda,kombin,sneaker,mont,saat,el
 Dipbu, mağazaların indirimdeki giyim, ayakkabı, aksesuar ve ev ürünlerini tek listede toplar. Beğendiğini mağazanın kendi sitesinden alırsın.
 
 ALIŞVERİŞ
-• Bütün mağazaların indirimli ürünleri bir arada; indirim oranına ya da fiyata göre sırala.
+• İndirimdeki ürünler bir arada; indirim oranına, fiyata ya da son düşenlere göre sırala.
+• Fiyat takibi: ürünü kaç gündür izlediğimizi ve gördüğümüz en düşük fiyatı ürün sayfasında gör.
 • Dipbu onaylı: fiyatın düştüğünü kendi ölçümümüzde gördüğümüz ürünler.
 • Bedenlerini bir kez kaydet, sana uyan ve stokta olan ürünleri gör.
-• Sepetini mağaza mağaza hazırla, ödemeyi mağazanın kendi sayfasında yap.
+• Birden çok mağazadan sepet hazırla, her mağazanın ara toplamını ve kargosunu gör.
+• Teslimat adresini bir kez yaz, mağazanın formuna Dipbu yazsın; ödemeyi mağazanın kendi sayfasında yap.
+• Mağazaların kampanyalarını gör, bitmeden hatırlatma kur.
 • Favorilerinin fiyatı düşünce bildirim al.
 
 KOMBİN
 • Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun; hepsini tek dokunuşla sepete ekle.
+• Günün kombini: her gün kadın ve erkek için hazır birer kombin.
 • Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
 • Mankende gör: kombini yapay zekâ mankeninde gör.
 • Kendinde gör: bir ürünü ya da kombini kendi avatarında gör (Dipbu Plus).
@@ -68,14 +72,18 @@ Gizlilik: https://dipbu.app/gizlilik.html
 Dipbu, mağazaların indirimdeki giyim, ayakkabı, aksesuar ve ev ürünlerini tek listede toplar. Beğendiğini mağazanın kendi sitesinden alırsın.
 
 ALIŞVERİŞ
-• Bütün mağazaların indirimli ürünleri bir arada; indirim oranına ya da fiyata göre sırala.
+• İndirimdeki ürünler bir arada; indirim oranına, fiyata ya da son düşenlere göre sırala.
+• Fiyat takibi: ürünü kaç gündür izlediğimizi ve gördüğümüz en düşük fiyatı ürün sayfasında gör.
 • Dipbu onaylı: fiyatın düştüğünü kendi ölçümümüzde gördüğümüz ürünler.
 • Bedenlerini bir kez kaydet, sana uyan ve stokta olan ürünleri gör.
-• Sepetini mağaza mağaza hazırla, ödemeyi mağazanın kendi sayfasında yap.
+• Birden çok mağazadan sepet hazırla, her mağazanın ara toplamını ve kargosunu gör.
+• Teslimat adresini bir kez yaz, mağazanın formuna Dipbu yazsın; ödemeyi mağazanın kendi sayfasında yap.
+• Mağazaların kampanyalarını gör, bitmeden hatırlatma kur.
 • Favorilerinin fiyatı düşünce bildirim al.
 
 KOMBİN
 • Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun; hepsini tek dokunuşla sepete ekle.
+• Günün kombini: her gün kadın ve erkek için hazır birer kombin.
 • Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
 • Mankende gör: kombini yapay zekâ mankeninde gör.
 • Kendinde gör: bir ürünü ya da kombini kendi avatarında gör (Dipbu Plus).
