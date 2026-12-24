@@ -459,6 +459,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "tek-")), url = f => require("url").pathToFileURL(path.join(d, f)).href, oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8");
     fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js"));
     fs.writeFileSync(path.join(d, "manken.js"), oku("manken.js").replace(/^import .*$/gm, "").replace("extends DurableObject", ""));
+    fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
     fs.writeFileSync(path.join(d, "avatar.js"), oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, "").replace("extends DurableObject", ""));
     const G = await import(url("giyilir.js")), M = await import(url("manken.js")), A = await import(url("avatar.js")), rol = G.giyilirRol, K = ["kadin"], E = ["erkek"];
     const al = t => { const i = t.indexOf("function giyilirRol"); return t.slice(i).split("\n").reduce((o, l) => { if (!o.bit) { o.l.push(l.trim()); if (/^ {0,2}}$/.test(l)) o.bit = 1; } return o; }, { l: [] }).l.join("\n"); };
@@ -673,11 +674,38 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("Dipbu onaylı süzgeci: düşüşü ölçülmeyen ürün gelmez", !!kart(o, "DENEMEC") && !kart(o, "DENEMEA") && !kart(o, "DENEMEB"), o.kart() + " kart");
     o.w.close();
   } });
-  /* Kişisel veri (24 Aralık 2026): avatar silinince ya da yenilenince o avatarla üretilen Kendinde gör görselleri de silinir, rıza kaydedilir,
+  /* Görsellerim (24 Aralık 2026): kendiliğinden kayıt için giden tarif, liste, ürüne ve kombine dönüş, seçerek silme, çıkışta iz kalmaması.
+     Sunucu tarafı: tools/galeri-testi.mjs. */
+  bolum(9, async () => {
+    const IMG = "https://dipbu-api.dipbu-app.workers.dev/manken/", N = c => c.repeat(32), UYE = JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" });
+    const u = { id: "x", s: "koton", p: "elbise", u: "https://www.koton.com/deneme-elbise-1/", n: "Deneme Elbise", b: "Koton", img: "https://ktnimg2.mncdn.com/a.jpg" }, P = (k, i) => ({ pc: { kategori: k, arama: k, ana: true }, u: "https://www.koton.com/" + i + "/", s: "koton", img: "https://ktnimg2.mncdn.com/" + i + ".jpg", n: "Deneme " + i, b: "Koton" });
+    const L0 = () => [{ id: N("a"), at: 3, tur: "kendinde", kisi: "k1", u }, { id: N("b"), at: 2, tur: "manken", kul: ["https://ktnimg2.mncdn.com/ust.jpg", "https://ktnimg2.mncdn.com/alt.jpg"], k: { t: "Ofis <b>kombini</b>", cins: "kadin", cc: "", butce: 0, ortam: "gunluk", k: "", slotlar: [P("gomlek", "ust"), P("pantolon", "alt")] } }, { id: N("c"), at: 1, tur: "manken", u }];
+    const kur = (S, giris) => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (giris) w.localStorage.setItem("ir-uye", UYE);
+      w.fetch = async (a, o) => { const y = String(a).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
+        if (y === "/uye/galeri") { S.n = (S.n || 0) + 1; return S.hata ? J(500, { hata: "x" }) : J(200, { l: S.l }); }
+        if (y === "/uye/galeri/sil") { S.sil = JSON.parse(o.body); S.l = S.l.filter(g => !S.sil.idler.includes(g.id)); return J(200, { ok: true }); }
+        return y === "/uye/veri" ? J(200, { veri: {}, surum: 0 }) : J(404, { hata: "yok" }); }; };
+    const tik = async (t, s, ms) => { const e = typeof s === "string" ? t.d.querySelector(s) : s; if (!e) return; e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 250); }, git = async (t, y) => { t.w.history.pushState(null, "", y); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(500); };
+    const S = { l: L0() }, t = await ac("/profil", kur(S, true)), app = () => t.d.getElementById("app"), sh = () => t.d.getElementById("sheet"), g = () => [...t.d.querySelectorAll(".gal-g")]; await bekle(400);
+    const sat = t.d.querySelector(".gal-satir"); bak("görsellerim: profilde satır, sayı ve son görsel", !!sat && /Görsellerim3/.test(sat.textContent) && sat.querySelector("img").src === IMG + N("a") + ".jpg", sat && sat.outerHTML);
+    await git(t, "/gorseller"); bak("görsellerim: yeniden eskiye üç görsel, fiyat yazmaz", g().length === 3 && g()[0].dataset.galAc === N("a") && !/TL/.test(app().textContent), app().textContent);
+    await tik(t, g()[0]); const ug = sh() && sh().querySelector("a.btn"), pid = t.w.DIPBU_TEST.bil.pidOf(u.u); bak("görsellerim: ürün görselinden ürüne gidilir (güncel fiyat ürün sayfasında)", !!ug && ug.textContent === "Ürüne git" && ug.getAttribute("href").includes("p=" + pid) && /mz=koton/.test(ug.getAttribute("href")) && /kt=elbise/.test(ug.getAttribute("href")) && /temsili/.test(sh().textContent) && !/TL/.test(sh().textContent), ug && ug.outerHTML);
+    await tik(t, "#sheet [data-close-sheet]", 350); await tik(t, g()[1]); bak("görsellerim: kombinde ürünler ve Kombini aç; ad düz yazı olarak basılır", sh().querySelectorAll(".mnk-su a").length === 2 && !!sh().querySelector("[data-gal-kombin]") && !sh().querySelector("h2 b"), sh() && sh().textContent);
+    await tik(t, "[data-gal-kombin]", 900); const kb = JSON.parse(t.w.localStorage.getItem("ir-ai") || "{}").kb; bak("görsellerim: Kombini aç aynı ürünlerle AI'da kurar, görseli hazır", t.w.location.pathname === "/ai" && !!kb && kb.slotlar.map(s => s.u).join() === "https://www.koton.com/ust/,https://www.koton.com/alt/" && kb.mnk && kb.mnk.resim === IMG + N("b") + ".jpg", t.w.location.pathname + JSON.stringify(kb));
+    await git(t, "/gorseller"); await tik(t, "[data-gal-sec]"); await tik(t, g()[0]); await tik(t, g()[2]); const dg = t.d.querySelector(".actionbar [data-gal-sil]"); bak("görsellerim: seçince pencere açılmaz, sayı düğmede", !sh() && !!dg && dg.textContent === "Sil (2)", dg && dg.textContent);
+    await tik(t, dg); bak("görsellerim: silmeden önce sorar", /2 görsel silinsin mi/.test(sh().textContent) && !S.sil); await tik(t, "[data-gal-sil-onay]", 400); bak("görsellerim: yalnız seçilenler silinir", S.sil.idler.sort().join() === [N("a"), N("c")].join() && g().length === 1 && g()[0].dataset.galAc === N("b") && !t.d.querySelector(".actionbar"), JSON.stringify(S.sil));
+    bak("görsellerim: liste cihazda saklanmaz", !Object.keys(t.w.localStorage).some(k => (t.w.localStorage.getItem(k) || "").includes("Deneme Elbise")));
+    const tr = t.w.DIPBU_TEST.galeri.tarif({ tek: Object.assign({ eff: 100, old: 200 }, u) }); bak("görsellerim: üretim isteğiyle giden tarifte fiyat yok", JSON.stringify(Object.keys(tr.u).sort()) === '["b","id","img","n","p","s","u"]', JSON.stringify(tr));
+    bak("görsellerim: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
+    const H = { hata: 1 }, e = await ac("/gorseller", kur(H, true)); await bekle(1500); const n0 = H.n; bak("görsellerim: okunamazsa söyler, durmadan yeniden istemez", /yüklenemedi/.test(e.d.getElementById("app").textContent) && n0 <= 2, n0); H.hata = 0; H.l = L0(); await tik(e, "[data-yeniden]", 1200); bak("görsellerim: Yeniden dene listeyi getirir", e.d.querySelectorAll(".gal-g").length === 3, H.n); e.w.close();
+    const B = { l: [] }, b = await ac("/gorseller", kur(B, true)); await bekle(400); bak("görsellerim: boşken ne yapılacağı yazar", /Henüz görselin yok/.test(b.d.getElementById("app").textContent) && !b.d.querySelector("[data-gal-sec]")); b.w.close();
+    const G = {}, c = await ac("/gorseller", kur(G)); bak("görsellerim: girişsiz istek gitmez, giriş istenir", !G.n && /Giriş yap/.test(c.d.getElementById("app").textContent)); await git(c, "/profil"); bak("görsellerim: girişsiz profilde satır yok", !c.d.querySelector(".gal-satir")); c.w.close();
+  });
+  /* Kişisel veri (24 Aralık 2026): avatar silinince o kişinin avatarıyla üretilen Kendinde gör görselleri de silinir, rıza kaydedilir,
      Plus'ı biten de silebilir; yapay zekâ görselinde makineyle okunan işaret var. Bellekte sahte Durable Object ile, ağa çıkmaz. */
   bolum(12, async () => {
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "av-")), oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8"), url = f => require("url").pathToFileURL(path.join(d, f)).href;
-    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js"));
+    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js")); fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
     const DO = "class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }\n";
     fs.writeFileSync(path.join(d, "manken.js"), DO + oku("manken.js").replace(/^import .*$/gm, ""));
     fs.writeFileSync(path.join(d, "avatar.js"), DO + 'const kimlikBul = async (r, e) => e.K, defter = e => e.D, hakAl = async () => ({ izin: true, k: "u:1" }), hakTamam = async () => null, hakGeri = async () => {}, hakTuket = async () => {}, dakikaAnahtari = async () => "x";\n' + oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, ""));
@@ -690,8 +718,8 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const D = env.AVATAR.get("h|u:1"), T = "a".repeat(32), T2 = "b".repeat(32), kur = async (t, g) => { await env.AVATAR.get("t|" + t).gorselYaz(new Uint8Array([255, 216, 1]), true); await D.adayYaz("ben", [t], "kadin"); const r = await iste("/avatar/sec", { kisi: "ben", aday: 0 }); if (g) { env.MANKEN.get("k|" + g); env.MANKEN.depo.get("k|" + g).set("img", 1); await D.gorselEkle("ben", g); } return r; };
     const dolu = g => env.MANKEN.depo.get("k|" + g).size > 0;
     await kur(T, "g1"); const once = dolu("g1"); await D.gorselEkle("es", "g9"); env.MANKEN.get("k|g9"); env.MANKEN.depo.get("k|g9").set("img", 1);
-    await kur(T2, "g2"); bak("avatar yenilenince eski avatar ve Kendinde gör görselleri silinir, başka kişininki durur", once && !dolu("g1") && !env.AVATAR.depo.get("t|" + T).size && dolu("g2") && dolu("g9"));
-    env.plus = false; const s1 = await iste("/avatar/sil", { kisi: "ben" }); bak("avatar silme: Plus bitmiş olsa da çalışır, Kendinde gör görselleri de silinir", s1.s === 200 && !dolu("g2") && !env.AVATAR.depo.get("t|" + T2).size && !(await D.oku("ben")) && dolu("g9"), JSON.stringify(s1));
+    await kur(T2, "g2"); bak("avatar yenilenince eski avatar silinir, Görsellerim'deki görseller durur", once && dolu("g1") && !env.AVATAR.depo.get("t|" + T).size && dolu("g2") && dolu("g9"));
+    env.plus = false; const s1 = await iste("/avatar/sil", { kisi: "ben" }); bak("avatar silme: Plus bitmiş olsa da çalışır, Kendinde gör görselleri de silinir", s1.s === 200 && !dolu("g1") && !dolu("g2") && !env.AVATAR.depo.get("t|" + T2).size && !(await D.oku("ben")) && dolu("g9"), JSON.stringify(s1));
     await D.rizaYaz("ben", "2026-12-24"); const rz = env.AVATAR.depo.get("h|u:1").get("r:ben"); await A.avatarHesapSil(env, "u:1");
     bak("hesap silinince bütün Kendinde gör görselleri ve rıza kaydı da silinir", !!rz && rz.v === "2026-12-24" && rz.at > 0 && !dolu("g9") && env.AVATAR.depo.get("h|u:1").size === 0);
     const J = new Uint8Array([255, 216, 255, 224, 0, 4, 1, 2, 255, 219, 7]), i = M.aiIsaret(J), yz = Buffer.from(i).toString("latin1"), n = i[10] * 256 + i[11];

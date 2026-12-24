@@ -23,6 +23,7 @@ import { DurableObject } from "cloudflare:workers";
 import { kimlikBul, dakikaAnahtari, defter, hakAl, hakTamam, hakGeri, hakTuket } from "./hak.js";
 import { mankenIstek, panolar, aksIzin, tekTur, aiIsaret } from "./manken.js";
 import { giyilirRol, katalogUrun } from "./giyilir.js";
+import { galeriYaz, galeriSatirSil } from "./galeri.js";
 
 export const MODEL_AVATAR = "@cf/black-forest-labs/flux-2-klein-9b"; // avatar oluşturma (21 Aralık 2026 kararı); Mankende/Kendinde gör 4B'de kalır (manken.js)
 /* Cloudflare belgesi (FLUX.2 klein 4B ve 9B): en çok 4 girdi (input_image_0..3), her girdi 512x512'den KÜÇÜK, adım sayısı 4'e
@@ -132,15 +133,16 @@ export class Avatar extends DurableObject {
     const a = await this.ctx.storage.get("a:" + kisi); if (!a || !a.l[i] || Date.now() - a.at > ADAY_SAKLA) return null;
     const eski = await this.ctx.storage.get("k:" + kisi), av = { t: a.l[i], at: Date.now(), cins: a.cins };
     await this.ctx.storage.put("k:" + kisi, av); await this.ctx.storage.delete("a:" + kisi);
-    return { av, sil: a.l.filter((t, j) => j !== i).concat(eski ? [eski.t] : []), gorsel: eski ? await this.gorselAyir(kisi) : [] };
+    return { av, sil: a.l.filter((t, j) => j !== i).concat(eski ? [eski.t] : []) };   // eski görseller Görsellerim'de kalır; avatar silinince silinir
   }
   async kaldir(kisi) {
     const l = [], av = await this.ctx.storage.get("k:" + kisi), a = await this.ctx.storage.get("a:" + kisi);
     if (av) l.push(av.t); if (a) l.push(...a.l);
     await this.ctx.storage.delete(["k:" + kisi, "a:" + kisi]); return { l, gorsel: await this.gorselAyir(kisi) };
   }
-  // "g:<anahtar>" → kişi: o kişinin avatarıyla üretilen Kendinde gör görselleri (yüzü görünür); avatar silinince ya da yenilenince onlar da silinir
+  // "g:<anahtar>" → kişi: o kişinin avatarıyla üretilen Kendinde gör görselleri (yüzü görünür); avatar silinince onlar da silinir
   async gorselEkle(kisi, anahtar) { await this.ctx.storage.put("g:" + anahtar, kisi); return true; }
+  async gorselDus(l) { for (let i = 0; i < l.length; i += 100) await this.ctx.storage.delete(l.slice(i, i + 100).map(x => "g:" + x)); return true; }   // Görsellerim'den silinen
   async gorselAyir(kisi) {
     const l = []; for (const [k, v] of await this.ctx.storage.list({ prefix: "g:" })) if (v === kisi) l.push(k.slice(2));
     for (let i = 0; i < l.length; i += 100) await this.ctx.storage.delete(l.slice(i, i + 100).map(x => "g:" + x)); return l;
@@ -182,7 +184,7 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
   // Silmek için Plus gerekmez: üyeliği biten de avatarını silebilir
   if (url.pathname === "/avatar/sil") {
     const K = await kimlikBul(req, env, g); if (!K.uye) return cevap({ hata: "Avatar için giriş yapmalısın.", giris: true }, 401, izinli);
-    const s = await dizin(env, K.kim).kaldir(kisi); await silTumu(env, s.l); await gorselSil(env, s.gorsel); kayit({ sil: 1, gorsel: s.gorsel.length }); return cevap({ ok: true }, 200, izinli);
+    const s = await dizin(env, K.kim).kaldir(kisi); await silTumu(env, s.l); await gorselSil(env, s.gorsel); await galeriSatirSil(env, K.kim, s.gorsel); kayit({ sil: 1, gorsel: s.gorsel.length }); return cevap({ ok: true }, 200, izinli);
   }
   const P = await plusUye(req, env, g); if (P.hata) return cevap({ hata: P.hata, plusGerek: P.plusGerek, giris: P.giris }, P.durum, izinli);
   const A = dizin(env, P.K.kim), adres = t => url.origin + "/avatar/" + t + ".jpg";
@@ -190,7 +192,7 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
   if (url.pathname === "/avatar/sec") {
     const r = await A.sec(kisi, Math.max(0, Math.min(2, +g.aday || 0)));   // en çok 3 aday
     if (!r) return cevap({ hata: "Adayların süresi doldu. Avatarı yeniden oluştur." }, 410, izinli);
-    await tek(env, r.av.t).kalici(); await silTumu(env, r.sil); await gorselSil(env, r.gorsel);
+    await tek(env, r.av.t).kalici(); await silTumu(env, r.sil);
     return cevap({ av: r.av, resim: adres(r.av.t) }, 200, izinli);
   }
   if (url.pathname !== "/avatar") return cevap({ hata: "yok" }, 404, izinli);
@@ -266,7 +268,7 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
   const anahtar = (await ozet("kendinde|" + (ist.tek ? "tek2" : "6") + "|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
   const adres = url.origin + "/manken/" + anahtar + ".jpg", nes = kGorsel(env, anahtar);
   await dizin(env, P.K.kim).gorselEkle(kisi, anahtar);   // üretimden önce: yarıda kalsa da silinebilsin
-  if (await nes.var_()) return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli);
+  if (await nes.var_()) { await galeriYaz(env, P.K, anahtar, "kendinde", g.gal, null, kisi); return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli); }
   if (env.RL) { const { success } = await env.RL.limit({ key: await dakikaAnahtari(req, env, g) }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
   const gun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   const is = (async () => {
@@ -281,6 +283,7 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
     if (s.ok && (!son || son.t !== av.t)) { await nes.sil(); s.ok = false; s.durum = 410; s.hata = "Avatar değişti. Yeniden dene."; }   // üretim sürerken avatar silindi ya da yenilendi
     if (!s.ok) { await hakGeri(env, hak); if (s.usd) await hakTuket(env, hak.k, { tur: "kendinde", usd: s.usd }); return { s }; }
     let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak, { tur: "kendinde", gorsel: 1, usd: s.usd }); else await hakGeri(env, hak);
+    await galeriYaz(env, P.K, anahtar, "kendinde", g.gal, null, kisi);   // kişi beklemeden çıksa da galerisinde bulur
     return { s, kalan };
   })();
   if (ctx && ctx.waitUntil) ctx.waitUntil(is.catch(() => {}));

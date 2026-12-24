@@ -25,11 +25,12 @@
      GET  /manken/<anahtar>.jpg                                                → görsel (30 gün önbellek)
      GET  /manken/taban/<cins>/<tohum>.jpg                                     → manken adayları (tohum 1-8; bir kez üretilir) */
 import { DurableObject } from "cloudflare:workers";
-import { hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi, dakikaAnahtari, ucretliHak, frenSiniri } from "./hak.js";
+import { kimlikBul, hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi, dakikaAnahtari, ucretliHak, frenSiniri } from "./hak.js";
 import { mankenUsd, metinUsd } from "./maliyet.js";
 import * as DEN from "./denetim.js"; import { cagir, yanit } from "./yapay.js";
 import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
+import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
@@ -610,11 +611,13 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
   const adres = url.origin + "/manken/" + anahtar + ".jpg";
   const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
+  const galeri = async () => { if (g && g.gal) await galeriYaz(env, await kimlikBul(req, env, g), anahtar, "manken", g.gal, await nes.kullanilan()); };   // Görsellerim (api/galeri.js)
   // varsa (günün kombini kartı ve sosyal medya): yalnız denetimden geçmiş görsel verilir, üretilmez
   if (g && g.varsa && !(await nes.denetimli(ist.urunler.map(u => u.rol)))) return cevap({ yok: 1 }, 200, izinli);
   // Daha önce üretilmiş görsel hak harcamaz (kim üretmiş olursa olsun)
   if (await nes.var_()) {
     if (!(g && g.varsa) && ctx && ctx.waitUntil) ctx.waitUntil(hakOlay(req, env, "manken_onbellek", g));
+    if (!(g && g.varsa)) await galeri();
     return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli);
   }
   // Önbellekte yoksa yeni üretim: kişi başına dakikalık sınır (RL) ve ücretsiz üretimde acil durum freni
@@ -629,6 +632,7 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
     const s = await nes.olustur(ist, ucretliHak(hak) ? 0 : frenSiniri(env), gun);   // Plus ve jeton frene takılmaz
     if (!s.ok) { await hakGeri(env, hak); if (s.usd) await hakTuket(env, hak && hak.k, { tur: "mankende", usd: s.usd }); return { s }; }
     let kalan = null; if (s.yeni) kalan = await hakTamam(env, hak, { tur: "mankende", gorsel: 1, usd: s.usd }); else await hakGeri(env, hak);   // aynı anda başkası ürettiyse ücretsiz
+    await galeri();
     return { s, kalan };
   })();
   if (ctx && ctx.waitUntil) ctx.waitUntil(is.catch(() => {}));
