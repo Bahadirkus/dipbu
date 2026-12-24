@@ -406,7 +406,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const ilk = t.d.querySelector(".pcard"); await (async () => { if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(800); } })();
     const p1 = new t.w.URLSearchParams(t.w.location.search).get("p");
     const sep = t.d.querySelector(".actionbar .it-sep"), dug = [...t.d.querySelectorAll(".actionbar .btn")];
-    bak("ürün sayfası: alt çubukta fiyat ve tek düğme 'Sepete ekle', 'Mağazaya git' yok", !!sep && dug.length === 1 && sep.classList.contains("accent") && !!t.d.querySelector(".actionbar .it-barp b") && !/Mağazaya git/.test(t.d.getElementById("app").textContent), dug.map(e => e.textContent).join(" | "));
+    bak("ürün sayfası: alt çubukta fiyat ve 'Sepete ekle' (uygun üründe yanında 'Kendinde gör'), 'Mağazaya git' ve 'Mankende gör' yok", !!sep && dug.every(e => e === sep || e.matches("[data-av-urun]")) && dug.length <= 2 && !/Mankende gör/.test(t.d.querySelector(".actionbar").textContent) && sep.classList.contains("accent") && !!t.d.querySelector(".actionbar .it-barp b") && !/Mağazaya git/.test(t.d.getElementById("app").textContent), dug.map(e => e.textContent).join(" | "));
     const benzer = [...t.d.querySelectorAll(".section .rail .pcard")].find(a => !String(a.getAttribute("href") || "").includes(p1));
     t.w.__sy = 1800;
     await (async () => { if (benzer) { benzer.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(900); } })();
@@ -448,6 +448,71 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const t = await ac(yol);
     bak(ad + " ekranı çiziliyor", !!t.d.querySelector("#app " + sec) && !t.d.querySelector(".iskelet") && !t.d.querySelector("#app-fail") && t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
+  } });
+  /* Ürün sayfasında Kendinde gör (24 Aralık 2026): hangi üründe çıktığı, sunucunun aynı kuralı katalogdan okuyarak uyguladığı ve istemin
+     kişiyi hiçbir üründe çıplak bırakmadığı. Sonra ürün sayfasındaki akış: düğme, istek, avatarı olmayan kişi, Plus olmayan kişi. */
+  bolum(12, async () => {
+    const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "tek-")), url = f => require("url").pathToFileURL(path.join(d, f)).href, oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8");
+    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js"));
+    fs.writeFileSync(path.join(d, "manken.js"), oku("manken.js").replace(/^import .*$/gm, "").replace("extends DurableObject", ""));
+    fs.writeFileSync(path.join(d, "avatar.js"), oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, "").replace("extends DurableObject", ""));
+    const G = await import(url("giyilir.js")), M = await import(url("manken.js")), A = await import(url("avatar.js")), rol = G.giyilirRol, K = ["kadin"], E = ["erkek"];
+    const al = t => { const i = t.indexOf("function giyilirRol"); return t.slice(i).split("\n").reduce((o, l) => { if (!o.bit) { o.l.push(l.trim()); if (/^ {0,2}}$/.test(l)) o.bit = 1; } return o; }, { l: [] }).l.join("\n"); };
+    bak("kendinde gör (ürün): site ve sunucu aynı uygunluk kuralını kullanır", al(oku("giyilir.js")).length > 1500 && al(oku("giyilir.js")) === al(fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8")));
+    bak("kendinde gör (ürün): alt üst takım yetişkinde takım sayılır, çocukta ve pijamada çıkmaz", rol("altust", "Keten Gömlek Pantolon Takım", K) === "takim" && rol("altust", "Bebek Takımı", ["cocuk"]) === "" && rol("altust", "Saten Pijama Takımı", K) === "");
+    const yok = [["icgiyim", "Siyah Bikini Üstü", K], ["pijama", "Saten Gecelik", K], ["bluz", "Dantelli Bodysuit", K], ["pantolon", "Erkek Mayo Şort", E], ["elbise", "Plaj Elbisesi", K], ["elbise", "Yarı Transparan Tül Elbise", K], ["spor", "Sporcu Sütyeni", K],
+      ["tisort", "Baskılı Tişört", ["cocuk"]], ["tisort", "Baskılı Tişört", ["kadin", "cocuk"]], ["tisort", "Baskılı Tişört", []], ["corap", "Soket Çorap", K], ["evmutfak", "Saklama Kabı", K], ["evmutfak", "Saklama Kabı", []], ["canta", "Kabin Boy Valiz", K], ["canta", "Deri Cüzdan", K], ["ayakkabi", "Beyaz Bağcık", E], ["taki", "Kol Saati", E], ["aksesuar", "Deri Kemer", E], ["constructor", "x", K]].filter(x => rol(...x));
+    bak("kendinde gör (ürün): açık giysi, çocuk ürünü, ev ürünü, çorap ve giyilmeyen üründe düğme yok", yok.length === 0, JSON.stringify(yok));
+    const var_ = [["pantolon", "Slim Fit Jean Pantolon", E, "alt"], ["elbise", "Pileli Mini Etek", K, "alt"], ["elbise", "Midi Elbise", K, "tek"], ["gomlek", "Keten Gömlek", E, "ust"], ["mont", "Şişme Mont", K, "dis"], ["spor", "Eşofman Takımı", E, "takim"], ["spor", "Yüksek Bel Tayt", K, "alt"], ["spor", "Galatasaray Forma", E, "ust"], ["ayakkabi", "Bağcık Detaylı Loafer", K, "ayak"], ["canta", "Omuz Çantası", K, "canta"]].filter(x => rol(x[0], x[1], x[2]) !== x[3]);
+    bak("kendinde gör (ürün): giysi, ayakkabı ve çantada doğru parça", var_.length === 0, JSON.stringify(var_));
+    const dosya = { "koton-bluz": { ub: "https://k.com/", ib: "https://cdn.shopify.com/", r: [["Kadın Bodysuit", 1, 0, "body", "b.jpg", "k", [], "Koton"], ["Kadın Saten Bluz", 1, 0, "bluz", "s.jpg", "k", [], "Koton"], ["Kız Çocuk Bluz", 1, 0, "cc", "c.jpg", "c", [], "Koton"]] }, "koton-icgiyim": { ub: "https://k.com/", ib: "https://cdn.shopify.com/", r: [["Bikini Takımı", 1, 0, "bikini", "x.jpg", "k", [], "Koton"]] } };
+    const cek = async a => { const ad = a.replace(/^.*\/|\.js$/g, ""); if (ad === "gizli") return { ok: true, status: 200, text: async () => 'window.KATGIZLI = {};\n' }; return dosya[ad] ? { ok: true, status: 200, text: async () => "/* [x] = */\n(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(ad.replace("-", "|")) + "] = {ub:" + JSON.stringify(dosya[ad].ub) + ",ib:" + JSON.stringify(dosya[ad].ib) + ',ab:"",at:"2026-12-24T12:28",r:' + JSON.stringify(dosya[ad].r) + "};\n" } : { ok: false, status: 404 }; };
+    const ist = (p, u, c) => A.tekIstek({ s: "koton", p, u: "https://k.com/" + u, ad: "Kazak", img: "https://cdn.shopify.com/sahte.jpg" }, c || "kadin", cek), iyi = await ist("bluz", "bluz");
+    const red = [await ist("bluz", "body"), await ist("bluz", "cc"), await ist("icgiyim", "bikini"), await ist("bluz", "bikini"), await ist("bluz", "yok"), await ist("bluz", "bluz", "erkek"), await A.tekIstek({}, "kadin", cek), await A.tekIstek({ s: "../x", p: "bluz", u: "https://k.com/bluz" }, "kadin", cek)];
+    const kop = await A.tekIstek({ s: "koton", p: "bluz", u: "https://k.com/bluz" }, "kadin", async () => ({ ok: false, status: 500 }));
+    bak("kendinde gör (ürün): sunucu ürünü katalogdan okur, istemcinin yazdığı ada ve fotoğrafa bakmaz", iyi.tek === 1 && iyi.urunler.length === 1 && iyi.urunler[0].img === "https://cdn.shopify.com/s.jpg" && iyi.urunler[0].rol === "ust", JSON.stringify(iyi));
+    bak("kendinde gör (ürün): sunucu açık giysiyi, çocuk ürününü, listede olmayanı ve başka cinsi reddeder; katalog okunamazsa üretmez", red.every(x => typeof x === "string") && /kullanılamıyor/.test(kop), JSON.stringify(red.concat(kop)));
+    if (katVar) {   // günün gerçek katalog dosyalarıyla: her mağazadan bir ürün, bir de gizli.js'ten
+      const w = {}; new Function("window", fs.readFileSync(path.join(KAT, "gizli.js"), "utf8"))(w);
+      const ger = async a => { const y = path.join(KAT, a.replace(/^.*\//, "")); return fs.existsSync(y) ? { ok: true, status: 200, text: async () => fs.readFileSync(y, "utf8") } : { ok: false, status: 404 }; };
+      const bek = [], ekle = (an, D) => { const [s, p] = an.split("|"), a = D.r.find(x => /^[ke]$/.test(x[5]) && x[4] && rol(p, x[0], [x[5] === "k" ? "kadin" : "erkek"])); if (a) bek.push([s, p, D.ub + a[3], a[5] === "k" ? "kadin" : "erkek", D.ib + a[4]]); };
+      const gor = new Set(); fs.readdirSync(KAT).filter(f => /^[a-z0-9]+-(tisort|pantolon|ayakkabi|ceket|canta)(-\d)?\.js$/.test(f)).forEach(f => { const s = f.split("-")[0]; if (gor.has(s) && !/-\d\.js$/.test(f)) return; gor.add(s); const o = {}; new Function("window", fs.readFileSync(path.join(KAT, f), "utf8"))(o); Object.entries(o.KATALOG).forEach(([k, v]) => ekle(k, v)); });
+      Object.entries(w.KATGIZLI || {}).slice(0, 40).forEach(([k, v]) => ekle(k, v));
+      const kotu = []; for (const [s, p, u, c, img] of bek) { const x = await A.tekIstek({ s, p, u }, c, ger); if (!x.tek || x.urunler[0].img !== new URL(img).toString()) kotu.push([s, p, u, x.tek ? x.urunler[0].img : x]); }
+      bak("kendinde gör (ürün): sunucu günün katalog dosyalarını okur, her mağazanın ürününü bulur", bek.length > 10 && kotu.length === 0, bek.length + " ürün " + JSON.stringify(kotu.slice(0, 4)));
+    }
+    const T = (r, k, ad) => M.istemTek("kadin", Object.assign({ rol: r, k, ad }, M.tekTur(r, k, ad) ? { tur: M.tekTur(r, k, ad) } : {}));
+    bak("kendinde gör (ürün): alt giyimde üst, üst giyimde pantolon yerinde kalır; mont kendi üstünün üstüne", /shorts/.test(T("alt", "pantolon", "Kot Şort")) && /plain grey top and the plain white sneakers of image 0 stay/.test(T("alt", "pantolon", "Kot Şort")) && /grey trousers and the plain white sneakers of image 0 stay/.test(T("ust", "bluz", "Bluz")) && /worn open over the plain grey top/.test(T("dis", "mont", "Mont")) && /top, the plain grey trousers and the plain white sneakers/.test(T("canta", "canta", "Omuz Çantası")) && !/sportswear set/.test(T("alt", "spor", "Tayt")));
+  });
+  bolum(14, async () => { if (katVar) {
+    const HP = { plus: true, plusBitis: Date.now() + 9e9, odeme: true, jeton: 0, hediye: 0, uye: true, manken: { kalan: 50, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 3, sinir: 3, yenilenme: 0 } }, UYE = JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" });
+    const kur = (H, kisiler, istek, uyg) => w => { w.DIPBU_TEST = {}; if (uyg) uyg(w); w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (H) { w.localStorage.setItem("ir-uye", UYE); w.localStorage.setItem("ir-hak", JSON.stringify(H)); } w.localStorage.setItem("ir-kisiler", JSON.stringify(kisiler));
+      w.Image = class { set src(v) { setTimeout(() => this.onload && this.onload(), 5); } };
+      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
+        if (y === "/manken") { istek.push(JSON.parse(o.body)); return J(200, { resim: "https://dipbu-api.dipbu-app.workers.dev/manken/" + "a".repeat(32) + ".jpg", yeni: true, kullanilan: [], jeton: 2, hak: Object.assign({}, HP, { manken: { kalan: 48, sinir: 100 } }) }); }
+        if (y === "/avatar/sec") return J(200, { av: { t: "c".repeat(32), at: 1, cins: "erkek" } });
+        if (y === "/uye/veri") return J(200, { veri: {}, surum: 0, uye: { ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" } });
+        return y === "/hak/durum" && H ? J(200, H) : J(404, { hata: "yok" }); }; };
+    const tikla = async (t, sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 300); return true; };
+    const yazi = t => (t.d.getElementById("sheet") || {}).textContent || "", ac1 = async (sec, ...a) => { const t = await ac("/dipbu?k=all", kur(...a)), x = t.w.DEALS.find(sec), id = x && t.w.DIPBU_TEST.bil.pidOf(x.u);
+      if (x) { t.w.history.pushState(null, "", "/dipbu?p=" + id); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(500); await t.durul(); } return { t, x, id }; };
+    const jean = x => x.p === "pantolon" && (x.g || []).join() === "erkek" && x.img && /jean|pantolon/i.test(x.n) && !/transparan|deniz|plaj/i.test(x.n), i1 = [];
+    const a = await ac1(jean, HP, [{ id: "k1", ad: "Ali", k: "erkek", av: { t: "b".repeat(32), at: 1, cins: "erkek" } }], i1), dg = a.t.d.querySelector(".actionbar [data-av-urun]");
+    bak("ürün sayfası: Kendinde gör düğmesi sepetin yanında, 2 jeton yazar", !!dg && /Kendinde gör2 jeton/.test(dg.textContent) && !!a.t.d.querySelector(".actionbar .it-sep"), dg ? dg.textContent : "düğme yok");
+    if (dg) await tikla(a.t, dg, 900);
+    bak("ürün sayfası: dokununca yalnızca o ürün istenir, görsel pencerede açılır", i1.length === 1 && i1[0].avatar === "k1" && i1[0].tek && i1[0].tek.u === a.x.u && i1[0].tek.p === "pantolon" && !i1[0].urunler && /Ali üstünde/.test(yazi(a.t)) && !!a.t.d.querySelector("#sheet .mnk-f img") && !/Kombini kaydet/.test(yazi(a.t)), JSON.stringify(i1) + yazi(a.t));
+    bak("ürün sayfası Kendinde gör: JS hatası yok", a.t.hatalar.length === 0, a.t.hatalar.join(" · ")); a.t.w.close();
+    const i2 = [], b = await ac1(x => /^(corap|icgiyim|aksesuar|taki|pijama)$/.test(x.p) || /^ev/.test(x.p), HP, [], i2);
+    bak("ürün sayfası: uygun olmayan üründe Kendinde gör hiç yok", !!b.x && !!b.t.d.querySelector(".actionbar") && !b.t.d.querySelector("[data-av-urun]"), b.x && b.x.p + " " + b.x.n); b.t.w.close();
+    const i3 = [], c = await ac1(jean, HP, [{ id: "k1", ad: "Ayşe", k: "kadin", av: { t: "b".repeat(32), at: 1, cins: "kadin" } }, { id: "k2", ad: "Can", k: "cocuk" }], i3); await tikla(c.t, "[data-av-urun]", 700);
+    bak("ürün sayfası: ürüne uyan avatar yoksa önce avatar istenir, istek gitmez", i3.length === 0 && /Önce avatarını oluştur/.test(yazi(c.t)), yazi(c.t)); c.t.w.close();
+    const i5 = [], uyg = w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; };
+    const n = await ac("/", kur(HP, [{ id: "k9", ad: "Ali", k: "erkek" }], i5, uyg)), nx = n.w.DEALS.find(jean), nid = nx && n.w.DIPBU_TEST.bil.pidOf(nx.u), yer = () => n.w.location.hash || n.w.location.href;
+    n.w.location.hash = "#/dipbu?p=" + nid; await bekle(700); await n.durul(); await tikla(n, "[data-av-urun]", 700); await tikla(n, "#sheet [data-av-tekav]", 900); const y1 = yer();
+    const sahte = n.d.createElement("button"); sahte.dataset.avAday = "0"; n.d.body.appendChild(sahte); await tikla(n, sahte, 1200); const y2 = yer();
+    bak("ürün sayfası (uygulama): avatarı olmayan, ürüne uyan kişinin sayfasına gider; avatar oluşunca ürüne döner, jeton kendiliğinden harcanmaz", /kisi\/k9/.test(y1) && y2.includes("p=" + nid) && !!n.d.querySelector("[data-av-urun]") && i5.length === 0 && n.hatalar.length === 0, y1 + " → " + y2 + " " + n.hatalar.join(" · ")); n.w.close();
+    const i4 = [], e = await ac1(jean, null, [], i4); await tikla(e.t, "[data-av-urun]", 1800); const e1 = yazi(e.t); await tikla(e.t, "#sheet [data-av-giris]", 400);
+    bak("ürün sayfası: girişsiz Plus bilgisini görür, giriş ekranına geçer, istek gitmez", i4.length === 0 && /Ürünü kendi avatarının üstünde/.test(e1), e1 + " | " + yazi(e.t)); e.t.w.close();
   } });
   // Mankende gör istemi: çanta tek yerde (elde, öteki el belde; bel ve sırt çantası kendi yerinde); aynı rolden iki ürün modele gitmez
   bolum(2, async () => { {
