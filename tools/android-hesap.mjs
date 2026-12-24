@@ -16,9 +16,14 @@ const SUNUCU = `(()=>{ if(window.__sn)return; const S=window.__sn={veri:{},surum
     if(y==="/avatar"&&m==="POST"){const b=g();S.cagri.push(kayit);S.kareler=(b.kareler||[]).length;S.kisi=b;return new Promise(r=>setTimeout(r,1500)).then(()=>Y({adaylar:[S.resim,S.resim],etiketler:["Birinci aday","İkinci aday"]}))}
     if(y==="/avatar/sec"){S.cagri.push(kayit);return Y({av:{t:"deneme",cins:S.kisi.cins}})}
     if(y==="/avatar/sil"){S.cagri.push(kayit);return Y({ok:true})}
-    if(y==="/manken"&&m==="POST"){const b=g(); if(b.varsa)return Y({}); S.cagri.push(kayit+(b.avatar?" avatar":"")); if(S.limit){S.limit=0;return Y({limit:true,odeme:true,hata:"Jetonun bitti.",durum:S.hak()},429)} if(S.bozuk){S.bozuk=0;return Y({hata:"Görsel oluşturulamadı. Biraz sonra yeniden dene."},502)} S.jeton-=b.avatar?2:1; return new Promise(r=>setTimeout(r,6000)).then(()=>Y({resim:S.resim,kullanilan:(b.urunler||[]).map(x=>x.img),yeni:true,hak:S.hak()}))}
+    if(y==="/manken"&&m==="POST"){const b=g(); if(b.varsa)return Y({}); S.cagri.push(kayit+(b.avatar?" avatar":"")); if(S.limit){S.limit=0;return Y({limit:true,odeme:true,hata:"Jetonun bitti.",durum:S.hak()},429)} if(S.bozuk){S.bozuk=0;return Y({hata:"Görsel oluşturulamadı. Biraz sonra yeniden dene."},502)} S.jeton-=b.avatar?2:1; if(b.gal)S.gal.unshift(Object.assign({id:"0".repeat(24)+(++S.gn).toString(16).padStart(8,"0"),at:Date.now(),tur:b.avatar?"kendinde":"manken"},b.gal)); return new Promise(r=>setTimeout(r,6000)).then(()=>Y({resim:S.resim,kullanilan:(b.urunler||[]).map(x=>x.img),yeni:true,hak:S.hak()}))}
     if(y==="/bildir"){S.cagri.push(kayit);return Y({ok:true})}
-    return f.apply(this,arguments)}})()`;
+    if(y==="/uye/galeri")return Y({l:S.gal});
+    if(y==="/uye/galeri/sil"){const b=g();S.gal=S.gal.filter(x=>!(b.idler||[]).includes(x.id));return Y({ok:true})}
+    if(/^\\/(uye|avatar)\\//.test(y))return Y({hata:"yok"},404);   // uydurma oturumla gerçek sunucuya gidilmez: 401 dönerse uygulama oturumu kapatır
+    return f.apply(this,arguments)};
+  // Galerideki görselin adresi gerçek sunucuda yok: yerine örnek görsel konur
+  S.gal=[]; S.gn=0; window.addEventListener("error",e=>{const i=e.target; if(i&&i.tagName==="IMG"&&/\\/manken\\/0{24}/.test(i.src)){e.stopImmediatePropagation();i.src=S.resim}},true); })()`;
 
 // Kameranın yerine çizilen yüz: önden, sonra iki yana dönük (yüzün bir yarısı sıkıştırılır)
 const YUZ = `(async()=>{ const S=window.__sn,b=await (await fetch(S.resim)).blob(),im=await createImageBitmap(b); const v=await import(new URL("assets/mp/vision_bundle.mjs",location.href).href),fs=await v.FilesetResolver.forVisionTasks(new URL("assets/mp/wasm",location.href).href);
@@ -95,6 +100,15 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
       await dokun(p, "[data-av-urun]"); await bekle(700); if (await say("[data-av-kisi]")) { await dokun(p, "[data-av-kisi]"); await bekle(500); } await kadar(() => p.js("!!document.querySelector('#sheet .av-sonuc .mnk-f img')"), 60000); await bekle(800); await ekran("47c-urun-sonuc"); const t = await sayfa();
       ok("ürün sayfası Kendinde gör: görsel gelir, 2 jeton düşer, kombin parçası yazmaz", /Avatarlı üstünde/.test(t) && await say("#sheet .av-sonuc .mnk-f img") > 0 && j0 - +await sn("jeton") === 2 && !await say("#sheet [data-av-kaydet]"), t.slice(0, 160) + " · " + j0 + " → " + await sn("jeton")); await zoom("ürün sayfası Kendinde gör");
       tus("KEYCODE_BACK"); await bekle(1200); ok("ürün sayfası Kendinde gör: geri tuşu yalnız pencereyi kapatır", !await say("#sheet .av-sonuc") && await p.js("location.hash") === u, await p.js("location.hash"));
+    }
+    // Görsellerim: çıkan görseller kendiliğinden listede; ürüne ve kombine dönülür, geri galeriye getirir
+    if (d0) {
+      const no = h => (/[?&]p=([^&]+)/.exec(h) || [])[1] || ""; await git("#/gorseller", ".gal-g"); await kadar(() => p.js("(()=>{const i=document.querySelector('.gal-g img');return !!(i&&i.complete&&i.naturalWidth)})()"), 15000); await ekran("47e-galeri"); const gn = await say(".gal-g"), gr = await p.js("(()=>{const i=document.querySelector('.gal-g img');return i?i.naturalWidth:0})()");
+      ok("Görsellerim: çıkan görseller listede", gn >= 2 && gr > 0, gn + " görsel · " + gr + " px");
+      await dokun(p, ".gal-g"); await kadar(() => say("#sheet .gal-s a.btn"), 8000); await bekle(800); await ekran("47f-galeri-urun"); await dokun(p, "#sheet .gal-s a.btn"); await kadar(() => say("[data-item-add]"), 15000); await bekle(1000); const gu = await p.js("location.hash");
+      ok("Görsellerim: Ürüne git o ürünü açar", !!no(u) && no(gu) === no(u) && !await say("#sheet .gal-s"), u + " → " + gu); tus("KEYCODE_BACK"); await bekle(1500); ok("Görsellerim: üründen geri galeriye döner", await p.js("location.hash") === "#/gorseller" && await say(".gal-g") === gn, await p.js("location.hash"));
+      await p.js("(()=>{const l=document.querySelectorAll('.gal-g');l[l.length-1].id='gal-son'})()"); await dokun(p, "#gal-son"); await kadar(() => say("#sheet [data-gal-kombin]"), 8000); await bekle(800); await dokun(p, "#sheet [data-gal-kombin]"); await kadar(() => p.js("location.hash.indexOf('#/ai')===0"), 8000); await bekle(1500); await ekran("47g-galeri-kombin");
+      ok("Görsellerim: Kombini aç kombini Dipbu AI'da açar", await p.js("location.hash.indexOf('#/ai')===0") && await p.js("((DIPBU_TEST.ai&&DIPBU_TEST.ai.durum().kb||{}).slotlar||[]).length") >= 2, await p.js("location.hash"));
     }
     const c = await ac("#/?q=" + encodeURIComponent("çorap")); await ekran("47d-corap"); ok("çorapta Kendinde gör düğmesi yok", !await say("[data-av-urun]") && await say("[data-item-add]") > 0, c);
     await git("#/", "[data-gkac]"); await dokun(p, "[data-gkac]"); await bekle(2500); await dokun(p, "[data-gkduzenle]"); await kadar(() => say("[data-ksmanken]"), 15000); await bekle(1500); await kap();

@@ -17,6 +17,8 @@ const SUNUCU = `(()=>{ if(window.__sh)return; const f=window.fetch, AN="__sh", b
     if(y.indexOf("/hak")===0)return Y(hak(h));
     if(y==="/avatar"||y.indexOf("/avatar/")===0)return Y({ok:true});
     if(y==="/bildir"||y.indexOf("/bildirim")===0)return Y({ok:true,l:[]});
+    if(y==="/uye/galeri")return Y({l:h.gal||[]});
+    if(/^\\/uye\\//.test(y))return Y({hata:"yok"},404);   // uydurma oturumla gerçek sunucuya gidilmez
     return f.apply(this,arguments)}; })()`;
 const A_IZ = "ayça|ayca@|nilüfer|papatya|mor yağmurluk|avatar-ayca|5321234567", B_IZ = "baran|kerem";
 
