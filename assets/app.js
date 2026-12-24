@@ -2843,6 +2843,7 @@
           const x = ctx(c, "IndexPage");
           if (x && x.is_user_logged_in) { c = await J(P + "/orders/checkout/"); note("member", c); if (pages(c).indexOf("IndexPage") >= 0) return out(false, "read"); continue; }
           if (x && x.can_guest_purchase === false) return out(false, "noguest");
+          if (a.onay === 0) return out(false, "onay");      // misafir formundaki zorunlu kutular kullanıcının: servis onları atlardı, sayfada sorulur
           let r = null, uye = false;      // "kayıtlı" yanıtı ilk denemede gelir; ikinci biçim yalnızca biçim hatası döndürür
           for (let i = 0; i < tels.length; i++) { r = await post("/orders/checkout/?page=IndexPage", { user_email: a.eposta, phone_number: tels[i], phone: tels[i] }); note("guest" + i, r); if (!bad(r)) break; if (/(telefon numarası|e-?posta adresi) sistemimizde kayıtlı/i.test(JSON.stringify((r.j && (r.j.errors || r.j)) || ""))) { uye = true; break; } }
           if (bad(r)) return out(false, uye ? "uye" : "guest");
@@ -3061,7 +3062,7 @@
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
     const dm = Math.round(rows.reduce((t, r) => t + r.x.eff, 0) * 100) / 100;      // Dipbu'daki ürün tutarı
     const cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && addrOk(addr) ? 1 : 0, onay: addr ? addr.onay : 0, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
-      addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "" } : null };
+      addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: addr.onay } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")(" + JSON.stringify(cfg.run) + "," + (aki ? 0 : 1) + ");0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
     const entry = (!sepetOlcum() || load("ir-ortak", 0) === 1) && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
