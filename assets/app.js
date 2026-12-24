@@ -2801,7 +2801,7 @@
       (odeme ? '<button class="cadres" data-adr-liste><span>Teslimat adresi</span><b>' + (addr ? esc(adrAd(addr)) : "Ekle") + "</b>" + I.chev + "</button>" : "") +
       kartlar + (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
       '<p class="note cdip">Ürünü mağaza satar, ödemeyi mağazada yaparsın. Fiyat ve stok değişebilir.</p>' +
-      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [belirsiz && !olasi ? "+ kargo" : "", olasi ? (belirsiz ? "kargo ve mağaza indirimi hariç" : "mağaza indirimi hariç") : indirim >= 1 ? "<em>" + tlx(Math.floor(indirim)) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
+      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [belirsiz && !olasi ? "+ kargo" : "", olasi ? (belirsiz ? "kargo ve mağaza indirimi hariç" : "mağaza indirimi hariç") : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
         (coklu ? '<button class="btn accent cikili" data-sira-basla>' + (odeme ? "Sırayla öde" : "Sırayla sepete git") + " <small>" + (odeme && odeme < sirada.length ? odeme + " ödeme, " + (sirada.length - odeme) + " sepet" : sirada.length + " mağaza") + "</small></button>" : cubuk) + "</div></div>" : "") };
   }
   /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
@@ -4333,6 +4333,8 @@
     if (!FIYAT_MAGAZA[urun]) { await satinFiyatlar(); if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; } }   // fiyatı görünmeyen ürün satılmaz
     // Bu telefondaki mağaza hesabının zaten aboneliği varsa mağaza yeniden satmaz ("Bu öğeye abonesiniz"): var olan abonelik bu Dipbu hesabında açılır
     if (/^plus/.test(urun) && !(HAK && HAK.plus)) { const l = await sahipOku(); if (l && l.length) { await satinEsle(l, "Dipbu Plus açıldı."); return; } }
+    // Dipbu'ya ulaşılamıyorsa (ağ süzgeci, kesinti) ödeme başlatılmaz: alınan para hesaba yazılamazdı
+    const d = await Promise.race([hakCagir("GET", "/durum"), new Promise(r => setTimeout(r, 8000)).then(() => ({ ag: true }))]); if (d && d.ag) { toast("Şu an bağlanılamadı, ödeme alınmadı. Biraz sonra yeniden dene."); return; }
     let r; try { r = await SATIN.satinAl({ urun }); }
     catch (e) { const m = String((e && e.message) || e); toast(/iptal|cancel/i.test(m) ? "Satın alma yapılmadı." : "Satın alma tamamlanamadı. Biraz sonra yeniden dene."); return; }
     if (!r || !(r.islem || r.belirtec)) { if (r && r.bekliyor) toast("Satın alma onay bekliyor. Onaylanınca " + (/^plus/.test(urun) ? "Dipbu Plus açılacak." : "jetonun eklenecek.")); return; }
@@ -9137,7 +9139,8 @@
     if (trEl()) avTaraDur(AVT);
     if (PG.ust || PG.geri) { PG.is = () => ustuneAc(alt, h); closeSheet(true); pencereBirak(); return; }
     if (routeNow() === h) return;
-    const ac = () => { if (routeNow() === alt) go(h); };
+    /* iPhone'da uygulama bildirimle yeni açıldıysa arka arkaya iki location.hash'in ikincisi yeni kayıt açmaz, alt'ın yerine geçer (geri, alt'ı atlıyordu): kayıt pushState ile eklenir */
+    const ac = () => { if (routeNow() !== alt) return; if (NATIVE && NP.DipbuGeri) { h = kEkle(h); history.pushState(null, "", urlOf(h)); onRoute(); } else go(h); };
     go(alt);
     if (NATIVE && NP.DipbuGeri) { let n = 0; const bak = () => { if (current === alt) requestAnimationFrame(() => requestAnimationFrame(ac)); else if (++n < 40) setTimeout(bak, 25); }; bak(); }
     else if (current === alt) ac();
