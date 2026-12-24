@@ -655,6 +655,23 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     if (d.getElementById("rz")) d.getElementById("rz").checked = true; p.w.DIPBU_DRV({ run: run + "p", devam: 1, store: "sportive", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 16 && !gon; t++) await bekle(500);
     bak("Sportive: onaydan sonra Devam et aynı formdan sürer", gon >= 1 && bas === 1, bas + " " + gon + " " + kayit(p)); await son(p);
   })());
+  // M&S (24 Aralık): onay kutusu mağazanın kendi öğesiyle zorunlu (pz-checkbox v-required), kutunun kendisinde "required" yok: boşuna basılmadan hemen söylenir, işaretlenince "Devam et" sürer
+  is.push((async () => {
+    const run = "msr", p = odeme('<form id="f"><label>E-posta<input name="user_email" type="text"></label><label><pz-checkbox name="confirm_1" v-required=""><input type="checkbox" id="rz"></pz-checkbox>Kişisel verilerimin yurtdışına aktarılmasına ilişkin açık rıza metnini okudum ve kabul ediyorum</label><button type="submit" id="g">Devam Et</button></form>', { store: "ms", run }), d = p.w.document; let gon = 0;
+    d.getElementById("g").addEventListener("click", ev => { ev.preventDefault(); gon++; });
+    p.basla(); for (let t = 0; t < 24 && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("M&S: zorunlu yurt dışı onayında boşuna basılmaz, söylenir", gon === 0 && p.msj.includes("manual") && !d.getElementById("rz").checked && /Yurt dışına veri aktarımı/.test(d.body.textContent), gon + " " + p.msj.join(",") + " " + kayit(p));
+    bak("M&S: çerez penceresi yoksa ondan söz edilmez", !/çerez penceresini/.test(d.body.textContent), "");
+    d.getElementById("rz").checked = true; p.w.DIPBU_DRV({ run: run + "p", devam: 1, store: "ms", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 16 && !gon; t++) await bekle(500);
+    bak("M&S: onaydan sonra Devam et sürer", gon >= 1, gon + " " + kayit(p)); await son(p);
+  })());
+  // Çerez penceresi onay kutusunu örtüyorsa (M&S) önce onu kapatması söylenir; pencereye dokunulmaz
+  is.push((async () => {
+    const p = odeme('<form id="f"><label>E-posta<input name="user_email" type="text"></label><label><pz-checkbox v-required=""><input type="checkbox" id="rz"></pz-checkbox>Kişisel verilerimin yurtdışına aktarılmasına ilişkin açık rıza metnini okudum ve kabul ediyorum</label><button type="submit" id="g">Devam Et</button></form><efilli-layout-dynamic id="cz"></efilli-layout-dynamic>', { store: "ms", run: "msc" }), d = p.w.document; let cz = 0;
+    d.elementFromPoint = () => d.getElementById("cz"); d.getElementById("cz").addEventListener("click", () => { cz++; });
+    p.basla(); for (let t = 0; t < 24 && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("M&S: çerez penceresi örtüyorsa önce onu kapatması söylenir, dokunulmaz", cz === 0 && !d.getElementById("rz").checked && /Önce çerez penceresini kapat/.test(d.body.textContent), cz + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
   // Puma (24 Aralık, geniş ekran): sürücünün tanımadığı şehir / ilçe kutuları boş kaldı, "zorunlu" dendi. Hata yazısının kutusu doldurulup yeniden basılır; dolmuyorsa eksik alanın adı söylenir
   for (const dolar of [1, 0]) is.push((async () => {
     const F = (ad, id, l) => '<div class="field"><label>' + ad + '</label><select id="' + id + '" tabindex="-1"><option value="">Seçiniz</option>' + l.map((x, i) => '<option value="' + (i + 1) + '">' + x + "</option>").join("") + '</select><div class="h"></div></div>';
