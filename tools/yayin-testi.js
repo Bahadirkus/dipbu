@@ -2223,12 +2223,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const t3 = await ac("/#/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-uye", uye); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuSatin: { urunler: async () => ({ urunler: [] }), bekleyenler: async () => ({ islemler: [] }) } } }; w.fetch = sahteFetch(w); }); await bekle(500);
       bak("uygulama: girişliyken de profilde “Satın alımları geri yükle” var, bir kez", t3.d.querySelectorAll("#app [data-satin-geri]").length === 1 && !!t3.d.querySelector("#app [data-uye-cikis]"), t3.d.getElementById("app").textContent.slice(-300)); t3.w.close();
     } })();
-    // Kupon kutusu iPhone uygulamasında yok (App Store 3.1.1), Android'de var; kupon her yerde dipbu.app/k/KOD bağlantısıyla hesaba yazılır
+    // Kupon kutusu iPhone ve Android uygulamasında profilde hep var; bağlantıyla gelen kupon saklıyken de durur, yazılan hediye kodu onu silmez
     await (async () => { {
-      const say = {}; for (const plat of ["ios", "android"]) for (const uye of [0, 1]) {
-        const t = await ac("/#/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); if (uye) w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "oturum.imza", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() })); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: {} }; w.fetch = sahteFetch(w); });
+      const say = {}; for (const plat of ["ios", "android"]) for (const uye of [0, 1, 2]) {
+        const t = await ac("/#/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); if (uye === 2) w.localStorage.setItem("ir-davet", '"AYSE"'); if (uye === 1) w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "oturum.imza", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() })); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: {} }; w.fetch = sahteFetch(w); });
         await bekle(500); const a = t.d.getElementById("app"); say[plat + uye] = [a.querySelectorAll("[data-davet-form]").length, /kupon/i.test(a.textContent), [...a.querySelectorAll(".p-card")].filter(x => !x.textContent.trim()).length, t.hatalar.length]; t.w.close(); }
-      bak("kupon kutusu: iPhone uygulamasında yok ve boş kart kalmıyor, Android'de var", ["ios0", "ios1"].every(k => say[k].join() === "0,false,0,0") && ["android0", "android1"].every(k => say[k][0] === 1 && !say[k][2] && !say[k][3]), JSON.stringify(say));
+      bak("kupon kutusu: iPhone ve Android'de girişli, girişsiz ve saklı kuponla profilde var", Object.keys(say).length === 6 && Object.values(say).every(x => x[0] === 1 && x[1] && !x[2] && !x[3]), JSON.stringify(say));
     } })();
     // Android: onayı sonradan gelen ödeme bir kez yazılır; uygulama açıkken gelen bildirim üstte gösterilir, dokununca sayfası açılır
     await (async () => { {
@@ -2366,6 +2366,18 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const kn = t.d.getElementById("app").textContent;
       bak("site (girişsiz): profilde kupon notu, 20 hak vaadi yok", /Kuponun: AYSE/.test(kn) && !/20 Mankende|Davet kodu/.test(kn), kn.slice(0, 300));
       await tikla(t, "#sheet [data-close-sheet]", 400);
+      { const v = await gonder("HEDIYE-ABCD"), k1 = t.w.localStorage.getItem("ir-davet"), k2 = t.w.localStorage.getItem("ir-davet2"), n = istek.length; await t.w.DIPBU_TEST.uye.giris("apple", "belge"); await bekle(600);
+        const son = istek.slice(n), g = son.find(i => i.yol === "/uye/giris"), d = son.filter(i => i.yol === "/hak/davet").map(i => i.g.kod);
+        bak("kupon: saklı kupon varken hediye kodu da yazılır; girişte ikisi de birer kez gider", v && k1 === '"AYSE"' && k2 === '"HEDIYE-ABCD"' && !!g && g.g.davet === "AYSE" && d.join() === "HEDIYE-ABCD" && !t.w.localStorage.getItem("ir-davet") && !t.w.localStorage.getItem("ir-davet2") && !!t.d.querySelector("#app [data-davet-form]"), JSON.stringify([v, k1, k2, g && g.g, d]));
+        t.w.localStorage.removeItem("ir-uye"); t.w.close(); }
+    } })();
+    await (async () => { {
+      const t = await ac("/profil", w => {
+        w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.fetch = sahteFetch(w);
+        let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: { google: "", apple: "app.dipbu.web" } }); } });
+      });
+      await bekle(500);
+      const tost = () => (t.d.getElementById("toast") || {}).textContent || "", gonder = async v => { const f = t.d.querySelector("[data-davet-form]"); if (!f) return false; f.querySelector("input").value = v; f.dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(600); return true; };
       t.w.localStorage.removeItem("ir-davet"); t.w.history.pushState(null, "", "/"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(300); t.w.history.pushState(null, "", "/profil"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(500);
       const v2 = await gonder("INCELEME-TEST");
       bak("site (girişsiz): inceleme kodu hemen Dipbu Plus açıyor, saklanmıyor", v2 && /Dipbu Plus açıldı: 30 gün/.test(tost()) && !t.w.localStorage.getItem("ir-davet"), tost());

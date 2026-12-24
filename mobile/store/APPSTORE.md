@@ -107,8 +107,11 @@ IN-APP PURCHASES (please review these first)
 2. Profil > "Jetonlarım" opens the purchase screen: Dipbu Plus monthly and yearly (auto-renewable) and three consumable token packs (20, 40, 60). "Satın alımları geri yükle" restores purchases.
 3. After Dipbu Plus is active, its purchase options are hidden on this screen.
 
-PLUS FEATURES
-Please buy Dipbu Plus in the sandbox environment to open "Kendinde gör" and the avatar. You will not be charged.
+PLUS FEATURES WITHOUT BUYING
+After step 2: Profil > Hesap > "Dipbu kuponu gir" > enter [REVIEW CODE] > "Kullan". This opens 30 days of Dipbu Plus for review only.
+
+COUPONS
+The profile page has a "Dipbu kuponu gir" field. Creators and our own giveaways hand out free coupons that add gift tokens to the member's account. Coupons are never sold, and every paid item is available only through in-app purchase.
 
 AI FEATURES (Cloudflare Workers AI)
 - "Mankende gör": AI tab > ask for an outfit > "Mankende gör". It shows the selected products on an AI-generated model. 1 token per image. No user photo is used.
@@ -127,7 +130,7 @@ Profil > "Hesabımı sil" > "Hesabımı kalıcı olarak sil".
 
 Contact: info@dipbu.app
 
-Uygulama iPhone'da kupon kutusu göstermez (3.1.1). "Sign-in required" kutusu işaretlenmez.
+Kupon kutusu iPhone'da da profildedir; 3.1.1 riski bilinerek bırakıldı (24 Aralık 2026) ve notta açıkça yazılır. Kod yalnız App Store Connect ve Play Console'a yazılır. "Sign-in required" kutusu işaretlenmez.
 
 ## Google Play: beyanlar
 - Veri güvenliği: veri toplanıyor (evet), aktarımda şifreli (evet), paylaşılan veri yok (Cloudflare ve Firebase hizmet sağlayıcı), hesap silme https://dipbu.app/hesap-silme.html
