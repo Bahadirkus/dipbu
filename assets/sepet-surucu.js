@@ -1323,8 +1323,22 @@ window.DIPBU_DRV = function (CFG) {
   function rizaKutusu(root) {
     return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t); })[0] || null;
   }
-  function rizaZorunlu(c) { return !!c && (CFG.store === "sportive" || c.required || c.getAttribute("aria-required") === "true" || /\*|zorunlu/.test(((c.labels && c.labels[0]) || c.closest("label") || {}).textContent || "")); }
-  function rizaSoz(c, bas) { try { c.scrollIntoView({ block: "center" }); } catch (z) {} note("veri onayi bekleniyor"); return bas + (/disi/.test(rizaYazi(c)) ? "Yurt dışına veri aktarımı" : "Kişisel veri") + " onayı senin kararın: okuyup işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas."); }
+  function rizaZorunlu(c) { return !!c && (CFG.store === "sportive" || c.required || c.getAttribute("aria-required") === "true" || !!c.closest("[v-required]") || /\*|zorunlu/.test(((c.labels && c.labels[0]) || c.closest("label") || {}).textContent || "")); }
+  // Mağazanın çerez penceresi onay kutusunu örtüyor mu (M&S). Çerez seçimi kullanıcınındır: pencereye dokunulmaz, önce onu kapatması söylenir
+  function cerezOrtuyor(c) {
+    try {
+      var r = (vis(c) ? c : c.closest("label") || c.parentElement).getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      for (; e && e !== document.body && e !== document.documentElement && !e.contains(c); e = e.parentElement) {
+        if (/efilli|cookie|cerez|onetrust|cookiebot/i.test(e.tagName + " " + (e.id || "") + " " + (e.getAttribute("class") || "")) || /cerez/.test(fold((e.textContent || "").slice(0, 3000)))) return true;
+      }
+    } catch (z) {}
+    return false;
+  }
+  function rizaSoz(c, bas) {
+    try { c.scrollIntoView({ block: "center" }); } catch (z) {}
+    var cz = cerezOrtuyor(c); note("veri onayi bekleniyor" + (cz ? " (cerez penceresi ustunde)" : ""));
+    return bas + (cz ? "Önce çerez penceresini kapat. " : "") + (/disi/.test(rizaYazi(c)) ? "Yurt dışına veri aktarımı" : "Kişisel veri") + " onayı senin kararın: okuyup işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
+  }
   function girisDuvari() {
     var dg = [].slice.call(document.querySelectorAll("button,a,pz-button,[role=button],[role=tab]")).filter(function (b) { return vis(b) && !b.closest("header,footer,nav") && /^(giris|giris yap|uye ol|uye girisi|kayit ol|sms ile giris|telefon ile giris)$/.test(txt(b)); });
     if (!dg.length) return false;
