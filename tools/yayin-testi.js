@@ -657,9 +657,14 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       const acilan = [];
       const t = await ac("/", uyg(sahte0, { Browser: { open: async o => { acilan.push(o.url); } } }));
       tik(t, t.d.querySelector(".pcard")); await bekle(800);
-      const bag = t.d.querySelector('.it a[data-out][target="_blank"], a[data-out][data-ck="urun"]');
+      // Ürün sayfasında mağaza bağlantısı yok; mağazaya sepetteki satırdan gidilir
+      const s0 = await ac("/", uyg(sahte0, { Browser: { open: async o => { acilan.push(o.url); } } }));
+      tik(s0, s0.d.querySelector(".pcard")); await bekle(800);
+      tik(s0, s0.d.querySelector("[data-item-sz]")); await bekle(300); tik(s0, s0.d.querySelector("[data-item-add]")); await bekle(300);
+      s0.w.location.hash = "#/sepet"; await bekle(900);
+      const bag = s0.d.querySelector('.crow a.cgor[data-out][data-ck="urun"]');
       const asil = bag ? bag.href : "";
-      tik(t, bag); await bekle(200);
+      tik(s0, bag); await bekle(200); s0.w.close();
       const u = acilan[0] || "";
       bak("uygulama: mağaza bağlantısı iOS için geçerli adresle açılıyor (çift kodlama yok)",
         !!u && !/[{}|\[\]\s"<>\\^`]/.test(u) && !/%25[0-9A-Fa-f]{2}/.test(u) && decodeURIComponent(u) === decodeURIComponent(asil) && /^https:\/\//.test(u), u.slice(0, 160));
