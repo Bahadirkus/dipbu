@@ -16,7 +16,7 @@ Bu dosya iki mağazanın da sorduğu bilgileri bir arada tutar (24 Aralık 2026)
 | Birincil dil | Türkçe |
 | Kategori | Alışveriş · ikincil: Yaşam Tarzı |
 | Fiyat | Ücretsiz; uygulama içi satın alma var (plus_aylik, plus_yillik, jeton_20, jeton_40, jeton_60) |
-| Yaş sınırı | 4+ / Everyone |
+| Yaş sınırı | App Store 9+ (iç giyim ve mayo ürün fotoğrafları: Mature or Suggestive Themes, Infrequent) / Google Play 18+ hedef kitle |
 | Destek URL | https://dipbu.app/destek.html |
 | Pazarlama URL | https://dipbu.app/ |
 | Gizlilik politikası URL | https://dipbu.app/gizlilik.html |
@@ -65,6 +65,7 @@ Hesap açmadan gezebilir, favori ve sepet kullanabilirsin. Giriş yaparsan favor
 Dipbu ürün satmaz. Fiyat, stok ve koşullarda son söz mağazanındır. Mağaza bağlantıları satış ortaklığı bağlantısı olabilir; alışverişinden komisyon alabiliriz, ödediğin fiyat değişmez. Yapay zekâ görselleri temsilidir.
 
 Kullanım koşulları: https://dipbu.app/kosullar
+Apple lisans sözleşmesi: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Gizlilik: https://dipbu.app/gizlilik.html
 İletişim: info@dipbu.app
 
