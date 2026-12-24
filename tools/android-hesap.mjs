@@ -7,7 +7,7 @@ const SUNUCU = `(()=>{ if(window.__sn)return; const S=window.__sn={veri:{},surum
   S.uyari=[];
   window.fetch=function(u,o){const a=String(u&&u.url||u),g=()=>{try{return JSON.parse(o.body)}catch(e){return {}}}; if(!/dipbu-api/.test(a))return f.apply(this,arguments);
     const m=(o&&o.method||"GET").toUpperCase(),y=a.replace(/^https:\\/\\/[^/]+/,"").split("?")[0]; const kayit=y+" "+m;
-    if(y==="/uye/giris"){S.cagri.push(kayit);return Y({oturum:"deneme",uye:{ad:"Deneme",eposta:"deneme@example.com",saglayici:"google"}})}
+    if(y==="/uye/giris"){S.cagri.push(kayit);return Y({oturum:"deneme",uye:{ad:"Deneme",eposta:"deneme@example.com",saglayici:"google"},hak:{durum:S.hak()}})}
     if(y==="/uye/veri"){S.cagri.push(kayit); if(m==="GET")return Y({veri:S.veri,surum:S.surum}); if(S.cakisma){S.cakisma=0;S.surum++;return Y({cakisma:true,veri:S.veri,surum:S.surum},409)} S.veri=g().veri;S.surum++;return Y({surum:S.surum})}
     if(y==="/uye/sohbet"){S.cagri.push(kayit);return Y({sohbetler:[],surum:1,s:1})}
     if(y==="/uye/sil"){S.cagri.push(kayit);return Y({ok:true})}
