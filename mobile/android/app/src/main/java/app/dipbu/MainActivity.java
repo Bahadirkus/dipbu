@@ -38,6 +38,7 @@ public class MainActivity extends BridgeActivity {
         getBridge().getWebView().getSettings().setTextZoom(100);
         getBridge().getWebView().setWebChromeClient(new FotoSecici(getBridge()));
         if (savedInstanceState == null) FotoSecici.cekilenleriSil(getExternalFilesDir(Environment.DIRECTORY_PICTURES));
+        FotoSecici.cekilenleriSil(FotoSecici.secilenler(this));   // süresi dolmadan kapatıldıysa kalan geçici kopya
 
         // Android'in geri tuşu/hareketi: önce açık pencere kapanır ya da önceki sayfaya dönülür (sayfanın kendi geçmişi),
         // geçmiş bitince uygulama kapanmaz, arkaya alınır

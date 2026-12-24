@@ -1,5 +1,6 @@
 package app.dipbu;
 
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Environment;
@@ -11,9 +12,13 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeWebChromeClient;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Arrays;
 
 /* Sayfadaki fotoğraf seçici (assets/app.js FOTO_GIRIS). iPhone aynı kutuda "Fotoğraf Çek" ve "Fotoğraf Arşivi"ni sorar;
@@ -27,8 +32,33 @@ class FotoSecici extends BridgeWebChromeClient {
     FotoSecici(Bridge bridge) {
         super(bridge);
         kopru = bridge;
-        galeri = bridge.registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> bildir(uri == null ? null : new Uri[] { uri }));
+        galeri = bridge.registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), this::secildi);
     }
+
+    // Seçilen fotoğraf önce uygulamanın geçici klasörüne alınır, sayfaya o verilir. Android galerisi bir fotoğrafı ilk kez
+    // verirken değişiklik saatini "şimdi" yazıyor; saat okuma sırasında oynarsa sayfa "dosya değişti" deyip okumuyordu (NotReadableError).
+    // Kamerayla çekilen gibi saklanmaz, sayfa okuduktan sonra silinir. Alınamazsa eskisi gibi seçicinin adresi verilir.
+    private void secildi(Uri uri) {
+        if (uri == null) { bildir(null); return; }
+        ValueCallback<Uri[]> istek = bekleyen;
+        Handler ana = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            Uri sonuc = uri; Context c = kopru.getContext();
+            File klasor = secilenler(c), f = new File(klasor, "JPEG_secilen_" + System.currentTimeMillis() + ".jpg");
+            try {
+                klasor.mkdirs();
+                try (InputStream g = c.getContentResolver().openInputStream(uri); OutputStream k = new FileOutputStream(f)) {
+                    byte[] b = new byte[65536]; for (int n; (n = g.read(b)) > 0; ) k.write(b, 0, n);
+                }
+                if (f.length() > 0) sonuc = FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", f);
+            } catch (Exception e) { f.delete(); }
+            Uri[] s = { sonuc };
+            ana.post(() -> { if (bekleyen == istek) bildir(s); });
+            ana.postDelayed(f::delete, SILME_MS);
+        }).start();
+    }
+
+    static File secilenler(Context c) { return new File(c.getCacheDir(), "secilen"); }
 
     private void bildir(Uri[] sonuc) {
         ValueCallback<Uri[]> b = bekleyen; bekleyen = null;

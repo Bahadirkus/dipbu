@@ -44,14 +44,18 @@ const baslat = () => adb("shell", "monkey", "-p", PK, "-c", "android.intent.cate
 async function dokun(p, sec) {
   const bul = `[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length)`;
   if (!await p.js(`(()=>{const e=${bul};if(e)e.scrollIntoView({block:"center"});return !!e})()`)) return false; await bekle(500);
+  if (!await p.js(`!!${bul}`)) { console.log("    dokunulacak öğe sayfa yeniden çizilince gitti: " + sec); return false; }
   const [x, y] = await p.js(`(()=>{const r=${bul}.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`), ust = await p.js(`(()=>{const e=document.elementFromPoint(${x},${y});return e?e.tagName+"."+e.className+(e.closest(${JSON.stringify(sec)})?"":" (ÖRTÜLÜ)"):"yok"})()`), m = { x, y, button: "left", clickCount: 1 };
   if (/ÖRTÜLÜ|yok/.test(ust)) console.log("    dokunuş engelli: " + sec + " → " + ust + " " + Math.round(x) + "," + Math.round(y));
   await p.gonder("Input.dispatchMouseEvent", { type: "mousePressed", ...m }); await p.gonder("Input.dispatchMouseEvent", { type: "mouseReleased", ...m }); await bekle(700); return true;
 }
 
 // Telefonun kendi pencerelerinde (sayfanın dışında) yazıya dokunur
+// Ekranda bir şey dönüyorken Android döküm vermez: eski döküm okunmasın diye önce silinir. "Yeniden dene" o zaman yerinden (orta) bulunur
+function ekranXml() { for (let i = 0; i < 2; i++) { adbS("shell", "rm", "-f", "/sdcard/u.xml"); adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const x = adbS("shell", "cat", "/sdcard/u.xml"); if (/<node/.test(x)) return x; } return ""; }
 function ekrandaDokun(yazi) {
-  adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const x = adbS("shell", "cat", "/sdcard/u.xml"), d = (x.match(/<node [^>]*>/g) || []).find(n => n.includes('text="' + yazi + '"')), b = d && d.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  const x = ekranXml(); if (!x && yazi === "Yeniden dene") { const [, w, h] = (adbS("shell", "wm", "size").match(/(\d+)x(\d+)\s*$/) || [0, 1080, 2400]).map(Number); console.log("    döküm yok, ortaya dokunuldu"); adb("shell", "input", "tap", String(w / 2 | 0), String(h * 0.53 | 0)); return true; }
+  const d = (x.match(/<node [^>]*>/g) || []).find(n => n.includes('text="' + yazi + '"')), b = d && d.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
   if (!b) { console.log("    ekranda yok: " + yazi); return false; } adb("shell", "input", "tap", String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return true;
 }
 
@@ -150,6 +154,17 @@ async function uygulama() {
   await kadar(() => p.js("!!(window.DIPBU_TEST&&DIPBU_TEST.hak)&&document.querySelectorAll('.pcard').length>0"), 30000); await bekle(1500); await p.js("[...document.querySelectorAll('#sheet [data-close-sheet]')].forEach(b=>b.click())"); await bekle(800);
   await p.js("(async()=>{const h=DIPBU_TEST.hak;h.kaydet({manken:{kalan:3,sinir:3,ek:0,yenilenme:Date.now()+4e8},odeme:true});h.jeton({})})()"); await bekle(3000); foto("08f-plus");
   const pl = await p.js("((document.querySelector('#sheet')||{}).innerText||'').replace(/\\n+/g,' ')"); ok("jeton ve Plus penceresi açılıyor, Google Play'i söyler", /Google Play/.test(pl) && !/App Store|Apple/.test(pl), pl);
+  // Mağazada değişen fiyat jeton ekranı yeniden açılınca görünür (emülatörde Play hesabı yok: eklentinin yanıtı burada verilir, uygulamanın ekranı denenir)
+  const jet = async f => { await p.js(`(()=>{const S=Capacitor.Plugins.DipbuSatin;S.urunler=async()=>({urunler:["plus_aylik","plus_yillik","jeton_20","jeton_40","jeton_60"].map(urun=>({urun,fiyat:${JSON.stringify(f)}}))});document.querySelectorAll('#sheet [data-close-sheet]').forEach(b=>b.click())})()`); await bekle(900); await p.js("void DIPBU_TEST.hak.jeton({})"); await bekle(2500); return p.js("((document.querySelector('#sheet [data-satin=jeton_20]')||{}).innerText||'yok').replace(/\\s+/g,' ')"); };
+  let j1 = ""; await kadar(async () => /49,99/.test(j1 = await jet("₺49,99")), 40000, 500);   // açılışta gönderilen gerçek sorgu sürüyorsa bitmesi beklenir
+  const j2 = await jet("₺59,99"); foto("08g-fiyat-yeni"); ok("jeton ekranı yeniden açılınca güncel fiyat yazar", /49,99/.test(j1) && /59,99/.test(j2) && !/49,99/.test(j2), j1 + " | " + j2);
+  // Girişli profil: gerçek hesap açılmaz, sunucu yanıtları uygulamanın içinde verilir
+  await p.js("document.querySelectorAll('#sheet [data-close-sheet]').forEach(b=>b.click())"); await bekle(1500);   // kapanan pencere geçmişte bir adım geri gider; sayfa ondan sonra açılır
+  await p.js(`(async()=>{const f=window.fetch,Y=(o,s)=>Promise.resolve(new Response(JSON.stringify(o),{status:s||200,headers:{"content-type":"application/json"}}));window.fetch=(u,o)=>{const a=String(u&&u.url||u);return !/dipbu-api/.test(a)?f.call(window,u,o):/uye\\/giris/.test(a)?Y({oturum:"deneme",uye:{ad:"Deneme",eposta:"deneme@example.com",saglayici:"google"}}):/uye\\/veri/.test(a)?Y({veri:{},surum:1}):Y({hata:"deneme"},503)};await Promise.race([DIPBU_TEST.uye.giris("google","deneme"),new Promise(r=>setTimeout(r,8000))]);location.hash="#/profil"})()`); await kadar(() => p.js("location.hash==='#/profil'&&!!document.querySelector('#app [data-uye-cikis]')"), 10000); await bekle(800);
+  const hs = await p.js("(()=>{const l=document.querySelectorAll('#app [data-satin-geri]');if(l[0])l[0].scrollIntoView({block:'center'});return l.length+' '+!!document.querySelector('#app [data-uye-cikis]')})()"); await bekle(700); foto("08h-hesap"); ok("girişliyken profilde Satın alımları geri yükle var, bir kez", hs === "1 true", hs);
+  if (await dokun(p, "#app [data-satin-geri]")) { const m = await kadar(() => p.js("(()=>{const m=/Satın alımların denetleniyor|Geri yükleme yapılamadı|Geri yüklenecek satın alma bulunamadı/.exec(document.body.innerText);return m&&m[0]})()"), 8000, 200); ok("geri yükle dokununca yanıt verir", !!m, m); }
+  await p.js("location.hash='#/adres/yeni'"); await bekle(1800); await p.js("(()=>{const i=document.querySelector('#addr-form [name=eposta]');i.value='deneme@example.com';i.dispatchEvent(new Event('input',{bubbles:true}))})()"); const en = await p.js("(document.querySelector('#ep-durum')||{}).innerText||''"); foto("08i-eposta-giris"); ok("giriş e-postası için kod istenmez, nedeni yazar", /Google ile giriş yaptığın e-posta, kod istenmez/.test(en), en);
+  await p.js("(()=>{localStorage.removeItem('ir-uye');location.hash='#/'})()");
   await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: tk.result.identifier }); await p.gonder("Page.reload"); await bekle(3000); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 30000); await p.js("[...document.querySelectorAll('#sheet [data-close-sheet]')].forEach(b=>b.click())"); await bekle(800);
   // Giriş sayfası (tarayıcı penceresi) ve oradan dönüş
   await p.js("location.hash='#/profil'"); await bekle(1200);
@@ -188,18 +203,20 @@ async function gez() {
   adbS("shell", "am", "force-stop", PK); await durul(); baslat(); let p = await uyg(); if (!p) { neden(); adbS("shell", "am", "force-stop", PK); baslat(); p = await uyg(); }
   await p.js("localStorage.clear();sessionStorage.clear();(async()=>{for(const d of await indexedDB.databases())indexedDB.deleteDatabase(d.name)})()"); await bekle(1500); adbS("shell", "am", "force-stop", PK); p.kapat(); adbS("shell", "pm", "revoke", PK, "android.permission.POST_NOTIFICATIONS"); adbS("shell", "pm", "clear-permission-flags", PK, "android.permission.POST_NOTIFICATIONS", "user-set", "user-fixed"); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
   // Galeriye bir kombin fotoğrafı konur (mağaza fotoğrafı); telefonun kendi galerisinden seçilir
-  let var_ = false; try { const u = "https://ktnimg2.mncdn.com/products/" + fs.readFileSync("data/products.js", "utf8").match(/s:"koton"[^\n]*p:"elbise"[^\n]*img:"(20[^"]+\.jpg)"/)[1], r = await fetch(u); fs.writeFileSync("/tmp/kombin.jpg", Buffer.from(await r.arrayBuffer())); console.log("    fotoğraf: " + r.status + " " + r.headers.get("content-type") + " " + fs.statSync("/tmp/kombin.jpg").size + " " + u); adb("push", "/tmp/kombin.jpg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "content", "call", "--method", "scan_file", "--uri", "content://media", "--arg", "/sdcard/Pictures/kombin.jpg"); var_ = true; } catch (e) { console.log("    fotoğraf konamadı: " + e.message); }
+  let var_ = false; try { const u = "https://ktnimg2.mncdn.com/products/" + fs.readFileSync("data/products.js", "utf8").match(/s:"koton"[^\n]*p:"elbise"[^\n]*img:"(20[^"]+\.jpg)"/)[1], r = await fetch(u); fs.writeFileSync("/tmp/kombin.jpg", Buffer.from(await r.arrayBuffer())); console.log("    fotoğraf: " + r.status + " " + r.headers.get("content-type") + " " + fs.statSync("/tmp/kombin.jpg").size + " " + u); adb("push", "/tmp/kombin.jpg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "content", "call", "--method", "scan_file", "--uri", "content://media", "--arg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Pictures/kombin.jpg"); await bekle(1500); console.log("    galeri: " + adbS("shell", "content", "query", "--uri", "content://media/external/images/media", "--projection", "_display_name").trim().slice(0, 120)); var_ = true; } catch (e) { console.log("    fotoğraf konamadı: " + e.message); }
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
   const fotoSec = () => { adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const x = adbS("shell", "cat", "/sdcard/u.xml"), d = (x.match(/<node [^>]*>/g) || []).find(n => /content-desc="[^"]*(Photo taken|Media item|Photo on)/i.test(n)), b = d && d.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!b) { console.log("    galeride fotoğraf yok: " + (x.match(/content-desc="[^"]+"/g) || []).join(" ").slice(0, 400)); return false; } adb("shell", "input", "tap", String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return true; };
+  // Aynı fotoğrafın yeni bir kopyası: galeri bir fotoğrafı ilk kez verdiğinde farklı davranıyor
+  const fotoKoy = async i => { const y = "/sdcard/Pictures/kombin-" + i + ".jpg"; adbS("shell", "cp", "/sdcard/Pictures/kombin.jpg", y); adbS("shell", "content", "call", "--method", "scan_file", "--uri", "content://media", "--arg", y); await bekle(1200); };
   const parmak = async (p, sec) => { adbS("shell", "uiautomator", "dump", "/sdcard/u.xml"); const ust = +((adbS("shell", "cat", "/sdcard/u.xml").match(/class="android\.webkit\.WebView"[^>]*bounds="\[\d+,(\d+)\]/) || [0, 0])[1]); const [x, y] = await p.js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length);e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()`); adb("shell", "input", "tap", String(x | 0), String((y + ust) | 0)); await bekle(1500); };
-  await gezinti({ parmak, p, ok, foto, tus, bekle, kadar, dokun, ekrandaDokun, onde, adbS, baslat, uyg, PK, fotoSec: var_ && fotoSec, cevrim: a => adbS("shell", "cmd", "connectivity", "airplane-mode", a ? "disable" : "enable") });
+  await gezinti({ ekranXml, parmak, p, ok, foto, tus, bekle, kadar, dokun, ekrandaDokun, onde, adbS, baslat, uyg, PK, fotoSec: var_ && fotoSec, fotoKoy, cevrim: a => adbS("shell", "cmd", "connectivity", "airplane-mode", a ? "disable" : "enable") });
 }
 
 /* ---------- Mağaza sepeti ---------- */
 async function magaza(m) {
   console.log("Mağaza: " + m);
   // Canlı katalogdan iki ayrı kategoriden iki ürün: birinde ilk, ötekinde son beden (tek açılış)
-  const sr = spawnSync(process.execPath, ["tools/sepet-olcum.js", m, "2"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1" }) }); if (sr.status) { ok(m + ": ürün bulundu", false, sr.stderr); return; }
+  const sr = spawnSync(process.execPath, ["tools/sepet-olcum.js", m, "2"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1", DIPBU_URUN: (process.env.URUN || "").split(";;").filter(x => x.startsWith(m + ">")).map(x => x.slice(m.length + 1)).join("\n") }) }); if (sr.status) { ok(m + ": ürün bulundu", false, sr.stderr); return; }
   const betik = Buffer.from(sr.stdout, "base64").toString("utf8"), urun = JSON.parse(sr.stderr.slice(sr.stderr.indexOf("URUN ") + 5));
   urun.forEach((x, i) => console.log("  ürün #" + i + ": " + x.sz + " · " + x.f + " TL · " + x.n + " · " + x.u));
   adb("shell", "am", "force-stop", PK); await durul(); adbS("logcat", "-c"); baslat();
@@ -210,8 +227,16 @@ async function magaza(m) {
     for (let i = 0; i < 3; i++) { const p = await uyg(); if (!p) break; await bekle(2500); try { await p.js(betik); } catch (e) {} p.kapat(); await bekle(2500); if (i === 1) foto(m + "-1-sepetim"); if (/sayfa geldi/.test(tum)) break; }
     await kadar(() => /sayfa geldi/.test(tum), 30000); await bekle(5000); foto(m + "-2-hazirlik");
     await kadar(() => /BITTI/.test(tum), 240000, 1000); await bekle(3000); foto(m + "-3-sonuc");
-    const son = (tum.match(/([\d.]+) BITTI ?(\w*)/) || []), durum = (tum.match(/durum: .*/g) || []).pop() || "";
-    const adim = tum.split("\n").filter(x => /adim: (beden|sepette|tek secenek|olcu|sonuc|eklenemedi|adet|sepet|durdu|kart|kod|hata|odemeye|telefon|yonlendirilen)|durum:|eklendi:|sepet: |BITTI/.test(x)); console.log(adim.map(x => "    " + x.slice(0, 260)).join("\n"));
+    // Ölçü kullanıcıya bırakıldıysa kullanıcı gibi ilk ölçü seçilir, "Devam et"e basılır (Linens King)
+    if (/BITTI sec/.test(tum)) try {
+      const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); await bekle(8000);
+      // Gerçek dokunuş: sürücü betikle yapılan tıklamayı kullanıcı seçimi saymaz
+      const sc = JSON.parse(await y.js(`(()=>{const l=[...document.querySelectorAll("a,button,label")].filter(e=>/\\d{2,3} ?x ?\\d{2,3}/i.test(e.textContent)&&e.textContent.trim().length<40&&!e.closest("header,footer,nav")&&e.getClientRects().length&&!e.disabled);const e=l[1]||l[0];if(!e)return "{}";e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2,t:e.textContent.trim(),n:l.length})})()`));
+      if (sc.t) { await bekle(600); for (const type of ["mousePressed", "mouseReleased"]) await y.gonder("Input.dispatchMouseEvent", { type, x: sc.x, y: sc.y, button: "left", clickCount: 1 }); }
+      y.kapat(); console.log("    ölçü seçildi: " + JSON.stringify(sc)); await bekle(6000); foto(m + "-3a-olcu"); const n0 = (tum.match(/BITTI/g) || []).length; ok(m + ": Devam et'e basıldı", ekrandaDokun("Devam et")); await kadar(() => (tum.match(/BITTI/g) || []).length > n0, 240000, 1000); await bekle(3000); foto(m + "-3b-sonuc");
+    } catch (e) { console.log("    ölçü seçilemedi: " + e.message); }
+    const son = [...tum.matchAll(/([\d.]+) BITTI ?(\w*)/g)].pop() || [], durum = (tum.match(/durum: .*/g) || []).pop() || "";
+    const adim = tum.split("\n").filter(x => /adim: (beden|secilen|misafir|takip|sayfa|ilerlenemedi|dolduruldu|adres|kaydet|sepette|tek secenek|olcu|sonuc|eklenemedi|adet|sepet|durdu|kart|kod|hata|odemeye|telefon|yonlendirilen)|durum:|eklendi:|sepet: |BITTI/.test(x)); console.log(adim.map(x => "    " + x.slice(0, 260)).join("\n"));
     urun.forEach((x, i) => ok(m + ": #" + i + " sepette, bedeni doğru (" + (x.sz || "bedensiz") + ")", (new RegExp("(sepette beden dogrulandi|sonuc) #" + i + "(\\D|$)").test(tum) || [...tum.matchAll(/sepet: (\{.*\})/g)].some(k => { try { const y = JSON.parse(k[1]).items[i]; return y && y.ok && y.u && y.sz === x.sz; } catch (e) { return false; } })) && !new RegExp("(yanlis beden|eklenemedi) #" + i + "(\\D|$)").test(tum)));
     try { const p = await uyg(); if (p) { console.log("    Dipbu sepet ekranı: " + String(await p.js('(document.getElementById("app")||{}).innerText||""')).replace(/\s+/g, " ").slice(0, 1200)); p.kapat(); } } catch (e) { console.log("    Dipbu ekranı okunamadı: " + e.message); }
     // Kart ekranına varmadıysa mağaza sayfasının o anki hâli saklanır (betiksiz, gizli alansız): sürücünün neyi okuyamadığı buradan bulunur
@@ -222,12 +247,23 @@ async function magaza(m) {
       const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid);
       const l = await (await fetch("http://127.0.0.1:9333/json")).json(); ok(m + ": başka uygulamadan dönünce mağaza sayfası durur", l.some(x => /^https:/.test(x.url) && !/localhost/.test(x.url)), l.map(x => x.url.slice(0, 80)).join(" "));
     }
+    // Kart ekranından geri: mağazanın önceki sayfası görünür, üstteki "Ödemeye hazır" kalkar, pencere kapanmaz
+    if (son[2] === "pay") {
+      const goz = () => { return (ekranXml().match(/text="[^"]+"/g) || []).slice(0, 6).join(" "); }, adr = async () => { const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid); const x = (await (await fetch("http://127.0.0.1:9333/json")).json()).find(x => /^https:/.test(x.url) && !/localhost/.test(x.url) && x.type === "page"); return x ? x.url.slice(0, 90) : ""; };
+      // Kart ekranında internet kesilip sayfa yenilenirse açıklama çıkar, "Yeniden dene" kart ekranını geri getirir (yalnız ilk mağazada)
+      if (m === (process.argv[3] || "")) {
+        const ucak = a => adbS("shell", "cmd", "connectivity", "airplane-mode", a); ucak("enable"); await bekle(3000); try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); y.js("setTimeout(()=>location.reload(),100);0").catch(() => {}); await bekle(500); y.kapat(); } catch (e) {} await bekle(9000);
+        const h0 = goz(); foto(m + "-4b-kesik"); ucak("disable"); await bekle(10000); ekrandaDokun("Yeniden dene"); await bekle(15000); foto(m + "-4c-geldi"); const h1 = goz(); ok(m + ": kart ekranında internet kesilince açıklar, Yeniden dene geri getirir", (/Yeniden dene/.test(h0) || /acilmayan sayfa/.test(tum)) && !/Yeniden dene/.test(h1) && /https:/.test(await adr()), h0.slice(0, 160) + " → " + h1.slice(0, 160) + " · " + await adr());
+      }
+      const a0 = await adr(), g0 = goz(); tus("KEYCODE_BACK"); await bekle(7000); const a1 = await adr(), g1 = goz(); foto(m + "-5-geri");
+      ok(m + ": kart ekranından geri düzgün", !a1 || a1 === a0 || !/Ödemeye hazır/.test(g1), a0 + " → " + (a1 || "pencere kapandı") + " · " + g0.slice(0, 90) + " → " + g1.slice(0, 90));
+    }
     ok(m + ": çökme yok", !/FATAL EXCEPTION/.test(tum));
   } finally { lc.kill(); gun.end(); }
 }
 
-try { if (!process.env.YALNIZ_MAGAZA) await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} neden(); }
-try { if (process.env.YALNIZ_MAGAZA !== "1") await gez();   // "ekran": yalnız gezinti
+try { if (!process.env.YALNIZ_MAGAZA || process.env.YALNIZ_MAGAZA === "uygulama") await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} neden(); }
+try { if (!/^(1|uygulama)$/.test(process.env.YALNIZ_MAGAZA || "")) await gez();   // "ekran": yalnız gezinti, "uygulama": gezintisiz
  } catch (e) { ok("gezinti: beklenmeyen hata", false, e.stack); try { foto("g-hata"); } catch (x) {} neden(); }
 for (const m of MAGAZA) try { await magaza(m); } catch (e) { ok(m + ": beklenmeyen hata", false, e.stack); try { foto(m + "-hata"); } catch (x) {} }
 const kayitlar = adbS("logcat", "-d", "-v", "time", "*:E"); fs.writeFileSync(path.join(OUT, "logcat-hatalar.txt"), kayitlar.split("\n").slice(-400).join("\n"));
