@@ -102,6 +102,8 @@ class Ayirici:
             if not any(n[0] in BASKA and n[0] not in S and n[1] > .5 and all(ortusme(n[2], q[2]) < .6 for q in sec) for n in N) and kat != "takim": return "yok", ""   # yalnız ürün: fotoğraf zaten temiz
         else: sec = []
         if kat == "takim" and not sec: return "yok", ""   # iki parçası birden bulunmadan kesilmez (yarısı kaybolur)
+        # Kısa tayt kişiden ayrı kesilince görsel modelinin güvenlik süzgecine takılıyor (8 denemenin 6'sı): fotoğrafı bütün gider
+        if kat == "pantolon" and "tayt" in ad.lower() and sec and sec[0][0] == 7: return "yok", ""
         E = self.gomme(im)
         if kat in ("ayakkabi", "bot"): sec = []   # yakından çekilmiş ayakkabıda YOLOS tokayı ya da topuğu "ayakkabı" sanabiliyor: adıyla aranır
         if sec:
