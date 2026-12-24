@@ -2302,3 +2302,40 @@ html.klavye{--tabbar-h:0px}
 .ksb .fopts{grid-column:1 / -1;padding:0}
 .ksb-alt{position:sticky;bottom:calc(-16px - var(--safe-b));margin:0 -16px calc(-16px - var(--safe-b));padding:10px 16px calc(16px + var(--safe-b));background:var(--paper)}
 .ksb-alt .btn[disabled]{background:var(--fog-2);color:var(--muted)}
+
+/* ===== Dipbu AI sade pano (24 Aralık 2026) ===== */
+.pano-k .pano-bas{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;margin-bottom:10px}
+.pano-ik{display:flex;margin-right:-8px}
+.pano-ik .icon-btn{width:40px;height:40px}
+.pano-ik .icon-btn svg{width:21px;height:21px}
+.pano-ik .icon-btn.on svg{fill:currentColor}
+.pano-k .pano-top{align-self:baseline;text-align:right}
+.pano-k .pano-top b{font-size:18px}
+.pano-k .pano-not{display:block;margin:0;padding:0 14px 14px}
+.pano-k .pver{display:none}
+.pano-k .ks .pn{-webkit-line-clamp:1}
+.pano-k .ks .pcard{padding-right:0;min-height:95px}
+.pano-k .ks .p-price{display:flex;flex-direction:column}
+.pano-k .ks .isk-k{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 12px;align-content:center}
+.pano-k .ks .isk-im{grid-row:1 / span 2;width:76px;aspect-ratio:4/5}
+.pano-k .ks .isk-s{align-self:end}
+.pano-k .ks .isk-s.kisa{align-self:start}
+.ks-son{display:flex;border-top:.5px solid var(--sep)}
+.pano-k .ks-son button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border:0;background:none;color:var(--ink);font:600 14.5px/1 var(--body,inherit);cursor:pointer}
+.ks-son button + button{border-left:.5px solid var(--sep)}
+.ks-son button:active{opacity:.55}
+.ks-son svg{width:17px;height:17px}
+.pano-k .ai-ekle{margin:0;padding:0 12px 12px}
+.pano-k .ai-ekle[hidden]{display:none}
+.pano-k .ai-ek{background:var(--fog)}
+.pano-k .pano-mnk{flex-direction:row}
+.pano-k .pano-mnk .jt-pill{display:none}
+.pano-k .pano-mnk .pano-manken{flex:1 1 0;width:auto;min-width:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:2px 6px;min-height:56px;padding:0 6px}
+.pano-k .pano-mnk .pano-manken .jt-1{grid-column:1 / -1;margin:0;text-align:center;font-size:12.5px}
+.pano-k .pano-sepet{margin-top:8px}
+.ai-bar:has(.ai-yeni) .ai-gec{display:none}   /* sohbet açıkken Geçmiş boş sayfada: + ile bir dokunuş */
+.ai-bar:has(.ai-yeni) .ai-yeni{margin-left:auto}
+.aim.a .pano ~ .ai-sec{display:flex;flex-wrap:nowrap;gap:8px;margin:12px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.aim .pano ~ .ai-sec::-webkit-scrollbar{display:none}
+.aim.a .pano ~ .ai-sec .ai-cip{flex:none;margin:0}
+.aim.a .pano ~ .bildir{margin-left:0;padding-left:0}

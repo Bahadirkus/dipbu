@@ -1477,7 +1477,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   const t = await ac("/ai", once);
   const tik = async (sec, ms) => { const el = t.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 150); return true; };
   bak("AI: alt menüde AI sekmesi seçili", !!t.d.querySelector('#tabbar a[data-tab="ai"].on'));
-  bak("AI: karşılama, yazma kutusu, fotoğraf düğmesi, örnekler", !!t.d.querySelector("#aiq") && !!t.d.querySelector(".ai-foto[data-foto]") && t.d.querySelectorAll(".ai-ornek .ai-cip").length >= 4);
+  bak("AI: karşılama, yazma kutusu, fotoğraf düğmesi, örnekler", !!t.d.querySelector("#aiq") && !!t.d.querySelector(".ai-yazar .ai-kam[data-foto]") && t.d.querySelectorAll(".ai-ornek .ai-cip").length >= 4);
   await tik('[data-aigonder="Sade bir mezuniyet kombini"]', 200);
   // Tek adım soru (20 Aralık): bir mesajda "Kimin için" ve "Mağaza" (Karışık seçili), altında "Kombini kur"; bütçe, beden ve tür sorulmaz
   bak("AI: tek adım soru: kimin için (4) ve mağaza (Karışık seçili, Tek mağaza), bütçe/beden/tür sorulmuyor", t.d.querySelectorAll(".aim .kur").length === 1 && t.d.querySelectorAll("[data-kurkim]").length === 4 &&
@@ -1518,6 +1518,11 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
   await tik('[data-ksekle="saat"]', 500); await t.durul();
   ks = t.d.querySelectorAll(".pano .ks");
   bak("AI: + Saat ile saat parçası eklendi", ks.length === n0 + 1 && /saat/i.test((ks[n0].querySelector(".pcard") || {}).textContent || ""), ((ks[n0] && ks[n0].querySelector(".pcard")) || {}).textContent);
+  bak("AI: + Saat ile saat parçası eklenince liste açık kalmaz, Parça ekle ile açılır", (() => { const kap = t.d.querySelector(".pano .ai-ekle").hidden; t.d.querySelector("[data-ksekac]").dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); const ac = !t.d.querySelector(".pano .ai-ekle").hidden; t.d.querySelector("[data-ksekac]").dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); return kap && ac && t.d.querySelector(".pano .ai-ekle").hidden; })());
+  await tik('[data-ksdeg="' + n0 + '"]', 1200); for (let i = 0; i < 40 && !t.d.querySelector("#sheet [data-kssil]"); i++) await bekle(200);
+  await tik("#sheet [data-kssil]", 500); await t.durul();
+  bak("AI: Değiştir penceresindeki Parçayı çıkar yalnız o parçayı çıkarır, pencere kapanır", t.d.querySelectorAll(".pano .ks").length === n0 && !t.d.querySelector("#sheet"), t.d.querySelectorAll(".pano .ks").length + " / " + n0);
+  await tik('[data-ksekle="saat"]', 500); await t.durul();
   await tik("[data-kskaristir]", 500); await t.durul();
   bak("AI: karıştırınca kilitli parça kalır", t.d.querySelectorAll(".pano .ks")[1].querySelector(".pcard").getAttribute("href") === kilitli);
   // Pencere, seçeneklerin mağaza dosyaları inince açılır (en çok 6 sn bekler); test de açılmasını bekler
