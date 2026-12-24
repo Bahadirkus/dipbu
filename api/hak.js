@@ -21,7 +21,7 @@
      POST /hak/satin  { platform, urun, islem? , belirtec? }   → mağazadan doğrulanır, hak verilir. Girişsiz de olur: hak o cihaza
                                                                  yazılır, giriş yapınca hesaba geçer (App Store kuralı: satın alma
                                                                  için hesap zorunlu tutulmaz)
-     POST /hak/geriyukle { islemler: [{ platform, urun, islem, belirtec }] }   → satın alımları geri yükle
+     POST /hak/geriyukle { islemler: [{ platform, urun, islem, belirtec }], sor? }   → satın alımları geri yükle; abonelik başka Dipbu hesabındaysa buraya taşınır (sor: taşınmaz, { baska, hesap } döner)
      POST /hak/bildirim/apple, /hak/bildirim/google            → mağaza bildirimleri (yenileme, iade)
      GET  /hak/yonetim/genel (toplamlar ve üye başına gelir/tüketim/maliyet), POST /hak/yonetim/genelayar { kur?, apple?, google?, kdv? }
      GET  /hak/yonetim/ozet, GET /hak/yonetim/uyeler, POST /hak/yonetim/kod, POST /hak/yonetim/ayar   (x-dipbu-yonetim: yönetim parolası)
@@ -128,7 +128,8 @@ export class Defter extends DurableObject {
     for (const a of ["ALTER TABLE kod ADD COLUMN tur TEXT NOT NULL DEFAULT 'davet'", "ALTER TABLE kod ADD COLUMN jeton INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE kod ADD COLUMN kullanan TEXT", "ALTER TABLE kod ADD COLUMN kullanim_at INTEGER", "ALTER TABLE hesap ADD COLUMN sinirsiz INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE hesap ADD COLUMN inceleme_hesap INTEGER NOT NULL DEFAULT 0", "ALTER TABLE kod ADD COLUMN kapali INTEGER NOT NULL DEFAULT 0",
-      "ALTER TABLE hesap ADD COLUMN eposta TEXT", "ALTER TABLE hesap ADD COLUMN ad TEXT", "ALTER TABLE hesap ADD COLUMN saglayici TEXT"]) { try { q(a); } catch (e) {} }
+      "ALTER TABLE hesap ADD COLUMN eposta TEXT", "ALTER TABLE hesap ADD COLUMN ad TEXT", "ALTER TABLE hesap ADD COLUMN saglayici TEXT",
+      "ALTER TABLE satin_ek ADD COLUMN bildirim INTEGER NOT NULL DEFAULT 0"]) { try { q(a); } catch (e) {} }
     /* Bir kez: 19 Aralık 10:00-sonrası (kupon hediyesinin geçici olarak 0 olduğu saatler) influencer kuponu girip jeton alamayan
        hesaplara 20 jeton (davet hediyesi). Bayrak ayar tablosunda; ikinci kez çalışmaz. */
     try {
@@ -154,22 +155,30 @@ export class Defter extends DurableObject {
   _bagla(cihaz, uye, t) {
     if (!cihaz || !cihaz.startsWith("c:") || !uye || !uye.startsWith("u:")) return;
     const eski = this._bir("SELECT kim FROM cihaz WHERE cihaz = ?", cihaz);
-    if (eski && eski.kim === uye) return;
+    if (eski && eski.kim === uye) { this._cihazdanAl(cihaz, uye, t); return; }
     this._q("INSERT OR REPLACE INTO cihaz (cihaz, kim, t) VALUES (?, ?, ?)", cihaz, uye, t);
     if (!eski) {   // ilk bağlanışta: bu haftanın cihaz kullanımı hesaba eklenir (giriş yapınca hak sıfırlanmaz), girişsiz alınanlar hesaba geçer
       this._hesap(uye, t);
       for (const r of this._q("SELECT tur, donem, sayi FROM kullanim WHERE kim = ? AND donem = ?", cihaz, "h:" + haftaAnahtari(t)))
         this._q("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, ?, ?, ?) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = sayi + excluded.sayi", uye, r.tur, r.donem, r.sayi);
-      const c = this._bir("SELECT jeton, plus_bitis, plus_urun, sinirsiz FROM hesap WHERE kim = ?", cihaz);
-      if (c && (c.jeton > 0 || c.plus_bitis > t || c.sinirsiz)) {
-        this._q("UPDATE hesap SET jeton = jeton + ?, plus_bitis = MAX(plus_bitis, ?), plus_urun = COALESCE(?, plus_urun), sinirsiz = MAX(sinirsiz, ?) WHERE kim = ?", c.jeton, c.plus_bitis, c.plus_urun, c.sinirsiz || 0, uye);
-        this._q("UPDATE hesap SET jeton = 0, plus_bitis = 0 WHERE kim = ?", cihaz);
-      }
-      this._q("UPDATE satin SET kim = ? WHERE kim = ?", uye, cihaz);
+      this._cihazdanAl(cihaz, uye, t);
+      this._q("UPDATE hesap SET sinirsiz = 1 WHERE kim = ? AND EXISTS (SELECT 1 FROM hesap WHERE kim = ? AND sinirsiz = 1)", uye, cihaz);
     }
+  }
+  // Cihaza yazılmış satın almalar hesaba geçer (girişsiz alınanlar; çıkış yapılmışken alınıp cihaz kaydında kalanlar). Cihazın bitmiş paketi üyenin paket adını değiştirmez
+  _cihazdanAl(cihaz, uye, t) {
+    const c = this._bir("SELECT jeton, plus_bitis, plus_urun FROM hesap WHERE kim = ?", cihaz); if (!c) return;
+    if (c.jeton > 0 || c.plus_bitis > t) {
+      this._hesap(uye, t);
+      this._q("UPDATE hesap SET jeton = jeton + ?, plus_urun = CASE WHEN ? > plus_bitis THEN COALESCE(?, plus_urun) ELSE plus_urun END, plus_bitis = MAX(plus_bitis, ?) WHERE kim = ?", c.jeton, c.plus_bitis, c.plus_urun, c.plus_bitis, uye);
+      this._q("UPDATE hesap SET jeton = 0, plus_bitis = 0 WHERE kim = ?", cihaz);
+    }
+    this._q("UPDATE satin SET kim = ? WHERE kim = ?", uye, cihaz);
   }
   _durum(kim, t) {
     const h = this._h(kim), plus = h.plus_bitis > t, o = { plus, plusBitis: h.plus_bitis || 0, jeton: h.jeton, hediye: h.hediye, kod: h.kod || "", uye: !!h.uye, sinirsiz: !!h.sinirsiz, tur: {} };
+    // Ödenen paket ve alındığı mağaza (jeton ekranında "Mevcut paket"); hediye ve inceleme Plus'ında boş
+    if (plus && URUN[h.plus_urun]) { const y = this._bir("SELECT platform FROM satin WHERE kim = ? AND urun = ? ORDER BY bitis DESC LIMIT 1", kim, h.plus_urun); if (y) { o.plusUrun = h.plus_urun; o.plusYer = y.platform || ""; } }
     for (const tur of Object.keys(KOTA)) {
       const gunluk = tur === "foto";   // fotoğraf ücretsiz: üyelik ve Plus fark etmez, günlük adil kullanım sınırı
       /* Plus'ın 100 jetonu abonelik gününe bağlı: her ay aboneliğin başladığı gün 100'e tamamlanır (yıllıkta da her ay); üstüne
@@ -422,37 +431,83 @@ export class Defter extends DurableObject {
   _satinEk(s) {
     try { this._q("INSERT INTO satin_ek (id, ortam, ucretsiz, iade) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET ortam = COALESCE(excluded.ortam, ortam), ucretsiz = MAX(ucretsiz, excluded.ucretsiz), iade = excluded.iade", s.id, s.ortam || null, s.ucretsiz ? 1 : 0, s.iade ? 1 : 0); } catch (e) { hakHata(e); }
   }
-  satinUygula(kim, s) {
-    const t = Date.now(), u = URUN[s.urun]; if (!u) return { hata: "Bilinmeyen ürün." };
-    let var_ = this._bir("SELECT kim FROM satin WHERE id = ?", s.id);
-    if (var_ && var_.kim !== kim) {
-      // Girişsiz alınmış abonelik (cihaza bağlı) aynı mağaza hesabıyla geri yüklenince yeni cihaza ya da hesaba geçer; hesaba bağlıysa geçmez
-      if (!(var_.kim.startsWith("c:") && u.tur === "plus")) return { hata: var_.kim.startsWith("u:") || var_.kim.startsWith("x:") ? "Bu satın alma başka bir Dipbu hesabına bağlı; o hesapla giriş yap." : "Bu satın alma başka bir cihaza bağlı." };
-      this._hesap(kim, t);
-      this._q("UPDATE satin SET kim = ? WHERE kim = ? AND asil = (SELECT asil FROM satin WHERE id = ?)", kim, var_.kim, s.id);
-      this._q("UPDATE hesap SET plus_bitis = 0 WHERE kim = ?", var_.kim);
-      var_ = { kim };
+  /* Bir abonelik aynı anda tek Dipbu hesabında açıktır; mağazadaki asıl kimliğiyle (satin.asil) izlenir. Aynı Apple/Google hesabıyla başka
+     bir Dipbu hesabına geçen üye takılıp kalmasın diye abonelik iki yolla yeni hesaba taşınır, eskisinde kapanır:
+       "geri"  üye "Satın alımları geri yükle"ye dokundu. sor: önce sorulur (baska), taşınmaz.
+       "satin" yeni bir satın alma. Mağaza bildirimi uygulamadan önce gelip aboneliğin eski hesabına yazmış olabilir (satin_ek.bildirim).
+     Kendiliğinden gelen yenileme aboneliği taşımaz, bağlı olduğu hesaba yazılır. "bildirim": mağazadan gelen haber. */
+  satinUygula(kim, s, o) {
+    kim = this._coz(kim);   // çıkış yapmış cihaz hesaba bağlı kalır: alım o hesaba yazılır (uygulama "hesabına yazıldı, giriş yap" der)
+    const t = Date.now(), u = URUN[s.urun], yol = (o && o.yol) || "satin"; if (!u) return { hata: "Bilinmeyen ürün." };
+    let var_ = this._bir("SELECT s.kim, e.bildirim FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.id = ?", s.id);
+    const sahip = var_ ? var_.kim : u.tur === "plus" ? this.satinHesabi(s.asil || s.id, s.onceki) : "";
+    if (sahip && sahip !== kim) {
+      const cihazda = sahip.startsWith("c:"), surer = u.tur === "plus" && !s.iade && s.bitis > t, yeniAlim = yol === "satin" && s.yeniAlim && (!var_ || var_.bildirim);
+      if (u.tur !== "plus" || (!cihazda && !surer)) return { hata: cihazda ? "Bu satın alma başka bir cihaza bağlı." : "Bu satın alma başka bir Dipbu hesabına bağlı; o hesapla giriş yap." };
+      // Girişsiz alınmış abonelik (cihaza bağlı) aynı mağaza hesabıyla geri yüklenince yeni cihaza ya da hesaba kendiliğinden geçer
+      if (!cihazda && !yeniAlim) {
+        if (!var_) this.satinUygula(sahip, s, { yol: "bildirim" });
+        if (!kim.startsWith("u:") || (o && o.girissiz)) return { hata: "Aboneliğin bir Dipbu hesabına bağlı. Giriş yapıp yeniden dene." };
+        if (yol !== "geri" || (o && o.sor)) return { hata: "Dipbu Plus başka bir Dipbu hesabında açık. Bu hesaba taşımak için “Satın alımları geri yükle”ye dokun.", baska: true, hesap: this._gizliEposta(sahip) };
+      }
+      this._plusTasi(s.asil || s.id, s.onceki || s.id, kim, t);
+      if (var_) var_ = { kim };
     }
     if (s.iade) {   // iade ya da iptal: Plus biter, jeton geri alınır
       /* Mağaza aynı iadeyi birden çok kez bildirebilir, geri yükleme de onu yeniden getirir: bir kez işlenir. Yoksa her tekrarda jeton yeniden
          düşer, eski bir aboneliğin iadesi sonradan alınan Plus'ı da bitirirdi. Jetonda satin.bitis yalnızca iadede dolar (eski kayıtlar için de geçerli). */
       const once = var_ && this._bir("SELECT s.bitis, e.iade FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.id = ?", s.id);
       if (once && (u.tur === "jeton" ? once.bitis > 0 : once.iade)) this._satinEk(s);
-      else if (var_) { this._satinEk(s); this._q("UPDATE satin SET bitis = ? WHERE id = ?", t, s.id); if (u.tur === "plus") this._q("UPDATE hesap SET plus_bitis = MIN(plus_bitis, ?) WHERE kim = ?", t, kim); else this._q("UPDATE hesap SET jeton = MAX(0, jeton - ?) WHERE kim = ?", u.adet, kim); this._olay(kim, "iade", t, s.tutar || this._satisFiyati(s)); }
+      else if (var_) { this._satinEk(s); this._q("UPDATE satin SET bitis = ? WHERE id = ?", t, s.id); if (u.tur === "plus") this._plusKalan(kim, t); else this._q("UPDATE hesap SET jeton = MAX(0, jeton - ?) WHERE kim = ?", u.adet, kim); this._olay(kim, "iade", t, s.tutar || this._satisFiyati(s)); }
       return { ok: true, durum: durumKisa(this._durum(kim, t)) };
     }
     this._hesap(kim, t);
     if (!var_) {
       this._q("INSERT INTO satin (id, kim, urun, platform, asil, tutar, para, t, bitis) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", s.id, kim, s.urun, s.platform || "", s.asil || s.id, s.tutar || this._satisFiyati(s), s.para || "TRY", t, s.bitis || 0);
       if (u.tur === "jeton") this._q("UPDATE hesap SET jeton = jeton + ? WHERE kim = ?", u.adet, kim);
+      else if (s.onceki) {   // Google'da paket değişti: eski paket burada biter; bu dönemde harcanan jeton yeni döneme geçer (paket değiştirdikçe 100 jeton açılmasın)
+        const h = this._h(kim); if (h.plus_bitis > t && s.bitis > t) this._kullanimTasi(kim, h.plus_bitis, kim, s.bitis, t);
+        this._q("UPDATE satin SET bitis = MIN(bitis, ?) WHERE asil = ?", t, s.onceki); this._plusKalan(kim, t);
+      }
       this._olay(kim, "satin_alma", t, s.tutar || this._satisFiyati(s));
     }
     this._satinEk(s);
-    if (u.tur === "plus" && s.bitis > t) this._q("UPDATE hesap SET plus_bitis = MAX(plus_bitis, ?), plus_urun = ? WHERE kim = ?", s.bitis, s.urun, kim);
+    // Bildirimle yazılan yeni alım, uygulama da bildirene kadar kesin sahipli sayılmaz
+    if (yol !== "bildirim") this._q("UPDATE satin_ek SET bildirim = 0 WHERE id = ?", s.id); else if (!var_ && s.yeniAlim) this._q("UPDATE satin_ek SET bildirim = 1 WHERE id = ?", s.id);
+    // Eski dönemin yeniden bildirilmesi paket adını geri çevirmez (aylıktan yıllığa geçmiş üye)
+    if (u.tur === "plus" && s.bitis > t) this._q("UPDATE hesap SET plus_urun = CASE WHEN ? OR ? >= plus_bitis THEN ? ELSE plus_urun END, plus_bitis = MAX(plus_bitis, ?) WHERE kim = ?", var_ ? 0 : 1, s.bitis, s.urun, s.bitis, kim);
     return { ok: true, yeni: !var_, durum: durumKisa(this._durum(kim, t)) };
   }
+  /* Aboneliği başka hesaba taşı: kayıtları geçer, eski hesapta Plus biter. Bu dönemde harcanan aylık jeton da geçer; yoksa hesap değiştirdikçe
+     100 jeton yeniden açılırdı. Eski hesabın hediye/inceleme Plus'ına ve satın aldığı jetona dokunulmaz. */
+  _plusTasi(asil, onceki, yeni, t) {
+    const eskiler = this._q("SELECT DISTINCT kim FROM satin WHERE (asil IN (?, ?) OR id IN (?, ?)) AND kim <> ?", asil, onceki, asil, onceki, yeni).map(r => r.kim);
+    this._hesap(yeni, t);
+    this._q("UPDATE satin SET kim = ? WHERE asil IN (?, ?) OR id IN (?, ?)", yeni, asil, onceki, asil, onceki);
+    for (const eski of eskiler) {
+      const h = this._h(eski); if (h.plus_bitis > t) this._kullanimTasi(eski, h.plus_bitis, yeni, h.plus_bitis, t);
+      if (!URUN[h.plus_urun]) continue;
+      const bitis = this._plusKalan(eski, 0);
+      this._q("UPDATE hesap_gun SET plus_bitis = MIN(plus_bitis, ?) WHERE kim = ? AND plus_urun LIKE 'plus%'", bitis, eski);   // günlük yedekten geri yüklenince de açılmaz
+    }
+    if (eskiler.some(k => !k.startsWith("c:"))) this._islem("plus", "Abonelik, üyenin isteğiyle başka Dipbu hesabına taşındı");
+  }
+  _kullanimTasi(eski, eskiBitis, yeni, yeniBitis, t) {
+    for (const r of this._q("SELECT tur, sayi FROM kullanim WHERE kim = ? AND donem = ?", eski, "p:" + plusDonemSonu(eskiBitis, t)))
+      this._q("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, ?, ?, ?) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = MAX(sayi, excluded.sayi)", yeni, r.tur, "p:" + plusDonemSonu(yeniBitis, t), r.sayi);
+  }
+  /* Biten ya da taşınan abonelikten sonra hesabın Plus'ı: iade edilmemiş öteki alımlarının en geç biteni (yoksa bos). Hediye ve inceleme Plus'ına dokunulmaz. */
+  _plusKalan(kim, bos) {
+    const h = this._h(kim); if (!URUN[h.plus_urun]) return h.plus_bitis;
+    const k = this._bir("SELECT s.bitis b, s.urun FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.kim = ? AND s.urun LIKE 'plus%' AND COALESCE(e.iade, 0) = 0 ORDER BY s.bitis DESC LIMIT 1", kim);
+    const bitis = Math.min(h.plus_bitis, Math.max(bos, (k && k.b) || 0));
+    this._q("UPDATE hesap SET plus_bitis = ?, plus_urun = ? WHERE kim = ?", bitis, k && k.b > bos ? k.urun : h.plus_urun, kim); return bitis;
+  }
+  // "bahadir@ornek.com" → "b•••@ornek.com": üye kendi eski hesabını tanısın, adresin tamamı görünmesin
+  _gizliEposta(kim) { const e = String(this._h(kim).eposta || ""), i = e.indexOf("@"); return i > 0 ? e[0] + "•••" + e.slice(i) : ""; }
   // Mağaza bildirimi: işlemin asıl kimliğinden hesabı bul
-  satinHesabi(asil) { const r = this._bir("SELECT kim FROM satin WHERE asil = ? OR id = ? ORDER BY t DESC LIMIT 1", asil, asil); return r ? r.kim : ""; }
+  // onceki: Google paket değişince yeni belirteç verir, eskisini linkedPurchaseToken ile bildirir
+  satinHesabi(asil, onceki) { const r = this._bir("SELECT kim FROM satin WHERE asil = ? OR id = ? ORDER BY t DESC LIMIT 1", asil, asil); return r ? r.kim : onceki ? this.satinHesabi(onceki) : ""; }
 
   // --- Yönetim ---
   _islem(tur, ayrinti, no) { this._q("INSERT INTO islem (t, tur, no, ayrinti) VALUES (?, ?, ?, ?)", Date.now(), tur, no || null, String(ayrinti || "").slice(0, 160)); }
@@ -856,7 +911,7 @@ export function limitCevabi(tur, d) {
       jeton: tur === "manken" ? ["jeton_20", "jeton_40", "jeton_60"].map(u => ({ urun: u, fiyat: fy(u), adet: URUN[u].adet })) : null } : null };
 }
 // İstemciye giden kısa durum (kalan haklar)
-export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye, sinirsiz: !!d.sinirsiz, fiyat: d.fiyat || undefined,
+export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, plusUrun: d.plusUrun || "", plusYer: d.plusYer || "", odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye, sinirsiz: !!d.sinirsiz, fiyat: d.fiyat || undefined,
   manken: { kalan: d.tur.manken.kalan, sinir: d.tur.manken.sinir, ek: d.tur.manken.ek, yenilenme: d.tur.manken.yenilenme },
   foto: { kalan: d.tur.foto.kalan, sinir: d.tur.foto.sinir, yenilenme: d.tur.foto.yenilenme } });
 
@@ -907,7 +962,7 @@ export async function appleIslem(env, islemId) {
     const ic = jwsIc((await r.json()).signedTransactionInfo);
     if (!ic || ic.bundleId !== bid) return null;
     return { id: String(ic.transactionId), asil: String(ic.originalTransactionId || ic.transactionId), urun: ic.productId, platform: "ios", bitis: ic.expiresDate || 0,
-      tutar: ic.price ? ic.price / 1000 : 0, para: ic.currency || "TRY", iade: !!ic.revocationDate, ortam: kok.includes("sandbox") || ic.environment === "Sandbox" ? "test" : "canli", ucretsiz: ic.price === 0 };
+      tutar: ic.price ? ic.price / 1000 : 0, para: ic.currency || "TRY", iade: !!ic.revocationDate, yeniAlim: ic.transactionReason === "PURCHASE", ortam: kok.includes("sandbox") || ic.environment === "Sandbox" ? "test" : "canli", ucretsiz: ic.price === 0 };
   }
   return null;
 }
@@ -932,9 +987,10 @@ export async function googleIslem(env, urun, belirtec) {
     const j = await al("subscriptionsv2/tokens/" + encodeURIComponent(belirtec)); if (!j) return null;
     const li = (j.lineItems || []).find(l => l.productId === urun); if (!li) return null;
     const rp = (li.autoRenewingPlan || {}).recurringPrice;   // Google bildirmezse defterdeki yürürlükteki fiyat yazılır (satinUygula)
-    const aktif = /ACTIVE|IN_GRACE_PERIOD/.test(j.subscriptionState || "");
+    // CANCELED: yenileme kapatılmış, ödenen süre sürüyor (bitişi expiryTime)
+    const aktif = /^SUBSCRIPTION_STATE_(ACTIVE|IN_GRACE_PERIOD|CANCELED)$/.test(j.subscriptionState || "");
     if (aktif && j.acknowledgementState !== "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") await onayla("subscriptions/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec));
-    return { id: String(j.latestOrderId || belirtec), asil: belirtec, urun, platform: "android", bitis: aktif ? Date.parse(li.expiryTime) || 0 : 0, tutar: rp ? (+rp.units || 0) + (rp.nanos || 0) / 1e9 : 0, para: (rp && rp.currencyCode) || "TRY", iade: /REVOKED/.test(j.subscriptionState || ""), ortam: j.testPurchase ? "test" : "canli" };
+    return { id: String(j.latestOrderId || belirtec), asil: belirtec, onceki: j.linkedPurchaseToken || "", urun, platform: "android", bitis: aktif ? Date.parse(li.expiryTime) || 0 : 0, tutar: rp ? (+rp.units || 0) + (rp.nanos || 0) / 1e9 : 0, para: (rp && rp.currencyCode) || "TRY", iade: /REVOKED/.test(j.subscriptionState || ""), ortam: j.testPurchase ? "test" : "canli" };
   }
   const j = await al("products/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec)); if (!j || j.purchaseState !== 0) return j && j.purchaseState === 1 ? { id: String(j.orderId || belirtec), asil: belirtec, urun, platform: "android", iade: true } : null;
   if (j.acknowledgementState !== 1) await onayla("products/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec));
@@ -964,7 +1020,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       const j = await req.json().catch(() => ({})), p = jwsIc(j.signedPayload), ti = p && p.data && jwsIc(p.data.signedTransactionInfo);
       if (!ti || !ti.transactionId) return cevap({ ok: true }, 200, "");
       const s = await appleIslem(env, ti.transactionId).catch(() => null); if (!s) return cevap({ ok: true }, 200, "");
-      const kim = await D.satinHesabi(s.asil); if (kim) await D.satinUygula(kim, s);
+      const kim = await D.satinHesabi(s.asil, s.onceki); if (kim) await D.satinUygula(kim, s, { yol: "bildirim" });
       return cevap({ ok: true }, 200, "");
     }
     if (yol === "/hak/bildirim/google" && req.method === "POST") {
@@ -973,7 +1029,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       const n = m && (m.subscriptionNotification || m.oneTimeProductNotification), urun = n && (n.subscriptionId || n.sku), tok = n && n.purchaseToken;
       if (!urun || !tok) return cevap({ ok: true }, 200, "");
       const s = await googleIslem(env, urun, tok).catch(() => null); if (!s) return cevap({ ok: true }, 200, "");
-      const kim = await D.satinHesabi(s.asil); if (kim) await D.satinUygula(kim, s);
+      const kim = await D.satinHesabi(s.asil, s.onceki); if (kim) await D.satinUygula(kim, s, { yol: "bildirim" });
       return cevap({ ok: true }, 200, "");
     }
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
@@ -1043,15 +1099,15 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       // Satın alma girişsiz de olur (bu cihaza yazılır; giriş yapınca hesaba geçer). Cihaz kimliği olmayan istek kabul edilmez.
       if (!K.uye && !K.cihaz) return cevap({ hata: "Satın alma doğrulanamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
       const liste = yol === "/hak/satin" ? [g] : (Array.isArray(g.islemler) ? g.islemler.slice(0, 20) : []);
-      let son = null, sayi = 0; const hatalar = [];
+      let son = null, sayi = 0, baska = null; const hatalar = [], o = yol === "/hak/satin" ? { yol: "satin", girissiz: !K.uye } : { yol: "geri", sor: g.sor === true, girissiz: !K.uye };
       for (const x of liste) {
         const platform = x.platform || g.platform, urun = String(x.urun || ""); if (!URUN[urun]) { hatalar.push("Bilinmeyen ürün."); continue; }
         const s = platform === "ios" ? await appleIslem(env, String(x.islem || "")) : platform === "android" ? await googleIslem(env, urun, String(x.belirtec || "")) : null;
         if (!s || s.urun !== urun) { hatalar.push("Satın alma doğrulanamadı."); continue; }
-        const r = await D.satinUygula(K.kim, s); if (r.hata) { hatalar.push(r.hata); continue; }
+        const r = await D.satinUygula(K.kim, s, o); if (r.hata) { hatalar.push(r.hata); if (r.baska) baska = { baska: true, hesap: r.hesap }; continue; }
         son = r.durum; sayi++;
       }
-      if (!son) return cevap({ hata: hatalar[0] || "Geri yüklenecek satın alma bulunamadı." }, 400, izinli);
+      if (!son) return cevap({ hata: hatalar[0] || "Geri yüklenecek satın alma bulunamadı.", ...baska }, 400, izinli);
       return cevap({ ok: true, sayi, durum: son }, 200, izinli);
     }
     return cevap({ hata: "yok" }, 404, izinli);

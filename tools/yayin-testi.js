@@ -2211,6 +2211,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       manken: { kalan: 2, sinir: 3, ek: 0, yenilenme: Date.now() + 3 * 864e5 }, foto: { kalan: 25, sinir: 25, yenilenme: Date.now() + 864e5 } }, o || {});
     const LIMIT = (tur, teklif) => ({ limit: true, tur, hata: tur === "manken" ? "Jetonun bitti. Pazartesi 3 jeton yenilenecek." : "Bugün çok fotoğraf denendi. Yarın yeniden dene.", yenilenme: Date.now() + 3 * 864e5, plus: false, odeme: !!teklif,
       teklif: teklif ? { plus: [{ urun: "plus_aylik" }, { urun: "plus_yillik" }], jeton: tur === "manken" ? [{ urun: "jeton_20", adet: 20 }, { urun: "jeton_40", adet: 40 }, { urun: "jeton_60", adet: 60 }] : null } : null });
+    let geriBaska = false, satinDurum = null;   // abonelik başka Dipbu hesabında; /hak/satin'in vereceği durum
     const istek = [];
     let manken = () => ({ st: 429, j: LIMIT("manken", false) }), kombin = () => ({ st: 429, j: LIMIT("foto", false) });
     const sahteFetch = w => async (u, o) => {
@@ -2224,8 +2225,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       if (yol === "/hak/davet" && g && g.kod === "INCELEME-TEST") return J(200, { ok: true, plus: true, gun: 30, durum: HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
       if (yol === "/hak/davet" && !h.authorization) return J(401, { hata: "Kupon için üye olmalısın.", giris: true });
       if (yol === "/hak/davet") return g && g.kod === "AYSE" ? J(200, { ok: true, hediye: 20, durum: HAK0({ kod: "AYSE", hediye: 20, manken: { kalan: 22, sinir: 3, ek: 20, yenilenme: 0 } }) }) : J(400, { hata: "Bu kupon bulunamadı." });
-      if (yol === "/hak/satin") return J(200, { ok: true, durum: HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
-      if (yol === "/hak/geriyukle") return J(200, { ok: true, sayi: 1, durum: HAK0({ plus: true }) });
+      if (yol === "/hak/satin") return J(200, { ok: true, durum: satinDurum || HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
+      if (yol === "/hak/geriyukle") return geriBaska && g.sor ? J(400, { hata: "Dipbu Plus başka bir Dipbu hesabında açık.", baska: true, hesap: "b•••@ornek.com" }) : J(200, { ok: true, sayi: 1, durum: HAK0({ plus: true }) });
       if (yol === "/uye/donus/sonuc") return J(200, { saglayici: "google", token: "sahte-belge", ad: "" });
       if (yol === "/uye/giris") return J(200, { oturum: "oturum.y", uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: g.saglayici }, yeni: true, hak: { hediye: 0, durum: HAK0({ uye: true, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 } }) } });
       if (yol === "/uye/veri") return (o && o.method) === "PUT" ? J(200, { surum: 1 }) : J(200, { veri: {}, surum: 0, uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: "google" } });
@@ -2381,6 +2382,25 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       { const gy = DS.geriYukle, dene = async f => { DS.geriYukle = f; t.w.DIPBU_TEST.hak.kaydet(HAK0({ odeme: true })); t.w.DIPBU_TEST.hak.jeton(); await bekle(250); await tikla(t, "#sheet [data-satin-geri]", 300); return t.d.getElementById("toast").textContent; };
         const v = await dene(async () => { throw new Error("iptal"); }), h = await dene(async () => { throw new Error("Geri yükleme yapılamadı"); }), b = await dene(async () => ({ islemler: [] })); DS.geriYukle = gy; await tikla(t, "#sheet [data-close-sheet]", 300);
         bak("geri yükleme: vazgeçilince “yapılmadı”, mağazaya ulaşılamazsa “yapılamadı”, satın alma yoksa “bulunamadı”", v === "Geri yükleme yapılmadı." && /^Geri yükleme yapılamadı\./.test(h) && b === "Geri yüklenecek satın alma bulunamadı.", [v, h, b].join(" | ")); }
+      // Abonelik başka Dipbu hesabında: "Plus'a geç" mağazadan yeniden almaz, taşımayı sorar; onaylanınca taşınır
+      { const D = t.w.DIPBU_TEST.hak, son = Date.now() + 20 * 864e5, y0 = () => t.d.getElementById("toast").textContent, sayfa = () => t.d.getElementById("sheet").textContent, al = () => satin.filter(x => /^al:/.test(x)).length; let l = [{ urun: "plus_aylik", islem: "1001", bitis: son }];
+        const gy = () => istek.filter(i => i.yol === "/hak/geriyukle"), ac_ = async h => { D.kaydet(HAK0(Object.assign({ odeme: true }, h))); D.jeton(); await bekle(300); };
+        DS.sahip = async () => ({ islemler: l }); geriBaska = true; await ac_(); await tikla(t, "#sheet [data-plus-al]", 500);
+        bak("Plus başka Dipbu hesabında, girişsiz: taşıma sorulmaz, önce giriş istenir", /Giriş yapıp yeniden dene/.test(y0()) && !t.d.querySelector("#sheet [data-plus-tasi]"), y0());
+        D.uye({ oturum: "oturum.imza", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }); const n0 = al(); await ac_(); await tikla(t, "#sheet [data-plus-al]", 500); const s1 = sayfa(), g1 = gy().slice(-1)[0].g; await tikla(t, "#sheet [data-plus-tasi]", 600); const g2 = gy().slice(-1)[0].g;
+        bak("Plus başka Dipbu hesabında: yeniden satın alınmaz, hangi hesapta olduğu yazar, onaylayınca taşınır", al() === n0 && /Dipbu Plus başka hesabında/.test(s1) && /b•••@ornek\.com/.test(s1) && g1.sor === true && g2.sor === false && D.durum().plus && y0() === "Dipbu Plus bu hesaba taşındı.", [s1, JSON.stringify([g1, g2]), y0()].join(" | "));
+        geriBaska = false;
+        // Paket: mevcut olan yazar, öteki pakete geçilir; değişiklik günü mağazadan
+        const aylik = { plus: true, plusBitis: son, plusUrun: "plus_aylik", plusYer: "ios" }; await ac_(aylik); const p1 = sayfa(), d1 = [...t.d.querySelectorAll("#sheet .jt-sec")].map(x => x.textContent);
+        bak("paket: aylık üyede “Mevcut paket” aylıkta, yıllığın fiyatı ve “Yıllık pakete geç” var", /^AylıkMevcut paket$/.test(d1[0]) && /^Yıllık.*699,99 TL$/.test(d1[1]) && d1.length === 2 && /Yıllık pakete geç/.test(p1) && !t.d.querySelector("#sheet [data-plus-al]"), d1.join(" | "));
+        const eskiAl = DS.satinAl, n1 = al(); DS.satinAl = async o => { satin.push("al:" + o.urun); l = [{ urun: "plus_aylik", islem: "1001", bitis: son, yenilenir: true, sonraki: "plus_yillik" }]; return { urun: "plus_aylik", islem: "1001" }; }; satinDurum = HAK0(Object.assign({ odeme: true }, aylik));
+        await tikla(t, "#sheet [data-plus-degis]", 600); const p2 = sayfa();
+        bak("paket: yıllığa geçiş dönem sonundaysa günü yazar, düğme kalkar", al() === n1 + 1 && satin.slice(-2)[0] === "al:plus_yillik" && /yıllık pakete geçeceksin\.$/.test(y0()) && /bu pakete geçeceksin/.test(p2) && !t.d.querySelector("#sheet [data-plus-degis]"), [y0(), p2.slice(0, 200)].join(" | "));
+        l = []; const n2 = al(); await ac_(Object.assign({}, aylik, { plusUrun: "plus_yillik" })); await tikla(t, "#sheet [data-plus-degis]", 500);
+        bak("paket: abonelik bu telefonun mağaza hesabında değilse ikinci abonelik başlatılmaz", al() === n2 && /hesabında değil/.test(y0()), y0());
+        await ac_(Object.assign({}, aylik, { plusYer: "android" })); const p3 = sayfa(); await ac_({ plus: true }); const p4 = sayfa();
+        bak("paket: öteki mağazadan alınanda ve hediye Plus'ta değiştirme düğmesi yok", /Google Play'den aldın/.test(p3) && /Mevcut paket/.test(p3) && !/pakete geç/.test(p3) && /Dipbu Plus üyesisin/.test(p4) && !/Mevcut paket|pakete geç/.test(p4), p3.slice(0, 250) + " | " + p4.slice(0, 150));
+        DS.satinAl = eskiAl; delete DS.sahip; satinDurum = null; D.uye(null); await tikla(t, "#sheet [data-close-sheet]", 300); }
       // Özel alarm (Plus): marka + beden seçilir, konuya abone olunur
       t.w.DIPBU_TEST.hak.kaydet(HAK0({ plus: true }));
       t.w.DIPBU_TEST.hak.alarmAc(); await bekle(200);
