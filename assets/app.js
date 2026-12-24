@@ -8140,10 +8140,11 @@
   const galSu = () => GAL && UYE && GAL.h === sohbetHesap() ? GAL : null;
   async function galCek() {
     if (!UYE) { GAL = null; return; } const v = galSu(); if (v && (v.yuk || Date.now() - v.t < 30e3)) return;
-    const G = GAL = { h: sohbetHesap(), l: v ? v.l : null, t: 0, yuk: 1 }, r = await uyeCagir("GET", "/uye/galeri"); if (GAL !== G) return;
+    const G = GAL = { h: sohbetHesap(), l: v ? v.l : null, yok: v ? v.yok : new Set(), t: 0, yuk: 1 }, r = await uyeCagir("GET", "/uye/galeri"); if (GAL !== G) return;
     const once = JSON.stringify(G.l); G.yuk = 0; G.t = Date.now(); G.hata = !Array.isArray(r.l); if (!G.hata) G.l = r.l.filter(g => g && g.id && (g.u || g.k));
     if (/^#\/(gorseller|profil)/.test(routeNow()) && (G.hata || JSON.stringify(G.l) !== once)) soft();
   }
+  const galGorunen = () => { const v = galSu(); return v && v.l ? v.l.filter(g => !v.yok.has(g.id)) : []; };   // yok: internet varken açılmayan görseller; ne çizilir ne seçilir
   function galSatiri() {
     if (!UYE) return ""; setTimeout(galCek, 0); const v = galSu(), l = (v && v.l) || [];
     return '<section class="section"><div class="p-card pr-grup"><a class="p-row gal-satir" href="#/gorseller"><i class="gal-yuz" aria-hidden="true">' + I.spark + (l[0] ? '<img src="' + esc(galAdres(l[0])) + '" alt="" onerror="this.remove()">' : "") + "</i><span>Görsellerim</span>" + (l.length ? '<small class="gal-say">' + l.length + "</small>" : "") + I.chev + "</a></div></section>";
@@ -8151,12 +8152,13 @@
   function scrGaleri() {
     const bos = (b, p, h, d) => ({ tab: "", html: appbarBack("Görsellerim", "#/profil") + empty("", b, p, h, d) });
     if (!UYE) { GAL = GAL_SEC = null; return bos("Görsellerin hesabında durur", "Giriş yapınca burada görünür.", "#/profil", "Giriş yap"); }
-    setTimeout(galCek, 0); const v = galSu(), l = v && v.l;
+    setTimeout(galCek, 0); const v = galSu(); let l = v && v.l;
     if (!l) return { tab: "", html: appbarBack("Görsellerim", "#/profil") + (v && v.hata ? yuklenemedi("Görsellerin yüklenemedi") : '<div class="gal-l" aria-busy="true">' + "<i></i>".repeat(9) + "</div>") };
     if (!l.length) { GAL_SEC = null; return bos("Henüz görselin yok", "Mankende gör ve Kendinde gör görsellerin burada birikir.", "#/ai", "Kombin kur"); }
+    l = galGorunen(); if (!l.length) { v.hata = true; GAL_SEC = null; return { tab: "", html: appbarBack("Görsellerim", "#/profil") + yuklenemedi("Görsellerin yüklenemedi") }; }
     const S = GAL_SEC; if (S) [...S].forEach(i => { if (!l.some(g => g.id === i)) S.delete(i); });
     return { tab: "", noTab: !!S, html: appbarBack("Görsellerim", "#/profil", '<button class="link-btn gal-sec" data-gal-sec>' + (S ? "Vazgeç" : "Seç") + "</button>") +
-      '<div class="gal-l">' + l.map(g => '<button class="gal-g' + (S && S.has(g.id) ? " on" : "") + '" data-gal-ac="' + g.id + '" aria-label="' + esc(galAd(g)) + '"' + (S ? ' aria-pressed="' + S.has(g.id) + '"' : "") + '><img src="' + esc(galAdres(g)) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.hidden=true">' + (S ? "<i>" + I.check + "</i>" : "") + "</button>").join("") + "</div>" +
+      '<div class="gal-l">' + l.map(g => '<button class="gal-g' + (S && S.has(g.id) ? " on" : "") + '" data-gal-ac="' + g.id + '" aria-label="' + esc(galAd(g)) + '"' + (S ? ' aria-pressed="' + S.has(g.id) + '"' : "") + '><img src="' + esc(galAdres(g)) + '" alt="" loading="lazy" decoding="async">' + (S ? "<i>" + I.check + "</i>" : "") + "</button>").join("") + "</div>" +
       (S ? '<div class="actionbar"><div class="actionbar-in"><button class="btn line" data-gal-hepsi>' + (S.size === l.length ? "Seçimi kaldır" : "Tümünü seç") + '</button><button class="btn accent" data-gal-sil' + (S.size ? "" : " disabled") + ">Sil" + (S.size ? " (" + S.size + ")" : "") + "</button></div></div>" : "") };
   }
   const galBul = id => ((galSu() || {}).l || []).find(g => g.id === id);
@@ -8184,16 +8186,21 @@
     const v = galSu(), l = galSilSor.l; if (!v || !v.l || b.disabled) return; b.disabled = true;
     const r = await uyeCagir("POST", "/uye/galeri/sil", { idler: l }); if (!UYE || v.h !== sohbetHesap()) return; if (r.hata) { b.disabled = false; toast(r.hata); return; }
     const S = new Set(l); v.l.forEach(g => { if (S.has(g.id) && g.tur === "kendinde") KAPAK_YOK.add(galAdres(g)); });
-    if (GAL) GAL = { h: v.h, l: v.l.filter(g => !S.has(g.id)), t: Date.now() }; GAL_SEC = null; closeSheet(true); toast("Silindi"); soft();
+    if (GAL) GAL = { h: v.h, l: v.l.filter(g => !S.has(g.id)), yok: v.yok, t: Date.now() }; GAL_SEC = null; closeSheet(true); toast("Silindi"); soft();
   }
   document.addEventListener("error", e => { const im = e.target; if (!im || !im.matches || !im.matches(".kk-mnk img") || navigator.onLine === false) return; KAPAK_YOK.add(im.getAttribute("src")); soft(); }, true);
+  document.addEventListener("error", e => {   // internet kesikken gizlenmez: liste durur, bağlantı gelince yeniden çizilir
+    const im = e.target, b = im && im.matches && im.matches(".gal-g img") && im.parentNode, v = galSu(); if (!b || !v || !v.l || navigator.onLine === false) return;
+    v.yok.add(b.dataset.galAc); b.hidden = true; if (GAL_SEC || !galGorunen().length) soft();
+  }, true);
+  window.addEventListener("online", () => { if (GAL && GAL.yok) GAL.yok.clear(); if (/^#\/gorseller/.test(routeNow())) { const el = document.querySelector(".gal-l"); if (el) el.querySelectorAll("img").forEach(im => { im.parentNode.hidden = false; im.src = im.getAttribute("src"); }); else soft(); } });
   document.addEventListener("click", e => { if (GAL && GAL.hata && e.target.closest && e.target.closest("[data-yeniden]")) GAL = null; }, true);
   document.addEventListener("click", e => {
     const b = e.target && e.target.closest && e.target.closest("[data-gal-sec],[data-gal-ac],[data-gal-hepsi],[data-gal-sil],[data-gal-sil-onay],[data-gal-kombin]"); if (!b) return;
     e.preventDefault(); const d = b.dataset;
     if (d.galSec !== undefined) { GAL_SEC = GAL_SEC ? null : new Set(); soft(); }
     else if (d.galAc) { if (!GAL_SEC) return galAc(d.galAc); GAL_SEC.has(d.galAc) ? GAL_SEC.delete(d.galAc) : GAL_SEC.add(d.galAc); soft(); }
-    else if (d.galHepsi !== undefined) { const l = galSu().l; GAL_SEC = new Set(GAL_SEC.size === l.length ? [] : l.map(g => g.id)); soft(); }
+    else if (d.galHepsi !== undefined) { const l = galGorunen(); GAL_SEC = new Set(GAL_SEC.size === l.length ? [] : l.map(g => g.id)); soft(); }
     else if (d.galKombin) galKombin(d.galKombin);
     else if (d.galSilOnay !== undefined) galSil(b);
     else galSilSor(d.galSil ? [d.galSil] : [...GAL_SEC]);
