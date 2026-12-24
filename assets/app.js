@@ -3764,6 +3764,7 @@
     uyeKaydet();
     track("login", { method: saglayici });
     if (r.hak) { hakKaydet(r.hak.durum); if (davet) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } }
+    else hakDurum(true);   // giriş cevabında hak yoksa önceki hesabın Plus'ı ve jetonu ekranda kalmasın
     if (document.querySelector("#sheet .uyeol-s")) closeSheet(true);
     await Promise.all([esitle(true), sohbetGiris()]);
     toast(davet && r.hak && r.hak.davet ? "Giriş yapıldı. Kupon eklenemedi: " + r.hak.davet : davet && r.hak ? "Giriş yapıldı. " + (r.hak.hediye ? "Kupon eklendi: " + r.hak.hediye + " jeton hediye." : "Kuponun hesabına eklendi.") :
@@ -4022,7 +4023,20 @@
      uygulamada (App Store / Google Play) ve sunucudaki ödeme anahtarı açıkken; sitede "Uygulamadan satın al". Anahtar kapalıyken
      yalnızca bakiye ve yenilenme. Jeton bitince Mankende gör bu ekranı açar; satın alma bitince görsel kendiliğinden üretilir. */
   let JETON_SONRA = null, PLUS_SEC = "plus_yillik";
-  const aboneUrl = () => PLATFORM === "android" ? "https://play.google.com/store/account/subscriptions?package=app.dipbu" : "https://apps.apple.com/account/subscriptions";
+  /* Üyenin paketleri: sahip olduğu "Mevcut paket", altında öteki pakete geçiş. Geçiş ve bitiş günü mağazadan okunur (ABONE); okunamazsa yazılmaz.
+     Hediye ya da kodla açılan Plus'ta paket yoktur. Mevcut paketin fiyatı yazılmaz: eski aboneler eski fiyattan ödüyor olabilir. */
+  const PAKET_AD = { plus_aylik: "Aylık", plus_yillik: "Yıllık" };
+  let ABONE = null;   // { urun, sonraki, yenilenir, bitis }: bu telefondaki mağaza hesabının aboneliği
+  function paketHtml(H, degisir, yer) {
+    const u = H.plusUrun; if (!PAKET_AD[u]) return "";
+    const o = u === "plus_yillik" ? "plus_aylik" : "plus_yillik", A = degisir && ABONE && ABONE.urun === u ? ABONE : {}, gecis = A.sonraki === o && A.bitis > Date.now(), biter = A.yenilenir === false && A.bitis > Date.now();
+    const satir = (ad, alt, sag, cls) => '<div class="jt-sec' + cls + '"><span><b>' + ad + "</b>" + (alt ? "<small>" + alt + "</small>" : "") + "</span>" + (sag ? "<b>" + sag + "</b>" : "") + "</div>";
+    return '<div class="jt-secler">' + satir(PAKET_AD[u], "Mevcut paket" + (biter ? " · " + esc(tarihEkli(A.bitis)) + " bitiyor" : ""), "", " on") +
+      (degisir ? satir(PAKET_AD[o], gecis ? esc(tarihEkli(A.bitis)) + " bu pakete geçeceksin" : [indirimNot(o), o === "plus_yillik" ? yillikNot() : ""].filter(Boolean).join(" · "), fiyatHtml(o), "") : "") + "</div>" +
+      (degisir ? (gecis ? "" : '<button class="btn line block" data-plus-degis="' + o + '">' + PAKET_AD[o] + " pakete geç</button>")
+        : SATIN && yer !== PLATFORM ? "<p>Paketini " + (yer === "android" ? "Google Play'den" : "App Store'dan") + " aldın, değişikliği oradan yapabilirsin.</p>" : "");
+  }
+  const aboneUrl = yer => (yer || PLATFORM) === "android" ? "https://play.google.com/store/account/subscriptions?package=app.dipbu" : "https://apps.apple.com/account/subscriptions";
   function jetonHtml(o) {
     o = o || {};
     const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
@@ -4033,8 +4047,9 @@
       (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + "</div>" +
       '<p class="jt-ne">1 jeton = 1 Mankende gör' + (plus ? ", Kendinde gör " + KENDINDE_JETON + " jeton" : "") + "</p>";
     if (plus) {
-      h += '<div class="jt-plus uye"><b>Dipbu Plus üyesisin</b>' +
-        (uyg ? '<a class="jt-link" href="' + aboneUrl() + '" target="_blank" rel="noopener">Aboneliği yönet</a>' : "") + "</div>";
+      const yer = H.plusYer === "ios" || H.plusYer === "android" ? H.plusYer : PLATFORM;
+      h += '<div class="jt-plus uye"><b>Dipbu Plus üyesisin</b>' + paketHtml(H, uyg && acik && yer === PLATFORM, yer) +
+        (uyg ? '<a class="jt-link" href="' + aboneUrl(yer) + '" target="_blank" rel="noopener">Aboneliği yönet</a>' : "") + "</div>";
     } else if (acik && !yakinda) {
       const sec = (u, ad, alt) => '<button class="jt-sec' + (PLUS_SEC === u ? " on" : "") + '" data-plus-sec="' + u + '" aria-pressed="' + (PLUS_SEC === u) + '"><span><b>' + ad + "</b>" + (alt ? "<small>" + alt + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>";
       h += '<div class="jt-plus"><h3>Dipbu Plus</h3><p>Her ay 100 jeton, Kendinde gör (' + KENDINDE_JETON + ' jeton), marka ve beden fiyat alarmı</p>' +
@@ -4062,7 +4077,7 @@
     const H = HAK && HAK.manken ? HAK : null;
     if (!H && !UYE && uyelikAcik()) { uyeOlPencere(); return; }
     const acik = !!((H && H.odeme) || o.odeme);
-    if (SATIN && acik) satinFiyatlar();
+    if (SATIN && acik) { satinFiyatlar(); if (H && H.plusUrun) aboneOku().then(jetonCiz); }
     JETON_SONRA = o.sonra || null; jetonPencere.o = o;
     openSheet(jetonHtml(o));
     if (!NATIVE && acik && !window.DIPBU_UYGULAMA) uygLinkler(jetonCiz);   // mağaza adresleri gelince satın alma bölümü yeniden çizilir
@@ -4078,7 +4093,7 @@
     let r; try { r = await fetch(HAK_API + yol, { method: yontem, headers: apiBaslik(), body: govde ? JSON.stringify(govde) : undefined, keepalive: yol === "/olay" }); }
     catch (e) { return { hata: "Bağlantı kurulamadı. İnternetini denetleyip yeniden dene.", ag: true }; }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok || !j) return Object.assign({ hata: (j && j.hata) || "Şu an bağlanılamadı. Biraz sonra yeniden dene." }, j && j.giris ? { giris: true } : {}, r.status >= 500 || !j ? { ag: true } : {});
+    if (!r.ok || !j) return Object.assign({ hata: (j && j.hata) || "Şu an bağlanılamadı. Biraz sonra yeniden dene." }, j && j.giris ? { giris: true } : {}, j && j.baska ? { baska: true, hesap: j.hesap } : {}, r.status >= 500 || !j ? { ag: true } : {});
     return j;
   }
   // Kalan hakları sunucudan al (profil açılınca, giriş ve çıkışta); son bir dakikada alındıysa yeniden sorulmaz
@@ -4196,6 +4211,8 @@
   }
   async function satinAlis(urun) {
     if (!FIYAT_MAGAZA[urun]) { await satinFiyatlar(); if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; } }   // fiyatı görünmeyen ürün satılmaz
+    // Bu telefondaki mağaza hesabının zaten aboneliği varsa mağaza yeniden satmaz ("Bu öğeye abonesiniz"): var olan abonelik bu Dipbu hesabında açılır
+    if (/^plus/.test(urun) && !(HAK && HAK.plus)) { const l = await sahipOku(); if (l && l.length) { await satinEsle(l, "Dipbu Plus açıldı."); return; } }
     let r; try { r = await SATIN.satinAl({ urun }); }
     catch (e) { const m = String((e && e.message) || e); toast(/iptal|cancel/i.test(m) ? "Satın alma yapılmadı." : "Satın alma tamamlanamadı. Biraz sonra yeniden dene."); return; }
     if (!r || !(r.islem || r.belirtec)) { if (r && r.bekliyor) toast("Satın alma onay bekliyor. Onaylanınca " + (/^plus/.test(urun) ? "Dipbu Plus açılacak." : "jetonun eklenecek.")); return; }
@@ -4232,9 +4249,42 @@
     toast("Satın alımların denetleniyor…");
     let r; try { r = await SATIN.geriYukle(); } catch (e) { toast(/iptal|cancel/i.test(String((e && e.message) || e)) ? "Geri yükleme yapılmadı." : "Geri yükleme yapılamadı. Biraz sonra yeniden dene."); return; }
     const l = (r && r.islemler) || []; if (!l.length) { toast("Geri yüklenecek satın alma bulunamadı."); return; }
-    const s = await hakCagir("POST", "/geriyukle", { islemler: l.map(x => ({ platform: PLATFORM, urun: x.urun, islem: x.islem, belirtec: x.belirtec })) });
+    await satinEsle(l);
+  }
+  // Mağazadaki satın almaları bu Dipbu hesabına yaz. Abonelik başka Dipbu hesabındaysa önce sorulur; onaylanınca buraya taşınır, orada kapanır
+  async function satinEsle(l, yazi, tasi) {
+    const sonra = JETON_SONRA, s = await hakCagir("POST", "/geriyukle", { sor: !tasi, islemler: l.map(x => ({ platform: PLATFORM, urun: x.urun, islem: x.islem, belirtec: x.belirtec })) });
+    if (s.baska && !tasi) {
+      openSheet('<div class="jt-s"><div class="jt-bak"><h2 id="sheet-t">Dipbu Plus başka hesabında</h2></div><p class="jt-tasi">' + (PLATFORM === "android" ? "Google Play" : "App Store") + " aboneliğin " + (s.hesap ? "<b>" + esc(s.hesap) + "</b> ile açtığın" : "önceki") + " Dipbu hesabında. Bu hesaba taşırsan orada kapanır, yeniden ücret alınmaz.</p>" +
+        '<button class="btn accent block" data-plus-tasi>Bu hesaba taşı</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
+      const b = document.querySelector("#sheet [data-plus-tasi]"); if (b) b.addEventListener("click", async () => { if (b.disabled) return; b.disabled = true; JETON_SONRA = sonra; await satinEsle(l, "Dipbu Plus bu hesaba taşındı.", true); b.disabled = false; });
+      return;
+    }
     if (s.hata) { toast(s.hata); return; }
-    hakKaydet(s.durum); pushSync(); closeSheet(); if (hesaptaKaldi(s.durum)) return; toast(s.durum.plus ? "Dipbu Plus geri yüklendi." : "Satın alımların geri yüklendi."); soft();
+    JETON_SONRA = null; hakKaydet(s.durum); pushSync(); closeSheet(); if (hesaptaKaldi(s.durum)) return;
+    toast(s.durum.plus ? yazi || "Dipbu Plus geri yüklendi." : "Satın alımların geri yüklendi."); soft();
+    if (sonra && yazi && s.durum.plus) setTimeout(sonra, 400);
+  }
+  // Bu telefondaki mağaza hesabının süren aboneliği (parola sorulmaz). null: okunamadı
+  async function sahipOku() { try { const r = await (PLATFORM === "android" ? SATIN.geriYukle() : SATIN.sahip()); return ((r && r.islemler) || []).filter(x => /^plus/.test(x.urun)); } catch (e) { return null; } }
+  async function aboneOku() { const l = SATIN ? await sahipOku() : null; ABONE = (l && l[0]) || null; return l; }
+  /* Paket değiştirme (aylık ↔ yıllık). Mağaza kendi penceresinde onay ister. Apple aynı seviyedeki paketi dönem sonunda, Google hemen değiştirir:
+     ne olduğu, satın almadan sonra mağazadan yeniden okunarak söylenir. */
+  async function plusDegis(urun) {
+    if (!SATIN || Date.now() - satinSuruyor < 20e3) return; satinSuruyor = Date.now();
+    const mag = PLATFORM === "android" ? "Google Play" : "App Store";
+    try {
+      if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; }
+      const l = await sahipOku(); if (!l) { toast(mag + " aboneliğin okunamadı. Biraz sonra yeniden dene."); return; }
+      if (!l.length) { toast("Aboneliğin bu telefondaki " + mag + " hesabında değil. Aldığın hesaba geçip yeniden dene."); return; }   // yoksa ikinci abonelik başlardı
+      let r; try { r = await SATIN.satinAl({ urun }); } catch (e) { toast("Paket değiştirilemedi. Biraz sonra yeniden dene."); return; }
+      if (r && r.bekliyor) { toast("Paket değişikliği onay bekliyor."); return; }
+      if (!r || !(r.islem || r.belirtec)) return;
+      const yazildi = await satinBildir(Object.assign({ urun }, r), false); await aboneOku(); jetonCiz();
+      if (HAK && HAK.plusUrun === urun) toast(PAKET_AD[urun] + " pakete geçtin.");
+      else if (ABONE && ABONE.sonraki === urun && ABONE.bitis) toast(tarihEkli(ABONE.bitis) + " " + PAKET_AD[urun].toLocaleLowerCase("tr-TR") + " pakete geçeceksin.");
+      else if (!yazildi) toast("Değişiklik " + mag + "'" + (PLATFORM === "android" ? "de" : "da") + " yapıldı, Dipbu'da birazdan görünecek.");
+    } finally { satinSuruyor = 0; }
   }
   // Davet bağlantısı (dipbu.app/k/KOD): kupon bu cihazda saklanır; hesap açılınca hesaba bağlanır (ek hak yok)
   const davetKod = v => { const k = String(v || "").trim().toUpperCase(); return /^[A-Z0-9_-]{2,24}$/.test(k) ? k : ""; };
@@ -8996,7 +9046,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-kssepet],[data-ksbeden],[data-ksbitir],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-kssepet],[data-ksbeden],[data-ksbitir],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -9327,6 +9377,7 @@
     if (d.jeton !== undefined) { jetonPencere(); return; }
     if (d.plusSec) { PLUS_SEC = d.plusSec; jetonCiz(); return; }
     if (d.plusAl !== undefined) { satinAl(PLUS_SEC); return; }
+    if (d.plusDegis) { plusDegis(d.plusDegis); return; }
     if (d.uygAl !== undefined) { closeSheet(); uygulamaPencere(""); return; }
     if (d.uyeCikis !== undefined) { uyeCikis(); return; }
     if (d.uyeEsitle !== undefined) { t.disabled = true; esitle(true).then(ok => { toast(ok ? "Eşitlendi" : "Eşitlenemedi. İnternetini denetleyip yeniden dene."); soft(); }); return; }

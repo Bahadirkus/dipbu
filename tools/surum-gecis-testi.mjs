@@ -31,13 +31,13 @@ export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname !== "/__
 }
 const oturum = {}, KISI = ["google:ayse", "apple:ali", "google:eski", "google:bos"];
 // Kayıtların bütünü: sunucudaki ham satırlar ve kişinin uygulamada gördüğü. Sonradan eklenen sütunlar karşılaştırılmaz (alan: ilk sürümün sütunları)
-const TABLO = ["hesap", "satin", "satin_ek", "kullanim", "kod", "cihaz", "fiyat"]; let alan = null;
+const TABLO = ["hesap", "satin", "satin_ek", "kullanim", "kod", "cihaz", "fiyat"]; let alan = null, hakAlan = null;   // hakAlan: ilk sürümün /hak/durum alanları (sonradan eklenen alan sayılmaz, kaybolan alan hatadır)
 async function resim({ api, U, D }) {
   const o = { ham: {}, uye: {}, gorunen: {} };
   if (!alan) { alan = {}; for (const t of TABLO) alan[t] = (await D("sqlT", `SELECT name FROM pragma_table_info('${t}')`)).map(r => r.name).filter(a => a !== "son"); }
   for (const t of TABLO) o.ham[t] = await D("sqlT", `SELECT ${alan[t].join(", ")} FROM ${t} ORDER BY 1, 2, 3`);
   for (const k of KISI) { const d = await U(k, "depoT"); o.uye[k] = { profil: d.profil, veri: d.veri, surum: d.surum, sohbetV: d.sohbetV };
-    if (!oturum[k]) continue; const v = await api("/uye/veri", null, oturum[k], "GET"), h = await api("/hak/durum", null, oturum[k], "GET"), s = await api("/uye/sohbet", { surum: 0, yaz: [], sil: [] }, oturum[k]); if (v.j) delete v.j.oturum; o.gorunen[k] = { veri: v, hak: h, sohbet: s }; }
+    if (!oturum[k]) continue; const v = await api("/uye/veri", null, oturum[k], "GET"), h = await api("/hak/durum", null, oturum[k], "GET"), s = await api("/uye/sohbet", { surum: 0, yaz: [], sil: [] }, oturum[k]); if (v.j) delete v.j.oturum; if (h.j) { hakAlan = hakAlan || Object.keys(h.j); h.j = Object.fromEntries(hakAlan.map(a => [a, h.j[a] === undefined ? "YOK" : h.j[a]])); } o.gorunen[k] = { veri: v, hak: h, sohbet: s }; }
   return o;
 }
 const ayni = (ad, a, b) => { const f = []; for (const u of Object.keys(a)) for (const k of new Set([...Object.keys(a[u]), ...Object.keys(b[u])])) if (JSON.stringify(a[u][k]) !== JSON.stringify(b[u][k])) f.push({ yer: u + "/" + k, once: a[u][k], sonra: b[u][k] }); bak(ad, !f.length, f); };

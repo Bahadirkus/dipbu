@@ -303,6 +303,52 @@ try {
     $("madres").value = "https://feed.reklamaction.com/1/a/yeni.xml"; $("mad").value = "Yeni"; $("mdene").click(); await bekle(); const md = son(/magaza$/); bak("mağaza ekle: dene düğmesi adres ve adı gönderir, sürdüğü yazar", md.is === "dene" && md.ad === "Yeni" && /yeni\.xml$/.test(md.adres) && /Deneme sürüyor/.test(yaz($)), md);
     await git("ayarlar"); $("a_kur").value = "41,25"; $("kaydet").click(); await bekle(); bak("ayarlar: kur virgülle yazılınca sayı olarak gider", son(/genelayar$/).kur === 41.25); d.close();
   }
+
+  // === Aynı Apple/Google hesabıyla başka Dipbu hesabı: abonelik tek hesapta açık olur, üye takılmaz ===
+  {
+    const P = await uye("ilkhesap", "eski@ornek.com"), Y = await uye("yeni", "yeni@ornek.com"), Z = await uye("ucuncu", "ucuncu@ornek.com"), AY = Date.now() + 30 * GUN;
+    const drm = async k => (await api("GET", "/hak/durum", null, k)).j, geri = (k, platform, urun, x, sor) => api("POST", "/hak/geriyukle", { sor, islemler: [platform === "ios" ? { platform, urun, islem: x } : { platform, urun, belirtec: x }] }, k);
+    const bildir = id => api("POST", "/hak/bildirim/apple", { signedPayload: "a." + b64({ data: { signedTransactionInfo: "a." + b64({ transactionId: id }) + ".b" } }) + ".b" });
+    const ap = (id, asil, urun, bitis, neden) => { APPLE[id] = { transactionId: id, originalTransactionId: asil, productId: urun, price: 99990, expiresDate: bitis, transactionReason: neden }; };
+    ap("9001", "9001", "plus_aylik", AY, "PURCHASE"); await satis(P, "ios", "plus_aylik", "9001"); const d0 = await drm(P);
+    bak("abonelik: paket ve mağazası durumda yazar", d0.plus && d0.plusUrun === "plus_aylik" && d0.plusYer === "ios", d0);
+    await sql("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, 'manken', ?, 40)", P.kim, "p:" + d0.manken.yenilenme);
+    const y1 = await satis(Y, "ios", "plus_aylik", "9001"), y2 = await geri(Y, "ios", "plus_aylik", "9001", true), y3 = await geri({ c: "girissiz-cihaz-000000001" }, "ios", "plus_aylik", "9001");
+    bak("abonelik başka hesapta: kendiliğinden taşınmaz, nedeni ve yolu yazar, e-posta gizli", y1.st === 400 && y2.st === 400 && y2.j.baska === true && y2.j.hesap === "e•••@ornek.com" && /Satın alımları geri yükle/.test(y1.j.hata) && y3.st === 400 && /Giriş yap/.test(y3.j.hata) && !y3.j.baska && (await drm(P)).plus && !(await drm(Y)).plus, [y1.j, y2.j, y3.j]);
+    ap("9002", "9001", "plus_aylik", AY + 5 * GUN, "RENEWAL"); const y4 = await satis(Y, "ios", "plus_aylik", "9002");
+    bak("abonelik: yenileme başka hesaptan bildirilse de bağlı olduğu hesaba yazılır", y4.st === 400 && !(await drm(Y)).plus && (await drm(P)).plusBitis === AY + 5 * GUN, y4.j);
+    await sql("UPDATE kullanim SET donem = ? WHERE kim = ? AND tur = 'manken'", "p:" + (await drm(P)).manken.yenilenme, P.kim); await sql("UPDATE hesap SET jeton = 7 WHERE kim = ?", P.kim);
+    const y5 = await geri(Y, "ios", "plus_aylik", "9002"), dp = await drm(P), dy = await drm(Y);
+    bak("geri yükle: abonelik yeni hesaba taşınır, eskisinde kapanır; harcanan jeton da geçer, satın alınan jeton eskide kalır", y5.st === 200 && y5.j.durum.plus && dy.plus && dy.plusBitis === AY + 5 * GUN && dy.manken.kalan === 60 && !dp.plus && dp.jeton === 7, [y5.j, dp, dy]);
+    await geri(P, "ios", "plus_aylik", "9002"); const g1 = await drm(P); await geri(Y, "ios", "plus_aylik", "9002");
+    bak("geri yükle: hesaplar arasında gidip gelince jeton çoğalmaz", g1.manken.kalan === 67 && (await drm(Y)).manken.kalan === 60 && !(await drm(P)).plus, g1.manken);
+    ap("9003", "9001", "plus_aylik", AY + 35 * GUN, "RENEWAL"); await bildir("9003"); bak("yenileme bildirimi taşınan aboneliğin yeni hesabına yazılır", (await drm(Y)).plusBitis === AY + 35 * GUN && !(await drm(P)).plus);
+    ap("9004", "9001", "plus_yillik", AY + 365 * GUN, "PURCHASE"); await satis(Y, "ios", "plus_yillik", "9004"); await bildir("9003"); const dyy = await drm(Y);
+    bak("paket değişimi: yıllığa geçince paket yıllık olur, eski dönemin bildirimi geri çevirmez", dyy.plusUrun === "plus_yillik" && dyy.plusBitis === AY + 365 * GUN, dyy);
+    // Süresi bitmiş eski abonelik; yeni hesapta yeniden satın alındı ama Apple'ın bildirimi uygulamadan önce geldi
+    ap("9101", "9101", "plus_aylik", Date.now() + 5 * GUN, "PURCHASE"); await satis(P, "ios", "plus_aylik", "9101"); await sql("UPDATE satin SET bitis = 1000 WHERE id = '9101'"); await sql("UPDATE hesap SET plus_bitis = 1000 WHERE kim = ?", P.kim);
+    ap("9102", "9101", "plus_aylik", AY, "PURCHASE"); await bildir("9102"); const b1 = (await drm(P)).plus, z1 = await satis(Z, "ios", "plus_aylik", "9102"), z2 = await satis(P, "ios", "plus_aylik", "9102");
+    bak("yeni satın alma, bildirim önce gelse de satın alan hesapta açılır; sonra kendiliğinden geri dönmez", b1 && z1.st === 200 && z1.j.durum.plus && z2.st === 400 && (await drm(Z)).plus && !(await drm(P)).plus, [b1, z1.j, z2.j]);
+    // Hesabını silip başka girişle dönen üye
+    await D("hesapSil", Z.kim); const s1 = await geri(P, "ios", "plus_aylik", "9102", true), s2 = await geri(P, "ios", "plus_aylik", "9102");
+    bak("silinen hesaptaki abonelik de geri yüklenir", s1.j.baska === true && s1.j.hesap === "" && s2.st === 200 && (await drm(P)).plus, [s1.j, s2.j]);
+    // Hediye Plus'ı olan eski hesap taşımadan etkilenmez; Android aynı yoldan geçer
+    GOOGLE.t1 = { subscriptionState: "SUBSCRIPTION_STATE_ACTIVE", latestOrderId: "GPA.t1", lineItems: [{ productId: "plus_yillik", expiryTime: new Date(AY).toISOString() }] };
+    const Q = await uye("dort", "dort@ornek.com"), R = await uye("bes", "bes@ornek.com"); await satis(Q, "android", "plus_yillik", "t1"); const a1 = await geri(R, "android", "plus_yillik", "t1", true); await sql("UPDATE hesap SET plus_urun = 'hediye' WHERE kim = ?", Q.kim); const a2 = await geri(R, "android", "plus_yillik", "t1"), dr = await drm(R), dq = await drm(Q);
+    bak("Android: aynı kural; eski hesabın hediye Plus'ı kapanmaz ve paket gibi yazılmaz", a1.j.baska === true && a2.st === 200 && dr.plusUrun === "plus_yillik" && dr.plusYer === "android" && dq.plus && dq.plusUrun === "", [a1.j, a2.j, dq]);
+    // Google: yenilemesi kapatılmış ama süresi süren abonelik; süresi bitmiş olan; paket değişince yeni belirteç
+    const gg = (tok, urun, bitis, durum, onceki) => { GOOGLE[tok] = { subscriptionState: "SUBSCRIPTION_STATE_" + durum, latestOrderId: "GPA." + tok, linkedPurchaseToken: onceki, lineItems: [{ productId: urun, expiryTime: new Date(bitis).toISOString() }] }; };
+    const S = await uye("alti", "alti@ornek.com"), U2 = await uye("yedi", "yedi@ornek.com"); gg("t2", "plus_aylik", AY, "CANCELED"); const c1 = await geri(S, "android", "plus_aylik", "t2"); gg("t3", "plus_aylik", Date.now() - GUN, "EXPIRED"); await geri(U2, "android", "plus_aylik", "t3"); gg("t3p", "plus_aylik", AY, "PENDING_PURCHASE_CANCELED"); await geri(U2, "android", "plus_aylik", "t3p");
+    bak("Android: iptal edilmiş ama süresi süren abonelik açılır; bitmiş ya da ödenmemiş olan açılmaz", c1.st === 200 && (await drm(S)).plusBitis === AY && !(await drm(U2)).plus, c1.j);
+    gg("t4", "plus_yillik", AY + 300 * GUN, "ACTIVE", "t2"); const c2 = await geri(U2, "android", "plus_yillik", "t4", true); await satis(S, "android", "plus_yillik", "t4"); const c3 = await drm(S); await geri(U2, "android", "plus_yillik", "t4");
+    bak("Android paket değişimi: yeni belirteç eski aboneliğin hesabına bağlı; taşınınca eski hesapta hiçbir parça kalmaz", c2.j.baska === true && c3.plusUrun === "plus_yillik" && !(await drm(S)).plus && (await drm(U2)).plusBitis === AY + 300 * GUN, [c2.j, c3]);
+    await sql("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, 'manken', ?, 30)", U2.kim, "p:" + (await drm(U2)).manken.yenilenme); gg("t5", "plus_aylik", AY + 67 * GUN, "ACTIVE", "t4"); await satis(U2, "android", "plus_aylik", "t5"); const c5 = await drm(U2);
+    bak("Android paket değişimi: yıllıktan aylığa geçince paket ve bitiş aylığın olur, harcanan jeton yeniden açılmaz", c5.plusUrun === "plus_aylik" && c5.plusBitis === AY + 67 * GUN && c5.manken.kalan === 70, c5);
+    // Eski dönemin iadesi süren aboneliği bitirmez; sürenin iadesi bitirir
+    const V2 = await uye("sekiz", "sekiz@ornek.com"); ap("9201", "9201", "plus_aylik", AY, "PURCHASE"); await satis(V2, "ios", "plus_aylik", "9201"); ap("9202", "9201", "plus_yillik", AY + 300 * GUN, "PURCHASE"); await satis(V2, "ios", "plus_yillik", "9202"); APPLE["9201"].revocationDate = Date.now(); await bildir("9201"); const i1 = await drm(V2); APPLE["9202"].revocationDate = Date.now(); await bildir("9202"); const i2 = await drm(V2);
+    bak("iade: eski paketin ilk iadesi süren yıllığı bitirmez, yıllığın iadesi bitirir", i1.plus && i1.plusUrun === "plus_yillik" && i1.plusBitis === AY + 300 * GUN && !i2.plus, [i1, i2]);
+    const jt = await geri(Y, "ios", "jeton_20", "710002"); bak("jeton paketi hesaplar arasında taşınmaz", jt.st === 400 && !jt.j.baska, jt.j);
+  }
 } catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }
 await mf.dispose();
 const kalan = sonuc.filter(x => !x).length; console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + sonuc.length + ")"); process.exit(kalan ? 1 : 0);
