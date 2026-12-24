@@ -187,6 +187,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run yayin.yml -R "${{ github.repository }}" --ref main
+      - name: Yeni ürün fotoğraflarının maskesini başlat (maske.yml)
+        if: ${{ steps.feed.outputs.degisti != '0' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run maske.yml -R "${{ github.repository }}" --ref main
       # Fiyatlar yayına gittikten sonra, yalnız yeni gelen ve fiyatı değişen ürünlerin sayfası okunur ("Sepette"; beden.yml hizli). Yayını bekletmez.
       # Sayfa okumasının başlattığı kurulumda (sakli) yeniden başlatılmaz: döngü olmaz.
       - name: Değişen ürünlerin sayfa okumasını başlat

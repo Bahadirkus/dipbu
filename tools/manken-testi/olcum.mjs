@@ -1,20 +1,22 @@
 /* Mankende gör ölçümü: api/manken.js'in kendi istemi ve pano düzeniyle, test setindeki kombinleri üretir (yalnızca GitHub'da,
    .github/workflows/manken-olcum.yml). Kimsenin hakkından düşmez, canlı önbelleğe yazmaz. Görseller log'a küçük JPEG olarak (base64) yazılır:
    indirme alanı bazı ortamlarda kapalı. Maliyet: görsel başına ≈ $0,0014; EN_COK sınırı aşılamaz.
+   KURU=<klasör>: model çağrılmaz, yalnız modele gidecek panolar yazılır · MASKESIZ=1: maske kullanılmaz
    SET: tools/manken-testi/ altındaki dosya · YALNIZ: kimlikler (boşlukla; boş = hepsi) · TOHUM_EK: aynı kombin bu farklı tohumlarla
    da (ör. "0 100 200") · KAYNAK: başka bir manken.js (öncesi/sonrası karşılaştırması) · EN_COK: en çok üretim (işaretlenen denemeler dahil) */
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; import sharp from "sharp";
-import * as D from "../../api/denetim.js"; import { metinUsd } from "../../api/maliyet.js"; import { yanit } from "../../api/yapay.js";
+import * as D from "../../api/denetim.js"; import * as MASKE from "../../api/maske.js"; import { metinUsd } from "../../api/maliyet.js"; import { yanit } from "../../api/yapay.js";
 const { CF_TOKEN, CF_HESAP } = process.env, KOK = path.resolve(import.meta.dirname, "../.."), EN_COK = +(process.env.EN_COK || 30);
 if (!CF_TOKEN || !CF_HESAP) { console.error("CF_TOKEN / CF_HESAP yok"); process.exit(1); }
 // Worker kodu Node'da: yalnızca Cloudflare'e özgü içe aktarmalar çıkarılır, istem/pano/üretim işlevleri olduğu gibi kullanılır
-const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM, BAS_KIRP_GK };\n";
+const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nconst { maskeler, yerlestir, ortu } = globalThis.MASKE;\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM, BAS_KIRP_GK };\n";
+globalThis.MASKE = MASKE;
 const gecici = path.join(fs.mkdtempSync("/tmp/mnk-"), "manken.mjs"); fs.writeFileSync(gecici, kaynak);
 const M = await import(pathToFileURL(gecici));
 const oku = async s => Buffer.from(await new Response(s).arrayBuffer());
 // Cloudflare Images bağlamasının kullanılan kısmı (sharp ile)
-const boyutla = async (b, o) => { if (!o) return b; let s = sharp(b).rotate(); const m = await sharp(b).metadata(), t = (o.trim && o.trim.top) || 0;
-  if (t) s = sharp(await s.extract({ left: 0, top: t, width: m.width, height: m.height - t }).toBuffer());
+const boyutla = async (b, o) => { if (!o) return b; let s = sharp(b).rotate(); const m = await sharp(b).metadata(), k = { top: 0, left: 0, right: 0, bottom: 0, ...o.trim };
+  if (o.trim) s = sharp(await s.extract({ left: k.left, top: k.top, width: m.width - k.left - k.right, height: m.height - k.top - k.bottom }).toBuffer());
   return s.flatten({ background: "#ffffff" }).resize(o.width, o.height, { fit: o.fit === "cover" ? "cover" : "contain", background: "#ffffff" }).png().toBuffer(); };
 const girdi = akim => { const X = { katman: [], o: null, transform(o) { X.o = o; return X; }, draw(g, yer) { X.katman.push([g, yer]); return X; },
   async ham() { return boyutla(await oku(akim), X.o); },
@@ -27,13 +29,15 @@ const DEN = /^denetim/.test(process.env.SET || ""), VAR = process.env.TOHUM_EK =
 const sorgu = async o => { const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + D.MODEL_DENETIM, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ ...o, chat_template_kwargs: { enable_thinking: false } }) }), j = await r.json().catch(() => null);
   if (!r.ok || !j) { console.log("UYARI tarif " + r.status); return null; } metin += metinUsd(D.MODEL_DENETIM, j.result) || 0; return yanit(j.result); };
 const adres = (veri, tip) => "data:" + tip + ";base64," + Buffer.from(veri).toString("base64");
-const env = { IMAGES: { input: girdi, info: async a => sharp(await oku(a)).metadata() }, AI: { async run(model, o) {
+const MSK = new Map();   // set'teki ürünün "maske" alanı (api/maske.js biçimi); MASKESIZ=1: yok sayılır (öncesi)
+const env = { MASKE_OKU: async img => process.env.MASKESIZ ? "" : MSK.get(img) || "", IMAGES: { input: girdi, info: async a => sharp(await oku(a)).metadata() }, AI: { async run(model, o) {
   if (cagri >= EN_COK) throw new Error("üretim sınırı (" + EN_COK + ")"); cagri++;
   const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + model, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": o.multipart.contentType }, body: await oku(o.multipart.body) });
   const j = await r.json().catch(() => null); if (!r.ok || !j || !j.result) throw new Error("HTTP " + r.status + " " + JSON.stringify(j && j.errors).slice(0, 200)); return j.result; } } };
 const yalniz = new Set(String(process.env.YALNIZ || "").split(/\s+/).filter(Boolean));
 const S = JSON.parse(fs.readFileSync(path.join(KOK, "tools/manken-testi", process.env.SET || "set-canta.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.id))
   .flatMap(x => String(VAR ? "0" : process.env.TOHUM_EK || "0").split(/\s+/).map(e => +e ? Object.assign({}, x, { id: x.id + "+" + e, tohum: x.tohum + +e }) : x));
+for (const x of S) for (const u of x.urunler) if (u.maske) MSK.set(new URL(u.img).toString(), u.maske);
 const taban = {}; let usd = 0, ok = 0;
 for (const c of ["kadin", "erkek"]) { const r = await fetch("https://dipbu-api.dipbu-app.workers.dev/manken/taban/" + c + "/" + M.TABAN_TOHUM[c] + ".jpg"); if (!r.ok) throw new Error("taban " + r.status);
   taban[c] = await sharp(Buffer.from(await r.arrayBuffer())).resize(378, 504, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer(); }
@@ -44,6 +48,7 @@ const biri = async x => {
     const P = M.panolar(ist.urunler, DEN), T = new Map();
     if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, D.adDuzelt(h, D.tarifCoz(u, await sorgu(D.tarifIstek({ ...u, ad: h.ad }, adres(r.veri, r.tip.split(";")[0]), true))))); const y = D.turu(u, T.get(u)); if (y) u.tur = y; }));
     const B = VAR ? [] : await Promise.all(P.map(p => M.pano(env, p, DEN ? M.BAS_KIRP_GK : 0))); let den = 1;
+    if (process.env.KURU) { B.forEach((b, i) => fs.writeFileSync(path.join(process.env.KURU, x.id + "-" + i + ".jpg"), b)); ok++; return; }   // yalnız panolar yazılır, model çağrılmaz
     const f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(env, M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : ""), [taban[x.cins], ...B], x.tohum);
     den = f.deneme;
     const tam = adres(f.veri, "image/jpeg"), yakin = async rol => { const m = await sharp(Buffer.from(f.veri)).metadata(), [us, al, ya] = D.BOLGE[rol];

@@ -1,0 +1,387 @@
+[
+ {
+  "id": "rapor",
+  "cins": "erkek",
+  "tohum": 2,
+  "urunler": [
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/26WM12528DK_366_1_cfb0d351-312e-4726-ba9f-c0eb3cd70fd8.jpg?v=1791279263",
+    "ad": "Siyah Bis Yaka Pamuklu Sweatshirt",
+    "k": "sweat",
+    "rol": "ust",
+    "maske": "667,1000,164,284,812,802,80,96,HANLBRgDLQkWBikMFAkkEBINHxQPDxwbBxUYOhU8Ez4SPxE/EEEOQwxFC0UKRwlHCUcJRwhICEkHSQZKBkoGSgZKBkoFSwVLBUsFSwVMBEwDTQNNA00DTQNNA00DTQNNA00DTQJOAk4CTgJOAk4CTgJOAk4CTgJOAk4CTgJOAk4CTgFPAU8BTwFPAU8BTwFPAU8BTwFPAU8BTwFPAU8BTwFPAU8BngFPAU8BTgJOAk4CTgJNA00ETARMBUsFSgZJCAUFAgU3CAIiAQUeQQUCB00DTwEG"
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/10/27/3329439/118c767e-0e3c-4d2d-abb2-09e78d788a33_size870x1142.jpg",
+    "ad": "Erkek Pamuklu 5 Cepli Tapered Fit Jean Pantolon - Joe Jean",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "762,1000,385,438,626,892,39,96,Dg0YERUTERgMHQkgBSMEJAImASYBJgEmASYBJgH//10BEgETARIBEwESARMBEgESAhIBEgISARICEgESAhIBEQMSAREDEQIRAxEDEAMRAxADEQMQAxEDDwUQAw8FEAMPBQ8EDwUPBA8FDwQPBQ8EDwUOBQ8FDgUPBQ4FDwUOBQ8GDQUPBg0FDgcNBQ4HDQYNBw0GDQcNBg0HDQYNBw0GDQcNBg0GDgYNBg4GDQYOBg0GDQcNBg0HDgUNBw4FDQcOBQ0HDgUNCA0EDggNBA4IDQQOCA0EDQkNBA0JDQQNCQ0EDQkNBA0JDQQNCQ0EDQoNAwwLDQMMCw0DDAsNAwwLDQMMCw0DDAsNAwwLDQMLDQwDCw0LBAsNCwQLDQsECw4KBAoPCgoDEAkY"
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_155329_1.JPG",
+    "ad": "6 Inch Lace Up Erkek Siyah Bot",
+    "k": "bot",
+    "rol": "ayak",
+    "maske": "1000,1000,122,634,922,956,96,39,RwILA08RTxFPEU8SThJOEk4STxIrBxwSJwscEyMOHBMhEBsUIBEbFR4RHBUeERsXHBIaGBsUGRgaFRgaGBYYGhYYFxsWGBccFBkWHhEbFh4QHBUgDB8UIQMoEyICKREjAykOJAQqCyUFLAglBywIHg4sCB0RGQIPBxwVFAYOBxxEGkYYSRVNEBo="
+   },
+   {
+    "img": "https://www.hatemoglu.com/siyah-desenli-atki-26132-p-12112023a001-sg2-atki-hatemoglu-12112023a001-542956-26-B.jpg",
+    "ad": "Siyah Çift Taraflı Atkı",
+    "k": "",
+    "rol": "atki",
+    "maske": "667,1000,203,310,767,768,79,96,FAEpASMDJwQgBCcFHgUnBh0FJwcbByUIGgglCRgJJQoVDCMMEw4iDRIOIQ8QECAPEBEeEQ8RHRIOExsUDRQZFQ0VGBYLFxYXChkUGAoaEhkJHA8cCB0NHQchByEGSQVKBUoETANMA0wCTQJNAkwDTANMAk0CTANMA0sESwRKBUkGSAdHCEUKRAtDDEEOPxA9EjoVNxggBgwdHzAgLiEuIS4iLSItIi0iLSMsIywjLCQsIywjLCQrJCskKyQqJSomKSYpJikmKSYpJygnKCcoJygnKCgnKCcoJygnKCcpJikmKScMBRcnCQgYJgMPFzgXOBQ7DUMENw=="
+   }
+  ]
+ },
+ {
+  "id": "e1",
+  "cins": "erkek",
+  "tohum": 2,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2025/06/25/3101068/f6386a63-0dec-4107-bfa3-eb434935bc28_size870x1142.jpg",
+    "ad": "Erkek Pamuklu Regular Fit Kısa Kollu Devrik Yaka Brodeli Gömlek",
+    "k": "gomlek",
+    "rol": "ust",
+    "maske": "762,1000,325,194,700,529,82,96,IQJPA04ESwhGDEIQEQQqExEGJRcPCSIYDwsfGg0OHBsMERkdCxQVHgoWFB8JFxIhBxkRIQYbDyIGGw8iBhwOJAMdDkUNRQxGDEcLRwtHCkgKSQlJCEoISwZMBkwGTAVNBU4DTwNPAlACUAJRB0sKSA1FD0QORA5EDkMPQhBAEjMDBxUzHzMfMiAyIDIgMiAyHzMfMx8zHzMfNB41HTUdNh02HDYcNhw2HDYcNhw3HDYcNxw2HDYcNhw2HDYcNhs3GzcaNxs2HDUdNB4zHzIgMSIvJisqJi4hNRk+EUkFJQ=="
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/09/17/3306320/15312060-746b-4dda-8b07-2ac6b2b05849_size870x1142.jpg",
+    "ad": "Erkek Regular Fit Cepli Viskon Karışımlı Pileli Kumaş Pantolon",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "762,1000,367,470,640,936,43,96,GQcaERoSBwIQEgUEEBIEBgMDCBQCBwIoAygEJwQmBSYFJgUmBSYFJgUmBSYFJgUmBSYEJwQnBCcEJwQRAhQDEgIUAhIDFAISAxQCEgMUAhIEEgMSBBIDEQUSAxEFEgMRBRIDEAYSAxAGEgMQBhIDDwgRAw8IEQMPCBAEDwgQBA8IEAQPCBAEDwgQBA8IEAQPCQ8EDwkPBA8JDwQPCQ8EDwkPBA8JDwQPCQ8EDwkPBA8JDwQPCQ8EDwkOBQ8JDgUPCQ4FDwkOBQ8JDgUPCQ4FDwkOBQ8JDgUPCQ4FDwkOBQ8JDgUPCQ4FDwkOBQ8JDgUPCQ4FDwkOBQ8JDgUPCQ4FDwkOBQ8JDgUPCA8FDwgPBQ8IDwUPCA8FDwcQBQ8HEAUQBhAFEAYQBRAGEAUQBhAFEAUQBhAFEAYQBRAGEAUQBhAFDwcQBQ8IDwYOCA8GDQoOBwwLAQMICAMHARMFHA=="
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/02AYH305310A100-2-250415121102750.jpg",
+    "ad": "Erkek Deri Siyah Yumuşak Tabanlı Spor Ayakkabı",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "maske": "873,1000,48,520,950,844,96,39,JwMFAVYMOAMZDTYGFhAzBxYTMAgUFi0KEhgsDA8bKg0LIScQBSUmPCQ9I0EfRBtJF04SVQtXCFkHWQZbBFwEXQNdAl4CXgFeAl4CXgFeAl0DXAVaB1YMURVKGAEDQDokRw8c"
+   }
+  ]
+ },
+ {
+  "id": "e2",
+  "cins": "erkek",
+  "tohum": 2,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/12/09/3346529/bfab494e-c625-401c-8643-b86b9102f28c_size870x1142.jpg",
+    "ad": "Erkek Uzun Kollu Rahat Kalıp Bisiklet Yaka Triko Kazak",
+    "k": "triko",
+    "rol": "ust",
+    "maske": "762,1000,309,178,689,516,82,96,HQEYAzUDFgYyBhMJLgkQDikPCRMlLyEzHjUbOBg7FjwVPhNAEkARQhBCEEIQQg9EDkQORA5FDEYMRgxGC0cLSApICkgKSAlKCEoISghKCEoISghLBkwGTAZMBkwGTAZNBU0FTQROBE4ETgROBE4ETgROBE4DTwNPA08DTwNPA08DTwNPA08CUAJPA08DTwNPA08DTgROBA4HKgMMBA4gARMMBA40CwQPNAsEDjULBA41CwQONAwEDjQMBA01CwUNNQsFDDcKBQw3CQYLOQgGCzkHBgw6BQcMOgUICzsDCQs7AwkKPQEKCkgJSghKCUkISgZMAk4="
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/11/16/3315486/53003118-1ea6-497a-a3e9-37516f8971ce_size870x1142.jpg",
+    "ad": "Erkek Normal Bel Cepli Düğmeli Pamuklu Kadife Pantolon",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "762,1000,362,494,634,912,48,96,AgEqAQMDKAMCBCYEAQYkDhACDhEPAgwWDAIJDQEOCQMFEAEUAxcCLgIuAi4CLgIuAi4CLgIuAi4CLgIuAi4CFwEWAhcBFgIXARYCFwEWAhYDFQIWAxUCFgMVAxUDFQMVAxUDFQMVAxQFFAMUBRQDFAUUAxQFFAMUBRQDFAUUAxMGFAMTBxIEEwcSBBMHEgUSBxIFEgcSBRIHEgUSBxIFEQkRBREJEQURCREFEQkRBREJEQURCREFEQkRBREJEQURCREFEQoQBREKEAURChAFEAsQBRALEAUQCxAFEAsQBRALEAUQCxAFEAsQBRALEAUQCxAFEAsQBRALEAURChAFEQoQBREKEAURChAFEQoQBREKEAURChAFEQoQBREKEAURChAFEQoQBREKEAURChAFEQoQBRALEAUQCxAFEAsQBRAMDwUQDA8GDwwPBg8MDwYPDA8GDwwPBg4NDwYODQ4HDg0OCA0ODQkLDwwE"
+   },
+   {
+    "img": "https://www.hatemoglu.com/yesil-desenli-atki-p-12112023a001-yssi-atki-hatemoglu-12112023a001-526764-25-B.jpg",
+    "ad": "Yeşil Çift Taraflı Atkı",
+    "k": "aksesuar",
+    "rol": "atki",
+    "maske": "667,1000,296,240,731,991,37,96,HQEUAg4CEgMOAg8BAQUMBA0JCgYLCQkJCQoEDgkKBgMBCQcLBgMBCgYLCwkFDwUNAxABAQEPAiMCIwIjAiIDIgIiAx8GHAkcCR4HHwYeBxwIHQgdCB0IHQgdCBwJHAkcCRwJHQgdCB0IHgcdCB4HHwYfBh8GHwYfBh8GHwYfBh8GHwYfBiAFIAUhBCEEIQUgBSAFIAUgBSAFIAUgBSAFHwYfBh8GHwYfBh8GHwYfBh8GHwYfBh8HHwYfBhQBAQEIBhQBCgYUBQYGFAQHBhQDCAYUAwgGEwUHBhMFCAUTBgcFEwYHBRMIBQUTCAUFEgoEBhEKBAgMDwIkAU0="
+   }
+  ]
+ },
+ {
+  "id": "e3",
+  "cins": "erkek",
+  "tohum": 2,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2025/10/11/3111755/3b497022-0096-4bca-abd8-38d2303d8287_size870x1142.jpg",
+    "ad": "Erkek Pamuklu Uzun Kollu Klasik Yaka Slim Fit Gömlek",
+    "k": "gomlek",
+    "rol": "ust",
+    "maske": "762,1000,202,240,903,949,72,96,JAFHAkUERAZCDToRNhQkAg0XIgINGCAFChodCAgcGwkHHRkMBR8XDgMgFg8DIRM1EjcQOBA5DjoOOw07DDwMPQs9Cz4KPgo+CUAIQAhACEAIQQdBB0EHQgZCBUMFQwVEBEQERAREBEQDRgJGAkYCRgJGAkYDRQNFA0UDRQNFA0UDRQNFA0UDRQNFA0YCRwFHAUcBRwFGAkYCRQJFA0MFOQ85EDgQOBEBBDEXMRcxFjIWMhYyFjIWMRcxFzAYLxkuGywcKx4pICYjIycfLAwDBTcJAwI9Bi0="
+   },
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/D26174.D909.6484-1-251017074940154.jpg",
+    "ad": "Toolbox Skinny Cargo",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "600,600,305,0,655,775,43,96,KQIOBQQDCgcNHgwfDB8MHwwfDB8LIAsgCiEIIwckByQHJAYlBiUGJQYlBiUGJQUmBSYFJgQmBSYFJQUmBSYFJgUmBSYFJgUmBCcEKAMUAhIDEwMRBBMDEgMSBRIBEwUSARIHEQESBxEBEQgRAREIIgohCiEKIAsgCyAMHwwOAQ8NDQIPDQwDDw0MAw8NDAQODQwEDg0MBA4NDAQODQwEDg0MBA4NDAQODQwEDQ0NBA0NDQQNDQ0EDQ0NBA0NDAUNDQwFDQ0MBQ0NDAUNDQwFDQ0MBgwNDAYMDQwFDQwNBQ0MDQYMDA0HCwwMCAwLDAgMCwsJDAsLCQwKDAkMCgwJDAoMCQwKDAkMCgsLCwoLCwwJCwsMCQsMCwkKDQwICQ8LCAgQCwkHEAsKBhAKDQML"
+   },
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/M6RL0I.WJ242.JBLK-1-260930145607124.jpg",
+    "ad": "SİYAH ERKEK ŞİŞME MONT",
+    "k": "mont",
+    "rol": "dis",
+    "maske": "488,650,161,223,830,773,88,96,JAFWAlYCFwE9AxcCOwQWAzoFFgQ4BhYFNAkXBTELFwUtDxcIKBIWCiQVFQsiFxMOHxgTDxwbERIZHRATGB0QFBYfDhYUIA0XFCANGBIhDBoRIgobESIKGxEiChwQIgocDyQIHQ8kCB0PJAgdDiUHHw0mBh8MJwYfDCcFIAwnBSAMKAMiCikCIwpOCk8JTwhQCFAHUQdRB1EHUQZSBVQEVARUA1UDVQJWAlYDVQNVAxADQgMQA0MCEANDAhADQwJWAlcCVgJVBFQFUwVTBlIHUgYOA0EHDQNBCQoEQQkKBEEKCAVBCwcEQg0EBUINBAVCDgMFQg8CBEMQAQRDFUMVQxREEkYSRhJGEkYRRxFHEUcRRxFHEEgRRxJGFERKDk4JAQ=="
+   }
+  ]
+ },
+ {
+  "id": "e4",
+  "cins": "erkek",
+  "tohum": 2,
+  "urunler": [
+   {
+    "img": "https://www.slazenger.com.tr/onca-in-erkek-sweatshirt-turkuaz-425056-17-B.jpg",
+    "ad": "ONCA IN Erkek Kanguru Cepli Kapüşonlu Turkuaz Sweatshirt",
+    "k": "sweat",
+    "rol": "ust",
+    "maske": "667,1000,71,238,956,862,91,96,MQJGARIGQQISCD4EEAs7BRAMOQcODjcIDQ81CwsRMw0JFC8QBxYsFAQaJzYjOSA7Hz0ePhxAG0EZQhlDGEMXRRZGFUYVRxRIEkoRSxBMD0wPTQ1PDE8MUAtQC1EJUglTCFMIPQQTBz0FEgY+BhIFPgcRBT4HEgQ+CBEEPgkQBD4JEAM+ChADPgoQAz4JEQM+CBEEPgcSBD4GEgU+BhEGPgURBz4EEQhSCVEKUAtPC08MNQQUDjUFEg81BhAQNQYPEDYHDBI2BwsTNwcIFTcHBRg3BwMaNwgBGzckOCM4BAIdOAMDHT4dPh09Hj0dDQIvHQwDLx0MAy8dCwQvHQsELx0LBDAdCgQwHQkFMB0JBTAdCAYwHQgGMB0IBTEdCAUxKjEqMSkyKjAd"
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/11/10/3226999/b953da15-3299-49b7-a2ba-4a00c597a7ff_size870x1142.jpg",
+    "ad": "Erkek Normal Bel Cepli Regular Fit Pantolon",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "762,1000,380,428,630,907,38,96,HgMIBhIGCB4HHwcfBx8GHwcfBx8HIAYgBSEFIgQiBCIEIgQjAyMDIwMjAyQCJAIkAiQDIwMjAiQCJAIkAiQCJAIkAiQCJAIkAiQCJAIkAhECEgERAhICEAISAhADEQIQAxECEAMRAg8EEQIPBBECDwUQAhAEEAMPBBADDwUPAw8FDwMPBQ8DDwUOBA8FDgQOBg4EDgYOBA4HDQQOBw0EDgcNBA4HDgMOBw4DDggNBA0IDQQNCA0EDQgNBA0IDQQNCA0EDgcNBA4HDQQOBw0FDQgMBQ0IDAUNCAwFDQgMBQwJDQQMCQ0EDAkNBAwJDQQMCQ0EDAkNBAwJDQQMCQ0EDAkNBAwKDAQMCgwEDAoMBQsKDAULCgwFCwoMBQsKDAULCgwFCwoMBgoKDAgFDQwbCxsIAw=="
+   },
+   {
+    "img": "https://www.hatemoglu.com/tas-casual-bagcikli-ayakkabi-p-13213024c003-tas-casual-ayakkabi-html-13213024c003-531912-26-B.jpg",
+    "ad": "Taş Casual Bağcıklı Ayakkabı",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "maske": "667,1000,134,412,833,605,96,40,RAdYDiMMIhAdEiERGhQgExgWHhUWFx4WFBkcGBMZHBgSGhwZERobGhAbGxoQGxsaDxwbGw4cGxsNHRscDB0bHAwdGx0KHhwcCh4cHAkeHRwJHh0cCB8dHQYgHR0GIB0eBCEdHgQhHR8DIR0fAyEdIAIhHSABIh0gASIdRBxDHSEBIR0hAh4fIAQcICAFGyEdCBclG0gUCA=="
+   },
+   {
+    "img": "https://www.hatemoglu.com/lacivert-cift-tarafli-atki-p-12112025etc1-128-atki-hatemoglu-12112025etc1-545863-27-B.jpg",
+    "ad": "Lacivert Çift Taraflı Atkı",
+    "k": "aksesuar",
+    "rol": "atki",
+    "maske": "667,1000,68,286,845,922,78,96,HwIZAjADGQMuBBkELAYXBisGFwYqBxcHKQcWCCgIFgknCBULJQkUDCUKEg4kChEQIgsQEiEMDhQgDA0WHwwNFh8NCxgeDQoaHA4JHRoPBx4ZNRg1FzcWOBQ7ET0OQA1BC0MKRApECUUJRghGB0cHRwcgBCMGIQwbBiEMGwYhDBwFIQsdBSELHQQiCx0EIwodBCMKHQQkCB4EJAgeBCQIHgMlCB4DJQgeAyUIHgMlBiADJQcfAyUHHwMlBx8DJQcfAyUHHwMlByABJwYgAScGIAEnBiABJwYgAScGIAEnBiABKAUgASgEIQEoBh8BKAYfASgGHwEoBh8BKAYfASgGHwEoBkgGSQRKAyEBKQMhAigDIQMnAyEEJgMhBSUDIQZIB0cIRghGCUUKRApEC0MMQg1BDkAPPxEXEhAWExYJRgUN"
+   }
+  ]
+ },
+ {
+  "id": "e5",
+  "cins": "erkek",
+  "tohum": 2,
+  "urunler": [
+   {
+    "img": "https://www.hatemoglu.com/gri-slim-fit-kareli-dugmeli-yaka-uzun-kollu-pamuklu-gomlek-p-19151010014a-140-uzun-kollu-gomlek-hatemoglu-19151010014a-537783-27-B.jpg",
+    "ad": "Gri Slim Fit Kareli Düğmeli Yaka Uzun Kollu Pamuklu Gömlek",
+    "k": "gomlek",
+    "rol": "ust",
+    "maske": "667,1000,197,259,788,762,75,96,LwJIAzQCEAYzAw0LLwUMDSsICxAlDAoSIQ8JFRwRCRcYEwoXFRYJGBMXCBkSGQcaEBoGGxAaBhwOHAQdDhwEHQ4cBB0NHQMeDR0DHg0/DD8MPwtAC0ALQAtAC0EKQQlCCUIJQglCCUIJQglCCEMIQwhDCEMIQwhDCEQGRQZFBkUGRQZFBkUGRQZFBkUGRQZFBkUGRQZFBkUGRQZGBUYERwRHBEcERwRHBEcERwRHBEcERwRHBEcERwRIA0gDSANIA0gDSANIA0gDSQJJAkkBSgFKAUoBSgEKBEcHQwslDQgSIhEEFxo0EzwLIA=="
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/08/28/3298333/702949f8-a214-4d80-9a4c-807a783a577f_size870x1142.jpg",
+    "ad": "Erkek Regular Fit Cepli Viskon Karışımlı Pileli Kumaş Pantolon",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "762,1000,372,422,624,914,37,96,AwcXAQYLCwkGDAUCAgoGDAQCAQ0EDgMQBCEEIQQiAiMCIwIjAiMB//+cASQBJAEjAhEBEQIQAhECEAIRAhACEQIQAhECEAIRAhACEQERAxABEQMQAREDDwIRAw8CEQMPAhEDDwIRAw8CEQMPAhEDDwIRAw8CEQMOAxAEDgMQBA4DDwUOAw8FDgQOBQ4EDgUOBA4FDgUNBQ4FDQUOBQ4EDgYNBQ0GDQQNCAwEDQgMBA0IDAQNCQsEDQkLBA0KCgQNCgsDDQsKAw0LCgMNCwoCDgsLAQ0NCgENDRgOFw4XDhcPFg8VEBUQFQ8WDxYPFQ8WDxYOFw4JAQwPCQEMDwkBDA8JAgsPCQIKEQcDChEHBwYJ"
+   },
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/D28331.D712.6484-1-260421082327846.jpg",
+    "ad": "SİYAH ERKEK MONT",
+    "k": "mont",
+    "rol": "dis",
+    "maske": "600,600,235,235,739,862,77,96,MAE6AhACOQIQAjgDEAI4AxADNgQQAzYEDwQ2BgwFNgsFCDQaMR4tIignJCsgLxwzGTYWOBQ6EjsRPRA9Dz8OPw4/DUEMQQxBDEELQwpDCkMKQwlECUQJRQhFCEUIRQdGB0YHRgdGB0YHRwVIBUgFSAVIBUgFSAVIBUgESQRKA0oDSgNKA0oDSgNKAksCSwJLAkwBTAFMAUwBTAFMAUwBTAFMAUwB/////9MBPQMMAQ0LIwUMAgwSDhMLBAo0CQcINggIAz8CBA=="
+   }
+  ]
+ },
+ {
+  "id": "k1",
+  "cins": "kadin",
+  "tohum": 3,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/11/17/3295303/c916ef90-0a25-47ef-8919-4f3eb601e79c_size870x1142.jpg",
+    "ad": "Kadın Dikiş Detaylı Bisiklet Yaka Kolsuz Kazak",
+    "k": "triko",
+    "rol": "ust",
+    "maske": "762,1000,338,186,688,450,96,95,IQJcBVgKVA1LGBYELBwSCCclBxIhQR5EHEYZSRZLFUsUTRNOEVAQUA9RDlMNVAtVClcJVwdaBVsFXARcBVwFWwVcBVwFXARcBFwFWgdYCVYKVQxUDFQNUQ9REE8SThJNFEsVShdJF0gZRhtFG0QcRB1CH0AhPiI+Ij0kPCQ7JTomOSc4KDgoOCg4KDgoOCg4KTcpNyk3KDknOSc6JTslOyQ9Iz0jPSM9Iz4iPiI+Ij4iPiESCQgBBAoOIBEiDSAQJAwgDycKIA0qCSELLQchCTAGIQc0BCEGNwIQ"
+   },
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25WW15363BB_338_1.webp?v=1759929615",
+    "ad": "Açık Lila Kadife Pantolon",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "667,1000,323,456,626,927,41,96,DQwRHwofCSAJIAkgCSAJIAkfCh8KHwofCh8KHwofCh8KHwseCx4LHgseBgEEIAEEBCUEJQQlBCYDJgMmBCUEJQQlBCUEJQQlBCUEJQUkBSQFJAURARIFEQESBREBEgURARIFEQESBREBEgURARIFEAISBRACEgUQAhIFEAISBRACEgUQAhIFEAISBRACEgUQAhIFEAISBQ8DEgUPAxIFDwMSBQ8DEgUPAhMFDwITBRABEwUQARMFEAETBRABEwUQARMFEAETBRABEwUQARMFEAETBRABEwUQARMFEAESBhACEQYQAhEGEQERBhEBEQYRAREGEQERBhEBEQYRAREGEQIQBhECEAYRAhAGEQIQBhECEAYSARAGEgEQBhIBEQUSARIFEAMSCAoFEhcRGQ8aAgEIBg=="
+   },
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-05/19/102708464_f2.jpg",
+    "ad": "Kadın Bej Casual Ayakkabı 105340.NZ 6PR",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k2",
+  "cins": "kadin",
+  "tohum": 3,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/12/16/3287562/6d4c1ee3-9aec-4918-a9f9-07a205a04316_size870x1142.jpg",
+    "ad": "Kadın Boxy Fit Dik Degaje Yaka Kolsuz Bluz",
+    "k": "bluz",
+    "rol": "ust",
+    "maske": "762,1000,380,190,637,407,87,96,HAoLCTgMCQs3IzMlMiYxJy8pLiosLCkwJzcfPRk/FEUOSglPBVIEUwNUA1QCVQFWAf//uQFWAVYBVgFWAVYBVgFWAlUCVQJVAlUDVANUA1QDUwVSBVIFUgVRBlEHUAdPCE8ITwlNCk0LTAtMC0sNSg5JDkkPRxFGEUYRRRNEE0MUQxRDFEMVQhVCFUIVQhVCFUIVQhVCFEMUQxRDFEMTRBNEE0QSRRJFEkUSRRJFE0MUQxRCFkEWQAs="
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/08/27/3299770/a05422de-90ff-46b5-bbd0-81af0fa4e273_size870x1142.jpg",
+    "ad": "Kadın Cepli Düğmeli Normal Bel Düz Paça Denim Pantolon - Straight Fit Jeans",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "762,1000,346,442,642,927,45,96,CAQpGBUYFRcWFhcVDQEKFgsCChYKAwocAwUJJAglCCUIJQcnByYHJgcmByYHJgcmByYHJgYnBicFKAUoBSgFEwEUBBQBFAMVARQDFAIUAxQCFAMTAxQCFAMTAxQDEwMTBBMDEwQTAxIFEwMSBRMDEgYSAxIGEgITBhICEgcSAhIHEQMSBxEDEgcRAxIHEQITBxECEwcRAhMHEQITBxECEggQAxIIEAMSCBADEggQAxIIEAMSCBADEggQBBEIEAQRCBAEEQgPBREIDwURCA8GEAgPBhAHEAYRBhAGEQYQBhEGEAYRBRAHEQUQBxEFEAcRBRAHEQUQCBAFEAgQBRAIEQMQCREDEAkRAxAKEAMQChECEAoRARAMIQwhDCAOHw4fDx0QHREcER0QHg8eDh8NIA0gDSAH"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH303940A100-2-250411085901682.jpg",
+    "ad": "Kadın Deri Siyah Tokalı Günlük Loafer",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "maske": "873,1000,36,536,957,842,96,37,BARcByQDMQwfBi8PHAksExcMKRcUDyYbEBEkHgwTIiIJFh8nBBYfQh5EG0cZSRdMFE4SUBBSDlULWQhZB1oGWwZbBVwEXQNdA14CXgJeAl4CGwNAAhsHOgQaDDQHFxItDhIWI0IUGA=="
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/08/19/3300410/1dded73c-b5ef-44e2-afca-0684cced1e3f_size870x1142.jpg",
+    "ad": "Kadın Boncuk Detaylı Uzun Askılı Örgü Dokulu Tote Hasır Çanta",
+    "k": "canta",
+    "rol": "canta",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k3",
+  "cins": "kadin",
+  "tohum": 3,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2023/11/21/2840002/40fdfd1e-d088-4e45-9f2c-008b6aefd4ee_size870x1142.jpg",
+    "ad": "X Selected by Şahika Ercümen - Simli Boğazlı Triko Kazak",
+    "k": "triko",
+    "rol": "ust",
+    "maske": "762,1000,123,202,805,930,69,96,KAQ/BjcONw43DzYRMxQwFi4ZKxwnICImGy0WMBQxEzITMxIzEjMSMxIzEjMRNBE0ETQRNBE0ETQQNRA1EDUQNRA1DzYPNg82DzYPNg43DjcONw43DjcNOA04DTkLOgs6CzoLOgo7CjwJPAg9CD0IPQg9CD4GPwY/Bj8GPwY/BUAFQQRBBEEDQgNCA0IDQgJDAkMCQwJDAkQBzgFECD0IPQg9CD0IMwMHCDMSMxIzETQSFwIaEhYEGRQUBBkXEAYXHQoIFTESNgwR"
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/08/28/3297439/10833153-51a2-4f88-a7e6-8db4b74bcaf1_size870x1142.jpg",
+    "ad": "Kadın Rahat Kalıp Pilili Cepli Balon Kesim Kumaş Pantolon",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "762,1000,370,402,634,939,36,96,CgsXEhAYChwHHgUfBSAEIAQgAyEDIQMiAiICIgIiAiIBIwEjASMBIwEjASMBIwEjASMBIwEjASMBIwEjASMBIwEjASMCIwEjASMBIwEjASMBIwEjASMBIwEjASMBIwEjASMBIgIiAyEDIQMhAyEDIQMQARADEAIOBBACDgQQAg4EEAINBRACDQUQAg0GDwIMBxABDAcQAQwHEAELCBwIHAgbChoKGQsZCxkLGQsZDBgMGAwXDRcNFw0XDhYOFg4WDhcOFg4WDhYOFg4WDhUQFBATEQ4WBxU="
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOH312650A450-1-260903085240110.jpg",
+    "ad": "Kadın Süet Deri Vizon Dikiş Detaylı Sivri Kısa Topuklu Bot",
+    "k": "bot",
+    "rol": "ayak",
+    "maske": "873,1000,82,152,918,836,96,90,ExhDJDknNio0LDMtMy0zLTQsNCw0LDQsNCw0LDQrNSs2KjYqNio2KjYqNio2KzUrNSs1KzQsNCw0LDQsNC0zLTMtMi4yLjIuMTAwMDAwMDEuMi4yLjMsNCw1KzUqNyk3KTcpOCg4JzomOiY7JTslOyU8JTsmOyY7JjomOyY6JzonOic6JjsmCAUuJgUJLSUECy8iBA0wHwQOMhwEEDMZBBE1FgQSNxMEFDcQBRU4DgUWOQwFFzoKBRg6CQUZOQgGGjgIBhs3CAYcNAkHHS4OCB0nFAgfHhwHIBpJE08MIA=="
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/11/02/3331709/0a4a7583-4964-44f2-8d30-e1b45063b7dc_size870x1142.jpg",
+    "ad": "Kadın Uzun Pelerinli Kaşe Kaban Kemerli Cepli Uzun Kollu",
+    "k": "mont",
+    "rol": "dis",
+    "maske": "762,1000,275,162,709,751,54,96,FQIyBAsBIwcLAiEICwQdCwoFGg0JBxgOCQkVEAcLExIFDRETBQ4PFQMQDhUDEQwXAhIKGAISCS4HMAYwBTIDNAMzBDMFMgYwBy4ILAoqDCkNKQ0pDSkMKgwrCysLHQMLCxwCDQsTARcLEwEXCiwKLAoVAhUKFQIWCS0JLQktCS0JLQguCC8HLwcvBy8HLwcvBy8HLwcwBwQEJw8nDxABDgQBEhABDhcQAQ4XEAEOFxABDhcHAQgBDhcGAggBDhcQAQ4XEAEOFhEBDhQTAQ4UEwIOEhQCDxEUAg8RFAIPERQCDxEUAg8RFAIPERQBEBETAhEPFAIRDxQCEQ8UAhEPFAIRDxQCEQ8VAREPJw8nDycPKA4oDSkNKQ0VAxENFQMRDhQDEQ8TAw4pCA4="
+   }
+  ]
+ },
+ {
+  "id": "k4",
+  "cins": "kadin",
+  "tohum": 3,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/04/15/3224893/45a7e468-4aeb-4840-9010-17a5d5f08e5c_size870x1142.jpg",
+    "ad": "Kadın Fırfır Detaylı Bürümcük Bisiklet Yaka Kolsuz Bluz",
+    "k": "bluz",
+    "rol": "ust",
+    "maske": "762,1000,406,196,615,423,67,96,DwU7CTUONBAzEhwDExIaBxATGAkPFRUNDBYTEQkYDxQIPAc7CDsIOwg7CDsIOwg6CToIOwg7CDsIOwc8BzwHPAY9Bj0GPQY9Bj0FPgU+BT4FPgU+BD8DQANAA0ACQQJAA0ADQANAA0ADPwU+BT4FPQY9BjwHPAc8BzwHPAc7CDsIOwg7CDsIOgk6CjkKOQo5CjkKOQo5CjgMNww4CzcMNww3DDcMNww4CzgLOQo5CjkKOQo5CjoJOgk7CDwGPgU/A0ADNgIIAzQIBAMzEQwEHR4CCAco"
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/10/28/3313389/1bba757b-c47d-4569-8e48-efd78f8e58c7_size870x1142.jpg",
+    "ad": "Kadın Cepli Straight Kesim Mikro Ekose Desenli Kemerli Pantolon",
+    "k": "pantolon",
+    "rol": "alt",
+    "maske": "762,1000,370,404,667,912,43,96,AwQnByMQAgwNHg0eDR4MIAsgCyEKIQkiCSIJIgkiCSIJIgkjCCMIIwgjCSMIIwgjCCMIJAckByQIEAESCBABEggQARMHEAISBxACEgcQAxEHEAMRBhEDEgUQBBIFEAURBRAFEQUQBRIEEAUSBBAFEgQQBhEEEAYRBBAGEQQQBxAEEAcRAxAHEQMQBxEDEAcRAxAHEQMQBxEDEAgQAxAIEAMQCBADEAgQAxAJEAIQCRACEAkQAhAJEAIQCRACEAkQAhAJEAIQCRACEAkQAhAJEAIQCRACEAoPAhEJDwIRCQ8CEQkPAhEJDwIRCQ8DEAkPAxAJDwMQCQ8DEAkPAxAJDwMRCA8DEQgPAxEIDwMRCA8DEQgQAhEIEAIRCBACEQgQAhEJDwIRCQ8CEQkPAhIIDwISCA8CEggPAhIIDwIRCQ8EDgoPHg0kBQI="
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01SAH321210A100-1-260325055351856.jpg",
+    "ad": "Kadın Siyah Hasır Detaylı Tokalı Topuklu Sandalet",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "maske": "873,1000,60,193,942,845,96,81,AP///////////////////////////////////////34="
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH337770A100-1-261202084520150.jpg",
+    "ad": "Kadın Siyah Gold Detaylı Omuz Çantası",
+    "k": "canta",
+    "rol": "canta",
+    "maske": ""
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/11/24/3341251/c5a3c125-6ddc-4c39-9018-5623dc168e5d_size870x1142.jpg",
+    "ad": "Kadın Kapüşonlu Fermuarlı Cepli Ayarlanabilir Lastikli Şişme Mont",
+    "k": "mont",
+    "rol": "dis",
+    "maske": "762,1000,288,140,773,523,93,96,MwVXB1YJTw5PD04QTBFMEkoVSBg6AQkbOAEJHCgCDQEIHicDCwMHHyYDCwMHISQDCwQFIyIEDQIEJSAFDSwdCAwtHAkLLhoNCS4YDwgvFw8ILxYRBzAVEgYxFBIGMhIUBjIRFQUyERUFMw8XAzUOUA1QDVEMUgtSClQJVAlVCFUHVgdXBlcGVwZXBlcFWAVXBlcGVgdWB1UHVQhUCVMKUgtRDFELUA1PDk4PTRBNEDYDFBA2BBMQNQUUDzQHEw8zCBMONAgTDjMJEw4zCRQNMgoUDTIKFA0ZBREMFQ0ZEAQOFQ0ZEAQOFQ0ZEAQNFA4aEAEQEREYIw0VGCMKGBckBhwXJAQeF0YXRhdGF0YXRhZHDQYDRw1QDU8OTw5PDlANUQZZA1Y="
+   }
+  ]
+ },
+ {
+  "id": "t1",
+  "cins": "kadin",
+  "tohum": 3,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/09/06/3280247/e384099d-cac6-4180-b467-b92121c4cab0_size870x1142.jpg",
+    "ad": "Kadın Halter Yaka Dantel Detaylı Keten ve Viskon Karışımlı Kolsuz Mini Elbise",
+    "k": "elbise",
+    "rol": "tek",
+    "maske": "762,1000,362,170,615,565,47,96,HQQoCB8QHxEdExwTHBQaFRoWGRYYFxgYFhkWGRUbFBsUHBIdER8QHw8gDiEOIg0iDCMMIwwjDCQLJAskDCMMJAskCyQLJAskDCMMIwwiDSINIg0iDSINIQ4hDiENIg0iDSEOIQ0iDSIMIwwjCyQLJQkmCSYJJggnCCgHKAYpBikGKgQrBCsEKwQrAy0CLQItAi0CLQG7AS4BLgEtAi0CLQItAi0CLQItAi0CLQIuAS4BKwQrBCoFEgMHBQgHBQECJg=="
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH320450A100-1-260505055631154.jpg",
+    "ad": "Kadın Süet Deri Siyah Tek Bantlı Comfort Babet",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "maske": ""
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH327900A310-1-260929064207129.jpg",
+    "ad": "Kadın Süet Bej Kemer Detaylı Omuz Çantası",
+    "k": "canta",
+    "rol": "canta",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "t2",
+  "cins": "kadin",
+  "tohum": 3,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/06/01/3242119/a8378e04-ee79-4084-9a05-c89a888e538e_size870x1142.jpg",
+    "ad": "Kadın Pamuklu Dantel Detaylı Halter Yaka Kolsuz Mini Elbise",
+    "k": "elbise",
+    "rol": "tek",
+    "maske": "762,1000,325,172,644,601,54,96,IwI0AzMDMwQyBDIFMQUwBy8HLwcvCC0JLQkjAQkKIAQHCx8FBwwdBwYMHQcGDBwIBg0aCgQOGQsEDhkLBA8YDAIQGAwCEBgNARAYHxcfFx8XHxcfFx4YHhgeGB4YHhgeGB4YHRkdGR0ZHRkdGB4YHhcfFx8WIBYgFSIUIhMjEyMSJBIlESUQJhAmECcOKA4oDigOKA0qDCoMKgsrCysLKwsrCiwKLAorCiwKLAosCiwKLAktCS0JLQkuBy8HLwcwBjAFMQUyBDIEMwI1ATUBNQQyBzAKLBAZDQ=="
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01CIH318430A480-1-260903090308202.jpg",
+    "ad": "Kadın Süet Deri Kahverengi Sivri Burunlu Topuklu Çizme",
+    "k": "bot",
+    "rol": "ayak",
+    "maske": "873,1000,233,80,769,843,59,96,BRkfHB4eHR4dHh0eHR4dHh0eHR4cHxwfHB8cHxwfHB8cHxwfHB8cHxwfHB8dHh0eHR4dHh0eHR4dHh0eHh0eHR4dHh0fHB8cHxwgGyAbIBshGiEaIRohGiIZIhkjGCMYIxgjGCQXJBckFyQXJRYlFiUWJRYlFiUWJRYlFyQXJBckFyQYIhkiGSIaIRogHB8cHxwfHR0eHR8cHxwgGyAbIRohGiIZIxgkFyUWBwQbFQcGHBIIBxwQCAgfDAgKIAkICyEHCA0gBgkNHwYJDh0HCRAVDwcSCRE="
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAY340010A480-1-261211080905248.jpg",
+    "ad": "Kadın Süet Deri Kahverengi Püskül Detaylı Yumuşak Dokulu Omuz Çantası",
+    "k": "canta",
+    "rol": "canta",
+    "maske": ""
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/09/30/3310209/352add5b-49b1-42d7-82a7-317de4e09654_size870x1142.jpg",
+    "ad": "Kadın Bisiklet Yaka Uzun Kollu Ekose Çiçek İşlemeli Oversize Mevsimlik Ceket",
+    "k": "ceket",
+    "rol": "ceket",
+    "maske": "762,1000,314,178,684,506,83,96,GgVMBxgDLwkXBykMFwolDhYMIREUDx4UEREcFw0UGhgMFhgZDBcWGgsYFhoLGRQbCxkUGwsaExsLGhIcCxoSHAsbEBwMGxAcDBsQHAwcDxwMHA8cDBwOHQwcDkUORg1GDUYNRg1GDUYMRwxHDEcMRwxHC0kKSQpJCkkKSQpJCkkKSglKCUoJSghLCEsISwhLCEsISwhLCEsISwgfEB0GHRMdBh0THQYdEx0GHRMdBh0THQYdFBwGHBUcBhwVHAYcFRwGHBUdBRwVHQUcFR0FHBUdBB0WHAQdFhwEHBccBBwXHAQcFxwEGxgcBBsZGwQZGxwCGR0bAhIkGwIPKBoCDzQOAg80DgIPNA4CDzQOAg80DgIPNA4CDzQOAg41DgIONQ8BDjUeNR41HjUPAQc8DwQBQA5NBAI="
+   }
+  ]
+ }
+]

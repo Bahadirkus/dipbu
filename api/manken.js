@@ -30,6 +30,7 @@ import { mankenUsd, metinUsd } from "./maliyet.js";
 import * as DEN from "./denetim.js"; import { cagir, yanit } from "./yapay.js";
 import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
+import { maskeler, yerlestir, ortu } from "./maske.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "12";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
@@ -311,6 +312,19 @@ async function avatarYuzu(env, veri) {
 async function pano(env, l, kirp) {   // kirp: baş kırpma oranı (günün kombini: BAS_KIRP_GK, yaka kesilmesin)
   const r = await Promise.all(l.map(u => u.veri ? Promise.resolve(new Response(u.veri)) : gorselAl(env, u.img, u.o).catch(e => { e.urun = u; throw e; })));   // hata hangi ürünün (mesaj ve panoda işaret)
   const opt = { format: "image/jpeg", quality: 88 };
+  /* Maskeli yol (24 Aralık 2026, api/maske.js): ürünün dışındaki her şey (fotoğraftaki kişi, öteki giysileri) beyaza boyanır ve ürün hücresini doldurur.
+     Panoda maskesi olan bir ürün varsa pano elle dizilir; çıktı sayısı ve boyutu aynı: görsel başına maliyet ve küçültme kotası değişmez. */
+  const M = await maskeler(env, l);
+  if (M.some(Boolean)) { const ham = await Promise.all(r.map(bayt)); try {
+    const n = r.length, ara = n > 1 ? (l.some(u => aksMi(u.rol)) ? (n === 2 ? 48 : 32) : 24) : 0, w = Math.floor((PANO - 8 - ara) / (n > 1 ? 2 : 1)), h = n > 2 ? w : PANO - 8;
+    const H = await Promise.all(r.map(async (_, i) => { const veri = ham[i], hucre = { x: i % 2 ? 4 + w + ara : 4, y: i >= 2 ? 4 + h + ara : 4, w, h };
+      return { veri, hucre, yer: M[i] ? yerlestir(M[i], await env.IMAGES.info(akis(veri)), hucre) : null }; }));
+    let t = env.IMAGES.input(akis(b64(BEYAZ)));
+    for (const { veri, hucre: c, yer: y } of H) t = t.draw(env.IMAGES.input(akis(veri)).transform(y ? { trim: y.trim, width: y.w, height: y.h, fit: "pad", background: "#ffffff" } : { width: c.w, height: c.h, fit: "pad", background: "#ffffff" }), { left: y ? y.x : c.x, top: y ? y.y : c.y });
+    // Maskesiz hücrenin üstü tamamen açık
+    const ust = await ortu(PANO, H.map(({ hucre: c, yer: y }) => y || { tam: 1, x: c.x, y: c.y, w: c.w, h: c.h }));
+    return bayt((await t.draw(env.IMAGES.input(akis(ust)), { left: 0, top: 0 }).output(opt)).response());
+  } catch (e) { kayit({ maske: String((e && e.message) || e).slice(0, 120) }); ham.forEach((b, i) => { r[i] = new Response(b); }); } }   // olmazsa eskisi gibi
   if (r.length === 1) {
     const ham = await bayt(r[0]), kutu = { width: PANO, height: PANO, fit: "pad", background: "#ffffff" };
     /* Manken kimliği (v163): üst ya da dış giyim panoda tek başınaysa ve fotoğraf dikse (boy ≥ 1,25 × en) üstten %20 kırpılır.
