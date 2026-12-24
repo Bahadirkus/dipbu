@@ -3252,6 +3252,44 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     }
     if (katVar) { const t = await ac("/ara?q=" + encodeURIComponent("lacivert mont öner misin")); bak("arama: \"öner\", \"misin\" gibi istek sözleri ürün sözcüğü sanılmaz", t.adet() > 0 && !/yerine “|geçmiyor/.test((t.d.querySelector(".qnot") || {}).textContent || ""), t.adet() + " " + ((t.d.querySelector(".qnot") || {}).textContent || "")); t.w.close(); }
   });
+  /* Kombinin tamamını sepete ekle (24 Aralık 2026): yanlış beden girmez, tükenen ve sepetteki eklenmez, beden bilinmiyorsa sorulur */
+  bolum(40, async () => {
+    const kisi = [{ id: "a1", ad: "Ayşe", k: "kadin", g: ["g:M"], a: ["a:38"], c: [], m: [] }]; let tuk = "";
+    const kur = async kisiler => { const t = await ac("/ai", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.localStorage.setItem("ir-kisiler", JSON.stringify(kisiler));
+        w.fetch = async u => { const s = String(u); return /\/anlik\?m=/.test(s) && tuk && s.includes(encodeURIComponent(tuk)) ? { ok: true, json: async () => ({ t: Date.now(), stok: false }) } : { ok: false, status: 503, json: async () => ({}) }; }; });
+      t.tik = async (sec, ms) => { const el = t.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 150); return true; };
+      const q = t.d.getElementById("aiq"); q.value = "kadın günlük kombin"; q.closest("form").dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(600);
+      await t.tik(kisiler.length ? '[data-kurkim="kisi-a1"]' : '[data-kurkim="kadin"]', 200); await t.tik("[data-kurkur]", 900); await t.durul();
+      t.sepet = () => JSON.parse(t.w.localStorage.getItem("ir-cart") || "[]"); t.urun = () => t.w.DIPBU_TEST.ai.durum().kb.slotlar.map(s => s.u);
+      t.ekle = async () => { await t.tik("[data-kssepet]", 200); for (let i = 0; i < 25 && !t.d.querySelector("#sheet .ksb") && /Ekleniyor/.test((t.d.querySelector(".pano-sepet") || {}).textContent || ""); i++) await bekle(200); await bekle(200); };
+      t.yazi = () => t.d.getElementById("toast").textContent; return t; };
+    // Beden bilinmiyor: bedenli her ürün sorulur, seçilmeden sepete girmez
+    let t = await kur([]); const u0 = t.urun();
+    bak("kombin sepet: düğme panoda", /Tümünü sepete ekle/.test((t.d.querySelector(".pano-sepet") || {}).textContent || ""));
+    await t.ekle(); const satir = [...t.d.querySelectorAll("#sheet .ksb")];
+    bak("kombin sepet: beden bilinmiyorsa sorulur, seçilmeden sepete girmez, hiçbiri seçili gelmez", satir.length >= 2 && !t.sepet().length && !t.d.querySelector("#sheet .fo.on"), satir.length + " soru");
+    const sec = satir.map(s => { const b = s.querySelector(".fo"); b.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); return b.dataset.sz; });
+    await t.tik("[data-ksbitir]", 500);
+    bak("kombin sepet: bütün parçalar bir kez, bedenliler seçilen bedenle girer", t.sepet().length === new Set(u0).size && u0.every(u => t.sepet().some(c => c.u === u)) && t.sepet().filter(c => c.sz).map(c => c.sz).sort().join() === sec.slice().sort().join(), JSON.stringify(t.sepet().map(c => c.sz || "")));
+    bak("kombin sepet: eklenince düğme Sepette olur, kombin değişmez", !t.d.querySelector("[data-kssepet]") && /Sepette/.test((t.d.querySelector(".pano-sepet") || {}).textContent || "") && t.urun().join() === u0.join());
+    // Beden kuralı: yalnızca birebir ve tek anlamlı eşleşme
+    const K = (p, g, sz, bd) => JSON.stringify(t.w.DIPBU_TEST.kesinBeden({ p, g: [g], sz }, bd));
+    [["harf birebir", K("triko", "kadin", ["S", "M"], ["g:M"]), '{"v":"M"}'], ["mağazanın yazımı", K("triko", "kadin", ["2XL"], ["g:XXL"]), '{"v":"2XL"}'], ["stokta yok", K("triko", "kadin", ["S", "L"], ["g:M"]), '{"yok":"M"}'],
+      ["iki bedenli kişi", K("triko", "kadin", ["S", "M"], ["g:M", "g:S"]), "{}"], ["kadın jean 34", K("pantolon", "kadin", ["34", "36"], ["g:34"]), "{}"], ["erkek pantolon 32", K("pantolon", "erkek", ["32", "34"], ["g:32", "g:M"]), '{"v":"32"}'],
+      ["erkek gömlek yakası", K("gomlek", "erkek", ["40", "41"], ["g:40"]), "{}"], ["numara", K("ayakkabi", "kadin", ["37", "38"], ["g:M", "a:38"]), '{"v":"38"}'], ["ayakkabıda giysi bedeni", K("ayakkabi", "erkek", ["42"], ["g:42"]), "{}"],
+      ["kemer", K("aksesuar", "erkek", ["M"], ["g:M"]), "{}"], ["tek beden kalmış, kişi bilinmiyor", K("triko", "kadin", ["M"], []), "{}"], ["bedensiz", K("canta", "kadin", [], []), '{"v":""}']
+    ].forEach(([ad, v, b]) => bak("kombin sepet bedeni: " + ad, v === b, v));
+    bak("kombin sepet: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+    // Kayıtlı kişi: bilinen beden sorulmaz; o arada mağazada tükendiği görülen parça eklenmez ve söylenir
+    t = await kur(kisi); const u1 = t.urun(), an = "ms sportive puma hatemoglu koton gap saatsaat slazenger columbia hotic jeanslab tac linens".split(" ");
+    const s1 = t.w.DIPBU_TEST.ai.durum().kb.slotlar.find(s => an.includes(s.s)); tuk = s1 ? s1.u : "";
+    await t.ekle(); const sorulan = t.d.querySelectorAll("#sheet .ksb").length; if (sorulan) await t.tik("[data-ksbitir]", 500);
+    bak("kombin sepet: kayıtlı bedenle girer, yanlış beden yok", t.sepet().every(c => !c.sz || /^(M|M REG|38)$/i.test(c.sz)), JSON.stringify(t.sepet().map(c => c.sz || "")) + ", sorulan " + sorulan);
+    if (tuk) bak("kombin sepet: mağazada tükenen eklenmez ve söylenir", !t.sepet().some(c => c.u === tuk) && /tükendi, eklenmedi/.test(t.yazi()), t.yazi());
+    const n1 = t.sepet().length; await t.durul(); await t.ekle(); if (t.d.querySelector("#sheet .ksb")) await t.tik("[data-ksbitir]", 500);
+    bak("kombin sepet: sepetteki ikinci kez eklenmez", new Set(t.sepet().map(c => c.u)).size === t.sepet().length && t.sepet().length >= n1, n1 + " → " + t.sepet().length + " / " + u1.length);
+    bak("kombin sepet: JS hatası yok (kayıtlı kişi)", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+  });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }

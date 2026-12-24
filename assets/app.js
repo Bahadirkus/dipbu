@@ -589,7 +589,7 @@
   function anlSor(x) {
     if (!x || !x.u || !window.fetch || !ANLIK_M.has(x.s) || Date.now() - (ANLT[x.u] || 0) < 12e5) return; ANLT[x.u] = Date.now();
     const u = x.u, e0 = x.eff, z0 = (x.sz || []).join("|");
-    fetch(ANLIK_API + "?m=" + x.s + "&u=" + encodeURIComponent(u)).then(r => r.ok ? r.json() : null).then(v => {
+    return fetch(ANLIK_API + "?m=" + x.s + "&u=" + encodeURIComponent(u)).then(r => r.ok ? r.json() : null).then(v => {
       if (!v || v.bos) { if (v && /^(engel|izin|kapalı)$/.test(v.bos)) ANLIK_M.delete(x.s); else if (v && v.bos === "yoğun") ANLT[u] = Date.now() - 119e4; return; }
       if (!(v.t > 0)) return;
       ANL[u] = v; FINDS = null;
@@ -1183,7 +1183,7 @@
      dosya bozuksa false döner (kart hiç gösterilmez). Dizin ile dosya uyuşmuyorsa dizin bırakılır:
      yanlış ürünü göstermektense eski (yavaş ama kesin) yola dönülür. */
   function katCoz(x) {
-    if (!x || !x.hafif) return x;
+    if (!x || !x.hafif) return x && ANL[x.u] && (ANL[x.u].yok || ANL[x.u].stok === false) && anlOf(x) ? false : x;   // liste indikten sonra mağazada tükendiği görüldü
     const ad = katAd(x._k, x.p, x._p), d = katVar(x._k, x.p, x._p);
     if (!d) { if (KS[ad] === "bad") return false; katLoad(ad); return null; }
     const tam = katPart(x._k, x.p, d)[x._i];
@@ -2511,6 +2511,74 @@
   }
   // Sepetteki satın alınabilir ürün sayısı (stokta olmayan ve listeden kalkan sayılmaz): bütün rozet ve başlıklar bunu gösterir
   const sepetSay = () => cart.length ? cartRows().filter(r => r.ok).length : 0;
+  /* Kombinin tamamını sepete ekle (Dipbu AI panosu). Beden yalnızca kesin biliniyorsa kendiliğinden seçilir: kombinde seçilen ya da o cinsiyette
+     tek kayıtlı kişinin bedeni, ürünün yazdığı ölçüyle birebir aynıysa. Bilinmeyen, stokta olmayan ya da iki anlama gelebilen beden (kadın jean'de
+     34 bel mi beden mi, erkek gömlekte yaka numarası) tek pencerede sorulur. Mağazada tükenen eklenmez, sepetteki ikinci kez eklenmez. */
+  let KSP = null, ksEkliyor = false;   // KSP: açık beden penceresinin işi
+  const KS_URUN = new WeakMap();       // kombin → panoda o an görünen ürünler [{ x, ad }]
+  function kombinBedeni(kb) {
+    const bd = kb.beden || [], l = KISILER.filter(k => k && k.k === kb.cins), p = l.length === 1 ? kisiBedenler(l[0]) : [];
+    return p.length && bd.every(t => p.includes(t)) ? p : bd;
+  }
+  function kesinBeden(x, bd) {         // { v: seçilecek beden } · { yok: bilinen ama stokta olmayan beden } · {} sorulur
+    const l = x.sz || [], gr = szGroup(x); if (!l.length) return { v: "" };
+    if (gr === "e") return l.length === 1 ? { v: l[0] } : {};
+    if (/^(aksesuar|taki|canta)$/.test(x.p)) return {};      // kemer, yüzük, şapka ölçüsü giysi bedeni değildir
+    const sayi = v => /^\d/.test(v), urun = l.map(v => [v, szYaz(v, gr)]), num = sayi(urun[0][1]);
+    if (urun.some(e => sayi(e[1]) !== num)) return {};
+    const b = bd.filter(t => t.slice(0, 2) === gr + ":").map(t => szYaz(t.slice(2), gr)).filter(t => sayi(t) === num); if (b.length !== 1) return {};
+    if (gr === "g" && num) {
+      const g = x.g || [], kadin = g.includes("kadin"), n = parseFloat(b[0]); if (kadin === g.includes("erkek")) return {};
+      if (kadin ? x.p === "pantolon" && n >= 32 && n <= 36 : x.p !== "pantolon") return {};
+    }
+    const e = urun.filter(e => e[1] === b[0]);
+    return e.length === 1 ? { v: e[0][0] } : !e.length && urun.every(e => OLCU.test(e[1])) ? { yok: b[0] } : {};
+  }
+  const ksSepette = u => cart.some(c => c.u === u);
+  function kombinSepetDugme(kb, l) {
+    KS_URUN.set(kb, l);
+    if (l.every(o => ksSepette(o.x.u))) return '<a class="btn pano-sepet" href="#/sepet">' + I.check + "Sepette</a>";
+    return '<button class="btn pano-sepet" data-kssepet' + (ksEkliyor ? ' aria-disabled="true"' : "") + ">" + I.bag + (ksEkliyor ? "Ekleniyor…" : l.length > 1 ? "Tümünü sepete ekle" : "Sepete ekle") + "</button>";
+  }
+  async function kombinSepete(kb) {
+    const l = KS_URUN.get(kb); if (!l || ksEkliyor) return;
+    const yeni = l.filter((o, i) => !ksSepette(o.x.u) && l.findIndex(y => y.x.u === o.x.u) === i); if (!yeni.length) return;
+    // Stok mağazadan bir kez daha okunur; cevap 3 saniyede gelmezse listedeki bilgiyle devam edilir
+    ksEkliyor = true; soft();
+    await Promise.race([Promise.all(yeni.map(o => anlSor(o.x))), new Promise(r => setTimeout(r, 3000))]);
+    ksEkliyor = false;
+    const by = {}; Object.values(KBYID).forEach(x => { by[x.u] = x; }); Object.keys(INDIRIMSIZ).forEach(u => { by[u] = INDIRIMSIZ[u]; }); findsRaw().forEach(x => { by[x.u] = x; });
+    const bd = kombinBedeni(kb), is = { kb, hazir: [], sor: [], tuk: [], sec: {} };
+    yeni.forEach(o => { const x = by[o.x.u] || anlUygula(Object.assign({}, o.x));
+      if (x.tuk) { is.tuk.push(o.ad); return; }
+      const b = kesinBeden(x, bd); if (b.v !== undefined) is.hazir.push({ u: x.u, sz: b.v }); else is.sor.push({ x, ad: o.ad, yok: b.yok || "" }); });
+    // Okuma listeyi yenilemiş olabilir: panodaki ürünler sırasından değil adresinden bulunur, seçim kaymaz
+    kb.slotlar.forEach(s => { if (s.u) { s.uOk = 0; s.uX = null; s.uAra = 0; s.uBek = 0; } });
+    if (is.sor.length && AI.kb === kb && document.querySelector(".pano") && !acikPencere()) { soft(); kombinBedenPencere(is); }
+    else kombinSepetBitir(is);
+  }
+  const ksSayi = is => is.hazir.length + Object.keys(is.sec).length;
+  function kombinBedenPencere(is) {
+    KSP = is; const n = ksSayi(is);
+    openSheet('<h2 id="sheet-t">' + (is.sor.every(o => evMi(o.x)) ? "Ölçü" : "Beden") + ' seç</h2><div class="ksb-l">' + is.sor.map((o, i) =>
+      '<div class="ksb">' + (o.x.img ? '<img src="' + esc(o.x.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+        '<div class="ksb-b"><b>' + esc(o.ad) + "</b><span>" + esc(o.x.b + ", " + o.x.n) + "</span>" + (o.yok ? "<span>" + esc(o.yok) + " stokta görünmüyor</span>" : "") + "</div>" +
+        '<div class="fopts" role="group" aria-label="' + esc(o.ad) + '">' + sortSizes(o.x.sz).map(v => '<button class="fo sq" data-ksbeden="' + i + '" data-sz="' + esc(v) + '" aria-pressed="false">' + esc(v) + "</button>").join("") + "</div></div>").join("") + "</div>" +
+      '<div class="ksb-alt"><button class="btn accent block" data-ksbitir' + (n ? "" : " disabled") + ">" + ksbYazi(n) + "</button></div>");
+  }
+  const ksbYazi = n => n ? n + " ürünü sepete ekle" : "Sepete ekle";
+  function kombinBedenSec(b) {
+    if (!KSP) return; const i = b.dataset.ksbeden, v = b.dataset.sz; if (KSP.sec[i] === v) delete KSP.sec[i]; else KSP.sec[i] = v;
+    b.parentNode.querySelectorAll("button").forEach(e => { const on = KSP.sec[i] === e.dataset.sz; e.classList.toggle("on", on); e.setAttribute("aria-pressed", on); });
+    const d = document.querySelector("[data-ksbitir]"), n = ksSayi(KSP); if (d) { d.disabled = !n; d.textContent = ksbYazi(n); }
+  }
+  function kombinSepetBitir(is) {
+    const l = is.hazir.concat(Object.keys(is.sec).map(i => ({ u: is.sor[i].x.u, sz: is.sec[i] }))), eksik = is.sor.filter((o, i) => !is.sec[i]).map(o => o.ad);
+    const ve = a => { const t = a.map((s, i) => i ? s.charAt(0).toLocaleLowerCase("tr-TR") + s.slice(1) : s); return t.length > 1 ? t.slice(0, -1).join(", ") + " ve " + t[t.length - 1] : t[0]; };
+    l.forEach(o => cartPut(o.u, o.sz)); KSP = null; closeSheet(true);
+    toast([l.length ? l.length + " ürün sepete eklendi." : "", is.tuk.length ? ve(is.tuk) + " tükendi, eklenmedi." : "", eksik.length ? ve(eksik) + " eklenmedi, beden seçilmedi." : ""].filter(Boolean).join(" "));
+    if (l.length) track("kombin_sepet", { parca: l.length }); soft();
+  }
   const cartStores = () => { if (!cart.length) return new Set(); const by = {}; (FINDS || []).forEach(x => { by[x.u] = x; }); return new Set(cart.map(c => by[c.u] || Object.values(KBYID).find(x => x.u === c.u) || katSnap[c.u]).filter(Boolean).map(x => x.s)); };
   function cartPut(u, sz) {
     sz = sz || "";
@@ -2616,6 +2684,7 @@
     return g && y >= 0 && y < 216e5 && g.k === gorAnahtar(l) ? g : null;
   }
   if (window.DIPBU_TEST) window.DIPBU_TEST.sepetSatir = cartRows;
+  if (window.DIPBU_TEST) window.DIPBU_TEST.kesinBeden = (x, bd) => kesinBeden(x, bd);
   // Sepet: her mağaza tek kart (ürünler, kargo durumu, küçük düğme); genel toplam ve asıl düğme altta sabit çubukta
   function scrCart() {
     const rows = cartRows(), groups = {}, r2 = v => Math.round(v * 100) / 100;
@@ -6125,7 +6194,7 @@
     if (!bekle && !kb.sec) { const yeni = kb.slotlar.filter(s => !s.u);
       if (!kb.tz && yeni.length === kb.slotlar.length) kb.tz = kombinTaze();   // yeni kombin: taze seçim (kayıtlı, paylaşılan ve günün kombini ürünleriyle gelir, tohum almaz)
       kombinSec(kb, src); dusenleriAt(kb, yeni); butceSigdir(kb, src, yeni.filter(s => kb.slotlar.includes(s))); kombinGordu(kb, src); kb.sec = true; }
-    let top = 0, n = 0, eksik = 0, yeniSecim = false; const mags = new Set(), secilen = [], stilYok = [];
+    let top = 0, n = 0, eksik = 0, yeniSecim = false; const mags = new Set(), secilen = [], stilYok = [], sepetL = [];
     const kartlar = kb.slotlar.map((s, i) => {
       const ustYap = () => '<div class="ks-ust"><b>' + esc(pSlotAd(s)) + '</b><span><button class="ks-ic' + (s.kilit ? " on" : "") + '" data-kskilit="' + i + '" aria-pressed="' + !!s.kilit + '" aria-label="' + (s.kilit ? "Kilidi aç" : "Bu parçayı kilitle") + '">' + I.kilit + '</button><button class="ks-ic" data-kssil="' + i + '" aria-label="Parçayı çıkar">' + I.x + "</button></span></div>";
       // Parçanın türü kartın ilk satırında görünür ("Gömlek", "Kumaş pantolon"): isteğin sözünden değil, ürünün kendisinden okunur
@@ -6151,7 +6220,7 @@
       s.sec = j;
       if (!t) { eksik++; return '<div class="ks">' + ust + ISK_KART + "</div>"; }
       if (s.u !== t.u || s.s !== t.s) yeniSecim = true;
-      s.u = t.u; s.s = t.s; top += t.eff; n++; mags.add(t.s); secilen.push({ s, x: l[j] }); s._x = l[j];
+      s.u = t.u; s.s = t.s; top += t.eff; n++; mags.add(t.s); secilen.push({ s, x: l[j] }); s._x = l[j]; sepetL.push({ x: t, ad: parcaEtiketi(s.pc, l[j]) });
       if (s.yerineBekle) { s.yerineU = t.u; s.yerineBekle = 0; yeniSecim = true; }
       ust = ustYap();   // etiket seçilen ürüne göre (slotEtiket)
       const fotoYok = s.fotoYok && s.fotoYok === t.img;   // Mankende gör: bu parçanın fotoğrafı mağazadan alınamadı (v163)
@@ -6183,6 +6252,7 @@
       (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. " + (butceUydur(kb, src, kb.slotlar, true, true) ? 'Pahalı parçayı “Değiştir”le ucuzlatabilirsin. <button class="ai-cip ince" data-ksbutce>Bütçeye uydur</button>' : "Bu parçaların daha ucuz uygun seçeneği yok; bütçeyi artırabilirsin.") + "</p>" : "")+
       '<div class="pano-ic">' + kartlar + "</div>" +
       (ekle ? '<div class="ai-ekle"><span>Yakışır</span>' + ekle + "</div>" : "") +
+      (n && !eksik && kb.k !== "hediye" ? kombinSepetDugme(kb, sepetL) : "") +
       (mnkU.length >= 2 ? '<div class="pano-mnk"><button class="btn line pano-manken" data-ksmanken>' + I.spark + (mnkHazir(kb, mnkU) ? "Mankeni aç" : 'Mankende gör<span class="jt-1">1 jeton</span>') + "</button>" + kendindeDugme() + jetonPill(true) + "</div>" : "") +
       '<div class="pano-dug"><button class="btn line" data-kskaristir>' + I.karistir + 'Karıştır</button><button class="btn line" data-kskaydet>' + I.kaydet + (kb.kid && KOMBINLER.some(k => k.id === kb.kid) ? "Güncelle" : '<span class="ks-uzun">Kombini kaydet</span><span class="ks-kisa">Kaydet</span>') + '</button><button class="btn line" data-kspaylas aria-label="Kombini paylaş">' + I.share + "Paylaş</button></div>" +
       '<p class="note">Fiyat ve stok mağazada değişebilir.</p></section>';
@@ -8853,11 +8923,14 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
+  const SEL = "[data-kssepet],[data-ksbeden],[data-ksbitir],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
     const d = t.dataset;
+    if (d.kssepet !== undefined) { kombinSepete(AI.kb); return; }
+    if (d.ksbeden !== undefined) { kombinBedenSec(t); return; }
+    if (d.ksbitir !== undefined) { if (KSP) kombinSepetBitir(KSP); return; }
     if (d.out !== undefined) {   // bağlantı normal açılır (yeni sekme); önce kodu panoya kopyala
       if (d.copygo) { copyText(d.copygo, () => {}); toast(d.copygo + " kopyalandı, mağaza açılıyor"); track("copy_code", { code: d.copygo, brand: d.out }); }
       track("outbound_click", { brand: d.out, campaign: d.ck || "" }); hakOlay("magaza_git", { magaza: d.out }); return;
