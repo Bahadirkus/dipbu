@@ -84,6 +84,19 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
   tus("KEYCODE_BACK"); await bekle(1200);
   // Sunucu hatası ve jeton bitmesi
   await p.js("window.__sn.bozuk=1"); await dokun(p, "[data-av-kendinde]"); await kadar(async () => /Yeniden dene/.test(await sayfa()), 10000); ok("Kendinde gör: hata yazılır, Yeniden dene çalışır", /oluşturulamadı/.test(await sayfa()) && await dokun(p, "[data-av-yeniden]") && await kadar(() => p.js("!!document.querySelector('#sheet .av-sonuc .mnk-f img')"), 20000), (await sayfa()).slice(0, 100)); tus("KEYCODE_BACK"); await bekle(1200);
+  // Ürün sayfasında Kendinde gör: yalnız o ürün, 2 jeton; giyilmeyen üründe düğme yok
+  if (await p.js("fetch('assets/app.js').then(r=>r.text()).then(t=>t.includes('data-av-urun'))")) {
+    const ac = async h => { await git(h, "#app .pcard"); await bekle(1500); await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => say("[data-item-add]"), 15000); await bekle(1200); return p.js("location.hash"); };
+    const u = await ac("#/?k=kadin&u=elbise"), d0 = await say("[data-av-urun]"); await ekran("47b-urun-kendinde"); ok("ürün sayfası: Kendinde gör düğmesi var", d0 === 1, u);
+    if (d0) {
+      const j0 = +await sn("jeton"), sig = await p.js("(()=>{const r=document.querySelector('[data-av-urun]').getBoundingClientRect(),q=document.querySelector('[data-item-add]').getBoundingClientRect();return r.left>=0&&q.right<=innerWidth&&r.right<=q.left+1&&r.height>=40&&q.height>=40})()"); ok("ürün sayfası: iki düğme yan yana sığar", sig);
+      await dokun(p, "[data-av-urun]"); await bekle(700); if (await say("[data-av-kisi]")) { await dokun(p, "[data-av-kisi]"); await bekle(500); } await kadar(() => p.js("!!document.querySelector('#sheet .av-sonuc .mnk-f img')"), 60000); await bekle(800); await ekran("47c-urun-sonuc"); const t = await sayfa();
+      ok("ürün sayfası Kendinde gör: görsel gelir, 2 jeton düşer, kombin parçası yazmaz", /Avatarlı üstünde/.test(t) && await say("#sheet .av-sonuc .mnk-f img") > 0 && j0 - +await sn("jeton") === 2 && !await say("#sheet [data-av-kaydet]"), t.slice(0, 160) + " · " + j0 + " → " + await sn("jeton"));
+      tus("KEYCODE_BACK"); await bekle(1200); ok("ürün sayfası Kendinde gör: geri tuşu yalnız pencereyi kapatır", !await say("#sheet .av-sonuc") && await p.js("location.hash") === u, await p.js("location.hash"));
+    }
+    const c = await ac("#/?q=" + encodeURIComponent("çorap")); await ekran("47d-corap"); ok("çorapta Kendinde gör düğmesi yok", !await say("[data-av-urun]") && await say("[data-item-add]") > 0, c);
+    await git("#/", "[data-gkac]"); await dokun(p, "[data-gkac]"); await bekle(2500); await dokun(p, "[data-gkduzenle]"); await kadar(() => say("[data-ksmanken]"), 15000); await bekle(1500); await kap();
+  }
   await p.js("window.__sn.limit=1"); await dokun(p, "[data-av-kendinde]"); await bekle(3000); await ekran("48-jeton-bitti"); const jb = await sayfa(); ok("jeton bitince jeton ekranı açılır", /bitti/i.test(jb) && /20 jeton/.test(jb), jb.slice(0, 160)); await kap();
 
   // Avatarı silme ve çıkış
