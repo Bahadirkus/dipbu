@@ -690,6 +690,13 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.basla(); const bitti = () => kabul ? /kart adimi/.test(kayit(p)) : p.msj.includes("manual"); for (let t = 0; t < 40 && !bitti(); t++) await bekle(500);
     bak("veri onayı kullanıcının: " + ad, bitti() && rzTik === 0 && !rz.checked && ay.checked && (zorunlu ? b.n === 0 : b.n > 0) && (kabul || (/işlen/.test(etiket) ? /Kişisel veri onayı senin kararın/ : /Yurt dışına veri aktarımı onayı senin kararın/).test(d.body.textContent)) && /veri onayi kullaniciya birakildi/.test(kayit(p)), b.n + " " + rzTik + " " + ay.checked + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
   })());
+  // Zorunlu sözleşme/aydınlatma kutusu yalnız kullanıcı adres formunda izin verdiyse onun adına işaretlenir (onay: 0 vermedi, 1 verdi, yok: eski uygulama)
+  for (const onay of [0, 1, undefined]) is.push((async () => {
+    const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label><input type="checkbox" id="ay" required>Aydınlatma metnini ve kullanım sözleşmesini okudum, kabul ediyorum</label><button type="button">Devam Et</button></form>', { store: "puma", onay }), d = p.w.document, b = say(p, "button"), ay = d.getElementById("ay");
+    d.querySelector("button").addEventListener("click", () => { if (ay.checked) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
+    p.basla(); const bitti = () => onay === 0 ? p.msj.includes("manual") : /kart adimi/.test(kayit(p)); for (let t = 0; t < 40 && !bitti(); t++) await bekle(500);
+    bak("zorunlu kutu: " + (onay === 0 ? "izin yoksa kullanıcıya bırakılır" : onay ? "izin verildiyse işaretlenir" : "eski uygulamada davranış aynı"), bitti() && (onay === 0 ? !ay.checked && b.n === 0 && /zorunlu kutuları senin onayın/.test(d.body.textContent) : b.n > 0), b.n + " " + ay.checked + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
+  })());
   // Üyeliksiz yazısı yalnız başlıksa (tıklanır değilse) yol sayılmaz: üyelik isteyen mağaza yine tanınır
   is.push((async () => {
     const p = odeme('<h3>Üye olmadan devam et</h3><button type="button">Giriş Yap</button><button type="button">Üye Ol</button><form><input type="password" name="pw"></form>'); p.basla(); for (let t = 0; t < 16 && !p.msj.includes("login"); t++) await bekle(500);

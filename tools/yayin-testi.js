@@ -669,6 +669,40 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("Dipbu onaylı süzgeci: düşüşü ölçülmeyen ürün gelmez", !!kart(o, "DENEMEC") && !kart(o, "DENEMEA") && !kart(o, "DENEMEB"), o.kart() + " kart");
     o.w.close();
   } });
+  /* Kişisel veri (24 Aralık 2026): avatar silinince ya da yenilenince o avatarla üretilen Kendinde gör görselleri de silinir, rıza kaydedilir,
+     Plus'ı biten de silebilir; yapay zekâ görselinde makineyle okunan işaret var. Bellekte sahte Durable Object ile, ağa çıkmaz. */
+  bolum(12, async () => {
+    const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "av-")), oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8"), url = f => require("url").pathToFileURL(path.join(d, f)).href;
+    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js"));
+    const DO = "class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }\n";
+    fs.writeFileSync(path.join(d, "manken.js"), DO + oku("manken.js").replace(/^import .*$/gm, ""));
+    fs.writeFileSync(path.join(d, "avatar.js"), DO + 'const kimlikBul = async (r, e) => e.K, defter = e => e.D, hakAl = async () => ({ izin: true, k: "u:1" }), hakTamam = async () => null, hakGeri = async () => {}, hakTuket = async () => {}, dakikaAnahtari = async () => "x";\n' + oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, ""));
+    const A = await import(url("avatar.js")), M = await import(url("manken.js"));
+    const ns = (Sinif, env) => { const m = new Map(), depo = new Map(); return { depo, idFromName: n => n, get(n) { if (!m.has(n)) { const h = new Map(); depo.set(n, h); m.set(n, new Sinif({ storage: {
+      get: async k => Array.isArray(k) ? new Map(k.filter(x => h.has(x)).map(x => [x, h.get(x)])) : h.get(k), put: async (k, v) => { if (typeof k === "object") Object.entries(k).forEach(([a, b]) => h.set(a, b)); else h.set(k, v); }, delete: async k => { [].concat(k).forEach(x => h.delete(x)); }, deleteAll: async () => h.clear(),
+      list: async o => new Map([...h].filter(([k]) => !o || !o.prefix || k.startsWith(o.prefix))), setAlarm: async () => {}, deleteAlarm: async () => {}, getAlarm: async () => null } }, env)); } return m.get(n); } }; };
+    const env = { K: { uye: "1", kim: "u:1" }, D: { durum: async () => ({ plus: env.plus }) }, plus: true, IMAGES: {}, AI: {} }; env.AVATAR = ns(A.Avatar, env); env.MANKEN = ns(M.Manken, env);
+    const iste = async (yol, g) => { const r = await A.avatarUcu({ method: "POST", json: async () => g }, env, new URL("https://a.test" + yol), (o, s) => ({ o, s }), "x"); return r; };
+    const D = env.AVATAR.get("h|u:1"), T = "a".repeat(32), T2 = "b".repeat(32), kur = async (t, g) => { await env.AVATAR.get("t|" + t).gorselYaz(new Uint8Array([255, 216, 1]), true); await D.adayYaz("ben", [t], "kadin"); const r = await iste("/avatar/sec", { kisi: "ben", aday: 0 }); if (g) { env.MANKEN.get("k|" + g); env.MANKEN.depo.get("k|" + g).set("img", 1); await D.gorselEkle("ben", g); } return r; };
+    const dolu = g => env.MANKEN.depo.get("k|" + g).size > 0;
+    await kur(T, "g1"); const once = dolu("g1"); await D.gorselEkle("es", "g9"); env.MANKEN.get("k|g9"); env.MANKEN.depo.get("k|g9").set("img", 1);
+    await kur(T2, "g2"); bak("avatar yenilenince eski avatar ve Kendinde gör görselleri silinir, başka kişininki durur", once && !dolu("g1") && !env.AVATAR.depo.get("t|" + T).size && dolu("g2") && dolu("g9"));
+    env.plus = false; const s1 = await iste("/avatar/sil", { kisi: "ben" }); bak("avatar silme: Plus bitmiş olsa da çalışır, Kendinde gör görselleri de silinir", s1.s === 200 && !dolu("g2") && !env.AVATAR.depo.get("t|" + T2).size && !(await D.oku("ben")) && dolu("g9"), JSON.stringify(s1));
+    await D.rizaYaz("ben", "2026-12-24"); const rz = env.AVATAR.depo.get("h|u:1").get("r:ben"); await A.avatarHesapSil(env, "u:1");
+    bak("hesap silinince bütün Kendinde gör görselleri ve rıza kaydı da silinir", !!rz && rz.v === "2026-12-24" && rz.at > 0 && !dolu("g9") && env.AVATAR.depo.get("h|u:1").size === 0);
+    const J = new Uint8Array([255, 216, 255, 224, 0, 4, 1, 2, 255, 219, 7]), i = M.aiIsaret(J), yz = Buffer.from(i).toString("latin1"), n = i[10] * 256 + i[11];
+    bak("yapay zekâ görselinde makineyle okunan işaret var, görüntü verisi değişmez", yz.includes("digitalsourcetype/trainedAlgorithmicMedia") && i[8] === 255 && i[9] === 225 && i[10 + n] === 255 && i[11 + n] === 219 && i[12 + n] === 7 && M.aiIsaret(new Uint8Array([1, 2])).length === 2);
+  });
+  // İzinler verildiği kadar kolay geri alınır; İletişim, Gizlilik ve Koşullar'da yasal bölümler
+  bolum(6, async () => {
+    const t = await ac("/izinler", w => { w.localStorage.setItem("ir-consent", '"yes"'); w.localStorage.setItem("ir-foto-izin", "1"); }), b = k => t.d.querySelector('[data-izin="' + k + '"]');
+    const ilk = [b("foto"), b("olcum")].map(x => x && x.getAttribute("aria-checked")).join(), bas = t.d.querySelectorAll('[data-izin]').length; for (const k of ["foto", "olcum"]) { if (b(k)) b(k).dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(100); }
+    bak("izinler: Profil > İzinlerim'de açık görünür, tek dokunuşla geri alınır", bas === 2 && ilk === "true,true" && !JSON.parse(t.w.localStorage.getItem("ir-foto-izin")) && t.w.localStorage.getItem("ir-consent") === '"no"' && t.w["ga-disable-" + t.w.SITE.ga4] === true && b("olcum").getAttribute("aria-checked") === "false", ilk + " " + t.w.localStorage.getItem("ir-consent"));
+    t.w.close(); const u = await ac("/profil", w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; w.fetch = async () => { throw new Error("yok"); }; }); u.w.location.hash = "#/gizlilik"; await bekle(600); const yz = u.d.body.textContent;
+    bak("gizlilik (uygulama): veri sorumlusu, hukuki dayanak, aktarım ve KVKK m.11 hakları yazar", ["Veri sorumlusu", "Hangi hukuki dayanakla", "Kimlere aktarılır", "KVKK m.11", "30 gün"].every(x => yz.includes(x)), yz.slice(0, 200)); u.w.close();
+    const g = fs.readFileSync(path.join(ROOT, "gizlilik.html"), "utf8"); bak("gizlilik.html aynı bölümleri taşır", ["<!--satici-->", "Hangi hukuki dayanakla", "Kimlere aktarılır", "KVKK m.11"].every(x => g.includes(x)) && !/anonim kullanım/.test(g));
+    const i = await ac("/iletisim"); bak("iletişim sayfası açılır, e-posta yazar", /info@dipbu\.app/.test(i.d.body.textContent) && /Satın alma adımları/.test(i.d.body.textContent)); i.w.close();
+  });
   // Kullanım ölçümü: izin verilmeden hiçbir Google betiği yüklenmemeli; "Kabul" denince yüklenmeli, "Reddet" denince asla
   bolum(6, async () => { {
     const t = await ac("/");

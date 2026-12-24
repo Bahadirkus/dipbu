@@ -410,6 +410,16 @@ async function jpegYap(env, veri) {
   return bayt((await env.IMAGES.input(akis(veri)).output({ format: "image/jpeg", quality: 86 })).response());
 }
 
+/* Yapay zekâ görselinin makineyle okunan işareti: XMP'de IPTC DigitalSourceType = trainedAlgorithmicMedia (AB Yapay Zekâ Yasası m.50, IPTC).
+   Görsel verilirken eklenir: eski görseller de işaretlenir, saklanan dosya ve maliyet değişmez. */
+const XMP = new TextEncoder().encode('http://ns.adobe.com/xap/1.0/\0<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"/></rdf:RDF></x:xmpmeta>');
+export function aiIsaret(v) {
+  const b = v instanceof Uint8Array ? v : new Uint8Array(v); if (b[0] !== 0xff || b[1] !== 0xd8) return b;
+  const n = XMP.length + 2, i = b[2] === 0xff && b[3] === 0xe0 ? 4 + b[4] * 256 + b[5] : 2, o = new Uint8Array(b.length + n + 2);   // JFIF bölümü başta kalır
+  if (i > b.length) return b;
+  o.set(b.subarray(0, i)); o.set([0xff, 0xe1, n >> 8, n & 255], i); o.set(XMP, i + 4); o.set(b.subarray(i), i + 4 + XMP.length); return o;
+}
+
 export class Manken extends DurableObject {
   // Nesne türleri (adıyla): "k|<anahtar>" bir kombinin görseli · "sayac|<gün>" günlük üretim · "taban|<sürüm>|<cins>|<tohum>" manken
   // Sayaç: n bugünkü yeni görsel (hepsi) · u ücretsiz üretimde modelin çizdiği çıktı (işaretlenip atılanlar dahil: masraf onlarda da var) · d görsel küçültme kotası doldu (9422)
@@ -423,6 +433,7 @@ export class Manken extends DurableObject {
     return true;
   }
   async alarm() { await this.ctx.storage.deleteAll(); }
+  async sil() { await this.ctx.storage.deleteAll(); return true; }   // Kendinde gör görseli (avatar.js gorselSil)
   // "g|<adres>": mağazadan alınmış ürün fotoğrafı (gorselAl); 14 gün sonra alarm siler
   async gorselOku() { const v = await this.ctx.storage.get("g"); return v && v.veri ? { veri: new Uint8Array(v.veri), tip: v.tip || "image/jpeg" } : null; }
   async gorselYaz(veri, tip) { await this.ctx.storage.put("g", { veri: tampon(veri), tip, at: Date.now() }); await this.ctx.storage.setAlarm(Date.now() + GORSEL_SAKLA_GUN * 864e5); return true; }
@@ -575,7 +586,7 @@ export async function gkYonetim(env, g) {
 // Worker'dan çağrılır: GET /manken/gk.json, POST /manken, GET /manken/<anahtar>.jpg, GET /manken/taban/<cins>/<tohum>.jpg
 export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (!env.MANKEN || !env.IMAGES) return cevap({ hata: "Mankende gösterim şu an kapalı." }, 503, izinli);
-  const resim = (veri, t) => new Response(veri, { headers: { "content-type": t || "image/jpeg", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
+  const resim = (veri, t) => new Response(aiIsaret(veri), { headers: { "content-type": t || "image/jpeg", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
   // Uymayan günün kombinleri: site yayını bunları yeniden kurmaz (yalnız ürün adresleri)
   if (url.pathname === "/manken/gk.json" && req.method === "GET") return new Response(JSON.stringify({ red: (await gkDen(env).gkListe()).filter(k => k.durum === "red").map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u), kotu: k.fark.map(f => f.u).filter(Boolean) })) }),
     { headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" } });

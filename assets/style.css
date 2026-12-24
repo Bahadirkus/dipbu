@@ -1690,6 +1690,11 @@ div.jt-pk{cursor:default}
 .jt-kupon summary::-webkit-details-marker{display:none}
 .jt-kupon summary small{margin-left:6px;color:var(--muted);font-weight:400}
 .jt-kupon .davet-f{padding-bottom:6px}
+.ayd{margin:0 0 8px}
+.ayd summary{font-size:14px;text-decoration:underline;text-underline-offset:2px}
+.ayd p{margin:0 0 8px;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.ayd a{color:var(--ink);text-decoration:underline}
+.addr-form .ayd{grid-column:1 / -1}
 /* Uzun alttan sayfalar (jeton ekranı gibi) ekrandan taşınca kendi içinde kayar; üstü her zaman görünür */
 .sheet{max-height:calc(100dvh - 12px - var(--safe-t, 0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 /* Görsel tanısı penceresi (yalnızca test hesabı, v164) */
@@ -2262,7 +2267,8 @@ label.kisi-s:active{opacity:1}
 /* Profil satırları: birkaç satırlık yazı kartın üst ve alt kenarına değmez, anahtarlar sağ kenara yapışmaz */
 .p-row:not(.kisi-s):not(.kisi-av){padding-top:9px;padding-bottom:9px}
 .p-row span{min-width:0;overflow-wrap:anywhere}
-.bil-bolum .fsr{padding-right:14px}
+.bil-bolum .fsr,.izin-bolum .fsr{padding-right:14px}
+.izin-bolum .fsr:last-child{border-bottom:0}
 .bil-bolum .p-card > .fsr:last-child{border-bottom:0}
 /* E-postayı kodla doğrulama penceresi (assets/app.js epKod) */
 .ep-s{display:flex;flex-direction:column;gap:12px}
