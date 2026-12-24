@@ -21,7 +21,7 @@ K("ERKEK BASKILI T-SHIRT", "ERKEK > GİYİM", "tisort");
 // Genel sözcüklerle tanınmayanlar (23 Aralık 2026)
 K("SS-RPS2-LS327-07 Saat Kordonu (18 mm)", "Aksesuar > Kordon", "taki", { turler: ["taki", "aksesuar"] });
 K("AGB754 Saat Kayışı", "Aksesuarlar > Kayışlar", "taki", { turler: ["taki"] });
-K("Classic Oxford Silver", "Aksesuarlar > Kayışlar", null, { turler: ["taki"] });
+K("Classic Oxford Silver", "Aksesuarlar > Kayışlar", "taki", { turler: ["taki"] });
 K("028006 Çakmak", "Aksesuarlar > Çakmaklar", null);
 K("Ultra Light Strap Turuncu Tekmelik", "Erkek > Spor Malzemeleri > Tekmelik", "malzeme");
 K("Team Fenerbahçe SK Plain Replica Lacivert Tozluk", "Erkek > Spor Malzemeleri > Tozluk", "corap");
@@ -31,8 +31,22 @@ K("SUPER PUMA Genç Polo", "Çocuk > Yaşa Göre > Junior", "tisort");
 K("POLO", "ERKEK > GİYİM > POLO", "tisort");
 K("Saf Pamuk Yarım Fermuarlı Örgü Polo", "ERKEK > Giyim > Polo", "triko");
 K("TOP", "KADIN > GİYİM > TOP", "bluz");
-K("TAKIM", "KADIN > GİYİM > TAKIM", null);
-K("Yılbaşı Temalı Alt-Üst Takım (0-3 Yaş)", "ÇOCUK ve BEBEK > Bebek Takımları", null);
+K("TAKIM", "KADIN > GİYİM > TAKIM", "altust");
+// 24 Aralık 2026: listeye girmeyen türler
+for (const [n, yol, p] of [
+  ["Heaven 100 ML Çubuklu Oda Kokusu", "Koleksiyon > Aksesuar > Oda Kokusu", "evdekor"], ["Kokulu Oda Spreyi", "EV ve DEKORASYON > Oda Kokuları&Mumlar", "evdekor"], ["Club Yeşil Havlu", "Erkek > Aksesuar > Havlu", "evbanyo"],
+  ["Mavi Fleece Two-Piece Outfit Set", "Anasayfa > Bebek > Takım-Set", "altust"], ["DESTA IN Kız Çocuk Siyah Alt Üst Takım", "ÇOCUK > KIZ ÇOCUK > SPOR GİYİM > ALT ÜST TAKIM", "altust"],
+  ["Lacivert Takım Elbise", "Erkek > Takım Elbise", "takim"], ["Gri Eşofman Takımı", "Erkek > Eşofman", "spor"], ["Siyah Fermuarlı 4 Parçalı Set", "Kadın > Yüzme Giyim > Tesettür", "icgiyim"], ["5'li Önlük Seti", "ÇOCUK ve BEBEK > Bebek (0-2 Yaş)", "aksesuar"],
+  ["Benchmark Single Kalem Kutusu EK0003728V31", "Kadın > Aksesuar > Kalem Kutusu", "canta"], ["Honos Roller Kalem", "Aksesuar > Kalem", null], ["Provoq T1050 Yeşil Göğüs Tasması", "Pati Koleksiyonu > Aksesuar > Tasma", null], ["PROVOQ K004 TURUNCU KOSTÜM", "Pati Koleksiyonu > Aksesuar > Kostüm", null],
+  ["Folding Knife II Kırmızı Çakı", "Unisex > Aksesuar > Çakı/Bıçak", null], ["The Transit Fliptop Yeşil Mug 0,47L", "Erkek > Spor Malzemeleri", "malzeme"], ["Kadın Piercing", "Aksesuar > Piercing", "taki"], ["Erkek Siyah Deri Düz Spor Ayakabı", "", "ayakkabi"],
+  // Kumaş ya da yaka sözcüğü ürünün kendisi değildir
+  ["Knit Band Medium Gri", "Fitness Ekipmanları > Direnç Lastiği & Esneme Bantları", "malzeme"], ["POLO", "ERKEK > GİYİM > GÖMLEK", "tisort"], ["EKRU ERKEK POLO", "ERKEK > GİYİM > GÖMLEK", "tisort"], ["Mavi Denim Salopet", "Kız Çocuk > Elbise", "elbise"],
+  ["Mavi Denim Outfit Set", "Bebek > Takım-Set", "altust"], ["Slim Fit Denim", "Erkek > Jean", "pantolon"], ["Denim Gömlek", "Erkek > Gömlek", "gomlek"], ["Evo Erkek Siyah Yüzücü Şortu", "Sporlar > Yüzme > Mayo", "icgiyim"]
+]) K(n, yol, p);
+{ const E = require("./ev.js"), k = (n, b) => es("ev: " + n, E.evKat(n, ""), b);
+  k("Taç Mila Bambu 6'lı Aile Seti Beyaz-Mavi", "evbanyo"); k("Linens Gailey Tutacak Yeşil", "evmutfak"); k("Linens Fresh Journey 8 ml Araç Kokusu", "evdekor"); k("Taç Amara 3lü Çeyiz Seti Gri", "evyatak"); k("Vacances Eva Erkek Terlik", null);
+  es("ev: valiz çantadır", String(E.evDisi("Huitre Valiz/Bavul - Gri - Orta Boy")), "canta,unisex"); es("ev: terlik alınmaz", E.evDisi("Vacances Eva Erkek Terlik"), null); }
+K("Yılbaşı Temalı Alt-Üst Takım (0-3 Yaş)", "ÇOCUK ve BEBEK > Bebek Takımları", "altust");
 K("Kaşmir Karışımlı Modal Termal Üst", "İÇ GİYİM > Termal > Termal Üst", "icgiyim");
 K("Ekru Modal Kaşmir Boğazlı Uzun Kollu Üst", "Kadın > İç giyim > Kaşmir", "icgiyim");
 K("Beyaz Provoq T1067 Beyaz İnceTasma Kedi", "Pati Koleksiyonu > Aksesuar > Tasma", null);
@@ -73,7 +87,8 @@ K("Cars Pamuklu Şapka", "ÇOCUK > Ayakkabı & Aksesuar", "aksesuar");
   A("SİYAH ERKEK POLO T-SHIRT", { renk: "Siyah", gr: E, son: "POLO" }, "SİYAH ERKEK POLO T-SHIRT"); A("D-AKII", { renk: "Mavi", gr: E, son: "" }, "D-AKII"); A("MONT", { renk: "A15780", gr: E, son: "MONT" }, "ERKEK MONT"); }
 // Yalnız saat satan mağazada addaki sözcük türü değiştirmez: saat bölümündeki ürün saattir, kayış ayakkabı olmaz
 const SAATCI = require("./stores.json").find(x => x.store === "konyalisaat");
-K("Classic Oxford Silver DW00200046", "Aksesuarlar > Kayışlar", null, SAATCI);
+K("Classic Oxford Silver DW00200046", "Aksesuarlar > Kayışlar", "taki", SAATCI);   // kayış: adına "Saat Kayışı" eklenir (run.js)
+K("Dupont 028030 Çakmak", "Aksesuarlar > Çakmaklar", null, SAATCI);
 K("Classic Oxford DW00100021", "Saat > Erkek Saat", "taki", SAATCI);
 K("MK1044 Erkek Kol Saati ve Cüzdan Seti", "Erkek Saat > Erkek Hediye Seti", "taki");
 K("AX7105 Erkek Kol Saati ve Valiz Etiketi Seti", "Erkek Saat > Erkek Hediye Seti", "taki");

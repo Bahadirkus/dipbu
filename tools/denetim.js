@@ -23,7 +23,7 @@ global.window = {}; global.document = { querySelectorAll: () => [] }; global.loc
 require(path.join(ROOT, "tools", "collect.js"));
 const catOf = global.window.__dipbuCat;
 
-const GIYIM = new Set(["mont", "ceket", "elbise", "triko", "sweat", "gomlek", "bluz", "tisort", "pantolon", "spor", "takim", "pijama", "icgiyim", "ayakkabi", "bot"]);
+const GIYIM = new Set(["mont", "ceket", "elbise", "triko", "sweat", "gomlek", "bluz", "tisort", "pantolon", "spor", "takim", "altust", "pijama", "icgiyim", "ayakkabi", "bot"]);
 const rows = [];   // {s, p, n, now, old, u, img, g, sz, br, aff, rk, md, rs}
 for (const [key, o] of Object.entries(K)) {
   const [s, p] = key.split("|");
