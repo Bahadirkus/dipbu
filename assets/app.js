@@ -7419,7 +7419,7 @@
   // MediaPipe yüz hatları (22 Aralık 2026). Uygulamada dosyalar pakette (assets/mp: vision_bundle.mjs, wasm, face_landmarker.task)
   // gelir, internet beklenmez; açılamazsa CDN'e düşer. Web'de tarama yok; yine de CDN yolu kalır. GPU açılmazsa işlemci.
   // Ölçüm (Mac, Lombok ağı, 21 Aralık 2026): CDN'den ilk yükleme 5,5 sn (wasm 2,9 MB 2,3 sn + model 3,6 MB 2,9 sn), önbellekten 0,5 sn.
-  let MP_YUZ = null, MP_OLCUM = null;
+  let MP_YUZ = null, MP_OLCUM = null, MP_ISLEMCI = null, mpKur = null;
   function mpYukle() {
     if (MP_YUZ) return MP_YUZ;
     /* MediaPipe 1.5.0 dakikada bir Google'a (odml.pa.googleapis.com/v1/log) kullanım istatistiği yolluyor: görev türü, süre, çağrı sayısı;
@@ -7432,6 +7432,7 @@
       const v = await import(kok.js + "/vision_bundle.mjs");
       const fs = await v.FilesetResolver.forVisionTasks(kok.js + "/wasm");
       const ayar = d => ({ baseOptions: { modelAssetPath: kok.model, delegate: d }, runningMode: "VIDEO", numFaces: 2 });
+      mpKur = () => v.FaceLandmarker.createFromOptions(fs, ayar("CPU"));
       try { return await v.FaceLandmarker.createFromOptions(fs, ayar("GPU")); } catch (e) { return v.FaceLandmarker.createFromOptions(fs, ayar("CPU")); }
     };
     const t0 = performance.now(), yerel = { js: new URL("assets/mp", location.href).href, model: new URL("assets/mp/face_landmarker.task", location.href).href }, uzak = { js: MP_KOK, model: MP_MODEL };
@@ -7440,6 +7441,8 @@
     MP_YUZ.catch(() => { MP_YUZ = null; });
     return MP_YUZ;
   }
+  // Bazı telefonların ekran kartı hatasız çalışıp hiçbir yüzü bulamıyor (Android öykünücüsünde ölçüldü: ekran kartı 0, işlemci 1 yüz)
+  function mpIslemci() { if (!MP_ISLEMCI && mpKur) { MP_ISLEMCI = mpKur(); MP_ISLEMCI.catch(() => { MP_ISLEMCI = null; }); } return MP_ISLEMCI || Promise.reject(new Error("model yok")); }
   // Kişi ekranı açılınca yüz algılama arka planda hazırlanır: taramaya basıldığında beklenmez
   function mpOnYukle() { if (!NATIVE || MP_YUZ) return; setTimeout(() => { try { mpYukle().catch(() => {}); } catch (e) {} }, 800); }
 
@@ -7626,13 +7629,22 @@
     let sonT = -1, kayipT = 0;
     // Ekrandaki baş çerçevesinin merkezi, videoda nereye düşer (önizleme ayna)
     const ekrandan = () => { const E = T.ekran; return { x: 1 - (E.hx - E.v.x) / E.v.g, y: (E.hy - E.v.y) / E.v.b }; };
-    const algila = ts => {
+    const algila = (ts, elle) => {
       // Algılama bölgesi: baş çerçevesinin çevresi (genişliğin %70'i) ya da yüz büyükse tam kare; 720x960'a küçültülür
       const vw = vid.videoWidth, vh = vid.videoHeight, m = ekrandan();
       let w = vw * T.ek.k, h = w * 4 / 3; if (h > vh) { h = vh; w = h * 3 / 4; }
       const x = Math.max(0, Math.min(vw - w, m.x * vw - w / 2)), y = Math.max(0, Math.min(vh - h, m.y * vh - h / 2));
       kg.drawImage(vid, x, y, w, h, 0, 0, 720, 960);
-      let r = null; try { r = yuz.detectForVideo(kc, ts); } catch (e) {}
+      const bul = m => { try { return m.detectForVideo(kc, ts); } catch (e) { return null; } }, bos = r => !(r && r.faceLandmarks && r.faceLandmarks.length);
+      let r = bul(yuz);
+      // 4 sn yüz bulunamazsa aynı kareye işlemciyle de bakılır; o bulursa tarama işlemciyle sürer
+      if (bos(r) && ts - T.adimT > 4000) {
+        if (!T.islemci) { T.islemci = 1; mpIslemci().then(f => { T.yedek = f; }, () => {}); }
+        else if (T.yedek && T.yedek !== yuz && (elle || ts - (T.yedekT || 0) > 1500)) {
+          T.yedekT = ts; const y = bul(T.yedek);
+          if (!bos(y)) { r = y; yuz = T.yedek; MP_YUZ = Promise.resolve(yuz); try { console.log(JSON.stringify({ olay: "tarama-islemci" })); } catch (e) {} }
+        }
+      }
       const L = ((r && r.faceLandmarks) || []).map(p => p.map(q => ({ x: (x + q.x * w) / vw, y: (y + q.y * h) / vh, z: q.z })));
       // Hızlı hareketde model aynı yüzü bir an iki kez görebiliyor (gerçek modelle ölçüldü): merkezleri üst üste binen iki yüz tek sayılır
       if (L.length === 2) {
@@ -7659,7 +7671,7 @@
     // Elle çek: o anki kare denetlenir; yüz yoksa, bulanıksa ya da karanlıksa nedeni söylenir
     T.elle = () => {
       if (T.bitti) return;
-      const L = algila(performance.now() + 0.001);
+      const L = algila(performance.now() + 0.001, true);
       if (L.length !== 1) { trZorla(T, L.length > 1 ? "Çerçevede yalnızca sen ol, yeniden çek" : "Yüz algılanamadı. Yüzün çerçevede görünsün, yeniden çek"); return; }
       const p = L[0];
       if (avIsik(vid, p).parlak < TR.isikAlt) { trZorla(T, "Işık yetersiz. Aydınlık bir yere geçip yeniden çek"); return; }
