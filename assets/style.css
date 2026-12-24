@@ -749,15 +749,8 @@ body:has(.cbar) .toast{bottom:calc(var(--tabbar-h) + var(--safe-b) + 84px)}
 .it-barp small{font-size:12px;font-weight:600;color:var(--muted)}
 .it-barp b{font-family:var(--display);font-size:21px;font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
 .it-bar .btn{padding:0 16px;font-size:15px}
-.it-bar .it-git{flex:0 0 auto}
 .it-bar .it-sep{flex:1 1 auto;min-width:0}
 .it-szyok{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--ink-2)}
-/* Dar ekranda fiyat çubukta gösterilmez (sayfanın başında yazıyor); iki düğme sığsın diye */
-@media (max-width:419px){
-  .it-bar .it-barp{display:none}
-  .it-bar .btn{flex:1 1 0;padding:0 10px}
-}
-@media (max-width:340px){ .it-bar .it-git svg{display:none} }
 @media (min-width:640px){
   .it{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start;padding:20px 16px 0}
   .it-img{border-radius:18px}
@@ -1126,7 +1119,7 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .kbk .kb i{width:44px;height:44px}
 .kbk .kb span{display:block;max-width:124px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kb.kdk i,.kb.on i{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--red)}
-.kb.on{cursor:default}
+span.kb.on{cursor:default}
 .kb.kdk em{position:absolute;right:3px;bottom:3px;width:22px;height:22px;border-radius:50%;background:var(--red);display:grid;place-items:center}
 .kb.kdk em svg{width:12px;height:12px;stroke:#fff;fill:#fff}
 /* Kategoriler sekmesi */
