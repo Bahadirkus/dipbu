@@ -60,6 +60,11 @@ jobs:
           else
             echo "urun-gorsel dalı yok; Worker mağazadan çeker."
           fi
+      # Ürün maskeleri (tools/maske/, api/maske.js): Mankende gör'de ürün fotoğrafındaki öteki giysiler çizilmesin
+      - name: Ürün maskelerini al ("urun-maske" dalı)
+        run: |
+          rm -rf data/maske && mkdir -p data/maske
+          if git fetch -q --depth 1 origin urun-maske; then git archive FETCH_HEAD | tar -x -C data/maske; echo "maske: $(du -sh data/maske | cut -f1)"; else echo "urun-maske dalı yok; fotoğraflar olduğu gibi gider."; fi
       # Süzgeç dizini: katalogdaki bütün ürünlerin yalnızca süzmeye yarayan alanları, tek dosyada.
       # "Tüm ürünler"de süzgeç açılınca 220 dosya yerine bu dosya iner (tools/build-suzgec.js).
       - name: Süzgeç dizinini üret
@@ -86,6 +91,7 @@ jobs:
           node tools/feed/supheli-test.js
           node tools/feed/ayir-test.js
           node tools/moda/test.js
+          node --no-warnings tools/maske/test.mjs
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
           # Sepet sürücüsü güvenlik testi: dur işareti, kart kutularına dokunmama, yalnızca sepet (ağ yok)
           node tools/sepet-testi.js

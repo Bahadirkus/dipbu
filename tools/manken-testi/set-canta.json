@@ -11,7 +11,8 @@
     "m": "Koton",
     "k": "elbise",
     "rol": "tek",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "762,1000,275,130,705,890,41,96,AP///////+kLFxIXERkQGRAZEBgRGBEYERgRGBEYEBkQGRAZEBkQGQ8aDxsOGw4bDhsOGw4bDhsNHA0cDRwNHA0cDB0MHQwdCx4LHgseCx8KHwkgCSAJIAkgCSAIIQghCCMGIwYjBiMGIwYjBiMGIwYjAw=="
    },
    {
     "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336240A100-1-260909055750939.jpg",
@@ -43,7 +44,8 @@
     "m": "DAGİ",
     "k": "sweat",
     "rol": "ust",
-    "o": "https://www.dagi.com.tr"
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,115,178,885,833,75,96,AP/////////////////////////////wBz8MPww/DD8MNgEIDCgPCAwaHQgMCi0IDQktCA0JLQgNCS0IDggtBw8ILQcPCC0HDwksBw8KKwhDCEMIBQ=="
    },
    {
     "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2024/08/16/686335/8a176262-8f72-4dcd-b786-88afed62c05c.jpg",
@@ -51,7 +53,8 @@
     "m": "GAP",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://gap.com.tr"
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,341,366,635,931,37,96,BQUfEhMaCxoKGwobCRwJHAkcCR0HHgcfBh8GHwYfBh8GHwYfBh8GHwUhBCEEIQQhBCEEIQUgBh8GHwYgBQ8BEAUPARAFDwEQBBABEAMRAg8DEQIOBBECDgQRAg4EEQMNBBEDDQQSAg0EEgINBBICDQQSAg0EEgINBBIBDgQSAQ4EEgENBRIBDQYRAQ0GHwYfBSAFIAUgBh8GHwYfBh8GHwYfBh8GHwYfBh8GHwYgBSAFIAUgBSAFIAUhBCEEIQQhBCEEIgMiAyIDIgMiAyMCIwIjAiMCJAEkASQBJAIjDhcOFw4XDxEWCwk="
    },
    {
     "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/FW0FW09034.AFE-1-260305010055988.jpg",
@@ -83,7 +86,8 @@
     "m": "Marks & Spencer",
     "k": "elbise",
     "rol": "tek",
-    "o": "https://www.marksandspencer.com.tr"
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,328,118,722,864,39,96,AP///////x4GGA8XEBgPGA8YDxgPGA8ZDRoNGg0aDRoNGg0aDRoNGg0aDRoNGg0aDRoNGg0aDRoNGwwbDBsMGwwbDBwLHAscCxwLHAscCxwLHAsdCh0KHQodCh0KHQodCh0KHQoeCR4IHwchBiEGIQYhBiEGIQYhAw=="
    },
    {
     "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/BL8683_247-0-260921083346864.jpg",
@@ -115,7 +119,8 @@
     "m": "Koton",
     "k": "elbise",
     "rol": "tek",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "761,1000,289,130,756,555,80,96,AP//////////////////////////////1xEoKSYqJiomKiYqJyknKScpJykoKCgoKB1CDkIOQg5CGSonKScoKQ8KAiE="
    },
    {
     "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH328980A100-1-260909055735252.jpg",
@@ -155,7 +160,8 @@
     "m": "Sportive",
     "k": "tisort",
     "rol": "ust",
-    "o": "https://www.sportive.com.tr"
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,220,170,676,765,74,96,AP////////////////////////////9YEy0dLhsvGy8bLxsvGy8aMRkxGTEZMRgyGDMYMh4sISglJCkfLxMT"
    },
    {
     "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25SW15416BB_366_1.webp?v=1760455721",
@@ -163,7 +169,8 @@
     "m": "DAGİ",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.dagi.com.tr"
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,335,500,635,860,53,96,BB4NBQQyAjMCMwIzAjMBNAE0ATMCMwIzAjMCMwIzAjMCMgMZARgDGAIYAxgCGAMXAxgDFwMYAxYEFwQWBBcEFgQXBBYEFwQVBRcEFQUXBBUFFgUVBRYFFAYWBRQGFgUUBhYFEwcVBhMHFQYTBxUGEggVBhIIFQYRCRUGEQkUBxEJFAYSCRQGEQoUBhEKFAYRChQGEQoUBhEKEwcRChMHEQoTBxEKEwcRChMHEQoTBxEKEggSCRIJEQkSCRIIEQoRCRELEAkRCxAJEQsQCRELEQgRDBAIEQwQCBANEAkPDRAJDw0QCQ8OEAgPDhAIDw4QCA8PDwgPDw8IDhAQBw4QEAcOEQ8HDhEPBg8RDwYPEQ8GDxEPBg4TDgYOEw4FDxMOBQ8UDQUPFA4EDxQOBA8VDQQOFg0EDhYNBA4XDAQOFwwEDRkLBQsaCwYKGwoGChsKBgobCgYKHAgHCR0GCwYfAyQ="
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/07/31/13711430/a82e5e6e-8c98-46f7-8c02-66298c1c2789.jpg",
@@ -195,7 +202,8 @@
     "m": "DAGİ",
     "k": "triko",
     "rol": "ust",
-    "o": "https://www.dagi.com.tr"
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,16,187,986,784,96,89,AP///////////////////////////////////3sUNyo1LDMuMTAuNCs2KjYqNio2KjYqNio1KzUrPCRSDhs="
    },
    {
     "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/A17887.09N89.02-1-260110010036898.jpg",
@@ -203,7 +211,8 @@
     "m": "Diesel",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.jeanslab.com"
+    "o": "https://www.jeanslab.com",
+    "maske": "400,600,152,95,865,935,54,96,DQEYARsGEAYaDAULGhwaHBocGhwaHBocGhwZHRkeGB4YHhgeGB4YHhgeGB4YHhgeGB4YHhgeGB4YDgIOGA4CDhgNAw4YDQMOGA0EDRgNBA0YDQQNFw4EDRcOBA0XDgQNFw4EDRcOBA0XDgQNFw4FDBcNBg0WDQYNFg0GDRYNBg0WDgUNFg4FDRUPBQ0VDwQPFA8EDxQPBA8UDwQPExAEEBIQBBASEQMQEhEDEBESAxAREgMREBIDERASAxEQEgMREBMCEg4oDigOKA4oDikMKgwqDCsLKwsrCysLKwotCS0JLQktCS4HLwcvBzAGMAYwBTIEMgQyBDMCNAI0AjQCnwQwBy8IJB4EDAQS"
    },
    {
     "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOH329080A100-1-260924075509607.jpg",
@@ -235,7 +244,8 @@
     "m": "Marks & Spencer",
     "k": "bluz",
     "rol": "ust",
-    "o": "https://www.marksandspencer.com.tr"
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,156,119,824,1000,56,96,AP///////////////7wPHxkfGh8aHhseGx0cHRwcHBwdHB0bFAIJGRQDCRcVBAoRGQQMCx8DDQg2AjcCpgI1AzUDJgIOAgIBIgMOAwEBIQUNBSEFDQQiBgYBBQQiBgsEIggCAQcDIwsHAyMMAgYkEyUTJRInECgPKQ8U"
    },
    {
     "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/24AW15366BB_304_1.webp?v=1759930017",
@@ -243,7 +253,8 @@
     "m": "DAGİ",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.dagi.com.tr"
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,335,444,644,909,43,96,CBwOIAshByQHJAYlBSYDKAMoAygEJwQnBCcEJwQnBCgDKAMoAygDKAMoAygDKAMTAhMDEwIUAhMCFAITAhQCEwMTAhMDEwITAxMCEwMTAhMEEgITBBICEwQSAxIFEQMSBREDEgYQAxIGEQISBhECEgcQAhIHEAISBxACEgcQAhIHEAISBxADEQcQAxEHEAMRBxADEQcQAxEIDwMRCA8DEQgOBBEIDgQRCA4EEQcPBBAIEAMQCBADEAgQAxEHEAQQBxAEEAcQBBAHEAQQBhEEEAYRBBAGEQQRBREEEQQSBBEEEgQRBBIEEQQSBBIDEgQSAxIFEQMSBREDEgURAxIFEQITBRECEwUSARMFJgUlByQHJAckByQHJAckByQHJAckByQIIwgLAxUIBwkTCQQLEhgOHgoK"
    },
    {
     "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336240A100-1-260909055750939.jpg",
@@ -275,7 +286,8 @@
     "m": "Marks & Spencer",
     "k": "elbise",
     "rol": "tek",
-    "o": "https://www.marksandspencer.com.tr"
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,357,42,1000,932,53,96,AP///////////////3gOBAQUGQMFFBkDBRUXBQQVFwUEFhYHARcWHxUhFCEUIRQiEiMSIxIkESQRJQ8mDycOJw4oDCkMKQwqCyoKKwosCSwILgcuBy4HCQEkBgkFDAcOBggaDQYHHQsGBh4LCAQhBQM="
    },
    {
     "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25SW53025UK_337_1.webp?v=1760455645",
@@ -307,7 +319,8 @@
     "m": "GAP",
     "k": "elbise",
     "rol": "tek",
-    "o": "https://gap.com.tr"
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,265,117,726,853,45,96,AP//////////SwYeDx4PHg8aFhYXFhcWFxYXFhcWFxgVFxYXBAERHBEcEB0QHg8eDx4OIA0gDSANIA0hDCELIgsiCyILIgsiCyIKIwojCiQJJAkkCSQJJAkkCCUIJQglCCUIJQglCSQIJhMHAgMIBhQDEwMD"
    },
    {
     "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336190A100-1-260909055748214.jpg",
@@ -315,7 +328,8 @@
     "m": "Hotiç",
     "k": "ayakkabi",
     "rol": "ayak",
-    "o": "https://www.hotic.com.tr"
+    "o": "https://www.hotic.com.tr",
+    "maske": "873,1000,61,448,936,840,96,49,BwNdBVoIVwtVDVIQUBIXBTEVEwcxFhAJMBkNCjAbCQswHwQLMi4yLTIrNSo2KjYrNSw1LTMvMTEvNC01KzcpOiY+IkcZShdMFE8RFAI7DxQFOwwUBzsKFAk7CBQLOwYUDToFFQ45BBUPOQMVETcDFRI2AxUTNQMVFTMDFRYwBRQYLAgTGyUNExwfEhIfFk0KHw=="
    },
    {
     "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/07/03/746070/39f3bd88-3ef1-4029-9594-d70a76db88b8.jpg",
@@ -339,7 +353,8 @@
     "m": "Koton",
     "k": "elbise",
     "rol": "tek",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "762,1000,295,103,695,827,40,96,AP///////5YIFhEYEBgQGBAYEBgQGBAYEBgQGBAYEBkPGQ8ZDxkQGBAYDxkPGQ8aDhoOGg4aDhoOGg4aDhoOGg0bDRsNGw0bDRsNGw0cDBwMHAwcDBwMHAsdCiAHIgYiBiIGIgYiBiIGIgYiBiIGIgYiBiID"
    },
    {
     "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336210A100-1-260909055749303.jpg",
@@ -411,7 +426,8 @@
     "m": "GAP",
     "k": "sweat",
     "rol": "ust",
-    "o": "https://gap.com.tr"
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,93,159,910,856,84,96,AP//////////////////////////////YwhED0UPRQ8OAygDCQ8OAxsRCA8OBA4dCA8OLwgPDi8JDg4vCQ4OMAgPDTAIDw0wCA8NMAcQDTAHEA0wBxEMMAcRDDAHEQswCBELMAgSCjAHEwowBxMKMAYaAzEGTgZOBgo="
    },
    {
     "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/12/08/659772/a38cde6f-75d2-435f-bbed-7d6006f463a1.jpg",
@@ -419,7 +435,8 @@
     "m": "GAP",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://gap.com.tr"
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,309,372,678,912,49,96,JwQsBioHKQkcAQoKHAECAgQNGxYbFhsWGhgWGxEgECEPIw4jDyIPIhAiECEQIQ8iDiMOIw0kDSQMJQwlDCUMJQsmCyYLJgonCicJKAkoCCgJFAISCRQCEggVAhIIFAMSBxUDEgcUBBIHFAQSBhQFEgYUBREGFAYRBhQGEQYTBxEGEwcRBhIIEQYSCBEGEwcQBhQHEAYUBxAGFAgPBhQIDwYVBw8GFQcPBRYHDwUVCA4GFQgOBhUIDgYUCQ4GFAgPBRUIDwUVCA4GFQgOBhQJDgYUCQ4GFAgPBhQIDwYTCQ8GEwkOBxMJDgcSCQ8HEgkPBhMJDwYTCQ4HEgoOBxIJDwcRCg8HEQoPCBALDQoPCw0KEAkOCxAIDQwQBw4MEAcODBAHDgwQCA0LEQgNDBAJDA0OEAISDCgHIg=="
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2023/01/05/397911/0b18c8cd-c421-4ab6-9702-675226fc01d7.jpg",
@@ -427,7 +444,8 @@
     "m": "Converse",
     "k": "ayakkabi",
     "rol": "ayak",
-    "o": "https://www.sportive.com.tr"
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,14,280,985,677,96,39,HAFfBFwHWA1TD1EQUBRMFUsZRhtFHiwEESEqBg0lKAgJKSVAIEMcRhpJFlkHWwVdA10DXgJeAl8BXwH/HwFdA1sFWQdWClQNUgMCCU4IAQlJGkFFFSE="
    },
    {
     "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_161023_1.jpeg",
@@ -483,7 +501,8 @@
     "m": "GAP",
     "k": "bluz",
     "rol": "ust",
-    "o": "https://gap.com.tr"
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,248,222,808,1000,52,96,AP//////////////AwkkECQQJBAlDyUPJQ8lDyUPJQ8lDyYOJg4mDScNJw0nDCgMKAwoCykLKQspCygNJw0nDScNJg4mDiYOJg4lDiYOJg4mDiYOJg0nDSYOJg4mDiYOJgk="
    },
    {
     "img": "https://ktnimg2.mncdn.com/products/2026/08/28/3297606/8a78c9b3-ed9e-45d4-bc23-18a31ed92303_size870x1142.jpg",
@@ -491,7 +510,8 @@
     "m": "Koton",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "762,1000,385,452,683,872,52,96,AgYuFR8gEyQQJQ8lDyUPJQ8kECQQJBAkECMRIxEjESISIhIiEiISIhIiEiISIxEjESQQJBAkECQPJw0oDScNJw0mDiYOJg4mDiYOJg4mDiYOJg4mDiYOJg4mDiYPJQ8lDyYOJg4lDyUPJQ8nDSgMKAwpCykLKQsqCioKKgorCRQDFQgUAxUIFAQVBxQEFQcUBRQHFAUVBhQGFAYUBhUFFAYVBRQGFQUUBxUEFAcVBBQIFAQUCBUDFAgVAxQJFAMUCRUCFAkVAhUJFAIVCRQCFQoSAxUKEQQVCg8GFQsNBhUMDAcVDAsIFQ0JCRUNCAoVDQcMFA4FEBEmDiwGIA=="
    },
    {
     "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYY310690A100-1-261211133223259.jpg",
@@ -523,7 +543,8 @@
     "m": "Koton",
     "k": "elbise",
     "rol": "tek",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "762,1000,335,204,708,712,54,96,AP//////////////2wklESURJhAmECYPJw8oDigOKA4pDSkMKgwoDigLLQktCS0JLQktCS0JLQktCS0JLQktCS0JLQktCS0JLQktCS0JLQktCS0JLQktCS0JLQktBQ=="
    },
    {
     "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336210A400-1-260909055749843.jpg",
@@ -595,7 +616,8 @@
     "m": "Columbia",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.columbia.com.tr"
+    "o": "https://www.columbia.com.tr",
+    "maske": "977,1000,341,108,669,405,96,89,QARYDi4CBi0pBAQwJT8fRBtGGEoUThILA0AQDARBDg0EQQwPA0MKEARCCREEQggSBEIIEgRDBhMEQwYTBUIGEwVDBBQFQwQUBUMEFAVDBBQFQwUTBUMFFARDBRMFQwUUBEMFFQNCBRYDQgVbBVsEXARcBFwEXARcBFwEXQNdAl4DXQNdA10DXQNeAl4CXgJeAl4CXQNdA10DXQRcBFwEXARbBVsEXARcBFwEXARcBFwEXARcBFwEKwIwAysCMQIqAzECKgMxAioDMQIqAzADKgMwA1wEXARdBF0DXQNdA10DHwYDBjACGwoBCy0DESArNyg5JjwhQxUO"
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/12/14/16089603/5c6f3b06-cdaa-4ba1-ad09-939aa315cff3.jpg",
@@ -667,7 +689,8 @@
     "m": "DAGİ",
     "k": "tisort",
     "rol": "ust",
-    "o": "https://www.dagi.com.tr"
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,140,165,906,801,77,96,AP//////////////////////////////jRQpJSgmJycmKCUjAQQlIgQCJSMqJCkmJycmKSQrIS4eMhs2FzkUPw4S"
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/05/16/5909654/6b15ff9a-2aad-4f7d-89f5-5902ee6de01b.jpg",
@@ -675,7 +698,8 @@
     "m": "Sportive",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.sportive.com.tr"
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,328,0,613,826,33,96,BBsHGgcaBhsGGwYbBhwFHAUcBRwEGQgWCxUMFQsbBhsGGwYbBhsGGwYbBhsDAQIbAgICHwIfAh4CHwMdBB0DHgIfAh8CHwIfAh4DHgMeAx4DHgQdBB0EHQQdBB0EHQQdBB0EHQQdBB0EHAUcBhwFHAUcBRwFHAYbBhsHGggZCBkJGAoXChcLFgwVDBUNFA4TDhMPEg8SEBEREBEQEg4TDhQOFA0UDhMPEw0UDBULFgsWCxYLFQwVDBUMFQwUDRQNFAwVCwY="
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/09/15/14528003/1aa7ec6e-7c7d-434f-8093-6c96c6f71b61.jpg",
@@ -683,7 +707,8 @@
     "m": "Hoka",
     "k": "ayakkabi",
     "rol": "ayak",
-    "o": "https://www.sportive.com.tr"
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,17,282,959,733,96,46,IgNcBlkJVwtUDlIPNAcVETMIFBMyCBIWMAkQGDAJDhwtCwofLQsIISwNAycoOSc7JT0jPyFBHkMdRxlZB1sFXARcBF0DXQNdA10CXgJeAV4CXgFeAl0DXARaB1YKVQxUDlASTBZFH0AjOisUBQoDBCI="
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/07/01/4859774/c74c3895-cf23-453b-8048-ea7ffb783273.jpg",
@@ -707,7 +732,8 @@
     "m": "Nike",
     "k": "tisort",
     "rol": "ust",
-    "o": "https://www.sportive.com.tr"
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,176,106,775,877,75,96,AP/////////////////////////////wDR4NAx0gCgQdIgUBAgQdLxswGzAcLxwwGzAbMBswGzAcLxwvHC8cLxwvHyMX"
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/05/13/4609891/fcf5c9d5-3735-497f-beb5-e501a1c32870.jpg",
@@ -747,7 +773,8 @@
     "m": "DAGİ",
     "k": "tisort",
     "rol": "ust",
-    "o": "https://www.dagi.com.tr"
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,140,165,906,801,77,96,AP//////////////////////////////jRQpJSgmJycmKCUjAQQlIgQCJSMqJCkmJycmKSQrIS4eMhs2FzkUPw4S"
    },
    {
     "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/AM9165_010-0-260521154446837.jpg",
@@ -755,7 +782,8 @@
     "m": "Columbia",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.columbia.com.tr"
+    "o": "https://www.columbia.com.tr",
+    "maske": "977,1000,341,108,669,405,96,89,QARYDi4CBi0pBAQwJT8fRBtGGEoUThILA0AQDARBDg0EQQwPA0MKEARCCREEQggSBEIIEgRDBhMEQwYTBUIGEwVDBBQFQwQUBUMEFAVDBBQFQwUTBUMFFARDBRMFQwUUBEMFFQNCBRYDQgVbBVsEXARcBFwEXARcBFwEXQNdAl4DXQNdA10DXQNeAl4CXgJeAl4CXQNdA10DXQRcBFwEXARbBVsEXARcBFwEXARcBFwEXARcBFwEKwIwAysCMQIqAzECKgMxAioDMQIqAzADKgMwA1wEXARdBF0DXQNdA10DHwYDBjACGwoBCy0DESArNyg5JjwhQxUO"
    },
    {
     "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_173480_1.jpeg",
@@ -787,7 +815,8 @@
     "m": "Columbia",
     "k": "mont",
     "rol": "dis",
-    "o": "https://www.sportive.com.tr"
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,200,218,804,930,81,96,MgFPAzwBEQU5AhEGNwQQBzUGDwczCA8IMAoPCS0LEAoqDQ8LKg0PDCgODw0nDg4PJQ8MEiQQChUhEQkXHhMJGRsUCBsaFQccGBYGHhYYBB8WPBQ9Ez4TPxFAEUAQQg9CD0IORA1EDUQNRQtGC0YLRwpHCkcJSAlJCEkISgdKB0sGSwZLBkwFTAVMBUwFTARNBEwFTARNBE0ETAVMBUwFSwZLBUsGSgdJCEgJSAlHCkYKRQxEDUMOQg9BEEARPhM9FD0UPRQ9FD0UPRQ9Ez4TPRQ9FD0UAgU2HQECMSAxIDEgMSEwLCU1HD8RFQ=="
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/09/25/8349995/b9560349-de43-4911-8596-23dad63cb7c4.jpg",
@@ -795,7 +824,8 @@
     "m": "Sportive",
     "k": "tisort",
     "rol": "ust",
-    "o": "https://www.sportive.com.tr"
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,227,170,740,802,78,96,AP///////////////////////////////3gPLSEtIC4gLiAvHy8fLx8vHy8fMB4wHjAeMCEtKCYvGhU="
    },
    {
     "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/WM4199_027-0-260921090931065.jpg",
@@ -803,7 +833,8 @@
     "m": "Columbia",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.columbia.com.tr"
+    "o": "https://www.columbia.com.tr",
+    "maske": "952,1000,277,150,690,840,55,96,CAQOERIwBzAHMQYxBjEGMAcvCC8ILwgvCC8ILwguCS4JLgkuCS4JLgkuCS4JLgkuCS4JMAYYAhcGGAIXBhgDFgYXBBYGFwQWBhcEFgYWBRYGFgUWBhYFFgYVBxUGFQcUBxQIFAcUCBQHEwkUBhQKEwYUChMGEwsTBhMLEwYTDBIGEwwSBhMMEgYSDhEGEg4RBhIOEQcQDxEHEBAQBxAQEAYQERAGEBIPBRESDwUREg8FERIPBRESDwUREg8FERIPBBISEAMRExADERMQAxETEAMRExADERMQAxETEAMRExADERMQAxAUEAMQFBADEBQQAxAUEAMQFBADEBQQAxAUEAMQFBADDxUQAw8VEAMPFRADDhYQAw0XEAQMGA8EDBgPBAwYDgQNGA4DDhgOAg8XDwIPFw4DEBYOAw8XDgQOFw0FBh8NKg0rDDEGBA=="
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2023/08/15/424148/c4e96681-0ce3-4c9b-bd22-054975853a24.jpg",
@@ -835,7 +866,8 @@
     "m": "DAGİ",
     "k": "tisort",
     "rol": "ust",
-    "o": "https://www.dagi.com.tr"
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,140,165,906,801,77,96,AP//////////////////////////////jRQpJSgmJycmKCUjAQQlIgQCJSMqJCkmJycmKSQrIS4eMhs2FzkUPw4S"
    },
    {
     "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/627784/01/fnd/TUR/w/1000/h/1000/fmt/png",
@@ -875,7 +907,8 @@
     "m": "Nike",
     "k": "tisort",
     "rol": "ust",
-    "o": "https://www.sportive.com.tr"
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,196,124,803,830,83,96,AP////////////////////////////////9jFykqKSopKikqKSopKiopKikqKSopKikpKikqKSooKygrJy0PLA=="
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/03/18/6286892/eec78bb9-0ad0-4f37-ac94-ab08910a0c63.jpg",
@@ -883,7 +916,8 @@
     "m": "Puma",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.sportive.com.tr"
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,352,24,684,848,39,96,GwcVEgcfByAHHwgeCR0JHgkfCB8IHwggByAHIQYhAgEDJAMkAyQDJAMkAyQDJAMkAyQDJAMkAyQDJAMkAyQDJAQjBCMEIwQjBSIFIgUiBREBEAYQARAGEAEQBhABEAYPAhAGDwMQBQ8DEAUPAxAGDgMQBg4DEAYOAxAGDgQPBg4EDwYOBA8HDQQPBw0EDwcNBQ4HDQUOBw0FDgcNBQ4HDQUOBw0FDgcNBQ4HDQUOCAwGDQgMBg4HDAYOBwwGDgYNBg4GDQcNBg0HDQYNBw0GDQcOBQ0HDgUNCA0FDQgNBQwJDQUMCQ0FDAoMBQwKDAULCwwFCwsMBQsMCwULDAsFCwwLBQsLDAULCwsGCwsLBgsLCwYKDAwFCgwMBQoMDAUKDAwFCQ4LBQkOCwcHDwkJBg8JIwQB"
    },
    {
     "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/09/15/14527962/761502df-35b4-412c-b043-c549239b2dc6.jpg",
