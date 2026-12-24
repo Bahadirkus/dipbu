@@ -2332,6 +2332,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     dusuk = true; await d.w.DIPBU_TEST.uye.esitle(true); await bekle(200); dusuk = false; HESAP.ece = bos();
     await d.w.DIPBU_TEST.uye.giris("google", "ece", ""); await bekle(300); await git(d, "/profil");
     bak("oturum düşünce başka hesapla giriş: önceki hesabın bilgileri silinir, karışmaz", /Ece Kaya/.test(metin(d)) && !/Alicanım|Gizli Sokak/.test(metin(d)) && !d.w.localStorage.getItem("ir-addr") && !IZ.test(JSON.stringify(HESAP.ece)), JSON.stringify(HESAP.ece));
+    // Çıkışa basıldığında oturum sunucuda çoktan düşmüş: onaylanınca yine temizlenir
+    const h = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES }, VERI), true); hata.push(h); dusuk = true; await git(h, "/profil"); await tik(h, "[data-uye-cikis]", 900);
+    const hp = pencere(h), h1 = !!h.w.localStorage.getItem("ir-addr"); await tik(h, "#sheet [data-uye-cikis]", 900); dusuk = false; const k5 = await temizMi(h);
+    bak("çıkış, oturum sunucuda düşmüş: önce sorulur, onaylanınca pencere kapanır ve her şey silinir", /çıkarsan silinir/.test(hp) && h1 && !pencere(h) && !k5.length, hp + " · " + k5.join(", ") + " · " + pencere(h));
 
     // 6) Hesap silme ve başka sekmede çıkış
     const e = await kur(Object.assign({ "ir-uye": Object.assign({}, UYE, { oturum: "ali" }), "ir-addr": ADRES }, VERI), true); hata.push(e); await git(e, "/profil"); await tik(e, "[data-uye-sil]", 800); await tik(e, "#sheet [data-uye-sil-onay]", 800);

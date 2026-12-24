@@ -3856,10 +3856,10 @@
     render({ scroll: 0 });
   }
   async function uyeCikis(onay, dugme) {
-    if (!UYE || cikiyor) return;
+    if (!UYE && onay !== "2" || cikiyor) return;   // "2": oturum sunucuda düşmüşse kayıt denemesi UYE'yi kapatır, onaylanan temizlik yine yapılır
     cikiyor = true; if (dugme) dugme.disabled = true;
     try {
-      const yazildi = await sonKayit(), giden = [ADR && (ADR.l.length > 1 ? "adreslerin" : "adresin"), cart.length && "sepetin", ALARM.length && "özel alarmların"].filter(Boolean);
+      const yazildi = !!UYE && await sonKayit(), giden = [ADR && (ADR.l.length > 1 ? "adreslerin" : "adresin"), cart.length && "sepetin", ALARM.length && "özel alarmların"].filter(Boolean);
       if (yazildi ? giden.length && !onay : onay !== "2") {
         const l = giden.join(", ").replace(/, ([^,]*)$/, " ve $1");
         openSheet('<div class="uyesil-s"><h2 id="sheet-t">Çıkış yapılsın mı?</h2><p>' + (yazildi ? "Hesabındakiler yeniden girince gelir. " : "Son değişikliklerin hesabına kaydedilemedi, çıkarsan silinir. ") +
@@ -3871,7 +3871,7 @@
     } finally { cikiyor = false; if (dugme) dugme.disabled = false; }
   }
   // Aynı tarayıcının başka sekmesinde çıkış yapıldı: bu sekme eski hesabı göstermeye ve kayıtları geri yazmaya devam etmesin
-  window.addEventListener("storage", e => { if (UYE && (e.key === "ir-uye" || e.key === null) && !e.newValue && !load("ir-uye", null) && !load("ir-sahip", "")) { cihazTemizle(true); cikisCiz(); } });
+  window.addEventListener("storage", e => { if (UYE && (e.key === "ir-uye" || e.key === "ir-sahip" || e.key === null) && !e.newValue && !load("ir-uye", null) && !load("ir-sahip", "")) { cihazTemizle(true); cikisCiz(); } });
   async function uyeSil() {
     const r = await uyeCagir("POST", "/uye/sil");
     if (r.hata && r.oturum !== false) { toast(r.hata); return; }
