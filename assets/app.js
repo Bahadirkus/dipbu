@@ -3715,7 +3715,7 @@
       r = await fetch(UYE_API + yol, { method: yontem, headers: apiBaslik(), body: govde ? JSON.stringify(govde) : undefined });
     } catch (e) { return { hata: "Bağlantı kurulamadı. İnternetini denetleyip yeniden dene.", ag: true }; }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (r.status === 401 && j && j.oturum === false && UYE) { UYE = null; uyeKaydet(); bilHesapBitti(); toast("Oturumun kapandı. Yeniden giriş yapabilirsin."); soft(); return { hata: "oturum", oturum: false }; }
+    if (r.status === 401 && j && j.oturum === false && UYE) { UYE = null; uyeKaydet(); hakSil(); bilHesapBitti(); toast("Oturumun kapandı. Yeniden giriş yapabilirsin."); soft(); return { hata: "oturum", oturum: false }; }
     if (r.status === 409 && j && j.cakisma) return j;
     if (!r.ok || !j) return { hata: (j && j.hata) || "Şu an bağlanılamadı. Biraz sonra yeniden dene." };
     return j;
@@ -3798,11 +3798,13 @@
     } catch (e) { const m = String((e && e.error) || (e && e.message) || e); if (!/popup_closed|user_cancelled|user_trigger/i.test(m)) toast("Apple ile giriş yapılamadı."); }
   }
   // Çıkış: ilk hâline döner (jeton sayacı ve jeton ekranı yok; Mankende gör üye ol ekranını açar). Hesabın jetonu hesapta durur.
-  async function uyeCikis() { if (UYE) await Promise.race([sohbetEsitle(), new Promise(r => setTimeout(r, 3000))]); sohbetCikis(); UYE = null; uyeKaydet(); HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} bilHesapBitti(); track("logout", {}); toast("Çıkış yapıldı. Favorilerin bu cihazda, AI sohbetlerin hesabında duruyor."); soft(); }
+  const hakSil = () => { HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} };   // hesabın jetonu ve Plus'ı hesaptadır, cihazda kalmaz
+  async function uyeCikis() { if (UYE) await Promise.race([sohbetEsitle(), new Promise(r => setTimeout(r, 3000))]); sohbetCikis(); UYE = null; uyeKaydet(); hakSil(); bilHesapBitti(); track("logout", {}); toast("Çıkış yapıldı. Favorilerin bu cihazda, AI sohbetlerin hesabında duruyor."); soft(); }
   async function uyeSil() {
     const r = await uyeCagir("POST", "/uye/sil");
     if (r.hata && r.oturum !== false) { toast(r.hata); return; }
-    UYE = null; uyeKaydet(); sohbetCikis(true); bilHesapBitti(); track("account_delete", {});
+    UYE = null; uyeKaydet(); hakSil(); sohbetCikis(true); bilHesapBitti(); track("account_delete", {});
+    KISILER.forEach(k => { delete k.av; }); kisiKaydet();   // avatarlar hesapla birlikte silindi
     toast("Hesabın ve hesaptaki bütün verilerin silindi."); soft(); hakDurum(true); return r.apple;
   }
   // Apple bağlantısı bizden iptal edilemediyse (eski giriş): Apple bunu kişinin kendi ayarlarından kaldırmasını ister
@@ -4082,17 +4084,18 @@
     return j;
   }
   // Kalan hakları sunucudan al (profil açılınca, giriş ve çıkışta); son bir dakikada alındıysa yeniden sorulmaz
-  let hakSorgu = null;
+  let hakSorgu = null, hakKim = null;   // hakKim: sorgu kimin için gitti; o arada giriş, çıkış ya da hesap değişimi olduysa cevap başkasınındır, yazılmaz
   function hakDurum(zorla) {
-    if (hakSorgu) return hakSorgu;
+    if (hakSorgu && hakKim === UYE) return hakSorgu;
     if (!zorla && HAK && Date.now() - (HAK.at || 0) < 60e3) return Promise.resolve(HAK);
     const once = JSON.stringify(Object.assign({}, HAK || {}, { at: 0 }));
-    hakSorgu = hakCagir("GET", "/durum").then(j => {
-      hakSorgu = null;
+    const kim = hakKim = UYE, s = hakSorgu = hakCagir("GET", "/durum").then(j => {
+      if (hakSorgu === s) hakSorgu = null;
+      if (UYE !== kim) return j;
       if (j && !j.hata) { hakKaydet(j); if (JSON.stringify(Object.assign({}, HAK, { at: 0 })) !== once) { pushSync(); if (routeNow().indexOf("#/profil") === 0 && !document.querySelector("#sheet.open")) soft(); } }
       return j;
     });
-    return hakSorgu;
+    return s;
   }
   // Ölçüm: Dipbu'nun kendi sayacı (reklam ya da üçüncü taraf yok). Sitede yalnızca kullanım istatistiğine izin verildiyse.
   const olcumIzin = () => NATIVE || load("ir-consent", null) === "yes";
@@ -7459,6 +7462,8 @@
   const MP_KOK = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0",
     MP_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
   const avAdres = t => AVATAR_API + "/" + t + ".jpg";
+  // Kayıtlı durum Plus değil diyorsa kilit göstermeden önce sunucuya sorulur (Plus başka cihazda alınmış ya da yeni yenilenmiş olabilir)
+  const plusBak = async () => { if (!avPlus()) try { await Promise.race([hakDurum(true), new Promise(r => setTimeout(r, 4000))]); } catch (e) {} return avPlus(); };
   const avPlus = () => !!(HAK && (HAK.plus || HAK.sinirsiz));
   const avVar = k => !!(k && k.av && k.av.t);
   const avKisiler = cins => KISILER.filter(k => avVar(k) && k.av.cins === cins && k.k !== "cocuk");
@@ -7518,8 +7523,7 @@
     avOlcuAl();
     if (!NATIVE) { toast("Avatarı Dipbu uygulamasından oluşturabilirsin"); return; }
     if (!UYE) { if (!uyelikAcik()) toast("Avatar için giriş yapmalısın"); else if (avPlus()) uyeOlPencere("plus"); else avPlusPencere("Avatar"); return; }   // ücretsiz jeton avatara yetmez: üye ol ekranı onu vaat etmez
-    if (!HAK) { try { await hakDurum(true); } catch (e) {} }
-    if (!avPlus()) { avPlusPencere("Avatar"); return; }
+    if (!await plusBak()) { avPlusPencere("Avatar"); return; }
     const adEl = document.getElementById("kisi-ad"); if (adEl) TASLAK.ad = String(adEl.value).trim().slice(0, 24);
     if (!TASLAK.ad) { toast("Önce kişiye bir ad ver"); if (adEl) adEl.focus(); return; }
     const oh = avOlcuHata(); if (oh) { toast(oh.m); oh.el.focus(); return; }
@@ -7950,8 +7954,7 @@
     if (!kb) return;
     AV_KB = kb;
     if (!UYE) { avPlusPencere("", kb.tek); return; }
-    if (!HAK) { try { await hakDurum(true); } catch (e) {} }
-    if (!avPlus()) { avPlusPencere("", kb.tek); return; }
+    if (!await plusBak()) { avPlusPencere("", kb.tek); return; }
     const l = kbKisiler(kb);
     if (!l.length && kb.tek) {
       const g = kb.tek.g || [], kim = g.includes("kadin") && g.includes("erkek") ? "" : g.includes("kadin") ? "kadın " : "erkek ";
@@ -8001,7 +8004,9 @@
         if (j.plusGerek) { avPlusPencere("", x); return; }
         hakLimitOldu(j); jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => kendindeUret(kb, k) }); return;
       }
-      if (r.status === 404 && j.avatarYok) { delete k.av; kisiKaydet(); }   // avatar sunucuda yok (başka cihazdan silinmiş)
+      if (r.status === 404 && j.avatarYok) {   // avatar bu hesapta yok (başka cihazdan silinmiş ya da önceki hesapta kalmış): "Yeniden dene" değil, avatar oluşturma gösterilir
+        delete k.av; kisiKaydet(); const acik = AV_M === M && document.querySelector("#sheet .av-sonuc"); if (AV_M === M) AV_M = null; M.bitti = true; if (acik) kendindeBasla(kb); return;
+      }
       if (!r.ok || !j.resim) throw Object.assign(new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene."), { img: j.img });
       if (j.hak) hakKaydet(j.hak);
       if (Array.isArray(j.kullanilan)) M.kullan = urunler.filter(u => j.kullanilan.includes(u.img));
