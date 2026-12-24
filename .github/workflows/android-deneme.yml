@@ -78,6 +78,7 @@ jobs:
           # Yayın derlemesi (küçültülmüş kod) da açılıyor mu
           if [ "$YALNIZ_MAGAZA" != 1 ]; then
             BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; R=$(ls mobile/android/app/build/outputs/apk/release/*.apk)
+            [ "$BOLUM" = "bilgi sayfaları" ] && curl -sfL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/android-cikti/dipbu-imzasiz-hizali.apk" -o /tmp/p.apk && R=/tmp/p.apk && echo "Verilecek paket: $(git hash-object /tmp/p.apk) $("$BT/aapt2" dump badging /tmp/p.apk | head -1)"
             keytool -genkeypair -keystore /tmp/deneme.jks -storepass android -alias deneme -keyalg RSA -validity 30 -dname CN=deneme
             "$BT/zipalign" -f 4 "$R" /tmp/r.apk && "$BT/apksigner" sign --ks /tmp/deneme.jks --ks-pass pass:android /tmp/r.apk
             adb uninstall app.dipbu >/dev/null; adb install /tmp/r.apk; adb logcat -c; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15
@@ -94,7 +95,7 @@ jobs:
           import glob,os
           from PIL import Image
           os.makedirs('/tmp/k')
-          for f in glob.glob('cikti/08*.png')+glob.glob('cikti/10*.png')+glob.glob('cikti/hata*.png')+glob.glob('cikti/g-*.png')+glob.glob('cikti/*-[12345]-*.png'): Image.open(f).convert('RGB').resize((432,round(432*Image.open(f).height/Image.open(f).width))).save('/tmp/k/'+os.path.basename(f)[:-4]+'.jpg',quality=60)"
+          for f in glob.glob('cikti/12*.png')+glob.glob('cikti/08*.png')+glob.glob('cikti/10*.png')+glob.glob('cikti/hata*.png')+glob.glob('cikti/g-*.png')+glob.glob('cikti/*-[12345]-*.png'): Image.open(f).convert('RGB').resize((432,round(432*Image.open(f).height/Image.open(f).width))).save('/tmp/k/'+os.path.basename(f)[:-4]+'.jpg',quality=60)"
           cp cikti/*.log /tmp/k/ 2>/dev/null || true; echo BAS_B64; tar cz -C /tmp/k . | base64 -w 1000; echo SON_B64
       - uses: actions/upload-artifact@v4
         if: always()
