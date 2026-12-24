@@ -5,10 +5,12 @@ name: Ürün maskeleri
 # data/maske/ altına konur. İlk doldurma da kendiliğinden: eksik çoksa 4 makine, süre dolunca kalanı sonraki güncellemede.
 on:
   workflow_dispatch: {}
+  pull_request:   # bu dosyalar değişirse: kısa deneme (tek makine, 2 dakika), depoya yazılmaz
+    paths: ["tools/maske/**", ".github/workflows/maske.yml"]
 permissions:
   contents: write
 concurrency:
-  group: maske
+  group: maske-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || '' }}
   cancel-in-progress: false
 jobs:
   plan:
@@ -22,7 +24,7 @@ jobs:
         run: |
           mkdir -p /tmp/kat /tmp/maske && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/kat
           git ls-remote --exit-code origin urun-maske >/dev/null && git fetch -q --depth 1 origin urun-maske && git archive FETCH_HEAD | tar -x -C /tmp/maske || echo "maske dalı henüz yok"
-          P=$(python3 tools/maske/uret.py plan /tmp/kat /tmp/maske); echo "$P"; echo "parca=$P" >> "$GITHUB_OUTPUT"
+          P=$(python3 tools/maske/uret.py plan /tmp/kat /tmp/maske); [ "$GITHUB_EVENT_NAME" = pull_request ] && P='["0/50"]'; echo "$P"; echo "parca=$P" >> "$GITHUB_OUTPUT"
   oku:
     needs: plan
     if: ${{ needs.plan.outputs.parca != '[]' }}
@@ -38,7 +40,7 @@ jobs:
       - name: Model araçları
         run: pip install -q torch==2.16.0 transformers==5.27.1 pillow numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - name: Fotoğraflardan ürünü ayır
-        env: { PARCA: "${{ matrix.parca }}", BUTCE_SN: "9000" }
+        env: { PARCA: "${{ matrix.parca }}", BUTCE_SN: "${{ github.event_name == 'pull_request' && 120 || 9000 }}" }
         run: |
           mkdir -p /tmp/kat /tmp/maske && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/kat
           git ls-remote --exit-code origin urun-maske >/dev/null && git fetch -q --depth 1 origin urun-maske && git archive FETCH_HEAD | tar -x -C /tmp/maske || true
@@ -47,7 +49,7 @@ jobs:
         with: { name: "maske-${{ strategy.job-index }}", path: "/tmp/sonuc-*.json", retention-days: 1 }
   yaz:
     needs: oku
-    if: ${{ !cancelled() && needs.oku.result != 'skipped' }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.oku.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
