@@ -46,6 +46,8 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
   await p.js("(()=>{const S=window.__sn,v=JSON.parse(JSON.stringify(S.veri)),k='kisiler';S.kk=k;if(k)v[k]=[...(v[k]||[]),{id:'kuzak',ad:'Uzaktan',k:'kadin',g:[],a:[],c:[],m:[]}];S.veri=v;S.surum++})()"); await p.js("DIPBU_TEST.uye.esitle(true)"); await bekle(1500); await git("#/"); await git("#/profil"); await bekle(800);
   ok("hesap: başka cihazda eklenen kişi bu telefona iner", /Uzaktan/.test(await yaz()), await sn("kk"));
 
+  ok("hesap: girişliyken kupon kutusu durur", await say(".jt-kupon summary") > 0);
+
   // Avatar: kişi, açık rıza, kamera, tarama, aday seçimi
   await git("#/"); await git("#/kisi/yeni", "#kisi-ad"); await bekle(1000);
   const doldur = async (id, v) => { await dokun(p, "#" + id); await p.gonder("Input.insertText", { text: v }); await bekle(300); };

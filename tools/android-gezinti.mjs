@@ -188,6 +188,19 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     await git("#/", KART); cevrim(false); await bekle(3000); await git("#/marka/hotic"); await bekle(4000); await ekran("30-internetsiz"); const t = await yaz(); ok("internet yokken boş ekran kalmaz: ürünler ya da açıklama", await say(KART) > 0 || /internet|bağlan|yeniden dene/i.test(await p.js("document.body.innerText")), t.slice(0, 160));
     cevrim(true); await bekle(9000); await p.js("[...document.querySelectorAll('[data-yeniden]')].forEach(b=>b.click())"); await git("#/"); await git("#/marka/hotic"); ok("internet gelince ürünler gelir", await kadar(() => say(KART), 30000) > 0); await ekran("31-internet-dondu");
   });
+  // Aranmış ve süzülmüş ana sayfada kategori satırı yerinde kalır; kategori değişince arama durur
+  await bol("kategori-satiri", async () => {
+    await git("#/?q=nike", KART); await bekle(1500); const s = ".kbs .kb"; const n0 = await kadar(() => say(s), 10000) || 0; await ekran("51-kategori-satiri"); ok("aramada kategori satırı durur", n0 > 1, n0 + " kategori");
+    if (n0 > 1) { await dokun(p, ".kbs .kb:not(.on)"); await kadar(() => say(".kbs .kb.on"), 10000); await bekle(1200); const h = decodeURIComponent(await p.js("location.hash")); await ekran("51b-kategori-secili"); ok("kategoriye dokununca satır ve arama durur, kategori seçilir", await say(s) > 1 && await say(".kbs .kb.on") === 1 && /nike/.test(h) && /u=/.test(h), h);
+      await dokun(p, ".kbs .kb.on"); await bekle(1800); ok("seçiliye dokununca kategori kalkar, arama durur", !await say(".kbs .kb.on") && /nike/.test(await p.js("location.hash")), await p.js("location.hash"));
+      await git("#/kategoriler"); await bekle(800); await git("#/?q=nike", KART); await dokun(p, ".kbs .kb:not(.on)"); await bekle(1500); tus("KEYCODE_BACK"); await bekle(1800); ok("kategori satırından geri: aramaya döner", /nike/.test(await p.js("location.hash")) && !/u=/.test(await p.js("location.hash")) && await say(s) > 1, await p.js("location.hash")); }
+  });
+  // Kupon kutusu girişsiz profilde de durur; yazılan kupon saklanır, üye ol penceresi açılır (kupon burada kullanılmaz)
+  await bol("kupon", async () => {
+    await git("#/profil"); await bekle(1200); const k = ".davet-d summary"; ok("profilde kupon kutusu var", await say(k) > 0); await dokun(p, k); await bekle(500); await dokun(p, "#davet-k"); await bekle(800); await p.gonder("Input.insertText", { text: "DENEME" }); await bekle(500);
+    const g = await p.js("(()=>{const i=document.querySelector('#davet-k').getBoundingClientRect(),v=visualViewport;return i.top>=v.offsetTop&&i.bottom<=v.offsetTop+v.height})()"); await ekran("52-kupon"); ok("kupon yazılırken kutu klavyenin altında kalmaz", g); await klavyeKapat(); await dokun(p, "[data-davet-form] button"); await bekle(1800); await ekran("52b-kupon-uye"); const t = await yaz();
+    ok("kupon girilince üye ol penceresi açılır, kupon saklanır", await say("#sheet .uyeol-s") > 0 && /DENEME/.test(await p.js("localStorage.getItem('ir-davet')||''")), t.slice(0, 120)); await kap(); await p.js("localStorage.removeItem('ir-davet');localStorage.removeItem('ir-davet2')");
+  });
   // Tablet ve masaüstü kipi: uygulama başlıklı pencerede açılınca üst çubuk başlığın altında kalmaz
   await bol("pencere-kipi", async () => {
     adbS("shell", "settings", "put", "global", "enable_freeform_support", "1"); adbS("shell", "settings", "put", "global", "force_resizable_activities", "1");
