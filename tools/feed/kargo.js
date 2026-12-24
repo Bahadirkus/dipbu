@@ -45,7 +45,7 @@ if (require.main === module) (async () => {
     await new Promise(r => setTimeout(r, Math.max(1500, kural.gecikme() * 1000))); const r = await getir(u.href);
     if (r.st !== 200 || /cf-chl|just a moment|captcha-delivery|px-captcha/i.test(r.b.slice(0, 6000))) { console.log(s + ": sayfa okunamadı (" + r.st + "), önceki kayıt kalır"); return; }
     const o = oku(s, r.b); D[s] = Object.assign(o || { yok: 1 }, { at: bugun });      // sayfa açıldı ama cümle yok: ücret değişmiş olabilir, kesin yazılmaz
-    console.log(s + ": " + (o ? JSON.stringify(o) + (Object.keys(o).every(a => o[a] === T[s][a]) ? "" : " · DEĞİŞTİ, eskisi " + JSON.stringify(T[s])) : "kargo cümlesi bulunamadı, kesin tutar yazılmayacak"));
+    console.log(s + ": " + (o ? JSON.stringify(o) + (Object.keys(o).every(a => a === "at" || o[a] === T[s][a]) ? "" : " · DEĞİŞTİ, eskisi " + JSON.stringify(T[s])) : "kargo cümlesi bulunamadı, kesin tutar yazılmayacak"));
   }));
   fs.writeFileSync(F, ham.replace(/\n\/\/ Mağazaların kargo ücreti[^\n]*\nwindow\.KARGO_OKU = [^\n]*\n/g, "\n").replace(/\n*$/, "\n") + (Object.keys(D).length ? "// Mağazaların kargo ücreti (tools/feed/kargo.js): mağazanın kendi sayfasından, at okunduğu gün\n" + "window.KARGO_OKU = " + JSON.stringify(D) + ";\n" : ""));
 })();
