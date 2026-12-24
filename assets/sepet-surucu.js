@@ -1192,15 +1192,22 @@ window.DIPBU_DRV = function (CFG) {
   }
   // Sipariş düğmesi bu sayfadaysa (Saat&Saat: tek sayfa, kart bölümü henüz kilitli) satış sözleşmesi de siparişin onayıdır
   function siparisVar() { return CFG.store === "saatsaat" && !CART_RX.test(here()) && [].slice.call(document.querySelectorAll("button,input[type=submit],[role=button]")).some(function (b) { return vis(b) && !b.closest("header,footer,nav") && /^(siparisi (tamamla|onayla|ver)|siparis ver|odemeyi tamamla|simdi ode)$/.test(txt(b)); }); }
-  function consents(root) {       // zorunlu sözleşme/bilgilendirme kutuları; pazarlama ve ileti izinlerine dokunulmaz
+  /* Zorunlu sözleşme/bilgilendirme kutusu mu; pazarlama ve ileti izinleri sayılmaz. Döner: kutunun yazısı ya da "" */
+  function zorunluKutu(c) {
+    if (c.checked || !(vis(c) || vis(c.closest("label") || c.parentElement))) return "";
+    var fk = c.closest("form"); if (c.closest("footer,header,nav") || (fk && /bulten|newsletter|abone ol/.test(fold(fk.innerText || "").slice(0, 400)))) return "";
+    var lab = fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + (c.closest("label") ? c.closest("label").innerText : "") + " " + (c.getAttribute("name") || ""));
+    if (/sms|e posta|eposta|email|ticari ileti|kampanya|pazarlama|bulten|haberdar|indirim haber|uye ol|uyelik|hesap olustur|beni hatirla|fatura adresim farkli|kurumsal/.test(lab)) return "";
+    var must = c.required || /confirm|agreement|sozlesme|contract|kvkk/.test(fold(c.getAttribute("name") || "")) || /okudum|onayliyorum|kabul ediyorum|aydinlatma|on bilgilendirme|mesafeli|sozlesme/.test(lab);
+    return must && !soluk(c) ? lab : "";
+  }
+  /* CFG.onay: 1 kullanıcı "zorunlu kutuları benim adıma işaretle" dedi, 0 demedi (kutular ona bırakılır), yok: eski uygulama (izin tek kutudaydı) */
+  function consents(root) {
     [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).forEach(function (c) {
-      if (c.checked || done.get(c) || !(vis(c) || vis(c.closest("label") || c.parentElement))) return;
-      var fk = c.closest("form"); if (c.closest("footer,header,nav") || (fk && /bulten|newsletter|abone ol/.test(fold(fk.innerText || "").slice(0, 400)))) return;
-      var lab = fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + (c.closest("label") ? c.closest("label").innerText : "") + " " + (c.getAttribute("name") || ""));
-      if (/sms|e posta|eposta|email|ticari ileti|kampanya|pazarlama|bulten|haberdar|indirim haber|uye ol|uyelik|hesap olustur|beni hatirla|fatura adresim farkli|kurumsal/.test(lab)) return;
-      var must = c.required || /confirm|agreement|sozlesme|contract|kvkk/.test(fold(c.getAttribute("name") || "")) || /okudum|onayliyorum|kabul ediyorum|aydinlatma|on bilgilendirme|mesafeli|sozlesme/.test(lab);
-      if (!must || soluk(c)) return;
+      if (done.get(c)) return;
+      var lab = zorunluKutu(c); if (!lab) return;
       if (rizaMi(lab)) { done.set(c, 1); note("veri onayi kullaniciya birakildi: " + lab.replace(/\s+/g, " ").trim().slice(0, 90)); return; }
+      if (CFG.onay === 0) { done.set(c, 1); note("sozlesme kutusu kullaniciya birakildi"); return; }
       // Kart adımındaki satış sözleşmesi onayı siparişin son onayıdır: kullanıcı ödemeyi yaparken kendisi işaretler
       if (/mesafeli|on bilgilendirme|satis sozlesmesi/.test(lab) && (payReady() || siparisVar())) return;
       done.set(c, 1); c.click(); if (!c.checked) { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -1321,9 +1328,12 @@ window.DIPBU_DRV = function (CFG) {
   }
   function rizaYazi(c) { return fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + ((c.closest("label") || c.parentElement || {}).innerText || "")); }
   function rizaKutusu(root) {
-    return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t); })[0] || null;
+    return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t); })[0] || (CFG.onay === 0 ? onayKutusu(root) : null);
   }
-  function rizaZorunlu(c) { return !!c && (CFG.store === "sportive" || c.required || c.getAttribute("aria-required") === "true" || !!c.closest("[v-required]") || /\*|zorunlu/.test(((c.labels && c.labels[0]) || c.closest("label") || {}).textContent || "")); }
+  function onayKutusu(root) { return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) {
+    var l = !c.disabled && zorunluKutu(c); return l && !(/mesafeli|on bilgilendirme|satis sozlesmesi/.test(l) && (payReady() || siparisVar()));      // siparişin son onayı: beklenmez, kullanıcı öderken işaretler
+  })[0] || null; }
+  function rizaZorunlu(c) { return !!c && ((CFG.onay === 0 && !rizaMi(rizaYazi(c))) || CFG.store === "sportive" || c.required || c.getAttribute("aria-required") === "true" || !!c.closest("[v-required]") || /\*|zorunlu/.test(((c.labels && c.labels[0]) || c.closest("label") || {}).textContent || "")); }
   // Mağazanın çerez penceresi onay kutusunu örtüyor mu (M&S). Çerez seçimi kullanıcınındır: pencereye dokunulmaz, önce onu kapatması söylenir
   function cerezOrtuyor(c) {
     try {
@@ -1337,7 +1347,9 @@ window.DIPBU_DRV = function (CFG) {
   function rizaSoz(c, bas) {
     try { c.scrollIntoView({ block: "center" }); } catch (z) {}
     var cz = cerezOrtuyor(c); note("veri onayi bekleniyor" + (cz ? " (cerez penceresi ustunde)" : ""));
-    return bas + (cz ? "Önce çerez penceresini kapat. " : "") + (/disi/.test(rizaYazi(c)) ? "Yurt dışına veri aktarımı" : "Kişisel veri") + " onayı senin kararın: okuyup işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
+    bas += cz ? "Önce çerez penceresini kapat. " : "";
+    if (!rizaMi(rizaYazi(c))) return bas + "Mağazanın zorunlu kutuları senin onayın: okuyup işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
+    return bas + (/disi/.test(rizaYazi(c)) ? "Yurt dışına veri aktarımı" : "Kişisel veri") + " onayı senin kararın: okuyup " + (CFG.onay === 0 ? "öteki zorunlu kutularla birlikte " : "") + "işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
   }
   function girisDuvari() {
     var dg = [].slice.call(document.querySelectorAll("button,a,pz-button,[role=button],[role=tab]")).filter(function (b) { return vis(b) && !b.closest("header,footer,nav") && /^(giris|giris yap|uye ol|uye girisi|kayit ol|sms ile giris|telefon ile giris)$/.test(txt(b)); });

@@ -8,6 +8,11 @@ package app.dipbu;
    Ekranın kendisi: MagazaEkrani. */
 
 import android.net.Uri;
+import android.webkit.CookieManager;
+import android.webkit.WebStorage;
+import androidx.webkit.WebStorageCompat;
+import androidx.webkit.WebViewFeature;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -64,6 +69,27 @@ public class StoreCartPlugin extends Plugin {
     @PluginMethod
     public void close(PluginCall call) {
         getActivity().runOnUiThread(() -> { if (acik != null) acik.kapat(); call.resolve(); });
+    }
+
+    // Çıkış yapılınca mağaza penceresinde kalan mağaza girişleri, sepetleri ve çerezleri silinir. Dipbu'nun kendi kaydına (https://localhost)
+    // dokunulmaz: orada cihaz kimliği durur. siteler: mağazaların alan adları (alt alan adları da silinir)
+    @PluginMethod
+    public void temizle(PluginCall call) {
+        JSArray l = call.getArray("siteler", new JSArray());
+        getActivity().runOnUiThread(() -> {
+            try {
+                CookieManager.getInstance().removeAllCookies(null);
+                CookieManager.getInstance().flush();
+                boolean tek = WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA);
+                for (int n = 0; tek && n < l.length(); n++) {
+                    String s = l.optString(n, "");
+                    if (s.contains(".")) WebStorageCompat.deleteBrowsingDataForSite(WebStorage.getInstance(), s, () -> { });
+                }
+                call.resolve(new JSObject().put("depo", tek));
+            } catch (Exception x) {
+                call.reject("Silinemedi");
+            }
+        });
     }
 
     @Override

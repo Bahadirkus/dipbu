@@ -13,6 +13,7 @@
      GET  /uye/veri   (Authorization: Bearer <oturum>)            → { veri, surum, uye, oturum? }
      PUT  /uye/veri   { veri, taban }                              → { surum }  ya da 409 { veri, surum } (başka cihaz yazmış)
      POST /uye/sohbet { surum, yaz, sil, hepsi }                   → { surum, yaz, sil }  (Dipbu AI sohbetleri; aşağıda Uye.sohbet)
+     GET  /uye/galeri, POST /uye/galeri/sil                       → Görsellerim (api/galeri.js)
      POST /uye/sil                                                 → { ok: true, apple? }  (hesap ve bütün veri silinir)
 
    Apple girişinin iptali (Apple TN3194): girişte Apple'ın verdiği tek kullanımlık kod, yenileme belirtecine çevrilip üyenin kendi nesnesinde
@@ -20,6 +21,7 @@
    APPLE_GIRIS_KEY_ID; yoksa giriş ve silme aynen çalışır, silen kişiye bağlantıyı Apple ayarlarından kaldıracağı söylenir (apple: "elle"). */
 import { DurableObject } from "cloudflare:workers";
 import { jwtImzala } from "./hak.js";
+import { GALERI_EN_COK, galeriNo, galeriGorselSil } from "./galeri.js";
 
 const GUN = 864e5, OTURUM_SURE = 180 * GUN, OTURUM_YENI = 30 * GUN, EN_BUYUK_VERI = 512 * 1024;
 const SAGLAYICI = {
@@ -188,6 +190,24 @@ export class Uye extends DurableObject {
     const yeni = q("SELECT id, d FROM sohbet WHERE v > ?", surum);
     return { surum: v, yaz: yeni.filter(r => r.d && !yazilan.has(r.id)).map(r => JSON.parse(r.d)), sil: yeni.filter(r => !r.d).map(r => r.id) };
   }
+  /* Görsellerim (api/galeri.js). Aynı görsel yeniden istenirse satırı öne gelir. Dönen: sınır yüzünden düşen, kişinin yüzü görünen ve kayıtlı
+     bir kombinin kapağı olmayan görseller (kendileri de silinir). Hesap yoksa (silinmiş) null. */
+  _gal(s, ...b) { this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS galeri (id TEXT PRIMARY KEY, at INTEGER, kendi INTEGER, d TEXT)"); return this.ctx.storage.sql.exec(s, ...b).toArray(); }
+  async galeriEkle(x) {
+    if (!(await this.ctx.storage.get("profil"))) return x.tur === "kendinde" ? [x.id] : null;
+    this._gal("INSERT OR REPLACE INTO galeri (id, at, kendi, d) VALUES (?, ?, ?, ?)", x.id, x.at, x.tur === "kendinde" ? 1 : 0, JSON.stringify(x));
+    const l = this._gal("SELECT id, kendi FROM galeri ORDER BY at DESC LIMIT 100 OFFSET ?", GALERI_EN_COK); if (!l.length) return [];
+    l.forEach(r => this._gal("DELETE FROM galeri WHERE id = ?", r.id));
+    const kapak = JSON.stringify(((await this.ctx.storage.get("veri")) || {}).kombinler || []);
+    return l.filter(r => r.kendi && !kapak.includes(r.id)).map(r => r.id);
+  }
+  async galeriOku(t) { const p = await this.ctx.storage.get("profil"); return !p || (p.t || 1) !== t ? null : this._gal("SELECT d FROM galeri ORDER BY at DESC").map(r => JSON.parse(r.d)); }
+  // idler boşsa (null) hepsi. Dönen: silinen satırlardan kişinin yüzü görünenler. t verilirse oturum denetlenir
+  async galeriSil(idler, t) {
+    const p = await this.ctx.storage.get("profil"); if (!p || (t !== undefined && (p.t || 1) !== t)) return null;
+    const S = idler && new Set(idler), l = this._gal("SELECT id, kendi FROM galeri").filter(r => !S || S.has(r.id)); l.forEach(r => this._gal("DELETE FROM galeri WHERE id = ?", r.id));
+    return l.filter(r => r.kendi).map(r => r.id);
+  }
   // Bildirimler (api/bildirim.js): favori ürünler [adres, favoriye giriş anı (bilinmiyorsa 0)], kombinler ve test hesabını tanımak için e-posta
   async bildirimVeri() {
     const p = await this.ctx.storage.get("profil"); if (!p) return null;
@@ -286,6 +306,14 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
       const r = await stub.sohbet(o.t, Math.max(0, +(g && g.surum) || 0), d(g && g.yaz).slice(0, SOHBET_EN_COK).map(sohbetTemizle).filter(Boolean), d(g && g.sil).slice(0, SOHBET_SILINEN).filter(sohbetNo), Math.max(0, +(g && g.hepsi) || 0));
       if (!r) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
       return cevap(r, 200, izinli);
+    }
+    if (yol === "/uye/galeri" && req.method === "GET") { const l = await stub.galeriOku(o.t); return l ? cevap({ l }, 200, izinli) : cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli); }
+    if (yol === "/uye/galeri/sil" && req.method === "POST") {
+      let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
+      const l = g && g.hepsi === true ? null : (Array.isArray(g && g.idler) ? g.idler : []).filter(galeriNo).slice(0, GALERI_EN_COK);
+      if (l && !l.length) return cevap({ hata: "Geçersiz istek." }, 400, izinli);
+      const kendi = await stub.galeriSil(l, o.t); if (!kendi) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
+      await galeriGorselSil(env, "u:" + o.k, kendi); return cevap({ ok: true }, 200, izinli);
     }
     if (yol === "/uye/sil" && req.method === "POST") {
       const ok = await stub.sil(o.t); if (!ok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
