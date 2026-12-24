@@ -140,6 +140,16 @@ async function uygulama() {
     adbS("shell", `am broadcast -a com.google.android.c2dm.intent.RECEIVE -n ${PK}/com.google.firebase.iid.FirebaseInstanceIdReceiver --es from 1 --es google.message_id deneme1 --es gcm.n.e 1 --es gcm.notification.title AnlikDeneme --es gcm.notification.body Govde --es yol '#/kategoriler'`);
     const g2 = await kadar(() => /AnlikDeneme/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 12000, 700); await bekle(900); foto("08b-serit"); const serit = adbS("shell", "dumpsys activity service com.android.systemui/.SystemUIService | grep -iE 'headsUpGroupKeys|mHeadsUpPinnedMode|headsUpPinned='").replace(/\s+/g, " "); console.log("    şerit: " + serit); ok("uygulama açıkken anlık bildirim üstte görünür", g2);
     if (g2) { adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1500); ok("anlık bildirime dokununca sayfası açılır", ekrandaDokun("AnlikDeneme") && await kadar(() => p.js("location.hash==='#/kategoriler'"), 8000), await p.js("location.hash+' '+__b.join(' | ')")); console.log("    " + await p.js("__b.join(' | ')")); foto("08b2-dokununca"); adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800); }
+    // Fiyat bildirimi: o ürünün sayfası açılır, geri tuşu Favoriler'e, bir daha basınca önceki sayfaya döner
+    await p.js("location.hash='#/'"); const pid = await kadar(() => p.js("((document.querySelector('#app .pcard a[href*=\"p=\"], #app a.pcard[href*=\"p=\"]')||{getAttribute:()=>''}).getAttribute('href').match(/[?&]p=([^&]+)/)||[])[1]"), 15000);
+    await p.js("Capacitor.Plugins.LocalNotifications.removeAllDeliveredNotifications()"); await bekle(1200); const h0 = await p.js("location.hash");
+    adbS("shell", `am broadcast -a com.google.android.c2dm.intent.RECEIVE -n ${PK}/com.google.firebase.iid.FirebaseInstanceIdReceiver --es from 1 --es google.message_id deneme2 --es gcm.n.e 1 --es gcm.notification.title FiyatDeneme --es gcm.notification.body Govde --es p '${pid}' --es u 'https://x' --es n 9`);
+    if (await kadar(() => /FiyatDeneme/.test(adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0]), 12000, 700)) {
+      await bekle(900); adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1500); const h = () => p.js("location.hash");
+      ok("fiyat bildirimi: ürünün sayfası açılır", !!pid && ekrandaDokun("FiyatDeneme") && await kadar(async () => (await h()).includes("p=" + pid) && await p.js("!!document.querySelector('#app .it')"), 8000), await h()); foto("08b3-fiyat");
+      adbS("shell", "cmd", "statusbar", "collapse"); await bekle(1200); tus("KEYCODE_BACK"); await bekle(1300); const g1 = await h(); foto("08b4-geri"); tus("KEYCODE_BACK"); await bekle(1300); const g2b = await h();
+      ok("fiyat bildirimi: geri Favoriler'e, sonra önceki sayfaya", g1 === "#/favoriler" && g2b === h0 && /app\.dipbu/.test(onde()), g1 + " → " + g2b);
+    } else ok("fiyat bildirimi geliyor", false);
   } else ok("anlık bildirim denemesi (yalnız emülatörde)", true, "atlandı");
   // Fotoğraftan kombin: iPhone gibi önce "çek" ya da "seç" sorulur
   const sec = async yazi => { await p.js("document.getElementById('fotoq').click()"); await bekle(1500); if (yazi === "Fotoğraf çek") foto("08c-fotograf"); return ekrandaDokun(yazi); };
