@@ -222,15 +222,15 @@ export function istem(cins, P, tarif_) {   // tarif_: ürün fotoğraflarından 
 const TEK_AD = { ust: { spor: "sports top" }, alt: { pantolon: "trousers", spor: "track pants" }, takim: { "": "matching two-piece set" } };
 export function tekTur(rol, k, adi) {
   const t = " " + trSade(adi).replace(/[^a-z0-9]+/g, " ") + " ";
-  if (rol === "alt") return /\s(etek|etegi)\s/.test(t) ? "skirt" : /\s(sort|sortu|bermuda|short|shorts)\s/.test(t) ? "shorts" : /\s(tayt\w*|legging\w*)\s/.test(t) ? "leggings" : /\s(jean|kot|denim)\s/.test(t) ? "jeans" : TEK_AD.alt[k] || "trousers";
+  if (rol === "alt") return /\s(etek|etegi)\s/.test(t) ? "skirt" : /\s(sort|sortu|bermuda|short|shorts)\s/.test(t) ? "shorts" : /\s(tayt\w*|legging\w*)\s/.test(t) ? (/\s(\d+ (in|inch|inc)|kisa|biker|bisikletci)\s/.test(t) ? "short biker leggings" : "leggings") : /\s(jean|kot|denim)\s/.test(t) ? "jeans" : TEK_AD.alt[k] || "trousers";
   if (rol === "ust" && k === "spor") return /\s(forma\w*|jersey)\s/.test(t) ? "sports jersey" : TEK_AD.ust.spor;
   if (rol === "takim" && k !== "takim") return k === "spor" ? "tracksuit" : TEK_AD.takim[""];
   if (rol === "tek" && /\stulum\w*\s/.test(t)) return "jumpsuit";
   return "";
 }
 const TEK_YER = {
-  ust: "It replaces the grey top of image 0. The plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. ",
-  alt: "It replaces the grey trousers of image 0. The plain grey top and the plain white sneakers of image 0 stay exactly as they are. ",
+  ust: "It replaces the grey top of image 0, with exactly the neckline of image 1. The plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. ",
+  alt: "It replaces the grey trousers of image 0, and its hem ends at the same height on the leg as in image 1. The plain grey top and the plain white sneakers of image 0 stay exactly as they are. ",
   tek: "It replaces the grey top and the grey trousers of image 0. The plain white sneakers of image 0 stay exactly as they are. ",
   takim: "Both its upper part and its lower part are worn; they replace the grey top and the grey trousers of image 0. The plain white sneakers of image 0 stay exactly as they are. ",
   dis: "It is worn open over the plain grey top of image 0, which stays visible under it, and it keeps exactly the length and the closure (zip or buttons) shown in image 1. The plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. ",
@@ -243,7 +243,7 @@ export function istemTek(cins, u) {
     "Only one thing changes: the person now wears the " + tarif(u) + " from image 1. " + (TEK_YER[u.rol] || TEK_YER.dis) + (u.rol === "canta" ? CANTA_YER[u.tur] || CANTA_EL : "") +
     "Copy the " + a + " faithfully from image 1: same colour, pattern, print, logo, fabric texture, length, fit and cut. Image 1 is the source of only the " + a + ": any other clothes, shoes, person, mannequin or background seen in image 1 are not used. " +
     "If image 1 shows the same product from several angles, it is one single product. " +
-    "The person is fully and modestly clothed. Do not add any other garment or accessory: no hat, glasses, jewellery, watch, scarf, tie, " + (u.rol === "canta" ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
+    "The person is fully and modestly clothed. Do not add any other garment or accessory: no hat, glasses, jewellery, watch, scarf, tie, socks, " + (u.rol === "canta" ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
 }
 const TABAN_ISTEM = {
   kadin: "Full-body studio photograph of one adult woman in her late twenties, a professional fashion catalog model with fair skin and light honey blonde hair tied back in a low bun, natural light makeup. " +
