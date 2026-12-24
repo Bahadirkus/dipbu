@@ -117,7 +117,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
       else if (!all.length && (r.sz || []).some(v => TEK_BEDEN.test(String(v).trim()))) sz = ["Tek Beden"];
     }
     // seg: ürünün okunduğu mağaza bölümü (KADIN / ERKEK / ÇOCUK); cinsiyet verisi yoksa bölümden anlaşılır
-    const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, s) || (EVK.has(r.p) ? [] : null); if (!g) { drop.cinsiyet++; return null; }
+    const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, EVK.has(r.p) ? "" : s) || (EVK.has(r.p) ? [] : null); if (!g) { drop.cinsiyet++; return null; }
     const u = /^https?:/.test(r.u) ? r.u : d.origin + r.u; if (urls.has(u)) { drop.tekrar++; return null; } urls.add(u);
     return { now, old, sz, g, u };
   };

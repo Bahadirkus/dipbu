@@ -3172,6 +3172,18 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const te = await oneri("tesettür"), mo = await oneri("mont"); bak("boş kategori: Tesettür yalnız ürünü varsa önerilir, dolu kategori önerilir", te.some(h => /urun\/tesettur/.test(h)) === dolu("tesettur") && mo.some(h => /urun\/mont/.test(h)), te.join() + " | " + mo.join()); hata.push(...s.hatalar); s.w.close();
     bak("arama düzeltmesi ve beden: JS hatası yok", !hata.length, hata.join(" · "));
   });
+  /* 24 Aralık 2026: listeye girmeyen türler (alt üst takım, moda mağazasının oda kokusu). Ürünü yoksa kategori görünmez, varsa açılır ve aranır */
+  await bolum(20, async () => {
+    const W0 = {}; new Function("window", fs.readFileSync(path.join(KAT, "index.js"), "utf8"))(W0); const M0 = W0.KATINDEX.m, var_ = Object.values(M0).some(o => o.altust > 0);
+    bak("alt üst takım: kategori görseli var", ["assets/kat/altust.webp", "assets/kat/k/altust.webp"].every(f => fs.existsSync(path.join(ROOT, f))));
+    if (var_) {
+      const t = await ac("/urun/altust"); await t.durul(); const ad = [...t.d.querySelectorAll(".pcard")].map(x => x.textContent);
+      bak("alt üst takım: kategori açılır, takım elbise karışmaz", ad.length > 0 && !ad.some(x => /takım elbise|smokin/i.test(x)) && !t.hatalar.length, ad.length + " " + t.hatalar.join()); t.w.close();
+      const q = await ac("/?q=" + encodeURIComponent("alt üst takım")); await q.durul(); bak("alt üst takım: arama bulur", q.d.querySelectorAll(".pcard").length > 0 && !q.hatalar.length, q.hatalar.join()); q.w.close();
+    }
+    if ((M0.hatemoglu || {}).evdekor) { const t = await ac("/marka/hatemoglu?u=evdekor"); await t.durul(); const ad = [...t.d.querySelectorAll(".pcard")].map(x => x.textContent);
+      bak("moda mağazasının oda kokusu kendi sayfasında görünür", ad.length > 0 && ad.every(x => /koku|mum|sprey|difüzör/i.test(x)) && !t.hatalar.length, ad.length + " " + t.hatalar.join()); t.w.close(); }
+  });
   /* 23 Aralık 2026: listeye ilk kez "Sepette" fiyatlı ürün girince süzgeç dizini güvenilmez sayıldı, süzgeç ve arama bütün listeyi gösterdi */
   bolum(8, async () => {
     if (!katVar) return; const oku = f => { const w = {}; new Function("window", fs.readFileSync(path.join(KAT, f), "utf8"))(w); return w; }, Z = oku("suzgec.js").KATSUZ, tur = (Z.t.kozmetik || [])[0]; let n = 0, et = 0; const ters = [];
