@@ -1,0 +1,80 @@
+{
+ "2026-12-25-kadin": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/10/09/3320497/b5354002-2bd7-4b9d-bf44-4b3ce6a219c6_size870x1142.jpg",
+   "ad": "Kadın Uzun Kollu Cepli Düğmeli Kemerli Kruvaze Yaka Kaşe Kaban",
+   "k": "mont",
+   "rol": "dis"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/11/25/3331970/1426edae-4a28-49de-bedd-2d1cf7fdbee4_size870x1142.jpg",
+   "ad": "Kadın Oversize Triko Kazak Bisiklet Yaka Uzun Kollu",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/02/04/3183959/1fea781b-55d8-4f19-a113-8819b32d96c7_size870x1142.jpg",
+   "ad": "Kadın Normal Bel Straight Fit Pamuklu Duble Paça Denim Pantolon - Straight Fit Jean",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-08/28/102716219_f2.jpg",
+   "ad": "Kadın Siyah Topuklu Bot MONRI-CM.Z 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-27-kadin": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/12/18/3281283/11b8a7a4-d20c-4a5d-a250-28de31cd4f2f_size870x1142.jpg",
+   "ad": "Kadın Yün Karışımlı El Yapımı Crop Kaşe Kaban Gömlek Yaka Cepli Düğmeli",
+   "k": "mont",
+   "rol": "dis"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/05/3249201/30dd6e5a-5786-40d5-8523-5417e2a3fd6b_size870x1142.jpg",
+   "ad": "Kadın Uzun Kollu Hafif Dik Yuvarlak Yaka Triko Oversize Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/11/19/3332073/1f893b38-f247-4bde-a5ae-7cf20bb01439_size870x1142.jpg",
+   "ad": "Kadın Normal Bel Şerit Lastik Detaylı Kalın Pileli Ekoseli Midi Etek",
+   "k": "elbise",
+   "rol": "alt"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01CIY338310A100-1-261214080237255.jpg",
+   "ad": "Kadın Siyah Büzgülü Yumuşak Dokulu Sivri Burunlu Topuklu Çizme",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ],
+ "2026-12-26-erkek": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/10/3269170/d6b2e4b8-62a3-4b13-9b6f-e96c16412959_size870x1142.jpg",
+   "ad": "Erkek Uzun Kollu Cepli Kruvaze Yaka Kaşe Kaban",
+   "k": "mont",
+   "rol": "dis"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/03/3268622/207b21ce-9375-4eee-a7e8-7bd10fd1f903_size870x1142.jpg",
+   "ad": "Erkek Uzun Kollu Bisiklet Yaka Basic Triko Kazak",
+   "k": "triko",
+   "rol": "ust"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/07/3291215/0d7a6d84-b80b-48ee-a0f6-f44162a15153_size870x1142.jpg",
+   "ad": "Erkek Normal Bel Cepli Regular Fit Klasik Kesim Pantolon",
+   "k": "pantolon",
+   "rol": "alt"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-09/04/102716886_f2.jpg",
+   "ad": "Erkek Siyah Chelsea Bot 358366.M P 6PR",
+   "k": "bot",
+   "rol": "ayak"
+  }
+ ]
+}
