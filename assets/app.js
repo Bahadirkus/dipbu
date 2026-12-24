@@ -721,11 +721,13 @@
   async function pushSync() {
     likeAnGuncel();
     if (!PUSH || (!pushSt.ok && !pushSt.t.length)) return;
+    const P = pushSt;   // beklerken çıkış yapılırsa eski hesabın konuları yeni kayda yazılmaz
     let ek = []; try { ek = HAK && HAK.plus ? ALARM.map(alarmKonu) : []; } catch (e) {}   // özel alarm (Dipbu Plus) konuları; açılışta henüz tanımlı olmayabilir
     const want = pushSt.ok ? [...likes].slice(-400).map(u => "u_" + pidOf(u)).concat(ek) : [], have = new Set(pushSt.t), w = new Set(want);
     try {
-      for (const t of want) if (!have.has(t)) await PUSH.subscribeToTopic({ topic: t });
-      for (const t of pushSt.t) if (!w.has(t)) await PUSH.unsubscribeFromTopic({ topic: t });
+      for (const t of want) if (!have.has(t)) { await PUSH.subscribeToTopic({ topic: t }); if (pushSt !== P) { await PUSH.unsubscribeFromTopic({ topic: t }); return; } }
+      for (const t of P.t) if (!w.has(t)) await PUSH.unsubscribeFromTopic({ topic: t });
+      if (pushSt !== P) return;
       pushSt.t = want; save("ir-push", pushSt);
     } catch (e) {}
   }
@@ -814,7 +816,7 @@
     if (window.DIPBU_ILK) { bilKayitZamanla(); return; }   // ürünlerin tamamı inmeden kayıt eksik olurdu
     if (!pushSt.ok && !pushSt.kam) {   // iki izin de kapalı: sunucudaki kayıt ve telefonun bildirim adresi silinir
       if (!pushSt.g) return;
-      if (!(await bilCagir("PUT", "/kayit", { fiyat: false, kampanya: false }))) return;
+      const P = pushSt; if (!(await bilCagir("PUT", "/kayit", { fiyat: false, kampanya: false })) || pushSt !== P || P.ok || P.kam) return;
       delete pushSt.g; save("ir-push", pushSt); try { if (PUSH.deleteToken) await PUSH.deleteToken(); } catch (e) {}
       return;
     }
@@ -824,7 +826,9 @@
     if (!UYE && pushSt.ok) o.kombinler = KOMBINLER.slice(0, 40).map(k => ({ id: k.id, t: k.t, at: k.at, slotlar: k.slotlar.map(s => ({ u: s.u || "", f: +s.f || 0 })) }));
     const ozet = pidOf(JSON.stringify(o) + (UYE ? UYE.oturum : ""));
     if (pushSt.g && pushSt.g[0] === ozet && Date.now() - pushSt.g[1] < 864e5) return;
-    if (await bilCagir("PUT", "/kayit", o)) { pushSt.g = [ozet, Date.now()]; save("ir-push", pushSt); }
+    const P = pushSt, tamam = await bilCagir("PUT", "/kayit", o);
+    if (pushSt !== P) { if (tamam) pushSt.g = pushSt.g || ["", 0]; return; }   // bu arada çıkış yapıldı: sıradaki yazma bu kaydı siler
+    if (tamam) { pushSt.g = [ozet, Date.now()]; save("ir-push", pushSt); }
   }
   const BIL_ANAHTAR = { "ir-like": 1, "ir-fav": 1, "ir-watch": 1, "ir-kombinler": 1, "ir-gender": 1, "ir-uye": 1 };
   bilKanca = k => { if (BIL_ANAHTAR[k]) bilKayitZamanla(); };
@@ -878,8 +882,10 @@
     if (!zorla && Date.now() - BIL.at < 10 * 60e3) return Promise.resolve(true);
     likeAnGuncel();
     const konular = al.map(a => [alarmKonu(a), a.t || 0]).concat(UYE ? [] : [...likes].slice(-400).map(u => ["u_" + pidOf(u), likeAn[u] || 0]));
+    const kim = UYE;
     return bilSorgu = bilCagir("POST", "/liste", { konular }).then(j => {
-      bilSorgu = null; if (!j || !Array.isArray(j.l)) return false;
+      bilSorgu = null; if (UYE !== kim) return false;   // beklerken çıkış yapıldı ya da başka hesaba girildi
+      if (!j || !Array.isArray(j.l)) return false;
       BIL = { at: Date.now(), okundu: Math.max(BIL.okundu, j.okundu || 0), ac: BIL.ac.filter(i => j.l.some(n => n.id === i)), l: j.l }; save("ir-bil", BIL);
       if (routeNow().indexOf("#/bildirimler") === 0) soft(); else bilIsaret();
       return true;
@@ -3715,12 +3721,13 @@
       r = await fetch(UYE_API + yol, { method: yontem, headers: apiBaslik(), body: govde ? JSON.stringify(govde) : undefined });
     } catch (e) { return { hata: "Bağlantı kurulamadı. İnternetini denetleyip yeniden dene.", ag: true }; }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (r.status === 401 && j && j.oturum === false && UYE) { UYE = null; uyeKaydet(); bilHesapBitti(); toast("Oturumun kapandı. Yeniden giriş yapabilirsin."); soft(); return { hata: "oturum", oturum: false }; }
+    if (r.status === 401 && j && j.oturum === false && UYE) { save("ir-sahip", sohbetHesap()); UYE = null; uyeKaydet(); bilHesapBitti(); toast("Oturumun kapandı. Yeniden giriş yapabilirsin."); soft(); return { hata: "oturum", oturum: false }; }
     if (r.status === 409 && j && j.cakisma) return j;
     if (!r.ok || !j) return { hata: (j && j.hata) || "Şu an bağlanılamadı. Biraz sonra yeniden dene." };
     return j;
   }
-  // Çıkışta hesabın bildirim listesi bu cihazda kalmaz; telefon artık girişsiz cihaz olarak kaydedilir
+  // Oturum kendiliğinden düşünce (kişi çıkmak istemedi): eşitlenmemiş değişiklik kaybolmasın diye bilgiler durur, kimin olduğu ir-sahip'e yazılır;
+  // başka bir hesapla girilirse önce onlar silinir (uyeGiris). Bildirim listesi bu cihazda kalmaz; telefon artık girişsiz cihaz olarak kaydedilir
   function bilHesapBitti() { BIL = { at: 0, okundu: 0, ac: [], l: [] }; try { localStorage.removeItem("ir-bil"); } catch (e) {} bilKayitZamanla(); }
   // Hesaptaki veriyi bu cihazla birleştirir ve hesaba yazar; çekmek: önce hesaptaki güncel hâli al (açılışta, uygulamaya dönünce)
   async function esitle(cekmek) {
@@ -3760,8 +3767,11 @@
     const davet = load("ir-davet", "");   // kupon (davet bağlantısından ya da elle girilen): hesabı koda bağlar, ek hak vermez
     const r = await uyeCagir("POST", "/uye/giris", Object.assign({ saglayici, token, ad: ad || "" }, kod ? { kod } : {}, davet ? { davet } : {}));
     if (r.hata) { toast(r.hata); return; }
-    UYE = { oturum: r.oturum, ad: r.uye.ad || "", eposta: r.uye.eposta || "", saglayici: r.uye.saglayici, taban: {}, at: 0 };
-    uyeKaydet();
+    const iki = load("ir-davet2", ""), sahip = load("ir-sahip", "");
+    const yeniUye = { oturum: r.oturum, ad: r.uye.ad || "", eposta: r.uye.eposta || "", saglayici: r.uye.saglayici, taban: {}, at: 0 };
+    if (sahip && sahip !== sohbetHesap(yeniUye)) cihazTemizle();   // cihazdakiler başka hesabın: bu hesaba karışmaz
+    try { localStorage.removeItem("ir-sahip"); } catch (e) {}
+    UYE = yeniUye; uyeKaydet();
     track("login", { method: saglayici });
     if (r.hak) { hakKaydet(r.hak.durum); if (davet) { try { localStorage.removeItem("ir-davet"); } catch (e) {} } }
     if (document.querySelector("#sheet .uyeol-s")) closeSheet(true);
@@ -3769,7 +3779,7 @@
     toast(davet && r.hak && r.hak.davet ? "Giriş yapıldı. Kupon eklenemedi: " + r.hak.davet : davet && r.hak ? "Giriş yapıldı. " + (r.hak.hediye ? "Kupon eklendi: " + r.hak.hediye + " jeton hediye." : "Kuponun hesabına eklendi.") :
       (UYE && UYE.ad ? UYE.ad.split(" ")[0] + ", hoş geldin. " : "Giriş yapıldı. ") + "Favorilerin ve kombinlerin hesabına kaydedildi.");
     soft(); satinBekleyenler(); bilCek(true);
-    const iki = load("ir-davet2", ""); if (iki) { try { localStorage.removeItem("ir-davet2"); } catch (e) {} await davetUygula(iki); }
+    if (iki) { try { localStorage.removeItem("ir-davet2"); } catch (e) {} await davetUygula(iki); }
   }
   const betikYukle = (src) => new Promise((ok, no) => { if (document.querySelector('script[src="' + src + '"]')) { const t = setInterval(() => { if (window.google || window.AppleID) { clearInterval(t); ok(); } }, 100); setTimeout(() => { clearInterval(t); ok(); }, 8000); return; }
     const s = document.createElement("script"); s.src = src; s.async = true; s.onload = () => ok(); s.onerror = () => no(new Error("yüklenemedi")); document.head.appendChild(s); });
@@ -3797,12 +3807,74 @@
       await uyeGiris("apple", r && r.authorization && r.authorization.id_token, ad);
     } catch (e) { const m = String((e && e.error) || (e && e.message) || e); if (!/popup_closed|user_cancelled|user_trigger/i.test(m)) toast("Apple ile giriş yapılamadı."); }
   }
-  // Çıkış: ilk hâline döner (jeton sayacı ve jeton ekranı yok; Mankende gör üye ol ekranını açar). Hesabın jetonu hesapta durur.
-  async function uyeCikis() { if (UYE) await Promise.race([sohbetEsitle(), new Promise(r => setTimeout(r, 3000))]); sohbetCikis(); UYE = null; uyeKaydet(); HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} bilHesapBitti(); track("logout", {}); toast("Çıkış yapıldı. Favorilerin bu cihazda, AI sohbetlerin hesabında duruyor."); soft(); }
+  /* Cihazdaki bilgiler ilk açılıştaki hâline döner: "Çıkış yap", hesap silme, "Bu cihazdaki tüm bilgilerimi sil" ve başka hesapla girişte.
+     Kayıtların hepsi (lsSil), bellekteki karşılıkları, kurulmuş hatırlatmalar, bildirim aboneliği ve mağaza penceresindeki mağaza girişleri
+     silinir. Hesaptakilere dokunulmaz: UYE önce boşaltılır, hiçbir silme hesaba yazılmaz. Yeni bir kişisel kayıt eklenince burada da boşaltılmalı. */
+  function cihazTemizle(cerezKalsin) {
+    [esSaat, sbSaat, bilSaat, EP.say].forEach(clearTimeout); clearInterval(EP.say);
+    const cerez = load("ir-consent", null), P = pushSt, sorulmustu = bilIlkBitti();
+    UYE = null; lsSil(); if (cerezKalsin && cerez !== null) save("ir-consent", cerez);   // çerez kararı tarayıcınındır, hesabın değil
+    if (AI_BEKLEYEN) { AI_BEKLEYEN.iptal = 1; AI_BEKLEYEN = null; }
+    if (AVT) avTaraDur(AVT);
+    KISILER = []; KOMBINLER = []; ALARM = []; HAK = null; likeP = {}; likeAn = null; seenP = []; taste = { c: {}, b: {}, z: {}, f: [], t: 0 }; katSnap = {}; AITER = { mag: "", beden: {} };
+    GORDU = null; TERCIH = null; TASLAK = null; KISI_ODAK = ""; alarmTaslak = null; tmpPerks = null; sira = null; autoRes = null; KSP = null; SECL = null;
+    KOMBIN = null; FOTO_BEKLER = null; MANKEN_DURUM = null; AV_M = null; AV_KB = null; AV_DON = null; GIRIS_BEK = null; GIRIS_IS = null; JETON_SONRA = null; davetUygula.calisti = 0;
+    BIL = { at: 0, okundu: 0, ac: [], l: [] }; bilSorgu = null; BIL_ZIYARET = null;
+    [itemSz, GK_MNK].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
+    [RECO, FMEMO].forEach(m => m.clear()); RECO_BAS = {}; DECK = { k: "", l: [] };
+    favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); userPerks = new Set(); cart = []; recent = []; gender = "all"; onboarded = false; seen = null;
+    ADR = null; adrSecili = ""; addr = null; ADRES.t = null; EP.e = ""; AI = aiBos(); trackSeen();
+    // Bildirim: izinler kapanır, konulardan çıkılır, sunucudaki kayıt silinir. İnternet yoksa t ve g durur, sonraki açılışta tamamlanır
+    pushSt = { ok: 0, kam: 0, sor: 0, t: P.t || [] }; if (P.g) pushSt.g = P.g;
+    if (PUSH) {
+      if (pushSt.g || pushSt.t.length) save("ir-push", pushSt);
+      pushSync(); bilKayit();
+      if (sorulmustu && !/jsdom/i.test(navigator.userAgent || "")) setTimeout(bilIlk, 3000);
+    }
+    const dene = is => { try { const s = is(); if (s && s.catch) s.catch(() => {}); } catch (e) {} };
+    if (NP.LocalNotifications) dene(async () => { const LN = NP.LocalNotifications, l = ((await LN.getPending()) || {}).notifications || []; if (l.length) await LN.cancel({ notifications: l.map(n => ({ id: n.id })) }); await LN.removeAllDeliveredNotifications(); });
+    if (PUSH) dene(() => PUSH.removeAllDeliveredNotifications());
+    if (NP.StoreCart) dene(() => NP.StoreCart.temizle({ siteler: [...DIS_ALAN] }));   // eski pakette yok: sessizce geçilir
+  }
+  // Çıkıştan önce hesaba yazılmamış son değişiklikler yazılır. Döner: hepsi yazıldı mı (internet yoksa ya da 5 sn'de bitmezse false)
+  async function sonKayit() {
+    const kim = UYE, son = Date.now() + 5000, bosta = async mesgul => { while (mesgul() && Date.now() < son) await new Promise(r => setTimeout(r, 60)); };
+    clearTimeout(esSaat);
+    const veri = async () => { await bosta(() => esKilit); return UYE === kim && await esitle(false); };
+    const sohbet = async () => { await bosta(() => sbKilit); const E = sohbetEs(); return UYE === kim && (!(sohbetler().some(s => s.y) || (E.sil || []).length || E.hepsi) || await sohbetEsitle()); };
+    return Promise.race([Promise.all([veri(), sohbet()]).then(l => l.every(Boolean), () => false), new Promise(r => setTimeout(() => r(false), 5000))]);
+  }
+  /* Çıkış: ilk açılıştaki hâl. Hesaptakiler yeniden girince gelir; yalnızca bu cihazda duran (adres, sepet, özel alarm) ya da hesaba
+     yazılamayan bir şey silinecekse önce söylenir. onay: pencerede kabul edilen ("1": cihazdakiler, "2": yazılamayanlar da). */
+  let cikiyor = false;
+  function cikisCiz() {   // açık pencere kapanır, sayfa baştan çizilir (pencerenin geçmiş kaydı geri alınınca tarayıcı eski kaydırma yerine dönüyordu)
+    if (document.getElementById("sheet")) {
+      const basa = () => { if (window.scrollY) window.scrollTo(0, 0); }, birak = () => { window.removeEventListener("scroll", basa); window.removeEventListener("touchstart", birak); };
+      window.addEventListener("scroll", basa); window.addEventListener("touchstart", birak, { passive: true }); setTimeout(birak, 700); closeSheet(true);
+    }
+    render({ scroll: 0 });
+  }
+  async function uyeCikis(onay, dugme) {
+    if (!UYE || cikiyor) return;
+    cikiyor = true; if (dugme) dugme.disabled = true;
+    try {
+      const yazildi = await sonKayit(), giden = [ADR && (ADR.l.length > 1 ? "adreslerin" : "adresin"), cart.length && "sepetin", ALARM.length && "özel alarmların"].filter(Boolean);
+      if (yazildi ? giden.length && !onay : onay !== "2") {
+        const l = giden.join(", ").replace(/, ([^,]*)$/, " ve $1");
+        openSheet('<div class="uyesil-s"><h2 id="sheet-t">Çıkış yapılsın mı?</h2><p>' + (yazildi ? "Hesabındakiler yeniden girince gelir. " : "Son değişikliklerin hesabına kaydedilemedi, çıkarsan silinir. ") +
+          (l ? (yazildi ? "Yalnızca bu cihazda duran " + l : l[0].toLocaleUpperCase("tr-TR") + l.slice(1) + " de") + " silinir." : "") + "</p>" +
+          '<button class="btn accent block" data-uye-cikis="' + (yazildi ? 1 : 2) + '">Çıkış yap</button><button class="btn line block" data-close-sheet>Vazgeç</button></div>');
+        return;
+      }
+      track("logout", {}); cihazTemizle(true); cikisCiz(); toast("Çıkış yapıldı");
+    } finally { cikiyor = false; if (dugme) dugme.disabled = false; }
+  }
+  // Aynı tarayıcının başka sekmesinde çıkış yapıldı: bu sekme eski hesabı göstermeye ve kayıtları geri yazmaya devam etmesin
+  window.addEventListener("storage", e => { if (UYE && (e.key === "ir-uye" || e.key === null) && !e.newValue && !load("ir-uye", null) && !load("ir-sahip", "")) { cihazTemizle(true); cikisCiz(); } });
   async function uyeSil() {
     const r = await uyeCagir("POST", "/uye/sil");
     if (r.hata && r.oturum !== false) { toast(r.hata); return; }
-    UYE = null; uyeKaydet(); sohbetCikis(true); bilHesapBitti(); track("account_delete", {});
+    track("account_delete", {}); cihazTemizle(true);
     toast("Hesabın ve hesaptaki bütün verilerin silindi."); soft(); hakDurum(true); return r.apple;
   }
   // Apple bağlantısı bizden iptal edilemediyse (eski giriş): Apple bunu kişinin kendi ayarlarından kaldırmasını ister
@@ -3816,7 +3888,7 @@
     v = v || {}; const n = k => Array.isArray(v[k]) ? v[k].length : 0;
     const fav = [[n("like"), "ürün"], [n("fav"), "mağaza"], [n("saved"), "kampanya"]].filter(e => e[0]);
     return "Hesaptaki <b>" + fav.reduce((t, e) => t + e[0], 0) + "</b> favori" + (fav.length ? " (" + fav.map(e => e[0] + " " + e[1]).join(", ") + ")" : "") +
-      ", <b>" + n("kombinler") + "</b> kombin ve <b>" + n("kisiler") + "</b> kişi (avatarlarıyla), Dipbu AI sohbetlerin kalıcı olarak silinir. Bu cihazdakiler durur.";
+      ", <b>" + n("kombinler") + "</b> kombin ve <b>" + n("kisiler") + "</b> kişi (avatarlarıyla), Dipbu AI sohbetlerin kalıcı olarak silinir. Bu cihazdaki bilgilerin de silinir.";
   }
   function uyeSilPencere() {
     if (!UYE) return;
@@ -4461,7 +4533,7 @@
   const sohbetler = () => { const l = load("ir-sohbet", []); return Array.isArray(l) ? l.filter(s => s && s.id && Array.isArray(s.m) && s.m.length) : []; };
   const sohbetListeYaz = l => save("ir-sohbet", l.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, SOHBET_EN_COK));
   const sohbetIcerik = s => JSON.stringify(SOHBET_ALAN.map(k => s[k] === undefined ? null : s[k]));
-  const sohbetHesap = () => UYE ? (UYE.saglayici || "") + "|" + (UYE.eposta || UYE.ad || "") : "";
+  const sohbetHesap = (u = UYE) => u ? (u.saglayici || "") + "|" + (u.eposta || u.ad || "") : "";
   const sohbetEs = () => load("ir-sohbet-es", null) || {};   // { s: hesaptan alınan son sürüm, sil: [hesaba yazılacak silmeler], hepsi: "Tümünü temizle" anı }
   const SOHBET_SILINEN = new Set();   // cevabı beklenirken silinen sohbet, cevap gelince geri yazılmasın
   let AI_BEKLEYEN = null;             // cevabı beklenen sohbet (kişi bu arada başka sohbete geçmiş olabilir)
@@ -4553,13 +4625,6 @@
     const h = sohbetHesap(), l = sohbetler(), k = l.filter(s => !s.h || s.h === h);
     save("ir-sohbet-es", {}); if (k.length !== l.length) { sohbetListeYaz(k); if (AI.id && !k.some(s => s.id === AI.id)) { AI = aiBos(); aiKaydet(); } }
     return sohbetEsitle();
-  }
-  // Çıkış: hesaba yazılmış sohbetler cihazda kalmaz (girişte geri gelir). silindi: hesap silindi, sohbetler bu cihazda kalır
-  function sohbetCikis(silindi) {
-    clearTimeout(sbSaat); save("ir-sohbet-es", {});
-    if (silindi) { sohbetListeYaz(sohbetler().map(s => { delete s.h; s.y = 1; return s; })); return; }
-    const k = sohbetler().filter(s => s.y); sohbetListeYaz(k);
-    if (AI.gecici || (AI.id && !k.some(s => s.id === AI.id))) { AI = aiBos(); aiKaydet(); }
   }
   /* Yeni sohbet kendiliğinden (önceki geçmişe düşer): uygulama ya da tarayıcı yeniden açılınca ve AI sayfasından yarım saatten uzun
      ayrı kalınınca. Kısa ara (mağazaya ya da Dipbu'nun başka sayfasına bakıp dönmek), sayfayı yenilemek ve aynı sekmede girişten
@@ -5510,6 +5575,7 @@
       if (!r.ok || !j || j.hata) { hata = (j && j.hata) || "Şu an cevap veremedim. Biraz sonra yeniden dene."; j = null; }
     } catch (e) { hata = navigator.onLine === false ? "İnternet bağlantısı yok. Bağlanınca yeniden dene." : "Şu an cevap veremedim. Biraz sonra yeniden dene."; }
     /* Cevap, sorulduğu sohbete yazılır: kişi bu arada başka sohbete geçtiyse o sohbet yalnızca geçmişte güncellenir */
+    if (S.iptal) return;   // bu arada çıkış yapıldı: cevap hiçbir yere yazılmaz
     const acik = AI; AI = S; S.bekliyor = false; if (AI_BEKLEYEN === S) AI_BEKLEYEN = null;
     try {
     if (!j) {
@@ -8370,7 +8436,7 @@
         '<button class="p-row danger" data-reset><span id="reset-label">Bu cihazdaki tüm bilgilerimi sil</span></button>' +
         (UYE ? '<button class="p-row danger" data-uye-sil><span>Hesabımı sil</span></button>' : "") +   // onay alt pencerede (uyeSilPencere)
       "</div>" +
-      '<p class="note">' + (UYE ? "Hesabını silince hesabındakiler silinir, bu cihazdakiler durur." : "Favorilerin, kombinlerin ve sepetin bu cihazda saklanır.") + "</p></section>" };
+      '<p class="note">' + (UYE ? "Hesabını silince bu cihazdaki bilgilerin de silinir." : "Favorilerin, kombinlerin ve sepetin bu cihazda saklanır.") + "</p></section>" };
   }
 
 
@@ -8404,7 +8470,7 @@
         "<h3>Hatırlatmalar ve bildirimler</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Dipbu uygulamasında ise hatırlatma, izin verirsen telefonunda yerel bildirim olarak kurulur. Hatırlatmalar yalnızca senin cihazında tutulur; biz göremeyiz.</p>" +
 "<p>Son 30 günün bildirimleri Profil &gt; Bildirimler'de listelenir. Bunun için favori ürünlerinin kimlikleri o an sorulur, saklanmaz (üyeysen hesabındaki favoriler kullanılır).</p>" +
         (PUSH ? "<p>Fiyat alarmlarını açarsan, telefonun Apple ve Google (Firebase Cloud Messaging) bildirim hizmetlerinden bir bildirim adresi alır ve favori ürünlerinin bildirim konularına abone olur; Dipbu Plus'taki Özel alarm da seçtiğin marka ve beden için aynı yolla çalışır. Favori ürünlerde “kim neyi favoriledi” listesi tutmayız, bildirimi konuya göndeririz. Favori kombinlerin fiyatını izlemek için bildirim adresin, kombinlerindeki ürünler ve kaydettiğin andaki toplam Dipbu'nun Cloudflare üzerindeki sunucusunda tutulur. Kampanya ve indirim bildirimleri ayrı bir izindir ve kapalı gelir: açarsan kimin için baktığın ile favori mağaza, marka ve kategorilerin de tutulur, yalnızca bu bildirimler için kullanılır. İki izin de Profil'den kapanır; ikisi de kapanınca bildirim adresin sunucumuzdan silinir. Gönderilen bildirimlerin kaydı 31 gün sonra silinir.</p>" : "") +
-        "<h3>Hesap ve veri silme</h3><p>" + (uyelikAcik() || UYE ? "Hesabını Profil &gt; Hesabımı sil ile hemen silebilirsin. " : "") + "Cihazındaki bilgileri Profil &gt; “Bu cihazdaki tüm bilgilerimi sil” ile silersin. Neyin silinip neyin kaldığı ve e-postayla silme isteği: <a href=\"https://dipbu.app/hesap-silme.html\" target=\"_blank\" rel=\"noopener\">dipbu.app/hesap-silme</a>.</p>" +
+        "<h3>Hesap ve veri silme</h3><p>" + (uyelikAcik() || UYE ? "Hesabını Profil &gt; Hesabımı sil ile hemen silebilirsin. " : "") + "Çıkış yapınca ve hesabını silince bu cihazdaki bilgilerin de silinir. Hesap açmadıysan Profil &gt; “Bu cihazdaki tüm bilgilerimi sil” ile silersin. Neyin silinip neyin kaldığı ve e-postayla silme isteği: <a href=\"https://dipbu.app/hesap-silme.html\" target=\"_blank\" rel=\"noopener\">dipbu.app/hesap-silme</a>.</p>" +
         (SITE.email ? '<h3>İletişim</h3><p><a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       kosullar: ["Kullanım koşulları",
         "<p>Son güncelleme: " + upd + "</p>" +
@@ -9335,7 +9401,7 @@
     if (d.plusSec) { PLUS_SEC = d.plusSec; jetonCiz(); return; }
     if (d.plusAl !== undefined) { satinAl(PLUS_SEC); return; }
     if (d.uygAl !== undefined) { closeSheet(); uygulamaPencere(""); return; }
-    if (d.uyeCikis !== undefined) { uyeCikis(); return; }
+    if (d.uyeCikis !== undefined) { uyeCikis(d.uyeCikis, t); return; }
     if (d.uyeEsitle !== undefined) { t.disabled = true; esitle(true).then(ok => { toast(ok ? "Eşitlendi" : "Eşitlenemedi. İnternetini denetleyip yeniden dene."); soft(); }); return; }
     if (d.uyeSil !== undefined) { uyeSilPencere(); return; }
     if (d.uyeSilOnay !== undefined) {
@@ -9353,13 +9419,7 @@
     if (d.reset !== undefined) {
       const lbl = document.getElementById("reset-label");
       if (!t.dataset.armed) { t.dataset.armed = "1"; lbl.textContent = UYE ? "Çıkış yapılır, hesabındakiler durur. Silmek için tekrar dokun" : "Geri alınamaz. Silmek için tekrar dokun"; return; }
-      if (PUSH && pushSt.g) bilCagir("PUT", "/kayit", { sil: 1 });   // bu cihazın bildirim kaydı sunucudan da silinir
-      if (PUSH) { const eski = pushSt.t; (async () => { for (const k of eski) try { await PUSH.unsubscribeFromTopic({ topic: k }); } catch (er) {} try { if (PUSH.deleteToken) await PUSH.deleteToken(); } catch (er) {} })(); }
-      pushSt = { ok: 0, kam: 0, sor: 0, t: [] }; BIL = { at: 0, okundu: 0, ac: [], l: [] }; likeAn = null; clearTimeout(bilSaat);
-      UYE = null; lsSil();
-      KISILER = []; KOMBINLER = []; ALARM = []; HAK = null; likeP = {}; seenP = []; taste = { c: {}, b: {}, z: {}, f: [], t: 0 }; katSnap = {}; AITER = { mag: "", beden: {} }; GORDU = null; TASLAK = null; KOMBIN = null; sira = null;
-      [itemSz, GK_MNK].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
-      [RECO, FMEMO].forEach(m => m.clear()); DECK = { k: "", l: [] }; favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); cart = []; gender = "all"; userPerks = new Set(); onboarded = false; recent = []; seen = null; ADR = null; adrSecili = ""; addr = null; ADRES.t = null; AI = aiBos(); trackSeen();
+      cihazTemizle();
       stack.length = 0; goReplace("#/"); toast("Bu cihazdaki bilgilerin silindi"); return;
     }
   });

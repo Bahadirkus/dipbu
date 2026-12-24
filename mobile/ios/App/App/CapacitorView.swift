@@ -232,10 +232,22 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "StoreCart"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "close", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "close", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "temizle", returnType: CAPPluginReturnPromise)
     ]
 
     private weak var shown: StoreCartViewController?
+
+    // Çıkış yapılınca mağaza penceresinde kalan mağaza girişleri, sepetleri ve çerezleri silinir. Dipbu'nun kendi sayfası da aynı depoyu
+    // kullanır (capacitor://localhost); onun kaydına dokunulmaz, orada cihaz kimliği durur.
+    @objc func temizle(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let depo = WKWebsiteDataStore.default(), tur = WKWebsiteDataStore.allWebsiteDataTypes()
+            depo.fetchDataRecords(ofTypes: tur) { l in
+                depo.removeData(ofTypes: tur, for: l.filter { $0.displayName.contains(".") }) { call.resolve() }
+            }
+        }
+    }
 
     @objc func open(_ call: CAPPluginCall) {
         guard let start = call.getString("url"), let startURL = URL(string: start), startURL.scheme == "https", let host = startURL.host,

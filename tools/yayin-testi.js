@@ -2114,9 +2114,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await bekle(3500);
     const sonPut = istek.filter(i => i[0] === "PUT").slice(-1)[0];
     bak("üyelik: yeni favori birkaç saniye içinde hesaba yazıldı", istek.filter(i => i[0] === "PUT").length === n0 + 1 && sonPut[2].veri.like.includes(yeni), istek.filter(i => i[0] === "PUT").length - n0 + " yazma");
-    // Çıkış: oturum gider, favoriler bu cihazda kalır
+    // Çıkış: cihazda hiçbir şey kalmaz, hesaptaki durur
     const cik = u.d.querySelector("[data-uye-cikis]"); if (cik) { cik.dispatchEvent(new u.w.MouseEvent("click", { bubbles: true })); await bekle(300); }
-    bak("üyelik: çıkış yapılınca oturum silinir, favoriler bu cihazda kalır", !u.w.localStorage.getItem("ir-uye") && JSON.parse(u.w.localStorage.getItem("ir-like") || "[]").length >= 3 && !!u.d.querySelector("[data-uye-giris]"));
+    bak("üyelik: çıkış yapılınca oturum ve favoriler bu cihazdan silinir, hesaptakiler durur", !u.w.localStorage.getItem("ir-uye") && !JSON.parse(u.w.localStorage.getItem("ir-like") || "[]").length && sunucu.veri.like.length >= 4 && !!u.d.querySelector("[data-uye-giris]"), JSON.stringify(sunucu.veri.like));
     // Hesap silme: satıra dokununca alt pencere açılır (hesaptaki sayılar yazar, istek gitmez); hemen gelen ikinci dokunuş
     // (çift dokunuş) silmez; "Vazgeç" kapatır; onaylayınca sunucuya silme isteği gider
     await u.w.DIPBU_TEST.uye.giris("apple", "sahte-belge", "Ali"); await bekle(400);
@@ -2204,6 +2204,83 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("AI eşitleme: çıkışta hesabın sohbetleri cihazda kalmaz", !a.w.localStorage.getItem("ir-uye") && A.bas() === "" && !A.ai().m.length);
     await a.w.DIPBU_TEST.uye.giris("google", "x", ""); await bekle(200); bak("AI eşitleme: yeniden girişte geri gelir", A.bas() === "merhaba", A.bas());
     bak("AI geçmiş ve eşitleme: JS hatası yok", ![p, c, e, a, b].some(x => x.hatalar.length), [p, c, e, a, b].flatMap(x => x.hatalar).join(" · ")); a.w.close(); b.w.close();
+  } });
+  // 5c3) Çıkış: cihaz ilk açılıştaki hâline döner; hesap bozulmaz, yeniden girince gelir, başka hesaba karışmaz (24 Aralık 2026)
+  bolum(30, async () => { {
+    const HESAP = {}, cagri = []; let ag = true, dusuk = false, gec = null;
+    const bos = () => ({ veri: {}, surum: 0, soh: [] }), AD = { ali: "Ali Yılmaz", ece: "Ece Kaya" };
+    const sahte = w => { w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null, kim = ((o && o.headers && o.headers.authorization) || "").slice(7), H = HESAP[kim], J = (j, st) => ({ ok: !st, status: st || 200, json: async () => j });
+      if (!ag) throw new Error("ağ yok"); if (!/dipbu-api/.test(String(u))) return J({}, 404);
+      cagri.push([y, yol, g, kim]);
+      if (yol === "/uye/giris") { HESAP[g.token] = HESAP[g.token] || bos(); return J({ oturum: g.token, uye: { ad: AD[g.token], eposta: g.token + "@ornek.com", saglayici: "google" } }); }
+      if (/^\/uye\//.test(yol) && (dusuk || !H)) return J({ oturum: false }, 401);
+      if (yol === "/uye/veri") { if (y === "GET") return J({ veri: H.veri, surum: H.surum, uye: { ad: AD[kim], eposta: kim + "@ornek.com" } }); if (g.taban !== H.surum) return J({ cakisma: true, veri: H.veri, surum: H.surum }, 409); H.veri = g.veri; H.surum++; return J({ surum: H.surum }); }
+      if (yol === "/uye/sohbet") { g.yaz.forEach(s => { H.soh = H.soh.filter(x => x.id !== s.id).concat(s); }); return J({ surum: 1, yaz: g.surum ? [] : H.soh.filter(s => !g.yaz.some(x => x.id === s.id)), sil: [] }); }
+      if (yol === "/uye/sil") { delete HESAP[kim]; return J({ ok: true }); }
+      if (yol === "/bildirim/liste") { if (gec) await gec; return J({ l: [{ id: 5, t: Date.now(), b: "Alinin bildirimi", m: "x" }] }); }
+      if (yol === "/bildirim/kayit") return J({ ok: true });
+      return J({}, 404); }; };
+    const KISI = { id: "ka", ad: "Alicanım", k: "erkek", g: ["g:L"], a: [], c: [], m: [], boy: 180, kilo: 80, av: { t: "a".repeat(32), at: 1, cins: "erkek" } };
+    const ADRES = { s: 2, v: "ad1", ep: ["ali@ornek.com"], l: [{ id: "ad1", ad: "Ali", soyad: "Yılmaz", eposta: "ali@ornek.com", tel: "5551112233", il: "İzmir", ilce: "Konak", mahalle: "Alsancak", adres: "Gizli Sokak 7", izin: 1 }] };
+    const SOH = { id: "sohbet-1", t: "Alinin sohbeti", at: Date.now() - 1000, g: 5, y: 1, m: [{ r: "k", t: "Alinin sorusu" }], bil: {}, kb: null, ist: "" };
+    const VERI = { "ir-kisiler": [KISI], "ir-like": ["https://www.koton.com/alinin-favorisi"], "ir-fav": ["koton"], "ir-kombinler": [{ id: "ki", t: "Alinin kombini", at: 1, slotlar: [] }], "ir-sohbet": [SOH], "ir-recent": ["alinin araması"], "ir-gender": "erkek", "ir-foto-izin": 1 };
+    const UYE = { oturum: "ali", ad: AD.ali, eposta: "ali@ornek.com", saglayici: "google", taban: {}, at: 0 };
+    const temizlenen = [], cikilan = [], iptal = [];
+    const uyg = w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuGiris: {}, Browser: { addListener: () => {}, open: async () => {} }, StoreCart: { open: async () => {}, addListener: () => {}, temizle: async o => { temizlenen.push(o.siteler); } },
+      LocalNotifications: { addListener: () => {}, getPending: async () => ({ notifications: [{ id: 42 }] }), cancel: async o => { iptal.push(...o.notifications.map(n => n.id)); }, removeAllDeliveredNotifications: async () => {} },
+      FirebaseMessaging: { addListener: () => {}, getToken: async () => ({ token: "adres" }), deleteToken: async () => { cikilan.push("adres"); }, checkPermissions: async () => ({ receive: "granted" }), subscribeToTopic: async () => {}, unsubscribeFromTopic: async o => { cikilan.push(o.topic); }, removeAllDeliveredNotifications: async () => {} } } }; };
+    const kur = (ek, uygulama) => ac("/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.localStorage.setItem("ir-cihaz", '"cihaz-kimligi-0123456789"'); if (uygulama) uyg(w); Object.entries(ek).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); sahte(w); });
+    const tik = async (t, s, ms) => { const e = t.d.querySelector(s); if (e) e.click(); await bekle(ms || 500); return !!e; }, metin = t => t.d.getElementById("app").textContent, pencere = t => (t.d.querySelector("#sheet .sheet") || {}).textContent || "";
+    const git = async (t, yol) => { if (t.w.Capacitor) t.w.location.hash = "#" + yol; else { t.w.history.pushState(null, "", yol); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); } await bekle(400); };
+    const IZ = /ali|Gizli Sokak|İzmir|koton\.com/i, kalan = t => Object.keys(t.w.localStorage).filter(k => k.startsWith("ir-") && !/^ir-(cihaz|seen)$/.test(k) && IZ.test(t.w.localStorage.getItem(k))).concat(["ir-uye", "ir-hak", "ir-addr", "ir-cart", "ir-foto-izin", "ir-alarm", "ir-sahip"].filter(k => t.w.localStorage.getItem(k) !== null));
+    const temizMi = async t => { const l = kalan(t); await git(t, "/profil"); if (/Alicanım|Gizli Sokak|Ali Yılmaz|İzmir/.test(metin(t)) || !/Kendini ekle/.test(metin(t)) || !t.d.querySelector("[data-uye-giris]")) l.push("profil"); await git(t, "/favoriler"); if (/alinin/i.test(metin(t))) l.push("favoriler"); await git(t, "/ai"); if (/alinin/i.test(metin(t))) l.push("ai"); await git(t, "/profil"); return l; };
+    const hata = [];
+
+    // 1) Uygulama: adres ve sepet yalnız cihazda, önce söylenir; Vazgeç dokunmaz; onaylayınca her şey gider
+    HESAP.ali = bos(); const a = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES, "ir-cart": [{ u: "https://www.koton.com/x", sz: "M" }], "ir-alarm": [], "ir-push": { ok: 1, kam: 0, sor: 1, ilk: 1, t: ["u_eski"], g: ["x", Date.now()] } }, VERI), true); hata.push(a);
+    await a.w.DIPBU_TEST.uye.esitle(true); await git(a, "/profil");
+    a.w.localStorage.setItem("ir-recent", '["alinin araması"]');
+    await tik(a, "[data-uye-cikis]");
+    bak("çıkış: yalnız bu cihazda duran adres ve sepetin silineceği önce söylenir", /adresin ve sepetin silinir/.test(pencere(a)) && /Alicanım/.test(metin(a)) && !!a.w.localStorage.getItem("ir-addr"), pencere(a));
+    await tik(a, "#sheet .btn.line[data-close-sheet]"); bak("çıkış: Vazgeç hiçbir şey silmez", !!a.w.localStorage.getItem("ir-uye") && !!a.w.localStorage.getItem("ir-addr") && !pencere(a));
+    await tik(a, "[data-uye-cikis]"); const n0 = cagri.length; await tik(a, "#sheet [data-uye-cikis]", 1200);
+    const k1 = await temizMi(a); bak("çıkış: adres, avatar, kişi, favori, kombin, sohbet, sepet, jeton hiçbir yerde kalmaz", !k1.length, k1.join(", "));
+    bak("çıkış: cihaz kimliği ve çerez kararı durur", /cihaz-kimligi/.test(a.w.localStorage.getItem("ir-cihaz")) && a.w.localStorage.getItem("ir-consent") === '"no"');
+    bak("çıkış: silme hesaba yazılmaz, avatar ve sohbet hesapta durur", HESAP.ali.veri.kisiler[0].av.t === KISI.av.t && HESAP.ali.veri.like.length === 1 && HESAP.ali.soh.length === 1 && !cagri.slice(n0).some(c => /avatar|uye\/sil/.test(c[1]) || (c[0] === "PUT" && c[1] === "/uye/veri")), JSON.stringify(cagri.slice(n0).map(c => c[0] + c[1])));
+    bak("çıkış: mağaza girişleri, hatırlatmalar ve bildirim aboneliği de silinir", temizlenen.length === 1 && temizlenen[0].includes("koton.com") && iptal.includes(42) && cikilan.includes("u_eski") && cikilan.includes("adres") && cagri.slice(n0).some(c => c[1] === "/bildirim/kayit" && c[2].fiyat === false && !c[3]), JSON.stringify([temizlenen.length, iptal, cikilan]));
+    // 2) Başka hesap: Ali'den hiçbir şey karışmaz; sonra Ali yeniden girince hepsi gelir
+    await a.w.DIPBU_TEST.uye.giris("google", "ece", ""); await bekle(400); await git(a, "/profil");
+    bak("çıkıştan sonra başka hesap: öncekinden hiçbir şey görünmez ve hesaba yazılmaz", /Ece Kaya/.test(metin(a)) && !/Alicanım|Gizli Sokak/.test(metin(a)) && !IZ.test(JSON.stringify(HESAP.ece)), JSON.stringify(HESAP.ece));
+    await tik(a, "[data-uye-cikis]"); bak("çıkış: silinecek yerel bilgi yoksa sorulmadan çıkılır", !pencere(a) && !a.w.localStorage.getItem("ir-uye"), pencere(a));
+    await a.w.DIPBU_TEST.uye.giris("google", "ali", ""); await bekle(400); await git(a, "/profil");
+    bak("yeniden giriş: kişi, avatar, favori, kombin ve sohbet geri gelir", /Alicanım/.test(metin(a)) && metin(a).includes("Alicanım") && !!a.d.querySelector('.kisi-yuz img') && /alinin-favorisi/.test(a.w.localStorage.getItem("ir-like")) && /Alinin kombini/.test(a.w.localStorage.getItem("ir-kombinler")) && /Alinin sohbeti/.test(a.w.localStorage.getItem("ir-sohbet")));
+    // 3) Son dakika değişikliği çıkıştan önce hesaba yazılır; geç gelen bildirim cevabı çıkıştan sonra geri yazılmaz
+    let birak; gec = new Promise(r => { birak = r; }); a.w.DIPBU_TEST.bil.cek(true);
+    const fb = a.d.createElement("button"); fb.dataset.like = "https://www.koton.com/son-dakika"; a.d.body.appendChild(fb); fb.click(); await bekle(50); await git(a, "/profil"); a.d.querySelectorAll("#sheet [data-close-sheet]").forEach(e => e.click()); await bekle(300);
+    await tik(a, "[data-uye-cikis]", 800); if (a.d.querySelector("#sheet [data-uye-cikis]")) await tik(a, "#sheet [data-uye-cikis]", 800); birak(); gec = null; await bekle(300);
+    bak("çıkış: henüz eşitlenmemiş favori önce hesaba yazılır", HESAP.ali.veri.like.some(x => /son-dakika/.test(x)) && !a.w.localStorage.getItem("ir-uye"), JSON.stringify(HESAP.ali.veri.like));
+    const k3 = await temizMi(a); bak("çıkış: yolda kalan cevap eski hesabın bildirimini geri getirmez", !k3.length, k3.join(", "));
+
+    // 4) Site, internet yok: kaydedilemeyen değişiklik söylenir
+    const c = await kur(Object.assign({ "ir-uye": UYE }, VERI)); hata.push(c); await c.w.DIPBU_TEST.uye.esitle(true); ag = false;
+    const fc = c.d.createElement("button"); fc.dataset.like = "https://www.koton.com/cevrimdisi"; c.d.body.appendChild(fc); fc.click(); await bekle(100);
+    await tik(c, "[data-uye-cikis]", 800); bak("çıkış, internet yok: son değişikliklerin kaydedilemediği söylenir, silinmez", /kaydedilemedi, çıkarsan silinir/.test(pencere(c)) && !!c.w.localStorage.getItem("ir-uye"), pencere(c));
+    await tik(c, "#sheet [data-uye-cikis]", 800); const k4 = await temizMi(c); bak("çıkış, internet yok: onaylanınca yine her şey silinir", !k4.length, k4.join(", ")); ag = true;
+
+    // 5) Oturum kendiliğinden düşer: bilgiler durur; aynı hesapla sürer, başka hesapla girilince silinir
+    const d = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES }, VERI), true); hata.push(d); dusuk = true; await d.w.DIPBU_TEST.uye.esitle(true); await bekle(200); dusuk = false;
+    bak("oturum düşünce: eşitlenmemiş bilgi kaybolmaz", !d.w.localStorage.getItem("ir-uye") && /Alicanım/.test(d.w.localStorage.getItem("ir-kisiler")) && !!d.w.localStorage.getItem("ir-addr"));
+    await d.w.DIPBU_TEST.uye.giris("google", "ali", ""); await bekle(300); bak("oturum düşünce: aynı hesapla girince adres de durur", !!d.w.localStorage.getItem("ir-addr") && !d.w.localStorage.getItem("ir-sahip"));
+    dusuk = true; await d.w.DIPBU_TEST.uye.esitle(true); await bekle(200); dusuk = false; HESAP.ece = bos();
+    await d.w.DIPBU_TEST.uye.giris("google", "ece", ""); await bekle(300); await git(d, "/profil");
+    bak("oturum düşünce başka hesapla giriş: önceki hesabın bilgileri silinir, karışmaz", /Ece Kaya/.test(metin(d)) && !/Alicanım|Gizli Sokak/.test(metin(d)) && !d.w.localStorage.getItem("ir-addr") && !IZ.test(JSON.stringify(HESAP.ece)), JSON.stringify(HESAP.ece));
+
+    // 6) Hesap silme ve başka sekmede çıkış
+    const e = await kur(Object.assign({ "ir-uye": Object.assign({}, UYE, { oturum: "ali" }), "ir-addr": ADRES }, VERI), true); hata.push(e); await git(e, "/profil"); await tik(e, "[data-uye-sil]", 800); await tik(e, "#sheet [data-uye-sil-onay]", 800);
+    const k6 = await temizMi(e); bak("hesap silme: bu cihazda da hiçbir şey kalmaz", !HESAP.ali && !k6.length, k6.join(", "));
+    HESAP.ali = bos(); const f = await kur(Object.assign({ "ir-uye": UYE }, VERI)); hata.push(f); await f.w.DIPBU_TEST.uye.esitle(true); f.w.localStorage.removeItem("ir-uye");
+    f.w.dispatchEvent(new f.w.StorageEvent("storage", { key: "ir-uye", oldValue: "x", newValue: null })); await bekle(400); const k7 = await temizMi(f); bak("başka sekmede çıkış yapılınca bu sekme de temizlenir", !k7.length, k7.join(", "));
+    bak("çıkış: JS hatası yok", !hata.some(t => t.hatalar.length), hata.flatMap(t => t.hatalar).join(" · ")); hata.forEach(t => t.w.close());
   } });
   // 5h) Haklar: davet bağlantısı, cihaz kimliği, limit ekranı (ödeme anahtarı kapalı ve açık), satın alma ve geri yükleme, davet kodu
   bolum(54, async () => { {
