@@ -66,7 +66,7 @@ jobs:
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail -40 /tmp/emu.log; exit 1; }
           # Öykünücüde ekran kartı yok: WebView'in ilk karesi 5 saniyeyi aşabiliyor, Android uygulamayı "yanıt vermiyor" diye kapatıyor. Android'in yavaş öykünücüler
           # için kendi çarpanı (ro.hw_timeout_multiplier) süreyi uzatır. Uygulamanın geç yanıtları yine de "yavaş yanıt" diye yazılır
-          adb root; sleep 3; adb wait-for-device; adb shell 'setprop ro.hw_timeout_multiplier 6; setprop sys.boot_completed 0; stop; start'
+          for i in $(seq 10); do adb root && break; sleep 3; adb wait-for-device; done; sleep 3; adb wait-for-device; adb shell 'setprop ro.hw_timeout_multiplier 6; setprop sys.boot_completed 0; stop; start'
           timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; echo "süre çarpanı: $(adb shell getprop ro.hw_timeout_multiplier)"; sleep 10
           if [ -n "$EKRAN" ]; then adb shell wm size "${EKRAN%@*}"; adb shell wm density "${EKRAN#*@}"; sleep 3; adb shell wm size; fi
           adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
