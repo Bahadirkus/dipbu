@@ -1,8 +1,30 @@
 import UIKit
 import Capacitor
+import UserNotifications
+
+// Uygulama kapalıyken bildirime dokunulunca iOS, dokunuşu yalnızca açılış bitmeden atanmış alıcıya verir; Capacitor kendi alıcısını
+// ekran kurulurken (daha geç) atar ve dokunuş kaybolur. Bu alıcı dokunuşu tutar, Capacitor'ınki gelince ona verir.
+final class ErkenBildirim: NSObject, UNUserNotificationCenterDelegate {
+    static let ortak = ErkenBildirim()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        ilet(response, 0)
+        completionHandler()
+    }
+
+    private func ilet(_ response: UNNotificationResponse, _ deneme: Int) {
+        let center = UNUserNotificationCenter.current()
+        if let alici = center.delegate, alici !== self {
+            alici.userNotificationCenter?(center, didReceive: response, withCompletionHandler: {})
+        } else if deneme < 200 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.ilet(response, deneme + 1) }
+        }
+    }
+}
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        UNUserNotificationCenter.current().delegate = ErkenBildirim.ortak
         return true
     }
 

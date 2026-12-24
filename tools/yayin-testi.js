@@ -305,6 +305,10 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
           return ss.dipbuUye || "";
         };
         bak("sepet: 'telefon kayıtlı' yanıtı tanınır, başka hata karışmaz", (await misafir("Bu telefon numarası sistemimizde kayıtlıdır")) === "1" && (await misafir("Geçersiz istek")) === "");
+        // Zorunlu kutuları bize bırakmayan (onay 0) kullanıcıda misafir formu arkadan gönderilmez: kutular sayfada kendisine sorulur
+        { let post = 0; const AF = Object.getPrototypeOf(async function () {}).constructor, src = k.acilan[0].checkoutScript, src0 = src.replace(/("adres":"[^"]*","pk":"[^"]*")/, '$1,"onay":0');
+          const r = await new AF("fetch", "document", "sessionStorage", src0)(async (u, o) => { if (o && o.method === "POST") post++; return { status: 200, text: async () => JSON.stringify({ context_list: [{ page_name: "IndexPage", page_context: {} }] }) }; }, { cookie: "" }, { setItem() {}, removeItem() {}, getItem: () => null });
+          bak("sepet: zorunlu kutular kullanıcıdaysa misafir formu arkadan gönderilmez", src0 !== src && post === 0 && JSON.parse(r).stop === "onay", r + " " + post); }
         // GAP: aynı adres ikinci kez "zaten mevcut" denirse adres başlığı değiştirilip bir kez daha denenir, sonra durulur
         const adresTekrar = async kabul => {
           const ss = {}, basliklar = [], kargo = [], yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) }), sf = (...n) => ({ context_list: n.map(x => ({ page_name: x, page_context: { country: { pk: 1 }, addresses: [], shipping_options: [{ pk: 4, name: "Mağazadan Teslim", shipping_amount: "0.00" }, { pk: 6, name: "Ertesi Gün", shipping_amount: "149.99" }, { pk: 5, name: "Standart", shipping_amount: "99.99" }] } })) });
@@ -344,6 +348,8 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
       { const kn = (w0.DEALS || []).filter(x => x.s === "koton" && (x.sz || []).length).slice(0, 2), v2 = await kur(true, kn), W = v2.t.w, D = v2.t.d, q = s => (D.querySelector(s) || {}).textContent || "";
         const gunOnce = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), T = [[2500, 500], [3500, 1000]], ciz = async (a, b, son) => { W.DIPBU_TEST.sepetSatir().forEach((r, i) => { r.x.now = r.x.eff = [a, b][i]; r.x.bp = 0; }); W.KARGO_OKU = { koton: { fee: 79.99, free: 3000, at: gunOnce(0) } }; W.SEPET_TEKLIF = { koton: { t: T, son: new Date(Date.now() + son).toISOString() } }; W.location.hash = "#/favoriler"; await bekle(300); W.location.hash = "#/sepet"; await bekle(400);
           return { n: q(".cgroup h3 .n"), t: q(".cteklif"), k: q(".cfoot summary"), f: q(".cfree"), b: q(".cbar-t"), a: q(".cfoot details") }; };
+        { const l = W.DIPBU_TEST.sepetSatir().map(r => r.x), once = l.map(x => [x.old, x.ref]); l.forEach((x, i) => { x.old = [3399.99, 0][i]; x.ref = 0; }); const y = await ciz(1699.99, 429.99, -1000);
+          bak("sepet sayfası: kuruşlu iki fiyatın farkı 1 TL eksik yazılmaz (3.399,99 − 1.699,99 = 1.700)", /1\.700 TL indirim/.test(y.b), JSON.stringify(y)); l.forEach((x, i) => { [x.old, x.ref] = once[i]; }); }
         const s1 = await ciz(2999.99, 429.99, 864e5), s2 = await ciz(1000, 500, 864e5), s3 = await ciz(2999.99, 429.99, -1000), s4 = await ciz(5000, 3000, 864e5);
         bak("sepet sayfası: mağaza indirimi yazılır ama tahmin olarak düşülmez; süresi geçince görünmez", s1.n === "3.429,98 TL" && /bu tutarda seçili ürünlere sepette 500 TL indirim yapıyor/.test(s1.t) && /mağaza indirimi hariç/.test(s1.b) && /2\.500 TL üzeri 500 TL, 3\.500 TL üzeri 1\.000 TL/.test(s2.t) && s3.t === "", JSON.stringify([s1, s2, s3]));
         bak("sepet sayfası: indirimle sınırın altına inebilecek sepete 'Kargo bedava' yazılmaz", s1.k === "Kargo 3.000 TL ve üzeri bedava" && /79,99 TL olur/.test(s1.a) && /kargo ve mağaza indirimi hariç/.test(s1.b) && /en az/.test(s2.f) && s4.k === "Kargo bedava", JSON.stringify([s1.k, s2.f, s4.k]));
@@ -461,6 +467,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "tek-")), url = f => require("url").pathToFileURL(path.join(d, f)).href, oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8");
     fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js"));
     fs.writeFileSync(path.join(d, "manken.js"), oku("manken.js").replace(/^import .*$/gm, "").replace("extends DurableObject", ""));
+    fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
     fs.writeFileSync(path.join(d, "avatar.js"), oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, "").replace("extends DurableObject", ""));
     const G = await import(url("giyilir.js")), M = await import(url("manken.js")), A = await import(url("avatar.js")), rol = G.giyilirRol, K = ["kadin"], E = ["erkek"];
     const al = t => { const i = t.indexOf("function giyilirRol"); return t.slice(i).split("\n").reduce((o, l) => { if (!o.bit) { o.l.push(l.trim()); if (/^ {0,2}}$/.test(l)) o.bit = 1; } return o; }, { l: [] }).l.join("\n"); };
@@ -494,7 +501,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     const HP = { plus: true, plusBitis: Date.now() + 9e9, odeme: true, jeton: 0, hediye: 0, uye: true, manken: { kalan: 50, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 3, sinir: 3, yenilenme: 0 } }, UYE = JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" });
     const kur = (H, kisiler, istek, uyg) => w => { w.DIPBU_TEST = {}; if (uyg) uyg(w); w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (H) { w.localStorage.setItem("ir-uye", UYE); w.localStorage.setItem("ir-hak", JSON.stringify(H)); } w.localStorage.setItem("ir-kisiler", JSON.stringify(kisiler));
       w.Image = class { set src(v) { setTimeout(() => this.onload && this.onload(), 5); } };
-      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
+      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
         if (y === "/manken") { istek.push(JSON.parse(o.body)); return J(200, { resim: "https://dipbu-api.dipbu-app.workers.dev/manken/" + "a".repeat(32) + ".jpg", yeni: true, kullanilan: [], jeton: 2, hak: Object.assign({}, HP, { manken: { kalan: 48, sinir: 100 } }) }); }
         if (y === "/avatar/sec") return J(200, { av: { t: "c".repeat(32), at: 1, cins: "erkek" } });
         if (y === "/uye/veri") return J(200, { veri: {}, surum: 0, uye: { ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" } });
@@ -528,7 +535,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     // S: sunucunun o anki cevabı; değiştirilebilir. bekle_: /hak/durum cevabının gecikmesi
     const kur = (S, ls) => w => { w.DIPBU_TEST = {}; w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ls).forEach(([k, v]) => w.localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)));
       w.Image = class { set src(v) { setTimeout(() => this.onload && this.onload(), 5); } };
-      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) }); S.istek.push(y);
+      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) }); S.istek.push(y);
         if (y === "/hak/durum") { const h = S.hak; if (S.gec) await bekle(S.gec); return h ? J(200, h) : J(500, {}); }
         if (y === "/manken") return S.manken ? J(S.manken[0], S.manken[1]) : J(200, { resim: "https://dipbu-api.dipbu-app.workers.dev/manken/" + "a".repeat(32) + ".jpg", yeni: true, kullanilan: [], hak: S.hak });
         if (y === "/uye/giris") return J(200, { oturum: "oturum.yeni", uye: { ad: "Yeni", eposta: "yeni@example.com", saglayici: "google" }, ...(S.girisHak ? { hak: { durum: S.girisHak } } : {}) });
@@ -558,20 +565,37 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     // [ad, üye mi, hak, kişiler, Plus mı, internet yok mu]
     const DURUM = [["girişsiz", 0, null, [], 0], ["yeni hesap", 1, HK(), [], 0], ["jetonu bitmiş üye", 1, HK({ manken: M(0, 3) }), YOK, 0], ["aylık Plus, avatarlı", 1, HK({ plus: true, plusBitis: T0 + 20 * 864e5, plusUrun: "plus_aylik", plusYer: "ios", manken: M(80, 100) }), AV, 1],
       ["yıllık Plus, avatarsız", 1, HK({ plus: true, plusBitis: T0 + 300 * 864e5, plusUrun: "plus_yillik", plusYer: "android", manken: M(0, 100), jeton: 20 }), YOK, 1], ["süresi bitmiş Plus, avatarlı", 1, HK({ plusBitis: T0 - 5 * 864e5, jeton: 7 }), AV, 0], ["hediye Plus", 1, HK({ plus: true, plusBitis: T0 + 5 * 864e5, manken: M(100, 100) }), AV, 1], ["internetsiz üye", 1, HK({ jeton: 4 }), AV, 0, 1], ["internetsiz girişsiz", 0, null, [], 0, 1]];
-    const EKRAN = ["/", "/kategoriler", "/ara", "/dipbu?k=all", "URUN", "/favoriler", "/sepet", "/ai", "/profil", "/kisi/k1", "/kisi/yeni", "/adres", "/adres/yeni", "/bildirimler", "/gizlilik", "/kosullar", "/magazalar", "/kampanyalar", "/marka/koton", "/boyle-bir-sayfa-yok"];
+    const EKRAN = ["/", "/kategoriler", "/ara", "/dipbu?k=all", "URUN", "/favoriler", "/sepet", "/ai", "/profil", "/kisi/k1", "/kisi/yeni", "/adres", "/adres/yeni", "/bildirimler", "/gorseller", "/iletisim", "/izinler", "/gizlilik", "/kosullar", "/magazalar", "/kampanyalar", "/marka/koton", "/boyle-bir-sayfa-yok"];
     const BOZUK = /undefined|\bNaN\b|\[object |\bnull\b|Invalid Date|\bInfinity\b/;
     for (const pl of ["ios", "android", "web"]) for (let i = 0; i < DURUM.length; i += 3) bolum(24, async () => { if (katVar) for (const [ad, uye, H, kisiler, plus, agYok] of DURUM.slice(i, i + 3)) {
       const kac = [], t = await ac("/", w => { w.DIPBU_TEST = {}; if (pl !== "web") w.Capacitor = { isNativePlatform: () => true, getPlatform: () => pl, Plugins: {} }; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (uye) { w.localStorage.setItem("ir-uye", UY); w.localStorage.setItem("ir-hak", JSON.stringify(Object.assign({ at: T0 }, H))); } w.localStorage.setItem("ir-kisiler", JSON.stringify(kisiler));
         w.addEventListener("unhandledrejection", e => kac.push("yakalanmayan: " + String(e.reason).slice(0, 120)));
-        w.fetch = async u => { if (agYok) throw new w.TypeError("Failed to fetch"); const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) }); return y === "/hak/durum" && H ? J(200, H) : y === "/uye/veri" && uye ? J(200, { veri: {}, surum: 0, uye: { ad: "Deneme", eposta: "deneme@example.com", saglayici: "apple" } }) : J(404, { hata: "yok" }); }; });
+        w.fetch = async u => { if (agYok) throw new w.TypeError("Failed to fetch"); const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) }); return y === "/hak/durum" && H ? J(200, H) : y === "/uye/veri" && uye ? J(200, { veri: {}, surum: 0, uye: { ad: "Deneme", eposta: "deneme@example.com", saglayici: "apple" } }) : y === "/uye/galeri" && uye ? J(200, { l: [{ id: "a".repeat(32), at: T0, tur: "kendinde", u: { s: "koton", p: "elbise", u: "https://www.koton.com/deneme-1/", n: "Deneme", img: "https://ktnimg2.mncdn.com/a.jpg" } }] }) : J(404, { hata: "yok" }); }; });
       const git = async y => { if (pl === "web") { t.w.history.pushState(null, "", y); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); } else t.w.location.hash = "#" + y; await bekle(350); }, sheet = () => (t.d.getElementById("sheet") || {}).textContent || "";
       const metin = k => { const c = k.cloneNode(true); c.querySelectorAll("script,style").forEach(x => x.remove()); return c.textContent; }, x = t.w.DEALS.find(d => d.p === "pantolon" && (d.g || []).join() === "erkek" && d.img), pid = x && t.w.DIPBU_TEST.bil.pidOf(x.u);
-      for (const e of EKRAN) { await git(e === "URUN" ? "/dipbu?p=" + pid : e); const a = t.d.getElementById("app"), m = metin(a), b = BOZUK.exec(m); if (t.d.querySelector(".hata-ekrani")) kac.push(e + " hata ekranı"); if (m.trim().length < 15) kac.push(e + " boş"); if (b) kac.push(e + " «" + m.slice(Math.max(0, b.index - 40), b.index + 40) + "»"); }
+      for (const e of EKRAN) { await git(e === "URUN" ? "/dipbu?p=" + pid : e); const a = t.d.getElementById("app"), m = metin(a), b = BOZUK.exec(m); if (t.d.querySelector(".hata-ekrani")) kac.push(e + " hata ekranı"); if (m.trim().length < 15 && !a.querySelector(".gal-g")) kac.push(e + " boş"); if (b) kac.push(e + " «" + m.slice(Math.max(0, b.index - 40), b.index + 40) + "»"); }
       // Jeton ekranı: yalnız kendi durumunun metni
       await git("/profil"); t.w.DIPBU_TEST.hak.jeton(); await bekle(300); const j = sheet(), jb = BOZUK.exec(j); if (jb) kac.push("jeton «" + j.slice(Math.max(0, jb.index - 40), jb.index + 40) + "»"); if (!j.trim()) kac.push("jeton penceresi boş"); if (uye && /Dipbu Plus üyesisin/.test(j) !== !!plus) kac.push("jeton ekranı yanlış durum: " + j.slice(0, 160));
       if (t.w.DIPBU_TEST.hak.durum() && !uye && t.w.DIPBU_TEST.hak.durum().plus) kac.push("girişsizde Plus");
       bak("durum × ekran (" + pl + "): " + ad + ", " + (EKRAN.length + 1) + " ekran", kac.length === 0 && t.hatalar.length === 0, kac.concat(t.hatalar).slice(0, 6).join(" · ")); t.w.close();
     } }); }
+  /* Dipbu sunucusuna ulaşılamıyor ama katalog açık (24 Aralık 2026: Turkcell aile süzgeci API adresini engelliyordu). Cevap kopar ya da süzgecin
+     uyarı sayfası gelir: ekranlar ayakta, favori cihazda kalır, giriş nedenini söyler, para alınmaz; bağlantı gelince satın alma çalışır */
+  for (const [ad, uyari] of [["bağlantı kopuyor", 0], ["süzgecin uyarı sayfası geliyor", 1]]) bolum(20, async () => { if (katVar) {
+    const kac = [], T0 = Date.now(), H = { plus: false, plusBitis: 0, odeme: true, jeton: 4, hediye: 0, uye: true, manken: { kalan: 7, sinir: 3, ek: 4, yenilenme: T0 + 2e8 }, foto: { kalan: 25, sinir: 25, yenilenme: T0 + 8e7 } }; let kapali = true, al = 0, bitti = 0;
+    const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "apple" })); w.localStorage.setItem("ir-hak", JSON.stringify(Object.assign({ at: T0 }, H)));
+      w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuSatin: { urunler: async () => ({ urunler: [{ urun: "jeton_20", fiyat: "49,99 TL" }, { urun: "plus_aylik", fiyat: "99,99 TL" }, { urun: "plus_yillik", fiyat: "699,99 TL" }] }), sahip: async () => ({ islemler: [] }), bekleyenler: async () => ({ islemler: [] }), satinAl: async o => { al++; return { urun: o.urun, islem: "77" }; }, bitir: async () => { bitti++; } } } };
+      w.addEventListener("unhandledrejection", e => kac.push("yakalanmayan: " + String(e.reason).slice(0, 120)));
+      w.fetch = async u => { if (/dipbu\.app\/api\//.test(String(u)) && kapali) { if (!uyari) throw new w.TypeError("Failed to fetch"); return { ok: true, status: 200, headers: { get: () => "text/html" }, json: async () => { throw new SyntaxError("Unexpected token <"); }, text: async () => "<html>Engellendi</html>" }; }
+        const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) }); return y === "/hak/durum" ? J(200, H) : y === "/hak/satin" ? J(200, { durum: Object.assign({}, H, { jeton: 24 }) }) : J(404, { hata: "yok" }); }; });
+    const git = async y => { t.w.location.hash = "#" + y; await bekle(400); }, dok = async s => { const e = t.d.querySelector(s); if (!e) return kac.push("düğme yok " + s); e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(600); }, tst = () => (t.d.getElementById("toast") || t.d.querySelector(".toast") || {}).textContent || "";
+    for (const e of ["/", "/dipbu?k=all", "/favoriler", "/sepet", "/ai", "/profil", "/bildirimler", "/gorseller", "/kisi/yeni"]) { await git(e); const a = t.d.getElementById("app"); if (t.d.querySelector(".hata-ekrani")) kac.push(e + " hata ekranı"); if (a.textContent.trim().length < 15) kac.push(e + " boş"); if (/undefined|Unexpected token|Failed to fetch/.test(a.textContent)) kac.push(e + " ham hata"); }
+    await git("/dipbu?k=all"); await dok("[data-like]"); if (JSON.parse(t.w.localStorage.getItem("ir-like") || "[]").length !== 1) kac.push("favori cihazda kalmadı"); if (!t.w.localStorage.getItem("ir-uye")) kac.push("oturum silindi");
+    await git("/profil"); t.w.DIPBU_TEST.hak.jeton(); await bekle(500); const btn = t.d.querySelector('#sheet [data-satin="jeton_20"]') || t.d.querySelector("#sheet [data-jeton-al], #sheet [data-satin]"); if (!btn) kac.push("satın alma düğmesi yok: " + t.d.getElementById("sheet").innerHTML.slice(0, 600));
+    else { const bas = async () => { (t.d.querySelector('#sheet [data-satin="jeton_20"]') || btn).dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(900); }; await bas(); if (al) kac.push("sunucu yokken ödeme alındı"); if (!/ödeme alınmadı/.test(tst())) kac.push("ödeme yazısı: " + tst()); kapali = false; await bas(); if (al !== 1 || bitti !== 1 || t.w.DIPBU_TEST.hak.durum().jeton !== 24) kac.push("bağlantı gelince alınamadı " + [al, bitti, tst()]); kapali = true; }
+    t.w.DIPBU_TEST.uye && t.w.DIPBU_TEST.uye.giris && await t.w.DIPBU_TEST.uye.giris("google", "belge", "Yeni"); await bekle(300); if (!/bağlan|Bağlantı/i.test(tst())) kac.push("giriş yazısı: " + tst());
+    bak("sunucuya ulaşılamıyor, katalog açık (" + ad + "): ekranlar ayakta, para alınmaz, giriş nedenini söyler", kac.length === 0 && t.hatalar.length === 0, kac.concat(t.hatalar).slice(0, 6).join(" · ")); t.w.close();
+  } });
   // Mankende gör istemi: çanta tek yerde (elde, öteki el belde; bel ve sırt çantası kendi yerinde); aynı rolden iki ürün modele gitmez
   bolum(2, async () => { {
     const os = require("os"), gecici = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "mnk-")), "manken.mjs");
@@ -727,6 +751,73 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     bak("Dipbu onaylı süzgeci: düşüşü ölçülmeyen ürün gelmez", !!kart(o, "DENEMEC") && !kart(o, "DENEMEA") && !kart(o, "DENEMEB"), o.kart() + " kart");
     o.w.close();
   } });
+  /* Görsellerim (24 Aralık 2026): kendiliğinden kayıt için giden tarif, liste, ürüne ve kombine dönüş, seçerek silme, çıkışta iz kalmaması.
+     Sunucu tarafı: tools/galeri-testi.mjs. */
+  bolum(9, async () => {
+    const IMG = "https://dipbu.app/api/manken/", N = c => c.repeat(32), UYE = JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" });
+    const u = { id: "x", s: "koton", p: "elbise", u: "https://www.koton.com/deneme-elbise-1/", n: "Deneme Elbise", b: "Koton", img: "https://ktnimg2.mncdn.com/a.jpg" }, P = (k, i) => ({ pc: { kategori: k, arama: k, ana: true }, u: "https://www.koton.com/" + i + "/", s: "koton", img: "https://ktnimg2.mncdn.com/" + i + ".jpg", n: "Deneme " + i, b: "Koton" });
+    const L0 = () => [{ id: N("a"), at: 3, tur: "kendinde", kisi: "k1", u }, { id: N("b"), at: 2, tur: "manken", kul: ["https://ktnimg2.mncdn.com/ust.jpg", "https://ktnimg2.mncdn.com/alt.jpg"], k: { t: "Ofis <b>kombini</b>", cins: "kadin", cc: "", butce: 0, ortam: "gunluk", k: "", slotlar: [P("gomlek", "ust"), P("pantolon", "alt")] } }, { id: N("c"), at: 1, tur: "manken", u }];
+    const kur = (S, giris) => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (giris) w.localStorage.setItem("ir-uye", UYE);
+      w.fetch = async (a, o) => { const y = String(a).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
+        if (y === "/uye/galeri") { S.n = (S.n || 0) + 1; return S.hata ? J(500, { hata: "x" }) : J(200, { l: S.l }); }
+        if (y === "/uye/galeri/sil") { S.sil = JSON.parse(o.body); S.l = S.l.filter(g => !S.sil.idler.includes(g.id)); return J(200, { ok: true }); }
+        return y === "/uye/veri" ? J(200, { veri: {}, surum: 0 }) : J(404, { hata: "yok" }); }; };
+    const tik = async (t, s, ms) => { const e = typeof s === "string" ? t.d.querySelector(s) : s; if (!e) return; e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 250); }, git = async (t, y) => { t.w.history.pushState(null, "", y); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(500); };
+    const S = { l: L0() }, t = await ac("/profil", kur(S, true)), app = () => t.d.getElementById("app"), sh = () => t.d.getElementById("sheet"), g = () => [...t.d.querySelectorAll(".gal-g")]; await bekle(400);
+    const sat = t.d.querySelector(".gal-satir"); bak("görsellerim: profilde satır, sayı ve son görsel", !!sat && /Görsellerim3/.test(sat.textContent) && sat.querySelector("img").src === IMG + N("a") + ".jpg", sat && sat.outerHTML);
+    await git(t, "/gorseller"); bak("görsellerim: yeniden eskiye üç görsel, fiyat yazmaz", g().length === 3 && g()[0].dataset.galAc === N("a") && !/TL/.test(app().textContent), app().textContent);
+    await tik(t, g()[0]); const ug = sh() && sh().querySelector("a.btn"), pid = t.w.DIPBU_TEST.bil.pidOf(u.u); bak("görsellerim: ürün görselinden ürüne gidilir (güncel fiyat ürün sayfasında)", !!ug && ug.textContent === "Ürüne git" && ug.getAttribute("href").includes("p=" + pid) && /mz=koton/.test(ug.getAttribute("href")) && /kt=elbise/.test(ug.getAttribute("href")) && /temsili/.test(sh().textContent) && !/TL/.test(sh().textContent), ug && ug.outerHTML);
+    await tik(t, "#sheet [data-close-sheet]", 350); await tik(t, g()[1]); bak("görsellerim: kombinde ürünler ve Kombini aç; ad düz yazı olarak basılır", sh().querySelectorAll(".mnk-su a").length === 2 && !!sh().querySelector("[data-gal-kombin]") && !sh().querySelector("h2 b"), sh() && sh().textContent);
+    await tik(t, "[data-gal-kombin]", 900); const kb = JSON.parse(t.w.localStorage.getItem("ir-ai") || "{}").kb; bak("görsellerim: Kombini aç aynı ürünlerle AI'da kurar, görseli hazır", t.w.location.pathname === "/ai" && !!kb && kb.slotlar.map(s => s.u).join() === "https://www.koton.com/ust/,https://www.koton.com/alt/" && kb.mnk && kb.mnk.resim === IMG + N("b") + ".jpg", t.w.location.pathname + JSON.stringify(kb));
+    await git(t, "/gorseller"); await tik(t, "[data-gal-sec]"); await tik(t, g()[0]); await tik(t, g()[2]); const dg = t.d.querySelector(".actionbar [data-gal-sil]"); bak("görsellerim: seçince pencere açılmaz, sayı düğmede", !sh() && !!dg && dg.textContent === "Sil (2)", dg && dg.textContent);
+    await tik(t, dg); bak("görsellerim: silmeden önce sorar", /2 görsel silinsin mi/.test(sh().textContent) && !S.sil); await tik(t, "[data-gal-sil-onay]", 400); bak("görsellerim: yalnız seçilenler silinir", S.sil.idler.sort().join() === [N("a"), N("c")].join() && g().length === 1 && g()[0].dataset.galAc === N("b") && !t.d.querySelector(".actionbar"), JSON.stringify(S.sil));
+    bak("görsellerim: liste cihazda saklanmaz", !Object.keys(t.w.localStorage).some(k => (t.w.localStorage.getItem(k) || "").includes("Deneme Elbise")));
+    const tr = t.w.DIPBU_TEST.galeri.tarif({ tek: Object.assign({ eff: 100, old: 200 }, u) }); bak("görsellerim: üretim isteğiyle giden tarifte fiyat yok", JSON.stringify(Object.keys(tr.u).sort()) === '["b","id","img","n","p","s","u"]', JSON.stringify(tr));
+    await git(t, "/profil"); await tik(t, "#app [data-uye-cikis]", 500); if (sh() && sh().querySelector("[data-uye-cikis]")) await tik(t, "#sheet [data-uye-cikis]", 500); await git(t, "/gorseller"); bak("görsellerim: çıkınca bellekte de ekranda da kalmaz", !t.w.localStorage.getItem("ir-uye") && !t.w.DIPBU_TEST.galeri.durum() && !t.d.querySelector(".gal-g") && /Giriş yap/.test(app().textContent), app().textContent.slice(0, 200));
+    bak("görsellerim: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
+    const H = { hata: 1 }, e = await ac("/gorseller", kur(H, true)); await bekle(1500); const n0 = H.n; bak("görsellerim: okunamazsa söyler, durmadan yeniden istemez", /yüklenemedi/.test(e.d.getElementById("app").textContent) && n0 <= 2, n0); H.hata = 0; H.l = L0(); await tik(e, "[data-yeniden]", 1200); bak("görsellerim: Yeniden dene listeyi getirir", e.d.querySelectorAll(".gal-g").length === 3, H.n); e.w.close();
+    { const K = { l: L0() }, k = await ac("/gorseller", kur(K, true)); await bekle(400); const ks = () => [...k.d.querySelectorAll(".gal-g")].filter(x => !x.hidden), hata = i => k.d.querySelectorAll(".gal-g img")[i].dispatchEvent(new k.w.Event("error")), net = v => Object.defineProperty(k.w.navigator, "onLine", { value: v, configurable: true });
+      net(false); [0, 1, 2].forEach(hata); await bekle(200); bak("görsellerim: internet kesikken görseller açılmasa da liste durur", ks().length === 3, ks().length);
+      net(true); hata(0); await tik(k, "[data-gal-sec]"); await tik(k, "[data-gal-hepsi]"); const kd = k.d.querySelector(".actionbar [data-gal-sil]"); bak("görsellerim: internet varken açılmayan görsel gizlenir, Tümünü seç'e girmez", ks().length === 2 && !!kd && kd.textContent === "Sil (2)", ks().length + (kd ? kd.textContent : ""));
+      hata(0); await bekle(200); hata(0); await bekle(300); bak("görsellerim: hiçbiri açılmazsa boş sayfa değil, Yeniden dene çıkar", /yüklenemedi/.test(k.d.getElementById("app").textContent) && !!k.d.querySelector("[data-yeniden]"), k.d.getElementById("app").textContent);
+      k.w.dispatchEvent(new k.w.Event("online")); await bekle(400); bak("görsellerim: bağlantı gelince hepsi geri gelir", ks().length === 3 && k.hatalar.filter(h => !/Could not load script/.test(h)).length === 0, ks().length + k.hatalar.join()); k.w.close(); }
+    const B = { l: [] }, b = await ac("/gorseller", kur(B, true)); await bekle(400); bak("görsellerim: boşken ne yapılacağı yazar", /Henüz görselin yok/.test(b.d.getElementById("app").textContent) && !b.d.querySelector("[data-gal-sec]")); b.w.close();
+    const G = {}, c = await ac("/gorseller", kur(G)); bak("görsellerim: girişsiz istek gitmez, giriş istenir", !G.n && /Giriş yap/.test(c.d.getElementById("app").textContent)); await git(c, "/profil"); bak("görsellerim: girişsiz profilde satır yok", !c.d.querySelector(".gal-satir")); c.w.close();
+  });
+  /* Kişisel veri (24 Aralık 2026): avatar silinince o kişinin avatarıyla üretilen Kendinde gör görselleri de silinir, rıza kaydedilir,
+     Plus'ı biten de silebilir; yapay zekâ görselinde makineyle okunan işaret var. Bellekte sahte Durable Object ile, ağa çıkmaz. */
+  bolum(12, async () => {
+    const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "av-")), oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8"), url = f => require("url").pathToFileURL(path.join(d, f)).href;
+    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js")); fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
+    const DO = "class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }\n";
+    fs.writeFileSync(path.join(d, "manken.js"), DO + oku("manken.js").replace(/^import .*$/gm, ""));
+    fs.writeFileSync(path.join(d, "avatar.js"), DO + 'const kimlikBul = async (r, e) => e.K, defter = e => e.D, hakAl = async () => ({ izin: true, k: "u:1" }), hakTamam = async () => null, hakGeri = async () => {}, hakTuket = async () => {}, dakikaAnahtari = async () => "x";\n' + oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, ""));
+    const A = await import(url("avatar.js")), M = await import(url("manken.js"));
+    const ns = (Sinif, env) => { const m = new Map(), depo = new Map(); return { depo, idFromName: n => n, get(n) { if (!m.has(n)) { const h = new Map(); depo.set(n, h); m.set(n, new Sinif({ storage: {
+      get: async k => Array.isArray(k) ? new Map(k.filter(x => h.has(x)).map(x => [x, h.get(x)])) : h.get(k), put: async (k, v) => { if (typeof k === "object") Object.entries(k).forEach(([a, b]) => h.set(a, b)); else h.set(k, v); }, delete: async k => { [].concat(k).forEach(x => h.delete(x)); }, deleteAll: async () => h.clear(),
+      list: async o => new Map([...h].filter(([k]) => !o || !o.prefix || k.startsWith(o.prefix))), setAlarm: async () => {}, deleteAlarm: async () => {}, getAlarm: async () => null } }, env)); } return m.get(n); } }; };
+    const env = { K: { uye: "1", kim: "u:1" }, D: { durum: async () => ({ plus: env.plus }) }, plus: true, IMAGES: {}, AI: {} }; env.AVATAR = ns(A.Avatar, env); env.MANKEN = ns(M.Manken, env);
+    const iste = async (yol, g) => { const r = await A.avatarUcu({ method: "POST", json: async () => g }, env, new URL("https://a.test" + yol), (o, s) => ({ o, s }), "x"); return r; };
+    const D = env.AVATAR.get("h|u:1"), T = "a".repeat(32), T2 = "b".repeat(32), kur = async (t, g) => { await env.AVATAR.get("t|" + t).gorselYaz(new Uint8Array([255, 216, 1]), true); await D.adayYaz("ben", [t], "kadin"); const r = await iste("/avatar/sec", { kisi: "ben", aday: 0 }); if (g) { env.MANKEN.get("k|" + g); env.MANKEN.depo.get("k|" + g).set("img", 1); await D.gorselEkle("ben", g); } return r; };
+    const dolu = g => env.MANKEN.depo.get("k|" + g).size > 0;
+    await kur(T, "g1"); const once = dolu("g1"); await D.gorselEkle("es", "g9"); env.MANKEN.get("k|g9"); env.MANKEN.depo.get("k|g9").set("img", 1);
+    await kur(T2, "g2"); bak("avatar yenilenince eski avatar silinir, Görsellerim'deki görseller durur", once && dolu("g1") && !env.AVATAR.depo.get("t|" + T).size && dolu("g2") && dolu("g9"));
+    env.plus = false; const s1 = await iste("/avatar/sil", { kisi: "ben" }); bak("avatar silme: Plus bitmiş olsa da çalışır, Kendinde gör görselleri de silinir", s1.s === 200 && !dolu("g1") && !dolu("g2") && !env.AVATAR.depo.get("t|" + T2).size && !(await D.oku("ben")) && dolu("g9"), JSON.stringify(s1));
+    await D.rizaYaz("ben", "2026-12-24"); const rz = env.AVATAR.depo.get("h|u:1").get("r:ben"); await A.avatarHesapSil(env, "u:1");
+    bak("hesap silinince bütün Kendinde gör görselleri ve rıza kaydı da silinir", !!rz && rz.v === "2026-12-24" && rz.at > 0 && !dolu("g9") && env.AVATAR.depo.get("h|u:1").size === 0);
+    const J = new Uint8Array([255, 216, 255, 224, 0, 4, 1, 2, 255, 219, 7]), i = M.aiIsaret(J), yz = Buffer.from(i).toString("latin1"), n = i[10] * 256 + i[11];
+    bak("yapay zekâ görselinde makineyle okunan işaret var, görüntü verisi değişmez", yz.includes("digitalsourcetype/trainedAlgorithmicMedia") && i[8] === 255 && i[9] === 225 && i[10 + n] === 255 && i[11 + n] === 219 && i[12 + n] === 7 && M.aiIsaret(new Uint8Array([1, 2])).length === 2);
+  });
+  // İzinler verildiği kadar kolay geri alınır; İletişim, Gizlilik ve Koşullar'da yasal bölümler
+  bolum(6, async () => {
+    const t = await ac("/izinler", w => { w.localStorage.setItem("ir-consent", '"yes"'); w.localStorage.setItem("ir-foto-izin", "1"); }), b = k => t.d.querySelector('[data-izin="' + k + '"]');
+    const ilk = [b("foto"), b("olcum")].map(x => x && x.getAttribute("aria-checked")).join(), bas = t.d.querySelectorAll('[data-izin]').length; for (const k of ["foto", "olcum"]) { if (b(k)) b(k).dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(100); }
+    bak("izinler: Profil > İzinlerim'de açık görünür, tek dokunuşla geri alınır", bas === 2 && ilk === "true,true" && !JSON.parse(t.w.localStorage.getItem("ir-foto-izin")) && t.w.localStorage.getItem("ir-consent") === '"no"' && t.w["ga-disable-" + t.w.SITE.ga4] === true && b("olcum").getAttribute("aria-checked") === "false", ilk + " " + t.w.localStorage.getItem("ir-consent"));
+    t.w.close(); const u = await ac("/profil", w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; w.fetch = async () => { throw new Error("yok"); }; }); u.w.location.hash = "#/gizlilik"; await bekle(600); const yz = u.d.body.textContent;
+    bak("gizlilik (uygulama): veri sorumlusu, hukuki dayanak, aktarım ve KVKK m.11 hakları yazar", ["Veri sorumlusu", "Hangi hukuki dayanakla", "Kimlere aktarılır", "KVKK m.11", "30 gün"].every(x => yz.includes(x)), yz.slice(0, 200)); u.w.close();
+    const g = fs.readFileSync(path.join(ROOT, "gizlilik.html"), "utf8"); bak("gizlilik.html aynı bölümleri taşır", ["<!--satici-->", "Hangi hukuki dayanakla", "Kimlere aktarılır", "KVKK m.11"].every(x => g.includes(x)) && !/anonim kullanım/.test(g));
+    const i = await ac("/iletisim"); bak("iletişim sayfası açılır, e-posta yazar", /info@dipbu\.app/.test(i.d.body.textContent) && /Satın alma adımları/.test(i.d.body.textContent)); i.w.close();
+  });
   // Kullanım ölçümü: izin verilmeden hiçbir Google betiği yüklenmemeli; "Kabul" denince yüklenmeli, "Reddet" denince asla
   bolum(6, async () => { {
     const t = await ac("/");
@@ -2136,7 +2227,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       w.google = { accounts: { id: { initialize() {}, renderButton(el) { el.textContent = "Google ile devam et"; } } } };
       let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: { google: "test-web.apps.googleusercontent.com", apple: "app.dipbu.web" } }); } });
       w.fetch = async (u, o) => {
-        const yol = String(u).replace(/^https:\/\/[^/]+/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null;
+        const yol = String(u).replace(/^https:\/\/[^/]+(\/api(?=\/))?/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null;
         if (!/\/uye\//.test(yol)) return { ok: false, status: 404, json: async () => ({}) };
         istek.push([y, yol, g, (o && o.headers && o.headers.authorization) || ""]);
         const J = (st, j) => ({ ok: st < 300, status: st, json: async () => j });
@@ -2197,7 +2288,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   bolum(32, async () => { {
     const DEPO = new Map(); let v = 0, birak = null; const istek = [];   // sunucu: id → { v, s } (s boş: silinmiş)
     const once = (depo, yolla) => w => { w.DIPBU_TEST = { modelZorla: !!yolla }; w.localStorage.clear(); Object.keys(depo || {}).forEach(k => w.localStorage.setItem(k, JSON.stringify(depo[k])));
-      w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+/, ""), g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j });
+      w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+(\/api(?=\/))?/, ""), g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j });
         if (/asistan/.test(yol)) { await new Promise(r => { birak = r; }); return J({ niyet: "urun", cinsiyet: "kadin", arama: "siyah bot", cevap: "Geç cevap", oneriler: [], parcalar: [] }); }
         if (yol === "/uye/giris") return J({ oturum: "o.i", uye: { ad: "Ali", eposta: "ali@ornek.com", saglayici: "google" } });
         if (yol === "/uye/veri") return J(o.method === "PUT" ? { surum: 1 } : { veri: {}, surum: 0, uye: {} });
@@ -2267,8 +2358,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   bolum(30, async () => { {
     const HESAP = {}, cagri = []; let ag = true, dusuk = false, gec = null;
     const bos = () => ({ veri: {}, surum: 0, soh: [] }), AD = { ali: "Ali Yılmaz", ece: "Ece Kaya" };
-    const sahte = w => { w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null, kim = ((o && o.headers && o.headers.authorization) || "").slice(7), H = HESAP[kim], J = (j, st) => ({ ok: !st, status: st || 200, json: async () => j });
-      if (!ag) throw new Error("ağ yok"); if (!/dipbu-api/.test(String(u))) return J({}, 404);
+    const sahte = w => { w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+(\/api(?=\/))?/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null, kim = ((o && o.headers && o.headers.authorization) || "").slice(7), H = HESAP[kim], J = (j, st) => ({ ok: !st, status: st || 200, json: async () => j });
+      if (!ag) throw new Error("ağ yok"); if (!/dipbu\.app\/api\/|dipbu-api\./.test(String(u))) return J({}, 404);
       cagri.push([y, yol, g, kim]);
       if (yol === "/uye/giris") { HESAP[g.token] = HESAP[g.token] || bos(); return J({ oturum: g.token, uye: { ad: AD[g.token], eposta: g.token + "@ornek.com", saglayici: "google" } }); }
       if (/^\/uye\//.test(yol) && (dusuk || !H)) return J({ oturum: false }, 401);
@@ -2295,7 +2386,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const hata = [];
 
     // 1) Uygulama: adres ve sepet yalnız cihazda, önce söylenir; Vazgeç dokunmaz; onaylayınca her şey gider
-    HESAP.ali = bos(); const a = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES, "ir-cart": [{ u: "https://www.koton.com/x", sz: "M" }], "ir-alarm": [], "ir-push": { ok: 1, kam: 0, sor: 1, ilk: 1, t: ["u_eski"], g: ["x", Date.now()] } }, VERI), true); hata.push(a);
+    HESAP.ali = bos(); const a = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES, "ir-cart": [{ u: "https://www.koton.com/x", sz: "M" }], "ir-alarm": [{ s: "koton", b: "g:M", k: "kadin", t: 5 }, { s: "taninmayan-magaza", b: "a:42", k: "erkek", t: 6 }], "ir-push": { ok: 1, kam: 0, sor: 1, ilk: 1, t: ["u_eski"], g: ["x", Date.now()] } }, VERI), true); hata.push(a);
     await a.w.DIPBU_TEST.uye.esitle(true); await git(a, "/profil");
     a.w.localStorage.setItem("ir-recent", '["alinin araması"]');
     { const cs = [...a.d.querySelectorAll("#app [data-uye-cikis]")], sl = a.d.querySelector("#app [data-uye-sil]"), kart = e => e && e.closest(".p-card"); bak("profil: Çıkış yap altta, kırmızı, silme satırlarının üstünde ve ayrı kartta", cs.length === 1 && cs[0].classList.contains("danger") && !!sl && kart(cs[0]) !== kart(sl) && !!(cs[0].compareDocumentPosition(a.d.querySelector("#app [data-reset]")) & 4) && !!(a.d.querySelector('#app a[href="#/kosullar"], #app a[href="/kosullar"]').compareDocumentPosition(cs[0]) & 4)); }
@@ -2313,6 +2404,11 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await tik(a, "[data-uye-cikis]"); bak("çıkış: silinecek yerel bilgi yoksa sorulmadan çıkılır", !pencere(a) && !a.w.localStorage.getItem("ir-uye"), pencere(a));
     await a.w.DIPBU_TEST.uye.giris("google", "ali", ""); await bekle(400); await git(a, "/profil");
     bak("yeniden giriş: kişi, avatar, favori, kombin ve sohbet geri gelir", /Alicanım/.test(metin(a)) && metin(a).includes("Alicanım") && !!a.d.querySelector('.kisi-yuz img') && /alinin-favorisi/.test(a.w.localStorage.getItem("ir-like")) && /Alinin kombini/.test(a.w.localStorage.getItem("ir-kombinler")) && /Alinin sohbeti/.test(a.w.localStorage.getItem("ir-sohbet")));
+    { const al = () => JSON.parse(a.w.localStorage.getItem("ir-alarm") || "[]").map(x => x.s + x.b).join(), D = a.w.DIPBU_TEST, g = D.hak.alarmlar();
+      bak("yeniden giriş: özel alarm da geri gelir; tanınmayan mağazanınki gösterilmez ama hesaptan silinmez", al() === "kotong:M,taninmayan-magazaa:42" && g.length === 1 && g[0].s === "koton" && HESAP.ali.veri.alarm.length === 2, al());
+      const v0 = HESAP.ali.surum; await D.uye.esitle(true); bak("özel alarm: değişiklik yokken hesaba boşuna yazılmaz", HESAP.ali.surum === v0);
+      delete HESAP.ali.veri.alarm; await D.uye.esitle(true); bak("özel alarm: alanı bilmeyen sunucu cihazdaki alarmı sildirmez", al().includes("koton") && HESAP.ali.veri.alarm.length === 2, al());
+      HESAP.ali.veri.alarm = HESAP.ali.veri.alarm.filter(x => x.s !== "koton"); HESAP.ali.surum++; await D.uye.esitle(true); bak("özel alarm: başka cihazda silinince burada da silinir", !al().includes("koton") && !D.hak.alarmlar().length, al()); }
     // 3) Son dakika değişikliği çıkıştan önce hesaba yazılır; geç gelen bildirim cevabı çıkıştan sonra geri yazılmaz
     let birak; gec = new Promise(r => { birak = r; }); a.w.DIPBU_TEST.bil.cek(true);
     const fb = a.d.createElement("button"); fb.dataset.like = "https://www.koton.com/son-dakika"; a.d.body.appendChild(fb); fb.click(); await bekle(50); await git(a, "/profil"); a.d.querySelectorAll("#sheet [data-close-sheet]").forEach(e => e.click()); await bekle(300);
@@ -2356,11 +2452,11 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const istek = [];
     let manken = () => ({ st: 429, j: LIMIT("manken", false) }), kombin = () => ({ st: 429, j: LIMIT("foto", false) });
     const sahteFetch = w => async (u, o) => {
-      const s = String(u), yol = s.replace(/^https:\/\/[^/]+/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, h = (o && o.headers) || {};
+      const s = String(u), yol = s.replace(/^https:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, h = (o && o.headers) || {};
       const J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
-      if (/dipbu-api/.test(s)) { istek.push({ yol, g, h }); }
-      if (/dipbu-api/.test(s) && yol === "/manken") { if (g && g.varsa) return J(200, { yok: 1 }); const r = manken(); return J(r.st, r.j); }
-      if (/dipbu-api/.test(s) && yol === "/kombin") { const r = kombin(); return J(r.st, r.j); }
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(s)) { istek.push({ yol, g, h }); }
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(s) && yol === "/manken") { if (g && g.varsa) return J(200, { yok: 1 }); const r = manken(); return J(r.st, r.j); }
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(s) && yol === "/kombin") { const r = kombin(); return J(r.st, r.j); }
       if (yol === "/hak/olay") return J(200, { ok: true });
       if (yol === "/hak/durum") return J(200, HAK0({ davet: true }));
       if (yol === "/hak/davet" && g && g.kod === "INCELEME-TEST") return J(200, { ok: true, plus: true, gun: 30, durum: HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
@@ -2371,7 +2467,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       if (yol === "/uye/donus/sonuc") return J(200, { saglayici: "google", token: "sahte-belge", ad: "" });
       if (yol === "/uye/giris") return J(200, { oturum: "oturum.y", uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: g.saglayici }, yeni: true, hak: { hediye: 0, durum: HAK0({ uye: true, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 } }) } });
       if (yol === "/uye/veri") return (o && o.method) === "PUT" ? J(200, { surum: 1 }) : J(200, { veri: {}, surum: 0, uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: "google" } });
-      if (/dipbu-api/.test(s)) return J(404, { hata: "yok" });
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(s)) return J(404, { hata: "yok" });
       // Uygulamada veri dosyaları da fetch ile gelir: diskten
       const p = path.join(ROOT, s.replace(/^https?:\/\/[^/]+\//, "").split("?")[0]); const var_ = fs.existsSync(p) && !fs.statSync(p).isDirectory();
       return { ok: var_, status: var_ ? 200 : 404, text: async () => var_ ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) };
@@ -2565,9 +2661,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her pazartesi 3 ücretsiz jeton/.test(sh.textContent) &&
         !!sh.querySelector('[data-uye-giris="apple"]') && !!sh.querySelector('[data-uye-giris="google"]') && istek.filter(i => i.yol === "/manken").length === n0, sh ? sh.textContent.slice(0, 160) : "ekran yok");
       await tikla(t, '#sheet [data-uye-giris="google"]', 2600);
-      const u = acilan[0] ? new URL(acilan[0]) : null, st = u ? u.searchParams.get("state") || "" : "";
-      bak("android: Google girişi tarayıcı penceresinde (form_post, sunucu dönüşü, istek + uygulama işareti)", !!u && u.hostname === "accounts.google.com" && u.searchParams.get("client_id") === "web-istemci.apps.googleusercontent.com" &&
-        /\/uye\/donus\/google$/.test(u.searchParams.get("redirect_uri") || "") && u.searchParams.get("response_mode") === "form_post" && /^[A-Za-z0-9_-]{32}\.a$/.test(st) && u.searchParams.get("nonce") === st.split(".")[0], acilan[0] || "açılmadı");
+      const u = acilan[0] ? new URL(acilan[0]) : null, st = u ? u.searchParams.get("istek") || "" : "";
+      bak("android: Google girişi tarayıcı penceresinde (sayfayı sunucu açar; istek + uygulama işareti)", !!u && u.origin + u.pathname === "https://dipbu.app/api/uye/basla/google" && /^[A-Za-z0-9_-]{32}$/.test(st) && u.searchParams.get("k") === "a", acilan[0] || "açılmadı");
       const so = istek.filter(i => i.yol === "/uye/donus/sonuc"), gi = istek.filter(i => i.yol === "/uye/giris").slice(-1)[0];
       bak("android: belge istekle alındı, girişe gönderildi; üye ol ekranı kapandı, hesap açık", so.length >= 1 && !!gi && gi.g.token === "sahte-belge" && gi.g.saglayici === "google" && !t.d.querySelector("#sheet.open .uyeol-s") &&
         JSON.parse(t.w.localStorage.getItem("ir-uye") || "{}").oturum === "oturum.y", JSON.stringify({ so: so.length, gi: gi && gi.g }));
@@ -3059,9 +3154,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       { id: 3, tur: "kampanya", t: Date.now() - 36e5, b: "Hafta sonu", m: "Botlarda indirim", v: { yol: "#/urun/bot?k=kadin" } },
       { id: 2, tur: "kombin", t: Date.now() - 864e5, b: "Favorindeki kombin ucuzladı", m: "Ofis kombini: 900 TL → 700 TL (%22)", v: { kb: "kbt1" } },
       { id: 1, tur: "urun", t: Date.now() - 5 * 864e5, b: "Favorindeki ürün ucuzladı", m: "Koton Kazak: 1.000 TL → 800 TL (%20)", v: { p: "abc12", u: urun, s: "koton", kt: "triko" } }] });
-    const fet = w => async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) });
+    const fet = w => async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) });
       if (/^\/bildirim\//.test(y)) { istek.push({ y, g, h: o.headers }); return J(y === "/bildirim/liste" ? LISTE() : { ok: true }); }
-      if (/dipbu-api/.test(String(u))) return { ok: false, status: 404, json: async () => ({}) };
+      if (/dipbu\.app\/api\/|dipbu-api\./.test(String(u))) return { ok: false, status: 404, json: async () => ({}) };
       const p = path.join(ROOT, y.replace(/^\//, "")), v = fs.existsSync(p) && !fs.statSync(p).isDirectory(); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; };
     const once = ek => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-like", JSON.stringify([urun])); w.localStorage.setItem("ir-kombinler", JSON.stringify([KB])); w.fetch = fet(w); if (ek) ek(w); };
     const tikla = async (t, sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 300); return true; };
@@ -3084,13 +3179,37 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     t.w.history.pushState(null, "", "/bildirimler"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(400);
     await tikla(t, '.bil-r[data-bil="2"]', 700); bak("bildirim (site): kombin satırı o kombini açar", t.w.location.pathname === "/ai" && t.w.DIPBU_TEST.ai.durum().kb.kid === "kbt1", t.w.location.pathname);
     bak("bildirim (site): JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
+    // "Fiyat düştü" kutusu (site): adı yazan ürün açılır, geri Favoriler'e, bir daha geri ana sayfaya; ürün o arada tükendiyse doğrudan Favoriler
+    { const k0 = await ac("/", once()), ids = [...k0.d.querySelectorAll('.pcard[href*="p="]')].slice(0, 2).map(c => new URLSearchParams(c.getAttribute("href").split("?")[1]).get("p")), xs = ids.map(i => k0.w.DIPBU_TEST.bil.urun(i)); k0.w.close();
+      const f = await ac("/", once(w => { w.localStorage.setItem("ir-like", JSON.stringify(xs.map(x => x.u))); w.localStorage.setItem("ir-likep", JSON.stringify(Object.fromEntries(xs.map(x => [x.u, x.eff * 2])))); }));
+      const kutu = () => f.d.querySelector(".favdrop"), yer = () => f.w.location.pathname + f.w.location.search, yazi = (kutu() || {}).textContent || "", ana = yer();
+      await tikla(f, kutu(), 500); const u1 = yer(), acik = !!f.d.querySelector(".it") && f.d.querySelector(".it").textContent.includes(xs[0].n);
+      await tikla(f, ".appbar [data-back]", 500); const g1 = yer(), iki = f.d.querySelectorAll("#app .pcard").length; f.w.history.back(); await bekle(500); const g2 = yer();
+      bak("fiyat düştü kutusu: adı yazan ürün açılır, geri Favoriler'e (ikisi de orada), sonra ana sayfaya", /2 üründe fiyat düştü/.test(yazi) && yazi.includes(xs[0].n.slice(0, 20)) && u1 === "/dipbu?p=" + ids[0] && acik && g1 === "/favoriler" && iki === 2 && g2 === ana, [yazi, u1, g1, iki, g2].join(" · "));
+      const x = f.w.DIPBU_TEST.bil.urun(ids[0]); x.tuk = 1; await tikla(f, kutu(), 500); bak("fiyat düştü kutusu: ürün tükendiyse doğrudan Favoriler", yer() === "/favoriler", yer()); delete x.tuk;
+      bak("fiyat düştü kutusu: JS hatası yok", !f.hatalar.length, f.hatalar.join(" · ")); f.w.close(); }
+    // Fiyat bildirimine dokununca: ürün, altında Favoriler (iOS'ta kenardan geri eklentisi varken Favoriler bir an çizilir, sonuç aynı)
+    const fiyatBil = async (a, dokun) => {
+      const W = a.w, h = () => W.location.hash, r = {}, kadar = async f => { for (let i = 0; i < 40 && !f(); i++) await bekle(100); return !!f(); };
+      W.location.hash = "#/"; await kadar(() => a.d.querySelector('.pcard[href*="p="]')); const id = new URLSearchParams(a.d.querySelector('.pcard[href*="p="]').getAttribute("href").split("?")[1]).get("p");
+      W.location.hash = "#/kategoriler"; await kadar(() => a.d.querySelector("a.kt"));
+      dokun({ p: id, u: "https://x", n: "7" }); r.urun = await kadar(() => h().includes("p=" + id) && a.d.querySelector(".it"));
+      a.d.querySelector(".appbar [data-back]").click(); r.geri = await kadar(() => h() === "#/favoriler" && !a.d.querySelector(".it"));
+      W.history.back(); r.once = await kadar(() => h() === "#/kategoriler");
+      W.location.hash = "#/"; await kadar(() => a.d.querySelector("[data-fsrt]")); a.d.querySelector("[data-fsrt]").click(); await kadar(() => a.d.getElementById("sheet"));
+      dokun({ p: id, u: "https://x" }); r.pencere = await kadar(() => h().includes("p=" + id) && a.d.querySelector(".it") && !a.d.getElementById("sheet"));
+      W.history.back(); r.pencere = r.pencere && await kadar(() => h() === "#/favoriler"); W.history.back(); r.pencere = r.pencere && await kadar(() => /^#\/(\?|$)/.test(h()));
+      dokun({ p: "abc12", s: "koton", u: urun }); await bekle(1500); r.kalkan = await kadar(() => h() === "#/favoriler" && !/artık listede yok/.test(a.d.getElementById("app").textContent));
+      W.location.hash = "#/kategoriler"; await bekle(300); const x = W.DIPBU_TEST.bil.urun(id); x.tuk = 1; dokun({ p: id, u: "https://x" }); await bekle(500); r.tukendi = h() === "#/favoriler"; delete x.tuk;
+      return r;
+    };
     // Uygulama: iOS ve Android
     const ozet = {};
     for (const plat of ["ios", "android"]) {
       istek.length = 0; const cagri = [], din = {}; let izin = "granted";
       const FM = { addListener: (ad, f) => { din[ad] = f; return { remove() {} }; }, requestPermissions: async () => { cagri.push("izin"); return { receive: izin }; }, checkPermissions: async () => ({ receive: izin }), getToken: async () => ({ token: "tok" }),
         deleteToken: async () => { cagri.push("adresSil"); }, subscribeToTopic: async o => { cagri.push("+" + o.topic); }, unsubscribeFromTopic: async o => { cagri.push("-" + o.topic); } };
-      const a = await ac("/", once(w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: { FirebaseMessaging: FM } }; }));
+      const a = await ac("/", once(w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: Object.assign({ FirebaseMessaging: FM }, plat === "ios" ? { DipbuGeri: { izin: async () => {} } } : {}) }; }));
       const kay = () => istek.filter(i => i.y === "/bildirim/kayit").map(i => i.g), an = tur => a.d.querySelector('[data-bil-anahtar="' + tur + '"]'), konu = "u_" + a.w.DIPBU_TEST.bil.pidOf(urun);
       a.w.location.hash = "#/profil"; await bekle(400);
       const r = {}; r.kapali = an("fiyat").getAttribute("aria-checked") + an("kampanya").getAttribute("aria-checked"); r.izinsiz = cagri.length + kay().length;
@@ -3105,12 +3224,14 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       r.kapat = k3.fiyat === false && k3.kampanya === false && !k3.token && cagri.includes("-" + konu) && cagri.includes("adresSil") && an("kampanya").getAttribute("aria-checked") === "false";
       izin = "denied"; await tikla(a, an("fiyat"), 400); r.red = an("fiyat").getAttribute("aria-checked") === "false" && /Ayarlar/.test(a.d.getElementById("toast").textContent);
       din.notificationActionPerformed({ notification: { data: { yol: "#/urun/bot?k=kadin", n: "3" } } }); await bekle(500); r.acKampanya = /^#\/urun\/bot/.test(a.w.location.hash);
-      din.notificationActionPerformed({ notification: { data: { p: "abc12", s: "koton", u: urun } } }); await bekle(400); r.acUrun = /^#\/dipbu\?p=abc12/.test(a.w.location.hash);
+      let kyt = 0; const H0 = a.w.history, ps0 = H0.pushState; H0.pushState = function (d, b, u) { if (/p=/.test(String(u))) kyt++; return ps0.apply(this, arguments); };
+      const fy = await fiyatBil(a, d => din.notificationActionPerformed({ notification: { data: d } })); H0.pushState = ps0; r.acUrun = fy.urun && (plat !== "ios" || kyt > 0); r.fiyat2 = fy;   // iPhone: ürün kaydı pushState ile eklenir, yoksa geri Favoriler'i atlar
       din.notificationActionPerformed({ notification: { data: { s: "koton", b: "g:M", k: "kadin" } } }); await bekle(400); r.acAlarm = /^#\/marka\/koton\?b=g%3AM&k=kadin/.test(a.w.location.hash);
       din.notificationActionPerformed({ notification: { data: { kb: "kbt1", n: "2" } } }); await bekle(700); r.acKombin = a.w.location.hash === "#/ai" && a.w.DIPBU_TEST.ai.durum().kb.kid === "kbt1";
       r.hata = a.hatalar.join(" · "); ozet[plat] = r; a.w.close();
     }
     const i = ozet.ios;
+    for (const pl of ["ios", "android"]) { const f = ozet[pl].fiyat2; bak("fiyat bildirimi (" + pl + "): ürün açılır, geri Favoriler'e, sonra önceki sayfaya; açık pencerede de; kalkan üründe doğrudan Favoriler", f.urun && f.geri && f.once && f.pencere && f.kalkan && f.tukendi, JSON.stringify(f)); }
     bak("bildirim (uygulama): iki anahtar da kapalı gelir, açılışta izin istenmez, kayıt gitmez", i.kapali === "falsefalse" && i.izinsiz === 0, JSON.stringify(i));
     bak("bildirim (uygulama): kampanya anahtarı önce açık onay metnini gösterir; Vazgeç hiçbir şey açmaz", i.onay && i.vazgec);
     bak("bildirim (uygulama): onaylayınca yalnızca kampanya açılır, fiyat alarmı kapalı kalır", i.kampanya);
@@ -3149,7 +3270,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     for (const uyg of [false, true]) {
       const ad = uyg ? "uygulama" : "site", sf = t => uyg ? t.w.location.hash.slice(1) : t.w.location.pathname + t.w.location.search;
       const t = await ac(uyg ? "/" : "/sepet", w => { w.localStorage.clear(); if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuGeri: { izin: async o => { w.__geri.push(o.acik); } } } }; w.__geri = []; w.__gor = []; w.webkit = { messageHandlers: { dipbuGeri: { postMessage: o => { w.__gor.push([o.y, o.h]); } } } };
-        w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu-api/.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
+        w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu\.app\/api\/|dipbu-api\./.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
       const pencere = () => !!t.d.getElementById("sheet"), geri = async () => { t.w.history.back(); await bekle(600); };
       if (uyg) { t.w.location.hash = "#/sepet"; await bekle(500); }
       await tikla(t, '#tabbar [data-tab="dipbu"]', 900); await t.durul();
@@ -3179,7 +3300,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const istek = [], HAKU = { plus: false, plusBitis: 0, odeme: true, jeton: 0, hediye: 0, uye: true, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 }, foto: { kalan: 3, sinir: 3, yenilenme: 0 } };
     const hazir = depo => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); Object.entries(depo || {}).forEach(([k, v]) => w.localStorage.setItem(k, v)); w.localStorage.setItem("ir-consent", '"no"');
       let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: { google: "web-istemci.apps.googleusercontent.com", apple: "app.dipbu.web" } }); } });
-      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
+      w.fetch = async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], J = (st, j) => ({ ok: st < 300, status: st, json: async () => j, text: async () => JSON.stringify(j) });
         if (y === "/manken") istek.push(y);
         if (y === "/uye/donus/sonuc") return J(200, { saglayici: "google", token: "sahte-belge", ad: "" });
         if (y === "/uye/giris") return J(200, { oturum: "oturum.y", uye: { ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" }, yeni: true, hak: { hediye: 0, durum: HAKU } });
@@ -3477,7 +3598,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const t = await ac("/", w => { let y = 0; w.localStorage.clear(); w.DIPBU_TEST = {}; w.scrollTo = (a, b) => { y = typeof a === "object" ? a.top || 0 : b || 0; }; ["scrollY", "pageYOffset"].forEach(k => Object.defineProperty(w, k, { configurable: true, get: () => y }));
         w.localStorage.setItem("ir-sohbet", JSON.stringify(soh)); w.localStorage.setItem("ir-kombinler", JSON.stringify(kmb)); w.localStorage.setItem("ir-bil", JSON.stringify({ l: [{ id: 5, t: now - 1e6, b: "Kombin ucuzladı", m: "Deneme", v: { kb: "kk1" } }], okundu: 0, ac: [] }));
         if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {} };
-          w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu-api/.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
+          w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu\.app\/api\/|dipbu-api\./.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
       const yer = () => uyg ? t.w.location.hash.slice(1) : t.w.location.pathname + t.w.location.search, geri = async () => { t.w.history.back(); await bekle(700); }, bas = () => (t.d.querySelector("#sheet h2") || {}).textContent || "";
       const tik = async (s, ms) => { let e = t.d.querySelector(s); for (let i = 0; i < 50 && !e; i++) { await bekle(100); e = t.d.querySelector(s); } if (!e) return false; e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 500); return true; };
       const yaz = async v => { const e = t.d.getElementById("pq"); if (!e) return; e.value = v; e.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(500); };

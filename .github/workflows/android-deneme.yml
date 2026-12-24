@@ -12,6 +12,7 @@ on:
       ekran: { description: "Ekran boyu ve yoğunluğu, ör. 720x1280@320 (küçük telefon), 1344x2992@480 (büyük)", required: false, default: "" }
       surum: { description: "Android sürümü (API), ör. 34", required: false, default: "" }
       ortak: { description: "1: mağazaya ortaklık bağlantısıyla girilir (mağaza başına bir kez yeter)", required: false, default: "" }
+      onay: { description: "Mağazanın zorunlu kutuları: 1 işaretlenir, 0 kullanıcıya bırakılır, boş: eski paket gibi", required: false, default: "" }
       dokum: { description: "1: geçse de ekran görüntülerini günlüğe yaz", required: false, default: "" }
       gercek: { description: "Gerçek Firebase dosyasıyla (1): bildirim adresi gerçekten alınır, deneme sonunda kayıt kapatılır", required: false, default: "" }
   pull_request:
@@ -19,7 +20,7 @@ on:
     paths: ["mobile/**", "tools/android-*.mjs", ".github/workflows/android-deneme.yml"]
 permissions:
   contents: read
-concurrency: { group: "android-deneme-${{ github.ref }}-${{ inputs.ekran }}-${{ inputs.surum }}-${{ inputs.yalniz }}", cancel-in-progress: true }
+concurrency: { group: "android-deneme-${{ github.ref }}-${{ inputs.ekran }}-${{ inputs.surum }}-${{ inputs.yalniz }}-${{ inputs.onay }}", cancel-in-progress: true }
 jobs:
   dene:
     runs-on: ubuntu-latest
@@ -30,6 +31,7 @@ jobs:
       MAGAZALAR: ${{ inputs.magazalar }}
       GERCEK: ${{ inputs.gercek }}
       URUN: ${{ inputs.urun }}
+      ONAY: ${{ inputs.onay }}
       ORTAK: ${{ inputs.ortak }}
       BOLUM: ${{ inputs.bolum }}
       YALNIZ_MAGAZA: ${{ inputs.yalniz }}

@@ -6,20 +6,23 @@
    Kullandıkça uzar: anahtar 30 günden eskiyse açılıştaki eşitleme (GET /uye/veri) yenisini de döndürür; 180 gün hiç açmayan çıkmış olur.
 
    Her üyenin verisi kendi Durable Object'inde durur (SQLite): profil (sağlayıcı, e-posta, ad) ve eşitlenen veri
-   (favori ürünler, favori mağazalar, kaydedilen kampanyalar, kombinler, beden profilleri) ve Dipbu AI sohbetleri. Hesap silinince hepsi silinir.
+   (favori ürünler, favori mağazalar, kaydedilen kampanyalar, kombinler, beden profilleri, özel alarmlar) ve Dipbu AI sohbetleri. Hesap silinince hepsi silinir.
 
    Uç noktalar (hepsi JSON):
      POST /uye/giris  { saglayici: "google" | "apple", token, ad? }  → { oturum, uye }
      GET  /uye/veri   (Authorization: Bearer <oturum>)            → { veri, surum, uye, oturum? }
      PUT  /uye/veri   { veri, taban }                              → { surum }  ya da 409 { veri, surum } (başka cihaz yazmış)
      POST /uye/sohbet { surum, yaz, sil, hepsi }                   → { surum, yaz, sil }  (Dipbu AI sohbetleri; aşağıda Uye.sohbet)
+     GET  /uye/galeri, POST /uye/galeri/sil                       → Görsellerim (api/galeri.js)
      POST /uye/sil                                                 → { ok: true, apple? }  (hesap ve bütün veri silinir)
 
    Apple girişinin iptali (Apple TN3194): girişte Apple'ın verdiği tek kullanımlık kod, yenileme belirtecine çevrilip üyenin kendi nesnesinde
    durur; yalnızca hesap silinirken Apple'a "bu bağlantıyı kaldır" demek için kullanılır. Gizli değişkenler APPLE_GIRIS_KEY (.p8 içeriği) ve
    APPLE_GIRIS_KEY_ID; yoksa giriş ve silme aynen çalışır, silen kişiye bağlantıyı Apple ayarlarından kaldıracağı söylenir (apple: "elle"). */
 import { DurableObject } from "cloudflare:workers";
+import { ESKI_KOK, YENI_KOK } from "./adres.js";
 import { jwtImzala } from "./hak.js";
+import { GALERI_EN_COK, galeriNo, galeriGorselSil } from "./galeri.js";
 
 const GUN = 864e5, OTURUM_SURE = 180 * GUN, OTURUM_YENI = 30 * GUN, EN_BUYUK_VERI = 512 * 1024;
 const SAGLAYICI = {
@@ -116,7 +119,7 @@ export async function appleOzet(env, D) { const e = appleHazir(env) && D ? await
 const IPTAL_ARA = [10 * 60e3, 3600e3, 6 * 3600e3, GUN, 2 * GUN];   // iptal olmazsa yeniden deneme araları; sonra belirteç de silinir
 
 /* Eşitlenen veri: yalnızca bilinen alanlar, makul boyutlarda. Sunucu içeriğe bakmaz; yalnızca biçimi ve boyutu denetler. */
-const ALAN = { like: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20 };
+const ALAN = { like: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20, alarm: 30 };
 function veriTemizle(v) {
   const o = {};
   for (const [k, n] of Object.entries(ALAN)) if (Array.isArray(v && v[k])) o[k] = v[k].slice(0, n);
@@ -158,6 +161,7 @@ export class Uye extends DurableObject {
     const surum = (await this.ctx.storage.get("surum")) || 0;
     if (taban !== surum) return { cakisma: true, veri: (await this.ctx.storage.get("veri")) || {}, surum };
     const eski = (await this.ctx.storage.get("veri")) || {};
+    if (!veri.alarm && eski.alarm) veri.alarm = eski.alarm;   // özel alarmı bilmeyen eski uygulama sürümü yazınca öteki cihazın alarmları silinmesin
     /* Bildirimler listesi (api/bildirim.js): ürünün favoriye ne zaman girdiği. Yalnızca yeni eklenenin zamanı yazılır; bu kayıttan
        önceki favorilerde zaman yoktur (hepsi eskidir). Eşitlenen verinin kendisi değişmez. */
     const once = new Set(eski.like || []), an = (await this.ctx.storage.get("likeAn")) || {}, yeniAn = {};
@@ -187,6 +191,24 @@ export class Uye extends DurableObject {
     }
     const yeni = q("SELECT id, d FROM sohbet WHERE v > ?", surum);
     return { surum: v, yaz: yeni.filter(r => r.d && !yazilan.has(r.id)).map(r => JSON.parse(r.d)), sil: yeni.filter(r => !r.d).map(r => r.id) };
+  }
+  /* Görsellerim (api/galeri.js). Aynı görsel yeniden istenirse satırı öne gelir. Dönen: sınır yüzünden düşen, kişinin yüzü görünen ve kayıtlı
+     bir kombinin kapağı olmayan görseller (kendileri de silinir). Hesap yoksa (silinmiş) null. */
+  _gal(s, ...b) { this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS galeri (id TEXT PRIMARY KEY, at INTEGER, kendi INTEGER, d TEXT)"); return this.ctx.storage.sql.exec(s, ...b).toArray(); }
+  async galeriEkle(x) {
+    if (!(await this.ctx.storage.get("profil"))) return x.tur === "kendinde" ? [x.id] : null;
+    this._gal("INSERT OR REPLACE INTO galeri (id, at, kendi, d) VALUES (?, ?, ?, ?)", x.id, x.at, x.tur === "kendinde" ? 1 : 0, JSON.stringify(x));
+    const l = this._gal("SELECT id, kendi FROM galeri ORDER BY at DESC LIMIT 100 OFFSET ?", GALERI_EN_COK); if (!l.length) return [];
+    l.forEach(r => this._gal("DELETE FROM galeri WHERE id = ?", r.id));
+    const kapak = JSON.stringify(((await this.ctx.storage.get("veri")) || {}).kombinler || []);
+    return l.filter(r => r.kendi && !kapak.includes(r.id)).map(r => r.id);
+  }
+  async galeriOku(t) { const p = await this.ctx.storage.get("profil"); return !p || (p.t || 1) !== t ? null : this._gal("SELECT d FROM galeri ORDER BY at DESC").map(r => JSON.parse(r.d)); }
+  // idler boşsa (null) hepsi. Dönen: silinen satırlardan kişinin yüzü görünenler. t verilirse oturum denetlenir
+  async galeriSil(idler, t) {
+    const p = await this.ctx.storage.get("profil"); if (!p || (t !== undefined && (p.t || 1) !== t)) return null;
+    const S = idler && new Set(idler), l = this._gal("SELECT id, kendi FROM galeri").filter(r => !S || S.has(r.id)); l.forEach(r => this._gal("DELETE FROM galeri WHERE id = ?", r.id));
+    return l.filter(r => r.kendi).map(r => r.id);
   }
   // Bildirimler (api/bildirim.js): favori ürünler [adres, favoriye giriş anı (bilinmiyorsa 0)], kombinler ve test hesabını tanımak için e-posta
   async bildirimVeri() {
@@ -257,7 +279,7 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
       const ad = String(ic.name || [ic.given_name, ic.family_name].filter(Boolean).join(" ") || g.ad || "").trim().slice(0, 60);
       const eposta = ic.email && (ic.email_verified === undefined || ic.email_verified === true || ic.email_verified === "true") ? String(ic.email).slice(0, 120) : "";
       const k = anahtarOf(s, ic.sub), nesne = env.UYE.get(env.UYE.idFromName(k)), u = await nesne.kayit({ saglayici: s, eposta, ad });
-      if (s === "apple" && typeof g.kod === "string" && g.kod && g.kod.length < 2000 && appleHazir(env)) { const is = appleBagla(env, nesne, ic, g.kod, url.origin + "/uye/donus/apple"); if (kanca && kanca.arka) kanca.arka(is); else await is; }
+      if (s === "apple" && typeof g.kod === "string" && g.kod && g.kod.length < 2200 && appleHazir(env)) { const b = g.kod.indexOf("|"), is = appleBagla(env, nesne, ic, g.kod.slice(b + 1), b > 0 ? g.kod.slice(0, b) : (url.kok || url.origin) + "/uye/donus/apple"); if (kanca && kanca.arka) kanca.arka(is); else await is; }
       let hak = null; if (kanca && kanca.giris) try { hak = await kanca.giris(env, req, k, u, g); } catch (e) { hak = null; }
       return cevap(Object.assign({ oturum: await oturumYaz(env, k, u.t), uye: { ad: u.ad, eposta: u.eposta, saglayici: u.saglayici }, yeni: u.yeni }, hak ? { hak } : {}), 200, izinli);
     }
@@ -287,6 +309,14 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
       if (!r) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
       return cevap(r, 200, izinli);
     }
+    if (yol === "/uye/galeri" && req.method === "GET") { const l = await stub.galeriOku(o.t); return l ? cevap({ l }, 200, izinli) : cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli); }
+    if (yol === "/uye/galeri/sil" && req.method === "POST") {
+      let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
+      const l = g && g.hepsi === true ? null : (Array.isArray(g && g.idler) ? g.idler : []).filter(galeriNo).slice(0, GALERI_EN_COK);
+      if (l && !l.length) return cevap({ hata: "Geçersiz istek." }, 400, izinli);
+      const kendi = await stub.galeriSil(l, o.t); if (!kendi) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
+      await galeriGorselSil(env, "u:" + o.k, kendi); return cevap({ ok: true }, 200, izinli);
+    }
     if (yol === "/uye/sil" && req.method === "POST") {
       const ok = await stub.sil(o.t); if (!ok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
       if (kanca && kanca.sil) try { await kanca.sil(env, o.k); } catch (e) {}
@@ -306,6 +336,18 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
    belgesini buraya gönderir (form_post); belge doğrulanıp 10 dakikalığına saklanır. Uygulama GET /uye/donus/sonuc?istek=
    ile belgeyi bir kez alır ve her zamanki POST /uye/giris ile girer. Belge yalnızca istek'i bilen tarafa verilir.
    kaynak: a = uygulama (Android/iPhone tarayıcı penceresi), w = sitede açılan pencere, y = sitede aynı sekme */
+/* Giriş sayfasını sunucu açar (GET /uye/basla/google?istek=...&k=a|w|y): dönüş adresi pakete gömülmez, buradan değişir. Yeni dönüş adresi
+   (https://dipbu.app/api/uye/donus/...) sağlayıcının panelinde kayıtlı değilse giriş durur; kaydedilen sağlayıcı GIRIS_DONUS'a yazılır
+   (wrangler.toml), ötekiler eski adresten döner. */
+export function uyeBasla(env, url, cevap) {
+  const s = url.pathname.slice("/uye/basla/".length), istek = url.searchParams.get("istek") || "", k = url.searchParams.get("k") || "";
+  const ids = v => String(v || "").split(",").map(x => x.trim()).filter(Boolean), cid = s === "google" ? ids(env.GOOGLE_AUD)[0] : s === "apple" ? ids(env.APPLE_AUD).find(x => x.endsWith(".web")) : "";
+  if (!cid || !istekGecerli(istek) || !/^[awy]$/.test(k)) return cevap({ hata: "Geçersiz istek." }, 400, "");
+  const ortak = { client_id: cid, redirect_uri: (ids(env.GIRIS_DONUS).includes(s) ? YENI_KOK : ESKI_KOK) + "/uye/donus/" + s, response_mode: "form_post", state: istek + "." + k, nonce: istek };
+  const git = s === "google" ? "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ ...ortak, response_type: "id_token", scope: "openid email profile", prompt: "select_account" })
+    : "https://appleid.apple.com/auth/authorize?" + new URLSearchParams({ ...ortak, response_type: "code id_token", scope: "name email" });
+  return new Response(null, { status: 302, headers: { location: git, "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+}
 const istekGecerli = s => /^[A-Za-z0-9_-]{24,64}$/.test(s);
 function donusSayfasi(ok, kaynak, istek) {
   const baslik = ok ? "Giriş tamam" : "Giriş tamamlanamadı";
@@ -335,6 +377,6 @@ export async function uyeDonus(req, env, url, cevap, izinli) {
   let ic = null; try { ic = await belgeDenetle(env, s, token); } catch (e) {}
   if (!ic || (ic.nonce && ic.nonce !== istek)) return donusSayfasi(false, kaynak);
   let ad = ""; if (s === "apple") try { const u = JSON.parse(String(f.get("user") || "{}")); ad = [u.name && u.name.firstName, u.name && u.name.lastName].filter(Boolean).join(" ").slice(0, 60); } catch (e) {}
-  await env.UYE.get(env.UYE.idFromName("donus:" + istek)).donusYaz({ saglayici: s, token, ad, kod: s === "apple" ? String(f.get("code") || "").slice(0, 2000) : "" });
+  await env.UYE.get(env.UYE.idFromName("donus:" + istek)).donusYaz({ saglayici: s, token, ad, kod: s === "apple" && f.get("code") ? (url.kok || url.origin) + "/uye/donus/apple|" + String(f.get("code")).slice(0, 2000) : "" });
   return donusSayfasi(true, kaynak, istek);
 }

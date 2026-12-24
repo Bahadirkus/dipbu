@@ -2,6 +2,8 @@
 name = "dipbu-api"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+# İstek dipbu.app/api üzerinden de gelir; o zaman da dipbu.app dosyaları sitenin kendisinden okunur (yoksa Cloudflare'in arkasındaki eski GitHub kopyasına gider)
+compatibility_flags = ["global_fetch_strictly_public"]
 workers_dev = true
 
 [ai]
@@ -86,6 +88,9 @@ enabled = true
 GOOGLE_AUD = "411241411761-p13g795b7bdhds3fh10bj71mmassusso.apps.googleusercontent.com"
 # Apple: uygulamanın paket kimliği (iOS) ve web için Services ID
 APPLE_AUD = "app.dipbu,app.dipbu.web"
+# Girişten dönüşü https://dipbu.app/api/uye/donus/<sağlayıcı> olanlar, virgülle: "google,apple". Yalnız o adres sağlayıcının panelinde
+# kayıtlıysa yazılır; yazılmayan eski adresten döner (api/uye.js uyeBasla).
+GIRIS_DONUS = ""
 # Hesap silinince Apple girişinin iptali (api/uye.js appleIptal). Gizli değişkenler: APPLE_GIRIS_KEY (Apple Developer > Keys > "Sign in with
 # Apple" anahtarının .p8 içeriği) ve APPLE_GIRIS_KEY_ID (10 karakter). Girilmeden giriş ve hesap silme eskisi gibi çalışır.
 APPLE_TEAM_ID = "FATVGSLD8H"

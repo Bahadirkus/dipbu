@@ -61,7 +61,7 @@ select{width:100%}
 <script>
 (function () {
   "use strict";
-  var API = "https://dipbu-api.dipbu-app.workers.dev/bildirim/yonetim/", P = "", V = null, S = null, sayNo = 0, saat = 0;
+  var API = "https://dipbu.app/api/bildirim/yonetim/", P = "", V = null, S = null, sayNo = 0, saat = 0;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var sayi = function (n) { return (+n || 0).toLocaleString("tr-TR"); };

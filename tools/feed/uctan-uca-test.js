@@ -12,9 +12,10 @@ const GUN = Math.floor((Date.now() + 3 * 3600e3 - Date.UTC(2026, 11, 1)) / 864e5
 const ILK_SATIR_U = "https://www.colins.com/product/555/", KALICI_U = "https://www.colins.com/urun-12-gri";
 const ONAR_U = "https://www.colins.com/urun-13-bej", ONAR_ADAY = "https://www.colins.com/product/777/";
 const GUNCEL_U = "https://www.colins.com/urun-63-bej", GUNCEL_ADAY = "https://www.colins.com/product/6377/", DUS_AN = Math.floor(Date.now() / 6e4) - 4 * 1440;
+const BUGUN_U = "https://www.ms.com/urun-3";   // bugün ilk kez görüldü, aynı gün ucuzladı
 const KARISIK_U = "https://www.konyalisaat.com/quantum-pwg1283390-kol-saati";   // karışık grupta kalmış, başka saatin fiyatı
-fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { konyalisaat: { [KARISIK_U]: GUN - 1 }, colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN, [GUNCEL_U]: GUN - 6, [GUNCEL_ADAY]: GUN - 1 } }, dz: { colins: { [ONAR_U]: DUS_AN + 4 * 1440, [GUNCEL_ADAY]: DUS_AN } },
-  p: { konyalisaat: { [KARISIK_U]: [[GUN - 10, 9999]] }, colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]], [GUNCEL_U]: [[GUN - 30, 2000]], [GUNCEL_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
+fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { ms: { [BUGUN_U]: GUN }, konyalisaat: { [KARISIK_U]: GUN - 1 }, colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN, [GUNCEL_U]: GUN - 6, [GUNCEL_ADAY]: GUN - 1 } }, dz: { colins: { [ONAR_U]: DUS_AN + 4 * 1440, [GUNCEL_ADAY]: DUS_AN } },
+  p: { ms: { [BUGUN_U]: [[GUN, 1000]] }, konyalisaat: { [KARISIK_U]: [[GUN - 10, 9999]] }, colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]], [GUNCEL_U]: [[GUN - 30, 2000]], [GUNCEL_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
 let cikti = "";
 const calis = ek => execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
   env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }, ek) });
@@ -57,6 +58,7 @@ const T2 = [
   ["sahte düşüş onarıldı: kalıcı adresin geçmişi aynı rengin kesintisiz geçmişiyle değişti (düşüş 4 gün önce, bugün değil)", JSON.stringify(((HJ.p || {}).colins || {})[ONAR_U] || []) === JSON.stringify([[GUN - 10, 2000], [GUN - 4, 1200]]) &&
     ((pw.DEALS || []).find(x => x.u === ONAR_U) || {}).dd === 4 && !((pw.DEALS || []).find(x => x.u === ONAR_U) || {}).dz],
   ["seçilen adres eskiyse geçmiş aynı rengin son görülen adresinden: 4 günlük düşüş 'bugün' sayılmaz, saati de taşınır", (() => { const x = (pw.DEALS || []).find(y => y.u === GUNCEL_U) || {}; return x.dd === 4 && x.dz === DUS_AN; })()],
+  ["bugün ilk kez görülen ürünün aynı günkü düşüşüne onay verilmez, ürün mağazanın indirimiyle kalır", (() => { const x = (pw.DEALS || []).find(y => y.u === BUGUN_U); return !!x && x.now === 600 && !x.onc && !(x.dd >= 0) && !x.dz; })()],
   ["gerçek düşüş: düşüşün görüldüğü an (dz) yazılıyor", (() => { const x = (pw.DEALS || []).find(y => y.s === "colins" && /Kargo Pantolon/.test(y.n)) || {}; return x.dd === 0 && x.dz > 0 && Math.abs(Date.now() / 60000 - x.dz) < 60; })()],
   ["giyim olmayan ürün (çarşaf) alınmıyor", !ck.some(x => /Çarşaf/.test(x.r[0])) && ck.length > 0],
   ["bedenleri ayrı adreslerde olan renk: kalıcı adres (en kısa, /product/ değil), bütün bedenler", (() => { const p = ckAd(/Kargo Pantolon/)[0] || { r: [] }; return p.ub + p.r[3] === KALICI_U && JSON.stringify((p.r[6] || []).slice().sort()) === '["L","M","S"]' && /urun-12-gri$/.test(decodeURIComponent(p.r[8] || "")); })()],
@@ -90,6 +92,8 @@ const T2 = [
   ["yeni türler: Hatemoğlu oda kokusu Dekorasyon'da (beden yazmaz), Madame Coco valizi Çanta'da, M&S alt üst takımı bedeniyle, kayışın adında ne olduğu yazar, çakmak yok", (() => {
     const o = bul(katOf("hatemoglu"), "hatemoglu|evdekor", /Oda Kokusu/), v = bul(KM, "madamecoco|canta", /Valiz/), t = bul(katOf("ms"), "ms|altust", /Çocuk Takım/), k = katOf("konyalisaat");
     return !!o && !(o[6] || []).length && !o[5] && !!v && !!t && /5-6/.test(JSON.stringify(t[6])) && !!bul(k, "konyalisaat|taki", /^Classic Oxford Silver Saat Kayışı$/) && !Object.values(k).some(x => x.r.some(a => /Çakmak/.test(a[0]))); })()],
+  ["adına Mont yazılmış kaleci eldiveni: Spor malzemesi'nde, adı düzelmiş, Mont & kaban'da yok", (() => { const k = katOf("ms");
+    return !!bul(k, "ms|malzeme", /^Copa Gl Club .*Kaleci Eldiveni/) && !Object.values(k).some(o => o.r.some(a => /Copa.*Mont/.test(a[0]))); })()],
   ["Dipbu Home: mağazanın kategori yolu okunuyor (Madame Coco çay tabağı → sofra), terlik alınmıyor", !!bul(KM, "madamecoco|evsofra", /Çay Tabağı/) && !Object.values(KM).some(o => o.r.some(a => /Terlik/.test(a[0])))],
   ["Dipbu Home: markası boş feed'de marka adın başından (Kütahya Porselen), ad markasız", (() => { const a = bul(KK, "kutahyaporselen|evsofra", /Yemek Takımı/); return !!a && a[7] === "Kütahya Porselen" && /^Moderna/.test(a[0]); })()],
   ["seçili markalar: Mizalle tesettür kategorisinde (Mizalle yazımıyla), Lumberjack ayakkabıda, butik marka alınmıyor", (() => { const m = bul(KN, "modanisa|tesettur", /Tesettür Elbise/), l = bul(KN, "modanisa|ayakkabi", /Ayakkabı/);

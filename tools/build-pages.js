@@ -62,6 +62,9 @@ const updated = fDay((W.PRODUCTS_SEEN_AT || W.PRODUCTS_UPDATED || today).slice(0
 
 const cLine = c => "<li><a href=\"/marka/" + c.brand + "\">" + esc(c.b.name) + "</a>: " + esc(c.title) + (c.code ? " Kod: <b>" + esc(c.code) + "</b>." : "") + " (" + esc(when(c)) + ")</li>";
 const ul = (items, max) => items.length ? "<ul>" + items.slice(0, max || 400).join("") + "</ul>" : "<p>Şu anda listelenecek kayıt yok.</p>";
+/* Yasal kimlik (6563 sayılı Kanun m.3, KVKK m.10): SITE.satici doluysa İletişim sayfasına ve gizlilik.html'e yazılır */
+const SAT = W.SITE.satici || {}, saticiHtml = [SAT.ad || W.SITE.name, SAT.adres, SAT.tel, SAT.vergi && "Vergi no: " + SAT.vergi, SAT.mersis && "MERSİS: " + SAT.mersis, SAT.kep && "KEP: " + SAT.kep, W.SITE.email].filter(Boolean).map(esc).join("<br>");
+{ const f = path.join(ROOT, "gizlilik.html"), g = fs.readFileSync(f, "utf8"), y = g.replace(/<!--satici-->[\s\S]*?<!--\/satici-->/, () => "<!--satici-->" + saticiHtml + "<!--/satici-->"); if (y !== g) fs.writeFileSync(f, y); }
 const NAV = '<p><a href="/">Ana sayfa</a> · <a href="/kategoriler">Kategoriler</a> · <a href="/markalar">Markalar</a> · <a href="/magazalar">Mağazalar</a> · <a href="/dipbu">Dipbu\'da buldum</a> · <a href="/takvim">İndirim takvimi</a> · <a href="/hakkinda">Hakkımızda</a></p>';
 const crumbsLd = list => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x[0], item: ORIGIN + x[1] })) });
@@ -190,9 +193,10 @@ TACTICS.forEach(t => add({ url: "/taktik/" + t.id, title: "Akıllı alışveriş
 
 add({ url: "/hakkinda", title: "Hakkımızda", index: true, prio: "0.3", desc: "Dipbu nedir, veriler nereden gelir, nasıl para kazanır: mağaza kampanyalarını tek yerde toplayan bağımsız rehber.",
   body: "<h1>Hakkımızda</h1><p>Dipbu; giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmaz; bağlantılar mağazanın kendi sitesine götürür.</p><p>Marka adları ve logoları sahiplerine aittir; Dipbu listelenen markalarla resmi bir bağa sahip değildir. Ürün fotoğrafları yalnızca mağazanın izin verdiği durumlarda gösterilir. Bazı bağlantılar satış ortaklığı bağlantısı olabilir; ödediğin fiyat değişmez.</p>" + NAV });
+add({ url: "/iletisim", title: "İletişim", index: true, prio: "0.2", desc: "Dipbu iletişim bilgileri.", body: "<h1>İletişim</h1><p>" + saticiHtml + "</p>" + NAV });
 add({ url: "/kosullar", title: "Kullanım koşulları", index: true, prio: "0.2", desc: "Dipbu kullanım koşulları: kampanya bilgileri bilgilendirme amaçlıdır; fiyat, stok ve koşullarda son söz mağazanındır.",
   body: "<h1>Kullanım koşulları</h1><p>Dipbu'daki kampanya bilgileri bilgilendirme amaçlıdır. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" + NAV });
-[["/sepet", "Sepetim"], ["/taktikler", "Günün en akıllı alışverişi"], ["/sana-ozel", "Sana özel"], ["/favoriler", "Favoriler"], ["/ara", "Ara"], ["/profil", "Profilim"], ["/bildirimler", "Bildirimler"], ["/kaydir", "Sırayla keşfet"], ["/kombin", "Fotoğraftan kombin"], ["/kisi/yeni", "Beden profili"], ["/hosgeldin", HOME_T], ["/gunun-kombini/kadin", "Günün kombini"], ["/gunun-kombini/erkek", "Günün kombini"], ["/k", "Paylaştıklarımız"]]
+[["/sepet", "Sepetim"], ["/taktikler", "Günün en akıllı alışverişi"], ["/sana-ozel", "Sana özel"], ["/favoriler", "Favoriler"], ["/ara", "Ara"], ["/profil", "Profilim"], ["/gorseller", "Görsellerim"], ["/izinler", "İzinlerim"], ["/bildirimler", "Bildirimler"], ["/kaydir", "Sırayla keşfet"], ["/kombin", "Fotoğraftan kombin"], ["/kisi/yeni", "Beden profili"], ["/hosgeldin", HOME_T], ["/gunun-kombini/kadin", "Günün kombini"], ["/gunun-kombini/erkek", "Günün kombini"], ["/k", "Paylaştıklarımız"]]
   .forEach(([url, title]) => add({ url, title, index: false, desc: HOME_D, body: "<h1>" + esc(title) + "</h1>" + NAV }));
 
 /* ---------- yazım ---------- */
