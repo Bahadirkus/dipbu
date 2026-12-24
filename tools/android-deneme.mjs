@@ -44,6 +44,7 @@ const baslat = () => adb("shell", "monkey", "-p", PK, "-c", "android.intent.cate
 async function dokun(p, sec) {
   const bul = `[...document.querySelectorAll(${JSON.stringify(sec)})].find(e=>e.getClientRects().length)`;
   if (!await p.js(`(()=>{const e=${bul};if(e)e.scrollIntoView({block:"center"});return !!e})()`)) return false; await bekle(500);
+  if (!await p.js(`!!${bul}`)) { console.log("    dokunulacak öğe sayfa yeniden çizilince gitti: " + sec); return false; }
   const [x, y] = await p.js(`(()=>{const r=${bul}.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`), ust = await p.js(`(()=>{const e=document.elementFromPoint(${x},${y});return e?e.tagName+"."+e.className+(e.closest(${JSON.stringify(sec)})?"":" (ÖRTÜLÜ)"):"yok"})()`), m = { x, y, button: "left", clickCount: 1 };
   if (/ÖRTÜLÜ|yok/.test(ust)) console.log("    dokunuş engelli: " + sec + " → " + ust + " " + Math.round(x) + "," + Math.round(y));
   await p.gonder("Input.dispatchMouseEvent", { type: "mousePressed", ...m }); await p.gonder("Input.dispatchMouseEvent", { type: "mouseReleased", ...m }); await bekle(700); return true;
