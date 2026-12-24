@@ -26,7 +26,7 @@
 <script>
 (function () {
   "use strict";
-  var API = "https://dipbu-api.dipbu-app.workers.dev/hak/yonetim", GH = "https://api.github.com/repos/Bahadirkus/dipbu/actions/workflows/";
+  var API = "https://dipbu.app/api/hak/yonetim", GH = "https://api.github.com/repos/Bahadirkus/dipbu/actions/workflows/";
   // V: kullanım özeti (/ozet) · G: gelir, tüketim ve üyeler (/genel) · IS: GitHub işleri (null: alınamadı) · SG: sunucu sağlığı · YN: son feed okuması (data/yenileme.json)
   var P = "", V = null, G = null, IS = {}, SG = null, YN = null, TU = [], DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100, FU = "";
   var $ = function (id) { return document.getElementById(id); };

@@ -4,11 +4,13 @@
      /ara         → ara.html   (aynı adda klasör de varsa sayfa önce gelir: /indirim/adidas)
      /indir       → 301 /indir/   (yalnızca içinde index.html olan klasör)
      /k/KOD       → index.html, 200 (davet bağlantısı; GitHub Pages'te 404.html idi)
+     /api/...     → dipbu-api Worker'ı (dosyadan önce gelir)
      gerisi       → 404.html, 404 koduyla
    Var olan dosyalar buraya hiç gelmez. _headers yalnızca doğrudan sunulan dosyalara uygulandığı için aynı başlıklar burada yazılır. */
 const BASLIK = { "access-control-allow-origin": "*" }, SURE = "max-age=600";
 export default {
   async fetch(req, env) {
+    if (new URL(req.url).pathname.startsWith("/api/")) return env.API.fetch(req);   // API (api/adres.js); Turkcell Aile Profili workers.dev'i engelliyor
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { ...BASLIK, allow: "GET, HEAD" } });
     const url = new URL(req.url), yol = url.pathname;
     const al = p => env.ASSETS.fetch(new Request(new URL(p, url.origin), { method: req.method, headers: req.headers }));

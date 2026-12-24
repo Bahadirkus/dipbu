@@ -30,6 +30,7 @@ window.DATA_UPDATED = "2026-12-24";
 window.SITE = {
   name: "Dipbu",
   email: "info@dipbu.app", // iletişim e-postası — doldurulunca İletişim ve "Hata bildir" görünür
+  satici: { ad: "Bahadır Kuş", adres: "Yayla Mahallesi, Yozgat Blv. Bellis Kule No: 21, 06280 Keçiören/Ankara", tel: "+90 545 733 6508" }, // yasal kimlik (vergi, mersis, kep de olabilir): İletişim, Gizlilik ve Koşullar'da yazar; boş alan görünmez. T.C. kimlik no yazılmaz
   uye: { google: "411241411761-p13g795b7bdhds3fh10bj71mmassusso.apps.googleusercontent.com", apple: "app.dipbu.web" }, // Giriş: Google web istemcisi (Google Cloud dipbu-42176) ve Apple Services ID; dönüşler dipbu-api /uye/donus/*
   ga4: "G-DDTZQGWCMH", // Google Analytics 4 ölçüm kimliği ("Dipbu web" akışı, dipbu.app@gmail.com hesabı). Yalnızca web sitesinde ve kullanıcı izin verirse yüklenir; uygulamada yüklenmez
   updateEveryDays: 1, // kampanyalar kaç günde bir yenileniyor (1–7). Otomatik güncelleme sıklığıyla aynı tutulmalı; "eski veri" uyarısı buna göre çıkar

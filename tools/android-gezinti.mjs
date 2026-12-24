@@ -3,6 +3,7 @@
    Kullanan: tools/android-deneme.mjs. Dokunuşlar gerçektir; sonuç ekranda yazandan okunur. Sipariş verilmez, e-posta ya da kod gönderilmez. */
 // Odak kaybının nedeni: odak olayları, ekran boyu ve #app'i yeniden çizen çağrı
 import { hesap } from "./android-hesap.mjs";
+import { hesaplar, ikiParmak } from "./android-hesaplar.mjs";
 const IZLE = `(()=>{if(window.__iz)return;const z=window.__iz=[],t=x=>z.length<40&&z.push(Math.round(performance.now())+" "+x);["focusin","focusout","mousedown","click","touchstart"].forEach(k=>document.addEventListener(k,e=>t(k+" "+e.target.tagName+"."+(e.target.id||e.target.className)),true));["resize","blur","focus"].forEach(k=>addEventListener(k,e=>e.target===window&&t(k+" "+innerWidth+"x"+innerHeight)));
   const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(Element.prototype,"innerHTML",{...d,set(v){if(this.id==="app")t("çizim < "+new Error().stack.split("\\n").slice(2,7).map(x=>x.trim().split("/").pop()).join(" < "));d.set.call(this,v)}})})()`;
 const para = s => { const m = String(s || "").match(/[\d.]+(?:,\d{1,2})? TL/g); return m ? m.map(x => parseFloat(x.replace(/\.|\s*TL/g, "").replace(",", "."))) : []; };
@@ -131,7 +132,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     // Katalogun kalanı inince liste yeniden çizilir: ekrandaki kartlar yerinde kalmalı
     const gorunen = () => p.js("[...document.querySelectorAll('#app .pcard')].map(e=>[e.getBoundingClientRect(),e.innerText.replace(/\\s+/g,' ').slice(0,40)]).filter(([r])=>r.top<innerHeight-60&&r.bottom>120).map(([r,t])=>Math.round(r.top)+' '+t).join(' | ')");
     await p.js("(()=>{const e=document.querySelector('#app .pcard');if(e)e.__ilk=1})()"); const g0 = await gorunen(); await bekle(6000); const g1 = await gorunen(); console.log("    liste yeniden çizildi mi: " + !await p.js("(document.querySelector('#app .pcard')||{}).__ilk")); ok("liste kaydırırken yerinde kalır", g0 === g1, g0 === g1 ? "" : g0 + " → " + g1);
-    const y0 = await p.js("scrollY"), n = await p.js("(()=>{const e=[...document.querySelectorAll('#app .pcard')].find(e=>{const r=e.getBoundingClientRect();return r.top>120&&r.bottom<innerHeight-60});if(!e)return '';e.setAttribute('data-gt','1');return e.innerText.slice(0,60)})()");
+    const y0 = await p.js("scrollY"), n = await p.js("(()=>{const e=[...document.querySelectorAll('#app .pcard')].find(e=>{const r=e.getBoundingClientRect();const m=(r.top+r.bottom)/2;return m>130&&m<innerHeight-90});if(!e)return '';e.setAttribute('data-gt','1');return e.innerText.slice(0,60)})()");
     const gd = await dokun(p, "[data-gt]"); if (!gd) ok("geri: üründen listede kaldığın yere döner", false, "karta dokunulamadı"); else { await kadar(() => say("[data-item-add]"), 8000); await bekle(800); const u = await h(); await geri(); const y1 = await p.js("scrollY"); ok("geri: üründen listede kaldığın yere döner", u !== await h() && Math.abs(y1 - y0) < 500 && on(), `${u.slice(0, 50)} · ${y0} → ${y1} · ${n.replace(/\s+/g, " ")}`); }
     await git("#/", KART); await p.js("scrollTo(0,0)"); await bekle(500); await dokun(p, "[data-fopen=m]"); await kadar(() => say("#sheet [data-f=m]")); const a = await h(); await geri(); ok("geri: süzgeç penceresini kapatır, sayfada kalır", !await say("#sheet [data-f=m]") && on() && (await h()) === a, a + " → " + await h());
     await dokun(p, "[data-fsrt]"); await kadar(() => say("#sheet [data-fsort=ucuz]")); await geri(); ok("geri: sıralama penceresini kapatır", !await say("#sheet [data-fsort=ucuz]") && on());
@@ -147,10 +148,23 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   });
   // Yazarken klavye açık kalır (AI ve arama)
   await bol("hesap", () => hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz, say, kap, tus, klavyeKapat }));
+  await bol("iki-parmak", async () => { await git("#/", KART); await bekle(2500); await kap(); /* çıkıştan sonra ilk açılıştaki bildirim sorusu gelebilir */ await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => p.js("(()=>{const i=[...document.querySelectorAll('.it-gal img,.it-img img')].find(e=>e.getClientRects().length);return !!(i&&i.complete&&i.naturalWidth)})()"), 20000); await bekle(1000); const h = await p.js("location.hash"), z = await ikiParmak({ p, bekle, kadar }, ".it-gal img,.it-img img"); await ekran("54-iki-parmak"); ok("ürün fotoğrafı iki parmakla büyür, bırakınca yerine döner", z.ok && await p.js("location.hash") === h, z.not); });
+  await bol("değişim", () => hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, say, kap, tus }));
   await bol("klavye", async () => {
     const acik = () => /mInputShown=true/.test(adbS("shell", "dumpsys", "input_method"));
     await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } await dokun(p, "[data-aiform] textarea,[data-aiform] input"); await bekle(1500); const k0 = acik(); adbS("shell", "input", "text", "siyah%smont"); await bekle(5000);
     const d = await p.js("(document.activeElement||{}).value||''"); await foto("g-35-ai-klavye"); ok("AI kutusuna yazarken klavye kapanmaz", k0 && acik() && /siyah mont/i.test(d), k0 + " → " + acik() + " · " + d); await klavyeKapat();
+  });
+  // Çıkışta mağaza penceresinde kalan giriş de gider: çerez ve site deposu silinir, uygulamanın kendi kaydı durur. Mağaza yerine kendi sitemiz
+  await bol("çıkışta mağaza girişi", async () => {
+    await git("#/sepet"); const D = "https://dipbu.app/", OKU = "ck:/denemegiris=1/.test(document.cookie),ls:localStorage.getItem('denemegiris')||''";
+    const gir = async (n, once) => { await p.js(`window.__cg=null;(async()=>{window.__cgl=await Capacitor.Plugins.StoreCart.addListener("cart",e=>{window.__cg=e.json});await Capacitor.Plugins.StoreCart.open(${J({ url: D + "?c=" + n, checkout: D + "?d=" + n, title: "Deneme", adim: 1, cover: 40, cart: once + "return JSON.stringify({items:[{ok:true,n:\"Birinci\",sz:\"M\",u:\"/a\"}],count:1," + OKU + "})" })})})().catch(()=>{});0`);
+      await kadar(() => p.js("!!window.__cg"), 60000, 500); const r = await p.js("window.__cg||''"); await bekle(1500); ekrandaDokun("Kapat"); await bekle(2000); await p.js("window.__cgl&&window.__cgl.remove();0"); try { return JSON.parse(r); } catch (e) { return { yok: r }; } };
+    const a = await gir(1, "document.cookie='denemegiris=1;path=/;max-age=86400';localStorage.setItem('denemegiris','1');"), b = await gir(2, "");
+    ok("mağaza penceresindeki giriş kapanıp açılınca durur (denemenin ön koşulu)", b.ck === true && b.ls === "1", J([a, b]));
+    await p.js("localStorage.setItem('ir-deneme','1');window.__tm=null;Capacitor.Plugins.StoreCart.temizle({siteler:['dipbu.app']}).then(r=>{window.__tm=JSON.stringify(r)},e=>{window.__tm='hata '+(e&&e.message)});0"); await kadar(() => p.js("!!window.__tm"), 10000); await bekle(1500);
+    const s = await p.js("window.__tm"), k = await p.js("localStorage.getItem('ir-deneme')"), c = await gir(3, ""); await p.js("localStorage.removeItem('ir-deneme');0");
+    ok("çıkışta mağaza girişi silinir: çerez de site deposu da kalmaz", c.ck === false && c.ls === "", s + " " + J(c)); ok("çıkışta uygulamanın kendi kaydı mağaza temizliğinden etkilenmez", k === "1", k); await kap();
   });
   // Açılmayan ortaklık bağlantısı: bir kez daha denenir, sonra mağazanın adresi açılır; eksik ürün yazar. Mağaza yerine kendi sitemiz, bağlantı uydurma
   await bol("ortaklık bağlantısı", async () => {
@@ -200,6 +214,18 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     await git("#/profil"); await bekle(1200); const k = ".davet-d summary"; ok("profilde kupon kutusu var", await say(k) > 0); await dokun(p, k); await bekle(500); await dokun(p, "#davet-k"); await bekle(800); await p.gonder("Input.insertText", { text: "DENEME" }); await bekle(500);
     const g = await p.js("(()=>{const i=document.querySelector('#davet-k').getBoundingClientRect(),v=visualViewport;return i.top>=v.offsetTop&&i.bottom<=v.offsetTop+v.height})()"); await ekran("52-kupon"); ok("kupon yazılırken kutu klavyenin altında kalmaz", g); await klavyeKapat(); await dokun(p, "[data-davet-form] button"); await bekle(1800); await ekran("52b-kupon-uye"); const t = await yaz();
     ok("kupon girilince üye ol penceresi açılır, kupon saklanır", await say("#sheet .uyeol-s") > 0 && /DENEME/.test(await p.js("localStorage.getItem('ir-davet')||''")), t.slice(0, 120)); await kap(); await p.js("localStorage.removeItem('ir-davet');localStorage.removeItem('ir-davet2')");
+  });
+  // AI kombininde "Tümünü sepete ekle": bilinmeyen beden tek pencerede sorulur, sepete panodaki ürünler girer, ikinci kez eklenmez
+  await bol("AI kombin sepeti", async () => {
+    const sp = () => p.js("(JSON.parse(localStorage.getItem('ir-cart')||'[]')).map(c=>c.u+'|'+(c.sz||'')).join('\\n')").then(t => String(t || "").split("\n").filter(Boolean)); await p.js("localStorage.removeItem('ir-cart')"); await p.js("location.reload()"); await bekle(4000); await kadar(() => say(KART), 40000); await kap();
+    await git("#/", "[data-gkac]"); await dokun(p, "[data-gkac]"); await bekle(2500); await dokun(p, "[data-gkduzenle]"); const d = await kadar(() => say("[data-kssepet]"), 20000); await bekle(1500); await kap(); const n = await say(".pano .ks .pcard"); await ekran("53-kombin-sepet"); ok("AI kombini: Tümünü sepete ekle düğmesi var", d === 1, n + " parça"); if (!d) return;
+    await dokun(p, "[data-kssepet]"); await kadar(async () => await say("[data-ksbitir]") > 0 || (await sp()).length > 0, 15000); await bekle(800); const sor = await say(".ksb"); await ekran("53b-kombin-beden");
+    if (sor) {
+      tus("KEYCODE_BACK"); await bekle(1500); ok("beden penceresinde geri: pencere kapanır, sepete bir şey girmez", !await say(".ksb") && await say("[data-kssepet]") > 0 && !(await sp()).length, (await sp()).join(" "));
+      await dokun(p, "[data-kssepet]"); await kadar(() => say("[data-ksbitir]"), 15000); await bekle(800); for (let i = 0; i < sor; i++) await dokun(p, `[data-ksbeden="${i}"]`); await bekle(500); await ekran("53c-kombin-secili"); await dokun(p, "[data-ksbitir]");
+    }
+    await bekle(2500); await ekran("53d-kombin-sepette"); const l = await sp(), tk = await p.js("document.body.innerText"); ok("kombinin parçaları bedenleriyle sepete girer", l.length > 0 && l.length <= n && new Set(l).size === l.length && (l.length === n || /tükendi|eklenmedi/.test(tk) || await say("[data-kssepet]") > 0), l.length + "/" + n + " · " + sor + " beden soruldu");
+    await git("#/sepet"); await bekle(2500); await ekran("53e-sepet"); await p.js("localStorage.removeItem('ir-cart')"); await p.js("location.hash='#/';location.reload()"); await bekle(4000); await kadar(() => say(KART), 40000); await kap();
   });
   // Tablet ve masaüstü kipi: uygulama başlıklı pencerede açılınca üst çubuk başlığın altında kalmaz
   await bol("pencere-kipi", async () => {

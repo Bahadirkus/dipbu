@@ -37,6 +37,9 @@ try {
   bak("Tümünü temizle: bu cihazın görmediği eskiler de silinir, sonraki kalır", no(r7.yaz) === "yeni" && r7.sil.length === 31, [no(r7.yaz), r7.sil.length]);
   const r8 = await es(A, { surum: r7.surum, yaz: [{ id: "x" }, null, S("kötü id!", 1), Object.assign(S("buyuk", 1), { m: [{ r: "k", t: "x".repeat(70000) }] })], sil: [5, null, "'; DROP TABLE sohbet"] });
   bak("bozuk ve aşırı büyük kayıt alınmaz", r8.surum === r7.surum && no((await es(A)).yaz) === "yeni", r8);
+  { const C = await giris("cem"), al = async () => (await api("/uye/veri", null, C, "GET")).j.veri.alarm, X = [{ id: "a_koton_g-M_k", s: "koton", b: "g:M", k: "kadin", t: 1 }];
+    await api("/uye/veri", { veri: { like: [], alarm: X }, taban: 0 }, C, "PUT"); await api("/uye/veri", { veri: { like: ["u1"] }, taban: 1 }, C, "PUT"); bak("özel alarm hesapta durur; alanı bilmeyen eski sürüm yazınca silinmez", JSON.stringify(await al()) === JSON.stringify(X), await al());
+    await api("/uye/veri", { veri: { like: ["u1"], alarm: [] }, taban: 2 }, C, "PUT"); bak("son özel alarm silinince hesaptan da silinir", JSON.stringify(await al()) === "[]", await al()); }
   await api("/uye/veri", { veri: { like: ["u1"] }, taban: 0 }, A, "PUT"); bak("favori eşitlemesi etkilenmez", (await api("/uye/veri", null, A, "GET")).j.veri.like.join() === "u1" && no((await es(A)).yaz) === "yeni");
   bak("hesap silinince sohbetler de silinir", (await api("/uye/sil", {}, A)).st === 200 && (await api("/uye/sohbet", { surum: 0 }, A)).st === 401);
   const A2 = await giris("ayse"), r9 = await es(A2, { surum: 99 }); bak("yeniden açılan hesap boş başlar", r9.surum === 0 && !r9.yaz.length && !r9.sil.length, r9);

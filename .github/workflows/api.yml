@@ -56,6 +56,9 @@ jobs:
       # Dipbu AI sohbetlerinin cihazlar arasında eşitlenmesi. Kalırsa API yayınlanmaz.
       - name: Sohbet eşitleme testi
         run: node tools/sohbet-testi.mjs
+      # Görsellerim: kendiliğinden kayıt, silme (görselin kendisi, avatar, hesap), sınır. Sahte modelle, ücretsiz. Kalırsa API yayınlanmaz.
+      - name: Görsellerim testi
+        run: node tools/galeri-testi.mjs
       # Giriş süresinin uzaması ve hesap silinince Apple girişinin iptali: sahte Apple ve Google ile. Kalırsa API yayınlanmaz.
       - name: Giriş testi
         run: node tools/giris-testi.mjs

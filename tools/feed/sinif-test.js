@@ -18,6 +18,19 @@ K("Erkek Bebek Fermuarlı Kapüşonlu Şişme Mont Cep İçi Polarlı Uzun Kollu
 K("Pilot Şapka Polar Detaylı Kulak Kapaklı", "ÇOCUK > ERKEK ÇOCUK > Şapka", "aksesuar");
 K("Kadın Şardonlu Crop Sweat Korse Detaylı", "KADIN > Giyim > Sweatshirt", "sweat");
 K("ERKEK BASKILI T-SHIRT", "ERKEK > GİYİM", "tisort");
+// Bölüm ürünün ne olduğunu tek başına söylüyorsa (24 Aralık 2026: kaleci eldiveni Mont & kaban'daydı)
+{ const E = "Erkek > Spor Malzemeleri > Kaleci Eldiveni", y = E.split(" > "), no = ["9,5", "9", "10", "7", "8,5"], ad = "Copa Gl Club Beyaz Mont KA7804";
+  const k = (n, bd) => S.kategori(catOf, {}, n, y, bd), d = (n, p, bd) => S.adDuzelt(catOf, n, y, p, bd);
+  es("adına Mont yazılmış eldiven", k(ad, no), "malzeme"); es("eldivenin adı düzelir", d(ad, "malzeme", no), "Copa Gl Club Beyaz Kaleci Eldiveni KA7804");
+  es("harf bedenliyse mont kalır", k(ad, ["S", "M"]), "mont"); es("montun adı değişmez", d(ad, "mont", ["S", "M"]), ad); es("bedensizse mont kalır", k(ad, []), "mont");
+  es("doğru yazılmış eldivenin adı değişmez", d("Copa Club Siyah Kaleci Eldiveni KA7805", "malzeme", ["7", "8"]), "Copa Club Siyah Kaleci Eldiveni KA7805");
+  es("gerçek mont", S.kategori(catOf, {}, "Terrex Beyaz Mont KA7804", ["Erkek", "Giyim", "Mont"], ["8", "10"]), "mont"); }
+K("Pilot Şapka Çift Taraflı Polar Astarlı Su İtici Kulak Kapaklı", "ÇOCUK > ERKEK ÇOCUK > Şapka", "aksesuar");
+K("Kadın Triko Bere Desenli Ponpon Detaylı", "KADIN > AKSESUAR > Bere", "aksesuar");
+K("Hatemoğlu Pantolon Zinciri", "Aksesuar > Pantolon Askısı", "aksesuar");
+K("Zoom X-Fit Unisex Pembe Gözlük", "Yüzme > Yüzme Gözlüğü", "malzeme"); K("Pool Jr Unisex Mavi Bone Gözlük Seti", "Yüzme > Bone", "malzeme");
+K("Freya Nakışlı Jartiyer Kemeri", "KADIN > İç Giyim > Külot", "icgiyim");
+K("Kadın Kemerli Midi Elbise", "KADIN > AKSESUAR > Kemer", "elbise"); K("Kadın Desenli Uzun Çiçekli Şal Pareo", "KADIN > AKSESUAR > Şal", "icgiyim");
 // Genel sözcüklerle tanınmayanlar (23 Aralık 2026)
 K("SS-RPS2-LS327-07 Saat Kordonu (18 mm)", "Aksesuar > Kordon", "taki", { turler: ["taki", "aksesuar"] });
 K("AGB754 Saat Kayışı", "Aksesuarlar > Kayışlar", "taki", { turler: ["taki"] });
