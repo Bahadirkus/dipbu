@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-24T00:26", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-24T04:57", base: "", items: {
   "https://www.flo.com.tr/urun/igor-cc173-trak-mate-90s-w10-siyah-kadin-yagmur-botu-101441911": {"d":"Igor CC173 TRAK MATE 90S (W10 Siyah Kadın Yağmur Botu ile yağmurlu günlerde şıklığını koru. İspanyol kalitesini sunan bu Igor ayakkabı modeli, su geçirmez PVC dokusuyla adımlarını güvene alıyor. 4 cm topuk boyu ve poliüretan tabanı sayesinde konforlu bir yürüyüş yaşatır."},
   "https://www.flo.com.tr/urun/igor-w10278-soul-caramelo-haki-kadin-yagmur-botu-101441923": {"d":"Yağmurlu günlerde stilinden ödün verme! İspanyol kalitesiyle üretilen Igor marka W10278 SOUL CARAMELO Haki Kadın Yağmur Botu, vazgeçilmez ayakkabı modelin olacak. Chelsea tarzı, pratik lastikli yapısı ve 5 cm platform tabanıyla üstün konfor sunar."},
   "https://www.flo.com.tr/urun/adidas-barreda-decode-kahverengi-erkek-sneaker-102264049": {"d":"Klasik T Burunlu adidas Modeli ile Gün Boyu Konfor Süet ve naylon saya, klasik T biçimli burun yapısıyla spordan ilham alan bir görünüm sunar. Yastıklamalı orta taban gün boyu konfor sağlarken kauçuk taban yapısı dayanıklılığı destekler. Model suni deri ve inek derisi içerir."},
