@@ -71,14 +71,19 @@ function magentoBeden(h, sku, fiyat) {
      M&S "SEPETTE 2294.92 2699.90" · Hatemoğlu "698,00 TL Sepette EKSTRA %20 558,40 TL" · Sportive "Sepette %30 İndirim 874,93 TL 1.249,90 TL" */
 const TLY = "(\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})?) TL", SEPET = {   // [kalıp, sepet tutarının sırası, etiketin sırası, yapılandırılmış fiyatın sırası (0: ikisinden biri)]
   ms: [/SEPETTE (\d+\.\d{2}) (\d+\.\d{2}) /g, 1, 2, 2], hatemoglu: [new RegExp(TLY + " Sepette EKSTRA %\\d+ " + TLY, "g"), 2, 1, 0], sportive: [new RegExp("Sepette (?:%\\d+ )?.ndirim " + TLY + " " + TLY, "g"), 1, 2, 1] };
+const SONRA = new Set(["tac", "linens", "slazenger"]);   // "1.199,00 TL Sepette 599,50 TL" (Slazenger kuruşu ayrı yazar: "1.008 , 68 TL"); 24 Aralık 2026: Taç'ta 42 sayfanın 34'ü, Linens'te 30'un 30'u
 export function sepetFiyati(m, h, now) {
   if (!(now > 0)) return null;
   if (m === "saatsaat") {
     const l = [...h.matchAll(/>\s*Sepette\s+(%?)\s*(\d+(?:[.,]\d+)*)\s*(?:TL)?\s+indirim\s*<\/span>\s*<span[^>]*formatPrice\((\d+(?:\.\d+)?)\)/gi)].map(x => { const s = +x[3], y = say(x[2].includes(",") ? x[2] : x[2] + ",00"); return [s, x[1] ? now : Math.round((s + y) * 100) / 100, x[1] ? Math.abs(now * (1 - y / 100) - s) < 1 : Math.abs(now - s) < 0.01 || Math.abs(now - s - y) < 0.01]; });
     return l.length && l.every(x => x[2] && x[0] === l[0][0] && x[1] === l[0][1] && x[0] > 0 && x[0] < x[1]) ? [l[0][0], l[0][1]] : null;   // yapılandırılmış fiyat sepet tutarıdır (3.033), etiket 3.183
   }
-  const K = m === "kutahyaporselen" ? 1 : SEPET[m]; if (!K) return null;
+  const K = m === "kutahyaporselen" ? 1 : SONRA.has(m) ? 2 : SEPET[m]; if (!K) return null;
   const t = h.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  if (SONRA.has(m)) {   // sayfada etiket fiyatının ilk geçtiği yerin hemen ardında "Sepette" yazmalı: aynı fiyatlı öneri kartı karışmaz
+    const y = t.replace(/(\d) , (\d{2}) TL/g, "$1,$2 TL"), f = v => +v.replace(/\./g, "").replace(",", "."), P = [...y.matchAll(new RegExp(TLY + "(?: Sepette " + TLY + ")?", "g"))].find(x => Math.abs(f(x[1]) - now) < 0.01), b = P && P[2] ? f(P[2]) : 0;
+    return b > now * 0.2 && b < now ? [b, now] : null;
+  }
   const tl = v => m === "ms" ? +v : +v.replace(/\./g, "").replace(",", ".");
   if (K === 1) { const x = new RegExp(TLY + " Fiyat Alarmı Sepette %(\\d+) İndirim " + TLY).exec(t), b = x && Math.round(now * (100 - x[2])) / 100; return x && Math.abs(tl(x[1]) - now) < 1 && Math.abs(b - tl(x[3])) < 1 && b < now ? [b, now] : null; }
   for (const x of t.matchAll(K[0])) { const b = tl(x[K[1]]), e = tl(x[K[2]]); if ((K[3] ? [K[3]] : [1, 2]).some(i => Math.abs(tl(x[i]) - now) < 0.01) && b > 0 && b < e) return [b, e]; }
