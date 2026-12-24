@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-24T12:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-24T12:29", base: "", items: {
   "https://www.flo.com.tr/urun/adidas-vs-pace-20-cf-c-siyah-erkek-cocuk-sneaker-102243392": {"d":"adidas VS Pace 2.0 CF C Çocuk Spor Ayakkabı adidas VS Pace 2.0 CF C Çocuk Spor Ayakkabı, çocukların günlük ve hareketli kullanımına uygun sportif ve konforlu detayları bir araya getirir. Günlük, Okul, Oyun Alanı gibi kullanım alanlarında tercih edilebilen model, işlevsel yapısıyla günlük tempoya uyum sağlar."},
   "https://www.flo.com.tr/urun/adidas-breaknet-30-cf-i-beyaz-kiz-cocuk-sneaker-102264056": {"d":"adidas Breaknet 3.0 Bebek / Minik Çocuk Spor Ayakkabı adidas Breaknet 3.0 Bebek / Minik Çocuk Spor Ayakkabı, çocukların günlük ve hareketli kullanımına uygun sportif ve konforlu detayları bir araya getirir."},
   "https://www.flo.com.tr/urun/adidas-sort-kadin-pembe-w-sl-fc-sho-blupnkwhite-102496457": {"d":"Yumuşak Polar Kumaşlı adidas Şort ile Rahat Hareket Yumuşak polar kumaş rahat bir his sunarken yan yırtmaçlar hareket özgürlüğünü destekler. 3 Bar logosu sportif görünümü tamamlar. Ürün Detayları • Normal kesim • Bağcıklı elastik bel • Normal bel • Ön cepler • Yan yırtmaçlar"},
