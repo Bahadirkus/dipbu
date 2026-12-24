@@ -10,8 +10,11 @@ package app.dipbu;
 import android.net.Uri;
 import android.webkit.CookieManager;
 import android.webkit.WebStorage;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import androidx.webkit.WebStorageCompat;
 import androidx.webkit.WebViewFeature;
+import java.util.ArrayDeque;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -85,24 +88,38 @@ public class StoreCartPlugin extends Plugin {
                     String s = l.optString(n, "");
                     if (s.contains(".")) WebStorageCompat.deleteBrowsingDataForSite(WebStorage.getInstance(), s, () -> { });
                 }
-                if (!tek) {   // eski WebView (güncellenmemiş telefon): site deposu mağazanın adresleriyle tek tek silinir
-                    WebStorage d = WebStorage.getInstance();
-                    for (int n = 0; n < l.length(); n++) {
-                        String s = l.optString(n, "");
-                        if (s.contains(".")) for (String on : new String[] { "", "www.", "m." }) d.deleteOrigin("https://" + on + s);
-                    }
-                    d.getOrigins(m -> {   // öteki alt alan adları
-                        if (m != null) for (Object o : m.keySet()) {
-                            String h = android.net.Uri.parse(String.valueOf(o)).getHost();
-                            for (int n = 0; h != null && n < l.length(); n++) if (h.endsWith("." + l.optString(n, "-"))) d.deleteOrigin(String.valueOf(o));
-                        }
-                    });
-                }
+                if (!tek) eskiTemizle(l);
                 call.resolve(new JSObject().put("depo", tek));
             } catch (Exception x) {
                 call.reject("Silinemedi");
             }
         });
+    }
+
+    // Güncellenmemiş WebView mağaza başına silmeyi bilmiyor (WebStorage.deleteOrigin de localStorage'a dokunmuyor): görünmeyen, ağı kapalı bir sayfa
+    // sırayla her mağazanın adresinde açılır ve deposunu boşaltır. Mağazaya istek gitmez
+    private void eskiTemizle(JSArray l) {
+        ArrayDeque<String> sira = new ArrayDeque<>();
+        for (int n = 0; n < l.length(); n++) {
+            String s = l.optString(n, "");
+            if (s.contains(".")) for (String on : new String[] { "", "www.", "m." }) sira.add("https://" + on + s + "/");
+        }
+        WebView w = new WebView(getContext());
+        w.getSettings().setJavaScriptEnabled(true);
+        w.getSettings().setDomStorageEnabled(true);
+        w.getSettings().setBlockNetworkLoads(true);
+        w.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView v, String u) {
+                v.evaluateJavascript("try{localStorage.clear();indexedDB.databases&&indexedDB.databases().then(function(d){d.forEach(function(x){indexedDB.deleteDatabase(x.name)})})}catch(e){}", r -> sonraki(v, sira));
+            }
+        });
+        sonraki(w, sira);
+    }
+
+    private void sonraki(WebView w, ArrayDeque<String> sira) {
+        String u = sira.poll();
+        if (u == null) w.destroy(); else w.loadDataWithBaseURL(u, "<!doctype html><title></title>", "text/html", "utf-8", null);
     }
 
     @Override

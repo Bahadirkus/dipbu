@@ -698,6 +698,8 @@ export class Defter extends DurableObject {
   }
   // Son okumasında tükendiği ya da kalktığı görülen ürünler: [[adres, an], ...]
   anlikTuk(t) { return this._q("SELECT u, t FROM anlik WHERE t > ? AND (deger LIKE '%\"stok\":false%' OR deger LIKE '%\"yok\":1%') ORDER BY t DESC LIMIT 2000", t).map(r => [r.u, r.t]); }
+  /* Son okumalar [adres, ödenecek tutar (0: tükenmiş ya da kalkmış)]: saatlik yoklama önce bunlara bakar (api/guncelleme.js yoklaTik) */
+  anlikSon(t) { return this._q("SELECT u, deger FROM anlik WHERE t > ? ORDER BY t DESC LIMIT 400", t).map(r => { let v = {}; try { v = JSON.parse(r.deger); } catch (e) {} return [r.u, v.yok || v.stok === false ? 0 : v.bp > 0 && v.bp < v.now ? v.bp : v.now]; }).filter(x => x[1] >= 0 && x[0].length <= 200).slice(0, 200); }
   _anlikHepsi() { return this._q("SELECT ad FROM ayar WHERE ad LIKE 'anlik:%'").map(r => { const m = r.ad.slice(6); return Object.assign({ m }, this._anlikM(m)); }); }
   // Bugün sınırın %80'ine gelen ve henüz haber verilmeyen mağazalar; verilince işaretlenir
   anlikSinir(t) {
