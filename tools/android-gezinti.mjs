@@ -201,6 +201,18 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     const g = await p.js("(()=>{const i=document.querySelector('#davet-k').getBoundingClientRect(),v=visualViewport;return i.top>=v.offsetTop&&i.bottom<=v.offsetTop+v.height})()"); await ekran("52-kupon"); ok("kupon yazılırken kutu klavyenin altında kalmaz", g); await klavyeKapat(); await dokun(p, "[data-davet-form] button"); await bekle(1800); await ekran("52b-kupon-uye"); const t = await yaz();
     ok("kupon girilince üye ol penceresi açılır, kupon saklanır", await say("#sheet .uyeol-s") > 0 && /DENEME/.test(await p.js("localStorage.getItem('ir-davet')||''")), t.slice(0, 120)); await kap(); await p.js("localStorage.removeItem('ir-davet');localStorage.removeItem('ir-davet2')");
   });
+  // AI kombininde "Tümünü sepete ekle": bilinmeyen beden tek pencerede sorulur, sepete panodaki ürünler girer, ikinci kez eklenmez
+  await bol("AI kombin sepeti", async () => {
+    const sp = () => p.js("(JSON.parse(localStorage.getItem('ir-cart')||'[]')).map(c=>c.u+'|'+(c.sz||'')).join('\\n')").then(t => String(t || "").split("\n").filter(Boolean)); await p.js("localStorage.removeItem('ir-cart')"); await p.js("location.reload()"); await bekle(4000); await kadar(() => say(KART), 40000); await kap();
+    await git("#/", "[data-gkac]"); await dokun(p, "[data-gkac]"); await bekle(2500); await dokun(p, "[data-gkduzenle]"); const d = await kadar(() => say("[data-kssepet]"), 20000); await bekle(1500); await kap(); const n = await say(".pano .ks .pcard"); await ekran("53-kombin-sepet"); ok("AI kombini: Tümünü sepete ekle düğmesi var", d === 1, n + " parça"); if (!d) return;
+    await dokun(p, "[data-kssepet]"); await kadar(async () => await say("[data-ksbitir]") > 0 || (await sp()).length > 0, 15000); await bekle(800); const sor = await say(".ksb"); await ekran("53b-kombin-beden");
+    if (sor) {
+      tus("KEYCODE_BACK"); await bekle(1500); ok("beden penceresinde geri: pencere kapanır, sepete bir şey girmez", !await say(".ksb") && await say("[data-kssepet]") > 0 && !(await sp()).length, (await sp()).join(" "));
+      await dokun(p, "[data-kssepet]"); await kadar(() => say("[data-ksbitir]"), 15000); await bekle(800); for (let i = 0; i < sor; i++) await dokun(p, `[data-ksbeden="${i}"]`); await bekle(500); await ekran("53c-kombin-secili"); await dokun(p, "[data-ksbitir]");
+    }
+    await bekle(2500); await ekran("53d-kombin-sepette"); const l = await sp(), tk = await p.js("document.body.innerText"); ok("kombinin parçaları bedenleriyle sepete girer", l.length > 0 && l.length <= n && new Set(l).size === l.length && (l.length === n || /tükendi|eklenmedi/.test(tk) || await say("[data-kssepet]") > 0), l.length + "/" + n + " · " + sor + " beden soruldu");
+    await git("#/sepet"); await bekle(2500); await ekran("53e-sepet"); await p.js("localStorage.removeItem('ir-cart')"); await p.js("location.hash='#/';location.reload()"); await bekle(4000); await kadar(() => say(KART), 40000); await kap();
+  });
   // Tablet ve masaüstü kipi: uygulama başlıklı pencerede açılınca üst çubuk başlığın altında kalmaz
   await bol("pencere-kipi", async () => {
     adbS("shell", "settings", "put", "global", "enable_freeform_support", "1"); adbS("shell", "settings", "put", "global", "force_resizable_activities", "1");
