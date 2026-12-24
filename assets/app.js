@@ -3951,7 +3951,6 @@
     uyeSilPencere.t = Date.now();
     openSheet('<div class="uyesil-s"><h2 id="sheet-t">Hesabın silinsin mi?</h2><p class="uyesil-say">' + uyeSilMetin(UYE.taban) + "</p>" +
       '<button class="btn accent block" data-uye-sil-onay>Hesabımı kalıcı olarak sil</button><button class="btn line block" data-close-sheet>Vazgeç</button></div>');
-    requestAnimationFrame(() => { const v = document.querySelector("#sheet .uyesil-s [data-close-sheet]"); if (v) v.focus(); });   // klavyede ilk odak silme düğmesinde olmasın
     uyeCagir("GET", "/uye/veri").then(r => { const el = document.querySelector("#sheet .uyesil-say"); if (el && r && r.veri) el.innerHTML = uyeSilMetin(r.veri); });
   }
   const SAGLAYICI_AD = { google: "Google", apple: "Apple" };
@@ -8802,7 +8801,9 @@
     }
     return ayni;
   }
-  const SILEN = "[data-sohbet-sil],[data-kisi-sil],[data-kisi-temizle],[data-av-sil-onay],[data-uye-sil-onay]";   // ilk düğme siliyorsa açılışta odak ona değil pencereye verilir
+  /* Parmakla kullanırken kodun verdiği odakta siyah halka çizilmez (iPhone çiziyordu); klavyeye dokununca geri gelir */
+  document.addEventListener("pointerdown", e => document.documentElement.classList.toggle("dok", e.pointerType !== "mouse"), true);
+  document.addEventListener("keydown", e => { if (e.key === "Tab") document.documentElement.classList.remove("dok"); }, true);
   function openSheet(html) {
     closeSheet(true);
     lastFocus = document.activeElement;
@@ -8812,7 +8813,7 @@
     document.body.appendChild(el);
     document.body.classList.add("sheet-open");
     pencereKaydi();
-    requestAnimationFrame(() => { el.classList.add("open"); let f = el.querySelector("button,a"); if (f && f.matches(SILEN)) { f = el.querySelector(".sheet"); f.tabIndex = -1; f.style.outline = "none"; } if (f) f.focus(); });
+    requestAnimationFrame(() => { el.classList.add("open"); const f = el.querySelector(".sheet"); f.tabIndex = -1; f.style.outline = "none"; f.focus({ preventScroll: true }); });   // odak pencerenin kendisinde: ilk düğmede ya da üründe siyah halka çıkmasın (iPhone), silen düğme Enter'la seçilmesin
     return el;                                      // el.don: pencereye geri dönülünce çağrılır (pencereDon)
   }
   function closeSheet(instant, sure) {
