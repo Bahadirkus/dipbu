@@ -2289,3 +2289,16 @@ button.cadres{width:calc(100% - 32px);text-align:left}
 html.klavye{--tabbar-h:0px}
 .klavye .tabbar,.klavye .actionbar{display:none}
 .klavye input,.klavye textarea{scroll-margin:72px 0 16px}
+
+/* Kombinin tamamını sepete ekle ve beden penceresi */
+.pano-sepet{display:flex;width:100%;margin:16px 0 0;min-height:50px;border-radius:14px;font-size:15px;background:var(--paper);color:var(--ink)}
+.pano-sepet + .pano-mnk{margin-top:8px}
+.ksb{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px 12px;align-items:center;padding:12px 0}
+.ksb + .ksb{border-top:.5px solid var(--sep)}
+.ksb img{width:52px;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:var(--fog)}
+.ksb-b{grid-column:2;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ksb-b b{font-size:15px;font-weight:600}
+.ksb-b span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ksb .fopts{grid-column:1 / -1;padding:0}
+.ksb-alt{position:sticky;bottom:calc(-16px - var(--safe-b));margin:0 -16px calc(-16px - var(--safe-b));padding:10px 16px calc(16px + var(--safe-b));background:var(--paper)}
+.ksb-alt .btn[disabled]{background:var(--fog-2);color:var(--muted)}
