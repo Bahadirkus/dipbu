@@ -73,7 +73,11 @@ export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, sa
     await yenile(); const e2 = await gez(A_IZ, "62-acilis"); ok("hesaplar: uygulama yeniden açılınca da A'dan iz yok", !e2.l.length && !await kayitta(A_IZ, URUNLER), e2.l.join(" · "));
 
     // B hesabı
-    await p.js("(()=>{const S=window.__sh;S.B.veri={kisiler:[{id:'kbaran',ad:'Kerem',k:'erkek',g:['L'],a:[],c:[],m:[]}]};S.B.surum++;S.yaz()})()"); await giris("B"); const b = await gez(A_IZ, "63-B");
+    // B'nin hesabında üç favori, yalnız adresleriyle: ana listede olmayan, yalnız mağaza dosyalarında duran ürünler (yeni telefonda böyle iner)
+    const uzak = []; for (const d of ["koton-elbise", "hotic-bot", "puma-tisort"]) try { const w = {}; new Function("window", await (await fetch("https://dipbu.app/data/katalog/" + d + ".js")).text())(w); const k = Object.values(w.KATALOG)[0], hepsi = k.r.map(a => k.ub + a[3]), v = await p.js(`(()=>{const s=new Set((window.DEALS||[]).map(x=>x.u));return ${J(hepsi.slice(-60))}.find(u=>!s.has(u))||''})()`); if (v) uzak.push(v); } catch (e) { console.log("    " + d + ": " + e.message); }
+    await p.js(`(()=>{const S=window.__sh;S.B.veri={like:${J(uzak)},kisiler:[{id:'kbaran',ad:'Kerem',k:'erkek',g:['L'],a:[],c:[],m:[]}]};S.B.surum++;S.yaz()})()`); await giris("B"); const b = await gez(A_IZ, "63-B");
+    await git("#/favoriler"); await kadar(async () => await say("#app .pcard") >= uzak.length, 60000); await bekle(1500); await ekran("63b-uzak-favori"); const uf = await metin(), un = await say("#app .pcard");
+    ok("hesaplar: hesaptan yalnız adresiyle gelen favoriler görünür, \"listede değil\" yazmaz", uzak.length > 0 && un === uzak.length && !/listede değil|yüklenemedi/.test(uf) && new RegExp("Ürünler\\s*" + uzak.length).test(uf), un + "/" + uzak.length + " · " + uf.slice(0, 260));
     ok("hesaplar: B kendi bilgisini görür", /Baran/.test(b.g["#/profil"]) && /Kerem/.test(b.g["#/profil"]), b.g["#/profil"].slice(0, 160)); ok("hesaplar: B'de A'nın hiçbir bilgisi görünmez", !b.l.length, b.l.join(" · "));
     ok("hesaplar: B'nin Görsellerim'i boş", /Henüz görselin yok/.test(b.g["#/gorseller"]), b.g["#/gorseller"].slice(0, 120));
     const bv = await sh("B"); ok("hesaplar: A'nın bilgisi B'nin hesabına yazılmaz", !new RegExp(A_IZ, "i").test(bv) && !URUNLER.some(x => bv.includes(x)), bv.slice(0, 200)); ok("hesaplar: B'de A'nın Plus'ı ve jetonu görünmez", !/83/.test(b.g["#/profil"].slice(0, 200)) && await p.js("!(DIPBU_TEST.hak.durum()||{}).plus"), b.g["#/profil"].slice(0, 120));
