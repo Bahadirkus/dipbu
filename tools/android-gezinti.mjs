@@ -2,6 +2,7 @@
    favori ve bildirim izni, kombin, AI sohbet, fotoğraftan kombin, kaydırma, adres, kişi, ayarlar, internetsiz kullanım, kapatıp açma, silme.
    Kullanan: tools/android-deneme.mjs. Dokunuşlar gerçektir; sonuç ekranda yazandan okunur. Sipariş verilmez, e-posta ya da kod gönderilmez. */
 // Odak kaybının nedeni: odak olayları, ekran boyu ve #app'i yeniden çizen çağrı
+import { hesap } from "./android-hesap.mjs";
 const IZLE = `(()=>{if(window.__iz)return;const z=window.__iz=[],t=x=>z.length<40&&z.push(Math.round(performance.now())+" "+x);["focusin","focusout","mousedown","click","touchstart"].forEach(k=>document.addEventListener(k,e=>t(k+" "+e.target.tagName+"."+(e.target.id||e.target.className)),true));["resize","blur","focus"].forEach(k=>addEventListener(k,e=>e.target===window&&t(k+" "+innerWidth+"x"+innerHeight)));
   const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(Element.prototype,"innerHTML",{...d,set(v){if(this.id==="app")t("çizim < "+new Error().stack.split("\\n").slice(2,7).map(x=>x.trim().split("/").pop()).join(" < "));d.set.call(this,v)}})})()`;
 const para = s => { const m = String(s || "").match(/[\d.]+(?:,\d{1,2})? TL/g); return m ? m.map(x => parseFloat(x.replace(/\.|\s*TL/g, "").replace(",", "."))) : []; };
@@ -145,6 +146,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     await git("#/profil"); await git("#/adres/yeni", "[data-addr-save]"); await dokun(p, "#addr-form [name=ad]"); await bekle(1200); await geri(); const kl = await h(); ok("geri: önce klavye kapanır, form durur", /adres\/yeni/.test(kl), kl); await geri(); ok("geri: formdan profile döner", /profil/.test(await h()), await h()); await kap();
   });
   // Yazarken klavye açık kalır (AI ve arama)
+  await bol("hesap", () => hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz, say, kap, tus, klavyeKapat }));
   await bol("klavye", async () => {
     const acik = () => /mInputShown=true/.test(adbS("shell", "dumpsys", "input_method"));
     await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } await dokun(p, "[data-aiform] textarea,[data-aiform] input"); await bekle(1500); const k0 = acik(); adbS("shell", "input", "text", "siyah%smont"); await bekle(5000);
