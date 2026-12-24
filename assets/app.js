@@ -2475,10 +2475,8 @@
       "</div></article>" +
       (simSepet.length ? '<section class="section" style="margin-top:28px">' + secHead("Sepetindeki mağazalarda benzerleri", "Aynı kargoda gelir", "", "") + '<div class="rail">' + simSepet.map(y => findCard(y)).join("") + "</div></section>" : "") +
       (sim.length ? '<section class="section" style="margin-top:28px">' + secHead("Benzer ürünler", PMAP[x.p].name + ", en yüksek indirim önce", "#/urun/" + x.p, "Tümü") + '<div class="rail">' + sim.map(y => findCard(y)).join("") + "</div></section>" : "") +
-      /* Alt çubuk: Sepete ekle asıl düğmedir (sağda, dolu); Mağazaya git yanında ikinci seçenek.
-         Dipbu sepeti ürünleri toplar, ödeme her mağazanın kendi sayfasında yapılır. */
+      /* Alt çubuk: fiyat ve Sepete ekle. Mağazaya yalnız sepetten gidilir (Bahadır, 24 Aralık): her sepet satırında mağazanın bağlantısı var. */
       '<div class="actionbar"><div class="actionbar-in it-bar"><div class="it-barp"><small>' + (x.eff < x.now ? "Sepette" : x.pct > 0 ? "%" + x.pct + " indirimli" : "Fiyat") + "</small><b>" + tlx(x.eff) + "</b></div>" +
-        '<a class="btn line it-git" ' + storeAttrs(x) + ">Mağazaya git" + I.ext + "</a>" +
         (x.tuk ? '<button class="btn accent it-sep" disabled>Mağazada tükendi</button>' : inCart
           ? '<a class="btn accent it-sep" href="#/sepet">' + I.check + "Sepette</a>"
           : '<button class="btn accent it-sep" data-item-add="' + x.id + '">' + (need ? bAdX(x) + " seç" : "Sepete ekle") + "</button>") +
@@ -3068,7 +3066,7 @@
         '<div class="rail logorail">' + magK.map(k => '<a class="lgt" href="#/marka/' + k + '">' + logoOpen(k, " lg") + '</span><span>' + esc(BRANDS[k].name) + "</span></a>").join("") + "</div></section>" : "";
       ekler = magRail + sepRail + sonRail;
     }
-    return { tab: "dipbu", html: head + favNot + kimSekme(F) + (akis ? katKisayol(F) + aiSerit() + gkBolum(F.k) : "") + L.html + ekler + footerLinks(),
+    return { tab: "dipbu", html: head + favNot + kimSekme(F) + (akis ? katKisayol(F) + aiSerit() + gkBolum(F.k) : katSuzSatiri(F)) + L.html + ekler + footerLinks(),
       after: () => { if (params.ara) { const el = document.getElementById("pq"); if (el) try { el.focus(); } catch (e) {} } } };
   }
   // Ana sayfada Dipbu AI kısa yolu: yazıyla kombin ya da fotoğrafla arama (alt menüdeki AI sekmesinin aynısı)
@@ -6770,7 +6768,7 @@
     const magK = Object.keys(BRANDS).filter(k => BRANDS[k].kind === "ev" && katTotal(k) > 0);
     const magRail = magK.length && !F.q ? '<section class="section">' + secHead("Ev mağazaları", "", "", "") +
       '<div class="rail logorail">' + magK.map(k => '<a class="lgt" href="#/marka/' + k + '">' + logoOpen(k, " lg") + '</span><span>' + esc(BRANDS[k].name) + "</span></a>").join("") + "</div></section>" : "";
-    return { tab: "dipbu", html: appbarFind("Nevresim, havlu, tabak ara", L.v.q, "") + kimSekme(F) + (F.q || fCount(F) ? "" : evKisayol()) + L.html + magRail + footerLinks() };
+    return { tab: "dipbu", html: appbarFind("Nevresim, havlu, tabak ara", L.v.q, "") + kimSekme(F) + (F.q || fCount(F) ? katSuzSatiri(F) : evKisayol()) + L.html + magRail + footerLinks() };
   }
   // Dipbu Home kategorileri: yuvarlak fotoğraflı kısa yollar (fotoğraf katalog dizininden: o kategorinin bir ürünü)
   function evKisayol() {
@@ -6816,6 +6814,36 @@
     const foto = u => u ? '<img src="' + esc(ev ? kucukGorsel(u) : u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     return '<div class="kbub kbk" aria-label="Kategoriler">' + keys.map(k => { const g = katGorsel(k, 1), ic = "<i" + (g ? ' class="kg"' : "") + ">" + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async">' : foto(img[k])) + "</i><span>" + esc(PMAP[k].name) + "</span>";
       return k === cat ? '<span class="kb on" aria-current="page">' + ic + "</span>" : '<a class="kb" href="#/urun/' + k + (ev ? "" : "?k=" + F.k) + '" data-kgec>' + ic + "</a>"; }).join("") + "</div>";
+  }
+
+  /* Süzülmüş ya da aranmış ana sayfada ve Dipbu Home'da kategori satırı (küçük boy): dokununca süzgeçler ve arama durur, yalnız
+     kategori değişir; seçiliye dokununca kategori kalkar. Aranan sözcük kategorinin kendisiyse ("nike mont") o kategori seçili
+     görünür, başkasına geçince yalnız o sözcük aramadan çıkar. Seçimlere uyan ürünü olmayan kategori yazılmaz. */
+  function qKatsiz(q, kat) {
+    const w = q.trim().split(/\s+/);
+    for (const boy of [1, 2]) for (let i = w.length - boy; i >= 0; i--) {
+      if (qParse(w.slice(i, i + boy).join(" ")).kat !== kat) continue;
+      const y = w.slice(0, i).concat(w.slice(i + boy)).join(" "); if (!qParse(y).kat) return y;
+    }
+    return null;
+  }
+  function katSuzSatiri(F) {
+    const once = FCTX, qs = QSON, ev = kapsamEv(F);
+    try {
+      FCTX = Object.assign({}, FCTX, ev ? { base: "#/ev", bolum: "ev" } : {});
+      const Q = qParse(F.q), q2 = Q.kat ? qKatsiz(F.q, Q.kat) : F.q, KI = ev ? katIndex() : null;
+      if (q2 === null) return "";
+      const G = Object.assign({}, F, { q: q2, u: [], t: "", n: 0 }), secili = F.u.length ? F.u : Q.kat ? [Q.kat] : [];
+      let keys, img;
+      if (ev) { keys = [...EVK]; img = KI.ki || {}; } else ({ keys, img } = kisayolKatlar(F.k));
+      keys = secili.filter(k => PMAP[k] && !keys.includes(k)).concat(keys);
+      const l = fApply(G, "u"), bekle = FCTX.yukleniyor || (FCTX.dizin && !Array.isArray(SUZ)), c = bekle ? {} : cntM(l, x => [x.p]);
+      keys = keys.filter(k => bekle || c[k] || secili.includes(k)); if (keys.length < 2) return "";
+      const foto = u => u ? '<img src="' + esc(ev ? kucukGorsel(u) : u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
+      return '<div class="kbub kbk kbs" aria-label="Kategoriler">' + keys.map(k => { const g = katGorsel(k, 1), on = secili.includes(k);
+        return '<a class="kb' + (on ? " on" : "") + '" href="' + findsLink(G, { u: on ? secili.filter(x => x !== k) : [k] }) + '"' + (on ? ' aria-current="true"' : "") + "><i" + (g ? ' class="kg"' : "") + ">" +
+          (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async">' : foto(img[k])) + "</i><span>" + esc(PMAP[k].name) + "</span></a>"; }).join("") + "</div>";
+    } finally { FCTX = once; QSON = qs; }
   }
 
   /* ===== Sırayla keşfet: ürünler önerilen sırada tek tek gelir. Sağa: favori, sola: geç, aşağı: sepet. Bakılan ürün yeniden gelmez. ===== */

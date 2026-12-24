@@ -34,13 +34,14 @@ global.fetch = async (url) => {
       urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 20", "Lacivert", "20", 495.9, 249.9, true, "/urun-151?size=20", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }) +
       urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 21", "Lacivert", "21", 495.9, 249.9, false, "/urun-151?size=21", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }),
     // FLO: beden adın ortasında, sonda "Modeli"; model kodu kategoriyi şaşırtabilir (PANT), ürün tipinin son adımı kesin
-    flo: () => urun(161, magaza, "Reebok Erkek Mavi Eşofman Altı S Beden INZARO PANT Modeli", "Mavi", "S", 1800, 900, true, "", { marka: "Reebok", tip: "Giyim&gt;Eşofman&gt;Eşofman Altı" }) +
-      urun(161, magaza, "Reebok Erkek Mavi Eşofman Altı M Beden INZARO PANT Modeli", "Mavi", "M", 1800, 900, true, "", { marka: "Reebok", tip: "Giyim&gt;Eşofman&gt;Eşofman Altı" }) +
-      urun(162, magaza, "Nike Kadın Beyaz Klasik Sneaker 38.5 Numara COURT MID 2 Modeli", "Beyaz", "38.5", 4400, 2200, true, "", { marka: "Nike", tip: "Ayakkabı&gt;Sneaker&gt;Klasik Sneaker" }) +
-      urun(163, magaza, "Puma Unisex Pembe Sırt Çantası STD PUMA PHASE II Modeli", "Pembe", "STD", 2300, 1150, true, "", { marka: "Puma", tip: "Çanta&gt;Sırt Çantası" }) +
-      urun(164, magaza, "Kinetix Unisex Bej Şapka STD Beden ABBEY HAT Modeli", "Bej", "STD", 400, 200, true, "", { marka: "Kinetix", tip: "Aksesuar&gt;Şapka" }) +
-      urun(165, magaza, "Jack Erkek Çocuk Bej Ceket 12 Yaş JJESOHO JACKET Modeli", "Bej", "12 Yaş", 3200, 1600, true, "", { marka: "Jack", tip: "Giyim&gt;Ceket" }) +
-      urun(166, magaza, "Butigo Kadın Siyah Düz Terlik 36 GOLDA S 6PR Modeli", "Siyah", "36", 800, 400, true, "", { marka: "Butigo", tip: "Ayakkabı&gt;Terlik&gt;Düz Terlik" }),
+    flo: () => urun(161, magaza, "Reebok Erkek Mavi Eşofman Altı S Beden INZARO PANT Modeli", "Mavi", "S", 1800, 1350, true, "", { marka: "Reebok", tip: "Giyim&gt;Eşofman&gt;Eşofman Altı" }) +
+      urun(161, magaza, "Reebok Erkek Mavi Eşofman Altı M Beden INZARO PANT Modeli", "Mavi", "M", 1800, 1350, true, "", { marka: "Reebok", tip: "Giyim&gt;Eşofman&gt;Eşofman Altı" }) +
+      urun(162, magaza, "Nike Kadın Beyaz Klasik Sneaker 38.5 Numara COURT MID 2 Modeli", "Beyaz", "38.5", 4400, 3300, true, "", { marka: "Nike", tip: "Ayakkabı&gt;Sneaker&gt;Klasik Sneaker" }) +
+      urun(163, magaza, "Puma Unisex Pembe Sırt Çantası STD PUMA PHASE II Modeli", "Pembe", "STD", 2300, 1725, true, "", { marka: "Puma", tip: "Çanta&gt;Sırt Çantası" }) +
+      urun(164, magaza, "Kinetix Unisex Bej Şapka STD Beden ABBEY HAT Modeli", "Bej", "STD", 400, 300, true, "", { marka: "Kinetix", tip: "Aksesuar&gt;Şapka" }) +
+      urun(165, magaza, "Jack Erkek Çocuk Bej Ceket 12 Yaş JJESOHO JACKET Modeli", "Bej", "12 Yaş", 3200, 2400, true, "", { marka: "Jack", tip: "Giyim&gt;Ceket" }) +
+      urun(166, magaza, "Butigo Kadın Siyah Düz Terlik 36 GOLDA S 6PR Modeli", "Siyah", "36", 800, 600, true, "", { marka: "Butigo", tip: "Ayakkabı&gt;Terlik&gt;Düz Terlik" }) +
+      urun(167, magaza, "Adidas Kadın Beyaz Sneaker 38 Numara RESPONSE Modeli", "Beyaz", "38", 2999, 1899.99, true, "", { marka: "adidas", tip: "Ayakkabı&gt;Sneaker&gt;Klasik Sneaker" }),
     fitmoda: () => urun(141, magaza, "Puma Essentials Erkek Kısa Kollu T-Shirt Siyah", "", "", 999, 999, true, "", { marka: "Puma", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" }) +
       urun(142, magaza, "Nike Refuel Bottle Grip 700 ml Matara Mavi", "", "", 999, 999, true, "", { marka: "Nike", tip: "Spor Aksesuar &gt; Shaker &amp; Su Matarası" }) +
       urun(143, magaza, "MuscleCloth Tech Kısa Kollu T-Shirt Siyah", "", "", 799, 799, true, "", { marka: "MuscleCloth", tip: "Erkek Spor Giyim &gt; Kısa Kollu T-Shirt" }) +

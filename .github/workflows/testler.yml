@@ -83,6 +83,7 @@ jobs:
           node tools/feed/sinif-test.js
           node tools/feed/izle-test.js
           node tools/feed/magaza-test.js
+          node tools/feed/supheli-test.js
           node tools/feed/ayir-test.js
           node tools/moda/test.js
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"

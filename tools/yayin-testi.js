@@ -399,13 +399,8 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const t = await ac("/", kaydir);
     const ilk = t.d.querySelector(".pcard"); await (async () => { if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(800); } })();
     const p1 = new t.w.URLSearchParams(t.w.location.search).get("p");
-    const git = t.d.querySelector(".actionbar .it-git"), sep = t.d.querySelector(".actionbar .it-sep");
-    // Mağaza bağlantısı gizli: dipbu.app/git?u=… (çözülünce mağazanın ya da ortaklık ağının https adresi)
-    const gh = git ? git.getAttribute("href") || "" : "", gm = /^https:\/\/dipbu\.app\/git\?u=([A-Za-z0-9_-]+)$/.exec(gh);
-    const hedef = gm ? Buffer.from(gm[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8") : "";
-    bak("ürün sayfası: alt çubukta 'Mağazaya git' gizli mağaza bağlantısı ve 'Sepete ekle' var", !!git && !!gm && /^https:\/\//.test(hedef) && git.getAttribute("target") === "_blank" && !!sep, gh.slice(0, 60) + " → " + hedef.slice(0, 60));
-    const bar = git && git.parentNode ? [...git.parentNode.children].filter(e => e.classList.contains("btn")) : [];
-    bak("ürün sayfası: 'Sepete ekle' dolu ana düğme ve sağda, 'Mağazaya git' ikinci düğme", !!sep && sep.classList.contains("accent") && git.classList.contains("line") && bar.indexOf(sep) > bar.indexOf(git), bar.map(e => e.className).join(" | "));
+    const sep = t.d.querySelector(".actionbar .it-sep"), dug = [...t.d.querySelectorAll(".actionbar .btn")];
+    bak("ürün sayfası: alt çubukta fiyat ve tek düğme 'Sepete ekle', 'Mağazaya git' yok", !!sep && dug.length === 1 && sep.classList.contains("accent") && !!t.d.querySelector(".actionbar .it-barp b") && !/Mağazaya git/.test(t.d.getElementById("app").textContent), dug.map(e => e.textContent).join(" | "));
     const benzer = [...t.d.querySelectorAll(".section .rail .pcard")].find(a => !String(a.getAttribute("href") || "").includes(p1));
     t.w.__sy = 1800;
     await (async () => { if (benzer) { benzer.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(900); } })();
@@ -662,9 +657,14 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
       const acilan = [];
       const t = await ac("/", uyg(sahte0, { Browser: { open: async o => { acilan.push(o.url); } } }));
       tik(t, t.d.querySelector(".pcard")); await bekle(800);
-      const bag = t.d.querySelector('.it a[data-out][target="_blank"], a[data-out][data-ck="urun"]');
+      // Ürün sayfasında mağaza bağlantısı yok; mağazaya sepetteki satırdan gidilir
+      const s0 = await ac("/", uyg(sahte0, { Browser: { open: async o => { acilan.push(o.url); } } }));
+      tik(s0, s0.d.querySelector(".pcard")); await bekle(800);
+      tik(s0, s0.d.querySelector("[data-item-sz]")); await bekle(300); tik(s0, s0.d.querySelector("[data-item-add]")); await bekle(300);
+      s0.w.location.hash = "#/sepet"; await bekle(900);
+      const bag = s0.d.querySelector('.crow a.cgor[data-out][data-ck="urun"]');
       const asil = bag ? bag.href : "";
-      tik(t, bag); await bekle(200);
+      tik(s0, bag); await bekle(200); s0.w.close();
       const u = acilan[0] || "";
       bak("uygulama: mağaza bağlantısı iOS için geçerli adresle açılıyor (çift kodlama yok)",
         !!u && !/[{}|\[\]\s"<>\\^`]/.test(u) && !/%25[0-9A-Fa-f]{2}/.test(u) && decodeURIComponent(u) === decodeURIComponent(asil) && /^https:\/\//.test(u), u.slice(0, 160));
@@ -1005,6 +1005,15 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
         const ana = await ac("/?k=kadin");
         const anaSira = [...ana.d.querySelectorAll(".kbub a.kb:not(.kdk)")].map(a => a.getAttribute("href").split("?")[0].replace("/urun/", ""));
         ana.w.close();
+        /* Ana sayfa süzülünce ya da arama yapılınca kategori satırı kalır (küçük boy); kategori değişince süzgeç ve arama durur */
+        { const g = await ac("/?k=kadin&i=50"), satir = () => g.d.querySelector(".kbub.kbs"), href = a => decodeURIComponent(a.getAttribute("href"));
+          bak("süzülmüş ana sayfa: kategori satırı yerinde, bağlantılar süzgeci taşıyor", !!satir() && satir().children.length >= 4 && [...satir().children].every(a => /[?&]i=50/.test(href(a)) && /k=kadin/.test(href(a)) && /[?&]u=/.test(href(a))), satir() ? href(satir().children[0]) : "yok");
+          const h = satir() && satir().children[1], hk = h && (href(h).match(/u=([a-z]+)/) || [])[1]; if (h) { tik(g, h); await g.durul(); }
+          const on = satir() && satir().querySelector(".kb.on");
+          bak("süzülmüş ana sayfa: kategoriye dokununca süzgeç durur, kategori işaretlenir, ürün var", !!on && new RegExp("u=" + hk).test(g.w.location.search) && /i=50/.test(g.w.location.search) && g.adet() > 0 && !/u=/.test(href(on)), g.w.location.search);
+          bak("süzülmüş ana sayfa: JS hatası yok", g.hatalar.length === 0, g.hatalar.join(" · ")); g.w.close(); }
+        for (const [q, kat, kalan] of [["siyah mont", "Mont", "siyah"], ["mont", "Mont", ""], ["spor ayakkabı", "Ayakkabı", ""]]) { const g = await ac("/?k=all&q=" + encodeURIComponent(q)), r = g.d.querySelector(".kbub.kbs"), on = r && r.querySelector(".kb.on"), b = r && r.querySelector("a.kb:not(.on)");
+          bak("arama (" + q + "): kategori satırı durur, aranan kategori işaretli, başkasına geçince aramanın kalanı durur", !!on && on.textContent.includes(kat) && !!b && (new URLSearchParams(b.getAttribute("href").split("?")[1]).get("q") || "") === kalan, on ? on.textContent + " " + (b && b.getAttribute("href")) : "yok"); g.w.close(); }
         const t = await ac("/urun/canta?k=kadin");
         const row = t.d.querySelector(".kbub.kbk"), tabs = t.d.querySelector(".ltabs");
         bak("kategori satırı: kategori sayfasında, cinsiyet sekmelerinin hemen altında", !!row && !!tabs && tabs.nextElementSibling === row);
