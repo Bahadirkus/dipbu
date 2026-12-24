@@ -4037,7 +4037,7 @@
         (uyg ? '<a class="jt-link" href="' + aboneUrl() + '" target="_blank" rel="noopener">Aboneliği yönet</a>' : "") + "</div>";
     } else if (acik && !yakinda) {
       const sec = (u, ad, alt) => '<button class="jt-sec' + (PLUS_SEC === u ? " on" : "") + '" data-plus-sec="' + u + '" aria-pressed="' + (PLUS_SEC === u) + '"><span><b>' + ad + "</b>" + (alt ? "<small>" + alt + "</small>" : "") + "</span><b>" + fy(u) + "</b></button>";
-      h += '<div class="jt-plus"><h3>Dipbu Plus</h3><p>Her ay 100 jeton + marka ve beden fiyat alarmı</p>' +
+      h += '<div class="jt-plus"><h3>Dipbu Plus</h3><p>Her ay 100 jeton, Kendinde gör (' + KENDINDE_JETON + ' jeton), marka ve beden fiyat alarmı</p>' +
         '<div class="jt-secler">' + sec("plus_yillik", "Yıllık", not("plus_yillik", yillikNot())) + sec("plus_aylik", "Aylık", not("plus_aylik")) + "</div>" +
         (uyg ? '<button class="btn accent block" data-plus-al>Plus\'a geç</button>' : '<button class="btn line block" data-uyg-al>Uygulamadan satın al</button>') + "</div>";
     }
@@ -4177,7 +4177,7 @@
     if (!T || (!T.plus && !T.jeton)) return h + "</div>" + kapat;
     if (SATIN) satinFiyatlar();
     const dug = (urun, ad, cls) => '<button class="btn ' + cls + '" data-satin="' + urun + '"><span>' + ad + "</span><b>" + fiyatHtml(urun) + "</b></button>";
-    if (T.plus) h += '<div class="hak-plus"><h3>Dipbu Plus</h3><ul><li>Her ay 100 jeton</li><li>Özel alarm: seçtiğin markada bedenin dip fiyata inince haber</li></ul>' +
+    if (T.plus) h += '<div class="hak-plus"><h3>Dipbu Plus</h3><ul><li>Her ay 100 jeton</li><li>Kendinde gör: ürünü ya da kombini kendi avatarında gör (' + KENDINDE_JETON + ' jeton)</li><li>Özel alarm: seçtiğin markada bedenin dip fiyata inince haber</li></ul>' +
       (SATIN ? '<div class="hak-fiyat">' + dug("plus_aylik", "Aylık", "accent") + dug("plus_yillik", "Yıllık", "line") + "</div>" : "") + "</div>";
     if (T.jeton && SATIN) h += '<div class="hak-jeton"><div class="jt-pkler">' + (Array.isArray(T.jeton) ? T.jeton : [T.jeton]).map((p, i, a) => dug(p.urun, p.adet + " jeton", i === a.length - 1 ? "accent" : "line")).join("") + '</div><p class="note">1 jeton = 1 Mankende gör. Tek seferlik; süresi dolmaz.</p></div>';
     if (!SATIN) h += '<p class="note">Uygulamadan alınır, aynı hesapla sitede de geçerlidir.</p>';
@@ -8405,7 +8405,7 @@
         "<h3>Garanti yoktur</h3><p>Bilgilerin doğru ve güncel olması için özen gösteririz, ancak eksiksiz ya da hatasız olduğunu garanti etmeyiz. Kampanyanın mağazanın tüm şubelerinde geçerli olması ya da ürünün stokta bulunması garanti edilmez.</p>" +
         "<h3>Alışveriş mağaza ile yapılır</h3><p>Satın alma, iade, değişim ve teslimat dahil tüm işlemler ilgili mağaza ile senin aranda gerçekleşir. Bu işlemlerden doğan uyuşmazlıklarda taraf değiliz.</p>" +
         "<h3>Yapay zekâ özellikleri ve Dipbu Plus</h3><p>Dipbu ücretsizdir. Fotoğraf özellikleri (görselden ürün bulma ve fotoğraftan kombin) ücretsizdir; kötüye kullanımı önlemek için günlük bir üst sınır vardır. Mankende gör her görselde yapay zekâ maliyeti çıkardığı için jetonla çalışır (1 jeton = 1 görsel): üye olan herkese her pazartesi 3 ücretsiz jeton. Ücretsiz jeton her pazartesi 00:00'da (Türkiye saati) 3'e tamamlanır, üstüne eklenmez; Dipbu Plus'ta her abonelik döneminde 100'e tamamlanır. Satın alınan jeton kalıcıdır ve en son harcanır; daha önce oluşturulmuş bir manken görselini açmak jeton harcamaz.</p>" +
-        "<p>Dipbu Plus aylık ya da yıllık, kendiliğinden yenilenen bir aboneliktir: her ay 100 jeton ve özel alarm (seçtiğin markada bedenindeki ürün dip fiyata inince bildirim). Ücret, satın almayı onayladığında App Store ya da Google Play hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; iptal ve iade App Store ya da Google Play hesap ayarlarından yapılır. Ek jeton paketleri (20, 40 ve 60 jeton) tek seferliktir ve süresi dolmaz. Satın aldıkların, giriş yaptıysan hesabına, yapmadıysan o cihaza yazılır. Manken görselleri yapay zekâyla oluşturulan temsili görsellerdir.</p>" +
+        "<p>Dipbu Plus aylık ya da yıllık, kendiliğinden yenilenen bir aboneliktir: her ay 100 jeton, Kendinde gör (ürünü ya da kombini kendi avatarında görme, her görsel " + KENDINDE_JETON + " jeton) ve özel alarm (seçtiğin markada bedenindeki ürün dip fiyata inince bildirim). Ücret, satın almayı onayladığında App Store ya da Google Play hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; iptal ve iade App Store ya da Google Play hesap ayarlarından yapılır. Ek jeton paketleri (20, 40 ve 60 jeton) tek seferliktir ve süresi dolmaz. Satın aldıkların, giriş yaptıysan hesabına, yapmadıysan o cihaza yazılır. Manken görselleri yapay zekâyla oluşturulan temsili görsellerdir.</p>" +
         "<h3>Değişiklikler</h3><p>Bu koşulları ve siteyi önceden haber vermeden güncelleyebiliriz. Güncel metin her zaman bu sayfadadır.</p>"]
     };
     const p = pages[page]; if (!p) return scrNotFound();

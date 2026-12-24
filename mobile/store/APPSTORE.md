@@ -46,10 +46,10 @@ ALIŞVERİŞ
 • Favorilerinin fiyatı düşünce bildirim al.
 
 KOMBİN
-• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun.
+• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun; hepsini tek dokunuşla sepete ekle.
 • Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
 • Mankende gör: kombini yapay zekâ mankeninde gör.
-• Kendinde gör: kombini kendi avatarında gör (Dipbu Plus).
+• Kendinde gör: bir ürünü ya da kombini kendi avatarında gör (Dipbu Plus).
 
 DİPBU PLUS VE JETON
 Uygulama ücretsizdir. Mankende gör jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, Kendinde gör ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
@@ -75,10 +75,10 @@ ALIŞVERİŞ
 • Favorilerinin fiyatı düşünce bildirim al.
 
 KOMBİN
-• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun.
+• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun; hepsini tek dokunuşla sepete ekle.
 • Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
 • Mankende gör: kombini yapay zekâ mankeninde gör.
-• Kendinde gör: kombini kendi avatarında gör (Dipbu Plus).
+• Kendinde gör: bir ürünü ya da kombini kendi avatarında gör (Dipbu Plus).
 
 DİPBU PLUS VE JETON
 Uygulama ücretsizdir. Mankende gör jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, Kendinde gör ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
@@ -115,7 +115,7 @@ The profile page has a "Dipbu kuponu gir" field. Creators and our own giveaways 
 
 AI FEATURES (Cloudflare Workers AI)
 - "Mankende gör": AI tab > ask for an outfit > "Mankende gör". It shows the selected products on an AI-generated model. 1 token per image. No user photo is used.
-- "Kendinde gör" (Plus): the user creates an avatar with a face scan of their own face, height and weight, after an explicit consent. The photos are sent only to generate the avatar and are deleted afterwards; only the avatar image is stored, privately.
+- "Kendinde gör" (Plus): the user creates an avatar with a face scan of their own face, height and weight, after an explicit consent. The user must confirm being over 18. Four photos are sent to Cloudflare Workers AI only to generate the avatar and are deleted as soon as it is done; they are never stored or used for training. The liveness check runs on the device. Only the avatar image is stored, privately, and the user can delete it. 2 tokens per image. It opens from an AI outfit or from a product page ("Kendinde gör" button) and is not offered for swimwear, underwear or children's products.
 - "Fotoğraftan kombin bul": the app asks for permission before the first photo is sent. The photo is not stored.
 - Every AI result has a "Bildir" (Report) link below it.
 
