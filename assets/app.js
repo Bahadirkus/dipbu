@@ -4335,6 +4335,8 @@
     if (!FIYAT_MAGAZA[urun]) { await satinFiyatlar(); if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; } }   // fiyatı görünmeyen ürün satılmaz
     // Bu telefondaki mağaza hesabının zaten aboneliği varsa mağaza yeniden satmaz ("Bu öğeye abonesiniz"): var olan abonelik bu Dipbu hesabında açılır
     if (/^plus/.test(urun) && !(HAK && HAK.plus)) { const l = await sahipOku(); if (l && l.length) { await satinEsle(l, "Dipbu Plus açıldı."); return; } }
+    // Dipbu'ya ulaşılamıyorsa (ağ süzgeci, kesinti) ödeme başlatılmaz: alınan para hesaba yazılamazdı
+    const d = await Promise.race([hakCagir("GET", "/durum"), new Promise(r => setTimeout(r, 8000)).then(() => ({ ag: true }))]); if (d && d.ag) { toast("Şu an bağlanılamadı, ödeme alınmadı. Biraz sonra yeniden dene."); return; }
     let r; try { r = await SATIN.satinAl({ urun }); }
     catch (e) { const m = String((e && e.message) || e); toast(/iptal|cancel/i.test(m) ? "Satın alma yapılmadı." : "Satın alma tamamlanamadı. Biraz sonra yeniden dene."); return; }
     if (!r || !(r.islem || r.belirtec)) { if (r && r.bekliyor) toast("Satın alma onay bekliyor. Onaylanınca " + (/^plus/.test(urun) ? "Dipbu Plus açılacak." : "jetonun eklenecek.")); return; }
