@@ -58,6 +58,12 @@ if (PARCA.length !== 2 || !PARCA.every(Number.isInteger) || PARCA[0] < 1 || PARC
 const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0, l: [] }));
   BOLUM.slice().sort((a, b) => b.sure - a.sure || a.no - b.no).forEach(b => { const k = p.reduce((x, y) => y.sure < x.sure ? y : x); k.sure += b.sure; k.l.push(b); });
   return p.map(x => x.l.sort((a, b) => a.no - b.no)); };
+/* Mankende gör / Kendinde gör sonucu: ürün fotoğrafındaki gibi iki parmakla büyür, bırakınca yerine oturur, pencere açık kalır */
+const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"); if (!im) return "görsel yok"; im.getBoundingClientRect = () => ({ left: 20, top: 100, right: 370, bottom: 566, width: 350, height: 466, x: 20, y: 100 });
+  const dk = (tur, n) => { const e = new t.w.Event(tur, { bubbles: true, cancelable: true }); e.touches = n.map(p => ({ clientX: p[0], clientY: p[1] })); im.dispatchEvent(e); };
+  dk("touchstart", [[150, 300]]); dk("touchstart", [[150, 300], [250, 300]]); dk("touchmove", [[100, 300], [300, 300]]);
+  const k = t.d.querySelector(".zoom-klon"), a = !!k && k.src === im.src && /scale\(2\)/.test(k.style.transform) && im.style.visibility === "hidden"; dk("touchend", [[100, 300]]); dk("touchend", []); await bekle(400);
+  return [a, !t.d.querySelector(".zoom-klon,.zoom-perde"), im.style.visibility === "", !!t.d.querySelector("#sheet.open .mnk-f img")].map(Number).join(""); };
 (async () => {
   /* Uygulamada fiyatların tazeliği: yavaş ya da kesik ağda eski liste güncelmiş gibi gösterilmez, güncel liste gelince ekran yenilenir */
   bolum(30, async () => { {
@@ -501,6 +507,7 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     bak("ürün sayfası: Kendinde gör düğmesi sepetin yanında, 2 jeton yazar", !!dg && /Kendinde gör2 jeton/.test(dg.textContent) && !!a.t.d.querySelector(".actionbar .it-sep"), dg ? dg.textContent : "düğme yok");
     if (dg) await tikla(a.t, dg, 900);
     bak("ürün sayfası: dokununca yalnızca o ürün istenir, görsel pencerede açılır", i1.length === 1 && i1[0].avatar === "k1" && i1[0].tek && i1[0].tek.u === a.x.u && i1[0].tek.p === "pantolon" && !i1[0].urunler && /Ali üstünde/.test(yazi(a.t)) && !!a.t.d.querySelector("#sheet .mnk-f img") && !/Kombini kaydet/.test(yazi(a.t)), JSON.stringify(i1) + yazi(a.t));
+    { const y = await sonucYakin(a.t); bak("ürün sayfası Kendinde gör: görsel iki parmakla büyür, bırakınca eski hâline döner", y === "1111", y); }
     bak("ürün sayfası Kendinde gör: JS hatası yok", a.t.hatalar.length === 0, a.t.hatalar.join(" · ")); a.t.w.close();
     const i2 = [], b = await ac1(x => /^(corap|icgiyim|aksesuar|taki|pijama)$/.test(x.p) || /^ev/.test(x.p), HP, [], i2);
     bak("ürün sayfası: uygun olmayan üründe Kendinde gör hiç yok", !!b.x && !!b.t.d.querySelector(".actionbar") && !b.t.d.querySelector("[data-av-urun]"), b.x && b.x.p + " " + b.x.n); b.t.w.close();
@@ -2878,6 +2885,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("v165 (4): şeritte önce tür (Mont, Gömlek…; panodaki yuva adının kısa hâli), altında marka; erişilebilir ad tür · marka · ürün",
       li.length >= 3 && turH.length === 0 && li.every(l => { const a = l.querySelector("a"); return a && /^[^·]+ · [^·]+ · /.test(a.getAttribute("aria-label") || ""); }),
       li.map(l => ((l.querySelector("b") || {}).textContent || "") + "/" + ((l.querySelector("small.mnk-m") || {}).textContent || "")).join(", ") + (turH.length ? " · uymayan: " + turH.join(" | ") : ""));
+    { const y = await sonucYakin(t); bak("Mankende gör: görsel iki parmakla büyür, bırakınca eski hâline döner", y === "1111", y); }
     const ilk = li[0] && li[0].querySelector("a"); if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(500); }
     bak("v164 (4): şeritteki ürüne dokununca pencere kapanıp Dipbu ürün sayfası açılıyor", /\/dipbu$/.test(t.w.location.pathname) && /p=/.test(t.w.location.search) && !t.d.querySelector("#sheet .mnk-sr"), t.w.location.pathname + t.w.location.search);
     // Üründen geri gelince Mankende gör yeniden açık (görsel yeniden istenmez), bir geri daha AI sayfası; Kapat'tan sonra geri pencereyi açmaz

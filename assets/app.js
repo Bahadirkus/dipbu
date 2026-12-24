@@ -9606,7 +9606,7 @@
   (function () {
     const EN_COK = 4.5;
     let im = null, kap = null, klon = null, perde = null, d0 = 0, m0 = null, k = 1;
-    const FOTO = ".it-gal img, .it-img img";   // çok fotoğraflı galeri ve tek fotoğraflı ürün
+    const FOTO = ".it-gal img, .it-img img, .mnk-f img";   // çok fotoğraflı galeri, tek fotoğraflı ürün, Mankende gör ve Kendinde gör sonucu (pencerede)
     const uzaklik = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const orta = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
     function hareket(e) {
@@ -9632,7 +9632,7 @@
       if (e.touches.length !== 2) { if (klon) bitir(); return; }
       const hedef = e.target.closest && e.target.closest(FOTO); if (!hedef || klon) return;
       const r = hedef.getBoundingClientRect(); if (!r.width) return;
-      im = hedef; kap = hedef.closest(".it-gal, .it-img");
+      im = hedef; kap = hedef.closest(".it-gal, .it-img, .mnk-f");
       d0 = uzaklik(e.touches) || 1; m0 = orta(e.touches); k = 1;
       perde = document.createElement("div"); perde.className = "zoom-perde";
       klon = document.createElement("img");
