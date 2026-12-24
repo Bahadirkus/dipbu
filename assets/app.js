@@ -2545,19 +2545,28 @@
      not: mağazanın kendi koşulu, src: okunduğu sayfa.
      Mağaza sayfasında yazmayan alan boş bırakılır; tahmin yazılmaz. Kuralı sayfasında açık yazmayan mağaza tabloya girmez. */
   const KARGO = {
-    gap:        { fee: 99.99, free: 3500, at: "14.12.2026", src: "gap.com.tr/teslimat-ucretleri" },
-    columbia:   { all: 1, at: "15.12.2026", src: "columbia.com.tr/sss-teslimat" },
-    puma:       { all: 1, at: "15.12.2026", src: "tr.puma.com/sikca-sorulan-sorular.html" },
-    hotic:      { all: 1, at: "15.12.2026", src: "hotic.com.tr/sss" },
-    koton:      { fee: 79.99, free: 3000, at: "15.12.2026", src: "koton.com/sss" },
-    dagi:       { fee: 49.99, free: 1500, at: "15.12.2026", src: "dagi.com.tr/pages/teslimat-ve-kargo" },
-    sporthink:  { fee: 99.99, free: 4999, ust: 1, at: "15.12.2026", src: "sporthink.com.tr/sikca-sorulan-sorular" },
-    ms:         { fee: 99.99, free: 3500, ust: 1, at: "15.12.2026", src: "marksandspencer.com.tr/gonderi-yontemleri-ve-ucretleri" },
-    hatemoglu:  { fee: 0, free: 1500, at: "15.12.2026", src: "hatemoglu.com" },
-    saatsaat:   { fee: 0, free: 1000, ust: 1, ind: 750, at: "15.12.2026", src: "saatvesaat.com.tr/kargo-iade" },
-    ayakkabidunyasi: { fee: 0, free: 2000, at: "15.12.2026", src: "ayakkabidunyasi.com.tr/t/sss",
+    gap:        { fee: 99.99, free: 3500, at: "24.12.2026", src: "gap.com.tr/teslimat-ucretleri" },
+    columbia:   { all: 1, at: "24.12.2026", src: "columbia.com.tr/sss-teslimat" },
+    puma:       { all: 1, at: "24.12.2026", src: "tr.puma.com/sikca-sorulan-sorular.html" },
+    hotic:      { all: 1, at: "24.12.2026", src: "hotic.com.tr/sss" },
+    koton:      { fee: 79.99, free: 3000, at: "24.12.2026", src: "koton.com/sss" },
+    dagi:       { fee: 49.99, free: 1500, at: "24.12.2026", src: "dagi.com.tr/pages/teslimat-ve-kargo" },
+    sporthink:  { fee: 99.99, free: 4999, ust: 1, at: "23.12.2026", src: "sporthink.com.tr/sikca-sorulan-sorular" },
+    ms:         { fee: 99.99, free: 3500, ust: 1, at: "24.12.2026", src: "marksandspencer.com.tr/gonderi-yontemleri-ve-ucretleri" },
+    hatemoglu:  { fee: 0, free: 1500, at: "24.12.2026", src: "hatemoglu.com" },
+    saatsaat:   { fee: 0, free: 1000, ust: 1, ind: 750, at: "24.12.2026", src: "saatvesaat.com.tr/kargo-iade" },
+    ayakkabidunyasi: { fee: 0, free: 2000, at: "24.12.2026", src: "ayakkabidunyasi.com.tr/t/sss",
       not: "Hepsijet veya Sendeo ile gönderimde geçerli; mağaza UPS ve Yurtiçi Kargo için 50 TL alıyor." }
   };
+  /* Kargo kuralının bugün geçerli hâli: günlük güncellemede mağazanın sayfasından okunan değer (window.KARGO_OKU, tools/feed/kargo.js) tablonun yerine
+     geçer. Mağaza cümleyi değiştirdiyse ya da son okuma 14 günden eskiyse eski: 1 döner; tutar da "bedava" da kesin gibi yazılmaz */
+  function kargoKural(s) {
+    const k = KARGO[s], o = (window.KARGO_OKU || {})[s]; if (!k) return null;
+    const gun = v => { const m = /^(\d\d)\.(\d\d)\.(\d{4})$/.exec(v || ""); return Date.parse(m ? m[3] + "-" + m[2] + "-" + m[1] : v || ""); }, tr = v => /-/.test(v) ? v.split("-").reverse().join(".") : v;
+    const y = o && gun(o.at) >= gun(k.at) ? Object.assign({}, k, o.yok ? {} : o, { at: tr(o.at) }) : Object.assign({}, k);
+    if ((o && o.yok && gun(o.at) >= gun(k.at)) || !(Date.now() - gun(y.at) < 15 * 864e5)) y.eski = 1;
+    return y;
+  }
   /* "Ürün ekle": mağazanın önerilen sırası açılır; sepettekilerin cinsiyeti ve eksik tutarı tek başına tamamlayan fiyat seçili gelir
      (ikisi de sayfada görünür, kaldırılabilir). O aralıkta az ürün varsa üst sınır, yine azsa fiyat konmaz. En düşük fiyat sıralamada seçenektir. */
   function kargoEkLink(s, sepettekiler, eksik) {
@@ -2575,8 +2584,8 @@
   // Bu yüzden "Kargo bedava" yalnızca tutar en çok inebileceği yere inse de eşiği geçiyorsa yazılır.
   // enAz: tutarın inebileceği en düşük değer (mağazanın sepetinde görülen tutarda tutarın kendisi)
   function shipInfo(s, sum, enAz) {
-    const k = KARGO[s], r2 = v => Math.round(v * 100) / 100, belirsiz = { kisa: "Kargo ödeme sayfasında", kargo: "Ödeme sayfasında", n: null, not: "", src: "" };
-    if (!k) return belirsiz;
+    const k = kargoKural(s), r2 = v => Math.round(v * 100) / 100, belirsiz = { kisa: "Kargo ödeme sayfasında", kargo: "Ödeme sayfasında", n: null, not: "", src: "" };
+    if (!k || k.eski) return belirsiz;
     const ek = { not: k.not || "", src: "Kargo bilgisi: " + k.src + ", " + k.at + ". Kesin tutarı mağaza gösterir." };
     if (k.camp) return Object.assign(belirsiz, ek, { not: k.camp });
     const gecer = v => k.ust ? v > k.free : v >= k.free;
@@ -7045,7 +7054,7 @@
   /* Mağazalar sekmesi: Dipbu'daki bütün mağazalar kart kart. Her kartta yalnızca bizde ölçülen ya da mağazanın kendi
      yazdığı bilgi: indirimli ürün sayısı ve en yüksek indirim (Dipbu listesinden), toplam ürün (katalogdan),
      ücretsiz kargo eşiği (mağazanın kendi sayfasından; yazmıyorsa hiç gösterilmez). */
-  const kargoKisa = k => { const g = KARGO[k]; if (!g) return ""; if (g.all) return "Kargo her siparişte ücretsiz"; return g.free ? tl(g.free) + (g.ust ? " üzeri" : " ve üzeri") + " kargo ücretsiz" : ""; };
+  const kargoKisa = k => { const g = kargoKural(k); if (!g || g.eski) return ""; if (g.all) return "Kargo her siparişte ücretsiz"; return g.free ? tl(g.free) + (g.ust ? " üzeri" : " ve üzeri") + " kargo ücretsiz" : ""; };
   /* İndirimli ürün sayısı: Dipbu listesi mağaza başına üst sınırla kesilir (tools/feed/run.js CAP_STORE 900, CAP_CAT, CAP_ONAYLI);
      kesilen mağazanın gerçek sayısı window.INDIRIMLI'de (feed yenilemesi yazar), diğerlerinde listedeki sayı gerçektir.
      Bu bilgiyi taşımayan eski veride gerçek sayı bilinmez: sayı yazılmaz (null). */

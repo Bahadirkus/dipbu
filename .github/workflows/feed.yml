@@ -111,6 +111,12 @@ jobs:
         timeout-minutes: 4
         env: { TEKLIF_FILE: /tmp/teklif.json }
         run: node tools/feed/sepet-teklif.js
+      # Kargo ücretleri: sepette yazan tutar mağazanın kendi sayfasında hâlâ yazıyor mu. Okunamazsa önceki kayıt kalır, akış sürer.
+      - name: Kargo ücretlerini oku
+        if: ${{ steps.feed.outputs.degisti != '0' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node tools/feed/kargo.js
       # Mağaza kampanyaları (tools/kampanya): mağazanın kendi sayfasından, bitiş tarihi ve koşuluyla. Okunamazsa ürün güncellemesi etkilenmez;
       # önceki okuma en çok 36 saat gösterilir, biten kampanya her durumda çıkar (yayın adımındaki yaz.js).
       - name: Mağaza kampanyalarını oku

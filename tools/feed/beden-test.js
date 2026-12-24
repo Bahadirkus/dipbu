@@ -38,6 +38,14 @@ const UA = "DipbuBot/1.0 (+https://dipbu.app)";
   t("sepet indirimi: kargo, yüzde ve çoklu alım tutar indirimi sayılmaz", ["3.500TL ve Üzeri Ücretsiz Kargo", "2 ürüne %22", "Sepette %50", "500 TL"].every(x => !T.basamak(x).length));
   t("sepet indirimi: altı ürünün en az dördünde aynıysa alınır", !!T.ortak(a(4).concat({ product: {} }, {}), Date.now()) && !T.ortak(a(5), Date.now()) && !T.ortak(a(3).concat({ product: {} }, {}, {}), Date.now()));
   t("sepet indirimi: süresi geçen ya da bitişi yazmayan alınmaz", !T.ortak(Array.from({ length: 6 }, () => d(et, "2020-01-01T00:00:00Z")), Date.now()) && !T.ortak(Array.from({ length: 6 }, () => d(et, "")), Date.now())); }
+// Kargo ücretleri (kargo.js): cümleler 24 Aralık 2026'da mağaza sayfalarından alındı
+{ const K = require("./kargo.js"), o = (s, h) => JSON.stringify(K.oku(s, h)), ms = "<p>Ertesi Gün Teslimat 149,99 TL*</p><i>*5.000 TL Üzeri Siparişlerde Ücretsiz</i><h3>Standart Gönderi</h3> Standart Gönderi | 99,99&nbsp;TL*<p>Tahmini teslimat, 1-5 iş günü içinde olacaktır.</p>*3.500 TL Üzeri Siparişlerde Ücretsiz";
+  t("kargo: M&S'te ertesi gün değil standart ücret ve onun sınırı", o("ms", ms) === '{"fee":99.99,"free":3500}');
+  t("kargo: değişen ücret okunur", o("ms", ms.replace("99,99&nbsp;", "₺119,99 ").replace("₺119,99 TL", "119,99 TL")) === '{"fee":119.99,"free":3500}');
+  t("kargo: Koton, Dagi, Hatemoğlu, Saat&Saat", o("koton", "Türkiye'nin her yerine kargo ücreti 79.99TL'dir. Online alışverişlerinize özel 3.000 TL ve üzeri siparişlerinizde kargo ücretsizdir.") === '{"fee":79.99,"free":3000}' && o("dagi", "Kargo ücreti 49,99 TL olup 1.500 TL ve üzeri siparişlerinizde kargo ücretsizdir.") === '{"fee":49.99,"free":1500}' && o("hatemoglu", "1500 TL VE ÜZERİ TÜM ALIŞVERİŞLERDE ÜCRETSİZ KARGO") === '{"free":1500}' && o("saatsaat", "yapacağınız 1000 TL üzeri tüm alışverişlerinizde kargo ücreti Saat&amp;Saat") === '{"free":1000}');
+  t("kargo: her siparişte ücretsiz; cümle yoksa ya da tutar makul değilse okunmamış sayılır", o("puma", "tüm siparişlerde kargo ücretsizdir.") === '{"all":1}' && o("puma", "kargo 50 TL") === "null" && o("dagi", "Kargo ücreti 49 TL") === "null" && o("dagi", "Kargo ücreti 4999 TL olup 1.500 TL ve üzeri siparişlerinizde kargo ücretsizdir") === "null");
+  t("kargo: her kural tablodaki bir mağazanın, önceki kayıt dosyadan okunur", Object.keys(K.KURAL).every(s => K.tablo()[s]) && K.eski('x\nwindow.KARGO_OKU = {"ms":{"fee":1}};\n').ms.fee === 1 && Object.keys(K.eski("yok")).length === 0); }
+
 // Akinon ?format=json
 { const j = { in_stock: true, variants: [{ attribute_key: "integration_size_id", options: [
     { label: "00", is_selectable: true, product: { in_stock: true, stock: 2 } }, { label: "0", is_selectable: true, product: { in_stock: false, stock: 0 } }, { label: "2", is_selectable: false, product: { stock: 5 } }] }] };
