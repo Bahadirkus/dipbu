@@ -70,10 +70,10 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const ara = Math.max(ARA_MS, Math.round(kural.gecikme() * 1000));
   await sleep(ara);
   /* Kampanya toplu başlarsa aynı gün görünsün: önce liste sayfaları (tools/feed/liste-oku.js), kalan ürünler tek tek */
-  let kumeler = new Set(), pay = () => 0;
+  let kumeler = new Set(), listeden = new Set(), pay = () => 0;
   if (SP && cfg.listeSayfa) {
     const z = await liste_.listeOku({ cfg, aday: liste, D, getir, izin: yol => kural.izin(UA, yol), bekle: () => sleep(ara), dk, tam: !HIZLI && !TAZELE, dur: () => Date.now() - t0 > SP_MS * 0.6 });
-    st.istek += z.istek; st.okunan += z.okunan; st.sepet = z.sepet; if (TAZELE) st.degisen = z.degisen; kumeler = z.kumeler; st.liste = z.okunan;
+    st.istek += z.istek; st.okunan += z.okunan; st.sepet = z.sepet; if (TAZELE) st.degisen = z.degisen; kumeler = z.kumeler; if (!SIRA) listeden = z.u; st.liste = z.okunan;
     if (z.engel) { st.durdu = "mağaza engelledi (" + z.engel + ")"; st.kalan = liste.length; return st; }
   }
   if (SIRA) pay = liste_.olasilik(U, dk());
@@ -86,7 +86,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
       if (TUMU && !(e && e[1] > 0) && (SIRA ? !e || kumeler.has(liste_.kume(u)) && e[0] < sim || Math.abs(e[3] - bizim) >= 0.01 || sim - e[0] > 20 * 60 : !e || sim - e[0] >= TAZE_DK)) return true;
       st.gecerli++; return false; }
     if (SP && e && e[3] && Math.abs(e[3] - bizim) >= 0.01) return true;   // fiyatı okumadan sonra değişti: eski okuma kullanılamaz, aynı gün bir kez daha okunur
-    if ((e && gunu(e[0]) === bugun) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; }
+    if ((e && gunu(e[0]) === bugun && !listeden.has(u)) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; }
     if (HIZLI && (SIRA && !(e && e[1]) || e && e[3] && sim - e[0] < 38 * 60)) { st.gecerli++; return false; } return true; })   // sırayla okunan mağazada hızlı okuma yalnız sepette ucuz olduğu bilinenlere
     .sort((a, b) => (TAZELE ? (yeniKume(b) - yeniKume(a)) || (sepetli(b) - sepetli(a)) || (SIRA && !sepetli(a) ? pay(b[0]) - pay(a[0]) : 0) : (takilan(a) - takilan(b)) || (SIRA ? (sepetli(b) - sepetli(a)) || (pay(b[0]) - pay(a[0])) : b[1] - a[1])) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
   let ardisik = 0, yogun = 0;
