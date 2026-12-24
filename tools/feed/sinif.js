@@ -53,32 +53,73 @@ function genderOf(gr, name, store) {
 /* Kategori ÖNCE ürünün kendi adından çıkar; ad bir şey söylemiyorsa mağazanın kategori yoluna bakılır (geniş kovalar adı
    ezmesin: M&S'in "Cars Pamuklu Şapka"sı mağazada ayakkabı yolundadır). Yolun adı düzelttiği üç durum aşağıda. */
 /* Genel sözcükler (tools/collect.js) hiçbir şey bulamayınca bakılır; bu yüzden türü bilinen hiçbir ürünün yeri değişmez. Yalnızca adın ya da mağaza
-   yolunun açıkça söylediği tür yazılır (23 Aralık 2026: 1.817 tanınmayan ürünün incelemesi). Üst-alt takım gibi kendi kategorisi olmayanlar alınmaz. */
+   yolunun açıkça söylediği tür yazılır (23 Aralık 2026: 1.817 tanınmayan ürünün incelemesi; 24 Aralık: kalan 1.030). */
 const S0 = `(?<![${HARF}])`, S1 = `(?![${HARF}])`, EK = [
   ["taki", `${S0}saat (kordon|kayış)(u|ı)?${S1}`],
   ["malzeme", `${S0}(tekmeli[kğ]i?|termos|pilates|egzersiz (alet|lasti)|loop band|direnç lasti)`],
   ["corap", `${S0}tozlu[kğ]u?${S1}`],
   ["aksesuar", `${S0}(toka(sı|lar|ları)?( seti?)?|yaka çiçeği)$`],
   ["spor", `${S0}formas[ıi]${S1}`],
-  ["tisort", `${S0}polo$`]
+  ["tisort", `${S0}polo$`],
+  // Oda kokusu ve mum, Dipbu Home'daki aynı ürünlerle aynı yerde: Dekorasyon
+  ["evdekor", `${S0}(oda|ortam) (kokusu|parfümü|((&|ve) kumaş )?spreyi)|${S0}(mum|candle|dif+üzörü?|diffuser)${S1}|uçucu (aroma )?yağ|apothecary yağı|koku yağı`],
+  ["taki", `${S0}(piercing|halhal|broş)${S1}`],
+  ["malzeme", `${S0}((kulak|burun) tıkacı|kollu(k|ğu)|dizliği|kneepad|yoga blo[kğ]u?|(foam )?roller${S1}(?! kalem)|masaj (topu|bar[ıi])|barfiksi?|el yayı|ankle (cuff|strap)|squad band|bileği koruyucu(su)?|karabina|çadır[ıi]?${S1}|kamp yemek seti|(yoga|boyun|bench|spor) havlusu|(pool|yoga) towel|top [a-z]{2}\\d{4}|ball${S1})`],
+  ["canta", `${S0}(kalem kutusu|kalemli[kğ]i?)${S1}`],
+  ["aksesuar", `${S0}(hasır taç|(boyun|seyahat) yastığı)${S1}`],
+  ["kozmetik", `${S0}(ruj|oje|dudak (balmı|parlatıcısı|bakım yağı)|kolonya)${S1}`],
+  ["icgiyim", `${S0}(braz[iı]ll?[iı]an|j[uü]pon|babydoll|boyshort|g-string|bra|göğüs ucu kapatıcı(sı)?|dekolte bandı|iç giyim$)${S1}`],
+  ["pantolon", `${S0}pant$`], ["spor", `${S0}eşof$`], ["tisort", `${S0}t-?shrt$`],
+  ["ayakkabi", `${S0}(ayakk*abı|t-bar .*patiği)${S1}`],
+  ["corap", `${S0}pati[kğ]i?$`],
+  ["elbise", `${S0}salopeti?$`], ["bluz", `${S0}denim üst${S1}`]
 ].map(([k, r]) => [k, new RegExp(r)]);
+/* Bilerek alınmayanlar (Bahadır, 24 Aralık 2026: "çakmağa gerek yok"): giyim, bakım ya da evle ilgisi olmayan ürün ve evcil hayvan ürünü.
+   Tanınmayan sayılmaz, haftalık bildirime girmez. */
+const DISARIDA = new RegExp(`${S0}(çakma[kğ]ı?|puro|çakı|tasma(sı)?|gezdirme kayışı|(tükenmez|roller|dolma|kurşun) kalem|sticker|kırtasiye|boyama seti|not kağıdı|patch)${S1}|(^|> )(pati koleksiyonu|kalem|kırtasiye|çakmaklar|çakı\\/bıçak|puro (aksesuarları|kesiciler))( >|$)`);
+const disarida = (n, pt) => DISARIDA.test(kucuk(n)) || DISARIDA.test(kucuk((pt || []).join(" > ")));
+const TAKIM_YOL = /^(takım|takımlar|bebek takımları|takım-set|alt üst takım|set)$/, TAKIM_AD = new RegExp(`${S0}(takım|takımı|set|seti)$`);
 function ekTur(n, pt) {
-  const ad = kucuk(n).replace(/\s*\([^)]*\)\s*$/, "").trim(), yol = kucuk(pt.join(" > "));
+  const ad = kucuk(n).replace(/\s*\([^)]*\)\s*$/, "").trim(), yol = kucuk(pt.join(" > ")), son = kucuk(pt[pt.length - 1] || "").trim();
+  if (disarida(n, pt)) return null;
   for (const [k, re] of EK) if (re.test(ad)) return k === "tisort" && /(?<![a-zçğıöşü])örgü/.test(ad) ? "triko" : k;
   if (/saç aksesuarları$/.test(yol)) return "aksesuar";
   if (/iç giyim/.test(yol) && !/uyku/.test(yol) && new RegExp(`${S0}(üst|alt)(ü|ı)?$`).test(ad) && !/ (&|ve|-) | takım/.test(ad)) return "icgiyim";   // "Modal Termal Üst"
   if (/^top$/.test(ad) && /giyim/.test(yol)) return "bluz";      // Jeanslab "TOP" [KADIN > GİYİM > TOP]; "Futbol Topu" değil
+  if (/(yüzme giyim|sw[iı]m|plaj giyim)/.test(yol)) return "icgiyim";   // mayo ve bikini parçası: "Toparlayıcı Üst", "4 Parçalı Set", "BRA"
+  if (/camisole/.test(ad.replace(/ı/g, "i"))) return /uyku/.test(yol) ? "pijama" : "icgiyim";
+  if (/(^|> )kozmetik$/.test(yol)) return "kozmetik";
+  if (/(^|> )(spor malzemeleri|ekipman|kamp ekipmanları)$|(^|> )(fitness|spor) ekipmanları( >|$)/.test(yol)) return "malzeme";   // Stanley termos bardak, koruyucu, kamp seti
+  if (new RegExp(`${S0}(havlu(su)?|peştamal)${S1}`).test(ad)) return "evbanyo";
+  if (/önlü[kğ]/.test(ad) && /bebek/.test(yol)) return "aksesuar";   // mama önlüğü
+  /* Alt üst takım: iki parçası birlikte satılan giysi (bebek, çocuk, "TAKIM"). Takım elbise ayrı kategoridir. "3'lü Üst Seti" aynı parçadan üç tanedir. */
+  if (!/(üst|önlük|örtü) set[iı]?$/.test(ad) && !/örtü/.test(ad) && (TAKIM_YOL.test(son) || (TAKIM_AD.test(ad) && (!yol || /(giyim|çocuk|bebek|kadın|erkek)/.test(yol)) && !/(aksesuar|ekipman|ev ve)/.test(yol)))) return "altust";
+  if (new RegExp(`${S0}(üst(ü)?( seti)?|top)$`).test(ad) && !/(ev ve|aksesuar|ekipman)/.test(yol)) {
+    const t = ad + " " + yol;
+    if (/termal/.test(ad)) return "icgiyim";
+    if (/(spor üst|koşu|fermuarlı|football|futbol|activewear|good ?move|spor giyim|tank )/.test(t)) return "spor";
+    if (/t-shirt/.test(yol)) return "tisort";
+    return /(?<![a-zçğıöşü])erkek(?! çocuk)/.test(t) ? (/top$/.test(ad) ? "tisort" : "spor") : "bluz";
+  }
   return null;
 }
 const GIYIM = /^(pantolon|gomlek|elbise|tisort|bluz|sweat|triko|spor|ceket|takim)$/;
+const ZAYIF = new RegExp(`(?<![${HARF}])(knit|denim)(?![${HARF}])`, "gi");
 function kategori(catOf, cfg, n, pt) {
   const son = pt[pt.length - 1] || "", yol = kucuk(pt.join(" > "));
   /* Mağazanın ana bölümü "Saat" ise ürün saattir; adındaki sözcük ("Kol Saati ve Cüzdan Seti", "Classic Oxford")
      türünü değiştirmez. */
   if (/(^|\s)saat(ler)?$/.test(kucuk(pt[0]).trim())) return "taki";
+  /* Saat kayışı bölümündeki ürün kayıştır: adı çoğu zaman yalnız model kodudur ("Classic Oxford Silver DW00200051") */
+  if (/^(saat )?(kayışlar|kordonlar)$/.test(kucuk(son).trim())) return "taki";
   /* Ana bölüm "Kozmetik" ise ürün kozmetiktir (M&S "Body Butter" adındaki "body" yüzünden bluz sayılıyordu); çantası ve tokası kendi türünde kalır. */
   if (/^kozmetik(?![a-zçğıöşü])/.test(kucuk(pt[0]).trim())) { const a = catOf(n); return a === "canta" || a === "aksesuar" ? a : "kozmetik"; }
-  const p = (cfg.tipOnce && catOf(son)) || catOf(n) || catOf(n + " " + son) || catOf(pt.join(" ")) || ekTur(n, pt);
+  /* "Knit", "Denim", "Polo" çoğu zaman kumaşı ya da yakayı söyler, ürünü değil: Slazenger "Knit Band" (direnç bandı) triko, GAP "Denim Salopet"
+     pantolon, Jeanslab "Erkek Polo" (gömlek bölümünde) gömlek sayılıyordu. Adda başka tür sözcüğü varsa ürün odur; yoksa bölümün adına bakılır. */
+  let ad = catOf(n); const sade = String(n).replace(ZAYIF, " "), a2 = sade !== n ? catOf(sade) : ad;
+  if (ad && a2 !== ad) ad = a2 || ekTur(n, pt) || catOf(son) || ad;
+  if (!ad && !cfg.tipOnce && new RegExp(`${S0}polo$`).test(kucuk(n).trim())) ad = ekTur(n, pt);
+  const p = (cfg.tipOnce && catOf(son)) || ad || catOf(n + " " + son) || catOf(pt.join(" ")) || ekTur(n, pt);
   /* Yalnız belli türleri satan mağaza (stores.json "turler": saatçiler, Hotiç): ad başka türe götürüyorsa ad yanıltmıştır, türü
      bilinmeyen ürün listeye alınmaz (Konyalı Saat "Classic Oxford Silver" bir saat kayışıdır, ayakkabı değil). */
   if (p && cfg.turler && !cfg.turler.includes(p)) return null;
@@ -123,4 +164,4 @@ const bedenYaz = (v, gr) => {
   if ((m = u.match(/^(\d{2}) ?[-/X] ?(\d{2})$/)) || (gr === "g" && (m = u.match(/^(2[3-9]|3\d|4[0-4])(2[6-9]|3[0-8])$/)))) return m[1] + "-" + m[2];
   return s === s.toUpperCase() || harf(u) ? u : s.replace(/ beden$/i, "");
 };
-module.exports = { bedenYaz, kategori, celiski, cinsiyetYaz, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };
+module.exports = { bedenYaz, kategori, disarida, celiski, cinsiyetYaz, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };

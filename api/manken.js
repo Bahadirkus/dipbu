@@ -90,7 +90,7 @@ export function adTemizle(ad, marka) {
     return true; });
   return w.join(" ").slice(0, 60).trim();
 }
-export function mankenIstek(g, aks, aksEnCok) {
+export function mankenIstek(g, aks, aksEnCok, enAz = 2) {   // enAz 1: ürün sayfasındaki Kendinde gör (tek ürün)
   if (!g || (g.cins !== "kadin" && g.cins !== "erkek")) return "Mankende gösterim yalnızca kadın ve erkek kombinlerinde var.";
   const izin = new Set(aks || []), aksSinir = Math.max(0, Math.min(4, aksEnCok === undefined ? 2 : +aksEnCok || 0));
   const urunler = [], gorulen = new Set();
@@ -106,7 +106,7 @@ export function mankenIstek(g, aks, aksEnCok) {
   // Giysi, ayakkabı ve çanta en çok 6; aksesuar ayrıca (tür başına bir, izinli sırayla, en çok aksSinir)
   const giysi = urunler.filter(u => !aksMi(u.rol)).slice(0, EN_COK_URUN);
   const aksL = [...izin].map(r => urunler.find(u => u.rol === r)).filter(Boolean).slice(0, aksSinir);   // izin listesinin sırasıyla (wrangler.toml)
-  if (!giysi.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) || giysi.length < 2) return "Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli.";
+  if (enAz > 1 ? !giysi.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) || giysi.length < enAz : !giysi.length) return "Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli.";
   return { cins: g.cins, urunler: giysi.concat(aksL) };
 }
 
@@ -216,6 +216,35 @@ export function istem(cins, P, tarif_) {   // tarif_: ürün fotoğraflarından 
     (var_("alt") || var_("tek") || var_("takim") ? "" : "Keep the person's plain grey trousers. ") +
     "The person is fully and modestly clothed. Do not add any garment or accessory that is not in this list: no " + yasak + ", " +
     (var_("canta") ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
+}
+/* Tek ürün (ürün sayfasında Kendinde gör, 24 Aralık 2026): kişi görsel 0'daki kıyafetiyle kalır, yalnızca bu ürün değişir. Yerine geçtiği parça
+   açıkça yazılır: üst giyilince pantolon, alt giyilince üst mutlaka durur (kişi hiçbir üründe çıplak kalmaz). */
+const TEK_AD = { ust: { spor: "sports top" }, alt: { pantolon: "trousers", spor: "track pants" }, takim: { "": "matching two-piece set" } };
+export function tekTur(rol, k, adi) {
+  const t = " " + trSade(adi).replace(/[^a-z0-9]+/g, " ") + " ";
+  if (rol === "alt") return /\s(etek|etegi)\s/.test(t) ? "skirt" : /\s(sort|sortu|bermuda|short|shorts)\s/.test(t) ? "shorts" : /\s(tayt\w*|legging\w*)\s/.test(t) ? (/\s(\d+ (in|inch|inc)|kisa|biker|bisikletci)\s/.test(t) ? "mid-thigh biker shorts" : "leggings") : /\s(jean|kot|denim)\s/.test(t) ? "jeans" : TEK_AD.alt[k] || "trousers";
+  if (rol === "ust" && k === "spor") return /\s(forma\w*|jersey)\s/.test(t) ? "sports jersey" : TEK_AD.ust.spor;
+  if (rol === "takim" && k !== "takim") return k === "spor" ? "tracksuit" : TEK_AD.takim[""];
+  if (rol === "tek" && /\stulum\w*\s/.test(t)) return "jumpsuit";
+  return "";
+}
+const TEK_YER = {
+  ust: "It replaces the grey top of image 0. The plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. ",
+  alt: "It replaces the grey trousers of image 0, and its hem ends at the same height on the leg as in image 1. The plain grey top and the plain white sneakers of image 0 stay exactly as they are. ",
+  tek: "It replaces the grey top and the grey trousers of image 0. The plain white sneakers of image 0 stay exactly as they are. ",
+  takim: "Both its upper part and its lower part are worn; they replace the grey top and the grey trousers of image 0. The plain white sneakers of image 0 stay exactly as they are. ",
+  dis: "It is worn open over the plain grey top of image 0, which stays visible under it, and it keeps exactly the length and the closure (zip or buttons) shown in image 1. The plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. ",
+  ayak: "They are worn on both feet and replace the white sneakers of image 0; both shoes are fully visible. The plain grey top and the plain grey trousers of image 0 stay exactly as they are. ",
+  canta: "The plain grey top, the plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. " };
+export function istemTek(cins, u) {
+  const kim = cins === "kadin" ? "woman" : "man", a = ad(u);
+  return "Fashion catalog photo edit. Image 0 shows the " + kim + " who is the model. Keep exactly this same person from image 0: same face, hair, skin tone, body, " + (eldeMi(u) ? "" : "relaxed ") +
+    "standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. The hairstyle stays exactly as in image 0. " +
+    "Only one thing changes: the person now wears the " + tarif(u) + " from image 1. " + (TEK_YER[u.rol] || TEK_YER.dis) + (u.rol === "canta" ? CANTA_YER[u.tur] || CANTA_EL : "") +
+    "Copy the " + a + " faithfully from image 1: same colour, pattern, print, logo, fabric texture, length, fit and cut. Image 1 is the source of only the " + a + ": any other clothes, shoes, person, mannequin or background seen in image 1 are not used. " +
+    "If image 1 shows the same product from several angles, it is one single product. " +
+    "If the product in image 1 is cut out and placed on white, ragged edges, gaps and missing parts come from the cutting and are not part of the design; draw the product whole and clean. " +
+    "The person is fully and modestly clothed. Do not add any other garment or accessory: no hat, glasses, jewellery, watch, scarf, tie, " + (u.rol === "canta" ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
 }
 const TABAN_ISTEM = {
   kadin: "Full-body studio photograph of one adult woman in her late twenties, a professional fashion catalog model with fair skin and light honey blonde hair tied back in a low bun, natural light makeup. " +
@@ -445,15 +474,15 @@ export class Manken extends DurableObject {
         if (fren && !(await sayac.frenBak(fren))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
         const P = panolar(istek.urunler), tohum = TABAN_TOHUM[istek.cins];
         const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
-        const yy = istek.taban && istek.yuzEkle ? yuzYeri(P) : null, yuz = yy ? await avatarYuzu(this.env, istek.taban) : null;   // Kendinde gör: yüz yakından
+        const yy = !istek.taban || !istek.yuzEkle ? null : istek.tek ? { i: -1, yer: "Image 2" } : yuzYeri(P), yuz = yy ? await avatarYuzu(this.env, istek.taban) : null;   // Kendinde gör: yüz yakından
         const ek = !istek.ekIstem ? "" : " " + (yuz ? istek.ekIstem.replace("{yer}", yy.yer) : istek.ekIstem.replace(/^\{yer\}[^.]*\. /, ""));
-        const [tabanB, ...panoB] = await Promise.all([istek.taban ? istek.taban : tabanNes.taban(istek.cins, tohum), ...P.map((p, i) => pano(this.env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p))]);   // istek.taban: Kendinde gör (api/avatar.js) kişinin avatarı
+        const [tabanB, ...panoB] = await Promise.all([istek.taban ? istek.taban : tabanNes.taban(istek.cins, tohum), ...P.map((p, i) => pano(this.env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p)), ...(istek.tek && yuz ? [pano(this.env, [{ veri: yuz, rol: "yuz" }])] : [])]);   // tek ürün: yüz ayrı panoda (yine en çok 3 girdi, kombinden ucuz)   // istek.taban: Kendinde gör (api/avatar.js) kişinin avatarı
         // Manken girdisi 378x504 (512'nin altı, tek kare): Cloudflare belgesine göre her girdi 512x512'den küçük olmalı — Kendinde gör'ün
         // avatarı da aynı boyutta gider (v171'deki 768x1024 bu sınırı aşıyordu, 21 Aralık 2026 geri alındı). Kendinde gör'de yalnızca
         // tohum ve ek istem farklı (avatar.js); maliyet Mankende gör'le aynı.
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
-        const f = await flux(this.env, istem(istek.cins, P) + ek, [taban, ...panoB], istek.tohum);
+        const f = await flux(this.env, (istek.tek ? istemTek(istek.cins, P[0][0]) : istem(istek.cins, P)) + ek, [taban, ...panoB], istek.tohum);
         let veri = await jpegYap(this.env, f.veri), nk;
         if (istek.taban && !P.flat().some(u => u.rol === "sapka")) { const n = yuzNakli(istek.taban, veri); veri = n.veri; nk = n.r.ok ? Math.round(n.r.v * 100) / 100 : n.r.neden; }   // Kendinde gör: yüz avatarın kendisi (yuz-nakil.js)
         const kul = P.flat().map(u => u.img);
@@ -467,6 +496,7 @@ export class Manken extends DurableObject {
         kayit({ ok: false, cins: istek.cins, hata: m.slice(0, 200), parca: e && e.urun ? e.urun.k + " " + e.urun.img.slice(0, 120) : undefined, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
         return { ok: false, durum: 503, usd: birim * ((e && e.isaret) || 0), ayrinti: m.slice(0, 160), img: /^gorsel/.test(m) && e.urun ? e.urun.img : undefined,   // istemci o parçayı panoda işaretler
           hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
+            : /^gorsel/.test(m) && istek.tek ? "Ürünün fotoğrafı mağazadan alınamadı. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) ? (IYELIK[e.urun && e.urun.k] || "Bir ürünün") + " fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene."
             : /3030|flagged/i.test(m) ? "Bu kombin için görsel oluşturulamadı. Bir parçayı değiştirip yeniden dene."
             : "Görsel oluşturulamadı. Biraz sonra yeniden dene." };

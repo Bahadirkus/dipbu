@@ -57,6 +57,7 @@ window.PRODUCTS = [
   { k:"elbise",   name:"Elbise & etek",      icon:"👗", g:"giyim" },
   { k:"ceket",    name:"Ceket & deri ceket", icon:"🥼", g:"giyim" },
   { k:"takim",    name:"Takım elbise",       icon:"🤵", g:"giyim" },
+  { k:"altust",   name:"Alt üst takım",      icon:"👕", g:"giyim" },
   { k:"tesettur", name:"Tesettür",           icon:"🧕", g:"giyim" },
   { k:"ayakkabi", name:"Ayakkabı",           icon:"👟", g:"ayakkabi" },
   { k:"bot",      name:"Bot & çizme",        icon:"🥾", g:"ayakkabi" },

@@ -16,7 +16,7 @@ Bu dosya iki mağazanın da sorduğu bilgileri bir arada tutar (24 Aralık 2026)
 | Birincil dil | Türkçe |
 | Kategori | Alışveriş · ikincil: Yaşam Tarzı |
 | Fiyat | Ücretsiz; uygulama içi satın alma var (plus_aylik, plus_yillik, jeton_20, jeton_40, jeton_60) |
-| Yaş sınırı | 4+ / Everyone |
+| Yaş sınırı | App Store 9+ (iç giyim ve mayo ürün fotoğrafları: Mature or Suggestive Themes, Infrequent) / Google Play 18+ hedef kitle |
 | Destek URL | https://dipbu.app/destek.html |
 | Pazarlama URL | https://dipbu.app/ |
 | Gizlilik politikası URL | https://dipbu.app/gizlilik.html |
@@ -39,17 +39,21 @@ indirim,kampanya,giyim,ayakkabı,outlet,fırsat,moda,kombin,sneaker,mont,saat,el
 Dipbu, mağazaların indirimdeki giyim, ayakkabı, aksesuar ve ev ürünlerini tek listede toplar. Beğendiğini mağazanın kendi sitesinden alırsın.
 
 ALIŞVERİŞ
-• Bütün mağazaların indirimli ürünleri bir arada; indirim oranına ya da fiyata göre sırala.
+• İndirimdeki ürünler bir arada; indirim oranına, fiyata ya da son düşenlere göre sırala.
+• Fiyat takibi: ürünü kaç gündür izlediğimizi ve gördüğümüz en düşük fiyatı ürün sayfasında gör.
 • Dipbu onaylı: fiyatın düştüğünü kendi ölçümümüzde gördüğümüz ürünler.
 • Bedenlerini bir kez kaydet, sana uyan ve stokta olan ürünleri gör.
-• Sepetini mağaza mağaza hazırla, ödemeyi mağazanın kendi sayfasında yap.
+• Birden çok mağazadan sepet hazırla, her mağazanın ara toplamını ve kargosunu gör.
+• Teslimat adresini bir kez yaz, mağazanın formuna Dipbu yazsın; ödemeyi mağazanın kendi sayfasında yap.
+• Mağazaların kampanyalarını gör, bitmeden hatırlatma kur.
 • Favorilerinin fiyatı düşünce bildirim al.
 
 KOMBİN
-• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun.
+• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun; hepsini tek dokunuşla sepete ekle.
+• Günün kombini: her gün kadın ve erkek için hazır birer kombin.
 • Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
 • Mankende gör: kombini yapay zekâ mankeninde gör.
-• Kendinde gör: kombini kendi avatarında gör (Dipbu Plus).
+• Kendinde gör: bir ürünü ya da kombini kendi avatarında gör (Dipbu Plus).
 
 DİPBU PLUS VE JETON
 Uygulama ücretsizdir. Mankende gör jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, Kendinde gör ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
@@ -61,6 +65,7 @@ Hesap açmadan gezebilir, favori ve sepet kullanabilirsin. Giriş yaparsan favor
 Dipbu ürün satmaz. Fiyat, stok ve koşullarda son söz mağazanındır. Mağaza bağlantıları satış ortaklığı bağlantısı olabilir; alışverişinden komisyon alabiliriz, ödediğin fiyat değişmez. Yapay zekâ görselleri temsilidir.
 
 Kullanım koşulları: https://dipbu.app/kosullar
+Apple lisans sözleşmesi: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Gizlilik: https://dipbu.app/gizlilik.html
 İletişim: info@dipbu.app
 
@@ -68,17 +73,21 @@ Gizlilik: https://dipbu.app/gizlilik.html
 Dipbu, mağazaların indirimdeki giyim, ayakkabı, aksesuar ve ev ürünlerini tek listede toplar. Beğendiğini mağazanın kendi sitesinden alırsın.
 
 ALIŞVERİŞ
-• Bütün mağazaların indirimli ürünleri bir arada; indirim oranına ya da fiyata göre sırala.
+• İndirimdeki ürünler bir arada; indirim oranına, fiyata ya da son düşenlere göre sırala.
+• Fiyat takibi: ürünü kaç gündür izlediğimizi ve gördüğümüz en düşük fiyatı ürün sayfasında gör.
 • Dipbu onaylı: fiyatın düştüğünü kendi ölçümümüzde gördüğümüz ürünler.
 • Bedenlerini bir kez kaydet, sana uyan ve stokta olan ürünleri gör.
-• Sepetini mağaza mağaza hazırla, ödemeyi mağazanın kendi sayfasında yap.
+• Birden çok mağazadan sepet hazırla, her mağazanın ara toplamını ve kargosunu gör.
+• Teslimat adresini bir kez yaz, mağazanın formuna Dipbu yazsın; ödemeyi mağazanın kendi sayfasında yap.
+• Mağazaların kampanyalarını gör, bitmeden hatırlatma kur.
 • Favorilerinin fiyatı düşünce bildirim al.
 
 KOMBİN
-• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun.
+• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun; hepsini tek dokunuşla sepete ekle.
+• Günün kombini: her gün kadın ve erkek için hazır birer kombin.
 • Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
 • Mankende gör: kombini yapay zekâ mankeninde gör.
-• Kendinde gör: kombini kendi avatarında gör (Dipbu Plus).
+• Kendinde gör: bir ürünü ya da kombini kendi avatarında gör (Dipbu Plus).
 
 DİPBU PLUS VE JETON
 Uygulama ücretsizdir. Mankende gör jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, Kendinde gör ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
@@ -107,12 +116,15 @@ IN-APP PURCHASES (please review these first)
 2. Profil > "Jetonlarım" opens the purchase screen: Dipbu Plus monthly and yearly (auto-renewable) and three consumable token packs (20, 40, 60). "Satın alımları geri yükle" restores purchases.
 3. After Dipbu Plus is active, its purchase options are hidden on this screen.
 
-PLUS FEATURES
-Please buy Dipbu Plus in the sandbox environment to open "Kendinde gör" and the avatar. You will not be charged.
+PLUS FEATURES WITHOUT BUYING
+After step 2: Profil > Hesap > "Dipbu kuponu gir" > enter [REVIEW CODE] > "Kullan". This opens 30 days of Dipbu Plus for review only.
+
+COUPONS
+The profile page has a "Dipbu kuponu gir" field. Creators and our own giveaways hand out free coupons that add gift tokens to the member's account. Coupons are never sold, and every paid item is available only through in-app purchase.
 
 AI FEATURES (Cloudflare Workers AI)
 - "Mankende gör": AI tab > ask for an outfit > "Mankende gör". It shows the selected products on an AI-generated model. 1 token per image. No user photo is used.
-- "Kendinde gör" (Plus): the user creates an avatar with a face scan of their own face, height and weight, after an explicit consent. The photos are sent only to generate the avatar and are deleted afterwards; only the avatar image is stored, privately.
+- "Kendinde gör" (Plus): the user creates an avatar with a face scan of their own face, height and weight, after an explicit consent. The user must confirm being over 18. Four photos are sent to Cloudflare Workers AI only to generate the avatar and are deleted as soon as it is done; they are never stored or used for training. The liveness check runs on the device. Only the avatar image is stored, privately, and the user can delete it. 2 tokens per image. It opens from an AI outfit or from a product page ("Kendinde gör" button) and is not offered for swimwear, underwear or children's products.
 - "Fotoğraftan kombin bul": the app asks for permission before the first photo is sent. The photo is not stored.
 - Every AI result has a "Bildir" (Report) link below it.
 
@@ -127,7 +139,7 @@ Profil > "Hesabımı sil" > "Hesabımı kalıcı olarak sil".
 
 Contact: info@dipbu.app
 
-Uygulama iPhone'da kupon kutusu göstermez (3.1.1). "Sign-in required" kutusu işaretlenmez.
+Kupon kutusu iPhone'da da profildedir; 3.1.1 riski bilinerek bırakıldı (24 Aralık 2026) ve notta açıkça yazılır. Kod yalnız App Store Connect ve Play Console'a yazılır. "Sign-in required" kutusu işaretlenmez.
 
 ## Google Play: beyanlar
 - Veri güvenliği: veri toplanıyor (evet), aktarımda şifreli (evet), paylaşılan veri yok (Cloudflare ve Firebase hizmet sağlayıcı), hesap silme https://dipbu.app/hesap-silme.html
