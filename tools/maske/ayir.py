@@ -105,17 +105,29 @@ class Ayirici:
         if kat in ("ayakkabi", "bot"): sec = []   # yakından çekilmiş ayakkabıda YOLOS tokayı ya da topuğu "ayakkabı" sanabiliyor: adıyla aranır
         if sec:
             M, iyi = self.birles(im, E, [n[2] for n in sec], kat)
+            if kat in ("mont", "ceket"): M = self.icsiz(im, E, N, sec[0][2], M)
             if iyi: return "tam", kodla(M)
         if kat == "aksesuar": N = []
         G = self.adla(im, "skirt" if S == ETEK else "shorts" if kat == "pantolon" and "şort" in ad.lower() else AD[kat])
-        k = []
-        for b_, p in G[:4]:
-            if (b_[2] - b_[0]) * (b_[3] - b_[1]) > .012 * W * H and not k: k.append(b_)
+        # Üstünde ceket ya da mont olan kazakta ada göre arama dıştaki ceketi seçebiliyor: yanlış ürün çizilmesin
+        if kat in ("triko", "sweat", "gomlek", "bluz", "tisort"): G = [g for g in G if all(ortusme(g[0], n[2]) < .5 for n in N if n[0] in (4, 9) and n[1] > .5 and n[0] not in S)]
+        # Ayakkabıda tek parça, en büyük görünen: iki küçük parçadan daha iyi okunur
+        if kat in ("ayakkabi", "bot"): G = sorted(G, key=lambda g: -(g[0][2] - g[0][0]) * (g[0][3] - g[0][1]) * (g[1] > .4))
+        k = [b_ for b_, p in G[:4] if (b_[2] - b_[0]) * (b_[3] - b_[1]) > .012 * W * H][:1]
         if k:
             M2, iyi = self.birles(im, E, k, kat)
             if iyi: return "tam", kodla(M2)
             return "kutu", kodla(M2)
         return ("kutu", kodla(M)) if sec else ("bulunamadı", "")
+
+    def icsiz(self, im, E, N, kutu, M):
+        """Önü açık mont ve cekette içteki gömlek/kazak çıkarılır (satılan ürün değil)"""
+        A = lambda b: (b[2] - b[0]) * (b[3] - b[1])
+        for n in N:
+            if n[0] in (0, 1, 2) and n[1] > .4 and A(n[2]) < .6 * A(kutu) and ortusme(n[2], kutu) > .0:
+                m, q, d, dis = self.kes(im, E, n[2]); K = M & ~m
+                if q >= .86 and dis <= .25 and K.sum() > .5 * M.sum(): return K
+        return M
 
     def birles(self, im, E, kutular, kat):
         W, H = im.size; M = np.zeros((H, W), bool); iyi = True
