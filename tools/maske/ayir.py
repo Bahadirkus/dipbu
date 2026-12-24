@@ -101,12 +101,13 @@ class Ayirici:
             # Başka giysi: ürünün kutusuyla aynı yerde duran kutu, ürünün kendisinin yanlış adıdır
             if not any(n[0] in BASKA and n[0] not in S and n[1] > .5 and all(ortusme(n[2], q[2]) < .6 for q in sec) for n in N) and kat != "takim": return "yok", ""   # yalnız ürün: fotoğraf zaten temiz
         else: sec = []
+        if kat == "takim" and not sec: return "yok", ""   # iki parçası birden bulunmadan kesilmez (yarısı kaybolur)
         E = self.gomme(im)
         if kat in ("ayakkabi", "bot"): sec = []   # yakından çekilmiş ayakkabıda YOLOS tokayı ya da topuğu "ayakkabı" sanabiliyor: adıyla aranır
         if sec:
             M, iyi = self.birles(im, E, [n[2] for n in sec], kat)
             if kat in ("mont", "ceket"): M = self.icsiz(im, E, N, sec[0][2], M)
-            if iyi: return "tam", kodla(self.omuz(M, N, sec[0][2], kat))
+            if iyi: return "tam", kodla(self.bacak(self.omuz(M, N, sec[0][2], kat, S), N, sec[0][2], kat, S, sec[0][0], H))
         if kat == "aksesuar": N = []
         G = self.adla(im, "skirt" if S == ETEK else "shorts" if kat == "pantolon" and "şort" in ad.lower() else AD[kat])
         # Üstünde ceket ya da mont olan kazakta ada göre arama dıştaki ceketi seçebiliyor: yanlış ürün çizilmesin
@@ -115,20 +116,27 @@ class Ayirici:
         if kat in ("ayakkabi", "bot"): G = sorted(G, key=lambda g: -(g[0][2] - g[0][0]) * (g[0][3] - g[0][1]) * (g[1] > .4))
         k = [b_ for b_, p in G[:4] if (b_[2] - b_[0]) * (b_[3] - b_[1]) > .012 * W * H][:1]
         if k:
-            M2, iyi = self.birles(im, E, k, kat); M2 = self.omuz(M2, N, k[0], kat)
+            M2, iyi = self.birles(im, E, k, kat); M2 = self.bacak(self.omuz(M2, N, k[0], kat, S), N, k[0], kat, S, 7 if "şort" in ad.lower() else -1, H)
             if iyi: return "tam", kodla(M2)
             return "kutu", kodla(M2)
         return ("kutu", kodla(M)) if sec else ("bulunamadı", "")
 
-    def omuz(self, M, N, kutu, kat):
+    def omuz(self, M, N, kutu, kat, S):
         """Üst giyim ve elbisede omuz ve yaka çevresi olduğu gibi kalır: ince askı maskede kayboluyor, kolsuz ürüne kol ya da yanlış yaka
         çiziliyordu. Orada başka giysi (ceket, mont, atkı) varsa kalmaz."""
-        if kat not in ("gomlek", "tisort", "bluz", "triko", "sweat", "elbise", "tesettur"): return M
+        if kat not in ("gomlek", "tisort", "bluz", "triko", "sweat", "elbise", "tesettur") or S == ETEK: return M
         if any(n[0] in (4, 5, 9, 12, 25) and n[1] > .35 and ortusme(n[2], kutu) < .6 and min(n[2][2], kutu[2]) > max(n[2][0], kutu[0]) and min(n[2][3], kutu[3]) > max(n[2][1], kutu[1]) for n in N): return M
         x0, y0, x1, y1 = kutu; g, h = x1 - x0, y1 - y0; b = min(h, 1.3 * g); K = M.copy()   # b: elbisede de yalnız gövdenin üstü
         # Kollar da görünsün (yarıda kesilince kısa kola uzun kol çiziliyordu), ama alt giyimin başladığı yere kadar
         alt = min([y0 + .8 * b] + [n[2][1] - .02 * h for n in N if n[0] in (6, 7, 8) and n[1] > .4 and n[2][1] > y0 + .3 * h])
         K[max(0, int(y0 - .16 * b)):max(0, int(alt)), max(0, int(x0 - .1 * g)):int(x1 + .1 * g)] = True
+        return K
+
+    def bacak(self, M, N, kutu, kat, S, c, H):
+        """Etek, şort ve elbisenin altındaki bacak kısaca görünür kalır: boyu bacağın neresinde bittiğinden anlaşılır. Çizme ve ayakkabı kalmaz."""
+        if not (S == ETEK or kat in ("elbise", "tesettur") or (kat == "pantolon" and c == 7)): return M
+        x0, _, x1, y1 = kutu; alt = min([y1 + .12 * H] + [n[2][1] - .01 * H for n in N if n[0] in (6, 7, 8, 21, 23) and n[2] != kutu and n[1] > .3 and n[2][3] > y1 + .02 * H and n[2][1] > kutu[1] + .3 * (y1 - kutu[1])])
+        K = M.copy(); K[int(y1 - .02 * H):max(0, int(alt)), max(0, int(x0)):int(x1)] = True
         return K
 
     def icsiz(self, im, E, N, kutu, M):
