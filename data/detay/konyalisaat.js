@@ -93,6 +93,8 @@
   "https://www.konyalisaat.com.tr/legacy-dw00600514": {"im":["dw00600514_1.jpg","dw00600514_3.jpg"]},
   "https://www.konyalisaat.com.tr/daniel-wellington-dw00600831-kol-saati": {"im":["DW00600831.jpg","DW00600831_2.jpg","DW00600831_3.jpg","DW00600831_4.jpg","DW00600831_5.jpg","DW00600831_6.jpg"]},
   "https://www.konyalisaat.com.tr/quadro-pressed-unitone-dw00600485": {"im":["dw00600485.jpg","dw00600485_2.jpg","dw00600485_3.jpg"],"d":"Quadro Pressed Unitone Gold, altın tonlu görünümüyle Daniel Wellington’ın sade ve dengeli tasarım anlayışını yansıtan bir saattir. Paslanmaz çelik, hasır örgü, altın tonlu kadran ve köşeli kasa formu, ürünün öne çıkan tasarım ayrıntılarını oluşturur."},
+  "https://www.konyalisaat.com.tr/daniel-wellington-dw01300003-akilli-saat-kilifi": {"im":["DW01300003.jpg","DW01300003_2.jpg","DW01300003_3.jpg","DW01300003_4.jpg","DW01300003_5.jpg"]},
+  "https://www.konyalisaat.com.tr/daniel-wellington-dw01300001-akilli-saat-kilifi": {"im":["DW01300001.jpg","DW01300001_2.jpg","DW01300001_3.jpg","DW01300001_4.jpg","DW01300001_5.jpg"]},
   "https://www.konyalisaat.com.tr/daniel-wellington-dw00401439-taki": {"im":["DW00401439.jpg","DW00401439_2.jpg","DW00401439_3.jpg","DW00401439_4.jpg","DW00401439_5.jpg"],"d":"Daniel Wellington Audrey kaplan gözü bileklik gümüş rengi. Doğal kaplan gözü taşı ve modern tasarımla zarafeti yakalayın. Hemen satın alın! Bileklik ölçüsü 155-185 mm aralığındadır."},
   "https://www.konyalisaat.com.tr/daniel-wellington-dw00401438-taki": {"im":["DW00401438.jpg","DW00401438_2.jpg","DW00401438_3.jpg","DW00401438_4.jpg","DW00401438_5.jpg"],"d":"Audrey Bracelet Black Agathe Silver, gümüş ve siyah tonları sayesinde bilekte sade ve zarif bir etki oluşturan modern bir bilekliktir. Temiz hatları, günlük kullanımdan daha özenli davet kombinlerine kadar geniş bir kullanım alanı sunar. Zamansız ve düzenli bir görünüm arayanlar için günlük stile kolayca eşlik eder."},
   "https://www.konyalisaat.com.tr/daniel-wellington-dw00401437-taki": {"im":["DW00401437.jpg","DW00401437_2.jpg","DW00401437_3.jpg","DW00401437_4.jpg","DW00401437_5.jpg"],"d":"Audrey Bracelet Malachite Silver, gümüş tonu sayesinde bilekte sade ve zarif bir etki oluşturan modern bir bilekliktir. Temiz hatları, günlük kullanımdan daha özenli davet kombinlerine kadar geniş bir kullanım alanı sunar. Zamansız ve düzenli bir görünüm arayanlar için günlük stile kolayca eşlik eder."},
@@ -144,6 +146,5 @@
   "https://www.konyalisaat.com.tr/mirelle-heart-bracelet-rg-dw00401618": {"d":"Mirelle Heart Bracelet RG. Rose Gold renk."},
   "https://www.konyalisaat.com.tr/mirelle-eternity-bracelet-rg-dw00401621": {"d":"Mirelle Eternity Bracelet RG. Rose Gold renk."},
   "https://www.konyalisaat.com.tr/mirelle-eternity-bracelet-s-dw00401622": {"d":"Mirelle Eternity Bracelet S. Gümüş renk."},
-  "https://www.konyalisaat.com.tr/mirelle-infinity-bracelet-rg-dw00401627": {"d":"Mirelle Infinity Bracelet RG. Rose Gold renk."},
-  "https://www.konyalisaat.com.tr/mirelle-heart-necklace-rg-dw00401630": {"d":"Mirelle Heart Necklace RG. Rose Gold renk."}
+  "https://www.konyalisaat.com.tr/mirelle-infinity-bracelet-rg-dw00401627": {"d":"Mirelle Infinity Bracelet RG. Rose Gold renk."}
 } };

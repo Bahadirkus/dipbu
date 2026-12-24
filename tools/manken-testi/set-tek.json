@@ -11,7 +11,8 @@
     "m": "Koton",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "762,1000,401,442,667,892,43,96,CAIpAigEJwUlByQHIwkiCiAMDwwFEAkNBREGDwUSBQ8FEgQPBhIDEAUUAhAEJwQnBCcEJwQnBCcDJwQnBSYFFAERBRQBEAYUAhAEFAMRAxQDEgIUAxICEwQSAhMEEgITBBICEwQSARMFEgETBRECEwURAhIGEQISBhECEQcRAhEHEQIRBxECEQcRAhAIEAIRCBACEQgQAhEIEAIRCBACEQgQAhEIEAIRCA8DEQkOAxEJDQUQCQ0FEAkOBBAJDgQPCg4FDgoOBQ4KDgUOCg4FDgoOBQ4KDgUOCg4FDgoOBg0KDgYNCg4GDQoOBg0KDgYNCg4GDQoNBw0KDQgNCQ0IDQkNCA0JDQgNCQ0IDQoMCQwKDAkMCgwJDAoMCQwKCwoMCgsKDAoLCwsKCwsLCgoMCwoKDAsKCgwLCgoMCwsJDAsLCQwLCwkMCwwHDQsOBQ0LIAsgCyEHHQ=="
    }
   ]
  },
@@ -27,7 +28,8 @@
     "m": "Koton",
     "k": "elbise",
     "rol": "alt",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "762,1000,368,490,595,666,94,96,UAYLBT8QCQsvHAgYGCYIVghXB1cHVwdXCFYIVghXB1cHVwdXB1cHWAZYBlgE/////////////////////////////////////2E="
    }
   ]
  },
@@ -59,7 +61,8 @@
     "m": "Koton",
     "k": "bluz",
     "rol": "ust",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "762,1000,349,141,647,465,67,96,AP///////////////////////2QHLxQwEzATMRIxEjISMhEyETMQMxA0EDMQMxAzEDMQMxEyETIRMhEyEjIRMhEyETAbJSoTEQ=="
    }
   ]
  },
@@ -75,7 +78,8 @@
     "m": "Marks & Spencer",
     "k": "triko",
     "rol": "ust",
-    "o": "https://www.marksandspencer.com.tr"
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,100,102,786,732,80,96,AP///////////////////////////////ygLDAsjFgwLIxcMCiQWDAklFgwJJhYLCSYWDAgnFgsIJxYLCCgWCggnFwoIJhkKByIdCgcdIwkHEi4JSAVLA04Ciw=="
    }
   ]
  },
@@ -91,7 +95,8 @@
     "m": "Koton",
     "k": "ceket",
     "rol": "ceket",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "762,1000,322,164,676,522,72,96,HAJEBBECLwYRAisKEQQmDRAHIRAQCRwUDwsYFg8NFhYOERIXDhMQFw4VDhgNFQ4YDBYNGQwXDBkMFwwZDBcLGwsYChsKGQobChkKGwoZChsKGQobCRoKGwkaCR0IGgkdCBoJHQcbCR0HGwkdBxwIHgYcCB4FHQgeBR0HHwUdBx8FHQcfBR0HIAMeByADHgcgAx4HIAMeByADHgdCBkIGQgZCBkIFQwVDBUMFQwVDBUMFRAREBEQERAREBEUDRQNFAkYCRgJGAkUDRQNFA0UDRQNFA0UDRQJGAiQCHwMjBB4DIwQeAyMEHwIjBB8CIgYeAiIGHgIiBx0CIQkcAiEJHAIhCRwCIQobAiELFQICAyELFQMBAyEMFAchDRMHIgwTByINEgYjDREHHxIQBx4UDQkEBxMVCxUTFwcXEjcQOA8t"
    }
   ]
  },
@@ -107,7 +112,8 @@
     "m": "The North Face",
     "k": "spor",
     "rol": "alt",
-    "o": "https://www.sporthink.com.tr"
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,414,436,616,651,90,96,DAJYBlQOTCgaCBBLD0sPSw9LD0sPSw9MDkwOTA5MDU0NTgxODE4MTgxODE8LTwtPC08LTwtPC08LTwtPC08LTwtPC/9dAVkBWQFZAVgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAg=="
    }
   ]
  },
@@ -123,7 +129,8 @@
     "m": "Hotiç",
     "k": "bot",
     "rol": "ayak",
-    "o": "https://www.hotic.com.tr"
+    "o": "https://www.hotic.com.tr",
+    "maske": "873,1000,144,250,854,838,96,91,KAtEHDMtMy0zLTMtMy0zLjIvMS8xLzEuMy0zLTMtMy0zLTMtMy0zLTMtMy0zLTMuMi4yLjIuMi4yLjIuMi8wMDAwLzEvMS8xLjMtMyw0LDQsNCs2KjYqNik3KTgoOCg4KDknOSY6JjslOyU8JDwlOyU8JTsmOyY6JzonOSg5KDknOicGBi4nBQcuJgUJLSUFCi4kBAswIQQMMh4EDTUaBA82FwQPORQEEDoSBBE8DwQSPA0FEzwMBhM8CwYTPAsGFDwKBhU7CgYWOgkHFzkJBxg2CwcZMg4HGi01JjwhQRpKEBw="
    }
   ]
  },
@@ -155,7 +162,8 @@
     "m": "Koton",
     "k": "elbise",
     "rol": "tek",
-    "o": "https://www.koton.com"
+    "o": "https://www.koton.com",
+    "maske": "762,1000,286,130,721,740,52,96,AP//////////////AwkhEyETIRIiEiMRIxEjECUPJQ8lDyUPJg0nDScNJw0oDCgMKAwoDCgKLAgsCCwILAgsCCwILAgsCCwILAgsCCwILAgsCCwILAgsCCwILAgsCCwILAQ="
    }
   ]
  },
@@ -171,7 +179,8 @@
     "m": "Puma",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://tr.puma.com"
+    "o": "https://tr.puma.com",
+    "maske": "1000,1000,117,124,879,1000,84,96,CgYwChNBE0IRQxFDEUMRRA9FD0UPRg5GDUcNRw1IC0kLSQtJCkoKSwlLCUsITAhMCE0HTQdNB00GTgZOBk8FTwVPBU8FTwVPBU8FTwVQBFAEUANRA1EDUQNRA1EDUQNRA1EDUQNSAlICUgJSAlICUgJSAlICUgJSAlICUgJSAlICUgJSAlICUgJSAlICUgJSAlICKAIoAigCKAInAygCJwMoBiMDJAwhBCATHQQbGxoEFyMWBBMV//////A="
    }
   ]
  },
@@ -203,7 +212,8 @@
     "m": "Columbia",
     "k": "mont",
     "rol": "dis",
-    "o": "https://www.columbia.com.tr"
+    "o": "https://www.columbia.com.tr",
+    "maske": "953,1000,241,209,759,836,76,96,LwJKBDQDEQYxBBEILQYRCSsHEQsoBxMKJwgTCyYIEwwkCRMMJAkTDCQJEwwjChMNIgoTDx4MEhIbDRITGQ4RFRcPERYVEBAXFBIPGBITDhoQFA4aEBQNHA4WDBwOFgwcDRcLHgwXCx4LGQoeCxkKHwoZCSAJGgkgCRoJIAkaCSEHGwkhBxsJIQcbCSEGHAkiBRwJIgUcCSIFHAohBRwKIQQdCiIDHQoiAx0KIgMdCiICHgoiAh4KIgIeCiICHgoiAh4KIgIeCiICHQsiAh0LIgIdCyICHQwhAR4MIQEeDCEBHgwhAR4MIQIdCyEDHQshAx0LIQMdCyEDHQshAh0NIAIdDSACHQ0gAh0NIAIdDSACHQ0fAx0NHwMdDR8DHQ0fAx0NHwMcDh8CHQ4fAh0OHgMdDx0DHQ8dAx0PHQMdDx0DHQ8cBBwPHQQcDx0EHBAcBBwQHAQcEBsFHBAbBRwQGwUcERkGDAMNEQ0ECAYMAw0RDAgFBwYDAQUMEQwKAggEDAoTCioFFAhDCBY="
    }
   ]
  },
@@ -219,7 +229,8 @@
     "m": "Puma",
     "k": "spor",
     "rol": "takim",
-    "o": "https://www.sporthink.com.tr"
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,310,152,666,876,47,96,HwMsBSIPHxIcExsTHBMbFRoXGBgWGhUcExwSHhEeER4RHhAfEB8QHxAfEB8QHxAfEB8QHxAfEB8QHxAfEB8QHxAfEB8QHw8gDx8QHxAfEB8QHxAfEAcDFBEFBRQQBgUUEAYGEhEGBgwEAhEGBgsFARIGBQwXBwUMFwkCDRcXGBcYHBIdEh0SDgINEg4CDREOAw0RDgMNEQ0FDBENBQwQDQYMEA0GDBAMBwwPDQcMDwwIDA8MCAwODQkLDgwKCw0NCgsNDAsLDQwLCwwMDAsMDAwKDQsNCgwMDQoMCw4KCwsPCgsLDwoLChAKCgsQCgoKEQoJCxEKCQoSCgkKEgoICxIKCAsSCQgLEwkICxMJCAsTCQkJFAoICBUKCAYYCQgGGQcMAhoCDQ=="
    }
   ]
  },
@@ -251,7 +262,8 @@
     "m": "GAP",
     "k": "pantolon",
     "rol": "alt",
-    "o": "https://gap.com.tr"
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,328,472,623,909,49,96,HAgpCCgKFgMOChYFDAoVCAkLFA0EDBMfEh8FBgcqByoGKwYrBisGKwYrBisFLAUsBSwELAUsBRYBFQUWARUFFQIVBBYCFQQVBBQEFQQUBBQEFAUUBBQFEwUUBRMFFAUTBRQFEgYTBhIGEwYSBhIHEgYSBxEHEgcRBxEIEQcRCBEHEQgRBxAJEQcQCREHEAkRBxAJEQYRCREGEQkQBxEJEAcRCRAGEQkRBhEJEQYRCREGEQkRBRIIEgUSCBIFEggSBRMHEgUTBxIFEwcSBRMHEgUTBxIFEwcSBRMHEgUTBxIFEwcSBRMHEgUTCBEFEwgRBRMIEQUTCBEFEgkRBRIJEQUSCRAGEgoPBhELDwYRCw8GEQoQBhALEAYQCxAGEAoRBg8LEQUQCxEFEAsRBRAKEgUQChIFEAoSBRAKEQYQChEHDgwQBw0NDwkMDQ8JCAMBDg4KBBUOCwIbCSsGIQ=="
    }
   ]
  }
