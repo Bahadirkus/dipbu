@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (dagi): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["dagi"] = { at: "2026-12-24T04:56", base: "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/", items: {
+(window.PDETAIL = window.PDETAIL || {})["dagi"] = { at: "2026-12-24T04:57", base: "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/", items: {
   "https://www.dagi.com.tr/products/siyah-yirtmacli-bride-saten-gecelik-23sw21088eb_sy": {"im":["23SW21088EB_SY_1.webp?v=1760455957","23SW21088EB_SY_2.webp?v=1760455957","23SW21088EB_SY_3.webp?v=1760455957","23SW21088EB_SY_4.webp?v=1760455958","23SW21088EB_SY_5.webp?v=1760455958","23SW21088EB_SY_6.webp?v=1760455958"],"d":"Model Bilgileri :Boy: 176 cm - Göğüs: 84 cm - Bel: 60 cm - Basen: 91 cm Model çekimde 36 beden ürün giymiştir."},
   "https://www.dagi.com.tr/products/lacivert-modal-beli-lastikli-arka-cep-detayli-sort-23sm16146me_lc": {"im":["23SM16146ME_LC_1.webp?v=1759920042","23SM16146ME_LC_2.webp?v=1759920042","23SM16146ME_LC_3.webp?v=1759920041","23SM16146ME_LC_4.webp?v=1759920042"]},
   "https://www.dagi.com.tr/products/mavi-nakis-detayli-dokuma-camisole-sort-takim-26sw84136bb_340": {"im":["26SW84136BB_340_1.jpg?v=1774366949","26SW84136BB_340_2.jpg?v=1774366948","26SW84136BB_340_3.jpg?v=1774366949","26SW84136BB_340_4.jpg?v=1774366948","26SW84136BB_340_5.jpg?v=1774366949","26SW84136BB_340_6.jpg?v=1774366948"]},
