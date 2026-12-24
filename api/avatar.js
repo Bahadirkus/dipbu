@@ -21,7 +21,8 @@
    Kendinde gör isteği /manken'e gider ({ ..., avatar: kisi }); manken.js bu dosyadaki kendindeUcu'ya devreder. */
 import { DurableObject } from "cloudflare:workers";
 import { kimlikBul, dakikaAnahtari, defter, hakAl, hakTamam, hakGeri, hakTuket } from "./hak.js";
-import { mankenIstek, panolar, aksIzin } from "./manken.js";
+import { mankenIstek, panolar, aksIzin, tekTur } from "./manken.js";
+import { giyilirRol, katalogUrun } from "./giyilir.js";
 
 export const MODEL_AVATAR = "@cf/black-forest-labs/flux-2-klein-9b"; // avatar oluşturma (21 Aralık 2026 kararı); Mankende/Kendinde gör 4B'de kalır (manken.js)
 /* Cloudflare belgesi (FLUX.2 klein 4B ve 9B): en çok 4 girdi (input_image_0..3), her girdi 512x512'den KÜÇÜK, adım sayısı 4'e
@@ -221,6 +222,19 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
   }
 }
 
+/* Ürün sayfasındaki Kendinde gör ({ avatar: kisi, tek: { s, p, u } }): yalnızca o ürün. Ürünün ne olduğu katalogdan okunur; açık giysi, çocuk
+   ürünü ve giyilmeyen ürün burada da reddedilir (giyilir.js), üretim ve jeton düşümü başlamaz. */
+export async function tekIstek(t, cins, cek) {
+  const s = String((t && t.s) || ""), p = String((t && t.p) || ""), u = String((t && t.u) || ""), x = await katalogUrun(s, p, u, cek);
+  if (x === undefined) return "Şu an kullanılamıyor. Biraz sonra yeniden dene.";
+  const rol = x && giyilirRol(p, x.n, x.g);
+  if (!rol || !x.img) return "Bu ürün Kendinde gör'de gösterilemiyor.";
+  if (!x.g.includes(cins)) return "Bu ürün " + (x.g.includes("kadin") ? "kadın" : "erkek") + " için; seçtiğin kişinin avatarı " + (cins === "kadin" ? "kadın" : "erkek") + ".";
+  const ist = mankenIstek({ cins, urunler: [{ img: x.img, ad: x.n, m: x.m, k: p, rol, o: new URL(u).origin }] }, [], 0, 1);
+  if (typeof ist === "string") return "Bu ürün Kendinde gör'de gösterilemiyor.";
+  const tur = tekTur(rol, p, x.n); if (tur) ist.urunler[0].tur = tur;
+  return Object.assign(ist, { tek: 1 });
+}
 /* Kendinde gör (POST /manken { cins, urunler, avatar: kisi }): Mankende gör'ün aynısı, sabit manken yerine kişinin avatarı.
    Görsel Manken nesnesinde saklanır; anahtar avatarın rastgele kimliğini içerdiği için tahmin edilemez ve yalnızca o avatarın. */
 export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
@@ -231,10 +245,10 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
   if (P.hata) return cevap(P.plusGerek ? { limit: true, plusGerek: true, hata: P.hata } : { hata: P.hata, giris: P.giris }, P.plusGerek ? 429 : P.durum, izinli);
   const av = await dizin(env, P.K.kim).oku(kisi);
   if (!av) return cevap({ hata: "Bu kişinin avatarı yok. Kişilerim'den avatar oluştur.", avatarYok: true }, 404, izinli);
-  const ist = mankenIstek(g, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
+  const ist = g.tek ? await tekIstek(g.tek, av.cins) : mankenIstek(g, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") return cevap({ hata: ist }, 400, izinli);
   if (ist.cins !== av.cins) return cevap({ hata: "Bu kombin " + (ist.cins === "kadin" ? "kadın" : "erkek") + " için; seçtiğin kişinin avatarı " + (av.cins === "kadin" ? "kadın" : "erkek") + "." }, 400, izinli);
-  const anahtar = (await ozet("kendinde|6|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
+  const anahtar = (await ozet("kendinde|" + (ist.tek ? "tek2" : "6") + "|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
   const adres = url.origin + "/manken/" + anahtar + ".jpg", nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
   if (await nes.var_()) return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli);
   if (env.RL) { const { success } = await env.RL.limit({ key: await dakikaAnahtari(req, env, g) }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }

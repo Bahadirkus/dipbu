@@ -1,0 +1,270 @@
+[
+ {
+  "id": "t1",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2025/10/11/3097755/40d407e9-b0a7-43a4-9bb1-2de356f992ab_size870x1142.jpg",
+    "ad": "Kadın Yüksek Bel Düğmeli Cepli Düz Paça Mom Fit Jean Pantolon - Mom Slim Jean",
+    "m": "Koton",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,401,442,667,892,43,96,CAIpAigEJwUlByQHIwkiCiAMDwwFEAkNBREGDwUSBQ8FEgQPBhIDEAUUAhAEJwQnBCcEJwQnBCcDJwQnBSYFFAERBRQBEAYUAhAEFAMRAxQDEgIUAxICEwQSAhMEEgITBBICEwQSARMFEgETBRECEwURAhIGEQISBhECEQcRAhEHEQIRBxECEQcRAhAIEAIRCBACEQgQAhEIEAIRCBACEQgQAhEIEAIRCA8DEQkOAxEJDQUQCQ0FEAkOBBAJDgQPCg4FDgoOBQ4KDgUOCg4FDgoOBQ4KDgUOCg4FDgoOBg0KDgYNCg4GDQoOBg0KDgYNCg4GDQoNBw0KDQgNCQ0IDQkNCA0JDQgNCQ0IDQoMCQwKDAkMCgwJDAoMCQwKCwoMCgsKDAoLCwsKCwsLCgoMCwoKDAsKCgwLCgoMCwsJDAsLCQwLCwkMCwwHDQsOBQ0LIAsgCyEHHQ=="
+   }
+  ]
+ },
+ {
+  "id": "t2",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/10/22/3137525/ca258b21-dc46-4814-ac5e-ca0fbc51ada7_size870x1142.jpg",
+    "ad": "Kadın Kemer Detaylı Kalın Pileli Mini Etek",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "alt",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,368,490,595,666,94,96,UAYLBT8QCQsvHAgYGCYIVghXB1cHVwdXCFYIVghXB1cHVwdXB1cHWAZYBlgE/////////////////////////////////////2E="
+   }
+  ]
+ },
+ {
+  "id": "t3",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/08/03/905477/b3ffd6a3-45d6-4f87-ad23-179bcbfc129f.jpg",
+    "ad": "Midi Elbise",
+    "m": "Marks & Spencer",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.marksandspencer.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t4",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/09/05/3287556/754539a9-8f37-4326-a323-112b67875e8a_size870x1142.jpg",
+    "ad": "Kadın Boxy Fit Dik Degaje Yaka Kolsuz Bluz",
+    "m": "Koton",
+    "k": "bluz",
+    "rol": "ust",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,349,141,647,465,67,96,AP///////////////////////2QHLxQwEzATMRIxEjISMhEyETMQMxA0EDMQMxAzEDMQMxEyETIRMhEyEjIRMhEyETAbJSoTEQ=="
+   }
+  ]
+ },
+ {
+  "id": "t5",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/11/25/949897/e8d16d0d-668f-4e1f-9d75-12a91c5ead1c.jpg",
+    "ad": "Viskon Karışımlı İşlemeli Bisiklet Yaka Kazak",
+    "m": "Marks & Spencer",
+    "k": "triko",
+    "rol": "ust",
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,100,102,786,732,80,96,AP///////////////////////////////ygLDAsjFgwLIxcMCiQWDAklFgwJJhYLCSYWDAgnFgsIJxYLCCgWCggnFwoIJhkKByIdCgcdIwkHEi4JSAVLA04Ciw=="
+   }
+  ]
+ },
+ {
+  "id": "t6",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/07/03/3266729/10feb0fe-1af5-4d2c-a622-de492082ed0a_size870x1142.jpg",
+    "ad": "Kadın Regular Fit Uzun Kollu Cepli Düğmeli Geniş Yaka Blazer Ceket",
+    "m": "Koton",
+    "k": "ceket",
+    "rol": "ceket",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,322,164,676,522,72,96,HAJEBBECLwYRAisKEQQmDRAHIRAQCRwUDwsYFg8NFhYOERIXDhMQFw4VDhgNFQ4YDBYNGQwXDBkMFwwZDBcLGwsYChsKGQobChkKGwoZChsKGQobCRoKGwkaCR0IGgkdCBoJHQcbCR0HGwkdBxwIHgYcCB4FHQgeBR0HHwUdBx8FHQcfBR0HIAMeByADHgcgAx4HIAMeByADHgdCBkIGQgZCBkIFQwVDBUMFQwVDBUMFRAREBEQERAREBEUDRQNFAkYCRgJGAkUDRQNFA0UDRQNFA0UDRQJGAiQCHwMjBB4DIwQeAyMEHwIjBB8CIgYeAiIGHgIiBx0CIQkcAiEJHAIhCRwCIQobAiELFQICAyELFQMBAyEMFAchDRMHIgwTByINEgYjDREHHxIQBx4UDQkEBxMVCxUTFwcXEjcQOA8t"
+   }
+  ]
+ },
+ {
+  "id": "t7",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_161143_1.jpeg",
+    "ad": "Flex 5 In Kadın Siyah Tayt",
+    "m": "The North Face",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,414,436,616,651,90,96,DAJYBlQOTCgaCBBLD0sPSw9LD0sPSw9MDkwOTA5MDU0NTgxODE4MTgxODE8LTwtPC08LTwtPC08LTwtPC08LTwtPC/9dAVkBWQFZAVgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAlgCWAJYAg=="
+   }
+  ]
+ },
+ {
+  "id": "t8",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOY332330A100-1-261213201048259.jpg",
+    "ad": "Kadın Siyah Süet Kemer Detaylı İnce Topuklu Bot",
+    "m": "Hotiç",
+    "k": "bot",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr",
+    "maske": "873,1000,144,250,854,838,96,91,KAtEHDMtMy0zLTMtMy0zLjIvMS8xLzEuMy0zLTMtMy0zLTMtMy0zLTMtMy0zLTMuMi4yLjIuMi4yLjIuMi8wMDAwLzEvMS8xLjMtMyw0LDQsNCs2KjYqNik3KTgoOCg4KDknOSY6JjslOyU8JDwlOyU8JTsmOyY6JzonOSg5KDknOicGBi4nBQcuJgUJLSUFCi4kBAswIQQMMh4EDTUaBA82FwQPORQEEDoSBBE8DwQSPA0FEzwMBhM8CwYTPAsGFDwKBhU7CgYWOgkHFzkJBxg2CwcZMg4HGi01JjwhQRpKEBw="
+   }
+  ]
+ },
+ {
+  "id": "t9",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/10/08/3324363/1de29446-b06f-46e5-921c-d95e846bfc2b_size870x1142.jpg",
+    "ad": "Kadın Fermuarlı Uzun Askılı Suni Deri Omuz Çantası",
+    "m": "Koton",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.koton.com"
+   }
+  ]
+ },
+ {
+  "id": "t10",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2025/02/22/3057740/b8c7a9cd-97cf-47a9-9544-95b37f04c177_size870x1142.jpg",
+    "ad": "Kadın Pamuklu Katmanlı Brodeli Fistolu Askılı Mini Elbise",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,286,130,721,740,52,96,AP//////////////AwkhEyETIRIiEiMRIxEjECUPJQ8lDyUPJg0nDScNJw0oDCgMKAwoDCgKLAgsCCwILAgsCCwILAgsCCwILAgsCCwILAgsCCwILAgsCCwILAgsCCwILAQ="
+   }
+  ]
+ },
+ {
+  "id": "t11",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/626657/33/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "Players Lane Erkek Şort",
+    "m": "Puma",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://tr.puma.com",
+    "maske": "1000,1000,117,124,879,1000,84,96,CgYwChNBE0IRQxFDEUMRRA9FD0UPRg5GDUcNRw1IC0kLSQtJCkoKSwlLCUsITAhMCE0HTQdNB00GTgZOBk8FTwVPBU8FTwVPBU8FTwVQBFAEUANRA1EDUQNRA1EDUQNRA1EDUQNSAlICUgJSAlICUgJSAlICUgJSAlICUgJSAlICUgJSAlICUgJSAlICUgJSAlICKAIoAigCKAInAygCJwMoBiMDJAwhBCATHQQbGxoEFyMWBBMV//////A="
+   }
+  ]
+ },
+ {
+  "id": "t12",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/278117_0.jpeg",
+    "ad": "Regular Fit Shirt Neck Cepsiz Ekoseli Erkek Lacivert Kısa Kol Gömlek",
+    "m": "Colin's",
+    "k": "gomlek",
+    "rol": "ust",
+    "o": "https://www.colins.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t13",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/WO6610_464-0-251111101855437.jpg",
+    "ad": "Delta Ridge II Down Kapüşonlu Erkek Kaz Tüyü Mont",
+    "m": "Columbia",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.columbia.com.tr",
+    "maske": "953,1000,241,209,759,836,76,96,LwJKBDQDEQYxBBEILQYRCSsHEQsoBxMKJwgTCyYIEwwkCRMMJAkTDCQJEwwjChMNIgoTDx4MEhIbDRITGQ4RFRcPERYVEBAXFBIPGBITDhoQFA4aEBQNHA4WDBwOFgwcDRcLHgwXCx4LGQoeCxkKHwoZCSAJGgkgCRoJIAkaCSEHGwkhBxsJIQcbCSEGHAkiBRwJIgUcCSIFHAohBRwKIQQdCiIDHQoiAx0KIgMdCiICHgoiAh4KIgIeCiICHgoiAh4KIgIeCiICHQsiAh0LIgIdCyICHQwhAR4MIQEeDCEBHgwhAR4MIQIdCyEDHQshAx0LIQMdCyEDHQshAh0NIAIdDSACHQ0gAh0NIAIdDSACHQ0fAx0NHwMdDR8DHQ0fAx0NHwMcDh8CHQ4fAh0OHgMdDx0DHQ8dAx0PHQMdDx0DHQ8cBBwPHQQcDx0EHBAcBBwQHAQcEBsFHBAbBRwQGwUcERkGDAMNEQ0ECAYMAw0RDAgFBwYDAQUMEQwKAggEDAoTCioFFAhDCBY="
+   }
+  ]
+ },
+ {
+  "id": "t14",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_158920_1.jpeg",
+    "ad": "Essentials Poly Erkek Siyah Dik Yaka Eşofman Takımı",
+    "m": "Puma",
+    "k": "spor",
+    "rol": "takim",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,310,152,666,876,47,96,HwMsBSIPHxIcExsTHBMbFRoXGBgWGhUcExwSHhEeER4RHhAfEB8QHxAfEB8QHxAfEB8QHxAfEB8QHxAfEB8QHxAfEB8QHw8gDx8QHxAfEB8QHxAfEAcDFBEFBRQQBgUUEAYGEhEGBgwEAhEGBgsFARIGBQwXBwUMFwkCDRcXGBcYHBIdEh0SDgINEg4CDREOAw0RDgMNEQ0FDBENBQwQDQYMEA0GDBAMBwwPDQcMDwwIDA8MCAwODQkLDgwKCw0NCgsNDAsLDQwLCwwMDAsMDAwKDQsNCgwMDQoMCw4KCwsPCgsLDwoLChAKCgsQCgoKEQoJCxEKCQoSCgkKEgoICxIKCAsSCQgLEwkICxMJCAsTCQkJFAoICBUKCAYYCQgGGQcMAhoCDQ=="
+   }
+  ]
+ },
+ {
+  "id": "t15",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/693944/36/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "PUMATECH Erkek Tişört",
+    "m": "Puma",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://tr.puma.com"
+   }
+  ]
+ },
+ {
+  "id": "t16",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/03/12/782363/f51996bd-4856-4f82-9eda-9c243255accc.jpg",
+    "ad": "Açık Kahverengi Baggy Kargo Pantolon",
+    "m": "GAP",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,328,472,623,909,49,96,HAgpCCgKFgMOChYFDAoVCAkLFA0EDBMfEh8FBgcqByoGKwYrBisGKwYrBisFLAUsBSwELAUsBRYBFQUWARUFFQIVBBYCFQQVBBQEFQQUBBQEFAUUBBQFEwUUBRMFFAUTBRQFEgYTBhIGEwYSBhIHEgYSBxEHEgcRBxEIEQcRCBEHEQgRBxAJEQcQCREHEAkRBxAJEQYRCREGEQkQBxEJEAcRCRAGEQkRBhEJEQYRCREGEQkRBRIIEgUSCBIFEggSBRMHEgUTBxIFEwcSBRMHEgUTBxIFEwcSBRMHEgUTBxIFEwcSBRMHEgUTCBEFEwgRBRMIEQUTCBEFEgkRBRIJEQUSCRAGEgoPBhELDwYRCw8GEQoQBhALEAYQCxAGEAoRBg8LEQUQCxEFEAsRBRAKEgUQChIFEAoSBRAKEQYQChEHDgwQBw0NDwkMDQ8JCAMBDg4KBBUOCwIbCSsGIQ=="
+   }
+  ]
+ }
+]

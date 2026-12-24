@@ -45,13 +45,14 @@ for (const c of ["kadin", "erkek"]) { const r = await fetch("https://dipbu-api.d
 console.log("istem sürümü " + M.ISTEM_SURUM + " · " + S.length + " kombin");
 const biri = async x => {
   try {
-    const ist = M.mankenIstek({ cins: x.cins, urunler: x.urunler }, ["atki", "kemer"], 2); if (typeof ist === "string") throw new Error(ist);
+    const ist = M.mankenIstek({ cins: x.cins, urunler: x.urunler }, ["atki", "kemer"], 2, x.tek ? 1 : 2);   // tek: ürün sayfasındaki Kendinde gör (istemTek), sabit mankende
+    if (x.tek && ist.urunler) { const u = ist.urunler[0], t = M.tekTur(u.rol, u.k, x.urunler[0].ad); if (t) u.tur = t; } if (typeof ist === "string") throw new Error(ist);
     const P = M.panolar(ist.urunler, DEN), T = new Map();
     if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, D.adDuzelt(h, D.tarifCoz(u, await sorgu(D.tarifIstek({ ...u, ad: h.ad }, adres(r.veri, r.tip.split(";")[0]), true))))); const y = D.turu(u, T.get(u)); if (y) u.tur = y; }));
-    const yy = KENDI ? M.yuzYeri(P) : null, yuz = yy ? await M.avatarYuzu(env, tamTaban[x.cins]) : null;
-    const B = VAR ? [] : await Promise.all(P.map((p, i) => M.pano(env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, DEN ? M.BAS_KIRP_GK : 0))); let den = 1;
+    const yy = !KENDI ? null : x.tek ? { i: -1, yer: "Image 2" } : M.yuzYeri(P), yuz = yy ? await M.avatarYuzu(env, tamTaban[x.cins]) : null;
+    const B = VAR ? [] : await Promise.all(P.map((p, i) => M.pano(env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, DEN ? M.BAS_KIRP_GK : 0)).concat(x.tek && yuz ? [M.pano(env, [{ veri: yuz, rol: "yuz" }])] : [])); let den = 1;
     if (process.env.KURU) { B.forEach((b, i) => fs.writeFileSync(path.join(process.env.KURU, x.id + "-" + i + ".jpg"), b)); ok++; return; }   // yalnız panolar yazılır, model çağrılmaz
-    const f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(env, M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : "") + (yuz ? " " + EKI.replace("{yer}", yy.yer) : ""), [taban[x.cins], ...B], x.tohum);
+    const f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(env, (x.tek ? M.istemTek(x.cins, P[0][0]) : M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : "")) + (yuz ? " " + EKI.replace("{yer}", yy.yer) : ""), [taban[x.cins], ...B], x.tohum);
     den = f.deneme;
     const tam = adres(f.veri, "image/jpeg"), yakin = async rol => { const m = await sharp(Buffer.from(f.veri)).metadata(), [us, al, ya] = D.BOLGE[rol];
       return adres(await sharp(Buffer.from(f.veri)).extract({ left: Math.round(m.width * ya), top: Math.round(m.height * us), width: Math.round(m.width * (1 - 2 * ya)), height: Math.round(m.height * (1 - us - al)) }).resize({ width: 640 }).jpeg({ quality: 88 }).toBuffer(), "image/jpeg"); };
