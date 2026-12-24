@@ -104,8 +104,27 @@ function ekTur(n, pt) {
   return null;
 }
 const GIYIM = /^(pantolon|gomlek|elbise|tisort|bluz|sweat|triko|spor|ceket|takim)$/;
+/* Ürünün ne olduğunu tek başına söyleyen bölümler: "Kaleci Eldiveni", "Yüzme Gözlüğü", "Şapka". Sporthink bir kaleci eldiveninin adına "Mont"
+   yazmış (Copa Gl Club, 24 Aralık 2026), Koton "Pilot Şapka … Polar Astarlı … Kapaklı" sweatshirt sayılıyordu.
+   Adın SON sözcüğü giysi değilse bölüm geçerlidir. Son sözcük giysiyse ad ile bölüm çelişir: yalnız kaleci eldiveninde, bedenlerin hepsi
+   eldiven numarasıysa (7, 7,5 … 12) bölüme inanılır; yoksa ad geçerli kalır. */
+const KESIN = [["malzeme", /^(kaleci eldiveni|yüzme gözlüğü|yüzücü gözlüğü|bone|yüzücü bonesi)$/], ["aksesuar", /^(şapka|bere|eldiven|kemer|pantolon askısı)$/]];
+const giysi = k => GIYIM.test(k) || /^(mont|icgiyim|pijama)$/.test(k);
+const sonSoz = n => String(n).trim().replace(/\s+(?=[^\s]*\d)[A-Z0-9-]+$/, "").split(/\s+/).pop();
+const eldivenNo = bd => !!(bd && bd.length) && bd.every(b => { const m = String(b).trim().match(/^(\d{1,2})([.,]5)?$/); return m && +m[1] >= 3 && +m[1] <= 12; });
+function kesinYol(catOf, n, son, p, bd) {
+  const y = kucuk(son).trim(), k = (KESIN.find(([, re]) => re.test(y)) || [])[0];
+  if (!k || k === p || !(giysi(p) || (k === "malzeme" && p === "aksesuar"))) return null;
+  return !giysi(catOf(sonSoz(n))) || (y === "kaleci eldiveni" && eldivenNo(bd)) ? k : null;
+}
+/* Mağazanın adına yanlış yazdığı tür, kendi bölümünün adıyla değişir: "Copa Gl Club Beyaz Mont KA7804" → "… Beyaz Kaleci Eldiveni KA7804".
+   Yoksa ürün "mont" aramasında çıkmaya devam ederdi. */
+function adDuzelt(catOf, n, pt, p, bd) {
+  const son = String(pt[pt.length - 1] || "").trim(), s = sonSoz(n), i = n.lastIndexOf(s);
+  return p === "malzeme" && /^kaleci eldiveni$/.test(kucuk(son)) && giysi(catOf(s)) && eldivenNo(bd) ? n.slice(0, i) + son + n.slice(i + s.length) : n;
+}
 const ZAYIF = new RegExp(`(?<![${HARF}])(knit|denim)(?![${HARF}])`, "gi");
-function kategori(catOf, cfg, n, pt) {
+function kategori(catOf, cfg, n, pt, bd) {
   const son = pt[pt.length - 1] || "", yol = kucuk(pt.join(" > "));
   /* Mağazanın ana bölümü "Saat" ise ürün saattir; adındaki sözcük ("Kol Saati ve Cüzdan Seti", "Classic Oxford")
      türünü değiştirmez. */
@@ -126,6 +145,8 @@ function kategori(catOf, cfg, n, pt) {
   if (!p) return null;
   /* Yolun son adımı tek türü açıkça söylüyorsa iki yerde ad değil yol geçerlidir: çanta ya da atkı diye duran ürün giysi değildir
      ("PUFFER REPORTER" [Çanta], "Atkı Uzun Suni Kürk" [Atkı]); takımda sonda yazan parça ürünün kendisi değildir ("Elbise ve Külotlu Çorap Seti" [Elbise]). */
+  const ky = kesinYol(catOf, n, son, p, bd); if (ky) return ky;
+  if (p === "aksesuar" && /jartiyer/.test(kucuk(n))) return "icgiyim";   // "Jartiyer Kemeri" [Külot]
   const yp = catOf(son);
   if (yp && yp !== p && ((/^(çanta|cüzdan|atkı|şal)$/.test(kucuk(son).trim()) && (GIYIM.test(p) || p === "mont")) || (/ ve |&| - |-[a-zçğıöşü]+ se?t/.test(kucuk(n)) && /(?<![a-zçğıöşü])(set|seti|takım|takımı)(?![a-zçğıöşü])/.test(kucuk(n)) && (GIYIM.test(yp) || yp === "pijama") && /^(corap|aksesuar)$/.test(p)))) return yp;
   // Mağaza uyku giyimi diyorsa adında "Tişört Pantolon Takım" yazan ürün pijamadır (Dagi, M&S, GAP)
@@ -164,4 +185,4 @@ const bedenYaz = (v, gr) => {
   if ((m = u.match(/^(\d{2}) ?[-/X] ?(\d{2})$/)) || (gr === "g" && (m = u.match(/^(2[3-9]|3\d|4[0-4])(2[6-9]|3[0-8])$/)))) return m[1] + "-" + m[2];
   return s === s.toUpperCase() || harf(u) ? u : s.replace(/ beden$/i, "");
 };
-module.exports = { bedenYaz, kategori, disarida, celiski, cinsiyetYaz, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };
+module.exports = { bedenYaz, kategori, adDuzelt, disarida, celiski, cinsiyetYaz, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };

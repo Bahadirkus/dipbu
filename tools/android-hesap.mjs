@@ -6,8 +6,8 @@ const SUNUCU = `(()=>{ if(window.__sn)return; const S=window.__sn={veri:{},surum
   const Y=(o,s)=>Promise.resolve(new Response(JSON.stringify(o),{status:s||200,headers:{"content-type":"application/json"}}));
   S.hak=()=>({uye:true,plus:true,plusBitis:Date.now()+2e9,manken:{kalan:S.jeton,sinir:100,ek:0,yenilenme:Date.now()+4e8},foto:{kalan:50,sinir:50,yenilenme:Date.now()+4e7},odeme:true});
   S.uyari=[];
-  window.fetch=function(u,o){const a=String(u&&u.url||u),g=()=>{try{return JSON.parse(o.body)}catch(e){return {}}}; if(!/dipbu-api/.test(a))return f.apply(this,arguments);
-    const m=(o&&o.method||"GET").toUpperCase(),y=a.replace(/^https:\\/\\/[^/]+/,"").split("?")[0]; const kayit=y+" "+m;
+  window.fetch=function(u,o){const a=String(u&&u.url||u),g=()=>{try{return JSON.parse(o.body)}catch(e){return {}}}; if(!/dipbu\\.app\\/api\\//.test(a))return f.apply(this,arguments);
+    const m=(o&&o.method||"GET").toUpperCase(),y=a.replace(/^https:\\/\\/[^/]+(\\/api)?/,"").split("?")[0]; const kayit=y+" "+m;
     if(y==="/uye/giris"){S.cagri.push(kayit);return Y({oturum:"deneme",uye:{ad:"Deneme",eposta:"deneme@example.com",saglayici:"google"},hak:{durum:S.hak()}})}
     if(y==="/uye/veri"){S.cagri.push(kayit); if(m==="GET")return Y({veri:S.veri,surum:S.surum}); if(S.cakisma){S.cakisma=0;S.surum++;return Y({cakisma:true,veri:S.veri,surum:S.surum},409)} S.veri=g().veri;S.surum++;return Y({surum:S.surum})}
     if(y==="/uye/sohbet"){S.cagri.push(kayit);return Y({sohbetler:[],surum:1,s:1})}

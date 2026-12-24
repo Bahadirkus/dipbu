@@ -609,7 +609,7 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   const ist = mankenIstek(g, aksIzin(env, aksVar && await incelemeHesabi(req, env, g)), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") { kayit({ ok: false, red: ist, n: Array.isArray(g && g.urunler) ? g.urunler.length : 0 }); return cevap({ hata: ist }, 400, izinli); }
   const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
-  const adres = url.origin + "/manken/" + anahtar + ".jpg";
+  const adres = (url.kok || url.origin) + "/manken/" + anahtar + ".jpg";
   const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
   const galeri = async () => { if (g && g.gal) await galeriYaz(env, await kimlikBul(req, env, g), anahtar, "manken", g.gal, await nes.kullanilan()); };   // Görsellerim (api/galeri.js)
   // varsa (günün kombini kartı ve sosyal medya): yalnız denetimden geçmiş görsel verilir, üretilmez

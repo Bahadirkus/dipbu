@@ -7,8 +7,8 @@ const SUNUCU = `(()=>{ if(window.__sh)return; const f=window.fetch, AN="__sh", b
   const Y=(o,s)=>{yaz();return Promise.resolve(new Response(JSON.stringify(o),{status:s||200,headers:{"content-type":"application/json"}}))};
   const hak=h=>h?{uye:true,plus:h.plus,plusBitis:h.plus?Date.now()+2e9:0,plusUrun:h.plus?"plus_aylik":"",plusYer:h.plus?"android":"",jeton:0,manken:{kalan:h.jeton,sinir:h.plus?100:3,ek:0,yenilenme:Date.now()+4e8},foto:{kalan:50,sinir:50,yenilenme:Date.now()+4e7},odeme:true}
     :{uye:false,plus:false,jeton:0,manken:{kalan:0,sinir:0,ek:0,yenilenme:Date.now()+4e8},foto:{kalan:5,sinir:5,yenilenme:Date.now()+4e7},odeme:true};
-  window.fetch=function(u,o){const a=String(u&&u.url||u); if(!/dipbu-api/.test(a))return f.apply(this,arguments);
-    const m=(o&&o.method||"GET").toUpperCase(),y=a.replace(/^https:\\/\\/[^/]+/,"").split("?")[0],g=()=>{try{return JSON.parse(o.body)}catch(e){return {}}},H=o&&o.headers||{},k=String(H.authorization||H.Authorization||"").replace("Bearer oturum-",""),h=S[k]||null; S.cagri.push(k+" "+m+" "+y); if(S.cagri.length>400)S.cagri.shift();
+  window.fetch=function(u,o){const a=String(u&&u.url||u); if(!/dipbu\\.app\\/api\\//.test(a))return f.apply(this,arguments);
+    const m=(o&&o.method||"GET").toUpperCase(),y=a.replace(/^https:\\/\\/[^/]+(\\/api)?/,"").split("?")[0],g=()=>{try{return JSON.parse(o.body)}catch(e){return {}}},H=o&&o.headers||{},k=String(H.authorization||H.Authorization||"").replace("Bearer oturum-",""),h=S[k]||null; S.cagri.push(k+" "+m+" "+y); if(S.cagri.length>400)S.cagri.shift();
     if(y==="/uye/giris"){const t=S[g().token];return Y({oturum:"oturum-"+g().token,uye:{ad:t.ad,eposta:t.ep,saglayici:"google"},hak:{durum:hak(t)}})}
     if(/^\\/uye\\//.test(y)&&!h)return Y({hata:"Oturum geçersiz.",oturum:false},401);
     if(y==="/uye/veri"){if(m==="GET")return Y({veri:h.veri,surum:h.surum,uye:{ad:h.ad,eposta:h.ep,saglayici:"google"}}); const b=g(); if(b.taban!==h.surum)return Y({cakisma:true,veri:h.veri,surum:h.surum},409); h.veri=b.veri;h.surum++;return Y({surum:h.surum})}
@@ -84,6 +84,7 @@ export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, sa
     ok("hesaplar: A dönünce kişileri, favorisi, kombini ve sohbeti geri gelir", /Ayça/.test(y["#/profil"]) && /Nilüfer/.test(y["#/profil"]) && /Ayçanın/.test(y["#/favoriler?s=kombin"]) && /Ayçanın düğün/.test(y["#/ai"]) && /Ürünler\s*[1-9]/.test(y["#/favoriler"]), y["#/favoriler"].slice(0, 70) + " · " + y["#/profil"].slice(0, 160));
     ok("hesaplar: A dönünce avatarı kişisinde durur", /avatar-ayca/.test(await p.js("localStorage.getItem('ir-kisiler')||''"))); ok("hesaplar: A'da B'nin bilgisi görünmez", !r.l.length && !await kayitta(B_IZ), r.l.join(" · "));
     if (/plus-tasi/.test(kod)) ok("hesaplar: Plus taşındıktan sonra A'da kapalı görünür", await p.js("!(DIPBU_TEST.hak.durum()||{}).plus"));
+    ok("hesaplar: A dönünce özel alarmı geri gelir", /"koton"/.test(await p.js("localStorage.getItem('ir-alarm')||''")) && /g:M/.test(await sh("A.veri")));
     console.log("    A dönünce geri gelen: adres " + /papatya/i.test(y["#/adres"]) + " · sepet " + (await p.js("(JSON.parse(localStorage.getItem('ir-cart')||'[]')).length")) + " · son arama " + /mor yağmurluk/.test(y["#/ara"]) + " · alarm " + (await p.js("(JSON.parse(localStorage.getItem('ir-alarm')||'[]')).length")));
     await cikis();
   } finally {

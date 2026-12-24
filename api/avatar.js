@@ -187,7 +187,7 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
     const s = await dizin(env, K.kim).kaldir(kisi); await silTumu(env, s.l); await gorselSil(env, s.gorsel); await galeriSatirSil(env, K.kim, s.gorsel); kayit({ sil: 1, gorsel: s.gorsel.length }); return cevap({ ok: true }, 200, izinli);
   }
   const P = await plusUye(req, env, g); if (P.hata) return cevap({ hata: P.hata, plusGerek: P.plusGerek, giris: P.giris }, P.durum, izinli);
-  const A = dizin(env, P.K.kim), adres = t => url.origin + "/avatar/" + t + ".jpg";
+  const A = dizin(env, P.K.kim), adres = t => (url.kok || url.origin) + "/avatar/" + t + ".jpg";
 
   if (url.pathname === "/avatar/sec") {
     const r = await A.sec(kisi, Math.max(0, Math.min(2, +g.aday || 0)));   // en çok 3 aday
@@ -266,7 +266,7 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
   if (typeof ist === "string") return cevap({ hata: ist }, 400, izinli);
   if (ist.cins !== av.cins) return cevap({ hata: "Bu kombin " + (ist.cins === "kadin" ? "kadın" : "erkek") + " için; seçtiğin kişinin avatarı " + (av.cins === "kadin" ? "kadın" : "erkek") + "." }, 400, izinli);
   const anahtar = (await ozet("kendinde|" + (ist.tek ? "tek2" : "6") + "|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
-  const adres = url.origin + "/manken/" + anahtar + ".jpg", nes = kGorsel(env, anahtar);
+  const adres = (url.kok || url.origin) + "/manken/" + anahtar + ".jpg", nes = kGorsel(env, anahtar);
   await dizin(env, P.K.kim).gorselEkle(kisi, anahtar);   // üretimden önce: yarıda kalsa da silinebilsin
   if (await nes.var_()) { await galeriYaz(env, P.K, anahtar, "kendinde", g.gal, null, kisi); return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli); }
   if (env.RL) { const { success } = await env.RL.limit({ key: await dakikaAnahtari(req, env, g) }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }

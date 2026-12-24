@@ -1,5 +1,5 @@
 # dipbu.app sitesi (Cloudflare Workers, static assets). Yayın: .github/workflows/cloudflare.yml; API ayrı Worker'dır (api/wrangler.toml).
-# Dosyalar doğrudan sunulur (ücretsiz, sınırsız); worker.js yalnızca adıyla bulunamayan adreslerde çalışır (/, /ara, 404).
+# Dosyalar doğrudan sunulur (ücretsiz, sınırsız); worker.js yalnızca adıyla bulunamayan adreslerde çalışır (/, /ara, 404) ve API'de (/api/...).
 name = "dipbu-site"
 main = "worker.js"
 compatibility_date = "2026-12-01"
@@ -11,5 +11,11 @@ directory = "../../../site"  # yayın paketi (cloudflare.yml açar); --assets il
 binding = "ASSETS"
 html_handling = "none"       # /ara.html adresi olduğu gibi kalsın; Cloudflare'in kendi .html yönlendirmesi kapalı
 not_found_handling = "none"
+run_worker_first = ["/api/*"]  # API istekleri dosya aranmadan worker.js'e gider
+
+# https://dipbu.app/api/... → dipbu-api (api/adres.js). İki Worker aynı hesapta; internete çıkmadan aktarılır, ek istek ücreti yok.
+[[services]]
+binding = "API"
+service = "dipbu-api"
 
 # dipbu.app/* yolu panelden eklenir (tools/site/GECIS.md); burada yazılmaz, yayın anahtarının alan adı yetkisi yoktur.

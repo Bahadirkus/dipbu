@@ -31,8 +31,14 @@ Hemen ardından:
 - API'nin dipbu.app'ten okudukları: günün kombini, Hatemoğlu ürün fotoğrafı (data/gorsel), yayin-bak (deneme adresinde denenemedi: iki Worker aynı workers.dev alanında birbirini okuyamaz)
 - telefonda uygulama: açılış, kategori, ürün
 
+## API adresi: dipbu.app/api (24 Aralık 2026)
+Turkcell Güvenli İnternet "Aile Profili" workers.dev adresini engelliyor; site ve uygulama API'ye artık sitenin adresinden ulaşır. Site Worker'ı `/api/*`
+isteklerini dosya aramadan dipbu-api'ye aktarır (`[[services]]`); panelde kayıt gerekmez. Ayrı bir alt alan (api.dipbu.app) seçilmedi: filtreler alan adına
+göre sınıflar, yeni bir ad yeniden sınıflanırdı; ayrıca panelde kayıt isterdi. Eski adres açık kalır: eski paketler, Apple ve Google mağaza bildirimleri, GitHub işleri.
+**Bu yüzden aşağıdaki gri bulutla dönüş artık kullanılmaz:** GitHub Pages /api'yi veremez; giriş, jeton ve AI durur. Geri dönüş dipbu-site Worker'ının önceki sürümüdür.
+
 ## Geri dönüş (tek adım)
-Aynı dört kayıtta bulut **gri** yapılır. Beş dakika içinde herkes yine GitHub Pages'ten alır; orası her yayında güncel tutulduğu için veri kaybı ya da eski fiyat olmaz.
+**Yalnız /api taşınmadan önceki düzen için geçerliydi (yukarıya bak).** Aynı dört kayıtta bulut **gri** yapılır. Beş dakika içinde herkes yine GitHub Pages'ten alır; orası her yayında güncel tutulduğu için veri kaybı ya da eski fiyat olmaz.
 Yalnız Worker bozulduysa: Worker'ın Deployments sayfasından önceki sürüme dönülür.
 
 ## Sonra (en az 2 hafta sorunsuz çalışınca)

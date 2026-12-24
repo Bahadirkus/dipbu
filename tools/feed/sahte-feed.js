@@ -55,6 +55,8 @@ global.fetch = async (url) => {
   // Moda mağazasının oda kokusu Dipbu Home'a, alt üst takımı kendi kategorisine; saat kayışının adına ne olduğu yazılır, çakmak alınmaz
   if (magaza === "hatemoglu") x += urun(171, magaza, "Heaven 100 ML Çubuklu Oda Kokusu", "", "STD", 900, 600, true, "", { tip: "Koleksiyon &gt; Aksesuar &gt; Oda Kokusu" });
   if (magaza === "ms") x += urun(172, magaza, "Nakışlı Çocuk Takım", "Mavi", "5-6 Y", 900, 600, true, "", { tip: "ÇOCUK ve BEBEK &gt; Kız Çocuk (1 - 16 Yaş) &gt; Takımlar" });
+  // adına yanlışlıkla "Mont" yazılmış kaleci eldiveni (Sporthink, 24 Aralık 2026)
+  if (magaza === "ms") x += ["8", "8.5"].map(b => urun(173, magaza, "Copa Gl Club Mont", "Beyaz", b, 1399, 849.99, true, "", { tip: "Erkek &gt; Spor Malzemeleri &gt; Kaleci Eldiveni" })).join("");
   if (magaza === "konyalisaat") x += urun(173, magaza, "Classic Oxford Silver", "", "OSFA", 900, 600, true, "", { tip: "Aksesuarlar &gt; Kayışlar" }) + urun(174, magaza, "Dupont Çakmak", "", "OSFA", 900, 600, true, "", { tip: "Aksesuarlar &gt; Çakmaklar" });
   x += urun(2, magaza, "Kadın Keten Gömlek", "Ekru", "M", 900, 900, true);
   x += urun(3, magaza, "Kadın Yün Kazak", "", "L", 1200, 600, true);                                   // renk alanı boş
