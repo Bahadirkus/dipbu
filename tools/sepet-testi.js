@@ -574,6 +574,20 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     const p = odeme('<form onsubmit="return false"><label>E-posta<input name="email" type="email"></label><label>Telefon<input name="phone"></label><button type="submit" id="s">Siparişi tamamla</button></form>'), b = say(p, "#s"); p.basla(); await bekle(7000);
     bak("misafir formunda 'Siparişi tamamla': basılmadı, kullanıcıya bırakıldı", b.n === 0 && p.msj.includes("manual") && !p.msj.includes("pay") && /düğmesine sen bas/.test(p.w.document.body.textContent), b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
+  // 27a) Telefon kutusunun biçimi: kaydedilecek numara adrestekiyle birebir aynı olmalı. Sportive'in kutusu "0 (5" ile başlar, kalan 9 haneyi bekler
+  // (24 Aralık: 590 5.. ile başlayan yanlış numara kaydediliyordu). Hiçbir biçimi doğru almayan kutu boş bırakılır, ilerlenmez
+  for (const tel of ["5321234567", "5055051234", "5000000000"]) for (const [ad, on, hane, bozuk] of [["0 (5", "05", 9], ["+90 (5", "905", 9], ["0 (", "0", 10], ["bozuk kutu", "05", 9, 1]]) is.push((async () => {
+    const p = odeme('<form onsubmit="return false"><label>Adres<input name="address"></label><label>Telefon<input name="phone" id="t"></label><button type="button" id="k">Kaydet</button></form>', { addr: Object.assign({}, ADR, { tel }) }), d = p.w.document, el = d.getElementById("t"), kay = [];
+    // react-number-format gibi: baştaki sabit haneler yazılanda birebir varsa atılır, yoksa yalnız baştaki 0 atılır; kalanı boş yerlere sırayla girer
+    el.addEventListener("input", () => { let v = el.value.replace(/\D/g, ""); if (!v || (v.slice(0, on.length) === on && v.length === on.length + hane && el.value.includes("("))) return; v = on[0] === "0" && v[0] === "0" ? v.slice(1) : v; if (bozuk) v = "9" + v; v = v.slice(0, hane); Object.getOwnPropertyDescriptor(p.w.HTMLInputElement.prototype, "value").set.call(el, on.slice(0, -1) + "(" + on.slice(-1) + v); });
+    d.getElementById("k").addEventListener("click", () => kay.push(el.value.replace(/\D/g, ""))); p.basla(); await bekle(bozuk ? 5000 : 7000);
+    bak("telefon biçimi " + ad + " / " + tel, bozuk ? !kay.length && !/\d{6}/.test(el.value) && p.msj.includes("manual") && /Telefon numaranı/.test(d.body.textContent) : kay.length > 0 && kay.every(x => x.slice(-10) === tel), kay.join() + " kutu " + el.value + " " + p.msj.join() + " " + kayit(p).slice(-300)); await son(p);
+  })());
+  // Adres kaydolunca kalan tek düğme "ÖDEME YAP" ise basılmaz; önceki adımın yazısı ekranda kalmaz, ne yapılacağı yazar
+  is.push((async () => {
+    const p = odeme('<div><p>Adreslerim</p><button type="button" id="s">ÖDEME YAP</button></div>'), b = say(p, "#s"), e = p.w.document.createElement("div"); e.id = "dipbu-serit"; e.innerHTML = "<span>Veri aktarımı onayı senin kararın</span>"; p.w.document.body.appendChild(e); p.basla(); for (let i = 0; i < 60 && !p.msj.includes("manual"); i++) await bekle(500);
+    bak("kalan düğme ÖDEME YAP: basılmadı, söylendi, eski yazı kalmadı", b.n === 0 && /“ÖDEME YAP” düğmesine sen bas/.test(p.w.document.body.textContent) && !/onayı senin/.test(p.w.document.body.textContent), b.n + " " + p.msj.join() + " " + p.w.document.body.textContent.slice(0, 200)); await son(p);
+  })());
   // 27b) Columbia'nın son düğmesi "Siparişi Oluştur" yazıyor: form düğmesi olarak görünse de basılmaz
   is.push((async () => {
     const p = odeme('<form onsubmit="return false"><label>E-posta<input name="email" type="email"></label><button type="submit" id="s">Siparişi Oluştur</button></form>'), b = say(p, "#s"); p.basla(); await bekle(7000);

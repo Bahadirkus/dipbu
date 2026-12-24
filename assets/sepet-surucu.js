@@ -1537,7 +1537,19 @@ window.DIPBU_DRV = function (CFG) {
       if (adresUzun && ak && ak.value.trim() && ak.value.length <= adresUzun) adresUzun = 0;      // kullanıcı kısalttıysa ("Devam et") sürülür
       if (adresUzun) { try { ak && ak.scrollIntoView({ block: "center" }); } catch (z) {} dur("manual", "Adresin bu mağaza için uzun (en çok " + adresUzun + " karakter). Adres kutusunu kısalt."); return; }
       // Telefon: mağazanın biçimlendiricisi numarayı bozduysa (fazladan 0, eksik hane) öteki biçimle yeniden yazılır
-      if (tels.length) { await sleep(400); tels.forEach(function (el) { if (telKodVar(el)) return; var dgt = String(el.value || "").replace(/\D/g, ""); if (dgt.slice(-10) !== d10 || dgt.length > 11) { var alt = String(telFor(el)).replace(/\D/g, "").length === 11 ? d10 : "0" + d10; setRaw(el, alt); if (String(el.value || "").replace(/\D/g, "").slice(-10) !== d10) setRaw(el, "+90" + d10); note("telefon yeniden yazildi: " + String(el.value).replace(/\d(?=\d{2})/g, "*")); } }); }
+      // Kutudaki son 10 hane adresteki numarayla birebir aynı olmalı (iki kutuluysa son 7). Sportive'in kutusu "0 (5" ile başlar, kalan 9 haneyi
+      // bekler. Hiçbir biçim tutmazsa yanlış numara bırakılmaz: kutu boşaltılır, kullanıcı yazar
+      if (tels.length) {
+        await sleep(400);
+        for (var ti = 0; ti < tels.length; ti++) {
+          var te = tels[ti], th = function () { return String(te.value || "").replace(/\D/g, ""); }, ts = telKodVar(te) ? d10.slice(3) : d10, tam = function () { return th().slice(-ts.length) === ts; };
+          if (tam() && th().length <= 11) { note("telefon dogru"); continue; }
+          var tl = ts !== d10 ? [ts] : [String(telFor(te)).replace(/\D/g, "").length === 11 ? d10 : "0" + d10, "+90" + d10, "0" + d10.slice(1), d10.slice(1)];
+          for (var tj = 0; tj < tl.length && (!tj || !tam()); tj++) { setRaw(te, tl[tj]); await sleep(150); }
+          note("telefon yeniden yazildi: " + String(te.value).replace(/\d(?=\d{2})/g, "*") + (tam() ? ", dogru" : " (tutmadi, bosaltildi)"));
+          if (!tam()) { setRaw(te, ""); dur("manual", "Telefon numaranı mağazanın kutusuna yaz, sonra Devam et'e bas."); return; }
+        }
+      }
       if (combo && !combo.el.disabled && !combo.el.value) {          // sırayla: il seçilmeden ilçe açılmaz
         done.set(combo.el, 1);
         try {
@@ -1649,7 +1661,9 @@ window.DIPBU_DRV = function (CFG) {
         bosl.concat(acilirlar().map(function (x) { return x.tur[0]; })).forEach(function (t) { if (AD[t] && adl.indexOf(AD[t]) < 0) adl.push(AD[t]); });
         note("ilerlenemedi: bos " + (bosl.join(",") || "yok") + (wait ? " bekleyen secim" : "") + " dugme " + txt(findBtn(document, GO) || document.createElement("i")).slice(0, 24));
         var adrF = req.some(function (el) { return kindOf(el) === "adres"; }), sn = CFG.store === "saatsaat" ? " Kaydet'e bas, kod gelirse gir." : " Mağazanın devam düğmesine bas.";
-        if (uye === "1") dur("manual", "Telefonun ya da e-postan bu mağazada kayıtlı. Giriş yap.", "cart"); else dur("stuck", !adrF ? "" : (adl.length ? "Eksik kalan: " + adl.join(", ") + "." : "Adresini kontrol et.") + sn);
+        // Kalan tek düğme ödeme/sipariş yazıyorsa ona basılmaz, kullanıcıya söylenir; söylenecek bir şey yoksa önceki adımın yazısı ekranda kalmaz
+        var sb = !adrF && [].slice.call(document.querySelectorAll("button,a,input[type=submit]")).filter(function (b) { return gorunur(b) && !b.disabled && SIPARIS.test(txt(b)); })[0], es = document.getElementById("dipbu-serit"); if (!adrF && !sb && es) es.remove();
+        if (uye === "1") dur("manual", "Telefonun ya da e-postan bu mağazada kayıtlı. Giriş yap.", "cart"); else dur("stuck", !adrF ? (sb ? "Bilgilerin yazıldı. Kontrol et, sonra “" + String(sb.innerText || sb.textContent || sb.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas." : "") : (adl.length ? "Eksik kalan: " + adl.join(", ") + "." : "Adresini kontrol et.") + sn);
         return;
       }
     }
