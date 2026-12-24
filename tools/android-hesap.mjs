@@ -1,6 +1,7 @@
 /* Girişli bölümler emülatörde: hesap, eşitleme, avatar (yüz tarama), Kendinde gör, Mankende gör, jeton bitince.
    Gerçek hesap açılmaz ve ücretli görsel üretilmez: sunucunun yanıtları uygulamanın içinde verilir, ekranların kendisi denenir.
    Yüz taramasında önce telefonun kamerası açılır; sonra kameranın yerine günün kombinindeki yapay zekâ mankeninin yüzü verilir (gerçek kişi yok). */
+import { ikiParmak } from "./android-hesaplar.mjs";
 const SUNUCU = `(()=>{ if(window.__sn)return; const S=window.__sn={veri:{},surum:1,cagri:[],jeton:100,limit:0,cakisma:0}; const f=window.fetch;
   const Y=(o,s)=>Promise.resolve(new Response(JSON.stringify(o),{status:s||200,headers:{"content-type":"application/json"}}));
   S.hak=()=>({uye:true,plus:true,plusBitis:Date.now()+2e9,manken:{kalan:S.jeton,sinir:100,ek:0,yenilenme:Date.now()+4e8},foto:{kalan:50,sinir:50,yenilenme:Date.now()+4e7},odeme:true});
@@ -74,13 +75,14 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
     if (ad) { await dokun(p, "[data-av-aday='0']"); await bekle(2500); const h = await p.js("location.hash"); await ekran("45-avatar-kisi"); ok("avatar: seçilince kişiye kaydedilir", /kisi\//.test(h) && await say("[data-av-sil]") > 0, h); }
   } else ok("avatar: örnek yüz hazırlandı", false, yz);
 
+  const yakin = await p.js("fetch('assets/app.js').then(r=>r.text()).then(t=>/FOTO = [^;]*mnk-f img/.test(t))");
   // Kendinde gör ve Mankende gör: günün kombininden AI panosunda
   await git("#/", "[data-gkac]"); await dokun(p, "[data-gkac]"); await bekle(2500); await dokun(p, "[data-gkduzenle]"); await kadar(() => say("[data-ksmanken]"), 15000); await bekle(1500); await kap();
   await dokun(p, "[data-ksmanken]"); await bekle(500); const bk = await sayfa(); await kadar(() => p.js("!!document.querySelector('#sheet .mnk-f img')"), 60000); await bekle(800); await ekran("46-mankende"); const ms = await sayfa();
-  ok("Mankende gör: bekleme, sonra görsel ve kalan jeton", /Hazırlanıyor|sn/.test(bk) && await say("#sheet .mnk-f img") > 0 && /jeton/i.test(ms), ms.slice(0, 200)); ok("Mankende gör: sonuç bildirilebilir", /Bildir/.test(ms));
+  ok("Mankende gör: bekleme, sonra görsel ve kalan jeton", /Hazırlanıyor|sn/.test(bk) && await say("#sheet .mnk-f img") > 0 && /jeton/i.test(ms), ms.slice(0, 200)); ok("Mankende gör: sonuç bildirilebilir", /Bildir/.test(ms)); const zoom = async ad => { if (!yakin) return console.log("    DENENMEDİ: " + ad + " görselinde yakınlaştırma bu sürümde yok"); const z = await ikiParmak({ p, bekle, kadar }, "#sheet .mnk-f img"); ok(ad + ": görsel iki parmakla büyür, bırakınca yerine döner, pencere kalır", z.ok, z.not); }; await zoom("Mankende gör");
   await dokun(p, "#sheet [data-mnkkaydet]"); await bekle(1200); ok("Mankende gör: kombin kaydedilir", /Kaydedildi/.test(await sayfa())); tus("KEYCODE_BACK"); await bekle(1200); ok("Mankende gör: geri tuşu pencereyi kapatır, pano kalır", !await say("#sheet .mnk-f") && await say("[data-ksmanken]") > 0);
   await dokun(p, "[data-av-kendinde]"); await bekle(1500); let ks = await sayfa(); if (/Kimin üstünde/.test(ks)) { await dokun(p, "[data-av-kisi]"); await bekle(500); } await kadar(() => p.js("!!document.querySelector('#sheet .av-sonuc .mnk-f img')"), 20000); await bekle(800); await ekran("47-kendinde"); ks = await sayfa();
-  ok("Kendinde gör: görsel gelir, 2 jeton düşer", /Avatarlı üstünde/.test(ks) && await say("#sheet .av-sonuc .mnk-f img") > 0 && +await sn("jeton") === 97, ks.slice(0, 160) + " · jeton " + await sn("jeton"));
+  ok("Kendinde gör: görsel gelir, 2 jeton düşer", /Avatarlı üstünde/.test(ks) && await say("#sheet .av-sonuc .mnk-f img") > 0 && +await sn("jeton") === 97, ks.slice(0, 160) + " · jeton " + await sn("jeton")); await zoom("Kendinde gör");
   tus("KEYCODE_BACK"); await bekle(1200);
   // Sunucu hatası ve jeton bitmesi
   await p.js("window.__sn.bozuk=1"); await dokun(p, "[data-av-kendinde]"); await kadar(async () => /Yeniden dene/.test(await sayfa()), 10000); ok("Kendinde gör: hata yazılır, Yeniden dene çalışır", /oluşturulamadı/.test(await sayfa()) && await dokun(p, "[data-av-yeniden]") && await kadar(() => p.js("!!document.querySelector('#sheet .av-sonuc .mnk-f img')"), 20000), (await sayfa()).slice(0, 100)); tus("KEYCODE_BACK"); await bekle(1200);
@@ -91,7 +93,7 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
     if (d0) {
       const j0 = +await sn("jeton"), sig = await p.js("(()=>{const r=document.querySelector('[data-av-urun]').getBoundingClientRect(),q=document.querySelector('[data-item-add]').getBoundingClientRect();return r.left>=0&&q.right<=innerWidth&&r.right<=q.left+1&&r.height>=40&&q.height>=40})()"); ok("ürün sayfası: iki düğme yan yana sığar", sig);
       await dokun(p, "[data-av-urun]"); await bekle(700); if (await say("[data-av-kisi]")) { await dokun(p, "[data-av-kisi]"); await bekle(500); } await kadar(() => p.js("!!document.querySelector('#sheet .av-sonuc .mnk-f img')"), 60000); await bekle(800); await ekran("47c-urun-sonuc"); const t = await sayfa();
-      ok("ürün sayfası Kendinde gör: görsel gelir, 2 jeton düşer, kombin parçası yazmaz", /Avatarlı üstünde/.test(t) && await say("#sheet .av-sonuc .mnk-f img") > 0 && j0 - +await sn("jeton") === 2 && !await say("#sheet [data-av-kaydet]"), t.slice(0, 160) + " · " + j0 + " → " + await sn("jeton"));
+      ok("ürün sayfası Kendinde gör: görsel gelir, 2 jeton düşer, kombin parçası yazmaz", /Avatarlı üstünde/.test(t) && await say("#sheet .av-sonuc .mnk-f img") > 0 && j0 - +await sn("jeton") === 2 && !await say("#sheet [data-av-kaydet]"), t.slice(0, 160) + " · " + j0 + " → " + await sn("jeton")); await zoom("ürün sayfası Kendinde gör");
       tus("KEYCODE_BACK"); await bekle(1200); ok("ürün sayfası Kendinde gör: geri tuşu yalnız pencereyi kapatır", !await say("#sheet .av-sonuc") && await p.js("location.hash") === u, await p.js("location.hash"));
     }
     const c = await ac("#/?q=" + encodeURIComponent("çorap")); await ekran("47d-corap"); ok("çorapta Kendinde gör düğmesi yok", !await say("[data-av-urun]") && await say("[data-item-add]") > 0, c);
