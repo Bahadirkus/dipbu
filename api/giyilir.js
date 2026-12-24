@@ -5,7 +5,7 @@
    giyilmeyen ya da üstte görünmeyen ürün (ev, çorap, cüzdan, bağcık…), birden çok ürünün paketi. Belirsiz spor ürünü de çıkmaz.
    Aynı işlev assets/app.js'te de durur (metni birebir aynı olmalı; tools/yayin-testi.js denetler). g: ["kadin", "erkek", "cocuk"] alt kümesi */
 export function giyilirRol(p, ad, g) {
-  const R = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", tesettur: "tek", pantolon: "alt", elbise: "tek", takim: "takim", spor: "spor", ceket: "ceket", mont: "dis", ayakkabi: "ayak", bot: "ayak", canta: "canta" };
+  const R = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", tesettur: "tek", pantolon: "alt", elbise: "tek", takim: "takim", altust: "takim", spor: "spor", ceket: "ceket", mont: "dis", ayakkabi: "ayak", bot: "ayak", canta: "canta" };
   let r = Object.prototype.hasOwnProperty.call(R, p) ? R[p] : ""; g = g || [];
   if (!r || g.includes("cocuk") || !(g.includes("kadin") || g.includes("erkek"))) return "";
   const t = " " + String(ad || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, " ") + " ", v = re => re.test(t);

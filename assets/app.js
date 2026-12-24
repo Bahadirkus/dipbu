@@ -7811,7 +7811,7 @@
      Ürün uygun mu, kategoriden ve adından kendiliğinden belirlenir. Aşağıdaki işlev api/giyilir.js'tekinin aynısıdır (test denetler);
      sunucu da ürünü katalogdan okuyup aynı kuralı uygular. Kombin yerine { tek: ürün } gider. */
   function giyilirRol(p, ad, g) {
-    const R = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", tesettur: "tek", pantolon: "alt", elbise: "tek", takim: "takim", spor: "spor", ceket: "ceket", mont: "dis", ayakkabi: "ayak", bot: "ayak", canta: "canta" };
+    const R = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", tesettur: "tek", pantolon: "alt", elbise: "tek", takim: "takim", altust: "takim", spor: "spor", ceket: "ceket", mont: "dis", ayakkabi: "ayak", bot: "ayak", canta: "canta" };
     let r = Object.prototype.hasOwnProperty.call(R, p) ? R[p] : ""; g = g || [];
     if (!r || g.includes("cocuk") || !(g.includes("kadin") || g.includes("erkek"))) return "";
     const t = " " + String(ad || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, " ") + " ", v = re => re.test(t);
