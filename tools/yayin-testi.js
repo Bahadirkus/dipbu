@@ -3474,6 +3474,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await git(B); bak("anlık fiyat: tükenen ürün sepete eklenemez", !!dug() && dug().disabled && /tükendi/.test(dug().textContent), dug() && dug().outerHTML);
     await git(C); bak("anlık fiyat: mağazadan kalkan ürün sepete eklenemez", !!dug() && dug().disabled);
     await git(E); bak("anlık fiyat: yalnız sepette geçerli tutar \"Sepette\" diye yazar, ödenecek tutar değişmez", /Sepette/.test((t.d.querySelector(".it-bk") || {}).textContent) && rakam((t.d.querySelector(".it-bk b") || {}).textContent) === rakam(E.now.toLocaleString("tr-TR")) && rakam((t.d.querySelector(".it-price .pl") || {}).textContent) === rakam((E.now + 200).toLocaleString("tr-TR")), (t.d.querySelector(".it-main") || {}).textContent.slice(0, 200));
+    { const takip = () => (t.d.querySelector(".it-track") || {}).textContent || "";   // takip kutusu: fiyat az önce değiştiyse eskisi en düşük olarak kalır, "gündür aynı" yazmaz
+      await git(A); bak("anlık fiyat: zamlanan üründe \"en düşüğü\" ve \"gündür aynı\" yazmaz", !/şu anki fiyat en düşüğü|gündür aynı/.test(takip()) && (!(A.tk >= 1) || /en düşük: /.test(takip())), takip().slice(0, 200)); }
     const n1 = istek.length; await git(A); bak("anlık fiyat: aynı ürün hemen yeniden sorulmaz", istek.length === n1);
     yol("/favoriler"); await bekle(300); await t.durul(); const pu = [...t.d.querySelectorAll(".pcard")].map(e => e.dataset.pu);
     bak("anlık fiyat: tükenen ve kalkan ürün favoriden düşer, yeni fiyat orada da yazar", !pu.includes(B.u) && !pu.includes(C.u) && pu.includes(D.u) && rakam((t.d.querySelector('.pcard[data-pu="' + A.u + '"]') || {}).textContent).includes(rakam(yeni.toLocaleString("tr-TR"))), pu.length + " kart");

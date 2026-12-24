@@ -609,6 +609,10 @@
       if (Math.abs(od - v.bp) > 1 && !(x.r30 - v.now >= 5 || x.onc - v.now >= 5)) x.r30 = x.onc = 0;
       x.now = v.now; x.bp = v.bp; if (!(x.old > x.now)) x.old = x.now; }   // ödenecek tutar yalnızca sepette geçerli: "Sepette" diye yazılır
     else if (v.now > 0 && !ayni(od) && !ayni(x.now)) { x.now = v.now; delete x.bp; if (!(x.old > x.now)) x.old = x.now; }
+    /* Ödenecek tutar listedekinden farklı çıktıysa "N gündür aynı" ve düşüşün günü artık doğru değildir; listedeki tutar da gördüğümüz fiyattır,
+       en düşük hesabına girer (yoksa zamlanan üründe "şu anki fiyat en düşüğü" yazardı) */
+    const yeni = x.bp > 0 && x.bp < x.now ? x.bp : x.now;
+    if (Math.abs(yeni - od) > Math.max(1, od * 0.002)) { x.anlF = 1; delete x.sbt; if (yeni > od) x.dip = x.dip > 0 ? Math.min(x.dip, od) : od; }
     // Beden yalnızca iki taraf da aynı dille yazıyorsa (S, M, 38…) ya da listede hiç beden yoksa değişir; "Çift kişilik" ile "160X200" karşılaştırılmaz
     if (v.sz && v.sz.length && v.sz.every(b => OLCU.test(b)) && (x.sz || []).every(b => yerTutucu(b) || OLCU.test(b))) { x.sz = v.sz.slice(); x.szYok = null; }
     return x;
@@ -1349,7 +1353,7 @@
       const once = x.onc > x.eff ? x.onc : x.r30;
       r.push('<li class="onayli">' + I.dmark + "<span><b>Fiyatı düştü</b>" +
         (once > x.eff ? ": " + tlx(once) + " → <b>" + tlx(x.eff) + "</b>" : "") +
-        (x.dd >= 0 ? " · " + gun(x.dd) : "") + '<small>Dipbu kendi ölçümüyle doğruladı.</small></span></li>');
+        (x.dd >= 0 && !x.anlF ? " · " + gun(x.dd) : "") + '<small>Dipbu kendi ölçümüyle doğruladı.</small></span></li>');
     } else if (x.old > x.eff) {
       r.push("<li><b>Mağaza indirimi.</b> Eski fiyat mağazanın beyanıdır, Dipbu doğrulamadı.</li>");
     }
@@ -1359,7 +1363,7 @@
       r.push("<li><b>" + x.tk + " gündür</b> takipte · " + (x.eff <= enAz + 0.005 ? "şu anki fiyat <b>en düşüğü</b>" : "en düşük: <b>" + tlx(enAz) + "</b>") + "</li>");
     }
     // 3) Onay satırında yazılmadıysa düşüş/sabitlik/artış
-    if (!x.ger && x.dd >= 0 && x.onc > x.now) r.push("<li>" + (x.dd === 0 ? "Bugün" : x.dd + " gün önce") + " " + tlx(x.onc) + " → " + tlx(x.now) + " düştü.</li>");
+    if (!x.ger && !x.anlF && x.dd >= 0 && x.onc > x.now) r.push("<li>" + (x.dd === 0 ? "Bugün" : x.dd + " gün önce") + " " + tlx(x.onc) + " → " + tlx(x.now) + " düştü.</li>");
     else if (x.sbt >= 7) r.push("<li>Fiyat " + x.sbt + " gündür aynı.</li>");
     if (x.zam) r.push("<li>Son 30 günde fiyat artışı oldu.</li>");
     return r.length ? '<div class="it-track"><h3>Fiyat takibi</h3><ul>' + r.join("") + "</ul></div>" : "";
