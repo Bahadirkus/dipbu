@@ -2385,7 +2385,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       // Abonelik başka Dipbu hesabında: "Plus'a geç" mağazadan yeniden almaz, taşımayı sorar; onaylanınca taşınır
       { const D = t.w.DIPBU_TEST.hak, son = Date.now() + 20 * 864e5, y0 = () => t.d.getElementById("toast").textContent, sayfa = () => t.d.getElementById("sheet").textContent, al = () => satin.filter(x => /^al:/.test(x)).length; let l = [{ urun: "plus_aylik", islem: "1001", bitis: son }];
         const gy = () => istek.filter(i => i.yol === "/hak/geriyukle"), ac_ = async h => { D.kaydet(HAK0(Object.assign({ odeme: true }, h))); D.jeton(); await bekle(300); };
-        DS.sahip = async () => ({ islemler: l }); geriBaska = true; const n0 = al(); await ac_(); await tikla(t, "#sheet [data-plus-al]", 500); const s1 = sayfa(), g1 = gy().slice(-1)[0].g; await tikla(t, "#sheet [data-plus-tasi]", 600); const g2 = gy().slice(-1)[0].g;
+        DS.sahip = async () => ({ islemler: l }); geriBaska = true; await ac_(); await tikla(t, "#sheet [data-plus-al]", 500);
+        bak("Plus başka Dipbu hesabında, girişsiz: taşıma sorulmaz, önce giriş istenir", /Giriş yapıp yeniden dene/.test(y0()) && !t.d.querySelector("#sheet [data-plus-tasi]"), y0());
+        D.uye({ oturum: "oturum.imza", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }); const n0 = al(); await ac_(); await tikla(t, "#sheet [data-plus-al]", 500); const s1 = sayfa(), g1 = gy().slice(-1)[0].g; await tikla(t, "#sheet [data-plus-tasi]", 600); const g2 = gy().slice(-1)[0].g;
         bak("Plus başka Dipbu hesabında: yeniden satın alınmaz, hangi hesapta olduğu yazar, onaylayınca taşınır", al() === n0 && /Dipbu Plus başka hesabında/.test(s1) && /b•••@ornek\.com/.test(s1) && g1.sor === true && g2.sor === false && D.durum().plus && y0() === "Dipbu Plus bu hesaba taşındı.", [s1, JSON.stringify([g1, g2]), y0()].join(" | "));
         geriBaska = false;
         // Paket: mevcut olan yazar, öteki pakete geçilir; değişiklik günü mağazadan
@@ -2398,7 +2400,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         bak("paket: abonelik bu telefonun mağaza hesabında değilse ikinci abonelik başlatılmaz", al() === n2 && /hesabında değil/.test(y0()), y0());
         await ac_(Object.assign({}, aylik, { plusYer: "android" })); const p3 = sayfa(); await ac_({ plus: true }); const p4 = sayfa();
         bak("paket: öteki mağazadan alınanda ve hediye Plus'ta değiştirme düğmesi yok", /Google Play'den aldın/.test(p3) && /Mevcut paket/.test(p3) && !/pakete geç/.test(p3) && /Dipbu Plus üyesisin/.test(p4) && !/Mevcut paket|pakete geç/.test(p4), p3.slice(0, 250) + " | " + p4.slice(0, 150));
-        DS.satinAl = eskiAl; delete DS.sahip; satinDurum = null; await tikla(t, "#sheet [data-close-sheet]", 300); }
+        DS.satinAl = eskiAl; delete DS.sahip; satinDurum = null; D.uye(null); await tikla(t, "#sheet [data-close-sheet]", 300); }
       // Özel alarm (Plus): marka + beden seçilir, konuya abone olunur
       t.w.DIPBU_TEST.hak.kaydet(HAK0({ plus: true }));
       t.w.DIPBU_TEST.hak.alarmAc(); await bekle(200);

@@ -155,19 +155,25 @@ export class Defter extends DurableObject {
   _bagla(cihaz, uye, t) {
     if (!cihaz || !cihaz.startsWith("c:") || !uye || !uye.startsWith("u:")) return;
     const eski = this._bir("SELECT kim FROM cihaz WHERE cihaz = ?", cihaz);
-    if (eski && eski.kim === uye) return;
+    if (eski && eski.kim === uye) { this._cihazdanAl(cihaz, uye, t); return; }
     this._q("INSERT OR REPLACE INTO cihaz (cihaz, kim, t) VALUES (?, ?, ?)", cihaz, uye, t);
     if (!eski) {   // ilk bağlanışta: bu haftanın cihaz kullanımı hesaba eklenir (giriş yapınca hak sıfırlanmaz), girişsiz alınanlar hesaba geçer
       this._hesap(uye, t);
       for (const r of this._q("SELECT tur, donem, sayi FROM kullanim WHERE kim = ? AND donem = ?", cihaz, "h:" + haftaAnahtari(t)))
         this._q("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, ?, ?, ?) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = sayi + excluded.sayi", uye, r.tur, r.donem, r.sayi);
-      const c = this._bir("SELECT jeton, plus_bitis, plus_urun, sinirsiz FROM hesap WHERE kim = ?", cihaz);
-      if (c && (c.jeton > 0 || c.plus_bitis > t || c.sinirsiz)) {
-        this._q("UPDATE hesap SET jeton = jeton + ?, plus_bitis = MAX(plus_bitis, ?), plus_urun = COALESCE(?, plus_urun), sinirsiz = MAX(sinirsiz, ?) WHERE kim = ?", c.jeton, c.plus_bitis, c.plus_urun, c.sinirsiz || 0, uye);
-        this._q("UPDATE hesap SET jeton = 0, plus_bitis = 0 WHERE kim = ?", cihaz);
-      }
-      this._q("UPDATE satin SET kim = ? WHERE kim = ?", uye, cihaz);
+      this._cihazdanAl(cihaz, uye, t);
+      this._q("UPDATE hesap SET sinirsiz = 1 WHERE kim = ? AND EXISTS (SELECT 1 FROM hesap WHERE kim = ? AND sinirsiz = 1)", uye, cihaz);
     }
+  }
+  // Cihaza yazılmış satın almalar hesaba geçer (girişsiz alınanlar; çıkış yapılmışken alınıp cihaz kaydında kalanlar). Cihazın bitmiş paketi üyenin paket adını değiştirmez
+  _cihazdanAl(cihaz, uye, t) {
+    const c = this._bir("SELECT jeton, plus_bitis, plus_urun FROM hesap WHERE kim = ?", cihaz); if (!c) return;
+    if (c.jeton > 0 || c.plus_bitis > t) {
+      this._hesap(uye, t);
+      this._q("UPDATE hesap SET jeton = jeton + ?, plus_urun = CASE WHEN ? > plus_bitis THEN COALESCE(?, plus_urun) ELSE plus_urun END, plus_bitis = MAX(plus_bitis, ?) WHERE kim = ?", c.jeton, c.plus_bitis, c.plus_urun, c.plus_bitis, uye);
+      this._q("UPDATE hesap SET jeton = 0, plus_bitis = 0 WHERE kim = ?", cihaz);
+    }
+    this._q("UPDATE satin SET kim = ? WHERE kim = ?", uye, cihaz);
   }
   _durum(kim, t) {
     const h = this._h(kim), plus = h.plus_bitis > t, o = { plus, plusBitis: h.plus_bitis || 0, jeton: h.jeton, hediye: h.hediye, kod: h.kod || "", uye: !!h.uye, sinirsiz: !!h.sinirsiz, tur: {} };
@@ -431,6 +437,7 @@ export class Defter extends DurableObject {
        "satin" yeni bir satın alma. Mağaza bildirimi uygulamadan önce gelip aboneliğin eski hesabına yazmış olabilir (satin_ek.bildirim).
      Kendiliğinden gelen yenileme aboneliği taşımaz, bağlı olduğu hesaba yazılır. "bildirim": mağazadan gelen haber. */
   satinUygula(kim, s, o) {
+    kim = this._coz(kim);   // çıkış yapmış cihaz hesaba bağlı kalır: alım o hesaba yazılır (uygulama "hesabına yazıldı, giriş yap" der)
     const t = Date.now(), u = URUN[s.urun], yol = (o && o.yol) || "satin"; if (!u) return { hata: "Bilinmeyen ürün." };
     let var_ = this._bir("SELECT s.kim, e.bildirim FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.id = ?", s.id);
     const sahip = var_ ? var_.kim : u.tur === "plus" ? this.satinHesabi(s.asil || s.id, s.onceki) : "";
@@ -440,7 +447,7 @@ export class Defter extends DurableObject {
       // Girişsiz alınmış abonelik (cihaza bağlı) aynı mağaza hesabıyla geri yüklenince yeni cihaza ya da hesaba kendiliğinden geçer
       if (!cihazda && !yeniAlim) {
         if (!var_) this.satinUygula(sahip, s, { yol: "bildirim" });
-        if (!kim.startsWith("u:")) return { hata: "Aboneliğin bir Dipbu hesabına bağlı. Giriş yapıp yeniden dene." };
+        if (!kim.startsWith("u:") || (o && o.girissiz)) return { hata: "Aboneliğin bir Dipbu hesabına bağlı. Giriş yapıp yeniden dene." };
         if (yol !== "geri" || (o && o.sor)) return { hata: "Dipbu Plus başka bir Dipbu hesabında açık. Bu hesaba taşımak için “Satın alımları geri yükle”ye dokun.", baska: true, hesap: this._gizliEposta(sahip) };
       }
       this._plusTasi(s.asil || s.id, s.onceki || s.id, kim, t);
@@ -1092,7 +1099,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       // Satın alma girişsiz de olur (bu cihaza yazılır; giriş yapınca hesaba geçer). Cihaz kimliği olmayan istek kabul edilmez.
       if (!K.uye && !K.cihaz) return cevap({ hata: "Satın alma doğrulanamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
       const liste = yol === "/hak/satin" ? [g] : (Array.isArray(g.islemler) ? g.islemler.slice(0, 20) : []);
-      let son = null, sayi = 0, baska = null; const hatalar = [], o = yol === "/hak/satin" ? { yol: "satin" } : { yol: "geri", sor: g.sor === true };
+      let son = null, sayi = 0, baska = null; const hatalar = [], o = yol === "/hak/satin" ? { yol: "satin", girissiz: !K.uye } : { yol: "geri", sor: g.sor === true, girissiz: !K.uye };
       for (const x of liste) {
         const platform = x.platform || g.platform, urun = String(x.urun || ""); if (!URUN[urun]) { hatalar.push("Bilinmeyen ürün."); continue; }
         const s = platform === "ios" ? await appleIslem(env, String(x.islem || "")) : platform === "android" ? await googleIslem(env, urun, String(x.belirtec || "")) : null;

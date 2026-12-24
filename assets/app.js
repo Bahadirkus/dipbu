@@ -4254,6 +4254,7 @@
   // Mağazadaki satın almaları bu Dipbu hesabına yaz. Abonelik başka Dipbu hesabındaysa önce sorulur; onaylanınca buraya taşınır, orada kapanır
   async function satinEsle(l, yazi, tasi) {
     const sonra = JETON_SONRA, s = await hakCagir("POST", "/geriyukle", { sor: !tasi, islemler: l.map(x => ({ platform: PLATFORM, urun: x.urun, islem: x.islem, belirtec: x.belirtec })) });
+    if (s.baska && !UYE) { toast("Aboneliğin bir Dipbu hesabına bağlı. Giriş yapıp yeniden dene."); return; }   // çıkış yapılmış cihazda, ekranda görünmeyen eski hesaba taşınmaz
     if (s.baska && !tasi) {
       openSheet('<div class="jt-s"><div class="jt-bak"><h2 id="sheet-t">Dipbu Plus başka hesabında</h2></div><p class="jt-tasi">' + (PLATFORM === "android" ? "Google Play" : "App Store") + " aboneliğin " + (s.hesap ? "<b>" + esc(s.hesap) + "</b> ile açtığın" : "önceki") + " Dipbu hesabında. Bu hesaba taşırsan orada kapanır, yeniden ücret alınmaz.</p>" +
         '<button class="btn accent block" data-plus-tasi>Bu hesaba taşı</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
@@ -4421,7 +4422,7 @@
     if (!pushSt.ok) { try { const r = await PUSH.requestPermissions(); if (!(r && r.receive === "granted")) { toast("Bildirim izni verilmedi; alarm kaydedildi ama bildirim gelmez."); closeSheet(); soft(); return; } await PUSH.getToken(); pushSt.ok = 1; save("ir-push", pushSt); bilIzinYok = false; bilKayitZamanla(); } catch (e) { toast("Bildirim açılamadı."); return; } }
     await pushSync(); closeSheet(); toast("Alarm kuruldu: " + alarmAd(ALARM[ALARM.length - 1])); soft();
   }
-  if (window.DIPBU_TEST) window.DIPBU_TEST.hak = { jeton: o => jetonPencere(o), durum: () => HAK, kaydet: hakKaydet, limitHtml: hakLimitHtml, kalan: hakKalanHtml, davet: davetYakala, olay: hakOlay, aktif: hakAktif, cihaz: () => CIHAZ, alarmKonu, alarmlar: () => ALARM, alarmAc, bekleyenler: satinBekleyenler,
+  if (window.DIPBU_TEST) window.DIPBU_TEST.hak = { uye: u => { UYE = u; }, jeton: o => jetonPencere(o), durum: () => HAK, kaydet: hakKaydet, limitHtml: hakLimitHtml, kalan: hakKalanHtml, davet: davetYakala, olay: hakOlay, aktif: hakAktif, cihaz: () => CIHAZ, alarmKonu, alarmlar: () => ALARM, alarmAc, bekleyenler: satinBekleyenler,
     foto: async resim => { KOMBIN = { resim, durum: "yukleniyor", t0: Date.now() }; go("#/kombin"); await kombinSor(KOMBIN); return KOMBIN; },
     manken: (kb, hazir) => mankenGoster(kb, hazir), uygulama: n => uygulamaPencere(n), acilis: () => uygAcilis() };   // fotoğraf küçültme (canvas) jsdom'da yok: çözümleme isteği doğrudan
   function kombinKaydet(kb) {

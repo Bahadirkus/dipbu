@@ -350,6 +350,13 @@ try {
     // Eski dönemin iadesi süren aboneliği bitirmez; sürenin iadesi bitirir
     const V2 = await uye("sekiz", "sekiz@ornek.com"); ap("9201", "9201", "plus_aylik", AY, "PURCHASE"); await satis(V2, "ios", "plus_aylik", "9201"); ap("9202", "9201", "plus_yillik", AY + 300 * GUN, "PURCHASE"); await satis(V2, "ios", "plus_yillik", "9202"); APPLE["9201"].revocationDate = Date.now(); await bildir("9201"); const i1 = await drm(V2); APPLE["9202"].revocationDate = Date.now(); await bildir("9202"); const i2 = await drm(V2);
     bak("iade: eski paketin ilk iadesi süren yıllığı bitirmez, yıllığın iadesi bitirir", i1.plus && i1.plusUrun === "plus_yillik" && i1.plusBitis === AY + 300 * GUN && !i2.plus, [i1, i2]);
+    // Girişsiz cihazda bitmiş aylık ve jeton: giriş yapınca jeton geçer, üyenin yıllık paketi aylık görünmez
+    await sql("INSERT INTO hesap (kim, olusturma, son, uye, plus_bitis, plus_urun, jeton) VALUES ('c:bitmis-aylik-cihaz-0001', 1, 1, 0, 1000, 'plus_aylik', 20)"); const e0 = await drm(Y); await D("durum", Y.kim, "c:bitmis-aylik-cihaz-0001"); const e1 = await drm(Y);
+    bak("giriş: cihazdaki bitmiş paket üyenin yıllık paketinin adını değiştirmez", e0.plusUrun === "plus_yillik" && e1.plusUrun === "plus_yillik" && e1.plusBitis === e0.plusBitis && e1.jeton === e0.jeton + 20, [e0, e1]);
+    // Hesaptan çıkmış cihazda satın alma hesaba yazılır; önceki sürümde cihaz kaydında kalmış alım girişte hesaba geçer; abonelik görünmeyen hesaba taşınmaz
+    APPLE["9301"] = { transactionId: "9301", productId: "jeton_20", price: 49990 }; const f0 = await drm(Y), f1 = await satis({ c: Y.c }, "ios", "jeton_20", "9301"), f2 = await drm(Y);
+    await sql("INSERT INTO hesap (kim, olusturma, son, uye, jeton) VALUES (?, 1, 1, 0, 40)", "c:" + Y.c); await sql("INSERT INTO satin (id, kim, urun, platform, asil, t, bitis) VALUES ('9302', ?, 'jeton_40', 'ios', '9302', 1, 0)", "c:" + Y.c); const f3 = await drm(Y), f4 = await drm(Y), f5 = await geri({ c: Y.c }, "android", "plus_yillik", "t1");
+    bak("çıkış yapmış cihaz: alım hesaba yazılır, cihazda kalmış alım bir kez hesaba geçer; abonelik girişsiz taşınmaz", f1.j.durum.uye && f2.jeton === f0.jeton + 20 && f3.jeton === f2.jeton + 40 && f4.jeton === f3.jeton && (await sql("SELECT kim FROM satin WHERE id = '9302'"))[0].kim === Y.kim && f5.st === 400 && /Giriş yap/.test(f5.j.hata) && (await drm(R)).plus, [f1.j, f0.jeton, f2.jeton, f3.jeton, f4.jeton, f5.j]);
     const jt = await geri(Y, "ios", "jeton_20", "710002"); bak("jeton paketi hesaplar arasında taşınmaz", jt.st === 400 && !jt.j.baska, jt.j);
   }
 } catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }
