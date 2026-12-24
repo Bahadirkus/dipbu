@@ -48,6 +48,9 @@ jobs:
       - name: Günün kombini denetimi testi
         run: node tools/gk-denetim-testi.mjs
       # Plus ve jeton fiyatlarının App Store'a yazılıp geri okunması: sahte App Store Connect ile. Kalırsa API yayınlanmaz.
+      - name: Ürün maskesi testi (Mankende gör)
+        run: node --no-warnings tools/maske/test.mjs
+
       - name: Mağaza fiyatı testi
         run: node tools/fiyat-testi.mjs
       # Dipbu AI sohbetlerinin cihazlar arasında eşitlenmesi. Kalırsa API yayınlanmaz.

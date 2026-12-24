@@ -1,0 +1,91 @@
+"""Ürün maskeleri: kendiliğinden, ürün güncellemesinden sonra (.github/workflows/maske.yml). Ücretli bir servis kullanılmaz.
+     python3 tools/maske/uret.py plan <katalog> <depo>                    kaç makine gerektiğini yazar (JSON dizi)
+     python3 tools/maske/uret.py oku <katalog> <depo> <çıktı.json>        eksik fotoğraflar (PARCA=i/n, BUTCE_SN=saniye)
+     python3 tools/maske/uret.py birlestir <katalog> <depo> <çıktı.json…>  sonuçları depoya yazar, katalogdan çıkanı siler
+   Depo ("urun-maske" dalı, sitede data/maske/): <adın ilk iki hanesi>.json = { ad: maske } · "" = maske gerekmez (yalnız ürün çekilmiş) ya da
+   ürün güvenle bulunamadı. Alınamayan fotoğraf yazılmaz, sonraki güncellemede yeniden denenir. Aynı mağazaya istekler arasında en az 0,5 sn."""
+import io, json, os, queue, re, subprocess, sys, threading, time, urllib.request
+from collections import Counter
+from urllib.parse import urlsplit
+UA = {"user-agent": "DipbuBot/1.0 (+https://dipbu.app)", "accept": "image/webp,image/*,*/*;q=0.8", "accept-language": "tr-TR,tr;q=0.9,en;q=0.8"}
+KOK = os.path.dirname(os.path.abspath(__file__)); BASLA = time.time(); BUTCE = float(os.environ.get("BUTCE_SN", "0") or 0); BEKLE = .5
+
+
+def liste(kat): return [json.loads(s) for s in subprocess.run(["node", os.path.join(KOK, "liste.js"), kat], check=True, capture_output=True, text=True).stdout.splitlines() if s]
+
+
+def depo_oku(d):
+    o = {}
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if re.fullmatch(r"[0-9a-f]{2}\.json", f): o.update(json.load(open(os.path.join(d, f), encoding="utf8")))
+    return o
+
+
+def buyuk(u):   # api/manken.js buyukKaynak ile aynı: Worker'ın alacağı fotoğraf
+    p = urlsplit(u)
+    if p.hostname.endswith(".mncdn.com"): return re.sub(r"(//[^/]+)/mnresize/\d+/(?:\d+|-)/", r"\1/mnresize/1000/-/", u)
+    if p.hostname == "cdn.shopify.com": return u + ("&" if p.query else "?") + "width=1000" if "width=" not in p.query else re.sub(r"width=\d+", "width=1000", u)
+    if p.hostname == "images.puma.com": return re.sub(r"/w/\d+/h/\d+/", "/w/1000/h/1000/", u)
+    return u
+
+
+def cek(u):
+    from PIL import Image
+    for y in dict.fromkeys([buyuk(u), u]):
+        try:
+            p = urlsplit(u); r = urllib.request.Request(y, headers=dict(UA, referer=f"{p.scheme}://{p.hostname}/"))
+            with urllib.request.urlopen(r, timeout=15) as c: b = c.read(12_000_000)
+            im = Image.open(io.BytesIO(b))
+            if im.mode in ("RGBA", "LA", "P"):
+                im = im.convert("RGBA"); z = Image.new("RGBA", im.size, "white"); z.alpha_composite(im); im = z
+            im = im.convert("RGB"); im.thumbnail((1000, 1000)); return im
+        except Exception as e: son = e
+    return str(son)[:80]
+
+
+def oku(kat, depo, cikti):
+    sys.path.insert(0, KOK); from ayir import Ayirici
+    i, n = (int(x) for x in os.environ.get("PARCA", "0/1").split("/")); var = depo_oku(depo)
+    l = sorted((x for x in liste(kat) if x["a"] not in var and int(x["a"][:8], 16) % n == i), key=lambda x: x["a"])
+    print(f"eksik {len(l)} fotoğraf (parça {i}/{n})", flush=True); A = Ayirici(); S, say, hata, Q = {}, Counter(), Counter(), queue.Queue(16)
+    host = {}
+    for x in l: host.setdefault(urlsplit(x["u"]).hostname, []).append(x)
+    bitti = lambda: BUTCE and time.time() - BASLA > BUTCE
+    def indir(L):   # mağaza başına bir iş parçacığı; art arda 15 hata: o mağaza bu turda bırakılır
+        art = 0
+        for x in L:
+            if bitti() or art >= 15: break
+            t = time.time(); im = cek(x["u"]); art = art + 1 if isinstance(im, str) else 0; Q.put((x, im)); time.sleep(max(0, BEKLE - (time.time() - t)))
+        Q.put(None)
+    for L in host.values(): threading.Thread(target=indir, args=(L,), daemon=True).start()
+    acik = len(host)
+    while acik:
+        y = Q.get()
+        if y is None: acik -= 1; continue
+        x, im = y
+        if isinstance(im, str): hata[urlsplit(x["u"]).hostname + " " + im] += 1; continue
+        try: d, s = A.maske(im, x["k"], x["n"])
+        except Exception as e: hata["model " + str(e)[:60]] += 1; continue
+        S[x["a"]] = s; say[d] += 1
+        if len(S) % 500 == 0: print(len(S), dict(say), f"{(time.time() - BASLA) / len(S):.2f} sn/fotoğraf", flush=True)
+    json.dump(S, open(cikti, "w")); print("bitti", len(S), dict(say), "alınamayan", dict(hata.most_common(12)))
+
+
+def birlestir(kat, depo, dosyalar):
+    var = depo_oku(depo); [var.update(json.load(open(f))) for f in dosyalar]
+    gecerli = {x["a"] for x in liste(kat)}
+    if len(gecerli) < 1000: sys.exit("katalog okunamadı, depo değiştirilmedi")
+    o = {}
+    for a in sorted(var): 
+        if a in gecerli: o.setdefault(a[:2], {})[a] = var[a]
+    os.makedirs(depo, exist_ok=True)
+    for i in range(256):
+        with open(os.path.join(depo, f"{i:02x}.json"), "w") as f: json.dump(o.get(f"{i:02x}", {}), f, separators=(",", ":"))
+    n = sum(len(v) for v in o.values()); print(f"depo {n}/{len(gecerli)} fotoğraf, maskeli {sum(1 for v in o.values() for s in v.values() if s)}")
+
+
+if __name__ == "__main__":
+    m, kat, depo, *k = sys.argv[1:]
+    if m == "plan": var = depo_oku(depo); e = sum(1 for x in liste(kat) if x["a"] not in var); n = 0 if not e else 4 if e > 5000 else 1; print(json.dumps([f"{i}/{n}" for i in range(n)]))
+    elif m == "oku": oku(kat, depo, k[0])
+    elif m == "birlestir": birlestir(kat, depo, k)
