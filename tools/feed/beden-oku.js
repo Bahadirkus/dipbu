@@ -40,10 +40,15 @@ const BUTCE_MS = +(process.env.BUTCE_SN || 5 * 3600) * 1000;
 const HIZLI = process.env.HIZLI === "1";
 /* TAZELE=1: mağaza gün içinde kampanyayı değiştirebilir (23 Aralık 2026: Hatemoğlu montunun "Sepette %20"si sabah kalktı, 7.984 yerine 9.980).
    "Sepette" fiyatı gösterilen ürünler aynı gün bir daha okunur; kalkmışsa sayfadaki fiyat geçerli olur (sepette.js; feed eski tutarı vermeyi sürdürse de). En eski okunan önce. Hiçbiri değişmediyse yayın yapılmaz. */
-const TAZELE = process.env.TAZELE === "1", TAZE_DK = 90;
+/* YOKLA=1: gündüz saatte bir (Worker yoklaTik). Mağaza fiyatı iki okuma arasında değiştirirse (24 Aralık 2026: Linens 16.07'den sonra yükseltti, Dipbu geceye kadar
+   ucuz gösterecekti) aynı gün düzelsin: önce kullanıcıların açtığı ürünlerden sunucunun okuduğu tutarı kaydımızdan farklı olanlar (CANLI), sonra mağaza başına 40
+   rastgele ürün kendi sayfasından okunur. Fark çıkarsa 40 daha; en az 2 ürünün fiyatı değişmişse o mağazanın sepet fiyatları hemen yeniden okunur (TAZELE gibi).
+   CANLI yalnız hangi ürüne bakılacağını söyler; yazılan fiyat her zaman buradaki okumadandır. */
+const YOKLA = process.env.YOKLA === "1", YOKLA_N = 40, YOKLA_FARK = 2;
+const TAZELE = process.env.TAZELE === "1" || YOKLA, TAZE_DK = YOKLA ? 20 : 90;
 /* Sepet fiyatı okunan mağazada süre: gece en çok 160 dk (Sportive'in ve Saat&Saat'in 55 dakikaya sığmayan ürünleri günlerce bekliyordu; 24 Aralık 2026),
    gündüz en çok 70 dk (10.07'de başlayan okuma 12.24 güncellemesinden önce yayına girsin). Hızlı okumanın süresini beden.yml verir. */
-const SP_MS = Math.min(BUTCE_MS, (process.env.HIZLI === "1" ? 45 : process.env.TAZELE === "1" ? 70 : 160) * 60000);
+const SP_MS = Math.min(BUTCE_MS, (HIZLI || YOKLA ? 45 : TAZELE ? 70 : 160) * 60000);
 const gunu = dakika => new Date(dakika * 60000 + 3 * 3600e3).toISOString().slice(0, 10);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const dk = () => Math.floor(Date.now() / 60000);
@@ -58,7 +63,17 @@ async function getir(u, json) {
 }
 const yolu = u => { try { const x = new URL(u); return x.pathname.replace(/\/+$/, ""); } catch (e) { return u; } };
 
-async function magaza(cfg, liste, D, t0, gunluk) {
+/* Yoklanacak ürünler: farkı görülenler, sonra karışık sırayla iki "Sepette", bir sepette ucuz olmayan ürün. Son 20 dakikada okunan alınmaz. */
+function yoklama(liste, U, sim) {
+  const C = new Map(); try { for (const [u, t] of JSON.parse(process.env.CANLI || "[]")) if (t >= 0) C.set(u, t); } catch (e) {}
+  const L = liste.filter(a => { const e = U[a[0]]; return e ? sim - e[0] >= TAZE_DK && Math.abs(e[3] - a[3]) < 0.01 : C.has(a[0]); }), kar = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const farkli = a => { const t = C.get(a[0]), e = U[a[0]]; return t !== undefined && (!e || (t === 0 ? e[5] !== 0 : Math.abs(t - (e[1] || e[2])) >= 1)); };
+  const S = L.filter(farkli).slice(0, 60), K = L.filter(a => !farkli(a)), v = kar(K.filter(a => U[a[0]][1] > 0)), y = kar(K.filter(a => !(U[a[0]][1] > 0))), o = [];
+  while (o.length < 2 * YOKLA_N && (v.length || y.length)) o.push(...v.splice(0, 2), ...y.splice(0, 1));
+  return { sira: S.concat(o.slice(0, 2 * YOKLA_N)), canli: S.length };
+}
+
+async function magaza(cfg, liste, D, t0, gunluk, yok) {
   const s = cfg.store, SP = cfg.sepetSayfa && !cfg.sayfa ? await import(require("url").pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href) : null, SIRA = cfg.sepetSayfa === "sira", kategori = [], U = SP ? (D.sp = D.sp || {}) : D.u, Q = D.d = D.d || {}, sim = dk();
   const st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, kod: {}, robotsYasak: 0, bugunOkunmus: 0, gecerli: 0, kalan: 0, sure: 0, durdu: "" };
   const origin = new URL(liste[0][0]).origin;
@@ -71,7 +86,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   await sleep(ara);
   /* Kampanya toplu başlarsa aynı gün görünsün: önce liste sayfaları (tools/feed/liste-oku.js), kalan ürünler tek tek */
   let kumeler = new Set(), listeden = new Set(), pay = () => 0;
-  if (SP && cfg.listeSayfa) {
+  if (SP && cfg.listeSayfa && !yok) {
     const z = await liste_.listeOku({ cfg, aday: liste, D, getir, izin: yol => kural.izin(UA, yol), bekle: () => sleep(ara), dk, tam: !HIZLI && !TAZELE, dur: () => Date.now() - t0 > SP_MS * 0.6 });
     st.istek += z.istek; st.okunan += z.okunan; st.sepet = z.sepet; if (TAZELE) st.degisen = z.degisen; kumeler = z.kumeler; if (!SIRA) listeden = z.u; st.liste = z.okunan;
     if (z.engel) { st.durdu = "mağaza engelledi (" + z.engel + ")"; st.kalan = liste.length; return st; }
@@ -81,7 +96,8 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
   const bugun = gunu(sim);
   const sepetli = a => (U[a[0]] || [])[1] > 0 ? 1 : 0, takilan = a => !U[a[0]] && Q[a[0]] ? 1 : 0, yeniKume = a => kumeler.has(liste_.kume(a[0])) ? 1 : 0;
-  const sira = liste.filter(([u, , , bizim]) => { const e = U[u];
+  const yk = yok ? yoklama(liste, U, sim) : null; if (yk) st.canli = yk.canli;
+  const sira = yk ? yk.sira : liste.filter(([u, , , bizim]) => { const e = U[u];
     if (TAZELE) { if (e && e[1] > 0 && sim - e[0] >= TAZE_DK) return true;
       if (TUMU && !(e && e[1] > 0) && (SIRA ? !e || kumeler.has(liste_.kume(u)) && e[0] < sim || Math.abs(e[3] - bizim) >= 0.01 || sim - e[0] > 20 * 60 : !e || sim - e[0] >= TAZE_DK)) return true;
       st.gecerli++; return false; }
@@ -93,6 +109,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const ts = Date.now();
   for (let i = 0; i < sira.length; i++) {
     const [u, , gt, bizim] = sira[i];
+    if (yk && ((st.fark || 0) >= YOKLA_FARK || (i >= yk.canli + YOKLA_N && !st.fark))) break;
     if (Date.now() - t0 > (SP ? SP_MS : BUTCE_MS)) { st.kalan = sira.length - i; st.durdu = "zaman bütçesi doldu"; break; }
     const yol = new URL(u).pathname + (cfg.sayfa === "akinon" ? "?format=json" : "");
     if (!kural.izin(UA, yol)) { st.robotsYasak++; continue; }
@@ -108,6 +125,7 @@ async function magaza(cfg, liste, D, t0, gunluk) {
       if (!v) st.okunamadi++; else if (yolu(r.url || istek) !== yolu(istek) && !bd && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
       else { const o = U[u]; if (TAZELE && !o && b) st.degisen = (st.degisen || 0) + 1;
         if (TAZELE && o && (Math.abs(o[1] - b) >= 0.01 || Math.abs(o[2] - (sf ? sf[1] : v.now)) >= 0.01 || o[5] !== (v.stok ? 1 : 0))) { st.degisen = (st.degisen || 0) + 1; if (st.degisen <= 15) console.log("  " + s + " sepet fiyatı değişti: " + o[1] + " → " + (b || "yok, sayfada " + v.now) + " · " + u); }
+        if (o && bd === (o[4] || "") && (Math.abs(o[1] - b) >= 0.01 || Math.abs(o[2] - (sf ? sf[1] : v.now)) >= 0.01)) st.fark = (st.fark || 0) + 1;
         U[u] = [dk(), b, sf ? sf[1] : v.now, bizim, bd, v.stok ? 1 : 0]; st.okunan++; ok = true; if (b) st.sepet = (st.sepet || 0) + 1; }
     }
     else if (r.st === 200) {
@@ -142,12 +160,14 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   const stores = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8"));
   const hedef = stores.filter(c => (HIZLI || TAZELE ? c.sepetSayfa && !c.sayfa : c.sayfa || c.sepetSayfa) && (A.s || {})[c.store] && A.s[c.store].length && (!process.env.MAGAZALAR || process.env.MAGAZALAR.split(/\s+/).includes(c.store)));
   const t0 = Date.now(), sonuc = {};
-  await Promise.all(hedef.map(async c => { sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); }));
+  await Promise.all(hedef.map(async c => { const x = sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk, YOKLA); if (!YOKLA || x.durdu || (x.fark || 0) < YOKLA_FARK) return;
+    console.log(c.store + ": " + x.fark + " ürünün fiyatı değişmiş, sepet fiyatları yeniden okunuyor"); await sleep(ARA_MS);
+    const y = sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); y.istek += x.istek; y.okunan += x.okunan; y.degisen = (y.degisen || 0) + (x.degisen || 0); }));
   /* Bağlanılamayan mağaza (22 Aralık'ta Jeanslab'in robots.txt'si zaman aşımına uğradı, 3.344 ürün okunmadı) öbürleri bittikten sonra, en az
      TEKRAR_SN aralıkla iki kez daha denenir. Engel (401/403/429/503) yeniden denenmez. */
   const kopuk = x => /^robots\.txt okunamadı \((?![24]|503)|^art arda 15 başarısız istek \(son: (?![24]|503)/.test(x.durdu), ARA = +(process.env.TEKRAR_SN || 600) * 1000;
   for (let k = 0; k < 2; k++) {
-    const L = hedef.filter(c => kopuk(sonuc[c.store])); if (!L.length || Date.now() - t0 + ARA > BUTCE_MS) break;
+    const L = hedef.filter(c => kopuk(sonuc[c.store])); if (YOKLA || !L.length || Date.now() - t0 + ARA > BUTCE_MS) break;
     await sleep(ARA); console.log("yeniden deneniyor: " + L.map(c => c.store).join(", "));
     await Promise.all(L.map(async c => { sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); }));
   }
@@ -158,10 +178,10 @@ async function magaza(cfg, liste, D, t0, gunluk) {
   for (const u of Object.keys(D.r || {})) if (!hepsi.has(u)) delete D.r[u];
   for (const u of Object.keys(D.d || {})) if (sim - D.d[u] > 2 * 1440) delete D.d[u];
   for (const s of Object.keys(D.gunluk)) for (const g of Object.keys(D.gunluk[s]).sort().slice(0, -14)) delete D.gunluk[s][g];
-  D.at = new Date().toISOString(); D.son = Object.assign(D.son || {}, sonuc);
+  D.at = new Date().toISOString(); if (!YOKLA) D.son = Object.assign(D.son || {}, sonuc);
   fs.writeFileSync(durumF, JSON.stringify(D));
   console.log("mağaza | aday | bugün zaten okunmuş | istek | okunan | stokta bedeni olan | stokta bedeni yok | kalkmış (404) | yönlenen (reddedildi) | okunamayan | hata | robots yasak | kalan | süre | not");
-  for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", (x.durdu || "tamam") + (Object.keys(x.kod).length ? " · hata kodları " + JSON.stringify(x.kod) : "") + (x.fiyat ? " · fiyatı okunan " + x.fiyat : "") + (x.liste ? " · liste sayfasından " + x.liste : "") + (x.sepet ? " · sepet fiyatı yazan " + x.sepet : "") + (TAZELE ? " · sepet fiyatı değişen " + (x.degisen || 0) : "")].join(" | "));
+  for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", (x.durdu || "tamam") + (Object.keys(x.kod).length ? " · hata kodları " + JSON.stringify(x.kod) : "") + (x.fiyat ? " · fiyatı okunan " + x.fiyat : "") + (x.liste ? " · liste sayfasından " + x.liste : "") + (x.sepet ? " · sepet fiyatı yazan " + x.sepet : "") + (x.canli ? " · canlı okumada farkı görülen " + x.canli : "") + (TAZELE ? " · sepet fiyatı değişen " + (x.degisen || 0) : "")].join(" | "));
   console.log("kayıtlı okuma: " + Object.keys(D.u).length + " ürün · toplam süre " + Math.round((Date.now() - t0) / 60000) + " dk");
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "okunan=" + Object.values(sonuc).reduce((n, x) => n + (TAZELE ? x.degisen || 0 : x.okunan + x.kalkmis), 0) + "\n");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Beden okuma\n\n| mağaza | aday | istek | okunan | stokta bedeni olan | kalan | süre | not |\n|---|---|---|---|---|---|---|---|\n" +
