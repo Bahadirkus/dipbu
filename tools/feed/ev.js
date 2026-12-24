@@ -14,6 +14,24 @@ const KAT = [
   ["evdekor", /(vazo|(?<![a-zçğıöşü])mum(?![a-zçğıöşü])|mumluk|çerçeve|(?<![a-zçğıöşü])ayna(?![a-zçğıöşü])|biblo|yapay çiçek|saksı|(?<![a-zçğıöşü])tablo(?![a-zçğıöşü])|sepet|(?<![a-zçğıöşü])kutu(su)?(?![a-zçğıöşü])|duvar saati|oda kokusu|difüzör|dekoratif|kitap tutucu|abajur|lamba|aydınlatma|(?<![a-zçğıöşü])hurç|düzenleyici|çamaşır sepeti|figür|heykel|şamdan|fener|gece lambası|kar küresi|yılbaşı süsü|ağaç süsü)/],
   ["evtekstil", /((?<![a-zçğıöşü])halı(?![a-zçğıöşü])|halısı|(?<![a-zçğıöşü])kilim|perde|güneşlik|(?<![a-zçğıöşü])tül(?![a-zçğıöşü])|stor perde|kırlent|koltuk örtü|koltuk şalı|kapı önü paspas|(?<![a-zçğıöşü])puf(?![a-zçğıöşü])|yer minderi|(?<![a-zçğıöşü])minder)/]
 ];
+/* Yukarıdakiler hiçbir şey bulamayınca bakılan sözcükler: türü bilinen ürünün yeri değişmez (24 Aralık 2026, tanınmayan 238 ev ürünü) */
+const EK = [
+  ["evbanyo", /((?<![a-zçğıöşü])(aile|hamam) seti|peştamal|çöp kovası|tuval[ea]t fırça|havluluk|diş fır[cç]alık|bornoz)/],
+  ["evmutfak", /(tutacak|mutfak eldiveni|değirmen|doğrayıcı|blender|mikser|(?<![a-zçğıöşü])tost(?![a-zçğıöşü])|çay makinesi|kahve(si)? makinesi|bıçak seti|sahan|yumurtalık|hammurix)/],
+  ["evsofra", /(su takımı|pasta takımı|(ikram|meze|yemek|mama|espresso) seti|çerezlik|supla)/],
+  ["evyatak", /(battniye|çeyiz seti|sleeper set|çok amaçlı örtü|kaz tüyü)/],
+  ["evdekor", /((?<![a-zçğıöşü])dekor(?![a-zçğıöşü])|koku kesesi|oda parfümü|(oda|ortam) spreyi|araç kokusu|organizer|(?<![a-zçğıöşü])tabure(?![a-zçğıöşü]))/]
+];
+/* Ev mağazasının ev ürünü olmayan ürünü (Madame Coco valizi, makyaj çantası, kolonyası): kendi kategorisinde listelenir. Bedenli olanlar (terlik,
+   sabahlık, çorap) alınmaz; bu mağazaların bedeni doğrulanmıyor. Dönüş: [kategori, kimin için] */
+function evDisi(ad) {
+  const n = kucuk(ad);
+  if (/bavul içi/.test(n)) return null;
+  if (/(?<![a-zçğıöşü])(valiz|bavul)(?![a-zçğıöşü])/.test(n)) return ["canta", "unisex"];
+  if (/makyaj çantası/.test(n)) return ["canta", "kadın"];
+  if (/(kolonya|vücut spreyi|masaj sabunu)(?![a-zçğıöşü])/.test(n)) return ["kozmetik", "unisex"];
+  return null;
+}
 /* Mağazanın kendi kategori yolu (yalnızca stores.json "tipKategori": true olan mağazalarda: Madame Coco, Kütahya Porselen).
    Yalnızca yolun ilk basamağı okunur; kampanya adı yazan yollar ("Sepette %15 Az Öde") hiçbir şeye uymaz. */
 const SON = "(?![a-zçğıöşü])";   // \b Türkçe harflerde çalışmaz
@@ -22,7 +40,7 @@ const YOL = [
   ["evmutfak", "^mutfak"], ["evdekor", "^(dekorasyon|aydınlatma)"], ["evtekstil", "^(halı ?& ?kilim|halı|kilim|perde|kırlent)"]
 ].map(([k, re]) => [k, new RegExp(re + SON)]);
 // Ev bölümünde olmayan şeyler: giyim, kozmetik, gıda, kitap (Madame Coco'da terlik ve valiz, Linens'te omuz bezi değil)
-const DISARI = /(terli[kğ]|valiz|bavul|(?<![a-zçğıöşü])çanta|pijama|(?<![a-zçğıöşü])çorap|parfüm|losyon|şampuan|el kremi|vücut|kolonya|(?<![a-zçğıöşü])sabun(?![a-zçğıöşü]|luk)|gift card|hediye kartı)/;
+const DISARI = /((?<!bornoz\/)terli[kğ]|valiz|bavul|(?<![a-zçğıöşü])çanta|pijama|(?<![a-zçğıöşü])çorap|parfüm|losyon|şampuan|el kremi|vücut|kolonya|(?<![a-zçğıöşü])sabun(?![a-zçğıöşü]|luk)|gift card|hediye kartı)/;
 
 function evKat(ad, yol, tipKategori) {
   const n = kucuk(ad);
@@ -40,6 +58,7 @@ function evKat(ad, yol, tipKategori) {
       if (e > end || (e === end && m[0].length > len)) { end = e; len = m[0].length; best = k; }
     }
   }
+  if (!best) for (const [k, re] of EK) if (re.test(n)) return k;
   return best;
 }
 
@@ -65,4 +84,4 @@ function evOlcu(beden, ad, kat) {
   return "";
 }
 
-module.exports = { evKat, evOlcu };
+module.exports = { evKat, evDisi, evOlcu };

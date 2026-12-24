@@ -56,7 +56,7 @@
     bot:"bot çizme", icgiyim:"iç giyim sütyen külot boxer", tisort:"tişört t-shirt tshirt polo atlet", sweat:"sweatshirt sweat hoodie",
     pijama:"pijama ev giyim", spor:"spor eşofman koşu fitness outdoor",
     malzeme:"spor malzemesi top futbol topu raket kaleci eldiveni dambıl yoga mat antrenman ekipman", gomlek:"gömlek", canta:"çanta valiz", ceket:"ceket blazer deri ceket",
-    takim:"takım elbise smokin damatlık", elbise:"elbise etek abiye", bluz:"bluz", pantolon:"pantolon jean kot denim", corap:"çorap",
+    takim:"takım elbise smokin damatlık", altust:"alt üst takım bebek takımı çocuk takımı ikili takım", elbise:"elbise etek abiye", bluz:"bluz", pantolon:"pantolon jean kot denim", corap:"çorap",
     aksesuar:"aksesuar kemer gözlük kravat şal eşarp", tesettur:"tesettür modest şal eşarp ferace tunik",
     taki:"takı mücevher pırlanta altın gümüş kolye küpe yüzük bileklik bilezik saat kol saati",
     kozmetik:"kozmetik makyaj ruj fondöten maskara cilt bakım krem deodorant duş jeli parfüm koku saç bakım",
@@ -1687,7 +1687,7 @@
   // Kategorinin kendisi olan kelimeler: ürün o kategorideyse adında yazmasa da uyar ("kaban", "jean" gibi alt türler kategori sayılmaz)
   const Q_KATTAM = { mont: "mont", triko: "triko", sweat: "sweat", sweatshirt: "sweat", tisort: "tisort", gomlek: "gomlek", bluz: "bluz", pantolon: "pantolon", elbise: "elbise",
     ceket: "ceket", tesettur: "tesettur", ayakkabi: "ayakkabi", bot: "bot", canta: "canta", corap: "corap", pijama: "pijama", spor: "spor", taki: "taki", aksesuar: "aksesuar", kozmetik: "kozmetik" };
-  const Q_KATIKILI = { "takim elbise": "takim", "ic giyim": "icgiyim", "ic camasir": "icgiyim", "spor malzeme": "malzeme" };
+  const Q_KATIKILI = { "takim elbise": "takim", "ic giyim": "icgiyim", "ic camasir": "icgiyim", "spor malzeme": "malzeme", "alt ust": "altust" };
   const qRenkIdx = w => { const P = renkPalet(); for (let i = 0; i < P.length; i++) { const k = P[i][0]; if (k === "cok") continue; if (w === k || norm(P[i][1]) === w || (k === "kahve" && /^kahve/.test(w))) return i; } return -1; };
   const reKac = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const Q_EK = "(?:lar|ler|lari|leri|u|i|un|in|su|si|lu|li|luk|lik|da|de|dan|den|ta|te)?";
@@ -1810,7 +1810,7 @@
      Sayı ancak şunların hepsi tutarsa beden sayılır: aranan türde (tür yazmıyorsa aranan ürünlerde) o bedende ürün var; sayı ürün adlarında
      yanındaki kelimeyle birlikte bir model adı değil ("Pegasus 41", "Ultraboost 22"); ardından bir ölçü gelmiyor ("40 denye", "50 ml").
      Çocuk aramasında 16 ve altı yaştır. Tutmazsa eskisi gibi kelime olarak aranır. Döner: yeni arama ya da null. */
-  const Q_BEDENLI = new Set("mont triko sweat tisort gomlek bluz pantolon elbise ceket takim tesettur ayakkabi bot icgiyim pijama spor corap".split(" "));
+  const Q_BEDENLI = new Set("mont triko sweat tisort gomlek bluz pantolon elbise ceket takim altust tesettur ayakkabi bot icgiyim pijama spor corap".split(" "));
   const Q_OLCU = /^(denye|den|ml|cm|mm|gr|kg|lt|cc|adet|parca\w*|kisilik|cep|cepli|li|lu|inc|ay|aylik|saat\w*|gun|watt|jant|oz|litre|lik|luk)$/;
   function qBedenBul(Q, maske, dolas) {
     if (Q.sz.length) return null;
@@ -6925,10 +6925,10 @@
   const kimSekmeGlobal = () => '<nav class="ltabs" aria-label="Kimin için">' + WHO.map(w => '<button class="lt' + (gender === w[0] ? " on" : "") + '" data-set-gender="' + w[0] + '" aria-pressed="' + (gender === w[0]) + '">' + w[1] + "</button>").join("") + "</nav>";
   /* Kategori karoları: her kategorinin kendi fotoğrafı (assets/kat/, aynı ışık ve zemin dilinde, yazısız ve logosuz;
      ürün fotoğrafı değil). Mobilde iki sütunlu dönüşümlü düzen (uzun karo bir solda bir sağda), geniş ekranda dört sütun. */
-  const KAT_GORSEL = new Set(["mont", "triko", "sweat", "tisort", "gomlek", "bluz", "pantolon", "elbise", "ceket", "takim", "tesettur", "ayakkabi", "bot", "canta", "icgiyim", "corap", "pijama", "spor", "malzeme", "taki", "aksesuar", "kozmetik", "evyatak", "evbanyo", "evsofra", "evmutfak", "evtekstil", "evdekor"]);
+  const KAT_GORSEL = new Set(["mont", "triko", "sweat", "tisort", "gomlek", "bluz", "pantolon", "elbise", "ceket", "takim", "altust", "tesettur", "ayakkabi", "bot", "canta", "icgiyim", "corap", "pijama", "spor", "malzeme", "taki", "aksesuar", "kozmetik", "evyatak", "evbanyo", "evsofra", "evmutfak", "evtekstil", "evdekor"]);
   const katGorsel = (k, kucuk) => KAT_GORSEL.has(k) ? "/assets/kat/" + (kucuk ? "k/" : "") + k + ".webp?v=1" : "";
   // Görselde ürünün durduğu yer: dar ya da uzun karoda kırpılırken ürün ortada kalsın (tools/gorsel ile aynı noktalar)
-  const KAT_ODAK = {mont:"30% 52%",triko:"57% 58%",sweat:"60% 55%",tisort:"54% 48%",gomlek:"52% 45%",bluz:"55% 45%",pantolon:"68% 42%",elbise:"41% 47%",ceket:"50% 47%",takim:"56% 50%",tesettur:"62% 52%",ayakkabi:"62% 58%",bot:"55% 55%",canta:"68% 50%",icgiyim:"62% 48%",corap:"55% 62%",pijama:"58% 58%",spor:"55% 60%",malzeme:"62% 58%",taki:"50% 57%",aksesuar:"47% 52%",kozmetik:"47% 60%",evyatak:"58% 55%",evbanyo:"58% 60%",evsofra:"62% 62%",evmutfak:"62% 60%",evtekstil:"62% 58%",evdekor:"64% 58%"};
+  const KAT_ODAK = {mont:"30% 52%",triko:"57% 58%",sweat:"60% 55%",tisort:"54% 48%",gomlek:"52% 45%",bluz:"55% 45%",pantolon:"68% 42%",elbise:"41% 47%",ceket:"50% 47%",takim:"56% 50%",altust:"56% 55%",tesettur:"62% 52%",ayakkabi:"62% 58%",bot:"55% 55%",canta:"68% 50%",icgiyim:"62% 48%",corap:"55% 62%",pijama:"58% 58%",spor:"55% 60%",malzeme:"62% 58%",taki:"50% 57%",aksesuar:"47% 52%",kozmetik:"47% 60%",evyatak:"58% 55%",evbanyo:"58% 60%",evsofra:"62% 62%",evmutfak:"62% 60%",evtekstil:"62% 58%",evdekor:"64% 58%"};
   function katKarolar(keys) {
     return '<div class="kt-izgara">' + keys.map((k, i) => {
       const c = i % 6, sinif = c === 0 ? " uzun" : c === 3 ? " uzun sag" : c === 4 || c === 5 ? " sol" : "", g = katGorsel(k);

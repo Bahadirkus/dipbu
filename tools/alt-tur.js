@@ -25,7 +25,7 @@ const ALT = {
   canta: { l: [
     ["valiz", "Valiz", /\b(valiz|valizi|bavul|kabin boy)\b/],
     ["laptop", "Laptop & evrak", /\b(laptop|evrak|notebook cantasi)\b/],
-    ["beslenme", "Beslenme & kalemlik", /\b(beslenme|kalemlik|kalem cantasi)\b/],
+    ["beslenme", "Beslenme & kalemlik", /\b(beslenme|kalemlik|kalem cantasi|kalem kutusu)\b/],
     ["bel", "Bel çantası", /\b(bel cantasi|bel cantalari|bum bag|waist bag)\b/],
     ["sirt", "Sırt çantası", /\b(sirt cantasi|sirt cantalari|sirt canta|backpack)\b/],
     ["spor", "Spor çantası", /\b(spor cantasi|duffel|gym bag|antrenman cantasi)\b/],
@@ -145,7 +145,7 @@ const ALT = {
     ["alt", "Eşofman altı", /\b(esofman alti|jogger|alti)\b/]] },
   malzeme: { l: [
     ["eldiven", "Kaleci eldiveni", /\b(eldiven|eldiveni)\b/],
-    ["matara", "Matara", /\b(matara|matarasi|suluk|bottle)\b/],
+    ["matara", "Matara & termos", /\b(matara|matarasi|suluk|bottle|termos|mug)\b/],
     ["bone", "Bone", /\b(bone|bonesi)\b/],
     ["dizlik", "Dizlik & tekmelik", /\b(dizlik|tekmelik)\b/],
     ["top", "Top", /\b(top|topu)\b/]] },
@@ -189,8 +189,8 @@ const ALT = {
   evdekor: { l: [
     ["vazo", "Vazo", /\b(vazo|vazosu)\b/],
     ["biblo", "Biblo", /\bbiblo\b/],
-    ["koku", "Oda kokusu", /\b(oda kokusu|cubuklu|buhurdanlik)\b/],
-    ["mum", "Mum & mumluk", /\b(mum|mumluk|tealight)\b/]] }
+    ["koku", "Oda kokusu", /\b(oda kokusu|ortam kokusu|oda parfumu|oda spreyi|koku kesesi|arac kokusu|cubuklu|buhurdanlik|difuzor|difuzoru|diffuser|ucucu|koku yagi)\b/],
+    ["mum", "Mum & mumluk", /\b(mum|mumluk|tealight|candle)\b/]] }
 };
 // Ürün adından tür sırası (0: türsüz). kullan: bu kategoride hâlâ geçerli türlerin kodları (Set); verilmezse hepsi.
 function altBul(p, ad, kullan) {

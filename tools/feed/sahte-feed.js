@@ -22,6 +22,7 @@ global.fetch = async (url) => {
       urun(104, magaza, "Taç Hedera Pamuk 50x90 cm Yüz Havlusu Bej", "Bej", "50X90", 655, 400, true, "", { marka: "TAÇ" }) +
       urun(105, magaza, "Kadın Pamuklu Tişört", "Siyah", "M", 500, 250, true, "", { marka: "TAÇ" }),          // ev mağazasında giyim alınmaz
     madamecocodanda: () => urun(111, magaza, "Travis 6-Lı Çay Tabağı", "Standart", "", 429.99, 322.49, true, "", { marka: "Madame Coco", tip: "Sofra &gt; Tabak &amp; Kase &gt; Tabaklar" }) +
+      urun(113, magaza, "Huitre Valiz/Bavul - Gri - Orta Boy", "Gri", "", 2999, 1999, true, "", { marka: "Madame Coco", tip: "Ev &amp; Yaşam &gt; Valiz" }) +
       urun(112, magaza, "Morroni Kadın Terlik - Renkli", "Renkli", "", 399.99, 299.99, true, "", { marka: "Madame Coco", tip: "Ev &amp; Yaşam &gt; Ev Giyim &gt; Terlik" }),
     kutahyaporselen: () => urun(121, magaza, "Kütahya Porselen Moderna 16 Parça 4 Kişilik Yemek Takımı", "", "", 3369.6, 3369.6, true, "", { marka: "", tip: "SOFRA &gt; YEMEK TAKIMLARI" }),
     modanisatr: () => urun(131, magaza, "Mizalle Krep Tesettür Elbise Siyah", "Siyah", "38", 2000, 2000, true, "", { marka: "MIZALLE", tip: "Tesettür Giyim &gt; Elbiseler &gt; Tesettür Elbise" }) +
@@ -50,6 +51,10 @@ global.fetch = async (url) => {
   };
   if (EV[magaza]) return new Response(x + EV[magaza]() + "</channel></rss>", { status: 200, headers: { etag: '"deneme"', "last-modified": LM(magaza) } });
   x += urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "S", 500, 250, true) + urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "M", 500, 250, true);
+  // Moda mağazasının oda kokusu Dipbu Home'a, alt üst takımı kendi kategorisine; saat kayışının adına ne olduğu yazılır, çakmak alınmaz
+  if (magaza === "hatemoglu") x += urun(171, magaza, "Heaven 100 ML Çubuklu Oda Kokusu", "", "STD", 900, 600, true, "", { tip: "Koleksiyon &gt; Aksesuar &gt; Oda Kokusu" });
+  if (magaza === "ms") x += urun(172, magaza, "Nakışlı Çocuk Takım", "Mavi", "5-6 Y", 900, 600, true, "", { tip: "ÇOCUK ve BEBEK &gt; Kız Çocuk (1 - 16 Yaş) &gt; Takımlar" });
+  if (magaza === "konyalisaat") x += urun(173, magaza, "Classic Oxford Silver", "", "OSFA", 900, 600, true, "", { tip: "Aksesuarlar &gt; Kayışlar" }) + urun(174, magaza, "Dupont Çakmak", "", "OSFA", 900, 600, true, "", { tip: "Aksesuarlar &gt; Çakmaklar" });
   x += urun(2, magaza, "Kadın Keten Gömlek", "Ekru", "M", 900, 900, true);
   x += urun(3, magaza, "Kadın Yün Kazak", "", "L", 1200, 600, true);                                   // renk alanı boş
   x += urun(4, magaza, "Kadın Deri Bot", "Kahverengi", "38", 3000, 1500, true) + urun(4, magaza, "Kadın Deri Bot", "Taba", "39", 3000, 1500, true) + urun(4, magaza, "Kadın Deri Bot", "Bordo", "40", 3000, 1500, false);  // stokta olmayan renk yazılmaz

@@ -18,7 +18,7 @@ const CAP_KATALOG = +(process.env.CAP_KATALOG || 0), CAP_KATALOG_CAT = +(process
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };
 require(path.join(ROOT, "tools", "collect.js"));
 const catOf = global.window.__dipbuCat, haric = global.window.__dipbuHaric;
-const { evKat, evOlcu } = require("./ev.js");   // Dipbu Home: ev ürünlerinin kategorisi ve ölçüsü
+const { evKat, evOlcu, evDisi } = require("./ev.js");   // Dipbu Home: ev ürünlerinin kategorisi ve ölçüsü
 /* Beden kuralı (20 Aralık 2026, tools/feed/beden.js): feed'inde beden olmayan üründe bedenler ürün sayfasından okunur
    (tools/feed/beden-oku.js, "beden-sayfa" dalı, BEDEN_FILE); doğrulanmış gerçek bedeni olmayan ürün bedenli
    kategorilerde gizlenir (tools/feed/beden-ayar.json "gizle"; 22 Aralık'tan beri bütün mağazalarda açık). */
@@ -255,7 +255,7 @@ async function readStore(cfg, kopyadan) {
     const cntO = {}; inS.filter(x => x.now === now).forEach(x => { cntO[x.old] = (cntO[x.old] || 0) + 1; });
     const old = +Object.entries(cntO).sort((a, z) => z[1] - a[1])[0][0];
     prices[bu] = now;   // fiyat geçmişi: indirimli olsun olmasın stoktaki her ürünün bugünkü fiyatı
-    const ptHam = one(b, "product_type"), brand = markaCoz(cfg, one(b, "brand"), one(b, "title")), pt = ptHam.split(/\s*>\s*/).filter(Boolean), EV = cfg.bolum === "ev";
+    const ptHam = one(b, "product_type"), brand = markaCoz(cfg, one(b, "brand"), one(b, "title")), pt = ptHam.split(/\s*>\s*/).filter(Boolean);
     let n = adOku(cfg, b); if (brand && n.toLocaleLowerCase("tr").startsWith(brand.toLocaleLowerCase("tr") + " ")) n = n.slice(brand.length + 1);
     n = n.replace(/\s+[A-Z0-9-]*\d[A-Z0-9-]{5,}$/, "");   // sondaki stok kodu ("... Şort 010908900")
     /* Kategori ÖNCE ürünün kendi adından çıkar; ad hiçbir şey söylemiyorsa mağazanın kendi kategori yoluna bakılır.
@@ -266,15 +266,16 @@ async function readStore(cfg, kopyadan) {
     if (cfg.haricAdres && new RegExp(cfg.haricAdres).test(bu.replace(/^https?:\/\/[^/]+/, ""))) continue;
     /* Dipbu Home mağazası (stores.json "bolum": "ev"): kategori ev kategorilerinden biridir (tools/feed/ev.js);
        giyim kuralları uygulanmaz. Moda mağazasında ev ürünü yine elenir (haric). */
-    let p;
-    if (EV) { p = evKat(n, ptHam, cfg.tipKategori); if (!p && n) IZLE.atlandi(cfg.store, pt, n); if (!p || !n) continue; }
+    let p, disi = null;   // disi: ev mağazasının ev ürünü olmayan ürünü (valiz, kolonya): [kategori, kimin için]
+    if (cfg.bolum === "ev") { p = evKat(n, ptHam, cfg.tipKategori); if (!p && (disi = evDisi(n))) p = disi[0]; if (!p && n) IZLE.atlandi(cfg.store, pt, n); if (!p || !n) continue; }
     else {
       if (haric(n)) continue;
       /* "tipOnce" (FLO): mağazanın ürün tipi yolunun son adımı kesin ("Kısa Kollu Tişört", "Eşofman Altı"), addaki model
          kodu ise yanıltıyor ("… M SERENO PT", "… CROPPED BOMBER"): önce o adıma bakılır. Bütün kural: tools/feed/sinif.js */
       p = SINIF.kategori(catOf, cfg, n, pt); const son = pt[pt.length - 1] || "";
-      if (!p && n) KD.yok[son] = (KD.yok[son] || 0) + 1;   // türü tanınmayan ürün listeye girmez, sayılır
-      if (!p && n && !(cfg.turler && (catOf(n) || catOf(pt.join(" "))))) IZLE.atlandi(cfg.store, pt, n);   // "turler" dışındaki ürün bilerek alınmaz, sayılmaz
+      const disarida = !p && SINIF.disarida(n, pt);   // bilerek alınmayan (çakmak, kalem, tasma): sayılmaz, bildirilmez
+      if (!p && n && !disarida) KD.yok[son] = (KD.yok[son] || 0) + 1;   // türü tanınmayan ürün listeye girmez, sayılır
+      if (!p && n && !disarida && !(cfg.turler && (catOf(n) || catOf(pt.join(" "))))) IZLE.atlandi(cfg.store, pt, n);   // "turler" dışındaki ürün bilerek alınmaz, sayılmaz
       if (!p || !n) continue;
       IZLE.tanindi(cfg.store, pt, p);
       KD.n++; if (SINIF.celiski(catOf, p, pt)) { KD.celiski++; if (KD.ornek.length < 12) KD.ornek.push([p, son, n.slice(0, 80), bu]); }
@@ -282,10 +283,14 @@ async function readStore(cfg, kopyadan) {
          giyim parçasıysa Tesettür kategorisine girer. Şal, eşarp, ayakkabı ve çanta kendi kategorisinde kalır. */
       if (cfg.tesettur && /^tesettür giyim/.test(kucukTR(pt[0])) && /^(elbise|bluz|mont|ceket|triko|pantolon|tisort|gomlek|sweat|takim|spor)$/.test(p)) p = "tesettur";
     }
+    // Saat kayışı: mağaza adına yalnız modeli yazıyor ("Classic Oxford Silver"); saat sanılmasın diye ne olduğu eklenir
+    if (p === "taki" && /^(saat )?(kayışlar|kordonlar)$/.test(SINIF.kucuk(pt[pt.length - 1]).trim()) && !/(kayış|kordon)/.test(SINIF.kucuk(n))) n += " Saat Kayışı";
+    const EV = /^ev/.test(p);   // moda mağazasının oda kokusu ve havlusu da ev ürünüdür (Dipbu Home)
     /* Kimin için: ürünün adı, mağazanın adresi, kategori yolu, feed'in cinsiyet alanı (bu sırayla); bütün bedenleri yaş ya da
        ay olan ürün çocuktur (tools/feed/sinif.js). */
     let gr = SINIF.cinsiyetYaz({ n, pt, gen: one(b, "gender"), age: one(b, "age_group"), sz: inS.map(x => x.size), u: bu });
     if (EV) gr = /(çocuk|bebek)/.test(SINIF.kucuk(n)) ? "çocuk" : "";   // ev ürününde kadın/erkek ayrımı yok
+    if (disi) gr = disi[1];
     // Ev ürününde beden yerine ölçü: kişilik ya da en × boy; anlaşılmazsa yazılmaz (giyimdeki "STD" yer tutucusu yok)
     const sizeOf = EV ? x => evOlcu(x.size, one(b, "title"), p) : x => bedenAdi(cfg, x.size) || "STD";
     let ds = one(b, "description"); if (/^.{0,120}Ürünü\s+\S+\.com['’]da\.?$/i.test(ds)) ds = "";

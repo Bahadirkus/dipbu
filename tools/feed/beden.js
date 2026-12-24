@@ -12,7 +12,7 @@
    Gizleme anahtarı GIZLE: kapalıyken (yalnızca ölçüm) bedeni olmayan ürünler eskisi gibi listelenir ve sayıları
    raporlanır; açıkken listeye, kataloga, aramaya, Dipbu AI'ya ve günün kombinine hiç girmez (veri yayından önce kurulur). */
 "use strict";
-const BEDENLI = new Set("mont triko sweat tisort gomlek bluz pantolon elbise ceket takim tesettur ayakkabi bot icgiyim pijama spor".split(" "));
+const BEDENLI = new Set("mont triko sweat tisort gomlek bluz pantolon elbise ceket takim tesettur ayakkabi bot icgiyim pijama spor altust".split(" "));
 const YER_TUTUCU = /^(STD|STND|ST|STANDART|STANDARD|TEK ?EBAT|TEK ?BEDEN|TEK|OSFA|OSFM|OSFW|ONE ?SIZE|1 ?SIZE|OS|TU|U|NS|N\/A|NA|-)$/i;
 const yerTutucu = v => YER_TUTUCU.test(String(v == null ? "" : v).trim()) || !String(v == null ? "" : v).trim();
 /* Mağazanın kendi doğruladığı tek beden (21 Aralık kararı: gizlenmez, "Tek beden" gösterilir): feed'in kendi yazdığı
@@ -36,7 +36,7 @@ const BEDENSIZ = new RegExp([
   "saç band(?:ı)?", "kafa band(?:ı)?", "kafa koruma band(?:ı)?", "ter band(?:ı)?", "headband", "eldiven(?:i)?", "kemer(?:i)?", "pantolon askısı",
   "havlu(?:su)?", "towel", "ayakkabı çekeceği", "çekeceği", "kaşık", "bağcık", "tabanlık", "sprey", "spray", "buğu giderici", "boya(?:sı)?",
   "bilek ağırlığı", "ağırlık", "weights?", "zincir(?:i)?", "anahtarlık", "gözlük", "şemsiye", "maske(?:si)?", "matara", "shaker", "suluk",
-  "yoga mat(?:ı)?", "mat", "(?:futbol|pilates|antrenman|fitness|yoga) aksesuar(?:ı|ları)", "topu", "(?:futbol|basketbol|voleybol|tenis|hentbol|maç|sağlık|pilates|denge) top", "raket", "strap", "dirsek(?:lik)?", "dizlik", "parfüm", "deodorant"
+  "yoga mat(?:ı)?", "mat", "(?:futbol|pilates|antrenman|fitness|yoga) aksesuar(?:ı|ları)", "topu", "(?:futbol|basketbol|voleybol|tenis|hentbol|maç|sağlık|pilates|denge) top", "raket", "strap", "dirsek(?:lik)?", "dizlik", "parfüm", "deodorant", "göğüs ucu kapatıcı(?:sı)?", "dekolte bandı", "önlük", "önlüğü"
 ].map(T).join("|"), "g");
 const GIYSI = new RegExp([
   "mont(?:u)?", "kaban", "parka", "ceket(?:i)?", "yelek", "kazak", "hırka", "triko", "sweatshirt", "hoodie", "tişört", "t-shirt", "tshirt", "polo", "gömlek",
