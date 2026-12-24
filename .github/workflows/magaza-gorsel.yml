@@ -1,0 +1,28 @@
+name: Mağaza tanıtım görseli
+# Kendinde gör örneği (tools/magaza-gorsel): üretilmiş, var olmayan yetişkin yüzleriyle. Yalnız kosu.txt değişince çalışır, koşu başına yaklaşık 0,17 $.
+# Siteyi, API'yi ve canlı veriyi etkilemez; görseller yalnız günlüğe basılır.
+on:
+  push:
+    branches: ["claude/project-thread-st6doa"]
+    paths: ["tools/magaza-gorsel/kosu.txt"]
+permissions:
+  contents: read
+concurrency: { group: magaza-gorsel, cancel-in-progress: false }
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          pip install -q opencv-python-headless onnxruntime numpy requests
+          mkdir -p /tmp/model && cd /tmp/model
+          curl -sSL --fail -o b.zip https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip && unzip -qo b.zip
+      - run: npm i --no-save --no-audit --no-fund miniflare@4 sharp
+      - name: Üret
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 tools/magaza-gorsel/uret.py
