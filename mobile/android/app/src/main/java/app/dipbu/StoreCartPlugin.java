@@ -85,6 +85,19 @@ public class StoreCartPlugin extends Plugin {
                     String s = l.optString(n, "");
                     if (s.contains(".")) WebStorageCompat.deleteBrowsingDataForSite(WebStorage.getInstance(), s, () -> { });
                 }
+                if (!tek) {   // eski WebView (güncellenmemiş telefon): site deposu mağazanın adresleriyle tek tek silinir
+                    WebStorage d = WebStorage.getInstance();
+                    for (int n = 0; n < l.length(); n++) {
+                        String s = l.optString(n, "");
+                        if (s.contains(".")) for (String on : new String[] { "", "www.", "m." }) d.deleteOrigin("https://" + on + s);
+                    }
+                    d.getOrigins(m -> {   // öteki alt alan adları
+                        if (m != null) for (Object o : m.keySet()) {
+                            String h = android.net.Uri.parse(String.valueOf(o)).getHost();
+                            for (int n = 0; h != null && n < l.length(); n++) if (h.endsWith("." + l.optString(n, "-"))) d.deleteOrigin(String.valueOf(o));
+                        }
+                    });
+                }
                 call.resolve(new JSObject().put("depo", tek));
             } catch (Exception x) {
                 call.reject("Silinemedi");
