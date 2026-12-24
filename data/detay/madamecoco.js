@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (madamecoco): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["madamecoco"] = { at: "2026-12-24T12:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["madamecoco"] = { at: "2026-12-24T12:29", base: "", items: {
   "https://www.madamecoco.com/farce-hali-bej-80x300-cm-hali0000000112-149/": {"d":"Farce Halı - Bej Aradığınız halıyı sonunda bulacaksınız! Yatak odanıza, ofisinize, salonunuza ya da dilediğiniz her odanıza modern tasarımı ve büyüleyen zarafetiyle asillik katarken, renkleri ve ebatlarıyla da çok kullanışlı olan bu halı, en güzel desenleriyle tek başına bile bulunduğu ortamın havasını değiştirecek."},
   "https://www.madamecoco.com/eze-hali-toprak-80x150-cm-hali0000000141-102/": {"d":"Teknik Özellikler: Ürün Tipi: %100 Polyester Renk: Toprak Ölçü: 80x150 cm Hav İpliği: % 100 Polyester Ürün Kodu: 8684427051368 Üretim Yeri: Türkiye Paket İçeriği: Halı: 1 Adet"},
   "https://www.madamecoco.com/eze-hali-antrasit-120x180-cm-hali0000000141-244/": {"d":"Eze Halı - Antrasit Aradığınız halıyı sonunda bulacaksınız! Yatak odanıza, ofisinize, salonunuza ya da dilediğiniz her odanıza modern tasarımı ve büyüleyen zarafetiyle asillik katarken, renkleri ve ebatlarıyla da çok kullanışlı olan bu halı, en güzel desenleriyle tek başına bile bulunduğu ortamın havasını…"},

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T09:28:40.437Z",
+ "at": "2026-12-24T09:59:30.577Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 4708,
     "feedBeden": 4702,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 5695,
     "feedBeden": 5695,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1284,
     "feedBeden": 0,
@@ -285,7 +285,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2779,
     "feedBeden": 2779,
@@ -381,7 +381,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 8919,
     "feedBeden": 8915,
@@ -466,13 +466,6 @@
       "gizli": 0
      }
     }
-   },
-   "dogrulama": {
-    "sonuc": "belirsiz",
-    "art": 0,
-    "az": 1721,
-    "ort": 10243,
-    "kayip": 56
    }
   },
   {
@@ -622,7 +615,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 9,
+   "secs": 7,
    "beden": {
     "bedenli": 20760,
     "feedBeden": 20749,
@@ -720,7 +713,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 5545,
     "feedBeden": 0,
@@ -768,7 +761,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3884,
     "feedBeden": 3880,
@@ -971,7 +964,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 7658,
     "feedBeden": 7653,
@@ -1067,7 +1060,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 7966,
     "feedBeden": 7960,
@@ -1168,7 +1161,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1291,7 +1284,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5773,
     "feedBeden": 5770,
@@ -1378,8 +1371,8 @@
    "lm": "Thu, 24 Dec 2026 09:09:26 GMT",
    "items": 26205,
    "products": 5926,
-   "rows": 50,
-   "kat": 5923,
+   "rows": 3,
+   "kat": 5858,
    "sayac": {
     "gercek": 13,
     "sahte": 0,
@@ -1387,7 +1380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 5460,
     "feedBeden": 5460,
@@ -1531,11 +1524,11 @@
   }
  ],
  "ayni": {
-  "gizlenen": 1297,
-  "bedenIcinKalan": 1140,
+  "gizlenen": 1293,
+  "bedenIcinKalan": 1132,
   "yon": {
    "linens > tac": 226,
-   "flo > sporthink": 102,
+   "flo > sporthink": 99,
    "sportive > fitmoda": 10,
    "tac > linens": 71,
    "sporthink > flo": 21,
@@ -1558,7 +1551,7 @@
    "ayakkabidunyasi > sportive": 6,
    "sportive > columbia": 7,
    "flo > ayakkabidunyasi": 3,
-   "sportive > flo": 39,
+   "sportive > flo": 38,
    "ayakkabidunyasi > flo": 3,
    "ayakkabidunyasi > sporthink": 2,
    "flo > fitmoda": 3,
@@ -1583,6 +1576,8 @@
      5467,
      5467,
      5467,
+     5463,
+     5463,
      5463
     ]
    },
@@ -1597,6 +1592,8 @@
      6889,
      6888,
      6885,
+     6798,
+     6798,
      6798
     ]
    },
@@ -1609,6 +1606,8 @@
      1382,
      1382,
      1382,
+     1387,
+     1387,
      1387,
      1387,
      1387
@@ -1625,6 +1624,8 @@
      3099,
      3099,
      3099,
+     3096,
+     3096,
      3096
     ]
    },
@@ -1636,6 +1637,8 @@
      9981,
      9981,
      9966,
+     10080,
+     10080,
      10080,
      10080,
      10080,
@@ -1653,6 +1656,8 @@
      1977,
      1977,
      1977,
+     1977,
+     1977,
      1977
     ]
    },
@@ -1667,6 +1672,8 @@
      2348,
      2455,
      2455,
+     2454,
+     2454,
      2454
     ]
    },
@@ -1681,6 +1688,8 @@
      23702,
      23702,
      23702,
+     23698,
+     23698,
      23698
     ]
    },
@@ -1695,6 +1704,8 @@
      7353,
      7353,
      7353,
+     7351,
+     7351,
      7351
     ]
    },
@@ -1709,6 +1720,8 @@
      4201,
      4201,
      4201,
+     4164,
+     4164,
      4164
     ]
    },
@@ -1723,6 +1736,8 @@
      3871,
      4307,
      4307,
+     4106,
+     4106,
      4106
     ]
    },
@@ -1737,6 +1752,8 @@
      8171,
      8171,
      8171,
+     8230,
+     8230,
      8230
     ]
    },
@@ -1751,6 +1768,8 @@
      8549,
      8547,
      8547,
+     8700,
+     8700,
      8700
     ]
    },
@@ -1765,6 +1784,8 @@
      12685,
      12685,
      12685,
+     12692,
+     12692,
      12692
     ]
    },
@@ -1779,6 +1800,8 @@
      8457,
      8457,
      8457,
+     8453,
+     8453,
      8453
     ]
    },
@@ -1793,6 +1816,8 @@
      89,
      89,
      89,
+     86,
+     86,
      86
     ]
    },
@@ -1807,6 +1832,8 @@
      6199,
      6199,
      6199,
+     6200,
+     6200,
      6200
     ]
    },
@@ -1821,7 +1848,9 @@
      5921,
      5921,
      5921,
-     5923
+     5923,
+     5923,
+     5858
     ]
    },
    "tac": {
@@ -1835,6 +1864,8 @@
      1120,
      1120,
      1120,
+     1112,
+     1112,
      1112
     ]
    },
@@ -1849,6 +1880,8 @@
      1153,
      1153,
      1153,
+     1148,
+     1148,
      1148
     ]
    },
@@ -1863,6 +1896,8 @@
      3617,
      3617,
      3617,
+     3595,
+     3595,
      3595
     ]
    },
@@ -1875,6 +1910,8 @@
      484,
      483,
      483,
+     481,
+     481,
      481,
      481,
      481
@@ -2097,360 +2134,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-24T08:03:19.560Z",
+ "bedenAt": "2026-12-24T09:47:34.279Z",
  "bedenGizle": "true",
- "dusen": 1861,
- "dusenler": [
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saf Egyptian Pamuklu Havlu",
-   "u": "https://www.marksandspencer.com.tr/ev-krem-saf-egyptian-pamuklu-havlu-5645938353/",
-   "once": 1299.95,
-   "simdi": 299.95
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Çiçekli Nakış Detaylı Şardonlu Barrel Kesim Pant",
-   "u": "https://www.koton.com/product/1631683/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Düğmeli Kısa Kollu Polo Yaka Triko Kazak",
-   "u": "https://www.koton.com/product/1564389/",
-   "once": 1099.99,
-   "simdi": 549.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Renk Bloklu Uzun Kollu Bisiklet Yaka Baskılı Swe",
-   "u": "https://www.koton.com/renk-bloklu-uzun-kollu-bisiklet-yaka-baskili-sweatshirt-ekru-4225554-1/",
-   "once": 1099.99,
-   "simdi": 549.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kalıp Bağcıklı Cepli Yüksek Bel Geni",
-   "u": "https://www.koton.com/rahat-kalip-bagcikli-cepli-yuksek-bel-genis-paca-pantolon-yesil-4177376-1/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Regular Fit Klasik Yaka Uzun Kollu Gömlek",
-   "u": "https://www.koton.com/product/1596770/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Standart Bel Bağcıklı Dikiş Detaylı Cepli ",
-   "u": "https://www.koton.com/product/1608592/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel Pamuklu Slim Fit Jean Pantolon ",
-   "u": "https://www.koton.com/product/1571458/",
-   "once": 1399.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın V Yaka Kısa Yarasa Kollu Drapeli Uzun Kadi",
-   "u": "https://www.koton.com/product/1641009/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pullu Payetli Bisiklet Yaka Hafif Peplum K",
-   "u": "https://www.koton.com/pullu-payetli-bisiklet-yaka-hafif-peplum-kolsuz-abiye-bluz-kirmizi-4235988-1/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Bisiklet Yaka Düğmeli Çizgili T",
-   "u": "https://www.koton.com/product/1587999/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Biyeli Nakışlı Uzun Kollu Düğmeli Bebe Yak",
-   "u": "https://www.koton.com/product/1632910/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Triko Kazak Boğazlı Çok Renkli Uzun Kollu",
-   "u": "https://www.koton.com/triko-kazak-bogazli-cok-renkli-uzun-kollu-siyah-desenli-3978000/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Yumuşak Dokulu V Yaka T-Shirt",
-   "u": "https://www.marksandspencer.com.tr/erkek-yesil-yumusak-dokulu-v-yaka-t-shirt-10000000107040/",
-   "once": 1599.99,
-   "simdi": 849.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kadife Belden Oturtmalı Blazer Ceket",
-   "u": "https://www.marksandspencer.com.tr/kadin-siyah-kadife-belden-oturtmali-blazer-ceket-10000001903858/",
-   "once": 7999.95,
-   "simdi": 4999.95
-  },
-  {
-   "s": "flo",
-   "n": "adidas adidas Unisex Siyah Sırt Çantası ESS EMBOSS BP CARBON",
-   "u": "https://www.flo.com.tr/urun/adidas-ess-emboss-bp-carbon-siyah-unisex-sirt-cantasi-102496483",
-   "once": 1999,
-   "simdi": 1299.99
-  },
-  {
-   "s": "flo",
-   "n": "adidas adidas Erkek Çocuk Siyah Klasik Sneaker VS PACE 2.0 C",
-   "u": "https://www.flo.com.tr/urun/adidas-vs-pace-20-cf-c-siyah-erkek-cocuk-sneaker-102243392",
-   "once": 2449,
-   "simdi": 1599.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's 721 High Rise Skinny Kadın Siyah Jean 18882-04",
-   "u": "https://www.sporthink.com.tr/levis-721-high-rise-skinny-kadin-siyah-jean-18882-0490",
-   "once": 1499.9,
-   "simdi": 999.9
-  },
-  {
-   "s": "sporthink",
-   "n": "Igor Igor Chufo Cuello Çocuk Kırmızı Çizme W10100-005",
-   "u": "https://www.sporthink.com.tr/urun/igor-cocuk-cizme-chufo-cuello-ig-w10100-c-005",
-   "once": 1499.9,
-   "simdi": 999.9
-  },
-  {
-   "s": "sporthink",
-   "n": "Nike Nike Dri-Fit Division 4 Erkek Yuvarlak Yaka Forma CW381",
-   "u": "https://www.sporthink.com.tr/nike-dri-fit-division-4-erkek-cok-renkli-yuvarlak-yaka-forma-cw3813-302",
-   "once": 599.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's 720 High Rise Super Skinny Kadın Gri Jean 5279",
-   "u": "https://www.sporthink.com.tr/levis-720-high-rise-super-skinny-kadin-gri-jean-52797-0386",
-   "once": 599.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Jack&Jones Jack&Jones Ace Breeze Jogger Erkek Bej Pantolon 1",
-   "u": "https://www.sporthink.com.tr/jackjones-ace-breeze-jogger-erkek-bej-pantolon-12229699-mon",
-   "once": 1499.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Puma Puma Fun Racer 2 Sliptech Hello Kitty&Friends Kız Çocuk",
-   "u": "https://www.sporthink.com.tr/puma-fun-racer-2-sliptech-hello-kittyfriends-kiz-cocuk-pembe-spor-ayakkabi-40142501",
-   "once": 1499.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Goletto IX Fg/Mg J Çocuk Siyah Krampon IH0104",
-   "u": "https://www.sporthink.com.tr/adidas-goletto-ix-fgmg-j-cocuk-siyah-krampon-ih0104",
-   "once": 1499.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's Chino Loose Fit Erkek Lacivert Pantolon 35548-",
-   "u": "https://www.sporthink.com.tr/levis-loose-fit-erkek-siyah-pantolon-35548-0003",
-   "once": 1499.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "flo",
-   "n": "adidas adidas Kız Çocuk Beyaz Klasik Sneaker BREAKNET 3.0 CF",
-   "u": "https://www.flo.com.tr/urun/adidas-breaknet-30-cf-i-beyaz-kiz-cocuk-sneaker-102264056",
-   "once": 2399,
-   "simdi": 1599.99
-  },
-  {
-   "s": "flo",
-   "n": "adidas adidas Erkek Beyaz Polo Yaka Tişört WE BAS POLO WHITE",
-   "u": "https://www.flo.com.tr/urun/adidas-we-bas-polo-white-beyaz-erkek-polo-yaka-kisa-kol-t-shirt-102496462",
-   "once": 2099,
-   "simdi": 1399.99
-  },
-  {
-   "s": "flo",
-   "n": "adidas adidas Kadın Bej Kısa Kollu Tişört W FI SL BB TEE CRL",
-   "u": "https://www.flo.com.tr/urun/adidas-w-fi-sl-bb-tee-crli-bej-kadin-kisa-kol-t-shirt-102496470",
-   "once": 1799,
-   "simdi": 1199.99
-  },
-  {
-   "s": "flo",
-   "n": "adidas adidas Kadın Pembe Günlük Şort W SL FC SHO BLUPNK/WHI",
-   "u": "https://www.flo.com.tr/urun/adidas-sort-kadin-pembe-w-sl-fc-sho-blupnkwhite-102496457",
-   "once": 1499,
-   "simdi": 999.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Yazı Baskılı Bisiklet Yaka Kazak",
-   "u": "https://www.marksandspencer.com.tr/kadin-kirmizi-yazi-baskili-bisiklet-yaka-kazak-10000001890471/",
-   "once": 2499.95,
-   "simdi": 1699.95
-  },
-  {
-   "s": "sporthink",
-   "n": "Nike Nike Dri Fit Academy Pro Drill Erkek Kırmızı Yuvarlak Y",
-   "u": "https://www.sporthink.com.tr/nike-dri-fit-academy-pro-drill-erkek-kirmizi-yuvarlak-yaka-uzun-kol-tisort-dh9230-657",
-   "once": 1599.9,
-   "simdi": 1099.9
-  },
-  {
-   "s": "sporthink",
-   "n": "Hummel Hummel Mabeles 7/8 Erkek Yeşil Eşofman Altı 931918-98",
-   "u": "https://www.sporthink.com.tr/hummel-mabeles-78-erkek-yesil-esofman-alti-931918-9815",
-   "once": 1599.95,
-   "simdi": 1099.95
-  },
-  {
-   "s": "sporthink",
-   "n": "Hummel Hummel Orio Jr Çocuk Mavi Spor Ayakkabı 900888-7045",
-   "u": "https://www.sporthink.com.tr/hummel-orio-jr-cocuk-mavi-spor-ayakkabi-900888-7045",
-   "once": 1599.95,
-   "simdi": 1099.95
-  },
-  {
-   "s": "sporthink",
-   "n": "Hummel Hummel Davis Erkek Gri Spor Ayakkabı 900677-2267",
-   "u": "https://www.sporthink.com.tr/hummel-davis-erkek-gri-spor-ayakkabi-900677-2267",
-   "once": 1599.95,
-   "simdi": 1099.95
-  },
-  {
-   "s": "sporthink",
-   "n": "Under Armour Under Armour Rival Hi Rise Woven Kadın Mor Eşof",
-   "u": "https://www.sporthink.com.tr/under-armour-rival-hi-rise-woven-kadin-mor-polo-yaka-tisort-1382727-520",
-   "once": 1599.99,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Puma Puma All Day Active Ac Çocuk Siyah Koşu Ayakkabısı 3873",
-   "u": "https://www.sporthink.com.tr/puma-all-day-active-ac-cocuk-siyah-kosu-ayakkabisi-38738706",
-   "once": 1599.99,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Puma Puma Carina 3.0 Kadın Beyaz Sneaker 40036514",
-   "u": "https://www.sporthink.com.tr/puma-carina-30-kadin-beyaz-sneaker-40036514",
-   "once": 1599.99,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Puma Puma Court Lally Kadın Beyaz Sneaker 40036704",
-   "u": "https://www.sporthink.com.tr/puma-court-lally-kadin-beyaz-sneaker-40036704",
-   "once": 1599.99,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Puma Puma Puma X Trolls T7 Erkek Çocuk Siyah Yuvarlak Yaka C",
-   "u": "https://www.sporthink.com.tr/puma-puma-x-trolls-t7-erkek-cocuk-siyah-yuvarlak-yaka-ceket-62485301",
-   "once": 1599.99,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's 512 Slim Taper Fit Erkek Mavi Jean A2087-0085",
-   "u": "https://www.sporthink.com.tr/levis-512-slim-taper-fit-erkek-mavi-jean-a2087-0085",
-   "once": 2899.9,
-   "simdi": 1999.9
-  },
-  {
-   "s": "sporthink",
-   "n": "Puma Puma Flyer 3 Ac+Inf Bebek Pembe Spor Ayakkabı 40152813",
-   "u": "https://www.sporthink.com.tr/puma-flyer-3-acinf-bebek-pembe-spor-ayakkabi-40152813",
-   "once": 1449.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Converse Converse Chuck Taylor All Star Hi Mor Sneaker A1384",
-   "u": "https://www.sporthink.com.tr/converse-chuck-taylor-all-star-hi-gri-sneaker-a13843c",
-   "once": 2899.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Skechers Skechers Microspec Tread Kız Çocuk Pembe Spor Ayakk",
-   "u": "https://www.sporthink.com.tr/skechers-microspec-tread-kiz-cocuk-pembe-spor-ayakkabi-303882l-lpmt",
-   "once": 2899.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Vl Court Base Erkek Beyaz Sneaker ID3709",
-   "u": "https://www.sporthink.com.tr/adidas-vl-court-base-erkek-beyaz-sneaker-id3709",
-   "once": 2899.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Puma Puma Conduct Pro Kadın Mor Koşu Ayakkabısı 37943821",
-   "u": "https://www.sporthink.com.tr/puma-conduct-pro-kosu-ayakkabisi-37943821",
-   "once": 2899.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Hummel Hummel Mabila Kadın Siyah Eşofman Altı 931623-2001",
-   "u": "https://www.sporthink.com.tr/hummel-kadin-esofman-alt-mabila-78-931623-2001",
-   "once": 1299.95,
-   "simdi": 899.95
-  },
-  {
-   "s": "sporthink",
-   "n": "Hummel Hummel Henric Beyaz Koşu Ayakkabısı 900845-9001",
-   "u": "https://www.sporthink.com.tr/hummel-henric-beyaz-kosu-ayakkabisi-900845-9001",
-   "once": 1299.95,
-   "simdi": 899.95
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's 501 Erkek Lacivert Jean 00501-0101",
-   "u": "https://www.sporthink.com.tr/levis-501-erkek-lacivert-jean-00501-0101",
-   "once": 1299.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Vans Vans Sport Low Bej Sneaker VN000D6NBYS1",
-   "u": "https://www.sporthink.com.tr/vans-sport-low-bej-sneaker-vn000d6nbys1",
-   "once": 2599.99,
-   "simdi": 1799.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Reebok Reebok Belwave Kadın Gri Spor Ayakkabı 100261407",
-   "u": "https://www.sporthink.com.tr/reebok-belwave-kadin-gri-spor-ayakkabi-100261407",
-   "once": 2599.99,
-   "simdi": 1799.99
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
