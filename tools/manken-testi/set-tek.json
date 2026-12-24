@@ -1,0 +1,258 @@
+[
+ {
+  "id": "t1",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2025/10/11/3097755/40d407e9-b0a7-43a4-9bb1-2de356f992ab_size870x1142.jpg",
+    "ad": "Kadın Yüksek Bel Düğmeli Cepli Düz Paça Mom Fit Jean Pantolon - Mom Slim Jean",
+    "m": "Koton",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.koton.com"
+   }
+  ]
+ },
+ {
+  "id": "t2",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/10/22/3137525/ca258b21-dc46-4814-ac5e-ca0fbc51ada7_size870x1142.jpg",
+    "ad": "Kadın Kemer Detaylı Kalın Pileli Mini Etek",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "alt",
+    "o": "https://www.koton.com"
+   }
+  ]
+ },
+ {
+  "id": "t3",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/08/03/905477/b3ffd6a3-45d6-4f87-ad23-179bcbfc129f.jpg",
+    "ad": "Midi Elbise",
+    "m": "Marks & Spencer",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.marksandspencer.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t4",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/09/05/3287556/754539a9-8f37-4326-a323-112b67875e8a_size870x1142.jpg",
+    "ad": "Kadın Boxy Fit Dik Degaje Yaka Kolsuz Bluz",
+    "m": "Koton",
+    "k": "bluz",
+    "rol": "ust",
+    "o": "https://www.koton.com"
+   }
+  ]
+ },
+ {
+  "id": "t5",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/11/25/949897/e8d16d0d-668f-4e1f-9d75-12a91c5ead1c.jpg",
+    "ad": "Viskon Karışımlı İşlemeli Bisiklet Yaka Kazak",
+    "m": "Marks & Spencer",
+    "k": "triko",
+    "rol": "ust",
+    "o": "https://www.marksandspencer.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t6",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/07/03/3266729/10feb0fe-1af5-4d2c-a622-de492082ed0a_size870x1142.jpg",
+    "ad": "Kadın Regular Fit Uzun Kollu Cepli Düğmeli Geniş Yaka Blazer Ceket",
+    "m": "Koton",
+    "k": "ceket",
+    "rol": "ceket",
+    "o": "https://www.koton.com"
+   }
+  ]
+ },
+ {
+  "id": "t7",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_161143_1.jpeg",
+    "ad": "Flex 5 In Kadın Siyah Tayt",
+    "m": "The North Face",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sporthink.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t8",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOY332330A100-1-261213201048259.jpg",
+    "ad": "Kadın Siyah Süet Kemer Detaylı İnce Topuklu Bot",
+    "m": "Hotiç",
+    "k": "bot",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t9",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/10/08/3324363/1de29446-b06f-46e5-921c-d95e846bfc2b_size870x1142.jpg",
+    "ad": "Kadın Fermuarlı Uzun Askılı Suni Deri Omuz Çantası",
+    "m": "Koton",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.koton.com"
+   }
+  ]
+ },
+ {
+  "id": "t10",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2025/02/22/3057740/b8c7a9cd-97cf-47a9-9544-95b37f04c177_size870x1142.jpg",
+    "ad": "Kadın Pamuklu Katmanlı Brodeli Fistolu Askılı Mini Elbise",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.koton.com"
+   }
+  ]
+ },
+ {
+  "id": "t11",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/626657/33/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "Players Lane Erkek Şort",
+    "m": "Puma",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://tr.puma.com"
+   }
+  ]
+ },
+ {
+  "id": "t12",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/278117_0.jpeg",
+    "ad": "Regular Fit Shirt Neck Cepsiz Ekoseli Erkek Lacivert Kısa Kol Gömlek",
+    "m": "Colin's",
+    "k": "gomlek",
+    "rol": "ust",
+    "o": "https://www.colins.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t13",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/WO6610_464-0-251111101855437.jpg",
+    "ad": "Delta Ridge II Down Kapüşonlu Erkek Kaz Tüyü Mont",
+    "m": "Columbia",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.columbia.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t14",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_158920_1.jpeg",
+    "ad": "Essentials Poly Erkek Siyah Dik Yaka Eşofman Takımı",
+    "m": "Puma",
+    "k": "spor",
+    "rol": "takim",
+    "o": "https://www.sporthink.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t15",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/693944/36/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "PUMATECH Erkek Tişört",
+    "m": "Puma",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://tr.puma.com"
+   }
+  ]
+ },
+ {
+  "id": "t16",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/03/12/782363/f51996bd-4856-4f82-9eda-9c243255accc.jpg",
+    "ad": "Açık Kahverengi Baggy Kargo Pantolon",
+    "m": "GAP",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://gap.com.tr"
+   }
+  ]
+ }
+]
