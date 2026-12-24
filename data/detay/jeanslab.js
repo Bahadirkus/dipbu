@@ -666,7 +666,6 @@
   "https://www.jeanslab.com/sweatshirt-p-371152": {"im":["LV047D231G.YAS-1-251111131751930.jpg","LV047D231G.YAS-2-251111131752062.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-erkek-sort-p-380896": {"im":["50556550.001-1-260522010230867.jpg","50556550.001-2-260522010231311.jpg"]},
   "https://www.jeanslab.com/lacivert-erkek-sort-p-381046": {"im":["50562365.404-1-260414154116564.jpg","50562365.404-2-260414154116720.jpg"]},
-  "https://www.jeanslab.com/polo-p-351921": {"im":["M9886.560-1-250324130932520.jpg","M9886.560-2-250324130932704.jpg"]},
   "https://www.jeanslab.com/pantolon-p-361176": {"im":["LV047C637G.PDZ-1-251218010039870.jpg","LV047C637G.PDZ-2-251218010040016.jpg"]},
   "https://www.jeanslab.com/sweatshirt-p-361199": {"im":["LV047C915G.YAS-1-250909144532984.jpg","LV047C915G.YAS-2-250909144533065.jpg"]},
   "https://www.jeanslab.com/mont-p-361858": {"im":["DM0DM21242.1A5-1-250820010023187.jpg","DM0DM21242.1A5-2-250820010023306.jpg"]},
