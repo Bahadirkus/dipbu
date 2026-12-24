@@ -2367,7 +2367,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const hata = [];
 
     // 1) Uygulama: adres ve sepet yalnız cihazda, önce söylenir; Vazgeç dokunmaz; onaylayınca her şey gider
-    HESAP.ali = bos(); const a = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES, "ir-cart": [{ u: "https://www.koton.com/x", sz: "M" }], "ir-alarm": [], "ir-push": { ok: 1, kam: 0, sor: 1, ilk: 1, t: ["u_eski"], g: ["x", Date.now()] } }, VERI), true); hata.push(a);
+    HESAP.ali = bos(); const a = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES, "ir-cart": [{ u: "https://www.koton.com/x", sz: "M" }], "ir-alarm": [{ s: "koton", b: "g:M", k: "kadin", t: 5 }, { s: "taninmayan-magaza", b: "a:42", k: "erkek", t: 6 }], "ir-push": { ok: 1, kam: 0, sor: 1, ilk: 1, t: ["u_eski"], g: ["x", Date.now()] } }, VERI), true); hata.push(a);
     await a.w.DIPBU_TEST.uye.esitle(true); await git(a, "/profil");
     a.w.localStorage.setItem("ir-recent", '["alinin araması"]');
     { const cs = [...a.d.querySelectorAll("#app [data-uye-cikis]")], sl = a.d.querySelector("#app [data-uye-sil]"), kart = e => e && e.closest(".p-card"); bak("profil: Çıkış yap altta, kırmızı, silme satırlarının üstünde ve ayrı kartta", cs.length === 1 && cs[0].classList.contains("danger") && !!sl && kart(cs[0]) !== kart(sl) && !!(cs[0].compareDocumentPosition(a.d.querySelector("#app [data-reset]")) & 4) && !!(a.d.querySelector('#app a[href="#/kosullar"], #app a[href="/kosullar"]').compareDocumentPosition(cs[0]) & 4)); }
@@ -2385,6 +2385,11 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await tik(a, "[data-uye-cikis]"); bak("çıkış: silinecek yerel bilgi yoksa sorulmadan çıkılır", !pencere(a) && !a.w.localStorage.getItem("ir-uye"), pencere(a));
     await a.w.DIPBU_TEST.uye.giris("google", "ali", ""); await bekle(400); await git(a, "/profil");
     bak("yeniden giriş: kişi, avatar, favori, kombin ve sohbet geri gelir", /Alicanım/.test(metin(a)) && metin(a).includes("Alicanım") && !!a.d.querySelector('.kisi-yuz img') && /alinin-favorisi/.test(a.w.localStorage.getItem("ir-like")) && /Alinin kombini/.test(a.w.localStorage.getItem("ir-kombinler")) && /Alinin sohbeti/.test(a.w.localStorage.getItem("ir-sohbet")));
+    { const al = () => JSON.parse(a.w.localStorage.getItem("ir-alarm") || "[]").map(x => x.s + x.b).join(), D = a.w.DIPBU_TEST, g = D.hak.alarmlar();
+      bak("yeniden giriş: özel alarm da geri gelir; tanınmayan mağazanınki gösterilmez ama hesaptan silinmez", al() === "kotong:M,taninmayan-magazaa:42" && g.length === 1 && g[0].s === "koton" && HESAP.ali.veri.alarm.length === 2, al());
+      const v0 = HESAP.ali.surum; await D.uye.esitle(true); bak("özel alarm: değişiklik yokken hesaba boşuna yazılmaz", HESAP.ali.surum === v0);
+      delete HESAP.ali.veri.alarm; await D.uye.esitle(true); bak("özel alarm: alanı bilmeyen sunucu cihazdaki alarmı sildirmez", al().includes("koton") && HESAP.ali.veri.alarm.length === 2, al());
+      HESAP.ali.veri.alarm = HESAP.ali.veri.alarm.filter(x => x.s !== "koton"); HESAP.ali.surum++; await D.uye.esitle(true); bak("özel alarm: başka cihazda silinince burada da silinir", !al().includes("koton") && !D.hak.alarmlar().length, al()); }
     // 3) Son dakika değişikliği çıkıştan önce hesaba yazılır; geç gelen bildirim cevabı çıkıştan sonra geri yazılmaz
     let birak; gec = new Promise(r => { birak = r; }); a.w.DIPBU_TEST.bil.cek(true);
     const fb = a.d.createElement("button"); fb.dataset.like = "https://www.koton.com/son-dakika"; a.d.body.appendChild(fb); fb.click(); await bekle(50); await git(a, "/profil"); a.d.querySelectorAll("#sheet [data-close-sheet]").forEach(e => e.click()); await bekle(300);

@@ -6,7 +6,7 @@
    Kullandıkça uzar: anahtar 30 günden eskiyse açılıştaki eşitleme (GET /uye/veri) yenisini de döndürür; 180 gün hiç açmayan çıkmış olur.
 
    Her üyenin verisi kendi Durable Object'inde durur (SQLite): profil (sağlayıcı, e-posta, ad) ve eşitlenen veri
-   (favori ürünler, favori mağazalar, kaydedilen kampanyalar, kombinler, beden profilleri) ve Dipbu AI sohbetleri. Hesap silinince hepsi silinir.
+   (favori ürünler, favori mağazalar, kaydedilen kampanyalar, kombinler, beden profilleri, özel alarmlar) ve Dipbu AI sohbetleri. Hesap silinince hepsi silinir.
 
    Uç noktalar (hepsi JSON):
      POST /uye/giris  { saglayici: "google" | "apple", token, ad? }  → { oturum, uye }
@@ -118,7 +118,7 @@ export async function appleOzet(env, D) { const e = appleHazir(env) && D ? await
 const IPTAL_ARA = [10 * 60e3, 3600e3, 6 * 3600e3, GUN, 2 * GUN];   // iptal olmazsa yeniden deneme araları; sonra belirteç de silinir
 
 /* Eşitlenen veri: yalnızca bilinen alanlar, makul boyutlarda. Sunucu içeriğe bakmaz; yalnızca biçimi ve boyutu denetler. */
-const ALAN = { like: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20 };
+const ALAN = { like: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20, alarm: 30 };
 function veriTemizle(v) {
   const o = {};
   for (const [k, n] of Object.entries(ALAN)) if (Array.isArray(v && v[k])) o[k] = v[k].slice(0, n);
@@ -160,6 +160,7 @@ export class Uye extends DurableObject {
     const surum = (await this.ctx.storage.get("surum")) || 0;
     if (taban !== surum) return { cakisma: true, veri: (await this.ctx.storage.get("veri")) || {}, surum };
     const eski = (await this.ctx.storage.get("veri")) || {};
+    if (!veri.alarm && eski.alarm) veri.alarm = eski.alarm;   // özel alarmı bilmeyen eski uygulama sürümü yazınca öteki cihazın alarmları silinmesin
     /* Bildirimler listesi (api/bildirim.js): ürünün favoriye ne zaman girdiği. Yalnızca yeni eklenenin zamanı yazılır; bu kayıttan
        önceki favorilerde zaman yoktur (hepsi eskidir). Eşitlenen verinin kendisi değişmez. */
     const once = new Set(eski.like || []), an = (await this.ctx.storage.get("likeAn")) || {}, yeniAn = {};

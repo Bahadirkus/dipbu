@@ -3737,9 +3737,11 @@
     fav: { tur: "kume", al: () => [...favs], ver: v => { favs = new Set(v); save("ir-fav", [...favs]); } },
     saved: { tur: "kume", al: () => [...saved], ver: v => { saved = new Set(v); save("ir-saved", [...saved]); } },
     kombinler: { tur: "nesne", al: () => KOMBINLER, ver: v => { KOMBINLER = v.filter(k => k && k.id && Array.isArray(k.slotlar)).sort((a, b) => (b.at || 0) - (a.at || 0)); kombinlerKaydet(); } },
-    kisiler: { tur: "nesne", al: () => KISILER, ver: v => { KISILER = v.filter(k => k && k.id); kisiBel(); kisiKaydet(); } }
+    kisiler: { tur: "nesne", al: () => KISILER, ver: v => { KISILER = v.filter(k => k && k.id); kisiBel(); kisiKaydet(); } },
+    // Özel alarm (Plus). Sıra sabit: iki cihazın farklı sırası boşuna yazma ve yenileme olmasın. yeni: hesapta bu alan hiç yoksa (eski sunucu, ilk yazış) silinmiş sayılmaz
+    alarm: { tur: "nesne", yeni: 1, sira: (a, b) => (a.t || 0) - (b.t || 0) || (a.id < b.id ? -1 : 1), al: () => ALARM.concat(ALARM_DIS).map(a => ({ id: alarmKonu(a), s: a.s, b: a.b, k: a.k, t: a.t || 0 })).sort(ES.alarm.sira), ver: v => { alarmAyir(v); alarmKaydet(); } }
   };
-  const ES_ANAHTAR = { "ir-like": 1, "ir-fav": 1, "ir-saved": 1, "ir-kombinler": 1, "ir-kisiler": 1 };
+  const ES_ANAHTAR = { "ir-like": 1, "ir-fav": 1, "ir-saved": 1, "ir-kombinler": 1, "ir-kisiler": 1, "ir-alarm": 1 };
   /* Üç yönlü birleştirme. Küme (favoriler): hesaptakiler − bu cihazda silinenler + bu cihazda eklenenler.
      Nesne (kombin, beden profili; kimliğiyle): bu cihazda değişen ya da yeni olan bu cihazdaki hâliyle, bu cihazda
      silinen silinmiş, öteki hesaptaki hâliyle kalır. */
@@ -3786,7 +3788,7 @@
           if (r.oturum && UYE.oturum === ot) { UYE.oturum = r.oturum; uyeKaydet(); }   // giriş süresi kullandıkça uzar
           if (r.uye) Object.assign(UYE, { ad: r.uye.ad || UYE.ad, eposta: r.uye.eposta || UYE.eposta }); }
         const taban = UYE.taban || {}, sv = srv.veri || {}, bir = {};
-        Object.keys(ES).forEach(k => { bir[k] = birlestir(ES[k].tur, taban[k], ES[k].al(), sv[k]); });
+        Object.keys(ES).forEach(k => { bir[k] = birlestir(ES[k].tur, ES[k].yeni && !Array.isArray(sv[k]) ? [] : taban[k], ES[k].al(), sv[k]); if (ES[k].sira) bir[k].sort(ES[k].sira); });
         const ayni = Object.keys(ES).every(k => JSON.stringify(bir[k]) === JSON.stringify(sv[k] || []));
         let surum = srv.surum;
         if (!ayni) {
@@ -3863,7 +3865,7 @@
     UYE = null; lsSil(); if (cerezKalsin && cerez !== null) save("ir-consent", cerez);   // çerez kararı tarayıcınındır, hesabın değil
     if (AI_BEKLEYEN) { AI_BEKLEYEN.iptal = 1; AI_BEKLEYEN = null; }
     if (AVT) avTaraDur(AVT);
-    KISILER = []; KOMBINLER = []; ALARM = []; HAK = null; likeP = {}; likeAn = null; seenP = []; taste = { c: {}, b: {}, z: {}, f: [], t: 0 }; katSnap = {}; AITER = { mag: "", beden: {} };
+    KISILER = []; KOMBINLER = []; ALARM = []; ALARM_DIS = []; HAK = null; likeP = {}; likeAn = null; seenP = []; taste = { c: {}, b: {}, z: {}, f: [], t: 0 }; katSnap = {}; AITER = { mag: "", beden: {} };
     GORDU = null; TERCIH = null; TASLAK = null; KISI_ODAK = ""; alarmTaslak = null; tmpPerks = null; sira = null; autoRes = null; KSP = null; SECL = null;
     KOMBIN = null; FOTO_BEKLER = null; MANKEN_DURUM = null; AV_M = null; AV_KB = null; AV_DON = null; GIRIS_BEK = null; GIRIS_IS = null; JETON_SONRA = null; ABONE = null; davetUygula.calisti = 0;
     BIL = { at: 0, okundu: 0, ac: [], l: [] }; bilSorgu = null; BIL_ZIYARET = null;
@@ -3891,7 +3893,7 @@
     const sohbet = async () => { await bosta(() => sbKilit); const E = sohbetEs(); return UYE === kim && (!(sohbetler().some(s => s.y) || (E.sil || []).length || E.hepsi) || await sohbetEsitle()); };
     return Promise.race([Promise.all([veri(), sohbet()]).then(l => l.every(Boolean), () => false), new Promise(r => setTimeout(() => r(false), 5000))]);
   }
-  /* Çıkış: ilk açılıştaki hâl. Hesaptakiler yeniden girince gelir; yalnızca bu cihazda duran (adres, sepet, özel alarm) ya da hesaba
+  /* Çıkış: ilk açılıştaki hâl. Hesaptakiler yeniden girince gelir; yalnızca bu cihazda duran (adres, sepet) ya da hesaba
      yazılamayan bir şey silinecekse önce söylenir. onay: pencerede kabul edilen ("1": cihazdakiler, "2": yazılamayanlar da). */
   let cikiyor = false;
   function cikisCiz() {   // açık pencere kapanır, sayfa baştan çizilir (pencerenin geçmiş kaydı geri alınınca tarayıcı eski kaydırma yerine dönüyordu)
@@ -3905,7 +3907,7 @@
     if (!UYE && onay !== "2" || cikiyor) return;   // "2": oturum sunucuda düşmüşse kayıt denemesi UYE'yi kapatır, onaylanan temizlik yine yapılır
     cikiyor = true; if (dugme) dugme.disabled = true;
     try {
-      const yazildi = !!UYE && await sonKayit(), giden = [ADR && (ADR.l.length > 1 ? "adreslerin" : "adresin"), cart.length && "sepetin", ALARM.length && "özel alarmların"].filter(Boolean);
+      const yazildi = !!UYE && await sonKayit(), giden = [ADR && (ADR.l.length > 1 ? "adreslerin" : "adresin"), cart.length && "sepetin"].filter(Boolean);
       if (yazildi ? giden.length && !onay : onay !== "2") {
         const l = giden.join(", ").replace(/, ([^,]*)$/, " ve $1");
         openSheet('<div class="uyesil-s"><h2 id="sheet-t">Çıkış yapılsın mı?</h2><p>' + (yazildi ? "Hesabındakiler yeniden girince gelir. " : "Son değişikliklerin hesabına kaydedilemedi, çıkarsan silinir. ") +
@@ -4513,7 +4515,10 @@
   /* ===== Özel alarm (yalnızca Dipbu Plus): marka + beden seçilir, o markanın o bedendeki ürünü dip fiyata inince bildirim.
      Favori bildirimi gibi çalışır: uygulama "a_<mağaza>_<beden>_<k|e>" konusuna abone olur, Dipbu'da kişi listesi tutulmaz.
      Gönderen: tools/feed/bildir.js (konu adı alarmKonu ile AYNI kurulur). */
-  let ALARM = load("ir-alarm", []).filter(a => a && BRANDS[a.s] && /^[ga]:/.test(a.b || ""));
+  let ALARM = [], ALARM_DIS = [];   // DIS: bu sürümün tanımadığı mağazanın alarmı; gösterilmez ama hesaptan da silinmez
+  const alarmAyir = l => { l = (Array.isArray(l) ? l : []).filter(a => a && typeof a.s === "string" && /^[ga]:/.test(a.b || "")); ALARM = l.filter(a => BRANDS[a.s]); ALARM_DIS = l.filter(a => !BRANDS[a.s]); };
+  const alarmKaydet = () => save("ir-alarm", ALARM.concat(ALARM_DIS));
+  alarmAyir(load("ir-alarm", []));
   const alarmKonu = a => "a_" + a.s + "_" + encodeURIComponent(String(a.b).replace(":", "-")).replace(/[^A-Za-z0-9\-_.~%]/g, "") + "_" + (a.k === "erkek" ? "e" : "k");
   const alarmAd = a => BRANDS[a.s].name + " " + a.b.slice(2) + (a.k === "erkek" ? " (erkek)" : " (kadın)");
   const ALARM_BEDEN = { g: ["XS", "S", "M", "L", "XL", "XXL"], a: ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"] };
@@ -4538,7 +4543,7 @@
   async function alarmKur() {
     const d = alarmTaslak; if (!d || !d.s || !d.b || !(HAK && HAK.plus)) return;
     if (!ALARM.some(a => alarmKonu(a) === alarmKonu(d))) ALARM.push({ s: d.s, b: d.b, k: d.k, t: Date.now() });
-    save("ir-alarm", ALARM); alarmTaslak = null;
+    alarmKaydet(); alarmTaslak = null;
     if (!pushSt.ok) { try { const r = await PUSH.requestPermissions(); if (!(r && r.receive === "granted")) { toast("Bildirim izni verilmedi; alarm kaydedildi ama bildirim gelmez."); closeSheet(); soft(); return; } await PUSH.getToken(); pushSt.ok = 1; save("ir-push", pushSt); bilIzinYok = false; bilKayitZamanla(); } catch (e) { toast("Bildirim açılamadı."); return; } }
     await pushSync(); closeSheet(); toast("Alarm kuruldu: " + alarmAd(ALARM[ALARM.length - 1])); soft();
   }
@@ -8651,8 +8656,8 @@
         "<p>Son güncelleme: " + upd + "</p>" +
         "<h3>Veri sorumlusu</h3><p>" + saticiHtml() + "</p>" +
         (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın; giriş isteğe bağlıdır. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresini profiline ekleyebilirsin: yalnızca bu cihazda saklanır (telefonunun yedeği açıksa yedeğinde de bulunabilir); sepetini hazırlattığın mağazanın ödeme formuna senin yerine yazılır ve istediğin an silebilirsin. Adresindeki e-postayı doğrulamak için o e-posta Dipbu'nun Cloudflare üzerindeki sunucusuna gönderilir ve oraya 6 haneli kod yollanır; adres saklanmaz, kötüye kullanıma karşı yalnızca geri çevrilemeyen bir özeti en çok bir gün tutulur. Ödemeyi mağazanın kendi sayfasında yaparsın.</p>" : "Kimlik numaranı ve teslimat adresini istemiyoruz; teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
-        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>İstersen Google ya da Apple hesabınla giriş yapabilirsin; şifre yoktur. Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini (Apple'da gizli e-posta olabilir) iletir. Giriş yaparsan adın, e-posta adresin, giriş yöntemin ve hesabın açılış ve son giriş zamanı ile favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin (en çok son 30) hesabına yazılır ve Dipbu'nun Cloudflare üzerindeki sunucusunda, her hesap kendi ayrı kaydında saklanır; böylece başka cihazda giriş yapınca da görürsün. Sepetin ve son aramaların hesaba yazılmaz. Bunları eşitleme ve bildirimler (aşağıda) dışında hiçbir amaçla kullanmayız, kimseyle paylaşmayız. Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün veriyi istediğin an silebilirsin. Giriş yapmazsan favorilerin, kombinlerin ve sohbetlerin hesaba yazılmaz.</p>" : "") +
-        "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, kaydettiğin kombinler, sepetin, kaydettiğin kampanyalar ve son aramaların senin cihazında, " + (NATIVE ? "uygulamanın yerel hafızasında" : "tarayıcının yerel hafızasında (localStorage)") + " saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan favorilerin, kampanyaların, kombinlerin, beden profillerin ve Dipbu AI sohbetlerin yukarıda yazdığı gibi hesabına da yazılır." : "; sunucumuza gönderilmez.") + (PUSH ? " Bildirimleri açarsan nelerin tutulduğu aşağıda, Hatırlatmalar ve bildirimler bölümünde yazar." : "") + " Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
+        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>İstersen Google ya da Apple hesabınla giriş yapabilirsin; şifre yoktur. Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini (Apple'da gizli e-posta olabilir) iletir. Giriş yaparsan adın, e-posta adresin, giriş yöntemin ve hesabın açılış ve son giriş zamanı ile favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin, beden profillerin, özel alarmların ve Dipbu AI sohbetlerin (en çok son 30) hesabına yazılır ve Dipbu'nun Cloudflare üzerindeki sunucusunda, her hesap kendi ayrı kaydında saklanır; böylece başka cihazda giriş yapınca da görürsün. Sepetin ve son aramaların hesaba yazılmaz. Bunları eşitleme ve bildirimler (aşağıda) dışında hiçbir amaçla kullanmayız, kimseyle paylaşmayız. Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün veriyi istediğin an silebilirsin. Giriş yapmazsan favorilerin, kombinlerin ve sohbetlerin hesaba yazılmaz.</p>" : "") +
+        "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori ürün ve mağazaların, kaydettiğin kombinler, sepetin, kaydettiğin kampanyalar ve son aramaların senin cihazında, " + (NATIVE ? "uygulamanın yerel hafızasında" : "tarayıcının yerel hafızasında (localStorage)") + " saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan favorilerin, kampanyaların, kombinlerin, beden profillerin, özel alarmların ve Dipbu AI sohbetlerin yukarıda yazdığı gibi hesabına da yazılır." : "; sunucumuza gönderilmez.") + (PUSH ? " Bildirimleri açarsan nelerin tutulduğu aşağıda, Hatırlatmalar ve bildirimler bölümünde yazar." : "") + " Profil sayfasındaki “Bu cihazdaki tüm bilgilerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını Profil &gt; İzinlerim'den değiştirirsin." : "Çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz. Uygulamayı geliştirmek için yalnızca aşağıda yazan kendi sayacımız çalışır.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Fotoğrafla arama</h3><p>“Fotoğrafla kombin bul”u kullanırsan seçtiğin fotoğraf cihazında küçültülür ve içindeki giyim parçalarını çözümlemek için Dipbu'nun Cloudflare üzerinde çalışan hizmetine (Cloudflare Workers AI) gönderilir. İlk fotoğrafından önce iznini sorarız; izin vermezsen fotoğraf gönderilmez. Bu izni Profil &gt; İzinlerim'den geri alırsın. Fotoğraf yalnızca bu çözümleme için kullanılır; biz saklamayız ve kaydetmeyiz. Geriye yalnızca parçaların kategorisi, rengi ve kısa tarifi döner; ürünler cihazında, Dipbu'nun ürün listesinde aranır. İstek sırasında IP adresin gibi teknik bilgiler Cloudflare'e iletilir. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
@@ -9632,7 +9637,7 @@
     if (d.satinGeri !== undefined) { satinGeriYukle(); return; }
     if (d.alarm !== undefined) { katYeniden(); alarmAc(); return; }
     if (d.alarmSec) { const [alan, v] = d.alarmSec.split("|"); if (alarmTaslak) { alarmTaslak[alan] = alarmTaslak[alan] === v && alan !== "k" ? "" : v; alarmAc(); } return; }
-    if (d.alarmSil !== undefined) { ALARM.splice(+d.alarmSil, 1); save("ir-alarm", ALARM); pushSync(); alarmAc(); soft(); return; }
+    if (d.alarmSil !== undefined) { ALARM.splice(+d.alarmSil, 1); alarmKaydet(); pushSync(); alarmAc(); soft(); return; }
     if (d.alarmKur !== undefined) { alarmKur(); return; }
     if (d.reset !== undefined) {
       const lbl = document.getElementById("reset-label");

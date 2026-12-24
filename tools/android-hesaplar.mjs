@@ -84,6 +84,7 @@ export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, sa
     ok("hesaplar: A dönünce kişileri, favorisi, kombini ve sohbeti geri gelir", /Ayça/.test(y["#/profil"]) && /Nilüfer/.test(y["#/profil"]) && /Ayçanın/.test(y["#/favoriler?s=kombin"]) && /Ayçanın düğün/.test(y["#/ai"]) && /Ürünler\s*[1-9]/.test(y["#/favoriler"]), y["#/favoriler"].slice(0, 70) + " · " + y["#/profil"].slice(0, 160));
     ok("hesaplar: A dönünce avatarı kişisinde durur", /avatar-ayca/.test(await p.js("localStorage.getItem('ir-kisiler')||''"))); ok("hesaplar: A'da B'nin bilgisi görünmez", !r.l.length && !await kayitta(B_IZ), r.l.join(" · "));
     if (/plus-tasi/.test(kod)) ok("hesaplar: Plus taşındıktan sonra A'da kapalı görünür", await p.js("!(DIPBU_TEST.hak.durum()||{}).plus"));
+    ok("hesaplar: A dönünce özel alarmı geri gelir", /"koton"/.test(await p.js("localStorage.getItem('ir-alarm')||''")) && /g:M/.test(await sh("A.veri")));
     console.log("    A dönünce geri gelen: adres " + /papatya/i.test(y["#/adres"]) + " · sepet " + (await p.js("(JSON.parse(localStorage.getItem('ir-cart')||'[]')).length")) + " · son arama " + /mor yağmurluk/.test(y["#/ara"]) + " · alarm " + (await p.js("(JSON.parse(localStorage.getItem('ir-alarm')||'[]')).length")));
     await cikis();
   } finally {
