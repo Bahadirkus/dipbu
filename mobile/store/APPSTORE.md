@@ -4,8 +4,8 @@ Bu dosya iki mağazanın da sorduğu bilgileri bir arada tutar (24 Aralık 2026)
 
 | Alan | Değer |
 |---|---|
-| Ad (30) | Dipbu |
-| Alt başlık (30) | İndirimli ürünler tek listede |
+| Ad (30) | Dipbu: Mağazalar Tek Yerde |
+| Alt başlık (30) | Kombini kendi üstünde gör |
 | Paket kimliği (Bundle ID / applicationId) | app.dipbu |
 | SKU | dipbu-ios-1 |
 | App Store app ID | 6847328441 |
@@ -29,31 +29,33 @@ Bu dosya iki mağazanın da sorduğu bilgileri bir arada tutar (24 Aralık 2026)
 indirim,kampanya,giyim,ayakkabı,outlet,fırsat,moda,kombin,sneaker,mont,saat,elbise,çanta,nevresim
 
 ## Tanıtım metni (App Store promo, 170)
-İndirimdeki giyim, ayakkabı ve ev ürünleri tek listede. Bedenini kaydet, kombinini kur, mankende gör. Fiyatın gerçekten düştüğünü ölçtüğümüz ürünler işaretli.
+Mağazaların indirimleri tek yerde. Kombinini kur, kendi üstünde gör, tek düğmeyle mağazanın ödeme ekranına geç. Fiyatı gerçekten düşen ürünler işaretli.
 
 ## Kısa açıklama (Google Play, 80)
-İndirimli giyim, ayakkabı ve ev ürünleri tek listede. Bedenini seç, kombinle.
+Mağazaların indirimleri tek yerde. Kombinini kendi üstünde gör, ödemeye geç.
 
 ## Açıklama — App Store
 <!-- Mağaza/marka adı, fiyat ve yenileme sıklığı yazılmaz (2.3.7 / 5.2.1). -->
-Dipbu, mağazaların indirimdeki giyim, ayakkabı, aksesuar ve ev ürünlerini tek listede toplar. Beğendiğini mağazanın kendi sitesinden alırsın.
+Dipbu, mağazaların indirimlerini tek yerde toplar. Kombinini kur, kendi üstünde nasıl durduğunu gör, tek düğmeyle mağazanın ödeme ekranına geç.
 
-ALIŞVERİŞ
-• İndirimdeki ürünler bir arada; indirim oranına, fiyata ya da son düşenlere göre sırala.
-• Fiyat takibi: ürünü kaç gündür izlediğimizi ve gördüğümüz en düşük fiyatı ürün sayfasında gör.
+MAĞAZALAR TEK YERDE
+• Giyim, ayakkabı, aksesuar ve ev ürünlerindeki indirimler bir arada; indirim oranına, fiyata ya da son düşenlere göre sırala.
 • Dipbu onaylı: fiyatın düştüğünü kendi ölçümümüzde gördüğümüz ürünler.
+• Fiyat takibi: ürünü kaç gündür izlediğimizi ve gördüğümüz en düşük fiyatı ürün sayfasında gör.
 • Bedenlerini bir kez kaydet, sana uyan ve stokta olan ürünleri gör.
-• Birden çok mağazadan sepet hazırla, her mağazanın ara toplamını ve kargosunu gör.
-• Teslimat adresini bir kez yaz, mağazanın formuna Dipbu yazsın; ödemeyi mağazanın kendi sayfasında yap.
-• Mağazaların kampanyalarını gör, bitmeden hatırlatma kur.
-• Favorilerinin fiyatı düşünce bildirim al.
+• Favorilerinin fiyatı düşünce bildirim al, kampanyalar bitmeden hatırlatma kur.
 
-KOMBİN
-• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun; hepsini tek dokunuşla sepete ekle.
+KOMBİNİ KENDİ ÜSTÜNDE GÖR
+• Dipbu AI'a ne aradığını yaz, farklı mağazaların gerçek ürünlerinden kombin kursun.
+• Kendinde gör: yüzünü bir kez tara, bir ürünü ya da bütün kombini kendi avatarında gör (Dipbu Plus).
+• Mankende gör: kombini yapay zekâ mankeninde gör.
 • Günün kombini: her gün kadın ve erkek için hazır birer kombin.
 • Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
-• Mankende gör: kombini yapay zekâ mankeninde gör.
-• Kendinde gör: bir ürünü ya da kombini kendi avatarında gör (Dipbu Plus).
+
+TEK DÜĞMEYLE ÖDEME EKRANINA
+• Kombinin tamamını tek dokunuşla sepete ekle; birden çok mağazanın ara toplamını ve kargosunu gör.
+• "Ödemeye geç"e dokun: ürünler mağazanın sepetine eklenir, kayıtlı adresin mağazanın formuna yazılır.
+• Kart bilgini mağazanın kendi sayfasında girersin, Dipbu görmez. Bazı mağazalar üyelik ya da telefonuna gelen kodu ister; o adımı sen tamamlarsın.
 
 DİPBU PLUS VE JETON
 Uygulama ücretsizdir. Mankende gör jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, Kendinde gör ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
@@ -70,24 +72,26 @@ Gizlilik: https://dipbu.app/gizlilik.html
 İletişim: info@dipbu.app
 
 ## Açıklama — Google Play
-Dipbu, mağazaların indirimdeki giyim, ayakkabı, aksesuar ve ev ürünlerini tek listede toplar. Beğendiğini mağazanın kendi sitesinden alırsın.
+Dipbu, mağazaların indirimlerini tek yerde toplar. Kombinini kur, kendi üstünde nasıl durduğunu gör, tek düğmeyle mağazanın ödeme ekranına geç.
 
-ALIŞVERİŞ
-• İndirimdeki ürünler bir arada; indirim oranına, fiyata ya da son düşenlere göre sırala.
-• Fiyat takibi: ürünü kaç gündür izlediğimizi ve gördüğümüz en düşük fiyatı ürün sayfasında gör.
+MAĞAZALAR TEK YERDE
+• Giyim, ayakkabı, aksesuar ve ev ürünlerindeki indirimler bir arada; indirim oranına, fiyata ya da son düşenlere göre sırala.
 • Dipbu onaylı: fiyatın düştüğünü kendi ölçümümüzde gördüğümüz ürünler.
+• Fiyat takibi: ürünü kaç gündür izlediğimizi ve gördüğümüz en düşük fiyatı ürün sayfasında gör.
 • Bedenlerini bir kez kaydet, sana uyan ve stokta olan ürünleri gör.
-• Birden çok mağazadan sepet hazırla, her mağazanın ara toplamını ve kargosunu gör.
-• Teslimat adresini bir kez yaz, mağazanın formuna Dipbu yazsın; ödemeyi mağazanın kendi sayfasında yap.
-• Mağazaların kampanyalarını gör, bitmeden hatırlatma kur.
-• Favorilerinin fiyatı düşünce bildirim al.
+• Favorilerinin fiyatı düşünce bildirim al, kampanyalar bitmeden hatırlatma kur.
 
-KOMBİN
-• Dipbu AI'a ne aradığını yaz, gerçek ürünlerden kombin kursun; hepsini tek dokunuşla sepete ekle.
+KOMBİNİ KENDİ ÜSTÜNDE GÖR
+• Dipbu AI'a ne aradığını yaz, farklı mağazaların gerçek ürünlerinden kombin kursun.
+• Kendinde gör: yüzünü bir kez tara, bir ürünü ya da bütün kombini kendi avatarında gör (Dipbu Plus).
+• Mankende gör: kombini yapay zekâ mankeninde gör.
 • Günün kombini: her gün kadın ve erkek için hazır birer kombin.
 • Beğendiğin bir fotoğraftaki kıyafetlerin benzerlerini bul.
-• Mankende gör: kombini yapay zekâ mankeninde gör.
-• Kendinde gör: bir ürünü ya da kombini kendi avatarında gör (Dipbu Plus).
+
+TEK DÜĞMEYLE ÖDEME EKRANINA
+• Kombinin tamamını tek dokunuşla sepete ekle; birden çok mağazanın ara toplamını ve kargosunu gör.
+• "Ödemeye geç"e dokun: ürünler mağazanın sepetine eklenir, kayıtlı adresin mağazanın formuna yazılır.
+• Kart bilgini mağazanın kendi sayfasında girersin, Dipbu görmez. Bazı mağazalar üyelik ya da telefonuna gelen kodu ister; o adımı sen tamamlarsın.
 
 DİPBU PLUS VE JETON
 Uygulama ücretsizdir. Mankende gör jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, Kendinde gör ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
