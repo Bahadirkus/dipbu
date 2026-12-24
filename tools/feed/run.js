@@ -30,6 +30,7 @@ const IZLE = require("./izle.js");     // bozulan mağaza ve tanınmayan ürün 
 const SINIF = require("./sinif.js");   // kategori ve kimin için (kadın / erkek / çocuk) kuralları
 let BDURUM = { v: 1, u: {} };
 const SEPETTE = require("./sepette.js");
+const SUPHELI = require("./supheli.js");
 const SAKLI = require("./sakli.js");   // son okunan feed dosyaları: sayfa okumasından sonra yeniden kullanılır, feed'e istek gitmez
 const BADAY = {};   // mağaza → sayfası okunacak ürünler (katalog dalına beden-aday.json olarak yazılır)
 const kucukTR = s => String(s || "").toLocaleLowerCase("tr-TR");
@@ -345,6 +346,7 @@ async function readStore(cfg, kopyadan) {
     if (f) console.log("     feed dosyası eski: fiyat ürün sayfasından, okunan " + f.okunan + ", okunamadığı için çıkarılan " + f.cikan); }
   if (BZ) { if (BZ.aday.length) BADAY[cfg.store] = BZ.aday;
     const z = BZ.sayac; if (z.aday) console.log("     beden: bedenli " + z.bedenli + ", feed'de beden " + z.feedBeden + ", feed'de tek beden " + z.tekBeden + ", bedensiz tür " + z.bedensizTur + ", bedeni olmayan " + z.aday + " → sayfadan doldurulan " + z.dolu + " (+ sayfada tek beden " + z.sayfaTek + "), " + (BEDEN.gizle(cfg.store) ? "gizlenen " : "gizlenecek (bu mağazada anahtar kapalı) ") + z.gizli + " " + JSON.stringify(z.neden)); }
+  { const z = SUPHELI.uygula(cfg, rows); if (z) console.log("     sayfası okunamıyor, olağandan derin indirim (%" + z.sinir + " üstü) gösterilmeyen: " + z.n); }
   const GIZLE = BEDEN.gizle(cfg.store), gizliU = new Set(GIZLE ? rows.filter(r => r.gizli).map(r => r.u) : []);
   /* ---- Gerçek indirim ölçümü
      Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den
