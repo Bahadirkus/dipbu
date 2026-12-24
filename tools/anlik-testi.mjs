@@ -7,7 +7,7 @@ const T0 = Date.parse("2026-12-22T12:00:00Z"), ld = o => '<html><script type="ap
 const IN = "https://schema.org/InStock", OUT = "https://schema.org/OutOfStock";
 // Defter'in gerçek yöntemleri, bellekte SQLite ile
 const kod = fs.readFileSync(new URL("../api/hak.js", import.meta.url), "utf8"), al = ad => { const i = kod.indexOf("\n  " + ad + "("); let j = kod.indexOf("{", kod.indexOf(")", i)), d = 0, k = j; do { d += kod[k] === "{" ? 1 : kod[k] === "}" ? -1 : 0; k++; } while (d); return kod.slice(i, k); };
-const S = new Function("gunAnahtari", "GUN", "GENEL_AYAR", "return class {" + ["genelAyar", "anlikAl", "anlikTuk", "_anlikHepsi", "anlikSinir", "anlikDurum", "_anlikM", "anlikRobots", "anlikYaz"].map(al).join("\n") + "}")(t => new Date(t).toISOString().slice(0, 10), 864e5, { anlik: [3000, 100, 20000] });
+const S = new Function("gunAnahtari", "GUN", "GENEL_AYAR", "return class {" + ["genelAyar", "anlikAl", "anlikTuk", "anlikSon", "_anlikHepsi", "anlikSinir", "anlikDurum", "_anlikM", "anlikRobots", "anlikYaz"].map(al).join("\n") + "}")(t => new Date(t).toISOString().slice(0, 10), 864e5, { anlik: [3000, 100, 20000] });
 const kur = sayfa => { const db = new DatabaseSync(":memory:"); db.exec("CREATE TABLE ayar (ad TEXT PRIMARY KEY, deger TEXT); CREATE TABLE anlik (u TEXT PRIMARY KEY, t INTEGER, deger TEXT)");
   const D = new S(); D._bir = (q, ...a) => db.prepare(q).get(...a) || null; D._q = (q, ...a) => /^SELECT/.test(q) ? db.prepare(q).all(...a) : db.prepare(q).run(...a); D._ayar = ad => (D._bir("SELECT deger FROM ayar WHERE ad = ?", ad) || {}).deger || ""; D.ayarYaz = (ad, v) => D._q("INSERT OR REPLACE INTO ayar VALUES (?, ?)", ad, v);
   const P = {}; for (const k of ["anlikAl", "anlikRobots", "anlikYaz"]) P[k] = async (...a) => D[k](...a);
@@ -56,6 +56,7 @@ bak("robots.txt: bize özel grup öncelikli", !A.robotIzin("User-agent: *\nAllow
 { // Herkes için tükenen listesi
   const c = { 1: () => cev(ld(tek)), 2: () => cev(ld({ "@type": "Product", offers: [{ price: 500, availability: OUT }] })), 3: () => cev("", 404), 4: () => cev("", 500) };
   k = kur({ urun: u => c[u.slice(-1)]() }); for (const i of [1, 2, 3, 4]) await k.oku(i * 2000, "https://www.koton.com/t-" + i);
+  { const l = k.D.anlikSon(T0 - 1); bak("yoklamaya giden okumalar: tükenen 0, ötekiler ödenecek tutarıyla", l.length > 0 && l.filter(x => /[23]$/.test(x[0])).every(x => x[1] === 0) && l.filter(x => !/[23]$/.test(x[0])).every(x => x[1] > 0) && !k.D.anlikSon(T0 + 1e9).length, l); }
   bak("tükenenler: yalnız tükenen ve kalkan ürün, son bir gün", k.D.anlikTuk(T0).map(x => x[0].slice(-1)).sort().join() === "2,3" && !k.D.anlikTuk(T0 + 1e6).length, k.D.anlikTuk(T0));
   c[2] = () => cev(ld(tek)); await k.oku(3e6, "https://www.koton.com/t-2"); bak("tükenenler: yeniden stoğa giren listeden çıkar", k.D.anlikTuk(T0).map(x => x[0].slice(-1)).join() === "3");
   r = await k.oku(4e6, "https://www.koton.com/t-4"); bak("hata: nedeni yazılır", r.bos === "hata" && r.kod === 500 && k.D.anlikDurum(T0)[0].kod === 500, r); }

@@ -1,5 +1,5 @@
 name: Beden okuma (ürün sayfası)
-run-name: ${{ inputs.hizli == '1' && 'Beden okuma (hızlı)' || inputs.tazele == '1' && 'Beden okuma (hızlı, sepet)' || 'Beden okuma' }}
+run-name: ${{ inputs.hizli == '1' && 'Beden okuma (hızlı)' || inputs.tazele == '1' && 'Beden okuma (hızlı, sepet)' || inputs.yokla == '1' && 'Beden okuma (hızlı, yoklama)' || 'Beden okuma' }}
 # Feed'inde beden alanı olmayan mağazalarda (Hotiç, Jeanslab, Columbia) bedenler ürün sayfasının yapılandırılmış
 # verisinden okunur: tools/feed/beden-oku.js. Yalnızca feed'de bedeni olmayan ürünler; dürüst User-Agent
 # (DipbuBot/1.0 +https://dipbu.app); robots.txt'ye uyulur; mağaza başına istekler arası en az 1 sn; her ürün günde
@@ -24,6 +24,14 @@ on:
         default: ""
       tazele:
         description: "1: yalnız Sepette fiyatı gösterilen ürünler yeniden okunur (kampanya gün içinde değişebilir; Worker başlatır)"
+        required: false
+        default: ""
+      yokla:
+        description: "1: mağaza başına 40 ürün yoklanır, fiyatlar değişmişse o mağaza yeniden okunur (Worker saatte bir başlatır)"
+        required: false
+        default: ""
+      canli:
+        description: "Yoklamada önce bakılacak ürünler: sunucunun canlı okudukları [[adres, tutar], ...]"
         required: false
         default: ""
       deneme:
@@ -75,6 +83,8 @@ jobs:
           BUTCE_SN: ${{ inputs.hizli == '1' && '2700' || '17400' }}
           HIZLI: ${{ inputs.hizli }}
           TAZELE: ${{ inputs.tazele }}
+          YOKLA: ${{ inputs.yokla }}
+          CANLI: ${{ inputs.canli }}
           MAGAZALAR: ${{ inputs.magazalar }}
         run: node tools/feed/beden-oku.js /tmp/aday.json /tmp/beden.json
       - name: Okumaları "beden-sayfa" dalına yaz (tek commit, üzerine yazılır)
@@ -86,10 +96,10 @@ jobs:
       # Feed başına günde 15 istek sınırı var; bu, günün 5. okumasıdır.
       # Hızlı okumadan sonra feed'e istek atılmaz: liste son okunan kopyadan kurulur. Okunan ürün yoksa yayın yapılmaz.
       - name: Ürün yenilemeyi başlat (okunanlar yayına girsin)
-        if: ${{ (inputs.hizli != '1' && inputs.tazele != '1') || steps.oku.outputs.okunan != '0' }}
+        if: ${{ (inputs.hizli != '1' && inputs.tazele != '1' && inputs.yokla != '1') || steps.oku.outputs.okunan != '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run feed.yml -R "${{ github.repository }}" --ref main -f kaynak=${{ (inputs.hizli == '1' || inputs.tazele == '1') && 'sakli' || 'elle' }}
+        run: gh workflow run feed.yml -R "${{ github.repository }}" --ref main -f kaynak=${{ (inputs.hizli == '1' || inputs.tazele == '1' || inputs.yokla == '1') && 'sakli' || 'elle' }}
       - name: Hızlı okuma kaldıysa bir kez daha dene
         if: ${{ failure() && inputs.hizli == '1' && inputs.deneme == '1' }}
         env:
