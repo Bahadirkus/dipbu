@@ -232,10 +232,22 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "StoreCart"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "close", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "close", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "temizle", returnType: CAPPluginReturnPromise)
     ]
 
     private weak var shown: StoreCartViewController?
+
+    // Çıkış yapılınca mağaza penceresinde kalan mağaza girişleri, sepetleri ve çerezleri silinir. Dipbu'nun kendi sayfası da aynı depoyu
+    // kullanır (capacitor://localhost); onun kaydına dokunulmaz, orada cihaz kimliği durur.
+    @objc func temizle(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let depo = WKWebsiteDataStore.default(), tur = WKWebsiteDataStore.allWebsiteDataTypes()
+            depo.fetchDataRecords(ofTypes: tur) { l in
+                depo.removeData(ofTypes: tur, for: l.filter { $0.displayName.contains(".") }) { call.resolve() }
+            }
+        }
+    }
 
     @objc func open(_ call: CAPPluginCall) {
         guard let start = call.getString("url"), let startURL = URL(string: start), startURL.scheme == "https", let host = startURL.host,
@@ -1389,7 +1401,8 @@ public class DipbuSatinPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "satinAl", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bitir", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bekleyenler", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "geriYukle", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "geriYukle", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sahip", returnType: CAPPluginReturnPromise)
     ]
 
     private static let urunKimlikleri: Set<String> = ["plus_aylik", "plus_yillik", "jeton_20", "jeton_40", "jeton_60"]
@@ -1477,6 +1490,27 @@ public class DipbuSatinPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard case .verified(let islem) = sonuc, DipbuSatinPlugin.urunKimlikleri.contains(islem.productID) else { continue }
                 self.sakla(islem)
                 liste.append(self.ozet(islem))
+            }
+            call.resolve(["islemler": liste])
+        }
+    }
+
+    // Bu telefondaki App Store hesabının süren aboneliği (eşitleme yok, parola sorulmaz). sonraki: dönem sonunda yenilenecek paket
+    @objc func sahip(_ call: CAPPluginCall) {
+        Task {
+            var liste: [[String: Any]] = []
+            for await sonuc in StoreKit.Transaction.currentEntitlements {
+                guard case .verified(let islem) = sonuc, islem.productID.hasPrefix("plus_"), DipbuSatinPlugin.urunKimlikleri.contains(islem.productID), islem.revocationDate == nil else { continue }
+                var o = self.ozet(islem)
+                if let bitis = islem.expirationDate { o["bitis"] = bitis.timeIntervalSince1970 * 1000 }
+                if let grup = islem.subscriptionGroupID, let durumlar = try? await Product.SubscriptionInfo.status(for: grup) {
+                    for durum in durumlar {
+                        guard case .verified(let yenileme) = durum.renewalInfo, yenileme.currentProductID == islem.productID else { continue }
+                        o["yenilenir"] = yenileme.willAutoRenew
+                        if yenileme.willAutoRenew, let sonraki = yenileme.autoRenewPreference { o["sonraki"] = sonraki }
+                    }
+                }
+                liste.append(o)
             }
             call.resolve(["islemler": liste])
         }

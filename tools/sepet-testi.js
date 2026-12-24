@@ -411,7 +411,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   })());
   // 8) Mağaza telefonu kayıtlı üyeye ait sayarsa beklenmeden bırakılır
   is.push((async () => {
-    const p = odeme('<form><label>Ad<input name="firstName"></label></form><p>Aynı telefon numarasına sahip aktif kullanıcı mevcut!</p>'); p.basla(); await bekle(2000);
+    const p = odeme('<form><label>Ad<input name="firstName"></label></form><p>Aynı telefon numarasına sahip aktif kullanıcı mevcut!</p>'); p.basla(); for (let i = 0; i < 20 && !p.msj.includes("manual"); i++) await bekle(500);   // yavaş makinede 2 sn yetmiyordu: sonucun kendisi beklenir
     bak("kayıtlı telefon: kullanıcıya bırakıldı", p.msj.includes("manual") && /bu mağazada kayıtlı/.test(p.w.document.body.textContent), p.msj.join(",")); await son(p);
   })());
   // 8b) Aynı bilgi mağazanın servisinden geldiyse (dipbuUye) sayfada yazmasa da nedeni söylenir
@@ -437,11 +437,11 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     bak("Saat&Saat, " + ad, k.n === 0 && (kapandi ? n === 1 && /kart adimi/.test(kayit(p)) : !/kart adimi/.test(kayit(p))), k.n + "/" + n + " " + kayit(p)); await son(p);
   })());
   // Gerçek sayfa düzeni (23 Aralık): e-posta ve fatura formu açık kalır; koddan sonra onların düğmesine basılmaz, kart açılınca durulur. Satış sözleşmesi kullanıcıya kalır
-  is.push((async () => {
-    const run = "sd" + Math.random(), p = odeme('<form id="login"><label>E-posta<input type="email" name="email"></label><button type="button" id="b1">Devam Et</button></form><form id="shipping_address"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label><button type="button" id="k">Kaydet</button></form><form id="billing_address"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label><button type="button" id="b2">Kaydet</button></form><label><input type="checkbox" id="c1">Mesafeli satış sözleşmesini okudum, onaylıyorum</label><button type="button" id="so">Siparişi Tamamla</button><div id="kart"></div>', { run, store: "saatsaat" }), d = p.w.document, l = ["#b1", "#k", "#b2", "#so"].map(q => say(p, q)), ay = () => l.map(x => x.n).join("/"); p.basla(); await bekle(6000);
+  for (const onay of [undefined, 0]) is.push((async () => {
+    const run = "sd" + Math.random(), p = odeme('<form id="login"><label>E-posta<input type="email" name="email"></label><button type="button" id="b1">Devam Et</button></form><form id="shipping_address"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label><button type="button" id="k">Kaydet</button></form><form id="billing_address"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label><button type="button" id="b2">Kaydet</button></form><label><input type="checkbox" id="c1">Mesafeli satış sözleşmesini okudum, onaylıyorum</label><button type="button" id="so">Siparişi Tamamla</button><div id="kart"></div>', { run, store: "saatsaat", onay }), d = p.w.document, l = ["#b1", "#k", "#b2", "#so"].map(q => say(p, q)), ay = () => l.map(x => x.n).join("/"); p.basla(); await bekle(6000);
     const ilk = ay(), dur1 = /gelen kodu gir/.test(d.body.textContent); d.getElementById("shipping_address").innerHTML = "<p>" + ADR.adres + " Keçiören Ankara</p>";
-    p.w.DIPBU_DRV({ run, devam: 1, store: "saatsaat", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(3000); d.getElementById("kart").innerHTML = '<input name="cardnumber">'; await bekle(4000);
-    bak("Saat&Saat gerçek düzen: kod uyarısı, sonra kart; başka düğmeye ve sözleşmeye dokunulmaz", dur1 && ilk === "0/0/0/0" && ay() === "0/0/0/0" && !d.getElementById("c1").checked && /kart adimi/.test(kayit(p)), ilk + " " + ay() + " " + d.getElementById("c1").checked + " " + kayit(p)); await son(p);
+    p.w.DIPBU_DRV({ run, devam: 1, store: "saatsaat", onay, cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(3000); d.getElementById("kart").innerHTML = '<input name="cardnumber">'; await bekle(4000);
+    bak((onay === 0 ? "kutular kullanıcıda, " : "") + "Saat&Saat gerçek düzen: kod uyarısı, sonra kart; başka düğmeye ve sözleşmeye dokunulmaz", dur1 && ilk === "0/0/0/0" && ay() === "0/0/0/0" && !d.getElementById("c1").checked && /kart adimi/.test(kayit(p)), ilk + " " + ay() + " " + d.getElementById("c1").checked + " " + kayit(p)); await son(p);
   })());
   // Saat&Saat (23 Aralık): sayfa yavaş çizilirken ekran dışındaki tuzak şifre kutusu giriş duvarı sanılmaz
   for (const [ust, duvar] of [[-6000, 0], [100, 1]]) is.push((async () => {
@@ -655,6 +655,23 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     if (d.getElementById("rz")) d.getElementById("rz").checked = true; p.w.DIPBU_DRV({ run: run + "p", devam: 1, store: "sportive", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 16 && !gon; t++) await bekle(500);
     bak("Sportive: onaydan sonra Devam et aynı formdan sürer", gon >= 1 && bas === 1, bas + " " + gon + " " + kayit(p)); await son(p);
   })());
+  // M&S (24 Aralık): onay kutusu mağazanın kendi öğesiyle zorunlu (pz-checkbox v-required), kutunun kendisinde "required" yok: boşuna basılmadan hemen söylenir, işaretlenince "Devam et" sürer
+  is.push((async () => {
+    const run = "msr", p = odeme('<form id="f"><label>E-posta<input name="user_email" type="text"></label><label><pz-checkbox name="confirm_1" v-required=""><input type="checkbox" id="rz"></pz-checkbox>Kişisel verilerimin yurtdışına aktarılmasına ilişkin açık rıza metnini okudum ve kabul ediyorum</label><button type="submit" id="g">Devam Et</button></form>', { store: "ms", run }), d = p.w.document; let gon = 0;
+    d.getElementById("g").addEventListener("click", ev => { ev.preventDefault(); gon++; });
+    p.basla(); for (let t = 0; t < 24 && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("M&S: zorunlu yurt dışı onayında boşuna basılmaz, söylenir", gon === 0 && p.msj.includes("manual") && !d.getElementById("rz").checked && /Yurt dışına veri aktarımı/.test(d.body.textContent), gon + " " + p.msj.join(",") + " " + kayit(p));
+    bak("M&S: çerez penceresi yoksa ondan söz edilmez", !/çerez penceresini/.test(d.body.textContent), "");
+    d.getElementById("rz").checked = true; p.w.DIPBU_DRV({ run: run + "p", devam: 1, store: "ms", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 16 && !gon; t++) await bekle(500);
+    bak("M&S: onaydan sonra Devam et sürer", gon >= 1, gon + " " + kayit(p)); await son(p);
+  })());
+  // Çerez penceresi onay kutusunu örtüyorsa (M&S) önce onu kapatması söylenir; pencereye dokunulmaz
+  is.push((async () => {
+    const p = odeme('<form id="f"><label>E-posta<input name="user_email" type="text"></label><label><pz-checkbox v-required=""><input type="checkbox" id="rz"></pz-checkbox>Kişisel verilerimin yurtdışına aktarılmasına ilişkin açık rıza metnini okudum ve kabul ediyorum</label><button type="submit" id="g">Devam Et</button></form><efilli-layout-dynamic id="cz"></efilli-layout-dynamic>', { store: "ms", run: "msc" }), d = p.w.document; let cz = 0;
+    d.elementFromPoint = () => d.getElementById("cz"); d.getElementById("cz").addEventListener("click", () => { cz++; });
+    p.basla(); for (let t = 0; t < 24 && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("M&S: çerez penceresi örtüyorsa önce onu kapatması söylenir, dokunulmaz", cz === 0 && !d.getElementById("rz").checked && /Önce çerez penceresini kapat/.test(d.body.textContent), cz + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
   // Puma (24 Aralık, geniş ekran): sürücünün tanımadığı şehir / ilçe kutuları boş kaldı, "zorunlu" dendi. Hata yazısının kutusu doldurulup yeniden basılır; dolmuyorsa eksik alanın adı söylenir
   for (const dolar of [1, 0]) is.push((async () => {
     const F = (ad, id, l) => '<div class="field"><label>' + ad + '</label><select id="' + id + '" tabindex="-1"><option value="">Seçiniz</option>' + l.map((x, i) => '<option value="' + (i + 1) + '">' + x + "</option>").join("") + '</select><div class="h"></div></div>';
@@ -689,6 +706,13 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     d.querySelector("button").addEventListener("click", () => { if (kabul) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
     p.basla(); const bitti = () => kabul ? /kart adimi/.test(kayit(p)) : p.msj.includes("manual"); for (let t = 0; t < 40 && !bitti(); t++) await bekle(500);
     bak("veri onayı kullanıcının: " + ad, bitti() && rzTik === 0 && !rz.checked && ay.checked && (zorunlu ? b.n === 0 : b.n > 0) && (kabul || (/işlen/.test(etiket) ? /Kişisel veri onayı senin kararın/ : /Yurt dışına veri aktarımı onayı senin kararın/).test(d.body.textContent)) && /veri onayi kullaniciya birakildi/.test(kayit(p)), b.n + " " + rzTik + " " + ay.checked + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
+  })());
+  // Zorunlu sözleşme/aydınlatma kutusu yalnız kullanıcı adres formunda izin verdiyse onun adına işaretlenir (onay: 0 vermedi, 1 verdi, yok: eski uygulama)
+  for (const onay of [0, 1, undefined]) is.push((async () => {
+    const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label><input type="checkbox" id="ay" required>Aydınlatma metnini ve kullanım sözleşmesini okudum, kabul ediyorum</label><button type="button">Devam Et</button></form>', { store: "puma", onay }), d = p.w.document, b = say(p, "button"), ay = d.getElementById("ay");
+    d.querySelector("button").addEventListener("click", () => { if (ay.checked) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
+    p.basla(); const bitti = () => onay === 0 ? p.msj.includes("manual") : /kart adimi/.test(kayit(p)); for (let t = 0; t < 40 && !bitti(); t++) await bekle(500);
+    bak("zorunlu kutu: " + (onay === 0 ? "izin yoksa kullanıcıya bırakılır" : onay ? "izin verildiyse işaretlenir" : "eski uygulamada davranış aynı"), bitti() && (onay === 0 ? !ay.checked && b.n === 0 && /zorunlu kutuları senin onayın/.test(d.body.textContent) : b.n > 0), b.n + " " + ay.checked + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
   })());
   // Üyeliksiz yazısı yalnız başlıksa (tıklanır değilse) yol sayılmaz: üyelik isteyen mağaza yine tanınır
   is.push((async () => {

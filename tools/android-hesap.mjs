@@ -1,13 +1,14 @@
 /* Girişli bölümler emülatörde: hesap, eşitleme, avatar (yüz tarama), Kendinde gör, Mankende gör, jeton bitince.
    Gerçek hesap açılmaz ve ücretli görsel üretilmez: sunucunun yanıtları uygulamanın içinde verilir, ekranların kendisi denenir.
    Yüz taramasında önce telefonun kamerası açılır; sonra kameranın yerine günün kombinindeki yapay zekâ mankeninin yüzü verilir (gerçek kişi yok). */
+import { ikiParmak } from "./android-hesaplar.mjs";
 const SUNUCU = `(()=>{ if(window.__sn)return; const S=window.__sn={veri:{},surum:1,cagri:[],jeton:100,limit:0,cakisma:0}; const f=window.fetch;
   const Y=(o,s)=>Promise.resolve(new Response(JSON.stringify(o),{status:s||200,headers:{"content-type":"application/json"}}));
   S.hak=()=>({uye:true,plus:true,plusBitis:Date.now()+2e9,manken:{kalan:S.jeton,sinir:100,ek:0,yenilenme:Date.now()+4e8},foto:{kalan:50,sinir:50,yenilenme:Date.now()+4e7},odeme:true});
   S.uyari=[];
   window.fetch=function(u,o){const a=String(u&&u.url||u),g=()=>{try{return JSON.parse(o.body)}catch(e){return {}}}; if(!/dipbu-api/.test(a))return f.apply(this,arguments);
     const m=(o&&o.method||"GET").toUpperCase(),y=a.replace(/^https:\\/\\/[^/]+/,"").split("?")[0]; const kayit=y+" "+m;
-    if(y==="/uye/giris"){S.cagri.push(kayit);return Y({oturum:"deneme",uye:{ad:"Deneme",eposta:"deneme@example.com",saglayici:"google"}})}
+    if(y==="/uye/giris"){S.cagri.push(kayit);return Y({oturum:"deneme",uye:{ad:"Deneme",eposta:"deneme@example.com",saglayici:"google"},hak:{durum:S.hak()}})}
     if(y==="/uye/veri"){S.cagri.push(kayit); if(m==="GET")return Y({veri:S.veri,surum:S.surum}); if(S.cakisma){S.cakisma=0;S.surum++;return Y({cakisma:true,veri:S.veri,surum:S.surum},409)} S.veri=g().veri;S.surum++;return Y({surum:S.surum})}
     if(y==="/uye/sohbet"){S.cagri.push(kayit);return Y({sohbetler:[],surum:1,s:1})}
     if(y==="/uye/sil"){S.cagri.push(kayit);return Y({ok:true})}
@@ -54,7 +55,7 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
   await doldur("kisi-ad", "Avatarlı"); await klavyeKapat(); await dokun(p, "[data-av-olustur]"); await bekle(700); ok("avatar: boy ve kilo yokken nedeni yazar", /boyunu ve kilonu/i.test(await p.js("document.body.innerText")));
   await klavyeKapat(); await doldur("kisi-boy", "170"); await doldur("kisi-kilo", "62"); await klavyeKapat(); await dokun(p, "[data-av-olustur]"); await kadar(() => say("[data-av-tara]"), 5000); await ekran("41-avatar-riza");
   await dokun(p, "[data-av-tara]"); await bekle(700); ok("avatar: rıza kutusu işaretlenmeden tarama başlamaz", !await say("#av-tr") && /açık rıza/i.test(await p.js("document.body.innerText")));
-  await dokun(p, "#av-riza"); await dokun(p, "[data-av-tara]"); const kam = await kadar(() => p.js("(()=>{const v=document.querySelector('#av-video');return !!(v&&v.videoWidth&&v.readyState>=2)&&/çerçeveye al|kameraya/.test(document.querySelector('#av-tr').innerText)})()"), 60000, 500); await bekle(1000); await foto("g-42-yuz-tarama"); const tr = await p.js("((document.querySelector('#av-tr')||document.querySelector('#sheet')||{}).innerText||'').replace(/\\s+/g,' ')");
+  await dokun(p, "#av-ayd"); await dokun(p, "#av-riza"); await dokun(p, "[data-av-tara]"); const kam = await kadar(() => p.js("(()=>{const v=document.querySelector('#av-video');return !!(v&&v.videoWidth&&v.readyState>=2)&&/çerçeveye al|kameraya/.test(document.querySelector('#av-tr').innerText)})()"), 60000, 500); await bekle(1000); await foto("g-42-yuz-tarama"); const tr = await p.js("((document.querySelector('#av-tr')||document.querySelector('#sheet')||{}).innerText||'').replace(/\\s+/g,' ')");
   ok("avatar: ön kamera ve yüz algılama açılır", kam, tr); const elle = await kadar(() => say("[data-av-elle]"), 60000, 500); // yazı 1 sn durur, yavaş emülatörde soru cevaplanana kadar geçebilir: sayfanın içinde izlenir
   if (elle) { await p.js("(()=>{const e=document.querySelector('#av-tr');window.__ty='';new MutationObserver(()=>{window.__ty+=' | '+e.innerText.replace(/\\s+/g,' ').slice(0,90)}).observe(e,{childList:true,subtree:true,characterData:true})})()"); await dokun(p, "[data-av-elle]"); } ok("avatar: yüz yokken elle çekim nedenini yazar", elle && await kadar(() => p.js("/Yüz algılanamadı/.test(window.__ty)"), 40000, 500), String(elle) + " · " + await p.js("String(window.__ty).slice(-200)"));
   tus("KEYCODE_BACK"); await bekle(1500); ok("avatar: geri tuşu taramayı kapatır, kişi sayfasında kalır", !await say("#av-tr") && /kisi/.test(await p.js("location.hash")), await p.js("location.hash")); ok("avatar: tarama kapanınca kamera kapanır", await p.js("!document.querySelector('#av-video')"));
@@ -62,7 +63,7 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
   const yz = await p.js(YUZ); console.log("    örnek yüz: " + yz);
   if (/hazır/.test(yz)) {
     const bul = await p.js("JSON.stringify({ad:(document.querySelector('#kisi-ad')||{}).value,boy:(document.querySelector('#kisi-boy')||{}).value,kilo:(document.querySelector('#kisi-kilo')||{}).value})"); ok("avatar: taramadan dönünce yazılanlar durur", /Avatarlı/.test(bul) && /170/.test(bul) && /62/.test(bul), bul);
-    await dokun(p, "[data-av-olustur]"); await kadar(() => say("[data-av-tara]"), 5000); await dokun(p, "#av-riza"); await dokun(p, "[data-av-tara]"); await kadar(() => p.js("/çerçeve|Sabit|Kameraya|Biraz|Telefonu/.test((document.querySelector('#av-tr')||{}).innerText||'')"), 60000);
+    await dokun(p, "[data-av-olustur]"); await kadar(() => say("[data-av-tara]"), 5000); await dokun(p, "#av-ayd"); await dokun(p, "#av-riza"); await dokun(p, "[data-av-tara]"); await kadar(() => p.js("/çerçeve|Sabit|Kameraya|Biraz|Telefonu/.test((document.querySelector('#av-tr')||{}).innerText||'')"), 60000);
     const mes = [], son = Date.now() + 420000; let ar = 0;
     while (Date.now() < son) {
       const d = JSON.parse(await p.js("JSON.stringify({t:((document.querySelector('#av-tr')||{}).innerText||'').replace(/\\s+/g,' ').slice(0,90),n:(window.__sn.kareler||0),s:!!document.querySelector('[data-av-aday]')})")); if (d.s || (!d.t && d.n)) break;
@@ -74,13 +75,14 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
     if (ad) { await dokun(p, "[data-av-aday='0']"); await bekle(2500); const h = await p.js("location.hash"); await ekran("45-avatar-kisi"); ok("avatar: seçilince kişiye kaydedilir", /kisi\//.test(h) && await say("[data-av-sil]") > 0, h); }
   } else ok("avatar: örnek yüz hazırlandı", false, yz);
 
+  const yakin = await p.js("fetch('assets/app.js').then(r=>r.text()).then(t=>/FOTO = [^;]*mnk-f img/.test(t))");
   // Kendinde gör ve Mankende gör: günün kombininden AI panosunda
   await git("#/", "[data-gkac]"); await dokun(p, "[data-gkac]"); await bekle(2500); await dokun(p, "[data-gkduzenle]"); await kadar(() => say("[data-ksmanken]"), 15000); await bekle(1500); await kap();
   await dokun(p, "[data-ksmanken]"); await bekle(500); const bk = await sayfa(); await kadar(() => p.js("!!document.querySelector('#sheet .mnk-f img')"), 60000); await bekle(800); await ekran("46-mankende"); const ms = await sayfa();
-  ok("Mankende gör: bekleme, sonra görsel ve kalan jeton", /Hazırlanıyor|sn/.test(bk) && await say("#sheet .mnk-f img") > 0 && /jeton/i.test(ms), ms.slice(0, 200)); ok("Mankende gör: sonuç bildirilebilir", /Bildir/.test(ms));
+  ok("Mankende gör: bekleme, sonra görsel ve kalan jeton", /Hazırlanıyor|sn/.test(bk) && await say("#sheet .mnk-f img") > 0 && /jeton/i.test(ms), ms.slice(0, 200)); ok("Mankende gör: sonuç bildirilebilir", /Bildir/.test(ms)); const zoom = async ad => { if (!yakin) return console.log("    DENENMEDİ: " + ad + " görselinde yakınlaştırma bu sürümde yok"); const z = await ikiParmak({ p, bekle, kadar }, "#sheet .mnk-f img"); ok(ad + ": görsel iki parmakla büyür, bırakınca yerine döner, pencere kalır", z.ok, z.not); }; await zoom("Mankende gör");
   await dokun(p, "#sheet [data-mnkkaydet]"); await bekle(1200); ok("Mankende gör: kombin kaydedilir", /Kaydedildi/.test(await sayfa())); tus("KEYCODE_BACK"); await bekle(1200); ok("Mankende gör: geri tuşu pencereyi kapatır, pano kalır", !await say("#sheet .mnk-f") && await say("[data-ksmanken]") > 0);
   await dokun(p, "[data-av-kendinde]"); await bekle(1500); let ks = await sayfa(); if (/Kimin üstünde/.test(ks)) { await dokun(p, "[data-av-kisi]"); await bekle(500); } await kadar(() => p.js("!!document.querySelector('#sheet .av-sonuc .mnk-f img')"), 20000); await bekle(800); await ekran("47-kendinde"); ks = await sayfa();
-  ok("Kendinde gör: görsel gelir, 2 jeton düşer", /Avatarlı üstünde/.test(ks) && await say("#sheet .av-sonuc .mnk-f img") > 0 && +await sn("jeton") === 97, ks.slice(0, 160) + " · jeton " + await sn("jeton"));
+  ok("Kendinde gör: görsel gelir, 2 jeton düşer", /Avatarlı üstünde/.test(ks) && await say("#sheet .av-sonuc .mnk-f img") > 0 && +await sn("jeton") === 97, ks.slice(0, 160) + " · jeton " + await sn("jeton")); await zoom("Kendinde gör");
   tus("KEYCODE_BACK"); await bekle(1200);
   // Sunucu hatası ve jeton bitmesi
   await p.js("window.__sn.bozuk=1"); await dokun(p, "[data-av-kendinde]"); await kadar(async () => /Yeniden dene/.test(await sayfa()), 10000); ok("Kendinde gör: hata yazılır, Yeniden dene çalışır", /oluşturulamadı/.test(await sayfa()) && await dokun(p, "[data-av-yeniden]") && await kadar(() => p.js("!!document.querySelector('#sheet .av-sonuc .mnk-f img')"), 20000), (await sayfa()).slice(0, 100)); tus("KEYCODE_BACK"); await bekle(1200);
@@ -91,7 +93,7 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
     if (d0) {
       const j0 = +await sn("jeton"), sig = await p.js("(()=>{const r=document.querySelector('[data-av-urun]').getBoundingClientRect(),q=document.querySelector('[data-item-add]').getBoundingClientRect();return r.left>=0&&q.right<=innerWidth&&r.right<=q.left+1&&r.height>=40&&q.height>=40})()"); ok("ürün sayfası: iki düğme yan yana sığar", sig);
       await dokun(p, "[data-av-urun]"); await bekle(700); if (await say("[data-av-kisi]")) { await dokun(p, "[data-av-kisi]"); await bekle(500); } await kadar(() => p.js("!!document.querySelector('#sheet .av-sonuc .mnk-f img')"), 60000); await bekle(800); await ekran("47c-urun-sonuc"); const t = await sayfa();
-      ok("ürün sayfası Kendinde gör: görsel gelir, 2 jeton düşer, kombin parçası yazmaz", /Avatarlı üstünde/.test(t) && await say("#sheet .av-sonuc .mnk-f img") > 0 && j0 - +await sn("jeton") === 2 && !await say("#sheet [data-av-kaydet]"), t.slice(0, 160) + " · " + j0 + " → " + await sn("jeton"));
+      ok("ürün sayfası Kendinde gör: görsel gelir, 2 jeton düşer, kombin parçası yazmaz", /Avatarlı üstünde/.test(t) && await say("#sheet .av-sonuc .mnk-f img") > 0 && j0 - +await sn("jeton") === 2 && !await say("#sheet [data-av-kaydet]"), t.slice(0, 160) + " · " + j0 + " → " + await sn("jeton")); await zoom("ürün sayfası Kendinde gör");
       tus("KEYCODE_BACK"); await bekle(1200); ok("ürün sayfası Kendinde gör: geri tuşu yalnız pencereyi kapatır", !await say("#sheet .av-sonuc") && await p.js("location.hash") === u, await p.js("location.hash"));
     }
     const c = await ac("#/?q=" + encodeURIComponent("çorap")); await ekran("47d-corap"); ok("çorapta Kendinde gör düğmesi yok", !await say("[data-av-urun]") && await say("[data-item-add]") > 0, c);
