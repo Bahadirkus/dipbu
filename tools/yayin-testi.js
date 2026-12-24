@@ -399,13 +399,8 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const t = await ac("/", kaydir);
     const ilk = t.d.querySelector(".pcard"); await (async () => { if (ilk) { ilk.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(800); } })();
     const p1 = new t.w.URLSearchParams(t.w.location.search).get("p");
-    const git = t.d.querySelector(".actionbar .it-git"), sep = t.d.querySelector(".actionbar .it-sep");
-    // Mağaza bağlantısı gizli: dipbu.app/git?u=… (çözülünce mağazanın ya da ortaklık ağının https adresi)
-    const gh = git ? git.getAttribute("href") || "" : "", gm = /^https:\/\/dipbu\.app\/git\?u=([A-Za-z0-9_-]+)$/.exec(gh);
-    const hedef = gm ? Buffer.from(gm[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8") : "";
-    bak("ürün sayfası: alt çubukta 'Mağazaya git' gizli mağaza bağlantısı ve 'Sepete ekle' var", !!git && !!gm && /^https:\/\//.test(hedef) && git.getAttribute("target") === "_blank" && !!sep, gh.slice(0, 60) + " → " + hedef.slice(0, 60));
-    const bar = git && git.parentNode ? [...git.parentNode.children].filter(e => e.classList.contains("btn")) : [];
-    bak("ürün sayfası: 'Sepete ekle' dolu ana düğme ve sağda, 'Mağazaya git' ikinci düğme", !!sep && sep.classList.contains("accent") && git.classList.contains("line") && bar.indexOf(sep) > bar.indexOf(git), bar.map(e => e.className).join(" | "));
+    const sep = t.d.querySelector(".actionbar .it-sep"), dug = [...t.d.querySelectorAll(".actionbar .btn")];
+    bak("ürün sayfası: alt çubukta fiyat ve tek düğme 'Sepete ekle', 'Mağazaya git' yok", !!sep && dug.length === 1 && sep.classList.contains("accent") && !!t.d.querySelector(".actionbar .it-barp b") && !/Mağazaya git/.test(t.d.getElementById("app").textContent), dug.map(e => e.textContent).join(" | "));
     const benzer = [...t.d.querySelectorAll(".section .rail .pcard")].find(a => !String(a.getAttribute("href") || "").includes(p1));
     t.w.__sy = 1800;
     await (async () => { if (benzer) { benzer.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(900); } })();
