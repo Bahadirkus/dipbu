@@ -30,9 +30,10 @@ import { mankenUsd, metinUsd } from "./maliyet.js";
 import * as DEN from "./denetim.js"; import { cagir, yanit } from "./yapay.js";
 import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
+import { maskeler, yerlestir, ortu } from "./maske.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "12";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
+const ISTEM_SURUM = "13";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_KIRP_GK = 0.15, BAS_ROL = /^(ust|dis|ceket)$/;
@@ -188,6 +189,7 @@ function katman(P) {
   const bul = r => { for (let i = 0; i < P.length; i++) { const j = P[i].findIndex(u => u.rol === r); if (j >= 0) return { ad: ad(P[i][j]), yer: "image " + (i + 1) + (P[i].length >= 3 ? " " + KOSE[j] : P[i].length === 2 ? (j ? " on the right" : " on the left") : "") }; } };
   const d = bul("ceket") || bul("dis"), u = bul("ust") || bul("tek");
   return "Every product photo is the source of only its own one product: the other clothes worn by the person in that photo are not used. " +
+    "Some products are cut out of their photo and placed on white: ragged edges, gaps and missing parts come from the cutting and are not part of the design; draw the product whole and clean. " +
     (d && u ? "The " + d.ad + " is worn open. Under it the person wears the " + u.ad + " from " + u.yer + ", clearly visible, with its own colour and pattern; the clothes that are seen under the " + d.ad + " in " + d.yer + " and the grey top of image 0 are replaced by this " + u.ad + ". " : "");
 }
 export function istem(cins, P, tarif_) {   // tarif_: ürün fotoğraflarından okunan biçim (api/denetim.js cumle)
@@ -337,9 +339,23 @@ async function avatarYuzu(env, veri) {
   } catch (e) { return null; }
 }
 // Bir, iki ya da dört ürünü 504x504 panoya yerleştirir: tek ürün tam pano, iki ürün yan yana (248x496), 3-4 ürün 2x2 (248x248)
-async function pano(env, l, kirp) {   // kirp: baş kırpma oranı (günün kombini: BAS_KIRP_GK, yaka kesilmesin)
+async function pano(env, l, kirp, butun) {   // butun: kesilmeden, eski yol (flux yedeği)
+    // kirp: baş kırpma oranı (günün kombini: BAS_KIRP_GK, yaka kesilmesin)
   const r = await Promise.all(l.map(u => u.veri ? Promise.resolve(new Response(u.veri)) : gorselAl(env, u.img, u.o).catch(e => { e.urun = u; throw e; })));   // hata hangi ürünün (mesaj ve panoda işaret)
   const opt = { format: "image/jpeg", quality: 88 };
+  /* Maskeli yol (24 Aralık 2026, api/maske.js): ürünün dışındaki her şey (fotoğraftaki kişi, öteki giysileri) beyaza boyanır ve ürün hücresini doldurur.
+     Panoda maskesi olan bir ürün varsa pano elle dizilir; çıktı sayısı ve boyutu aynı: görsel başına maliyet ve küçültme kotası değişmez. */
+  const M = butun ? [] : await maskeler(env, l);
+  if (M.some(Boolean)) { const ham = await Promise.all(r.map(bayt)); try {
+    const n = r.length, ara = n > 1 ? (l.some(u => aksMi(u.rol)) ? (n === 2 ? 48 : 32) : 24) : 0, w = Math.floor((PANO - 8 - ara) / (n > 1 ? 2 : 1)), h = n > 2 ? w : PANO - 8;
+    const H = await Promise.all(r.map(async (_, i) => { const veri = ham[i], hucre = { x: i % 2 ? 4 + w + ara : 4, y: i >= 2 ? 4 + h + ara : 4, w, h };
+      return { veri, hucre, yer: M[i] ? yerlestir(M[i], await env.IMAGES.info(akis(veri)), hucre) : null }; }));
+    let t = env.IMAGES.input(akis(b64(BEYAZ)));
+    for (const { veri, hucre: c, yer: y } of H) t = t.draw(env.IMAGES.input(akis(veri)).transform(y ? { trim: y.trim, width: y.w, height: y.h, fit: "pad", background: "#ffffff" } : { width: c.w, height: c.h, fit: "pad", background: "#ffffff" }), { left: y ? y.x : c.x, top: y ? y.y : c.y });
+    // Maskesiz hücrenin üstü tamamen açık
+    const ust = await ortu(PANO, H.map(({ hucre: c, yer: y }) => y || { tam: 1, x: c.x, y: c.y, w: c.w, h: c.h }));
+    const b = await bayt((await t.draw(env.IMAGES.input(akis(ust)), { left: 0, top: 0 }).output(opt)).response()); b.maskeli = 1; return b;
+  } catch (e) { kayit({ maske: String((e && e.message) || e).slice(0, 120) }); ham.forEach((b, i) => { r[i] = new Response(b); }); } }   // olmazsa eskisi gibi
   if (r.length === 1) {
     const ham = await bayt(r[0]), kutu = { width: PANO, height: PANO, fit: "pad", background: "#ffffff" };
     /* Manken kimliği (v163): üst ya da dış giyim panoda tek başınaysa ve fotoğraf dikse (boy ≥ 1,25 × en) üstten %20 kırpılır.
@@ -364,7 +380,9 @@ async function pano(env, l, kirp) {   // kirp: baş kırpma oranı (günün komb
   return bayt((await t.output(opt)).response());
 }
 // FLUX çağrısı: çıktı işaretlenirse (3030) yeni tohumla en çok iki kez daha
-async function flux(env, prompt, girdiler, tohum) {
+/* yedek: üretim güvenlik süzgecine takılırsa sonraki denemeler ürünün kesilmemiş fotoğrafıyla yapılır (24 Aralık 2026: kişiden ayrı kesilen kısa tayt
+   8 denemenin 6'sında reddediliyordu, bütün fotoğrafla hiç). Deneme sayısı aynı. */
+async function flux(env, prompt, girdiler, tohum, yedek) {
   let son, isaret = 0;   // isaret: çıktısı işaretlenen (ama üretilen) deneme sayısı; maliyet hesabı için
   for (let d = 0; d < 3; d++) {
     const form = new FormData();
@@ -381,6 +399,7 @@ async function flux(env, prompt, girdiler, tohum) {
     } catch (e) {
       son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
       try { e.isaret = isaret; } catch (x) {}
+      if (f && yedek && girdiler.some(b => b.maskeli)) try { girdiler = [girdiler[0], ...await yedek()]; } catch (x) {}
       if (!f && !/bos cikti/.test(String((e && e.message) || e))) throw e;   // boş çıktı: yeniden denenir
     }
   }
@@ -447,7 +466,7 @@ export class Manken extends DurableObject {
         const [tabanB, ...panoB] = await Promise.all([env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum)).taban(istek.cins, tohum), ...P.map(p => pano(env, p, BAS_KIRP_GK))]);
         const taban = await bayt((await env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response()), birim = mankenUsd(1 + panoB.length);
         while (o.deneme < enCok && (!o.deneme || o.ekUsd + birim < butce)) {
-          let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB]); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
+          let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB], undefined, () => Promise.all(P.map(p => pano(env, p, BAS_KIRP_GK, 1)))); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
           say(birim, o.deneme > 0); if (f.deneme > 1) say(birim * (f.deneme - 1), 1); o.deneme++;
           const veri = await jpegYap(env, f.veri), b = await env.IMAGES.info(akis(veri));
           const yakin = async rol => { const [us, al, ya] = DEN.BOLGE[rol], yan = Math.round(b.width * ya);
@@ -476,13 +495,14 @@ export class Manken extends DurableObject {
         const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
         const yy = !istek.taban || !istek.yuzEkle ? null : istek.tek ? { i: -1, yer: "Image 2" } : yuzYeri(P), yuz = yy ? await avatarYuzu(this.env, istek.taban) : null;   // Kendinde gör: yüz yakından
         const ek = !istek.ekIstem ? "" : " " + (yuz ? istek.ekIstem.replace("{yer}", yy.yer) : istek.ekIstem.replace(/^\{yer\}[^.]*\. /, ""));
-        const [tabanB, ...panoB] = await Promise.all([istek.taban ? istek.taban : tabanNes.taban(istek.cins, tohum), ...P.map((p, i) => pano(this.env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p)), ...(istek.tek && yuz ? [pano(this.env, [{ veri: yuz, rol: "yuz" }])] : [])]);   // tek ürün: yüz ayrı panoda (yine en çok 3 girdi, kombinden ucuz)   // istek.taban: Kendinde gör (api/avatar.js) kişinin avatarı
+        const panoYap = butun => [...P.map((p, i) => pano(this.env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, 0, butun)), ...(istek.tek && yuz ? [pano(this.env, [{ veri: yuz, rol: "yuz" }])] : [])];
+        const [tabanB, ...panoB] = await Promise.all([istek.taban ? istek.taban : tabanNes.taban(istek.cins, tohum), ...panoYap()]);   // tek ürün: yüz ayrı panoda (yine en çok 3 girdi, kombinden ucuz)   // istek.taban: Kendinde gör (api/avatar.js) kişinin avatarı
         // Manken girdisi 378x504 (512'nin altı, tek kare): Cloudflare belgesine göre her girdi 512x512'den küçük olmalı — Kendinde gör'ün
         // avatarı da aynı boyutta gider (v171'deki 768x1024 bu sınırı aşıyordu, 21 Aralık 2026 geri alındı). Kendinde gör'de yalnızca
         // tohum ve ek istem farklı (avatar.js); maliyet Mankende gör'le aynı.
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
-        const f = await flux(this.env, (istek.tek ? istemTek(istek.cins, P[0][0]) : istem(istek.cins, P)) + ek, [taban, ...panoB], istek.tohum);
+        const f = await flux(this.env, (istek.tek ? istemTek(istek.cins, P[0][0]) : istem(istek.cins, P)) + ek, [taban, ...panoB], istek.tohum, () => Promise.all(panoYap(1)));
         let veri = await jpegYap(this.env, f.veri), nk;
         if (istek.taban && !P.flat().some(u => u.rol === "sapka")) { const n = yuzNakli(istek.taban, veri); veri = n.veri; nk = n.r.ok ? Math.round(n.r.v * 100) / 100 : n.r.neden; }   // Kendinde gör: yüz avatarın kendisi (yuz-nakil.js)
         const kul = P.flat().map(u => u.img);

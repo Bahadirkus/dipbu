@@ -1,0 +1,67 @@
+name: Ürün maskeleri
+# Mankende gör'de ürün fotoğrafındaki öteki giysiler çizilmesin diye her fotoğrafta yalnız satılan ürünün yeri çıkarılır (tools/maske/,
+# api/maske.js). Açık modeller GitHub'ın makinesinde çalışır: ücret yok, ürün başına elle iş yok. Ürün güncellemesi (feed.yml) her seferinde
+# başlatır; yalnız yeni fotoğraflara bakılır. Sonuç "urun-maske" dalına yazılır (tek commit, üzerine yazılır), sıradaki site yayınında
+# data/maske/ altına konur. İlk doldurma da kendiliğinden: eksik çoksa 4 makine, süre dolunca kalanı sonraki güncellemede.
+on:
+  workflow_dispatch: {}
+  pull_request:   # bu dosyalar değişirse: kısa deneme (tek makine, 2 dakika), depoya yazılmaz
+    paths: ["tools/maske/**", ".github/workflows/maske.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: maske-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || '' }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: { parca: "${{ steps.p.outputs.parca }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Eksikleri say
+        id: p
+        run: |
+          mkdir -p /tmp/kat /tmp/maske && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/kat
+          git ls-remote --exit-code origin urun-maske >/dev/null && git fetch -q --depth 1 origin urun-maske && git archive FETCH_HEAD | tar -x -C /tmp/maske || echo "maske dalı henüz yok"
+          P=$(python3 tools/maske/uret.py plan /tmp/kat /tmp/maske); [ "$GITHUB_EVENT_NAME" = pull_request ] && P='["0/50"]'; echo "$P"; echo "parca=$P" >> "$GITHUB_OUTPUT"
+  oku:
+    needs: plan
+    if: ${{ needs.plan.outputs.parca != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: { parca: "${{ fromJSON(needs.plan.outputs.parca) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Model araçları
+        run: pip install -q torch==2.16.0 transformers==5.27.1 pillow numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: Fotoğraflardan ürünü ayır
+        env: { PARCA: "${{ matrix.parca }}", BUTCE_SN: "${{ github.event_name == 'pull_request' && 120 || 9000 }}" }
+        run: |
+          mkdir -p /tmp/kat /tmp/maske && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/kat
+          git ls-remote --exit-code origin urun-maske >/dev/null && git fetch -q --depth 1 origin urun-maske && git archive FETCH_HEAD | tar -x -C /tmp/maske || true
+          python3 tools/maske/uret.py oku /tmp/kat /tmp/maske "/tmp/sonuc-${{ strategy.job-index }}.json"
+      - uses: actions/upload-artifact@v4
+        with: { name: "maske-${{ strategy.job-index }}", path: "/tmp/sonuc-*.json", retention-days: 1 }
+  yaz:
+    needs: oku
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.oku.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/sonuc, merge-multiple: true }
+      - name: Depoya yaz ("urun-maske" dalı)
+        run: |
+          mkdir -p /tmp/kat /tmp/maske && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/kat
+          # Dal varsa okunamadan yazılmaz: eldeki maskeler silinirdi
+          if git ls-remote --exit-code origin urun-maske >/dev/null; then git fetch -q --depth 1 origin urun-maske && git archive FETCH_HEAD | tar -x -C /tmp/maske; fi
+          python3 tools/maske/uret.py birlestir /tmp/kat /tmp/maske /tmp/sonuc/*.json
+          cd /tmp/maske && git init -q && git add -A
+          git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Ürün maskeleri $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:urun-maske
