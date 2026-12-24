@@ -9,7 +9,9 @@ const URETILEN = /^(?:data\/(?!uygulama\.js|stores)[\w./-]+|tools\/feed\/last-ru
 const veriMi = (yazar, dosya) => yazar.length > 0 && dosya.length > 0 && yazar.every(y => y === BOT) && dosya.every(d => URETILEN.test(d));
 const ILGISIZ = /^(?:AI senaryo|AI kalite|AI geçmiş|AI eşitleme|AI sınırı|AI kombin|AI|günün kombini|kombin çeşitliliği|kombin paylaş|kombin|fotoğraftan kombin|mağazadan kombin|foto|mankende gör|Kendinde gör|üyelik|jeton ekranı|haklar|profil|kişi formu|bildirim|uygulama bildirimi)(?: \([^)]*\))?:/;
 const KRITIK = /fiyat|stok|tüken|sepet|beden|numara|ürün|mağaza|indirim|bağlant|JS hatası|çizim|yanlış|\bTL\b/i;
-const uyariMi = ad => ILGISIZ.test(ad) && !KRITIK.test(ad.replace(/^[^:]*:/, ""));
+// Kampanya duyurusunun gün ve saat yazısı uydurma kampanyalarla denenir; ürün fiyatına dokunmaz
+const KAMPANYA = /^kampanya: (?:mağaza sayfasında yalnız geçerli olanlar|gün içinde bitenin saati yazar)/;
+const uyariMi = ad => KAMPANYA.test(ad) || ILGISIZ.test(ad) && !KRITIK.test(ad.replace(/^[^:]*:/, ""));
 module.exports = { veriMi, uyariMi };
 
 if (require.main === module) {   // node tools/yayin-kapisi.js <çıplak git klasörü> <canlıdaki commit> <yeni commit>  → 1 / 0
