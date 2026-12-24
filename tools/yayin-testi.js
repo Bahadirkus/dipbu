@@ -1448,7 +1448,8 @@ const parcala = kac => { const p = Array.from({ length: kac }, () => ({ sure: 0,
     const k = await ac("/kisi/yeni", kur()); await bekle(300);
     bak("anlaşılır: boy ve kilonun niye sorulduğu yazıyor, örnek değer dolu gibi durmuyor", /Boy ve kilo yalnızca avatar için/.test(metin(k)) && /^ör\. /.test(k.d.getElementById("kisi-boy").placeholder) && /^ör\. /.test(k.d.getElementById("kisi-kilo").placeholder)); kapat(k);
     // Bahadır 22 Ara 2026: gereksiz açıklama yazılmaz (süzgeçte indirim notu, ürün sayfasında "… TL ucuz" satırı); fiyat takibi kutusu kalır
-    { const l = await ac("/", kur()); const dg = l.d.querySelector('[data-fopen="i"]'); if (dg) dg.click(); await bekle(300); const sh = l.d.getElementById("sheet");
+    { const l = await ac("/", kur()); const dg = l.d.querySelector('[data-fopen="i"]'); if (dg) dg.click(); for (let i = 0; i < 150 && l.d.querySelectorAll('#sheet [data-f="i"]').length < 4; i++) await bekle(100);   // seçenekler dizin inince gelir
+      const sh = l.d.getElementById("sheet");
       bak("sade: İndirim süzgecinde açıklama yok, seçenekler yerinde", !!sh && sh.querySelectorAll('[data-f="i"]').length === 4 && !sh.querySelector(".fs-not"), sh && sh.textContent.slice(0, 200)); kapat(l);
       const u = await ac("/dipbu", kur()); const h = u.d.querySelector('a[href*="p="]'), hr = h && h.getAttribute("href").replace(/^#/, ""); kapat(u);
       { const t = await ac(hr || "/dipbu", kur()); await bekle(300); const it = t.d.querySelector(".it");
@@ -2351,7 +2352,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("uygulama: ödeme ekranı görüntülemesi sayıldı", istek.some(i => i.yol === "/hak/olay" && i.g && i.g.ad === "odeme_ekrani"));
       const sira = sh ? [".jt-bitti", ".jt-bak", ".jt-plus", ".jt-h", "[data-satin-geri]", '.jt-s a[href="#/kosullar"]'].map(q => { const e = sh.querySelector(q); return e ? [...sh.querySelectorAll("*")].indexOf(e) : -1; }) : [];
       bak("jeton ekranı: sırayla bakiye, Plus kartı, ek jeton, geri yükleme ve koşullar", sira.every(x => x >= 0) && sira.every((x, i) => !i || x > sira[i - 1]), sira.join(","));
-      bak("jeton ekranı: Plus yıllık varsayılan seçili (aylık karşılığı ve kazancı mağaza fiyatından), aylık, tek düğme “Plus'a geç”", !!sh.querySelector('[data-plus-sec="plus_yillik"].on') && /aylık 58,34 TL · %41 daha ucuz/.test(sh.textContent) && !!sh.querySelector('[data-plus-sec="plus_aylik"]') && sh.querySelectorAll("[data-plus-al]").length === 1 && /Plus'a geç/.test(sh.querySelector("[data-plus-al]").textContent) && /Her ay 100 jeton \+ marka ve beden fiyat alarmı/.test(sh.textContent), sh.textContent.slice(0, 300));
+      bak("jeton ekranı: Plus yıllık varsayılan seçili (aylık karşılığı ve kazancı mağaza fiyatından), aylık, tek düğme “Plus'a geç”", !!sh.querySelector('[data-plus-sec="plus_yillik"].on') && /aylık 58,34 TL · %41 daha ucuz/.test(sh.textContent) && !!sh.querySelector('[data-plus-sec="plus_aylik"]') && sh.querySelectorAll("[data-plus-al]").length === 1 && /Plus'a geç/.test(sh.querySelector("[data-plus-al]").textContent), sh.textContent.slice(0, 300));
+      bak("jeton ekranı: Plus'ın içeriği tam (100 jeton, Kendinde gör 2 jeton, alarm)", /Her ay 100 jeton, Kendinde gör \(2 jeton\), marka ve beden fiyat alarmı/.test(sh.textContent), (sh.querySelector(".jt-plus") || {}).textContent);
       bak("jeton ekranı: 20/40/60 jeton, fiyatlar mağazadan, 60'ın altında “Plus ile 99,99 TL'ye 100 jeton”", ["jeton_20", "jeton_40", "jeton_60"].every(u => !!sh.querySelector('[data-satin="' + u + '"]')) && /119,99 TL/.test(sh.querySelector('[data-satin="jeton_60"]').textContent) && /Plus ile 99,99 TL'ye 100 jeton/.test(sh.querySelector('[data-satin="jeton_60"]').textContent) && /kendiliğinden yenilenir/.test(sh.textContent) && !!sh.querySelector('a[href="#/gizlilik"]'), sh.textContent.slice(0, 300));
       const nm0 = istek.filter(i => i.yol === "/manken" && !(i.g && i.g.varsa)).length;
       await tikla(t, '#sheet [data-plus-sec="plus_aylik"]', 200);
@@ -3315,7 +3317,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         if (uyg) { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {} };
           w.fetch = async u => { const p = path.join(ROOT, String(u).replace(/^https?:\/\/[^/]+\//, "").split("?")[0]), v = !/dipbu-api/.test(u) && fs.existsSync(p); return { ok: v, status: v ? 200 : 404, text: async () => v ? fs.readFileSync(p, "utf8") : "", json: async () => ({}) }; }; } });
       const yer = () => uyg ? t.w.location.hash.slice(1) : t.w.location.pathname + t.w.location.search, geri = async () => { t.w.history.back(); await bekle(700); }, bas = () => (t.d.querySelector("#sheet h2") || {}).textContent || "";
-      const tik = async (s, ms) => { const e = t.d.querySelector(s); if (!e) return false; e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 500); return true; };
+      const tik = async (s, ms) => { let e = t.d.querySelector(s); for (let i = 0; i < 50 && !e; i++) { await bekle(100); e = t.d.querySelector(s); } if (!e) return false; e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 500); return true; };
       const yaz = async v => { const e = t.d.getElementById("pq"); if (!e) return; e.value = v; e.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(500); };
       // Alt menüyle aynı sayfaya dönülünce araya giren kayıt geri sanılmaz
       await tik('#tabbar [data-tab="kategoriler"]', 700); const kt = yer(); t.w.scrollTo(0, 900); await tik('#tabbar [data-tab="dipbu"]', 700); await geri();
