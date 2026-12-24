@@ -229,7 +229,7 @@ export function tekTur(rol, k, adi) {
   return "";
 }
 const TEK_YER = {
-  ust: "It replaces the grey top of image 0, with exactly the neckline of image 1. The plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. ",
+  ust: "It replaces the grey top of image 0; its collar is exactly the collar shown in image 1. The plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. ",
   alt: "It replaces the grey trousers of image 0, and its hem ends at the same height on the leg as in image 1. The plain grey top and the plain white sneakers of image 0 stay exactly as they are. ",
   tek: "It replaces the grey top and the grey trousers of image 0. The plain white sneakers of image 0 stay exactly as they are. ",
   takim: "Both its upper part and its lower part are worn; they replace the grey top and the grey trousers of image 0. The plain white sneakers of image 0 stay exactly as they are. ",
@@ -243,6 +243,7 @@ export function istemTek(cins, u) {
     "Only one thing changes: the person now wears the " + tarif(u) + " from image 1. " + (TEK_YER[u.rol] || TEK_YER.dis) + (u.rol === "canta" ? CANTA_YER[u.tur] || CANTA_EL : "") +
     "Copy the " + a + " faithfully from image 1: same colour, pattern, print, logo, fabric texture, length, fit and cut. Image 1 is the source of only the " + a + ": any other clothes, shoes, person, mannequin or background seen in image 1 are not used. " +
     "If image 1 shows the same product from several angles, it is one single product. " +
+    "If the product in image 1 is cut out and placed on white, ragged edges, gaps and missing parts come from the cutting and are not part of the design; draw the product whole and clean. " +
     "The person is fully and modestly clothed. Do not add any other garment or accessory: no hat, glasses, jewellery, watch, scarf, tie, socks, " + (u.rol === "canta" ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
 }
 const TABAN_ISTEM = {
