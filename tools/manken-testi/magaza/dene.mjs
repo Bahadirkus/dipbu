@@ -7,7 +7,7 @@ for (const f of fs.readdirSync(K).filter(f => /^[a-z0-9]+-[a-z]+(-\d)?\.js$/.tes
 const sonuc = await Promise.all(Object.keys(M).sort().map(async s => { const l = M[s], ay = {}; let ok = 0, n = 0;
   for (let i = 0; i < Math.min(N, l.length); i++) { const x = l[Math.floor((i + 0.61) * l.length / Math.min(N, l.length))]; n++; let y;
     try { y = await (await fetch(ADRES, { method: "POST", body: JSON.stringify(x) })).json(); } catch (e) { y = { al: "deneme sunucusu: " + e.message }; }
-    if (y.al === "ok" && y.kucult === "ok") ok++; const k = [y.al, y.tip, y.kucult, (y.durum || []).join("/")].filter(Boolean).join(" · "); ay[k] = (ay[k] || 0) + 1; await new Promise(r => setTimeout(r, 500)); }
+    if (y.al === "ok" && y.kucult === "ok") ok++; const k = [y.yer, y.al, y.tip, y.kucult, (y.durum || []).join("/")].filter(Boolean).join(" · "); ay[k] = (ay[k] || 0) + 1; await new Promise(r => setTimeout(r, 500)); }
   return { s, ok, n, ay }; }));
 for (const r of sonuc) console.log("MAGAZA " + r.s + " " + r.ok + "/" + r.n + " " + JSON.stringify(r.ay));
 if (sonuc.some(r => r.ok < r.n)) process.exitCode = 1;

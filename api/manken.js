@@ -303,11 +303,12 @@ export async function gorselCek(url, o) {
 const GORSEL_SAKLA_GUN = 14, GORSEL_SAKLA_EN_COK = 1.9e6;
 /* GitHub'daki ürün fotoğrafı deposu (v165, tools/gorsel-depo.js): Hatemoğlu'nun asıl sunucusu Cloudflare Worker'dan gelen ve
    Hatemoğlu'nun Cloudflare önbelleğinde olmayan görsel isteğini 406 ile reddediyor; GitHub'dan gelen istek kabul ediliyor (20/20).
+   Slazenger (25 Aralık 2026) Worker'dan gelen her görsel isteğini 406 ile reddediyor (0/6), GitHub'dan geleni kabul ediyor (20/20).
    Görseller ürün güncellemesinde GitHub'da çekilip küçültülür (uzun kenar 640) ve sitede data/gorsel/<mağaza>/ altında yayınlanır.
    Dosya adı: sha1(görsel adresi) ilk 20 hane. Ürün katalogda olduğu sürece durur, katalogdan çıkınca silinir. */
-const DEPO_MAGAZA = { "www.hatemoglu.com": "hatemoglu", "hatemoglu.com": "hatemoglu" }, DEPO_KOK = "https://dipbu.app/data/gorsel/";
+const DEPO_MAGAZA = { "www.hatemoglu.com": "hatemoglu", "hatemoglu.com": "hatemoglu", "www.slazenger.com.tr": "slazenger" }, DEPO_KOK = "https://dipbu.app/data/gorsel/";
 export const depoAdi = async url => [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(url)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 20) + ".jpg";
-async function depodan(url) {
+export async function depodan(url) {
   let m; try { m = DEPO_MAGAZA[new URL(url).hostname]; } catch (e) { return null; } if (!m) return null;
   const ctrl = new AbortController(), zt = setTimeout(() => ctrl.abort(), 5000);
   try {
@@ -317,7 +318,7 @@ async function depodan(url) {
   } catch (e) {} finally { clearTimeout(zt); }
   return null;
 }
-// Sıra (v165): GitHub deposu (Hatemoğlu) → bu Worker'ın 14 günlük deposu → mağaza (yeniden denemelerle) → "fotoğrafı alınamadı" hatası
+// Sıra (v165): GitHub deposu (DEPO_MAGAZA) → bu Worker'ın 14 günlük deposu → mağaza (yeniden denemelerle) → "fotoğrafı alınamadı" hatası
 async function gorselAl(env, url, o) {
   const d = await depodan(url); if (d) return new Response(d.veri, { headers: { "content-type": d.tip } });
   const nes = env && env.MANKEN ? env.MANKEN.get(env.MANKEN.idFromName("g|" + url)) : null;
@@ -536,6 +537,7 @@ export class Manken extends DurableObject {
           hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) && istek.tek ? "Ürünün fotoğrafı mağazadan alınamadı. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) ? (IYELIK[e.urun && e.urun.k] || "Bir ürünün") + " fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene."
+            : /3030|flagged/i.test(m) && istek.tek ? "Bu ürün için görsel oluşturulamadı. Başka bir ürünle dene."
             : /3030|flagged/i.test(m) ? "Bu kombin için görsel oluşturulamadı. Bir parçayı değiştirip yeniden dene."
             : "Görsel oluşturulamadı. Biraz sonra yeniden dene." };
       } finally { this.isliyor = null; }
