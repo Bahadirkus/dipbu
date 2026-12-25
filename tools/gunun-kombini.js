@@ -11,7 +11,7 @@ const GUN_SAYISI = 7, bekle = ms => new Promise(r => setTimeout(r, ms));
 /* Önceki yayının dosyası (GK_ESKI: adres ya da dosya yolu). Bir günün kombini ürünleri hâlâ satıştaysa korunur: gün boyu
    aynı kombin ve aynı manken görseli (sistem görseli bir kez üretir). Kombin kuralları değişince GK_KURAL artırılır;
    eski dosya başka kuralla kurulduysa korunmaz. */
-const GK_KURAL = 5, ESKI = process.env.GK_ESKI || "";
+const GK_KURAL = 6, ESKI = process.env.GK_ESKI || "";
 // Kurulamazsa boş dosya yazılır: site dosyayı bulur (404 yok), "Günün kombini" bölümü görünmez
 const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)"); fs.writeFileSync(CIKTI, "/* Günün kombini kurulamadı: " + String(neden).replace(/\*\//g, "") + " */\nwindow.GUNUN_KOMBINI = { at: \"" + new Date().toISOString() + "\", gunler: {} };\n"); };
 
@@ -55,10 +55,12 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   gecmis = gecmis.filter(x => x && x.gun < T.gun(0) && x.gun >= T.gun(-90) && Array.isArray(x.u));
   const imza = l => l.slice().sort().join("|"), kayitlar = () => gecmis.concat(Object.values(gunler).flatMap(g => Object.values(g)).map(k => ({ gun: k.gun, cins: k.cins, trend: k.trend || "", tarif: k.tarif, u: k.parcalar.map(p => p.u), ad: k.parcalar.map(KUR.adKod) })));
   /* Mankende görseli gerçek ürünlere uymayan kombinler (api/manken.js gkMankenUret; GK_DENET: adres ya da dosya): o gün için başka kombin kurulur, sorunlu parça
-     yeniden seçilmez. Aynı güne üç kombin denendiyse sonuncusu kalır (görselsiz). Okunamazsa kombinler olduğu gibi korunur. */
-  let red = []; const DENET = process.env.GK_DENET || "";
-  if (DENET) try { const j = JSON.parse(/^https?:/.test(DENET) ? await (await fetch(DENET, { signal: AbortSignal.timeout(15e3) })).text() : fs.readFileSync(DENET, "utf8")); red = (j.red || []).filter(x => x && Array.isArray(x.u)); console.log("görseli uymayan kombin: " + red.length); } catch (e) { console.log("görsel denetimi okunamadı: " + String(e && e.message || e).slice(0, 100)); }
-  const redMi = k => { const l = red.filter(x => x.gun === k.gun && x.cins === k.cins), i = imza(k.parcalar.map(p => p.u)); return l.length < 3 && l.some(x => imza(x.u) === i); }, kotu = new Set(red.flatMap(x => x.kotu || []));
+     yeniden seçilmez. "ok" görseli hazır olanlardır: bugünün ya da yarının kombininin görseli hazır değilse yerine sonraki günlerden hazır olanı geçer
+     (Bahadir, 25 Aralık 2026: günün kombini mankensiz olmaz). Okunamazsa kombinler olduğu gibi korunur. */
+  let red = [], hazir = []; const DENET = process.env.GK_DENET || "";
+  if (DENET) try { const j = JSON.parse(/^https?:/.test(DENET) ? await (await fetch(DENET, { signal: AbortSignal.timeout(15e3) })).text() : fs.readFileSync(DENET, "utf8")); red = (j.red || []).filter(x => x && Array.isArray(x.u)); hazir = (j.ok || []).filter(x => x && Array.isArray(x.u)); console.log("görseli hazır kombin: " + hazir.length + " · uymayan: " + red.length); } catch (e) { console.log("görsel denetimi okunamadı: " + String(e && e.message || e).slice(0, 100)); }
+  const redMi = k => { const l = red.filter(x => x.gun === k.gun && x.cins === k.cins), i = imza(k.parcalar.map(p => p.u)); return l.length < 8 && l.some(x => imza(x.u) === i); }, kotu = new Set(red.flatMap(x => x.kotu || []));
+  const hazirMi = k => !!k && hazir.some(x => x.cins === k.cins && imza(x.u) === imza(k.parcalar.map(p => p.u)));
   const kul = (cins, gun) => { const l = kayitlar(), yakin = l.filter(x => Math.abs(MODA.gunFark(gun, x.gun)) < 7), s = { u: new Set(yakin.flatMap(x => x.u).concat([...kotu])), ad: new Set(yakin.flatMap(x => x.ad || [])), trend: {}, tarif: {}, imza: new Set(l.concat(red).map(x => imza(x.u))) };
     yakin.filter(x => x.cins === cins && x.trend).forEach(x => { s.trend[x.trend] = (s.trend[x.trend] || 0) + 1; }); l.filter(x => x.cins === cins && x.trend && MODA.gunFark(gun, x.gun) < 28).forEach(x => { const t = x.trend + x.tarif; s.tarif[t] = (s.tarif[t] || 0) + 1; }); return s; };
   const trendli = async (cins, gun) => {
@@ -79,6 +81,11 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
       if (redMi(g)) { console.log(gun + " " + cins + ": görseli uymadı, yeniden kuruluyor (" + g.baslik + ")"); continue; }
       g.mnk = T.mnk(g); gunler[gun][cins] = g; korunan++;
     } }
+  if (hazir.length) for (const ek of [0, 1]) for (const cins of ["kadin", "erkek"]) {
+    const g = T.gun(ek), k = gunler[g][cins]; if (hazirMi(k)) continue;
+    for (let n = ek + 1; n < GUN_SAYISI; n++) { const s = T.gun(n), y = gunler[s][cins]; if (!hazirMi(y) || !mevsimUygun(y, g)) continue;
+      y.gun = g; gunler[g][cins] = y; if (k) { k.gun = s; gunler[s][cins] = k; } else delete gunler[s][cins]; console.log(g + " " + cins + ": görseli hazır kombin geçti (" + y.baslik + ", " + s + ")"); break; }
+  }
   for (let ek = 0; ek < GUN_SAYISI; ek++) {
     const gun = T.gun(ek);
     for (const cins of ["kadin", "erkek"]) {
