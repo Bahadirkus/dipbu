@@ -201,7 +201,7 @@ try {
   // === Favori ürün (konu) ===
   await yenile(7, 12, { a: 800, z: 95 }, [{ a: "a", once: 1000, simdi: 800 }, { a: "z", once: 98, simdi: 95 }, { a: "bitti", once: 500, simdi: 200 }]);
   g = (await calis()).filter(m => m.topic);
-  bak("ürün: konuya gider; %3 düşüş ve stokta olmayan gitmez", g.length === 1 && g[0].topic === "u_" + F.pidOf(U("a")) && g[0].notification.body === "Koton Kazak: 1.000 TL → 800 TL (%20)" && g[0].data.kt === "triko" && g[0].data.p === F.pidOf(U("a")), g);
+  bak("ürün: konuya gider; %3 düşüş ve stokta olmayan gitmez", g.length === 1 && g[0].topic === "u_" + F.pidOf(U("a")) && g[0].notification.body === "Koton Kazak: 1.000 TL → 800 TL (%20)" && g[0].data.kt === "triko" && g[0].data.f === "800" && g[0].data.p === F.pidOf(U("a")), g);
   await yenile(8, 0.7, { a: 700 }, [{ a: "a", once: 800, simdi: 700 }]); await yenile(8, 2.7, { a: 600 }, [{ a: "a", once: 700, simdi: 600 }]);
   bak("ürün: gece iki kez düşen ürün gece gitmez", !(await calis()).length); await git(8, 9.05); g = (await calis()).filter(m => m.topic);
   bak("ürün: sabah tek bildirim, ilk fiyattan son fiyata", g.length === 1 && /800 TL → 600 TL \(%25\)/.test(g[0].notification.body), g.map(m => m.notification.body));

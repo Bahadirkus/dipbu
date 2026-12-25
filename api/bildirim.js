@@ -274,7 +274,7 @@ export class Bildirim extends DurableObject {
   }
   _urunMetin(x) {
     const f = this._f(x.p), pct = f > 0 ? (1 - f / x.once) * 100 : 0; if (!(pct >= AYAR.URUN_YUZDE)) return null;
-    return { b: "Favorindeki ürün ucuzladı", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt } };
+    return { b: "Favorindeki ürün ucuzladı", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt, f } };   // f: bildirimde yazan fiyat; uygulama açıldığında yükselmişse söyler
   }
   _alarmMetin(a) {
     const l = a.l.map(x => Object.assign({}, x, { f: this._f(x.p) })).filter(x => x.f > 0 && x.f <= x.simdi).sort((x, y) => (1 - y.f / y.once) - (1 - x.f / x.once)); if (!l.length) return null;

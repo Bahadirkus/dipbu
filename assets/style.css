@@ -588,6 +588,9 @@ body.sheet-open{overflow:hidden}
 .chip.act svg{width:15px;height:15px;stroke-width:2.6}
 .chip.clr{min-height:44px;background:none;padding:0 8px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .fcount{margin:4px 16px 12px;font-size:14px;color:var(--ink-2)}
+.fsay{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 16px 12px}
+.fsay .fcount{margin:0}
+.fsay .chip svg{width:15px;height:15px}
 .fcount b{font-family:var(--display);font-size:16px;color:var(--ink)}
 .p-price .pl{color:var(--ink-2);font-weight:600}
 .pbk{display:inline-flex;align-items:baseline;gap:6px;align-self:flex-start;margin-top:3px;padding:4px 9px 3px;border-radius:8px;background:var(--red);color:#fff}

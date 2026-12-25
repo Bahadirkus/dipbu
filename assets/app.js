@@ -930,9 +930,41 @@
   function bilAc(v, id, disardan) {   // disardan: telefonun bildiriminden gelindi (listeden açılınca geri, listeye döner)
     if (id && !BIL.ac.includes(+id)) { BIL.ac.push(+id); save("ir-bil", BIL); }
     const k = v.kb && KOMBINLER.find(x => x.id === v.kb);
+    BILFIYAT = v.p && +v.f > 0 ? { p: v.p, f: +v.f } : null;
     if (k) kombinAc(k); else if (disardan && v.p && !v.kb && !v.yol) dusenAc(v); else go(bilHref(v));
   }
-  /* Fiyatı düşen favori ürün (telefona gelen bildirim, ana sayfadaki yeşil kutu): ürünün sayfası açılır, altına Favoriler konur; geri orada kalır.
+  /* Fiyatı düşen favoriler: favoriye eklendiği andaki fiyata göre en az %1 ucuz ve satışta olanlar, en çok düşen başta. Ana sayfadaki yeşil kutunun
+     sayısı ile Favoriler'deki "Fiyatı düşenler" aynı listedir. Fiyat hep günceldir: yeniden yükselen ürün ikisinden de çıkar.
+     bek: bazı favorilerin dosyası henüz inmedi, sayı kesin değil. indir=false: dosya istenmez (ana sayfanın ilk saniyeleri). */
+  function dusenler(indir) {
+    const byU = {}, l = []; let bek = false; findsRaw().forEach(x => { byU[x.u] = x; });
+    likes.forEach(u => {
+      if (!(likeP[u] > 0)) return;
+      const x = byU[u] || indirimsizVar(u) || (indir ? katCanli(u) : null);
+      if (!x) { if (!indir || katBekliyor(u)) bek = true; }
+      else if (!x.tuk && x.eff <= likeP[u] * 0.99) l.push(x);
+    });
+    return { l: l.sort((a, b) => a.eff / likeP[a.u] - b.eff / likeP[b.u]), bek };
+  }
+  const DUSENLER = "#/favoriler?f=dusen";
+  /* Yeşil kutu: tek üründe o ürünü, birden çoğunda "Fiyatı düşenler"i açar. Sayı kesinleşmeden çizilmez; dosyalar ilk ekran çizildikten sonra iner.
+     Kişi sayfayı kaydırmışken sonradan belirmez (altındakiler kayardı), ana sayfaya yeniden gelince çıkar. */
+  const KUTU = { izin: false, saat: 0, anada: false, var_: false };
+  function dusenKutu() {
+    if (window.DIPBU_ILK) return "";
+    if (!KUTU.saat) KUTU.saat = setTimeout(() => { KUTU.izin = true; if (KUTU.anada && dusenler(false).bek) soft(); }, 2500);
+    const D = dusenler(KUTU.izin), l = D.l, x = l[0], tut = KUTU.anada && !KUTU.var_ && window.scrollY > 0;
+    KUTU.anada = true; KUTU.var_ = !!x && !D.bek && !tut; if (!KUTU.var_) return "";
+    return '<a class="favdrop" href="' + (l.length > 1 ? DUSENLER + '"' : '#/favoriler" data-dusen="' + x.id + '"') + "><b>Favorilerindeki " + l.length + " üründe fiyat düştü</b><span>" +
+      esc(x.b + " " + x.n).slice(0, 60) + ": " + tlx(likeP[x.u]) + " → " + tlx(x.eff) + "</span>" + I.chev + "</a>";
+  }
+  /* Bildirimdeki fiyat (v.f) gönderildiği andaki fiyattır; ürün açıldığında yeniden yükselmişse kısaca söylenir, sayfada hep güncel fiyat yazar */
+  let BILFIYAT = null;
+  function bilFiyatBak(x) {
+    if (!BILFIYAT || BILFIYAT.p !== x.id) return; const f = BILFIYAT.f; BILFIYAT = null;
+    if (!x.tuk && x.eff > f * 1.01) setTimeout(() => toast("Fiyatı yeniden yükseldi, şu an " + tlx(x.eff)), 0);
+  }
+  /* Fiyatı düşen favori ürün (telefona gelen bildirim, tek ürünlük yeşil kutu): ürünün sayfası açılır, altına Favoriler konur; geri orada kalır.
      Ürün tükendi ya da listeden kalktıysa doğrudan Favoriler. Dosyası henüz inmemiş üründe bu, sayfası yüklenince anlaşılır (scrItem). */
   let DUSEN = "";
   function dusenAc(v) {
@@ -2486,7 +2518,7 @@
     if (RN[a.dataset.rn] && RN[a.dataset.rn].kat) katNot(RN[a.dataset.rn], true);
     if (!a.classList.contains("on")) { renkGecis = true; goReplace(a.getAttribute("href")); }
   }, true);
-  // "Fiyat düştü" kutusu: adı yazan ürün açılır, geri Favoriler'e döner (ötekiler orada)
+  // "Fiyat düştü" kutusu tek ürün içinse: adı yazan ürün açılır, geri Favoriler'e döner (ötekiler orada)
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("[data-dusen]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); e.stopPropagation(); dusenAc({ p: a.dataset.dusen });
@@ -2507,7 +2539,7 @@
     if (!x) { const su = Object.keys(katSnap).find(u => pidOf(u) === id); if (su) { x = katCanli(su); if (!x && katBekliyor(su)) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; } }
     if (!x) { x = gizliId(id); if (x === undefined) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; }
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
-    if (!x) dusenYok(id); else if (DUSEN === id) DUSEN = "";
+    if (!x) dusenYok(id); else { if (DUSEN === id) DUSEN = ""; bilFiyatBak(x); }
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "İndirimi bitmiş ya da stoğu tükenmiş olabilir.", "#/dipbu", "İndirimli ürünlere dön") };
     loadDetail(x.s); anlSor(x); const an = anlOf(x);
     const D = Object.assign({}, detailOf(x) || {}), st = D.st || {};
@@ -3218,10 +3250,8 @@
     const L = listing(params), akis = L.v.akis;
     const head = appbarFind("Ürün, marka ara", L.v.q, "");
     if (akis && !L.v.total && !FCTX.yukleniyor) return { tab: "dipbu", html: head + kimSekme(F) + empty("", "Bugün listelenecek ürün yok", "") + footerLinks() };
-    // Favorilerde fiyatı düşenler: favoriye eklendiği andaki fiyata göre (kullanıcıyı geri getiren en güçlü neden)
     const byU = {}; if (!window.DIPBU_ILK) findsRaw().forEach(x => { byU[x.u] = x; });
-    const dusen = [...likes].map(u => byU[u]).filter(x => x && likeP[x.u] > 0 && x.eff <= likeP[x.u] * 0.99);
-    const favNot = dusen.length ? '<a class="favdrop" href="#/favoriler" data-dusen="' + dusen[0].id + '"><b>Favorilerindeki ' + dusen.length + " üründe fiyat düştü</b><span>" + esc(dusen[0].b + " " + dusen[0].n).slice(0, 60) + ": " + tlx(likeP[dusen[0].u]) + " → " + tlx(dusen[0].eff) + "</span>" + I.chev + "</a>" : "";
+    const favNot = dusenKutu();   // fiyatı düşen favoriler (kullanıcıyı geri getiren en güçlü neden)
     let ekler = "";
     if (akis) {
       const sm = cartStores(), sepU = new Set(cart.map(c => c.u)), zv = tasteScorer();
@@ -4127,7 +4157,7 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && UYE && Date.now() - (UYE.at || 0) > 60e3) esitle(true); });
   esKanca = k => { if (k === "ir-sohbet" && !sbUyguluyor) sohbetZamanla(); if (UYE && ES_ANAHTAR[k] && !esUyguluyor) esitleZamanla(); };
   if (window.DIPBU_TEST) window.DIPBU_TEST.uyeGir = sg => girisBaslat(sg);
-  if (window.DIPBU_TEST) window.DIPBU_TEST.bil = { cek: bilCek, kayit: bilKayit, durum: () => BIL, push: () => pushSt, pidOf, urun: id => urunId(id) };
+  if (window.DIPBU_TEST) window.DIPBU_TEST.bil = { cek: bilCek, kayit: bilKayit, durum: () => BIL, push: () => pushSt, pidOf, urun: id => urunId(id), ciz: () => soft() };
   if (window.DIPBU_TEST) window.DIPBU_TEST.uye = { giris: uyeGiris, esitle, birlestir, durum: () => UYE };
   /* ===== Haklar: Mankende gör ve fotoğraf hakları, Dipbu Plus, jeton, davet kodu ve ölçüm (sunucu: api/hak.js) =====
      Uygulama ücretsiz; yalnızca görsel başına yapay zekâ maliyeti çıkaran Mankende gör sayılır (üyeye haftada 3). Fotoğraf
@@ -7515,7 +7545,7 @@
     const favStores = Object.keys(BRANDS).filter(k => favs.has(k)).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
     const watchList = [...watch].filter(k => PMAP[k]);
     const shareBtn = seg === "kampanya" && liveSaved.length ? '<button class="icon-btn" data-share-list aria-label="Listeyi paylaş">' + I.share + "</button>"
-      : seg === "urun" && liked.length ? '<button class="icon-btn" data-share-favs aria-label="Favorilerimi paylaş">' + I.share + "</button>" : "";
+      : seg === "urun" && liked.length && !params.f ? '<button class="icon-btn" data-share-favs aria-label="Favorilerimi paylaş">' + I.share + "</button>" : "";
     let body;
     if (seg === "kombin") {
       body = KOMBINLER.length ? '<p class="fcount"><b>' + KOMBINLER.length + "</b> kayıtlı kombin</p>" + '<div class="kk-liste">' + KOMBINLER.map(kombinKarti).join("") + "</div>"
@@ -7528,8 +7558,14 @@
     } else if (seg === "magaza") {
       body = favStores.length ? '<ul class="mlist">' + favStores.map(magazaSatiri()).join("") + "</ul>"
         : empty("☆", "Favori mağazan yok", "Mağaza sayfasındaki kalbe dokun.", "#/magazalar", "Mağazalara git");
+    } else if (params.f === "dusen") {
+      const D = dusenler(true), l = D.l;
+      body = '<div class="fsay"><p class="fcount">' + (l.length ? "<b>" + l.length + "</b> ürünün fiyatı düştü" + (D.bek ? "; diğerleri yükleniyor…" : "") : D.bek ? "Fiyatlar yükleniyor…" : "") + '</p><a class="chip on" href="#/favoriler" aria-label="Fiyatı düşenler süzgecini kaldır">Fiyatı düşenler' + I.x + "</a></div>" +
+        (l.length ? '<div class="pgrid">' + l.map(x => findCard(x)).join("") + "</div>" : D.bek ? "" : inmeyen ? yuklenemedi("Favorilerin yüklenemedi")
+          : empty("", "Şu an fiyatı düşen favorin yok", "Bir favorin ucuzlayınca burada görünür.", "#/favoriler", "Bütün favorilerim"));
     } else {
-      body = (liked.length ? '<p class="fcount"><b>' + liked.length + '</b> favori ürün' + (bekleyenL ? "; diğerleri yükleniyor…" : "") + '</p><div class="pgrid">' + liked.map(x => findCard(x)).join("") + "</div>" +
+      const nDus = dusenler(true).l.length, say = '<p class="fcount"><b>' + liked.length + '</b> favori ürün' + (bekleyenL ? "; diğerleri yükleniyor…" : "") + "</p>";
+      body = (liked.length ? (nDus ? '<div class="fsay">' + say + '<a class="chip" href="' + DUSENLER + '">Fiyatı düşenler <span class="n">' + nDus + "</span></a></div>" : say) + '<div class="pgrid">' + liked.map(x => findCard(x)).join("") + "</div>" +
           '<div class="pad" style="margin-top:16px"><button class="btn block line" data-share-favs>' + I.share + " Favorilerimi paylaş</button></div>"
         : bekleyenL ? '<p class="count" style="padding-top:18px">Favorilerin yükleniyor…</p>' : inmeyen ? yuklenemedi("Favorilerin yüklenemedi")
         : goneL ? "" : empty("", "Henüz favori ürünün yok", "Beğendiğin ürünün kalbine dokun.", "#/", "Ürünlere göz at")) +
@@ -9004,6 +9040,7 @@
     if (parts[0] !== "gorseller") GAL_SEC = null;
     if (parts[0] !== "kisi") TASLAK = null;   // düzenleme ekranından çıkıldıysa taslak bırakılır
     if (parts[0] !== "bildirimler") BIL_ZIYARET = null;
+    if (parts[0] !== undefined) KUTU.anada = false;
     let r, title = "";
     /* Ana sayfa küçük listeyle açıldıysa (index.html) tam liste gelene kadar yalnızca ana sayfa akışı çizilir. Diğer ekranlar
        (süzgeç, arama, sepet, ürün…) eksik listeden yanlış sayı ya da "ürün yok" göstermesin diye kısa bir süre bekler. */
