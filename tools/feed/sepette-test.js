@@ -95,11 +95,11 @@ const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.c
     return [JSON.parse(fs.readFileSync(y("d.json"), "utf8")), fs.readFileSync(y("l"), "utf8").trim().split("\n"), fs.readFileSync(y("o"), "utf8").trim()]; };
   const [G, l1] = kos({ v: 1, u: {} }, {}), tek = l1.filter(x => /-p-/.test(x));
   bak("gece: liste sayfasında görülen ürün ayrıca istenmez, kalanı tek tek okunur, soru işaretli adres istenmez", G.sp[aday[0][0]][1] === 5495 && G.sp[aday[1][0]][1] === 0 && tek.length === 3 && !l1.some(x => x.includes("?")), l1);
-  { const O2 = "https://www.sportive.com.tr", b = [[O2 + "/a", 1, "", 100.5], [O2 + "/b", 1, "", 3299], [O2 + "/c", 0, "", 500], [O2 + "/d", 1, "", 700]];
+  { const O2 = "https://www.sportive.com.tr", b = [[O2 + "/a", 1, "", 100.5], [O2 + "/b", 1, "", 3299], [O2 + "/c", 0, "", 500], [O2 + "/d", 1, "", 700], [O2 + "/e", 0, "", 450]];
     fs.writeFileSync(y("a.json"), JSON.stringify({ s: { sportive: b } })); fs.writeFileSync(y("l"), "");
-    fs.writeFileSync(y("d.json"), JSON.stringify({ v: 1, u: {}, sp: { [b[0][0]]: [dk - 1500, 100.5, 150, 100.5, "", 1], [b[1][0]]: [dk - 1440, 0, 3499, 3299, "", 1], [b[3][0]]: [dk - 2000, 0, 700, 700, "", 1] } }));
+    fs.writeFileSync(y("d.json"), JSON.stringify({ v: 1, u: {}, sp: { [b[0][0]]: [dk - 1500, 100.5, 150, 100.5, "", 1], [b[1][0]]: [dk - 1440, 0, 3499, 3299, "", 1], [b[3][0]]: [dk - 2000, 0, 700, 700, "", 1], [b[4][0]]: [dk - 1440, 0, 600, 600, "", 1] } }));
     execFileSync("node", ["-r", y("on.js"), path.join(__dirname, "beden-oku.js"), y("a.json"), y("d.json")], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: Object.assign({}, process.env, { GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "", HIZLI: "", TAZELE: "", TEKRAR_SN: "0.01" }) });
-    const s2 = fs.readFileSync(y("l"), "utf8").trim().split("\n").slice(1).join(); bak("Sportive gecesi: sepette ucuz ve mağazada pahalı olanlar önce, sonra hiç okunmamış, sonra en eski okunan", s2 === "/a,/b,/c,/d", s2); }
+    const s2 = fs.readFileSync(y("l"), "utf8").trim().split("\n").slice(1).join(); bak("Sportive gecesi: sepette ucuz, mağazada pahalı ve fiyatı değişmiş olanlar önce, sonra hiç okunmamış, sonra en eski okunan", s2 === "/a,/b,/e,/c,/d", s2); }
   bak("gece: gündüz için en az liste sayfası saklanır", G.ls.saatsaat.join() === "/erkek,/fossil", G.ls);
   const eski = (b, e, d = 300) => [dk - d, b, e, e, "", 1], sp = { [aday[0][0]]: eski(0, 5995), [aday[1][0]]: eski(0, 3000), [aday[2][0]]: eski(0, 2000), [aday[3][0]]: eski(0, 3000), [aday[4][0]]: eski(0, 5995), [aday[5][0]]: eski(0, 5995) };
   const [H, l2, o2] = kos({ v: 1, u: {}, sp, ls: { saatsaat: ["/erkek", "/fossil"] } }, { TAZELE: "1" }), t2 = l2.filter(x => /-p-/.test(x));
