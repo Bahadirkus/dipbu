@@ -1272,6 +1272,11 @@
     if (!tam || tam.kf !== x.now) {   // kf: katalogdaki fiyat; now, sepette geçerli fiyatta etiket ve mağazadan okunan yeni fiyatla değişir
       if (!katTazele()) SUZ = false; setTimeout(soft, 0); return null;
     }
+    /* Arama metni başka bir yayının sırasındaysa ("siyah elbise"de yelek çıkmıştı) imza bunu göremez: ürün sayıları aynı, sıra farklı olabilir.
+       Karttaki ad tutmuyorsa dosyalar yeniden alınır; yine tutmazsa arama metinleri bırakılır, arama ürünlerin kendi kaydından yapılır */
+    if (ADLAR === true && x._r != null) { const m = (window.KATAD.m || {})[x.s]; if (m && String(m[x._r] || "").split("\u0001")[0] !== String(d.r[x._i][0])) {
+      if (!katTazele()) { ADLAR = false; FMEMO.clear(); } setTimeout(soft, 0); return null;
+    } }
     if (tam.tuk) return false;   // mağazada tükendi: kart gösterilmez
     return dipMap()[tam.u] || tam;
   }
