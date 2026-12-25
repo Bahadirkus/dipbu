@@ -74,11 +74,11 @@ jobs:
           if [ -n "$EKRAN" ]; then adb shell wm size "${EKRAN%@*}"; adb shell wm density "${EKRAN#*@}"; sleep 3; adb shell wm size; fi
           adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
           adb shell dumpsys webviewupdate | grep -i "current" || true
-          # Son verilen paketin üstüne güncelleme: eski sürümden kalan bildirim kanalları
+          # Önceki paketin (272) üstüne android-cikti dalındaki yeni paket kurulur: kurulum, açılış, bildirim kanalları
           if [ "$YALNIZ_MAGAZA" = uygulama ]; then
             BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; keytool -genkeypair -keystore /tmp/g.jks -storepass android -alias deneme -keyalg RSA -validity 30 -dname CN=deneme
-            curl -sfL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/android-cikti/dipbu-imzasiz-hizali.apk" -o /tmp/eski.apk; "$BT/zipalign" -f 4 mobile/android/app/build/outputs/apk/release/*.apk /tmp/yeni.apk
-            for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; adb install -r /tmp/$f.apk; echo "güncelleme ($f): $("$BT/aapt2" dump badging /tmp/$f.apk | head -1 | cut -c1-70)"; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15; adb shell dumpsys notification | grep -o "NotificationChannel{mId='dipbu[^}]*" | sed -E "s/.*mId='([^']*)', mName=([^,]*),.*mDeleted=([a-z]*).*/\\1 [\\2] silindi=\\3/" | cut -c1-90 | sort -u | paste -sd'|' | sed "s/^/kanallar ($f): /"; adb shell pidof app.dipbu >/dev/null || echo "güncelleme ($f): uygulama açık değil"; done
+            ham="https://raw.githubusercontent.com/$GITHUB_REPOSITORY"; curl -sfL "$ham/72db745bf27a18224ec971e939aac586ea8acc6d/dipbu-imzasiz-hizali.apk" -o /tmp/eski.apk; curl -sfL "$ham/android-cikti/dipbu-imzasiz-hizali.apk" -o /tmp/yeni.apk; echo "Verilecek paket: $(git hash-object /tmp/yeni.apk)"
+            mkdir -p cikti; for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; adb install -r /tmp/$f.apk; echo "güncelleme ($f): $("$BT/aapt2" dump badging /tmp/$f.apk | head -1 | cut -c1-70)"; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15; adb shell dumpsys notification | grep -o "NotificationChannel{mId='dipbu[^}]*" | sed -E "s/.*mId='([^']*)', mName=([^,]*),.*mDeleted=([a-z]*).*/\\1 [\\2] silindi=\\3/" | cut -c1-90 | sort -u | paste -sd'|' | sed "s/^/kanallar ($f): /"; adb shell pidof app.dipbu >/dev/null || echo "güncelleme ($f): uygulama açık değil"; adb exec-out screencap -p > cikti/08g-guncelleme-$f.png; done
             adb uninstall app.dipbu
           fi
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
