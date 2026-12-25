@@ -2,7 +2,7 @@
    sepette geçerli olduğu yazmıyor). uygula: aday ürünler gecelik sayfa okumasına yazılır (beden-oku.js). tur "kurus": kuruşu hesaplanmış bir tutara
    benzeyenler (M&S'te 45 adayın 42'si sepet tutarı, düz kuruşlu 65 ürünün hiçbiri değil) · "hepsi": bütün ürünler (Hatemoğlu'nda indirimsiz ürün de sepette %10 iniyor, feed etiketi veriyor;
    Kütahya) · "sira": bütün ürünler ama bir gecede yetişmez (Saat&Saat, 12.500 ürün); sepette ucuz olduğu görülenler her gece önce okunur
-   · "gece": bütün ürünler, yalnız gece okumasında (Sportive; 25 Aralık 2026: düz kuruşlu 1.872 ürünün sayfası hiç okunmuyordu, bakılan 183'ün 1'i mağazada 200 TL pahalıydı).
+   · "gece": bütün ürünler, yalnız gece okumasında (Sportive, M&S; 25 Aralık 2026: düz kuruşlu 1.872 ürünün sayfası hiç okunmuyordu, bir Nike tenis serisinin 33 ürününden 7'si mağazada 200-300 TL pahalıydı; M&S'te 8.069 ürün aynı durumdaydı).
    Okuma 38 saatten yeni ve bizdeki fiyat okumadan beri aynıysa:
      sayfada aynı sepet tutarı varsa satıra et (etiket fiyatı) yazılır · sepet tutarı yoksa ve sayfadaki fiyat bizdekinden yüksekse feed geride
      kalmıştır, sayfadaki fiyat geçerlidir (sayfa bizde olmayan bir bedeni gösteriyorsa değil: o bedenin fiyatı farklı olabilir) · sayfanın
