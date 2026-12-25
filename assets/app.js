@@ -609,6 +609,10 @@
       if (Math.abs(od - v.bp) > 1 && !(x.r30 - v.now >= 5 || x.onc - v.now >= 5)) x.r30 = x.onc = 0;
       x.now = v.now; x.bp = v.bp; if (!(x.old > x.now)) x.old = x.now; }   // ödenecek tutar yalnızca sepette geçerli: "Sepette" diye yazılır
     else if (v.now > 0 && !ayni(od) && !ayni(x.now)) { x.now = v.now; delete x.bp; if (!(x.old > x.now)) x.old = x.now; }
+    /* Ödenecek tutar listedekinden farklı çıktıysa "N gündür aynı" ve düşüşün günü artık doğru değildir; listedeki tutar da gördüğümüz fiyattır,
+       en düşük hesabına girer (yoksa zamlanan üründe "şu anki fiyat en düşüğü" yazardı) */
+    const yeni = x.bp > 0 && x.bp < x.now ? x.bp : x.now;
+    if (Math.abs(yeni - od) > Math.max(1, od * 0.002)) { x.anlF = 1; delete x.sbt; if (yeni > od) x.dip = x.dip > 0 ? Math.min(x.dip, od) : od; }
     // Beden yalnızca iki taraf da aynı dille yazıyorsa (S, M, 38…) ya da listede hiç beden yoksa değişir; "Çift kişilik" ile "160X200" karşılaştırılmaz
     if (v.sz && v.sz.length && v.sz.every(b => OLCU.test(b)) && (x.sz || []).every(b => yerTutucu(b) || OLCU.test(b))) { x.sz = v.sz.slice(); x.szYok = null; }
     return x;
@@ -1310,16 +1314,45 @@
   function katNot(x, zorla) {
     if (!x || (!x.kat && !zorla)) return;
     katSnap[x.u] = { s: x.s, b: x.b, n: x.n, now: x.kat ? x.eff : x.now, old: x.old, p: x.p, g: x.g, img: x.img || "", sz: x.sz || [], aff: x.aff || "", seen: x.seen, kat: 1 };
-    const ks = Object.keys(katSnap); if (ks.length > 120) delete katSnap[ks[0]];
+    // Favorinin ve sepetin kopyası, bakılıp geçilen ürününkinden sonra silinir: kopyasız favorinin dosyası yeniden aranır
+    const ks = Object.keys(katSnap); if (ks.length > 120) { const eski = ks.find(u => u !== x.u && !likes.has(u) && !cart.some(c => c.u === u)); if (eski || ks.length > 400) delete katSnap[eski || ks[0]]; }
     save("ir-katsnap", katSnap);
   }
+  /* Kopyası olmayan ürün: favoriler ve kombinler hesaptan yalnız adresleriyle iner (yeni telefon, yeniden kurma, hesap değiştirme). Ürün, adresindeki
+     mağazanın dosyalarında aranır; adresinde türü yazan kategori öndedir. Bulununca kopyası yazılır ve bir daha aranmaz. Bulunmayan, liste
+     yenilenene kadar yeniden aranmaz. Eskiden aranmadan "artık listede değil" deniyor, "Temizle" favoriyi hesaptan siliyordu.
+     Döner: true (kopyası yazıldı) · undefined (dosyalar iniyor) · null (dosya inmedi, bilinmiyor) · false (listede yok). */
+  let katYok = load("ir-katyok", {}), KEV = null; const ARANAN = new Set();   // aramanın istediği dosyalar: aynı anda en çok 3, kaç favori olursa olsun
+  const evAdi = u => (/^https?:\/\/(?:www\.|tr\.)?([^/?#]+)/i.exec(String(u)) || [])[1];
+  function katAra(u) {
+    if (katSnap[u]) return true;
+    if (!KEV) { KEV = {}; Object.keys(BRANDS).forEach(k => { const h = evAdi(BRANDS[k].url); if (h) KEV[h.toLowerCase()] = k; }); }
+    const s2 = KEV[(evAdi(u) || "").toLowerCase()]; if (!s2) return false;
+    if (katYok[u] === katKey()) return false;
+    const g = gizliBul(u); if (g) return false; if (g === undefined) return undefined;
+    if (!window.KATINDEX) { katIndex(); return KS.index === "bad" ? null : undefined; }
+    const ad = " " + kokAd(u) + " ", puan = p => (SYN_AD[p] || (SYN_AD[p] = kokAd(p + " " + (SYN[p] || "") + " " + PMAP[p].name).split(" ").filter(w => w.length > 2))).some(w => ad.includes(" " + w)) ? 1 : 0;
+    let istek = 0, bozuk = false;
+    for (const [p] of katCats(s2).map(e => [e[0], puan(e[0])]).sort((a, b) => b[1] - a[1])) for (let i = 1; i <= katParca(s2, p); i++) {
+      const d = katVar(s2, p, i);
+      if (!d) { if (KS[katAd(s2, p, i)] === "bad" || KS[katAd(s2, p, i)] === "ok") { bozuk = true; continue; } istek++; const dosya = katAd(s2, p, i); ARANAN.forEach(n => { if (KS[n] !== "load") ARANAN.delete(n); });
+        if (ARANAN.size >= 3) return undefined; ARANAN.add(dosya); katLoad(dosya); continue; }
+      if (!d._u) d._u = new Map(d.r.map((a, j) => [d.ub + a[3], j]));
+      if (d._u.has(u)) { katNot(katPart(s2, p, d)[d._u.get(u)], true); return true; }
+    }
+    if (istek) return undefined;
+    if (bozuk) return null;
+    const v = katKey(); Object.keys(katYok).forEach(k => { if (katYok[k] !== v) delete katYok[k]; }); katYok[u] = v; save("ir-katyok", katYok);
+    return false;
+  }
+  const SYN_AD = {}, kokAd = t => String(t).toLocaleLowerCase("tr").replace(/[çğıöşü]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" })[c]).replace(/[^a-z0-9]+/g, " ").trim();
   // Kopyası duran ürünün GÜNCEL hâli: katalog dosyası yüklenir, ürün hâlâ oradaysa canlı kayıt döner (kopyadaki fiyat gösterilmez)
   function katCanli(u) {
-    const v = katSnap[u];
+    const v = katSnap[u] || (katAra(u) === true && katSnap[u]);
     if (v && v.p && BRANDS[v.s]) { if (!katNeed(v.s, v.p, 0)) return null; katRows(v.s, v.p); const x = KBYID[pidOf(u)]; if (x) return x.tuk ? null : x; }
     return gizliBul(u) || null;
   }
-  const katBekliyor = u => { const v = katSnap[u]; return (!!v && !!v.p && katYukleniyor(v.s, v.p)) || gizliBul(u) === undefined; };
+  const katBekliyor = u => { const v = katSnap[u]; if (!v && katAra(u) === undefined) return true; return (!!v && !!v.p && katYukleniyor(v.s, v.p)) || gizliBul(u) === undefined; };
   /* Aynı ürünün daha ucuzu başka mağazadaysa ürün hiçbir listede görünmez (tools/feed/ayni.js). Favoride, sepette, kombinde ya da
      paylaşılan bağlantıda duruyorsa kendi mağazasının güncel fiyatı ve stoğuyla çalışmayı sürdürür: kaydı gizli.js'ten okunur.
      Dosya yalnızca bir ürün listelerde bulunamayınca iner. Döner: ürün, null (yok) ya da undefined (iniyor). */
@@ -1337,7 +1370,7 @@
   function gizliBul(u) { const m = gizliMap(); return m ? m[u] || null : m; }
   function gizliId(id) { const m = gizliMap(); return m ? KBYID[id] || null : m; }
   // Ürünün dosyası internet yüzünden inmediyse bilinmez: "listede yok" ya da "stokta yok" denmez, favoriden temizlenmez
-  const katBilinmez = u => { const v = katSnap[u]; if (KS.index === "bad" || KS.gizli === "bad") return true; if (!v || !v.p) return false; for (let i = 1; i <= katParca(v.s, v.p); i++) if (KS[katAd(v.s, v.p, i)] === "bad") return true; return false; };
+  const katBilinmez = u => { const v = katSnap[u]; if (KS.index === "bad" || KS.gizli === "bad") return true; if (!v) return katAra(u) === null; if (!v.p) return false; for (let i = 1; i <= katParca(v.s, v.p); i++) if (KS[katAd(v.s, v.p, i)] === "bad") return true; return false; };
   const katSnapRow = u => { const v = katSnap[u]; if (!v) return null; const x = Object.assign({ u }, v); if (x.sz) x.sz = x.sz.slice(); anlUygula(x); anlTutar(x); x.id = pidOf(u); return bedenAyikla(x); };
 
   /* Fiyat takibi kutusu: yalnızca Dipbu'nun kendi ölçümleri yazılır, mağazanın iddiası değil. */
@@ -1349,7 +1382,7 @@
       const once = x.onc > x.eff ? x.onc : x.r30;
       r.push('<li class="onayli">' + I.dmark + "<span><b>Fiyatı düştü</b>" +
         (once > x.eff ? ": " + tlx(once) + " → <b>" + tlx(x.eff) + "</b>" : "") +
-        (x.dd >= 0 ? " · " + gun(x.dd) : "") + '<small>Dipbu kendi ölçümüyle doğruladı.</small></span></li>');
+        (x.dd >= 0 && !x.anlF ? " · " + gun(x.dd) : "") + '<small>Dipbu kendi ölçümüyle doğruladı.</small></span></li>');
     } else if (x.old > x.eff) {
       r.push("<li><b>Mağaza indirimi.</b> Eski fiyat mağazanın beyanıdır, Dipbu doğrulamadı.</li>");
     }
@@ -1359,7 +1392,7 @@
       r.push("<li><b>" + x.tk + " gündür</b> takipte · " + (x.eff <= enAz + 0.005 ? "şu anki fiyat <b>en düşüğü</b>" : "en düşük: <b>" + tlx(enAz) + "</b>") + "</li>");
     }
     // 3) Onay satırında yazılmadıysa düşüş/sabitlik/artış
-    if (!x.ger && x.dd >= 0 && x.onc > x.now) r.push("<li>" + (x.dd === 0 ? "Bugün" : x.dd + " gün önce") + " " + tlx(x.onc) + " → " + tlx(x.now) + " düştü.</li>");
+    if (!x.ger && !x.anlF && x.dd >= 0 && x.onc > x.now) r.push("<li>" + (x.dd === 0 ? "Bugün" : x.dd + " gün önce") + " " + tlx(x.onc) + " → " + tlx(x.now) + " düştü.</li>");
     else if (x.sbt >= 7) r.push("<li>Fiyat " + x.sbt + " gündür aynı.</li>");
     if (x.zam) r.push("<li>Son 30 günde fiyat artışı oldu.</li>");
     return r.length ? '<div class="it-track"><h3>Fiyat takibi</h3><ul>' + r.join("") + "</ul></div>" : "";
@@ -2765,7 +2798,7 @@
       return '<div class="crow' + (r.ok ? "" : " off") + '">' +
         '<span class="cimg">' + im(x ? x.img : r.c.img) + "</span>" +
         '<span class="cbody"><b>' + (x ? '<a class="cad" href="' + itemHref(x) + '">' + esc(x.n) + "</a>" : esc(r.c.n || "Bu ürün artık listede yok")) + "</b>" +
-        '<span class="cmeta">' + beden + (r.ok ? "" : "<em>" + (katBilinmez(r.c.u) ? "Şu an denetlenemedi" : x ? "Stokta görünmüyor" : "Artık listede yok") + "</em>") + "</span>" +
+        '<span class="cmeta">' + beden + (r.ok ? "" : "<em>" + (katBilinmez(r.c.u) ? "Şu an denetlenemedi" : !x && katBekliyor(r.c.u) ? "Yükleniyor…" : x ? "Stokta görünmüyor" : "Artık listede yok") + "</em>") + "</span>" +
         (x ? '<span class="cprice">' + tlx(x.eff) + (r.ok && ref > x.eff ? " <s>" + tlx(ref) + "</s>" : "") + (x.eff < x.now ? "<i>Sepette</i>" : "") + "</span>" +
           '<a class="cgor" ' + storeAttrs(x) + ">" + esc(BRANDS[x.s].name) + " mağazasında gör" + I.ext + "</a>" : "") + "</span>" +
         '<button class="clear-btn" data-cart-del="' + esc(r.c.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="Sepetten çıkar">' + I.x + "</button></div>";
@@ -3868,7 +3901,7 @@
     UYE = null; lsSil(); if (cerezKalsin && cerez !== null) save("ir-consent", cerez);   // çerez kararı tarayıcınındır, hesabın değil
     if (AI_BEKLEYEN) { AI_BEKLEYEN.iptal = 1; AI_BEKLEYEN = null; }
     if (AVT) avTaraDur(AVT);
-    KISILER = []; KOMBINLER = []; ALARM = []; ALARM_DIS = []; HAK = null; likeP = {}; likeAn = null; seenP = []; taste = { c: {}, b: {}, z: {}, f: [], t: 0 }; katSnap = {}; AITER = { mag: "", beden: {} };
+    KISILER = []; KOMBINLER = []; ALARM = []; ALARM_DIS = []; HAK = null; likeP = {}; likeAn = null; seenP = []; taste = { c: {}, b: {}, z: {}, f: [], t: 0 }; katSnap = {}; katYok = {}; AITER = { mag: "", beden: {} };
     GORDU = null; TERCIH = null; TASLAK = null; KISI_ODAK = ""; alarmTaslak = null; tmpPerks = null; sira = null; autoRes = null; KSP = null; SECL = null;
     KOMBIN = null; FOTO_BEKLER = null; MANKEN_DURUM = null; AV_M = null; AV_KB = null; AV_DON = null; GIRIS_BEK = null; GIRIS_IS = null; JETON_SONRA = null; ABONE = null; davetUygula.calisti = 0;
     BIL = { at: 0, okundu: 0, ac: [], l: [] }; bilSorgu = null; BIL_ZIYARET = null;
@@ -3947,7 +3980,6 @@
     uyeSilPencere.t = Date.now();
     openSheet('<div class="uyesil-s"><h2 id="sheet-t">Hesabın silinsin mi?</h2><p class="uyesil-say">' + uyeSilMetin(UYE.taban) + "</p>" +
       '<button class="btn accent block" data-uye-sil-onay>Hesabımı kalıcı olarak sil</button><button class="btn line block" data-close-sheet>Vazgeç</button></div>');
-    requestAnimationFrame(() => { const v = document.querySelector("#sheet .uyesil-s [data-close-sheet]"); if (v) v.focus(); });   // klavyede ilk odak silme düğmesinde olmasın
     uyeCagir("GET", "/uye/veri").then(r => { const el = document.querySelector("#sheet .uyesil-say"); if (el && r && r.veri) el.innerHTML = uyeSilMetin(r.veri); });
   }
   const SAGLAYICI_AD = { google: "Google", apple: "Apple" };
@@ -8802,7 +8834,9 @@
     }
     return ayni;
   }
-  const SILEN = "[data-sohbet-sil],[data-kisi-sil],[data-kisi-temizle],[data-av-sil-onay],[data-uye-sil-onay]";   // ilk düğme siliyorsa açılışta odak ona değil pencereye verilir
+  /* Parmakla kullanırken kodun verdiği odakta siyah halka çizilmez (iPhone çiziyordu); klavyeye dokununca geri gelir */
+  document.addEventListener("pointerdown", e => document.documentElement.classList.toggle("dok", e.pointerType !== "mouse"), true);
+  document.addEventListener("keydown", e => { if (e.key === "Tab") document.documentElement.classList.remove("dok"); }, true);
   function openSheet(html) {
     closeSheet(true);
     lastFocus = document.activeElement;
@@ -8812,7 +8846,7 @@
     document.body.appendChild(el);
     document.body.classList.add("sheet-open");
     pencereKaydi();
-    requestAnimationFrame(() => { el.classList.add("open"); let f = el.querySelector("button,a"); if (f && f.matches(SILEN)) { f = el.querySelector(".sheet"); f.tabIndex = -1; f.style.outline = "none"; } if (f) f.focus(); });
+    requestAnimationFrame(() => { el.classList.add("open"); const f = el.querySelector(".sheet"); f.tabIndex = -1; f.style.outline = "none"; f.focus({ preventScroll: true }); });   // odak pencerenin kendisinde: ilk düğmede ya da üründe siyah halka çıkmasın (iPhone), silen düğme Enter'la seçilmesin
     return el;                                      // el.don: pencereye geri dönülünce çağrılır (pencereDon)
   }
   function closeSheet(instant, sure) {

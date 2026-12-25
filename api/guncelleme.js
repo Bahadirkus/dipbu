@@ -72,3 +72,19 @@ export async function gunduzTik(env, D, simdi = Date.now(), cek = fetch) {
   const yaz = async o => { S = Object.assign({ an, t: simdi }, o); await D.ayarYaz("gunduz", JSON.stringify(S)); return S; };
   try { const y = await cek(GECE + "/dispatches", { method: "POST", headers: baslik(env), body: JSON.stringify({ ref: "main", inputs: { tazele: "1" } }) }); return yaz({ hata: y.ok ? "" : "GitHub HTTP " + y.status }); } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
 }
+
+/* Saatlik yoklama (beden.yml yokla=1): mağaza sepet fiyatını iki okuma arasında değiştirdiyse aynı gün düzelsin (24 Aralık 2026: Linens). TR 08:00-09:45, 13:10-16:45 ve
+   18:20-22:50; gece yarısı ve 12:24 yenilemesine karışmaz. Süren ya da bekleyen okuma varsa başlatılmaz (yoksa sırada bekleyeni düşürürdü). Kullanıcıların açtığı ürünlerde
+   sunucunun okuduğu tutarlar da gönderilir (yalnız ürün adresi ve tutar): önce onlara bakılır. "yokla" ayarı. */
+export async function yoklaTik(env, D, simdi = Date.now(), cek = fetch) {
+  const tr = new Date(simdi + 3 * SAAT), dk = tr.getUTCHours() * 60 + tr.getUTCMinutes(); if (!D || !env.GITHUB_ANAHTAR || ![[480, 585], [790, 1005], [1100, 1370]].some(x => dk >= x[0] && dk <= x[1])) return null;
+  let S = {}; try { S = JSON.parse(await D.ayarOku("yokla")) || {}; } catch (e) {} if (simdi - (S.bas || 0) < 55 * 60e3) return S;
+  const yaz = async o => { Object.assign(S, o, { t: simdi }); await D.ayarYaz("yokla", JSON.stringify(S)); return S; }, bas = baslik(env);
+  try {
+    const r = await cek(GECE + "/runs?branch=main&per_page=20", { headers: bas }); if (!r.ok) return yaz({ hata: "GitHub HTTP " + r.status });
+    if (((await r.json()).workflow_runs || []).some(x => x.status !== "completed" && simdi - Date.parse(x.created_at) < 6 * SAAT)) return S;
+    const canli = JSON.stringify(await D.anlikSon(Math.max(S.bas || 0, simdi - 3 * SAAT)));
+    const y = await cek(GECE + "/dispatches", { method: "POST", headers: bas, body: JSON.stringify({ ref: "main", inputs: { yokla: "1", canli } }) });
+    return yaz(y.ok ? { bas: simdi, hata: "" } : { hata: "GitHub HTTP " + y.status });
+  } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
+}

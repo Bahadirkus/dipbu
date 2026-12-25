@@ -58,6 +58,13 @@ k = kur(); await k.tik("18:07:05", {}); bak("anahtar yoksa sınav da yok", !k.S.
   await tik("09:37:00"); await tik("11:07:00"); await tik("12:24:00"); await tik("20:07:00"); await tik("10:07:00", {}); bak("gündüz: saat dışında, 12:24 yenilemesine yakın ve anahtarsız başlatmaz", S.bas === 0, S.bas);
   await tik("10:07:00"); await tik("10:24:00"); await tik("10:37:00"); await tik("17:07:00"); await tik("18:07:00"); bak("gündüz: 10:07 ve 17:07'de birer kez başlatır", S.bas === 2, S.bas);
   A.gunduz = ""; S.kopuk = 1; await tik("10:07:00"); S.kopuk = 0; await tik("10:24:00"); bak("gündüz: GitHub'a ulaşılamazsa sonraki uyanışta başlatır", S.bas === 3, S.bas); }
+// --- Saatlik yoklama (yoklaTik) ---
+{ const A = {}, S = { isler: [], gon: [], kod: 204 }, D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; }, anlikSon: async t => { S.t = t; return [["https://www.linens.com.tr/a", 4795]]; } };
+  const tik = (s, env = { GITHUB_ANAHTAR: "x" }) => W.yoklaTik(env, D, T(GUN + s), async (u, i) => { if (S.kopuk) throw 0; if (u.includes("/runs")) return Response.json({ workflow_runs: S.isler }); S.gon.push(JSON.parse(i.body).inputs); return new Response(null, { status: S.kod }); });
+  for (const s of ["00:24:00", "03:07:00", "07:37:00", "10:07:00", "11:37:00", "12:24:00", "13:07:00", "17:07:00", "23:07:00"]) await tik(s); await tik("13:24:00", {}); bak("yoklama: gece, 12:24 ve toplu okuma saatlerinde ve anahtarsız başlatmaz", !S.gon.length, S.gon);
+  S.isler = [{ status: "in_progress", created_at: new Date(T(GUN + "13:00:00")).toISOString() }]; await tik("13:24:00"); bak("yoklama: süren okuma varken başlatmaz", !S.gon.length);
+  S.isler = []; await tik("13:24:00"); await tik("13:37:00"); await tik("14:07:00"); await tik("14:24:00"); bak("yoklama: saatte bir başlatır, canlı okunan ürünleri gönderir", S.gon.length === 2 && S.gon[0].yokla === "1" && JSON.parse(S.gon[0].canli)[0][1] === 4795 && S.t === T(GUN + "13:24:00"), S.gon);
+  S.kopuk = 1; await tik("15:24:00"); S.kopuk = 0; await tik("15:37:00"); bak("yoklama: GitHub'a ulaşılamazsa sonraki uyanışta başlatır", S.gon.length === 3); }
 // --- Gece sayfa okuması (geceTik) ---
 { const gk = () => { const A = {}, S = { isler: [], kod: 204, bas: 0 }, D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; } };
     const cek = async (u, i) => { if (S.kopuk) throw 0; if (u.includes("/runs")) return Response.json({ workflow_runs: S.isler }); if (i.method === "POST" && u.includes("beden.yml/dispatches") && !JSON.parse(i.body).inputs) S.bas++; return new Response(null, { status: S.kod }); };

@@ -1,25 +1,29 @@
 /* A hesabı → çıkış → girişsiz → B hesabı → yeniden A hesabı, ve Plus'ın hesaplar arasında taşınması. Android emülatöründe, sunucu yerine
    uygulamanın içindeki taklitle: gerçek hesap açılmaz, gerçek satın alma yapılmaz. A'nın her bilgisinde tanınan bir sözcük vardır; çıkıştan sonra
    bu sözcükler ne ekranda ne telefonun kayıtlarında ne de B'nin hesabında bulunabilir. Bütün kişiler ve adresler uydurmadır. */
-const SUNUCU = `(()=>{ if(window.__sh)return; const f=window.fetch, AN="__sh", bos=(ad,ep)=>({ad,ep,veri:{},surum:1,soh:[],sohS:1,jeton:0,plus:false});
+export const SUNUCU = `(()=>{ if(window.__sh)return; const f=window.fetch, AN="__sh", bos=(ad,ep)=>({ad,ep,veri:{},surum:1,soh:[],sohS:1,jeton:0,plus:false});
   let S; try{S=JSON.parse(sessionStorage.getItem(AN))}catch(e){} S=window.__sh=S||{A:Object.assign(bos("Ayça","ayca@example.com"),{jeton:83,plus:true}),B:Object.assign(bos("Baran","baran@example.com"),{jeton:2}),cagri:[],tasi:0,agYok:0};
   const yaz=()=>sessionStorage.setItem(AN,JSON.stringify(S)); S.yaz=yaz; Object.defineProperty(S,"yaz",{enumerable:false,value:yaz});
   const Y=(o,s)=>{yaz();return Promise.resolve(new Response(JSON.stringify(o),{status:s||200,headers:{"content-type":"application/json"}}))};
-  const hak=h=>h?{uye:true,plus:h.plus,plusBitis:h.plus?Date.now()+2e9:0,plusUrun:h.plus?"plus_aylik":"",plusYer:h.plus?"android":"",jeton:0,manken:{kalan:h.jeton,sinir:h.plus?100:3,ek:0,yenilenme:Date.now()+4e8},foto:{kalan:50,sinir:50,yenilenme:Date.now()+4e7},odeme:true}
+  const hak=h=>h?{uye:true,plus:h.plus,plusBitis:h.plus?Date.now()+2e9:0,plusUrun:h.plus?h.urun||"plus_aylik":"",plusYer:h.plus?"android":"",jeton:0,manken:{kalan:h.jeton,sinir:h.plus?100:3,ek:0,yenilenme:Date.now()+4e8},foto:{kalan:50,sinir:50,yenilenme:Date.now()+4e7},odeme:true}
     :{uye:false,plus:false,jeton:0,manken:{kalan:0,sinir:0,ek:0,yenilenme:Date.now()+4e8},foto:{kalan:5,sinir:5,yenilenme:Date.now()+4e7},odeme:true};
   window.fetch=function(u,o){const a=String(u&&u.url||u); if(!/dipbu\\.app\\/api\\//.test(a))return f.apply(this,arguments);
-    const m=(o&&o.method||"GET").toUpperCase(),y=a.replace(/^https:\\/\\/[^/]+(\\/api)?/,"").split("?")[0],g=()=>{try{return JSON.parse(o.body)}catch(e){return {}}},H=o&&o.headers||{},k=String(H.authorization||H.Authorization||"").replace("Bearer oturum-",""),h=S[k]||null; S.cagri.push(k+" "+m+" "+y); if(S.cagri.length>400)S.cagri.shift();
+    const m=(o&&o.method||"GET").toUpperCase(),y=a.replace(/^https:\\/\\/[^/]+(\\/api)?/,"").split("?")[0],g=()=>{try{return JSON.parse(o.body)}catch(e){return {}}},H=o&&o.headers||{},k=String(H.authorization||H.Authorization||"").replace("Bearer oturum-",""),h=S[k]||null; if(S.kes)return Promise.reject(new TypeError("Failed to fetch")); S.cagri.push(k+" "+m+" "+y); if(S.cagri.length>400)S.cagri.shift();
     if(y==="/uye/giris"){const t=S[g().token];return Y({oturum:"oturum-"+g().token,uye:{ad:t.ad,eposta:t.ep,saglayici:"google"},hak:{durum:hak(t)}})}
     if(/^\\/uye\\//.test(y)&&!h)return Y({hata:"Oturum geçersiz.",oturum:false},401);
     if(y==="/uye/veri"){if(m==="GET")return Y({veri:h.veri,surum:h.surum,uye:{ad:h.ad,eposta:h.ep,saglayici:"google"}}); const b=g(); if(b.taban!==h.surum)return Y({cakisma:true,veri:h.veri,surum:h.surum},409); h.veri=b.veri;h.surum++;return Y({surum:h.surum})}
     if(y==="/uye/sohbet"){const b=g(),gel=(b.yaz||[]).map(x=>x.id); h.soh=h.soh.filter(x=>!gel.includes(x.id)&&!(b.sil||[]).includes(x.id)).concat(b.yaz||[]); h.sohS++; return Y({surum:h.sohS,yaz:h.soh.filter(x=>!gel.includes(x.id)),sil:b.sil||[]})}
     if(y==="/hak/geriyukle"){const b=g(); S.sor=(S.sor||[]).concat(b.sor?"sor":"tasi"); if(b.sor)return Y({hata:"Dipbu Plus başka bir Dipbu hesabında açık.",baska:true,hesap:"a***@example.com"},400); S.A.plus=false;h.plus=true;h.jeton=100;return Y({durum:hak(h),sayi:1})}
+    if(y==="/hak/satin"){const b=g();S.satis=(S.satis||[]).concat(b.urun);if(/^plus/.test(b.urun)){h.plus=true;h.urun=b.urun}else h.jeton+=+b.urun.split("_")[1];return Y({durum:hak(h)})}
+    if(y==="/manken"&&m==="POST"){const b=g();if(b.varsa)return Y({});if(!h||h.jeton<1)return Y({limit:true,odeme:true,hata:"Jetonun bitti.",durum:hak(h)},429);return Y({hata:"Görsel oluşturulamadı."},502)}
     if(y.indexOf("/hak")===0)return Y(hak(h));
     if(y==="/avatar"||y.indexOf("/avatar/")===0)return Y({ok:true});
     if(y==="/bildir"||y.indexOf("/bildirim")===0)return Y({ok:true,l:[]});
     if(y==="/uye/galeri")return Y({l:h.gal||[]});
     if(/^\\/uye\\//.test(y))return Y({hata:"yok"},404);   // uydurma oturumla gerçek sunucuya gidilmez
-    return f.apply(this,arguments)}; })()`;
+    return f.apply(this,arguments)};
+  // Görsellerim'deki görselin adresi gerçek sunucuda yok: yerine düz bir görsel konur
+  window.addEventListener("error",e=>{const i=e.target;if(i&&i.tagName==="IMG"&&/\\/manken\\/0{24}/.test(i.src)){e.stopImmediatePropagation();const c=document.createElement("canvas");c.width=60;c.height=80;const g=c.getContext("2d");g.fillStyle="#bbb";g.fillRect(0,0,60,80);i.src=c.toDataURL()}},true); })()`;
 const A_IZ = "ayça|ayca@|nilüfer|papatya|mor yağmurluk|avatar-ayca|5321234567", B_IZ = "baran|kerem";
 
 export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, say, kap, tus }) {
@@ -32,14 +36,15 @@ export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, sa
   // Telefonun kayıtlarında ve ekranlarda aranan sözcük: bulunduğu yerlerin listesi döner
   const kayitta = (iz, ek = []) => p.js(`(()=>{const r=new RegExp(${J(iz)},"i"),e=${J(ek)},l=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k)||"";if(r.test(v.toLocaleLowerCase("tr"))||r.test(v)||e.some(x=>v.includes(x)))l.push(k)}for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i),v=sessionStorage.getItem(k)||"";if(k!=="__sh"&&(r.test(v)||e.some(x=>v.includes(x))))l.push("oturum:"+k)}return l.join(" ")})()`);
   const metin = () => p.js("(()=>{const a=document.getElementById('app');return (a.innerText+' '+[...a.querySelectorAll('input,textarea,select')].filter(e=>e.type!=='checkbox'&&e.type!=='radio').map(e=>e.value).join(' ')).replace(/\\s+/g,' ')})()");
-  const EKRAN = ["#/", "#/profil", "#/adres", "#/favoriler", "#/favoriler?s=kombin", "#/sepet", "#/ara", "#/ai", "#/bildirimler"];
-  const gez = async (iz, ad) => { const re = new RegExp(iz, "i"), l = [], g = {}; for (const h of EKRAN) { await git(h); await bekle(400); if (h === "#/ara") { await dokun(p, "#pq"); await bekle(1000); } let t = await metin(); if (h === "#/ara") await p.js("document.activeElement.blur()"); if (h === "#/ai" && await say("[data-sohbetler]")) { if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } await dokun(p, "[data-sohbetler]"); await bekle(1200); t += " " + await sayfa(); await kap(); } g[h] = t; const m = re.exec(t.toLocaleLowerCase("tr")) || re.exec(t); if (m) l.push(h + " «" + m[0] + "»"); if (/profil|favoriler$|sepet/.test(h)) await ekran(ad + h.replace(/\W+/g, "-")); } return { l, g }; };
+  const EKRAN = ["#/", "#/profil", "#/adres", "#/favoriler", "#/favoriler?s=kombin", "#/sepet", "#/ara", "#/ai", "#/bildirimler", "#/gorseller"];
+  const gez = async (iz, ad) => { const re = new RegExp(iz, "i"), l = [], g = {}; for (const h of EKRAN) { await git(h); await bekle(400); if (h === "#/ara") { await dokun(p, "#pq"); await bekle(1000); } if (h === "#/gorseller") { await bekle(1500); await p.js("[...document.querySelectorAll('.gal-g')].forEach(e=>e.append(' '+e.getAttribute('aria-label')))"); } let t = await metin(); if (h === "#/ara") await p.js("document.activeElement.blur()"); if (h === "#/ai") { if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } } if (h === "#/ai" && await say("[data-sohbetler]")) { await dokun(p, "[data-sohbetler]"); await bekle(1200); t += " " + await sayfa(); await kap(); } g[h] = t; const m = re.exec(t.toLocaleLowerCase("tr")) || re.exec(t); if (m) l.push(h + " «" + m[0] + "»"); if (/profil|favoriler$|sepet|gorseller/.test(h)) await ekran(ad + h.replace(/\W+/g, "-")); } return { l, g }; };
 
   await p.js("localStorage.setItem('__yedek',JSON.stringify(Object.assign({},localStorage)));localStorage.removeItem('ir-uye');localStorage.removeItem('ir-hak')"); await p.js("sessionStorage.removeItem('__sh')"); const yedek = await p.js("localStorage.getItem('__yedek')");
   try {
     // Temiz başlangıç: önceki bölümlerin bilgisi karışmasın
     await p.js("['ir-addr','ir-kisiler','ir-fav','ir-like','ir-likep','ir-saved','ir-kombinler','ir-sohbet','ir-sohbet-es','ir-ai','ir-cart','ir-recent','ir-seenp','ir-taste','ir-alarm','ir-swiped','ir-bil','__yedek'].forEach(k=>localStorage.removeItem(k))"); await yenile();
     const ilk = JSON.parse(await p.js("JSON.stringify(Object.keys(localStorage).sort())"));
+    await p.js("(()=>{const S=window.__sh;S.A.gal=[{id:'0'.repeat(24)+'0000000a',at:Date.now(),tur:'manken',u:{id:'x1',s:'koton',p:'elbise',u:'https://www.koton.com/x',n:'Papatya desenli elbise',b:'Koton'}}];S.yaz()})()");
     await giris("A"); ok("hesaplar: A girer", (await durum()) === "ayca@example.com");
     // A'nın bilgileri, uygulamanın kendi kayıt biçiminde; sayfa yenilenince uygulama bunları okuyup hesaba yazar
     const u = JSON.parse(await p.js("JSON.stringify((window.DEALS||[]).filter(x=>x.u&&x.img&&x.sz&&x.sz.length&&!x.yok).slice(0,2).map(x=>({u:x.u,sz:x.sz[0],eff:x.eff})))")), URUN = u.map(x => x.u);
@@ -53,6 +58,7 @@ export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, sa
     await yenile(); await kadar(async () => /Nilüfer/.test(await sh("A.veri")) && /sayca1/.test(await sh("A.soh")), 20000);
     const a1 = await gez(A_IZ, "60-A"); const g = a1.g;
     ok("hesaplar: A'nın bilgileri A'dayken görünür", /Ayça/.test(g["#/profil"]) && /Nilüfer/.test(g["#/profil"]) && /papatya/i.test(g["#/adres"]) && /Ayçanın/.test(g["#/favoriler?s=kombin"]) && /mor yağmurluk/.test(g["#/ara"]) && /Ayçanın düğün/.test(g["#/ai"]), JSON.stringify({adres:g["#/adres"].slice(-160),kombin:g["#/favoriler?s=kombin"].slice(0,200),ara:g["#/ara"].slice(0,200),ai:g["#/ai"].slice(-200)}));
+    ok("hesaplar: A'nın görseli Görsellerim'de", /papatya/i.test(g["#/gorseller"]), g["#/gorseller"].slice(0, 120));
     ok("hesaplar: A'nın kişileri, favorisi, kombini ve sohbeti hesabına yazılır", ["Nilüfer", "avatar-ayca", "kmbayca", URUN[0]].every(x => a1 && x) && /Nilüfer/.test(await sh("A.veri")) && /avatar-ayca/.test(await sh("A.veri")) && /kmbayca/.test(await sh("A.veri")) && (await sh("A.veri")).includes(URUN[0]) && /sayca1/.test(await sh("A.soh")));
     // Çıkmadan hemen önce yapılan değişiklik de hesaba gitmeli
     await git("#/", "#app .pcard [data-like]"); const son = await p.js("(()=>{const b=[...document.querySelectorAll('#app .pcard [data-like]')].find(b=>!/true/.test(b.getAttribute('aria-pressed')));if(!b)return '';const o=JSON.parse(localStorage.getItem('ir-like')||'[]');b.click();return (JSON.parse(localStorage.getItem('ir-like')||'[]').find(x=>!o.includes(x)))||''})()"); await bekle(150); await p.js("document.querySelectorAll('#sheet [data-close-sheet]').forEach(b=>b.click())"); await cikis();
@@ -61,13 +67,19 @@ export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, sa
 
     // Girişsiz: ne ekranda ne telefonda
     const URUNLER = URUN.concat(son || []), k1 = await kayitta(A_IZ, URUNLER), e1 = await gez(A_IZ, "61-girissiz"); ok("hesaplar: çıkınca telefonda A'nın bilgisi kalmaz", !k1, k1); ok("hesaplar: çıkınca hiçbir ekranda A'nın bilgisi görünmez", !e1.l.length, e1.l.join(" · "));
+    ok("hesaplar: çıkınca Görsellerim boş, giriş ister", /Giriş yap/.test(e1.g["#/gorseller"]) && !await say(".gal-g"), e1.g["#/gorseller"].slice(0, 120));
     const art = ["ir-hak", "ir-uye", "ir-alarm", "ir-taste", "ir-bil"].filter(k => !ilk.includes(k)), kalan = await p.js(`${J(art)}.filter(k=>{const v=localStorage.getItem(k);return v&&!/^(null|\\[\\]|\\{\\})$/.test(v)&&!(k==="ir-hak"&&!/"uye":true/.test(v))&&!(k==="ir-uye"&&v==="null")&&!(k==="ir-taste"&&/"c":\\{\\},"b":\\{\\}/.test(v))&&!(k==="ir-bil"&&/"l":\\[\\]/.test(v))}).join(" ")`); ok("hesaplar: çıkınca Plus, jeton, alarm ve bakılanlardan öğrenilen kalmaz", !kalan, kalan);
     ok("hesaplar: çıkınca sepet ve favoriler boş", !/\d+ ürün/.test(e1.g["#/sepet"]) && /Ürünler\s*0/.test(e1.g["#/favoriler"]), e1.g["#/favoriler"].slice(0, 60) + " · " + e1.g["#/sepet"].slice(0, 80));
     await yenile(); const e2 = await gez(A_IZ, "62-acilis"); ok("hesaplar: uygulama yeniden açılınca da A'dan iz yok", !e2.l.length && !await kayitta(A_IZ, URUNLER), e2.l.join(" · "));
 
     // B hesabı
-    await p.js("(()=>{const S=window.__sh;S.B.veri={kisiler:[{id:'kbaran',ad:'Kerem',k:'erkek',g:['L'],a:[],c:[],m:[]}]};S.B.surum++;S.yaz()})()"); await giris("B"); const b = await gez(A_IZ, "63-B");
+    // B'nin hesabında üç favori, yalnız adresleriyle: ana listede olmayan, yalnız mağaza dosyalarında duran ürünler (yeni telefonda böyle iner)
+    const uzak = []; for (const d of ["koton-elbise", "hotic-bot", "puma-tisort"]) try { const w = {}; new Function("window", await (await fetch("https://dipbu.app/data/katalog/" + d + ".js")).text())(w); const k = Object.values(w.KATALOG)[0], hepsi = k.r.map(a => k.ub + a[3]), v = await p.js(`(()=>{const s=new Set((window.DEALS||[]).map(x=>x.u));return ${J(hepsi.slice(-60))}.find(u=>!s.has(u))||''})()`); if (v) uzak.push(v); } catch (e) { console.log("    " + d + ": " + e.message); }
+    await p.js(`(()=>{const S=window.__sh;S.B.veri={like:${J(uzak)},kisiler:[{id:'kbaran',ad:'Kerem',k:'erkek',g:['L'],a:[],c:[],m:[]}]};S.B.surum++;S.yaz()})()`); await giris("B"); const b = await gez(A_IZ, "63-B");
+    await git("#/favoriler"); await kadar(async () => await say("#app .pcard") >= uzak.length, 60000); await bekle(1500); await ekran("63b-uzak-favori"); const uf = await metin(), un = await say("#app .pcard");
+    ok("hesaplar: hesaptan yalnız adresiyle gelen favoriler görünür, \"listede değil\" yazmaz", uzak.length > 0 && un === uzak.length && !/listede değil|yüklenemedi/.test(uf) && new RegExp("Ürünler\\s*" + uzak.length).test(uf), un + "/" + uzak.length + " · " + uf.slice(0, 260));
     ok("hesaplar: B kendi bilgisini görür", /Baran/.test(b.g["#/profil"]) && /Kerem/.test(b.g["#/profil"]), b.g["#/profil"].slice(0, 160)); ok("hesaplar: B'de A'nın hiçbir bilgisi görünmez", !b.l.length, b.l.join(" · "));
+    ok("hesaplar: B'nin Görsellerim'i boş", /Henüz görselin yok/.test(b.g["#/gorseller"]), b.g["#/gorseller"].slice(0, 120));
     const bv = await sh("B"); ok("hesaplar: A'nın bilgisi B'nin hesabına yazılmaz", !new RegExp(A_IZ, "i").test(bv) && !URUNLER.some(x => bv.includes(x)), bv.slice(0, 200)); ok("hesaplar: B'de A'nın Plus'ı ve jetonu görünmez", !/83/.test(b.g["#/profil"].slice(0, 200)) && await p.js("!(DIPBU_TEST.hak.durum()||{}).plus"), b.g["#/profil"].slice(0, 120));
 
     // Plus başka Dipbu hesabında: önce sorulur, onaylanınca taşınır
@@ -84,7 +96,7 @@ export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, sa
     // Yeniden A
     await giris("A"); await bekle(1500); const r = await gez(B_IZ, "66-yeniden-A"), y = r.g;
     ok("hesaplar: A dönünce kişileri, favorisi, kombini ve sohbeti geri gelir", /Ayça/.test(y["#/profil"]) && /Nilüfer/.test(y["#/profil"]) && /Ayçanın/.test(y["#/favoriler?s=kombin"]) && /Ayçanın düğün/.test(y["#/ai"]) && /Ürünler\s*[1-9]/.test(y["#/favoriler"]), y["#/favoriler"].slice(0, 70) + " · " + y["#/profil"].slice(0, 160));
-    ok("hesaplar: A dönünce avatarı kişisinde durur", /avatar-ayca/.test(await p.js("localStorage.getItem('ir-kisiler')||''"))); ok("hesaplar: A'da B'nin bilgisi görünmez", !r.l.length && !await kayitta(B_IZ), r.l.join(" · "));
+    ok("hesaplar: A dönünce görseli geri gelir", /papatya/i.test(y["#/gorseller"]), y["#/gorseller"].slice(0, 100)); ok("hesaplar: A dönünce avatarı kişisinde durur", /avatar-ayca/.test(await p.js("localStorage.getItem('ir-kisiler')||''"))); ok("hesaplar: A'da B'nin bilgisi görünmez", !r.l.length && !await kayitta(B_IZ), r.l.join(" · "));
     if (/plus-tasi/.test(kod)) ok("hesaplar: Plus taşındıktan sonra A'da kapalı görünür", await p.js("!(DIPBU_TEST.hak.durum()||{}).plus"));
     ok("hesaplar: A dönünce özel alarmı geri gelir", /"koton"/.test(await p.js("localStorage.getItem('ir-alarm')||''")) && /g:M/.test(await sh("A.veri")));
     console.log("    A dönünce geri gelen: adres " + /papatya/i.test(y["#/adres"]) + " · sepet " + (await p.js("(JSON.parse(localStorage.getItem('ir-cart')||'[]')).length")) + " · son arama " + /mor yağmurluk/.test(y["#/ara"]) + " · alarm " + (await p.js("(JSON.parse(localStorage.getItem('ir-alarm')||'[]')).length")));

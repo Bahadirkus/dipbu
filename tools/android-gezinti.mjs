@@ -4,6 +4,7 @@
 // Odak kaybının nedeni: odak olayları, ekran boyu ve #app'i yeniden çizen çağrı
 import { hesap } from "./android-hesap.mjs";
 import { hesaplar, ikiParmak } from "./android-hesaplar.mjs";
+import { uyelik } from "./android-uyelik.mjs";
 const IZLE = `(()=>{if(window.__iz)return;const z=window.__iz=[],t=x=>z.length<40&&z.push(Math.round(performance.now())+" "+x);["focusin","focusout","mousedown","click","touchstart"].forEach(k=>document.addEventListener(k,e=>t(k+" "+e.target.tagName+"."+(e.target.id||e.target.className)),true));["resize","blur","focus"].forEach(k=>addEventListener(k,e=>e.target===window&&t(k+" "+innerWidth+"x"+innerHeight)));
   const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(Element.prototype,"innerHTML",{...d,set(v){if(this.id==="app")t("çizim < "+new Error().stack.split("\\n").slice(2,7).map(x=>x.trim().split("/").pop()).join(" < "));d.set.call(this,v)}})})()`;
 const para = s => { const m = String(s || "").match(/[\d.]+(?:,\d{1,2})? TL/g); return m ? m.map(x => parseFloat(x.replace(/\.|\s*TL/g, "").replace(",", "."))) : []; };
@@ -150,6 +151,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   await bol("hesap", () => hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz, say, kap, tus, klavyeKapat }));
   await bol("iki-parmak", async () => { await git("#/", KART); await bekle(2500); await kap(); /* çıkıştan sonra ilk açılıştaki bildirim sorusu gelebilir */ await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => p.js("(()=>{const i=[...document.querySelectorAll('.it-gal img,.it-img img')].find(e=>e.getClientRects().length);return !!(i&&i.complete&&i.naturalWidth)})()"), 20000); await bekle(1000); const h = await p.js("location.hash"), z = await ikiParmak({ p, bekle, kadar }, ".it-gal img,.it-img img"); await ekran("54-iki-parmak"); ok("ürün fotoğrafı iki parmakla büyür, bırakınca yerine döner", z.ok && await p.js("location.hash") === h, z.not); });
   await bol("değişim", () => hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, say, kap, tus }));
+  await bol("üyelik", () => uyelik({ p, ok, ekran, bekle, kadar, dokun, git, say, kap, tus, klavyeKapat }));
   await bol("klavye", async () => {
     const acik = () => /mInputShown=true/.test(adbS("shell", "dumpsys", "input_method"));
     await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } await dokun(p, "[data-aiform] textarea,[data-aiform] input"); await bekle(1500); const k0 = acik(); adbS("shell", "input", "text", "siyah%smont"); await bekle(5000);

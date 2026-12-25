@@ -387,7 +387,7 @@ async function readStore(cfg, kopyadan) {
     if (o.ref30 > 0) r.r30 = o.ref30;
     if (o.dusGun >= 0 && o.onceki > 0) {
       if (topluMu(TG, gun - o.dusGun, Math.round((1 - r.now / o.onceki) * 100))) { r.toplu = 1; delete r.r30; sayac.toplu++; }   // toplu yeniden fiyatlama: ölçülmüş düşüş sayılmaz
-      else { r.dd = o.dusGun; r.onc = o.onceki; const dz = ((H.dz || {})[cfg.store] || {})[r.u]; if (dz && Math.abs(Math.floor((dz * 6e4 + 3 * 3600e3 - D0) / 864e5) - (gun - o.dusGun)) <= 1) r.dz = dz; }   // saat, geçmişteki düşüş günüyle tutmuyorsa yazılmaz
+      else if (o.takip >= 1) { r.dd = o.dusGun; r.onc = o.onceki; const dz = ((H.dz || {})[cfg.store] || {})[r.u]; if (dz && Math.abs(Math.floor((dz * 6e4 + 3 * 3600e3 - D0) / 864e5) - (gun - o.dusGun)) <= 1) r.dz = dz; }   // saat, geçmişteki düşüş günüyle tutmuyorsa yazılmaz · bugün ilk kez görülen ürünün aynı günkü düşüşü onay almaz: en az bir gün izlenmiş olmalı (24 Aralık 2026, Madame Coco 16 ürün)
     }
   }
   /* Özel alarm (Dipbu Plus; gönderen tools/feed/bildir.js): fiyatı bu okumada düşen ürün gördüğümüz en düşük fiyattaysa
