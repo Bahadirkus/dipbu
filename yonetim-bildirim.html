@@ -110,7 +110,7 @@ select{width:100%}
         if (no !== sayNo) return; S = s;
         var ayni = (V.kampanyalar || []).filter(function (k) { return k.durum === "bekliyor" && gunTR(k.zaman) === gunTR(s.zaman); });
         $("say").innerHTML = "<b>" + sayi(s.cihaz) + " telefona</b>" + (s.zaman - Date.now() < 6e4 ? " hemen" : ", " + esc(neZaman(s.zaman))) + " gidecek." +
-          (f.zaman && s.zaman - f.zaman > 6e4 || !f.zaman && s.zaman - Date.now() > 6e5 ? " Gece gönderilmez." : "") + (s.sinir ? " " + sayi(s.sinir) + " kişi sınırda, onlara gitmez." : "") +
+          (s.sinir ? " " + sayi(s.sinir) + " kişi sınırda, onlara gitmez." : "") +
           (s.hedef === "deneme" ? " Şu an yalnızca test hesabı." : "") + (ayni.length ? "<br>Aynı gün planlı: " + ayni.map(function (k) { return "“" + esc(k.baslik) + "” " + saatTR(k.zaman); }).join(", ") : "");
         $("gonder").disabled = !hazir(f) || !s.kisi;
       }).catch(function (e) { if (no === sayNo) $("say").textContent = e.message; });
@@ -126,7 +126,7 @@ select{width:100%}
     $("kimeDug").textContent = acik ? "Test hesabına çevir" : "Herkese aç";
     $("kayit").innerHTML = k.length ? '<div class="tablo"><table><thead><tr><th>Bildirim</th><th>Kime</th><th>Zaman</th><th>Durum</th><th>Kişi</th></tr></thead><tbody>' + k.map(function (r) {
       return "<tr><td><b>" + esc(r.baslik) + "</b><br>" + esc(r.metin) + '<br><span class="kodlink">dipbu.app' + esc(r.yol.slice(1)) + "</span></td><td>" + esc(hedefAd(r.hedef)) + (r.deneme ? "<br>(test hesabı)" : "") + "</td><td>" + esc(tarih(r.zaman)) + "</td><td>" + DURUM[r.durum] + (r.durum === "bekliyor" || r.durum === "gidiyor" ? '<br><button class="btn line mini" data-iptal="' + r.id + '">İptal et</button>' : "") + "</td><td>" + sayi(r.kisi) + (r.sinir ? "<br>" + sayi(r.sinir) + " sınırda" : "") + (r.hata ? "<br>" + sayi(r.hata) + " ulaşmadı" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="not">Henüz gönderim yok.</p>';
-    $("sinir").textContent = (A.KAMPANYA_GUN || A.KAMPANYA_HAFTA ? "Kişi başı " + [A.KAMPANYA_GUN ? "günde en çok " + A.KAMPANYA_GUN : "", A.KAMPANYA_HAFTA ? "son 7 günde en çok " + A.KAMPANYA_HAFTA : ""].filter(Boolean).join(", ") + " kampanya bildirimi (haftalık özet dahil). " : "İstediğin kadar bildirim gönderebilirsin. ") + A.SESSIZ_BAS + ":00-0" + A.SESSIZ_BIT + ":00 arası gönderilmez, sabaha kalır.";
+    $("sinir").textContent = (A.KAMPANYA_GUN || A.KAMPANYA_HAFTA ? "Kişi başı " + [A.KAMPANYA_GUN ? "günde en çok " + A.KAMPANYA_GUN : "", A.KAMPANYA_HAFTA ? "son 7 günde en çok " + A.KAMPANYA_HAFTA : ""].filter(Boolean).join(", ") + " kampanya bildirimi (haftalık özet dahil). " : "İstediğin saatte, istediğin kadar bildirim gönderebilirsin.");
   }
   function yukle() { return cagir("ozet").then(function (j) { V = j; try { sessionStorage.setItem("dipbu-yonetim", P); } catch (e) {} $("giris").hidden = true; $("sayfa").hidden = false;
     if (!$("z2").value) { var t = Date.parse(gunTR(Date.now()) + "T" + String(V.ayar.VARSAYILAN_SAAT).padStart(2, "0") + ":00:00+03:00"); if (t < Date.now() + 6e5) t += 864e5; $("z2").value = new Date(t + 3 * 36e5).toISOString().slice(0, 16); }
