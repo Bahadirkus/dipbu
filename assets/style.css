@@ -2365,3 +2365,5 @@ html.klavye{--tabbar-h:0px}
 .aim .pano ~ .ai-sec::-webkit-scrollbar{display:none}
 .aim.a .pano ~ .ai-sec .ai-cip{flex:none;margin:0}
 .aim.a .pano ~ .bildir{margin-left:0;padding-left:0}
+.it-bar .it-ken{background:var(--ink);color:#fff}   /* ürün sayfasında Kendinde gör: AI'daki Mankende gör ile aynı siyah düğme */
+.it-bar .it-ken .jt-1{color:#c7c7cc;opacity:1}
