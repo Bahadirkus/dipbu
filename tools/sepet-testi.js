@@ -820,6 +820,12 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); p.w.DIPBU_DRV({ run, store: "x", dvm: 1, cart: "/sepet", items: [{ u: PU, sz: "", n: PLUS }], addr: ADR }); for (let t = 0; t < 24 && !og.n && !p.msj.includes("cart"); t++) await bekle(500);
     bak("aynı adlı, adresi başka ürün kanıt sayılmaz", og.n === 0 && /doğrulanamadı/.test(p.w.document.body.textContent), kayit(p)); await son(p);
   })());
+  // Columbia (23 Aralık): tek ürünün bedeni bulunamadı, sepet sayfası "boş" yazmıyor. Ödemeye geçilmez, neden yazılır
+  is.push((async () => {
+    const run = "clb", p = sayfa("https://magaza.test/basket", '<main><a href="/a">a</a><a href="/b">b</a><a href="/c">c</a><a href="/d">d</a><a href="/e">e</a><a href="/f">f</a><button id="og">Ödemeye geç</button></main>', yazi), og = say(p, "#og");
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "err", err: "Bu beden mağazanın sayfasında bulunamadı", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); p.w.DIPBU_DRV({ run, store: "columbia", dvm: 1, cart: "/basket", items: [{ u: PU, sz: "36", n: "Kadın Pantolon" }], addr: ADR }); for (let t = 0; t < 30 && !og.n && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("hiç eklenemedi: ödemeye geçilmez, beden bulunamadı yazar", og.n === 0 && /Bu beden mağazanın sayfasında bulunamadı/.test((p.w.document.getElementById("dipbu-serit") || {}).textContent), og.n + " " + p.msj.join(",").slice(0, 200) + kayit(p)); await son(p);
+  })());
   // FLO: mağaza telefonu kabul etmedi; "adresini kontrol et" değil telefon söylenir
   is.push((async () => {
     const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label>Telefon<input name="phone" type="tel"></label><p id="h"></p><button type="button" id="k">Adresi Kaydet</button></form>', { store: "flo", dvm: 1 }), d = p.w.document; d.getElementById("k").addEventListener("click", () => { d.getElementById("h").textContent = "Lütfen geçerli bir telefon numarası giriniz."; });
