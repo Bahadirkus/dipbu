@@ -1350,8 +1350,34 @@ window.DIPBU_DRV = function (CFG) {
     }
     return 1;
   }
-  // Sipariş düğmesi bu sayfadaysa (Saat&Saat: tek sayfa, kart bölümü henüz kilitli) satış sözleşmesi de siparişin onayıdır
-  function siparisVar() { return CFG.store === "saatsaat" && !CART_RX.test(here()) && [].slice.call(document.querySelectorAll("button,input[type=submit],[role=button]")).some(function (b) { return vis(b) && !b.closest("header,footer,nav") && /^(siparisi (tamamla|onayla|ver)|siparis ver|odemeyi tamamla|simdi ode)$/.test(txt(b)); }); }
+  /* Ekranı örten pencere (yeni adres penceresi gibi): ekranın ortasında, üst ve alt yarısında ne olduğuna bakılır. Çerez penceresi sayılmaz:
+     o, kutunun kullanıcıya bırakıldığını değiştirmez (cerezOrtuyor ayrıca söyler) */
+  var PENCERE = "[role=dialog],[aria-modal=true],.modal.show,dialog[open]", CEREZ = /efilli|cookie|cerez|onetrust/i;
+  function sabitKok(e) { var w = null; for (var p = e; p && p.nodeType === 1 && p !== document.body && p !== document.documentElement; p = p.parentElement) if (p.matches(PENCERE) || getComputedStyle(p).position === "fixed") w = p; return w; }
+  function ustPencere() {
+    try {
+      for (var i = 0, y = [0.5, 0.25, 0.75]; i < 3; i++) {
+        var w = sabitKok(document.elementFromPoint(innerWidth / 2, innerHeight * y[i])); if (!w || w.id === "dipbu-serit" || w.closest("header,footer,nav")) continue;
+        if (CEREZ.test(w.tagName + " " + (w.id || "") + " " + (w.getAttribute("class") || ""))) continue;
+        var b = w.getBoundingClientRect(); if (b.width >= innerWidth * 0.6 && b.height >= innerHeight * 0.4) return w;
+      }
+    } catch (z) {}
+    return null;
+  }
+  function arkada(e, w) { return !!w && !w.contains(e) && !sabitKok(e); }
+  /* Doldurulan pencerenin arkasında kalan kutu (FLO, 25 Aralık: "Yeni Adres Ekle" penceresinin altındaki satış sözleşmesi) şimdi sorulmaz ve işaretlenmez;
+     pencere kapanınca yeniden bakılır. Adres alanı da arkadaysa önde olan ilgisiz bir penceredir, kural uygulanmaz */
+  function arkaKutu(c) {
+    var w = ustPencere(); if (!arkada(c, w)) return false;
+    return [].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && kindOf(el) && !arkada(el, w); });
+  }
+  // Sipariş düğmesi bu sayfadaysa (Saat&Saat ve Konyalı Saat: tek sayfa, kart bölümü henüz kilitli; FLO: altta sabit çubuk) satış sözleşmesi siparişin son onayıdır:
+  // ne işaretlenir ne sorulur, adres adımı sürer. Düğmenin kendisine hiçbir koşulda basılmaz (SIPARIS)
+  function siparisVar() {
+    if (!/^(saatsaat|konyalisaat|flo)$/.test(CFG.store || "") || CART_RX.test(here())) return false;
+    var alt = CFG.store !== "saatsaat";
+    return [].slice.call(document.querySelectorAll("button,input[type=submit],[role=button]" + (alt ? ",a" : ""))).some(function (b) { return vis(b) && (alt || !b.closest("header,footer,nav")) && /^(siparisi (tamamla|onayla|ver)|siparis ver|odemeyi (tamamla|onayla)|simdi ode)$/.test(txt(b)); });
+  }
   /* Zorunlu sözleşme/bilgilendirme kutusu mu; pazarlama ve ileti izinleri sayılmaz. Döner: kutunun yazısı ya da "" */
   function zorunluKutu(c) {
     if (c.checked || !(vis(c) || vis(c.closest("label") || c.parentElement))) return "";
@@ -1365,7 +1391,7 @@ window.DIPBU_DRV = function (CFG) {
   function consents(root) {
     [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).forEach(function (c) {
       if (done.get(c)) return;
-      var lab = zorunluKutu(c); if (!lab) return;
+      var lab = zorunluKutu(c); if (!lab || arkaKutu(c)) return;
       if (rizaMi(lab)) { done.set(c, 1); note("veri onayi kullaniciya birakildi: " + lab.replace(/\s+/g, " ").trim().slice(0, 90)); return; }
       if (CFG.onay === 0) { done.set(c, 1); note("sozlesme kutusu kullaniciya birakildi"); return; }
       // Kart adımındaki satış sözleşmesi onayı siparişin son onayıdır: kullanıcı ödemeyi yaparken kendisi işaretler
@@ -1489,10 +1515,10 @@ window.DIPBU_DRV = function (CFG) {
   }
   function rizaYazi(c) { return fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + ((c.closest("label") || c.parentElement || {}).innerText || "")); }
   function rizaKutusu(root) {
-    return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t); })[0] || (CFG.onay === 0 ? onayKutusu(root) : null);
+    return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t) && !arkaKutu(c); })[0] || (CFG.onay === 0 ? onayKutusu(root) : null);
   }
   function onayKutusu(root) { return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) {
-    var l = !c.disabled && zorunluKutu(c); return l && !(/mesafeli|on bilgilendirme|satis sozlesmesi/.test(l) && (payReady() || siparisVar()));      // siparişin son onayı: beklenmez, kullanıcı öderken işaretler
+    var l = !c.disabled && zorunluKutu(c); return l && !(/mesafeli|on bilgilendirme|satis sozlesmesi/.test(l) && (payReady() || siparisVar())) && !arkaKutu(c);      // siparişin son onayı: beklenmez, kullanıcı öderken işaretler
   })[0] || null; }
   function rizaZorunlu(c) { return !!c && ((CFG.onay === 0 && !rizaMi(rizaYazi(c))) || CFG.store === "sportive" || c.required || c.getAttribute("aria-required") === "true" || !!c.closest("[v-required]") || /\*|zorunlu/.test(((c.labels && c.labels[0]) || c.closest("label") || {}).textContent || "")); }
   // Mağazanın çerez penceresi onay kutusunu örtüyor mu (M&S). Çerez seçimi kullanıcınındır: pencereye dokunulmaz, önce onu kapatması söylenir
