@@ -100,8 +100,8 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
   /* Bir okumaya sığmayan mağazada (SIRA) hiç okunmamış ürün önce, sonra kampanyası sık görülen kümeler, kalanı en eski okunandan. Yalnız olasılıkla sıralanınca aynı
      884 Saat&Saat ürünü iki gece üst üste sona kaldı (25 Aralık 2026). */
   const kalan = (a, b) => (yeni(b) - yeni(a)) || (yeni(a) ? pay(b[0]) - pay(a[0]) : (pay(b[0]) >= 0.3 ? 1 : 0) - (pay(a[0]) >= 0.3 ? 1 : 0));
-  /* "gece" (Sportive): ürünlerin hepsi bir geceye sığmaz; sepette ucuz olanlar ve sayfası bizdekinden pahalı olanlar her gece, kalanı en eski okunandan (iki gecede bir tur, kayıt 38 saat geçerli) */
-  const GECE = cfg.sepetSayfa === "gece", once = a => { const e = U[a[0]]; return e && (e[1] > 0 || e[2] > e[3] + 1) ? 1 : 0; };
+  /* "gece" (Sportive, M&S): ürünlerin hepsi bir geceye sığmaz; sepette ucuz olanlar, fiyatı okumadan sonra değişenler ve sayfası bizdekinden pahalı olanlar her gece, kalanı en eski okunandan (Sportive iki, M&S üç gecede bir tur) */
+  const GECE = cfg.sepetSayfa === "gece", once = a => { const e = U[a[0]]; return e && (e[1] > 0 || e[2] > e[3] + 1 || Math.abs(e[3] - a[3]) >= 0.01) ? 1 : 0; };
   const yk = yok ? yoklama(liste, U, sim) : null; if (yk) st.canli = yk.canli;
   const sira = yk ? yk.sira : liste.filter(([u, , , bizim]) => { const e = U[u];
     if (TAZELE) { if (e && e[1] > 0 && sim - e[0] >= TAZE_DK) return true;

@@ -5,7 +5,7 @@ import fs from "node:fs"; import os from "node:os"; import path from "node:path"
 import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url), KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let MF; try { MF = require("miniflare"); } catch (e) { console.log("ATLANDI: miniflare kurulu değil (" + e.code + ")"); process.exit(0); }
-const { AYAR, trAn, trSaat, trHaftaGunu, etkinAn, sessizMi } = await import("../api/bildirim-ayar.js");
+const { AYAR, trAn, trHaftaGunu, etkinAn, sessizMi } = await import("../api/bildirim-ayar.js");
 
 const sonuc = []; const bak = (ad, ok, ay) => { sonuc.push(!!ok); console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : "  (" + (typeof ay === "string" ? ay : JSON.stringify(ay)) + ")")); };
 const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -80,10 +80,11 @@ async function yenile(gun, saat, fiyatlar, dusenler, eski) {
 const kombin = (id, parca) => ({ id, t: "Kombin " + id, at: 1, cins: "kadin", slotlar: parca.map(([a, f]) => ({ pc: {}, u: U(a), s: "koton", f })) });
 
 try {
-  bak("ayar: sessiz saat 22:00-09:00; 21:59 açık, 22:00 ve 08:59 sessiz, 09:00 açık", !sessizMi(trAn(t0, 21) + 59 * 60e3) && sessizMi(trAn(t0, 22)) && sessizMi(trAn(t0, 8) + 59 * 60e3) && !sessizMi(trAn(t0, 9)));
-  bak("ayar: 00:40 aynı günün 09:00'una, 23:00 ertesi günün 09:00'una ertelenir", etkinAn(trAn(t0, 0) + 40 * 60e3) === trAn(t0, 9) && etkinAn(trAn(t0, 23)) === trAn(t0, 9, 1) && trSaat(etkinAn(trAn(t0, 23))) === 9);
+  bak("ayar: sessiz saat yok, günün her saati açık ve hiçbir an ertelenmez", Array.from({ length: 24 }, (_, s) => trAn(t0, s) + 40 * 60e3).every(x => !sessizMi(x) && etkinAn(x) === x));
+  { const S = { SESSIZ_BAS: 22, SESSIZ_BIT: 9 }; bak("ayar: dosyaya saat yazılırsa geri gelir (22:00-09:00: 00:40 ve 23:00 sabah 09:00'a)", !sessizMi(trAn(t0, 21) + 59 * 60e3, S) && sessizMi(trAn(t0, 22), S) && !sessizMi(trAn(t0, 9), S) && etkinAn(trAn(t0, 0) + 40 * 60e3, S) === trAn(t0, 9) && etkinAn(trAn(t0, 23), S) === trAn(t0, 9, 1)); }
+  bak("yazılar: sessiz saat kapalıyken uygulama, gizlilik ve yönetim sayfası gece gönderilmez demez", AYAR.SESSIZ_BAS !== AYAR.SESSIZ_BIT || ["assets/app.js", "gizlilik.html", "yonetim-bildirim.html"].every(d => !/22:00 ile 09:00|Gece gönderilmez|SESSIZ_/.test(fs.readFileSync(path.join(KOK, d), "utf8"))));
   bak("ürün kimliği üç yerde aynı (uygulama, ürün yenileme, sunucu)", (() => { const src = fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8"), i = src.indexOf("function pidOf("), g = src.slice(i, src.indexOf("\n  }", i) + 4); return i > 0 && [U("a"), "https://x.com/ş?y=1"].every(u => new Function(g + ";return pidOf(" + JSON.stringify(u) + ")")() === F.pidOf(u)); })());
-  bak("uygulamadaki onay metni sınırlarla aynı", new RegExp((AYAR.KAMPANYA_GUN || AYAR.KAMPANYA_HAFTA ? "Günde en çok " + AYAR.KAMPANYA_GUN + ", haftada en çok " + AYAR.KAMPANYA_HAFTA + " bildirim" : "Sayı sınırı yok, aynı gün birden çok bildirim gelebilir") + "\\. " + AYAR.SESSIZ_BAS + ":00 ile 0" + AYAR.SESSIZ_BIT + ":00 arasında").test(fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8")));
+  bak("uygulamadaki onay metni sınırlarla aynı", new RegExp((AYAR.KAMPANYA_GUN || AYAR.KAMPANYA_HAFTA ? "Günde en çok " + AYAR.KAMPANYA_GUN + ", haftada en çok " + AYAR.KAMPANYA_HAFTA + " bildirim" : "Sayı sınırı yok, aynı gün birden çok bildirim gelebilir")).test(fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8")));
 
   const D = await uye("deneme", "test@dipbu.app"), A = await uye("ayse", "ayse@ornek.com"), B = await uye("web", "web@ornek.com"), M = { ad: "misafir" };
   bak("giriş: üç üye", D.oturum && A.oturum && B.oturum);
@@ -190,30 +191,38 @@ try {
   await yenile(2, 12, { a: 400, b: 300, c: 850, d: 2000 }); bak("kombin: fiyat aynı kaldıkça her gün tekrarlanmaz", (await calis()).length === 0);
   await yenile(2, 14, { a: 600, b: 400, c: 850, d: 2000 }); await calis(); await yenile(3, 12, { a: 500, b: 400, c: 850, d: 2000 });
   bak("kombin: fiyat geri çıkıp yeniden düşünce yeniden haber", (await calis()).filter(m => m.data.kb === "k1").length === 3);
-  // Gece okunan fiyat: sabah 09:00'da son veriyle doğrulanır
-  await yenile(4, 0.7, { a: 300, b: 300, c: 850, d: 2000 }); bak("sessiz saat: 00:40'taki düşüş gece gitmez", (await calis()).length === 0);
-  bak("sessiz saat: sunucu 09:00'a kurulur", Math.abs((await T("an")) + (an(4, 0.7) - Date.now()) - an(4, 4)) < 60e3 || Math.abs((await T("an")) + (an(4, 0.7) - Date.now()) - an(4, 9)) < 60e3);
-  await yenile(4, 2.7, { a: 580, b: 400, c: 850, d: 2000 }); await git(4, 9.02); bak("gönderim anında doğrulama: 02:40'ta fiyat geri çıktıysa sabah gitmez", (await calis()).length === 0);
-  await yenile(5, 2.7, { a: 300, b: 300, c: 850, d: 2000 }); await git(5, 9.02); g = await calis();
-  bak("sessiz saat: gece düşen ve düşük kalan fiyat 09:00'da gider", g.length === 3 && g.every(m => /→ 600 TL/.test(m.notification.body)), g.map(m => m.notification.body));
+  // Gece okunan fiyat hemen gider, sabah yinelenmez
+  await yenile(4, 0.7, { a: 580, b: 400, c: 850, d: 2000 }); await calis();
+  await yenile(5, 0.7, { a: 300, b: 300, c: 850, d: 2000 }); g = await calis();
+  bak("gece: 00:40'ta düşen kombin hemen gider", g.length === 3 && g.every(m => /→ 600 TL/.test(m.notification.body)), g.map(m => m.notification.body));
+  await yenile(5, 2.7, { a: 300, b: 300, c: 850, d: 2000 }); await git(5, 9.02); bak("gece: giden kombin sabah yinelenmez", (await calis()).length === 0);
   await yenile(6, 12, { a: 100, b: 100 }, [], "2026-01-01T00:00"); bak("doğrulama: mağazası bu okumada okunamamışsa gitmez", (await calis()).length === 0);
 
   // === Favori ürün (konu) ===
   await yenile(7, 12, { a: 800, z: 95 }, [{ a: "a", once: 1000, simdi: 800 }, { a: "z", once: 98, simdi: 95 }, { a: "bitti", once: 500, simdi: 200 }]);
   g = (await calis()).filter(m => m.topic);
-  bak("ürün: konuya gider; %3 düşüş ve stokta olmayan gitmez", g.length === 1 && g[0].topic === "u_" + F.pidOf(U("a")) && g[0].notification.body === "Koton Kazak: 1.000 TL → 800 TL (%20)" && g[0].data.kt === "triko" && g[0].data.p === F.pidOf(U("a")), g);
-  await yenile(8, 0.7, { a: 700 }, [{ a: "a", once: 800, simdi: 700 }]); await yenile(8, 2.7, { a: 600 }, [{ a: "a", once: 700, simdi: 600 }]);
-  bak("ürün: gece iki kez düşen ürün gece gitmez", !(await calis()).length); await git(8, 9.05); g = (await calis()).filter(m => m.topic);
-  bak("ürün: sabah tek bildirim, ilk fiyattan son fiyata", g.length === 1 && /800 TL → 600 TL \(%25\)/.test(g[0].notification.body), g.map(m => m.notification.body));
-  await yenile(9, 0.7, { a: 500 }, [{ a: "a", once: 600, simdi: 500 }]); await yenile(9, 2.7, { a: 600 }); await git(9, 9.05);
-  bak("ürün: sabaha kadar eski fiyatına dönen gitmez", !(await calis()).some(m => m.topic));
+  bak("ürün: konuya gider; %3 düşüş ve stokta olmayan gitmez", g.length === 1 && g[0].topic === "u_" + F.pidOf(U("a")) && g[0].notification.body === "Koton Kazak: 1.000 TL → 800 TL (%20)" && g[0].data.kt === "triko" && g[0].data.f === "800" && g[0].data.p === F.pidOf(U("a")), g);
+  const urunler = async () => (await calis()).filter(m => m.topic).map(m => m.notification.body);
+  await yenile(8, 0.7, { a: 600 }, [{ a: "a", once: 800, simdi: 600 }]); g = await urunler();
+  bak("ürün: gece 00:40'ta düşen fiyat hemen gider", g.length === 1 && /800 TL → 600 TL \(%25\)/.test(g[0]), g);
+  await yenile(8, 2.7, { a: 600 }, [{ a: "a", once: 800, simdi: 600 }]); g = await urunler(); await git(8, 9.05);
+  bak("ürün: aynı düşüş ikinci okumada ve sabah yinelenmez", !g.length && !(await urunler()).length, g);
+  await yenile(8, 10, { a: 800 }); await yenile(8, 12.7, { a: 590 }, [{ a: "a", once: 800, simdi: 590 }]); g = await urunler();
+  bak("ürün: aynı gün geri çıkıp aynı fiyata dönen ürün yeniden bildirilmez", !g.length, g);
+  await yenile(8, 15, { a: 500 }, [{ a: "a", once: 590, simdi: 500 }]); g = await urunler();
+  bak("ürün: aynı gün belirgin biçimde daha da düşerse yeniden haber", g.length === 1 && /→ 500 TL/.test(g[0]), g);
+  // Önceki sürümün sabah 09:00'a ertelediği kayıt: yeni sürümde kaybolmaz, bir kez gider
+  await git(9, 5); await T("sql", "INSERT INTO kuyruk (konu, tur, veri, zaman) VALUES ('" + "u_" + F.pidOf(U("w")) + "', 'urun', '" + JSON.stringify({ p: F.pidOf(U("w")), u: U("w"), s: "koton", n: "Bekleyen", once: 200, simdi: 100 }) + "', " + an(9, 9) + ")");
+  await yenile(9, 6, { w: 100 }); g = await urunler(); await git(9, 9.05); const g9 = await urunler(); await git(9, 10);
+  bak("geçiş: 09:00'u bekleyen bildirim kaybolmaz, tam bir kez gider", !g.length && g9.length === 1 && /200 TL → 100 TL/.test(g9[0]) && !(await urunler()).length, [g, g9]);
   // Özel alarm
   await yenile(9, 12, { q: 300 }, [{ a: "q", once: 400, simdi: 300, dip: 1, szt: ["g:M"], gs: ["k"] }]); g = (await calis()).filter(m => /^a_/.test(m.topic || ""));
+  await yenile(9, 13, { q: 300 }, [{ a: "q", once: 400, simdi: 300, dip: 1, szt: ["g:M"], gs: ["k"] }]); const q2 = await calis(); bak("özel alarm: aynı düşüş ikinci kez bildirilmez", !q2.length, q2);
   bak("özel alarm: aynı konu adı ve metinle gider", g.length === 1 && g[0].topic === F.alarmKonu("koton", "g:M", "k") && g[0].notification.title === "Özel alarm: Koton M beden" && /en düşük fiyat/.test(g[0].notification.body) && g[0].data.b === "g:M", g);
 
   // === 2. Liste ===
   let L = await liste(A); const ur = L.l.filter(n => n.tur === "urun");
-  bak("liste: üyede favori ürün ve kombin bildirimleri birlikte, yeniden eskiye", ur.length === 2 && L.l.some(n => n.tur === "kombin") && L.l.every((n, i) => !i || n.t <= L.l[i - 1].t) && ur[0].v.kt === "triko", L.l.map(n => n.tur));
+  bak("liste: üyede favori ürün ve kombin bildirimleri birlikte, yeniden eskiye", ur.length === 3 && L.l.some(n => n.tur === "kombin") && L.l.every((n, i) => !i || n.t <= L.l[i - 1].t) && ur[0].v.kt === "triko", L.l.map(n => n.tur));
   bak("liste: site ve uygulama aynı hesapta aynı listeyi görür", JSON.stringify((await liste(Object.assign({}, A, { c: "bilgisayar" }))).l) === JSON.stringify(L.l));
   L = await liste(M, [["u_" + F.pidOf(U("a")), 0], [F.alarmKonu("koton", "g:M", "k"), 0]]);
   bak("liste: üye olmayanda kendi sorduğu favoriler ve özel alarm; sorulan konular saklanmaz", L.l.some(n => n.tur === "urun") && L.l.some(n => n.tur === "alarm") && L.l.some(n => n.tur === "kombin") && !(await T("sql", "SELECT name FROM sqlite_master WHERE name LIKE '%begen%'")).length);
@@ -243,8 +252,8 @@ try {
   bak("sınır yok: 7 günde üçten çok bildirim de herkese gider", (await calis()).length === 4 && s2.kisi === 3 && s2.sinir === 0, s2);
   { const { sinirda } = await import("../api/bildirim-ayar.js"), A2 = { KAMPANYA_GUN: 1, KAMPANYA_HAFTA: 3 }; bak("sınır: ayar dosyasına sayı yazılırsa geri gelir", sinirda(1, 1, A2) && sinirda(0, 3, A2) && !sinirda(0, 2, A2) && !sinirda(9, 99)); }
   await yenile(13, 11, { a: 300 }, [{ a: "a", once: 600, simdi: 300 }]); bak("fiyat alarmı: çok kampanya alan kişiye de gider", (await calis()).some(m => m.topic));
-  await git(20, 23); const z = (await yonet("gonder", kam({ baslik: "Gece" }))).j; bak("sessiz saat: 23:00'te gönderilen kampanya 09:00'a kurulur", z.zaman === an(21, 9) && !(await calis()).length, z);
-  await git(21, 9.01); bak("sessiz saat: 09:00'da gider", (await calis()).filter(m => m.notification.title === "Gece").length === 4);
+  await git(20, 23); const z = (await yonet("gonder", kam({ baslik: "Gece" }))).j; g = await calis(); bak("kampanya: gece 23:00'te gönderilen hemen gider", g.length === 4 && g.every(m => m.notification.title === "Gece") && Math.abs(z.zaman - an(20, 23)) < 6e5, z);
+  const zs = (await yonet("gonder", kam({ baslik: "Gece üç", zaman: an(21, 3) }))).j; await git(21, 2.9); const erken = (await calis()).length; await git(21, 3.01); bak("kampanya: yönetimde seçilen gece saatinde (03:00) gider", zs.zaman === an(21, 3) && !erken && (await calis()).filter(m => m.notification.title === "Gece üç").length === 4, zs);
   const ip = (await yonet("gonder", kam({ baslik: "İptal", zaman: an(22, 20) }))).j; await yonet("iptal", { id: ip.id }); await git(22, 20.01); bak("kampanya: zamanlanan iptal edilince gitmez", !(await calis()).length);
   await git(22, 21); await yonet("ayar", { hedef: "deneme" }); await yonet("gonder", kam({ baslik: "Prova" })); await yonet("ayar", { hedef: "herkes" }); g = await calis();
   bak("deneme: anahtar kapalıyken hazırlanan, sonra açılsa da yalnızca test hesabına", g.length === 1 && g[0].token === "tok-deneme", g.map(m => m.token));

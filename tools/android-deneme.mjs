@@ -255,6 +255,27 @@ async function sepetOku(m, urun, tum) {
     ok(m + ": mağazanın sepetinde yalnız istenen ürünler var", r.l.length === urun.length, r.l.length + " satır"); if (r.l.length > urun.length) r.l.forEach((z, j) => { if (!bos.has(j)) console.log("    fazla satır: " + z.t.slice(0, 200)); });
   } finally { y.kapat(); }
 }
+// Mağaza penceresi kapanınca "siparişini verdin mi?": yalnız ödeme ekranı görüldüyse çıkar. puma: Evet, hotic: Hayır, columbia: onay sayfası (yazı yalnız bu ekranda değiştirilir,
+// mağazaya istek gitmez, sipariş verilmez)
+async function siparisSoru(m, son, urun, tum) {
+  const kip = son !== "pay" ? "yok" : { hotic: "hayir", columbia: "tamam" }[m] || "evet"; console.log("    sipariş izleme: " + ([...new Set(tum().match(/siparis: \{.*/g) || [])].join(" · ") || "yok") + " · deneme: " + kip);
+  if (kip === "tamam") { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); await y.js(`(()=>{history.replaceState(null,"","/checkout/onepage/success/");document.body.innerHTML="<main style='padding:90px 20px'><h1>Siparişiniz alındı</h1><p>Sipariş numaranız: 1000012345</p></main>";return 1})()`); y.kapat(); await bekle(6000); foto(m + "-5a-onay"); ok(m + ": onay yazısı tanınır", /siparis: \{"d":"tamam","no":"1000012345"/.test(tum()), (tum().match(/siparis: .*/g) || []).pop()); }
+  ok(m + ": Kapat'a basıldı", ekrandaDokun("Kapat")); await bekle(4000); const p = await uyg(); if (!p) { ok(m + ": Dipbu'ya dönüldü", false); return; }
+  const yz = s => p.js(`((document.querySelector(${JSON.stringify(s)})||{}).innerText||"").replace(/\\s+/g," ").trim()`), kayit = k => p.js(`JSON.stringify(JSON.parse(localStorage.getItem(${JSON.stringify(k)})||"null"))`).then(t => JSON.parse(t || "null")), sepette = async () => { const c = await kayit("ir-cart") || []; return urun.filter(x => c.some(y => y.u === x.u)).length; }, N = urun.length;
+  foto(m + "-5b-kapandi"); const pen = await yz("#sheet"), SORU = /siparişini verdin mi\?/; console.log("    pencere: " + pen.slice(0, 300));
+  if (kip === "yok") { ok(m + ": ödeme ekranına gelmeden kapatınca sipariş sorusu çıkmaz", !SORU.test(await p.js("document.body.innerText")) && !Object.keys(await kayit("ir-sip-bek") || {}).length, pen.slice(0, 200)); ok(m + ": ürünler sepette kalır", await sepette() === N, await sepette() + "/" + N); return; }
+  if (kip === "tamam") { ok(m + ": onaydan sonra \"Siparişin alındı\", numarasıyla", /Siparişin alındı/.test(pen) && /1000012345/.test(pen), pen.slice(0, 160)); ok(m + ": sipariş edilenler sepetten çıkar", await sepette() === 0, await sepette() + "/" + N); }
+  else ok(m + ": ödeme ekranından kapatınca sorar", SORU.test(pen), pen.slice(0, 200));
+  if (kip === "hayir") { await dokun(p, "#sheet [data-sip-hayir]"); await bekle(1500); foto(m + "-5c-hayir"); ok(m + ": Hayır: ürünler sepette kalır, soru kalkar", await sepette() === N && !SORU.test(await p.js("document.body.innerText")) && !((await kayit("ir-siparis")) || []).length, await sepette() + "/" + N); return; }
+  if (kip === "evet") {
+    // Önce cevapsız kapatılır: soru sepet sayfasında durur
+    await p.js("document.querySelector('#sheet [data-close-sheet]').click()"); await bekle(1500); foto(m + "-5c-cevapsiz"); ok(m + ": cevapsız kapatınca soru sepette durur", SORU.test(await yz("#app")) && await sepette() === N, (await yz("#app")).slice(0, 160));
+    await dokun(p, "#app [data-sip-evet]"); await bekle(1800); ok(m + ": Evet: ürünler sepetten çıkar", await sepette() === 0, await sepette() + "/" + N);
+  }
+  await p.js("[...document.querySelectorAll('#sheet [data-close-sheet]')].pop()?.click();location.hash='#/sepet'"); await bekle(1500); foto(m + "-5d-sepet"); ok(m + ": boş sepette Geçmiş siparişler bağlantısı var", /Geçmiş siparişler/.test(await yz("#app")), (await yz("#app")).slice(0, 120));
+  await p.js("location.hash='#/siparisler'"); await bekle(1800); foto(m + "-5e-gecmis"); const g = await yz("#app"); ok(m + ": Geçmiş siparişler'de ürünler ve bedenler", urun.every(x => g.includes(x.n.replace(/\s+/g, " ").trim()) && (!x.sz || g.includes(x.sz))), g.slice(0, 260));
+  await dokun(p, "#app [data-sip-geri]"); await bekle(1500); ok(m + ": Sepete geri al: ürünler sepete döner", await sepette() === N && !((await kayit("ir-siparis")) || []).length, await sepette() + "/" + N); await p.js("location.hash='#/sepet'"); await bekle(2500); foto(m + "-5f-geri-alindi");
+}
 async function magaza(m) {
   console.log("Mağaza: " + m);
   // Canlı katalogdan iki ayrı kategoriden iki ürün: birinde ilk, ötekinde son beden (tek açılış)
@@ -321,6 +342,7 @@ async function magaza(m) {
       if (d.t) { await bekle(800); for (const type of ["mousePressed", "mouseReleased"]) await y.gonder("Input.dispatchMouseEvent", { type, x: d.x, y: d.y, button: "left", clickCount: 1 }); } await bekle(6000); console.log("    ek ürün eklendikten sonra (" + JSON.stringify(d) + "): " + await tl()); foto("ek-2-eklendi");
       await y.js(`void setTimeout(()=>{location.href=location.origin+"/sepetim"},50)`).catch(() => {}); await bekle(15000); console.log("    ek sepet: " + await tl()); console.log("    ek sepet satırları: " + await y.js(SATIR)); foto("ek-3-sepet"); y.kapat();
     } catch (e) { console.log("    ek ürün okunamadı: " + e.message); }
+    try { await siparisSoru(m, son[2], urun, () => tum); } catch (e) { ok(m + ": sipariş sorusu", false, e.message); }
     ok(m + ": çökme yok", !/FATAL EXCEPTION[^\n]*\n[^\n]*Process: app\.dipbu/.test(tum));   // ekran okuma aracının kendi çökmesi sayılmaz
   } finally { lc.kill(); gun.end(); }
 }

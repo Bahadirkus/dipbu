@@ -59,7 +59,7 @@ jobs:
         with: { node-version: 22 }
       # Gerçek feed okunmadan önce hat sahte bir feed'le denenir: kod bozuksa okuma hakkı harcanmaz, eski veri yerinde kalır.
       - name: Hat testi (sahte feed, okuma hakkı harcamaz)
-        run: node tools/feed/uctan-uca-test.js && node tools/feed/secim-test.js && node tools/feed/toplu-test.js && node tools/feed/beden-test.js && node tools/feed/pencere-test.mjs && node tools/feed/ayni-test.js && node tools/feed/sinif-test.js && node tools/feed/ayir-test.js && node tools/feed/dogrula-test.js && node tools/feed/sepette-test.js && node tools/feed/gecmis-bol-test.js && node tools/feed/supheli-test.js
+        run: bash tools/feed/testler.sh
       - name: Fiyat geçmişini al ("fiyat-gecmisi" dalı)
         # Geçmiş alınamazsa iş durur (Worker yeniden başlatır): boş geçmişle sürerse aylarca biriken kayıt üzerine yazılıp kaybolurdu
         run: |
@@ -125,8 +125,8 @@ jobs:
         timeout-minutes: 4
         env: { TEKLIF_FILE: /tmp/teklif.json }
         run: node tools/kampanya/test.js && node tools/kampanya/oku.js
-      # Fiyat alarmları: son fiyatlar bildirim sunucusuna (api/bildirim.js) bırakılır, bildirimi o gönderir (sessiz saatte sabaha
-      # erteler). Sunucuya ulaşılamazsa gündüz eski yoldan gönderilir. FCM_SERVICE_ACCOUNT gizli değişkeni yoksa hiçbir şey yapmaz.
+      # Fiyat alarmları: son fiyatlar bildirim sunucusuna (api/bildirim.js) bırakılır, bildirimi o gönderir (gece de, hazır olunca).
+      # Sunucuya ulaşılamazsa eski yoldan gönderilir. FCM_SERVICE_ACCOUNT gizli değişkeni yoksa hiçbir şey yapmaz.
       - name: Fiyat alarmları
         continue-on-error: true
         env:

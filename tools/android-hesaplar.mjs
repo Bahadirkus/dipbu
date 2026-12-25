@@ -57,6 +57,7 @@ export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, sa
       s("ir-alarm",[{s:"koton",b:"g:M",k:"kadin",t}]);})()`);
     await yenile(); await kadar(async () => /Nilüfer/.test(await sh("A.veri")) && /sayca1/.test(await sh("A.soh")), 20000);
     const a1 = await gez(A_IZ, "60-A"); const g = a1.g;
+    ok("hesaplar: profilde giriş yöntemi yazmaz", !/(Google|Apple) ile giriş/i.test(g["#/profil"]), g["#/profil"].replace(/\s+/g, " ").slice(0, 120));
     ok("hesaplar: A'nın bilgileri A'dayken görünür", /Ayça/.test(g["#/profil"]) && /Nilüfer/.test(g["#/profil"]) && /papatya/i.test(g["#/adres"]) && /Ayçanın/.test(g["#/favoriler?s=kombin"]) && /mor yağmurluk/.test(g["#/ara"]) && /Ayçanın düğün/.test(g["#/ai"]), JSON.stringify({adres:g["#/adres"].slice(-160),kombin:g["#/favoriler?s=kombin"].slice(0,200),ara:g["#/ara"].slice(0,200),ai:g["#/ai"].slice(-200)}));
     ok("hesaplar: A'nın görseli Görsellerim'de", /papatya/i.test(g["#/gorseller"]), g["#/gorseller"].slice(0, 120));
     ok("hesaplar: A'nın kişileri, favorisi, kombini ve sohbeti hesabına yazılır", ["Nilüfer", "avatar-ayca", "kmbayca", URUN[0]].every(x => a1 && x) && /Nilüfer/.test(await sh("A.veri")) && /avatar-ayca/.test(await sh("A.veri")) && /kmbayca/.test(await sh("A.veri")) && (await sh("A.veri")).includes(URUN[0]) && /sayca1/.test(await sh("A.soh")));

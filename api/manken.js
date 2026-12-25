@@ -34,7 +34,7 @@ import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "13";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
+const ISTEM_SURUM = "14";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_KIRP_GK = 0.15, BAS_ROL = /^(ust|dis|ceket)$/;
@@ -65,8 +65,11 @@ const tip = b => b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : b[0] === 0x89 &
 const kayit = o => { try { console.log(JSON.stringify(Object.assign({ olay: "manken" }, o))); } catch (e) {} };   // Workers Logs
 const tampon = u8 => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
 
-export const mankenAnahtar = async (cins, imgs) => {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ISTEM_SURUM + "|" + TABAN_SURUM + "|" + TABAN_TOHUM[cins] + "|" + cins + "|" + imgs.slice().sort().join("|")));
+/* Günün kombini görsellerinin anahtar sürümü: ISTEM_SURUM ile birlikte ARTIRILMAZ. Bu görseller gerçek ürünlerle kıyaslanmış ve sınırlı bütçeyle üretilmiştir;
+   artırılırsa hazır günlerin mankeni silinir ve yeniden para harcanır. */
+const GK_SURUM = "13";
+export const mankenAnahtar = async (cins, imgs, surum) => {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode((surum || ISTEM_SURUM) + "|" + TABAN_SURUM + "|" + TABAN_TOHUM[cins] + "|" + cins + "|" + imgs.slice().sort().join("|")));
   return [...new Uint8Array(b)].slice(0, 16).map(x => x.toString(16).padStart(2, "0")).join("");
 };
 
@@ -559,7 +562,7 @@ export async function gkMankenUret(env, kaynak) {
     if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) continue;
     const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
-    const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img)), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
+    const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img), GK_SURUM), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
     const l = eski.filter(x => x.gun === gun && x.cins === cins), v = l.find(x => x.anahtar === anahtar);
     if (v && (v.durum === "red" || DEN.gecerli(v.s, ist.urunler.map(u => u.rol)))) { sonuc.push({ gun, cins, var: v.durum }); continue; }
     // Başka günden bu güne geçen kombinin görseli hazırdır: kaydı bu güne de yazılır, yeniden üretilmez
@@ -615,12 +618,15 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   const aksVar = !!(env.MANKEN_AKSESUAR_INCELEME && g && Array.isArray(g.urunler) && g.urunler.some(u => u && AKS_AD[u.rol]));
   const ist = mankenIstek(g, aksIzin(env, aksVar && await incelemeHesabi(req, env, g)), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") { kayit({ ok: false, red: ist, n: Array.isArray(g && g.urunler) ? g.urunler.length : 0 }); return cevap({ hata: ist }, 400, izinli); }
-  const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img));
+  // Günün kombininin denetimden geçmiş görseli varsa herkese o verilir; yoksa kişinin görseli güncel istem sürümüyle aranır
+  const imgs = panolar(ist.urunler).flat().map(u => u.img), gkA = await mankenAnahtar(ist.cins, imgs, GK_SURUM);
+  const gkVar = await env.MANKEN.get(env.MANKEN.idFromName("k|" + gkA)).denetimli(ist.urunler.map(u => u.rol));
+  const anahtar = gkVar ? gkA : await mankenAnahtar(ist.cins, imgs);
   const adres = (url.kok || url.origin) + "/manken/" + anahtar + ".jpg";
   const nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
   const galeri = async () => { if (g && g.gal) await galeriYaz(env, await kimlikBul(req, env, g), anahtar, "manken", g.gal, await nes.kullanilan()); };   // Görsellerim (api/galeri.js)
   // varsa (günün kombini kartı ve sosyal medya): yalnız denetimden geçmiş görsel verilir, üretilmez
-  if (g && g.varsa && !(await nes.denetimli(ist.urunler.map(u => u.rol)))) return cevap({ yok: 1 }, 200, izinli);
+  if (g && g.varsa && !gkVar) return cevap({ yok: 1 }, 200, izinli);
   // Daha önce üretilmiş görsel hak harcamaz (kim üretmiş olursa olsun)
   if (await nes.var_()) {
     if (!(g && g.varsa) && ctx && ctx.waitUntil) ctx.waitUntil(hakOlay(req, env, "manken_onbellek", g));

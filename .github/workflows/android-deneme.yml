@@ -73,6 +73,13 @@ jobs:
           if [ -n "$EKRAN" ]; then adb shell wm size "${EKRAN%@*}"; adb shell wm density "${EKRAN#*@}"; sleep 3; adb shell wm size; fi
           adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
           adb shell dumpsys webviewupdate | grep -i "current" || true
+          # Son verilen paketin üstüne güncelleme: eski sürümden kalan bildirim kanalları
+          if [ "$YALNIZ_MAGAZA" = uygulama ]; then
+            BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; keytool -genkeypair -keystore /tmp/g.jks -storepass android -alias deneme -keyalg RSA -validity 30 -dname CN=deneme
+            curl -sfL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/android-cikti/dipbu-imzasiz-hizali.apk" -o /tmp/eski.apk; "$BT/zipalign" -f 4 mobile/android/app/build/outputs/apk/release/*.apk /tmp/yeni.apk
+            for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; adb install -r /tmp/$f.apk; echo "güncelleme ($f): $("$BT/aapt2" dump badging /tmp/$f.apk | head -1 | cut -c1-70)"; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15; adb shell dumpsys notification | grep -o "NotificationChannel{mId='dipbu[^}]*" | grep -oE "mId='[^']*'|mName=[^,]*|mDeleted=[a-z]*|mImportance=[0-9]" | sort -u | paste -sd' ' | sed "s/^/kanallar ($f): /"; adb shell pidof app.dipbu >/dev/null || echo "güncelleme ($f): uygulama açık değil"; done
+            adb uninstall app.dipbu
+          fi
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
           K=0; node tools/android-deneme.mjs cikti $MAGAZALAR || K=1
           # Yayın derlemesi (küçültülmüş kod) da açılıyor mu

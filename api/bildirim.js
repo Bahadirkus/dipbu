@@ -109,6 +109,8 @@ export class Bildirim extends DurableObject {
     q("CREATE TABLE IF NOT EXISTS gonderi (id INTEGER PRIMARY KEY AUTOINCREMENT, tur TEXT NOT NULL, kim TEXT, konu TEXT, anahtar TEXT, gun TEXT NOT NULL, t INTEGER NOT NULL, baslik TEXT, metin TEXT, veri TEXT)");
     q("CREATE INDEX IF NOT EXISTS gonderi_kim ON gonderi (kim, t)"); q("CREATE INDEX IF NOT EXISTS gonderi_konu ON gonderi (konu, t)"); q("CREATE INDEX IF NOT EXISTS gonderi_t ON gonderi (t)");
     q("CREATE TABLE IF NOT EXISTS kampanya (id INTEGER PRIMARY KEY AUTOINCREMENT, baslik TEXT NOT NULL, metin TEXT NOT NULL, yol TEXT NOT NULL, hedef TEXT NOT NULL, zaman INTEGER NOT NULL, durum TEXT NOT NULL, olusturma INTEGER, bitis INTEGER, imlec TEXT, kisi INTEGER NOT NULL DEFAULT 0, cihaz INTEGER NOT NULL DEFAULT 0, sinir INTEGER NOT NULL DEFAULT 0, hata INTEGER NOT NULL DEFAULT 0, deneme INTEGER NOT NULL DEFAULT 0)");
+    // haber: son bildirilen fiyat (konu ve ürün başına, bir gün durur): aynı düşüş ikinci okumada yeniden bildirilmesin
+    q("CREATE TABLE IF NOT EXISTS haber (konu TEXT NOT NULL, p TEXT NOT NULL, f REAL NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (konu, p))");
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
   }
   _q(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray(); }
@@ -189,7 +191,7 @@ export class Bildirim extends DurableObject {
       this._ayarYaz("fiyat_at", Math.min(+o.at || 0, t)); this._ayarYaz("dip", JSON.stringify(o.dip || {}));
       const ekle = (konu, tur, v) => {
         const e = this._bir("SELECT veri FROM kuyruk WHERE konu = ?", konu);
-        // Aynı ürün sabahı beklerken yeniden düştü: ilk fiyat korunur ("1.000 → 700" yazılır, "800 → 700" değil)
+        // Aynı ürün gönderilmeyi beklerken yeniden düştü: ilk fiyat korunur ("1.000 → 700" yazılır, "800 → 700" değil)
         if (e && tur === "urun") { const x = JSON.parse(e.veri); if (x.once > v.once) v = Object.assign({}, v, { once: x.once }); }
         if (e && tur === "alarm") { const x = JSON.parse(e.veri), var_ = new Set(v.l.map(y => y.p)); v = Object.assign({}, v, { l: v.l.concat(x.l.filter(y => !var_.has(y.p))).slice(0, 300), cok: v.cok || x.cok }); }
         this._q("INSERT OR REPLACE INTO kuyruk (konu, tur, veri, zaman, dene) VALUES (?, ?, ?, ?, 0)", konu, tur, JSON.stringify(v), etkinAn(t));
@@ -227,7 +229,7 @@ export class Bildirim extends DurableObject {
     let kalan = 0;
     try {
       const t = this._simdi();
-      if (this._ayar("temizlik") !== trGun(t)) { this._q("DELETE FROM gonderi WHERE t < ?", t - (AYAR.LISTE_GUN + 1) * GUN); this._q("DELETE FROM cihaz WHERE t < ?", t - 270 * GUN); this._ayarYaz("temizlik", trGun(t)); this._ayarYaz("yokla_an", t); this._ayarYaz("yokla_imlec", ""); }
+      if (this._ayar("temizlik") !== trGun(t)) { this._q("DELETE FROM gonderi WHERE t < ?", t - (AYAR.LISTE_GUN + 1) * GUN); this._q("DELETE FROM cihaz WHERE t < ?", t - 270 * GUN); this._q("DELETE FROM haber WHERE t < ?", t - AYAR.AYNI_SAAT * 3600e3); this._ayarYaz("temizlik", trGun(t)); this._ayarYaz("yokla_an", t); this._ayarYaz("yokla_imlec", ""); }
       if (!sessizMi(t) && saOku(this.env)) {
         const tk = await erisim(this.env);
         kalan += await this._kuyruk(t, tk); if (!kalan) kalan += await this._kombinler(t, tk);
@@ -263,23 +265,27 @@ export class Bildirim extends DurableObject {
     if (!this._taze(t)) { this._q("DELETE FROM kuyruk WHERE zaman <= ?", t); return 0; }   // son veri eski: fiyat doğrulanamıyor
     const l = this._q("SELECT * FROM kuyruk WHERE zaman <= ? ORDER BY zaman LIMIT ?", t, PARTI); if (!l.length) return 0;
     await paralel(l, 12, async r => {
-      const o = r.tur === "urun" ? this._urunMetin(JSON.parse(r.veri)) : this._alarmMetin(JSON.parse(r.veri));
-      if (!o) { this._q("DELETE FROM kuyruk WHERE konu = ?", r.konu); return; }   // stoktan çıktı ya da fiyat geri yükseldi
+      const o = r.tur === "urun" ? this._urunMetin(JSON.parse(r.veri), r.konu, t) : this._alarmMetin(JSON.parse(r.veri), r.konu, t);
+      if (!o) { this._q("DELETE FROM kuyruk WHERE konu = ?", r.konu); return; }   // stoktan çıktı, fiyat geri yükseldi ya da bu düşüş zaten bildirildi
       const id = this._gonderi(r.tur === "urun" ? "urun" : "alarm", t, Object.assign({ konu: r.konu }, o));
-      if (await fcm(this.env, tk, iletiKur({ topic: r.konu }, o.b, o.m, Object.assign({ n: id }, o.v), r.konu)) === "ok") { this._q("DELETE FROM kuyruk WHERE konu = ?", r.konu); return; }
+      if (await fcm(this.env, tk, iletiKur({ topic: r.konu }, o.b, o.m, Object.assign({ n: id }, o.v), r.konu)) === "ok") {
+        for (const [p, f] of o.son) this._q("INSERT OR REPLACE INTO haber (konu, p, f, t) VALUES (?, ?, ?, ?)", r.konu, p, f, t);
+        this._q("DELETE FROM kuyruk WHERE konu = ?", r.konu); return; }
       this._q("DELETE FROM gonderi WHERE id = ?", id);
       if (r.dene >= 2) this._q("DELETE FROM kuyruk WHERE konu = ?", r.konu); else this._q("UPDATE kuyruk SET dene = dene + 1, zaman = ? WHERE konu = ?", etkinAn(t + 5 * DK), r.konu);
     });
     return this._bir("SELECT COUNT(*) n FROM kuyruk WHERE zaman <= ?", t).n;
   }
-  _urunMetin(x) {
-    const f = this._f(x.p), pct = f > 0 ? (1 - f / x.once) * 100 : 0; if (!(pct >= AYAR.URUN_YUZDE)) return null;
-    return { b: "Favorindeki ürün ucuzladı", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt } };
+  // Bu konuda bu ürün için son bir günde bildirilen fiyat (yoksa sonsuz)
+  _haber(konu, p, t) { const r = this._bir("SELECT f FROM haber WHERE konu = ? AND p = ? AND t > ?", konu, p, t - AYAR.AYNI_SAAT * 3600e3); return r ? r.f : Infinity; }
+  _urunMetin(x, konu, t) {
+    const f = this._f(x.p), pct = f > 0 ? (1 - f / x.once) * 100 : 0; if (!(pct >= AYAR.URUN_YUZDE) || f > this._haber(konu, x.p, t) * (1 - AYAR.URUN_YUZDE / 100)) return null;
+    return { son: [[x.p, f]], b: "Favorindeki ürün ucuzladı", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt, f } };   // f: bildirimde yazan fiyat; uygulama açıldığında yükselmişse söyler
   }
-  _alarmMetin(a) {
-    const l = a.l.map(x => Object.assign({}, x, { f: this._f(x.p) })).filter(x => x.f > 0 && x.f <= x.simdi).sort((x, y) => (1 - y.f / y.once) - (1 - x.f / x.once)); if (!l.length) return null;
+  _alarmMetin(a, konu, t) {
+    const l = a.l.map(x => Object.assign({}, x, { f: this._f(x.p) })).filter(x => x.f > 0 && x.f <= x.simdi && x.f < this._haber(konu, x.p, t)).sort((x, y) => (1 - y.f / y.once) - (1 - x.f / x.once)); if (!l.length) return null;
     const x = l[0], m = l.length === 1 ? (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(x.f) + " (en düşük fiyat)" : l.length + (a.cok ? "+" : "") + " ürün en düşük fiyatına indi. En çok düşen: " + (x.n ? x.n + " " : "") + tl(x.f);
-    return { b: "Özel alarm: " + a.ad + " " + String(a.b).slice(2) + " beden", m, v: { s: a.s, b: a.b, k: a.k === "e" ? "erkek" : "kadin" } };
+    return { son: l.map(y => [y.p, y.f]), b: "Özel alarm: " + a.ad + " " + String(a.b).slice(2) + " beden", m, v: { s: a.s, b: a.b, k: a.k === "e" ? "erkek" : "kadin" } };
   }
 
   // --- Favori kombin (cihaza) ---

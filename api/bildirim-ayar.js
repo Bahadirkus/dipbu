@@ -1,9 +1,11 @@
 /* Bildirim sınırları: TEK YER. Sayıyı burada değiştir; API yayınlanınca (main'e gelince) geçerli olur.
-   Saatler Türkiye saatidir. Sunucu: api/bildirim.js · ürün yenileme: tools/feed/bildir.js (sessiz saati buradan okur). */
+   Saatler Türkiye saatidir. Sunucu: api/bildirim.js · ürün yenileme: tools/feed/bildir.js (sessiz saat yazılırsa buradan okur). */
 export const AYAR = {
-  // Sessiz saatler: bu aralıkta hiçbir bildirim gitmez (fiyat alarmı dahil), SESSIZ_BIT'e ertelenir
-  SESSIZ_BAS: 22,
-  SESSIZ_BIT: 9,
+  // Sessiz saat yok (Bahadır, 25 Aralık 2026): her bildirim hazır olunca, kampanya yönetimde seçilen saatte gider.
+  // İkisi eşitse kapalıdır. Farklı yazılırsa (ör. 22 ve 9) o aralıkta hiçbir bildirim gitmez, SESSIZ_BIT'e ertelenir;
+  // o zaman onay metni (app.js bilOnayPencere) ve gizlilik.html de değişmeli
+  SESSIZ_BAS: 0,
+  SESSIZ_BIT: 0,
   // Kampanya bildirimleri (elle gönderilen + haftalık özet) kişi başı; fiyat alarmları bu sayıya girmez
   // 0: sınır yok (Bahadır, 22 Aralık 2026). Sayı yazılırsa sınır geri gelir; onay metni (app.js bilOnayPencere) ve gizlilik.html de değişmeli
   KAMPANYA_GUN: 0,          // günde en çok
@@ -15,6 +17,8 @@ export const AYAR = {
   KOMBIN_GUN: 1,            // aynı kombin için günde en çok
   // Favori ürün: bir okumada en az bu kadar düşerse
   URUN_YUZDE: 5,
+  // Aynı düşüş ikinci kez bildirilmez: bu süre içinde aynı ürün için ancak fiyat daha da inerse yeniden haber verilir
+  AYNI_SAAT: 24,
   // Fiyat doğrulama: son ürün verisi bundan eskiyse fiyatlı hiçbir bildirim gönderilmez (veri günde dört kez okunur)
   FIYAT_TAZE_SAAT: 14,
   // Haftalık özet: 0 Pazar … 6 Cumartesi. İlk gün gönderilir; o gün sınıra takılan kişiye sonraki günde denenir

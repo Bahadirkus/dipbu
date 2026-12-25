@@ -79,6 +79,9 @@ jobs:
           echo "::warning::Eski sürümler alınamadı, bu yayında denenmeyecek"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Fiyat hattı testleri (güncellemede koşanların aynısı; yayında yeniden koşmaz)
+        if: github.event_name == 'pull_request'
+        run: bash tools/feed/testler.sh
       - name: Hızlı denetimler ve günün kombini
         run: |
           node --check assets/app.js
@@ -95,6 +98,8 @@ jobs:
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
           # Sepet sürücüsü güvenlik testi: dur işareti, kart kutularına dokunmama, yalnızca sepet (ağ yok)
           node tools/sepet-testi.js
+          # Sipariş onayı: verilmemiş sipariş "alındı" sayılmaz (ağ yok)
+          node tools/siparis-testi.js
           node tools/site/test.mjs
           # Günün kombini (7 gün, kadın ve erkek) uygulamanın kendi kurallarıyla, bütün katalogla: data/gunun-kombini.js.
           # Kurulamazsa boş dosya yazılır ve yayın sürer (ana sayfada o bölüm görünmez).
