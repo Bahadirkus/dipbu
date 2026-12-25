@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T09:28:26.104Z",
+ "at": "2026-12-25T09:48:01.767Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 4738,
     "feedBeden": 4732,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 5680,
     "feedBeden": 5680,
@@ -381,7 +381,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 8911,
     "feedBeden": 8907,
@@ -614,7 +614,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 7,
+   "secs": 8,
    "beden": {
     "bedenli": 21557,
     "feedBeden": 21549,
@@ -1179,12 +1179,12 @@
    "kat": 12680,
    "sayac": {
     "gercek": 2188,
-    "sahte": 10,
-    "yeni": 10482,
+    "sahte": 9,
+    "yeni": 10483,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1498,7 +1498,7 @@
    "lm": "Fri, 25 Dec 2026 09:20:30 GMT",
    "items": 1237,
    "products": 1237,
-   "rows": 561,
+   "rows": 562,
    "kat": 1236,
    "sayac": {
     "gercek": 20,
@@ -1592,7 +1592,6 @@
     "s": [
      5463,
      5463,
-     5463,
      5464,
      5464,
      5464,
@@ -1603,12 +1602,12 @@
      5464,
      5464,
      5464,
+     5499,
      5499
     ]
    },
    "sportive": {
     "s": [
-     6798,
      6798,
      6798,
      6817,
@@ -1621,6 +1620,7 @@
      6806,
      6806,
      6805,
+     6797,
      6797
     ]
    },
@@ -1635,7 +1635,7 @@
      1387,
      1387,
      1387,
-     1387,
+     1391,
      1391,
      1391,
      1391,
@@ -1646,7 +1646,6 @@
     "s": [
      3096,
      3096,
-     3096,
      3119,
      3119,
      3119,
@@ -1657,6 +1656,7 @@
      3125,
      3125,
      3125,
+     3113,
      3113
     ]
    },
@@ -1664,7 +1664,6 @@
     "s": [
      10080,
      10080,
-     10080,
      10174,
      10174,
      10174,
@@ -1675,6 +1674,7 @@
      10162,
      10162,
      10162,
+     10170,
      10170
     ]
    },
@@ -1682,7 +1682,6 @@
     "s": [
      1977,
      1977,
-     1977,
      1987,
      1986,
      1986,
@@ -1693,6 +1692,7 @@
      1986,
      1986,
      1986,
+     1983,
      1983
     ]
    },
@@ -1703,7 +1703,6 @@
      2454,
      2454,
      2454,
-     2454,
      2351,
      2351,
      2349,
@@ -1711,6 +1710,7 @@
      2564,
      2564,
      2564,
+     2563,
      2563
     ]
    },
@@ -1718,7 +1718,6 @@
     "s": [
      23698,
      23698,
-     23698,
      23708,
      23708,
      23708,
@@ -1729,6 +1728,7 @@
      23920,
      23920,
      23920,
+     24494,
      24494
     ]
    },
@@ -1736,7 +1736,6 @@
     "s": [
      7351,
      7351,
-     7351,
      7356,
      7356,
      7356,
@@ -1747,6 +1746,7 @@
      7346,
      7346,
      7346,
+     7344,
      7344
     ]
    },
@@ -1754,7 +1754,6 @@
     "s": [
      4164,
      4164,
-     4164,
      4214,
      4214,
      4214,
@@ -1765,12 +1764,12 @@
      4140,
      4140,
      4140,
+     4114,
      4114
     ]
    },
    "jeanslab": {
     "s": [
-     4106,
      4106,
      4106,
      4106,
@@ -1783,6 +1782,7 @@
      3907,
      4207,
      4207,
+     4206,
      4206
     ]
    },
@@ -1790,7 +1790,6 @@
     "s": [
      8230,
      8230,
-     8230,
      8258,
      8258,
      8258,
@@ -1801,12 +1800,12 @@
      8290,
      8290,
      8290,
+     8266,
      8266
     ]
    },
    "ms": {
     "s": [
-     8700,
      8700,
      8700,
      8872,
@@ -1819,12 +1818,12 @@
      8948,
      8948,
      8948,
+     8935,
      8935
     ]
    },
    "saatsaat": {
     "s": [
-     12692,
      12692,
      12692,
      12704,
@@ -1837,6 +1836,7 @@
      12682,
      12682,
      12679,
+     12680,
      12680
     ]
    },
@@ -1844,7 +1844,6 @@
     "s": [
      8453,
      8453,
-     8453,
      8554,
      8554,
      8554,
@@ -1855,6 +1854,7 @@
      8540,
      8540,
      8540,
+     8537,
      8537
     ]
    },
@@ -1867,7 +1867,7 @@
      86,
      86,
      86,
-     86,
+     83,
      83,
      83,
      83,
@@ -1880,7 +1880,6 @@
     "s": [
      6200,
      6200,
-     6200,
      6213,
      6212,
      6209,
@@ -1891,12 +1890,12 @@
      6206,
      6206,
      6206,
+     6207,
      6207
     ]
    },
    "flo": {
     "s": [
-     5923,
      5923,
      5858,
      5859,
@@ -1909,12 +1908,12 @@
      5878,
      5878,
      5878,
+     5992,
      5992
     ]
    },
    "tac": {
     "s": [
-     1112,
      1112,
      1112,
      1188,
@@ -1927,6 +1926,7 @@
      1183,
      1183,
      1183,
+     1182,
      1182
     ]
    },
@@ -1934,7 +1934,6 @@
     "s": [
      1148,
      1148,
-     1148,
      1226,
      1226,
      1226,
@@ -1945,6 +1944,7 @@
      1238,
      1238,
      1238,
+     1236,
      1236
     ]
    },
@@ -1952,7 +1952,6 @@
     "s": [
      3595,
      3595,
-     3595,
      3655,
      3655,
      3655,
@@ -1963,12 +1962,12 @@
      3638,
      3638,
      3638,
+     3607,
      3607
     ]
    },
    "kutahyaporselen": {
     "s": [
-     481,
      481,
      481,
      497,
@@ -1981,6 +1980,7 @@
      493,
      493,
      491,
+     520,
      520
     ]
    }
@@ -2005,360 +2005,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-25T09:08:24.559Z",
+ "bedenAt": "2026-12-25T09:46:07.659Z",
  "bedenGizle": "true",
- "dusen": 164,
- "dusenler": [
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Süet Görünümlü Bisiklet Yaka Kolsuz Çıtçıt",
-   "u": "https://www.koton.com/suet-gorunumlu-bisiklet-yaka-kolsuz-citcitli-pelus-kopek-ceketi-taba-4168273-1/",
-   "once": 1499.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Regular Fit Bisiklet Yaka Basic Kısa Kollu",
-   "u": "https://www.koton.com/product/1601725/",
-   "once": 799.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Kayık Yaka Omzu Açık Kaşkorse T",
-   "u": "https://www.koton.com/product/1614923/",
-   "once": 799.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kalıp Beli Bağcıklı Kadife Pijama Al",
-   "u": "https://www.koton.com/product/1613654/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Bebek Ayıcık İşlemeli Yarım Fermuarlı Uzun",
-   "u": "https://www.koton.com/ayicik-detayli-yarim-fermuarli-uzun-kollu-dik-yaka-oversize-sweatshirt-ekru-4191549/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Dantel Detaylı Kısa Kollu Bisiklet",
-   "u": "https://www.koton.com/pamuklu-dantel-detayli-kisa-kollu-bisiklet-yaka-tisort-kahve-4180860/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kalıp Kısa Kollu Bisiklet Yaka Baskı",
-   "u": "https://www.koton.com/product/1606993/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Nakışlı Cepli Rahat Kalıp Şardonlu Barrel ",
-   "u": "https://www.koton.com/nakisli-cepli-rahat-kalip-sardonlu-barrel-kesim-spor-esofman-alti-gri-melanj-4220669-1/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Normal Bel Pamuklu Kemerli Kısa Geniş Paça",
-   "u": "https://www.koton.com/normal-bel-pamuklu-kemerli-kisa-genis-paca-denim-pantolon-wide-leg-jeans-siyah-4230881-1/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Normal Bel Balon Kesim Cepli Düğmeli Pilel",
-   "u": "https://www.koton.com/normal-bel-balon-kesim-cepli-dugmeli-pileli-ekoseli-barrel-pantolon-kahverengi-ekoseli-4231890-1/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "saatsaat",
-   "n": "Ferragamo SFAC00124 Kadın Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/ferragamo-kadin-kol-saati-p-sfac00124",
-   "once": 61500,
-   "simdi": 31540.5
-  },
-  {
-   "s": "saatsaat",
-   "n": "Ferragamo SFAC00524 Kadın Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/ferragamo-kadin-kol-saati-p-sfac00524",
-   "once": 70000,
-   "simdi": 36045
-  },
-  {
-   "s": "kutahyaporselen",
-   "n": "Kütahya Porselen Limonatta 8 Parça 2 Kişilik Kahvaltı Takımı",
-   "u": "https://kutahyaporselen.com/kutahya-porselen-limonotta-8-parca-2-kisilik-kahvalti-takimi",
-   "once": 1549,
-   "simdi": 799.01
-  },
-  {
-   "s": "saatsaat",
-   "n": "Ferragamo SFAC00224 Kadın Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/ferragamo-kadin-kol-saati-p-sfac00224",
-   "once": 65500,
-   "simdi": 33795
-  },
-  {
-   "s": "saatsaat",
-   "n": "Ferragamo SFAC00424 Kadın Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/ferragamo-kadin-kol-saati-p-sfac00424",
-   "once": 65500,
-   "simdi": 33795
-  },
-  {
-   "s": "saatsaat",
-   "n": "Ferragamo SFT200125 Kadın Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/ferragamo-kadin-kol-saati-p-sft200125",
-   "once": 81000,
-   "simdi": 41904
-  },
-  {
-   "s": "saatsaat",
-   "n": "Ferragamo SFSG00124 Kadın Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/ferragamo-kadin-kol-saati-p-sfsg00124",
-   "once": 61500,
-   "simdi": 33643.2
-  },
-  {
-   "s": "saatsaat",
-   "n": "Ferragamo SFT200225 Kadın Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/ferragamo-kadin-kol-saati-p-sft200225",
-   "once": 81000,
-   "simdi": 44697.6
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Varnelle Tek Kişilik Sherpa Battaniye - Ekru/İnd",
-   "u": "https://www.madamecoco.com/varnelle-tek-kisilik-sherpa-battaniye-ekru-indigo-bat0000000178-987/",
-   "once": 1012.49,
-   "simdi": 659.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Caureo Tek Kişilik Jakarlı Pamuklu Battaniye - B",
-   "u": "https://www.madamecoco.com/caureo-tek-kisilik-jakarli-pamuklu-battaniye-bej-ekru-bat0000000151-880/",
-   "once": 1012.49,
-   "simdi": 659.99
-  },
-  {
-   "s": "saatsaat",
-   "n": "Ferragamo SFKK01423 Kadın Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/ferragamo-kadin-kol-saati-p-sfkk01423",
-   "once": 56000,
-   "simdi": 39048
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Tiro25 Erkek Siyah Kapüşonlu Ceket JD9078",
-   "u": "https://www.sporthink.com.tr/adidas-tiro25-erkek-siyah-kapusonlu-ceket-jd9078",
-   "once": 2349.99,
-   "simdi": 1649.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Converse Converse Go To Embroidered Star Chevron Erkek Siyah",
-   "u": "https://www.sporthink.com.tr/converse-go-to-embroidered-star-chevron-erkek-siyah-sweatshirt-10023861-001",
-   "once": 1499.99,
-   "simdi": 1099.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Body Soft™ Destekli T-Shirt Sütyeni",
-   "u": "https://www.marksandspencer.com.tr/ic-giyim-yesil-body-soft-tm-destekli-t-shirt-sutyeni-10000001842372/",
-   "once": 1999.95,
-   "simdi": 1499.9
-  },
-  {
-   "s": "sporthink",
-   "n": "Levi's Levis The Trucker Erkek Lacivert Klasik Yaka Ceket 72",
-   "u": "https://www.sporthink.com.tr/levis-the-trucker-erkek-lacivert-klasik-yaka-ceket-72334-0654",
-   "once": 2399.9,
-   "simdi": 1799.9
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Eternel 2 Kişilik 4 Parça Kahve Fincan Seti - Be",
-   "u": "https://www.madamecoco.com/eternel-2-kisilik-4-parca-kahve-fincan-seti-beyaz-kirmizi-90-ml-finc0000000176/",
-   "once": 559.99,
-   "simdi": 419.99
-  },
-  {
-   "s": "flo",
-   "n": "Kinetix Kinetix Erkek Çocuk Sarı Halı Saha Ayakkabısı MATEAS",
-   "u": "https://www.flo.com.tr/urun/kinetix-mateas-ag-f-sari-erkek-cocuk-krampon-102706900",
-   "once": 1299.99,
-   "simdi": 974.99
-  },
-  {
-   "s": "flo",
-   "n": "Kinetix Kinetix Erkek Çocuk Siyah Yürüyüş Ayakkabısı RAND F ",
-   "u": "https://www.flo.com.tr/urun/kinetix-rand-f-siyah-erkek-cocuk-spor-ayakkabi-102696269",
-   "once": 1299.99,
-   "simdi": 974.99
-  },
-  {
-   "s": "flo",
-   "n": "Lumberjack Lumberjack Kadın Kahverengi El Çantası TEX SERI M",
-   "u": "https://www.flo.com.tr/urun/lumberjack-el-cantasi-kadin-koyu-kahve-tex-seri-mini-el-102709950",
-   "once": 1299.99,
-   "simdi": 974.99
-  },
-  {
-   "s": "flo",
-   "n": "Kinetix Kinetix Kadın Beyaz Klasik Sneaker MORIEL 6PR",
-   "u": "https://www.flo.com.tr/urun/kinetix-moriel-beyaz-kadin-sneaker-102695179",
-   "once": 1299.99,
-   "simdi": 974.99
-  },
-  {
-   "s": "flo",
-   "n": "Kinetix Kinetix Kız Çocuk Pembe Yürüyüş Ayakkabısı CLIO P 6P",
-   "u": "https://www.flo.com.tr/urun/kinetix-clio-p-acik-pembe-kiz-cocuk-spor-ayakkabi-102694592",
-   "once": 1399.99,
-   "simdi": 1049.99
-  },
-  {
-   "s": "flo",
-   "n": "Lumberjack Lumberjack Unisex Lacivert Sırt Çantası ML CHARS ",
-   "u": "https://www.flo.com.tr/urun/lumberjack-sirt-cantasi-unisex-laci-ml-chars-bpck-102709888",
-   "once": 1399.99,
-   "simdi": 1049.99
-  },
-  {
-   "s": "flo",
-   "n": "Lumberjack Lumberjack Kadın Gri Eşofman Üstü WB 18AMMY-H 5PR",
-   "u": "https://www.flo.com.tr/urun/lumberjack-wb-18ammy-h-5pr-gri-melanj-kadin-esofman-ustu-102027307",
-   "once": 1399.99,
-   "simdi": 1049.99
-  },
-  {
-   "s": "flo",
-   "n": "PROSHOT PROSHOT Unisex Gri Trekking Ve Outdoor Ayakkabı MARL",
-   "u": "https://www.flo.com.tr/urun/proshot-marlon-4pr-gri-unisex-outdoor-101912470",
-   "once": 1499.99,
-   "simdi": 1124.99
-  },
-  {
-   "s": "ayakkabidunyasi",
-   "n": "adidas adidas Ucl Mini Beyaz Unisex Futbol Topu Ke9770",
-   "u": "https://www.ayakkabidunyasi.com.tr/adidas-ucl-mini-beyaz-unisex-futbol-topu-ke9770-7058ke9770",
-   "once": 999,
-   "simdi": 749.25
-  },
-  {
-   "s": "ayakkabidunyasi",
-   "n": "adidas adidas Dfl Mini Beyaz Unisex Futbol Topu Kg6039",
-   "u": "https://www.ayakkabidunyasi.com.tr/adidas-dfl-mini-beyaz-unisex-futbol-topu-kg6039-7058kg6039",
-   "once": 999,
-   "simdi": 749.25
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 5'li Külot Seti",
-   "u": "https://www.marksandspencer.com.tr/kadin-mavi-5-li-kulot-seti-10000001799279/",
-   "once": 1299.95,
-   "simdi": 999.9
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer 5'li Pamuk Lycra™ Brazilian Külot Seti",
-   "u": "https://www.marksandspencer.com.tr/kadin-mavi-5-li-pamuk-lycra-tm-brazilian-kulot-seti-10000001799319/",
-   "once": 1299.95,
-   "simdi": 999.9
-  },
-  {
-   "s": "kutahyaporselen",
-   "n": "Kütahya Porselen Bahar 14 Parça 6 Kişilik Kahvaltı Takımı",
-   "u": "https://kutahyaporselen.com/kutahya-porselen-bahar-14-parca-6-kisilik-kahvalti-takimi",
-   "once": 2299,
-   "simdi": 1799
-  },
-  {
-   "s": "saatsaat",
-   "n": "Versace VRSCVEKWA1326 Erkek Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/versace-erkek-kol-saati-p-vrscvekwa1326",
-   "once": 43985,
-   "simdi": 35158
-  },
-  {
-   "s": "saatsaat",
-   "n": "Versace VRSCVEKWA1426 Erkek Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/versace-erkek-kol-saati-p-vrscvekwa1426",
-   "once": 43985,
-   "simdi": 35158
-  },
-  {
-   "s": "saatsaat",
-   "n": "Emporio Armani AJEGS2999-040 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/emporio-armani-erkek-bileklik-p-ajegs2999-040",
-   "once": 6678,
-   "simdi": 5342.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Diesel DJDX1408-931 Erkek Kolye",
-   "u": "https://www.saatvesaat.com.tr/diesel-erkek-kolye-p-djdx1408-931",
-   "once": 5598,
-   "simdi": 4478.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Emporio Armani AJEGS2987-040 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/emporio-armani-erkek-bileklik-p-ajegs2987-040",
-   "once": 6678,
-   "simdi": 5342.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Emporio Armani AJEGS2675-040 Erkek Kolye",
-   "u": "https://www.saatvesaat.com.tr/emporio-armani-erkek-kolye-p-ajegs2675-040",
-   "once": 6228,
-   "simdi": 4982.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1656CZ-040 Kadın Bileklik",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkc1656cz-040",
-   "once": 6288,
-   "simdi": 5030.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Emporio Armani AJEGS3035-001 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/emporio-armani-erkek-bileklik-p-ajegs3035-001",
-   "once": 6228,
-   "simdi": 4982.4
-  },
-  {
-   "s": "saatsaat",
-   "n": "Guess JGUJUBE05020JWYGTU Kalpli Kadın Küpe",
-   "u": "https://www.saatvesaat.com.tr/guess-kadin-kupe-p-jgujube05020jwygtu",
-   "once": 2574,
-   "simdi": 2059.2
-  },
-  {
-   "s": "saatsaat",
-   "n": "Guess JGUJUBB06224JWRHS Kadın Bileklik",
-   "u": "https://www.saatvesaat.com.tr/guess-kadin-bileklik-p-jgujubb06224jwrhs",
-   "once": 2574,
-   "simdi": 2059.2
-  },
-  {
-   "s": "saatsaat",
-   "n": "Guess JGUJUBB06224JWYGS Kadın Bileklik",
-   "u": "https://www.saatvesaat.com.tr/guess-kadin-bileklik-p-jgujubb06224jwygs",
-   "once": 2574,
-   "simdi": 2059.2
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
