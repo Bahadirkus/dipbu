@@ -443,6 +443,7 @@ export class Defter extends DurableObject {
     const sahip = var_ ? var_.kim : u.tur === "plus" ? this.satinHesabi(s.asil || s.id, s.onceki) : "";
     if (sahip && sahip !== kim) {
       const cihazda = sahip.startsWith("c:"), surer = u.tur === "plus" && !s.iade && s.bitis > t, yeniAlim = yol === "satin" && s.yeniAlim && (!var_ || var_.bildirim);
+      if (u.tur === "plus" && yol === "geri" && !cihazda && !surer) return { hata: "Aboneliğinin süresi bitmiş. Yeniden Plus'a geçebilirsin.", bitti: true };
       if (u.tur !== "plus" || (!cihazda && !surer)) return { hata: cihazda ? "Bu satın alma başka bir cihaza bağlı." : "Bu satın alma başka bir Dipbu hesabına bağlı; o hesapla giriş yap." };
       // Girişsiz alınmış abonelik (cihaza bağlı) aynı mağaza hesabıyla geri yüklenince yeni cihaza ya da hesaba kendiliğinden geçer
       if (!cihazda && !yeniAlim) {
@@ -1101,15 +1102,15 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       // Satın alma girişsiz de olur (bu cihaza yazılır; giriş yapınca hesaba geçer). Cihaz kimliği olmayan istek kabul edilmez.
       if (!K.uye && !K.cihaz) return cevap({ hata: "Satın alma doğrulanamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
       const liste = yol === "/hak/satin" ? [g] : (Array.isArray(g.islemler) ? g.islemler.slice(0, 20) : []);
-      let son = null, sayi = 0, baska = null; const hatalar = [], o = yol === "/hak/satin" ? { yol: "satin", girissiz: !K.uye } : { yol: "geri", sor: g.sor === true, girissiz: !K.uye };
+      let son = null, sayi = 0, baska = null, bitti = null; const hatalar = [], o = yol === "/hak/satin" ? { yol: "satin", girissiz: !K.uye } : { yol: "geri", sor: g.sor === true, girissiz: !K.uye };
       for (const x of liste) {
         const platform = x.platform || g.platform, urun = String(x.urun || ""); if (!URUN[urun]) { hatalar.push("Bilinmeyen ürün."); continue; }
         const s = platform === "ios" ? await appleIslem(env, String(x.islem || "")) : platform === "android" ? await googleIslem(env, urun, String(x.belirtec || "")) : null;
         if (!s || s.urun !== urun) { hatalar.push("Satın alma doğrulanamadı."); continue; }
-        const r = await D.satinUygula(K.kim, s, o); if (r.hata) { hatalar.push(r.hata); if (r.baska) baska = { baska: true, hesap: r.hesap }; continue; }
+        const r = await D.satinUygula(K.kim, s, o); if (r.hata) { hatalar.push(r.hata); if (r.baska) baska = { baska: true, hesap: r.hesap }; if (r.bitti) bitti = { bitti: true }; continue; }
         son = r.durum; sayi++;
       }
-      if (!son) return cevap({ hata: hatalar[0] || "Geri yüklenecek satın alma bulunamadı.", ...baska }, 400, izinli);
+      if (!son) return cevap({ hata: hatalar[0] || "Geri yüklenecek satın alma bulunamadı.", ...(baska || bitti) }, 400, izinli);
       return cevap({ ok: true, sayi, durum: son }, 200, izinli);
     }
     return cevap({ hata: "yok" }, 404, izinli);

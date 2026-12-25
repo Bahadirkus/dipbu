@@ -329,6 +329,10 @@ try {
     ap("9101", "9101", "plus_aylik", Date.now() + 5 * GUN, "PURCHASE"); await satis(P, "ios", "plus_aylik", "9101"); await sql("UPDATE satin SET bitis = 1000 WHERE id = '9101'"); await sql("UPDATE hesap SET plus_bitis = 1000 WHERE kim = ?", P.kim);
     ap("9102", "9101", "plus_aylik", AY, "PURCHASE"); await bildir("9102"); const b1 = (await drm(P)).plus, z1 = await satis(Z, "ios", "plus_aylik", "9102"), z2 = await satis(P, "ios", "plus_aylik", "9102");
     bak("yeni satın alma, bildirim önce gelse de satın alan hesapta açılır; sonra kendiliğinden geri dönmez", b1 && z1.st === 200 && z1.j.durum.plus && z2.st === 400 && (await drm(Z)).plus && !(await drm(P)).plus, [b1, z1.j, z2.j]);
+    // Başka hesaptaki abonelik bitmiş: o hesaba yönlendirmek yerine bittiği söylenir, yeni alım bu hesapta açılır
+    const E1 = await uye("bitmis", "bitmis@ornek.com"), E2 = await uye("bitmis2", "bitmis2@ornek.com"); ap("9701", "9701", "plus_aylik", AY, "PURCHASE"); await satis(E1, "ios", "plus_aylik", "9701"); ap("9701", "9701", "plus_aylik", Date.now() - 1000, "PURCHASE"); await sql("UPDATE satin SET bitis = 1000 WHERE id = '9701'"); await sql("UPDATE hesap SET plus_bitis = 1000 WHERE kim = ?", E1.kim);
+    const k1 = await geri(E2, "ios", "plus_aylik", "9701", true); ap("9702", "9701", "plus_aylik", AY, "PURCHASE"); const k2 = await satis(E2, "ios", "plus_aylik", "9702");
+    bak("başka hesapta bitmiş abonelik: bittiği yazılır, yeniden alınınca bu hesapta açılır", k1.st === 400 && k1.j.bitti === true && !k1.j.baska && /süresi bitmiş/.test(k1.j.hata) && k2.st === 200 && k2.j.durum.plus && !(await drm(E1)).plus, [k1.j, k2.j]);
     // Hesabını silip başka girişle dönen üye
     await D("hesapSil", Z.kim); const s1 = await geri(P, "ios", "plus_aylik", "9102", true), s2 = await geri(P, "ios", "plus_aylik", "9102");
     bak("silinen hesaptaki abonelik de geri yüklenir", s1.j.baska === true && s1.j.hesap === "" && s2.st === 200 && (await drm(P)).plus, [s1.j, s2.j]);

@@ -448,6 +448,7 @@ export class Manken extends DurableObject {
   // "gk-denetim": denetim kayıtları (40 gün) ve toplam harcama
   async gkHarca(usd) { const v = ((await this.ctx.storage.get("usd")) || 0) + (usd || 0); if (usd) await this.ctx.storage.put("usd", v); return v; }
   async gkYaz(k) { await this.ctx.storage.put("d|" + k.gun + "|" + k.cins + "|" + k.anahtar, k); const son = "d|" + new Date(Date.now() - 40 * 864e5).toISOString().slice(0, 10), e = [...(await this.ctx.storage.list({ prefix: "d|", end: son })).keys()]; if (e.length) await this.ctx.storage.delete(e.slice(0, 100)); return true; }
+  async gkSon(l) { if (l) await this.ctx.storage.put("son", { at: Date.now(), l }); return (await this.ctx.storage.get("son")) || null; }   // son turun sonucu
   async gkListe() { return [...(await this.ctx.storage.list({ prefix: "d|" })).values()]; }
   async kullanilan() { return (await this.ctx.storage.get("kul")) || null; }
   // Manken (taban): bir kez üretilir, sonra hep aynı görsel
@@ -467,7 +468,7 @@ export class Manken extends DurableObject {
   /* Günün kombini görseli (23 Aralık 2026): üret, gerçek ürünlerle kıyasla (api/denetim.js), uymuyorsa yeni tohumla en çok enCok kez. Yalnız uyan görsel
      saklanır. adlar: görsel adresi → ürünün mağazadaki tam adı. Döner: { durum: "ok" | "red" | "hata", deneme, fark, usd (hepsi), ekUsd (ilk görsel hariç) } */
   async gkOlustur(istek, adlar, enCok, butce) {
-    const o = { durum: "hata", deneme: 0, fark: [], usd: 0, ekUsd: 0 }; if (this.isliyor) return o;
+    const o = { durum: "hata", deneme: 0, fark: [], usd: 0, ekUsd: 0 }; let yedek = null; if (this.isliyor) return o;
     const say = (usd, ek) => { o.usd += usd; if (ek) o.ekUsd += usd; };
     this.isliyor = (async () => {
       try {
@@ -477,6 +478,7 @@ export class Manken extends DurableObject {
         await Promise.all(l.map(async u => { const r = await gorselAl(env, u.img, u.o).catch(e => { e.urun = u; throw e; }), ham = { ...u, ad: adlar[u.img] || u.ad };
           T.set(u, DEN.adDuzelt(ham, DEN.tarifCoz(u, await sorgu(DEN.tarifIstek(ham, adres(await bayt(r), (r.headers.get("content-type") || "image/jpeg").split(";")[0]), true))))); }));
         const okunmaz = l.filter(u => !T.get(u)); if (okunmaz.length) { o.durum = "red"; o.fark = okunmaz.map(u => ({ rol: u.rol, img: u.img, ne: ["ürün fotoğrafı okunamadı"] })); return o; }
+        const sakla = async veri => { o.durum = "ok"; await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul: l.map(u => u.img), den: Date.now(), dens: DEN.SURUM }); };
         const cumle = l.map(u => DEN.cumle(u, T.get(u))).join(""); l.forEach(u => { const t = DEN.turu(u, T.get(u)); if (t) u.tur = t; });
         const [tabanB, ...panoB] = await Promise.all([env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum)).taban(istek.cins, tohum), ...P.map(p => pano(env, p, BAS_KIRP_GK))]);
         const taban = await bayt((await env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response()), birim = mankenUsd(1 + panoB.length);
@@ -487,9 +489,10 @@ export class Manken extends DurableObject {
           const yakin = async rol => { const [us, al, ya] = DEN.BOLGE[rol], yan = Math.round(b.width * ya);
             return adres(await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 640 }).output({ format: "image/jpeg", quality: 88 })).response()), "image/jpeg"); };
           const fark = await DEN.denetle(l, T, adres(veri, "image/jpeg"), yakin, sorgu); if (!fark) { o.durum = "hata"; continue; }
-          o.fark = fark; if (fark.length) { o.durum = "red"; continue; }
-          o.durum = "ok"; await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul: l.map(u => u.img), den: Date.now(), dens: DEN.SURUM }); return o;
+          o.fark = fark; if (fark.length) { o.durum = "red"; if (!yedek && DEN.kucuk(fark)) yedek = { veri, fark }; continue; }
+          await sakla(veri); return o;
         }
+        if (yedek) { o.fark = yedek.fark; await sakla(yedek.veri); }   // hiçbiri tam uymadı: yalnız küçük farkı olan görsel kullanılır
         return o;
       } catch (e) { o.durum = "hata"; o.ayrinti = String((e && e.message) || e).slice(0, 160); return o; }
       finally { this.isliyor = null; kayit({ gkDenetim: o }); }
@@ -542,10 +545,10 @@ export class Manken extends DurableObject {
 }
 
 /* Günün kombini görselleri sistem tarafından üretilir (worker.js scheduled, yarım saatte bir): yayındaki data/gunun-kombini.js okunur; bugünün ve
-   sonraki iki günün kombininin görseli üretilip gerçek ürünlerle kıyaslanır (gkOlustur). Uymayan kombin "red" yazılır: sıradaki site yayını (günde
+   sonraki üç günün kombininin görseli üretilip gerçek ürünlerle kıyaslanır (gkOlustur). Uymayan kombin "red" yazılır: sıradaki site yayını (günde
    birkaç kez) GET /manken/gk.json'dan okur ve o gün için başka kombin kurar (tools/gunun-kombini.js); bir gün için en çok GK_KOMBIN kombin denenir,
-   hiçbiri uymazsa o gün görsel yoktur. Kişinin hakkından düşmez. Uyan görselde günde ~2 görsel; günde en çok 14 görsel ve butce(). */
-const GK_GUN = 3, GK_DENEME = 3, GK_KOMBIN = 3, GK_GUNLUK = 14, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
+   görseli hazır olmayan güne ileriki bir günün hazır kombini geçer. Kişinin hakkından düşmez. Uyan görselde günde ~2 görsel; günde en çok GK_GUNLUK görsel ve butce(). */
+const GK_GUN = 4, GK_DENEME = 3, GK_KOMBIN = 8, GK_GUNLUK = 20, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
 export async function gkMankenUret(env, kaynak) {
   if (!env.MANKEN || !env.IMAGES) return { atlandi: "manken kapalı" };
   const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now()), gunler = Array.from({ length: GK_GUN }, (_, i) => tr(Date.now() + i * 864e5));
@@ -562,12 +565,15 @@ export async function gkMankenUret(env, kaynak) {
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img), GK_SURUM), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
     const l = eski.filter(x => x.gun === gun && x.cins === cins), v = l.find(x => x.anahtar === anahtar);
     if (v && (v.durum === "red" || DEN.gecerli(v.s, ist.urunler.map(u => u.rol)))) { sonuc.push({ gun, cins, var: v.durum }); continue; }
+    // Başka günden bu güne geçen kombinin görseli hazırdır: kaydı bu güne de yazılır, yeniden üretilmez
+    const baska = eski.find(x => x.cins === cins && x.anahtar === anahtar && x.durum === "ok" && DEN.gecerli(x.s, ist.urunler.map(u => u.rol)));
+    if (baska) { await D.gkYaz(Object.assign({}, baska, { gun })); sonuc.push({ gun, cins, var: "ok" }); continue; }
     if (l.filter(x => x.durum === "red").length >= GK_KOMBIN) { sonuc.push({ gun, cins, sinir: "kombin" }); continue; }
-    const kalan = DEN.butce(env, await D.gkHarca(0), bugun); if (kalan < 0.003) { sonuc.push({ gun, cins, sinir: "masraf" }); continue; }
+    const kalan = DEN.butce(env, await D.gkHarca(0), bugun, gun <= gunler[1]); if (kalan < 0.003) { sonuc.push({ gun, cins, sinir: "masraf" }); continue; }
     if (!(await sayac.bak(GK_GUNLUK))) { sonuc.push({ gun, cins, sinir: "gün" }); continue; }
     const adlar = {}; G.mnk.forEach(u => { try { adlar[new URL(u.img).toString()] = u.ad; } catch (e) {} });
     // Aynı kombinin yeniden denenen ilk görseli de ek masraftır (o gün için ilk kombin değilse)
-    const s = await nes.gkOlustur(ist, adlar, GK_DENEME, kalan), ek = s.ekUsd + (l.length && s.deneme ? mankenUsd(4) : 0);
+    const s = await nes.gkOlustur(ist, adlar, gun === bugun ? GK_DENEME : GK_DENEME - 1, kalan), ek = s.ekUsd + (l.length && s.deneme ? mankenUsd(4) : 0);
     if (s.deneme) await sayac.say({ gorsel: s.deneme }); await D.gkHarca(ek);
     if (s.usd) await hakTuket(env, "", { tur: "sistem", adet: s.deneme, gorsel: s.deneme, usd: s.usd });
     if (s.durum !== "hata") { const P = Array.isArray(G.parcalar) ? G.parcalar : [], adr = i => (P.find(p => p.img === i) || {}).u;
@@ -575,7 +581,7 @@ export async function gkMankenUret(env, kaynak) {
         parcalar: P.map(p => ({ n: p.n, b: p.b, f: p.f, u: p.u, img: p.img })), fark: s.fark.map(f => ({ rol: f.rol, u: adr(f.img) || "", ne: f.ne })) }); }
     sonuc.push({ gun, cins, durum: s.durum, deneme: s.deneme, hata: s.ayrinti });
   }
-  kayit({ gk: sonuc });
+  kayit({ gk: sonuc }); await D.gkSon(sonuc.map(x => ({ gun: x.gun, cins: x.cins, sonuc: x.sinir || x.durum || x.var || "red" })));
   return { sonuc };
 }
 
@@ -583,7 +589,7 @@ export async function gkMankenUret(env, kaynak) {
 export async function gkYonetim(env, g) {
   if (!env.MANKEN) return { hata: "Mankende gösterim kapalı." }; const D = gkDen(env);
   if (g) { const k = (await D.gkListe()).find(x => x.gun === g.gun && x.cins === g.cins && x.anahtar === g.anahtar); if (!k) return { hata: "Kombin bulunamadı." };
-    await env.MANKEN.get(env.MANKEN.idFromName("k|" + k.anahtar)).denetimSil(); await D.gkYaz(Object.assign(k, { durum: "red", elle: 1 })); }
+    await env.MANKEN.get(env.MANKEN.idFromName("k|" + k.anahtar)).denetimSil(); for (const x of (await D.gkListe()).filter(x => x.cins === k.cins && x.anahtar === k.anahtar)) await D.gkYaz(Object.assign(x, { durum: "red", elle: 1 })); }
   return { kayit: await D.gkListe(), usd: await D.gkHarca(0), sinir: +(env.GK_DENETIM_USD || 0), bit: env.GK_DENETIM_BIT || "" };
 }
 
@@ -591,9 +597,10 @@ export async function gkYonetim(env, g) {
 export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (!env.MANKEN || !env.IMAGES) return cevap({ hata: "Mankende gösterim şu an kapalı." }, 503, izinli);
   const resim = (veri, t) => new Response(aiIsaret(veri), { headers: { "content-type": t || "image/jpeg", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
-  // Uymayan günün kombinleri: site yayını bunları yeniden kurmaz (yalnız ürün adresleri)
-  if (url.pathname === "/manken/gk.json" && req.method === "GET") return new Response(JSON.stringify({ red: (await gkDen(env).gkListe()).filter(k => k.durum === "red").map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u), kotu: k.fark.map(f => f.u).filter(Boolean) })) }),
-    { headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" } });
+  // Site yayını için: görseli uymayan kombinler (yeniden kurulmaz) ve hazır olanlar (yalnız ürün adresleri), son turun sonucu, kalan pay (%)
+  if (url.pathname === "/manken/gk.json" && req.method === "GET") { const D = gkDen(env), l = await D.gkListe(), usd = await D.gkHarca(0), S = +(env.GK_DENETIM_USD || 0);
+    return new Response(JSON.stringify({ son: await D.gkSon(), kalan: S ? Math.max(0, Math.round(100 * (1 - usd / S))) : 0, ok: l.filter(k => k.durum === "ok" && DEN.gecerli(k.s, /çanta/i.test(k.parcalar.map(p => p.n).join()) ? ["canta"] : [])).map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u) })), red: l.filter(k => k.durum === "red").map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u), kotu: k.fark.map(f => f.u).filter(Boolean) })) }),
+    { headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" } }); }
   const m = url.pathname.match(/^\/manken\/([0-9a-f]{32})\.jpg$/);
   if (m && req.method === "GET") {
     const o = await env.MANKEN.get(env.MANKEN.idFromName("k|" + m[1])).oku();
