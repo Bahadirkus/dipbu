@@ -96,24 +96,29 @@ export function kiyas(u, a, b, pantolon) {
   if (F.material && a.material !== b.material) f.push("malzeme");
   return f;
 }
+/* Küçük fark: rengi, deseni, türü, boyu ve yakası tutan parçada kapama, kesim, topuk, malzeme ya da bağcık; bir de kol saati ve kolye. Kombinin bütün hakkı bitince
+   yalnız küçük farkı olan görsel kullanılır (Bahadir, 25 Aralık 2026: günün kombini mankensiz kalmaz; sosyal medyada zaten gerçek ürün fotoğrafı var). */
+const KUCUK = ["kapama", "kesim", "topuk", "malzeme", "bağcık", "wristband or watch", "necklace"];
+export const kucuk = fark => fark.length === 1 && fark[0].ne.every(n => KUCUK.includes(n));
 /* Denetimin sürümü: kural sıkılaşınca eski onaylardan hangilerinin yeniden bakılacağı. 2: çift çanta sayılır (yalnız çantalı kombinler yeniden denetlenir). */
 export const SURUM = 2, gecerli = (s, roller) => (s || 1) >= (roller.includes("canta") ? 2 : 1);
-/* Üretilen görselin bütün denetimi. En çok hatanın çıktığı parça (dış giyim) önce; hata çıkınca kalanı sorulmaz. T: ürün tarifleri (Map).
+/* Üretilen görselin bütün denetimi. En çok hatanın çıktığı parça (dış giyim) önce; önemli hata çıkınca kalanı sorulmaz. T: ürün tarifleri (Map).
    Döner: [] uyuyor · [{ rol, img, ne: [...] }] uymuyor · null: model cevap vermedi (karar yok) */
 export async function denetle(parcalar, T, tam, yakin, sorgu) {
-  const pantolon = parcalar.some(u => u.k === "pantolon"), S = r => r === "dis" || r === "ceket" ? 0 : 1;
+  const pantolon = parcalar.some(u => u.k === "pantolon"), S = r => r === "dis" || r === "ceket" ? 0 : 1, F = [];
   const bir = async u => { const a = await gorselTarif(u, tam, yakin, sorgu); return a ? kiyas(u, a, T.get(u)) : null; };
   for (const l of [parcalar.filter(u => !S(u.rol)), parcalar.filter(u => S(u.rol))]) {
     const r = await Promise.all(l.map(bir)); if (r.includes(null)) return null;
-    const f = l.map((u, i) => ({ rol: u.rol, img: u.img, ne: r[i] })).filter(x => x.ne.length); if (f.length) return f;
+    const f = l.map((u, i) => ({ rol: u.rol, img: u.img, ne: r[i] })).filter(x => x.ne.length); F.push(...f); if (F.length && !kucuk(F)) return F;
   }
   const ek = ekCoz(await sorgu(tarifIstek({ rol: "ek" }, tam)), parcalar.map(u => u.rol));
-  return ek === null ? null : ek.length ? [{ rol: "ek", ne: ["fazla parça"] }] : [];
+  return ek === null ? null : ek.length ? F.concat([{ rol: "ek", ne: ek }]) : F;
 }
-/* Harcama ayarı (api/wrangler.toml): GK_DENETIM_USD toplam sınır, GK_DENETIM_BAS ve GK_DENETIM_BIT günler. Harcama güne yayılır: ay sonuna kalmadan
+/* yakin: bugünün ya da yarının kombini; güne yayma beklenmez, yalnız toplam sınır geçerlidir.
+   Harcama ayarı (api/wrangler.toml): GK_DENETIM_USD toplam sınır, GK_DENETIM_BAS ve GK_DENETIM_BIT günler. Harcama güne yayılır: ay sonuna kalmadan
    bitmesin. Dönem ya da sınır dolunca yeni görsel üretilmez, denetlenmemiş görsel hiç gösterilmez. */
-export function butce(env, usd, bugun) {
+export function butce(env, usd, bugun, yakin) {
   const S = +(env.GK_DENETIM_USD || 0), a = Date.parse(env.GK_DENETIM_BAS || ""), b = Date.parse(env.GK_DENETIM_BIT || ""), t = Date.parse(bugun);
   if (!(S > 0) || !(a <= t) || !(t < b)) return 0;
-  return Math.max(0, Math.min(S, S * ((t - a) / 864e5 + 5) / ((b - a) / 864e5)) - usd);
+  return Math.max(0, (yakin ? S : Math.min(S, S * ((t - a) / 864e5 + 5) / ((b - a) / 864e5))) - usd);
 }
