@@ -725,7 +725,6 @@
   "https://www.jeanslab.com/mavi-dugmeli-jean-kadin-etek-p-377287": {"im":["A18107.0IRAA.01-1-260228010044587.jpg","A18107.0IRAA.01-2-260228010044672.jpg"]},
   "https://www.jeanslab.com/1985-larkee-p-379781": {"im":["00C06Q.0DBDV.01-1-260408010027638.jpg","00C06Q.0DBDV.01-2-260408010027976.jpg"]},
   "https://www.jeanslab.com/2032-d-krooley-b-jogg-p-379825": {"im":["A14847.068TZ.01-1-260408010044648.jpg","A14847.068TZ.01-2-260408010044822.jpg"]},
-  "https://www.jeanslab.com/d-woodstock-cross-sandals-p-380281": {"im":["Y03793.P8093.H1940-1-260408010130049.jpg","Y03793.P8093.H1940-2-260408010130138.jpg"]},
   "https://www.jeanslab.com/s-savannah-tulu-w-sneakers-p-380295": {"im":["Y03827.P8778.T8013-1-260408010131126.jpg","Y03827.P8778.T8013-2-260408010131210.jpg"]},
   "https://www.jeanslab.com/s-speedy-running-sneakers-p-380303": {"im":["Y03829.P7530.T1002-1-260408010131866.jpg","Y03829.P7530.T1002-2-260408010131988.jpg"]},
   "https://www.jeanslab.com/s-speedy-running-sneakers-p-380316": {"im":["Y03829.P7530.T8013-1-260408010132565.jpg","Y03829.P7530.T8013-2-260408010132685.jpg"]},
@@ -891,5 +890,6 @@
   "https://www.jeanslab.com/running-p-365248": {"im":["50548581.026-1-251017073838939.jpg","50548581.026-2-251017073839097.jpg"]},
   "https://www.jeanslab.com/etek-p-366453": {"im":["LV047D306G.NSU-1-251002073454734.jpg","LV047D306G.NSU-2-251002073454867.jpg"]},
   "https://www.jeanslab.com/gomlek-p-366520": {"im":["LV04LD125G.GRO-1-250924092505826.jpg","LV04LD125G.GRO-2-250924092505920.jpg"]},
-  "https://www.jeanslab.com/sweatshirt-p-366552": {"im":["LV04RD313G.XWI-1-251121152711301.jpg","LV04RD313G.XWI-2-251121152711360.jpg"]}
+  "https://www.jeanslab.com/sweatshirt-p-366552": {"im":["LV04RD313G.XWI-1-251121152711301.jpg","LV04RD313G.XWI-2-251121152711360.jpg"]},
+  "https://www.jeanslab.com/ceket-p-368739": {"im":["50469171.001-1-251104010022443.jpg","50469171.001-2-251104010022604.jpg"]}
 } };
