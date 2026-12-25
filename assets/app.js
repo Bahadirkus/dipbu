@@ -2586,7 +2586,7 @@
   /* ===== Dipbu sepeti: ürünler mağazalarına göre gruplanır, ödeme her mağazanın kendi sitesinde yapılır ===== */
   const cartSave = () => save("ir-cart", cart);
   /* ===== Geçmiş siparişler (yalnızca bu cihazda) =====
-     Sipariş mağazanın sayfasında, uygulamanın mağaza penceresinde verilir. Onay sayfası kesin tanınırsa (assets/siparis-izle.js) ürünler sepetten
+     Sipariş mağazanın sayfasında, uygulamanın mağaza penceresinde verilir. Onay yazısı görülürse (assets/siparis-izle.js) ürünler sepetten
      buraya kendiliğinden geçer. Ödeme ekranı görüldü ama onay kesin değilse sorulur; "Evet" denmeden hiçbir ürün sipariş edilmiş sayılmaz.
      SIP: [{ id, s, no, t, l: [{ u, sz, n, img }] }] · SIPB: cevabı beklenen { mağaza: { t, l } } · SIPA: o an açık mağaza penceresi */
   let SIP = load("ir-siparis", []), SIPB = load("ir-sip-bek", {}), SIPA = null;
@@ -2609,10 +2609,14 @@
   }
   function sipOlay(e) {            // mağaza penceresinden: ödeme görüldü, onaya benziyor ya da onay kesin
     let j = null; try { j = JSON.parse(e.json); } catch (er) {}
-    if (!j || !SIPA || SIPA.tamam) return;
+    if (!j || !SIPA) return;
+    if (SIPA.tamam) {      // numara onay yazısından biraz sonra geldiyse kayda eklenir
+      const o = SIPA.tamam.no ? null : SIP.find(x => x.id === SIPA.tamam.id); if (o && j.d === "tamam" && /^[A-Za-z0-9-]{4,24}$/.test(j.no || "")) { o.no = SIPA.tamam.no = j.no; save("ir-siparis", SIP); }
+      return;
+    }
     if (j.d === "odeme") { SIPA.odeme = 1; sipBekle(); return; }
     const no = /^[A-Za-z0-9-]{4,24}$/.test(j.no || "") ? j.no : "", l = sipGiren();
-    if (j.d === "tamam" && no && SIPA.odeme && autoRes && autoRes.items && l.length) { SIPA.tamam = { no }; sipYaz(SIPA.s, no, l); }
+    if (j.d === "tamam" && (SIPA.odeme || j.y && no) && autoRes && autoRes.items && l.length) { sipYaz(SIPA.s, no, l); SIPA.tamam = { no, id: (SIP[0] || {}).id }; }
     else if (j.d === "tamam" || j.d === "belki") sipBekle();
   }
   const sipSoru = s => '<div class="sip-soru"><b>' + esc(BRANDS[s].name) + ' siparişini verdin mi?</b><button class="cbtn" data-sip-hayir="' + esc(s) + '">Hayır</button><button class="cbtn koyu" data-sip-evet="' + esc(s) + '">Evet</button></div>';
@@ -3234,7 +3238,7 @@
     if (A && A.tamam) {        // onay sayfası görüldü: ürünler geçmişe geçti
       if (routeNow().indexOf("#/sepet") === 0) render();
       const kalan = cart.filter(c => A.l.some(x => x.u === c.u && x.sz === (c.sz || ""))).length;
-      openSheet('<h2 id="sheet-t">Siparişin alındı</h2><p>' + esc(BRANDS[A.s].name) + ", sipariş no " + esc(A.tamam.no) + "." + (kalan ? " Eklenemeyen " + kalan + " ürün sepetinde duruyor." : "") + "</p>" + sipAlt(sirada)); return;
+      openSheet('<h2 id="sheet-t">Siparişin alındı</h2><p>' + esc(BRANDS[A.s].name) + (A.tamam.no ? ", sipariş no " + esc(A.tamam.no) : "") + "." + (kalan ? " Eklenemeyen " + kalan + " ürün sepetinde duruyor." : "") + "</p>" + sipAlt(sirada)); return;
     }
     const soru = A && SIPB[A.s] ? sipSoru(A.s) : "";
     if (soru && routeNow().indexOf("#/sepet") === 0) render();      // pencere cevapsız kapanırsa soru sepette durur
