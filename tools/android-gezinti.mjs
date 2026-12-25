@@ -182,9 +182,9 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     await git("#/?k=cocuk", KART); await bekle(2000); await kap(); const v0 = await p.js("(window.DEALS||[]).filter(x=>x.cc).length"), s0 = await say("#fcc a"); await ekran("72-cocuk"); ok("çocuk: veride kız / erkek bilgisi yoksa seçim görünmez", v0 ? s0 > 0 : s0 === 0, v0 + " ürün · " + s0 + " düğme");
     // 0 kız, 1 erkek, 2 ikisi, 3 bilinmiyor
     const TAKLIT = `(()=>{const T=n=>["k","e","ke",""][Math.floor(n)%4],H=n=>["q","r","qr",""][Math.floor(n)%4],C=window.__cc={}; let D,Z,K;
-      Object.defineProperty(window,"DEALS",{configurable:true,get:()=>D,set(v){if(Array.isArray(v))v.forEach(x=>{if((x.g||[]).includes("cocuk")){const c=T(x.now);if(c)x.cc=c;C[x.u]=c}});D=v}});
+      Object.defineProperty(window,"DEALS",{configurable:true,get:()=>D,set(v){if(Array.isArray(v))v.forEach(x=>{if((x.g||[]).includes("cocuk")){const c=x.cc||T(x.now);if(c)x.cc=c;C[x.u]=c}});D=v}});
       Object.defineProperty(window,"KATSUZ",{configurable:true,get:()=>Z,set(v){if(v&&v.m)for(const s in v.m)v.m[s].r.forEach(a=>{if(a[2]==="c")a[2]+=H(a[0])});Z=v}});
-      Object.defineProperty(window,"KATALOG",{configurable:true,get:()=>K,set(o){K=new Proxy(o||{},{set(t,k,d){if(d&&d.r)d.r.forEach(a=>{if(a[5]==="c"){a[5]+=H(a[1]);C[d.ub+a[3]]=T(a[1])}});t[k]=d;return true}})}});})()`;
+      Object.defineProperty(window,"KATALOG",{configurable:true,get:()=>K,set(o){K=new Proxy(o||{},{set(t,k,d){if(d&&d.r)d.r.forEach(a=>{if(a[5]==="c"){a[5]+=H(a[1]);C[d.ub+a[3]]=T(a[1])}else if(/c[qr]/.test(a[5]))C[d.ub+a[3]]=(a[5].includes("q")?"k":"")+(a[5].includes("r")?"e":"")});t[k]=d;return true}})}});})()`;
     await p.gonder("Page.enable"); const kn = await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: TAKLIT });
     try {
       await p.js("location.hash='#/?k=cocuk'"); await p.gonder("Page.reload"); await bekle(4000); await kadar(() => say(KART), 40000); await kap(); const v = await kadar(() => say("#fcc a"), 30000); await bekle(3000); await ekran("73-cocuk-secim"); const yz1 = await yaz("#fcc"); ok("çocuk: bilgi gelince Hepsi / Kız / Erkek görünür", v === 3 && /Hepsi.*Kız.*Erkek/.test(yz1), yz1);
