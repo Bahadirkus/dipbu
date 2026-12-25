@@ -500,7 +500,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
   bolum(12, async () => {
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "tek-")), url = f => require("url").pathToFileURL(path.join(d, f)).href, oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8");
     fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js"));
-    fs.writeFileSync(path.join(d, "manken.js"), oku("manken.js").replace(/^import .*$/gm, "").replace("extends DurableObject", ""));
+    fs.writeFileSync(path.join(d, "manken.js"), oku("manken.js").replace(/^import .*$/gm, "").replace("extends DurableObject", "") + "\nexport { flux };\n");
     fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
     fs.writeFileSync(path.join(d, "avatar.js"), oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, "").replace("extends DurableObject", ""));
     const G = await import(url("giyilir.js")), M = await import(url("manken.js")), A = await import(url("avatar.js")), rol = G.giyilirRol, K = ["kadin"], E = ["erkek"];
@@ -528,6 +528,11 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
       const kotu = []; for (const [s, p, u, c, img] of bek) { const x = await A.tekIstek({ s, p, u }, c, ger); if (!x.tek || x.urunler[0].img !== new URL(img).toString()) kotu.push([s, p, u, x.tek ? x.urunler[0].img : x]); }
       bak("kendinde gör (ürün): sunucu günün katalog dosyalarını okur, her mağazanın ürününü bulur", bek.length > 10 && kotu.length === 0, bek.length + " ürün " + JSON.stringify(kotu.slice(0, 4)));
     }
+    /* Marka amblemi yüzünden filtreye takılan görsel (3030): aynı istem yinelenmez, amblemsiz istenir; en çok üç deneme (maliyet artmaz) */
+    { const den = async (n, amblem) => { const p = []; let kes = 0, hata = ""; const env = { AI: { run: async (m, o) => { p.push(await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData()); if (p.length <= n) throw new Error("AiError: 3030: Your output has been flagged"); return { image: "/9j/" }; } } }, g = [new Uint8Array([1]), Object.assign(new Uint8Array([2]), { maskeli: 1 })];
+        try { await M.flux(env, M.istemTek("erkek", { rol: "ust", k: "tisort", ad: "Tişört" }), g, 5, async () => { kes++; return [new Uint8Array([3])]; }, amblem); } catch (e) { hata = String(e.isaret); } return { l: p.map(f => /unbranded plain version/.test(f.get("prompt")) && !/print, logo/.test(f.get("prompt"))), kes, hata }; };
+      const a = [await den(0), await den(1), await den(9), await den(1, 1)], k = M.amblemsiz(M.istem("kadin", M.panolar([{ rol: "ust", k: "tisort", ad: "T", img: "a" }, { rol: "alt", k: "pantolon", ad: "P", img: "b" }])));
+      bak("kendinde gör: filtreye takılan görsel ikinci denemede amblemsiz istenir, en çok üç deneme; günün kombininde istem değişmez", JSON.stringify(a) === JSON.stringify([{ l: [false], kes: 0, hata: "" }, { l: [false, true], kes: 1, hata: "" }, { l: [false, true, true], kes: 1, hata: "3" }, { l: [false, false], kes: 1, hata: "" }]) && /unbranded plain version/.test(k) && !/print, logo/.test(k), JSON.stringify(a)); }
     /* Fotoğraf deposu: Worker'ı reddeden mağazaların (Hatemoğlu, Slazenger) fotoğrafı dipbu.app'ten okunur; öbür mağazalarda oraya hiç gidilmez.
        Depoyu dolduran araç aynı mağaza listesini ve aynı dosya adını kullanır, çocuk ürününü almaz. */
     { const ist = [], f0 = global.fetch, S = "https://www.slazenger.com.tr/a/b.jpg", H = "https://www.hatemoglu.com/a/b.jpg", ad = u => "https://dipbu.app/data/gorsel/" + (u === S ? "slazenger/" : "hatemoglu/") + require("crypto").createHash("sha1").update(u).digest("hex").slice(0, 20) + ".jpg"; let r = [], yok = 1;
