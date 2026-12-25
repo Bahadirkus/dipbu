@@ -275,6 +275,7 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
             vc.adimSayisi = min(max(call.getInt("adim") ?? 4, 1), 4)
             vc.resumeScript = call.getString("resume") ?? ""
             vc.yerinde = call.getInt("yerinde") == 1
+            vc.izleScript = call.getString("izle") ?? ""
             vc.onEvent = { [weak self] name, data in self?.notifyListeners(name, data: data) }
             vc.modalPresentationStyle = .fullScreen
             self.shown = vc
@@ -324,6 +325,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     var yerinde = false
     // "Devam et": kullanıcı kendi adımını (giriş, onay kodu, beden seçimi) bitirince sürücü kaldığı yerden sürer. Boşsa düğme çıkmaz
     var resumeScript = ""
+    // Sipariş onayını tanıyan betik (assets/siparis-izle.js): yalnızca okur
+    var izleScript = ""
+    private var sonSiparis = ""
     private var devamNo = 0
     private let devam = UIButton(type: .system)
     private let baslik = UILabel()
@@ -457,6 +461,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         web.load(URLRequest(url: entryURL ?? startURL))
         girisBekle()
         yavasBak()
+        if !izleScript.isEmpty { siparisBak() }
     }
 
     // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın. İlk sayfa hâlâ gelmediyse yükleme kesilmez; süre, sayfa gelince yeniden başlar
@@ -709,6 +714,27 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         dismiss(animated: true) { [weak self] in self?.onEvent?("closed", [:]) }
     }
 
+    // MARK: Sipariş onayı
+
+    // Sayfa kullanıcıya açıkken 2 saniyede bir okunur: ödeme ekranı mı, sipariş onayı mı. Mağazanın kendi alan adında çalışır
+    private func siparisBak() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            guard let self = self, !self.closed else { return }
+            self.siparisBak()
+            guard self.phase >= 2, self.cover.isHidden, self.onStore(self.web.url), self.onStore(self.acikSayfa) else { return }
+            self.web.evaluateJavaScript(self.izleScript) { [weak self] r, _ in
+                guard let self = self, !self.closed, self.phase >= 2, let j = r as? String else { return }
+                self.siparisHaber(j)
+            }
+        }
+    }
+    private func siparisHaber(_ json: String) {
+        if json.isEmpty || json.count > 200 || json == sonSiparis { return }
+        sonSiparis = json
+        kayit("siparis: \(json)")
+        onEvent?("siparis", ["json": json])
+    }
+
     // MARK: Sepete ekleme
 
     private func runCart() {
@@ -822,7 +848,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         case "stuck": say("Kalan adım sende"); stopBot(); uncover()
         case "guest", "addr", "addrsel": yukleme.adimaGec(2)
         case "ship": yukleme.adimaGec(3)
-        case "pay": odemeYolu = fark.isEmpty ? web.url?.path : nil; say(fark.isEmpty ? "Ödemeye hazır" : fark); stopBot(); uncover()
+        case "pay": odemeYolu = fark.isEmpty ? web.url?.path : nil; say(fark.isEmpty ? "Ödemeye hazır" : fark); stopBot(); uncover(); siparisHaber("{\"d\":\"odeme\"}")
         case "manual": say("Kalan adım sende"); stopBot(); uncover()
         default: break
         }

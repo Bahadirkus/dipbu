@@ -280,7 +280,7 @@ export class Bildirim extends DurableObject {
   _haber(konu, p, t) { const r = this._bir("SELECT f FROM haber WHERE konu = ? AND p = ? AND t > ?", konu, p, t - AYAR.AYNI_SAAT * 3600e3); return r ? r.f : Infinity; }
   _urunMetin(x, konu, t) {
     const f = this._f(x.p), pct = f > 0 ? (1 - f / x.once) * 100 : 0; if (!(pct >= AYAR.URUN_YUZDE) || f > this._haber(konu, x.p, t) * (1 - AYAR.URUN_YUZDE / 100)) return null;
-    return { son: [[x.p, f]], b: "Favorindeki ürün ucuzladı", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt } };
+    return { son: [[x.p, f]], b: "Favorindeki ürün ucuzladı", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt, f } };   // f: bildirimde yazan fiyat; uygulama açıldığında yükselmişse söyler
   }
   _alarmMetin(a, konu, t) {
     const l = a.l.map(x => Object.assign({}, x, { f: this._f(x.p) })).filter(x => x.f > 0 && x.f <= x.simdi && x.f < this._haber(konu, x.p, t)).sort((x, y) => (1 - y.f / y.once) - (1 - x.f / x.once)); if (!l.length) return null;

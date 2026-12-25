@@ -82,6 +82,7 @@ const kombin = (id, parca) => ({ id, t: "Kombin " + id, at: 1, cins: "kadin", sl
 try {
   bak("ayar: sessiz saat yok, günün her saati açık ve hiçbir an ertelenmez", Array.from({ length: 24 }, (_, s) => trAn(t0, s) + 40 * 60e3).every(x => !sessizMi(x) && etkinAn(x) === x));
   { const S = { SESSIZ_BAS: 22, SESSIZ_BIT: 9 }; bak("ayar: dosyaya saat yazılırsa geri gelir (22:00-09:00: 00:40 ve 23:00 sabah 09:00'a)", !sessizMi(trAn(t0, 21) + 59 * 60e3, S) && sessizMi(trAn(t0, 22), S) && !sessizMi(trAn(t0, 9), S) && etkinAn(trAn(t0, 0) + 40 * 60e3, S) === trAn(t0, 9) && etkinAn(trAn(t0, 23), S) === trAn(t0, 9, 1)); }
+  bak("yazılar: sessiz saat kapalıyken uygulama, gizlilik ve yönetim sayfası gece gönderilmez demez", AYAR.SESSIZ_BAS !== AYAR.SESSIZ_BIT || ["assets/app.js", "gizlilik.html", "yonetim-bildirim.html"].every(d => !/22:00 ile 09:00|Gece gönderilmez|SESSIZ_/.test(fs.readFileSync(path.join(KOK, d), "utf8"))));
   bak("ürün kimliği üç yerde aynı (uygulama, ürün yenileme, sunucu)", (() => { const src = fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8"), i = src.indexOf("function pidOf("), g = src.slice(i, src.indexOf("\n  }", i) + 4); return i > 0 && [U("a"), "https://x.com/ş?y=1"].every(u => new Function(g + ";return pidOf(" + JSON.stringify(u) + ")")() === F.pidOf(u)); })());
   bak("uygulamadaki onay metni sınırlarla aynı", new RegExp((AYAR.KAMPANYA_GUN || AYAR.KAMPANYA_HAFTA ? "Günde en çok " + AYAR.KAMPANYA_GUN + ", haftada en çok " + AYAR.KAMPANYA_HAFTA + " bildirim" : "Sayı sınırı yok, aynı gün birden çok bildirim gelebilir")).test(fs.readFileSync(path.join(KOK, "assets", "app.js"), "utf8")));
 
@@ -200,7 +201,7 @@ try {
   // === Favori ürün (konu) ===
   await yenile(7, 12, { a: 800, z: 95 }, [{ a: "a", once: 1000, simdi: 800 }, { a: "z", once: 98, simdi: 95 }, { a: "bitti", once: 500, simdi: 200 }]);
   g = (await calis()).filter(m => m.topic);
-  bak("ürün: konuya gider; %3 düşüş ve stokta olmayan gitmez", g.length === 1 && g[0].topic === "u_" + F.pidOf(U("a")) && g[0].notification.body === "Koton Kazak: 1.000 TL → 800 TL (%20)" && g[0].data.kt === "triko" && g[0].data.p === F.pidOf(U("a")), g);
+  bak("ürün: konuya gider; %3 düşüş ve stokta olmayan gitmez", g.length === 1 && g[0].topic === "u_" + F.pidOf(U("a")) && g[0].notification.body === "Koton Kazak: 1.000 TL → 800 TL (%20)" && g[0].data.kt === "triko" && g[0].data.f === "800" && g[0].data.p === F.pidOf(U("a")), g);
   const urunler = async () => (await calis()).filter(m => m.topic).map(m => m.notification.body);
   await yenile(8, 0.7, { a: 600 }, [{ a: "a", once: 800, simdi: 600 }]); g = await urunler();
   bak("ürün: gece 00:40'ta düşen fiyat hemen gider", g.length === 1 && /800 TL → 600 TL \(%25\)/.test(g[0]), g);
