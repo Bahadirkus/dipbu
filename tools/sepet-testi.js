@@ -728,6 +728,17 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.basla(); const bitti = () => onay === 0 ? p.msj.includes("manual") : /kart adimi/.test(kayit(p)); for (let t = 0; t < 40 && !bitti(); t++) await bekle(500);
     bak("zorunlu kutu: " + (onay === 0 ? "izin yoksa kullanıcıya bırakılır" : onay ? "izin verildiyse işaretlenir" : "eski uygulamada davranış aynı"), bitti() && (onay === 0 ? !ay.checked && b.n === 0 && /zorunlu kutuları senin onayın/.test(d.body.textContent) : b.n > 0), b.n + " " + ay.checked + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
   })());
+  // İzin yokken durdu: işaretlemeden Devam et yeniden durur ve söyler; kullanıcı kutuyu işaretleyip Devam et deyince kart ekranına varılır, kutuya biz dokunmayız
+  is.push((async () => {
+    const run = "izd", c = { run, store: "madamecoco", dvm: 1, onay: 0 }, tam = d2 => Object.assign({ cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }, c, { devam: d2 });
+    const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label><input type="checkbox" id="ay" required>Aydınlatma metnini ve kullanım sözleşmesini okudum, kabul ediyorum</label><button type="button">Devam Et</button></form>', c), d = p.w.document, b = say(p, "button"), ay = d.getElementById("ay"), dur = () => p.msj.filter(m => m === "manual").length; let tik = 0; ay.addEventListener("click", () => tik++);
+    d.querySelector("button").addEventListener("click", () => { if (ay.checked) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
+    const bek = async f => { for (let t = 0; t < 40 && !f(); t++) await bekle(500); return f(); };
+    p.basla(); const ilk = await bek(() => dur() === 1); p.w.DIPBU_DRV(tam(1)); const iki = await bek(() => dur() === 2);
+    bak("izin yok: işaretlemeden Devam et yeniden durur ve söyler", ilk && iki && b.n === 0 && !ay.checked && /zorunlu kutuları senin onayın/.test(d.body.textContent), b.n + " " + p.msj.join().slice(0, 200) + kayit(p));
+    ay.checked = true; p.w.DIPBU_DRV(tam(2)); const son1 = await bek(() => /kart adimi/.test(kayit(p)));
+    bak("izin yok: kullanıcı kutuyu işaretleyip Devam et deyince karta varılır", son1 && b.n === 1 && tik === 0, b.n + " " + tik + " " + p.msj.join().slice(0, 200) + kayit(p)); await son(p);
+  })());
   // Madame Coco (25 Aralık): üyeliksiz düğmeye basıldı, sayfa giriş ekranında kaldı, ekranda hiçbir yazı yoktu. Nedeni işaretlenmemiş onaysa o, değilse ne yapılacağı yazılır
   for (const [ad, kutu, basis, soz] of [["zorunlu veri onayı", '<label><input type="checkbox" id="rz" required>Kişisel verilerimin yurt dışına aktarılmasını kabul ediyorum</label>', 0, /Yurt dışına veri aktarımı onayı senin kararın/],
     ["zorunlu görünmeyen veri onayı", '<label><input type="checkbox" id="rz">Kişisel verilerimin yurt dışına aktarılmasını kabul ediyorum</label>', 1, /Yurt dışına veri aktarımı onayı senin kararın/],
