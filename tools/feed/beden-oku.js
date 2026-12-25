@@ -61,6 +61,7 @@ async function getir(u, json) {
     return { st: r.status, url: r.url, body: await r.text(), ms: Date.now() - t0 };
   } catch (e) { return { st: 0, err: String((e.cause && e.cause.code) || e.message || e).slice(0, 60), body: "", ms: Date.now() - t0 }; }
 }
+const govde = u => yolu(u).replace(/(-\d{1,2})$/, "");
 const yolu = u => { try { const x = new URL(u); return x.pathname.replace(/\/+$/, ""); } catch (e) { return u; } };
 
 /* Yoklanacak ürünler: farkı görülenler, sonra karışık sırayla iki "Sepette", bir sepette ucuz olmayan ürün. Son 20 dakikada okunan alınmaz. */
@@ -95,7 +96,10 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
   const TUMU = TAZELE && (SIRA || cfg.sepetSayfa === "hepsi");   // gündüz, sepette ucuz görünmeyenler de okunur: yeni başlayan kampanya ertesi geceyi beklemez
   // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
   const bugun = gunu(sim);
-  const sepetli = a => (U[a[0]] || [])[1] > 0 ? 1 : 0, takilan = a => !U[a[0]] && Q[a[0]] ? 1 : 0, yeniKume = a => kumeler.has(liste_.kume(a[0])) ? 1 : 0;
+  const sepetli = a => (U[a[0]] || [])[1] > 0 ? 1 : 0, takilan = a => !U[a[0]] && Q[a[0]] ? 1 : 0, yeni = a => U[a[0]] ? 0 : 1, yeniKume = a => kumeler.has(liste_.kume(a[0])) ? 1 : 0;
+  /* Bir okumaya sığmayan mağazada (SIRA) hiç okunmamış ürün önce, sonra kampanyası sık görülen kümeler, kalanı en eski okunandan. Yalnız olasılıkla sıralanınca aynı
+     884 Saat&Saat ürünü iki gece üst üste sona kaldı (25 Aralık 2026). */
+  const kalan = (a, b) => (yeni(b) - yeni(a)) || (yeni(a) ? pay(b[0]) - pay(a[0]) : (pay(b[0]) >= 0.3 ? 1 : 0) - (pay(a[0]) >= 0.3 ? 1 : 0));
   const yk = yok ? yoklama(liste, U, sim) : null; if (yk) st.canli = yk.canli;
   const sira = yk ? yk.sira : liste.filter(([u, , , bizim]) => { const e = U[u];
     if (TAZELE) { if (e && e[1] > 0 && sim - e[0] >= TAZE_DK) return true;
@@ -104,7 +108,7 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
     if (SP && e && e[3] && Math.abs(e[3] - bizim) >= 0.01) return true;   // fiyatı okumadan sonra değişti: eski okuma kullanılamaz, aynı gün bir kez daha okunur
     if ((e && gunu(e[0]) === bugun && !listeden.has(u)) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; }
     if (HIZLI && (SIRA && !(e && e[1]) || e && e[3] && sim - e[0] < 38 * 60)) { st.gecerli++; return false; } return true; })   // sırayla okunan mağazada hızlı okuma yalnız sepette ucuz olduğu bilinenlere
-    .sort((a, b) => (TAZELE ? (yeniKume(b) - yeniKume(a)) || (sepetli(b) - sepetli(a)) || (SIRA && !sepetli(a) ? pay(b[0]) - pay(a[0]) : 0) : (takilan(a) - takilan(b)) || (SIRA ? (sepetli(b) - sepetli(a)) || (pay(b[0]) - pay(a[0])) : b[1] - a[1])) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
+    .sort((a, b) => (TAZELE ? (yeniKume(b) - yeniKume(a)) || (sepetli(b) - sepetli(a)) || (SIRA && !sepetli(a) ? kalan(a, b) : 0) : (takilan(a) - takilan(b)) || (SIRA ? (sepetli(b) - sepetli(a)) || kalan(a, b) : b[1] - a[1])) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
   let ardisik = 0, yogun = 0;
   const ts = Date.now();
   for (let i = 0; i < sira.length; i++) {
@@ -122,7 +126,8 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
       /* M&S ürünü, adresinde bedeni yazan başka adrese yönlendiriyor (646 okumanın 392'si; ?integration_size=20). Sayfa o bedenin fiyatını ve stoğunu
          gösterir: kayda beden de yazılır. Bedeni yazmayan yönlenme yalnızca sepet tutarı bizdekiyle kuruşuna aynıysa kabul edilir. */
       const v = SP.sayfaOku(r.body), sf = v && SP.sepetFiyati(s, r.body, v.now), b = sf ? sf[0] : 0; let bd = ""; try { bd = new URL(r.url || u).searchParams.get("integration_size") || ""; } catch (e) {}
-      if (!v) st.okunamadi++; else if (yolu(r.url || istek) !== yolu(istek) && !bd && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
+      const kardes = s === "sportive" && b === 0 && v && v.stok && Math.abs(v.now - bizim) < 0.01 && govde(r.url || u) === govde(u);   // Sportive aynı ürünün "-1" ile biten adresine yönlendiriyor (25 Aralık 2026: 834 ürün); fiyatı kuruşuna aynıysa okunmuş sayılır
+      if (!v) st.okunamadi++; else if (!kardes && yolu(r.url || istek) !== yolu(istek) && !bd && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
       else { const o = U[u]; if (TAZELE && !o && b) st.degisen = (st.degisen || 0) + 1;
         if (TAZELE && o && (Math.abs(o[1] - b) >= 0.01 || Math.abs(o[2] - (sf ? sf[1] : v.now)) >= 0.01 || o[5] !== (v.stok ? 1 : 0))) { st.degisen = (st.degisen || 0) + 1; if (st.degisen <= 15) console.log("  " + s + " sepet fiyatı değişti: " + o[1] + " → " + (b || "yok, sayfada " + v.now) + " · " + u); }
         if (o && bd === (o[4] || "") && (Math.abs(o[1] - b) >= 0.01 || Math.abs(o[2] - (sf ? sf[1] : v.now)) >= 0.01)) st.fark = (st.fark || 0) + 1;
