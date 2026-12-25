@@ -728,6 +728,29 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.basla(); const bitti = () => onay === 0 ? p.msj.includes("manual") : /kart adimi/.test(kayit(p)); for (let t = 0; t < 40 && !bitti(); t++) await bekle(500);
     bak("zorunlu kutu: " + (onay === 0 ? "izin yoksa kullanıcıya bırakılır" : onay ? "izin verildiyse işaretlenir" : "eski uygulamada davranış aynı"), bitti() && (onay === 0 ? !ay.checked && b.n === 0 && /zorunlu kutuları senin onayın/.test(d.body.textContent) : b.n > 0), b.n + " " + ay.checked + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
   })());
+  // Madame Coco (25 Aralık): üyeliksiz düğmeye basıldı, sayfa giriş ekranında kaldı, ekranda hiçbir yazı yoktu. Nedeni işaretlenmemiş onaysa o, değilse ne yapılacağı yazılır
+  for (const [ad, kutu, basis, soz] of [["zorunlu veri onayı", '<label><input type="checkbox" id="rz" required>Kişisel verilerimin yurt dışına aktarılmasını kabul ediyorum</label>', 0, /Yurt dışına veri aktarımı onayı senin kararın/],
+    ["zorunlu görünmeyen veri onayı", '<label><input type="checkbox" id="rz">Kişisel verilerimin yurt dışına aktarılmasını kabul ediyorum</label>', 1, /Yurt dışına veri aktarımı onayı senin kararın/],
+    ["nedeni bilinmiyor", "", 1, /giriş ekranı geçilmedi\. “Üye olmadan devam et” düğmesine sen bas, olmazsa giriş yap\. Sonra Devam et'e bas\./]]) is.push((async () => {
+    const p = odeme('<form id="g"><label>E-posta<input name="email" type="email"></label><label>Şifre<input type="password" name="pw"></label><button type="button">Giriş Yap</button></form><form id="m"><label>E-posta<input name="user_email" type="email"></label><label>Telefon<input name="phone" type="tel"></label>' + kutu + '<button type="button" id="b">Üye olmadan devam et</button></form>', { store: "madamecoco", dvm: 1 }), d = p.w.document; let n = 0; d.getElementById("b").addEventListener("click", () => n++);
+    p.basla(); for (let t = 0; t < 70 && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("üyeliksiz ekranda kalındı, " + ad, (basis ? n >= 1 && n <= 2 : n === 0) && p.msj.includes("manual") && soz.test((d.getElementById("dipbu-serit") || {}).textContent) && !(d.getElementById("rz") || {}).checked, n + " " + p.msj.join(",").slice(0, 200) + " " + (d.getElementById("dipbu-serit") || {}).textContent + " " + kayit(p)); await son(p);
+  })());
+  // Hiçbir durumda yazısız durulmaz
+  is.push((async () => {
+    const p = odeme("<main><h2>Teslimat</h2></main>", { store: "x", dvm: 1 }); p.basla(); for (let t = 0; t < 70 && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("yapılacak iş bulunamadı: ne yapılacağı yazılır", /Bu adımı mağazanın sayfasında tamamla/.test((p.w.document.getElementById("dipbu-serit") || {}).textContent), p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
+  // FLO (25 Aralık): mağazanın üstteki pembe hata yazısı şeridin altında kalıyordu. Şerit yazının altına iner, yazı gidince döner; sıradan yazı ve form onu oynatmaz
+  is.push((async () => {
+    const K = (t, b) => () => ({ left: 0, right: 390, width: 390, top: t, bottom: b, height: b - t });
+    const p = odeme('<div class="alert-danger" id="h">Telefon numarası geçerli değil</div><div id="pm" style="background-color:rgb(253,226,226)">Adres kaydedilemedi, bilgileri kontrol et</div><p id="n">Teslimat bilgileri burada yazıyor</p>', { store: "flo" }), w = p.w, d = w.document, h = d.getElementById("h"), pm = d.getElementById("pm");
+    w.innerWidth = 390; w.innerHeight = 800; Object.defineProperty(w.HTMLElement.prototype, "offsetHeight", { get() { return 60; } });
+    h.getBoundingClientRect = K(10, 50); pm.getBoundingClientRect = K(20, 90); d.getElementById("n").getBoundingClientRect = K(10, 50); d.elementsFromPoint = () => [d.getElementById("n")];
+    p.basla(); const ust = () => (d.getElementById("dipbu-serit") || { style: {} }).style.top; for (let t = 0; t < 70 && !p.msj.includes("manual"); t++) await bekle(500); await bekle(600); const a1 = ust();
+    d.elementsFromPoint = () => [pm]; await bekle(1500); const a2 = ust(); h.remove(); pm.remove(); d.elementsFromPoint = () => [d.getElementById("n")]; await bekle(1500);
+    bak("mağazanın hata yazısı şeridin altında kalmaz", a1 === "58px" && a2 === "98px" && ust() === "8px", a1 + " " + a2 + " " + ust()); await son(p);
+  })());
   // Üyeliksiz yazısı yalnız başlıksa (tıklanır değilse) yol sayılmaz: üyelik isteyen mağaza yine tanınır
   is.push((async () => {
     const p = odeme('<h3>Üye olmadan devam et</h3><button type="button">Giriş Yap</button><button type="button">Üye Ol</button><form><input type="password" name="pw"></form>'); p.basla(); for (let t = 0; t < 16 && !p.msj.includes("login"); t++) await bekle(500);

@@ -183,9 +183,29 @@ window.DIPBU_DRV = function (CFG) {
       x.onclick = function () { b.remove(); };
       var t = document.createElement("span"); t.id = "dipbu-serit-t"; b.appendChild(t); b.appendChild(x);
       (document.body || document.documentElement).appendChild(b);
+      var iv = setInterval(function () { if (b.isConnected) seritYeri(b); else clearInterval(iv); }, 400);      // hata sonradan çıkabilir, sayfa kayabilir
     }
     b.style.background = kind === "bad" ? "#7a1020" : "#111"; b.style.color = "#fff";
-    b.firstChild.textContent = text;
+    b.firstChild.textContent = text; seritYeri(b);
+  }
+  // Mağazanın hata yazısı şeridin altında kalıyorsa (FLO: adres kaydedilmeyince üstte pembe yazı) şerit o yazının altına iner, yazı gidince yerine döner
+  function seritYeri(b) {
+    try {
+      var h = b.offsetHeight, en = innerWidth, alt = 0, l = [].slice.call(document.querySelectorAll("[role=alert],[aria-live=assertive],[class*=error i],[class*=alert i],[class*=toast i],[class*=hata i],[class*=danger i],[class*=warning i],[class*=notif i]"));
+      if (document.elementsFromPoint) [0.2, 0.5, 0.8].forEach(function (x) { for (var y = 12; y < 8 + h; y += 14) document.elementsFromPoint(en * x, y).forEach(function (e) { if (l.indexOf(e) < 0 && pembe(e)) l.push(e); }); });
+      l.forEach(function (e) {
+        if (b.contains(e) || e.contains(b) || !vis(e) || +getComputedStyle(e).opacity < 0.15 || e.querySelector("input,select,textarea")) return;
+        var t = (e.innerText || e.textContent || "").trim(), k = e.getBoundingClientRect();
+        if (t.length < 8 || t.length > 300 || k.height > innerHeight * 0.4 || k.bottom <= 8 || k.top >= 8 + h || k.right <= 8 || k.left >= en - 8) return;
+        alt = Math.max(alt, k.bottom);
+      });
+      var ust = Math.round(alt ? Math.min(alt + 8, Math.max(8, innerHeight - h - 8)) : 8) + "px";
+      if (b.style.top !== ust) b.style.top = ust;
+    } catch (e) {}
+  }
+  function pembe(e) {      // kırmızı yazı ya da açık pembe / kırmızı zemin
+    var c = getComputedStyle(e), n = function (x) { return (String(x).match(/[\d.]+/g) || []).map(Number); }, z = n(c.backgroundColor), y = n(c.color);
+    return (z.length < 4 || z[3] > 0.1) && z[0] > 190 && z[0] - z[1] > 12 && z[0] - z[2] > 8 && Math.abs(z[1] - z[2]) < 60 || y[0] > 150 && y[0] - y[1] > 90 && y[0] - y[2] > 70;
   }
 
   /* ---------- ağ izleme: sayfanın sepete ekleme isteğinin yanıtını görmek için ---------- */
@@ -1586,6 +1606,9 @@ window.DIPBU_DRV = function (CFG) {
         if (eb && basBir(eb, "eposta-gonder")) { say("guest"); await sleep(600); await sakin(15000); idle = 0; continue; }
       }
       // 3) misafir yolu: alanlar yazıldıktan sonra bir kez basılır
+      // Üyeliksiz formun içinde işaretlenmemiş veri onayı varsa (Madame Coco): zorunluysa hemen, değilse bir basış sonuç vermediyse kullanıcıya bırakılır
+      var mk = gb && !mf && !acted && gb.closest("form") ? rizaKutusu(gb.closest("form")) : null;
+      if (mk && (rizaZorunlu(mk) || S.misafir)) { dur("manual", rizaSoz(mk, "")); return; }
       if (gb && !mf && !acted) { if (basBir(gb, "misafir")) { S.misafir = 1; save(); say("guest"); await gecis(gb); await sleep(600); await sakin(15000); idle = 0; continue; } }
       // 4) kayıtlı adres / kargo seçimi
       var rad = [].slice.call(document.querySelectorAll('input[type=radio][name*="address" i],input[type=radio][name*="adres" i]')).filter(function (r) { return (vis(r) || vis(r.closest("label") || r.parentElement)) && !/invoice|fatura|type|tip|kurumsal|bireysel|company|corporate/i.test(r.name + " " + (r.id || "") + " " + ((r.closest("label") || r.parentElement || {}).innerText || "")); });      // fatura tipi (bireysel/kurumsal) adres seçimi değildir
@@ -1661,9 +1684,13 @@ window.DIPBU_DRV = function (CFG) {
         bosl.concat(acilirlar().map(function (x) { return x.tur[0]; })).forEach(function (t) { if (AD[t] && adl.indexOf(AD[t]) < 0) adl.push(AD[t]); });
         note("ilerlenemedi: bos " + (bosl.join(",") || "yok") + (wait ? " bekleyen secim" : "") + " dugme " + txt(findBtn(document, GO) || document.createElement("i")).slice(0, 24));
         var adrF = req.some(function (el) { return kindOf(el) === "adres"; }), sn = CFG.store === "saatsaat" ? " Kaydet'e bas, kod gelirse gir." : " Mağazanın devam düğmesine bas.";
-        // Kalan tek düğme ödeme/sipariş yazıyorsa ona basılmaz, kullanıcıya söylenir; söylenecek bir şey yoksa önceki adımın yazısı ekranda kalmaz
-        var sb = !adrF && [].slice.call(document.querySelectorAll("button,a,input[type=submit]")).filter(function (b) { return gorunur(b) && !b.disabled && SIPARIS.test(txt(b)); })[0], es = document.getElementById("dipbu-serit"); if (!adrF && !sb && es) es.remove();
-        if (uye === "1") dur("manual", "Telefonun ya da e-postan bu mağazada kayıtlı. Giriş yap.", "cart"); else dur("stuck", !adrF ? (sb ? "Bilgilerin yazıldı. Kontrol et, sonra “" + String(sb.innerText || sb.textContent || sb.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas." : "") : (adl.length ? "Eksik kalan: " + adl.join(", ") + "." : "Adresini kontrol et.") + sn);
+        // Kalan tek düğme ödeme/sipariş yazıyorsa ona basılmaz, kullanıcıya söylenir; o da yoksa ne yapılacağı genel olarak yazılır
+        var sb = !adrF && [].slice.call(document.querySelectorAll("button,a,input[type=submit]")).filter(function (b) { return gorunur(b) && !b.disabled && SIPARIS.test(txt(b)); })[0];
+        // Üyeliksiz devam düğmesi hâlâ duruyor (Madame Coco, 25 Aralık): ekran geçmedi. Hangi durumda olursa olsun yazısız durulmaz
+        var ge = !adrF && !sb && misafirBul(), gr = ge && rizaKutusu(document), ds = CFG.dvm ? " Sonra Devam et'e bas." : "";
+        if (gr && uye !== "1") { dur("manual", rizaSoz(gr, "")); return; }
+        var bilgi = ge ? "Mağazanın giriş ekranı geçilmedi. “" + String(ge.innerText || ge.textContent || ge.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas, olmazsa giriş yap." + ds : "Bu adımı mağazanın sayfasında tamamla." + ds;
+        if (uye === "1") dur("manual", "Telefonun ya da e-postan bu mağazada kayıtlı. Giriş yap.", "cart"); else dur("stuck", !adrF ? (sb ? "Bilgilerin yazıldı. Kontrol et, sonra “" + String(sb.innerText || sb.textContent || sb.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas." : bilgi) : (adl.length ? "Eksik kalan: " + adl.join(", ") + "." : "Adresini kontrol et.") + sn);
         return;
       }
     }
