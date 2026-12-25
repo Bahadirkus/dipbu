@@ -1164,7 +1164,7 @@
       dizi[s2] = h.length === 1 ? h[0] : [].concat.apply([], h);
       siradaki[s2] = eksik;
     });
-    const imza = magazalar.map(s2 => dizi[s2].length).join(",") + "|" + gerek + "|" + TOHUM;
+    const imza = magazalar.map(s2 => dizi[s2].length + ":" + (siradaki[s2] || "")).join(",") + "|" + gerek + "|" + TOHUM;   // sıradaki dosya da: bozuk ya da boş dosya satır sayısını değiştirmez, yükleme orada takılmasın
     if (KTUM.imza === imza) return KTUM.rows;
     // Hiç satırı olmayan mağazaların ilk dosyaları birlikte istenir: liste baştan karışık gelsin
     const bos = magazalar.filter(s2 => !dizi[s2].length && siradaki[s2]);
@@ -1187,7 +1187,8 @@
         }
         if (siradaki[s2]) {           // bu mağazanın sıradaki dosyası yok: sıra bozulmasın diye burada durulur
           bekleyen++;
-          if (istek < 3) { istek++; katLoad(siradaki[s2]); }
+          if (gerek === Infinity) magazalar.forEach(t => { if (siradaki[t]) katLoad(siradaki[t]); });   // bütün katalog gerekiyor: her mağazanın sıradaki dosyası birlikte iner
+          else if (istek < 3) { istek++; katLoad(siradaki[s2]); }
           dur = true; break;
         }
         // mağazanın bütün dosyaları geldi ve tükendi: atlanır
@@ -1275,7 +1276,7 @@
     /* Arama metni başka bir yayının sırasındaysa ("siyah elbise"de yelek çıkmıştı) imza bunu göremez: ürün sayıları aynı, sıra farklı olabilir.
        Karttaki ad tutmuyorsa dosyalar yeniden alınır; yine tutmazsa arama metinleri bırakılır, arama ürünlerin kendi kaydından yapılır */
     if (ADLAR === true && x._r != null) { const m = (window.KATAD.m || {})[x.s]; if (m && String(m[x._r] || "").split("\u0001")[0] !== String(d.r[x._i][0])) {
-      if (!katTazele()) { ADLAR = false; FMEMO.clear(); } setTimeout(soft, 0); return null;
+      const yeni = katTazele(); setTimeout(() => { if (!yeni) { ADLAR = false; FMEMO.clear(); } soft(); }, 0); return null;   // bu çizimdeki öbür kartlar da denetlensin diye sonra bırakılır
     } }
     if (tam.tuk) return false;   // mağazada tükendi: kart gösterilmez
     return dipMap()[tam.u] || tam;
@@ -1294,7 +1295,10 @@
         if (r === null || (r && a === null)) { FCTX.yukleniyor = true; return []; }
       }   // false: dizin ya da arama metinleri yok, eski yol
       if (FCTX.store) { const r = katMagRows(FCTX.store); if (!r) FCTX.yukleniyor = true; return r || []; }   // mağaza sayfası: yalnızca o mağazanın dosyaları
-      return FCTX.tekKat ? katCatRows(FCTX.tekKat, true) : katAllRows(FCTX.gerek || 120);
+      const l = FCTX.tekKat ? katCatRows(FCTX.tekKat, true) : katAllRows(FCTX.gerek || 120);
+      // Yazıyla arama yarım katalogda yapılmaz: aranan ürünün dosyası inmeden en yakın görünenler (elbise yerine mont) sonuç gibi çıkıyordu
+      if (FCTX.dizin && FCTX.metin && KS.index !== "bad" && (FCTX.tekKat ? Object.keys(katIndex().m || {}).some(s2 => BRANDS[s2] && (katIndex().m[s2] || {})[FCTX.tekKat] && katYukleniyor(s2, FCTX.tekKat)) : KTUM.bekleyen)) { FCTX.yukleniyor = true; return []; }
+      return l;
     };
   }
   const katIndex = () => { if (!window.KATINDEX) katLoad("index"); return window.KATINDEX || { m: {}, k: {}, at: {} }; };
