@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* Dipbu fiyat bildirimleri: ürün yenilemeden sonra son fiyatları bildirim sunucusuna (api/bildirim.js) bırakır.
-   Gönderen sunucudur: sessiz saatte (22:00-09:00, api/bildirim-ayar.js) sabaha erteler, gönderim anında fiyatı bu son
+   Gönderen sunucudur: hazır olunca hemen gönderir (gece de), gönderim anında fiyatı bu son
    veriden doğrular, gönderileni uygulamadaki "Bildirimler" listesine yazar.
-     1) GET  /bildirim/besleme → izlenen ürünler (favori kombinlerin parçaları ve sabahı bekleyenler)
+     1) GET  /bildirim/besleme → izlenen ürünler (favori kombinlerin parçaları ve gönderilmeyi bekleyenler)
      2) POST /bildirim/besleme → onların son fiyatı (yalnızca stokta olan ve mağazası bu okumada okunan), fiyatı düşenler,
         özel alarmlar ve haftalık özet için bu hafta dip fiyata inen ürünler
-   Sunucuya ulaşılamazsa gündüz eski yoldan (doğrudan FCM) gönderilir; sessiz saatte hiçbir şey gönderilmez.
+   Sunucuya ulaşılamazsa eski yoldan (doğrudan FCM) gönderilir. Sessiz saat api/bildirim-ayar.js'te; şu an kapalı.
 
    Favori ürün bildirimi nasıl çalışır, neyi TUTMAZ:
      - Uygulama, kullanıcının favoriye aldığı her ürün için o ürünün "konu"suna abone olur (konu = u_<ürün kimliği>).
@@ -58,7 +58,7 @@ async function deneme() {
 
 /* Özel alarm (Dipbu Plus): kullanıcı marka + beden + kimin için seçer, uygulama "a_<mağaza>_<beden>_<k|e>" konusuna abone olur.
    Bu okumada dip fiyata inen ürünler (tools/feed/run.js: dip, szt, gs) konulara toplanır; konu başına tek bildirim.
-   Konu adı uygulamadaki alarmKonu ile AYNI kurulmalı (assets/app.js). Gece (00-08) bildirimleri sessiz teslim edilir. */
+   Konu adı uygulamadaki alarmKonu ile AYNI kurulmalı (assets/app.js). */
 const alarmKonu = (s, b, k) => "a_" + s + "_" + encodeURIComponent(String(b).replace(":", "-")).replace(/[^A-Za-z0-9\-_.~%]/g, "") + "_" + k;
 function alarmGruplari(d) {
   const A = new Map();
@@ -72,14 +72,13 @@ function alarmGruplari(d) {
 async function alarmlar(d, tk, url) {
   const A = alarmGruplari(d); if (!A.size) { console.log("özel alarm: dip fiyata inen bedenli ürün yok"); return; }
   let ad = {}; try { global.window = global.window || {}; require(require("path").join(__dirname, "..", "..", "data", "campaigns.js")); ad = global.window.BRANDS || {}; } catch (e) {}
-  const saat = new Date(Date.now() + 3 * 3600e3).getUTCHours(), sessiz = saat < 8;
   const G = [...A.entries()].slice(0, 3000); let ok = 0, hata = 0, i = 0;
   const gonder = async ([konu, a]) => {
     const l = a.l.sort((x, y) => (1 - y.simdi / y.once) - (1 - x.simdi / x.once)), m = (ad[a.s] && ad[a.s].name) || a.s, bd = a.b.slice(2), x = l[0];
     const body = l.length === 1 ? (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(x.simdi) + " (en düşük fiyat)" : l.length + " ürün en düşük fiyatına indi. En çok düşen: " + (x.n || "") + " " + tl(x.simdi);
     const msg = { message: { topic: konu, notification: { title: "Özel alarm: " + m + " " + bd + " beden", body: body.trim() },
       data: { s: a.s, b: a.b, k: a.k === "e" ? "erkek" : "kadin" },
-      android: Object.assign({ collapse_key: konu }, sessiz ? { notification: { channel_id: "dipbu_sessiz" } } : {}), apns: Object.assign({ headers: { "apns-collapse-id": konu } }, sessiz ? { payload: { aps: { "interruption-level": "passive" } } } : {}) } };
+      android: { collapse_key: konu }, apns: { headers: { "apns-collapse-id": konu } } } };
     try { const r = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify(msg) }); r.ok ? ok++ : hata++; }
     catch (e) { hata++; }
   };
@@ -142,11 +141,10 @@ async function aktar(o, liste) {
   const kat = {}, fiyat = katalogFiyat([].concat(izlenen || [], dusen.map(x => x.p), ...alarm.map(a => a.l.map(x => x.p))), path.join(ROOT, "data", "katalog"), kat);
   dusen.forEach(x => { if (kat[x.p]) x.kt = kat[x.p]; });
   const r = await sunucu("POST", JSON.stringify({ at: Date.parse(o.at) || Date.now(), fiyat, dusen, alarm, dip }));
-  console.log("bildirim sunucusu: " + dusen.length + " düşüş, " + alarm.length + " özel alarm konusu, izlenen " + (izlenen || []).length + " ürün (" + Object.keys(fiyat).length + " fiyat doğrulandı), bu hafta dip " + dip.l.length + " → kuyrukta " + r.kuyruk + ", izlenen kombin " + r.kombin + (r.sessiz ? " (sessiz saat: 09:00'da gönderilecek)" : ""));
+  console.log("bildirim sunucusu: " + dusen.length + " düşüş, " + alarm.length + " özel alarm konusu, izlenen " + (izlenen || []).length + " ürün (" + Object.keys(fiyat).length + " fiyat doğrulandı), bu hafta dip " + dip.l.length + " → kuyrukta " + r.kuyruk + ", izlenen kombin " + r.kombin + (r.sessiz ? " (sessiz saat: bitince gönderilecek)" : ""));
 }
 async function sessizSaat() {
-  let A = { SESSIZ_BAS: 22, SESSIZ_BIT: 9 }; try { A = (await import("../../api/bildirim-ayar.js")).AYAR; } catch (e) {}
-  const s = new Date(Date.now() + 3 * 3600e3).getUTCHours(); return s >= A.SESSIZ_BAS || s < A.SESSIZ_BIT;
+  try { return (await import("../../api/bildirim-ayar.js")).sessizMi(Date.now()); } catch (e) { return false; }
 }
 if (process.env.ALARM_DENEME) { module.exports = { alarmKonu, alarmGruplari, pidOf, katalogFiyat, haftaDip, imza, aktar }; return; }
 
@@ -157,7 +155,7 @@ if (process.env.ALARM_DENEME) { module.exports = { alarmKonu, alarmGruplari, pid
     .sort((a, b) => (1 - b.simdi / b.once) - (1 - a.simdi / a.once)).slice(0, MAX);
   if (!SA || !SA.private_key || !SA.project_id) { console.log("bildirim: FCM_SERVICE_ACCOUNT tanımlı değil; " + liste.length + " düşüş için bildirim gönderilmedi"); return; }
   try { await aktar(o, liste); return; } catch (e) { console.log("bildirim sunucusuna aktarılamadı (" + ((e && e.message) || e) + ")"); }
-  if (await sessizSaat()) { console.log("bildirim: sessiz saat (22:00-09:00), eski yoldan gönderilmedi"); return; }
+  if (await sessizSaat()) { console.log("bildirim: sessiz saat, eski yoldan gönderilmedi"); return; }
   if (!liste.length && !alarmGruplari(d).size) { console.log("bildirim: gönderilecek düşüş yok"); return; }
   const tk = await token(), url = FCM + "/v1/projects/" + SA.project_id + "/messages:send";
   let ok = 0, hata = 0, i = 0;
