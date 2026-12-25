@@ -5,7 +5,7 @@
    · "gece": bütün ürünler, yalnız gece okumasında (Sportive, M&S; 25 Aralık 2026: düz kuruşlu 1.872 ürünün sayfası hiç okunmuyordu, bir Nike tenis serisinin 33 ürününden 7'si mağazada 200-300 TL pahalıydı; M&S'te 8.069 ürün aynı durumdaydı).
    Okuma 38 saatten yeni ve bizdeki fiyat okumadan beri aynıysa:
      sayfada aynı sepet tutarı varsa satıra et (etiket fiyatı) yazılır · sepet tutarı yoksa ve sayfadaki fiyat bizdekinden yüksekse feed geride
-     kalmıştır, sayfadaki fiyat geçerlidir (sayfa bizde olmayan bir bedeni gösteriyorsa değil: o bedenin fiyatı farklı olabilir) · sayfanın
+     kalmıştır, sayfadaki fiyat geçerlidir; sepet tutarı bizdekinden yüksekse de feed geridedir, sepet tutarı ve etiket yazılır (sayfa bizde olmayan bir bedeni gösteriyorsa değil: o bedenin fiyatı farklı olabilir) · sayfanın
      gösterdiği beden tükenmişse o beden düşer, başka bedeni kalmayan ürün listeden çıkar; beden göstermeden "stokta yok" diyorsa ürün çıkar. Başka durumda dokunulmaz, tahmin yok.
      feed etiket fiyatını veriyor, sayfada daha düşük sepet tutarı var ve etiket bizdekiyle aynıysa sepet tutarı r.sk'ye yazılır. Fiyat geçmişine
      ve ölçüme etiket girer (geçmişte sepet tutarı ölçülmedi, düşüş sayılmaz); satıra ölçümden sonra bitir() ile geçer. */
@@ -30,6 +30,7 @@ function uygula(tur, rows, prices, durum, simdiDk) {
     if (e[1] > 0 && e[1] < r.now && etiketAyni(e[2], r.now)) { if (!bd || bizde) { r.sk = e[1]; z.sepetUcuz++; } continue; }
     if (!(e[2] > r.now)) continue;
     if (ayni(e[1], r.now)) { r.et = e[2]; z.gorulen++; }
+    else if (e[1] > r.now + 1) { if (e[5] && bizde) { r.now = e[1]; r.et = e[2]; if (r.old < r.et) r.old = r.et; if (prices[r.u]) prices[r.u] = r.now; z.duzelen++; } }   // feed geride, sepet tutarı da bizdekinden yüksek (25 Aralık 2026: Sportive DR1346-451, bizde 1.143,92, sepette 1.519,20)
     else if (!e[1] && e[5] && bizde && e[2] > r.now + 1) { r.now = e[2]; if (r.old < r.now) r.old = r.now; if (prices[r.u]) prices[r.u] = r.now; z.duzelen++; }
   }
   return z;
