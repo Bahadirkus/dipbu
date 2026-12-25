@@ -578,7 +578,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     // [ad, üye mi, hak, kişiler, Plus mı, internet yok mu]
     const DURUM = [["girişsiz", 0, null, [], 0], ["yeni hesap", 1, HK(), [], 0], ["jetonu bitmiş üye", 1, HK({ manken: M(0, 3) }), YOK, 0], ["aylık Plus, avatarlı", 1, HK({ plus: true, plusBitis: T0 + 20 * 864e5, plusUrun: "plus_aylik", plusYer: "ios", manken: M(80, 100) }), AV, 1],
       ["yıllık Plus, avatarsız", 1, HK({ plus: true, plusBitis: T0 + 300 * 864e5, plusUrun: "plus_yillik", plusYer: "android", manken: M(0, 100), jeton: 20 }), YOK, 1], ["süresi bitmiş Plus, avatarlı", 1, HK({ plusBitis: T0 - 5 * 864e5, jeton: 7 }), AV, 0], ["hediye Plus", 1, HK({ plus: true, plusBitis: T0 + 5 * 864e5, manken: M(100, 100) }), AV, 1], ["internetsiz üye", 1, HK({ jeton: 4 }), AV, 0, 1], ["internetsiz girişsiz", 0, null, [], 0, 1]];
-    const EKRAN = ["/", "/kategoriler", "/ara", "/dipbu?k=all", "URUN", "/favoriler", "/sepet", "/ai", "/profil", "/kisi/k1", "/kisi/yeni", "/adres", "/adres/yeni", "/bildirimler", "/gorseller", "/iletisim", "/izinler", "/gizlilik", "/kosullar", "/magazalar", "/kampanyalar", "/marka/koton", "/boyle-bir-sayfa-yok"];
+    const EKRAN = ["/", "/kategoriler", "/ara", "/dipbu?k=all", "URUN", "/favoriler", "/favoriler?f=dusen", "/sepet", "/ai", "/profil", "/kisi/k1", "/kisi/yeni", "/adres", "/adres/yeni", "/bildirimler", "/gorseller", "/iletisim", "/izinler", "/gizlilik", "/kosullar", "/magazalar", "/kampanyalar", "/marka/koton", "/boyle-bir-sayfa-yok"];
     const BOZUK = /undefined|\bNaN\b|\[object |\bnull\b|Invalid Date|\bInfinity\b/;
     for (const pl of ["ios", "android", "web"]) for (let i = 0; i < DURUM.length; i += 3) bolum(24, async () => { if (katVar) for (const [ad, uye, H, kisiler, plus, agYok] of DURUM.slice(i, i + 3)) {
       const kac = [], t = await ac("/", w => { w.DIPBU_TEST = {}; if (pl !== "web") w.Capacitor = { isNativePlatform: () => true, getPlatform: () => pl, Plugins: {} }; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (uye) { w.localStorage.setItem("ir-uye", UY); w.localStorage.setItem("ir-hak", JSON.stringify(Object.assign({ at: T0 }, H))); } w.localStorage.setItem("ir-kisiler", JSON.stringify(kisiler));
@@ -1547,8 +1547,10 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     tik(g, "[data-item-share]"); bak("indirimsiz ürün paylaşılıyor, metinde %0 yok", paylas.length === 1 && !/%0/.test(paylas[0]), paylas[0] || "paylaşım açılmadı");
     tik(g, "[data-item-add]"); bak("indirimsiz ürün sepete giriyor", JSON.parse(g.w.localStorage.getItem("ir-cart") || "[]").some(c => c.u === U && c.n)); hata.push(...g.hatalar); g.w.close();
 
-    const f = await ac("/favoriler?s=magaza", kur({ "ir-fav": ["koton"] })), fs1 = (f.d.querySelector(".mrow") || {}).textContent || "";
-    bak("favori mağaza: indirimli ürün sayısı yazıyor, kampanya yazmıyor", /indirimli/.test(fs1) && !/kampanya/.test(fs1), fs1); hata.push(...f.hatalar); f.w.close();
+    for (const eski of ["magaza", "kampanya"]) {   // sekmeler kalktı: eski bağlantı Ürünler'i açar, eski kayıtlar silinmez
+      const f = await ac("/favoriler?s=" + eski, kur({ "ir-fav": ["koton"], "ir-saved": ["x1"] })), sek = [...f.d.querySelectorAll(".chips .chip")].map(c => c.textContent.replace(/\s*\d+$/, "")).join(), ac_ = (f.d.querySelector(".chips .chip.on") || {}).textContent || "";
+      bak("Favoriler: yalnız Ürünler ve Kombinler; eski " + eski + " bağlantısı Ürünler'i açar, kayıt durur", sek === "Ürünler,Kombinler" && /^Ürünler/.test(ac_) && f.w.localStorage.getItem("ir-fav") === '["koton"]' && f.w.localStorage.getItem("ir-saved") === '["x1"]', sek + " · " + ac_); hata.push(...f.hatalar); f.w.close(); }
+    { const m = await ac("/magazalar", kur({})), sat = (m.d.querySelector(".mrow") || {}).textContent || ""; bak("mağaza satırı: indirimli ürün sayısı yazıyor, kalp yok", /indirimli/.test(sat) && !/kampanya/.test(sat) && !m.d.querySelector("[data-fav]"), sat); hata.push(...m.hatalar); m.w.close(); }
     // Özel alarm katalog dizini inmeden açılırsa markalar yine gelir; üye olmayana "0 jeton" satırı çıkmaz
     if (katVar) {
       GECIK.set("index.js", 4000);
@@ -3201,6 +3203,38 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   } });
   /* Bildirimler (api/bildirim.js; sunucu tarafı tools/bildirim-testi.mjs): tek giriş ve tek işaret, liste, iki izin anahtarı, kampanya onayı,
      cihaz kaydı, bildirime dokununca doğru sayfa. iOS ve Android aynı sonucu vermeli. */
+  bolum(40, async () => {
+    // "Fiyat düştü" kutusu (site): tek üründe o ürün açılır, geri Favoriler'e, bir daha geri ana sayfaya; birden çok üründe yalnız düşenler, en çok düşen başta
+    const once = ek => w => { w.DIPBU_TEST = {}; w.localStorage.clear(); if (ek) ek(w); };
+    const tikla = async (t, sec, ms) => { const el = t.d.querySelector(sec); if (!el) return; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms); };
+    { const k0 = await ac("/", once()), ids = [...k0.d.querySelectorAll('.pcard[href*="p="]')].slice(0, 4).map(c => new URLSearchParams(c.getAttribute("href").split("?")[1]).get("p")), xs = ids.map(i => k0.w.DIPBU_TEST.bil.urun(i)); k0.w.close();
+      const kur = async (yol, oran) => { const f = await ac(yol, once(w => { w.localStorage.setItem("ir-like", JSON.stringify(xs.map(x => x.u))); w.localStorage.setItem("ir-likep", JSON.stringify(Object.fromEntries(xs.map((x, i) => [x.u, x.eff * oran[i]])))); }));
+        f.kutu = () => f.d.querySelector(".favdrop"); f.yer = () => f.w.location.pathname + f.w.location.search; f.adlar = () => [...f.d.querySelectorAll("#app .pcard")].map(c => c.dataset.pu); f.metin = () => f.d.getElementById("app").textContent; return f; };
+      let f = await kur("/", [2, 1, 1, 0.9]); const ana = f.yer(), yazi = (f.kutu() || {}).textContent || "";
+      await tikla(f, ".favdrop", 500); const u1 = f.yer(), acik = !!f.d.querySelector(".it") && f.d.querySelector(".it").textContent.includes(xs[0].n);
+      await tikla(f, ".appbar [data-back]", 500); const g1 = f.yer(), hep = f.adlar().length; f.w.history.back(); await bekle(500); const g2 = f.yer();
+      bak("fiyat düştü kutusu, tek ürün: o ürün açılır, geri Favoriler'e, sonra ana sayfaya", /1 üründe fiyat düştü/.test(yazi) && yazi.includes(xs[0].n.slice(0, 20)) && u1 === "/dipbu?p=" + ids[0] && acik && g1 === "/favoriler" && hep === 4 && g2 === ana, [yazi, u1, g1, hep, g2].join(" · "));
+      const x = f.w.DIPBU_TEST.bil.urun(ids[0]); x.tuk = 1; await tikla(f, ".favdrop", 500); bak("fiyat düştü kutusu: ürün tükendiyse doğrudan Favoriler", f.yer() === "/favoriler", f.yer()); delete x.tuk;
+      bak("fiyat düştü kutusu, tek ürün: JS hatası yok", !f.hatalar.length, f.hatalar.join(" · ")); f.w.close();
+      f = await kur("/", [1.2, 1, 2, 0.9]); const y2 = f.kutu().textContent, son = [xs[2].u, xs[0].u].join();
+      await tikla(f, ".favdrop", 500); const a1 = f.yer(), l1 = f.adlar().join(), s1 = f.metin();
+      bak("fiyat düştü kutusu, çok ürün: yalnız düşenler, sayı kutudakiyle aynı, en çok düşen başta", /2 üründe fiyat düştü/.test(y2) && y2.includes(xs[2].n.slice(0, 20)) && a1 === "/favoriler?f=dusen" && l1 === son && /2 ürünün fiyatı düştü/.test(s1), [y2, a1, l1].join(" · "));
+      await tikla(f, "#app .pcard", 500); const p1 = f.yer(); f.w.history.back(); await bekle(500); const p2 = f.yer(); f.w.history.back(); await bekle(500);
+      bak("fiyatı düşenler: üründen geri süzülmüş listeye, sonra ana sayfaya", p1.includes("p=" + ids[2]) && p2 === "/favoriler?f=dusen" && f.yer() === ana, [p1, p2, f.yer()].join(" · "));
+      await tikla(f, '#tabbar a[href$="/favoriler"]', 500); const c1 = f.adlar().length, say = (f.d.querySelector(".fsay .chip .n") || {}).textContent; await tikla(f, ".fsay .chip", 500); const c2 = f.adlar().length; await tikla(f, ".fsay .chip", 500);
+      bak("Favoriler: süzgeç açılır ve kapanır, sayısı doğru", c1 === 4 && say === "2" && c2 === 2 && f.yer() === "/favoriler" && f.adlar().length === 4, [c1, say, c2, f.yer()].join(" · "));
+      // Fiyat yeniden yükseldi: kutudan ve listeden çıkar, liste boşsa nedeni yazar
+      const X = [ids[0], ids[2]].map(i => f.w.DIPBU_TEST.bil.urun(i)), e0 = X.map(x => x.eff); X[0].eff = 1e6; await tikla(f, ".fsay .chip", 500); const d1 = f.adlar().join();
+      X[1].eff = 1e6; f.w.DIPBU_TEST.bil.ciz(); const d2 = f.metin(), d2n = f.adlar().length; f.w.history.back(); await bekle(400);
+      bak("fiyatı yeniden yükselen ürün listeden çıkar, boş listede açıklama ve bütün favoriler", d1 === xs[2].u && !d2n && /Şu an fiyatı düşen favorin yok/.test(d2) && /Bütün favorilerim/.test(d2) && f.adlar().length === 4 && !f.d.querySelector(".fsay"), [d1, d2.slice(0, 160)].join(" · ")); X.forEach((x, i) => { x.eff = e0[i]; });
+      bak("fiyat düştü kutusu, çok ürün: JS hatası yok", !f.hatalar.length, f.hatalar.join(" · ")); f.w.close();
+      // Favori yalnız katalogdaysa (ana listede yok) dosyası inince kutuda ve listede birlikte sayılır
+      const anaU = new Set(new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8") + ";return JSON.stringify(window.DEALS)")({}).match(/https:[^"]+/g) || []), W0 = {}; new Function("window", fs.readFileSync(path.join(KAT, "koton-triko.js"), "utf8"))(W0);
+      const kd = W0.KATALOG["koton|triko"], ks = kd.r.find(a => !anaU.has(kd.ub + a[3]) && (a[6] || []).length), ku = kd.ub + ks[3];
+      const g = await ac("/", once(w => { w.localStorage.setItem("ir-like", JSON.stringify([xs[0].u, ku])); w.localStorage.setItem("ir-likep", JSON.stringify({ [xs[0].u]: xs[0].eff * 2, [ku]: ks[1] * 3 })); w.localStorage.setItem("ir-katsnap", JSON.stringify({ [ku]: { s: "koton", b: "Koton", n: ks[0], now: ks[1], old: ks[1], p: "triko", g: ["kadin"], sz: [], kat: 1 } })); }));
+      for (let i = 0; i < 80 && !g.d.querySelector(".favdrop"); i++) await bekle(100); const ky = (g.d.querySelector(".favdrop") || {}).textContent || ""; await tikla(g, ".favdrop", 600);
+      bak("fiyat düştü kutusu: yalnız katalogda olan favori de sayılır, liste aynı", /2 üründe/.test(ky) && g.d.querySelectorAll("#app .pcard").length === 2 && !!g.d.querySelector('[data-pu="' + ku + '"]'), ky + " · " + g.d.querySelectorAll("#app .pcard").length); g.w.close(); }
+  });
   bolum(40, async () => { {
     const urun = "https://www.koton.com/bildirim-testi-urunu", KB = { id: "kbt1", t: "Ofis kombini", cins: "kadin", ortam: "gunluk", at: 5, slotlar: [{ pc: { kategori: "gomlek", arama: "beyaz gömlek", renk: "beyaz" }, u: urun, s: "koton", n: "Gömlek", b: "Koton", f: 900 }] };
     const istek = [], LISTE = () => ({ okundu: 0, l: [
@@ -3232,15 +3266,6 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     t.w.history.pushState(null, "", "/bildirimler"); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(400);
     await tikla(t, '.bil-r[data-bil="2"]', 700); bak("bildirim (site): kombin satırı o kombini açar", t.w.location.pathname === "/ai" && t.w.DIPBU_TEST.ai.durum().kb.kid === "kbt1", t.w.location.pathname);
     bak("bildirim (site): JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
-    // "Fiyat düştü" kutusu (site): adı yazan ürün açılır, geri Favoriler'e, bir daha geri ana sayfaya; ürün o arada tükendiyse doğrudan Favoriler
-    { const k0 = await ac("/", once()), ids = [...k0.d.querySelectorAll('.pcard[href*="p="]')].slice(0, 2).map(c => new URLSearchParams(c.getAttribute("href").split("?")[1]).get("p")), xs = ids.map(i => k0.w.DIPBU_TEST.bil.urun(i)); k0.w.close();
-      const f = await ac("/", once(w => { w.localStorage.setItem("ir-like", JSON.stringify(xs.map(x => x.u))); w.localStorage.setItem("ir-likep", JSON.stringify(Object.fromEntries(xs.map(x => [x.u, x.eff * 2])))); }));
-      const kutu = () => f.d.querySelector(".favdrop"), yer = () => f.w.location.pathname + f.w.location.search, yazi = (kutu() || {}).textContent || "", ana = yer();
-      await tikla(f, kutu(), 500); const u1 = yer(), acik = !!f.d.querySelector(".it") && f.d.querySelector(".it").textContent.includes(xs[0].n);
-      await tikla(f, ".appbar [data-back]", 500); const g1 = yer(), iki = f.d.querySelectorAll("#app .pcard").length; f.w.history.back(); await bekle(500); const g2 = yer();
-      bak("fiyat düştü kutusu: adı yazan ürün açılır, geri Favoriler'e (ikisi de orada), sonra ana sayfaya", /2 üründe fiyat düştü/.test(yazi) && yazi.includes(xs[0].n.slice(0, 20)) && u1 === "/dipbu?p=" + ids[0] && acik && g1 === "/favoriler" && iki === 2 && g2 === ana, [yazi, u1, g1, iki, g2].join(" · "));
-      const x = f.w.DIPBU_TEST.bil.urun(ids[0]); x.tuk = 1; await tikla(f, kutu(), 500); bak("fiyat düştü kutusu: ürün tükendiyse doğrudan Favoriler", yer() === "/favoriler", yer()); delete x.tuk;
-      bak("fiyat düştü kutusu: JS hatası yok", !f.hatalar.length, f.hatalar.join(" · ")); f.w.close(); }
     // Fiyat bildirimine dokununca: ürün, altında Favoriler (iOS'ta kenardan geri eklentisi varken Favoriler bir an çizilir, sonuç aynı)
     const fiyatBil = async (a, dokun) => {
       const W = a.w, h = () => W.location.hash, r = {}, kadar = async f => { for (let i = 0; i < 40 && !f(); i++) await bekle(100); return !!f(); };
@@ -3250,7 +3275,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       a.d.querySelector(".appbar [data-back]").click(); r.geri = await kadar(() => h() === "#/favoriler" && !a.d.querySelector(".it"));
       W.history.back(); r.once = await kadar(() => h() === "#/kategoriler");
       W.location.hash = "#/"; await kadar(() => a.d.querySelector("[data-fsrt]")); a.d.querySelector("[data-fsrt]").click(); await kadar(() => a.d.getElementById("sheet"));
-      dokun({ p: id, u: "https://x" }); r.pencere = await kadar(() => h().includes("p=" + id) && a.d.querySelector(".it") && !a.d.getElementById("sheet"));
+      dokun({ p: id, u: "https://x", f: "1" }); r.pencere = await kadar(() => h().includes("p=" + id) && a.d.querySelector(".it") && !a.d.getElementById("sheet"));
+      await bekle(100); r.yuksel = /Fiyatı yeniden yükseldi, şu an [\d.,]+ TL/.test((a.d.getElementById("toast") || {}).textContent || "");
       W.history.back(); r.pencere = r.pencere && await kadar(() => h() === "#/favoriler"); W.history.back(); r.pencere = r.pencere && await kadar(() => /^#\/(\?|$)/.test(h()));
       dokun({ p: "abc12", s: "koton", u: urun }); await bekle(1500); r.kalkan = await kadar(() => h() === "#/favoriler" && !/artık listede yok/.test(a.d.getElementById("app").textContent));
       W.location.hash = "#/kategoriler"; await bekle(300); const x = W.DIPBU_TEST.bil.urun(id); x.tuk = 1; dokun({ p: id, u: "https://x" }); await bekle(500); r.tukendi = h() === "#/favoriler"; delete x.tuk;
@@ -3284,7 +3310,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       r.hata = a.hatalar.join(" · "); ozet[plat] = r; a.w.close();
     }
     const i = ozet.ios;
-    for (const pl of ["ios", "android"]) { const f = ozet[pl].fiyat2; bak("fiyat bildirimi (" + pl + "): ürün açılır, geri Favoriler'e, sonra önceki sayfaya; açık pencerede de; kalkan üründe doğrudan Favoriler", f.urun && f.geri && f.once && f.pencere && f.kalkan && f.tukendi, JSON.stringify(f)); }
+    for (const pl of ["ios", "android"]) { const f = ozet[pl].fiyat2; bak("fiyat bildirimi (" + pl + "): ürün açılır, geri Favoriler'e, sonra önceki sayfaya; açık pencerede de; kalkan üründe doğrudan Favoriler; fiyatı yeniden yükseldiyse söyler", f.urun && f.geri && f.once && f.pencere && f.kalkan && f.tukendi && f.yuksel, JSON.stringify(f)); }
     bak("bildirim (uygulama): iki anahtar da kapalı gelir, açılışta izin istenmez, kayıt gitmez", i.kapali === "falsefalse" && i.izinsiz === 0, JSON.stringify(i));
     bak("bildirim (uygulama): kampanya anahtarı önce açık onay metnini gösterir; Vazgeç hiçbir şey açmaz", i.onay && i.vazgec);
     bak("bildirim (uygulama): onaylayınca yalnızca kampanya açılır, fiyat alarmı kapalı kalır", i.kampanya);
