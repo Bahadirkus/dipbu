@@ -305,6 +305,8 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
           return ss.dipbuUye || "";
         };
         bak("sepet: 'telefon kayıtlı' yanıtı tanınır, başka hata karışmaz", (await misafir("Bu telefon numarası sistemimizde kayıtlıdır")) === "1" && (await misafir("Geçersiz istek")) === "");
+        // Ayrı izin kutusu gelmeden kaydedilen adreste (onay alanı yok) izin yok sayılır: mağazanın kutuları kullanıcıya bırakılır
+        bak("sepet: izin sorulmamış adreste zorunlu kutular kullanıcıya bırakılır", !/"onay":1/.test(k.acilan[0].fill + k.acilan[0].checkoutScript) && /"onay":0/.test(k.acilan[0].checkoutScript) && (k.acilan[0].fill.match(/"onay":0/g) || []).length >= 2, (k.acilan[0].fill.match(/"onay":./g) || []).join());
         // Zorunlu kutuları bize bırakmayan (onay 0) kullanıcıda misafir formu arkadan gönderilmez: kutular sayfada kendisine sorulur
         { let post = 0; const AF = Object.getPrototypeOf(async function () {}).constructor, src = k.acilan[0].checkoutScript, src0 = src.replace(/("adres":"[^"]*","pk":"[^"]*")/, '$1,"onay":0');
           const r = await new AF("fetch", "document", "sessionStorage", src0)(async (u, o) => { if (o && o.method === "POST") post++; return { status: 200, text: async () => JSON.stringify({ context_list: [{ page_name: "IndexPage", page_context: {} }] }) }; }, { cookie: "" }, { setItem() {}, removeItem() {}, getItem: () => null });
