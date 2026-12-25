@@ -1449,7 +1449,11 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
           const W = {}; new Function("window", fs.readFileSync(path.join(KAT, "adlar.js"), "utf8"))(W);
           Object.values(W.KATAD.m).forEach(l => l.push(...l.splice(0, 40)));   // sıra kaydı, imza aynı kaldı
           SAHTE.set("adlar.js", "window.KATAD = " + JSON.stringify(W.KATAD) + ";");
-          try { const k = await ac("/?q=" + encodeURIComponent("siyah elbise")); for (let i = 0; i < 40 && k.kart() < 20; i++) await k.durul();
+          try { const ara = new Set(); let gorevli;   // dosyalar inerken görünen kartlar da izlenir
+            const k = await ac("/?q=" + encodeURIComponent("siyah elbise"), w => { gorevli = setInterval(() => { try { w.document.querySelectorAll("#pres .pcard").forEach(c => ara.add(c.textContent.toLocaleLowerCase("tr-TR"))); if (/onsuz aradık/.test((w.document.querySelector(".qnot") || {}).textContent || "")) ara.add("ONSUZ ARADIK"); } catch (e) {} }, 100); });
+            for (let i = 0; i < 40 && k.kart() < 20; i++) await k.durul(); clearInterval(gorevli);
+            const yanlis = [...ara].filter(t => !/elb/.test(t));
+            bak("arama metni eski yayından kaldıysa: dosyalar inerken ilgisiz ürün görünmez", ara.size >= 20 && !yanlis.length, ara.size + " kart görüldü, " + yanlis.length + " ilgisiz · " + yanlis.slice(0, 2).join(" | ").slice(0, 200));
             const l = [...k.d.querySelectorAll("#app .pcard")].slice(0, 20).map(x => x.textContent.toLocaleLowerCase("tr-TR"));
             bak("arama metni eski yayından kaldıysa \"siyah elbise\" yine elbise getirir", l.length === 20 && l.every(t => /elb/.test(t)) && !k.hatalar.length, l.length + " kart · " + l.filter(t => !/elb/.test(t)).slice(0, 2).join(" | ").slice(0, 200) + k.hatalar.join(" ")); k.w.close();
           } finally { SAHTE.delete("adlar.js"); }
