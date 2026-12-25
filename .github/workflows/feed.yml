@@ -125,8 +125,8 @@ jobs:
         timeout-minutes: 4
         env: { TEKLIF_FILE: /tmp/teklif.json }
         run: node tools/kampanya/test.js && node tools/kampanya/oku.js
-      # Fiyat alarmları: son fiyatlar bildirim sunucusuna (api/bildirim.js) bırakılır, bildirimi o gönderir (sessiz saatte sabaha
-      # erteler). Sunucuya ulaşılamazsa gündüz eski yoldan gönderilir. FCM_SERVICE_ACCOUNT gizli değişkeni yoksa hiçbir şey yapmaz.
+      # Fiyat alarmları: son fiyatlar bildirim sunucusuna (api/bildirim.js) bırakılır, bildirimi o gönderir (gece de, hazır olunca).
+      # Sunucuya ulaşılamazsa eski yoldan gönderilir. FCM_SERVICE_ACCOUNT gizli değişkeni yoksa hiçbir şey yapmaz.
       - name: Fiyat alarmları
         continue-on-error: true
         env:
