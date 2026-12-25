@@ -122,5 +122,5 @@ export async function hesap({ p, ok, foto, ekran, bekle, kadar, dokun, git, yaz,
   if (kid) { await git(kid, "[data-av-sil]"); await dokun(p, "[data-av-sil]"); await bekle(800); await dokun(p, "[data-av-sil-onay]"); await bekle(1500); ok("avatar silinir, kişi kalır", !await say("[data-av-sil]") && /avatar\/sil/.test(await sn("cagri")) && await say("#kisi-ad") > 0); } else ok("avatar silinir, kişi kalır", false, "kişi profilde yok");
   await git("#/profil"); await dokun(p, "[data-uye-cikis]"); await bekle(2500); if (await say("#sheet [data-uye-cikis]")) { await dokun(p, "#sheet [data-uye-cikis]"); await bekle(2500); } await ekran("49-cikis"); ok("hesaptan çıkılır, giriş düğmeleri döner", await p.js("!DIPBU_TEST.uye.durum()") && /Google ile devam et/.test(await yaz()));
   // Taklit sunucu kalkar, sonraki bölümler gerçek uygulamayla sürer
-  await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: kanca.identifier }); await p.gonder("Page.reload"); await bekle(3000); await kadar(() => say("#app .pcard"), 30000);
+  await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: (kanca.result || kanca).identifier }); await p.gonder("Page.reload"); await bekle(3000); await kadar(() => say("#app .pcard"), 30000);
 }

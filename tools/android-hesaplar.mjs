@@ -102,7 +102,7 @@ export async function hesaplar({ p, ok, ekran, bekle, kadar, dokun, git, yaz, sa
     console.log("    A dönünce geri gelen: adres " + /papatya/i.test(y["#/adres"]) + " · sepet " + (await p.js("(JSON.parse(localStorage.getItem('ir-cart')||'[]')).length")) + " · son arama " + /mor yağmurluk/.test(y["#/ara"]) + " · alarm " + (await p.js("(JSON.parse(localStorage.getItem('ir-alarm')||'[]')).length")));
     await cikis();
   } finally {
-    await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: kanca.identifier });
+    await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: (kanca.result || kanca).identifier });
     await p.js(`(()=>{const y=JSON.parse(${J(yedek)});localStorage.clear();Object.keys(y).forEach(k=>{if(k!=="__yedek")localStorage.setItem(k,y[k])});sessionStorage.removeItem("__sh");setTimeout(()=>location.reload(),50)})()`); await bekle(3500); await kadar(() => say("#app .pcard"), 40000); await kap();
   }
 }

@@ -104,7 +104,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
       await ac(); const tek = "[data-kbmag=tek]"; if (await say(tek + "[aria-disabled]")) { await sec("[data-kbbeden]", "beden|karisik"); } await dokun(p, tek); await bekle(1500); await bitti(); l = await g(); await ekran("69-ai-magaza"); ok("AI mağaza: Hepsi tek mağaza seçilince bütün parçalar aynı mağazadan", l.length >= 2 && new Set(l.map(x => x.s)).size === 1 && /1 mağaza/.test(await yaz(".pano-bas")), kisa(l) + " · " + await not());
       const s1 = l[0] && l[0].s, d = await p.js("((([...document.querySelectorAll('[data-kbmags]')].find(b=>b.getAttribute('aria-pressed')!=='true'))||{dataset:{}}).dataset.kbmags)||''"); if (d) { await dokun(p, `[data-kbmags="${d}"]`); await bekle(1500); await bitti(); l = await g(); ok("AI mağaza: başka mağaza seçilince parçalar oradan gelir", l.length >= 2 && l.every(x => x.s === d), s1 + " → " + d + " · " + kisa(l)); }
     } finally {
-      await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: kanca.identifier }); await p.js(`(()=>{const y=JSON.parse(${J(eski)});localStorage.clear();Object.keys(y).forEach(k=>localStorage.setItem(k,y[k]))})()`); await p.js("location.hash='#/'"); await yenile(); await kadar(() => say(KART), 40000);
+      await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: (kanca.result || kanca).identifier }); await p.js(`(()=>{const y=JSON.parse(${J(eski)});localStorage.clear();Object.keys(y).forEach(k=>localStorage.setItem(k,y[k]))})()`); await p.js("location.hash='#/'"); await yenile(); await kadar(() => say(KART), 40000);
     }
   });
   await bol("AI sohbet", async () => {

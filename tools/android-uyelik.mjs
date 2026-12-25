@@ -73,7 +73,7 @@ export async function uyelik({ p, ok, ekran, bekle, kadar, dokun, git, say, kap,
     ok("Dipbu AI: klavye açıkken yazı kutusu ve gönder düğmesi görünür", g.alt <= g.h + 1 && g.ust >= 0 && g.en <= 0 && g.kutu, J(g)); await klavyeKapat(); await p.js("(()=>{const e=document.querySelector('[data-aiform] textarea,[data-aiform] input');e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))})()");
     await cikis();
   } finally {
-    await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: kanca.identifier });
+    await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: (kanca.result || kanca).identifier });
     await p.js(`(()=>{const y=JSON.parse(${J(yedek)});localStorage.clear();Object.keys(y).forEach(k=>{if(k!=="__yedek")localStorage.setItem(k,y[k])});sessionStorage.removeItem("__sh");setTimeout(()=>location.reload(),50)})()`); await bekle(3500); await kadar(() => say("#app .pcard"), 40000); await kap();
   }
 }
