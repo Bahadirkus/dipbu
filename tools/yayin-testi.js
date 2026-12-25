@@ -533,7 +533,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     const V = new (class extends EventTarget {})(); Object.assign(V, { height: 844, offsetTop: 0, scale: 1 });
     const t = await ac("/", w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; w.visualViewport = V; w.fetch = async () => { throw new Error("yok"); }; });
     const kok = t.d.documentElement; Object.defineProperty(kok, "clientHeight", { value: 844, configurable: true });
-    const k = t.d.createElement("input"); t.d.body.appendChild(k); const var_ = () => kok.classList.contains("klavye"), S = [var_()];
+    const k = t.d.createElement("input"); t.d.body.appendChild(k); const var_ = () => kok.classList.contains("klavye-i"), S = [var_()];
     k.focus(); V.height = 500; V.dispatchEvent(new Event("resize")); await bekle(120); S.push(var_());
     V.offsetTop = 0; V.dispatchEvent(new Event("scroll")); await bekle(120); S.push(var_());
     V.height = 844; V.dispatchEvent(new Event("resize")); await bekle(120); S.push(var_());
