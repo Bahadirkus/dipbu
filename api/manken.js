@@ -385,9 +385,10 @@ async function pano(env, l, kirp, butun) {   // butun: kesilmeden, eski yol (flu
   return bayt((await t.output(opt)).response());
 }
 /* FLUX çağrısı: çıktı işaretlenirse (3030) en çok iki kez daha. Süzgeç büyük marka amblemini (Nike, Puma, adidas) çoğu üründe geçirmiyor: aynı istem
-   yeni tohumla da takılıyordu (25 Aralık 2026 ölçümü: 19 markalı üründen 8'i üç denemede de). Sonraki denemelerde ürün amblemsiz istenir; üçüncüde
-   kesilmemiş fotoğraf kullanılır. Günün kombininde (amblem = 1) amblem silinmez: herkese gösterilen görsel ürünle birebir olmalı, takılan kombin elenir. */
-export const amblemsiz = p => p.replace("print, logo, fabric", "print, fabric") + " Leave out every brand logo, emblem, trademark symbol and brand lettering: wherever a product shows one, draw plain material in the surrounding colour instead.";
+   yeni tohumla da takılıyordu (25 Aralık 2026 ölçümü: 19 markalı üründen 8'i üç denemede de). Sonraki denemelerde ürün amblemsiz
+   ve kesilmemiş fotoğrafla istenir: takılan 8 ürünün 8'i ikinci denemede çıktı (kesilmiş fotoğrafla 7'de 5). Günün kombininde (amblem = 1) amblem silinmez: herkese gösterilen görsel ürünle birebir olmalı, takılan kombin elenir. */
+const AMBLEMSIZ = "Leave out every brand logo, emblem, trademark symbol and brand lettering: wherever a product shows one, draw plain material in the surrounding colour instead.";
+export const amblemsiz = p => p.replace("print, logo, fabric", "print, fabric").replace(/Copy (every product|the [^.:]*?) faithfully/, "Every garment, shoe and bag in the result is an unbranded plain version of the product. " + AMBLEMSIZ + " $&") + " " + AMBLEMSIZ;
 /* yedek: üretim güvenlik süzgecine takılırsa sonraki denemeler ürünün kesilmemiş fotoğrafıyla yapılır (24 Aralık 2026: kişiden ayrı kesilen kısa tayt
    8 denemenin 6'sında reddediliyordu, bütün fotoğrafla hiç). Deneme sayısı aynı. */
 async function flux(env, prompt, girdiler, tohum, yedek, amblem) {
@@ -408,7 +409,7 @@ async function flux(env, prompt, girdiler, tohum, yedek, amblem) {
       son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
       try { e.isaret = isaret; } catch (x) {}
       if (f && !amblem && isaret === 1) prompt = amblemsiz(prompt);
-      if (f && yedek && (amblem || isaret > 1) && girdiler.some(b => b.maskeli)) try { girdiler = [girdiler[0], ...await yedek()]; } catch (x) {}
+      if (f && yedek && isaret === 1 && girdiler.some(b => b.maskeli)) try { girdiler = [girdiler[0], ...await yedek()]; } catch (x) {}
       if (!f && !/bos cikti/.test(String((e && e.message) || e))) throw e;   // boş çıktı: yeniden denenir
     }
   }
