@@ -127,6 +127,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
     const th = THUMB[s] !== undefined ? THUMB[s] : d.thumb;
     const img = thumbed(r.img || "", d.type, th);
     const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? MARKA(r.br) : "") || BRANDS[s].name, n: AD(String(r.n).replace(/\s+/g, " ").trim()), now, old, p: r.p, g, seen, u };
+    if (g.includes("cocuk") && /^(k|e|ke)$/.test(r.kc || "")) e.cc = r.kc;   // çocuk ürününde kız / erkek / ikisi (tools/feed/sinif.js cocukCins); bilinmiyorsa yazılmaz
     if (img && IMG_OK[s]) e.img = img;   // görsel izni olmayan mağazanın fotoğraf adresi yazılmaz (data/campaigns.js · IMG_OK)
     // aff: ürünün ortaklık (affiliate) bağlantısı; yalnızca feed'den gelir
     if (/^https:\/\/[^\s<>"]+$/.test(r.aff || "")) e.aff = r.aff;
@@ -197,7 +198,7 @@ Object.keys(BRANDS).forEach(k => {
 const imgOf = x => IMG_BASE[x.s] && x.img.startsWith(IMG_BASE[x.s]) ? x.img.slice(IMG_BASE[x.s].length) : x.img;
 const affOf = x => AFF_TPL[x.s] && x.aff === AFF_TPL[x.s][0] + affEnc(x.u + AFF_TPL[x.s][1]) ? "" : x.aff;
 const line = x => "  { s:" + j(x.s) + ", b:" + j(x.b) + ", n:" + j(x.n) + ", now:" + x.now + ", old:" + x.old + ", p:" + j(x.p) + ", g:" + j(x.g) + ", seen:" + j(x.seen) + ", u:" + j(x.u) +
-  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.et ? ", et:" + x.et : "") + (x.img && IMG_OK[x.s] ? ", img:" + j(imgOf(x)) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.md ? ", md:" + j(x.md) : "") + (x.rs ? ", rs:" + x.rs : "") + (x.q ? ", q:" + x.q : "") + (x.age ? ", age:" + j(x.age) : "") + (affOf(x) ? ", aff:" + j(x.aff) : "") +
+  (x.bp ? ", bp:" + x.bp + ", bl:" + j(x.bl) : "") + (x.et ? ", et:" + x.et : "") + (x.img && IMG_OK[x.s] ? ", img:" + j(imgOf(x)) : "") + (x.sz ? ", sz:" + j(x.sz) : "") + (x.v ? ", v:" + j(x.v) : "") + (x.md ? ", md:" + j(x.md) : "") + (x.rs ? ", rs:" + x.rs : "") + (x.q ? ", q:" + x.q : "") + (x.age ? ", age:" + j(x.age) : "") + (x.cc ? ", cc:" + j(x.cc) : "") + (affOf(x) ? ", aff:" + j(x.aff) : "") +
   (x.r30 ? ", r30:" + x.r30 : "") + (x.dip ? ", dip:" + x.dip : "") + (x.tk >= 0 ? ", tk:" + x.tk : "") + (x.sbt >= 7 ? ", sbt:" + x.sbt : "") + (x.zam ? ", zam:1" : "") + (x.pz ? ", pz:" + x.pz : "") + (x.rk ? ", rk:" + x.rk : "") + (x.dd >= 0 ? ", dd:" + x.dd + ", onc:" + x.onc + (x.dz ? ", dz:" + x.dz : "") : "") + " }";
 const txt = `/* Dipbu — "Dipbu'da buldum" ürün listesi (en yüksek indirimli ürünler)
    Bu dosya tools/build-products.js tarafından yazılır; elle düzenlenmez.
