@@ -1,4 +1,4 @@
-/* Ürün fotoğrafı deposu (v165): Hatemoğlu'nun sunucusu Cloudflare Worker'dan gelen ve Hatemoğlu'nun Cloudflare önbelleğinde
+/* Ürün fotoğrafı deposu (v165; 25 Aralık 2026'da Slazenger eklendi): Hatemoğlu'nun sunucusu Cloudflare Worker'dan gelen ve Hatemoğlu'nun Cloudflare önbelleğinde
    olmayan görsel isteğini ara sıra 406 ile reddediyor. Bu yüzden Hatemoğlu görselleri ürün güncellemesi sırasında GitHub'da
    çekilir, panonun ihtiyacı kadar küçültülür (uzun kenar 640 px: 504 px pano + %20 baş kırpması = 630 px; Pillow) ve "urun-gorsel"
    dalında saklanır; site yayınında data/gorsel/<mağaza>/ altına konur. Worker önce buraya bakar (api/manken.js gorselAl).
@@ -19,6 +19,7 @@ const UZUN = 640, KALITE = 85, BEKLE = 300, BASLA = Date.now();
 const BUTCE = (+process.env.BUTCE_SN || 0) * 1000;
 // Mankende gör'de kullanılabilen kategoriler; aksesuar ve takıda yalnızca mankene giden türler (atkı, kemer, şapka, saat, kolye, küpe)
 const KAT = new Set(KAT_W.length ? KAT_W : ["gomlek", "tisort", "triko", "sweat", "pantolon", "mont", "ceket", "takim", "ayakkabi", "bot", "canta", "spor", "elbise", "bluz"]);
+KAT.add("altust");   // ürün sayfasında Kendinde gör alt üst takımı da gösterir (api/giyilir.js)
 const AKS = /\b(atk[ıi]|şal|sal|kemer|bere|şapka|sapka|kasket|saat|kolye|küpe|kupe)\b/i;
 const BASLIK = { "user-agent": "DipbuBot/1.0 (+https://dipbu.app)", accept: "image/avif,image/webp,image/*,*/*;q=0.8", "accept-language": "tr-TR,tr;q=0.9,en;q=0.8" };
 const ad = u => crypto.createHash("sha1").update(u).digest("hex").slice(0, 20) + ".jpg";
@@ -31,6 +32,7 @@ function gorseller(katalog, MAGAZA) {
     const c = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(katalog, f), "utf8"), c);
     const o = Object.values(c.window.KATALOG || {})[0]; if (!o) continue;
     for (const r of o.r) {
+      if (r[5] === "c") continue;   // çocuk ürünü mankende ve avatarda gösterilmez
       if (!r[4] || (!KAT.has(kat) && !AKS.test(String(r[0] || "")))) continue;
       const u = /^https?:/.test(r[4]) ? r[4] : o.ib + r[4], sayfa = /^https?:/.test(r[3]) ? r[3] : o.ub + r[3];
       if (/^https:\/\//.test(u)) l.set(new URL(u).toString(), { kat, sayfa });   // Worker'daki adresle aynı biçim (mankenIstek new URL)

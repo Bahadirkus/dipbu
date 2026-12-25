@@ -165,6 +165,16 @@ B("c", ["6"], "6"); B("c", ["3-6"], "3-6"); B("e", ["160x220 cm"], "160x220 cm")
   const al = (dosya, ad) => { const t = require("fs").readFileSync(require("path").join(__dirname, dosya), "utf8"), i = t.indexOf("const " + ad + " = (v, gr) => {"); return t.slice(i + 6 + ad.length, t.indexOf("\n" + (ad === "szYaz" ? "  " : "") + "};", i)).replace(/\s+/g, ""); };
   es("szYaz (app.js) ile bedenYaz (sinif.js) aynı", al("../../assets/app.js", "szYaz") === al("sinif.js", "bedenYaz"), true); }
 
+// Çocukta kız / erkek: yalnız kesin bilinen yazılır; kanıtlar çelişirse bilinmez (25 Aralık 2026, gerçek örnekler)
+{ const D = (n, yol, gen, bekle, u) => es("kız / erkek: " + n, S.cocukCins({ n, pt: yol.split(/\s*>\s*/), gen, u }), bekle);
+  D("Açık Pembe Fitilli Brannan Bear Ringer T-Shirt", "Anasayfa > Kız Çocuk > T-Shirt", "", "k"); D("Pull-On Baggy Pantolon", "Anasayfa > Bebek > Erkek | 6 Ay - 6 Yaş > Pantolon", "", "e");
+  D("Koton Kız Bebek Tayt", "BEBEK > KIZ BEBEK > Tayt", "female", "k"); D("KIZ ÇOCUK SWEATSHIRT", "ÇOCUK", "", "k"); D("Uzun Kollu Bisiklet Yaka", "ÇOCUK > ERKEK ÇOCUK", "male", "e");
+  D("Düz Sandalet", "Çocuk > Ayakkabı", "", "k", "https://www.x.com/igor-beyaz-kiz-cocuk-duz-sandalet-1"); D("PUMA BOWTIQUE Suede XL Çocuk Ayakkabısı", "Çocuk > Ayakkabı", "female", "k");
+  D("Lisanslı Tişört", "Kız Çocuk", "erkek_cocuk", ""); D("Koton Erkek Bebek Body", "BEBEK > KIZ BEBEK", "female", "");           // çelişki
+  D("adidas Predator Çocuk Pembe Krampon HP9998", "Çocuk > Erkek Çocuk > Krampon", "Unisex", ""); D("Jack&Jones Erkek Çocuk Beyaz Tişört", "Çocuk > Erkek Çocuk", "Unisex", "e");
+  D("Pfg Disney Rambler Çocuk Şort", "Çocuk > Tekstil", "unisex", ""); D("Çocuk Kol Saati KIZIL", "Çocuk Saat", "child", ""); D("Vans Brooklyn Unisex Sneaker", "Çocuk > Ayakkabı", "unisex", "ke");
+  D("Kız Erkek Çocuk Bere", "Çocuk", "", "ke"); D("Doğal Renkli UNISEX Şort", "Kız çocuk > Rahat giyim", "female", "ke"); D("İçlik", "ÇOCUK", "icgiyim", ""); }
+
 // Renk: mağazanın yazdığı ek almış ya da az görülen renkler; renk söylemeyen değer uydurulmaz
 { const R = require("../renk.js"), ad = h => { const m = R.renkMaske(h); return R.RENKLER.filter((r, i) => m >> i & 1).map(r => r[0]).join("+"); };
   for (const [h, b] of [["Süt Beyazı", "beyaz"], ["Grimelanj", "gri"], ["Bahar Sarısı", "sari"], ["Nane", "yesil"], ["Çoklu Renk", "cok"], ["Terracotta", "kirmizi"], ["Metalik", ""], ["Renksiz", ""], ["Safari", ""]]) es("renk: " + h, ad(h), b); }

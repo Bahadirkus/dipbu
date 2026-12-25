@@ -292,6 +292,7 @@ async function readStore(cfg, kopyadan) {
     let gr = SINIF.cinsiyetYaz({ n, pt, gen: one(b, "gender"), age: one(b, "age_group"), sz: inS.map(x => x.size), u: bu });
     if (EV) gr = /(çocuk|bebek)/.test(SINIF.kucuk(n)) ? "çocuk" : "";   // ev ürününde kadın/erkek ayrımı yok
     if (disi) gr = disi[1];
+    const kc = EV || disi ? "" : SINIF.cocukCins({ n, pt, gen: one(b, "gender"), u: bu });   // çocuk ürününde kız / erkek
     // Ev ürününde beden yerine ölçü: kişilik ya da en × boy; anlaşılmazsa yazılmaz (giyimdeki "STD" yer tutucusu yok)
     const sizeOf = EV ? x => evOlcu(x.size, one(b, "title"), p) : x => bedenAdi(cfg, x.size) || "STD";
     let ds = one(b, "description"); if (/^.{0,120}Ürünü\s+\S+\.com['’]da\.?$/i.test(ds)) ds = "";
@@ -299,7 +300,7 @@ async function readStore(cfg, kopyadan) {
     // (büyük harfte I → i olduğu için ı ve i birlikte aranır)
     ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
     const img = https(one(b, "image_link")); if (!img) continue;   // fotoğrafı olmayan ürün listeye alınmaz (Konyalı Saat'in birkaç Oris saati)
-    rows.push({ d: true, kid: one(b, "id"), gt: one(b, "gtin"), mdG, n, now, old, p, gr, u: bu, aff: baff || g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
+    rows.push({ d: true, kid: one(b, "id"), gt: one(b, "gtin"), mdG, n, now, old, p, gr, kc, u: bu, aff: baff || g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
       sza: [...new Set(vs.map(sizeOf))].filter(Boolean), sz: [...new Set(inS.filter(x => x.now === now).map(sizeOf))].filter(Boolean),
       // Aynı ürün eşleşmesi (tools/feed/ayni.js): bütün barkodlar, stoktaki bedenlerin barkodları, üreticinin model kodu
       bk: [...new Set(vs.map(x => x.gt).filter(Boolean))], bs: inS.filter(x => x.now === now && x.gt).map(x => [sizeOf(x), x.gt]), kd: AYNI.modelKodu(cfg, brand, t => one(b, t)),

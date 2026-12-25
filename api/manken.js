@@ -303,11 +303,12 @@ export async function gorselCek(url, o) {
 const GORSEL_SAKLA_GUN = 14, GORSEL_SAKLA_EN_COK = 1.9e6;
 /* GitHub'daki ürün fotoğrafı deposu (v165, tools/gorsel-depo.js): Hatemoğlu'nun asıl sunucusu Cloudflare Worker'dan gelen ve
    Hatemoğlu'nun Cloudflare önbelleğinde olmayan görsel isteğini 406 ile reddediyor; GitHub'dan gelen istek kabul ediliyor (20/20).
+   Slazenger (25 Aralık 2026) Worker'dan gelen her görsel isteğini 406 ile reddediyor (0/6), GitHub'dan geleni kabul ediyor (20/20).
    Görseller ürün güncellemesinde GitHub'da çekilip küçültülür (uzun kenar 640) ve sitede data/gorsel/<mağaza>/ altında yayınlanır.
    Dosya adı: sha1(görsel adresi) ilk 20 hane. Ürün katalogda olduğu sürece durur, katalogdan çıkınca silinir. */
-const DEPO_MAGAZA = { "www.hatemoglu.com": "hatemoglu", "hatemoglu.com": "hatemoglu" }, DEPO_KOK = "https://dipbu.app/data/gorsel/";
+const DEPO_MAGAZA = { "www.hatemoglu.com": "hatemoglu", "hatemoglu.com": "hatemoglu", "www.slazenger.com.tr": "slazenger" }, DEPO_KOK = "https://dipbu.app/data/gorsel/";
 export const depoAdi = async url => [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(url)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 20) + ".jpg";
-async function depodan(url) {
+export async function depodan(url) {
   let m; try { m = DEPO_MAGAZA[new URL(url).hostname]; } catch (e) { return null; } if (!m) return null;
   const ctrl = new AbortController(), zt = setTimeout(() => ctrl.abort(), 5000);
   try {
@@ -317,7 +318,7 @@ async function depodan(url) {
   } catch (e) {} finally { clearTimeout(zt); }
   return null;
 }
-// Sıra (v165): GitHub deposu (Hatemoğlu) → bu Worker'ın 14 günlük deposu → mağaza (yeniden denemelerle) → "fotoğrafı alınamadı" hatası
+// Sıra (v165): GitHub deposu (DEPO_MAGAZA) → bu Worker'ın 14 günlük deposu → mağaza (yeniden denemelerle) → "fotoğrafı alınamadı" hatası
 async function gorselAl(env, url, o) {
   const d = await depodan(url); if (d) return new Response(d.veri, { headers: { "content-type": d.tip } });
   const nes = env && env.MANKEN ? env.MANKEN.get(env.MANKEN.idFromName("g|" + url)) : null;
@@ -383,10 +384,14 @@ async function pano(env, l, kirp, butun) {   // butun: kesilmeden, eski yol (flu
   r.forEach((x, i) => { t = t.draw(env.IMAGES.input(x.body).transform({ width: w, height: h, fit: "pad", background: "#ffffff" }), { left: i % 2 ? 4 + w + g : 4, top: i >= 2 ? 4 + h + g : 4 }); });
   return bayt((await t.output(opt)).response());
 }
-// FLUX çağrısı: çıktı işaretlenirse (3030) yeni tohumla en çok iki kez daha
+/* FLUX çağrısı: çıktı işaretlenirse (3030) en çok iki kez daha. Süzgeç büyük marka amblemini (Nike, Puma, adidas) çoğu üründe geçirmiyor: aynı istem
+   yeni tohumla da takılıyordu (25 Aralık 2026 ölçümü: 19 markalı üründen 8'i üç denemede de). Sonraki denemelerde ürün amblemsiz
+   ve kesilmemiş fotoğrafla istenir: takılan 8 ürünün 8'i ikinci denemede çıktı (kesilmiş fotoğrafla 7'de 5). Günün kombininde (amblem = 1) amblem silinmez: herkese gösterilen görsel ürünle birebir olmalı, takılan kombin elenir. */
+const AMBLEMSIZ = "Leave out every brand logo, emblem, trademark symbol and brand lettering: wherever a product shows one, draw plain material in the surrounding colour instead.";
+export const amblemsiz = p => p.replace("print, logo, fabric", "print, fabric").replace(/Copy (every product|the [^.:]*?) faithfully/, "Every garment, shoe and bag in the result is an unbranded plain version of the product. " + AMBLEMSIZ + " $&") + " " + AMBLEMSIZ;
 /* yedek: üretim güvenlik süzgecine takılırsa sonraki denemeler ürünün kesilmemiş fotoğrafıyla yapılır (24 Aralık 2026: kişiden ayrı kesilen kısa tayt
    8 denemenin 6'sında reddediliyordu, bütün fotoğrafla hiç). Deneme sayısı aynı. */
-async function flux(env, prompt, girdiler, tohum, yedek) {
+async function flux(env, prompt, girdiler, tohum, yedek, amblem) {
   let son, isaret = 0;   // isaret: çıktısı işaretlenen (ama üretilen) deneme sayısı; maliyet hesabı için
   for (let d = 0; d < 3; d++) {
     const form = new FormData();
@@ -403,7 +408,8 @@ async function flux(env, prompt, girdiler, tohum, yedek) {
     } catch (e) {
       son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
       try { e.isaret = isaret; } catch (x) {}
-      if (f && yedek && girdiler.some(b => b.maskeli)) try { girdiler = [girdiler[0], ...await yedek()]; } catch (x) {}
+      if (f && !amblem && isaret === 1) prompt = amblemsiz(prompt);
+      if (f && yedek && isaret === 1 && girdiler.some(b => b.maskeli)) try { girdiler = [girdiler[0], ...await yedek()]; } catch (x) {}
       if (!f && !/bos cikti/.test(String((e && e.message) || e))) throw e;   // boş çıktı: yeniden denenir
     }
   }
@@ -483,7 +489,7 @@ export class Manken extends DurableObject {
         const [tabanB, ...panoB] = await Promise.all([env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum)).taban(istek.cins, tohum), ...P.map(p => pano(env, p, BAS_KIRP_GK))]);
         const taban = await bayt((await env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response()), birim = mankenUsd(1 + panoB.length);
         while (o.deneme < enCok && (!o.deneme || o.ekUsd + birim < butce)) {
-          let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB], undefined, () => Promise.all(P.map(p => pano(env, p, BAS_KIRP_GK, 1)))); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
+          let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB], undefined, () => Promise.all(P.map(p => pano(env, p, BAS_KIRP_GK, 1))), 1); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
           say(birim, o.deneme > 0); if (f.deneme > 1) say(birim * (f.deneme - 1), 1); o.deneme++;
           const veri = await jpegYap(env, f.veri), b = await env.IMAGES.info(akis(veri));
           const yakin = async rol => { const [us, al, ya] = DEN.BOLGE[rol], yan = Math.round(b.width * ya);
@@ -536,6 +542,7 @@ export class Manken extends DurableObject {
           hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) && istek.tek ? "Ürünün fotoğrafı mağazadan alınamadı. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) ? (IYELIK[e.urun && e.urun.k] || "Bir ürünün") + " fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene."
+            : /3030|flagged/i.test(m) && istek.tek ? "Bu ürün için görsel oluşturulamadı. Başka bir ürünle dene."
             : /3030|flagged/i.test(m) ? "Bu kombin için görsel oluşturulamadı. Bir parçayı değiştirip yeniden dene."
             : "Görsel oluşturulamadı. Biraz sonra yeniden dene." };
       } finally { this.isliyor = null; }

@@ -81,6 +81,8 @@ await dene(ANAHTAR, async ({ U, api, D, belge, depo }) => {
 });
 await dene({}, async ({ api, belge }) => { ist.length = 0; const a = await api("/uye/giris", { saglayici: "apple", token: belge("apple", "ali", "app.dipbu"), kod: "kod-ali" }), s = await api("/uye/sil", {}, a.j.oturum);
   bak("anahtar girilmeden giriş ve hesap silme eskisi gibi çalışır", a.st === 200 && s.st === 200 && s.j.ok && s.j.apple === "elle" && !ist.length, s.j); });
+await dene({ GIRIS_DONUS: "google" }, async ({ U }) => { const d = async s => new URL((await fetch(U + "/api/uye/basla/" + s + "?istek=" + "g".repeat(32) + "&k=w", { redirect: "manual" })).headers.get("location")).searchParams.get("redirect_uri");
+  bak("dönüş adresi yalnız GIRIS_DONUS'ta yazan sağlayıcıda yenidir", (await d("google")) === "https://dipbu.app/api/uye/donus/google" && (await d("apple")) === "https://dipbu-api.dipbu-app.workers.dev/uye/donus/apple"); });
 const saglik = async (U, f) => { let s; await fetch(U + "/__tik"); for (let i = 0; i < 60; i++) { s = (await (await fetch(U + "/saglik")).json()).uye.appleIptal; if (f(s)) break; await new Promise(r => setTimeout(r, 50)); } return s; };
 await dene(ANAHTAR, async ({ U }) => { ist.length = 0; const s = await saglik(U, x => x.t), n = ist.length; await saglik(U, () => false);
   bak("anahtar kontrolü: Apple anahtarı tanıyınca geçerli yazar, iki istemciyle, haftada bir; anahtar görünmez", s.gecerli && s.anahtar && s.no && !s.hata && n === 2 && ist.length === 2 && ist.map(i => i.sir).join() === "app.dipbu,app.dipbu.web" && !/PRIVATE|ANAHTAR123/.test(JSON.stringify(s)), [s, ist]); });
