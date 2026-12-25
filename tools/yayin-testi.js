@@ -154,10 +154,11 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
           w.localStorage.setItem("ir-cart", JSON.stringify(l.map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n }))));
           if (adres) w.localStorage.setItem("ir-addr", JSON.stringify(ek && ek.kayit ? ek.kayit(adr) : { s: 2, l: [Object.assign({}, adr, ek && ek.adr)], v: "a1", ep: ek && ek.ep || [adr.eposta] })); if (ek && ek.uye) w.localStorage.setItem("ir-uye", JSON.stringify(ek.uye));
           w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { StoreCart: SC } };
-          w.fetch = async (u, o) => /\/eposta\//.test(String(u)) && ek && ek.posta ? ek.posta(String(u).split("/eposta/")[1], JSON.parse(o.body)) : /sepet-surucu/.test(String(u)) ? { ok: true, status: 200, text: async () => "window.DIPBU_DRV=function(){}" } : { ok: false, status: 404, text: async () => "", json: async () => ({}) }; });
+          w.fetch = async (u, o) => /\/eposta\//.test(String(u)) && ek && ek.posta ? ek.posta(String(u).split("/eposta/")[1], JSON.parse(o.body)) : /sepet-surucu/.test(String(u)) ? { ok: true, status: 200, text: async () => "window.DIPBU_DRV=function(){}" } : /siparis-izle/.test(String(u)) && !(ek && ek.izleYok) ? { ok: true, status: 200, text: async () => "window.DIPBU_SIP=function(){return ''}" } : { ok: false, status: 404, text: async () => "", json: async () => ({}) }; });
         const bas = async q => { const b = t.d.querySelector(q); if (b) b.click(); await bekle(400); return !!b; };
         const kapan = async j => { if (j) dinle.cart({ json: JSON.stringify(j) }); dinle.closed({}); await bekle(300); };
-        return { t, acilan, bas, kapan };
+        const sip = o => dinle.siparis({ json: JSON.stringify(o) }), ls = k => JSON.parse(t.w.localStorage.getItem(k) || "null"), git = async y => { t.w.location.hash = "#" + y; await bekle(400); };
+        return { t, acilan, bas, kapan, dinle, sip, ls, git };
       };
       const p = await kur(true, uc), ad = s => p.t.w.BRANDS[s].name;
       bak("sırayla öde: düğme kaç mağazada ödeme, kaçında sepet olduğunu yazar", /Sırayla öde 2 ödeme, 1 sepet/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
@@ -176,6 +177,34 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
       bak("sırayla öde: son mağazadan sonra 'Sıradaki' yok", !p.t.d.querySelector("[data-sira-sonraki]") && !!p.t.d.querySelector("[data-sira-bitir]"));
       bak("sırayla öde: JS hatası yok", p.t.hatalar.length === 0, p.t.hatalar.join(" | ")); p.t.w.close();
       bak("sepet: genel sürücü mağazanın sepet sayfasında başlar, arada ürün sayfası yüklenmez", p.acilan[0].yerinde === 1 && /\/cart$/.test(p.acilan[0].url), JSON.stringify([p.acilan[0].yerinde, p.acilan[0].url]));
+      /* Geçmiş siparişler (25 Aralık 2026): onay sayfası kesinse kendiliğinden geçer, değilse sorulur; verilmemiş sipariş hiçbir zaman geçmişe yazılmaz */
+      { const yz = h => h.t.d.body.textContent, sh = h => (h.t.d.getElementById("sheet") || {}).textContent || "", tam = l => ({ items: l.map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", ok: true })), total: null });
+        const a = await kur(true, uc.slice(1)); await a.bas('[data-sira-basla]');
+        bak("sipariş: mağaza penceresine onayı tanıyan betik verilir", /DIPBU_SIP/.test((a.acilan[0] || {}).izle || ""));
+        a.dinle.cart({ json: JSON.stringify(tam([uc[2]])) }); a.sip({ d: "odeme" });
+        bak("sipariş: ödeme ekranı görülünce ürün sepette kalır, soru saklanır (uygulama kapanırsa kaybolmaz)", a.ls("ir-cart").length === 2 && !!(a.ls("ir-sip-bek") || {}).dagi && !a.ls("ir-siparis"));
+        a.sip({ d: "tamam", no: "9876543210" }); a.sip({ d: "tamam", no: "9876543210" }); await a.kapan(null);
+        const S = a.ls("ir-siparis") || [];
+        bak("sipariş: onay sayfası görülünce sepetten çıkar, geçmişe bir kez yazılır, sormaz", S.length === 1 && S[0].s === "dagi" && S[0].no === "9876543210" && S[0].l.length === 1 && S[0].l[0].u === uc[2].u && a.ls("ir-cart").length === 1 && a.ls("ir-cart")[0].u === uc[1].u && !(a.ls("ir-sip-bek") || {}).dagi && /Siparişin alındı/.test(sh(a)) && /9876543210/.test(sh(a)) && !a.t.d.querySelector("[data-sip-evet]"), sh(a));
+        bak("sipariş: sırayla ödemede sıradaki mağazaya geçilir", !!a.t.d.querySelector("#sheet [data-sira-sonraki]")); await a.bas("#sheet [data-sira-sonraki]");
+        bak("sipariş: ikinci mağaza açılır", a.acilan.length === 2 && a.acilan[1].title === ad("hotic"), a.acilan.map(o => o.title).join());
+        a.dinle.cart({ json: JSON.stringify(tam([uc[1]])) }); a.sip({ d: "odeme" }); await a.kapan(null);
+        bak("sipariş: onay görülmediyse sorulur, ürün sepette kalır", /siparişini verdin mi/.test(sh(a)) && a.ls("ir-cart").length === 1 && a.ls("ir-siparis").length === 1, sh(a));
+        await a.bas('#sheet [data-sip-evet]');
+        bak("sipariş: Evet denince geçmişe geçer", a.ls("ir-siparis").length === 2 && a.ls("ir-siparis")[0].s === "hotic" && a.ls("ir-siparis")[0].no === "" && a.ls("ir-cart").length === 0, sh(a));
+        await a.bas("#sheet [data-sira-bitir]"); await a.git("/siparisler"); const g = a.t.d.getElementById("app");
+        bak("geçmiş siparişler: iki sipariş, mağaza, ürün ve numara görünür", g.querySelectorAll(".cgroup").length === 2 && g.textContent.includes(uc[2].n) && g.textContent.includes(uc[1].n) && /Sipariş no: 9876543210/.test(g.textContent) && (g.textContent.match(/Sipariş no/g) || []).length === 1 && !/undefined|null/.test(g.textContent), g.textContent);
+        await a.bas("#app [data-sip-geri]"); bak("geçmiş siparişler: yanlış geçen sipariş sepete geri alınır", a.ls("ir-siparis").length === 1 && a.ls("ir-cart").length === 1 && a.ls("ir-cart")[0].u === uc[1].u);
+        await a.bas("#app [data-sip-sil]"); bak("geçmiş siparişler: Sil yalnız kaydı siler, boş ekran yazar", a.ls("ir-siparis").length === 0 && a.ls("ir-cart").length === 1 && /Henüz siparişin yok/.test(yz(a)));
+        await a.git("/profil"); bak("profil: Geçmiş siparişler satırı var", !!a.t.d.querySelector('#app a[href="#/siparisler"]') && a.t.hatalar.length === 0, a.t.hatalar.join(" | ")); a.t.w.close();
+        // Hayır, cevapsız kapanma, ödeme görülmeden "onay", eklenemeyen ürün
+        const b = await kur(true, [uc[2]]); await b.bas("[data-cart-auto]"); b.dinle.cart({ json: JSON.stringify(tam([uc[2]])) }); b.sip({ d: "tamam", no: "12345678" });
+        bak("sipariş: ödeme ekranı hiç görülmediyse onay kesin sayılmaz, sorulur", !b.ls("ir-siparis") && b.ls("ir-cart").length === 1 && !!b.ls("ir-sip-bek").dagi); await b.kapan(null); await b.bas("#sheet [data-close-sheet]");
+        bak("sipariş: soru cevapsız kapanırsa sepette durur", !!b.t.d.querySelector('#app .cgroup [data-sip-evet="dagi"]')); await b.bas('#app [data-sip-hayir="dagi"]');
+        bak("sipariş: Hayır denince soru kalkar, ürün sepette kalır, geçmişe yazılmaz", !b.t.d.querySelector("[data-sip-evet]") && b.ls("ir-cart").length === 1 && !b.ls("ir-siparis") && !b.ls("ir-sip-bek").dagi);
+        await b.bas("[data-cart-auto]"); b.dinle.cart({ json: JSON.stringify({ items: [{ u: uc[2].u, sz: (uc[2].sz && uc[2].sz[0]) || "", ok: false, err: "Stokta kalmamış" }], total: null }) }); b.sip({ d: "odeme" }); b.sip({ d: "tamam", no: "12345678" }); await b.kapan(null);
+        bak("sipariş: mağazanın sepetine giremeyen ürün sipariş edilmiş sayılmaz, sorulmaz", !b.ls("ir-siparis") && b.ls("ir-cart").length === 1 && !b.t.d.querySelector("[data-sip-evet]") && b.t.hatalar.length === 0, b.t.hatalar.join(" | ")); b.t.w.close();
+        const c = await kur(true, [uc[2]], { izleYok: 1 }); await c.bas("[data-cart-auto]"); bak("sipariş: tanıyan betik inmezse mağaza yine açılır", c.acilan.length === 1 && c.acilan[0].izle === "", c.acilan.length); c.t.w.close(); }
       // Sitede (uygulama dışında): "Ödemeye geç" uygulamayı indirme penceresini açar; mağaza adresi yokken bağlantı konmaz, ürünleri mağazada açma yolu kalır
       { const s = await ac("/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-cart", JSON.stringify(uc.slice(1).map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n })))); });
         const d = [...s.d.querySelectorAll("[data-cart-go]")], sh = () => s.d.querySelector("#sheet.open") || s.d.getElementById("sheet");
