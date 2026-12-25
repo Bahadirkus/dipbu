@@ -58,6 +58,7 @@ jobs:
           # Bildirim eklentisi de derlemede denensin: gerçek dosya yoksa uydurma bir dosya konur (yalnız bu denemede, hiçbir yere gönderilmez)
           [ -f android/app/google-services.json ] || echo '{"project_info":{"project_number":"1","project_id":"deneme","storage_bucket":"deneme"},"client":[{"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"app.dipbu"}},"oauth_client":[],"api_key":[{"current_key":"deneme"}],"services":{}}],"configuration_version":"1"}' > android/app/google-services.json
           node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f,"utf8"));delete c.android.includePlugins;fs.writeFileSync(f,JSON.stringify(c,null,2))'
+          [ "$YALNIZ_MAGAZA" = uygulama ] && sed -i -E 's/versionCode [0-9]+/versionCode 9000/' android/app/build.gradle   # güncelleme denemesi: verilen paketten yeni olmalı
           npx cap sync android && cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug assembleRelease lintVitalRelease
           ls -la app/build/outputs/apk/*/
       - name: Emülatörde dene
@@ -77,7 +78,7 @@ jobs:
           if [ "$YALNIZ_MAGAZA" = uygulama ]; then
             BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; keytool -genkeypair -keystore /tmp/g.jks -storepass android -alias deneme -keyalg RSA -validity 30 -dname CN=deneme
             curl -sfL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/android-cikti/dipbu-imzasiz-hizali.apk" -o /tmp/eski.apk; "$BT/zipalign" -f 4 mobile/android/app/build/outputs/apk/release/*.apk /tmp/yeni.apk
-            for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; adb install -r /tmp/$f.apk; echo "güncelleme ($f): $("$BT/aapt2" dump badging /tmp/$f.apk | head -1 | cut -c1-70)"; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15; adb shell dumpsys notification | grep -o "NotificationChannel{mId='dipbu[^}]*" | grep -oE "mId='[^']*'|mName=[^,]*|mDeleted=[a-z]*|mImportance=[0-9]" | sort -u | paste -sd' ' | sed "s/^/kanallar ($f): /"; adb shell pidof app.dipbu >/dev/null || echo "güncelleme ($f): uygulama açık değil"; done
+            for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; adb install -r /tmp/$f.apk; echo "güncelleme ($f): $("$BT/aapt2" dump badging /tmp/$f.apk | head -1 | cut -c1-70)"; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15; adb shell dumpsys notification | grep -o "NotificationChannel{mId='dipbu[^}]*" | sed -E "s/.*mId='([^']*)', mName=([^,]*),.*mDeleted=([a-z]*).*/\\1 [\\2] silindi=\\3/" | cut -c1-90 | sort -u | paste -sd'|' | sed "s/^/kanallar ($f): /"; adb shell pidof app.dipbu >/dev/null || echo "güncelleme ($f): uygulama açık değil"; done
             adb uninstall app.dipbu
           fi
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
