@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-25T12:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-25T12:29", base: "", items: {
   "https://www.flo.com.tr/urun/igor-cc173-trak-mate-90s-w10-siyah-kadin-yagmur-botu-101441911": {"d":"Igor CC173 TRAK MATE 90S (W10 Siyah Kadın Yağmur Botu ile yağmurlu günlerde şıklığını koru. İspanyol kalitesini sunan bu Igor ayakkabı modeli, su geçirmez PVC dokusuyla adımlarını güvene alıyor. 4 cm topuk boyu ve poliüretan tabanı sayesinde konforlu bir yürüyüş yaşatır."},
   "https://www.flo.com.tr/urun/downtown-toprak-jj-siyah-erkek-klasik-ayakkabi-102045112": {"d":"DOWNTOWN imzasını taşıyan TOPRAK JJ Siyah Erkek Klasik Ayakkabı, şıklığı konforla buluşturuyor. Oxford stilinin ikonik detaylarını yansıtan bu ayakkabı, suni deri dış yüzeyiyle öne çıkarken esnek termo tabanı sayesinde gün boyu rahatlık sunar."},
   "https://www.flo.com.tr/urun/kinetix-grand-ii-p-beyaz-erkek-cocuk-spor-ayakkabi-102695682": {"d":"Kinetix GRAND II P Beyaz Erkek Çocuk Spor Ayakkabı modeli, günlük kullanım ve hareketli aktiviteler için tasarlanmış kullanışlı bir seçenektir. PVC üst yüzeyi, kullanım süresince dayanıklılığı desteklemeye yardımcı olurken konforlu bir deneyim sunmayı amaçlar."},

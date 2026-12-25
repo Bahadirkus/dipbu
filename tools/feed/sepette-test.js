@@ -1,5 +1,6 @@
 /* Yalnız sepette geçerli fiyatın testi (sepette.js ve beden-oku.js); ağa çıkmaz. */
 "use strict";
+const bekleyen = [];
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process"), S = require("./sepette.js");
 let kaldi = 0; const bak = (ad, ok, ay) => { if (!ok) kaldi++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok ? "" : " " + JSON.stringify(ay))); };
 const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.com.tr/u-" + i;
@@ -94,12 +95,20 @@ const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.c
     return [JSON.parse(fs.readFileSync(y("d.json"), "utf8")), fs.readFileSync(y("l"), "utf8").trim().split("\n"), fs.readFileSync(y("o"), "utf8").trim()]; };
   const [G, l1] = kos({ v: 1, u: {} }, {}), tek = l1.filter(x => /-p-/.test(x));
   bak("gece: liste sayfasında görülen ürün ayrıca istenmez, kalanı tek tek okunur, soru işaretli adres istenmez", G.sp[aday[0][0]][1] === 5495 && G.sp[aday[1][0]][1] === 0 && tek.length === 3 && !l1.some(x => x.includes("?")), l1);
+  { const O2 = "https://www.sportive.com.tr", b = [[O2 + "/a", 1, "", 100.5], [O2 + "/b", 1, "", 3299], [O2 + "/c", 0, "", 500], [O2 + "/d", 1, "", 700], [O2 + "/e", 0, "", 450]];
+    fs.writeFileSync(y("a.json"), JSON.stringify({ s: { sportive: b } })); fs.writeFileSync(y("l"), "");
+    fs.writeFileSync(y("d.json"), JSON.stringify({ v: 1, u: {}, sp: { [b[0][0]]: [dk - 1500, 100.5, 150, 100.5, "", 1], [b[1][0]]: [dk - 1440, 0, 3499, 3299, "", 1], [b[3][0]]: [dk - 2000, 0, 700, 700, "", 1], [b[4][0]]: [dk - 1440, 0, 600, 600, "", 1] } }));
+    execFileSync("node", ["-r", y("on.js"), path.join(__dirname, "beden-oku.js"), y("a.json"), y("d.json")], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: Object.assign({}, process.env, { GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "", HIZLI: "", TAZELE: "", TEKRAR_SN: "0.01" }) });
+    const s2 = fs.readFileSync(y("l"), "utf8").trim().split("\n").slice(1).join(); bak("Sportive gecesi: sepette ucuz, mağazada pahalı ve fiyatı değişmiş olanlar önce, sonra hiç okunmamış, sonra en eski okunan", s2 === "/a,/b,/e,/c,/d", s2); }
   bak("gece: gündüz için en az liste sayfası saklanır", G.ls.saatsaat.join() === "/erkek,/fossil", G.ls);
   const eski = (b, e, d = 300) => [dk - d, b, e, e, "", 1], sp = { [aday[0][0]]: eski(0, 5995), [aday[1][0]]: eski(0, 3000), [aday[2][0]]: eski(0, 2000), [aday[3][0]]: eski(0, 3000), [aday[4][0]]: eski(0, 5995), [aday[5][0]]: eski(0, 5995) };
   const [H, l2, o2] = kos({ v: 1, u: {}, sp, ls: { saatsaat: ["/erkek", "/fossil"] } }, { TAZELE: "1" }), t2 = l2.filter(x => /-p-/.test(x));
   bak("gündüz: listede yeni kampanya görülünce o kümenin ürünleri aynı gün yeniden okunur, ötekiler okunmaz", H.sp[aday[0][0]][1] === 5495 && t2.join() === "/fossil-erkek-p-2,/fossil-erkek-p-3" && !l2.some(x => /sitemap|kadin$/.test(x)) && o2 === "okunan=1", [l2, o2]);
   { const HO = "https://www.hatemoglu.com", hk = (n, e, b) => `<div data-toggle="product" data-id="1"><a href="/x-p-${n}">a</a><span data-toggle="price-not-discounted-vat">9.000,00</span><span data-toggle="price-sell-vat">${e}</span>` + (b ? `<span> SEPETTE %10 İNDİRİM </span><span data-percent="10" data-toggle="price-numeric1"> ${b} </span>` : "") + "</div>";
     bak("Hatemoğlu kartı: sepet tutarı ve etiket; yüzdesi tutmayan kart yok sayılır", JSON.stringify(L.hatemogluKart(hk(1, "2.998,00", "2.698,20") + hk(2, "500,00") + hk(3, "2.998,00", "2.000,00"), HO)) === JSON.stringify([[HO + "/x-p-1", 2698.2, 2998], [HO + "/x-p-2", 0, 500]]));
+    { const D = { sp: { [HO + "/x-p-1"]: [dk - 60, 0, 2998, 2998, "", 1, 1], [HO + "/x-p-2"]: [dk - 60, 0, 3500, 2998, "", 1, 1] } }, ad = [[HO + "/x-p-1", 0, "", 2998], [HO + "/x-p-2", 0, "", 2998]];
+      bekleyen.push(L.listeOku({ cfg: { store: "hatemoglu", listeSayfa: { adres: "/l", sayfa: "ps" } }, aday: ad, D, getir: async u => ({ st: /ps=/.test(u) ? 404 : 200, body: hk(1, "2.998,00", "2.698,20") + hk(2, "2.998,00", "2.698,20") }), izin: () => true, bekle: async () => {}, dk: () => dk, tam: false, dur: () => false }).then(() =>
+        bak("sayfası 'çoklu alım' diyen ürüne liste sepet tutarı yazmaz; etiketi değişmişse yazar", D.sp[ad[0][0]][1] === 0 && D.sp[ad[1][0]][1] === 2698.2, D.sp))); }
     const HP = { "/robots.txt": "", "/indirimli-urunler": hk(1, "2.998,00", "2.698,20") + hk(4, "700,00", "630,00"), "/indirimli-urunler?ps=2": hk(2, "500,00") }, ad = [1, 2, 3, 4].map(i => [HO + "/x-p-" + i, 1, "", [0, 2998, 500, 800, 700][i]]), eski = fs.readFileSync(y("on.js"), "utf8");
     const ogle = Math.floor((dk + 180) / 1440) * 1440 + 540;   // okuma öğlen yapılıyormuş gibi: "bugün okundu" kuralı testin koştuğu saate bağlı kalmaz (25 Aralık 2026: 00:24'te test kaldı, güncelleme 43 dk gecikti)
     fs.writeFileSync(y("on.js"), eski.replace(/^const P=.*?,s0=setTimeout/, () => "const n0=Date.now.bind(Date),b0=n0();Date.now=()=>" + ogle * 60000 + "+n0()-b0;const P=" + JSON.stringify(HP) + ",s0=setTimeout").replace("return{status:200,url:u,", 'if(/indirimli/.test(k)&&!(k in P))return{status:404,url:u,text:async()=>""};return{status:200,url:u,').replace('"price":5995', '"price":800'));
@@ -121,4 +130,4 @@ const dk = Math.floor(Date.now() / 6e4), U = i => "https://www.marksandspencer.c
   const d = kos(1000, JSON.stringify([[O + 8, 1]])); bak("yoklama: canlı okuma yanlışsa fiyat değişmez", d.l[0] === "u-8" && d.D.sp[O + 8][1] === 679.92, d.l[0]);
   bak("yoklama: yeni okunmuş ürün istenmez; bozuk canlı liste okumayı durdurmaz", !kos(3, "{bozuk", { yeni: 1 }).l.length);
   bak("yoklama: mağaza engellerse ilk istekte durulur", kos(3, "", { kapi: "1" }).l.length === 1); }
-console.log(kaldi ? kaldi + " test kaldı" : "hepsi geçti"); process.exit(kaldi ? 1 : 0);
+Promise.all(bekleyen).then(() => { console.log(kaldi ? kaldi + " test kaldı" : "hepsi geçti"); process.exit(kaldi ? 1 : 0); });
