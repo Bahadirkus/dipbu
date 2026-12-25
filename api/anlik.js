@@ -74,18 +74,19 @@ const TLY = "(\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})?) TL", SEPET = {   // [kalıp, s
 const SONRA = new Set(["tac", "linens", "slazenger"]);   // "1.199,00 TL Sepette 599,50 TL" (Slazenger kuruşu ayrı yazar: "1.008 , 68 TL"); 24 Aralık 2026: Taç'ta 42 sayfanın 34'ü, Linens'te 30'un 30'u
 /* Çoklu alım kampanyası ("2. ürüne %50", "3 al 2 öde") yazan üründe sepet tutarı ancak tek ürün için geçerli olduğu aynı yerde yazıyorsa alınır: "Tekli Alımda %25 Az Öde!"
    (Taç), "İlk Ürün %20 Sonrakilerde %50" (Hatemoğlu); yüzde hesaplanan indirimle aynı olmalı. Yazmıyorsa sepetFiyati [etiket, etiket] döner: etiket geçerlidir.
-   Yazısı eksik ama tek ürünlük sepette denenmiş kampanya KANIT'ta: Linens "lisanslı 2. ürüne %50", sepette "Lisanslı Tekli Alımda %25" (25 Aralık 2026, 490 → 367,50).
+   Yazısı eksik ama tek ürünlük sepette denenmiş kampanya KANIT'ta: Linens "lisanslı 2. ürüne %50", sepette "Lisanslı Tekli Alımda %25" (25 Aralık 2026, 490 → 367,50);
+   Hatemoğlu adının üstünde "%50 İNDİRİM" rozeti olan ürün, sepette "Net %50 İndirim" (498 → 249; "İlk Ürün %20 Sonrakilerde %50" yazsa da). Yüzde yine tutmalı.
    Yazı ürünün kendi verisinden (Next.js: rozetler ve ürün yazıları), öbür mağazalarda fiyatın hemen çevresinden okunur; sayfanın başka yerindeki kampanya karışmaz. */
 const COKLU = /(?:(?:^|[^\d.,])[2-9]\s*\.?|ikinci|üçüncü|iki|üç)\s*(?:ürün(?:e|ü|de|\s+ve\s|\s+al)|adet(?:e|te|\s+ve\s|\s+al)|al(?![a-zçğıöşü]))|sonraki(?:ler|\s+ürün)|çoklu al/, TEKLI = /(?:tekli alım\S*|tek ürün\S*|(?:ilk|1\.)\s*ürün\S*)\s+%\s*(\d+)/g;
-const KANIT = { linens: ["lisanslı 2. ürüne %50", 25] };
-export function tekliMi(yazi, b, e, m) { const t = String(yazi).toLocaleLowerCase("tr"), k = KANIT[m]; return !COKLU.test(t) || [...t.matchAll(TEKLI), ...(k && t.includes(k[0]) ? [[0, k[1]]] : [])].some(x => Math.abs(e * (1 - x[1] / 100) - b) < Math.max(1, e * 0.002)); }
+const KANIT = { linens: t => t.includes("lisanslı 2. ürüne %50") && 25, hatemoglu: t => (/%\s?(\d+) indirim.{0,160}ürün kodu/.exec(t) || [])[1] };
+export function tekliMi(yazi, b, e, m) { const t = String(yazi).toLocaleLowerCase("tr"), k = KANIT[m] && +KANIT[m](t); return !COKLU.test(t) || [...t.matchAll(TEKLI), ...(k ? [[0, k]] : [])].some(x => Math.abs(e * (1 - x[1] / 100) - b) < Math.max(1, e * 0.002)); }
 function urunYazisi(h) {
   const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); if (!m) return null;
   try { const p = JSON.parse(m[1]).props.pageProps.product, l = (p.badges || []).map(x => x && x.name); (function gez(o) { if (o && typeof o === "object") for (const k in o) k === "text" && typeof o[k] === "string" ? l.push(o[k]) : gez(o[k]); })((p.sectionGroupedTexts || {}).ProductDetail); return l.filter(Boolean).join(" | "); } catch (e) { return null; }
 }
 export function sepetFiyati(m, h, now) {
   const s = sepetOku(m, h, now); if (!s) return null;
-  let y = urunYazisi(h); if (y === null) { const i = s[2]; y = i ? i.t.slice(Math.max(0, i.i - 300), i.i + 200) : ""; }
+  let y = urunYazisi(h); if (y === null) { const i = s[2]; y = i ? i.t.slice(Math.max(0, i.i - 420), i.i + 200) : ""; }
   return tekliMi(y, s[0], s[1], m) ? [s[0], s[1]] : [s[1], s[1]];
 }
 const yaz = h => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
