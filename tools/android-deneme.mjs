@@ -318,6 +318,14 @@ async function magaza(m) {
       ok(m + ": kart ekranından geri düzgün", !a1 || a1 === a0 || !/Ödemeye hazır/.test(g1), a0 + " → " + (a1 || "pencere kapandı") + " · " + g0.slice(0, 90) + " → " + g1.slice(0, 90));
     }
     try { await sepetOku(m, urun, tum); } catch (e) { ok(m + ": mağazanın sepeti okundu", false, e.message); }
+    // Dipbu listesinde olmayan tek ürünün mağaza sepetindeki tutarı (urun="ek>adres"): sayfada "Sepete ekle"ye kullanıcı gibi basılır, sepet okunur; ödemeye geçilmez
+    for (const u of (process.env.URUN || "").split(";;").filter(x => x.startsWith("ek>")).map(x => x.slice(3).split("|")[0])) try {
+      const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); await y.js(`void setTimeout(()=>{location.href=${JSON.stringify(u)}},50)`).catch(() => {}); await bekle(15000);
+      const tl = () => y.js(`location.href+" · "+(document.body.innerText||"").split("\\n").map(t=>t.trim()).filter(t=>/\\d ?TL|₺|sepette|az öde|%\\d/i.test(t)&&t.length<140).slice(0,30).join(" | ")`); console.log("    ek ürün sayfası: " + await tl()); foto("ek-1-urun");
+      const d = JSON.parse(await y.js(`(()=>{const e=[...document.querySelectorAll("button,a,input[type=button],input[type=submit]")].filter(e=>/^sepete ekle$/i.test((e.innerText||e.value||"").trim())&&e.getClientRects().length).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!e)return "{}";e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2,t:e.innerText})})()`));
+      if (d.t) { await bekle(800); for (const type of ["mousePressed", "mouseReleased"]) await y.gonder("Input.dispatchMouseEvent", { type, x: d.x, y: d.y, button: "left", clickCount: 1 }); } await bekle(6000); console.log("    ek ürün eklendikten sonra (" + JSON.stringify(d) + "): " + await tl()); foto("ek-2-eklendi");
+      await y.js(`void setTimeout(()=>{location.href=location.origin+"/sepetim"},50)`).catch(() => {}); await bekle(15000); console.log("    ek sepet: " + await tl()); console.log("    ek sepet satırları: " + await y.js(SATIR)); foto("ek-3-sepet"); y.kapat();
+    } catch (e) { console.log("    ek ürün okunamadı: " + e.message); }
     ok(m + ": çökme yok", !/FATAL EXCEPTION[^\n]*\n[^\n]*Process: app\.dipbu/.test(tum));   // ekran okuma aracının kendi çökmesi sayılmaz
   } finally { lc.kill(); gun.end(); }
 }
