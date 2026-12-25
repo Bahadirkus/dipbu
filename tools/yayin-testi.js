@@ -1658,7 +1658,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
   const t = await ac("/ai", once);
   const tik = async (sec, ms) => { const el = t.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 150); return true; };
   bak("AI: alt menüde AI sekmesi seçili", !!t.d.querySelector('#tabbar a[data-tab="ai"].on'));
-  bak("AI: karşılama, yazma kutusu, fotoğraf düğmesi, örnekler", !!t.d.querySelector("#aiq") && !!t.d.querySelector(".ai-foto[data-foto]") && t.d.querySelectorAll(".ai-ornek .ai-cip").length >= 4);
+  bak("AI: karşılama, yazma kutusu, fotoğraf düğmesi, örnekler", !!t.d.querySelector("#aiq") && !!t.d.querySelector(".ai-yazar .ai-kam[data-foto]") && t.d.querySelectorAll(".ai-ornek .ai-cip").length >= 4);
   await tik('[data-aigonder="Sade bir mezuniyet kombini"]', 200);
   // Tek adım soru (20 Aralık): bir mesajda "Kimin için" ve "Mağaza" (Karışık seçili), altında "Kombini kur"; bütçe, beden ve tür sorulmaz
   bak("AI: tek adım soru: kimin için (4) ve mağaza (Karışık seçili, Tek mağaza), bütçe/beden/tür sorulmuyor", t.d.querySelectorAll(".aim .kur").length === 1 && t.d.querySelectorAll("[data-kurkim]").length === 4 &&
@@ -1699,6 +1699,11 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
   await tik('[data-ksekle="saat"]', 500); await t.durul();
   ks = t.d.querySelectorAll(".pano .ks");
   bak("AI: + Saat ile saat parçası eklendi", ks.length === n0 + 1 && /saat/i.test((ks[n0].querySelector(".pcard") || {}).textContent || ""), ((ks[n0] && ks[n0].querySelector(".pcard")) || {}).textContent);
+  bak("AI: + Saat ile saat parçası eklenince liste açık kalmaz, Parça ekle ile açılır", (() => { const kap = t.d.querySelector(".pano .ai-ekle").hidden; t.d.querySelector("[data-ksekac]").dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); const ac = !t.d.querySelector(".pano .ai-ekle").hidden; t.d.querySelector("[data-ksekac]").dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); return kap && ac && t.d.querySelector(".pano .ai-ekle").hidden; })());
+  await tik('[data-ksdeg="' + n0 + '"]', 1200); for (let i = 0; i < 40 && !t.d.querySelector("#sheet [data-kssil]"); i++) await bekle(200);
+  await tik("#sheet [data-kssil]", 500); await t.durul();
+  bak("AI: Değiştir penceresindeki Parçayı çıkar yalnız o parçayı çıkarır, pencere kapanır", t.d.querySelectorAll(".pano .ks").length === n0 && !t.d.querySelector("#sheet"), t.d.querySelectorAll(".pano .ks").length + " / " + n0);
+  await tik('[data-ksekle="saat"]', 500); await t.durul();
   await tik("[data-kskaristir]", 500); await t.durul();
   bak("AI: karıştırınca kilitli parça kalır", t.d.querySelectorAll(".pano .ks")[1].querySelector(".pcard").getAttribute("href") === kilitli);
   // Pencere, seçeneklerin mağaza dosyaları inince açılır (en çok 6 sn bekler); test de açılmasını bekler
@@ -2480,7 +2485,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       manken: { kalan: 2, sinir: 3, ek: 0, yenilenme: Date.now() + 3 * 864e5 }, foto: { kalan: 25, sinir: 25, yenilenme: Date.now() + 864e5 } }, o || {});
     const LIMIT = (tur, teklif) => ({ limit: true, tur, hata: tur === "manken" ? "Jetonun bitti. Pazartesi 3 jeton yenilenecek." : "Bugün çok fotoğraf denendi. Yarın yeniden dene.", yenilenme: Date.now() + 3 * 864e5, plus: false, odeme: !!teklif,
       teklif: teklif ? { plus: [{ urun: "plus_aylik" }, { urun: "plus_yillik" }], jeton: tur === "manken" ? [{ urun: "jeton_20", adet: 20 }, { urun: "jeton_40", adet: 40 }, { urun: "jeton_60", adet: 60 }] : null } : null });
-    let geriBaska = false, satinDurum = null;   // abonelik başka Dipbu hesabında; /hak/satin'in vereceği durum
+    let geriBaska = false, geriBitti = 0, satinDurum = null;   // abonelik başka Dipbu hesabında; /hak/satin'in vereceği durum
     const istek = [];
     let manken = () => ({ st: 429, j: LIMIT("manken", false) }), kombin = () => ({ st: 429, j: LIMIT("foto", false) });
     const sahteFetch = w => async (u, o) => {
@@ -2495,7 +2500,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       if (yol === "/hak/davet" && !h.authorization) return J(401, { hata: "Kupon için üye olmalısın.", giris: true });
       if (yol === "/hak/davet") return g && g.kod === "AYSE" ? J(200, { ok: true, hediye: 20, durum: HAK0({ kod: "AYSE", hediye: 20, manken: { kalan: 22, sinir: 3, ek: 20, yenilenme: 0 } }) }) : J(400, { hata: "Bu kupon bulunamadı." });
       if (yol === "/hak/satin") return J(200, { ok: true, durum: satinDurum || HAK0({ plus: true, plusBitis: Date.now() + 30 * 864e5, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 100, sinir: 100, yenilenme: 0 } }) });
-      if (yol === "/hak/geriyukle") return geriBaska && g.sor ? J(400, { hata: "Dipbu Plus başka bir Dipbu hesabında açık.", baska: true, hesap: "b•••@ornek.com" }) : J(200, { ok: true, sayi: 1, durum: HAK0({ plus: true }) });
+      if (yol === "/hak/geriyukle") return geriBitti === 1 ? J(200, { ok: true, sayi: 1, durum: HAK0({ plus: false, odeme: true }) }) : geriBitti === 2 ? J(400, { hata: "Aboneliğinin süresi bitmiş. Yeniden Plus'a geçebilirsin.", bitti: true }) : geriBitti === 3 ? J(502, { hata: "Şu an bağlanılamadı." }) : geriBaska && g.sor ? J(400, { hata: "Dipbu Plus başka bir Dipbu hesabında açık.", baska: true, hesap: "b•••@ornek.com" }) : J(200, { ok: true, sayi: 1, durum: HAK0({ plus: true }) });
       if (yol === "/uye/donus/sonuc") return J(200, { saglayici: "google", token: "sahte-belge", ad: "" });
       if (yol === "/uye/giris") return J(200, { oturum: "oturum.y", uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: g.saglayici }, yeni: true, hak: { hediye: 0, durum: HAK0({ uye: true, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: 0 } }) } });
       if (yol === "/uye/veri") return (o && o.method) === "PUT" ? J(200, { surum: 1 }) : J(200, { veri: {}, surum: 0, uye: { ad: "Ayşe Kaya", eposta: "ayse@ornek.com", saglayici: "google" } });
@@ -2659,6 +2664,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         D.uye({ oturum: "oturum.imza", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }); const n0 = al(); await ac_(); await tikla(t, "#sheet [data-plus-al]", 500); const s1 = sayfa(), g1 = gy().slice(-1)[0].g; await tikla(t, "#sheet [data-plus-tasi]", 600); const g2 = gy().slice(-1)[0].g;
         bak("Plus başka Dipbu hesabında: yeniden satın alınmaz, hangi hesapta olduğu yazar, onaylayınca taşınır", al() === n0 && /Dipbu Plus başka hesabında/.test(s1) && /b•••@ornek\.com/.test(s1) && g1.sor === true && g2.sor === false && D.durum().plus && y0() === "Dipbu Plus bu hesaba taşındı.", [s1, JSON.stringify([g1, g2]), y0()].join(" | "));
         geriBaska = false;
+        // Mağaza aboneliği hâlâ verse de süresi bitmişse kişi takılmaz: satın alma penceresi açılır. Sunucuya ulaşılamazsa ödeme başlatılmaz
+        const bit = []; for (const x of [1, 2, 3]) { geriBitti = x; const n = al(); await ac_(); await tikla(t, "#sheet [data-plus-al]", 900); bit.push([al() - n, D.durum().plus, y0()]); } geriBitti = 0;
+        bak("Plus: telefondaki abonelik bitmişse (bu hesabın ya da başkasının) yeniden satın alınır; bağlantı yoksa ödeme başlamaz", bit[0][0] === 1 && bit[0][1] && bit[1][0] === 1 && bit[1][1] && bit[2][0] === 0 && /bağlanılamadı/.test(bit[2][2]), JSON.stringify(bit));
         // Paket: mevcut olan yazar, öteki pakete geçilir; değişiklik günü mağazadan
         const aylik = { plus: true, plusBitis: son, plusUrun: "plus_aylik", plusYer: "ios" }; await ac_(aylik); const p1 = sayfa(), d1 = [...t.d.querySelectorAll("#sheet .jt-sec")].map(x => x.textContent);
         bak("paket: aylık üyede “Mevcut paket” aylıkta, yıllığın fiyatı ve “Yıllık pakete geç” var", /^AylıkMevcut paket$/.test(d1[0]) && /^Yıllık.*699,99 TL$/.test(d1[1]) && d1.length === 2 && /Yıllık pakete geç/.test(p1) && !t.d.querySelector("#sheet [data-plus-al]"), d1.join(" | "));

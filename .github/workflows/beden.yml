@@ -100,6 +100,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run feed.yml -R "${{ github.repository }}" --ref main -f kaynak=${{ (inputs.hizli == '1' || inputs.tazele == '1' || inputs.yokla == '1') && 'sakli' || 'elle' }}
+      # Mağaza kampanyayı gece yarısı bitirebilir, ürün listesi eski fiyatı vermeyi sürdürür (25 Aralık 2026: M&S'te ~860 ürün 06.29'a kadar ucuz göründü).
+      # Bu yüzden 00:24 ve 12:24 güncellemesinin hızlı okuması bitince yoklama da yapılır; fark varsa o mağaza hemen yeniden okunur.
+      - name: Güncellemeden sonra yokla
+        if: ${{ inputs.hizli == '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run beden.yml -R "${{ github.repository }}" --ref main -f yokla=1
       - name: Hızlı okuma kaldıysa bir kez daha dene
         if: ${{ failure() && inputs.hizli == '1' && inputs.deneme == '1' }}
         env:
