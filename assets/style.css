@@ -699,6 +699,16 @@ body.sheet-open{overflow:hidden}
 .cbtn::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 .cbtn.koyu{background:var(--ink);color:#fff}
 .cbtn:active{opacity:.7}
+.sip-soru{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:4px 0}
+.sip-soru b{flex:1 1 180px;font-size:15px;font-weight:600;line-height:1.35}
+.sip-soru .cbtn,.sip-alt .cbtn{margin-left:0}
+.sheet .sip-soru{padding:4px 0 14px}
+.sheet .sip-soru .cbtn:not(.koyu){background:var(--fog)}
+.sip-alt{display:flex;justify-content:flex-end;gap:8px}
+.cgecmis{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin:0 16px;font-size:15px;font-weight:600;color:var(--ink)}
+.cgecmis svg{width:14px;height:14px}
+.cdip:has(+.cgecmis){padding-bottom:0}
+.cgecmis:has(+.cbar){margin-bottom:64px}
 .csum{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;font-size:14px;color:var(--muted)}
 .csum.tot{color:var(--ink);font-weight:600}
 .csum b{font-family:var(--display);font-size:16px}

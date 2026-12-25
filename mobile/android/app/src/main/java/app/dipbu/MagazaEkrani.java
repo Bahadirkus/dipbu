@@ -69,7 +69,7 @@ import org.json.JSONTokener;
 final class MagazaEkrani extends ComponentDialog {
 
     static final class Istek {
-        String url, checkout, host, title, cart, fill = "", prep = "", checkoutScript = "", resume = "", entry;
+        String url, checkout, host, title, cart, fill = "", prep = "", checkoutScript = "", resume = "", izle = "", entry;
         int cover = 45, adim = 4;
         boolean yerinde;
     }
@@ -274,6 +274,21 @@ final class MagazaEkrani extends ComponentDialog {
         web.loadUrl(i.entry != null ? i.entry : i.url);
         girisBekle();
         yavasBak();
+        if (!i.izle.isEmpty()) sonra(2000, this::siparisBak);
+    }
+
+    // Sayfa kullanıcıya açıkken 2 saniyede bir okunur: ödeme ekranı mı, sipariş onayı mı (assets/siparis-izle.js). Yalnızca okur; mağazanın kendi alan adında çalışır
+    private String sonSiparis = "";
+    private void siparisBak() {
+        sonra(2000, this::siparisBak);
+        if (web == null || evre < 2 || ortuAcik() || !magazada(acikSayfa)) return;
+        web.evaluateJavascript(i.izle, r -> { if (!kapandi && evre >= 2) siparisHaber(metin(r)); });
+    }
+    private void siparisHaber(String json) {
+        if (json.isEmpty() || json.length() > 200 || json.equals(sonSiparis)) return;
+        sonSiparis = json;
+        kayit("siparis: " + json);
+        olay.gonder("siparis", new JSObject().put("json", json));
     }
 
     // Bir şey takılırsa kullanıcı kapalı ekranda kalmasın. İlk sayfa hâlâ gelmediyse yükleme kesilmez; süre, sayfa gelince yeniden başlar
@@ -766,7 +781,7 @@ final class MagazaEkrani extends ComponentDialog {
             case "cart": birak(i.resume.isEmpty() ? "Ürünlerin sepette" : devamli("Sepetini kontrol et")); break;
             case "stuck": case "manual": birak("Kalan adım sende"); break;
             case "bos": birak("Ürün eklenemedi"); break;   // sepet boş: sürdürülecek adım yok
-            case "pay": odemeYolu = fark.isEmpty() ? yol(acikSayfa) : null; birak(fark.isEmpty() ? "Ödemeye hazır" : fark); break;
+            case "pay": odemeYolu = fark.isEmpty() ? yol(acikSayfa) : null; birak(fark.isEmpty() ? "Ödemeye hazır" : fark); siparisHaber("{\"d\":\"odeme\"}"); break;
             default: break;
         }
     }
