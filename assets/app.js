@@ -4416,7 +4416,9 @@
     if (s.baska && !UYE) { toast("Aboneliğin bir Dipbu hesabına bağlı. Giriş yapıp yeniden dene."); return; }   // çıkış yapılmış cihazda, ekranda görünmeyen eski hesaba taşınmaz
     if (s.baska && !tasi) {
       openSheet('<div class="jt-s"><div class="jt-bak"><h2 id="sheet-t">Dipbu Plus başka hesabında</h2></div><p class="jt-tasi">' + (PLATFORM === "android" ? "Google Play" : "App Store") + " aboneliğin " + (s.hesap ? "<b>" + esc(s.hesap) + "</b> ile açtığın" : "önceki") + " Dipbu hesabında. Bu hesaba taşırsan orada kapanır, yeniden ücret alınmaz.</p>" +
-        '<button class="btn accent block" data-plus-tasi>Bu hesaba taşı</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
+        '<button class="btn accent block" data-plus-tasi>Bu hesaba taşı</button>' + (HAK && HAK.odeme ? '<button class="btn line block" data-tasi-jeton>Bunun yerine jeton al</button>' : "") + '<button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
+      // Aynı mağaza hesabı Plus'ı ikinci kez satmaz: taşımak istemeyen bu hesaba jeton alabilir
+      const j = document.querySelector("#sheet [data-tasi-jeton]"); if (j) j.addEventListener("click", () => { jetonPencere({ sonra }); const h = document.querySelector("#sheet .jt-h"); if (h && h.scrollIntoView) setTimeout(() => h.scrollIntoView({ block: "start" }), 60); });
       const b = document.querySelector("#sheet [data-plus-tasi]"); if (b) b.addEventListener("click", async () => { if (b.disabled) return; b.disabled = true; JETON_SONRA = sonra; await satinEsle(l, "Dipbu Plus bu hesaba taşındı.", true); b.disabled = false; });
       return;
     }
