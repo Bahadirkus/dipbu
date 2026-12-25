@@ -2995,7 +2995,9 @@
         if (!d.j || !d.j.product) { res.err = "Ürün mağazada bulunamadı"; out.push(res); continue; }
         let pk = d.j.product.pk, ok = d.j.product.in_stock !== false;
         const v = (d.j.variants || []).find(x => /beden|numara|size|boy$|ebat/i.test(x.attribute_key || ""));
-        if (it.sz || v) {
+        // Her ölçüsü ayrı ürün olan mağaza (Madame Coco): sayfadaki ürün istenen ölçüdür. Ölçü düğmesi başka ürünündür ("King Size", Plus sayfasında Plus'sız eşi)
+        if (it.oz) { }
+        else if (it.sz || v) {
           const alt = l => { const m = String(l || "").trim().match(/^(.+?)\s*\(\s*(?:UK|EU|US|TR|EUR)?\s*([^)]+?)\s*\)$/i); return m ? [norm(m[1]), norm(m[2])] : []; };   // "37 (UK 4)" gibi iki adlı beden
           // Çocuk bedeni iki türlü yazılıyor: "9-10 Yaş" ile "9-10Y" (M&S), "6-9 Ay" ile "6-9A"/"6-9M". Birebir ad yoksa ve tek seçenek uyuyorsa o alınır
           const yas = l => { const m = norm(l).replace(/\s+/g, "").match(/^(\d{1,2}(?:-\d{1,2})?)(YAŞ|YAS|YIL|Y|AY|A|M)$/); return m ? m[1] + (/^Y/.test(m[2]) ? "Y" : "A") : ""; };
@@ -3129,7 +3131,7 @@
     autoRes = null; autoStore = s; autoKey = gorAnahtar(rows);
     let o;
     if (aki) {
-      const items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n }));
+      const items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n, ...(s === "madamecoco" ? { oz: 1 } : {}) }));
       o = { url: base + "/", checkout: base + "/orders/checkout/", cover: 150,
         // Servis hiç ürün ekleyemezse sürücüye düşülür: aynı ekranda ürünler tek tek açılıp eklenir.
         // Mağaza "bu beden tükendi" dediyse düşülmez: sürücü sayfada başka bir bedeni ekleyebilir (GAP'te 30X32 yerine 28X30 eklendi)

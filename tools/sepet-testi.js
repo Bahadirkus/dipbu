@@ -751,6 +751,60 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     d.elementsFromPoint = () => [pm]; await bekle(1500); const a2 = ust(); h.remove(); pm.remove(); d.elementsFromPoint = () => [d.getElementById("n")]; await bekle(1500);
     bak("mağazanın hata yazısı şeridin altında kalmaz", a1 === "58px" && a2 === "98px" && ust() === "8px", a1 + " " + a2 + " " + ust()); await son(p);
   })());
+  /* Yanlış ürün (Madame Coco, 25 Aralık): "Belle King Size Plus" istendi, "KING" düğmesi Plus'sız eşine geçirdi, sepete o girdi ve ödemeye geçildi */
+  const PLUS = "Belle King Size Plus Pamuklu Lastikli Bambu Çarşaf - Açık Mürdüm", ESI = "Belle King Size Pamuklu Lastikli Bambu Çarşaf - Açık Mürdüm", PU = "https://magaza.test/belle-king-size-plus-carsaf-crsf34-395/", EU = "/belle-king-size-carsaf-crsf33-395/";
+  for (const [mgz, ad, basar, eklenir] of [["madamecoco", "Madame Coco: ölçü düğmesine basılmaz, doğru ürün eklenir", 0, 1], ["x", "başka mağaza: düğme başlığı başka ürüne çevirirse eklenmez", 1, 0]]) is.push((async () => {
+    const run = "py" + mgz, p = sayfa(PU, "<main><h1>" + PLUS + '</h1><div class="size-options">Ebat<button type="button" id="k">KING</button><button type="button">KING PLUS</button></div><button type="button" id="e">Sepete ekle</button><p id="m"></p></main>', yazi), d = p.w.document; let k = 0, girdi = "";
+    d.getElementById("k").addEventListener("click", () => { k++; setTimeout(() => { d.querySelector("h1").textContent = ESI; }, 1300); }); d.getElementById("e").addEventListener("click", () => { girdi = d.querySelector("h1").textContent; d.getElementById("m").textContent = "Ürün sepete eklendi"; });
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 1 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: mgz, dvm: 1, cart: "/sepet", hold: 1, items: [{ u: PU, sz: "King size", n: PLUS }], addr: ADR }); await bekle(7000);
+    bak(ad, (k > 0) === !!basar && girdi === (eklenir ? PLUS : ""), k + " " + girdi + " " + kayit(p)); await son(p);
+  })());
+  // Sepet denetimi: ad ve adres birebir olmalı. Eşi, benzeri ya da yalnız "son incelediklerin" bölümündeki bağlantı kanıt sayılmaz; doğru sepet durdurulmaz
+  { const sat = (u, ad) => '<div class="satir"><a href="' + u + '">' + ad + '</a>\n<span>Boyut: King Size</span>\n<b>607,49 TL</b></div>', PP = new URL(PU).pathname;
+    for (const [ad, ic, gecer, ek] of [
+      ["Plus'sız eşi", sat(EU, ESI), 0], ["eşinin adı istenenin devamı (Plus istenmedi, girdi)", sat("/belle-king-size-carsaf-crsf33-395-plus/", ESI + " Plus"), 0, { u: "https://magaza.test" + EU, n: ESI }],
+      ["yanlış ürün sepette, doğrusu son incelediklerinde", sat(EU, ESI) + '<section><h3>Son İncelediklerin</h3><div><a href="' + PP + '">' + PLUS + "</a></div></section>", 0],
+      ["birebir adres", sat(PP, "Çarşaf"), 1], ["adresin sonunda beden numarası", sat(PP.slice(0, -1) + "-57833", "Çarşaf"), 1], ["yalnız ad, birebir", sat("/u/1", PLUS), 1], ["ad mağaza adı ve bedenle yazıyor", sat("/u/1", "Magaza " + PLUS + " King Size"), 1],
+      ["öneri bölümü olsa da satır doğru", sat(PP, PLUS) + '<section><h3>Benzer Ürünler</h3><a href="' + EU + '">' + ESI + "</a></section>", 1], ["\"sana özel\" indirim yazısı satırı gizlemez", "<p>Sana özel 250 TL indirim</p>" + sat(PP, PLUS), 1]]) is.push((async () => {
+      const run = "pz" + Math.random(), it = Object.assign({ u: PU, sz: "King size", n: PLUS }, ek || {}), p = sayfa("https://magaza.test/sepet", "<main>" + ic + '<input name="qty" value="1"><a href="/a">a</a><a href="/b">b</a><a href="/c">c</a><a href="/d">d</a><a href="/f">f</a><button id="og">Ödemeye geç</button></main>', yazi), og = say(p, "#og");
+      p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1, seg: new URL(it.u).pathname.replace(/\//g, ""), h1: it.n }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+      const cfg = { run, store: "x", dvm: 1, cart: "/sepet", items: [it], addr: ADR }; p.w.DIPBU_DRV(cfg); for (let t = 0; t < 30 && !og.n && !p.msj.includes("cart") && !p.msj.includes("manual"); t++) await bekle(500);
+      const y = (d => (d.getElementById("dipbu-serit") || {}).textContent)(p.w.document); bak("sepette ürün: " + ad, gecer ? og.n > 0 : og.n === 0 && /doğrulanamadı/.test(y), og.n + " " + y + " " + kayit(p));
+      if (ad === "Plus'sız eşi") { p.w.DIPBU_DRV(Object.assign({ devam: "d1" }, cfg)); for (let t = 0; t < 20 && !og.n; t++) await bekle(500); bak("sepette ürün: kullanıcı görüp Devam et derse sürer", og.n > 0, kayit(p)); }
+      await son(p);
+    })());
+  }
+  // Akinon: mağazanın sepet servisindeki ürün numarası. Tutmuyorsa kesin durulur, tutuyorsa sayfada bağlantı görünmese de geçilir; eski uygulamanın servisle kurduğu sepet de denetlenir
+  const servis = (w, sepet, urun, olay) => { let l = sepet.slice(); w.fetch = (u, o) => { u = String(u); if (o && o.method === "PUT") { olay && olay(o.body); l = l.filter(x => x !== JSON.parse(o.body).product); } const j = /baskets\/basket/.test(u) ? { basket: { basketitem_set: l.map(pk => ({ product: { pk } })) } } : /format=json/.test(u) ? { product: { pk: urun }, variants: [{ options: [{ label: "KING", product: { pk: 11 } }] }] } : {}; return Promise.resolve({ status: 200, ok: true, clone() { return this; }, text: () => Promise.resolve(JSON.stringify(j)) }); }; };
+  for (const [ad, pk, gecer, pay] of [["başka ürün", 11, 0], ["doğru ürün", 22, 1], ["eski uygulama, başka ürün", 11, 0, 1]]) is.push((async () => {
+    const run = "ak" + Math.random(), p = sayfa("https://magaza.test/" + (pay ? "orders/checkout" : "baskets/basket/"), '<main><div class="satir"><p>Çarşaf</p><b>742,49 TL</b></div><input name="qty" value="1"><a href="/a">a</a><a href="/b">b</a><a href="/c">c</a><a href="/d">d</a><a href="/f">f</a><button id="og">' + (pay ? "Üye olmadan devam et" : "Ödemeye geç") + "</button></main>", w => { yazi(w); servis(w, [pk], 22); }), og = say(p, "#og");
+    if (!pay) p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV(Object.assign({ run, store: "madamecoco", dvm: 1, cart: "/baskets/basket/", items: [{ u: PU, sz: "King size", n: PLUS }], addr: ADR }, pay ? { basla: "pay" } : {})); for (let t = 0; t < 30 && !og.n && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("mağazanın sepet servisi: " + ad, gecer ? og.n > 0 : og.n === 0 && p.msj.includes("manual") && /başka ürün girdi/.test(p.w.document.body.textContent), og.n + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
+  })());
+  // Dolu sepet: servis varsa onunla; yoksa "Sepeti Boşalt" ve sorusu. Favori simgesine basılmaz, işe yaramayan düğmede ısrar edilmez
+  is.push((async () => {
+    const run = "bs1", sil = [], p = sayfa("https://magaza.test/baskets/basket/", "<main>Çarşaf 607,49 TL</main>", w => { yazi(w); servis(w, [11, 12], 22, b => sil.push(b)); });
+    p.w.DIPBU_DRV({ run, store: "madamecoco", cart: "/baskets/basket/", hold: 1, items: [{ u: PU, sz: "" }], addr: ADR }); for (let t = 0; t < 20 && !p.w.__dipbuNext; t++) await bekle(500);
+    bak("dolu sepet: servisle boşaltılır, sonra ürüne geçilir", sil.length === 2 && p.w.__dipbuNext === PU, sil.length + " " + p.w.__dipbuNext + " " + kayit(p)); await son(p);
+  })());
+  for (const tur of ["pencere", "tarayıcı sorusu"]) is.push((async () => {
+    const run = "bs" + tur, p = sayfa("https://magaza.test/sepet", '<main><div class="urun"><img src="a.jpg"><span>607,49 TL</span><button id="f" class="basket-item-btn"><i class="icon-heart"></i></button><button id="b" class="basket-delete-all">Sepeti Boşalt</button></div></main>', yazi), d = p.w.document; let fav = 0; const bos = () => { d.querySelector("main").innerHTML = "Sepetiniz boş"; };
+    d.getElementById("f").addEventListener("click", () => fav++); d.getElementById("b").addEventListener("click", () => { if (tur === "pencere") setTimeout(() => { const m = d.createElement("pz-modal"); m.innerHTML = "<button>Evet, boşalt</button>"; m.firstChild.addEventListener("click", () => { m.remove(); bos(); }); d.body.appendChild(m); }, 1200); else if (p.w.confirm("Emin misiniz?")) bos(); });
+    p.w.DIPBU_DRV({ run, store: "x", cart: "/sepet", hold: 1, items: [{ u: PU, sz: "" }], addr: ADR }); for (let t = 0; t < 40 && !p.w.__dipbuNext; t++) await bekle(500);
+    bak("dolu sepet: Sepeti Boşalt, " + tur, p.w.__dipbuNext === PU && !fav, fav + " " + kayit(p)); await son(p);
+  })());
+  // Üyeliksiz düğmesi yalnız dokunuş olayını dinliyorsa ikinci basışta geçilir
+  is.push((async () => {
+    const p = odeme('<form><label>Şifre<input type="password"></label><button type="button">Giriş Yap</button></form><div id="m"><button type="button" id="b"><span>Üye olmadan devam et</span></button></div>', { store: "madamecoco" }), d = p.w.document; let ok = 0; d.getElementById("b").addEventListener("mousedown", () => { ok++; d.body.innerHTML = '<form><label>Adres<textarea name="address"></textarea></label></form>'; });
+    p.basla(); for (let t = 0; t < 40 && !ok; t++) await bekle(500); bak("üyeliksiz: click boşa giderse dokunuş sırasıyla basılır, basılan öğe kayda yazılır", ok === 1 && /basildi: uye olmadan devam et \[BUTTON/.test(kayit(p)), ok + " " + kayit(p)); await son(p);
+  })());
+  // FLO: mağaza telefonu kabul etmedi; "adresini kontrol et" değil telefon söylenir
+  is.push((async () => {
+    const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label>Telefon<input name="phone" type="tel"></label><p id="h"></p><button type="button" id="k">Adresi Kaydet</button></form>', { store: "flo", dvm: 1 }), d = p.w.document; d.getElementById("k").addEventListener("click", () => { d.getElementById("h").textContent = "Lütfen geçerli bir telefon numarası giriniz."; });
+    p.basla(); for (let t = 0; t < 60 && !p.msj.includes("manual"); t++) await bekle(500); const y = (d.getElementById("dipbu-serit") || {}).textContent; bak("mağaza telefonu kabul etmedi: telefon söylenir", /telefon numaranı kabul etmedi/.test(y), y + " " + kayit(p)); await son(p);
+  })());
   // Üyeliksiz yazısı yalnız başlıksa (tıklanır değilse) yol sayılmaz: üyelik isteyen mağaza yine tanınır
   is.push((async () => {
     const p = odeme('<h3>Üye olmadan devam et</h3><button type="button">Giriş Yap</button><button type="button">Üye Ol</button><form><input type="password" name="pw"></form>'); p.basla(); for (let t = 0; t < 16 && !p.msj.includes("login"); t++) await bekle(500);
