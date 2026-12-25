@@ -248,11 +248,11 @@ async function sepetOku(m, urun, tum) {
     console.log("    mağazanın sepeti: " + (r.yer || "") + " · " + r.l.length + " satır"); const bos = new Set();
     urun.forEach((x, i) => {
       const n = [...new Set(soz(x.n))], puan = r.l.map((z, j) => { const t = new Set(soz(z.t + " " + z.alt + " " + decodeURIComponent(z.u.split("/").slice(3).join(" ")))); return { j, z, k: n.filter(w => t.has(w)).length / (n.length || 1) }; }).sort((a, b) => b.k - a.k), e = puan.find(q => !bos.has(q.j)); if (e) bos.add(e.j);
-      const t = e ? e.z.t : "", bedenVar = !x.sz || (" " + sade(t) + " ").includes(" " + sade(x.sz) + " "), f = (t.match(/\d[\d.]*(?:,\d+)?(?= ?(?:TL|₺))|(?<=(?:₺|TL) ?)\d[\d.]*(?:,\d+)?/g) || []).map(v => parseFloat(v.replace(/\./g, "").replace(",", ".")));
+      const t = e ? e.z.t : "", bedenVar = !x.sz || (" " + sade(t) + " ").includes(" " + sade(x.sz).replace(/ cm$/, "") + " "), f = (t.match(/\d[\d.]*(?:,\d+)?(?= ?(?:TL|₺))|(?<=(?:₺|TL) ?)\d[\d.]*(?:,\d+)?/g) || []).map(v => parseFloat(v.replace(/\./g, "").replace(",", ".")));
       console.log("    istenen #" + i + ": " + x.n + " | " + (x.sz || "bedensiz") + " | " + x.f + " TL\n    sepette #" + i + ": " + (t || "YOK") + (e ? " | bağlantı " + e.z.u.replace(/^https:\/\/[^/]+/, "") : ""));
       ok(m + ": #" + i + " mağazanın sepetinde ad ve beden istenenle aynı", !!e && e.k >= 0.7 && bedenVar, "ad %" + Math.round((e ? e.k : 0) * 100) + " · beden " + (bedenVar ? "var" : "YOK") + " · fiyat " + (f.some(v => Math.abs(v - x.f) < 1) ? "aynı" : "farklı: " + f.join(" / ")));
     });
-    ok(m + ": mağazanın sepetinde yalnız istenen ürünler var", r.l.length === urun.length, r.l.length + " satır");
+    ok(m + ": mağazanın sepetinde yalnız istenen ürünler var", r.l.length === urun.length, r.l.length + " satır"); if (r.l.length > urun.length) r.l.forEach((z, j) => { if (!bos.has(j)) console.log("    fazla satır: " + z.t.slice(0, 200)); });
   } finally { y.kapat(); }
 }
 async function magaza(m) {
