@@ -2092,12 +2092,12 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ai-ekle span{flex:none;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
 .ai-ek{flex:none;min-height:38px;padding:0 14px;border-radius:19px;background:var(--paper);box-shadow:none;font-size:14px;font-weight:600;transition:transform .1s var(--press)}
 .ai-ek:active{transform:scale(.95)}
-/* Ana düğme: Mankende gör (siyah, tam genişlik); Kendinde gör yanında beyaz */
+/* Ana düğme: Kendinde gör siyah, Mankende gör yanında beyaz (Bahadır, 25 Ara) */
 .pano-mnk{margin:16px 0 0}
 .pano-mnk .pano-manken{min-height:50px;border-radius:14px;font-size:15px;font-weight:600}
-.pano-mnk [data-ksmanken]{background:var(--ink);color:#fff}
-.pano-mnk [data-ksmanken] .jt-1{color:#c7c7cc}
-.pano-mnk .pano-kendinde{background:var(--paper);color:var(--ink)}
+.pano-mnk .pano-kendinde{background:var(--ink);color:#fff}
+.pano-mnk .pano-kendinde .jt-1{color:#c7c7cc}
+.pano-mnk [data-ksmanken]{background:var(--paper);color:var(--ink)}
 .pano .jt-pill{background:var(--paper)}
 .pano-dug{margin-top:10px}
 .pano-dug .btn{min-height:44px;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:600}
@@ -2109,7 +2109,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pano-mnk{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px}
 .pano-mnk .pano-manken{flex:none;width:100%;justify-content:center;padding:0 14px}
 .pano-mnk .pano-manken .jt-1{margin-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
-.pano-mnk [data-ksmanken] .jt-1{color:#c7c7cc}
+.pano-mnk .pano-kendinde .jt-1{color:#c7c7cc}
 @media (max-width:459px){.pano-mnk .pano-manken{flex-basis:auto;font-size:15px;gap:8px;padding:0 14px}.pano-mnk .pano-manken .jt-1{font-size:13px}}
 /* Daha sade kombin (Bahadır, 22 Ara): parça kartında yalnızca ürün, "Değiştir" ve çıkar (×). Kilit, ‹ › okları ve
    "N seçenekten" sayacı gizli (öğeler sayfada durur; Değiştir alternatifleri listeler). Stil notu 2 satır.
@@ -2328,3 +2328,43 @@ html.klavye{--tabbar-h:0px}
 .gal-yuz svg{width:20px;height:20px}
 .gal-yuz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 @media (min-width:700px){.gal-l{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+
+/* ===== Dipbu AI sade pano (24 Aralık 2026) ===== */
+.pano-k .pano-bas{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;margin-bottom:10px}
+.pano-ik{display:flex;margin-right:-8px}
+.pano-ik .icon-btn{width:40px;height:40px}
+.pano-ik .icon-btn svg{width:21px;height:21px}
+.pano-ik .icon-btn.on svg{fill:currentColor}
+.pano-k .pano-top{align-self:baseline;text-align:right}
+.pano-k .pano-top b{font-size:18px}
+.pano-k .pano-not{display:block;margin:0;padding:0 14px 14px}
+.pano-k .pver{display:none}
+.pano-k .ks .pn{-webkit-line-clamp:1}
+.pano-k .ks .pcard{padding-right:0;min-height:95px}
+.pano-k .ks .p-price{display:flex;flex-direction:column}
+.pano-k .ks .p-price b{margin-left:0}
+.pano-k .ks .isk-k{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 12px;align-content:center}
+.pano-k .ks .isk-im{grid-row:1 / span 2;width:76px;aspect-ratio:4/5}
+.pano-k .ks .isk-s{align-self:end}
+.pano-k .ks .isk-s.kisa{align-self:start}
+.ks-son{display:flex;border-top:.5px solid var(--sep)}
+.pano-k .ks-son button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border:0;background:none;color:var(--ink);font:600 14.5px/1 var(--body,inherit);cursor:pointer}
+.ks-son button + button{border-left:.5px solid var(--sep)}
+.ks-son button:active{opacity:.55}
+.ks-son svg{width:17px;height:17px}
+.pano-k .ai-ekle{margin:0;padding:0 12px 12px}
+.pano-k .ai-ekle[hidden]{display:none}
+.pano-k .ai-ek{background:var(--fog)}
+.pano-k .pano-mnk{flex-direction:row}
+.pano-k .pano-mnk .jt-pill{display:none}
+.pano-k .pano-mnk .pano-manken{flex:1 1 0;width:auto;min-width:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:2px 6px;min-height:56px;padding:0 6px}
+.pano-k .pano-mnk .pano-manken .jt-1{grid-column:1 / -1;margin:0;text-align:center;font-size:12.5px}
+.pano-k .pano-sepet{margin-top:8px}
+.ai-bar:has(.ai-yeni) .ai-gec{display:none}   /* sohbet açıkken Geçmiş boş sayfada: + ile bir dokunuş */
+.ai-bar:has(.ai-yeni) .ai-yeni{margin-left:auto}
+.aim.a .pano ~ .ai-sec{display:flex;flex-wrap:nowrap;gap:8px;margin:12px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.aim .pano ~ .ai-sec::-webkit-scrollbar{display:none}
+.aim.a .pano ~ .ai-sec .ai-cip{flex:none;margin:0}
+.aim.a .pano ~ .bildir{margin-left:0;padding-left:0}
+.it-bar .it-ken{background:var(--ink);color:#fff}   /* ürün sayfasında Kendinde gör: AI'daki Kendinde gör ile aynı siyah düğme */
+.it-bar .it-ken .jt-1{color:#c7c7cc;opacity:1}
