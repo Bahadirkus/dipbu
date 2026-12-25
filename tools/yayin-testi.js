@@ -64,6 +64,20 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
   dk("touchstart", [[150, 300]]); dk("touchstart", [[150, 300], [250, 300]]); dk("touchmove", [[100, 300], [300, 300]]);
   const k = t.d.querySelector(".zoom-klon"), a = !!k && k.src === im.src && /scale\(2\)/.test(k.style.transform) && im.style.visibility === "hidden"; dk("touchend", [[100, 300]]); dk("touchend", []); await bekle(400);
   return [a, !t.d.querySelector(".zoom-klon,.zoom-perde"), im.style.visibility === "", !!t.d.querySelector("#sheet.open .mnk-f img")].map(Number).join(""); };
+/* Çocuk ürünlerine kız / erkek bilgisi yazılmış veri (günlük okuma gibi: products.js "cc", katalog ve dizinde "cq" / "cr"). Bilgi adresten
+   hesaplanır ki üç dosyada aynı olsun: ürünlerin dörtte biri kız, dörtte biri erkek, dörtte biri ikisi, dörtte biri bilinmiyor. */
+const KIZ_ERKEK = ["k", "e", "ke", ""], kizErkek = u => { let h = 0; for (const c of u) h = (h * 31 + c.charCodeAt(0)) >>> 0; return KIZ_ERKEK[h % 4]; };
+const kizErkekVeri = () => {
+  const harf = u => ({ k: "cq", e: "cr", ke: "cqr" })[kizErkek(u)] || "c", oku = f => { const w = {}; new Function("window", fs.readFileSync(path.join(KAT, f), "utf8"))(w); return w; };
+  const say = {}, urun = {}; for (const f of ["products.js", "ilk.js"]) { const y = path.join(ROOT, "data", f); if (!fs.existsSync(y)) continue;
+    SAHTE.set("/data/" + f, fs.readFileSync(y, "utf8").replace(/, cc:"[a-z]*"/g, "").replace(/, g:\["cocuk"\], seen:"[^"]*", u:("[^"]+")/g, (m, u) => { const c = kizErkek(JSON.parse(u)); return m + (c ? ', cc:"' + c + '"' : ""); })); }
+  if (fs.existsSync(path.join(KAT, "suzgec.js"))) { const Z = oku("suzgec.js").KATSUZ;
+    Object.keys(Z.m).forEach(s => { let b = 0; Z.m[s].p.forEach(([p, i, n]) => { const ad = s + "-" + p + (i > 1 ? "-" + i : "") + ".js", K = oku(ad).KATALOG, k = Object.keys(K)[0], d = K[k]; let c = 0;
+      for (let j = 0; j < n; j++) { const a = d.r[j]; if (!/^c/.test(a[5])) continue; c++; const u = d.ub + a[3]; a[5] = harf(u); Z.m[s].r[b + j][2] = a[5]; urun[u] = a[5]; (say[p] = say[p] || {})[a[5]] = (say[p][a[5]] || 0) + 1; }
+      if (c) SAHTE.set(ad, "(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(k) + "] = " + JSON.stringify(d) + ";"); b += n; }); });
+    SAHTE.set("suzgec.js", "window.KATSUZ = " + JSON.stringify(Z) + ";"); }
+  return { say, urun };
+};
 (async () => {
   /* Uygulamada fiyatların tazeliği: yavaş ya da kesik ağda eski liste güncelmiş gibi gösterilmez, güncel liste gelince ekran yenilenir */
   bolum(30, async () => { {
@@ -3739,6 +3753,30 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const t = await ac("/urun/kozmetik?k=all&t=" + tur[0]), yazan = +((t.d.querySelector(".falt a.ac.on .n") || {}).textContent || "").replace(/\D/g, ""), kart = [...t.d.querySelectorAll(".pcard")];
       bak("sepette geçerli fiyat: süzülen liste süzülmüş kalır, kartlar \"Sepette\" yazar", n > 0 && yazan > 0 && t.adet() === yazan && kart.length === Math.min(60, yazan) && kart.every(k => /Sepette/.test(k.textContent)), tur[1] + " " + yazan + " / " + t.adet() + " · " + kart.length + " kart, " + n + " ürün");
       bak("sepette geçerli fiyat, süzgeç: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
+    } finally { SAHTE.clear(); }
+  });
+  /* 25 Aralık 2026 (Bahadır): çocuk listesinde kız / erkek ayrımı. Yalnız kesin bilinen ürün Kız'a ya da Erkek'e girer, bilinmeyen Hepsi'nde kalır */
+  bolum(45, async () => {
+    if (!katVar) return; const bos = w => w.localStorage.clear(), cins = t => [...t.d.querySelectorAll("#app .fcc .ac")], ad = t => cins(t).map(x => x.textContent.replace(/[\d.\s]/g, "")).join(), sayi = x => +((x.querySelector(".n") || {}).textContent || "").replace(/\D/g, "");
+    const tik = async (t, e) => { e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await t.durul(); }, hata = [], yol = t => t.w.location.pathname + t.w.location.search;
+    if (!/, cc:"/.test(fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))) { const t = await ac("/urun/tisort?k=cocuk", bos); bak("kız / erkek: veride bilgi yokken seçim görünmez", !cins(t).length && t.kart() > 0); hata.push(...t.hatalar); t.w.close(); }
+    try {
+      const V = kizErkekVeri(), harf = { kiz: "q", erkek: "r" };
+      const t = await ac("/urun/tisort?k=cocuk", bos), hepsi = t.adet(); bak("kız / erkek: Çocuk seçiliyken Hepsi, Kız, Erkek", ad(t) === "Hepsi,Kız,Erkek", ad(t));
+      for (const [i, c] of [[1, "kiz"], [2, "erkek"]]) { const n = sayi(cins(t)[i]); await tik(t, cins(t)[i]); const k = [...t.d.querySelectorAll(".pcard")].map(x => x.dataset.pu), ters = k.filter(u => V.urun[u] && !V.urun[u].includes(harf[c]));
+        bak("kız / erkek: " + c + " yalnız kesin bilinen ürünler, sayı tutar", n > 0 && n < hepsi && t.adet() === n && k.length > 0 && !ters.length && yol(t).includes("cc=" + c), n + " / " + hepsi + " · " + t.adet() + " · ters " + ters.length + " · " + yol(t)); }
+      const tur = t.d.querySelector("a.kb[data-kgec]"); bak("kız / erkek: başka kategoriye geçince seçim kalır", !!tur && /cc=erkek/.test(tur.getAttribute("href")), tur && tur.getAttribute("href"));
+      await tik(t, cins(t)[0]); bak("kız / erkek: Hepsi'nde bilinmeyenler de var", t.adet() === hepsi && !yol(t).includes("cc="), t.adet() + " / " + hepsi);
+      await tik(t, cins(t)[1]); await tik(t, t.d.querySelector('[data-gtab="kadin"]')); bak("kız / erkek: Kadın'a geçince satır da seçim de kalkar", !cins(t).length && !yol(t).includes("cc="), yol(t)); hata.push(...t.hatalar); t.w.close();
+      const a = await ac("/?k=cocuk&cc=kiz", bos), ak = [...a.d.querySelectorAll("#pres .pcard")].map(x => x.dataset.pu); bak("kız / erkek: ana sayfa akışı da ayrılır", ak.length > 0 && ak.every(u => kizErkek(u).includes("k")) && ad(a) === "Hepsi,Kız,Erkek", ak.length + " kart"); hata.push(...a.hatalar); a.w.close();
+      const q = await ac("/ara?q=" + encodeURIComponent("kız çocuk tişört"), bos), qk = [...q.d.querySelectorAll(".pcard")].map(x => x.dataset.pu); bak("kız / erkek: aramada erkek olduğu bilinen ürün çıkmaz", qk.length > 0 && !qk.some(u => V.urun[u] === "cr") && !cins(q).length, qk.length + " kart"); hata.push(...q.hatalar); q.w.close();
+      const g = await ac("/kategoriler", w => { w.localStorage.clear(); w.localStorage.setItem("ir-gender", '"cocuk"'); }), once = ad(g); await tik(g, cins(g)[1]); const sec = (g.d.querySelector("#app .fcc .ac.on") || {}).textContent, kt = g.d.querySelector("#app a.kt"); await tik(g, kt);
+      bak("kız / erkek: Kategoriler'de seçilir, açılan kategoriye taşınır", once === "Hepsi,Kız,Erkek" && sec === "Kız" && /k=cocuk&cc=kiz/.test(yol(g)), [once, sec, yol(g)].join(" · ")); hata.push(...g.hatalar); g.w.close();
+      const y = await ac("/kategoriler", bos); bak("Kategoriler'de \"Bütün ürünler, en iyi indirimler önce\" satırı yok", y.d.querySelectorAll("a.kt").length > 5 && !/En iyi indirimler önce/.test(y.d.getElementById("app").textContent) && !cins(y).length); hata.push(...y.hatalar); y.w.close();
+      const D = path.join(__dirname, "eski"); for (const f of fs.existsSync(D) ? fs.readdirSync(D).filter(x => /\.js$/.test(x)) : []) { SAHTE.set("/assets/app.js", fs.readFileSync(path.join(D, f), "utf8"));
+        const e = await ac("/urun/tisort?k=cocuk", bos), n = e.adet(), kart = [...e.d.querySelectorAll(".pcard")].map(x => x.dataset.pu); bak("eski uygulama " + f.slice(0, -3) + ": kız / erkek harfi çocuk listesini değiştirmez", n === hepsi && kart.length > 0 && !e.hatalar.length, n + " / " + hepsi + " " + e.hatalar.join()); e.w.close();
+        const k = await ac("/urun/tisort?k=erkek", bos), kk = [...k.d.querySelectorAll(".pcard")].map(x => x.dataset.pu); bak("eski uygulama " + f.slice(0, -3) + ": çocuk ürünü erkek listesine girmez", kk.length > 0 && !kk.some(u => V.urun[u]), kk.length + " kart"); k.w.close(); }
+      bak("kız / erkek: JS hatası yok", !hata.length, hata.join(" · "));
     } finally { SAHTE.clear(); }
   });
   /* Telefondaki eski paketler bugünün listesini eski kodla okur (tools/eski-surum.js): süzgeç, arama ve sepet fiyatlı kart onlarda da çalışır */
