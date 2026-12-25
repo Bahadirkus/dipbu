@@ -2129,6 +2129,16 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       satirlar.every((r, i) => r.getAttribute("data-pu") === G.erkek.parcalar[i].u && /^#?\/dipbu\?p=/.test(r.getAttribute("href") || "")) && !a.w.DIPBU_TEST.ai.durum().kb && a.istenen.filter(f => f !== "index.js").length === 0,
       satirlar.length + " satır · " + (a.w.location.pathname + a.w.location.hash));
     bak("günün kombini: sayfada toplam, Kaydet, Paylaş ve Dipbu AI'da değiştir", /Toplam/.test(a.d.querySelector(".gkp").textContent) && !!a.d.querySelector("[data-gkkaydet]") && !!a.d.querySelector("[data-gkpaylas]") && !!a.d.querySelector("[data-gkduzenle]"));
+    // Tümünü sepete ekle (25 Aralık): katalog ancak basınca iner; beden bilinmiyorsa sorulur, seçilmeden sepete girmez
+    { const sp = () => JSON.parse(a.w.localStorage.getItem("ir-cart") || "[]"), once = sp().length, dug = () => (a.d.querySelector(".gkp-sepet") || {}).textContent || "";
+      bak("günün kombini: Tümünü sepete ekle düğmesi var", /Tümünü sepete ekle/.test(dug()));
+      await gkTik("[data-gksepet]", 200); for (let i = 0; i < 90 && !a.d.querySelector("#sheet .ksb") && /Ekleniyor/.test(dug()); i++) await bekle(200); await bekle(300);
+      const satir = [...a.d.querySelectorAll("#sheet .ksb")], adet = sp().length;
+      bak("günün kombini: beden bilinmiyorsa sorulur, seçilmeden sepete girmez", satir.length >= 2 && adet === once && !a.d.querySelector("#sheet .fo.on"), satir.length + " soru, sepette " + adet);
+      const sec = satir.map(s => { const b = s.querySelector(".fo"); b.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true })); return b.dataset.sz; });
+      await gkTik("[data-ksbitir]", 500); const c = sp(), yazi = a.d.getElementById("toast").textContent;
+      bak("günün kombini: parçalar bir kez ve seçilen bedenle sepete girer, eklenmeyen söylenir", c.length >= 2 && new Set(c.map(x => x.u)).size === c.length && c.every(x => G.erkek.parcalar.some(p => p.u === x.u)) && c.filter(x => x.sz).map(x => x.sz).sort().join() === sec.slice().sort().join() &&
+        (c.length === G.erkek.parcalar.length ? /Sepette/.test(dug()) : /eklenmedi/.test(yazi)), c.length + "/" + G.erkek.parcalar.length + " · " + yazi); }
     await gkTik("[data-gkkaydet]", 300);
     const kay = JSON.parse(a.w.localStorage.getItem("ir-kombinler") || "[]");
     bak("günün kombini: Kaydet kombinler listesine aynı ürünlerle yazıyor", kay.length === 1 && /Günün kombini/.test(kay[0].t) && kay[0].slotlar.every((sl, i) => sl.u === G.erkek.parcalar[i].u), JSON.stringify(kay.map(k => k.t)));
