@@ -2092,12 +2092,12 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ai-ekle span{flex:none;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
 .ai-ek{flex:none;min-height:38px;padding:0 14px;border-radius:19px;background:var(--paper);box-shadow:none;font-size:14px;font-weight:600;transition:transform .1s var(--press)}
 .ai-ek:active{transform:scale(.95)}
-/* Ana düğme: Mankende gör (siyah, tam genişlik); Kendinde gör yanında beyaz */
+/* Ana düğme: Kendinde gör siyah, Mankende gör yanında beyaz (Bahadır, 25 Ara) */
 .pano-mnk{margin:16px 0 0}
 .pano-mnk .pano-manken{min-height:50px;border-radius:14px;font-size:15px;font-weight:600}
-.pano-mnk [data-ksmanken]{background:var(--ink);color:#fff}
-.pano-mnk [data-ksmanken] .jt-1{color:#c7c7cc}
-.pano-mnk .pano-kendinde{background:var(--paper);color:var(--ink)}
+.pano-mnk .pano-kendinde{background:var(--ink);color:#fff}
+.pano-mnk .pano-kendinde .jt-1{color:#c7c7cc}
+.pano-mnk [data-ksmanken]{background:var(--paper);color:var(--ink)}
 .pano .jt-pill{background:var(--paper)}
 .pano-dug{margin-top:10px}
 .pano-dug .btn{min-height:44px;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:600}
@@ -2109,7 +2109,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pano-mnk{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px}
 .pano-mnk .pano-manken{flex:none;width:100%;justify-content:center;padding:0 14px}
 .pano-mnk .pano-manken .jt-1{margin-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
-.pano-mnk [data-ksmanken] .jt-1{color:#c7c7cc}
+.pano-mnk .pano-kendinde .jt-1{color:#c7c7cc}
 @media (max-width:459px){.pano-mnk .pano-manken{flex-basis:auto;font-size:15px;gap:8px;padding:0 14px}.pano-mnk .pano-manken .jt-1{font-size:13px}}
 /* Daha sade kombin (Bahadır, 22 Ara): parça kartında yalnızca ürün, "Değiştir" ve çıkar (×). Kilit, ‹ › okları ve
    "N seçenekten" sayacı gizli (öğeler sayfada durur; Değiştir alternatifleri listeler). Stil notu 2 satır.
@@ -2365,5 +2365,5 @@ html.klavye{--tabbar-h:0px}
 .aim .pano ~ .ai-sec::-webkit-scrollbar{display:none}
 .aim.a .pano ~ .ai-sec .ai-cip{flex:none;margin:0}
 .aim.a .pano ~ .bildir{margin-left:0;padding-left:0}
-.it-bar .it-ken{background:var(--ink);color:#fff}   /* ürün sayfasında Kendinde gör: AI'daki Mankende gör ile aynı siyah düğme */
+.it-bar .it-ken{background:var(--ink);color:#fff}   /* ürün sayfasında Kendinde gör: AI'daki Kendinde gör ile aynı siyah düğme */
 .it-bar .it-ken .jt-1{color:#c7c7cc;opacity:1}
