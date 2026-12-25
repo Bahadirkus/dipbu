@@ -4015,7 +4015,6 @@
       '<button class="btn accent block" data-uye-sil-onay>Hesabımı kalıcı olarak sil</button><button class="btn line block" data-close-sheet>Vazgeç</button></div>');
     uyeCagir("GET", "/uye/veri").then(r => { const el = document.querySelector("#sheet .uyesil-say"); if (el && r && r.veri) el.innerHTML = uyeSilMetin(r.veri); });
   }
-  const SAGLAYICI_AD = { google: "Google", apple: "Apple" };
   const appleLogo = '<svg viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 2 2.7 3.4 2.6 1.3-.1 1.9-.9 3.5-.9s2.1.9 3.5.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.8-1.1-2.8-4.3zM11.5 2.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>';
   const googleLogo = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
   // Profil sayfasındaki hesap bölümü
@@ -4023,7 +4022,7 @@
     if (!uyelikAcik() && !UYE) return NATIVE ? kodBolum() : "";
     if (UYE) {   // Profilin başı (Apple Ayarlar'daki hesap satırı gibi): ad, e-posta, jeton; eşitleme ve kupon "Hesap" grubunda (hesapBolum)
       const ad = UYE.ad || UYE.eposta || "Dipbu üyesi";
-      return '<section class="section pr-ust" style="margin-top:14px"><div class="p-card pr-hesap uye-ben"><div class="pr-kimlik"><i class="pr-bas" aria-hidden="true">' + esc((ad.trim()[0] || "D").toLocaleUpperCase("tr-TR")) + '</i><div class="uye-ad"><b>' + esc(ad) + "</b><small>" + esc([UYE.ad ? UYE.eposta : "", SAGLAYICI_AD[UYE.saglayici] + " ile giriş"].filter(Boolean).join(" · ")) + "</small></div></div>" +
+      return '<section class="section pr-ust" style="margin-top:14px"><div class="p-card pr-hesap uye-ben"><div class="pr-kimlik"><i class="pr-bas" aria-hidden="true">' + esc((ad.trim()[0] || "D").toLocaleUpperCase("tr-TR")) + '</i><div class="uye-ad"><b>' + esc(ad) + "</b>" + (UYE.ad && UYE.eposta ? "<small>" + esc(UYE.eposta) + "</small>" : "") + "</div></div>" +
         jetonSatiri(true) + "</div></section>";
     }
     if (GIRIS_BEK && GIRIS_BEK.donus) return '<section class="section" style="margin-top:18px">' + secHead("Giriş yapılıyor…") + "</section>";   // aynı sekmede dönüş: giriş arkada sürüyor
@@ -4446,7 +4445,9 @@
     if (s.baska && !UYE) { toast("Aboneliğin bir Dipbu hesabına bağlı. Giriş yapıp yeniden dene."); return; }   // çıkış yapılmış cihazda, ekranda görünmeyen eski hesaba taşınmaz
     if (s.baska && !tasi) {
       openSheet('<div class="jt-s"><div class="jt-bak"><h2 id="sheet-t">Dipbu Plus başka hesabında</h2></div><p class="jt-tasi">' + (PLATFORM === "android" ? "Google Play" : "App Store") + " aboneliğin " + (s.hesap ? "<b>" + esc(s.hesap) + "</b> ile açtığın" : "önceki") + " Dipbu hesabında. Bu hesaba taşırsan orada kapanır, yeniden ücret alınmaz.</p>" +
-        '<button class="btn accent block" data-plus-tasi>Bu hesaba taşı</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
+        '<button class="btn accent block" data-plus-tasi>Bu hesaba taşı</button>' + (HAK && HAK.odeme ? '<button class="btn line block" data-tasi-jeton>Bunun yerine jeton al</button>' : "") + '<button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
+      // Aynı mağaza hesabı Plus'ı ikinci kez satmaz: taşımak istemeyen bu hesaba jeton alabilir
+      const j = document.querySelector("#sheet [data-tasi-jeton]"); if (j) j.addEventListener("click", () => { jetonPencere({ sonra }); const h = document.querySelector("#sheet .jt-h"); if (h && h.scrollIntoView) setTimeout(() => h.scrollIntoView({ block: "start" }), 60); });
       const b = document.querySelector("#sheet [data-plus-tasi]"); if (b) b.addEventListener("click", async () => { if (b.disabled) return; b.disabled = true; JETON_SONRA = sonra; await satinEsle(l, "Dipbu Plus bu hesaba taşındı.", true); b.disabled = false; });
       return;
     }

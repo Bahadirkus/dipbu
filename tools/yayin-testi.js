@@ -2305,6 +2305,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await u.w.DIPBU_TEST.uye.giris("google", "sahte-belge", ""); await bekle(400); await u.durul();
     const durum = u.w.DIPBU_TEST.uye.durum(), likeler = JSON.parse(u.w.localStorage.getItem("ir-like") || "[]"), kayitK = JSON.parse(u.w.localStorage.getItem("ir-kombinler") || "[]");
     bak("üyelik: giriş sonrası oturum kaydı ve ad", durum && durum.oturum === "uzayan.imza" && durum.ad === "Ali Veli" && /Hesabım/.test(u.d.getElementById("app").textContent) && /Ali Veli/.test(u.d.getElementById("app").textContent), JSON.stringify(durum || {}).slice(0, 120));
+    { const k = u.d.querySelector(".uye-ben .uye-ad"); bak("üyelik: profil başlığında ad ve e-posta var, hangi hesapla girildiği yazmaz", !!k && k.textContent === "Ali Veli" + (durum.eposta || "") && !/ile giriş/.test(k.textContent), k ? k.textContent : "başlık yok"); }
     bak("üyelik: bu cihazdaki, hesaptaki ve başka cihazın favorisi birleşti (çakışmadan sonra)", ["bu-cihazdaki-favori", "sunucudaki-favori", "obur-cihaz"].every(x => likeler.some(l => l.includes(x))) && kayitK.some(k => k.id === "srv1"), JSON.stringify(likeler));
     const putlar = istek.filter(i => i[0] === "PUT");
     bak("üyelik: hesaba yazılan veri birleşik, oturum anahtarıyla", putlar.length === 2 && putlar[1][2].taban === 4 && putlar[1][2].veri.like.length === 3 && /^Bearer uzayan\.imza$/.test(putlar[1][3]), JSON.stringify(putlar.map(p => [p[2].taban, (p[2].veri.like || []).length])));
@@ -2678,6 +2679,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         bak("Plus başka Dipbu hesabında, girişsiz: taşıma sorulmaz, önce giriş istenir", /Giriş yapıp yeniden dene/.test(y0()) && !t.d.querySelector("#sheet [data-plus-tasi]"), y0());
         D.uye({ oturum: "oturum.imza", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() }); const n0 = al(); await ac_(); await tikla(t, "#sheet [data-plus-al]", 500); const s1 = sayfa(), g1 = gy().slice(-1)[0].g; await tikla(t, "#sheet [data-plus-tasi]", 600); const g2 = gy().slice(-1)[0].g;
         bak("Plus başka Dipbu hesabında: yeniden satın alınmaz, hangi hesapta olduğu yazar, onaylayınca taşınır", al() === n0 && /Dipbu Plus başka hesabında/.test(s1) && /b•••@ornek\.com/.test(s1) && g1.sor === true && g2.sor === false && D.durum().plus && y0() === "Dipbu Plus bu hesaba taşındı.", [s1, JSON.stringify([g1, g2]), y0()].join(" | "));
+        const nj = gy().length; await ac_(); await tikla(t, "#sheet [data-plus-al]", 500); await tikla(t, "#sheet [data-tasi-jeton]", 400); const nj2 = gy().length;
+        bak("Plus başka Dipbu hesabında: “Bunun yerine jeton al” jeton paketlerini açar; abonelik taşınmaz, satın alma başlamaz", nj2 === nj + 1 && gy().slice(-1)[0].g.sor === true && al() === n0 && !D.durum().plus && !!t.d.querySelector('#sheet [data-satin="jeton_20"]') && !t.d.querySelector("#sheet [data-plus-tasi]"), sayfa().slice(0, 200));
         geriBaska = false;
         // Mağaza aboneliği hâlâ verse de süresi bitmişse kişi takılmaz: satın alma penceresi açılır. Sunucuya ulaşılamazsa ödeme başlatılmaz
         const bit = []; for (const x of [1, 2, 3]) { geriBitti = x; const n = al(); await ac_(); await tikla(t, "#sheet [data-plus-al]", 900); bit.push([al() - n, D.durum().plus, y0()]); } geriBitti = 0;
