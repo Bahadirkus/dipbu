@@ -74,10 +74,10 @@ jobs:
           if [ -n "$EKRAN" ]; then adb shell wm size "${EKRAN%@*}"; adb shell wm density "${EKRAN#*@}"; sleep 3; adb shell wm size; fi
           adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
           adb shell dumpsys webviewupdate | grep -i "current" || true
-          # Önceki paketin (273) üstüne bu dalın paketi kurulur: kurulum, açılış, bildirim kanalları
+          # Önceki paketin (273) üstüne verilecek paket (274) kurulur: kurulum, açılış, bildirim kanalları
           if [ "$YALNIZ_MAGAZA" = uygulama ]; then
             BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; keytool -genkeypair -keystore /tmp/g.jks -storepass android -alias deneme -keyalg RSA -validity 30 -dname CN=deneme
-            ham="https://raw.githubusercontent.com/$GITHUB_REPOSITORY"; curl -sfL "$ham/d7c794a0a6f707cecb2f0e7488e4a7c492136ea3/dipbu-imzasiz-hizali.apk" -o /tmp/eski.apk; "$BT/zipalign" -f 4 mobile/android/app/build/outputs/apk/release/*.apk /tmp/yeni.apk; echo "Verilecek paket: $(sha1sum < /tmp/yeni.apk)"
+            ham="https://raw.githubusercontent.com/$GITHUB_REPOSITORY"; curl -sfL "$ham/d7c794a0a6f707cecb2f0e7488e4a7c492136ea3/dipbu-imzasiz-hizali.apk" -o /tmp/eski.apk; curl -sfL "$ham/3592ae54f10700f56c8cf636380777709e66369b/dipbu-imzasiz-hizali.apk" -o /tmp/yeni.apk; echo "Verilecek paket: $(sha1sum < /tmp/yeni.apk)"
             mkdir -p cikti; for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; adb install -r /tmp/$f.apk; echo "güncelleme ($f): $("$BT/aapt2" dump badging /tmp/$f.apk | head -1 | cut -c1-70)"; adb shell monkey -p app.dipbu -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15; adb shell dumpsys notification | grep -o "NotificationChannel{mId='dipbu[^}]*" | sed -E "s/.*mId='([^']*)', mName=([^,]*),.*mDeleted=([a-z]*).*/\\1 [\\2] silindi=\\3/" | cut -c1-90 | sort -u | paste -sd'|' | sed "s/^/kanallar ($f): /"; adb shell pidof app.dipbu >/dev/null || echo "güncelleme ($f): uygulama açık değil"; adb exec-out screencap -p > cikti/08g-guncelleme-$f.png; done
             adb uninstall app.dipbu
           fi
