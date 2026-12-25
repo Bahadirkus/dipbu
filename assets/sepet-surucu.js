@@ -547,7 +547,7 @@ window.DIPBU_DRV = function (CFG) {
   var AKINON = /^(gap|koton|ms|sportive|madamecoco)$/.test(CFG.store || "");
   async function akiOku(u, o) {
     if (!window.fetch) return { s: 0, j: null };
-    var f = fetch(u, Object.assign({ credentials: "same-origin", headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } }, o || {})).then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { s: r.status, j: j }; }); }).catch(function () { return { s: 0, j: null }; });
+    var f = fetch(u, Object.assign({ credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } }, o || {})).then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { s: r.status, j: j }; }); }).catch(function () { return { s: 0, j: null }; });
     return Promise.race([f, new Promise(function (k) { setTimeout(function () { k({ s: -1, j: null }); }, 7000); })]);
   }
   async function akiSepet() {
@@ -738,9 +738,10 @@ window.DIPBU_DRV = function (CFG) {
           var hd = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/json" }, tc = (document.cookie.match(/(?:^|; )csrftoken=([^;]*)/) || [])[1]; if (tc) hd["X-CSRFToken"] = tc;
           var ay = await akiOku(ab.y + "/baskets/basket/" + (ab.y ? "?options=" + encodeURIComponent(JSON.stringify({ contentType: "application/json" })) : ""), { method: "PUT", headers: hd, body: JSON.stringify({ product: ab.pk[ai], quantity: 0, attributes: {} }) }); note("servis silme yaniti: " + ay.s + (ay.j && !ay.j.basket ? " " + JSON.stringify(ay.j).slice(0, 100) : "") + (tc ? "" : " (csrf yok)"));
         }
-        var as = ab.pk.length ? await akiSepet() : ab;
+        // Silme yanıtı sepeti de verir (kalan satırlar); vermiyorsa yeniden okunur
+        var kl = ay && ay.j && ay.j.basket && ay.j.basket.basketitem_set, as = !ab.pk.length ? ab : Array.isArray(kl) && !kl.length ? { pk: [] } : await akiSepet();
         if (as && !as.pk.length) { S.step = "add"; save(); note("sepet bos (servis, " + ab.pk.length + " silme)"); return ""; }
-        note("servis sepeti bosaltamadi");
+        note("servis sepeti bosaltamadi: kalan " + (as ? as.pk.length : "?") + (ay && ay.j ? ", yanit " + Object.keys(ay.j).join(",").slice(0, 80) : ""));
       }
     }
     var lost = /sayfa bulunamad|404|aradiginiz sayfa/.test(fold(document.title + " " + ((document.querySelector("h1") || {}).textContent || "")));
@@ -970,7 +971,7 @@ window.DIPBU_DRV = function (CFG) {
     if (aki) es.forEach(function (x, i) { if (aki[i] === true) { x.v = 2; x.n = "servis"; } else if (aki[i] === false && CFG.store === "madamecoco" && S.it[i].st !== "err") { x.v = 0; x.n = "baska urun"; baska = true; } });
     note("urun kaniti: " + es.map(function (x) { return x.v + (x.n ? " " + x.n : ""); }).join(", "));
     if (CFG.kayit && es.some(function (x) { return x.v < 2; })) { var gz = []; [].slice.call(document.querySelectorAll("a[href]")).forEach(function (e) { var q = lastSeg(e.href); if (q.length > 18 && gz.indexOf(q) < 0 && !e.closest("header,footer,nav") && !oneride(e, satir)) gz.push(q); }); gz.slice(0, 5).forEach(function (q) { note("sepetteki baglanti: " + q.slice(0, 120)); }); }
-    var seen = es.map(function (x) { return x.v > 0; }), eklenen = S.it.map(function (x) { return /^ok/.test(x.st) || x.st === "var"; }); any = seen.some(Boolean);
+    var seen = es.map(function (x) { return x.v > 0; }), eklenen = S.it.map(function (x) { return /^ok/.test(x.st) || x.st === "var" || !!x.soft; }); any = seen.some(Boolean);
     // Sepet gerçekten boşsa sayfadaki "son incelediklerin" ürünü sepette göstermez. Ürünler mağazaya hiç girmemiş demektir: bir kez yeniden eklenir
     if (empty && !silDugmeleri().length) {
       if (!S.yenidenEkle && !CFG.dry && S.it.some(function (x) { return x.st === "ok?" || x.st === "ok"; }) && !S.it.some(function (x) { return x.elle; })) {
@@ -1002,7 +1003,7 @@ window.DIPBU_DRV = function (CFG) {
     devamYeri("cart");
     if (baska) { S.it.forEach(function (s, i) { if (aki[i] === false && eklenen[i]) { s.st = "err"; s.err = "Mağazanın sepetine başka ürün girdi; mağazanın sepetinden sil"; } }); S.step = "done"; save(); note("sepette baska urun"); report(true); post("stuck"); post("manual"); return "end"; }
     if (yanlisBeden) { S.step = "done"; save(); report(true); post("stuck"); post("manual"); return "end"; }      // yanlış bedenle ödemeye geçilmez
-    if (empty || (!ok && any)) { S.step = "done"; save(); report(true); post("bos"); post("manual"); return "end"; }          // sepette ilerlenecek ürün yok: "Devam et" gösterilmez
+    if (empty || (!ok && (any || !eklenen.some(Boolean)))) { S.step = "done"; save(); report(true); post("bos"); post("manual"); return "end"; }          // sepette ilerlenecek ürün yok: "Devam et" gösterilmez
     // Adet: sepet boşaltılarak başlandı; her ürün bir kez eklendi. Mağazanın sepetindeki toplam adet bundan farklıysa ödemeye geçilmez.
     var nOk = S.it.filter(function (x) { return x.st === "var" || x.st === "ok" || x.st === "ok?"; }).length, adet = await adetDenetle(nOk);
     if (adet) { S.step = "done"; save(); note("adet tutmadi: " + adet); banner(adet + ". Sepetini kontrol et.", "bad"); post("stuck"); post("manual"); return "end"; }
@@ -1360,7 +1361,7 @@ window.DIPBU_DRV = function (CFG) {
       if (CFG.onay === 0) { done.set(c, 1); note("sozlesme kutusu kullaniciya birakildi"); return; }
       // Kart adımındaki satış sözleşmesi onayı siparişin son onayıdır: kullanıcı ödemeyi yaparken kendisi işaretler
       if (/mesafeli|on bilgilendirme|satis sozlesmesi/.test(lab) && (payReady() || siparisVar())) return;
-      note("kutu isaretlendi (izin " + (CFG.onay === 1 ? "acik" : "sorulmamis") + "): " + lab.replace(/\s+/g, " ").trim().slice(0, 90));
+      note("kutu isaretlendi (izin " + (CFG.onay === 1 ? "acik" : "sorulmamis") + "): " + lab.replace(/\s+/g, " ").trim().slice(0, 165));
       done.set(c, 1); c.click(); if (!c.checked) { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }
     });
   }

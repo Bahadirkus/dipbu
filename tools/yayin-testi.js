@@ -301,16 +301,16 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
           const ss = {}, yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) });
           const f = async (u, o) => o && o.method === "POST" ? yanit({ errors: { non_field_errors: [hata] } }, 400) : yanit({ context_list: [{ page_name: "IndexPage", page_context: {} }] });
           const AF = Object.getPrototypeOf(async function () {}).constructor;
-          await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null });
+          await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript.replace(/"onay":0/, '"onay":1'))(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null });
           return ss.dipbuUye || "";
         };
         bak("sepet: 'telefon kayıtlı' yanıtı tanınır, başka hata karışmaz", (await misafir("Bu telefon numarası sistemimizde kayıtlıdır")) === "1" && (await misafir("Geçersiz istek")) === "");
         // Ayrı izin kutusu gelmeden kaydedilen adreste (onay alanı yok) izin yok sayılır: mağazanın kutuları kullanıcıya bırakılır
         bak("sepet: izin sorulmamış adreste zorunlu kutular kullanıcıya bırakılır", !/"onay":1/.test(k.acilan[0].fill + k.acilan[0].checkoutScript) && /"onay":0/.test(k.acilan[0].checkoutScript) && (k.acilan[0].fill.match(/"onay":0/g) || []).length >= 2, (k.acilan[0].fill.match(/"onay":./g) || []).join());
         // Zorunlu kutuları bize bırakmayan (onay 0) kullanıcıda misafir formu arkadan gönderilmez: kutular sayfada kendisine sorulur
-        { let post = 0; const AF = Object.getPrototypeOf(async function () {}).constructor, src = k.acilan[0].checkoutScript, src0 = src.replace(/("adres":"[^"]*","pk":"[^"]*")/, '$1,"onay":0');
+        { let post = 0; const AF = Object.getPrototypeOf(async function () {}).constructor, src = k.acilan[0].checkoutScript, src0 = src;
           const r = await new AF("fetch", "document", "sessionStorage", src0)(async (u, o) => { if (o && o.method === "POST") post++; return { status: 200, text: async () => JSON.stringify({ context_list: [{ page_name: "IndexPage", page_context: {} }] }) }; }, { cookie: "" }, { setItem() {}, removeItem() {}, getItem: () => null });
-          bak("sepet: zorunlu kutular kullanıcıdaysa misafir formu arkadan gönderilmez", src0 !== src && post === 0 && JSON.parse(r).stop === "onay", r + " " + post); }
+          bak("sepet: zorunlu kutular kullanıcıdaysa misafir formu arkadan gönderilmez", post === 0 && JSON.parse(r).stop === "onay", r + " " + post); }
         // GAP: aynı adres ikinci kez "zaten mevcut" denirse adres başlığı değiştirilip bir kez daha denenir, sonra durulur
         const adresTekrar = async kabul => {
           const ss = {}, basliklar = [], kargo = [], yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) }), sf = (...n) => ({ context_list: n.map(x => ({ page_name: x, page_context: { country: { pk: 1 }, addresses: [], shipping_options: [{ pk: 4, name: "Mağazadan Teslim", shipping_amount: "0.00" }, { pk: 6, name: "Ertesi Gün", shipping_amount: "149.99" }, { pk: 5, name: "Standart", shipping_amount: "99.99" }] } })) });
@@ -322,7 +322,7 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
             return yanit(sf("AddressSelectionPage"));
           };
           const AF = Object.getPrototypeOf(async function () {}).constructor;
-          const c = JSON.parse(await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript)(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null }));
+          const c = JSON.parse(await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript.replace(/"onay":0/, '"onay":1'))(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null }));
           return { c, basliklar, kargo };
         };
         const g1 = await adresTekrar(true), g2 = await adresTekrar(false);
