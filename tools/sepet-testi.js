@@ -133,8 +133,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     const p = sayfa("https://magaza.test/urun-1" + (kayitMs < 0 ? "" : "?utm_source=reklamaction&transaction_id=abc123"), '<main><h1>Ürün</h1></main>'), t0 = Date.now(); let t1 = 0;
     if (kayitMs > 0) setTimeout(() => { p.w.document.cookie = "tdl_default=" + encodeURIComponent('{"t":"abc123"}'); }, kayitMs);
     p.w.DIPBU_DRV({ run: "tk" + ad, store: "x", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
-    while (!t1 && Date.now() - t0 < 9000) { await bekle(100); if (p.w.__dipbuNext) t1 = Date.now() - t0; }
-    bak("komisyon takibi: " + ad, t1 >= enAz && t1 > 0 && t1 < enCok + 1500, t1 + " " + (p.w.__dipbuLog || []).join("|")); p.w.close();
+    while (!t1 && Date.now() - t0 < 14000) { await bekle(100); if (p.w.__dipbuNext) t1 = Date.now() - t0; }
+    // Süre sınırı sürücünün kendi ölçtüğü beklemede aranır; duvar saati yoğun makinede oynar (25 Aralık 2026: 8.000 sınırında 8.017 ms, bütün yayını durduruyordu)
+    const olculen = +(/gorulmedi: (\d+) ms/.exec((p.w.__dipbuLog || []).join("|")) || [])[1] || 0;
+    bak("komisyon takibi: " + ad, t1 >= enAz && t1 > 0 && t1 < enCok + 6000 && olculen <= enCok && (kayitMs !== 0 || olculen >= enAz), t1 + " " + (p.w.__dipbuLog || []).join("|")); p.w.close();
   })());
   // Taç (23 Aralık): ölçü düğmesi aynı sayfayı yeniden açıyor. Bir kez basıldıktan sonra mağaza seçili bedeni yazıyorsa yeniden basılmaz, sepete eklenir; başka beden yazıyorsa yine basılır; hiç oturmuyorsa durur
   for (const [yazan, bs, bas_, ekle] of [["Tek Kişilik", 1, 0, 1], ["Tek Kişilik", 0, 1, 1], ["Çift Kişilik", 1, 1, 1], ["Çift Kişilik", 6, 0, 0]]) is.push((async () => {

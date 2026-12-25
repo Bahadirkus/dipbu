@@ -79,6 +79,9 @@ jobs:
           echo "::warning::Eski sürümler alınamadı, bu yayında denenmeyecek"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Fiyat hattı testleri (güncellemede koşanların aynısı; yayında yeniden koşmaz)
+        if: github.event_name == 'pull_request'
+        run: bash tools/feed/testler.sh
       - name: Hızlı denetimler ve günün kombini
         run: |
           node --check assets/app.js
