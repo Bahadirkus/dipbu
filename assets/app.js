@@ -2545,6 +2545,11 @@
     }
     if (!x && RN[id] && RN[id].kat) katNot(RN[id], true);   // renk seçiminden (ya da geri/ileri ile) gelindi
     if (!x) { const su = Object.keys(katSnap).find(u => pidOf(u) === id); if (su) { x = katCanli(su); if (!x && katBekliyor(su)) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; } }
+    const so = x ? null : sipUrun(id);      // geçmiş siparişten: katalogda aranır, yoksa kayıttaki hâli gösterilir
+    if (so) {
+      x = katCanli(so.u); if (!x && katBekliyor(so.u)) return { noTab: true, html: appbarBack("Ürün", "#/siparisler") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' };
+      if (!x) return katBilinmez(so.u) ? { noTab: true, html: appbarBack("Ürün", "#/siparisler") + yuklenemedi("Ürün yüklenemedi") } : scrSipYok(so);
+    }
     if (!x) { x = gizliId(id); if (x === undefined) return { noTab: true, html: appbarBack("Ürün", "#/") + '<p class="count" style="padding-top:18px">Ürün yükleniyor…</p>' }; }
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
     if (!x) dusenYok(id); else { if (DUSEN === id) DUSEN = ""; bilFiyatBak(x); }
@@ -2635,7 +2640,7 @@
   Object.keys(SIPB).forEach(s => { const b = SIPB[s]; if (!b || !Array.isArray(b.l) || Date.now() - b.t > 7 * 864e5) delete SIPB[s]; });   // bir hafta cevaplanmayan soru kalkar
   const sipBekKaydet = () => save("ir-sip-bek", SIPB);
   const sipSil = s => { if (SIPB[s]) { delete SIPB[s]; sipBekKaydet(); } };
-  const sipAc = (s, rows) => { sipSil(s); SIPA = { s, odeme: 0, tamam: null, l: rows.map(r => ({ u: r.x.u, sz: r.c.sz || "", n: r.x.n, img: r.x.img || "", b: bAdX(r.x) })) }; };
+  const sipAc = (s, rows) => { sipSil(s); SIPA = { s, odeme: 0, tamam: null, l: rows.map(r => ({ u: r.x.u, sz: r.c.sz || "", n: r.x.n, img: r.x.img || "", b: bAdX(r.x), p: r.x.p || "", g: (r.x.g || []).length === 1 ? r.x.g[0] : "" })) }; };
   const urlYol = u => { try { return decodeURIComponent(new URL(u, "https://x").pathname).toLowerCase().replace(/\/+$/, ""); } catch (e) { return String(u); } };
   // Mağazanın sepetine girdiği görülen ürünler; eklenemeyen ürün sipariş edilmiş sayılmaz, Dipbu sepetinde kalır
   const sipGiren = () => {
@@ -2659,16 +2664,33 @@
     if (j.d === "tamam" && (SIPA.odeme || j.y && no) && autoRes && autoRes.items && l.length) { sipYaz(SIPA.s, no, l); SIPA.tamam = { no, id: (SIP[0] || {}).id }; }
     else if (j.d === "tamam" || j.d === "belki") sipBekle();
   }
-  const sipSoru = s => '<div class="sip-soru"><b>' + esc(BRANDS[s].name) + ' siparişini verdin mi?</b><button class="cbtn" data-sip-hayir="' + esc(s) + '">Hayır</button><button class="cbtn koyu" data-sip-evet="' + esc(s) + '">Evet</button></div>';
-  const sipAcik = gr => Object.keys(SIPB).filter(s => BRANDS[s] && !gr[s]).map(s => '<section class="cgroup">' + sipSoru(s) + "</section>").join("");      // ürünü sepetten elle çıkarılmış mağazanın sorusu
-  const sipLink = () => SIP.length ? '<a class="cgecmis" href="#/siparisler">Geçmiş siparişler' + I.chev + "</a>" : "";
+  // Her düğme ne olacağını da yazar: "Evet / Hayır" tek başına anlaşılmıyordu (Bahadır, 25 Aralık 2026)
+  const sipSoru = (s, baslik, sonraki) => (baslik ? '<h2 id="sheet-t">' + esc(BRANDS[s].name) + " siparişini tamamladın mı?</h2>" : '<b class="sip-bas">' + esc(BRANDS[s].name) + " siparişini tamamladın mı?</b>") +
+    '<div class="sip-soru"><button class="sip-cvp koyu" data-sip-evet="' + esc(s) + '"><b>Evet, sipariş verdim</b><small>' + (sonraki ? "Sıradaki mağaza açılır: " + esc(BRANDS[sonraki].name) : "Geçmiş siparişlere taşınır") + "</small></button>" +
+    '<button class="sip-cvp" data-sip-hayir="' + esc(s) + '"><b>Hayır, vermedim</b><small>Ürünler sepette kalır</small></button></div>';
+  const sipAcik = gr => Object.keys(SIPB).filter(s => BRANDS[s] && !gr[s]).map(s => '<section class="cgroup sip-tek">' + sipSoru(s) + "</section>").join("");      // ürünü sepetten elle çıkarılmış mağazanın sorusu
+  const sipFoto = l => l.filter(x => x.img).slice(0, 3).map(x => '<img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">').join("");
+  const sipGun = o => { const t = new Date(o.t); return fDay(t) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
+  // Sepetteki giriş: son siparişin ürünleri, mağazası ve günü yazan kart
+  const sipLink = () => { const o = SIP[0]; if (!o) return ""; const f = sipFoto(SIP.reduce((l, y) => l.concat(y.l || []), []));
+    return '<a class="sip-kart" href="#/siparisler"><span class="sip-foto" aria-hidden="true">' + (f || "<i>" + I.bag + "</i>") + '</span><span class="sip-yazi"><b>Geçmiş siparişler</b><small>Son sipariş: ' + esc(BRANDS[o.s] ? BRANDS[o.s].name : o.s) + ", " + sipGun(o) + "</small></span>" + I.chev + "</a>"; };
+  const sipProfil = () => { if (!SIP.length && !(NATIVE && NP.StoreCart)) return ""; const f = SIP.length ? sipFoto((SIP[0].l || []).slice(0, 1)) : "";
+    return '<section class="section"><div class="p-card pr-grup"><a class="p-row gal-satir" href="#/siparisler"><i class="gal-yuz" aria-hidden="true">' + I.bag + f + "</i><span>Geçmiş siparişler</span>" + (SIP.length ? '<small class="gal-say">' + SIP.length + "</small>" : "") + I.chev + "</a></div></section>"; };
+  // Geçmiş siparişteki ürün: satıştaysa kendi sayfası, listeden kalktıysa sipariş kaydındaki hâli açılır
+  const sipUrun = id => { for (const o of SIP) for (const x of o.l || []) if (pidOf(x.u) === id) return Object.assign({ s: o.s }, x); return null; };
+  function scrSipYok(x) {
+    return { noTab: true, title: x.n || "Ürün", html: appbarBack(BRANDS[x.s] ? BRANDS[x.s].name : "Ürün", "#/siparisler") + '<article class="it"><div class="it-img">' + (BRANDS[x.s] ? logoOpen(x.s, " lg") + "</span>" : "") +
+      (x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(x.n || "") + '" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add(\'ld\')" onerror="this.remove()">' : "") + '</div><div class="it-main"><h2 class="it-name">' + esc(x.n || "") + "</h2>" +
+      (x.sz && !yerTutucu(x.sz) ? '<p class="note sip-not">Aldığın ' + esc((x.b || "Beden").toLocaleLowerCase("tr-TR")) + ": " + esc(x.sz) + "</p>" : "") + '<p class="note sip-not">Bu ürün artık satışta görünmüyor.</p>' +
+      (PMAP[x.p] ? '<a class="btn accent block" href="#/urun/' + esc(x.p) + (WHO.some(w => w[0] === x.g) ? "/" + esc(x.g) : "") + '">Benzer ürünlere bak</a>' : BRANDS[x.s] ? '<a class="btn accent block" href="#/marka/' + esc(x.s) + '">' + esc(BRANDS[x.s].name) + " ürünlerine bak</a>" : "") + "</div></article>" };
+  }
   function scrSiparis() {
     const head = appbarBack("Geçmiş siparişler", "#/profil");
     if (!SIP.length) return { tab: "", html: head + empty("", "Henüz siparişin yok", "Uygulamadan verdiğin siparişler burada görünür.", "#/", "Ürünlere göz at") };
-    return { tab: "", html: head + SIP.map(o => { const t = new Date(o.t), ad = BRANDS[o.s] ? esc(BRANDS[o.s].name) : esc(o.s);
-      return '<section class="cgroup"><h3>' + (BRANDS[o.s] ? '<a class="cstore" href="#/marka/' + esc(o.s) + '">' + logoOpen(o.s, " sm") + "</span>" + ad + I.chev + "</a>" : ad) + '<span class="n">' + fDay(t) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "") + "</span></h3>" +
+    return { tab: "", html: head + SIP.map(o => { const ad = BRANDS[o.s] ? esc(BRANDS[o.s].name) : esc(o.s);
+      return '<section class="cgroup"><h3>' + (BRANDS[o.s] ? '<a class="cstore" href="#/marka/' + esc(o.s) + '">' + logoOpen(o.s, " sm") + "</span>" + ad + I.chev + "</a>" : ad) + '<span class="n">' + sipGun(o) + "</span></h3>" +
         (o.no ? '<p class="cteklif">Sipariş no: ' + esc(o.no) + "</p>" : "") +
-        (o.l || []).map(x => '<div class="crow"><span class="cimg">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + '</span><span class="cbody"><b>' + esc(x.n || "") + "</b>" + (x.sz && !yerTutucu(x.sz) ? '<span class="cmeta">' + esc(x.b || "Beden") + " " + esc(x.sz) + "</span>" : "") + "</span></div>").join("") +
+        (o.l || []).map(x => '<div class="crow"><span class="cimg">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + '</span><span class="cbody"><b><a class="cad" href="#/dipbu?p=' + pidOf(x.u) + '">' + esc(x.n || "") + "</a></b>" + (x.sz && !yerTutucu(x.sz) ? '<span class="cmeta">' + esc(x.b || "Beden") + " " + esc(x.sz) + "</span>" : "") + "</span></div>").join("") +
         '<div class="sip-alt"><button class="cbtn" data-sip-sil="' + esc(o.id) + '">Sil</button><button class="cbtn" data-sip-geri="' + esc(o.id) + '">Sepete geri al</button></div></section>'; }).join("") +
       '<p class="note cdip">Kargo, iade ve değişim için mağazaya başvur. Bu liste yalnızca bu cihazda durur.</p>' };
   }
@@ -2942,8 +2964,8 @@
     const nOk = rows.filter(r => r.ok).length;
     return { tab: "sepet", html: head +
       (odeme ? '<button class="cadres" data-adr-liste><span>Teslimat adresi</span><b>' + (addr ? esc(adrAd(addr)) : "Ekle") + "</b>" + I.chev + "</button>" : "") +
-      sipAcik(groups) + kartlar + (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
-      '<p class="note cdip">Ürünü mağaza satar, ödemeyi mağazada yaparsın. Fiyat ve stok değişebilir.</p>' + sipLink() +
+      sipLink() + sipAcik(groups) + kartlar + (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
+      '<p class="note cdip">Ürünü mağaza satar, ödemeyi mağazada yaparsın. Fiyat ve stok değişebilir.</p>' +
       (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [belirsiz && !olasi ? "+ kargo" : "", olasi ? (belirsiz ? "kargo ve mağaza indirimi hariç" : "mağaza indirimi hariç") : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
         (coklu ? '<button class="btn accent cikili" data-sira-basla>' + (odeme ? "Sırayla öde" : "Sırayla sepete git") + " <small>" + (odeme && odeme < sirada.length ? odeme + " ödeme, " + (sirada.length - odeme) + " sepet" : sirada.length + " mağaza") + "</small></button>" : cubuk) + "</div></div>" : "") };
   }
@@ -3229,6 +3251,8 @@
       '<button class="btn block ghost" data-sira-yeniden>' + esc(BRANDS[sira.l[sira.i]].name) + " mağazasını yeniden aç</button>" +
       '<button class="btn block ghost" data-sira-bitir>' + (son ? "Kapat" : "Şimdilik bitir") + "</button>";
   }
+  // Sırada açılabilecek mağaza kaldıysa adı (sepetten çıkan ya da stoktan düşen atlanır)
+  const siraKalan = () => { if (!sira) return ""; const v = siraMagazalar(); return sira.l.slice(sira.i + 1).find(s => v.indexOf(s) >= 0) || ""; };
   function siraGit(adim) {
     if (!sira) return;
     // Arada sepetten çıkarılan ya da stoktan düşen mağaza atlanır
@@ -3292,23 +3316,30 @@
       .catch(() => toast("Mağaza sayfası açılamadı"));
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
-  // "Siparişin alındı" penceresinin altı: sıradaki mağaza varsa o, yoksa kapat
-  const sipAlt = sirada => { const son = !sirada || sira.i + 1 >= sira.l.length;
-    return (son ? "" : '<button class="btn accent block" data-sira-sonraki>Sıradaki: ' + esc(BRANDS[sira.l[sira.i + 1]].name) + " (" + (sira.i + 2) + "/" + sira.l.length + ")</button>") +
-      '<button class="btn block ' + (son ? "accent" : "ghost") + '" data-go="#/siparisler">Geçmiş siparişler</button><button class="btn block ghost" data-sira-bitir>' + (son ? "Kapat" : "Şimdilik bitir") + "</button>"; };
+  /* Sipariş verildi. Sırayla ödemede mağaza kaldıysa akıştan çıkılmaz: soruya cevap verildiyse (gec) sıradaki açılır, onay kendiliğinden
+     görüldüyse sıradaki sorulur. Mağaza kalmadıysa sormadan Geçmiş siparişler açılır */
+  function sipBitti(sirada, yazi, gec) {
+    const y = sirada ? siraKalan() : "";
+    if (y && gec) { siraGit(1); return; }
+    if (y) { openSheet('<h2 id="sheet-t">' + esc(yazi) + '</h2><p>Geçmiş siparişlere taşındı.</p><button class="btn accent block" data-sira-sonraki>Sıradaki: ' + esc(BRANDS[y].name) + " (" + (sira.l.indexOf(y) + 1) + "/" + sira.l.length + ')</button><button class="btn block ghost" data-sira-bitir>Şimdilik bitir</button>'); return; }
+    sira = null; closeSheet(true); toast(yazi); if (routeNow().indexOf("#/siparisler") === 0) render(); else go("#/siparisler");
+  }
   function autoDone() {      // mağaza ekranı kapanınca: neyin eklendiğini, neyin eklenemediğini olduğu gibi göster
     const A = SIPA, s = autoStore, r = autoRes; autoStore = ""; SIPA = null; const sirada = !!sira && sira.l[sira.i] === s;
     if (A && A.tamam) {        // onay sayfası görüldü: ürünler geçmişe geçti
       if (routeNow().indexOf("#/sepet") === 0) render();
       const kalan = cart.filter(c => A.l.some(x => x.u === c.u && x.sz === (c.sz || ""))).length;
-      openSheet('<h2 id="sheet-t">Siparişin alındı</h2><p>' + esc(BRANDS[A.s].name) + (A.tamam.no ? ", sipariş no " + esc(A.tamam.no) : "") + "." + (kalan ? " Eklenemeyen " + kalan + " ürün sepetinde duruyor." : "") + "</p>" + sipAlt(sirada)); return;
+      sipBitti(sirada, "Siparişin alındı" + (kalan ? ", eklenemeyen " + kalan + " ürün sepetinde" : "")); return;
     }
-    const soru = A && SIPB[A.s] ? sipSoru(A.s) : "";
+    const soru = !!A && !!SIPB[A.s];
     if (soru && routeNow().indexOf("#/sepet") === 0) render();      // pencere cevapsız kapanırsa soru sepette durur
-    if (s && sirada && !(r && r.items)) {
-      openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2>" + (soru || "<p>Sonuç okunamadı. Mağazanın sepetini kontrol et.</p>") + siraAlt()); return;
+    if (soru) {      // tek iş sorulur; eklenemeyen ürün varsa yazılır, sıradaki mağaza cevaptan sonra gelir
+      const y = ((s && r && r.items) || []).filter(i => !i.ok).length;
+      openSheet(sipSoru(A.s, true, sirada ? siraKalan() : "") + (y ? '<p class="cnote">' + y + " ürün mağazanın sepetine eklenemedi, Dipbu sepetinde duruyor.</p>" : "")); return;
     }
-    if (soru && !(s && r && r.items)) { openSheet('<h2 id="sheet-t">' + esc(BRANDS[A.s].name) + "</h2>" + soru + '<button class="btn block ghost" data-close-sheet>Kapat</button>'); return; }
+    if (s && sirada && !(r && r.items)) {
+      openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>Sonuç okunamadı. Mağazanın sepetini kontrol et.</p>" + siraAlt()); return;
+    }
     if (!s || !r || !r.items) return;
     if (r.total != null && routeNow().indexOf("#/sepet") === 0) render();      // mağazada okunan tutar sepete yazılır
     const kf = urlYol;
@@ -3317,7 +3348,7 @@
     const bad = r.items.filter(i => !i.ok), ok = r.items.length - bad.length;
     openSheet('<h2 id="sheet-t">' + esc(BRANDS[s].name) + "</h2><p>" + r.items.length + " üründen " + ok + " tanesi sepete eklendi." + (r.total != null && ok ? " Mağaza sepet tutarı: " + tlx(+r.total) + "." : "") + "</p>" +
       (bad.length ? '<ol class="steps">' + bad.map(i => '<li class="step"><div class="step-b"><p>' + esc(by[i.u] ? by[i.u].n : i.u) + (i.sz && !yerTutucu(i.sz) ? ", beden " + esc(i.sz) : "") + "</p><small>" + esc(i.err || "Eklenemedi") + "</small></div></li>").join("") + "</ol>" : "") +
-      (soru || '<p class="cnote">Sipariş verdiysen ürünleri Dipbu sepetinden çıkarabilirsin.</p>') + (sirada ? siraAlt() : '<button class="btn block ghost" data-close-sheet>Kapat</button>'));
+      '<p class="cnote">Sipariş verdiysen ürünleri Dipbu sepetinden çıkarabilirsin.</p>' + (sirada ? siraAlt() : '<button class="btn block ghost" data-close-sheet>Kapat</button>'));
   }
   if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
     // Sürücüye devredilen denemenin ilk (boş) sonucu rapor sayılmaz; sürücünün kendi raporu gelince o yazılır
@@ -8776,7 +8807,7 @@
       '<section class="section"><h2 class="pr-baslik">Kişilerim</h2><div class="p-card pr-grup">' +
           KISILER.map(k => '<a class="p-row" href="#/kisi/' + esc(k.id) + '">' + kisiYuz(k) + "<span><b>" + esc(k.ad) + "</b><br><small>" + esc(kisiOzet(k)) + "</small></span>" + I.chev + "</a>").join("") +
           '<a class="p-row" href="#/kisi/yeni"><i class="kisi-yuz arti" aria-hidden="true">' + I.plus + "</i><span>" + (KISILER.length ? "Yeni kişi ekle<br><small>Eşin, çocuğun ya da bir yakının için" : "Kendini ekle<br><small>Beden, ölçü ve avatar") + "</small></span>" + I.chev + "</a>" +
-        "</div></section>" + (SIP.length || NATIVE && NP.StoreCart ? '<section class="section"><div class="p-card pr-grup"><a class="p-row" href="#/siparisler"><span>Geçmiş siparişler</span>' + (SIP.length ? '<small class="gal-say">' + SIP.length + "</small>" : "") + I.chev + "</a></div></section>" : "") + adresBolum() +
+        "</div></section>" + sipProfil() + adresBolum() +
         (UYE && HAK && HAK.plus && PUSH ? '<section class="section"><h2 class="pr-baslik">Alışveriş</h2>' + hakBolum() + "</section>" : UYE ? hakBolum() : "") +
       bilBolum() + hesapBolum() +
       '<section class="section"><div class="p-card pr-grup">' +
@@ -9692,10 +9723,9 @@
     }
     if (d.sipEvet || d.sipHayir) {
       const s = d.sipEvet || d.sipHayir, b = SIPB[s], pen = !!t.closest("#sheet"), sirada = pen && !!sira && sira.l[sira.i] === s;
-      if (d.sipEvet && b) sipYaz(s, "", b.l); else sipSil(s);
-      if (pen && d.sipEvet) openSheet('<h2 id="sheet-t">Geçmiş siparişlere eklendi</h2>' + sipAlt(sirada));
-      else if (sirada) t.closest(".sip-soru").remove(); else if (pen) closeSheet();
-      else if (d.sipEvet) toast("Geçmiş siparişlere eklendi");
+      if (d.sipEvet) { if (b) sipYaz(s, "", b.l); sipBitti(sirada, "Geçmiş siparişlere taşındı", true); return; }
+      sipSil(s);
+      if (sirada && siraKalan()) openSheet('<h2 id="sheet-t">Ürünler sepetinde</h2>' + siraAlt()); else if (pen) { if (sirada) sira = null; closeSheet(); }
       soft(); return;
     }
     if (d.sipSil || d.sipGeri) {
