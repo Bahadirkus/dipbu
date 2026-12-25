@@ -34,7 +34,7 @@ import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "13";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
+const ISTEM_SURUM = "14";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_KIRP_GK = 0.15, BAS_ROL = /^(ust|dis|ceket)$/;
