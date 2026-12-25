@@ -23,6 +23,8 @@ function adaylar(sozluk, trendler, cins, gun, kul) {
     ((s.kur || {})[cins] || []).forEach((r, i) => l.push({ s, t, r, i, p: (kul.trend[s.id] || 0) * 100 + (kul.tarif[s.id + i] || 0) * 40 - Math.min(5, (t.kaynaklar || []).length) * 4 + (tohum(gun + cins + s.id + i) % 30) })); }
   return l.sort((a, b) => a.p - b.p);
 }
+// Manken görselinde çoğu kez yanlış çizilen ayrıntılar (23-25 Aralık 2026 denetimleri): trendin kendi parçası değilse seçilmez
+const ZOR = /\b(kemerli|kusakli|tokali|zincirli?|toka detayli|gold detayli|metal detayli|tasli|puskullu|asimetrik)\b/;
 function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   const P = T.renkler(), bit = r => { const i = P.indexOf(r); return i < 0 ? 0 : 1 << i; }, CB = CANLI.reduce((m, r) => m | bit(r), 0);
   const gor = W.PRODUCT_SEEN || {}, simdi = Date.now(), taze = s => gor[s] && simdi - new Date(gor[s] + ":00+03:00").getTime() <= TAZE_SAAT * 3600e3;
@@ -39,7 +41,7 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
     for (const r of izin || [""]) {
       const pc = { kategori: kat, arama: (r ? RENK_AD[r] + " " : "") + tur, renk: r, yok: "", o: (ek.o === undefined ? A.r.o : ek.o) || undefined, m, sade: 0, ana: true }, a = T.aday(pc, cins); if (a === null) return null;
       const izinBit = izin ? izin.reduce((t, q) => t | bit(q), 0) : ~0;
-      a.forEach(c => { if ((izin && (!c.rk || (c.rk & ~(izinBit | (ek.desen ? ~0 : 0))))) || !taze(c.s) || KOTU.test(c.ad)) return;
+      a.forEach(c => { if ((izin && (!c.rk || (c.rk & ~(izinBit | (ek.desen ? ~0 : 0))))) || !taze(c.s) || KOTU.test(c.ad) || (!ek.t && ZOR.test(c.ad))) return;
         if (izin) { const sz = soz(c.metin); if (!(sz & c.rk) || (!ek.desen && (sz & ~c.rk & ~izinBit))) return; }
         if (!BEDENSIZ.has(kat) && c.sz < EN_AZ_BEDEN) return;
         if (ek.ad && !ek.ad.test(ek.t && /renk/.test(A.s.tur) ? c.metin : c.ad)) return; if ((yok && yok.test(c.metin)) || (kat === "triko" && KAZAK_OLMAZ.test(c.ad))) return; if (yagmur && /\bsuet\b/.test(c.ad)) return;

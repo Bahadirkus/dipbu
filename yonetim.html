@@ -169,9 +169,11 @@
     var Y = { mankende: "Mankende gör", kendinde: "Kendinde gör", ai: "Dipbu AI" }, N = { uygunsuz: "Uygunsuz", yanlis: "Hatalı", diger: "Diğer" };
     return "<h2>Bildirilen yapay zekâ sonuçları</h2>" + tablo(["Tarih", "Yer", "Neden", "Ürünler"], B.l.map(function (r) { return [tarih(r.t), Y[r.yer] || "–", N[r.neden] || "–", r.urunler.map(esc).join("<br>") || "–"]; }), "Bildirim yok.", [1, 2, 3]);
   }
+  var KB_EK = { "bag or bag strap": "fazla çanta", scarf: "fazla atkı", hat: "fazla şapka", gloves: "eldiven", "wristband or watch": "kol saati", sunglasses: "gözlük", necklace: "kolye" };
+  var kbFark = function (k) { return esc(k.fark.map(function (f) { return ((KB_ROL[f.rol] || "") + " " + f.ne.map(function (n) { return KB_EK[n] || n; }).join(", ")).trim(); }).join("; ")); };
   function kombinKart(x) {
     var k = x.k, ok = k && k.durum === "ok", P = x.parcalar, r = ok ? API.replace("/hak/yonetim", "/manken/") + esc(k.anahtar) + ".jpg" : "";
-    var ne = ok ? '<span class="iyi">Görsel ürünlere uyuyor</span>' : !k ? "<span>Görsel sırada</span>" : '<span class="eksi">' + (k.elle ? "Görseli kaldırdın" : "Görsel uymadı: " + esc(k.fark.map(function (f) { return ((KB_ROL[f.rol] || "") + " " + f.ne.join(", ")).trim(); }).join("; "))) + "</span>";
+    var ne = ok ? '<span class="iyi">' + (k.fark && k.fark.length ? "Görselde küçük fark: " + kbFark(k) : "Görsel ürünlere uyuyor") + "</span>" : !k ? "<span>Görsel sırada</span>" : '<span class="eksi">' + (k.elle ? "Görseli kaldırdın" : "Görsel uymadı: " + kbFark(k)) + "</span>";
     return '<div class="kombin">' + (ok ? '<a href="' + r + '" target="_blank" rel="noopener"><img src="' + r + '" loading="lazy" alt="' + esc(x.ad) + '"></a>' : '<div class="kurun">' + P.slice(0, 4).map(function (p) { return kbUrl(p.img) ? '<img src="' + kbUrl(p.img) + '" loading="lazy" alt="">' : ""; }).join("") + "</div>") +
       "<small>" + new Date(x.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }) + ", " + (x.cins === "kadin" ? "kadın" : "erkek") + "</small><b>" + esc(x.ad) + "</b>" + (x.cumle ? "<p>" + esc(x.cumle) + "</p>" : "") + "<p>" + ne + "</p><ul>" +
       P.map(function (p) { return "<li>" + (kbUrl(p.u) ? '<a href="' + kbUrl(p.u) + '" target="_blank" rel="noopener">' + esc(p.n) + "</a>" : esc(p.n)) + " <span>" + tl(p.f) + "</span></li>"; }).join("") + "</ul><p><b>Toplam " + tl(P.reduce(function (t, p) { return t + (+p.f || 0); }, 0)) + "</b></p>" +
