@@ -4298,7 +4298,8 @@
   /* iPhone'da klavye açılınca sayfa kısalmaz, görünen alan aşağı kayar: üstte duran başlık saatin altına giriyordu. Klavye açıkken o kadar aşağı alınır. */
   if (PLATFORM === "ios" && window.visualViewport) {
     const V = window.visualViewport, kok = document.documentElement; let son = 0, sira = 0;
-    const bak = () => { sira = 0; const a = document.activeElement, y = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && V.scale < 1.02 ? Math.max(0, Math.round(V.offsetTop)) : 0;
+    const bak = () => { sira = 0; const a = document.activeElement, yaz = !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && V.scale < 1.02, y = yaz ? Math.max(0, Math.round(V.offsetTop)) : 0;
+      kok.classList.toggle("klavye", yaz && V.height < kok.clientHeight - 150);      // alttaki menü klavyenin üstünde, ekranın ortasında kalmasın
       if (y === son) return; son = y; kok.classList.toggle("kaymis", y > 0); kok.style.setProperty("--kay", y + "px"); };
     const iste = () => { if (!sira) sira = requestAnimationFrame(bak); };
     V.addEventListener("resize", iste); V.addEventListener("scroll", iste); addEventListener("scroll", iste, { passive: true });

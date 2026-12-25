@@ -2294,7 +2294,7 @@ button.cadres{width:calc(100% - 32px);text-align:left}
 .kaymis .appbar,.kaymis .lbar,.kaymis .fbar{transform:translateY(var(--kay))}
 .fs-head.duz{padding:0;border:0}
 .fs-head.duz .clear-btn{margin-right:-8px}
-/* Android uygulamasında klavye açıkken alttaki çubuklar görünmez (app.js, PLATFORM === "android") */
+/* Uygulamada klavye açıkken alttaki çubuklar görünmez (app.js, html.klavye) */
 html.klavye{--tabbar-h:0px}
 .klavye .tabbar,.klavye .actionbar{display:none}
 .klavye input,.klavye textarea{scroll-margin:72px 0 16px}
@@ -2334,7 +2334,7 @@ html.klavye{--tabbar-h:0px}
 .pano-ik{display:flex;margin-right:-8px}
 .pano-ik .icon-btn{width:40px;height:40px}
 .pano-ik .icon-btn svg{width:21px;height:21px}
-.pano-ik .icon-btn.on svg{fill:currentColor}
+.pano-ik .icon-btn.on svg{fill:currentColor;stroke:currentColor}
 .pano-k .pano-top{align-self:baseline;text-align:right}
 .pano-k .pano-top b{font-size:18px}
 .pano-k .pano-not{display:block;margin:0;padding:0 14px 14px}

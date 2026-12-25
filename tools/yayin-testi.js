@@ -528,6 +528,17 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     const i4 = [], e = await ac1(jean, null, [], i4); await tikla(e.t, "[data-av-urun]", 1800); const e1 = yazi(e.t); await tikla(e.t, "#sheet [data-av-giris]", 400);
     bak("ürün sayfası: girişsiz Plus bilgisini görür, giriş ekranına geçer, istek gitmez", i4.length === 0 && /Ürünü kendi avatarının üstünde/.test(e1), e1 + " | " + yazi(e.t)); e.t.w.close();
   } });
+  /* iPhone uygulamasında klavye açıkken alttaki menü ekranın ortasında kalıyordu (25 Aralık 2026) */
+  bolum(6, async () => {
+    const V = new (class extends EventTarget {})(); Object.assign(V, { height: 844, offsetTop: 0, scale: 1 });
+    const t = await ac("/", w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; w.visualViewport = V; w.fetch = async () => { throw new Error("yok"); }; });
+    const kok = t.d.documentElement; Object.defineProperty(kok, "clientHeight", { value: 844, configurable: true });
+    const k = t.d.createElement("input"); t.d.body.appendChild(k); const var_ = () => kok.classList.contains("klavye"), S = [var_()];
+    k.focus(); V.height = 500; V.dispatchEvent(new Event("resize")); await bekle(120); S.push(var_());
+    V.offsetTop = 0; V.dispatchEvent(new Event("scroll")); await bekle(120); S.push(var_());
+    V.height = 844; V.dispatchEvent(new Event("resize")); await bekle(120); S.push(var_());
+    bak("iPhone uygulaması: klavye açıkken alttaki menü görünmez, kapanınca döner", S.join() === "false,true,true,false", S.join()); t.w.close();
+  });
   /* Hesap değişimi ve eskiyen kayıt (24 Aralık 2026: "yeni hesap + eski abonelik" hiç denenmemişti). Her durum gerçek akışla: kilit, avatar ve jeton hep o anki hesabındır */
   bolum(16, async () => { if (katVar) {
     const T0 = Date.now(), HK = o => Object.assign({ plus: false, plusBitis: 0, odeme: false, jeton: 0, hediye: 0, uye: true, manken: { kalan: 3, sinir: 3, ek: 0, yenilenme: T0 + 2e8 }, foto: { kalan: 25, sinir: 25, yenilenme: 0 } }, o || {}), PL = o => HK(Object.assign({ plus: true, plusBitis: T0 + 9e9, manken: { kalan: 100, sinir: 100, ek: 0, yenilenme: T0 + 2e8 } }, o || {}));
