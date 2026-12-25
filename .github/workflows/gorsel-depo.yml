@@ -14,16 +14,12 @@ on:
         description: "olc için mağaza kimliği (katalog dosyalarının öneki, ör. hatemoglu); boşsa listedeki ilk mağaza"
         required: false
         default: ""
-      dal:
-        description: "esitle: yazılacak dal. urun-gorsel-on = yeni mağazayı yayından önce doldur; canlıya girmez, sonraki urun-gorsel eşitlemesi oradan alır"
-        required: false
-        default: "urun-gorsel"
 permissions:
   contents: write
 jobs:
   depo:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,13 +34,10 @@ jobs:
         run: node tools/gorsel-depo.js olc /tmp/kat 20
       - name: Eşitle ve "urun-gorsel" dalına yaz
         if: ${{ inputs.mod == 'esitle' }}
-        env: { DAL: "${{ inputs.dal }}", BUTCE_SN: "3000" }
         run: |
-          case "$DAL" in urun-gorsel|urun-gorsel-on) ;; *) echo "bilinmeyen dal"; exit 1;; esac
           mkdir -p /tmp/depo && cd /tmp/depo && git init -q
           git fetch -q --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" urun-gorsel && git checkout -q FETCH_HEAD -- . || true
-          git fetch -q --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" urun-gorsel-on && git checkout -q FETCH_HEAD -- . || true
           cd "$GITHUB_WORKSPACE" && node tools/gorsel-depo.js esitle /tmp/kat /tmp/depo
           cd /tmp/depo && git add -A
           git -c user.name=dipbu-bot -c user.email=dipbu-bot@users.noreply.github.com commit -qm "Ürün fotoğrafları $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "HEAD:$DAL"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:urun-gorsel

@@ -6687,6 +6687,9 @@
   let MANKEN_DURUM = null;   // { durum: "yukleniyor" | "tamam" | "hata", resim, hata, urunler, kullan }
   try { localStorage.removeItem("ir-manken"); } catch (e) {}   // eski sürümün yerel önbelleği (görseller sunucuda saklanıyor)
   // Mankene gidecek parçalar: giysi, dış giyim, ayakkabı ve çanta (takı ve aksesuar yok); fotoğrafı gösterilebilen ürünler
+  // Fotoğrafı sunucumuza verilmeyen mağazalar: Kendinde gör ve Mankende gör'de yok (api/manken.js ile aynı satır)
+  const GORSELSIZ = /(^|\.)(slazenger\.com\.tr)$/;
+  const gorselVar = u => { try { return !GORSELSIZ.test(new URL(u).hostname); } catch (e) { return false; } };
   function mankenUrunleri(kb, src) {
     const l = [];
     kb.slotlar.forEach((sl, si) => {
@@ -6695,7 +6698,7 @@
       const ad = slotListe(sl, kb, src), x = ad[Math.min(sl.sec || 0, Math.max(0, ad.length - 1))], t = x && katCoz(x);
       if (aks) { r = x ? mnkAksRol(sl.pc.kategori, urunTS(x)[0]) : ""; if (!r || l.some(u => u.rol === r)) return; sira = 100 + MANKEN_AKS[r]; }
       // Aynı ürün iki parçada seçildiyse (ya da aynı fotoğraf) mankene bir kez gider; ikincisi "gösterilmeyen" notunda
-      if (t && t.img && /^https:\/\//.test(t.img) && !l.some(u => u.img === t.img || (t.u && u.u === t.u))) l.push({ sira, rol: r, img: t.img, u: t.u, ad: t.n, b: t.b, k: sl.pc.kategori, si });   // si: panodaki parçanın sırası (gösterilmeyen notu)
+      if (t && t.img && /^https:\/\//.test(t.img) && gorselVar(t.img) && !l.some(u => u.img === t.img || (t.u && u.u === t.u))) l.push({ sira, rol: r, img: t.img, u: t.u, ad: t.n, b: t.b, k: sl.pc.kategori, si });   // si: panodaki parçanın sırası (gösterilmeyen notu)
     });
     l.sort((a, b) => a.sira - b.sira);
     const giysi = l.filter(u => !MANKEN_AKS[u.rol]).slice(0, 6);
@@ -6908,7 +6911,7 @@
   const gkMankenUrunleri = G => { const l = [];
     G.parcalar.forEach(p => { let r = rolBul(p.pc), sira = MANKEN_ROL.indexOf(r);
       if (r === "aks" || r === "taki") { const a = norm(p.n || ""); r = mnkAksRol(p.pc.kategori, turStil(p.pc.kategori, a, a)[0]); sira = r ? 100 + MANKEN_AKS[r] : -1; }
-      if (sira < 0 || l.some(u => u.rol === r || u.img === p.img || (p.u && u.u === p.u)) || !/^https:\/\//.test(p.img || "")) return; l.push({ sira, rol: r, img: p.img, u: p.u, ad: p.n, b: p.b, k: p.pc.kategori }); });
+      if (sira < 0 || l.some(u => u.rol === r || u.img === p.img || (p.u && u.u === p.u)) || !/^https:\/\//.test(p.img || "") || !gorselVar(p.img)) return; l.push({ sira, rol: r, img: p.img, u: p.u, ad: p.n, b: p.b, k: p.pc.kategori }); });
     l.sort((a, b) => a.sira - b.sira); const giysi = l.filter(u => !MANKEN_AKS[u.rol]).slice(0, 6);
     return giysi.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) ? giysi.concat(l.filter(u => MANKEN_AKS[u.rol])) : []; };
   // Görsel: bu cihazda gösterildiyse ya da başkası ürettiyse (varsa sorgusu üretim yapmaz, ücretsiz)
@@ -8318,7 +8321,7 @@
     if (r === "ust" || r === "alt") return set ? "takim" : r;
     return r;
   }
-  const tekVar = x => !!(x && !x.tuk && x.img && /^https:\/\//.test(x.img) && giyilirRol(x.p, x.n, x.g));
+  const tekVar = x => !!(x && !x.tuk && x.img && /^https:\/\//.test(x.img) && gorselVar(x.img) && giyilirRol(x.p, x.n, x.g));
   const tekFiyat = () => avPlus() ? KENDINDE_JETON + " jeton" : "Plus";
   const tekDugme = x => '<button class="btn line it-ken" data-av-urun="' + esc(x.id) + '">Kendinde gör<span class="jt-1">' + tekFiyat() + "</span></button>";
   const kbKisiler = kb => kb.tek ? KISILER.filter(k => avVar(k) && k.k !== "cocuk" && (kb.tek.g || []).includes(k.av.cins)) : avKisiler(kb.cins);
