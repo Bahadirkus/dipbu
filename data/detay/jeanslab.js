@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-25T01:09", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-25T06:13", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/yesil-erkek-pantolon-p-363693": {"im":["D25219.D388.H527-1-251017074932387.jpg","D25219.D388.H527-2-251017074932498.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-sneaker-yujen2-p-378643": {"im":["FMJYU2.FAL12.BLACK-1-260327010032584.jpg","FMJYU2.FAL12.BLACK-2-260327010033737.jpg"]},
   "https://www.jeanslab.com/bej-kadin-kapitone-ceket-p-389029": {"im":["W6YL16.W2891.C1C2-1-260807010102600.jpg","W6YL16.W2891.C1C2-2-260807010102727.jpg"]},

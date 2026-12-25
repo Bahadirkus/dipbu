@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-25T01:09", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-25T06:13", base: "", items: {
   "https://www.flo.com.tr/urun/igor-cc173-trak-mate-90s-w10-siyah-kadin-yagmur-botu-101441911": {"d":"Igor CC173 TRAK MATE 90S (W10 Siyah Kadın Yağmur Botu ile yağmurlu günlerde şıklığını koru. İspanyol kalitesini sunan bu Igor ayakkabı modeli, su geçirmez PVC dokusuyla adımlarını güvene alıyor. 4 cm topuk boyu ve poliüretan tabanı sayesinde konforlu bir yürüyüş yaşatır."},
   "https://www.flo.com.tr/urun/lumberjack-esofman-alti-erkek-antrasit-muline-mb-sb206-tpnt-102696982": {"d":"Şehrin ritmine ayak uyduran Lumberjack kalitesiyle tanışın. Seçkin giyim dünyasının vazgeçilmezi olan bu özel tasarım, aktif anlarda maksimum konfor sunuyor. Esnek polyester ve likra harmanlı örme yapısı sayesinde Eşofman Altı Erkek ANTRASIT MULINE MB SB206 T.PNT, gün boyu hareket özgürlüğünü zirveye taşıyor."},
   "https://www.flo.com.tr/urun/proshot-bona-6fx-siyah-erkek-sneaker-102201951": {"d":"PROSHOT markasının BONA 6FX Siyah Erkek Sneaker'ı, şıklığı ve rahatlığı bir arada sunuyor. Suni deri dış yüzeyi ve termo tabanı ile hem günlük hayatınıza mükemmel bir uyum sağlıyor. Bu sneaker, modern tarzı ve özgün deseni ile dikkat çekiyor."},
