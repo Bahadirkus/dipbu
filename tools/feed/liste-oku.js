@@ -64,6 +64,7 @@ async function listeOku(o) {
   }
   for (const [u, g] of GOR) {
     if (!g) continue; const [t, b, e] = g, q = U[u]; if (q && q[5] === 0 && t - q[0] < 38 * 60) continue;   // kendi sayfası "stokta yok" demişti; liste stoğu yazmaz
+    if (b && q && q[6] && Math.abs(q[2] - e) < 0.01 && t - q[0] < 38 * 60) continue;   // kendi sayfasına göre tutar çoklu alım kampanyasının; liste bunu yazmaz
     z.u.add(u); z.okunan++; if (b) z.sepet++;
     if (q ? Math.abs(q[1] - b) >= 0.01 || Math.abs(q[2] - e) >= 0.01 : b) z.degisen++;
     if (b && !(q && q[1])) z.kumeler.add(kume(u));

@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-25T10:58", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-25T12:28", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/yesil-erkek-pantolon-p-363693": {"im":["D25219.D388.H527-1-251017074932387.jpg","D25219.D388.H527-2-251017074932498.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-sneaker-yujen2-p-378643": {"im":["FMJYU2.FAL12.BLACK-1-260327010032584.jpg","FMJYU2.FAL12.BLACK-2-260327010033737.jpg"]},
   "https://www.jeanslab.com/bej-kadin-kapitone-ceket-p-389029": {"im":["W6YL16.W2891.C1C2-1-260807010102600.jpg","W6YL16.W2891.C1C2-2-260807010102727.jpg"]},
@@ -625,7 +625,6 @@
   "https://www.jeanslab.com/tonal-classic-small-siyah-erkek-capraz-canta-p-391009": {"im":["L2166.774-1-260815010030721.jpg","L2166.774-2-260815010030773.jpg"]},
   "https://www.jeanslab.com/kahverengi-logolu-erkek-atki-p-392536": {"im":["50518661.209-1-261008114654780.jpg","50518661.209-2-261008114655171.jpg"]},
   "https://www.jeanslab.com/lacivert-logolu-erkek-atki-p-392540": {"im":["50522445.404-1-260925010022113.jpg","50522445.404-2-260925010022168.jpg"]},
-  "https://www.jeanslab.com/siyah-erkek-omuz-cantasi-p-392602": {"im":["50567814.001-1-260925010030293.jpg","50567814.001-2-260925010030356.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-erkek-t-shirt-p-392652": {"im":["50570044.118-1-261008114702146.jpg","50570044.118-2-261008114702386.jpg"]},
   "https://www.jeanslab.com/siyah-kadin-capraz-canta-p-392712": {"im":["50573238.208-1-260930145557378.jpg","50573238.208-2-260930145557468.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-cuzdan-p-392717": {"im":["50573517.001-1-260925010040365.jpg","50573517.001-2-260925010040420.jpg"]},
@@ -891,5 +890,6 @@
   "https://www.jeanslab.com/siyah-logolu-erkek-gomlek-p-347949": {"im":["50505315.001-1-250225010047036.jpg","50505315.001-2-250225010047153.jpg"]},
   "https://www.jeanslab.com/siyah-3lu-paket-erkek-boxer-p-353113": {"im":["50469786.001-1-250410084048926.jpg","50469786.001-2-250410084049150.jpg"]},
   "https://www.jeanslab.com/top-p-358616": {"im":["LV044A212G.XEC-1-250628010101486.jpg","LV044A212G.XEC-2-250628010101622.jpg"]},
-  "https://www.jeanslab.com/esofman-p-362406": {"im":["LV04RC279G.UB1-1-250822010112678.jpg","LV04RC279G.UB1-2-250822010112781.jpg"]}
+  "https://www.jeanslab.com/esofman-p-362406": {"im":["LV04RC279G.UB1-1-250822010112678.jpg","LV04RC279G.UB1-2-250822010112781.jpg"]},
+  "https://www.jeanslab.com/running-p-365248": {"im":["50548581.026-1-251017073838939.jpg","50548581.026-2-251017073839097.jpg"]}
 } };

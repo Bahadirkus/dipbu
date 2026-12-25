@@ -1,7 +1,8 @@
 /* Yalnız sepette geçerli fiyat (22 Aralık 2026 ölçümü: M&S, Hatemoğlu ve Sportive'in feed'i sepet tutarını düz fiyat gibi veriyor; tutar doğru,
    sepette geçerli olduğu yazmıyor). uygula: aday ürünler gecelik sayfa okumasına yazılır (beden-oku.js). tur "kurus": kuruşu hesaplanmış bir tutara
    benzeyenler (M&S'te 45 adayın 42'si sepet tutarı, düz kuruşlu 65 ürünün hiçbiri değil) · "hepsi": bütün ürünler (Hatemoğlu'nda indirimsiz ürün de sepette %10 iniyor, feed etiketi veriyor;
-   Kütahya) · "sira": bütün ürünler ama bir gecede yetişmez (Saat&Saat, 12.500 ürün); sepette ucuz olduğu görülenler her gece önce okunur.
+   Kütahya) · "sira": bütün ürünler ama bir gecede yetişmez (Saat&Saat, 12.500 ürün); sepette ucuz olduğu görülenler her gece önce okunur
+   · "gece": bütün ürünler, yalnız gece okumasında (Sportive; 25 Aralık 2026: düz kuruşlu 1.872 ürünün sayfası hiç okunmuyordu, bakılan 183'ün 1'i mağazada 200 TL pahalıydı).
    Okuma 38 saatten yeni ve bizdeki fiyat okumadan beri aynıysa:
      sayfada aynı sepet tutarı varsa satıra et (etiket fiyatı) yazılır · sepet tutarı yoksa ve sayfadaki fiyat bizdekinden yüksekse feed geride
      kalmıştır, sayfadaki fiyat geçerlidir (sayfa bizde olmayan bir bedeni gösteriyorsa değil: o bedenin fiyatı farklı olabilir) · sayfanın
@@ -12,7 +13,7 @@
 const SINIR_DK = 38 * 60, DUZ = new Set([0, 50, 90, 95, 99]), ayni = (a, b) => Math.abs(a - b) < 0.01, sade = b => String(b).replace(/[\s+]+/g, "").toLowerCase();
 // Kütahya'nın sayfası kuruşu yazmaz (feed 799,20; sayfa 799)
 const etiketAyni = (sayfa, biz) => Number.isInteger(sayfa) ? Math.abs(sayfa - biz) < 1 : ayni(sayfa, biz);
-const aday = (tur, r) => tur === "hepsi" || tur === "sira" ? true : !DUZ.has(Math.round(r.now * 100) % 100);
+const aday = (tur, r) => tur === "hepsi" || tur === "sira" || tur === "gece" ? true : !DUZ.has(Math.round(r.now * 100) % 100);
 function uygula(tur, rows, prices, durum, simdiDk) {
   const SP = (durum && durum.sp) || {}, z = { aday: [], gorulen: 0, sepetUcuz: 0, duzelen: 0, tukenen: 0 };
   for (let i = rows.length - 1; i >= 0; i--) {
