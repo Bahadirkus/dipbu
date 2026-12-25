@@ -347,7 +347,7 @@
     document.body.appendChild(el);
   }
   /* Verilen izinler verildiği kadar kolay geri alınır (Profil > İzinlerim). Kapatınca Google betiği durur, çerezleri silinir. */
-  const IZINLER = () => [["foto", "Fotoğraf çözümleme", "Seçtiğin fotoğrafın yapay zekâyla incelenmesi", !!load("ir-foto-izin", 0)]].concat(OLCUM ? [["olcum", "Çerezler", "Siteyi geliştirmek için", load("ir-consent", null) === "yes"]] : []);
+  const IZINLER = () => [["foto", "Fotoğraf çözümleme", "Kombin fotoğrafın için", !!load("ir-foto-izin", 0)]].concat(OLCUM ? [["olcum", "Çerezler", "Siteyi geliştirmek için", load("ir-consent", null) === "yes"]] : []);
   const izinBolum = () => '<section class="section izin-bolum"><div class="p-card pr-grup">' + IZINLER().map(x => '<button class="fsr tog' + (x[3] ? " on" : "") + '" data-izin="' + x[0] + '" role="switch" aria-checked="' + x[3] + '"><span class="fsr-l">' + x[1] + "<small>" + x[2] + '</small></span><i class="sw" aria-hidden="true"></i></button>').join("") + "</div></section>";
   function izinDegis(b) {
     const ac = b.getAttribute("aria-checked") !== "true";
