@@ -6758,7 +6758,7 @@
   const mankenHtml = M => {
     const bas = '<h2 id="sheet-t">Mankende</h2>';
     const liste = mnkSerit(M);   // eski ürün adı çipleri ve "Mankende gösterilmeyen: …" satırı yerine (v164)
-    const not = '<p class="note">Yapay zekâyla oluşturulmuş temsili görsel. Renk ve kesim üründen farklı olabilir.</p>';
+    const not = '<p class="note">Yapay zekâyla oluşturulmuş temsili görsel. Renk, kesim ve logo üründen farklı olabilir.</p>';
     // .mnk-s: bekleme ve sonuç aynı ölçüde; yatay telefonda görsel solda, başlık ve liste sağda (style.css)
     if (M.durum === "yukleniyor") return '<div class="mnk-s">' + bas + '<div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Manken hazırlanıyor…</p><small>Yaklaşık 10 sn</small></div>' + liste + not + "</div>";
     if (M.durum === "hata") return bas + '<p class="kmb-hata" role="alert">' + esc(M.hata) + '</p><div class="kmb-dug"><button class="btn accent" data-ksmanken>Yeniden dene</button><button class="btn line" data-close-sheet>Kapat</button></div>';
@@ -8306,15 +8306,15 @@
     if (!r || g.includes("cocuk") || !(g.includes("kadin") || g.includes("erkek"))) return "";
     const t = " " + String(ad || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, " ") + " ", v = re => re.test(t);
     if (v(/ (cocuk|bebek|kiz cocuk|erkek cocuk|kids|hamile|maternity|lohusa|emzirme) | \d+ (yas|ay) /)) return "";
-    if (r === "canta") return v(/ (cuzdan|cuzdani|kartlik|kartligi|wallet|kalem|kalemlik|beslenme|valiz|valizi|bavul|kabin boy|trolley|kilif|kilifi|okul|kedi|kopek|evcil|makyaj|kozmetik|organizer|matara|suluk|aski|askisi|anahtarlik|saklama|hurc|termos|sogutucu) /) ? "" : r;
-    if (r === "ayak") return v(/ (bagcik|bagcigi|tabanlik|tabanligi|bakim|krem|kremi|boya|boyasi|sprey|spreyi|cekecek|cekecegi|firca|fircasi|panduf|patik|patigi|ev botu|ev ayakkabisi|ev terligi|corap|corabi|deniz ayakkabisi)(?! detay) /) ? "" : r;
-    if (v(/ (mayo\w*|bikini\w*|tankini\w*|trikini\w*|hasema\w*|deniz|yuzme|yuzucu|swim\w*|plaj|beach\w*|pareo|sutyen\w*|bra|bralet\w*|bustiyer\w*|jartiyer\w*|kulot\w*|string|tanga|boxer|boyshort|babydoll|fantezi|jupon\w*|kombinezon\w*|body|bodysuit\w*|gecelik\w*|sabahlik\w*|pijama\w*|ic giyim|ic camasir\w*|ic etek|korse|corset|atlet|fanila) /) && !v(/ korse (detay|gorunum)\w* | atlet (elbise|detay\w*) /)) return "";
+    if (r === "canta") return v(/ (cuzdan|cuzdani|kartlik|kartligi|wallet|kalem|kalemlik|beslenme|valiz|valizi|bavul|kabin boy|trolley|kilif|kilifi|okul|kedi|kopek|evcil|makyaj|kozmetik|organizer|matara|suluk|aski|askisi|anahtarlik|saklama|hurc|termos|sogutucu)(?! detay) /) ? "" : r;
+    if (r === "ayak") return v(/ (bagcik|bagcigi|tabanlik|tabanligi|bakim|kremi|boya|boyasi|sprey|spreyi|cekecek|cekecegi|firca|fircasi|panduf|patik|patigi|ev botu|ev ayakkabisi|ev terligi|corap|corabi)(?! detay) /) ? "" : r;
+    if (v(/ (mayo\w*|bikini\w*|tankini\w*|trikini\w*|hasema\w*|deniz(?! kabugu)|yuzme|yuzucu|swim\w*|plaj|beach\w*|pareo|sutyen\w*|bra|bralet\w*|bustiyer\w*|jartiyer\w*|kulot\w*|string|tanga|boxer|boyshort|babydoll|fantezi|jupon\w*|kombinezon\w*|body|bodysuit\w*|gecelik\w*|sabahlik\w*|pijama\w*|ic giyim|ic camasir\w*|ic etek|korse|corset|atlet|fanila) /) && !v(/ korse (detay|gorunum)\w* | atlet (elbise|detay\w*) /)) return "";
     if (v(/ \d+ (li|lu) (set|seti|paket) /) || (r === "alt" && v(/ (mikro|micro) /))) return "";
     if (v(/ (transparan|seffaf|file|fileli|sheer|see through) /)) return "";
     if (v(/ (corap|corabi|kemer|kemeri|kravat|kravati|papyon|eldiven|eldiveni|sapka|sapkasi|bere|beresi|atki|atkisi|sal|sali|yaka aksesuari|aksesuarlari|suluk|matara|havlu|havlusu|bileklik|bandi|mat|mati) $/)) return "";
     const set = v(/ (takimi?|iki parca|two piece|outfit set|sweat set|esofman takimi) /) && !v(/ (milli takim\w*|takim (elbise\w*|yele\w*|pantolon\w*|ceket\w*)|takim taraftar) /);
     if (r === "elbise" || r === "tek") return v(/ (etek|etegi|sort etek) /) && !v(/ elbise\w* | tulum\w* /) ? "alt" : set ? "takim" : r;
-    if (r === "spor") return v(/ (forma|formasi|jersey) /) ? "ust" : set ? "takim" : v(/ (tayt\w*|legging\w*|sort|sortu|esofman alti|alti|jogger|pantolon\w*|pant|pants|etek|etegi) /) ? "alt" : v(/ (ustu|ust|tisort\w*|t shirt|tshirt|sweatshirt\w*|hoodie|ceket\w*|polo) /) ? "ust" : "";
+    if (r === "spor") return v(/ (forma|formasi|jersey) /) ? "ust" : set ? "takim" : v(/ (tayt\w*|legging\w*|sort|sortu|esofman alt(?! ust)|esofman alti|alti|jogger|pantolon\w*|pant|pants|etek|etegi) /) ? "alt" : v(/ (ustu|ust|tisort\w*|t shirt|tshirt|sweatshirt\w*|hoodie|ceket\w*|polo) /) ? "ust" : "";
     if (r === "ust" || r === "alt") return set ? "takim" : r;
     return r;
   }
@@ -8361,7 +8361,7 @@
   let AV_M = null;   // { durum, kb, kisi, urunler, kullan, resim, hata, kaydedildi }
   function kendindeHtml(M) {
     const bas = '<h2 id="sheet-t">' + esc(M.kisi.ad) + " üstünde</h2>", tek = M.kb.tek, liste = tek ? "" : mnkSerit(M);
-    const not = '<p class="note">Yapay zekâyla oluşturulmuş temsili görsel. Renk ve kesim üründen farklı olabilir. Yalnızca sen görürsün.</p>';
+    const not = '<p class="note">Yapay zekâyla oluşturulmuş temsili görsel. Renk, kesim ve logo üründen farklı olabilir. Yalnızca sen görürsün.</p>';
     if (M.durum === "yukleniyor") return '<div class="mnk-s av-sonuc">' + bas + '<div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Hazırlanıyor…</p><small>Yaklaşık 10 sn</small></div>' + liste + not + "</div>";
     if (M.durum === "hata") return '<div class="av-sonuc">' + bas + '<p class="kmb-hata" role="alert">' + esc(M.hata) + '</p><div class="kmb-dug"><button class="btn accent" data-av-yeniden>Yeniden dene</button><button class="btn line" data-close-sheet>Kapat</button></div></div>';
     return '<div class="mnk-s av-sonuc">' + bas + '<figure class="mnk-f"><img src="' + esc(apiGorsel(M.resim)) + '" alt="' + esc((tek ? "Ürünün " : "Kombinin ") + M.kisi.ad + " avatarında yapay zekayla oluşturulmuş görseli") + '" decoding="async"></figure>' + liste + hakKalanHtml("manken") + not + bildirHtml("kendinde", M.resim) +
@@ -8457,7 +8457,7 @@
       return { h, li: '<li class="mnk-su"><a href="' + esc(h) + '" aria-label="' + esc([tur, b, n].filter(Boolean).join(" · ")) + '"><span class="mnk-si">' + (img ? '<img src="' + esc(kucukGorsel(img)) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span><b>" + esc(tur || b) + "</b>" + (tur && b ? '<small class="mnk-m">' + esc(b) + "</small>" : "") + "</a></li>" }; };
     const L = g.k ? g.k.slotlar.map(s => parca(s.s, s.pc.kategori, s.u, s.img, s.b, s.n, kisaTur(pSlotAd({ pc: s.pc }), s.pc.kategori))) : [];
     openSheet('<div class="mnk-s gal-s"><h2 id="sheet-t">' + esc(galAd(g)) + '</h2><figure class="mnk-f"><img src="' + esc(galAdres(g)) + '" alt="' + esc(galAd(g)) + ', yapay zekâ görseli" decoding="async"></figure>' +
-      (L.length ? '<ul class="mnk-sr" aria-label="Kombindeki ürünler">' + L.map(p => p.li).join("") + "</ul>" : "") + '<p class="note">Yapay zekâyla oluşturulmuş temsili görsel. Renk ve kesim üründen farklı olabilir.</p>' +
+      (L.length ? '<ul class="mnk-sr" aria-label="Kombindeki ürünler">' + L.map(p => p.li).join("") + "</ul>" : "") + '<p class="note">Yapay zekâyla oluşturulmuş temsili görsel. Renk, kesim ve logo üründen farklı olabilir.</p>' +
       (g.u ? '<a class="btn accent block" href="' + esc(parca(g.u.s, g.u.p, g.u.u).h) + '">Ürüne git</a>' : '<button class="btn accent block" data-gal-kombin="' + g.id + '">Kombini aç</button>') +
       '<button class="btn block ghost" data-gal-sil="' + g.id + '">Sil</button></div>');
   }

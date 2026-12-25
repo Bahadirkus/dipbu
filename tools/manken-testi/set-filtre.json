@@ -1,0 +1,943 @@
+[
+ {
+  "id": "f1",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://fitmoda.mncdn.com/mnresize/500/-/Assets/Supplementler/Thumbs/puma_phase_bel_antas_siyah_117209.jpeg",
+    "ad": "Phase Bel Çantası Siyah",
+    "m": "Puma",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.fitmoda.com"
+   }
+  ]
+ },
+ {
+  "id": "f2",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-07/24/102721485_d1.jpg",
+    "ad": "Kadın Kahverengi Kısa Kollu Tişört Nike Sportswear Club ES",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.flo.com.tr",
+    "maske": "667,1000,257,115,716,489,79,96,AP//////////////////////////////iwFNEy0iLSEuIS4gMB8wHzAfMR0yHTIdMh0yHDMcNBs0GzQbNBwyIC0Q"
+   }
+  ]
+ },
+ {
+  "id": "f3",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/705646/01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "teamTarget Erkek Uzun Kollu Kaleci Forması",
+    "m": "Puma",
+    "k": "spor",
+    "rol": "ust",
+    "o": "https://tr.puma.com",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "f4",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/03/01/2664275/8b4efbba-ee8c-418a-99f8-a46ffb33d74d.jpg",
+    "ad": "Dri-Fit Erkek Gri Antrenman Tayt",
+    "m": "Nike",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "f5",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_173550_1.jpeg",
+    "ad": "Jumpman Fleece Po 2 Erkek Gri Sweatshirt",
+    "m": "Nike",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,322,109,676,520,83,96,AP////////////////////////////////+2CTYFCg42BgkONQcJDjUHCQ4KAikHCQ4KAikICA4JAykICA0KAykJBw0KBCgJBw0KBCgJBw4JBAYrBw8HNQgPBjcHDwRPBE8FTgVE"
+   }
+  ]
+ },
+ {
+  "id": "f6",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/06/24/6771766/4c2e77f8-e79f-47cf-8b65-032eb8c9ec5b.jpg",
+    "ad": "Oc Erkek Mor Günlük Stil T-Shirt",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,187,190,741,741,96,95,AP////////////////////////////////////+cFjEvMS8xLzEwMS8xLzEvMTAwMC8yLTUrOiVEFlMCAwICBFMCAwICBFMBBQEEAlMBBQFZAQUBJw=="
+   }
+  ]
+ },
+ {
+  "id": "f7",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/04/14/11901480/fc3bf47c-53f1-4e1d-a972-5b8db1a28f48.jpg",
+    "ad": "Sportswear Oversize JDI Script Kadın Beyaz Günlük Stil T-Shirt",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,178,158,731,831,79,96,AP///////////////////////////////8gLNRo1BAEVNQQBFTYDARU2AwEVOhU6FDsUOxQ8EzwTNwQBEh4NDBkGKAhKBU0BEA=="
+   }
+  ]
+ },
+ {
+  "id": "f8",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/07/08/13337045/d0511f78-84c1-4ad9-ad6a-f27531e3051e.jpg",
+    "ad": "Miler Dri-Fit 7\" 2in1 Erkek Yeşil Koşu Şort",
+    "m": "Nike",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,294,100,674,374,96,69,SBBPEU0UShZIGEYaQx1AIAQBOSc1KzIuLTMmOg5SCVcIWAhYB1kIWAhYCFgIWAhYCFgIWAhYCFgIWAhYCFgJVwlXCVcJVwlXClYKVgpVC1ULVQYBBFUFAgRVBVsFMQIoBTADKAgtBCcJLAQnCisEJworBCcKKwUnCSsFJwkrBScDAgQrBScCBAMrBSgBMgYnATIGJwEyBicBMgZaBloGWgYoAjAGJwUuByQHLgchCywJHRAnDRgYIBMQIhhPDTw="
+   }
+  ]
+ },
+ {
+  "id": "f9",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_102975_1.jpeg",
+    "ad": "Air Monarch IV Erkek Beyaz Spor Ayakkabı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "f10",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/04/18/6009032/2c0f2005-63bd-4385-bc1f-90958beb4754.jpg",
+    "ad": "Journey Run Kadın Beyaz Koşu Ayakkabısı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "f11",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_173616_1.jpeg",
+    "ad": "Hayward Siyah Sırt Çantası",
+    "m": "Nike",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.sporthink.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "f12",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172832_1.jpeg",
+    "ad": "Entrada 26 Erkek Sweatshirt JZ6573",
+    "m": "adidas",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,247,159,771,848,73,96,AP///////////////////////////8EIOg86DzoPORA5EDkQOQ86DzoPOg8tAwkQLAUGEgkCIAcFEgkCHwkEEgkCHQsDEwgDGRACEgkDEC0IQQdCBzw="
+   }
+  ]
+ },
+ {
+  "id": "f13",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/09/16/14545678/02cdd18b-123e-4aed-9601-6dc69fa32675.jpg",
+    "ad": "Essentials 3-Stripes French Terry Full-Zip Kadın Siyah Günlük Stil Eşofman Üstü JE0052",
+    "m": "adidas",
+    "k": "spor",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,232,190,901,778,96,84,AP////////////////////////////////85CzAGDxswBw8aBgEpBxAZBRgTCBAYBSEKCBAXBTUQFgU1ERUFNhEUBDcSEwQ4ERMEORATBDkQUQ9SDlIFAwZTAwQGVAIEAww="
+   }
+  ]
+ },
+ {
+  "id": "f14",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172577_1.jpeg",
+    "ad": "Galaxy 8 Erkek Koşu Ayakkabısı IH9812",
+    "m": "adidas",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "f15",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/624011/04/mod01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "MMQ Kapüşonlu Sweatshirt",
+    "m": "Puma",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://tr.puma.com",
+    "maske": "1000,1000,225,90,761,781,74,96,AP///////////////////////////3kSLxwtHSweLB8rHy0dLRsvGTEZMhkxGTEaMBowGgUEJxsCCCYaAgklGgIKIAEDGwENHQECLAIRCkQDRwIN"
+   }
+  ]
+ },
+ {
+  "id": "f16",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_167689_1.jpeg",
+    "ad": "Tad Essential Solid Cat Erkek Lacivert Tişört",
+    "m": "Puma",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "f17",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/694332/01/mod01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "PUMA Sport Erkek Eşofman Altı",
+    "m": "Puma",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://tr.puma.com",
+    "maske": "1000,1000,402,486,607,913,46,96,JwQoByQLBwsLEQIsAS0BLQEtAS0BLQIsAiwCLAIsAisDKwQqBCoEKgQTAhUEEwIVBBMCFQUSAxQFEgMUBREFEgYRBRIGEQURCBAGEAgQBhAIEAYQCQ8GEAkPBhAJDwcPCg4HDwoOBw8KDgcPCg4HDwoOBw8KDggPCQ4IDwoNCA8KDQgPCg0IDwoNCBAJDQgQCQ0IEAkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkOCA8JDgkOCQ4JDgkOCQ4JDgkOCQ4JDgkOCQ4JDgkPCA4JDwgOCQ8IDgkPCA4JDwgOCg4IDgoOCA4KDggOCg4IDgoOCA4KDggOCw4HDgsOBw4LDgcOCw4HDQ0NBw0NDQcNDQ0HDQ0NBwwODQcMDg0HDA8MBwwPDAcMDwwHDA8MBwsQDCIMKQID"
+   }
+  ]
+ },
+ {
+  "id": "f18",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/PH4012.001-1-240222121414035.jpg",
+    "ad": "BEYAZ ERKEK POLO",
+    "m": "Lacoste",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.jeanslab.com",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "f19",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_168087_1.jpeg",
+    "ad": "1643 Erkek Beyaz Tişört",
+    "m": "New Balance",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k1",
+  "cins": "kadin",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-07/24/102721485_d1.jpg",
+    "ad": "Kadın Kahverengi Kısa Kollu Tişört Nike Sportswear Club ES",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.flo.com.tr",
+    "maske": "667,1000,257,115,716,489,79,96,AP//////////////////////////////iwFNEy0iLSEuIS4gMB8wHzAfMR0yHTIdMh0yHDMcNBs0GzQbNBwyIC0Q"
+   },
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/06/01/852996/102e33ee-cba6-4b15-a436-dfce3ddd90d4.jpg",
+    "ad": "Yüksek Bel Geniş Paça Pantolon",
+    "m": "Marks & Spencer",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,283,356,629,951,43,96,IgInBR8CBQUUGBMYExgTGRIaERoQGxAcDh0PHA8dDh0OHQ4dDh0OHQ4dDR8MHwwfCyALIAsgCiEKIQohCREBEAkQAhAJEAIQCRACEAgQAxAIEAMQCBAEDwgQBA4IEAUOCBAFDggQBQ4IEAUOCBAEDwgPBQ8HEAUPBxAFDwcQBQ8HEAUPBhEFEAURBRAFEQUQBREFEAUQBhAFEAYQBRAGDwYQBg8GEAYPBhAGDwYQBg8GEAYPBhAGDwYQBw4GEAYPBhAGDwYQBg8FEQYPBREGDwURBRAFEQUQBRAGEAUQBhAFEAYQBRAGEAQRBREEEQURBBEFEQQRBREEEQURBBEFEQMSBREDEQYRAxEGEQMRBhEDEAcRAxAHEQMPCBECEAcSAhAHEgIQBxICEAcSAhAGEwIQBhIDEAYSAhEGEgIRDAwCERAIAhAb"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/404500/06/sv01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "K-Moda Kadın Ayakkabı",
+    "m": "Puma",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://tr.puma.com",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k2",
+  "cins": "erkek",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_173550_1.jpeg",
+    "ad": "Jumpman Fleece Po 2 Erkek Gri Sweatshirt",
+    "m": "Nike",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,322,109,676,520,83,96,AP////////////////////////////////+2CTYFCg42BgkONQcJDjUHCQ4KAikHCQ4KAikICA4JAykICA0KAykJBw0KBCgJBw0KBCgJBw4JBAYrBw8HNQgPBjcHDwRPBE8FTgVE"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/694332/01/mod01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "PUMA Sport Erkek Eşofman Altı",
+    "m": "Puma",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://tr.puma.com",
+    "maske": "1000,1000,402,486,607,913,46,96,JwQoByQLBwsLEQIsAS0BLQEtAS0BLQIsAiwCLAIsAisDKwQqBCoEKgQTAhUEEwIVBBMCFQUSAxQFEgMUBREFEgYRBRIGEQURCBAGEAgQBhAIEAYQCQ8GEAkPBhAJDwcPCg4HDwoOBw8KDgcPCg4HDwoOBw8KDggPCQ4IDwoNCA8KDQgPCg0IDwoNCBAJDQgQCQ0IEAkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkOCA8JDgkOCQ4JDgkOCQ4JDgkOCQ4JDgkOCQ4JDgkPCA4JDwgOCQ8IDgkPCA4JDwgOCg4IDgoOCA4KDggOCg4IDgoOCA4KDggOCw4HDgsOBw4LDgcOCw4HDQ0NBw0NDQcNDQ0HDQ0NBwwODQcMDg0HDA8MBwwPDAcMDwwHDA8MBwsQDCIMKQID"
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_102975_1.jpeg",
+    "ad": "Air Monarch IV Erkek Beyaz Spor Ayakkabı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k3",
+  "cins": "erkek",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_167689_1.jpeg",
+    "ad": "Tad Essential Solid Cat Erkek Lacivert Tişört",
+    "m": "Puma",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/07/08/13337045/d0511f78-84c1-4ad9-ad6a-f27531e3051e.jpg",
+    "ad": "Miler Dri-Fit 7\" 2in1 Erkek Yeşil Koşu Şort",
+    "m": "Nike",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,294,100,674,374,96,69,SBBPEU0UShZIGEYaQx1AIAQBOSc1KzIuLTMmOg5SCVcIWAhYB1kIWAhYCFgIWAhYCFgIWAhYCFgIWAhYCFgJVwlXCVcJVwlXClYKVgpVC1ULVQYBBFUFAgRVBVsFMQIoBTADKAgtBCcJLAQnCisEJworBCcKKwUnCSsFJwkrBScDAgQrBScCBAMrBSgBMgYnATIGJwEyBicBMgZaBloGWgYoAjAGJwUuByQHLgchCywJHRAnDRgYIBMQIhhPDTw="
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172577_1.jpeg",
+    "ad": "Galaxy 8 Erkek Koşu Ayakkabısı IH9812",
+    "m": "adidas",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k4",
+  "cins": "kadin",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/09/16/14545678/02cdd18b-123e-4aed-9601-6dc69fa32675.jpg",
+    "ad": "Essentials 3-Stripes French Terry Full-Zip Kadın Siyah Günlük Stil Eşofman Üstü JE0052",
+    "m": "adidas",
+    "k": "spor",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,232,190,901,778,96,84,AP////////////////////////////////85CzAGDxswBw8aBgEpBxAZBRgTCBAYBSEKCBAXBTUQFgU1ERUFNhEUBDcSEwQ4ERMEORATBDkQUQ9SDlIFAwZTAwQGVAIEAww="
+   },
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/06/01/852996/102e33ee-cba6-4b15-a436-dfce3ddd90d4.jpg",
+    "ad": "Yüksek Bel Geniş Paça Pantolon",
+    "m": "Marks & Spencer",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,283,356,629,951,43,96,IgInBR8CBQUUGBMYExgTGRIaERoQGxAcDh0PHA8dDh0OHQ4dDh0OHQ4dDR8MHwwfCyALIAsgCiEKIQohCREBEAkQAhAJEAIQCRACEAgQAxAIEAMQCBAEDwgQBA4IEAUOCBAFDggQBQ4IEAUOCBAEDwgPBQ8HEAUPBxAFDwcQBQ8HEAUPBhEFEAURBRAFEQUQBREFEAUQBhAFEAYQBRAGDwYQBg8GEAYPBhAGDwYQBg8GEAYPBhAGDwYQBw4GEAYPBhAGDwYQBg8FEQYPBREGDwURBRAFEQUQBRAGEAUQBhAFEAYQBRAGEAQRBREEEQURBBEFEQQRBREEEQURBBEFEQMSBREDEQYRAxEGEQMRBhEDEAcRAxAHEQMPCBECEAcSAhAHEgIQBxICEAcSAhAGEwIQBhIDEAYSAhEGEgIRDAwCERAIAhAb"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/04/18/6009032/2c0f2005-63bd-4385-bc1f-90958beb4754.jpg",
+    "ad": "Journey Run Kadın Beyaz Koşu Ayakkabısı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr",
+    "maske": ""
+   },
+   {
+    "img": "https://fitmoda.mncdn.com/mnresize/500/-/Assets/Supplementler/Thumbs/puma_phase_bel_antas_siyah_117209.jpeg",
+    "ad": "Phase Bel Çantası Siyah",
+    "m": "Puma",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.fitmoda.com"
+   }
+  ]
+ },
+ {
+  "id": "r1",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/12/12/437673/a1331e3a-b516-4280-bedd-0f4251b5c085.jpg",
+    "ad": "Dri-Fit Academy 23 Erkek Mavi Futbol Forma",
+    "m": "Nike",
+    "k": "spor",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,233,135,782,894,69,96,AP////////////////////////97DSUgJSAkISQhIyIjISUgJSAlICYeJx4nHicdKB0oHSgdKB0pGyobKhsqHCkgJCYXGw=="
+   }
+  ]
+ },
+ {
+  "id": "r2",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/05/26/6384914/eff7d40a-34d8-4ef3-9462-d7c03b758590.jpg",
+    "ad": "Club Kadın Turuncu Günlük Stil T-Shirt",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,185,132,814,864,82,96,AP////////////////////////////////+5Ey8iMCIwIjAiMSExITEhMSExIDIgMSIwIjAjLyMuSggR"
+   }
+  ]
+ },
+ {
+  "id": "r3",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/03/15/2815485/5364dab5-c171-41fe-8d30-e047be7e8e13.jpg",
+    "ad": "Dri-Fit Primary Stmt Ss Erkek Beyaz Antrenman T-Shirt",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,184,126,784,854,79,96,AP////////////////////////////////8YEyolKiUqJSolKiUqJCskLCMsIywjLCMsIywjLCMsEQ=="
+   }
+  ]
+ },
+ {
+  "id": "r4",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/08/24/14150488/d892713d-27da-47f9-bc10-b176b0cd0172.jpg",
+    "ad": "Pro 2in1 Kadın Siyah Antrenman Şort",
+    "m": "Nike",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,286,46,682,368,96,78,GwRcBy0DKQskCSgRGA8oOCc5JzkmOiY6JTwkPCM+IUAfQR9CHkMcRBxEG0YaRhlIGEgYSBdKFkoWShVMFEwUTBNOEk4SThFQEFAQUA9RD1IOUgMBClICBQZUAQgDVAEJAlQBvwFfBFwEWwVbBVsFWgVbBFwDXQJeAl4CXgIMAlACCAZQAggGUAIIB08CBwhOAwcITgMLBE4EAgUEA04LVgpWClYLVA1TDlISSwIBFkYbQx8/JDopFwQYMREIEzsGDg0Y"
+   }
+  ]
+ },
+ {
+  "id": "r5",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/04/30/12154976/f0da3905-3307-49de-b1e8-c9190e6880ca.jpg",
+    "ad": "Jordan Sport Classic Erkek Siyah Basketbol Eşofman Altı",
+    "m": "Nike",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,284,44,752,878,54,96,EwoiGBsbGR4YHhcgFSIUIhQjEyMTJBIkESURJhAmECYQJhAmECYQJw8nDycOKQ0pDSkNKQ0qDCoMKgwqDCsLKwsrCysLLAosCiwKLAosChQCFgoUAhcJEwMXCRMDFwkTBBYJEwQWCRMFFQkTBRUKEgUVChIGFAoSBhQKEgYVCRIHFAoRBxQKEQcVCREHFQkRCBQKEAgUChAIFAoQCRMLDwkUCg8JFAoPCRQLDgoTCw4KEwsOChMLDgsSCw4LEwoOCxMKDgwSCw0MEgsNDBILDgwRCw4MEQsODBEMDQ0RCw0NEQsNDhALDQ4QDAwOEAwMDxALDQ4QDA0OEAsNDhALDg4PCw4OEAoODhAKDg8PCg8ODwoPDg8KDw8OCg8PDgoOEQ4JDRIOCQwTDggMFQgNBB4GBg=="
+   }
+  ]
+ },
+ {
+  "id": "r6",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/11/15/5360567/4a0fd548-f919-43e2-b3f1-cc838f6c69b0.jpg",
+    "ad": "Club Puffer Erkek Gri Günlük Stil Mont",
+    "m": "Nike",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,196,220,777,912,81,96,HwJOBBADOgUPBTcGDwY2Bw4HNQcPBjUHDwU2CA4FNQkNBjMMDAcvDwsLKhEKDScUCRAiFggTHxgHFBwaBxUbGgYXGRsGGBcdBBoWHQQaFR4EGxMfBBsTHwQcESAEHBEhAx0QIQMdDyIDHg4iAx4OIgMfDUQNRA1FC0YLRgtHCkcJSAlICUkHSgdKByUDIgclAyIGJgMiBiYDIgYmAyMFJQQjBSUEIwUlBCMEJgQjBCYEJAMmBCQDJgQkAyYEJAMmBCQDJgQkAyYEJAMmBCQDJgQkAicEJAImBSQCJgUkAiYFJAImBSQCJgUkAiYFIwMmBSMDJgYiAyYGIgMmBiMCJgYjAiYHIgImByIBJwciAScHSgdJCEkJSAlICUgJSAlICkcKRwpHCh8BDgQVCh8BDiQCDw0CDTUNAg01DQINNQ0CDTUNAg02DAIHPgoDAkUHTQMC"
+   }
+  ]
+ },
+ {
+  "id": "r7",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/11/21/9209329/51ac6855-5407-4c76-99dd-30f81f0f12f9.jpg",
+    "ad": "Terra Manta Suede Erkek Yeşil Sneaker Ayakkabı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "r8",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172663_1.jpeg",
+    "ad": "Sl Fc Kadın Bordo Sweatshirt KF8404",
+    "m": "adidas",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "r9",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_158304_1.jpeg",
+    "ad": "Copa Sing G T Erkek Siyah Yuvarlak Yaka Tişört JJ1421",
+    "m": "adidas",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,241,164,768,820,77,96,AP///////////////////////////////ygRKSQpJCojKiMqIisiKyIrIisiKyIsISwhLCEsISw1FxI="
+   }
+  ]
+ },
+ {
+  "id": "r10",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/04/18/6008947/1c0566cd-8297-4d54-9400-a0c04ae1ec09.jpg",
+    "ad": "Otr Kadın Gri Koşu T-Shirt JD7758",
+    "m": "adidas",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,264,162,767,774,79,96,AP///////////////////////////////3kRKSUqJSolKiQrJCskKyQrJCskKyUqKiUuITIdNxhCDUwDFQ=="
+   }
+  ]
+ },
+ {
+  "id": "r11",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_175254_1.jpeg",
+    "ad": "Tr Es Base 3 Erkek Haki Eşofman Altı JP4980",
+    "m": "adidas",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,330,176,809,848,68,96,AAcTCx8nHSkcKBwoHCgcKBwoHCgcKBwpGykbKRspHCgcKBwoHCgcKBwoHCgdJx0nHScdJx0mHiYfJR8lHyUfJSAkICUfJR8lHxEDER8RAxIfEAMSHxAEER8QBBEfEAQRHxAFECAPBREfDwYQHw8GER4PBxAeDwcRHQ8IERwPCBIcDgkSGw4JExoOChIaDgsTGA4LExgPCxMYDgwTFw4NEhcODhIWDg4TFQ4PEhUOEBIVDhARFQ4QEhQOEREUDhIREw4TERIOFBATDRQREg0VERENFhEQDhYRDw4XEQ4OGBEODRkQDg0aEA0NGw8NDRwPDA4cDgwOHgwMDh4MDA4fCwwOIAkNDiEHDg4hBhANIgQRDTcNOAw5DDgMOA04DDgMOAw4DDsIKQ=="
+   }
+  ]
+ },
+ {
+  "id": "r12",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/12/07/15947288/930d0320-d268-45e3-859e-dc8dea073d29.jpg",
+    "ad": "Fenerbahçe Erkek Lacivert Futbol Şort KM9971",
+    "m": "adidas",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,282,88,757,476,96,78,DwpXEk4xAxIbRRtFG0UcRBxEHEUcRBxEFQIFRBUCBUQVAwVDFQMFQxUDBUMWAgVDFgMEQxcCBEMXAwNDF0kYSBlIGUcZRw4DCEcOBQZHDlIOUg5TDVMMVAxUDFULVQtVClYKVgpWClcJVgosASkKKwMpCSsDKQkrAykIKwUpBysFKQcrBSkHKgYpByoGKQT/////////////ig=="
+   }
+  ]
+ },
+ {
+  "id": "r13",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172621_1.jpeg",
+    "ad": "Essentials 3 Stripes Insulated Hooded Erkek Siyah Kapüşonlu Mont KB8149",
+    "m": "adidas",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,234,210,770,844,81,96,MQVMBzMCFAovBRMMLQUTDC0FEwwtBhIMLQkPDC0kLiMuIy4iLyIvIy4lLCcpKiURAxkjEgMbHxQDHB0VAxwcNho3GTgZORc6FzoWOxY8FD0UPRM+Ez8RQBFAEEIPQg5DDkMNRQxFC0YLRgtHCUgJSAlICUkHSgZLBUwETQNPAk8CEwM5AhMDOQMSAzoCEwI6A04DTgNOBE4ETQZLB0oHSghJCUgKRwtGDEUNRA5DD0IQQRFAEj8VPBU8FTwVPBU8FTwVPBU8FTsWOxY7FjsXOhk4KwgTC0YLRgtHCksGAQ=="
+   }
+  ]
+ },
+ {
+  "id": "r14",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/01/16/10195165/28b22631-0ec5-47ae-a337-62df32576aee.jpg",
+    "ad": "F50 Elite Fg Erkek Sarı Futbol Krampon JR6457",
+    "m": "adidas",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "r15",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/691781/02/mod01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "PUMA GRAPHIC Sun Erkek Tişört",
+    "m": "Puma",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://tr.puma.com",
+    "maske": "1000,1000,239,139,783,835,75,96,AP/////////////////////////////wESYlJiUmJCYlJiQmJSYlJSYkJyMnIygiKSEqHywdLRwvGDgNLA=="
+   }
+  ]
+ },
+ {
+  "id": "r16",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_154096_1.jpeg",
+    "ad": "Fenerbahçe Third Erkek Lacivert V Yaka Forma",
+    "m": "Puma",
+    "k": "spor",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,262,143,744,713,81,96,AP///////////////////////////////8YUKCkpJyonKicqJyomKyYrJiwlLCUsJSwlLCUsJSwlLCUsJisT"
+   }
+  ]
+ },
+ {
+  "id": "r17",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/08/14/4626177/ccc24474-afc8-416c-a903-8bd3e6304202.jpg",
+    "ad": "Sports Club Aop Erkek Beyaz Günlük Stil T-Shirt",
+    "m": "Puma",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,238,51,854,824,77,96,AP///////////////////////////////ygTIQoBISEJAiEhCQMgIAoDHyEJBB8hCQUeIQkFHiEJBh0hCQYcIgkGHSEIBR8gCgEiIC0gLR8vGiA="
+   }
+  ]
+ },
+ {
+  "id": "r18",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/691858/47/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "ESSENTIALS Elevated Kadın Eşofman Altı",
+    "m": "Puma",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://tr.puma.com",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "r19",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/03/26/6276800/1d1890a1-02f9-4fb2-83dc-74dfc22c614c.jpg",
+    "ad": "Class 8\" Erkek Mavi Günlük Stil Şort",
+    "m": "Puma",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,346,98,618,477,69,96,BA0ZChQVBhkRNBE0ETUQNg82DzYPNw43DToLOwk+Bz8GQwJEAUQBRAFEAUQBRAFEAUQBRAFEAUQBRAFEAUQBRAFEAUQBRAFEAUQB////////uQlBBUEEQQRBBEEEQQRBBEEEQQRBBEEEQQRBBEEEQQRBBEEEQQRBBEEEQQRBBEEEQQRBBEEEQQRBBEEEQQRBBEEEQQRBBEEEQQM="
+   }
+  ]
+ },
+ {
+  "id": "r20",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_144620_1.jpeg",
+    "ad": "PackLite Primaloft Erkek Siyah Dik Yaka Mont",
+    "m": "Puma",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,0,188,729,929,94,96,MQFcA0wSDgI5FQ4COBYOAjcXDgI2GA4CNRkOAjQaDQQyGw0FMRsNBi8dDAYuHwsHLSMHCiklBA0nJgQOJjkkOyM8IT4fQB5BHEMbJAQcGSUEHBklBB0XRxdIFUoUShNLE0wSTBFNEU0RThBOEE8PTw5QDlENUQ1SC1MLUwtUCVUJVQlVCVUJVghWB1YIVghWCFYIVghVCVQKUwpTCzkEFgs4BhULNwgVCjYJFgk2ChUJNQsWBzUMFwY0DhYGNA4XBTMPFwUzDxcEMxAXAzQPGAI0EE4QFwE2DxgBNRAYATUQFwI1EBcCNBEVBDQRFAUyExIHLxYOCyMiCRAfJgcSHCkGExsmChcUKQoZECcFBgYXDiQGCQcXDCUFDAYYCScCEgIZBlkEWgNP"
+   }
+  ]
+ },
+ {
+  "id": "r21",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_167808_1.jpeg",
+    "ad": "Park Lifestyle SK8 Erkek Gri Sneaker",
+    "m": "Puma",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "r22",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_171858_1.jpeg",
+    "ad": "HeatGear Compression Erkek Siyah Tişört",
+    "m": "Under Armour",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,220,162,764,757,88,96,AP///////////////////////////////////0MXLCwsLCwsLCstKy4qLikvKS8pLykwKDAoMCcxJzEoMEAWFQ=="
+   }
+  ]
+ },
+ {
+  "id": "r23",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_159377_1.jpeg",
+    "ad": "GL Foundation Update Erkek Beyaz Yuvarlak Yaka Tişört",
+    "m": "Under Armour",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "r24",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172256_1.jpeg",
+    "ad": "Velociti Kadın Siyah Tişört",
+    "m": "Under Armour",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,183,182,847,701,96,75,AP////////////////////////////+WFzMtMi4yLzAxLzItMy00LDUrNio2KjYqNio2KTgfIw=="
+   }
+  ]
+ },
+ {
+  "id": "r25",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_171862_1.jpeg",
+    "ad": "Heat Gear 3/4 Erkek Siyah Tayt",
+    "m": "Under Armour",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,382,106,725,789,48,96,BwIeAQ4FGgMOCRMGDhAJCg0jDCQMJAwkDCUKJgomCicJJwknCScJJwkoBykHKQcpByoGKgYqBioGKgUrBSwELAQsBCwDLQMuAi4CLgIuAi4CLgIWAhYCFgIWAhUDFgIVAxYCFQQVAhQFFQIUBRUCFAYUAhMHFAITCBMDEggTAxEKEgMRChIDEAwRAxAMEQMQDBAEEAwQBA8ODwUODg8FDg4PBQ4ODwUODw4FDg8NBg0QDQYNEA4FDRAOBQ0QDgUNEQ0EDRINBA0SDQQMFAwEDBQMBAwUDAQLFQ0CDBUNAgwVDQIMFQ0CDBUNAQ0VDQENFRsVGxUbFRsVHBQcFBwUGxUbFQ4BDBUNAgwVDQILFwwCCxcMAgsYCwMJGQsDCRoJBAkaCQQHHAkqBgI="
+   }
+  ]
+ },
+ {
+  "id": "r26",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172038_1.jpeg",
+    "ad": "Unstoppable Fleece Joggers Erkek Beyaz Eşofman Altı",
+    "m": "Under Armour",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,330,184,654,855,46,96,AgkFCBgrAysDKwMrAysDKwQrAysDKwQqBCoEKgMrAysDKwIsAiwCLAIsAiwCLAIsAiwCLAIsAhYBFQIWAhQCFQMUARYDFAEVBBQBFQUTARUFEwEUBhMBFAYTARQHEgETCBIBEwgSARMIEgESChEBEgoQAhIKEAISChACEQsQAhEMDwESDA8BEgwPARENDwERDQ8BEQ0PARENDwERDQ8BEQ0PARENDwERDQ8BEA4PARAODgIQDg4CEA4OAhAODgIQDg4CEA4OAhAODgIQDg4CEA4OAhAODgIQDg0DEA4NAxAODQMQDg0DDw8NAw8PDQMPDw0EDg8NBA4PDQQODw0EDRANBA0QDQQNEA0EDREMBA0RDAQNEQwEDREMBA0RCwUNEQsGDBIKBgwSCgYMEwkHCxMICQkUCAkJFAUMCiQKJAokBgMBJAMn"
+   }
+  ]
+ },
+ {
+  "id": "r27",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172261_1.jpeg",
+    "ad": "Cloudstrike Erkek Gri Yağmurluk",
+    "m": "Under Armour",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,246,254,773,957,72,96,EwVCB0AJEAMrChAEKgwPBCcPDgUmEQwGJBMKCSAWCQocGgcMGRwHDRceBRAUHwQSEjgPOw08DD0KPgo+Cj8JPwlAB0EHQQdCBkIGQwVDBUQERAREBUQERAREBEQENgMMAzUFCwMUAx0NBAQTBBoQAwQTBBkRBAMvEwMDLxQCBC4UAgQvEwIFLhMDBC4TAwUtEwMFLhEEBS4LAgMFBi0IDQZCBkEHQQhACD8KPgo+Cj0LPAw8Cz0LPAw7DTsMOw05DzYSNhE3ETcRNxE3EDkPOQ85DzkOOg46DjoOOg07DTsNOw07DTsMPAw8DDwMPAw8DD0KPgo+Cj4NAwYyJRIKBwo="
+   }
+  ]
+ },
+ {
+  "id": "r28",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172278_1.jpeg",
+    "ad": "Ascend Kadın Beyaz Koşu Ayakkabısı",
+    "m": "Under Armour",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ }
+]
