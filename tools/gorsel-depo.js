@@ -1,4 +1,4 @@
-/* Ürün fotoğrafı deposu (v165; 25 Aralık 2026'da Slazenger eklendi): Hatemoğlu'nun sunucusu Cloudflare Worker'dan gelen ve Hatemoğlu'nun Cloudflare önbelleğinde
+/* Ürün fotoğrafı deposu (v165): Hatemoğlu'nun sunucusu Cloudflare Worker'dan gelen ve Hatemoğlu'nun Cloudflare önbelleğinde
    olmayan görsel isteğini ara sıra 406 ile reddediyor. Bu yüzden Hatemoğlu görselleri ürün güncellemesi sırasında GitHub'da
    çekilir, panonun ihtiyacı kadar küçültülür (uzun kenar 640 px: 504 px pano + %20 baş kırpması = 630 px; Pillow) ve "urun-gorsel"
    dalında saklanır; site yayınında data/gorsel/<mağaza>/ altına konur. Worker önce buraya bakar (api/manken.js gorselAl).
