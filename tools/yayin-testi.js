@@ -2524,6 +2524,11 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     dusuk = true; await d.w.DIPBU_TEST.uye.esitle(true); await bekle(200); dusuk = false; HESAP.ece = bos();
     await d.w.DIPBU_TEST.uye.giris("google", "ece", ""); await bekle(300); await git(d, "/profil");
     bak("oturum düşünce başka hesapla giriş: önceki hesabın bilgileri silinir, karışmaz", /Ece Kaya/.test(metin(d)) && !/Alicanım|Gizli Sokak/.test(metin(d)) && !d.w.localStorage.getItem("ir-addr") && !IZ.test(JSON.stringify(HESAP.ece)), JSON.stringify(HESAP.ece));
+    // Çıkış yapmadan yeniden giriş: aynı hesapta hiçbir şey silinmez, başka hesaba öncekinin adresi ve kişisi geçmez
+    { const v = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES }, VERI), true); hata.push(v); await v.w.DIPBU_TEST.uye.esitle(true); await v.w.DIPBU_TEST.uye.giris("google", "ali", ""); await bekle(300);
+      bak("çıkış yapmadan aynı hesapla giriş: adres ve kişi durur", !!v.w.localStorage.getItem("ir-addr") && /Alicanım/.test(v.w.localStorage.getItem("ir-kisiler")) && /Alicanım/.test(JSON.stringify(HESAP.ali)));
+      HESAP.ece = bos(); await v.w.DIPBU_TEST.uye.giris("google", "ece", ""); await bekle(300); await git(v, "/profil");
+      bak("çıkış yapmadan başka hesapla giriş: önceki hesabın adresi ve kişisi karışmaz", /Ece Kaya/.test(metin(v)) && !/Alicanım|Gizli Sokak/.test(metin(v)) && !v.w.localStorage.getItem("ir-addr") && !IZ.test(JSON.stringify(HESAP.ece)) && /Alicanım/.test(JSON.stringify(HESAP.ali)), JSON.stringify(HESAP.ece)); }
     // Çıkışa basıldığında oturum sunucuda çoktan düşmüş: onaylanınca yine temizlenir
     const h = await kur(Object.assign({ "ir-uye": UYE, "ir-addr": ADRES }, VERI), true); hata.push(h); await h.w.DIPBU_TEST.uye.esitle(true); await git(h, "/profil"); dusuk = true;
     const fh = h.d.createElement("button"); fh.dataset.like = "https://www.koton.com/dusen-oturum"; h.d.body.appendChild(fh); fh.click(); await bekle(50); await git(h, "/profil"); h.d.querySelectorAll("#sheet [data-close-sheet]").forEach(e => e.click()); await bekle(200); await tik(h, "[data-uye-cikis]", 900);
