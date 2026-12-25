@@ -1444,6 +1444,16 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
             yeni.adet() + " / " + eski.adet() + " · " + yeni.kart() + " kart, " + yeni.d.querySelectorAll("#pres .isk-k").length + " boş, eski " + eski.istenen.length + " dosya " + eski.hatalar.join(" "));
           yeni.w.close(); eski.w.close();
         });
+        // Yayın anında arama metni önceki yayından kalabilir: ürün sayıları aynı, sıra farklı. Başka ürünün adıyla bulunan kart gösterilmez
+        bolum(126, async () => {
+          const W = {}; new Function("window", fs.readFileSync(path.join(KAT, "adlar.js"), "utf8"))(W);
+          Object.values(W.KATAD.m).forEach(l => l.push(...l.splice(0, 40)));   // sıra kaydı, imza aynı kaldı
+          SAHTE.set("adlar.js", "window.KATAD = " + JSON.stringify(W.KATAD) + ";");
+          try { const k = await ac("/?q=" + encodeURIComponent("siyah elbise")); for (let i = 0; i < 40 && k.kart() < 20; i++) await k.durul();
+            const l = [...k.d.querySelectorAll("#app .pcard")].slice(0, 20).map(x => x.textContent.toLocaleLowerCase("tr-TR"));
+            bak("arama metni eski yayından kaldıysa \"siyah elbise\" yine elbise getirir", l.length === 20 && l.every(t => /elb/.test(t)) && !k.hatalar.length, l.length + " kart · " + l.filter(t => !/elb/.test(t)).slice(0, 2).join(" | ").slice(0, 200) + k.hatalar.join(" ")); k.w.close();
+          } finally { SAHTE.delete("adlar.js"); }
+        });
       } else console.log("NOT: adlar.js yok, arama testleri atlandı");
     } else console.log("NOT: suzgec.js yok, dizin testleri atlandı");
     // Paylaşılan favoriler: bağlantıdaki ürün açılıyor, "Hepsini favorilerime ekle" çalışıyor
