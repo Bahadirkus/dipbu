@@ -265,7 +265,7 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
   const ist = g.tek ? await tekIstek(g.tek, av.cins) : mankenIstek(g, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") return cevap({ hata: ist }, 400, izinli);
   if (ist.cins !== av.cins) return cevap({ hata: "Bu kombin " + (ist.cins === "kadin" ? "kadın" : "erkek") + " için; seçtiğin kişinin avatarı " + (av.cins === "kadin" ? "kadın" : "erkek") + "." }, 400, izinli);
-  const anahtar = (await ozet("kendinde|" + (ist.tek ? "tek2" : "6") + "|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
+  const anahtar = (await ozet("kendinde|" + (ist.tek ? "tek3" : "7") + "|" + av.t + "|" + panolar(ist.urunler).flat().map(u => u.img).sort().join("|"))).slice(0, 32);
   const adres = (url.kok || url.origin) + "/manken/" + anahtar + ".jpg", nes = kGorsel(env, anahtar);
   await dizin(env, P.K.kim).gorselEkle(kisi, anahtar);   // üretimden önce: yarıda kalsa da silinebilsin
   if (await nes.var_()) { await galeriYaz(env, P.K, anahtar, "kendinde", g.gal, null, kisi); return cevap({ resim: adres, yeni: false, kullanilan: await nes.kullanilan() }, 200, izinli); }
