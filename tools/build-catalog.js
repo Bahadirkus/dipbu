@@ -20,6 +20,9 @@ const ist = iso => new Date(new Date(iso).getTime() + 3 * 3600e3).toISOString().
 
 const { genderOf } = require("./feed/sinif");   // kimin için: okuma hattıyla aynı kural
 const GK = { kadin: "k", erkek: "e", cocuk: "c" };
+/* Çocuk ürününde kız (q) ve erkek (r) ayrı harfle yazılır: "cq", "cr", ikisi de "cqr"; yalnız "c" ise bilinmiyor. "k" ve "e" kullanılmaz:
+   telefondaki eski paketler onları yetişkin kadın ve erkek okur, tanımadıkları q ve r harfini ise atlar. */
+const cocukHarf = (g, kc) => g.includes("cocuk") ? (/k/.test(kc || "") ? "q" : "") + (/e/.test(kc || "") ? "r" : "") : "";
 const ortakBas = (list) => { if (list.length < 2) return ""; let b = list[0]; list.forEach(u => { while (b && !u.startsWith(b)) b = b.slice(0, -1); }); return b.slice(0, b.lastIndexOf("/") + 1); };
 
 fs.mkdirSync(DIR, { recursive: true });
@@ -49,7 +52,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".katalog.json")).forEach(f => {
     const g = genderOf((r.gr || "") + " " + (r.seg || ""), r.n, /^ev/.test(r.p) ? "" : s) || [];
     (kat[r.p] = kat[r.p] || []).push({
       n: AD(String(r.n).replace(/\s+/g, " ").trim()), now: r.now, old: r.old > r.now ? r.old : 0,
-      u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join(""),
+      u: r.u, img: IMG_OK[s] && r.img ? r.img : "", g: g.map(x => GK[x]).join("") + cocukHarf(g, r.kc),
       sz: r.sz || [], aff: r.aff || "", br: r.br && r.br.length < 30 ? MARKA(r.br) : "", rk: r.rk || "", md: r.md || "", et: r.et > r.now ? r.et : 0,
       ims: r.md && IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 7) : [],   // renk dosyası için: o rengin diğer fotoğrafları
       yd: r.yd ? 1 : 0, ds: r.ds || "", fb: r.fb || "", ek: IMG_OK[s] ? (r.ims || []).filter(v => v && v !== r.img).slice(0, 6) : []   // ek dosyası: açıklama, kumaş, fotoğraflar

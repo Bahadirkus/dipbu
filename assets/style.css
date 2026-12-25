@@ -1396,12 +1396,10 @@ span.kb.on{cursor:default}
 /* ===== Kategori karoları (Kategoriler sekmesi): büyük fotoğraf, aralıklı büyük harf başlık, çerçeveli ok ===== */
 .kt-bas{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 16px 12px}
 .kt-bas h2{margin:0;font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:-.01em}
-.kt-bas.ust{margin-top:12px}
+.ltabs+.kt-izgara{margin-top:12px}
+.falt.fcc{padding:10px 16px 6px}
 .kt-hep{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14.5px;font-weight:700;color:var(--ink)}
-.kt-hep small{display:block;margin-left:8px;font-size:12.5px;font-weight:500;color:var(--muted)}
 .kt-hep svg{width:16px;height:16px;flex:none}
-.kt-bas.ust .kt-hep{width:100%;justify-content:space-between;padding:0 2px;border-bottom:1px solid var(--line)}
-.kt-bas.ust .kt-hep small{flex:1}
 .kt-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:154px;grid-auto-flow:dense;gap:8px;margin:0 16px 8px}
 .kt{position:relative;display:block;overflow:hidden;border-radius:14px;background:#ece5da;isolation:isolate}
 .kt.uzun{grid-row:span 2}

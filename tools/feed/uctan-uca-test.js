@@ -92,6 +92,9 @@ const T2 = [
   ["yeni türler: Hatemoğlu oda kokusu Dekorasyon'da (beden yazmaz), Madame Coco valizi Çanta'da, M&S alt üst takımı bedeniyle, kayışın adında ne olduğu yazar, çakmak yok", (() => {
     const o = bul(katOf("hatemoglu"), "hatemoglu|evdekor", /Oda Kokusu/), v = bul(KM, "madamecoco|canta", /Valiz/), t = bul(katOf("ms"), "ms|altust", /Çocuk Takım/), k = katOf("konyalisaat");
     return !!o && !(o[6] || []).length && !o[5] && !!v && !!t && /5-6/.test(JSON.stringify(t[6])) && !!bul(k, "konyalisaat|taki", /^Classic Oxford Silver Saat Kayışı$/) && !Object.values(k).some(x => x.r.some(a => /Çakmak/.test(a[0]))); })()],
+  ["çocuk ürününde kız / erkek: katalogda ayrı harf (cq, cr), dip listesinde cc; yetişkinde yok", (() => {
+    const kiz = bul(katOf("ms"), "ms|altust", /Çocuk Takım/), erk = bul(KSL, "slazenger|ayakkabi", /^UNNI Erkek Çocuk/), dip = (pw.DEALS || []).find(x => x.s === "slazenger" && /UNNI/.test(x.n)) || {};
+    return !!kiz && kiz[5] === "cq" && !!erk && erk[5] === "cr" && dip.cc === "e" && !(pw.DEALS || []).some(x => x.cc && !x.g.includes("cocuk")); })()],
   ["adına Mont yazılmış kaleci eldiveni: Spor malzemesi'nde, adı düzelmiş, Mont & kaban'da yok", (() => { const k = katOf("ms");
     return !!bul(k, "ms|malzeme", /^Copa Gl Club .*Kaleci Eldiveni/) && !Object.values(k).some(o => o.r.some(a => /Copa.*Mont/.test(a[0]))); })()],
   ["Dipbu Home: mağazanın kategori yolu okunuyor (Madame Coco çay tabağı → sofra), terlik alınmıyor", !!bul(KM, "madamecoco|evsofra", /Çay Tabağı/) && !Object.values(KM).some(o => o.r.some(a => /Terlik/.test(a[0])))],
