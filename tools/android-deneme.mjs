@@ -233,6 +233,28 @@ async function gez() {
 }
 
 /* ---------- Mağaza sepeti ---------- */
+// Mağazanın kendi sepet sayfası açılır, her satırın adı, bedeni ve fiyatı istenenle yan yana yazılır: sürücünün "eklendi" kaydına güvenilmez
+const SATIR = `JSON.stringify((()=>{const g=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden",f=/\\d[\\d.]*(,\\d+)? ?(TL|₺)|(₺|TL) ?\\d/,o=[];for(const e of document.querySelectorAll("body *")){if(e.children.length>3||!f.test(e.textContent||"")||e.textContent.length>60||!g(e)||e.closest("header,footer,nav,#dipbu-serit"))continue;let p=e;for(let d=0;p&&p!==document.body&&d<12;d++,p=p.parentElement){if(!p.querySelector("img"))continue;const t=(p.innerText||"").replace(/\\s+/g," ").trim();if(t.length<15)continue;const say=p.querySelector("input,select,[class*=quantity],[class*=qty],[class*=adet],[class*=remove],[class*=delete],[class*=sil]")||/adet|kaldır|\\bsil\\b/i.test(t);if(!say)continue;if(t.length<700&&!/sepete ekle/i.test(t)&&!o.some(x=>x.p===p||x.p.contains(p))){for(let i=o.length;i--;)if(p.contains(o[i].p))o.splice(i,1);o.push({p,t})}break}}return {yer:location.href.slice(0,120),bas:(document.body.innerText||"").replace(/\\s+/g," ").length,l:o.slice(0,8).map(x=>({t:x.t.slice(0,420),u:((x.p.querySelector("a[href*='-'],a[href*=product]")||{}).href||"").slice(0,200),alt:((x.p.querySelector("img")||{}).alt||"").slice(0,140)}))}})())`;
+async function sepetOku(m, urun, tum) {
+  const sade = t => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim(), soz = t => sade(t).split(" ").filter(x => x.length > 1);
+  const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); if (!y) { ok(m + ": mağazanın sepeti okundu", false, "mağaza sayfası açık değil"); return; }
+  try {
+    const kok = await y.js("location.origin"), g = [...tum.matchAll(/sepete gidiliyor (https:\S+)/g)].map(x => x[1]).pop(), aday = [g, "/baskets/basket/", "/sepet", "/cart"].filter(Boolean).map(x => /^https/.test(x) ? x : kok + x); let r = { l: [] };
+    for (const u of aday) {
+      await y.js(`void setTimeout(()=>{location.href=${JSON.stringify(u)}},50)`).catch(() => {}); await bekle(5000);
+      await kadar(async () => { r = JSON.parse(await y.js(SATIR)); return r.l.length >= urun.length; }, 20000, 1500); if (r.l.length) break;
+    }
+    await y.js("[...document.querySelectorAll('*')].find(e=>/fixed|absolute/.test(getComputedStyle(e).position)&&/^(reddet|tümünü reddet)$/i.test(e.textContent.trim()))?.click();0").catch(() => {}); await bekle(800); foto(m + "-6-sepet");
+    console.log("    mağazanın sepeti: " + (r.yer || "") + " · " + r.l.length + " satır"); const bos = new Set();
+    urun.forEach((x, i) => {
+      const n = [...new Set(soz(x.n))], puan = r.l.map((z, j) => { const t = new Set(soz(z.t + " " + z.alt + " " + decodeURIComponent(z.u.split("/").slice(3).join(" ")))); return { j, z, k: n.filter(w => t.has(w)).length / (n.length || 1) }; }).sort((a, b) => b.k - a.k), e = puan.find(q => !bos.has(q.j)); if (e) bos.add(e.j);
+      const t = e ? e.z.t : "", bedenVar = !x.sz || (" " + sade(t) + " ").includes(" " + sade(x.sz) + " "), f = (t.match(/\d[\d.]*(?:,\d+)?(?= ?(?:TL|₺))|(?<=(?:₺|TL) ?)\d[\d.]*(?:,\d+)?/g) || []).map(v => parseFloat(v.replace(/\./g, "").replace(",", ".")));
+      console.log("    istenen #" + i + ": " + x.n + " | " + (x.sz || "bedensiz") + " | " + x.f + " TL\n    sepette #" + i + ": " + (t || "YOK") + (e ? " | bağlantı " + e.z.u.replace(/^https:\/\/[^/]+/, "") : ""));
+      ok(m + ": #" + i + " mağazanın sepetinde ad ve beden istenenle aynı", !!e && e.k >= 0.7 && bedenVar, "ad %" + Math.round((e ? e.k : 0) * 100) + " · beden " + (bedenVar ? "var" : "YOK") + " · fiyat " + (f.some(v => Math.abs(v - x.f) < 1) ? "aynı" : "farklı: " + f.join(" / ")));
+    });
+    ok(m + ": mağazanın sepetinde yalnız istenen ürünler var", r.l.length === urun.length, r.l.length + " satır");
+  } finally { y.kapat(); }
+}
 async function magaza(m) {
   console.log("Mağaza: " + m);
   // Canlı katalogdan iki ayrı kategoriden iki ürün: birinde ilk, ötekinde son beden (tek açılış)
@@ -285,7 +307,7 @@ async function magaza(m) {
       const l = await (await fetch("http://127.0.0.1:9333/json")).json(); ok(m + ": başka uygulamadan dönünce mağaza sayfası durur", l.some(x => /^https:/.test(x.url) && !/localhost/.test(x.url)), l.map(x => x.url.slice(0, 80)).join(" "));
     }
     // Kart ekranından geri: mağazanın önceki sayfası görünür, üstteki "Ödemeye hazır" kalkar, pencere kapanmaz
-    if (son[2] === "pay") {
+    if (son[2] === "pay" && m === (process.argv[3] || "")) {
       const goz = () => { return (ekranXml().match(/text="[^"]+"/g) || []).slice(0, 6).join(" "); }, adr = async () => { const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid); const x = (await (await fetch("http://127.0.0.1:9333/json")).json()).find(x => /^https:/.test(x.url) && !/localhost/.test(x.url) && x.type === "page"); return x ? x.url.slice(0, 90) : ""; };
       // Kart ekranında internet kesilip sayfa yenilenirse açıklama çıkar, "Yeniden dene" kart ekranını geri getirir (yalnız ilk mağazada)
       if (m === (process.argv[3] || "")) {
@@ -295,6 +317,7 @@ async function magaza(m) {
       const a0 = await adr(), g0 = goz(); tus("KEYCODE_BACK"); await bekle(7000); const a1 = await adr(), g1 = goz(); foto(m + "-5-geri");
       ok(m + ": kart ekranından geri düzgün", !a1 || a1 === a0 || !/Ödemeye hazır/.test(g1), a0 + " → " + (a1 || "pencere kapandı") + " · " + g0.slice(0, 90) + " → " + g1.slice(0, 90));
     }
+    try { await sepetOku(m, urun, tum); } catch (e) { ok(m + ": mağazanın sepeti okundu", false, e.message); }
     ok(m + ": çökme yok", !/FATAL EXCEPTION[^\n]*\n[^\n]*Process: app\.dipbu/.test(tum));   // ekran okuma aracının kendi çökmesi sayılmaz
   } finally { lc.kill(); gun.end(); }
 }
