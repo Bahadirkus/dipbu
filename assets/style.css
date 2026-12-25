@@ -588,6 +588,9 @@ body.sheet-open{overflow:hidden}
 .chip.act svg{width:15px;height:15px;stroke-width:2.6}
 .chip.clr{min-height:44px;background:none;padding:0 8px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .fcount{margin:4px 16px 12px;font-size:14px;color:var(--ink-2)}
+.fsay{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 16px 12px}
+.fsay .fcount{margin:0}
+.fsay .chip svg{width:15px;height:15px}
 .fcount b{font-family:var(--display);font-size:16px;color:var(--ink)}
 .p-price .pl{color:var(--ink-2);font-weight:600}
 .pbk{display:inline-flex;align-items:baseline;gap:6px;align-self:flex-start;margin-top:3px;padding:4px 9px 3px;border-radius:8px;background:var(--red);color:#fff}
@@ -696,6 +699,16 @@ body.sheet-open{overflow:hidden}
 .cbtn::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 .cbtn.koyu{background:var(--ink);color:#fff}
 .cbtn:active{opacity:.7}
+.sip-soru{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:4px 0}
+.sip-soru b{flex:1 1 180px;font-size:15px;font-weight:600;line-height:1.35}
+.sip-soru .cbtn,.sip-alt .cbtn{margin-left:0}
+.sheet .sip-soru{padding:4px 0 14px}
+.sheet .sip-soru .cbtn:not(.koyu){background:var(--fog)}
+.sip-alt{display:flex;justify-content:flex-end;gap:8px}
+.cgecmis{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin:0 16px;font-size:15px;font-weight:600;color:var(--ink)}
+.cgecmis svg{width:14px;height:14px}
+.cdip:has(+.cgecmis){padding-bottom:0}
+.cgecmis:has(+.cbar){margin-bottom:64px}
 .csum{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;font-size:14px;color:var(--muted)}
 .csum.tot{color:var(--ink);font-weight:600}
 .csum b{font-family:var(--display);font-size:16px}
@@ -1055,7 +1068,7 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .mlist{list-style:none;margin:6px 0 16px;padding:0 16px;max-width:760px}
 @media (min-width:900px){.mlist{margin-left:auto;margin-right:auto}}
 .mrow{position:relative;border-bottom:1px solid var(--line)}
-.mrow>a{display:flex;align-items:center;gap:12px;padding:13px 44px 13px 0;color:inherit;text-decoration:none}
+.mrow>a{display:flex;align-items:center;gap:12px;padding:13px 0;color:inherit;text-decoration:none}
 .mrow>a:active{opacity:.6}
 .mrow .logo.mr-logo{flex:0 0 40px;width:40px;height:40px;border-radius:10px;font-size:12px;box-shadow:inset 0 0 0 1px var(--line)}
 .mr-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -1063,7 +1076,6 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .mr-a{font-size:13px;color:var(--ink-2)}
 .mr-a b{font-weight:650;color:var(--ink)}
 .mr-b{font-size:12px;color:var(--muted);line-height:1.4}
-.mr-star{position:absolute;right:-6px;top:50%;transform:translateY(-50%)}
 .it-track li.onayli small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
 
 /* Renk seçimi (ürün sayfası): fotoğraflı küçük kutular, seçili olan koyu çerçeveli */
@@ -1561,7 +1573,8 @@ span.kb.on{cursor:default}
 .gkp-f s{font-size:12px;color:var(--muted)}
 .gkp-duz{margin-top:8px}
 .gkp-f small{font-size:12px;color:var(--muted)}
-.gkp [data-uygac]{margin:12px 0 0}
+.gkp [data-uygac]{margin:8px 0 0}
+.gkp-sepet{margin:16px 0 0}
 /* Paylaştıklarımız (dipbu.app/k) */
 .kpy{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;padding:0 16px 20px}
 .kpy-k{display:block;min-width:0;color:inherit;text-decoration:none;font-size:14px;line-height:1.35}

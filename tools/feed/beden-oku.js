@@ -17,7 +17,7 @@
        eklenir. Bu mağazada bedensiz türler (çanta, şapka) de okunur. Kullanımı: tools/feed/run.js, yalnızca feed dosyası eskiyse.
      - Sepet fiyatı: stores.json "sepetSayfa" mağazasında (M&S, Hatemoğlu, Sportive, Saat&Saat, Kütahya) feed yalnız sepette geçerli tutarı ya da yalnız etiketi verir.
        Aday ürünler (tools/feed/sepette.js) okunur: durum.sp[adres] = [okunduğu an, sepet tutarı (0 = sayfada yok), etiket fiyatı, okurken bizdeki
-       fiyat, sayfanın gösterdiği beden, stokta mı]. Süre SP_MS; Saat&Saat'te önce liste sayfaları toplu okunur (liste-oku.js), kalanı kampanya olasılığı yüksek olandan başlar.
+       fiyat, sayfanın gösterdiği beden, stokta mı, (varsa) 1: tutar çoklu alım kampanyasının, tek üründe geçerli olduğu yazmıyor]. Süre SP_MS; Saat&Saat'te önce liste sayfaları toplu okunur (liste-oku.js), kalanı kampanya olasılığı yüksek olandan başlar.
      - Stokta olmayan beden yazılmaz. Sonuç: durum.u[adres] = [okunduğu an (dakika), [stoktaki bedenler], [bütün bedenler]].
        Okunamayan ürünün eski kaydına dokunulmaz (süresi dolunca kendiliğinden geçersiz olur: tools/feed/beden.js SINIR_DK).
      - Yönlendirilen sayfa ancak feed'deki barkod (gtin) sayfadaki bedenlerden birinin barkoduysa kabul edilir
@@ -100,6 +100,8 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
   /* Bir okumaya sığmayan mağazada (SIRA) hiç okunmamış ürün önce, sonra kampanyası sık görülen kümeler, kalanı en eski okunandan. Yalnız olasılıkla sıralanınca aynı
      884 Saat&Saat ürünü iki gece üst üste sona kaldı (25 Aralık 2026). */
   const kalan = (a, b) => (yeni(b) - yeni(a)) || (yeni(a) ? pay(b[0]) - pay(a[0]) : (pay(b[0]) >= 0.3 ? 1 : 0) - (pay(a[0]) >= 0.3 ? 1 : 0));
+  /* "gece" (Sportive, M&S): ürünlerin hepsi bir geceye sığmaz; sepette ucuz olanlar, fiyatı okumadan sonra değişenler ve sayfası bizdekinden pahalı olanlar her gece, kalanı en eski okunandan (Sportive iki, M&S üç gecede bir tur) */
+  const GECE = cfg.sepetSayfa === "gece", once = a => { const e = U[a[0]]; return e && (e[1] > 0 || e[2] > e[3] + 1 || Math.abs(e[3] - a[3]) >= 0.01) ? 1 : 0; };
   const yk = yok ? yoklama(liste, U, sim) : null; if (yk) st.canli = yk.canli;
   const sira = yk ? yk.sira : liste.filter(([u, , , bizim]) => { const e = U[u];
     if (TAZELE) { if (e && e[1] > 0 && sim - e[0] >= TAZE_DK) return true;
@@ -108,7 +110,7 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
     if (SP && e && e[3] && Math.abs(e[3] - bizim) >= 0.01) return true;   // fiyatı okumadan sonra değişti: eski okuma kullanılamaz, aynı gün bir kez daha okunur
     if ((e && gunu(e[0]) === bugun && !listeden.has(u)) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; }
     if (HIZLI && (SIRA && !(e && e[1]) || e && e[3] && sim - e[0] < 38 * 60)) { st.gecerli++; return false; } return true; })   // sırayla okunan mağazada hızlı okuma yalnız sepette ucuz olduğu bilinenlere
-    .sort((a, b) => (TAZELE ? (yeniKume(b) - yeniKume(a)) || (sepetli(b) - sepetli(a)) || (SIRA && !sepetli(a) ? kalan(a, b) : 0) : (takilan(a) - takilan(b)) || (SIRA ? (sepetli(b) - sepetli(a)) || kalan(a, b) : b[1] - a[1])) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
+    .sort((a, b) => (TAZELE ? (yeniKume(b) - yeniKume(a)) || (sepetli(b) - sepetli(a)) || (SIRA && !sepetli(a) ? kalan(a, b) : 0) : (takilan(a) - takilan(b)) || (SIRA ? (sepetli(b) - sepetli(a)) || kalan(a, b) : GECE ? once(b) - once(a) : b[1] - a[1])) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
   let ardisik = 0, yogun = 0;
   const ts = Date.now();
   for (let i = 0; i < sira.length; i++) {
@@ -125,13 +127,13 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
     else if (r.st === 200 && SP) {
       /* M&S ürünü, adresinde bedeni yazan başka adrese yönlendiriyor (646 okumanın 392'si; ?integration_size=20). Sayfa o bedenin fiyatını ve stoğunu
          gösterir: kayda beden de yazılır. Bedeni yazmayan yönlenme yalnızca sepet tutarı bizdekiyle kuruşuna aynıysa kabul edilir. */
-      const v = SP.sayfaOku(r.body), sf = v && SP.sepetFiyati(s, r.body, v.now), b = sf ? sf[0] : 0; let bd = ""; try { bd = new URL(r.url || u).searchParams.get("integration_size") || ""; } catch (e) {}
+      const v = SP.sayfaOku(r.body), sf = v && SP.sepetFiyati(s, r.body, v.now), cok = !!sf && sf[0] === sf[1], b = sf && !cok ? sf[0] : 0; let bd = ""; try { bd = new URL(r.url || u).searchParams.get("integration_size") || ""; } catch (e) {}
       const kardes = s === "sportive" && b === 0 && v && v.stok && Math.abs(v.now - bizim) < 0.01 && govde(r.url || u) === govde(u);   // Sportive aynı ürünün "-1" ile biten adresine yönlendiriyor (25 Aralık 2026: 834 ürün); fiyatı kuruşuna aynıysa okunmuş sayılır
       if (!v) st.okunamadi++; else if (!kardes && yolu(r.url || istek) !== yolu(istek) && !bd && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
       else { const o = U[u]; if (TAZELE && !o && b) st.degisen = (st.degisen || 0) + 1;
         if (TAZELE && o && (Math.abs(o[1] - b) >= 0.01 || Math.abs(o[2] - (sf ? sf[1] : v.now)) >= 0.01 || o[5] !== (v.stok ? 1 : 0))) { st.degisen = (st.degisen || 0) + 1; if (st.degisen <= 15) console.log("  " + s + " sepet fiyatı değişti: " + o[1] + " → " + (b || "yok, sayfada " + v.now) + " · " + u); }
         if (o && bd === (o[4] || "") && (Math.abs(o[1] - b) >= 0.01 || Math.abs(o[2] - (sf ? sf[1] : v.now)) >= 0.01)) st.fark = (st.fark || 0) + 1;
-        U[u] = [dk(), b, sf ? sf[1] : v.now, bizim, bd, v.stok ? 1 : 0]; st.okunan++; ok = true; if (b) st.sepet = (st.sepet || 0) + 1; }
+        U[u] = [dk(), b, sf ? sf[1] : v.now, bizim, bd, v.stok ? 1 : 0]; if (cok) { U[u].push(1); st.cok = (st.cok || 0) + 1; } st.okunan++; ok = true; if (b) st.sepet = (st.sepet || 0) + 1; }
     }
     else if (r.st === 200) {
       const o = cfg.sayfa === "akinon" ? sayfa.akinonOku(r.body) : sayfa.nextOku(r.body);
@@ -186,7 +188,7 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
   D.at = new Date().toISOString(); if (!YOKLA) D.son = Object.assign(D.son || {}, sonuc);
   fs.writeFileSync(durumF, JSON.stringify(D));
   console.log("mağaza | aday | bugün zaten okunmuş | istek | okunan | stokta bedeni olan | stokta bedeni yok | kalkmış (404) | yönlenen (reddedildi) | okunamayan | hata | robots yasak | kalan | süre | not");
-  for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", (x.durdu || "tamam") + (Object.keys(x.kod).length ? " · hata kodları " + JSON.stringify(x.kod) : "") + (x.fiyat ? " · fiyatı okunan " + x.fiyat : "") + (x.liste ? " · liste sayfasından " + x.liste : "") + (x.sepet ? " · sepet fiyatı yazan " + x.sepet : "") + (x.canli ? " · canlı okumada farkı görülen " + x.canli : "") + (TAZELE ? " · sepet fiyatı değişen " + (x.degisen || 0) : "")].join(" | "));
+  for (const [s, x] of Object.entries(sonuc)) console.log([s, x.aday, x.bugunOkunmus, x.istek, x.okunan, x.dolu, x.stokYok, x.kalkmis, x.yonlendi, x.okunamadi, x.hata, x.robotsYasak, x.kalan, Math.round(x.sure / 60) + " dk", (x.durdu || "tamam") + (Object.keys(x.kod).length ? " · hata kodları " + JSON.stringify(x.kod) : "") + (x.fiyat ? " · fiyatı okunan " + x.fiyat : "") + (x.liste ? " · liste sayfasından " + x.liste : "") + (x.sepet ? " · sepet fiyatı yazan " + x.sepet : "") + (x.cok ? " · çoklu alım, etikete dönen " + x.cok : "") + (x.canli ? " · canlı okumada farkı görülen " + x.canli : "") + (TAZELE ? " · sepet fiyatı değişen " + (x.degisen || 0) : "")].join(" | "));
   console.log("kayıtlı okuma: " + Object.keys(D.u).length + " ürün · toplam süre " + Math.round((Date.now() - t0) / 60000) + " dk");
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "okunan=" + Object.values(sonuc).reduce((n, x) => n + (TAZELE ? x.degisen || 0 : x.okunan + x.kalkmis), 0) + "\n");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Beden okuma\n\n| mağaza | aday | istek | okunan | stokta bedeni olan | kalan | süre | not |\n|---|---|---|---|---|---|---|---|\n" +

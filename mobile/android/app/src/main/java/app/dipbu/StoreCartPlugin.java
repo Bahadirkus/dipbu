@@ -3,8 +3,8 @@ package app.dipbu;
 /* Mağaza sepeti (iOS'taki StoreCart eklentisinin Android karşılığı: mobile/ios/App/App/CapacitorView.swift).
    Mağazanın kendi sitesini uygulama içinde açar; Dipbu'nun verdiği betik o sayfada çalışır: ürünleri mağazanın sepetine ekler,
    sonra ödeme sayfasına geçer ve kayıtlı adresi boş alanlara yazar. Ödeme yapılmaz, kart bilgisi kullanıcıdadır.
-     open({ url, checkout, cart, title, fill, prep, checkoutScript, entry, cover, adim, resume, yerinde }) · close()
-     olaylar: "cart" { json }, "checkout" { json }, "closed"
+     open({ url, checkout, cart, title, fill, prep, checkoutScript, entry, cover, adim, resume, yerinde, izle }) · close()
+     olaylar: "cart" { json }, "checkout" { json }, "siparis" { json }, "closed"
    Ekranın kendisi: MagazaEkrani. */
 
 import android.net.Uri;
@@ -43,6 +43,7 @@ public class StoreCartPlugin extends Plugin {
         i.prep = call.getString("prep", "");
         i.checkoutScript = call.getString("checkoutScript", "");
         i.resume = call.getString("resume", "");
+        i.izle = call.getString("izle", "");
         i.yerinde = call.getInt("yerinde", 0) == 1;
         i.adim = Math.min(Math.max(call.getInt("adim", 4), 1), 4);
         // cover: hazırlık ekranının en uzun kalacağı süre (saniye)

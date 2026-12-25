@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-25T10:58", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-25T12:28", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/yesil-erkek-pantolon-p-363693": {"im":["D25219.D388.H527-1-251017074932387.jpg","D25219.D388.H527-2-251017074932498.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-sneaker-yujen2-p-378643": {"im":["FMJYU2.FAL12.BLACK-1-260327010032584.jpg","FMJYU2.FAL12.BLACK-2-260327010033737.jpg"]},
   "https://www.jeanslab.com/bej-kadin-kapitone-ceket-p-389029": {"im":["W6YL16.W2891.C1C2-1-260807010102600.jpg","W6YL16.W2891.C1C2-2-260807010102727.jpg"]},
@@ -169,7 +169,6 @@
   "https://www.jeanslab.com/kahverengi-logolu-kadin-gomlek-p-388689": {"im":["W6BH46.W4236.G1EB-1-261031010113389.jpg","W6BH46.W4236.G1EB-2-261031010113491.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-kadin-gomlek-p-388693": {"im":["W6BH46.W4236.JBLK-1-261031010113898.jpg","W6BH46.W4236.JBLK-2-261031010113989.jpg"]},
   "https://www.jeanslab.com/siyah-kapusonlu-kadin-sisme-mont-p-388745": {"im":["W6BL25.W3788.JBLK-1-260924104617589.jpg","W6BL25.W3788.JBLK-2-260924104617704.jpg"]},
-  "https://www.jeanslab.com/haki-kadin-sisme-mont-p-388767": {"im":["W6BL38.W4087.F1BM-1-260930145615514.jpg","W6BL38.W4087.F1BM-2-260930145615626.jpg"]},
   "https://www.jeanslab.com/siyah-kadin-sisme-mont-p-388769": {"im":["W6BL38.W4087.JBLK-1-261031010114389.jpg","W6BL38.W4087.JBLK-2-261031010114495.jpg"]},
   "https://www.jeanslab.com/siyah-tasli-fermuarli-kapusonlu-kadin-sweatshirt-p-388823": {"im":["W6BQ12.K6058.JBLK-1-261013010037275.jpg","W6BQ12.K6058.JBLK-2-261013010037383.jpg"]},
   "https://www.jeanslab.com/bej-tasli-fermuarli-kapusonlu-kadin-sweatshirt-p-388824": {"im":["W6BQ12.K6058.G1H1-1-261013010036700.jpg","W6BQ12.K6058.G1H1-2-261013010036805.jpg"]},
@@ -210,7 +209,6 @@
   "https://www.jeanslab.com/siyah-logolu-erkek-polo-t-shirt-p-390407": {"im":["50565587.001-1-260730142224588.jpg","50565587.001-2-260730142224671.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-erkek-gomlek-p-390439": {"im":["50565626.100-1-260730142227772.jpg","50565626.100-2-260730142227852.jpg"]},
   "https://www.jeanslab.com/beyaz-erkek-sneaker-p-390541": {"im":["50567947.122-1-260730142239085.jpg","50567947.122-2-260730142239191.jpg"]},
-  "https://www.jeanslab.com/siyah-erkek-sneaker-p-390543": {"im":["50567947.012-1-260827080237884.jpg","50567947.012-2-260827080237961.jpg"]},
   "https://www.jeanslab.com/lacivert-erkek-sneaker-p-390578": {"im":["50568468.401-1-260730142241310.jpg","50568468.401-2-260730142241400.jpg"]},
   "https://www.jeanslab.com/ekru-logolu-fermuarli-erkek-sweatshirt-p-391008": {"im":["M2426.170-1-260815010038029.jpg","M2426.170-2-260815010038118.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-fermuarli-erkek-sweatshirt-p-391010": {"im":["J5557.220-1-260815010029375.jpg","J5557.220-2-260815010029439.jpg"]},
@@ -244,7 +242,6 @@
   "https://www.jeanslab.com/siyah-logolu-erkek-esofman-p-393217": {"im":["T5507.220-1-261006010055810.jpg","T5507.220-2-261006010055924.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-pantolon-p-393385": {"im":["M6BB13.K6166.JBLK-1-261014113409601.jpg","M6BB13.K6166.JBLK-2-261014113409720.jpg"]},
   "https://www.jeanslab.com/lacivert-erkek-fermuarli-desenli-triko-kazak-p-393387": {"im":["M6BR20.Z1370.FMKY-1-261031010056542.jpg","M6BR20.Z1370.FMKY-2-261031010056651.jpg"]},
-  "https://www.jeanslab.com/ekru-logolu-erkek-triko-p-393409": {"im":["M6BR23.Z1373.FNOL-1-261014113412564.jpg","M6BR23.Z1373.FNOL-2-261014113412671.jpg"]},
   "https://www.jeanslab.com/bej-erkek-sneaker-b725-p-394405": {"im":["B2310.22A-1-261113010033631.jpg","B2310.22A-2-261113010034224.jpg"]},
   "https://www.jeanslab.com/kahverengi-logolu-fermuarli-erkek-sweatshirt-p-394430": {"im":["M3688.33C-1-261113084423371.jpg","M3688.33C-2-261113084423525.jpg"]},
   "https://www.jeanslab.com/kahverengi-erkek-kapusonlu-sisme-mont-p-394731": {"im":["50565108.209-1-261120010032319.jpg","50565108.209-2-261120010032488.jpg"]},
@@ -346,7 +343,6 @@
   "https://www.jeanslab.com/beyaz-erkek-straight-fit-jean-pantolon-p-392612": {"im":["50568863.118-1-260930145555610.jpg","50568863.118-2-260930145555701.jpg"]},
   "https://www.jeanslab.com/mont-p-392661": {"im":["50570859.002-1-261125143657600.jpg","50570859.002-2-261125143657718.jpg"]},
   "https://www.jeanslab.com/siyah-baskili-erkek-t-shirt-p-392677": {"im":["50571291.001-1-260925010036523.jpg","50571291.001-2-260925010036612.jpg"]},
-  "https://www.jeanslab.com/yesil-erkek-sneaker-p-392719": {"im":["50573538.361-1-261105010033734.jpg","50573538.361-2-261105010033849.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-sneaker-p-392720": {"im":["50573552.005-1-260925010040856.jpg","50573552.005-2-260925010040951.jpg"]},
   "https://www.jeanslab.com/lacivert-erkek-sneaker-p-392769": {"im":["50574128.462-1-261105010034219.jpg","50574128.462-2-261105010034334.jpg"]},
   "https://www.jeanslab.com/kahverengi-logolu-erkek-t-shirt-p-393161": {"im":["M1588V.86C-1-261006010046687.jpg","M1588V.86C-2-261006010046811.jpg"]},
@@ -400,7 +396,6 @@
   "https://www.jeanslab.com/siyah-strazli-logolu-kadin-t-shirt-p-388973": {"im":["W6YI18.K4331.JBLK-1-260811150934262.jpg","W6YI18.K4331.JBLK-2-260811150934361.jpg"]},
   "https://www.jeanslab.com/krem-tasli-baskili-kadin-t-shirt-p-388987": {"im":["W6YI26.K4345.G1M5-1-260807010100618.jpg","W6YI26.K4345.G1M5-2-260807010100696.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-kadin-t-shirt-p-389011": {"im":["W6YI56.K5028.G011-1-261105010100417.jpg","W6YI56.K5028.G011-2-261105010100540.jpg"]},
-  "https://www.jeanslab.com/bej-kadin-ceket-p-389044": {"im":["W6YL20.W2910.A117-1-260811150939669.jpg","W6YL20.W2910.A117-2-260811150939738.jpg"]},
   "https://www.jeanslab.com/ekru-tasli-logolu-kadin-triko-hirka-p-389062": {"im":["W6YR14.Z0955.G012-1-260807010104571.jpg","W6YR14.Z0955.G012-2-260807010104679.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-erkek-t-shirt-p-389112": {"im":["Z6BI04.K6534.JBLK-1-260902010052314.jpg","Z6BI04.K6534.JBLK-2-260902010052400.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-erkek-t-shirt-p-389121": {"im":["Z6BI09.K6555.JBLK-1-260924104619726.jpg","Z6BI09.K6555.JBLK-2-260924104619840.jpg"]},
@@ -471,7 +466,6 @@
   "https://www.jeanslab.com/bordo-logolu-kadin-t-shirt-p-388269": {"im":["V4YI09.J1314.G596-1-261031010102888.jpg","V4YI09.J1314.G596-2-261031010102973.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-kadin-esofman-p-388281": {"im":["V6BB04.K6259.JBLK-1-261111010043343.jpg","V6BB04.K6259.JBLK-2-261111010043454.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-fermuarli-kadin-sweatshirt-p-388371": {"im":["V6BQ06.K6280.JBLK-1-261014113428696.jpg","V6BQ06.K6280.JBLK-2-261014113428773.jpg"]},
-  "https://www.jeanslab.com/siyah-logolu-kadin-t-shirt-p-388426": {"im":["V6RI17.KD741.JBLK-1-260715010024479.jpg","V6RI17.KD741.JBLK-2-260715010024563.jpg"]},
   "https://www.jeanslab.com/krem-logolu-kadin-t-shirt-p-388427": {"im":["V6RI17.KD741.G6K5-1-260728010047044.jpg","V6RI17.KD741.G6K5-2-260728010047134.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-kadin-t-shirt-p-388478": {"im":["V6YI24.K4787.G1O6-1-260717010053635.jpg","V6YI24.K4787.G1O6-2-260717010053745.jpg"]},
   "https://www.jeanslab.com/bej-kadin-logolu-fermuarli-triko-sweatshirt-p-388517": {"im":["V6YR01.Z0943.A91D-1-260801010057410.jpg","V6YR01.Z0943.A91D-2-260801010057513.jpg"]},
@@ -625,7 +619,6 @@
   "https://www.jeanslab.com/tonal-classic-small-siyah-erkek-capraz-canta-p-391009": {"im":["L2166.774-1-260815010030721.jpg","L2166.774-2-260815010030773.jpg"]},
   "https://www.jeanslab.com/kahverengi-logolu-erkek-atki-p-392536": {"im":["50518661.209-1-261008114654780.jpg","50518661.209-2-261008114655171.jpg"]},
   "https://www.jeanslab.com/lacivert-logolu-erkek-atki-p-392540": {"im":["50522445.404-1-260925010022113.jpg","50522445.404-2-260925010022168.jpg"]},
-  "https://www.jeanslab.com/siyah-erkek-omuz-cantasi-p-392602": {"im":["50567814.001-1-260925010030293.jpg","50567814.001-2-260925010030356.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-erkek-t-shirt-p-392652": {"im":["50570044.118-1-261008114702146.jpg","50570044.118-2-261008114702386.jpg"]},
   "https://www.jeanslab.com/siyah-kadin-capraz-canta-p-392712": {"im":["50573238.208-1-260930145557378.jpg","50573238.208-2-260930145557468.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-cuzdan-p-392717": {"im":["50573517.001-1-260925010040365.jpg","50573517.001-2-260925010040420.jpg"]},
@@ -729,7 +722,6 @@
   "https://www.jeanslab.com/mavi-dugmeli-jean-kadin-etek-p-377287": {"im":["A18107.0IRAA.01-1-260228010044587.jpg","A18107.0IRAA.01-2-260228010044672.jpg"]},
   "https://www.jeanslab.com/1985-larkee-p-379781": {"im":["00C06Q.0DBDV.01-1-260408010027638.jpg","00C06Q.0DBDV.01-2-260408010027976.jpg"]},
   "https://www.jeanslab.com/2032-d-krooley-b-jogg-p-379825": {"im":["A14847.068TZ.01-1-260408010044648.jpg","A14847.068TZ.01-2-260408010044822.jpg"]},
-  "https://www.jeanslab.com/d-woodstock-cross-sandals-p-380281": {"im":["Y03793.P8093.H1940-1-260408010130049.jpg","Y03793.P8093.H1940-2-260408010130138.jpg"]},
   "https://www.jeanslab.com/s-savannah-tulu-w-sneakers-p-380295": {"im":["Y03827.P8778.T8013-1-260408010131126.jpg","Y03827.P8778.T8013-2-260408010131210.jpg"]},
   "https://www.jeanslab.com/s-speedy-running-sneakers-p-380303": {"im":["Y03829.P7530.T1002-1-260408010131866.jpg","Y03829.P7530.T1002-2-260408010131988.jpg"]},
   "https://www.jeanslab.com/s-speedy-running-sneakers-p-380316": {"im":["Y03829.P7530.T8013-1-260408010132565.jpg","Y03829.P7530.T8013-2-260408010132685.jpg"]},
@@ -891,5 +883,13 @@
   "https://www.jeanslab.com/siyah-logolu-erkek-gomlek-p-347949": {"im":["50505315.001-1-250225010047036.jpg","50505315.001-2-250225010047153.jpg"]},
   "https://www.jeanslab.com/siyah-3lu-paket-erkek-boxer-p-353113": {"im":["50469786.001-1-250410084048926.jpg","50469786.001-2-250410084049150.jpg"]},
   "https://www.jeanslab.com/top-p-358616": {"im":["LV044A212G.XEC-1-250628010101486.jpg","LV044A212G.XEC-2-250628010101622.jpg"]},
-  "https://www.jeanslab.com/esofman-p-362406": {"im":["LV04RC279G.UB1-1-250822010112678.jpg","LV04RC279G.UB1-2-250822010112781.jpg"]}
+  "https://www.jeanslab.com/esofman-p-362406": {"im":["LV04RC279G.UB1-1-250822010112678.jpg","LV04RC279G.UB1-2-250822010112781.jpg"]},
+  "https://www.jeanslab.com/running-p-365248": {"im":["50548581.026-1-251017073838939.jpg","50548581.026-2-251017073839097.jpg"]},
+  "https://www.jeanslab.com/etek-p-366453": {"im":["LV047D306G.NSU-1-251002073454734.jpg","LV047D306G.NSU-2-251002073454867.jpg"]},
+  "https://www.jeanslab.com/gomlek-p-366520": {"im":["LV04LD125G.GRO-1-250924092505826.jpg","LV04LD125G.GRO-2-250924092505920.jpg"]},
+  "https://www.jeanslab.com/sweatshirt-p-366552": {"im":["LV04RD313G.XWI-1-251121152711301.jpg","LV04RD313G.XWI-2-251121152711360.jpg"]},
+  "https://www.jeanslab.com/ceket-p-368739": {"im":["50469171.001-1-251104010022443.jpg","50469171.001-2-251104010022604.jpg"]},
+  "https://www.jeanslab.com/sweatshirt-p-368908": {"im":["50520303.245-1-251104010058033.jpg","50520303.245-2-251104010058293.jpg"]},
+  "https://www.jeanslab.com/gomlek-p-368963": {"im":["50527675.404-1-251104010110753.jpg","50527675.404-2-251104010110963.jpg"]},
+  "https://www.jeanslab.com/gomlek-p-368968": {"im":["50527675.450-1-251104010112125.jpg","50527675.450-2-251104010112337.jpg"]}
 } };
