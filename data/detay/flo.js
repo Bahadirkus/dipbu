@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-26T00:25", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-26T00:26", base: "", items: {
   "https://www.flo.com.tr/urun/nike-w-nsw-tee-club-siyah-kadin-kisa-kol-t-shirt-101508057": {"d":"Club Essentials Tişörtlerimizi, günlük kullanım için ideal olan, rahat ve modern bir stil sunmak için yeniledik. Biraz daha geniş ve daha kısa gövde tasarımı ile hafifçe kavisli bel kısmı, bu rahat üste yeni bir stil kazandırır.Günlük kullanıma uygun pamuklu kumaş yumuşak ve hafiftir.En popüler kesimimize sahip olan…"},
   "https://www.flo.com.tr/urun/torex-kakeguru-2pr-siyah-erkek-high-sneaker-101195805": {"d":"Torex'in KAKEGURU 2PR Siyah Erkek High Sneaker modeli, stilinize şıklık ve konfor katmak için tasarlandı. Suni deri yüzeyi ve tekstil iç astarı ile rahat bir kullanım sunarken, yüksek bilek yapısı sayesinde ayak bileğinizi mükemmel bir şekilde destekler."},
   "https://www.flo.com.tr/urun/kinetix-suare-bej-kadin-spor-ayakkabi-102696247": {"d":"Günlük tarzını Kinetix kalitesiyle taçlandır! Bej rengi ve zarif leopar detaylarıyla öne çıkan SUARE Bej Kadın Spor Ayakkabı, günlük kombinlerine uyum sağlar. Suni deri sayası, nefes alan tekstil astarı ve termo tabanı sayesinde bu ayakkabı her adımda konfor sunar."},
