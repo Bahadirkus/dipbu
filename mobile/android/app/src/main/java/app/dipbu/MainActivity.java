@@ -70,10 +70,10 @@ public class MainActivity extends BridgeActivity {
         if (getRequestedOrientation() != y) setRequestedOrientation(y);
     }
 
-    // "dipbu": ekranın üstünde şerit olarak da görünür (iPhone gibi). "dipbu_sessiz": gece gelenler, ses ve şerit yok (tools/feed/bildir.js)
+    // "dipbu": ekranın üstünde şerit olarak da görünür (iPhone gibi). Eski "dipbu_sessiz" (gece) kanalı artık yok, önceki sürümden kaldıysa silinir
     private void bildirimKanallari() {
         NotificationManager m = getSystemService(NotificationManager.class);
         m.createNotificationChannel(new NotificationChannel("dipbu", "Bildirimler", NotificationManager.IMPORTANCE_HIGH));
-        m.createNotificationChannel(new NotificationChannel("dipbu_sessiz", "Gece bildirimleri (sessiz)", NotificationManager.IMPORTANCE_LOW));
+        m.deleteNotificationChannel("dipbu_sessiz");
     }
 }
