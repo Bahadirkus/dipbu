@@ -385,11 +385,12 @@ async function pano(env, l, kirp, butun) {   // butun: kesilmeden, eski yol (flu
   return bayt((await t.output(opt)).response());
 }
 /* FLUX çağrısı: çıktı işaretlenirse (3030) en çok iki kez daha. Süzgeç büyük marka amblemini (Nike, Puma, adidas) çoğu üründe geçirmiyor: aynı istem
-   yeni tohumla da takılıyordu (25 Aralık 2026 ölçümü: 19 markalı üründen 8'i üç denemede de). Sonraki denemelerde ürün amblemsiz istenir. */
+   yeni tohumla da takılıyordu (25 Aralık 2026 ölçümü: 19 markalı üründen 8'i üç denemede de). Sonraki denemelerde ürün amblemsiz istenir; üçüncüde
+   kesilmemiş fotoğraf kullanılır. Günün kombininde (amblem = 1) amblem silinmez: herkese gösterilen görsel ürünle birebir olmalı, takılan kombin elenir. */
 export const amblemsiz = p => p.replace("print, logo, fabric", "print, fabric") + " Leave out every brand logo, emblem, trademark symbol and brand lettering: wherever a product shows one, draw plain material in the surrounding colour instead.";
 /* yedek: üretim güvenlik süzgecine takılırsa sonraki denemeler ürünün kesilmemiş fotoğrafıyla yapılır (24 Aralık 2026: kişiden ayrı kesilen kısa tayt
    8 denemenin 6'sında reddediliyordu, bütün fotoğrafla hiç). Deneme sayısı aynı. */
-async function flux(env, prompt, girdiler, tohum, yedek) {
+async function flux(env, prompt, girdiler, tohum, yedek, amblem) {
   let son, isaret = 0;   // isaret: çıktısı işaretlenen (ama üretilen) deneme sayısı; maliyet hesabı için
   for (let d = 0; d < 3; d++) {
     const form = new FormData();
@@ -406,8 +407,8 @@ async function flux(env, prompt, girdiler, tohum, yedek) {
     } catch (e) {
       son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
       try { e.isaret = isaret; } catch (x) {}
-      if (f && isaret === 1) prompt = amblemsiz(prompt);
-      if (f && yedek && girdiler.some(b => b.maskeli)) try { girdiler = [girdiler[0], ...await yedek()]; } catch (x) {}
+      if (f && !amblem && isaret === 1) prompt = amblemsiz(prompt);
+      if (f && yedek && (amblem || isaret > 1) && girdiler.some(b => b.maskeli)) try { girdiler = [girdiler[0], ...await yedek()]; } catch (x) {}
       if (!f && !/bos cikti/.test(String((e && e.message) || e))) throw e;   // boş çıktı: yeniden denenir
     }
   }
@@ -487,7 +488,7 @@ export class Manken extends DurableObject {
         const [tabanB, ...panoB] = await Promise.all([env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum)).taban(istek.cins, tohum), ...P.map(p => pano(env, p, BAS_KIRP_GK))]);
         const taban = await bayt((await env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response()), birim = mankenUsd(1 + panoB.length);
         while (o.deneme < enCok && (!o.deneme || o.ekUsd + birim < butce)) {
-          let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB], undefined, () => Promise.all(P.map(p => pano(env, p, BAS_KIRP_GK, 1)))); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
+          let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB], undefined, () => Promise.all(P.map(p => pano(env, p, BAS_KIRP_GK, 1))), 1); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
           say(birim, o.deneme > 0); if (f.deneme > 1) say(birim * (f.deneme - 1), 1); o.deneme++;
           const veri = await jpegYap(env, f.veri), b = await env.IMAGES.info(akis(veri));
           const yakin = async rol => { const [us, al, ya] = DEN.BOLGE[rol], yan = Math.round(b.width * ya);

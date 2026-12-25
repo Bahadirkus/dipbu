@@ -319,5 +319,149 @@
     "maske": ""
    }
   ]
+ },
+ {
+  "id": "k1",
+  "cins": "kadin",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-07/24/102721485_d1.jpg",
+    "ad": "Kadın Kahverengi Kısa Kollu Tişört Nike Sportswear Club ES",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.flo.com.tr",
+    "maske": "667,1000,257,115,716,489,79,96,AP//////////////////////////////iwFNEy0iLSEuIS4gMB8wHzAfMR0yHTIdMh0yHDMcNBs0GzQbNBwyIC0Q"
+   },
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/06/01/852996/102e33ee-cba6-4b15-a436-dfce3ddd90d4.jpg",
+    "ad": "Yüksek Bel Geniş Paça Pantolon",
+    "m": "Marks & Spencer",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,283,356,629,951,43,96,IgInBR8CBQUUGBMYExgTGRIaERoQGxAcDh0PHA8dDh0OHQ4dDh0OHQ4dDR8MHwwfCyALIAsgCiEKIQohCREBEAkQAhAJEAIQCRACEAgQAxAIEAMQCBAEDwgQBA4IEAUOCBAFDggQBQ4IEAUOCBAEDwgPBQ8HEAUPBxAFDwcQBQ8HEAUPBhEFEAURBRAFEQUQBREFEAUQBhAFEAYQBRAGDwYQBg8GEAYPBhAGDwYQBg8GEAYPBhAGDwYQBw4GEAYPBhAGDwYQBg8FEQYPBREGDwURBRAFEQUQBRAGEAUQBhAFEAYQBRAGEAQRBREEEQURBBEFEQQRBREEEQURBBEFEQMSBREDEQYRAxEGEQMRBhEDEAcRAxAHEQMPCBECEAcSAhAHEgIQBxICEAcSAhAGEwIQBhIDEAYSAhEGEgIRDAwCERAIAhAb"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/404500/06/sv01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "K-Moda Kadın Ayakkabı",
+    "m": "Puma",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://tr.puma.com",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k2",
+  "cins": "erkek",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_173550_1.jpeg",
+    "ad": "Jumpman Fleece Po 2 Erkek Gri Sweatshirt",
+    "m": "Nike",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,322,109,676,520,83,96,AP////////////////////////////////+2CTYFCg42BgkONQcJDjUHCQ4KAikHCQ4KAikICA4JAykICA0KAykJBw0KBCgJBw0KBCgJBw4JBAYrBw8HNQgPBjcHDwRPBE8FTgVE"
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/694332/01/mod01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "PUMA Sport Erkek Eşofman Altı",
+    "m": "Puma",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://tr.puma.com",
+    "maske": "1000,1000,402,486,607,913,46,96,JwQoByQLBwsLEQIsAS0BLQEtAS0BLQIsAiwCLAIsAisDKwQqBCoEKgQTAhUEEwIVBBMCFQUSAxQFEgMUBREFEgYRBRIGEQURCBAGEAgQBhAIEAYQCQ8GEAkPBhAJDwcPCg4HDwoOBw8KDgcPCg4HDwoOBw8KDggPCQ4IDwoNCA8KDQgPCg0IDwoNCBAJDQgQCQ0IEAkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkNCQ8JDQkPCQ0JDwkOCA8JDgkOCQ4JDgkOCQ4JDgkOCQ4JDgkOCQ4JDgkPCA4JDwgOCQ8IDgkPCA4JDwgOCg4IDgoOCA4KDggOCg4IDgoOCA4KDggOCw4HDgsOBw4LDgcOCw4HDQ0NBw0NDQcNDQ0HDQ0NBwwODQcMDg0HDA8MBwwPDAcMDwwHDA8MBwsQDCIMKQID"
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_102975_1.jpeg",
+    "ad": "Air Monarch IV Erkek Beyaz Spor Ayakkabı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k3",
+  "cins": "erkek",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_167689_1.jpeg",
+    "ad": "Tad Essential Solid Cat Erkek Lacivert Tişört",
+    "m": "Puma",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/07/08/13337045/d0511f78-84c1-4ad9-ad6a-f27531e3051e.jpg",
+    "ad": "Miler Dri-Fit 7\" 2in1 Erkek Yeşil Koşu Şort",
+    "m": "Nike",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,294,100,674,374,96,69,SBBPEU0UShZIGEYaQx1AIAQBOSc1KzIuLTMmOg5SCVcIWAhYB1kIWAhYCFgIWAhYCFgIWAhYCFgIWAhYCFgJVwlXCVcJVwlXClYKVgpVC1ULVQYBBFUFAgRVBVsFMQIoBTADKAgtBCcJLAQnCisEJworBCcKKwUnCSsFJwkrBScDAgQrBScCBAMrBSgBMgYnATIGJwEyBicBMgZaBloGWgYoAjAGJwUuByQHLgchCywJHRAnDRgYIBMQIhhPDTw="
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_172577_1.jpeg",
+    "ad": "Galaxy 8 Erkek Koşu Ayakkabısı IH9812",
+    "m": "adidas",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k4",
+  "cins": "kadin",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/09/16/14545678/02cdd18b-123e-4aed-9601-6dc69fa32675.jpg",
+    "ad": "Essentials 3-Stripes French Terry Full-Zip Kadın Siyah Günlük Stil Eşofman Üstü JE0052",
+    "m": "adidas",
+    "k": "spor",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,232,190,901,778,96,84,AP////////////////////////////////85CzAGDxswBw8aBgEpBxAZBRgTCBAYBSEKCBAXBTUQFgU1ERUFNhEUBDcSEwQ4ERMEORATBDkQUQ9SDlIFAwZTAwQGVAIEAww="
+   },
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/06/01/852996/102e33ee-cba6-4b15-a436-dfce3ddd90d4.jpg",
+    "ad": "Yüksek Bel Geniş Paça Pantolon",
+    "m": "Marks & Spencer",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,283,356,629,951,43,96,IgInBR8CBQUUGBMYExgTGRIaERoQGxAcDh0PHA8dDh0OHQ4dDh0OHQ4dDR8MHwwfCyALIAsgCiEKIQohCREBEAkQAhAJEAIQCRACEAgQAxAIEAMQCBAEDwgQBA4IEAUOCBAFDggQBQ4IEAUOCBAEDwgPBQ8HEAUPBxAFDwcQBQ8HEAUPBhEFEAURBRAFEQUQBREFEAUQBhAFEAYQBRAGDwYQBg8GEAYPBhAGDwYQBg8GEAYPBhAGDwYQBw4GEAYPBhAGDwYQBg8FEQYPBREGDwURBRAFEQUQBRAGEAUQBhAFEAYQBRAGEAQRBREEEQURBBEFEQQRBREEEQURBBEFEQMSBREDEQYRAxEGEQMRBhEDEAcRAxAHEQMPCBECEAcSAhAHEgIQBxICEAcSAhAGEwIQBhIDEAYSAhEGEgIRDAwCERAIAhAb"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/04/18/6009032/2c0f2005-63bd-4385-bc1f-90958beb4754.jpg",
+    "ad": "Journey Run Kadın Beyaz Koşu Ayakkabısı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr",
+    "maske": ""
+   },
+   {
+    "img": "https://fitmoda.mncdn.com/mnresize/500/-/Assets/Supplementler/Thumbs/puma_phase_bel_antas_siyah_117209.jpeg",
+    "ad": "Phase Bel Çantası Siyah",
+    "m": "Puma",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.fitmoda.com"
+   }
+  ]
  }
 ]
