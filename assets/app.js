@@ -4244,7 +4244,7 @@
     let r; try { r = await fetch(HAK_API + yol, { method: yontem, headers: apiBaslik(), body: govde ? JSON.stringify(govde) : undefined, keepalive: yol === "/olay" }); }
     catch (e) { return { hata: "Bağlantı kurulamadı. İnternetini denetleyip yeniden dene.", ag: true }; }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok || !j) return Object.assign({ hata: (j && j.hata) || "Şu an bağlanılamadı. Biraz sonra yeniden dene." }, j && j.giris ? { giris: true } : {}, j && j.baska ? { baska: true, hesap: j.hesap } : {}, r.status >= 500 || !j ? { ag: true } : {});
+    if (!r.ok || !j) return Object.assign({ hata: (j && j.hata) || "Şu an bağlanılamadı. Biraz sonra yeniden dene." }, j && j.giris ? { giris: true } : {}, j && j.baska ? { baska: true, hesap: j.hesap } : {}, j && j.bitti ? { bitti: true } : {}, r.status >= 500 || !j ? { ag: true } : {});
     return j;
   }
   // Kalan hakları sunucudan al (profil açılınca, giriş ve çıkışta); son bir dakikada alındıysa yeniden sorulmaz
@@ -4363,8 +4363,9 @@
   }
   async function satinAlis(urun) {
     if (!FIYAT_MAGAZA[urun]) { await satinFiyatlar(); if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; } }   // fiyatı görünmeyen ürün satılmaz
-    // Bu telefondaki mağaza hesabının zaten aboneliği varsa mağaza yeniden satmaz ("Bu öğeye abonesiniz"): var olan abonelik bu Dipbu hesabında açılır
-    if (/^plus/.test(urun) && !(HAK && HAK.plus)) { const l = await sahipOku(); if (l && l.length) { await satinEsle(l, "Dipbu Plus açıldı."); return; } }
+    // Bu telefondaki mağaza hesabının zaten aboneliği varsa mağaza yeniden satmaz ("Bu öğeye abonesiniz"): var olan abonelik bu Dipbu hesabında açılır.
+    // Mağaza bitmiş aboneliği de bir süre verebilir: sunucu süresini bitmiş bulduysa satın almaya devam edilir
+    if (/^plus/.test(urun) && !(HAK && HAK.plus)) { const l = await sahipOku(); if (l && l.length && await satinEsle(l, "Dipbu Plus açıldı.") !== "bitti") return; }
     // Dipbu'ya ulaşılamıyorsa (ağ süzgeci, kesinti) ödeme başlatılmaz: alınan para hesaba yazılamazdı
     const d = await Promise.race([hakCagir("GET", "/durum"), new Promise(r => setTimeout(r, 8000)).then(() => ({ ag: true }))]); if (d && d.ag) { toast("Şu an bağlanılamadı, ödeme alınmadı. Biraz sonra yeniden dene."); return; }
     let r; try { r = await SATIN.satinAl({ urun }); }
@@ -4415,6 +4416,7 @@
       const b = document.querySelector("#sheet [data-plus-tasi]"); if (b) b.addEventListener("click", async () => { if (b.disabled) return; b.disabled = true; JETON_SONRA = sonra; await satinEsle(l, "Dipbu Plus bu hesaba taşındı.", true); b.disabled = false; });
       return;
     }
+    if (yazi && !tasi && (s.bitti || (s.ok && !s.durum.plus && (UYE || !s.durum.uye)))) return "bitti";
     if (s.hata) { toast(s.hata); return; }
     JETON_SONRA = null; hakKaydet(s.durum); pushSync(); closeSheet(); if (hesaptaKaldi(s.durum)) return;
     toast(s.durum.plus ? yazi || "Dipbu Plus geri yüklendi." : "Satın alımların geri yüklendi."); soft();
