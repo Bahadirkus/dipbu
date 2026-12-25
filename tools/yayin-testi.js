@@ -1545,8 +1545,10 @@ const sonucYakin = async t => { const im = t.d.querySelector("#sheet .mnk-f img"
     tik(g, "[data-item-share]"); bak("indirimsiz ürün paylaşılıyor, metinde %0 yok", paylas.length === 1 && !/%0/.test(paylas[0]), paylas[0] || "paylaşım açılmadı");
     tik(g, "[data-item-add]"); bak("indirimsiz ürün sepete giriyor", JSON.parse(g.w.localStorage.getItem("ir-cart") || "[]").some(c => c.u === U && c.n)); hata.push(...g.hatalar); g.w.close();
 
-    const f = await ac("/favoriler?s=magaza", kur({ "ir-fav": ["koton"] })), fs1 = (f.d.querySelector(".mrow") || {}).textContent || "";
-    bak("favori mağaza: indirimli ürün sayısı yazıyor, kampanya yazmıyor", /indirimli/.test(fs1) && !/kampanya/.test(fs1), fs1); hata.push(...f.hatalar); f.w.close();
+    for (const eski of ["magaza", "kampanya"]) {   // sekmeler kalktı: eski bağlantı Ürünler'i açar, eski kayıtlar silinmez
+      const f = await ac("/favoriler?s=" + eski, kur({ "ir-fav": ["koton"], "ir-saved": ["x1"] })), sek = [...f.d.querySelectorAll(".chips .chip")].map(c => c.textContent.replace(/\s*\d+$/, "")).join(), ac_ = (f.d.querySelector(".chips .chip.on") || {}).textContent || "";
+      bak("Favoriler: yalnız Ürünler ve Kombinler; eski " + eski + " bağlantısı Ürünler'i açar, kayıt durur", sek === "Ürünler,Kombinler" && /^Ürünler/.test(ac_) && f.w.localStorage.getItem("ir-fav") === '["koton"]' && f.w.localStorage.getItem("ir-saved") === '["x1"]', sek + " · " + ac_); hata.push(...f.hatalar); f.w.close(); }
+    { const m = await ac("/magazalar", kur({})), sat = (m.d.querySelector(".mrow") || {}).textContent || ""; bak("mağaza satırı: indirimli ürün sayısı yazıyor, kalp yok", /indirimli/.test(sat) && !/kampanya/.test(sat) && !m.d.querySelector("[data-fav]"), sat); hata.push(...m.hatalar); m.w.close(); }
     // Özel alarm katalog dizini inmeden açılırsa markalar yine gelir; üye olmayana "0 jeton" satırı çıkmaz
     if (katVar) {
       GECIK.set("index.js", 4000);
