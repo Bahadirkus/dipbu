@@ -1,0 +1,6 @@
+name = "dipbu-magaza-denemesi"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["global_fetch_strictly_public"]
+[images]
+binding = "IMAGES"
