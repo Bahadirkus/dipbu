@@ -1,6 +1,6 @@
 [
   { "store": "colins",          "slug": "colins",           "offer": 3678 },
-  { "store": "sportive",        "slug": "sportive",         "offer": 1603, "sepetSayfa": "kurus", "kodAlan": ["title", "\\s([A-Z0-9][A-Z0-9._/-]*\\d[A-Z0-9._/-]*(?: [A-Z]{2,5})?)$"] },
+  { "store": "sportive",        "slug": "sportive",         "offer": 1603, "sepetSayfa": "gece", "kodAlan": ["title", "\\s([A-Z0-9][A-Z0-9._/-]*\\d[A-Z0-9._/-]*(?: [A-Z]{2,5})?)$"] },
   { "store": "columbia",        "slug": "columbia",         "offer": 2487, "sayfa": "next", "sayfaFiyat": true },
   { "store": "puma",            "slug": "puma",             "offer": 56351, "kodAlan": ["item_group_id", "^(\\d{6}_\\d{2})$"] },
   { "store": "sporthink",       "slug": "sporthink",        "offer": 60536, "kodAlan": ["mpn", "^(.+)$"], "sayfaYok": "Cloudflare robots.txt dahil her isteğe doğrulama sayfası (403) veriyor (20 Aralık 2026)" },

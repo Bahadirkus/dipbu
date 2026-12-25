@@ -72,21 +72,38 @@ function magentoBeden(h, sku, fiyat) {
 const TLY = "(\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})?) TL", SEPET = {   // [kalıp, sepet tutarının sırası, etiketin sırası, yapılandırılmış fiyatın sırası (0: ikisinden biri)]
   ms: [/SEPETTE (\d+\.\d{2}) (\d+\.\d{2}) /g, 1, 2, 2], hatemoglu: [new RegExp(TLY + " Sepette EKSTRA %\\d+ " + TLY, "g"), 2, 1, 0], sportive: [new RegExp("Sepette (?:%\\d+ )?.ndirim " + TLY + " " + TLY, "g"), 1, 2, 1] };
 const SONRA = new Set(["tac", "linens", "slazenger"]);   // "1.199,00 TL Sepette 599,50 TL" (Slazenger kuruşu ayrı yazar: "1.008 , 68 TL"); 24 Aralık 2026: Taç'ta 42 sayfanın 34'ü, Linens'te 30'un 30'u
+/* Çoklu alım kampanyası ("2. ürüne %50", "3 al 2 öde") yazan üründe sepet tutarı ancak tek ürün için geçerli olduğu aynı yerde yazıyorsa alınır: "Tekli Alımda %25 Az Öde!"
+   (Taç), "İlk Ürün %20 Sonrakilerde %50" (Hatemoğlu); yüzde hesaplanan indirimle aynı olmalı. Yazmıyorsa sepetFiyati [etiket, etiket] döner: etiket geçerlidir.
+   Yazısı eksik ama tek ürünlük sepette denenmiş kampanya KANIT'ta: Linens "lisanslı 2. ürüne %50", sepette "Lisanslı Tekli Alımda %25" (25 Aralık 2026, 490 → 367,50).
+   Yazı ürünün kendi verisinden (Next.js: rozetler ve ürün yazıları), öbür mağazalarda fiyatın hemen çevresinden okunur; sayfanın başka yerindeki kampanya karışmaz. */
+const COKLU = /(?:(?:^|[^\d.,])[2-9]\s*\.?|ikinci|üçüncü|iki|üç)\s*(?:ürün(?:e|ü|de|\s+ve\s|\s+al)|adet(?:e|te|\s+ve\s|\s+al)|al(?![a-zçğıöşü]))|sonraki(?:ler|\s+ürün)|çoklu al/, TEKLI = /(?:tekli alım\S*|tek ürün\S*|(?:ilk|1\.)\s*ürün\S*)\s+%\s*(\d+)/g;
+const KANIT = { linens: ["lisanslı 2. ürüne %50", 25] };
+export function tekliMi(yazi, b, e, m) { const t = String(yazi).toLocaleLowerCase("tr"), k = KANIT[m]; return !COKLU.test(t) || [...t.matchAll(TEKLI), ...(k && t.includes(k[0]) ? [[0, k[1]]] : [])].some(x => Math.abs(e * (1 - x[1] / 100) - b) < Math.max(1, e * 0.002)); }
+function urunYazisi(h) {
+  const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); if (!m) return null;
+  try { const p = JSON.parse(m[1]).props.pageProps.product, l = (p.badges || []).map(x => x && x.name); (function gez(o) { if (o && typeof o === "object") for (const k in o) k === "text" && typeof o[k] === "string" ? l.push(o[k]) : gez(o[k]); })((p.sectionGroupedTexts || {}).ProductDetail); return l.filter(Boolean).join(" | "); } catch (e) { return null; }
+}
 export function sepetFiyati(m, h, now) {
+  const s = sepetOku(m, h, now); if (!s) return null;
+  let y = urunYazisi(h); if (y === null) { const i = s[2]; y = i ? i.t.slice(Math.max(0, i.i - 300), i.i + 200) : ""; }
+  return tekliMi(y, s[0], s[1], m) ? [s[0], s[1]] : [s[1], s[1]];
+}
+const yaz = h => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+function sepetOku(m, h, now) {
   if (!(now > 0)) return null;
   if (m === "saatsaat") {
     const l = [...h.matchAll(/>\s*Sepette\s+(%?)\s*(\d+(?:[.,]\d+)*)\s*(?:TL)?\s+indirim\s*<\/span>\s*<span[^>]*formatPrice\((\d+(?:\.\d+)?)\)/gi)].map(x => { const s = +x[3], y = say(x[2].includes(",") ? x[2] : x[2] + ",00"); return [s, x[1] ? now : Math.round((s + y) * 100) / 100, x[1] ? Math.abs(now * (1 - y / 100) - s) < 1 : Math.abs(now - s) < 0.01 || Math.abs(now - s - y) < 0.01]; });
-    return l.length && l.every(x => x[2] && x[0] === l[0][0] && x[1] === l[0][1] && x[0] > 0 && x[0] < x[1]) ? [l[0][0], l[0][1]] : null;   // yapılandırılmış fiyat sepet tutarıdır (3.033), etiket 3.183
+    return l.length && l.every(x => x[2] && x[0] === l[0][0] && x[1] === l[0][1] && x[0] > 0 && x[0] < x[1]) ? [l[0][0], l[0][1], { t: yaz(h), i: yaz(h.slice(0, h.search(/>\s*Sepette\s+%?\s*\d/i))).length }] : null;   // yapılandırılmış fiyat sepet tutarıdır (3.033), etiket 3.183
   }
   const K = m === "kutahyaporselen" ? 1 : SONRA.has(m) ? 2 : SEPET[m]; if (!K) return null;
-  const t = h.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  const t = yaz(h);
   if (SONRA.has(m)) {   // sayfada etiket fiyatının ilk geçtiği yerin hemen ardında "Sepette" yazmalı: aynı fiyatlı öneri kartı karışmaz
     const y = t.replace(/(\d) , (\d{2}) TL/g, "$1,$2 TL"), f = v => +v.replace(/\./g, "").replace(",", "."), P = [...y.matchAll(new RegExp(TLY + "(?: Sepette " + TLY + ")?", "g"))].find(x => Math.abs(f(x[1]) - now) < 0.01), b = P && P[2] ? f(P[2]) : 0;
-    return b > now * 0.2 && b < now ? [b, now] : null;
+    return b > now * 0.2 && b < now ? [b, now, { t: y, i: P.index }] : null;
   }
   const tl = v => m === "ms" ? +v : +v.replace(/\./g, "").replace(",", ".");
-  if (K === 1) { const x = new RegExp(TLY + " Fiyat Alarmı Sepette %(\\d+) İndirim " + TLY).exec(t), b = x && Math.round(now * (100 - x[2])) / 100; return x && Math.abs(tl(x[1]) - now) < 1 && Math.abs(b - tl(x[3])) < 1 && b < now ? [b, now] : null; }
-  for (const x of t.matchAll(K[0])) { const b = tl(x[K[1]]), e = tl(x[K[2]]); if ((K[3] ? [K[3]] : [1, 2]).some(i => Math.abs(tl(x[i]) - now) < 0.01) && b > 0 && b < e) return [b, e]; }
+  if (K === 1) { const x = new RegExp(TLY + " Fiyat Alarmı Sepette %(\\d+) İndirim " + TLY).exec(t), b = x && Math.round(now * (100 - x[2])) / 100; return x && Math.abs(tl(x[1]) - now) < 1 && Math.abs(b - tl(x[3])) < 1 && b < now ? [b, now, { t, i: x.index }] : null; }
+  for (const x of t.matchAll(K[0])) { const b = tl(x[K[1]]), e = tl(x[K[2]]); if ((K[3] ? [K[3]] : [1, 2]).some(i => Math.abs(tl(x[i]) - now) < 0.01) && b > 0 && b < e) return [b, e, { t, i: x.index }]; }
   return null;
 }
 /* Next.js mağazasında (Columbia, Hotiç…) ürün adresi kategori listesine yönleniyorsa ürün kaldırılmıştır: sayfada liste var, ürün yok
@@ -109,7 +126,7 @@ export async function anlikOku(D, m, adres, simdi = Date.now(), cek = fetch) {
     const h = await r.text(); if (/cf-challenge|Just a moment|captcha-delivery/i.test(h.slice(0, 5000))) return bitir({ bos: "engel" }, { dur: 1 });
     if (r.url && new URL(r.url).pathname !== x.pathname) return bitir(kategoriSayfasi(h) ? { t: simdi, yok: 1 } : { bos: "başka sayfa" });   // başka ürüne ya da ana sayfaya yönlendi: o fiyat bu ürünün değil
     const v = sayfaOku(h, simdi); if (v && !v.stok && /[?&]integration_size(?:_id)?=/.test(r.url || "")) return bitir({ bos: "beden" });   // M&S ve Koton yalnız bir bedeni gösterdi: ürün tükenmiş sayılmaz
-    const b = v && sepetFiyati(m, h, v.now); if (b) { v.bp = b[0]; v.now = b[1]; } return bitir(v ? Object.assign({ t: simdi }, v) : { bos: "veri" });
+    const b = v && sepetFiyati(m, h, v.now); if (b) { if (b[0] < b[1]) v.bp = b[0]; v.now = b[1]; } return bitir(v ? Object.assign({ t: simdi }, v) : { bos: "veri" });
   } catch (e) { return bitir({ bos: "hata", kod: String((e && (e.name + " " + e.message)) || e).slice(0, 80) }); }
 }
 /* Günlük sınırın %80'ine gelen mağaza için yöneticiye günde bir bildirim (saatlik işten); sınır dolunca o mağazada yalnız gün sonuna kadar okuma durur. */
