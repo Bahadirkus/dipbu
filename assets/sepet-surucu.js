@@ -146,6 +146,12 @@ window.DIPBU_DRV = function (CFG) {
   var SIPARIS = /^(siparis(i|imi)? (tamamla|onayla|ver|bitir|olustur)|(simdi|hemen|guvenli) ode( yap)?|ode|odeme yap|guvenli odeme yap|odemeyi (tamamla|yap|onayla)|satin almayi tamamla|alisverisi (tamamla|bitir))( |$)/;
   // Kayıt için öğenin kısa tanımı; adresin yalnız yolu yazılır
   function ogeYazi(e) { return (e.tagName + " " + String(e.getAttribute("class") || "").slice(0, 50) + (e.type ? " type=" + e.type : "") + (e.getAttribute("href") ? " href=" + (/^(#|javascript:)/i.test(e.getAttribute("href")) ? e.getAttribute("href").slice(0, 20) : pathOf(e.href).slice(0, 60)) : "") + (e.disabled ? " kapali" : "")).replace(/\s+/g, " ").trim(); }
+  // Düğme etiketi olmayan sarmalayan kutu (Madame Coco: "Sepeti Boşalt" ve üyeliksiz yol DIV, dinleyen içteki SPAN): aynı yazıyı taşıyan en içteki öğeye basılır
+  function asil(e) {
+    if (!e || /^(BUTTON|A|INPUT|LABEL|PZ-BUTTON|SELECT)$/.test(e.tagName)) return e;
+    for (var t = txt(e), k; t && (k = [].slice.call(e.children).filter(function (c) { return !/^(svg|i|img)$/i.test(c.tagName) && txt(c) === t && vis(c); })).length === 1;) { e = k[0]; if (/^(BUTTON|A)$/.test(e.tagName)) break; }
+    return e;
+  }
   function dokun(e) {
     try {
       var k = e.getBoundingClientRect(), o = { bubbles: true, cancelable: true, composed: true, view: window, button: 0, clientX: k.left + k.width / 2, clientY: k.top + k.height / 2 };
@@ -158,6 +164,7 @@ window.DIPBU_DRV = function (CFG) {
   }
   function basBir(el, ad) {
     if (!el || durdu()) return false;
+    if (el.disabled || el.getAttribute("aria-disabled") === "true") { if (S.kapaliN !== txt(el)) { S.kapaliN = txt(el); note("basilmadi (kapali): " + ogeYazi(el)); } return false; }
     // Son sigorta: sepet sayfası dışında sipariş/ödeme yazan düğmeye hiçbir adımda basılmaz (Koton misafir formunun gönder düğmesi de "Siparişi tamamla" yazıyor)
     if (!CART_RX.test(here()) && SIPARIS.test(txt(el))) { note("basilmadi (siparis dugmesi): " + txt(el).slice(0, 30)); return false; }
     var k = ekran() + "@" + (ad || txt(el).slice(0, 40));
@@ -183,7 +190,7 @@ window.DIPBU_DRV = function (CFG) {
     // Üyeliksiz yolda ilk basış sonuç vermediyse (Madame Coco: el.click() boşa gidiyor, gerçek dokunuş çalışıyor) düğmenin ortasındaki asıl öğeye dokunuş sırasıyla basılır
     var ic = null;
     if (ad === "misafir" && n.c) { try { var kr = el.getBoundingClientRect(); ic = document.elementFromPoint(kr.left + kr.width / 2, kr.top + kr.height / 2); } catch (e) {} if (!ic || !(el === ic || el.contains(ic))) ic = el.querySelector("button,a,[role=button]") || el; dokun(ic); }
-    else (el.querySelector(".pz-button__text") || el).click();
+    else { var az = asil(el); if (az !== el) ic = az; (el.querySelector(".pz-button__text") || az).click(); }
     note("basildi: " + txt(el).slice(0, 30) + " [" + ogeYazi(el) + (ic && ic !== el ? " > " + ogeYazi(ic) : "") + "]");
     return true;
   }
@@ -524,11 +531,13 @@ window.DIPBU_DRV = function (CFG) {
       if (v > en && !oneride(e, satir)) koy(v, "baglanti");
     });
     if (en < 2 && bagimsiz && st.img && st.img.length && [].slice.call(document.querySelectorAll("img")).some(function (e) { return vis(e) && !e.closest("header,footer,nav") && st.img.indexOf(gorselAd(e)) >= 0 && !oneride(e, satir); })) koy(2, "gorsel");
+    // Aynı adlı başka ürün (renk eşi) olabilir: adın bağlı olduğu ürün adresi başkaysa ad tek başına kanıt değildir
+    var baskaBag = function (e) { for (var p = e, d = 0; p && p !== document.body && d < 4; p = p.parentElement, d++) { var g = p.tagName === "A" ? [p] : [].slice.call(p.querySelectorAll("a[href]")), y = g.map(function (x) { return lastSeg(x.href); }).filter(function (x) { return x.length > 12 && /\d/.test(x) && /[-_]/.test(x); }); if (y.length) return true; } return false; };
     var adl = [it.n, bagimsiz ? st.h1 : ""].filter(function (x) { return fold(x).length > 9; });
     if (en < 2 && adl.length) {
       [].slice.call(document.querySelectorAll("a,span,p,div,h1,h2,h3,h4,strong,b,td,li,img[alt]")).forEach(function (e) {
         if (en === 2) return; var t = e.tagName === "IMG" ? e.alt : e.textContent || ""; if (t.length < 10 || t.length > 260 || e.childElementCount > 2 || !vis(e) || e.closest("header,footer,nav,#dipbu-serit")) return;
-        if (adl.some(function (x) { return adAyni(t, x, it.sz); }) && !oneride(e, satir)) koy(2, "ad");
+        if (adl.some(function (x) { return adAyni(t, x, it.sz); }) && !oneride(e, satir)) koy(baskaBag(e) ? 1 : 2, baskaBag(e) ? "ad, baglantisi baska" : "ad");
       });
       if (!en) { var gv = fold((document.body && document.body.innerText) || ""); if (adl.some(function (x) { return gv.indexOf(fold(x)) >= 0; })) koy(1, "ad"); }
     }
@@ -649,7 +658,7 @@ window.DIPBU_DRV = function (CFG) {
   var SIL_TX = /^((alisveris )?sepet(i|imi)? (bosalt|temizle)|(tum(unu)?|hepsini) sil|sil|kaldir|cikar|urunu sil|urunu kaldir|sepetten sil|sepetten cikar|sepetten kaldir|remove|delete|x)$/;
   var SIL_SIG = /remove|delete|trash|basket-?item-?del|cart-?item-?del|(^|[-_ ])sil([-_ ]|$)|kaldir/i;
   var AZALT_SIG = /decrease|azalt|minus|eksilt|qty-?down|quantity-?down|qty-?minus/i;
-  var ONAY_TX = /^((evet )?(sepeti |sepetimi )?(bosalt|temizle)|(tumunu|hepsini) sil|evet|sil|evet sil|evet kaldir|kaldir|onayla|tamam|sepetten cikar|sepetten sil|urunu sil|urunu kaldir|yes|ok|remove|delete)$/;
+  var ONAY_TX = /^((evet )?(sepeti |sepetimi )?(bosalt|temizle)|(evet )?(tumunu|hepsini) (sil|kaldir)|evet|sil|evet sil|evet kaldir|kaldir|onayla|tamam|sepetten cikar|sepetten sil|urunu sil|urunu kaldir|yes|ok|remove|delete)$/;
   function silDugmeleri() {
     var l = [].slice.call(document.querySelectorAll("button,a,[role=button],span,i,svg,div")).filter(function (e) {
       if (!vis(e) || e.closest("header,footer,nav,#dipbu-serit") || e.childElementCount > 4) return false;
@@ -673,7 +682,7 @@ window.DIPBU_DRV = function (CFG) {
     // pencere/çekmece kapatma düğmeleri silme sayılmaz ("Close panel", "Kapat")
     l = l.filter(function (e) { var w = (e.getAttribute("aria-label") || "") + " " + (e.getAttribute("title") || ""); return !/close|kapat|dismiss|panel/i.test(w) || /sil|remove|delete|kaldir/i.test(w); });
     l = l.filter(function (e) { return !l.some(function (o) { return o !== e && o.contains(e); }); });
-    if (S.silKotu) l = l.filter(function (e) { return S.silKotu.indexOf(ogeYazi(e) + txt(e)) < 0; });      // daha önce işe yaramamış ya da başka sayfaya götürmüş düğme
+    if (S.silKotu) l = l.filter(function (e) { return S.silKotu.indexOf(ogeYazi(asil(e)) + txt(e)) < 0; });      // daha önce işe yaramamış ya da başka sayfaya götürmüş düğme
     // önce gerçekten tıklanabilir olan: üstü başka öğeyle kapalı olmayan (kaydırınca açılan gizli "sil" alanları sonra)
     var acik = function (e) { var r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (y < 0 || y > innerHeight) return 1; var h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || h.contains(e)) ? 1 : 0; };
     var acikl = function (e) { return /sil|remove|delete|kaldir|kaldır/i.test((e.getAttribute("aria-label") || "") + " " + (e.getAttribute("title") || "") + " " + txt(e)) ? 1 : 0; };
@@ -727,7 +736,7 @@ window.DIPBU_DRV = function (CFG) {
       if (ab) {
         for (var ai = 0; ai < ab.pk.length; ai++) {
           var hd = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/json" }, tc = (document.cookie.match(/(?:^|; )csrftoken=([^;]*)/) || [])[1]; if (tc) hd["X-CSRFToken"] = tc;
-          await akiOku(ab.y + "/baskets/basket/" + (ab.y ? "?options=" + encodeURIComponent(JSON.stringify({ contentType: "application/json" })) : ""), { method: "PUT", headers: hd, body: JSON.stringify({ product: ab.pk[ai], quantity: 0, attributes: {} }) });
+          var ay = await akiOku(ab.y + "/baskets/basket/" + (ab.y ? "?options=" + encodeURIComponent(JSON.stringify({ contentType: "application/json" })) : ""), { method: "PUT", headers: hd, body: JSON.stringify({ product: ab.pk[ai], quantity: 0, attributes: {} }) }); note("servis silme yaniti: " + ay.s + (ay.j && !ay.j.basket ? " " + JSON.stringify(ay.j).slice(0, 100) : "") + (tc ? "" : " (csrf yok)"));
         }
         var as = ab.pk.length ? await akiSepet() : ab;
         if (as && !as.pk.length) { S.step = "add"; save(); note("sepet bos (servis, " + ab.pk.length + " silme)"); return ""; }
@@ -764,13 +773,13 @@ window.DIPBU_DRV = function (CFG) {
       if (!l.length) { await sleep(1000); if (k > 5) break; continue; }
       if (++S.bdeneme > 25) break; save();
       try { l[0].scrollIntoView({ block: "center" }); } catch (e) {}
-      S.silSon = ogeYazi(l[0]) + txt(l[0]); save();
+      l[0] = asil(l[0]); S.silSon = ogeYazi(l[0]) + txt(l[0]); save();
       // Mağazanın "emin misin" sorusu (tarayıcı penceresi) yalnız bu basış için onaylanır: sepetin boşaltılması isteniyor
       var wc = window.confirm; try { window.confirm = function () { note("silme sorusu onaylandi"); return true; }; } catch (e) {}
       tikla(l[0]); silN++; note("sil dugmesine basildi (" + txt(l[0]).slice(0, 20) + ") [" + ogeYazi(l[0]) + "]");
       // silme onayı soran pencere (en çok 0,9 sn beklenir; silinen satır sayfadan kalktıysa beklenmez)
       await sleep(200);
-      var sd = l[0], onayBul = function () { return [].slice.call(document.querySelectorAll("[role=dialog] button,[role=dialog] a,[role=dialog] pz-button,pz-modal button,pz-modal pz-button,dialog button,[class*=modal] a,[class*=modal] pz-button,[class*=popup] a,[aria-modal=true] button,[class*=modal] button,[class*=Modal] button,[class*=popup] button,[class*=Popup] button,[class*=confirm] button,.swal2-confirm")).filter(function (b) { return vis(b) && ONAY_TX.test(txt(b)); })[0]; };
+      var sd = l[0], onayBul = function () { return [].slice.call(document.querySelectorAll("[role=dialog] button,[role=dialog] a,[role=dialog] pz-button,pz-modal button,pz-modal pz-button,dialog button,[class*=modal] a,[class*=modal] pz-button,[class*=popup] a,[aria-modal=true] button,[class*=modal] button,[class*=Modal] button,[class*=popup] button,[class*=Popup] button,[class*=confirm] button,.swal2-confirm")).filter(function (b) { return vis(b) && ONAY_TX.test(txt(b)); })[0] || asil([].slice.call(document.querySelectorAll("button,a,pz-button,div,span")).filter(function (b) { return (b.textContent || "").length < 40 && /^evet .{0,24}(sil|bosalt|kaldir|temizle)$/.test(txt(b)) && vis(b) && !panelde(b); })[0]); };
       var on = await gorene(function () { return onayBul() || (sd.isConnected ? null : "gitti"); }, /bosalt|temizle|tumunu|hepsini/.test(txt(sd)) ? 2500 : 700); try { window.confirm = wc; } catch (e) {} if (on === "gitti") on = onayBul();
       if (on) { on.click(); note("silme onaylandi"); await sleep(600); }
       else if (sd.isConnected && !on) { var pn = [].slice.call(document.querySelectorAll("[role=dialog],[aria-modal=true],pz-modal,dialog,[class*=modal],[class*=popup]")).filter(function (x) { return vis(x) && !panelde(x) && (x.innerText || "").trim().length > 3; })[0]; if (pn) note("acik pencere: " + fold(pn.innerText).slice(0, 90)); }
@@ -843,8 +852,8 @@ window.DIPBU_DRV = function (CFG) {
   // "Üye olmadan satın al" sipariş vermez, misafir girişine götürür: yalnızca misafir aramasında yasak listesinden muaf
   function findBtn(root, rx) {
     // Üye girişi formundaki (şifre kutulu) düğmelere basılmaz: e-postaya giriş kodu gönderebilir
-    var l = [].slice.call((root || document).querySelectorAll("button,a,pz-button,[role=button],input[type=submit],input[type=button]")).filter(function (b) { var f = b.closest("form"); return vis(b) && !panelde(b) && (rx === GUEST || !(f && [].slice.call(f.querySelectorAll("input[type=password]")).some(vis))); }), hit = null;
-    l.forEach(function (b) { var t = txt(b); if (!hit && t && t.length < 60 && (!NEVER.test(t) || (rx === GUEST && GUEST.test(t)) || rx === SATIN) && rx.test(t) && b.id !== "dipbu-serit") hit = b; });
+    var l = [].slice.call((root || document).querySelectorAll("button,a,pz-button,[role=button],input[type=submit],input[type=button]")).filter(function (b) { var f = b.closest("form"); return vis(b) && !panelde(b) && (rx === GUEST || !(f && [].slice.call(f.querySelectorAll("input[type=password]")).some(vis))); }), hit = null, kap = null;
+    l.forEach(function (b) { var t = txt(b); if (!hit && t && t.length < 60 && (!NEVER.test(t) || (rx === GUEST && GUEST.test(t)) || rx === SATIN) && rx.test(t) && b.id !== "dipbu-serit") { if (!b.disabled) hit = b; else kap = kap || b; } }); hit = hit || kap;      // kapalı düğme ancak başkası yoksa
     // Düğme etiketi kullanmayan tıklanır kutu ("Lütfen adres ekleyiniz" gibi): imleci kendisi tanımlayan, kısa yazılı div/span
     if (!hit) [].slice.call((root || document).querySelectorAll("div,span,li,p")).forEach(function (d) {
       if (hit || !vis(d) || d.childElementCount > 3 || d.closest("header,footer,nav,#dipbu-serit")) return;
@@ -960,7 +969,7 @@ window.DIPBU_DRV = function (CFG) {
     if (!empty && AKINON && (CFG.store === "madamecoco" || es.some(function (x) { return x.v < 2; }))) aki = await akiDenetle();
     if (aki) es.forEach(function (x, i) { if (aki[i] === true) { x.v = 2; x.n = "servis"; } else if (aki[i] === false && CFG.store === "madamecoco" && S.it[i].st !== "err") { x.v = 0; x.n = "baska urun"; baska = true; } });
     note("urun kaniti: " + es.map(function (x) { return x.v + (x.n ? " " + x.n : ""); }).join(", "));
-    if (CFG.kayit && es.some(function (x) { return x.v < 2; })) { var gz = []; [].slice.call(document.querySelectorAll("a[href]")).forEach(function (e) { var q = lastSeg(e.href); if (q.length > 18 && gz.indexOf(q) < 0 && !e.closest("header,footer,nav")) gz.push(q); }); gz.slice(0, 5).forEach(function (q) { note("sepetteki baglanti: " + q.slice(0, 120)); }); }
+    if (CFG.kayit && es.some(function (x) { return x.v < 2; })) { var gz = []; [].slice.call(document.querySelectorAll("a[href]")).forEach(function (e) { var q = lastSeg(e.href); if (q.length > 18 && gz.indexOf(q) < 0 && !e.closest("header,footer,nav") && !oneride(e, satir)) gz.push(q); }); gz.slice(0, 5).forEach(function (q) { note("sepetteki baglanti: " + q.slice(0, 120)); }); }
     var seen = es.map(function (x) { return x.v > 0; }), eklenen = S.it.map(function (x) { return /^ok/.test(x.st) || x.st === "var"; }); any = seen.some(Boolean);
     // Sepet gerçekten boşsa sayfadaki "son incelediklerin" ürünü sepette göstermez. Ürünler mağazaya hiç girmemiş demektir: bir kez yeniden eklenir
     if (empty && !silDugmeleri().length) {
@@ -1351,6 +1360,7 @@ window.DIPBU_DRV = function (CFG) {
       if (CFG.onay === 0) { done.set(c, 1); note("sozlesme kutusu kullaniciya birakildi"); return; }
       // Kart adımındaki satış sözleşmesi onayı siparişin son onayıdır: kullanıcı ödemeyi yaparken kendisi işaretler
       if (/mesafeli|on bilgilendirme|satis sozlesmesi/.test(lab) && (payReady() || siparisVar())) return;
+      note("kutu isaretlendi (izin " + (CFG.onay === 1 ? "acik" : "sorulmamis") + "): " + lab.replace(/\s+/g, " ").trim().slice(0, 90));
       done.set(c, 1); c.click(); if (!c.checked) { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }
     });
   }
@@ -1796,6 +1806,13 @@ window.DIPBU_DRV = function (CFG) {
         if (go && basilan.has(go) && idle >= 7 && af && !S.basDeg && !adresYazili() && !adresHata(af)) {
           var bs = [].slice.call(document.querySelectorAll("input")).filter(function (el) { return gorunur(el) && kindOf(el) === "baslik" && el.value; })[0];
           if (bs) { S.basDeg = 1; setRaw(bs, "Ev " + String(Date.now()).slice(-4)); odakBirak(bs); delete S.bas[ekran() + "@ilerle"]; save(); note("adres basligi degistirildi"); await sleep(300); }
+        }
+        // Doldurulan adres formunun kendi kaydetme düğmesi ("EKLE", Madame Coco) formun dışındaki düğmeden önce gelir; kupon kutusunun "Ekle"si sayılmaz
+        if (!pr && af && (!go || go.disabled || !(kok && kok.contains(go)))) {
+          var aw = af.closest("[role=dialog],[aria-modal=true],pz-modal,dialog,[class*=modal],[class*=Modal]") || kok, ek = aw && [].slice.call(aw.querySelectorAll("button,a,pz-button,[role=button],input[type=submit]")).filter(function (b) {
+            return vis(b) && !panelde(b) && !b.disabled && ADKAYDET.test(txt(b)) && ![b.parentElement, b.parentElement && b.parentElement.parentElement].some(function (x) { return x && x !== aw && x.querySelector('input[name*="coupon" i],input[name*="kupon" i],input[name*="promo" i],input[name*="indirim" i],input[name*="voucher" i]'); });
+          })[0];
+          if (ek) go = ek;
         }
         if (go && kargoPen && !kargoPen.contains(go) && !(adPen && adPen.contains(go))) go = null;      // pencere açıkken arkadaki düğmeye basılmaz
         // Yeni adres istendi ama form açılmadıysa mağazadaki eski adresle ilerlenmez, kullanıcı seçer ("Devam et" ile sürer)

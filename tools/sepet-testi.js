@@ -800,6 +800,26 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     const p = odeme('<form><label>Şifre<input type="password"></label><button type="button">Giriş Yap</button></form><div id="m"><button type="button" id="b"><span>Üye olmadan devam et</span></button></div>', { store: "madamecoco" }), d = p.w.document; let ok = 0; d.getElementById("b").addEventListener("mousedown", () => { ok++; d.body.innerHTML = '<form><label>Adres<textarea name="address"></textarea></label></form>'; });
     p.basla(); for (let t = 0; t < 40 && !ok; t++) await bekle(500); bak("üyeliksiz: click boşa giderse dokunuş sırasıyla basılır, basılan öğe kayda yazılır", ok === 1 && /basildi: uye olmadan devam et \[BUTTON/.test(kayit(p)), ok + " " + kayit(p)); await son(p);
   })());
+  // Madame Coco (25 Aralık, Mac): dinleyen öğe içteki SPAN, onay düğmesi "Evet, hepsini sil"; adres penceresinin düğmesi "EKLE", arkadaki sekme kapalı
+  is.push((async () => {
+    const run = "mcb", p = sayfa("https://magaza.test/sepet", '<main><div class="urun"><img src="a.jpg"><span>742,49 TL</span><div class="basket-items__header -right"><span id="b" class="js-basket-delete">Sepeti Boşalt</span></div></div></main>', yazi), d = p.w.document;
+    d.addEventListener("click", ev => { if (ev.target.id === "b") { const m = d.createElement("div"); m.className = "x"; m.innerHTML = "<p>Tüm ürünleri kaldırmak istediğinize emin misiniz?</p><button id=ev>Evet, hepsini sil</button>"; d.body.appendChild(m); } if (ev.target.id === "ev") d.body.innerHTML = "Sepetiniz boş"; });
+    p.w.DIPBU_DRV({ run, store: "x", cart: "/sepet", hold: 1, items: [{ u: PU, sz: "" }], addr: ADR }); for (let t = 0; t < 30 && !p.w.__dipbuNext; t++) await bekle(500);
+    bak("Madame Coco: Sepeti Boşalt içteki öğeden, hepsini sil onayıyla", p.w.__dipbuNext === PU && (kayit(p).match(/sil dugmesine/g) || []).length === 1, kayit(p)); await son(p);
+  })());
+  is.push((async () => {
+    const p = odeme('<button id="t" class="checkout__step-button js-tab" disabled>Ödeme adımına geç</button><div><input name="coupon_code"><button type="button" id="ku">Ekle</button></div><div class="address-modal"><form><label>Adres *<textarea name="address"></textarea></label><button type="button" id="k">EKLE</button></form></div>', { store: "madamecoco" }), d = p.w.document, k = say(p, "#k"), ku = say(p, "#ku"), t0 = say(p, "#t");
+    p.basla(); for (let t = 0; t < 30 && !k.n; t++) await bekle(500); bak("adres penceresinin EKLE düğmesine basılır, kapalı sekmeye ve kupona basılmaz", k.n > 0 && !ku.n && !t0.n, [k.n, ku.n, t0.n].join() + " " + kayit(p)); await son(p);
+  })());
+  is.push((async () => {
+    const p = odeme('<form><label>Şifre<input type="password"></label><button type="button">Giriş Yap</button></form><div id="m" class="auth-forms__redirect" style="cursor:pointer"><span id="b" class="js-continue-wo-register">Üye olmadan devam et</span></div>', { store: "madamecoco" }), d = p.w.document; let ok = 0; d.addEventListener("click", ev => { if (ev.target.id === "b") { ok++; d.body.innerHTML = '<form><label>Adres<textarea name="address"></textarea></label></form>'; } });
+    p.basla(); for (let t = 0; t < 40 && !ok; t++) await bekle(500); bak("üyeliksiz: ilk basış içteki öğeye", ok === 1 && (kayit(p).match(/basildi: uye olmadan/g) || []).length === 1, ok + " " + kayit(p)); await son(p);
+  })());
+  is.push((async () => {
+    const run = "cb", p = sayfa("https://magaza.test/sepet", '<main><div class="satir"><a href="/baska-renk-carsaf-crsf99-111/">' + PLUS + '</a><b>742 TL</b></div><input name="qty" value="1"><a href="/a">a</a><a href="/b">b</a><a href="/c">c</a><a href="/d">d</a><a href="/f">f</a><button id="og">Ödemeye geç</button></main>', yazi), og = say(p, "#og");
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} })); p.w.DIPBU_DRV({ run, store: "x", dvm: 1, cart: "/sepet", items: [{ u: PU, sz: "", n: PLUS }], addr: ADR }); for (let t = 0; t < 24 && !og.n && !p.msj.includes("cart"); t++) await bekle(500);
+    bak("aynı adlı, adresi başka ürün kanıt sayılmaz", og.n === 0 && /doğrulanamadı/.test(p.w.document.body.textContent), kayit(p)); await son(p);
+  })());
   // FLO: mağaza telefonu kabul etmedi; "adresini kontrol et" değil telefon söylenir
   is.push((async () => {
     const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label>Telefon<input name="phone" type="tel"></label><p id="h"></p><button type="button" id="k">Adresi Kaydet</button></form>', { store: "flo", dvm: 1 }), d = p.w.document; d.getElementById("k").addEventListener("click", () => { d.getElementById("h").textContent = "Lütfen geçerli bir telefon numarası giriniz."; });
