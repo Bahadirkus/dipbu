@@ -233,6 +233,28 @@ async function gez() {
 }
 
 /* ---------- Mağaza sepeti ---------- */
+// Mağazanın kendi sepet sayfası açılır, her satırın adı, bedeni ve fiyatı istenenle yan yana yazılır: sürücünün "eklendi" kaydına güvenilmez
+const SATIR = `JSON.stringify((()=>{const g=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden",f=/\\d[\\d.]*(,\\d+)? ?(TL|₺)|(₺|TL) ?\\d/,o=[];for(const e of document.querySelectorAll("body *")){if(e.children.length>3||!f.test(e.textContent||"")||e.textContent.length>60||!g(e)||e.closest("header,footer,nav,#dipbu-serit"))continue;let p=e;for(let d=0;p&&p!==document.body&&d<12;d++,p=p.parentElement){if(!p.querySelector("img"))continue;const t=(p.innerText||"").replace(/\\s+/g," ").trim();if(t.length<15)continue;const say=p.querySelector("input,select,[class*=quantity],[class*=qty],[class*=adet],[class*=remove],[class*=delete],[class*=sil]")||/adet|kaldır|\\bsil\\b|(beden|renk|ebat|ölçü|numara) ?:/i.test(t);if(!say)continue;if(t.length<700&&!/sepete ekle/i.test(t)&&!o.some(x=>x.p===p||x.p.contains(p))){for(let i=o.length;i--;)if(p.contains(o[i].p))o.splice(i,1);o.push({p,t})}break}}return {yer:location.href.slice(0,120),bas:(document.body.innerText||"").replace(/\\s+/g," ").length,l:o.slice(0,8).map(x=>({t:x.t.slice(0,420),u:((x.p.querySelector("a[href*='-'],a[href*=product]")||{}).href||"").slice(0,200),alt:((x.p.querySelector("img")||{}).alt||"").slice(0,140)}))}})())`;
+async function sepetOku(m, urun, tum) {
+  const sade = t => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim(), soz = t => sade(t).split(" ").filter(x => x.length > 1);
+  const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); if (!y) { ok(m + ": mağazanın sepeti okundu", false, "mağaza sayfası açık değil"); return; }
+  try {
+    const kok = await y.js("location.origin"), g = [...tum.matchAll(/sepete gidiliyor (https:\S+)/g)].map(x => x[1]).pop(), aday = [g, "/baskets/basket/", "/sepet", "/cart"].filter(Boolean).map(x => /^https/.test(x) ? x : kok + x); let r = { l: [] };
+    for (const u of aday) {
+      await y.js(`void setTimeout(()=>{location.href=${JSON.stringify(u)}},50)`).catch(() => {}); await bekle(5000);
+      await kadar(async () => { r = JSON.parse(await y.js(SATIR)); return r.l.length >= urun.length; }, 20000, 1500); if (r.l.length) break;
+    }
+    await y.js("[...document.querySelectorAll('*')].find(e=>/fixed|absolute/.test(getComputedStyle(e).position)&&/^(reddet|tümünü reddet)$/i.test(e.textContent.trim()))?.click();0").catch(() => {}); await bekle(800); foto(m + "-6-sepet");
+    console.log("    mağazanın sepeti: " + (r.yer || "") + " · " + r.l.length + " satır"); const bos = new Set();
+    urun.forEach((x, i) => {
+      const n = [...new Set(soz(x.n))], puan = r.l.map((z, j) => { const t = new Set(soz(z.t + " " + z.alt + " " + decodeURIComponent(z.u.split("/").slice(3).join(" ")))); return { j, z, k: n.filter(w => t.has(w)).length / (n.length || 1) }; }).sort((a, b) => b.k - a.k), e = puan.find(q => !bos.has(q.j)); if (e) bos.add(e.j);
+      const t = e ? e.z.t : "", bedenVar = !x.sz || (" " + sade(t) + " ").includes(" " + sade(x.sz) + " "), f = (t.match(/\d[\d.]*(?:,\d+)?(?= ?(?:TL|₺))|(?<=(?:₺|TL) ?)\d[\d.]*(?:,\d+)?/g) || []).map(v => parseFloat(v.replace(/\./g, "").replace(",", ".")));
+      console.log("    istenen #" + i + ": " + x.n + " | " + (x.sz || "bedensiz") + " | " + x.f + " TL\n    sepette #" + i + ": " + (t || "YOK") + (e ? " | bağlantı " + e.z.u.replace(/^https:\/\/[^/]+/, "") : ""));
+      ok(m + ": #" + i + " mağazanın sepetinde ad ve beden istenenle aynı", !!e && e.k >= 0.7 && bedenVar, "ad %" + Math.round((e ? e.k : 0) * 100) + " · beden " + (bedenVar ? "var" : "YOK") + " · fiyat " + (f.some(v => Math.abs(v - x.f) < 1) ? "aynı" : "farklı: " + f.join(" / ")));
+    });
+    ok(m + ": mağazanın sepetinde yalnız istenen ürünler var", r.l.length === urun.length, r.l.length + " satır");
+  } finally { y.kapat(); }
+}
 async function magaza(m) {
   console.log("Mağaza: " + m);
   // Canlı katalogdan iki ayrı kategoriden iki ürün: birinde ilk, ötekinde son beden (tek açılış)
@@ -255,37 +277,31 @@ async function magaza(m) {
       if (sc.t) { await bekle(600); for (const type of ["mousePressed", "mouseReleased"]) await y.gonder("Input.dispatchMouseEvent", { type, x: sc.x, y: sc.y, button: "left", clickCount: 1 }); }
       y.kapat(); console.log("    ölçü seçildi: " + JSON.stringify(sc)); await bekle(6000); foto(m + "-3a-olcu"); const n0 = (tum.match(/BITTI/g) || []).length; ok(m + ": Devam et'e basıldı", ekrandaDokun("Devam et")); await kadar(() => (tum.match(/BITTI/g) || []).length > n0, 240000, 1000); await bekle(3000); foto(m + "-3b-sonuc");
     } catch (e) { console.log("    ölçü seçilemedi: " + e.message); }
-    // Zorunlu kutular kullanıcıya bırakıldıysa (yurt dışı veri onayı ya da ONAY=0): kullanıcı gibi, gerçek dokunuşla ve uydurma bilgiyle çerez reddedilir, zorunlu kutular
-    // işaretlenir (ileti izinleri değil), uygulamanın "Devam et"ine basılır; kart ekranında durulur. Mağaza sonraki adımda yine kutu isterse yinelenir
-    for (let tur = 1; tur <= 4 && /manual/.test(([...tum.matchAll(/BITTI ?(\w*)/g)].pop() || [])[1] || "") && /veri onayi|kullaniciya birakildi/.test(tum.slice(tum.lastIndexOf("BITTI", tum.lastIndexOf("BITTI") - 1) + 1)); tur++) try {
-      const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)), bas = async e => { for (const type of ["mousePressed", "mouseReleased"]) await y.gonder("Input.dispatchMouseEvent", { type, x: e.x, y: e.y, button: "left", clickCount: 1 }); await bekle(1500); };
-      const c = JSON.parse(await y.js(`(()=>{const hep=k=>[...k.querySelectorAll("*")].flatMap(e=>[e].concat(e.shadowRoot?hep(e.shadowRoot):[]));const e=hep(document).filter(e=>/^(BUTTON|A|DIV|SPAN)$/.test(e.tagName)&&e.textContent.trim().length<30).reverse().find(e=>/^(tümünü )?reddet/i.test(e.textContent.trim())&&e.getClientRects().length);if(!e)return "{}";const r=e.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2,t:e.textContent.trim()})})()`)); if (c.t) await bas(c); console.log("    çerez: " + JSON.stringify(c));
-      const KUTU = `(()=>{const g=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden";return [...document.querySelectorAll("input[type=checkbox]")].filter(e=>!e.checked&&!e.disabled&&!e.closest("header,footer,nav")).map(e=>{const k=e.closest("pz-checkbox")||e.closest("label")||e.parentElement,l=(e.labels&&e.labels[0]||{}).textContent||"",t=((k.textContent||"")+" "+l+" "+((k.closest("pz-label")||{}).textContent||"")).replace(/\\s+/g," ").trim(),z=e.required||k.hasAttribute("v-required")||/okudum|muvafakat|onaylıyorum|kabul ed|açık rıza|aydınlatma|sözleşme/i.test(t);return {e,k,t,z}}).filter(o=>g(o.k)&&o.z&&!(/ticari|ileti izni|kampanya|pazarlama|bülten|sms ile/i.test(o.t)&&!/yurt ?dışı|aydınlatma|sözleşme/i.test(o.t)))})()`;
-      let n = 0; for (; n < 5; n++) {
-        const k = JSON.parse(await y.js(`(async()=>{const o=${KUTU}[0];if(!o)return "{}";window.__ku=o.e;const g=e=>e&&e.getClientRects().length&&e.getBoundingClientRect().width>8,b=g(o.e)?o.e:g(o.e.nextElementSibling)&&o.e.nextElementSibling.getBoundingClientRect().width<60?o.e.nextElementSibling:null;(b||o.k).scrollIntoView({block:"center"});await new Promise(r=>setTimeout(r,800));const r=(b||o.k).getBoundingClientRect(),x=b?r.x+r.width/2:r.x+12,v=b?r.y+r.height/2:r.y+Math.min(14,r.height/2),u=document.elementFromPoint(x,v);return JSON.stringify({x,y:v,ust:u?u.tagName+"."+String(u.className).slice(0,40):"",t:o.t.slice(0,120)})})()`));
-        if (k.t === undefined) break; await bas(k); const is = await y.js("String(window.__ku.checked)"); console.log("    zorunlu kutu: " + JSON.stringify(k) + " → " + is); if (is !== "true") break;
-      }
-      y.kapat(); foto(m + "-3-onay" + (tur > 1 ? tur : "")); if (!n) { console.log("    işaretlenecek zorunlu kutu bulunamadı"); break; }
-      const n0 = (tum.match(/BITTI/g) || []).length; ok(m + ": onay işaretlenip Devam et'e basıldı" + (tur > 1 ? " (" + tur + ")" : ""), ekrandaDokun("Devam et")); await kadar(() => (tum.match(/BITTI/g) || []).length > n0, 240000, 1000); await bekle(3000); foto(m + "-3-onaydan-sonra" + (tur > 1 ? tur : ""));
-      console.log(tum.split("\n").filter(x => /veri onayi|birakildi|ucuz kargo|basildi:|tutar|toplam|durdu/.test(x)).map(x => "    " + x.slice(0, 240)).join("\n"));
-    } catch (e) { console.log("    onay adımı yapılamadı: " + e.message); }
+    // Zorunlu kutular kullanıcıya bırakıldıysa (yurt dışı veri onayı ya da ONAY=0) deneme orada durur: mağazanın "okudum, kabul ediyorum" kutusunu deneme kimsenin yerine
+    // işaretlemez. Kutunun işaretsiz kaldığına ve ne yapılacağının ekranda yazdığına bakılır; işaretleyip "Devam et" demek yalnız taklit testte ve gerçek telefonda denenir
+    let kutuda = false;
+    if ((([...tum.matchAll(/BITTI ?(\w*)/g)].pop() || [])[1] || "") === "manual") try {
+      const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)), k = JSON.parse(await y.js(`JSON.stringify({serit:(document.getElementById("dipbu-serit-t")||{}).textContent||"",kutu:[...document.querySelectorAll("input[type=checkbox]")].filter(e=>!e.closest("header,footer,nav")).map(e=>(e.checked?"[x] ":"[ ] ")+((e.closest("label")||e.parentElement.parentElement||e.parentElement).textContent||"").replace(/\\s+/g," ").trim().slice(0,110))})`)); y.kapat(); foto(m + "-3-onay");
+      kutuda = /senin (onayın|kararın)/.test(k.serit); console.log("    durma yazısı: " + k.serit + "\n    kutular: " + k.kutu.join(" | "));
+      if (kutuda) ok(m + ": onay kutusunda durdu, işaretlemedi, ne yapılacağını yazdı", !k.kutu.some(x => /^\[x\].*(okudum|kabul|onaylıyorum)/i.test(x)));
+    } catch (e) { console.log("    durma yazısı okunamadı: " + e.message); }
     { const tl = tum.split("\n").filter(x => /telefon (dogru|yeniden)/.test(x)); if (tl.length) ok(m + ": telefon kutusunda adresteki numara", tl.every(x => /dogru/.test(x)), tl.map(x => x.slice(0, 90)).join(" · ")); }
     try { const z = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); console.log("    sayfada görünen telefon: " + await z.js(`JSON.stringify([...new Set(((document.body.innerText||"")+" "+[...document.querySelectorAll("input")].map(e=>e.value).join(" ; ")).match(/(\\+?9?0? ?)?\\(?5\\d\\d\\)?[ -]?\\d{3}[ -]?\\d\\d[ -]?\\d\\d/g)||[])])`)); z.kapat(); } catch (e) {}
     try { const z = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); console.log("    son sayfa, toplam ve kargo: " + await z.js(`location.pathname+" · "+((document.body.innerText||"").split("\\n").map(t=>t.trim()).filter(t=>/kargo|teslimat|toplam|ücretsiz|standart|ekspres|\\d TL|₺/i.test(t)&&t.length<120).slice(0,40).join(" | "))`)); z.kapat(); } catch (e) { console.log("    son sayfa okunamadı: " + e.message); }
     const son = [...tum.matchAll(/([\d.]+) BITTI ?(\w*)/g)].pop() || [], durum = (tum.match(/durum: .*/g) || []).pop() || "";
-    const adim = tum.split("\n").filter(x => /adim: (beden|secilen|misafir|takip|sayfa|ilerlenemedi|dolduruldu|adres|kaydet|sepette|tek secenek|olcu|sonuc|eklenemedi|adet|sepet|durdu|kart|kod|hata|odemeye|telefon|yonlendirilen)|durum:|eklendi:|sepet: |BITTI/.test(x)); console.log(adim.map(x => "    " + x.slice(0, 260)).join("\n"));
+    const adim = tum.split("\n").filter(x => /adim: (urun|servis|veri|magaza|tekrar|beden|secilen|misafir|takip|sayfa|ilerlenemedi|dolduruldu|adres|kaydet|sepette|tek secenek|olcu|sonuc|eklenemedi|adet|sepet|durdu|kart|kod|hata|odemeye|telefon|yonlendirilen)|durum:|eklendi:|sepet: |BITTI/.test(x)); console.log(adim.map(x => "    " + x.slice(0, 260)).join("\n"));
     urun.forEach((x, i) => ok(m + ": #" + i + " sepette, bedeni doğru (" + (x.sz || "bedensiz") + ")", (new RegExp("(sepette beden dogrulandi|sonuc) #" + i + "(\\D|$)").test(tum) || [...tum.matchAll(/sepet: (\{.*\})/g)].some(k => { try { const y = JSON.parse(k[1]).items[i]; return y && y.ok && y.u && y.sz === x.sz; } catch (e) { return false; } })) && !new RegExp("(yanlis beden|eklenemedi) #" + i + "(\\D|$)").test(tum)));
     try { const p = await uyg(); if (p) { console.log("    Dipbu sepet ekranı: " + String(await p.js('(document.getElementById("app")||{}).innerText||""')).replace(/\s+/g, " ").slice(0, 1200)); p.kapat(); } } catch (e) { console.log("    Dipbu ekranı okunamadı: " + e.message); }
     // Kart ekranına varmadıysa mağaza sayfasının o anki hâli saklanır (betiksiz, gizli alansız): sürücünün neyi okuyamadığı buradan bulunur
     if (son[2] !== "pay") try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); const ag = await y.js(`performance.getEntriesByType("resource").filter(e=>/fetch|xmlhttprequest/.test(e.initiatorType)&&(e.responseStatus>=400||!e.responseStatus||new URL(e.name).host.endsWith(location.host.replace(/^www\\./,"")))).slice(-40).map(e=>e.responseStatus+" "+Math.round(e.duration)+" ms "+e.name.split("?")[0].slice(0,110)).join("\\n")`); fs.writeFileSync(path.join(OUT, m + ".ag.log"), ag); const h = await y.js(`(()=>{const d=document.body.cloneNode(true);d.querySelectorAll("script,style,svg,noscript,input[type=hidden]").forEach(e=>e.remove());return location.host+location.pathname+"\\n"+document.title+"\\n"+d.innerHTML.replace(/\\s+/g," ").slice(0,400000)})()`); y.kapat(); fs.writeFileSync(path.join(OUT, m + ".html.log"), h); } catch (e) { console.log("    sayfa okunamadı: " + e.message); }
-    ok(m + ": akış", son[2] === "pay" || son[2] === "cart" && /^(kutahyaporselen)$/.test(m), (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
+    ok(m + ": akış", son[2] === "pay" || kutuda || son[2] === "cart" && /^(kutahyaporselen)$/.test(m), (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
     if (son[2]) {   // kod almak için başka uygulamaya geçip simgeden dönen kullanıcı mağaza sayfasını yerinde bulmalı
       tus("KEYCODE_HOME"); await bekle(1500); baslat(); await bekle(2000); foto(m + "-4-donus");
       const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid);
       const l = await (await fetch("http://127.0.0.1:9333/json")).json(); ok(m + ": başka uygulamadan dönünce mağaza sayfası durur", l.some(x => /^https:/.test(x.url) && !/localhost/.test(x.url)), l.map(x => x.url.slice(0, 80)).join(" "));
     }
     // Kart ekranından geri: mağazanın önceki sayfası görünür, üstteki "Ödemeye hazır" kalkar, pencere kapanmaz
-    if (son[2] === "pay") {
+    if (son[2] === "pay" && m === (process.argv[3] || "") && !process.env.ONAY) {
       const goz = () => { return (ekranXml().match(/text="[^"]+"/g) || []).slice(0, 6).join(" "); }, adr = async () => { const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid); const x = (await (await fetch("http://127.0.0.1:9333/json")).json()).find(x => /^https:/.test(x.url) && !/localhost/.test(x.url) && x.type === "page"); return x ? x.url.slice(0, 90) : ""; };
       // Kart ekranında internet kesilip sayfa yenilenirse açıklama çıkar, "Yeniden dene" kart ekranını geri getirir (yalnız ilk mağazada)
       if (m === (process.argv[3] || "")) {
@@ -295,6 +311,7 @@ async function magaza(m) {
       const a0 = await adr(), g0 = goz(); tus("KEYCODE_BACK"); await bekle(7000); const a1 = await adr(), g1 = goz(); foto(m + "-5-geri");
       ok(m + ": kart ekranından geri düzgün", !a1 || a1 === a0 || !/Ödemeye hazır/.test(g1), a0 + " → " + (a1 || "pencere kapandı") + " · " + g0.slice(0, 90) + " → " + g1.slice(0, 90));
     }
+    try { await sepetOku(m, urun, tum); } catch (e) { ok(m + ": mağazanın sepeti okundu", false, e.message); }
     ok(m + ": çökme yok", !/FATAL EXCEPTION[^\n]*\n[^\n]*Process: app\.dipbu/.test(tum));   // ekran okuma aracının kendi çökmesi sayılmaz
   } finally { lc.kill(); gun.end(); }
 }
