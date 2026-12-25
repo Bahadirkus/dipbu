@@ -72,7 +72,7 @@ window.DIPBU_DRV = function (CFG) {
   if (CFG.devam && S.devam !== CFG.devam) {
     var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); } catch (e) {}
     if (ORTAK && !dv) dv = S.dvy || "";
-    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
+    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
     if (dv === "kendin") { S.step = "add"; S.kendinDon = 1; } else if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" || dv === "bos" ? dv : "pay";
   }
   // Durulan yerde "Devam et"in hangi adımdan süreceği
@@ -415,7 +415,7 @@ window.DIPBU_DRV = function (CFG) {
         }
       }
       // Ölçü ürünün kendisine aitse ("… Yüz Havlusu - Bej - 50x70 cm") sayfada seçilecek düğme yoktur: ölçü ürün başlığında birebir yazıyorsa seçim gerekmez
-      if (/^\d+X\d+(CM)?$/.test(want) && olcuBaslikta(want)) { note("olcu urun adinda: " + want); return { el: null }; }
+      if (/^\d+X\d+(CM)?$/.test(want) && olcuBaslikta(want)) { if (st) { st.adOlcu = want; save(); } note("olcu urun adinda: " + want); return { el: null }; }
       // beden listesi kapalı bir açılır kutunun içinde olabilir: kutuyu aç, yeniden ara
       var op = [].slice.call(document.querySelectorAll("button,div,span,a,[role=combobox]")).filter(function (e) { return vis(e) && e.childElementCount < 4 && /^(beden|numara|beden sec(iniz)?|numara sec(iniz)?|beden seciniz|size|select size|bedenler)$/.test(txt(e)); })[0];
       if (!op || round) break;
@@ -919,6 +919,10 @@ window.DIPBU_DRV = function (CFG) {
   }
   function sepetBedenleri(it, st) {
     var tk = lastSeg(it.u), t2 = st.seg || "", o = [];
+    // Satırın dışına çıkılmaz: içinde istenen başka bir ürünün bağlantısı da olan kutudaki beden bu ürünün değildir (Taç, 25 Aralık: battaniyede bornozun "8-10 Yaş"ı okundu)
+    var ote = []; CFG.items.forEach(function (x, i) { [lastSeg(x.u), S.it[i].seg || ""].forEach(function (y) { if (y.length > 5 && y !== tk && y !== t2) ote.push(y); }); });
+    var oteG = []; S.it.forEach(function (x) { if (x !== st) (x.img || []).forEach(function (g) { if (!st.img || st.img.indexOf(g) < 0) oteG.push(g); }); });
+    var baskasi = function (p) { return ote.length > 0 && [].slice.call(p.querySelectorAll("a[href],[data-url],[data-href]")).some(function (e) { var u = pathOf(e.href || e.getAttribute("data-url") || e.getAttribute("data-href") || ""); return ote.some(function (y) { return adresAyni(u, y) === 2; }); }) || oteG.length > 0 && [].slice.call(p.querySelectorAll("img")).some(function (e) { return oteG.indexOf(gorselAd(e)) >= 0; }); };
     var bagli = [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href],img")).filter(function (e) {
       if (!vis(e) || e.closest("header,footer,nav,#dipbu-serit")) return false;
       if (e.tagName === "IMG") return !!(st.img && st.img.length && st.img.indexOf(gorselAd(e)) >= 0);
@@ -926,10 +930,15 @@ window.DIPBU_DRV = function (CFG) {
       return (tk.length > 5 && p.indexOf(tk) >= 0) || (t2.length > 5 && p.indexOf(t2) >= 0);
     });
     bagli.forEach(function (e) {
-      for (var p = e, d = 0; p && p !== document.body && d < 8; p = p.parentElement, d++) { var b = bedenOku(p.innerText || p.textContent, nz(it.sz), st.boy); if (b.length) { b.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return; } }
+      for (var p = e, d = 0; p && p !== document.body && d < 8 && !baskasi(p); p = p.parentElement, d++) { var b = bedenOku(p.innerText || p.textContent, nz(it.sz), st.boy); if (b.length) { b.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return; } }
     });
     if (!o.length) bagli.forEach(function (e) {
-      for (var p = e.parentElement, d = 0; p && p !== document.body && d < 6; p = p.parentElement, d++) { var b = secenekBeden(p); if (b) { if (o.indexOf(b) < 0) o.push(b); return; } }
+      for (var p = e.parentElement, d = 0; p && p !== document.body && d < 6 && !baskasi(p); p = p.parentElement, d++) { var b = secenekBeden(p); if (b) { if (o.indexOf(b) < 0) o.push(b); return; } }
+    });
+    // Ölçü ürünün adındaysa (ürün sayfasında da öyleydi) satırda ayrıca yazmaz: aynı ürünün satırındaki adda birebir geçen ölçü okunur
+    if (!o.length && st.adOlcu && st.adOlcu === nz(it.sz)) bagli.forEach(function (e) {
+      var u = e.tagName === "A" ? pathOf(e.href) : ""; if (o.length || Math.max(adresAyni(u, tk), adresAyni(u, t2)) < 2) return;
+      if (((e.textContent || "").toLocaleUpperCase("tr").replace(/(\d)\s*X\s*(\d)/g, "$1X$2").match(/\d+(?:X\d+)+/g) || []).indexOf(st.adOlcu.replace(/CM$/, "")) >= 0) o.push(it.sz);
     });
     // Tek ürünlü sepette satır bulunamadıysa sayfada yazan tek beden odur
     if (!o.length && CFG.items.length === 1) { var h = bedenOku((document.querySelector("main") || document.body).innerText || document.body.textContent, nz(it.sz), st.boy); if (h.length === 1) o = h; }
@@ -1775,7 +1784,7 @@ window.DIPBU_DRV = function (CFG) {
       // Kayıtlı adres sayfada görünüyorsa yeni adres açılmaz ("Kargo adımına geç" ile ilerlenir)
       // Dolu e-posta kutusu engel sayılmaz: bakılan teslimat alanlarıdır
       var tesAlan = [].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && kindOf(el) && (kindOf(el) !== "eposta" || !el.value); });
-      if (!tesAlan && (!rad.length || (a && !S.adYaz && !S.adGor)) && !(a && adresYazili())) { var nb = yeniAdresBtn(); if (nb && idle < 4) wait = true; else if (nb && basBir(nb, "adres-ekle")) { S.adEkle = 1; save(); acted = true; await sleep(500); await sakin(15000); } }
+      if (!tesAlan && (!rad.length || (a && !S.adYaz && !S.adGor)) && !(a && adresYazili())) { var nb = yeniAdresBtn(); if (nb && idle < 4) wait = true; else if (nb && basBir(nb, "adres-ekle")) { S.adEkle = 1; S.adAc = (S.adAc || 0) + 1; save(); acted = true; await sleep(500); await sakin(15000); } }
       var req = [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && kindOf(el) && !/^(pk|baslik|mahalleyazi)$/.test(kindOf(el)) && !tekUlke(el) && !(gf && el.form && gf === el.form); });      // üye giriş kutusu (şifreli form) beklenmez
       var ready = !wait && req.every(function (el) { return !!el.value; }) && !acilirlar().some(function (x) { return x.tur[0] !== "mahalle" || done.get(x.el) < 3; });
       // Zorunlu T.C. kimlik numarası: Dipbu bunu bilmez ve yazmaz; diğer alanlar yazıldıktan sonra kullanıcıya bırakılır
@@ -1828,6 +1837,8 @@ window.DIPBU_DRV = function (CFG) {
       idle = acted ? 0 : idle + 1;
       var kbl = idle >= 12 && req.some(function (el) { return kindOf(el) === "adres"; }) && kabulEtmedi();
       if (kbl) { note("magaza kabul etmedi: " + kbl); dur("manual", "Mağaza " + kbl.toLocaleLowerCase("tr") + " kabul etmedi. Sayfada düzelt, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.")); return; }
+      // Adres iki kez yazılıp kaydedildi, liste hâlâ boş (Sportive: numara mağazada başka kayda aitse kaydetmiyor, sayfada nedeni yazmıyor)
+      if (idle >= 12 && S.adAc >= 2 && S.adYaz && !tesAlan && a && yeniAdresBtn() && !adresYazili()) { note("magaza adresi kaydetmedi"); dur("manual", "Mağaza adresini kaydetmedi. Telefonunu ve adresini kontrol edip yeniden ekle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.")); return; }
       if (idle >= 38) {      // ~15 sn yapacak bir şey kalmadı: dur, arkada denemeye devam etme
         if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true);
         // Açık kalan adres formunda neyin eksik olduğu ve ne yapılacağı yazılır
