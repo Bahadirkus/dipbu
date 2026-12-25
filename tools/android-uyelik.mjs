@@ -50,8 +50,8 @@ export async function uyelik({ p, ok, ekran, bekle, kadar, dokun, git, say, kap,
 
     // Süresi bitmiş abonelik: mağaza eskisini hâlâ verse de Plus yeniden alınır; "geri yükle" bittiğini söyler
     await durum({ jeton: 3, plus: false }); await yenile(); await play({ urun: "plus_aylik" }); await p.js("(()=>{const S=window.__sh;S.bitti=1;S.yaz();window.__tst=''})()");
-    await git("#/profil"); await dokun(p, "[data-satin-geri]"); await kadar(async () => /süresi bitmiş/.test(await toast()), 15000); ok("bitmiş abonelik: geri yükle bittiğini söyler, Plus açılmaz", /süresi bitmiş/.test(await toast()) && !await p.js("!!(DIPBU_TEST.hak.durum()||{}).plus"), await toast()); await kap();
-    await jeton(); const pu = await p.js("(document.querySelector('#sheet [data-satin^=plus]')||{dataset:{}}).dataset.satin||''"); await dokun(p, "#sheet [data-satin^=plus]"); await kadar(() => p.js("!!(DIPBU_TEST.hak.durum()||{}).plus"), 20000); await bekle(1500); await ekran("73b-bitmis-yeniden");
+    await git("#/profil"); await kadar(() => p.js("(DIPBU_TEST.hak.durum()||{}).plus===false"), 15000); await dokun(p, "[data-satin-geri]"); await kadar(async () => /süresi bitmiş/.test(await toast()), 15000); ok("bitmiş abonelik: geri yükle bittiğini söyler, Plus açılmaz", /süresi bitmiş/.test(await toast()) && !await p.js("!!(DIPBU_TEST.hak.durum()||{}).plus"), await toast()); await kap();
+    await jeton(); await kadar(() => say("#sheet [data-satin^=plus]"), 8000); const pu = await p.js("(document.querySelector('#sheet [data-satin^=plus]')||{dataset:{}}).dataset.satin||''"); await dokun(p, "#sheet [data-satin^=plus]"); await kadar(() => p.js("!!(DIPBU_TEST.hak.durum()||{}).plus"), 20000); await bekle(1500); await ekran("73b-bitmis-yeniden");
     ok("bitmiş abonelik: Plus yeniden alınır", !!pu && (await p.js("JSON.stringify(window.__al)")) === J([pu]) && await p.js("!!(DIPBU_TEST.hak.durum()||{}).plus"), pu + " " + await p.js("JSON.stringify(window.__al)") + " · " + (await toast()).slice(-160)); await p.js("(()=>{const S=window.__sh;S.bitti=0;S.yaz()})()"); await kap();
 
     // Dipbu sunucusuna ulaşılamıyor, katalog açık
