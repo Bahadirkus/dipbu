@@ -2685,12 +2685,11 @@
     const g = cartRows().filter(r => r.x && r.x.s === s), ok = g.filter(r => r.ok), l = sipSatir(ok.length ? ok : g); if (!l.length) return;
     const giden = cart.map((c, i) => [i, c]).filter(([, c]) => l.some(x => x.u === c.u && x.sz === (c.sz || "")));
     sipYaz(s, "", l); const id = SIP[0].id;
-    if (routeNow().indexOf("#/siparisler") !== 0) go("#/siparisler");
-    toast(BRANDS[s].name + " siparişi geçmişe taşındı", () => {
+    soft(); toast(BRANDS[s].name + " siparişi geçmişe taşındı", () => {
       if (!SIP.some(o => o.id === id)) return;      // arada silindi ya da sepete geri alındı
       SIP = SIP.filter(o => o.id !== id); save("ir-siparis", SIP);
       giden.forEach(([i, c]) => { if (!cart.some(y => y.u === c.u && (y.sz || "") === (c.sz || ""))) cart.splice(Math.min(i, cart.length), 0, c); }); cartSave();
-      if (routeNow().indexOf("#/siparisler") === 0) go("#/sepet"); else soft();
+      soft();
     });
   }
   function sipOlay(e) {            // mağaza penceresinden: ödeme görüldü, onaya benziyor ya da onay kesin
@@ -3372,12 +3371,12 @@
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
   /* Sipariş verildi. Sırayla ödemede mağaza kaldıysa akıştan çıkılmaz: soruya cevap verildiyse (gec) sıradaki açılır, onay kendiliğinden
-     görüldüyse sıradaki sorulur. Mağaza kalmadıysa sormadan Geçmiş siparişler açılır */
+     görüldüyse sıradaki sorulur. Ekran değişmez, kullanıcı sepette kalır (Bahadır, 26 Aralık 2026) */
   function sipBitti(sirada, yazi, gec) {
     const y = sirada ? siraKalan() : "";
     if (y && gec) { siraGit(1); return; }
     if (y) { openSheet('<h2 id="sheet-t">' + esc(yazi) + '</h2><p>Geçmiş siparişlere taşındı.</p><button class="btn accent block" data-sira-sonraki>Sıradaki: ' + esc(BRANDS[y].name) + " (" + (sira.l.indexOf(y) + 1) + "/" + sira.l.length + ')</button><button class="btn block ghost" data-sira-bitir>Şimdilik bitir</button>'); return; }
-    sira = null; closeSheet(true); toast(yazi); if (routeNow().indexOf("#/siparisler") === 0) render(); else go("#/siparisler");
+    sira = null; closeSheet(true); soft(); toast(yazi);
   }
   function autoDone() {      // mağaza ekranı kapanınca: neyin eklendiğini, neyin eklenemediğini olduğu gibi göster
     const A = SIPA, s = autoStore, r = autoRes; autoStore = ""; SIPA = null; const sirada = !!sira && sira.l[sira.i] === s;
