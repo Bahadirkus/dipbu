@@ -2220,6 +2220,37 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await tikY("[data-aiyeni]", 100);
     await yaz("babama hediye", 300); await tikY('[data-kurkim="erkek"]', 250); await tikY("[data-kurkur]", 700); await y.durul();
     bak("Yerel: hediye fikirleri (saat, kemer…), mankende gör düğmesi yok", kb() && kb().k === "hediye" && kb().slotlar.some(s => s.pc.kategori === "taki") && !y.d.querySelector("[data-ksmanken]"), kat());
+    /* Serbest yazılmış mesaj (26 Aralık 2026): 97 gerçekçi mesajın ölçümünde yanlış anlaşılanlar. Modele gitmeden anlaşılır. */
+    const nIst = istek.length, sonM = () => { const m = y.w.DIPBU_TEST.ai.durum().m; return m[m.length - 1] || {}; };
+    const kur = async (q, kim) => { await tikY("[data-aiyeni]", 100); await yaz(q, 300); if (y.d.querySelector("[data-kurkur]")) { await tikY('[data-kurkim="' + kim + '"]', 250); await tikY("[data-kurkur]", 700); await y.durul(); } };
+    for (const [q, kim, ad, uyar] of [
+      ["6 bin lirayı geçmesin, bişeyler öner bana", "kadin", "bütçeli kombin", k => k.butce === 6000],
+      ["cenazeye gitmem gerekiyor", "erkek", "taziye kombini", k => k.k === "taziye"],
+      ["siyah giymekten bıktım bi şeyler öner", "kadin", "siyah giysi gelmez", () => !y.w.DIPBU_TEST.ai.gercek().some(p => /^(ust|alt|tek)$/.test(p.rol) && /siyah/.test(p.ad + " " + p.arama))],
+      ["topuklu giyemiyorum ama düğün var", "kadin", "davet kombini, topuksuz", k => k.k === "davet" && !y.w.DIPBU_TEST.ai.gercek().some(p => /topuklu|stiletto/.test(p.ad + " " + p.arama))],
+      ["kırmızı ruj süreceğim ona göre siyah kombin", "kadin", "ruj rengi giysiye geçmez", k => !k.slotlar.some(s => s.pc.renk === "kirmizi")],
+      ["erkek arkadaşımın ailesiyle tanışıcam", "kadin", "kişi kadın", k => k.cins === "kadin" && k.ortam === "sik"],
+      ["jean ile akşam yemeği kombini", "kadin", "yazılan jean'e ürün bulunur", () => y.w.DIPBU_TEST.ai.gercek().some(p => p.rol === "alt" && /\b(jean|kot|denim)\b/.test(p.ad))]]) {
+      await kur(q, kim); bak("Yerel serbest mesaj: " + q + " · " + ad, !!kb() && istek.length === nIst && uyar(kb()), kb() ? kat() : son()); }
+    for (const [q, kim, ad, uyar] of [
+      ["balon etek var mı", "kadin", "balo değil, etek araması", m => /etek/.test(m.arama)],
+      ["converse tarzı ayakkabı", "kadin", "ürün araması", m => /ayakkab/.test(m.arama)],
+      ["okul çantası", "kadin", "ürün araması", m => /çanta/.test(m.arama)]]) {
+      await kur(q, kim); if (y.d.querySelector("[data-aicev]")) { await tikY('[data-aicev^="cins|' + kim + '|"]', 600); await y.durul(); }
+      bak("Yerel serbest mesaj: " + q + " · " + ad, !kb() && istek.length === nIst && sonM().tur === "urun" && uyar(sonM()), son()); }
+    { const Q = y.w.DIPBU_TEST.ai.aiOku("5 bine kadar mont"); bak("Yerel serbest mesaj: \"5 bine kadar\" 5.000 TL'dir", Q.butce === 5000 && !Q.kombin, String(Q.butce)); }
+    { const O = y.w.DIPBU_TEST.ai.aiOku, a = O("65 yaşındayım, XL beden, oğlumun düğünü var kendime kombin"), b = O("oğluma düğün için kombin");
+      bak("Yerel serbest mesaj: \"oğlumun düğünü var kendime\" yetişkin, \"oğluma\" çocuktur", !/cocuk|erkek_c|kiz/.test(String(a.cins || "")) && !a.cocuk && b.cins === "cocuk", a.cins + "/" + a.cocuk + " · " + b.cins + "/" + b.cocuk); }
+    await kur("ofis için kombin", "erkek");
+    await yaz("gömleğin rengini açık mavi yapalım");
+    bak("Yerel serbest değişiklik: gömleğin rengi mavi", kb().slotlar.some(s => s.pc.kategori === "gomlek" && s.pc.renk === "mavi"), kat() + " · " + son());
+    await yaz("ben 38 beden giyiyorum ayakkabı 42");
+    bak("Yerel serbest değişiklik: beden ve numara birlikte", (kb().beden || []).join() === "g:38,a:42", (kb().beden || []).join() + " · " + son());
+    { const once = y.w.DIPBU_TEST.ai.gercek(); await yaz("ayakkabıyı sevmedim başka göster"); const sonra = y.w.DIPBU_TEST.ai.gercek(), d = sonra.filter((p, i) => once[i] && p.ad !== once[i].ad);
+      bak("Yerel serbest değişiklik: yalnız ayakkabı değişir", sonra.length === once.length && d.length === 1 && d[0].rol === "ayak", d.map(p => p.rol + ":" + p.ad).join(" | ") + " · " + son()); }
+    await kur("siyah kombin", "kadin"); await yaz("biraz renk katsak");
+    bak("Yerel serbest değişiklik: \"renk katsak\" ana parçanın yazılı rengini bırakır", kb().renkli === 1 && !kb().slotlar.find(s => /^(ust|tek|takim)$/.test(y.w.DIPBU_TEST.ai.rol(s.pc))).pc.renk, kat());
+    bak("Yerel serbest mesaj: hiçbiri modele gitmedi", istek.length === nIst, istek.slice(nIst).join(" | "));
     bak("Yerel: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
     y.w.close();
   } });
