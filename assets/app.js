@@ -4250,6 +4250,7 @@
     if (B.donus && !UYE) soft();   // giriş olmadı: "Giriş yapılıyor…" yerine yine giriş düğmeleri
     if (UYE && (B.is === "ai" || B.is === "kendinde") && !NATIVE) mankenSurdur(0, B.is);
     if (UYE && /^urun:/.test(B.is || "") && !NATIVE) tekSurdur(B.is.slice(5));
+    if (UYE && /^gk:/.test(B.is || "") && !NATIVE) gkSurdur(B.is.slice(3));
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && GIRIS_BEK) girisSor(); });
   window.addEventListener("message", e => { if ((e.origin === API_ESKI || e.origin === new URL(API).origin) && e.data === "dipbu-giris") girisSor(); });
@@ -4277,7 +4278,7 @@
      favorilere ve fotoğraftan kombine (ücretsiz) bakar; Mankende gör'e basınca bu ekran açılır (Plus'ı ya da jetonu olan doğrudan kullanır). */
   const uyeOlGerek = () => !UYE && uyelikAcik() && !(HAK && (HAK.plus || HAK.jeton > 0 || HAK.hediye > 0));
   function uyeOlPencere(is) {
-    const plus = is === "kendinde" || is === "plus" || /^urun:/.test(is || "");   // Kendinde gör'den gelindi: ücretsiz jeton orada geçmez, söz edilmez
+    const plus = is === "kendinde" || is === "plus" || /^(urun|gk):/.test(is || "");   // Kendinde gör'den gelindi: ücretsiz jeton orada geçmez, söz edilmez
     GIRIS_IS = is || null;
     openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">' + (plus ? "Giriş yap" : "Üye ol, ücretsiz jetonunu al") + "</h2>" +
       (plus ? "<p>Dipbu Plus üyesi olduğun hesapla gir.</p>" : "<p>Her pazartesi " + HAFTA_HAK + " ücretsiz jeton (1 jeton = 1 Mankende gör).</p>") + girisDugmeleri() +
@@ -4833,11 +4834,11 @@
   function kombinKarti(k) {
     const tarih = new Date(k.at), gun = tarih.toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
     const top = k.slotlar.reduce((t, s) => t + (+s.f || 0), 0);
-    // Kapak: manken görseli varsa o (3:4, boydan), yoksa dört ürün fotoğrafı. Kartın tamamı kombini açar ("Kombini aç" kartı kaplar);
+    // Kapak: manken görseli varsa o (3:4, boydan), yoksa dört ürün fotoğrafı. Kartın tamamı kombini açar (data-kmbac kartın kendisinde);
     // Paylaş ve Sil ayrı düğme, karta dokunmayı tetiklemez.
     const kapak = k.mnk && k.mnk.resim && !KAPAK_YOK.has(apiGorsel(k.mnk.resim)) ? '<div class="gk-mnk kk-mnk"><img src="' + esc(apiGorsel(k.mnk.resim)) + '" alt="' + esc(k.t) + ' mankende" loading="lazy" decoding="async"></div>'
       : '<div class="kk-fotolar">' + k.slotlar.slice(0, 4).map(s => '<span>' + (s.img ? '<img src="' + esc(kucukGorsel(s.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>").join("") + "</div>";
-    return '<article class="kk-kart kk-tik">' + kapak +
+    return '<article class="kk-kart kk-tik" data-kmbac="' + esc(k.id) + '">' + kapak +
       '<div class="kk-bilgi"><h3>' + esc(k.t) + "</h3><p>" + [k.cins && CINS_AD[k.cins], k.slotlar.length + " parça", top ? "kaydettiğinde " + tl(Math.round(top)) : "", gun].filter(Boolean).map(esc).join(" · ") + "</p>" +
       '<div class="kk-dug"><button class="btn accent kk-ac" data-kmbac="' + esc(k.id) + '">Kombini aç</button><button class="btn line" data-kmbpaylas="' + esc(k.id) + '">' + I.share + "Paylaş</button>" + '<button class="btn line" data-kmbsil="' + esc(k.id) + '" aria-label="' + esc(k.t) + ' kombinini sil">Sil</button></div></div></article>';
   }
@@ -6962,11 +6963,12 @@
         '<span class="gkp-ad"><small>' + esc(p.pc && PMAP[p.pc.kategori] ? pSlotAd({ pc: p.pc }) : (PMAP[p.p] || {}).name || "") + "</small><b>" + esc(p.b || "") + "</b> " + esc(p.n || "") + "</span>" +
         '<span class="gkp-f">' + (p.yok ? "<small>Satışta değil</small>" : (p.old > p.f ? "<s>" + tl(p.old) + "</s>" : "") + "<b>" + tl(p.f) + "</b>") + "</span>";   // kuruşsuz: parça fiyatı yuvarlanmış saklanır (gkHazirla), eski fiyat da öyle yazılır
       return h ? '<a class="gkp-r" href="' + h + '" data-pu="' + esc(p.u) + '">' + ic + "</a>" : '<div class="gkp-r">' + ic + "</div>"; };
-    const kayitli = KOMBINLER.some(x => x.id === gkKimlik(G)), eksik = G.parcalar.length - var_.length;
+    const kayitli = KOMBINLER.some(x => x.id === gkKimlik(G)), eksik = G.parcalar.length - var_.length, ken = !urunler && cins && !eksik && gkMankenUrunleri(G).length >= 2;
     if (k && !NATIVE && !window.DIPBU_UYGULAMA) uygLinkler(L => { if (L.ios || L.android) soft(); });
-    return { tab: "", title: k ? G.baslik : "", html: appbarBack(ust_, geri) + '<section class="gkp">' + ust +
+    return { tab: "", title: k ? G.baslik : "", html: appbarBack(ust_, geri, ken ? jetonPill() : "") + '<section class="gkp">' + ust +
       '<div class="gkp-bas"><div><h1>' + esc(G.baslik) + "</h1><p>" + esc([CINS_AD[cins], G.parcalar.length + (urunler ? " ürün" : " parça"), k ? fLong(parseDay(G.gun)) : ""].filter(Boolean).join(" · ")) + "</p></div>" + (top ? '<p class="pano-top"><small>' + (eksik ? "Satıştaki " + var_.length + " parça" : "Toplam") + "</small><b>" + tl(top) + "</b></p>" : "") + "</div>" +
       (mnk ? '<p class="note gkp-not">Yapay zekâyla oluşturulmuş temsili görsel.</p>' : "") +
+      (ken ? '<div class="pano-mnk gkp-ken">' + kendindeDugme(anahtar) + "</div>" : "") +
       '<div class="gkp-l">' + G.parcalar.map(satir).join("") + "</div>" +
       (urunler || !var_.length ? "" : var_.every(p => ksSepette(p.u)) ? '<a class="btn line block gkp-sepet" href="#/sepet">' + I.check + "Sepette</a>"
         : '<button class="btn accent block gkp-sepet" data-gksepet="' + anahtar + '"' + (ksEkliyor ? ' aria-disabled="true"' : "") + ">" + I.bag + (ksEkliyor ? "Ekleniyor…" : var_.length > 1 ? "Tümünü sepete ekle" : "Sepete ekle") + "</button>") +
@@ -6988,10 +6990,21 @@
     const G = gkBul(cins); if (!G) return;
     const id = gkKimlik(G);
     if (KOMBINLER.some(k => k.id === id)) { toast("Bu kombin zaten kayıtlı: Favoriler → Kombinler"); return; }
+    gkKayit(G); track("gunun_kombini", { cins: G.cins, eylem: "kaydet" }); toast("Kombin kaydedildi: Favoriler → Kombinler"); soft();
+  }
+  function gkKayit(G) {
+    const id = gkKimlik(G); if (KOMBINLER.some(k => k.id === id)) return;
     const mnk = gkMankenGorsel(G);   // sistemin ürettiği manken görseli kaydın kapağı olur
     KOMBINLER = [Object.assign({ id, t: gkAd(G), cins: G.cins, butce: 0, ortam: G.ortam || "", k: G.k || "", cc: "", at: Date.now(),
       slotlar: G.parcalar.map((p, i) => Object.assign(gkSlotlar(G)[i], { img: p.img || "", n: p.n, b: p.b, f: p.f })) }, mnk ? { mnk: { resim: mnk } } : {})].concat(KOMBINLER);
-    kombinlerKaydet(); track("gunun_kombini", { cins: G.cins, eylem: "kaydet" }); toast("Kombin kaydedildi: Favoriler → Kombinler"); soft();
+    kombinlerKaydet();
+  }
+  // Mankende gör ve Kendinde gör için: kombin Dipbu AI'a açılmadan kendi parçalarıyla gider (anahtar: sayfanın adresi)
+  const gkKb = (G, anahtar) => ({ cins: G.cins, gk: G.gun + "|" + G.cins, gkP: G.parcalar, G, anahtar, baslik: gkAd(G), ortam: G.ortam || "", k: G.k || "" });
+  // Girişten sonra günün kombini sayfasında Kendinde gör kaldığı yerden sürer
+  function gkSurdur(anahtar, n) {
+    const G = gkBul(anahtar);
+    if (G && document.querySelector('[data-av-kendinde="' + anahtar + '"]')) kendindeBasla(gkKb(G, anahtar)); else if ((n || 0) < 30) setTimeout(() => gkSurdur(anahtar, (n || 0) + 1), 300);
   }
   function gkPaylas(cins) {
     const G = gkBul(cins); if (!G) return;
@@ -7019,7 +7032,7 @@
   function gkManken(cins) {
     const G = gkBul(cins); if (!G) return;
     track("gunun_kombini", { cins, eylem: "manken" });
-    mankenGoster({ cins, gk: G.gun + "|" + cins, gkP: G.parcalar, baslik: gkAd(G), ortam: G.ortam || "", k: G.k || "" }, gkMankenUrunleri(G));
+    mankenGoster(gkKb(G, cins), gkMankenUrunleri(G));
   }
   // AI'ın tek ürün aramasında sonuçlar: Dipbu aramasının kendisi (hiç boş kalmaz), ilk 12 ürün
   function aiUrunler(m) {
@@ -7892,7 +7905,7 @@
 
   /* Kendinde gör (ve avatar) için ne gerektiği: Plus ve uygulamada avatar. Girişten önce de aynı bilgi verilir; ücretsiz jeton
      burada geçmediği için jetondan söz edilmez. Sitede uygulama adresi yoksa "çok yakında", varsa indirme düğmesi. */
-  async function avPlusPencere(ne, urun) {
+  async function avPlusPencere(ne, urun, gk) {   // gk: günün kombini sayfasından gelindi (girişten sonra oraya dönülür)
     const kb = AI.kb;
     if (!NATIVE && !window.DIPBU_UYGULAMA) await new Promise(r => { uygLinkler(r); setTimeout(r, 1500); });
     if (kb !== AI.kb) return;
@@ -7900,7 +7913,7 @@
     openSheet('<div class="av-s"><h2 id="sheet-t">' + I.kilit + "<span>" + esc(ne || "Kendinde gör") + "</span></h2><p>" + (urun ? "Ürünü" : "Kombini") + " kendi avatarının üstünde görürsün. Dipbu Plus'a özel. Önce " + (NATIVE ? "yüzünü tarayıp" : "uygulamada") + " avatarını oluşturursun." +
       (yok ? " Uygulama çok yakında App Store ve Google Play'de." : "") + "</p>" +
       (NATIVE ? '<button class="btn accent block" data-av-plus>Dipbu Plus\'a bak</button>' : yok ? "" : '<button class="btn accent block" data-uyg-al>Uygulamayı indir</button>') +
-      (giris ? '<button class="btn line block" data-av-giris' + (urun ? '="' + esc(urun.id) + '"' : "") + '>Plus üyesiyim, giriş yap</button>' : "") +
+      (giris ? '<button class="btn line block" data-av-giris' + (urun || gk ? '="' + esc(urun ? urun.id : "gk:" + gk) + '"' : "") + '>Plus üyesiyim, giriş yap</button>' : "") +
       '<button class="btn block ghost" data-close-sheet>Kapat</button></div>');
   }
 
@@ -8338,12 +8351,12 @@
   }
 
   // --- Kendinde gör (Dipbu AI panosu) ---
-  const kendindeDugme = () => '<button class="btn line pano-manken pano-kendinde" data-av-kendinde>' + (avPlus() ? I.spark : I.kilit) + 'Kendinde gör<span class="jt-1">' + (avPlus() ? KENDINDE_JETON + " jeton" : "Plus") + "</span></button>";
+  const kendindeDugme = gk => '<button class="btn line pano-manken pano-kendinde" data-av-kendinde="' + (gk || "") + '">' + (avPlus() ? I.spark : I.kilit) + 'Kendinde gör<span class="jt-1">' + (avPlus() ? KENDINDE_JETON + " jeton" : "Plus") + "</span></button>";
   async function kendindeBasla(kb) {
     if (!kb) return;
     AV_KB = kb;
-    if (!UYE) { avPlusPencere("", kb.tek); return; }
-    if (!await plusBak()) { avPlusPencere("", kb.tek); return; }
+    if (!UYE) { avPlusPencere("", kb.tek, kb.anahtar); return; }
+    if (!await plusBak()) { avPlusPencere("", kb.tek, kb.anahtar); return; }
     const l = kbKisiler(kb);
     if (!l.length && kb.tek) {
       const g = kb.tek.g || [], kim = g.includes("kadin") && g.includes("erkek") ? "" : g.includes("kadin") ? "kadın " : "erkek ";
@@ -8373,12 +8386,12 @@
   }
   const kendindeCiz = M => { const sh = document.querySelector("#sheet .sheet"); if (AV_M === M && sh && sh.querySelector(".av-sonuc")) sh.innerHTML = '<div class="sheet-grab"></div>' + kendindeHtml(M); };
   async function kendindeUret(kb, k) {
-    const x = kb.tek, urunler = x ? [{ img: x.img, u: x.u, ad: x.n, b: x.b, k: x.p, rol: giyilirRol(x.p, x.n, x.g) }] : mankenUrunleri(kb, kbKaynak());
+    const x = kb.tek, urunler = x ? [{ img: x.img, u: x.u, ad: x.n, b: x.b, k: x.p, rol: giyilirRol(x.p, x.n, x.g) }] : kb.gkP ? gkMankenUrunleri({ parcalar: kb.gkP }) : mankenUrunleri(kb, kbKaynak());
     if (!x && urunler.length < 2) { toast("Kendinde göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
     if (AV_M && AV_M.durum === "yukleniyor" && document.querySelector("#sheet .av-sonuc .mnk-bekle")) return;   // çift dokunuş
     const M = AV_M = { durum: "yukleniyor", kb, kisi: k, urunler, kullan: x ? urunler : mankenKullan(urunler) };
     openSheet(kendindeHtml(M)).don = () => {   // üründen geri dönüldü
-      if (M.bitti || (!x && AI.kb !== kb)) return false;
+      if (M.bitti || (!x && !kb.gkP && AI.kb !== kb)) return false;
       AV_M = M; if (M.durum !== "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) kendindeCiz(M);
     };
     try {
@@ -8390,7 +8403,7 @@
       const j = await r.json().catch(() => ({}));
       if (r.status === 429 && j && j.limit) {
         if (AV_M === M) AV_M = null; M.bitti = true;
-        if (j.plusGerek) { avPlusPencere("", x); return; }
+        if (j.plusGerek) { avPlusPencere("", x, kb.anahtar); return; }
         hakLimitOldu(j); jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => kendindeUret(kb, k) }); return;
       }
       if (r.status === 404 && j.avatarYok) {   // avatar bu hesapta yok (başka cihazdan silinmiş ya da önceki hesapta kalmış): "Yeniden dene" değil, avatar oluşturma gösterilir
@@ -8411,9 +8424,10 @@
   }
   // Görsel gelince kombin kaydedilir; kayıtlı kombinin kapağı bu görsel olur
   function kendindeKaydet() {
-    const M = AV_M; if (!M || M.durum !== "tamam" || M.kaydedildi || !M.kb || M.kb !== AI.kb) return;
-    if (!kombinKaydet(M.kb)) return;
-    const k = M.kb.kid && KOMBINLER.find(x => x.id === M.kb.kid);
+    const M = AV_M; if (!M || M.durum !== "tamam" || M.kaydedildi || !M.kb || (M.kb !== AI.kb && !M.kb.gkP)) return;
+    const G = M.kb.gkP && M.kb.G; let kid;
+    if (G) { gkKayit(G); kid = gkKimlik(G); toast("Kombin kaydedildi: Favoriler → Kombinler"); } else { if (!kombinKaydet(M.kb)) return; kid = M.kb.kid; }
+    const k = kid && KOMBINLER.find(x => x.id === kid);
     if (k) { k.mnk = { resim: M.resim, kul: M.kullan.map(u => u.img) }; kombinlerKaydet(); }
     M.kaydedildi = true; GK_YENILE = true; track("kendinde_kaydet", {}); kendindeCiz(M);
   }
@@ -8515,10 +8529,10 @@
     else if (d.avTrKapat !== undefined) avTaraDur(AVT);
     else if (d.avAday !== undefined) avAdaySec(+d.avAday);
     else if (d.avPlus !== undefined) { closeSheet(true); (HAK ? Promise.resolve() : hakDurum(true).catch(() => {})).then(() => jetonPencere()); }
-    else if (d.avGiris !== undefined) uyeOlPencere(d.avGiris ? "urun:" + d.avGiris : AI.kb && document.querySelector(".pano") ? "kendinde" : "plus");
+    else if (d.avGiris !== undefined) uyeOlPencere(/^gk:/.test(d.avGiris) ? d.avGiris : d.avGiris ? "urun:" + d.avGiris : AI.kb && document.querySelector(".pano") ? "kendinde" : "plus");
     else if (d.avUrun !== undefined) { const x = urunId(d.avUrun); if (x) kendindeBasla({ tek: x }); }
     else if (d.avTekav !== undefined) { if (AV_KB && AV_KB.tek) tekAvatar(AV_KB); }
-    else if (d.avKendinde !== undefined) kendindeBasla(AI.kb);
+    else if (d.avKendinde !== undefined) { const G = d.avKendinde && gkBul(d.avKendinde); if (!d.avKendinde) kendindeBasla(AI.kb); else if (G) kendindeBasla(gkKb(G, d.avKendinde)); }
     else if (d.avKisi !== undefined) { const k = kisiBul(d.avKisi); if (k && AV_KB) kendindeUret(AV_KB, k); }
     else if (d.avYeniden !== undefined) { if (AV_M && AV_M.kb) kendindeUret(AV_M.kb, AV_M.kisi); }
     else if (d.avKaydet !== undefined) kendindeKaydet();

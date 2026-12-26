@@ -600,6 +600,14 @@ const kizErkekVeri = () => {
     bak("ürün sayfası: dokununca yalnızca o ürün istenir, görsel pencerede açılır", i1.length === 1 && i1[0].avatar === "k1" && i1[0].tek && i1[0].tek.u === a.x.u && i1[0].tek.p === "pantolon" && !i1[0].urunler && /Ali üstünde/.test(yazi(a.t)) && !!a.t.d.querySelector("#sheet .mnk-f img") && !/Kombini kaydet/.test(yazi(a.t)), JSON.stringify(i1) + yazi(a.t));
     { const y = await sonucYakin(a.t); bak("ürün sayfası Kendinde gör: görsel iki parmakla büyür, bırakınca eski hâline döner", y === "1111", y); }
     bak("ürün sayfası Kendinde gör: JS hatası yok", a.t.hatalar.length === 0, a.t.hatalar.join(" · ")); a.t.w.close();
+    { // Günün kombini sayfası: Plus üyesi, avatarı var
+      const ig = [], t = await ac("/gunun-kombini/erkek", kur(HP, [{ id: "k1", ad: "Ali", k: "erkek", av: { t: "b".repeat(32), at: 1, cins: "erkek" } }], ig)), G = t.w.GUNUN_KOMBINI.gunler[new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10)].erkek, d = t.d.querySelector(".gkp [data-av-kendinde]");
+      bak("günün kombini: Kendinde gör düğmesi 2 jeton yazar, üstte jeton sayısı", !!d && /Kendinde gör2 jeton/.test(d.textContent) && !!t.d.querySelector(".appbar .jt-pill"), d ? d.textContent : "düğme yok");
+      if (d) await tikla(t, d, 900); const u = (ig[0] || {}).urunler || [];
+      bak("günün kombini, Kendinde gör: sayfadaki ürünler bir kez istenir, görsel açılır, Dipbu AI'a dokunulmaz", ig.length === 1 && ig[0].avatar === "k1" && ig[0].cins === "erkek" && u.length >= 2 && u.every(x => G.parcalar.some(p => p.img === x.img)) && /Ali üstünde/.test(yazi(t)) && !!t.d.querySelector("#sheet .mnk-f img") && !t.w.DIPBU_TEST.ai.durum().kb, JSON.stringify(ig).slice(0, 300) + yazi(t));
+      await tikla(t, "#sheet [data-av-kaydet]", 400); const k = JSON.parse(t.w.localStorage.getItem("ir-kombinler") || "[]");
+      bak("günün kombini, Kendinde gör: Kombini kaydet günün kombinini bu görselle kaydeder", k.length === 1 && k[0].slotlar.length === G.parcalar.length && /a{32}/.test((k[0].mnk || {}).resim || "") && /Kaydedildi/.test(yazi(t)), JSON.stringify(k).slice(0, 200));
+      bak("günün kombini, Kendinde gör: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close(); }
     const i2 = [], b = await ac1(x => /^(corap|icgiyim|aksesuar|taki|pijama)$/.test(x.p) || /^ev/.test(x.p), HP, [], i2);
     bak("ürün sayfası: uygun olmayan üründe Kendinde gör hiç yok", !!b.x && !!b.t.d.querySelector(".actionbar") && !b.t.d.querySelector("[data-av-urun]"), b.x && b.x.p + " " + b.x.n); b.t.w.close();
     { const s = await ac1(x => x.s === "slazenger" && /^(tisort|ayakkabi|pantolon|sweat|mont)$/.test(x.p) && (x.g || []).join() === "erkek" && x.img, HP, [], []);
@@ -3158,7 +3166,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const kart = t.d.querySelector(".kk-kart");
     bak("B4: kayıtlı kombin kartında kapak manken görseli, kartı kaplayan “Kombini aç”, Paylaş ve Sil ayrı", !!kart && !!kart.querySelector(".kk-mnk img") && kart.classList.contains("kk-tik") && !!kart.querySelector(".kk-ac[data-kmbac]") && !!kart.querySelector("[data-kmbpaylas]") && !!kart.querySelector("[data-kmbsil]"),
       kart ? kart.outerHTML.slice(0, 120) : "kart yok");
-    await tk(".kk-kart [data-kmbac]", 700);
+    /* Kartın her yeri açar (26 Aralık): dokunma ::after ile yayılmaz, kartın kendisinde olur (basılınca küçülen düğme alanı daraltıyordu) */
+    bak("kombin kartı: dokunma kartın kendisinde, düğmenin yayılan alanına bağlı değil", kart.dataset.kmbac && !/\.kk-ac::after/.test(fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8")));
+    const onceSil = JSON.parse(t.w.localStorage.getItem("ir-kombinler")).length; await tk(".kk-kart [data-kmbpaylas]", 300);
+    bak("kombin kartı: Paylaş kombini açmaz", /favoriler/.test(t.w.location.pathname) && onceSil === 1, t.w.location.pathname);
+    t.w.document.querySelector("#sheet button[data-close-sheet]") && await tk("#sheet button[data-close-sheet]", 400);
+    await tk(".kk-kart .kk-mnk img", 700);
     bak("B4: kayıtlı kombin açılıyor (AI, pano)", /\/ai$/.test(t.w.location.pathname) && !!t.d.querySelector(".pano"), t.w.location.pathname);
     bak("20 Aralık değişiklikleri: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
@@ -3520,6 +3533,13 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     for (let i = 0; i < 30 && !yazi(e); i++) await bekle(300);
     bak("Kendinde gör: girişten sonra Mankende gör başlamaz (jeton harcanmaz), Kendinde gör bilgisi gelir", !!JSON.parse(e.w.localStorage.getItem("ir-uye") || "null") && istek.length === 0 && /Dipbu Plus'a özel/.test(yazi(e)) && !e.d.querySelector("#sheet [data-av-giris]"), istek.length + " istek · " + yazi(e));
     bak("Kendinde gör: JS hatası yok", t.hatalar.concat(e.hatalar).length === 0, t.hatalar.concat(e.hatalar).join(" · ")); e.w.close();
+    // Günün kombini sayfasında Kendinde gör (26 Aralık): Dipbu AI'daki kombine dokunmaz; girişten sonra aynı sayfada sürer
+    const gk = await ac("/gunun-kombini/kadin", hazir()), gd = () => gk.d.querySelector(".gkp [data-av-kendinde]"); await tikla(gk, gd(), 900);
+    bak("günün kombini, Kendinde gör (girişsiz): Plus'a özel olduğunu söyler, istek gitmez", /Kendinde görPlus/.test((gd() || {}).textContent || "") && /Dipbu Plus'a özel/.test(yazi(gk)) && istek.length === 0, yazi(gk));
+    await tikla(gk, "#sheet [data-av-giris]", 400); bak("günün kombini, Kendinde gör: giriş ekranında ücretsiz jeton yazmaz", !!gk.d.querySelector('#sheet [data-uye-giris="google"]') && !/jeton/.test(yazi(gk)), yazi(gk)); gk.w.close();
+    const g2 = await ac("/profil?giris=gk-testi", w => { hazir()(w); w.sessionStorage.setItem("ir-giris", "gk-testi"); w.sessionStorage.setItem("ir-giris-yol", "#/gunun-kombini/kadin"); w.sessionStorage.setItem("ir-giris-is", "gk:kadin"); });
+    for (let i = 0; i < 30 && !yazi(g2); i++) await bekle(300);
+    bak("günün kombini, Kendinde gör: girişten sonra aynı sayfada kaldığı yerden sürer", /gunun-kombini\/kadin/.test(g2.w.location.pathname + g2.w.location.hash) && /Dipbu Plus'a özel/.test(yazi(g2)) && !g2.d.querySelector("#sheet [data-av-giris]"), g2.w.location.pathname + " " + yazi(g2)); g2.w.close();
   } });
   /* Açık pencere aşağı çekilince kapanır; az çekince, yana ya da yukarı kaydırınca ve içeriği aşağı kaydırılmışken kapanmaz.
      Pencere çekilirken arkadaki liste yenilenmez. */
