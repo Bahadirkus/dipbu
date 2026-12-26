@@ -2283,6 +2283,50 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Yerel: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
     y.w.close();
   } });
+  // 5c2) Karma kombin: adayları kurallar seçer, kombini yapay zekâ kurar (/asistan/kur); cevap bozuk, geç ya da yoksa kuralların kombini
+  bolum(27, async () => { if (katVar) {
+    const gov = []; let cevapla = null, birak = null;   // cevapla(govde) → { urunler } | null (sunucu hatası) | "bekle"
+    const onceK = w => { w.DIPBU_TEST = { yz: 1 }; w.localStorage.clear(); w.fetch = async (u, o) => { if (!/asistan\/kur/.test(String(u))) return { ok: false, json: async () => ({}) };
+      const g = JSON.parse(o.body); gov.push(g); let c = cevapla(g); if (c === "bekle") { c = await new Promise(r => { birak = r; }); } return c ? { ok: true, json: async () => c } : { ok: false, status: 503, json: async () => ({}) }; }; };
+    const y = await ac("/ai", onceK), D = () => y.w.DIPBU_TEST.ai, kb = () => D().durum().kb;
+    const tik = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); return true; };
+    const gonder = async (q, ms) => { const ta = y.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(ms || 400); };
+    const biter = async f => { for (let i = 0; i < 100; i++) { if (f()) return true; await bekle(200); } return false; };
+    const hazir = () => biter(() => kb() && !kb().yz && !kb().yzM && y.d.querySelectorAll(".pano .ks").length >= 2);
+    // Adaylardan geçerli bir kombin: üst, alt ve ayakkabıda son sıradaki aday (kuralların seçtiği ilk aday değil)
+    const sonNo = (g, r) => { let n = 0; g.urunler.forEach((x, i) => { if (x.r === r) n = i + 1; }); return n; };
+    const iyi = g => ({ urunler: [sonNo(g, "ust"), sonNo(g, "alt"), sonNo(g, "ayak")] });
+    const ad = () => D().gercek().map(x => x.ad.trim()), sec = (g, l) => l.map(i => g.urunler[i - 1].ad).sort().join("|");
+    const kur = async (q, c) => { cevapla = c; const n = gov.length; await tik("[data-aiyeni]", 150); await gonder(q); if (y.d.querySelector('[data-kurkim="erkek"]')) { await tik('[data-kurkim="erkek"]', 250); await tik("[data-kurkur]", 300); } await biter(() => gov.length > n); };
+    await kur("erkek için günlük kış kombini", () => "bekle");
+    const g1 = gov[0];
+    bak("Karma: istekte mesaj, kişi, mevsim ve fiyatlı adaylar var; kişisel bilgi yok", !!g1 && /günlük kış/.test(g1.metin) && g1.cinsiyet === "erkek" && g1.mevsim === "kis" && g1.urunler.length >= 4 && g1.urunler.length <= 110 && g1.urunler.every(x => x.r && x.ad && x.f > 0) && Object.keys(g1).sort().join() === "butce,cinsiyet,cocuk,metin,mevsim,urunler", g1 && JSON.stringify(g1).slice(0, 300));
+    bak("Karma: cevap beklenirken kuralların kombini gösterilmez (sonradan değişmesin)", !!kb().yz && y.d.querySelectorAll(".pano .ks[data-kp], .pano .ks img").length === 0, y.d.querySelectorAll(".pano .ks").length);
+    const u1 = iyi(g1); birak(u1); await hazir();
+    bak("Karma: yapay zekânın seçtiği ürünler panoda", ad().sort().join("|") === sec(g1, u1.urunler), ad().join(" | ") + " ≠ " + sec(g1, u1.urunler));
+    // Aynı istek yeniden: gösterilen ürünler aday değil
+    await kur("erkek için günlük kış kombini", iyi); await hazir();
+    const g2 = gov[1]; { const once = u1.urunler.map(i => g1.urunler[i - 1].ad + g1.urunler[i - 1].f); bak("Karma: az önce gösterilen ürünler yeniden aday olmaz", !!g2 && g2 !== g1 && !g2.urunler.some(x => once.includes(x.ad + x.f)), g2 && g2.urunler.filter(x => once.includes(x.ad + x.f)).map(x => x.ad).join()); }
+    // Bozuk cevaplar: ayakkabısız, iki alt, listede olmayan numara, sunucu hatası
+    for (const [ne, c] of [["ayakkabısız kombin", g => ({ urunler: [sonNo(g, "ust"), sonNo(g, "alt")] })], ["iki alt parça", g => ({ urunler: [sonNo(g, "ust"), sonNo(g, "alt"), sonNo(g, "alt") - 1, sonNo(g, "ayak")] })], ["listede olmayan ürün", g => ({ urunler: [sonNo(g, "ust"), sonNo(g, "alt"), 999] })], ["sunucu hatası", () => null]]) {
+      let kural = ""; await kur("erkek için günlük kış kombini", g => { kural = ad().join("|"); return c(g); }); await hazir();
+      bak("Karma: " + ne + " → kuralların kombini tam gösterilir", !!kural && ad().join("|") === kural && D().gercek().some(x => x.rol === "ayak") && D().gercek().length >= 3, kural + " ≠ " + ad().join("|")); }
+    // Bütçe: seçim bütçeyi aşamaz
+    await kur("erkek için 5000 liraya kadar günlük kombin", iyi); await hazir();
+    { const top = D().gercek().reduce((t, x) => t + x.f, 0); bak("Karma: bütçe istekte gider, toplam bütçeyi aşmaz", gov[gov.length - 1].butce === 5000 && top > 0 && top <= 5000, top); }
+    // Beklerken yazılan mesaj: bekleme biter, geç gelen cevap kombini değiştirmez
+    await kur("erkek için günlük kış kombini", () => "bekle");
+    { const g = gov[gov.length - 1], n = gov.length, b = birak; await gonder("ayakkabı siyah olsun", 600); const bitti = !kb().yz; await y.durul(); const once = ad().join("|"); b(iyi(g)); await bekle(600);
+      bak("Karma: beklerken yazılan değişiklik anında işler, geç cevap kombini değiştirmez", bitti && gov.length === n && once.length > 0 && ad().join("|") === once, [bitti, gov.length - n, once, ad().join("|")].join(" · ")); }
+    // Cevap hiç gelmezse 8 saniyede kuralların kombini
+    await kur("erkek için günlük kış kombini", () => "bekle");
+    { const t0 = Date.now(), kural = ad().join("|"); await hazir(); const sn = (Date.now() - t0) / 1000; bak("Karma: cevap gelmezse en geç 8 saniyede kuralların kombini gösterilir", sn < 9.5 && !!kural && ad().join("|") === kural, sn + " sn"); }
+    // İnternet yoksa istek gitmez
+    { const n = gov.length; Object.defineProperty(y.w.navigator, "onLine", { value: false, configurable: true }); cevapla = iyi; await tik("[data-aiyeni]", 150); await gonder("erkek için günlük kış kombini"); if (y.d.querySelector('[data-kurkim="erkek"]')) { await tik('[data-kurkim="erkek"]', 250); await tik("[data-kurkur]", 300); } await hazir();
+      bak("Karma: internet yokken istek gitmez, kuralların kombini hemen gelir", gov.length === n && D().gercek().length >= 3, gov.length - n); }
+    bak("Karma: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
+    y.w.close();
+  } });
   // 5d) Kombin paylaşma: panodan ve kayıtlı kombinden bağlantı; bağlantıyı açan aynı ürünlerle aynı kombini görür
   bolum(24, async () => { if (katVar) {
     let paylasilan = null;

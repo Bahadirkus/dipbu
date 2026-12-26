@@ -36,6 +36,7 @@ const AI = { async run(m, o) {
     if (/HATAUC/i.test(p) || (/HATABIR/i.test(p) && n === 1)) throw new Error("3030: flagged"); return { image: btoa(String.fromCharCode(...G)) }; }
   if (/YEDEKDENE/.test(JSON.stringify(o.messages)) && /mistral/.test(m)) throw new Error("5028: model was deprecated");
   if (JSON.stringify(o.messages).includes("base64,/9j/") && /gemma/.test(m)) return { choices: [{ message: { content: 'Tamam: {"parcalar":[{"a":"kırmızı tişört","k":"tisort","r":"kirmizi","x":50,"y":40}],"cinsiyet":"belirsiz","stil":"günlük"}' } }], usage: { prompt_tokens: 1000000, completion_tokens: 100000 } };
+  if (/stilistsin/.test(JSON.stringify(o.messages))) return { choices: [{ message: { content: /UYDURMA/.test(JSON.stringify(o.messages)) ? '{"urunler":[1,9]}' : '{"neden":"uyumlu","urunler":[1,3,3]}' } }], usage: { prompt_tokens: 1000000, completion_tokens: 100000 } };
   const j = JSON.stringify(o.messages), r = { response: { parcalar: [], niyet: "urun", arama: "bot", cevap: "ok" } }; if (!/olcusuz/.test(j)) r.usage = { prompt_tokens: 1000000, completion_tokens: 100000 }; return r; } };
 const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "IMAGES" ? { input: IM, info: async () => ({ width: 1, height: 1 }) } : t[k] });
 export class MankenT extends Manken { constructor(c, e) { super(c, E(e)); } }
@@ -272,6 +273,10 @@ try {
   { const y = oku("yonetim.html"), b = oku("yonetim-bildirim.html"), o = oku("yonetim-ozet.html"), sekme = s => [...s.matchAll(/yonetim(?:-bildirim)?\.html(?:#[a-z]+)?"[^>]*>([^<]+)</g)].map(m => m[1]).join();
     bak("sayfa: hepsi arama motoruna kapalı; kimsenin görselini göstermez (yalnızca logo ve günün kombinleri); eski adres yeni sayfaya gider", [y, b, o].every(s => /noindex,nofollow/.test(s)) && (y.match(/<img/g) || []).length === 3 && /url=yonetim\.html#gelir/.test(o));
     bak("sayfa: iki yönetim sayfası aynı stil ve aynı sekmelerle", [y, b].every(s => s.includes('href="assets/yonetim.css?v=')) && sekme(b) === [...y.match(/SEKMELER = \[(.+)\];/)[1].matchAll(/\["[a-z]+", "([^"]+)"\]/g)].map(m => m[1]).join(), sekme(b)); }
+  { const U = [{ r: "ust", ad: "siyah kazak", rk: "siyah", f: 500 }, { r: "alt", ad: "jean", rk: "mavi", f: 700 }, { r: "ayak", ad: "bot", rk: "siyah", f: 900 }], kur = ek => api("POST", "/asistan/kur", Object.assign({ metin: "günlük kombin", cinsiyet: "kadin", mevsim: "kis", urunler: U }, ek), B), once = uyeBul(await genel(), "bora@ornek.com").usd;
+    const k1 = await kur({}), k2 = await kur({ metin: "UYDURMA" }), bozuk = [await kur({ metin: "" }), await kur({ urunler: [] }), await kur({ cinsiyet: "x" }), await kur({ urunler: Array(121).fill(U[0]) }), await kur({ urunler: [U[0], { r: "ust", ad: "fiyatsız" }] })]; await new Promise(x => setTimeout(x, 200)); const sonra = uyeBul(await genel(), "bora@ornek.com").usd;
+    bak("karma kombin: yalnızca listedeki numaralar döner (yinelemesiz); uydurma numara 502; eksik istek modele gitmeden 400", k1.st === 200 && JSON.stringify(k1.j) === '{"urunler":[1,3]}' && k2.st === 502 && bozuk.every(x => x.st === 400), [k1, k2.st, bozuk.map(x => x.st)]);
+    bak("karma kombin: maliyet üyenin kaydına modelin bildirdiği kullanımdan yazılır (0,35 + 0,075 $)", yakin(sonra - once, 0.85), [once, sonra]); }
   { const s = await api("POST", "/asistan", { metin: "YEDEKDENE siyah bot" }, B), W = (await genel()).izleme; bak("yedek: yazı modeli kapanınca Dipbu AI yedek modelle cevap verir, kapanma kaydedilir", s.st === 200 && s.j.cevap === "ok" && W.kapali.length === 1 && /mistral/.test(W.kapali[0]), [s, W.kapali]); }
   let J; try { J = require("jsdom"); } catch (e) { console.log("  atlandı  sayfa testi (jsdom yok)"); }
   if (J) {

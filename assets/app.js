@@ -6242,7 +6242,7 @@
      mevsim, ortam) aynen geçerlidir, çünkü yalnızca kurallardan geçmiş ürünler (b.tum) karılır. Tohum kombinle saklanır: sayfa
      yenilenince aynı liste gelir. Tohumsuz kombin (kayıtlı, paylaşılan, yayın testi) eskisi gibi kesin sıralıdır.
      Bu cihazda son gösterilen ürünler (ir-ai-gor) sonraki kombinde geride kalır. */
-  const kombinTaze = () => window.DIPBU_TEST ? 0 : 1 + Math.floor(Math.random() * 2147483646);
+  const kombinTaze = () => window.DIPBU_TEST ? (window.DIPBU_TEST.yz ? ++window.DIPBU_TEST.yz : 0) : 1 + Math.floor(Math.random() * 2147483646);
   const urunKod = x => x.u || [x._k, x.p, x._p, x._i].join("|"), TAZE = new Map();
   function tazeListe(b, kb, sl) {
     const T = b.tum, P = b.puan; if (!T || !P || T.length < 3) return b;
