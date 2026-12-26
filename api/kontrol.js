@@ -38,6 +38,7 @@ const YAKIN = [["black", "dark grey"], ["black", "navy"], ["black", "brown"], ["
 const renkler = s => String(s).split(/[,/&]| and /).map(x => x.trim()).filter(x => x !== "none" && RENK.includes(x));
 const yakin = (a, b) => renkler(a).some(x => renkler(b).some(y => x === y || YAKIN.some(p => p.includes(x) && p.includes(y))));
 /* a: üründeki, b: görseldeki tarif → farklı alanlar ([] = uyuyor), null: okunamadı */
+const KAPUSON = /kap[uü][sş]on|hood/i;
 export function fark(u, roller, a, b) {
   if (!a || !b) return null; const f = [], A = ALAN[alan(u.rol, roller)], kat = ["dis", "ceket", "takim"].includes(u.rol);
   // Desenli kumaşta bölgenin rengi tek değildir. Baştan sona tek renk giyside rengin kayması buradan değil görüntüden ölçülür (renk.js): model tonları karıştırıyor
@@ -50,6 +51,7 @@ export function fark(u, roller, a, b) {
       continue; }
     if (!v.includes(x) || !v.includes(y) || x === y || x === "not visible" || y === "not visible") continue;
     const iki = x + "|" + y;
+    if (k === "hood" && KAPUSON.test(u.ad || "") !== (x === "yes")) continue;   // dik yaka kapüşon sanılıyor: ürünün adı doğrulamıyorsa sayılmaz
     if (k === "sleeve" && (!iki.includes("long") || iki.includes("elbow"))) continue;   // kısa ile kolsuz, düşük omuzda karışır
     if (k === "front" && !iki.includes("pullover")) continue;   // önü açık çizilen giyside fermuar ile düğme karışır
     if (k === "front" && /half|belt/.test(iki)) continue;
