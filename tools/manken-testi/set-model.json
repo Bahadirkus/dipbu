@@ -1,0 +1,883 @@
+[
+ {
+  "id": "t1",
+  "cins": "kadin",
+  "tohum": 301,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/07/17/3280776/c041bde8-1fc7-4cd1-a906-ae2600fe1ae3_size870x1142.jpg",
+    "ad": "Kadın Slim Fit U Yaka Askılı Uzun Dantel Elbise",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.koton.com",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "t2",
+  "cins": "kadin",
+  "tohum": 302,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/03/18/3212468/b41ff36e-2f3c-4fe8-a613-b0c23abaa0b7_size870x1142.jpg",
+    "ad": "Kadın Rahat Kalıp Arkası Baskılı Kısa Kollu Bisiklet Yaka Pamuklu Tişört",
+    "m": "Koton",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.koton.com"
+   }
+  ]
+ },
+ {
+  "id": "t3",
+  "cins": "erkek",
+  "tohum": 303,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/10/23/941217/4860856d-b512-487b-9788-b1aa1289556b.jpg",
+    "ad": "Pamuk Karışımlı Trençkot",
+    "m": "Marks & Spencer",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,257,174,881,986,57,96,FwI2AzUEDQEmBQ0CIggNAx8KDQQbDQ0FGA8NBhYRDAgTEgwJEhIBAQkLEBUIDg4VBxANFgUSDBYFEwoXBRMKFwUTChcEFAkYBBQJGAQUCRgEFAkYBBQJGAQVBxgFFQcYBRUHGAUVBxgGFAYYBxQGGAcUBhgHFAUZBxQEGgcUBBkIFAMaCBUCGggVAhoIFQIaCBUCGggVAhoIFQIaCBUCGggVAxkIFQMZCBUDGQgWAhkJFQMYCRUDGAkVAxcKFQMXChUDFwoVAxcKFQMXChUDFwoVBBULFQQVCxUEFQsVBRQLFQUUDBQGEwwUCBANFAgQDRQIEA0UCBANFAgQDRQHEQ0UBxENFAcQDhQHEA4UBxAOFAcQDhUFEQ8TBhEPEwYRDxMGEBATBhAQEwYQEBMFERATBREQCQYCBxEQCQ8REAkPERAJDhERCQ4REQkPEBEIEg4RCBMNEQgUDBEJFAsRCRQKEgkVCRIJGAYSCRoEEgkcAhIJMAgxBTQDEQ=="
+   }
+  ]
+ },
+ {
+  "id": "t4",
+  "cins": "kadin",
+  "tohum": 304,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2025/10/16/684521/dcc9e741-5401-4d1d-bf28-60cfa11e12f7.jpg",
+    "ad": "Regular Fit Yuvarlak Yaka T-Shirt",
+    "m": "Marks & Spencer",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "692,1000,313,160,678,448,84,96,AP//////////////////////////////////rgw6GTsZOxk8Fz0XPRc9Fj4WPhc9GDwZOx03ITMsJw4="
+   }
+  ]
+ },
+ {
+  "id": "t5",
+  "cins": "erkek",
+  "tohum": 305,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/09/21/815208/92d16237-99d9-46a4-8d6b-43a93d9989d8.jpg",
+    "ad": "Beyaz Marvel Spider-Man Everyday Soft Relaxed Grafik Baskılı T-Shirt",
+    "m": "GAP",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,102,131,852,821,78,96,AP///////////////////////////////yoTKSYoJigmKCYpJSklKSUpJSkkKiQqJCokKyQqJCklJisbHA=="
+   }
+  ]
+ },
+ {
+  "id": "t6",
+  "cins": "kadin",
+  "tohum": 306,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2025/04/28/734946/831f6be4-87c7-4b83-8c9c-ac59176d6554.jpg",
+    "ad": "Lacivert GapFit Power Etek",
+    "m": "GAP",
+    "k": "elbise",
+    "rol": "alt",
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,365,372,646,702,61,96,LgI2CDILLREpFCIcFicWKBUpFCkUKRQpEysSKxIsESwRLBAuDy4PLg8uDy8OLw4vDjANMAwxDDEMMgozCjMKMwk0CTUINQc2BzYHNgc2BzYHNgY3BjcGNwU4BTcGNwU4BTgFOAU4BTgFAgE1BAIDNAQCAzQC////////////zg=="
+   }
+  ]
+ },
+ {
+  "id": "t7",
+  "cins": "kadin",
+  "tohum": 307,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25SW80024BB_308_1_d0e1ea7a-ac05-4ade-a373-4b32a78ea34f.webp?v=1760455716",
+    "ad": "Kırık Beyaz Uzun Kollu Keten Lyocell Karışımlı Dokuma Gömlek",
+    "m": "DAGİ",
+    "k": "gomlek",
+    "rol": "ust",
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,50,173,902,756,94,96,AP//////////////////////////////////////fQsCCjgmNysyLDAuMC4wLjAuMC4wLDEtMC4vLy4xLTIJDxRRDxU="
+   }
+  ]
+ },
+ {
+  "id": "t8",
+  "cins": "erkek",
+  "tohum": 308,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/23SM16138ME_LC_1.jpg?v=1760455962",
+    "ad": "Lacivert Flamlı 3 Iplik Örme Şort",
+    "m": "DAGİ",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,346,480,678,749,79,96,AwRLBkgIRwpFDUIPQBQ7FzgbNSgIFAtEC0MMQwxDDUINQQ5BDkEOQQ9AAwIKQAMCCkADAgpAAgMKQAICC0MMQQ5AD0APQQ5CDUIDAghHCEcIRwdIB0gHJAIjBiMDIwYjBCIGIwQiBiMFIQYiBiEGIgYhBiIGIQYiByAGIQggAv///////////////////30="
+   }
+  ]
+ },
+ {
+  "id": "t9",
+  "cins": "kadin",
+  "tohum": 309,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/267309_0.jpeg",
+    "ad": "Regular Fit Kapüşonlu Kadın Gri Mont",
+    "m": "Colin's",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.colins.com.tr",
+    "maske": "699,1000,257,250,840,1000,52,96,HQEyAjIDJAELCR4DCgwbAwkPFQgHEBQKBRISDAMTESQPJg0nDSgLKQspCyoKKgkrCSwHLQctBy4GLgUvBS8FMAMxBDEDMQMxAjICMwEzATMCKAEJAycCCQInAgkCJwIJAicCCQInAQoCJwIIAycCCAQvBS8FLwYtBy0HLAkrCSsKKQspCygMKAwoDCcNJwwnDScNJg4mDiUPJQ8lDyUOJg4mDiYOJg4mDiYOJg4mDScNJw0nDScNJw0nDCgMKAwoDCgMKAwoCykLKQspCykLKQspCykLKQspCykLKQo="
+   }
+  ]
+ },
+ {
+  "id": "t10",
+  "cins": "erkek",
+  "tohum": 310,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/265289_0.jpeg",
+    "ad": "Straight Fit Erkek Over Dyed Denim Jean Fermuarlı Pantolon",
+    "m": "Colin's",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.colins.com.tr",
+    "maske": "698,1000,366,500,664,893,51,96,AP////////////////////////8z"
+   }
+  ]
+ },
+ {
+  "id": "t11",
+  "cins": "erkek",
+  "tohum": 311,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/50543326.404-1-251211124649067.jpg",
+    "ad": "LACİVERT ERKEK T-SHIRT",
+    "m": "BOSS",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.jeanslab.com",
+    "maske": "400,600,167,211,853,727,85,96,AP////////////////////////////////9VFCwpLCksKS0oLSgtKC0oLSgtKC0oLSgtKC4nLictKCwpKisoLSYvJB0="
+   }
+  ]
+ },
+ {
+  "id": "t12",
+  "cins": "erkek",
+  "tohum": 312,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://www.hatemoglu.com/lacivert-regular-fit-mono-yaka-pamuklu-takim-elbise-p-33253024c006-005-lacivert-takim-elbise-html-33253024c006-544722-28-B.jpg",
+    "ad": "Lacivert Regular Fit Mono Yaka Pamuklu Takım Elbise",
+    "m": "HTML",
+    "k": "takim",
+    "rol": "takim",
+    "o": "https://www.hatemoglu.com",
+    "maske": "667,1000,263,162,704,912,38,96,FgIaAggEFwMJBRMHBwcOCwMCAQoKCQkLCAoJCwgKCAwHDAcNBgwHDQYMBAECDQYMBAECDQUNAgEBEQQOAxEEDgMRBBACEAQQAhADEQIRAhEBEgIkAiQCJAIGAR0BBwIcAQcCHAEHAiMDIwMjAh4BBQIeAQUCHgEFAh4BJQElASUCEAISAhACEgIkAyMDIwMCASAGIAcZBAIGGQ0ZDhgOGA4YDxYQFw8XDxcQFw8YDgsBDA4LAgsOCwILDgsCCw4LAwoPCgMKDwoDCg8KAwoPCgMJEAoECBAKBAgRCQQIEQkECBEJBAkQCAUJEAgFCRAJBAkQCQQJEAgFCRAIBQkQCQQJEQgECREIBAkRCAQJEQgECREIBAkRCAQJEQgECREIBAkRCAQJEgcECRIHBAgTBwQIEwcFBxMHBQcTBwUHEwcFBxQGBQcUBgUHFAYFBx8HHwcG"
+   }
+  ]
+ },
+ {
+  "id": "t13",
+  "cins": "erkek",
+  "tohum": 313,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://www.hatemoglu.com/beyaz-slim-fit-slim-yaka-pamuklu-uzun-kollu-gomlek-28991-p-19231010010b-001-uzun-kollu-gomlek-hatemoglu-19231010010b-542716-28-B.jpg",
+    "ad": "Beyaz Slim Fit Slim Yaka Pamuklu Uzun Kollu Gömlek",
+    "m": "Hatemoğlu",
+    "k": "gomlek",
+    "rol": "ust",
+    "o": "https://www.hatemoglu.com",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "t14",
+  "cins": "erkek",
+  "tohum": 314,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://www.slazenger.com.tr/slazenger-fervor-erkek-esofman-takimi-siyah-420121-22-B.jpg",
+    "ad": "FERVOR Erkek Dik Yaka Fermuarlı Siyah Eşofman Takımı",
+    "m": "Slazenger",
+    "k": "spor",
+    "rol": "takim",
+    "o": "https://www.slazenger.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "t15",
+  "cins": "kadin",
+  "tohum": 315,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://www.slazenger.com.tr/gwen-kadin-mont-beyaz-400560-16-B.jpg",
+    "ad": "GWEN Kadın Kapüşonlu Şişme Beyaz Mont & Kaban",
+    "m": "Slazenger",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.slazenger.com.tr",
+    "maske": "667,1000,59,214,884,946,72,96,LgJDBUIGNAYGCDMIBAoxFzEfKSEnIiYjISgdKxwtGi4ZMBcxFzIVMxQ0FDQTNRM2ETcROBA4DzkOOww8DDwLPQs+Cj4JQAdBBkIGQgZCBUQDRQMOAzQCDwUzAQ8FMwEOBjMBDgU0AQ0HQQcyAQ4HMgEOBzIBDwYyAg8EMwIQAzIERAREBUMGDAYvCAoHLgkJCC4KCAgtDAcIHAQNDQYIGwYLDwcFHAoGEQgDIAcFEyoGBRYnBgQXJwUEFygEAxktGy0bLRouGi4aLhouGi4aLhkvGS8ZLxkvGS8YMBgwGDAYMRcxFzEWMhYyFjMVMxUzFTMVMxgqBAIhAQEaOgYe"
+   }
+  ]
+ },
+ {
+  "id": "t16",
+  "cins": "erkek",
+  "tohum": 316,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://www.slazenger.com.tr/slazenger-kurtis-i-erkek-kapusonlu-lacivert-sweatshirt-498647-25-B.jpg",
+    "ad": "KURTIS I Erkek Kapüşonlu Lacivert Sweatshirt",
+    "m": "Slazenger",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.slazenger.com.tr",
+    "maske": "667,1000,122,162,893,875,69,96,AP////////////////////////97CDUQNRA1EDUQNRA1DzYPNg82DjcONg82DzYPNg82EDQRMxIzEjMSKgMGEgEIIQUDIBwuFzgMFg=="
+   }
+  ]
+ },
+ {
+  "id": "t17",
+  "cins": "erkek",
+  "tohum": 317,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/WM6885_397-0-260728120250649.jpg",
+    "ad": "Cascade Ridge III Erkek Softshell",
+    "m": "Columbia",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.columbia.com.tr",
+    "maske": "952,1000,199,44,801,831,70,96,FwERAzADEAUtBBAGKwYPCCgHDwgnCA8JJggPCSUJDwklCQ8JJQkPCSUIEAkkCRAJJAkPCiQJDwokCg4MHw0ODhsPDREYEAwTFhEMFRIVCRcRFgcYEBgFGg8ZAxwNGwEdDTkMOgw6DDsKPAo8Cj0JPQg+CD4IPgg/Bz8HPwc/Bz8HPwdABkAGQAZABkAGQQVBBUEFQQVBBUEFQgRCBEIEQgRCBEIEQgNDA0MDQwRCBEMDQwNDA0MDQwNDA0MDQwJEAkQCRAJEAkQCRAJFAcQCRAMUAi0DEwMtAxMDLgITAy4DEgMuA0MDCQE4AwoBNAcKAQkEHw8KAQkLEhUKAQkyCgEIMwoBAToKQAUB"
+   }
+  ]
+ },
+ {
+  "id": "t18",
+  "cins": "kadin",
+  "tohum": 318,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/693998/01/mod01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "Poly Kadın Eşofman Takımı",
+    "m": "Puma",
+    "k": "spor",
+    "rol": "takim",
+    "o": "https://tr.puma.com",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "t19",
+  "cins": "kadin",
+  "tohum": 319,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/11/30/15831970/39da712f-46ca-401d-a966-b101dc37e1ef.jpg",
+    "ad": "24.7 ImpossiblySoft Light Dri-Fit Kadın Siyah Antrenman T-Shirt",
+    "m": "Nike",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sportive.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "t20",
+  "cins": "erkek",
+  "tohum": 320,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_166943_1.jpeg",
+    "ad": "Xploric 3IN1 Fleece Erkek Gri Kapüşonlu Mont JV8688",
+    "m": "adidas",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,254,196,716,833,70,96,GwNBBQ8CLgcPBSoIDggnCQ4JJgkOCSYKDQokIiQiJCIkISUhJiAmICUhIyUgKBwrGi4WMRUyEzQSNRA2EDcOOQ06CzsLOws7Cj0JPQk9CD4IPwc/BkAGQAZABkAGQQRCBEIEQgNDA0MDQwNDA0MCRAJEAkQCRAFFAUUBRQFFAUUB//////////87AkMDQwNDAwUFOQMEBjkOLBwpKhsP"
+   }
+  ]
+ },
+ {
+  "id": "t21",
+  "cins": "erkek",
+  "tohum": 321,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/25-05/08/102264603_m1.jpg",
+    "ad": "Erkek Lacivert Sweatshirt M STADIUM TT",
+    "m": "adidas",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.flo.com.tr",
+    "maske": "667,1000,86,99,963,820,78,96,AP//////////////////////////////2wFNCisjKyQqJCokKiUpJSgnJycnKCUpJSkkKyMrIysjKyEzFSQ="
+   }
+  ]
+ },
+ {
+  "id": "t22",
+  "cins": "kadin",
+  "tohum": 322,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH320480A700-1-260611085954876.jpg",
+    "ad": "Kadın Süet Deri Bej Comfort Günlük Loafer",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "t23",
+  "cins": "kadin",
+  "tohum": 323,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://cdn.saatvesaat.com.tr/media/catalog/product/6/2/62499a139a0eeb4016f3872c616f6139cb070a35c2d6559a6af594bfda1e30e3.jpeg",
+    "ad": "LA0092010538-017 Kadın Çanta",
+    "m": "Laura Ashley",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.saatvesaat.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "t24",
+  "cins": "kadin",
+  "tohum": 324,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/10/19/3323243/2cb566c2-c76d-4550-8655-3b23ddba2eb9_size870x1142.jpg",
+    "ad": "Kadın Mandarin Yaka Süslü Düğmeli Uzun Kollu Cepli Kaşe Ceket",
+    "m": "Koton",
+    "k": "ceket",
+    "rol": "ceket",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,346,174,697,505,78,96,HgJLBUcHRAsLAzIPCQQvEwcHKRgGCSUbBAwhHgIOHzIcNBo2FzgWORU6EzwSPBI9ED4QPhA+ED4QPw8/DkAOQA5ADkENQQ1BDUENQQxCDEMLQwtDC0MLQwtDC0QKRAlFCUUJRQlFCUUJRghGCEYIRgdHB0cHSAZIBkgGSAZIBkgGSAZIBkgGSQVJBUkESgRKBEoESgRKBEoESwNLA0sDSwNLA0sDSwNLA0sDSwNLA0wCTAFNAU0BTQFNAU0BTQFSCUEBAwlBDkAPNgQFFi0IAxwFDRQM"
+   }
+  ]
+ },
+ {
+  "id": "k1",
+  "cins": "kadin",
+  "tohum": 401,
+  "urunler": [
+   {
+    "img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/12/18/955806/27f7d3c3-baf9-4707-bee9-b965ec107fd8.jpg",
+    "ad": "Suni Kürk Yakalı Ceket",
+    "m": "Marks & Spencer",
+    "k": "ceket",
+    "rol": "ceket",
+    "o": "https://www.marksandspencer.com.tr",
+    "maske": "769,1000,423,206,961,601,96,92,GwNbBlkHVwpVC1QMUw4xAR8PMAUcDy4IGhEsChkRDgQZDBgSDAUYDhYWBwcXEBQmFBIUJxEVEygOGBEpDBoRKgkcECwFHxBRD1EOUg5SDVQMVAtVC1UKVgpXCVcIWAhYB1kHWQZaBVsFWwNdA10DXQNdA10DXQNdAl4CXgFfAV8BXwFfAV4CXgJeAV8BXwJeAl4CXgJeAl4CXgJeAgMHVAIBDk8RTxFPEU8QUBBQEFEPUQ9RDyADLg8gAy4OIQMuDlEPUQ9QD1EPUQ9GBgUPHgMkCgMNHwMkCwEOHgQkGh4EJBodBSQbHAUkHRoFJB8YBSQiFQofJRIKHykOCh8O"
+   },
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/LV044H121G.YAS-1-261103074234708.jpg",
+    "ad": "BEYAZ KADIN POPLİN GÖMLEK",
+    "m": "Calvin Klein",
+    "k": "gomlek",
+    "rol": "ust",
+    "o": "https://www.jeanslab.com",
+    "maske": "433,650,83,143,915,817,79,96,AP////////////////////////////////8YCD8QPxA/ET4RPhE9EzMIARsqJigqIzEG1QFPBzICCg=="
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/10/16/3321587/150f3329-ec8c-40a8-af0e-65f499d32b48_size870x1142.jpg",
+    "ad": "Kadın Cepli Düğmeli Düşük Bel Rahat Kalıp Zebra Desenli Baggy Pantolon",
+    "m": "Koton",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,383,394,646,878,40,96,AwMlBiIOBgkKHwkfCR8JHwkfCCEHIQchByIGIgYiBSMFIwUjBSQEJAQjBSMFIwYiBiIGIgYjBSMFIwUjBSQEEQESBBECEQQRAhEFEAIRBRACEgQQAxEEEAMRBBAEEAQQBBAEEAQQBBAFDwQQBRADEAUQBA8GDwQPBg8EDwYPBA8GDwQPBg8EDwcOBQ4HDgUOBw4FDgcOBQ4HDgUOBw4FDgcPBA4HDwQOBw8EDggOBA4IDgUNCA4FDgcOBQ0IDgUNCA4FDgcOBQ4HDgUNCA4FDgcOBQ4HDgUOBw4FDgcOBQ4HDgYNBw4GDQcOBg0HDQcNCAwHDQgMBw0IDAcOBwwHDgcMBw4HDAcOBwwHDgcMBw4HDQYOBwwHDgcNBg8GDQYPBg0GDwYNBw4GDQcOBg0HDgYNBw4GDQcOBg0IDAgMDAYKDB4IAg=="
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYY331500A100-1-261213212402726.jpg",
+    "ad": "Kadın Siyah Süet Çapraz Bantlı Düz Tabanlı Günlük Babet",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k2",
+  "cins": "kadin",
+  "tohum": 402,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/11/25/3284074/3e9a9b31-91b2-4a7e-9574-9788a07b7431_size870x1142.jpg",
+    "ad": "Kadın Gizli Cepli Uzun Kollu Düğmeli Suni Kürk Mont",
+    "m": "Koton",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,307,258,809,547,96,73,LwVbBlgJVA1QEiUCJhUhAx0iHQMcJwwHBQUbLgUSGy4EExo/IEAgQCBBHxkHIh4ZBwMFGh0aCAEGGh0ZExYdGhMVHhoTFhwbExYbGxUVGxsVFBsbFhQaHBYUGhsXFBkcFxQZHBcUGBwYFRccGBUXHBgVFxsZFRYcGRYVHBkWFBwaFhQbGxYTHBsWExwbFhIdGxYRHRwWER0eFBAeHhQQHh4UDx4fFA4fHxQOIB0WDCEcFwwdIBcLHCIYChsPAxEYChkTAhAYChUpAQIVCRUtFQgVHQMOFQgULxUHFCMCCxUHEyUBBAEGFgUTJgcGFQUSKAYGFQQSKgQHFQQSKwIIFQQRLAIIFQUQNhUGDjgUBww6EwgLOxMICTwTCgc8EwsFPhIMAzgDBBINAjkCBBJOElwEAw=="
+   },
+   {
+    "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/296323_0.jpeg",
+    "ad": "Slim Fit Yuvarlak Yaka Baskılı Kadın Beyaz Kısa Kol Tişört",
+    "m": "Colin's",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.colins.com.tr",
+    "maske": "699,1000,175,172,827,557,96,81,AP///////////////////////////////3ggLzEvMDAwMS8xLzEvMS8wMC4yLDQpNiY6IT8bRRVNDDQ="
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/11/26/15758528/ed1e88d7-f4be-467b-bd73-18bb11fb0522.jpg",
+    "ad": "Studio Fleece Medium Weight High-Rise Oversized Kadın Bej Günlük Stil Eşofman Altı",
+    "m": "Nike",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,302,86,688,768,54,96,NQE0AjMDMAYtCSsKKA4iFAEQCxoCNAI0ATUBNQE1ATUBNQE1ATUBNQE1AjQCNAI0AjQBNQE1ATUBNQE1ATUBNQE1ATUBNQE1ATUBGAIbARgCGwEYAhsBFwQaARcEGgEXBBoBFwQaARYFGgEWBRoBFgUaARYGGQEWBhkBFgYZARYGGQEWBxgBFgcYARYHGAEVCBgBFQgYAhQIGAIUCBgCFAgYAhQIGAIUCBgCFAgYAhQIGAIUCBgCFQcYAhUHGAIVBxgCFQcYAhUHGAIVBxgCFQcYAhQIGAIUCBgCFAgYAhQIGAIUCBgCFAgYAhUHGAIVBxgCFQcXAxQIFwMUCBcDFAgXAxQIFwMUCBYEFAgWBBQJFQQUCRUFEwkVBRQIFQUUCBQGFAgUBhQIFAYTCRQGEgoUCAwQDw0IKA=="
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH317950A100-1-260218060755544.jpg",
+    "ad": "Kadın Süet Deri Siyah Gold Toka Detaylı İnce Topuklu Stiletto",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k3",
+  "cins": "kadin",
+  "tohum": 403,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/12/16/3254442/0a0df067-b5bd-4190-84da-d82c7020c200_size870x1142.jpg",
+    "ad": "Kadın Pamuklu Askılı Rahat Kalıp Fırfırlı Yaka Katlı Gipeli Uzun Elbise",
+    "m": "Koton",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.koton.com"
+   },
+   {
+    "img": "https://www.slazenger.com.tr/slazenger-addition-i-kadin-kahve-/-bej-gunluk-spor-ayakkabisi-464180-24-B.jpg",
+    "ad": "ADDITION I Kadın Kahve / Bej Günlük Spor Ayakkabısı",
+    "m": "Slazenger",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.slazenger.com.tr",
+    "maske": ""
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0257338_0.jpeg",
+    "ad": "Kahve Kadın Omuz Çantası",
+    "m": "Provoq",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "k4",
+  "cins": "kadin",
+  "tohum": 404,
+  "urunler": [
+   {
+    "img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/06/26/784244/72e054c7-13dc-4bab-9dee-ba9e2d32e4dc.jpg",
+    "ad": "Açık Pembe Keten Karışımlı Apron Bluz",
+    "m": "GAP",
+    "k": "bluz",
+    "rol": "ust",
+    "o": "https://gap.com.tr",
+    "maske": "750,1000,257,223,666,620,74,96,AP////////////////////////////9YCjgSOBI4EjgTNxM3EzcUNxM3EzcTNxI4EjkRORE5ETkROREqCAcRIRUDBg=="
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/12/22/3345035/29fdecfc-d0ba-4d68-b717-4f77c7377090_size870x1142.jpg",
+    "ad": "Kadın Düz Kesim Geniş Paça Kumaş Pantolon",
+    "m": "Koton",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,320,428,645,864,55,96,LgQvCCoNGx0TJBIlESYRJxAnECcQJxAnECcQJw8oDygPKBAnECcQJhEmESYRJhEmESYQJxAnDygPKA8oDycOKQ0VAxINFQMVChUDFQoVAxUJFQQVCRUEFQkVBBUJFAUVCBUFFQgVBRUIFAYVCBQGFQgUBhUHFQYVBxQHFQcUBxUHFAcVBxQHFQcTCBUGFAgVBhQIFQYUCBUGFAgVBhMJFQYTCRUGEwkVBhMJFQYTCRUGEwkVBhMIFwQUCBcEEwkXBBMJFwQTCRcEEwkXBBMJFwQTCRcEEwkXBBMJFwQTCRcEEwkXAxQJFwMUCRcDFAkXAxQJFwMUCRgCFAkYAhQJGAIUCRgBFQkYARUJGAEVCRgBFAoYARQKGAEUChgBFAoYARQKGAEUCi0KLQoWAhUMEAYVIxQmECM="
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/399781/41/sv01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "Suede CLASSIC UNISEX Ayakkabı",
+    "m": "Puma",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://tr.puma.com",
+    "maske": ""
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH309350A540-2-250721065658168.jpg",
+    "ad": "Kadın Gold Taşlı Portföy",
+    "m": "Hotiç",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.hotic.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "k5",
+  "cins": "kadin",
+  "tohum": 405,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/11/05/3332246/9502ae15-cc25-42bd-9d52-ccbaaa449cd0_size870x1142.jpg",
+    "ad": "Kadın Yün Karışımlı El Yapımı Uzun Kaşe Kaban Kemerli Cepli",
+    "m": "Koton",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,316,170,674,742,46,96,EgIrAwoBHwUIAh4HBgQXDQUGFQ8ECBIeDyAOIQ0iCyMLJAokCiQKJAolCCYIJggmCCYIJggnBigGKAYoBigGKAYoBigFKgQqBCoEKgQqBCoEKgMrAysDKwMrAysDLAIsAiwBLQEtAS0BLQEtAS0BLQEtAS4CAQckCiQKJAocEhwSHBIcEhwSHBIcEhwPHw8fDxICDA4SAwwNEgMMDRIECw0SBAsNEgQLDBMFCwsTBQsLEwYKCxMGCgsTBgoLEwcJCxMHCgoTCAkKEwgJChMICQoTCQgKEwkJCRMJCQkTCQkIFAkJCBQJCQgUCQkIFAoJBxQKCQcUCwgHFAsGChMfDyYHFg=="
+   },
+   {
+    "img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/WELI2603.YSL-1-261116132329836.jpg",
+    "ad": "YEŞİL KADIN ELBİSE",
+    "m": "GLOCAL",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.jeanslab.com",
+    "maske": "667,1000,301,138,692,713,44,96,AP///////44FJAgkCCQIJAgkCCQHJQclByUHJQclByUHJAgkCCQIJAkjCSMJIwoeDgEEGRMZExkTGhMZDAEGGQwBBhoLAgUaCgMFGgoFAxoKIwkjCSMJIgoiCiQIJAgkCCQIJAgkCCQIJAgkCCQIJAgkCCQIJAgkCCQIJAgkCCQIJAgkCCQIJAQ="
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2024/08/14/4622249/f3a9a255-dd0f-4871-af6b-32cd083ae4b2.jpg",
+    "ad": "Flow Dynamic Kadın Siyah Antrenman Ayakkabısı",
+    "m": "Under Armour",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr",
+    "maske": ""
+   },
+   {
+    "img": "https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0226654_0.jpeg",
+    "ad": "Kahve Kadın Çapraz Çanta",
+    "m": "Carrera",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.ayakkabidunyasi.com.tr"
+   }
+  ]
+ },
+ {
+  "id": "k6",
+  "cins": "kadin",
+  "tohum": 406,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/11/12/3335159/e9903d16-c937-4336-acf3-6e32be5432be_size870x1142.jpg",
+    "ad": "Kadın Bisiklet Yaka Büzgülü Yarasa Kollu Triko Kazak",
+    "m": "Koton",
+    "k": "triko",
+    "rol": "ust",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,376,175,596,410,68,96,AP///////////////////////+4IOgs5CzkLOQs5CzkLOQs5CzgMOAw4DDgMOAw4DDgMOAw4CzkLOQs5DTcYLBwoIiIyCgQDBA=="
+   },
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25SW44118BA_316_1.webp?v=1760455721",
+    "ad": "Ekru Pantolon",
+    "m": "DAGİ",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.dagi.com.tr",
+    "maske": ""
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_149084_1.jpeg",
+    "ad": "Uno Court Kadın Siyah Sneaker",
+    "m": "Skechers",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k7",
+  "cins": "erkek",
+  "tohum": 407,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_164475_1.jpeg",
+    "ad": "Sunset Mid Puffer Erkek Mavi Kapüşonlu Mont",
+    "m": "Levi's",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.sporthink.com.tr",
+    "maske": ""
+   },
+   {
+    "img": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/635368/01/mod01/fnd/TUR/w/1000/h/1000/fmt/png",
+    "ad": "FUTURE.PUMA.ARCHIVE RINGER UNISEX Tişört",
+    "m": "Puma",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://tr.puma.com",
+    "maske": "1000,1000,123,189,556,738,76,96,AP/////////////////////////////yDSgjKCQoJCclJiYmJiUnJCgjKCMpIykiKh0vGjIXNRM6Dz0MQAo2"
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/12/12/5080486/698f40a7-9a8d-4d0b-a265-ea838be7c543.jpg",
+    "ad": "Berlin Erkek Siyah Günlük Stil Eşofman Altı",
+    "m": "Sportive",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,312,40,692,852,45,96,BwoFAhweDx8OHw0gDSELIgsiCiQIJgcmBigEKgMqAysBtAErAisCKwMpBCkEKQQoBSgFKAUoBiYHJgcmByYHJQglCCUIEQISCBECEggRAhIIEQMQCREDEAkRAxAJEQMQCREDEAkQBA8KEAQPChAEDwoQBA4LEAQOCxAFDQsPBg0LDwYMDA8GDAwPBgwNDgYMDQ4GDA0OBgwNDgUNDQ0GDQ0NBg0NDQYNDQ0GDQwOBg0MDgYNDA4GDQwOBg0MDgYMDQ4FDQ0OBQ0NDgUNDQ4FDQ0OBQ0NDgUNDQ4FDQ0OBQ0NDgUNDQ4FDQ0NBg0NDQYNDQ0HDA0NBwwNDQcLDg0HCw4NBwsODAgLDgwICw4MCAsODAgLDgsJCw4LCQsOCwkLDgsJCw8KCggRCiMKIwkg"
+   },
+   {
+    "img": "https://www.slazenger.com.tr/luke-erkek-terlik-siyah-436038-19-B.jpg",
+    "ad": "LUKE Erkek Parmak Arası Siyah Terlik",
+    "m": "Slazenger",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.slazenger.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k8",
+  "cins": "erkek",
+  "tohum": 408,
+  "urunler": [
+   {
+    "img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/288756_0.jpeg",
+    "ad": "Crop Fit Erkek Bej Shacket",
+    "m": "Colin's",
+    "k": "ceket",
+    "rol": "ceket",
+    "o": "https://www.colins.com.tr",
+    "maske": "699,1000,200,284,872,864,78,96,FgJMAhACOQMPBDcEDwU2BQ4IMQcODCwJDQ8nCwwSJA0LFR8PCxccEQoZGRIKGhYVCRoVGAYcExkFHhEaBR8PHAQfDxwEIA4dAyANHgMhDEIMQwpECkUJRQlGCEYHSAZIBkkFSQVJBUoESgRKBEsDSwNLA0wBTQFNAf/9AU0BJAEoASQBKAIjASgCIgMnAiIDJwIhBCcDIAQnAyAEJwMfBScDHwUnBB0HJgQdByYEHAklBRoKJQUaCiUFGQwkBRgNJAYWDyQFFRAkBRQSIwYSEyIHEhQhBxIUIQcSFSAIERUgCBEWIAcRFiAHERcfCBAYHggQGB4IEBkdCQ8ZHggPGR4IDxkeCQ4ZHgkOGR4JDhkfCQ0aHgkNHBwJDR0bCgweDwUGCgshDAcFCgkkCQsDCwUoBwwDCwMqBkkESwI1"
+   },
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_164273_1.jpeg",
+    "ad": "SN75 Erkek Siyah Sweatshirt",
+    "m": "Lumberjack",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,217,190,757,833,81,96,AP////////////////////////////////8YJhw1HDMeMh4iAQ4gIQMKIyEEBScgMSAxIDAiLiMtJC0kLSQtJC0kByIEEw=="
+   },
+   {
+    "img": "https://www.slazenger.com.tr/easily-erkek-sort-lacivert-381796-18-B.jpg",
+    "ad": "EASILY IN Erkek Cepli Lacivert Şort",
+    "m": "Slazenger",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.slazenger.com.tr",
+    "maske": "667,1000,280,48,728,601,52,96,HAMtBSwIKQsEAxMCCRYTIRMgFCAUIBMiEiISIxEjESMQJQ8lBgEIJQUDByYDBAcmAwQHJgIFBy0HLQYuBi4GLgYuBi4GLgYuBi4GLgYuBi4GLgYuBi4GLgYuBi0HLQgtBy0HLQctBywILAgtBy0HLQctBy0HLQctBy0HLQctBy0HLQgsCCwILAgsCCwILAgsCC0HFgIVBxYCFQcWAxUGFgMVBhYDFgUWAxYD/////+Q="
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/12/14/16089324/212bfcd9-12f3-4d39-8672-a5c02cb16802.jpg",
+    "ad": "Quest 7 Erkek Gri Koşu Ayakkabısı",
+    "m": "Nike",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.sportive.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k9",
+  "cins": "erkek",
+  "tohum": 409,
+  "urunler": [
+   {
+    "img": "https://www.hatemoglu.com/lacivert-slim-fit-mono-yaka-6dr-takim-elbise-p-33182080961b-005-slim-fit-takim-elbise-sayki-33182080961b-545895-29-B.jpg",
+    "ad": "Lacivert Slim Fit Mono Yaka Takım Elbise",
+    "m": "Saykı",
+    "k": "takim",
+    "rol": "takim",
+    "o": "https://www.hatemoglu.com",
+    "maske": ""
+   },
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2024/07/11/2951676/845bb438-6d25-436d-8605-13db0fede53c_size870x1142.jpg",
+    "ad": "Erkek Slogan Baskılı Tişört Kısa Kollu Bisiklet Yaka Dar Kalıp",
+    "m": "Koton",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.koton.com",
+    "maske": ""
+   },
+   {
+    "img": "https://www.slazenger.com.tr/slazenger-india-erkek-haki-gunluk-spor-ayakkabisi-443982-24-B.jpg",
+    "ad": "INDIA Erkek Haki Günlük Spor Ayakkabısı",
+    "m": "Slazenger",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.slazenger.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k10",
+  "cins": "erkek",
+  "tohum": 410,
+  "urunler": [
+   {
+    "img": "https://ktnimg2.mncdn.com/products/2026/08/10/3274419/6d9c73a1-006e-4c7c-9e97-b02cc3d70fc6_size870x1142.jpg",
+    "ad": "Erkek Uzun Kollu Viskon Karışımlı Bisiklet Yaka Çizgili Triko Kazak",
+    "m": "Koton",
+    "k": "triko",
+    "rol": "ust",
+    "o": "https://www.koton.com",
+    "maske": "762,1000,261,108,739,499,89,96,AP//////////////////////////////////3wtFFEUURRVDFkMWQxZCGEEYQBlAGUAZPxs+HDMDBh0FAisFBR4DBiUIBB8DCCAMAiEBDRkQATUNJw=="
+   },
+   {
+    "img": "https://www.slazenger.com.tr/napolla-erkek-esofman-alti-siyah-485644-19-B.jpg",
+    "ad": "NAPOLLA IN Erkek Cepli Siyah Eşofman Altı",
+    "m": "Slazenger",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.slazenger.com.tr",
+    "maske": "667,1000,248,110,845,848,52,96,EBUXHhIiESQQJA8lDyUOJg4nDScMKAwoDCgMKAwoDCgNJw0nDSgMKAwoDCgMJw0nDScNJw0nDScNJw0nDScNJw4nDSkLKgoqCigMKAwoDCgMKAwTAhMMEwMSDRIDEg0SAxINEgMSDRIEEQ4RBBEOEQQRDhEEEQ4RBRAOEAYRDg8GEQ4PBxAODwcQDg8IEA0PCBENDgkQDQ4JEA0OChAMDgoQDA4LDwwPChAMDgoQDA4LDwwODA8LDgwPCw4NDgsODQ4LDwwPCw4NDgsODQ4LDg0OCw4ODgsNDg4LDQ4OCw4ODQsODg4KDg8NCg4PDQsNDw0LDRANCg0QDQoNEQwLDBEMCwwSCwsMEgsLDBMKCwwUCQwLFAkMCxQIDgoVBg8KFgEUCSsJLAce"
+   },
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/02AYY330780A480-1-261218110128716.jpg",
+    "ad": "Erkek Kahverengi Deri Hafif Kalın Tabanlı Günlük Ayakkabı",
+    "m": "Hotiç",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.hotic.com.tr",
+    "maske": "873,1000,50,492,948,839,96,42,JgVXCjkEGQw2BhcPMwkVEDELExIwDBAYLA0OGSwOCx0qEAYjKTcpNyg4KDknPCQ+IkAgRxlJF08RVAxWClgIWQdZB1oGWgVdA10DXQJfAf/eAl0DWgdWDFASIAUkRxMY"
+   }
+  ]
+ },
+ {
+  "id": "k11",
+  "cins": "erkek",
+  "tohum": 411,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_155458_1.jpeg",
+    "ad": "Terra Peak Hoodie Erkek Siyah Kapüşonlu Mont",
+    "m": "The North Face",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,240,202,767,867,76,96,LgFLAjYCEgM0BBAFMgYHDjAdLh8tICshKyErISshKiQnKCIrHy8bGAMXGRkDGRYaAxoUORI6EjsQPBA9Dj4OPwxADB8DHwsfAx8KIAMfCiADHwogAyAIIQMgCCEDIAghAyEHIQMhByEDIQYiAiIGRgZHBUcFRwVHBEgESARIBEgESARIBEkCSgJKAkoCSgJKAkoCSgJKAkoCSgJKAUsBSwFLAUsBJQMjASUDSQMjAUsBSwH//zsDSQO8AUsBSwEkAyQBJAMkASQDJAEkAiUBSgJKAkoCJAMjAiQDIwIKAhgDFgMKAwcEGAMQBAIECQQEBxUFARsGBgERBC0CAw=="
+   },
+   {
+    "img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25SM12416ME_337_1.webp?v=1760455807",
+    "ad": "Lacivert Polo Yaka Ipek Apre Kısa Kollu Tişört",
+    "m": "DAGİ",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.dagi.com.tr",
+    "maske": "667,1000,136,153,882,807,73,96,AP///////////////////////////8EPKSApHyofKh8rHisdLB0sHSwdLB0sHSwdLB0sHSwcLRwtHC0fJysUHQ=="
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/09/24/8205105/2e7dd572-474b-4b95-bbd3-e28d0769fafe.jpg",
+    "ad": "Bethune Erkek Siyah Günlük Stil Eşofman Altı",
+    "m": "Sportive",
+    "k": "spor",
+    "rol": "alt",
+    "o": "https://www.sportive.com.tr",
+    "maske": "1000,1000,326,16,654,841,38,96,HAIMAhAJCgYIDgocCh0JHQgfBx8HHwcgBiAGIAUhBSIEIgQiBCIEIgQiBCIEIgMjAyQCJAIkAiQCJAIkAiQCJAIkAiQCJAIkAiQCJAIkAiQCJAIlASUBJQERAhIBEQISARECEgIQAhICDwQRAg8EEQIPBRACDwUQAg8FEAIPBg8CDgcPAg4HDwIOBw8CDggOAg4IDgIOCA4CDQkOAg0KDQINCg0CDQoNAg4JDQIOCgwDDAsMAwwLDAMMDAsDDAwLAwwMCwMMDAsDDAwLAwwNCgMMDQoECw0KBAoOCgQKDgoECg4KBAoOCwMKDgsDCg4LAwoOCwMKDgsDCg4LAwoOCwMKDgsDCg0MAwoNDAMKDQwECQ4LBQcPCwUHEAoFBhEJBgYRCB4IHgchBQM="
+   },
+   {
+    "img": "https://www.slazenger.com.tr/slazenger-champion-i-erkek-siyah-/-beyaz-kosu-yuruyus-spor-ayakkabisi-482316-25-B.jpg",
+    "ad": "CHAMPION I Erkek Siyah / Beyaz Koşu & Yürüyüş Spor Ayakkabısı",
+    "m": "Slazenger",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.slazenger.com.tr",
+    "maske": ""
+   }
+  ]
+ },
+ {
+  "id": "k12",
+  "cins": "erkek",
+  "tohum": 412,
+  "urunler": [
+   {
+    "img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_168375_1.jpeg",
+    "ad": "Mb Ct102 Erkek Bej Tişört",
+    "m": "Lumberjack",
+    "k": "tisort",
+    "rol": "ust",
+    "o": "https://www.sporthink.com.tr",
+    "maske": "1000,1000,294,146,792,791,74,96,AP////////////////////////////9YDykhKSAqICogKiAqICofKx8rHysfKx8rHyseLB4tHS0dLCApKRgc"
+   },
+   {
+    "img": "https://www.hatemoglu.com/lacivert-regular-fit-pamuklu-5-cep-kanvas-pantolon-p-29251010012a-05a-chinokanvas-pantolon-hatemoglu-29251010012a-539969-28-B.jpg",
+    "ad": "Mavi Regular Fit Pamuklu 5 Cepli Kanvas Pantolon",
+    "m": "Hatemoğlu",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.hatemoglu.com",
+    "maske": "667,1000,362,408,638,911,35,96,AgIgBxwMDQIIGwgaCRoJGQoZChsHHQYiAf/rASIBRAEiASIBIgEiARABEQEQAREBDwMQAQ8DEAEPAxABDwMQAQ4EDwIOBA8CDgQPAg4EDwIOBQ4CDgUOAg4FDgIOBQ4DDQUOAw0FDgMMBg4EDAUOBAwFDgQMBQ4EDAUOBAwFDQUMBQ0FDAUNBwoFDQcKBQ0HCgUNBwsEDQcLBA0ICwMNCAsDDQgLAwwKCgMMCgoDDAoLAgwLCgIMCwoCDAsKAgsMCgILDRYNFg0WDhQPFBATEBMQExATEBIREhESEhESBQIKFAIDChkKGQoYCxgKGQoZChgLGAsYChoBBwEJ"
+   },
+   {
+    "img": "https://www.slazenger.com.tr/slazenger-opponent-i-sneaker-erkek-ayakkabi-siyah-/-koyu-gri-399930-16-B.jpg",
+    "ad": "OPPONENT I Erkek Siyah / Koyu Gri Outdoor",
+    "m": "Slazenger",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.slazenger.com.tr",
+    "maske": ""
+   },
+   {
+    "img": "https://0990b9-sportive.akinoncloudcdn.com/products/2025/09/12/8152061/1713c9e8-b8c2-48f1-818d-1b7d7af719e0.jpg",
+    "ad": "One Go 45 Litre Unisex Siyah Yüzücü Sırt Çantası",
+    "m": "Arena",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.sportive.com.tr"
+   }
+  ]
+ }
+]
