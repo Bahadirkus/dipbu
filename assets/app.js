@@ -5054,16 +5054,19 @@
     // "Halı saha" bir spor etkinliğidir, ev ürünü (halı) değil
     const Q = qParse(String(text || "").replace(/hal[ıi]\s*saha/gi, " ")), t = " " + norm(text) + " ";
     // "kız çocuğum için" çocuktur (kadın değil); kız ya da erkek olduğu da okunur
-    const cocukMu = /\s(cocu[kg]|bebe[kg]|kizim|kizima|kizimiz|oglum|ogluma|oglumuz|yegen|torun)/.test(t) && !/\s(kendim[a-z]*|yasindayim|(kizim|oglum|yegenim|torunum)un dugun[a-z]*|(kizim|torunum|yegenim)in dugun[a-z]*)\s/.test(t);   // "oğlumun düğünü var kendime": çocuk değil, yazan kişi
+    /* "Kız arkadaşımla", "kızımla", "çocuklarla sinemaya": kombin yazan kişi içindir, yanındakinin adı kişi sayılmaz. "Kızımla gidiyoruz, ona kombin" ise onun içindir. */
+    const YANINDA = /\s((kiz|erkek|kadin|bayan) )?(kiz|ogl|oglan|cocu[kg]|bebe[kg]|torun|yegen|arkadas|kardes)[a-z]*(l[ae]| ile)(?=\s)/g;
+    const yaninda = !/\s(ona|onun|onlara|onlar) /.test(t) && t.search(YANINDA) >= 0, tKisi = yaninda ? t.replace(YANINDA, " ") : t, Qg = yaninda ? qParse(tKisi).g : Q.g;
+    const cocukMu = /\s(cocu[kg]|bebe[kg]|kizim|kizima|kizimiz|oglum|ogluma|oglumuz|yegen|torun)/.test(tKisi) && !/\s(kendim[a-z]*|yasindayim|(kizim|oglum|yegenim|torunum)un dugun[a-z]*|(kizim|torunum|yegenim)in dugun[a-z]*)\s/.test(t);   // "oğlumun düğünü var kendime": çocuk değil, yazan kişi
     /* Kişi: açık sözcük (kadın, bayan, erkek, bay) ya da "için"/yönelme ekiyle yazılan yakın ("annem için", "babama").
        "Annemle", "sevgilimle" kullanıcının kendi kombinidir; eş ve sevgili kadın da erkek de olabilir (kişi sorulur); "abiye", "bayram" kişi değildir. */
     const KADIN_KIM = /\s(bayan|bayanlar|hanim|hanimlar|hanimefendi|kadin|kadinlar)(a|e|in|icin)?\s|\s(annem|ablam|teyzem|halam|yengem|anneannem|babaannem|kayinvalidem|kiz arkadasim|kiz kardesim)(\s+icin|e|a|in|i)\s/;
     const ERKEK_KIM = /\s(bay|baylar|erkek|erkekler|beyefendi)(e|a|in|icin)?\s|\s(babam|abim|dayim|amcam|enistem|dedem|kayinpederim|erkek arkadasim|erkek kardesim)(\s+icin|e|a|in|i)\s/;
     // "Erkek arkadaşımın ailesiyle": yazan kişinin kendi kombini ("için" ya da yönelme eki yoksa)
     const baskasi = /\s(kiz|erkek) (arkadas|kardes)im(in|la|le|in \w+)\s/.test(t);
-    const tk = baskasi ? t.replace(/(kiz|erkek) (arkadas|kardes)im[a-z]*/g, "") : t, yakinK = KADIN_KIM.test(tk) ? "kadin" : "", yakinE = ERKEK_KIM.test(tk) ? "erkek" : "";
-    const cins = cocukMu ? "cocuk" : Q.g && Q.g !== "all" && !baskasi ? Q.g : yakinK && !yakinE ? yakinK : yakinE && !yakinK ? yakinE : "";
-    const cc = cocukMu ? (/\s(kiz|kizim|kizima|kizimiz)/.test(t) ? "kiz" : /\s(erkek|oglum|ogluma|oglumuz|oglan)/.test(t) ? "erkek" : "") : "";
+    const tk = baskasi ? t.replace(/(kiz|erkek) (arkadas|kardes)im[a-z]*/g, "") : tKisi, yakinK = KADIN_KIM.test(tk) ? "kadin" : "", yakinE = ERKEK_KIM.test(tk) ? "erkek" : "";
+    const cins = cocukMu ? "cocuk" : Qg && Qg !== "all" && !baskasi ? Qg : yakinK && !yakinE ? yakinK : yakinE && !yakinK ? yakinE : "";
+    const cc = cocukMu ? (/\s(kiz|kizim|kizima|kizimiz)/.test(tKisi) ? "kiz" : /\s(erkek|oglum|ogluma|oglumuz|oglan)/.test(tKisi) ? "erkek" : "") : "";
     const ev = EVK.has(Q.kat) || /\s(nevresim|havlu|tabak|bardak|fincan|yemek takimi|perde|hali(?! saha)|kilim|kirlent|mutfak|dekor|ev icin|yatak|yastik|yorgan|battaniye|tencere|tava|vazo|mum)/.test(t);
     const parca = parcalarBul(text), kombinS = /(kombin|ne giy|giyeyim|giysem|giyinsem|outfit|stil|tarz|mezuniyet|dugun|nisan|kina|is gorusme|toplanti|ofis|davet|parti|tatil|plaj|hafta sonu|dogum gunu|sevgililer|yilbasi|bayram|balo(?!n)|konser|okul|universite|randevu|aksam yemegi|kamp|kayak|hediye|armagan|ne alsam|ne alayim|ne alabilirim)/.test(t) && !(/^(pijama|icgiyim)$/.test(Q.kat) && !/\s(giyeyim|giysem)/.test(t));   // "pijama kombini" pijama aramasıdır
     // "converse tarzı ayakkabı", "okul çantası": tek parçanın türü yazılmış, ürün aramasıdır
@@ -5845,7 +5848,10 @@
     const yazidan = e.cins ? (e.cins === "cocuk" ? (e.cc ? "cocuk-" + e.cc : "") : e.cins) : "";
     const onceki = AI.bil.kim || (AI.bil.cins ? (AI.bil.cins === "cocuk" ? (AI.bil.cc ? "cocuk-" + AI.bil.cc : "") : AI.bil.cins) : "");
     const kayitli = AITER.kim && (/^kisi-/.test(AITER.kim) ? profiller.some(k => "kisi-" + k.id === AITER.kim) : KIM_SECENEK.some(x => x[0] === AITER.kim)) ? AITER.kim : "";
-    const kim = e.cins === "cocuk" && !e.cc ? "" : yazidan || onceki || kayitli || (profiller[0] ? "kisi-" + profiller[0].id : "");
+    // "Kız arkadaşımla", "kocamla", "kızımla": daha önce o kişi için yapılmış seçim kendiliğinden gelmez, kullanıcı seçer
+    const yz = " " + norm(metin || AI.ist || "") + " ", yan = !e.cins && (/\s(kiz arkadasim|karim|kizim|oglum|cocu[kg][a-z]*|torunum|yegenim|erkek arkadasim|kocam)(l[ae]| ile)\s/.exec(yz) || [])[1] || "";
+    const hatirla = !yan || (/^cocuk/.test(kayitli) ? "" : /^(kiz ark|karim)/.test(yan) ? kayitli !== "kadin" : /^(erkek ark|kocam)/.test(yan) ? kayitli !== "erkek" : true) ? kayitli : "";
+    const kim = e.cins === "cocuk" && !e.cc ? "" : yazidan || onceki || hatirla || (profiller[0] ? "kisi-" + profiller[0].id : "");
     // rnd: algoritmanın tür seçimi soruda ve kurulumda aynı olsun (mağaza listesi o planla hesaplanır)
     const yazM = istekOku(metin || AI.ist || "", kbKaynak()).magS; if (yazM) AI.bil.magS = yazM;   // "Koton'dan günlük kombin": yazılan mağaza seçili gelir
     AI.m.push({ r: "a", t: "Kombini kuralım. Kimin için ve hangi mağazadan?", soru: { alan: "kur", kim, mag: AI.bil.magS ? "s" : "", magS: AI.bil.magS || "", sayfa: AI.bil.magS || "", metin: metin || AI.ist || "",
