@@ -1,0 +1,5 @@
+/* Dipbu katalog: ms · evbanyo · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */
+(window.KATALOG = window.KATALOG || {})["ms|evbanyo"] = {ub:"",ib:"",ab:"",at:"2026-12-26T12:26",r:[
+["Saf Egyptian Pamuklu Havlu",1699.95,0,"https://www.marksandspencer.com.tr/product/727096/","https://a53e12-mns.akinoncloudcdn.com/products/2026/03/16/852316/79812580-384c-4b1d-a90c-0c3d33e9404d.jpg","",[],"Marks & Spencer","https://ad.reklm.com/aff_c?offer_id=56329&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.marksandspencer.com.tr%2Fproduct%2F727096%2F%3Ffilter_color1%3DKahverengi%26integration_size%3DEXL%26utm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}","Kahverengi","g14l4il",1]
+]};

@@ -1,0 +1,6 @@
+/* Dipbu katalog: dagi · taki · 1. parça (1 parçanın) · 2 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */
+(window.KATALOG = window.KATALOG || {})["dagi|taki"] = {ub:"https://www.dagi.com.tr/products/",ib:"https://cdn.shopify.com/s/files/1/0722/2319/5390/files/",ab:"https://ad.reklm.com/",at:"2026-12-26T12:26",r:[
+["Gold Güneşli Charm",199.95,0,"gold-gunesli-charm-26sw96050uk_410","26SW96050UK_410_1.jpg?v=1784808203","k",["ST"],"DAGİ","aff_c?offer_id=61267&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.dagi.com.tr%2Fproducts%2Fgold-gunesli-charm-26sw96050uk_410%3Futm_source%3Daffiliate%26utm_medium%3Dreklamaction%26utm_campaign%3D{affiliate_id}","Gold"],
+["Gold Yıldızlı Charm",199.95,0,"gold-yildizli-charm-26sw96051uk_410","26SW96051UK_410_1.jpg?v=1784808271","k",["ST"],"DAGİ","aff_c?offer_id=61267&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.dagi.com.tr%2Fproducts%2Fgold-yildizli-charm-26sw96051uk_410%3Futm_source%3Daffiliate%26utm_medium%3Dreklamaction%26utm_campaign%3D{affiliate_id}","Gold"]
+]};

@@ -1,0 +1,5 @@
+/* Dipbu katalog: ayakkabidunyasi · ayakkabi · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */
+(window.KATALOG = window.KATALOG || {})["ayakkabidunyasi|ayakkabi"] = {ub:"",ib:"",ab:"",at:"2026-12-26T12:26",r:[
+["Ayakkabı Çekeceği",129.99,0,"https://www.ayakkabidunyasi.com.tr/comfy-ayakkabi-cekecegi-8010007000000","https://img-ayakkabidunyasi.mncdn.com/mnresize/400/400/Content/Images/Originals/0248137_0.jpeg","k",["STD"],"Comfy","https://ad.reklm.com/aff_c?offer_id=61684&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.ayakkabidunyasi.com.tr%2Fcomfy-ayakkabi-cekecegi-8010007000000%3Futm_source%3Dreklamstore%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}","Multi"]
+]};

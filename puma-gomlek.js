@@ -1,0 +1,5 @@
+/* Dipbu katalog: puma · gomlek · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */
+(window.KATALOG = window.KATALOG || {})["puma|gomlek"] = {ub:"",ib:"",ab:"",at:"2026-12-26T12:26",r:[
+["MMQ RIPSTOP Erkek Geniş Kesim Gömlek",6300,8400,"https://tr.puma.com/mmq-ripstop-erkek-genis-kesim-gomlek-629348-61.html","https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/629348/61/mod01/fnd/TUR/w/1000/h/1000/fmt/png","e",["S","M","L"],"Puma","https://ad.reklm.com/aff_c?offer_id=56351&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Ftr.puma.com%2Fmmq-ripstop-erkek-genis-kesim-gomlek-629348-61.html%3Futm_source%3DREK_COM%26utm_medium%3DAFF%26utm_campaign%3D{affiliate_id}_Reklamstore%26transaction_id%3D{transaction_id}","Beyaz"]
+]};
