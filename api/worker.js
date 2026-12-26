@@ -16,6 +16,7 @@ const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { fiyatTik, fiyatAnahtar } from "./magaza-fiyat.js";
 import { Uye, uyeIstek, uyeBasla, uyeDonus, appleTik, appleOzet } from "./uye.js";
 import { adresCoz } from "./adres.js";
+import { kurIstek, kurSor, kurSina, kurModeli } from "./kur.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, frenSiniri } from "./hak.js";
 import { geriTik, geriDeneOku } from "./geri.js";
 import { Manken, mankenUcu, gkMankenUret, MODEL_MANKEN } from "./manken.js";
@@ -208,9 +209,9 @@ async function asistanSor(env, g, olcu, sinav) {
   return jsonBul(yanit(r));
 }
 /* İzlenen modeller ve sınav soruları (api/izleme.js). Geçme: gerçek istekle aynı istem ve şemayla, resimdeki kırmızı üst ya da yazıdaki siyah bot bulunur. */
-const izlenen = env => ({ foto: modelAdi(env), yazi: metinModeli(env), asil: [modelAdi(env), metinModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR],
-  modeller: [...new Set([modelAdi(env), metinModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR, ...YEDEK.foto, ...YEDEK.yazi])],
-  sina: async (is, m) => is === "foto" ? temizle(await modelSor(env, SINAV_RESIM, true, null, m)).parcalar.some(p => p.renk === "kirmizi")
+const izlenen = env => ({ foto: modelAdi(env), yazi: metinModeli(env), kur: kurModeli(env), asil: [modelAdi(env), metinModeli(env), kurModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR],
+  modeller: [...new Set([modelAdi(env), metinModeli(env), kurModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR, ...YEDEK.foto, ...YEDEK.yazi, ...YEDEK.kur])],
+  sina: async (is, m) => is === "kur" ? kurSina(env, m) : is === "foto" ? temizle(await modelSor(env, SINAV_RESIM, true, null, m)).parcalar.some(p => p.renk === "kirmizi")
     : (j => /bot/i.test(j.arama + JSON.stringify(j.parcalar)) && j.niyet !== "diger" && !!j.cevap)(asTemizle(await asistanSor(env, { metin: "siyah kadın bot arıyorum" }, null, m))) });
 
 // Girişte: cihaz hesaba bağlanır, yeni hesapta "kayıt" sayılır, davet kodu uygulanır; hesap silinince haklar özetle saklanır
@@ -260,10 +261,21 @@ export default {
     if (url.pathname.startsWith("/hak/")) return hakIstek(req, env, url, cevap, izinli);
     if (url.pathname.startsWith("/bildirim/")) return bildirimIstek(req, env, url, cevap, izinli);   // fiyat alarmları, kampanya, bildirim listesi (api/bildirim.js)
     if (url.pathname === "/avatar" || url.pathname.startsWith("/avatar/")) return avatarUcu(req, env, url, cevap, izinli);   // Kendinde gör: avatar (api/avatar.js)
-    if ((url.pathname !== "/kombin" && url.pathname !== "/asistan") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
+    if ((url.pathname !== "/kombin" && url.pathname !== "/asistan" && url.pathname !== "/asistan/kur") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
     // Kötüye kullanım sınırı: aynı adresten dakikada 8 fotoğraf (bağlama yoksa sınır atlanır)
     if (env.RL) { const { success } = await env.RL.limit({ key: req.headers.get("cf-connecting-ip") || "x" }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+    if (url.pathname === "/asistan/kur") {   // karma kombin: adaylardan seçim (api/kur.js); her hatada uygulama kuralların kombinini gösterir
+      let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
+      const k = kurIstek(g); if (!k) return cevap({ hata: "Geçersiz istek." }, 400, izinli);
+      const K = await kimlikBul(req, env, g).catch(() => null);
+      if (K && !(await asistanIzin(req, env, K.kim))) return cevap({ hata: "sınır", uyelik: true }, 429, izinli);
+      try {
+        const olcu = {}, u = await kurSor(env, k, defter(env), olcu), say = K ? hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd }) : null;
+        if (say && ctx && ctx.waitUntil) ctx.waitUntil(say);
+        return u ? cevap({ urunler: u }, 200, izinli) : cevap({ hata: "seçilemedi" }, 502, izinli);
+      } catch (e) { return cevap({ hata: "seçilemedi", ayrinti: String((e && e.message) || e).slice(0, 160) }, 503, izinli); }
+    }
     if (url.pathname === "/asistan") {
       let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
       if (!g || !String(g.metin || "").trim() || String(g.metin).length > 600) return cevap({ hata: "Mesaj okunamadı." }, 400, izinli);
