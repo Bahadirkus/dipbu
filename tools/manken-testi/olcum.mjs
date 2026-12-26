@@ -5,7 +5,7 @@
    SET: tools/manken-testi/ altındaki dosya · YALNIZ: kimlikler (boşlukla; boş = hepsi) · TOHUM_EK: aynı kombin bu farklı tohumlarla
    da (ör. "0 100 200") · KAYNAK: başka bir manken.js (öncesi/sonrası karşılaştırması) · EN_COK: en çok üretim (işaretlenen denemeler dahil) */
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; import sharp from "sharp";
-import * as D from "../../api/denetim.js"; import * as MASKE from "../../api/maske.js"; import { metinUsd } from "../../api/maliyet.js"; import { yanit } from "../../api/yapay.js"; import * as K from "../../api/kontrol.js";
+import * as D from "../../api/denetim.js"; import * as MASKE from "../../api/maske.js"; import { metinUsd } from "../../api/maliyet.js"; import { yanit } from "../../api/yapay.js"; import * as K from "../../api/kontrol.js"; import * as RN from "../../api/renk.js"; import { decode } from "../../api/jpeg.js";
 const { CF_TOKEN, CF_HESAP } = process.env, KOK = path.resolve(import.meta.dirname, "../.."), EN_COK = +(process.env.EN_COK || 30);
 if (!CF_TOKEN || !CF_HESAP) { console.error("CF_TOKEN / CF_HESAP yok"); process.exit(1); }
 // Worker kodu Node'da: yalnızca Cloudflare'e özgü içe aktarmalar çıkarılır, istem/pano/üretim işlevleri olduğu gibi kullanılır
@@ -29,20 +29,23 @@ const DEN = /^denetim/.test(process.env.SET || ""), VAR = process.env.TOHUM_EK =
 const sorgu = async o => { const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + D.MODEL_DENETIM, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ ...o, chat_template_kwargs: { enable_thinking: false } }) }), j = await r.json().catch(() => null);
   if (!r.ok || !j) { console.log("UYARI tarif " + r.status); return null; } metin += metinUsd(D.MODEL_DENETIM, j.result) || 0; return yanit(j.result); };
 /* KONTROL=1: her görsel, üretildikten sonra iki yolla denetlenir ve cevaplar yazılır (karar burada verilmez; elle bakılanla kıyaslanır):
-   A: api/denetim.js tarif + kıyas · B: api/kontrol.js yan yana (KONTROL_MODEL: boşlukla modeller). Ürün için set'teki "olcut" maskesi varsa o kullanılır. */
+   A: api/denetim.js tarif + kıyas · B: api/kontrol.js bölge bölge (KONTROL_MODEL: boşlukla modeller). Ürün için set'teki "olcut" maskesi varsa o kullanılır. */
+const DONGU = /^set-rastgele/.test(process.env.SET || "");   // canlıdaki gibi: uymayan görsel yeniden çizilir (4B, 4B, 9B)
 const KON = !!process.env.KONTROL, KM = String(process.env.KONTROL_MODEL || D.MODEL_DENETIM).trim().split(/\s+/); let kUsd = 0, kSn = [];
 const ksor = async (model, o) => { for (let d = 0; d < 3; d++) { const t = Date.now(), r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + model, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": "application/json" }, body: JSON.stringify(/gemma/.test(model) ? { ...o, chat_template_kwargs: { enable_thinking: false } } : o) }), j = await r.json().catch(() => null);
   if (r.ok && j) { const usd = metinUsd(model, j.result) || 0, sn = (Date.now() - t) / 1000; kUsd += usd; kSn.push(sn); return { y: yanit(j.result), usd, sn }; } console.log("UYARI kontrol " + r.status + " " + JSON.stringify(j && j.errors).slice(0, 160)); await new Promise(k => setTimeout(k, 1500 * (d + 1))); } return null; };
-async function kontrol(x, P, veri) {
+async function kontrol(x, P, veri, sade, ek = "") { const kotu = [];
   const m = await sharp(veri).metadata(); await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img) || {}, url = new URL(u.img).toString(), eski = MSK.get(url);
     if (h.olcut !== undefined) MSK.set(url, h.olcut); const sol = Buffer.from(await M.pano(env, [u], 0, 0)); if (h.olcut !== undefined) MSK.set(url, eski);
     const kes = async ([us, al, ya]) => sharp(veri).extract({ left: Math.round(m.width * ya), top: Math.round(m.height * us), width: Math.round(m.width * (1 - 2 * ya)), height: Math.round(m.height * (1 - us - al)) }).toBuffer();
     const kutu = async b => sharp(b).resize(504, 640, { fit: "contain", background: "#ffffff" }).jpeg({ quality: 90 }).toBuffer(), sag = await kes(K.yer(u.rol));
     const cift = await sharp({ create: { width: 1024, height: 640, channels: 3, background: "#ffffff" } }).composite([{ input: await kutu(await sharp(sol).trim({ threshold: 12 }).toBuffer().catch(() => sol)), left: 0, top: 0 }, { input: await kutu(sag), left: 520, top: 0 }]).jpeg({ quality: 88 }).toBuffer();
-    const uu = { ...u, ad: h.ad }, tarif = async (r, urun) => { const c = await ksor(D.MODEL_DENETIM, D.tarifIstek(uu, adres(r, "image/jpeg"), urun)); return c && D.tarifCoz(uu, c.y); };
-    const [b, a, ...B] = await Promise.all([tarif(sol, true), tarif(await sharp(sag).resize({ width: 640 }).jpeg({ quality: 88 }).toBuffer(), false), ...KM.map(k => ksor(k, K.istek(u, adres(cift, "image/jpeg"))))]);
-    console.log("KONTROL " + JSON.stringify({ id: x.id, rol: u.rol, k: u.k, A: D.kiyas(uu, a, D.adDuzelt(uu, b), true), a, b, B: B.map((c, i) => c && { m: KM[i].split("/").pop(), usd: +c.usd.toFixed(6), sn: +c.sn.toFixed(1), c: K.coz(c.y), ham: K.coz(c.y) ? undefined : String(c.y).slice(0, 200) }) }));
-    const t = cift.toString("base64"); for (let i = 0; i < t.length; i += 6000) console.log("CIFT " + x.id + "_" + u.rol + " " + t.slice(i, i + 6000)); })); }
+    const rl = P.flat().map(y => y.rol), solR = await kutu(sol), sagR = await kutu(sag), uu = { ...u, ad: h.ad }, tarif = async (r, urun) => { const c = await ksor(D.MODEL_DENETIM, D.tarifIstek(uu, adres(r, "image/jpeg"), urun)); return c && D.tarifCoz(uu, c.y); };
+    const [b, a, ...B] = await Promise.all([DONGU ? null : tarif(sol, true), DONGU ? null : tarif(await sharp(sag).resize({ width: 640 }).jpeg({ quality: 88 }).toBuffer(), false), ...KM.flatMap(k => [ksor(k, K.istek(uu, rl, adres(solR, "image/jpeg"), true)), ksor(k, K.istek(uu, rl, adres(sagR, "image/jpeg"), false))])]);
+    const renk = RN.renkOlc(decode(solR, { useTArray: true }), decode(sagR, { useTArray: true }), u.rol), kd = RN.kaydi(renk);
+    if (kd || (K.fark(uu, rl, B[0] && K.coz(B[0].y), B[1] && K.coz(B[1].y)) || []).some(k => !sade || k !== "graphic")) kotu.push(u.rol);
+    console.log("KONTROL " + JSON.stringify({ id: x.id + ek, sade: !!sade, kd, renk, rol: u.rol, k: u.k, A: DONGU ? [] : D.kiyas(uu, a, D.adDuzelt(uu, b), true), a, b, B: KM.map((m, i) => { const [p, q] = [B[2 * i], B[2 * i + 1]], x = p && K.coz(p.y), y = q && K.coz(q.y); return { m: m.split("/").pop(), usd: [p, q].map(c => c && +c.usd.toFixed(6)), sn: [p, q].map(c => c && +c.sn.toFixed(1)), u: x, v: y, fark: K.fark(uu, rl, x, y) }; }) }));
+    const t = cift.toString("base64"); for (let i = 0; i < t.length; i += 6000) console.log("CIFT " + x.id + ek + "_" + u.rol + " " + t.slice(i, i + 6000)); })); return kotu; }
 const adres = (veri, tip) => "data:" + tip + ";base64," + Buffer.from(veri).toString("base64");
 const MSK = new Map();   // set'teki ürünün "maske" alanı (api/maske.js biçimi); MASKESIZ=1: yok sayılır (öncesi)
 const env = { MASKE_OKU: async img => process.env.MASKESIZ ? "" : MSK.get(img) || "", IMAGES: { input: girdi, info: async a => sharp(await oku(a)).metadata() }, AI: { async run(model, o) {
@@ -80,12 +83,14 @@ const biri = async x => {
     if (VAR) { ok++; return; }
     const tek_ = /9b/.test(x.model || "") ? 0.015 + (1 + B.length) * 504 * 504 / 1048576 * 0.002 : 4 * 0.000287 + (1 + B.length) * 0.000059; usd += den * tek_; ok++;
     console.log("SURE " + x.id + " " + ((Date.now() - t0) / 1000).toFixed(1) + " sn " + (den * tek_).toFixed(5) + " $");
-    if (KON) await kontrol(x, P, Buffer.from(f.veri));
+    if (KON) { let kotu = await kontrol(x, P, Buffer.from(f.veri), f.sade);
+      for (let d = 1; DONGU && kotu.length && d < 3; d++) { const t1 = Date.now(), m9 = d === 2, g = await M.flux(env, x.tek ? M.istemTek(x.cins, P[0][0]) : M.istem(x.cins, P), [taban[x.cins], ...B], x.tohum + 1000 * d, () => pano(1), 0, m9 ? "@cf/black-forest-labs/flux-2-klein-9b" : undefined);
+        const u9 = g.deneme * (m9 ? 0.015 + (1 + B.length) * 504 * 504 / 1048576 * 0.002 : tek_); usd += u9; kotu = await kontrol(x, P, Buffer.from(g.veri), g.sade, "~" + (d + 1)); console.log("TEKRAR " + x.id + "~" + (d + 1) + " " + (kotu.join() || "uygun") + " " + ((Date.now() - t1) / 1000).toFixed(1) + " sn " + u9.toFixed(5) + " $"); } }
     // Tek satır görsel: solda sonuç, sağda modele giden panolar
     const parca = [{ input: await sharp(Buffer.from(f.veri)).resize(390, 520).toBuffer(), left: 0, top: 0 }];
     for (let i = 0; i < B.length; i++) parca.push({ input: await sharp(Buffer.from(B[i])).resize(256, 256).toBuffer(), left: 394 + (i >> 1) * 260, top: (i % 2) * 260 });
     const j = await sharp({ create: { width: 914, height: 520, channels: 3, background: "#ffffff" } }).composite(parca).jpeg({ quality: 72 }).toBuffer();
-    console.log("SONUC " + x.id + " deneme " + f.deneme);
+    console.log("SONUC " + x.id + " deneme " + f.deneme + (f.sade ? " sade" : ""));
     if (x.tam) { const t = (await sharp(Buffer.from(f.veri)).resize(600, 800).jpeg({ quality: 82 }).toBuffer()).toString("base64"); for (let i = 0; i < t.length; i += 6000) console.log("TAM " + x.id + " " + t.slice(i, i + 6000)); }   // set'te "tam": 1 → büyük görsel de
     const b = j.toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log("IMG " + x.id + " " + b.slice(i, i + 6000));
   } catch (e) { console.log("HATA " + x.id + " " + String((e && e.message) || e).slice(0, 200) + (e && e.urun ? " · " + e.urun.img : "")); }

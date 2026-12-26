@@ -6,6 +6,8 @@
 const KLEIN4 = { girdi: 0.000059, cikti: 0.000287 };
 // Mankende / Kendinde gör: 768x1024 çıktı (4 kare) + her biri tek kare olan girdiler (manken ya da avatar + ürün panoları)
 export const mankenUsd = girdi => 4 * KLEIN4.cikti + girdi * KLEIN4.girdi;
+// FLUX.2 [klein] 9B: ilk çıktı MP 0,015 $, girdi MP 0,002 $ (yalnız kontrolden iki kez dönen görselin son denemesi)
+export const manken9Usd = girdi => 0.015 + girdi * 504 * 504 / 1048576 * 0.002;
 // Sayaç başlamadan önceki görseller için tahmin: en çok girdiyle (4) tek deneme
 export const GECMIS_USD = mankenUsd(4);
 // Yazı ve görme modelleri: milyon belirteç başına [girdi, çıktı]

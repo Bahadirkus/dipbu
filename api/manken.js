@@ -26,12 +26,13 @@
      GET  /manken/taban/<cins>/<tohum>.jpg                                     → manken adayları (tohum 1-8; bir kez üretilir) */
 import { DurableObject } from "cloudflare:workers";
 import { kimlikBul, hakAl, hakTamam, hakGeri, hakOlay, hakTuket, incelemeHesabi, dakikaAnahtari, ucretliHak, frenSiniri } from "./hak.js";
-import { mankenUsd, metinUsd } from "./maliyet.js";
+import { mankenUsd, manken9Usd, metinUsd } from "./maliyet.js";
 import * as DEN from "./denetim.js"; import { cagir, yanit } from "./yapay.js";
 import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
 import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
+import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi } from "./renk.js"; import { decode } from "./jpeg.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "15";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (15: önü açık hırka, sweatshirt, gömlek ve kürk yakada maske düzeldi; 14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
@@ -384,6 +385,22 @@ async function pano(env, l, kirp, butun) {   // butun: kesilmeden, eski yol (flu
   r.forEach((x, i) => { t = t.draw(env.IMAGES.input(x.body).transform({ width: w, height: h, fit: "pad", background: "#ffffff" }), { left: i % 2 ? 4 + w + g : 4, top: i >= 2 ? 4 + h + g : 4 }); });
   return bayt((await t.output(opt)).response());
 }
+/* Çizim sonrası kontrol (api/kontrol.js; Bahadir, 26 Aralık 2026): görsel gösterilmeden ürün fotoğrafıyla karşılaştırılır. Uymuyorsa yeniden çizilir, son
+   deneme üst modelle (KONTROL_SON); o da uymazsa görsel gösterilmez, hak geri verilir. Modele yalnız çenenin altı gider, hiçbir şey saklanmaz. */
+const UYMADI = tek => (tek ? "Bu ürünü" : "Bu kombini") + " doğru çizemedik. Jetonun düşmedi, başka bir " + (tek ? "ürünle" : "kombinle") + " dene.";
+export const MODEL_KONTROL = "@cf/google/gemma-4-26b-a4b-it", MODEL_KONTROL_SON = "@cf/black-forest-labs/flux-2-klein-9b", UYMADI_BEKLE = 12 * 36e5;
+const veriAdres = b => { let x = ""; for (let i = 0; i < b.length; i += 8192) x += String.fromCharCode(...b.subarray(i, i + 8192)); return "data:image/jpeg;base64," + btoa(x); };
+async function kontrol(env, l, veri, urunR, sade) {
+  const o = { usd: 0, fark: [], okunmaz: 0 }, m = env.MODEL_KONTROL || MODEL_KONTROL, sorgu = async q => { const r = await cagir(env, m, q); o.usd += metinUsd(m, r) || 0; return yanit(r); };
+  try {
+    const b = await env.IMAGES.info(akis(veri)), kes = async u => { const [us, al, ya] = yer(u.rol), yan = Math.round(b.width * ya);
+      return await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 504, height: 640, fit: "contain", background: "#ffffff" }).output({ format: "image/jpeg", quality: 92 })).response()); };
+    const urun = u => urunR.get(u.img) || (urunR.set(u.img, pano(env, [u], 0, 0)), urunR.get(u.img)), G = new Map(), gor = u => G.get(u) || (G.set(u, kes(u)), G.get(u));
+    const f = await kontrolEt(l, u => urun(u).then(veriAdres), u => gor(u).then(veriAdres), sorgu, sade,
+      async u => l.length > 1 && l.some(y => y.rol === "dis" || y.rol === "ceket") && u.rol === "ust" ? false : kaydi(renkOlc(decode(await urun(u), { useTArray: true }), decode(await gor(u), { useTArray: true }), u.rol))); o.fark = f.slice(); o.okunmaz = f.okunmaz;
+  } catch (e) { o.hata = String((e && e.message) || e).slice(0, 120); }   // kontrol çalışmazsa görsel engellenmez, bugünkü gibi gösterilir
+  return o;
+}
 /* FLUX çağrısı: çıktı işaretlenirse (3030) en çok iki kez daha. Süzgeç büyük marka amblemini (Nike, Puma, adidas) çoğu üründe geçirmiyor: aynı istem
    yeni tohumla da takılıyordu (25 Aralık 2026 ölçümü: 19 markalı üründen 8'i üç denemede de). Sonraki denemelerde ürün amblemsiz
    ve kesilmemiş fotoğrafla istenir: takılan 8 ürünün 8'i ikinci denemede çıktı (kesilmiş fotoğrafla 7'de 5). Günün kombininde (amblem = 1) amblem silinmez: herkese gösterilen görsel ürünle birebir olmalı, takılan kombin elenir. */
@@ -391,7 +408,7 @@ const AMBLEMSIZ = "Leave out every brand logo, emblem, trademark symbol and bran
 export const amblemsiz = p => p.replace("print, logo, fabric", "print, fabric").replace(/Copy (every product|the [^.:]*?) faithfully/, "Every garment, shoe and bag in the result is an unbranded plain version of the product. " + AMBLEMSIZ + " $&") + " " + AMBLEMSIZ;
 /* yedek: üretim güvenlik süzgecine takılırsa sonraki denemeler ürünün kesilmemiş fotoğrafıyla yapılır (24 Aralık 2026: kişiden ayrı kesilen kısa tayt
    8 denemenin 6'sında reddediliyordu, bütün fotoğrafla hiç). Deneme sayısı aynı. */
-async function flux(env, prompt, girdiler, tohum, yedek, amblem) {
+async function flux(env, prompt, girdiler, tohum, yedek, amblem, model) {
   let son, isaret = 0;   // isaret: çıktısı işaretlenen (ama üretilen) deneme sayısı; maliyet hesabı için
   for (let d = 0; d < 3; d++) {
     const form = new FormData();
@@ -401,10 +418,10 @@ async function flux(env, prompt, girdiler, tohum, yedek, amblem) {
     form.append("seed", String(tohum !== undefined && d === 0 ? tohum : Math.floor(Math.random() * 2147483647)));
     const fr = new Response(form);
     try {
-      const cik = await env.AI.run(env.MODEL_MANKEN || MODEL_MANKEN, { multipart: { body: fr.body, contentType: fr.headers.get("content-type") } });
+      const cik = await env.AI.run(model || env.MODEL_MANKEN || MODEL_MANKEN, { multipart: { body: fr.body, contentType: fr.headers.get("content-type") } });
       const s = cik && (cik.image || (cik.result && cik.result.image));
       if (!s) throw new Error("bos cikti");
-      return { veri: b64(String(s).replace(/^data:[^,]+,/, "")), deneme: d + 1 };
+      return { veri: b64(String(s).replace(/^data:[^,]+,/, "")), deneme: d + 1, sade: !amblem && isaret > 0 };   // sade: ürün amblemsiz istendi, baskısının olmaması hata sayılmaz
     } catch (e) {
       son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
       try { e.isaret = isaret; } catch (x) {}
@@ -508,10 +525,12 @@ export class Manken extends DurableObject {
   // fren: ücretsiz üretimde günlük acil durum sınırı; 0 / boş: ücretli (Plus, jeton) ya da sistem görseli, sayılmaz ve durmaz
   async olustur(istek, fren, gun) {
     if (await this.var_()) return { ok: true, yeni: false, kullanilan: await this.kullanilan() };
+    // Üç denemede de ürüne uymayan görsel 12 saat yeniden denenmez: aynı sonuç çıkıyor, masrafı büyük
+    if (this.env.KONTROL === "1" && Date.now() - ((await this.ctx.storage.get("uymadi")) || 0) < UYMADI_BEKLE) return { ok: false, durum: 503, usd: 0, uymadi: 1, hata: UYMADI(istek.tek) };
     // Aynı anda gelen aynı kombin bir kez üretilir; süren üretime katılan istek ücretsizdir (yeni: false → hakkı geri verilir)
     if (this.isliyor) return this.isliyor.then(s => Object.assign({}, s, { usd: 0 }, s.ok ? { yeni: false } : {}));   // maliyet yalnızca ilk isteğe yazılır
     this.isliyor = (async () => {
-      const t0 = Date.now(); let birim = 0;   // bir denemenin maliyeti (liste fiyatı)
+      const t0 = Date.now(); let usd = 0, deneme = 0, birim = 0;   // bir denemenin maliyeti (liste fiyatı)
       const sayac = this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun));
       try {
         if (fren && !(await sayac.frenBak(fren))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
@@ -526,19 +545,31 @@ export class Manken extends DurableObject {
         // tohum ve ek istem farklı (avatar.js); maliyet Mankende gör'le aynı.
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
-        const f = await flux(this.env, (istek.tek ? istemTek(istek.cins, P[0][0]) : istem(istek.cins, P)) + ek, [taban, ...panoB], istek.tohum, () => Promise.all(panoYap(1)));
-        let veri = await jpegYap(this.env, f.veri), nk;
+        const kip = this.env.KONTROL || "", urunR = new Map(), son = this.env.MODEL_KONTROL_SON || MODEL_KONTROL_SON, KN = [];
+        let f, veri, nk;
+        for (let d = 0; d < 3; d++) {
+          const ust = d === 2, bu = ust ? manken9Usd(1 + panoB.length) : birim;
+          try { f = await flux(this.env, (istek.tek ? istemTek(istek.cins, P[0][0]) : istem(istek.cins, P)) + ek, [taban, ...panoB], d && istek.tohum !== undefined ? istek.tohum + 1000 * d : istek.tohum, () => Promise.all(panoYap(1)), 0, ust ? son : undefined); }
+          catch (e) { usd += bu * ((e && e.isaret) || 0); throw e; }
+          usd += bu * f.deneme; deneme += f.deneme; veri = await jpegYap(this.env, f.veri);
+          if (!kip) break;
+          const k = await kontrol(this.env, P.flat(), veri, urunR, f.sade); usd += k.usd; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
+          if (kip !== "1" || !k.fark.length) break;
+          if (ust && k.fark.every(x => x.ne.join() === "renk")) break;   // yalnız tonu kaymış: üst model de düzeltemediyse gösterilir
+          if (ust) { await this.ctx.storage.put("uymadi", Date.now()); kayit({ ok: false, uymadi: KN, cins: istek.cins, usd, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
+            await sayac.say({ ucretsiz: fren ? deneme : 0 }); return { ok: false, durum: 503, usd, uymadi: 1, hata: UYMADI(istek.tek) }; }
+        }
         if (istek.taban && !P.flat().some(u => u.rol === "sapka")) { const n = yuzNakli(istek.taban, veri); veri = n.veri; nk = n.r.ok ? Math.round(n.r.v * 100) / 100 : n.r.neden; }   // Kendinde gör: yüz avatarın kendisi (yuz-nakil.js)
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
-        await sayac.say({ gorsel: 1, ucretsiz: fren ? f.deneme : 0 });
-        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme: f.deneme, nakil: nk, sn: (Date.now() - t0) / 1000 });
-        return { ok: true, yeni: true, kullanilan: kul, usd: birim * f.deneme };
+        await sayac.say({ gorsel: 1, ucretsiz: fren ? deneme : 0 });
+        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme, kontrol: KN.length ? KN : undefined, nakil: nk, sn: (Date.now() - t0) / 1000 });
+        return { ok: true, yeni: true, kullanilan: kul, usd };
       } catch (e) {
         const m = String((e && e.message) || e), bos = fren && birim ? (e && e.isaret) || 0 : 0, dolu = /9422/.test(m) ? 1 : 0;
         if (bos || dolu) try { await sayac.say({ ucretsiz: bos, dolu }); } catch (x) {}   // görsel çıkmasa da masrafı olan deneme frene yazılır
         kayit({ ok: false, cins: istek.cins, hata: m.slice(0, 200), parca: e && e.urun ? e.urun.k + " " + e.urun.img.slice(0, 120) : undefined, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
-        return { ok: false, durum: 503, usd: birim * ((e && e.isaret) || 0), ayrinti: m.slice(0, 160), img: /^gorsel/.test(m) && e.urun ? e.urun.img : undefined,   // istemci o parçayı panoda işaretler
+        return { ok: false, durum: 503, usd, ayrinti: m.slice(0, 160), img: /^gorsel/.test(m) && e.urun ? e.urun.img : undefined,   // istemci o parçayı panoda işaretler
           hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) && istek.tek ? "Ürünün fotoğrafı mağazadan alınamadı. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) ? (IYELIK[e.urun && e.urun.k] || "Bir ürünün") + " fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene."
