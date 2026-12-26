@@ -205,7 +205,7 @@ class Ayirici:
             m, q, d, dis = self.kes(im, E, k[2])
             if q >= .8 and dis <= .3 and (m & M).sum() < .2 * M.sum(): K &= ~m   # büyük parça kol değil, yeleğin yarısıdır
         alt = [n[2][1] for n in N if n[0] in (6, 7, 8) and n[1] > .8 and n[2][1] > kutu[1] + .35 * (min(kutu[3], n[2][3]) - kutu[1])]
-        if alt: K[int(min(alt) + .04 * H):] = False
+        if alt and K[int(min(alt) + .04 * H):].sum() > .25 * K.sum(): K[int(min(alt) + .04 * H):] = False   # az taşan, yeleğin kendi eteğidir
         return K if K.sum() > .3 * M.sum() else M
 
     def yaka(self, M, N, kutu, ad):
@@ -219,7 +219,9 @@ class Ayirici:
         W, H = im.size; M = np.zeros((H, W), bool); iyi = True
         for x0, y0, x1, y1 in kutular:
             m, q, d, dis = self.kes(im, E, (x0, y0, x1, y1)); oy, ox = slice(int(y0 + (y1 - y0) * .3), int(y0 + (y1 - y0) * .7) + 1), slice(int(x0 + (x1 - x0) * .3), int(x0 + (x1 - x0) * .7) + 1)
-            if q < .86 or d < (.2 if kat == "aksesuar" else .3) or dis > .25 or (kat != "aksesuar" and m[oy, ox].mean() < .35):
+            yari = lambda a, b: float(m[max(0, int(y0)):int(y1), max(0, int(x0 + a * (x1 - x0))):int(x0 + b * (x1 - x0))].mean() or 0); sol, sag = yari(0, .5), yari(.5, 1)
+            tek = kat in UST_KAT + ("ceket", "mont") and min(sol, sag) < .3 * max(sol, sag)   # ürünün yalnız yarısı seçilmiş (önü açık ekose gömlek): kutu kullanılır
+            if tek or q < .86 or d < (.2 if kat == "aksesuar" else .3) or dis > .25 or (kat != "aksesuar" and m[oy, ox].mean() < .35):
                 iyi = False; m = np.zeros((H, W), bool); m[max(0, int(y0)):int(y1) + 1, max(0, int(x0)):int(x1) + 1] = True
             M |= m
         return M, iyi
