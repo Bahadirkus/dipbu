@@ -4,8 +4,8 @@ name: Mankende gör ölçümü (elle)
 on:
   workflow_dispatch:
     inputs:
-      is: { description: "manken | foto (fotoğraftan kombin modelleri, tools/foto-testi/) | magaza (her mağazanın fotoğrafı Cloudflare'den alınıyor mu; model yok) | gunluk (canlıdaki sonuçların sayımı)", required: false, default: "manken" }
-      dene: { description: "foto: denenecek modeller (boşlukla; sonuna +duz: şemasız); boş = asıl ve yedek", required: false, default: "" }
+      is: { description: "manken | foto (fotoğraftan kombin modelleri, tools/foto-testi/) | sohbet (Dipbu AI mesajları, tools/sohbet-olcum/) | magaza (her mağazanın fotoğrafı Cloudflare'den alınıyor mu; model yok) | gunluk (canlıdaki sonuçların sayımı)", required: false, default: "manken" }
+      dene: { description: "foto ve sohbet: denenecek modeller (boşlukla; sonuna +duz: şemasız); boş = asıl ve yedek", required: false, default: "" }
       set: { description: "tools/manken-testi/ altındaki set dosyası", required: false, default: "set-canta.json" }
       yalniz: { description: "Yalnızca bu kombinler (ör. c1 c4); boş = hepsi", required: false, default: "" }
       tohum: { description: "Tohum farkları (ör. 0 100 200): aynı kombin her biriyle bir kez", required: false, default: "0" }
