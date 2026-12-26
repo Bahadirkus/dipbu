@@ -6,6 +6,7 @@ const { CF_TOKEN, CF_HESAP } = process.env; if (!CF_TOKEN || !CF_HESAP) { consol
 const V = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "istek.json"), "utf8")), A = "https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/";
 if (process.env.FIYAT === "1") { const t = await (await fetch("https://developers.cloudflare.com/workers-ai/platform/pricing/index.md")).text(); t.split("\n").filter(l => /@cf\/.*(input|M )/i.test(l)).forEach(l => console.log("FIYAT " + l.slice(0, 220))); }
 for (const d of (process.env.DENE || "").split(/\s+/).filter(Boolean)) {
+  if (d.startsWith("puan+")) { await (await import("./puanla.mjs")).puanla(d.slice(5)); continue; }
   const [g, m] = d.split("+"), sira = Object.keys(V.is).filter(k => k.startsWith(g + "|")), sn = []; let gir = 0, cik = 0, hatali = 0;
   await Promise.all(Array.from({ length: 4 }, async () => { for (let k; (k = sira.shift());) {
     const o = V.is[k], t0 = Date.now(); let j = null, hata = "";
