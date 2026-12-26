@@ -6802,7 +6802,10 @@
     GK_YENILE = true;   // pencere kapanınca sayfa yenilenir (panoda "Güncelle", kartta kapak)
     track("manken_kaydet", {}); mankenCiz(M);
   }
-  const mankenCiz = M => { const sh = document.querySelector("#sheet .sheet"); if (MANKEN_DURUM === M && sh && sh.querySelector(".mnk-sr, .kmb-hata, .mnk-kaydet")) { sh.innerHTML = '<div class="sheet-grab"></div>' + mankenHtml(M); if (M.durum === "limit") hakTeklifGoruldu(M.limit); } };
+  /* Görsel isteği, sonucunu yalnız kendi penceresine yazar (el.m: pencerenin isteği). Kapatılan Mankende gör'ün görseli, ardından açılan Kendinde gör'de çıkıyordu
+     (Bahadir, 26 Aralık 2026): iki pencerenin de içi benzer, pencere içindeki öğeden tanınmaz. */
+  const isinPenceresi = M => { const el = document.getElementById("sheet"); return !!M && el && el.m === M && !el.dataset.kapaniyor ? el : null; };
+  const mankenCiz = M => { const el = isinPenceresi(M), sh = el && el.querySelector(".sheet"); if (sh) { sh.innerHTML = '<div class="sheet-grab"></div>' + mankenHtml(M); if (M.durum === "limit") hakTeklifGoruldu(M.limit); } };
   // Düğme yerinde güncellenir (açık pencereyi bozmamak için sayfa yeniden çizilmez)
   const mnkDugme = () => { const b = document.querySelector(".pano [data-ksmanken]"); if (b && AI.kb) b.innerHTML = I.spark + (mnkHazir(AI.kb, mankenUrunleri(AI.kb, kbKaynak())) ? "Mankeni aç" : 'Mankende gör<span class="jt-1">1 jeton</span>'); };
   function mnkSakla(kb, urunler, j) {
@@ -6818,13 +6821,13 @@
     // Bu ürünlerle üretilmiş görsel kombinde saklıysa sunucuya sorulmadan açılır (jeton düşmez, üyelik gerekmez)
     const kayitli = !hazir && kb === AI.kb && mnkHazir(kb, mankenUrunleri(kb, kbKaynak())) ? kb.mnk : null;
     if (!kayitli && uyeOlGerek()) { uyeOlPencere(kb === AI.kb ? "ai" : null); return; }        // ücretsiz hak üyeye (uygulamada ve sitede); girişten sonra sürer
-    if (MANKEN_DURUM && MANKEN_DURUM.durum === "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) return;   // çift dokunuş
+    if (MANKEN_DURUM && MANKEN_DURUM.durum === "yukleniyor" && isinPenceresi(MANKEN_DURUM)) return;   // çift dokunuş
     const urunler = hazir || mankenUrunleri(kb, kbKaynak());
     if (urunler.length < 2) { toast("Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
     const M = MANKEN_DURUM = { durum: "yukleniyor", kb, urunler, kullan: mankenKullan(urunler),
       parcalar: kb.slotlar ? kb.slotlar.map(sl => slotListe(sl, kb, kbKaynak()).length ? pSlotAd(sl) : "") : null };   // panodaki parça adları (ürünü olmayan parça boş)
     const kendi = kb === AI.kb;   // AI sayfasındaki kombin (günün kombini değil)
-    openSheet(mankenHtml(M)).don = () => {   // üründen geri dönüldü
+    const pen = openSheet(mankenHtml(M)); pen.m = M; pen.don = () => {   // üründen geri dönüldü
       if (M.bitti || (kendi && AI.kb !== kb)) return false;
       MANKEN_DURUM = M; if (M.durum !== "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) mankenCiz(M);   // görsel bu arada hazırlandı
     };
@@ -6838,7 +6841,7 @@
         clearTimeout(t); GAL = null;
         j = await r.json().catch(() => ({}));
         if (r.status === 429 && j && j.limit) {   // jeton bitti: hata yerine jeton ekranı; satın alınca görsel kendiliğinden üretilir
-          hakLimitOldu(j); MANKEN_DURUM = null; M.bitti = true;
+          const acik = isinPenceresi(M); hakLimitOldu(j); if (MANKEN_DURUM === M) MANKEN_DURUM = null; M.bitti = true; if (!acik) return;   // pencere kapatılmış: başka ekranın üstüne açılmaz
           if (j.uyeOl && !UYE && uyelikAcik()) { uyeOlPencere(kb === AI.kb ? "ai" : null); return; }
           jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => mankenGoster(kb, urunler) }); return; }
         if (!r.ok || !j.resim) throw Object.assign(new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene."), { img: j.img });   // img: fotoğrafı alınamayan parça
@@ -8393,13 +8396,13 @@
       (tek ? "" : '<button class="btn accent block mnk-kaydet" data-av-kaydet' + (M.kaydedildi ? ' aria-disabled="true"' : "") + ">" + I.kaydet + (M.kaydedildi ? "Kaydedildi" : "Kombini kaydet") + "</button>") +
       '<button class="btn block ghost" data-close-sheet>Kapat</button></div>';
   }
-  const kendindeCiz = M => { const sh = document.querySelector("#sheet .sheet"); if (AV_M === M && sh && sh.querySelector(".av-sonuc")) sh.innerHTML = '<div class="sheet-grab"></div>' + kendindeHtml(M); };
+  const kendindeCiz = M => { const el = isinPenceresi(M), sh = el && el.querySelector(".sheet"); if (sh) sh.innerHTML = '<div class="sheet-grab"></div>' + kendindeHtml(M); };
   async function kendindeUret(kb, k) {
     const x = kb.tek, urunler = x ? [{ img: x.img, u: x.u, ad: x.n, b: x.b, k: x.p, rol: giyilirRol(x.p, x.n, x.g) }] : mankenUrunleri(kb, kbKaynak());
     if (!x && urunler.length < 2) { toast("Kendinde göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
-    if (AV_M && AV_M.durum === "yukleniyor" && document.querySelector("#sheet .av-sonuc .mnk-bekle")) return;   // çift dokunuş
+    if (AV_M && AV_M.durum === "yukleniyor" && isinPenceresi(AV_M)) return;   // çift dokunuş
     const M = AV_M = { durum: "yukleniyor", kb, kisi: k, urunler, kullan: x ? urunler : mankenKullan(urunler) };
-    openSheet(kendindeHtml(M)).don = () => {   // üründen geri dönüldü
+    const pen = openSheet(kendindeHtml(M)); pen.m = M; pen.don = () => {   // üründen geri dönüldü
       if (M.bitti || (!x && AI.kb !== kb)) return false;
       AV_M = M; if (M.durum !== "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) kendindeCiz(M);
     };
@@ -8411,12 +8414,12 @@
       } finally { clearTimeout(zt); GAL = null; }
       const j = await r.json().catch(() => ({}));
       if (r.status === 429 && j && j.limit) {
-        if (AV_M === M) AV_M = null; M.bitti = true;
+        const acik = isinPenceresi(M); if (AV_M === M) AV_M = null; M.bitti = true; if (!acik) { if (!j.plusGerek) hakLimitOldu(j); return; }
         if (j.plusGerek) { avPlusPencere("", x); return; }
         hakLimitOldu(j); jetonPencere({ bitti: true, mesaj: j.hata, odeme: !!j.odeme, sonra: () => kendindeUret(kb, k) }); return;
       }
       if (r.status === 404 && j.avatarYok) {   // avatar bu hesapta yok (başka cihazdan silinmiş ya da önceki hesapta kalmış): "Yeniden dene" değil, avatar oluşturma gösterilir
-        delete k.av; kisiKaydet(); const acik = AV_M === M && document.querySelector("#sheet .av-sonuc"); if (AV_M === M) AV_M = null; M.bitti = true; if (acik) kendindeBasla(kb); return;
+        delete k.av; kisiKaydet(); const acik = isinPenceresi(M); if (AV_M === M) AV_M = null; M.bitti = true; if (acik) kendindeBasla(kb); return;
       }
       if (!r.ok || !j.resim) throw Object.assign(new Error(j.hata || "Görsel oluşturulamadı. Biraz sonra yeniden dene."), { img: j.img });
       if (j.hak) hakKaydet(j.hak);

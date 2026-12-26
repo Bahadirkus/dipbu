@@ -677,6 +677,23 @@ const kizErkekVeri = () => {
       bak("süresi bitmiş Plus: Kendinde gör istek göndermez, Plus'ı anlatır", !S.istek.includes("/manken") && /Dipbu Plus'a bak/.test(yazi(t)), yazi(t).slice(0, 200)); t.w.close(); }
     { const S = { istek: [], hak: PL(), manken: [404, { avatarYok: true, hata: "Bu kişinin avatarı yok." }] }, t = await urunde(S, { "ir-uye": UY("yeni"), "ir-hak": PL({ at: T0 }), "ir-kisiler": [{ id: "k1", ad: "Ali", k: "erkek", av }] }); await tikla(t, "[data-av-urun]", 1200);
       bak("ikinci hesapta önceki hesabın avatarı kalmışsa \"Yeniden dene\" döngüsü değil, avatar oluşturma açılır", /Önce avatarını oluştur/.test(yazi(t)) && !t.d.querySelector("#sheet [data-av-yeniden]") && !kisi(t)[0].av && S.istek.filter(y => y === "/manken").length === 1, yazi(t).slice(0, 200)); t.w.close(); }
+    { /* Kapatılan görsel isteği başka pencereye yazılmaz (Bahadir, 26 Aralık 2026: Mankende gör kapatılıp Kendinde gör açılınca mankendeki görsel çıkıyordu).
+         Cevaplar elle, istenen sırayla verilir: Mankende gör ↔ Kendinde gör, ürün → başka ürün, kapatılan istekte jeton bitmesi */
+      const S = { istek: [], hak: PL() }, bek = [], R = c => c.repeat(32), kisiler = [{ id: "k1", ad: "Ali", k: "erkek", av }, { id: "k2", ad: "Ece", k: "kadin", av: Object.assign({}, av, { cins: "kadin" }) }];
+      const kurB = w => { kur(S, { "ir-uye": UY("ali"), "ir-hak": PL({ at: T0 }), "ir-kisiler": kisiler })(w); const f = w.fetch; w.fetch = (u, o) => /\/manken$/.test(String(u)) ? new Promise(ok => bek.push((st, j) => ok({ ok: st < 300, status: st, json: async () => j }))) : f(u, o); };
+      const ver = async (i, c) => { bek[i](200, { resim: "https://dipbu-api.dipbu-app.workers.dev/manken/" + R(c) + ".jpg", yeni: true, kullanilan: [], hak: S.hak }); await bekle(300); }, gor = t => { const i = t.d.querySelector("#sheet .mnk-f img"); return (/Mankende/.test((t.d.querySelector("#sheet h2") || {}).textContent) ? "M" : /üstünde/.test((t.d.querySelector("#sheet h2") || {}).textContent) ? "K" : "-") + (i ? /manken\/(.)/.exec(i.src)[1] : t.d.querySelector("#sheet .mnk-bekle") ? "…" : ""); };
+      const t = await ac("/", kurB), kapat = () => tikla(t, "#sheet [data-close-sheet]", 20); t.w.location.hash = "#/ai"; await bekle(600);
+      await tikla(t, '[data-aigonder="Sade bir mezuniyet kombini"]', 200); await tikla(t, '[data-kurkim="kadin"]', 200); await tikla(t, "[data-kurkur]", 900); await t.durul();
+      const l = []; await tikla(t, "[data-ksmanken]", 300); l.push(gor(t)); await kapat(); await tikla(t, "[data-av-kendinde]", 400); l.push(gor(t)); await ver(0, "1"); l.push(gor(t)); await ver(1, "2"); l.push(gor(t));
+      bak("Mankende gör kapatılıp Kendinde gör açılınca yalnız Kendinde gör'ün görseli çıkar", l.join() === "M…,K…,K…,K2" && bek.length === 2, l.join() + " " + bek.length);
+      l.length = 0; await kapat(); await bekle(300); await tikla(t, "[data-av-kendinde]", 400); l.push(gor(t)); await kapat(); await tikla(t, "[data-ksmanken]", 400); l.push(gor(t)); await ver(2, "3"); l.push(gor(t)); await kapat(); await bekle(300);
+      bak("Kendinde gör kapatılıp Mankende gör açılınca yalnız mankendeki görsel çıkar", l.join() === "K…,M1,M1", l.join());
+      l.length = 0; await tikla(t, "[data-av-kendinde]", 400); await kapat(); await bekle(300); bek[3](429, { limit: true, hata: "Jetonun bitti.", hak: S.hak }); await bekle(300); l.push(!t.d.getElementById("sheet"));
+      bak("kapatılan görsel isteğinin jeton uyarısı başka ekranın üstüne açılmaz", l[0], yazi(t).slice(0, 120));
+      const iki = t.w.DEALS.filter(jean).slice(0, 2); l.length = 0;
+      for (const [i, x] of iki.entries()) { t.w.location.hash = "#/dipbu?p=" + t.w.DIPBU_TEST.bil.pidOf(x.u); await bekle(700); await t.durul(); await tikla(t, "[data-av-urun]", 500); l.push(gor(t)); if (!i) { await kapat(); await bekle(300); } }
+      await ver(4, "4"); l.push(gor(t)); await ver(5, "5"); l.push(gor(t));
+      bak("bir ürünün Kendinde gör'ü kapatılıp başka üründe açılınca yalnız o ürünün görseli çıkar", iki.length === 2 && l.join() === "K…,K…,K…,K5" && t.hatalar.length === 0, l.join() + " " + t.hatalar.join(" · ")); t.w.close(); }
     { // Çıkış ve başka hesapla giriş: yolda kalan eski cevap yeni hesaba yazılmaz
       const S = { istek: [], hak: PL({ jeton: 55 }), gec: 900 }, t = await ac("/", kur(S, { "ir-uye": UY("ali"), "ir-hak": PL({ at: 1, jeton: 55 }) })), hak = () => JSON.parse(t.w.localStorage.getItem("ir-hak") || "null");
       t.w.location.hash = "#/profil"; await bekle(300); await tikla(t, "[data-uye-cikis]", 100); const c1 = hak(); S.girisHak = HK(); S.hak = HK(); await t.w.DIPBU_TEST.uye.giris("google", "belge", "Yeni"); await bekle(1800); const h = hak();
