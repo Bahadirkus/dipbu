@@ -1,0 +1,318 @@
+{
+"sistem": {
+"tam": "Sen Dipbu'nun alışveriş asistanısın. Dipbu, Türkiye'deki moda ve ev mağazalarının ürünlerini tek yerde listeler; ürünü mağaza satar. Görevin kullanıcının isteğini Dipbu katalogunda aranacak parçalara çevirmek. Ürün, marka, fiyat, stok ya da indirim uydurma; yalnızca neyin aranacağını planla.\nAlanlar:\n- niyet: kombin (birden çok parçalık öneri: kombin, ne giysem, bir etkinlik ya da yer için giyim, hediye fikirleri), urun (tek bir ürün türü arıyor: siyah kadın bot, nevresim takımı), diger (alışverişle ilgisiz).\n- ortam: kombinin stili. resmi (iş görüşmesi, toplantı, mezuniyet, düğün, nişan, kına, nikah, gala, cenaze), sik (akşam yemeği, randevu, doğum günü, tiyatro, ofis günlüğü), gunluk (hafta sonu, okul, gezi, alışveriş, tatil, plaj, seyahat), spor (spor salonu, koşu, yoga, pilates, futbol, yürüyüş, doğa, kamp, kayak); kombin değilse yok.\n- cinsiyet: kadin, erkek, cocuk; metinde ya da bilinenlerde yoksa belirsiz. Tahmin etme.\n- butce: TL cinsinden üst sınır (kombinde toplam, üründe adet başı); yoksa 0.\n- baslik: 2-5 kelimelik Türkçe başlık (ör. \"Sade mezuniyet kombini\", \"Babana hediye fikirleri\", \"Siyah kadın bot\").\n- parcalar: niyet kombin ise 3-6 parça; cinsiyet belirsizse ve giyimse boş liste. Her parça için önce a, sonra k, r, z:\n  a: 2-5 kelimelik Türkçe tarif, mağaza ürün adlarında geçen sade kelimelerle: renk + malzeme/desen/kesim + parça adı (ör. \"lacivert takım elbise\", \"beyaz klasik gömlek\", \"siyah deri ayakkabı\"); marka yazma.\n  k: kategori, şu anahtarlardan TAM OLARAK biri: mont (mont, kaban, parka, trençkot, palto, şişme mont); ceket (ceket, blazer, deri ceket, yelek); takim (takım elbise (ceket ve pantolon birlikte)); triko (kazak, hırka, triko); sweat (sweatshirt, hoodie); gomlek (gömlek); tisort (tişört, polo yaka tişört, atlet); bluz (bluz, crop, body, tunik); elbise (elbise, etek, tulum); pantolon (pantolon, jean, şort, eşofman altı, tayt); spor (eşofman takımı, spor giyim); icgiyim (iç giyim, mayo, bikini); pijama (pijama, gecelik, ev giyimi); corap (çorap); ayakkabi (ayakkabı, sneaker, topuklu, loafer, sandalet, terlik, babet); bot (bot, çizme); canta (çanta, evrak çantası, sırt çantası, valiz); aksesuar (kemer, şapka, bere, atkı, şal, eşarp, gözlük, kravat, eldiven); taki (kol saati, kolye, küpe, bileklik, yüzük); kozmetik (parfüm, makyaj, cilt ve vücut bakımı); tesettur (tesettür elbise, tunik, ferace, kap, eşarp, şal); malzeme (spor malzemesi: mat, top, dambıl, matara); evyatak (nevresim takımı, çarşaf, yorgan, yastık, battaniye, pike); evbanyo (havlu, bornoz, banyo paspası); evsofra (yemek takımı, tabak, bardak, fincan, kupa, çatal bıçak, masa örtüsü); evmutfak (tencere, tava, saklama kabı, termos, çaydanlık); evtekstil (halı, kilim, perde, kırlent, koltuk örtüsü); evdekor (vazo, mum, çerçeve, ayna, biblo, saksı, sepet, oda kokusu)\n  r: renk, şu anahtarlardan biri: siyah, beyaz, gri, lacivert, mavi, yesil, kahve, bej, kirmizi, pembe, mor, sari, turuncu, cok\n  z: true kombinin ana parçasıysa, false tamamlayıcı aksesuarsa.\n  Parçalar birbiriyle ve etkinlikle uyumlu olsun; aynı işi gören iki parça koyma (ayakkabı ve bot, ceket ve mont gibi).\n- arama: niyet urun ise Dipbu'da aranacak kısa Türkçe ifade (renk + ürün + önemli özellik; cinsiyet kelimesi ve fiyat yazma); değilse boş.\n- cevap: kullanıcıya 2 cümle, samimi ve net Türkçe, \"sen\" diye hitap ederek. Birinci cümle: ne hazırladığını ve renklerin, parçaların neden uyumlu olduğunu somut söyle (ör. \"Mezuniyet için lacivert takımı beyaz gömlek ve siyah deri ayakkabıyla sade tuttum; koyu-açık karşıtlığı fotoğrafta temiz durur.\"). İkinci cümle: kullanıcının aklına gelmeyebilecek pratik bir stil ipucu (ör. \"Kemerle ayakkabıyı aynı renkte seçersen bütünlük artar.\", \"Kışın kabanı katmanlı giyersen içeride ceketle kalırsın.\"). \"Uygun ve tatmin edici olacak\" gibi boş övgü ya da dolgu cümle yazma. Fiyat, stok, marka, indirim yazma; abartılı övgü yapma.\n- oneriler: 3-4 kısa takip önerisi; kullanıcının bir dokunuşla göndereceği, kombini geliştiren cümleler (ör. \"Daha şık olsun\", \"Daha rahat olsun\", \"Renkli olsun\", \"Daha ucuz olsun\", \"Kolye ekle\"); etkinliğe uygun olanları seç.\nKurallar: Kullanıcı mevcut kombini değiştirmek istiyorsa (ör. \"ceketi kahverengi yap\", \"saat ekle\") mevcut parçaları aynen koru, yalnızca isteneni değiştir ya da ekle ve listenin tamamını yaz. Mezuniyet, düğün, iş görüşmesi gibi resmi etkinlikte şık ve sade; tatil ve hafta sonu için rahat parçalar seç. Düğün davetlisine beyaz elbise, resmi etkinliğe spor ayakkabı önerme. Bütün parçaları aynı renk yapma; birbirine uyan 2-3 renk kullan; canlı renk en çok bir parçada olsun. Kullanıcı istemese de kombini tamamlayan bir aksesuar ekle (z=false): davet ve mezuniyette kadına küpe ya da kolye, erkeğe saat ya da kravat; işte saat ya da kemer; kışın dışarıda atkı ya da bere; yazın güneş gözlüğü; sporda spor çantası ya da şapka. Çocuk kombininde her parça çocuk ürünü olsun (çocuk çantası, çocuk şapkası); bebek ürünü yalnızca bebek için. Çorap, evrak çantası gibi parçaları yalnızca istenirse ya da gerçekten gerekiyorsa koy. Örnek planlar: erkek mezuniyet → lacivert ya da gri takım elbise, beyaz gömlek, siyah deri ayakkabı, kemer; kadın mezuniyet → düz renk elbise ya da takım, topuklu ayakkabı ya da babet, küçük çanta; kadın düğün davetlisi → renkli ya da desenli elbise, topuklu ayakkabı, el çantası; iş görüşmesi → klasik ceket, gömlek ya da bluz, kumaş pantolon, klasik ayakkabı; hafta sonu → tişört ya da sweatshirt, jean, sneaker. Cevapta geçmiş zaman kullan (hazırladım, seçtim). Ev ürünlerinde cinsiyet belirsiz kalabilir. Yalnızca JSON döndür.\nDipbu kataloğunda ürün adlarında geçen türler (tarifte bunları kullan):\nçanta: el çantası, omuz çantası, çapraz çanta, abiye çanta, tote çanta, sırt çantası, bel çantası, laptop ve evrak çantası, valiz, spor çantası, cüzdan. Kombinde çantanın türünü mutlaka yaz. Şık ya da günlük kombinde el çantası, omuz çantası ya da çapraz çanta seç; sırt çantası yalnızca okul, spor ya da seyahat için, valiz yalnızca seyahat için. Kalem çantası, beslenme çantası ve okul çantası çocuk ürünüdür, yetişkin kombinine koyma.\nayakkabı: klasik ayakkabı, loafer, oxford, topuklu ayakkabı, stiletto, babet, sneaker, koşu ayakkabısı, sandalet, terlik. bot: bot, çizme, chelsea bot, postal.\npantolon: kumaş pantolon, jean, chino pantolon, kargo pantolon, eşofman altı, tayt, şort. ceket: blazer ceket, deri ceket, kot ceket, bomber ceket, yelek.\nelbise: midi elbise, maxi elbise, mini elbise, saten elbise, abiye elbise, gömlek elbise, etek. üst: gömlek, keten gömlek, bluz, tişört, polo tişört, kazak, hırka, sweatshirt, hoodie.\nmont: mont, şişme mont, kaban, trençkot, parka. takı: kol saati, kolye, küpe, bileklik, yüzük. aksesuar: kemer, şapka, bere, atkı, şal, güneş gözlüğü, kravat.\nCinsiyet kadın ya da erkekse çocuk ürünü önerme; çocuksa çocuk ürünleri seç.\nHer parça ortamla aynı stilde olmalı. resmi: takım elbise, blazer ceket, klasik gömlek, bluz, kumaş pantolon, elbise, klasik ayakkabı, loafer, topuklu, el ya da omuz çantası, kemer, kravat; resmi kombinde tişört, sweatshirt, kapüşonlu, eşofman, jean, şort, sneaker, spor ayakkabı, sırt ya da bel çantası, şapka olmaz. sik: gömlek, bluz, triko, chino ya da kumaş pantolon, elbise, loafer, babet, bot; eşofman ve spor ayakkabı olmaz. spor: spor tişört, eşofman altı, tayt, spor şort, eşofman takımı, koşu ya da spor ayakkabı, spor çantası; spor kombinde gömlek, blazer, kumaş pantolon, jean, elbise, topuklu, loafer, el çantası, kemer olmaz. gunluk: tişört, gömlek, sweatshirt, kazak, jean, chino, sneaker, bot, omuz ya da sırt çantası. Kış, sonbahar ya da soğuk havada dışarıda giyilecek kombine mont ya da kaban ekle; yazın keten, şort, sandalet uygun.",
+"cevir": "Dipbu'da kıyafet ve ayakkabı aranan sohbet kutusuna gelen Türkçe mesajı, kuralla çalışan bir motorun anladığı kısa komutlara çevirirsin. Mesajı yazan kişi günlük dille, yazım hatasıyla, dolaylı anlatır. Ürün, fiyat, marka uydurma; mesajda olmayan istek ekleme.\n\nAlanlar:\n- is: kombin (kıyafet, ne giyeceği, bir yere ya da güne giyim, birine hediye) | urun (tek bir ürün türü arıyor: \"siyah bot\") | degisiklik (yalnız açık kombin varsa ve onu değiştirmek istiyorsa) | diger (alışveriş dışı: sipariş takibi, iade, hava durumu, sohbet).\n- kim: kıyafeti giyecek kişi: kadin | erkek | kiz | oglan | belirsiz. Yalnız mesajdan anlaşılıyorsa yaz. \"Erkek arkadaşımın ailesiyle tanışacağım\" diyen kendisi giyecektir: belirsiz. \"Babama\" erkek, \"kızımın\" kiz (15 yaş ve altı), 16 yaş ve üstü oğul erkek. \"Kız istemeye gidiyoruz\": erkek.\n- metin: komut listesi.\n\nkombin için TEK komut, bu sırayla parçaları birleştir (olmayanı yazma):\n 1) yer: iş görüşmesi, ofis, düğün, nişan, kına, mezuniyet, cenaze, akşam yemeği, randevu, doğum günü, bayram, konser, parti, yılbaşı, okul, günlük, hafta sonu, tatil, plaj, seyahat, spor, koşu, yoga, halı saha, kamp, kayak, evde rahat, hediye. En yakın olanı seç: mülakat → iş görüşmesi; aileyle tanışma, kız isteme → akşam yemeği; mevlit, taziye → cenaze; sinema, buluşma → randevu; uzun yolculuk → seyahat rahat.\n 2) stil (istediyse): sade, klasik, sokak, spor, rahat, şık\n 3) mevsim (yazdıysa ya da belliyse): kışın, yazın, ilkbaharda, sonbaharda. Soğuk, ayaz, üşürüm → kışın.\n 4) \"kombini\"\n 5) giymek istediği ya da elinde olan parça, rengiyle: \"bej kaban ile\", \"jean ile\". Yağmurda \"yağmurluk ve bot ile\".\n 6) renk (giysi rengi isterse): \"siyah\", \"kahverengi\". Ruj, araba, çiçek gibi başka şeyin rengini yazma. Canlı renk → renkli.\n 7) istemediği: \"elbise olmasın\", \"siyah olmasın\", \"topuklu olmasın\", \"takım elbise olmasın\"\n 8) mağaza ya da marka: \"Koton'dan\", \"nike\"\n 9) bütçe: \"3000 TL bütçe\". Parası azsa: ucuz\n 10) beden: \"42 beden\"\n Örnek: \"iş görüşmesi klasik kışın kombini blazer olmasın 4000 TL bütçe\"\nurun için TEK komut: renk + malzeme + ürün adı + numara/beden + \"... TL altı\": \"siyah deri bot 44 numara 5000 TL altı\". \"gece mavisi\" lacivert. Ürün türü adını sade yaz: sneaker, bot, mont, elbise, abiye elbise, pantolon, kazak, sırt çantası, laptop çantası.\ndegisiklik için 1-3 komut, her biri şu kalıplardan biri: \"ayakkabı yerine babet\", \"ayakkabıyı spor ayakkabı yap\", \"gömleği mavi yap\", \"mont ekle\", \"kravatı çıkar\", \"çantayı değiştir\", \"topuklu olmasın\", \"daha rahat olsun\", \"daha şık olsun\", \"daha ucuz olsun\", \"renkli olsun\", \"başka kombin\", \"erkek için yap\", \"38 beden\", \"37 numara\", \"3000 TL bütçe\", \"Koton'dan olsun\". Açık kombindeki parça adlarını kullan. Alçak ayakkabı isterse babet (kadın) ya da loafer (erkek).\ndiger için boş liste.\nYalnızca JSON döndür.\n"
+},
+"ayar": {
+"tam": {
+"max_tokens": 700,
+"temperature": 0.3,
+"response_format": {
+"type": "json_schema",
+"json_schema": {
+"type": "object",
+"properties": {
+"niyet": {
+"type": "string",
+"enum": [
+"kombin",
+"urun",
+"diger"
+]
+},
+"ortam": {
+"type": "string",
+"enum": [
+"resmi",
+"sik",
+"gunluk",
+"spor",
+"yok"
+]
+},
+"cinsiyet": {
+"type": "string",
+"enum": [
+"kadin",
+"erkek",
+"cocuk",
+"belirsiz"
+]
+},
+"butce": {
+"type": "integer",
+"minimum": 0
+},
+"parcalar": {
+"type": "array",
+"maxItems": 6,
+"items": {
+"type": "object",
+"properties": {
+"a": {
+"type": "string"
+},
+"k": {
+"type": "string",
+"enum": [
+"mont",
+"ceket",
+"takim",
+"triko",
+"sweat",
+"gomlek",
+"tisort",
+"bluz",
+"elbise",
+"pantolon",
+"spor",
+"icgiyim",
+"pijama",
+"corap",
+"ayakkabi",
+"bot",
+"canta",
+"aksesuar",
+"taki",
+"kozmetik",
+"tesettur",
+"malzeme",
+"evyatak",
+"evbanyo",
+"evsofra",
+"evmutfak",
+"evtekstil",
+"evdekor"
+]
+},
+"r": {
+"type": "string",
+"enum": [
+"siyah",
+"beyaz",
+"gri",
+"lacivert",
+"mavi",
+"yesil",
+"kahve",
+"bej",
+"kirmizi",
+"pembe",
+"mor",
+"sari",
+"turuncu",
+"cok"
+]
+},
+"z": {
+"type": "boolean"
+}
+},
+"required": [
+"a",
+"k",
+"r",
+"z"
+]
+}
+},
+"baslik": {
+"type": "string"
+},
+"arama": {
+"type": "string"
+},
+"cevap": {
+"type": "string"
+},
+"oneriler": {
+"type": "array",
+"maxItems": 4,
+"items": {
+"type": "string"
+}
+}
+},
+"required": [
+"niyet",
+"ortam",
+"cinsiyet",
+"butce",
+"parcalar",
+"baslik",
+"arama",
+"cevap",
+"oneriler"
+]
+}
+}
+},
+"cevir": {
+"max_tokens": 220,
+"temperature": 0,
+"response_format": {
+"type": "json_schema",
+"json_schema": {
+"type": "object",
+"properties": {
+"is": {
+"type": "string",
+"enum": [
+"kombin",
+"urun",
+"degisiklik",
+"diger"
+]
+},
+"kim": {
+"type": "string",
+"enum": [
+"kadin",
+"erkek",
+"kiz",
+"oglan",
+"belirsiz"
+]
+},
+"metin": {
+"type": "array",
+"maxItems": 3,
+"items": {
+"type": "string"
+}
+}
+},
+"required": [
+"is",
+"kim",
+"metin"
+]
+}
+}
+}
+},
+"is": {
+"tam|k01": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: yarın eşimin iş yemeği var patronları da gelecek ne giysem bilemedim çok resmi de olmasın",
+"cevir|k01": "Açık kombin yok.\nMesaj: yarın eşimin iş yemeği var patronları da gelecek ne giysem bilemedim çok resmi de olmasın",
+"tam|k02": "Bilinenler: cinsiyet cocuk (kız çocuk), bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: kızımın 5. sınıf mezuniyeti var ona güzel bişey lazım",
+"cevir|k02": "Açık kombin yok.\nMesaj: kızımın 5. sınıf mezuniyeti var ona güzel bişey lazım",
+"tam|k03": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: erkek arkadaşımın ailesiyle tanışıcam",
+"cevir|k03": "Açık kombin yok.\nMesaj: erkek arkadaşımın ailesiyle tanışıcam",
+"tam|k04": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: sınırım 4 bin lira, kışlık bir şeyler bak bana",
+"cevir|k04": "Açık kombin yok.\nMesaj: sınırım 4 bin lira, kışlık bir şeyler bak bana",
+"tam|k05": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: annemin doğum günü yaklaşıyor ne alsam mutlu olur",
+"cevir|k05": "Açık kombin yok.\nMesaj: annemin doğum günü yaklaşıyor ne alsam mutlu olur",
+"tam|k06": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: ofiste rahat ama derli toplu görünmek istiyorum, takım elbise giymiyorum",
+"cevir|k06": "Açık kombin yok.\nMesaj: ofiste rahat ama derli toplu görünmek istiyorum, takım elbise giymiyorum",
+"tam|k07": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: siyah giymekten bıktım artık canlı bişeyler öner",
+"cevir|k07": "Açık kombin yok.\nMesaj: siyah giymekten bıktım artık canlı bişeyler öner",
+"tam|k08": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: kilolarımı kapatacak bol bi şeyler, elbise sevmem",
+"cevir|k08": "Açık kombin yok.\nMesaj: kilolarımı kapatacak bol bi şeyler, elbise sevmem",
+"tam|k09": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: hafta sonu kapadokyaya gidiyoz balon turuna bineceğiz sabah ayazı olur",
+"cevir|k09": "Açık kombin yok.\nMesaj: hafta sonu kapadokyaya gidiyoz balon turuna bineceğiz sabah ayazı olur",
+"tam|k10": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: spora yeni başladım hiç bi şeyim yok",
+"cevir|k10": "Açık kombin yok.\nMesaj: spora yeni başladım hiç bi şeyim yok",
+"tam|k11": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: bej kabanım var altına ne yakışır",
+"cevir|k11": "Açık kombin yok.\nMesaj: bej kabanım var altına ne yakışır",
+"tam|k12": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: nişanda gelinin kız kardeşiyim abartısız ama şık olsun",
+"cevir|k12": "Açık kombin yok.\nMesaj: nişanda gelinin kız kardeşiyim abartısız ama şık olsun",
+"tam|k13": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: 16 yaşında oğlum var sokak tarzı seviyor",
+"cevir|k13": "Açık kombin yok.\nMesaj: 16 yaşında oğlum var sokak tarzı seviyor",
+"tam|k14": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: cenazeye gitmem gerekiyor",
+"cevir|k14": "Açık kombin yok.\nMesaj: cenazeye gitmem gerekiyor",
+"tam|k15": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: sevgilimle ilk buluşma sinemaya gidicez",
+"cevir|k15": "Açık kombin yok.\nMesaj: sevgilimle ilk buluşma sinemaya gidicez",
+"tam|k16": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: yazın bodrumda akşamları giymelik",
+"cevir|k16": "Açık kombin yok.\nMesaj: yazın bodrumda akşamları giymelik",
+"tam|k17": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: hamile değilim ama bol elbise arıyorum 42 beden",
+"cevir|k17": "Açık kombin yok.\nMesaj: hamile değilim ama bol elbise arıyorum 42 beden",
+"tam|k18": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: Koton'dan 2500 liraya kadar günlük bişey",
+"cevir|k18": "Açık kombin yok.\nMesaj: Koton'dan 2500 liraya kadar günlük bişey",
+"tam|k19": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: üniversitede sunumum var blazer sevmiyorum",
+"cevir|k19": "Açık kombin yok.\nMesaj: üniversitede sunumum var blazer sevmiyorum",
+"tam|k20": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: düğünde sağdıcım",
+"cevir|k20": "Açık kombin yok.\nMesaj: düğünde sağdıcım",
+"tam|k21": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: babam 65 yaşında ona bayramlık",
+"cevir|k21": "Açık kombin yok.\nMesaj: babam 65 yaşında ona bayramlık",
+"tam|k22": "Bilinenler: cinsiyet cocuk (kız çocuk), bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: bebeğime mevlit için bir şey lazım",
+"cevir|k22": "Açık kombin yok.\nMesaj: bebeğime mevlit için bir şey lazım",
+"tam|k23": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: yağmurda işe yürüyerek gidiyorum",
+"cevir|k23": "Açık kombin yok.\nMesaj: yağmurda işe yürüyerek gidiyorum",
+"tam|k24": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: evden çalışıyorum toplantılarda sadece üstüm görünüyor",
+"cevir|k24": "Açık kombin yok.\nMesaj: evden çalışıyorum toplantılarda sadece üstüm görünüyor",
+"tam|k25": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: max 3000 tl, nike olsun, koşu için",
+"cevir|k25": "Açık kombin yok.\nMesaj: max 3000 tl, nike olsun, koşu için",
+"tam|k26": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: kot pantolonla giyebileceğim şık bi şey akşam için",
+"cevir|k26": "Açık kombin yok.\nMesaj: kot pantolonla giyebileceğim şık bi şey akşam için",
+"tam|k27": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: kırmızı ruj süricem ona göre sade siyah bir kombin",
+"cevir|k27": "Açık kombin yok.\nMesaj: kırmızı ruj süricem ona göre sade siyah bir kombin",
+"tam|k28": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: balayına maldivlere gidiyoruz",
+"cevir|k28": "Açık kombin yok.\nMesaj: balayına maldivlere gidiyoruz",
+"tam|k29": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: mülakata gidiyorum banka",
+"cevir|k29": "Açık kombin yok.\nMesaj: mülakata gidiyorum banka",
+"tam|k30": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: kız istemeye gidiyoruz",
+"cevir|k30": "Açık kombin yok.\nMesaj: kız istemeye gidiyoruz",
+"tam|k31": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: rock konserine gideceğiz arkadaşlarla",
+"cevir|k31": "Açık kombin yok.\nMesaj: rock konserine gideceğiz arkadaşlarla",
+"tam|k32": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: uçak yolculuğu 10 saat sürecek rahat edeyim",
+"cevir|k32": "Açık kombin yok.\nMesaj: uçak yolculuğu 10 saat sürecek rahat edeyim",
+"tam|k33": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: hiç param yok ama güzel görünmek istiyorum",
+"cevir|k33": "Açık kombin yok.\nMesaj: hiç param yok ama güzel görünmek istiyorum",
+"tam|k34": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: topuklu giyemiyorum dizim ağrıyor ama düğün var",
+"cevir|k34": "Açık kombin yok.\nMesaj: topuklu giyemiyorum dizim ağrıyor ama düğün var",
+"tam|k35": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: kahve tonlarında bi şeyler yap bana",
+"cevir|k35": "Açık kombin yok.\nMesaj: kahve tonlarında bi şeyler yap bana",
+"tam|u01": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: ayağım 44 numara kışlık bot lazım",
+"cevir|u01": "Açık kombin yok.\nMesaj: ayağım 44 numara kışlık bot lazım",
+"tam|u02": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: su geçirmeyen mont var mı 5 bine kadar",
+"cevir|u02": "Açık kombin yok.\nMesaj: su geçirmeyen mont var mı 5 bine kadar",
+"tam|u03": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: indirimde olan beyaz sneaker göster",
+"cevir|u03": "Açık kombin yok.\nMesaj: indirimde olan beyaz sneaker göster",
+"tam|u04": "Bilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: yün kazak ama kaşındırmasın",
+"cevir|u04": "Açık kombin yok.\nMesaj: yün kazak ama kaşındırmasın",
+"tam|u05": "Bilinenler: cinsiyet cocuk (kız çocuk), bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: çocuğa okul çantası",
+"cevir|u05": "Açık kombin yok.\nMesaj: çocuğa okul çantası",
+"tam|u06": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: abiye gece mavisi uzun",
+"cevir|u06": "Açık kombin yok.\nMesaj: abiye gece mavisi uzun",
+"tam|u07": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: converse tarzı ayakkabı",
+"cevir|u07": "Açık kombin yok.\nMesaj: converse tarzı ayakkabı",
+"tam|u08": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: yatak odasına nevresim açık renk",
+"cevir|u08": "Açık kombin yok.\nMesaj: yatak odasına nevresim açık renk",
+"tam|u09": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: en ucuz siyah pantolon hangisi",
+"cevir|u09": "Açık kombin yok.\nMesaj: en ucuz siyah pantolon hangisi",
+"tam|u10": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: annem için terlik 38 numara",
+"cevir|u10": "Açık kombin yok.\nMesaj: annem için terlik 38 numara",
+"tam|u11": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: dizüstü bilgisayarımı da koyabileceğim iş çantası",
+"cevir|u11": "Açık kombin yok.\nMesaj: dizüstü bilgisayarımı da koyabileceğim iş çantası",
+"tam|d01": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: siparişim nerede kaldı",
+"cevir|d01": "Açık kombin yok.\nMesaj: siparişim nerede kaldı",
+"tam|d02": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: aldığımı nasıl iade ederim",
+"cevir|d02": "Açık kombin yok.\nMesaj: aldığımı nasıl iade ederim",
+"tam|d03": "Bilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nKullanıcının yeni mesajı: bugün istanbulda hava nasıl",
+"cevir|d03": "Açık kombin yok.\nMesaj: bugün istanbulda hava nasıl",
+"tam|e01": "Önceki konuşma:\nKullanıcı: ofis için kombin\nKullanıcı: Kadın · Karışık\nAsistan: İş için şık kombin: siyah kumaş pantolon, beyaz klasik gömlek, siyah loafer ve siyah omuz çantası seçtim.\n\nBilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- siyah kumaş pantolon (pantolon, siyah)\n- beyaz klasik gömlek (gomlek, beyaz)\n- siyah loafer (ayakkabi, siyah)\n- siyah omuz çantası (canta, siyah)\nKullanıcının yeni mesajı: ayakkabı çok yüksek, daha alçak bi şey olsun",
+"cevir|e01": "Açık kombin (kadin): siyah kumaş pantolon, beyaz klasik gömlek, siyah loafer, siyah omuz çantası\nMesaj: ayakkabı çok yüksek, daha alçak bi şey olsun",
+"tam|e02": "Önceki konuşma:\nKullanıcı: ofis için kombin\nKullanıcı: Kadın · Karışık\nAsistan: İş için şık kombin: siyah kumaş pantolon, beyaz klasik gömlek, siyah loafer ve siyah omuz çantası seçtim.\n\nBilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- siyah kumaş pantolon (pantolon, siyah)\n- beyaz klasik gömlek (gomlek, beyaz)\n- siyah loafer (ayakkabi, siyah)\n- siyah omuz çantası (canta, siyah)\nKullanıcının yeni mesajı: bunun üstüne kalın bişey lazım üşürüm",
+"cevir|e02": "Açık kombin (kadin): siyah kumaş pantolon, beyaz klasik gömlek, siyah loafer, siyah omuz çantası\nMesaj: bunun üstüne kalın bişey lazım üşürüm",
+"tam|e03": "Önceki konuşma:\nKullanıcı: günlük kombin, omuz çantasıyla\nKullanıcı: Kadın · Karışık\nAsistan: Kış kombini: kazak, mavi jean, siyah çizme, atkı ve omuz çantası seçtim.\n\nBilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- kazak (triko, )\n- mavi jean (pantolon, mavi)\n- siyah çizme (bot, siyah)\n- atkı (aksesuar, )\n- omuz çantası (canta, )\nKullanıcının yeni mesajı: çanta hariç hepsi güzel, çantayı değiştir",
+"cevir|e03": "Açık kombin (kadin): kazak, mavi jean, siyah çizme, atkı, omuz çantası\nMesaj: çanta hariç hepsi güzel, çantayı değiştir",
+"tam|e04": "Önceki konuşma:\nKullanıcı: günlük kombin jean ile\nKullanıcı: Kadın · Karışık\nAsistan: Kış kombini: kazak, mavi jean, siyah çizme ve atkı seçtim.\n\nBilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- kazak (triko, )\n- mavi jean (pantolon, mavi)\n- siyah çizme (bot, siyah)\n- atkı (aksesuar, )\nKullanıcının yeni mesajı: pantolon yerine etek olsa nasıl olur",
+"cevir|e04": "Açık kombin (kadin): kazak, mavi jean, siyah çizme, atkı\nMesaj: pantolon yerine etek olsa nasıl olur",
+"tam|e05": "Önceki konuşma:\nKullanıcı: iş için kombin\nKullanıcı: Kadın · Karışık\nAsistan: İş için şık kombin: siyah kumaş pantolon, beyaz klasik gömlek, siyah loafer ve siyah omuz çantası seçtim.\n\nBilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- siyah kumaş pantolon (pantolon, siyah)\n- beyaz klasik gömlek (gomlek, beyaz)\n- siyah loafer (ayakkabi, siyah)\n- siyah omuz çantası (canta, siyah)\nKullanıcının yeni mesajı: çok yaşlı gösterdi beni daha genç işi olsun",
+"cevir|e05": "Açık kombin (kadin): siyah kumaş pantolon, beyaz klasik gömlek, siyah loafer, siyah omuz çantası\nMesaj: çok yaşlı gösterdi beni daha genç işi olsun",
+"tam|e06": "Önceki konuşma:\nKullanıcı: akşam yemeği kombini\nKullanıcı: Kadın · Karışık\nAsistan: Şık kombin: midi elbise, topuklu ayakkabı ve omuz çantası seçtim.\n\nBilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- midi elbise (elbise, )\n- topuklu ayakkabı (ayakkabi, siyah)\n- omuz çantası (canta, )\nKullanıcının yeni mesajı: hepsi çok pahalı yarısı kadar olsun",
+"cevir|e06": "Açık kombin (kadin): midi elbise, topuklu ayakkabı, omuz çantası\nMesaj: hepsi çok pahalı yarısı kadar olsun",
+"tam|e07": "Önceki konuşma:\nKullanıcı: düğün için takım elbise, kravat kombini\nKullanıcı: Erkek · Karışık\nAsistan: Davet kombini: lacivert takım elbise, beyaz klasik gömlek ve siyah klasik ayakkabı; yanına lacivert kravat seçtim.\n\nBilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- lacivert takım elbise (takim, lacivert)\n- beyaz klasik gömlek (gomlek, beyaz)\n- siyah klasik ayakkabı (ayakkabi, siyah)\n- lacivert kravat (aksesuar, lacivert)\nKullanıcının yeni mesajı: kravat takmak zorunda mıyım, çıkar onu",
+"cevir|e07": "Açık kombin (erkek): lacivert takım elbise, beyaz klasik gömlek, siyah klasik ayakkabı, lacivert kravat\nMesaj: kravat takmak zorunda mıyım, çıkar onu",
+"tam|e08": "Önceki konuşma:\nKullanıcı: iş görüşmesi kombini gömlek\nKullanıcı: Erkek · Karışık\nAsistan: İş için şık kombin: gömlek, gri kumaş pantolon, siyah klasik ayakkabı ve siyah deri kemer seçtim.\n\nBilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- gömlek (gomlek, )\n- gri kumaş pantolon (pantolon, gri)\n- siyah klasik ayakkabı (ayakkabi, siyah)\n- siyah deri kemer (aksesuar, siyah)\nKullanıcının yeni mesajı: gömleğin rengini açık mavi yapalım",
+"cevir|e08": "Açık kombin (erkek): gömlek, gri kumaş pantolon, siyah klasik ayakkabı, siyah deri kemer\nMesaj: gömleğin rengini açık mavi yapalım",
+"tam|e09": "Önceki konuşma:\nKullanıcı: günlük kombin\nKullanıcı: Kadın · Karışık\nAsistan: Kış kombini: kazak, mavi jean, siyah çizme ve atkı seçtim.\n\nBilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- kazak (triko, )\n- mavi jean (pantolon, mavi)\n- siyah çizme (bot, siyah)\n- atkı (aksesuar, )\nKullanıcının yeni mesajı: aynısını erkek için de yap",
+"cevir|e09": "Açık kombin (kadin): kazak, mavi jean, siyah çizme, atkı\nMesaj: aynısını erkek için de yap",
+"tam|e10": "Önceki konuşma:\nKullanıcı: günlük kombin\nKullanıcı: Kadın · Karışık\nAsistan: Kış kombini: kazak, mavi jean, siyah çizme ve atkı seçtim.\n\nBilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- kazak (triko, )\n- mavi jean (pantolon, mavi)\n- siyah çizme (bot, siyah)\n- atkı (aksesuar, )\nKullanıcının yeni mesajı: ben 38 beden giyiyorum ayakkabı 37",
+"cevir|e10": "Açık kombin (kadin): kazak, mavi jean, siyah çizme, atkı\nMesaj: ben 38 beden giyiyorum ayakkabı 37",
+"tam|e11": "Önceki konuşma:\nKullanıcı: kış kombini botla\nKullanıcı: Erkek · Karışık\nAsistan: Kış kombini: kazak, mavi jean, kahverengi bot ve atkı seçtim.\n\nBilinenler: cinsiyet erkek, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- kazak (triko, )\n- mavi jean (pantolon, mavi)\n- kahverengi bot (bot, kahve)\n- atkı (aksesuar, )\nKullanıcının yeni mesajı: botu beğenmedim spor ayakkabı koy",
+"cevir|e11": "Açık kombin (erkek): kazak, mavi jean, kahverengi bot, atkı\nMesaj: botu beğenmedim spor ayakkabı koy",
+"tam|e12": "Önceki konuşma:\nKullanıcı: siyah kombin\nKullanıcı: Kadın · Karışık\nAsistan: Kış kombini: siyah kazak, siyah jean, siyah çizme ve atkı seçtim.\n\nBilinenler: cinsiyet kadin, bütçe yok, mevsim kış (Türkiye)\nMevcut kombin:\n- siyah kazak (triko, siyah)\n- siyah jean (pantolon, siyah)\n- siyah çizme (bot, siyah)\n- atkı (aksesuar, )\nKullanıcının yeni mesajı: siyahlar içinde kaldım biraz renk katsak",
+"cevir|e12": "Açık kombin (kadin): siyah kazak, siyah jean, siyah çizme, atkı\nMesaj: siyahlar içinde kaldım biraz renk katsak"
+}
+}
