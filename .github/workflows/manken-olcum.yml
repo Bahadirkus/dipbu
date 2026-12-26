@@ -11,6 +11,7 @@ on:
       tohum: { description: "Tohum farkları (ör. 0 100 200): aynı kombin her biriyle bir kez", required: false, default: "0" }
       maskesiz: { description: "1: ürün maskesi kullanılmaz (öncesi)", required: false, default: "" }
       kendinde: { description: "1: Kendinde gör düzeni (yüz panoda)", required: false, default: "" }
+      modeller: { description: "Aynı girdiyle karşılaştırılacak modeller (ör. flux-2-klein-4b flux-2-klein-9b); boş = canlıdaki", required: false, default: "" }
       en_cok: { description: "En çok üretim", required: false, default: "30" }
 permissions:
   contents: read
@@ -60,4 +61,5 @@ jobs:
           KENDINDE: ${{ inputs.kendinde }}
           MASKESIZ: ${{ inputs.maskesiz }}
           EN_COK: ${{ inputs.en_cok }}
+          MODELLER: ${{ inputs.modeller }}
         run: node tools/manken-testi/olcum.mjs

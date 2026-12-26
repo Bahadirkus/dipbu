@@ -36,13 +36,17 @@ const env = { MASKE_OKU: async img => process.env.MASKESIZ ? "" : MSK.get(img) |
   const j = await r.json().catch(() => null); if (!r.ok || !j || !j.result) throw new Error("HTTP " + r.status + " " + JSON.stringify(j && j.errors).slice(0, 200)); return j.result; } } };
 const yalniz = new Set(String(process.env.YALNIZ || "").split(/\s+/).filter(Boolean));
 const S = JSON.parse(fs.readFileSync(path.join(KOK, "tools/manken-testi", process.env.SET || "set-canta.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.id))
-  .flatMap(x => String(VAR ? "0" : process.env.TOHUM_EK || "0").split(/\s+/).map(e => +e ? Object.assign({}, x, { id: x.id + "+" + e, tohum: x.tohum + +e }) : x));
+  .flatMap(x => String(VAR ? "0" : process.env.TOHUM_EK || "0").split(/\s+/).map(e => +e ? Object.assign({}, x, { id: x.id + "+" + e, tohum: x.tohum + +e }) : x))
+  // MODELLER: aynı ürün, aynı girdi ve aynı tohum her modelle (ör. "flux-2-klein-4b flux-2-klein-9b"); canlıdaki modeli değiştirmez
+  .flatMap(x => (process.env.MODELLER || "").trim() ? process.env.MODELLER.trim().split(/\s+/).map(m => Object.assign({}, x, { id: x.id + "@" + m.replace(/^flux-2-/, ""), model: "@cf/black-forest-labs/" + m })) : [x]);
 for (const x of S) for (const u of x.urunler) if (u.maske) MSK.set(new URL(u.img).toString(), u.maske);
 const taban = {}, tamTaban = {}, KENDI = !!process.env.KENDINDE;   // KENDINDE=1: Kendinde gör'ün düzeni (yüz panoda, ürün yarım panoda); kişi yerine sabit manken
 const EKI = /KENDINDE_EK = "([^"]*)"/.exec(fs.readFileSync(path.join(KOK, "api/avatar.js"), "utf8"))[1]; let usd = 0, ok = 0;
 for (const c of ["kadin", "erkek"]) { const r = await fetch("https://dipbu-api.dipbu-app.workers.dev/manken/taban/" + c + "/" + M.TABAN_TOHUM[c] + ".jpg"); if (!r.ok) throw new Error("taban " + r.status);
   tamTaban[c] = new Uint8Array(await r.arrayBuffer()); taban[c] = await sharp(Buffer.from(tamTaban[c])).resize(378, 504, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer(); }
 console.log("istem sürümü " + M.ISTEM_SURUM + " · " + S.length + " kombin");
+// "ekle": denenen istem cümlesi, "length, fit and cut." sonrasına eklenir (canlıdaki istem değişmez)
+const EKLE = (x, s) => x.ekle ? s.replace("length, fit and cut. ", "$&" + x.ekle + " ") : s;
 const biri = async x => {
   try {
     const ist = M.mankenIstek({ cins: x.cins, urunler: x.urunler }, ["atki", "kemer"], 2, x.tek ? 1 : 2);   // tek: ürün sayfasındaki Kendinde gör (istemTek), sabit mankende
@@ -52,14 +56,15 @@ const biri = async x => {
     const yy = !KENDI ? null : x.tek ? { i: -1, yer: "Image 2" } : M.yuzYeri(P), yuz = yy ? await M.avatarYuzu(env, tamTaban[x.cins]) : null;
     const pano = butun => Promise.all(P.map((p, i) => M.pano(env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, DEN ? M.BAS_KIRP_GK : 0, butun)).concat(x.tek && yuz ? [M.pano(env, [{ veri: yuz, rol: "yuz" }])] : [])), B = VAR ? [] : await pano(); let den = 1;
     if (process.env.KURU) { B.forEach((b, i) => fs.writeFileSync(path.join(process.env.KURU, x.id + "-" + i + ".jpg"), b)); ok++; return; }   // yalnız panolar yazılır, model çağrılmaz
-    const f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(env, (x.tek ? M.istemTek(x.cins, P[0][0]) : M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : "")) + (yuz ? " " + EKI.replace("{yer}", yy.yer) : ""), [taban[x.cins], ...B], x.tohum, () => pano(1));
+    const t0 = Date.now(), f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(x.model ? { ...env, MODEL_MANKEN: x.model } : env, EKLE(x, x.tek ? M.istemTek(x.cins, P[0][0]) : M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : "")) + (yuz ? " " + EKI.replace("{yer}", yy.yer) : ""), [taban[x.cins], ...B], x.tohum, () => pano(1));
     den = f.deneme;
     const tam = adres(f.veri, "image/jpeg"), yakin = async rol => { const m = await sharp(Buffer.from(f.veri)).metadata(), [us, al, ya] = D.BOLGE[rol];
       return adres(await sharp(Buffer.from(f.veri)).extract({ left: Math.round(m.width * ya), top: Math.round(m.height * us), width: Math.round(m.width * (1 - 2 * ya)), height: Math.round(m.height * (1 - us - al)) }).resize({ width: 640 }).jpeg({ quality: 88 }).toBuffer(), "image/jpeg"); };
     if (DEN) console.log("DENET " + JSON.stringify({ id: x.id, rol: "ek", el: (x.fark || {}).ek || "", fark: D.ekCoz(await sorgu(D.tarifIstek({ rol: "ek" }, tam)), P.flat().map(u => u.rol)) || ["okunamadı"] }));
     if (DEN) await Promise.all(P.flat().map(async u => { const a = await D.gorselTarif(u, tam, yakin, sorgu), b = T.get(u); console.log("DENET " + JSON.stringify({ id: x.id, rol: u.rol, el: (x.fark || {})[u.rol] || "", fark: D.kiyas(u, a, b, P.flat().some(y => y.k === "pantolon")), a, b })); }));
     if (VAR) { ok++; return; }
-    usd += den * (4 * 0.000287 + (1 + B.length) * 0.000059); ok++;
+    const tek_ = /9b/.test(x.model || "") ? 0.015 + (1 + B.length) * 504 * 504 / 1048576 * 0.002 : 4 * 0.000287 + (1 + B.length) * 0.000059; usd += den * tek_; ok++;
+    console.log("SURE " + x.id + " " + ((Date.now() - t0) / 1000).toFixed(1) + " sn " + (den * tek_).toFixed(5) + " $");
     // Tek satır görsel: solda sonuç, sağda modele giden panolar
     const parca = [{ input: await sharp(Buffer.from(f.veri)).resize(390, 520).toBuffer(), left: 0, top: 0 }];
     for (let i = 0; i < B.length; i++) parca.push({ input: await sharp(Buffer.from(B[i])).resize(256, 256).toBuffer(), left: 394 + (i >> 1) * 260, top: (i % 2) * 260 });

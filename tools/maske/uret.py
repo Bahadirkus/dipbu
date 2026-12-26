@@ -9,6 +9,9 @@ from collections import Counter
 from urllib.parse import urlsplit
 UA = {"user-agent": "DipbuBot/1.0 (+https://dipbu.app)", "accept": "image/webp,image/*,*/*;q=0.8", "accept-language": "tr-TR,tr;q=0.9,en;q=0.8"}
 KOK = os.path.dirname(os.path.abspath(__file__)); BASLA = time.time(); BUTCE = float(os.environ.get("BUTCE_SN", "0") or 0); BEKLE = .5
+# Kesme yöntemi değişince: bu türlerin eski yöntemle çıkmış maskeleri de yeniden okunur (yenisi gelene kadar eskisi durur). Okunanların adı depodaki
+# yontem.json'da: { s: yöntem, a: ad başları }. Yöntem artırılırsa hepsi baştan okunur. 2: önü açık hırka, sweatshirt, gömlek; yelek; kürk yaka
+YONTEM, YENIDEN = 2, {"ceket", "mont", "triko", "sweat", "gomlek", "bluz"}
 
 
 def liste(kat): return [json.loads(s) for s in subprocess.run(["node", os.path.join(KOK, "liste.js"), kat], check=True, capture_output=True, text=True).stdout.splitlines() if s]
@@ -19,6 +22,14 @@ def depo_oku(d):
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         if re.fullmatch(r"[0-9a-f]{2}\.json", f): o.update(json.load(open(os.path.join(d, f), encoding="utf8")))
     return o
+
+
+def yontem_oku(d):
+    f = os.path.join(d, "yontem.json"); o = json.load(open(f)) if os.path.isfile(f) else {}
+    return set(o["a"].split()) if o.get("s") == YONTEM else set()
+
+
+def eksikler(l, var, yeni): return [x for x in l if x["a"] not in var or (x["k"] in YENIDEN and x["a"][:10] not in yeni)]
 
 
 def buyuk(u):   # api/manken.js buyukKaynak ile aynı: Worker'ın alacağı fotoğraf
@@ -45,8 +56,9 @@ def cek(u):
 
 def oku(kat, depo, cikti):
     sys.path.insert(0, KOK); from ayir import Ayirici
-    i, n = (int(x) for x in os.environ.get("PARCA", "0/1").split("/")); var = depo_oku(depo)
-    l = sorted((x for x in liste(kat) if x["a"] not in var and int(x["a"][:8], 16) % n == i), key=lambda x: x["a"])
+    i, n = (int(x) for x in os.environ.get("PARCA", "0/1").split("/")); var, yeni = depo_oku(depo), yontem_oku(depo)
+    # Hiç maskesi olmayan yeni ürünler önce
+    l = sorted((x for x in eksikler(liste(kat), var, yeni) if int(x["a"][:8], 16) % n == i), key=lambda x: (x["a"] in var, x["a"]))
     print(f"eksik {len(l)} fotoğraf (parça {i}/{n})", flush=True); A = Ayirici(); S, say, hata, Q = {}, Counter(), Counter(), queue.Queue(16)
     host = {}
     for x in l: host.setdefault(urlsplit(x["u"]).hostname, []).append(x)
@@ -72,8 +84,8 @@ def oku(kat, depo, cikti):
 
 
 def birlestir(kat, depo, dosyalar):
-    var = depo_oku(depo); [var.update(json.load(open(f))) for f in dosyalar]
-    gecerli = {x["a"] for x in liste(kat)}
+    var, yeni = depo_oku(depo), yontem_oku(depo); S = {}; [S.update(json.load(open(f))) for f in dosyalar]; var.update(S)
+    L = liste(kat); gecerli = {x["a"] for x in L}
     if len(gecerli) < 1000: sys.exit("katalog okunamadı, depo değiştirilmedi")
     o = {}
     for a in sorted(var): 
@@ -81,11 +93,13 @@ def birlestir(kat, depo, dosyalar):
     os.makedirs(depo, exist_ok=True)
     for i in range(256):
         with open(os.path.join(depo, f"{i:02x}.json"), "w") as f: json.dump(o.get(f"{i:02x}", {}), f, separators=(",", ":"))
+    yeni |= {a[:10] for a in S}; yeni = sorted({x["a"][:10] for x in L if x["k"] in YENIDEN} & yeni)
+    json.dump({"s": YONTEM, "a": " ".join(yeni)}, open(os.path.join(depo, "yontem.json"), "w"))
     n = sum(len(v) for v in o.values()); print(f"depo {n}/{len(gecerli)} fotoğraf, maskeli {sum(1 for v in o.values() for s in v.values() if s)}")
 
 
 if __name__ == "__main__":
     m, kat, depo, *k = sys.argv[1:]
-    if m == "plan": var = depo_oku(depo); e = sum(1 for x in liste(kat) if x["a"] not in var); n = 0 if not e else 4 if e > 5000 else 1; print(json.dumps([f"{i}/{n}" for i in range(n)]))
+    if m == "plan": var = depo_oku(depo); e = len(eksikler(liste(kat), var, yontem_oku(depo))); n = 0 if not e else 6 if e > 5000 else 1; print(json.dumps([f"{i}/{n}" for i in range(n)]))
     elif m == "oku": oku(kat, depo, k[0])
     elif m == "birlestir": birlestir(kat, depo, k)
