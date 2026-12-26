@@ -1,9 +1,9 @@
 /* Günün gönderilerini üretir: node tools/sosyal/uret.js <çıktı klasörü>
-   Veri yayındaki siteden okunur (VERI=<klasör> verilirse oradan: products.js, campaigns.js, gunun-kombini.js, manken-<cins>.jpg, gorsel/<sha1>.jpg).
+   Veri yayındaki siteden okunur (VERI=<klasör> verilirse oradan: products.js, campaigns.js, gunun-kombini.js, gorsel/<sha1>.jpg).
    Çıktı: gonderiler.json + <yuva>-1.jpg … ya da <yuva>.mp4 ve <yuva>-hikaye.jpg (yuva: erkek, kadin). Hiçbir yere göndermez (paylaşıma hazırlayan: paketle.js).
-   Gerekli: playwright-core (ya da playwright), Chrome, ffmpeg. KROM=<Chrome yolu>, FFMPEG=<ffmpeg yolu>, python3 (onnxruntime, scipy, pillow) ve KES_MODEL=<isnet-general-use.onnx>, GUN=YYYY-AA-GG ile başka gün, TUR=erkek|kadin|onayli (deneme: yalnızca o), DURUM=<durum.json>. */
+   Gerekli: playwright-core (ya da playwright), Chrome, ffmpeg. KROM=<Chrome yolu>, FFMPEG=<ffmpeg yolu>, GUN=YYYY-AA-GG ile başka gün, TUR=erkek|kadin|onayli (deneme: yalnızca o), DURUM=<durum.json>. */
 "use strict";
-const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawn, spawnSync } = require("child_process"), { once } = require("events");
+const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawn } = require("child_process"), { once } = require("events");
 const S = require("./sec"), T = require("./tasarim"), AYAR = require("./ayar"), ses = require("./ses"), { kayit } = require("./sayfa");
 const CIKTI = process.argv[2], VERI = process.env.VERI || "", SITE = "https://dipbu.app/data/", MANKEN = "https://dipbu-api.dipbu-app.workers.dev/manken", FPS = 30;
 const UA = { "user-agent": "DipbuBot/1.0 (+https://dipbu.app)" };
@@ -25,18 +25,11 @@ async function gorsel(u) {   // olmazsa null: o ürün gönderiden çıkar
     return veriAdres(await r.arrayBuffer(), t);
   } catch (e) { console.log("görsel alınamadı: " + e.message); return null; }
 }
-async function manken(G) {   // yalnızca hazır görsel (varsa: 1): üretim başlatmaz, hak harcamaz
-  if (VERI) return fs.readFileSync(path.join(VERI, "manken-" + G.cins + ".jpg"));
-  const j = await (await al(MANKEN, { method: "POST", headers: { "content-type": "application/json", origin: "https://dipbu.app" }, body: JSON.stringify({ cins: G.cins, varsa: 1, urunler: G.mnk }) })).json();
-  G.mankenAdres = j.resim || "";
-  return j.resim ? Buffer.from(await (await al(j.resim)).arrayBuffer()) : null;
-}
-// Mankeni zemininden ayırır (kes.py). Kesim güvenilir değilse null: o kombin paylaşılmaz
-function kes(jpg) {
-  const g = path.join(CIKTI, "manken.jpg"), c = path.join(CIKTI, "manken.png"); fs.writeFileSync(g, jpg);
-  const r = spawnSync("python3", [path.join(__dirname, "kes.py"), process.env.KES_MODEL || "", g, c], { encoding: "utf8" }); fs.unlinkSync(g); console.log((r.stdout || "").trim());
-  if (r.status === 3) return null; if (r.status !== 0) throw new Error("kes.py: " + (r.stderr || r.error || "").toString().slice(-600));
-  const v = veriAdres(fs.readFileSync(c), "image/png"); fs.unlinkSync(c); return v;
+// Kombinin sitedeki sayfası (dipbu.app/k/<no>) için: hazır "Mankende gör" görselinin adresi. Üretim başlatmaz, hak harcamaz; gönderide kullanılmaz
+async function sayfaGorsel(G) {
+  if (VERI || G.tur !== "kombin") return "";
+  try { return (await (await al(MANKEN, { method: "POST", headers: { "content-type": "application/json", origin: "https://dipbu.app" }, body: JSON.stringify({ cins: G.cins, varsa: 1, urunler: G.mnk }) })).json()).resim || ""; }
+  catch (e) { console.log("sayfa görseli yok: " + e.message); return ""; }
 }
 const hazirla = async (sy, html) => { await sy.setContent(html); await sy.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode())); if (window.yerles) window.yerles(); if (window.sar) window.sar(0); }); };
 
@@ -53,9 +46,8 @@ async function kaydirmali(tr, G) {
   await sy.close(); return { dosyalar };
 }
 async function video(tr, G) {
-  const jpg = await manken(G); if (!jpg) return { neden: "manken görseli henüz üretilmemiş" };
-  G.manken = kes(jpg); if (!G.manken) return { neden: "manken zemininden temiz ayrılamadı" };
-  for (const p of G.parca) p.veri = await gorsel(p.img);
+  for (const p of G.parca) p.veri = await gorsel(p.img.replace(/_size\d+x\d+(?=\.jpe?g$)/, "")) || await gorsel(p.img);   // Koton: adresteki ölçü silinince fotoğrafın büyüğü gelir
+  const yok = G.parca.filter(p => !p.veri); if (yok.length) return { neden: "fotoğrafı alınamadı: " + yok.map(p => p.b + " " + p.n).join(", ") };
   const sure = T.sureOf(G), wav = path.join(CIKTI, G.yuva + ".wav"), mp4 = path.join(CIKTI, G.yuva + ".mp4");
   ses(wav, sure, +G.gun.slice(8, 10));
   const sy = await tr.newPage({ viewport: { width: 1080, height: 1920 } }); await hazirla(sy, T.video(G));
@@ -85,7 +77,7 @@ async function video(tr, G) {
       G = null;
     }
     if (!G) { console.log("::warning::" + k + ": uygun gönderi yok"); continue; }
-    hazir.push({ yuva: Y.tur, tur: G.tur, acilis: G.acilis && G.acilis.ad, moda: G.moda || undefined, bicim: G.bicim, gun, saat: Y.saat, baslik: G.baslik, yazi: G.yazi, yapayZeka: G.yapayZeka, dosyalar: s.dosyalar, hikaye: await hikaye(tr, G), urunAdres: G.urunAdres, taki: G.taki, kombin: G.kombin, sayfa: kayit(G, G.no, G.mankenAdres), kapakSn: s.sure ? +(s.sure - 0.8).toFixed(1) : undefined });
+    hazir.push({ yuva: Y.tur, tur: G.tur, acilis: G.acilis && G.acilis.ad, moda: G.moda || undefined, bicim: G.bicim, gun, saat: Y.saat, baslik: G.baslik, yazi: G.yazi, dosyalar: s.dosyalar, hikaye: await hikaye(tr, G), urunAdres: G.urunAdres, taki: G.taki, kombin: G.kombin, sayfa: kayit(G, G.no, await sayfaGorsel(G)), kapakSn: s.sure ? +(s.sure - 0.8).toFixed(1) : undefined });
     durum = { ...durum, no: G.no, paket: { ...durum.paket, [k]: { no: G.no, tur: G.tur } } };   // ikinci gönderi kendi numarasını alır
     console.log("hazır: " + k + " · " + G.tur + " · " + s.dosyalar.join(", ") + (s.sure ? " · " + s.sure.toFixed(1) + " sn" : ""));
   }
