@@ -136,6 +136,8 @@
      seçilen, yoksa varsayılan). E-posta doğrulamasından önceki tek adresli kayıt bir kez bütünüyle silinir (Bahadır); yeni kayda dokunulmaz. */
   let ADR = load("ir-addr", null), adrSecili = "";
   if (!ADR || ADR.s !== 2 || !Array.isArray(ADR.l)) { if (ADR) try { localStorage.removeItem("ir-addr"); } catch (e) {} ADR = null; }
+  // ADR.on: mağazaların zorunlu kutularını kullanıcı adına işaretleme izni (1 verdi, 0 vermedi, yok: hiç sorulmadı, ilk ödemede sorulur). Adres formunda zorunludur (Bahadır, 26 Aralık)
+  if (ADR && ADR.on === undefined && ADR.l.some(a => a.onay === 1)) ADR.on = 1;
   const adrBul = id => (ADR && ADR.l.find(a => a.id === id)) || null;
   let addr = null;
   const adrSec = () => { addr = adrBul(adrSecili) || adrBul(ADR && ADR.v) || (ADR && ADR.l[0]) || null; };
@@ -349,10 +351,12 @@
   }
   /* Verilen izinler verildiği kadar kolay geri alınır (Profil > İzinlerim). Kapatınca Google betiği durur, çerezleri silinir. */
   const IZINLER = () => [["foto", "Fotoğraf çözümleme", "Kombin fotoğrafın için", !!load("ir-foto-izin", 0)]].concat(OLCUM ? [["olcum", "Çerezler", "Siteyi geliştirmek için", load("ir-consent", null) === "yes"]] : []);
-  const izinBolum = () => '<section class="section izin-bolum"><div class="p-card pr-grup">' + IZINLER().map(x => '<button class="fsr tog' + (x[3] ? " on" : "") + '" data-izin="' + x[0] + '" role="switch" aria-checked="' + x[3] + '"><span class="fsr-l">' + x[1] + "<small>" + x[2] + '</small></span><i class="sw" aria-hidden="true"></i></button>').join("") + "</div></section>";
+  const kutuSatir = () => ADR && ADR.on !== undefined ? [["kutu", "Mağazanın zorunlu kutuları", "Ödemeye giderken senin adına işaretlenir", ADR.on === 1]] : [];
+  const izinBolum = () => '<section class="section izin-bolum"><div class="p-card pr-grup">' + IZINLER().concat(kutuSatir()).map(x => '<button class="fsr tog' + (x[3] ? " on" : "") + '" data-izin="' + x[0] + '" role="switch" aria-checked="' + x[3] + '"><span class="fsr-l">' + x[1] + "<small>" + x[2] + '</small></span><i class="sw" aria-hidden="true"></i></button>').join("") + "</div></section>";
   function izinDegis(b) {
     const ac = b.getAttribute("aria-checked") !== "true";
     if (b.dataset.izin === "foto") save("ir-foto-izin", ac ? 1 : 0);
+    else if (b.dataset.izin === "kutu") { if (ADR) { ADR.on = ac ? 1 : 0; adrKaydet(); } }
     else {
       save("ir-consent", ac ? "yes" : "no"); const el = document.getElementById("consent"); if (el) el.remove();
       window["ga-disable-" + SITE.ga4] = !ac;
@@ -3248,7 +3252,19 @@
       adresIste(false, '<button class="btn block ghost" data-cart-only="' + esc(s) + '">Yalnızca sepeti doldur</button>');
       return;
     }
+    if (!sadece && ADR.on === undefined) { kutuSor(s); return; }
     Promise.all([drvSrc(), izleSrc()]).then(([src, izle]) => cartAutoGo(s, rows, src, !!sadece || !addrOk(addr), izle), () => toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."));
+  }
+  /* Mağazanın zorunlu kutuları için izin, ilk "Ödemeye geç"te bir kez sorulur: yalnız izni boş kalmış eski adreslerde (kutu isteğe bağlıydı,
+     görülmüyor, her mağazada ödemeden önce duruluyordu). Pencere yanıtsız kapanırsa mağazaya gidilmez, sonraki basışta yeniden sorulur. s boşsa sırayla öde */
+  function kutuSor(s) {
+    openSheet('<h2 id="sheet-t">Doğrudan ödeme ekranına gidelim mi?</h2><p>Mağazaların zorunlu aydınlatma ve sözleşme kutularını senin adına işaretleriz. Kart bilgin, siparişin son onayı ve isteğe bağlı izinler sende kalır.</p>' +
+      '<button class="btn accent block" data-kutu="1" data-kutu-s="' + esc(s) + '">İzin ver ve ödemeye geç</button><button class="btn line block" data-kutu="0" data-kutu-s="' + esc(s) + '">Kutuları ben işaretlerim</button>' +
+      '<p class="cnote">Bir kez sorulur. Profil > İzinlerim\'den değiştirebilirsin.</p>');
+  }
+  function kutuYanit(d) {
+    if (!ADR) return; ADR.on = d.kutu === "1" ? 1 : 0; adrKaydet(); closeSheet(true);
+    if (d.kutuS) { sira = null; cartAuto(d.kutuS); } else siraBasla();
   }
   /* Sırayla öde: sepetteki mağazalar tek düğmeyle arka arkaya açılır. Biri kapanınca sonucu ve "Sıradaki" düğmesi gelir.
      Kart ekranına gidenler önce, yalnızca sepeti doldurulanlar sonra. Ödeme görülmediği için hiçbir mağaza "ödendi" sayılmaz. */
@@ -3264,6 +3280,7 @@
       adresIste(true, '<button class="btn block ghost" data-sira-sepet>Yalnızca sepetleri doldur</button>');
       return;
     }
+    if (!sadece && ADR && ADR.on === undefined && l.some(s => !SEPET_YALNIZ[s])) { kutuSor(""); return; }
     sira = { l: l, i: 0, sadece: !!sadece }; cartAuto(l[0], sira.sadece);
   }
   function siraAlt() {       // mağaza ekranı kapanınca sonuç penceresinin altı
@@ -3286,8 +3303,8 @@
   function cartAutoGo(s, rows, src, sadece, izle) {
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
     const dm = Math.round(rows.reduce((t, r) => t + r.x.eff, 0) * 100) / 100;      // Dipbu'daki ürün tutarı
-    // Mağazanın zorunlu kutuları: yalnız adres formundaki ayrı kutu işaretliyse onun adına işaretlenir. O kutu gelmeden kaydedilen adreste izin yok sayılır, sürücü durup söyler
-    const onayVar = addr && addr.onay === 1 ? 1 : 0;
+    // Mağazanın zorunlu kutuları: yalnız kullanıcı izin verdiyse (kutuSor) onun adına işaretlenir, vermediyse sürücü durup söyler
+    const onayVar = ADR && ADR.on === 1 ? 1 : 0;
     const cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && addrOk(addr) ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
       addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
@@ -6687,9 +6704,14 @@
   let MANKEN_DURUM = null;   // { durum: "yukleniyor" | "tamam" | "hata", resim, hata, urunler, kullan }
   try { localStorage.removeItem("ir-manken"); } catch (e) {}   // eski sürümün yerel önbelleği (görseller sunucuda saklanıyor)
   // Mankene gidecek parçalar: giysi, dış giyim, ayakkabı ve çanta (takı ve aksesuar yok); fotoğrafı gösterilebilen ürünler
-  // Fotoğrafı sunucumuza verilmeyen mağazalar: Kendinde gör ve Mankende gör'de yok (api/manken.js ile aynı satır)
-  const GORSELSIZ = /(^|\.)(slazenger\.com\.tr)$/;
-  const gorselVar = u => { try { return !GORSELSIZ.test(new URL(u).hostname); } catch (e) { return false; } };
+  /* Fotoğrafı sunucumuza doğrudan verilmeyen mağazalar (api/manken.js DEPO_MAGAZA): fotoğraf dipbu.app/data/gorsel'den okunur. Orada olmayan ürünler
+     data/gorsel/eksik.js'te (yayında tools/gorsel-depo.js yazar). Liste inene kadar ve listedeki üründe düğme çıkmaz: basınca hep hata veren düğme olmaz. */
+  const DEPO_SUNUCU = /(^|\.)(slazenger\.com\.tr|hatemoglu\.com)$/; let EKSIK = null;   // null | "load" | Set
+  const gorselVar = (u, gevsek) => {   // gevsek: kombinde liste inene kadar parça var sayılır
+     try { u = new URL(u); } catch (e) { return false; } if (!DEPO_SUNUCU.test(u.hostname)) return true;
+    if (EKSIK === null) { EKSIK = "load"; const el = document.createElement("script"); el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/gorsel/eksik.js?v=" + Math.floor(Date.now() / 36e5);
+      el.onload = () => { el.remove(); EKSIK = new Set(window.GORSEL_EKSIK || []); soft(); }; el.onerror = () => { el.remove(); setTimeout(() => { EKSIK = null; }, 60000); }; document.head.appendChild(el); }
+    return EKSIK instanceof Set ? !EKSIK.has(u.toString()) : !!gevsek || !/slazenger/.test(u.hostname); };   // liste yokken Hatemoğlu eskisi gibi çalışır
   function mankenUrunleri(kb, src) {
     const l = [];
     kb.slotlar.forEach((sl, si) => {
@@ -6698,7 +6720,7 @@
       const ad = slotListe(sl, kb, src), x = ad[Math.min(sl.sec || 0, Math.max(0, ad.length - 1))], t = x && katCoz(x);
       if (aks) { r = x ? mnkAksRol(sl.pc.kategori, urunTS(x)[0]) : ""; if (!r || l.some(u => u.rol === r)) return; sira = 100 + MANKEN_AKS[r]; }
       // Aynı ürün iki parçada seçildiyse (ya da aynı fotoğraf) mankene bir kez gider; ikincisi "gösterilmeyen" notunda
-      if (t && t.img && /^https:\/\//.test(t.img) && gorselVar(t.img) && !l.some(u => u.img === t.img || (t.u && u.u === t.u))) l.push({ sira, rol: r, img: t.img, u: t.u, ad: t.n, b: t.b, k: sl.pc.kategori, si });   // si: panodaki parçanın sırası (gösterilmeyen notu)
+      if (t && t.img && /^https:\/\//.test(t.img) && gorselVar(t.img, 1) && !l.some(u => u.img === t.img || (t.u && u.u === t.u))) l.push({ sira, rol: r, img: t.img, u: t.u, ad: t.n, b: t.b, k: sl.pc.kategori, si });   // si: panodaki parçanın sırası (gösterilmeyen notu)
     });
     l.sort((a, b) => a.sira - b.sira);
     const giysi = l.filter(u => !MANKEN_AKS[u.rol]).slice(0, 6);
@@ -6911,7 +6933,7 @@
   const gkMankenUrunleri = G => { const l = [];
     G.parcalar.forEach(p => { let r = rolBul(p.pc), sira = MANKEN_ROL.indexOf(r);
       if (r === "aks" || r === "taki") { const a = norm(p.n || ""); r = mnkAksRol(p.pc.kategori, turStil(p.pc.kategori, a, a)[0]); sira = r ? 100 + MANKEN_AKS[r] : -1; }
-      if (sira < 0 || l.some(u => u.rol === r || u.img === p.img || (p.u && u.u === p.u)) || !/^https:\/\//.test(p.img || "") || !gorselVar(p.img)) return; l.push({ sira, rol: r, img: p.img, u: p.u, ad: p.n, b: p.b, k: p.pc.kategori }); });
+      if (sira < 0 || l.some(u => u.rol === r || u.img === p.img || (p.u && u.u === p.u)) || !/^https:\/\//.test(p.img || "") || !gorselVar(p.img, 1)) return; l.push({ sira, rol: r, img: p.img, u: p.u, ad: p.n, b: p.b, k: p.pc.kategori }); });
     l.sort((a, b) => a.sira - b.sira); const giysi = l.filter(u => !MANKEN_AKS[u.rol]).slice(0, 6);
     return giysi.some(u => /^(ust|alt|tek|takim)$/.test(u.rol)) ? giysi.concat(l.filter(u => MANKEN_AKS[u.rol])) : []; };
   // Görsel: bu cihazda gösterildiyse ya da başkası ürettiyse (varsa sorgusu üretim yapmaz, ücretsiz)
@@ -8692,7 +8714,7 @@
       inp("etk", "Adres adı <i>isteğe bağlı</i>", "text", "off", a.etk, ' maxlength="20" placeholder="Ev, İş…"') +
       (cok ? '<label class="fld-chk"><input type="checkbox" name="vars"' + ((a.vars === undefined ? id && ADR.v === id : a.vars) ? " checked" : "") + (id && ADR.v === id ? " disabled" : "") + "><span>Varsayılan adresim olsun</span></label>" : "") +
       '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazanın formuna adımı, e-postamı, telefonumu ve adresimi yaz.</span></label>' +
-      '<label class="fld-chk"><input type="checkbox" name="onay"' + (a.onay ? " checked" : "") + '><span>Mağazanın zorunlu aydınlatma ve sözleşme kutularını benim adıma işaretle. <i>isteğe bağlı</i></span></label>' +
+      '<label class="fld-chk"><input type="checkbox" name="onay"' + ((ADRES.t ? a.onay : id && ADR.on === 1) ? " checked" : "") + '><span>Doğrudan ödeme ekranına geçmek için mağazanın zorunlu aydınlatma ve sözleşme kutularını benim adıma işaretle.</span></label>' +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p>' + aydinlatma("adres") + "</form>" +
       (id ? '<section class="section"><div class="p-card pr-grup"><button class="p-row danger" data-addr-del="' + esc(id) + '"><span>Adresi sil</span></button></div></section>' : "") +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent block" data-addr-save>Kaydet</button></div></div>' };
@@ -8739,6 +8761,7 @@
     const mah = il ? ((window.ADRES_MAH || {})[il[0]] || {})[v.ilce] || [] : [];
     let [bad, err] = addrDenetle(v, iller, mah);
     if (!bad && !(f.elements.izin && f.elements.izin.checked)) { bad = "izin"; err = "Mağazanın formunu senin yerine doldurabilmemiz için izin kutusunu işaretle."; }
+    if (!bad && !(f.elements.onay && f.elements.onay.checked)) { bad = "onay"; err = "Adresin kaydedilmedi. Doğrudan ödeme ekranına geçebilmemiz için bu kutuyu da işaretle."; }
     const box = document.getElementById("addr-err");
     if (bad) {      // uyarı formun sonunda görünmüyordu: hatalı alanın içinde, altında yazar; sayfa oraya kayar, alan değişince kalkar
       const alan = f.elements[bad], et = alan && alan.closest("label");
@@ -8751,9 +8774,9 @@
       return;
     }
     if (box) box.hidden = true;
-    v.izin = 1; v.onay = f.elements.onay && f.elements.onay.checked ? 1 : 0; v.ilk = il[0];
+    v.izin = 1; v.ilk = il[0];
     const eski = adrBul(ADRES.id); if (!ADR) ADR = { s: 2, l: [], v: "", ep: [] };
-    v.id = eski ? eski.id : "a" + Date.now().toString(36);
+    v.id = eski ? eski.id : "a" + Date.now().toString(36); v.onay = ADR.on = 1;
     if (eski) ADR.l[ADR.l.indexOf(eski)] = v; else ADR.l.push(v);
     if (f.elements.vars && f.elements.vars.checked) { ADR.v = v.id; adrSecili = ""; }
     if (ADRES.sec) { adrSecili = v.id; ADRES.sec = 0; }
@@ -9513,7 +9536,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-ksekac],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-evet],[data-sip-hayir],[data-sip-sil],[data-sip-geri]";
+  const SEL = "[data-ksekac],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-kutu],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-evet],[data-sip-hayir],[data-sip-sil],[data-sip-geri]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -9763,6 +9786,7 @@
       return;
     }
     if (d.siraBasla !== undefined) { siraBasla(); return; }
+    if (d.kutu) { kutuYanit(d); return; }
     if (d.siraSepet !== undefined) { closeSheet(true); siraBasla(true); return; }
     if (d.siraSonraki !== undefined) { siraGit(1); return; }
     if (d.siraYeniden !== undefined) { siraGit(0); return; }

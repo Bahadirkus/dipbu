@@ -2,7 +2,7 @@ name: Ürün maskeleri
 # Mankende gör'de ürün fotoğrafındaki öteki giysiler çizilmesin diye her fotoğrafta yalnız satılan ürünün yeri çıkarılır (tools/maske/,
 # api/maske.js). Açık modeller GitHub'ın makinesinde çalışır: ücret yok, ürün başına elle iş yok. Ürün güncellemesi (feed.yml) her seferinde
 # başlatır; yalnız yeni fotoğraflara bakılır. Sonuç "urun-maske" dalına yazılır (tek commit, üzerine yazılır), sıradaki site yayınında
-# data/maske/ altına konur. İlk doldurma da kendiliğinden: eksik çoksa 4 makine, süre dolunca kalanı sonraki güncellemede.
+# data/maske/ altına konur. İlk doldurma da kendiliğinden: eksik çoksa 6 makine, süre dolunca kalanı sonraki güncellemede.
 on:
   workflow_dispatch: {}
   pull_request:   # bu dosyalar değişirse: kısa deneme (tek makine, 2 dakika), depoya yazılmaz

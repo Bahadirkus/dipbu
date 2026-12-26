@@ -4,6 +4,7 @@
    dalında saklanır; site yayınında data/gorsel/<mağaza>/ altına konur. Worker önce buraya bakar (api/manken.js gorselAl).
      node tools/gorsel-depo.js olc <katalog> [adet]          20 farklı görseli iste, durum kodlarını yaz (hiçbir şey saklamaz)
      node tools/gorsel-depo.js esitle <katalog> <depo>       eksikleri çek, katalogdan çıkanları sil, sayı ve boyutu yaz
+     node tools/gorsel-depo.js eksik <katalog> <depo>        depoda fotoğrafı olmayan ürünler: <depo>/eksik.js (yayında; o ürünlerde düğme çıkmaz)
    Dosya adı: sha1(görsel adresi) ilk 20 hane + ".jpg" (Worker aynı adı hesaplar). */
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto"), { execFileSync } = require("child_process");
 /* Mağaza ve kategori listesi tek yerde, Worker'da (api/manken.js): DEPO_MAGAZA'daki mağazalar (görsel sunucusu → mağaza kimliği) ve
@@ -31,14 +32,22 @@ function gorseller(katalog, MAGAZA) {
     const kat = m[2]; if (!KAT.has(kat) && kat !== "aksesuar" && kat !== "taki") continue;
     const c = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(katalog, f), "utf8"), c);
     const o = Object.values(c.window.KATALOG || {})[0]; if (!o) continue;
+    ekle(kat, o);
+  }
+  // Listede görünmeyen (daha ucuzu başka mağazada) ürün de favoriden ya da bağlantıdan açılır; ana listedeki fotoğraf adresi katalogdakinden farklı olabilir
+  const oku = (y, al) => { if (!fs.existsSync(y)) return; const c = { window: {} }; vm.runInNewContext(fs.readFileSync(y, "utf8"), c); al(c.window); };
+  oku(path.join(katalog, "gizli.js"), w => { for (const [an, o] of Object.entries(w.KATGIZLI || {})) { const [s, kat] = an.split("|"); if (s === MAGAZA) ekle(kat, o); } });
+  oku(path.join(katalog, "..", "products.js"), w => { for (const x of w.DEALS || []) if (x.s === MAGAZA && x.img && !(x.g || []).includes("cocuk") && katVar(x.p, x.n) && /^https:\/\//.test(x.img)) l.set(new URL(x.img).toString(), { kat: x.p, sayfa: x.u }); });
+  return l;
+  function katVar(kat, ad) { return KAT.has(kat) || ((kat === "aksesuar" || kat === "taki") && AKS.test(String(ad || ""))); }
+  function ekle(kat, o) {
     for (const r of o.r) {
       if (r[5] === "c") continue;   // çocuk ürünü mankende ve avatarda gösterilmez
-      if (!r[4] || (!KAT.has(kat) && !AKS.test(String(r[0] || "")))) continue;
+      if (!r[4] || !katVar(kat, r[0])) continue;
       const u = /^https?:/.test(r[4]) ? r[4] : o.ib + r[4], sayfa = /^https?:/.test(r[3]) ? r[3] : o.ub + r[3];
       if (/^https:\/\//.test(u)) l.set(new URL(u).toString(), { kat, sayfa });   // Worker'daki adresle aynı biçim (mankenIstek new URL)
     }
   }
-  return l;
 }
 async function iste(u, sorgu) {
   const t0 = Date.now(), c = new AbortController(), zt = setTimeout(() => c.abort(), 15000);
@@ -75,6 +84,11 @@ function kucult(b, hedef) {
     console.log(satir.join("\n")); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, satir.join("\n") + "\n");
     return;
   }
+  if (mod === "eksik" && depo) {
+    const l = MAGAZALAR.flatMap(m => [...gorseller(katalog, m).keys()].filter(u => !fs.existsSync(path.join(depo, m, ad(u))))).sort();
+    fs.mkdirSync(depo, { recursive: true }); fs.writeFileSync(path.join(depo, "eksik.js"), "window.GORSEL_EKSIK = " + JSON.stringify(l) + ";\n");
+    console.log("depoda fotoğrafı olmayan ürün: " + l.length); return;
+  }
   if (mod !== "esitle" || !depo) { console.log("kullanım: olc <katalog> [adet] | esitle <katalog> <depo>"); process.exit(2); }
   fs.mkdirSync(depo, { recursive: true });
   for (const f of fs.readdirSync(depo)) if (!f.startsWith(".") && !MAGAZALAR.includes(f) && fs.statSync(path.join(depo, f)).isDirectory()) fs.rmSync(path.join(depo, f), { recursive: true });   // listeden çıkan mağaza
@@ -86,16 +100,16 @@ async function esitle(katalog, depo, MAGAZA) {
   const klasor = path.join(depo, MAGAZA); fs.mkdirSync(klasor, { recursive: true });
   const ist = new Map(adresler.map(u => [ad(u), u])), var_ = new Set(fs.readdirSync(klasor).filter(f => f.endsWith(".jpg")));
   let silinen = 0; for (const f of var_) if (!ist.has(f)) { fs.rmSync(path.join(klasor, f)); silinen++; }   // katalogdan çıkan ürünün görseli silinir
-  let cekilen = 0, hata = 0, kalan = 0; const hatalar = {};
+  let cekilen = 0, hata = 0, kalan = 0, red = 0; const hatalar = {};
   for (const [f, u] of ist) {
     if (var_.has(f)) continue;
-    if (BUTCE && Date.now() - BASLA > BUTCE) { kalan++; continue; }
-    const r = await iste(u);
+    if (red >= 10 || (BUTCE && Date.now() - BASLA > BUTCE)) { kalan++; continue; }   // art arda 10 ret: mağaza istemiyor, bu çalıştırmada bir daha istenmez
+    const r = await iste(u); red = r.b ? 0 : [401, 403, 406, 429, 503].includes(r.durum) || r.durum === 200 ? red + 1 : red;   // 200 ama görsel değil: doğrulama sayfası
     if (r.b) { try { kucult(r.b, path.join(klasor, f)); cekilen++; } catch (e) { hata++; hatalar.kucultme = (hatalar.kucultme || 0) + 1; } }
     else { hata++; hatalar[r.durum] = (hatalar[r.durum] || 0) + 1; }
     await bekle(BEKLE);
   }
   const dosyalar = fs.readdirSync(klasor).filter(f => f.endsWith(".jpg")), bayt = dosyalar.reduce((s, f) => s + fs.statSync(path.join(klasor, f)).size, 0);
-  const ozet = MAGAZA + ": depoda " + dosyalar.length + " görsel, " + (bayt / 1048576).toFixed(1) + " MB (ortalama " + Math.round(bayt / Math.max(1, dosyalar.length) / 1024) + " KB) · bu çalıştırmada çekilen " + cekilen + ", silinen " + silinen + ", alınamayan " + hata + (hata ? " " + JSON.stringify(hatalar) : "") + (kalan ? " · süre doldu, sonraki güncellemeye kalan " + kalan : "");
+  const ozet = MAGAZA + ": depoda " + dosyalar.length + " görsel, " + (bayt / 1048576).toFixed(1) + " MB (ortalama " + Math.round(bayt / Math.max(1, dosyalar.length) / 1024) + " KB) · bu çalıştırmada çekilen " + cekilen + ", silinen " + silinen + ", alınamayan " + hata + (hata ? " " + JSON.stringify(hatalar) : "") + (red >= 10 ? " · MAĞAZA REDDEDİYOR, duruldu" : "") + (kalan ? " · süre doldu ya da duruldu, sonraki güncellemeye kalan " + kalan : "");
   console.log(ozet); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, ozet + "\n");
 }

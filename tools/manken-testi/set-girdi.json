@@ -1,0 +1,512 @@
+[
+{
+"id": "s1",
+"cins": "erkek",
+"tohum": 501,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2025/06/20/3097135/09304d81-4bec-4680-9044-73ce0b8cefff_size870x1142.jpg",
+"ad": "Erkek Şardonlu Uzun Kollu Bisiklet Yaka Arkası Baskılı Sweatshirt",
+"m": "Koton",
+"k": "sweat",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,272,182,969,827,79,96,AP//////////////////////////////iwFOCDkWOBc4FzcYNxk1GjUaNBokAg4bIwQMHCIFCxwiBwkdIQoFIB4MBCEbEQEiCAYIOQhHCEcIPw=="
+}
+]
+},
+{
+"id": "s2",
+"cins": "erkek",
+"tohum": 501,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2025/06/20/3097135/c0fdec47-d419-43ac-a4bd-bf347962a90f_size870x1142.jpg",
+"ad": "Erkek Şardonlu Uzun Kollu Bisiklet Yaka Arkası Baskılı Sweatshirt",
+"m": "Koton",
+"k": "sweat",
+"rol": "ust",
+"o": "https://www.koton.com"
+}
+]
+},
+{
+"id": "s3",
+"cins": "erkek",
+"tohum": 501,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2025/06/20/3097135/c0fdec47-d419-43ac-a4bd-bf347962a90f_size870x1142.jpg",
+"ad": "Erkek Şardonlu Uzun Kollu Bisiklet Yaka Arkası Baskılı Sweatshirt",
+"m": "Koton",
+"k": "sweat",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,125,190,875,750,1,1,"
+}
+]
+},
+{
+"id": "m1e",
+"cins": "kadin",
+"tohum": 601,
+"tek": 1,
+"urunler": [
+{
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/11/19/828963/bc440dd9-5f1b-4685-9f0d-4defeda5a6f9.jpg",
+"ad": "Açık Gri 100% Pamuk Crop Gap Logo Bisiklet Yaka Hırka",
+"m": "",
+"k": "triko",
+"rol": "ust",
+"o": "",
+"maske": "750,1000,442,350,550,657,25,96,AP///////////2k="
+}
+]
+},
+{
+"id": "m1y",
+"cins": "kadin",
+"tohum": 601,
+"tek": 1,
+"urunler": [
+{
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/11/19/828963/bc440dd9-5f1b-4685-9f0d-4defeda5a6f9.jpg",
+"ad": "Açık Gri 100% Pamuk Crop Gap Logo Bisiklet Yaka Hırka",
+"m": "",
+"k": "triko",
+"rol": "ust",
+"o": "",
+"maske": "750,1000,168,292,794,748,96,93,QgNcBzsDGws2BBkQMQcVFSgTDRolFA0bIhYNHB4ZDR0cGwweGhwLHxkdCyAYHQsgFx4LIBYgCiEVIAohFCEKIRQhCSMSIgkjEiMIIxEkByQRJAckESQHJQ8lBiYPJQYmDicEJw4nBCcOJwMoDicDKA4nAygNKAMpDCgCKgwpASoLVQtWClYJVwlXCVcIWAgQA0UHEARFBxAERQcPBkUFEAZFBQ8HRQQQB0UEDwhFAxAJRAMPCkUBEApFAQ8LVQxTDVIOUg5EAQ0ORAEODkMBDg4TAS8BDw0TAS8CDg0SAjABDg0SAy4CDwsTAy4DDgsSBC4DDgsSBC4DDgoTBS0DDgkUBS0EDQgVBS0EDgcVBS0EDggUBiwFDgcTBysGDggSBysGDggSBysHDgcSBysHEAURCSoIDwURCSoIEAQQCikJEAQQCikKDwQQCgQIHQsRMRMLDjgPDAw5Dg4JOw4OCDwODgg9DQ4HPwwQBUAKEwNAChQBQgdaBFwDXQJr"
+}
+]
+},
+{
+"id": "m2e",
+"cins": "kadin",
+"tohum": 602,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/12/07/3287942/1dda0784-746a-4fa6-8580-42c66947a844_size870x1142.jpg",
+"ad": "Kadın Uzun Kollu Çıkarılabilir Suni Kürk Yaka Fermuarlı Triko Hırka",
+"m": "Koton",
+"k": "triko",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,496,364,583,428,96,93,FwNdBVsFWAwxCRoMMQkaDDEJGg8rDBoQKg0ZECoNFhscExYbHBMWGxwTFiMMHRQlCh0UJQodEk4STwVdA10D/34CXgJeA10DXQNdA10EXARcBloGWgZaBloJVwlVC1UOUQ9RD1EQBAhEEgIJQRQCCUEUAQw/Ij0jPSM9IzslOiY6JjopNio2KjYqNCw0LDQsMy0zLTMuMDIuMi4yLTMtMy00KjgnOSc5JzklOyU7JTskPCQ9Iz8fQR5CHkIeQh1DHUMdRhpGGkYYSBdJF0kVTBRMFE0SIA=="
+}
+]
+},
+{
+"id": "m2y",
+"cins": "kadin",
+"tohum": 602,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/12/07/3287942/1dda0784-746a-4fa6-8580-42c66947a844_size870x1142.jpg",
+"ad": "Kadın Uzun Kollu Çıkarılabilir Suni Kürk Yaka Fermuarlı Triko Hırka",
+"m": "Koton",
+"k": "triko",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,355,312,680,576,90,96,AP//////////////////////////////////0g5EFkQWRBZEFkQXQxdDF0QWRBhDF0MXQxg1AwoYCTAIGQkwCBoIMQcaBzMGGwY0BBwFNgMdAzcCCQ=="
+}
+]
+},
+{
+"id": "m3e",
+"cins": "kadin",
+"tohum": 603,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/09/07/3303939/e71a987c-8ed3-4de7-b796-14061fb25d65_size870x1142.jpg",
+"ad": "Kadın Üç İplik Şardonlu Arkası Melek Baskılı Kanguru Cepli Fermuarlı Kapüşonlu Oversize Sweatshirt",
+"m": "Koton",
+"k": "sweat",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,427,198,604,394,66,96,HgU6CC4ULRUtFS0VLRUsFiwWLBYtFS0ULhQvEy8TMBIwEjASEQMcEhAEHBIQBRoTDwYZFA8GGRQPBhkVDQgXFgwJFxcLCRcXCgoXGAkKFhkIDA40DjQONQ01DDYMNgw3CzcLNws4CjgKOAo4CjgKOAo4CjgKOAo4CjgKOAo4CjgKOAo4CjgKOAo4CjkJOQk5CTsHOwc7BzwGPAY8BT0FPgQ+BD4EPgQ+BD4EPgM/Az8DQAJAAj8DPwM/AkACQAJBAf9JAUADPwQ+CDoNNB0lLxIE"
+}
+]
+},
+{
+"id": "m3y",
+"cins": "kadin",
+"tohum": 603,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/09/07/3303939/e71a987c-8ed3-4de7-b796-14061fb25d65_size870x1142.jpg",
+"ad": "Kadın Üç İplik Şardonlu Arkası Melek Baskılı Kanguru Cepli Fermuarlı Kapüşonlu Oversize Sweatshirt",
+"m": "Koton",
+"k": "sweat",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,314,158,785,533,92,96,MwJZBlYHVQlTC1ENTw5NECoFHREpBR0TJgYdFSQGHhUiBx4WIQceFx8IHhgdCh0aGwwbGhoNGxsZDRscFw4bHRYOHB0UDxweEw8cHxIQGyAQERwgDxIbIQ0TGyIMExsjCxIdIwoSHSQJEh0lBxMdJQcTHSYGEx0mBhMdJwUTHScEFB0nBBQdJwQUHScEFB0mBRQeJAYUHiQFFR8iBhUfIQcVHyAIFSAeCRUgHAsVIBsMFSAbCxUhGgwVIRkNFSEYDhUhFw8VIRURFSEUEhQkERMUJQ8UFCYNFRQmDRQVJwwUFScMFBUoCxQVKAsUFScMFBQoDBQVJg0UFSUOFBQmDhQUJg4UFCYOFBQmDhQUJg4UFCYOFBQmDhQUJg4UEycOFBMoBBwUSBNKEkoSShJKEkoSShJKEkoSSg5OC1ELUQtSClMJUwlTCVMHUg=="
+}
+]
+},
+{
+"id": "m4e",
+"cins": "erkek",
+"tohum": 604,
+"tek": 1,
+"urunler": [
+{
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/05/12/793687/dfd6f893-75f7-4088-b0ca-4612286eb9bd.jpg",
+"ad": "Ekru Relaxed Camp Yaka Gömlek",
+"m": "",
+"k": "gomlek",
+"rol": "ust",
+"o": "",
+"maske": "750,1000,426,288,543,706,20,96,AP+lCAkLCQsJCwkKCgoKCgoKCgoKCgkLCQsJCwkLCQsJCgoKCgoKCgsJCwkLCAwIDAgMCAwIDAcNBw0HDQcNBw0HDQcNBw0HDQYOBg0HDQcNBw0HDQcNBw0HDQcNBg4GDwUPBBAEEAQQBBAEEAQQBBAEEAQQBA8FDwUPBQ8FDwUPBQ8FDwUPBQ8FDwUPBQ8FDwUPBQ8FDwUPBA=="
+}
+]
+},
+{
+"id": "m4y",
+"cins": "erkek",
+"tohum": 604,
+"tek": 1,
+"urunler": [
+{
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/05/12/793687/dfd6f893-75f7-4088-b0ca-4612286eb9bd.jpg",
+"ad": "Ekru Relaxed Camp Yaka Gömlek",
+"m": "",
+"k": "gomlek",
+"rol": "ust",
+"o": "",
+"maske": "750,1000,200,240,772,650,96,92,JwFZAQQCGAI9CRgDOQwYBTQPGAcwERgILBQYCicXGAslGRcNIRsXDh8cFw8dHhUSGh8VExghExYWIRIYFCISGRIjERsRJBAcECQPHg8kDSAOJQ0hDSYMIQ0mDCENJgwiCycMIgsoCiMLKAokCigJJQooCSYJKAkmCCkJJggpCSYIKQgnByoIJwcqCCgGKQkoBikJKAYpCSgGKQkoBSoJKAUqCSgFKgkoBSoJKAUqCSgFKgkoBCoKKAQqCigEKgooBCoKKAQqCigDKwooAyoLKAMqCygCKwwoASsMKAErDCgDKQwoAygMKQMoDCoCKAwqAycMKgQmDCoGJAwqCCIMKg8aDSgRGg0kFRoNIhcaDSAZGg0dHBoNHB0aDRwdGg0cHRoOGx0aDhseGQ4bHhgPGx4YEBoeFxIZHhcSGR4XEhkeFxIZHhcSGR4XEhkeFxAbHg4BCBEaHg4DBRQYHwIIAgQFFBgpAgQFFRcqAQcCFhYqAQcCGgUECSoCMQIrAUM="
+}
+]
+},
+{
+"id": "m5e",
+"cins": "kadin",
+"tohum": 605,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/11/19/3249382/2385afc4-3c6d-48c9-a6ba-37d41205fca6_size870x1142.jpg",
+"ad": "Kadın Yün Karışımlı Dik Yaka Uzun Kollu Fermuarlı Triko Hırka",
+"m": "Koton",
+"k": "triko",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,451,189,558,433,32,96,AP///////////////ww="
+}
+]
+},
+{
+"id": "m5y",
+"cins": "kadin",
+"tohum": 605,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/11/19/3249382/2385afc4-3c6d-48c9-a6ba-37d41205fca6_size870x1142.jpg",
+"ad": "Kadın Yün Karışımlı Dik Yaka Uzun Kollu Fermuarlı Triko Hırka",
+"m": "Koton",
+"k": "triko",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,307,180,682,532,78,96,GwNLAxcDMAQXBS0FFwwgCxcPGQ8XERURFxIUERYTExMVExMTFBQSFBQVERQTFhAWEhcPFhEYDhcRGA4YDxkOGA8ZDRkPGgwaDRsMGg0bCxsNGwscCxwLHAsdCR0LHQkeCR4JHgkeCR4JHggfCR4IHwgfCCAHHwggByAGIQcgBiEHIAYhByAGIgUhBiIFIQUjBSEFIwUiBCMFIgQkAyMEJAMjAyUCJAMmASQDJgEkAyYBJANLA0sCTAJMAU0BTQFNAU0BqgJMAkwCSwNLA0sDSwNLA0sDSwNLAj8BTQEMAz4BDQc5AgsMCgYlAgskHQILKRgCCy4BBQ0CCzQNAwo0DQMKNA0DCjQNAwo0DQQJNA0ECTQNBAozDQQKMw0ECjMNBQY3DAUEOQwGAzkMBgI6C0MLQwtDC0MLQwtDC0MLRAlMAgI="
+}
+]
+},
+{
+"id": "m6e",
+"cins": "erkek",
+"tohum": 606,
+"tek": 1,
+"urunler": [
+{
+"img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/09/21/930250/f5a9b3dd-da9c-41ec-adf5-f4e99db3f2a5.jpg",
+"ad": "Yumuşak Dokulu Örgü Hırka",
+"m": "",
+"k": "triko",
+"rol": "ust",
+"o": "",
+"maske": "769,1000,410,234,610,509,54,96,MgE1AjQDMgQyBDEFAwEtBgICKwcBBSgIAQYmCQEIIxUfGB4bGCETKwP/JwI0AjQCNAI0AjQCNAMzAzIEMgQyBDEFMQUxBjAGLwcvCC4ILggtCS0JLQksCiwLKwsrDCkNKQ0oDycPJw8mECYRJREkEiQTIhQiFCIUIRUhFiAWHxgeGB4YHRocGhsbGh0ZHRgeGB8WIBYhFCITJBIkESURJg8nDygNKQwqDCoLLAosCi0ILgcvBzAGMAUxBTEFMQUxBB0="
+}
+]
+},
+{
+"id": "m6y",
+"cins": "erkek",
+"tohum": 606,
+"tek": 1,
+"urunler": [
+{
+"img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/09/21/930250/f5a9b3dd-da9c-41ec-adf5-f4e99db3f2a5.jpg",
+"ad": "Yumuşak Dokulu Örgü Hırka",
+"m": "",
+"k": "triko",
+"rol": "ust",
+"o": "",
+"maske": "769,1000,137,220,798,851,77,96,HwNHBRUBLwgVAisLFQQoDBYEJQ0XBiEPFwgdERcJGhMXCxcUFwwVFRcNExYXDhEXFw8QFxYRDhkVEg0ZFRMLGhUTChsVFAkbFBUJGxQVCB0TFgcdEhcHHRIXBh8RFwYfEBgGHxAYBh8QGAUhDhkFIQ4ZBSEOGQQjDBoEIwwaBCMLGwMlChsDJQkcAyUIHQMmBx0CJwYeAigFHgIoBB8CKAQfAikCIAIpAiEBKQIhAksDSgNKA0oESQRJBUgFSAZIBUgFSAZHBkYIRApDCgIDPg8/Dj8OPw4/DkANPw4/Dj4PPg8+Dz4PPw4+ED0QPRA9ED0QPRA9ED0QFAICAyERDwwXAwUUDQ4WHAwPFh0JERY3FTgVORQ5FDkTOhI7EjwQPQ8+DEEGGw=="
+}
+]
+},
+{
+"id": "m7e",
+"cins": "kadin",
+"tohum": 607,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/09/05/3279074/73d38dcd-e3ef-4062-9de9-800b3ab560d8_size870x1142.jpg",
+"ad": "Kadın Uzun Kollu Düğmeli V Yaka Çizgili Triko Hırka",
+"m": "Koton",
+"k": "triko",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,447,204,537,413,32,96,AP///////////////ww="
+}
+]
+},
+{
+"id": "m7y",
+"cins": "kadin",
+"tohum": 607,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/09/05/3279074/73d38dcd-e3ef-4062-9de9-800b3ab560d8_size870x1142.jpg",
+"ad": "Kadın Uzun Kollu Düğmeli V Yaka Çizgili Triko Hırka",
+"m": "Koton",
+"k": "triko",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,338,198,657,519,73,96,NQk3GRoFEBsXBw8dEA0PHg4PDx0NEA8eChIPHgkUDx0JFA8dCRUPHAgWDxwIFg8cCBcOGwkYDRsIGQ0bCBoLHAgbChwIGwkdCBwIHQgdBh4IHQYdCB8EHggfBB4IIAMeCEAJQAhBCEEIQAlACT8KPwo+Cj8KPgs9DDwNPA08DTwNPA08DTwNPA08DD0MPQw9DD0MPA0iAhgMIgMYDCIEFwwiBBcMIQUXDCEFFwwgBhYNIAcVDR8IFQ0fCRQNHwkUDR4KFA0dCxQNHQsUDR0LFA0cDBQMHQwVCx0NFAsdDRQLCwYLDhQLCgsHDhQLCiELBQIMCj8KPwlACUAJQAhBCEEIQQhBCEEIQQhBB0IHQgdCB0IHQgdCB0IIQAlACEECRw=="
+}
+]
+},
+{
+"id": "m8e",
+"cins": "kadin",
+"tohum": 608,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/11/23/3343362/edb97b79-f31b-4830-915a-b4a55cd8f131_size870x1142.jpg",
+"ad": "Kadın Rahat Kalıp Şardonlu Polo Yaka Yarım Fermuarlı Spor Sweatshirt",
+"m": "Koton",
+"k": "sweat",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,371,154,620,384,79,96,AP///////////////////////////////8gHRQpFCkQLRAtEC0UKRQpFCkUKGB0QChImDAsNLQoLCTEKCwc1BAMCCgU5AhACRQ=="
+}
+]
+},
+{
+"id": "m8y",
+"cins": "kadin",
+"tohum": 608,
+"tek": 1,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/11/23/3343362/edb97b79-f31b-4830-915a-b4a55cd8f131_size870x1142.jpg",
+"ad": "Kadın Rahat Kalıp Şardonlu Polo Yaka Yarım Fermuarlı Spor Sweatshirt",
+"m": "Koton",
+"k": "sweat",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,284,144,695,443,96,92,AP//////////////////////////////////////XQoPMw0RDzMMEg40DBIONAsTDTULEw01CxQLPgMUC1ULVQtVClYKVglXCUw="
+}
+]
+},
+{
+"id": "m9e",
+"cins": "kadin",
+"tohum": 609,
+"tek": 1,
+"urunler": [
+{
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/09/22/816034/3acd68f0-5f03-424c-a804-ea83d361e956.jpg",
+"ad": "Siyah Relaxed Crop Puffer Şişme Yelek",
+"m": "",
+"k": "mont",
+"rol": "dis",
+"o": "",
+"maske": "750,1000,173,230,827,890,71,96,LwJFAywBFgUpBBQHKAUSCScIDwknCQ4JJwkNCyYKDA0kCgwRHQ0MEhkRCxMUFQoUExYKFREXChUQGAoVEBgKFRAYChYPGAoWDxgJGA4YCRgOGAkYDRkIGgwZCBoMGQgaCxoIGgsaCBoLGwcaCxsIGgobCBoKGwgaChsIGgobCRkJHAkZCRwJGQkbChoIGwoaCBsKGggbCxkHHAsZBxsMGQcbDBoGGw0ZBhoOGQYaDhkGGg4aBRoOGgUaDhoEGw4aBBsOGgQaDxoEGg8bAxoPGwMaDxsDGhAaAxoQGgIaERoCGhIZAhoSGQIaEhgDGhMWBBkUFgQZFBUFGRQVBRkUFAYYFRQGGBUUBhkTFAcYFBQGGRIWBhgQGAcYERYIGBEBBBAJGBYQCRgXDgoXGA4KFxkMCwkDCxoLCwgLBBoKDAgNARwJDAgrBw0IKwYOCCwFDggtAw8ILQIQCD8IPwg/CD8IPgk+CT4JPgk+CT4HQA=="
+}
+]
+},
+{
+"id": "m9y",
+"cins": "kadin",
+"tohum": 609,
+"tek": 1,
+"urunler": [
+{
+"img": "https://8f7eaa-gap.akinoncloudcdn.com/products/2026/09/22/816034/3acd68f0-5f03-424c-a804-ea83d361e956.jpg",
+"ad": "Siyah Relaxed Crop Puffer Şişme Yelek",
+"m": "",
+"k": "mont",
+"rol": "dis",
+"o": "",
+"maske": "750,1000,240,230,751,729,74,96,NQJIBEUGJAIeBiMFGwgiBhkKIAgXDB8LFAwfDBMNHg0RDh4NERAcDhASGg4PFxYODxgPFA8ZDBcOGgYcDhoEHg4bAiANGwIgDRsCIA0bAiANGwIfDhoCIA0bAiANGwIgDRsCIAwcAiAMHAMfCx0DHgwcBB8LHAQfCxwEHwscBB8LHAQgChwFHwobBh8KGwYfChsGHwsaBh8LGgYfCxoGHwsaBh8MGQYfDBoFHw0ZBR8NGQUfDRkFHw0ZBR4OGQYdDhkGHQ4ZBhwPGQUdDxkFHRAYBRwRGAUcERgFHBEYBRwSFwUcEhcFGxMXBRsTFwUbExcFGxMXBRsTFwQcExgDHBMYAxwTFwQbFBYFGxQWBRsUFQYbFBUGGxUUBhsVEwcaFhMGGxcRBxsXEAgbFxAIGxgPCBoZDgkaGQ4JGhoNCRoaDQkZGwwKGRsMChkbCwsZGwoMGRsKDBgcCA4ZGgkOGhkIDxgaCA8ZGQgQGBQMEhgWCRMYFgcVGBYFFw=="
+}
+]
+},
+{
+"id": "m10e",
+"cins": "kadin",
+"tohum": 610,
+"tek": 1,
+"urunler": [
+{
+"img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/09/10/924548/656a07cc-ef6f-46ef-acb3-8b421c9b062b.jpg",
+"ad": "Jaeger Yün Karışımlı Kontrast Yakalı Kaban",
+"m": "",
+"k": "mont",
+"rol": "dis",
+"o": "",
+"maske": "769,1000,381,192,818,567,86,96,FAJSBU8HTggOAxwEHAkMCQkCDQUbCQsLCAMMBxkKCQwIBAsIFwsHDQgGCQkXCwYOCAcICRYMBQ8ICAcKFSAICQULFCEIGRMiCBkTIggaESIJGhEiChoPIwoaDyMKGg4kChsNJAobDCUKHAomChwKJQsdCCYLHQgmCx4GJwseBSgMHQQpDB4DKQweAygNHgMoDR8BKQ4eASkOHgEpDkgORw9HD0cQRhAeASYRHgEmER4BJhEeAiURHgIlER0DJBMcAyQTHAMjFBwEIhQcBCIUHAQiFBwFIBUcBSAVHAUgFRsHHxUbBx4XGggdGBgJHRgYChwYFwsbGhUMGxoVDRoaFA8YGxQPGBwTDxgcEhAYHBERFx0RERceDxIXHg8SFh8OExYfDhMWHw0UFSEMFBQiCxUUIgsVESULFRAmCxUPKAoVDygKFQ8oChUOKgkVDioJFQ0rCRUNKwkVDSwIFQwtCBUMLQgVCy4IFQsvBxYKLwcYBzAHGgUwBxsEMAdQBlAGUAVRAw8="
+}
+]
+},
+{
+"id": "m10y",
+"cins": "kadin",
+"tohum": 610,
+"tek": 1,
+"urunler": [
+{
+"img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/09/10/924548/656a07cc-ef6f-46ef-acb3-8b421c9b062b.jpg",
+"ad": "Jaeger Yün Karışımlı Kontrast Yakalı Kaban",
+"m": "",
+"k": "mont",
+"rol": "dis",
+"o": "",
+"maske": "769,1000,381,117,818,567,72,96,DC4aLhouGi4aLhouGi4aLhouGi4aLhouGi4aLhouGi4aLhouGi8ZMRcyFjMUNRI2EjYROBA4DzkOHQgWDR0IFgweCBcLHgkWCh8JFwkfCRcIHwoXByAKGAYgChgFIQoYBCIKGQMiChkDIgoaASILGgEiDBkBIgw8DDwMOw07DhkBIA4ZASAOGQEgDhkBHw8ZAR8PGAMeEBcDHREXAx0RFwQcERcEHBEXBBsSFwUaEhcFGhIWBhoTFQcZExQIGBUTCRcVEgoXFRILFRYRDBUXEAwUGA8NFBgPDRQYDg4UGQ0OFBkMDxMaDA8TGgsQEhsKEREdCRERHQkRDiAJEQ4gCRENIQkRDSIIEQwjCBEMJAcRCyUHEQslBxELJQcRCiYHEgknBhIIKAYUBigGFgQoBhgBKgVDBUMERAMM"
+}
+]
+},
+{
+"id": "k1y",
+"cins": "kadin",
+"tohum": 401,
+"urunler": [
+{
+"img": "https://a53e12-mns.akinoncloudcdn.com/products/2026/12/18/955806/27f7d3c3-baf9-4707-bee9-b965ec107fd8.jpg",
+"ad": "Suni Kürk Yakalı Ceket",
+"m": "Marks & Spencer",
+"k": "ceket",
+"rol": "ceket",
+"o": "https://www.marksandspencer.com.tr",
+"maske": "769,1000,423,126,961,601,84,96,ETQgNCA0IDQgNCA0IDQgNCA0IDQgNCA0IDQgNCA0IDQgNCA0IDQgNCA0HzUfNQIEGDYBBhc+Fj8UQRMhERARIg8SESIOFBAjCxYPJQcaDicDHA1HDUcMSQtJCkoKSglMCEwITAdNB00GTgZOBU8FTwNRA1EDUQNRA1EDUQJSAVMBUwFTAVMBUwH/UAFSAlICUgJSAlICUgICB0kCAQxFD0UPRQ9FDkYORw1HDUcNRw1HDEgMRw1GDkYORg09CAMMGgMgCQIMGgMgCgELGwMfFxoEHxkYBB8bFgQfHhMIGyEQCRokDQkaDQ=="
+},
+{
+"img": "https://img-jeanslab.mncdn.com/img/assets/base/originals/LV044H121G.YAS-1-261103074234708.jpg",
+"ad": "BEYAZ KADIN POPLİN GÖMLEK",
+"m": "Calvin Klein",
+"k": "gomlek",
+"rol": "ust",
+"o": "https://www.jeanslab.com",
+"maske": "433,650,83,143,915,817,79,96,AP////////////////////////////////8YCD8QPxA/ET4RPhE9EzMIARsqJigqIzEG1QFPBzICCg=="
+},
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/10/16/3321587/150f3329-ec8c-40a8-af0e-65f499d32b48_size870x1142.jpg",
+"ad": "Kadın Cepli Düğmeli Düşük Bel Rahat Kalıp Zebra Desenli Baggy Pantolon",
+"m": "Koton",
+"k": "pantolon",
+"rol": "alt",
+"o": "https://www.koton.com",
+"maske": "762,1000,383,394,646,878,40,96,AwMlBiIOBgkKHwkfCR8JHwkfCCEHIQchByIGIgYiBSMFIwUjBSQEJAQjBSMFIwYiBiIGIgYjBSMFIwUjBSQEEQESBBECEQQRAhEFEAIRBRACEgQQAxEEEAMRBBAEEAQQBBAEEAQQBBAFDwQQBRADEAUQBA8GDwQPBg8EDwYPBA8GDwQPBg8EDwcOBQ4HDgUOBw4FDgcOBQ4HDgUOBw4FDgcPBA4HDwQOBw8EDggOBA4IDgUNCA4FDgcOBQ0IDgUNCA4FDgcOBQ4HDgUNCA4FDgcOBQ4HDgUOBw4FDgcOBQ4HDgYNBw4GDQcOBg0HDQcNCAwHDQgMBw0IDAcOBwwHDgcMBw4HDAcOBwwHDgcMBw4HDQYOBwwHDgcNBg8GDQYPBg0GDwYNBw4GDQcOBg0HDgYNBw4GDQcOBg0IDAgMDAYKDB4IAg=="
+},
+{
+"img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYY331500A100-1-261213212402726.jpg",
+"ad": "Kadın Siyah Süet Çapraz Bantlı Düz Tabanlı Günlük Babet",
+"m": "Hotiç",
+"k": "ayakkabi",
+"rol": "ayak",
+"o": "https://www.hotic.com.tr",
+"maske": ""
+}
+]
+},
+{
+"id": "k2y",
+"cins": "kadin",
+"tohum": 402,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/11/25/3284074/3e9a9b31-91b2-4a7e-9574-9788a07b7431_size870x1142.jpg",
+"ad": "Kadın Gizli Cepli Uzun Kollu Düğmeli Suni Kürk Mont",
+"m": "Koton",
+"k": "mont",
+"rol": "dis",
+"o": "https://www.koton.com",
+"maske": "762,1000,307,258,809,547,96,73,LwVbBlgJVA1QEiUCHAYEFSEDGyQdAxsoDAcFBRovBRIaLwQTGUAgQCBAIEEfGQciHRoHAwUaHRoIAQYaHBoTFh0aExUdGxMWGxwTFhsbFRUaHBUUGxsWFBocFhQaGxcUEQYCHBcUGRwXFBgcGBUXHBgVFxwYFRcbGRUWHBkWFRwZFhQcGhYUGxsWExwbFhMcGxYSHRsWER0cFhEdHhQQHh4UEB4eFA8eHxQOHx8UDiAdFgwhHBcMHSAXCxwiGAobDwMRGAoZEwIQGAoVKQECFQkVLRUIFR0DDhUIFC8VBxQjAgsVBxMlAQQBBhYFEyYHBhUFEigGBhUEEioEBxUEEisCCBUEESwCCBUFEDYVBQ84FAcMOhMICzsTCAk8EwkIPBMLBT4SDAM4AwQSDQI5AgQSThJcBAM="
+},
+{
+"img": "https://img-colinstr.mncdn.com/mnresize/1200/-/Assets/Branch/Originals/296323_0.jpeg",
+"ad": "Slim Fit Yuvarlak Yaka Baskılı Kadın Beyaz Kısa Kol Tişört",
+"m": "Colin's",
+"k": "tisort",
+"rol": "ust",
+"o": "https://www.colins.com.tr",
+"maske": "699,1000,175,172,827,557,96,81,AP///////////////////////////////3ggLzEvMDAwMS8xLzEvMS8wMC4yLDQpNiY6IT8bRRVNDDQ="
+},
+{
+"img": "https://0990b9-sportive.akinoncloudcdn.com/products/2026/11/26/15758528/ed1e88d7-f4be-467b-bd73-18bb11fb0522.jpg",
+"ad": "Studio Fleece Medium Weight High-Rise Oversized Kadın Bej Günlük Stil Eşofman Altı",
+"m": "Nike",
+"k": "spor",
+"rol": "alt",
+"o": "https://www.sportive.com.tr",
+"maske": "1000,1000,302,86,688,768,54,96,NQE0AjMDMAYtCSsKKA4iFAEQCxoCNAI0ATUBNQE1ATUBNQE1ATUBNQE1AjQCNAI0AjQBNQE1ATUBNQE1ATUBNQE1ATUBNQE1ATUBGAIbARgCGwEYAhsBFwQaARcEGgEXBBoBFwQaARYFGgEWBRoBFgUaARYGGQEWBhkBFgYZARYGGQEWBxgBFgcYARYHGAEVCBgBFQgYAhQIGAIUCBgCFAgYAhQIGAIUCBgCFAgYAhQIGAIUCBgCFQcYAhUHGAIVBxgCFQcYAhUHGAIVBxgCFQcYAhQIGAIUCBgCFAgYAhQIGAIUCBgCFAgYAhUHGAIVBxgCFQcXAxQIFwMUCBcDFAgXAxQIFwMUCBYEFAgWBBQJFQQUCRUFEwkVBRQIFQUUCBQGFAgUBhQIFAYTCRQGEgoUCAwQDw0IKA=="
+},
+{
+"img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH317950A100-1-260218060755544.jpg",
+"ad": "Kadın Süet Deri Siyah Gold Toka Detaylı İnce Topuklu Stiletto",
+"m": "Hotiç",
+"k": "ayakkabi",
+"rol": "ayak",
+"o": "https://www.hotic.com.tr",
+"maske": ""
+}
+]
+},
+{
+"id": "k6y",
+"cins": "kadin",
+"tohum": 406,
+"urunler": [
+{
+"img": "https://ktnimg2.mncdn.com/products/2026/11/12/3335159/e9903d16-c937-4336-acf3-6e32be5432be_size870x1142.jpg",
+"ad": "Kadın Bisiklet Yaka Büzgülü Yarasa Kollu Triko Kazak",
+"m": "Koton",
+"k": "triko",
+"rol": "ust",
+"o": "https://www.koton.com",
+"maske": "762,1000,257,145,746,519,96,96,AP///////////////////////////////xgNRhoPAzQZDwstGQ8SJhkPJxIYDigSGA4pERgNKhEYDSoRFw4qERcOKhIWDioSFg0rEhYNKxIWDSsSFQ4sERUNLREVDS0SFA0tEhQNLRIUDS0SFA0tEhMOLRMSDi4SEg4uEhIOLhISDi4SEg4uEhIOLw4UD1EPUQ9J"
+},
+{
+"img": "https://cdn.shopify.com/s/files/1/0722/2319/5390/files/25SW44118BA_316_1.webp?v=1760455721",
+"ad": "Ekru Pantolon",
+"m": "DAGİ",
+"k": "pantolon",
+"rol": "alt",
+"o": "https://www.dagi.com.tr",
+"maske": ""
+},
+{
+"img": "https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_149084_1.jpeg",
+"ad": "Uno Court Kadın Siyah Sneaker",
+"m": "Skechers",
+"k": "ayakkabi",
+"rol": "ayak",
+"o": "https://www.sporthink.com.tr",
+"maske": ""
+}
+]
+}
+]

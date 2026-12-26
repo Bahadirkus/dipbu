@@ -34,7 +34,7 @@ import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
-const ISTEM_SURUM = "14";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
+const ISTEM_SURUM = "15";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (15: önü açık hırka, sweatshirt, gömlek ve kürk yakada maske düzeldi; 14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
 const TABAN_SURUM = "2";              // mankenin istemi değişince artırılır
 const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /manken/taban/<cins>/1-4 arasından bakılarak seçildi, 18 Aralık 2026)
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_KIRP_GK = 0.15, BAS_ROL = /^(ust|dis|ceket)$/;
@@ -42,10 +42,6 @@ const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6,
 const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|slazenger\.com\.tr|konyalisaat\.com\.tr|saatvesaat\.com\.tr|crwizard\.com)$/;
 const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knit sweater", sweat: "sweatshirt", gomlek: "shirt", tisort: "t-shirt", bluz: "blouse",
   elbise: "dress", tesettur: "modest long dress", pantolon: "trousers", spor: "sportswear set", ayakkabi: "shoes", bot: "boots", canta: "bag" };
-/* Fotoğrafı sunucumuza verilmeyen mağazaların görsel sunucuları (25 Aralık 2026: Slazenger her isteği 406 ile reddediyor; karar Bahadır'da). Bu
-   ürünlerde Kendinde gör ve Mankende gör yok; kombinde yalnız o parça çizilmez ("mankende yok"). Açmak için ad buradan ve assets/app.js'teki
-   aynı satırdan silinir (test ikisinin aynı olduğunu denetler). */
-export const GORSELSIZ = /(^|\.)(slazenger\.com\.tr)$/;
 // Parçanın kombindeki yeri (istemci de gönderir; eski uygulama göndermezse kategoriden çıkarılır)
 const KAT_ROL = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", pantolon: "alt", elbise: "tek", tesettur: "tek",
   takim: "takim", spor: "takim", ceket: "ceket", mont: "dis", ayakkabi: "ayak", bot: "ayak", canta: "canta" };
@@ -105,7 +101,7 @@ export function mankenIstek(g, aks, aksEnCok, enAz = 2) {   // enAz 1: ürün sa
   const urunler = [], gorulen = new Set();
   for (const u of (Array.isArray(g.urunler) ? g.urunler.slice(0, 14) : [])) {
     let a; try { a = new URL(String(u && u.img || "")); } catch (e) { continue; }
-    if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || GORSELSIZ.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
+    if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
@@ -307,9 +303,10 @@ export async function gorselCek(url, o) {
 const GORSEL_SAKLA_GUN = 14, GORSEL_SAKLA_EN_COK = 1.9e6;
 /* GitHub'daki ürün fotoğrafı deposu (v165, tools/gorsel-depo.js): Hatemoğlu'nun asıl sunucusu Cloudflare Worker'dan gelen ve
    Hatemoğlu'nun Cloudflare önbelleğinde olmayan görsel isteğini 406 ile reddediyor; GitHub'dan gelen istek kabul ediliyor (20/20).
+   Slazenger Worker'dan gelen her isteği reddediyor (0/6), GitHub'dan geleni kabul ediyor (20/20); Bahadır 26 Aralık 2026'da aynı yolu onayladı.
    Görseller ürün güncellemesinde GitHub'da çekilip küçültülür (uzun kenar 640) ve sitede data/gorsel/<mağaza>/ altında yayınlanır.
    Dosya adı: sha1(görsel adresi) ilk 20 hane. Ürün katalogda olduğu sürece durur, katalogdan çıkınca silinir. */
-const DEPO_MAGAZA = { "www.hatemoglu.com": "hatemoglu", "hatemoglu.com": "hatemoglu" }, DEPO_KOK = "https://dipbu.app/data/gorsel/";
+const DEPO_MAGAZA = { "www.hatemoglu.com": "hatemoglu", "hatemoglu.com": "hatemoglu", "www.slazenger.com.tr": "slazenger" }, DEPO_KOK = "https://dipbu.app/data/gorsel/";
 export const depoAdi = async url => [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(url)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 20) + ".jpg";
 export async function depodan(url) {
   let m; try { m = DEPO_MAGAZA[new URL(url).hostname]; } catch (e) { return null; } if (!m) return null;
@@ -570,7 +567,6 @@ export async function gkMankenUret(env, kaynak) {
   for (const gun of gunler) for (const cins of ["kadin", "erkek"]) {
     const G = V && V.gunler && V.gunler[gun] && V.gunler[gun][cins];
     if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) continue;
-    if (G.mnk.some(u => { try { return GORSELSIZ.test(new URL(u.img).hostname); } catch (e) { return false; } })) { sonuc.push({ gun, cins, red: "fotoğrafı alınamayan mağaza" }); continue; }   // eksik parçalı manken gösterilmez
     const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img), GK_SURUM), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
