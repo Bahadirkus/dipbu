@@ -62,6 +62,9 @@ async function getir(u, json) {
   } catch (e) { return { st: 0, err: String((e.cause && e.cause.code) || e.message || e).slice(0, 60), body: "", ms: Date.now() - t0 }; }
 }
 const govde = u => yolu(u).replace(/(-\d{1,2})$/, "");
+// Sportive: yönlenen adresin açtığı beden; sayfa başlığının sonundaki ürün kodu adresteki kodla aynı mı ("... Ayakkabı 1126851-BTCC | Sportive")
+const yonBeden = u => { try { const q = new URL(u).searchParams; return q.get("integration_beden") || q.get("filterable_beden") || ""; } catch (e) { return ""; } };
+const ayniKod = (h, u) => { const k = ((/<title>([^<|]*)/i.exec(h) || [])[1] || "").trim().split(/\s+/).pop().toLowerCase(); return k.length >= 6 && /\d/.test(k) && govde(u).endsWith("-" + k); };
 const yolu = u => { try { const x = new URL(u); return x.pathname.replace(/\/+$/, ""); } catch (e) { return u; } };
 
 /* Yoklanacak ürünler: farkı görülenler, sonra karışık sırayla iki "Sepette", bir sepette ucuz olmayan ürün. Son 20 dakikada okunan alınmaz. */
@@ -130,7 +133,11 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
       /* M&S ürünü, adresinde bedeni yazan başka adrese yönlendiriyor (646 okumanın 392'si; ?integration_size=20). Sayfa o bedenin fiyatını ve stoğunu
          gösterir: kayda beden de yazılır. Bedeni yazmayan yönlenme yalnızca sepet tutarı bizdekiyle kuruşuna aynıysa kabul edilir. */
       const v = SP.sayfaOku(r.body), sf = v && SP.sepetFiyati(s, r.body, v.now), cok = !!sf && sf[0] === sf[1], b = sf && !cok ? sf[0] : 0; let bd = ""; try { bd = new URL(r.url || u).searchParams.get("integration_size") || ""; } catch (e) {}
-      const kardes = s === "sportive" && b === 0 && v && v.stok && Math.abs(v.now - bizim) < 0.01 && govde(r.url || u) === govde(u);   // Sportive aynı ürünün "-1" ile biten adresine yönlendiriyor (25 Aralık 2026: 834 ürün); fiyatı kuruşuna aynıysa okunmuş sayılır
+      /* Sportive aynı ürünün başka adresine yönlendiriyor: sonu "-1", "-2" ile biten ya da adı yenilenen, ürün kodu aynı olan adres (25-26 Aralık 2026: 834 ve 68 ürün). Yeni adres hangi
+         bedeni açtığını yazar: beden kayda girer, fiyat yalnız o beden için sayılır (sepette.js). Beden yazmıyorsa yalnız fiyatı kuruşuna aynı ve stokta olan sayfa okunmuş sayılır. */
+      const yon = s === "sportive" && v && yolu(r.url || istek) !== yolu(istek) && (govde(r.url) === govde(u) || ayniKod(r.body, u)), yb = yon ? yonBeden(r.url) : "";
+      if (yb && !(b > 0 && Math.abs(b - bizim) < 0.01)) bd = yb;
+      const kardes = yon && (!!yb || b === 0 && v.stok && Math.abs(v.now - bizim) < 0.01);
       if (!v) st.okunamadi++; else if (!kardes && yolu(r.url || istek) !== yolu(istek) && !bd && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
       else { const o = U[u]; if (TAZELE && !o && b) st.degisen = (st.degisen || 0) + 1;
         if (TAZELE && o && (Math.abs(o[1] - b) >= 0.01 || Math.abs(o[2] - (sf ? sf[1] : v.now)) >= 0.01 || o[5] !== (v.stok ? 1 : 0))) { st.degisen = (st.degisen || 0) + 1; if (st.degisen <= 15) console.log("  " + s + " sepet fiyatı değişti: " + o[1] + " → " + (b || "yok, sayfada " + v.now) + " · " + u); }
