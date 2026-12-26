@@ -28,7 +28,7 @@
      node tools/feed/beden-oku.js <beden-aday.json> <durum.json> */
 "use strict";
 const fs = require("fs"), path = require("path");
-const robots = require("./robots.js"), sayfa = require("./sayfa-beden.js"), liste_ = require("./liste-oku.js");
+const robots = require("./robots.js"), sayfa = require("./sayfa-beden.js"), liste_ = require("./liste-oku.js"), duz = require("./duz-fiyat.js");
 const UA = "DipbuBot/1.0 (+https://dipbu.app)";
 const ARA_MS = Math.max(1000, +(process.env.ARA_MS || 1000));
 const BUTCE_MS = +(process.env.BUTCE_SN || 5 * 3600) * 1000;
@@ -40,7 +40,7 @@ const BUTCE_MS = +(process.env.BUTCE_SN || 5 * 3600) * 1000;
 const HIZLI = process.env.HIZLI === "1";
 /* TAZELE=1: mağaza gün içinde kampanyayı değiştirebilir (23 Aralık 2026: Hatemoğlu montunun "Sepette %20"si sabah kalktı, 7.984 yerine 9.980).
    "Sepette" fiyatı gösterilen ürünler aynı gün bir daha okunur; kalkmışsa sayfadaki fiyat geçerli olur (sepette.js; feed eski tutarı vermeyi sürdürse de). En eski okunan önce. Hiçbiri değişmediyse yayın yapılmaz. */
-/* YOKLA=1: gündüz saatte bir (Worker yoklaTik). Mağaza fiyatı iki okuma arasında değiştirirse (24 Aralık 2026: Linens 16.07'den sonra yükseltti, Dipbu geceye kadar
+/* YOKLA=1: gündüz saatte bir (Worker yoklaTik). Düz fiyatı okunan mağazalara da bakılır (duz-fiyat.js). Mağaza fiyatı iki okuma arasında değiştirirse (24 Aralık 2026: Linens 16.07'den sonra yükseltti, Dipbu geceye kadar
    ucuz gösterecekti) aynı gün düzelsin: önce kullanıcıların açtığı ürünlerden sunucunun okuduğu tutarı kaydımızdan farklı olanlar (CANLI), sonra mağaza başına 40
    rastgele ürün kendi sayfasından okunur. Fark çıkarsa 40 daha; en az 2 ürünün fiyatı değişmişse o mağazanın sepet fiyatları hemen yeniden okunur (TAZELE gibi).
    CANLI yalnız hangi ürüne bakılacağını söyler; yazılan fiyat her zaman buradaki okumadandır. */
@@ -82,6 +82,19 @@ function yoklama(liste, U, sim) {
   const S = L.filter(farkli).slice(0, 60), K = L.filter(a => !farkli(a)), v = kar(K.filter(a => U[a[0]][1] > 0)), y = kar(K.filter(a => !(U[a[0]][1] > 0))), o = [];
   while (o.length < 2 * YOKLA_N && (v.length || y.length)) o.push(...v.splice(0, 2), ...y.splice(0, 1));
   return { sira: S.concat(o.slice(0, 2 * YOKLA_N)), canli: S.length };
+}
+
+/* Yoklamada düz fiyatına bakılan mağaza (stores.json "duzYokla"): tools/feed/duz-fiyat.js */
+async function duzYokla(cfg, liste, D, gunluk) {
+  const SP = await import(require("url").pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href), ts = Date.now(), st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, kod: {}, robotsYasak: 0, bugunOkunmus: 0, gecerli: 0, kalan: 0, sure: 0, durdu: "" };
+  const rb = await getir(new URL(liste[0][0]).origin + "/robots.txt"); st.istek++;
+  if (!(rb.st === 200 || rb.st === 404 || rb.st === 410)) { st.durdu = "robots.txt okunamadı (" + (rb.st || rb.err) + "): hiç istek atılmadı"; return st; }
+  const kural = robots.coz(rb.st === 200 ? rb.body : ""), ara = Math.max(ARA_MS, Math.round(kural.gecikme() * 1000)); let canli = new Map(); try { canli = new Map(JSON.parse(process.env.CANLI || "[]")); } catch (e) {}
+  await sleep(ara);
+  await duz.yokla(liste, D, st, { getir, izin: yol => kural.izin(UA, yol), bekle: () => sleep(ara), oku: h => SP.sayfaOku(h), dk, canli,
+    // Bedeni sayfadan okunan mağazada aynı sayfadan beden de tazelenir (fiyatı da sayfadan gelende değil: o kaydın biçimi ayrı)
+    beden: cfg.sayfa === "next" && !cfg.sayfaFiyat ? (u, h) => { const o = sayfa.nextOku(h); if (o && o.sz.length) D.u[u] = [dk(), o.stok, o.sz]; } : null });
+  st.sure = Math.round((Date.now() - ts) / 1000); const g = gunluk[cfg.store] = gunluk[cfg.store] || {}; g[gunAnahtari()] = (g[gunAnahtari()] || 0) + st.istek; return st;
 }
 
 async function magaza(cfg, liste, D, t0, gunluk, yok) {
@@ -188,9 +201,10 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
   const stores = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8"));
   const hedef = stores.filter(c => (HIZLI || TAZELE ? c.sepetSayfa && !c.sayfa : c.sayfa || c.sepetSayfa) && (A.s || {})[c.store] && A.s[c.store].length && (!process.env.MAGAZALAR || process.env.MAGAZALAR.split(/\s+/).includes(c.store)));
   const t0 = Date.now(), sonuc = {};
-  await Promise.all(hedef.map(async c => { const x = sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk, YOKLA); if (!YOKLA || x.durdu || (x.fark || 0) < YOKLA_FARK) return;
+  const duzler = YOKLA ? stores.filter(c => c.duzYokla && ((A.f || {})[c.store] || []).length && (!process.env.MAGAZALAR || process.env.MAGAZALAR.split(/\s+/).includes(c.store))) : [];
+  await Promise.all(duzler.map(async c => { sonuc[c.store] = await duzYokla(c, A.f[c.store], D, D.gunluk); }).concat(hedef.map(async c => { const x = sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk, YOKLA); if (!YOKLA || x.durdu || (x.fark || 0) < YOKLA_FARK) return;
     console.log(c.store + ": " + x.fark + " ürünün fiyatı değişmiş, sepet fiyatları yeniden okunuyor"); await sleep(ARA_MS);
-    const y = sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); y.istek += x.istek; y.okunan += x.okunan; y.degisen = (y.degisen || 0) + (x.degisen || 0); }));
+    const y = sonuc[c.store] = await magaza(c, A.s[c.store], D, t0, D.gunluk); y.istek += x.istek; y.okunan += x.okunan; y.degisen = (y.degisen || 0) + (x.degisen || 0); })));
   /* Bağlanılamayan mağaza (22 Aralık'ta Jeanslab'in robots.txt'si zaman aşımına uğradı, 3.344 ürün okunmadı) öbürleri bittikten sonra, en az
      TEKRAR_SN aralıkla iki kez daha denenir. Engel (401/403/429/503) yeniden denenmez. */
   const kopuk = x => /^robots\.txt okunamadı \((?![24]|503)|^art arda 15 başarısız istek \(son: (?![24]|503)/.test(x.durdu), ARA = +(process.env.TEKRAR_SN || 600) * 1000;
@@ -203,6 +217,7 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
   const hepsi = new Set([].concat(...Object.values(A.s || {}).map(l => l.map(x => x[0])))), sim = dk();
   for (const u of Object.keys(D.u)) if (!hepsi.has(u) && sim - D.u[u][0] > 3 * 1440) delete D.u[u];
   for (const u of Object.keys(D.sp || {})) if (sim - D.sp[u][0] > 3 * 1440) delete D.sp[u];
+  for (const u of Object.keys(D.fp || {})) if (sim - D.fp[u][0] > 3 * 1440) delete D.fp[u];
   for (const u of Object.keys(D.r || {})) if (!hepsi.has(u)) delete D.r[u];
   for (const u of Object.keys(D.d || {})) if (sim - D.d[u] > 2 * 1440) delete D.d[u];
   for (const s of Object.keys(D.gunluk)) for (const g of Object.keys(D.gunluk[s]).sort().slice(0, -14)) delete D.gunluk[s][g];
