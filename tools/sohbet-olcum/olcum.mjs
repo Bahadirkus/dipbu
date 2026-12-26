@@ -10,6 +10,9 @@ for (const d of (process.env.DENE || "").split(/\s+/).filter(Boolean)) {
   await Promise.all(Array.from({ length: 4 }, async () => { for (let k; (k = sira.shift());) {
     const o = V.is[k], t0 = Date.now(); let j = null, hata = "";
     const govde = ayarla(m, Object.assign({}, V.ayar[g], { messages: [{ role: "system", content: V.sistem[g] }, { role: "user", content: o }] }));
+    // Düşünen modeller: düşünme kısa ya da kapalı, cevaba yer kalır
+    if (/gpt-oss/.test(m)) Object.assign(govde, { max_tokens: 3000, reasoning_effort: "low" });
+    if (/glm-|kimi|qwen3|deepseek-v/.test(m)) Object.assign(govde, { max_tokens: 3000, chat_template_kwargs: { enable_thinking: false, thinking: false } });
     try { const r = await fetch(A + "run/" + m, { method: "POST", signal: AbortSignal.timeout(90000), headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": "application/json" }, body: JSON.stringify(govde) }); j = await r.json(); if (!r.ok) hata = r.status + " " + JSON.stringify(j.errors).slice(0, 200); } catch (e) { hata = e.message; }
     const s = (Date.now() - t0) / 1000, y = j && j.result ? yanit(j.result) : null, u = (j && j.result && j.result.usage) || {}; sn.push(s); gir += +u.prompt_tokens || 0; cik += +u.completion_tokens || 0; if (hata || !y) hatali++;
     console.log("CEVAP " + JSON.stringify({ d, k, s: +s.toFixed(2), g: u.prompt_tokens, c: u.completion_tokens, hata, y: typeof y === "string" ? y.slice(0, 4000) : y }));
