@@ -64,13 +64,14 @@ async function getir(u, json) {
 const govde = u => yolu(u).replace(/(-\d{1,2})$/, "");
 // Sportive: yönlenen adresin açtığı beden; sayfa başlığının sonundaki ürün kodu adresteki kodla aynı mı ("... Ayakkabı 1126851-BTCC | Sportive")
 const yonBeden = u => { try { const q = new URL(u).searchParams; return q.get("integration_beden") || q.get("filterable_beden") || ""; } catch (e) { return ""; } };
-const baslikKod = h => { const t = ((/<title>([^<|]*)/i.exec(h) || [])[1] || "").trim().toLowerCase().split(/\s+/), a = t.pop() || "", b = t.pop() || ""; return a.length >= 6 && /\d/.test(a) ? a : b.length >= 5 && /\d/.test(b) ? b + "-" + a : ""; };
-const ayniKod = (h, u) => { const k = baslikKod(h); return !!k && govde(u).endsWith("-" + k); };
+const urunNo = u => /^\/product\/\d+$/.test((() => { try { return new URL(yolu(u), u).pathname; } catch (e) { return ""; } })());   // Sportive'de adresi yalnız ürün numarası olan ürün: mağaza numarayı asıl adresine yollar, kod adreste yazmaz
+const baslikKod = h => { const t = ((/<title>([^<|]*)/i.exec(h) || [])[1] || "").trim().replace(/İ/g, "i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[._/]+/g, "-").split(/\s+/), a = t.pop() || "", b = t.pop() || ""; return a.length >= 6 && /\d/.test(a) ? a : b.length >= 5 && /\d/.test(b) ? b + "-" + a : ""; };
+const ayniKod = (h, u) => { const k = baslikKod(h); return !!k && (govde(u).endsWith("-" + k) || yolu(u).endsWith("-" + k)); };
 /* Mağaza bizim adresi başka bir ürüne açıyorsa (26 Aralık 2026: Sportive aynı renkten sayılan iki formayı birbirine bağlamış, DR1346-463 adresi DR1346-451'i açıyordu) kullanıcı
    başka ürün görür. Yalnız iki tarafta da kod okunuyorsa ve farklıysa söylenir; kod okunamıyorsa bilinmiyor sayılır. Saat&Saat, Taç, Linens, Hatemoğlu'nda kod adresin sonunda: "-p-swr5677631". */
 const pKod = u => (/-p-([a-z0-9-]+?)(?:-p?\d{1,2})?$/.exec(yolu(u).toLowerCase()) || [])[1] || "";
 const baskaUrun = (s, h, u, son) => { if (s !== "sportive") { const a = pKod(u), b = pKod(son); return !!a && !!b && a !== b; }
-  const k = baslikKod(h); if (!k || ayniKod(h, u)) return false; const b = govde(u).toLowerCase().split("-").slice(-k.split("-").length).join("-"); return /\d/.test(b) && Math.abs(b.length - k.length) <= 2; };
+  const k = baslikKod(h); if (!k || urunNo(u) || ayniKod(h, u)) return false; const b = govde(u).toLowerCase().split("-").slice(-k.split("-").length).join("-"); return /\d/.test(b) && Math.abs(b.length - k.length) <= 2; };
 const yolu = u => { try { const x = new URL(u); return x.pathname.replace(/\/+$/, ""); } catch (e) { return u; } };
 
 /* Yoklanacak ürünler: farkı görülenler, sonra karışık sırayla iki "Sepette", bir sepette ucuz olmayan ürün. Son 20 dakikada okunan alınmaz. */
@@ -141,8 +142,8 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
       const v = SP.sayfaOku(r.body), sf = v && SP.sepetFiyati(s, r.body, v.now), cok = !!sf && sf[0] === sf[1], b = sf && !cok ? sf[0] : 0; let bd = ""; try { bd = new URL(r.url || u).searchParams.get("integration_size") || ""; } catch (e) {}
       /* Sportive aynı ürünün başka adresine yönlendiriyor: sonu "-1", "-2" ile biten ya da adı yenilenen, ürün kodu aynı olan adres (25-26 Aralık 2026: 834 ve 68 ürün). Yeni adres hangi
          bedeni açtığını yazar: beden kayda girer, fiyat yalnız o beden için sayılır (sepette.js). Beden yazmıyorsa yalnız fiyatı kuruşuna aynı ve stokta olan sayfa okunmuş sayılır. */
-      const gitti = yolu(r.url || istek) !== yolu(istek), baska = v ? (gitti || s === "sportive") && baskaUrun(s, r.body, u, r.url || istek) : gitti && new URL(r.url).origin === origin && sayfa.kategoriSayfasi(r.body);
-      const ayniP = gitti && v && !!pKod(u) && pKod(u) === pKod(r.url), yon = s === "sportive" && v && gitti && (govde(r.url) === govde(u) || ayniKod(r.body, u)), yb = yon ? yonBeden(r.url) : "";
+      const gitti = yolu(r.url || istek) !== yolu(istek), baska = v ? gitti && baskaUrun(s, r.body, u, r.url || istek) : gitti && new URL(r.url).origin === origin && sayfa.kategoriSayfasi(r.body);
+      const ayniP = gitti && v && !!pKod(u) && pKod(u) === pKod(r.url), yon = s === "sportive" && v && gitti && (govde(r.url) === govde(u) || urunNo(u) || ayniKod(r.body, u)), yb = yon ? yonBeden(r.url) : "";
       if (yb && !(b > 0 && Math.abs(b - bizim) < 0.01)) bd = yb;
       const kardes = yon && (!!yb || b === 0 && v.stok && Math.abs(v.now - bizim) < 0.01);
       if (baska) { acilmayan.push(u); ok = true; } else if (!v) st.okunamadi++; else if (!kardes && !ayniP && gitti && !bd && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
