@@ -6694,7 +6694,7 @@
      try { u = new URL(u); } catch (e) { return false; } if (!DEPO_SUNUCU.test(u.hostname)) return true;
     if (EKSIK === null) { EKSIK = "load"; const el = document.createElement("script"); el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/gorsel/eksik.js?v=" + Math.floor(Date.now() / 36e5);
       el.onload = () => { el.remove(); EKSIK = new Set(window.GORSEL_EKSIK || []); soft(); }; el.onerror = () => { el.remove(); setTimeout(() => { EKSIK = null; }, 60000); }; document.head.appendChild(el); }
-    return EKSIK instanceof Set ? !EKSIK.has(u.toString()) : !!gevsek; };
+    return EKSIK instanceof Set ? !EKSIK.has(u.toString()) : !!gevsek || !/slazenger/.test(u.hostname); };   // liste yokken Hatemoğlu eskisi gibi çalışır
   function mankenUrunleri(kb, src) {
     const l = [];
     kb.slotlar.forEach((sl, si) => {
