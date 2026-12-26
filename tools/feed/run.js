@@ -29,9 +29,11 @@ const AYIR = require("./ayir.js");   // aynı grupta ve renkte duran ayrı model
 const IZLE = require("./izle.js");     // bozulan mağaza ve tanınmayan ürün türü sayımı
 const SINIF = require("./sinif.js");   // kategori ve kimin için (kadın / erkek / çocuk) kuralları
 let BDURUM = { v: 1, u: {} };
+const DUZ = require("./duz-fiyat.js");
 const SEPETTE = require("./sepette.js");
 const SUPHELI = require("./supheli.js");
 const SAKLI = require("./sakli.js");   // son okunan feed dosyaları: sayfa okumasından sonra yeniden kullanılır, feed'e istek gitmez
+const DADAY = {};   // mağaza → düz fiyatı saatlik yoklanacak ürünler (duz-fiyat.js; aynı dosyada "f")
 const BADAY = {};   // mağaza → sayfası okunacak ürünler (katalog dalına beden-aday.json olarak yazılır)
 const kucukTR = s => String(s || "").toLocaleLowerCase("tr-TR");
 /* Marka adı (stores.json): "markaAd" feed'deki yazımı sitedeki yazıma çevirir ("TAÇ" → "Taç", "LumberJack" → "Lumberjack");
@@ -362,6 +364,8 @@ async function readStore(cfg, kopyadan) {
   { const f = BEDEN.sayfaFiyat(cfg, rows, prices, BDURUM, (global.__feedTazelik || {}).lm, Math.floor(Date.now() / 60000));
     if (f) sayfaFiyat = 1;
     if (f) console.log("     feed dosyası eski: fiyat ürün sayfasından, okunan " + f.okunan + ", okunamadığı için çıkarılan " + f.cikan); }
+  if (cfg.duzYokla) { const z = DUZ.uygula(rows, prices, BDURUM, (global.__feedTazelik || {}).lm, Math.floor(Date.now() / 60000), sayfaFiyat); if (z.aday.length) DADAY[cfg.store] = z.aday;
+    if (z.ucuz || z.pahali) console.log("     mağaza fiyatı feed'den sonra değiştirmiş, sayfadaki yazılan: ucuzlayan " + z.ucuz + ", pahalanan " + z.pahali); }
   if (BZ) { if (BZ.aday.length) BADAY[cfg.store] = BZ.aday;
     const z = BZ.sayac; if (z.aday) console.log("     beden: bedenli " + z.bedenli + ", feed'de beden " + z.feedBeden + ", feed'de tek beden " + z.tekBeden + ", bedensiz tür " + z.bedensizTur + ", bedeni olmayan " + z.aday + " → sayfadan doldurulan " + z.dolu + " (+ sayfada tek beden " + z.sayfaTek + "), " + (BEDEN.gizle(cfg.store) ? "gizlenen " : "gizlenecek (bu mağazada anahtar kapalı) ") + z.gizli + " " + JSON.stringify(z.neden)); }
   { const z = SUPHELI.uygula(cfg, rows); if (z) console.log("     sayfası okunamıyor, olağandan derin indirim (%" + z.sinir + " üstü) gösterilmeyen: " + z.n); }
@@ -654,12 +658,13 @@ function ayniAyikla(okunan, stores, report) {
   report.bedenAt = BDURUM.at || ""; report.bedenGizle = BEDEN.gizleAyar();
   /* Sayfası okunacak ürünler: katalog dalına yazılır (beden-oku.js oradan okur). Feed'i bu sefer okunamayan mağazanın
      önceki listesi korunur (o gün de okunabilsin diye). */
-  { const KD = path.join(ROOT, "data", "katalog"), f = path.join(KD, "beden-aday.json"); let eski = {};
-    try { eski = JSON.parse(fs.readFileSync(f, "utf8")).s || {}; } catch (e) {}
-    const okunan = new Set(report.stores.filter(x => !x.error && x.items > 0).map(x => x.store)), s2 = {};
+  { const KD = path.join(ROOT, "data", "katalog"), f = path.join(KD, "beden-aday.json"); let eski = {}, eskiF = {};
+    try { const x = JSON.parse(fs.readFileSync(f, "utf8")); eski = x.s || {}; eskiF = x.f || {}; } catch (e) {}
+    const okunan = new Set(report.stores.filter(x => !x.error && x.items > 0).map(x => x.store)), s2 = {}, f2 = {};
+    for (const k of Object.keys(eskiF)) if (!okunan.has(k)) f2[k] = eskiF[k];
     for (const k of Object.keys(eski)) if (!okunan.has(k)) s2[k] = eski[k];
     Object.assign(s2, BADAY);
-    fs.mkdirSync(KD, { recursive: true }); fs.writeFileSync(f, JSON.stringify({ at: report.at, s: s2 })); }
+    fs.mkdirSync(KD, { recursive: true }); fs.writeFileSync(f, JSON.stringify({ at: report.at, s: s2, f: Object.assign(f2, DADAY) })); }
   { const s = {}; for (const { cfg, r } of OKUNAN) if (r.KD && r.KD.n) s[cfg.store] = Object.assign(r.KD, { yok: Object.fromEntries(Object.entries(r.KD.yok).sort((a, z) => z[1] - a[1]).slice(0, 15)) });
     fs.writeFileSync(path.join(ROOT, "data", "katalog", "denetim-kategori.json"), JSON.stringify({ at: report.at, s })); }
   hYaz(HF, H, gun);
