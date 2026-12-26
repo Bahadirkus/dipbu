@@ -1,0 +1,30 @@
+# Son APK'nın izinleri (aapt2 dump permissions)
+package: app.dipbu
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='com.android.vending.BILLING'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='com.google.android.c2dm.permission.RECEIVE'
+permission: app.dipbu.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='app.dipbu.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+
+# Reklam kimliği (AD_ID) ya da reklam/analiz kütüphanesi
+AD_ID izni YOK
+com.google.android.gms:play-services-base:18.0.0 -> 18.11.1 (*)
+com.google.android.gms:play-services-base:18.11.1 (*)
+com.google.android.gms:play-services-base:18.5.0 -> 18.11.1
+com.google.android.gms:play-services-base:18.9.0 -> 18.11.1 (*)
+com.google.android.gms:play-services-basement:17.0.0 -> 18.12.0 (*)
+com.google.android.gms:play-services-basement:18.0.0 -> 18.12.0 (*)
+com.google.android.gms:play-services-basement:18.10.0 -> 18.12.0 (*)
+com.google.android.gms:play-services-basement:18.12.0
+com.google.android.gms:play-services-basement:18.4.0 -> 18.12.0 (*)
+com.google.android.gms:play-services-basement:18.9.0 -> 18.12.0 (*)
+com.google.firebase:firebase-measurement-connector:19.0.0
+com.google.firebase:firebase-messaging:26.0.3
+project ':capacitor-firebase-messaging'
+(bağımlılık listesinde reklam/analiz kütüphanesi satırı yoksa yukarısı boştur)

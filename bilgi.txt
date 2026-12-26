@@ -1,0 +1,6 @@
+derleme: 2026-12-26T16:51Z · commit 66a24c5 · çalıştırma 51977851345
+package: name='app.dipbu' versionCode='276' versionName='1.0.2' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'37'
+application-label:'Dipbu'
+AAB: 15096807 bayt · APK: 14453694 bayt
+eklentiler: :capacitor-android :capacitor-firebase-messaging :capacitor-app :capacitor-browser :capacitor-haptics :capacitor-local-notifications :capacitor-share :capacitor-splash-screen 
