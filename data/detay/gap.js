@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (gap): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["gap"] = { at: "2026-12-26T05:50", base: "https://8f7eaa-gap.akinoncloudcdn.com/products/", items: {
+(window.PDETAIL = window.PDETAIL || {})["gap"] = { at: "2026-12-26T05:51", base: "https://8f7eaa-gap.akinoncloudcdn.com/products/", items: {
   "https://gap.com.tr/slim-khaki-pantolon-500357-kahverengi/": {"im":["2025/08/27/733873/13406294-b2fb-45d1-9c50-7556d6f145a9.jpg","2023/03/13/170899/c61ca339-89a6-4d18-ae95-e9bb19f88b69.jpg","2023/03/13/170899/ea158a6a-463c-432d-825a-bbfc5e7cd00d.jpg","2023/03/13/170899/14812459-a863-4ac9-b292-1e5136c639fa.jpg"]},
   "https://gap.com.tr/mix-match-grafik-baskili-t-shirt-877788-gri-2/": {"im":["2026/12/14/777882/be71858d-239a-4ec9-bd19-e57c9e72e1ef.png","2026/12/14/777882/9226fc2b-0a84-4fb5-b813-2a7454d3cd7f.png"],"d":"%100 Pamuk. Soğukta makinede yıkanır. Düşük ısıda kurutulur. Mix & Match Grafik Baskılı T-Shirt"},
   "https://gap.com.tr/product/380319/": {"im":["2026/09/07/812407/406b60a0-6df9-4848-b4fe-67ca42c3e8a8.jpg","2026/09/07/812407/2315aaac-0ffc-481a-9289-cb61f60735c8.jpg"],"d":"%96 Pamuk, %4 Elastan. Soğukta, nazik programda makinede yıkayın. Düşük ısıda kurutma makinesinde kurutun. Mix & Match Fitilli Flare Tayt"},
