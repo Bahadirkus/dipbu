@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-26T12:26", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-26T12:27", base: "", items: {
   "https://www.flo.com.tr/urun/polaris-167212z6fx-siyah-kadin-terlik-102250893": {"d":"Kapama Şekli: CırtlıTopuk Boyu: 4 cmPolaris 167212.Z Siyah Kadın Terlik, günlük stilinize şıklık katacak mükemmel bir seçenektir. Suni deri yapısı ve konforlu PU tabanı sayesinde, her adımda rahatlık sunar. Düz terlik modeli, yaz günlerinin vazgeçilmezi olacak."},
   "https://www.flo.com.tr/urun/frozen-arendelle-int-5pr-gumus-kiz-cocuk-high-sneaker-102043725": {"d":"ARENDELLE-INT Gümüş Kız Çocuk High Sneaker, Frozen temalı tasarımıyla dikkat çeker. Suni deri dış yüzeyi ve mesh iç astarı ile konforlu bir kullanım sunar. TPR tabanı sayesinde dengeli bir zemin hissi sağlar. Parlak gümüş rengi ile çocuk kombinlerine hareket katar."},
   "https://www.flo.com.tr/urun/i-cool-genna-f-5pr-siyah-kiz-cocuk-sneaker-102043347": {"d":"I Cool GENNA F Siyah Kız Çocuk Sneaker, sade ve klasik tasarımıyla günlük kullanım için uygundur. PVC ve PU materyalden üretilen bu model, okul ve günlük aktivitelerde rahatlıkla tercih edilebilir. Siyah rengiyle her kombine uyum sağlar."},

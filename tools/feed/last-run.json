@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T09:26:01.783Z",
+ "at": "2026-12-26T10:17:49.024Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 4727,
     "feedBeden": 4721,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 5672,
     "feedBeden": 5672,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1284,
     "feedBeden": 0,
@@ -285,7 +285,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2778,
     "feedBeden": 2778,
@@ -381,7 +381,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 3,
    "beden": {
     "bedenli": 8911,
     "feedBeden": 8907,
@@ -476,11 +476,11 @@
    "items": 8161,
    "products": 3339,
    "rows": 277,
-   "kat": 1977,
+   "kat": 1976,
    "sayac": {
     "gercek": 121,
     "sahte": 0,
-    "yeni": 1856,
+    "yeni": 1855,
     "toplu": 0
    },
    "kesik": {},
@@ -614,7 +614,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 12,
+   "secs": 7,
    "beden": {
     "bedenli": 20855,
     "feedBeden": 20847,
@@ -717,7 +717,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 5514,
     "feedBeden": 0,
@@ -765,7 +765,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3742,
     "feedBeden": 3733,
@@ -973,7 +973,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 7634,
     "feedBeden": 7629,
@@ -1071,15 +1071,15 @@
    "items": 43839,
    "products": 7138,
    "rows": 900,
-   "kat": 8934,
+   "kat": 8932,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 8927,
+    "yeni": 8925,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 8148,
     "feedBeden": 8142,
@@ -1185,7 +1185,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1215,7 +1215,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1300,15 +1300,15 @@
    "items": 29324,
    "products": 6205,
    "rows": 900,
-   "kat": 6197,
+   "kat": 6196,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 6197,
+    "yeni": 6196,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 5772,
     "feedBeden": 5770,
@@ -1404,7 +1404,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 5575,
     "feedBeden": 5575,
@@ -1499,7 +1499,7 @@
    "lm": "Sat, 26 Dec 2026 09:19:38 GMT",
    "items": 1237,
    "products": 1237,
-   "rows": 562,
+   "rows": 564,
    "kat": 1236,
    "sayac": {
     "gercek": 20,
@@ -1536,11 +1536,11 @@
    "items": 526,
    "products": 526,
    "rows": 103,
-   "kat": 519,
+   "kat": 518,
    "sayac": {
     "gercek": 36,
     "sahte": 13,
-    "yeni": 470,
+    "yeni": 469,
     "toplu": 0
    },
    "kesik": {},
@@ -1603,13 +1603,12 @@
      5499,
      5499,
      5499,
-     5499,
+     5487,
      5487
     ]
    },
    "sportive": {
     "s": [
-     6796,
      6796,
      6796,
      6796,
@@ -1622,6 +1621,7 @@
      6798,
      6798,
      6798,
+     6797,
      6797
     ]
    },
@@ -1635,7 +1635,7 @@
      1391,
      1391,
      1391,
-     1391,
+     1394,
      1394,
      1394,
      1394,
@@ -1649,7 +1649,6 @@
      3113,
      3113,
      3113,
-     3113,
      3106,
      3106,
      3106,
@@ -1658,6 +1657,7 @@
      3106,
      3106,
      3106,
+     3096,
      3096
     ]
    },
@@ -1667,7 +1667,6 @@
      10170,
      10170,
      10170,
-     10170,
      10158,
      10158,
      10158,
@@ -1676,6 +1675,7 @@
      10158,
      10158,
      10158,
+     10165,
      10165
     ]
    },
@@ -1685,7 +1685,6 @@
      1981,
      1981,
      1981,
-     1981,
      1978,
      1978,
      1978,
@@ -1694,7 +1693,8 @@
      1978,
      1976,
      1976,
-     1977
+     1977,
+     1976
     ]
    },
    "hotic": {
@@ -1703,11 +1703,11 @@
      2503,
      2503,
      2503,
-     2503,
      2502,
      2502,
      2502,
      2502,
+     2577,
      2577,
      2577,
      2577,
@@ -1721,7 +1721,6 @@
      24494,
      24494,
      24494,
-     24494,
      23692,
      23692,
      23692,
@@ -1730,6 +1729,7 @@
      23692,
      23692,
      23692,
+     23886,
      23886
     ]
    },
@@ -1739,7 +1739,6 @@
      7344,
      7344,
      7344,
-     7344,
      7331,
      7331,
      7331,
@@ -1748,6 +1747,7 @@
      7331,
      7331,
      7331,
+     7327,
      7327
     ]
    },
@@ -1757,7 +1757,6 @@
      4114,
      4114,
      4114,
-     4114,
      4039,
      4039,
      4039,
@@ -1766,12 +1765,12 @@
      4039,
      4039,
      4039,
+     4025,
      4025
     ]
    },
    "jeanslab": {
     "s": [
-     4169,
      4152,
      4152,
      4152,
@@ -1784,6 +1783,7 @@
      4197,
      4197,
      4197,
+     4201,
      4201
     ]
    },
@@ -1793,7 +1793,6 @@
      8266,
      8266,
      8266,
-     8266,
      8250,
      8250,
      8250,
@@ -1802,12 +1801,12 @@
      8250,
      8250,
      8250,
+     8212,
      8212
     ]
    },
    "ms": {
     "s": [
-     8925,
      8926,
      8926,
      8926,
@@ -1820,7 +1819,8 @@
      8953,
      8953,
      8953,
-     8934
+     8934,
+     8932
     ]
    },
    "saatsaat": {
@@ -1829,7 +1829,6 @@
      12673,
      12673,
      12673,
-     12673,
      12659,
      12659,
      12659,
@@ -1838,6 +1837,7 @@
      12659,
      12658,
      12658,
+     12659,
      12659
     ]
    },
@@ -1847,7 +1847,6 @@
      8537,
      8537,
      8537,
-     8537,
      8475,
      8475,
      8475,
@@ -1856,6 +1855,7 @@
      8475,
      8475,
      8475,
+     8470,
      8470
     ]
    },
@@ -1865,7 +1865,6 @@
      83,
      83,
      83,
-     83,
      80,
      80,
      80,
@@ -1874,6 +1873,7 @@
      80,
      80,
      80,
+     79,
      79
     ]
    },
@@ -1883,7 +1883,6 @@
      6202,
      6202,
      6202,
-     6202,
      6180,
      6180,
      6180,
@@ -1892,7 +1891,8 @@
      6178,
      6178,
      6178,
-     6197
+     6197,
+     6196
     ]
    },
    "flo": {
@@ -1901,7 +1901,6 @@
      5992,
      5992,
      5992,
-     5992,
      5802,
      5802,
      5802,
@@ -1910,6 +1909,7 @@
      5802,
      5802,
      5802,
+     6011,
      6011
     ]
    },
@@ -1919,7 +1919,6 @@
      1182,
      1182,
      1182,
-     1182,
      1178,
      1178,
      1178,
@@ -1928,6 +1927,7 @@
      1178,
      1178,
      1178,
+     1177,
      1177
     ]
    },
@@ -1955,7 +1955,6 @@
      3607,
      3607,
      3607,
-     3607,
      3631,
      3631,
      3631,
@@ -1964,6 +1963,7 @@
      3631,
      3631,
      3631,
+     3610,
      3610
     ]
    },
@@ -1973,7 +1973,6 @@
      520,
      520,
      520,
-     520,
      519,
      519,
      519,
@@ -1982,7 +1981,8 @@
      519,
      519,
      519,
-     519
+     519,
+     518
     ]
    }
   },
@@ -2020,360 +2020,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-26T08:24:11.506Z",
+ "bedenAt": "2026-12-26T10:15:39.849Z",
  "bedenGizle": "true",
- "dusen": 89,
- "dusenler": [
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Marcel Pamuklu Jakar Tv Battaniye - Siyah",
-   "u": "https://www.madamecoco.com/marcel-pamuklu-jakar-tv-battaniye-siyah-bat0000000237-150/",
-   "once": 1012.49,
-   "simdi": 494.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Baskılı Şardonlu Uzun Kollu Kapşonlu Sweatshirt",
-   "u": "https://www.koton.com/product/1635165/",
-   "once": 799.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Uzun Kollu Çiçek Motifli Dantel B",
-   "u": "https://www.koton.com/slim-fit-uzun-kollu-cicek-motifli-dantel-bluz-transparan-bordo-4229901-1/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kesim Bisiklet Yaka Uzun Kollu Pijam",
-   "u": "https://www.koton.com/rahat-kesim-bisiklet-yaka-uzun-kollu-pijama-ustu-kahve-4202492-1/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Asimetrik Yaka Drapeli Uzun Kollu",
-   "u": "https://www.koton.com/slim-fit-asimetrik-yaka-drapeli-uzun-kollu-simli-bluz-siyah-4244143-2/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel Pamuklu 5 Cepli Skinny Fit Jean",
-   "u": "https://www.koton.com/product/1626219/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Normal Bel Cepli Straight Fit Jean",
-   "u": "https://www.koton.com/pamuklu-normal-bel-cepli-straight-fit-jean-pantolon-mark-jean-indigo-tas-4186024-2/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel Beş Cepli Pamuklu Straight Fit ",
-   "u": "https://www.koton.com/product/1631035/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pullu Payetli Balon Pantolon",
-   "u": "https://www.koton.com/product/1629011/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Normal Bel Kemerli Ekoseli Pileli Mini Şor",
-   "u": "https://www.koton.com/normal-bel-kemerli-ekoseli-pileli-mini-sort-etek-lacivert-ekoseli-4156188-1/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Rahat Kalıp Bisiklet Yaka Uzun Kol",
-   "u": "https://www.koton.com/pamuklu-rahat-kalip-bisiklet-yaka-uzun-kollu-a-kesim-uzun-elbise-kahve-4156190-1/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Normal Bel Yan Cepli Barrel Kumaş Pantolon",
-   "u": "https://www.koton.com/normal-bel-yan-cepli-barrel-kumas-pantolon-kahve-4214558-1/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Cepli Düz Paça Normal Bel Taşlı De",
-   "u": "https://www.koton.com/pamuklu-cepli-duz-paca-normal-bel-tasli-denim-pantolon-straight-fit-jean-siyah-4158017-1/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Cepli Düğmeli Peplum Kesim Strapl",
-   "u": "https://www.koton.com/product/1588327/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kemerli Yüksek Bel Cepli Ayak Bantlı Nervü",
-   "u": "https://www.koton.com/kemerli-yuksek-bel-cepli-ayak-bantli-nervurlu-fuzo-tayt-pantolon-siyah-4241228-1/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Dik Yaka Kaşe Bomber Ceket Fermuarlı Cepli",
-   "u": "https://www.koton.com/dik-yaka-kase-bomber-ceket-fermuarli-cepli-uzun-kollu-kahve-4231968-1/",
-   "once": 2799.99,
-   "simdi": 1399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Dik Yaka Kruvaze Kısa Kaşe Kaban Uzun Koll",
-   "u": "https://www.koton.com/dik-yaka-kruvaze-kisa-kase-kaban-uzun-kollu-cepli-vizon-4251766-1/",
-   "once": 3999.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Rahat Kalıp Cepli Düğmeli Mono ",
-   "u": "https://www.koton.com/uzun-kollu-rahat-kalip-cepli-dugmeli-mono-yaka-kusak-detayli-kase-kaban-gri-4220675-1/",
-   "once": 4499.99,
-   "simdi": 2249.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Running Essential Climacool 6 Panel Pembe Beyz",
-   "u": "https://www.sporthink.com.tr/adidas-running-essential-climacool-6-panel-pembe-beyzbol-sapkasi-jz0507",
-   "once": 1499,
-   "simdi": 899.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Performance Thin Climacool Low 3'lü Çorap JD95",
-   "u": "https://www.sporthink.com.tr/adidas-performance-thin-climacool-low-3lu-corap-jd9570",
-   "once": 799,
-   "simdi": 499.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Classic Back To School 3 Stripes Lacivert Sırt",
-   "u": "https://www.sporthink.com.tr/adidas-classic-back-to-school-3-stripes-lacivert-sirt-cantasi-is7041",
-   "once": 1899,
-   "simdi": 1199.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Disney Minnie Mouse Mor Soğutucu Çanta KQ9846",
-   "u": "https://www.sporthink.com.tr/adidas-disney-minnie-mouse-mor-sogutucu-canta-kq9846",
-   "once": 1899,
-   "simdi": 1199.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Disney Mickey Mouse Siyah Soğutucu Çanta KR231",
-   "u": "https://www.sporthink.com.tr/adidas-disney-mickey-mouse-siyah-sogutucu-canta-kr2316",
-   "once": 1899,
-   "simdi": 1199.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Classic Back To School 3 Stripes Pembe Sırt Ça",
-   "u": "https://www.sporthink.com.tr/adidas-classic-back-to-school-3-stripes-pembe-sirt-cantasi-is7046",
-   "once": 1899,
-   "simdi": 1199.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas F50 Club Tekmelik KR5205",
-   "u": "https://www.sporthink.com.tr/adidas-f50-club-tekmelik-kr5205",
-   "once": 949,
-   "simdi": 599.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Minecraft Çocuk Turkuaz Sırt Çantası KR2351",
-   "u": "https://www.sporthink.com.tr/adidas-minecraft-cocuk-turkuaz-sirt-cantasi-kr2351",
-   "once": 2049,
-   "simdi": 1299.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Marvel Spiderman Çocuk Sırt Çantası KR2367",
-   "u": "https://www.sporthink.com.tr/adidas-marvel-spiderman-cocuk-sirt-cantasi-kr2367",
-   "once": 2049,
-   "simdi": 1299.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Essentials Bar 3 Stripes Mor Sırt Çantası KQ67",
-   "u": "https://www.sporthink.com.tr/adidas-essentials-bar-3-stripes-mor-sirt-cantasi-kq6707",
-   "once": 2049,
-   "simdi": 1299.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Bar 3 Reflective Stripes Siyah Sırt Çantası JX",
-   "u": "https://www.sporthink.com.tr/adidas-bar-3-reflective-stripes-unisex-siyah-sirt-cantasi-jx6497",
-   "once": 2049,
-   "simdi": 1299.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Essentials Xs Pembe Sırt Çantası KG7763",
-   "u": "https://www.sporthink.com.tr/adidas-essentials-xs-pembe-sirt-cantasi-kg7763",
-   "once": 1699,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Essentials Xs Siyah Sırt Çantası KH4602",
-   "u": "https://www.sporthink.com.tr/adidas-essentials-xs-siyah-sirt-cantasi-kh4602",
-   "once": 1699,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Classic Bar Logo Mor Sırt Çantası KQ6740",
-   "u": "https://www.sporthink.com.tr/adidas-classic-bar-logo-mor-sirt-cantasi-kq6740",
-   "once": 1699,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Glow Sh Kadın Bej Çanta KH2336",
-   "u": "https://www.sporthink.com.tr/adidas-glow-sh-kadin-bej-canta-kh2336",
-   "once": 1699,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Tiro Nster Çocuk Sarı Sırt Çantası KR4652",
-   "u": "https://www.sporthink.com.tr/adidas-tiro-nster-cocuk-sari-sirt-cantasi-kr4652",
-   "once": 1699,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Classic Bar Logo Lacivert Sırt Çantası IS7049",
-   "u": "https://www.sporthink.com.tr/adidas-classic-bar-logo-lacivert-sirt-cantasi-is7049",
-   "once": 1699,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Hybrid Siyah Bel Çantası KG8018",
-   "u": "https://www.sporthink.com.tr/adidas-hybrid-siyah-bel-cantasi-kg8018",
-   "once": 1699,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Classic Bar Logo Bordo Sırt Çantası KQ6741",
-   "u": "https://www.sporthink.com.tr/adidas-classic-bar-logo-bordo-sirt-cantasi-kq6741",
-   "once": 1699,
-   "simdi": 1099.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Womens Quarter 3' lü Kadın Beyaz Çorap KQ6009",
-   "u": "https://www.sporthink.com.tr/adidas-womens-quarter-3-lu-kadin-beyaz-corap-kq6009",
-   "once": 999,
-   "simdi": 649.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Prime Tote Pembe Omuz Çantası KS4621",
-   "u": "https://www.sporthink.com.tr/adidas-prime-tote-pembe-omuz-cantasi-ks4621",
-   "once": 2599,
-   "simdi": 1699.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Apwr VIII Pembe Sırt Çantası KQ6791",
-   "u": "https://www.sporthink.com.tr/adidas-apwr-viii-pembe-sirt-cantasi-kq6791",
-   "once": 2749,
-   "simdi": 1799.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Ultrarun 5 Tr Kadın Bej Koşu Ayakkabısı JQ6925",
-   "u": "https://www.sporthink.com.tr/adidas-ultrarun-5-tr-kadin-bej-kosu-ayakkabisi-jq6925",
-   "once": 5799,
-   "simdi": 3799.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Motion Croissant L Kadın Pembe Çanta KR6390",
-   "u": "https://www.sporthink.com.tr/adidas-motion-croissant-l-kadin-pembe-canta-kr6390",
-   "once": 3049,
-   "simdi": 1999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Glow Kadın Bordo Sırt Çantası KT4406",
-   "u": "https://www.sporthink.com.tr/adidas-glow-kadin-bordo-sirt-cantasi-kt4406",
-   "once": 2399,
-   "simdi": 1599.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Sp Bp Kadın Siyah Sırt Çantası JE3224",
-   "u": "https://www.sporthink.com.tr/adidas-sp-bp-kadin-siyah-sirt-cantasi-je3224",
-   "once": 2399,
-   "simdi": 1599.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Disney Mickey Mouse Cl Çocuk Siyah Sırt Çantas",
-   "u": "https://www.sporthink.com.tr/adidas-disney-mickey-mouse-cl-cocuk-siyah-sirt-cantasi-kr2317",
-   "once": 2399,
-   "simdi": 1599.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Tiro Duffle S Spor Çantası JY7916",
-   "u": "https://www.sporthink.com.tr/adidas-tiro-duffle-s-spor-cantasi-jy7916",
-   "once": 2249,
-   "simdi": 1499.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Disney Minnie Cl Çocuk Mor Sırt Çantası KQ9845",
-   "u": "https://www.sporthink.com.tr/adidas-disney-minnie-cl-cocuk-mor-sirt-cantasi-kq9845",
-   "once": 2249,
-   "simdi": 1499.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Lk Disney Mickey Mouse Çocuk Kırmızı Sırt Çant",
-   "u": "https://www.sporthink.com.tr/adidas-lk-disney-mickey-mouse-cocuk-kirmizi-sirt-cantasi-kr2315",
-   "once": 2249,
-   "simdi": 1499.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas FIFA World Cup 26™ Trionda Club Pembe Futbol T",
-   "u": "https://www.sporthink.com.tr/adidas-fifa-world-cup-26-trionda-club-pembe-futbol-topu-jd8029",
-   "once": 1499,
-   "simdi": 999.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas FIFA World Cup 26™ Trionda Club Mavi Futbol To",
-   "u": "https://www.sporthink.com.tr/adidas-fifa-world-cup-26-trionda-club-mavi-futbol-topu-jd8027",
-   "once": 1499,
-   "simdi": 999.99
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
