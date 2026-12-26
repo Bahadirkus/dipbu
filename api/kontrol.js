@@ -1,5 +1,5 @@
 /* Mankende gör / Kendinde gör görselinin kontrolü (26 Aralık 2026, Bahadir: "görsel üretim sonrası kesinlikle kontrol olsun, olmamışsa tekrar
-   oluşturmalı"). ŞU AN YALNIZ ÖLÇÜM: tools/manken-testi/kontrol.mjs; canlıya bağlı değil.
+   oluşturmalı"). Ayar: wrangler.toml KONTROL (boş: kapalı, "olc": yalnız kayda yazar, "1": açık). Ölçüm: tools/manken-testi/kontrol.mjs.
    Ürün fotoğrafı ve üretilen görseldeki aynı parça AYRI iki istekle, bölge bölge tarif ettirilir (omuz, kol, manşet, etek ucu… hangi renk); kararı bu
    dosya verir (fark). "Aynı mı" diye sorulan görme modeli farkı görmüyor: Koton sweatshirt'te 8 yanlışın 2'sini gördü, bölge bölge 8'ini.
    Ürünün tarifi ürün başına bir kez yapılır, saklanabilir. Baş bölgesi (yüz) hiçbir istekte gönderilmez (YER). */
@@ -51,4 +51,14 @@ export function fark(u, roller, a, b) {
     if (k === "graphic" && !(x + y).includes("large")) continue;
     f.push(k); }
   return f;
+}
+/* Üretilen görselin bütün parçaları. l: parçalar · urun(u), gorsel(u): iki resmin data adresi · sorgu(istek) → modelin cevabı.
+   Döner: [{ rol, ne }] ([] = uyuyor). Okunamayan parça karar vermez (görsel engellenmez); o = okunamayan parça sayısı */
+export async function kontrolEt(l, urun, gorsel, sorgu) {
+  const roller = l.map(u => u.rol), S = []; S.okunmaz = 0;
+  await Promise.all(l.map(async u => {
+    const [a, b] = await Promise.all([urun(u).then(r => sorgu(istek(u, roller, r, true))), gorsel(u).then(r => sorgu(istek(u, roller, r, false)))].map(p => p.then(coz).catch(() => null)));
+    const f = fark(u, roller, a, b); if (f === null) S.okunmaz++; else if (f.length) S.push({ rol: u.rol, ne: f });
+  }));
+  return S;
 }

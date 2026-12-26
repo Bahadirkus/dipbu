@@ -1,0 +1,50 @@
+/* Mankende gör / Kendinde gör'de çizim sonrası kontrol (api/kontrol.js, api/manken.js olustur): uymayan görsel yeniden çizilir, son deneme üst
+   modelle; o da uymazsa görsel gösterilmez, hak düşmez. Sahte modelle; ağa çıkmaz, ücret yok.
+       npm i --no-save miniflare@4 && node tools/kontrol-testi.mjs      (miniflare yoksa yalnız kurallar denenir) */
+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
+import * as K from "../api/kontrol.js";
+const require = createRequire(import.meta.url), KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), oku = (...p) => fs.readFileSync(path.join(KOK, ...p), "utf8");
+const sonuc = []; const bak = (ad, ok, ay) => { sonuc.push(!!ok); console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : "  (" + JSON.stringify(ay) + ")")); };
+const sw = { rol: "ust", k: "sweat", ad: "Sweatshirt" }, T = o => ({ collar: "green", shoulder_top: "white", upper_arm: "green", forearm: "white", cuffs: "white", chest: "white", belly: "white", hem: "white", sleeve: "long", front: "closed pullover", pattern: "color blocks", graphic: "small logo", ...o });
+const f = (b, u = sw, r = ["ust"], a = T()) => (K.fark(u, r, a, T(b)) || ["?"]).join();
+bak("kontrol: aynı parça ve yakın renk uyar", !f({}) && !f({ chest: "cream", collar: "olive" }));
+bak("kontrol: yanlış yere taşan renk yakalanır (Koton: yeşil omza ya da eteğe taşar)", f({ shoulder_top: "green" }) === "shoulder_top" && f({ hem: "green", cuffs: "green" }) === "cuffs,hem");
+bak("kontrol: kapama, kol boyu ve büyük baskı farkı yakalanır, görünmeyen alan sayılmaz", f({ front: "full zip" }) === "front" && f({ sleeve: "short" }) === "sleeve" && f({ graphic: "large graphic" }) === "graphic" && !f({ cuffs: "none", front: "not visible" }));
+bak("kontrol: açık ceketin altındaki üst yalnız göğsünden okunur", !f({ shoulder_top: "green", sleeve: "short" }, sw, ["dis", "ust"]) && f({ chest: "red" }, sw, ["dis", "ust"]) === "chest" && /UNDER the open coat/.test(K.soru(sw, ["dis", "ust"], false)));
+bak("kontrol: okunamayan cevap karar vermez", K.fark(sw, ["ust"], null, T()) === null && K.coz("anlamadım") === null && K.coz("```json\n{\"chest\":\"White\"}\n```").chest === "white");
+bak("kontrol: hiçbir rolde görselin üst bölümü (yüz) modele gitmez", ["dis", "ceket", "ust", "alt", "tek", "takim", "ayak", "canta", "atki", "kemer", "bilinmeyen"].every(r => K.yer(r)[0] >= 0.17));
+
+let MF; try { MF = require("miniflare"); } catch (e) { console.log("  atlandı  sunucu akışı (miniflare yok)"); }
+if (MF) {
+  const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]), disari = async r => new URL(r.url).hostname.endsWith("mncdn.com") ? new Response(JPG, { headers: { "content-type": "image/jpeg" } }) : new Response("yok", { status: 599 });
+  /* Sahte model. Ürün adı: IYI → ilk görsel uyar · IKI → ikincisi · UST → yalnız üst model · HIC → hiçbiri · BOZUK → kontrol modeli cevap vermez */
+  const giris = { type: "ESModule", path: path.join(KOK, "api", "__k.js"), contents: `
+import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Defter, Avatar, Bildirim };
+const G = new Uint8Array([255, 216, 255, 224, 9, 9, 9, 9]), S = { cizim: [], tohum: [], soru: 0, mod: "" }, T = ${JSON.stringify(T())};
+const IM = () => { const o = { transform: () => o, draw: () => o, output: async () => ({ response: () => new Response(G) }) }; return o; };
+const AI = { async run(m, o) {
+  if (o.multipart) { const F = await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData(); S.cizim.push(/9b/.test(m) ? "9" : "4"); S.tohum.push(F.get("seed")); return { image: btoa(String.fromCharCode(...G)) }; }
+  S.soru++; const t = o.messages[0].content[0].text, usage = { prompt_tokens: 500, completion_tokens: 100 }; if (S.mod === "BOZUK") throw new Error("model yok");
+  const n = S.cizim.length, uyar = S.mod === "IYI" || S.mod === "IKI" && n >= 2 || S.mod === "UST" && n >= 3;
+  return { response: JSON.stringify(/Shop photo/.test(t) || uyar ? T : { ...T, shoulder_top: "green" }), usage }; } };
+const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "KONTROL" ? S.kip : k === "IMAGES" ? { input: IM, info: async () => ({ width: 768, height: 1024 }) } : t[k] });
+export class MankenT extends Manken { constructor(c, e) { super(c, E(e)); } }
+export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.pathname === "/__k") { S.mod = u.searchParams.get("m"); S.kip = u.searchParams.get("kip"); S.cizim = []; S.tohum = []; S.soru = 0; return new Response("{}"); } if (u.pathname === "/__s") return Response.json(S); return W.fetch(r, E(env), ctx); } };` };
+  const mf = new MF.Miniflare({ modules: [giris, ...fs.readdirSync(path.join(KOK, "api")).filter(x => x.endsWith(".js")).map(ad => ({ type: "ESModule", path: path.join(KOK, "api", ad), contents: oku("api", ad) }))], modulesRoot: path.join(KOK, "api"), compatibilityDate: "2026-08-01", outboundService: disari,
+    durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "MankenT"], ["DEFTER", "Defter"], ["AVATAR", "Avatar"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])), bindings: { GIRISSIZ_HAFTA: "3", MANKEN_GUNLUK: "150" } });
+  try {
+    const U = String(await mf.ready).replace(/\/$/, ""); let no = 0;
+    const dene = async (m, kip = "1", ayni) => { await (await fetch(U + "/__k?m=" + m + "&kip=" + kip)).text(); if (!ayni) no += 2; const H = { origin: "https://dipbu.app", "content-type": "application/json", "x-dipbu-cihaz": "cihaz-0000000000000000" + String(100 + no) };
+      const r = await fetch(U + "/manken", { method: "POST", headers: H, body: JSON.stringify({ cins: "erkek", urunler: [["Sweatshirt", "sweat", "ust"], ["Kot", "pantolon", "alt"]].map(([ad, k, rol], i) => ({ img: "https://x.mncdn.com/" + (no + i) + ".jpg", ad, k, rol })) }) }), j = await r.json(), s = await (await fetch(U + "/__s")).json(), h = await (await fetch(U + "/hak/durum", { headers: H })).json().catch(() => ({}));
+      return { st: r.status, j, s, c: s.cizim.join(""), kalan: h.manken && h.manken.kalan }; };
+    const isit = await dene("IYI"), a = await dene("IYI"); bak("uyan görsel tek çizimle verilir", a.st === 200 && a.j.resim && a.c === "4" && a.s.soru === 4, a);
+    const b = await dene("IKI"); bak("uymayan görsel gösterilmeden yeniden çizilir, uyan verilir", b.st === 200 && b.j.resim && b.c === "44" && b.s.tohum[0] !== b.s.tohum[1], b);
+    const c = await dene("UST"); bak("iki kez uymazsa son deneme üst modelle yapılır", c.st === 200 && c.c === "449", c);
+    const d = await dene("HIC"); bak("hiçbiri uymazsa görsel gösterilmez, nedeni yazılır, hak düşmez", d.st === 503 && !d.j.resim && /doğru çizemedik\. Jetonun düşmedi/.test(d.j.hata) && d.c === "449" && d.kalan === a.kalan + 1, [d, a.kalan]);
+    const e = await dene("HIC", "1", 1); bak("uymayan kombin hemen yeniden istenince baştan üç kez çizilmez", e.st === 503 && e.c === "" && e.kalan === d.kalan, e);
+    const g = await dene("BOZUK"); bak("kontrol modeli cevap vermezse görsel engellenmez, bugünkü gibi verilir", g.st === 200 && g.c === "4", g);
+    const h = await dene("HIC", ""); bak("kontrol kapalıyken bugünkü akış: tek çizim, model sorusu yok", h.st === 200 && h.c === "4" && h.s.soru === 0, h);
+    const i = await dene("HIC", "olc"); bak("yalnız ölçüm kipinde görsel verilir, yeniden çizilmez", i.st === 200 && i.c === "4" && i.s.soru === 4, i);
+  } finally { await mf.dispose(); }
+}
+const kaldi = sonuc.filter(x => !x).length; console.log(kaldi ? kaldi + " test kaldı" : "hepsi geçti (" + sonuc.length + ")"); process.exit(kaldi ? 1 : 0);
