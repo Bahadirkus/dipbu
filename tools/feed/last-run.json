@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T21:26:26.886Z",
+ "at": "2026-12-26T22:19:24.216Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 4727,
     "feedBeden": 4721,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1284,
     "feedBeden": 0,
@@ -285,7 +285,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2775,
     "feedBeden": 2775,
@@ -717,7 +717,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 5506,
     "feedBeden": 0,
@@ -765,7 +765,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3693,
     "feedBeden": 3684,
@@ -855,7 +855,7 @@
    "items": 4219,
    "products": 4219,
    "rows": 900,
-   "kat": 4138,
+   "kat": 4114,
    "sayac": {
     "gercek": 651,
     "sahte": 0,
@@ -870,11 +870,11 @@
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 3406,
-    "dolu": 3133,
+    "dolu": 3109,
     "sayfaTek": 0,
-    "gizli": 80,
+    "gizli": 104,
     "neden": {
-     "okuma-eski": 45,
+     "okuma-eski": 69,
      "henuz-okunmadi": 35
     },
     "kat": {
@@ -885,43 +885,43 @@
      },
      "pantolon": {
       "toplam": 519,
-      "dolu": 486,
-      "gizli": 13
+      "dolu": 479,
+      "gizli": 20
      },
      "tisort": {
       "toplam": 889,
-      "dolu": 871,
-      "gizli": 18
+      "dolu": 866,
+      "gizli": 23
      },
      "spor": {
       "toplam": 109,
-      "dolu": 108,
-      "gizli": 1
+      "dolu": 107,
+      "gizli": 2
      },
      "ayakkabi": {
       "toplam": 424,
-      "dolu": 393,
-      "gizli": 30
+      "dolu": 387,
+      "gizli": 36
      },
      "sweat": {
       "toplam": 245,
-      "dolu": 241,
-      "gizli": 4
+      "dolu": 240,
+      "gizli": 5
      },
      "mont": {
       "toplam": 269,
-      "dolu": 243,
-      "gizli": 3
+      "dolu": 241,
+      "gizli": 5
      },
      "gomlek": {
       "toplam": 190,
-      "dolu": 172,
-      "gizli": 6
+      "dolu": 171,
+      "gizli": 7
      },
      "bot": {
       "toplam": 70,
-      "dolu": 69,
-      "gizli": 1
+      "dolu": 68,
+      "gizli": 2
      },
      "ceket": {
       "toplam": 161,
@@ -1071,15 +1071,15 @@
    "items": 43648,
    "products": 7105,
    "rows": 900,
-   "kat": 9282,
+   "kat": 9279,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 9275,
+    "yeni": 9272,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 8502,
     "feedBeden": 8496,
@@ -1308,7 +1308,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5750,
     "feedBeden": 5748,
@@ -1404,7 +1404,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5687,
     "feedBeden": 5687,
@@ -1499,7 +1499,7 @@
    "lm": "Sat, 26 Dec 2026 21:19:53 GMT",
    "items": 1237,
    "products": 1237,
-   "rows": 563,
+   "rows": 565,
    "kat": 1228,
    "sayac": {
     "gercek": 20,
@@ -1611,7 +1611,6 @@
     "s": [
      6797,
      6797,
-     6797,
      6793,
      6792,
      6792,
@@ -1622,6 +1621,7 @@
      6787,
      6787,
      6787,
+     6771,
      6771
     ]
    },
@@ -1657,7 +1657,7 @@
      3096,
      3096,
      3096,
-     3096,
+     3093,
      3093
     ]
    },
@@ -1675,13 +1675,12 @@
      10165,
      10165,
      10165,
-     10165,
+     10224,
      10224
     ]
    },
    "hatemoglu": {
     "s": [
-     1977,
      1976,
      1976,
      1976,
@@ -1694,12 +1693,12 @@
      1975,
      1975,
      1975,
+     2028,
      2028
     ]
    },
    "hotic": {
     "s": [
-     2577,
      2577,
      2577,
      2577,
@@ -1712,6 +1711,7 @@
      2451,
      2557,
      2573,
+     2570,
      2570
     ]
    },
@@ -1729,7 +1729,7 @@
      23886,
      23886,
      23886,
-     23886,
+     24231,
      24231
     ]
    },
@@ -1747,7 +1747,7 @@
      7327,
      7327,
      7327,
-     7327,
+     7315,
      7315
     ]
    },
@@ -1765,7 +1765,7 @@
      4025,
      4025,
      4025,
-     4025,
+     3976,
      3976
     ]
    },
@@ -1782,9 +1782,9 @@
      4201,
      4201,
      4201,
-     4201,
      4196,
-     4138
+     4138,
+     4114
     ]
    },
    "gap": {
@@ -1795,19 +1795,18 @@
      8212,
      8212,
      8212,
-     8212,
      8405,
      8405,
      8405,
      8405,
      8405,
      8405,
+     8368,
      8368
     ]
    },
    "ms": {
     "s": [
-     8934,
      8932,
      8932,
      8932,
@@ -1820,7 +1819,8 @@
      9316,
      9316,
      9316,
-     9282
+     9282,
+     9279
     ]
    },
    "saatsaat": {
@@ -1830,7 +1830,6 @@
      12659,
      12659,
      12659,
-     12659,
      12651,
      12651,
      12651,
@@ -1838,6 +1837,7 @@
      12651,
      12651,
      12651,
+     12638,
      12638
     ]
    },
@@ -1855,7 +1855,7 @@
      8470,
      8470,
      8470,
-     8470,
+     8469,
      8469
     ]
    },
@@ -1873,13 +1873,12 @@
      79,
      79,
      79,
-     79,
+     78,
      78
     ]
    },
    "slazenger": {
     "s": [
-     6197,
      6196,
      6196,
      6196,
@@ -1892,6 +1891,7 @@
      6178,
      6178,
      6179,
+     6167,
      6167
     ]
    },
@@ -1909,7 +1909,7 @@
      6011,
      6011,
      6011,
-     6011,
+     6110,
      6110
     ]
    },
@@ -1917,17 +1917,17 @@
     "s": [
      1177,
      1177,
+     1176,
+     1176,
+     1176,
+     1176,
+     1176,
+     1176,
+     1176,
+     1176,
+     1176,
+     1176,
      1177,
-     1176,
-     1176,
-     1176,
-     1176,
-     1176,
-     1176,
-     1176,
-     1176,
-     1176,
-     1176,
      1177
     ]
    },
@@ -1935,7 +1935,6 @@
     "s": [
      1236,
      1236,
-     1236,
      1228,
      1228,
      1228,
@@ -1946,6 +1945,7 @@
      1226,
      1226,
      1226,
+     1228,
      1228
     ]
    },
@@ -1963,18 +1963,18 @@
      3610,
      3610,
      3610,
-     3610,
+     3598,
      3598
     ]
    },
    "kutahyaporselen": {
     "s": [
-     519,
      518,
      518,
      518,
      518,
      517,
+     515,
      515,
      515,
      515,
@@ -2013,360 +2013,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-26T20:18:46.773Z",
+ "bedenAt": "2026-12-26T22:17:22.672Z",
  "bedenGizle": "true",
- "dusen": 61,
- "dusenler": [
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Blake Pamuklu Jakar Tv Battaniye - Elma Yeşili",
-   "u": "https://www.madamecoco.com/blake-pamuklu-jakar-tv-battaniye-elma-yesili-bat0000000213-519/",
-   "once": 1012.49,
-   "simdi": 494.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Bisiklet Yaka Regular Fit Kısa Kol",
-   "u": "https://www.koton.com/product/1571516/",
-   "once": 699.99,
-   "simdi": 349.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kesim Bisiklet Yaka Uzun Kollu Pijam",
-   "u": "https://www.koton.com/rahat-kesim-bisiklet-yaka-uzun-kollu-pijama-ustu-kahve-4202492-2/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Bebek Renk Bloklu Aslan Baskılı Şardonlu S",
-   "u": "https://www.koton.com/product/1609542/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Fitilli Kadife Mini Etek Kemerli Düğmeli",
-   "u": "https://www.koton.com/fitilli-kadife-mini-sort-etek-kemerli-dugmeli-haki-4237588-1/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Normal Bel Pamuklu Yırtmaçlı Kalem Midi Et",
-   "u": "https://www.koton.com/product/1650616/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Uzun Kollu Fermuarlı Cepli Kapüşo",
-   "u": "https://www.koton.com/slim-fit-uzun-kollu-fermuarli-cepli-kapusonlu-spor-sweatshirt-siyah-4219223-1/",
-   "once": 1399.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel Pamuklu Cepli Vintage Straight ",
-   "u": "https://www.koton.com/normal-bel-pamuklu-cepli-vintage-straight-fit-jean-pantolon-indigo-4158254-2/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Normal Bel Cepli Slim Fit Jean Pan",
-   "u": "https://www.koton.com/product/1605875/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kalıp Uzun Kollu Klasik Yaka Düğmeli",
-   "u": "https://www.koton.com/product/1580856/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Rahat Kalıp Üç İplik Şardonlu Cepli Yıkama",
-   "u": "https://www.koton.com/product/1640162/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Cepli Düğmeli Puantiyeli Mini Denim Etek",
-   "u": "https://www.koton.com/cepli-dugmeli-puantiyeli-mini-denim-etek-siyah-desenli-4227680-1/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Regular Fit Klasik Yaka Uzun Kollu Çizgili",
-   "u": "https://www.koton.com/regular-fit-klasik-yaka-uzun-kollu-cizgili-gomlek-4229126-1/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yırtmaçlı Asimetrik Dokulu Midi Saten Etek",
-   "u": "https://www.koton.com/yirtmacli-asimetrik-dokulu-midi-saten-etek-baglama-detayli-buzgulu-siyah-4231989-1/",
-   "once": 1699.99,
-   "simdi": 849.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Kemerli İspanyol Paça Dar Kesim De",
-   "u": "https://www.koton.com/product/1575911/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Bisiklet Yaka A Kesim Kemerli Kolsuz Visko",
-   "u": "https://www.koton.com/bisiklet-yaka-a-kesim-kemer-detayli-kolsuz-viskon-karisimli-midi-elbise-siyah-4158848/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Dikiş Detaylı Pamuklu Kısa Balon Kollu Bis",
-   "u": "https://www.koton.com/dikis-detayli-pamuklu-kisa-balon-kollu-bisiklet-yaka-mini-denim-elbise-dark-indigo-4198021-1/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Yün Karışımlı Cepli Beli Lastikli Düğmeli ",
-   "u": "https://www.koton.com/product/1640794/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Düğmeli Dik Yaka Napolyon Kapama Uzun Koll",
-   "u": "https://www.koton.com/dugmeli-dik-yaka-napolyon-kapama-uzun-kollu-denim-military-ceket-yesil-4200106-1/",
-   "once": 2899.99,
-   "simdi": 1449.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Santos Halı",
-   "u": "https://www.madamecoco.com/santos-hali-hali0000000076-123/",
-   "once": 1612.49,
-   "simdi": 824.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Straight Fit Cepli Krep Scuba Kumaş Baskıl",
-   "u": "https://www.koton.com/straight-fit-cepli-krep-scuba-kumas-baskili-beli-bagcikli-spor-sort-siyah-4204629-1/",
-   "once": 1099.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yüksek Bel Modal Karışımlı Beli Bağcıklı İ",
-   "u": "https://www.koton.com/yuksek-bel-modal-karisimli-beli-bagcikli-ispanyol-paca-spor-esofman-alti-gri-melanj-4154615-2/",
-   "once": 1099.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger MAYA I Kadın Bol Paça Ekru Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-maya-i-kadin-ekru-esofman-alti",
-   "once": 1089.9,
-   "simdi": 799.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger MAYA I Kadın Bol Paça Koyu Gri Eşofman A",
-   "u": "https://www.slazenger.com.tr/slazenger-maya-i-kadin-koyu-gri-esofman-alti",
-   "once": 1089.9,
-   "simdi": 799.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger MAYA I Kadın Bol Paça Kahve Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-maya-i-kadin-kahve-esofman-alti",
-   "once": 1089.9,
-   "simdi": 799.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger MAYA I Kadın Bol Paça Siyah Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-maya-i-kadin-siyah-esofman-alti",
-   "once": 1089.9,
-   "simdi": 799.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger MAYA I Kadın Bol Paça Bordo Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-maya-i-kadin-bordo-esofman-alti",
-   "once": 1089.9,
-   "simdi": 799.9
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Dikişsiz Korse Tanga",
-   "u": "https://www.marksandspencer.com.tr/kadin-bej-dikissiz-korse-tanga-5646136813/",
-   "once": 1099.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW 2 Lİ SET Kadın Cepli Oversıze",
-   "u": "https://www.slazenger.com.tr/slazenger-vikenti-sw-2-li-set-kadin-sweatshirt",
-   "once": 1909.9,
-   "simdi": 1579.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW 2 Lİ SET Kadın Cepli Oversıze",
-   "u": "https://www.slazenger.com.tr/slazenger-vikenti-sw-2-li-set-kadin-sweatshirt-23664",
-   "once": 1909.9,
-   "simdi": 1579.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW 2 Lİ SET Kadın Cepli Oversıze",
-   "u": "https://www.slazenger.com.tr/slazenger-vikenti-sw-2-li-set-kadin-sweatshirt-23665",
-   "once": 1909.9,
-   "simdi": 1579.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW Kadın Cepli Oversıze Yeşil Sw",
-   "u": "https://www.slazenger.com.tr/vikenti-sw-kadin-sweatshirt-yesil",
-   "once": 1339.9,
-   "simdi": 1109.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW Kadın Cepli Oversıze Siyah Sw",
-   "u": "https://www.slazenger.com.tr/vikenti-sw-kadin-sweatshirt-siyah",
-   "once": 1339.9,
-   "simdi": 1109.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW Kadın Cepli Oversıze Koyu Yeş",
-   "u": "https://www.slazenger.com.tr/vikenti-sw-kadin-sweatshirt-koyu-yesil",
-   "once": 1339.9,
-   "simdi": 1109.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW Kadın Cepli Oversıze Kırmızı ",
-   "u": "https://www.slazenger.com.tr/vikenti-sw-kadin-sweatshirt-kirmizi",
-   "once": 1339.9,
-   "simdi": 1109.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW Kadın Cepli Oversıze Petrol S",
-   "u": "https://www.slazenger.com.tr/vikenti-sw-kadin-sweatshirt-petrol",
-   "once": 1339.9,
-   "simdi": 1109.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW Kadın Cepli Oversıze Bej Swea",
-   "u": "https://www.slazenger.com.tr/vikenti-sw-kadin-sweatshirt-bej",
-   "once": 1339.9,
-   "simdi": 1109.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW Kadın Cepli Oversıze Beyaz Sw",
-   "u": "https://www.slazenger.com.tr/vikenti-sw-kadin-sweatshirt-beyaz",
-   "once": 1339.9,
-   "simdi": 1109.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VIKENTI SW Kadın Cepli Oversıze Gül Swea",
-   "u": "https://www.slazenger.com.tr/vikenti-sw-kadin-sweatshirt-gul",
-   "once": 1339.9,
-   "simdi": 1109.9
-  },
-  {
-   "s": "sporthink",
-   "n": "Puma Puma Carina 3.0 Blurry Dreams V Kız Çocuk Beyaz Sneaker",
-   "u": "https://www.sporthink.com.tr/puma-carina-30-blurry-dreams-v-kiz-cocuk-beyaz-sneaker-40060901",
-   "once": 1999.99,
-   "simdi": 1699.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "DANIEL WELLINGTON Quadro 20x26 Roman Numerals Date Sheffield",
-   "u": "https://www.konyalisaat.com.tr/quadro-20x26-roman-numerals-date-sheffield-white-g-dw00600865-kol-saati",
-   "once": 7798,
-   "simdi": 6684
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger VALENCIA Kadın Crop Siyah Sweatshırt",
-   "u": "https://www.slazenger.com.tr/valencia-kadin-sweatshirt-siyah",
-   "once": 749.9,
-   "simdi": 649.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger PEGGY Unisex Koyu Gri Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-peggy-unisex-koyu-gri-esofman-alti",
-   "once": 499.9,
-   "simdi": 449.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger PUNTO Unisex Çocuk Bej Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-punto-kiz-cocuk-bej-esofman-alti",
-   "once": 499.9,
-   "simdi": 449.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger PUNTO Unisex Çocuk Gri Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-punto-unisex-cocuk-gri-esofman-alti",
-   "once": 499.9,
-   "simdi": 449.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger PUNTO Unisex Çocuk Kahve Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-punto-unisex-cocuk-kahve-esofman-alti",
-   "once": 499.9,
-   "simdi": 449.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger PUNTO Unisex Çocuk Siyah Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-punto-unisex-cocuk-siyah-esofman-alti",
-   "once": 499.9,
-   "simdi": 449.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger POLLY Unisex Çocuk Siyah Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-polly-unisex-cocuk-siyah-esofman-alti",
-   "once": 499.9,
-   "simdi": 449.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger PEGGY Unisex Lacivert Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-peggy-unisex-lacivert-esofman-alti",
-   "once": 499.9,
-   "simdi": 449.9
-  },
-  {
-   "s": "slazenger",
-   "n": "Slazenger Slazenger PEGGY Unisex Siyah Eşofman Altı",
-   "u": "https://www.slazenger.com.tr/slazenger-peggy-unisex-siyah-esofman-alti",
-   "once": 499.9,
-   "simdi": 449.9
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
