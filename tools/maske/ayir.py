@@ -3,7 +3,7 @@
       Atkıda ve YOLOS'un bulamadığı üründe Grounding DINO tiny (Apache 2.0) kullanılır: adıyla ("a scarf") arar, daha yavaş ama daha isabetli.
    2) SlimSAM (Apache 2.0) kutunun içindeki ürünü piksel piksel ayırır.
    Fotoğrafta başka giysi yoksa (ürün tek başına çekilmiş) maske gerekmez: ''. Ürün güvenle ayrılamazsa kutu kullanılır; o da yoksa ''."""
-import base64, os
+import base64, os, re
 import numpy as np, torch
 from PIL import Image, ImageFilter
 from transformers import AutoProcessor, GroundingDinoForObjectDetection, SamModel, YolosForObjectDetection
@@ -21,11 +21,35 @@ BASKA = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 23}   # ürünü giyen birinin ol
 IZGARA = 96
 
 
+UST_KAT = ("gomlek", "tisort", "bluz", "triko", "sweat")
+
+
+def kucuk(ad): return " " + ad.replace("İ", "i").replace("I", "ı").lower() + " "
+
+
+def yelekmi(kat, ad=""): return kat in ("ceket", "mont", "triko", "sweat") and bool(re.search(r"yele[kğ]|gilet", kucuk(ad)))
+
+
 def sinif(kat, ad=""):
-    a = " " + ad.replace("İ", "i").replace("I", "ı").lower() + " "
+    a = kucuk(ad)
     if " etek" in a or " eteğ" in a: return ETEK if "takım" not in a else None
     if kat == "aksesuar": return ATKI if ("atkı" in a or " şal" in a) else None
+    if yelekmi(kat, ad): return [5, 1, 4, 9, 0, 3]
     return SINIF.get(kat)
+
+
+def dis_ust(kat, ad=""):
+    """Üst giyimde ürünün kendisi olabilecek sınıflar. Önü açık giyilen türde (hırka, fermuarlı sweatshirt, ceket gömlek) ceket sınıfı da; düz kazak ve
+    tişörtte ceket sınıfı üstündeki başka üründür."""
+    acik = {"triko": r"hırka|kardigan|cardigan|fermuar|ceket|düğmeli", "sweat": r"fermuar|zip|hırka|ceket|kapüşonlu üst", "gomlek": r"ceket|overshirt|oduncu|shacket", "bluz": r"ceket|kimono|hırka"}.get(kat)
+    return {"gomlek": {0, 1, 2}, "bluz": {0, 1, 2}, "tisort": {1, 2}, "triko": {1, 2, 3}, "sweat": {1, 2, 3}}.get(kat, set()) | ({0, 3, 4, 9} if acik and re.search(acik, kucuk(ad)) else set())
+
+
+def kollar(N, p=.7): return [n for n in N if n[0] == 31 and n[1] > p]
+
+
+def icinde(k, b):   # kolun kutusunun ne kadarı b'nin içinde
+    return max(0, min(k[2], b[2]) - max(k[0], b[0])) * max(0, min(k[3], b[3]) - max(k[1], b[1])) / max(1, (k[2] - k[0]) * (k[3] - k[1]))
 
 
 class Ayirici:
@@ -49,7 +73,7 @@ class Ayirici:
         with torch.no_grad(): o = self.det(pixel_values=x)
         p, c = o.logits.softmax(-1)[0, :, :-1].max(-1); r = []
         for i in range(len(p)):
-            if p[i] > .25 and c[i] < 27:
+            if p[i] > .25 and (c[i] < 27 or c[i] == 31):
                 cx, cy, bw, bh = o.pred_boxes[0][i].tolist()
                 r.append((int(c[i]), float(p[i]), [max(0, (cx - bw / 2) * w), max(0, (cy - bh / 2) * h), min(w, (cx + bw / 2) * w), min(h, (cy + bh / 2) * h)]))
         return sorted(r, key=lambda z: -z[1])
@@ -78,6 +102,16 @@ class Ayirici:
         k = k | (np.asarray(u) > 127); d = float(k[y0:y1, x0:x1].mean()) if y1 > y0 and x1 > x0 else 0
         return k, q, d, dis
 
+    def kollu(self, N, sec, kat, ad):
+        """26 Aralık 2026: önü açık hırkada, fermuarlı sweatshirtte ve gömlekte model en emin olduğu kutuyu, yani İÇTEKİ atleti seçiyordu: ürün silinip atlet
+        kalıyordu. Kollar en güvenle bulunan parça: seçilen kutu kolları içermiyorsa ürün, kolları içeren kutudur. Yarasa kolda da kol kesilmez."""
+        K = kollar(N)
+        if not sec or not K or kat not in UST_KAT or yelekmi(kat, ad): return sec
+        tut = lambda b: sum(icinde(k[2], b) > .75 for k in K)
+        if tut(sec[0][2]): return sec
+        l = [n for n in N if n[0] in dis_ust(kat, ad) and tut(n[2]) and n[2][3] - n[2][1] < 1.7 * (max(k[2][3] for k in K) - min(k[2][1] for k in K))]
+        return [max(l, key=lambda n: (tut(n[2]), n[1]))] if l else sec
+
     def sec(self, N, S, kat, alan):
         l = [n for n in N if n[0] in S]
         if not l: return []
@@ -89,6 +123,7 @@ class Ayirici:
             return r[:2]
         if kat == "takim":
             u = next((n for n in l if n[0] != 6), None); a = next((n for n in l if n[0] == 6), None); return [u, a] if u and a else []
+        if S[0] == 5: l = [n for n in l if n[0] != 1] or l   # yelek: "tişört" kutusu çoğunlukla içindekidir, yalnız başka aday yoksa
         return [max(l, key=lambda n: n[1] * (1.3 if n[0] == S[0] else 1))]
 
     def maske(self, im, kat, ad=""):
@@ -97,7 +132,7 @@ class Ayirici:
         if not S: return "yok", ""
         W, H = im.size
         if kat != "aksesuar":
-            N = self.nesneler(im); sec = self.sec(N, S, kat, W * H)
+            N = self.nesneler(im); sec = self.kollu(N, self.sec(N, S, kat, W * H), kat, ad)
             # Başka giysi: ürünün kutusuyla aynı yerde duran kutu, ürünün kendisinin yanlış adıdır
             if not any(n[0] in BASKA and n[0] not in S and n[1] > .5 and all(ortusme(n[2], q[2]) < .6 for q in sec) for n in N) and kat != "takim": return "yok", ""   # yalnız ürün: fotoğraf zaten temiz
         else: sec = []
@@ -108,8 +143,13 @@ class Ayirici:
         if kat in ("ayakkabi", "bot"): sec = []   # yakından çekilmiş ayakkabıda YOLOS tokayı ya da topuğu "ayakkabı" sanabiliyor: adıyla aranır
         if sec:
             M, iyi = self.birles(im, E, [n[2] for n in sec], kat)
-            if kat in ("mont", "ceket"): M = self.icsiz(im, E, N, sec[0][2], M)
-            if iyi: return "tam", kodla(self.bacak(self.omuz(M, N, sec[0][2], kat, S), N, sec[0][2], kat, S, sec[0][0], H))
+            M = doldur(M); kutu = sec[0][2]; acik = False
+            if yelekmi(kat, ad): M = self.yelek(im, E, N, kutu, M)
+            elif kat in ("mont", "ceket") or kat in UST_KAT: M = self.kol_ekle(im, E, N, kutu, M)
+            if kat in ("mont", "ceket") or (kat in UST_KAT and sec[0][0] in (0, 3, 4, 9) and any(n[0] in (0, 1, 2) and n[1] > .4 and icinde(n[2], kutu) > .9 and (n[2][2] - n[2][0]) < .55 * (kutu[2] - kutu[0]) for n in N)):
+                M2 = self.icsiz(im, E, N, kutu, M); acik = M2 is not M; M = M2
+            if kat in ("mont", "ceket"): M = self.yaka(M, N, kutu, ad)
+            if iyi: return "tam", kodla(self.bacak(M if acik else self.omuz(M, N, kutu, kat, S), N, kutu, kat, S, sec[0][0], H))
         if kat == "aksesuar": N = []
         G = self.adla(im, "skirt" if S == ETEK else "shorts" if kat == "pantolon" and "şort" in ad.lower() else AD[kat])
         # Üstünde ceket ya da mont olan kazakta ada göre arama dıştaki ceketi seçebiliyor: yanlış ürün çizilmesin
@@ -150,6 +190,31 @@ class Ayirici:
                 if q >= .86 and dis <= .25 and K.sum() > .5 * M.sum(): return K
         return M
 
+    def kol_ekle(self, im, E, N, kutu, M):
+        """Ürünün kutusundaki kol maskede eksikse eklenir (beyaz tüylü montta gövde ve kollar kayboluyordu)"""
+        for k in kollar(N):
+            if icinde(k[2], kutu) < .75: continue
+            m, q, d, dis = self.kes(im, E, k[2])
+            if q >= .8 and dis <= .3 and d > .25: M = M | m
+        return M
+
+    def yelek(self, im, E, N, kutu, M):
+        """Yelekte içteki giysinin kolları ve alttaki etek ya da pantolon çıkarılır"""
+        K = M.copy(); H = M.shape[0]
+        for k in kollar(N):
+            m, q, d, dis = self.kes(im, E, k[2])
+            if q >= .8 and dis <= .3 and (m & M).sum() < .2 * M.sum(): K &= ~m   # büyük parça kol değil, yeleğin yarısıdır
+        alt = [n[2][1] for n in N if n[0] in (6, 7, 8) and n[1] > .8 and n[2][1] > kutu[1] + .35 * (min(kutu[3], n[2][3]) - kutu[1])]
+        if alt: K[int(min(alt) + .04 * H):] = False
+        return K if K.sum() > .3 * M.sum() else M
+
+    def yaka(self, M, N, kutu, ad):
+        """Yakası başka renkte ya da kürklü mont ve cekette yakanın çevresi kalır: kürk yaka maskede kayboluyordu"""
+        if not re.search(r"(kürk|peluş|shearling)\w* .*(yaka|kapüşon)|(kontrast|kadife|polar) yaka|kapüşon", kucuk(ad)) or any(n[0] == 25 and n[1] > .35 for n in N): return M
+        x0, y0, x1, y1 = kutu; g = x1 - x0; b = min(y1 - y0, 1.3 * g); K = M.copy()
+        K[max(0, int(y0 - .14 * b)):int(y0 + .2 * b), int(x0 + .2 * g):int(x1 - .2 * g)] = True
+        return K
+
     def birles(self, im, E, kutular, kat):
         W, H = im.size; M = np.zeros((H, W), bool); iyi = True
         for x0, y0, x1, y1 in kutular:
@@ -162,6 +227,22 @@ class Ayirici:
 
 def ortusme(a, b):
     k = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])); return k / max(1, (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - k)
+
+
+def doldur(M, en=.03):
+    """Ürünün içinde kalan küçük delikler (cep kapağı, düğme, fermuar) kapanır; büyük boşluk (önü açık ceket, bele konan kol) kalır"""
+    H, W = M.shape; s = 200 / max(H, W); w, h = max(2, round(W * s)), max(2, round(H * s))
+    g = np.pad(np.asarray(Image.fromarray((M * 255).astype(np.uint8)).resize((w, h), Image.BOX)) > 127, 1); gor = g.copy(); top = g.sum(); K = np.zeros_like(g)
+    for y, x in zip(*np.where(~g)):
+        if gor[y, x]: continue
+        gor[y, x] = True; l = [(y, x)]; i = 0
+        while i < len(l):
+            a, b = l[i]; i += 1
+            for c, d in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                if 0 <= c < h + 2 and 0 <= d < w + 2 and not gor[c, d]: gor[c, d] = True; l.append((c, d))
+        if len(l) < en * top and (0, 0) not in l:
+            for a, b in l: K[a, b] = True
+    return M | (np.asarray(Image.fromarray((K[1:-1, 1:-1] * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)) > 100)
 
 
 def kodla(M):
