@@ -143,7 +143,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     const p = sayfa("https://magaza.test/urun-1", '<main><h1>Battaniyeli Set</h1><div class="size-options"><div><span>Beden:</span><span>' + yazan + '</span></div><button type=button>Çift Kişilik</button><button type=button id="t">Tek Kişilik</button></div><button type="button" id="e">Sepete ekle</button><p id="m"></p></main>'), d = p.w.document, run = "rt" + yazan + bs; let t = 0, n = 0;
     d.getElementById("t").addEventListener("click", () => t++); d.getElementById("e").addEventListener("click", () => { n++; d.getElementById("m").textContent = "Ürün sepete eklendi"; });
     p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 1, bs }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
-    p.w.DIPBU_DRV({ run, store: "tac", cart: "/sepetim", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "Tek kişilik", n: "Set" }], addr: ADR }); await bekle(6000);
+    p.w.DIPBU_DRV({ run, store: "tac", cart: "/sepetim", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "Tek kişilik", n: "Set" }], addr: ADR }); await bekle(6000); for (let i = 0; i < 40 && !(t === bas_ && n === ekle); i++) await bekle(250);
     bak("beden düğmesi sayfayı yeniler: mağaza \"" + yazan + "\" yazıyor, " + bs + " kez basılmış", t === bas_ && n === ekle, t + "/" + n + " " + (p.w.__dipbuLog || []).join("|").slice(0, 300)); p.w.close();
   })());
   is.push((async () => {
@@ -246,7 +246,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     });
     let basildi = 0; p.w.document.getElementById("og").addEventListener("click", () => basildi++);
     p.w.DIPBU_DRV({ run: "r4", store: "x", cart: "/sepet", sadeceSepet: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: null });
-    await bekle(3000);
+    await bekle(3000); for (let t = 0; t < 40 && !p.msj.includes("cart"); t++) await bekle(250);   // yavaş makinede 3 sn yetmeyebilir
     bak("yalnızca sepet: 'cart' iletildi", p.msj.includes("cart"), p.msj.join(","));
     bak("yalnızca sepet: ödemeye geç düğmesine basılmadı", basildi === 0);
     p.w.close();
@@ -342,8 +342,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     ["cadde adındaki il ellenmez", "Ankara Caddesi No 5 Daire 3", mahli, "Ankara Caddesi No 5 Daire 3"],
     ["mahalle adlı cadde ellenmez", "Yayla Caddesi No 5 Daire 3", mahli, "Yayla Caddesi No 5 Daire 3"],
     ["site adı ellenmez", "15. Sok No 2 Park Keçiören", mahli, "15. Sok No 2 Park Keçiören"]]) is.push((async () => {
-    const p = odeme("<form>" + form + '<label>Adres<textarea name="acik"></textarea></label></form>', { addr: Object.assign({}, ADR, { adres }) }); p.basla(); await bekle(2500);
-    const v = p.w.document.querySelector("textarea").value; bak("adres satırı: " + ad, v === beklenen, v); await son(p);
+    const p = odeme("<form>" + form + '<label>Adres<textarea name="acik"></textarea></label></form>', { addr: Object.assign({}, ADR, { adres }) }), kutu = () => p.w.document.querySelector("textarea").value; p.basla();
+    // Yazılmasını bekler (yavaş makinede 2,5 sn yetmiyordu), sonra değişmediğine bakar
+    for (let t = 0; t < 60 && kutu() !== beklenen; t++) await bekle(250); await bekle(500);
+    const v = kutu(); bak("adres satırı: " + ad, v === beklenen, v); await son(p);
   })());
   // Sınırı aşan adres: bilinen sözcükler kısalır; yine sığmazsa kesilmez, kullanıcıya bırakılır. Eski hata kalmışsa doğrulama yeniden çalışır
   for (const [ad, adres, sinir, uygun, durur] of [
