@@ -5515,6 +5515,7 @@
   // Tarif: kullanıcının renk sözcüğü (bordo, ekru, haki) korunur; yoksa paletin adı
   const renkYaz = p => p.renkAd && RENK_ES[p.renkAd] === p.renk ? RENK_SOZ[p.renkAd] : RENK_TR[p.renk];
   const parcaTarif = p => [p.renk ? renkYaz(p) : ""].concat((p.nit || []).map(n => NIT_TR[n] || n), p.ad).filter(Boolean).join(" ").replace(/(^|\s)(\S+) \2(?=\s|$)/g, "$1$2");
+  const ikinciRenkYaz = (p, fiil) => "Ana rengi " + renkYaz(p) + " olan " + p.ad + " bulamadım; üzerinde " + renkYaz(p) + " olan birini " + fiil + ".";
   // Metinde verilen sıradan (parcalarBul'un kelime sırası) sonraki ilk renk sözcüğünün kökü: "kazağı bordo yap" → bordo
   const renkSozcuk = (text, bas) => { const n = norm(text || "").split(/[^a-z0-9]+/).filter(Boolean); for (let j = bas; j < n.length; j++) if (renkKelime(n[j])) return renkKok(n[j]); return ""; };
   // Kullanıcının açıkça istediği tür ortama uymuyorsa (takım elbiseyle sneaker) parça ortam süzgecinden geçmez
@@ -5530,6 +5531,15 @@
   }
   const kbKaynak = () => { const rows = suzRows(); return Array.isArray(rows) ? rows : findsRaw(); };
   // Seçilen ürün istenen renkte mi (renk ürün verisinde yazıyorsa)
+  /* Ürünün ana rengi (palet sırası): tek renkliyse o; iki renkliyse adında, yoksa mağaza adresinde ilk yazan renk ("Beyaz / Siyah" ayakkabı
+     beyazdır). Hangisinin önde olduğu yazmıyorsa -1. "Siyah ayakkabı" isteyene ana rengi siyah olan gelir (kbSuz). */
+  const anaRenk = x => { const rk = (x.rk || 0) & 8191; if (!rk) return -1; if (!(rk & (rk - 1))) return Math.log2(rk);
+    if (x._ar === undefined) { const P = renkPalet(), bul = t => { for (const w of t.split(" ")) { const k = w === "vizon" ? "kahve" : w === "turkuaz" ? "mavi" : RENK_ES[w], i = k ? P.findIndex(e => e[0] === k) : -1; if (i >= 0 && rk & (1 << i)) return i; } return -1; }; const a = bul(qAd(x)); x._ar = a >= 0 ? a : bul(qText(x)); }
+    return x._ar; };
+  // Yuvanın istediği rengin palet sırası; renk istenmiyorsa ya da o renkte ürün olmadığı için bırakıldıysa -1
+  const pcRenk = (pc, gev) => pc.renk && pc.renk !== "cok" && !(gev && gev.renk) ? renkPalet().findIndex(e => e[0] === pc.renk) : -1;
+  // İstenen renk yalnızca iki renkli ürünlerin ikinci rengi olarak bulunabildiyse cevapta söylenir
+  const ikinciRenkMi = (pc, kb) => { const i = pcRenk(pc); if (i < 0) return false; const l = slotListe({ pc, kilit: false, u: "" }, kb, kbKaynak()); return l.length > 0 && l.every(x => (x.rk || 0) & (1 << i) && anaRenk(x) !== i); };
   const renkTuttu = (pc, kb) => { if (!pc.renk) return true; const l = kombinBul(pc, kbCins(kb), kbKaynak()); if (!l.length) return false; const i = renkPalet().findIndex(e => e[0] === pc.renk); return i < 0 || !!((l[0].rk || 0) & (1 << i)); };
   const BUYUK = s => s ? s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1) : s;
   const DEG_FIIL = /\s(yap|yapalim|yapsak|yapsan|koyalim|koysak|olsa|olabilir mi|yapar misin|olsun|sec|degistir|getir|koy|ver|olarak|istiyorum|isterim)(\s|$)/;
@@ -5579,7 +5589,7 @@
       if (rolCakisir(rolBul(pc), R)) return BUYUK(p.ad) + " bu kombindeki başka bir parçayla çakışıyor.";
       if (!kombinBul(pc, cins, src).length) return "Bu kombine uygun " + p.ad + " bulamadım.";
       kb.slotlar.push({ pc, kilit: false, u: "", sec: 0, elle: 1 }); kb.sec = false;
-      return "Kombine " + parcaTarif(p) + " ekledim.";
+      return ikinciRenkMi(pc, kb) ? ikinciRenkYaz(p, "ekledim") : "Kombine " + parcaTarif(p) + " ekledim.";
     }
     // Renk ya da tür değişikliği: "ceketi kahverengi yap", "ayakkabıyı sneaker yap", "pantolon siyah olsun"
     if (!DEG_FIIL.test(t) && P.length < 2) return "";
@@ -5596,6 +5606,7 @@
     if (!ikinci) { pc.o = eski.o !== undefined ? eski.o : pc.o; if (eski.sade) pc.sade = eski.sade; }
     if (!kombinBul(pc, cins, src).length) return "Bu kombine uygun " + parcaTarif(p) + " bulamadım.";
     yaz(i, pc);
+    if (ikinciRenkMi(pc, kb)) return ikinciRenkYaz(p, "seçtim");
     return BUYUK(parcaTarif(p)) + " seçtim." + (pc.renk && !renkTuttu(pc, kb) ? " Bu renkte uygun ürün azdı; en yakınını koydum." : "");
   }
   /* Yeni kombin: etkinlik şablonu + yazılan parçalar ("siyah deri ceketle günlük kombin" → ceket siyah deri).
@@ -6144,7 +6155,9 @@
       if (kb.tes) uy(x => tesUyar(x, rol_), 0);
       if (kb.yas) uy(x => yasUyar(x, kb.yas) === true);
       if (bd.length) { const say = ara(x => (!kos || kos(x)) && bedenUyar(x, bd) === true); if (say.length) uy(x => bedenUyar(x, bd) === true || (say.length < 3 && bedenUyar(x, bd) === null && !bedenYok(x, bd))); }
-      const mr = sl.pc.mar || kb.marka; if (mr) uy(x => markaUyar(x, mr)); }
+      const mr = sl.pc.mar || kb.marka; if (mr) uy(x => markaUyar(x, mr));
+      // Renk istendiyse ana rengi o olanlar; iki renkli ürün ancak başkası yoksa (şablonun koyduğu renk bütçeyi zorlamaz)
+      const ri = kb.butce > 0 && sl.pc.sab && !sl.pc.renkIstek ? -1 : pcRenk(sl.pc, sl.gev); if (ri >= 0) uy(x => anaRenk(x) === ri); }
     const bedenSec = m => { const tut = m.filter(x => bedenUyar(x, bd) === true), bil = m.filter(x => bedenUyar(x, bd) === null && !bedenYok(x, bd)); return tut.length >= 3 ? tut : tut.concat(bil); };
     if (bd.length) { const a = bedenSec(r); r = a.length || kati ? a : r.filter(x => !bedenYok(x, bd)); }   // bedeninde ürün önce; hiç yoksa parça yine gösterilir (bedeni bilinmeyen hariç)
     const S = sl.kilit ? "" : kbMagaza(kb, sl, src);   // kilitli parça mağaza tercihinde de kalır
@@ -6274,7 +6287,9 @@
   const YZ_SURE = 8000, YZ_SIRA = ["takim", "tek", "ust", "alt", "ceket", "dis", "ayak", "canta", "aks", "taki"];
   const yzOlur = kb => { const R = new Set(kb.slotlar.map(s => rolBul(s.pc)));
     return !(window.DIPBU_TEST && !window.DIPBU_TEST.yz) && navigator.onLine !== false && /^(kadin|erkek|cocuk)$/.test(kb.cins) && kb.k !== "hediye" && giyimTamam(R) && R.has("ayak") && !kb.slotlar.some(s => s.kilit || s.u || s.elle || EVK.has(s.pc.kategori)); };
-  async function yzAday(kb, src, surer) {
+  // Yazıyla istenen parçalar; "bej kabanım var", "siyah etekle ne giyeyim": elindeki parça istenmiyor
+  const yzIstenen = metin => /\s[a-z]{2,}(la|le) (giy|ne |uy)|[iu]m var\s/.test(" " + norm(metin) + " ") ? [] : parcalarBul(metin);
+  async function yzAday(kb, src, surer, metin) {
     const P = renkPalet(), I_ = istekOku(kb.ist, src), gor = new Set(gordum().filter(e => e[1] !== kb.tz).map(e => e[0])), A = [], bakildi = new Set();
     I_.olm = kb.olm || []; I_.olmRk = kb.olmRk || 0; I_.tes = kb.tes || 0;
     const marka = new Set(kb.slotlar.filter(s => s.pc.mar).map(s => rolBul(s.pc)));   // markası yazılan parça yalnızca o markadan
@@ -6291,17 +6306,20 @@
         if (AKS_ROL.test(rol) && enP < Infinity) { T = T.filter(x => x.eff <= enP); T = T.slice(0, 2).concat(T.slice(2).sort((a, b) => a.eff - b.eff)); }
         for (const x of T.slice(0, 24)) {
           const kod = urunKod(x); if ((!S && (mag[x.s] = (mag[x.s] || 0) + 1) > 2) || A.some(a => a.kod === kod)) continue;
-          A.push({ r: rol, pc, kod, ad: qAd(x).trim(), rk: P.map(e => e[0]).filter((e, i) => (x.rk || 0) & (1 << i)).join("/"), f: Math.round(+x.eff) }); if (++n >= 4) break; }
+          A.push({ r: rol, pc, kod, ad: qAd(x).trim(), rk: P.map((e, i) => i).filter(i => (x.rk || 0) & (1 << i)).sort((a, b) => (b === anaRenk(x)) - (a === anaRenk(x)) || a - b).map(i => P[i][0]).join("/"), f: Math.round(+x.eff), ar: anaRenk(x) }); if (++n >= 4) break; }
       }
     }
-    return A.length > 110 ? A.slice(0, 110) : A;
+    // Rengi yazılan parça ("siyah ayakkabı"): ana rengi o olan aday varsa öteki renkler aday olmaz
+    const renkli = yzIstenen(metin).filter(p => p.renk).map(p => [p.kategori, P.findIndex(e => e[0] === p.renk)]).filter(([k, i]) => A.some(a => a.pc.kategori === k && a.ar === i));
+    const B = A.filter(a => { const l = renkli.filter(e => e[0] === a.pc.kategori); return !l.length || l.some(e => e[1] === a.ar); });
+    return B.length > 110 ? B.slice(0, 110) : B;
   }
   // Seçilen adaylar kombin olur mu: iskelet tam, çakışan parça yok, yazıyla istenen parça var, aksesuar tavanı ve bütçe tutuyor. Olmazsa kombin değişmez.
   function yzUygula(kb, src, A, no, metin) {
     const sec = no.map(i => A[i - 1]); if (sec.some(a => !a)) return false;
     const R = new Set(); for (const a of sec) { if (rolCakisir(a.r, R)) return false; R.add(a.r); }
     if (!giyimTamam(R) || !R.has("ayak")) return false;
-    const yaz = " " + norm(metin) + " ", ist = /\s[a-z]{2,}(la|le) (giy|ne |uy)|[iu]m var\s/.test(yaz) ? [] : parcalarBul(metin).map(p => p.kategori), istendi = pc => ist.includes(pc.kategori);   // "bej kabanım var": elindeki parça istenmiyor
+    const ist = yzIstenen(metin).map(p => p.kategori), istendi = pc => ist.includes(pc.kategori);
     // Çanta ya da aksesuar en pahalı giysiyi aşıyorsa (aksTavan) yerine tavanın altındaki aynı renk aday geçer; yoksa parça düşer
     const tavan = kb.butce > 0 ? Infinity : sec.reduce((m, a) => GIYSI_ROL.test(a.r) ? Math.max(m, a.f) : m, 0);
     sec.forEach((a, i) => { if (AKS_ROL.test(a.r) && a.f > tavan && !istendi(a.pc)) sec[i] = A.find(b => b.r === a.r && b.rk === a.rk && b.f <= tavan && b.pc.kategori === a.pc.kategori && !sec.includes(b)) || a; });
@@ -6322,7 +6340,7 @@
     let zt = 0; const sure = new Promise(c => { zt = setTimeout(() => { c(null); if (ctrl) ctrl.abort(); }, YZ_SURE); });
     const kur = async () => {
       await new Promise(c => setTimeout(c, 30));   // önce bekleme ekranı çizilir
-      const A = await yzAday(kb, src, surer); if (!A || A.length < 4 || !surer()) return false;
+      const A = await yzAday(kb, src, surer, metin); if (!A || A.length < 4 || !surer()) return false;
       const r = await fetch(KUR_API, { method: "POST", headers: apiBaslik(), signal: ctrl ? ctrl.signal : undefined, body: JSON.stringify({ metin, cinsiyet: kb.cins, cocuk: kb.cc || "", mevsim: kb.mevsim || MEVSIM(), butce: +kb.butce || 0, urunler: A.map(a => ({ r: a.r, ad: a.ad, rk: a.rk, f: a.f })) }) });
       const j = r.ok ? await r.json() : null; if (!j || !Array.isArray(j.urunler) || !surer()) return false;
       const rows = suzRows(); return Array.isArray(rows) && yzUygula(kb, rows, A, j.urunler, metin);
@@ -6498,6 +6516,7 @@
     const t = norm(a), qTur = turStil(s.pc.kategori, t, t)[0], pt = urunTS(x)[0]; let turSildi = false;
     if (qTur && pt !== qTur) { const re = ((TUR_RE[s.pc.kategori] || []).find(e => e[0] === qTur) || [])[1]; if (re) { a = a.split(" ").filter(w => !re.test(norm(w))).join(" "); turSildi = true; } }
     if (renkYok) { a = renksiz(a); const bitler = P.map((e, i) => rk & (1 << i) ? e[0] : "").filter(k => k && k !== "cok"); if (bitler.length === 1 && RENK_TR[bitler[0]]) a = RENK_TR[bitler[0]] + " " + a; }
+    else if (ri >= 0 && anaRenk(x) >= 0 && anaRenk(x) !== ri) a = RENK_TR[P[anaRenk(x)][0]] + " ve " + RENK_TR[P[ri][0]] + " " + renksiz(a);   // istenen renk ürünün ikinci rengi
     // Yuva gevşediyse ya da tür sözcüğü düştüyse ürünün kendi türü yazılır (gevşeyen "beyaz şişme mont" yuvasında palto: "beyaz kaban")
     const ptAd = TUR_AD[s.pc.kategori + "|" + pt];
     if ((s.gev || turSildi) && ptAd && pt !== qTur) { const rw = a.split(" ").filter(w => w && !renksiz(w)).join(" "); a = (rw ? rw + " " : "") + ptAd.toLocaleLowerCase("tr-TR"); }
@@ -7379,6 +7398,7 @@
   const gkAl = (x, pc) => { const t = katCoz(x); return t === null ? null : !t || !t.img ? false : { pc, u: t.u, img: t.img, n: t.n, b: t.b, s: t.s, id: t.id, p: t.p, f: Math.round(t.eff || t.now || 0), old: t.old && t.old > (t.eff || t.now) ? t.old : 0 }; };
   if (window.DIPBU_TEST) window.DIPBU_TEST.gk = { aday: gkAday, al: gkAl, renkler: () => renkPalet().map(e => e[0]), hazirla: gkHazirla, gun: gkGun, gecerli: gkGecerli, parca: p => gkParca(p),
     mnk: G => gkMankenUrunleri(G).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) };   // sistemin üreteceği görselin ürünleri (gkMankenGorsel ile aynı)
+  if (window.DIPBU_TEST) window.DIPBU_TEST.renk = { ana: anaRenk, palet: () => renkPalet().map(e => e[0]), ikinci: ikinciRenkMi, degis: yerelParcaDegis, etiket: (s, kb) => { const l = slotListe(s, kb, kbKaynak()); return l.length ? slotEtiket(s, l[0]) : ""; }, liste: (pc, kb) => slotListe({ pc, kilit: false, u: "" }, kb, kbKaynak()).map(x => ({ ad: qAd(x), rk: x.rk || 0, ana: anaRenk(x) })), ham: (pc, cins) => { const b = yuvaBul(pc, cins, kbKaynak()); return (b.tum || b).map(x => ({ rk: x.rk || 0, ana: anaRenk(x) })); } };
   if (window.DIPBU_TEST) window.DIPBU_TEST.ai = { yuvaAday: (pc, cins) => { const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(); return yuvaBul(Object.assign({ ana: true }, pc), cins, src).map(x => ({ ad: qAd(x), tur: urunTS(x)[0], rk: x.rk || 0, s: x.s, f: x.eff })); },
     // Değiştir penceresinin markaları (karışık mı) ve uygun ürünlerdeki marka sayısı
     secenekler: (pc, cins) => { const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(), kb = { cins, cc: "", beden: [], mag: "", magS: "", butce: 0, slotlar: [] }, s = { pc: Object.assign({ ana: true }, pc), sec: 0, u: "" }; kb.slotlar.push(s);

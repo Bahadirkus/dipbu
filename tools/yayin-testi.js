@@ -2309,6 +2309,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     // Aynı istek yeniden: gösterilen ürünler aday değil
     await kur("erkek için günlük kış kombini", iyi); await hazir();
     const g2 = gov[1]; { const once = u1.urunler.map(i => g1.urunler[i - 1].ad + g1.urunler[i - 1].f); bak("Karma: az önce gösterilen ürünler yeniden aday olmaz", !!g2 && g2 !== g1 && !g2.urunler.some(x => once.includes(x.ad + x.f)), g2 && g2.urunler.filter(x => once.includes(x.ad + x.f)).map(x => x.ad).join()); }
+    // Rengi yazılan parça: adaylarda yalnızca ana rengi o olanlar (modele giden renk listesinde ana renk başta)
+    await kur("erkek için siyah ayakkabılı günlük kış kombini", iyi); await hazir();
+    { const l = gov[gov.length - 1].urunler.filter(x => x.r === "ayak"); bak("Karma: siyah ayakkabı istenince adayların ana rengi siyah", l.length > 0 && l.every(x => /^siyah(\/|$)/.test(x.rk)), l.map(x => x.ad + " [" + x.rk + "]").slice(0, 4).join(" | ")); }
     // Bozuk cevaplar: ayakkabısız, iki alt, listede olmayan numara, sunucu hatası
     for (const [ne, c] of [["ayakkabısız kombin", g => ({ urunler: [sonNo(g, "ust"), sonNo(g, "alt")] })], ["iki alt parça", g => ({ urunler: [sonNo(g, "ust"), sonNo(g, "alt"), sonNo(g, "alt") - 1, sonNo(g, "ayak")] })], ["listede olmayan ürün", g => ({ urunler: [sonNo(g, "ust"), sonNo(g, "alt"), 999] })], ["sunucu hatası", () => null]]) {
       let kural = ""; await kur("erkek için günlük kış kombini", g => { kural = ad().join("|"); return c(g); }); await hazir();
@@ -2338,6 +2341,24 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     { const n = gov.length; Object.defineProperty(y.w.navigator, "onLine", { value: false, configurable: true }); cevapla = iyi; await tik("[data-aiyeni]", 150); await gonder("erkek için günlük kış kombini"); if (y.d.querySelector('[data-kurkim="erkek"]')) { await tik('[data-kurkim="erkek"]', 250); await tik("[data-kurkur]", 300); } await hazir();
       bak("Karma: internet yokken istek gitmez, kuralların kombini hemen gelir", gov.length === n && D().gercek().length >= 3, gov.length - n); }
     bak("Karma: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
+    y.w.close();
+  } });
+  // 5c3) "Ayakkabı siyah olsun" (27 Aralık): iki renkli ürünün ana rengi sayılır; "Beyaz / Siyah" ayakkabı siyah değildir
+  bolum(6, async () => { if (katVar) {
+    const y = await ac("/ai", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); }), R = y.w.DIPBU_TEST.renk, P = R.palet(), no = r => P.indexOf(r), rk = (...l) => l.reduce((a, r) => a | (1 << no(r)), 0), u = (n, m) => ({ n, rk: m, b: "Slazenger", s: "slazenger", p: "ayakkabi", u: "https://www.slazenger.com.tr/x" });
+    const ana = [R.ana(u("ZIPPER I Erkek Beyaz / Siyah Spor Ayakkabı", rk("siyah", "beyaz"))), R.ana(u("ZIPPER I Erkek Siyah / Beyaz Spor Ayakkabı", rk("siyah", "beyaz"))), R.ana(u("Erkek Sneaker", rk("siyah"))), R.ana(u("Erkek Sneaker", rk("siyah", "beyaz"))), R.ana(u("Erkek Sneaker", 0))];
+    bak("Renk: iki renkli ürünün ana rengi adında ilk yazan renktir; yazmıyorsa bilinmez", ana.join() === [no("beyaz"), no("siyah"), no("siyah"), -1, -1].join(), ana.join());
+    const pc = (renk, ad) => ({ kategori: "ayakkabi", arama: renk + " " + (ad || "sneaker"), renk, ana: true, m: "kis" }), kb0 = (cins, ek) => Object.assign({ cins, cc: "", butce: 0, beden: [], slotlar: [{ pc: { kategori: "ayakkabi", arama: "sneaker", ana: true, m: "kis" }, kilit: false, u: "" }] }, ek);
+    const yan = [], var_ = [];
+    for (const c of ["erkek", "kadin"]) for (const r of ["siyah", "beyaz", "gri", "lacivert", "kahve", "kirmizi"]) { if (R.ham(pc(r), c).some(x => x.ana !== no(r))) var_.push(c + " " + r); R.liste(pc(r), kb0(c)).forEach(x => { if (x.ana !== no(r)) yan.push(c + " " + r + ": " + x.ad); }); }
+    bak("Renk: istenen renk ayakkabının ana rengidir (12 istek), ikinci rengi o olan öneri listesine girmez", !yan.length && var_.length > 0, yan.slice(0, 3).join(" | ") + " · ikinci renkte ürünü olan istek " + var_.length);
+    // Yalnızca ikinci rengi tutan ürün varsa (mağaza seçiliyken) o gelir ve cevap bunu söyler
+    let bul = null; for (const S of ["slazenger", "flo", "sporthink", "sportive", "puma", "columbia"]) for (const c of ["erkek", "kadin"]) for (const r of ["siyah", "beyaz", "gri", "lacivert", "mavi", "yesil", "kahve", "bej", "kirmizi", "pembe", "turuncu", "mor", "sari"]) if (!bul && R.ikinci(pc(r), kb0(c, { mag: "tek", magS: S }))) bul = [S, c, r];
+    if (bul) { const kb = kb0(bul[1], { mag: "tek", magS: bul[0] }), ad = { yesil: "yeşil", kahve: "kahverengi", kirmizi: "kırmızı", sari: "sarı" }[bul[2]] || bul[2], m = R.degis(kb, "ayakkabı " + ad + " olsun"), et = R.etiket(kb.slotlar[0], kb);
+      bak("Renk: yalnızca ikinci rengi tutan ürün varsa cevap ve parça adı bunu söyler", /^Ana rengi /.test(m) && m.includes(ad) && !/seçtim\. Bu renkte/.test(m) && (et.includes(" ve " + ad) || R.liste(kb.slotlar[0].pc, kb)[0].ana < 0), bul.join(" ") + " · " + m + " · " + et); }
+    else console.log("  atlandı  Renk: yalnızca ikinci rengi tutan ürün bugün katalogda yok");
+    { const kb = kb0("erkek"), m = R.degis(kb, "ayakkabı siyah olsun"); bak("Renk: siyah ayakkabı varken cevap \"Siyah … seçtim.\"", /^Siyah \S+ seçtim\.$/.test(m), m); }
+    bak("Renk: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
     y.w.close();
   } });
   // 5d) Kombin paylaşma: panodan ve kayıtlı kombinden bağlantı; bağlantıyı açan aynı ürünlerle aynı kombini görür
