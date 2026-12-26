@@ -4459,7 +4459,7 @@
   }
   // Açık jeton ekranını yerinde yenile (fiyatlar mağazadan gelince, bakiye değişince)
   const jetonCiz = () => { const sh = document.querySelector("#sheet .sheet"); if (sh && sh.querySelector(".jt-s")) sh.innerHTML = '<div class="sheet-grab"></div>' + jetonHtml(jetonPencere.o); };
-  function aiHakYenile() { const el = document.querySelector(".ai-hak"); if (el) el.outerHTML = aiHakHtml() || "<span hidden class=\"ai-hak\"></span>"; document.querySelectorAll(".jt-pill,.jt-yer").forEach(p => { p.outerHTML = jetonPill(); }); document.querySelectorAll("[data-av-kendinde]").forEach(b => { b.outerHTML = kendindeDugme(); }); document.querySelectorAll("[data-av-urun] .jt-1").forEach(b => { b.textContent = tekFiyat(); }); }
+  function aiHakYenile() { const el = document.querySelector(".ai-hak"); if (el) el.outerHTML = aiHakHtml() || "<span hidden class=\"ai-hak\"></span>"; document.querySelectorAll(".jt-pill,.jt-yer").forEach(p => { p.outerHTML = jetonPill(); }); document.querySelectorAll("[data-av-kendinde]").forEach(b => { b.outerHTML = kendindeDugme(b.dataset.avKendinde); }); document.querySelectorAll("[data-av-urun] .jt-1").forEach(b => { b.textContent = tekFiyat(); }); }
   async function hakCagir(yontem, yol, govde) {
     if (typeof fetch !== "function") return { hata: "Bağlantı kurulamadı.", ag: true };
     let r; try { r = await fetch(HAK_API + yol, { method: yontem, headers: apiBaslik(), body: govde ? JSON.stringify(govde) : undefined, keepalive: yol === "/olay" }); }

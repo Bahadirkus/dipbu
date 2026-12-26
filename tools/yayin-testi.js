@@ -636,7 +636,9 @@ const kizErkekVeri = () => {
     { // Günün kombini sayfası: Plus üyesi, avatarı var
       const ig = [], t = await ac("/gunun-kombini/erkek", kur(HP, [{ id: "k1", ad: "Ali", k: "erkek", av: { t: "b".repeat(32), at: 1, cins: "erkek" } }], ig)), G = t.w.GUNUN_KOMBINI.gunler[new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10)].erkek, d = t.d.querySelector(".gkp [data-av-kendinde]");
       bak("günün kombini: Kendinde gör düğmesi 2 jeton yazar, üstte jeton sayısı", !!d && /Kendinde gör2 jeton/.test(d.textContent) && !!t.d.querySelector(".appbar .jt-pill"), d ? d.textContent : "düğme yok");
-      if (d) await tikla(t, d, 900); const u = (ig[0] || {}).urunler || [];
+      { const once = d && d.dataset.avKendinde; t.w.DIPBU_TEST.hak.kaydet(Object.assign({}, HP)); const e = t.d.querySelector(".gkp [data-av-kendinde]");
+        bak("günün kombini: jeton sayısı yenilenince Kendinde gör yine bu kombinindir", !!once && !!e && e.dataset.avKendinde === once, once + " → " + (e && e.dataset.avKendinde)); }
+      if (d) await tikla(t, ".gkp [data-av-kendinde]", 900); const u = (ig[0] || {}).urunler || [];
       bak("günün kombini, Kendinde gör: sayfadaki ürünler bir kez istenir, görsel açılır, Dipbu AI'a dokunulmaz", ig.length === 1 && ig[0].avatar === "k1" && ig[0].cins === "erkek" && u.length >= 2 && u.every(x => G.parcalar.some(p => p.img === x.img)) && /Ali üstünde/.test(yazi(t)) && !!t.d.querySelector("#sheet .mnk-f img") && !t.w.DIPBU_TEST.ai.durum().kb, JSON.stringify(ig).slice(0, 300) + yazi(t));
       await tikla(t, "#sheet [data-av-kaydet]", 400); const k = JSON.parse(t.w.localStorage.getItem("ir-kombinler") || "[]");
       bak("günün kombini, Kendinde gör: Kombini kaydet günün kombinini bu görselle kaydeder", k.length === 1 && k[0].slotlar.length === G.parcalar.length && /a{32}/.test((k[0].mnk || {}).resim || "") && /Kaydedildi/.test(yazi(t)), JSON.stringify(k).slice(0, 200));
