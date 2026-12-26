@@ -161,5 +161,5 @@ Set adı `denetim` ile başlarsa `olcum.mjs` canlıdaki yolu izler: ürün foto�
 
 ## Mağaza mağaza deneme ve marka amblemi (25 Aralık 2026)
 - `is: magaza`: her mağazadan 6 fotoğraf, Cloudflare'in ağından. `is: gunluk`: canlıdaki hataların sayımı. İkisi de model çağırmaz.
-- Slazenger, Worker'dan gelen her isteği 406 ile reddediyor (0/6). Karar verilene kadar Slazenger ürününde Kendinde gör ve Mankende gör yok (`GORSELSIZ`: api/manken.js ve assets/app.js).
+- Slazenger, Worker'dan gelen her isteği 406 ile reddediyor (0/6), GitHub'dan geleni kabul ediyor (20/20). Bahadır'ın onayıyla (26 Aralık) fotoğrafları depodan okunur (`DEPO_MAGAZA`; sitede `DEPO_SUNUCU`). Mağaza orada da art arda 10 kez reddederse araç durur.
 - Filtre (3030) büyük marka amblemini geçirmiyor: 19 markalı üründen 8'i üç denemede de takıldı. İkinci denemeden sonra amblemsiz istenince 8'in 8'i, ayrıca yeni 23 ürünün 23'ü çıktı. Üç parçası da markalı kombin yine takılabiliyor (4'te 1). Set: `set-filtre.json`.
