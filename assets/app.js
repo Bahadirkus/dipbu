@@ -2666,7 +2666,8 @@
   Object.keys(SIPB).forEach(s => { const b = SIPB[s]; if (!b || !Array.isArray(b.l) || Date.now() - b.t > 7 * 864e5) delete SIPB[s]; });   // bir hafta cevaplanmayan soru kalkar
   const sipBekKaydet = () => save("ir-sip-bek", SIPB);
   const sipSil = s => { if (SIPB[s]) { delete SIPB[s]; sipBekKaydet(); } };
-  const sipAc = (s, rows) => { sipSil(s); SIPA = { s, odeme: 0, tamam: null, l: rows.map(r => ({ u: r.x.u, sz: r.c.sz || "", n: r.x.n, img: r.x.img || "", b: bAdX(r.x), p: r.x.p || "", g: (r.x.g || []).length === 1 ? r.x.g[0] : "" })) }; };
+  const sipSatir = rows => rows.map(r => ({ u: r.x.u, sz: r.c.sz || "", n: r.x.n, img: r.x.img || "", b: bAdX(r.x), p: r.x.p || "", g: (r.x.g || []).length === 1 ? r.x.g[0] : "" }));
+  const sipAc = (s, rows) => { sipSil(s); SIPA = { s, odeme: 0, tamam: null, l: sipSatir(rows) }; };
   const urlYol = u => { try { return decodeURIComponent(new URL(u, "https://x").pathname).toLowerCase().replace(/\/+$/, ""); } catch (e) { return String(u); } };
   // Mağazanın sepetine girdiği görülen ürünler; eklenemeyen ürün sipariş edilmiş sayılmaz, Dipbu sepetinde kalır
   const sipGiren = () => {
@@ -2677,6 +2678,20 @@
   function sipYaz(s, no, l) {      // sepetten çıkar, geçmişe ekle
     if (!(no && SIP.some(o => o.s === s && o.no === no))) { SIP.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), s, no: no || "", t: Date.now(), l }); SIP = SIP.slice(0, 200); save("ir-siparis", SIP); }
     cart = cart.filter(c => !l.some(x => x.u === c.u && (x.sz || "") === (c.sz || ""))); cartSave(); sipSil(s);
+  }
+  /* Sepetteki "… siparişini verdim": mağazanın ürünleri elle geçmişe taşınır. Stokta görünmeyen ürün, alınabilir ürün varken sepette kalır
+     (mağazanın sepetine hiç gitmez); hepsi stokta görünmüyorsa hepsi taşınır, son ürünü bu kullanıcı almış olabilir */
+  function sipElle(s) {
+    const g = cartRows().filter(r => r.x && r.x.s === s), ok = g.filter(r => r.ok), l = sipSatir(ok.length ? ok : g); if (!l.length) return;
+    const giden = cart.map((c, i) => [i, c]).filter(([, c]) => l.some(x => x.u === c.u && x.sz === (c.sz || "")));
+    sipYaz(s, "", l); const id = SIP[0].id;
+    if (routeNow().indexOf("#/siparisler") !== 0) go("#/siparisler");
+    toast(BRANDS[s].name + " siparişi geçmişe taşındı", () => {
+      if (!SIP.some(o => o.id === id)) return;      // arada silindi ya da sepete geri alındı
+      SIP = SIP.filter(o => o.id !== id); save("ir-siparis", SIP);
+      giden.forEach(([i, c]) => { if (!cart.some(y => y.u === c.u && (y.sz || "") === (c.sz || ""))) cart.splice(Math.min(i, cart.length), 0, c); }); cartSave();
+      if (routeNow().indexOf("#/siparisler") === 0) go("#/sepet"); else soft();
+    });
   }
   function sipOlay(e) {            // mağaza penceresinden: ödeme görüldü, onaya benziyor ya da onay kesin
     let j = null; try { j = JSON.parse(e.json); } catch (er) {}
@@ -2985,7 +3000,8 @@
           '<div class="cfoot"><details><summary' + (si.ok ? ' class="ok"' : "") + ">" + si.kisa + I.chev + "</summary>" +
             '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + "</span></div>" + (fark ? '<div class="csum"><span>' + (fark > 0 ? "Sepet indirimi" : "Mağazadaki fark") + "</span><span>" + (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)) + "</span></div>" : "") + '<div class="csum"><span>Kargo</span><span>' + si.kargo + '</span></div><div class="csum tot"><span>Mağaza toplamı</span><b>' + tlx(r2(tm + (si.n || 0))) + (si.n === null ? " + kargo" : "") + "</b></div>" +
             [si.not, gor ? "Tutar " + BRANDS[s].name + " sepetinde okundu, saat " + new Date(gor.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "." : "", si.src, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(v => '<p class="cship-src">' + esc(v) + "</p>").join("") + "</details>" +
-            (tek ? "" : eylem(s, ok, "cbtn" + (coklu && sirada.indexOf(s) >= 0 ? "" : " koyu"))) + "</div>" : "") + "</section>";
+            (tek ? "" : eylem(s, ok, "cbtn" + (coklu && sirada.indexOf(s) >= 0 ? "" : " koyu"))) + "</div>" : "") +
+        (SIPB[s] ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '">' + I.check + ad + " siparişini verdim</button>") + "</section>";
     }).join("");
     const nOk = rows.filter(r => r.ok).length;
     return { tab: "sepet", html: head +
@@ -9602,7 +9618,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-ksekac],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-kutu],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-evet],[data-sip-hayir],[data-sip-sil],[data-sip-geri]";
+  const SEL = "[data-ksekac],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-kutu],[data-sip-verdim],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-evet],[data-sip-hayir],[data-sip-sil],[data-sip-geri]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -9844,6 +9860,7 @@
       if (sirada && siraKalan()) openSheet('<h2 id="sheet-t">Ürünler sepetinde</h2>' + siraAlt()); else if (pen) { if (sirada) sira = null; closeSheet(); }
       soft(); return;
     }
+    if (d.sipVerdim) { sipElle(d.sipVerdim); return; }
     if (d.sipSil || d.sipGeri) {
       const no = d.sipSil || d.sipGeri, i = SIP.findIndex(o => o.id === no), o = SIP[i]; if (!o) return;
       const once = cart.slice(); SIP.splice(i, 1); save("ir-siparis", SIP);
