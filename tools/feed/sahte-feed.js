@@ -2,7 +2,7 @@
 const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<item><g:id>${magaza}-${i}-${beden}</g:id><title>${ad}</title><description>Deneme</description>
 <link>https://ad.reklm.com/aff_c?offer_id=1&amp;aff_id=2&amp;url=${encodeURIComponent("https://www." + magaza + ".com" + (String(yol || "").startsWith("/") ? yol : "/urun-" + (yol || i)))}</link>
 <g:image_link>https://cdn.${magaza}.com/${ek && ek.img ? ek.img : i}.jpg</g:image_link><g:price>${fiyat} TRY</g:price><g:sale_price>${indirimli} TRY</g:sale_price>
-<g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>${ek && ek.marka != null ? ek.marka : "Marka"}</g:brand><g:item_group_id>g${i}</g:item_group_id>
+<g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>${ek && ek.marka != null ? ek.marka : "Marka"}</g:brand><g:item_group_id>g${i}</g:item_group_id>${ek && ek.mpn ? `<g:mpn>${ek.mpn}</g:mpn>` : ""}
 <g:product_type>${ek && ek.tip ? ek.tip : /^(saatsaat|konyalisaat)$/.test(magaza) ? "Kadın Saat &gt; Kadın Klasik Saat" : "Kadın &gt; Giyim"}</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>${(ek && ek.cins) || "female"}</g:gender></item>`;
 // Dosyanın üretim saati: bir saat önce; ESKI_FEED'deki mağazalarınki 6 gün önce ("*": hepsi)
 const LM = m => new Date(Date.now() - (new RegExp("^(" + (process.env.ESKI_FEED || "-").replace("*", ".*") + ")$").test(m) ? 144 : 1) * 3600e3).toUTCString();
@@ -86,6 +86,16 @@ global.fetch = async (url) => {
     urun(403, magaza, "ZIMBIRTI", "", "", 900, 600, true, "/zimbirti-p-403", { tip: "ERKEK &gt; YENİ BÖLÜM" });
   // Bel ve boy ayrı yazılan pantolon: 30 beden, hepsi kataloga girer (eskiden 24'te kesiliyordu)
   if (magaza === "gap") for (let i = 0; i < 30; i++) x += urun(501, magaza, "Kadın Yüksek Bel Jean Pantolon", "Mavi", (24 + i % 10) + ["REG", "LONG", "SHORT"][Math.floor(i / 10)], 2000, 1500, true, "501-mavi");
+  /* GAP: aynı renk adıyla iki ton (mpn: model + renk numarası). Her ton kendi fotoğrafı, fiyatı, bağlantısı ve bedenleriyle ayrı ürün olur; aynı tonun ikinci fotoğrafı
+     onu bölmez. Gri kodlu ama "Siyah" yazan M beden griye aittir (26 Aralık 2026'daki gerçek örnekler). */
+  if (magaza === "gap") {
+    const ton = (renk, kod, beden, fiyat, img, yol) => urun(502, magaza, "Kadın Ağır Gramajlı Kısa Tişört", renk, beden, 2000, fiyat, true, yol, { mpn: "715775" + kod, img });
+    x += ton("Açık Mavi", "020", "XS", 1100, "ton020", "ton-acik-mavi-2") + ["S", "M", "L"].map((b, i) => ton("Açık Mavi", "035", b, 1300, i ? "ton035" : "ton035b", "ton-acik-mavi-3" + i)).join("") + ton("Açık Mavi", "035", "XS", 1300, "ton035", "ton-acik-mavi-33") +
+      ton("Siyah", "001", "S", 1500, "ton001", "ton-siyah") + ton("Siyah", "003", "M", 1300, "ton003", "ton-siyah-1") + ton("Gri", "003", "S", 1300, "ton003", "ton-gri") + ton("Gri", "003", "L", 1300, "ton003", "ton-gri-1");
+  }
+  // M&S: ton numarası yok; aynı beden iki fotoğrafta ya da fiyat ayrıysa iki ton, beden ve fiyat çakışmıyorsa aynı tonun ikinci fotoğrafı
+  if (magaza === "ms") for (const [i, b, f, img] of [[503, "18", 1300, "opal"], [503, "22", 1300, "opal"], [503, "22", 1200, "gul"], [503, "24", 1200, "gul"], [504, "8", 1400, "tek1"], [504, "10", 1400, "tek2"], [505, "8", 900, "ayri1"], [505, "10", 2800, "ayri2"]])
+    x += urun(i, magaza, "Kadın Tonlu Gömlek " + ["Dokulu", "Fitilli", "Keten"][i - 503], "Bej", b, 3000, f, true, "tonlu-" + img + "-" + b, { img });
   // Giyim olmayan ürün alınmaz (ev tekstili)
   x += urun(11, magaza, "Saf Pamuklu Çarşaf", "Beyaz", "DBL", 1000, 500, true);
   /* Konyalı Saat: bir grupta aynı renkte ayrı saatler (tools/feed/ayir.js). Her saat kendi adı, fotoğrafı, bağlantısı, fiyatı ve
