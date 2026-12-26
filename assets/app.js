@@ -136,7 +136,7 @@
      seçilen, yoksa varsayılan). E-posta doğrulamasından önceki tek adresli kayıt bir kez bütünüyle silinir (Bahadır); yeni kayda dokunulmaz. */
   let ADR = load("ir-addr", null), adrSecili = "";
   if (!ADR || ADR.s !== 2 || !Array.isArray(ADR.l)) { if (ADR) try { localStorage.removeItem("ir-addr"); } catch (e) {} ADR = null; }
-  // ADR.on: mağazaların zorunlu kutularını kullanıcı adına işaretleme izni (1 verdi, 0 vermedi, yok: hiç sorulmadı, ilk ödemede sorulur). Eskiden adres formundaydı
+  // ADR.on: mağazaların zorunlu kutularını kullanıcı adına işaretleme izni (1 verdi, 0 vermedi, yok: hiç sorulmadı, ilk ödemede sorulur). Adres formunda zorunludur (Bahadır, 26 Aralık)
   if (ADR && ADR.on === undefined && ADR.l.some(a => a.onay === 1)) ADR.on = 1;
   const adrBul = id => (ADR && ADR.l.find(a => a.id === id)) || null;
   let addr = null;
@@ -3255,8 +3255,8 @@
     if (!sadece && ADR.on === undefined) { kutuSor(s); return; }
     Promise.all([drvSrc(), izleSrc()]).then(([src, izle]) => cartAutoGo(s, rows, src, !!sadece || !addrOk(addr), izle), () => toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."));
   }
-  /* Mağazanın zorunlu kutuları için izin, ilk "Ödemeye geç"te bir kez sorulur (26 Aralık: adres formundaki isteğe bağlı kutu görülmüyor, her mağazada
-     ödemeden önce duruluyordu). Pencere yanıtsız kapanırsa mağazaya gidilmez, sonraki basışta yeniden sorulur. s boşsa sırayla öde */
+  /* Mağazanın zorunlu kutuları için izin, ilk "Ödemeye geç"te bir kez sorulur: yalnız izni boş kalmış eski adreslerde (kutu isteğe bağlıydı,
+     görülmüyor, her mağazada ödemeden önce duruluyordu). Pencere yanıtsız kapanırsa mağazaya gidilmez, sonraki basışta yeniden sorulur. s boşsa sırayla öde */
   function kutuSor(s) {
     openSheet('<h2 id="sheet-t">Doğrudan ödeme ekranına gidelim mi?</h2><p>Mağazaların zorunlu aydınlatma ve sözleşme kutularını senin adına işaretleriz. Kart bilgin, siparişin son onayı ve isteğe bağlı izinler sende kalır.</p>' +
       '<button class="btn accent block" data-kutu="1" data-kutu-s="' + esc(s) + '">İzin ver ve ödemeye geç</button><button class="btn line block" data-kutu="0" data-kutu-s="' + esc(s) + '">Kutuları ben işaretlerim</button>' +
@@ -8714,6 +8714,7 @@
       inp("etk", "Adres adı <i>isteğe bağlı</i>", "text", "off", a.etk, ' maxlength="20" placeholder="Ev, İş…"') +
       (cok ? '<label class="fld-chk"><input type="checkbox" name="vars"' + ((a.vars === undefined ? id && ADR.v === id : a.vars) ? " checked" : "") + (id && ADR.v === id ? " disabled" : "") + "><span>Varsayılan adresim olsun</span></label>" : "") +
       '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazanın formuna adımı, e-postamı, telefonumu ve adresimi yaz.</span></label>' +
+      '<label class="fld-chk"><input type="checkbox" name="onay"' + ((ADRES.t ? a.onay : id && ADR.on === 1) ? " checked" : "") + '><span>Doğrudan ödeme ekranına geçmek için mağazanın zorunlu aydınlatma ve sözleşme kutularını benim adıma işaretle.</span></label>' +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p>' + aydinlatma("adres") + "</form>" +
       (id ? '<section class="section"><div class="p-card pr-grup"><button class="p-row danger" data-addr-del="' + esc(id) + '"><span>Adresi sil</span></button></div></section>' : "") +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent block" data-addr-save>Kaydet</button></div></div>' };
@@ -8751,7 +8752,7 @@
     // Kod istenecek mi, yazarken görünür
     const epd = () => { const k = document.getElementById("ep-durum"), e = String(E.eposta.value || "").trim().toLowerCase(), n = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && !epGizli(e) ? epNeden(e) || "Kaydedince bu adrese doğrulama kodu göndeririz." : ""; if (k) { k.hidden = !n; k.textContent = n; } };
     f.addEventListener("input", epd); f.addEventListener("change", epd); epd();
-    const taslak = () => { const v = adresOku(f); v.izin = E.izin && E.izin.checked ? 1 : 0; if (E.vars) v.vars = E.vars.checked ? 1 : 0; ADRES.t = v; };
+    const taslak = () => { const v = adresOku(f); v.izin = E.izin && E.izin.checked ? 1 : 0; v.onay = E.onay && E.onay.checked ? 1 : 0; if (E.vars) v.vars = E.vars.checked ? 1 : 0; ADRES.t = v; };
     f.addEventListener("input", taslak); f.addEventListener("change", taslak);
   }
   function addrSave() {
@@ -8760,6 +8761,7 @@
     const mah = il ? ((window.ADRES_MAH || {})[il[0]] || {})[v.ilce] || [] : [];
     let [bad, err] = addrDenetle(v, iller, mah);
     if (!bad && !(f.elements.izin && f.elements.izin.checked)) { bad = "izin"; err = "Mağazanın formunu senin yerine doldurabilmemiz için izin kutusunu işaretle."; }
+    if (!bad && !(f.elements.onay && f.elements.onay.checked)) { bad = "onay"; err = "Adresin kaydedilmedi. Doğrudan ödeme ekranına geçebilmemiz için bu kutuyu da işaretle."; }
     const box = document.getElementById("addr-err");
     if (bad) {      // uyarı formun sonunda görünmüyordu: hatalı alanın içinde, altında yazar; sayfa oraya kayar, alan değişince kalkar
       const alan = f.elements[bad], et = alan && alan.closest("label");
@@ -8774,7 +8776,7 @@
     if (box) box.hidden = true;
     v.izin = 1; v.ilk = il[0];
     const eski = adrBul(ADRES.id); if (!ADR) ADR = { s: 2, l: [], v: "", ep: [] };
-    v.id = eski ? eski.id : "a" + Date.now().toString(36);
+    v.id = eski ? eski.id : "a" + Date.now().toString(36); v.onay = ADR.on = 1;
     if (eski) ADR.l[ADR.l.indexOf(eski)] = v; else ADR.l.push(v);
     if (f.elements.vars && f.elements.vars.checked) { ADR.v = v.id; adrSecili = ""; }
     if (ADRES.sec) { adrSecili = v.id; ADRES.sec = 0; }
