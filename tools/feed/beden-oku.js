@@ -96,7 +96,9 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
   const TUMU = TAZELE && (SIRA || cfg.sepetSayfa === "hepsi");   // gündüz, sepette ucuz görünmeyenler de okunur: yeni başlayan kampanya ertesi geceyi beklemez
   // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
   const bugun = gunu(sim);
-  const sepetli = a => (U[a[0]] || [])[1] > 0 ? 1 : 0, takilan = a => !U[a[0]] && Q[a[0]] ? 1 : 0, yeni = a => U[a[0]] ? 0 : 1, yeniKume = a => kumeler.has(liste_.kume(a[0])) ? 1 : 0;
+  const sepetli = a => (U[a[0]] || [])[1] > 0 ? 1 : 0, takilan = a => !SIRA && cfg.sepetSayfa !== "gece" && !U[a[0]] && Q[a[0]] ? 1 : 0, yeni = a => U[a[0]] || Q[a[0]] ? 0 : 1, son = a => (U[a[0]] || [Q[a[0]] || 0])[0], yeniKume = a => kumeler.has(liste_.kume(a[0])) ? 1 : 0;
+  /* Okunamayan (takılan) ürün, bir gecede biten mağazada en sona kalır. Bir geceye sığmayanda (SIRA, GECE) sona kalırsa hiç sıra gelmez: denendiği ana göre öbürleriyle sıraya
+     girer (26 Aralık 2026: 25 Aralık'ta yönlendirildiği için okunamayan 840 Sportive ürünü ertesi gece hiç denenmedi). */
   /* Bir okumaya sığmayan mağazada (SIRA) hiç okunmamış ürün önce, sonra kampanyası sık görülen kümeler, kalanı en eski okunandan. Yalnız olasılıkla sıralanınca aynı
      884 Saat&Saat ürünü iki gece üst üste sona kaldı (25 Aralık 2026). */
   const kalan = (a, b) => (yeni(b) - yeni(a)) || (yeni(a) ? pay(b[0]) - pay(a[0]) : (pay(b[0]) >= 0.3 ? 1 : 0) - (pay(a[0]) >= 0.3 ? 1 : 0));
@@ -110,7 +112,7 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
     if (SP && e && e[3] && Math.abs(e[3] - bizim) >= 0.01) return true;   // fiyatı okumadan sonra değişti: eski okuma kullanılamaz, aynı gün bir kez daha okunur
     if ((e && gunu(e[0]) === bugun && !listeden.has(u)) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; }
     if (HIZLI && (SIRA && !(e && e[1]) || e && e[3] && sim - e[0] < 38 * 60)) { st.gecerli++; return false; } return true; })   // sırayla okunan mağazada hızlı okuma yalnız sepette ucuz olduğu bilinenlere
-    .sort((a, b) => (TAZELE ? (yeniKume(b) - yeniKume(a)) || (sepetli(b) - sepetli(a)) || (SIRA && !sepetli(a) ? kalan(a, b) : 0) : (takilan(a) - takilan(b)) || (SIRA ? (sepetli(b) - sepetli(a)) || kalan(a, b) : GECE ? once(b) - once(a) : b[1] - a[1])) || (((U[a[0]] || [0])[0]) - ((U[b[0]] || [0])[0])));
+    .sort((a, b) => (TAZELE ? (yeniKume(b) - yeniKume(a)) || (sepetli(b) - sepetli(a)) || (SIRA && !sepetli(a) ? kalan(a, b) : 0) : (takilan(a) - takilan(b)) || (SIRA ? (sepetli(b) - sepetli(a)) || kalan(a, b) : GECE ? once(b) - once(a) : b[1] - a[1])) || (son(a) - son(b)));
   let ardisik = 0, yogun = 0;
   const ts = Date.now();
   for (let i = 0; i < sira.length; i++) {
