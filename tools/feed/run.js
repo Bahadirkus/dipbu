@@ -142,8 +142,8 @@ async function readStore(cfg, kopyadan) {
        M&S, Ayakkabı Dünyası, Konyalı Saat). Eskiden bütün renkler ilk rengin sayfasına gidiyordu. */
     /* Çeşit (cs): grubun ad + fotoğraf + renk bakımından ayrı satırlarının ilki. Ad, fotoğraf ve bağlantı hep aynı çeşitten
        yazılır; aynı renkte duran ayrı modeller tools/feed/ayir.js ile ayrılır. */
-    const renk = one(b, "color"), ad = adOku(cfg, b), im = one(b, "image_link").split(/[?#]/)[0].replace(/^.*\//, ""), ck = renk + "|" + ad + "|" + im;
-    let cs = g.cs.get(ck); if (!cs) g.cs.set(ck, cs = { b, renk, ad, im });
+    const renk = one(b, "color"), ad = adOku(cfg, b), im = one(b, "image_link").split(/[?#]/)[0].replace(/^.*\//, ""), kk = cfg.renkKodu ? one(b, cfg.renkKodu) : "", ck = renk + "|" + ad + "|" + im + "|" + kk;
+    let cs = g.cs.get(ck); if (!cs) g.cs.set(ck, cs = { b, renk, ad, im, kk });
     g.v.push({ u, aff, cs, old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: renk, stock: /^in[ _]stock$/i.test(one(b, "availability")), gt: AYNI.barkod(one(b, "gtin")) });
   }, kopyadan);
   const rows = [], prices = {}, KD = { n: 0, celiski: 0, ornek: [], yok: {} };   // KD: kategori denetimi (haftalık: tools/denetim.js --hafta)
@@ -159,9 +159,21 @@ async function readStore(cfg, kopyadan) {
   const kanonik = l => l.slice().sort((a, z) => (/\/product\/\d+\/?$/.test(a.u) - /\/product\/\d+\/?$/.test(z.u)) || (a.u.length - z.u.length) || (a.u < z.u ? -1 : a.u > z.u ? 1 : 0))[0];
   /* Satırlar → tek ürün: bağlantı bu satırlardan seçilir, ad ve fotoğraf bağlantısı seçilen satırınkidir. Böylece kartta
      yazan ürün ile açılan sayfa her zaman feed'in aynı satırıdır. */
-  const birim = (g, vs) => { const k = kanonik(vs) || g; return { g, b: k.cs ? k.cs.b : g.b, u: k.u, aff: k.aff, adaylar: [...new Set(vs.map(x => x.u))], vs }; };
-  const ayir = vs => { const c = [...new Set(vs.map(x => x.cs))], no = AYIR.kumele(c), m = new Map(); c.forEach((x, i) => { x.no = no[i]; });
-    vs.forEach(x => (m.get(x.cs.no) || m.set(x.cs.no, []).get(x.cs.no)).push(x)); return [...m.values()]; };
+  const birim = (g, vs) => { const dogru = vs.filter(x => x.cs.renk === x.color), k = kanonik(dogru.length ? dogru : vs) || g; return { g, b: k.cs ? k.cs.b : g.b, u: k.u, aff: k.aff, adaylar: [...new Set(vs.map(x => x.u))], vs }; };
+  /* "renkKodu" (GAP: mpn = model + renk numarası, 715775020 ile 715775035): mağaza aynı renk adıyla birden çok ton satıyor. İkisi de "Açık Mavi" yazan iki ton tek ürün
+     olunca bir tonun fotoğrafı öbürünün fiyatı ve bedenleriyle göründü, tükenmiş beden var sayıldı (26 Aralık 2026). Kod varsa ton kodla ayrılır; fotoğraf ayırmaz (aynı tonun
+     bedenleri farklı fotoğraf taşıyor). Rengi yanlış yazılmış satır (gri kodlu "Siyah" M beden) kodunun rengine geçer. */
+  if (cfg.renkKodu) for (const g of groups.values()) { const K = new Map(); g.v.forEach(x => { if (x.cs.kk && x.color) { const m = K.get(x.cs.kk) || K.set(x.cs.kk, new Map()).get(x.cs.kk); m.set(x.color, (m.get(x.color) || 0) + 1); } });
+    g.v.forEach(x => { const m = K.get(x.cs.kk); if (m && m.size > 1) x.color = [...m].sort((a, z) => z[1] - a[1])[0][0]; }); }
+  const kodla = c => { const N = new Map(); return c.map(x => N.has(x.kk) ? N.get(x.kk) : (N.set(x.kk, N.size), N.size - 1)); };
+  /* "tonFoto" (M&S): ton numarası feed'de yok. Aynı beden iki fotoğrafta da varsa ya da fotoğrafların fiyatı ayrıysa bunlar ayrı tondur (sayfalardan doğrulandı: OPALINE 1.299,90 /
+     ROSE QUARTZ 1.199,99, ikisi de "Bej"); her fotoğraf kendi bedenleri ve fiyatıyla ayrı ürün olur. Beden ve fiyat çakışmıyorsa aynı tonun ikinci fotoğrafıdır, bölünmez. */
+  const fotoyla = l => { const F = new Map(); l.forEach(x => (F.get(x.cs.im) || F.set(x.cs.im, []).get(x.cs.im)).push(x)); if (F.size < 2) return [l];
+    const p = [...F.values()], b = p.flatMap(q => [...new Set(q.map(x => x.size))]), f = q => [...new Set(q.map(x => x.now))].sort().join();
+    return new Set(b).size < b.length || p.some(q => f(q) !== f(p[0])) ? p : [l]; };
+  const ayir = vs => { const c = [...new Set(vs.map(x => x.cs))], m = new Map(), kume = AYIR.kumele(c), no = cfg.renkKodu && c.every(x => x.kk) ? kodla(c) : kume; c.forEach((x, i) => { x.no = no[i]; });
+    vs.forEach(x => (m.get(x.cs.no) || m.set(x.cs.no, []).get(x.cs.no)).push(x)); let l = [...m.values()]; if (cfg.tonFoto) l = l.flatMap(fotoyla);
+    l.ton = l.length > new Set(kume).size; return l; };
   const birimler = [], KARISIK = new Set(), AY = { grup: 0, urun: 0, link: 0, fiyat: 0, stok: 0, beden: 0 };
   /* Eski kuralla (bütün grup tek ürün) ne olurdu: günlükte sayı olarak durur, kural bozulursa buradan görülür */
   const olc = (vs, parca) => { AY.grup++; AY.urun += parca.length; const k = kanonik(vs), st = vs.filter(x => x.stock && x.old > 0); if (!st.length) return;
@@ -173,7 +185,7 @@ async function readStore(cfg, kopyadan) {
     const renkler = [...new Set(g.v.map(x => x.color))];
     if (renkler.length < 2 || renkler.some(c => !c)) {
       // Rengi yazılmamış satır varsa renge göre bölünmez: her model için ilk satırının rengi alınır
-      const parca = ayir(g.v); if (parca.length > 1) { KARISIK.add(g); olc(g.v, parca); }
+      const parca = ayir(g.v); if (parca.length > 1) { KARISIK.add(parca.ton ? { u: g.u, v: g.v, ton: true } : g); olc(g.v, parca); }
       for (const l of parca) { const rk0 = l[0].color; birimler.push(birim(g, rk0 ? l.filter(x => x.color === rk0) : l)); } continue;
     }
     /* Grup aynı model olmayabilir: Sportive'in bir grubunda "Copa Club" (siyah) ile "Copa Pro" (beyaz) birlikte.
@@ -181,7 +193,7 @@ async function readStore(cfg, kopyadan) {
        renk ürün sayfasında seçilir); adı farklı olan renk kendi sayfasıyla ayrı ürün olarak listeye girer.
        Aynı renkte birden çok model varsa modelin rengi, adı ilkiyle aynı olandır; öbürleri ayrı ürün olur. */
     const kok = adKok(one(g.b, "title"), one(g.b, "color")), kokU = (e, c) => adKok(one(e.b, "title"), c), fazla = [];
-    const kan = new Map(renkler.map(c => { const vs = g.v.filter(x => x.color === c), parca = ayir(vs); if (parca.length > 1) { KARISIK.add(g); olc(vs, parca); }
+    const kan = new Map(renkler.map(c => { const vs = g.v.filter(x => x.color === c), parca = ayir(vs); if (parca.length > 1) { KARISIK.add(parca.ton ? { u: g.u, v: vs, ton: true } : g); olc(vs, parca); }
       const l = parca.map(p => birim(g, p)), i = Math.max(0, l.findIndex(e => kokU(e, c) === kok)), ana = l.splice(i, 1)[0]; fazla.push(...l); return [c, ana]; }));
     const ayni = renkler.filter(c => kokU(kan.get(c), c) === kok);
     const mdG = ayni.length >= 2 ? "g" + kisa(ayni.map(c => kan.get(c).u).sort()[0]) : undefined;
@@ -208,10 +220,10 @@ async function readStore(cfg, kopyadan) {
     for (let i = birimler.length - 1; i >= 0; i--) if (at(birimler[i])) birimler.splice(i, 1); }
   /* Karışık grupların eski fiyat geçmişi güvenilmez: aynı adrese başka modelin fiyatı da yazılmış olabilir, sahte düşüş doğurur.
      Bu kuralla ilk okumada bir kez silinir, ölçüm bugünden başlar. */
-  { H.ayr = H.ayr || {}; if (!H.ayr[cfg.store]) { let n = 0; const P = H.p[cfg.store] || {}, S = H.seen[cfg.store] || {}, Z = (H.dz || {})[cfg.store] || {};
-      const sil = new Set(); for (const g of KARISIK) for (const x of g.v) { sil.add(x.u); if (x.color) sil.add(g.u + "#renk-" + renkSlug(x.color)); }
+  { H.ayr = H.ayr || {}; const ton = cfg.renkKodu || cfg.tonFoto, ilkKez = !H.ayr[cfg.store]; if (ilkKez || (ton && !H.ayr[cfg.store + "#ton"])) { let n = 0; const P = H.p[cfg.store] || {}, S = H.seen[cfg.store] || {}, Z = (H.dz || {})[cfg.store] || {};
+      const sil = new Set(); for (const g of KARISIK) if (ilkKez || g.ton) for (const x of g.v) { sil.add(x.u); if (x.color) sil.add(g.u + "#renk-" + renkSlug(x.color)); }
       for (const u of sil) { if (P[u]) n++; delete P[u]; delete S[u]; delete Z[u]; }
-      H.ayr[cfg.store] = gun; if (n) console.log("     karışık grupların fiyat geçmişi sıfırlandı: " + n + " ürün"); } }
+      H.ayr[cfg.store] = H.ayr[cfg.store] || gun; if (ton) H.ayr[cfg.store + "#ton"] = gun; if (n) console.log("     karışık grupların fiyat geçmişi sıfırlandı: " + n + " ürün"); } }
   /* Fiyat geçmişi adres değişince kopmasın: ürünün seçilen adresinde geçmiş yoksa, aynı rengin eski adreslerinden
      (feed'in ilk satırı, eski "#renk-" adı) en son görüleni (eşitse en uzun geçmişi olanı) taşınır.
      Sahte düşüş onarımı: 17 Aralık 2026'da adres seçimi değişince bazı ürünlerin yeni adresinde haftalar önceki bir
