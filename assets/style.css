@@ -699,6 +699,9 @@ body.sheet-open{overflow:hidden}
 .cbtn::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 .cbtn.koyu{background:var(--ink);color:#fff}
 .cbtn:active{opacity:.7}
+.csip{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:4px;border-top:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600}
+.csip svg{width:16px;height:16px;flex:none}
+.csip:active{opacity:.6}
 .sip-bas{display:block;padding:4px 0 8px;font-size:15px;font-weight:600;line-height:1.35}
 .sip-soru{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
 .sheet .sip-soru{padding:16px 0 8px}
