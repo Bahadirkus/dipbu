@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (ayakkabidunyasi): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["ayakkabidunyasi"] = { at: "2026-12-25T12:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["ayakkabidunyasi"] = { at: "2026-12-26T12:26", base: "", items: {
   "https://www.ayakkabidunyasi.com.tr/adidas-ucl-mini-beyaz-unisex-futbol-topu-ke9770-7058ke9770": {"d":"Uefa Champions League 26/27 Mini Top Şampiyonlar, Kimse Bakmıyorken Ortaya Çıkar. Uefa Champions League 26/27 Mini Top, Becerilerin Geliştirildiği Ve Hayallerin Başladığı Sahadaki Sessiz Anlar İçin Tasarlandı."},
   "https://www.ayakkabidunyasi.com.tr/adidas-dfl-mini-beyaz-unisex-futbol-topu-kg6039-7058kg6039": {"d":"Bundesliga 26/27 Torfabrik Mini Top Bundesliga 26/27 Torfabrik Mini Top İle Stadın Enerjisini Oyununa Taşı. Maç Günü Heyecanından Esinlenen Bu Mini Top, Antrenmanlar Ve Keyifli Maçlar İçin Tasarlandı. Havasız Köpük Malzemeli Yapısı Sayesinde Topu Şişirmeden Oynayabilirsin."},
   "https://www.ayakkabidunyasi.com.tr/adidas-uefa-champions-league-26-27-beyaz-futbol-topu-ke9764-7058ke9764": {"d":"Uefa Champions League 26/27 Kulüp Topu Şampiyonluk, Kimsenin Görmediği Emekle Kazanılır. Uefa Champions League 26/27 Kulüp Topu, Büyüklüğün Sessiz Anlarda Şekillendiği O Erken Sabah Maçları Ve Geç Gece Antrenmanları İçin Tasarlandı."},

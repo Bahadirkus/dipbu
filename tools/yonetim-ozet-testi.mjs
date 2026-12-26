@@ -26,13 +26,13 @@ const disari = async req => {
   return new Response("beklenmeyen istek: " + u, { status: 599 });
 };
 const dosya = ad => ({ type: "ESModule", path: path.join(KOK, "api", ad), contents: oku("api", ad) });
-/* Sahte yapay zekâ: istemde HATAUC → üç çıktı da işaretli (3030); HATABIR → ilk çıktı işaretli. Yazı modelleri kullanım bildirir (metin "olcusuz" ise bildirmez). */
+/* Sahte yapay zekâ: istemde HATAUC → üç çıktı da işaretli (3030); HATABIR → ilk çıktı işaretli (yeniden deneme amblemsiz istemle gelir, aynı istek sayılır). Yazı modelleri kullanım bildirir (metin "olcusuz" ise bildirmez). */
 const giris = { type: "ESModule", path: path.join(KOK, "api", "__test.js"), contents: `
 import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Bildirim };
 const G = new Uint8Array([255, 216, 255, 224, 9, 9, 9, 9]); let son = "", n = 0;
 const IM = () => { const o = { transform: () => o, draw: () => o, output: async () => ({ response: () => new Response(G) }) }; return o; };
 const AI = { async run(m, o) {
-  if (o.multipart) { const p = (await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData()).get("prompt"); n = p === son ? n + 1 : 1; son = p;
+  if (o.multipart) { const p = (await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData()).get("prompt"); n = p === son || /Leave out every brand logo/.test(p) ? n + 1 : 1; son = p;
     if (/HATAUC/i.test(p) || (/HATABIR/i.test(p) && n === 1)) throw new Error("3030: flagged"); return { image: btoa(String.fromCharCode(...G)) }; }
   if (/YEDEKDENE/.test(JSON.stringify(o.messages)) && /mistral/.test(m)) throw new Error("5028: model was deprecated");
   if (JSON.stringify(o.messages).includes("base64,/9j/") && /gemma/.test(m)) return { choices: [{ message: { content: 'Tamam: {"parcalar":[{"a":"kırmızı tişört","k":"tisort","r":"kirmizi","x":50,"y":40}],"cinsiyet":"belirsiz","stil":"günlük"}' } }], usage: { prompt_tokens: 1000000, completion_tokens: 100000 } };

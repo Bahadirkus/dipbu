@@ -33,6 +33,21 @@ function cinsiyetYaz({ n, pt, gen, age, sz, u }) {
   return gr.trim();
 }
 
+/* Çocuk ürünü kız için mi, erkek için mi: "k", "e", ikisi de ("ke") ya da bilinmiyor (""). Ürünün adı, mağaza adresi, kategori yolu ve
+   feed'in cinsiyet alanı ayrı ayrı okunur; hiçbiri ötekiyle çelişmiyorsa yazılır, çelişirse bilinmez kalır (yanlış yere konmaz). Adı
+   "unisex" diyen ürün ikisi içindir. Feed alanı "unisex" ise yalnız bölüme inanılmaz: Sporthink bütün çocuk ürünlerine unisex yazıyor
+   ve pembe kramponu "Erkek Çocuk" bölümünde tutuyor; adında kız ya da erkek yazan ürün yine bilinir. */
+const cocukCins = ({ n, pt, gen, u }) => {
+  const oku = t => (new RegExp(`(?<![${HARF}])k[ıi]z(?:lar)?(?![${HARF}])`).test(t) ? "k" : "") + (new RegExp(`(?<![${HARF}])erkek(?:ler)?(?![${HARF}])`).test(t) ? "e" : "");
+  const adT = kucuk(n), ad = oku(adT), adres = oku(kucuk(u).replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0]), yol = oku(kucuk((pt || []).join(" ")));
+  if (/unisex/.test(adT)) return ad ? "" : "ke";
+  if (ad === "ke") return ad;
+  const f = kucuk(gen).trim(), feed = { female: "k", "kadın": "k", kadin: "k", kiz_cocuk: "k", male: "e", erkek: "e", erkek_cocuk: "e" }[f] || "";
+  if (f === "unisex" && !ad && !adres) return "";
+  const oy = new Set([ad, adres, yol, feed].filter(Boolean));
+  return oy.size === 1 && !oy.has("ke") ? [...oy][0] : "";
+};
+
 /* Tek tür müşterisi olan mağazalar (veride cinsiyet yazmadığında) */
 const DEF_G = { flormar: ["kadin"], kip: ["erkek"], penti: ["kadin"], suwen: ["kadin"], damattween: ["erkek"], dsdamat: ["erkek"], tudors: ["erkek"], altinyildiz: ["erkek"], hatemoglu: ["erkek"] };
 function genderOf(gr, name, store) {
@@ -185,4 +200,4 @@ const bedenYaz = (v, gr) => {
   if ((m = u.match(/^(\d{2}) ?[-/X] ?(\d{2})$/)) || (gr === "g" && (m = u.match(/^(2[3-9]|3\d|4[0-4])(2[6-9]|3[0-8])$/)))) return m[1] + "-" + m[2];
   return s === s.toUpperCase() || harf(u) ? u : s.replace(/ beden$/i, "");
 };
-module.exports = { bedenYaz, kategori, adDuzelt, disarida, celiski, cinsiyetYaz, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };
+module.exports = { bedenYaz, kategori, adDuzelt, disarida, celiski, cinsiyetYaz, cocukCins, genderOf, cocukBeden, hepsiCocuk, DEF_G, kucuk };

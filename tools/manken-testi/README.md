@@ -158,3 +158,8 @@ Set adı `denetim` ile başlarsa `olcum.mjs` canlıdaki yolu izler: ürün foto�
 - Kaban kendi panosunda + fotoğraftan okunan biçim istemde: yayına girecek haftanın 14 kombininden 10'u ilk görselde geçti.
 - Denetimin kaçırdığı: geçen 24 görselin 5'inde küçük fark vardı (3'ü aynı montun saks mavisi soluk, bir yaka biçimi, bir renk tonu). Yani yanlış "uyuyor" oranı yaklaşık 5'te 1.
   Saks/kobalt sonradan isteme "royal blue" diye yazıldı; etkisi ayrıca ölçülmedi.
+
+## Mağaza mağaza deneme ve marka amblemi (25 Aralık 2026)
+- `is: magaza`: her mağazadan 6 fotoğraf, Cloudflare'in ağından. `is: gunluk`: canlıdaki hataların sayımı. İkisi de model çağırmaz.
+- Slazenger, Worker'dan gelen her isteği 406 ile reddediyor (0/6). Karar verilene kadar Slazenger ürününde Kendinde gör ve Mankende gör yok (`GORSELSIZ`: api/manken.js ve assets/app.js).
+- Filtre (3030) büyük marka amblemini geçirmiyor: 19 markalı üründen 8'i üç denemede de takıldı. İkinci denemeden sonra amblemsiz istenince 8'in 8'i, ayrıca yeni 23 ürünün 23'ü çıktı. Üç parçası da markalı kombin yine takılabiliyor (4'te 1). Set: `set-filtre.json`.

@@ -1,0 +1,28 @@
+name: API testleri
+# API yayınının test kapısı (api.yml) pull request'te de döner: 274'te kalan bir API testi ancak birleştirdikten sonra görüldü.
+# Liste api.yml'den okunur; oraya eklenen test burada da kendiliğinden koşar. Anahtar kullanmaz, yayın yapmaz.
+on:
+  pull_request:
+    branches: [main]
+    paths: ["api/**", "tools/*.mjs", "tools/maske/**", "tools/feed/pencere-test.mjs", ".github/workflows/api.yml", ".github/workflows/api-testler.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: api-testler-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  api:
+    name: API testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }   # sürüm geçişi testi önceki sürümün kodunu ister
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-audit --no-fund miniflare@4
+      - name: Testler
+        run: |
+          L="$RUNNER_TEMP/api-testleri"; grep -oE 'node (--no-warnings )?tools/[a-z/-]+\.mjs' .github/workflows/api.yml > "$L"
+          [ "$(wc -l < "$L")" -ge 10 ] || { echo "::error::api.yml'de test listesi bulunamadı"; exit 1; }
+          K=0; while read -r t; do echo "== $t"; $t < /dev/null || { echo "::error::$t"; K=1; }; done < "$L"; exit $K

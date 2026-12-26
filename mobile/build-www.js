@@ -5,8 +5,8 @@ const FILES = ["index.html", "manifest.webmanifest", "gizlilik.html", "destek.ht
 const DIRS = ["assets", "data"];
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
 for (const f of FILES) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
-// data/katalog pakete girmez: uygulama katalog parçalarını her zaman dipbu.app'ten, o anki hâliyle indirir
-for (const d of DIRS) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true, filter: (src) => !/[\\/]data[\\/]katalog([\\/]|$)/.test(src) });
+// data/gorsel ve data/maske yalnız sunucu içindir, pakete girmez. data/katalog da girmez: uygulama katalog parçalarını her zaman dipbu.app'ten, o anki hâliyle indirir
+for (const d of DIRS) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true, filter: (src) => !/[\\/]data[\\/](katalog|gorsel|maske)([\\/]|$)/.test(src) });
 // Yüz tarama dosyaları pakete girer (22 Aralık 2026): açılışta internetten ~6,6 MB inmesin. MediaPipe npm paketinden,
 // model mobile/mp/'den (Google'ın face_landmarker.task dosyası, float16/1; SHA-256 64184e229b263107…bc9ff, 3.758.596 bayt).
 const MP = path.join(__dirname, "node_modules", "@mediapipe", "tasks-vision"), MPOUT = path.join(OUT, "assets", "mp");

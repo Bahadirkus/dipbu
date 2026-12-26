@@ -42,6 +42,10 @@ const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6,
 const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|slazenger\.com\.tr|konyalisaat\.com\.tr|saatvesaat\.com\.tr|crwizard\.com)$/;
 const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knit sweater", sweat: "sweatshirt", gomlek: "shirt", tisort: "t-shirt", bluz: "blouse",
   elbise: "dress", tesettur: "modest long dress", pantolon: "trousers", spor: "sportswear set", ayakkabi: "shoes", bot: "boots", canta: "bag" };
+/* Fotoğrafı sunucumuza verilmeyen mağazaların görsel sunucuları (25 Aralık 2026: Slazenger her isteği 406 ile reddediyor; karar Bahadır'da). Bu
+   ürünlerde Kendinde gör ve Mankende gör yok; kombinde yalnız o parça çizilmez ("mankende yok"). Açmak için ad buradan ve assets/app.js'teki
+   aynı satırdan silinir (test ikisinin aynı olduğunu denetler). */
+export const GORSELSIZ = /(^|\.)(slazenger\.com\.tr)$/;
 // Parçanın kombindeki yeri (istemci de gönderir; eski uygulama göndermezse kategoriden çıkarılır)
 const KAT_ROL = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", pantolon: "alt", elbise: "tek", tesettur: "tek",
   takim: "takim", spor: "takim", ceket: "ceket", mont: "dis", ayakkabi: "ayak", bot: "ayak", canta: "canta" };
@@ -101,7 +105,7 @@ export function mankenIstek(g, aks, aksEnCok, enAz = 2) {   // enAz 1: ürün sa
   const urunler = [], gorulen = new Set();
   for (const u of (Array.isArray(g.urunler) ? g.urunler.slice(0, 14) : [])) {
     let a; try { a = new URL(String(u && u.img || "")); } catch (e) { continue; }
-    if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
+    if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || GORSELSIZ.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
@@ -307,7 +311,7 @@ const GORSEL_SAKLA_GUN = 14, GORSEL_SAKLA_EN_COK = 1.9e6;
    Dosya adı: sha1(görsel adresi) ilk 20 hane. Ürün katalogda olduğu sürece durur, katalogdan çıkınca silinir. */
 const DEPO_MAGAZA = { "www.hatemoglu.com": "hatemoglu", "hatemoglu.com": "hatemoglu" }, DEPO_KOK = "https://dipbu.app/data/gorsel/";
 export const depoAdi = async url => [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(url)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 20) + ".jpg";
-async function depodan(url) {
+export async function depodan(url) {
   let m; try { m = DEPO_MAGAZA[new URL(url).hostname]; } catch (e) { return null; } if (!m) return null;
   const ctrl = new AbortController(), zt = setTimeout(() => ctrl.abort(), 5000);
   try {
@@ -317,7 +321,7 @@ async function depodan(url) {
   } catch (e) {} finally { clearTimeout(zt); }
   return null;
 }
-// Sıra (v165): GitHub deposu (Hatemoğlu) → bu Worker'ın 14 günlük deposu → mağaza (yeniden denemelerle) → "fotoğrafı alınamadı" hatası
+// Sıra (v165): GitHub deposu (DEPO_MAGAZA) → bu Worker'ın 14 günlük deposu → mağaza (yeniden denemelerle) → "fotoğrafı alınamadı" hatası
 async function gorselAl(env, url, o) {
   const d = await depodan(url); if (d) return new Response(d.veri, { headers: { "content-type": d.tip } });
   const nes = env && env.MANKEN ? env.MANKEN.get(env.MANKEN.idFromName("g|" + url)) : null;
@@ -383,10 +387,14 @@ async function pano(env, l, kirp, butun) {   // butun: kesilmeden, eski yol (flu
   r.forEach((x, i) => { t = t.draw(env.IMAGES.input(x.body).transform({ width: w, height: h, fit: "pad", background: "#ffffff" }), { left: i % 2 ? 4 + w + g : 4, top: i >= 2 ? 4 + h + g : 4 }); });
   return bayt((await t.output(opt)).response());
 }
-// FLUX çağrısı: çıktı işaretlenirse (3030) yeni tohumla en çok iki kez daha
+/* FLUX çağrısı: çıktı işaretlenirse (3030) en çok iki kez daha. Süzgeç büyük marka amblemini (Nike, Puma, adidas) çoğu üründe geçirmiyor: aynı istem
+   yeni tohumla da takılıyordu (25 Aralık 2026 ölçümü: 19 markalı üründen 8'i üç denemede de). Sonraki denemelerde ürün amblemsiz
+   ve kesilmemiş fotoğrafla istenir: takılan 8 ürünün 8'i ikinci denemede çıktı (kesilmiş fotoğrafla 7'de 5). Günün kombininde (amblem = 1) amblem silinmez: herkese gösterilen görsel ürünle birebir olmalı, takılan kombin elenir. */
+const AMBLEMSIZ = "Leave out every brand logo, emblem, trademark symbol and brand lettering: wherever a product shows one, draw plain material in the surrounding colour instead.";
+export const amblemsiz = p => p.replace("print, logo, fabric", "print, fabric").replace(/Copy (every product|the [^.:]*?) faithfully/, "Every garment, shoe and bag in the result is an unbranded plain version of the product. " + AMBLEMSIZ + " $&") + " " + AMBLEMSIZ;
 /* yedek: üretim güvenlik süzgecine takılırsa sonraki denemeler ürünün kesilmemiş fotoğrafıyla yapılır (24 Aralık 2026: kişiden ayrı kesilen kısa tayt
    8 denemenin 6'sında reddediliyordu, bütün fotoğrafla hiç). Deneme sayısı aynı. */
-async function flux(env, prompt, girdiler, tohum, yedek) {
+async function flux(env, prompt, girdiler, tohum, yedek, amblem) {
   let son, isaret = 0;   // isaret: çıktısı işaretlenen (ama üretilen) deneme sayısı; maliyet hesabı için
   for (let d = 0; d < 3; d++) {
     const form = new FormData();
@@ -403,7 +411,8 @@ async function flux(env, prompt, girdiler, tohum, yedek) {
     } catch (e) {
       son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
       try { e.isaret = isaret; } catch (x) {}
-      if (f && yedek && girdiler.some(b => b.maskeli)) try { girdiler = [girdiler[0], ...await yedek()]; } catch (x) {}
+      if (f && !amblem && isaret === 1) prompt = amblemsiz(prompt);
+      if (f && yedek && isaret === 1 && girdiler.some(b => b.maskeli)) try { girdiler = [girdiler[0], ...await yedek()]; } catch (x) {}
       if (!f && !/bos cikti/.test(String((e && e.message) || e))) throw e;   // boş çıktı: yeniden denenir
     }
   }
@@ -483,7 +492,7 @@ export class Manken extends DurableObject {
         const [tabanB, ...panoB] = await Promise.all([env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum)).taban(istek.cins, tohum), ...P.map(p => pano(env, p, BAS_KIRP_GK))]);
         const taban = await bayt((await env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response()), birim = mankenUsd(1 + panoB.length);
         while (o.deneme < enCok && (!o.deneme || o.ekUsd + birim < butce)) {
-          let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB], undefined, () => Promise.all(P.map(p => pano(env, p, BAS_KIRP_GK, 1)))); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
+          let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB], undefined, () => Promise.all(P.map(p => pano(env, p, BAS_KIRP_GK, 1))), 1); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
           say(birim, o.deneme > 0); if (f.deneme > 1) say(birim * (f.deneme - 1), 1); o.deneme++;
           const veri = await jpegYap(env, f.veri), b = await env.IMAGES.info(akis(veri));
           const yakin = async rol => { const [us, al, ya] = DEN.BOLGE[rol], yan = Math.round(b.width * ya);
@@ -536,6 +545,7 @@ export class Manken extends DurableObject {
           hata: /neuron|quota|capacity|3036|4006|9422/i.test(m) ? "Mankende gösterim şu an kullanılamıyor. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) && istek.tek ? "Ürünün fotoğrafı mağazadan alınamadı. Biraz sonra yeniden dene."
             : /^gorsel/.test(m) ? (IYELIK[e.urun && e.urun.k] || "Bir ürünün") + " fotoğrafı mağazadan alınamadı. O parçayı “Değiştir”le başka bir ürünle dene."
+            : /3030|flagged/i.test(m) && istek.tek ? "Bu ürün için görsel oluşturulamadı. Başka bir ürünle dene."
             : /3030|flagged/i.test(m) ? "Bu kombin için görsel oluşturulamadı. Bir parçayı değiştirip yeniden dene."
             : "Görsel oluşturulamadı. Biraz sonra yeniden dene." };
       } finally { this.isliyor = null; }
@@ -560,6 +570,7 @@ export async function gkMankenUret(env, kaynak) {
   for (const gun of gunler) for (const cins of ["kadin", "erkek"]) {
     const G = V && V.gunler && V.gunler[gun] && V.gunler[gun][cins];
     if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) continue;
+    if (G.mnk.some(u => { try { return GORSELSIZ.test(new URL(u.img).hostname); } catch (e) { return false; } })) { sonuc.push({ gun, cins, red: "fotoğrafı alınamayan mağaza" }); continue; }   // eksik parçalı manken gösterilmez
     const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img), GK_SURUM), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));

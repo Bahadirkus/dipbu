@@ -3,7 +3,7 @@ const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<
 <link>https://ad.reklm.com/aff_c?offer_id=1&amp;aff_id=2&amp;url=${encodeURIComponent("https://www." + magaza + ".com" + (String(yol || "").startsWith("/") ? yol : "/urun-" + (yol || i)))}</link>
 <g:image_link>https://cdn.${magaza}.com/${ek && ek.img ? ek.img : i}.jpg</g:image_link><g:price>${fiyat} TRY</g:price><g:sale_price>${indirimli} TRY</g:sale_price>
 <g:availability>${stok ? "in stock" : "out of stock"}</g:availability><g:brand>${ek && ek.marka != null ? ek.marka : "Marka"}</g:brand><g:item_group_id>g${i}</g:item_group_id>
-<g:product_type>${ek && ek.tip ? ek.tip : /^(saatsaat|konyalisaat)$/.test(magaza) ? "Kadın Saat &gt; Kadın Klasik Saat" : "Kadın &gt; Giyim"}</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>female</g:gender></item>`;
+<g:product_type>${ek && ek.tip ? ek.tip : /^(saatsaat|konyalisaat)$/.test(magaza) ? "Kadın Saat &gt; Kadın Klasik Saat" : "Kadın &gt; Giyim"}</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>${(ek && ek.cins) || "female"}</g:gender></item>`;
 // Dosyanın üretim saati: bir saat önce; ESKI_FEED'deki mağazalarınki 6 gün önce ("*": hepsi)
 const LM = m => new Date(Date.now() - (new RegExp("^(" + (process.env.ESKI_FEED || "-").replace("*", ".*") + ")$").test(m) ? 144 : 1) * 3600e3).toUTCString();
 global.fetch = async (url) => {
@@ -31,9 +31,9 @@ global.fetch = async (url) => {
       urun(134, magaza, "Wild Glamour 48 Saat Etkili Antiperspirant Roll-on Deodorant - 50 Ml", "", "", 300, 300, true, "", { marka: "Pierre Cardin", tip: "Kozmetik &gt; Deodorant" }) +
       urun(135, magaza, "Body Lotion 350 Ml - Exotic Passion Vücut Losyonu", "", "", 400, 400, true, "", { marka: "Pierre Cardin", tip: "Kozmetik &gt; Vücut Bakımı" }),
     // Slazenger: her beden satırının adında kendi rengi ve bedeni yazıyor; tükenen beden "out of stock" satırı
-    slazenger: () => urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 19", "Lacivert", "19", 495.9, 249.9, true, "/urun-151?size=19", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }) +
-      urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 20", "Lacivert", "20", 495.9, 249.9, true, "/urun-151?size=20", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }) +
-      urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 21", "Lacivert", "21", 495.9, 249.9, false, "/urun-151?size=21", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI" }),
+    slazenger: () => urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 19", "Lacivert", "19", 495.9, 249.9, true, "/urun-151?size=19", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI", cins: "male" }) +
+      urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 20", "Lacivert", "20", 495.9, 249.9, true, "/urun-151?size=20", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI", cins: "male" }) +
+      urun(151, magaza, "Slazenger UNNI Erkek Çocuk Cırtlı Lacivert Sandalet - Lacivert - 21", "Lacivert", "21", 495.9, 249.9, false, "/urun-151?size=21", { marka: "Slazenger", tip: "ÇOCUK &gt; SPOR AYAKKABI", cins: "male" }),
     // FLO: beden adın ortasında, sonda "Modeli"; model kodu kategoriyi şaşırtabilir (PANT), ürün tipinin son adımı kesin
     flo: () => urun(161, magaza, "Reebok Erkek Mavi Eşofman Altı S Beden INZARO PANT Modeli", "Mavi", "S", 1800, 1350, true, "", { marka: "Reebok", tip: "Giyim&gt;Eşofman&gt;Eşofman Altı" }) +
       urun(161, magaza, "Reebok Erkek Mavi Eşofman Altı M Beden INZARO PANT Modeli", "Mavi", "M", 1800, 1350, true, "", { marka: "Reebok", tip: "Giyim&gt;Eşofman&gt;Eşofman Altı" }) +
