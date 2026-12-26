@@ -338,7 +338,7 @@ async function readStore(cfg, kopyadan) {
   /* Beden kuralı: feed'de gerçek bedeni olmayan ürünün bedenleri sayfa okumasından (38 saatten yeniyse) doldurulur;
      yine bedeni olmayan ürün "gizli" işaretlenir. Fiyat geçmişi her ürün için eskisi gibi tutulur (gizlenen de ölçülür). */
   const BZ = cfg.bolum === "ev" ? null : BEDEN.uygula(cfg, rows, BDURUM, Math.floor(Date.now() / 60000));
-  if (cfg.sepetSayfa) { const z = SEPETTE.uygula(cfg.sepetSayfa, rows, prices, BDURUM, Math.floor(Date.now() / 60000)); if (z.aday.length) BADAY[cfg.store] = z.aday; console.log("     yalnız sepette geçerli fiyat: aday " + z.aday.length + ", sayfada görülen " + z.gorulen + ", feed etiketi vermiş, sepette daha ucuz " + z.sepetUcuz + ", feed ucuz kalmış, fiyatı sayfadan alınan " + z.duzelen + ", tükenen bedeni düşen " + z.tukenen); }
+  if (cfg.sepetSayfa) { const z = SEPETTE.uygula(cfg.sepetSayfa, rows, prices, BDURUM, Math.floor(Date.now() / 60000)); if (z.aday.length) BADAY[cfg.store] = z.aday; console.log("     yalnız sepette geçerli fiyat: aday " + z.aday.length + ", sayfada görülen " + z.gorulen + ", feed etiketi vermiş, sepette daha ucuz " + z.sepetUcuz + ", feed ucuz kalmış, fiyatı sayfadan alınan " + z.duzelen + ", tükenen bedeni düşen " + z.tukenen + ", mağazadaki adresi ürünü açmayan " + z.acilmayan); }
   rows.forEach(r => { delete r.gt; });
   /* Adı "MONT" gibi yalnız tür olan ürün (stores.json "kisaAd": Jeanslab): feed'de renk yok, renk her gece okunan ürün sayfasından gelir
      (beden-oku.js, durum.r); ad renk ve kimin için olduğuyla tamamlanır (kisa-ad.js). Renk birleştirmeden (modelKur) SONRA yazılır:

@@ -64,7 +64,13 @@ async function getir(u, json) {
 const govde = u => yolu(u).replace(/(-\d{1,2})$/, "");
 // Sportive: yönlenen adresin açtığı beden; sayfa başlığının sonundaki ürün kodu adresteki kodla aynı mı ("... Ayakkabı 1126851-BTCC | Sportive")
 const yonBeden = u => { try { const q = new URL(u).searchParams; return q.get("integration_beden") || q.get("filterable_beden") || ""; } catch (e) { return ""; } };
-const ayniKod = (h, u) => { const k = ((/<title>([^<|]*)/i.exec(h) || [])[1] || "").trim().split(/\s+/).pop().toLowerCase(); return k.length >= 6 && /\d/.test(k) && govde(u).endsWith("-" + k); };
+const baslikKod = h => { const t = ((/<title>([^<|]*)/i.exec(h) || [])[1] || "").trim().toLowerCase().split(/\s+/), a = t.pop() || "", b = t.pop() || ""; return a.length >= 6 && /\d/.test(a) ? a : b.length >= 5 && /\d/.test(b) ? b + "-" + a : ""; };
+const ayniKod = (h, u) => { const k = baslikKod(h); return !!k && govde(u).endsWith("-" + k); };
+/* Mağaza bizim adresi başka bir ürüne açıyorsa (26 Aralık 2026: Sportive aynı renkten sayılan iki formayı birbirine bağlamış, DR1346-463 adresi DR1346-451'i açıyordu) kullanıcı
+   başka ürün görür. Yalnız iki tarafta da kod okunuyorsa ve farklıysa söylenir; kod okunamıyorsa bilinmiyor sayılır. Saat&Saat, Taç, Linens, Hatemoğlu'nda kod adresin sonunda: "-p-swr5677631". */
+const pKod = u => (/-p-([a-z0-9-]+?)(?:-p?\d{1,2})?$/.exec(yolu(u).toLowerCase()) || [])[1] || "";
+const baskaUrun = (s, h, u, son) => { if (s !== "sportive") { const a = pKod(u), b = pKod(son); return !!a && !!b && a !== b; }
+  const k = baslikKod(h); if (!k || ayniKod(h, u)) return false; const b = govde(u).toLowerCase().split("-").slice(-k.split("-").length).join("-"); return /\d/.test(b) && Math.abs(b.length - k.length) <= 2; };
 const yolu = u => { try { const x = new URL(u); return x.pathname.replace(/\/+$/, ""); } catch (e) { return u; } };
 
 /* Yoklanacak ürünler: farkı görülenler, sonra karışık sırayla iki "Sepette", bir sepette ucuz olmayan ürün. Son 20 dakikada okunan alınmaz. */
@@ -99,14 +105,14 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
   const TUMU = TAZELE && (SIRA || cfg.sepetSayfa === "hepsi");   // gündüz, sepette ucuz görünmeyenler de okunur: yeni başlayan kampanya ertesi geceyi beklemez
   // Bugün okunmuşlar atlanır; indirimli önce, sonra en eski okunan (hiç okunmamış en önde)
   const bugun = gunu(sim);
-  const sepetli = a => (U[a[0]] || [])[1] > 0 ? 1 : 0, takilan = a => !SIRA && cfg.sepetSayfa !== "gece" && !U[a[0]] && Q[a[0]] ? 1 : 0, yeni = a => U[a[0]] || Q[a[0]] ? 0 : 1, son = a => (U[a[0]] || [Q[a[0]] || 0])[0], yeniKume = a => kumeler.has(liste_.kume(a[0])) ? 1 : 0;
+  const sepetli = a => (U[a[0]] || [])[1] > 0 || SP && yokMu(a) ? 1 : 0, yokMu = a => { const e = U[a[0]]; return !!e && e[2] === 0; }, takilan = a => !SIRA && cfg.sepetSayfa !== "gece" && !U[a[0]] && Q[a[0]] ? 1 : 0, yeni = a => U[a[0]] || Q[a[0]] ? 0 : 1, son = a => (U[a[0]] || [Q[a[0]] || 0])[0], yeniKume = a => kumeler.has(liste_.kume(a[0])) ? 1 : 0;
   /* Okunamayan (takılan) ürün, bir gecede biten mağazada en sona kalır. Bir geceye sığmayanda (SIRA, GECE) sona kalırsa hiç sıra gelmez: denendiği ana göre öbürleriyle sıraya
      girer (26 Aralık 2026: 25 Aralık'ta yönlendirildiği için okunamayan 840 Sportive ürünü ertesi gece hiç denenmedi). */
   /* Bir okumaya sığmayan mağazada (SIRA) hiç okunmamış ürün önce, sonra kampanyası sık görülen kümeler, kalanı en eski okunandan. Yalnız olasılıkla sıralanınca aynı
      884 Saat&Saat ürünü iki gece üst üste sona kaldı (25 Aralık 2026). */
   const kalan = (a, b) => (yeni(b) - yeni(a)) || (yeni(a) ? pay(b[0]) - pay(a[0]) : (pay(b[0]) >= 0.3 ? 1 : 0) - (pay(a[0]) >= 0.3 ? 1 : 0));
   /* "gece" (Sportive, M&S): ürünlerin hepsi bir geceye sığmaz; sepette ucuz olanlar, fiyatı okumadan sonra değişenler ve sayfası bizdekinden pahalı olanlar her gece, kalanı en eski okunandan (Sportive iki, M&S üç gecede bir tur) */
-  const GECE = cfg.sepetSayfa === "gece", once = a => { const e = U[a[0]]; return e && (e[1] > 0 || e[2] > e[3] + 1 || Math.abs(e[3] - a[3]) >= 0.01) ? 1 : 0; };
+  const GECE = cfg.sepetSayfa === "gece", once = a => { const e = U[a[0]]; return e && (e[1] > 0 || e[2] === 0 || e[2] > e[3] + 1 || Math.abs(e[3] - a[3]) >= 0.01) ? 1 : 0; };
   const yk = yok ? yoklama(liste, U, sim) : null; if (yk) st.canli = yk.canli;
   const sira = yk ? yk.sira : liste.filter(([u, , , bizim]) => { const e = U[u];
     if (TAZELE) { if (e && e[1] > 0 && sim - e[0] >= TAZE_DK) return true;
@@ -116,7 +122,7 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
     if ((e && gunu(e[0]) === bugun && !listeden.has(u)) || (Q[u] && gunu(Q[u]) === bugun)) { st.bugunOkunmus++; return false; }
     if (HIZLI && (SIRA && !(e && e[1]) || e && e[3] && sim - e[0] < 38 * 60)) { st.gecerli++; return false; } return true; })   // sırayla okunan mağazada hızlı okuma yalnız sepette ucuz olduğu bilinenlere
     .sort((a, b) => (TAZELE ? (yeniKume(b) - yeniKume(a)) || (sepetli(b) - sepetli(a)) || (SIRA && !sepetli(a) ? kalan(a, b) : 0) : (takilan(a) - takilan(b)) || (SIRA ? (sepetli(b) - sepetli(a)) || kalan(a, b) : GECE ? once(b) - once(a) : b[1] - a[1])) || (son(a) - son(b)));
-  let ardisik = 0, yogun = 0;
+  let ardisik = 0, yogun = 0; const acilmayan = [];   // adresi bu ürünü açmayanlar: silinmiş, kategoriye ya da başka ürüne yönlenen
   const ts = Date.now();
   for (let i = 0; i < sira.length; i++) {
     const [u, , gt, bizim] = sira[i];
@@ -128,17 +134,18 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
     Q[u] = dk();
     const r = await getir(istek, cfg.sayfa === "akinon"); st.istek++;
     let ok = false;
-    if (r.st === 404 || r.st === 410) { if (TAZELE) st.degisen = (st.degisen || 0) + 1; U[u] = SP ? [dk(), 0, 0] : [dk(), [], []]; st.kalkmis++; ok = true; }
+    if (r.st === 404 || r.st === 410) { if (SP) acilmayan.push(u); else { if (TAZELE) st.degisen = (st.degisen || 0) + 1; U[u] = [dk(), [], []]; st.kalkmis++; } ok = true; }
     else if (r.st === 200 && SP) {
       /* M&S ürünü, adresinde bedeni yazan başka adrese yönlendiriyor (646 okumanın 392'si; ?integration_size=20). Sayfa o bedenin fiyatını ve stoğunu
          gösterir: kayda beden de yazılır. Bedeni yazmayan yönlenme yalnızca sepet tutarı bizdekiyle kuruşuna aynıysa kabul edilir. */
       const v = SP.sayfaOku(r.body), sf = v && SP.sepetFiyati(s, r.body, v.now), cok = !!sf && sf[0] === sf[1], b = sf && !cok ? sf[0] : 0; let bd = ""; try { bd = new URL(r.url || u).searchParams.get("integration_size") || ""; } catch (e) {}
       /* Sportive aynı ürünün başka adresine yönlendiriyor: sonu "-1", "-2" ile biten ya da adı yenilenen, ürün kodu aynı olan adres (25-26 Aralık 2026: 834 ve 68 ürün). Yeni adres hangi
          bedeni açtığını yazar: beden kayda girer, fiyat yalnız o beden için sayılır (sepette.js). Beden yazmıyorsa yalnız fiyatı kuruşuna aynı ve stokta olan sayfa okunmuş sayılır. */
-      const yon = s === "sportive" && v && yolu(r.url || istek) !== yolu(istek) && (govde(r.url) === govde(u) || ayniKod(r.body, u)), yb = yon ? yonBeden(r.url) : "";
+      const gitti = yolu(r.url || istek) !== yolu(istek), baska = v ? (gitti || s === "sportive") && baskaUrun(s, r.body, u, r.url || istek) : gitti && new URL(r.url).origin === origin && sayfa.kategoriSayfasi(r.body);
+      const ayniP = gitti && v && !!pKod(u) && pKod(u) === pKod(r.url), yon = s === "sportive" && v && gitti && (govde(r.url) === govde(u) || ayniKod(r.body, u)), yb = yon ? yonBeden(r.url) : "";
       if (yb && !(b > 0 && Math.abs(b - bizim) < 0.01)) bd = yb;
       const kardes = yon && (!!yb || b === 0 && v.stok && Math.abs(v.now - bizim) < 0.01);
-      if (!v) st.okunamadi++; else if (!kardes && yolu(r.url || istek) !== yolu(istek) && !bd && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
+      if (baska) { acilmayan.push(u); ok = true; } else if (!v) st.okunamadi++; else if (!kardes && !ayniP && gitti && !bd && !(b > 0 && Math.abs(b - bizim) < 0.01)) { st.yonlendi++; ok = true; }
       else { const o = U[u]; if (TAZELE && !o && b) st.degisen = (st.degisen || 0) + 1;
         if (TAZELE && o && (Math.abs(o[1] - b) >= 0.01 || Math.abs(o[2] - (sf ? sf[1] : v.now)) >= 0.01 || o[5] !== (v.stok ? 1 : 0))) { st.degisen = (st.degisen || 0) + 1; if (st.degisen <= 15) console.log("  " + s + " sepet fiyatı değişti: " + o[1] + " → " + (b || "yok, sayfada " + v.now) + " · " + u); }
         if (o && bd === (o[4] || "") && (Math.abs(o[1] - b) >= 0.01 || Math.abs(o[2] - (sf ? sf[1] : v.now)) >= 0.01)) st.fark = (st.fark || 0) + 1;
@@ -164,6 +171,10 @@ async function magaza(cfg, liste, D, t0, gunluk, yok) {
     await sleep(ara);
   }
   if (kategori.length <= Math.max(5, st.istek / 5)) { kategori.forEach(u => { U[u] = [dk(), [], []]; st.kalkmis++; }); } else st.yonlendi += kategori.length;
+  /* Kayıt [an, 0, 0]: ürün listeden çıkar (sepette.js), her okumada yeniden bakılır, düzelince geri gelir. Mağazanın sitesi bozulup her adresi aynı sayfaya yollarsa ürünler
+     topluca gizlenmesin: okunanların beşte birinden çoksa hiçbiri yazılmaz. */
+  if (acilmayan.length <= Math.max(5, st.istek / 5)) acilmayan.forEach(u => { if (TAZELE && (U[u] || [])[2] !== 0) st.degisen = (st.degisen || 0) + 1; U[u] = [dk(), 0, 0]; st.kalkmis++; }); else st.yonlendi += acilmayan.length;
+  if (acilmayan.length) console.log("  " + s + " adresi ürünü açmıyor: " + acilmayan.length + " · " + acilmayan.slice(0, 10).join(" "));
   st.sure = Math.round((Date.now() - ts) / 1000);
   const g = gunluk[s] = gunluk[s] || {}; g[gunAnahtari()] = (g[gunAnahtari()] || 0) + st.istek;
   return st;
