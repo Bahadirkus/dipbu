@@ -5914,7 +5914,7 @@
     track("ai_beden", { tur: kisi ? "profil" : t.length ? "hizli" : "karisik" });
     if (AI.kb && AI.kbBedenSor) {
       AI.kbBedenSor = false; AI.kb.beden = t; kbYenidenSec(AI.kb);
-      AI.m.push({ r: "a", t: t.length ? "Kombini " + bedenAdi(t) + " bedende stokta görünen ürünlerden yeniden seçtim." : "Kombini beden ayırmadan yeniden seçtim.", tur: "kombin", oneriler: DEG_ONERI(AI.kb.ortam) });
+      ozetSabitle(); AI.m.push({ r: "a", t: t.length ? "Kombini " + bedenAdi(t) + " bedende stokta görünen ürünlerden yeniden seçtim." : "Kombini beden ayırmadan yeniden seçtim.", tur: "kombin", oneriler: DEG_ONERI(AI.kb.ortam) });
       aiKaydet(); render({ keepChips: true }); aiKaydir(); return;
     }
     aiKaydet(); aiDevam();
@@ -5931,10 +5931,14 @@
     }
     aiCagir(AI.ist);
   }
+  // Yeni mesaj gelince son kombin mesajı eskir ve kendi metniyle kalır: metin, o ana kadar panoda görünen parçalardan yazılır (planın ya da
+  // kuralların parçalarından değil; yapay zekâ, Karıştır ve Değiştir kombini değiştirmiş olabilir). Ürünler seçilmeden yazıldıysa parça sayılmaz.
+  function ozetSabitle() { const m = AI.kb && AI.m.filter(x => x.tur === "kombin").pop(); if (m && m.ozet) m.t = AI.kb._ozet || "Kombini hazırladım."; }
   function aiGonder(text) {
     text = String(text || "").trim().slice(0, 500); if (!text || AI.bekliyor) return;
     if (routeNow().indexOf("#/ai") !== 0 && AI.m.length) yeniSohbet(AI.kb ? {} : AI.bil);   // başka sayfadan sorulan yeni sohbettir
     AI.m.forEach(m => { if (m.soru) m.cevaplandi = true; });
+    ozetSabitle();
     if (AI.kb) AI.kb.yz = 0;   // seçim sürerken yazılan değişiklik kuralların kombinine uygulanır
     AI.m.push({ r: "k", t: text }); AI.ist = aiDuz(text) || text; AI.stil = undefined; AI.stilRnd = undefined; track("ai_mesaj", {});
     if (routeNow().indexOf("#/ai") !== 0) { go("#/ai"); setTimeout(aiDevam, 0); } else aiDevam();
