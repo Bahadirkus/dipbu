@@ -49,6 +49,14 @@ jobs:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/manken-testi/magaza/gunluk.mjs
+      - name: Sohbet modellerini ölç
+        if: inputs.is == 'sohbet'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DENE: ${{ inputs.dene }}
+          FIYAT: "1"
+        run: node tools/sohbet-olcum/olcum.mjs
       - name: Üret
         if: inputs.is == 'manken'
         env:
