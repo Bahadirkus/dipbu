@@ -2264,6 +2264,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     { const Q = y.w.DIPBU_TEST.ai.aiOku("5 bine kadar mont"); bak("Yerel serbest mesaj: \"5 bine kadar\" 5.000 TL'dir", Q.butce === 5000 && !Q.kombin, String(Q.butce)); }
     { const O = y.w.DIPBU_TEST.ai.aiOku, a = O("65 yaşındayım, XL beden, oğlumun düğünü var kendime kombin"), b = O("oğluma düğün için kombin");
       bak("Yerel serbest mesaj: \"oğlumun düğünü var kendime\" yetişkin, \"oğluma\" çocuktur", !/cocuk|erkek_c|kiz/.test(String(a.cins || "")) && !a.cocuk && b.cins === "cocuk", a.cins + "/" + a.cocuk + " · " + b.cins + "/" + b.cocuk); }
+    { const O = y.w.DIPBU_TEST.ai.aiOku, kim = q => O(q).cins || "", L = [["kız arkadaşımla sinemaya gidicem", ""], ["kızımla sinemaya gidicem", ""], ["erkek arkadaşlarımla maça gidiyorum", ""], ["kızımla gidiyoruz ona kombin", "cocuk"], ["kız arkadaşım için kombin", "kadin"], ["kadın kombini, kız arkadaşımla yemek", "kadin"]].filter(x => kim(x[0]) !== x[1]);
+      bak("Yerel serbest mesaj: \"X ile gidiyorum\" yazan kişi içindir, X kişi sayılmaz", !L.length, L.map(x => x[0] + "=" + kim(x[0])).join(" · "));
+      const secili = () => { const b = y.d.querySelector("[data-kurkim].on"); return b ? b.getAttribute("data-kurkim") : ""; };
+      await kur("ofis için kombin", "kadin"); await tikY("[data-aiyeni]", 100); await yaz("ofis için kombin", 300); const a = secili();
+      await tikY("[data-aiyeni]", 100); await yaz("kız arkadaşımla sinemaya gidicem", 300); const b = secili(), v = !!y.d.querySelector("[data-kurkur]");
+      bak("Yerel serbest mesaj: \"kız arkadaşımla\" yazınca önceki Kadın seçimi kendiliğinden gelmez", a === "kadin" && v && b !== "kadin", a + " / " + b); }
     await kur("ofis için kombin", "erkek");
     await yaz("gömleğin rengini açık mavi yapalım");
     bak("Yerel serbest değişiklik: gömleğin rengi mavi", kb().slotlar.some(s => s.pc.kategori === "gomlek" && s.pc.renk === "mavi"), kat() + " · " + son());
