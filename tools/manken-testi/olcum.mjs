@@ -45,6 +45,8 @@ const EKI = /KENDINDE_EK = "([^"]*)"/.exec(fs.readFileSync(path.join(KOK, "api/a
 for (const c of ["kadin", "erkek"]) { const r = await fetch("https://dipbu-api.dipbu-app.workers.dev/manken/taban/" + c + "/" + M.TABAN_TOHUM[c] + ".jpg"); if (!r.ok) throw new Error("taban " + r.status);
   tamTaban[c] = new Uint8Array(await r.arrayBuffer()); taban[c] = await sharp(Buffer.from(tamTaban[c])).resize(378, 504, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer(); }
 console.log("istem sürümü " + M.ISTEM_SURUM + " · " + S.length + " kombin");
+// "ekle": denenen istem cümlesi, "length, fit and cut." sonrasına eklenir (canlıdaki istem değişmez)
+const EKLE = (x, s) => x.ekle ? s.replace("length, fit and cut. ", "$&" + x.ekle + " ") : s;
 const biri = async x => {
   try {
     const ist = M.mankenIstek({ cins: x.cins, urunler: x.urunler }, ["atki", "kemer"], 2, x.tek ? 1 : 2);   // tek: ürün sayfasındaki Kendinde gör (istemTek), sabit mankende
@@ -54,7 +56,7 @@ const biri = async x => {
     const yy = !KENDI ? null : x.tek ? { i: -1, yer: "Image 2" } : M.yuzYeri(P), yuz = yy ? await M.avatarYuzu(env, tamTaban[x.cins]) : null;
     const pano = butun => Promise.all(P.map((p, i) => M.pano(env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, DEN ? M.BAS_KIRP_GK : 0, butun)).concat(x.tek && yuz ? [M.pano(env, [{ veri: yuz, rol: "yuz" }])] : [])), B = VAR ? [] : await pano(); let den = 1;
     if (process.env.KURU) { B.forEach((b, i) => fs.writeFileSync(path.join(process.env.KURU, x.id + "-" + i + ".jpg"), b)); ok++; return; }   // yalnız panolar yazılır, model çağrılmaz
-    const t0 = Date.now(), f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(x.model ? { ...env, MODEL_MANKEN: x.model } : env, (x.tek ? M.istemTek(x.cins, P[0][0]) : M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : "")) + (yuz ? " " + EKI.replace("{yer}", yy.yer) : ""), [taban[x.cins], ...B], x.tohum, () => pano(1));
+    const t0 = Date.now(), f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(x.model ? { ...env, MODEL_MANKEN: x.model } : env, EKLE(x, x.tek ? M.istemTek(x.cins, P[0][0]) : M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : "")) + (yuz ? " " + EKI.replace("{yer}", yy.yer) : ""), [taban[x.cins], ...B], x.tohum, () => pano(1));
     den = f.deneme;
     const tam = adres(f.veri, "image/jpeg"), yakin = async rol => { const m = await sharp(Buffer.from(f.veri)).metadata(), [us, al, ya] = D.BOLGE[rol];
       return adres(await sharp(Buffer.from(f.veri)).extract({ left: Math.round(m.width * ya), top: Math.round(m.height * us), width: Math.round(m.width * (1 - 2 * ya)), height: Math.round(m.height * (1 - us - al)) }).resize({ width: 640 }).jpeg({ quality: 88 }).toBuffer(), "image/jpeg"); };
