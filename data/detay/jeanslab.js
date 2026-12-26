@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-26T05:51", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-26T12:26", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/yesil-erkek-pantolon-p-363693": {"im":["D25219.D388.H527-1-251017074932387.jpg","D25219.D388.H527-2-251017074932498.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-sneaker-yujen2-p-378643": {"im":["FMJYU2.FAL12.BLACK-1-260327010032584.jpg","FMJYU2.FAL12.BLACK-2-260327010033737.jpg"]},
   "https://www.jeanslab.com/bej-kadin-kapitone-ceket-p-389029": {"im":["W6YL16.W2891.C1C2-1-260807010102600.jpg","W6YL16.W2891.C1C2-2-260807010102727.jpg"]},
@@ -532,7 +532,6 @@
   "https://www.jeanslab.com/classic-barrel-siyah-erkek-canta-p-351849": {"im":["L7260.774-1-250924092444172.jpg","L7260.774-2-250924092444269.jpg"]},
   "https://www.jeanslab.com/classic-mini-barrel-bag-siyah-kadin-capraz-canta-p-351850": {"im":["L9256.D57-1-250324130912206.jpg","L9256.D57-2-250324130912321.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-kartlik-p-353492": {"im":["50536513.001-1-250410084142736.jpg","50536513.001-2-250410084143029.jpg"]},
-  "https://www.jeanslab.com/siyah-erkek-kargo-pantolon-p-362768": {"im":["M4YB40.WGCV1.JBLK-1-251017073556052.jpg","M4YB40.WGCV1.JBLK-2-251017073556134.jpg"]},
   "https://www.jeanslab.com/milano-acik-kahverengi-erkek-el-cantasi-p-362834": {"im":["PMMILO.P5461.BBO-1-251017073600149.jpg","PMMILO.P5461.BBO-2-251017073600236.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-cuzdan-p-365428": {"im":["50536512.001-1-251017073802440.jpg","50536512.001-2-251017073802520.jpg"]},
   "https://www.jeanslab.com/washbag-siyah-erkek-el-cantasi-p-365730": {"im":["50548020.001-1-251017073834426.jpg","50548020.001-2-251017073834495.jpg"]},
@@ -674,7 +673,6 @@
   "https://www.jeanslab.com/sweatshirt-p-366971": {"im":["DW0DW21961.BDS-1-250930140034929.jpg","DW0DW21961.BDS-2-250930140035014.jpg"]},
   "https://www.jeanslab.com/takim-p-368802": {"im":["50493306.001-1-251104010032870.jpg","50493306.001-2-251104010033383.jpg"]},
   "https://www.jeanslab.com/pantolon-p-369135": {"im":["50543953.001-1-251104010154698.jpg","50543953.001-2-251104010155007.jpg"]},
-  "https://www.jeanslab.com/mont-p-369258": {"im":["50547003.001-1-251104010220068.jpg","50547003.001-2-251104010220276.jpg"]},
   "https://www.jeanslab.com/sweatshirt-p-369399": {"im":["50549105.072-1-251121152704449.jpg","50549105.072-2-251121152704504.jpg"]},
   "https://www.jeanslab.com/jeans_trousers-p-369503": {"im":["50549820.401-1-251104010303218.jpg","50549820.401-2-251104010303514.jpg"]},
   "https://www.jeanslab.com/triko-p-369544": {"im":["50550008.809-1-251104010308784.jpg","50550008.809-2-251104010308976.jpg"]},
@@ -891,5 +889,7 @@
   "https://www.jeanslab.com/sweatshirt-p-366552": {"im":["LV04RD313G.XWI-1-251121152711301.jpg","LV04RD313G.XWI-2-251121152711360.jpg"]},
   "https://www.jeanslab.com/ceket-p-368739": {"im":["50469171.001-1-251104010022443.jpg","50469171.001-2-251104010022604.jpg"]},
   "https://www.jeanslab.com/sweatshirt-p-368908": {"im":["50520303.245-1-251104010058033.jpg","50520303.245-2-251104010058293.jpg"]},
-  "https://www.jeanslab.com/gomlek-p-368963": {"im":["50527675.404-1-251104010110753.jpg","50527675.404-2-251104010110963.jpg"]}
+  "https://www.jeanslab.com/gomlek-p-368963": {"im":["50527675.404-1-251104010110753.jpg","50527675.404-2-251104010110963.jpg"]},
+  "https://www.jeanslab.com/gomlek-p-368968": {"im":["50527675.450-1-251104010112125.jpg","50527675.450-2-251104010112337.jpg"]},
+  "https://www.jeanslab.com/pantolon-p-369063": {"im":["50543312.294-1-251104010132201.jpg","50543312.294-2-251104010132481.jpg"]}
 } };

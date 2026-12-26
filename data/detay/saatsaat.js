@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (saatsaat): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["saatsaat"] = { at: "2026-12-26T05:51", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["saatsaat"] = { at: "2026-12-26T12:26", base: "", items: {
   "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkc1631an-710": {"d":"Altın Rengi Renk / Gümüş Materyal / Taşlı / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000433": {"d":"Altın Rengi Renk / Çelik Materyal / Sade / Daha Fazlası Takı Şekli / Kolye"},
   "https://www.saatvesaat.com.tr/calvin-klein-erkek-bileklik-p-ckj35000406": {"d":"Siyah Renk / Deri Materyal / Sade / Daha Fazlası Takı Şekli / Bileklik"},
@@ -516,6 +516,7 @@
   "https://www.saatvesaat.com.tr/u-s-polo-assn-erkek-kol-saati-p-uspa1160-01": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 41 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/u-s-polo-assn-erkek-kol-saati-p-uspa1161-08": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 37 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/u-s-polo-assn-erkek-kol-saati-p-uspa1161-04": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 37 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
+  "https://www.saatvesaat.com.tr/u-s-polo-assn-erkek-kol-saati-p-uspa1161-03": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 37 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/u-s-polo-assn-erkek-kol-saati-p-uspa1161-02": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 37 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/guess-kadin-bileklik-p-jgujubb06380jwrhs": {"d":"Metalik Gri Renk / Çelik Materyal / Taşlı / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkj8702-710": {"d":"Altın Rengi Renk / Pirinç Materyal / Zirkon / Daha Fazlası Takı Şekli / Kolye"},
@@ -976,7 +977,6 @@
   "https://www.saatvesaat.com.tr/u-s-polo-assn-erkek-kol-saati-p-uspa1127-03": {"d":"Quartz Teknoloji / Tonneau/Fıçı Kasa Şekli / 43 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/u-s-polo-assn-erkek-kol-saati-p-uspa1127-04": {"d":"Quartz Teknoloji / Tonneau/Fıçı Kasa Şekli / 43 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/u-s-polo-assn-erkek-kol-saati-p-uspa1127-05": {"d":"Quartz Teknoloji / Tonneau/Fıçı Kasa Şekli / 43 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
-  "https://www.saatvesaat.com.tr/armani-exchange-erkek-kol-saati-p-ax4172": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 44 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/tommy-hilfiger-kadin-bileklik-p-thj2780995": {"d":"Altın Rengi Renk / Çelik Materyal / Sade / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/skechers-erkek-kol-saati-p-sr5271": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 46 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/emporio-armani-erkek-kolye-p-ajegs3306-040": {"d":"Metalik Gri Renk / Çelik Materyal / Sade / Daha Fazlası Takı Şekli / Kolye"},
