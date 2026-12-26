@@ -2323,6 +2323,17 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     // Cevap hiç gelmezse 8 saniyede kuralların kombini
     await kur("erkek için günlük kış kombini", () => "bekle");
     { const t0 = Date.now(), kural = ad().join("|"); await hazir(); const sn = (Date.now() - t0) / 1000; bak("Karma: cevap gelmezse en geç 8 saniyede kuralların kombini gösterilir", sn < 9.5 && !!kural && ad().join("|") === kural, sn + " sn"); }
+    // Kombin değişince eskiyen mesaj, o ana kadar panoda görünen parçaları yazar (278: kuralların göstermediği parçaları yazıyordu)
+    { const balon = () => [...y.d.querySelectorAll(".aim.a > p")].map(p => p.textContent.trim()), pano = () => [...y.d.querySelectorAll(".pano .ks-ust b")].map(b => b.textContent.trim().toLocaleLowerCase("tr-TR"));
+      const eskir = async (ne, q) => { await y.durul(); const l = pano(), n = balon().length; await gonder(q, 600); await y.durul(); const m = balon()[n - 1] || "", say = m.replace(/^[^:]*: /, "").replace(/ seçtim\..*$/, "").split(/, | ve /);
+        bak("Karma: " + ne + " mesaj panodaki parçaları yazar", l.length >= 3 && balon().length > n && say.slice().sort().join() === l.slice().sort().join(), m + " ≠ " + l.join(", ")); return m; };
+      await kur("erkek için günlük kış kombini", iyi); await hazir(); const m1 = await eskir("yazıyla değişince eski", "ayakkabı siyah olsun"), id = kb() && y.w.localStorage.getItem("ir-ai");
+      await tik("[data-aiyeni]", 200); const s = JSON.parse(y.w.localStorage.getItem("ir-sohbet") || "[]").find(x => x.id === JSON.parse(id).id);
+      bak("Karma: eskiyen mesaj sohbet geçmişine de doğru yazılır", !!s && s.m.some(x => x.t === m1), s && s.m.map(x => x.t).join(" | "));
+      await kur("erkek için günlük kış kombini", iyi); await hazir(); await tik("[data-kskaristir]", 500); await eskir("Karıştır'dan sonra eskiyen", "ayakkabı siyah olsun");
+      await kur("erkek için günlük kış kombini", iyi); await hazir(); await tik('.pano [data-ksgec$="|1"]', 500); await eskir("ürün değiştirilince eskiyen", "ayakkabı siyah olsun");
+      await kur("erkek için günlük kış kombini", () => "bekle"); await gonder("ayakkabı siyah olsun", 600); await y.durul();
+      bak("Karma: ürünler seçilmeden eskiyen mesaj parça saymaz", balon().some(x => x === "Kombini hazırladım.") && !balon().some(x => /: .*seçtim/.test(x)), balon().join(" | ")); }
     // İnternet yoksa istek gitmez
     { const n = gov.length; Object.defineProperty(y.w.navigator, "onLine", { value: false, configurable: true }); cevapla = iyi; await tik("[data-aiyeni]", 150); await gonder("erkek için günlük kış kombini"); if (y.d.querySelector('[data-kurkim="erkek"]')) { await tik('[data-kurkim="erkek"]', 250); await tik("[data-kurkur]", 300); } await hazir();
       bak("Karma: internet yokken istek gitmez, kuralların kombini hemen gelir", gov.length === n && D().gercek().length >= 3, gov.length - n); }
