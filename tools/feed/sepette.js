@@ -6,7 +6,8 @@
    Okuma 38 saatten yeni ve bizdeki fiyat okumadan beri aynıysa:
      sayfada aynı sepet tutarı varsa satıra et (etiket fiyatı) yazılır · sepet tutarı yoksa ve sayfadaki fiyat bizdekinden yüksekse feed geride
      kalmıştır, sayfadaki fiyat geçerlidir; sepet tutarı bizdekinden yüksekse de feed geridedir, sepet tutarı ve etiket yazılır (sayfa bizde olmayan bir bedeni gösteriyorsa değil: o bedenin fiyatı farklı olabilir) · sayfanın
-     gösterdiği beden tükenmişse o beden düşer, başka bedeni kalmayan ürün listeden çıkar; beden göstermeden "stokta yok" diyorsa ürün çıkar. Başka durumda dokunulmaz, tahmin yok.
+     gösterdiği beden tükenmişse o beden düşer, başka bedeni kalmayan ürün listeden çıkar; beden göstermeden "stokta yok" diyorsa ürün çıkar. Mağazadaki adresi bu ürünü açmıyorsa (silinmiş, kategoriye ya da başka ürüne yönleniyor) ürün
+     çıkar, adresi düzelince geri gelir. Başka durumda dokunulmaz, tahmin yok.
      feed etiket fiyatını veriyor, sayfada daha düşük sepet tutarı var ve etiket bizdekiyle aynıysa sepet tutarı r.sk'ye yazılır. Fiyat geçmişine
      ve ölçüme etiket girer (geçmişte sepet tutarı ölçülmedi, düşüş sayılmaz); satıra ölçümden sonra bitir() ile geçer. */
 "use strict";
@@ -15,11 +16,12 @@ const SINIR_DK = 38 * 60, DUZ = new Set([0, 50, 90, 95, 99]), ayni = (a, b) => M
 const etiketAyni = (sayfa, biz) => Number.isInteger(sayfa) ? Math.abs(sayfa - biz) < 1 : ayni(sayfa, biz);
 const aday = (tur, r) => tur === "hepsi" || tur === "sira" || tur === "gece" ? true : !DUZ.has(Math.round(r.now * 100) % 100);
 function uygula(tur, rows, prices, durum, simdiDk) {
-  const SP = (durum && durum.sp) || {}, z = { aday: [], gorulen: 0, sepetUcuz: 0, duzelen: 0, tukenen: 0 };
+  const SP = (durum && durum.sp) || {}, z = { aday: [], gorulen: 0, sepetUcuz: 0, duzelen: 0, tukenen: 0, acilmayan: 0 };
   for (let i = rows.length - 1; i >= 0; i--) {
     const r = rows[i];
     if (!(r.now > 0) || !aday(tur, r) || String(r.u).includes("#")) continue;
     z.aday.push([r.u, r.old > r.now ? 1 : 0, "", r.now]); const e = SP[r.u];
+    if (e && e[2] === 0 && simdiDk - e[0] <= SINIR_DK) { z.acilmayan++; rows.splice(i, 1); delete prices[r.u]; continue; }   // mağazadaki adresi silinmiş ya da başka sayfa açıyor (beden-oku.js)
     if (!e || simdiDk - e[0] > SINIR_DK || !ayni(e[3], r.now)) continue;
     const bd = e[4] || "", bizde = !bd || (r.sz || []).some(b => sade(b) === sade(bd));
     if (e[5] === 0 && !bd) { z.tukenen++; rows.splice(i, 1); delete prices[r.u]; continue; }   // sayfa ürünün kendisi için "stokta yok" diyor (23 Aralık 2026: Sportive'de son bedeni biten 5 ürün feed'de duruyordu)
