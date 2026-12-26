@@ -58,7 +58,7 @@ export async function izlemeTik(env, D, gonder, K, simdi = Date.now(), cek = fet
   }
   // 3) sınav: geçen model haftada bir, geçemeyen ya da yeni model günde bir; uyanış başına en çok 2 model
   { const S = await oku(D, "yz_sinav"), sira = []; let n = 0;
-    for (const is of ["foto", "yazi"]) for (const m of [...new Set([K[is], ...YEDEK[is]])]) sira.push([is, m]);
+    for (const is of ["foto", "yazi", "kur"].filter(i => K[i])) for (const m of [...new Set([K[is], ...YEDEK[is]])]) sira.push([is, m]);
     for (const [is, m] of sira) {
       const a = is + "|" + m, e = S[a] || {}; if (n >= 2 || simdi - (e.t || 0) < (e.ok ? 7 : 1) * GUN - SAAT / 2) continue; n++;
       let ok = false, neden = ""; try { ok = await K.sina(is, m); if (!ok) neden = "beklenen cevabı vermedi"; } catch (x) { neden = String((x && x.message) || x).slice(0, 120);
@@ -76,7 +76,7 @@ export async function izlemeTik(env, D, gonder, K, simdi = Date.now(), cek = fet
     if (j && j.izle) { E.bozuk = Object.entries(j.izle.m || {}).filter(e => e[1].d).map(([s, e]) => Object.assign({ s }, e.d)); E.tur = j.izle.t || { n: 0, l: [] }; E.raporAt = j.at; } }
   // Haberler
   if (trSaat(simdi) >= 9 && trSaat(simdi) < 22) {
-    const git = E.gitti = E.gitti || [], L = [], Y = await oku(D, "yz_kapali"), S = await oku(D, "yz_sinav"), H = [], yedekli = m => ["foto", "yazi"].filter(i => K[i] === m).every(i => YEDEK[i].some(y => y !== m && (S[i + "|" + y] || {}).ok)) && (K.foto === m || K.yazi === m);
+    const git = E.gitti = E.gitti || [], L = [], Y = await oku(D, "yz_kapali"), S = await oku(D, "yz_sinav"), H = [], yedekli = m => ["foto", "yazi", "kur"].filter(i => K[i] === m).every(i => YEDEK[i].some(y => y !== m && (S[i + "|" + y] || {}).ok)) && (K.foto === m || K.yazi === m || K.kur === m);
     const yeniB = (E.bozuk || []).filter(b => !git.includes("m:" + b.s + b.ne + b.t));
     if (yeniB.length) H.push([yeniB.map(b => "m:" + b.s + b.ne + b.t), yeniB.length > 1 ? yeniB.length + " mağazada sorun var" : "Bir mağazada sorun var",
       yeniB.slice(0, 4).map(b => b.s + ": " + ({ okunamadi: "ürün dosyası okunamıyor", gizli: "fiyatları eski, ürünleri gizlendi", azaldi: "ürün sayısı " + sayi(b.once) + " yerine " + sayi(b.n) }[b.ne] || b.ne)).join(", ") + ". Ayrıntı yönetim sayfasında."]);
