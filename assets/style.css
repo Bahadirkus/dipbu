@@ -699,6 +699,9 @@ body.sheet-open{overflow:hidden}
 .cbtn::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 .cbtn.koyu{background:var(--ink);color:#fff}
 .cbtn:active{opacity:.7}
+.csip{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:4px;border-top:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600}
+.csip svg{width:16px;height:16px;flex:none}
+.csip:active{opacity:.6}
 .sip-bas{display:block;padding:4px 0 8px;font-size:15px;font-weight:600;line-height:1.35}
 .sip-soru{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
 .sheet .sip-soru{padding:16px 0 8px}
@@ -1473,12 +1476,9 @@ span.kb.on{cursor:default}
 .uye-serit svg{width:18px;height:18px;flex:none}
 .pano-dug [data-kspaylas]{flex:0 0 auto}
 .kk-dug svg{width:16px;height:16px}
-/* Kayıtlı kombin kartı: kartın tamamı kombini açar ("Kombini aç" düğmesinin dokunma alanı kartı kaplar); Paylaş ve Sil üstte, ayrı */
-.kk-tik{position:relative}
-.kk-tik .kk-ac{position:static}
-.kk-tik .kk-ac::after{content:"";position:absolute;inset:0;border-radius:16px}
-.kk-tik .kk-dug [data-kmbpaylas],.kk-tik .kk-dug [data-kmbsil]{position:relative;z-index:1}
-.kk-tik .kk-ac:focus-visible::after{outline:2px solid var(--ink);outline-offset:2px}
+/* Kayıtlı kombin kartı: kartın tamamı kombini açar (dokunma kartın kendisinde). Düğmenin alanını ::after ile karta yaymak çalışmıyordu:
+   basılınca düğme küçülüyor (transform), alan da düğmeye daralıyordu. */
+.kk-tik{cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* Manken penceresinde "Kombini kaydet" (pencerenin tek dolu düğmesi); kaydedilince "Kaydedildi" */
 .mnk-kaydet[aria-disabled="true"]{opacity:.55}
 .mnk-kaydet svg{width:18px;height:18px}
@@ -1586,6 +1586,7 @@ span.kb.on{cursor:default}
 .gkp-f{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;font-size:14px}
 .gkp-f s{font-size:12px;color:var(--muted)}
 .gkp-duz{margin-top:8px}
+.gkp-ken{margin:14px 0 0!important}
 .gkp-f small{font-size:12px;color:var(--muted)}
 .gkp [data-uygac]{margin:8px 0 0}
 .gkp-sepet{margin:16px 0 0}
