@@ -13,12 +13,12 @@ const UST = { collar: "R:collar, neckline band or hood edge", shoulder_top: "R:s
 const EK = { sleeve: ["long", "elbow", "short", "sleeveless", "not visible"], front: ["closed pullover", "full zip", "half zip", "buttons", "belt or wrap", "not visible"], pattern: ["plain", "color blocks", "horizontal stripes", "vertical stripes", "checked", "animal print", "floral", "other all-over print"], graphic: ["none", "small logo", "large graphic"] };
 const DIS = { hood: ["yes", "no"], length: ["waist", "hip", "mid-thigh", "knee", "ankle"] };
 const ALAN = {
-  ust: { ...UST, ...EK }, dis: { ...UST, ...EK, ...DIS }, ceket: { ...UST, ...EK, ...DIS }, takim: { ...UST, trousers: "R:trousers", ...EK },
+  ust: { ...UST, ...EK, neck: ["hood", "shirt or polo collar", "high neck", "v-neck", "round neck", "other"] }, dis: { ...UST, ...EK, ...DIS }, ceket: { ...UST, ...EK, ...DIS }, takim: { ...UST, trousers: "R:trousers", ...EK },
   tek: { ...UST, skirt: "R:skirt part", ...EK, length: ["mini", "knee", "midi", "ankle"] },
   ic: { collar: UST.collar, chest: UST.chest, pattern: EK.pattern, graphic: EK.graphic },   // açık ceketin ya da montun altındaki üst: yalnız görünen yeri
   alt: { waistband: "R:waistband", thigh: "R:thigh area", side: "R:stripe along the side seam (none if there is no stripe)", lower_leg: "R:lower leg part", hem: "R:bottom edge", kind: ["trousers", "jeans", "joggers", "shorts", "skirt", "leggings"], length: ["mini", "knee", "midi", "ankle"], pattern: EK.pattern },
   ayak: { upper: "R:main upper part of the shoe", sole: "R:sole", kind: ["sneaker", "ankle boot", "tall boot", "loafer or flat", "heeled shoe", "sandal or slipper"], laces: ["yes", "no"] },
-  canta: { body: "R:body of the bag", kind: ["handbag or shoulder bag", "backpack", "sling bag", "belt bag", "clutch"] }, atki: { main: "R:scarf", pattern: EK.pattern }, kemer: { main: "R:belt" } };
+  canta: { body: "R:body of the bag", kind: ["handbag or shoulder bag", "backpack", "sling bag", "belt bag", "clutch"], count: ["one", "two or more"] }, atki: { main: "R:scarf", pattern: EK.pattern }, kemer: { main: "R:belt" } };
 /* roller: kombindeki bütün roller (tek ürün: yalnız o). Açık dış giyimin altındaki üst ya da elbise yalnız göğsünden okunur */
 export const alan = (rol, roller) => (rol === "ust" || rol === "tek") && roller.some(r => r === "dis" || r === "ceket" || r === "takim") ? "ic" : ALAN[rol] ? rol : "canta";
 export function soru(u, roller, urun) {
@@ -37,25 +37,28 @@ const YAKIN = [["black", "dark grey"], ["black", "navy"], ["black", "brown"], ["
 // Model bazen birden çok renk ("red,black") ya da listede olmayan bir söz yazar: tanınan renkler alınır, biri uyuyorsa uyar; hiçbiri tanınmıyorsa karar verilmez
 const renkler = s => String(s).split(/[,/&]| and /).map(x => x.trim()).filter(x => x !== "none" && RENK.includes(x));
 const yakin = (a, b) => renkler(a).some(x => renkler(b).some(y => x === y || YAKIN.some(p => p.includes(x) && p.includes(y))));
-const DESENLI = /print|floral|checked/, CIZGI = /blocks|stripes/;
 /* a: üründeki, b: görseldeki tarif → farklı alanlar ([] = uyuyor), null: okunamadı */
 export function fark(u, roller, a, b) {
   if (!a || !b) return null; const f = [], A = ALAN[alan(u.rol, roller)], kat = ["dis", "ceket", "takim"].includes(u.rol);
-  // Baştan sona desenli kumaşta bölgenin rengi tek değildir: yalnız desenin kendisine bakılır
-  const desenli = DESENLI.test(a.pattern || "") || DESENLI.test(b.pattern || "");
+  // Desenli kumaşta bölgenin rengi tek değildir. Baştan sona tek renk giyside rengin kayması buradan değil görüntüden ölçülür (renk.js): model tonları karıştırıyor
+  const rk = Object.keys(A).filter(k => !Array.isArray(A[k]) && k !== "side" && k !== "sole"), tek = o => { const l = rk.flatMap(k => renkler(o[k] || "")); return l.length > 0 && l.every(x => yakin(x, l[0])); };
+  const desenli = /print|floral|checked|stripes/.test((a.pattern || "") + (b.pattern || "")) || (tek(a) && tek(b));
   for (const [k, v] of Object.entries(A)) { const x = a[k], y = b[k]; if (!x || !y) continue;
     if (!Array.isArray(v)) {
-      if (k === "side" && (x === "none") !== (y === "none")) f.push(k);
+      if (k === "side") { if ((x === "none") !== (y === "none") && !/skirt/.test(a.kind + b.kind) && renkler(x + "," + y).some(c => c !== "white")) f.push(k); }
       else if (!desenli && renkler(x).length && renkler(y).length && !yakin(x, y)) f.push(k);
       continue; }
     if (!v.includes(x) || !v.includes(y) || x === y || x === "not visible" || y === "not visible") continue;
     const iki = x + "|" + y;
-    if (k === "sleeve" && iki.includes("elbow") && !iki.includes("sleeveless")) continue;
+    if (k === "sleeve" && (!iki.includes("long") || iki.includes("elbow"))) continue;   // kısa ile kolsuz, düşük omuzda karışır
     if (k === "front" && !iki.includes("pullover")) continue;   // önü açık çizilen giyside fermuar ile düğme karışır
     if (k === "front" && /half|belt/.test(iki)) continue;
-    if (k === "length" && Math.abs(v.indexOf(x) - v.indexOf(y)) < 2) continue;
+    if (k === "length" && (Math.abs(v.indexOf(x) - v.indexOf(y)) < 2 || (A === ALAN.alt && !(a.kind === "skirt" && b.kind === "skirt")))) continue;
     if (k === "kind" && A === ALAN.alt && !/shorts|skirt/.test(iki)) continue;
-    if (k === "pattern" && (CIZGI.test(x) || CIZGI.test(y) ? !(/stripes/.test(iki) && /plain/.test(iki)) : !/checked|animal/.test(iki))) continue;   // düz ile dokulu, çiçekli ile başka desen karışır
+    if (k === "pattern" && !(/plain/.test(iki) && /stripes|checked|animal/.test(iki))) continue;   // iki desen birbirine, düz ile dokulu kumaş karışır
+    if (k === "kind" && A === ALAN.canta && !/backpack/.test(iki)) continue;
+    if (k === "kind" && A === ALAN.ayak && !/tall|sandal/.test(iki)) continue;
+    if (k === "neck" && !/hood/.test(iki)) continue;   // kapüşonlu ile yakalı ya da bisiklet yaka karışmaz
     if (k === "graphic" && !(/large/.test(iki) && /none/.test(iki))) continue;
     f.push(k); }
   if (f.length === 1 && f[0] === "sole") return [];
@@ -64,12 +67,12 @@ export function fark(u, roller, a, b) {
   return f;
 }
 /* Üretilen görselin bütün parçaları. l: parçalar · urun(u), gorsel(u): iki resmin data adresi · sorgu(istek) → modelin cevabı.
-   sade: ürün süzgeç yüzünden amblemsiz çizildi, büyük baskının olmaması sayılmaz. Döner: [{ rol, ne }] ([] = uyuyor). Okunamayan parça karar vermez (görsel engellenmez); o = okunamayan parça sayısı */
-export async function kontrolEt(l, urun, gorsel, sorgu, sade) {
+   olc(u): renk görüntüden ölçülür, kaymışsa true (renk.js). sade: ürün süzgeç yüzünden amblemsiz çizildi, büyük baskının olmaması sayılmaz. Döner: [{ rol, ne }] ([] = uyuyor). Okunamayan parça karar vermez (görsel engellenmez); o = okunamayan parça sayısı */
+export async function kontrolEt(l, urun, gorsel, sorgu, sade, olc) {
   const roller = l.map(u => u.rol), S = []; S.okunmaz = 0;
   await Promise.all(l.map(async u => {
     const [a, b] = await Promise.all([urun(u).then(r => sorgu(istek(u, roller, r, true))), gorsel(u).then(r => sorgu(istek(u, roller, r, false)))].map(p => p.then(coz).catch(() => null)));
-    const f0 = fark(u, roller, a, b), f = f0 && sade ? f0.filter(k => k !== "graphic") : f0; if (f === null) S.okunmaz++; else if (f.length) S.push({ rol: u.rol, ne: f });
+    const f0 = fark(u, roller, a, b), f = f0 && f0.filter(k => !sade || k !== "graphic"); if (f && olc && await Promise.resolve(olc(u)).catch(() => false)) f.push("renk"); if (f === null) S.okunmaz++; else if (f.length) S.push({ rol: u.rol, ne: f });
   }));
   return S;
 }

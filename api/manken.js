@@ -32,7 +32,7 @@ import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
 import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
-import { kontrolEt, yer } from "./kontrol.js";
+import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi } from "./renk.js"; import { decode } from "./jpeg.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "15";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (15: önü açık hırka, sweatshirt, gömlek ve kürk yakada maske düzeldi; 14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
@@ -394,9 +394,10 @@ async function kontrol(env, l, veri, urunR, sade) {
   const o = { usd: 0, fark: [], okunmaz: 0 }, m = env.MODEL_KONTROL || MODEL_KONTROL, sorgu = async q => { const r = await cagir(env, m, q); o.usd += metinUsd(m, r) || 0; return yanit(r); };
   try {
     const b = await env.IMAGES.info(akis(veri)), kes = async u => { const [us, al, ya] = yer(u.rol), yan = Math.round(b.width * ya);
-      return veriAdres(await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 504, height: 640, fit: "contain", background: "#ffffff" }).output({ format: "image/jpeg", quality: 92 })).response())); };
-    const urun = u => urunR.get(u.img) || (urunR.set(u.img, pano(env, [u], 0, 0).then(veriAdres)), urunR.get(u.img));
-    const f = await kontrolEt(l, urun, kes, sorgu, sade); o.fark = f.slice(); o.okunmaz = f.okunmaz;
+      return await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 504, height: 640, fit: "contain", background: "#ffffff" }).output({ format: "image/jpeg", quality: 92 })).response()); };
+    const urun = u => urunR.get(u.img) || (urunR.set(u.img, pano(env, [u], 0, 0)), urunR.get(u.img)), G = new Map(), gor = u => G.get(u) || (G.set(u, kes(u)), G.get(u));
+    const f = await kontrolEt(l, u => urun(u).then(veriAdres), u => gor(u).then(veriAdres), sorgu, sade,
+      async u => l.length > 1 && l.some(y => y.rol === "dis" || y.rol === "ceket") && u.rol === "ust" ? false : kaydi(renkOlc(decode(await urun(u), { useTArray: true }), decode(await gor(u), { useTArray: true }), u.rol))); o.fark = f.slice(); o.okunmaz = f.okunmaz;
   } catch (e) { o.hata = String((e && e.message) || e).slice(0, 120); }   // kontrol çalışmazsa görsel engellenmez, bugünkü gibi gösterilir
   return o;
 }
