@@ -605,11 +605,14 @@ const kizErkekVeri = () => {
     bak("ürün sayfası: uygun olmayan üründe Kendinde gör hiç yok", !!b.x && !!b.t.d.querySelector(".actionbar") && !b.t.d.querySelector("[data-av-urun]"), b.x && b.x.p + " " + b.x.n); b.t.w.close();
     /* Depodan okunan mağaza (Slazenger): liste inmeden düğme yok; inince fotoğrafı olan üründe çıkar, olmayanda çıkmaz */
     { const tut = w => { const ek = w.Node.prototype.appendChild; w.Node.prototype.appendChild = function (e) { if (/gorsel\/eksik\.js/.test(e.src || "")) { w.EKSIK_EL = e; return e; } return ek.call(this, e); }; };
-      const in_ = async (t, l) => { const e = t.w.EKSIK_EL; if (!e) return false; t.w.GORSEL_EKSIK = l; e.onload(); await bekle(400); return true; }, sla = x => x.s === "slazenger" && /^(tisort|ayakkabi|pantolon|sweat|mont)$/.test(x.p) && (x.g || []).join() === "erkek" && x.img;
+      const in_ = async (t, l) => { const e = t.w.EKSIK_EL; if (!e) return false; t.w.GORSEL_EKSIK = l; e.onload(); await bekle(400); return true; }, uygun = s => x => x.s === s && /^(tisort|ayakkabi|pantolon|sweat|mont)$/.test(x.p) && (x.g || []).join() === "erkek" && x.img, sla = uygun("slazenger");
       const s = await ac1(sla, HP, [], [], tut), var_ = () => !!s.t.d.querySelector("[data-av-urun]"), S = [var_()]; S.push(await in_(s.t, []), var_());
       bak("ürün sayfası: Slazenger ürününde düğme fotoğraf listesi inince çıkar", !!s.x && S.join() === "false,true,true", (s.x ? s.x.n : "ürün bulunamadı") + " " + S); s.t.w.close();
       const y = await ac1(sla, HP, [], [], tut), e = await in_(y.t, [new URL(y.x.img).toString()]);
-      bak("ürün sayfası: fotoğrafı alınamamış üründe Kendinde gör yok, sepet düğmesi durur", e && !y.t.d.querySelector("[data-av-urun]") && !!y.t.d.querySelector(".actionbar")); y.t.w.close(); }
+      bak("ürün sayfası: fotoğrafı alınamamış üründe Kendinde gör yok, sepet düğmesi durur", e && !y.t.d.querySelector("[data-av-urun]") && !!y.t.d.querySelector(".actionbar")); y.t.w.close();
+      // Liste hiç inmezse (404, ağ) çalışan mağaza düğmesini kaybetmez; liste inince fotoğrafı olmayan ürün yine gizlenir
+      const h = await ac1(uygun("hatemoglu"), HP, [], [], tut), hv = () => !!h.t.d.querySelector("[data-av-urun]"), H = [hv(), !!h.t.w.EKSIK_EL]; if (h.t.w.EKSIK_EL) h.t.w.EKSIK_EL.onerror(); await bekle(300); H.push(hv());
+      H.push(await in_(h.t, [new URL(h.x.img).toString()]), hv()); bak("ürün sayfası: Hatemoğlu'nda düğme fotoğraf listesi inmese de durur", H.join() === "true,true,true,true,false", (h.x ? h.x.n : "ürün bulunamadı") + " " + H); h.t.w.close(); }
     const i3 = [], c = await ac1(jean, HP, [{ id: "k1", ad: "Ayşe", k: "kadin", av: { t: "b".repeat(32), at: 1, cins: "kadin" } }, { id: "k2", ad: "Can", k: "cocuk" }], i3); await tikla(c.t, "[data-av-urun]", 700);
     bak("ürün sayfası: ürüne uyan avatar yoksa önce avatar istenir, istek gitmez", i3.length === 0 && /Önce avatarını oluştur/.test(yazi(c.t)), yazi(c.t)); c.t.w.close();
     const i5 = [], uyg = w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; };
