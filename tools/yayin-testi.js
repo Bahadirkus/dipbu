@@ -166,7 +166,9 @@ const kizErkekVeri = () => {
         const SC = { open: async o => { acilan.push(o); }, close: async () => {}, addListener: (n, f) => { dinle[n] = f; } };
         const t = await ac("/#/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear();
           w.localStorage.setItem("ir-cart", JSON.stringify(l.map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n }))));
-          if (adres) w.localStorage.setItem("ir-addr", JSON.stringify(ek && ek.kayit ? ek.kayit(adr) : { s: 2, l: [Object.assign({}, adr, ek && ek.adr)], v: "a1", ep: ek && ek.ep || [adr.eposta] })); if (ek && ek.uye) w.localStorage.setItem("ir-uye", JSON.stringify(ek.uye));
+          if (adres) { const ky = ek && ek.kayit ? ek.kayit(adr) : { s: 2, l: [Object.assign({}, adr, ek && ek.adr)], v: "a1", ep: ek && ek.ep || [adr.eposta] };
+            if (ky.s === 2 && !(ek && ek.sor)) ky.on = 0;      // zorunlu kutular izni sorulmuş, verilmemiş (sor: hiç sorulmamış)
+            w.localStorage.setItem("ir-addr", JSON.stringify(ky)); } if (ek && ek.uye) w.localStorage.setItem("ir-uye", JSON.stringify(ek.uye));
           w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { StoreCart: SC } };
           w.fetch = async (u, o) => /\/eposta\//.test(String(u)) && ek && ek.posta ? ek.posta(String(u).split("/eposta/")[1], JSON.parse(o.body)) : /sepet-surucu/.test(String(u)) ? { ok: true, status: 200, text: async () => "window.DIPBU_DRV=function(){}" } : /siparis-izle/.test(String(u)) && !(ek && ek.izleYok) ? { ok: true, status: 200, text: async () => "window.DIPBU_SIP=function(){return ''}" } : { ok: false, status: 404, text: async () => "", json: async () => ({}) }; });
         const bas = async q => { const b = t.d.querySelector(q); if (b) b.click(); await bekle(400); return !!b; };
@@ -366,8 +368,21 @@ const kizErkekVeri = () => {
           return ss.dipbuUye || "";
         };
         bak("sepet: 'telefon kayıtlı' yanıtı tanınır, başka hata karışmaz", (await misafir("Bu telefon numarası sistemimizde kayıtlıdır")) === "1" && (await misafir("Geçersiz istek")) === "");
-        // Ayrı izin kutusu gelmeden kaydedilen adreste (onay alanı yok) izin yok sayılır: mağazanın kutuları kullanıcıya bırakılır
-        bak("sepet: izin sorulmamış adreste zorunlu kutular kullanıcıya bırakılır", !/"onay":1/.test(k.acilan[0].fill + k.acilan[0].checkoutScript) && /"onay":0/.test(k.acilan[0].checkoutScript) && (k.acilan[0].fill.match(/"onay":0/g) || []).length >= 2, (k.acilan[0].fill.match(/"onay":./g) || []).join());
+        // İzin verilmemişse mağazanın kutuları kullanıcıya bırakılır
+        bak("sepet: izin verilmemişse zorunlu kutular kullanıcıya bırakılır", !/"onay":1/.test(k.acilan[0].fill + k.acilan[0].checkoutScript) && /"onay":0/.test(k.acilan[0].checkoutScript) && (k.acilan[0].fill.match(/"onay":0/g) || []).length >= 2, (k.acilan[0].fill.match(/"onay":./g) || []).join());
+        // Zorunlu kutular izni ilk ödemede bir kez sorulur; yanıtsız mağazaya gidilmez (26 Aralık: isteğe bağlı kutu görülmediği için her mağazada duruluyordu)
+        { const cf = o => (o.fill.match(/"onay":./g) || []).concat(o.checkoutScript.match(/"onay":./g) || []).join(), L = h => JSON.parse(h.t.w.localStorage.getItem("ir-addr")), sh = h => (h.t.d.getElementById("sheet") || {}).textContent || "", SOR = /Doğrudan ödeme ekranına gidelim mi/;
+          for (const [y, ad] of [["1", "verilirse kutular işaretlenir, doğrudan gidilir"], ["0", "verilmezse kutular kullanıcıya kalır"]]) {
+            const h = await kur(true, [ak], { sor: 1 }); await h.bas("[data-cart-auto]"); const sordu = SOR.test(sh(h)) && h.acilan.length === 0;
+            await h.bas('[data-kutu="' + y + '"]'); await bekle(500); const c = h.acilan[0] ? cf(h.acilan[0]) : "";
+            h.t.w.document.querySelector("[data-cart-auto]"); await h.bas("[data-cart-auto]"); await bekle(300);
+            bak("kutu izni: ilk ödemede sorulur, " + ad + ", bir daha sorulmaz", sordu && h.acilan.length === 2 && L(h).on === +y && new RegExp("^(\"onay\":" + y + ",?)+$").test(c) && cf(h.acilan[1]) === c && !SOR.test(sh(h)) && h.t.hatalar.length === 0, [sordu, h.acilan.length, L(h).on, c, sh(h).slice(0, 80), h.t.hatalar.join()].join(" | ")); 
+            if (y === "1") { h.t.w.location.hash = "#/izinler"; await bekle(700); await h.bas('[data-izin="kutu"]'); bak("kutu izni: İzinlerim'den geri alınır", L(h).on === 0); }
+            h.t.w.close(); }
+          const e = await kur(true, [ak], { sor: 1, adr: { onay: 1 } }); await e.bas("[data-cart-auto]"); bak("kutu izni: adres formunda önceden verilmiş izin geçerli, yeniden sorulmaz", e.acilan.length === 1 && /"onay":1/.test(cf(e.acilan[0])) && !/"onay":0/.test(cf(e.acilan[0]))); e.t.w.close();
+          const v = await kur(true, uc, { sor: 1, adr: { onay: 0 } }); await v.bas("[data-sira-basla]"); const v0 = SOR.test(sh(v)) && v.acilan.length === 0; v.t.d.querySelector("[data-close-sheet]") ? await v.bas("[data-close-sheet]") : v.t.w.history.back(); await bekle(500); const v1 = v.acilan.length === 0 && L(v).on === undefined;
+          await v.bas("[data-sira-basla]"); await v.bas('[data-kutu="1"]'); await bekle(500); bak("kutu izni: sırayla ödede de bir kez sorulur, kapatılırsa izin sayılmaz", v0 && v1 && v.acilan.length === 1 && /"onay":1/.test(cf(v.acilan[0])), [v0, v1, v.acilan.length].join()); v.t.w.close();
+          const z = await kur(true, [ak], { sor: 1 }); z.t.w.location.hash = "#/adres/a1"; await bekle(700); bak("adres formu: yalnız zorunlu izin kutusu var", !!z.t.d.querySelector("[name=izin]") && !z.t.d.querySelector("[name=onay]")); z.t.w.close(); }
         // Zorunlu kutuları bize bırakmayan (onay 0) kullanıcıda misafir formu arkadan gönderilmez: kutular sayfada kendisine sorulur
         { let post = 0; const AF = Object.getPrototypeOf(async function () {}).constructor, src = k.acilan[0].checkoutScript, src0 = src;
           const r = await new AF("fetch", "document", "sessionStorage", src0)(async (u, o) => { if (o && o.method === "POST") post++; return { status: 200, text: async () => JSON.stringify({ context_list: [{ page_name: "IndexPage", page_context: {} }] }) }; }, { cookie: "" }, { setItem() {}, removeItem() {}, getItem: () => null });
