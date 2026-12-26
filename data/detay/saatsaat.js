@@ -1111,7 +1111,6 @@
   "https://www.saatvesaat.com.tr/armani-exchange-erkek-kol-saati-p-ax2865": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 42 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/guess-kadin-kol-saati-p-gugw0860l4": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 36 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/guess-kadin-kol-saati-p-gugw0942l2": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 36 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
-  "https://www.saatvesaat.com.tr/guess-kadin-kol-saati-p-gugw0987l2": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 36 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/guess-kadin-kupe-p-jgujube05020jwrhtu": {"d":"Metalik Gri Renk / Çelik Materyal / Taşlı / Kalp Takı Şekli / Küpe"},
   "https://www.saatvesaat.com.tr/guess-kadin-kol-saati-p-gugw0987l1": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 36 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/guess-kadin-kupe-p-jgujube05557jwrhtu": {"d":"Metalik Gri Renk / Çelik Materyal / Taşlı / Daha Fazlası Takı Şekli / Küpe"},
@@ -1374,5 +1373,6 @@
   "https://www.saatvesaat.com.tr/tory-burch-kadin-kol-saati-p-tbw1069": {"d":"Quartz Teknoloji / Dikdörtgen Kasa Şekli / 25 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/tory-burch-kadin-kol-saati-p-tbw1070": {"d":"Quartz Teknoloji / Dikdörtgen Kasa Şekli / 25 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/tory-burch-kadin-kol-saati-p-tbw1073": {"d":"Quartz Teknoloji / Dikdörtgen Kasa Şekli / 25 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
-  "https://www.saatvesaat.com.tr/calvin-klein-erkek-kol-saati-p-ck25200381": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 44 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"}
+  "https://www.saatvesaat.com.tr/calvin-klein-erkek-kol-saati-p-ck25200381": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 44 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
+  "https://www.saatvesaat.com.tr/guess-kadin-bileklik-p-jgujubb04211jwrhs": {"d":"Metalik Gri Renk / Çelik Materyal / Sade / Kalp Takı Şekli / Bileklik"}
 } };
