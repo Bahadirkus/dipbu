@@ -12,10 +12,11 @@ const GUN = Math.floor((Date.now() + 3 * 3600e3 - Date.UTC(2026, 11, 1)) / 864e5
 const ILK_SATIR_U = "https://www.colins.com/product/555/", KALICI_U = "https://www.colins.com/urun-12-gri";
 const ONAR_U = "https://www.colins.com/urun-13-bej", ONAR_ADAY = "https://www.colins.com/product/777/";
 const GUNCEL_U = "https://www.colins.com/urun-63-bej", GUNCEL_ADAY = "https://www.colins.com/product/6377/", DUS_AN = Math.floor(Date.now() / 6e4) - 4 * 1440;
+const TON_U = "https://www.gap.com/urun-ton-acik-mavi-2";   // iki tonun fiyatı karışmış geçmiş; mağazanın ilk ayrımı daha önce yapılmış
 const BUGUN_U = "https://www.ms.com/urun-3";   // bugün ilk kez görüldü, aynı gün ucuzladı
 const KARISIK_U = "https://www.konyalisaat.com/quantum-pwg1283390-kol-saati";   // karışık grupta kalmış, başka saatin fiyatı
-fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, seen: { ms: { [BUGUN_U]: GUN }, konyalisaat: { [KARISIK_U]: GUN - 1 }, colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN, [GUNCEL_U]: GUN - 6, [GUNCEL_ADAY]: GUN - 1 } }, dz: { colins: { [ONAR_U]: DUS_AN + 4 * 1440, [GUNCEL_ADAY]: DUS_AN } },
-  p: { ms: { [BUGUN_U]: [[GUN, 1000]] }, konyalisaat: { [KARISIK_U]: [[GUN - 10, 9999]] }, colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]], [GUNCEL_U]: [[GUN - 30, 2000]], [GUNCEL_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
+fs.writeFileSync(path.join(T, "h.json"), JSON.stringify({ v: 1, ayr: { gap: GUN - 4 }, seen: { gap: { [TON_U]: GUN - 1 }, ms: { [BUGUN_U]: GUN }, konyalisaat: { [KARISIK_U]: GUN - 1 }, colins: { [ESKI_U]: GUN - 1, [ILK_SATIR_U]: GUN - 1, [ONAR_U]: GUN, [ONAR_ADAY]: GUN, [GUNCEL_U]: GUN - 6, [GUNCEL_ADAY]: GUN - 1 } }, dz: { colins: { [ONAR_U]: DUS_AN + 4 * 1440, [GUNCEL_ADAY]: DUS_AN } },
+  p: { gap: { [TON_U]: [[GUN - 10, 1900]] }, ms: { [BUGUN_U]: [[GUN, 1000]] }, konyalisaat: { [KARISIK_U]: [[GUN - 10, 9999]] }, colins: { [ESKI_U]: [[GUN - 10, 2500]], [ILK_SATIR_U]: [[GUN - 20, 1500]], [ONAR_U]: [[GUN - 30, 2000], [GUN, 1200]], [ONAR_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]], [GUNCEL_U]: [[GUN - 30, 2000]], [GUNCEL_ADAY]: [[GUN - 10, 2000], [GUN - 4, 1200]] } } }));
 let cikti = "";
 const calis = ek => execFileSync("node", ["-r", path.join(T, "tools", "feed", "sahte-feed.js"), path.join(T, "tools", "feed", "run.js")], { cwd: T, encoding: "utf8",
   env: Object.assign({}, process.env, { FEED_BASE: "https://feed.reklamaction.com/123/abcdef0123/", KAPALI_DAHIL: "1", HISTORY_FILE: path.join(T, "h.json"), DUSEN_FILE: path.join(T, "d.json"), ZORLA: "1", GITHUB_OUTPUT: "" }, ek) });
@@ -42,6 +43,12 @@ const JL = duzRow(katOf("jeanslab")), KD = (() => { try { return JSON.parse(fs.r
 const T2 = [
   ["okuma denetimi (izle) last-run.json'a yazılır: her mağaza var, sağlam mağazada sorun yok", (() => { const z = JSON.parse(fs.readFileSync(path.join(T, "tools", "feed", "last-run.json"), "utf8")).izle || { m: {} }; return require("./stores.json").every(c => z.m[c.store]) && !z.m.koton.d && z.m.koton.s.slice(-1)[0] > 0 && Array.isArray(z.t.l); })()],
   ["Jeanslab: adı yalnız MONT olan ürün renk (sayfadan) ve kimin için olduğuyla yazılır; rengi okunmamış olanda renk uydurulmaz, ikisi tek model sayılmaz", JL.some(x => x.n === "GRİ ERKEK MONT" && /p-401$/.test(x.u) && /"Gri"/.test(x.im)) && JL.some(x => x.n === "ERKEK MONT" && /p-402$/.test(x.u))],
+  ...(() => { const g = duzRow(katOf("gap")).filter(x => /Ağır Gramajlı/.test(x.n)), t = k => g.filter(x => x.im.includes('"' + k)), b = x => x.sz.slice().sort().join(); return [
+    ["GAP: aynı renk adlı iki ton ayrı ürün; bağlantı, fotoğraf, fiyat ve beden aynı tondan (715775 Açık Mavi)", t("ton020").length === 1 && t("ton020")[0].now === 1100 && b(t("ton020")[0]) === "XS" && /acik-mavi-2$/.test(t("ton020")[0].u) && t("ton035").length === 1 && t("ton035")[0].now === 1300 && b(t("ton035")[0]) === "L,M,S,XS" && /acik-mavi-3/.test(t("ton035")[0].u), JSON.stringify(g)],
+    ["GAP: siyah yazılmış gri beden siyah üründe görünmez, griye eklenir", t("ton001").length === 1 && b(t("ton001")[0]) === "S" && t("ton003").length === 1 && b(t("ton003")[0]) === "L,M,S" && /ton-gri/.test(t("ton003")[0].u), JSON.stringify(g)]]; })(),
+  ...(() => { const g = duzRow(katOf("ms")).filter(x => /Tonlu Gömlek/.test(x.n)).map(x => [x.im.match(/"(\w+)\.jpg"/)[1], x.now, x.sz.slice().sort().join(), x.u.replace(/^.*tonlu-/, "").replace(/-\d+$/, "")].join(" ")).sort(); return [
+    ["M&S: aynı bedeni ya da fiyatı ayrı iki fotoğraf iki ton, ayrı ürün; çakışmayan ikinci fotoğraf aynı üründür", JSON.stringify(g) === JSON.stringify(["ayri1 900 8 ayri1", "ayri2 2800 10 ayri2", "gul 1200 22,24 gul", "opal 1300 18,22 opal", "tek1 1400 10,8 tek1"]), JSON.stringify(g)]]; })(),
+  ["aynı adlı tonlar ayrılınca karışık fiyat geçmişi bir kez silinir (tonun eski fiyatından sahte düşüş doğmaz)", HJ.ayr && HJ.ayr["gap#ton"] > 0 && HJ.ayr["ms#ton"] > 0 && !((HJ.p.gap || {})[TON_U] || []).some(x => x[1] === 1900), JSON.stringify([HJ.ayr, (HJ.p.gap || {})[TON_U]])],
   ["30 bedenli ürünün bütün bedenleri katalogda", duzRow(katOf("gap")).some(x => /Yüksek Bel Jean/.test(x.n) && x.sz.length === 30)],
   ["kategori denetimi: mağaza başına ürün, yol çelişkisi ve tanınmayan tür sayısı yazılıyor", KD.s.jeanslab && KD.s.jeanslab.n > 1 && KD.s.jeanslab.yok["YENİ BÖLÜM"] === 1 && !KD.s.tac],
   ["aynı grupta adı farklı satır başka ürün sayılır, renk olarak eklenmez", !Object.values(rn.m).some(l => l.some(a => /Koşu/.test(a[0]))) && !(pw.DEALS || []).some(x => x.s === "colins" && /Koşu/.test(x.n))],
@@ -178,7 +185,7 @@ const T2 = [
   T2.push(["36 saatten eski kopya gösterilmez: mağaza gizlenir", d.n === 0 && /GİZLİ koton/.test(d.log || "")]);
   if (process.env.AYRINTI) console.log(a.n, b.n, b.istek, c.n, c.istek, c.at, sa, d.n, e.istek, f.istek);
 }
-let kalan = 0; T2.forEach(([ad, ok]) => { if (!ok) kalan++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
+let kalan = 0; T2.forEach(([ad, ok, ek]) => { if (!ok) { kalan++; if (ek) console.log("    " + ek); } console.log((ok ? "  geçti  " : "  KALDI  ") + ad); });
 if (!process.env.TUT) fs.rmSync(T, { recursive: true, force: true }); else console.log(T);
 console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + T2.length + ")");
 process.exit(kalan ? 1 : 0);
