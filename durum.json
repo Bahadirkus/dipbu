@@ -1,0 +1,56 @@
+{
+ "paket": {
+  "2026-12-23|erkek": {
+   "no": 1,
+   "tur": "onayli"
+  },
+  "2026-12-23|kadin": {
+   "no": 2,
+   "tur": "kombin",
+   "acilis": "tavan"
+  },
+  "2026-12-24|erkek": {
+   "no": 3,
+   "tur": "onayli"
+  },
+  "2026-12-25|erkek": {
+   "no": 4,
+   "tur": "kombin",
+   "acilis": "soru"
+  },
+  "2026-12-25|kadin": {
+   "no": 5,
+   "tur": "kombin",
+   "acilis": "tavan"
+  },
+  "2026-12-26|erkek": {
+   "no": 6,
+   "tur": "kombin",
+   "acilis": "tavan"
+  },
+  "2026-12-26|kadin": {
+   "no": 7,
+   "tur": "kombin",
+   "acilis": "soru"
+  }
+ },
+ "urun": {
+  "https://www.koton.com/pelus-yaka-fermuarli-slim-fit-uzun-kollu-kislik-suni-suet-ceket-ekru-4143329/": "2026-12-23",
+  "https://www.hatemoglu.com/keten-d-comfort-fit-mono-yaka-klasik-ceket-28054-p-14291010062a-000097": "2026-12-23",
+  "https://www.koton.com/kisa-kollu-pamuklu-fitilli-polo-yaka-tisort-kahve-4095116/": "2026-12-23",
+  "https://www.hatemoglu.com/lacivert-klasik-bagcikli-deri-ayakkabi-26236-p-13141024c001-a68": "2026-12-23",
+  "https://www.koton.com/payetli-yirtmac-detayli-slim-fit-standart-bel-midi-kalem-etek-kahve-4255887/": "2026-12-24",
+  "https://www.sporthink.com.tr/nike-v5-rnr-kadin-yesil-spor-ayakkabi-hq7901-301": "2026-12-24",
+  "https://www.sporthink.com.tr/levis-ribcage-kadin-mavi-jean-003vd-0007": "2026-12-24",
+  "https://www.marksandspencer.com.tr/kadin-kahverengi-pamuklu-rugby-polo-yaka-t-shirt-10000001731748/": "2026-12-24",
+  "https://www.hatemoglu.com/beyaz-regular-fit-hakim-yaka-baharlik-mont-p-35223024d001-001": "2026-12-24"
+ },
+ "kombin": {
+  "2026-12-24|kadin": "2026-12-23",
+  "2026-12-25|erkek": "2026-12-25",
+  "2026-12-25|kadin": "2026-12-25",
+  "2026-12-26|erkek": "2026-12-26",
+  "2026-12-26|kadin": "2026-12-26"
+ },
+ "no": 7
+}
