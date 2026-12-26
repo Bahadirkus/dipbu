@@ -2280,6 +2280,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       satirlar.every((r, i) => r.getAttribute("data-pu") === G.erkek.parcalar[i].u && /^#?\/dipbu\?p=/.test(r.getAttribute("href") || "")) && !a.w.DIPBU_TEST.ai.durum().kb && a.istenen.filter(f => f !== "index.js").length === 0,
       satirlar.length + " satır · " + (a.w.location.pathname + a.w.location.hash));
     bak("günün kombini: sayfada toplam, Kaydet, Paylaş ve Dipbu AI'da değiştir", /Toplam/.test(a.d.querySelector(".gkp").textContent) && !!a.d.querySelector("[data-gkkaydet]") && !!a.d.querySelector("[data-gkpaylas]") && !!a.d.querySelector("[data-gkduzenle]"));
+    bak("günün kombini: “Güncel fiyat ve stok ürünün sayfasında” yazmaz (Bahadır, 26 Aralık)", !/ürünün sayfasında/.test(a.d.querySelector(".gkp").textContent));
     // Tümünü sepete ekle (25 Aralık): katalog ancak basınca iner; beden bilinmiyorsa sorulur, seçilmeden sepete girmez
     { const sp = () => JSON.parse(a.w.localStorage.getItem("ir-cart") || "[]"), once = sp().length, dug = () => (a.d.querySelector(".gkp-sepet") || {}).textContent || "";
       bak("günün kombini: Tümünü sepete ekle düğmesi var", /Tümünü sepete ekle/.test(dug()));

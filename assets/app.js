@@ -6998,7 +6998,7 @@
       (k && !NATIVE && TELEFON && !magazaYok() ? '<button class="btn line block" data-uygac="k/' + G.no + '">Uygulamada aç</button>' : "") +
       '<div class="pano-dug">' + (urunler ? "" : '<button class="btn line" data-gkkaydet="' + anahtar + '">' + I.kaydet + (kayitli ? "Kaydedildi" : "Kaydet") + "</button>") + '<button class="btn line" data-gkpaylas="' + anahtar + '">' + I.share + "Paylaş</button></div>" +
       (urunler ? "" : '<button class="btn line block gkp-duz" data-gkduzenle="' + anahtar + '">Dipbu AI\'da ' + (eksik ? "eksik parçayı tamamla" : "değiştir") + "</button>") +
-      '<p class="note">' + (k && G.eski ? "Fiyatlar " + fLong(parseDay(G.gun)) + " tarihlidir. " : "") + "Güncel fiyat ve stok ürünün sayfasında.</p></section>" };
+      (k && G.eski ? '<p class="note">Fiyatlar ' + fLong(parseDay(G.gun)) + " tarihlidir.</p>" : "") + "</section>" };
   }
   // dipbu.app/k: son paylaşılanlar (Instagram ve TikTok profilindeki dipbu.app/indir bağlantısı oradan gelenleri buraya gönderir)
   function scrK() {
