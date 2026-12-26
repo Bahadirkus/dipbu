@@ -80,27 +80,21 @@
 },
 {
 "r": "canta",
-"ad": "gilda siyah kadin omuz cantasi",
+"ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
-"f": 6300
+"f": 650
 },
 {
 "r": "canta",
-"ad": "camden siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi prst prm long omz 6pr",
 "rk": "siyah",
-"f": 7840
+"f": 1000
 },
 {
 "r": "canta",
-"ad": "siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi pelion 6pr",
 "rk": "siyah",
-"f": 3145
-},
-{
-"r": "canta",
-"ad": "siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 1700
+"f": 900
 },
 {
 "r": "alt",
@@ -353,12 +347,6 @@
 },
 {
 "r": "aks",
-"ad": "siyah erkek deri logolu kemer",
-"rk": "siyah",
-"f": 5290
-},
-{
-"r": "aks",
 "ad": "erkek rugan deri siyah kemer",
 "rk": "siyah",
 "f": 1199
@@ -371,9 +359,15 @@
 },
 {
 "r": "aks",
-"ad": "siyah kahverengi erkek 100 hakiki deri cift tarafli kemer",
-"rk": "siyah/kahve",
-"f": 2248
+"ad": "erkek dikdortgen tokali suni deri kemer",
+"rk": "siyah",
+"f": 280
+},
+{
+"r": "aks",
+"ad": "erkek tokali suni deri kemer",
+"rk": "siyah",
+"f": 280
 },
 {
 "r": "ust",
@@ -431,21 +425,21 @@
 },
 {
 "r": "aks",
-"ad": "erkek deri taba kemer",
-"rk": "kahve",
-"f": 1199
+"ad": "siyah kahverengi erkek 100 hakiki deri cift tarafli kemer",
+"rk": "siyah/kahve",
+"f": 2248
 },
 {
 "r": "aks",
-"ad": "100 deri kemer",
+"ad": "erkek dikdortgen tokali suni deri kemer",
 "rk": "kahve",
-"f": 2500
+"f": 300
 },
 {
 "r": "aks",
-"ad": "kahve provoq y27ad010 deri kemer kahve",
+"ad": "erkek dikdortgen tokali dokulu suni deri kemer",
 "rk": "kahve",
-"f": 800
+"f": 300
 },
 {
 "r": "alt",
@@ -620,27 +614,9 @@
 },
 {
 "r": "canta",
-"ad": "challenger m lacivert unisex spor cantasi",
-"rk": "lacivert",
-"f": 2125
-},
-{
-"r": "canta",
-"ad": "fundamental m sports ba lacivert unisex spor cantasi",
-"rk": "lacivert",
-"f": 1700
-},
-{
-"r": "canta",
-"ad": "training sportsbag s siyah spor cantasi",
-"rk": "siyah",
-"f": 2699
-},
-{
-"r": "canta",
-"ad": "unisex siyah spor cantasi nike brasilia",
-"rk": "siyah",
-"f": 1799
+"ad": "spt unisex gri gunluk stil spor cantasi",
+"rk": "gri",
+"f": 1000
 },
 {
 "r": "ust",
@@ -689,30 +665,6 @@
 "ad": "clifton 10 kadin siyah kosu ayakkabisi",
 "rk": "siyah",
 "f": 6375
-},
-{
-"r": "canta",
-"ad": "attacanto s siyah unisex spor cantasi",
-"rk": "siyah",
-"f": 1445
-},
-{
-"r": "canta",
-"ad": "adidas sp bag siyah kadin spor cantasi je3223",
-"rk": "siyah",
-"f": 2039
-},
-{
-"r": "canta",
-"ad": "unisex siyah spor cantasi puma buzz small sports ba",
-"rk": "siyah",
-"f": 2474
-},
-{
-"r": "canta",
-"ad": "studio lite tote kadin siyah spor cantasi",
-"rk": "siyah",
-"f": 2790
 },
 {
 "r": "ust",
@@ -914,15 +866,9 @@
 },
 {
 "r": "canta",
-"ad": "amorette siyah kadin omuz cantasi",
+"ad": "tjw must siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 5399
-},
-{
-"r": "canta",
-"ad": "ck convertible siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 6033
+"f": 3219
 },
 {
 "r": "canta",
@@ -932,9 +878,15 @@
 },
 {
 "r": "canta",
-"ad": "siyah kadin omuz cantasi",
+"ad": "siyah siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 2975
+"f": 800
+},
+{
+"r": "canta",
+"ad": "fusion yng siyah omuz cantasi",
+"rk": "siyah",
+"f": 800
 },
 {
 "r": "alt",
@@ -1163,27 +1115,15 @@
 },
 {
 "r": "canta",
-"ad": "dorothy siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 4999
-},
-{
-"r": "canta",
-"ad": "borsa siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 16199
-},
-{
-"r": "canta",
 "ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
 "f": 650
 },
 {
 "r": "canta",
-"ad": "siyah kadin omuz cantasi",
+"ad": "fusion yng siyah omuz cantasi",
 "rk": "siyah",
-"f": 2380
+"f": 800
 },
 {
 "r": "alt",
@@ -1412,15 +1352,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek deri siyah kemer",
+"ad": "erkek tokali dokulu suni deri kemer",
 "rk": "siyah",
-"f": 479
+"f": 250
 },
 {
 "r": "aks",
-"ad": "siyah lacivert erkek 100 hakiki deri cift tarafli kemer",
-"rk": "siyah/lacivert",
-"f": 2248
+"ad": "erkek tokali suni deri kemer",
+"rk": "siyah",
+"f": 250
 },
 {
 "r": "alt",
@@ -1484,15 +1424,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek deri taba kemer",
+"ad": "kahve provoq 012 kahve erkek deri kemer",
 "rk": "kahve",
-"f": 1199
+"f": 250
 },
 {
 "r": "aks",
-"ad": "erkek deri taba kemer",
+"ad": "erkek metal tokali dikis detayli suni deri kemer",
 "rk": "kahve",
-"f": 599
+"f": 300
 },
 {
 "r": "ust",
@@ -1631,27 +1571,9 @@
 },
 {
 "r": "canta",
-"ad": "frances siyah kadin omuz cantasi",
+"ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
-"f": 5879
-},
-{
-"r": "canta",
-"ad": "borsa a mano siyah desenli kadin omuz cantasi",
-"rk": "siyah",
-"f": 15599
-},
-{
-"r": "canta",
-"ad": "kadin deri siyah fermuarli omuz cantasi",
-"rk": "siyah",
-"f": 6999
-},
-{
-"r": "canta",
-"ad": "siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 1870
+"f": 650
 },
 {
 "r": "ust",
@@ -1727,27 +1649,21 @@
 },
 {
 "r": "canta",
-"ad": "katie taba kadin omuz cantasi",
-"rk": "kahve",
-"f": 5880
-},
-{
-"r": "canta",
-"ad": "kahverengi kadin omuz cantasi",
-"rk": "kahve",
-"f": 12769
-},
-{
-"r": "canta",
 "ad": "kadin suni deri fermuarli yarim ay omuz cantasi",
 "rk": "kahve",
 "f": 750
 },
 {
 "r": "canta",
-"ad": "kadin deri taba omuz cantasi",
+"ad": "kadin uzun sapli fermuarli ic cepli suni deri omuz cantasi",
 "rk": "kahve",
-"f": 3919
+"f": 750
+},
+{
+"r": "canta",
+"ad": "kadin vizon omuz cantasi smple omz 6pr",
+"rk": "kahve",
+"f": 800
 },
 {
 "r": "ust",
@@ -1859,21 +1775,21 @@
 },
 {
 "r": "aks",
-"ad": "siyah logolu incili kadin atki",
-"rk": "siyah",
-"f": 2800
-},
-{
-"r": "aks",
 "ad": "kadin puskullu ekoseli uzun atki",
 "rk": "mavi",
 "f": 600
 },
 {
 "r": "aks",
-"ad": "kadin desenli puskullu uzun atki",
+"ad": "kadin basic yun karisimli ribanali uzun orgu atki",
 "rk": "yesil",
-"f": 1190
+"f": 700
+},
+{
+"r": "aks",
+"ad": "kadin siyah atki",
+"rk": "siyah",
+"f": 200
 },
 {
 "r": "aks",
@@ -1967,15 +1883,15 @@
 },
 {
 "r": "aks",
-"ad": "puskul detayli yunlu sal",
-"rk": "gri",
-"f": 3000
-},
-{
-"r": "aks",
 "ad": "kadin antrasit atki",
 "rk": "gri",
 "f": 400
+},
+{
+"r": "aks",
+"ad": "kadin gri atki",
+"rk": "gri",
+"f": 750
 }
 ]
 },
@@ -2060,15 +1976,15 @@
 },
 {
 "r": "aks",
-"ad": "cift tarafli deri kemer",
-"rk": "siyah/kahve",
-"f": 1200
+"ad": "erkek dikdortgen tokali dokulu suni deri kemer",
+"rk": "kahve",
+"f": 300
 },
 {
 "r": "aks",
-"ad": "kahve provoq 009 kahve erkek deri kemer",
+"ad": "erkek dikdortgen tokali suni deri kemer",
 "rk": "kahve",
-"f": 325
+"f": 300
 },
 {
 "r": "alt",
@@ -2198,15 +2114,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek deri siyah kemer",
+"ad": "erkek tokali suni deri kemer",
 "rk": "siyah",
-"f": 1199
+"f": 250
 },
 {
 "r": "aks",
-"ad": "siyah erkek 100 hakiki deri cift tarafli kemer",
+"ad": "erkek dikdortgen tokali suni deri kemer",
 "rk": "siyah",
-"f": 2248
+"f": 300
 },
 {
 "r": "takim",
@@ -2279,27 +2195,21 @@
 },
 {
 "r": "canta",
-"ad": "maggie siyah kadin omuz cantasi",
+"ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
-"f": 6860
+"f": 650
 },
 {
 "r": "canta",
-"ad": "bold ck metalik siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi sft pu kptn omz 4pr",
 "rk": "siyah",
-"f": 3674
+"f": 1000
 },
 {
 "r": "canta",
-"ad": "kadin suet siyah kemer detayli omuz cantasi",
+"ad": "kadin siyah omuz cantasi smple omz 5pr",
 "rk": "siyah",
-"f": 3919
-},
-{
-"r": "canta",
-"ad": "siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 1870
+"f": 800
 },
 {
 "r": "ust",
@@ -2381,21 +2291,21 @@
 },
 {
 "r": "canta",
-"ad": "coleen acik kahve kadin omuz cantasi",
+"ad": "kadin kahverengi omuz cantasi ykm bowl ckgz omz 6pr",
 "rk": "kahve",
-"f": 6239
+"f": 1300
 },
 {
 "r": "canta",
-"ad": "th grace jacquard kahve kadin omuz cantasi",
+"ad": "kadin vizon omuz cantasi ntrl puskul dty omz 5fx",
 "rk": "kahve",
-"f": 6033
+"f": 1200
 },
 {
 "r": "canta",
-"ad": "kadin vizon fermuarli omuz cantasi",
+"ad": "kadin suet gorunumlu asimetrik omuz cantasi",
 "rk": "kahve",
-"f": 4479
+"f": 1300
 },
 {
 "r": "ust",
@@ -2513,21 +2423,21 @@
 },
 {
 "r": "aks",
-"ad": "kahverengi logolu kadin atki",
-"rk": "kahve",
-"f": 2660
-},
-{
-"r": "aks",
 "ad": "kadin yumusak dokulu puskullu uzun atki",
 "rk": "yesil",
 "f": 980
 },
 {
 "r": "aks",
-"ad": "kadin kahverengi atki",
-"rk": "kahve",
-"f": 400
+"ad": "kadin siyah atki",
+"rk": "siyah",
+"f": 200
+},
+{
+"r": "aks",
+"ad": "kadin siyah atki",
+"rk": "siyah",
+"f": 200
 },
 {
 "r": "ust",
@@ -2615,15 +2525,15 @@
 },
 {
 "r": "aks",
-"ad": "kadin gri atki",
-"rk": "gri",
-"f": 750
-},
-{
-"r": "aks",
 "ad": "kadin antrasit atki",
 "rk": "gri",
 "f": 400
+},
+{
+"r": "aks",
+"ad": "kadin gri atki",
+"rk": "gri",
+"f": 750
 }
 ]
 },
@@ -2708,27 +2618,21 @@
 },
 {
 "r": "canta",
-"ad": "grab d hobo s shoulder siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi starfly 6pr",
 "rk": "siyah",
-"f": 11465
+"f": 1275
 },
 {
 "r": "canta",
-"ad": "amorette siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi prst montkptn omz 5pr",
 "rk": "siyah",
-"f": 5399
+"f": 1200
 },
 {
 "r": "canta",
-"ad": "kadin deri siyah bowling omuz cantasi",
+"ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
-"f": 7839
-},
-{
-"r": "canta",
-"ad": "siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 2975
+"f": 650
 },
 {
 "r": "ust",
@@ -3290,15 +3194,15 @@
 },
 {
 "r": "canta",
-"ad": "classic hip pack unisex siyah gunluk stil bel cantasi",
+"ad": "awax siyah bel cantasi",
 "rk": "siyah",
-"f": 2549
+"f": 700
 },
 {
 "r": "canta",
-"ad": "settlement hip pack unisex gri gunluk stil bel cantasi",
-"rk": "gri",
-"f": 1687
+"ad": "springer kirmizi bel cantasi",
+"rk": "kirmizi",
+"f": 1399
 },
 {
 "r": "ust",
@@ -3449,27 +3353,27 @@
 },
 {
 "r": "canta",
-"ad": "siyah kadin play clutch clutch el cantasi",
-"rk": "siyah",
-"f": 13524
-},
-{
-"r": "canta",
 "ad": "payetli el cantasi",
 "rk": "siyah",
 "f": 1500
 },
 {
 "r": "canta",
-"ad": "kadin gri tasli portfoy canta",
+"ad": "gumus kadin abiye canta",
 "rk": "gri",
-"f": 3919
+"f": 1700
 },
 {
 "r": "canta",
-"ad": "kadin gold metalik dokulu portfoy canta",
-"rk": "",
-"f": 2799
+"ad": "yesil kadin abiye canta",
+"rk": "yesil",
+"f": 300
+},
+{
+"r": "canta",
+"ad": "bej gap logo clutch canta",
+"rk": "bej",
+"f": 1600
 },
 {
 "r": "tek",
@@ -3509,21 +3413,21 @@
 },
 {
 "r": "canta",
-"ad": "kadin siyah portfoy canta",
+"ad": "siyah kadin abiye canta",
 "rk": "siyah",
-"f": 2799
+"f": 400
 },
 {
 "r": "canta",
-"ad": "kadin siyah tasli mini canta",
+"ad": "kadin metal aksesuarli ayarlanabilir askili fermuarli tasli omuz cantasi",
 "rk": "siyah",
-"f": 2799
+"f": 1000
 },
 {
 "r": "canta",
-"ad": "siyah play clutch clutch omuz cantasi",
+"ad": "kadin metal aksesuarli fermuarli ayarlanabilir askili mini tasli omuz cantasi",
 "rk": "siyah",
-"f": 18865
+"f": 1000
 },
 {
 "r": "tek",
@@ -3581,21 +3485,9 @@
 },
 {
 "r": "canta",
-"ad": "kadin bej portfoy canta",
-"rk": "bej",
-"f": 2799
-},
-{
-"r": "canta",
 "ad": "bej kadin abiye canta",
 "rk": "bej",
 "f": 800
-},
-{
-"r": "canta",
-"ad": "bej gap logo clutch canta",
-"rk": "bej",
-"f": 1600
 },
 {
 "r": "tek",
@@ -3659,18 +3551,6 @@
 },
 {
 "r": "canta",
-"ad": "noelle acik kahve kadin el cantasi",
-"rk": "kahve",
-"f": 6719
-},
-{
-"r": "canta",
-"ad": "noelle antrasit kadin el cantasi",
-"rk": "gri",
-"f": 6239
-},
-{
-"r": "canta",
 "ad": "kadin bej kol cantasi garni dty el 6fx",
 "rk": "bej",
 "f": 1500
@@ -3680,6 +3560,18 @@
 "ad": "kadin siyah el cantasi stn buzy el 6fx",
 "rk": "siyah",
 "f": 700
+},
+{
+"r": "canta",
+"ad": "kadin kroko gorunumlu metal aksesuarli mini el cantasi",
+"rk": "beyaz",
+"f": 300
+},
+{
+"r": "canta",
+"ad": "taba el cantasi",
+"rk": "kahve",
+"f": 300
 }
 ]
 },
@@ -3869,27 +3761,27 @@
 },
 {
 "r": "canta",
-"ad": "omuz cantasi kahverengi",
+"ad": "kadin uzun sapli fermuarli ic cepli suni deri omuz cantasi",
 "rk": "kahve",
-"f": 1955
+"f": 750
 },
 {
 "r": "canta",
-"ad": "maggie taba kadin omuz cantasi",
+"ad": "kadin vizon omuz cantasi smple omz 6pr",
 "rk": "kahve",
-"f": 7280
+"f": 800
 },
 {
 "r": "canta",
-"ad": "maggie taba kadin omuz cantasi",
+"ad": "kadin suni deri fermuarli yarim ay omuz cantasi",
 "rk": "kahve",
-"f": 6860
+"f": 750
 },
 {
 "r": "canta",
-"ad": "kahve kadin omuz cantasi",
+"ad": "kadin kahverengi omuz cantasi ykm bowl ckgz omz 6pr",
 "rk": "kahve",
-"f": 1530
+"f": 1300
 },
 {
 "r": "ust",
@@ -3950,30 +3842,6 @@
 "ad": "kadin kahverengi loafer valmia 6pr",
 "rk": "kahve",
 "f": 2475
-},
-{
-"r": "canta",
-"ad": "beyaz kadin omuz cantasi",
-"rk": "beyaz",
-"f": 6179
-},
-{
-"r": "canta",
-"ad": "jewels gri kadin omuz cantasi",
-"rk": "gri",
-"f": 5399
-},
-{
-"r": "canta",
-"ad": "kadin deri kahverengi gold detayli omuz cantasi",
-"rk": "kahve",
-"f": 4479
-},
-{
-"r": "canta",
-"ad": "bej kadin omuz cantasi",
-"rk": "bej",
-"f": 2550
 },
 {
 "r": "ust",
@@ -4037,15 +3905,15 @@
 },
 {
 "r": "aks",
-"ad": "kahverengi suni kurk kenarli atki",
-"rk": "kahve",
-"f": 4500
+"ad": "kadin ekru atki",
+"rk": "beyaz",
+"f": 400
 },
 {
 "r": "aks",
-"ad": "classic knit infinity kadin ekru atki",
-"rk": "beyaz",
-"f": 1000
+"ad": "kadin antrasit atki",
+"rk": "gri",
+"f": 400
 },
 {
 "r": "ust",
@@ -4133,9 +4001,9 @@
 },
 {
 "r": "aks",
-"ad": "kadin antrasit atki",
+"ad": "kadin gri atki",
 "rk": "gri",
-"f": 400
+"f": 750
 },
 {
 "r": "aks",
@@ -4202,18 +4070,6 @@
 },
 {
 "r": "canta",
-"ad": "amorette siyah kadin el cantasi",
-"rk": "siyah",
-"f": 7840
-},
-{
-"r": "canta",
-"ad": "siyah knot d tophandle s el cantasi",
-"rk": "siyah",
-"f": 19103
-},
-{
-"r": "canta",
 "ad": "siyah el cantasi",
 "rk": "siyah",
 "f": 1700
@@ -4223,6 +4079,18 @@
 "ad": "kadin siyah el cantasi lcst tomy el 6pr",
 "rk": "siyah",
 "f": 1300
+},
+{
+"r": "canta",
+"ad": "kadin siyah el cantasi stn buzy el 6fx",
+"rk": "siyah",
+"f": 700
+},
+{
+"r": "canta",
+"ad": "siyah kadin el cantasi",
+"rk": "siyah",
+"f": 999
 },
 {
 "r": "dis",
@@ -4325,27 +4193,27 @@
 },
 {
 "r": "canta",
-"ad": "jewels siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi starfly 6pr",
 "rk": "siyah",
-"f": 5399
+"f": 1275
 },
 {
 "r": "canta",
-"ad": "petra siyah kadin omuz cantasi",
+"ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
-"f": 6860
+"f": 650
 },
 {
 "r": "canta",
-"ad": "siyah kadin omuz cantasi",
+"ad": "fusion yng siyah omuz cantasi",
 "rk": "siyah",
-"f": 1700
+"f": 800
 },
 {
 "r": "canta",
-"ad": "siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi pelion 6pr",
 "rk": "siyah",
-"f": 1955
+"f": 900
 },
 {
 "r": "tek",
@@ -4421,27 +4289,21 @@
 },
 {
 "r": "canta",
-"ad": "noelle antrasit kadin omuz cantasi",
+"ad": "kadin gri omuz cantasi marna 6fx",
 "rk": "gri",
-"f": 5399
+"f": 1650
+},
+{
+"r": "canta",
+"ad": "kadin suni deri fermuarli barrel omuz cantasi",
+"rk": "gri",
+"f": 1000
 },
 {
 "r": "canta",
 "ad": "gri kadin omuz cantasi",
 "rk": "gri",
-"f": 2380
-},
-{
-"r": "canta",
-"ad": "jewels gri kadin omuz cantasi",
-"rk": "gri",
-"f": 5399
-},
-{
-"r": "canta",
-"ad": "gri kadin omuz cantasi",
-"rk": "gri",
-"f": 1870
+"f": 700
 },
 {
 "r": "ust",
@@ -4511,27 +4373,15 @@
 },
 {
 "r": "canta",
-"ad": "noelle acik kahve kadin omuz cantasi",
-"rk": "kahve",
-"f": 5879
-},
-{
-"r": "canta",
 "ad": "kadin puskullu metal aksesuarli suni deri omuz cantasi",
 "rk": "beyaz",
 "f": 750
 },
 {
 "r": "canta",
-"ad": "kadin suet vizon kemer detayli omuz cantasi",
+"ad": "kadin uzun sapli fermuarli ic cepli suni deri omuz cantasi",
 "rk": "kahve",
-"f": 4479
-},
-{
-"r": "canta",
-"ad": "kadin deri kahverengi fermuarli omuz cantasi",
-"rk": "kahve",
-"f": 6999
+"f": 750
 },
 {
 "r": "ust",
@@ -4694,13 +4544,13 @@
 },
 {
 "r": "aks",
-"ad": "regular fit dokulu kravat",
+"ad": "erkek klasik dokulu kravat",
 "rk": "siyah",
-"f": 800
+"f": 500
 },
 {
 "r": "aks",
-"ad": "erkek klasik dokulu kravat",
+"ad": "erkek dokulu kravat",
 "rk": "siyah",
 "f": 500
 },
@@ -4772,21 +4622,21 @@
 },
 {
 "r": "aks",
-"ad": "erkek deri kahverengi klasik kemer",
+"ad": "erkek deri taba kemer",
 "rk": "kahve",
-"f": 1199
+"f": 899
 },
 {
 "r": "aks",
-"ad": "kahve provoq y27ad009 deri kemer kahve",
+"ad": "kahve provoq 012 kahve erkek deri kemer",
 "rk": "kahve",
-"f": 960
+"f": 250
 },
 {
 "r": "aks",
-"ad": "siyah provoq ayd005 siyah kahve 5 cm cifttarafli deri kemer",
-"rk": "siyah/kahve",
-"f": 800
+"ad": "erkek dikdortgen tokali dokulu suni deri kemer",
+"rk": "kahve",
+"f": 300
 },
 {
 "r": "aks",
@@ -4919,27 +4769,27 @@
 },
 {
 "r": "canta",
-"ad": "nolita orta siyah kadin deri omuz cantasi",
-"rk": "siyah",
-"f": 17279
-},
-{
-"r": "canta",
-"ad": "camelia taba kadin omuz cantasi",
-"rk": "kahve",
-"f": 5399
-},
-{
-"r": "canta",
 "ad": "the one yesil omuz cantasi",
 "rk": "yesil",
 "f": 900
 },
 {
 "r": "canta",
-"ad": "kadin beyaz omuz cantasi",
-"rk": "beyaz",
-"f": 4479
+"ad": "kahve kadin omuz cantasi",
+"rk": "kahve",
+"f": 1700
+},
+{
+"r": "canta",
+"ad": "kadin mavi omuz cantasi vnl bsc omz 4pr",
+"rk": "mavi",
+"f": 580
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi smple omz 6pr",
+"rk": "siyah",
+"f": 900
 }
 ]
 },
@@ -5024,15 +4874,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek dikdortgen tokali suni deri kemer",
+"ad": "kahve provoq 012 kahve erkek deri kemer",
 "rk": "kahve",
-"f": 300
+"f": 250
 },
 {
 "r": "aks",
-"ad": "siyah provoq ayd005 siyah kahve 5 cm cifttarafli deri kemer",
-"rk": "siyah/kahve",
-"f": 800
+"ad": "erkek dikdortgen tokali suni deri kemer",
+"rk": "kahve",
+"f": 300
 },
 {
 "r": "ust",
@@ -5144,9 +4994,9 @@
 },
 {
 "r": "aks",
-"ad": "erkek rugan deri siyah klasik kemer",
+"ad": "erkek tokali suni deri kemer",
 "rk": "siyah",
-"f": 1199
+"f": 250
 },
 {
 "r": "aks",
@@ -5261,27 +5111,15 @@
 },
 {
 "r": "canta",
-"ad": "siyah kadin play clutch clutch el cantasi",
-"rk": "siyah",
-"f": 13524
+"ad": "yesil kadin abiye canta",
+"rk": "yesil",
+"f": 300
 },
 {
 "r": "canta",
-"ad": "payetli el cantasi",
-"rk": "siyah",
-"f": 1500
-},
-{
-"r": "canta",
-"ad": "kadin gold portfoy canta",
-"rk": "",
-"f": 2799
-},
-{
-"r": "canta",
-"ad": "kadin gri tasli portfoy canta",
-"rk": "gri",
-"f": 3919
+"ad": "beyaz kadin abiye canta",
+"rk": "beyaz",
+"f": 400
 },
 {
 "r": "tek",
@@ -5299,25 +5137,25 @@
 "r": "canta",
 "ad": "siyah kadin abiye canta",
 "rk": "siyah",
-"f": 1530
+"f": 400
 },
 {
 "r": "canta",
-"ad": "kadin siyah tasli mini canta",
+"ad": "siyah kadin abiye canta",
 "rk": "siyah",
-"f": 2799
+"f": 500
 },
 {
 "r": "canta",
-"ad": "kadin siyah tasli portfoy canta",
+"ad": "kadin metal aksesuarli ayarlanabilir askili fermuarli tasli omuz cantasi",
 "rk": "siyah",
-"f": 3919
+"f": 1000
 },
 {
 "r": "canta",
-"ad": "siyah play clutch clutch omuz cantasi",
+"ad": "kadin metal aksesuarli fermuarli ayarlanabilir askili mini tasli omuz cantasi",
 "rk": "siyah",
-"f": 18865
+"f": 1000
 },
 {
 "r": "tek",
@@ -5369,21 +5207,9 @@
 },
 {
 "r": "canta",
-"ad": "bej gap logo clutch canta",
-"rk": "bej",
-"f": 1600
-},
-{
-"r": "canta",
 "ad": "bej kadin abiye canta",
 "rk": "bej",
 "f": 800
-},
-{
-"r": "canta",
-"ad": "kadin bej portfoy canta",
-"rk": "bej",
-"f": 2799
 },
 {
 "r": "canta",
@@ -5477,18 +5303,6 @@
 },
 {
 "r": "canta",
-"ad": "gumus siyah kadin multi iii charms el cantasi",
-"rk": "siyah",
-"f": 3360
-},
-{
-"r": "canta",
-"ad": "koyu kahve kadin el cantasi",
-"rk": "kahve",
-"f": 8749
-},
-{
-"r": "canta",
 "ad": "kadin orgu dokulu metal tokali suni deri el cantasi",
 "rk": "kahve",
 "f": 600
@@ -5498,6 +5312,18 @@
 "ad": "kadin bej el cantasi ntrl champ el 5fx",
 "rk": "bej",
 "f": 700
+},
+{
+"r": "canta",
+"ad": "kadin kroko gorunumlu metal aksesuarli mini el cantasi",
+"rk": "beyaz",
+"f": 300
+},
+{
+"r": "canta",
+"ad": "taba el cantasi",
+"rk": "kahve",
+"f": 300
 }
 ]
 },
@@ -5582,27 +5408,27 @@
 },
 {
 "r": "canta",
-"ad": "ck croc small siyah kadin omuz cantasi",
+"ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 4423
-},
-{
-"r": "canta",
-"ad": "bauletto siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 5228
-},
-{
-"r": "canta",
-"ad": "kadin deri siyah omuz cantasi",
-"rk": "siyah",
-"f": 7839
+"f": 1530
 },
 {
 "r": "canta",
 "ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 2975
+"f": 1700
+},
+{
+"r": "canta",
+"ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
+"rk": "siyah",
+"f": 650
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi smple omz 6pr",
+"rk": "siyah",
+"f": 900
 },
 {
 "r": "dis",
@@ -5702,27 +5528,27 @@
 },
 {
 "r": "canta",
-"ad": "noelle antrasit kadin omuz cantasi",
-"rk": "gri",
-"f": 5879
-},
-{
-"r": "canta",
 "ad": "gri kadin omuz cantasi",
 "rk": "gri",
 "f": 2380
 },
 {
 "r": "canta",
-"ad": "siyah koyu gri kadin omuz cantasi",
-"rk": "siyah/gri",
-"f": 2550
+"ad": "gri kadin omuz cantasi",
+"rk": "gri",
+"f": 1955
 },
 {
 "r": "canta",
-"ad": "jewels gri kadin omuz cantasi",
+"ad": "kadin suni deri fermuarli barrel omuz cantasi",
 "rk": "gri",
-"f": 5399
+"f": 1000
+},
+{
+"r": "canta",
+"ad": "kadin gri omuz cantasi marna 6fx",
+"rk": "gri",
+"f": 1650
 },
 {
 "r": "ust",
@@ -5792,27 +5618,27 @@
 },
 {
 "r": "canta",
-"ad": "hamilton moderne buyuk bej kadin omuz cantasi",
-"rk": "bej",
-"f": 22959
-},
-{
-"r": "canta",
-"ad": "kadin taba kilit detayli omuz cantasi",
-"rk": "kahve",
-"f": 3919
-},
-{
-"r": "canta",
-"ad": "siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 1700
-},
-{
-"r": "canta",
 "ad": "bej kadin omuz cantasi",
 "rk": "bej",
 "f": 1955
+},
+{
+"r": "canta",
+"ad": "kadin mavi omuz cantasi vnl bsc omz 4pr",
+"rk": "mavi",
+"f": 580
+},
+{
+"r": "canta",
+"ad": "kadin uzun sapli fermuarli ic cepli suni deri omuz cantasi",
+"rk": "kahve",
+"f": 750
+},
+{
+"r": "canta",
+"ad": "kadin puskullu metal aksesuarli suni deri omuz cantasi",
+"rk": "beyaz",
+"f": 750
 },
 {
 "r": "ust",
@@ -5981,15 +5807,15 @@
 },
 {
 "r": "aks",
-"ad": "levis gri atki",
+"ad": "erkek antrasit atki",
 "rk": "gri",
-"f": 1000
+"f": 200
 },
 {
 "r": "aks",
-"ad": "ekose desenli puskullu atki",
+"ad": "erkek antrasit atki",
 "rk": "gri",
-"f": 1600
+"f": 200
 },
 {
 "r": "ceket",
@@ -6149,15 +5975,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek cizgili atki puskul detayli",
+"ad": "erkek lacivert akrilik atki",
 "rk": "lacivert",
-"f": 560
+"f": 200
 },
 {
 "r": "aks",
-"ad": "lacivert logolu erkek atki",
+"ad": "erkek lacivert atki",
 "rk": "lacivert",
-"f": 3209
+"f": 250
 },
 {
 "r": "ust",
@@ -6197,15 +6023,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek yesil atki",
-"rk": "yesil",
-"f": 400
+"ad": "erkek siyah atki",
+"rk": "siyah",
+"f": 200
 },
 {
 "r": "aks",
-"ad": "erkek siyah ipli atki",
+"ad": "erkek siyah duz atki",
 "rk": "siyah",
-"f": 250
+"f": 200
 },
 {
 "r": "ust",
@@ -6263,21 +6089,15 @@
 },
 {
 "r": "aks",
-"ad": "atki modern vintage logo erkek siyah atki sal",
+"ad": "erkek ekoseli atki puskul detayli yumusak dokulu",
 "rk": "siyah",
-"f": 1000
+"f": 350
 },
 {
 "r": "aks",
-"ad": "erkek siyah atki",
+"ad": "erkek atki baliksirti desenli puskul detayli",
 "rk": "siyah",
-"f": 200
-},
-{
-"r": "aks",
-"ad": "erkek yun karisimli uzun baklava desenli atki",
-"rk": "siyah",
-"f": 800
+"f": 644
 }
 ]
 },
@@ -6338,27 +6158,27 @@
 },
 {
 "r": "canta",
-"ad": "amorette siyah kadin omuz cantasi",
+"ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 5399
-},
-{
-"r": "canta",
-"ad": "frances siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 5879
-},
-{
-"r": "canta",
-"ad": "kadin suet siyah kemer detayli omuz cantasi",
-"rk": "siyah",
-"f": 3919
+"f": 1700
 },
 {
 "r": "canta",
 "ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 2125
+"f": 1530
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi smple omz 5pr",
+"rk": "siyah",
+"f": 800
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi pelion 6pr",
+"rk": "siyah",
+"f": 900
 }
 ]
 },
@@ -6419,18 +6239,6 @@
 },
 {
 "r": "canta",
-"ad": "amorette siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 5399
-},
-{
-"r": "canta",
-"ad": "ck convertible siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 6033
-},
-{
-"r": "canta",
 "ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
 "f": 650
@@ -6440,6 +6248,18 @@
 "ad": "kadin siyah omuz cantasi starfly 6pr",
 "rk": "siyah",
 "f": 1275
+},
+{
+"r": "canta",
+"ad": "fusion yng siyah omuz cantasi",
+"rk": "siyah",
+"f": 800
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi smple omz 6pr",
+"rk": "siyah",
+"f": 900
 },
 {
 "r": "ust",
@@ -6491,27 +6311,27 @@
 },
 {
 "r": "canta",
-"ad": "noelle acik kahve kadin omuz cantasi",
+"ad": "kahve kadin omuz cantasi",
 "rk": "kahve",
-"f": 5879
-},
-{
-"r": "canta",
-"ad": "double d shoulder kahve kadin omuz cantasi",
-"rk": "kahve",
-"f": 18466
-},
-{
-"r": "canta",
-"ad": "kadin deri kahverengi bowling omuz cantasi",
-"rk": "kahve",
-"f": 6999
+"f": 1530
 },
 {
 "r": "canta",
 "ad": "kahve kadin omuz cantasi",
 "rk": "kahve",
-"f": 1530
+"f": 1870
+},
+{
+"r": "canta",
+"ad": "kadin uzun sapli fermuarli ic cepli suni deri omuz cantasi",
+"rk": "kahve",
+"f": 750
+},
+{
+"r": "canta",
+"ad": "kadin vizon omuz cantasi ntrl puskul dty omz 5fx",
+"rk": "kahve",
+"f": 1200
 }
 ]
 },
@@ -6608,15 +6428,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek deri taba kemer",
+"ad": "kahve provoq 012 kahve erkek deri kemer",
 "rk": "kahve",
-"f": 899
+"f": 250
 },
 {
 "r": "aks",
-"ad": "kahverengi deri cift tarafli klasik analin kemer",
+"ad": "taba desenli 100 deri klasik analin kemer",
 "rk": "kahve",
-"f": 1038
+"f": 558
 },
 {
 "r": "ust",
@@ -6704,15 +6524,15 @@
 },
 {
 "r": "aks",
-"ad": "siyah provoq y27ad003 deri kemer siyah",
+"ad": "siyah provoq 009 siyah erkek deri kemer",
 "rk": "siyah",
-"f": 960
+"f": 325
 },
 {
 "r": "aks",
-"ad": "erkek deri siyah kemer",
+"ad": "siyah provoq 006 siyah erkek deri kemer",
 "rk": "siyah",
-"f": 1199
+"f": 325
 }
 ]
 },
@@ -6767,21 +6587,9 @@
 },
 {
 "r": "canta",
-"ad": "siyah kadin play clutch clutch el cantasi",
-"rk": "siyah",
-"f": 13524
-},
-{
-"r": "canta",
 "ad": "beyaz kadin abiye canta",
 "rk": "beyaz",
 "f": 800
-},
-{
-"r": "canta",
-"ad": "kadin siyah portfoy canta",
-"rk": "siyah",
-"f": 2799
 },
 {
 "r": "canta",
@@ -6845,27 +6653,27 @@
 },
 {
 "r": "canta",
-"ad": "gumus siyah kadin multi iii charms el cantasi",
-"rk": "siyah",
-"f": 3360
+"ad": "kadin bej el cantasi ntrl champ el 6fx",
+"rk": "bej",
+"f": 700
 },
 {
 "r": "canta",
-"ad": "siyah kadin d line hobo s shoulder bag el cantasi",
-"rk": "siyah",
-"f": 17287
+"ad": "kadin kroko gorunumlu metal aksesuarli mini el cantasi",
+"rk": "beyaz",
+"f": 300
 },
 {
 "r": "canta",
-"ad": "kadin siyah el cantasi stn bsc el 5pr",
-"rk": "siyah",
-"f": 1350
-},
-{
-"r": "canta",
-"ad": "saten buzgulu el cantasi",
+"ad": "taba el cantasi",
 "rk": "kahve",
-"f": 1500
+"f": 300
+},
+{
+"r": "canta",
+"ad": "kadin orgu dokulu metal tokali suni deri el cantasi",
+"rk": "kahve",
+"f": 600
 }
 ]
 },
@@ -6955,24 +6763,6 @@
 "f": 750
 },
 {
-"r": "canta",
-"ad": "noelle acik kahve kadin omuz cantasi",
-"rk": "kahve",
-"f": 5399
-},
-{
-"r": "canta",
-"ad": "noelle acik kahve kadin omuz cantasi",
-"rk": "kahve",
-"f": 5879
-},
-{
-"r": "canta",
-"ad": "kadin vizon omuz cantasi valencia 6pr",
-"rk": "kahve",
-"f": 1650
-},
-{
 "r": "tek",
 "ad": "kadin uzun kollu yirtmacli polo yaka uzun triko kalem elbise",
 "rk": "siyah",
@@ -7022,27 +6812,15 @@
 },
 {
 "r": "canta",
-"ad": "camden siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi smple omz 5pr",
 "rk": "siyah",
-"f": 7840
+"f": 800
 },
 {
 "r": "canta",
-"ad": "tjw bold siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi prst prm long omz 6pr",
 "rk": "siyah",
-"f": 4423
-},
-{
-"r": "canta",
-"ad": "kadin deri siyah bowling omuz cantasi",
-"rk": "siyah",
-"f": 6999
-},
-{
-"r": "canta",
-"ad": "siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 1955
+"f": 1000
 },
 {
 "r": "tek",
@@ -7088,27 +6866,15 @@
 },
 {
 "r": "canta",
-"ad": "gri kadin omuz cantasi",
+"ad": "kadin suni deri fermuarli barrel omuz cantasi",
 "rk": "gri",
-"f": 2380
+"f": 1000
 },
 {
 "r": "canta",
 "ad": "gri kadin omuz cantasi",
 "rk": "gri",
-"f": 1955
-},
-{
-"r": "canta",
-"ad": "lindsey antrasit kadin omuz cantasi",
-"rk": "gri",
-"f": 6860
-},
-{
-"r": "canta",
-"ad": "noelle antrasit kadin omuz cantasi",
-"rk": "gri",
-"f": 5879
+"f": 700
 },
 {
 "r": "alt",
@@ -7289,27 +7055,27 @@
 },
 {
 "r": "canta",
-"ad": "kadin deri siyah bowling omuz cantasi",
+"ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 4759
+"f": 1700
 },
 {
 "r": "canta",
-"ad": "tamara siyah kadin omuz cantasi",
+"ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
-"f": 6300
+"f": 650
 },
 {
 "r": "canta",
-"ad": "petra siyah kadin omuz cantasi",
+"ad": "fusion yng siyah omuz cantasi",
 "rk": "siyah",
-"f": 6860
+"f": 800
 },
 {
 "r": "canta",
-"ad": "kadin deri siyah yumusak dokulu orgu aski detayli omuz cantasi",
+"ad": "kadin siyah omuz cantasi ykm zr omz 6pr",
 "rk": "siyah",
-"f": 7839
+"f": 1300
 },
 {
 "r": "ust",
@@ -7490,27 +7256,15 @@
 },
 {
 "r": "canta",
-"ad": "siyah kadin play clutch clutch el cantasi",
-"rk": "siyah",
-"f": 13524
+"ad": "yesil kadin abiye canta",
+"rk": "yesil",
+"f": 300
 },
 {
 "r": "canta",
-"ad": "kadin suet deri kahverengi gold aski detayli puskullu omuz portfoy canta",
-"rk": "kahve",
-"f": 5599
-},
-{
-"r": "canta",
-"ad": "kadin bej portfoy canta",
-"rk": "bej",
-"f": 2799
-},
-{
-"r": "canta",
-"ad": "payetli el cantasi",
-"rk": "siyah",
-"f": 1500
+"ad": "beyaz kadin abiye canta",
+"rk": "beyaz",
+"f": 400
 },
 {
 "r": "tek",
@@ -7574,27 +7328,27 @@
 },
 {
 "r": "canta",
-"ad": "gilda top bej kadin el cantasi",
-"rk": "bej",
-"f": 5399
-},
-{
-"r": "canta",
-"ad": "koyu kahve kadin el cantasi",
-"rk": "kahve",
-"f": 8749
-},
-{
-"r": "canta",
-"ad": "kadin siyah kol cantasi stn bsc el 6pr",
-"rk": "siyah",
-"f": 1350
-},
-{
-"r": "canta",
 "ad": "kadin orgu dokulu metal tokali suni deri el cantasi",
 "rk": "kahve",
 "f": 600
+},
+{
+"r": "canta",
+"ad": "kadin bej el cantasi ntrl champ el 5fx",
+"rk": "bej",
+"f": 700
+},
+{
+"r": "canta",
+"ad": "kadin kroko gorunumlu metal aksesuarli mini el cantasi",
+"rk": "beyaz",
+"f": 300
+},
+{
+"r": "canta",
+"ad": "taba el cantasi",
+"rk": "kahve",
+"f": 300
 }
 ]
 },
@@ -7679,12 +7433,6 @@
 },
 {
 "r": "canta",
-"ad": "kadin bej kemer detayli omuz cantasi",
-"rk": "bej",
-"f": 4479
-},
-{
-"r": "canta",
 "ad": "bej kadin omuz cantasi",
 "rk": "bej",
 "f": 1700
@@ -7697,9 +7445,15 @@
 },
 {
 "r": "canta",
-"ad": "popette bej kadin omuz cantasi",
+"ad": "bej gap logo omuz cantasi",
 "rk": "bej",
-"f": 4829
+"f": 1600
+},
+{
+"r": "canta",
+"ad": "bej gap logo omuz cantasi",
+"rk": "bej",
+"f": 1700
 },
 {
 "r": "ust",
@@ -7751,18 +7505,6 @@
 },
 {
 "r": "canta",
-"ad": "maggie siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 6860
-},
-{
-"r": "canta",
-"ad": "bold ck metalik siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 3674
-},
-{
-"r": "canta",
 "ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
 "f": 1700
@@ -7771,7 +7513,19 @@
 "r": "canta",
 "ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 2550
+"f": 1870
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi prst prm long omz 6pr",
+"rk": "siyah",
+"f": 1000
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi stn buzy omz 6fx",
+"rk": "siyah",
+"f": 1200
 },
 {
 "r": "alt",
@@ -7805,21 +7559,21 @@
 },
 {
 "r": "canta",
-"ad": "laila orta taba kadin deri omuz cantasi",
-"rk": "kahve",
-"f": 17920
-},
-{
-"r": "canta",
-"ad": "katie krem kadin omuz cantasi",
-"rk": "",
-"f": 4999
-},
-{
-"r": "canta",
 "ad": "kadin puskullu metal aksesuarli suni deri omuz cantasi",
 "rk": "beyaz",
 "f": 750
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi ykm zr omz 6pr",
+"rk": "siyah",
+"f": 1300
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi vanessa omz 6pr",
+"rk": "siyah",
+"f": 1500
 },
 {
 "r": "alt",
@@ -7958,21 +7712,21 @@
 },
 {
 "r": "aks",
-"ad": "siyah erkek 100 hakiki deri cift tarafli kemer",
-"rk": "siyah",
-"f": 2248
-},
-{
-"r": "aks",
-"ad": "siyah lacivert erkek 100 hakiki deri cift tarafli kemer",
-"rk": "siyah/lacivert",
-"f": 2248
-},
-{
-"r": "aks",
 "ad": "erkek tokali suni deri kemer",
 "rk": "siyah",
 "f": 350
+},
+{
+"r": "aks",
+"ad": "siyah provoq 013 siyah erkek deri kemer",
+"rk": "siyah",
+"f": 250
+},
+{
+"r": "aks",
+"ad": "erkek tokali dokulu suni deri kemer",
+"rk": "siyah",
+"f": 250
 },
 {
 "r": "ust",
@@ -8060,15 +7814,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek deri taba kemer",
+"ad": "kahve provoq 012 kahve erkek deri kemer",
 "rk": "kahve",
-"f": 599
+"f": 250
 },
 {
 "r": "aks",
-"ad": "kahve provoq ayd005 kahve lacivert 5cm cifttarafli deri kemer",
-"rk": "lacivert/kahve",
-"f": 800
+"ad": "erkek metal tokali dikis detayli suni deri kemer",
+"rk": "kahve",
+"f": 300
 },
 {
 "r": "ust",
@@ -8201,27 +7955,15 @@
 },
 {
 "r": "canta",
-"ad": "frances siyah kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi sft pu kptn omz 4pr",
 "rk": "siyah",
-"f": 5879
+"f": 1000
 },
 {
 "r": "canta",
-"ad": "borsa a tracolla siyah deri kadin omuz cantasi",
+"ad": "kadin siyah omuz cantasi krkl umber omz 6pr",
 "rk": "siyah",
-"f": 18599
-},
-{
-"r": "canta",
-"ad": "kadin deri siyah bowling omuz cantasi",
-"rk": "siyah",
-"f": 7839
-},
-{
-"r": "canta",
-"ad": "siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 1870
+"f": 1400
 }
 ]
 },
@@ -8306,15 +8048,15 @@
 },
 {
 "r": "aks",
-"ad": "kahve provoq y27ad010 deri kemer kahve",
+"ad": "erkek dikdortgen tokali dokulu suni deri kemer",
 "rk": "kahve",
-"f": 800
+"f": 300
 },
 {
 "r": "aks",
-"ad": "kahve provoq y27ad009 deri kemer kahve",
+"ad": "erkek kahverengi dana derisi kemer",
 "rk": "kahve",
-"f": 960
+"f": 400
 },
 {
 "r": "ust",
@@ -8426,15 +8168,15 @@
 },
 {
 "r": "aks",
-"ad": "siyah erkek 100 hakiki deri kemer",
+"ad": "erkek tokali suni deri kemer",
 "rk": "siyah",
-"f": 2428
+"f": 250
 },
 {
 "r": "aks",
-"ad": "siyah erkek 100 hakiki deri kemer",
+"ad": "erkek kare tokali suni deri kemer",
 "rk": "siyah",
-"f": 1528
+"f": 300
 },
 {
 "r": "ust",
@@ -8627,15 +8369,15 @@
 },
 {
 "r": "aks",
-"ad": "lacivert logolu erkek atki",
-"rk": "lacivert",
-"f": 3209
-},
-{
-"r": "aks",
 "ad": "erkek lacivert akrilik atki",
 "rk": "lacivert",
 "f": 200
+},
+{
+"r": "aks",
+"ad": "erkek lacivert atki",
+"rk": "lacivert",
+"f": 250
 },
 {
 "r": "ust",
@@ -8681,9 +8423,9 @@
 },
 {
 "r": "aks",
-"ad": "siyah logolu erkek atki",
-"rk": "siyah",
-"f": 3209
+"ad": "erkek antrasit atki",
+"rk": "gri",
+"f": 200
 },
 {
 "r": "ust",
@@ -8741,21 +8483,21 @@
 },
 {
 "r": "aks",
+"ad": "erkek siyah duz atki",
+"rk": "siyah",
+"f": 200
+},
+{
+"r": "aks",
+"ad": "erkek ekoseli atki puskul detayli yumusak dokulu",
+"rk": "siyah",
+"f": 350
+},
+{
+"r": "aks",
 "ad": "siyah cift tarafli atki",
 "rk": "siyah",
-"f": 898
-},
-{
-"r": "aks",
-"ad": "erkek siyah ipli atki",
-"rk": "siyah",
-"f": 250
-},
-{
-"r": "aks",
-"ad": "erkek uzun puskullu atki",
-"rk": "siyah",
-"f": 700
+"f": 628
 },
 {
 "r": "ayak",
@@ -8795,15 +8537,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek gri atki",
-"rk": "gri",
-"f": 1000
-},
-{
-"r": "aks",
 "ad": "erkek antrasit atki",
 "rk": "gri",
 "f": 200
+},
+{
+"r": "aks",
+"ad": "erkek uzun basic puskullu atki",
+"rk": "gri",
+"f": 560
 }
 ]
 },
@@ -9365,24 +9107,6 @@
 "ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
 "f": 650
-},
-{
-"r": "canta",
-"ad": "camelia siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 5399
-},
-{
-"r": "canta",
-"ad": "grab d hobo s shoulder siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 11465
-},
-{
-"r": "canta",
-"ad": "kadin deri siyah omuz cantasi",
-"rk": "siyah",
-"f": 7839
 }
 ]
 },
@@ -9539,15 +9263,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek deri kahverengi kroko detayli kemer",
+"ad": "erkek metal tokali dikis detayli suni deri kemer",
 "rk": "kahve",
-"f": 1199
+"f": 300
 },
 {
 "r": "aks",
-"ad": "siyah kahverengi erkek 100 hakiki deri cift tarafli kemer",
-"rk": "siyah/kahve",
-"f": 2248
+"ad": "erkek dikdortgen tokali dokulu suni deri kemer",
+"rk": "kahve",
+"f": 300
 },
 {
 "r": "ayak",
@@ -9680,27 +9404,27 @@
 },
 {
 "r": "canta",
-"ad": "maggie siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 6239
-},
-{
-"r": "canta",
-"ad": "camden mini siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 5799
-},
-{
-"r": "canta",
 "ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
 "f": 650
 },
 {
 "r": "canta",
-"ad": "kadin suet deri siyah cepli tokali omuz cantasi",
+"ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 6999
+"f": 1530
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi smple omz 6pr",
+"rk": "siyah",
+"f": 900
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi sft pu kptn omz 4pr",
+"rk": "siyah",
+"f": 1000
 },
 {
 "r": "ust",
@@ -10580,15 +10304,9 @@
 },
 {
 "r": "canta",
-"ad": "borsa siyah kadin omuz cantasi",
+"ad": "tjw must siyah kadin omuz cantasi",
 "rk": "siyah",
-"f": 16199
-},
-{
-"r": "canta",
-"ad": "petra siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 6860
+"f": 3219
 },
 {
 "r": "canta",
@@ -10598,9 +10316,15 @@
 },
 {
 "r": "canta",
-"ad": "kadin deri siyah yumusak dokulu orgu aski detayli omuz cantasi",
+"ad": "fusion yng siyah omuz cantasi",
 "rk": "siyah",
-"f": 7839
+"f": 800
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi smple omz 6pr",
+"rk": "siyah",
+"f": 900
 },
 {
 "r": "ust",
@@ -10682,21 +10406,21 @@
 },
 {
 "r": "canta",
-"ad": "noelle acik kahve kadin omuz cantasi",
-"rk": "kahve",
-"f": 5399
-},
-{
-"r": "canta",
-"ad": "camelia taba kadin omuz cantasi",
-"rk": "kahve",
-"f": 5399
-},
-{
-"r": "canta",
 "ad": "kahverengi kadin omuz cantasi",
 "rk": "kahve",
 "f": 2975
+},
+{
+"r": "canta",
+"ad": "kahve kadin omuz cantasi",
+"rk": "kahve",
+"f": 1000
+},
+{
+"r": "canta",
+"ad": "kadin vizon omuz cantasi ntrl puskul dty omz 5fx",
+"rk": "kahve",
+"f": 1200
 },
 {
 "r": "ust",
@@ -10844,15 +10568,15 @@
 },
 {
 "r": "aks",
-"ad": "kadin ekose desenli dokulu puskullu uzun atki",
-"rk": "kahve",
-"f": 800
+"ad": "kadin siyah atki",
+"rk": "siyah",
+"f": 200
 },
 {
 "r": "aks",
-"ad": "kahverengi suni kurk kenarli atki",
-"rk": "kahve",
-"f": 4500
+"ad": "kadin ekru yazi baskili atki",
+"rk": "beyaz",
+"f": 400
 },
 {
 "r": "ust",
@@ -10916,15 +10640,15 @@
 },
 {
 "r": "aks",
-"ad": "kadin gri atki",
-"rk": "gri",
-"f": 750
-},
-{
-"r": "aks",
 "ad": "kadin antrasit atki",
 "rk": "gri",
 "f": 400
+},
+{
+"r": "aks",
+"ad": "kadin gri atki",
+"rk": "gri",
+"f": 750
 },
 {
 "r": "tek",
@@ -11033,21 +10757,21 @@
 },
 {
 "r": "canta",
-"ad": "classic hip pack unisex siyah gunluk stil bel cantasi",
-"rk": "siyah",
-"f": 2549
-},
-{
-"r": "canta",
 "ad": "unisex siyah bel cantasi fusion dty body 6fx",
 "rk": "siyah",
 "f": 1000
 },
 {
 "r": "canta",
-"ad": "unisex siyah bel cantasi bsc od waist 5pr",
+"ad": "awax siyah bel cantasi",
 "rk": "siyah",
-"f": 800
+"f": 700
+},
+{
+"r": "canta",
+"ad": "unisex siyah bel cantasi basic od waist 6pr",
+"rk": "siyah",
+"f": 700
 },
 {
 "r": "ust",
@@ -11669,27 +11393,15 @@
 },
 {
 "r": "aks",
-"ad": "frogskins s unisex beyaz gunes gozlugu",
-"rk": "beyaz",
-"f": 6400
+"ad": "yuvarlak gunes gozlugu",
+"rk": "kahve",
+"f": 900
 },
 {
 "r": "aks",
-"ad": "frogskins hybrid unisex siyah gunes gozlugu",
+"ad": "sun smart kare cerceveli gunes gozlugu",
 "rk": "siyah",
-"f": 10400
-},
-{
-"r": "aks",
-"ad": "6797c3 erkek siyah gunes gozlugu",
-"rk": "siyah",
-"f": 2600
-},
-{
-"r": "aks",
-"ad": "6871c1 unisex siyah gunes gozlugu",
-"rk": "siyah",
-"f": 2790
+"f": 900
 },
 {
 "r": "ust",
@@ -11978,15 +11690,15 @@
 },
 {
 "r": "aks",
-"ad": "kadin gri atki",
+"ad": "kadin antrasit atki",
 "rk": "gri",
-"f": 750
+"f": 400
 },
 {
 "r": "aks",
-"ad": "kadin yumusak dokulu baklava desenli puskullu uzun atki",
+"ad": "kadin sac orgu detayli yun karisimli boyunluk",
 "rk": "gri",
-"f": 750
+"f": 500
 },
 {
 "r": "ust",
@@ -12062,27 +11774,27 @@
 },
 {
 "r": "canta",
-"ad": "noelle acik kahve kadin omuz cantasi",
-"rk": "kahve",
-"f": 5879
-},
-{
-"r": "canta",
-"ad": "nolita kucuk taba kadin deri omuz cantasi",
-"rk": "kahve",
-"f": 17920
-},
-{
-"r": "canta",
-"ad": "kadin kahverengi omuz cantasi",
-"rk": "kahve",
-"f": 4479
-},
-{
-"r": "canta",
 "ad": "kahve kadin omuz cantasi",
 "rk": "kahve",
 "f": 1955
+},
+{
+"r": "canta",
+"ad": "vizon kadin omuz cantasi",
+"rk": "kahve",
+"f": 2550
+},
+{
+"r": "canta",
+"ad": "kadin suni deri fermuarli yarim ay omuz cantasi",
+"rk": "kahve",
+"f": 750
+},
+{
+"r": "canta",
+"ad": "kadin uzun sapli fermuarli ic cepli suni deri omuz cantasi",
+"rk": "kahve",
+"f": 750
 },
 {
 "r": "ust",
@@ -12146,27 +11858,27 @@
 },
 {
 "r": "canta",
-"ad": "camden mini siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 5799
-},
-{
-"r": "canta",
 "ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
 "rk": "siyah",
 "f": 650
 },
 {
 "r": "canta",
-"ad": "stacey mini siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 6300
-},
-{
-"r": "canta",
 "ad": "kadin suet siyah aksesuarli omuz cantasi",
 "rk": "siyah",
 "f": 3919
+},
+{
+"r": "canta",
+"ad": "fusion yng siyah omuz cantasi",
+"rk": "siyah",
+"f": 800
+},
+{
+"r": "canta",
+"ad": "kadin siyah omuz cantasi smple omz 6pr",
+"rk": "siyah",
+"f": 900
 },
 {
 "r": "ust",
@@ -12254,15 +11966,15 @@
 },
 {
 "r": "aks",
-"ad": "kadin kazayagi desenli puskullu uzun atki",
+"ad": "kadin siyah atki",
 "rk": "siyah",
-"f": 900
+"f": 200
 },
 {
 "r": "aks",
-"ad": "kahverengi logolu kadin atki",
-"rk": "kahve",
-"f": 2660
+"ad": "kadin siyah atki",
+"rk": "siyah",
+"f": 200
 },
 {
 "r": "tek",
@@ -12383,15 +12095,15 @@
 },
 {
 "r": "canta",
-"ad": "siyah play clutch clutch omuz cantasi",
-"rk": "siyah",
-"f": 18865
+"ad": "yesil kadin abiye canta",
+"rk": "yesil",
+"f": 300
 },
 {
 "r": "canta",
-"ad": "siyah kadin play clutch clutch el cantasi",
-"rk": "siyah",
-"f": 13524
+"ad": "beyaz kadin abiye canta",
+"rk": "beyaz",
+"f": 400
 },
 {
 "r": "tek",
@@ -12425,12 +12137,6 @@
 },
 {
 "r": "canta",
-"ad": "kadin siyah tasli portfoy canta",
-"rk": "siyah",
-"f": 3919
-},
-{
-"r": "canta",
 "ad": "payetli el cantasi",
 "rk": "siyah",
 "f": 1500
@@ -12439,13 +12145,19 @@
 "r": "canta",
 "ad": "siyah kadin abiye canta",
 "rk": "siyah",
-"f": 1700
+"f": 400
 },
 {
 "r": "canta",
 "ad": "siyah kadin abiye canta",
 "rk": "siyah",
-"f": 1530
+"f": 500
+},
+{
+"r": "canta",
+"ad": "kadin metal aksesuarli ayarlanabilir askili fermuarli tasli omuz cantasi",
+"rk": "siyah",
+"f": 1000
 },
 {
 "r": "tek",
@@ -12581,18 +12293,6 @@
 },
 {
 "r": "canta",
-"ad": "th monoplay bej kadin el cantasi",
-"rk": "bej",
-"f": 8854
-},
-{
-"r": "canta",
-"ad": "taylor mini taba kadin el cantasi",
-"rk": "kahve",
-"f": 4340
-},
-{
-"r": "canta",
 "ad": "kadin bej kol cantasi garni dty el 6fx",
 "rk": "bej",
 "f": 1500
@@ -12602,6 +12302,18 @@
 "ad": "siyah el cantasi",
 "rk": "siyah",
 "f": 1700
+},
+{
+"r": "canta",
+"ad": "taba el cantasi",
+"rk": "kahve",
+"f": 300
+},
+{
+"r": "canta",
+"ad": "kadin kroko gorunumlu metal aksesuarli mini el cantasi",
+"rk": "beyaz",
+"f": 300
 }
 ]
 },
@@ -12698,15 +12410,15 @@
 },
 {
 "r": "aks",
-"ad": "kadin yumusak dokulu baklava desenli puskullu uzun atki",
-"rk": "gri",
-"f": 750
-},
-{
-"r": "aks",
 "ad": "kadin antrasit atki",
 "rk": "gri",
 "f": 400
+},
+{
+"r": "aks",
+"ad": "kadin sac orgu detayli yun karisimli boyunluk",
+"rk": "gri",
+"f": 500
 },
 {
 "r": "ust",
@@ -12782,27 +12494,27 @@
 },
 {
 "r": "canta",
-"ad": "lindsey acik kahve kadin omuz cantasi",
+"ad": "kahve kadin omuz cantasi",
 "rk": "kahve",
-"f": 6860
+"f": 2125
 },
 {
 "r": "canta",
-"ad": "tjw city kahverengi kadin omuz cantasi",
+"ad": "kahve kadin omuz cantasi",
 "rk": "kahve",
-"f": 4829
+"f": 1530
 },
 {
 "r": "canta",
-"ad": "kadin deri taba omuz cantasi",
+"ad": "kadin suni deri fermuarli yarim ay omuz cantasi",
 "rk": "kahve",
-"f": 3919
+"f": 750
 },
 {
 "r": "canta",
-"ad": "taba kadin omuz cantasi",
+"ad": "kadin uzun sapli fermuarli ic cepli suni deri omuz cantasi",
 "rk": "kahve",
-"f": 2975
+"f": 750
 },
 {
 "r": "ust",
@@ -12866,18 +12578,6 @@
 },
 {
 "r": "canta",
-"ad": "grab d hobo s shoulder siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 11465
-},
-{
-"r": "canta",
-"ad": "dorothy siyah kadin omuz cantasi",
-"rk": "siyah",
-"f": 4999
-},
-{
-"r": "canta",
 "ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
 "f": 1700
@@ -12887,6 +12587,18 @@
 "ad": "siyah kadin omuz cantasi",
 "rk": "siyah",
 "f": 1530
+},
+{
+"r": "canta",
+"ad": "kadin kulplu suni deri buyuk hobo omuz cantasi",
+"rk": "siyah",
+"f": 650
+},
+{
+"r": "canta",
+"ad": "fusion yng siyah omuz cantasi",
+"rk": "siyah",
+"f": 800
 },
 {
 "r": "ust",
@@ -12962,12 +12674,6 @@
 },
 {
 "r": "aks",
-"ad": "kahverengi logolu kadin atki",
-"rk": "kahve",
-"f": 2660
-},
-{
-"r": "aks",
 "ad": "kadin atki ekose yumusak dokulu puskullu",
 "rk": "siyah",
 "f": 600
@@ -12980,9 +12686,15 @@
 },
 {
 "r": "aks",
-"ad": "kahverengi chunky orgu atki",
-"rk": "kahve",
-"f": 3500
+"ad": "kadin siyah atki",
+"rk": "siyah",
+"f": 200
+},
+{
+"r": "aks",
+"ad": "kadin siyah atki",
+"rk": "siyah",
+"f": 200
 },
 {
 "r": "tek",
@@ -13244,18 +12956,6 @@
 },
 {
 "r": "aks",
-"ad": "yesil lacivert atki",
-"rk": "lacivert/yesil",
-"f": 1528
-},
-{
-"r": "aks",
-"ad": "lacivert desenli atki",
-"rk": "lacivert",
-"f": 1528
-},
-{
-"r": "aks",
 "ad": "erkek lacivert akrilik atki",
 "rk": "lacivert",
 "f": 200
@@ -13265,6 +12965,18 @@
 "ad": "erkek cizgili uzun puskullu atki",
 "rk": "lacivert",
 "f": 560
+},
+{
+"r": "aks",
+"ad": "erkek lacivert atki",
+"rk": "lacivert",
+"f": 250
+},
+{
+"r": "aks",
+"ad": "lacivert atki",
+"rk": "lacivert",
+"f": 499
 },
 {
 "r": "ust",
@@ -13298,21 +13010,21 @@
 },
 {
 "r": "aks",
-"ad": "kahverengi logolu erkek atki",
-"rk": "kahve",
-"f": 2879
-},
-{
-"r": "aks",
 "ad": "bordo siyah cift tarafli atki",
 "rk": "siyah/kirmizi",
 "f": 749
 },
 {
 "r": "aks",
-"ad": "siyah logolu erkek atki",
+"ad": "erkek yesil atki",
+"rk": "yesil",
+"f": 200
+},
+{
+"r": "aks",
+"ad": "erkek atki baliksirti desenli puskul detayli",
 "rk": "siyah",
-"f": 3209
+"f": 644
 },
 {
 "r": "ust",
@@ -13394,9 +13106,9 @@
 },
 {
 "r": "aks",
-"ad": "erkek yun karisimli fitilli uzun atki",
+"ad": "erkek siyah atki",
 "rk": "siyah",
-"f": 700
+"f": 200
 },
 {
 "r": "aks",
@@ -13406,9 +13118,9 @@
 },
 {
 "r": "aks",
-"ad": "erkek siyah atki",
+"ad": "erkek ekoseli atki puskul detayli yumusak dokulu",
 "rk": "siyah",
-"f": 1000
+"f": 350
 },
 {
 "r": "ust",
@@ -13472,15 +13184,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek ekose desenli puskullu atki",
+"ad": "erkek antrasit atki",
 "rk": "gri",
-"f": 800
+"f": 200
 },
 {
 "r": "aks",
-"ad": "erkek ekoseli uzun puskullu atki",
+"ad": "erkek uzun basic puskullu atki",
 "rk": "gri",
-"f": 1050
+"f": 560
 }
 ]
 },
@@ -13564,30 +13276,6 @@
 "f": 2550
 },
 {
-"r": "canta",
-"ad": "fundamental m sports ba siyah unisex spor cantasi",
-"rk": "siyah",
-"f": 1700
-},
-{
-"r": "canta",
-"ad": "tiro siyah unisex spor cantasi jy7937",
-"rk": "siyah",
-"f": 1955
-},
-{
-"r": "canta",
-"ad": "challenger duffel m siyah spor cantasi",
-"rk": "siyah",
-"f": 2200
-},
-{
-"r": "canta",
-"ad": "fortaleza unisex 25 0 l siyah spor cantasi",
-"rk": "siyah",
-"f": 1680
-},
-{
 "r": "ust",
 "ad": "goodmove boxy spor tisort",
 "rk": "bej",
@@ -13637,27 +13325,9 @@
 },
 {
 "r": "canta",
-"ad": "at ess barrel kahve unisex spor cantasi",
-"rk": "kahve",
-"f": 1700
-},
-{
-"r": "canta",
-"ad": "all set 40 litre unisex lacivert yuzucu spor cantasi",
-"rk": "lacivert",
-"f": 3500
-},
-{
-"r": "canta",
-"ad": "undeniable 5 0 duffle xs siyah spor cantasi",
-"rk": "siyah",
-"f": 3190
-},
-{
-"r": "canta",
-"ad": "unisex siyah spor cantasi puma buzz small sports ba",
-"rk": "siyah",
-"f": 2474
+"ad": "spt unisex gri gunluk stil spor cantasi",
+"rk": "gri",
+"f": 1000
 },
 {
 "r": "ust",
@@ -13790,27 +13460,9 @@
 },
 {
 "r": "canta",
-"ad": "unisex siyah spor cantasi nike brasilia",
-"rk": "siyah",
-"f": 1799
-},
-{
-"r": "canta",
-"ad": "challenger m lacivert unisex spor cantasi",
-"rk": "lacivert",
-"f": 2125
-},
-{
-"r": "canta",
-"ad": "at essential barrel kadin kahverengi spor cantasi",
-"rk": "kahve",
-"f": 2200
-},
-{
-"r": "canta",
-"ad": "gym club 24l kadin siyah antrenman spor cantasi",
-"rk": "siyah",
-"f": 1999
+"ad": "spt unisex gri gunluk stil spor cantasi",
+"rk": "gri",
+"f": 1000
 },
 {
 "r": "ust",
@@ -13859,30 +13511,6 @@
 "ad": "in season tr 14 kadin siyah kosu ayakkabisi",
 "rk": "siyah",
 "f": 2250
-},
-{
-"r": "canta",
-"ad": "luxera unisex 21 0 l siyah spor cantasi",
-"rk": "siyah",
-"f": 2120
-},
-{
-"r": "canta",
-"ad": "puma challenger m sports bag siyah unisex spor cantasi",
-"rk": "siyah",
-"f": 2125
-},
-{
-"r": "canta",
-"ad": "challenger duffel m siyah spor cantasi",
-"rk": "siyah",
-"f": 2200
-},
-{
-"r": "canta",
-"ad": "at ess small sportsbag siyah kadin spor cantasi",
-"rk": "siyah",
-"f": 2295
 },
 {
 "r": "ust",
@@ -14168,15 +13796,15 @@
 },
 {
 "r": "aks",
-"ad": "erkek deri taba kemer",
+"ad": "kahve provoq 012 kahve erkek deri kemer",
 "rk": "kahve",
-"f": 599
+"f": 250
 },
 {
 "r": "aks",
-"ad": "taba desenli 100 deri klasik analin kemer",
+"ad": "kahve provoq 009 kahve erkek deri kemer",
 "rk": "kahve",
-"f": 558
+"f": 325
 },
 {
 "r": "aks",

@@ -6275,6 +6275,7 @@
     const P = renkPalet(), I_ = istekOku(kb.ist, src), gor = new Set(gordum().filter(e => e[1] !== kb.tz).map(e => e[0])), A = [], bakildi = new Set();
     I_.olm = kb.olm || []; I_.olmRk = kb.olmRk || 0; I_.tes = kb.tes || 0;
     const marka = new Set(kb.slotlar.filter(s => s.pc.mar).map(s => rolBul(s.pc)));   // markası yazılan parça yalnızca o markadan
+    const secili = s => { const l = slotListe(s, kb, src); return l[Math.min(Math.max(0, s.sec || 0), l.length - 1)]; }, enP = kb.butce > 0 ? Infinity : kb.slotlar.reduce((m, s) => GIYSI_ROL.test(rolBul(s.pc)) ? Math.max(m, +(secili(s) || {}).eff || 0) : m, 0);
     for (const r of [-1, .12, .3, .48, .66, .84, .96]) {
       if (r >= 0) await new Promise(c => setTimeout(c, 0));   // telefonda ekran donmasın
       if (!surer()) return null;
@@ -6282,7 +6283,10 @@
       for (const pc of r < 0 ? kb.slotlar.map(s => s.pc) : plan ? plan.parcalar : []) {
         const rol = rolBul(pc), an = pc.kategori + "|" + pc.arama; if (!YZ_SIRA.includes(rol) || bakildi.has(an) || (r >= 0 && marka.has(rol))) continue; bakildi.add(an);
         const s = { pc, kilit: false, u: "" }, S = kbMagaza(kb, s, src), l = slotListe(s, kb, src).filter(x => +x.eff > 0 && (r < 0 || !S || x.s === S)), yeni = l.filter(x => !gor.has(urunKod(x))), mag = {}; let n = 0;
-        for (const x of (yeni.length ? yeni : l).slice(0, 24)) {
+        let T = (yeni.length ? yeni : l).slice(0, 40);
+        // Aksesuar en pahalı giysiyi aşamaz (aksTavan): tavanın altındakiler aday olur, yarısı en uygun fiyatlılardan
+        if (AKS_ROL.test(rol) && enP < Infinity) { T = T.filter(x => x.eff <= enP); T = T.slice(0, 2).concat(T.slice(2).sort((a, b) => a.eff - b.eff)); }
+        for (const x of T.slice(0, 24)) {
           const kod = urunKod(x); if ((!S && (mag[x.s] = (mag[x.s] || 0) + 1) > 2) || A.some(a => a.kod === kod)) continue;
           A.push({ r: rol, pc, kod, ad: qAd(x).trim(), rk: P.map(e => e[0]).filter((e, i) => (x.rk || 0) & (1 << i)).join("/"), f: Math.round(+x.eff) }); if (++n >= 4) break; }
       }
@@ -6295,6 +6299,9 @@
     const R = new Set(); for (const a of sec) { if (rolCakisir(a.r, R)) return false; R.add(a.r); }
     if (!giyimTamam(R) || !R.has("ayak")) return false;
     const yaz = " " + norm(metin) + " ", ist = /\s[a-z]{2,}(la|le) (giy|ne |uy)|[iu]m var\s/.test(yaz) ? [] : parcalarBul(metin).map(p => p.kategori), istendi = pc => ist.includes(pc.kategori);   // "bej kabanım var": elindeki parça istenmiyor
+    // Çanta ya da aksesuar en pahalı giysiyi aşıyorsa (aksTavan) yerine tavanın altındaki aynı renk aday geçer; yoksa parça düşer
+    const tavan = kb.butce > 0 ? Infinity : sec.reduce((m, a) => GIYSI_ROL.test(a.r) ? Math.max(m, a.f) : m, 0);
+    sec.forEach((a, i) => { if (AKS_ROL.test(a.r) && a.f > tavan && !istendi(a.pc)) sec[i] = A.find(b => b.r === a.r && b.rk === a.rk && b.f <= tavan && b.pc.kategori === a.pc.kategori && !sec.includes(b)) || a; });
     const k2 = Object.assign({}, kb, { slotlar: sec.slice().sort((a, b) => YZ_SIRA.indexOf(a.r) - YZ_SIRA.indexOf(b.r)).map(a => ({ pc: a.pc, kilit: false, u: "", kod: a.kod })) });
     for (const s of kb.slotlar) if (istendi(s.pc) && !k2.slotlar.some(y => y.pc.kategori === s.pc.kategori)) { const r = rolBul(s.pc); if (rolCakisir(r, R)) return false; R.add(r); k2.slotlar.push(s); }
     let enP = 0; const urun = new Map();
