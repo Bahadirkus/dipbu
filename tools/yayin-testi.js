@@ -627,7 +627,9 @@ const kizErkekVeri = () => {
     const jean = x => x.p === "pantolon" && (x.g || []).join() === "erkek" && x.img && /jean|pantolon/i.test(x.n) && !/transparan|deniz|plaj/i.test(x.n), i1 = [];
     const a = await ac1(jean, HP, [{ id: "k1", ad: "Ali", k: "erkek", av: { t: "b".repeat(32), at: 1, cins: "erkek" } }], i1), dg = a.t.d.querySelector(".actionbar [data-av-urun]");
     bak("ürün sayfası: Kendinde gör düğmesi sepetin yanında, 2 jeton yazar", !!dg && /Kendinde gör2 jeton/.test(dg.textContent) && !!a.t.d.querySelector(".actionbar .it-sep"), dg ? dg.textContent : "düğme yok");
+    const jt = t => { const e = t.d.querySelector(".appbar .jt-pill"); return e ? e.textContent.trim() : "yok"; }, jt0 = jt(a.t);
     if (dg) await tikla(a.t, dg, 900);
+    bak("ürün sayfası: kalan jeton üstte yazar, Kendinde gör'den sonra kendiliğinden düşer", jt0 === "50" && jt(a.t) === "48", jt0 + " → " + jt(a.t));
     bak("ürün sayfası: dokununca yalnızca o ürün istenir, görsel pencerede açılır", i1.length === 1 && i1[0].avatar === "k1" && i1[0].tek && i1[0].tek.u === a.x.u && i1[0].tek.p === "pantolon" && !i1[0].urunler && /Ali üstünde/.test(yazi(a.t)) && !!a.t.d.querySelector("#sheet .mnk-f img") && !/Kombini kaydet/.test(yazi(a.t)), JSON.stringify(i1) + yazi(a.t));
     { const y = await sonucYakin(a.t); bak("ürün sayfası Kendinde gör: görsel iki parmakla büyür, bırakınca eski hâline döner", y === "1111", y); }
     bak("ürün sayfası Kendinde gör: JS hatası yok", a.t.hatalar.length === 0, a.t.hatalar.join(" · ")); a.t.w.close();
@@ -640,7 +642,8 @@ const kizErkekVeri = () => {
       bak("günün kombini, Kendinde gör: Kombini kaydet günün kombinini bu görselle kaydeder", k.length === 1 && k[0].slotlar.length === G.parcalar.length && /a{32}/.test((k[0].mnk || {}).resim || "") && /Kaydedildi/.test(yazi(t)), JSON.stringify(k).slice(0, 200));
       bak("günün kombini, Kendinde gör: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close(); }
     const i2 = [], b = await ac1(x => /^(corap|icgiyim|aksesuar|taki|pijama)$/.test(x.p) || /^ev/.test(x.p), HP, [], i2);
-    bak("ürün sayfası: uygun olmayan üründe Kendinde gör hiç yok", !!b.x && !!b.t.d.querySelector(".actionbar") && !b.t.d.querySelector("[data-av-urun]"), b.x && b.x.p + " " + b.x.n); b.t.w.close();
+    bak("ürün sayfası: uygun olmayan üründe Kendinde gör hiç yok", !!b.x && !!b.t.d.querySelector(".actionbar") && !b.t.d.querySelector("[data-av-urun]"), b.x && b.x.p + " " + b.x.n);
+    bak("ürün sayfası: Kendinde gör olmayan üründe jeton sayacı da yok", jt(b.t) === "yok", jt(b.t)); b.t.w.close();
     /* Depodan okunan mağaza (Slazenger): liste inmeden düğme yok; inince fotoğrafı olan üründe çıkar, olmayanda çıkmaz */
     { const tut = w => { const ek = w.Node.prototype.appendChild; w.Node.prototype.appendChild = function (e) { if (/gorsel\/eksik\.js/.test(e.src || "")) { w.EKSIK_EL = e; return e; } return ek.call(this, e); }; };
       const in_ = async (t, l) => { const e = t.w.EKSIK_EL; if (!e) return false; t.w.GORSEL_EKSIK = l; e.onload(); await bekle(400); return true; }, uygun = s => x => x.s === s && /^(tisort|ayakkabi|pantolon|sweat|mont)$/.test(x.p) && (x.g || []).join() === "erkek" && x.img, sla = uygun("slazenger");
@@ -652,14 +655,19 @@ const kizErkekVeri = () => {
       const h = await ac1(uygun("hatemoglu"), HP, [], [], tut), hv = () => !!h.t.d.querySelector("[data-av-urun]"), H = [hv(), !!h.t.w.EKSIK_EL]; if (h.t.w.EKSIK_EL) h.t.w.EKSIK_EL.onerror(); await bekle(300); H.push(hv());
       H.push(await in_(h.t, [new URL(h.x.img).toString()]), hv()); bak("ürün sayfası: Hatemoğlu'nda düğme fotoğraf listesi inmese de durur", H.join() === "true,true,true,true,false", (h.x ? h.x.n : "ürün bulunamadı") + " " + H); h.t.w.close(); }
     const i3 = [], c = await ac1(jean, HP, [{ id: "k1", ad: "Ayşe", k: "kadin", av: { t: "b".repeat(32), at: 1, cins: "kadin" } }, { id: "k2", ad: "Can", k: "cocuk" }], i3); await tikla(c.t, "[data-av-urun]", 700);
-    bak("ürün sayfası: ürüne uyan avatar yoksa önce avatar istenir, istek gitmez", i3.length === 0 && /Önce avatarını oluştur/.test(yazi(c.t)), yazi(c.t)); c.t.w.close();
+    bak("ürün sayfası: ürüne uyan avatar yoksa önce avatar istenir, istek gitmez", i3.length === 0 && /Önce avatarını oluştur/.test(yazi(c.t)), yazi(c.t));
+    { const K = (kalan, ek) => { c.t.w.DIPBU_TEST.hak.kaydet(Object.assign({}, HP, { manken: { kalan, sinir: 3, ek: 0, yenilenme: 0 } }, ek)); return jt(c.t); }, l = [K(3, { plus: false }), K(0, { plus: false }), K(50, { sinirsiz: true })];
+      await tikla(c.t, "#sheet [data-close-sheet]", 400); await tikla(c.t, ".appbar .jt-pill", 400);
+      bak("ürün sayfası: jeton sayacı Plus olmayanda, bitince (0) ve sınırsızda (∞) doğru; dokununca jeton ekranı", l.join() === "3,0,∞" && /Sınırsız jeton/.test(yazi(c.t)), l.join() + " | " + yazi(c.t).slice(0, 80)); }
+    c.t.w.close();
     const i5 = [], uyg = w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; };
     const n = await ac("/", kur(HP, [{ id: "k9", ad: "Ali", k: "erkek" }], i5, uyg)), nx = n.w.DEALS.find(jean), nid = nx && n.w.DIPBU_TEST.bil.pidOf(nx.u), yer = () => n.w.location.hash || n.w.location.href;
     n.w.location.hash = "#/dipbu?p=" + nid; await bekle(700); await n.durul(); await tikla(n, "[data-av-urun]", 700); await tikla(n, "#sheet [data-av-tekav]", 900); const y1 = yer();
     const sahte = n.d.createElement("button"); sahte.dataset.avAday = "0"; n.d.body.appendChild(sahte); await tikla(n, sahte, 1200); const y2 = yer();
     bak("ürün sayfası (uygulama): avatarı olmayan, ürüne uyan kişinin sayfasına gider; avatar oluşunca ürüne döner, jeton kendiliğinden harcanmaz", /kisi\/k9/.test(y1) && y2.includes("p=" + nid) && !!n.d.querySelector("[data-av-urun]") && i5.length === 0 && n.hatalar.length === 0, y1 + " → " + y2 + " " + n.hatalar.join(" · ")); n.w.close();
     const i4 = [], e = await ac1(jean, null, [], i4); await tikla(e.t, "[data-av-urun]", 1800); const e1 = yazi(e.t); await tikla(e.t, "#sheet [data-av-giris]", 400);
-    bak("ürün sayfası: girişsiz Plus bilgisini görür, giriş ekranına geçer, istek gitmez", i4.length === 0 && /Ürünü kendi avatarının üstünde/.test(e1), e1 + " | " + yazi(e.t)); e.t.w.close();
+    bak("ürün sayfası: girişsiz Plus bilgisini görür, giriş ekranına geçer, istek gitmez", i4.length === 0 && /Ürünü kendi avatarının üstünde/.test(e1), e1 + " | " + yazi(e.t));
+    bak("ürün sayfası: girişsizde jeton sayacı yok", jt(e.t) === "yok", jt(e.t)); e.t.w.close();
   } });
   /* iPhone uygulamasında klavye açıkken alttaki menü ekranın ortasında kalıyordu (25 Aralık 2026) */
   bolum(6, async () => {
@@ -690,6 +698,10 @@ const kizErkekVeri = () => {
     const urunde = async (S, ls) => { const t = await ac("/", kur(S, ls)), x = t.w.DEALS.find(jean); t.w.location.hash = "#/dipbu?p=" + t.w.DIPBU_TEST.bil.pidOf(x.u); await bekle(600); await t.durul(); return t; };
     { const S = { istek: [], hak: PL() }, t = await urunde(S, { "ir-uye": UY("ali"), "ir-hak": HK({ at: T0 }), "ir-kisiler": [{ id: "k1", ad: "Ali", k: "erkek", av }] }); await tikla(t, "[data-av-urun]", 900);
       bak("Plus başka cihazda alınmış, bu telefonun kaydı eski: kilit çıkmaz, Kendinde gör çalışır", S.istek.includes("/manken") && /Ali üstünde/.test(yazi(t)) && !/Dipbu Plus'a bak/.test(yazi(t)), yazi(t).slice(0, 200)); t.w.close(); }
+    { // 1 jetonu kalan Plus: sayı sıfırlanmaz, "bitti" denmez. Önbellekte bakiye yokken sayaç, bakiye gelince sayfa çizilmeden çıkar
+      const S = { istek: [], hak: PL({ manken: { kalan: 1, sinir: 100, ek: 0, yenilenme: T0 + 9e8 } }), manken: [429, { limit: true, tur: "manken", hata: "Jetonun bitti.", odeme: true }] }, t = await urunde(S, { "ir-uye": UY("ali"), "ir-kisiler": [{ id: "k1", ad: "Ali", k: "erkek", av }] });
+      const p = () => (t.d.querySelector(".appbar .jt-pill") || {}).textContent || "yok", p0 = p(); t.w.DIPBU_TEST.hak.kaydet(PL({ manken: { kalan: 5, sinir: 100, ek: 0, yenilenme: 0 } })); const p1 = p(); await tikla(t, "[data-av-urun]", 1200);
+      bak("Kendinde gör, 1 jeton kaldıysa: üstte 1 yazar, pencere kaç jeton gerektiğini söyler", p0 === "yok" && p1 === "5" && p() === "1" && /Kendinde gör 2 jeton, sende 1 jeton var/.test(yazi(t)) && !/Jetonun bitti/.test(yazi(t)), [p0, p1, p(), yazi(t).slice(0, 160)].join(" | ")); t.w.close(); }
     { const S = { istek: [], hak: HK() }, t = await urunde(S, { "ir-uye": UY("ali"), "ir-hak": HK({ at: T0, plusBitis: T0 - 9e8 }), "ir-kisiler": [{ id: "k1", ad: "Ali", k: "erkek", av }] }); await tikla(t, "[data-av-urun]", 900);
       bak("süresi bitmiş Plus: Kendinde gör istek göndermez, Plus'ı anlatır", !S.istek.includes("/manken") && /Dipbu Plus'a bak/.test(yazi(t)), yazi(t).slice(0, 200)); t.w.close(); }
     { const S = { istek: [], hak: PL(), manken: [404, { avatarYok: true, hata: "Bu kişinin avatarı yok." }] }, t = await urunde(S, { "ir-uye": UY("yeni"), "ir-hak": PL({ at: T0 }), "ir-kisiler": [{ id: "k1", ad: "Ali", k: "erkek", av }] }); await tikla(t, "[data-av-urun]", 1200);
