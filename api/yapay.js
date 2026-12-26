@@ -4,7 +4,8 @@
    yeniden sınanır. Görsel üretiminde (FLUX) yedek yoktur: görsel başı maliyet değişmemeli; yalnızca kapanma duyurusu izlenir. */
 export const YEDEK = {
   foto: ["@cf/meta/llama-4-scout-17b-16e-instruct"],
-  yazi: ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-4-26b-a4b-it"]
+  yazi: ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-4-26b-a4b-it"],
+  kur: ["@cf/google/gemma-4-26b-a4b-it"]   // karma kombin (api/kur.js); asıl model yavaşlarsa beklenmez, uygulama kuralların kombinini gösterir
 };
 export const kapandiMi = e => /\b(5028|5007|3042)\b|deprecated|no such model/i.test(String((e && e.message) || e));
 const KAPALI = new Map();   // bu sunucu kopyasının bildiği kapanmış modeller (bir saat sonra yeniden denenir): her istekte boşuna çağrılmaz
@@ -12,7 +13,8 @@ const oku = async (D, ad) => { try { return JSON.parse(await D.ayarOku(ad)) || {
 // Modelin cevabı: { response } ya da { choices: [{ message: { content } }] }
 export const yanit = r => r && (r.response !== undefined ? r.response : r.choices && r.choices[0] ? (r.choices[0].message || {}).content : r);
 // Düşünerek cevap veren modelde düşünme kapatılır; kapanmazsa cevap yarım kalmasın diye yer bırakılır
-export const ayarla = (m, o) => /gemma-4/.test(m) ? Object.assign({}, o, { max_tokens: o.max_tokens * 3, chat_template_kwargs: { enable_thinking: false } }) : o;
+export const ayarla = (m, o) => /gemma-4/.test(m) ? Object.assign({}, o, { max_tokens: o.max_tokens * 3, chat_template_kwargs: { enable_thinking: false } })
+  : /gpt-oss/.test(m) ? Object.assign({}, o, { max_tokens: Math.max(3000, o.max_tokens || 0), reasoning_effort: "low" }) : o;
 export const cagir = (env, m, o) => env.AI.run(m, ayarla(m, o));
 /* Fotoğrafta geciken cevap: uygulama 60 saniyede vazgeçer. Asıl model bu sürede cevap vermezse aynı istek yedeğe de gider, hangisi önce
    cevap verirse o kullanılır (yedek kapalıysa, sınavını geçmediyse ya da hata verirse asıl modelin cevabı beklenir). */
