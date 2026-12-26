@@ -163,3 +163,12 @@ Set adı `denetim` ile başlarsa `olcum.mjs` canlıdaki yolu izler: ürün foto�
 - `is: magaza`: her mağazadan 6 fotoğraf, Cloudflare'in ağından. `is: gunluk`: canlıdaki hataların sayımı. İkisi de model çağırmaz.
 - Slazenger, Worker'dan gelen her isteği 406 ile reddediyor (0/6), GitHub'dan geleni kabul ediyor (20/20). Bahadır'ın onayıyla (26 Aralık) fotoğrafları depodan okunur (`DEPO_MAGAZA`; sitede `DEPO_SUNUCU`). Mağaza orada da art arda 10 kez reddederse araç durur.
 - Filtre (3030) büyük marka amblemini geçirmiyor: 19 markalı üründen 8'i üç denemede de takıldı. İkinci denemeden sonra amblemsiz istenince 8'in 8'i, ayrıca yeni 23 ürünün 23'ü çıktı. Üç parçası da markalı kombin yine takılabiliyor (4'te 1). Set: `set-filtre.json`.
+
+## 26 Aralık 2026: model mi, girdi mi (4B ve 9B yan yana)
+
+- `set-model.json` (36 ürün/kombin, aynı girdi ve tohum): 4B'de 6, 9B'de 6 yanlış. 9B'nin üçü ve 4B'nin biri bizim kesimimizden: önü açık hırka, sweatshirt ve
+  gömlekte YOLOS'un en emin olduğu kutu içteki atletti; yarasa kol, kürk yaka ve yelekte ürün eksik ya da fazla kesiliyordu. Düzeltmeden sonra 4B 5, 9B 4.
+- `set-girdi.json` (m1-m10: "e" eski, "y" yeni maske, 4B): 5 yanlış → 0 (birinde fermuar çizilmedi).
+- `set-renk.json` (Koton, yalnız yakası ve kol bandı yeşil sweatshirt): kesim doğru, hata modelden. 4B 12 denemede 5 yanlış, 9B 12 denemede 0.
+  İşe yaramadı: düz ürün fotoğrafı (8'de 5 yanlış), renk yerlerini yazan iki istem cümlesi (8'de 1 ve 2, ama başka üründe yeni hata). İsteme eklenmedi.
+- Görsel başına: 4B ≈ $0,0013, 9B ≈ $0,0165 (12 kat). Süre: 4B 1,7-4 sn, 9B 2,2-4,6 sn.

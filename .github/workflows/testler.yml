@@ -65,7 +65,7 @@ jobs:
       - name: Ürün maskelerini al ("urun-maske" dalı)
         run: |
           rm -rf data/maske && mkdir -p data/maske
-          if git fetch -q --depth 1 origin urun-maske; then git archive FETCH_HEAD | tar -x -C data/maske; echo "maske: $(du -sh data/maske | cut -f1)"; else echo "urun-maske dalı yok; fotoğraflar olduğu gibi gider."; fi
+          if git fetch -q --depth 1 origin urun-maske; then git archive FETCH_HEAD | tar -x -C data/maske; rm -f data/maske/yontem.json; echo "maske: $(du -sh data/maske | cut -f1)"; else echo "urun-maske dalı yok; fotoğraflar olduğu gibi gider."; fi
       # Süzgeç dizini: katalogdaki bütün ürünlerin yalnızca süzmeye yarayan alanları, tek dosyada.
       # "Tüm ürünler"de süzgeç açılınca 220 dosya yerine bu dosya iner (tools/build-suzgec.js).
       - name: Süzgeç dizinini üret
