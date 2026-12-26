@@ -555,6 +555,7 @@ export class Manken extends DurableObject {
           if (!kip) break;
           const k = await kontrol(this.env, P.flat(), veri, urunR, f.sade); usd += k.usd; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
           if (kip !== "1" || !k.fark.length) break;
+          if (ust && k.fark.every(x => x.ne.join() === "renk")) break;   // yalnız tonu kaymış: üst model de düzeltemediyse gösterilir
           if (ust) { await this.ctx.storage.put("uymadi", Date.now()); kayit({ ok: false, uymadi: KN, cins: istek.cins, usd, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
             await sayac.say({ ucretsiz: fren ? deneme : 0 }); return { ok: false, durum: 503, usd, uymadi: 1, hata: UYMADI(istek.tek) }; }
         }
