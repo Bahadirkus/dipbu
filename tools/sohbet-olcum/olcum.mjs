@@ -7,6 +7,7 @@ const V = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "istek.json"
 if (process.env.FIYAT === "1") { const t = await (await fetch("https://developers.cloudflare.com/workers-ai/platform/pricing/index.md")).text(); t.split("\n").filter(l => /@cf\/.*(input|M )/i.test(l)).forEach(l => console.log("FIYAT " + l.slice(0, 220))); }
 for (const d of (process.env.DENE || "").split(/\s+/).filter(Boolean)) {
   if (d.startsWith("puan+")) { await (await import("./puanla.mjs")).puanla(d.slice(5)); continue; }
+  if (d.startsWith("cesit+")) { await (await import("./cesit.mjs")).cesit(d.slice(6)); continue; }
   const [g, m] = d.split("+"), sira = Object.keys(V.is).filter(k => k.startsWith(g + "|")), sn = []; let gir = 0, cik = 0, hatali = 0;
   await Promise.all(Array.from({ length: 4 }, async () => { for (let k; (k = sira.shift());) {
     const o = V.is[k], t0 = Date.now(); let j = null, hata = "";

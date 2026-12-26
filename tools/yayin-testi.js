@@ -2184,6 +2184,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       await kur(q, kim); if (y.d.querySelector("[data-aicev]")) { await tikY('[data-aicev^="cins|' + kim + '|"]', 600); await y.durul(); }
       bak("Yerel serbest mesaj: " + q + " · " + ad, !kb() && istek.length === nIst && sonM().tur === "urun" && uyar(sonM()), son()); }
     { const Q = y.w.DIPBU_TEST.ai.aiOku("5 bine kadar mont"); bak("Yerel serbest mesaj: \"5 bine kadar\" 5.000 TL'dir", Q.butce === 5000 && !Q.kombin, String(Q.butce)); }
+    { const O = y.w.DIPBU_TEST.ai.aiOku, a = O("65 yaşındayım, XL beden, oğlumun düğünü var kendime kombin"), b = O("oğluma düğün için kombin");
+      bak("Yerel serbest mesaj: \"oğlumun düğünü var kendime\" yetişkin, \"oğluma\" çocuktur", !/cocuk|erkek_c|kiz/.test(String(a.cins || "")) && !a.cocuk && b.cins === "cocuk", a.cins + "/" + a.cocuk + " · " + b.cins + "/" + b.cocuk); }
     await kur("ofis için kombin", "erkek");
     await yaz("gömleğin rengini açık mavi yapalım");
     bak("Yerel serbest değişiklik: gömleğin rengi mavi", kb().slotlar.some(s => s.pc.kategori === "gomlek" && s.pc.renk === "mavi"), kat() + " · " + son());

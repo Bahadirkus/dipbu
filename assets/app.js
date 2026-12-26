@@ -5015,7 +5015,7 @@
     // "Halı saha" bir spor etkinliğidir, ev ürünü (halı) değil
     const Q = qParse(String(text || "").replace(/hal[ıi]\s*saha/gi, " ")), t = " " + norm(text) + " ";
     // "kız çocuğum için" çocuktur (kadın değil); kız ya da erkek olduğu da okunur
-    const cocukMu = /\s(cocu[kg]|bebe[kg]|kizim|kizima|kizimiz|oglum|ogluma|oglumuz|yegen|torun)/.test(t);
+    const cocukMu = /\s(cocu[kg]|bebe[kg]|kizim|kizima|kizimiz|oglum|ogluma|oglumuz|yegen|torun)/.test(t) && !/\s(kendim[a-z]*|yasindayim|(kizim|oglum|yegenim|torunum)un dugun[a-z]*|(kizim|torunum|yegenim)in dugun[a-z]*)\s/.test(t);   // "oğlumun düğünü var kendime": çocuk değil, yazan kişi
     /* Kişi: açık sözcük (kadın, bayan, erkek, bay) ya da "için"/yönelme ekiyle yazılan yakın ("annem için", "babama").
        "Annemle", "sevgilimle" kullanıcının kendi kombinidir; eş ve sevgili kadın da erkek de olabilir (kişi sorulur); "abiye", "bayram" kişi değildir. */
     const KADIN_KIM = /\s(bayan|bayanlar|hanim|hanimlar|hanimefendi|kadin|kadinlar)(a|e|in|icin)?\s|\s(annem|ablam|teyzem|halam|yengem|anneannem|babaannem|kayinvalidem|kiz arkadasim|kiz kardesim)(\s+icin|e|a|in|i)\s/;
