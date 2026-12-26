@@ -2,7 +2,7 @@
    modelle; o da uymazsa görsel gösterilmez, hak düşmez. Sahte modelle; ağa çıkmaz, ücret yok.
        npm i --no-save miniflare@4 && node tools/kontrol-testi.mjs      (miniflare yoksa yalnız kurallar denenir) */
 import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
-import * as K from "../api/kontrol.js";
+import * as K from "../api/kontrol.js";  import { encode } from "../api/jpeg.js";
 const require = createRequire(import.meta.url), KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), oku = (...p) => fs.readFileSync(path.join(KOK, ...p), "utf8");
 const sonuc = []; const bak = (ad, ok, ay) => { sonuc.push(!!ok); console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : "  (" + JSON.stringify(ay) + ")")); };
 const sw = { rol: "ust", k: "sweat", ad: "Sweatshirt" }, T = o => ({ collar: "green", shoulder_top: "white", upper_arm: "green", forearm: "white", cuffs: "white", chest: "white", belly: "white", hem: "white", sleeve: "long", front: "closed pullover", pattern: "color blocks", graphic: "small logo", ...o });
@@ -25,20 +25,20 @@ bak("renk: yalnız ton farkı ayrı yazılır (üst model de düzeltemezse görs
 
 let MF; try { MF = require("miniflare"); } catch (e) { console.log("  atlandı  sunucu akışı (miniflare yok)"); }
 if (MF) {
-  const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]), disari = async r => new URL(r.url).hostname.endsWith("mncdn.com") ? new Response(JPG, { headers: { "content-type": "image/jpeg" } }) : new Response("yok", { status: 599 });
+  const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]), duz = (w, h) => Buffer.from(encode({ width: w, height: h, data: new Uint8Array(w * h * 4).fill(200) }, 80).data).toString("base64"), disari = async r => new URL(r.url).hostname.endsWith("mncdn.com") ? new Response(JPG, { headers: { "content-type": "image/jpeg" } }) : new Response("yok", { status: 599 });
   /* Sahte model. Ürün adı: IYI → ilk görsel uyar · IKI → ikincisi · UST → yalnız üst model · HIC → hiçbiri · BOZUK → kontrol modeli cevap vermez */
   const giris = { type: "ESModule", path: path.join(KOK, "api", "__k.js"), contents: `
 import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Defter, Avatar, Bildirim };
-const G = new Uint8Array([255, 216, 255, 224, 9, 9, 9, 9]), S = { cizim: [], tohum: [], soru: 0, mod: "" }, T = ${JSON.stringify(T())};
-const IM = () => { const o = { transform: () => o, draw: () => o, output: async () => ({ response: () => new Response(G) }) }; return o; };
+const ac = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), G = ac("${duz(504, 504)}"), C = ac("${duz(576, 768)}"), S = { cizim: [], tohum: [], soru: 0, mod: "", donusum: 0 }, T = ${JSON.stringify(T())};
+const IM = () => { const o = { transform: () => o, draw: () => o, output: async () => (S.donusum++, { response: () => new Response(G) }) }; return o; };
 const AI = { async run(m, o) {
-  if (o.multipart) { const F = await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData(); S.cizim.push(/9b/.test(m) ? "9" : "4"); S.tohum.push(F.get("seed")); return { image: btoa(String.fromCharCode(...G)) }; }
+  if (o.multipart) { const F = await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData(); S.cizim.push(/9b/.test(m) ? "9" : "4"); S.tohum.push(F.get("seed")); return { image: btoa(C.reduce((a, x) => a + String.fromCharCode(x), "")) }; }
   S.soru++; const t = o.messages[0].content[0].text, usage = { prompt_tokens: 500, completion_tokens: 100 }; if (S.mod === "BOZUK") throw new Error("model yok");
   const n = S.cizim.length, uyar = S.mod === "IYI" || S.mod === "IKI" && n >= 2 || S.mod === "UST" && n >= 3;
   return { response: JSON.stringify(/Shop photo/.test(t) || uyar ? T : { ...T, shoulder_top: "green" }), usage }; } };
 const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "KONTROL" ? S.kip : k === "IMAGES" ? { input: IM, info: async () => ({ width: 768, height: 1024 }) } : t[k] });
 export class MankenT extends Manken { constructor(c, e) { super(c, E(e)); } }
-export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.pathname === "/__k") { S.mod = u.searchParams.get("m"); S.kip = u.searchParams.get("kip"); S.cizim = []; S.tohum = []; S.soru = 0; return new Response("{}"); } if (u.pathname === "/__s") return Response.json(S); return W.fetch(r, E(env), ctx); } };` };
+export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.pathname === "/__k") { S.mod = u.searchParams.get("m"); S.kip = u.searchParams.get("kip"); S.cizim = []; S.tohum = []; S.soru = 0; S.donusum = 0; return new Response("{}"); } if (u.pathname === "/__s") return Response.json(S); return W.fetch(r, E(env), ctx); } };` };
   const mf = new MF.Miniflare({ modules: [giris, ...fs.readdirSync(path.join(KOK, "api")).filter(x => x.endsWith(".js")).map(ad => ({ type: "ESModule", path: path.join(KOK, "api", ad), contents: oku("api", ad) }))], modulesRoot: path.join(KOK, "api"), compatibilityDate: "2026-08-01", outboundService: disari,
     durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "MankenT"], ["DEFTER", "Defter"], ["AVATAR", "Avatar"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])), bindings: { GIRISSIZ_HAFTA: "3", MANKEN_GUNLUK: "150" } });
   try {
@@ -53,6 +53,7 @@ export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.path
     const e = await dene("HIC", "1", 1); bak("uymayan kombin hemen yeniden istenince baştan üç kez çizilmez", e.st === 503 && e.c === "" && e.kalan === d.kalan, e);
     const g = await dene("BOZUK"); bak("kontrol modeli cevap vermezse görsel engellenmez, bugünkü gibi verilir", g.st === 200 && g.c === "4", g);
     const h = await dene("HIC", ""); bak("kontrol kapalıyken bugünkü akış: tek çizim, model sorusu yok", h.st === 200 && h.c === "4" && h.s.soru === 0, h);
+    bak("kontrol yeni görsel küçültmesi harcamaz (Cloudflare aylık sınırı)", a.s.donusum === h.s.donusum && b.s.donusum === h.s.donusum, [a.s.donusum, b.s.donusum, h.s.donusum]);
     const i = await dene("HIC", "olc"); bak("yalnız ölçüm kipinde görsel verilir, yeniden çizilmez", i.st === 200 && i.c === "4" && i.s.soru === 4, i);
   } finally { await mf.dispose(); }
 }

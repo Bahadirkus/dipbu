@@ -32,7 +32,7 @@ import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
 import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
-import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi } from "./renk.js"; import { decode } from "./jpeg.js";
+import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi } from "./renk.js"; import { coz, kes, bolge } from "./kes.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "15";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (15: önü açık hırka, sweatshirt, gömlek ve kürk yakada maske düzeldi; 14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
@@ -385,19 +385,21 @@ async function pano(env, l, kirp, butun) {   // butun: kesilmeden, eski yol (flu
   r.forEach((x, i) => { t = t.draw(env.IMAGES.input(x.body).transform({ width: w, height: h, fit: "pad", background: "#ffffff" }), { left: i % 2 ? 4 + w + g : 4, top: i >= 2 ? 4 + h + g : 4 }); });
   return bayt((await t.output(opt)).response());
 }
+// Panoda i. ürünün hücresi (yukarıdaki dizilişle aynı; n: panodaki resim sayısı)
+export const hucreYeri = (b, n, i, aks) => { if (n === 1) return { b, x: 0, y: 0, w: PANO, h: PANO }; const g = aks ? (n === 2 ? 48 : 32) : b.maskeli ? 24 : 0, w = Math.floor((PANO - 8 - g) / 2), h = n > 2 ? w : PANO - 8; return { b, x: i % 2 ? 4 + w + g : 4, y: i >= 2 ? 4 + h + g : 4, w, h }; };
 /* Çizim sonrası kontrol (api/kontrol.js; Bahadir, 26 Aralık 2026): görsel gösterilmeden ürün fotoğrafıyla karşılaştırılır. Uymuyorsa yeniden çizilir, son
    deneme üst modelle (KONTROL_SON); o da uymazsa görsel gösterilmez, hak geri verilir. Modele yalnız çenenin altı gider, hiçbir şey saklanmaz. */
 const UYMADI = tek => (tek ? "Bu ürünü" : "Bu kombini") + " doğru çizemedik. Jetonun düşmedi, başka bir " + (tek ? "ürünle" : "kombinle") + " dene.";
 export const MODEL_KONTROL = "@cf/google/gemma-4-26b-a4b-it", MODEL_KONTROL_SON = "@cf/black-forest-labs/flux-2-klein-9b", UYMADI_BEKLE = 12 * 36e5;
 const veriAdres = b => { let x = ""; for (let i = 0; i < b.length; i += 8192) x += String.fromCharCode(...b.subarray(i, i + 8192)); return "data:image/jpeg;base64," + btoa(x); };
-async function kontrol(env, l, veri, urunR, sade) {
-  const o = { usd: 0, fark: [], okunmaz: 0 }, m = env.MODEL_KONTROL || MODEL_KONTROL, sorgu = async q => { const r = await cagir(env, m, q); o.usd += metinUsd(m, r) || 0; return yanit(r); };
+// hucre(u): ürünün modele giden panodaki yeri { b: pano, x, y, w, h }. Yeni küçültme yapılmaz (api/kes.js)
+async function kontrol(env, l, veri, urunR, sade, hucre) {
+  const o = { usd: 0, fark: [], okunmaz: 0 }, m = env.MODEL_KONTROL || MODEL_KONTROL, acik = new Map(), ac = b => { if (!acik.has(b)) acik.set(b, coz(b)); return acik.get(b); }, sorgu = async q => { const r = await cagir(env, m, q); o.usd += metinUsd(m, r) || 0; return yanit(r); };
   try {
-    const b = await env.IMAGES.info(akis(veri)), kes = async u => { const [us, al, ya] = yer(u.rol), yan = Math.round(b.width * ya);
-      return await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 504, height: 640, fit: "contain", background: "#ffffff" }).output({ format: "image/jpeg", quality: 92 })).response()); };
-    const urun = u => urunR.get(u.img) || (urunR.set(u.img, pano(env, [u], 0, 0)), urunR.get(u.img)), G = new Map(), gor = u => G.get(u) || (G.set(u, kes(u)), G.get(u));
-    const f = await kontrolEt(l, u => urun(u).then(veriAdres), u => gor(u).then(veriAdres), sorgu, sade,
-      async u => l.length > 1 && l.some(y => y.rol === "dis" || y.rol === "ceket") && u.rol === "ust" ? false : kaydi(renkOlc(decode(await urun(u), { useTArray: true }), decode(await gor(u), { useTArray: true }), u.rol))); o.fark = f.slice(); o.okunmaz = f.okunmaz;
+    const cikti = coz(veri), G = new Map(), gor = u => { if (!G.has(u)) G.set(u, bolge(cikti, yer(u.rol))); return G.get(u); };
+    const urun = u => { if (!urunR.has(u)) { const h = hucre(u); urunR.set(u, kes(ac(h.b), h.x, h.y, h.w, h.h)); } return urunR.get(u); };
+    const f = await kontrolEt(l, async u => veriAdres(urun(u).jpeg), async u => veriAdres(gor(u).jpeg), sorgu, sade,
+      u => l.length > 1 && l.some(y => y.rol === "dis" || y.rol === "ceket") && u.rol === "ust" ? false : kaydi(renkOlc(urun(u).px, gor(u).px, u.rol))); o.fark = f.slice(); o.okunmaz = f.okunmaz;
   } catch (e) { o.hata = String((e && e.message) || e).slice(0, 120); }   // kontrol çalışmazsa görsel engellenmez, bugünkü gibi gösterilir
   return o;
 }
@@ -553,7 +555,7 @@ export class Manken extends DurableObject {
           catch (e) { usd += bu * ((e && e.isaret) || 0); throw e; }
           usd += bu * f.deneme; deneme += f.deneme; veri = await jpegYap(this.env, f.veri);
           if (!kip) break;
-          const k = await kontrol(this.env, P.flat(), veri, urunR, f.sade); usd += k.usd; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
+          const k = await kontrol(this.env, P.flat(), veri, urunR, f.sade, u => { const p = P.findIndex(l => l.includes(u)); return hucreYeri(panoB[p], P[p].length + (yuz && p === yy.i ? 1 : 0), P[p].indexOf(u), P[p].some(y => aksMi(y.rol))); }); usd += k.usd; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
           if (kip !== "1" || !k.fark.length) break;
           if (ust && k.fark.every(x => x.ne.join() === "renk")) break;   // yalnız tonu kaymış: üst model de düzeltemediyse gösterilir
           if (ust) { await this.ctx.storage.put("uymadi", Date.now()); kayit({ ok: false, uymadi: KN, cins: istek.cins, usd, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
