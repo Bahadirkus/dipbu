@@ -390,13 +390,13 @@ async function pano(env, l, kirp, butun) {   // butun: kesilmeden, eski yol (flu
 const UYMADI = tek => (tek ? "Bu ürünü" : "Bu kombini") + " doğru çizemedik. Jetonun düşmedi, başka bir " + (tek ? "ürünle" : "kombinle") + " dene.";
 export const MODEL_KONTROL = "@cf/google/gemma-4-26b-a4b-it", MODEL_KONTROL_SON = "@cf/black-forest-labs/flux-2-klein-9b", UYMADI_BEKLE = 12 * 36e5;
 const veriAdres = b => { let x = ""; for (let i = 0; i < b.length; i += 8192) x += String.fromCharCode(...b.subarray(i, i + 8192)); return "data:image/jpeg;base64," + btoa(x); };
-async function kontrol(env, l, veri, urunR) {
+async function kontrol(env, l, veri, urunR, sade) {
   const o = { usd: 0, fark: [], okunmaz: 0 }, m = env.MODEL_KONTROL || MODEL_KONTROL, sorgu = async q => { const r = await cagir(env, m, q); o.usd += metinUsd(m, r) || 0; return yanit(r); };
   try {
     const b = await env.IMAGES.info(akis(veri)), kes = async u => { const [us, al, ya] = yer(u.rol), yan = Math.round(b.width * ya);
       return veriAdres(await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 504, height: 640, fit: "contain", background: "#ffffff" }).output({ format: "image/jpeg", quality: 92 })).response())); };
     const urun = u => urunR.get(u.img) || (urunR.set(u.img, pano(env, [u], 0, 0).then(veriAdres)), urunR.get(u.img));
-    const f = await kontrolEt(l, urun, kes, sorgu); o.fark = f.slice(); o.okunmaz = f.okunmaz;
+    const f = await kontrolEt(l, urun, kes, sorgu, sade); o.fark = f.slice(); o.okunmaz = f.okunmaz;
   } catch (e) { o.hata = String((e && e.message) || e).slice(0, 120); }   // kontrol çalışmazsa görsel engellenmez, bugünkü gibi gösterilir
   return o;
 }
@@ -420,7 +420,7 @@ async function flux(env, prompt, girdiler, tohum, yedek, amblem, model) {
       const cik = await env.AI.run(model || env.MODEL_MANKEN || MODEL_MANKEN, { multipart: { body: fr.body, contentType: fr.headers.get("content-type") } });
       const s = cik && (cik.image || (cik.result && cik.result.image));
       if (!s) throw new Error("bos cikti");
-      return { veri: b64(String(s).replace(/^data:[^,]+,/, "")), deneme: d + 1 };
+      return { veri: b64(String(s).replace(/^data:[^,]+,/, "")), deneme: d + 1, sade: !amblem && isaret > 0 };   // sade: ürün amblemsiz istendi, baskısının olmaması hata sayılmaz
     } catch (e) {
       son = e; const f = /3030|flagged/i.test(String((e && e.message) || e)); if (f) isaret++;
       try { e.isaret = isaret; } catch (x) {}
@@ -552,7 +552,7 @@ export class Manken extends DurableObject {
           catch (e) { usd += bu * ((e && e.isaret) || 0); throw e; }
           usd += bu * f.deneme; deneme += f.deneme; veri = await jpegYap(this.env, f.veri);
           if (!kip) break;
-          const k = await kontrol(this.env, P.flat(), veri, urunR); usd += k.usd; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
+          const k = await kontrol(this.env, P.flat(), veri, urunR, f.sade); usd += k.usd; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
           if (kip !== "1" || !k.fark.length) break;
           if (ust) { await this.ctx.storage.put("uymadi", Date.now()); kayit({ ok: false, uymadi: KN, cins: istek.cins, usd, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
             await sayac.say({ ucretsiz: fren ? deneme : 0 }); return { ok: false, durum: 503, usd, uymadi: 1, hata: UYMADI(istek.tek) }; }

@@ -85,7 +85,7 @@ const biri = async x => {
     const parca = [{ input: await sharp(Buffer.from(f.veri)).resize(390, 520).toBuffer(), left: 0, top: 0 }];
     for (let i = 0; i < B.length; i++) parca.push({ input: await sharp(Buffer.from(B[i])).resize(256, 256).toBuffer(), left: 394 + (i >> 1) * 260, top: (i % 2) * 260 });
     const j = await sharp({ create: { width: 914, height: 520, channels: 3, background: "#ffffff" } }).composite(parca).jpeg({ quality: 72 }).toBuffer();
-    console.log("SONUC " + x.id + " deneme " + f.deneme);
+    console.log("SONUC " + x.id + " deneme " + f.deneme + (f.sade ? " sade" : ""));
     if (x.tam) { const t = (await sharp(Buffer.from(f.veri)).resize(600, 800).jpeg({ quality: 82 }).toBuffer()).toString("base64"); for (let i = 0; i < t.length; i += 6000) console.log("TAM " + x.id + " " + t.slice(i, i + 6000)); }   // set'te "tam": 1 → büyük görsel de
     const b = j.toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log("IMG " + x.id + " " + b.slice(i, i + 6000));
   } catch (e) { console.log("HATA " + x.id + " " + String((e && e.message) || e).slice(0, 200) + (e && e.urun ? " · " + e.urun.img : "")); }
