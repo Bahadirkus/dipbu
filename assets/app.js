@@ -4819,7 +4819,7 @@
     }).filter(Boolean);   // uygun ürünü olmayan parça kaydedilmez
   function kombinKaydet(kb) {
     const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(), slotlar = kbSlotlar(kb, src);
-    if (!slotlar.some(s => s.n)) { toast("Ürünler yüklenince kaydedebilirsin"); return false; }
+    if (kb.yz || !slotlar.some(s => s.n)) { toast("Ürünler yüklenince kaydedebilirsin"); return false; }
     const eski = kb.kid && KOMBINLER.find(k => k.id === kb.kid);
     const kayit = { id: eski ? eski.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: kb.baslik || "Kombinim", cins: kb.cins || "", butce: kb.butce || 0, ortam: kb.ortam || "", k: kb.k || "", cc: kb.cc || "", at: Date.now(), slotlar };
     if (mnkHazir(kb, mankenUrunleri(kb, src))) kayit.mnk = kb.mnk;   // bu ürünlerle üretilmiş manken görseli kayıtla birlikte
@@ -9773,6 +9773,7 @@
     if (d.tumdaha !== undefined && SECL && SECL.tum) { SECL.tum.n += 24; secTumCiz(); return; }
     if (AI.kb && (d.tumsecim || d.kskilit || d.kssil || d.ksgec || d.ksdeg || d.kssec || d.ksekle || d.kskaristir !== undefined || d.kskaydet !== undefined || d.ksbutce !== undefined)) {
       const kb = AI.kb, rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
+      if (d.kskaydet === undefined) kb.yz = 0;   // seçim sürerken panoda yapılan değişiklik kuralların kombinine uygulanır
       if (d.kskilit) { const sl = kb.slotlar[+d.kskilit]; if (sl) { sl.kilit = !sl.kilit; toast(sl.kilit ? "Parça kilitlendi; karıştırınca kalır" : "Kilit açıldı"); } }
       else if (d.kssil) { kb.slotlar.splice(+d.kssil, 1); closeSheet(); }
       else if (d.ksgec) { const [i, y] = d.ksgec.split("|").map(Number), sl = kb.slotlar[i], n = sl ? slotListe(sl, kb, src).length : 0; if (n) { sl.sec = ((sl.sec || 0) + y + n) % n; sl.u = ""; } }
@@ -9808,6 +9809,7 @@
     }
     if (d.uygIndir !== undefined) { hakOlay("uyg_indir", { deger: d.uygIndir === "android" ? 2 : 1 }); track("app_download_click", { magaza: d.uygIndir }); return; }   // bağlantı kendisi açılır
     if (d.kspaylas !== undefined && AI.kb) {
+      if (AI.kb.yz) { toast("Ürünler yüklenince paylaşabilirsin"); return; }
       const kb = AI.kb, rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
       kombinPaylas(kb, kb.slotlar.map(sl => { const l = slotListe(sl, kb, src), x = l[Math.min(sl.sec || 0, Math.max(0, l.length - 1))], tt = x && katCoz(x);
         return tt ? { pc: sl.pc, u: tt.u, n: tt.n, b: tt.b, f: tt.eff } : { pc: sl.pc, u: sl.u || "" }; }));
