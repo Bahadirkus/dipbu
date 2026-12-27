@@ -1,5 +1,5 @@
 """python3 kirp.py <çalışma klasörü>: manken görselini tam ekrana uzatır (manken-tam.png), her ürünün en uygun fotoğrafını seçip şeridini keser (s-i.jpg, 1080 px en).
-Ürünün i-0.jpg (mağazanın ilk fotoğrafı), i-1.jpg … fotoğraflarından mankensiz, bütünüyle görünen ilk kare seçilir; yoksa boydan manken karesinden kesilir."""
+Ürünün i-0.jpg (mağazanın ilk fotoğrafı), i-1.jpg … fotoğraflarından mankensiz, bütünüyle görünen ilk kare seçilir; yoksa boydan manken karesinden, o da yoksa manken.jpg'den kesilir."""
 import sys,json,glob,os,numpy as np
 from PIL import Image,ImageFilter
 K=sys.argv[1]+'/';V=json.load(open(K+'veri.json'))
@@ -25,11 +25,17 @@ for i,x in enumerate(V['urunler']):
     sec=next(((p,d) for p,d in D if urun_mu(d,x['rol'])),None);tur='ürün'
     if not sec:
         sec=next(((p,d) for p,d in D if d and d['acik'] and d['y1']<d['a'].shape[0]*.985 and 2<d['boy']<4.5),None);tur='boydan'
-        if not sec:sys.exit(f"HATA: {x['ad']}: uygun fotoğraf yok")
-        d=sec[1];p={'dis':(.125,.55),'ust':(.135,.48),'alt':(.42,.95)}.get(x['rol'],(.9,1));B=d['y1']-d['y0'];y0,y1=d['y0']+B*p[0],d['y0']+B*p[1];c=np.where(d['m'][int(y0):int(y1)].mean(0)>.2)[0];d.update(y0=y0,y1=y1,x0=c[0],x1=c[-1])
+        if not sec:   # mağazada uygun fotoğraf yok: parça, kombinle uyuştuğu doğrulanmış manken görselinden kesilir
+            d=incele(K+'manken.jpg');tur='manken'
+            if not(d and 1.8<d['boy']<4.5):sys.exit(f"HATA: {x['ad']}: uygun fotoğraf yok")
+            sec=(K+'manken.jpg',d)
+        d=sec[1];p={'dis':(.125,.55),'ust':(.135,.48),'alt':(.42,.95)}.get(x['rol'],(.9,1));p=(.16,p[1]) if tur=='manken' and x['rol'] in('dis','ust') else p
+        if x['rol']=='alt' and d['m'][d['y0']:d['y0']+int((d['y1']-d['y0'])*.08)].any(0).sum()>.5*(d['x1']-d['x0']):p=(.02,.6)   # kare baştan değil belden başlıyor
+        B=d['y1']-d['y0'];y0,y1=d['y0']+B*p[0],d['y0']+B*p[1];c=np.where(d['m'][int(y0):int(y1)].mean(0)>.2)[0];d.update(y0=y0,y1=y1,x0=c[0],x1=c[-1])
     d=sec[1];a=d['a'];h,w=a.shape[:2];gen,yuk=d['x1']-d['x0'],d['y1']-d['y0'];son=T>H
     if x['rol'] in('ayak','canta'):yer=H+(120 if son else 0);o=min(500/gen,yer*.9/yuk);u=d['y0']-(yer-yuk*o)/2/o
     else:o=min(H*1.75,540)/gen*(.72 if x['rol']=='alt' else 1);u=d['y0']-H*.09/o if tur=='ürün' else d['y0']
-    a=a*(244/np.maximum(1,d['z']));cx=(d['x0']+d['x1'])/2;ox=725;gx,gy,gw,gh=round(cx-ox/o),round(u),round(1080/o),round(T/o)
+    if tur!='manken':a=a*(244/np.maximum(1,d['z']))   # manken görselinin rengi değişmesin
+    cx=(d['x0']+d['x1'])/2;ox=725;gx,gy,gw,gh=round(cx-ox/o),round(u),round(1080/o),round(T/o)
     a=np.pad(a,((max(0,-gy),max(0,gy+gh-h)),(max(0,-gx),max(0,gx+gw-w)),(0,0)),mode='edge');gx=max(0,gx);gy=max(0,gy)
     Image.fromarray(a[gy:gy+gh,gx:gx+gw].clip(0,255).astype('u1')).resize((1080,T),Image.LANCZOS).save(f'{K}s-{i}.jpg',quality=95);print(' ',x['ad'],'|',tur,os.path.basename(sec[0]),'ölçek %.2f'%o)
