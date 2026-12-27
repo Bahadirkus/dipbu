@@ -15,7 +15,8 @@ is:
 - urun: kombin değil, tek bir ürün türüne bakmak istiyor ("3000 tl altı siyah bot", "siyah topuklu bakıyorum"). Panelde kombin varken "ayakkabı siyah olsun" urun değil degistir'dir.
 - diger: alışverişle ilgisiz.
 kisi: kıyafeti giyecek kişi. Son mesajda yazıyorsa: kadin, erkek, kiz (kız çocuk), oglan (erkek çocuk), cocuk (cinsiyeti yazılmamış). 16 yaş ve üstü çocuk yetişkindir. Yazmıyorsa belirsiz. "Sevgilimle, arkadaşlarla gidiyorum" diyen kendisi giyer: belirsiz. "Eşime/eşim için": paneldeki kişinin karşı cinsi.
-yer: kombinin yeri ya da günü, en yakın olan: iş görüşmesi, toplantı, ofis, düğün, nişan, kına, mezuniyet, cenaze, akşam yemeği, randevu, doğum günü, bayram, konser, parti, yılbaşı, okul, günlük, hafta sonu, seyahat, tatil, plaj, spor, koşu, yoga, maç, kamp, kayak, evde rahat, hediye. Yazmıyorsa boş. Mevlit, taziye: cenaze. Sinema, buluşma: randevu. Gezi: seyahat.
+yer, butce, beden, yas, magaza, mevsim: YALNIZ son mesajda yazıyorsa doldur; panelde ya da önceki mesajlarda olanı tekrarlama.
+yer: kombinin yeri ya da günü, en yakın olan: iş görüşmesi, toplantı, ofis, düğün, nişan, kına, mezuniyet, cenaze, akşam yemeği, randevu, doğum günü, bayram, konser, parti, yılbaşı, okul, günlük, hafta sonu, seyahat, tatil, plaj, spor, koşu, yoga, maç, kamp, kayak, evde rahat, hediye (yalnız hediye alacaksa). Yazmıyorsa boş. Mevlit, taziye: cenaze. Sinema, buluşma: randevu. Gezi: seyahat.
 stil: istenen genel hava: sade, rahat, şık, spor, klasik, sokak, genç. Yalnız bütün kombin için söylendiyse.
 mevsim: kis, ilkbahar, yaz, sonbahar; yazdıysa ya da belliyse (soğuk, üşürüm: kis), yoksa boş.
 renkli: renkli, canlı istiyorsa true. renk: bütün kombin için istenen renk ("siyah ağırlıklı": siyah).
@@ -23,7 +24,7 @@ ucuz: daha uygun fiyat, ucuz, "param az" diyorsa true. butce: yazılan toplam tu
 beden: yazılan bedenler ("L", "42", ayakkabı için "39 numara"). yas: çocuğun yaşı, yoksa 0. magaza: yazılan mağaza ya da marka (ek almadan: koton, flo).
 istemez: bütün kombinde istenmeyen parça, renk ya da özellik ("takım elbise", "siyah", "topuklu", "payetli").
 hepsi: true: kombini beğenmedi, başkasını istiyor ("beğenmedim", "farklı yap", "gerisini değiştir").
-parcalar: yalnız mesajda sözü geçen parçalar. Her biri:
+parcalar: yalnız son mesajda değişmesi, kalması, eklenmesi ya da çıkması istenen parçalar (yalnız bedeni yazılan parça girmez). Her biri:
 - parca: paneldeki parçanın adı ya da türü: üst, alt, elbise, ayakkabı, çanta, mont, ceket, küpe, atkı, şapka... "Üstü, üstteki" üst; "altı" alt.
 - islem: degistir (rengi, türü, özelliği değişsin ya da başkası gelsin) | ekle (panelde yok, eklensin) | cikar (kombinden çıksın: "çanta olmasın", "çantayı çıkar") | kalsin (aynen dursun: "kalsın", "beğendim").
 - tur: istenen belli tür (sneaker, babet, bot, etek, gömlek, jean, kumaş pantolon, sweatshirt); "pantolon yerine etek": parca pantolon, tur etek. Yoksa boş.

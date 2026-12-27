@@ -5662,7 +5662,7 @@
     if (!is.length) return "";
     is.forEach(o => { const w = o.w, j = w.findIndex(k => /^(acik|koyu)$/.test(k)), haric = /\sharic\s/.test(" " + w.join(" ") + " ");
       o.kal = w.some(k => KAL.test(k)) || (haric && /degis/.test(tn)); if (haric && o.kal && !genel.some(g => GERI.test(" " + g + " "))) genel.push("gerisi degistir");
-      if (j >= 0 && !renkKelime(w[j + 1]) && !/^(onu|topugu|burnu|yakasi|sirti|omzu|arkasi)$/.test(w[j - 1] || "") && !parcalarBul(w[j + 1] || "").length) o.ton = w[j] === "acik" ? "açık" : "koyu"; });
+      if (j >= 0 && !renkKelime(w[j + 1]) && !/^(onu|topugu|burnu|yakasi|sirti|omzu|arkasi)$/.test(w[j - 1] || "") && !parcalarBul(w[j + 1] || "").length) o.ton = (w[j] === "acik") !== /^(olmasin|olmasa|istemiyorum|istemem)$/.test(w.slice(j + 1).find(k => SON.test(k)) || "") ? "açık" : "koyu"; });
     const kalir = is.filter(o => o.kal), cok = new Set(is.map(o => si(o.p) + o.p.kategori)).size > 1, daha = o => /\s(biraz|daha|azicik|bi tik)\s/.test(" " + o.w.join(" ") + " "), poz = o => !o.kal && !o.ton && !o.w.some(k => /^(olmasin|olmasa|istemiyorum|istemem|ekle|cikar|kaldir)$/.test(k)) && si(o.p) >= 0;
     if (!kalir.length && !cok && !is.some(o => o.ton || (poz(o) && (daha(o) || (o.w.some(k => SON.test(k) && !/^(istiyorum|isterim)$/.test(k)) && nitelik(o.w)))))) return "";
     if (!kalir.length && aiOku(text).kombin) return "";   // yeni kombin isteği
@@ -5785,7 +5785,10 @@
       : { kategori: eski.kategori, ad: renksiz(eski.arama) || hedef.ad, kok: hedef.kok, renk: yeniRenk || eski.renk || "", renkAd: renkSonra ? rkAd : hedef.renkAd || "", nit: [...new Set(nit)].filter(n => !norm(eski.arama || "").includes(n)) };
     const pc = yeniPc(p, eski);
     if (!ikinci) { pc.o = eski.o !== undefined ? eski.o : pc.o; if (eski.sade) pc.sade = eski.sade; }
-    if (!kombinBul(pc, cins, src).length) return "Bu kombine uygun " + parcaTarif(p) + " bulamadım.";
+    if (!kombinBul(pc, cins, src).length) {
+      // "Ayakkabı beyaz olsun": kombindeki bot türünde beyaz yoksa başka ayakkabı türü
+      const y = !ikinci && hedef.kok === "ayakkabi" && yeniRenk ? ["sneaker", "ayakkabı", "loafer"].map(ad => { const q = { kategori: "ayakkabi", ad, renk: p.renk, renkAd: p.renkAd, nit: [] }; return [q, yeniPc(q, eski)]; }).find(e => kombinBul(e[1], cins, src).length && renkTuttu(e[1], kb)) : null;
+      if (!y) return "Bu kombine uygun " + parcaTarif(p) + " bulamadım."; yaz(i, y[1]); return BUYUK(parcaTarif(y[0])) + " seçtim."; }
     yaz(i, pc);
     if (ikinciRenkMi(pc, kb)) return ikinciRenkYaz(p, "seçtim");
     return BUYUK(parcaTarif(p)) + " seçtim." + (pc.renk && !renkTuttu(pc, kb) ? " Bu renkte uygun ürün azdı; en yakınını koydum." : "");
@@ -5899,7 +5902,7 @@
       .map(m => m[1]);
     if (yok.length) out.not.push(yok[0] + " Dipbu’da yok; kombini buradaki mağazalardan kurdum.");
     const ys = t.match(/ (\d{1,2}) yas/); if (ys && +ys[1] >= 1 && +ys[1] <= 15) out.yas = +ys[1];
-    if (/\s(ucuz|ucuza|en ucuz|uygun fiyat\w*|hesapli|ekonomik|(param|butcem) (yok|az|kisitli|dar)|hic param|ogrenciyim)\s/.test(t)) out.ucuz = 1; else if (/\s(renkli|rengarenk|canli)\s/.test(t)) out.renkli = 1;
+    if (/\s(ucuz|ucuza|en ucuz|uygun fiyat\w*|hesapli|ekonomik|(param|butcem) (yok|az|kisitli|dar)|hic param|ogrenciyim)\s/.test(t)) out.ucuz = 1; if (/\s(renkli|rengarenk|canli)\s/.test(t)) out.renkli = 1;
     if (/\s(tesettur\w*|kapali giyim)\s/.test(t)) { out.tes = 1; out.not.push("Uzun kollu ve uzun boy ürünleri adlarına bakarak seçtim; almadan önce ürün sayfasından kontrol et."); }
     if (/\s(hamile\w*|gebe\w*)\s/.test(t)) out.not.push("Hamile giyim ürünü yeterli değil; bu kombin hamile giyimi değildir.");
     if (/\sbuyuk beden/.test(t)) out.not.push("Büyük beden için bedenini yaz (örneğin 48 ya da 3XL); o bedeni olan ürünlerden kurayım.");
@@ -6178,21 +6181,31 @@
       p.istenmeyen.forEach(o => { const k = norm(o), n = OLM_NIT.find(e => e[1].test(k)); if (renkKelime(k)) N.push("r:" + renkKelime(k)); else if (n) N.push(n[0]); });
       if (N.length) pc.yokN = [...new Set((pc.yokN || []).concat(N))]; s.pc = pc; });
   }
+  const cocukNo = j => { const m = j.beden.map(b => /^(\d\d)\s*(numara|no)?$/i.exec(b)).find(m => m && (m[2] || !/[a-z]/i.test(m[0])) && +m[1] >= 17 && +m[1] <= 40); return m ? "a:" + m[1] : ""; };
   // Paneldeki kombinde istenenler sırayla: kalanlar kilitlenir, bütün kombinle ilgili istekler, sonra parçalar
   function niyetDegis(kb, j) {
     const src = kbKaynak(), out = [], ek = [], eskiK = new Map(kb.slotlar.map(s => [s, !!s.kilit])), kos = t => yerelCokIstek(kb, t) || yerelNitelik(kb, t) || yerelSecim(kb, t) || yerelParcaDegis(kb, t) || "";
     const bul = p => { const t = ustAlt(kb, /^(üst|ust)$/i.test(p.parca) ? "üstü" : /^alt$/i.test(p.parca) ? "altı" : p.parca), q = parcalarBul(t)[0]; if (!q) return null; const i = slotBul(kb, q); return { ad: q.ad, q, i, s: i >= 0 ? kb.slotlar[i] : null }; };
     const kal = j.parcalar.filter(p => p.islem === "kalsin"), is = j.parcalar.filter(p => p.islem !== "kalsin");
-    kal.forEach(p => { const b = bul(p); if (!b) return; const y = kos(b.ad + " " + (p.renk ? renkAdi(p.renk) + " " : "") + "kalsın"); if (y) ek.push(y); if (b.s) eskiK.set(b.s, true); });
+    // "Kalsın" denen parça kilitlenir; parçaların çoğu kalıyorsa ("gerisi kalsın") kilit bu mesajla biter
+    const kalAd = [], surekli = kal.length * 2 <= kb.slotlar.length;
+    kal.forEach(p => { const b = bul(p); if (!b) return; if (!b.s) { ek.push("Kombinde " + b.ad + " yok."); return; }
+      const l = slotListe(b.s, kb, src), x = l[Math.min(Math.max(0, b.s.sec || 0), Math.max(0, l.length - 1))]; let y = "";
+      if (p.renk && x && (renkPalet()[anaRenk(x)] || [])[0] !== (RENK_ES[p.renk] || p.renk)) { y = kos(b.ad + " " + renkAdi(p.renk) + " olsun"); if (y) out.push(y); }
+      const s = kb.slotlar[slotBul(kb, b.q)] || b.s; if (!y) kalAd.push(b.ad); s.kilit = true; if (surekli) eskiK.set(s, true); });
     const kilitle = l => l.forEach(p => { const b = bul(p); if (b && b.s) b.s.kilit = true; });
+    const yk = j.yer ? etkinlikBul(j.yer) : null; if (yk && (yk.k === kb.k || (yk.k === "hediye" && kb.k !== "hediye"))) j.yer = "";   // aynı yer: kombin baştan kurulmaz
+    if (j.butce === +kb.butce) j.butce = 0; if (j.yas && j.yas === kb.yas) j.yas = 0;
     const yerli = j.yer || (j.stil.length && kal.length) || (j.renk && !is.length);
     if (yerli) { const y = kalanlaKur(kb, niyetCumle(Object.assign({}, j, { kisi: "belirsiz", parcalar: [], butce: 0, beden: [], magaza: "", yas: 0 }), j.yer || String(kb.ist || "").replace(/\bkombini?\b.*$/i, "").trim())); if (y) out.push(y); }
     else { const st = norm(j.stil.join(" ")); if (/rahat|spor|sokak|genc|gunluk/.test(st) && !/^(gunluk|spor)$/.test(kb.ortam || "gunluk")) out.push(yerelDegisiklik(kb, "daha rahat olsun")); else if (/sik|klasik/.test(st) && kb.ortam !== "resmi") out.push(yerelDegisiklik(kb, "daha şık olsun")); else if (/genc|sokak/.test(st)) j.hepsi = true;
       if (/sade/.test(st)) kb.slotlar.forEach(s => { if (!s.kilit && /^(ust|tek|alt)$/.test(rolBul(s.pc)) && !(s.pc.yokN || []).includes("desenli")) s.pc = Object.assign({}, s.pc, { yokN: (s.pc.yokN || []).concat("desenli") }); });
       if (j.hepsi) { kilitle(is); kombinKaristir(kb, src); out.push(kal.length || is.length ? "Öteki parçaları değiştirdim." : "Kombini değiştirdim."); kb.slotlar.forEach(s => { if (!eskiK.get(s)) s.kilit = false; }); } }
+    const cNo = kb.cins === "cocuk" ? cocukNo(j) : ""; if (cNo) { kb.beden = (kb.beden || []).filter(b => !/^a:/.test(b)).concat(cNo); kbYenidenSec(kb); out.push("Ayakkabıyı " + cNo.slice(2) + " numara için yeniden seçtim."); }
     const genel = [j.butce ? j.butce + " TL bütçe" : "", j.beden.map(b => /^\d/.test(b) || /beden|numara/.test(b) ? b : b + " beden").join(" "), j.magaza ? j.magaza + "'dan olsun" : "", j.yas ? j.yas + " yaş" : ""].filter(Boolean).join(" ");
     if (genel) { const y = yerelSecim(kb, genel); if (y) out.push(y); }
-    j.istemez.forEach(k => { const y = yerelSecim(kb, k + " olmasın") || (kb.slotlar.map(s => rolBul(s.pc)).includes("ust") && kos("üst " + k + " olmasın")); if (y) out.push(y); });
+    const istemez = () => j.istemez.forEach(k => { const y = yerelSecim(kb, k + " olmasın") || (kb.slotlar.map(s => rolBul(s.pc)).includes("ust") && kos("üst " + k + " olmasın")); if (y) out.push(y); });
+    if (!is.length) istemez();
     if (j.ucuz) out.push(yerelDegisiklik(kb, "daha ucuz olsun")); if (j.renkli) { const u = kb.ucuz; out.push(yerelDegisiklik(kb, "renkli olsun")); if (j.ucuz || u) kb.ucuz = 1; }
     is.forEach(p => {
       let b = bul(p); const tur = p.tur && norm(p.tur) !== norm(p.parca) ? p.tur.toLocaleLowerCase("tr-TR") : "", rk = p.renk ? renkAdi(p.renk) : ""; const l = [];
@@ -6202,14 +6215,17 @@
       else {
         const tp = tur ? parcalarBul(tur)[0] : null;
         if (tp && !(tp.kategori === b.s.pc.kategori && norm(b.s.pc.arama).includes(tp.kok))) l.push(b.ad + " yerine " + (rk ? rk + " " : "") + tur); else if (rk) l.push(b.ad + " " + rk + " olsun"); else if (p.ton) l.push(b.ad + " " + (p.ton === "acik" ? "açık" : "koyu") + " renk olsun");
-        const ad = tp ? tp.ad : b.ad; p.ozellik.forEach(o => { if (/topuksuz|duz taban/.test(norm(o))) l.push("topuklu olmasın"); else l.push(ad + " " + o + " olsun"); }); p.istenmeyen.forEach(o => l.push(ad + " " + o + " olmasın"));
-        if (!l.length) l.push(ad + " değiştir");
+        const ad = tp ? tp.ad : b.ad; p.ozellik.forEach(o => { if (/topuksuz|duz taban/.test(norm(o))) l.push("topuklu olmasın"); else l.push(ad + " " + o + " olsun"); }); p.istenmeyen.forEach(o => { if (/^(cok )?(acik|koyu)/.test(norm(o))) { if (!p.ton && !rk) l.push(ad + " " + o + " renk olmasın"); } else if (!parcalarBul(o).length) l.push(ad + " " + o + " olmasın"); else if (!j.istemez.some(k => norm(k) === norm(o))) j.istemez.push(o); });
+        if (!l.length && !j.beden.length && !j.istemez.length) l.push("bu " + ad + " olmasın");
       }
       l.forEach(t => { b.s = null; kb.slotlar.forEach(s => { if (s.gecici) s.kilit = true; }); const h = parcalarBul(t)[0], i = h ? slotBul(kb, h) : -1; if (i >= 0 && kb.slotlar[i].gecici) kb.slotlar[i].kilit = !!eskiK.get(kb.slotlar[i]);
-        const y = kos(t); if (y) out.push(y); else ek.push(BUYUK(p.parca) + " için istediğini uygulayamadım; yerinde kaldı."); const h2 = parcalarBul(t.split(" yerine ").pop())[0], i2 = h2 ? slotBul(kb, h2) : -1; if (i2 >= 0) { kb.slotlar[i2].gecici = 1; kb.slotlar[i2].kilit = true; } });
+        const y = / topuklu olmasın$|^topuklu olmasın$/.test(t) ? yerelSecim(kb, "topuklu olmasın") : kos(t); if (y) out.push(y); else ek.push(BUYUK(p.parca) + " için istediğini uygulayamadım; yerinde kaldı."); const h2 = parcalarBul(t.split(" yerine ").pop())[0], i2 = h2 ? slotBul(kb, h2) : -1; if (i2 >= 0) { kb.slotlar[i2].gecici = 1; kb.slotlar[i2].kilit = true; } });
     });
     kb.slotlar.forEach(s => { delete s.gecici; s.kilit = !!eskiK.get(s); });
-    return [...new Set(out.concat(ek).filter(Boolean))].join(" ");
+    if (is.length) istemez();
+    if (kalAd.length && surekli) ek.unshift(BUYUK([...new Set(kalAd)].join(" ve ")) + " yerinde kaldı.");
+    // Asıl değişiklik yazıldıysa yan cümleler ("zaten yok", "yazmıyor") gösterilmez
+    const hep = [...new Set(out.concat(ek).filter(Boolean))], YAN = /zaten |anlayamadım|uygulayamadım|yazdığı bir alan yok|bilgisinde topuklu yazmıyor/, asil = hep.filter(y => !YAN.test(y)); return (asil.length ? asil : hep.slice(0, 1)).join(" ");
   }
   function aiDevam() {
     if (SELAM.test(norm(AI.ist || ""))) { aiCagir(AI.ist); return; }   // selama soru sorulmaz
@@ -6264,7 +6280,7 @@
       const plan = istekPlan(I_, AI.bil.cins, AI.bil.cc, AI.stil, AI.stilRnd, undefined, !!(AI.bil.mag || AI.bil.magS)); if (!plan || !plan.parcalar.length) return false;
       AI.kb = { baslik: plan.baslik, cins: AI.bil.cins, cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, ortam: plan.ortam, k: plan.k, ortamOk: 1, stil: plan.stil || "",
         dis: plan.dis ? 1 : 0, stilAcik: plan.stilAcik ? 1 : 0, st: plan.st || "", ist: I_.temiz.slice(0, 200), mevsim: plan.mevsim || "", slotlar: plan.parcalar.map(pc => ({ pc, kilit: false, u: "" })) };
-      istekUygula(AI.kb, I_); cumleBeden(AI.kb, text); if (AI.niyet) niyetNitelik(AI.kb, AI.niyet); AI.kb.yzM = text; AI.kb.yzS = AI.asil ? AI.asil + " (" + text + ")" : ""; AI.kb.asil = (AI.asil || text).slice(0, 300); AI.kb.anla = AI.asil ? text.slice(0, 300) : undefined;   // son kombini yapay zekâ kurar (yzBasla)
+      istekUygula(AI.kb, I_); cumleBeden(AI.kb, text); if (AI.niyet) { niyetNitelik(AI.kb, AI.niyet); if (AI.niyet.renkli) AI.kb.renkli = 1; if (AI.niyet.ucuz) AI.kb.ucuz = 1; const no = AI.kb.cins === "cocuk" ? cocukNo(AI.niyet) : ""; if (no) AI.kb.beden = [no]; } AI.kb.yzM = text; AI.kb.yzS = AI.asil ? AI.asil + " (" + text + ")" : ""; AI.kb.asil = (AI.asil || text).slice(0, 300); AI.kb.anla = AI.asil ? text.slice(0, 300) : undefined;   // son kombini yapay zekâ kurar (yzBasla)
       AI.m.push({ r: "a", t: yerelPlanCevap(plan), ozet: 1, tur: "kombin", oneriler: DEG_ONERI(plan.ortam) });   // ozet: metin panoda gösterilen parçalardan yazılır
       AI.odak = true;   // ilk kurulumda da sayfa panoya kayar (v163; eskiden son mesaja kayıyor, pano 372 px aşağıda kalıyordu)
       track("ai_kombin", { parca: AI.kb.slotlar.length, yerel: 1 });
@@ -7077,8 +7093,8 @@
     L.forEach(([s, l]) => { if (serbest(s) && !kim(al(s, l))) { const i = l.findIndex(kim); if (i >= 0) s.sec = i; } });
     if (kb.renkli && !L.some(([s, l]) => canliUrun(al(s, l)))) {
       const sira = ["ust", "tek", "takim", "dis", "ceket", "alt", "ayak", "canta", "aks"], bos = kb.butce > 0 ? kb.butce - kombinToplam(kb, src) : Infinity;
-      for (const [s, l] of L.filter(e => serbest(e[0]) && !e[0].pc.renkIstek).sort((a, b) => sira.indexOf(rolBul(a[0].pc)) - sira.indexOf(rolBul(b[0].pc)))) {
-        const f = +al(s, l).eff || 0, i = l.findIndex(x => canliUrun(x) && kim(x) && +x.eff - f <= bos && (!kb.ucuz || +x.eff <= f * 1.5)); if (i >= 0) { s.sec = i; s.renkliOldu = 1; break; } } }
+      const A = []; L.filter(e => serbest(e[0]) && !e[0].pc.renkIstek).forEach(([s, l]) => { const f = +al(s, l).eff || 0, i = l.reduce((b, x, i) => canliUrun(x) && kim(x) && +x.eff - f <= bos && (b < 0 || (kb.ucuz && +x.eff < +l[b].eff)) ? i : b, -1); if (i >= 0) A.push([s, i, +l[i].eff - f, sira.indexOf(rolBul(s.pc))]); });
+      A.sort((a, b) => kb.ucuz ? a[2] - b[2] : a[3] - b[3]); if (A.length) { A[0][0].sec = A[0][1]; A[0][0].renkliOldu = 1; } }
     if (kb.butce > 0 && kombinToplam(kb, src) > kb.butce) butceSigdir(kb, src, kb.slotlar.filter(s => !s.kilit));
   }
   function kombinPano(kb, oneri) {
