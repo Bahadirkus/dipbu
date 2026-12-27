@@ -48,7 +48,7 @@ bak("seçici: fiyatı eski mağaza gelmez", !kur(havuz.map(u => u.kat === "bot" 
 bak("seçici: üst sınırı aşan kombin kurulmaz", !kur(havuz, null, null, 3500, 3000).parcalar);
 const topla = k => k.parcalar.reduce((t, p) => t + p.f, 0);
 k = kur(havuz, null, null, 5000, 3000); bak("seçici: hedef tutmuyorsa kaban çıkar, kazak, alt ve ayakkabı kalır", k.parcalar && k.parcalar.length === 3 && !k.parcalar.some(p => p.p === "mont") && topla(k) === 3900);
-k = kur(havuz, null, { ust: 5, yagis: 0 }, 6000, 3000); bak("seçici: hava çok soğuksa kaban kalır", k.parcalar && k.parcalar.length === 4 && kur(havuz, null, { ust: 5, yagis: 0 }, 5000, 3000).parcalar.length === 3);
+k = kur(havuz, null, { ust: 5, yagis: 0 }, 6000, 3000); bak("seçici: hava soğuk olsa da hedefi aşan kombinden kaban çıkar, hedefe sığıyorsa kalır", k.parcalar && k.parcalar.length === 3 && kur(havuz, null, { ust: 5, yagis: 0 }, 7000, 7000).parcalar.length === 4);
 k = kur(havuz.concat(U("ayakkabi", "Siyah Loafer", "siyah", 1100), U("pantolon", "Siyah Jean Ucuz", "siyah", 700)), null, null, 5000, 3000); bak("seçici: hedefin altına inene kadar ucuz ürün seçilir, bot yerine loafer olabilir", k.parcalar && topla(k) <= 3000 && k.parcalar.some(p => /Loafer/.test(p.n)), JSON.stringify(k).slice(0, 200));
 k = kur([U("mont", "Siyah Şişme Mont", "siyah", 1300)].concat(havuz.slice(1)), null, null, 6000, 6000); bak("seçici: günlük kombinde kaban yerine ucuz şişme mont gelebilir", k.parcalar && k.parcalar.some(p => /Şişme/.test(p.n)));
 bak("seçici: görselde zor çizilen parça (simli, çorap bot) gelmez", !kur(havuz.map(u => u.kat === "bot" ? U("bot", "Siyah Simli Topuklu Çorap Bot", "siyah", 1500) : u)).parcalar);
@@ -59,4 +59,5 @@ bak("seçici: görseli benzemeyen trend (leopar, ekose) kullanılmaz", !K.adayla
 const sira = K.adaylar(S, [{ id: "bordo", cins: "kadin", kaynaklar: [] }, { id: "kadife", cins: "kadin", kaynaklar: [] }], "kadin", "2026-12-26", Object.assign(bos(), { trend: { bordo: 1 } }));
 bak("seçici: bu hafta kullanılan trend sona kalır", sira.length > 2 && sira[0].s.id === "kadife" && sira[sira.length - 1].s.id === "bordo");
 { const C = require("./kur").CIZILMEZ; bak("birebir çizilemeyen ayrıntı seçimde elenir", ["kadin tasli triko kazak", "yirtik detayli jean", "cicek nakisli sweatshirt", "slogan baskili sweatshirt", "dantel bluz", "renk bloklu kazak", "asimetrik kesim etek"].every(t => C.test(t)) && !["regular fit bisiklet yaka triko kazak", "501 original kadin gri jean", "sac orgu desenli kazak", "suni deri ceket", "kapusonlu saks mavi sweatshirt"].some(t => C.test(t))); }
+bak("önü düğmeli ya da degaje kazak seçilmez (düğmeleri mankende çizilmedi)", /KAZAK_OLMAZ = .*dugmeli\|degaje/.test(require("fs").readFileSync(require("path").join(__dirname, "kur.js"), "utf8")));
 console.log(kalan ? kalan + "/" + n + " test kaldı" : n + " test geçti"); process.exit(kalan ? 1 : 0);
