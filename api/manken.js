@@ -546,6 +546,7 @@ export class Manken extends DurableObject {
         await Promise.all(l.map(async u => { const r = await gorselAl(env, u.img, u.o).catch(e => { e.urun = u; throw e; }), ham = { ...u, ad: adlar[u.img] || u.ad };
           T.set(u, DEN.adDuzelt(ham, DEN.tarifCoz(u, await sorgu(DEN.tarifIstek(ham, adres(await bayt(r), (r.headers.get("content-type") || "image/jpeg").split(";")[0]), true))))); }));
         const okunmaz = l.filter(u => !T.get(u)); if (okunmaz.length) { o.durum = "red"; o.fark = okunmaz.map(u => ({ rol: u.rol, img: u.img, ne: ["ürün fotoğrafı okunamadı"] })); return o; }
+        const zor = l.filter(u => DEN.cizilmez(T.get(u))); if (zor.length) { o.durum = "red"; o.fark = zor.map(u => ({ rol: u.rol, img: u.img, ne: ["yırtık"] })); return o; }   // görsel hiç çizilmez, yedeğe geçilir
         const sakla = async veri => { o.durum = "ok"; await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul: l.map(u => u.img), den: Date.now(), dens: DEN.SURUM }); };
         const cumle = l.map(u => DEN.cumle(u, T.get(u))).join(""); l.forEach(u => { const t = DEN.turu(u, T.get(u)); if (t) u.tur = t; });
         const [tabanB, ...panoB] = await Promise.all([env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum)).taban(istek.cins, tohum), ...P.map(p => pano(env, p, BAS_KIRP_GK))]);

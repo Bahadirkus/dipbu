@@ -104,8 +104,10 @@ export function katmanIstek(u, resim) {
 }
 export function katmanCoz(yanit) { let j = yanit; if (typeof j === "string") { try { j = JSON.parse(j.slice(j.indexOf("{"), j.lastIndexOf("}") + 1)); } catch (e) { return null; } } const c = String((j || {}).shirt_collar); return /^yes$/i.test(c) ? 1 : /^no$/i.test(c) ? 0 : null; }
 /* Denetimin sürümü: kural sıkılaşınca eski onaylardan hangilerinin yeniden bakılacağı. 2: çift çanta sayılır (yalnız çantalı kombinler yeniden denetlenir).
-   3: küçük fark da kabul edilmez; ayakkabının malzemesi, ince topuğu, kazaktan çıkan gömlek yakası ve görüntüden ölçülen renk de tutmalı (Bahadir, 27 Aralık 2026: "kesin benzediğine emin ol"). Eskiler geçersizdir. */
-export const SURUM = 3, gecerli = s => (s || 1) >= 3;
+   3: küçük fark da kabul edilmez; ayakkabının malzemesi, ince topuğu, kazaktan çıkan gömlek yakası ve görüntüden ölçülen renk de tutmalı (Bahadir, 27 Aralık 2026: "kesin benzediğine emin ol"). Eskiler geçersizdir.
+   4: yırtık jean kombine alınmaz (27 Aralık 2026: üründe tek dizde küçük yırtık vardı, mankende iki dizde de çizildi; "yırtık var mı" sorusu bunu ayıramıyor). */
+export const SURUM = 4, gecerli = s => (s || 1) >= 4;
+export const cizilmez = t => !!t && t.ripped === "yes";
 /* Üretilen görselin bütün denetimi. En çok hatanın çıktığı parça (dış giyim) önce; önemli hata çıkınca kalanı sorulmaz. T: ürün tarifleri (Map).
    Döner: [] uyuyor · [{ rol, img, ne: [...] }] uymuyor · null: model cevap vermedi (karar yok) */
 export async function denetle(parcalar, T, tam, yakin, sorgu, renk) {
