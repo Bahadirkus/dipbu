@@ -18,12 +18,14 @@ import { googleSatisTik, googleSatisOku } from "./google-satis.js";
 import { Uye, uyeIstek, uyeBasla, uyeDonus, appleTik, appleOzet } from "./uye.js";
 import { adresCoz } from "./adres.js";
 import { kurIstek, kurSor, kurSina, kurModeli } from "./kur.js";
+import { anlaSor, anlaSina, anlaYazi, anlaModeli } from "./anla.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, frenSiniri } from "./hak.js";
 import { geriTik, geriDeneOku } from "./geri.js";
 import { Manken, mankenUcu, gkMankenUret, MODEL_MANKEN } from "./manken.js";
 import { metinUsd } from "./maliyet.js";
-import { guncellemeTik, geceTik, gunduzTik, yoklaTik, gkYayinTik, guncellemeOku } from "./guncelleme.js";
+import { guncellemeTik, geceTik, gunduzTik, yoklaTik, sosyalTik, gkYayinTik, guncellemeOku } from "./guncelleme.js";
 import { yayinBak } from "./yayin-bak.js";
+import { durOku, videoHaber } from "./kombin-video.js";
 import { yapay, cagir, yanit, YEDEK, SINAV_RESIM } from "./yapay.js";   // yazı ve fotoğraf modelleri, yedekleri
 import { izlemeTik } from "./izleme.js";
 import { anlikIstek, anlikBak } from "./anlik.js";
@@ -210,9 +212,9 @@ async function asistanSor(env, g, olcu, sinav) {
   return jsonBul(yanit(r));
 }
 /* İzlenen modeller ve sınav soruları (api/izleme.js). Geçme: gerçek istekle aynı istem ve şemayla, resimdeki kırmızı üst ya da yazıdaki siyah bot bulunur. */
-const izlenen = env => ({ foto: modelAdi(env), yazi: metinModeli(env), kur: kurModeli(env), asil: [modelAdi(env), metinModeli(env), kurModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR],
-  modeller: [...new Set([modelAdi(env), metinModeli(env), kurModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR, ...YEDEK.foto, ...YEDEK.yazi, ...YEDEK.kur])],
-  sina: async (is, m) => is === "kur" ? kurSina(env, m) : is === "foto" ? temizle(await modelSor(env, SINAV_RESIM, true, null, m)).parcalar.some(p => p.renk === "kirmizi")
+const izlenen = env => ({ foto: modelAdi(env), yazi: metinModeli(env), kur: kurModeli(env), anla: anlaModeli(env), asil: [modelAdi(env), metinModeli(env), kurModeli(env), anlaModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR],
+  modeller: [...new Set([modelAdi(env), metinModeli(env), kurModeli(env), anlaModeli(env), env.MODEL_MANKEN || MODEL_MANKEN, MODEL_AVATAR, ...YEDEK.foto, ...YEDEK.yazi, ...YEDEK.kur, ...YEDEK.anla])],
+  sina: async (is, m) => is === "anla" ? anlaSina(env, m) : is === "kur" ? kurSina(env, m) : is === "foto" ? temizle(await modelSor(env, SINAV_RESIM, true, null, m)).parcalar.some(p => p.renk === "kirmizi")
     : (j => /bot/i.test(j.arama + JSON.stringify(j.parcalar)) && j.niyet !== "diger" && !!j.cevap)(asTemizle(await asistanSor(env, { metin: "siyah kadın bot arıyorum" }, null, m))) });
 
 // Girişte: cihaz hesaba bağlanır, yeni hesapta "kayıt" sayılır, davet kodu uygulanır; hesap silinince haklar özetle saklanır
@@ -238,6 +240,7 @@ const cevap = (govde, durum, koken) => new Response(JSON.stringify(govde), { sta
 export default {
   // Zamanlanmış iş (wrangler.toml [triggers]): günün kombini görselleri
   async scheduled(event, env, ctx) { const D = defter(env); if (D) ctx.waitUntil(guncellemeTik(env, D).catch(() => {}).then(() => geceTik(env, D)).catch(() => {}).then(() => gunduzTik(env, D)).catch(() => {}).then(() => yoklaTik(env, D)).catch(() => {}));   // ürün yenilemeyi başlatır (api/guncelleme.js)
+    if (D) ctx.waitUntil(sosyalTik(env, D, o => videoHaber(env, D, o, bildirimNesne(env))).catch(() => {}));   // günün kombini paylaşımı (api/guncelleme.js)
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 24) return;   // bu dakika yalnızca ürün yenileme içindir
     if (D) ctx.waitUntil(yayinBak(env, D, o => bildirimNesne(env).denemeGonder(o)).catch(() => {}));   // yayın durduysa haber ver
     if (D) ctx.waitUntil(anlikBak(D, o => bildirimNesne(env).denemeGonder(o)).catch(() => {}));   // canlı fiyat sınırı dolmadan haber ver
@@ -254,6 +257,7 @@ export default {
       "access-control-allow-origin": izinli, "access-control-allow-methods": "POST, GET, PUT, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-dipbu-cihaz, x-dipbu-yonetim", "access-control-max-age": "86400", vary: "Origin" } : {} });
     if (url.pathname === "/anlik" && req.method === "GET") return anlikIstek(req, env, url, cevap, izinli, defter(env));   // ürün açılınca mağazadan fiyat ve stok (api/anlik.js)
     if (url.pathname === "/yayin-bak" && req.method === "POST") { const D = defter(env); if (D) ctx.waitUntil(yayinBak(env, D, o => bildirimNesne(env).denemeGonder(o), true).catch(() => {})); return cevap({ ok: true }, 200, izinli); }
+    if (url.pathname === "/sosyal.json" && req.method === "GET") { const D = defter(env); return D ? cevap({ dur: await durOku(D) }, 200, izinli) : cevap({ hata: "kapalı" }, 503, izinli); }   // bugün paylaşılmayacak kombin videoları (tools/sosyal/uret.js okur)
     if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; const geri = D ? await geriDeneOku(D) : null; return cevap({ ok: true, geri, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE, appleIptal: await appleOzet(env, D) }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", fren: frenSiniri(env) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, fiyat: await fiyatAnahtar(env, D), fiyatGoogle: await fiyatAnahtar(env, D, "google"), googleSatis: D ? await googleSatisOku(env, D) : null, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
     if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
     if (url.pathname.startsWith("/uye/basla/") && req.method === "GET") return uyeBasla(env, url, cevap);   // giriş sayfasına gönderir
@@ -263,10 +267,23 @@ export default {
     if (url.pathname.startsWith("/hak/")) return hakIstek(req, env, url, cevap, izinli);
     if (url.pathname.startsWith("/bildirim/")) return bildirimIstek(req, env, url, cevap, izinli);   // fiyat alarmları, kampanya, bildirim listesi (api/bildirim.js)
     if (url.pathname === "/avatar" || url.pathname.startsWith("/avatar/")) return avatarUcu(req, env, url, cevap, izinli);   // Kendinde gör: avatar (api/avatar.js)
-    if ((url.pathname !== "/kombin" && url.pathname !== "/asistan" && url.pathname !== "/asistan/kur") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
+    if ((url.pathname !== "/kombin" && url.pathname !== "/asistan" && url.pathname !== "/asistan/kur" && url.pathname !== "/asistan/anla") || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
     // Kötüye kullanım sınırı: aynı adresten dakikada 8 fotoğraf (bağlama yoksa sınır atlanır)
-    if (env.RL) { const { success } = await env.RL.limit({ key: req.headers.get("cf-connecting-ip") || "x" }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+    // (yazılan mesajı anlama kendi sınırıyla: dakikada 20)
+    const RL = url.pathname === "/asistan/anla" && env.RL_ANLA ? env.RL_ANLA : env.RL;
+    if (RL) { const { success } = await RL.limit({ key: req.headers.get("cf-connecting-ip") || "x" }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+    if (url.pathname === "/asistan/anla") {   // yazılan mesajı alanlara ayırır (api/anla.js); her hatada uygulama mesajı kendi kurallarıyla okur
+      let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
+      if (!anlaYazi(g)) return cevap({ hata: "Geçersiz istek." }, 400, izinli);
+      const K = await kimlikBul(req, env, g).catch(() => null);
+      if (K && !(await asistanIzin(req, env, K.kim))) return cevap({ hata: "sınır", uyelik: true }, 429, izinli);
+      try {
+        const olcu = {}, j = await anlaSor(env, g, defter(env), olcu), say = K ? hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd }) : null;
+        if (say && ctx && ctx.waitUntil) ctx.waitUntil(say);
+        return j ? cevap(j, 200, izinli) : cevap({ hata: "anlaşılamadı" }, 502, izinli);
+      } catch (e) { return cevap({ hata: "anlaşılamadı", ayrinti: String((e && e.message) || e).slice(0, 160) }, 503, izinli); }
+    }
     if (url.pathname === "/asistan/kur") {   // karma kombin: adaylardan seçim (api/kur.js); her hatada uygulama kuralların kombinini gösterir
       let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
       const k = kurIstek(g); if (!k) return cevap({ hata: "Geçersiz istek." }, 400, izinli);

@@ -32,6 +32,7 @@ import { bildirimUye } from "./bildirim.js";
 import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
+import { kombinVideoListe, kombinVideoIzle, kombinVideoDur, kombinVideoKime } from "./kombin-video.js";
 import { guncellemeOku } from "./guncelleme.js";
 import { izlemeOzet } from "./izleme.js";
 import { gkYonetim } from "./manken.js";
@@ -42,7 +43,7 @@ import { googleIade, googleUye, googleSatisOku } from "./google-satis.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
-export const ASISTAN_GUN = { cihaz: 60, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
+export const ASISTAN_GUN = { cihaz: 120, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); bir mesaj iki istek olabilir (mesajı okuma + kombin seçimi); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
 /* Kuponlar (19 Aralık 2026):
    1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesaba
       bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
@@ -421,6 +422,7 @@ export class Defter extends DurableObject {
   }
 
   // --- Yönetim: üye listesi (e-posta, ad ve giriş yolu Uye nesnesinden kopyalanır: girişte, eksikse yönetim listesi açılınca) ---
+  epostaKim(eposta) { const e = String(eposta || "").trim().toLowerCase(); return e ? this._q("SELECT kim FROM hesap WHERE uye = 1 AND kim LIKE 'u:%' AND lower(eposta) = ?", e).map(r => r.kim) : []; }   // aynı adresle Google ve Apple ayrı hesap olabilir
   bilgiYaz(kim, eposta, ad, saglayici) {
     this._q("UPDATE hesap SET eposta = ?, ad = ?, saglayici = ? WHERE kim = ?", String(eposta || "").slice(0, 120), String(ad || "").slice(0, 60), String(saglayici || "").slice(0, 10), kim);
     return true;
@@ -1116,7 +1118,11 @@ export async function hakIstek(req, env, url, cevap, izinli) {
           kupon: r.kod || "", plus: !!r.plus, plusBitis: r.plus_bitis || 0, jeton: (r.jeton || 0) + (r.hediye || 0), sinirsiz: !!r.sinirsiz, inceleme: !!r.inceleme_hesap })) }, 200, izinli);
       }
       if (yol === "/hak/yonetim/magazalar" && req.method === "GET") return cevap(await magazaListe(env), 200, izinli);   // api/magaza.js
+      { const v = /^\/hak\/yonetim\/kombinvideo\/(kadin|erkek)\.mp4$/.exec(yol); if (v && req.method === "GET") { const b = await kombinVideoIzle(env, v[1]); if (!b) return cevap({ hata: "Video okunamadı." }, 404, izinli);
+        return new Response(b, { headers: { "content-type": "video/mp4", "cache-control": "no-store", "access-control-allow-origin": izinli, vary: "Origin" } }); } }
+      if (yol === "/hak/yonetim/kombinvideo" && req.method === "GET") return cevap(await kombinVideoListe(env, D), 200, izinli);   // günün kombin videoları (api/kombin-video.js)
       const g = await req.json().catch(() => ({}));
+      if (yol === "/hak/yonetim/kombinvideo" && req.method === "POST") { const r = g.eposta !== undefined ? await kombinVideoKime(env, D, g.eposta, env.BILDIRIM ? env.BILDIRIM.get(env.BILDIRIM.idFromName("merkez")) : null) : await kombinVideoDur(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/gk" && req.method === "GET") return cevap(await gkYonetim(env), 200, izinli);   // günün kombinleri ve görsel denetimi (api/manken.js)
       if (yol === "/hak/yonetim/gkred" && req.method === "POST") { const r = await gkYonetim(env, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/magaza" && req.method === "POST") { const r = await magazaIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }

@@ -1,6 +1,6 @@
 /* Moda sözlüğü: günün kombininin dayanabileceği trendler. Hangisinin güncel olduğuna bu dosya karar vermez; tools/moda/oku.js her hafta moda
    dergilerinde arar, en az iki ayrı kaynakta geçen trend yürürlüğe girer (data/moda.json). Buradaki trendin kaynağı yoksa hiç kullanılmaz.
-   cizilmez: 1: görsel modeli bu trendi ürüne benzetemiyor (27 Aralık 2026: leopar pantolon zürafa desenli çizildi), günün kombininde kullanılmaz
+   cizilmez: 1: görsel modeli bu trendi ürüne benzetemiyor (27 Aralık 2026: leopar pantolon zürafa desenli çizildi; ekose etek ve gömlekte çizgiler ve renkleri değişti, denetim de yakalamadı. Puantiye ve çizgi aynı nedenle), günün kombininde kullanılmaz
    id · ad (cümlede geçen hâli) · tur · ay: Türkiye'de giyileceği aylar · soz: yazıda aranacak sözler (Türkçe ve İngilizce, küçük harf, aksansız)
    kur.kadin / kur.erkek: kombin tarifleri. baslik: kombinin kısa adı · moda: dayandığı trendi anlatan cümle · o: ortam · p: parçalar
    Parça: [kategori, aranan tür, izin verilen renkler (null: aranmaz), ek]. ek.t: trendi taşıyan parça · ek.ad: ürünün adında ya da adresinde
@@ -25,7 +25,7 @@ module.exports = [
   { id: "suni-kurk", ad: "suni kürk", tur: "kumaş", ay: SOGUK, soz: /suni kurk|kurk yaka|kurklu|kurkler|faux[- ]fur|fur[- ]trim|fur coat|furry/, kur: { kadin: [
     { baslik: "Suni kürk yumuşaklığı", moda: "Bu kışın öne çıkan dokusu suni kürk, koyu ve sade parçaların üstünde kullanıldı.", o: "sik", p: [["mont", "kaban", N.concat("beyaz"), { t: 1, ad: /suni kurk|kurklu|kurk yaka|pelus|peluş/, yok: /yelek/ }], kazak([S, "gri"]), kumas([S, "gri"]), cizme([S])] },
     { baslik: "Kürk ve jean", moda: "Bu kışın öne çıkan dokusu suni kürk, jean ve düz kazakla güne uyarlandı.", o: "gunluk", p: [["mont", "mont", N.concat("beyaz"), { t: 1, ad: /suni kurk|kurklu|kurk yaka|pelus/, yok: /yelek/ }], kazak(["beyaz", "bej", S]), jean(), bot([S, "kahve"])] }] } },
-  { id: "ekose", ad: "ekose", tur: "desen", ay: KIS, soz: /\bekose|\bkareli|\btartan|\bplaid|\bchecks?\b|\bchecked\b/, kur: { kadin: [
+  { id: "ekose", ad: "ekose", tur: "desen", ay: KIS, cizilmez: 1, soz: /\bekose|\bkareli|\btartan|\bplaid|\bchecks?\b|\bchecked\b/, kur: { kadin: [
     { baslik: "Ekose etek, sade üst", moda: "Sezonun deseni ekose, düz renk kazakla tek başına öne çıkıyor.", o: "sik", p: [kaban([S, "gri", "kahve"]), kazak([S, "gri", "lacivert"]), ["elbise", "etek", null, { t: 1, ad: /ekose|kareli/, desen: 1, yok: /sort|mini/ }], cizme([S])] },
     { baslik: "Ekose blazer", moda: "Sezonun deseni ekose, blazer cekette düz renklerle dengelendi.", o: "sik", p: [["ceket", "blazer ceket", null, { t: 1, ad: /ekose|kareli/, desen: 1, o: "" }], kazak([S, "beyaz"]), kumas([S]), loafer([S])] }], erkek: [
     { baslik: "Ekose gömlek", moda: "Sezonun deseni ekose, gömlekte koyu ve düz renklerle dengelendi.", o: "gunluk", p: [sisme([S, "lacivert"]), ["gomlek", "ekose gömlek", null, { t: 1, ad: /ekose|kareli/, desen: 1, yok: /kisa kol/ }], jean(["lacivert", "mavi", S]), chelsea(["kahve", S])] },
@@ -56,7 +56,7 @@ module.exports = [
     { baslik: "Bordo bot", moda: "Kışın rengi bordo, koyu parçaların yanında ayakkabıda kullanıldı.", o: "", p: [kaban([S, "gri"]), kazak([S, "gri"]), kumas([S, "gri"]), ["bot", "bot", ["kirmizi"], { t: 1, et: "bordo", ad: /bordo/ }]] }], erkek: [
     { baslik: "Bordo kazak", moda: "Kışın rengi bordo, koyu ve nötr parçaların arasında tek vurgu olarak kullanıldı.", o: "gunluk", p: [kaban([S, "gri", "lacivert"]), ["triko", "kazak", ["kirmizi"], { t: 1, et: "bordo", ad: /bordo/, yok: /yelek|kolsuz/ }], kumas([S, "gri", "lacivert"]), chelsea([S, "kahve"])] }] } },
   { id: "desenli-triko", ad: "desenli retro triko", tur: "parça", ay: SOGUK, soz: /fair isle|kablo orgu|sac orgu|cable[- ]knit|patterned knit|retro triko|kayak kaza|argyle/, kur: { erkek: [
-    { baslik: "Retro triko", moda: "Kışın geri dönen parçası saç örgülü ve desenli triko, düz renk parçalarla dengelendi.", o: "gunluk", p: [kaban([S, "lacivert", "gri", "kahve"]), ["triko", "kazak", N.concat("beyaz"), { t: 1, ad: /sac orgu|burgu|fair isle|baklava|geometrik|orgu desen|desenli/, desen: 1, yok: /yelek|kolsuz|suveter|yarim|kamuflaj|logo|\bkiz\b/ }], jean(["lacivert"]), chelsea(["kahve", S])] }], kadin: [
+    { baslik: "Retro triko", moda: "Kışın geri dönen parçası saç örgülü triko, düz renk parçalarla dengelendi.", o: "gunluk", p: [kaban([S, "lacivert", "gri", "kahve"]), ["triko", "kazak", N.concat("beyaz"), { t: 1, ad: /sac orgu|burgu|orgu desen/, desen: 1, yok: /yelek|kolsuz|suveter|yarim|kamuflaj|logo|fair isle|baklava|geometrik|\bkiz\b/ }], jean(["lacivert"]), chelsea(["kahve", S])] }], kadin: [
     { baslik: "Saç örgülü kazak", moda: "Kışın geri dönen parçası saç örgülü triko, jeanle güne uyarlandı.", o: "", p: [kaban(["bej", "kahve", "gri"]), ["triko", "kazak", ACIK.concat("gri"), { t: 1, ad: /sac orgu|burgu|orgu desen/, desen: 1, yok: /yelek|kolsuz|suveter/ }], jean(), bot(["kahve"])] }] } },
   { id: "deri-ceket", ad: "deri ceket", tur: "parça", ay: KIS.concat(4), soz: /\bderi (ceket|blouson|bluzon|tasarim|yuzey)|leather jacket|biker jacket|leather edge|\bderi bir ceket/, kur: { erkek: [
     { baslik: "Deri ceket", moda: "Sezonun ceketi deri, düz triko ve jeanle sade kullanıldı.", o: "", p: [["ceket", "deri ceket", [S, "kahve"], { t: 1, ad: /deri|biker/, yok: /yelek/ }], kazak([S, "gri", "beyaz"]), jean([S, "lacivert", "mavi"]), chelsea([S, "kahve"])] }], kadin: [
@@ -85,9 +85,9 @@ module.exports = [
     { baslik: "Keten rahatlığı", moda: "Sezonun kumaşı keten, açık renklerle serin ve sade bir kombinde kullanıldı.", o: "", p: [["gomlek", "gömlek", ["beyaz", "bej", "mavi"], { t: 1, ad: /keten/ }], ["pantolon", "chino pantolon", ["bej", "lacivert"]], loafer(["kahve"])] }] } },
   { id: "tereyagi-sarisi", ad: "tereyağı sarısı", tur: "renk", ay: ILIK, soz: /tereyagi sari|butter yellow/, kur: { kadin: [
     { baslik: "Tereyağı sarısı", moda: "Sezonun yumuşak rengi tereyağı sarısı, beyaz ve jeanle sade kullanıldı.", o: "", p: [["bluz", "bluz", ["sari"], { t: 1, yok: /neon|hardal|altin/ }], jean(["beyaz", "mavi"]), sneaker(["beyaz"]), canta(["beyaz", "bej"])] }] } },
-  { id: "puantiye", ad: "puantiye", tur: "desen", ay: ILIK, soz: /\bpuantiye|polka dot/, kur: { kadin: [
+  { id: "puantiye", ad: "puantiye", tur: "desen", ay: ILIK, cizilmez: 1, soz: /\bpuantiye|polka dot/, kur: { kadin: [
     { baslik: "Puantiyeli elbise", moda: "Sezonun deseni puantiye, düz renk ayakkabı ve çantayla tek başına öne çıkıyor.", o: "", p: [["elbise", "elbise", null, { t: 1, ad: /puantiye/, desen: 1 }], ["ayakkabi", "sandalet", [S, "beyaz"]], canta([S, "beyaz"])] }] } },
-  { id: "cizgili", ad: "çizgili desen", tur: "desen", ay: ILIK, soz: /\bcizgili|\bstripes?\b|\bstriped/, kur: { kadin: [
+  { id: "cizgili", ad: "çizgili desen", tur: "desen", ay: ILIK, cizilmez: 1, soz: /\bcizgili|\bstripes?\b|\bstriped/, kur: { kadin: [
     { baslik: "Çizgili gömlek", moda: "Sezonun deseni çizgi, beyaz ve jean mavisiyle ferah bir kombinde kullanıldı.", o: "", p: [["gomlek", "gömlek", null, { t: 1, ad: /cizgili/, desen: 1 }], jean(["beyaz", "mavi"]), sneaker(["beyaz"]), canta(["bej", "kahve"])] }], erkek: [
     { baslik: "Çizgili gömlek", moda: "Sezonun deseni çizgi, bej ve beyazla ferah bir kombinde kullanıldı.", o: "", p: [["gomlek", "gömlek", null, { t: 1, ad: /cizgili/, desen: 1 }], ["pantolon", "chino pantolon", ["bej", "lacivert"]], sneaker(["beyaz"])] }] } },
   { id: "beyaz-elbise", ad: "beyaz elbise", tur: "parça", ay: YAZ, soz: /beyaz elbise|white dress/, kur: { kadin: [

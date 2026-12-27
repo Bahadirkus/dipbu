@@ -9,6 +9,7 @@ for (const d of (process.env.DENE || "").split(/\s+/).filter(Boolean)) {
   if (d.startsWith("puan+")) { await (await import("./puanla.mjs")).puanla(d.slice(5)); continue; }
   if (d.startsWith("karma+")) { await (await import("./karma.mjs")).karma(d.slice(6)); continue; }
   if (d.startsWith("cesit+")) { await (await import("./cesit.mjs")).cesit(d.slice(6)); continue; }
+  if (d.startsWith("anla+")) { await (await import("./anla.mjs")).anla(d.slice(5)); continue; }
   const [g, m] = d.split("+"), sira = Object.keys(V.is).filter(k => k.startsWith(g + "|")), sn = []; let gir = 0, cik = 0, hatali = 0;
   await Promise.all(Array.from({ length: 4 }, async () => { for (let k; (k = sira.shift());) {
     const o = V.is[k], t0 = Date.now(); let j = null, hata = "";

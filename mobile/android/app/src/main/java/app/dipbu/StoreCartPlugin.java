@@ -70,6 +70,18 @@ public class StoreCartPlugin extends Plugin {
         });
     }
 
+    // Uygulama açıkken gösterilen bildirimin fotoğrafı: bildirimGorsel({ id, url }) → { oldu }
+    @PluginMethod
+    public void bildirimGorsel(PluginCall call) {
+        int id = call.getInt("id", 0);
+        String url = call.getString("url", "");
+        new Thread(() -> {
+            JSObject r = new JSObject();
+            r.put("oldu", BildirimFoto.ekle(getContext(), id, url));
+            call.resolve(r);
+        }).start();
+    }
+
     @PluginMethod
     public void close(PluginCall call) {
         getActivity().runOnUiThread(() -> { if (acik != null) acik.kapat(); call.resolve(); });

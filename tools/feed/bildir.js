@@ -90,7 +90,7 @@ const path = require("path"), ROOT = process.env.DIPBU_KOK || path.join(__dirnam
 const TAZE_MS = 14 * 3600e3, an = v => Date.parse(String(v || "") + ":00+03:00") || 0;   // "2026-12-21T10:01" (İstanbul)
 const pencere = (dosya, w) => { try { new Function("window", "document", "location", fs.readFileSync(dosya, "utf8"))(w, { querySelectorAll: () => [] }, { origin: "" }); } catch (e) {} return w; };
 // İzlenen ürünlerin katalogdaki (stoktaki) son fiyatı. Katalogda olmayan ürün hiç yazılmaz: sunucu onunla bildirim göndermez
-function katalogFiyat(izle, dir, kat) {   // kat verilirse ürünün kategorisi de yazılır (bildirime dokununca katalog ürünü açılabilsin)
+function katalogFiyat(izle, dir, kat, gorsel, izinli) {   // gorsel verilirse fotoğraf adresi de yazılır (yalnız fotoğraf izni olan mağazalar: IMG_OK); kat verilirse ürünün kategorisi de yazılır (bildirime dokununca katalog ürünü açılabilsin)
   const ist = new Set(izle), out = {}; if (!ist.size) return out;
   let l = []; try { l = fs.readdirSync(dir); } catch (e) { return out; }
   for (const f of l) {
@@ -98,7 +98,7 @@ function katalogFiyat(izle, dir, kat) {   // kat verilirse ürünün kategorisi 
     const w = pencere(path.join(dir, f), {});   // gizli.js: daha ucuzu başka mağazada olan ürün listelenmez ama favorideyse bildirimi sürer
     for (const [ad, d] of Object.entries(w.KATALOG || w.KATGIZLI || {})) {
       if (!d || !d.r || Date.now() - an(d.at) > TAZE_MS) continue;   // bu okumada okunamamış mağaza: fiyatı doğrulanamaz
-      for (const a of d.r) { const p = pidOf(d.ub + a[3]); if (ist.has(p) && a[1] > 0) { out[p] = a[1]; if (kat) kat[p] = ad.split("|")[1]; } }
+      for (const a of d.r) { const p = pidOf(d.ub + a[3]); if (ist.has(p) && a[1] > 0) { out[p] = a[1]; if (kat) kat[p] = ad.split("|")[1]; if (gorsel && a[4] && (izinli || {})[ad.split("|")[0]]) gorsel[p] = (/^https:/.test(a[4]) ? "" : d.ib || "") + a[4]; } }
     }
   }
   return out;
@@ -137,10 +137,10 @@ async function aktar(o, liste) {
   const alarm = [...alarmGruplari(o.d || []).entries()].slice(0, 3000).map(([konu, a]) => { const l = a.l.slice().sort((x, y) => (1 - y.simdi / y.once) - (1 - x.simdi / x.once));
     return { konu, s: a.s, b: a.b, k: a.k, cok: l.length > 300, l: l.slice(0, 300).map(x => ({ p: pidOf(x.u), n: x.n, once: x.once, simdi: x.simdi })) }; });
   const dusen = liste.map(x => ({ p: pidOf(x.u), u: x.u, s: x.s, n: x.n, once: x.once, simdi: x.simdi })), dip = haftaDip();
-  const B = pencere(path.join(ROOT, "data", "campaigns.js"), {}).BRANDS || {}; alarm.forEach(a => { a.ad = (B[a.s] && B[a.s].name) || a.s; });
-  const kat = {}, fiyat = katalogFiyat([].concat(izlenen || [], dusen.map(x => x.p), ...alarm.map(a => a.l.map(x => x.p))), path.join(ROOT, "data", "katalog"), kat);
+  const C = pencere(path.join(ROOT, "data", "campaigns.js"), {}), B = C.BRANDS || {}; alarm.forEach(a => { a.ad = (B[a.s] && B[a.s].name) || a.s; });
+  const kat = {}, gorsel = {}, fiyat = katalogFiyat([].concat(izlenen || [], dusen.map(x => x.p), ...alarm.map(a => a.l.map(x => x.p))), path.join(ROOT, "data", "katalog"), kat, gorsel, C.IMG_OK);
   dusen.forEach(x => { if (kat[x.p]) x.kt = kat[x.p]; });
-  const r = await sunucu("POST", JSON.stringify({ at: Date.parse(o.at) || Date.now(), fiyat, dusen, alarm, dip }));
+  const r = await sunucu("POST", JSON.stringify({ at: Date.parse(o.at) || Date.now(), fiyat, gorsel, dusen, alarm, dip }));
   console.log("bildirim sunucusu: " + dusen.length + " düşüş, " + alarm.length + " özel alarm konusu, izlenen " + (izlenen || []).length + " ürün (" + Object.keys(fiyat).length + " fiyat doğrulandı), bu hafta dip " + dip.l.length + " → kuyrukta " + r.kuyruk + ", izlenen kombin " + r.kombin + (r.sessiz ? " (sessiz saat: bitince gönderilecek)" : ""));
 }
 async function sessizSaat() {
@@ -162,7 +162,7 @@ if (process.env.ALARM_DENEME) { module.exports = { alarmKonu, alarmGruplari, pid
   const gonder = async x => {
     const id = pidOf(x.u), pct = Math.round((1 - x.simdi / x.once) * 100);
     const msg = { message: { topic: "u_" + id,
-      notification: { title: "Favorindeki ürün ucuzladı", body: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(x.simdi) + " (%" + pct + ")" },
+      notification: { title: "Favorindeki ürünün fiyatı düştü", body: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(x.simdi) + " (%" + pct + ")" },
       data: { p: id, u: x.u, s: x.s },
       android: { collapse_key: "u_" + id }, apns: { headers: { "apns-collapse-id": "u_" + id } } } };
     try { const r = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify(msg) }); r.ok ? ok++ : hata++; }

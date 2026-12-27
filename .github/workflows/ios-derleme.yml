@@ -1,0 +1,39 @@
+name: iOS derlemesi (denetim)
+# iPhone uygulaması imzasız, simülatör için derlenir: Swift ya da proje dosyası bozulursa Mac'e gitmeden görülür. Paket üretmez.
+# Bildirim eki (mobile/ios/App/Bildirim) uygulamanın içinde mi ve sürümü uygulamanınkiyle aynı mı da bakılır (App Store farklı sürümü kabul etmez).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/ios-derleme.yml", "mobile/ios/**", "mobile/package.json", "mobile/package-lock.json", "tools/bildirim-gorsel-testi.swift"]
+permissions:
+  contents: read
+concurrency: { group: "ios-derleme-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  derle:
+    runs-on: macos-26   # Firebase paketi eski Xcode ile çözülmüyor
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }   # Capacitor CLI 9 Node 24 ister
+      - name: Bildirim görseli küçültme denemesi
+        run: |
+          mkdir -p /tmp/deneme && cp tools/bildirim-gorsel-testi.swift /tmp/deneme/main.swift
+          swiftc -o /tmp/deneme/calis mobile/ios/App/Bildirim/BildirimGorsel.swift /tmp/deneme/main.swift && /tmp/deneme/calis
+      - name: Web paketi ve Capacitor eşitlemesi
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          node build-www.js
+          # Gerçek dosya yalnız Mac'te durur; derleme için içi boş bir kopya yeter
+          echo '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > ios/App/App/GoogleService-Info.plist
+          npx cap sync ios
+      - name: Derle (simülatör, imzasız)
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail; xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/derleme.txt | grep -E "error:|warning: .*(Bildirim|App/App)|BUILD" | sort -u | head -60 || { tail -60 /tmp/derleme.txt; exit 1; }
+          A=/tmp/dd/Build/Products/Debug-iphonesimulator/App.app; E=$A/PlugIns/Bildirim.appex
+          p() { /usr/libexec/PlistBuddy -c "Print $2" "$1/Info.plist"; }
+          echo "uygulama $(p $A :CFBundleIdentifier) $(p $A :CFBundleVersion) · ek $(p $E :CFBundleIdentifier) $(p $E :CFBundleVersion) $(p $E :NSExtension:NSExtensionPrincipalClass)"
+          [ "$(p $A :CFBundleVersion) $(p $A :CFBundleShortVersionString)" = "$(p $E :CFBundleVersion) $(p $E :CFBundleShortVersionString)" ]

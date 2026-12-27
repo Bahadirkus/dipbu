@@ -14,6 +14,11 @@ binding = "AI"
 name = "RL"
 namespace_id = "1001"
 simple = { limit = 8, period = 60 }
+# Sohbete yazılan mesajı anlama (/asistan/anla): aynı adresten dakikada 20
+[[ratelimits]]
+name = "RL_ANLA"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
 
 # Üyelik: her üyenin verisi kendi Durable Object'inde (SQLite). Google ve Apple istemci kimlikleri (aud) açık bilgidir.
 [[durable_objects.bindings]]
