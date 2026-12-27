@@ -15,7 +15,7 @@
    Uç noktalar (JSON; kimlik: Authorization: Bearer <oturum> ya da x-dipbu-cihaz):
      GET  /hak/durum                       → kalan haklar, Plus, jeton, ödeme anahtarı
      POST /hak/olay   { ad, deger?, magaza? }       → istemci olayı (aktif, magaza_git, odeme_ekrani, davet_tik)
-     POST /hak/davet  { kod }              → kupon / davet kodu (giriş gerekir; yalnızca yeni hesapta, 7 gün içinde; hesabı koda bağlar, ek hak yok)
+     POST /hak/davet  { kod }              → kupon / davet kodu (giriş gerekir; yeni ve eski her hesapta, bir kez; hesabı koda bağlar)
                                              ya da mağaza inceleme kodu (girişsiz de olur: bu cihaza ya da hesaba 30 gün Dipbu Plus;
                                              kodun yalnızca özeti gizli değişkende: INCELEME_KOD_OZETI; en çok 200 cihaz/hesap)
      POST /hak/satin  { platform, urun, islem? , belirtec? }   → mağazadan doğrulanır, hak verilir. Girişsiz de olur: hak o cihaza
@@ -39,13 +39,14 @@ import { gkYonetim } from "./manken.js";
 import { magazaListe, magazaIstek } from "./magaza.js";
 import { GECMIS_USD } from "./maliyet.js";
 import { ozelKod, COK_SIK } from "./ozet.js";
+import { googleIade, googleUye, googleSatisOku } from "./google-satis.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
 export const ASISTAN_GUN = { cihaz: 120, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); bir mesaj iki istek olabilir (mesajı okuma + kombin seçimi); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
 /* Kuponlar (19 Aralık 2026):
-   1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesaba
-      bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
+   1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesap
+      şartı yok (Bahadır, 27 Aralık 2026), hesaba bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
    2) hediye kodu (kod.tur = "hediye"): yönetimden üretilir, tek kullanımlık (yalnızca bir kişi), içindeki kadar jeton verir.
    3) deneme kodu: yalnızca özeti gizli değişkende (TEST_KOD_OZETI); giren hesap/cihaz sınırsız jeton alır (en çok TEST_EN_COK hesap).
       Acil durum freni (MANKEN_GUNLUK) yalnızca ücretsiz haftalık hakkı durdurur; deneme hesabına, Plus'a ve jetona dokunmaz. */
@@ -106,6 +107,8 @@ export class Defter extends DurableObject {
     q("CREATE INDEX IF NOT EXISTS olay_gun ON olay (gun, ad)");
     q("CREATE TABLE IF NOT EXISTS aktif (kim TEXT NOT NULL, gun TEXT NOT NULL, PRIMARY KEY (kim, gun))");
     q("CREATE TABLE IF NOT EXISTS satin (id TEXT PRIMARY KEY, kim TEXT NOT NULL, urun TEXT NOT NULL, platform TEXT, asil TEXT, tutar REAL, para TEXT, t INTEGER, bitis INTEGER)");
+    q("CREATE TABLE IF NOT EXISTS davet_iz (cihaz TEXT NOT NULL, kod TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (cihaz, kod))");   // girişsiz cihaz influencer bağlantısını ilk ne zaman açtı; üye olunca hesap.kod_bas olur ve silinir
+    q("CREATE TABLE IF NOT EXISTS google_bak (asil TEXT PRIMARY KEY, sonra INTEGER NOT NULL)");   // Google aboneliği bir daha ne zaman sorulacak (api/google-satis.js)
     q("CREATE TABLE IF NOT EXISTS kod_oran (kod TEXT NOT NULL, t INTEGER NOT NULL, oran REAL NOT NULL)");   // influencer komisyonu: t anından sonraki harcamalara uygulanan yüzde
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
     /* Genel özet (21 Aralık 2026): gün + üye + tür başına toplam (tek tek istek kaydı değil). kim: üye ("u:…") ya da "" (üye olmayan, silinen
@@ -130,7 +133,7 @@ export class Defter extends DurableObject {
     // Sonradan eklenen alanlar (tablo varsa sütun eklenir; varsa hata yutulur)
     for (const a of ["ALTER TABLE kod ADD COLUMN tur TEXT NOT NULL DEFAULT 'davet'", "ALTER TABLE kod ADD COLUMN jeton INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE kod ADD COLUMN kullanan TEXT", "ALTER TABLE kod ADD COLUMN kullanim_at INTEGER", "ALTER TABLE hesap ADD COLUMN sinirsiz INTEGER NOT NULL DEFAULT 0",
-      "ALTER TABLE hesap ADD COLUMN inceleme_hesap INTEGER NOT NULL DEFAULT 0", "ALTER TABLE kod ADD COLUMN kapali INTEGER NOT NULL DEFAULT 0",
+      "ALTER TABLE hesap ADD COLUMN kod_bas INTEGER", "ALTER TABLE hesap ADD COLUMN inceleme_hesap INTEGER NOT NULL DEFAULT 0", "ALTER TABLE kod ADD COLUMN kapali INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE hesap ADD COLUMN eposta TEXT", "ALTER TABLE hesap ADD COLUMN ad TEXT", "ALTER TABLE hesap ADD COLUMN saglayici TEXT",
       "ALTER TABLE satin_ek ADD COLUMN bildirim INTEGER NOT NULL DEFAULT 0", "ALTER TABLE kod ADD COLUMN takip TEXT"]) { try { q(a); } catch (e) {} }
     /* Bir kez: 19 Aralık 10:00-sonrası (kupon hediyesinin geçici olarak 0 olduğu saatler) influencer kuponu girip jeton alamayan
@@ -194,7 +197,7 @@ export class Defter extends DurableObject {
       if (h.sinirsiz && tur === "manken") Object.assign(o.tur[tur], { sinir: SINIRSIZ, kalan: SINIRSIZ });   // deneme hesabı
     }
     o.odeme = this._ayar("odeme") === "1"; o.fiyat = o.odeme ? this._fiyatlar(t) : null;
-    o.davetAcik = !!h.uye && !h.kod && h.olusturma > 0 && t - h.olusturma <= 7 * GUN;   // davet kodu yalnızca yeni hesapta, bir kez
+    o.davetAcik = !!h.uye && !h.kod;   // influencer kuponu her hesapta bir kez
     return o;
   }
   _olay(kim, ad, t, deger, kod) {
@@ -279,24 +282,26 @@ export class Defter extends DurableObject {
     if (cihaz) this._bagla(cihaz, uye, t);
     if (yeni && !geri) this._olay(uye, "kayit", t);
     this._aktif(uye, t);
-    const d = kod ? this._davet(uye, kod, t) : null;
+    const d = kod ? this._davet(uye, kod, t, cihaz) : null;
     return { hediye: d && d.ok ? d.hediye : 0, davet: d && !d.ok ? d.hata : "", durum: durumKisa(this._durum(uye, t)) };
   }
   // Influencer kuponunun jetonu: yönetimde yazılan sayı; sayısı yazılmadan açılmış eski kuponda DAVET_HEDIYE
   _kuponJeton(row) { return (row && row.jeton) || Math.max(0, parseInt(String(this.env.DAVET_HEDIYE ?? DAVET_HEDIYE), 10) || 0); }
-  _davet(kim, kod, t) {
+  // Girişsiz cihaz: bağlantıya dokunduğu ya da kodu yazdığı ilk an (yalnız var olan influencer kuponu)
+  davetIz(cihaz, kod) { kod = String(kod || "").trim().toUpperCase(); if (cihaz && this._bir("SELECT 1 x FROM kod WHERE kod = ? AND tur = 'davet'", kod)) this._q("INSERT OR IGNORE INTO davet_iz (cihaz, kod, t) VALUES (?, ?, ?)", cihaz, kod, Date.now()); }
+  _davet(kim, kod, t, cihaz) {
     kod = String(kod || "").trim().toUpperCase();
     if (!/^[A-Z0-9_-]{2,24}$/.test(kod)) return { hata: "Kupon geçersiz." };
     const row = this._bir("SELECT * FROM kod WHERE kod = ?", kod);
     if (!row) return { hata: "Bu kupon bulunamadı." };
     if (row.kapali) return { hata: "Bu kupon artık geçerli değil." };   // yönetimden durduruldu; daha önce kullananların hakkı durur
     if (row.tur === "hediye") return this._hediyeKod(kim, row, t);
-    const h = this._bir("SELECT * FROM hesap WHERE kim = ?", kim);
-    if (!h) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };   // satırı olmayan üye eski hesaptır
+    const h = this._hesap(kim, t);
     if (h.kod) return { hata: h.kod === kod ? "Bu kuponu zaten kullandın." : "Hesabında zaten bir influencer kuponu var (" + h.kod + "). Hediye kodu girebilirsin." };
-    if (t - h.olusturma > 7 * GUN) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };
     const hd = this._kuponJeton(row);
-    this._q("UPDATE hesap SET kod = ?, kod_at = ?, hediye = hediye + ? WHERE kim = ?", kod, t, hd, kim);
+    const iz = cihaz && this._bir("SELECT t FROM davet_iz WHERE cihaz = ? AND kod = ?", cihaz, kod);   // komisyon: bağlantıyla geldiği an, yoksa kodu girdiği an
+    this._q("UPDATE hesap SET kod = ?, kod_at = ?, kod_bas = ?, hediye = hediye + ? WHERE kim = ?", kod, t, iz ? Math.min(iz.t, t) : t, hd, kim);
+    if (cihaz) this._q("DELETE FROM davet_iz WHERE cihaz = ?", cihaz);
     this._olay(kim, "davet", t, null, kod);
     return { ok: true, hediye: hd, kod };
   }
@@ -310,7 +315,7 @@ export class Defter extends DurableObject {
     this._olay(kim, "hediye_kod", t, row.jeton || 0, null);
     return { ok: true, hediyeKod: true, jeton: row.jeton || 0, kod: row.kod };
   }
-  davet(kim, kod) { const t = Date.now(), r = this._davet(kim, kod, t); return Object.assign(r, { durum: durumKisa(this._durum(kim, t)) }); }
+  davet(kim, kod, cihaz) { const t = Date.now(), r = this._davet(kim, kod, t, cihaz); return Object.assign(r, { durum: durumKisa(this._durum(kim, t)) }); }
   // Deneme kodu: sınırsız jeton (en çok TEST_EN_COK hesap/cihaz)
   sinirsizAc(kim) {
     const t = Date.now(); kim = this._coz(kim);
@@ -466,6 +471,12 @@ export class Defter extends DurableObject {
       else if (var_) { this._satinEk(s); this._q("UPDATE satin SET bitis = ? WHERE id = ?", t, s.id); if (u.tur === "plus") this._plusKalan(kim, t); else this._q("UPDATE hesap SET jeton = MAX(0, jeton - ?) WHERE kim = ?", u.adet, kim); this._olay(kim, "iade", t, s.tutar || this._satisFiyati(s)); }
       return { ok: true, durum: durumKisa(this._durum(kim, t)) };
     }
+    if (var_ && s.platform === "android") {
+      const k = this._bir("SELECT s.bitis, e.iade FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.id = ?", s.id);
+      if (k && k.iade) return { ok: true, durum: durumKisa(this._durum(kim, t)) };   // Google, iade edilmiş siparişi abonelik sorgusunda iade diye yazmaz: işlenmiş iade geri açılmaz
+      // Ödeme beklerken Google bitişi uzatır (aynı sipariş): bu dönemde harcanan jeton uzayan döneme geçer, yeniden 100 jeton açılmaz
+      if (u.tur === "plus" && s.bitis > k.bitis) { const h = this._h(kim); if (h.plus_bitis && s.bitis > h.plus_bitis) this._kullanimTasi(kim, h.plus_bitis, kim, s.bitis, t); this._q("UPDATE satin SET bitis = ? WHERE id = ?", s.bitis, s.id); }
+    }
     this._hesap(kim, t);
     if (!var_) {
       this._q("INSERT INTO satin (id, kim, urun, platform, asil, tutar, para, t, bitis) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", s.id, kim, s.urun, s.platform || "", s.asil || s.id, s.tutar || this._satisFiyati(s), s.para || "TRY", t, s.bitis || 0);
@@ -512,7 +523,17 @@ export class Defter extends DurableObject {
   _gizliEposta(kim) { const e = String(this._h(kim).eposta || ""), i = e.indexOf("@"); return i > 0 ? e[0] + "•••" + e.slice(i) : ""; }
   // Mağaza bildirimi: işlemin asıl kimliğinden hesabı bul
   // onceki: Google paket değişince yeni belirteç verir, eskisini linkedPurchaseToken ile bildirir
-  satinUrun(asil) { const r = this._bir("SELECT urun FROM satin WHERE asil = ? ORDER BY t DESC LIMIT 1", String(asil || "")); return r ? r.urun : ""; }   // Google'ın iade bildiriminde ürün adı yazmaz
+  // Google'a sorulacak abonelikler: bitişi gelen ve sırası gelenler (kim verilirse yalnız onunkiler)
+  googleSorulacak(t, kim) {
+    return this._q(`SELECT s.asil, s.urun, MAX(s.bitis) bitis FROM satin s LEFT JOIN google_bak g ON g.asil = s.asil WHERE s.platform = 'android' AND s.urun LIKE 'plus%' ${kim ? "AND s.kim = ?" : ""}
+      GROUP BY s.asil HAVING MAX(s.bitis) > ? AND MAX(s.bitis) <= ? AND COALESCE(MAX(g.sonra), 0) <= ? ORDER BY MAX(s.bitis) DESC LIMIT 40`, ...(kim ? [this._coz(kim)] : []), t - 100 * GUN, t, t).map(r => ({ asil: r.asil, urun: r.urun, bitis: r.bitis }));
+  }
+  googleSoruldu(asil, sonra) { this._q("INSERT OR REPLACE INTO google_bak (asil, sonra) VALUES (?, ?)", asil, sonra); }
+  // Google'ın iade listesindeki siparişlerden bizde olup iadesi işlenmemişler; işlenen sayısı
+  googleIadeYaz(liste) {
+    const no = JSON.stringify(liste), l = this._q("SELECT s.id, s.kim, s.urun, s.asil FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.platform = 'android' AND COALESCE(e.iade, 0) = 0 AND s.id IN (SELECT value FROM json_each(?))", no);
+    for (const r of l) this.satinUygula(r.kim, { id: r.id, asil: r.asil, urun: r.urun, platform: "android", iade: true }, { yol: "bildirim" }); return l.length;
+  }
   satinHesabi(asil, onceki) { const r = this._bir("SELECT kim FROM satin WHERE asil = ? OR id = ? ORDER BY t DESC LIMIT 1", asil, asil); return r ? r.kim : onceki ? this.satinHesabi(onceki) : ""; }
 
   // --- Yönetim ---
@@ -713,14 +734,14 @@ export class Defter extends DurableObject {
     this._q("INSERT INTO kod_oran (kod, t, oran) VALUES (?, ?, ?)", kod, Date.now(), n); this._islem("kod", kod + " komisyonu %" + String(once).replace(".", ",") + " → %" + String(n).replace(".", ",")); return { ok: true, oran: n };
   }
   /* Influencer geliri (Bahadır, 27 Aralık 2026): komisyon, kodla gelen herkesin uygulama içindeki bütün satın almalarından (Plus, yenilemeler,
-     jeton) hesaplanır; Plus şartı ve süre sınırı yok. Tutar üyenin ödediğidir (KDV dahil, mağaza kesintisi düşülmez). Yalnızca gerçek gelir: test, iade, ücretsiz
+     jeton) hesaplanır; Plus şartı ve süre sınırı yok. Bağlantıyla gelmeden ya da kodu girmeden önceki satın alma sayılmaz (kod_bas; 27 Aralık 2026 öncesinde bağlananlarda boş: hepsi sayılır). Tutar üyenin ödediğidir (KDV dahil, mağaza kesintisi düşülmez). Yalnızca gerçek gelir: test, iade, ücretsiz
      dönem ve TL dışı satış girmez. Her harcamaya o gün geçerli yüzde uygulanır; yüzde değişince eski kazanç değişmez. */
   _kodGelir() {
-    const o = {}, kodu = {}, kisi = {}, oranlar = {}; for (const h of this._q("SELECT kim, kod FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h.kod;
+    const o = {}, kodu = {}, kisi = {}, oranlar = {}; for (const h of this._q("SELECT kim, kod, kod_bas FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h;
     for (const x of this._q("SELECT kod, t, oran FROM kod_oran ORDER BY t, rowid")) (oranlar[x.kod] = oranlar[x.kod] || []).push(x);
-    for (const s of this._satislar()) if (kodu[s.kim] && s.gelir && s.para === "TRY") (kisi[s.kim] = kisi[s.kim] || []).push(s);
+    for (const s of this._satislar()) if (kodu[s.kim] && s.t >= (kodu[s.kim].kod_bas || 0) && s.gelir && s.para === "TRY") (kisi[s.kim] = kisi[s.kim] || []).push(s);
     for (const [kim, l] of Object.entries(kisi)) {
-      const k = kodu[kim], x = o[k] || (o[k] = { alan: 0, harcama: 0, gelir: 0 }), O = oranlar[k] || []; x.alan++;
+      const k = kodu[kim].kod, x = o[k] || (o[k] = { alan: 0, harcama: 0, gelir: 0 }), O = oranlar[k] || []; x.alan++;
       for (const s of l) { const g = O.filter(y => y.t <= s.t).pop() || O[0]; x.harcama += s.tutar; x.gelir += s.tutar * (g ? g.oran : KOMISYON) / 100; }
     }
     const y2 = n => Math.round(n * 100) / 100;
@@ -786,7 +807,7 @@ export class Defter extends DurableObject {
     this._q("DELETE FROM olay WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM aktif WHERE gun < ?", gunAnahtari(t - 400 * GUN));
     this._q("DELETE FROM magaza_tik WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM islem WHERE t < ?", t - 400 * GUN);
     this._q("DELETE FROM anlik WHERE t < ?", t - GUN); this._q("DELETE FROM kullanim WHERE tur IN ('asistan', 'bildir') AND donem <> ?", "g:" + bugun);
-    this._q("DELETE FROM yz_bildir WHERE t < ?", t - 180 * GUN);
+    this._q("DELETE FROM yz_bildir WHERE t < ?", t - 180 * GUN); this._q("DELETE FROM davet_iz WHERE t < ?", t - 400 * GUN);
     this._tuketimAyir("gun < ?", gunAnahtari(t - 400 * GUN));   // 400 günden eski tüketim kişiden ayrılır, toplamda kalır
     this.ayarYaz("temizlik", bugun); return true;
   }
@@ -1031,10 +1052,11 @@ export async function googleIslem(env, urun, belirtec) {
     const j = await al("subscriptionsv2/tokens/" + encodeURIComponent(belirtec)); if (!j) return null;
     const li = (j.lineItems || []).find(l => l.productId === urun); if (!li) return null;
     const rp = (li.autoRenewingPlan || {}).recurringPrice;   // Google bildirmezse defterdeki yürürlükteki fiyat yazılır (satinUygula)
+    if (/PENDING/.test(j.subscriptionState || "")) return null;   // ödeme henüz alınmadı
     // CANCELED: yenileme kapatılmış, ödenen süre sürüyor (bitişi expiryTime)
     const aktif = /^SUBSCRIPTION_STATE_(ACTIVE|IN_GRACE_PERIOD|CANCELED)$/.test(j.subscriptionState || "");
     if (aktif && j.acknowledgementState !== "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") await onayla("subscriptions/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec));
-    return { id: String(j.latestOrderId || belirtec), asil: belirtec, onceki: j.linkedPurchaseToken || "", urun, platform: "android", bitis: aktif ? Date.parse(li.expiryTime) || 0 : 0, tutar: rp ? (+rp.units || 0) + (rp.nanos || 0) / 1e9 : 0, para: (rp && rp.currencyCode) || "TRY", iade: /REVOKED/.test(j.subscriptionState || ""), ortam: j.testPurchase ? "test" : "canli" };
+    return { id: String(li.latestSuccessfulOrderId || j.latestOrderId || belirtec), asil: belirtec, onceki: j.linkedPurchaseToken || "", urun, platform: "android", bitis: aktif ? Date.parse(li.expiryTime) || 0 : 0, tutar: rp ? (+rp.units || 0) + (rp.nanos || 0) / 1e9 : 0, para: (rp && rp.currencyCode) || "TRY", iade: /REVOKED/.test(j.subscriptionState || ""), ortam: j.testPurchase ? "test" : "canli" };
   }
   const j = await al("products/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec)); if (!j || j.purchaseState !== 0) return j && j.purchaseState === 1 ? { id: String(j.orderId || belirtec), asil: belirtec, urun, platform: "android", iade: true } : null;
   if (j.acknowledgementState !== 1) await onayla("products/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec));
@@ -1070,7 +1092,8 @@ export async function hakIstek(req, env, url, cevap, izinli) {
     if (yol === "/hak/bildirim/google" && req.method === "POST") {
       if (env.GOOGLE_RTDN_ANAHTAR && url.searchParams.get("a") !== env.GOOGLE_RTDN_ANAHTAR) return cevap({ hata: "izin yok" }, 403, "");
       const j = await req.json().catch(() => ({})); let m = null; try { m = JSON.parse(atob((j.message && j.message.data) || "")); } catch (e) {}
-      const v = m && m.voidedPurchaseNotification, n = v || (m && (m.subscriptionNotification || m.oneTimeProductNotification)), urun = v ? await D.satinUrun(v.purchaseToken) : n && (n.subscriptionId || n.sku), tok = n && n.purchaseToken;
+      const n = m && (m.subscriptionNotification || m.oneTimeProductNotification), urun = n && (n.subscriptionId || n.sku), tok = n && n.purchaseToken;
+      if (m && m.voidedPurchaseNotification) await googleIade(env, D).catch(() => 0);   // iade: liste Google'dan okunur (api/google-satis.js)
       if (!urun || !tok) return cevap({ ok: true }, 200, "");
       const s = await googleIslem(env, urun, tok).catch(() => null); if (!s) return cevap({ ok: true }, 200, "");
       const kim = await D.satinHesabi(s.asil, s.onceki); if (kim) await D.satinUygula(kim, s, { yol: "bildirim" });
@@ -1086,7 +1109,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         const o = await D.genel(); await epostaTamamla(D, env, o.uyeler);
         o.kapasite = await gunlukGorsel(env); o.geri = await geriDeneOku(D);
         { const y = await guncellemeOku(D); o.guncelleme = { anahtar: !!env.GITHUB_ANAHTAR, bitis: y.bitis || 0, hata: y.hata || "", donem: y.donem || 0, n: y.n || 0, ilk: y.ilk || 0 }; }   // api/guncelleme.js
-        o.fiyatMagaza = await fiyatAnahtar(env, D); o.fiyatGoogle = await fiyatAnahtar(env, D, "google");   // api/magaza-fiyat.js
+        o.fiyatMagaza = await fiyatAnahtar(env, D); o.fiyatGoogle = await fiyatAnahtar(env, D, "google"); o.googleSatis = await googleSatisOku(env, D);   // api/magaza-fiyat.js
         o.izleme = await izlemeOzet(D);   // api/izleme.js
         return cevap(Object.assign(o, { uyeler: o.uyeler.map(r => ({ no: r.no, saglayici: r.saglayici || r.kim.slice(2).split(":")[0], kupon: r.kod || "", bakiye: (r.jeton || 0) + (r.hediye || 0), eposta: r.eposta || "", ad: r.ad || "", olusturma: r.olusturma || 0, son: r.son || 0, plus: !!r.plus, plusBitis: r.plus_bitis || 0, bedelsiz: r.bedelsiz, inceleme: !!r.inceleme_hesap, sinirsiz: !!r.sinirsiz,
           odenen: r.odenen, diger: r.diger, test: r.test, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
@@ -1127,15 +1150,18 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       const r = await D.takip(String(g.a || "")); return cevap(r || { hata: "Bu bağlantı geçerli değil." }, r ? 200 : 404, izinli);
     }
     const K = await kimlikBul(req, env, g);
-    if (yol === "/hak/durum" && req.method === "GET") return cevap(await D.durum(K.kim, K.uye ? K.cihaz : ""), 200, izinli);
+    if (yol === "/hak/durum" && req.method === "GET") {
+      const d = await D.durum(K.kim, K.uye ? K.cihaz : ""); if (d.plus || !(await googleUye(env, D, K.kim).catch(() => false))) return cevap(d, 200, izinli);
+      return cevap(await D.durum(K.kim, ""), 200, izinli);   // Google'da yenilenmiş olabilir
+    }
     if (yol === "/hak/bildir" && req.method === "POST") { const r = await D.bildirYaz(K.kim, g); return cevap(r, r.hata ? 400 : 200, izinli); }
     if (yol === "/hak/olay" && req.method === "POST") {
       const ad = String(g.ad || ""); if (!OLAY_ISTEMCI.has(ad)) return cevap({ hata: "Bilinmeyen olay." }, 400, izinli);
       const kod = ad === "davet_tik" ? String(g.kod || "").trim().toUpperCase() : "";
       if (ad === "davet_tik" && !/^[A-Z0-9_-]{2,24}$/.test(kod)) return cevap({ hata: "Kupon geçersiz." }, 400, izinli);
-      await D.olay(ad === "davet_tik" ? null : K.kim, ad, g.deger, kod || undefined);
+      await D.olay(ad === "davet_tik" ? null : K.kim, ad, g.deger, kod || undefined); if (kod && !K.uye && K.cihaz) await D.davetIz(K.cihaz, kod);
       if (ad === "magaza_git" && /^[a-z0-9_-]{2,40}$/.test(g.magaza || "")) await D.magazaTik(g.magaza);   // hangi mağaza: kimliksiz günlük toplam
-      return cevap({ ok: true }, 200, izinli);   // davet tıklaması kimliksiz sayılır
+      return cevap({ ok: true }, 200, izinli);   // davet tıklamasının sayacı kimliksizdir
     }
     if (yol === "/hak/davet" && req.method === "POST") {
       const ik = String(g.kod || "").trim().toUpperCase();
@@ -1149,7 +1175,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         if (!K.uye && !K.cihaz) return cevap({ hata: "Kod bu cihazda kullanılamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
         const r = await D.inceleme(K.kim); return cevap(r.ok ? { ok: true, plus: true, gun: r.gun, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli);
       }
-      if (!K.uye) return cevap({ hata: "Kupon için üye olmalısın.", giris: true }, 401, izinli); const r = await D.davet(K.kim, g.kod); return cevap(r.ok ? { ok: true, hediye: r.hediye || 0, hediyeKod: !!r.hediyeKod, jeton: r.jeton || 0, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli); }
+      if (!K.uye) { if (K.cihaz) await D.davetIz(K.cihaz, g.kod); return cevap({ hata: "Kupon için üye olmalısın.", giris: true }, 401, izinli); } const r = await D.davet(K.kim, g.kod, K.cihaz); return cevap(r.ok ? { ok: true, hediye: r.hediye || 0, hediyeKod: !!r.hediyeKod, jeton: r.jeton || 0, durum: r.durum } : { hata: r.hata }, r.ok ? 200 : 400, izinli); }
     if ((yol === "/hak/satin" || yol === "/hak/geriyukle") && req.method === "POST") {
       // Satın alma girişsiz de olur (bu cihaza yazılır; giriş yapınca hesaba geçer). Cihaz kimliği olmayan istek kabul edilmez.
       if (!K.uye && !K.cihaz) return cevap({ hata: "Satın alma doğrulanamadı. Uygulamayı güncelleyip yeniden dene." }, 400, izinli);
