@@ -1925,8 +1925,10 @@
   // Ekranda kelimenin Türkçe harfli hali: kullanıcının yazdığı ya da ürün adlarında geçtiği gibi
   function qGoster(w, ham, base) {
     const yaz = String(ham || "").toLocaleLowerCase("tr-TR").split(/[^a-zçğıöşüâîû0-9]+/).find(t => t && norm(t) === w); if (yaz) return yaz;
-    for (let i = 0; i < base.length && i < 30000; i++) { const t = qAdHam(base[i]); if (!t || !norm(t).includes(w)) continue; const k = t.toLocaleLowerCase("tr-TR").split(/[^a-zçğıöşüâîû0-9]+/).find(s => norm(s) === w); if (k) return k; }
-    return w;
+    // En çok geçen yazım: ilk bulunan alınırsa, adını harfsiz yazan tek ürün ("ayakkabi") liste sırası denk gelince ekrana çıkıyordu
+    const say = {}; let en = "", n = 0;
+    for (let i = 0; i < base.length && i < 30000 && n < 50; i++) { const t = qAdHam(base[i]); if (!t || !norm(t).includes(w)) continue; const k = t.toLocaleLowerCase("tr-TR").split(/[^a-zçğıöşüâîû0-9]+/).find(s => norm(s) === w); if (k) { n++; say[k] = (say[k] || 0) + 1; if (!en || say[k] > say[en]) en = k; } }
+    return en || w;
   }
   /* ===== Az görülen yazım hatası =====
      "ayakabı" yazan bir mağaza yüzünden kelime "bulunuyor" ve yalnız o 1 ürün çıkıyordu. Kelime çok az üründe geçiyorsa (en çok 20) ve bir harf
