@@ -243,15 +243,19 @@ const TEK_YER = {
   dis: "It is worn open over the plain grey top of image 0, which stays visible under it, and it keeps exactly the length and the closure (zip or buttons) shown in image 1. The plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. ",
   ayak: "They are worn on both feet and replace the white sneakers of image 0; both shoes are fully visible. The plain grey top and the plain grey trousers of image 0 stay exactly as they are. ",
   canta: "The plain grey top, the plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. " };
-export function istemTek(cins, u) {
+const YAN = { ust: "trousers or skirt and the shoes", alt: "top and the shoes", tek: "shoes", takim: "shirt or top under it and the shoes", dis: "clothes under it, the trousers or skirt and the shoes", ayak: "top and the trousers or skirt" }; YAN.ceket = YAN.dis;
+const YAN_YER = { ust: "It replaces the grey top of image 0. ", alt: "It replaces the grey trousers of image 0, and its hem ends at the same height on the leg as in image 1. ", tek: "It replaces the grey top and the grey trousers of image 0. ",
+  takim: "Both its upper part and its lower part are worn; they replace the grey top and the grey trousers of image 0. ", dis: "It is worn open, and it keeps exactly the length and the closure (zip or buttons) shown in image 1. ", ayak: "They are worn on both feet and replace the white sneakers of image 0; both shoes are fully visible. " };
+export function istemTek(cins, u, yan) {
   const kim = cins === "kadin" ? "woman" : "man", a = ad(u);
   return "Fashion catalog photo edit. Image 0 shows the " + kim + " who is the model. Keep exactly this same person from image 0: same face, hair, skin tone, body, " + (eldeMi(u) ? "" : "relaxed ") +
     "standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. The hairstyle stays exactly as in image 0. " +
-    "Only one thing changes: the person now wears the " + tarif(u) + " from image 1. " + (TEK_YER[u.rol] || TEK_YER.dis) + (u.rol === "canta" ? CANTA_YER[u.tur] || CANTA_EL : "") +
+    (yan ? "The clothes change. Most important: the" : "Only one thing changes: the") + " person now wears the " + tarif(u) + " from image 1. " + (yan ? YAN_YER[u.rol] || YAN_YER.dis : TEK_YER[u.rol] || TEK_YER.dis) + (u.rol === "canta" ? CANTA_YER[u.tur] || CANTA_EL : "") +
     "Copy the " + a + " faithfully from image 1: same colour, pattern, print, logo, fabric texture, length, fit and cut. Image 1 is the source of only the " + a + ": any other clothes, shoes, person, mannequin or background seen in image 1 are not used. " +
+    (yan ? "The right half of image 2 is the shop photo of the same " + a + " on another person. Copy from it only the rest of the outfit: the " + YAN[u.rol] + " are the same garments as in that photo, with the same colour, type and length. Anything not visible there stays as in image 0. If the person in that photo has a bare chest or belly, or wears only a bra, crop top, underwear or swimwear on top, the grey top of image 0 is kept instead. Bags, jewellery, hats and glasses in that photo are not copied. That photo never changes the person, the face, the hair, the pose or the background, and nothing covers the " + a + ". " : "") +
     "If image 1 shows the same product from several angles, it is one single product. " +
     "If the product in image 1 is cut out and placed on white, ragged edges, gaps and missing parts come from the cutting and are not part of the design; draw the product whole and clean. " +
-    "The person is fully and modestly clothed. Do not add any other garment or accessory: no hat, glasses, jewellery, watch, scarf, tie, " + (u.rol === "canta" ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
+    "The person is fully and modestly clothed. Do not add any " + (yan ? "" : "other garment or ") + "accessory: no hat, glasses, jewellery, watch, scarf, tie, " + (u.rol === "canta" ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
 }
 const TABAN_ISTEM = {
   kadin: "Full-body studio photograph of one adult woman in her late twenties, a professional fashion catalog model with fair skin and light honey blonde hair tied back in a low bun, natural light makeup. " +
@@ -342,6 +346,38 @@ async function avatarYuzu(env, veri) {
   try {
     const b = await env.IMAGES.info(akis(veri)), H = b.height, W = b.width, yan = Math.round((W - H * YUZ_BOLGE.en) / 2); if (!(H > 600) || yan < 0) return null;
     return bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(H * YUZ_BOLGE.ust), bottom: Math.round(H * (1 - YUZ_BOLGE.ust - YUZ_BOLGE.boy)), left: yan, right: yan } }).output({ format: "image/jpeg", quality: 92 })).response());
+  } catch (e) { return null; }
+}
+/* Tek üründe yandaki giysiler (Bahadir, 27 Aralık 2026): pantolona bakan kişi üstünde mağazanın mankenindeki tişörtü görsün, gri tişörtü değil. Fotoğrafta
+   ürünü giyen biri varsa (maskesi olan ürün) fotoğrafın başsız hâli yüz panosunun sağ yarısına konur: girdi sayısı, boyutu ve ücret değişmez. Yalnız ürün
+   çekilmişse ya da yanında giysi görünmüyorsa null: kişi avatarındaki sade gri giysilerle kalır. */
+export function yanKes(rol, m) {   // fotoğrafın üstünden kesilecek oran (baş gitmesin); null: yanda giysi görünmüyor
+  if (!m || rol === "canta") return null; const { y0, y1 } = m;
+  if (rol === "alt") return y0 < 0.2 ? (y1 < 0.93 ? 0 : null) : Math.max(0.2, y0 * 0.4);   // bel çok yukarıdaysa baş zaten yok; altta ayakkabı görünüyorsa kullanılır
+  if (rol === "ayak") return y0 < 0.6 ? null : 0.2;
+  return y1 > 0.93 ? null : Math.max(0, y0);   // üst, elbise, dış giyim: yakanın üstü kesilir; altında bir şey görünmüyorsa gerek yok
+}
+/* Mankenin üstünde yalnız sütyen, büstiyer ya da hiçbir şey yoksa o görünüm kişiye taşınmaz (istemde söylemek yetmedi: 27 Aralık 2026 ölçümünde korse şortun
+   yanındaki sütyen çizildi). Altta bel üstünün, ceket ve takımda ürünün açık kalan yerinin ne kadarı ten rengi, panodan sayılır. Ten rengine yakın üst de elenir:
+   o zaman kişi sade gri üstüyle kalır. a: çözülmüş pano · h: fotoğrafın panodaki yeri { x, y, w, h } · k: üstten kesilen oran. */
+export function tenAcik(a, h, k, rol, m) {
+  const alt = rol === "alt", bas = alt || rol === "ayak" ? k : m.y0 + (m.y1 - m.y0) * 0.12, son = rol === "ayak" ? m.y0 : alt ? m.y0 + 0.01 : m.y1, pay = alt ? 0.15 : 0.3; if (!/^(alt|ayak|dis|ceket|takim)$/.test(rol)) return false;
+  let n = 0, t = 0, hep = 0;
+  for (let y = Math.max(0, Math.floor(h.y + (bas - k) / (1 - k) * h.h)); y < Math.min(a.height, h.y + (son - k) / (1 - k) * h.h); y++) for (let x = Math.max(0, Math.floor(h.x + (m.x0 + (m.x1 - m.x0) * pay) * h.w)); x < Math.min(a.width, h.x + (m.x1 - (m.x1 - m.x0) * pay) * h.w); x++) {
+    hep++; if (!alt && rol !== "ayak") { const u = (x - h.x) / h.w, v = k + (y - h.y) / h.h * (1 - k), i = Math.floor((u - m.x0) / (m.x1 - m.x0) * m.gen), j = Math.floor((v - m.y0) / (m.y1 - m.y0) * m.yuk); if (j >= m.yuk * 0.6 || m.g[Math.max(0, j) * m.gen + i]) continue; }   // ürünün kendisi sayılmaz
+    const q = (y * a.width + x) * 4, R = a.data[q], G = a.data[q + 1], B = a.data[q + 2], cb = 128 - 0.169 * R - 0.331 * G + 0.5 * B, cr = 128 + 0.5 * R - 0.419 * G - 0.081 * B; n++; if (R > 50 && R > G && G > B - 4 && cb > 85 && cb < 122 && cr > 138 && cr < 172) t++;
+  }
+  return n > 60 && n > hep * 0.08 && t / n > 0.3;
+}
+async function yuzPano(env, yuz, u, veri) {   // veri: ürünün fotoğrafı (yoksa alınır)
+  try {
+    const m = (await maskeler(env, [u]))[0], k = yanKes(u.rol, m); if (k === null) return null;
+    const ham = veri || await bayt(await gorselAl(env, u.img, u.o)), b = await env.IMAGES.info(akis(ham)); if (!b || Math.abs(b.width / b.height / m.oran - 1) > 0.02) return null;
+    const h = { width: 248, height: 496, fit: "pad", background: "#ffffff" };
+    const v = await bayt((await env.IMAGES.input(akis(b64(BEYAZ))).draw(env.IMAGES.input(akis(yuz)).transform(h), { left: 4, top: 4 }).draw(env.IMAGES.input(akis(ham)).transform({ ...h, trim: { top: Math.round(b.height * k) } }), { left: 252, top: 4 }).output({ format: "image/jpeg", quality: 88 })).response());
+    const by = b.height - Math.round(b.height * k), o = Math.min(248 / b.width, 496 / by), w = b.width * o, y = by * o;
+    if (tenAcik(coz(v), { x: 252 + (248 - w) / 2, y: 4 + (496 - y) / 2, w, h: y }, k, u.rol, m)) return null;
+    return v;
   } catch (e) { return null; }
 }
 // Bir, iki ya da dört ürünü 504x504 panoya yerleştirir: tek ürün tam pano, iki ürün yan yana (248x496), 3-4 ürün 2x2 (248x248)
@@ -546,19 +582,22 @@ export class Manken extends DurableObject {
         const P = panolar(istek.urunler), tohum = TABAN_TOHUM[istek.cins];
         const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
         const yy = !istek.taban || !istek.yuzEkle ? null : istek.tek ? { i: -1, yer: "Image 2" } : yuzYeri(P), yuz = yy ? await avatarYuzu(this.env, istek.taban) : null;   // Kendinde gör: yüz yakından
-        const ek = !istek.ekIstem ? "" : " " + (yuz ? istek.ekIstem.replace("{yer}", yy.yer) : istek.ekIstem.replace(/^\{yer\}[^.]*\. /, ""));
-        const panoYap = butun => [...P.map((p, i) => pano(this.env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, 0, butun)), ...(istek.tek && yuz ? [pano(this.env, [{ veri: yuz, rol: "yuz" }])] : [])];
+        // Tek ürün: fotoğraf bir kez alınır, ürün panosu ile yandaki giysiler aynı fotoğraftan
+        const u0 = P[0][0], ham = istek.tek && yuz ? gorselAl(this.env, u0.img, u0.o).then(bayt).catch(e => { e.urun = u0; throw e; }) : null, yanS = ham ? ham.then(v => yuzPano(this.env, yuz, u0, v)) : null;
+        const panoYap = butun => [...P.map((p, i) => ham ? ham.then(v => pano(this.env, [{ ...u0, veri: v }], 0, butun)) : pano(this.env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, 0, butun)), ...(istek.tek && yuz ? [yanS.then(v => v || pano(this.env, [{ veri: yuz, rol: "yuz" }]))] : [])];
         const [tabanB, ...panoB] = await Promise.all([istek.taban ? istek.taban : tabanNes.taban(istek.cins, tohum), ...panoYap()]);   // tek ürün: yüz ayrı panoda (yine en çok 3 girdi, kombinden ucuz)   // istek.taban: Kendinde gör (api/avatar.js) kişinin avatarı
         // Manken girdisi 378x504 (512'nin altı, tek kare): Cloudflare belgesine göre her girdi 512x512'den küçük olmalı — Kendinde gör'ün
         // avatarı da aynı boyutta gider (v171'deki 768x1024 bu sınırı aşıyordu, 21 Aralık 2026 geri alındı). Kendinde gör'de yalnızca
         // tohum ve ek istem farklı (avatar.js); maliyet Mankende gör'le aynı.
+        const yan = !!(yanS && await yanS); if (yan) yy.yer = "The left half of image 2";
+        const ek = !istek.ekIstem ? "" : " " + (yuz ? istek.ekIstem.replace("{yer}", yy.yer) : istek.ekIstem.replace(/^\{yer\}[^.]*\. /, ""));
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
         const kip = this.env.KONTROL || "", urunR = new Map(), son = this.env.MODEL_KONTROL_SON || MODEL_KONTROL_SON, KN = []; let kSn = 0;
         let f, veri, nk;
         for (let d = 0; d < 3; d++) {
           const ust = d === 2, bu = ust ? manken9Usd(1 + panoB.length) : birim;
-          try { f = await flux(this.env, (istek.tek ? istemTek(istek.cins, P[0][0]) : istem(istek.cins, P)) + ek, [taban, ...panoB], d && istek.tohum !== undefined ? istek.tohum + 1000 * d : istek.tohum, () => Promise.all(panoYap(1)), 0, ust ? son : undefined); }
+          try { f = await flux(this.env, (istek.tek ? istemTek(istek.cins, P[0][0], yan) : istem(istek.cins, P)) + ek, [taban, ...panoB], d && istek.tohum !== undefined ? istek.tohum + 1000 * d : istek.tohum, () => Promise.all(panoYap(1)), 0, ust ? son : undefined); }
           catch (e) { usd += bu * ((e && e.isaret) || 0); throw e; }
           usd += bu * f.deneme; deneme += f.deneme; veri = await jpegYap(this.env, f.veri);
           if (!kip) break;

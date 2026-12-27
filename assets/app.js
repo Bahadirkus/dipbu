@@ -8558,6 +8558,7 @@
     if (v(/ (cocuk|bebek|kiz cocuk|erkek cocuk|kids|hamile|maternity|lohusa|emzirme) | \d+ (yas|ay) /)) return "";
     if (r === "canta") return v(/ (cuzdan|cuzdani|kartlik|kartligi|wallet|kalem|kalemlik|beslenme|valiz|valizi|bavul|kabin boy|trolley|kilif|kilifi|okul|kedi|kopek|evcil|makyaj|kozmetik|organizer|matara|suluk|aski|askisi|anahtarlik|saklama|hurc|termos|sogutucu)(?! detay) /) ? "" : r;
     if (r === "ayak") return v(/ (bagcik|bagcigi|tabanlik|tabanligi|bakim|kremi|boya|boyasi|sprey|spreyi|cekecek|cekecegi|firca|fircasi|panduf|patik|patigi|ev botu|ev ayakkabisi|ev terligi|corap|corabi)(?! detay) /) ? "" : r;
+    if (v(/ sekillendirici /) && !v(/ (tayt\w*|legging\w*|jean\w*|pantolon\w*|elbise\w*|etek|etegi) /)) return "";   // korse grubu iç giyim
     if (v(/ (mayo\w*|bikini\w*|tankini\w*|trikini\w*|hasema\w*|deniz(?! kabugu)|yuzme|yuzucu|swim\w*|plaj|beach\w*|pareo|sutyen\w*|bra|bralet\w*|bustiyer\w*|jartiyer\w*|kulot\w*|string|tanga|boxer|boyshort|babydoll|fantezi|jupon\w*|kombinezon\w*|body|bodysuit\w*|gecelik\w*|sabahlik\w*|pijama\w*|ic giyim|ic camasir\w*|ic etek|korse|corset|atlet|fanila) /) && !v(/ korse (detay|gorunum)\w* | atlet (elbise|detay\w*) /)) return "";
     if (v(/ \d+ (li|lu) (set|seti|paket) /) || (r === "alt" && v(/ (mikro|micro) /))) return "";
     if (v(/ (transparan|seffaf|file|fileli|sheer|see through) /)) return "";
