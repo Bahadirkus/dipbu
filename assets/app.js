@@ -99,7 +99,11 @@
   let gender = load("ir-gender", "all"), cocukCc = load("ir-cocuk-cc", "");   // cocukCc: Çocuk seçiliyken "kiz" ya da "erkek"
   const ccSec = v => { cocukCc = v; save("ir-cocuk-cc", v); };
   let userPerks = new Set(load("ir-perks", []));
+  /* Uygulamanın ilk açılışı: karşılama (#/hosgeldin) bir kez çıkar. Daha önce kullanan telefonda hiçbir kaydı "ir-onb" olmasa da başka
+     kaydı vardır, ona çıkmaz ("ir-remote-…" index.html'in veri kopyasıdır, sayılmaz). Seçim yapılmadan kapatılırsa ("bek") yeniden çıkar. */
   let onboarded = load("ir-onb", false);
+  const ILK_ACILIS = NATIVE && (!/jsdom/i.test(navigator.userAgent || "") || !!window.DIPBU_TEST_ONB) &&
+    (onboarded === "bek" || (!onboarded && (() => { try { return !Object.keys(localStorage).some(k => /^ir-(?!remote)/.test(k)); } catch (e) { return false; } })()));
   let recent = load("ir-recent", []);
   let seen = load("ir-seen", null);                // kampanya anahtarı → ilk görüldüğü an (ms); 0 = kurulumda vardı
   let cart = load("ir-cart", []);                  // Dipbu sepeti: [{ u: ürün adresi, sz: beden }] (yalnızca bu cihazda)
@@ -147,8 +151,6 @@
     else try { localStorage.removeItem("ir-addr"); } catch (e) {}
     adrSec();
   }
-  let tmpPerks = null;
-  let welcomeStep = 1;   // karşılama adımları aynı adreste; geri tuşu tanıtıma dönmesin
 
   /* ================= Tarih ================= */
   const parseDay = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -3024,8 +3026,8 @@
       (odeme ? '<button class="cadres" data-adr-liste><span>Teslimat adresi</span><b>' + (addr ? esc(adrAd(addr)) : "Ekle") + "</b>" + I.chev + "</button>" : "") +
       sipLink() + sipAcik(groups) + kartlar + (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
       '<p class="note cdip">Ürünü mağaza satar, ödemeyi mağazada yaparsın. Fiyat ve stok değişebilir.</p>' +
-      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [belirsiz && !olasi ? "+ kargo" : "", olasi ? (belirsiz ? "kargo ve mağaza indirimi hariç" : "mağaza indirimi hariç") : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
-        (coklu ? '<button class="btn accent cikili" data-sira-basla>' + (odeme ? "Sırayla öde" : "Sırayla sepete git") + " <small>" + (odeme && odeme < sirada.length ? odeme + " ödeme, " + (sirada.length - odeme) + " sepet" : sirada.length + " mağaza") + "</small></button>" : cubuk) + "</div></div>" : "") };
+      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [acik.length > 1 ? acik.length + " mağaza toplamı" : "", belirsiz && !olasi ? "+ kargo" : "", olasi ? (belirsiz ? "kargo ve mağaza indirimi hariç" : "mağaza indirimi hariç") : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
+        (coklu ? '<button class="btn accent cikili" data-sira-basla>' + (odeme ? "Ayrı ayrı öde" : "Sırayla sepete git") + " <small>" + (odeme ? odeme + " ödeme" + (odeme < sirada.length ? ", " + (sirada.length - odeme) + " sepet" : "") : sirada.length + " mağaza") + "</small></button>" : cubuk) + "</div></div>" : "") };
   }
   /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
      aşağıdaki iki işlev o sayfada çalışır. Sitede (tarayıcıda) bu yol yoktur; başka sitenin sepetine yazılamaz. */
@@ -3299,7 +3301,7 @@
     if (!ADR) return; ADR.on = d.kutu === "1" ? 1 : 0; adrKaydet(); closeSheet(true);
     if (d.kutuS) { sira = null; cartAuto(d.kutuS); } else siraBasla();
   }
-  /* Sırayla öde: sepetteki mağazalar tek düğmeyle arka arkaya açılır. Biri kapanınca sonucu ve "Sıradaki" düğmesi gelir.
+  /* Ayrı ayrı öde (sırayla): sepetteki mağazalar tek düğmeyle arka arkaya açılır. Biri kapanınca sonucu ve "Sıradaki" düğmesi gelir.
      Kart ekranına gidenler önce, yalnızca sepeti doldurulanlar sonra. Ödeme görülmediği için hiçbir mağaza "ödendi" sayılmaz. */
   let sira = null;
   function siraMagazalar() {
@@ -4156,12 +4158,12 @@
     if (AI_BEKLEYEN) { AI_BEKLEYEN.iptal = 1; AI_BEKLEYEN = null; }
     if (AVT) avTaraDur(AVT);
     KISILER = []; KOMBINLER = []; ALARM = []; ALARM_DIS = []; HAK = null; likeP = {}; likeAn = null; seenP = []; taste = { c: {}, b: {}, z: {}, f: [], t: 0 }; katSnap = {}; katYok = {}; AITER = { mag: "", beden: {} };
-    GORDU = null; TERCIH = null; TASLAK = null; KISI_ODAK = ""; alarmTaslak = null; tmpPerks = null; sira = null; autoRes = null; KSP = null; SECL = null;
+    GORDU = null; TERCIH = null; TASLAK = null; KISI_ODAK = ""; alarmTaslak = null; sira = null; autoRes = null; KSP = null; SECL = null;
     KOMBIN = null; FOTO_BEKLER = null; MANKEN_DURUM = null; AV_M = null; AV_KB = null; AV_DON = null; GIRIS_BEK = null; GIRIS_IS = null; JETON_SONRA = null; ABONE = null; davetUygula.calisti = 0;
     BIL = { at: 0, okundu: 0, ac: [], l: [] }; bilSorgu = null; BIL_ZIYARET = null;
     [itemSz, GK_MNK].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
     [RECO, FMEMO].forEach(m => m.clear()); RECO_BAS = {}; DECK = { k: "", l: [] }; GAL = GAL_SEC = null; galSilSor.l = null; KAPAK_YOK.clear();
-    favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); userPerks = new Set(); cart = []; SIP = []; SIPB = {}; SIPA = null; recent = []; gender = "all"; cocukCc = ""; onboarded = false; seen = null;
+    favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); userPerks = new Set(); cart = []; SIP = []; SIPB = {}; SIPA = null; recent = []; gender = "all"; cocukCc = ""; onboarded = true; save("ir-onb", true); seen = null;
     ADR = null; adrSecili = ""; addr = null; ADRES.t = null; EP.e = ""; AI = aiBos(); trackSeen();
     // Bildirim: izinler kapanır, konulardan çıkılır, sunucudaki kayıt silinir. İnternet yoksa t ve g durur, sonraki açılışta tamamlanır
     pushSt = { ok: 0, kam: 0, sor: 0, t: P.t || [] }; if (P.g) pushSt.g = P.g;
@@ -8103,23 +8105,13 @@
 
   /* ================= Ekranlar ================= */
 
-  // --- Karşılama: 2 adım, ikisinde de "Geç" ---
-  function scrWelcome(step) {
-    if (step === 2) {
-      tmpPerks = tmpPerks || new Set(userPerks);
-      const n = tmpPerks.size;
-      return { noTab: true, noBar: true, html:
-        '<div class="onb"><div class="onb-top"><button class="icon-btn" data-step="1" aria-label="Geri">' + I.back + '</button><div class="dots" aria-label="Adım 2 / 2"><i></i><i class="on"></i></div><button class="skip" data-finish="skip">Geç</button></div>' +
-        '<div class="onb-body"><div class="onb-hero" style="padding-top:0"><h1>Kartın ya da üyeliğin var mı?</h1><p>Onlara özel indirimleri de gösterelim.</p></div>' +
-        '<div style="margin-top:22px">' + perkChips(tmpPerks, "data-tperk", false) + "</div></div>" +
-        '<div class="onb-foot"><button class="btn block accent" data-finish="save" id="finish-btn">' + (n ? "Bitir (" + n + " seçili)" : "Seçmeden devam et") + "</button><small>Kart numarası istemiyoruz. Seçimlerin bu cihazda kalır.</small></div></div>" };
-    }
+  // --- Karşılama: tek ekran, uygulamanın ilk açılışında bir kez; bildirim izni (bilIlk) bundan sonra ana sayfada sorulur ---
+  function scrWelcome() {
     return { noTab: true, noBar: true, html:
-      '<div class="onb"><div class="onb-top"><div class="dots" aria-label="Adım 1 / 2"><i class="on"></i><i></i></div><button class="skip" data-finish="skip">Geç</button></div>' +
-      '<div class="onb-body"><div class="onb-hero"><img class="bm" src="/assets/favicon.svg" alt="" width="64" height="64"><h1>Dipbu\'da buldum.</h1><p>Markaların indirimdeki ürünleri tek yerde.</p></div>' +
-      '<ul class="onb-points"><li><span>' + I.grid + '</span>Bütün mağazalar tek listede</li><li><span>' + I.bell + '</span>Favorinin fiyatı düşünce haber al</li><li><span>' + I.spark + '</span>Kombinini mankende gör</li></ul>' +
+      '<div class="onb"><div class="onb-top"><span></span><button class="skip" data-finish="skip">Geç</button></div>' +
+      '<div class="onb-body"><div class="onb-hero"><img class="bm" src="/assets/favicon.svg" alt="" width="64" height="64"><h1>Mağazaların indirimleri tek yerde.</h1></div>' +
       '<div class="onb-q">Kimin için bakıyorsun?</div><div class="options">' +
-      GENDERS.map(([k, l]) => '<button class="opt' + (gender === k && onboarded ? " on" : "") + '" data-onb-gender="' + k + '">' + l + "</button>").join("") +
+      GENDERS.map(([k, l]) => '<button class="opt" data-onb-gender="' + k + '">' + l + "</button>").join("") +
       "</div></div></div>" };
   }
 
@@ -9898,12 +9890,12 @@
     let r, title = "";
     /* Ana sayfa küçük listeyle açıldıysa (index.html) tam liste gelene kadar yalnızca ana sayfa akışı çizilir. Diğer ekranlar
        (süzgeç, arama, sepet, ürün…) eksik listeden yanlış sayı ya da "ürün yok" göstermesin diye kısa bir süre bekler. */
-    if (window.DIPBU_ILK && !(parts[0] === undefined && (FCTX = { base: "#/", store: "", cat: "", br: "" }, akisMi(fNorm(params)))))
+    if (window.DIPBU_ILK && parts[0] !== "hosgeldin" && !(parts[0] === undefined && (FCTX = { base: "#/", store: "", cat: "", br: "" }, akisMi(fNorm(params)))))
       r = { tab: { sepet: "sepet", favoriler: "fav", kategoriler: "kategoriler", ai: "ai" }[parts[0]] || "dipbu", html: appbarFind("Ürün, marka ara", params.q || "", "") + '<p class="lsay" role="status">Ürünler yükleniyor…</p><div class="pgrid">' + ISK_KART.repeat(6) + "</div>" };
     else switch (parts[0]) {
       case undefined: r = scrFinds(params); break;
       case "kaydir": r = scrDeck(); break;
-      case "hosgeldin": r = scrWelcome(welcomeStep); break;
+      case "hosgeldin": r = scrWelcome(); break;
       case "kategoriler": ondenIndir(false); r = scrCategories(); break;
       case "markalar": r = scrPBrands(params); break;
       case "indirim": r = scrPBrand(parts[1], parts[2], params); if (r.title) title = r.title; break;
@@ -10035,7 +10027,6 @@
     else { if (pen) pencereSakla(pen, onceki); if (PG.yerinde) PG.yerinde = false; else geriGor("geri", onceki); onceki2 = son > 0 && stack[son - 1] === h; stack.push(h); yigNo[stack.length - 1] = 0; }
     if (stack.length > 60) { const n = stack.length - 60; stack.splice(0, n); yigNo.splice(0, n).forEach(k => { delete YER[k]; }); PG.sakli.forEach(s => { s.y -= n; }); }
     current = h;
-    if (h.startsWith("#/hosgeldin")) { welcomeStep = 1; tmpPerks = null; }
     /* Aynı listede süzgeç ya da sıralama değişti (yalnızca "daha fazla göster" değil): liste aşağıdaysa başına dönülür,
        yoksa yeni sonuçlar eski kaydırma konumunda, ekranın ortasında açılıyordu */
     const pa = Object.assign({}, parse(onceki).params), pb = Object.assign({}, parse(h).params); delete pa.n; delete pb.n;
@@ -10225,7 +10216,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-ksduz],[data-ksarti],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-kutu],[data-sip-verdim],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-step],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-evet],[data-sip-hayir],[data-sip-sil],[data-sip-geri]";
+  const SEL = "[data-ksduz],[data-ksarti],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-kutu],[data-sip-verdim],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-evet],[data-sip-hayir],[data-sip-sil],[data-sip-geri]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -10517,7 +10508,6 @@
     }
     if (d.fclear !== undefined && FD) { FD = fTemiz(FD, FV.v); fRefresh(); return; }
     if (d.fapply !== undefined && FD) { const h = findsLink(FD); closeSheet(true); go(h); return; }
-    if (d.step) { welcomeStep = Number(d.step); window.scrollTo(0, 0); soft(); return; }
     if (d.consent) {
       save("ir-consent", d.consent); const cb = document.getElementById("consent"); if (cb) cb.remove();
       if (d.consent === "yes") loadAnalytics(); setTimeout(uygAcilis, 500); return;
@@ -10539,18 +10529,10 @@
       if (routeNow().includes("goster=" + k) && on) { history.replaceState(null, "", urlOf("#/sana-ozel")); stack[stack.length - 1] = "#/sana-ozel"; current = "#/sana-ozel"; }
       soft(); return;
     }
-    if (d.tperk) {
-      tmpPerks = tmpPerks || new Set(userPerks);
-      const k = d.tperk; tmpPerks.has(k) ? tmpPerks.delete(k) : tmpPerks.add(k);
-      t.classList.toggle("on", tmpPerks.has(k)); t.setAttribute("aria-pressed", tmpPerks.has(k));
-      const fbn = document.getElementById("finish-btn"); if (fbn) fbn.textContent = tmpPerks.size ? "Bitir (" + tmpPerks.size + " seçili)" : "Seçmeden devam et";
-      return;
-    }
-    if (d.onbGender) { gender = d.onbGender; save("ir-gender", gender); welcomeStep = 2; render({ scroll: 0 }); return; }
-    if (d.finish) {
-      if (d.finish === "save" && tmpPerks) { userPerks = tmpPerks; save("ir-perks", [...userPerks]); }
-      tmpPerks = null; onboarded = true; save("ir-onb", true);
-      welcomeStep = 1; stack.length = 0; goReplace("#/");
+    if (d.onbGender || d.finish) {
+      if (d.onbGender) { gender = d.onbGender; save("ir-gender", gender); }
+      onboarded = true; save("ir-onb", true);
+      stack.length = 0; goReplace("#/");
       return;
     }
     if (d.setCc !== undefined) { ccSec(d.setCc); soft(); return; }
@@ -10936,6 +10918,7 @@
 
   /* ================= Başlat ================= */
   // Uygulama ana sayfadan açıldıysa (adres yalnızca "/") hatırlanan cinsiyet adrese yazılır: ekran ile adres aynı kalır
+  if (ILK_ACILIS && routeNow() === "#/") { save("ir-onb", "bek"); try { history.replaceState(null, "", urlOf("#/hosgeldin")); stack[0] = current = "#/hosgeldin"; } catch (e) {} }
   if (routeNow() === "#/") { const h1 = kEkle("#/"); if (h1 !== "#/") { try { history.replaceState(null, "", urlOf(h1)); stack[0] = h1; current = h1; } catch (e) {} } }
   refresh();
   trackSeen();

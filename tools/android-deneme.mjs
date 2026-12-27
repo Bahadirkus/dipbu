@@ -70,6 +70,8 @@ function neden() {
 async function durul() { if (process.env.CI) { const yuk = () => parseFloat(adbS("shell", "cat", "/proc/loadavg")) || 0, t = Date.now(); while (yuk() > 1.5 && Date.now() - t < 180000) await bekle(5000); console.log("    telefon duruldu: " + Math.round((Date.now() - t) / 1000) + " sn, yük " + yuk()); } }
 
 /* ---------- Uygulamanın kendisi ---------- */
+// Kayıtsız açılışta karşılama ekranı gelir: "Hepsi" seçilir, ana sayfaya geçilir
+const karsilama = async p => { if (await kadar(() => p.js("!!document.querySelector('[data-onb-gender=all]')"), 15000)) { await dokun(p, "[data-onb-gender=all]"); await bekle(1000); } };
 async function uygulama() {
   console.log("Uygulama");
   let kokYanit = ""; for (let i = 0; i < 4 && !kokYanit; i++) { kokYanit = adbS("root").trim(); await bekle(2000); }
@@ -84,6 +86,7 @@ async function uygulama() {
   const surum = await p.js("navigator.userAgent"); fs.writeFileSync(path.join(OUT, "tarayici.txt"), surum);
   ok("uygulama açılıyor", true, (surum.match(/Android [\d.]+|Chrome\/\d+/g) || []).join(" "));
   ok("eklentiler", await p.js(`["StoreCart","DipbuSatin","Browser","Share","Haptics","LocalNotifications"].every(n=>Capacitor.isPluginAvailable(n))`), await p.js("Capacitor.getPlatform()+' '+Object.keys(Capacitor.Plugins).join(',')"));
+  const kars = await kadar(() => p.js("!!document.querySelector('[data-onb-gender]')"), 20000); await bekle(2500); ok("ilk açılışta karşılama gelir, izin sorusu ondan önce çıkmaz", !!kars && await p.js("!document.querySelector('#sheet')")); await karsilama(p);
   const n = await kadar(() => p.js("document.querySelectorAll('.pcard').length"), 40000); ok("ürünler geliyor", n > 0, n + " kart");
   await bekle(2500); foto("01-ana");
   // İlk açılışta kendiliğinden gelen pencere: geri tuşu onu kapatır, sayfa kalır
@@ -233,7 +236,7 @@ async function uygulama() {
 async function gez() {
   // Kayıtlar sayfadan silinir: "pm clear" çizim önbelleğini de siliyor, öykünücü (ekran kartı yok) ilk kareyi 5 saniyeden uzun çiziyor ve Android uygulamayı kapatıyor. Sıfırdan ilk açılış uygulama() içinde ayrıca denenir
   adbS("shell", "am", "force-stop", PK); await durul(); baslat(); let p = await uyg(); if (!p) { neden(); adbS("shell", "am", "force-stop", PK); baslat(); p = await uyg(); }
-  await p.js("localStorage.clear();sessionStorage.clear();(async()=>{for(const d of await indexedDB.databases())indexedDB.deleteDatabase(d.name)})()"); await bekle(1500); adbS("shell", "am", "force-stop", PK); p.kapat(); adbS("shell", "pm", "revoke", PK, "android.permission.POST_NOTIFICATIONS"); adbS("shell", "pm", "clear-permission-flags", PK, "android.permission.POST_NOTIFICATIONS", "user-set", "user-fixed"); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
+  await p.js("localStorage.clear();sessionStorage.clear();(async()=>{for(const d of await indexedDB.databases())indexedDB.deleteDatabase(d.name)})()"); await bekle(1500); adbS("shell", "am", "force-stop", PK); p.kapat(); adbS("shell", "pm", "revoke", PK, "android.permission.POST_NOTIFICATIONS"); adbS("shell", "pm", "clear-permission-flags", PK, "android.permission.POST_NOTIFICATIONS", "user-set", "user-fixed"); baslat(); p = await uyg(); await karsilama(p); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
   // Galeriye bir kombin fotoğrafı konur (mağaza fotoğrafı); telefonun kendi galerisinden seçilir
   let var_ = false; try { const u = "https://ktnimg2.mncdn.com/products/" + fs.readFileSync("data/products.js", "utf8").match(/s:"koton"[^\n]*p:"elbise"[^\n]*img:"(20[^"]+\.jpg)"/)[1], r = await fetch(u); fs.writeFileSync("/tmp/kombin.jpg", Buffer.from(await r.arrayBuffer())); console.log("    fotoğraf: " + r.status + " " + r.headers.get("content-type") + " " + fs.statSync("/tmp/kombin.jpg").size + " " + u); adb("push", "/tmp/kombin.jpg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "content", "call", "--method", "scan_file", "--uri", "content://media", "--arg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Pictures/kombin.jpg"); await bekle(1500); console.log("    galeri: " + adbS("shell", "content", "query", "--uri", "content://media/external/images/media", "--projection", "_display_name").trim().slice(0, 120)); var_ = true; } catch (e) { console.log("    fotoğraf konamadı: " + e.message); }
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
