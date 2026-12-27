@@ -183,6 +183,11 @@
     return l;
   }
   var KB_ROL = { dis: "dış giyim", ceket: "ceket", ust: "üst", alt: "alt", tek: "elbise", ayak: "ayakkabı", canta: "çanta", atki: "atkı", kemer: "kemer", ek: "" };
+  // Tek satın alma: mağaza, işlem numarası ve gerçek mi
+  function satinSatir(s) {
+    return "<div><span>" + esc(s.ad) + '<br><span class="alt">' + tarih(s.t) + " · " + esc(s.yer) + " (" + esc(s.isaret) + ")" + "</span></span><span>" + (s.para === "TRY" ? tl(s.tutar) : diger((function (o) { o[s.para] = s.tutar; return o; })({}))) +
+      (s.test ? " · test" : s.iade ? " · iade" : s.belirsiz ? " · doğrulanmadı" : !s.gelir ? " · ücretsiz dönem" : " · gerçek") + "</span></div>";
+  }
   var kbUrl = function (u) { return /^https:\/\//.test(u || "") ? esc(u) : ""; };
   // Uygulamadaki "Bildir" (api/hak.js bildirYaz): kimin bildirdiği tutulmaz
   function bildirilen() {
@@ -302,7 +307,7 @@
       var b = G.donem[DONEM], not = [], T = b.usdTur;
       if (b.test) not.push(sayi(b.test) + " test satın alması gelire katılmadı.");
       if (b.iade) not.push(sayi(b.iade) + " iade edilen satış gelirden düşüldü (satışın yapıldığı güne göre).");
-      if (b.belirsiz) not.push("Google'ın " + sayi(b.belirsiz) + " eski satışının test olup olmadığı bilinmiyor; gelire katıldı.");
+      if (b.belirsiz) not.push(sayi(b.belirsiz) + " satın almanın gerçek olduğu doğrulanmadı, gelire katılmadı.");
       if (diger(b.diger)) not.push("TL dışındaki satışlar toplama girmez: " + diger(b.diger) + ".");
       if (b.gecmis.gorsel) not.push(sayi(b.gecmis.gorsel) + " görsel sayaçtan önce (" + gun(G.bas) + ") üretildi: maliyeti tahmini, 1 jeton ve Mankende gör sayıldı.");
       if (b.gecmis.foto) not.push(sayi(b.gecmis.foto) + " eski fotoğraf aramasının maliyeti bilinmiyor, gidere katılmadı.");
@@ -344,7 +349,7 @@
             '<dl><dt>Kupon bağlantısı</dt><dd><span class="kodlink">dipbu.app/k/' + kod + "</span> " + kop("https://dipbu.app/k/" + k.kod, "Kupon bağlantısını kopyala") + "</dd>" +
             '<dt>Influencer\'ın sayfası</dt><dd>' + (k.takip ? kop("https://dipbu.app/takip#" + k.takip, "Influencer sayfasının bağlantısını kopyala") + " " : "") + '<button class="btn line mini" data-takip="' + kod + '" data-kapali="' + (k.takip ? 1 : 0) + '">' + (k.takip ? "Kapat" : "Yeni bağlantı") + "</button></dd>" +
             '<dt><label for="oran_' + kod + '">Komisyon %</label></dt><dd><input id="oran_' + kod + '" class="oran" inputmode="decimal" maxlength="5" value="' + y + '"> <button class="btn line mini" data-oran="' + kod + '">Değiştir</button></dd></dl><p class="hata" id="ohata_' + kod + '" role="alert"></p>' +
-            '<p class="alt">Bağlantıya tıklama ' + sayi(k.tik) + " · 7 gün sonra dönen " + sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : "") + " · üyeye verilen jeton " + sayi(k.jeton) + "</p></section>";
+            '<p class="alt">Bağlantıya tıklama ' + sayi(k.tik) + " · 7 gün sonra dönen " + sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : "") + " · üyeye verilen jeton " + sayi(k.jeton) + (k.test ? "<br>Test ödemesi (toplama girmez): " + sayi(k.test.n) + " · " + tl(k.test.tutar) : "") + "</p>" + ((k.satin || []).length ? '<details><summary>Satın almalar (' + sayi(k.satin.length) + ')</summary><div class="liste">' + k.satin.map(satinSatir).join("") + "</div></details>" : "") + "</section>";
         }).join("") : '<p class="not">Henüz influencer kuponu yok.</p>');
     },
     test: function () {
@@ -450,7 +455,7 @@
     var l = uyeSuz(), n = G.uyeler.length;
     $("uyeTablo").innerHTML = '<p class="alt" style="margin-bottom:8px">' + sayi(l.length) + (l.length !== n ? " / " + sayi(n) : "") + " üye</p>" +
       tablo(["Üye", "Üyelik", "Kayıt", "Son geliş", "Kalan jeton", "Görsel", "Ödediği", "Bize maliyeti"], l.slice(0, UN).map(function (u) {
-        var r = ['<button class="ad">' + (u.eposta ? esc(u.eposta) : "e-posta yok") + "<small>" + esc(u.ad || "–") + "</small></button>", rozetler(u), kisaGun(u.olusturma), tarih(u.son), u.sinirsiz ? "Sınırsız" : sayi(u.bakiye), sayi(gorsel(u)), tl(u.odenen) + (diger(u.diger) ? " + " + diger(u.diger) : ""), G.ayar.kur ? tl(u.usd * G.ayar.kur) : usd(u.usd)];
+        var r = ['<button class="ad">' + (u.eposta ? esc(u.eposta) : "e-posta yok") + "<small>" + esc(u.ad || "–") + "</small></button>", rozetler(u), kisaGun(u.olusturma), tarih(u.son), u.sinirsiz ? "Sınırsız" : sayi(u.bakiye), sayi(gorsel(u)), (!u.odenen && !diger(u.diger) && u.test ? "" : tl(u.odenen) + (diger(u.diger) ? " + " + diger(u.diger) : "")) + (u.test ? (u.odenen || diger(u.diger) ? "<br>" : "") + "Test " + tl(u.testTL) : ""), G.ayar.kur ? tl(u.usd * G.ayar.kur) : usd(u.usd)];
         r.ek = ' data-uye="' + esc(u.no) + '"'; return r;
       }), "Üye bulunamadı.", [1]) + (l.length > UN ? '<p style="margin:10px 0 0"><button class="btn line mini" id="dahaUye">100 üye daha göster</button></p>' : "");
   }
@@ -468,7 +473,7 @@
       "<h2>Kaydı geri yükle</h2>" + '<div class="ayar"><label>Ne<select id="gne"><option value="hak">Jeton ve Plus</option><option value="veri">Favori, kombin ve sohbetler</option></select></label><label>Hangi günün başına<input id="ggun" type="date" min="' + gunNo(28) + '" max="' + gunNo(0) + '" value="' + gunNo(1) + '"></label><button class="btn line" id="gbak">Önce göster</button></div><div id="gsonuc"></div><p class="hata" id="ghata" role="alert"></p>' +
         (x.geri || []).map(function (r) { return '<p class="not">' + tarih(r.t) + ": " + GNE[r.ne] + " " + gunYaz(r.gun) + ' başına döndürüldü. <button class="btn line mini" data-gal="' + esc(r.id) + '" data-gne="' + r.ne + '">Geri al</button></p>'; }).join("") +
       "<h2>Kullanım</h2>" + (x.tuketim.length ? '<div class="liste">' + x.tuketim.map(function (r) { return "<div><span>" + (ADLAR[r.tur] || esc(r.tur)) + "</span><span>" + sayi(r.gorsel || r.adet) + " kez" + (r.jeton ? " · " + sayi(r.jeton) + " jeton" : "") + " · " + usd(r.usd) + "</span></div>"; }).join("") + "</div>" : '<p class="alt">Kayıt yok.</p>') +
-      "<h2>Satın almalar</h2>" + (x.satin.length ? '<div class="liste">' + x.satin.map(function (s) { return "<div><span>" + esc(s.ad) + '<br><span class="alt">' + gun(s.t) + " · " + (s.ios ? "App Store" : "Google Play") + "</span></span><span>" + (s.para === "TRY" ? tl(s.tutar) : diger((function (o) { o[s.para] = s.tutar; return o; })({}))) + (s.test ? " · test" : s.iade ? " · iade" : !s.gelir ? " · ücretsiz dönem" : "") + "</span></div>"; }).join("") + "</div>" : '<p class="alt">Satın alma yok.</p>') +
+      "<h2>Satın almalar</h2>" + (x.satin.length ? '<div class="liste">' + x.satin.map(satinSatir).join("") + "</div>" : '<p class="alt">Satın alma yok.</p>') +
       (x.islemler.length ? "<h2>Destek kaydı</h2><div class=\"liste\">" + x.islemler.map(function (i) { return "<div><span>" + esc(i.ayrinti) + "</span><span>" + tarih(i.t) + "</span></div>"; }).join("") + "</div>" : "");
   }
   // Geri yükleme iki adım: önce ne olacağı gösterilir, sonra onaylanır (api/geri.js)

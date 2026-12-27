@@ -51,6 +51,7 @@ export const ASISTAN_GUN = { cihaz: 120, ip: 1000 };   // Dipbu AI: üye olmayan
    2) hediye kodu (kod.tur = "hediye"): yönetimden üretilir, tek kullanımlık (yalnızca bir kişi), içindeki kadar jeton verir.
    3) deneme kodu: yalnızca özeti gizli değişkende (TEST_KOD_OZETI); giren hesap/cihaz sınırsız jeton alır (en çok TEST_EN_COK hesap).
       Acil durum freni (MANKEN_GUNLUK) yalnızca ücretsiz haftalık hakkı durdurur; deneme hesabına, Plus'a ve jetona dokunmaz. */
+const APPLE_ILK = Date.UTC(2026, 11, 27, 21);   // uygulama App Store'da satışta değilken yapılan her Apple alımı testtir
 export const KOMISYON = 20;   // influencer komisyonu (%): yüzdesi yazılmadan açılmış eski kuponlarda
 export const DAVET_HEDIYE = 20, TEST_EN_COK = 10, SINIRSIZ = 9999;
 export const INCELEME_GUN = 30, INCELEME_EN_COK = 200;   // App Store / Google Play inceleme ekibi için Plus açan kod
@@ -708,7 +709,7 @@ export class Defter extends DurableObject {
     return { no, kalan: d.sinirsiz ? null : d.tur.manken.kalan, jeton: h.jeton, hediye: h.hediye, sinirsiz: !!h.sinirsiz, plus: d.plus, plusBitis: h.plus_bitis || 0, plusHediye: d.plus && h.plus_urun === "hediye", kupon: h.kod || "", kuponAt: h.kod_at || 0,
       gun30: this._bir("SELECT COUNT(*) n FROM aktif WHERE kim = ? AND gun >= ?", kim, gunAnahtari(t - 29 * GUN)).n,
       tuketim: this._q("SELECT tur, SUM(adet) adet, SUM(gorsel) gorsel, SUM(jeton) jeton, SUM(usd) usd, MAX(gun) son FROM tuketim WHERE kim = ? GROUP BY tur", kim),
-      satin: this._satislar().filter(s => s.kim === kim).sort((a, b) => b.t - a.t).slice(0, 50).map(s => ({ t: s.t, ad: (URUN[s.urun] || {}).ad || s.urun, ios: s.ios, tutar: s.tutar, para: s.para, test: s.test, iade: s.iade, gelir: s.gelir })),
+      satin: this._satislar().filter(s => s.kim === kim).sort((a, b) => b.t - a.t).slice(0, 50).map(s => ({ t: s.t, ad: (URUN[s.urun] || {}).ad || s.urun, yer: s.yer, isaret: s.isaret, tutar: s.tutar, para: s.para, test: s.test, belirsiz: s.belirsiz, iade: s.iade, gelir: s.gelir })),
       islemler: this._q("SELECT t, tur, ayrinti FROM islem WHERE no = ? ORDER BY t DESC LIMIT 20", no),
       geri: this._q("SELECT id, t, gun, ne FROM geri WHERE kim = ? AND alindi = 0 ORDER BY t DESC LIMIT 1", kim) };
   }
@@ -761,15 +762,20 @@ export class Defter extends DurableObject {
      jeton) hesaplanır; Plus şartı ve süre sınırı yok. Bağlantıyla gelmeden ya da kodu girmeden önceki satın alma sayılmaz (kod_bas; 27 Aralık 2026 öncesinde bağlananlarda boş: hepsi sayılır). Tutar üyenin ödediğidir (KDV dahil, mağaza kesintisi düşülmez). Yalnızca gerçek gelir: test, iade, ücretsiz
      dönem ve TL dışı satış girmez. Her harcamaya o gün geçerli yüzde uygulanır; yüzde değişince eski kazanç değişmez. */
   _kodGelir() {
-    const o = {}, kodu = {}, kisi = {}, oranlar = {}; for (const h of this._q("SELECT kim, kod, kod_bas FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h;
+    const o = {}, kodu = {}, kisi = {}, oranlar = {}, dene = {}, dok = {}; for (const h of this._q("SELECT kim, kod, kod_bas FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h;
     for (const x of this._q("SELECT kod, t, oran FROM kod_oran ORDER BY t, rowid")) (oranlar[x.kod] = oranlar[x.kod] || []).push(x);
-    for (const s of this._satislar()) if (kodu[s.kim] && s.t >= (kodu[s.kim].kod_bas || 0) && s.gelir && s.para === "TRY") (kisi[s.kim] = kisi[s.kim] || []).push(s);
+    for (const s of this._satislar()) {
+      if (!kodu[s.kim] || s.t < (kodu[s.kim].kod_bas || 0)) continue;
+      (dok[kodu[s.kim].kod] = dok[kodu[s.kim].kod] || []).push({ t: s.t, ad: (URUN[s.urun] || {}).ad || s.urun, tutar: s.tutar, para: s.para, yer: s.yer, isaret: s.isaret, test: s.test, belirsiz: s.belirsiz, iade: s.iade, gelir: s.gelir });
+      if (s.test && !s.iade) { const y = dene[kodu[s.kim].kod] = dene[kodu[s.kim].kod] || { n: 0, tutar: 0 }; y.n++; if (s.para === "TRY") y.tutar += s.tutar; }   // yalnız yönetimde görünür; komisyona ve influencer sayfasına girmez
+      if (s.gelir && s.para === "TRY") (kisi[s.kim] = kisi[s.kim] || []).push(s);
+    }
     for (const [kim, l] of Object.entries(kisi)) {
       const k = kodu[kim].kod, x = o[k] || (o[k] = { alan: 0, harcama: 0, gelir: 0 }), O = oranlar[k] || []; x.alan++;
       for (const s of l) { const g = O.filter(y => y.t <= s.t).pop() || O[0]; x.harcama += s.tutar; x.gelir += s.tutar * (g ? g.oran : KOMISYON) / 100; }
     }
     const y2 = n => Math.round(n * 100) / 100;
-    return kod => { const x = o[kod] || { alan: 0, harcama: 0, gelir: 0 }, O = oranlar[kod] || [], oran = O.length ? O[O.length - 1].oran : KOMISYON; return { alan: x.alan, harcama: y2(x.harcama), gelir: y2(x.gelir), oran, degisti: O.length > 1 }; };
+    return kod => { const x = o[kod] || { alan: 0, harcama: 0, gelir: 0 }, O = oranlar[kod] || [], oran = O.length ? O[O.length - 1].oran : KOMISYON; return { alan: x.alan, harcama: y2(x.harcama), gelir: y2(x.gelir), oran, degisti: O.length > 1, test: dene[kod] ? { n: dene[kod].n, tutar: y2(dene[kod].tutar) } : null, satin: (dok[kod] || []).sort((a, b) => b.t - a.t).slice(0, 50) }; };
   }
   ayarYaz(ad, deger) { this._q("INSERT OR REPLACE INTO ayar (ad, deger) VALUES (?, ?)", ad, String(deger)); return this._ayar(ad); }
   ayarOku(ad) { return this._ayar(ad); }
@@ -864,13 +870,14 @@ export class Defter extends DurableObject {
     this.ayarYaz("genel", JSON.stringify(o)); return o;
   }
   _satislar() {
-    /* Satışlar. Gelire girmez: test (sandbox) satın alması, iade, mağazanın ücretsiz verdiği dönem. Eski kayıtlarda test bilgisi yoktur:
-       Apple'ın sandbox işlem numarası 2000000 ile başlar; Google'ın eskileri ayırt edilemez, sayılır ve "belirsiz" diye bildirilir.
+    /* Satışlar. Gelire girmez: test (sandbox) satın alması, iade, mağazanın ücretsiz verdiği dönem. Ortamı bilinmeyen kayıt (22 Aralık 2026
+       öncesi) "belirsiz"dir: gerçek olduğu doğrulanmadığından gelire ve komisyona girmez. Apple'ın sandbox işlem numarası 2000000 ile başlar.
        İade: satin.bitis iade anına çekilir, aynı anda "iade" olayı yazılır (satinUygula). */
-    const iadeAn = new Set(this._q("SELECT t FROM olay WHERE ad = 'iade'").map(r => r.t));
+    const ilk = +(this.env.APPLE_ILK ?? APPLE_ILK), iadeAn = new Set(this._q("SELECT t FROM olay WHERE ad = 'iade'").map(r => r.t));
     return this._q("SELECT s.id, s.kim, s.urun, s.platform, s.tutar, s.para, s.t, s.bitis, e.id ek, e.ortam, e.ucretsiz, e.iade FROM satin s LEFT JOIN satin_ek e ON e.id = s.id").map(s => {
-      const test = s.ortam ? s.ortam === "test" : s.platform === "ios" && /^2000000\d{6,}$/.test(s.id), iade = s.ek ? !!s.iade : s.bitis > 0 && iadeAn.has(s.bitis);
-      return { kim: s.kim, t: s.t, urun: s.urun, plus: s.urun.startsWith("plus"), ios: s.platform === "ios", tutar: s.tutar || 0, para: s.para || "TRY", gun: gunAnahtari(s.t), test, iade: !test && iade, belirsiz: !test && !s.ortam && s.platform !== "ios", ucretsiz: !!s.ucretsiz, gelir: !test && !iade && !s.ucretsiz };
+      const test = s.ortam === "test" || (s.platform === "ios" && (s.t < ilk || /^2000000\d{6,}$/.test(s.id))), belirsiz = !test && s.ortam !== "canli", iade = s.ek ? !!s.iade : s.bitis > 0 && iadeAn.has(s.bitis);
+      return { kim: s.kim, t: s.t, urun: s.urun, plus: s.urun.startsWith("plus"), ios: s.platform === "ios", tutar: s.tutar || 0, para: s.para || "TRY", gun: gunAnahtari(s.t), test, iade: !test && iade, belirsiz, ucretsiz: !!s.ucretsiz, gelir: !test && !belirsiz && !iade && !s.ucretsiz,
+        yer: s.platform === "ios" ? "App Store" : s.platform === "android" ? "Google Play" : "mağaza yazılmamış", isaret: (s.ortam === "test" ? "mağaza: test" : s.ortam === "canli" ? "mağaza: gerçek" : "mağaza işareti yok") + ", " + (/^2000000\d{6,}$/.test(s.id) ? "Apple test numarası" : /^GPA\./.test(s.id) ? "Google sipariş numarası" : /^\d+$/.test(s.id) ? "Apple numarası" : "başka numara") };
     });
   }
   /* Yapay zekâ sonucu bildirimi (uygulamadaki "Bildir"). Günde kişi başına en çok 20; fazlası sessizce sayılmaz ki aynı kişi listeyi dolduramasın. */
@@ -890,7 +897,7 @@ export class Defter extends DurableObject {
     const satis = this._satislar();
     const gelir = l => {
       const o = { brut: 0, apple: 0, google: 0, satis: 0, alan: new Set(l.filter(s => s.gelir).map(s => s.kim)).size, test: 0, iade: 0, belirsiz: 0, diger: {} };
-      for (const s of l) { if (s.test) o.test++; if (s.iade) o.iade++; if (!s.gelir) continue; o.satis++; if (s.belirsiz) o.belirsiz++;
+      for (const s of l) { if (s.test) o.test++; if (s.iade) o.iade++; if (s.belirsiz && !s.iade) o.belirsiz++; if (!s.gelir) continue; o.satis++;
         if (s.para !== "TRY") o.diger[s.para] = r2((o.diger[s.para] || 0) + s.tutar); else o[s.ios ? "apple" : "google"] += s.tutar; }
       o.net = r2((o.apple * (1 - A.apple / 100) + o.google * (1 - A.google / 100)) / (1 + A.kdv / 100)); o.brut = r2(o.apple + o.google); o.apple = r2(o.apple); o.google = r2(o.google); return o;
     };
@@ -911,7 +918,7 @@ export class Defter extends DurableObject {
     for (const r of this._q("SELECT o.kim, COUNT(*) n, MAX(COALESCE(h.sinirsiz, 0)) s FROM olay o LEFT JOIN hesap h ON h.kim = o.kim WHERE o.ad = 'manken' AND o.t < ? AND o.kim LIKE 'u:%' GROUP BY o.kim", BAS)) { const k = kisi(r.kim); k.mankende += r.n; k.usd += r.n * GECMIS_USD; if (!r.s) k.jeton += r.n; }
     for (const s of satis) if (s.kim.startsWith("u:")) kisi(s.kim).satis.push(s);
     const uyeler = (await this.numaraVer(this.uyeListe())).map(r => { const k = kisi(r.kim), G = gelir(k.satis);
-      return Object.assign(r, { odenen: G.brut, diger: G.diger, test: G.test, tuketilen: k.jeton, mankende: k.mankende, kendinde: k.kendinde, avatar: k.avatar, usd: r6(k.usd), bedelsiz: !!r.plus && !k.satis.some(s => s.gelir && s.plus) }); });
+      return Object.assign(r, { odenen: G.brut, diger: G.diger, test: G.test, testTL: Math.round(k.satis.reduce((a, s) => a + (s.test && s.para === "TRY" ? s.tutar : 0), 0) * 100) / 100, tuketilen: k.jeton, mankende: k.mankende, kendinde: k.kendinde, avatar: k.avatar, usd: r6(k.usd), bedelsiz: !!r.plus && !k.satis.some(s => s.gelir && s.plus) }); });
     return { at: t, bas: BAS, bildir: this._bildirOzet(t), ayar: A, anlik: this.anlikDurum(t), fiyatlar: this._fiyatOzet(satis, t), uye: uyeler.length, plus: uyeler.filter(u => u.plus).length, plusBedelsiz: uyeler.filter(u => u.bedelsiz).length,
       donem: { bugun: donem(g(0)), hafta: donem(g(6)), ay: donem(g(29)), tumu: donem("") }, uyeler };
   }
@@ -1054,7 +1061,7 @@ export async function appleIslem(env, islemId) {
     const ic = jwsIc((await r.json()).signedTransactionInfo);
     if (!ic || ic.bundleId !== bid) return null;
     return { id: String(ic.transactionId), asil: String(ic.originalTransactionId || ic.transactionId), urun: ic.productId, platform: "ios", bitis: ic.expiresDate || 0,
-      tutar: ic.price ? ic.price / 1000 : 0, para: ic.currency || "TRY", iade: !!ic.revocationDate, yeniAlim: ic.transactionReason === "PURCHASE", ortam: kok.includes("sandbox") || ic.environment === "Sandbox" ? "test" : "canli", ucretsiz: ic.price === 0 };
+      tutar: ic.price ? ic.price / 1000 : 0, para: ic.currency || "TRY", iade: !!ic.revocationDate, yeniAlim: ic.transactionReason === "PURCHASE", ortam: kok.includes("sandbox") || (ic.environment && ic.environment !== "Production") ? "test" : ic.environment ? "canli" : "", ucretsiz: ic.price === 0 };
   }
   return null;
 }
@@ -1139,7 +1146,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         o.fiyatMagaza = await fiyatAnahtar(env, D); o.fiyatGoogle = await fiyatAnahtar(env, D, "google"); o.googleSatis = await googleSatisOku(env, D);   // api/magaza-fiyat.js
         o.izleme = await izlemeOzet(D);   // api/izleme.js
         return cevap(Object.assign(o, { uyeler: o.uyeler.map(r => ({ no: r.no, saglayici: r.saglayici || r.kim.slice(2).split(":")[0], kupon: r.kod || "", bakiye: (r.jeton || 0) + (r.hediye || 0), eposta: r.eposta || "", ad: r.ad || "", olusturma: r.olusturma || 0, son: r.son || 0, plus: !!r.plus, plusBitis: r.plus_bitis || 0, bedelsiz: r.bedelsiz, inceleme: !!r.inceleme_hesap, sinirsiz: !!r.sinirsiz,
-          odenen: r.odenen, diger: r.diger, test: r.test, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
+          odenen: r.odenen, diger: r.diger, test: r.test, testTL: r.testTL, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
       }
       if (yol === "/hak/yonetim/uyeler" && req.method === "GET") {
         const liste = await D.uyeListe();
