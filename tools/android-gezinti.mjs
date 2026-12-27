@@ -342,6 +342,18 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     ok("geri: mağaza penceresi sonunda kapanır", !/text="Kapat"/.test(ekranXml()) && /MainActivity/.test(onde()), (gr.match(/ortaklik[^\n]*/g) || []).join(" | "));
     ok("ikinci sayfa takılmış sanılmaz (5 açılış)", !tk, tk + " takılma · sn: " + sn.join(", "));
   });
+  if (/AI gönder/.test(process.env.BOLUM || process.env.bolum || "")) await bol("AI gönder", async () => {
+    const iz = `(()=>{window.__iz=[];const q=document.getElementById("aiq");window.__q=q;new MutationObserver(()=>{const y=document.getElementById("aiq");if(y!==window.__q){window.__iz.push("kutu yenilendi: "+((window.__q||{}).value||"")+" -> "+((y||{}).value||"")+" @"+Math.round(performance.now()));window.__q=y}}).observe(document.body,{childList:true,subtree:true});return 0})()`;
+    const hal = () => p.js(`(()=>{const q=document.getElementById("aiq"),a=document.activeElement;return JSON.stringify({kutu:q?q.value:null,odak:a?a.tagName+"#"+a.id:"",hash:location.hash,klv:innerHeight-(visualViewport?visualViewport.height:0)})})()`);
+    for (let i = 0; i < 16; i++) {
+      const adb = i % 4 === 3, ag = i >= 12, ek = "Erkek için lacivert mont " + (i + 1); if (ag && i === 12) { cevrim(false); await bekle(3000); }
+      if (i % 2) await git("#/"); await git("#/ai"); const yeni = await say("[data-aiyeni]"); if (yeni) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } await p.js(iz); const h0 = await hal();
+      await dokun(p, "[data-aiform] textarea"); await bekle(1000); const h1 = await hal();
+      if (adb) adbS("shell", "input", "text", ek.replace(/ı/g, "i").replace(/ç/g, "c").replace(/ /g, "%s")); else await p.gonder("Input.insertText", { text: ek }); await bekle(adb ? 1500 : 500); const h2 = await hal();
+      await dokun(p, "[data-aiform] [type=submit]"); await bekle(1200); const h3 = await hal(), git2 = await kadar(async () => new RegExp("lacivert mont " + (i + 1)).test(await yaz(".ai-akis")), 8000, 300);
+      ok("AI gönder " + (i + 1) + (ag ? " (internetsiz)" : "") + (adb ? " (klavyeden)" : "") + ": mesaj gider", !!git2, git2 ? "" : ["yeni " + yeni, h0, h1, h2, h3, await p.js("JSON.stringify(window.__iz)")].join(" | ")); if (!git2) await ekran("103-ai-gonder-" + (i + 1)); await klavyeKapat();
+    } cevrim(true); await bekle(3000);
+  });
   await bol("kesinti", async () => {
     await git("#/?k=kadin", KART); await bekle(1500); await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => say("[data-item-add]"), 8000); await bekle(1200); if (await say("[data-item-sz]")) await dokun(p, "[data-item-sz]"); await dokun(p, "[data-item-add]"); await bekle(1200);   // internetsiz ödeme için gerçek ürün
     // AI'ya internet yokken sorulur
