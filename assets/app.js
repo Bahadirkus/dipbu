@@ -5521,6 +5521,8 @@
     }
     return out;
   }
+  // "Topuklu ayakkabı", "loafer ayakkabı", "jean pantolon" tek parçadır; genel ad, yazılan türü ezmez
+  const tekParca = P => P.filter(p => !/^(ayakkabi|pantolon)$/.test(p.kok) || p.renk || !P.some(q => q !== p && q.kategori === p.kategori && !/^(ayakkabi|pantolon)$/.test(q.kok) && Math.abs(q.i - p.i) <= 2));
   const RENK_TR = { siyah: "siyah", beyaz: "beyaz", gri: "gri", lacivert: "lacivert", mavi: "mavi", yesil: "yeşil", kahve: "kahverengi", bej: "bej", kirmizi: "kırmızı", pembe: "pembe", mor: "mor", sari: "sarı", turuncu: "turuncu" };
   const NIT_TR = { kumas: "kumaş", deri: "deri", keten: "keten", kadife: "kadife", saten: "saten", suet: "süet", yun: "yün", pamuklu: "pamuklu", payetli: "payetli", desenli: "desenli", cizgili: "çizgili", ekose: "ekose", kareli: "kareli",
     puantiyeli: "puantiyeli", cicekli: "çiçekli", kapusonlu: "kapüşonlu", kisa: "kısa", uzun: "uzun", klasik: "klasik", dugmeli: "düğmeli", fermuarli: "fermuarlı", kolsuz: "kolsuz", askili: "askılı", kislik: "kışlık", yazlik: "yazlık", sisme: "şişme", duz: "düz" };
@@ -5806,7 +5808,7 @@
     const c = cins === "kadin" || cins === "erkek" || cins === "cocuk" ? cins : "";
     if (!c) return null;
     let e = etkinlikBul(text, undefined, mevZorla);
-    const bebek = c === "cocuk" && /\s(bebek|bebegim|bebegime|yenidogan)/.test(" " + norm(text) + " "), yazilan = parcalarBul(text);
+    const bebek = c === "cocuk" && /\s(bebek|bebegim|bebegime|yenidogan)/.test(" " + norm(text) + " "), yazilan = tekParca(parcalarBul(text));
     // Etkinlik yazılmadıysa ortam yazılan parçadan: "takım elbiseyle kombin" resmi, "tayt ve spor ayakkabıyla kombin" spor
     if (!e.bulundu && yazilan.length) {
       const st = yazilan.map(p => { const a = norm(parcaTarif(p)); return turStil(p.kategori, a, a)[1]; });
@@ -6606,7 +6608,7 @@
   const yzOlur = kb => { const R = new Set(kb.slotlar.map(s => rolBul(s.pc)));
     return !(window.DIPBU_TEST && !window.DIPBU_TEST.yz) && navigator.onLine !== false && /^(kadin|erkek|cocuk)$/.test(kb.cins) && kb.k !== "hediye" && giyimTamam(R) && R.has("ayak") && !kb.slotlar.some(s => s.kilit || s.u || s.elle || EVK.has(s.pc.kategori)); };
   // Yazıyla istenen parçalar; "bej kabanım var", "siyah etekle ne giyeyim": elindeki parça istenmiyor
-  const yzIstenen = metin => /\s[a-z]{2,}(la|le) (giy|ne |uy)|[iu]m var\s/.test(" " + norm(metin) + " ") ? [] : parcalarBul(metin);
+  const yzIstenen = metin => /\s[a-z]{2,}(la|le) (giy|ne |uy)|[iu]m var\s/.test(" " + norm(metin) + " ") ? [] : tekParca(parcalarBul(metin));
   async function yzAday(kb, src, surer, metin) {
     const nitli = new Map(kb.slotlar.filter(s => s.pc.yokN).map(s => [rolBul(s.pc), s.pc.yokN]));   // "çanta büyük olmasın" adaylarda da geçerli
     const P = renkPalet(), I_ = istekOku(kb.ist, src), gor = new Set(gordum().filter(e => e[1] !== kb.tz).map(e => e[0])), A = [], bakildi = new Set();
