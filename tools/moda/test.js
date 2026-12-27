@@ -12,7 +12,7 @@ for (const s of S) for (const c of ["kadin", "erkek"]) for (const r of (s.kur ||
   bak("sözlük " + s.id + "/" + c + ": kategori ve renk", r.p.every(q => KAT.has(q[0]) && (q[2] === null || (Array.isArray(q[2]) && q[2].length && q[2].every(x => RENK.has(x))))));
   bak("sözlük " + s.id + "/" + c + ": trend üründe doğrulanıyor", r.p.some(q => q[3] && q[3].t && (q[3].ad || (s.tur === "renk" && q[2] && q[2].length === 1) || s.id === "beyaz-elbise")));
 }
-for (let ay = 1; ay <= 12; ay++) for (const c of ["kadin", "erkek"]) bak(ay + ". ayda " + c + " için en az 3 trend tanımlı", S.filter(s => s.ay.includes(ay) && (s.kur || {})[c]).length >= 3, String(S.filter(s => s.ay.includes(ay) && (s.kur || {})[c]).map(s => s.id)));
+for (let ay = 1; ay <= 12; ay++) for (const c of ["kadin", "erkek"]) bak(ay + ". ayda " + c + " için en az 3 trend tanımlı", S.filter(s => !s.cizilmez && s.ay.includes(ay) && (s.kur || {})[c]).length >= 3, String(S.filter(s => !s.cizilmez && s.ay.includes(ay) && (s.kur || {})[c]).map(s => s.id)));
 // Yazı okuma
 const Y = M.yaziCoz(html("Kışın &quot;Suni Kürk&quot; trendi", "<p>Bu kış suni kürk her yerde.</p><p>Bir kez kadife geçti.</p>"), "https://x.com/a-b-c");
 bak("yazı: tarih, başlık, menü sayılmaz", Y.tarih === "2026-11-03" && /"Suni Kürk"/.test(Y.baslik) && (Y.metin.match(/kadife/g) || []).length === 1, JSON.stringify(Y));
@@ -39,17 +39,23 @@ const P = ["siyah", "beyaz", "gri", "lacivert", "mavi", "yesil", "kahve", "bej",
 const U = (kat, ad, renk, f, ek) => Object.assign({ kat, ad: M.norm(ad), metin: M.norm(ad), rk: bit(renk), f, s: "m", b: "M" + ad.length % 5, pct: 10, sz: 5, desen: /ekose|leopar/i.test(ad), x: { ad, f } }, ek);
 const havuz = [U("mont", "Siyah Kaşe Kaban A", "siyah", 2000), U("mont", "Gri Kaşe Kaban B", "gri", 6000), U("triko", "Bordo Kazak", "kirmizi", 900), U("triko", "Kırmızı Kazak", "kirmizi", 100), U("pantolon", "Siyah Jean", "siyah", 1000), U("bot", "Siyah Topuklu Bot", "siyah", 2000)];
 const T = h => ({ renkler: () => P, aday: pc => h.filter(u => u.kat === pc.kategori && (!pc.renk || u.rk & bit(pc.renk))), al: (x, pc) => ({ pc, u: "https://x/" + x.ad, img: "https://x/i", n: x.ad, b: "M", s: "m", id: "1", p: pc.kategori, f: x.f, old: 0 }) });
-const bos = () => ({ u: new Set(), ad: new Set(), trend: {}, tarif: {} }), s = S.find(q => q.id === "bordo"), A = { s, r: s.kur.kadin[0], i: 0 }, kur = (h, k, hava, ust = 10000) => K.sec(A, W, T(h), "kadin", "2026-12-26", k || bos(), hava, ust, 7500);
-let k = kur(havuz); bak("seçici: trendi adında yazan ürün seçilir (bordo isteğine kırmızı gelmez)", k.parcalar && k.parcalar.length === 4 && k.parcalar[1].n === "Bordo Kazak" && k.moda === "Bordo" && k.modaCumle && k.trend === "bordo", JSON.stringify(k).slice(0, 200));
+const bos = () => ({ u: new Set(), ad: new Set(), trend: {}, tarif: {} }), s = S.find(q => q.id === "bordo"), A = { s, r: s.kur.kadin[0], i: 0 }, kur = (h, k, hava, ust = 5000, hedef = 7500) => K.sec(A, W, T(h), "kadin", "2026-12-26", k || bos(), hava, ust, hedef);
+let k = kur(havuz, null, null, 10000); bak("seçici: trendi adında yazan ürün seçilir (bordo isteğine kırmızı gelmez)", k.parcalar && k.parcalar.length === 4 && k.parcalar[1].n === "Bordo Kazak" && k.moda === "Bordo" && k.modaCumle && k.trend === "bordo", JSON.stringify(k).slice(0, 200));
 bak("seçici: parça adında rengin asıl adı yazar", k.parcalar && k.parcalar[1].pc.arama === "bordo kazak");
 bak("seçici: bu hafta kullanılan ürün gelmez", !kur(havuz, Object.assign(bos(), { u: new Set(["https://x/Bordo Kazak"]) })).parcalar);
 bak("seçici: bedeni az ürün gelmez", !kur(havuz.map(u => u.kat === "bot" ? Object.assign({}, u, { sz: 1 }) : u)).parcalar);
 bak("seçici: fiyatı eski mağaza gelmez", !kur(havuz.map(u => u.kat === "bot" ? Object.assign({}, u, { s: "eski" }) : u)).parcalar);
-bak("seçici: üst sınırı aşan kombin kurulmaz", !kur(havuz, null, null, 4000).parcalar);
-k = kur(havuz.concat(U("mont", "Siyah Kaşe Kaban Ucuz", "siyah", 1200))); bak("seçici: toplam 10.000 TL altında", k.parcalar && k.parcalar.reduce((t, p) => t + p.f, 0) <= 10000);
+bak("seçici: üst sınırı aşan kombin kurulmaz", !kur(havuz, null, null, 3500, 3000).parcalar);
+const topla = k => k.parcalar.reduce((t, p) => t + p.f, 0);
+k = kur(havuz, null, null, 5000, 3000); bak("seçici: hedef tutmuyorsa kaban çıkar, kazak, alt ve ayakkabı kalır", k.parcalar && k.parcalar.length === 3 && !k.parcalar.some(p => p.p === "mont") && topla(k) === 3900);
+k = kur(havuz, null, { ust: 5, yagis: 0 }, 6000, 3000); bak("seçici: hava çok soğuksa kaban kalır", k.parcalar && k.parcalar.length === 4 && kur(havuz, null, { ust: 5, yagis: 0 }, 5000, 3000).parcalar.length === 3);
+k = kur(havuz.concat(U("ayakkabi", "Siyah Loafer", "siyah", 1100), U("pantolon", "Siyah Jean Ucuz", "siyah", 700)), null, null, 5000, 3000); bak("seçici: hedefin altına inene kadar ucuz ürün seçilir, bot yerine loafer olabilir", k.parcalar && topla(k) <= 3000 && k.parcalar.some(p => /Loafer/.test(p.n)), JSON.stringify(k).slice(0, 200));
+k = kur([U("mont", "Siyah Şişme Mont", "siyah", 1300)].concat(havuz.slice(1)), null, null, 6000, 6000); bak("seçici: günlük kombinde kaban yerine ucuz şişme mont gelebilir", k.parcalar && k.parcalar.some(p => /Şişme/.test(p.n)));
+bak("seçici: görselde zor çizilen parça (simli, çorap bot) gelmez", !kur(havuz.map(u => u.kat === "bot" ? U("bot", "Siyah Simli Topuklu Çorap Bot", "siyah", 1500) : u)).parcalar);
 k = kur([U("mont", "Kapüşonlu Kaban", "siyah", 1200)].concat(havuz.slice(2))); bak("seçici: adı yalnız Kaban olan ürün (parka çıkabilir) yün kaban sayılmaz", !k.parcalar);
-k = kur(havuz, null, { ust: 19, yagis: 0 }); bak("seçici: hava ılıksa kaban eklenmez", k.parcalar && k.parcalar.length === 3 && !k.parcalar.some(p => p.p === "mont"));
+k = kur(havuz, null, { ust: 19, yagis: 0 }, 10000); bak("seçici: hava ılıksa kaban eklenmez", k.parcalar && k.parcalar.length === 3 && !k.parcalar.some(p => p.p === "mont"));
 bak("seçici: dosya inerken beklenir", K.sec(A, W, Object.assign(T(havuz), { aday: () => null }), "kadin", "2026-12-26", bos(), null, 10000, 7500) === null);
+bak("seçici: görseli benzemeyen trend (leopar) kullanılmaz", !K.adaylar(S, [{ id: "hayvan-deseni", cins: "kadin", kaynaklar: [] }], "kadin", "2026-12-26", bos()).length);
 const sira = K.adaylar(S, [{ id: "bordo", cins: "kadin", kaynaklar: [] }, { id: "ekose", cins: "kadin", kaynaklar: [] }], "kadin", "2026-12-26", Object.assign(bos(), { trend: { bordo: 1 } }));
 bak("seçici: bu hafta kullanılan trend sona kalır", sira.length > 2 && sira[0].s.id === "ekose" && sira[sira.length - 1].s.id === "bordo");
 console.log(kalan ? kalan + "/" + n + " test kaldı" : n + " test geçti"); process.exit(kalan ? 1 : 0);

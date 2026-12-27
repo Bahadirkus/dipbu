@@ -88,3 +88,13 @@ export async function yoklaTik(env, D, simdi = Date.now(), cek = fetch) {
     return yaz(y.ok ? { bas: simdi, hata: "" } : { hata: "GitHub HTTP " + y.status });
   } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
 }
+
+/* Günün kombini değişecekse (görsel uymadı, yedek uydu ya da bugünün kombini yok) site yeniden yayınlanır (yayin.yml). Günde en çok 6, en az 40 dakika arayla; gece ve öğlen
+   fiyat güncellemesine karışmaz (23:40-00:50, 11:45-12:55). O arada başka yayın çıktıysa sorun olmaz: yayın hep güncel duruma bakar. "gkYayin" ayarı. */
+export async function gkYayinTik(env, D, simdi = Date.now(), cek = fetch) {
+  const tr = new Date(simdi + 3 * SAAT), dk = tr.getUTCHours() * 60 + tr.getUTCMinutes(), gun = tr.toISOString().slice(0, 10); if (!D || !env.GITHUB_ANAHTAR || dk >= 1420 || dk < 50 || (dk >= 705 && dk < 775)) return null;
+  let S = {}; try { S = JSON.parse(await D.ayarOku("gkYayin")) || {}; } catch (e) {} if (S.gun !== gun) S = { gun, n: 0, t: S.t || 0 }; if (S.n >= 6 || simdi - (S.t || 0) < 40 * 60e3) return S;
+  Object.assign(S, { n: S.n + 1, t: simdi, hata: "" }); await D.ayarYaz("gkYayin", JSON.stringify(S));
+  try { const r = await cek("https://api.github.com/repos/" + DEPO + "/actions/workflows/yayin.yml/dispatches", { method: "POST", headers: baslik(env), body: JSON.stringify({ ref: "main" }) }); if (!r.ok) S.hata = "GitHub HTTP " + r.status; } catch (e) { S.hata = "GitHub'a ulaşılamadı"; }
+  if (S.hata) await D.ayarYaz("gkYayin", JSON.stringify(S)); return S;
+}

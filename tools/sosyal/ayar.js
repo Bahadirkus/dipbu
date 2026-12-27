@@ -4,7 +4,7 @@ module.exports = {
   // Her gün (Bahadir'in isteği, 23 Aralık 2026): bir erkek, bir kadın kombini. O günün uygun kombini yoksa yerine Dipbu onaylı (günde en çok bir kez)
   gunluk: [{ tur: "erkek", saat: "18:30" }, { tur: "kadin", saat: "20:30" }],
   // Kombin: günün kombini hedefTL'nin altında kurulmaya çalışılır (tools/gunun-kombini.js), enCokTL'yi aşan paylaşılmaz
-  kombin: { hedefTL: 7500, enCokTL: 10000 },
+  kombin: { hedefTL: 3000, enCokTL: 5000 },
   // Dipbu onaylı: düşüşü kendi ölçümümüzde görülen, şu an ölçtüğümüz en düşük fiyattaki ürün
   onayli: { adet: 5, enAz: 3, enAzYuzde: 20, enAzTL: 100, enAzBeden: 4, tekrarGun: 14, takiGun: 7 },
   // Sosyal medyada gösterilmeyecek mağazalar (ör. ürün fotoğrafının sosyal medyada kullanılmasını istemeyen mağaza)
