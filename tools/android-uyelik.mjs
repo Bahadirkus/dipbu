@@ -57,8 +57,8 @@ export async function uyelik({ p, ok, ekran, bekle, kadar, dokun, git, say, kap,
     ok("281 satın alma: mağaza yanıt vermezse söyler, Yeniden dene ile fiyat gelir", /Fiyatlar alınamadı/.test(t) && /777,77/.test(t2) && !/alınamadı/.test(t2), t.slice(0, 160));
     await p.js(`void(${S}.satinAl=x=>{window.__al.push(x.urun);return new Promise((_,r)=>{window.__vaz=()=>r(new Error("iptal"))})})`);
     for (const [q, ad] of [["#sheet [data-plus-al]", "plus"], ["#sheet [data-satin=jeton_40]", "jeton_40"]]) {
-      const n0 = await alinan(); await dokun(p, q); await bekle(500); const d1 = await donen(); await ekran("97-satin-" + ad); await kadar(async () => await alinan() > n0, 15000); await dokun(p, "#sheet [data-satin=jeton_60]"); await bekle(800); const n1 = await alinan(), d2 = await donen(); await p.js("window.__tst='';void __vaz()"); await bekle(1500); const d3 = await donen(), ts = await toast();
-      ok("281 satın alma (" + ad + "): halka döner, ikinci basış sayılmaz, vazgeçince kalkar", d1 === J([ad + ":true"]) && d2 === d1 && n1 === n0 + 1 && d3 === "[]" && /Satın alma yapılmadı/.test(ts), [d1, d2, d3, "istek " + (n1 - n0), ts].join(" · "));
+      const n0 = await alinan(); await dokun(p, q); await bekle(500); const d1 = await donen(); await ekran("97-satin-" + ad); await kadar(async () => await alinan() > n0, 15000); await dokun(p, "#sheet [data-satin=jeton_60]"); await bekle(800); const n1 = await alinan(), d2 = await donen(); await p.js("window.__tst='';document.getElementById('toast').textContent='';void __vaz()"); await bekle(900); await ekran("97b-vazgec-" + ad); const d3 = await donen(), ts = await p.js("((t)=>t.textContent+' '+t.className+' '+getComputedStyle(t).opacity)(document.getElementById('toast'))"); await bekle(3500);
+      ok("281 satın alma (" + ad + "): halka döner, ikinci basış sayılmaz, vazgeçince kalkar", d1 === J([ad + ":true"]) && d2 === d1 && n1 === n0 + 1 && d3 === "[]" && /Satın alma yapılmadı.*show/.test(ts), [d1, d2, d3, "istek " + (n1 - n0), ts].join(" · "));
     }
     await kap(); await yenile(); await play(null);
   };
