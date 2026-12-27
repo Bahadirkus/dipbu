@@ -395,10 +395,11 @@ export class Bildirim extends DurableObject {
     if (l.length < PARTI) this._q("UPDATE kampanya SET durum = 'gitti', bitis = ? WHERE id = ? AND durum IN ('bekliyor', 'gidiyor')", t, k.id);
     return 1;
   }
-  // Yönetim: hazırlanan bildirimi hemen, yalnızca test hesabının cihazlarına gönder (sınırlara sayılmaz, sessiz saatte de gider)
+  // Yönetim: hazırlanan bildirimi hemen, yalnızca test hesabının (o.kim varsa o hesapların) cihazlarına gönder (sınırlara sayılmaz, sessiz saatte de gider)
   async denemeGonder(o) {
     if (!saOku(this.env)) return { hata: "Sunucuda Firebase anahtarı yok (FCM_SERVICE_ACCOUNT)." };
-    const l = this._q("SELECT DISTINCT c.kim FROM cihaz c JOIN kisi s ON s.kim = c.kim WHERE s.deneme = 1"); if (!l.length) return { hata: "Test hesabının kayıtlı cihazı yok. Uygulamada " + (this.env.INCELEME_EPOSTA || "test hesabı") + " ile giriş yapıp bildirim iznini aç." };
+    const l = Array.isArray(o.kim) ? o.kim.map(kim => ({ kim })) : this._q("SELECT DISTINCT c.kim FROM cihaz c JOIN kisi s ON s.kim = c.kim WHERE s.deneme = 1");
+    if (o.kim && !l.some(r => this._bir("SELECT 1 x FROM cihaz WHERE kim = ?", r.kim))) return { hata: "Bu hesabın kayıtlı telefonu yok. Dipbu uygulamasında bu hesapla giriş yapıp bildirim iznini aç." }; if (!l.length) return { hata: "Test hesabının kayıtlı cihazı yok. Uygulamada " + (this.env.INCELEME_EPOSTA || "test hesabı") + " ile giriş yapıp bildirim iznini aç." };
     const tk = await erisim(this.env), t = this._simdi(); let ok = 0, n = 0;
     for (const r of l) for (const c of this._q("SELECT cihaz, token FROM cihaz WHERE kim = ?", r.kim)) {
       n++; const id = this._gonderi("deneme", t, { kim: r.kim, b: o.baslik, m: o.metin, v: { yol: o.yol, g: o.g } });
