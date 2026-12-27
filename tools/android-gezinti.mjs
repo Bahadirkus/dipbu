@@ -393,7 +393,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     // Uygulamanın kendi hesabından ayrı, basit denetim: yaş aralığı "c:" bedenlerinde, ayakkabı "a:" numaralarında
     const NO = { 1: [20, 22], 2: [23, 24], 3: [25, 26], 4: [27, 28], 5: [28, 29], 6: [30, 31], 7: [31, 32], 8: [33, 34], 9: [34, 35], 10: [35, 35], 11: [36, 36], 12: [37, 37], 13: [38, 39], 14: [39, 40] };
     const uyar = (x, yas) => { const t = x.szt.length ? x.szt : x.sz.map(b => (/^(ayakkabi|bot)$/.test(x.p) ? "a:" : "c:") + b); if (!t.length) return /canta|aksesuar|taki/.test(x.p); return t.some(s => { const m = s.slice(2).toLowerCase().match(/(\d+)(?:\s*[-\/]\s*(\d+))?/); if (!m) return false; const a = +m[1], b = +(m[2] || m[1]);
-      if (s[0] === "a") { const n = NO[Math.max(1, Math.floor(yas))]; return a <= n[1] && b >= n[0]; } return /ay/i.test(s) ? yas * 12 >= a && yas * 12 <= b : a <= yas && b >= yas; }); };
+      if (s[0] === "a") { const n = NO[Math.max(1, Math.floor(yas))]; return a <= n[1] && b >= n[0]; } return /ay/i.test(s) || (!/yaş/i.test(s) && a >= 12 && b - a >= 6) ? yas * 12 >= a && yas * 12 <= b : a <= yas && b >= yas; }); };
     const yasOku = t => { const y = t.match(/(\d+) yaş/), a = t.match(/(\d+)-(\d+) ay/); return y ? +y[1] : a ? +a[1] / 12 : 0; };
     const S = [["5 yaşındaki oğlum için okul kombini", 5], ["kız çocuğu için doğum günü kombini", 0], ["erkek çocuk için düğün kombini", 0, 1], ["10 yaşındaki kızım için düğün kombini", 10, 1], ["18 aylık kızıma günlük kombin", 1.5]];
     for (const [i, [soz, ist, dugun]] of S.entries()) {
