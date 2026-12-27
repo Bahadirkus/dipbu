@@ -397,7 +397,8 @@
     // Yeni sohbet: kâğıt kalem (artı, kombine parça eklemedir)
     yeni: sv('<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12.4 14.6a2 2 0 0 1-.9.5l-2.9.9a.5.5 0 0 1-.6-.6l.9-2.9a2 2 0 0 1 .5-.9z"/>'),
     kaydet: sv('<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'),
-    oyun: sv('<path d="M6 11h4"/><path d="M8 9v4"/><path d="M15 12h.01"/><path d="M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>'),
+    // Prova: askı
+    prova: sv('<path d="M12 9.5V8.6a2.3 2.3 0 1 0-2.3-2.3"/><path d="m12 9.5 9 6.2a1.4 1.4 0 0 1-.8 2.6H3.8a1.4 1.4 0 0 1-.8-2.6z"/>'),
     shop: sv('<path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/><path d="M3 9h18"/>'),
     tag: sv('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
     dmark: sv('<circle cx="9" cy="11" r="4.5"/><path d="M13.5 2.5v17"/><path d="m10 16.5 3.5 4 3.5-4"/>'),
@@ -8187,7 +8188,7 @@
     const dk = deckList(), foto = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     return '<div class="kbub" aria-label="Kategoriler">' +
       (dk.length ? '<a class="kb kdk" href="#/kaydir"><i>' + foto(KDK[gender + secCc()] || (KDK[gender + secCc()] = (dk.find(x => x.img) || {}).img)) + '<em aria-hidden="true">' + I.heart + "</em></i><span>Sırayla keşfet</span></a>" : "") +
-      (OYUN ? '<a class="kb koy" href="#/oyun" data-oyun="ac"><i>' + I.oyun + "</i><span>Mağaza oyunu</span></a>" : "") +
+      (OYUN ? '<a class="kb koy" href="#/oyun" data-oyun="ac"><i>' + I.prova + "</i><span>Prova</span></a>" : "") +
       keys.map(k => { const g = katGorsel(k, 1);   // kategori görseli (ürün fotoğrafı değil); yoksa ürün fotoğrafı
         return '<a class="kb" href="#/urun/' + k + "?k=" + F.k + (F.cc ? "&cc=" + F.cc : "") + '"><i' + (g ? ' class="kg"' : "") + ">" + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async">' : foto(img[k])) + "</i><span>" + esc(PMAP[k].name) + "</span></a>"; }).join("") + "</div>";   // cinsiyet adreste (v167)
   }
@@ -9431,7 +9432,8 @@
     else if (d.avGit) { closeSheet(true); go(d.avGit); }
   });
 
-  /* ===== Mağaza oyunu (28 Aralık 2026) =====
+  /* ===== Prova (28 Aralık 2026; kodda "oyun") =====
+     Kullanıcının gördüğü ad "Prova"dır, "oyun" yazılmaz (Bahadir).
      Ayrı bir projede yapılan 3B oyun. Dosyaları yalnız uygulama paketindedir: mobile/oyun/ varsa mobile/build-www.js onu www/assets/oyun/ olarak kopyalar
      ve window.DIPBU_OYUN'u yazar; paket yoksa (ve sitede) düğme de sayfa da görünmez. Oyun #/oyun sayfasında, bütün ekranı kaplayan bir
      iframe'de çalışır. #app dışında durur: sayfa arkadan yeniden çizilince oyun baştan başlamasın. Oyundan ürüne gidilince gizlenir ve durur,
@@ -9443,14 +9445,14 @@
     const l = KISILER.filter(k => avVar(k) && k.k !== "cocuk");
     if (l.length === 1) { oyunAc(l[0]); return; }
     if (l.length) {
-      openSheet('<div class="av-s"><h2 id="sheet-t">Mağazaya kim girsin?</h2><div class="av-kisiler">' +
+      openSheet('<div class="av-s"><h2 id="sheet-t">Kim denesin?</h2><div class="av-kisiler">' +
         l.map(k => '<button class="av-kisi" data-oyun="k:' + esc(k.id) + '"><img src="' + esc(avAdres(k.av.t)) + '" alt="" decoding="async"><b>' + esc(k.ad) + "</b></button>").join("") +
         '</div><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
       return;
     }
     if (UYE ? !avHak() : !uyelikAcik()) { oyunAc(null); return; }   // avatar oluşturamayacak kişiye sorulmaz
-    openSheet('<div class="av-s"><h2 id="sheet-t">Mağazada kendi avatarınla gez</h2><button class="btn accent block" data-oyun="avatar">' + (UYE ? "Avatar oluştur" : "Giriş yap") +
-      '</button><button class="btn block line" data-oyun="manken">Mankenle gez</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
+    openSheet('<div class="av-s"><h2 id="sheet-t">Kendi avatarınla dene</h2><button class="btn accent block" data-oyun="avatar">' + (UYE ? "Avatar oluştur" : "Giriş yap") +
+      '</button><button class="btn block line" data-oyun="manken">Mankenle dene</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
   }
   function oyunAvatar() {   // avatar oluşunca oyuna dönülür (avAdaySec)
     if (!UYE) { uyeOlPencere("avatar"); return; }
@@ -9479,15 +9481,15 @@
     clearTimeout(O.zt); clearTimeout(O.sil); if (O.el) O.el.remove(); document.body.classList.remove("oyn-acik");
   }
   function oyunKur() {
-    const O = OY, el = O.el = document.createElement("div"); el.className = "oyn"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mağaza oyunu");
-    el.innerHTML = '<div class="oyn-bek" role="status"><i class="aliniyor"></i><p>Mağaza açılıyor</p></div><button class="oyn-x" data-oyun="kapat" aria-label="Kapat">' + I.x + "</button>";
+    const O = OY, el = O.el = document.createElement("div"); el.className = "oyn"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Prova");
+    el.innerHTML = '<div class="oyn-bek" role="status"><i class="aliniyor"></i><p>Prova açılıyor</p></div><button class="oyn-x" data-oyun="kapat" aria-label="Kapat">' + I.x + "</button>";
     O.avatar = oyunAvatarOku(O.k);
-    const f = O.ifr = document.createElement("iframe"); f.title = "Mağaza oyunu"; f.setAttribute("sandbox", "allow-scripts allow-same-origin"); f.setAttribute("allow", "autoplay"); f.src = "assets/oyun/index.html";
+    const f = O.ifr = document.createElement("iframe"); f.title = "Prova"; f.setAttribute("sandbox", "allow-scripts allow-same-origin"); f.setAttribute("allow", "autoplay"); f.src = "assets/oyun/index.html";
     el.insertBefore(f, el.firstChild); document.body.appendChild(el); geriIzni();
     O.zt = setTimeout(() => { if (OY === O && !O.hazir) oyunHata(O); }, 30e3);
   }
   function oyunHata(O) {
-    O.ifr.remove(); O.el.querySelector(".oyn-bek").innerHTML = '<p>Mağaza açılamadı</p><button class="btn line" data-oyun="yeniden">Yeniden dene</button>';
+    O.ifr.remove(); O.el.querySelector(".oyn-bek").innerHTML = '<p>Prova açılamadı</p><button class="btn line" data-oyun="yeniden">Yeniden dene</button>';
   }
   /* Avatar görselini uygulama indirir, oyuna metin olarak verir: oyun ağa çıkmaz, adresi de bilmez. İnmezse oyun kendi mankeniyle açılır. */
   async function oyunAvatarOku(k) {
@@ -9909,7 +9911,7 @@
         "<h3>Yapay zekâ sonucunu bildirme</h3><p>“Bildir” ile yalnızca özelliğin adı, seçtiğin neden ve kombindeki ürünlerin adları gönderilir; kimin bildirdiği yazılmaz. Kötüye kullanıma karşı o gün kaç bildirim gönderdiğin sayılır. Bildirimler 180 gün sonra silinir.</p>" +
         "<h3>Jeton ve satın almalar</h3><p>Hakkını saymak için cihazına rastgele bir kimlik verilir; giriş yaptıysan hesabının kimliği kullanılır. Bu kimlikle kaç hak kullandığın, jetonun, Dipbu Plus durumun, kuponun, satın almanın mağazadaki işlem numarası ve tutarı ile gün gün harcadığın jeton, ürettiğin görsel sayısı ve bunun bize maliyeti tutulur. Günlük kayıt 400 gün sonra, hesabını silersen hemen kimliğinden ayrılır. Ödeme App Store ya da Google Play'de yapılır, kart bilgini görmeyiz. Hesabını silince satın alma kaydında ve avatar hakkını kullandığın bilgisinde kimliğin yerine geri çevrilemeyen özeti kalır; aynı hesapla yeniden girersen satın aldıkların geri gelir.</p>" +
         "<h3>Kendinde gör ve avatar</h3><p>Avatarı yalnızca uygulamada, açık rızanla oluşturursun. Kamera yüzünü önden ve iki yandan üç kez çeker, önden çekimde tam görüntüyü de alır; gerçek kişi kontrolü cihazında yapılır. Bu dört fotoğraf, boyun ve kilonla birlikte yapay zekâ hizmetine gönderilir, avatar oluşunca silinir ve yapay zekâ eğitiminde kullanılmaz.</p><p>Hesabında avatarın, boyun, kilon ve Mankende gör ile Kendinde gör görsellerin (en çok son 300) durur; yalnızca sen görürsün. Görselleri Profil &gt; Görsellerim'den, avatarı Kişilerim'den silersin. Avatarı, kişiyi ya da hesabını silince avatar ve Kendinde gör görselleri birlikte silinir. Rızanı hangi metne ve ne zaman verdiğin, ispat için hesabını silene kadar saklanır. Çocuk profillerinde avatar yoktur.</p>" +
-        (OYUN ? "<p>Mağaza oyununda avatarın ve kayıtlı bedenlerin yalnızca cihazında kullanılır, oyun bunları saklamaz ve bir yere göndermez.</p>" : "") +
+        (OYUN ? "<p>Prova'da avatarın ve kayıtlı bedenlerin yalnızca cihazında kullanılır; saklanmaz ve bir yere gönderilmez.</p>" : "") +
         "<h3>Kullanım ölçümü</h3><p>Dipbu'yu geliştirmek için aynı kimlikle şunları sayarız: kayıt, Dipbu'yu açtığın günler, Mankende gör ve fotoğraf özelliğinin kullanılması, hakkın dolması, mağazaya gitme, ödeme ekranının açılması ve satın alma" + (NATIVE ? "" : ", sitede uygulama penceresinin gösterilmesi ve “indir”e dokunulması") + ". Reklam için kullanılmaz, 400 günden eskiler silinir." + (NATIVE ? "" : " Sitede yalnızca çerezlere izin verirsen sayılır.") + " Influencer bağlantısını açtıysan ya da kuponunu yazdıysan, satın alman ona yazılabilsin diye hangi kuponla ve ne zaman geldiğin üye olana kadar cihazının kimliğiyle, sonra hesabınla tutulur." + "</p>" +
         "<h3>Güvenlik kayıtları</h3><p>Güvenlik ve hata bulmak için IP adresi gibi teknik kayıtlar kısa süre tutulabilir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
@@ -10132,7 +10134,7 @@
   // Açık sayfanın cinsiyeti (arama önerisinin bağlantısı aynı cinsiyette kalsın)
   function sayfaK() { const h = routeNow(); if (!listeRotaMi(h)) return gender; const { parts, params } = parse(h); return WHO.some(w => w[0] === params.k) ? params.k : parts[0] === "urun" && WHO.some(w => w[0] === parts[2]) ? parts[2] : "all"; }
 
-  const TITLES = { oyun:"Mağaza oyunu", kisi:"Kişilerim", adres:"Profilim", kaydir:"Sırayla keşfet", kategoriler:"Kategoriler", markalar:"Markalar", magazalar:"Mağazalar", kuponlar:"Kampanyalar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", bildirimler:"Bildirimler", gorseller:"Görsellerim", siparisler:"Geçmiş siparişler", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  const TITLES = { oyun:"Prova", kisi:"Kişilerim", adres:"Profilim", kaydir:"Sırayla keşfet", kategoriler:"Kategoriler", markalar:"Markalar", magazalar:"Mağazalar", kuponlar:"Kampanyalar", dipbu:"Dipbu'da buldum: en yüksek indirimli ürünler", sepet:"Sepetim", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", bildirimler:"Bildirimler", gorseller:"Görsellerim", siparisler:"Geçmiş siparişler", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   /* Çizim sırasında beklenmeyen bir hata olursa ekran boş ya da yarım kalmaz: kısa bir açıklama ve
      çıkış yolları gösterilir, hata da (ölçüm açıksa) bildirilir. */
   function render(opts) {

@@ -1166,7 +1166,7 @@ span.kb.on{cursor:default}
 .av-s > h2 + .btn{margin-top:14px}
 .kb.koy i{display:grid;place-items:center}
 .kb.koy svg{width:28px;height:28px}
-/* Mağaza oyunu: bütün ekranı kaplar, kapatma düğmesi uygulamanındır */
+/* Prova: bütün ekranı kaplar, kapatma düğmesi uygulamanındır */
 .oyn{position:fixed;inset:0;z-index:60;background:var(--paper)}
 .oyn[hidden]{display:none}
 body.oyn-acik{overflow:hidden}

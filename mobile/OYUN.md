@@ -1,6 +1,8 @@
-# Mağaza oyunu (sürüm 282)
+# Prova (sürüm 282)
 
-Oyun ayrı bir projede ("Dipbu Game") yapılır, uygulamaya hazır klasör olarak girer. Kod: `assets/app.js` "Mağaza oyunu" bölümü.
+Kullanıcının gördüğü ad "Prova"dır, hiçbir ekranda "oyun" yazmaz. Kodda ve dosya adlarında `oyun` kalır.
+
+Oyun ayrı bir projede ("Dipbu Game") yapılır, uygulamaya hazır klasör olarak girer. Kod: `assets/app.js` "Prova" bölümü.
 Deneme: `node tools/oyun-testi.mjs` (yer tutucu oyun: `tools/oyun-deneme/index.html`).
 
 ## Pakete koymak
@@ -16,7 +18,7 @@ Deneme: `node tools/oyun-testi.mjs` (yer tutucu oyun: `tools/oyun-deneme/index.h
 
 ## Mesajlar (`postMessage`, hepsinde `dipbu: 1`)
 Oyundan uygulamaya:
-- `{tip:"hazir"}` yüklenince. 30 saniyede gelmezse "Mağaza açılamadı" çıkar.
+- `{tip:"hazir"}` yüklenince. 30 saniyede gelmezse "Prova açılamadı" çıkar.
 - `{tip:"kapat"}`
 - `{tip:"urun", u, s, p}` ürün sayfasını açar; geri gelince oyun kaldığı yerden sürer.
 - `{tip:"urunler", l:[{u, s, p}]}` en çok 60. `u` ürün adresi, `s` mağaza, `p` kategori: `data/products.js` alanları.
