@@ -392,9 +392,16 @@ export const hucreYeri = (b, n, i, aks) => { if (n === 1) return { b, x: 0, y: 0
 const UYMADI = tek => (tek ? "Bu ürünü" : "Bu kombini") + " doğru çizemedik. Jetonun düşmedi, başka bir " + (tek ? "ürünle" : "kombinle") + " dene.";
 export const MODEL_KONTROL = "@cf/google/gemma-4-26b-a4b-it", MODEL_KONTROL_SON = "@cf/black-forest-labs/flux-2-klein-9b", UYMADI_BEKLE = 12 * 36e5;
 const veriAdres = b => { let x = ""; for (let i = 0; i < b.length; i += 8192) x += String.fromCharCode(...b.subarray(i, i + 8192)); return "data:image/jpeg;base64," + btoa(x); };
+/* Görme modeli genelde 1-4 saniyede cevap verir, arada bir isteği 30-40 saniye bekletiyor (27 Aralık 2026: 4 parçalı görsel 63 saniye sürdü). Cevap yedekMs
+   içinde gelmezse aynı istek bir kez daha gönderilir, ilk gelen kullanılır; sureMs dolunca o parça okunmamış sayılır, görsel bekletilmez. */
+export const sureli = (is, yedekMs, sureMs) => new Promise((tamam, olmadi) => {
+  let acik = 1, ikinci = 0, bitti = 0; const son = f => { if (bitti) return; bitti = 1; clearTimeout(y); clearTimeout(z); f(); };
+  const bir = () => is().then(r => son(() => tamam(r)), e => { acik--; if (!ikinci) iki(); else if (!acik) son(() => olmadi(e)); }), iki = () => { if (ikinci || bitti) return; ikinci = 1; acik++; bir(); };
+  const y = setTimeout(iki, yedekMs), z = setTimeout(() => son(() => olmadi(new Error("kontrol gecikti"))), sureMs); bir();
+});
 // hucre(u): ürünün modele giden panodaki yeri { b: pano, x, y, w, h }. Yeni küçültme yapılmaz (api/kes.js)
 async function kontrol(env, l, veri, urunR, sade, hucre) {
-  const o = { usd: 0, fark: [], okunmaz: 0 }, m = env.MODEL_KONTROL || MODEL_KONTROL, acik = new Map(), ac = b => { if (!acik.has(b)) acik.set(b, coz(b)); return acik.get(b); }, sorgu = async q => { const r = await cagir(env, m, q); o.usd += metinUsd(m, r) || 0; return yanit(r); };
+  const o = { usd: 0, fark: [], okunmaz: 0 }, m = env.MODEL_KONTROL || MODEL_KONTROL, acik = new Map(), ac = b => { if (!acik.has(b)) acik.set(b, coz(b)); return acik.get(b); }, sorgu = q => sureli(async () => { const r = await cagir(env, m, q); o.usd += metinUsd(m, r) || 0; return yanit(r); }, +env.KONTROL_YEDEK_MS || 3000, +env.KONTROL_SURE_MS || 7000);
   try {
     const cikti = coz(veri), G = new Map(), gor = u => { if (!G.has(u)) G.set(u, bolge(cikti, yer(u.rol))); return G.get(u); };
     const urun = u => { if (!urunR.has(u)) { const h = hucre(u); urunR.set(u, kes(ac(h.b), h.x, h.y, h.w, h.h)); } return urunR.get(u); };
@@ -547,7 +554,7 @@ export class Manken extends DurableObject {
         // tohum ve ek istem farklı (avatar.js); maliyet Mankende gör'le aynı.
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
-        const kip = this.env.KONTROL || "", urunR = new Map(), son = this.env.MODEL_KONTROL_SON || MODEL_KONTROL_SON, KN = [];
+        const kip = this.env.KONTROL || "", urunR = new Map(), son = this.env.MODEL_KONTROL_SON || MODEL_KONTROL_SON, KN = []; let kSn = 0;
         let f, veri, nk;
         for (let d = 0; d < 3; d++) {
           const ust = d === 2, bu = ust ? manken9Usd(1 + panoB.length) : birim;
@@ -555,7 +562,7 @@ export class Manken extends DurableObject {
           catch (e) { usd += bu * ((e && e.isaret) || 0); throw e; }
           usd += bu * f.deneme; deneme += f.deneme; veri = await jpegYap(this.env, f.veri);
           if (!kip) break;
-          const k = await kontrol(this.env, P.flat(), veri, urunR, f.sade, u => { const p = P.findIndex(l => l.includes(u)); return hucreYeri(panoB[p], P[p].length + (yuz && p === yy.i ? 1 : 0), P[p].indexOf(u), P[p].some(y => aksMi(y.rol))); }); usd += k.usd; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
+          const t1 = Date.now(), k = await kontrol(this.env, P.flat(), veri, urunR, f.sade, u => { const p = P.findIndex(l => l.includes(u)); return hucreYeri(panoB[p], P[p].length + (yuz && p === yy.i ? 1 : 0), P[p].indexOf(u), P[p].some(y => aksMi(y.rol))); }); usd += k.usd; kSn += (Date.now() - t1) / 1000; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
           if (kip !== "1" || !k.fark.length) break;
           if (ust && k.fark.every(x => x.ne.join() === "renk")) break;   // yalnız tonu kaymış: üst model de düzeltemediyse gösterilir
           if (ust) { await this.ctx.storage.put("uymadi", Date.now()); kayit({ ok: false, uymadi: KN, cins: istek.cins, usd, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
@@ -565,7 +572,7 @@ export class Manken extends DurableObject {
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
         await sayac.say({ gorsel: 1, ucretsiz: fren ? deneme : 0 });
-        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme, kontrol: KN.length ? KN : undefined, nakil: nk, sn: (Date.now() - t0) / 1000 });
+        kayit({ ok: true, cins: istek.cins, parca: kul.length, deneme, kontrol: KN.length ? KN : undefined, kontrolSn: KN.length ? Math.round(kSn * 10) / 10 : undefined, nakil: nk, sn: (Date.now() - t0) / 1000 });
         return { ok: true, yeni: true, kullanilan: kul, usd };
       } catch (e) {
         const m = String((e && e.message) || e), bos = fren && birim ? (e && e.isaret) || 0 : 0, dolu = /9422/.test(m) ? 1 : 0;
