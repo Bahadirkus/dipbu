@@ -2418,6 +2418,26 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Renk: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
     y.w.close();
   } });
+  // 5c4) "Çanta çok büyük olmasın" (27 Aralık): istenmeyen özellik parçayı kombinden çıkarmaz, ürünü değişir; "çanta olmasın" çıkarır
+  bolum(20, async () => { if (katVar) {
+    const istek = [], y = await ac("/ai", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u, o) => { if (/asistan/.test(String(u))) istek.push(String(o && o.body)); return { ok: false, json: async () => ({}) }; }; });
+    const tik = async (sec, ms) => { const el = y.d.querySelector(sec); if (el) el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); };
+    const yaz = async (q, ms) => { const ta = y.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(ms || 350); };
+    const A = () => y.w.DIPBU_TEST.ai, kb = () => A().durum().kb, son = () => { const m = A().durum().m; return (m[m.length - 1] || {}).t || ""; }, bul = k => A().gercek().find(x => x.rol === k), roller = () => A().gercek().map(x => x.rol).sort().join();
+    const kur = async (kim, q) => { await tik("[data-aiyeni]", 100); await yaz(q, 300); await tik('[data-kurkim="' + kim + '"]', 200); await tik("[data-kurkur]", 500); };
+    const BUYUK = /\b(buyuk|maxi|maksi|shopper|oversize|jumbo|xl)\b/;
+    await kur("kadin", "günlük kombin"); if (!bul("canta")) await yaz("çanta ekle"); const r0 = roller();
+    await yaz("çanta kahverengi olsun ama çok büyük olmasın lütfen"); { const s = kb().slotlar.find(s => s.pc.kategori === "canta"), x = bul("canta"); bak("Olmasın: “çanta kahverengi olsun ama çok büyük olmasın” çantayı çıkarmaz, rengi ve özelliği uygular", !!x && roller() === r0 && s.pc.renk === "kahve" && !BUYUK.test(x.ad) && /^Kahverengi çanta seçtim/.test(son()), son() + " · " + (x && x.ad)); }
+    { const once = kb().slotlar.filter(s => s.pc.kategori !== "canta").map(s => s.u).join(); await yaz("çanta siyah olsun"); const x = bul("canta"); bak("Olmasın: sonraki renk değişikliğinde “büyük olmasın” sürer, öteki parçaların ürünü değişmez", !!x && !BUYUK.test(x.ad) && kb().slotlar.filter(s => s.pc.kategori !== "canta").map(s => s.u).join() === once, x && x.ad); }
+    await yaz("çanta ağır olmasın"); bak("Olmasın: ürün bilgisinde yazmayan özellikte parça yerinde kalır ve bu söylenir", !!bul("canta") && /yerinde kaldı/.test(son()), son());
+    await yaz("çanta olmasın"); bak("Olmasın: “çanta olmasın” çantayı çıkarır", !bul("canta") && /çanta kombinden çıktı/i.test(son()), son());
+    await kur("erkek", "günlük kombin"); const r1 = roller(), kalan = [];
+    for (const [m, rol, re] of [["pantolon dar olmasın", "alt", /\b(dar|skinny|slim)\b/], ["kazak desenli olmasın", "ust", /\b(desenli|baskili|cizgili|kareli)\b/], ["ayakkabı spor olmasın", "ayak", /\b(spor|sneaker|kosu)\b/], ["bu ayakkabı olmasın", "ayak", null], ["ayakkabı pahalı olmasın", "ayak", null], ["pantolon jean olmasın", "alt", /\b(jean|denim|kot)\b/]]) {
+      const x0 = bul(rol); await yaz(m); const x = bul(rol); if (roller() !== r1 || !x || (re && re.test(x.ad)) || (/^bu/.test(m) && x.ad === x0.ad) || (/pahalı/.test(m) && !(x.f < x0.f))) kalan.push(m + " → " + son() + " [" + (x0 && x0.ad) + " → " + (x && x.ad) + "]"); }
+    bak("Olmasın: dar, desenli, spor, “bu ayakkabı”, pahalı, jean (6 cümle) parçayı çıkarmaz, uyan ürün gelir", !kalan.length, kalan.join(" | "));
+    bak("Olmasın: hiçbiri modele gitmedi, JS hatası yok", !istek.length && !y.hatalar.length, istek.length + " · " + y.hatalar.join(" · "));
+    y.w.close();
+  } });
   // 5d) Kombin paylaşma: panodan ve kayıtlı kombinden bağlantı; bağlantıyı açan aynı ürünlerle aynı kombini görür
   bolum(24, async () => { if (katVar) {
     let paylasilan = null;
