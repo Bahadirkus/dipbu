@@ -179,7 +179,8 @@ const kizErkekVeri = () => {
         return { t, acilan, bas, kapan, dinle, sip, ls, git };
       };
       const p = await kur(true, uc), ad = s => p.t.w.BRANDS[s].name;
-      bak("sırayla öde: düğme kaç mağazada ödeme, kaçında sepet olduğunu yazar", /Sırayla öde 2 ödeme, 1 sepet/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
+      bak("sırayla öde: düğme kaç mağazada ödeme, kaçında sepet olduğunu yazar", /Ayrı ayrı öde 2 ödeme, 1 sepet/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""), (p.t.d.querySelector("[data-sira-basla]") || {}).textContent);
+      bak("sepet: çok mağazada tutarın toplam olduğu yazar", /^3 mağaza toplamı/.test((p.t.d.querySelector(".cbar-t span") || {}).textContent || ""), (p.t.d.querySelector(".cbar-t span") || {}).textContent);
       await p.bas("[data-sira-basla]");
       bak("sırayla öde: ilk mağaza açılır (ödemeye gidenler ada göre)", p.acilan.length === 1 && p.acilan[0].title === ad("dagi"), p.acilan.map(o => o.title).join());
       bak("sırayla öde: ödemeye giden mağazaya adres yazılır", /"sadeceSepet":0/.test((p.acilan[0] || {}).fill || "") && /Caferağa/.test((p.acilan[0] || {}).fill || ""));
@@ -3846,6 +3847,22 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("ilk açılış izni: telefon izni reddedilirse açık görünmez ve yeniden sorulmaz", !i4.st.ok && !i4.st.kam && !!i4.st.sor && !i4.kay && !i4.hata, JSON.stringify(i4));
     const i5 = await ilk("denied"), i6 = await ilk("prompt", null, "/#/profil"), i7 = await ilk("prompt", null, "/", { ilk: 5 });
     bak("ilk açılış izni: izin kapalıyken, ana sayfa dışında ve ikinci açılışta çıkmaz", !i5.var_ && !i6.var_ && !i7.var_ && !i5.cagri && !i6.cagri, JSON.stringify([i5, i6, i7]));
+    /* Karşılama: uygulamanın ilk açılışında bir kez, izin sorusundan önce; eski kullanıcıya, siteye ve bağlantıyla açılışa çıkmaz */
+    const kars = async (plat, ls, yol, yap) => {
+      const cagri = [], FM = { addListener: () => ({ remove() {} }), requestPermissions: async () => { cagri.push("izin"); return { receive: "granted" }; }, checkPermissions: async () => ({ receive: "prompt" }), getToken: async () => ({ token: "tok" }), deleteToken: async () => {}, subscribeToTopic: async () => {}, unsubscribeFromTopic: async () => {} };
+      const a = await ac(yol, w => { w.DIPBU_TEST = {}; w.DIPBU_TEST_ONB = w.DIPBU_TEST_BILILK = true; w.localStorage.clear(); Object.keys(ls).forEach(k => w.localStorage.setItem(k, ls[k])); if (plat) w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: { FirebaseMessaging: FM } }; w.fetch = async () => { throw new Error("yok"); }; });
+      const v = () => !!a.d.querySelector("[data-onb-gender]"), b = () => !!a.d.querySelector("#bil-ilk"), r = { var_: v() }; await bekle(2600); r.izinOnce = b();
+      if (yap) { await tikla(a, yap, 500); r.sonra = v(); for (let n = 0; n < 40 && !b(); n++) await bekle(100); r.izin = b(); r.yol = a.w.location.hash; r.g = a.w.localStorage.getItem("ir-gender"); r.geri = a.w.history.length; }
+      r.onb = a.w.localStorage.getItem("ir-onb"); r.hata = a.hatalar.join(" · "); a.w.close(); return r;
+    };
+    for (const pl of ["ios", "android"]) {
+      const k = await kars(pl, { "ir-remote-data": "" }, "/", '[data-onb-gender="kadin"]');
+      bak("karşılama (" + pl + "): önce karşılama, seçimden sonra ana sayfa, izin sorusu ondan sonra", k.var_ && !k.izinOnce && !k.sonra && k.izin && /k=kadin/.test(k.yol) && k.g === '"kadin"' && k.onb === "true" && !k.hata, JSON.stringify(k));
+    }
+    const kg = await kars("ios", {}, "/", '[data-finish="skip"]'), kb = await kars("ios", { "ir-onb": '"bek"', "ir-cihaz": '"c"' }, "/");
+    bak("karşılama: Geç ile de geçilir; seçim yapılmadan kapatılırsa yeniden çıkar", kg.var_ && !kg.sonra && kg.izin && kg.onb === "true" && kb.var_ && kb.onb === '"bek"', JSON.stringify([kg, kb]));
+    const ky = [await kars("ios", { "ir-like": "[]" }, "/"), await kars("android", { "ir-cihaz": '"c"' }, "/"), await kars("ios", { "ir-onb": "true" }, "/"), await kars("", {}, "/"), await kars("ios", {}, "/#/profil")];
+    bak("karşılama: eski kullanıcıya, ikinci açılışta, sitede ve başka sayfayla açılışta çıkmaz", ky.every(x => !x.var_ && x.onb !== '"bek"' && !x.hata), JSON.stringify(ky));
     bak("bildirim (uygulama): Android iOS ile aynı", JSON.stringify(Object.assign({}, ozet.android, { plat: 0 })) === JSON.stringify(Object.assign({}, i, { plat: 0 })) && ozet.android.plat === "android" && i.plat === "ios" && !i.hata, JSON.stringify(ozet.android));
   } });
   /* Açık pencerede geri: önce yalnızca pencere kapanır, sayfa yerinde kalır (site: yol adresleri, uygulama: # adresleri).
