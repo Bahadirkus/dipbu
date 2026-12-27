@@ -1,8 +1,9 @@
 /* Videonun müziği: kodla üretilen kısa, sakin bir döngü. Hazır şarkı kullanılmaz (telif yok). 44,1 kHz, tek kanal WAV. */
 "use strict";
 const fs = require("fs");
+const VURUS = 60 / 104;   // saniye; videonun kesmeleri de buna göredir (tasarim.js)
 module.exports = function ses(dosya, sure, tohum = 1) {
-  const H = 44100, N = Math.round(sure * H), a = new Float64Array(N), vurus = 60 / 96;
+  const H = 44100, N = Math.round(sure * H), a = new Float64Array(N), vurus = VURUS;
   let r = tohum * 7919 + 1; const rast = () => (r = (r * 16807) % 2147483647) / 2147483647 * 2 - 1;
   const ekle = (t, uz, f) => { const b = Math.round(t * H), n = Math.round(uz * H); for (let i = 0; i < n && b + i < N; i++) if (b + i >= 0) a[b + i] += f(i / H, i / n); };
   // Am7 · Fmaj7 · C · G: yumuşak akor, kök bas, hafif davul
@@ -21,3 +22,4 @@ module.exports = function ses(dosya, sure, tohum = 1) {
   for (let i = 0; i < N; i++) { const s = i / H, k = Math.min(1, s / 0.05, (sure - s) / 0.9); b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, a[i] / enb * 0.7 * k)) * 32767), 44 + i * 2); }
   fs.writeFileSync(dosya, b);
 };
+module.exports.VURUS = VURUS;

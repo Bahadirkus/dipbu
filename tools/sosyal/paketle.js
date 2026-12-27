@@ -16,7 +16,7 @@ function paketle(klasor, DF) {
     const k = G.gun + "|" + G.yuva; if (durum.paket[k]) continue;
     const no = G.sayfa.no, K = path.join(P, G.gun); fs.mkdirSync(K, { recursive: true });
     const koy = d => { fs.copyFileSync(path.join(klasor, d), path.join(K, d)); return KOK + G.gun + "/" + d; };
-    L.push({ gun: G.gun, saat: G.saat, yuva: G.yuva, tur: G.tur, bicim: G.bicim, acilis: G.acilis, moda: G.moda, no, baglanti: "https://" + AYAR.site + "/k/" + no, aciklama: G.yazi, yapayZeka: !!G.yapayZeka, hikayeYapayZeka: false, kapakSn: G.kapakSn, dosyalar: G.dosyalar.map(koy), hikaye: koy(G.hikaye) });
+    L.push({ gun: G.gun, saat: G.saat, yuva: G.yuva, tur: G.tur, bicim: G.bicim, acilis: G.acilis, moda: G.moda, no, baglanti: "https://" + AYAR.site + "/k/" + no, aciklama: G.yazi, kapakSn: G.kapakSn, dosyalar: G.dosyalar.map(koy), hikaye: koy(G.hikaye) });
     fs.mkdirSync(path.join(D, "sayfa"), { recursive: true }); fs.writeFileSync(path.join(D, "sayfa", no + ".json"), JSON.stringify(G.sayfa));
     durum.paket[k] = { no, tur: G.tur, acilis: G.acilis }; durum.no = Math.max(durum.no || 0, no);
     (G.urunAdres || []).forEach(u => { durum.urun[u] = G.gun; }); if (G.taki) durum.taki = G.gun; if (G.kombin) durum.kombin[G.kombin] = G.gun;
