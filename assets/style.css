@@ -2453,8 +2453,9 @@ html.klavye{--tabbar-h:0px}
 .pano-k .ks .pb{display:flex;gap:5px;font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pano-k .ks-ucuz{margin:2px 0 0;font-size:13px;font-weight:600;line-height:1.25;color:var(--ok)}
 .pano-k .ks .pn,.pano-k .ks .p-price s,.pano-k .ks .plike,.pano-k .ks .prs{display:none}
-.pano-k .ks .p-price{display:block;min-width:0;max-width:100%;margin:1px 0 0;overflow:hidden;white-space:normal}
+.pano-k .ks .p-price{display:block;min-width:0;max-width:100%;margin:1px 0 0;padding-right:0;overflow:hidden;white-space:normal}
 .pano-k .ks .p-price b{font-size:14.5px}
+.pano-k .ks .ks-once,.pano-k .ks .p-price .ks-once{display:inline;font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap}   /* kaydedildiği andaki fiyat */
 .pano-k .ks .p-price .pl{font-size:13px;color:var(--muted)}
 .pano-k .ks .pbk{position:static;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px;width:auto;margin:0;padding:0;background:none;color:var(--red)}
 .pano-k .ks .pbk i{font-style:normal;font-size:12.5px}.pano-k .ks .pbk b{font-size:14.5px;color:var(--red)}

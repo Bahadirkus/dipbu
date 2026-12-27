@@ -160,6 +160,18 @@ async function uygulama() {
       const vardi = dk && p && await kadar(async () => (await p.js("location.hash")).includes("p=" + pid) && await p.js("!!document.querySelector('#app .it')"), 40000); foto("08b5-" + (kapat ? "kapali" : "arka")); ok("fiyat bildirimi, uygulama " + hal + ": o ürünün sayfası açılır", !!pid && vardi, p ? await p.js("location.hash") : "sayfa yok");
       adbS("shell", "cmd", "statusbar", "collapse"); await bekle(1200); tus("KEYCODE_BACK"); await bekle(1500); ok("fiyat bildirimi, uygulama " + hal + ": geri uygulamada kalır", /app\.dipbu/.test(onde()) && !(await p.js("location.hash")).includes("p=" + pid), await p.js("location.hash"));
     }
+    // Görselli bildirim (api/bildirim.js iletiKur): fotoğrafı Firebase'in kendi kodu indirir; inmezse bildirim yazıyla gelir
+    await p.js("location.hash='#/'"); const im = await kadar(() => p.js("((document.querySelector('#app .pcard .cgal img[src], #app .pcard .pimg > img[src]')||{}).src)||''"), 15000); await bekle(800); tus("KEYCODE_HOME"); await bekle(2000);
+    for (const [ad, adres, var_] of [["GorselliDeneme", im, 1], ["GorselsizDeneme", "https://dipbu.app/yok-" + Date.now() + ".jpg", 0]]) {
+      adbS("shell", "cmd", "statusbar", "collapse"); await p.js("Capacitor.Plugins.LocalNotifications.removeAllDeliveredNotifications()").catch(() => {}); await bekle(1000);
+      adbS("shell", `am broadcast -a com.google.android.c2dm.intent.RECEIVE -n ${PK}/com.google.firebase.iid.FirebaseInstanceIdReceiver --es from 1 --es google.message_id gorsel${var_} --es gcm.n.e 1 --es gcm.n.title ${ad} --es gcm.n.body Govde --es gcm.n.image '${adres}' --es yol '#/kategoriler'`);
+      const d = () => adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0], geldi = await kadar(() => d().includes(ad), 30000, 700), resim = /BigPictureStyle|android\.picture=(?!null)/.test(d());
+      adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1800);
+      const ac = (ekranXml().match(/<node [^>]*content-desc="Expand"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/) || []).slice(1).map(Number); if (var_ && ac.length) { foto("08b6-kapali-hal"); adbS("shell", "input", "tap", String((ac[0] + ac[2]) / 2 | 0), String((ac[1] + ac[3]) / 2 | 0)); await bekle(1500); }   // açılmış hâli de görülsün
+      foto("08b6-" + (var_ ? "gorselli" : "gorselsiz"));
+      ok(var_ ? "görselli bildirim: ürünün fotoğrafıyla gelir" : "görselli bildirim: fotoğraf inmezse yazıyla gelir", geldi && resim === !!var_, adres);
+    }
+    adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800); p.kapat(); baslat(); await bekle(2500); p = await uyg();
   } else ok("anlık bildirim denemesi (yalnız emülatörde)", true, "atlandı");
   // Fotoğraftan kombin: iPhone gibi önce "çek" ya da "seç" sorulur
   const sec = async yazi => { await p.js("document.getElementById('fotoq').click()"); await bekle(1500); if (yazi === "Fotoğraf çek") foto("08c-fotograf"); return ekrandaDokun(yazi); };

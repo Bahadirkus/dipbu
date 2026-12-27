@@ -3682,8 +3682,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const urun = "https://www.koton.com/bildirim-testi-urunu", KB = { id: "kbt1", t: "Ofis kombini", cins: "kadin", ortam: "gunluk", at: 5, slotlar: [{ pc: { kategori: "gomlek", arama: "beyaz gömlek", renk: "beyaz" }, u: urun, s: "koton", n: "Gömlek", b: "Koton", f: 900 }] };
     const istek = [], LISTE = () => ({ okundu: 0, l: [
       { id: 3, tur: "kampanya", t: Date.now() - 36e5, b: "Hafta sonu", m: "Botlarda indirim", v: { yol: "#/urun/bot?k=kadin" } },
-      { id: 2, tur: "kombin", t: Date.now() - 864e5, b: "Favorindeki kombin ucuzladı", m: "Ofis kombini: 900 TL → 700 TL (%22)", v: { kb: "kbt1" } },
-      { id: 1, tur: "urun", t: Date.now() - 5 * 864e5, b: "Favorindeki ürün ucuzladı", m: "Koton Kazak: 1.000 TL → 800 TL (%20)", v: { p: "abc12", u: urun, s: "koton", kt: "triko" } }] });
+      { id: 2, tur: "kombin", t: Date.now() - 864e5, b: "Favorindeki kombinin fiyatı düştü", m: "Ofis kombini: 900 TL → 700 TL (%22)", v: { kb: "kbt1" } },
+      { id: 1, tur: "urun", t: Date.now() - 5 * 864e5, b: "Favorindeki ürünün fiyatı düştü", m: "Koton Kazak: 1.000 TL → 800 TL (%20)", v: { p: "abc12", u: urun, s: "koton", kt: "triko" } }] });
     const fet = w => async (u, o) => { const y = String(u).replace(/^https?:\/\/[^/]+(\/api(?=\/))?/, "").split("?")[0], g = o && o.body ? JSON.parse(o.body) : null, J = j => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) });
       if (/^\/bildirim\//.test(y)) { istek.push({ y, g, h: o.headers }); return J(y === "/bildirim/liste" ? LISTE() : { ok: true }); }
       if (/dipbu\.app\/api\/|dipbu-api\./.test(String(u))) return { ok: false, status: 404, json: async () => ({}) };
@@ -3767,14 +3767,16 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const L = ["gomlek", "pantolon", "canta"].map(p => sec(p) || D0.find(x => x.p === p && (x.g || []).includes("kadin") && x.now > 200)), eff = L.map(x => x.eff || x.now);
       const dene = async f => { const a = await ac("/bildirimler", once(w => w.localStorage.setItem("ir-kombinler", JSON.stringify([{ id: "kbt1", t: "Ofis kombini", cins: "kadin", ortam: "gunluk", at: 5, slotlar: L.map((x, i) => ({ pc: { kategori: x.p, arama: "", renk: "", ana: true }, u: x.u, s: x.s, n: x.n, b: x.b, f: f[i] })) }]))));
         for (let i = 0; i < 40 && !a.d.querySelector('[data-bil="2"]'); i++) await bekle(100); await tikla(a, '[data-bil="2"]', 900); await a.durul(); for (let i = 0; i < 80 && (a.d.querySelectorAll(".pano .ks:not(.bek) .pcard").length < 3 || a.d.querySelector(".pano .ks.bek")); i++) await bekle(100);
-        const ks = [...a.d.querySelectorAll(".pano .ks")], r = { u: ks.map(k => (k.querySelector(".pcard") || {}).dataset ? k.querySelector(".pcard").getAttribute("href") : ""), isaret: ks.map(k => (k.querySelector(".ks-ucuz") || {}).textContent || ""), not: /şu an ucuzlayan parça yok/.test((a.d.querySelector(".pano") || {}).textContent || ""), hata: a.hatalar.join(" · ") };
+        const ks = [...a.d.querySelectorAll(".pano .ks")], r = { u: ks.map(k => (k.querySelector(".pcard") || {}).dataset ? k.querySelector(".pcard").getAttribute("href") : ""), isaret: ks.map(k => (k.querySelector(".ks-ucuz") || {}).textContent || ""), once: ks.map(k => [...k.querySelectorAll(".ks-once")].map(x => x.textContent).join()), pct: ks.map(k => [...k.querySelectorAll(".pct")].map(x => x.textContent).join()), not: /şu an fiyatı düşen parça yok/.test((a.d.querySelector(".pano") || {}).textContent || ""), hata: a.hatalar.join(" · ") };
         return { r, a }; };
       const gercek = async () => { const t = await dene([1, 1, 1]), e = L.map(x => { const y = t.a.w.DEALS.find(z => z.u === x.u); return y.eff || y.now; }); return { t, e }; }, G = await gercek(), e = G.e;
       bak("kombin ucuzladı bildirimi: ucuzlayan parça kalmadıysa işaret yok, tek satırla söyler", G.t.r.isaret.length === 3 && G.t.r.isaret.every(x => !x) && G.t.r.not && !G.t.r.hata, JSON.stringify([eff, e, G.t.r])); G.t.a.w.close();
       const { r, a } = await dene([e[0] + 250, e[1], e[2] - 50]);
-      bak("kombin ucuzladı bildirimi: yalnız ucuzlayan parçada kaç TL ucuzladığı yazar", r.isaret.join("|") === "250 TL ucuzladı||" && !r.not && !r.hata, JSON.stringify(r));
+      const say = x => +String(x).replace(/[^\d,]/g, "").replace(",", ".");
+      bak("kombin ucuzladı bildirimi: yalnız fiyatı düşen parçada kaydettiği fiyat üstü çizili, altında ne zamandan beri düştüğü", r.isaret.join("|") === "Kaydettiğinden beri düştü||" && Math.abs(say(r.once[0]) - (e[0] + 250)) < 0.01 && !r.once[1] && !r.once[2] && !r.not && !r.hata, JSON.stringify(r));
+      bak("kombin ucuzladı bildirimi: yüzde rozeti üstü çizili fiyatla tutar", say(r.pct[0]) === Math.max(1, Math.round(250 / (e[0] + 250) * 100)), JSON.stringify([r.pct, e]));
       // Ucuzlayan parça başka ürünle değiştirilince işaret kalkar
-      await tikla(a, '.pano [data-ksgec="0|1"]', 900); await a.durul(); bak("kombin: yerine başka ürün konan parçada ucuzladı yazmaz", !a.d.querySelector(".pano .ks-ucuz") && !/şu an ucuzlayan parça yok/.test(a.d.querySelector(".pano").textContent), (a.d.querySelector(".pano") || {}).textContent.slice(0, 200)); a.w.close();
+      await tikla(a, '.pano [data-ksgec="0|1"]', 900); await a.durul(); bak("kombin: yerine başka ürün konan parçada düştü işareti kalkar", !a.d.querySelector(".pano .ks-ucuz, .pano .ks-once") && !/şu an fiyatı düşen parça yok/.test(a.d.querySelector(".pano").textContent), (a.d.querySelector(".pano") || {}).textContent.slice(0, 200)); a.w.close();
     }
     /* İlk açılış: önce kendi ekranımız, telefonun izin sorusu ancak "Devam"dan sonra. "Şimdi değil" diyene ilk favoride bir kez daha
        sorulur; kampanya kapalı gelir ve onay metni görünmeden açılmaz. Telefon izni kapalıysa ya da başka sayfadaysa ekran çıkmaz. */
