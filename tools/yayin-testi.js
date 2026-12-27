@@ -668,7 +668,7 @@ const kizErkekVeri = () => {
       const h = await ac1(uygun("hatemoglu"), HP, [], [], tut), hv = () => !!h.t.d.querySelector("[data-av-urun]"), H = [hv(), !!h.t.w.EKSIK_EL]; if (h.t.w.EKSIK_EL) h.t.w.EKSIK_EL.onerror(); await bekle(300); H.push(hv());
       H.push(await in_(h.t, [new URL(h.x.img).toString()]), hv()); bak("ürün sayfası: Hatemoğlu'nda düğme fotoğraf listesi inmese de durur", H.join() === "true,true,true,true,false", (h.x ? h.x.n : "ürün bulunamadı") + " " + H); h.t.w.close(); }
     const i3 = [], c = await ac1(jean, HP, [{ id: "k1", ad: "Ayşe", k: "kadin", av: { t: "b".repeat(32), at: 1, cins: "kadin" } }, { id: "k2", ad: "Can", k: "cocuk" }], i3); await tikla(c.t, "[data-av-urun]", 700);
-    bak("ürün sayfası: ürüne uyan avatar yoksa önce avatar istenir, istek gitmez", i3.length === 0 && /Önce avatarını oluştur/.test(yazi(c.t)), yazi(c.t));
+    bak("ürün sayfası: ürüne uyan avatar yoksa indirme ekranı ve hangi avatarın eksik olduğu, istek gitmez", i3.length === 0 && /^Dipbu'yu indirBunun için erkek avatarı gerekli\./.test(yazi(c.t)) && !c.t.d.querySelector("#sheet [data-av-giris]"), yazi(c.t));
     { const K = (kalan, ek) => { c.t.w.DIPBU_TEST.hak.kaydet(Object.assign({}, HP, { manken: { kalan, sinir: 3, ek: 0, yenilenme: 0 } }, ek)); return jt(c.t); }, l = [K(3, { plus: false }), K(0, { plus: false }), K(50, { sinirsiz: true })];
       await tikla(c.t, "#sheet [data-close-sheet]", 400); await tikla(c.t, ".appbar .jt-pill", 400);
       bak("ürün sayfası: jeton sayacı Plus olmayanda, bitince (0) ve sınırsızda (∞) doğru; dokununca jeton ekranı", l.join() === "3,0,∞" && /Sınırsız jeton/.test(yazi(c.t)), l.join() + " | " + yazi(c.t).slice(0, 80)); }
@@ -679,8 +679,12 @@ const kizErkekVeri = () => {
     const sahte = n.d.createElement("button"); sahte.dataset.avAday = "0"; n.d.body.appendChild(sahte); await tikla(n, sahte, 1200); const y2 = yer();
     bak("ürün sayfası (uygulama): avatarı olmayan, ürüne uyan kişinin sayfasına gider; avatar oluşunca ürüne döner, jeton kendiliğinden harcanmaz", /kisi\/k9/.test(y1) && y2.includes("p=" + nid) && !!n.d.querySelector("[data-av-urun]") && i5.length === 0 && n.hatalar.length === 0, y1 + " → " + y2 + " " + n.hatalar.join(" · ")); n.w.close();
     const i4 = [], e = await ac1(jean, null, [], i4); await tikla(e.t, "[data-av-urun]", 1800); const e1 = yazi(e.t); await tikla(e.t, "#sheet [data-av-giris]", 400);
-    bak("ürün sayfası: girişsiz Plus bilgisini görür, giriş ekranına geçer, istek gitmez", i4.length === 0 && /Ürünü kendi avatarının üstünde/.test(e1), e1 + " | " + yazi(e.t));
-    bak("ürün sayfası: girişsizde jeton sayacı yok", jt(e.t) === "yok", jt(e.t)); e.t.w.close();
+    bak("ürün sayfası: girişsiz yalnız kısa indirme ekranını görür (çalışmayan mağaza bağlantısı yok), giriş ekranına geçer, istek gitmez", i4.length === 0 && e1 === "Dipbu'yu indirÇok yakında App Store ve Google Play'deTamamGiriş yap" && e1 !== yazi(e.t), e1 + " | " + yazi(e.t));
+    bak("ürün sayfası: girişsizde jeton sayacı yok", jt(e.t) === "yok", jt(e.t));
+    await tikla(e.t, "#sheet [data-close-sheet]", 400); e.t.w.DIPBU_UYGULAMA = { ios: "https://apps.apple.com/tr/app/dipbu/id1", android: "" }; await tikla(e.t, "[data-av-urun]", 700);
+    bak("ürün sayfası: mağaza adresi gelince indirme ekranında bağlantı kendiliğinden çıkar", !!e.t.d.querySelector('#sheet a[data-uyg-indir="ios"]') && !/yakında/.test(yazi(e.t)), yazi(e.t)); e.t.w.close();
+    const i6 = [], z = await ac1(jean, HP, [], i6); await tikla(z.t, "[data-av-urun]", 1800);
+    bak("ürün sayfası: girişli ama avatarı olmayan yalnız indirme ekranını görür", i6.length === 0 && yazi(z.t) === "Dipbu'yu indirÇok yakında App Store ve Google Play'deTamam", yazi(z.t)); z.t.w.close();
   } });
   /* iPhone uygulamasında klavye açıkken alttaki menü ekranın ortasında kalıyordu (25 Aralık 2026) */
   bolum(6, async () => {
@@ -3983,22 +3987,22 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const dg = t.d.querySelector("[data-av-kendinde]");
     bak("Kendinde gör: Plus değilken düğmede kilit ve Plus yazar, jeton yazmaz", !!dg && /Kendinde görPlus/.test(dg.textContent) && !/jeton/.test(dg.textContent), dg && dg.textContent);
     await tikla(t, dg, 900);
-    bak("Kendinde gör (girişsiz): Plus ve avatar gerektiğini söyler, ücretsiz jeton vaat etmez", /Dipbu Plus'a özel/.test(yazi(t)) && /avatarını oluşturursun/.test(yazi(t)) && !/jeton/.test(yazi(t)) && !t.d.querySelector("#sheet [data-uye-giris]"), yazi(t));
+    bak("Kendinde gör (girişsiz): yalnız kısa indirme ekranı, ücretsiz jeton vaat etmez", /^Dipbu'yu indirÇok yakında App Store ve Google Play'deTamam/.test(yazi(t)) && !/jeton/.test(yazi(t)) && !t.d.querySelector("#sheet [data-uye-giris]"), yazi(t));
     await tikla(t, "#sheet [data-av-giris]", 400);
     bak("Kendinde gör (girişsiz): Plus üyesi giriş ekranına geçer, orada da jeton yazmaz", !!t.d.querySelector('#sheet [data-uye-giris="google"]') && !/jeton/.test(yazi(t)), yazi(t));
     const depo = {}; for (let i = 0; i < t.w.localStorage.length; i++) { const k = t.w.localStorage.key(i); depo[k] = t.w.localStorage.getItem(k); }
     const oturum = {}; for (let i = 0; i < t.w.sessionStorage.length; i++) { const k = t.w.sessionStorage.key(i); oturum[k] = t.w.sessionStorage.getItem(k); } t.w.close();   // aynı sekme: açık sohbet oturumda durur
     const e = await ac("/profil?giris=kendinde-testi", w => { hazir(depo)(w); Object.entries(oturum).forEach(([k, v]) => w.sessionStorage.setItem(k, v)); w.sessionStorage.setItem("ir-giris", "kendinde-testi"); w.sessionStorage.setItem("ir-giris-yol", "#/ai"); w.sessionStorage.setItem("ir-giris-is", "kendinde"); });
     for (let i = 0; i < 30 && !yazi(e); i++) await bekle(300);
-    bak("Kendinde gör: girişten sonra Mankende gör başlamaz (jeton harcanmaz), Kendinde gör bilgisi gelir", !!JSON.parse(e.w.localStorage.getItem("ir-uye") || "null") && istek.length === 0 && /Dipbu Plus'a özel/.test(yazi(e)) && !e.d.querySelector("#sheet [data-av-giris]"), istek.length + " istek · " + yazi(e));
+    bak("Kendinde gör: girişten sonra Mankende gör başlamaz (jeton harcanmaz), avatarı yoksa indirme ekranı gelir", !!JSON.parse(e.w.localStorage.getItem("ir-uye") || "null") && istek.length === 0 && /^Dipbu'yu indirÇok yakında App Store ve Google Play'deTamam/.test(yazi(e)) && !e.d.querySelector("#sheet [data-av-giris]"), istek.length + " istek · " + yazi(e));
     bak("Kendinde gör: JS hatası yok", t.hatalar.concat(e.hatalar).length === 0, t.hatalar.concat(e.hatalar).join(" · ")); e.w.close();
     // Günün kombini sayfasında Kendinde gör (26 Aralık): Dipbu AI'daki kombine dokunmaz; girişten sonra aynı sayfada sürer
     const gk = await ac("/gunun-kombini/kadin", hazir()), gd = () => gk.d.querySelector(".gkp [data-av-kendinde]"); await tikla(gk, gd(), 900);
-    bak("günün kombini, Kendinde gör (girişsiz): Plus'a özel olduğunu söyler, istek gitmez", /Kendinde görPlus/.test((gd() || {}).textContent || "") && /Dipbu Plus'a özel/.test(yazi(gk)) && istek.length === 0, yazi(gk));
+    bak("günün kombini, Kendinde gör (girişsiz): kısa indirme ekranı, istek gitmez", /Kendinde görPlus/.test((gd() || {}).textContent || "") && /^Dipbu'yu indirÇok yakında App Store ve Google Play'deTamam/.test(yazi(gk)) && istek.length === 0, yazi(gk));
     await tikla(gk, "#sheet [data-av-giris]", 400); bak("günün kombini, Kendinde gör: giriş ekranında ücretsiz jeton yazmaz", !!gk.d.querySelector('#sheet [data-uye-giris="google"]') && !/jeton/.test(yazi(gk)), yazi(gk)); gk.w.close();
     const g2 = await ac("/profil?giris=gk-testi", w => { hazir()(w); w.sessionStorage.setItem("ir-giris", "gk-testi"); w.sessionStorage.setItem("ir-giris-yol", "#/gunun-kombini/kadin"); w.sessionStorage.setItem("ir-giris-is", "gk:kadin"); });
     for (let i = 0; i < 30 && !yazi(g2); i++) await bekle(300);
-    bak("günün kombini, Kendinde gör: girişten sonra aynı sayfada kaldığı yerden sürer", /gunun-kombini\/kadin/.test(g2.w.location.pathname + g2.w.location.hash) && /Dipbu Plus'a özel/.test(yazi(g2)) && !g2.d.querySelector("#sheet [data-av-giris]"), g2.w.location.pathname + " " + yazi(g2)); g2.w.close();
+    bak("günün kombini, Kendinde gör: girişten sonra aynı sayfada kaldığı yerden sürer", /gunun-kombini\/kadin/.test(g2.w.location.pathname + g2.w.location.hash) && /^Dipbu'yu indirÇok yakında App Store ve Google Play'deTamam/.test(yazi(g2)) && !g2.d.querySelector("#sheet [data-av-giris]"), g2.w.location.pathname + " " + yazi(g2)); g2.w.close();
   } });
   /* Açık pencere aşağı çekilince kapanır; az çekince, yana ya da yukarı kaydırınca ve içeriği aşağı kaydırılmışken kapanmaz.
      Pencere çekilirken arkadaki liste yenilenmez. */
