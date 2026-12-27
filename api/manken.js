@@ -357,13 +357,27 @@ export function yanKes(rol, m) {   // fotoğrafın üstünden kesilecek oran (ba
   if (rol === "ayak") return y0 < 0.6 ? null : 0.2;
   return y1 > 0.93 ? null : Math.max(0, y0);   // üst, elbise, dış giyim: yakanın üstü kesilir; altında bir şey görünmüyorsa gerek yok
 }
+/* Mankenin üstünde yalnız sütyen, büstiyer ya da hiçbir şey yoksa o görünüm kişiye taşınmaz (istemde söylemek yetmedi: 27 Aralık 2026 ölçümünde korse şortun
+   yanındaki sütyen çizildi). Altta bel üstünün, ceket ve takımda ürünün açık kalan yerinin ne kadarı ten rengi, panodan sayılır. Ten rengine yakın üst de elenir:
+   o zaman kişi sade gri üstüyle kalır. a: çözülmüş pano · h: fotoğrafın panodaki yeri { x, y, w, h } · k: üstten kesilen oran. */
+export function tenAcik(a, h, k, rol, m) {
+  const alt = rol === "alt", bas = alt || rol === "ayak" ? k : m.y0 + (m.y1 - m.y0) * 0.12, son = rol === "ayak" ? m.y0 : alt ? m.y0 + 0.01 : m.y1, pay = alt ? 0.15 : 0.3; if (!/^(alt|ayak|dis|ceket|takim)$/.test(rol)) return false;
+  let n = 0, t = 0, hep = 0;
+  for (let y = Math.max(0, Math.floor(h.y + (bas - k) / (1 - k) * h.h)); y < Math.min(a.height, h.y + (son - k) / (1 - k) * h.h); y++) for (let x = Math.max(0, Math.floor(h.x + (m.x0 + (m.x1 - m.x0) * pay) * h.w)); x < Math.min(a.width, h.x + (m.x1 - (m.x1 - m.x0) * pay) * h.w); x++) {
+    hep++; if (!alt && rol !== "ayak") { const u = (x - h.x) / h.w, v = k + (y - h.y) / h.h * (1 - k), i = Math.floor((u - m.x0) / (m.x1 - m.x0) * m.gen), j = Math.floor((v - m.y0) / (m.y1 - m.y0) * m.yuk); if (j >= m.yuk * 0.6 || m.g[Math.max(0, j) * m.gen + i]) continue; }   // ürünün kendisi sayılmaz
+    const q = (y * a.width + x) * 4, R = a.data[q], G = a.data[q + 1], B = a.data[q + 2], cb = 128 - 0.169 * R - 0.331 * G + 0.5 * B, cr = 128 + 0.5 * R - 0.419 * G - 0.081 * B; n++; if (R > 50 && R > G && G > B - 4 && cb > 85 && cb < 122 && cr > 138 && cr < 172) t++;
+  }
+  return n > 60 && n > hep * 0.08 && t / n > 0.3;
+}
 async function yuzPano(env, yuz, u, veri) {   // veri: ürünün fotoğrafı (yoksa alınır)
   try {
     const m = (await maskeler(env, [u]))[0], k = yanKes(u.rol, m); if (k === null) return null;
     const ham = veri || await bayt(await gorselAl(env, u.img, u.o)), b = await env.IMAGES.info(akis(ham)); if (!b || Math.abs(b.width / b.height / m.oran - 1) > 0.02) return null;
     const h = { width: 248, height: 496, fit: "pad", background: "#ffffff" };
     const v = await bayt((await env.IMAGES.input(akis(b64(BEYAZ))).draw(env.IMAGES.input(akis(yuz)).transform(h), { left: 4, top: 4 }).draw(env.IMAGES.input(akis(ham)).transform({ ...h, trim: { top: Math.round(b.height * k) } }), { left: 252, top: 4 }).output({ format: "image/jpeg", quality: 88 })).response());
-    v.yan = 1; return v;
+    const by = b.height - Math.round(b.height * k), o = Math.min(248 / b.width, 496 / by), w = b.width * o, y = by * o;
+    if (tenAcik(coz(v), { x: 252 + (248 - w) / 2, y: 4 + (496 - y) / 2, w, h: y }, k, u.rol, m)) return null;
+    return v;
   } catch (e) { return null; }
 }
 // Bir, iki ya da dört ürünü 504x504 panoya yerleştirir: tek ürün tam pano, iki ürün yan yana (248x496), 3-4 ürün 2x2 (248x248)
