@@ -973,7 +973,7 @@ export function limitCevabi(tur, d) {
   if (x.ucretsiz) return { limit: true, tur, hata: "Bugün çok fotoğraf denendi. Yarın yeniden dene.", uyeOl: false, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme, teklif: null };
   const uyeOl = !d.plus && !d.uye && x.sinir < KOTA[tur].hafta;   // girişsiz: üye olunca haftalık hak
   // Arayüzde Mankende gör'ün birimi jeton (1 jeton = 1 görsel): üyeye haftada 3, Plus'a ayda 100, ek paketler satın alınır
-  const ne = uyeOl ? "Üye ol: her pazartesi " + KOTA.manken.hafta + " ücretsiz jeton."
+  const ne = uyeOl ? "Üye ol, ücretsiz jetonunu al."
     : d.plus ? "Jetonun bitti. " + x.sinir + " jeton " + gunAyEkli(x.yenilenme) + " yenilenecek."
     : "Jetonun bitti. Pazartesi " + x.sinir + " jeton yenilenecek.";
   const fy = u => tlYaz(((d.fiyat || {})[u] || URUN[u]).fiyat);
