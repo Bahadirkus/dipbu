@@ -2572,6 +2572,13 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         for (const c of sonra) { await yaz(c, null); dene(c); const s = /^(\d+) yaş/.exec(c); if (kb().yas !== (s ? +s[1] : y1)) kotu.push(c + ": yaş " + y1 + " → " + kb().yas); }
         await tik("[data-kskaristir]", 400); dene("Karıştır"); }
       bak("Okuma: çocuk kombininde bütün parçalar aynı yaşa uyar, yaş panoda yazar; değiştirince, ekleyince, karıştırınca da", n >= 12 && !kotu.length, n + " · " + kotu.join(" | ")); }
+    // Düğünde Karıştır eşofman altı, ilk kuruluş mavi bağcıklı trekking botu ("Bot Bohi Erkek Çocuk Siyah Bot") getirmişti: seçilen de "Değiştir"in adayları da böyle olmaz
+    { const kotu = new Set(), KOTU = /\b(jogger|esofman|parasut|kargo|sweat\w*|yagmur|cizme\w*|trek\w*|outdoor|bungee|bohi|rapthor|andor|batman|spiderman|runner|terlik|krampon)\b/; let n = 0;
+      const bak1 = ad => { for (const p of A().pano()) { if (!/^(pantolon|spor|ayakkabi|bot)$/.test(p.pc.kategori)) continue; n++; if (!p.n) kotu.add(ad + ": boş " + p.pc.arama); [p.ad].concat(p.adaylar.map(x => x[0])).forEach(x => { if (KOTU.test(x)) kotu.add(ad + ": " + x); }); } };
+      for (const [q, kisi, yas, yer] of [["7 yaş erkek çocuk düğün kombini", "oglan", 7, "düğün"], ["4 yaş erkek çocuk düğün kombini", "oglan", 4, "düğün"], ["11 yaş erkek çocuk mezuniyet kombini", "oglan", 11, "mezuniyet"], ["kız çocuk düğün kombini", "kiz", 0, "düğün"]]) {
+        await tik("[data-aiyeni]", 150); await yaz(q, J({ is: "yeni", kisi, yas, yer })); bak1(q); for (let i = 0; i < 5; i++) { await tik("[data-kskaristir]", 250); bak1(q + " Karıştır"); } }
+      bak("Okuma: çocuk düğün kombinine eşofman altı, trekking botu, yağmur çizmesi girmez (ilk kuruluş, Karıştır, Değiştir)", n >= 40 && !kotu.size, n + " · " + [...kotu].slice(0, 6).join(" | "));
+      await tik("[data-aiyeni]", 150); await yaz("7 yaş erkek çocuk düğün kombini", J({ is: "yeni", kisi: "oglan", yas: 7, yer: "düğün" })); await yaz("ayakkabı sneaker olsun", null); bak("Okuma: çocuk düğün kombininde kişinin yazdığı sneaker gelir", /sneaker/.test((A().pano().find(p => p.pc.kategori === "ayakkabi") || { pc: {} }).pc.arama || ""), A().pano().map(p => p.pc.arama).join()); }
     /* Android 280 ön turu: daha önce Kadın seçen kişi "kız arkadaşımla sinemaya" yazınca sorulmadan kadın kombini kuruluyordu. Modelin alanlarında yeri olmayan
        sözler (yanındaki kişi, tesettür, hamile, "18 aylık", yalnız ayakkabının markası) kişinin kendi cümlesinden okunur */
     { const kotu = [], kim = () => { const m = A().durum(); return m.kb ? m.kb.cins + (m.kb.cc || "") : "sorar"; };
