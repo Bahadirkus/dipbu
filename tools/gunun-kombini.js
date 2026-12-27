@@ -100,7 +100,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   if (!hazirla) console.log("gece fiyat güncellemesi henüz gelmedi: bugünün kombini ondan sonra kurulur");
   gunler[BUGUN] = {}; const yedek = {};
   if (hazirla) for (const cins of ["kadin", "erkek"]) {
-    const L = [eskiGun(BUGUN)[cins], ...(((eski || {}).yedek || {})[BUGUN] || {})[cins] || []].filter(saglam).filter(k => !redMi(k) || void console.log(BUGUN + " " + cins + ": görseli uymadı (" + k.baslik + ")")), ok = L.find(hazirMi), A = adaylar[cins];
+    const L = [eskiGun(BUGUN)[cins], ...(((eski || {}).yedek || {})[BUGUN] || {})[cins] || []].filter(saglam).filter(k => !redMi(k) || void console.log(BUGUN + " " + cins + ": görseli uymadı (" + k.baslik + ")")), ok = L.find(k => hazirMi(k) && !(yeniKural && toplam(k) > AY.enCokTL)), A = adaylar[cins];
     if (ok) A.push(await tazele(ok));
     else if (sabah && L.length && !yeniKural) for (const k of L) { const t = await tazele(k); if (!A.length || !t.parcalar.some(p => p.yok)) A.push(t); }
     else for (const k of L) { const g = await al(() => T.gecerli(k)); if (g && toplam(g) <= AY.enCokTL) { g.mnk = T.mnk(g); A.push(g); } }
