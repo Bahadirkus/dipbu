@@ -5930,6 +5930,15 @@
     l.sort((a, b) => b[0].length - a[0].length); if (Array.isArray(src)) MARKALAR = { src, l }; return l;
   }
   const markaUyar = (x, m) => m[2] ? x.s === m[2] : (" " + qTemiz(norm(x.b || "")).trim() + " ").includes(" " + m[0] + " ");
+  const TES_SOZ = /\s(tesettur\w*|kapali giyi[mn]\w*|kapaliyim|basortul\w*)\s/;
+  /* Yapay zekânın okuduğu istekte cümle alanlardan yeniden kurulur; alanı olmayan sözler (tesettür, hamile, y2k, "adidas ayakkabı") kişinin
+     kendi cümlesinden (AI.asil) okunur */
+  function istekTam(text, src) {
+    const I = istekOku(text, src); if (!AI.asil || AI.asil === text) return I; const O = istekOku(AI.asil, src);
+    if (O.tes) I.tes = 1; I.not = [...new Set(I.not.concat(O.not))]; if (!I.yas) I.yas = O.yas;
+    if (O.parcaMar.length) { const ayni = m => m && O.parcaMar.some(o => o.m[0] === m[0]); I.parcaMar = O.parcaMar; if (!O.marka && ayni(I.marka)) I.marka = null; if (!O.magS && O.parcaMar.some(o => o.m[2] && o.m[2] === I.magS)) I.magS = ""; }
+    return I;
+  }
   function istekOku(text, src) {
     const w = qTemiz(norm(text || "")).trim().split(" ").filter(Boolean), t = " " + w.join(" ") + " ", at = new Set(), olm = [], out = { temiz: String(text || ""), olm, olmRk: 0, magS: "", marka: null, parcaMar: [], yas: 0, not: [], ucuz: 0, renkli: 0, tes: 0 };
     const ekle = (a, i, j) => { const p = parcalarBul(a)[0]; if (!p) return false; olm.push({ kategori: p.kategori, kok: p.kok }); for (let k = i; k <= j; k++) at.add(k); return true; };
@@ -5962,7 +5971,7 @@
     if (yok.length) out.not.push(yok[0] + " Dipbu’da yok; kombini buradaki mağazalardan kurdum.");
     const ys = t.match(/ (\d{1,2}) yas/); if (ys && +ys[1] >= 1 && +ys[1] <= 14) out.yas = +ys[1]; out.yas = ayYas(t) || out.yas;
     if (/\s(ucuz|ucuza|en ucuz|uygun fiyat\w*|hesapli|ekonomik|(param|butcem) (yok|az|kisitli|dar)|hic param|ogrenciyim)\s/.test(t)) out.ucuz = 1; if (/\s(renkli|rengarenk|canli)\s/.test(t)) out.renkli = 1;
-    if (/\s(tesettur\w*|kapali giyim)\s/.test(t)) { out.tes = 1; out.not.push("Uzun kollu ve uzun boy ürünleri adlarına bakarak seçtim; almadan önce ürün sayfasından kontrol et."); }
+    if (TES_SOZ.test(t)) { out.tes = 1; out.not.push("Uzun kollu ve uzun boy ürünleri adlarına bakarak seçtim; almadan önce ürün sayfasından kontrol et."); }
     if (/\s(hamile\w*|gebe\w*)\s/.test(t)) out.not.push("Hamile giyim ürünü yeterli değil; bu kombin hamile giyimi değildir.");
     if (/\sbuyuk beden/.test(t)) out.not.push("Büyük beden için bedenini yaz (örneğin 48 ya da 3XL); o bedeni olan ürünlerden kurayım.");
     const tz = t.match(TARZ_YOK); if (tz) out.not.push("“" + BUYUK(tz[1]) + "” tarzını henüz ayırt edemiyorum; kombini bu tarza göre seçmedim.");
@@ -6143,17 +6152,18 @@
      mağazalar listelenir (kurabilenMagazalar), biri seçilir. Bütçe, beden ve tür sorulmaz: yazıda bütçe varsa o, yoksa bütçe yok;
      beden profilden ya da cihazdaki seçimden, yoksa karışık; tür algoritmanın seçimi. Üçü panonun üstünden değiştirilir. */
   const KIM_SECENEK = [["kadin", "Kadın"], ["erkek", "Erkek"], ["cocuk-kiz", "Kız çocuk"], ["cocuk-erkek", "Erkek çocuk"]];
+  const yanKisi = t => (/\s(kiz arkadasim|karim|hanimim|hanim|kizim|oglum|cocu[kg][a-z]*|torunum|yegenim|erkek arkadasim|kocam|esim|sevgilim|nisanlim)(l[ae]| ile)\s/.exec(t) || [])[1] || "";
   function kurSoru(e, metin, sor) {   // döner: soru sorulmadan kurulduysa true
     const profiller = KISILER.filter(k => k && k.id && /^(kadin|erkek|cocuk)$/.test(k.k || ""));
     const yazidan = e.cins ? (e.cins === "cocuk" ? (e.cc ? "cocuk-" + e.cc : "") : e.cins) : "";
     const onceki = AI.bil.kim || (AI.bil.cins ? (AI.bil.cins === "cocuk" ? (AI.bil.cc ? "cocuk-" + AI.bil.cc : "") : AI.bil.cins) : "");
     const kayitli = AITER.kim && (/^kisi-/.test(AITER.kim) ? profiller.some(k => "kisi-" + k.id === AITER.kim) : KIM_SECENEK.some(x => x[0] === AITER.kim)) ? AITER.kim : "";
     // "Kız arkadaşımla", "kocamla", "kızımla": daha önce o kişi için yapılmış seçim kendiliğinden gelmez, kullanıcı seçer
-    const yz = " " + norm(metin || AI.ist || "") + " ", yan = !e.cins && (/\s(kiz arkadasim|karim|kizim|oglum|cocu[kg][a-z]*|torunum|yegenim|erkek arkadasim|kocam)(l[ae]| ile)\s/.exec(yz) || [])[1] || "";
-    const hatirla = !yan || (/^cocuk/.test(kayitli) ? "" : /^(kiz ark|karim)/.test(yan) ? kayitli !== "kadin" : /^(erkek ark|kocam)/.test(yan) ? kayitli !== "erkek" : true) ? kayitli : "";
+    const yz = " " + norm((metin || AI.ist || "") + " " + (AI.asil || "")).replace(/[^a-z0-9]+/g, " ") + " ", yan = !e.cins && (yanKisi(yz) || (/\s((kiz|erkek) arkadasim|karim|kocam)in\s/.exec(yz) || [])[1]) || "";
+    const hatirla = !yan || (/^cocuk/.test(kayitli) ? "" : /^(kiz ark|karim|hanim)/.test(yan) ? kayitli !== "kadin" : /^(erkek ark|kocam)/.test(yan) ? kayitli !== "erkek" : true) ? kayitli : "";
     const kim = e.cins === "cocuk" && !e.cc ? "" : yazidan || onceki || hatirla || (profiller.length === 1 && !yan ? "kisi-" + profiller[0].id : "");   // birden çok kişi kayıtlıysa sorulur
     // rnd: algoritmanın tür seçimi soruda ve kurulumda aynı olsun (mağaza listesi o planla hesaplanır)
-    const yazM = istekOku(metin || AI.ist || "", kbKaynak()).magS; if (yazM) AI.bil.magS = yazM;   // "Koton'dan günlük kombin": yazılan mağaza seçili gelir
+    const yazM = istekTam(metin || AI.ist || "", kbKaynak()).magS; if (yazM) AI.bil.magS = yazM;   // "Koton'dan günlük kombin": yazılan mağaza seçili gelir
     const S = { alan: "kur", kim, cocuk: e.cins === "cocuk" ? 1 : 0, mag: AI.bil.magS ? "s" : "", magS: AI.bil.magS || "", sayfa: AI.bil.magS || "", metin: metin || AI.ist || "",
       butce: e.butce || 0, rnd: window.DIPBU_TEST ? 0 : Math.random() };
     if (kim && !sor && kurUygula({ soru: S }, true)) return true;
@@ -6175,7 +6185,7 @@
   function kimDegis(kim) {
     const kb = AI.kb; if (!kb || !kb.ist || kim === kbKim(kb) || !kurKisi(kim)) return;
     let metin = (kb.anla || kb.asil || kb.ist).replace(/(^|\s)((k[ıi]z |erkek )?[çc]ocu[^\s]*|kad[ıi]n|bayan|erkek|bay)(?=\s|$)(?!\s+arkada)(\s+i[çc]in(?=\s|$))?/gi, " ").replace(/\s+/g, " ").trim(); if (!aiOku(metin).kombin) metin += " kombini";
-    ozetSabitle(); AI.kb = null;
+    ozetSabitle(); AI.asil = kb.anla ? kb.asil || "" : ""; AI.kb = null;
     kurUygula({ soru: { kim, mag: AI.bil.magS ? "s" : "", magS: AI.bil.magS || "", metin, butce: +kb.butce || 0, rnd: window.DIPBU_TEST ? 0 : Math.random() } });
   }
   // Seçimler uygulanır, kombin kendi kurallarımızla kurulur (modele gitmez). sessiz: soru sorulmadı, sohbete seçim satırı yazılmaz
@@ -6252,13 +6262,20 @@
     if (j.is === "diger") { AI.m.push(j.cevap && !icNot(j.cevap) ? { r: "a", t: j.cevap, oneriler: kb ? DEG_ONERI(kb.ortam) : AI_ORNEK.slice(0, 4) } : ANLASILMADI()); return true; }
     if (j.is === "urun") { const a = j.arama || text; if (!aramaAnlasildi(a, aiOku(a))) return false; const e = aiOku(a), K = NIYET_KIM[j.kisi]; if (K) { AI.bil.cins = K[0]; AI.bil.cc = K[1]; }
       AI.m.push({ r: "a", t: ARAMA_CEVAP, tur: "urun", arama: a, cins: e.ev ? "" : AI.bil.cins || "", butce: j.butce || 0 }); track("ai_urun", { anla: 1 }); return true; }
+    if (j.yas && ayYas(text)) j.yas = 0;   // "18 aylık kızıma": 18 yaş değil; ay cümleden okunur (istekUygula)
     if (/^(kiz|oglan|cocuk)$/.test(j.kisi) && j.yas >= 16) j.kisi = j.kisi === "kiz" ? "kadin" : j.kisi === "oglan" ? "erkek" : "belirsiz"; if (j.yas >= 16) j.yas = 0;   // "oğlum 18 yaşında": yetişkin bedeni
+    /* "Eşimle", "hanımla", "kızımla gidiyoruz": giyecek kişi yazmıyor, model yanındakine bakıp tahmin etmesin; "anneme", "babam için" ise yazıyor */
+    const ozt = " " + norm(text).replace(/[^a-z0-9]+/g, " ") + " ", yakin = /\s(annem|ablam|teyzem|halam|yengem|anneannem|babaannem|kayinvalidem|kiz arkadasim|kiz kardesim|karim)(a|e| icin)\s/.test(ozt) ? "kadin" : /\s(babam|abim|agabeyim|dayim|amcam|enistem|dedem|kayinpederim|erkek arkadasim|erkek kardesim|kocam)(a|e| icin)\s/.test(ozt) ? "erkek" : "";
+    if (j.kisi === "belirsiz" && yakin) j.kisi = yakin; else if (j.kisi !== "belirsiz" && !yakin && yanKisi(ozt) && !aiOku(text).cins && !/\s(ona|onun|onlara|onlar)\s/.test(ozt)) j.kisi = "belirsiz";
+    if (TES_SOZ.test(ozt)) { j.istemez = j.istemez.filter(k => !/^kapali/.test(norm(k))); if (!kb && j.kisi === "belirsiz") j.kisi = "kadin"; }
     if (kb && j.kisi === "cocuk") j.kisi = kb.cins === "cocuk" ? kbKisi(kb) : "cocuk";
     const baskaKisi = !!kb && !!NIYET_KIM[j.kisi] && j.kisi !== kbKisi(kb), ev = !!kb && kb.slotlar.every(s => EVK.has(s.pc.kategori)); if (ev) return false;
     if (j.is === "degistir" && !kb) j.is = "yeni";
+    const tesYeni = !!kb && kb.cins === "kadin" && !kb.tes && TES_SOZ.test(ozt);   // "tesettüre uygun olsun": aynı yer için baştan kurulur
     if (j.is === "yeni" && kb && !baskaKisi && j.parcalar.some(p => p.islem === "kalsin")) j.is = "degistir";
-    if (j.is === "yeni" || baskaKisi) return niyetYeni(j, text, kb, baskaKisi);
+    if (j.is === "yeni" || baskaKisi || tesYeni) return niyetYeni(j, text, kb, baskaKisi);
     const once = butceOnce(kb), y = butceSoyle(kb, niyetDegis(kb, j), once); if (!y) return false;
+    const nt = istekOku(text, kbKaynak()).not.filter(n => /^Hamile|tarzını henüz/.test(n) && (kb.cins === "kadin" || !/^Hamile/.test(n))); if (nt.length) kb.nt = [...new Set((kb.nt || []).concat(nt))];   // karşılanamayan istek panoda yazar
     AI.m.push({ r: "a", t: y, tur: "kombin", oneriler: DEG_ONERI(kb.ortam) }); AI.odak = true; track("ai_degisiklik", { anla: 1 }); return true;
   }
   function niyetYeni(j, text, eski, baska) {
@@ -6409,7 +6426,7 @@
       if (!e.kombin && DEG_FIIL.test(tn) && !parcalarBul(text).length) return false;
     }
     if (e.kombin && !e.ev) {
-      const I_ = istekOku(text, kbKaynak()); if (vardi && I_.magS) AI.bil.magS = I_.magS;   // ilk kurulumda mağaza soruda seçilir (kurSoru)
+      const I_ = istekTam(text, kbKaynak()); if (vardi && I_.magS) AI.bil.magS = I_.magS;   // ilk kurulumda mağaza soruda seçilir (kurSoru)
       const plan = istekPlan(I_, AI.bil.cins, AI.bil.cc, AI.stil, AI.stilRnd, undefined, !!(AI.bil.mag || AI.bil.magS)); if (!plan || !plan.parcalar.length) return false;
       AI.kb = { baslik: plan.baslik, cins: AI.bil.cins, cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, ortam: plan.ortam, k: plan.k, ortamOk: 1, stil: plan.stil || "",
         dis: plan.dis ? 1 : 0, stilAcik: plan.stilAcik ? 1 : 0, st: plan.st || "", ist: I_.temiz.slice(0, 200), mevsim: plan.mevsim || "", slotlar: plan.parcalar.map(pc => ({ pc, kilit: false, u: "" })) };
@@ -6847,7 +6864,9 @@
     kbYas(kb, src);
     // Bu yaşta bedeni olmayan zorunlu parçanın yerine aynı işi gören başka tür gelir (bot yoksa sneaker)
     if (kb.cins === "cocuk" && kb.yas) kb.slotlar.forEach(s => { const r = rolBul(s.pc), Y = { ust: [["sweat", "sweatshirt"], ["tisort", "tişört"], ["triko", "kazak"]], alt: [["pantolon", "pantolon"]], tek: [["elbise", "elbise"]], ayak: [["ayakkabi", "sneaker"], ["bot", "bot"]] }[r];
-      if (!Y || s.u || s.kilit || s.pc.renkIstek || slotListe(s, kb, src).length) return; for (const [kategori, arama] of Y) { const pc = Object.assign({}, s.pc, { kategori, arama, renk: "", o: "" }); if (rolBul(pc) === r && slotListe(Object.assign({}, s, { pc }), kb, src).length) { s.pc = pc; return; } } });
+      // Düğün, mezuniyet, davet: önce şık tür (loafer, klasik bot); o yaşta hiç yoksa gündelik tür
+      if (!Y || s.u || s.kilit || s.pc.renkIstek || slotListe(s, kb, src).length) return; const sk = r === "ayak" && /^(resmi|sik)$/.test(kb.ortam) ? [["ayakkabi", "loafer", kb.ortam], ["ayakkabi", "ayakkabı", kb.ortam], ["bot", "klasik bot", kb.ortam], ["bot", "bot", kb.ortam]] : [];
+      for (const [kategori, arama, o] of sk.concat(Y)) { const pc = Object.assign({}, s.pc, { kategori, arama, renk: "", o: o || "" }); if (rolBul(pc) === r && slotListe(Object.assign({}, s, { pc }), kb, src).length) { s.pc = pc; return; } } });
     kb.slotlar.forEach(s => { if (!s.u && !s.kilit) s.uX = null; });   // yeniden seçilen parçada eski ürün listenin başında kalmaz
     const duran = tohum || kilitliSabit ? 0 : kb.slotlar.filter(s => s.u || (s.kilit && s.uX)).length, degis = duran > 0 && duran * 2 >= kb.slotlar.length, pahali = PAHALI_IS.test(" " + norm((kb === AI.kb && AI.ist) || ""));
     const TP = tohum ? null : tercihProfil();
@@ -7112,7 +7131,7 @@
   const turHtml = kb => { const l = turSecenek(kb); if (!l) return ""; const on = turSimdi(kb);
     return '<div class="pano-tur" role="group" aria-label="Kombinin türü">' + l.map(x => '<button class="ai-cip' + (x[0] === on ? " on" : "") + '" data-kbsec="tur|' + x[0] + '" aria-pressed="' + (x[0] === on) + '">' + esc(x[1]) + "</button>").join("") + "</div>"; };
   // Cümlede yazılan beden ve numara o kombine (kalıcı tercihe değil); yetişkin kombininde (v164)
-  function cumleBeden(kb, text) { if (kb.cins !== "kadin" && kb.cins !== "erkek") return; const t = bedenOku(text); if (t.length) kb.beden = t; }
+  function cumleBeden(kb, text) { if (kb.cins !== "kadin" && kb.cins !== "erkek") return; const t = bedenOku(text); bedenOku(AI.asil || "").forEach(b => { if (!t.some(c => c[0] === b[0])) t.push(b); }); if (t.length) kb.beden = t; }
   // Kombinin mevsimi: kurulurken bulunan, yoksa parçaların mevsimi, o da yoksa etkinliğin/bugünün
   const kbMevsim = kb => kb.mevsim || ((kb.slotlar || []).map(s => s.pc && s.pc.m).find(m => MEVSIM_AD[m])) || planMevsim(kb.k);
   function kbSecimPencere(tur) {
