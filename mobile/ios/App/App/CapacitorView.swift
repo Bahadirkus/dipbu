@@ -51,7 +51,10 @@ class DipbuBridgeViewController: CAPBridgeViewController {
 public class DipbuGeriPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "DipbuGeriPlugin"
     public let jsName = "DipbuGeri"
-    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "izin", returnType: CAPPluginReturnPromise)]
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "izin", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saat", returnType: CAPPluginReturnPromise)
+    ]
 
     override public func load() {
         DispatchQueue.main.async { [weak self] in
@@ -104,6 +107,16 @@ public class DipbuGeriPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func uygula(_ acik: Bool) {
         kenar.forEach { $0.isEnabled = acik }
+    }
+
+    // Prova'da sahne karanlıkken saat ve pil beyaz olur (app.js, oyunSaat). Info.plist'te UIViewControllerBasedStatusBarAppearance kapalı olduğu için
+    // rengi uygulama bütünü belirler, bunun tek yolu bu eski çağrıdır; iOS bir gün dikkate almazsa saat eskisi gibi siyah kalır, başka şey değişmez.
+    @objc func saat(_ call: CAPPluginCall) {
+        let koyu = call.getBool("koyu") ?? false
+        DispatchQueue.main.async {
+            UIApplication.shared.setStatusBarStyle(koyu ? .lightContent : .darkContent, animated: true)
+            call.resolve()
+        }
     }
 
     @objc func izin(_ call: CAPPluginCall) {

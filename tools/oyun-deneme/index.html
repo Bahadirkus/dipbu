@@ -12,11 +12,12 @@
   addEventListener("message", e => {
     const m = e.data; if (e.source !== parent || !m || m.dipbu !== 1) return; gelen.push(m);
     if (m.tip === "basla") {
+      $("d").onclick = () => { window.KOYU = !window.KOYU; document.body.style.background = window.KOYU ? "#111" : ""; document.body.style.color = window.KOYU ? "#fff" : ""; yaz({ tip: "ekran", koyu: window.KOYU }); };   // yazıya dokununca sahne kararır
       $("d").textContent = m.avatar ? "avatarla açıldı" : "mankenle açıldı"; if (m.avatar) $("a").src = m.avatar.resim;
       document.body.style.paddingTop = m.guvenli.ust + 56 + "px"; if (window.SOR) yaz({ tip: "urunler", l: window.SOR });
     } else if (m.tip === "urunler") {
       $("l").textContent = ""; m.l.forEach((x, i) => { if (x.durum === "yok") return; const li = document.createElement("li"), b = document.createElement("button"); b.textContent = "Ürüne git"; b.onclick = () => yaz(Object.assign({ tip: "urun" }, window.SOR.find(q => q.u === x.u)));
-        li.append(x.durum === "var" ? (x.sepette ? "Sepette " : "") + x.yazi : "", b); $("l").append(li); });
+        li.append(x.durum === "var" ? (x.sepette ? "Sepette " : "") + x.yazi + (x.bedenler ? " · " + x.bedenler.join(" ") : x.tekBeden ? " · Tek beden" : "") : "", b); $("l").append(li); });
     }
   });
   $("k").onclick = () => yaz({ tip: "kapat" });

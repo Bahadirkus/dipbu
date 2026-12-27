@@ -9448,7 +9448,15 @@
      geri gelince kaldığı yerden sürer. Konuşma postMessage iledir (kurallar: mobile/OYUN.md). Oyuna yalnız üretilmiş avatar görseli ve cinsi
      ile kişinin kayıtlı bedenleri gider; yüz fotoğrafı, boy, kilo, ad, hesap gitmez. Fiyat ve stok paketten değil, o anki listeden verilir. */
   const OYUN = NATIVE && !!window.DIPBU_OYUN;
-  let OY = null;   // { k: kişi ya da null, el, ifr, hazir, zt, sil }
+  let OY = null, oyKoyu = false;   // { k: kişi ya da null, cins: mankenin cinsi, manken: avatarı inmedi, mankenle açıldı, koyu, el, ifr, hazir, zt, sil }
+  /* Avatarsız açılışta mankenin cinsi: "Kimin için" seçimi, yoksa kayıtlı yetişkinler aynı cinstense o. Bilinmiyorsa tahmin edilmez, sorulur. */
+  const oyunCins = () => { const s = new Set(KISILER.map(k => k.k).filter(c => c === "kadin" || c === "erkek")); return gender === "kadin" || gender === "erkek" ? gender : s.size === 1 ? [...s][0] : ""; };
+  /* Telefonun saati ve pili: sahne karanlıkken beyaz, oyun gizlenince ya da kapanınca yine siyah. Oyun söyler ({tip:"ekran", koyu}). */
+  function oyunSaat() {
+    const koyu = !!(OY && OY.koyu && OY.el && !OY.el.hidden); if (koyu === oyKoyu) return; oyKoyu = koyu;
+    try { const s = NP.DipbuGeri && NP.DipbuGeri.saat ? NP.DipbuGeri.saat({ koyu }) : NP.SystemBars && window.Capacitor.getPlatform() === "android" ? NP.SystemBars.setStyle({ style: koyu ? "DARK" : "LIGHT", bar: "StatusBar" }) : null; if (s && s.catch) s.catch(() => {}); } catch (e) {}
+  }
+  if (OYUN && NP.DipbuGeri && NP.DipbuGeri.saat) try { const s = NP.DipbuGeri.saat({ koyu: false }); if (s && s.catch) s.catch(() => {}); } catch (e) {}   // sayfa oyun açıkken baştan yüklendiyse beyaz kalmasın
   function oyunBasla() {
     const l = KISILER.filter(k => avVar(k) && k.k !== "cocuk");
     if (l.length === 1) { oyunAc(l[0]); return; }
@@ -9475,31 +9483,35 @@
     if (!OY) OY = { k: KISILER.filter(k => avVar(k) && k.k !== "cocuk").sort((a, b) => (b.av.at || 0) - (a.av.at || 0))[0] || null };
     clearTimeout(OY.sil); document.body.classList.add("oyn-acik");
     if (!OY.el) { oyunKur(); return; }
-    if (OY.el.hidden) { OY.el.hidden = false; geriIzni(); oyunYaz({ tip: "devam" }); }
+    if (OY.el.hidden) { OY.el.hidden = false; geriIzni(); oyunSaat(); oyunYaz({ tip: "devam" }); }
   }
   function oyunSakla() {   // başka sayfaya geçildi: oyun geçmişte duruyorsa gizlenir, yoksa kapanır
     if (!OY || !OY.el) return;
     document.body.classList.remove("oyn-acik");
     if (!stack.some(h => yol(h) === "#/oyun")) { oyunSil(); return; }
     if (OY.el.hidden) return;
-    oyunYaz({ tip: "dur" }); OY.el.hidden = true; geriIzni(); const O = OY; O.sil = setTimeout(() => { if (OY === O && O.el.hidden) oyunSil(true); }, 5 * 60e3);   // 3B sahne bellekte uzun durmasın
+    oyunYaz({ tip: "dur" }); OY.el.hidden = true; geriIzni(); oyunSaat(); const O = OY; O.sil = setTimeout(() => { if (OY === O && O.el.hidden) oyunSil(true); }, 5 * 60e3);   // 3B sahne bellekte uzun durmasın
   }
   function oyunSil(kisiKalsin) {
-    if (!OY) return; const O = OY; OY = kisiKalsin ? { k: O.k } : null;
+    if (!OY) return; const O = OY; OY = kisiKalsin ? { k: O.k, cins: O.cins, manken: O.manken } : null; oyunSaat();
     clearTimeout(O.zt); clearTimeout(O.sil); if (O.el) O.el.remove(); document.body.classList.remove("oyn-acik");
   }
   function oyunKur() {
     const O = OY, el = O.el = document.createElement("div"); el.className = "oyn"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Prova");
     el.innerHTML = '<div class="oyn-bek" role="status"><i class="aliniyor"></i><p>Prova açılıyor</p></div><button class="oyn-x" data-oyun="kapat" aria-label="Kapat">' + I.x + "</button>";
-    O.avatar = oyunAvatarOku(O.k);
+    if (!O.k && !O.cins && !(O.cins = oyunCins())) { document.body.appendChild(el); geriIzni(); oyunSor(O, "Hangi mankenle?", [["kadin", "Kadın"], ["erkek", "Erkek"]]); return; }
+    O.avatar = oyunAvatarOku(O.manken ? null : O.k); O.avatar.then(a => { if (a === false && OY === O) oyunSor(O, "Avatarın yüklenemedi", [["yeniden", "Yeniden dene"], ["mankenle", "Mankenle dene"]]); });
     const f = O.ifr = document.createElement("iframe"); f.title = "Prova"; f.setAttribute("sandbox", "allow-scripts allow-same-origin"); f.setAttribute("allow", "autoplay"); f.src = "assets/oyun/index.html";
     el.insertBefore(f, el.firstChild); document.body.appendChild(el); geriIzni();
     O.zt = setTimeout(() => { if (OY === O && !O.hazir) oyunHata(O); }, 30e3);
   }
-  function oyunHata(O) {
-    O.ifr.remove(); O.el.querySelector(".oyn-bek").innerHTML = '<p>Prova açılamadı</p><button class="btn line" data-oyun="yeniden">Yeniden dene</button>';
+  function oyunSor(O, yazi, l) {   // oyun durur, yerinde yazı ve düğmeler kalır
+    clearTimeout(O.zt); if (O.ifr) O.ifr.remove(); O.ifr = null;
+    O.el.querySelector(".oyn-bek").innerHTML = "<p>" + yazi + "</p>" + l.map(d => '<button class="btn line" data-oyun="' + d[0] + '">' + d[1] + "</button>").join("");
   }
-  /* Avatar görselini uygulama indirir, oyuna metin olarak verir: oyun ağa çıkmaz, adresi de bilmez. İnmezse oyun kendi mankeniyle açılır. */
+  const oyunHata = O => oyunSor(O, "Prova açılamadı", [["yeniden", "Yeniden dene"]]);
+  /* Avatar görselini uygulama indirir, oyuna metin olarak verir: oyun ağa çıkmaz, adresi de bilmez. 12 saniyede inmezse false döner:
+     mankenle kendiliğinden açılmaz, kullanıcıya sorulur. */
   async function oyunAvatarOku(k) {
     if (!k) return null;
     const ctrl = typeof AbortController === "function" ? new AbortController() : null, zt = setTimeout(() => ctrl && ctrl.abort(), 12e3);
@@ -9508,7 +9520,7 @@
       const b = await r.blob(), resim = await new Promise((ok, ret) => { const o = new FileReader(); o.onload = () => ok(String(o.result)); o.onerror = ret; o.readAsDataURL(b); });
       if (!/^data:image\//.test(resim)) throw new Error("görsel değil");
       return { resim, cins: k.av.cins };
-    } catch (e) { toast("Avatarın yüklenemedi, mankenle açıldı"); return null; }
+    } catch (e) { return false; }
     finally { clearTimeout(zt); }
   }
   function oyunYaz(m, O) {
@@ -9518,11 +9530,11 @@
   }
   async function oyunHazir(O) {
     if (O.hazir) return; O.hazir = true; clearTimeout(O.zt);
-    const avatar = await O.avatar; if (OY !== O) return;
+    const avatar = await O.avatar; if (OY !== O || avatar === false) return;
     const cs = getComputedStyle(document.documentElement), px = v => { const e = document.createElement("i"); e.style.cssText = "position:fixed;visibility:hidden;height:" + (cs.getPropertyValue(v).trim() || "0px"); document.body.appendChild(e); const y = e.offsetHeight || 0; e.remove(); return y; };
     // Kayıtlı bedenler olduğu gibi: giyimde üst / alt ayrımı kayıtta yoktur, tahmin edilmez
     const beden = {}, bl = g => ((O.k && O.k[g]) || []).map(t => t.slice(2)); if (bl("g").length) beden.giyim = bl("g"); if (bl("a").length) beden.ayakkabi = bl("a");
-    oyunYaz({ tip: "basla", avatar, ...(Object.keys(beden).length ? { beden } : {}), mp: "../mp/", cins: avatar ? avatar.cins : gender === "erkek" ? "erkek" : "kadin", guvenli: { ust: px("--safe-t"), alt: px("--safe-b") } }, O);
+    oyunYaz({ tip: "basla", avatar, ...(Object.keys(beden).length ? { beden } : {}), mp: "../mp/", cins: O.k ? O.k.av.cins : O.cins, guvenli: { ust: px("--safe-t"), alt: px("--safe-b") } }, O);
     const b = O.el.querySelector(".oyn-bek"); if (b) b.remove();
     if (O.el.hidden) oyunYaz({ tip: "dur" }, O); else try { O.ifr.focus(); } catch (e) {}
   }
@@ -9534,16 +9546,19 @@
     return x && x.u === q.u && !x.tuk ? x : null;
   }
   const oyunSoru = q => q && typeof q.u === "string" && /^https:\/\//.test(q.u) && Object.prototype.hasOwnProperty.call(BRANDS, q.s) && Object.prototype.hasOwnProperty.call(PMAP, q.p);
+  // Yalnız stokta görülen bedenler; bilinmiyorsa alan hiç gönderilmez ("bedeni mağazada seç" ve ev ölçüsü dahil)
+  const oyunBeden = x => EVK.has(x.p) ? {} : x.sz && x.sz.length ? { bedenler: sortSizes(x.sz) } : x.szYok === 2 ? { tekBeden: true } : {};
   async function oyunUrunler(O, l) {
     l = (Array.isArray(l) ? l : []).slice(0, 60).filter(oyunSoru); let c = [];
     for (let i = 0; i < 25; i++) { c = l.map(oyunUrun); if (OY !== O) return; if (!c.includes(undefined)) break; await new Promise(r => setTimeout(r, 400)); }
     const bilinmez = (x, q) => x === undefined || !!window.DIPBU_ESKI || (x === null && (KS.index === "bad" || KS[katAd(q.s, q.p, 1)] === "bad"));   // eski liste ya da inmeyen dosya: ne fiyat ne "yok" denir
-    oyunYaz({ tip: "urunler", l: l.map((q, i) => { const x = c[i]; return bilinmez(x, q) ? { u: q.u, durum: "bilinmiyor" } : !x ? { u: q.u, durum: "yok" } : { u: q.u, durum: "var", fiyat: x.eff, yazi: tlx(x.eff), sepette: x.eff < x.now }; }) }, O);
+    oyunYaz({ tip: "urunler", l: l.map((q, i) => { const x = c[i]; return bilinmez(x, q) ? { u: q.u, durum: "bilinmiyor" } : !x ? { u: q.u, durum: "yok" } : { u: q.u, durum: "var", fiyat: x.eff, yazi: tlx(x.eff), sepette: x.eff < x.now, ...oyunBeden(x) }; }) }, O);
   }
   window.addEventListener("message", e => {
     const O = OY, m = e.data; if (!O || !O.ifr || e.source !== O.ifr.contentWindow || !m || m.dipbu !== 1) return;
     if (m.tip === "hazir") oyunHazir(O);
     else if (O.el.hidden) return;
+    else if (m.tip === "ekran") { O.koyu = m.koyu === true; oyunSaat(); }
     else if (m.tip === "kapat") goBack("#/");
     else if (m.tip === "urunler") oyunUrunler(O, m.l);
     else if (m.tip === "urun" && oyunSoru(m)) { const x = oyunUrun(m); go(x ? itemHref(x) : "#/dipbu?p=" + pidOf(m.u) + "&mz=" + m.s + "&kt=" + m.p); }
@@ -9557,6 +9572,7 @@
     else if (v === "manken") oyunAc(null);
     else if (v === "kapat") goBack("#/");
     else if (v === "yeniden") { oyunSil(true); oyunGoster(); }
+    else if (v === "mankenle" || v === "kadin" || v === "erkek") { oyunSil(true); if (OY) { if (v === "mankenle") OY.manken = 1; else OY.cins = v; } oyunGoster(); }
     else { const k = kisiBul(v.slice(2)); if (k) oyunAc(k); }
   });
 

@@ -20,14 +20,18 @@ Deneme: `node tools/oyun-testi.mjs` (yer tutucu oyun: `tools/oyun-deneme/index.h
 Oyundan uygulamaya:
 - `{tip:"hazir"}` yüklenince. 30 saniyede gelmezse "Prova açılamadı" çıkar.
 - `{tip:"kapat"}`
+- `{tip:"ekran", koyu:true|false}` ekranın üstü (saatin arkası) koyulaşınca `true`, açılınca `false`: telefonun saati ve pili beyaz ya da siyah olur. Yalnız değişince gönderilir. Çıkınca ve ürüne gidince uygulama siyaha kendisi döner, geri gelince son söyleneni uygular.
 - `{tip:"urun", u, s, p}` ürün sayfasını açar; geri gelince oyun kaldığı yerden sürer.
 - `{tip:"urunler", l:[{u, s, p}]}` en çok 60. `u` ürün adresi, `s` mağaza, `p` kategori: `data/products.js` alanları.
 
 Uygulamadan oyuna:
 - `{tip:"basla", avatar, cins, beden, mp, guvenli}`
+  - `cins`: `"kadin"|"erkek"`, her zaman gelir; `avatar` boşken oyunun mankeni buna göre seçilir. Bilinmiyorsa uygulama önce kullanıcıya sorar.
   - `avatar`: `null` (oyunun kendi mankeni) ya da `{resim:"data:image/jpeg;base64,…", cins:"kadin"|"erkek"}`. Boydan, önden, düz açık gri zemin.
   - `beden`: yalnız kayıtlıysa, `{giyim:["M","38"], ayakkabi:["39"]}`. Üst / alt ayrımı kayıtta yoktur.
   - `mp`: yüz tanıma dosyalarının yeri (`../mp/`: `vision_bundle.mjs`, `wasm/`, `face_landmarker.task`).
   - `guvenli`: `{ust, alt}` piksel.
-- `{tip:"urunler", l:[{u, durum:"var"|"yok"|"bilinmiyor", fiyat, yazi, sepette}]}`
+- `basla` en geç `hazir`dan 12 saniye sonra gelir. Avatar inmezse gelmez: uygulama "Avatarın yüklenemedi" der, kullanıcı yeniden dener ya da mankeni seçer (oyun baştan yüklenir).
+- `{tip:"urunler", l:[{u, durum:"var"|"yok"|"bilinmiyor", fiyat, yazi, sepette, bedenler, tekBeden}]}`
+  - `bedenler`: stokta görülen bedenler, küçükten büyüğe, `["36","38"]`. Tek beden üründe yerine `tekBeden:true`. İkisi de yoksa beden bilinmiyordur, yazılmaz.
 - `{tip:"dur"}`, `{tip:"devam"}`: ses ve çizim durur, sürer.
