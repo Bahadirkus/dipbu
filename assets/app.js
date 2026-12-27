@@ -5844,7 +5844,9 @@
     if (!ikinci) { pc.o = eski.o !== undefined ? eski.o : pc.o; if (eski.sade) pc.sade = eski.sade; }
     if (!bulur(pc)) {
       // "Ayakkabı beyaz olsun": kombindeki bot türünde beyaz yoksa başka ayakkabı türü
-      const y = !ikinci && hedef.kok === "ayakkabi" && yeniRenk ? ["sneaker", "ayakkabı", "loafer"].map(ad => { const q = { kategori: "ayakkabi", ad, renk: p.renk, renkAd: p.renkAd, nit: [] }; return [q, yeniPc(q, eski)]; }).find(e => kombinBul(e[1], cins, src).length && renkTuttu(e[1], kb)) : null;
+      let y = !ikinci && hedef.kok === "ayakkabi" && yeniRenk ? ["sneaker", "ayakkabı", "loafer"].map(ad => { const q = { kategori: "ayakkabi", ad, renk: p.renk, renkAd: p.renkAd, nit: [] }; return [q, yeniPc(q, eski)]; }).find(e => kombinBul(e[1], cins, src).length && renkTuttu(e[1], kb)) : null;
+      // "Altı gri olsun": çocuğun yaşında gri jean yoksa gri pantolon ya da eşofman altı (kişi parçanın adını yazmadıysa)
+      if (!y && !ikinci && yeniRenk && kb.cins === "cocuk" && rolBul(eski) === "alt" && !norm(AI.sonMetin || text).includes(hedef.kok)) y = ["pantolon", "eşofman altı"].map(ad => { const q = Object.assign({}, parcalarBul(ad)[0], { ad, renk: p.renk, renkAd: p.renkAd, nit: [] }); return [q, yeniPc(q, eski)]; }).find(e => bulur(e[1])) || null;
       if (!y) return "Bu kombine uygun " + parcaTarif(p) + " bulamadım."; yaz(i, y[1]); return BUYUK(parcaTarif(y[0])) + " seçtim."; }
     yaz(i, pc);
     if (ikinciRenkMi(pc, kb)) return ikinciRenkYaz(p, "seçtim");
