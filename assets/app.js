@@ -9972,13 +9972,15 @@
     const app = document.getElementById("app");
     // Aynı ekran yenilenirken (katalog parçası indi…) arama kutusuna yazmaya devam edilebilsin: odak, yazı ve öneriler korunur
     const ae = document.activeElement, odak = ae && ae.id === "pq" && (!opts || (opts.keepChips !== false && !opts.geri)) ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, acik: !(document.getElementById("qoner") || { hidden: true }).hidden } : null;
-    const aiYazi = ae && ae.id === "aiq" && ae.value && !YAZ.eylem && opts && opts.keepChips ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;   // cevap gelirken yazılan sonraki mesaj
+    // Yapay zekâya yarım kalan yazı, aynı sohbet yeniden çizilirken durur; odak yalnız kutudaysa geri verilir
+    const aq = document.getElementById("aiq"), aiYazi = aq && aq.value && YAZ.sohbet === AI ? { v: aq.value, a: aq.selectionStart, b: aq.selectionEnd, odak: ae === aq } : null;
     YAZ.bek = false;
     document.body.classList.remove("qacik");
     gorselKoru(app, () => { app.innerHTML = r.html; });
     eskiNot(app);
     araPh();
-    if (aiYazi) { const el = document.getElementById("aiq"); if (el) { el.value = aiYazi.v; try { el.focus({ preventScroll: true }); el.setSelectionRange(aiYazi.a, aiYazi.b); } catch (e) {} } }
+    if (aiYazi) { const el = document.getElementById("aiq"); if (el) { el.value = aiYazi.v; aiqBoy(el); if (aiYazi.odak) try { el.focus({ preventScroll: true }); el.setSelectionRange(aiYazi.a, aiYazi.b); } catch (e) {} } }
+    YAZ.sohbet = AI;
     if (odak) { const el = document.getElementById("pq"); if (el) { if (el.value !== odak.v) el.value = odak.v; try { el.focus({ preventScroll: true }); el.setSelectionRange(odak.a, odak.b); } catch (e) {} if (odak.acik) qOneriGoster(); } }
     app.classList.toggle("no-tabbar", !!r.noTab);
     const tb = document.getElementById("tabbar");
@@ -10137,10 +10139,11 @@
   document.addEventListener("input", () => { YAZ.eylem = false; }, true);
   ["click", "change", "submit"].forEach(o => document.addEventListener(o, e => { if (o !== "click" || !(e.target.matches && e.target.matches(YAZI))) YAZ.eylem = true; }, true));
   document.addEventListener("focusout", () => { if (YAZ.bek) yazBitti(); });
+  function aiqBoy(el) { el.style.height = "auto"; el.style.height = Math.min(140, el.scrollHeight) + "px"; }
   // aynı ekranı yenile, konumu koru
   function soft() {
     if (!YAZ.eylem && yaziyor()) { YAZ.bek = true; return; }
-    const y = window.scrollY, eski = YAZ.eylem ? [] : ["aiq", "davet-k"].map(k => [k, (document.getElementById(k) || {}).value]);
+    const y = window.scrollY, eski = YAZ.eylem ? [] : ["davet-k"].map(k => [k, (document.getElementById(k) || {}).value]);
     render({ scroll: y });
     eski.forEach(([k, v]) => { const e = document.getElementById(k); if (e && v && !e.value) e.value = v; });      // yarım kalan yazı
   }
@@ -10611,7 +10614,9 @@
       return;
     }
     const f = e.target && e.target.closest && e.target.closest("[data-aiform]");
-    if (f) { e.preventDefault(); const ta = f.querySelector("textarea"), v = ta ? ta.value : ""; if (ta) { ta.value = ""; ta.style.height = ""; } aiGonder(v); }
+    if (f) { e.preventDefault(); const ta = f.querySelector("textarea"), v = ta ? ta.value : "";
+      if (AI.bekliyor) return;   // önceki cevap gelmeden gönderilen yazı kutuda kalır
+      if (ta) { ta.value = ""; ta.style.height = ""; } aiGonder(v); }
   });
   document.addEventListener("keydown", e => {
     if (e.target && e.target.id === "aiq" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); const f = e.target.closest("form"); if (f) f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); return; }
@@ -10672,7 +10677,7 @@
     // Beden profilinde marka arama: yazdıkça marka düğmeleri süzülür (sayfa yeniden çizilmez)
     if (e.target && e.target.id === "kisi-marka-ara") { const q = norm(e.target.value || ""); document.querySelectorAll(".kisi-marka .fo2").forEach(b => { b.hidden = !!q && !norm(b.textContent).includes(q) && !b.classList.contains("on"); }); return; }
     if (e.target && e.target.id === "tum-q" && SECL && SECL.tum) { const T = SECL.tum, v = e.target.value.trim(); clearTimeout(T.qz); T.qz = setTimeout(() => { if (T.o.q !== v) { T.o.q = v; secTumCiz(true); } }, 220); return; }
-    if (e.target && e.target.id === "aiq") { e.target.style.height = "auto"; e.target.style.height = Math.min(140, e.target.scrollHeight) + "px"; return; }
+    if (e.target && e.target.id === "aiq") { aiqBoy(e.target); return; }
     if (e.target.matches && e.target.matches("[data-fq]")) {   // Filtrele → Marka: arama yalnızca görünürlüğü değiştirir
       const w = norm(e.target.value), gov = document.getElementById("fs-body"); if (!gov) return;
       gov.querySelectorAll(".fq-sec").forEach(x => { x.hidden = !!w; });   // aranırken yalnızca A–Z listesi

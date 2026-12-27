@@ -2490,6 +2490,22 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Olmasın: hiçbiri modele gitmedi, JS hatası yok", !istek.length && !y.hatalar.length, istek.length + " · " + y.hatalar.join(" · "));
     y.w.close();
   } });
+  // 5c4b) Cevap beklenirken yazılan ikinci mesaj kaybolmaz, yarım yazı yenilemede silinmez (Android denemesi, 27 Aralık)
+  bolum(8, async () => {
+    const gelen = [], birak = [], y = await ac("/ai", w => { w.DIPBU_TEST = { anla: 1 }; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.fetch = (u, o) => { if (!/anla$/.test(String(u))) return Promise.resolve({ ok: false, status: 503, json: async () => ({}) }); gelen.push(JSON.parse(o.body).metin); return new Promise(r => birak.push(() => r({ ok: false, status: 503, json: async () => ({}) }))); }; });
+    const kutu = () => y.d.getElementById("aiq"), yaz = v => { const k = kutu(); k.focus(); k.value = v; k.dispatchEvent(new y.w.Event("input", { bubbles: true })); }, gonder = () => kutu().closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })), mesaj = () => y.w.DIPBU_TEST.ai.durum().m.filter(m => m.r === "k").map(m => m.t).join(" | ");
+    const tikla = e => e.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true }));
+    yaz("kadın için günlük kombin"); gonder(); await bekle(150); const bos = kutu().value === "";
+    yaz("çanta da olsun"); tikla(kutu().closest("form").querySelector("[type=submit]")); gonder(); await bekle(150);
+    bak("bekleyen cevap: ikinci mesaj gönderilince kutuda kalır, ilk mesaj kutudan çıkar", bos && gelen.length === 1 && kutu().value === "çanta da olsun", kutu().value + " · " + gelen.join(" | "));
+    birak.splice(0).forEach(f => f()); await bekle(700); await y.durul();
+    bak("bekleyen cevap: cevap gelince yazı durur, kendiliğinden gitmez", kutu().value === "çanta da olsun" && mesaj() === "kadın için günlük kombin", kutu().value + " · " + mesaj());
+    gonder(); await bekle(150); bak("bekleyen cevap: sonra gönderilen ikinci mesaj gider, kutu boşalır", gelen[1] === "çanta da olsun" && kutu().value === "", gelen.join(" | ")); birak.splice(0).forEach(f => f()); await bekle(700);
+    yaz("yarım yazı"); tikla(y.d.querySelector(".ai-akis") || y.d.getElementById("app")); kutu().blur(); const e = kutu(); y.w.DIPBU_VERI(false); await bekle(800);
+    bak("yarım yazı: boş yere dokunup kutudan çıkınca arka plan yenilemesi silmez", kutu() !== e && kutu().value === "yarım yazı", (kutu() !== e) + " · " + kutu().value);
+    const yeni = y.d.querySelector("[data-aiyeni]"); if (yeni) tikla(yeni); await bekle(300); bak("yarım yazı: yeni sohbete taşınmaz", !!yeni && kutu().value === "", kutu().value);
+    y.w.close();
+  });
   // 5c5) Yazılan her mesajı önce yapay zekâ okur (27 Aralık, api/anla.js); isteği kurallar uygular ve denetler. Cevap yoksa kurallar okur.
   bolum(25, async () => { if (katVar) {
     const istek = []; let cevap = null;
