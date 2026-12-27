@@ -193,4 +193,12 @@ B("c", ["6"], "6"); B("c", ["3-6"], "3-6"); B("e", ["160x220 cm"], "160x220 cm")
 { const R = require("../renk.js"), ad = h => { const m = R.renkMaske(h); return R.RENKLER.filter((r, i) => m >> i & 1).map(r => r[0]).join("+"); };
   for (const [h, b] of [["Süt Beyazı", "beyaz"], ["Grimelanj", "gri"], ["Bahar Sarısı", "sari"], ["Nane", "yesil"], ["Çoklu Renk", "cok"], ["Terracotta", "kirmizi"], ["Metalik", ""], ["Renksiz", ""], ["Safari", ""]]) es("renk: " + h, ad(h), b); }
 
+// Paça kesimi bot değildir; yazım hatası türü değiştirmez, görünen adda da düzelir (GAP, 27 Aralık 2026)
+{ const Y = (ad, b) => es("yazım: " + ad, global.window.__dipbuYazim(ad), b);
+  K("Kahverengi Mid Rise Universal Baby Boot Kadife Panttolon", "Kadın > Jean", "pantolon"); K("Siyah Mid Rise Baby Boot Kadife", "Kadın > Pantolon", "pantolon"); K("Loose Boot Cut Lacivert", "Kadın > Pantolon", "pantolon");
+  K("Siyah Loose Boot Jean Pantolon", "", "pantolon"); K("Leather Boot Siyah", "", "bot"); K("Pembe Baby Boots", "", "bot"); K("Kadın Kar Botu", "", "bot"); K("Kadın Siyah Süet Panolon Görünümlü Topuklu Bot", "", "bot");
+  K("SWR5648931 Kadın Billeklik", "", "taki"); K("Haki Sırt Çanatsı", "", "canta"); K("Erkek Deri Düz Spor Ayakabı", "", "ayakkabi"); K("Kahverengi Elbiseli Mayo", "", "icgiyim");
+  Y("Kahverengi Baby Boot Kadife Panttolon", "Kahverengi Baby Boot Kadife Pantolon"); Y("KADIN AYAKABISI", "KADIN AYAKKABISI"); Y("Haki Sırt Çanatsı", "Haki Sırt Çantası");
+  for (const ad of ["Ribanalı Bilekli Kayak Eldiveni", "Casual Deri Sneakers", "Elbiseli Mayo", "Bilekliği", "Kadın Pantolonu", "Erkek Ayakkabıları", "Yağmurluğu", "Kemerli Gömleği", "NIKE TERRA MANTA"]) Y(ad, ad); }
+
 console.log(bad ? bad + " hata" : "hepsi geçti (" + say + ")"); process.exit(bad ? 1 : 0);

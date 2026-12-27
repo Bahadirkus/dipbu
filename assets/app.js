@@ -3558,9 +3558,13 @@
       ["blazer", /\b(blazer|kruvaze|mono yaka|sivri yaka|takim ceket|smokin|klasik ceket|tailored|napolyon yaka)\b/]],
     mont: [["spor", /\b(sisme|puffer|kaz tuyu|down|parka|outdoor|softshell|polar|fleece|yagmurluk|ruzgarlik|kar|ski|kayak|trek|hiking|teknik|anorak|omni)\b/], ["deri", /\b(deri|suni deri|suet|biker)\b/],
       ["kaban", /\b(kaban|palto|trenckot|trench|kase|caban|coat)\b/]],
-    pantolon: [["hamile", /\b(hamile|maternity)\b/], ["ev", /\b(pijama|ev giyim|lounge|uyku)\b/], ["kayak", /\b(kayak|ski|snow)\b/], ["jean", /\b(jean|denim|kot)\b/], ["tayt", /\b(tayt|legging|leggings|tights)\b/], ["sort", /\b(sort|sortu|bermuda)\b/],
+    pantolon: [["hamile", /\b(hamile|maternity)\b/], ["ev", /\b(pijama|ev giyim|lounge|uyku)\b/], ["kayak", /\b(kayak|ski|snow)\b/], ["jean", /\b(jeans?|denim|kot)\b/], ["tayt", /\b(tayt|legging|leggings|tights)\b/], ["sort", /\b(sort|sortu|bermuda)\b/],
       ["esofman", /\b(esofman|jogger|track|training|antrenman|kosu|running|sweatpant|sweat|polar|fleece)\b/], ["kargo", /\b(kargo|cargo|parasut)\b/],
-      ["chino", /\b(chino|gabardin)\b/], ["kumas", /\b(kumas|klasik|pileli|takim|smokin|yunlu|yun|krep|palazzo|dokuma|ispanyol|bol paca)\b/]],
+      ["chino", /\b(chino|gabardin)\b/],
+      /* Örme pantolon eşofman altı gibi durur: "Kumaş pantolon" yazılmaz, işe ve resmi kombine girmez (Dagi "Gri Melanj … Bol Paça Pantolon", 27 Aralık 2026).
+         "Bol paça", "ispanyol paça" kesimdir, "Modal Kumaş" malzemedir: kumaş pantolon olduğunu "kumaş pantolon" yazısı ya da klasik, krep, yün gibi sözcükler gösterir. */
+      ["orme", /^(?!.*\b(kumas pantolon|klasik|takim|smokin|yunlu|yun|krep|dokuma)\b).*\b(melanj|kaskorse|rib|ribli|ribana|interlok|sardonlu|penye|iplik|triko|orgu|orme|jarse|waffle|kordonlu|modal(?! (cupro|kupro|kumas)))\b/],
+      ["kumas", /^kumas$|\b(kumas pantolon|klasik|pileli|takim|smokin|yunlu|yun|krep|palazzo|dokuma)\b/]],
     gomlek: [["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik)\b/], ["kot", /\b(denim|kot|jean)\b/], ["oduncu", /\b(oduncu|ekose|flanel|flannel|kareli|plaid)\b/], ["desenli", /\b(hawaii|baskili|cicekli|desenli|resort|tropikal|batik)\b/],
       ["overshirt", /\b(overshirt|shacket|gomlek ceket)\b/], ["keten", /\bketen\b/], ["klasik", /\b(klasik|slim fit|regular fit|non iron|italyan yaka|dugmeli yaka|oxford|poplin|saten|ipek)\b/]],
     tisort: [["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik)\b/], ["spor", /\b(training|antrenman|kosu|running|dri|performans|performance|teknik|sporcu|fitness|gym|aeroready|drycell|climalite|spor)\b/], ["polo", /\bpolo\b/], ["baskili", /\b(baskili|grafik|print|logo|logolu|slogan)\b/]],
@@ -3591,7 +3595,7 @@
   const TUR_STIL = {
     ceket: { spor: "spor", kot: "gunluk", deri: "gunluk", bomber: "gunluk", yelek: "sik", shacket: "gunluk", blazer: "resmi", "": "sik" },
     mont: { spor: "spor", deri: "gunluk", kaban: "resmi", "": "gunluk" },
-    pantolon: { hamile: "x", ev: "x", set: "x", kayak: "spor", tayt: "gunluk", sort: "gunluk", esofman: "spor", jean: "gunluk", kargo: "gunluk", chino: "sik", kumas: "resmi", "": "sik" },
+    pantolon: { hamile: "x", ev: "x", set: "x", kayak: "spor", tayt: "gunluk", sort: "gunluk", esofman: "spor", jean: "gunluk", kargo: "gunluk", chino: "sik", kumas: "resmi", orme: "gunluk", "": "sik" },
     gomlek: { ev: "x", kot: "gunluk", oduncu: "gunluk", desenli: "gunluk", overshirt: "gunluk", keten: "sik", klasik: "resmi", "": "sik" },
     tisort: { ev: "x", spor: "spor", polo: "sik", baskili: "gunluk", "": "gunluk" }, sweat: { ev: "x", spor: "spor", hoodie: "gunluk", "": "gunluk" },
     triko: { ev: "x", "": "sik" }, bluz: { ev: "x", "": "sik" }, tesettur: { "": "sik" }, takim: { takim: "resmi", "": "resmi" }, malzeme: { "": "x" },
@@ -3625,6 +3629,8 @@
     if (kat === "pantolon" && (tur === "tayt" || tur === "sort") && /\b(spor|training|antrenman|kosu|running|fitness|gym|yoga|pilates|dikissiz|toparlayici|biker|basketbol|futbol|tenis)\b/.test(ad)) stil = "spor";
     // Aksesuar ve çantada spor sözcüğü (antrenman atkısı, taraftar şapkası, spor sırt çantası) spordur
     if ((kat === "aksesuar" || kat === "canta") && stil !== "x" && SPOR_SOZ.test(ad) && tur !== "el" && tur !== "abiye" && tur !== "evrak") stil = "spor";
+    // Ev giyimi markasının pantolonu örmedir; dokuma ve keten olanı değil
+    if (kat === "pantolon" && !tur && /\bdagi\b/.test(metin || "") && !/\bketen\b/.test(ad)) { tur = "orme"; stil = "gunluk"; }
     if (metin && SPOR_MARKA.test(metin)) {
       // Spor markasının şıklık sözcüğü taşımayan giyimi spordur (Hummel "Klasik Yaka Ceket" bir eşofman üstüdür)
       if (/^(ceket|sweat|pantolon|tisort|mont)$/.test(kat) && !/^(kot|deri|kaban|jean|kumas|chino|blazer)$/.test(tur)) stil = "spor";

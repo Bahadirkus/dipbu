@@ -2180,6 +2180,13 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       spor: /\b(blazer|kumas pantolon|klasik gomlek|jean|denim|topuklu|stiletto|loafer|babet|el cantasi|abiye|saten|kravat|takim elbise|elbise|etek|chino|oxford|pijama|hamile|(?<!\bsisme\b.*\bmont )kaban|palto)\b/,
       sik: /\b(esofman|jogger|tayt|legging|kosu|running|training|antrenman|track|krampon|terlik|spor cantasi|pijama|hamile)\b/, gunluk: /\b(abiye|smokin|kravat|takim elbise|pijama|hamile)\b/ };
     const ROL = { gomlek: "ust", tisort: "ust", bluz: "ust", triko: "ust", sweat: "ust", pantolon: "alt", elbise: "tek", takim: "takim", ayakkabi: "ayak", bot: "ayak" };
+    { // Pantolon türü: örme pantolon "Kumaş pantolon" yazılmaz (Dagi, 27 Aralık 2026)
+      const js = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8"), i = js.indexOf("  const SPOR_MARKA ="), k = js.indexOf("  const urunTS =", i);
+      const T = new Function(js.slice(i, k) + ";return turStil")(), yanlis = [["gri melanj yan serit detayli bol paca pantolon", "dagi", "orme"], ["siyah pantolon", "dagi", "orme"], ["siyah keten lyocell karisimli dokuma pantolon", "dagi", "kumas"],
+        ["kadin yumusak dokulu ispanyol paca triko pantolon", "koton", "orme"], ["kadin bol paca pantolon", "koton", ""], ["kadin duz bol paca kumas pantolon", "koton", "kumas"], ["kadin pileli palazzo pantolon", "koton", "kumas"],
+        ["yun karisimli kumas pantolon", "ms", "kumas"], ["kadin ispanyol paca pantolon flare jeans", "koton", "jean"], ["siyah jogger pantolon", "dagi", "esofman"], ["gri kumas pantolon", "", "kumas"]]
+        .filter(([a, m, b]) => T("pantolon", a, a + " " + m)[0] !== b).map(([a, m]) => a + " → " + T("pantolon", a, a + " " + m).join("/"));
+      bak("pantolon türü: örme pantolon kumaş pantolon sayılmaz, resmi kombine girmez", !yanlis.length && T("pantolon", "gri melanj bol paca pantolon", "dagi")[1] === "gunluk", yanlis.join(" · ")); }
     let mod = null;   // null: AI'a ulaşılamıyor (yerel kurallar); nesne: modelin (hatalı) planı
     const once = w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.fetch = async (u) => /asistan/.test(String(u))
       ? (mod ? { ok: true, json: async () => JSON.parse(JSON.stringify(mod)) } : { ok: false, status: 503, json: async () => ({ hata: "Dipbu AI bugünlük doldu." }) }) : { ok: false, json: async () => ({}) }; };
@@ -2199,7 +2206,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         if (plan && p.pc.o === "") return;   // kullanıcının açıkça istediği parça (ör. takım elbiseyle sneaker) ortam süzgecinden geçmez
         // "Mont & Kaban" mağazanın kategori adıdır (Slazenger şişme montu); tek başına "kaban" ve "palto" yine yasak
         p.adaylar.forEach(([a, ts, , tx, rk], i) => {
-          const neden = !izin.includes(ts[1]) ? "stil " + ts.join("/") : YASAK[ortam].test(a.replace(/\bmont kaban\b/g, "mont")) ? "yasak" : kiz && /\berkek\b/.test(tx) ? "erkek ürünü" :
+          const neden = !izin.includes(ts[1]) ? "stil " + ts.join("/") : YASAK[ortam].test(a.replace(/\bmont kaban\b/g, "mont")) ? "yasak" :
+            ortam === "resmi" && p.pc.kategori === "pantolon" && /\b(melanj|kaskorse|ribli|sardonlu|interlok|triko)\b/.test(a) && !/\b(kumas pantolon|klasik|yun|yunlu|krep)\b/.test(a) ? "örme pantolon" : kiz && /\berkek\b/.test(tx) ? "erkek ürünü" :
             oglan && (/\b(kiz|fiyonk|fiyonklu|firfirli|tutu|elbise|etek)\b/.test(a) || /\bkiz\b/.test(tx) || (rk & (1 << 9)) || (rk && !(rk & ~((1 << 9) | (1 << 10))))) ? "kız ürünü" : "";
           if (neden) h.push((i ? "aday " : "") + "[" + p.pc.arama + "] " + a.slice(0, 44) + " (" + neden + ")");
         });

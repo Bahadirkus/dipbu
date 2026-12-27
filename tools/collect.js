@@ -29,7 +29,8 @@
     // \b Türkçe harflerde (ç, ş) çalışmaz: sözcük sınırı harf sınıfıyla aranır
     // Spor malzemesi giyim değildir: "Futbol Topu" bluz, "Masa Tenisi Raket Seti" bluz kovasına düşüyordu
     ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|(deniz|yüzücü|yüzme) gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|(?<![a-zçğıöşü])bone(si)?(?![a-zçğıöşü])|şnorkel seti|matara|suluk|dizlik|dirseklik|bilek ağırlığı|buğu giderici|antrenman çanağı|(spor|antrenman|mikrofiber) havlu(su)?(?! kumaş)(?![a-zçğıöşü]))/],
-    ["bot", /(?<![a-zçğıöşü])(bot|botu|çizme|çizmesi|postal|boots?)(?![a-zçğıöşü])/],
+    // "Baby Boot", "Mid Rise Boot", "Boot Cut" pantolonun paça kesimidir, bot değil; "Baby Boots" bottur
+    ["bot", /(?<![a-zçğıöşü])(bot|botu|çizme|çizmesi|postal|(?<!(baby|rise|rise universal) )boot(?![ -]?(cut|leg|fit)(?![a-zçğıöşü]))|boots)(?![a-zçğıöşü])/],
     ["ayakkabi", /(ayakkabı|ayakkbı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen|oxford|kalın topuk|\btopuk$|slip[- ]on)/],
     ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
     ["takim", /(takım elbise|smokin|damatlık)/],
@@ -50,13 +51,38 @@
      (M&S çarşaf, yorgan kılıfı; GAP battaniye) ve evcil hayvan ürünleri (GAP "Pet" kazak) var; adlarında bir giyim
      sözcüğü geçince (havlu, pijama) yanlış kategoriye düşüyorlardı. */
   const HARIC = /(^|[\s(])(pet|evcil)(?! şişe)(\s|$)|köpek (ceket|kaza[kğ]|mont|yağmurlu[kğ]|tasma|kıyafet|yata[kğ]|elbise|tişört|sweatshirt|hırka)|kedi (tasma|yata[kğ])|çarşaf|nevresim|yorgan|yastık kılıfı|kırlent|battaniye(?! dikiş)|pike takımı|masa örtüsü|koltuk şalı|paspas|(yılbaşı|ağaç|ağacı) süsü|yılbaşı ağacı$|noel çorabı|plaj havlusu|panço havlu$|kar küresi|dekorasyon/;
+  /* Mağazanın yazım hatası: uzun bir ürün sözcüğünden tek harf farklı yazılmış sözcük (eksik, fazla, yanlış ya da yer değiştirmiş harf) o
+     ürün sayılır: "Panttolon", "Ayakkkabı", "Çanatsı". Yoksa addaki başka bir sözcük türü belirliyordu (GAP "Baby Boot Kadife Panttolon" bot
+     oluyordu). Kısa sözcükler (kazak / kayak, çanta / manta) ve "-li" ekli sözcükler ("bilekli", "elbiseli": ürün değil, özellik) düzeltilmez. */
+  const UZUN = "pantolon ayakkabı sweatshirt eşofman yağmurluk trençkot sandalet sneaker eldiven bileklik krampon süveter gömleği elbisesi çantası bermuda espadril".split(" ");
+  const EKLI = /(lar|ler)?(s?[ıiuü])?$/, BENZER = /l[ıiuü]$/, duz = t => t.replace(/ı/g, "i"), YAZIM = new Map();
+  const tekHarf = (a, b) => {   // a, b'den tek harf (ekle, çıkar, değiştir, yan yana iki harfi değiştir) farklı mı
+    let i = 0, j = 0; while (i < a.length && a[i] === b[i]) i++;
+    while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    const x = a.slice(i, a.length - j), y = b.slice(i, b.length - j);
+    return (x.length <= 1 && y.length <= 1 && x !== y) || (x.length === 2 && y === x[1] + x[0]);
+  };
+  const sozcukDuzelt = w => {   // küçük harfli tek sözcük; eki korunur ("ayakabısı" → "ayakkabısı")
+    if (YAZIM.has(w)) return YAZIM.get(w);
+    const kok = w.replace(EKLI, ""), u = UZUN.map(duz), dene = [w, kok, kok.replace(/ğ$/, "k")].map(duz); let y = w;
+    if (!BENZER.test(w) && !dene.some(x => u.includes(x) || u.includes(x.replace(/s$/, "")))) for (const [x, ek] of [[dene[0], ""], [dene[1], w.slice(kok.length)]]) {
+      const k = u.findIndex(v => x[0] === v[0] && tekHarf(x, v)); if (k >= 0) { y = UZUN[k] + ek; break; }
+    }
+    YAZIM.set(w, y); return y;
+  };
+  const yazimDuzelt = n => n.replace(/[a-zçğıöşü]{6,}/g, sozcukDuzelt);
+  /* Görünen ad da düzelir (run.js): "Kadife Panttolon" → "Kadife Pantolon"; yoksa ürün "pantolon" aramasında ve tür çipinde çıkmazdı. */
+  const yazim = ad => String(ad || "").replace(/[A-Za-zÇĞİÖŞÜçğıöşü]{6,}/g, w => {
+    const k = w.toLocaleLowerCase("tr"), y = sozcukDuzelt(k); if (y === k) return w;
+    return w === w.toLocaleUpperCase("tr") ? y.toLocaleUpperCase("tr") : w[0] !== k[0] ? y[0].toLocaleUpperCase("tr") + y.slice(1) : y;
+  });
   // Türkçe ürün adında ürünün ne olduğu en sonda yazar: "Ceket Yaka Elbise" elbisedir, "Triko Kaban" kabandır.
   // Bu yüzden adda en SONDA geçen ürün sözcüğünün kategorisi alınır; hiçbiri geçmiyorsa ürün alınmaz.
   const catOfHam = name => {
     // Türkçe küçültmede I → ı olur: büyük harfle yazılmış İngilizce adlarda ("T-SHIRT") sözcük bulunamasın diye
     // ı harfi i'ye çevrilmiş bir kopya üzerinde de aranır. İki kopyanın harf sayısı aynıdır, konumlar şaşmaz.
     // Tire türleri tek tireye çevrilir ("t‑shirt" U+2011 ile yazılınca tişört değil gömlek sayılıyordu); harf sayısı değişmez
-    const n = String(name || "").toLocaleLowerCase("tr").replace(/[\u2010-\u2015]/g, "-"), ni = n.replace(/ı/g, "i");
+    const n = yazimDuzelt(String(name || "").toLocaleLowerCase("tr").replace(/[\u2010-\u2015]/g, "-")), ni = n.replace(/ı/g, "i");
     if (HARIC.test(n) || HARIC.test(ni)) return null;   // giyim değil: ev tekstili, evcil hayvan ürünü
     let best = null, end = -1, len = 0, crop = false, giysi = null, gEnd = -1;
     for (const [k, re] of CATS) {
@@ -353,5 +379,5 @@
   };
   // Ürün adından kategori (tools/feed/run.js de kullanır)
   window.__dipbuCat = (name, koz) => { KOZ = !!koz; return catOf(name); };
-  window.__dipbuHaric = haric;
+  window.__dipbuHaric = haric; window.__dipbuYazim = yazim;
 })();
