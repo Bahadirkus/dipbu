@@ -6163,6 +6163,8 @@
     AI.m.push({ r: "a", t: y, tur: "kombin", oneriler: DEG_ONERI(kb.ortam) }); AI.odak = true; track("ai_degisiklik", { anla: 1 }); return true;
   }
   function niyetYeni(j, text, eski, baska) {
+    // Mesajda açıkça yazan ama modelin atladığı parça ("mavi elbiseli kombin") kurallardan eklenir
+    if (!j.parcalar.length) yzIstenen(text).filter(p => !j.istemez.some(k => norm(k).includes(p.kok))).forEach(p => { j.parcalar.push({ parca: p.ad, islem: "degistir", tur: "", renk: p.renkAd || p.renk || "", ton: "", ozellik: [], istenmeyen: [] }); if (p.renk && (RENK_ES[j.renk] || j.renk) === p.renk) j.renk = ""; });
     const K = NIYET_KIM[j.kisi], yer = j.yer || (eski && (baska || j.is !== "yeni") ? (eski.ist || eski.baslik || "").replace(/\b(kadın|erkek|kız çocuk|erkek çocuk|çocuk)\b/gi, "").replace(/\bkombini?\b.*$/i, "").trim() : "") || (j.stil.length ? "" : "günlük"), T = niyetCumle(j, yer), e = aiOku(T);
     if (K) { AI.bil.cins = K[0]; AI.bil.cc = K[1]; if (baska) { AI.bil.kim = ""; AI.bil.beden = undefined; } }
     if (j.butce) AI.bil.butce = j.butce; else if (baska) AI.bil.butce = 0;
