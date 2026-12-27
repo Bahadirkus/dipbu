@@ -2445,6 +2445,8 @@ html.klavye{--tabbar-h:0px}
 .pano-k .ks .pcard{display:flex;flex-direction:column;gap:0;min-height:0;padding:0}
 .pano-k .ks .pcard>*{order:0;margin-top:0;margin-bottom:0}
 .pano-k .ks .pimg,.pano-k .ks .isk-im{display:block;width:100%;height:var(--fh);aspect-ratio:auto;margin:0 0 6px;border-radius:16px;overflow:hidden}
+.pano-k .ks .pimg > .logo{position:absolute;top:50%;left:50%;margin:-17px 0 0 -17px}   /* fotoğraf inmezse mağaza karesi ortada: yüzde etiketinin arkasında kalıyordu */
+.pano .eski-not,.aim .eski-not{margin:0 0 10px;font-size:13px}
 .pano-k .ks .pimg img{width:100%;height:100%;object-fit:contain}
 .pano-k .ks .ks-tur{display:block;font-size:14.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Yan yana üç parçada dar telefonda uzun tür adı komşu karta taşmaz, iki satıra iner */

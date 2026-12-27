@@ -179,7 +179,8 @@ const kizErkekVeri = () => {
         return { t, acilan, bas, kapan, dinle, sip, ls, git };
       };
       const p = await kur(true, uc), ad = s => p.t.w.BRANDS[s].name;
-      bak("sırayla öde: düğme kaç mağazada ödeme, kaçında sepet olduğunu yazar", /Sırayla öde 2 ödeme, 1 sepet/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""));
+      bak("sırayla öde: düğme kaç mağazada ödeme, kaçında sepet olduğunu yazar", /Ayrı ayrı öde 2 ödeme, 1 sepet/.test((p.t.d.querySelector("[data-sira-basla]") || {}).textContent || ""), (p.t.d.querySelector("[data-sira-basla]") || {}).textContent);
+      bak("sepet: çok mağazada tutarın toplam olduğu yazar", /^3 mağaza toplamı/.test((p.t.d.querySelector(".cbar-t span") || {}).textContent || ""), (p.t.d.querySelector(".cbar-t span") || {}).textContent);
       await p.bas("[data-sira-basla]");
       bak("sırayla öde: ilk mağaza açılır (ödemeye gidenler ada göre)", p.acilan.length === 1 && p.acilan[0].title === ad("dagi"), p.acilan.map(o => o.title).join());
       bak("sırayla öde: ödemeye giden mağazaya adres yazılır", /"sadeceSepet":0/.test((p.acilan[0] || {}).fill || "") && /Caferağa/.test((p.acilan[0] || {}).fill || ""));
@@ -1850,7 +1851,11 @@ const kizErkekVeri = () => {
       ENGEL.clear(); { const b = l.d.querySelector("[data-yeniden]"); if (b) b.click(); } await olana(() => /geçmiyor/.test(metin(l))); bak("internet gelince aynı arama sonuç getirir, geçmeyen kelimeyi söyler", l.kart() > 0 && /geçmiyor/.test(metin(l)), l.kart() + " " + metin(l).slice(0, 200)); l.w.close();
       fs.readdirSync(KAT).forEach(x => { if (x !== "index.js" && !/^koton-gomlek/.test(x)) ENGEL.add(x); });   // telefonda yalnız ana dizin ve birkaç dosya kalmış
       const s = await ac("/ai", kur()); { const ta = s.d.getElementById("aiq"); ta.value = "erkek mont"; ta.closest("form").dispatchEvent(new s.w.Event("submit", { bubbles: true, cancelable: true })); } await olana(() => /yüklenemedi|geçmiyor|bulamadık/.test(metin(s)), 9000);
-      bak("internet yok: Dipbu AI ürün aramasında \"geçmiyor\" demez", /Ürünler yüklenemedi/.test(metin(s)) && !/geçmiyor|bulamadık/.test(metin(s)), metin(s).slice(0, 400)); s.w.close();
+      bak("internet yok: Dipbu AI ürün aramasında \"geçmiyor\" demez", /Ürünler yüklenemedi/.test(metin(s)) && !/geçmiyor|bulamadık|bunları buldum/.test(metin(s)), metin(s).slice(0, 400));
+      s.w.DIPBU_ESKI = "yok"; s.w.DIPBU_VERI(false); await bekle(600); bak("internet yok: Dipbu AI'da fiyatların tarihi yazar", /Güncel fiyatlar alınamadı/.test(metin(s)), metin(s).slice(0, 200)); s.w.close();
+      { const y = ["data/gunun-kombini.js", GKD]; y.forEach(x => ENGEL.add("/" + x)); const g = await ac("/gunun-kombini/kadin", kur()); await olana(() => /yüklenemedi|hazır değil/.test(metin(g)), 25000);
+        const m1 = metin(g); y.forEach(x => ENGEL.delete("/" + x)); const b = g.d.querySelector("[data-yeniden]"); if (b) b.click(); await olana(() => !/yüklenemedi|yükleniyor/.test(metin(g)), 8000);
+        bak("internet yok: günün kombini \"hazır değil\" demez, \"yüklenemedi\" der; yeniden denenince gelir", /Günün kombini yüklenemedi/.test(m1) && !/hazır değil/.test(m1) && !/yüklenemedi/.test(metin(g)), m1.slice(0, 160) + " → " + metin(g).slice(0, 160)); g.w.close(); }
       const l2 = await ac("/ara?q=" + encodeURIComponent("erkek mont"), kur()); await olana(() => /yüklenemedi|geçmiyor|bulamadık|uyan ürün yok/.test(metin(l2))); bak("internet yok, ana dizin var: arama \"geçmiyor\" demez", /Ürünler yüklenemedi/.test(metin(l2)) && !/geçmiyor|bulamadık|olmadan gösteriyoruz|uyan ürün yok/.test(metin(l2)), metin(l2).slice(0, 400)); l2.w.close(); ENGEL.clear(); dizin.forEach(x => ENGEL.add(x));
       const f = await ac("/favoriler", kur({ "ir-like": [U] })); await olana(() => /yüklenemedi/.test(metin(f)));
       bak("internet yok: favori \"artık listede değil\" demiyor, temizlenemiyor", /yüklenemedi/.test(metin(f)) && !/artık listede değil|Henüz favori/.test(metin(f)) && !f.d.querySelector("[data-clear-likes]"), metin(f).slice(0, 200)); hata.push(...f.hatalar); f.w.close();
@@ -2516,11 +2521,29 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     // Kayıtlı kombin bildirimden açılınca parçalar gelene kadar eksik toplam yazmaz (Android denemesi: önce 2.800, sonra 3.800 TL)
     { await tik("[data-kskaydet]", 300); const dep = {}; for (let i = 0; i < y.w.localStorage.length; i++) { const k = y.w.localStorage.key(i); dep[k] = y.w.localStorage.getItem(k); }
       const dos = y.istenen.filter(f => /^[a-z]+-(?!.*renk)/.test(f) && !/^renk-/.test(f)), top = [], para = p => p.querySelector(".pano-top") ? p.querySelector(".pano-top").textContent : "";
-      dos.forEach((f, i) => GECIK.set(f, i % 2 ? 2500 : 0)); let bek = 0;
+      const ilkP = A().gercek()[0], ilkD = ilkP.s + "-" + ilkP.kat; dos.forEach(f => GECIK.set(f, f.startsWith(ilkD) ? 0 : 2500));   // yalnız ilk parçanın dosyası hemen iner; dosya sırasına bakılmaz (ara sıra kalıyordu)
+      let bek = 0;
       try { const z = await ac("/favoriler?s=kombin", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); Object.keys(dep).forEach(k => w.localStorage.setItem(k, dep[k])); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) });
           w.setInterval(() => { const p = w.document.querySelector(".pano"); if (!p) return; const b = p.querySelector(".ks.bek"), n = p.querySelectorAll(".ks:not(.bek) .pcard").length; if (b && n) bek++; if (b && para(p)) top.push("eksik " + para(p)); }, 20); });
         const kt = z.d.querySelector("[data-kmbac]"); if (kt) kt.dispatchEvent(new z.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(3000); await z.durul(); const p = z.d.querySelector(".pano"); bak("kombin: bütün parçalar gelmeden toplam yazmaz, gelince yazar", bek > 0 && !top.length && !!p && !p.querySelector(".ks.bek") && /TL/.test(para(p)), JSON.stringify([bek, top.slice(0, 2), p && para(p), dos.length, !!kt])); z.w.close(); } finally { GECIK.clear(); } }
     await tik("[data-aiyeni]", 150); await yaz("oğlum 18 yaşında ona kombin", J({ is: "yeni", kisi: "oglan", yas: 18 })); bak("Okuma: 18 yaşındaki oğul için yetişkin kombini kurulur", kb().cins === "erkek", kb().cins);
+    // Bahadır'ın 280 için istediği dört düzeltme (27 Aralık 15:14): yalnız yazılan parça değişir, bütçe aşılırsa söylenir, soğukta mont gelir
+    const fiy = k => bul(k).f, ad4 = () => ["ust", "alt", "ayak"].map(k => (bul(k) || {}).ad).join();
+    await tik("[data-aiyeni]", 150); await yaz("maça gidiyoruz soğuk olcak", J({ is: "yeni", kisi: "erkek", yer: "maç", mevsim: "kis" })); bak("Okuma: “maç, soğuk olacak” yazınca kombinde mont olur", !!bul("dis"), A().gercek().map(x => x.rol).join());
+    { const f = fiy("dis"), o = ad4(); await yaz("mont pahalı daha ucuzunu bul", J({ ucuz: true, istemez: ["pahalı"], parcalar: [P("mont", "degistir", { ozellik: ["ucuz"], istenmeyen: ["pahalı"] })] })); bak("Okuma: “mont pahalı, ucuzunu bul” yalnız montu ucuzlatır, öteki parçalar kalır", !!bul("dis") && (fiy("dis") < f || /bulamadım/.test(son())) && ad4() === o && !kb().ucuz, [f, bul("dis") && fiy("dis"), son()]); }
+    { const o = ad4(), f = fiy("dis"); await yaz("montun ucuzu yok mu daha ucuz olsun mont", null); bak("Okuma: yapay zekâ yokken de yalnız mont ucuzlar", !!bul("dis") && (fiy("dis") < f || /bulamadım/.test(son())) && ad4() === o, [f, fiy("dis"), son()]); }
+    await yaz("toplam 900 lirayı geçmesin", J({ butce: 900 })); { const t = A().gercek().reduce((a, x) => a + x.f, 0); bak("Okuma: bütçeye sığmayan kombinde cevap bunu açıkça yazar", t <= 900 || (/bütçeye sığmadı/.test(son()) && /En pahalı parça/.test(son()) && !/bütçe için yeniden seçtim/.test(son())), [t, son()]); }
+    for (const kim of ["erkek", "kadin"]) for (const c of [J({ parcalar: [P("alt", "degistir", { istenmeyen: ["eşofman"] })] }), null]) { await tik("[data-aiyeni]", 150); await yaz("spor kombini", J({ is: "yeni", kisi: kim, yer: "spor" })); await yaz("ayakkabı beyaz sneaker olsun", J({ parcalar: [P("ayakkabı", "degistir", { tur: "sneaker", renk: "beyaz" })] })); const o = [bul("ust").ad, bul("ayak").ad].join(); await yaz("eşofman olmasın", c); bak("Okuma: spor kombinde “eşofman olmasın” (" + kim + (c ? "" : ", kurallar") + ") yalnız altı değiştirir", !!bul("alt") && !/eşofman|esofman|jogger/i.test(bul("alt").ad) && [bul("ust").ad, bul("ayak").ad].join() === o, [bul("alt") && bul("alt").ad, o, son()]); }
+    await yaz("eşofman istemiyorum", J({ parcalar: [P("alt", "cikar", { tur: "eşofman" })] })); bak("Okuma: “çıkar” diye okunan alt parça kombini altsız bırakmaz", !!bul("alt"), son());
+    await tik("[data-aiyeni]", 150); await yaz("erkek günlük kombin", J({ is: "yeni", kisi: "erkek" })); await yaz("koyu renk olsun hepsi", J({ hepsi: true })); bak("Okuma: “koyu renk olsun hepsi” giysileri koyu renge çevirir", /koyu renklerle/.test(son()) && !!bul("ust") && !!bul("alt"), son());
+    // Değişen parça kombinin renklerine uyar, eskisine yakın fiyattan gelir (450 TL'lik siyah pantolon yerine 2.800 TL'lik yeşil etek gelmişti)
+    { const kotu = []; let n = 0;
+      for (const [kim, ilk, c, pr] of [["kadin", "kadın ofis kombini", "pantolon yerine etek olsun", P("pantolon", "degistir", { tur: "etek" })], ["kadin", "kadın ofis kombini", "çantayı değiştir", P("çanta", "degistir")], ["erkek", "erkek ofis kombini", "ayakkabı yerine bot olsun", P("ayakkabı", "degistir", { tur: "bot" })], ["erkek", "erkek günlük kombin", "pantolon yerine jean olsun", P("pantolon", "degistir", { tur: "jean" })], ["erkek", "erkek günlük kombin", "ayakkabıyı değiştir", P("ayakkabı", "degistir")]])
+        for (const cv of [J({ parcalar: [pr] }), null]) { await tik("[data-aiyeni]", 150); await yaz(ilk, J({ is: "yeni", kisi: kim })); const o = A().gercek(), adO = o.map(x => x.ad); await yaz(c, cv); const g = A().gercek(), yeni = g.filter(x => !adO.includes(x.ad)), gid = o.filter(x => !g.some(z => z.ad === x.ad));
+          if (yeni.length !== 1 || gid.length !== 1) { if (yeni.length > 1) kotu.push(c + ": " + yeni.length + " parça değişti"); continue; } n++;
+          const x = yeni[0], e = gid[0], kal = o.filter(z => z !== e).reduce((a, z) => a | z.canli, 0) | e.canli; if (x.f > e.f * 1.7 && x.f - e.f > 150) kotu.push(c + ": " + e.f + " → " + x.f); if (x.canli && !(x.canli & kal) && !/jean|denim/.test(x.ad)) kotu.push(c + ": renk " + x.ad); }
+      bak("Okuma: değişen parça eskisine yakın fiyattan ve kombinin renklerinden gelir (yapay zekâyla ve onsuz)", n >= 5 && !kotu.length, n + " · " + kotu.join(" | ")); }
+    { await tik("[data-aiyeni]", 150); await yaz("kadın ofis kombini", J({ is: "yeni", kisi: "kadin", yer: "ofis" })); await yaz("ayakkabı kırmızı olsun", J({ parcalar: [P("ayakkabı", "degistir", { renk: "kırmızı" })] })); bak("Okuma: yazılan renk kombinin rengine uymasa da gelir", /kirmizi|bordo/.test(bul("ayak").ad), bul("ayak").ad); }
     y.w.close();
   } });
   // 5d) Kombin paylaşma: panodan ve kayıtlı kombinden bağlantı; bağlantıyı açan aynı ürünlerle aynı kombini görür
@@ -3849,6 +3872,22 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("ilk açılış izni: telefon izni reddedilirse açık görünmez ve yeniden sorulmaz", !i4.st.ok && !i4.st.kam && !!i4.st.sor && !i4.kay && !i4.hata, JSON.stringify(i4));
     const i5 = await ilk("denied"), i6 = await ilk("prompt", null, "/#/profil"), i7 = await ilk("prompt", null, "/", { ilk: 5 });
     bak("ilk açılış izni: izin kapalıyken, ana sayfa dışında ve ikinci açılışta çıkmaz", !i5.var_ && !i6.var_ && !i7.var_ && !i5.cagri && !i6.cagri, JSON.stringify([i5, i6, i7]));
+    /* Karşılama: uygulamanın ilk açılışında bir kez, izin sorusundan önce; eski kullanıcıya, siteye ve bağlantıyla açılışa çıkmaz */
+    const kars = async (plat, ls, yol, yap) => {
+      const cagri = [], FM = { addListener: () => ({ remove() {} }), requestPermissions: async () => { cagri.push("izin"); return { receive: "granted" }; }, checkPermissions: async () => ({ receive: "prompt" }), getToken: async () => ({ token: "tok" }), deleteToken: async () => {}, subscribeToTopic: async () => {}, unsubscribeFromTopic: async () => {} };
+      const a = await ac(yol, w => { w.DIPBU_TEST = {}; w.DIPBU_TEST_ONB = w.DIPBU_TEST_BILILK = true; w.localStorage.clear(); Object.keys(ls).forEach(k => w.localStorage.setItem(k, ls[k])); if (plat) w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: { FirebaseMessaging: FM } }; w.fetch = async () => { throw new Error("yok"); }; });
+      const v = () => !!a.d.querySelector("[data-onb-gender]"), b = () => !!a.d.querySelector("#bil-ilk"), r = { var_: v() }; await bekle(2600); r.izinOnce = b();
+      if (yap) { await tikla(a, yap, 500); r.sonra = v(); for (let n = 0; n < 40 && !b(); n++) await bekle(100); r.izin = b(); r.yol = a.w.location.hash; r.g = a.w.localStorage.getItem("ir-gender"); r.geri = a.w.history.length; }
+      r.onb = a.w.localStorage.getItem("ir-onb"); r.hata = a.hatalar.join(" · "); a.w.close(); return r;
+    };
+    for (const pl of ["ios", "android"]) {
+      const k = await kars(pl, { "ir-remote-data": "" }, "/", '[data-onb-gender="kadin"]');
+      bak("karşılama (" + pl + "): önce karşılama, seçimden sonra ana sayfa, izin sorusu ondan sonra", k.var_ && !k.izinOnce && !k.sonra && k.izin && /k=kadin/.test(k.yol) && k.g === '"kadin"' && k.onb === "true" && !k.hata, JSON.stringify(k));
+    }
+    const kg = await kars("ios", {}, "/", '[data-finish="skip"]'), kb = await kars("ios", { "ir-onb": '"bek"', "ir-cihaz": '"c"' }, "/");
+    bak("karşılama: Geç ile de geçilir; seçim yapılmadan kapatılırsa yeniden çıkar", kg.var_ && !kg.sonra && kg.izin && kg.onb === "true" && kb.var_ && kb.onb === '"bek"', JSON.stringify([kg, kb]));
+    const ky = [await kars("ios", { "ir-like": "[]" }, "/"), await kars("android", { "ir-cihaz": '"c"' }, "/"), await kars("ios", { "ir-onb": "true" }, "/"), await kars("", {}, "/"), await kars("ios", {}, "/#/profil")];
+    bak("karşılama: eski kullanıcıya, ikinci açılışta, sitede ve başka sayfayla açılışta çıkmaz", ky.every(x => !x.var_ && x.onb !== '"bek"' && !x.hata), JSON.stringify(ky));
     bak("bildirim (uygulama): Android iOS ile aynı", JSON.stringify(Object.assign({}, ozet.android, { plat: 0 })) === JSON.stringify(Object.assign({}, i, { plat: 0 })) && ozet.android.plat === "android" && i.plat === "ios" && !i.hata, JSON.stringify(ozet.android));
   } });
   /* Açık pencerede geri: önce yalnızca pencere kapanır, sayfa yerinde kalır (site: yol adresleri, uygulama: # adresleri).
