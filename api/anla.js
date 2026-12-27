@@ -64,7 +64,7 @@ export function anlaCevap(y) {
   const renk = s => { const r = sade(s).replace(/^kahve.*/, "kahve"); return RENK.includes(r) ? r : ""; };
   const sayi = (n, en) => { const v = Math.round(+n || 0); return v > 0 && v <= en ? v : 0; };
   return { is: j.is, kisi: KISI.includes(j.kisi) ? j.kisi : "belirsiz", yer: duz(j.yer, 30), stil: l(j.stil, 3), mevsim: ["kis", "ilkbahar", "yaz", "sonbahar"].includes(sade(j.mevsim)) ? sade(j.mevsim) : "", renkli: j.renkli === true, renk: renk(j.renk),
-    ucuz: j.ucuz === true, butce: sayi(j.butce, 500000), beden: l(j.beden, 4, 12), yas: sayi(j.yas, 15), magaza: duz(j.magaza, 30), istemez: l(j.istemez, 5), hepsi: j.hepsi === true,
+    ucuz: j.ucuz === true, butce: sayi(j.butce, 500000), beden: l(j.beden, 4, 12), yas: sayi(j.yas, 99), magaza: duz(j.magaza, 30), istemez: l(j.istemez, 5), hepsi: j.hepsi === true,
     parcalar: (Array.isArray(j.parcalar) ? j.parcalar : []).slice(0, 7).map(p => ({ parca: duz(p && p.parca, 30), islem: ISLEM.includes(p && p.islem) ? p.islem : "degistir", tur: duz(p && p.tur, 30), renk: renk(p && p.renk), ton: /^(acik|koyu)$/.test(sade(p && p.ton)) ? sade(p.ton) : "", ozellik: l(p && p.ozellik, 3), istenmeyen: l(p && p.istenmeyen, 3) })).filter(p => p.parca),
     arama: duz(j.arama, 80), cevap: duz(j.cevap, 200) };
 }
