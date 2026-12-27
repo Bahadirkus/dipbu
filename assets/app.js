@@ -6549,7 +6549,7 @@
   const ayniRenk = (a, b) => !!a && !!b && a.renk >= 0 && a.renk === b.renk, adda = (k, re) => k.P.some(p => re.test(p.ad));
   const IPUCU = {
     hediye: [["hediyede beden derdi olmayan parçalar (saat, çanta, şal, kemer) daha güvenli", k => k.P.every(p => /^(canta|aks|taki)$/.test(p.rol))], ["mağazanın değişim süresine de bak"]],
-    is: [["iş görüşmesinde koyu ve düz renkler güven verir", k => k.ana.length && k.ana.every(p => koyuMu(p) || (p.rol === "ust" && p.renk === 1)) && !k.ana.some(p => DESENLI.test(p.ad))],
+    is: [["iş ortamında koyu ve düz renkler güven verir", k => k.ana.length && k.ana.every(p => koyuMu(p) || (p.rol === "ust" && p.renk === 1)) && !k.ana.some(p => DESENLI.test(p.ad))],
       ["ayakkabı ile kemer aynı renkte olsun", k => ayniRenk(k.ayak, k.kemer)], ["aksesuarı az tut", k => k.P.filter(p => /^(aks|taki)$/.test(p.rol)).length <= 1]],
     davet: {
       kadin: [["düğünde beyazdan ve gelini gölgede bırakacak kadar parlak tonlardan kaçın", k => !k.ana.some(p => p.renk === 1) && !adda(k, PARLAK_AD)], ["çanta ile ayakkabıyı aynı tonda seç", k => ayniRenk(k.canta, k.ayak)]],
