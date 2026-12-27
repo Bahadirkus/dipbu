@@ -689,12 +689,12 @@ const kizErkekVeri = () => {
     V.offsetTop = 0; V.dispatchEvent(new Event("scroll")); await bekle(120); S.push(var_());
     V.height = 844; V.dispatchEvent(new Event("resize")); await bekle(120); S.push(var_());
     bak("iPhone uygulaması: klavye açıkken alttaki menü görünmez, kapanınca döner", S.join() === "false,true,true,false", S.join());
-    // AI yazma kutusu klavyenin 8 px üstüne iner; yer ölçüsü değişmez, iPhone alanı kaydırmadıysa yerinde kalır (27 Aralık 2026)
+    // AI yazma kutusu klavyenin 8 px üstüne iner; iPhone klavye açıkken görünen alanın üstünden ölçer (simülatörde görüldü): V.offsetTop düşülmüş gelir (27 Aralık 2026)
     const ky = t.d.createElement("div"), ta = t.d.createElement("textarea"), inis = () => parseInt(kok.style.getPropertyValue("--inis"), 10) || 0; ky.className = "ai-yazar"; ta.id = "aiq"; ky.appendChild(ta); t.d.body.appendChild(ky);
-    ky.getBoundingClientRect = () => ({ top: 688 + inis(), bottom: 740 + inis(), left: 0, right: 390, width: 390, height: 52 });
+    ky.getBoundingClientRect = () => ({ top: 688 - V.offsetTop + inis(), bottom: 740 - V.offsetTop + inis(), left: 0, right: 390, width: 390, height: 52 });
     const I = [], olc = async (h, y) => { V.height = h; V.offsetTop = y; V.dispatchEvent(new Event("resize")); await bekle(120); I.push(inis()); };
     ta.focus(); await olc(500, 0); await olc(500, 344); await olc(500, 344); await olc(500, 300); await olc(844, 0);
-    bak("iPhone uygulaması: AI yazma kutusu klavyenin hemen üstünde durur, klavye kapanınca yerine döner", I.join() === "0,96,96,52,0" && /\.klavye-i \.ai-yazar\{transform:translateY\(var\(--inis/.test(fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8")), I.join()); t.w.close();
+    bak("iPhone uygulaması: AI yazma kutusu klavyenin hemen üstünde durur, klavye kapanınca yerine döner", I.join() === "-248,96,96,52,0" && /\.klavye-i \.ai-yazar\{transform:translateY\(var\(--inis/.test(fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8")), I.join()); t.w.close();
   });
   /* Hesap değişimi ve eskiyen kayıt (24 Aralık 2026: "yeni hesap + eski abonelik" hiç denenmemişti). Her durum gerçek akışla: kilit, avatar ve jeton hep o anki hesabındır */
   bolum(16, async () => { if (katVar) {
@@ -1948,13 +1948,16 @@ const kizErkekVeri = () => {
   ks = t.d.querySelectorAll(".pano .ks");
   bak("AI: + Saat ile saat parçası eklendi", ks.length === n0 + 1 && /saat/i.test((ks[n0].querySelector(".pcard") || {}).textContent || ""), ((ks[n0] && ks[n0].querySelector(".pcard")) || {}).textContent);
   /* Düzenle (27 Aralık): kişi, tür, parça ekle, mağaza, bütçe, beden ve mevsim tek pencerede; seçince pencere kapanır */
-  { await tik("[data-ksduz]", 300); const sh = t.d.querySelector("#sheet .duz"), var_ = ["[data-kurkim]", ".pano-tur [data-kbsec]", "[data-ksekle]", "[data-kbmag]", "[data-kbbutce]", "[data-kbbeden]", "[data-kbmevsim]"].filter(x => !sh || !sh.querySelector(x));
-    bak("AI: Düzenle penceresinde kişi, tür, parça ekle, mağaza, bütçe, beden, mevsim var", !!sh && !var_.length, var_.join(", "));
+  { await tik("[data-ksduz]", 300); const sh = t.d.querySelector("#sheet .duz"), var_ = ["[data-kurkim]", ".pano-tur [data-kbsec]", "[data-kbmag]", "[data-kbbutce]", "[data-kbbeden]", "[data-kbmevsim]"].filter(x => !sh || !sh.querySelector(x));
+    bak("AI: Düzenle penceresinde kişi, tür, mağaza, bütçe, beden, mevsim var", !!sh && !var_.length, var_.join(", "));
+    await tik("#sheet [data-close-sheet]", 400); await tik(".pano-ic + .pano-ed [data-ksarti]", 300);
     const e = t.d.querySelector("#sheet [data-ksekle]"), ad = e && e.dataset.ksekle, say = t.d.querySelectorAll(".pano .ks").length; await tik("#sheet [data-ksekle]", 500); await t.durul();
-    bak("AI: Düzenle'den eklenen parça kombine girer, pencere kapanır", t.d.querySelectorAll(".pano .ks").length === say + 1 && !t.d.querySelector("#sheet"), ad + " " + say + " > " + t.d.querySelectorAll(".pano .ks").length);
-    await tik('[data-ksdeg="' + say + '"]', 1200); for (let i = 0; i < 40 && !t.d.querySelector("#sheet [data-kssil]"); i++) await bekle(200); await tik("#sheet [data-kssil]", 500); await t.durul(); }
-  await tik('[data-ksdeg="' + n0 + '"]', 1200); for (let i = 0; i < 40 && !t.d.querySelector("#sheet [data-kssil]"); i++) await bekle(200);
-  await tik("#sheet [data-kssil]", 500); await t.durul();
+    bak("AI: ürünlerin altındaki “Parça ekle”den seçilen parça kombine girer, pencere kapanır", t.d.querySelectorAll(".pano .ks").length === say + 1 && !t.d.querySelector("#sheet"), ad + " " + say + " > " + t.d.querySelectorAll(".pano .ks").length);
+    const ad2 = t.w.DIPBU_TEST.ai.durum().kb.slotlar.map(x => x.pc.arama).join(); await tik('.pano .ks-cik[data-kssil="' + say + '"]', 500); await t.durul();
+    const cikti = t.d.querySelectorAll(".pano .ks").length === say, gb = t.d.querySelector("#toast .toast-geri"); if (gb) gb.click(); await bekle(400); await t.durul();
+    bak("AI: fotoğraftaki çarpı parçayı hemen çıkarır, “Geri al” yerine koyar", cikti && !!gb && t.w.DIPBU_TEST.ai.durum().kb.slotlar.map(x => x.pc.arama).join() === ad2, cikti + " " + ad2);
+    await tik('.pano .ks-cik[data-kssil="' + say + '"]', 500); await t.durul(); }
+  await tik('.pano .ks-cik[data-kssil="' + n0 + '"]', 500); await t.durul();
   bak("AI: Değiştir penceresindeki Parçayı çıkar yalnız o parçayı çıkarır, pencere kapanır", t.d.querySelectorAll(".pano .ks").length === n0 && !t.d.querySelector("#sheet"), t.d.querySelectorAll(".pano .ks").length + " / " + n0);
   await tik('[data-ksekle="saat"]', 500); await t.durul();
   await tik("[data-kskaristir]", 500); await t.durul();
@@ -2003,7 +2006,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   // Sayfa yenilense de kombinin ortamı ve kayıt bağı kalır (eskiden yalnızca başlık ve parçalar saklanıyordu)
   const saklanan = JSON.parse(t.w.localStorage.getItem("ir-ai") || "{}").kb || {};
   bak("AI: kombinin ortamı, etkinliği ve kayıt kimliği saklanıyor", saklanan.ortam === "resmi" && saklanan.k === "mezuniyet" && saklanan.kid === kayit[0].id, JSON.stringify({ o: saklanan.ortam, k: saklanan.k, kid: saklanan.kid }));
-  bak("AI: kaydedince düğme \"Güncelle\" oluyor", ((t.d.querySelector("[data-kskaydet]") || {}).textContent || "").trim() === "Güncelle");
+  { const dg = () => t.d.querySelector("[data-kskaydet]").getAttribute("aria-pressed"), kl = () => JSON.parse(t.w.localStorage.getItem("ir-kombinler") || "[]"), S = [dg() + kl().length];
+    await tik("[data-kskaydet]", 300); S.push(dg() + kl().length); { const g = t.d.querySelector("#toast .toast-geri"); if (g) g.click(); } await bekle(300); S.push(dg() + kl().length);
+    bak("AI: kayıtlı kombinde yer imine yeniden basınca favorilerden çıkar, “Geri al” geri koyar", S.join() === "true1,false0,true1" && kl()[0].id === kayit[0].id, S.join());
+    await tik("[data-kskaydet]", 300); for (let i = 0; i < 3; i++) await tik("[data-kskaydet]", 200); bak("AI: art arda basınca kopya birikmez", kl().length === 1, kl().length + ""); }
   // takip mesajı: ceketi kahverengi yap → takım elbisede takımın kendisi kahverengi olur; modele gitmez, ortam ve kilit korunur
   const ta = t.d.getElementById("aiq"); ta.value = "ceketi kahverengi yap"; ta.closest("form").dispatchEvent(new t.w.Event("submit", { bubbles: true, cancelable: true }));
   await bekle(900); await t.durul();
@@ -2067,6 +2073,11 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Favoriler: kombini aç → AI panosunda iki parça, kilit korunmuş", /\/ai$/.test(f.w.location.pathname) && f.d.querySelectorAll(".pano .ks").length === 2 && f.d.querySelectorAll(".pano .ks.kilit").length === 1, f.w.location.pathname + " " + f.d.querySelectorAll(".pano .ks").length);
     bak("Favoriler: JS hatası yok", f.hatalar.length === 0, f.hatalar.join(" · "));
     f.w.close();
+    // Önceden birikmiş kopyalar (27 Aralık 2026): aynı ürünler tek kart olur, manken görseli kaybolmaz; bir ürünü farklı ya da ürünü eksik kombin kalır
+    const sl = (...l) => l.map(u => ({ pc: { kategori: "tisort", renk: "", arama: "tişört" }, kilit: false, u, n: "Ü" + u, f: 100 })), KK = (id, at, slotlar, ek) => Object.assign({ id, t: id, cins: "kadin", butce: 0, at, slotlar }, ek);
+    const g = await ac("/favoriler?s=kombin", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-kombinler", JSON.stringify([KK("c3", 30, sl("a", "b")), KK("c2", 20, sl("b", "a"), { mnk: { resim: "https://dipbu.app/m.png" } }), KK("c1", 10, sl("a", "b")), KK("d1", 9, sl("a", "c")), KK("e1", 8, sl("a", "")), KK("e2", 7, sl("a", ""))])); });
+    const gi = [...g.d.querySelectorAll("[data-kmbsil]")].map(b => b.dataset.kmbsil).join(), kap = g.d.querySelectorAll(".kk-mnk img").length;
+    bak("Favoriler: birikmiş aynı kombinler tek görünür, farklı kombin silinmez", gi === "c3,d1,e1,e2" && kap === 1, gi + " kapak " + kap); g.w.close();
   })();
   // Kadın düğün kombini: çanta parçasında el/omuz çantası (okul, kalem, beslenme, sırt çantası değil); kartta önerilen parça yazıyor
   await (async () => {
