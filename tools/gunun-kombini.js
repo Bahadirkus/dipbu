@@ -10,8 +10,8 @@ let J; try { J = require("jsdom"); } catch (e) { fs.writeFileSync(CIKTI, "window
 const { JSDOM, requestInterceptor, VirtualConsole } = J;
 const ADAY = 3, SABAH = 8, bekle = ms => new Promise(r => setTimeout(r, ms));
 /* Önceki yayının dosyası (GK_ESKI: adres ya da dosya yolu): günün kombini gün boyu aynı kalır. Kombin kuralları değişince GK_KURAL artırılır;
-   görseli onaylanmamış kombin o zaman yeni kurala göre bir kez daha sınanır. */
-const GK_KURAL = 8, ESKI = process.env.GK_ESKI || "";
+   görseli onaylanmamış kombin o zaman yeniden kurulur. */
+const GK_KURAL = 9, ESKI = process.env.GK_ESKI || "";
 // Kurulamazsa boş dosya yazılır: site dosyayı bulur (404 yok), "Günün kombini" bölümü görünmez
 const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)"); fs.writeFileSync(CIKTI, "/* Günün kombini kurulamadı: " + String(neden).replace(/\*\//g, "") + " */\nwindow.GUNUN_KOMBINI = { at: \"" + new Date().toISOString() + "\", gunler: {} };\n"); };
 
@@ -98,14 +98,15 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   let donem = Date.parse(process.env.GK_DONEM || "") || 0; if (!donem) try { donem = Date.parse(JSON.parse(fs.readFileSync(path.join(ROOT, "data/yenileme.json"), "utf8")).donem) || 0; } catch (e) {}
   const saat = +(process.env.GK_SAAT || new Date(Date.now() + 3 * 3600e3).getUTCHours()), sabah = saat >= SABAH, hazirla = donem >= Date.parse(BUGUN + "T00:00:00+03:00") || saat >= 6 || !(dun.kadin && dun.erkek);
   if (!hazirla) console.log("gece fiyat güncellemesi henüz gelmedi: bugünün kombini ondan sonra kurulur");
-  gunler[BUGUN] = {}; const yedek = {};
+  // Kural değiştiyse yalnız görseli hazır, sınırı aşmayan ve kullanılan trendden kombin kalır
+  gunler[BUGUN] = {}; const yedek = {}, cizilmez = new Set(SOZLUK.filter(s => s.cizilmez).map(s => s.id));
   if (hazirla) for (const cins of ["kadin", "erkek"]) {
-    const L = [eskiGun(BUGUN)[cins], ...(((eski || {}).yedek || {})[BUGUN] || {})[cins] || []].filter(saglam).filter(k => !redMi(k) || void console.log(BUGUN + " " + cins + ": görseli uymadı (" + k.baslik + ")")), ok = L.find(k => hazirMi(k) && !(yeniKural && toplam(k) > AY.enCokTL)), A = adaylar[cins];
+    const L = [eskiGun(BUGUN)[cins], ...(((eski || {}).yedek || {})[BUGUN] || {})[cins] || []].filter(saglam).filter(k => !yeniKural || (hazirMi(k) && toplam(k) <= AY.enCokTL && !cizilmez.has(k.trend))).filter(k => !redMi(k) || void console.log(BUGUN + " " + cins + ": görseli uymadı (" + k.baslik + ")")), ok = L.find(hazirMi), A = adaylar[cins];
     if (ok) A.push(await tazele(ok));
-    else if (sabah && L.length && !yeniKural) for (const k of L) { const t = await tazele(k); if (!A.length || !t.parcalar.some(p => p.yok)) A.push(t); }
+    else if (sabah && L.length) for (const k of L) { const t = await tazele(k); if (!A.length || !t.parcalar.some(p => p.yok)) A.push(t); }
     else for (const k of L) { const g = await al(() => T.gecerli(k)); if (g && toplam(g) <= AY.enCokTL) { g.mnk = T.mnk(g); A.push(g); } }
     korunan += A.length; const eskiN = A.length;
-    if (!ok && !(sabah && A.length && !yeniKural)) while (A.length < ADAY) { const k = await kur(cins, BUGUN); if (!k) break; A.push(k); }
+    if (!ok && !(sabah && A.length)) while (A.length < ADAY) { const k = await kur(cins, BUGUN); if (!k) break; A.push(k); }
     A.forEach((k, i) => yaz(BUGUN, cins, (i ? " yedek " + i : "") + (i < eskiN ? " (korundu)" : ""), k));
     if (A.length) { gunler[BUGUN][cins] = A[0]; if (A.length > 1) (yedek[BUGUN] = yedek[BUGUN] || {})[cins] = A.slice(1); } else console.log("UYARI: " + BUGUN + " " + cins + " kurulamadı");
   }
