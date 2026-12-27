@@ -14,6 +14,7 @@ const modelAdi = env => (env && env.MODEL) || MODEL_VARSAYILAN;   // yayında de
 const METIN_VARSAYILAN = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 const metinModeli = env => (env && env.MODEL_METIN) || METIN_VARSAYILAN;
 import { fiyatTik, fiyatAnahtar } from "./magaza-fiyat.js";
+import { googleSatisTik, googleSatisOku } from "./google-satis.js";
 import { Uye, uyeIstek, uyeBasla, uyeDonus, appleTik, appleOzet } from "./uye.js";
 import { adresCoz } from "./adres.js";
 import { kurIstek, kurSor, kurSina, kurModeli } from "./kur.js";
@@ -245,6 +246,7 @@ export default {
     if (D) ctx.waitUntil(anlikBak(D, o => bildirimNesne(env).denemeGonder(o)).catch(() => {}));   // canlı fiyat sınırı dolmadan haber ver
     if (D && env.UYE) ctx.waitUntil(geriTik(env, D).catch(() => {}));   // üye kaydını geri yükleme düzeni haftada bir deneme kaydında sınanır
     if (D && new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 37) ctx.waitUntil(izlemeTik(env, D, o => bildirimNesne(env).denemeGonder(o), izlenen(env), +new Date(event.scheduledTime || Date.now())).catch(() => {}));   // kur, model duyuruları, bozulan mağaza (api/izleme.js)
+    if (D) ctx.waitUntil(googleSatisTik(env, D, new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 37).catch(() => {}));   // Google Play yenileme ve iadeleri (api/google-satis.js)
     if (D) ctx.waitUntil(appleTik(env, D).catch(() => {}));   // Apple girişini iptal anahtarı geçerli mi (api/uye.js)
     if (D) ctx.waitUntil(fiyatTik(env, D, new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 37).catch(() => {}));   // mağazadaki Plus ve jeton fiyatları (api/magaza-fiyat.js)
     ctx.waitUntil(gkMankenUret(env).then(r => D && r.yayin ? gkYayinTik(env, D) : null).catch(() => {})); if (D) ctx.waitUntil(D.temizle().catch(() => {}));
@@ -256,7 +258,7 @@ export default {
     if (url.pathname === "/anlik" && req.method === "GET") return anlikIstek(req, env, url, cevap, izinli, defter(env));   // ürün açılınca mağazadan fiyat ve stok (api/anlik.js)
     if (url.pathname === "/yayin-bak" && req.method === "POST") { const D = defter(env); if (D) ctx.waitUntil(yayinBak(env, D, o => bildirimNesne(env).denemeGonder(o), true).catch(() => {})); return cevap({ ok: true }, 200, izinli); }
     if (url.pathname === "/sosyal.json" && req.method === "GET") { const D = defter(env); return D ? cevap({ dur: await durOku(D) }, 200, izinli) : cevap({ hata: "kapalı" }, 503, izinli); }   // bugün paylaşılmayacak kombin videoları (tools/sosyal/uret.js okur)
-    if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; const geri = D ? await geriDeneOku(D) : null; return cevap({ ok: true, geri, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE, appleIptal: await appleOzet(env, D) }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", fren: frenSiniri(env) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, fiyat: await fiyatAnahtar(env, D), fiyatGoogle: await fiyatAnahtar(env, D, "google"), yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
+    if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; const geri = D ? await geriDeneOku(D) : null; return cevap({ ok: true, geri, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE, appleIptal: await appleOzet(env, D) }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", fren: frenSiniri(env) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, fiyat: await fiyatAnahtar(env, D), fiyatGoogle: await fiyatAnahtar(env, D, "google"), googleSatis: D ? await googleSatisOku(env, D) : null, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
     if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
     if (url.pathname.startsWith("/uye/basla/") && req.method === "GET") return uyeBasla(env, url, cevap);   // giriş sayfasına gönderir
     if (url.pathname.startsWith("/uye/donus/")) return uyeDonus(req, env, url, cevap, izinli);   // Google/Apple dönüşü (köken sağlayıcı)
