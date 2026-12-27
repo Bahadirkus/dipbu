@@ -32,7 +32,7 @@ import { bildirimUye } from "./bildirim.js";
 import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
-import { kombinVideoListe, kombinVideoIzle, kombinVideoDur } from "./kombin-video.js";
+import { kombinVideoListe, kombinVideoIzle, kombinVideoDur, kombinVideoKime } from "./kombin-video.js";
 import { guncellemeOku } from "./guncelleme.js";
 import { izlemeOzet } from "./izleme.js";
 import { gkYonetim } from "./manken.js";
@@ -420,6 +420,7 @@ export class Defter extends DurableObject {
   }
 
   // --- Yönetim: üye listesi (e-posta, ad ve giriş yolu Uye nesnesinden kopyalanır: girişte, eksikse yönetim listesi açılınca) ---
+  epostaKim(eposta) { const e = String(eposta || "").trim().toLowerCase(); return e ? this._q("SELECT kim FROM hesap WHERE uye = 1 AND kim LIKE 'u:%' AND lower(eposta) = ?", e).map(r => r.kim) : []; }   // aynı adresle Google ve Apple ayrı hesap olabilir
   bilgiYaz(kim, eposta, ad, saglayici) {
     this._q("UPDATE hesap SET eposta = ?, ad = ?, saglayici = ? WHERE kim = ?", String(eposta || "").slice(0, 120), String(ad || "").slice(0, 60), String(saglayici || "").slice(0, 10), kim);
     return true;
@@ -1101,7 +1102,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         return new Response(b, { headers: { "content-type": "video/mp4", "cache-control": "no-store", "access-control-allow-origin": izinli, vary: "Origin" } }); } }
       if (yol === "/hak/yonetim/kombinvideo" && req.method === "GET") return cevap(await kombinVideoListe(env, D), 200, izinli);   // günün kombin videoları (api/kombin-video.js)
       const g = await req.json().catch(() => ({}));
-      if (yol === "/hak/yonetim/kombinvideo" && req.method === "POST") { const r = await kombinVideoDur(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
+      if (yol === "/hak/yonetim/kombinvideo" && req.method === "POST") { const r = g.eposta !== undefined ? await kombinVideoKime(env, D, g.eposta, env.BILDIRIM ? env.BILDIRIM.get(env.BILDIRIM.idFromName("merkez")) : null) : await kombinVideoDur(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/gk" && req.method === "GET") return cevap(await gkYonetim(env), 200, izinli);   // günün kombinleri ve görsel denetimi (api/manken.js)
       if (yol === "/hak/yonetim/gkred" && req.method === "POST") { const r = await gkYonetim(env, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/magaza" && req.method === "POST") { const r = await magazaIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }

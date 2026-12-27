@@ -153,7 +153,7 @@
     s.src = "data/gunun-kombini.js?t=" + Date.now(); s.onload = s.onerror = son; document.head.appendChild(s); kvBak();
   }
   // --- Günün kombin videoları (api/kombin-video.js): paylaşılmadan önce izlenir, o gün için durdurulabilir. Video parolayla okunduğu için bellekten oynatılır ---
-  var KV = null, KVU = {};
+  var KV = null, KVU = {}, KVD = false;
   var kvCiz = function () { var e = $("kvideo"); if (e) e.innerHTML = kvYaz(); };
   function kvBak() { cagir("/kombinvideo").then(function (j) { KV = j; }).catch(function (x) { KV = { l: [], hata: x.message }; }).then(kvCiz); }
   function kvYaz() {
@@ -164,7 +164,8 @@
       return '<div class="kv"><h3>' + ad + '</h3><p class="alt ' + d[0] + '">' + d[1] + "</p>" +
         (u ? '<video src="' + u + '" controls playsinline preload="metadata" aria-label="' + ad + ' kombin videosu"></video>' : v.video ? '<button class="btn" data-kvizle="' + v.yuva + '">Videoyu izle</button>' : '<p class="not">' + (gecti ? "Bugün video hazırlanmadı." : "Video, saat " + v.saat + "'dan yaklaşık 80 dakika önce hazırlanır.") + "</p>") +
         (u ? '<a class="btn line mini" href="' + u + '" download="dipbu-' + KV.gun + "-" + v.yuva + '.mp4">İndir</a> ' : "") +
-        (gecti || !KV.acik ? "" : '<button class="btn line mini" data-kvdur="' + v.yuva + '" data-dur="' + (v.dur ? 0 : 1) + '">' + (v.dur ? "Yine paylaş" : "Bugün paylaşma") + "</button>") + "</div>"; }).join("") + '</div><p class="hata" id="kvhata" role="alert"></p>';
+        (gecti || !KV.acik ? "" : '<button class="btn line mini" data-kvdur="' + v.yuva + '" data-dur="' + (v.dur ? 0 : 1) + '">' + (v.dur ? "Yine paylaş" : "Bugün paylaşma") + "</button>") + "</div>"; }).join("") + "</div>" + (KV.kime && !KVD ? '<p class="not">Video hazır olunca telefonuna bildirim gelir. <button class="btn line mini" id="kvdeg">Hesabı değiştir</button></p>' :
+      '<div class="ayar"><label>Video hazır olunca bildirim gelsin<input id="kveposta" type="email" autocomplete="email" style="width:260px" placeholder="Uygulamadaki e-postan"></label><button class="btn" id="kvkime">Aç</button></div>') + '<p class="hata" id="kvhata" role="alert"></p>';
   }
   function kvIzle(t) {
     var y = t.dataset.kvizle, v = KV.l.filter(function (x) { return x.yuva === y; })[0]; t.disabled = true; t.textContent = "Yükleniyor…";
@@ -525,6 +526,8 @@
     else if (t.dataset.kbred) { n = t.dataset.kbred.split("|"); if (confirm("Bu kombin kalksın mı? Yerine yenisi kurulur.")) { t.disabled = true; cagir("/gkred", { gun: n[0], cins: n[1], anahtar: n[2] }).then(function (j) { KB = j; ciz(); }).catch(function (x) { $("kbhata").textContent = x.message; t.disabled = false; }); } }
     else if (t.dataset.kvizle) kvIzle(t);
     else if (t.dataset.kvdur) kvDur(t);
+    else if (t.id === "kvdeg") { KVD = true; kvCiz(); $("kveposta").focus(); }
+    else if (t.id === "kvkime") { t.disabled = true; $("kvhata").textContent = ""; cagir("/kombinvideo", { eposta: $("kveposta").value.trim() }).then(function (j) { KV = j; KVD = false; kvCiz(); alert("Telefonuna bir deneme bildirimi gönderildi."); }).catch(function (x) { t.disabled = false; $("kvhata").textContent = x.message; }); }
     else if (t.dataset.fac) { FU = FU === t.dataset.fac ? "" : t.dataset.fac; ciz(); }
     else if (t.dataset.fis) fiyatIslem(t);
     else if (t.id === "kekle") yap(t, "/kod", { ad: $("kad").value, jeton: $("kjeton").value, oran: $("koran").value }, "khata");

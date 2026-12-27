@@ -146,7 +146,8 @@ dialog .kpi{grid-template-columns:repeat(2,1fr)}
 @media (max-width:760px){.infl .kpi,.takip .kpi{grid-template-columns:1fr 1fr}.infl .kart:last-child,.takip .kart:last-child{grid-column:1/-1}.infl .kart b{font-size:20px}}
 .kvler{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;align-items:start}
 .kv{padding:14px;border:1px solid var(--line);border-radius:14px}
-.kv a.btn{display:inline-flex}
+.kv a.btn{display:inline-flex;align-items:center;text-decoration:none}
+#kvideo .ayar,#kvideo .kvler+.not{margin-top:16px}
 .kv h3{margin:0;font-size:15px}
 .kv p{margin:4px 0 12px}
 .kv video{display:block;width:100%;max-width:270px;aspect-ratio:9/16;margin:0 0 12px;border-radius:10px;background:var(--fog)}
