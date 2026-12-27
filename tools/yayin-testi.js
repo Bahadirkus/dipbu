@@ -3156,6 +3156,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       D.fnotificationReceived({ notification: { title: "Ucuzladı", body: "Gömlek", data: { yol: "#/kategoriler" } } }); await bekle(200);
       const b = ser[0] || {}; D.llocalNotificationActionPerformed({ notification: b }); await bekle(400);
       bak("android: açıkken gelen bildirim şerit olarak gösteriliyor, dokununca sayfası açılıyor", ser.length === 1 && b.title === "Ucuzladı" && b.channelId === "dipbu" && b.isExactNotification === false && /kategoriler/.test(t.w.location.href), JSON.stringify(ser) + " " + t.w.location.href);
+      // Fotoğraflı bildirim: aynı bildirime eklenir; eski pakette (işlev yokken) ve fotoğrafsızken yalnız yazı, hata yok
+      const fo = [], gel = async data => { ser.length = 0; D.fnotificationReceived({ notification: { title: "Fiyatı düştü", body: "Gömlek", data } }); await bekle(100); return ser[0] || {}; }, P = t.w.Capacitor.Plugins, G = "https://ktnimg2.mncdn.com/a.jpg";
+      const e1 = await gel({ g: G }); P.StoreCart = Object.assign(din("m"), { bildirimGorsel: async o => { fo.push(o); return { oldu: true }; } }); const e2 = await gel({ g: G }), e3 = await gel({}); P.StoreCart.bildirimGorsel = async () => { throw new Error("yok"); }; const e4 = await gel({ g: G }); delete P.StoreCart;
+      bak("android: açıkken gelen bildirime fotoğrafı eklenir, eklenemezse yazıyla kalır", [e1, e2, e3, e4].every(e => e.title === "Fiyatı düştü") && fo.length === 1 && fo[0].id === e2.id && fo[0].url === G, JSON.stringify(fo));
       bak("android satın alma ve bildirim: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
     } })();
     // Uygulamada satın alma: fiyat mağazadan, işlem sunucuya bildirilir, sunucu yazınca kapatılır; geri yükleme
