@@ -4549,7 +4549,7 @@
   /* iPhone'da klavye açılınca sayfa kısalmaz, görünen alan aşağı kayar: üstte duran başlık saatin altına giriyordu. Klavye açıkken o kadar aşağı alınır. */
   if (PLATFORM === "ios" && window.visualViewport) {
     const V = window.visualViewport, kok = document.documentElement; let son = 0, sira = 0, inis = 0;
-    const bak = () => { sira = 0; const a = document.activeElement, yaz = !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && V.scale < 1.02, y = yaz ? Math.max(0, Math.round(V.offsetTop)) : 0;
+    const bak = () => { sira = 0; const a = document.activeElement, yaz = !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && V.scale < 1.02, y = V.scale < 1.02 ? Math.max(0, Math.round(V.offsetTop)) : 0;   // yazma bitse de alan geri kayana kadar: başlık klavye kapanırken yerinden kopunca dokunuş arkadaki karta gidiyordu
       kok.classList.toggle("klavye-i", yaz && V.height < kok.clientHeight - 150);      // alttaki menü klavyenin üstünde, ekranın ortasında kalmasın
       /* AI yazma kutusu alttaki menünün üstünde duruyordu; menü görünmezken klavyeyle arasında o kadar boşluk kalıyordu (27 Aralık 2026). Yer ölçüsü değişmez,
          kutu yalnız görüntüde klavyenin 8 px üstüne gelir. iPhone'da klavye açıkken getBoundingClientRect görünen alanın üstünden ölçer: V.offsetTop
@@ -4560,7 +4560,7 @@
       if (y === son) return; son = y; kok.classList.toggle("kaymis", y > 0); kok.style.setProperty("--kay", y + "px"); };
     const iste = () => { if (!sira) sira = requestAnimationFrame(bak); };
     V.addEventListener("resize", iste); V.addEventListener("scroll", iste); addEventListener("scroll", iste, { passive: true });
-    document.addEventListener("focusin", iste); document.addEventListener("focusout", () => setTimeout(iste, 50));
+    document.addEventListener("focusin", iste); document.addEventListener("focusout", () => [50, 150, 300, 500, 800, 1200].forEach(t => setTimeout(iste, t)));   // iPhone kapanışın sonunu her zaman haber vermiyor
   }
   /* Fiyatlar. Uygulamada YALNIZCA mağazanın (App Store / Google Play) verdiği fiyat yazılır: çekilen tutar odur; gelene kadar "…" görünür.
      Sitede yönetimden girilip yürürlüğe giren fiyat (HAK.fiyat). İndirim (üstü çizili fiyat, yüzde, tarih) yalnızca sunucudaki indirimli
@@ -10657,10 +10657,12 @@
   }
   if (window.visualViewport) ["resize", "scroll"].forEach(o => visualViewport.addEventListener(o, toastYer));
   function toast(m, geriAl) {
-    const el = document.getElementById("toast"); el.textContent = m; el.classList.toggle("eylem", !!geriAl);
+    const el = document.getElementById("toast"); el.textContent = m; el.classList.toggle("eylem", !!geriAl); el.classList.remove("gider");
     if (geriAl) { const b = document.createElement("button"); b.type = "button"; b.className = "toast-geri"; b.textContent = "Geri al";
-      b.onclick = () => { clearTimeout(toastT); el.classList.remove("show", "eylem"); geriAl(); }; el.appendChild(b); }
-    toastYer(); el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show", "eylem"), geriAl ? 5000 : Math.max(2200, Math.min(6000, String(m).length * 55)));      // uzun yazı okunacak kadar durur
+      b.onclick = () => { clearTimeout(toastT); el.classList.remove("show", "eylem", "gider"); geriAl(); }; el.appendChild(b); }
+    toastYer(); el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => { el.classList.remove("show");
+      // "Geri al" kaybolurken basılırsa yine geri alır; dokunuş altındaki düğmeye geçmez
+      if (geriAl) { el.classList.add("gider"); toastT = setTimeout(() => el.classList.remove("gider", "eylem"), 700); } }, geriAl ? 5000 : Math.max(2200, Math.min(6000, String(m).length * 55)));      // uzun yazı okunacak kadar durur
   }
 
   /* ================= Uygulama (iOS/Android) ================= */

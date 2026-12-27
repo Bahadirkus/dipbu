@@ -2523,3 +2523,7 @@ html.klavye{--tabbar-h:0px}
 .duz .kb-bd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;text-decoration:none;font-size:16px;color:var(--ink);border-bottom:.5px solid var(--sep)}
 .duz .kb-bd b{font-weight:400;color:var(--muted)}
 .duz .pano-not{display:block;margin:0 0 14px;padding:0;border:0;background:none;color:var(--muted);font-size:13.5px}
+/* Kaybolan "Geri al" bildirimi hemen silinmez, yavaşça solar: geç basan da geri alır */
+.toast.gider{transition-duration:.6s;transform:translate(-50%,0)}
+/* Pencere açıkken bildirim üstte: alttaki düğmeleri (Şimdi değil, Tüm modelleri gör, Tamam) kapatmaz */
+body:has(.sheet-wrap.open) .toast{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto!important}
