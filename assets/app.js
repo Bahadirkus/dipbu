@@ -4447,7 +4447,7 @@
     const o = u === "plus_yillik" ? "plus_aylik" : "plus_yillik", A = degisir && ABONE && ABONE.urun === u ? ABONE : {}, gecis = A.sonraki === o && A.bitis > Date.now(), biter = A.yenilenir === false && A.bitis > Date.now();
     const satir = (ad, alt, sag, cls) => '<div class="jt-sec' + cls + '"><span><b>' + ad + "</b>" + (alt ? "<small>" + alt + "</small>" : "") + "</span>" + (sag ? "<b>" + sag + "</b>" : "") + "</div>";
     return '<div class="jt-secler">' + satir(PAKET_AD[u], "Mevcut paket" + (biter ? " · " + esc(tarihEkli(A.bitis)) + " bitiyor" : ""), "", " on") +
-      (degisir ? satir(PAKET_AD[o], gecis ? esc(tarihEkli(A.bitis)) + " bu pakete geçeceksin" : [indirimNot(o), o === "plus_yillik" ? yillikNot() : ""].filter(Boolean).join(" · "), fiyatHtml(o), "") : "") + "</div>" +
+      (degisir ? satir(PAKET_AD[o], gecis ? esc(tarihEkli(A.bitis)) + " bu pakete geçeceksin" : fiyatGelir(o) ? (o === "plus_yillik" ? FIYAT_ALT : "") : [indirimNot(o), o === "plus_yillik" ? yillikNot() : ""].filter(Boolean).join(" · "), fiyatHtml(o), "") : "") + "</div>" +
       (degisir ? (gecis ? "" : '<button class="btn line block" data-plus-degis="' + o + '">' + PAKET_AD[o] + " pakete geç</button>")
         : SATIN && yer !== PLATFORM ? "<p>Paketini " + (yer === "android" ? "Google Play'den" : "App Store'dan") + " aldın, değişikliği oradan yapabilirsin.</p>" : "");
   }
@@ -4458,11 +4458,12 @@
     o = o || {};
     const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
     const yakinda = acik && !NATIVE && magazaYok();   // sitede mağaza adresi yokken "Uygulamadan satın al" çıkmaz: fiyat listesi yerine tek satır
-    const fy = fiyatHtml, not = (u, ...l) => [indirimNot(u), ...l].filter(Boolean).join(" · ");
+    const fy = fiyatHtml, not = (u, ...l) => fiyatGelir(u) ? (l.length ? FIYAT_ALT : "") : [indirimNot(u), ...l].filter(Boolean).join(" · ");
     let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti." + (UYE || (H && H.uye) ? " Pazartesi " + HAFTA_HAK + " jeton yenilenecek." : ""))) + "</p>" : "") +
       '<div class="jt-bak"><h2 id="sheet-t">' + I.spark + "<span>" + esc(jetonYaz(H)) + " jeton</span></h2>" +
       (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + "</div>" +
-      '<p class="jt-ne">1 jeton = 1 Mankende gör, Kendinde gör ' + KENDINDE_JETON + " jeton</p>";
+      '<p class="jt-ne">1 jeton = 1 Mankende gör, Kendinde gör ' + KENDINDE_JETON + " jeton</p>" +
+      (acik && fiyatEksik() ? '<p class="jt-not jt-yok" role="status">Fiyatlar alınamadı. <button class="jt-link" data-fiyat-yeni>Yeniden dene</button></p>' : "");
     if (plus) {
       const yer = H.plusYer === "ios" || H.plusYer === "android" ? H.plusYer : PLATFORM;
       h += '<div class="jt-plus uye"><b>Dipbu Plus üyesisin</b>' + paketHtml(H, uyg && acik && yer === PLATFORM, yer) +
@@ -4496,14 +4497,14 @@
     const acik = !!((H && H.odeme) || o.odeme);
     if (SATIN && acik) { satinFiyatlar(); if (H && H.plusUrun) aboneOku().then(jetonCiz); }
     JETON_SONRA = o.sonra || null; jetonPencere.o = o;
-    openSheet(jetonHtml(o));
+    openSheet(jetonHtml(o)); satinIsaret();
     if (!NATIVE && acik && !window.DIPBU_UYGULAMA) uygLinkler(jetonCiz);   // mağaza adresleri gelince satın alma bölümü yeniden çizilir
     requestAnimationFrame(() => { const sh = document.querySelector("#sheet .sheet"); if (sh) { sh.tabIndex = -1; sh.focus(); } });   // ilk düğmede odak halkası olmasın
     if (o.bitti && acik) hakTeklifGoruldu({ teklif: 1, tur: "manken" });
     track("jeton_pencere", { bitti: o.bitti ? 1 : 0 });
   }
   // Açık jeton ekranını yerinde yenile (fiyatlar mağazadan gelince, bakiye değişince)
-  const jetonCiz = () => { const sh = document.querySelector("#sheet .sheet"); if (sh && sh.querySelector(".jt-s")) sh.innerHTML = '<div class="sheet-grab"></div>' + jetonHtml(jetonPencere.o); };
+  const jetonCiz = () => { const sh = document.querySelector("#sheet .sheet"); if (sh && sh.querySelector(".jt-s")) { sh.innerHTML = '<div class="sheet-grab"></div>' + jetonHtml(jetonPencere.o); satinIsaret(); } };
   function aiHakYenile() { const el = document.querySelector(".ai-hak"); if (el) el.outerHTML = aiHakHtml() || "<span hidden class=\"ai-hak\"></span>"; document.querySelectorAll(".jt-pill,.jt-yer").forEach(p => { p.outerHTML = jetonPill(); }); }
   async function hakCagir(yontem, yol, govde) {
     if (typeof fetch !== "function") return { hata: "Bağlantı kurulamadı.", ag: true };
@@ -4582,7 +4583,7 @@
     V.addEventListener("resize", iste); V.addEventListener("scroll", iste); addEventListener("scroll", iste, { passive: true });
     document.addEventListener("focusin", iste); document.addEventListener("focusout", () => setTimeout(iste, 50));
   }
-  /* Fiyatlar. Uygulamada YALNIZCA mağazanın (App Store / Google Play) verdiği fiyat yazılır: çekilen tutar odur; gelene kadar "…" görünür.
+  /* Fiyatlar. Uygulamada YALNIZCA mağazanın (App Store / Google Play) verdiği fiyat yazılır: çekilen tutar odur; gelene kadar yeri yükleniyor görünür.
      Sitede yönetimden girilip yürürlüğe giren fiyat (HAK.fiyat). İndirim (üstü çizili fiyat, yüzde, tarih) yalnızca sunucudaki indirimli
      fiyat ekrandaki fiyatla aynıysa gösterilir; yıllık ve jeton karşılaştırmaları ekrandaki fiyatlardan hesaplanır. */
   const FIYAT_ILK = { plus_aylik: 99.99, plus_yillik: 699.99, jeton_20: 49.99, jeton_40: 89.99, jeton_60: 119.99 }, FIYAT_MAGAZA = {};
@@ -4596,7 +4597,11 @@
   }
   const fiyatTL = u => /TL|₺|TRY/i.test(fiyatYazi(u));
   const indirimi = u => { const k = fiyatKayit(u); return k.eski > k.fiyat && k.bitis > Date.now() && fiyatTL(u) && Math.abs(fiyatSayi(fiyatYazi(u)) - k.fiyat) < .005 ? k : null; };
-  const fiyatHtml = u => { const k = indirimi(u); return (k ? '<s aria-label="Önceki fiyat ' + tlYazi(k.eski) + '">' + tlYazi(k.eski) + "</s> " : "") + esc(fiyatYazi(u) || "…"); };
+  // Mağazadan gelene kadar fiyatın ve altındaki satırın yerinde, aynı ölçüde parlayan boşluk durur (yerleşim zıplamaz); alınamazsa "–"
+  const FIYAT_BOS = '<i class="isk-b fy-b" role="img" aria-label="Fiyat yükleniyor"></i>', FIYAT_ALT = '<i class="isk-b fy-b fy-alt" aria-hidden="true"></i>';
+  const fiyatGelir = u => !!SATIN && !!fiyatSorgu && !FIYAT_MAGAZA[u];
+  const fiyatEksik = () => !!SATIN && !fiyatSorgu && Object.keys(FIYAT_ILK).some(u => !FIYAT_MAGAZA[u]);
+  const fiyatHtml = u => { if (fiyatGelir(u)) return FIYAT_BOS; const k = indirimi(u); return (k ? '<s aria-label="Önceki fiyat ' + tlYazi(k.eski) + '">' + tlYazi(k.eski) + "</s> " : "") + esc(fiyatYazi(u) || "–"); };
   const indirimNot = u => { const k = indirimi(u), g = t => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" });
     return k ? "%" + Math.floor((1 - k.fiyat / k.eski) * 100 + 1e-9) + " indirim, " + g(k.bas) + " – " + g(k.bitis) : ""; };
   const ucuzluk = (a, b) => a > 0 && b > 0 ? Math.floor((1 - a / b) * 100 + 1e-9) : 0;
@@ -4607,20 +4612,26 @@
   const jetonNot = (u, n) => { const x = ucuzluk(fiyatSayi(fiyatYazi(u)) / n, fiyatSayi(fiyatYazi("jeton_20")) / 20); return x > 0 ? "jetonu %" + x + " daha ucuz" : ""; };
   // Her ekran açılışında mağazaya yeniden sorulur: yönetimden değişen fiyat, uygulama kapatılıp açılmadan da görünsün (gelene kadar son bilinen fiyat durur)
   let fiyatSorgu = null;
+  const FIYAT_SURE = 10e3;   // mağaza bu sürede yanıt vermezse beklenmez, "Yeniden dene" çıkar; geç gelen fiyat yine yazılır
+  const fiyatCiz = () => { jetonCiz(); document.querySelectorAll(".hak-limit [data-satin] b").forEach(b => { b.innerHTML = fiyatHtml(b.closest("[data-satin]").dataset.satin); }); };
   function satinFiyatlar() {
     if (!SATIN) return Promise.resolve();
-    return fiyatSorgu || (fiyatSorgu = Promise.resolve().then(() => SATIN.urunler({ urunler: Object.keys(FIYAT_ILK) })).then(r => {
-      const l = ((r && r.urunler) || []).filter(u => FIYAT_ILK[u.urun] && u.fiyat), yeni = l.filter(u => FIYAT_MAGAZA[u.urun] !== u.fiyat); yeni.forEach(u => { FIYAT_MAGAZA[u.urun] = u.fiyat; });
-      fiyatSorgu = null;
-      if (yeni.length) { jetonCiz(); document.querySelectorAll(".hak-limit [data-satin] b").forEach(b => { b.innerHTML = fiyatHtml(b.closest("[data-satin]").dataset.satin); }); }
-    }).catch(() => { fiyatSorgu = null; }));
+    if (fiyatSorgu) return fiyatSorgu;
+    let sure, sorgu;
+    const bos = Object.keys(FIYAT_ILK).some(u => !FIYAT_MAGAZA[u]), al = Promise.resolve().then(() => SATIN.urunler({ urunler: Object.keys(FIYAT_ILK) })).then(r => {
+      const yeni = ((r && r.urunler) || []).filter(u => FIYAT_ILK[u.urun] && u.fiyat && FIYAT_MAGAZA[u.urun] !== u.fiyat); yeni.forEach(u => { FIYAT_MAGAZA[u.urun] = u.fiyat; });
+      return yeni.length;
+    }).catch(() => 0);
+    const bitti = n => { clearTimeout(sure); const surdu = fiyatSorgu === sorgu; if (surdu) fiyatSorgu = null; if (n || (surdu && bos)) fiyatCiz(); };
+    sorgu = fiyatSorgu = Promise.race([al, new Promise(r => { sure = setTimeout(r, FIYAT_SURE, -1); })]).then(n => { if (n < 0) { al.then(m => { if (m) fiyatCiz(); }); n = 0; } bitti(n); });
+    return sorgu;
   }
   function hakLimitHtml(L, sayfa) {
     L = L || {}; const T = L.teklif, kapat = sayfa ? '<button class="btn block ghost" data-close-sheet>Kapat</button>' : '<div class="kmb-dug"><button class="btn line" data-back="#/ai">Geri dön</button></div>';
     let h = '<div class="hak-limit" role="status"><p class="hak-l-b">' + esc(L.hata || "Jetonun bitti. Pazartesi yenilenir.") + "</p>" +
       '<p class="hak-l-a">Arama ve kombin kurmak ücretsiz.</p>' + (L.uyeOl && !UYE && uyelikAcik() ? girisDugmeleri() : "");
     if (!T || (!T.plus && !T.jeton)) return h + "</div>" + kapat;
-    if (SATIN) satinFiyatlar();
+    if (SATIN) { satinFiyatlar(); requestAnimationFrame(satinIsaret); }
     const dug = (urun, ad, cls) => '<button class="btn ' + cls + '" data-satin="' + urun + '"><span>' + ad + "</span><b>" + fiyatHtml(urun) + "</b></button>";
     if (T.plus) h += '<div class="hak-plus"><h3>Dipbu Plus</h3><ul><li>Her ay 100 jeton</li><li>Her kişin için avatar</li><li>Özel alarm: seçtiğin markada bedenin dip fiyata inince haber</li></ul>' +
       (SATIN ? '<div class="hak-fiyat">' + dug("plus_aylik", "Aylık", "accent") + dug("plus_yillik", "Yıllık", "line") + "</div>" : "") + "</div>";
@@ -4633,23 +4644,40 @@
   }
   // Ödeme ekranı gösterildi (ölçüm; aynı ekran için bir kez)
   function hakTeklifGoruldu(L) { if (!L || !L.teklif || L.gorundu) return; L.gorundu = 1; hakOlay("odeme_ekrani", { deger: L.tur === "manken" ? 1 : 2 }); }
-  let satinSuruyor = 0, satinKalan = false;   // satinKalan: ödemesi alındı ama sunucuya yazılamadı; internet gelince ve uygulamaya dönünce yeniden denenir
+  /* Satın alma sürerken basılan düğmede halka döner: mağazanın penceresi birkaç saniye geç açılabiliyor. O sırada ikinci basış yeni satın alma
+     başlatmaz. Pencere kapanınca, vazgeçince ya da hatada kalkar; mağaza hiç yanıt vermezse son adımdan SATIN_SURE sonra kendiliğinden bırakılır. */
+  const SATIN_SURE = 60e3;
+  let satinIs = null;   // { urun, sure }
+  const satinSuren = () => !!satinIs;
+  function satinIsaret() {
+    document.querySelectorAll("[data-satin],[data-plus-al],[data-plus-degis]").forEach(b => {
+      const v = !!satinIs && (b.dataset.satin || b.dataset.plusDegis || PLUS_SEC) === satinIs.urun; b.classList.toggle("aliniyor", v);
+      if (v) b.setAttribute("aria-busy", "true"); else b.removeAttribute("aria-busy");
+    });
+  }
+  function satinBitti(is) { if (!is) return; clearTimeout(is.sure); if (satinIs === is) { satinIs = null; satinIsaret(); } }
+  function satinAdim(is) { clearTimeout(is.sure); is.sure = setTimeout(satinBitti, SATIN_SURE, is); }
+  function satinBasla(urun) { if (satinIs) { satinIsaret(); return null; } const is = satinIs = { urun }; satinAdim(is); satinIsaret(); return is; }
+  // Hazırlık adımı yanıt vermezse satın alma beklemede kalmaz (null: okunamadı)
+  const enCok = (s, ms) => Promise.race([s, new Promise(r => setTimeout(r, ms, null))]);
+  let satinKalan = false;   // satinKalan: ödemesi alındı ama sunucuya yazılamadı; internet gelince ve uygulamaya dönünce yeniden denenir
   async function satinAl(urun) {
     if (!SATIN) { toast("Satın alma Dipbu uygulamasında yapılır."); return; }
-    if (Date.now() - satinSuruyor < 20e3) return; satinSuruyor = Date.now();   // çift dokunuş iki satın alma penceresi açmasın; mağaza yanıt vermezse 20 saniye sonra yine denenir
-    try { await satinAlis(urun); } finally { satinSuruyor = 0; }
+    const is = satinBasla(urun); if (!is) return;
+    try { await satinAlis(urun, is); } finally { satinBitti(is); }
   }
-  async function satinAlis(urun) {
+  async function satinAlis(urun, is) {
     if (!FIYAT_MAGAZA[urun]) { await satinFiyatlar(); if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; } }   // fiyatı görünmeyen ürün satılmaz
     // Bu telefondaki mağaza hesabının zaten aboneliği varsa mağaza yeniden satmaz ("Bu öğeye abonesiniz"): var olan abonelik bu Dipbu hesabında açılır.
     // Mağaza bitmiş aboneliği de bir süre verebilir: sunucu süresini bitmiş bulduysa satın almaya devam edilir
-    if (/^plus/.test(urun) && !(HAK && HAK.plus)) { const l = await sahipOku(); if (l && l.length && await satinEsle(l, "Dipbu Plus açıldı.") !== "bitti") return; }
+    if (/^plus/.test(urun) && !(HAK && HAK.plus)) { const l = await enCok(sahipOku(), 8000); if (l && l.length && await satinEsle(l, "Dipbu Plus açıldı.") !== "bitti") return; }
     // Dipbu'ya ulaşılamıyorsa (ağ süzgeci, kesinti) ödeme başlatılmaz: alınan para hesaba yazılamazdı
     const d = await Promise.race([hakCagir("GET", "/durum"), new Promise(r => setTimeout(r, 8000)).then(() => ({ ag: true }))]); if (d && d.ag) { toast("Şu an bağlanılamadı, ödeme alınmadı. Biraz sonra yeniden dene."); return; }
-    let r; try { r = await SATIN.satinAl({ urun }); }
+    if (satinIs !== is) return;   // hazırlık çok uzadı, düğme bırakıldı: sonradan kendiliğinden pencere açılmaz
+    satinAdim(is); let r; try { r = await SATIN.satinAl({ urun }); }
     catch (e) { const m = String((e && e.message) || e); toast(/iptal|cancel/i.test(m) ? "Satın alma yapılmadı." : "Satın alma tamamlanamadı. Biraz sonra yeniden dene."); return; }
     if (!r || !(r.islem || r.belirtec)) { if (r && r.bekliyor) toast("Satın alma onay bekliyor. Onaylanınca " + (/^plus/.test(urun) ? "Dipbu Plus açılacak." : "jetonun eklenecek.")); return; }
-    await satinBildir(Object.assign({ urun }, r), true);
+    if (satinIs === is) satinAdim(is); await satinBildir(Object.assign({ urun }, r), true);
   }
   // Mağazanın verdiği işlem Dipbu'ya bildirilir; sunucu mağazadan doğrulayıp hakkı yazar, sonra işlem kapatılır
   const satinSurer = new Set();   // aynı işlem aynı anda iki yerden bildirilmez (açılış denetimi ve sonradan gelen onay)
@@ -4706,20 +4734,20 @@
   /* Paket değiştirme (aylık ↔ yıllık). Mağaza kendi penceresinde onay ister. Apple aynı seviyedeki paketi dönem sonunda, Google hemen değiştirir:
      ne olduğu, satın almadan sonra mağazadan yeniden okunarak söylenir. */
   async function plusDegis(urun) {
-    if (!SATIN || Date.now() - satinSuruyor < 20e3) return; satinSuruyor = Date.now();
+    const is = SATIN && satinBasla(urun); if (!is) return;
     const mag = PLATFORM === "android" ? "Google Play" : "App Store";
     try {
       if (!FIYAT_MAGAZA[urun]) { toast("Fiyat mağazadan alınamadı. Biraz sonra yeniden dene."); return; }
-      const l = await sahipOku(); if (!l) { toast(mag + " aboneliğin okunamadı. Biraz sonra yeniden dene."); return; }
+      const l = await enCok(sahipOku(), 8000); if (!l) { toast(mag + " aboneliğin okunamadı. Biraz sonra yeniden dene."); return; }
       if (!l.length) { toast("Aboneliğin bu telefondaki " + mag + " hesabında değil. Aldığın hesaba geçip yeniden dene."); return; }   // yoksa ikinci abonelik başlardı
-      let r; try { r = await SATIN.satinAl({ urun }); } catch (e) { toast("Paket değiştirilemedi. Biraz sonra yeniden dene."); return; }
+      satinAdim(is); let r; try { r = await SATIN.satinAl({ urun }); } catch (e) { toast("Paket değiştirilemedi. Biraz sonra yeniden dene."); return; }
       if (r && r.bekliyor) { toast("Paket değişikliği onay bekliyor."); return; }
       if (!r || !(r.islem || r.belirtec)) return;
       const yazildi = await satinBildir(Object.assign({ urun }, r), false); await aboneOku(); jetonCiz();
       if (HAK && HAK.plusUrun === urun) toast(PAKET_AD[urun] + " pakete geçtin.");
       else if (ABONE && ABONE.sonraki === urun && ABONE.bitis) toast(tarihEkli(ABONE.bitis) + " " + PAKET_AD[urun].toLocaleLowerCase("tr-TR") + " pakete geçeceksin.");
       else if (!yazildi) toast("Değişiklik " + mag + "'" + (PLATFORM === "android" ? "de" : "da") + " yapıldı, Dipbu'da birazdan görünecek.");
-    } finally { satinSuruyor = 0; }
+    } finally { satinBitti(is); }
   }
   // Davet bağlantısı (dipbu.app/k/KOD): kupon bu cihazda saklanır; hesap açılınca hesaba bağlanır (ek hak yok)
   const davetKod = v => { const k = String(v || "").trim().toUpperCase(); return /^[A-Z0-9_-]{2,24}$/.test(k) ? k : ""; };
@@ -10362,7 +10390,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-ksduz],[data-ksarti],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-kutu],[data-sip-verdim],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-evet],[data-sip-hayir],[data-sip-sil],[data-sip-geri]";
+  const SEL = "[data-ksduz],[data-ksarti],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-kutu],[data-sip-verdim],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-fiyat-yeni],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-evet],[data-sip-hayir],[data-sip-sil],[data-sip-geri]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -10694,7 +10722,8 @@
     if (d.uyeGiris) { girisBaslat(d.uyeGiris); return; }
     if (d.uyeOl !== undefined) { uyeOlPencere(); return; }
     if (d.jeton !== undefined) { jetonPencere(); return; }
-    if (d.plusSec) { PLUS_SEC = d.plusSec; jetonCiz(); return; }
+    if (d.fiyatYeni !== undefined) { satinFiyatlar(); jetonCiz(); return; }
+    if (d.plusSec) { if (satinSuren()) return; PLUS_SEC = d.plusSec; jetonCiz(); return; }
     if (d.plusAl !== undefined) { satinAl(PLUS_SEC); return; }
     if (d.plusDegis) { plusDegis(d.plusDegis); return; }
     if (d.uygAl !== undefined) { closeSheet(); uygulamaPencere(""); return; }

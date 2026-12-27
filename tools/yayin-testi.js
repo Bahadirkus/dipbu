@@ -3195,13 +3195,39 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       let al = 0, var_ = false, liste = [{ urun: "jeton_20", fiyat: "₺59.99" }], hepsi; const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuSatin: { urunler: async () => { if (!var_) throw new Error("yok"); return { urunler: liste }; }, satinAl: async () => { al++; return { iptal: true }; }, bekleyenler: async () => ({ islemler: [] }) } } }; w.fetch = sahteFetch(w); });
       t.w.DIPBU_TEST.hak.kaydet(HAK0({ odeme: true })); t.w.DIPBU_TEST.hak.jeton(); await bekle(250); const y = t.d.getElementById("sheet").textContent.split("Dipbu Plus her dönemin")[0]; await tikla(t, '#sheet [data-satin="jeton_20"]', 300);
       const a0 = al, m = t.d.getElementById("toast").textContent; var_ = true; await tikla(t, '#sheet [data-satin="jeton_20"]', 300);
-      bak("fiyat: mağazadan gelmeden sayı yazılmaz ve satın alma açılmaz; gelince açılır", !/\d TL|NaN|undefined/.test(y) && /…/.test(y) && a0 === 0 && /Fiyat mağazadan alınamadı/.test(m) && al === 1 && /₺59\.99/.test(t.d.querySelector('#sheet [data-satin="jeton_20"]').textContent), [y.slice(0, 200), a0, m, al].join(" · "));
+      bak("fiyat: mağazadan gelmeden sayı yazılmaz ve satın alma açılmaz; gelince açılır", !/\d TL|NaN|undefined/.test(y) && /Fiyatlar alınamadı\. Yeniden dene/.test(y) && !/…/.test(y) && a0 === 0 && /Fiyat mağazadan alınamadı/.test(m) && al === 1 && /₺59\.99/.test(t.d.querySelector('#sheet [data-satin="jeton_20"]').textContent), [y.slice(0, 200), a0, m, al].join(" · "));
       hepsi = f => ["plus_aylik", "plus_yillik", "jeton_20", "jeton_40", "jeton_60"].map(urun => ({ urun, fiyat: f })); const oku = async f => { liste = hepsi(f); t.w.DIPBU_TEST.hak.jeton(); await bekle(250); return t.d.querySelector('#sheet [data-satin="jeton_20"]').textContent; };
       const f1 = await oku("₺49,99"), f2 = await oku("₺59,99");
       bak("fiyat: mağazada değişen fiyat, uygulama kapanmadan jeton ekranı yeniden açılınca görünür", /₺49,99/.test(f1) && /₺59,99/.test(f2) && !/₺49,99/.test(f2), f1 + " | " + f2);
       t.w.localStorage.setItem("ir-uye", JSON.stringify({ oturum: "oturum.imza", ad: "Ali", eposta: "", saglayici: "apple", surum: 1, taban: {}, at: Date.now() })); const uye = t.w.localStorage.getItem("ir-uye"); t.w.close();
       const t3 = await ac("/#/profil", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-uye", uye); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuSatin: { urunler: async () => ({ urunler: [] }), bekleyenler: async () => ({ islemler: [] }) } } }; w.fetch = sahteFetch(w); }); await bekle(500);
       bak("uygulama: girişliyken de profilde “Satın alımları geri yükle” var, bir kez", t3.d.querySelectorAll("#app [data-satin-geri]").length === 1 && !!t3.d.querySelector("#app [data-uye-cikis]"), t3.d.getElementById("app").textContent.slice(-300)); t3.w.close();
+    } })();
+    // Satın alma ekranında bekleme: fiyat gelene kadar yeri dolu, basılan düğmede halka; ikinci basış yeni satın alma açmaz, hiçbir durumda takılı kalmaz
+    await (async () => { {
+      let ver, al = [], bit, kir, sor = 0; const hepsi = ["plus_aylik", "plus_yillik", "jeton_20", "jeton_40", "jeton_60"].map((urun, i) => ({ urun, fiyat: ["99,99", "699,99", "49,99", "89,99", "119,99"][i] + " TL" }));
+      const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuSatin: { urunler: () => { sor++; return new Promise((r, x) => { ver = l => r({ urunler: l }); kir = x; }); },
+        satinAl: o => { al.push(o.urun); return new Promise((r, x) => { bit = v => v ? r(v) : x(new Error("ağ")); }); }, sahip: async () => ({ islemler: [] }), bitir: async () => {}, bekleyenler: async () => ({ islemler: [] }) } } }; w.fetch = sahteFetch(w); });
+      const D = t.w.DIPBU_TEST.hak, q = x => t.d.querySelector("#sheet " + x), bos = () => t.d.querySelectorAll("#sheet .fy-b").length, donen = () => [...t.d.querySelectorAll("#sheet .aliniyor")].map(b => b.dataset.satin || "plus").join();
+      const ol = async f => { for (let i = 0; i < 60 && !f(); i++) await bekle(50); return !!f(); };
+      D.kaydet(HAK0({ odeme: true })); D.jeton(); await bekle(150);
+      const b0 = bos(), y0 = q(".sheet").textContent; kir(new Error("yok")); await ol(() => !bos()); const b1 = bos(), yok = !!q("[data-fiyat-yeni]");
+      await tikla(t, "#sheet [data-fiyat-yeni]", 100); const b2 = bos(), s2 = sor; await ol(() => ver); ver(hepsi); await ol(() => !bos());
+      bak("fiyat beklerken: 5 fiyat ve 3 alt satırın yeri dolu, tutar yazmaz; alınamazsa “Yeniden dene”, gelince fiyatlar", b0 === 8 && !/\d,\d\d TL|…|–/.test(y0.split("Dipbu Plus her dönemin")[0]) && b1 === 0 && yok && b2 === 8 && s2 === 2 && !bos() && !q("[data-fiyat-yeni]") && /699,99 TL/.test(q(".sheet").textContent), [b0, b1, yok, b2, s2, bos()].join());
+      await tikla(t, '#sheet [data-satin="jeton_20"]', 1); const d0 = donen(), me = q('[data-satin="jeton_20"]').getAttribute("aria-busy"); await ol(() => al.length);
+      await tikla(t, '#sheet [data-satin="jeton_20"]', 50); await tikla(t, '#sheet [data-satin="jeton_60"]', 50); await tikla(t, "#sheet [data-plus-al]", 50); await tikla(t, '#sheet [data-plus-sec="plus_aylik"]', 50);
+      const a1 = al.join(), d1 = donen(); bit({ iptal: true }); await ol(() => !donen()); const d2 = donen();
+      bak("satın alma beklerken: basılan düğmede halka, ikinci basış yeni satın alma açmaz, vazgeçince kalkar", d0 === "jeton_20" && me === "true" && a1 === "jeton_20" && d1 === "jeton_20" && d2 === "" && !q("[aria-busy]") && !!q('[data-plus-sec="plus_yillik"].on'), [d0, me, a1, d1, d2].join(" | "));
+      await tikla(t, "#sheet [data-plus-al]", 1); const p0 = donen(); await ol(() => al.length > 1); D.jeton(); await bekle(100); const p1 = donen(); bit(null); await ol(() => !donen());
+      bak("satın alma beklerken: Plus düğmesinde halka, ekran yeniden açılınca sürer, hata olunca kalkar", p0 === "plus" && p1 === "plus" && !donen() && al.join() === "jeton_20,plus_yillik" && /Satın alma tamamlanamadı/.test(t.d.getElementById("toast").textContent), [p0, p1, donen(), al.join()].join(" | "));
+      const f = t.w.fetch; t.w.fetch = async () => { await bekle(100); throw new Error("internet yok"); }; await tikla(t, '#sheet [data-satin="jeton_40"]', 1); const n0 = donen(); await ol(() => !donen());
+      bak("satın alma beklerken: internet yoksa halka kalkar, satın alma açılmaz", n0 === "jeton_40" && !donen() && al.length === 2 && /ödeme alınmadı/.test(t.d.getElementById("toast").textContent), n0 + " | " + donen()); t.w.fetch = f;
+      // Mağaza hiç yanıt vermezse: süre dolunca düğme bırakılır; ilk pencerenin geç gelen cevabı yeni satın almanın halkasını kaldırmaz
+      const st = t.w.setTimeout; t.w.setTimeout = (fn, ms, ...a) => st.call(t.w, fn, ms === 60e3 ? 700 : ms, ...a);
+      await tikla(t, '#sheet [data-satin="jeton_40"]', 1); await ol(() => al.length > 2); const ilk = bit, k0 = donen(); await ol(() => !donen()); const k1 = donen(); t.w.setTimeout = st;
+      await tikla(t, '#sheet [data-satin="jeton_60"]', 1); await ol(() => al.length > 3); ilk({ iptal: true }); await bekle(100); const k2 = donen(); bit({ urun: "jeton_60", islem: "7" }); await ol(() => !q(".sheet") || t.d.getElementById("sheet").dataset.kapaniyor);
+      bak("satın alma beklerken: mağaza yanıt vermezse halka takılı kalmaz, geç cevap yenisini bozmaz, alınca ekran kapanır", k0 === "jeton_40" && k1 === "" && k2 === "jeton_60" && al.length === 4 && /jeton eklendi/.test(t.d.getElementById("toast").textContent), [k0, k1, k2, al.join()].join(" | "));
+      bak("satın alma beklerken: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
     } })();
     // Kupon kutusu iPhone ve Android uygulamasında profilde hep var; bağlantıyla gelen kupon saklıyken de durur, yazılan hediye kodu onu silmez
     await (async () => { {
