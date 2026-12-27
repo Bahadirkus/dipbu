@@ -4,7 +4,7 @@
    Gerekli: playwright-core, Chrome (KROM), ffmpeg (FFMPEG), python3 + numpy + Pillow. */
 "use strict";
 const fs = require("fs"), path = require("path"), S = require("./sec"), K = require("./kalip/video"), AYAR = require("./ayar"), { kayit } = require("./sayfa");
-const CIKTI = process.argv[2], SITE = "https://dipbu.app/data/", API = "https://dipbu-api.dipbu-app.workers.dev/manken", { SAATLI } = process.env;
+const CIKTI = process.argv[2], SITE = "https://dipbu.app/data/", SUNUCU = "https://dipbu-api.dipbu-app.workers.dev", API = SUNUCU + "/manken", { SAATLI } = process.env;
 const al = async (u, o = {}) => { let h; for (let i = 0; i < 3; i++) { try { const r = await fetch(u, { ...o, headers: { "user-agent": "Mozilla/5.0 (compatible; DipbuBot/1.0; +https://dipbu.app)", ...o.headers }, signal: AbortSignal.timeout(45e3) }); if (r.ok) return r; h = new Error(r.status + " " + u.slice(0, 120)); if (r.status < 500 && r.status !== 429) break; } catch (e) { h = e; } await new Promise(c => setTimeout(c, 2000 * (i + 1))); } throw h; };
 const oku = async f => { const w = {}; new Function("window", await (await al(SITE + f + "?v=" + Date.now())).text())(w); return w; };
 // Ürünün yayındaki katalog kaydı. Bütün parçaları okunup bulunamadıysa null; okunamadıysa hata (satıştan kalktı sanılmaz)
@@ -26,7 +26,10 @@ async function manken(G) {   // yalnızca hazır görsel (varsa: 1): üretim ba�
   const { chromium } = (() => { try { return require("playwright-core"); } catch (e) { return require("playwright"); } })();
   const simdi = Date.now(), gun = process.env.GUN || S.gunTR(simdi), hazir = [], iptal = []; let durum = {}, red = 0;
   if (process.env.DURUM && fs.existsSync(process.env.DURUM)) durum = JSON.parse(fs.readFileSync(process.env.DURUM, "utf8"));
-  const Y = S.yuvalar(gun, simdi, !SAATLI);
+  // Bahadir'in yönetim sayfasından durdurdukları (api/kombin-video.js): üretilmez, zamanlanmışsa geri çekilir. Liste okunamazsa hiçbir şey zamanlanmaz
+  const dur = SAATLI ? (await (await al(SUNUCU + "/sosyal.json?v=" + simdi)).json()).dur : []; if (!Array.isArray(dur)) throw new Error("durdurulanlar okunamadı");
+  for (const k of dur) { console.log(k + ": yönetimden durduruldu"); if (Object.keys(((durum.paket || {})[k] || {}).ag || {}).length) iptal.push(k); }
+  const Y = S.yuvalar(gun, simdi, !SAATLI).filter(y => !dur.includes(gun + "|" + y.yuva));
   if (!Y.length) console.log("şu an hazırlanacak gönderi yok");
   else {
     // Zamanlanmış video paylaşımdan önce bir kez daha bakılır: kombin ya da toplam değiştiyse yenisi üretilir, artık doğrulanamıyorsa zamanlanan geri çekilir (yayinla.js)

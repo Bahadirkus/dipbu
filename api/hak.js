@@ -32,6 +32,7 @@ import { bildirimUye } from "./bildirim.js";
 import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
+import { kombinVideoListe, kombinVideoIzle, kombinVideoDur } from "./kombin-video.js";
 import { guncellemeOku } from "./guncelleme.js";
 import { izlemeOzet } from "./izleme.js";
 import { gkYonetim } from "./manken.js";
@@ -1096,7 +1097,11 @@ export async function hakIstek(req, env, url, cevap, izinli) {
           kupon: r.kod || "", plus: !!r.plus, plusBitis: r.plus_bitis || 0, jeton: (r.jeton || 0) + (r.hediye || 0), sinirsiz: !!r.sinirsiz, inceleme: !!r.inceleme_hesap })) }, 200, izinli);
       }
       if (yol === "/hak/yonetim/magazalar" && req.method === "GET") return cevap(await magazaListe(env), 200, izinli);   // api/magaza.js
+      { const v = /^\/hak\/yonetim\/kombinvideo\/(kadin|erkek)\.mp4$/.exec(yol); if (v && req.method === "GET") { const b = await kombinVideoIzle(env, v[1]); if (!b) return cevap({ hata: "Video okunamadı." }, 404, izinli);
+        return new Response(b, { headers: { "content-type": "video/mp4", "cache-control": "no-store", "access-control-allow-origin": izinli, vary: "Origin" } }); } }
+      if (yol === "/hak/yonetim/kombinvideo" && req.method === "GET") return cevap(await kombinVideoListe(env, D), 200, izinli);   // günün kombin videoları (api/kombin-video.js)
       const g = await req.json().catch(() => ({}));
+      if (yol === "/hak/yonetim/kombinvideo" && req.method === "POST") { const r = await kombinVideoDur(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/gk" && req.method === "GET") return cevap(await gkYonetim(env), 200, izinli);   // günün kombinleri ve görsel denetimi (api/manken.js)
       if (yol === "/hak/yonetim/gkred" && req.method === "POST") { const r = await gkYonetim(env, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/magaza" && req.method === "POST") { const r = await magazaIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
