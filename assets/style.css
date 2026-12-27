@@ -2444,8 +2444,9 @@ html.klavye{--tabbar-h:0px}
 .pano-k .ks .pcard>*{order:0;margin-top:0;margin-bottom:0}
 .pano-k .ks .pimg,.pano-k .ks .isk-im{display:block;width:100%;height:112px;aspect-ratio:auto;margin:0 0 6px;border-radius:16px;overflow:hidden}
 .pano-k .ks .pimg img{width:100%;height:100%;object-fit:contain}
-.pano-k .ks .ks-tur{display:block;font-size:14.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pano-k .ks .ks-tur{display:block;max-width:100%;font-size:14.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pano-k .ks .pb{display:flex;gap:5px;font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pano-k .ks-ucuz{margin:2px 0 0;font-size:13px;font-weight:600;line-height:1.25;color:var(--ok)}
 .pano-k .ks .pn,.pano-k .ks .p-price s,.pano-k .ks .plike,.pano-k .ks .prs{display:none}
 .pano-k .ks .p-price{display:block;min-width:0;max-width:100%;margin:1px 0 0;overflow:hidden;white-space:normal}
 .pano-k .ks .p-price b{font-size:14.5px}

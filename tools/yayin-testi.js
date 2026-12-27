@@ -3655,6 +3655,21 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("bildirim (uygulama): aynı yerden kapanır; ikisi de kapanınca sunucudaki kayıt ve bildirim adresi silinir", i.kapat);
     bak("bildirim (uygulama): telefon izni kapalıysa anahtar açılmaz, ayarların yeri yazar", i.red);
     bak("bildirim (uygulama): dokununca ürün, kombin, kampanya sayfası ve özel alarm açılır", i.acKampanya && i.acUrun && i.acAlarm && i.acKombin, JSON.stringify(i));
+    /* "Kombin ucuzladı" bildirimi (Bahadır, 27 Aralık 2026): açılan kombinde yalnız kaydedildiğindekinden ucuz olan parça işaretli */
+    {
+      const D0 = new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8") + ";return window.DEALS")({}), sec = p => D0.find(x => x.s === "koton" && x.p === p && (x.g || []).includes("kadin") && x.now > 200 && !x.kd);
+      const L = ["gomlek", "pantolon", "canta"].map(p => sec(p) || D0.find(x => x.p === p && (x.g || []).includes("kadin") && x.now > 200)), eff = L.map(x => x.eff || x.now);
+      const dene = async f => { const a = await ac("/bildirimler", once(w => w.localStorage.setItem("ir-kombinler", JSON.stringify([{ id: "kbt1", t: "Ofis kombini", cins: "kadin", ortam: "gunluk", at: 5, slotlar: L.map((x, i) => ({ pc: { kategori: x.p, arama: "", renk: "", ana: true }, u: x.u, s: x.s, n: x.n, b: x.b, f: f[i] })) }]))));
+        for (let i = 0; i < 40 && !a.d.querySelector('[data-bil="2"]'); i++) await bekle(100); await tikla(a, '[data-bil="2"]', 900); await a.durul(); for (let i = 0; i < 80 && (a.d.querySelectorAll(".pano .ks:not(.bek) .pcard").length < 3 || a.d.querySelector(".pano .ks.bek")); i++) await bekle(100);
+        const ks = [...a.d.querySelectorAll(".pano .ks")], r = { u: ks.map(k => (k.querySelector(".pcard") || {}).dataset ? k.querySelector(".pcard").getAttribute("href") : ""), isaret: ks.map(k => (k.querySelector(".ks-ucuz") || {}).textContent || ""), not: /şu an ucuzlayan parça yok/.test((a.d.querySelector(".pano") || {}).textContent || ""), hata: a.hatalar.join(" · ") };
+        return { r, a }; };
+      const gercek = async () => { const t = await dene([1, 1, 1]), e = L.map(x => { const y = t.a.w.DEALS.find(z => z.u === x.u); return y.eff || y.now; }); return { t, e }; }, G = await gercek(), e = G.e;
+      bak("kombin ucuzladı bildirimi: ucuzlayan parça kalmadıysa işaret yok, tek satırla söyler", G.t.r.isaret.length === 3 && G.t.r.isaret.every(x => !x) && G.t.r.not && !G.t.r.hata, JSON.stringify([eff, e, G.t.r])); G.t.a.w.close();
+      const { r, a } = await dene([e[0] + 250, e[1], e[2] - 50]);
+      bak("kombin ucuzladı bildirimi: yalnız ucuzlayan parçada kaç TL ucuzladığı yazar", r.isaret.join("|") === "250 TL ucuzladı||" && !r.not && !r.hata, JSON.stringify(r));
+      // Ucuzlayan parça başka ürünle değiştirilince işaret kalkar
+      await tikla(a, '.pano [data-ksgec="0|1"]', 900); await a.durul(); bak("kombin: yerine başka ürün konan parçada ucuzladı yazmaz", !a.d.querySelector(".pano .ks-ucuz") && !/şu an ucuzlayan parça yok/.test(a.d.querySelector(".pano").textContent), (a.d.querySelector(".pano") || {}).textContent.slice(0, 200)); a.w.close();
+    }
     /* İlk açılış: önce kendi ekranımız, telefonun izin sorusu ancak "Devam"dan sonra. "Şimdi değil" diyene ilk favoride bir kez daha
        sorulur; kampanya kapalı gelir ve onay metni görünmeden açılmaz. Telefon izni kapalıysa ya da başka sayfadaysa ekran çıkmaz. */
     const ilk = async (izin, yap, yol, st) => {
