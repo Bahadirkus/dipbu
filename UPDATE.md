@@ -92,3 +92,9 @@ Sitede her sayfanın kendi adresi ve kendi HTML dosyası vardır (dipbu.app/kupo
 - Yeni mağaza türü `html` (tools/collect.js → `htmlList`): ürün JSON'u olmayan, ürünlerini sayfanın kendi HTML'inde yayınlayan mağazalar için. Kart bloğundan bağlantı ve iki fiyat (`reLink`, `reOld`, `reNew`), ad/görsel/cinsiyet ise sayfadaki schema.org ItemList verisinden okunur; biri eksikse ürün alınmaz. Bu mağazalarda beden ve stok bilgisi yoktur, uygulama içi otomatik sepet çalışmaz (o yol yalnızca Akinon mağazaları için).
 - Calvin Klein eklendi (tr.calvinklein.com, "Seçili Ürünlerde Sezon Sonu İndirimi"). `data/campaigns.js` içindeki BRANDS listesine de eklendi — kampanya işini yapan gece görevi bu markayı silmemeli.
 - Vakko (outlet) ve Swarovski (outlet) eklendi. Bu iki mağaza ürün listesini sunucuda boş gönderir; `tools/scrape/dom.js` onları Playwright ile gerçek tarayıcıda açıp okur ve `tools/scrape/dom-rows.json` dosyasına yazar (depoya girmez). `run.js` bu dosyayı yalnızca 2 saatten yeniyse kullanır: eski fiyat gösterilmesindense mağaza atlanır. BRANDS listesindeki `vakko` ve `swarovski` da silinmemeli.
+
+## Depo gizliyken
+- Worker depodaki dosyaları anahtarla okur (`api/guncelleme.js` `depoOku`). `GITHUB_ANAHTAR` yalnız bu depoda "Actions: Read and write" ve "Contents: Read-only" yetkili olmalı. Contents yetkisi yoksa ve depo gizliyse yayın denetimi, mağaza izleme ve mağaza ekleme veriyi okuyamaz.
+- Yönetim sayfası iş durumlarını Worker'dan alır (`/hak/yonetim/isler`), GitHub'a kendisi sormaz.
+- GitHub Pages yedeği yalnız depo herkese açıkken yayınlanır (`yayin.yml`); site Cloudflare'den sunulur.
+- GitHub makinesi gizli depoda 2 çekirdek ve 8 GB (açıkken 4 ve 16). Testler günlükte "en çok bellek" yazar.

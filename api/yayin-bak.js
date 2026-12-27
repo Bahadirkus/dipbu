@@ -4,7 +4,7 @@
      4) bir mağazanın gösterilen ürünleri birden en az üçte bir azaldı (tools/feed/pencere.js azalan)
    Yeni fiyatlar ana dalda bekliyor ve süren yayın yoksa yayın yeniden başlatılır: son denemeden en az 25 dakika sonra, aynı fiyatlar için en çok 5 kez.
    Testler yine geçmek zorundadır. (24 Aralık 2026: saate bağlı bir test 00:29 yayınını iki kez durdurdu, Koton'da biten %50 indirim canlıda kaldı.) */
-import { donem } from "./guncelleme.js";
+import { donem, depoOku } from "./guncelleme.js";
 const DK = 60e3, DEPO = "Bahadirkus/dipbu", API = "https://api.github.com/repos/" + DEPO + "/actions/";
 const BITTI = "Canlıdaki site çalışıyor. Ayrıntı yönetim sayfasında.";
 export async function yayinBak(env, D, gonder, haber = false, simdi = Date.now(), cek = fetch) {
@@ -13,7 +13,7 @@ export async function yayinBak(env, D, gonder, haber = false, simdi = Date.now()
   E.bak = simdi; const yaz = () => D.ayarYaz("yayinBak", JSON.stringify(E)); await yaz();
   const bas = { accept: "application/vnd.github+json", "user-agent": "dipbu-api" }; if (env.GITHUB_ANAHTAR) bas.authorization = "Bearer " + String(env.GITHUB_ANAHTAR).trim();
   const al = (u, h) => cek(u, h ? { headers: h } : {}).then(r => r.ok ? r.json() : null).catch(() => null);
-  const [ana, canli, j] = await Promise.all([al("https://raw.githubusercontent.com/" + DEPO + "/main/data/yenileme.json?t=" + simdi), al("https://dipbu.app/data/yenileme.json?t=" + simdi), al(API + "workflows/yayin.yml/runs?branch=main&per_page=5", bas)]);
+  const [ana, canli, j] = await Promise.all([depoOku(env, "main", "data/yenileme.json", simdi, cek), al("https://dipbu.app/data/yenileme.json?t=" + simdi), al(API + "workflows/yayin.yml/runs?branch=main&per_page=5", bas)]);
   const isler = ((j && j.workflow_runs) || []).filter(r => r.conclusion !== "cancelled"), son = isler[0], surer = isler.some(r => r.status !== "completed");
   const a = Date.parse((ana && ana.at) || ""), c = Date.parse((canli && canli.at) || ""), bekler = !!(a && c && a > c);
   const kalanAd = r => bekler && r.event === "workflow_dispatch" ? "veri:" + ana.at : "is:" + r.id;   // aynı fiyatların yinelenen denemeleri tek haber

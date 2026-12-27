@@ -36,7 +36,7 @@ r = await dene("elle", "12:24:30", { sayi: 15 }); bak("günlük sınır: elle de
 // --- Worker ---
 const kur = () => { const A = {}, S = { yen: null, isler: [], kod: 204, istek: [] };
   const D = { ayarOku: async k => A[k] || "", ayarYaz: async (k, v) => { A[k] = v; } };
-  const cek = async (u, i) => { S.istek.push([u, i]); if (S.kopuk) throw 0; if (u.includes("raw.github")) return S.yen ? Response.json(S.yen) : new Response("", { status: 404 });
+  const cek = async (u, i) => { S.istek.push([u, i]); if (S.kopuk) throw 0; if (/raw\.github|\/contents\//.test(u)) return S.yen ? Response.json(S.yen) : new Response("", { status: 404 });
     if (u.includes("/runs")) return Response.json({ workflow_runs: S.isler }); return new Response(null, { status: S.kod, headers: { "github-authentication-token-expiration": "2027-12-20 10:00:00 UTC" } }); };
   return { S, A, tik: (s, env = { GITHUB_ANAHTAR: "gizli-deger" }) => W.guncellemeTik(env, D, T(GUN + s), cek), n: () => S.istek.filter(x => x[0].endsWith("/dispatches")) }; };
 let k = kur(); await k.tik("12:07:05"); bak("12:07'de iş başlatmaz (yalnız anahtar sınavı, olmayan dal)", k.n().every(x => JSON.parse(x[1].body).ref.includes("dal-yok"))); k = kur();
@@ -109,11 +109,20 @@ k = kur(); await k.tik("18:07:05", {}); bak("anahtar yoksa sınav da yok", !k.S.
   g = gk(); g.S.isler = [is("03:07:05", "completed", "success")]; const s1 = await g.tik("04:37:00"); bak("gece: tam okuma bittiyse durur", s1.tamam && g.S.bas === 0);
   g = gk(); g.S.kopuk = 1; await g.tik("03:07:00"); g.S.kopuk = 0; await g.tik("03:24:00"); bak("gece: GitHub'a ulaşılamazsa sonraki uyanışta başlatır", g.S.bas === 1); }
 
+// --- Depo okuması (depo gizliyken anahtarla) ve yönetimdeki iş durumları ---
+{ const l = [], ag = kod => async (u, i) => { l.push([u, (i.headers || {}).authorization || ""]); return u.includes("/contents/") ? (kod === 200 ? Response.json({ yol: "anahtar" }) : new Response("", { status: kod })) : Response.json({ yol: "acik" }); }, env = { GITHUB_ANAHTAR: " gizli-deger\n" };
+  let j = await W.depoOku(env, "sosyal", "durum.json", 1, ag(200)); bak("depo: anahtarla, doğru daldan okunur", j.yol === "anahtar" && l.length === 1 && l[0][0].endsWith("/contents/durum.json?ref=sosyal") && l[0][1] === "Bearer gizli-deger", l);
+  l.length = 0; j = await W.depoOku(env, "main", "a.json", 1, ag(403)); bak("depo: anahtarın yetkisi yoksa eski yol, anahtar oraya gönderilmez", j.yol === "acik" && l.length === 2 && !l[1][1], l);
+  l.length = 0; j = await W.depoOku({}, "main", "a.json", 1, ag(200)); bak("depo: anahtar yoksa eski yol", j.yol === "acik" && l.length === 1);
+  bak("depo: ulaşılamazsa boş döner", (await W.depoOku(env, "main", "a.json", 1, async () => { throw 0; })) === null);
+  const is = await W.islerOku(env, async u => u.includes("feed.yml") ? new Response("", { status: 500 }) : Response.json({ workflow_runs: [{ status: u.includes("api.yml") ? "queued" : "completed", conclusion: "success", created_at: "2026-12-28T00:00:00Z", html_url: "u" }] }));
+  bak("işler: durum, süren iş ve alınamayan ayrılır", is["yayin.yml"].s === "success" && is["api.yml"].s === "suruyor" && is["feed.yml"] === null && Object.keys(await W.islerOku({})).length === 0, is); }
+
 // --- Yayın durdu mu (api/yayin-bak.js) ---
-const YB = await import("data:text/javascript;base64," + Buffer.from(fs.readFileSync(new URL("../../api/yayin-bak.js", import.meta.url), "utf8").replace(/import \{ donem \}[^\n]*/, "const donem = " + W.donem.toString().replace(/SAAT/g, "3600e3") + ";")).toString("base64"));
+const YB = await import("data:text/javascript;base64," + Buffer.from(fs.readFileSync(new URL("../../api/yayin-bak.js", import.meta.url), "utf8").replace(/import \{ donem, depoOku \}[^\n]*/, "const donem = " + W.donem.toString().replace(/SAAT/g, "3600e3") + "; " + W.depoOku.toString())).toString("base64"));
 const yb = () => { const A = {}, S = { ana: { donem: new Date(D0).toISOString(), at: new Date(T(GUN + "12:26:00")).toISOString() }, isler: [], jobs: [], gitti: [], n: 0 }; S.canli = S.ana;
   const D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; } };
-  const cek = async (u, i) => { S.n++; if (S.kopuk) throw 0; if (i && i.method === "POST") { if (u.includes("yayin.yml/dispatches") && JSON.parse(i.body).ref === "main") S.bas = (S.bas || 0) + 1; return new Response(null, { status: 204 }); } return Response.json(u.includes("raw.github") ? S.ana : u.includes("dipbu.app") ? S.canli : u.includes("/jobs") ? { jobs: S.jobs } : { workflow_runs: S.isler }); };
+  const cek = async (u, i) => { S.n++; if (S.kopuk) throw 0; if (i && i.method === "POST") { if (u.includes("yayin.yml/dispatches") && JSON.parse(i.body).ref === "main") S.bas = (S.bas || 0) + 1; return new Response(null, { status: 204 }); } return Response.json(/raw\.github|\/contents\//.test(u) ? S.ana : u.includes("dipbu.app") ? S.canli : u.includes("/jobs") ? { jobs: S.jobs } : { workflow_runs: S.isler }); };
   return { S, bak: (s, haber) => YB.yayinBak({ GITHUB_ANAHTAR: "gizli-deger" }, D, async o => { S.gitti.push(o); return { ok: true }; }, haber, T(GUN + s), cek) }; };
 let y = yb(); y.S.isler = [{ id: 1, status: "completed", conclusion: "success" }]; await y.bak("14:37:00"); bak("yayın: her şey yolundaysa haber yok", !y.S.gitti.length, y.S.gitti);
 y.S.isler.unshift({ id: 2, status: "completed", conclusion: "failure" }); await y.bak("15:07:00"); await y.bak("15:37:00"); bak("yayın: kalan yayın tek kez haber verilir", y.S.gitti.length === 1 && y.S.gitti[0].baslik === "Site yayını durdu", y.S.gitti);

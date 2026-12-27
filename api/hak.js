@@ -33,7 +33,7 @@ import { DurableObject } from "cloudflare:workers";
 import { oturumOku } from "./uye.js";
 import { yonetimRet } from "./yonetim.js";
 import { kombinVideoListe, kombinVideoIzle, kombinVideoDur, kombinVideoKime } from "./kombin-video.js";
-import { guncellemeOku } from "./guncelleme.js";
+import { guncellemeOku, islerOku } from "./guncelleme.js";
 import { izlemeOzet } from "./izleme.js";
 import { gkYonetim } from "./manken.js";
 import { magazaListe, magazaIstek } from "./magaza.js";
@@ -1154,6 +1154,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         return cevap({ at: Date.now(), uyeler: liste.map(r => ({ eposta: r.eposta || "", ad: r.ad || "", saglayici: r.saglayici || r.kim.slice(2).split(":")[0], olusturma: r.olusturma || 0, son: r.son || 0,
           kupon: r.kod || "", plus: !!r.plus, plusBitis: r.plus_bitis || 0, jeton: (r.jeton || 0) + (r.hediye || 0), sinirsiz: !!r.sinirsiz, inceleme: !!r.inceleme_hesap })) }, 200, izinli);
       }
+      if (yol === "/hak/yonetim/isler" && req.method === "GET") return cevap(await islerOku(env), 200, izinli);   // api/guncelleme.js
       if (yol === "/hak/yonetim/magazalar" && req.method === "GET") return cevap(await magazaListe(env), 200, izinli);   // api/magaza.js
       { const v = /^\/hak\/yonetim\/kombinvideo\/(kadin|erkek)\.mp4$/.exec(yol); if (v && req.method === "GET") { const b = await kombinVideoIzle(env, v[1]); if (!b) return cevap({ hata: "Video okunamadı." }, 404, izinli);
         return new Response(b, { headers: { "content-type": "video/mp4", "cache-control": "no-store", "access-control-allow-origin": izinli, vary: "Origin" } }); } }

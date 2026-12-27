@@ -5,8 +5,8 @@
      POST /hak/yonetim/kombinvideo { yuva, dur }  → bugün paylaşma / yine paylaş
      POST /hak/yonetim/kombinvideo { eposta }     → "video hazır" bildirimi bu hesabın telefonuna gider; hemen bir deneme gönderilir, ulaşmazsa kaydedilmez ("sosyalKime"; e-posta saklanmaz)
    Durdurulan yuvalar GET /sosyal.json'dadır; tools/sosyal/uret.js her çalışmada okur, okuyamazsa hiçbir şey zamanlamaz. "sosyalDur" ayarı. */
-import { SOSYAL_ACIK, SOSYAL_SAAT, sosyalBaslat, videoBul, videoIndir } from "./guncelleme.js";
-const KAYIT = "https://raw.githubusercontent.com/Bahadirkus/dipbu/sosyal/durum.json", trGun = t => new Date(t + 108e5).toISOString().slice(0, 10);
+import { SOSYAL_ACIK, SOSYAL_SAAT, sosyalBaslat, videoBul, videoIndir, depoOku } from "./guncelleme.js";
+const trGun = t => new Date(t + 108e5).toISOString().slice(0, 10);
 const an = (gun, saat) => Date.parse(gun + "T" + saat + ":00+03:00");
 export async function durOku(D, simdi = Date.now()) { let l = []; try { l = JSON.parse(await D.ayarOku("sosyalDur")) || []; } catch (e) {} return l.filter(k => k.slice(0, 10) >= trGun(simdi)); }
 async function kimOku(D) { try { const l = JSON.parse(await D.ayarOku("sosyalKime")); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
@@ -18,7 +18,7 @@ export async function kombinVideoKime(env, D, eposta, B, cek = fetch) {
   await D.ayarYaz("sosyalKime", JSON.stringify(kim)); return kombinVideoListe(env, D, Date.now(), cek);
 }
 export async function kombinVideoListe(env, D, simdi = Date.now(), cek = fetch, acik = SOSYAL_ACIK) {
-  const gun = trGun(simdi), dur = await durOku(D, simdi), kayit = acik ? await cek(KAYIT + "?t=" + simdi, { headers: { "user-agent": "dipbu-api" } }).then(r => r.ok ? r.json() : {}).catch(() => ({})) : {};
+  const gun = trGun(simdi), dur = await durOku(D, simdi), kayit = (acik && await depoOku(env, "sosyal", "durum.json", simdi, cek)) || {};
   return { gun, acik, kime: (await kimOku(D)).length > 0, l: await Promise.all(Object.entries(SOSYAL_SAAT).map(async ([yuva, saat]) => { const v = await videoBul(env, gun, yuva, cek).catch(() => null), k = gun + "|" + yuva, ag = ((kayit.paket || {})[k] || {}).ag || {};
     return { yuva, saat, kalan: Math.round((an(gun, saat) - simdi) / 6e4), video: v ? v.id : 0, t: v ? v.t : 0, dur: dur.includes(k), hazir: Object.keys(ag).length >= 2 }; })) };
 }

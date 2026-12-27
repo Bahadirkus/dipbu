@@ -36,7 +36,7 @@ jobs:
           V=0
           CANLI=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/yayin.yml/runs?branch=main&status=success&per_page=1" -q '.workflow_runs[0].head_sha' || true)
           echo "canlıdaki: $CANLI"
-          if [ -n "$CANLI" ] && git clone -q --bare --filter=blob:none --depth 200 --branch main "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/gecmis"; then
+          if [ -n "$CANLI" ] && git clone -q --bare --filter=blob:none --depth 200 --branch main "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/gecmis"; then
             V=$(node tools/yayin-kapisi.js "$RUNNER_TEMP/gecmis" "$CANLI" "$GITHUB_SHA")
           fi
           echo "yalnız veri: $V"; echo "veri=$V" >> "$GITHUB_OUTPUT"
@@ -75,8 +75,9 @@ jobs:
         run: node tools/build-ilk.js
       # Telefondaki eski paketlerin kodu: test, bugünün listesini onunla da açar (tools/eski-surum.js)
       - name: Eski uygulama sürümlerini al
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          for i in 1 2 3; do node tools/eski-surum.js "https://github.com/$GITHUB_REPOSITORY" tools/eski && exit 0; sleep $((i * 5)); done
+          for i in 1 2 3; do node tools/eski-surum.js "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" tools/eski && exit 0; sleep $((i * 5)); done
           echo "::warning::Eski sürümler alınamadı, bu yayında denenmeyecek"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }

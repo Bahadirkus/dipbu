@@ -5,6 +5,13 @@
    Gizli değişken GITHUB_ANAHTAR: yalnızca bu depoda "Actions: Read and write" yetkili anahtar. Yoksa hiçbir şey başlatılmaz.
    Durum Defter'in ayar tablosunda ("guncelleme"); yönetim sayfası gösterir. Anahtar hiçbir yere yazılmaz. */
 const SAAT = 3600e3, DEPO = "Bahadirkus/dipbu", IS = "https://api.github.com/repos/" + DEPO + "/actions/workflows/feed.yml";
+/* Depodaki bir dosya (JSON). Depo gizliyken yalnız anahtarla okunur (GITHUB_ANAHTAR: "Contents: Read-only"). Anahtarın bu yetkisi yoksa depo herkese
+   açıkken eskisi gibi kimliksiz okunur. Okunamazsa null. */
+export async function depoOku(env, dal, yol, simdi = Date.now(), cek = fetch) {
+  const depo = "Bahadirkus/dipbu", al = (u, headers) => cek(u, { headers, signal: AbortSignal.timeout(20e3) }).then(r => r.ok ? r.json() : null).catch(() => null), a = env && env.GITHUB_ANAHTAR && String(env.GITHUB_ANAHTAR).trim();
+  const j = a ? await al("https://api.github.com/repos/" + depo + "/contents/" + yol + "?ref=" + dal, { authorization: "Bearer " + a, accept: "application/vnd.github.raw+json", "user-agent": "dipbu-api", "x-github-api-version": "2022-11-28" }) : null;
+  return j || al("https://raw.githubusercontent.com/" + depo + "/" + dal + "/" + yol + "?t=" + simdi, { "user-agent": "dipbu-api" });
+}
 export const EN_COK = 3;
 export const donem = t => Math.floor((t - 9 * SAAT) / (12 * SAAT)) * 12 * SAAT + 9 * SAAT;   // tools/feed/pencere.js ile AYNI
 export async function guncellemeOku(D) { try { return JSON.parse(await D.ayarOku("guncelleme")) || {}; } catch (e) { return {}; } }
@@ -32,7 +39,7 @@ export async function guncellemeTik(env, D, simdi = Date.now(), cek = fetch) {
   if (!env.GITHUB_ANAHTAR) return yaz({ hata: "anahtar yok" });
   const bas = baslik(env);
   try {
-    const y = await cek("https://raw.githubusercontent.com/" + DEPO + "/main/data/yenileme.json?t=" + simdi).then(r => r.ok ? r.json() : null).catch(() => null);
+    const y = await depoOku(env, "main", "data/yenileme.json", simdi, cek);
     if (y && Date.parse(y.donem || "") >= d) return yaz({ tamam: simdi, hata: "" });
     if (S.n >= EN_COK) return S;
     if (S.n) {   // önceki deneme sürüyorsa beklenir
@@ -44,6 +51,13 @@ export async function guncellemeTik(env, D, simdi = Date.now(), cek = fetch) {
     if (!r.ok) return yaz({ hata: RET(r.status) ? "anahtar geçersiz" : "GitHub HTTP " + r.status });
     return yaz({ n: S.n + 1, hata: "", bitis: b, ilk: S.ilk || simdi });
   } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
+}
+/* Yönetim sayfasındaki "Otomatik işler": son çalışmaların durumu. Sayfa GitHub'a kendisi soramaz (depo gizli). → { "yayin.yml": { t, s, u } | null, … } */
+export const ISLER = ["yayin.yml", "feed.yml", "beden.yml", "api.yml"];
+export async function islerOku(env, cek = fetch) {
+  if (!env.GITHUB_ANAHTAR) return {};
+  return Object.fromEntries(await Promise.all(ISLER.map(async f => { const j = await cek("https://api.github.com/repos/" + DEPO + "/actions/workflows/" + f + "/runs?branch=main&per_page=1", { headers: baslik(env) }).then(r => r.ok ? r.json() : null).catch(() => null), r = j && (j.workflow_runs || [])[0];
+    return [f, r ? { t: Date.parse(r.run_started_at || r.created_at), s: r.status === "completed" ? r.conclusion : "suruyor", u: r.html_url } : null]; })));
 }
 /* Gece sayfa okuması (beden.yml): GitHub zamanlaması 22 Aralık'ta 6 saat geç başladığı için bunu da Worker başlatır. TR 03:07'den 09:00'a kadar her
    uyanışta bakılır: o gün tam okuma bitmediyse ve süren okuma yoksa başlatılır, günde en çok 2 kez. Hızlı okuma ("(hızlı)") tam okuma sayılmaz.
