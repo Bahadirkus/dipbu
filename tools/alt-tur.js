@@ -5,6 +5,8 @@
    - Eşleşme kelime sınırıyla yapılır (ad küçük harfe ve Türkçe harfler sadeleştirilip harf/rakam dışı her şey boşluk yapılır,
      sonra \b...\b): "kot" "kotlin"de, "bot" "botanik"te, "sal" "salopet"te tutmaz. Türkçe ek alan sözcükler (çantası, kolyesi)
      desende açıkça yazılır.
+   - Sözcük ürünün kendisini değil bir ayrıntısını anlatıyorsa tür sayılmaz: "Ceket Gömlek Yaka", "Peluş Yaka Mont", "Kemer Detaylı Eldiven",
+     "Babet Görünümlü Spor Ayakkabı" (27 Aralık 2026 taraması).
    - Bir ürün en çok bir türe girer: liste sırasıyla ilk uyan tür ("Jean Şort" → Şort, "Şişme Yelek" → Yelek).
    - Bir tür ancak o kategoride en az ALT_EN_AZ ürünü varsa çip olur; kategori başına en çok ALT_EN_COK çip. Elenen türün
      ürünleri kalan türlere yeniden dağıtılır (sabit noktaya kadar). En az 2 tür çıkmayan kategoride çip satırı hiç yoktur.
@@ -16,11 +18,12 @@ const ALT_EN_AZ = 20, ALT_EN_COK = 8;
 const duz = s2 => String(s2).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, " ");
 const ALT = {
   // v165'te var olan üç kategori (sabit: sıra ve desenler değişmedi)
-  taki: { sabit: true, l: [["saat", "Saat", { test: t => /\bkol saati\b/.test(t) || (/\bsaat(i)?\b/.test(t) && !/\b(kordon|kayis)/.test(t)) }], ["kolye", "Kolye", /\bkolye\b/], ["kupe", "Küpe", /\bkupe\b/], ["bileklik", "Bileklik", /\b(bileklik|bilezik)\b/], ["yuzuk", "Yüzük", /\byuzuk\b/]] },
+  taki: { sabit: true, l: [["saat", "Saat", { test: t => /\bkol saati\b/.test(t) || (/\bsaat(i)?\b/.test(t) && !/\b(kordon|kayis)/.test(t)) ||
+    (/\b[2-5]\d ?mm\b/.test(t) && !/\b(kordon|kayis|strap|yuzuk|ring|kolye|kupe|bileklik|bilezik|bracelet|zincir|charm|taki)/.test(t)) }], ["kolye", "Kolye", /\bkolye\b/], ["kupe", "Küpe", /\bkupe\b/], ["bileklik", "Bileklik", /\b(bileklik|bilezik)\b/], ["yuzuk", "Yüzük", /\byuzuk\b/]] },
   ayakkabi: { sabit: true, l: [["krampon", "Krampon & halı saha", /\b(krampon|hali saha)\b/], ["terlik", "Terlik & sandalet", /\b(terlik|sandalet|parmak arasi)\b/], ["topuklu", "Topuklu", /\b(topuklu|stiletto)\b/],
-    ["babet", "Babet", /\bbabet\b/], ["loafer", "Loafer & klasik", /\b(loafer|makosen|oxford|klasik ayakkabi)/], ["outdoor", "Outdoor", /\b(outdoor|trekking)\b/],
+    ["babet", "Babet", /\bbabet\b(?! gorunumlu)/], ["loafer", "Loafer & klasik", /\b(loafer|makosen|oxford|klasik ayakkabi)/], ["outdoor", "Outdoor", /\b(outdoor|trekking)\b/],
     ["sneaker", "Sneaker & spor", /\b(sneaker|spor ayakkabi|kosu ayakkabi|yuruyus ayakkabi|basketbol ayakkabi|tenis ayakkabi)/]] },
-  pantolon: { sabit: true, l: [["sort", "Şort", /\b(sort|bermuda)\b/], ["jean", "Jean", /\b(jean|kot|denim)\b/], ["esofman", "Eşofman altı", /\besofman\b/], ["tayt", "Tayt", /\btayt\b/], ["kargo", "Kargo", /\bkargo\b/], ["chino", "Chino", /\bchino\b/]] },
+  pantolon: { sabit: true, l: [["sort", "Şort", /\b(sort|bermuda)\b/], ["jean", "Jean", /\b(jean|kot|denim)\b(?! gorunumlu)/], ["esofman", "Eşofman altı", /\besofman\b/], ["tayt", "Tayt", /\btayt\b/], ["kargo", "Kargo", /\bkargo\b/], ["chino", "Chino", /\bchino\b/]] },
   // v166: diğer kategoriler
   canta: { l: [
     ["valiz", "Valiz", /\b(valiz|valizi|bavul|kabin boy)\b/],
@@ -37,7 +40,7 @@ const ALT = {
     ["gozluk", "Gözlük", /\b(gunes gozlugu|gozlugu|gozluk)\b/],
     ["kravat", "Kravat & papyon", /\b(kravat|kravati|papyon|kol dugmesi)\b/],
     ["cuzdan", "Cüzdan & kartlık", /\b(cuzdan|cuzdani|kartlik|kartligi)\b/],
-    ["kemer", "Kemer", /\b(kemer|kemeri)\b/],
+    ["kemer", "Kemer", /\b(kemer|kemeri)\b(?! detayli)/],
     ["eldiven", "Eldiven", /\b(eldiven|eldiveni)\b/],
     ["bere", "Bere", /\b(bere|beresi)\b/],
     ["sapka", "Şapka", /\b(sapka|sapkasi|kep|kepi|bucket|fotr)\b/],
@@ -63,7 +66,7 @@ const ALT = {
     ["kaban", "Kaban & palto", /\b(kaban|kabani|palto|paltosu)\b/],
     ["parka", "Parka", /\bparka\b/],
     ["sisme", "Şişme mont", /\b(sisme|puffer|down|tuy|tuyu|padded|kapitone|dolgulu)\b/],
-    ["kurk", "Kürk & peluş", /\b(kurk|pelus|sherpa|teddy)\b/],
+    ["kurk", "Kürk & peluş", /\b(kurk|pelus|sherpa|teddy)\b(?! (yaka|yakali|detayli|astarli))/],
     ["deri", "Deri mont", /\b(deri|suet)\b/]] },
   triko: { l: [
     ["hirka", "Hırka", /\b(hirka|hirkasi)\b/],
@@ -80,7 +83,7 @@ const ALT = {
     ["bisiklet", "Bisiklet yaka", /\b(bisiklet yaka|crew neck|crewneck)\b/]] },
   tisort: { l: [
     ["polo", "Polo", /\bpolo\b/],
-    ["atlet", "Atlet & kolsuz", /\b(atlet|kolsuz|tank)\b/],
+    ["atlet", "Atlet & kolsuz", /\b(atlet|kolsuz|tank)\b(?! (gorunumlu|detayli))/],
     ["crop", "Crop", /\bcrop\b/],
     ["uzun", "Uzun kollu", /\buzun kol(lu)?\b/],
     ["oversize", "Oversize", /\b(oversize|oversized)\b/],
@@ -105,20 +108,20 @@ const ALT = {
     ["saten", "Saten", /\bsaten\b/]] },
   elbise: { l: [
     ["tulum", "Tulum & salopet", /\b(tulum|salopet)\b/],
-    ["etek", "Etek", /\b(etek|etegi)\b/],
+    ["etek", "Etek", /\b(etek|etegi)\b(?! detayli)/],
     ["abiye", "Abiye", /\b(abiye|payetli)\b/],
     ["gomlek", "Gömlek elbise", /\bgomlek elbise\b/],
-    ["mini", "Mini elbise", /\bmini\b/],
+    ["mini", "Mini elbise", /\bmini\b(?! (desenli|astarli))/],
     ["midi", "Midi elbise", /\bmidi\b/],
     ["maxi", "Uzun elbise", /\b(maxi|maksi|uzun elbise)\b/]] },
   ceket: { l: [
     ["yelek", "Yelek", /\b(yelek|yelegi)\b/],
-    ["gomlek", "Gömlek ceket", /\b(gomlek ceket|ceket gomlek|overshirt)\b/],
-    ["denim", "Denim ceket", /\b(denim|jean|kot)\b/],
-    ["deri", "Deri & süet", /\b(deri|suet)\b/],
-    ["bomber", "Bomber", /\bbomber\b/],
+    ["gomlek", "Gömlek ceket", /\b(gomlek ceket|ceket gomlek|overshirt)\b(?! yaka)/],
+    ["denim", "Denim ceket", /\b(denim|jean|kot)\b(?! astarli)/],
+    ["deri", "Deri & süet", /\b(deri|suet)\b(?! (yaka|yakali|detayli))/],
+    ["bomber", "Bomber", /\bbomber\b(?! yaka)/],
     ["blazer", "Blazer", /\b(blazer|klasik ceket)\b/],
-    ["polar", "Polar & peluş", /\b(polar|fleece|sherpa|pelus)\b/],
+    ["polar", "Polar & peluş", /\b(polar|fleece|sherpa|pelus)\b(?! (yaka|yakali|detayli|astarli))/],
     ["kapusonlu", "Kapüşonlu", /\b(kapusonlu|kapsonlu)\b/]] },
   icgiyim: { l: [
     ["bikini", "Bikini", /\bbikini\b(?! kulot)/],
@@ -128,14 +131,14 @@ const ALT = {
     ["boxer", "Boxer", /\b(boxer|trunk)\b/],
     ["kulot", "Külot", /\b(kulot|kulotu|brief|hipster|string|tanga|slip)\b/],
     ["atlet", "Atlet", /\b(atlet|atleti)\b/],
-    ["korse", "Body & korse", /\b(body|korse|toparlayici)\b/]] },
+    ["korse", "Body & korse", /\b(body(?! (soft|invisibles))|korse|toparlayici)\b/]] },
   pijama: { l: [
     ["terlik", "Ev terliği & panduf", /\b(terlik|terligi|panduf|pandufu)\b/],
     ["sabahlik", "Sabahlık", /\b(sabahlik|sabahligi|bornoz)\b/],
     ["gecelik", "Gecelik", /\b(gecelik|geceligi)\b/],
-    ["alt", "Pijama altı", /\bpijama (alti|sort|sortu|pantolon|pantolonu)\b/],
+    ["alt", "Pijama altı", /\bpijama (alti|sort|sortu|pantolon|pantolonu)\b(?! (set|seti|takim|takimi)\b)/],
     ["ust", "Pijama üstü", /\bpijama ustu\b/],
-    ["takim", "Pijama takımı", /\b(takim|takimi|pijama seti)\b/]] },
+    ["takim", "Pijama takımı", /\b(takim|takimi|pijama( sort| pantolon)? seti)\b/]] },
   spor: { l: [
     ["forma", "Forma", /\b(forma|formasi)\b/],
     ["tayt", "Tayt", /\b(tayt|biker)\b/],
@@ -146,9 +149,9 @@ const ALT = {
   malzeme: { l: [
     ["eldiven", "Kaleci eldiveni", /\b(eldiven|eldiveni)\b/],
     ["matara", "Matara & termos", /\b(matara|matarasi|suluk|bottle|termos|mug)\b/],
-    ["bone", "Bone", /\b(bone|bonesi)\b/],
+    ["bone", "Bone", /(?<!heel )\b(bone|bonesi)\b/],
     ["dizlik", "Dizlik & tekmelik", /\b(dizlik|tekmelik)\b/],
-    ["top", "Top", /\b(top|topu)\b/]] },
+    ["top", "Top", /\b(top|topu)\b(?! (pompasi|agi|seti))/]] },
   takim: { l: [
     ["smokin", "Smokin", /\bsmokin\b/],
     ["damatlik", "Damatlık", /\bdamatlik\b/]] },

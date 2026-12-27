@@ -1040,7 +1040,8 @@
     KS[name] = "load";
     const el = document.createElement("script");
     el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/katalog/" + name + ".js?v=" + katKey();
-    const yenile = () => { if (ONDEN[name]) { delete ONDEN[name]; return; } clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); else { if (name === "suzgec" && FD && document.getElementById("fs-body")) fRefresh(); katLoad.t = setTimeout(pencereSonrasi, 400); } }, 180); };
+    const yenile = () => { if (ONDEN[name]) { delete ONDEN[name]; return; } clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); else { if (/^(suzgec|index|adlar)$/.test(name) && FD && document.getElementById("fs-body")) fRefresh(); katLoad.t = setTimeout(pencereSonrasi, 400); } }, 180); };
+    // Filtrele penceresi üç dizin dosyasını da bekleyebilir: yalnız biri dinlenince "Dipbu onaylı" listesinde "Yükleniyor…"da kalıyordu (27 Aralık 2026)
     // Dosya, pencere açıkken indiyse liste pencere kapanınca çizilir (yoksa gri kutular öyle kalıyordu)
     const pencereSonrasi = () => { if (document.querySelector("#sheet.open, .sheet-open")) katLoad.t = setTimeout(pencereSonrasi, 400); else if (document.querySelector("#app .isk-k")) soft(); };
     el.onload = () => { KS[name] = "ok"; yenile(); };
@@ -1207,7 +1208,7 @@
      Süzgeç ya da sıralama açıkken katalogun tamamı gerekir; 220 dosyayı indirmek yerine sunucuda hazırlanan
      tek dosyalık dizin (yalnızca fiyat, cinsiyet, beden, marka, kategori) kullanılır. Sayım ve sıra dizinden
      KESİN olarak çıkar; kartlar için yalnızca görünen sayfadaki ürünlerin dosyaları istenir. */
-  let SUZ = null, SUZ_T = -1, DIPMAP = { f: null, m: {} };
+  let SUZ = null, SUZ_T = -1, SUZ_DK = false, DIPMAP = { f: null, m: {} };
   const dipMap = () => { const f = findsRaw(); if (DIPMAP.f !== f) { const m = {}; f.forEach(x => { m[x.u] = x; }); DIPMAP = { f, m }; } return DIPMAP.m; };
   function suzRows() {        // dizi: hazır · null: yükleniyor · false: dizin yok ya da güvenilmez (eski yola dönülür)
     if (SUZ === false && KTAZE) katTazele();   // önceki tazeleme tutmadıysa 10 dakika sonra yeniden denenir
@@ -1216,9 +1217,10 @@
     if (!Z) { katLoad("suzgec"); return KS.suzgec === "bad" ? false : null; }
     if (SUZ && SUZ_T === TOHUM) return SUZ;
     if (!window.KATINDEX) { katLoad("index"); return KS.index === "bad" ? false : null; }   // sıra katalog dizininden okunur; o gelmeden kurulursa liste boş kalırdı
+    let dkSon = false;
     try {
       const dip = dipMap(), D = window.DEALS || [];
-      const dkOK = Z.dk === String(window.PRODUCTS_SEEN_AT || "") + "|" + D.length;   // dip sırası yalnızca aynı veriyle güvenilir
+      const dkOK = dkSon = Z.dk === String(window.PRODUCTS_SEEN_AT || "") + "|" + D.length;   // dip sırası yalnızca aynı veriyle güvenilir
       /* Satırlar, süzgeçsiz "Tüm ürünler" listesiyle AYNI sırada dizilir: her mağazanın dosyaları
          katKaynakSirasi sırasıyla, mağazalar dönüşümlü. Böylece süzgeç yalnızca ürün eler, sırayı
          değiştirmez; ilk sayfanın ürünleri de çoğunlukla zaten inmiş dosyalardan çıkar. */
@@ -1243,7 +1245,7 @@
       });
       const rows = [], ptr = {}; magazalar.forEach(s2 => { ptr[s2] = 0; });
       for (let eklendi = 1; eklendi;) { eklendi = 0; for (const s2 of magazalar) if (ptr[s2] < dizi[s2].length) { rows.push(dizi[s2][ptr[s2]++]); eklendi++; } }
-      SUZ = rows; SUZ_T = TOHUM;
+      SUZ = rows; SUZ_T = TOHUM; SUZ_DK = dkSon;
     } catch (e) { SUZ = false; return false; }
     return SUZ;
   }
@@ -2095,7 +2097,7 @@
     const k = Q.g || (WHO.some(w => w[0] === P.k) ? P.k : listeRotaMi(routeNow()) ? "all" : gender);
     return { k, cc: k === "cocuk" && !Q.cg && /^(kiz|erkek)$/.test(P.cc || "") && ccVar() ? P.cc : "", y: fList(P.y).filter(v => AGES.some(a => a[0] === v)), u: FCTX.cat ? [FCTX.cat] : fList(P.u).filter(k => PMAP[k]), b: [...new Set(fList(P.b).map(szBel))], m: fList(P.m), r: fList(P.r).filter(v => /^[a-z]{2,10}$/.test(v)),
       i: [1, 30, 50, 60, 70].includes(+P.i) ? +P.i : 0, f: tutar(P.f), fa: tutar(P.fa), d: P.d === "1" ? 1 : 0, z: ["g", "h", "a", "d"].includes(P.z) ? P.z : "",
-      s: (F_SORT.some(x => x[0] === P.s) && P.s) || Q.sort || "", q: q, n: parseInt(P.n, 10) || 0, t: /^[a-z0-9-]{1,24}$/.test(P.t || "") ? P.t : "" };
+      s: (F_SORT.some(x => x[0] === P.s) && P.s) || Q.sort || "", q: q, n: parseInt(P.n, 10) || 0, t: /^[a-z0-9-]{1,24}$/.test(P.t || "") && (FCTX.cat || fList(P.u).filter(k => PMAP[k]).length === 1) ? P.t : "" };
   }
   const evBaglam = () => FCTX.base === "#/ev" || EVK.has(FCTX.cat) || (!!FCTX.store && (BRANDS[FCTX.store] || {}).kind === "ev");
   function findsLink(F, over) {
@@ -2201,7 +2203,10 @@
   // Ana sayfa akışı: süzgeç, sıralama ve arama yok (yalnızca cinsiyet). Dipbu'nun seçtikleri anında gelir.
   const akisMi = F => FCTX.base === "#/" && !FCTX.store && !FCTX.br && !FCTX.cat && !F.q && !F.s && !F.u.length && !F.t && !F.b.length && !F.m.length && !F.r.length && !F.i && !F.f && !F.fa && !F.d && !F.z && !F.y.length;
   // Yalnızca Dipbu'nun ölçtüğü ürünlerde anlamlı süzgeç: sonuç her zaman dip listesinin içindedir, katalog beklenmez
-  const dipYeter = F => !!(F.d || F.z);
+  const olcumlu = F => !!(F.d || F.z), tekKatMi = F => !!FCTX.cat || F.u.length === 1;
+  /* Tür (Saat, Sneaker…) yalnız dizinde yazar: tür seçiliyken dip listesi yetmez, "Saat + Dipbu onaylı"da bileklik de görünüyordu
+     (27 Aralık 2026). Dizin zaten indiyse tek kategoride yine o kullanılır: tür çipleri süzgeç açılınca kaybolmaz. */
+  const dipYeter = F => olcumlu(F) && !F.t && !(tekKatMi(F) && Array.isArray(SUZ) && SUZ_DK && suzRows());
   /* Önerilen sıra (katalogda): Dipbu'nun seçtikleri ana sayfadaki sırasıyla önce, sonra indirimli ürünler, en son
      indirimsizler. Böylece ana sayfa akışından süzgeçli listeye geçince ilk ürünler yer değiştirmez. */
   function onerilen(l, F) {
@@ -2223,12 +2228,17 @@
       if (dipL && FCTX.yukleniyor) { l = dipL; FCTX.yukleniyor = false; dipBitti = true; }   // akışın sonu: katalog gelene kadar dip listesi kalır
     }
     /* Alt tür (v166): seçili tür artık listede yoksa (günlük yeniden hesaplamada elendi) ya da diğer süzgeçlerle (cinsiyet, beden…)
-       hiç ürünü kalmadıysa çipi gizlenir ve seçim bırakılır: kategorinin o süzgeçlerdeki bütün ürünleri "Hepsi" ile görünür, adres de
+       hiç ürünü kalmadıysa çipi gizlenir ve seçim bırakılır (Dipbu onaylı ya da Son 24 saat açıkken bırakılmaz, "ürün yok" yazar: istenmeyen ürün gösterilmez): kategorinin o süzgeçlerdeki bütün ürünleri "Hepsi" ile görünür, adres de
        buna göre düzeltilir (geri tuşu ve paylaşılan bağlantı aynı görünümü açar). Dizin inmeden karar verilmez. */
-    if (F.t && FCTX.dizin && Array.isArray(SUZ) && !FCTX.yukleniyor && (FCTX.cat || F.u.length === 1)) {
+    if (F.t && FCTX.dizin) {
+      let S = suzRows();
+      // Ürün listesi ile dizin farklı okumadansa dizindeki satırların Dipbu onayı bilinmez: dizin bir kez yeniden istenir
+      if (S && olcumlu(F) && !SUZ_DK && katTazele()) { l = fApply(F); S = null; }
       const Fk = FCTX.cat ? Object.assign({}, F, { u: [FCTX.cat] }) : F;
-      if (!altListe(Fk) || !altKod(Fk) || !l.length) {
-        F.t = ""; l = fApply(F);
+      if (S === false || (S && !FCTX.yukleniyor && (!altListe(Fk) || !altKod(Fk) || (olcumlu(F) ? !SUZ_DK : !l.length)))) {
+        F.t = "";
+        if (dipYeter(F)) { FCTX.katTum = false; FCTX.src = null; FCTX.dizin = false; FCTX.yukleniyor = false; }
+        l = fApply(F);
         const h = findsLink(F);
         if (parse(routeNow()).params.t !== undefined) { try { history.replaceState(null, "", urlOf(h)); stack[stack.length - 1] = h; current = h; } catch (e) {} }
       }

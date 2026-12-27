@@ -1399,6 +1399,42 @@ const kizErkekVeri = () => {
           z.w.close();
         } else bak("ürünü kalmayan tür örneği bulunamadı (atlandı)", true); })();
       } });
+      /* Tür + Dipbu onaylı / Son 24 saat (27 Aralık 2026): "Takı > Saat" seçiliyken Dipbu onaylı açılınca bileklik, küpe de görünüyordu; bütün
+         kategorilerde aynıydı. Her kategoride her tür denenir: karttaki ad o türden, sayı çiptekiyle aynı, tür seçimi duruyor. */
+      bolum(70, async () => { {
+        const Z = {}; new Function("window", fs.readFileSync(path.join(KAT, "suzgec.js"), "utf8"))(Z);
+        const T = Z.KATSUZ.t, AT = require("./alt-tur.js"), bozuk = []; let denenen = 0, kartli = 0;
+        const turde = (kat, kod, ad) => { const i = AT.altBul(kat, ad, new Set(T[kat].map(e => e[0]))); return i > 0 && AT.ALT[kat].l[i - 1][0] === kod; };
+        const bakTur = (t, kat, kod, ek) => { denenen++; const c = t.d.querySelector('.falt a.ac.on[aria-current="true"]'), k = [...t.d.querySelectorAll(".pcard .pn")].map(x => x.textContent), ters = k.filter(x => !turde(kat, kod, x)); kartli += k.length;
+          if (!c || !c.getAttribute("href") || n(c.querySelector(".n")) !== t.adet()) bozuk.push(kat + "/" + kod + ek + ": çip " + (c ? c.textContent.trim() : "yok") + ", liste " + t.adet());
+          if (ters.length) bozuk.push(kat + "/" + kod + ek + ": " + ters.length + " yabancı ürün, ör. " + ters[0]); };
+        for (const kat of Object.keys(T)) {
+          const t = await ac("/urun/" + kat + "?k=all&d=1&t=" + T[kat][0][0]);
+          bakTur(t, kat, T[kat][0][0], " + onaylı (adresten)");
+          for (const [kod] of T[kat].slice(1)) { const c = [...t.d.querySelectorAll(".falt a.ac")].find(x => new RegExp("[?&]t=" + kod + "(&|$)").test(x.getAttribute("href"))); if (!c) continue;   // o türde onaylı ürün yok: çip gizli
+            tik(t, c); await bekle(60); bakTur(t, kat, kod, " + onaylı"); }
+          const g = t.d.querySelector('.lbar a.tg[href*="z=g"]'); if (g) { const kod = (g.getAttribute("href").match(/[?&]t=([a-z0-9-]+)/) || [])[1]; tik(t, g); await bekle(60); if (!kod) bozuk.push(kat + ": Son 24 saat bağlantısı türü taşımıyor"); else bakTur(t, kat, kod, " + son 24 saat"); }
+          if (t.hatalar.length) bozuk.push(kat + ": " + t.hatalar.join(" · ")); t.w.close();
+        }
+        bak("tür + Dipbu onaylı / Son 24 saat: her kategoride her türde yalnız o türün ürünleri, sayı çiple aynı", !bozuk.length && denenen > 60 && kartli > 500, bozuk.slice(0, 6).join(" · ") || denenen + " liste, " + kartli + " kart");
+        // Bahadır'ın yolu: Takı > Saat > Dipbu onaylı (dokunarak); Dipbu onaylı kapanınca Saat yine seçili
+        const s = await ac("/urun/taki?k=erkek"), cip = [...s.d.querySelectorAll(".falt a.ac")].find(x => /^Saat/.test(x.textContent));
+        tik(s, cip); await s.durul(); const hepsi = s.adet(), on = [...s.d.querySelectorAll(".lbar a.tg")].find(x => /Dipbu onaylı/.test(x.textContent)), yazan = on ? n(on.querySelector(".n")) : 0;
+        if (on) { tik(s, on); await s.durul(); }
+        const adlar = [...s.d.querySelectorAll(".pcard .pn")].map(x => x.textContent);
+        bak("Takı > Saat > Dipbu onaylı: yalnız saat, sayı düğmede yazanla aynı", yazan > 0 && s.adet() === yazan && yazan < hepsi && adlar.length > 0 && adlar.every(x => turde("taki", "saat", x)), yazan + " / " + s.adet() + " · " + (adlar.find(x => !turde("taki", "saat", x)) || adlar.length + " kart"));
+        const off = [...s.d.querySelectorAll(".lbar a.tg.on")][0]; if (off) { tik(s, off); await s.durul(); }
+        bak("Takı > Saat: Dipbu onaylı kapanınca Saat seçili kalır", s.adet() === hepsi && /[?&]t=saat/.test(s.w.location.search) && !s.hatalar.length, s.adet() + " / " + hepsi + s.hatalar.join(" · ")); s.w.close();
+        // Filtrele penceresi, dizin dosyaları daha inmemişken açılınca kendiliğinden dolar; yazan sayı listedekiyle aynı
+        const f = await ac("/?k=all&d=1&u=taki&r=siyah"); tik(f, f.d.querySelector('.lbar [data-fopen=""]')); for (let i = 0; i < 40 && !/\d/.test((f.d.getElementById("fs-apply") || {}).textContent || ""); i++) await bekle(250);
+        bak("Dipbu onaylı listede Filtrele penceresi yüklenmede kalmaz, sayı listeyle aynı", f.adet() > 0 && n(f.d.getElementById("fs-apply")) === f.adet() && !f.hatalar.length, (f.d.getElementById("fs-apply") || {}).textContent + " / " + f.adet()); f.w.close();
+        // Dizin hiç inmezse tür uygulanamaz: seçiliymiş gibi durmaz
+        ENGEL.add("suzgec.js"); let y; try { y = await ac("/urun/taki?k=erkek&t=saat&d=1"); } finally { ENGEL.delete("suzgec.js"); }
+        bak("tür süzgeci dosyası inmezse tür seçimi kalkar, liste açılır", y.adet() > 0 && !/[?&]t=/.test(y.w.location.search) && !/saat/i.test((y.d.querySelector(".lact") || {}).textContent || "") && !y.hatalar.some(h => !/suzgec\.js/.test(h)), y.w.location.search + " " + y.adet() + " " + y.hatalar.join(" · ")); y.w.close();
+        // Ürün listesi ile dizin farklı okumadan ve yeniden istenince düzelir
+        DEGIS.set("suzgec.js", m => m.replace(/"dk":"[^"]*"/, '"dk":"eski"')); const e = await ac("/urun/taki?k=erkek&t=saat&d=1"); DEGIS.delete("suzgec.js"); const ea = [...e.d.querySelectorAll(".pcard .pn")].map(x => x.textContent);
+        bak("dizin eski okumadansa bir kez yeniden istenir, tür yine doğru", ea.length > 0 && ea.every(x => turde("taki", "saat", x)) && e.adet() === yazan, e.adet() + " / " + yazan); e.w.close();
+      } });
       /* v167 (1): kategori sayfasında kategori satırı. Cinsiyet sekmelerinin altında, seçili kategori işaretli (aria-current),
          "Sırayla keşfet" yok, büyük başlık yok (ekran okuyucu başlığı var); sıra ana sayfadaki satırla aynı; başka kategoriye
          dokununca sayfa yerinde değişiyor (geçmiş uzunluğu aynı, geri tuşu kategoriye girilen sayfaya); kategori o cinsiyetin
