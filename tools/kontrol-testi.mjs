@@ -9,10 +9,11 @@ const sw = { rol: "ust", k: "sweat", ad: "Sweatshirt" }, T = o => ({ collar: "gr
 const f = (b, u = sw, r = ["ust"], a = T()) => (K.fark(u, r, a, T(b)) || ["?"]).join();
 bak("kontrol: aynı parça ve yakın renk uyar", !f({}) && !f({ chest: "cream", collar: "olive" }));
 bak("kontrol: yanlış yere taşan renk yakalanır (Koton: yeşil omza ya da eteğe taşar)", f({ shoulder_top: "green" }) === "shoulder_top" && f({ hem: "green", cuffs: "green" }) === "cuffs,hem");
-bak("kontrol: kapama, kol boyu ve büyük baskı farkı yakalanır, görünmeyen alan sayılmaz", f({ front: "full zip" }) === "front" && f({ sleeve: "short" }) === "sleeve" && !f({ graphic: "large graphic" }) && f({ graphic: "none" }, sw, ["ust"], T({ graphic: "large graphic" })) === "graphic" && !f({ cuffs: "none", front: "not visible" }));
+bak("kontrol: kapama, kol boyu ve büyük baskı farkı yakalanır, görünmeyen alan sayılmaz", f({ front: "full zip" }) === "front" && f({ sleeve: "short" }) === "sleeve" && !f({ graphic: "large graphic" }) && f({ graphic: "none", pattern: "plain" }, sw, ["ust"], T({ graphic: "large graphic", pattern: "plain" })) === "graphic" && !f({ cuffs: "none", front: "not visible" }));
 const cek = { rol: "ceket", k: "ceket", ad: "Ceket" };
 bak("kontrol: iki renkli ya da listede olmayan cevap, desenli kumaşın rengi, astar ve gömlek manşeti yanlış saymaz", !f({ chest: "white, green" }) && !f({ chest: "color blocks" }) && !f({ chest: "red", pattern: "floral" }) && !f({ collar: "black" }, cek, ["ceket"]) && !f({ cuffs: "black" }, cek, ["ceket"]) && f({ collar: "black", hem: "black" }, cek, ["ceket"]) === "collar,hem");
 bak("kontrol: dik yakalı mont kapüşonlu sanılırsa görsel elenmez", !f({ hood: "no" }, { rol: "dis", k: "mont", ad: "Bej Outdoor Mont" }, ["dis"], T({ hood: "yes" })) && !f({ hood: "yes" }, { rol: "dis", k: "mont", ad: "Kapüşonlu Mont" }, ["dis"], T({ hood: "no" })));
+bak("kontrol: desenli kazağın deseni büyük baskı sanılırsa görsel elenmez, düz tişörtte kaybolan baskı yakalanır", !f({ pattern: "other all-over print", graphic: "none" }, sw, ["ust"], T({ pattern: "other all-over print", graphic: "large graphic" })) && f({ pattern: "plain", graphic: "none" }, sw, ["ust"], T({ pattern: "plain", graphic: "large graphic" })) === "graphic");
 bak("kontrol: montun kapüşonu ve boyu bakılır", f({ hood: "no", length: "hip" }, { rol: "dis", k: "mont", ad: "Kapüşonlu Mont" }, ["dis"], T({ hood: "yes", length: "knee" })) === "hood,length" && !f({ length: "hip" }, { rol: "dis", k: "mont" }, ["dis"], T({ length: "mid-thigh" })));
 bak("kontrol: açık ceketin altındaki üst yalnız göğsünden okunur", !f({ shoulder_top: "green", sleeve: "short" }, sw, ["dis", "ust"]) && f({ chest: "red" }, sw, ["dis", "ust"]) === "chest" && /UNDER the open coat/.test(K.soru(sw, ["dis", "ust"], false)));
 bak("kontrol: okunamayan cevap karar vermez", K.fark(sw, ["ust"], null, T()) === null && K.coz("anlamadım") === null && K.coz("```json\n{\"chest\":\"White\"}\n```").chest === "white");
@@ -35,13 +36,14 @@ const IM = () => { const o = { transform: () => o, draw: () => o, output: async 
 const AI = { async run(m, o) {
   if (o.multipart) { const F = await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData(); S.cizim.push(/9b/.test(m) ? "9" : "4"); S.tohum.push(F.get("seed")); return { image: btoa(C.reduce((a, x) => a + String.fromCharCode(x), "")) }; }
   S.soru++; const t = o.messages[0].content[0].text, usage = { prompt_tokens: 500, completion_tokens: 100 }; if (S.mod === "BOZUK") throw new Error("model yok");
-  const n = S.cizim.length, uyar = S.mod === "IYI" || S.mod === "IKI" && n >= 2 || S.mod === "UST" && n >= 3;
+  if (S.mod === "TAKILI" || S.mod === "YAVAS" && S.soru <= 4) await new Promise(k => setTimeout(k, 15000));
+  const n = S.cizim.length, uyar = S.mod === "IYI" || S.mod === "YAVAS" || S.mod === "IKI" && n >= 2 || S.mod === "UST" && n >= 3;
   return { response: JSON.stringify(/Shop photo/.test(t) || uyar ? T : { ...T, shoulder_top: "green" }), usage }; } };
 const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "KONTROL" ? S.kip : k === "IMAGES" ? { input: IM, info: async () => ({ width: 768, height: 1024 }) } : t[k] });
 export class MankenT extends Manken { constructor(c, e) { super(c, E(e)); } }
 export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.pathname === "/__k") { S.mod = u.searchParams.get("m"); S.kip = u.searchParams.get("kip"); S.cizim = []; S.tohum = []; S.soru = 0; S.donusum = 0; return new Response("{}"); } if (u.pathname === "/__s") return Response.json(S); return W.fetch(r, E(env), ctx); } };` };
   const mf = new MF.Miniflare({ modules: [giris, ...fs.readdirSync(path.join(KOK, "api")).filter(x => x.endsWith(".js")).map(ad => ({ type: "ESModule", path: path.join(KOK, "api", ad), contents: oku("api", ad) }))], modulesRoot: path.join(KOK, "api"), compatibilityDate: "2026-08-01", outboundService: disari,
-    durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "MankenT"], ["DEFTER", "Defter"], ["AVATAR", "Avatar"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])), bindings: { GIRISSIZ_HAFTA: "3", MANKEN_GUNLUK: "150" } });
+    durableObjects: Object.fromEntries([["UYE", "Uye"], ["MANKEN", "MankenT"], ["DEFTER", "Defter"], ["AVATAR", "Avatar"], ["BILDIRIM", "Bildirim"]].map(([a, c]) => [a, { className: c, useSQLite: true }])), bindings: { GIRISSIZ_HAFTA: "3", MANKEN_GUNLUK: "150", KONTROL_YEDEK_MS: "300", KONTROL_SURE_MS: "1200" } });
   try {
     const U = String(await mf.ready).replace(/\/$/, ""); let no = 0;
     const dene = async (m, kip = "1", ayni) => { await (await fetch(U + "/__k?m=" + m + "&kip=" + kip)).text(); if (!ayni) no += 2; const H = { origin: "https://dipbu.app", "content-type": "application/json", "x-dipbu-cihaz": "cihaz-0000000000000000" + String(100 + no) };
@@ -53,6 +55,8 @@ export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.path
     const d = await dene("HIC"); bak("hiçbiri uymazsa görsel gösterilmez, nedeni yazılır, hak düşmez", d.st === 503 && !d.j.resim && /doğru çizemedik\. Jetonun düşmedi/.test(d.j.hata) && d.c === "449" && d.kalan === a.kalan + 1, [d, a.kalan]);
     const e = await dene("HIC", "1", 1); bak("uymayan kombin hemen yeniden istenince baştan üç kez çizilmez", e.st === 503 && e.c === "" && e.kalan === d.kalan, e);
     const g = await dene("BOZUK"); bak("kontrol modeli cevap vermezse görsel engellenmez, bugünkü gibi verilir", g.st === 200 && g.c === "4", g);
+    let t0 = Date.now(); const y = await dene("YAVAS"), ys = Date.now() - t0; bak("kontrol modeli takılırsa aynı soru yeniden gönderilir, ilk gelen cevap kullanılır", y.st === 200 && y.c === "4" && y.s.soru === 8 && ys < 5000, [y, ys]);
+    t0 = Date.now(); const z = await dene("TAKILI"), zs = Date.now() - t0; bak("kontrol modeli hiç cevap vermezse görsel bekletilmez, gösterilir", z.st === 200 && z.c === "4" && zs < 5000, [z, zs]);
     const h = await dene("HIC", ""); bak("kontrol kapalıyken bugünkü akış: tek çizim, model sorusu yok", h.st === 200 && h.c === "4" && h.s.soru === 0, h);
     bak("kontrol yeni görsel küçültmesi harcamaz (Cloudflare aylık sınırı)", a.s.donusum === h.s.donusum && b.s.donusum === h.s.donusum, [a.s.donusum, b.s.donusum, h.s.donusum]);
     const i = await dene("HIC", "olc"); bak("yalnız ölçüm kipinde görsel verilir, yeniden çizilmez", i.st === 200 && i.c === "4" && i.s.soru === 4, i);

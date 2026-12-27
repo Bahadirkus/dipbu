@@ -111,6 +111,15 @@ function sepetOku(m, h, now) {
 /* Next.js mağazasında (Columbia, Hotiç…) ürün adresi kategori listesine yönleniyorsa ürün kaldırılmıştır: sayfada liste var, ürün yok
    (22 Aralık 2026: Columbia'da böyle 37 adres; bakılan 3'ünün barkodu yönlendiği listede yok). */
 export function kategoriSayfasi(h) { const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); try { const p = JSON.parse(m[1]).props.pageProps; return !!p.productList && !p.product; } catch (e) { return false; } }
+/* Mağaza ürünün adresini değiştirmiş olabilir (27 Aralık 2026: Koton'da 30 ürünün 20'si, GAP'te 30'un 23'ü, Columbia'da birkaçı başka adrese yönleniyordu; hepsi aynı ürün, fiyatları aynıydı,
+   ama "başka sayfa" sayıldığı için okunmuyordu). Aynı ürün olduğu yalnız mağazanın kendi numarasından söylenir: "-p-40918"; Koton'da adın sonundaki numara (17.256 üründe her numara tek ürün,
+   sonuna gelen -1, -2 bedendir); "/product/335368/" adresinde sayfanın kendi numarası. GAP'te "-siyah" ile "-siyah-4" iki ayrı ton olabilir ve fiyatları ayrılabilir: söylenmez. */
+export function ayniUrun(m, u, son, h) {
+  let a, b; try { a = new URL(u); b = new URL(son); } catch (e) { return false; } if (a.origin !== b.origin) return false;
+  const yol = x => x.pathname.replace(/\/+$/, ""), no = (x, re) => (re.exec(yol(x)) || [])[1]; if (yol(a) === yol(b)) return true;
+  const pk = (m === "koton" || m === "gap") && no(a, /^\/product\/(\d+)$/); if (pk) return (/\bpk\s*=\s*"(\d+)"/.exec(h) || [])[1] === pk;
+  const re = m === "koton" ? /-(\d{6,8})(?:-\d{1,2})?$/ : ["columbia", "hotic", "jeanslab"].includes(m) ? /-p-(\d+)$/ : null; return !!re && !!no(a, re) && no(a, re) === no(b, re);
+}
 const cek0 = (cek, u) => cek(u, { headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml", "accept-language": "tr-TR,tr;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
 const yolu = u => { const x = new URL(u); return x.pathname + x.search; };
 export async function anlikOku(D, m, adres, simdi = Date.now(), cek = fetch) {
@@ -126,7 +135,7 @@ export async function anlikOku(D, m, adres, simdi = Date.now(), cek = fetch) {
     if (r.status === 404 || r.status === 410) return bitir({ t: simdi, yok: 1 });
     if (r.status !== 200) return bitir({ bos: "hata", kod: r.status });
     const h = await r.text(); if (/cf-challenge|Just a moment|captcha-delivery/i.test(h.slice(0, 5000))) return bitir({ bos: "engel" }, { dur: 1 });
-    if (r.url && new URL(r.url).pathname !== x.pathname) return bitir(kategoriSayfasi(h) ? { t: simdi, yok: 1 } : { bos: "başka sayfa" });   // başka ürüne ya da ana sayfaya yönlendi: o fiyat bu ürünün değil
+    if (r.url && new URL(r.url).pathname !== x.pathname && !ayniUrun(m, u, r.url, h)) return bitir(kategoriSayfasi(h) ? { t: simdi, yok: 1 } : { bos: "başka sayfa" });   // başka ürüne ya da ana sayfaya yönlendi: o fiyat bu ürünün değil
     const v = sayfaOku(h, simdi); if (v && !v.stok && /[?&]integration_size(?:_id)?=/.test(r.url || "")) return bitir({ bos: "beden" });   // M&S ve Koton yalnız bir bedeni gösterdi: ürün tükenmiş sayılmaz
     const b = v && sepetFiyati(m, h, v.now); if (b) { if (b[0] < b[1]) v.bp = b[0]; v.now = b[1]; } return bitir(v ? Object.assign({ t: simdi }, v) : { bos: "veri" });
   } catch (e) { return bitir({ bos: "hata", kod: String((e && (e.name + " " + e.message)) || e).slice(0, 80) }); }

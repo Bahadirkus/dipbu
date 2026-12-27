@@ -20,7 +20,7 @@ function uygula(rows, prices, durum, lm, simdiDk, sayfadan) {   // sayfadan: fiy
   return z;
 }
 const kar = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
-/* ar: { getir, izin(yol), bekle(), oku(sayfa) → { now, old } | null, dk(), canli: Map(adres → sunucunun okuduğu tutar), beden(adres, sayfa) } */
+/* ar: { getir, izin(yol), bekle(), oku(sayfa) → { now, old } | null, ayniUrun(adres, son adres, sayfa), dk(), canli: Map(adres → sunucunun okuduğu tutar), beden(adres, sayfa) } */
 async function yokla(liste, D, st, ar) {
   const FP = D.fp = D.fp || {}, t0 = Date.now(), bakilan = new Set(); let fark = 0, ardisik = 0, yogun = 0;
   const yol = u => new URL(u).pathname.replace(/\/+$/, "");
@@ -30,7 +30,7 @@ async function yokla(liste, D, st, ar) {
     if ([401, 403, 406, 429, 503].includes(r.st)) { st.durdu = "mağaza engelledi (" + r.st + ")"; return false; }
     if (r.st === 404 || r.st === 410) { st.kalkmis++; ok = true; }
     else if (r.st !== 200) { st.hata++; const k = String(r.st || r.err); st.kod[k] = (st.kod[k] || 0) + 1; }
-    else if (r.url && yol(r.url) !== yol(u)) { st.yonlendi++; ok = true; }   // başka sayfa: o fiyat bu ürünün değil
+    else if (r.url && yol(r.url) !== yol(u) && !(ar.ayniUrun && ar.ayniUrun(u, r.url, r.body))) { st.yonlendi++; ok = true; }   // başka sayfa: o fiyat bu ürünün değil
     else { const v = ar.oku(r.body);
       if (!v || !(v.now > 0)) st.okunamadi++;
       else { ok = true; st.okunan++; if (ar.beden) ar.beden(u, r.body);
@@ -43,7 +43,9 @@ async function yokla(liste, D, st, ar) {
   for (const a of once.concat(kar(liste.filter(a => !on.has(a[0]))).slice(0, N))) { if (fark >= FARK) break; if (!await bir(a)) return st; }
   st.fark = fark; if (fark < FARK) return st;
   console.log("  düz fiyatlar değişmiş, mağaza yeniden okunuyor (" + liste.length + " ürün)");
-  const sira = kar(liste.filter(a => !bakilan.has(a[0]))).sort((a, b) => ((FP[a[0]] || [0])[0] - (FP[b[0]] || [0])[0]));
+  // Son 6 saatte okunmuş ve bizde o fiyatla görünen ürün yeniden istenmez (26 Aralık 2026: ikinci tur Hotiç'te ~1.700 ürünü boşuna yeniden okudu)
+  const taze = a => { const e = FP[a[0]]; return !!e && ar.dk() - e[0] < 360 && ayni(e[1], a[2]); };
+  const sira = kar(liste.filter(a => !bakilan.has(a[0]) && !taze(a))).sort((a, b) => ((FP[a[0]] || [0])[0] - (FP[b[0]] || [0])[0]));
   for (let i = 0; i < sira.length; i++) { if (Date.now() - t0 > (ar.sure || SURE_MS)) { st.kalan = sira.length - i; st.durdu = "zaman bütçesi doldu"; break; } if (!await bir(sira[i])) { st.kalan = sira.length - i; break; } }
   st.fark = fark; return st;
 }

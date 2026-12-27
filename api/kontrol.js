@@ -60,7 +60,7 @@ export function fark(u, roller, a, b) {
     if (k === "pattern" || k === "laces" || k === "neck") continue;   // sorulur ama karar vermez: rastgele üründe silik çizgi, bağcık ve saçın kapattığı yaka yanlış okunuyor
     if (k === "kind" && A === ALAN.canta && !/backpack/.test(iki)) continue;
     if (k === "kind" && A === ALAN.ayak && !/tall|sandal/.test(iki)) continue;
-    if (k === "graphic" && !(/large/.test(iki) && /none/.test(iki))) continue;
+    if (k === "graphic" && (!(/large/.test(iki) && /none/.test(iki)) || a.pattern !== "plain" || b.pattern !== "plain")) continue;   // desenli kazakta desenin kendisi bazen "büyük baskı" sayılıyor
     f.push(k); }
   if (f.length === 1 && f[0] === "sole") return [];
   // Ceketin ve montun yalnız yakası ya da manşeti farklıysa: astar, içteki gömleğin manşeti görünüyordur

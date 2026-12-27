@@ -18,6 +18,20 @@ K("Erkek Bebek Fermuarlı Kapüşonlu Şişme Mont Cep İçi Polarlı Uzun Kollu
 K("Pilot Şapka Polar Detaylı Kulak Kapaklı", "ÇOCUK > ERKEK ÇOCUK > Şapka", "aksesuar");
 K("Kadın Şardonlu Crop Sweat Korse Detaylı", "KADIN > Giyim > Sweatshirt", "sweat");
 K("ERKEK BASKILI T-SHIRT", "ERKEK > GİYİM", "tisort");
+// Havlu bileklik takı değil (27 Aralık 2026: adidas bileklik "Takı & saat"teydi); takı mağazasının bilekliği takıdır
+K("Beyaz Bileklik HT3911", "Aksesuar > Bileklik", "aksesuar", { spor: true });
+K("Swoosh Classic Unisex Beyaz Antrenman Bileklik N.101.2405.101.OS", "Aksesuar > Bileklik", "aksesuar");
+K("Football Team Long Spor Bilekliği", "Erkek > Aksesuar", "aksesuar", { spor: true });
+K("Pro Unisex Siyah Ayak Bilekliği N.100.0677.010.XS", "Aksesuar > Bileklik", "malzeme", { spor: true });
+K("THJ2790573 Erkek Bileklik", "Takı > Bileklik", "taki"); K("Streç Bileklik", "Kadın > Aksesuar", "taki");
+K("SL.09.2526.3.04 Kol Saati", "Saat", "taki", { spor: true });
+// Alt tür: ayrıntı anlatan sözcük tür sayılmaz (tools/alt-tur.js)
+{ const A = require("../alt-tur.js"), T = (p, ad, b) => { const i = A.altBul(p, ad); es("tür: " + ad, i ? A.ALT[p].l[i - 1][0] : "", b); };
+  T("ceket", "Kadın Crop Tüvit Ceket Gömlek Yaka Cep Detaylı Düğmeli", ""); T("ceket", "Regular Fit Gömlek Ceket", "gomlek"); T("ceket", "Kadın Oversize Peluş Ceket Bomber Yaka", "polar");
+  T("ceket", "Erkek Kontrast Suni Deri Yaka Kaşe Ceket", ""); T("ceket", "Kadın Suni Deri Biker Ceket", "deri"); T("aksesuar", "Erkek Kemer Detaylı Eldiven", "eldiven"); T("aksesuar", "Erkek Deri Siyah Kemer", "kemer");
+  T("ayakkabi", "Kadın Deri Bej Bantlı Comfort Babet Görünümlü Spor Ayakkabı", "sneaker"); T("mont", "Erkek Uzun Kollu Cepli Fermuarlı Peluş Yaka Kışlık Mont", ""); T("mont", "Kadın Peluş Mont Uzun Kollu", "kurk");
+  T("pijama", "Çok Renkli Organik Pamuk Askılı Pijama Şort Seti", "takim"); T("pijama", "Beyaz Pijama Şort Takım", "takim"); T("pijama", "Autograph Pijama Altı", "alt"); T("tisort", "Kadın Atlet Görünümlü Bisiklet Yaka Uzun Kollu Tişört", "uzun");
+  T("taki", "Tissot PR 100 40mm", "saat"); T("taki", "SS-RPOS2-LS347-01-20 Saat Kordonu (20 mm)", ""); T("taki", "CKJ35000192D Kadın Yüzük (56 mm)", "yuzuk"); T("taki", "Arch Ring Gold 2.5mm", ""); T("malzeme", "Essential Unisex Beyaz Top Pompası", ""); T("malzeme", "Tiro Club Futbol Topu", "top"); }
 // Bölüm ürünün ne olduğunu tek başına söylüyorsa (24 Aralık 2026: kaleci eldiveni Mont & kaban'daydı)
 { const E = "Erkek > Spor Malzemeleri > Kaleci Eldiveni", y = E.split(" > "), no = ["9,5", "9", "10", "7", "8,5"], ad = "Copa Gl Club Beyaz Mont KA7804";
   const k = (n, bd) => S.kategori(catOf, {}, n, y, bd), d = (n, p, bd) => S.adDuzelt(catOf, n, y, p, bd);

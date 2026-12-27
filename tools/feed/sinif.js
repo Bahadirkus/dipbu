@@ -161,6 +161,9 @@ function kategori(catOf, cfg, n, pt, bd) {
   /* Yolun son adımı tek türü açıkça söylüyorsa iki yerde ad değil yol geçerlidir: çanta ya da atkı diye duran ürün giysi değildir
      ("PUFFER REPORTER" [Çanta], "Atkı Uzun Suni Kürk" [Atkı]); takımda sonda yazan parça ürünün kendisi değildir ("Elbise ve Külotlu Çorap Seti" [Elbise]). */
   const ky = kesinYol(catOf, n, son, p, bd); if (ky) return ky;
+  /* Spor mağazasındaki bileklik havlu bilekliktir, takı değil (adidas "Beyaz Bileklik HT3911" saatlerin arasında duruyordu, 27 Aralık 2026);
+     ayak bilekliği koruyucudur. Takı satan mağazanın bilekliği takı kalır. */
+  if (p === "taki" && /bilekli[kğ]i?/.test(kucuk(n)) && (cfg.spor || /(?<![a-zçğıöşü])(antrenman|basketbol|tenis|tennis|futbol|koşu|spor) bilekli[kğ]/.test(kucuk(n)))) return /(ayak bilekli[kğ]|ankle)/.test(kucuk(n)) ? "malzeme" : "aksesuar";
   if (p === "aksesuar" && /jartiyer/.test(kucuk(n))) return "icgiyim";   // "Jartiyer Kemeri" [Külot]
   const yp = catOf(son);
   if (yp && yp !== p && ((/^(çanta|cüzdan|atkı|şal)$/.test(kucuk(son).trim()) && (GIYIM.test(p) || p === "mont")) || (/ ve |&| - |-[a-zçğıöşü]+ se?t/.test(kucuk(n)) && /(?<![a-zçğıöşü])(set|seti|takım|takımı)(?![a-zçğıöşü])/.test(kucuk(n)) && (GIYIM.test(yp) || yp === "pijama") && /^(corap|aksesuar)$/.test(p)))) return yp;
