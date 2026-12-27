@@ -2358,6 +2358,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("Renk: yalnızca ikinci rengi tutan ürün varsa cevap ve parça adı bunu söyler", /^Ana rengi /.test(m) && m.includes(ad) && !/seçtim\. Bu renkte/.test(m) && (et.includes(" ve " + ad) || R.liste(kb.slotlar[0].pc, kb)[0].ana < 0), bul.join(" ") + " · " + m + " · " + et); }
     else console.log("  atlandı  Renk: yalnızca ikinci rengi tutan ürün bugün katalogda yok");
     { const kb = kb0("erkek"), m = R.degis(kb, "ayakkabı siyah olsun"); bak("Renk: siyah ayakkabı varken cevap \"Siyah … seçtim.\"", /^Siyah \S+ seçtim\.$/.test(m), m); }
+    // "Rahat", "çok resmi olmasın": takım elbise gelmez; toplantı, mülakat, cenaze ve takımın adı yazılınca kalır
+    const rs = [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, .99], takim = (t, st) => rs.filter(r => R.plan(t, "erkek", r, st).parcalar.some(p => p.kategori === "takim")).length, tam = t => rs.every(r => { const k = R.plan(t, "erkek", r).parcalar.map(p => p.kategori); return k.includes("pantolon") && k.some(x => /^(gomlek|triko|sweat|tisort)$/.test(x)) && k.some(x => /^(ayakkabi|bot)$/.test(x)); });
+    { const q = ["ofiste rahat ama derli toplu görünmek istiyorum", "işe giderken rahat bir kombin", "iş yemeği var çok resmi de olmasın", "düğüne gideceğim çok resmi olmasın"], n = q.map(t => takim(t));
+      bak("Takım: “rahat” ve “çok resmi olmasın” yazılınca takım elbise gelmez, kombin tamdır", n.every(x => x === 0) && q.every(tam), n.join()); }
+    { const q = ["iş toplantısı var", "mülakata gidiyorum", "cenazeye gideceğim çok resmi olmasın", "ofis için rahat bir takım elbise"], n = q.map(t => takim(t)), s = takim("ofiste rahat ama derli toplu görünmek istiyorum", "takim");
+      bak("Takım: toplantı, mülakat, cenaze ve adı yazılınca takım kalır; panodan Takım elbise seçilebilir", n.every(x => x > 0) && s === rs.length, n.join() + " · " + s); }
     bak("Renk: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
     y.w.close();
   } });

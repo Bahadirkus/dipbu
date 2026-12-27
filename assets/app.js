@@ -5735,6 +5735,10 @@
   const OLM_YEDEK = { topuklu: ["ayakkabi", "babet"], stiletto: ["ayakkabi", "babet"], cizme: ["bot", "bot"], bot: ["ayakkabi", "sneaker"], sneaker: ["ayakkabi", "loafer"], "spor ayakkabi": ["ayakkabi", "loafer"], loafer: ["ayakkabi", "ayakkabı"], babet: ["ayakkabi", "loafer"],
     jean: ["pantolon", "chino pantolon"], kot: ["pantolon", "chino pantolon"], "kot pantolon": ["pantolon", "chino pantolon"], kazak: ["sweat", "sweatshirt"], triko: ["sweat", "sweatshirt"], sweatshirt: ["triko", "kazak"], gomlek: ["triko", "kazak"], tisort: ["gomlek", "gömlek"], bluz: ["gomlek", "gömlek"], tayt: ["pantolon", "eşofman altı"] };
   // aiYerelPlan + istekteki seçimler (I: istekOku). Kural: önce aynı planda karşılığı, olmazsa istenmeyen parçasız başka tür; isteğe bağlı parça düşer.
+  /* "Ofiste rahat ama derli toplu", "çok resmi olmasın": takım elbise istenmiyor (24 denemenin 12'sinde geliyordu). Toplantı ve görüşmede
+     "rahat" sözü takımı kaldırmaz; cenazede ve takımın adı yazılınca kural işlemez. */
+  const takimsizMi = (text, k) => { const t = " " + qTemiz(norm(text || "")).trim() + " "; if (k === "taziye" || /\stakim/.test(t)) return false;
+    return /\s(resmi|ciddi)( (de|da|bir sey|kiyafet))* (olmasin|olmadan|olmayan|degil|istemiyorum|durmasin|gorunmesin|gorunmeden|gorunmek istemiyorum)\s/.test(t) || (k === "is" && /\srahat/.test(t) && !/\s(toplanti|mulakat|gorusme|sunum|musteri|patron)/.test(t)); };
   function istekPlan(I, cins, cc, stil, rnd, mevZorla, temel) {
     const evde = /\sev(de|imde)?\s(icin|giy|kombin|rahat|otur)/.test(" " + norm(I.temiz) + " ") && !parcalarBul(I.temiz).length, t = I.temiz + (evde ? " sweatshirt eşofman altı terlik" : "");
     // Yazlık parça yazıldıysa (şort, sandalet) kombin de yazlık: kışın şortla bot gelmez
@@ -5747,6 +5751,9 @@
       if (I.olmRk) p.parcalar = p.parcalar.map(q => q.renk && (I.olmRk & renkBit(q.renk)) ? Object.assign({}, q, { renk: "", arama: renksiz(q.arama) }) : q);
       p.ihlal = p.parcalar.filter(q => I.olm.some(o => olmPc(o, q))).length + (giyimTamam(new Set(p.parcalar.map(rolBul))) || p.k === "hediye" ? 0 : 1); return p; };
     let p = kur(I.tes && cins === "kadin" ? "pantolon" : stil, rnd, temel); if (!p) return null;
+    if (stil !== "takim" && p.parcalar.some(q => q.kategori === "takim") && takimsizMi(I.temiz, p.k)) {
+      I = Object.assign({}, I, { olm: I.olm.concat({ kategori: "takim", kok: "takim elbise" }) }); p.ihlal++;
+      for (const st of cins === "erkek" ? (rnd * 1000 % 2 < 1 ? ["gomlek", "ceket"] : ["ceket", "gomlek"]) : []) { const q = kur(st, rnd); if (q && !q.ihlal) { p = q; break; } } }
     if (p.ihlal && I.olm.length) for (const st of Object.keys(TUR_AD_KISA[cins] || {}).concat(["fark"])) { let b = null; for (const r of [0, .15, .3, .45, .6, .75, .9]) { const q = kur(st, r); if (q && !q.ihlal) { b = q; break; } } if (b) { p = b; break; } }
     I.parcaMar.forEach(m => { const q = p.parcalar.find(q => q.kategori === m.kategori && norm(q.arama).includes(m.kok)) || p.parcalar.find(q => q.kategori === m.kategori); if (q) q.mar = m.m; });
     return p;
@@ -7398,7 +7405,7 @@
   const gkAl = (x, pc) => { const t = katCoz(x); return t === null ? null : !t || !t.img ? false : { pc, u: t.u, img: t.img, n: t.n, b: t.b, s: t.s, id: t.id, p: t.p, f: Math.round(t.eff || t.now || 0), old: t.old && t.old > (t.eff || t.now) ? t.old : 0 }; };
   if (window.DIPBU_TEST) window.DIPBU_TEST.gk = { aday: gkAday, al: gkAl, renkler: () => renkPalet().map(e => e[0]), hazirla: gkHazirla, gun: gkGun, gecerli: gkGecerli, parca: p => gkParca(p),
     mnk: G => gkMankenUrunleri(G).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) };   // sistemin üreteceği görselin ürünleri (gkMankenGorsel ile aynı)
-  if (window.DIPBU_TEST) window.DIPBU_TEST.renk = { ana: anaRenk, palet: () => renkPalet().map(e => e[0]), ikinci: ikinciRenkMi, degis: yerelParcaDegis, etiket: (s, kb) => { const l = slotListe(s, kb, kbKaynak()); return l.length ? slotEtiket(s, l[0]) : ""; }, liste: (pc, kb) => slotListe({ pc, kilit: false, u: "" }, kb, kbKaynak()).map(x => ({ ad: qAd(x), rk: x.rk || 0, ana: anaRenk(x) })), ham: (pc, cins) => { const b = yuvaBul(pc, cins, kbKaynak()); return (b.tum || b).map(x => ({ rk: x.rk || 0, ana: anaRenk(x) })); } };
+  if (window.DIPBU_TEST) window.DIPBU_TEST.renk = { ana: anaRenk, palet: () => renkPalet().map(e => e[0]), ikinci: ikinciRenkMi, degis: yerelParcaDegis, plan: (t, cins, rnd, stil) => istekPlan(istekOku(t, kbKaynak()), cins, "", stil || "fark", rnd), etiket: (s, kb) => { const l = slotListe(s, kb, kbKaynak()); return l.length ? slotEtiket(s, l[0]) : ""; }, liste: (pc, kb) => slotListe({ pc, kilit: false, u: "" }, kb, kbKaynak()).map(x => ({ ad: qAd(x), rk: x.rk || 0, ana: anaRenk(x) })), ham: (pc, cins) => { const b = yuvaBul(pc, cins, kbKaynak()); return (b.tum || b).map(x => ({ rk: x.rk || 0, ana: anaRenk(x) })); } };
   if (window.DIPBU_TEST) window.DIPBU_TEST.ai = { yuvaAday: (pc, cins) => { const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(); return yuvaBul(Object.assign({ ana: true }, pc), cins, src).map(x => ({ ad: qAd(x), tur: urunTS(x)[0], rk: x.rk || 0, s: x.s, f: x.eff })); },
     // Değiştir penceresinin markaları (karışık mı) ve uygun ürünlerdeki marka sayısı
     secenekler: (pc, cins) => { const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw(), kb = { cins, cc: "", beden: [], mag: "", magS: "", butce: 0, slotlar: [] }, s = { pc: Object.assign({ ana: true }, pc), sec: 0, u: "" }; kb.slotlar.push(s);
