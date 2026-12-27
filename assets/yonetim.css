@@ -133,3 +133,14 @@ dialog .kpi{grid-template-columns:repeat(2,1fr)}
 .kombin li span{white-space:nowrap}
 .kombin .iyi{color:var(--ok)}
 .kombin .eksi{color:var(--red)}
+/* Kodlar */
+.kodyeni{margin-top:16px}
+.infl{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:14px}
+.inflb{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.infl h2{margin:0;overflow-wrap:anywhere}
+.infl .kpi,.takip .kpi{grid-template-columns:repeat(3,1fr)}
+.infl .kpi{margin-top:12px}
+.infl dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin:14px 0 10px;font-size:14px}
+.infl dd{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-width:0}
+.infl .oran{width:76px;min-height:36px}
+@media (max-width:760px){.infl .kpi,.takip .kpi{grid-template-columns:1fr 1fr}.infl .kart:last-child,.takip .kart:last-child{grid-column:1/-1}.infl .kart b{font-size:20px}}
