@@ -24,15 +24,18 @@ async function manken(G) {   // yalnızca hazır görsel (varsa: 1): üretim ba�
   if (!CIKTI) throw new Error("Kullanım: node tools/sosyal/uret.js <çıktı klasörü>");
   fs.mkdirSync(CIKTI, { recursive: true });
   const { chromium } = (() => { try { return require("playwright-core"); } catch (e) { return require("playwright"); } })();
-  const simdi = Date.now(), gun = process.env.GUN || S.gunTR(simdi), hazir = []; let durum = {}, red = 0;
+  const simdi = Date.now(), gun = process.env.GUN || S.gunTR(simdi), hazir = [], iptal = []; let durum = {}, red = 0;
   if (process.env.DURUM && fs.existsSync(process.env.DURUM)) durum = JSON.parse(fs.readFileSync(process.env.DURUM, "utf8"));
-  const Y = S.yuvalar(gun, simdi, !SAATLI).filter(y => { const E = (durum.paket || {})[gun + "|" + y.yuva]; return !(SAATLI && E && AYAR.kanallar.every(k => (E.ag || {})[k])); });
+  const Y = S.yuvalar(gun, simdi, !SAATLI);
   if (!Y.length) console.log("şu an hazırlanacak gönderi yok");
   else {
+    // Zamanlanmış video paylaşımdan önce bir kez daha bakılır: kombin ya da toplam değiştiyse yenisi üretilir, artık doğrulanamıyorsa zamanlanan geri çekilir (yayinla.js)
     const W = await oku("gunun-kombini.js"), gk = (await (await al(API + "/gk.json?v=" + simdi)).json()).ok || [], tarayici = await chromium.launch(process.env.KROM ? { executablePath: process.env.KROM } : {});
     for (const y of Y) {
-      const k = gun + " " + y.yuva; try {
-        const { gonderi: G, neden } = await S.kombinGonderi(W, gun, y.yuva, durum, satir, gk, simdi); if (!G) { red++; console.log("::error::" + k + " paylaşılmaz: " + neden); continue; }
+      const k = gun + " " + y.yuva, E = SAATLI && (durum.paket || {})[gun + "|" + y.yuva], var_ = E && Object.keys(E.ag || {}).length > 0; try {
+        const { gonderi: G, neden } = await S.kombinGonderi(W, gun, y.yuva, durum, satir, gk, simdi); if (!G) { red++; if (var_) iptal.push(gun + "|" + y.yuva); console.log("::error::" + k + " paylaşılmaz: " + neden); continue; }
+        const ayni = var_ && E.no === G.no && E.toplam === G.toplam; if (ayni && AYAR.kanallar.every(a => E.ag[a])) { console.log(k + ": zamanlandı, kombin ve fiyatlar aynı"); continue; }
+        if (var_ && !ayni) iptal.push(gun + "|" + y.yuva);
         const v = await K.video({ gun, parca: G.parca, manken: await manken(G), al, tarayici, cik: path.join(CIKTI, y.yuva + ".mp4") });
         hazir.push({ yuva: y.yuva, tur: G.tur, gun, saat: y.saat, no: G.no, u: G.u, toplam: G.toplam, yazi: S.yazi(G, K.muzikSec(gun)), yapayZeka: true, dosya: y.yuva + ".mp4", kapakSn: v.kapakSn, sayfa: kayit(G, G.no, G.mankenAdres) });
         durum = { ...durum, no: Math.max(durum.no || 0, G.no) };   // ikinci gönderi kendi numarasını alır
@@ -41,6 +44,6 @@ async function manken(G) {   // yalnızca hazır görsel (varsa: 1): üretim ba�
     }
     await tarayici.close();
   }
-  fs.writeFileSync(path.join(CIKTI, "gonderiler.json"), JSON.stringify(hazir, null, 1)); fs.writeFileSync(path.join(CIKTI, "red.txt"), String(red));
+  fs.writeFileSync(path.join(CIKTI, "gonderiler.json"), JSON.stringify(hazir, null, 1)); fs.writeFileSync(path.join(CIKTI, "red.txt"), String(red)); fs.writeFileSync(path.join(CIKTI, "iptal.json"), JSON.stringify(iptal));
   console.log(hazir.length + " gönderi, " + red + " atlanan");
 })().catch(e => { console.error("HATA: " + (e && e.stack || e)); process.exit(1); });

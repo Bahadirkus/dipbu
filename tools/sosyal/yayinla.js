@@ -2,7 +2,7 @@
    Neden Buffer: TikTok, yalnızca kendi hesabına gönderi yükleyen uygulamaya herkese açık paylaşım izni vermiyor
    (developers.tiktok.com/docs/en/content-sharing-guidelines); Buffer iki ağı tek anahtarla, kendiliğinden yayınlar.
    BUFFER_KEY: Buffer kişisel anahtarı (posts, account ve assets okuma/yazma). KONTROL=1: yalnızca anahtarı ve hesapları denetler, göndermez.
-   DURUM: paylaşılanların kaydı ("sosyal" dalı): aynı gün, aynı kombin, aynı ağa ikinci kez gönderilmez. Yanında sayfa/<no>.json (dipbu.app/k/<no>) durur. */
+   DURUM: paylaşılanların kaydı ("sosyal" dalı): aynı gün, aynı kombin, aynı ağa ikinci kez gönderilmez. iptal.json (uret.js): kombini değişen, geri çekilecek yuvalar. Yanında sayfa/<no>.json (dipbu.app/k/<no>) durur. */
 "use strict";
 const fs = require("fs"), path = require("path"), AYAR = require("./ayar");
 const ortam = () => ({ KEY: process.env.BUFFER_KEY || "", API: process.env.BUFFER_API || "https://api.buffer.com", YUKLE: process.env.BUFFER_YUKLE || "https://uploads.buffer.com/uploads", HIZ: +(process.env.BEKLE_MS || 5000) });
@@ -43,16 +43,30 @@ function girdi(G, kanal, video, dueAt) {
     assets: [{ video: { id: video, metadata: { thumbnailOffset: Math.round(G.kapakSn * 1000) } } }],
     metadata: kanal.service === "instagram" ? { instagram: { type: "reel", shouldShareToFeed: true, isAiGenerated: !!G.yapayZeka } } : { tiktok: { isAiGenerated: !!G.yapayZeka, isBrandOrganic: true } } };
 }
+/* Buffer'ın kullandığımız alanları hâlâ var mı (şema okunur, bir şey göndermez) */
+const SEMA = { CreatePostInput: ["channelId", "text", "schedulingType", "mode", "dueAt", "needsApproval", "assets", "metadata"], VideoAssetInput: ["id", "metadata"], VideoMetadataInput: ["thumbnailOffset"], InstagramPostMetadataInput: ["type", "shouldShareToFeed", "isAiGenerated"], TikTokPostMetadataInput: ["isAiGenerated", "isBrandOrganic"], DeletePostInput: ["id"], PostInput: ["id"] };
+async function sema() {
+  for (const [ad, l] of Object.entries(SEMA)) { const T = (await gql("query($n: String!) { __type(name: $n) { inputFields { name } } }", { n: ad })).__type, v = T ? T.inputFields.map(f => f.name) : [], yok = l.filter(f => !v.includes(f)); console.log("şema " + ad + ": " + (yok.length ? "EKSİK " + yok.join(", ") + " · var: " + v.join(", ") : "uygun")); }
+}
+// Zamanlanmış gönderiyi geri çeker; silindiğini Buffer'dan okuyarak doğrular
+async function sil(id) {
+  const r = (await gql("mutation($i: DeletePostInput!) { deletePost(input: $i) { __typename ... on MutationError { message } } }", { i: { id } })).deletePost; if (r.__typename === "DeletePostSuccess") return;
+  throw new Error("zamanlanan gönderi geri çekilemedi, Buffer'dan elle silinmeli: " + (r.message || r.__typename));
+}
 async function calis(klasor, simdi = Date.now) {
   if (!ortam().KEY) throw new Error("BUFFER_KEY yok");
-  const H = await hesaplar(); if (process.env.KONTROL) { if (AYAR.kanallar.some(s => H[s].sorun)) throw new Error("hesaplar hazır değil"); return; }
+  const H = await hesaplar(); if (process.env.KONTROL) { if (AYAR.kanallar.some(s => H[s].sorun)) throw new Error("hesaplar hazır değil"); await sema().catch(e => console.log("şema okunamadı: " + e.message)); return; }
   const DF = process.env.DURUM, durum = fs.existsSync(DF) ? JSON.parse(fs.readFileSync(DF, "utf8")) : {}, P = durum.paket = durum.paket || {}, D = path.dirname(DF); let hata = 0;
   const yaz = () => { fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(DF, JSON.stringify(durum, null, 1)); };
   // Öncekilerin sonucu: Buffer yayınlayamadıysa iş kırmızı biter, sebebi görünür (bir kez)
   for (const [k, p] of Object.entries(P)) for (const [s, g] of Object.entries(p.ag || {})) { if (g.sonuc || Date.parse(g.dueAt) > simdi()) continue;
     try { const d = (await gql("query($i: PostInput!) { post(input: $i) { status error { message } } }", { i: { id: g.id } })).post; if (d.status === "sent" || d.status === "error") g.sonuc = d.status; if (d.status === "error") { hata++; hataYaz(`${k} ${s} yayınlanamadı: ` + ((d.error || {}).message || "")); } } catch (e) { console.log("sonuç okunamadı: " + e.message); } }
+  const IP = path.join(klasor, "iptal.json");
+  for (const k of fs.existsSync(IP) ? JSON.parse(fs.readFileSync(IP, "utf8")) : []) for (const [s, g] of Object.entries((P[k] || {}).ag || {})) {
+    if (Date.parse(g.dueAt) <= simdi()) continue;
+    try { await sil(g.id); delete P[k].ag[s]; yaz(); console.log(k + " " + s + ": kombin değişti, zamanlanan video geri çekildi"); } catch (e) { hata++; hataYaz(k + " " + s + ": " + e.message); } }
   for (const G of JSON.parse(fs.readFileSync(path.join(klasor, "gonderiler.json"), "utf8"))) {
-    const k = G.gun + "|" + G.yuva, an = Date.parse(G.gun + "T" + G.saat + ":00+03:00"), E = P[k] && P[k].no === G.no ? P[k] : { no: G.no, tur: G.tur, u: G.u, ag: {} }, vardi = { ...((P[k] || {}).ag) }; E.ag = E.ag || {}; let video = "";
+    const k = G.gun + "|" + G.yuva, an = Date.parse(G.gun + "T" + G.saat + ":00+03:00"), E = P[k] && P[k].no === G.no ? P[k] : { no: G.no, tur: G.tur, u: G.u, ag: {} }, vardi = { ...((P[k] || {}).ag) }; E.ag = E.ag || {}; E.toplam = G.toplam; let video = "";
     for (const s of AYAR.kanallar) {
       if (vardi[s] || E.ag[s]) { console.log(k + " " + s + ": zaten zamanlandı"); continue; }
       try {

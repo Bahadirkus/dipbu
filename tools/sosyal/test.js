@@ -12,6 +12,7 @@ const dene = (G, { W = V(G), d = {}, s = satir(), m = gk(G) } = {}) => S.kombinG
   const iyi = (await dene(uygun())).gonderi; t("doğrulanan kombin: kuruş yukarı yuvarlanır, toplam parçaların toplamı", iyi && iyi.toplam === 3600 && iyi.parca[0].tam === 900 && iyi.no === 1, iyi);
   const red = async (ad, re, G, o) => { const r = await dene(G, o); t(ad, !r.gonderi && re.test(r.neden), r); };
   await red("satıştan kalkan ürün varsa paylaşılmaz", /satışta bulunamayan/, uygun(), { s: async p => p.u.endsWith("alt") ? null : { f: p.f, at: GUN + "T12:26" } });
+  { const G = uygun(); G.parcalar[1].yok = 1; await red("gün içinde biten parça varsa paylaşılmaz", /satışı biten/, G); }
   await red("katalogdaki fiyat farklıysa paylaşılmaz", /doğrulanamadı/, uygun(), { s: satir({ f: 950 }) });
   await red("fiyatı olmayan ürün varsa paylaşılmaz", /doğrulanamadı/, uygun(), { s: satir({ f: 0 }) });
   await red("eski fiyatla paylaşılmaz", /fiyatı eski/, uygun(), { s: satir({ at: "2026-12-23T12:26" }) });
@@ -40,6 +41,8 @@ const dene = (G, { W = V(G), d = {}, s = satir(), m = gk(G) } = {}) => S.kombinG
     if (q.url === "/uploads") { B.yuk++; B.meta = q.headers["upload-metadata"]; return j({ id: "v" + B.yuk, status: "processing" }); }
     const g = JSON.parse(b), Q = g.query; if (/organizations/.test(Q)) return j({ data: { account: { organizations: [{ id: "o1", name: "Dipbu" }] } } }); if (/channels/.test(Q)) return j({ data: { channels: B.kanal } });
     if (/assets\(/.test(Q)) return j({ data: { assets: { edges: [{ node: { id: g.variables.i.ids[0], status: "ready" } }] } } }); if (/post\(input/.test(Q)) return j({ data: { post: { status: B.durum, error: B.durum === "error" ? { message: "ret" } : null } } });
+    if (/__type\(/.test(Q)) return j({ data: { __type: { inputFields: [{ name: "id" }] } } });
+    if (/deletePost/.test(Q)) { (B.sil = B.sil || []).push(g.variables.i.id); return j({ data: { deletePost: B.silme ? { __typename: "NotFoundError", message: "yok" } : { __typename: "DeletePostSuccess" } } }); }
     B.istek.push(g.variables.i); j({ data: { createPost: B.olumsuz && g.variables.i.channelId === B.olumsuz ? { __typename: "InvalidInputError", message: "olmadı" } : { post: { id: "p" + B.istek.length } } } }); }); });
   await new Promise(r => sv.listen(0, "127.0.0.1", r)); const U = "http://127.0.0.1:" + sv.address().port, DF = path.join(D, "durum/durum.json"), C = path.join(D, "cikti"); fs.mkdirSync(C);
   Object.assign(process.env, { BUFFER_KEY: "x", BUFFER_API: U + "/", BUFFER_YUKLE: U + "/uploads", BEKLE_MS: "1", DURUM: DF }); const { calis } = require("./yayinla"), log = console.log;
@@ -59,8 +62,12 @@ const dene = (G, { W = V(G), d = {}, s = satir(), m = gk(G) } = {}) => S.kombinG
     t("önceki paylaşımın sonucu kaydedilir", oku().paket[E].ag.instagram.sonuc === "sent");
     B.durum = "error"; h = await gonder([g("2026-12-26", "erkek", 4)], Date.parse("2026-12-26T17:10:00+03:00")); t("Buffer yayınlayamadıysa iş kırmızı biter", oku().paket["2026-12-26|erkek"].ag.tiktok && B.istek.length === 7);
     B.durum = "error"; h = await gonder([], Date.parse("2026-12-26T19:10:00+03:00")); const h3 = await gonder([], Date.parse("2026-12-26T19:24:00+03:00")); t("yayınlanamayan bir kez bildirilir", /2 hata/.test(h) && !h3, [h, h3]);
-    const kanal = B.kanal; for (const [ad, o] of [["kopuk", { isDisconnected: true }], ["durdurulmuş", { isQueuePaused: true }], ["kişisel Instagram", { type: "profile" }]]) { B.kanal = [{ ...kanal[0], ...o }, kanal[1]]; process.env.KONTROL = "1"; h = await gonder([]); delete process.env.KONTROL; t("denetim: " + ad + " hesap yakalanır", h); }
-    B.kanal = kanal; process.env.KONTROL = "1"; h = await gonder([]); delete process.env.KONTROL; t("denetim: iki hesap hazırsa geçer, bir şey göndermez", !h && B.istek.length === 7, h);
+    { const C2 = o => fs.writeFileSync(path.join(C, "iptal.json"), JSON.stringify(o)), Z = Date.parse("2026-12-28T18:07:00+03:00"), k = "2026-12-28|erkek", n0 = B.istek.length; B.durum = "sent"; await gonder([g("2026-12-28", "erkek", 10)], Z - 3600e3);
+      C2([k]); h = await gonder([g("2026-12-28", "erkek", 11)], Z); t("kombin değişince zamanlanan video iki ağdan da geri çekilir, yenisi zamanlanır", !h && B.sil.length === 2 && B.istek.length === n0 + 4 && oku().paket[k].no === 11 && Object.keys(oku().paket[k].ag).length === 2, [h, B.sil, oku().paket[k]]);
+      h = await gonder([], Z); t("doğrulanamayan kombinin videosu geri çekilir", !h && B.sil.length === 4 && !Object.keys(oku().paket[k].ag).length, [h, B.sil]);
+      C2([]); await gonder([g("2026-12-28", "erkek", 11)], Z); const n1 = B.istek.length; C2([k]); B.silme = 1; h = await gonder([g("2026-12-28", "erkek", 12)], Z); t("geri çekilemezse ikinci video zamanlanmaz, iş kırmızı biter", h && B.istek.length === n1, h); B.silme = 0; C2([]); }
+    const kanal = B.kanal, nK = B.istek.length; for (const [ad, o] of [["kopuk", { isDisconnected: true }], ["durdurulmuş", { isQueuePaused: true }], ["kişisel Instagram", { type: "profile" }]]) { B.kanal = [{ ...kanal[0], ...o }, kanal[1]]; process.env.KONTROL = "1"; h = await gonder([]); delete process.env.KONTROL; t("denetim: " + ad + " hesap yakalanır", h); }
+    B.kanal = kanal; process.env.KONTROL = "1"; h = await gonder([]); delete process.env.KONTROL; t("denetim: iki hesap hazırsa geçer, bir şey göndermez", !h && B.istek.length === nK, h);
 
     const { yaz: sayfaYaz } = require("./sayfa"), KOK = path.join(D, "kok"), SY = path.join(D, "sy"), M = "https://dipbu-api.dipbu-app.workers.dev/manken/" + "a".repeat(32) + ".jpg"; fs.mkdirSync(SY); fs.mkdirSync(path.join(KOK, "gunun-kombini"), { recursive: true }); fs.copyFileSync(path.join(__dirname, "../../gunun-kombini/kadin.html"), path.join(KOK, "gunun-kombini/kadin.html"));
     const P = (i, o) => ({ u: "https://x/" + i, b: "Marka", n: "Ürün <" + i + ">", f: 100, ...o });

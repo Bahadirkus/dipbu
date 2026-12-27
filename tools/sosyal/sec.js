@@ -34,6 +34,7 @@ async function kombinGonderi(W, gun, cins, durum, satir, manken, simdi = Date.no
   if (!G || !Array.isArray(G.mnk) || !Array.isArray(G.parcalar)) return red("bugünün kombini yok");
   if (G.parcalar.length < 3 || G.parcalar.length > 5) return red("kombinde " + G.parcalar.length + " parça var, videoda 3-5 parça olur");
   const u = G.parcalar.map(p => p.u);
+  const biten = G.parcalar.filter(p => p.yok); if (biten.length) return red("satışı biten ürün: " + biten.map(p => p.b + " " + temizAd(p.n)).join(", "));
   if (!mevsimUygun(G, gun)) return red("kombin mevsime uymuyor");
   // Mankende videoda sayılan parçaların hepsi olmalı, fazlası olmamalı (api/denetim.js)
   if (G.parcalar.some(p => !G.mnk.some(m => m.img === p.img))) return red("mankende görünmeyen parça var");
