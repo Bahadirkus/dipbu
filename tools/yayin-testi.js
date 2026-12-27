@@ -2438,6 +2438,28 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Olmasın: hiçbiri modele gitmedi, JS hatası yok", !istek.length && !y.hatalar.length, istek.length + " · " + y.hatalar.join(" · "));
     y.w.close();
   } });
+  // 5c5) Yazılan her mesajı önce yapay zekâ okur (27 Aralık, api/anla.js); isteği kurallar uygular ve denetler. Cevap yoksa kurallar okur.
+  bolum(25, async () => { if (katVar) {
+    const istek = []; let cevap = null;
+    const y = await ac("/ai", w => { w.DIPBU_TEST = { anla: 1 }; w.localStorage.clear(); w.fetch = async (u, o) => { if (/asistan/.test(String(u))) istek.push([String(u).split("/").pop(), JSON.parse(o.body)]); if (/anla$/.test(String(u)) && cevap) return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(cevap)) }; return { ok: false, status: 503, json: async () => ({ hata: "x." }) }; }; });
+    const J = o => Object.assign({ is: "degistir", kisi: "belirsiz", yer: "", stil: [], mevsim: "", renkli: false, renk: "", ucuz: false, butce: 0, beden: [], yas: 0, magaza: "", istemez: [], hepsi: false, parcalar: [], arama: "", cevap: "" }, o), P = (parca, islem, o) => Object.assign({ parca, islem, tur: "", renk: "", ton: "", ozellik: [], istenmeyen: [] }, o);
+    const tik = async (sec, ms) => { const el = y.d.querySelector(sec); if (el) el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); return !!el; };
+    const yaz = async (q, c, ms) => { cevap = c; const ta = y.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(ms || 500); };
+    const A = () => y.w.DIPBU_TEST.ai, kb = () => A().durum().kb, son = () => { const m = A().durum().m; return (m[m.length - 1] || {}).t || ""; }, bul = k => A().gercek().find(x => x.rol === k), anla = () => istek.filter(x => x[0] === "anla");
+    await yaz("sade ve şık bişey", J({ is: "yeni", stil: ["sade", "şık"] })); await tik('[data-kurkim="kadin"]', 600);
+    bak("Okuma: ilk mesaj yapay zekâya gider; kimin için olduğu yazmıyorsa sorulur, seçince kombin kurulur", anla().length === 1 && anla()[0][1].metin === "sade ve şık bişey" && kb() && kb().cins === "kadin" && A().gercek().length >= 3, [istek.length, kb() && kb().cins]);
+    const once = kb().slotlar.length;
+    await yaz("Çocuk için kombin bul renkli oslun ucuz olsun. Kız için", J({ is: "yeni", kisi: "kiz", renkli: true, ucuz: true }));
+    { const g = anla()[1][1], canli = A().gercek().some(x => /mavi|yesil|kirmizi|bordo|pembe|mor|lila|sari|hardal|turuncu|fusya/.test(x.ad) && !/jean|denim/.test(x.ad)); bak("Okuma: açık kadın kombininde “çocuk için, renkli, ucuz, kız için” yazınca kız çocuk kombini kurulur; model önceki mesajları ve paneldeki ürünleri görür", kb().cins === "cocuk" && kb().cc === "kiz" && kb().renkli === 1 && kb().ucuz === 1 && g.kombin.kisi === "kadin" && g.kombin.parcalar.length === once && g.kombin.parcalar.every(p => p.ad && p.f > 0) && g.gecmis.some(m => /sade ve şık/.test(m.metin)), [kb().cins, kb().cc, kb().renkli, kb().ucuz, canli, g]); }
+    await tik("[data-aiyeni]", 150); await yaz("erkek günlük kombin", J({ is: "yeni", kisi: "erkek", yer: "günlük" })); const ayak = bul("ayak").ad, ust = bul("ust").ad;
+    await yaz("ayakkabı kalsın üstü biraz daha açık renk olsun", J({ parcalar: [P("ayakkabı", "kalsin"), P("üst", "degistir", { ton: "acik" })] }));
+    bak("Okuma: “ayakkabı kalsın, üstü daha açık renk” ayakkabıyı bırakır, yalnız üstü değiştirir", bul("ayak").ad === ayak && bul("ust").ad !== ust && /Daha açık renk/.test(son()) && /yerinde kaldı/.test(son()), son());
+    await yaz("toplam 4000 ü geçmesin", J({ butce: 4000 })); { const t = A().gercek().reduce((a, x) => a + x.f, 0); bak("Okuma: yazılan bütçe kurallarla uygulanır, toplam aşmaz", kb().butce === 4000 && t <= 4000, [kb().butce, t]); }
+    const n0 = anla().length, u0 = A().gercek().map(x => x.ad).join(); await tik("[data-kskaristir]", 400); const u1 = A().gercek().map(x => x.ad).join(); const cip = await tik("[data-aigonder]", 500); bak("Okuma: Karıştır ve öneri çipi yapay zekâya gitmez, anında çalışır", anla().length === n0 && u1 !== u0 && cip, [anla().length, n0]);
+    await yaz("çanta ekle", null, 600); bak("Okuma: yapay zekâ cevap vermezse mesajı kurallar okur", anla().length === n0 + 1 && !!bul("canta") && /çanta ekledim/.test(son()), son());
+    await yaz("bot", { is: "yok", parcalar: 5 }, 600); bak("Okuma: tanınmayan cevapta sayfa bozulmaz", !y.hatalar.length && !!son(), y.hatalar.join(" · "));
+    y.w.close();
+  } });
   // 5d) Kombin paylaşma: panodan ve kayıtlı kombinden bağlantı; bağlantıyı açan aynı ürünlerle aynı kombini görür
   bolum(24, async () => { if (katVar) {
     let paylasilan = null;

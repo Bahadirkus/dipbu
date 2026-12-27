@@ -3,7 +3,7 @@
    (assets/app.js niyetUygula). Cevap gelmez ya da bozuk gelirse uygulama mesajı kendi kurallarıyla okur. Yazı saklanmaz. */
 import { cagir, yapay, yanit } from "./yapay.js";
 import { metinUsd } from "./maliyet.js";
-export const MODEL_ANLA = "@cf/openai/gpt-oss-120b", anlaModeli = env => (env && env.MODEL_ANLA) || MODEL_ANLA;
+export const MODEL_ANLA = "@cf/deepseek-ai/deepseek-v4.1-flash-1214", anlaModeli = env => (env && env.MODEL_ANLA) || MODEL_ANLA;
 const RENK = ["siyah", "beyaz", "gri", "lacivert", "mavi", "yesil", "kahve", "bej", "krem", "kirmizi", "bordo", "pembe", "mor", "sari", "turuncu"];
 const IS = ["yeni", "degistir", "urun", "diger"], KISI = ["kadin", "erkek", "kiz", "oglan", "cocuk", "belirsiz"], ISLEM = ["degistir", "ekle", "cikar", "kalsin"];
 const duz = (s, n) => String(s === undefined || s === null ? "" : s).replace(/[\s|{}<>]+/g, " ").trim().slice(0, n);
