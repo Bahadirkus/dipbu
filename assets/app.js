@@ -6033,6 +6033,15 @@
   // Çocuk kombinine girer mi: giysi ve ayakkabının bedeni yaşa uymalı; bedensiz çanta, atkı girer. Numara yazıldıysa ayakkabıda o geçer
   const yasGec = (x, kb) => { if (kb.cins !== "cocuk" || !kb.yas || EVK.has(x.p)) return true; const ayk = x.p === "ayakkabi" || x.p === "bot";
     if (ayk && (kb.beden || []).some(b => /^a:/.test(b))) return bedenUyar(x, kb.beden) === true; return yasUyar(x, kb.yas) === true || (/^(canta|aksesuar|taki)$/.test(x.p) && !(x.szt || []).length); };
+  /* Çocuğun düğün, mezuniyet, davet kombini: eşofman altı, trekking botu, yağmur çizmesi, çizgi film ya da takım amblemli ayakkabı hiçbir yoldan girmez.
+     Mağaza adı "Bot Bohi Erkek Çocuk Siyah Bot" gibi türü söylemeyebilir; bu yüzden botta sade olduğunu gösteren söz aranır. Kişinin yazdığı parçaya karışmaz */
+  const COCUK_LISANS = /\b(batman|spiderman|superman|marvel|disney|minnie|mickey|barbie|frozen|winx|wednesday|kuromi|stitch|hello kitty|harry potter|minecraft|pokemon|paw patrol|sonic|bjk|barca|galatasaray|fenerbahce|besiktas|trabzonspor)\b/;
+  const cocukResmi = (pc, kb) => kb.cins === "cocuk" && /^(resmi|sik)$/.test(kb.ortam || "") && (!!pc.ydk || /^(resmi|sik)$/.test(pc.o || "")) && /^(ayak|alt)$/.test(rolBul(pc));
+  const resmiGec = (x, pc) => { const a = qAd(x), tur = urunTS(x)[0], renk = (renkPalet()[anaRenk(x)] || [""])[0];
+    if (rolBul(pc) === "alt") return x.p === "elbise" || (x.p === "pantolon" && !/^(esofman|kargo|tayt|sort|kayak|ev|set)$/.test(tur) && !/\b(jogger|esofman|parasut|kargo|sweat\w*|waffle)\b/.test(a));
+    if (COCUK_LISANS.test(norm(x.b || "") + " " + a) || /\b(yagmur|kar|trek\w*|outdoor|hiking|bungee|motion|terlik|krampon|kosu)\b/.test(a)) return false;
+    if (x.p === "bot") return tur !== "cizme" && /\b(duz bot|klasik|chelsea|biker bot|6 inch|deri)\b/.test(a) && /^(siyah|kahve|lacivert)$/.test(renk);
+    return !pc.ydk || (tur === "sneaker" && !/\b(runner|spor ayakkabi\w*)\b/.test(a) && /^(siyah|beyaz|lacivert|kahve|gri|bej)$/.test(renk)); };
   function kbYas(kb, src) {
     if (kb.cins !== "cocuk" || kb.yas || !kb.slotlar.length || kb.slotlar.every(s => s.u || EVK.has(s.pc.kategori))) return;
     const bd = kb.beden || [], cins = kbCins(kb), ri = r => (r && r !== "cok" ? renkPalet().findIndex(e => e[0] === r) : -1);
@@ -6628,6 +6637,7 @@
       if (sl.pc.yokN) { sl.pc.yokN.forEach(k => uy(x => nitUyar(x, k))); }
       if (kb.tes) uy(x => tesUyar(x, rol_), 0);
       if (kb.yas && kb.cins === "cocuk") uy(x => yasGec(x, kb), 1);
+      if (cocukResmi(sl.pc, kb)) uy(x => resmiGec(x, sl.pc), 1);
       if (bd.length) { const say = ara(x => (!kos || kos(x)) && bedenUyar(x, bd) === true); if (say.length) uy(x => bedenUyar(x, bd) === true || (say.length < 3 && bedenUyar(x, bd) === null && !bedenYok(x, bd))); }
       const mr = sl.pc.mar || kb.marka; if (mr) uy(x => markaUyar(x, mr));
       // Renk istendiyse ana rengi o olanlar; iki renkli ürün ancak başkası yoksa (şablonun koyduğu renk bütçeyi zorlamaz)
@@ -6883,8 +6893,8 @@
     // Bu yaşta bedeni olmayan zorunlu parçanın yerine aynı işi gören başka tür gelir (bot yoksa sneaker)
     if (kb.cins === "cocuk" && kb.yas) kb.slotlar.forEach(s => { const r = rolBul(s.pc), Y = { ust: [["sweat", "sweatshirt"], ["tisort", "tişört"], ["triko", "kazak"]], alt: [["pantolon", "pantolon"]], tek: [["elbise", "elbise"]], ayak: [["ayakkabi", "sneaker"], ["bot", "bot"]] }[r];
       // Düğün, mezuniyet, davet: önce şık tür (loafer, klasik bot); o yaşta hiç yoksa gündelik tür
-      if (!Y || s.u || s.kilit || s.pc.renkIstek || slotListe(s, kb, src).length) return; const sk = r === "ayak" && /^(resmi|sik)$/.test(kb.ortam) ? [["ayakkabi", "loafer", kb.ortam], ["ayakkabi", "ayakkabı", kb.ortam], ["bot", "klasik bot", kb.ortam], ["bot", "bot", kb.ortam]] : [];
-      for (const [kategori, arama, o] of sk.concat(Y)) { const pc = Object.assign({}, s.pc, { kategori, arama, renk: "", o: o || "" }); if (rolBul(pc) === r && slotListe(Object.assign({}, s, { pc }), kb, src).length) { s.pc = pc; return; } } });
+      if (!Y || s.u || s.kilit || s.pc.renkIstek || slotListe(s, kb, src).length) return; const O = /^(resmi|sik)$/.test(kb.ortam) ? kb.ortam : "", sk = !O ? [] : { ayak: [["ayakkabi", "loafer", O], ["ayakkabi", "ayakkabı", O], ["bot", "klasik bot", O], ["bot", "bot", O]], alt: [["pantolon", "kumaş pantolon", O], ["pantolon", "pantolon", O]] }[r] || [];
+      for (const [kategori, arama, o] of sk.concat(Y)) { const pc = Object.assign({}, s.pc, { kategori, arama, renk: "", o: o || "", ydk: O && !o ? 1 : undefined }); if (rolBul(pc) === r && slotListe(Object.assign({}, s, { pc }), kb, src).length) { s.pc = pc; return; } } });
     kb.slotlar.forEach(s => { if (!s.u && !s.kilit) s.uX = null; });   // yeniden seçilen parçada eski ürün listenin başında kalmaz
     const duran = tohum || kilitliSabit ? 0 : kb.slotlar.filter(s => s.u || (s.kilit && s.uX)).length, degis = duran > 0 && duran * 2 >= kb.slotlar.length, pahali = PAHALI_IS.test(" " + norm((kb === AI.kb && AI.ist) || ""));
     const TP = tohum ? null : tercihProfil();
