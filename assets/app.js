@@ -3618,7 +3618,7 @@
   const SET_KAT = /^(pantolon|tisort|gomlek|sweat|triko|bluz|elbise|ceket|mont|aksesuar|canta)$/, SET_RE = /\b(outfit set|sweat set|sweatshirt set|iki parca|two piece|\d+ parcali|parcali|takimi?)\b/,
     SET_DEGIL = /\b(takim elbise|takim elbisesi|takim yelegi|takim pantolon|takim pantolonu|takim ceket|takim ceketi|milli takim)\b/;
   const SPOR_SOZ = /\b(spor|sport|training|antrenman|kosu|running|fitness|gym|yoga|pilates|tenis|futbol|basketbol|voleybol|taraftar|forma|kayak|ski|outdoor|trekking|termal)\b/;
-  const HAMILE_AD = /\b(hamile|maternity|lohusa|emzirme)\b/, SPOR_ELBISE = /\b(tenis|golf|kosu|running|training|fitness|sporcu|kayak|ski|goodmove|mountain shell)\b/;
+  const HAMILE_AD = /\b(hamile|maternity|lohusa|emzirme)\b/, SPOR_ELBISE = /\b(tenis|tennis|antrenman|golf|kosu|running|training|fitness|sporcu|kayak|ski|goodmove|mountain shell)\b/;
   function turStil(kat, ad, metin) {
     if (HAMILE_AD.test(ad)) return ["hamile", "x"];   // hangi kategoride olursa olsun (hamile tişörtü günlük kombinin ilk önerisiydi)
     if (kat === "taki" && /\b(kordon|kordonu|kayis|kayisi)\b/.test(ad)) return ["kordon", "x"];   // saat kordonu saat değildir: kombine saat diye girmez
@@ -3860,7 +3860,9 @@
       const y = yasak.filter(r => !r.test(t));
       if (y.length) { const a = l.filter(x => !y.some(r => r.test(tx(x)))); if (a.length) l = a; }
       // Resmi kombinde spor ve outdoor markasının giysisi ve ayakkabısı, şık kombinde giysisi gelmez (düğünde Puma etek, akşam yemeğinde outdoor chino olmaz)
-      if ((ortam === "resmi" && !/^(aksesuar|taki)$/.test(kat)) || (ortam === "sik" && !/^(aksesuar|taki|ayakkabi|bot|canta)$/.test(kat))) { const a = l.filter(x => !SPOR_MARKA.test(norm(x.b || "")) && !/\boutdoor\b/.test(qAd(x))); if (a.length) l = a; } }
+      if ((ortam === "resmi" && !/^(aksesuar|taki)$/.test(kat)) || (ortam === "sik" && !/^(aksesuar|taki|ayakkabi|bot|canta)$/.test(kat))) { const a = l.filter(x => !SPOR_MARKA.test(norm(x.b || "")) && !/\boutdoor\b/.test(qAd(x))); if (a.length) l = a; }
+      // Spor mağazasının kendi eteği "günlük stil" adıyla gelir (Sportive'in tenis eteği); işte, düğünde, akşam yemeğinde hiç çıkmaz
+      if (kat === "elbise" && (ortam === "resmi" || ortam === "sik")) l = l.filter(x => !SPOR_MARKA.test(norm(x.b || "")) && !/^sportive$/.test(norm(x.b || "")) && urunTS(x)[1] !== "spor"); }
     if (ortam === "resmi" && /^(tisort|sweat|spor|malzeme)$/.test(kat)) l = [];   // resmi kombinde tişört, sweatshirt, eşofman yok
     else if (!qTur && ortam === "resmi") {   // tür yazılmamış resmi parça: o kategorinin resmi türü önce
       const a = l.filter(x => urunTS(x)[1] === "resmi"); if (a.length >= 4) l = a;
