@@ -2399,3 +2399,85 @@ html.klavye{--tabbar-h:0px}
 .aim.a .pano ~ .bildir{margin-left:0;padding-left:0}
 .it-bar .it-ken{background:var(--ink);color:#fff}   /* ürün sayfasında Kendinde gör: AI'daki Kendinde gör ile aynı siyah düğme */
 .it-bar .it-ken .jt-1{color:#c7c7cc;opacity:1}
+
+/* ===== Dipbu AI yeni sayfa (27 Aralık 2026): sohbet düzeni =====
+   Yazma kutusu hep altta sabit, içerik arkasından kaymaz; son mesaj üstte, altında cevap; ürünler yan yana iki. */
+.ai-akis{box-sizing:border-box;min-height:calc(100vh - var(--tabbar-h) - var(--safe-b) - env(safe-area-inset-top,0px) - 118px);min-height:calc(100dvh - var(--tabbar-h) - var(--safe-b) - env(safe-area-inset-top,0px) - 118px)}
+.ai-akis.bos{padding:0 0 6px}
+.app:has(.ai-yazar){padding-bottom:calc(var(--tabbar-h) + var(--safe-b))}
+.ai-yazar,.ai-hero .ai-yazar{position:sticky;bottom:calc(var(--tabbar-h) + var(--safe-b) + 10px);z-index:5;margin:0 16px 10px;padding:5px 5px 5px 18px;border-radius:26px;background:none;box-shadow:none}
+.ai-yazar:not(.ilk){box-shadow:none;background:none}
+.ai-yazar::before{content:"";position:absolute;z-index:-2;left:-16px;right:-16px;top:-10px;bottom:-10px;background:var(--paper)}
+.ai-yazar::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:26px;background:var(--fog)}
+.ai-yazar:has(textarea:placeholder-shown) .ai-gon{background:#c7c7cc}
+.ai-hero h2{max-width:9em;margin:18px 0 12px}
+.ai-ornek{margin-top:0}
+.aim{margin-bottom:12px}
+.aim.k p{background:var(--fog);color:var(--ink);border-radius:20px 20px 6px 20px;font-size:16px;line-height:1.35}
+.aim.a>p{gap:8px;font-size:16px;line-height:1.4}
+.aim.a>p .ai-ik{width:22px;height:22px;background:none}
+.aim.a>p .ai-ik svg{width:19px;height:19px}
+.aim.a>p>span:not(.ai-ik):not(.sr){min-width:0}
+.kur,.ai-sec{margin-left:30px}
+.pano.pano-k{margin:14px 0 0;padding:0;border-radius:0;background:none}
+.pano-k .pano-bas{gap:0 8px;margin-bottom:10px}
+.pano-k .pano-bas h2{font-size:20px}
+.pano-k .pano-bas p{font-size:13.5px}
+.pano-k .pano-top b{font-size:17px}
+.pano-k .qnot{margin:0 0 10px}
+.pano-k .pano-ic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;padding:0;background:none;border-radius:0;overflow:visible}
+.pano-k .pano-ic.uclu{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+.pano-k .uclu .ks .pimg,.pano-k .uclu .ks .isk-im,.pano-k .uclu .ks.yok .ks-yok{height:138px}
+@media (min-width:600px){.pano-k .pano-ic:not(.uclu){grid-template-columns:repeat(4,minmax(0,1fr))}.pano-k .pano-ic .ks .pimg,.pano-k .pano-ic .ks .isk-im{height:170px}}
+.pano-k .ks,.pano-k .ks + .ks{position:relative;display:block;min-width:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.pano-k .ks .ks-ust{display:none}
+.pano-k .ks .pcard{display:flex;flex-direction:column;gap:0;min-height:0;padding:0}
+.pano-k .ks .pcard>*{order:0;margin-top:0;margin-bottom:0}
+.pano-k .ks .pimg,.pano-k .ks .isk-im{display:block;width:100%;height:112px;aspect-ratio:auto;margin:0 0 6px;border-radius:16px;overflow:hidden}
+.pano-k .ks .pimg img{width:100%;height:100%;object-fit:contain}
+.pano-k .ks .ks-tur{display:block;font-size:14.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pano-k .ks .pb{display:flex;gap:5px;font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pano-k .ks .pn,.pano-k .ks .p-price s,.pano-k .ks .plike,.pano-k .ks .prs{display:none}
+.pano-k .ks .p-price{display:block;min-width:0;max-width:100%;margin:1px 0 0;overflow:hidden;white-space:normal}
+.pano-k .ks .p-price b{font-size:14.5px}
+.pano-k .ks .p-price .pl{font-size:13px;color:var(--muted)}
+.pano-k .ks .pbk{position:static;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px;width:auto;margin:0;padding:0;background:none;color:var(--red)}
+.pano-k .ks .pbk i{font-style:normal;font-size:12.5px}.pano-k .ks .pbk b{font-size:14.5px;color:var(--red)}
+.pano-k .ks .ks-alt{position:absolute;right:6px;top:6px;bottom:auto;margin:0;padding:0;display:block}
+.pano-k .ks .ks-deg{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.pano-k .ks .ks-deg svg{width:18px;height:18px}
+.pano-k .ks.kilit .pimg,.pano-k .ks.foto-yok .pimg{box-shadow:inset 0 0 0 2px var(--ink)}
+.pano-k .ks.yok .ks-yok{height:112px;aspect-ratio:auto}
+.pano-k .ks .isk-k{display:block}
+.pano-k .ks .isk-s{display:none}
+.ks-bad{display:block;font-size:14.5px;font-weight:600;color:var(--muted)}
+.pano-is{display:flex;gap:8px;margin:12px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pano-is::-webkit-scrollbar{display:none}
+.pano-is .ai-cip{flex:none;margin:0;min-height:40px;gap:6px;font-weight:600}
+.pano-is .ai-cip[data-aigonder]{font-weight:500}
+.pano-is svg{width:17px;height:17px}
+.pano-k .pano-mnk{margin-top:12px}
+.pano-k .pano-mnk .pano-manken{min-height:52px}
+.pano-k .pano-mnk [data-ksmanken],.pano-k .pano-sepet{background:var(--fog)}
+.pano-k .pano-sepet{min-height:48px;margin-top:8px}
+.pano-k .note{margin-top:10px}
+/* Ürünler gelince sırayla belirir */
+@keyframes ksBelir{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  .belir .ks{animation:ksBelir .42s cubic-bezier(.2,.8,.2,1) both}
+  .belir .ks:nth-child(2){animation-delay:.09s}.belir .ks:nth-child(3){animation-delay:.18s}.belir .ks:nth-child(4){animation-delay:.27s}.belir .ks:nth-child(n+5){animation-delay:.36s}
+  .aim.a.yaziyor .ai-ik svg{animation:aiDon 1.6s ease-in-out infinite}
+}
+@keyframes aiDon{50%{opacity:.35;transform:scale(.86)}}
+/* Düzenle penceresi */
+.duz-b{margin:0 0 18px}
+.duz-b h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--muted)}
+.duz-c,.duz .pano-tur,.duz .ai-ekle,.duz .kb-mag,.duz .kb-magl{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;overflow:visible}
+.duz .kb-magl{margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep)}
+.duz .ai-cip,.duz .ai-ek{flex:none;margin:0;min-height:40px;background:var(--fog);box-shadow:none}
+.duz .ai-cip.on{background:var(--ink);color:#fff}
+.duz .kb-neden{margin:10px 0 0}
+.duz .kb-sec{display:flex;flex-direction:column;gap:0;margin:0 0 14px;border-top:.5px solid var(--sep)}
+.duz .kb-bd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;text-decoration:none;font-size:16px;color:var(--ink);border-bottom:.5px solid var(--sep)}
+.duz .kb-bd b{font-weight:400;color:var(--muted)}
+.duz .pano-not{display:block;margin:0 0 14px;padding:0;border:0;background:none;color:var(--muted);font-size:13.5px}
