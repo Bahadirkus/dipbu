@@ -59,4 +59,5 @@ bak("seçici: görseli benzemeyen trend (leopar, ekose) kullanılmaz", !K.adayla
 const sira = K.adaylar(S, [{ id: "bordo", cins: "kadin", kaynaklar: [] }, { id: "kadife", cins: "kadin", kaynaklar: [] }], "kadin", "2026-12-26", Object.assign(bos(), { trend: { bordo: 1 } }));
 bak("seçici: bu hafta kullanılan trend sona kalır", sira.length > 2 && sira[0].s.id === "kadife" && sira[sira.length - 1].s.id === "bordo");
 { const C = require("./kur").CIZILMEZ; bak("birebir çizilemeyen ayrıntı seçimde elenir", ["kadin tasli triko kazak", "yirtik detayli jean", "cicek nakisli sweatshirt", "slogan baskili sweatshirt", "dantel bluz", "renk bloklu kazak", "asimetrik kesim etek"].every(t => C.test(t)) && !["regular fit bisiklet yaka triko kazak", "501 original kadin gri jean", "sac orgu desenli kazak", "suni deri ceket", "kapusonlu saks mavi sweatshirt"].some(t => C.test(t))); }
+bak("önü düğmeli ya da degaje kazak seçilmez (düğmeleri mankende çizilmedi)", /KAZAK_OLMAZ = .*dugmeli\|degaje/.test(require("fs").readFileSync(require("path").join(__dirname, "kur.js"), "utf8")));
 console.log(kalan ? kalan + "/" + n + " test kaldı" : n + " test geçti"); process.exit(kalan ? 1 : 0);

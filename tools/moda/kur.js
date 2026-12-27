@@ -3,7 +3,7 @@
    adresinde, en az EN_AZ_BEDEN beden (çanta, kemer hariç), fiyatı son TAZE_SAAT içinde okunmuş mağaza, son 7 günde kullanılmamış ürün.
    Kombinde en çok bir desenli parça ve en çok bir canlı renk olur; toplam enCokTL'yi aşmaz. Tutmayan tarif hiç kurulmaz. */
 "use strict";
-const KAZAK_OLMAZ = /\b(panco|pelerin|yarasa|3 4|crop|kolsuz|kisa kol|kisa kollu|askili|kisa|kayik|krose|straplez|yelek|suveter|payetli|tasli)\b/;
+const KAZAK_OLMAZ = /\b(panco|pelerin|yarasa|3 4|crop|kolsuz|kisa kol|kisa kollu|askili|kisa|kayik|krose|straplez|yelek|suveter|payetli|tasli|dugmeli|degaje)\b/;   // düğmeli, degaje: 27 Aralık 2026 mankeninde kazağın düğmeleri çizilmedi
 /* Rengin sağlaması: mağazanın renk alanı kaba olabiliyor (Koton'da antrasit "siyah", taş "gri" geliyor; "gri palto" diye bej palto çıkmıştı).
    Renk, ürünün adındaki ya da adresindeki renk sözüyle de aynı olmalı; adı da adresi de renk söylemeyen ürünün rengi doğrulanamaz, seçilmez. */
 const RENK_SOZ = { siyah: /\b(siyah|black)\b/, beyaz: /\b(beyaz|ekru|krem|krema|kirik beyaz|fildisi|optik)\b/, gri: /\b(gri|antrasit|fume|grimelanj)\b/, lacivert: /\b(lacivert|navy|indigo)\b/, mavi: /\b(mavi|indigo|saks|turkuaz|petrol|kobalt|denim)\b/,
