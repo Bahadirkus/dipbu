@@ -29,20 +29,20 @@
 (function () {
   "use strict";
   var $ = function (i) { return document.getElementById(i); }, sayi = function (n) { return Number(n).toLocaleString("tr-TR"); }, tl = function (n) { return Number(n).toLocaleString("tr-TR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL"; }, sira = 0;
-  function yukle() {
+  function yukle(geri) {   // geri: sayfaya dönüldü, yeni sayı gelene kadar eskisi durur
     var a = location.hash.slice(1), n = ++sira;
-    $("sayilar").hidden = true; $("kod").textContent = "Kupon takibi"; $("durum").textContent = "Yükleniyor";
+    geri = geri === true && !$("sayilar").hidden; if (!geri) { $("sayilar").hidden = true; $("kod").textContent = "Kupon takibi"; $("durum").textContent = "Yükleniyor"; }
     fetch("https://dipbu.app/api/hak/takip", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: a }) }).then(function (r) {
       return r.json().then(function (j) {
         if (n !== sira) return;
-        if (!r.ok) { $("durum").textContent = j.hata || "Şu an açılamadı. Biraz sonra yeniden dene."; return; }
+        if (!r.ok) { $("sayilar").hidden = true; $("durum").textContent = j.hata || "Şu an açılamadı. Biraz sonra yeniden dene."; return; }
         $("kod").textContent = j.kod; $("kisi").textContent = sayi(j.kisi); $("alan").textContent = "satın alan: " + sayi(j.alan); $("harcama").textContent = tl(j.harcama); $("gelir").textContent = tl(j.gelir);
         $("oran").textContent = (j.degisti ? "şu anki komisyon %" : "komisyon %") + sayi(j.oran);
         $("durum").textContent = new Date().toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) + " itibarıyla"; $("sayilar").hidden = false;
       });
-    }).catch(function () { if (n === sira) $("durum").textContent = "Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile."; });
+    }).catch(function () { if (n === sira && !geri) $("durum").textContent = "Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile."; });
   }
-  window.addEventListener("hashchange", yukle); yukle();
+  window.addEventListener("hashchange", yukle); document.addEventListener("visibilitychange", function () { if (!document.hidden) yukle(true); }); yukle();
 })();
 </script>
 </body>
