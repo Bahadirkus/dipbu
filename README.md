@@ -70,15 +70,13 @@ Uygulama ücretsizdir; para yalnızca yapay zekâ maliyeti çıkaran iki özelli
 - **Test**: `node tools/bildirim-testi.mjs` (gerçek Worker kodu ve gerçek `bildir.js`, sahte Firebase; `miniflare@4` gerekir), uygulama tarafı `tools/yayin-testi.js` sonunda.
 
 ## Sosyal medya paylaşımı (`.github/workflows/sosyal.yml`, `tools/sosyal/`)
-- Her gün bir erkek (18:30) ve bir kadın (20:30) kombini: video, hikâye görseli, açıklama ve kalıcı bağlantı. Kurallar: `tools/sosyal/ayar.js`; görsel dil: `tools/sosyal/tasarim.js`.
-- Günün kombini 7.500 TL altında, mevsime uygun ve yedi gün içinde ürün yinelemeden kurulmaya çalışılır (`tools/gunun-kombini.js`). 10.000 TL üstü ya da mevsime uymayan paylaşılmaz: yarınki kombin, o da uymazsa Dipbu onaylı (kaydırmalı görsel, günde en çok bir) hazırlanır. Fiyat düşüşünde kıyas, `fiyat-gecmisi` dalındaki düşüşten önceki en düşük fiyattır. Uygun içerik ya da taze fiyat yoksa o yuva boş kalır.
-- Sistem hiçbir hesaba bağlanmaz. Her gün 13:40'ta (yedek 15:40) paket hazırlanır; paylaşım tarayıcıdan yapılır. Liste ve dosya adresleri: `https://raw.githubusercontent.com/bahadirkus/dipbu/sosyal/paket/paket.json`. Dosyalar 4 gün durur.
-- Günün kombininde `moda` alanı (trendin kısa adı) varsa videoda ve açıklamada yazar. Hikâye görselinde yalnız ürün fotoğrafları vardır; mankenli her videoda `yapayZeka: true` olur ve paylaşırken yapay zekâ etiketi açılır.
-- Videonun açılış cümlesi iki seçenek arasında döner (`sec.js`, `acilis`); hangisinin kullanıldığı `paket.json` ve `durum.json` içindedir, izlenmelerle karşılaştırılır.
-- Elle: Actions → Sosyal medya → `paketle` (bugünü hazırlar) ya da `uret` (yalnızca dener).
-- Kayıt `sosyal` dalında (`durum.json`): aynı gün ve tür ikinci kez hazırlanmaz, onaylı ürün 14 gün yinelenmez. Test: `node tools/sosyal/test.js`.
-- Her gönderinin değişmeyen sayfası var: `dipbu.app/k/<no>` (kayıt `sosyal` dalında `sayfa/<no>.json`; her yayında `tools/sosyal/sayfa.js` yazar, fiyatları `tools/gunun-kombini.js` tazeler). `dipbu.app/k` son paylaşılanlardır; `dipbu.app/indir` Instagram ve TikTok içinden açılınca oraya gider. Uygulama yüklüyse sayfadaki "Uygulamada aç" `app.dipbu://k/<no>` ile uygulamayı açar (yeni uygulama derlemesi gerekir).
-- Manken görseli `tools/sosyal/kes.py` ile zemininden ayrılır; kesim denetimi geçmezse o kombin paylaşılmaz.
+- Her gün günün kombini, erkek 18:30 ve kadın 20:30, Instagram Reels ve TikTok'ta paylaşılır. Kurallar: `tools/sosyal/ayar.js`; video kalıbı ve müzik: `tools/sosyal/kalip/` (müzik CC BY: sanatçı adı ve lisans açıklamaya kendiliğinden yazılır; sonda marka sesi duyulur).
+- **Akış**: Worker (`api/guncelleme.js` `sosyalTik`) paylaşımdan yaklaşık 85 dakika önce işi başlatır → video o an yayındaki kombin ve fiyatla üretilir (`uret.js`) → Buffer'da saatine zamanlanır (`yayinla.js`) → kayıt `sosyal` dalına yazılır, `dipbu.app/k/<no>` sayfası yayınlanır. Paylaşımdan yarım saat kala bir kez daha bakılır: kombin ya da fiyat değiştiyse zamanlanan video geri çekilip yenilenir. En çok 3 deneme; saat geçip paylaşım yapılamadıysa test hesabının telefonuna bir bildirim gider.
+- **Paylaşılmaz**: ürün satıştan kalktıysa, katalogdaki fiyat kombindekiyle uyuşmazsa, fiyat 14 saatten eskiyse, manken görseli hazır değilse ya da kombinle tam uyuşmuyorsa (`api/denetim.js`), toplam üst sınırı aşarsa, kombin mevsime uymuyorsa. Yerine başka gönderi konmaz.
+- **Açma**: gizli değişken `BUFFER_KEY` (Buffer → Settings → API), `tools/sosyal/ayar.js` `acik: true` ve `api/guncelleme.js` `SOSYAL_ACIK = true`. Kapalıyken aynı saatlerde yalnız üretir, göndermez. Durdurmak için ikisi `false` yapılır; zamanlanmış gönderi Buffer'dan silinir.
+- Instagram ve TikTok'un yapay zekâ etiketi her paylaşımda Buffer üzerinden açılır (`isAiGenerated`), çünkü açılıştaki manken yapay zekâyla üretilir.
+- Elle: Actions → Sosyal medya → `uret` (dener), `denetle` (Buffer hesaplarını denetler), `paylas` (saati gelen kombini zamanlar). Test: `node tools/sosyal/test.js`.
+- Her paylaşımın değişmeyen sayfası var: `dipbu.app/k/<no>` (kayıt `sosyal` dalında `sayfa/<no>.json`; her yayında `tools/sosyal/sayfa.js` yazar, fiyatları `tools/gunun-kombini.js` tazeler). `dipbu.app/k` son paylaşılanlardır; `dipbu.app/indir` Instagram ve TikTok içinden açılınca oraya gider. Uygulama yüklüyse sayfadaki "Uygulamada aç" `app.dipbu://k/<no>` ile uygulamayı açar.
 
 ## Yayın testleri (`.github/workflows/testler.yml`)
 - Her yayından önce ve her pull request'te çalışır. `tools/yayin-testi.js` 8 parçaya bölünür, parçalar ayrı makinelerde aynı anda döner; hepsi geçmeden yayın başlamaz.
