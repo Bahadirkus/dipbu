@@ -7,27 +7,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dipbu · Kupon takibi</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/assets/yonetim.css?v=5">
-<style>main{max-width:520px}.kpi{grid-template-columns:1fr 1fr}.kart b{font-size:32px}.son{margin-top:14px}</style>
+<link rel="stylesheet" href="/assets/yonetim.css?v=7">
+<style>main{max-width:720px}.son{margin-top:14px}</style>
 </head>
 <body>
 <header class="ust"><div><div class="ilk"><a href="/"><img src="/assets/logo.svg" alt="Dipbu"></a></div></div></header>
-<main>
+<main class="takip">
   <h1 id="kod">Kupon takibi</h1>
   <p class="alt" id="durum" role="status">Yükleniyor</p>
   <div id="sayilar" hidden>
     <div class="kpi">
-      <div class="kart"><small>Kuponu kullanan</small><b id="kullanan"></b></div>
-      <div class="kart"><small>Plus alan</small><b id="alan"></b></div>
+      <div class="kart"><small>Toplam kişi</small><b id="kisi"></b><i id="alan"></i></div>
+      <div class="kart"><small>Toplam harcanan</small><b id="harcama"></b></div>
+      <div class="kart"><small>Gelirin</small><b id="gelir"></b><i id="oran"></i></div>
     </div>
-    <p class="alt son">İade edilen satın almalar sayılmaz.</p>
+    <p class="alt son">Kuponunla gelenlerin Dipbu'daki bütün Plus ve jeton satın almaları sayılır. İadeler düşülür.</p>
   </div>
 </main>
 <script>
-/* Influencer'ın takip sayfası (dipbu.app/takip#anahtar): anahtar # işaretinden sonra durur, sunucu kayıtlarına düşmez. Yalnız iki sayı gelir (api/hak.js takip). */
+/* Influencer'ın takip sayfası (dipbu.app/takip#anahtar): anahtar # işaretinden sonra durur, sunucu kayıtlarına düşmez. Yalnız toplamlar gelir (api/hak.js takip). */
 (function () {
   "use strict";
-  var $ = function (i) { return document.getElementById(i); }, sayi = function (n) { return Number(n).toLocaleString("tr-TR"); }, sira = 0;
+  var $ = function (i) { return document.getElementById(i); }, sayi = function (n) { return Number(n).toLocaleString("tr-TR"); }, tl = function (n) { return Number(n).toLocaleString("tr-TR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL"; }, sira = 0;
   function yukle() {
     var a = location.hash.slice(1), n = ++sira;
     $("sayilar").hidden = true; $("kod").textContent = "Kupon takibi"; $("durum").textContent = "Yükleniyor";
@@ -35,7 +36,8 @@
       return r.json().then(function (j) {
         if (n !== sira) return;
         if (!r.ok) { $("durum").textContent = j.hata || "Şu an açılamadı. Biraz sonra yeniden dene."; return; }
-        $("kod").textContent = j.kod; $("kullanan").textContent = sayi(j.kullanan); $("alan").textContent = sayi(j.alan);
+        $("kod").textContent = j.kod; $("kisi").textContent = sayi(j.kisi); $("alan").textContent = "satın alan: " + sayi(j.alan); $("harcama").textContent = tl(j.harcama); $("gelir").textContent = tl(j.gelir);
+        $("oran").textContent = (j.degisti ? "şu anki komisyon %" : "komisyon %") + sayi(j.oran);
         $("durum").textContent = new Date().toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) + " itibarıyla"; $("sayilar").hidden = false;
       });
     }).catch(function () { if (n === sira) $("durum").textContent = "Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile."; });

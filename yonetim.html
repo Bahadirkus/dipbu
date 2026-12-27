@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dipbu · Yönetim</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/yonetim.css?v=6">
+<link rel="stylesheet" href="assets/yonetim.css?v=7">
 </head>
 <body>
 <header class="ust"><div>
@@ -28,7 +28,7 @@
   "use strict";
   var API = "https://dipbu.app/api/hak/yonetim", GH = "https://api.github.com/repos/Bahadirkus/dipbu/actions/workflows/";
   // V: kullanım özeti (/ozet) · G: gelir, tüketim ve üyeler (/genel) · IS: GitHub işleri (null: alınamadı) · SG: sunucu sağlığı · YN: son feed okuması (data/yenileme.json)
-  var P = "", V = null, G = null, IS = {}, SG = null, YN = null, TU = [], DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100, FU = "";
+  var P = "", V = null, G = null, IS = {}, SG = null, YN = null, TU = [], DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100, FU = "", KSEC = "infl";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var sayi = function (n) { return (+n || 0).toLocaleString("tr-TR"); };
@@ -306,12 +306,21 @@
     },
     kodlar: function () {
       var H = V.hediyeler || [], dug = function (k) { return '<button class="btn line mini" data-kod="' + esc(k.kod) + '" data-kapali="' + (k.kapali ? 0 : 1) + '">' + (k.kapali ? "Yeniden aç" : "Durdur") + "</button>"; };
-      return baslik("Kodlar") + '<h2>Influencer kuponları</h2><div class="ayar" style="margin-bottom:12px"><label>Ad<input id="kad" maxlength="60" placeholder="ör. Ayşe" style="width:200px"></label><label>Jeton<input id="kjeton" type="number" min="1" max="500" value="20"></label><button class="btn" id="kekle">Kupon üret</button></div><p class="hata" id="khata" role="alert"></p>' +
-        tablo(["Kupon", "Kayıt", "Jeton", "Tıklama", "7. gün dönen", "Plus alan", "Plus geliri", "%20 pay", ""], V.kodlar.map(function (k) { return ["<b>" + esc(k.kod) + "</b> " + esc(k.ad) + (k.kapali ? ' <span class="rozet">durduruldu</span>' : "") + '<br><span class="kodlink">dipbu.app/k/' + esc(k.kod) + '</span> <button class="btn line mini" data-kopya="https://dipbu.app/k/' + esc(k.kod) + '" aria-label="Kupon bağlantısını kopyala">Kopyala</button><br><span class="kodlink">Takip sayfası</span> ' + (k.takip ? '<button class="btn line mini" data-kopya="https://dipbu.app/takip#' + esc(k.takip) + '" aria-label="Takip bağlantısını kopyala">Kopyala</button> ' : "") + '<button class="btn line mini" data-takip="' + esc(k.kod) + '" data-kapali="' + (k.takip ? 1 : 0) + '">' + (k.takip ? "Kapat" : "Yeni bağlantı") + "</button>", sayi(k.kayit), sayi(k.jeton), sayi(k.tik), sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : ""), sayi(k.alan), tl(k.plus_toplam), "<b>" + tl(k.pay) + "</b>", dug(k)]; }), "Henüz kupon yok.") +
-        '<p class="not">Pay: kodla gelen üyelerin bütün Plus ödemelerinin %20\'si. Test, iade ve TL dışı satışlar girmez. Takip sayfasını influencer\'a ver: yalnız kendi kuponunu kaç kişinin kullandığını ve kaçının Plus aldığını görür.</p>' +
-        '<h2>Hediye kodları</h2><div class="ayar" style="margin-bottom:12px"><label>Kaç kod<input id="hadet" type="number" min="1" max="50" value="1"></label><label>Kod başına jeton<input id="hjeton" type="number" min="1" max="500" value="20"></label><label>Not<input id="had" maxlength="60" placeholder="ör. çekiliş" style="width:200px"></label><button class="btn" id="hekle">Kod üret</button></div><p class="hata" id="hhata" role="alert"></p>' +
+      var kop = function (url, ad) { return '<button class="btn line mini" data-kopya="' + esc(url) + '" aria-label="' + ad + '">Kopyala</button>'; }, o = baslik("Kodlar", secici("kodsec", [["infl", "Influencer"], ["hediye", "Hediye kodları"]], KSEC));
+      if (KSEC === "hediye") return o + '<div class="ayar kodyeni"><label>Kaç kod<input id="hadet" type="number" min="1" max="50" value="1"></label><label>Kod başına jeton<input id="hjeton" type="number" min="1" max="500" value="20"></label><label>Not<input id="had" maxlength="60" placeholder="ör. çekiliş" style="width:200px"></label><button class="btn" id="hekle">Kod üret</button></div><p class="hata" id="hhata" role="alert"></p>' +
         tablo(["Kod", "Jeton", "Durum", "Not", ""], H.map(function (h) { return ["<b>" + esc(h.kod) + "</b>", sayi(h.jeton), h.kullanildi ? "Kullanıldı" + (h.kullanim_at ? " · " + kisaGun(h.kullanim_at) : "") : h.kapali ? "Durduruldu" : "Kullanılmadı", esc(h.ad), h.kullanildi ? "" : dug(h)]; }), "Henüz hediye kodu yok.", [2, 3]) +
         '<p class="not">Her kodu yalnızca bir kişi kullanır; jeton hesabına eklenir ve süresi dolmaz.</p>';
+      return o + '<div class="ayar kodyeni"><label>Influencer adı<input id="kad" maxlength="60" placeholder="ör. Ayşe" style="width:200px"></label><label>Üyeye verilen jeton<input id="kjeton" type="number" min="1" max="500" value="20"></label><label>Komisyon %<input id="koran" inputmode="decimal" maxlength="5" placeholder="ör. 20"></label><button class="btn" id="kekle">Kupon oluştur</button></div><p class="hata" id="khata" role="alert"></p>' +
+        '<p class="not">Komisyon, kuponla gelen üyelerin bütün uygulama içi satın almalarından (Plus ve jeton) hesaplanır. İade ve test sayılmaz. Yüzdeyi değiştirince yalnız sonraki harcamalar etkilenir.</p>' +
+        (V.kodlar.length ? V.kodlar.map(function (k) {
+          var y = String(k.oran).replace(".", ","), kod = esc(k.kod);
+          return '<section class="infl"><div class="inflb"><h2>' + esc(k.ad || k.kod) + (k.kapali ? ' <span class="rozet">durduruldu</span>' : "") + "</h2>" + dug(k) + "</div>" +
+            '<div class="kpi">' + kart("Toplam kişi", sayi(k.kayit), "satın alan: " + sayi(k.alan)) + kart("Toplam harcanan", tl(k.harcama)) + kart("Influencer geliri", tl(k.gelir), (k.degisti ? "şu anki komisyon %" : "komisyon %") + y) + "</div>" +
+            '<dl><dt>Kupon bağlantısı</dt><dd><span class="kodlink">dipbu.app/k/' + kod + "</span> " + kop("https://dipbu.app/k/" + k.kod, "Kupon bağlantısını kopyala") + "</dd>" +
+            '<dt>Influencer\'ın sayfası</dt><dd>' + (k.takip ? kop("https://dipbu.app/takip#" + k.takip, "Influencer sayfasının bağlantısını kopyala") + " " : "") + '<button class="btn line mini" data-takip="' + kod + '" data-kapali="' + (k.takip ? 1 : 0) + '">' + (k.takip ? "Kapat" : "Yeni bağlantı") + "</button></dd>" +
+            '<dt><label for="oran_' + kod + '">Komisyon %</label></dt><dd><input id="oran_' + kod + '" class="oran" inputmode="decimal" maxlength="5" value="' + y + '"> <button class="btn line mini" data-oran="' + kod + '">Değiştir</button></dd></dl><p class="hata" id="ohata_' + kod + '" role="alert"></p>' +
+            '<p class="alt">Bağlantıya tıklama ' + sayi(k.tik) + " · 7 gün sonra dönen " + sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : "") + " · üyeye verilen jeton " + sayi(k.jeton) + "</p></section>";
+        }).join("") : '<p class="not">Henüz influencer kuponu yok.</p>');
     },
     test: function () {
       return baslik("Site testi", '<button class="btn" id="testbas"' + (T && T.calis ? " disabled" : "") + ">" + (T && !T.calis ? "Yeniden test et" : "Siteyi test et") + "</button>") +
@@ -493,10 +502,12 @@
     else if (t.dataset.kbred) { n = t.dataset.kbred.split("|"); if (confirm("Bu kombin kalksın mı? Yerine yenisi kurulur.")) { t.disabled = true; cagir("/gkred", { gun: n[0], cins: n[1], anahtar: n[2] }).then(function (j) { KB = j; ciz(); }).catch(function (x) { $("kbhata").textContent = x.message; t.disabled = false; }); } }
     else if (t.dataset.fac) { FU = FU === t.dataset.fac ? "" : t.dataset.fac; ciz(); }
     else if (t.dataset.fis) fiyatIslem(t);
-    else if (t.id === "kekle") yap(t, "/kod", { ad: $("kad").value, jeton: $("kjeton").value }, "khata");
+    else if (t.id === "kekle") yap(t, "/kod", { ad: $("kad").value, jeton: $("kjeton").value, oran: $("koran").value }, "khata");
     else if (t.dataset.kopya) navigator.clipboard.writeText(t.dataset.kopya).then(function () { t.textContent = "Kopyalandı"; setTimeout(function () { t.textContent = "Kopyala"; }, 2000); }).catch(function () { prompt("Bağlantı", t.dataset.kopya); });
     else if (t.id === "hekle") yap(t, "/hediye", { adet: $("hadet").value, jeton: $("hjeton").value, ad: $("had").value }, "hhata");
-    else if (t.dataset.takip) { n = t.dataset.kapali === "1"; if (!n || confirm(t.dataset.takip + " takip sayfası kapatılsın mı? Verdiğin bağlantı bir daha açılmaz; istersen yenisini oluşturursun.")) yap(t, "/kodtakip", { kod: t.dataset.takip, kapali: n }, ""); }
+    else if (t.dataset.kodsec) { KSEC = t.dataset.kodsec; ciz(); }
+    else if (t.dataset.oran) { n = t.dataset.oran; var yo = $("oran_" + n).value.trim(); if (confirm(n + " komisyonu %" + yo + " olsun mu? Yalnız bundan sonraki harcamalara uygulanır.")) yap(t, "/kodoran", { kod: n, oran: yo }, "ohata_" + n); }
+    else if (t.dataset.takip) { n = t.dataset.kapali === "1"; if (!n || confirm(t.dataset.takip + " influencer sayfası kapatılsın mı? Verdiğin bağlantı bir daha açılmaz; istersen yenisini oluşturursun.")) yap(t, "/kodtakip", { kod: t.dataset.takip, kapali: n }, ""); }
     else if (t.dataset.kod) { n = t.dataset.kapali === "1"; if (!n || confirm(t.dataset.kod + " durdurulsun mu? Yeni kimse kullanamaz; daha önce kullananlar etkilenmez.")) yap(t, "/koddurum", { kod: t.dataset.kod, kapali: n }, ""); }
     else if (t.id === "ujver") { n = +$("uj").value.trim(); if (!Number.isInteger(n) || !n) { $("uhata").textContent = "Jeton için tam sayı yaz."; return; } if (confirm(n > 0 ? "Bu üyeye " + n + " jeton eklensin mi?" : "Bu üyeden " + -n + " jeton geri alınsın mı?")) yap(t, "/uyejeton", { no: UYE, adet: n, neden: $("un").value.trim() }, "uhata"); }
     else if (t.id === "upver") { n = +$("up").value.trim(); if (!Number.isInteger(n) || n < 1) { $("uhata").textContent = "Gün için tam sayı yaz."; return; } if (confirm("Bu üyeye " + n + " gün ödemesiz Plus verilsin mi? Ayda 100 jeton hakkı açılır.")) yap(t, "/uyeplus", { no: UYE, gun: n }, "uhata"); }
