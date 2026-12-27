@@ -531,6 +531,15 @@ export class Manken extends DurableObject {
     })();
     return this.isliyor;
   }
+  // Hazır görselin sosyal medya için sıkı denetimi (api/denetim.js katmanIstek): 1 fazla yaka var · 0 yok · null okunamadı
+  async gkKatman(istek) {
+    const u = istek.urunler.find(u => DEN.katmanIstek(u, "")), v = u && await this.ctx.storage.get("img"); if (!u) return { var: 0, usd: 0 }; if (!v) return { var: null, usd: 0 };
+    const env = this.env, veri = new Uint8Array(v), b = await env.IMAGES.info(akis(veri)), [us, al, ya] = DEN.BOLGE.ust, yan = Math.round(b.width * ya); let usd = 0, x = "";
+    const r = await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 640 }).output({ format: "image/jpeg", quality: 88 })).response());
+    for (let i = 0; i < r.length; i += 8192) x += String.fromCharCode(...r.subarray(i, i + 8192));
+    const c = await cagir(env, DEN.MODEL_DENETIM, DEN.katmanIstek(u, "data:image/jpeg;base64," + btoa(x))); usd = metinUsd(DEN.MODEL_DENETIM, c) || 0;
+    return { var: DEN.katmanCoz(yanit(c)), usd };
+  }
   // fren: ücretsiz üretimde günlük acil durum sınırı; 0 / boş: ücretli (Plus, jeton) ya da sistem görseli, sayılmaz ve durmaz
   async olustur(istek, fren, gun) {
     if (await this.var_()) return { ok: true, yeni: false, kullanilan: await this.kullanilan() };
@@ -611,6 +620,11 @@ export async function gkMankenUret(env, kaynak) {
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img), GK_SURUM), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
     const l = eski.filter(x => x.gun === gun && x.cins === cins), v = l.find(x => x.anahtar === anahtar);
+    // Bugünün ve yarının hazır görseli sosyal medya için bir kez sıkı denetlenir: "sosyal" 1 uygun, 0 paylaşılmaz (küçük farkla kabul edilen görsel de paylaşılmaz)
+    if (v && v.durum === "ok" && gun <= gunler[1] && v.sosyal === undefined) try {
+      const f = (v.fark || []).flatMap(x => x.ne || []), k = f.length ? { var: 0, usd: 0 } : await nes.gkKatman(ist); if (k.usd) { await D.gkHarca(k.usd); await hakTuket(env, "", { tur: "sistem", adet: 0, gorsel: 0, usd: k.usd }); }
+      if (k.var !== null) { v.ne = k.var ? ["fazla yaka"] : f; v.sosyal = v.ne.length ? 0 : 1; await D.gkYaz(v); }
+    } catch (e) { kayit({ gkKatman: String((e && e.message) || e).slice(0, 160) }); }
     if (v && (v.durum === "red" || DEN.gecerli(v.s, ist.urunler.map(u => u.rol)))) { sonuc.push({ gun, cins, var: v.durum }); continue; }
     // Başka günden bu güne geçen kombinin görseli hazırdır: kaydı bu güne de yazılır, yeniden üretilmez
     const baska = eski.find(x => x.cins === cins && x.anahtar === anahtar && x.durum === "ok" && DEN.gecerli(x.s, ist.urunler.map(u => u.rol)));
@@ -646,7 +660,7 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   const resim = (veri, t) => new Response(aiIsaret(veri), { headers: { "content-type": t || "image/jpeg", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
   // Site yayını için: görseli uymayan kombinler (yeniden kurulmaz) ve hazır olanlar (yalnız ürün adresleri), son turun sonucu, kalan pay (%)
   if (url.pathname === "/manken/gk.json" && req.method === "GET") { const D = gkDen(env), l = await D.gkListe(), usd = await D.gkHarca(0), S = +(env.GK_DENETIM_USD || 0);
-    return new Response(JSON.stringify({ son: await D.gkSon(), kalan: S ? Math.max(0, Math.round(100 * (1 - usd / S))) : 0, ok: l.filter(k => k.durum === "ok" && DEN.gecerli(k.s, /çanta/i.test(k.parcalar.map(p => p.n).join()) ? ["canta"] : [])).map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u) })), red: l.filter(k => k.durum === "red").map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u), kotu: k.fark.map(f => f.u).filter(Boolean) })) }),
+    return new Response(JSON.stringify({ son: await D.gkSon(), kalan: S ? Math.max(0, Math.round(100 * (1 - usd / S))) : 0, ok: l.filter(k => k.durum === "ok" && DEN.gecerli(k.s, /çanta/i.test(k.parcalar.map(p => p.n).join()) ? ["canta"] : [])).map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u), sosyal: k.sosyal, ne: k.ne })), red: l.filter(k => k.durum === "red").map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u), kotu: k.fark.map(f => f.u).filter(Boolean) })) }),
     { headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" } }); }
   const m = url.pathname.match(/^\/manken\/([0-9a-f]{32})\.jpg$/);
   if (m && req.method === "GET") {

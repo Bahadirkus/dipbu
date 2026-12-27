@@ -1,0 +1,30 @@
+{
+ "not": "Gerçek müzisyenlerin parçaları, hepsi 2017 öncesi. CC BY: ticari kullanım ve kırpma serbest, sanatçı adı paylaşım açıklamasında yazılmalı. bas = başlangıç saniyesi (ölçü başı), bpm ölçülmüştür. Lisanslar Free Music Archive sayfalarında 2026-12-27 günü doğrulandı; sayfalarda \"AI generated? No\" yazıyor.",
+ "night-owl": {
+  "sanatci": "Broke For Free",
+  "parca": "Night Owl",
+  "lisans": "CC BY 3.0",
+  "lisansUrl": "https://creativecommons.org/licenses/by/3.0/",
+  "kaynak": "http://freemusicarchive.org/music/Broke_For_Free/Directionless_EP/Broke_For_Free_-_Directionless_EP_-_01_Night_Owl",
+  "bas": 96.308,
+  "bpm": 129.01
+ },
+ "funkula": {
+  "sanatci": "Juanitos",
+  "parca": "Funkula",
+  "lisans": "CC BY 2.0 FR",
+  "lisansUrl": "https://creativecommons.org/licenses/by/2.0/fr/",
+  "kaynak": "http://freemusicarchive.org/music/Juanitos/Exotica/juanitos_-_07_-_funkula",
+  "bas": 107.599,
+  "bpm": 126.37
+ },
+ "disco-high": {
+  "sanatci": "UltraCat",
+  "parca": "Disco High",
+  "lisans": "CC BY 3.0",
+  "lisansUrl": "https://creativecommons.org/licenses/by/3.0/",
+  "kaynak": "http://freemusicarchive.org/music/UltraCat/Disco_High/ultracat_-_01_-_disco_high",
+  "bas": 76.82,
+  "bpm": 128.98
+ }
+}

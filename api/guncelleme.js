@@ -88,3 +88,25 @@ export async function yoklaTik(env, D, simdi = Date.now(), cek = fetch) {
     return yaz(y.ok ? { bas: simdi, hata: "" } : { hata: "GitHub HTTP " + y.status });
   } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
 }
+
+/* Günün kombini paylaşımı (sosyal.yml is=paylas): video, saatinden önceki 85 dakika içinde en güncel kombin ve fiyatla hazırlanıp Buffer'a verilir. GitHub'ın kendi zamanlaması
+   3-4 saat geciktiği için (23-26 Aralık 2026) işi Worker başlatır: yuva başına en çok 3 deneme, biri başarıyla bitince durur. Saat geçtiğinde paylaşım açık ama başarılı
+   çalışma yoksa bir kez haber verilir. Paylaşım kapalıyken (çalışmanın adında "kapalı" yazar) aynı saatlerde yalnız üretir. Saatler tools/sosyal/ayar.js ile AYNI. "sosyal" ayarı. */
+export const SOSYAL_SAAT = { erkek: "18:30", kadin: "20:30" };
+const SOSYAL = "https://api.github.com/repos/" + DEPO + "/actions/workflows/sosyal.yml";
+export async function sosyalTik(env, D, gonder, simdi = Date.now(), cek = fetch) {
+  const tr = new Date(simdi + 3 * SAAT), dk = tr.getUTCHours() * 60 + tr.getUTCMinutes(), gun = tr.toISOString().slice(0, 10); if (!D || !env.GITHUB_ANAHTAR) return null;
+  const y = Object.entries(SOSYAL_SAAT).map(([ad, s]) => ({ ad, s, kalan: +s.slice(0, 2) * 60 + +s.slice(3) - dk })).find(y => y.kalan <= 85 && y.kalan >= -30); if (!y || (y.kalan < 15 && y.kalan > 0)) return null;
+  const an = gun + "|" + y.ad; let S = {}; try { S = JSON.parse(await D.ayarOku("sosyal")) || {}; } catch (e) {} if (S.an !== an) S = { an, n: 0 }; if (S.tamam) return S;
+  const yaz = async o => { Object.assign(S, o, { t: simdi }); await D.ayarYaz("sosyal", JSON.stringify(S)); return S; }, bas = baslik(env);
+  try {
+    const r = await cek(SOSYAL + "/runs?branch=main&per_page=20", { headers: bas }); if (!r.ok) return yaz({ hata: "GitHub HTTP " + r.status });
+    const acilis = simdi + (y.kalan - 86) * 60e3, L = ((await r.json()).workflow_runs || []).filter(x => Date.parse(x.created_at) >= acilis && x.event !== "pull_request" && !/deneme/.test(x.display_title || ""));
+    if (L.some(x => x.conclusion === "success")) return yaz({ tamam: simdi, hata: "" });
+    if (L.some(x => x.status !== "completed")) return S;
+    if (y.kalan <= 0) { if (!L.some(x => /kapalı/.test(x.display_title || ""))) await gonder({ baslik: "Günün kombini paylaşılmadı", metin: (y.ad === "kadin" ? "Kadın" : "Erkek") + " kombininin videosu bugün Instagram ve TikTok'a tam çıkmadı. Sebebi GitHub'daki \"Sosyal medya\" çalışmasında.", yol: "/" }); return yaz({ tamam: simdi, hata: "paylaşılmadı" }); }
+    if (S.n >= 3) return S;
+    const g = await cek(SOSYAL + "/dispatches", { method: "POST", headers: bas, body: JSON.stringify({ ref: "main", inputs: { is: "paylas" } }) });
+    return yaz(g.ok ? { n: S.n + 1, hata: "" } : { hata: "GitHub HTTP " + g.status });
+  } catch (e) { return yaz({ hata: "GitHub'a ulaşılamadı" }); }
+}
