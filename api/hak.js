@@ -41,7 +41,7 @@ import { ozelKod, COK_SIK } from "./ozet.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
-export const ASISTAN_GUN = { cihaz: 60, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
+export const ASISTAN_GUN = { cihaz: 120, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); bir mesaj iki istek olabilir (mesajı okuma + kombin seçimi); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
 /* Kuponlar (19 Aralık 2026):
    1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesaba
       bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).

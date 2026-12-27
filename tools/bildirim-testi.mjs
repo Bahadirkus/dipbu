@@ -28,10 +28,11 @@ const disari = async req => {
   return new Response("beklenmeyen istek: " + u, { status: 599 });
 };
 const dosya = ad => ({ type: "ESModule", path: path.join(KOK, "api", ad), contents: fs.readFileSync(path.join(KOK, "api", ad), "utf8") });
+// tik: nesnenin kendi alarmı o sırada gönderiyorsa bitmesi beklenir (beklemezse hemen döner, test yarım gönderimi sayar)
 const giris = { type: "ESModule", path: path.join(KOK, "api", "__test.js"), contents: `
 const KAYIT = []; for (const m of ["log", "error", "warn", "info"]) { const e = console[m]; console[m] = (...a) => { KAYIT.push(a.map(String).join(" ")); }; }
 import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Manken, Defter, Avatar };
-export class BildirimT extends Bildirim { kay(ms) { this._kay = ms; return this._simdi(); } sql(s, b) { return this._q(s, ...(b || [])); } async an() { return this.ctx.storage.getAlarm(); } kayitlar() { return KAYIT; } async alarmDene() { await this.alarm(); return true; } }
+export class BildirimT extends Bildirim { kay(ms) { this._kay = ms; return this._simdi(); } sql(s, b) { return this._q(s, ...(b || [])); } async an() { return this.ctx.storage.getAlarm(); } kayitlar() { return KAYIT; } async tik() { while (this._calisiyor) await new Promise(r => setTimeout(r, 5)); return super.tik(); } async alarmDene() { await this.alarm(); return true; } }
 export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__t") { const g = await r.json(); return Response.json({ r: (await env.BILDIRIM.get(env.BILDIRIM.idFromName("merkez"))[g.m](...(g.a || []))) ?? null }); } return W.fetch(r, env, ctx); }, scheduled: W.scheduled };` };
 // Parola özeti, sahibin kullandığı sayfanın kendi koduyla üretilir (tools/yonetim-parola.html): sayfa ile sunucu uyumlu mu da sınanır
 const PS = fs.readFileSync(path.join(KOK, "tools", "yonetim-parola.html"), "utf8"), SAYFA = new Function(PS.slice(PS.indexOf("/*ozet*/"), PS.indexOf("/*son*/")) + ";return { ozetUret, parolaHata, kodHata };")();
@@ -62,7 +63,7 @@ const calis = async () => { for (let i = 0; i < 30; i++) { await T("tik"); const
 
 // --- ürün yenileme: gerçek bildir.js, sahte katalog ---
 const G = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-bil-")); fs.mkdirSync(path.join(G, "data", "katalog"), { recursive: true });
-fs.writeFileSync(path.join(G, "data", "campaigns.js"), 'window.BRANDS={koton:{name:"Koton"},hotic:{name:"Hotiç"},puma:{name:"Puma"}};window.PRODUCTS=[{k:"bot",name:"Bot ve çizme"},{k:"triko",name:"Triko"}];');
+fs.writeFileSync(path.join(G, "data", "campaigns.js"), 'window.BRANDS={koton:{name:"Koton"},hotic:{name:"Hotiç"},puma:{name:"Puma"}};window.IMG_OK={koton:true};window.PRODUCTS=[{k:"bot",name:"Bot ve çizme"},{k:"triko",name:"Triko"}];');
 Object.assign(process.env, { ALARM_DENEME: "1", DIPBU_KOK: G, FCM_SERVICE_ACCOUNT: JSON.stringify(SA), BILDIRIM_API: URL_ + "/bildirim/besleme", BILDIRIM_BEKLE: "10" });
 const F = require("./feed/bildir.js");
 const U = ad => "https://www.koton.com/" + ad, isoTR = () => new Date(Date.now() + 3 * SAAT).toISOString().slice(0, 16);
@@ -70,13 +71,16 @@ let DEALS = [];
 async function yenile(gun, saat, fiyatlar, dusenler, eski) {
   const log = console.log; console.log = () => {};
   try {
-    fs.writeFileSync(path.join(G, "data", "katalog", "koton-triko.js"), '(window.KATALOG=window.KATALOG||{})["koton|triko"]=' + JSON.stringify({ ub: "https://www.koton.com/", ib: "", ab: "", at: eski || isoTR(), r: Object.entries(fiyatlar).map(([a, f]) => ["Ürün " + a, f, 0, a, "", "k", ["M"], "Koton", ""]) }));
+    fs.writeFileSync(path.join(G, "data", "katalog", "koton-triko.js"), '(window.KATALOG=window.KATALOG||{})["koton|triko"]=' + JSON.stringify({ ub: "https://www.koton.com/", ib: "https://ktnimg2.mncdn.com/products/", ab: "", at: eski || isoTR(), r: Object.entries(fiyatlar).map(([a, f]) => ["Ürün " + a, f, 0, a, a + ".jpg", "k", ["M"], "Koton", ""]) }));
     fs.writeFileSync(path.join(G, "data", "products.js"), "window.PRODUCT_SEEN={koton:'" + isoTR() + "',hotic:'" + isoTR() + "',puma:'" + isoTR() + "'};window.DEALS=" + JSON.stringify(DEALS));
     await git(gun, saat);
     const d = (dusenler || []).map(x => Object.assign({ s: "koton", n: "Koton Kazak" }, x, { u: U(x.a) }));
     await F.aktar({ at: new Date(an(gun, saat)).toISOString(), d }, d.filter(x => (1 - x.simdi / x.once) * 100 >= 5));
   } finally { console.log = log; }
 }
+const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400, 7)]).toString("base64"), FOTO = ad => "https://ktnimg2.mncdn.com/mnresize/600/780/products/" + ad + ".jpg";
+const gorselli = (m, u) => m.data.g === u && m.android.notification.image === u && m.apns.payload.aps["mutable-content"] === 1;
+const gorselsiz = m => !("g" in m.data) && !m.android.notification && !m.apns.payload;
 const kombin = (id, parca) => ({ id, t: "Kombin " + id, at: 1, cins: "kadin", slotlar: parca.map(([a, f]) => ({ pc: {}, u: U(a), s: "koton", f })) });
 
 try {
@@ -97,12 +101,12 @@ try {
      yanlış parolayla, üye ya da test hesabı oturumuyla ve parola başka yerde gönderilerek denenir: hepsi 403, hiçbir şey değişmez. */
   {
     const uclar = [...new Set([...fs.readFileSync(path.join(KOK, "yonetim-bildirim.html"), "utf8").matchAll(/cagir\("([a-z]+)"/g)].map(m => m[1]))].sort();
-    bak("yönetim: sayfanın kullandığı uçlar: " + uclar.join(", "), uclar.join() === "ayar,deneme,gonder,iptal,ozet,say", uclar);
+    bak("yönetim: sayfanın kullandığı uçlar: " + uclar.join(", "), uclar.join() === "ayar,deneme,gonder,gorsel,iptal,ozet,say", uclar);
     await kayit(D, { kampanya: true });
     const bekleyen = (await yonet("gonder", { baslik: "Bekleyen", metin: "x", yol: "/", hedef: { tur: "herkes" }, zaman: Date.now() + 5 * GUN })).j.id;
-    const hal = async () => JSON.stringify([await T("sql", "SELECT * FROM kampanya"), await T("sql", "SELECT * FROM ayar WHERE ad = 'hedef'"), await T("sql", "SELECT COUNT(*) n FROM gonderi")]);
-    const G2 = { ayar: { hedef: "herkes" }, iptal: { id: bekleyen }, say: { hedef: { tur: "herkes" } }, deneme: { baslik: "a", metin: "b", yol: "/" }, gonder: { baslik: "a", metin: "b", yol: "/", hedef: { tur: "herkes" }, zaman: 0 }, ozet: null };
-    const AD = { ayar: "Herkese aç", iptal: "iptal", say: "kişi sayısı", deneme: "test hesabına gönder", gonder: "gönder ve zamanla", ozet: "kayıt listesi" };
+    const hal = async () => JSON.stringify([await T("sql", "SELECT * FROM kampanya"), await T("sql", "SELECT * FROM ayar WHERE ad = 'hedef'"), await T("sql", "SELECT COUNT(*) n FROM gonderi"), await T("sql", "SELECT COUNT(*) n FROM gorsel")]);
+    const G2 = { ayar: { hedef: "herkes" }, iptal: { id: bekleyen }, say: { hedef: { tur: "herkes" } }, deneme: { baslik: "a", metin: "b", yol: "/" }, gonder: { baslik: "a", metin: "b", yol: "/", hedef: { tur: "herkes" }, zaman: 0 }, gorsel: { veri: JPEG }, ozet: null };
+    const AD = { ayar: "Herkese aç", iptal: "iptal", say: "kişi sayısı", deneme: "test hesabına gönder", gonder: "gönder ve zamanla", gorsel: "görsel yükle", ozet: "kayıt listesi" };
     const once = await hal(); giden = [];
     for (const u of uclar) {
       const y = G2[u] ? "POST" : "GET", yol = "/bildirim/yonetim/" + u, st = {};
@@ -178,23 +182,27 @@ try {
   await yenile(0, 14, { a: 550, b: 350, c: 850, d: 2000 });
   let g = await calis();
   bak("güvenlik anahtarı kapalıyken yalnızca test hesabının cihazına gider", g.length === 2 && g.every(m => m.token === "tok-deneme"), g.map(m => m.token));
-  bak("kombin: 1000 → 900 (tam 100 TL ve %10) ve 3000 → 2850 (tam %5) gider; içerik ve kombin kimliği", g.some(m => m.data.kb === "k1" && m.notification.title === "Favorindeki kombin ucuzladı" && m.notification.body === "Kombin k1: 1.000 TL → 900 TL (%10)") && g.some(m => m.data.kb === "k2"), g.map(m => m.notification.body));
+  bak("kombin: 1000 → 900 (tam 100 TL ve %10) ve 3000 → 2850 (tam %5) gider; içerik ve kombin kimliği", g.some(m => m.data.kb === "k1" && m.notification.title === "Favorindeki kombinin fiyatı düştü" && m.notification.body === "Kombin k1: 1.000 TL → 900 TL (%10)") && g.some(m => m.data.kb === "k2"), g.map(m => m.notification.body));
   bak("kombin: stokta olmayan parça ve fiyatı bilinmeyen parça varsa gitmez", !g.some(m => /k3|k4/.test(m.data.kb)));
   bak("yönetim: herkese aç", (await yonet("ayar", { hedef: "herkes" })).j.hedef === "herkes");
   await yenile(0, 15, { a: 550, b: 350, c: 850, d: 2000 }); g = await calis();
   bak("kombin: açılınca diğer izinliler alır (üye ve üye olmayan), test hesabı ikinci kez almaz", g.length === 3 && g.filter(m => m.token === "tok-ayse").length === 2 && g.filter(m => m.token === "tok-misafir").length === 1, g.map(m => m.token + m.data.kb));
   bak("kombin: iOS ve Android iletisi aynı içerikte", (() => { const i = g.find(m => m.token === "tok-ayse" && m.data.kb === "k1"), n = g.find(m => m.token === "tok-misafir"); return i && n && JSON.stringify(i.notification) === JSON.stringify(n.notification) && Object.keys(i.data).join() === Object.keys(n.data).join() && !!i.apns && !!n.android; })());
+  bak("görsel: kombinde ucuzlayan parçanın küçük boy fotoğrafı gider (iPhone ve Android)", g.filter(m => m.data.kb === "k1").every(m => gorselli(m, FOTO("a"))) && g.filter(m => m.data.kb === "k2").every(m => gorselli(m, FOTO("c"))), g.map(m => [m.data, m.android, m.apns]));
   bak("kombin: yalnızca siteyi kullanan üyeye anlık bildirim yok, listede var", (await liste(B)).l.filter(n => n.tur === "kombin").length === 2);
   await yenile(0, 16, { a: 400, b: 300, c: 850, d: 2000 }); bak("kombin: aynı gün daha da düşse ikinci bildirim yok (günde en çok 1)", (await calis()).length === 0);
   await yenile(1, 12, { a: 400, b: 300, c: 850, d: 2000 }); g = await calis();
   bak("kombin: ertesi gün yeni belirgin düşüş gider, değişmeyen kombin tekrarlanmaz", g.length === 3 && g.every(m => m.data.kb === "k1" && /1\.000 TL → 700 TL/.test(m.notification.body)), g.map(m => m.notification.body));
+  bak("görsel: birden çok parça ucuzladıysa en çok ucuzlayanınki", g.every(m => gorselli(m, FOTO("a"))));
   await yenile(2, 12, { a: 400, b: 300, c: 850, d: 2000 }); bak("kombin: fiyat aynı kaldıkça her gün tekrarlanmaz", (await calis()).length === 0);
   await yenile(2, 14, { a: 600, b: 400, c: 850, d: 2000 }); await calis(); await yenile(3, 12, { a: 500, b: 400, c: 850, d: 2000 });
   bak("kombin: fiyat geri çıkıp yeniden düşünce yeniden haber", (await calis()).filter(m => m.data.kb === "k1").length === 3);
   // Gece okunan fiyat hemen gider, sabah yinelenmez
-  await yenile(4, 0.7, { a: 580, b: 400, c: 850, d: 2000 }); await calis();
+  await yenile(4, 0.7, { a: 580, b: 400, c: 850, d: 2000 }); await calis(); await T("sql", "UPDATE kombin SET pf = NULL WHERE kim = 'u:x' OR kim LIKE 'c:%'");   // misafir: önceki sürümün kaydı, parça fiyatı yok
   await yenile(5, 0.7, { a: 300, b: 300, c: 850, d: 2000 }); g = await calis();
   bak("gece: 00:40'ta düşen kombin hemen gider", g.length === 3 && g.every(m => /→ 600 TL/.test(m.notification.body)), g.map(m => m.notification.body));
+  bak("görsel: parça fiyatı bilinmeyen eski kayıtta bildirim yazıyla gider", g.filter(gorselsiz).length === 1 && g.filter(m => gorselli(m, FOTO("a"))).length === 2, g.map(m => m.token + " " + m.data.g));
+  await kayit(M, { platform: "android", kombinler: [K1] }); bak("görsel: eski kayda parça fiyatı sonraki eşitlemede yazılır", !(await T("sql", "SELECT 1 x FROM kombin WHERE pf IS NULL")).length);
   await yenile(5, 2.7, { a: 300, b: 300, c: 850, d: 2000 }); await git(5, 9.02); bak("gece: giden kombin sabah yinelenmez", (await calis()).length === 0);
   await yenile(6, 12, { a: 100, b: 100 }, [], "2026-01-01T00:00"); bak("doğrulama: mağazası bu okumada okunamamışsa gitmez", (await calis()).length === 0);
 
@@ -202,6 +210,7 @@ try {
   await yenile(7, 12, { a: 800, z: 95 }, [{ a: "a", once: 1000, simdi: 800 }, { a: "z", once: 98, simdi: 95 }, { a: "bitti", once: 500, simdi: 200 }]);
   g = (await calis()).filter(m => m.topic);
   bak("ürün: konuya gider; %3 düşüş ve stokta olmayan gitmez", g.length === 1 && g[0].topic === "u_" + F.pidOf(U("a")) && g[0].notification.body === "Koton Kazak: 1.000 TL → 800 TL (%20)" && g[0].data.kt === "triko" && g[0].data.f === "800" && g[0].data.p === F.pidOf(U("a")), g);
+  bak("görsel: favori ürün bildiriminde ürünün fotoğrafı", gorselli(g[0], FOTO("a")), g[0]);
   const urunler = async () => (await calis()).filter(m => m.topic).map(m => m.notification.body);
   await yenile(8, 0.7, { a: 600 }, [{ a: "a", once: 800, simdi: 600 }]); g = await urunler();
   bak("ürün: gece 00:40'ta düşen fiyat hemen gider", g.length === 1 && /800 TL → 600 TL \(%25\)/.test(g[0]), g);
@@ -251,6 +260,17 @@ try {
   await git(13, 10); const s2 = await say({ tur: "herkes" }); await yonet("gonder", kam({ baslik: "G4" }));
   bak("sınır yok: 7 günde üçten çok bildirim de herkese gider", (await calis()).length === 4 && s2.kisi === 3 && s2.sinir === 0, s2);
   { const { sinirda } = await import("../api/bildirim-ayar.js"), A2 = { KAMPANYA_GUN: 1, KAMPANYA_HAFTA: 3 }; bak("sınır: ayar dosyasına sayı yazılırsa geri gelir", sinirda(1, 1, A2) && sinirda(0, 3, A2) && !sinirda(0, 2, A2) && !sinirda(9, 99)); }
+  // === Kampanya görseli ===
+  {
+    const y = await yonet("gorsel", { veri: JPEG }), id = String(y.j.g || "").split("/").pop(), al = p => fetch(URL_ + "/bildirim/gorsel/" + p), r = await al(id), govde = Buffer.from(await r.arrayBuffer()).toString("base64");
+    bak("görsel: yönetimde yüklenen görsel telefona açık adresten iner", y.st === 200 && y.j.g.startsWith("https://dipbu.app/api/bildirim/gorsel/") && r.status === 200 && r.headers.get("content-type") === "image/jpeg" && govde === JPEG, [y, r.status]);
+    bak("görsel: olmayan kimlik 404, JPEG olmayan ve çok büyük dosya reddedilir", (await al("0".repeat(24) + ".jpg")).status === 404 && (await yonet("gorsel", { veri: Buffer.alloc(400, 1).toString("base64") })).st === 400 && (await yonet("gorsel", { veri: Buffer.concat([Buffer.from(JPEG, "base64"), Buffer.alloc(7e5)]).toString("base64") })).st === 413);
+    const K = { baslik: "Görselli", metin: "x", yol: "/", hedef: { tur: "herkes" }, zaman: 0 };
+    bak("görsel: başka adresteki görsel kabul edilmez", (await yonet("gonder", Object.assign({ g: "https://kotu.com/a.jpg" }, K))).st === 400);
+    giden = []; await yonet("deneme", Object.assign({ g: y.j.g }, K)); const dn = giden; giden = [];
+    await yonet("gonder", Object.assign({ g: y.j.g }, K)); const a1 = await calis(); await yonet("gonder", Object.assign({}, K, { baslik: "Görselsiz" })); const a2 = await calis();
+    bak("görsel: kampanya ve test gönderimi görselle, görsel seçilmeyen yazıyla gider", dn.length > 0 && dn.every(m => gorselli(m, y.j.g)) && a1.some(m => m.notification.title === "Görselli") && a1.filter(m => m.notification.title === "Görselli").every(m => gorselli(m, y.j.g)) && a2.filter(m => m.notification.title === "Görselsiz").length > 0 && a2.filter(m => m.notification.title === "Görselsiz").every(gorselsiz), [dn.length, a1.length, a2.length]);
+  }
   await yenile(13, 11, { a: 300 }, [{ a: "a", once: 600, simdi: 300 }]); bak("fiyat alarmı: çok kampanya alan kişiye de gider", (await calis()).some(m => m.topic));
   await git(20, 23); const z = (await yonet("gonder", kam({ baslik: "Gece" }))).j; g = await calis(); bak("kampanya: gece 23:00'te gönderilen hemen gider", g.length === 4 && g.every(m => m.notification.title === "Gece") && Math.abs(z.zaman - an(20, 23)) < 6e5, z);
   const zs = (await yonet("gonder", kam({ baslik: "Gece üç", zaman: an(21, 3) }))).j; await git(21, 2.9); const erken = (await calis()).length; await git(21, 3.01); bak("kampanya: yönetimde seçilen gece saatinde (03:00) gider", zs.zaman === an(21, 3) && !erken && (await calis()).filter(m => m.notification.title === "Gece üç").length === 4, zs);
@@ -301,6 +321,8 @@ try {
   bak("yoklama: çok cihaz parça parça ve gece sürer, her adres bir kez; yeni açılan uygulama sorulmaz", ara - simdi < 60e3 && yoklanan.filter(m => /toplu/.test(m.token)).length === 650 && new Set(yoklanan.map(m => m.token)).size === yoklanan.length && !yoklanan.some(m => m.token === "tok-taze"), [ara - simdi, yoklanan.length]);
   oauthHata = 500; await git(98, 4.01); await T("tik"); oauthHata = 0; bak("yoklama: Firebase'e ulaşılamazsa kayıt silinmez", await varT("yok3"));
   bak("üyelik: eşitleme yanıtı değişmedi", (await yaz(A, { like: [U("a")], kombinler: [K1] })).st === 200 && Object.keys((await api("GET", "/uye/veri", null, A)).j.veri).join() === "like,kombinler");
+  { const { gorselAdres: ga } = await import("data:text/javascript," + encodeURIComponent(fs.readFileSync(path.join(KOK, "api", "bildirim.js"), "utf8").match(/export function gorselAdres[\s\S]*?\n}\n/)[0]));
+    bak("görsel: mağaza adresleri küçük boya çevrilir, tanınmayan olduğu gibi kalır, https olmayan alınmaz", ga("https://a.mncdn.com/mnresize/1200/-/x/1.jpeg") === "https://a.mncdn.com/mnresize/600/780/x/1.jpeg" && ga("https://cdn.shopify.com/s/a.webp?v=1") === "https://cdn.shopify.com/s/a.webp?v=1&width=600" && /\/w\/600\/h\/600\/fmt/.test(ga("https://images.puma.com/image/upload/f_auto,q_auto/global/1/01/fnd/TUR/w/1000/h/1000/fmt/png")) && ga("https://x.akinoncloudcdn.com/a.jpg") === "https://x.akinoncloudcdn.com/a.jpg" && ga("http://a.com/x.jpg") === "" && ga("") === ""); }
 } catch (e) { bak("test çalıştı", false, String(e && e.stack || e)); }
 await mf.dispose(); fs.rmSync(G, { recursive: true, force: true });
 const kalan = sonuc.filter(x => !x).length; console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + sonuc.length + ")"); process.exit(kalan ? 1 : 0);

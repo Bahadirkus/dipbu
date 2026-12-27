@@ -17,7 +17,7 @@ const CAP_STORE = +(process.env.CAP_STORE || 900), CAP_CAT = 150, CAP_ONAYLI = r
 const CAP_KATALOG = +(process.env.CAP_KATALOG || 0), CAP_KATALOG_CAT = +(process.env.CAP_KATALOG_CAT || 0);
 global.window = {}; global.document = { querySelectorAll: () => [] }; global.location = { origin: "" };
 require(path.join(ROOT, "tools", "collect.js"));
-const catOf = global.window.__dipbuCat, haric = global.window.__dipbuHaric;
+const catOf = global.window.__dipbuCat, haric = global.window.__dipbuHaric, yazim = global.window.__dipbuYazim;
 const { evKat, evOlcu, evDisi } = require("./ev.js");   // Dipbu Home: ev ürünlerinin kategorisi ve ölçüsü
 /* Beden kuralı (20 Aralık 2026, tools/feed/beden.js): feed'inde beden olmayan üründe bedenler ürün sayfasından okunur
    (tools/feed/beden-oku.js, "beden-sayfa" dalı, BEDEN_FILE); doğrulanmış gerçek bedeni olmayan ürün bedenli
@@ -287,7 +287,7 @@ async function readStore(cfg, kopyadan) {
       if (haric(n)) continue;
       /* "tipOnce" (FLO): mağazanın ürün tipi yolunun son adımı kesin ("Kısa Kollu Tişört", "Eşofman Altı"), addaki model
          kodu ise yanıltıyor ("… M SERENO PT", "… CROPPED BOMBER"): önce o adıma bakılır. Bütün kural: tools/feed/sinif.js */
-      const bd = inS.map(x => bedenAdi(cfg, x.size)).filter(Boolean); p = SINIF.kategori(catOf, cfg, n, pt, bd); n = SINIF.adDuzelt(catOf, n, pt, p, bd); const son = pt[pt.length - 1] || "";
+      const bd = inS.map(x => bedenAdi(cfg, x.size)).filter(Boolean); p = SINIF.kategori(catOf, cfg, n, pt, bd); n = yazim(SINIF.adDuzelt(catOf, n, pt, p, bd)); const son = pt[pt.length - 1] || "";
       const disarida = !p && SINIF.disarida(n, pt);   // bilerek alınmayan (çakmak, kalem, tasma): sayılmaz, bildirilmez
       if (!p && n && !disarida) KD.yok[son] = (KD.yok[son] || 0) + 1;   // türü tanınmayan ürün listeye girmez, sayılır
       if (!p && n && !disarida && !(cfg.turler && (catOf(n) || catOf(pt.join(" "))))) IZLE.atlandi(cfg.store, pt, n);   // "turler" dışındaki ürün bilerek alınmaz, sayılmaz

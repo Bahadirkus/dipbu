@@ -19,6 +19,8 @@ select{width:100%}
 .onizle{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--fog)}
 .onizle b,.onizle span{display:block;overflow-wrap:anywhere}
 .onizle span{color:var(--ink-2);margin-top:2px}
+.gsec{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.onizle img{display:block;width:100%;max-height:260px;object-fit:contain;margin-top:10px;border-radius:10px}
 .say{margin:16px 0 12px;font-size:16px}
 .tablo td{white-space:normal;vertical-align:top}
 .tablo td:first-child{min-width:190px;max-width:300px}
@@ -44,10 +46,11 @@ select{width:100%}
     <h2>Yeni bildirim</h2>
     <div class="alan"><label for="b">Başlık <small id="bs"></small></label><input id="b" maxlength="60" placeholder="Ör. Botlarda hafta sonu"></div>
     <div class="alan"><label for="m">Metin <small id="ms"></small></label><textarea id="m" maxlength="180" placeholder="Ör. Sportive ve Hotiç'te yeni indirimler başladı"></textarea></div>
+    <div class="alan"><label for="gs">Görsel <small>isteğe bağlı, yatay fotoğraf en iyisi</small></label><div class="gsec"><input type="file" id="gs" accept="image/*" hidden><button class="btn line" id="gsec">Görsel seç</button><button class="btn line" id="gsil" hidden>Kaldır</button></div></div>
     <div class="alan iki"><div><label for="y">Açılacak sayfa</label><select id="y"></select></div><div id="y2k" hidden><label for="y2" id="y2l"></label><select id="y2"></select><input id="y2m" placeholder="dipbu.app/…" hidden></div></div>
     <div class="alan iki"><div><label for="h">Kime</label><select id="h"><option value="herkes">İzni açık herkes</option><option value="cins">Cinsiyet</option><option value="magaza">Mağazayı favorileyenler</option></select></div><div id="h2k" hidden><label for="h2" id="h2l"></label><select id="h2"></select></div></div>
     <div class="alan iki"><div><label for="z">Ne zaman</label><select id="z"><option value="saat">Gün ve saat seç</option><option value="hemen">Hemen</option></select></div><div id="z2k"><label for="z2">Türkiye saati</label><input id="z2" type="datetime-local"></div></div>
-    <div class="onizle"><b id="ob"></b><span id="om"></span></div>
+    <div class="onizle"><b id="ob"></b><span id="om"></span><img id="og" alt="" hidden></div>
     <p class="say" id="say"></p>
     <div class="satir"><button class="btn" id="gonder" disabled>Gönder</button><button class="btn line" id="dene">Test hesabına gönder</button></div>
     <p class="hata" id="ghata" role="alert"></p>
@@ -61,7 +64,7 @@ select{width:100%}
 <script>
 (function () {
   "use strict";
-  var API = "https://dipbu.app/api/bildirim/yonetim/", P = "", V = null, S = null, sayNo = 0, saat = 0;
+  var API = "https://dipbu.app/api/bildirim/yonetim/", P = "", GRS = "", V = null, S = null, sayNo = 0, saat = 0;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var sayi = function (n) { return (+n || 0).toLocaleString("tr-TR"); };
@@ -96,8 +99,25 @@ select{width:100%}
   function form() {
     var y = $("y").value, h = $("h").value, z = $("z").value === "hemen" ? 0 : Date.parse($("z2").value + ":00+03:00");
     return { baslik: $("b").value.trim(), metin: $("m").value.trim(), yol: y === "magaza" ? "/marka/" + $("y2").value : y === "kategori" ? "/urun/" + $("y2").value : y === "baska" ? $("y2m").value.trim().replace(/^(www\.)?dipbu\.app/i, "") : y,
-      hedef: h === "herkes" ? { tur: h } : { tur: h, v: $("h2").value }, zaman: z };
+      hedef: h === "herkes" ? { tur: h } : { tur: h, v: $("h2").value }, zaman: z, g: GRS };
   }
+  // Görsel tarayıcıda küçültülür (Android 1 MB'tan büyüğünü göstermez) ve seçilince sunucuya konur; bildirime adresi yazılır
+  function kucult(d) {
+    return new Promise(function (tamam, ret) {
+      var a = URL.createObjectURL(d), i = new Image();
+      i.onerror = function () { URL.revokeObjectURL(a); ret(new Error("Görsel okunamadı. JPG ya da PNG seç.")); };
+      i.onload = function () {
+        var o = Math.min(1, 1200 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas"), x = c.getContext("2d"), v = "", k = .86;
+        c.width = Math.max(1, Math.round(i.naturalWidth * o)); c.height = Math.max(1, Math.round(i.naturalHeight * o));
+        x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(a);
+        do { v = c.toDataURL("image/jpeg", k); k -= .12; } while (v.length > 5e5 && k > .3);
+        tamam(v);
+      };
+      i.src = a;
+    });
+  }
+  function gorselCiz(v) { $("og").hidden = !v; if (v) $("og").src = v; else $("og").removeAttribute("src"); $("gsil").hidden = !v; $("gsec").textContent = v ? "Değiştir" : "Görsel seç"; }
+  function gorselBirak() { GRS = ""; $("gs").value = ""; gorselCiz(""); }
   function hazir(f) { return f.baslik && f.metin && f.yol && !isNaN(f.zaman); }
   // Kaç kişiye gideceği sunucudan: seçilen anda kişi başı sınıra takılanlar düşülür
   function sayYaz() {
@@ -125,21 +145,28 @@ select{width:100%}
     $("kimeAlt").textContent = acik ? "Kombin alarmı, kampanya ve haftalık özet izni açık herkese gider." : "Kombin alarmı, kampanya ve haftalık özet yalnızca test@dipbu.app hesabının cihazlarına gider. Favori ürün alarmı bundan etkilenmez.";
     $("kimeDug").textContent = acik ? "Test hesabına çevir" : "Herkese aç";
     $("kayit").innerHTML = k.length ? '<div class="tablo"><table><thead><tr><th>Bildirim</th><th>Kime</th><th>Zaman</th><th>Durum</th><th>Kişi</th></tr></thead><tbody>' + k.map(function (r) {
-      return "<tr><td><b>" + esc(r.baslik) + "</b><br>" + esc(r.metin) + '<br><span class="kodlink">dipbu.app' + esc(r.yol.slice(1)) + "</span></td><td>" + esc(hedefAd(r.hedef)) + (r.deneme ? "<br>(test hesabı)" : "") + "</td><td>" + esc(tarih(r.zaman)) + "</td><td>" + DURUM[r.durum] + (r.durum === "bekliyor" || r.durum === "gidiyor" ? '<br><button class="btn line mini" data-iptal="' + r.id + '">İptal et</button>' : "") + "</td><td>" + sayi(r.kisi) + (r.sinir ? "<br>" + sayi(r.sinir) + " sınırda" : "") + (r.hata ? "<br>" + sayi(r.hata) + " ulaşmadı" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="not">Henüz gönderim yok.</p>';
+      return "<tr><td><b>" + esc(r.baslik) + "</b><br>" + esc(r.metin) + '<br><span class="kodlink">dipbu.app' + esc(r.yol.slice(1)) + "</span>" + (r.g ? "<br>Görselli" : "") + "</td><td>" + esc(hedefAd(r.hedef)) + (r.deneme ? "<br>(test hesabı)" : "") + "</td><td>" + esc(tarih(r.zaman)) + "</td><td>" + DURUM[r.durum] + (r.durum === "bekliyor" || r.durum === "gidiyor" ? '<br><button class="btn line mini" data-iptal="' + r.id + '">İptal et</button>' : "") + "</td><td>" + sayi(r.kisi) + (r.sinir ? "<br>" + sayi(r.sinir) + " sınırda" : "") + (r.hata ? "<br>" + sayi(r.hata) + " ulaşmadı" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="not">Henüz gönderim yok.</p>';
     $("sinir").textContent = (A.KAMPANYA_GUN || A.KAMPANYA_HAFTA ? "Kişi başı " + [A.KAMPANYA_GUN ? "günde en çok " + A.KAMPANYA_GUN : "", A.KAMPANYA_HAFTA ? "son 7 günde en çok " + A.KAMPANYA_HAFTA : ""].filter(Boolean).join(", ") + " kampanya bildirimi (haftalık özet dahil). " : "İstediğin saatte, istediğin kadar bildirim gönderebilirsin.");
   }
   function yukle() { return cagir("ozet").then(function (j) { V = j; try { sessionStorage.setItem("dipbu-yonetim", P); } catch (e) {} $("giris").hidden = true; $("sayfa").hidden = false;
     if (!$("z2").value) { var t = Date.parse(gunTR(Date.now()) + "T" + String(V.ayar.VARSAYILAN_SAAT).padStart(2, "0") + ":00:00+03:00"); if (t < Date.now() + 6e5) t += 864e5; $("z2").value = new Date(t + 3 * 36e5).toISOString().slice(0, 16); }
     ciz(); sayYaz(); }).catch(function (e) { $("hata").textContent = e.message || "Açılamadı"; $("giris").hidden = false; $("sayfa").hidden = true; }); }
-  document.addEventListener("input", function (e) { if (e.target.closest("#sayfa")) sayYaz(); });
+  $("gs").addEventListener("change", function () {
+    var d = $("gs").files[0]; if (!d) return; var b = $("gsec"), g = $("gonder"), n = $("dene"); b.disabled = g.disabled = n.disabled = true; b.textContent = "Yükleniyor…"; $("ghata").textContent = "";
+    kucult(d).then(function (v) { return cagir("gorsel", { veri: v.slice(v.indexOf(",") + 1) }).then(function (r) { GRS = r.g; gorselCiz(v); }); })
+      .catch(function (e) { gorselBirak(); $("ghata").textContent = e.message; }).then(function () { var h = $("ghata").textContent; b.disabled = n.disabled = false; sayYaz(); $("ghata").textContent = h; });
+  });
+  document.addEventListener("input", function (e) { if (e.target.closest("#sayfa") && e.target.id !== "gs") sayYaz(); });
   document.addEventListener("click", function (e) {
     var t = e.target.closest("button"); if (!t) return; var hata = function (x) { $("ghata").textContent = x.message; t.disabled = false; };
     if (t.id === "gir") { P = $("parola").value; $("hata").textContent = ""; yukle(); }
+    else if (t.id === "gsec") $("gs").click();
+    else if (t.id === "gsil") gorselBirak();
     else if (t.id === "kimeDug") { var ac = V.hedef !== "herkes"; if (ac && !confirm("Kombin alarmı, kampanya ve haftalık özet izni açık herkese gitsin mi?")) return; t.disabled = true; cagir("ayar", { hedef: ac ? "herkes" : "deneme" }).then(yukle).catch(hata).then(function () { t.disabled = false; }); }
     else if (t.id === "gonder") { var f = form(); if (!S || !hazir(f) || !confirm(sayi(S.cihaz) + " telefona " + (S.zaman - Date.now() < 6e4 ? "hemen" : neZaman(S.zaman)) + " gönderilsin mi?\n\n" + f.baslik + "\n" + f.metin)) return; t.disabled = true;
       cagir("gonder", f).catch(function (x) {   // aynı yazı bir gün içinde ikinci kez: ayrıca sorulur
         if (!x.ayni) throw x; if (!confirm(x.message + " (" + tarih(x.ayni) + ")\n\nYine de bir daha gönderilsin mi?")) throw new Error("Gönderilmedi."); f.tekrar = true; return cagir("gonder", f);
-      }).then(function () { $("b").value = ""; $("m").value = ""; return yukle(); }).then(function () { setTimeout(yukle, 4000); }).catch(hata); }
+      }).then(function () { $("b").value = ""; $("m").value = ""; gorselBirak(); return yukle(); }).then(function () { setTimeout(yukle, 4000); }).catch(hata); }
     else if (t.id === "dene") { var g = form(); t.disabled = true; $("ghata").textContent = ""; cagir("deneme", g).then(function (r) { $("ghata").textContent = "Test hesabının " + r.cihaz + " cihazına gönderildi."; t.disabled = false; }).catch(hata); }
     else if (t.dataset.iptal) { if (!confirm("Bu gönderim iptal edilsin mi?")) return; t.disabled = true; cagir("iptal", { id: +t.dataset.iptal }).then(yukle).catch(hata); }
   });
