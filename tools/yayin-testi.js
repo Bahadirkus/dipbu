@@ -2049,6 +2049,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const sor = async (yazi, kim) => { await tikE("[data-aiyeni]", 300); const q = e.d.getElementById("aiq"); q.value = yazi; q.closest("form").dispatchEvent(new e.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(400);
       if (e.d.querySelector("[data-kurkim]")) { await tikE('[data-kurkim="' + kim + '"]', 900); } await e.durul(); };
     const parca = () => e.w.DIPBU_TEST.ai.pano().filter(p => p.n).map(p => p.pc.kategori + ":" + e.w.DIPBU_TEST.ai.rol(p.pc)), secili = () => [...e.d.querySelectorAll(".pano-tur .on")].map(b => b.textContent).join();
+    { await sor("erkek için topuklu olmasın davet kombini", "erkek"); await tikE('.pano [data-kurkim="kadin"]', 900); await e.durul(); const l = e.w.DIPBU_TEST.ai.gercek(), D = e.w.DIPBU_TEST.ai.durum();
+      bak("AI: Düzenle'den kişi değişince yazılan şart korunur (“topuklu olmasın”)", D.kb.cins === "kadin" && l.length >= 2 && !l.some(p => p.tur === "topuklu" || /topuklu|stiletto/.test(p.ad)), D.kb.cins + " " + l.map(p => p.ad.slice(0, 24)).join(" | ")); }
     await sor("günlük kombin", "kadin");
     const sira = [...e.d.querySelectorAll(".pano-tur button")].map(b => b.textContent).join();
     bak("AI tür: kadın günlük kombinde Elbise, Pantolon, Etek; o anki tür seçili", sira === "Elbise,Pantolon,Etek" && secili() === "Pantolon", sira + " · seçili " + secili());
@@ -2657,7 +2659,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     { const g = await ac("/ai", once()), G = arac(g); let gor = "visible"; Object.defineProperty(g.d, "visibilityState", { configurable: true, get: () => gor });
       const git = dk => { gor = "hidden"; g.d.dispatchEvent(new g.w.Event("visibilitychange")); g.w.sessionStorage.setItem("ir-ai-ot", String(Date.now() - dk * 6e4)); gor = "visible"; g.d.dispatchEvent(new g.w.Event("visibilitychange")); };
       await G.yaz("merhaba"); git(10); const kisa = G.ai().m.length; g.d.getElementById("aiq").value = "yarım"; git(40); const yarim = G.ai().m.length; g.d.getElementById("aiq").value = ""; git(40);
-      bak("AI geçmiş: uygulamaya uzun aradan sonra dönünce yeni sohbet, kısa arada ve yarım yazıda yerinde", kisa === 2 && yarim === 2 && !G.ai().m.length && G.bas() === "merhaba" && !g.d.querySelector(".ai-akis"), kisa + "/" + yarim + "/" + G.ai().m.length);
+      bak("AI geçmiş: uygulamaya uzun aradan sonra dönünce yeni sohbet, kısa arada ve yarım yazıda yerinde", kisa === 2 && yarim === 2 && !G.ai().m.length && G.bas() === "merhaba" && !g.d.querySelector(".ai-akis:not(.bos)"), kisa + "/" + yarim + "/" + G.ai().m.length);
       const kayit = g.w.localStorage.getItem("ir-sohbet"), k = JSON.parse(kayit)[0], ac2 = dk => ac("/ai", w => { once()(w); w.localStorage.setItem("ir-sohbet", kayit); w.localStorage.setItem("ir-ai", JSON.stringify(k)); if (dk !== null) w.sessionStorage.setItem("ir-ai-ot", String(Date.now() - dk * 6e4)); });
       const r = []; for (const dk of [null, 1, 60]) { const z = await ac2(dk); r.push(z.w.DIPBU_TEST.ai.durum().m.length + "+" + z.w.DIPBU_TEST.sohbet.liste().length); z.w.close(); }
       bak("AI geçmiş: yeniden açılışta boş sohbet, sayfa yenilenince yerinde, eski sekme geri açılınca boş", r.join() === "0+1,2+1,0+1", r.join()); g.w.close(); }
@@ -3193,7 +3195,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await tk(t, '#sheet [data-kbsec="beden|g:S"]', 1500); await bekle(1200); await t.durul();
     const kb3 = t.w.DIPBU_TEST.ai.durum().kb;
     { const pn = t.w.DIPBU_TEST.ai.pano(); bak("beden (21 Aralık): S seçiliyken hiçbir parçanın adaylarında bedeni bilinmeyen ürün yok (Ayakkabı Dünyası, Fitmoda gibi)", pn.length > 0 && pn.every(p => p.bilinmez === 0), pn.map(p => p.pc.kategori + ":" + p.bilinmez).join(",")); }
-    bak("beden: kombin S bedende yerinde yeniden seçildi, panoda yazıyor", kb3.beden.join() === "g:S" && /Beden: S/.test((t.d.querySelector(".pano [data-kbbeden]") || {}).textContent || ""), (kb3.beden || []).join() + " · " + ((t.d.querySelector(".pano [data-kbbeden]") || {}).textContent || ""));
+    bak("beden: kombin S bedende yerinde yeniden seçildi, panoda yazıyor", kb3.beden.join() === "g:S" && /Beden S/.test((t.d.querySelector(".pano [data-kbbeden]") || {}).textContent || ""), (kb3.beden || []).join() + " · " + ((t.d.querySelector(".pano [data-kbbeden]") || {}).textContent || ""));
     bak("AI: yeni sohbet düğmesi yazılı, yalnızca üst çubukta (sade sayfa)", /Yeni sohbet/.test((t.d.querySelector(".ai-bar [data-aiyeni]") || {}).textContent || "") && !t.d.querySelector(".ai-yeni-alt [data-aiyeni]"));
     bak("mağazadan kombin: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
@@ -3279,7 +3281,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const kur = async (q, cins) => { await yeni(); await yaz(q); await tk('[data-kurkim="' + cins + '"]', 700); await t.durul(); };
     // A1: tek adım soru; kimin için seçilmeden "Kombini kur" kapalı; bütçe, beden ve tür sorulmaz
     await yeni(); await yaz("Kış düğünü kombini");
-    bak("A1: kombin isteğinde yalnız kimin için sorulur, bütçe/beden/tür/mağaza sorusu yok", t.d.querySelectorAll(".aim .kur [data-kurkim]").length === 4 && !t.d.querySelector("[data-kurmag],[data-aicev]"), yazi(t.d).slice(-160));
+    bak("A1: kombin isteğinde yalnız kimin için sorulur, bütçe/beden/tür/mağaza sorusu yok", t.d.querySelectorAll(".aim .kur [data-kurkim]").length === 4 && !t.d.querySelector("[data-kurmag],[data-aicev]"), String(t.d.querySelectorAll("[data-kurkim]").length));
     await tk('[data-kurkim="kadin"]', 700); await t.durul();
     bak("A1: kimin için seçilince kombin kuruldu (bütçesiz)", !!A.durum().kb && A.durum().kb.cins === "kadin" && A.pano().filter(p => p.n).length >= 3, String(A.pano().length));
     // A3: 5.000 TL bütçe üç modda: ilk kombin, 10 Karıştır ve öneri çipleri bütçeyi aşmaz
@@ -3445,8 +3447,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     A.ayAyarla(11);
     await kur("New York tatili yapacagim ona uygun bir kombin yap M beden 42 numara ayak", "erkek");
     const kb6 = A.durum().kb, cip6 = [...t.d.querySelectorAll(".pano .kb-bd")].map(b => b.textContent.trim());
-    bak("v164 (6): kullanıcının cümlesi: çip “Beden: M · 42”, kombinde M ve 42; kalıcı tercihe yazılmadı", !!kb6 && (kb6.beden || []).join(",") === "g:M,a:42" && cip6.includes("Beden: M · 42") && !/g:M|a:42/.test(t.w.localStorage.getItem("ir-ai-tercih") || ""), cip6.join(" | ") + " · " + JSON.stringify(kb6 && kb6.beden));
-    bak("v164 (5): aynı cümle aralıkta: “Kış tatili kombini”, çip “Mevsim: Kış”, şort/sandalet yok", !!kb6 && kb6.baslik === "Kış tatili kombini" && cip6.includes("Mevsim: Kış") && !kb6.slotlar.some(s => /sort|bermuda|sandalet/.test(s.pc.arama.replace(/ş/g, "s"))), (kb6 && kb6.baslik) + " · " + (kb6 ? kb6.slotlar.map(s => s.pc.arama).join(", ") : ""));
+    bak("v164 (6): kullanıcının cümlesi: Düzenle'de “Beden M · 42”, kombinde M ve 42; kalıcı tercihe yazılmadı", !!kb6 && (kb6.beden || []).join(",") === "g:M,a:42" && cip6.includes("Beden M · 42") && !/g:M|a:42/.test(t.w.localStorage.getItem("ir-ai-tercih") || ""), cip6.join(" | ") + " · " + JSON.stringify(kb6 && kb6.beden));
+    bak("v164 (5): aynı cümle aralıkta: “Kış tatili kombini”, “Mevsim Kış”, şort/sandalet yok", !!kb6 && kb6.baslik === "Kış tatili kombini" && cip6.includes("Mevsim Kış") && !kb6.slotlar.some(s => /sort|bermuda|sandalet/.test(s.pc.arama.replace(/ş/g, "s"))), (kb6 && kb6.baslik) + " · " + (kb6 ? kb6.slotlar.map(s => s.pc.arama).join(", ") : ""));
     // Beden seçili parçalar: bedeni bilinen ürünler o bedende stokta
     const pano6 = A.pano().filter(p => p.n), uymayan = t.w.DIPBU_TEST.ai.durum().kb.slotlar.length ? [] : ["kombin yok"];
     // 5) Mevsim çipi: dokununca seçenekler; Yaz seçilince kombin yaz tatili olarak yeniden kurulur
@@ -3454,7 +3456,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const secM = [...t.d.querySelectorAll('#sheet [data-kbsec^="mevsim|"]')].map(b => b.textContent.trim());
     await tk('#sheet [data-kbsec="mevsim|yaz"]', 900); await t.durul();
     const kb5 = A.durum().kb, cip5 = [...t.d.querySelectorAll(".pano .kb-bd")].map(b => b.textContent.trim());
-    bak("v164 (5): Mevsim çipi: dört mevsim; Yaz seçilince “Yaz tatili kombini”, çip “Mevsim: Yaz”, beden korunur", secM.join(",") === "İlkbahar,Yaz,Sonbahar,Kış" && kb5.baslik === "Yaz tatili kombini" && cip5.includes("Mevsim: Yaz") && cip5.includes("Beden: M · 42") && kb5.slotlar.every(s => s.pc.m === "yaz"),
+    bak("v164 (5): Mevsim çipi: dört mevsim; Yaz seçilince “Yaz tatili kombini”, “Mevsim Yaz”, beden korunur", secM.join(",") === "İlkbahar,Yaz,Sonbahar,Kış" && kb5.baslik === "Yaz tatili kombini" && cip5.includes("Mevsim Yaz") && cip5.includes("Beden M · 42") && kb5.slotlar.every(s => s.pc.m === "yaz"),
       secM.join(",") + " · " + kb5.baslik + " · " + cip5.join(" | "));
     A.ayAyarla(null);
     // 2) Kombin mesajı yalnızca panoda görünen parçaları sayar

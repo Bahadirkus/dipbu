@@ -4886,7 +4886,7 @@
   const aiVeri = () => ({ m: AI.m.slice(-30).map(m => Object.assign({}, m, { soru: m.soru && !m.cevaplandi ? m.soru : undefined })), bil: AI.bil, ist: AI.ist || "",
     kb: AI.kb ? { baslik: AI.kb.baslik, cins: AI.kb.cins, cc: AI.kb.cc || "", butce: AI.kb.butce, ortam: AI.kb.ortam || "", k: AI.kb.k || "", kid: AI.kb.kid || undefined, ucuz: AI.kb.ucuz || 0, renkli: AI.kb.renkli || 0,
       ortamOk: AI.kb.ortam ? 1 : AI.kb.ortamOk || 0, stil: AI.kb.stil || "", beden: AI.kb.beden || undefined, mag: AI.kb.mag || "", magS: AI.kb.magS || "", mnk: AI.kb.mnk || undefined,
-      dis: AI.kb.dis || 0, olm: AI.kb.olm || undefined, olmRk: AI.kb.olmRk || undefined, marka: AI.kb.marka || undefined, yas: AI.kb.yas || undefined, tes: AI.kb.tes || undefined, nt: AI.kb.nt || undefined, stilAcik: AI.kb.stilAcik || 0, st: AI.kb.st || undefined, ist: AI.kb.ist || undefined, tz: AI.kb.tz || undefined, slotlar: AI.kb.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {}, s.elle ? { elle: 1 } : {})) } : null, stil: AI.stil });
+      dis: AI.kb.dis || 0, olm: AI.kb.olm || undefined, olmRk: AI.kb.olmRk || undefined, marka: AI.kb.marka || undefined, yas: AI.kb.yas || undefined, tes: AI.kb.tes || undefined, nt: AI.kb.nt || undefined, stilAcik: AI.kb.stilAcik || 0, st: AI.kb.st || undefined, ist: AI.kb.ist || undefined, asil: AI.kb.asil || undefined, tz: AI.kb.tz || undefined, slotlar: AI.kb.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {}, s.elle ? { elle: 1 } : {})) } : null, stil: AI.stil });
   /* Kayıtlı kombin, günün kombini (AI.gecici) yalnızca açılıp bakıldıysa sohbet sayılmaz, Geçmiş'e yazılmaz: 30 sohbeti olanda her açılış en eski
      sohbeti haber vermeden (hesaptan da) siliyordu. Kişi yazınca ya da kombini değiştirince (aiDegisti) sohbet olur. yer: yerine geçeceği eski açılış */
   const aiKaydet = () => { const v = aiVeri(); if (AI.gecici && AI.m.some(m => m.r === "k")) aiDegisti(); if (!AI.gecici) sohbetYaz(v);
@@ -5874,9 +5874,10 @@
   const kurSoruHtml = S => '<div class="kur" role="group" aria-label="Kimin için"><div class="kur-c">' + kimCipler(S.kim, S.cocuk) + "</div></div>";
   // Panodaki kombinin kişisi ve "Düzenle"den değiştirilmesi: aynı istek o kişi için yeniden kurulur
   const kbKim = kb => { const k = /^kisi-/.test(AI.bil.kim || "") && kisiBul(AI.bil.kim.slice(5)); return k && k.k === kb.cins ? AI.bil.kim : kb.cins === "cocuk" ? "cocuk-" + (kb.cc || "") : kb.cins || ""; };
+  // asil: yazılan cümle olduğu gibi ("topuklu olmasın", mağaza, marka); ist bunlardan arındırılmıştır, kişi değişince kaybolurdu
   function kimDegis(kim) {
     const kb = AI.kb; if (!kb || !kb.ist || kim === kbKim(kb) || !kurKisi(kim)) return;
-    let metin = kb.ist.replace(/(^|\s)((k[ıi]z |erkek )?[çc]ocu[^\s]*|kad[ıi]n|bayan|erkek|bay)(?=\s|$)(?!\s+arkada)(\s+i[çc]in(?=\s|$))?/gi, " ").replace(/\s+/g, " ").trim(); if (!aiOku(metin).kombin) metin += " kombini";
+    let metin = (kb.asil || kb.ist).replace(/(^|\s)((k[ıi]z |erkek )?[çc]ocu[^\s]*|kad[ıi]n|bayan|erkek|bay)(?=\s|$)(?!\s+arkada)(\s+i[çc]in(?=\s|$))?/gi, " ").replace(/\s+/g, " ").trim(); if (!aiOku(metin).kombin) metin += " kombini";
     ozetSabitle(); AI.kb = null;
     kurUygula({ soru: { kim, mag: AI.bil.magS ? "s" : "", magS: AI.bil.magS || "", metin, butce: +kb.butce || 0, rnd: window.DIPBU_TEST ? 0 : Math.random() } });
   }
@@ -5957,7 +5958,7 @@
       const plan = istekPlan(I_, AI.bil.cins, AI.bil.cc, AI.stil, AI.stilRnd, undefined, !!(AI.bil.mag || AI.bil.magS)); if (!plan || !plan.parcalar.length) return false;
       AI.kb = { baslik: plan.baslik, cins: AI.bil.cins, cc: AI.bil.cins === "cocuk" ? AI.bil.cc || "" : "", butce: +AI.bil.butce || 0, sec: false, ortam: plan.ortam, k: plan.k, ortamOk: 1, stil: plan.stil || "",
         dis: plan.dis ? 1 : 0, stilAcik: plan.stilAcik ? 1 : 0, st: plan.st || "", ist: I_.temiz.slice(0, 200), mevsim: plan.mevsim || "", slotlar: plan.parcalar.map(pc => ({ pc, kilit: false, u: "" })) };
-      istekUygula(AI.kb, I_); cumleBeden(AI.kb, text); AI.kb.yzM = text;   // son kombini yapay zekâ kurar (yzBasla)
+      istekUygula(AI.kb, I_); cumleBeden(AI.kb, text); AI.kb.yzM = text; AI.kb.asil = text.slice(0, 300);   // son kombini yapay zekâ kurar (yzBasla)
       AI.m.push({ r: "a", t: yerelPlanCevap(plan), ozet: 1, tur: "kombin", oneriler: DEG_ONERI(plan.ortam) });   // ozet: metin panoda gösterilen parçalardan yazılır
       AI.odak = true;   // ilk kurulumda da sayfa panoya kayar (v163; eskiden son mesaja kayıyor, pano 372 px aşağıda kalıyordu)
       track("ai_kombin", { parca: AI.kb.slotlar.length, yerel: 1 });
