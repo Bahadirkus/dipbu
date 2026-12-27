@@ -6344,7 +6344,8 @@
         const tp = tur ? parcalarBul(tur)[0] : null;
         const sx = tp && (slotListe(b.s, kb, src)[Math.max(0, b.s.sec || 0)] || null), sAd = sx ? norm(b.s.pc.arama) + " " + qAd(sx) : "", ayni = tp && tp.kategori === b.s.pc.kategori && norm(b.s.pc.arama).includes(tp.kok), ek2 = ayni ? norm(tur).split(" ").filter(k => k !== tp.kok && !sAd.includes(k)) : [];
         if (ayni && !ek2.length && !rk && !p.ton && !p.ozellik.length && !p.istenmeyen.length && !j.beden.length && !j.istemez.length && / yerine /.test(" " + norm(AI.sonMetin || "") + " ")) { out.push("Kombinde zaten " + tp.ad + " var; başka model için “Değiştir”e dokun."); return; }
-        if (tp && (!ayni || ek2.length)) l.push(b.ad + " yerine " + (rk ? rk + " " : "") + tur); else if (rk) l.push(b.ad + " " + rk + " olsun"); else if (p.ton) l.push(b.ad + " " + (p.ton === "acik" ? "açık" : "koyu") + " renk olsun");
+        if (tp && rolBul({ kategori: tp.kategori, arama: tp.ad }) === "tek" && /^(ust|alt)$/.test(rolBul(b.s.pc)) && kb.slotlar.some(q => q !== b.s && /^(ust|alt)$/.test(rolBul(q.pc)))) l.push((rk ? rk + " " : "") + tp.ad + " olsun");   // üst ve alt yerine elbise
+        else if (tp && (!ayni || ek2.length)) l.push(b.ad + " yerine " + (rk ? rk + " " : "") + tur); else if (rk) l.push(b.ad + " " + rk + " olsun"); else if (p.ton) l.push(b.ad + " " + (p.ton === "acik" ? "açık" : "koyu") + " renk olsun");
         const ad = tp ? tp.ad : b.ad; p.ozellik.forEach(o => { if (/topuksuz|duz taban/.test(norm(o))) l[tur ? "push" : "unshift"]("topuklu olmasın"); else l.push(ad + " " + o + " olsun"); }); p.istenmeyen.forEach(o => { if (/^(cok )?(acik|koyu)/.test(norm(o))) { if (!p.ton && !rk) l.push(ad + " " + o + " renk olmasın"); } else if (!parcalarBul(o).length) l.push(ad + " " + o + " olmasın"); else if (!j.istemez.some(k => norm(k) === norm(o))) j.istemez.push(o); });
         if (!l.length && !j.beden.length && !j.istemez.length) l.push("bu " + ad + " olmasın");
       }
@@ -6910,7 +6911,7 @@
     kb.slotlar.forEach((s, i) => { s.uAra = 0;
       if (s.kilit) { s.uX = once[i]; s.sec = 0; s.uOk = 0; return; }   // kilitli ürün listenin başına sabitlenir
       s.u = ""; s.uOk = 0; s.uX = null; });
-    kombinSec(kb, src, 0, true);
+    kombinSec(kb, src, 0, true); if (kb.renkli) sonDenetim(kb, src);   // karışınca da en az bir renkli parça
   }
   // Aksesuar tavanına sığmayan kendiliğinden parçalar kombinden çıkar (kilitli ve kullanıcının eklediği kalır); "Yakışır"da yeniden eklenir
   function dusenleriAt(kb, izinli) {
@@ -7968,7 +7969,7 @@
       const U = uyumlar(s, kb, src), S = secenekListe(s, kb, src), en = [...U.values()].sort((a, b) => b - a), es = [...U.keys()].filter(x => U.get(x) === en[0]);
       return { l: S.map(x => norm(x.b || "")), uy: S.slice(1).map(x => U.get(x)), enUygun: en.slice(0, 24), esMarka: new Set(es.map(x => norm(x.b || ""))).size, havuz: new Set((yuvaBul(s.pc, cins, src).tum || []).map(x => norm(x.b || ""))).size }; },
     // Panodaki parçaların gerçeği: mağaza, marka, beden, yaş (seçimler gerçekten uygulandı mı testi)
-    gercek: () => { const kb = AI.kb; if (!kb) return []; const src = kbKaynak(); return kb.slotlar.map(s => { const l = slotListe(s, kb, src), x = l[Math.min(Math.max(0, s.sec || 0), l.length - 1)]; return x ? { rol: rolBul(s.pc), kat: x.p, arama: s.pc.arama, s: x.s, b: norm(x.b || ""), ad: qAd(x), tur: urunTS(x)[0], f: +x.eff || 0, canli: (x.rk || 0) & CANLI, beden: bedenUyar(x, kb.beden || []), yas: kb.yas ? yasUyar(x, kb.yas) : null } : null; }).filter(Boolean); },
+    gercek: () => { const kb = AI.kb; if (!kb) return []; const src = kbKaynak(); return kb.slotlar.map(s => { const l = slotListe(s, kb, src), x = l[Math.min(Math.max(0, s.sec || 0), l.length - 1)]; return x ? { rol: rolBul(s.pc), kat: x.p, arama: s.pc.arama, s: x.s, b: norm(x.b || ""), ad: qAd(x), tur: urunTS(x)[0], f: +x.eff || 0, canli: (x.rk || 0) & CANLI, szt: x.szt || [], ana: (renkPalet()[anaRenk(x)] || [])[0], beden: bedenUyar(x, kb.beden || []), yas: kb.yas ? yasUyar(x, kb.yas) : null } : null; }).filter(Boolean); },
     // "Tüm … modelleri" yazısı ve getirdiği ürünlerin türleri
     tum: (pc, cins) => { const s = { pc: Object.assign({ ana: true }, pc), sec: 0, u: "" }, h = secTumHavuz(s, { cins, cc: "", beden: [], mag: "", magS: "", slotlar: [s] }, kbKaynak()), m = {}; h.forEach(x => { const k = x.p + "|" + urunTS(x)[0]; m[k] = (m[k] || 0) + 1; }); return { ad: secTumAd(s), m }; },
     rol: rolBul, durum: () => AI, gonder: aiGonder, turStil, etkinlikBul, kombinDenetle, sablonKur, aiOku, parcalarBul, renkSozcuk,
