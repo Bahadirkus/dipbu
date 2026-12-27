@@ -2498,6 +2498,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     yaz("kadın için günlük kombin"); gonder(); await bekle(150); const bos = kutu().value === "";
     yaz("çanta da olsun"); tikla(kutu().closest("form").querySelector("[type=submit]")); gonder(); await bekle(150);
     bak("bekleyen cevap: ikinci mesaj gönderilince kutuda kalır, ilk mesaj kutudan çıkar", bos && gelen.length === 1 && kutu().value === "çanta da olsun", kutu().value + " · " + gelen.join(" | "));
+    { // Klavye açılırken telefon sayfayı kaydırır: son mesaj başlığın altına geri alınır; kişi kendisi kaydırınca dokunulmaz (iPhone denemesi)
+      let kay = 0; const ol = [], R = (t, b) => () => ({ top: t - kay, bottom: b - kay, left: 0, right: 390, width: 390, height: b - t }), koy = (s, f) => { const e = [...y.d.querySelectorAll(s)].pop(); if (e) e.getBoundingClientRect = f; return !!e; }, eski = y.w.scrollBy;
+      y.w.scrollBy = (a, b) => { ol.push(b); kay += b; };
+      const var_ = [koy(".ai-akis .aim.k", R(64, 106)), koy(".ai-akis .aim.yaziyor", R(114, 136)), koy("#app .appbar", () => ({ top: 0, bottom: 56 })), koy(".ai-yazar", () => ({ top: 422, bottom: 474 }))].every(Boolean);
+      kutu().blur(); kutu().focus(); kay = 300; await bekle(700); const geri = kay; kutu().blur(); kutu().focus(); kay = 300; y.w.dispatchEvent(new y.w.Event("touchmove")); await bekle(700);
+      bak("bekleyen cevap: klavye sayfayı kaydırınca son mesaj yeniden görünür, kişinin kaydırmasına dokunulmaz", var_ && geri === 0 && kay === 300, JSON.stringify([var_, geri, kay, ol])); y.w.scrollBy = eski; }
     birak.splice(0).forEach(f => f()); await bekle(700); await y.durul();
     bak("bekleyen cevap: cevap gelince yazı durur, kendiliğinden gitmez", kutu().value === "çanta da olsun" && mesaj() === "kadın için günlük kombin", kutu().value + " · " + mesaj());
     gonder(); await bekle(150); bak("bekleyen cevap: sonra gönderilen ikinci mesaj gider, kutu boşalır", gelen[1] === "çanta da olsun" && kutu().value === "", gelen.join(" | ")); birak.splice(0).forEach(f => f()); await bekle(700);

@@ -6561,6 +6561,22 @@
     };
     requestAnimationFrame(() => requestAnimationFrame(kos));   // çizim ve çizimin kendi kaydırması bittikten sonra
   }
+  /* Cevap hazırlanırken yazı kutusuna dokunulunca telefon, kutu klavyenin arkasında kalmasın diye sayfayı kaydırıyordu; kişinin son mesajı ve
+     "Kombini güncelliyorum" ekranın üstünde kalıyordu (iPhone denemesi, 27 Aralık 2026). Klavye yerleşene kadar ikisi görünür yere geri alınır.
+     Kişi sayfayı kendisi kaydırırsa bırakılır. Kutunun yerini klavyeye göre --inis ayarlar. */
+  (() => {
+    let zaman = 0, n = 0;
+    const kutuda = () => AI.bekliyor && (document.activeElement || {}).id === "aiq", yer = s => { const e = [...document.querySelectorAll(s)].pop(); return e ? e.getBoundingClientRect() : null; };
+    const adim = () => {
+      const k = yer(".ai-akis .aim.k"), y = yer(".ai-akis .aim.yaziyor"), q = yer(".ai-yazar"), u = yer("#app .appbar"); if (!kutuda() || !k || !y || !q) return;
+      const d = Math.round(Math.max(k.top - Math.max(0, u ? u.bottom : 0) - PANO_BOSLUK, y.bottom + PANO_BOSLUK - q.top));   // uzun mesajda bekleme satırı öncelikli
+      if (Math.abs(d) > 2) window.scrollBy(0, d);
+      if (--n > 0) zaman = setTimeout(adim, 150);
+    };
+    const basla = () => { if (!kutuda()) return; clearTimeout(zaman); n = 7; zaman = setTimeout(adim, 200); };
+    document.addEventListener("focusin", basla); if (window.visualViewport) visualViewport.addEventListener("resize", basla); window.addEventListener("resize", basla);
+    ["touchmove", "wheel"].forEach(o => window.addEventListener(o, () => clearTimeout(zaman), { passive: true }));
+  })();
   // Kombinin ilk seçimi: her parçada en iyi adaylardan, bütçe payına sığan ve mağazası farklı olan
   /* Renk uyumu: bir kombinde en çok bir canlı renk (kırmızı, pembe, yeşil, sarı…); ikinci farklı canlı renk geride kalır.
      Ayakkabı, çanta ve aksesuar kombinde zaten olan nötr bir renkteyse (siyah elbiseye siyah çanta) öne geçer. Renk planda yazılıysa dokunulmaz. */
