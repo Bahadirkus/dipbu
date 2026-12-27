@@ -1,9 +1,9 @@
 name: Sosyal medya
-run-name: Sosyal medya${{ (github.event_name == 'pull_request' || inputs.is == 'uret') && ' (deneme)' || inputs.is == 'denetle' && ' (deneme, hesap denetimi)' || vars.SOSYAL_ACIK != '1' && ' (kapalı)' || '' }}
+run-name: Sosyal medya${{ (github.event_name == 'pull_request' || inputs.is == 'uret') && ' (deneme)' || inputs.is == 'denetle' && ' (deneme, hesap denetimi)' || '' }}
 # Günün kombini: her gün erkek 18:30, kadın 20:30 Instagram Reels ve TikTok (kurallar: tools/sosyal/ayar.js, video: tools/sosyal/kalip). Video, saatinden kısa süre önce o anki
 # kombin ve fiyatla üretilir, Buffer'da saatine zamanlanır. İşi Worker başlatır (api/guncelleme.js sosyalTik); GitHub'ın kendi zamanlaması yedektir.
-# Paylaşım yalnızca iki koşul birlikte sağlanınca yapılır: SOSYAL_ACIK değişkeni "1" ve BUFFER_KEY gizli değişkeni var. Yoksa ve pull request'te yalnızca üretir; çıktı
-# çalışmanın sayfasındaki "gonderi" dosyasıdır. Durdurmak için SOSYAL_ACIK silinir. Zamanlanmış gönderi Buffer'dan silinebilir.
+# Paylaşım yalnızca tools/sosyal/ayar.js "acik" true ise yapılır (BUFFER_KEY gizli değişkeni gerekir). Kapalıyken ve pull request'te yalnızca üretir; çıktı
+# çalışmanın sayfasındaki "gonderi" dosyasıdır. Durdurmak için "acik" false yapılır. Zamanlanmış gönderi Buffer'dan silinebilir.
 on:
   schedule:
     - cron: "12 14,16 * * *"   # İstanbul 17:12 ve 19:12 (yedek; Worker'ın başlattığı iş yaptıysa bir şey yapmaz)
@@ -25,12 +25,13 @@ jobs:
     permissions: { contents: write, actions: write }   # yalnızca "sosyal" dalı (paylaşılanların kaydı) ve sitenin yayını
     env:
       SAATLI: ${{ (github.event_name == 'schedule' || inputs.is == 'paylas') && '1' || '' }}
-      PAYLAS: ${{ vars.SOSYAL_ACIK == '1' && (github.event_name == 'schedule' || inputs.is == 'paylas') && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/sosyal/test.js
+      - name: Paylaşım açık mı
+        run: if [ "$SAATLI" = 1 ] && [ "$(node -p 'require("./tools/sosyal/ayar").acik')" = true ]; then echo PAYLAS=1 >> "$GITHUB_ENV"; else echo "paylaşım yok, yalnız üretilir"; fi
       - name: Buffer hesaplarını denetle
         if: ${{ inputs.is == 'denetle' }}
         env: { BUFFER_KEY: "${{ secrets.BUFFER_KEY }}", KONTROL: "1" }

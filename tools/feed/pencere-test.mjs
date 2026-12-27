@@ -68,7 +68,7 @@ k = kur(); await k.tik("18:07:05", {}); bak("anahtar yoksa sınav da yok", !k.S.
 // --- Günün kombini paylaşımı (sosyalTik) ---
 { const kr = () => { const A = {}, S = { isler: [], gon: [], haber: [], kod: 204 }, D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; } };
     const cek = async (u, i) => { if (S.kopuk) throw 0; if (u.includes("/runs")) return Response.json({ workflow_runs: S.isler }); if (u.includes("sosyal.yml/dispatches")) S.gon.push(JSON.parse(i.body)); return new Response(null, { status: S.kod }); };
-    return { S, tik: (s, env = { GITHUB_ANAHTAR: "x" }) => W.sosyalTik(env, D, async o => { S.haber.push(o); }, T(GUN + s), cek) }; }, is = (s, conclusion, o) => ({ created_at: new Date(T(GUN + s)).toISOString(), status: conclusion ? "completed" : "in_progress", conclusion, event: "workflow_dispatch", display_title: "Sosyal medya", ...o });
+    return { S, tik: (s, env = { GITHUB_ANAHTAR: "x" }, acik = true) => W.sosyalTik(env, D, async o => { S.haber.push(o); }, T(GUN + s), cek, acik) }; }, is = (s, conclusion, o) => ({ created_at: new Date(T(GUN + s)).toISOString(), status: conclusion ? "completed" : "in_progress", conclusion, event: "workflow_dispatch", display_title: "Sosyal medya", ...o });
   let g = kr(); for (const s of ["13:24:00", "16:37:00", "18:24:00", "18:37:00", "21:07:00"]) await g.tik(s); await g.tik("17:07:00", {}); bak("paylaşım: saatinden uzakken, son 15 dakikada ve anahtarsız başlatmaz", !g.S.gon.length, g.S.gon);
   g = kr(); await g.tik("17:07:05"); bak("paylaşım: 17:07'de erkek için ana dalda başlatır", g.S.gon.length === 1 && g.S.gon[0].inputs.is === "paylas" && g.S.gon[0].ref === "main");
   g.S.isler = [is("17:07:06", null)]; await g.tik("17:24:05"); bak("paylaşım: süren iş varken başlatmaz", g.S.gon.length === 1); g.S.isler = [is("17:07:06", "failure")]; await g.tik("17:24:05"); await g.tik("17:37:05"); await g.tik("18:07:05"); bak("paylaşım: kalan iş en çok 3 kez denenir", g.S.gon.length === 3, g.S.gon.length);
@@ -76,7 +76,7 @@ k = kur(); await k.tik("18:07:05", {}); bak("anahtar yoksa sınav da yok", !k.S.
   await g.tik("19:07:05"); bak("paylaşım: kadın yuvası ayrıca başlar", g.S.gon.length === 4);
   g = kr(); await g.tik("17:07:05"); g.S.isler = [is("17:07:06", "success")]; await g.tik("17:24:05"); await g.tik("18:37:05"); bak("paylaşım: başarıyla bitince durur, haber yok", g.S.gon.length === 1 && !g.S.haber.length);
   g = kr(); g.S.isler = [is("13:40:00", "success"), is("17:10:00", "success", { event: "pull_request" }), is("17:10:00", "success", { display_title: "Sosyal medya (deneme)" })]; await g.tik("17:24:05"); bak("paylaşım: önceki, deneme ve pull request çalışmaları sayılmaz", g.S.gon.length === 1);
-  g = kr(); g.S.isler = [is("17:07:06", "failure", { display_title: "Sosyal medya (kapalı)" })]; await g.tik("18:37:05"); bak("paylaşım: kapalıyken haber verilmez", !g.S.haber.length);
+  g = kr(); g.S.isler = [is("17:07:06", "failure")]; await g.tik("18:37:05", undefined, false); bak("paylaşım: kapalıyken haber verilmez", !g.S.haber.length);
   g = kr(); g.S.kopuk = 1; await g.tik("17:07:05"); g.S.kopuk = 0; await g.tik("17:24:05"); bak("paylaşım: GitHub'a ulaşılamazsa sonraki uyanışta başlatır", g.S.gon.length === 1); }
 // --- Gece sayfa okuması (geceTik) ---
 { const gk = () => { const A = {}, S = { isler: [], kod: 204, bas: 0 }, D = { ayarOku: async x => A[x] || "", ayarYaz: async (x, v) => { A[x] = v; } };
