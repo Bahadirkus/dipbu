@@ -24,6 +24,7 @@ const girdi = akim => { const X = { katman: [], o: null, transform(o) { X.o = o;
     const j = await sharp(b).jpeg({ quality: f.quality || 86 }).toBuffer(); return { response: () => new Response(j) }; } }; return X; };
 let cagri = 0;
 /* Set adı "denetim" ile başlarsa günün kombini yolu ölçülür: ürün fotoğrafı tarifi → üretim → görselin tarifi → kıyas (api/denetim.js).
+   TOHUM_EK=oku: yalnız ürün fotoğrafının tarifi yazılır, görsel üretilmez.
    DUZ=1 (tohum "var"): görsel üretilmez, gorsel/<id>.jpg denetlenir (elle konmuş "fark" ile kıyaslanır). */
 const DEN = /^denetim/.test(process.env.SET || ""), VAR = process.env.TOHUM_EK === "var"; let metin = 0;
 const sorgu = async o => { const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" + CF_HESAP + "/ai/run/" + D.MODEL_DENETIM, { method: "POST", headers: { Authorization: "Bearer " + CF_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ ...o, chat_template_kwargs: { enable_thinking: false } }) }), j = await r.json().catch(() => null);
@@ -56,7 +57,7 @@ const env = { MASKE_OKU: async img => process.env.MASKESIZ ? "" : MSK.get(img) |
   const j = await r.json().catch(() => null); if (!r.ok || !j || !j.result) throw new Error("HTTP " + r.status + " " + JSON.stringify(j && j.errors).slice(0, 200)); return j.result; } } };
 const yalniz = new Set(String(process.env.YALNIZ || "").split(/\s+/).filter(Boolean));
 const S = JSON.parse(fs.readFileSync(path.join(KOK, "tools/manken-testi", process.env.SET || "set-canta.json"), "utf8")).filter(x => !yalniz.size || yalniz.has(x.id))
-  .flatMap(x => String(VAR ? "0" : process.env.TOHUM_EK || "0").split(/\s+/).map(e => +e ? Object.assign({}, x, { id: x.id + "+" + e, tohum: x.tohum + +e }) : x))
+  .flatMap(x => String(VAR || process.env.TOHUM_EK === "oku" ? "0" : process.env.TOHUM_EK || "0").split(/\s+/).map(e => +e ? Object.assign({}, x, { id: x.id + "+" + e, tohum: x.tohum + +e }) : x))
   // MODELLER: aynı ürün, aynı girdi ve aynı tohum her modelle (ör. "flux-2-klein-4b flux-2-klein-9b"); canlıdaki modeli değiştirmez
   .flatMap(x => (process.env.MODELLER || "").trim() ? process.env.MODELLER.trim().split(/\s+/).map(m => Object.assign({}, x, { id: x.id + "@" + m.replace(/^flux-2-/, ""), model: "@cf/black-forest-labs/" + m })) : [x]);
 for (const x of S) for (const u of x.urunler) if (u.maske) MSK.set(new URL(u.img).toString(), u.maske);
@@ -73,6 +74,7 @@ const biri = async x => {
     if (x.tek && ist.urunler) { const u = ist.urunler[0], t = M.tekTur(u.rol, u.k, x.urunler[0].ad); if (t) u.tur = t; } if (typeof ist === "string") throw new Error(ist);
     const P = M.panolar(ist.urunler, DEN), T = new Map();
     if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, D.adDuzelt(h, D.tarifCoz(u, await sorgu(D.tarifIstek({ ...u, ad: h.ad }, adres(r.veri, r.tip.split(";")[0]), true))))); const y = D.turu(u, T.get(u)); if (y) u.tur = y; }));
+    if (process.env.TOHUM_EK === "oku") { P.flat().forEach(u => console.log("TARIF " + JSON.stringify({ id: x.id, ad: x.urunler.find(y => y.img === u.img).ad, elenir: D.cizilmez(T.get(u)), t: T.get(u) }))); ok++; return; }   // yalnız ürün fotoğrafları okunur, görsel çizilmez
     const yy = !KENDI ? null : x.tek ? { i: -1, yer: "Image 2" } : M.yuzYeri(P), yuz = yy ? await M.avatarYuzu(env, tamTaban[x.cins]) : null, yanP = x.tek && yuz && !x.yansiz ? await M.yuzPano(env, yuz, P[0][0]) : null; if (yanP) yy.yer = "The left half of image 2"; if (KENDI) console.log("YAN " + x.id + " " + P[0][0].rol + " " + (yanP ? 1 : 0));
     const pano = butun => Promise.all(P.map((p, i) => M.pano(env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, DEN ? M.BAS_KIRP_GK : 0, butun)).concat(x.tek && yuz ? [yanP || M.pano(env, [{ veri: yuz, rol: "yuz" }])] : [])), B = VAR ? [] : await pano(); let den = 1;
     if (process.env.KURU) { B.forEach((b, i) => fs.writeFileSync(path.join(process.env.KURU, x.id + "-" + i + ".jpg"), b)); ok++; return; }   // yalnız panolar yazılır, model çağrılmaz
