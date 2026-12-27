@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T09:26:29.862Z",
+ "at": "2026-12-27T09:43:27.749Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 4718,
     "feedBeden": 4712,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 5651,
     "feedBeden": 5651,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1284,
     "feedBeden": 0,
@@ -285,7 +285,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2769,
     "feedBeden": 2769,
@@ -381,7 +381,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 8966,
     "feedBeden": 8962,
@@ -611,7 +611,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 9,
+   "secs": 7,
    "beden": {
     "bedenli": 21182,
     "feedBeden": 21174,
@@ -1076,7 +1076,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 8480,
     "feedBeden": 8474,
@@ -1182,7 +1182,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1305,7 +1305,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5748,
     "feedBeden": 5746,
@@ -1401,7 +1401,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5674,
     "feedBeden": 5674,
@@ -1487,7 +1487,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1600,14 +1600,13 @@
      5487,
      5487,
      5487,
-     5487,
+     5478,
      5478
     ]
    },
    "sportive": {
     "s": [
      6792,
-     6792,
      6787,
      6787,
      6787,
@@ -1619,6 +1618,7 @@
      6771,
      6768,
      6768,
+     6763,
      6763
     ]
    },
@@ -1634,7 +1634,7 @@
      1394,
      1394,
      1394,
-     1394,
+     1380,
      1380,
      1380,
      1380
@@ -1650,11 +1650,11 @@
      3096,
      3096,
      3096,
-     3096,
      3093,
      3093,
      3093,
      3093,
+     3087,
      3087
     ]
    },
@@ -1668,18 +1668,17 @@
      10165,
      10165,
      10165,
-     10165,
      10224,
      10224,
      10224,
      10224,
+     10221,
      10221
     ]
    },
    "hatemoglu": {
     "s": [
      1976,
-     1976,
      1975,
      1975,
      1975,
@@ -1691,12 +1690,12 @@
      2028,
      2029,
      2029,
+     2028,
      2028
     ]
    },
    "hotic": {
     "s": [
-     2577,
      2577,
      2454,
      2451,
@@ -1709,6 +1708,7 @@
      2570,
      2574,
      2574,
+     2571,
      2571
     ]
    },
@@ -1722,11 +1722,11 @@
      23886,
      23886,
      23886,
-     23886,
      24231,
      24231,
      24231,
      24231,
+     24173,
      24173
     ]
    },
@@ -1740,11 +1740,11 @@
      7327,
      7327,
      7327,
-     7327,
      7315,
      7315,
      7315,
      7315,
+     7313,
      7313
     ]
    },
@@ -1758,11 +1758,11 @@
      4025,
      4025,
      4025,
-     4025,
      3976,
      3976,
      3976,
      3976,
+     3947,
      3947
     ]
    },
@@ -1775,10 +1775,10 @@
      4201,
      4201,
      4201,
-     4201,
      4196,
      4138,
      4114,
+     4212,
      4212,
      4212,
      4212
@@ -1788,7 +1788,6 @@
     "s": [
      8212,
      8212,
-     8212,
      8405,
      8405,
      8405,
@@ -1799,12 +1798,12 @@
      8368,
      8368,
      8368,
+     8335,
      8335
     ]
    },
    "ms": {
     "s": [
-     8932,
      8931,
      8931,
      9318,
@@ -1817,13 +1816,13 @@
      9279,
      9272,
      9272,
+     9252,
      9252
     ]
    },
    "saatsaat": {
     "s": [
      12659,
-     12659,
      12651,
      12651,
      12651,
@@ -1835,6 +1834,7 @@
      12638,
      12638,
      12638,
+     12630,
      12630
     ]
    },
@@ -1848,11 +1848,11 @@
      8470,
      8470,
      8470,
-     8470,
      8469,
      8469,
      8469,
      8469,
+     8464,
      8464
     ]
    },
@@ -1866,7 +1866,7 @@
      79,
      79,
      79,
-     79,
+     78,
      78,
      78,
      78,
@@ -1876,7 +1876,6 @@
    },
    "slazenger": {
     "s": [
-     6196,
      6196,
      6178,
      6178,
@@ -1889,6 +1888,7 @@
      6167,
      6171,
      6171,
+     6173,
      6173
     ]
    },
@@ -1902,11 +1902,11 @@
      6011,
      6011,
      6011,
-     6011,
      6110,
      6110,
      6110,
      6110,
+     6094,
      6094
     ]
    },
@@ -1920,10 +1920,10 @@
      1176,
      1176,
      1176,
+     1177,
+     1177,
+     1177,
      1176,
-     1177,
-     1177,
-     1177,
      1176,
      1176
     ]
@@ -1931,14 +1931,14 @@
    "linens": {
     "s": [
      1228,
+     1227,
+     1227,
+     1227,
+     1226,
+     1226,
+     1226,
+     1226,
      1228,
-     1227,
-     1227,
-     1227,
-     1226,
-     1226,
-     1226,
-     1226,
      1228,
      1228,
      1228,
@@ -1956,17 +1956,16 @@
      3610,
      3610,
      3610,
-     3610,
      3598,
      3598,
      3598,
      3598,
+     3583,
      3583
     ]
    },
    "kutahyaporselen": {
     "s": [
-     518,
      517,
      515,
      515,
@@ -1977,6 +1976,7 @@
      515,
      515,
      515,
+     513,
      513,
      513,
      513
@@ -2010,87 +2010,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-27T08:18:45.055Z",
+ "bedenAt": "2026-12-27T09:41:12.049Z",
  "bedenGizle": "true",
- "dusen": 11,
- "dusenler": [
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Renk Kontrastlı Katmanlı Uzun Kol",
-   "u": "https://www.koton.com/slim-fit-renk-kontrastli-katmanli-uzun-kollu-bisiklet-yaka-tisort-lacivert-4186962-2/",
-   "once": 799.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Drapeli Çizgili Mini Elbise Bisiklet Yaka ",
-   "u": "https://www.koton.com/drapeli-cizgili-mini-elbise-bisiklet-yaka-kolsuz-slim-fit-beyaz-cizgili-4235398/",
-   "once": 1399.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Metal Aksesuarlı Dökümlü Dik Yaka Uzun Kol",
-   "u": "https://www.koton.com/metal-aksesuarli-dokumlu-dik-yaka-uzun-kollu-dokulu-saten-bluz-kahve-4158727/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Geniş Paça Kemerli Crop Pantolon -",
-   "u": "https://www.koton.com/product/1571086/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pullu Payetli Bisiklet Yaka Hafif Peplum K",
-   "u": "https://www.koton.com/product/1632625/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Kolej Nakışlı Renk Kontrastlı Ş",
-   "u": "https://www.koton.com/uzun-kollu-kolej-nakisli-renk-kontrastli-sardonlu-yarim-fermuarli-sweatshirt-lacivert-4155381-1/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Viskon Cepli Slim Fit Pileli Kumaş Pantolo",
-   "u": "https://www.koton.com/product/1608580/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Viskon Karışımlı Cepli Beli Lastikli Geniş",
-   "u": "https://www.koton.com/product/1579121/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Kemerli İspanyol Paça Dar Kesim De",
-   "u": "https://www.koton.com/product/1577335/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "flo",
-   "n": "Torex Torex Erkek Siyah Trekking Ve Outdoor Ayakkabı TAUT 5P",
-   "u": "https://www.flo.com.tr/urun/torex-taut-5pr-siyah-erkek-outdoor-102050774",
-   "once": 1299.99,
-   "simdi": 974.99
-  },
-  {
-   "s": "sportive",
-   "n": "Converse Converse Chuck Taylor All Star Leather Platform Kad",
-   "u": "https://www.sportive.com.tr/converse-chuck-taylor-all-star-leather-platform-kadin-siyah-sneaker-ayakkabi-561675c-4/",
-   "once": 3179,
-   "simdi": 2543.2
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }

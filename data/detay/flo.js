@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-27T12:26", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-27T12:27", base: "", items: {
   "https://www.flo.com.tr/urun/kinetix-ml-barry-18cty103-5pr-yesil-erkek-esofman-ustu-102019604": {"d":"Aktif yaşantınızda konfor ile şıklığı buluşturan Kinetix, erkek giyim dünyasına yepyeni dinamikler kazandırıyor. Nefes alabilen pamuklu dokusuyla öne çıkan ML BARRY 18CTY103 5PR Yeşil Erkek Eşofman Üstü, günlük stilinize eşsiz bir enerji katar. Rahat kesimi sayesinde maksimum hareket özgürlüğü sağlar."},
   "https://www.flo.com.tr/urun/lumberjack-wl-17jaam-bts802-5pr-gri-melanj-kadin-sweatshirt-102021468": {"d":"Lumberjack kalitesiyle tasarlanan WL 17JAAM BTS802 5PR Gri Kadın Sweatshirt, günlük stiline enerjik bir dokunuş katıyor. Giyim kategorisinin yıldızı bu kapüşonlu hoodie, nefes alabilen pamuklu örme kumaşıyla gün boyu üstün rahatlık sağlar."},
   "https://www.flo.com.tr/urun/lumberjack-wl-17ziryan-bts801-5pr-siyah-kadin-sweatshirt-102021473": {"d":"Lumberjack güvencesiyle üretilen WL 17ZIRYAN BTS801 5PR Siyah Kadın Sweatshirt, sportif tarzınızın en güçlü parçası olmaya aday. Giyim kategorisindeki favoriniz olacak bu kapüşonlu hoodie, pamuk ile polyesterin yumuşak dokusunu birleştirerek gün boyu sıcaklık ve rahatlık sağlar."},
