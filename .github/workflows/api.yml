@@ -62,6 +62,9 @@ jobs:
       # Görsellerim: kendiliğinden kayıt, silme (görselin kendisi, avatar, hesap), sınır. Sahte modelle, ücretsiz. Kalırsa API yayınlanmaz.
       - name: Görsellerim testi
         run: node tools/galeri-testi.mjs
+      # Avatar ve Kendinde gör Plus olmadan: toplam 1 avatar, 2 jeton, günlük frenler. Sahte modelle, ücretsiz. Kalırsa API yayınlanmaz.
+      - name: Avatar hakkı testi
+        run: node tools/avatar-testi.mjs
       # Giriş süresinin uzaması ve hesap silinince Apple girişinin iptali: sahte Apple ve Google ile. Kalırsa API yayınlanmaz.
       - name: Giriş testi
         run: node tools/giris-testi.mjs
