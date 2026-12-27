@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-27T05:50", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-27T05:51", base: "", items: {
   "https://www.flo.com.tr/urun/lumberjack-esofman-ustu-erkek-gri-mb-ts05-fz-hod-102708618": {"d":"Lumberjack imzasını taşıyan Eşofman Üstü Erkek GRI MELANJ MB TS05 FZ HOD, dinamik rutininize kusursuz uyum sağlar. Ayrıcalıklı giyim deneyimi arayanlar için özenle tasarlanan model, pamuk ile polyester karışımlı örme dokusu sayesinde gün boyu maksimum konfor sunar."},
   "https://www.flo.com.tr/urun/polaris-324043z-bordo-kadin-topuklu-ayakkabi-102708646": {"d":"Polaris 324043.Z Bordo Kadın Topuklu Ayakkabı ile her adımda zarafeti yakalayın. Klasik topuklu ayakkabı şıklığını modern konforla birleştiren bu göz alıcı model, gardırobunuzun vazgeçilmezi olacak. Türkiye'de üretilen dayanıklı PVC malzemesi ve ideal 5 cm topuk yüksekliği sayesinde gün boyu rahatlık sunar."},
   "https://www.flo.com.tr/urun/polaris-imaj-cmrz-siyah-kadin-loafer-102709223": {"d":"Adımlarınıza zarafet ve Comfort stilini bir araya getirin! Polaris IMAJ-CM.RZ Siyah Kadın Loafer ile her anınızda şıklığı ve üstün rahatlığı yaşayın. Suni deri dış yüzeyi ve termo tabanının mükemmel uyumu sayesinde bu özel ayakkabı, gün boyu süren konfor sunar."},
