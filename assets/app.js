@@ -7060,14 +7060,23 @@
       return Object.assign({}, p, { id: c.id, f: Math.round(c.eff || c.now || 0), old: c.old && c.old > (c.eff || c.now) ? c.old : 0 }); }
     return bekle ? null : false;
   }
-  // data/gunun-kombini.js (küçük dosya) bir kez iner; inince ekran yenilenir
-  let GKS = "";
+  /* data/gunun-kombini.js (küçük dosya) bir kez iner; inince ekran yenilenir (pencere açıksa kapanınca). İnmezse 4 ve 8 sn sonra kendiliğinden,
+     sonra ekran her çizildiğinde (ana sayfaya dönünce; en çok 15 sn'de bir) ve internet gelince yeniden istenir: kart uygulama kapanana kadar kaybolmaz. */
+  let GKS = "", GKS_T = 0, GKS_N = 0;
   function gkVeri() {
     if (window.GUNUN_KOMBINI) return window.GUNUN_KOMBINI;
-    if (!GKS) { GKS = "load"; const el = document.createElement("script"); el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/gunun-kombini.js?v=" + gkGun();
-      el.onload = () => { GKS = "ok"; if (!document.querySelector("#sheet.open, .sheet-open")) soft(); }; el.onerror = () => { GKS = "bad"; }; document.body.appendChild(el); }
+    if (!GKS || (GKS === "bad" && Date.now() - GKS_T > 15e3)) gkIste();
     return null;
   }
+  function gkIste() {
+    GKS = "load"; const el = document.createElement("script"); el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/gunun-kombini.js?v=" + gkGun() + (GKS_N ? "&d=" + GKS_N : "");
+    el.onload = () => { GKS = "ok"; if (document.querySelector("#sheet.open, .sheet-open")) GK_YENILE = true; else soft(); };
+    el.onerror = () => { el.remove(); GKS = "bad"; GKS_T = Date.now(); GKS_N++;
+      if (GKS_N <= 2) setTimeout(() => { if (GKS === "bad") gkIste(); }, GKS_N * 4000);
+      else if (/^#\/gunun-kombini/.test(routeNow()) && !document.querySelector("#sheet.open, .sheet-open")) soft(); };   // sayfası "yükleniyor"da kalmasın
+    document.body.appendChild(el);
+  }
+  window.addEventListener("online", () => { if (GKS === "bad") gkIste(); });
   /* Sosyal medyada paylaşılan gönderilerin kalıcı sayfaları: dipbu.app/k/<no> (tools/sosyal/sayfa.js yazar: data/k/<no>.js, liste.js).
      Günün kombini her gün değişir; bu sayfa hep paylaşılan ürünleri gösterir. Fiyatlar her yayında tazelenir, satıştan kalkan parça yazılır. */
   const KS_K = {};

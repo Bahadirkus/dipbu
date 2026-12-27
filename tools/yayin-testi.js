@@ -2393,6 +2393,16 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       metinler.filter(([k, t]) => /\b(kisa kol|sort|bermuda|sandalet|terlik)\b/.test(t)).map(x => x[1].slice(0, 60)).join(" | "));
     bak("günün kombini: dosyada sistemin üreteceği manken ürünleri (mnk) ve ürün sayfası bilgisi", ["kadin", "erkek"].every(c => Array.isArray(G[c].mnk) && G[c].mnk.length >= 2 && G[c].mnk.every(u => /^https:\/\//.test(u.img) && u.rol) && G[c].parcalar.every(p => p.id && p.p && p.s)) && wg.GUNUN_KOMBINI.kural >= 2,
       ["kadin", "erkek"].map(c => (G[c].mnk || []).length).join("/"));
+    /* Dosya inmezse kart uygulama kapanana kadar kaybolmaz (26 Aralık): kendiliğinden, ana sayfaya dönünce ve internet gelince yeniden istenir */
+    { const GD = "/data/gunun-kombini.js", say = t => t.d.querySelectorAll(".section.gk .kk-kart").length, git = async (t, y) => { t.w.history.pushState(null, "", y); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(500); }, gel = async t => { for (let i = 0; i < 25 && !say(t); i++) await bekle(200); return say(t); };
+      const ac0 = () => ac("/", w => w.localStorage.clear());
+      const dene = async (ad, is) => { ENGEL.add(GD); let t; try { t = await ac0(); const once = say(t), n = await is(t); bak("günün kombini, dosya inmedi: " + ad, once === 0 && n === 2, once + " → " + n); } finally { ENGEL.delete(GD); if (t) t.w.close(); } };
+      await dene("birkaç saniye sonra kendiliğinden yeniden istenir", async t => { ENGEL.delete(GD); return gel(t); });
+      await dene("internet gelince yeniden istenir", async t => { ENGEL.delete(GD); t.w.dispatchEvent(new t.w.Event("online")); await bekle(600); return say(t); });
+      await dene("sonraki denemeler de olmadıysa ana sayfaya dönünce yeniden istenir", async t => { await bekle(12500); ENGEL.delete(GD); await git(t, "/profil"); const n0 = t.w.Date.now; t.w.Date.now = () => n0() + 20e3; await git(t, "/"); return gel(t); });
+      ENGEL.add(GD); let t; try { t = await ac0(); ENGEL.delete(GD); GECIK.set(GD, 2000); t.w.dispatchEvent(new t.w.Event("online")); await bekle(100); const once = say(t), b = t.d.querySelector("[data-fopen]"); if (b) b.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(3500);
+        const acik = !!t.d.querySelector("#sheet.open"), ara = say(t); const k = t.d.querySelector("#sheet [data-close-sheet]"); if (k) k.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(800);
+        bak("günün kombini: dosya pencere açıkken inerse kart pencere kapanınca gelir", once === 0 && acik && ara === 0 && say(t) === 2, [once, acik, ara, say(t)].join(" · ")); } finally { ENGEL.delete(GD); GECIK.delete(GD); if (t) t.w.close(); } }
     // Ana sayfa (Hepsi): iki kart; "Kombini aç" kombinin kendi sayfasını açar (Dipbu AI'daki kombine dokunmaz)
     const a = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); });
     const kartlar = a.d.querySelectorAll(".section.gk .kk-kart");
