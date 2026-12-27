@@ -103,7 +103,7 @@
     return l;
   }
   // Kendiliğinden izleme (api/izleme.js): bozulan mağaza, yapay zekâ modelleri
-  var MODEL_AD = { foto: "Fotoğraf araması", yazi: "Dipbu AI", kur: "Dipbu AI kombini" };
+  var MODEL_AD = { foto: "Fotoğraf araması", yazi: "Dipbu AI", kur: "Dipbu AI kombini", anla: "Dipbu AI mesaj okuma" };
   function izlemeUyari() {
     var l = [], Z = G.izleme, B = window.BRANDS || {}; if (!Z) return l;
     var hazir = function (is, m) { return Z.sinav.some(function (x) { return x.is === is && x.yedek && x.ok && x.model !== m; }); };
