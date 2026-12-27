@@ -33,12 +33,12 @@ async function manken(G) {   // yalnızca hazır görsel (varsa: 1): üretim ba�
     for (const y of Y) {
       const k = gun + " " + y.yuva; try {
         let l = gk; if (SIKI === "0") l = gk.map(x => { if (x.gun === gun && x.cins === y.yuva && x.sosyal !== 1) console.log("::warning::" + k + ": manken sıkı denetimden geçmedi, gerçek paylaşımda atlanır"); return { ...x, sosyal: 1 }; });
-        const { gonderi: G, neden } = await S.kombinGonderi(W, gun, y.yuva, durum, satir, l, simdi); if (!G) throw new Error(neden);
+        const { gonderi: G, neden } = await S.kombinGonderi(W, gun, y.yuva, durum, satir, l, simdi); if (!G) { red++; console.log("::error::" + k + " paylaşılmaz: " + neden); continue; }
         const v = await K.video({ gun, parca: G.parca, manken: await manken(G), al, tarayici, cik: path.join(CIKTI, y.yuva + ".mp4") });
         hazir.push({ yuva: y.yuva, tur: G.tur, gun, saat: y.saat, no: G.no, u: G.u, toplam: G.toplam, yazi: S.yazi(G, K.muzikSec(gun)), yapayZeka: true, dosya: y.yuva + ".mp4", kapakSn: v.kapakSn, sayfa: kayit(G, G.no, G.mankenAdres) });
         durum = { ...durum, no: Math.max(durum.no || 0, G.no) };   // ikinci gönderi kendi numarasını alır
         console.log(`hazır: ${k} · ${G.parca.map(p => p.b + " " + K.adi(p) + " " + p.tam).join(", ")} · toplam ${G.toplam} TL · ${v.sure.toFixed(1)} sn`);
-      } catch (e) { red++; console.log("::error::" + k + " paylaşılmaz: " + e.message); }
+      } catch (e) { red++; process.exitCode = 1; console.log("::error::" + k + " üretilemedi: " + e.message); }   // kural değil arıza: iş, denemede de kırmızı biter
     }
     await tarayici.close();
   }

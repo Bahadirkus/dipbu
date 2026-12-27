@@ -40,7 +40,7 @@ async function video({ gun, parca, manken, al, tarayici, cik }) {
       if (!k) { await sy.evaluate(t => window.sar(t), kapakSn); await sy.screenshot({ path: cik.replace(/\.mp4$/, "-kapak.jpg"), type: "jpeg", quality: 93 }); }
       for (let i = k; i < N; i += IS) { await sy.evaluate(t => window.sar(t), i / FPS + 1e-4); await sy.screenshot({ path: path.join(W, `k${String(i).padStart(4, "0")}.jpg`), type: "jpeg", quality: 95 }); }
       await sy.close(); }));
-    kos(ff, ["-v", "error", "-t", String(V.sure), "-i", path.join(__dirname, "muzik", Z.ad + ".mp3"), "-af", `loudnorm=I=-14:TP=-1.5,aresample=48000,afade=t=in:d=0.02,afade=t=out:st=${(V.sure - .35).toFixed(3)}:d=0.35`, path.join(W, "ses.wav")]);
+    kos(ff, ["-v", "error", "-t", String(V.sure), "-i", path.join(__dirname, "muzik", Z.ad + ".mp3"), "-af", `loudnorm=I=-14:TP=-1.5,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.02,afade=t=out:st=${(V.sure - .35).toFixed(3)}:d=0.35`, path.join(W, "ses.wav")]);
     kos(ff, ["-v", "error", "-y", "-framerate", String(FPS), "-i", path.join(W, "k%04d.jpg"), "-i", path.join(W, "ses.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-vf", "scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", String(V.sure), cik]);
     return { sure: V.sure, kapakSn };
   } finally { if (s) s.close(); fs.rmSync(W, { recursive: true, force: true }); }
