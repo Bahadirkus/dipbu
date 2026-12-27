@@ -1,14 +1,14 @@
-/* Sosyal medya paylaşımı: kararların tek yeri (odak ve tasarım dili kararı: 23 Aralık 2026). Saatler İstanbul saati. */
+/* Sosyal medya paylaşımı: kararların tek yeri. Saatler İstanbul saati. Saat değişirse api/guncelleme.js SOSYAL_SAAT de değişir (testi: tools/feed/pencere-test.mjs). */
 module.exports = {
+  // Paylaşım açık mı: Bahadir son videoyu onaylayıp "başlat" deyince true olur (api/guncelleme.js SOSYAL_ACIK da). Kapalıyken aynı saatlerde yalnız üretilir
+  acik: false,
   site: "dipbu.app",
-  // Her gün (Bahadir'in isteği, 23 Aralık 2026): bir erkek, bir kadın kombini. O günün uygun kombini yoksa yerine Dipbu onaylı (günde en çok bir kez)
-  gunluk: [{ tur: "erkek", saat: "18:30" }, { tur: "kadin", saat: "20:30" }],
-  // Kombin: günün kombini hedefTL'nin altında kurulmaya çalışılır (tools/gunun-kombini.js), enCokTL'yi aşan paylaşılmaz
+  kanallar: ["instagram", "tiktok"],
+  // Her gün (Bahadir'in isteği, 23 ve 27 Aralık 2026): bir erkek, bir kadın kombini. Doğrulanamayan kombin paylaşılmaz, yerine başka gönderi konmaz
+  gunluk: [{ yuva: "erkek", saat: "18:30" }, { yuva: "kadin", saat: "20:30" }],
+  // Video paylaşım saatinden en çok "enErken" dakika önce hazırlanır (kombin ve fiyat en güncel hâliyle), "enGec" dakikadan az kaldıysa o gün paylaşılmaz
+  enErken: 100, enGec: 8,
+  // Günün kombini hedefTL'nin altında kurulmaya çalışılır (tools/gunun-kombini.js), enCokTL'yi aşan paylaşılmaz
   kombin: { hedefTL: 3000, enCokTL: 4999 },
-  // Dipbu onaylı: düşüşü kendi ölçümümüzde görülen, şu an ölçtüğümüz en düşük fiyattaki ürün
-  onayli: { adet: 5, enAz: 3, enAzYuzde: 20, enAzTL: 100, enAzBeden: 4, tekrarGun: 14, takiGun: 7 },
-  // Sosyal medyada gösterilmeyecek mağazalar (ör. ürün fotoğrafının sosyal medyada kullanılmasını istemeyen mağaza)
-  haricMagaza: [],
-  enEskiSaat: 14,   // fiyat bundan eskiyse o gün paylaşılmaz
-  paketGun: 4,      // hazır dosyalar kaç gün indirilebilir kalır (paketle.js)
+  enEskiSaat: 14,   // fiyat bundan eskiyse paylaşılmaz
 };
