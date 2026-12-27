@@ -2390,12 +2390,19 @@
     (tur === "rad" ? "" : '<i class="cb" aria-hidden="true"></i>') + '<span class="fo2-l">' + esc(ad) + "</span>" + (n != null ? '<span class="n">' + n.toLocaleString("tr-TR") + "</span>" : "") + (tur === "rad" ? '<i class="rb" aria-hidden="true"></i>' : "") + "</button>";
   // Bedenler: önce herkesin tanıdığı bedenler (XS–3XL, 34–56); mağazaya özgü kodlar "Diğer bedenler"de
   const anaBeden = v => SZ_ORDER.includes(v) || /^\d{1,2}(-\d{1,2})? (Yaş|Ay)$/.test(v) || /^\d{2}(\.5|,5)?$/.test(v) || /^\d{2}[-\/]\d{2}$/.test(v);
+  /* Kişilerim kartı: süzgeçte kişinin cinsiyeti ve bedenleri (kayıtlıysa markaları) varsa kart seçilidir. Aynı bilgili iki kişide son dokunulan seçili görünür. */
+  let FKISI = "";
+  const ayniKume = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const kisiUyar = (F, k) => F.k === k.k && !F.cc && (k.k !== "all" || F.b.length > 0) && ayniKume(F.b, [...new Set(kisiBedenler(k))]) && (!(k.m || []).length || ayniKume(F.m, k.m));
+  const fKisi = F => { const l = KISILER.filter(k => kisiUyar(F, k)); return l.find(k => k.id === FKISI) || l[0] || null; };
+  // Kişi kalkınca onunla gelen bedenler ve markalar da kalkar: görünmeden süzmeye devam etmezler
+  const fKisisiz = (F, k) => { F.b = []; if ((k.m || []).length) F.m = []; return F; };
   function fGovde(F) {
     const v = FV.v;
     if (v === "k") {
       const l = fApply(F, "k"), cY = F.k === "cocuk" ? cntM(fApply(F, "y"), x => x.age || []) : {}, cL = F.k === "cocuk" ? fApply(F, "cc") : [];
       // Kayıtlı profiller (Bedenlerim) burada: profil kişiyi, bedenlerini ve markalarını birlikte seçer
-      const kisi = KISILER.length ? '<h3 class="fs-h">Kişilerim</h3><div class="fs-kisi">' + KISILER.map(k => '<button class="kisi-b" data-fkisi="' + esc(k.id) + '"><b>' + esc(k.ad) + "</b><span>" + esc(kisiOzet(k) || "beden yok") + "</span></button>").join("") + "</div>" : "";
+      const secili = fKisi(F), kisi = KISILER.length ? '<h3 class="fs-h">Kişilerim</h3><div class="fs-kisi">' + KISILER.map(k => '<button class="kisi-b' + (k === secili ? " on" : "") + '" data-fkisi="' + esc(k.id) + '" aria-pressed="' + (k === secili) + '"><b>' + esc(k.ad) + "</b><span>" + esc(kisiOzet(k) || "beden yok") + "</span></button>").join("") + "</div>" : "";
       return kisi + (kisi ? '<h3 class="fs-h">Kimin için</h3>' : "") + '<div class="fs-list">' + WHO.map(w => secS("k", w[0], w[1], sayM(l, x => kimeUyar(x, w[0])), F.k === w[0], "rad")).join("") + "</div>" +
         (F.k === "cocuk" && ccVar() && !(F.q && qParse(F.q).cg) ? '<h3 class="fs-h">Kız ya da erkek</h3><div class="fs-list">' + CC.map(c => secS("cc", c[0], c[1], sayM(cL, x => ccUyar(x, c[0])), F.cc === c[0], "rad")).join("") + "</div>" : "") +
         (F.k === "cocuk" ? '<h3 class="fs-h">Yaş</h3><div class="fs-list">' + AGES.map(a => secS("y", a[0], a[1], cY[a[0]] || 0, F.y.includes(a[0]))).join("") + "</div>" : "");
@@ -10623,7 +10630,12 @@
     if (d.fsort !== undefined) { const F = fNorm(parse(routeNow()).params); closeSheet(true); go(findsLink(F, { s: d.fsort, n: 0 })); return; }
     if (d.fview !== undefined && FD) { FV = { v: d.fview, tek: false }; fRefresh(true); pencereAlt(); return; }
     if (d.fback !== undefined && FD) { FV = { v: "", tek: false }; fRefresh(true); pencereAltBirak(); return; }
-    if (d.fkisi && FD) { const kisi = kisiBul(d.fkisi); if (kisi) { FD.k = kisi.k; FD.cc = ""; FD.y = []; FD.b = kisiBedenler(kisi); FD.m = (kisi.m || []).slice(); fRefresh(); } return; }
+    if (d.fkisi && FD) { const kisi = kisiBul(d.fkisi); if (!kisi) return;
+      const eski = fKisi(FD); if (eski) fKisisiz(FD, eski);
+      FD.cc = ""; FD.y = [];
+      if (eski === kisi) { FKISI = ""; FD.k = "all"; }   // yeniden basınca kalkar
+      else { FKISI = kisi.id; FD.k = kisi.k; FD.b = [...new Set(kisiBedenler(kisi))]; if ((kisi.m || []).length) FD.m = kisi.m.slice(); }
+      fRefresh(); return; }
     if (d.gcc !== undefined) { ccSec(d.gcc); return; }                       // Kız / Erkek de öyle
     if (d.gtab) { gender = d.gtab; save("ir-gender", gender); ccSec(""); return; }   // bağlantı kendisi açılır; seçim telefonda hatırlanır
     if (d.pushOk !== undefined) { pushAllow(); return; }
@@ -10635,7 +10647,7 @@
     if (d.fmore !== undefined && FD) { FOPEN[d.fmore] = !FOPEN[d.fmore]; fRefresh(); return; }
     if (d.f && FD) {
       const k = d.f, v = d.v;
-      if (k === "k") { FD.k = v; FD.cc = ""; FD.y = []; }
+      if (k === "k") { const eski = FD.k !== v && fKisi(FD); if (eski) fKisisiz(FD, eski); FD.k = v; FD.cc = ""; FD.y = []; }
       else if (k === "cc") FD.cc = v;
       else if (k === "i") FD.i = FD.i === +v ? 0 : +v;
       else if (k === "d") { FD.d = FD.d ? 0 : 1; if (FD.d) FD.z = ""; }            // Son 24 saat zaten Dipbu onaylıdır: ikisi birlikte seçilmez
@@ -10645,7 +10657,7 @@
       else { const i = FD[k].indexOf(v); if (i >= 0) FD[k].splice(i, 1); else FD[k].push(v); if (k === "u") FD.t = ""; }
       fRefresh(); return;
     }
-    if (d.fclear !== undefined && FD) { FD = fTemiz(FD, FV.v); fRefresh(); return; }
+    if (d.fclear !== undefined && FD) { const eski = FV.v === "k" && fKisi(FD); FD = fTemiz(FD, FV.v); if (eski) fKisisiz(FD, eski); fRefresh(); return; }
     if (d.fapply !== undefined && FD) { const h = findsLink(FD); closeSheet(true); go(h); return; }
     if (d.consent) {
       save("ir-consent", d.consent); const cb = document.getElementById("consent"); if (cb) cb.remove();

@@ -3089,6 +3089,21 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("çıkış: JS hatası yok", !hata.some(t => t.hatalar.length), hata.flatMap(t => t.hatalar).join(" · ")); hata.forEach(t => t.w.close());
   } });
   // 5h) Haklar: davet bağlantısı, cihaz kimliği, limit ekranı (ödeme anahtarı kapalı ve açık), satın alma ve geri yükleme, davet kodu
+  // Filtrele > Kimin için > Kişilerim: basınca seçilir ve seçili görünür, yeniden basınca bedenleriyle birlikte kalkar (Bahadır, 27 Aralık 2026)
+  bolum(12, async () => { if (katVar) {
+    const t = await ac("/urun/pantolon?k=erkek", w => { w.localStorage.setItem("ir-kisiler", JSON.stringify([{ id: "k1", ad: "Ali", k: "erkek", g: ["g:M"], a: ["a:44"], c: [], m: [] }, { id: "k2", ad: "Ayşe", k: "kadin", g: ["g:S"], a: [], c: [], m: [] }, { id: "k3", ad: "Can", k: "erkek", g: ["g:M"], a: ["a:44"], c: [], m: [] }])); });
+    const bas = async q => { const e = t.d.querySelector(q); if (e) e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(200); };
+    const sec = () => [...t.d.querySelectorAll(".kisi-b.on")].map(x => x.getAttribute("data-fkisi") + x.getAttribute("aria-pressed")).join(), say = () => +((t.d.getElementById("fs-apply") || {}).textContent || "").replace(/\D/g, ""), kim = () => (t.d.querySelector('#fs .fo2.on[data-f="k"]') || { getAttribute: () => "" }).getAttribute("data-v");
+    await bas('.lbar [data-fopen=""]'); for (let i = 0; i < 40 && !say(); i++) await bekle(250); await bas('[data-fview="k"]');
+    const n0 = say(), s0 = sec(); await bas('[data-fkisi="k1"]'); const n1 = say(), s1 = sec(), k1 = kim();
+    await bas('[data-fkisi="k3"]'); const s3 = sec(); await bas('[data-fkisi="k3"]'); const n2 = say(), s2 = sec(), k2 = kim();
+    bak("Filtrele: kişiye basınca seçilir, sayı değişir, kart seçili görünür; yeniden basınca kalkar", !s0 && s1 === "k1true" && k1 === "erkek" && n1 > 0 && n1 < n0 && s3 === "k3true" && !s2 && k2 === "all" && n2 > n0, [n0, s1, k1, n1, s3, s2, k2, n2].join(" "));
+    await bas('[data-fkisi="k2"]'); const sk = sec(), kk = kim(); await bas('[data-f="k"][data-v="erkek"]');
+    bak("Filtrele: kişi seçiliyken başka cinsiyet seçilince kişi bedenleriyle kalkar", sk === "k2true" && kk === "kadin" && !sec() && kim() === "erkek" && say() === n0, [sk, kk, sec(), kim(), say(), n0].join(" "));
+    await bas('[data-fkisi="k1"]'); await bas("[data-fapply]"); await t.durul(); const adres = decodeURIComponent(t.w.location.search); await bas('.lbar [data-fopen=""]'); await bas('[data-fview="k"]');
+    const s4 = sec(); await bas("[data-fclear]");
+    bak("Filtrele: uygulanan kişi yeniden açınca seçili durur, Temizle bedenlerini de kaldırır", /b=[^&]*g:M/.test(adres) && /k=erkek/.test(adres) && s4 === "k1true" && !sec() && say() === n2 && !t.hatalar.length, [adres, s4, sec(), say(), n2, t.hatalar.join(" · ")].join(" ")); t.w.close();
+  } });
   bolum(54, async () => { {
     const HAK0 = (o) => Object.assign({ plus: false, plusBitis: 0, odeme: false, jeton: 0, hediye: 0, kod: "", davet: false,
       manken: { kalan: 2, sinir: 3, ek: 0, yenilenme: Date.now() + 3 * 864e5 }, foto: { kalan: 25, sinir: 25, yenilenme: Date.now() + 864e5 } }, o || {});
