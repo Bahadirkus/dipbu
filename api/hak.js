@@ -43,6 +43,7 @@ import { googleIade, googleUye, googleSatisOku } from "./google-satis.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
+export const AVATAR_DENEME = 3;   // ücretsiz üye ayda en çok kaç kez avatar ürettirir (birini seçene kadar; avatarAl)
 export const ASISTAN_GUN = { cihaz: 120, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); bir mesaj iki istek olabilir (mesajı okuma + kombin seçimi); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
 /* Kuponlar (19 Aralık 2026):
    1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesap
@@ -197,6 +198,7 @@ export class Defter extends DurableObject {
       o.tur[tur] = { sinir, kullanilan: kul, kalan: Math.max(0, sinir - kul) + ek, ek, yenilenme: gunluk ? sonrakiGun(t) : plus ? pSon : sonrakiPazartesi(t), donem, ucretsiz: gunluk };
       if (h.sinirsiz && tur === "manken") Object.assign(o.tur[tur], { sinir: SINIRSIZ, kalan: SINIRSIZ });   // deneme hesabı
     }
+    o.avatarDolu = !h.sinirsiz && !plus && this._sayi(kim, "avatar", "omur") > 0;   // Plus olmayanın tek avatar hakkı kullanıldı (avatarAl)
     o.odeme = this._ayar("odeme") === "1"; o.fiyat = o.odeme ? this._fiyatlar(t) : null;
     o.davetAcik = !!h.uye && !h.kod;   // influencer kuponu her hesapta bir kez
     return o;
@@ -211,13 +213,12 @@ export class Defter extends DurableObject {
   durum(kim, cihaz) { const t = Date.now(); if (cihaz) this._bagla(cihaz, kim, t); return durumKisa(this._durum(this._coz(kim), t)); }
   /* Hak ayır (üretimden önce; aynı anda gelen istekler hakkı aşamaz): önce haftalık/aylık hak, sonra davet hediyesi,
      sonra jeton (yalnızca Mankende gör). Hak yoksa limite takılma kaydedilir. */
-  /* o (Kendinde gör, 20 Aralık 2026): { adet: 2, plus: true } → yalnızca Dipbu Plus (ya da deneme hesabı); iki jeton birlikte
-     ayrılır, biri yetmezse hiçbiri. Her birim aşağıdaki sırayla tek tek düşer; geri verirken aynı kaynaklara döner. */
+  /* o (Kendinde gör): { adet: 2 } → iki jeton birlikte ayrılır, biri yetmezse hiçbiri; Plus gerekmez (27 Aralık 2026). Her birim
+     aşağıdaki sırayla tek tek düşer; geri verirken aynı kaynaklara döner. */
   al(kim, tur, o) {
     const adet = Math.max(1, Math.min(5, (o && +o.adet) || 1));
-    if (adet > 1 || (o && o.plus)) {
+    if (adet > 1) {
       const k = this._coz(kim), t = Date.now(), d = this._durum(k, t), x = d.tur[tur];
-      if (o && o.plus && !d.plus && !d.sinirsiz) { this._olay(k, "limit_plus_" + tur, t); return { izin: false, limit: Object.assign(limitCevabi(tur, d), { plusGerek: true, hata: "Kendinde gör Dipbu Plus üyelerine açık." }) }; }
       if (!d.sinirsiz && x.kalan < adet) { this._olay(k, "limit_" + tur, t); return { izin: false, limit: Object.assign(limitCevabi(tur, d), { gerek: adet, hata: x.kalan > 0 ? "Bunun için " + adet + " jeton gerekli; " + x.kalan + " jetonun var." : limitCevabi(tur, d).hata }) }; }
       const l = [];
       for (let i = 0; i < adet; i++) { const r = this.al(kim, tur); if (!r.izin) { l.forEach(y => this.geriVer(y)); return r; } l.push(r); if (r.kaynak === "sinirsiz") break; }
@@ -233,6 +234,29 @@ export class Defter extends DurableObject {
     else { this._q("UPDATE hesap SET jeton = jeton - 1 WHERE kim = ?", k); kaynak = "jeton"; }
     return { izin: true, k, tur, kaynak };
   }
+  /* Ücretsiz üyenin avatarı (Bahadir, 27 Aralık 2026): Plus olmayan toplam 1 avatar oluşturur; silince yeni hak gelmez. Kayıt "kullanim" tablosunda durur
+     (tur "avatar"), hesap silinip yeniden açılınca da geri bağlanır. Hak, adaylardan biri SEÇİLİNCE biter; seçmeden bırakılan ya da hata veren deneme
+     sayılmaz, ama ayda en çok AVATAR_DENEME üretim olur. fren: bütün ücretsiz avatarların günlük üst sınırı (fatura tavanı). */
+  _say(kim, tur, donem, n) { this._q("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, ?, ?, ?) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = MAX(0, sayi + ?)", kim, tur, donem, Math.max(0, n), n); }
+  _sayi(kim, tur, donem) { const x = this._bir("SELECT sayi FROM kullanim WHERE kim = ? AND tur = ? AND donem = ?", kim, tur, donem); return x ? x.sayi : 0; }
+  avatarAl(kim, fren) {
+    const k = this._coz(kim), t = Date.now(), d = this._durum(k, t), ay = "a:" + gunAnahtari(t).slice(0, 7), gun = "g:" + gunAnahtari(t);
+    if (d.plus || d.sinirsiz) return { izin: true, plus: true };
+    if (this._sayi(k, "avatar", "omur") > 0) return { izin: false, neden: "dolu" };
+    if (this._sayi(k, "avatar", ay) >= AVATAR_DENEME) return { izin: false, neden: "deneme" };
+    if (this._sayi("i:avatar", "avatar", gun) >= fren) return { izin: false, neden: "gun" };
+    this._hesap(k, t); this._say(k, "avatar", ay, 1); this._say("i:avatar", "avatar", gun, 1);
+    return { izin: true, k, ay, gun, kalan: AVATAR_DENEME - this._sayi(k, "avatar", ay) };
+  }
+  // Avatar çıkmadı: deneme sayılmaz; masrafı olduysa günlük frende kalır
+  avatarGeri(r, masraf) { if (r && r.izin && !r.plus) { this._say(r.k, "avatar", r.ay, -1); if (!masraf) this._say("i:avatar", "avatar", r.gun, -1); } return true; }
+  // Aday seçiliyor: hak burada biter (aynı anda iki kişi için seçim yapılsa da biri geçer). Plus'ta sayılır, engellemez: Plus bitince yeni avatar açılmaz
+  avatarSec(kim) {
+    const k = this._coz(kim), t = Date.now(), d = this._durum(k, t);
+    if (!d.plus && !d.sinirsiz && this._sayi(k, "avatar", "omur") > 0) return false;
+    this._hesap(k, t); this._say(k, "avatar", "omur", 1); return true;
+  }
+  avatarSecGeri(kim) { this._say(this._coz(kim), "avatar", "omur", -1); return true; }
   // Üretim başarılı: kullanım olayı; kalan haklar istemciye
   // m (isteğe bağlı): { tur, gorsel, usd } → genel özetin tüketim sayacı; jeton, ayrılan haktan bulunur
   tamam(r, m) {
@@ -812,7 +836,7 @@ export class Defter extends DurableObject {
     this._yedekle(t);
     this._q("DELETE FROM olay WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM aktif WHERE gun < ?", gunAnahtari(t - 400 * GUN));
     this._q("DELETE FROM magaza_tik WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM islem WHERE t < ?", t - 400 * GUN);
-    this._q("DELETE FROM anlik WHERE t < ?", t - GUN); this._q("DELETE FROM kullanim WHERE tur IN ('asistan', 'bildir') AND donem <> ?", "g:" + bugun);
+    this._q("DELETE FROM anlik WHERE t < ?", t - GUN); this._q("DELETE FROM kullanim WHERE tur IN ('asistan', 'bildir') AND donem <> ?", "g:" + bugun); this._q("DELETE FROM kullanim WHERE kim = 'i:avatar' AND donem <> ?", "g:" + bugun);
     this._q("DELETE FROM yz_bildir WHERE t < ?", t - 180 * GUN); this._q("DELETE FROM davet_iz WHERE t < ?", t - 400 * GUN);
     this._tuketimAyir("gun < ?", gunAnahtari(t - 400 * GUN));   // 400 günden eski tüketim kişiden ayrılır, toplamda kalır
     this.ayarYaz("temizlik", bugun); return true;
@@ -967,14 +991,17 @@ export async function dakikaAnahtari(req, env, govde) {
 // Acil durum freni (wrangler.toml MANKEN_GUNLUK): günde en çok bu kadar ücretsiz çıktı
 export const frenSiniri = env => Math.max(1, +(env.MANKEN_GUNLUK || 5000) || 5000);
 // Ücretsiz haftalık hak ("d:h:…") dışındaki her hak frenden muaf: Plus ("d:p:…"), jeton, hediye, deneme hesabı. Hak okunamadıysa (null) ücretsiz sayılır
-export const ucretliHak = hak => !!(hak && hak.izin && !/^d:h:/.test(hak.kaynak));
+// Birden çok jetonla yapılan işte (Kendinde gör) biri bile ücretsizse ücretsiz sayılır
+export const ucretliHak = hak => !!(hak && hak.izin && (hak.parcalar || [hak]).every(p => !/^d:h:/.test(p.kaynak)));
+// Ücretsiz avatarın günlük freni (wrangler.toml AVATAR_GUNLUK): günde en çok bu kadar üretim
+export const avatarFreni = env => Math.max(1, +(env.AVATAR_GUNLUK || 300) || 300);
 // Limit cevabı: ödeme anahtarı kapalıyken yalnızca ne zaman yenileneceği; açıkken Plus ve (Mankende gör'de) jeton
 export function limitCevabi(tur, d) {
   const x = d.tur[tur], ad = tur === "manken" ? "Mankende gör" : "fotoğraf";
   if (x.ucretsiz) return { limit: true, tur, hata: "Bugün çok fotoğraf denendi. Yarın yeniden dene.", uyeOl: false, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme, teklif: null };
   const uyeOl = !d.plus && !d.uye && x.sinir < KOTA[tur].hafta;   // girişsiz: üye olunca haftalık hak
   // Arayüzde Mankende gör'ün birimi jeton (1 jeton = 1 görsel): üyeye haftada 3, Plus'a ayda 100, ek paketler satın alınır
-  const ne = uyeOl ? "Üye ol: her pazartesi " + KOTA.manken.hafta + " ücretsiz jeton."
+  const ne = uyeOl ? "Üye ol, ücretsiz jetonunu al."
     : d.plus ? "Jetonun bitti. " + x.sinir + " jeton " + gunAyEkli(x.yenilenme) + " yenilenecek."
     : "Jetonun bitti. Pazartesi " + x.sinir + " jeton yenilenecek.";
   const fy = u => tlYaz(((d.fiyat || {})[u] || URUN[u]).fiyat);
@@ -983,7 +1010,7 @@ export function limitCevabi(tur, d) {
       jeton: tur === "manken" ? ["jeton_20", "jeton_40", "jeton_60"].map(u => ({ urun: u, fiyat: fy(u), adet: URUN[u].adet })) : null } : null };
 }
 // İstemciye giden kısa durum (kalan haklar)
-export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, plusUrun: d.plusUrun || "", plusYer: d.plusYer || "", odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye, sinirsiz: !!d.sinirsiz, fiyat: d.fiyat || undefined,
+export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, plusUrun: d.plusUrun || "", plusYer: d.plusYer || "", odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye, sinirsiz: !!d.sinirsiz, avatarDolu: d.avatarDolu ? true : undefined, fiyat: d.fiyat || undefined,
   manken: { kalan: d.tur.manken.kalan, sinir: d.tur.manken.sinir, ek: d.tur.manken.ek, yenilenme: d.tur.manken.yenilenme },
   foto: { kalan: d.tur.foto.kalan, sinir: d.tur.foto.sinir, yenilenme: d.tur.foto.yenilenme } });
 

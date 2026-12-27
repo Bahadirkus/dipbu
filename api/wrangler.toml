@@ -103,7 +103,11 @@ APPLE_TEAM_ID = "FATVGSLD8H"
 # Kullanıcıya sınır değildir: kişiyi kendi hakkı durdurur (üyeye haftada 3). Plus, jeton ve hediye sayılmaz, durmaz. Yalnızca sahte hesaplarla
 # yapılacak kötüye kullanımda faturayı tutar: çıktı başına ≈ $0.0014, en çok ≈ $7/gün (Images Paid açıksa küçültme ücreti ayrıca).
 # Yarısı dolunca yönetimde uyarı çıkar; gerçek kullanımsa büyütülür (3 x üye sayısından büyük tutmak yeter).
+# Kendinde gör ücretsiz jetonla da açık (27 Aralık 2026): ücretsiz çıktısı aynı sayaca yazılır.
 MANKEN_GUNLUK = "5000"
+# Ücretsiz üyenin avatarı (kişi başına toplam 1): bütün ücretsiz avatarların günlük üst sınırı. Üretim başına ≈ $0.033, en çok ≈ $10/gün.
+# Dipbu Plus'a dokunmaz. Mankende gör'den ayrıdır, biri dolunca öbürü durmaz.
+AVATAR_GUNLUK = "300"
 # Dipbu AI: ÜYE OLMAYANLARIN hepsinin günlük toplam sorusu (kendi kurallarımızla çözülen istek sayılmaz). Üyeyi durdurmaz; yalnızca kötüye
 # kullanımda faturayı tutar. Cihaz (60) ve adres (1.000) sınırı api/hak.js ASISTAN_GUN'de.
 ASISTAN_GUNLUK = "20000"
