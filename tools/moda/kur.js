@@ -25,6 +25,9 @@ function adaylar(sozluk, trendler, cins, gun, kul) {
 }
 // Manken görselinde çoğu kez yanlış çizilen ayrıntılar (23-25 Aralık 2026 denetimleri): trendin kendi parçası değilse seçilmez
 const ZOR = /\b(kemerli|kusakli|tokali|zincirli?|toka detayli|gold detayli|metal detayli|tasli|puskullu|asimetrik|simli|sim|glitter|parlak|metalik|rugan|corap bot|strec bot|corap|strec cizme|buzgulu|drapeli|firfirli|volanli|islemeli|nakisli|payetli|boncuklu|kapitone detayli|bagcik detayli|fiyonk|fiyonklu|pilili|cift renkli|renk bloklu|garnili|biyeli|kontrast|peluslu|kurklu|kat kat|yirtmacli|metal aksesuarli|suslu|sus dugmeli)\b/, BAGCIKLI = /\bbagcikli\b/;
+/* Manken görselinde birebir çizilemeyen ayrıntılar: trendi taşıyan parçada da, yalnız adreste yazsa da seçilmez (27 Aralık 2026: jean'deki yırtık ve ekosenin
+   çizgileri ürüne benzemedi, görsel denetimi bunları ayıramadı). Adında yazmayanı api/denetim.js fotoğraftan eler. */
+const CIZILMEZ = /\b(yirtikl?i?|yipratilmis|yamali|patchwork|kolaj|parcali|ripped|distressed|destroyed|nakis|nakisli|islemeli|isleme|aplikeli|aplike|armali|baskili|baski|slogan|sloganli|yazili|grafik|tasli|payet|payetli|pullu|boncuklu|incili|zimbali|simli|glitter|dantel|dantelli|gupur|gupurlu|tul|tullu|file|fileli|transparan|ajurlu|delikli|lazer kesim|asimetrik|puskullu|puskul|firfirli|volanli|drapeli|buzgulu|fiyonklu|renk bloklu|cift renkli|batik|degrade)\b/;
 function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   const P = T.renkler(), bit = r => { const i = P.indexOf(r); return i < 0 ? 0 : 1 << i; }, CB = CANLI.reduce((m, r) => m | bit(r), 0);
   const gor = W.PRODUCT_SEEN || {}, simdi = Date.now(), taze = s => gor[s] && simdi - new Date(gor[s] + ":00+03:00").getTime() <= TAZE_SAAT * 3600e3;
@@ -42,7 +45,7 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
     for (const [tur_, ek_, kat_ = kat] of [[tur, ek, kat], ...(ek.yerine && !(ek.dis && A.r.o === "sik") ? [ek.yerine] : [])]) for (const r of izin || [""]) {
       const yok = ek_.yok, pc = { kategori: kat_, arama: (r ? RENK_AD[r] + " " : "") + tur_, renk: r, yok: "", o: (ek.o === undefined ? A.r.o : ek.o) || undefined, m, sade: 0, ana: true }, a = T.aday(pc, cins); if (a === null) return null;
       const izinBit = izin ? izin.reduce((t, q) => t | bit(q), 0) : ~0;
-      a.forEach(c => { if ((izin && (!c.rk || (c.rk & ~(izinBit | (ek.desen ? ~0 : 0))))) || !taze(c.s) || KOTU.test(c.ad) || (!ek.t && (ZOR.test(c.ad) || (!BEDENSIZ.has(kat) && kat !== "bot" && kat !== "ayakkabi" && BAGCIKLI.test(c.ad))))) return;
+      a.forEach(c => { if ((izin && (!c.rk || (c.rk & ~(izinBit | (ek.desen ? ~0 : 0))))) || !taze(c.s) || KOTU.test(c.ad) || CIZILMEZ.test(c.metin) || (!ek.t && (ZOR.test(c.ad) || (!BEDENSIZ.has(kat) && kat !== "bot" && kat !== "ayakkabi" && BAGCIKLI.test(c.ad))))) return;
         if (izin) { const sz = soz(c.metin); if (!(sz & c.rk) || (!ek.desen && (sz & ~c.rk & ~izinBit))) return; }
         if (!BEDENSIZ.has(kat) && c.sz < EN_AZ_BEDEN) return;
         if (ek_.ad && !ek_.ad.test(ek.t && /renk/.test(A.s.tur) ? c.metin : c.ad)) return; if ((yok && yok.test(c.metin)) || (kat === "triko" && KAZAK_OLMAZ.test(c.ad))) return; if (yagmur && /\bsuet\b/.test(c.ad)) return;
@@ -75,4 +78,4 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   return { cins, gun, baslik: A.r.baslik, k: A.r.o === "sik" ? "sik" : "gunluk", ortam: A.r.o || "gunluk", stil: "", moda: A.s.ad.charAt(0).toLocaleUpperCase("tr-TR") + A.s.ad.slice(1), modaCumle: A.r.moda, trend: A.s.id, tarif: A.i, parcalar: secim.map(p => { p.pc = { kategori: p.pc.kategori, arama: p._et ? p._et + " " + p.pc.arama.replace(/^\S+ /, "") : p.pc.arama, renk: p.pc.renk, yok: "", o: p.pc.o === undefined ? null : p.pc.o, m: p.pc.m, sade: 0, ana: true }; delete p._et; return p; }) };
 }
 const adKod = p => p.b + "|" + p.n;   // aynı ürünün başka renk ya da adresi de aynı hafta yinelenmesin
-module.exports = { adKod, adaylar, sec, tohum };
+module.exports = { adKod, adaylar, sec, tohum, CIZILMEZ };
