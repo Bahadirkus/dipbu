@@ -10,7 +10,7 @@ permissions:
 concurrency: { group: "ios-derleme-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   derle:
-    runs-on: macos-15
+    runs-on: macos-26   # Firebase paketi eski Xcode ile çözülmüyor
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -31,8 +31,8 @@ jobs:
       - name: Derle (simülatör, imzasız)
         working-directory: mobile/ios/App
         run: |
-          set -o pipefail
-          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/derleme.txt | grep -E "error:|warning: .*(Bildirim|App/App)|BUILD" | sort -u | head -60
+          set -o pipefail; xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/derleme.txt | grep -E "error:|warning: .*(Bildirim|App/App)|BUILD" | sort -u | head -60 || { tail -60 /tmp/derleme.txt; exit 1; }
           A=/tmp/dd/Build/Products/Debug-iphonesimulator/App.app; E=$A/PlugIns/Bildirim.appex
           p() { /usr/libexec/PlistBuddy -c "Print $2" "$1/Info.plist"; }
           echo "uygulama $(p $A :CFBundleIdentifier) $(p $A :CFBundleVersion) · ek $(p $E :CFBundleIdentifier) $(p $E :CFBundleVersion) $(p $E :NSExtension:NSExtensionPrincipalClass)"
