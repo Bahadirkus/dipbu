@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dipbu · Kupon takibi</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/yonetim.css?v=5">
+<style>main{max-width:520px}.kpi{grid-template-columns:1fr 1fr}.kart b{font-size:32px}.son{margin-top:14px}</style>
+</head>
+<body>
+<header class="ust"><div><div class="ilk"><a href="/"><img src="/assets/logo.svg" alt="Dipbu"></a></div></div></header>
+<main>
+  <h1 id="kod">Kupon takibi</h1>
+  <p class="alt" id="durum" role="status">Yükleniyor</p>
+  <div id="sayilar" hidden>
+    <div class="kpi">
+      <div class="kart"><small>Kuponu kullanan</small><b id="kullanan"></b></div>
+      <div class="kart"><small>Plus alan</small><b id="alan"></b></div>
+    </div>
+    <p class="alt son">İade edilen satın almalar sayılmaz.</p>
+  </div>
+</main>
+<script>
+/* Influencer'ın takip sayfası (dipbu.app/takip#anahtar): anahtar # işaretinden sonra durur, sunucu kayıtlarına düşmez. Yalnız iki sayı gelir (api/hak.js takip). */
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); }, sayi = function (n) { return Number(n).toLocaleString("tr-TR"); }, sira = 0;
+  function yukle() {
+    var a = location.hash.slice(1), n = ++sira;
+    $("sayilar").hidden = true; $("kod").textContent = "Kupon takibi"; $("durum").textContent = "Yükleniyor";
+    fetch("https://dipbu.app/api/hak/takip", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: a }) }).then(function (r) {
+      return r.json().then(function (j) {
+        if (n !== sira) return;
+        if (!r.ok) { $("durum").textContent = j.hata || "Şu an açılamadı. Biraz sonra yeniden dene."; return; }
+        $("kod").textContent = j.kod; $("kullanan").textContent = sayi(j.kullanan); $("alan").textContent = sayi(j.alan);
+        $("durum").textContent = new Date().toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) + " itibarıyla"; $("sayilar").hidden = false;
+      });
+    }).catch(function () { if (n === sira) $("durum").textContent = "Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile."; });
+  }
+  window.addEventListener("hashchange", yukle); yukle();
+})();
+</script>
+</body>
+</html>
