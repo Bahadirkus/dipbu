@@ -6928,12 +6928,20 @@
     if (j.hata) { toast(j.hata); return; }
     B.durum = "tamam"; ciz();
   }
+  /* Görsel hazırlanırken (Mankende gör, Kendinde gör, avatar): çalıştığı uzaktan belli olsun. Üç küçük nokta büyük gri alanda donmuş gibi duruyordu (Bahadir,
+     27 Aralık 2026). Kutuda ışık gezer, altındaki çizgi geçen süreyle dolar ve görsel gelmeden bitmez; "Hareketi Azalt" açıkken de çizgi ilerler. */
+  const bekleDolu = (t0, sn) => Math.min(95, Math.round(100 * (1 - Math.exp(-1.6 * (Date.now() - t0) / 1000 / sn))));
+  let BEKLE_T = 0;
+  const bekleAdim = () => { const l = document.querySelectorAll(".mnk-bekle[data-t0]"); if (!l.length) { clearInterval(BEKLE_T); BEKLE_T = 0; return; }
+    l.forEach(el => { const t0 = +el.dataset.t0, sn = +el.dataset.sn, b = el.querySelector(".bek-c b"), y = el.querySelector("small"); b.style.width = bekleDolu(t0, sn) + "%"; if (Date.now() - t0 > sn * 1500 && !el.dataset.uzun) { el.dataset.uzun = "1"; y.textContent = "Biraz daha sürüyor"; } }); };
+  const bekleHtml = (m, sn, t0) => { if (!BEKLE_T) BEKLE_T = setInterval(bekleAdim, 1000);
+    return '<div class="mnk-bekle" data-t0="' + t0 + '" data-sn="' + sn + '" aria-live="polite"><p>' + m + '</p><i class="bek-c" aria-hidden="true"><b style="width:' + Math.max(4, bekleDolu(t0, sn)) + '%"></b></i><small>Yaklaşık ' + sn + " sn</small></div>"; };
   const mankenHtml = M => {
     const bas = '<h2 id="sheet-t">Mankende</h2>';
     const liste = mnkSerit(M);   // eski ürün adı çipleri ve "Mankende gösterilmeyen: …" satırı yerine (v164)
     const not = '<p class="note">Yapay zekâyla oluşturulmuş temsili görsel. Renk, kesim ve logo üründen farklı olabilir.</p>';
     // .mnk-s: bekleme ve sonuç aynı ölçüde; yatay telefonda görsel solda, başlık ve liste sağda (style.css)
-    if (M.durum === "yukleniyor") return '<div class="mnk-s">' + bas + '<div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Manken hazırlanıyor…</p><small>Yaklaşık 10 sn</small></div>' + liste + not + "</div>";
+    if (M.durum === "yukleniyor") return '<div class="mnk-s">' + bas + bekleHtml("Manken hazırlanıyor…", 10, M.t0) + liste + not + "</div>";
     if (M.durum === "hata") return bas + '<p class="kmb-hata" role="alert">' + esc(M.hata) + '</p><div class="kmb-dug"><button class="btn accent" data-ksmanken>Yeniden dene</button><button class="btn line" data-close-sheet>Kapat</button></div>';
     if (M.durum === "limit") return bas + hakLimitHtml(M.limit, true);
     // Görsel gelince kombin buradan kaydedilir (günün kombini dahil); kayıt manken görselini kapak olarak taşır
@@ -6972,7 +6980,7 @@
     if (MANKEN_DURUM && MANKEN_DURUM.durum === "yukleniyor" && isinPenceresi(MANKEN_DURUM)) return;   // çift dokunuş
     const urunler = hazir || mankenUrunleri(kb, kbKaynak());
     if (urunler.length < 2) { toast("Mankende göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
-    const M = MANKEN_DURUM = { durum: "yukleniyor", kb, urunler, kullan: mankenKullan(urunler),
+    const M = MANKEN_DURUM = { durum: "yukleniyor", t0: Date.now(), kb, urunler, kullan: mankenKullan(urunler),
       parcalar: kb.slotlar ? kb.slotlar.map(sl => slotListe(sl, kb, kbKaynak()).length ? pSlotAd(sl) : "") : null };   // panodaki parça adları (ürünü olmayan parça boş)
     const kendi = kb === AI.kb;   // AI sayfasındaki kombin (günün kombini değil)
     const pen = openSheet(mankenHtml(M)); pen.m = M; pen.don = () => {   // üründen geri dönüldü
@@ -8432,7 +8440,7 @@
     };
     T.raf = requestAnimationFrame(dongu);
   }
-  const avBekleHtml = (bas, m, sn) => '<div class="av-s"><h2 id="sheet-t">' + bas + '</h2><div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>' + m + "</p><small>" + sn + "</small></div></div>";
+  const avBekleHtml = (bas, m, sn) => '<div class="av-s"><h2 id="sheet-t">' + bas + "</h2>" + bekleHtml(m, sn, Date.now()) + "</div>";
   async function avUret(kareler) {
     if (!TASLAK) return;
     const K = TASLAK;
@@ -8458,7 +8466,7 @@
   }
   async function avAdaySec(i) {
     const K = TASLAK; if (!K) return;
-    openSheet(avBekleHtml("Avatar", "Kaydediliyor…", ""));
+    openSheet(avBekleHtml("Avatar", "Kaydediliyor…", 5));
     const j = await avCagir("/sec", { kisi: K.id, aday: i });
     if (TASLAK !== K) return;
     if (j.hata || !j.av) { avTaraHata(null, j.hata || "Avatar kaydedilemedi. Yeniden dene."); return; }
@@ -8527,7 +8535,9 @@
     if (!kb) return;
     AV_KB = kb;
     if (!UYE) { avPlusPencere("", kb.tek, kb.anahtar); return; }
-    if (!await plusBak()) { avPlusPencere("", kb.tek, kb.anahtar); return; }
+    const dug = avPlus() ? [] : [...document.querySelectorAll("[data-av-kendinde],[data-av-urun]")]; dug.forEach(b => b.classList.add("mesgul"));   // üyelik sorulurken düğme boş durmasın
+    const plus = await plusBak(); dug.forEach(b => b.classList.remove("mesgul"));
+    if (!plus) { avPlusPencere("", kb.tek, kb.anahtar); return; }
     const l = kbKisiler(kb);
     if (!l.length && kb.tek) {
       const g = kb.tek.g || [], kim = g.includes("kadin") && g.includes("erkek") ? "" : g.includes("kadin") ? "kadın " : "erkek ";
@@ -8549,7 +8559,7 @@
   function kendindeHtml(M) {
     const bas = '<h2 id="sheet-t">' + esc(M.kisi.ad) + " üstünde</h2>", tek = M.kb.tek, liste = tek ? "" : mnkSerit(M);
     const not = '<p class="note">Yapay zekâyla oluşturulmuş temsili görsel. Renk, kesim ve logo üründen farklı olabilir. Yalnızca sen görürsün.</p>';
-    if (M.durum === "yukleniyor") return '<div class="mnk-s av-sonuc">' + bas + '<div class="mnk-bekle" aria-live="polite"><i class="nokta"><b></b><b></b><b></b></i><p>Hazırlanıyor…</p><small>Yaklaşık 10 sn</small></div>' + liste + not + "</div>";
+    if (M.durum === "yukleniyor") return '<div class="mnk-s av-sonuc">' + bas + bekleHtml("Görselin hazırlanıyor…", 10, M.t0) + liste + not + "</div>";
     if (M.durum === "hata") return '<div class="av-sonuc">' + bas + '<p class="kmb-hata" role="alert">' + esc(M.hata) + '</p><div class="kmb-dug"><button class="btn accent" data-av-yeniden>Yeniden dene</button><button class="btn line" data-close-sheet>Kapat</button></div></div>';
     return '<div class="mnk-s av-sonuc">' + bas + '<figure class="mnk-f"><img src="' + esc(apiGorsel(M.resim)) + '" alt="' + esc((tek ? "Ürünün " : "Kombinin ") + M.kisi.ad + " avatarında yapay zekayla oluşturulmuş görseli") + '" decoding="async"></figure>' + liste + hakKalanHtml("manken") + not + bildirHtml("kendinde", M.resim) +
       (tek ? "" : '<button class="btn accent block mnk-kaydet" data-av-kaydet' + (M.kaydedildi ? ' aria-disabled="true"' : "") + ">" + I.kaydet + (M.kaydedildi ? "Kaydedildi" : "Kombini kaydet") + "</button>") +
@@ -8560,7 +8570,7 @@
     const x = kb.tek, urunler = x ? [{ img: x.img, u: x.u, ad: x.n, b: x.b, k: x.p, rol: giyilirRol(x.p, x.n, x.g) }] : kb.gkP ? gkMankenUrunleri({ parcalar: kb.gkP }) : mankenUrunleri(kb, kbKaynak());
     if (!x && urunler.length < 2) { toast("Kendinde göstermek için fotoğraflı en az iki parça (biri giysi) gerekli"); return; }
     if (AV_M && AV_M.durum === "yukleniyor" && isinPenceresi(AV_M)) return;   // çift dokunuş
-    const M = AV_M = { durum: "yukleniyor", kb, kisi: k, urunler, kullan: x ? urunler : mankenKullan(urunler) };
+    const M = AV_M = { durum: "yukleniyor", t0: Date.now(), kb, kisi: k, urunler, kullan: x ? urunler : mankenKullan(urunler) };
     const pen = openSheet(kendindeHtml(M)); pen.m = M; pen.don = () => {   // üründen geri dönüldü
       if (M.bitti || (!x && !kb.gkP && AI.kb !== kb)) return false;
       AV_M = M; if (M.durum !== "yukleniyor" && document.querySelector("#sheet .mnk-bekle")) kendindeCiz(M);
