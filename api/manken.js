@@ -582,7 +582,7 @@ export class Manken extends DurableObject {
       const t0 = Date.now(); let usd = 0, deneme = 0, birim = 0;   // bir denemenin maliyeti (liste fiyatı)
       const sayac = this.env.MANKEN.get(this.env.MANKEN.idFromName("sayac|" + gun));
       try {
-        if (fren && !(await sayac.frenBak(fren))) return { ok: false, hata: "Mankende gösterim bugünlük doldu. Yarın yeniden dene.", durum: 429 };
+        if (fren && !(await sayac.frenBak(fren))) return { ok: false, hata: (istek.yuzEkle ? "Kendinde gör" : "Mankende gösterim") + " bugünlük doldu. Yarın yeniden dene.", durum: 429 };
         const P = panolar(istek.urunler), tohum = TABAN_TOHUM[istek.cins];
         const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
         const yy = !istek.taban || !istek.yuzEkle ? null : istek.tek ? { i: -1, yer: "Image 2" } : yuzYeri(P), yuz = yy ? await avatarYuzu(this.env, istek.taban) : null;   // Kendinde gör: yüz yakından
@@ -707,7 +707,7 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (url.pathname !== "/manken" || req.method !== "POST") return cevap({ hata: "yok" }, 404, izinli);
   if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
   let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
-  if (g && g.avatar) return kendindeUcu(req, env, url, cevap, izinli, ctx, g);   // Kendinde gör: sabit manken yerine kişinin avatarı (2 jeton, yalnızca Plus)
+  if (g && g.avatar) return kendindeUcu(req, env, url, cevap, izinli, ctx, g);   // Kendinde gör: sabit manken yerine kişinin avatarı (2 jeton)
   const aksVar = !!(env.MANKEN_AKSESUAR_INCELEME && g && Array.isArray(g.urunler) && g.urunler.some(u => u && AKS_AD[u.rol]));
   const ist = mankenIstek(g, aksIzin(env, aksVar && await incelemeHesabi(req, env, g)), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") { kayit({ ok: false, red: ist, n: Array.isArray(g && g.urunler) ? g.urunler.length : 0 }); return cevap({ hata: ist }, 400, izinli); }
