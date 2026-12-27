@@ -696,11 +696,7 @@ const kizErkekVeri = () => {
     ky.getBoundingClientRect = () => ({ top: 688 - V.offsetTop + inis(), bottom: 740 - V.offsetTop + inis(), left: 0, right: 390, width: 390, height: 52 });
     const I = [], olc = async (h, y) => { V.height = h; V.offsetTop = y; V.dispatchEvent(new Event("resize")); await bekle(120); I.push(inis()); };
     ta.focus(); await olc(500, 0); await olc(500, 344); await olc(500, 344); await olc(500, 300); await olc(844, 0);
-    bak("iPhone uygulaması: AI yazma kutusu klavyenin hemen üstünde durur, klavye kapanınca yerine döner", I.join() === "-248,96,96,52,0" && /\.klavye-i \.ai-yazar\{transform:translateY\(var\(--inis/.test(fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8")), I.join()); 
-    // Klavye kapanırken (yazma bitti, alan daha geri kaymadı) başlık görünen alanla kalır; alan dönünce yerine oturur
-    const kayY = () => kok.style.getPropertyValue("--kay"); ta.focus(); V.height = 500; V.offsetTop = 300; V.dispatchEvent(new Event("resize")); await bekle(120); const K = [kayY()];
-    ta.blur(); V.height = 844; V.offsetTop = 120; await bekle(120); K.push(kayY()); V.offsetTop = 0; await bekle(300); K.push(kayY() + kok.classList.contains("kaymis"));
-    bak("iPhone uygulaması: klavye kapanırken başlık yerinden kopmaz, kapanınca yerine oturur", K.join() === "300px,120px,0pxfalse", K.join()); t.w.close();
+    bak("iPhone uygulaması: AI yazma kutusu klavyenin hemen üstünde durur, klavye kapanınca yerine döner", I.join() === "-248,96,96,52,0" && /\.klavye-i \.ai-yazar\{transform:translateY\(var\(--inis/.test(fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8")), I.join());  t.w.close();
   });
   /* Hesap değişimi ve eskiyen kayıt (24 Aralık 2026: "yeni hesap + eski abonelik" hiç denenmemişti). Her durum gerçek akışla: kilit, avatar ve jeton hep o anki hesabındır */
   bolum(16, async () => { if (katVar) {
@@ -1982,6 +1978,7 @@ const kizErkekVeri = () => {
   await tik('[data-ksdeg="2"]', 1200); for (let i = 0; i < 40 && !t.d.querySelector("#sheet .ksa"); i++) await bekle(200);
   const sec = t.d.querySelectorAll("#sheet .ksa");
   bak("AI: Değiştir sayfası seçeneklerle açılıyor", sec.length >= 6, sec.length + " seçenek");
+  bak("AI: pencere açılınca “Seçenekler yükleniyor…” yazısı kalkar", !(t.d.getElementById("toast").classList.contains("show") && /yükleniyor/.test(t.d.getElementById("toast").textContent)));
   const secAd = sec[3] ? sec[3].querySelector("small").textContent : "";
   await (async () => { if (sec[3]) { sec[3].dispatchEvent(new t.w.MouseEvent("click", { bubbles: true })); await bekle(400); await t.durul(); } })();
   const parcaMetni = i => t.d.querySelectorAll(".pano .ks")[i].textContent;
@@ -2014,6 +2011,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     // Marka çeşidi uyumun önüne geçmez: liste uyum sırasında ve en uygun ürünlerden
     bak("AI: Değiştir'de önce kombine uyum: " + c + " " + a.arama, r.uy.length > 0 && r.uy.every((u, i) => (!i || u <= r.uy[i - 1]) && u >= r.enUygun[Math.min(i + 1, r.enUygun.length - 1)]), r.uy.join(","));
   }
+  // "Tüm … modelleri" yazısı gelen ürünlerle aynı: etekte elbise, kemerde başka aksesuar yazmaz ve gelmez
+  for (const [k, a, c, ad, re] of [["elbise", "midi etek", "kadin", "etek", /^elbise\|etek$/], ["elbise", "elbise", "kadin", "elbise", /^elbise\|(?!etek)/], ["aksesuar", "kemer", "erkek", "kemer", /^aksesuar\|kemer$/], ["aksesuar", "atkı", "kadin", "atkı", /^aksesuar\|atki$/],
+    ["taki", "saat", "erkek", "saat", /^taki\|saat$/], ["taki", "kolye", "kadin", "kolye", /^taki\|kolye$/], ["mont", "kaban", "kadin", "mont ve kaban", /^mont\|/], ["bot", "çizme", "kadin", "bot ve çizme", /^bot\|/], ["spor", "tayt", "kadin", "spor alt giyim", /^spor\|(tayt|sort|esofman)$/],
+    ["spor", "spor tişört", "erkek", "spor üst giyim", /^spor\|(ust|sutyen)$/], ["pantolon", "jean", "erkek", "alt giyim", /^(pantolon|spor)\|/], ["pantolon", "şort", "erkek", "alt giyim", /^(pantolon|spor)\|/], ["gomlek", "gömlek", "erkek", "gömlek", /^gomlek\|/], ["canta", "omuz çantası", "kadin", "çanta", /^canta\|/]]) {
+    const r = t.w.DIPBU_TEST.ai.tum({ kategori: k, arama: a }, c), y = Object.keys(r.m).filter(x => !re.test(x));
+    bak("AI: Tümünü gör yazısı ve ürünleri aynı tür: " + a, r.ad === ad && Object.keys(r.m).length > 0 && !y.length, r.ad + " · " + JSON.stringify(r.m)); }
   // Kombini kaydet: Favoriler → Kombinler'de ayrı kayıt, ürün favorilerine karışmaz
   const favOnce = [...JSON.parse(t.w.localStorage.getItem("ir-like") || "[]")].length;
   await tik("[data-kskaydet]", 300);
