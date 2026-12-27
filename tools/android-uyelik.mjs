@@ -33,7 +33,7 @@ export async function uyelik({ p, ok, ekran, bekle, kadar, dokun, git, say, kap,
 
     // Yeni hesap: haftalık 3 jeton, Plus kapalı
     await durum({ jeton: 3, plus: false, veri: { kisiler: [{ id: "kdeneme", ad: "Deniz", k: "kadin", g: ["M"], a: ["38"], c: [], m: [] }] }, surum: 2 }); await play(null); ok("yeni hesap: girilir", await giris()); let t = await jeton(); await ekran("70-yeni-jeton");
-    ok("yeni hesap: 3 jeton, Plus satılır, Play'in fiyatı yazar", /3 jeton/.test(t) && /Her pazartesi 3 ücretsiz jeton/.test(t) && /Plus'a geç/.test(t) && !/Mevcut paket|üyesisin/.test(t) && Object.values(FIYAT).every(x => t.includes(x.slice(1))), t.slice(0, 420)); await kap(); await gez("yeni hesap");
+    ok("yeni hesap: 3 jeton, Plus satılır, Play'in fiyatı yazar", /3 jeton/.test(t) && !/Her pazartesi/.test(t) && /Plus'a geç/.test(t) && !/Mevcut paket|üyesisin/.test(t) && Object.values(FIYAT).every(x => t.includes(x.slice(1))), t.slice(0, 420)); await kap(); await gez("yeni hesap");
 
     // 0 jeton: Mankende gör satın alma ekranını açar
     await durum({ jeton: 0 }); await p.js("void DIPBU_TEST.hak.aktif&&0"); await yenile(); await play(null); await kadar(async () => /\b0\b/.test(await p.js("JSON.stringify((DIPBU_TEST.hak.durum()||{}).manken||{}).match(/\"kalan\":(\\d+)/)[1]")), 15000);

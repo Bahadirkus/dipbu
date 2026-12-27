@@ -1046,10 +1046,12 @@
     KS[name] = "load";
     const el = document.createElement("script");
     el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/katalog/" + name + ".js?v=" + katKey();
-    const yenile = () => { if (ONDEN[name]) { delete ONDEN[name]; return; } clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); else { if (/^(suzgec|index|adlar)$/.test(name) && FD && document.getElementById("fs-body")) fRefresh(); katLoad.t = setTimeout(pencereSonrasi, 400); } }, 180); };
+    const yenile = () => { if (ONDEN[name]) { delete ONDEN[name]; return; } clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open") || duzBekler()) soft(); else { if (/^(suzgec|index|adlar)$/.test(name) && FD && document.getElementById("fs-body")) fRefresh(); katLoad.t = setTimeout(pencereSonrasi, 400); } }, 180); };
     // Filtrele penceresi üç dizin dosyasını da bekleyebilir: yalnız biri dinlenince "Dipbu onaylı" listesinde "Yükleniyor…"da kalıyordu (27 Aralık 2026)
     // Dosya, pencere açıkken indiyse liste pencere kapanınca çizilir (yoksa gri kutular öyle kalıyordu)
-    const pencereSonrasi = () => { if (document.querySelector("#sheet.open, .sheet-open")) katLoad.t = setTimeout(pencereSonrasi, 400); else if (document.querySelector("#app .isk-k")) soft(); };
+    // "Düzenle" açıkken yeniden kurulan kombin arkada görünür: parçaları pencere kapanmadan gelir (27 Aralık 2026)
+    const duzBekler = () => !!document.querySelector("#sheet .duz") && !!document.querySelector("#app .pano .ks.bek");
+    const pencereSonrasi = () => { if (document.querySelector("#sheet.open, .sheet-open") && !duzBekler()) katLoad.t = setTimeout(pencereSonrasi, 400); else if (document.querySelector("#app .isk-k")) soft(); };
     el.onload = () => { KS[name] = "ok"; yenile(); };
     el.onerror = () => {
       // Dizin dosyaları bir kez yeniden denenir: anlık bağlantı kopması bütün oturumu yavaş yola düşürmesin
@@ -4251,7 +4253,7 @@
         jetonSatiri(true) + "</div></section>";
     }
     if (GIRIS_BEK && GIRIS_BEK.donus) return '<section class="section" style="margin-top:18px">' + secHead("Giriş yapılıyor…") + "</section>";   // aynı sekmede dönüş: giriş arkada sürüyor
-    return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her pazartesi " + HAFTA_HAK + " ücretsiz jeton (1 jeton = 1 Mankende gör)") +
+    return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap") +
       girisDugmeleri() +
       '<p class="note">İlk girişte üye olursun. Yalnızca adını ve e-posta adresini alırız.</p>' +
       (load("ir-davet", "") ? '<p class="note davet-not">Kuponun: <b>' + esc([load("ir-davet", ""), load("ir-davet2", "")].filter(Boolean).join(", ")) + "</b>. Üye olunca hesabına eklenir.</p>" : "") + kuponForm() +
@@ -4352,7 +4354,7 @@
     const plus = is === "kendinde" || is === "plus" || /^(urun|gk):/.test(is || "");   // Kendinde gör'den gelindi: ücretsiz jeton orada geçmez, söz edilmez
     GIRIS_IS = is || null;
     openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">' + (plus ? "Giriş yap" : "Üye ol, ücretsiz jetonunu al") + "</h2>" +
-      (plus ? "<p>Dipbu Plus üyesi olduğun hesapla gir.</p>" : "<p>Her pazartesi " + HAFTA_HAK + " ücretsiz jeton (1 jeton = 1 Mankende gör).</p>") + girisDugmeleri() +
+      (plus ? "<p>Dipbu Plus üyesi olduğun hesapla gir.</p>" : "") + girisDugmeleri() +
       '<button class="btn block ghost" data-close-sheet>Şimdi değil</button></div>');
     requestAnimationFrame(() => { const sh = document.querySelector("#sheet .sheet"); if (sh) { sh.tabIndex = -1; sh.focus(); } });   // ilk düğmede odak halkası olmasın
     track("signup_prompt", {});
@@ -4402,14 +4404,13 @@
      Plus'ın aylık 100'ü + eski davet hediyesi + satın alınan jeton. Arayüzde "hak" yazmaz; yalnızca jeton sayısı. */
   const jetonSay = H => H && H.manken && typeof H.manken.kalan === "number" ? Math.max(0, H.manken.kalan) : 0;
   const jetonYaz = H => H && H.sinirsiz ? "Sınırsız" : String(jetonSay(H));   // deneme hesabı
-  const jetonYenileme = H => !H ? "" : H.sinirsiz ? "Deneme hesabı" : H.plus ? "Her ay " + ((H.manken && H.manken.sinir) || 100) + " jeton" : H.uye || UYE ? "Her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : "";
   /* Jeton ekranındaki tek küçük kaynak satırı (başka yerde ayrım yok): "100 jeton 14 Ocak'ta yenilenir · 12 jeton kalıcı",
-     Plus değilse "3 ücretsiz jeton pazartesi yenilenir · 12 jeton kalıcı". Kalıcı: satın alınan ve hediye jeton (süresi dolmaz). */
+     Plus değilse yalnız "12 jetonun süresi dolmaz"; haftalık 3 jeton yazılmaz (Bahadır, 27 Aralık). Kalıcı: satın alınan ve hediye jeton (süresi dolmaz). */
   const AY_EK = ["'ta", "'ta", "'ta", "'da", "'ta", "'da", "'da", "'ta", "'de", "'de", "'da", "'ta"];
   const tarihEkli = t => { const d = new Date(t); return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + AY_EK[d.getMonth()]; };
   function jetonKaynak(H) {
     if (!H || !H.manken || H.sinirsiz) return "";
-    const kal = Math.max(0, H.manken.ek || 0), ilk = H.plus ? ((H.manken.sinir || 100) + " jeton " + (H.manken.yenilenme ? tarihEkli(H.manken.yenilenme) + " " : "") + "yenilenir") : UYE || H.uye ? "Her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : uyelikAcik() ? "Üye olunca her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : "";
+    const kal = Math.max(0, H.manken.ek || 0), ilk = H.plus ? ((H.manken.sinir || 100) + " jeton " + (H.manken.yenilenme ? tarihEkli(H.manken.yenilenme) + " " : "") + "yenilenir") : "";
     return [ilk, kal ? kal + " jetonun süresi dolmaz" : ""].filter(Boolean).join(" · ");
   }
   /* Jeton sayacı (simge + sayı): jeton harcanan her sayfanın üst çubuğunda (Dipbu AI, Kendinde gör olan ürün); üyeye ya da jetonu olana.
@@ -4422,7 +4423,7 @@
   function aiHakHtml() {
     const H = HAK && HAK.manken ? HAK : null;
     if (UYE || (H && (H.uye || H.plus || jetonSay(H)))) return "";
-    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol: haftada " + HAFTA_HAK + " kombini mankende ücretsiz gör</span></button>" : "";
+    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol, kombini mankende ücretsiz gör</span></button>" : "";
   }
 
   /* ===== Jeton ekranı (alttan açılan tek sayfa; ayrı jeton sayfası yok) =====
@@ -6049,6 +6050,15 @@
   // Çocuk kombinine girer mi: giysi ve ayakkabının bedeni yaşa uymalı; bedensiz çanta, atkı girer. Numara yazıldıysa ayakkabıda o geçer
   const yasGec = (x, kb) => { if (kb.cins !== "cocuk" || !kb.yas || EVK.has(x.p)) return true; const ayk = x.p === "ayakkabi" || x.p === "bot";
     if (ayk && (kb.beden || []).some(b => /^a:/.test(b))) return bedenUyar(x, kb.beden) === true; return yasUyar(x, kb.yas) === true || (/^(canta|aksesuar|taki)$/.test(x.p) && !(x.szt || []).length); };
+  /* Çocuğun düğün, mezuniyet, davet kombini: eşofman altı, trekking botu, yağmur çizmesi, çizgi film ya da takım amblemli ayakkabı hiçbir yoldan girmez.
+     Mağaza adı "Bot Bohi Erkek Çocuk Siyah Bot" gibi türü söylemeyebilir; bu yüzden botta sade olduğunu gösteren söz aranır. Kişinin yazdığı parçaya karışmaz */
+  const COCUK_LISANS = /\b(batman|spiderman|superman|marvel|disney|minnie|mickey|barbie|frozen|winx|wednesday|kuromi|stitch|hello kitty|harry potter|minecraft|pokemon|paw patrol|sonic|bjk|barca|galatasaray|fenerbahce|besiktas|trabzonspor)\b/;
+  const cocukResmi = (pc, kb) => kb.cins === "cocuk" && /^(resmi|sik)$/.test(kb.ortam || "") && (!!pc.ydk || /^(resmi|sik)$/.test(pc.o || "")) && /^(ayak|alt)$/.test(rolBul(pc));
+  const resmiGec = (x, pc) => { const a = qAd(x), tur = urunTS(x)[0], renk = (renkPalet()[anaRenk(x)] || [""])[0];
+    if (rolBul(pc) === "alt") return x.p === "elbise" || (x.p === "pantolon" && !/^(esofman|kargo|tayt|sort|kayak|ev|set)$/.test(tur) && !/\b(jogger|esofman|parasut|kargo|sweat\w*|waffle)\b/.test(a));
+    if (COCUK_LISANS.test(norm(x.b || "") + " " + a) || /\b(yagmur|kar|trek\w*|outdoor|hiking|bungee|motion|terlik|krampon|kosu)\b/.test(a)) return false;
+    if (x.p === "bot") return tur !== "cizme" && /\b(duz bot|klasik|chelsea|biker bot|6 inch|deri)\b/.test(a) && /^(siyah|kahve|lacivert)$/.test(renk);
+    return !pc.ydk || (tur === "sneaker" && !/\b(runner|spor ayakkabi\w*)\b/.test(a) && /^(siyah|beyaz|lacivert|kahve|gri|bej)$/.test(renk)); };
   function kbYas(kb, src) {
     if (kb.cins !== "cocuk" || kb.yas || !kb.slotlar.length || kb.slotlar.every(s => s.u || EVK.has(s.pc.kategori))) return;
     const bd = kb.beden || [], cins = kbCins(kb), ri = r => (r && r !== "cok" ? renkPalet().findIndex(e => e[0] === r) : -1);
@@ -6577,6 +6587,23 @@
     };
     requestAnimationFrame(() => requestAnimationFrame(kos));   // çizim ve çizimin kendi kaydırması bittikten sonra
   }
+  /* Cevap hazırlanırken yazı kutusuna dokunulunca telefon, kutu klavyenin arkasında kalmasın diye sayfayı kaydırıyordu; kişinin son mesajı ve
+     "Kombini güncelliyorum" ekranın üstünde kalıyordu (iPhone denemesi, 27 Aralık 2026). Klavye yerleşene kadar ikisi görünür yere geri alınır.
+     Kişi sayfayı kendisi kaydırırsa bırakılır. Kutunun yerini klavyeye göre --inis ayarlar. */
+  (() => {
+    let zaman = 0, n = 0, birakti = false, vh = 0; const V = window.visualViewport, boy = () => Math.round(V ? V.height : window.innerHeight);
+    const kutuda = () => AI.bekliyor && (document.activeElement || {}).id === "aiq", yer = s => { const e = [...document.querySelectorAll(s)].pop(); return e ? e.getBoundingClientRect() : null; };
+    const adim = () => {
+      const k = yer(".ai-akis .aim.k"), y = yer(".ai-akis .aim.yaziyor"), q = yer(".ai-yazar"), u = yer("#app .appbar"); if (birakti || !kutuda() || !k || !y || !q) return;
+      const d = Math.round(Math.max(k.top - Math.max(0, u ? u.bottom : 0) - PANO_BOSLUK, y.bottom + PANO_BOSLUK - q.top));   // uzun mesajda bekleme satırı öncelikli
+      if (Math.abs(d) > 2) window.scrollBy(0, d);
+      if (--n > 0) zaman = setTimeout(adim, 150);
+    };
+    const basla = () => { if (birakti || !kutuda()) return; clearTimeout(zaman); n = 7; zaman = setTimeout(adim, 200); };
+    const boyDegisti = () => { const b = boy(); if (Math.abs(b - vh) < 2) return; vh = b; basla(); };   // iPhone kaydırırken de "resize" gönderir, boy aynıdır
+    document.addEventListener("focusin", () => { birakti = false; vh = boy(); basla(); }); if (V) V.addEventListener("resize", boyDegisti); window.addEventListener("resize", boyDegisti);
+    ["touchmove", "wheel"].forEach(o => window.addEventListener(o, () => { birakti = true; clearTimeout(zaman); }, { passive: true }));
+  })();
   // Kombinin ilk seçimi: her parçada en iyi adaylardan, bütçe payına sığan ve mağazası farklı olan
   /* Renk uyumu: bir kombinde en çok bir canlı renk (kırmızı, pembe, yeşil, sarı…); ikinci farklı canlı renk geride kalır.
      Ayakkabı, çanta ve aksesuar kombinde zaten olan nötr bir renkteyse (siyah elbiseye siyah çanta) öne geçer. Renk planda yazılıysa dokunulmaz. */
@@ -6628,6 +6655,7 @@
       if (sl.pc.yokN) { sl.pc.yokN.forEach(k => uy(x => nitUyar(x, k))); }
       if (kb.tes) uy(x => tesUyar(x, rol_), 0);
       if (kb.yas && kb.cins === "cocuk") uy(x => yasGec(x, kb), 1);
+      if (cocukResmi(sl.pc, kb)) uy(x => resmiGec(x, sl.pc), 1);
       if (bd.length) { const say = ara(x => (!kos || kos(x)) && bedenUyar(x, bd) === true); if (say.length) uy(x => bedenUyar(x, bd) === true || (say.length < 3 && bedenUyar(x, bd) === null && !bedenYok(x, bd))); }
       const mr = sl.pc.mar || kb.marka; if (mr) uy(x => markaUyar(x, mr));
       // Renk istendiyse ana rengi o olanlar; iki renkli ürün ancak başkası yoksa (şablonun koyduğu renk bütçeyi zorlamaz)
@@ -6883,8 +6911,8 @@
     // Bu yaşta bedeni olmayan zorunlu parçanın yerine aynı işi gören başka tür gelir (bot yoksa sneaker)
     if (kb.cins === "cocuk" && kb.yas) kb.slotlar.forEach(s => { const r = rolBul(s.pc), Y = { ust: [["sweat", "sweatshirt"], ["tisort", "tişört"], ["triko", "kazak"]], alt: [["pantolon", "pantolon"]], tek: [["elbise", "elbise"]], ayak: [["ayakkabi", "sneaker"], ["bot", "bot"]] }[r];
       // Düğün, mezuniyet, davet: önce şık tür (loafer, klasik bot); o yaşta hiç yoksa gündelik tür
-      if (!Y || s.u || s.kilit || s.pc.renkIstek || slotListe(s, kb, src).length) return; const sk = r === "ayak" && /^(resmi|sik)$/.test(kb.ortam) ? [["ayakkabi", "loafer", kb.ortam], ["ayakkabi", "ayakkabı", kb.ortam], ["bot", "klasik bot", kb.ortam], ["bot", "bot", kb.ortam]] : [];
-      for (const [kategori, arama, o] of sk.concat(Y)) { const pc = Object.assign({}, s.pc, { kategori, arama, renk: "", o: o || "" }); if (rolBul(pc) === r && slotListe(Object.assign({}, s, { pc }), kb, src).length) { s.pc = pc; return; } } });
+      if (!Y || s.u || s.kilit || s.pc.renkIstek || slotListe(s, kb, src).length) return; const O = /^(resmi|sik)$/.test(kb.ortam) ? kb.ortam : "", sk = !O ? [] : { ayak: [["ayakkabi", "loafer", O], ["ayakkabi", "ayakkabı", O], ["bot", "klasik bot", O], ["bot", "bot", O]], alt: [["pantolon", "kumaş pantolon", O], ["pantolon", "pantolon", O]] }[r] || [];
+      for (const [kategori, arama, o] of sk.concat(Y)) { const pc = Object.assign({}, s.pc, { kategori, arama, renk: "", o: o || "", ydk: O && !o ? 1 : undefined }); if (rolBul(pc) === r && slotListe(Object.assign({}, s, { pc }), kb, src).length) { s.pc = pc; return; } } });
     kb.slotlar.forEach(s => { if (!s.u && !s.kilit) s.uX = null; });   // yeniden seçilen parçada eski ürün listenin başında kalmaz
     const duran = tohum || kilitliSabit ? 0 : kb.slotlar.filter(s => s.u || (s.kilit && s.uX)).length, degis = duran > 0 && duran * 2 >= kb.slotlar.length, pahali = PAHALI_IS.test(" " + norm((kb === AI.kb && AI.ist) || ""));
     const TP = tohum ? null : tercihProfil();
