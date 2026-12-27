@@ -15,7 +15,7 @@
    Uç noktalar (JSON; kimlik: Authorization: Bearer <oturum> ya da x-dipbu-cihaz):
      GET  /hak/durum                       → kalan haklar, Plus, jeton, ödeme anahtarı
      POST /hak/olay   { ad, deger?, magaza? }       → istemci olayı (aktif, magaza_git, odeme_ekrani, davet_tik)
-     POST /hak/davet  { kod }              → kupon / davet kodu (giriş gerekir; yalnızca yeni hesapta, 7 gün içinde; hesabı koda bağlar, ek hak yok)
+     POST /hak/davet  { kod }              → kupon / davet kodu (giriş gerekir; yeni ve eski her hesapta, bir kez; hesabı koda bağlar)
                                              ya da mağaza inceleme kodu (girişsiz de olur: bu cihaza ya da hesaba 30 gün Dipbu Plus;
                                              kodun yalnızca özeti gizli değişkende: INCELEME_KOD_OZETI; en çok 200 cihaz/hesap)
      POST /hak/satin  { platform, urun, islem? , belirtec? }   → mağazadan doğrulanır, hak verilir. Girişsiz de olur: hak o cihaza
@@ -45,8 +45,8 @@ export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusA
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
 export const ASISTAN_GUN = { cihaz: 120, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); bir mesaj iki istek olabilir (mesajı okuma + kombin seçimi); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
 /* Kuponlar (19 Aralık 2026):
-   1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesaba
-      bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
+   1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesap
+      şartı yok (Bahadır, 27 Aralık 2026), hesaba bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
    2) hediye kodu (kod.tur = "hediye"): yönetimden üretilir, tek kullanımlık (yalnızca bir kişi), içindeki kadar jeton verir.
    3) deneme kodu: yalnızca özeti gizli değişkende (TEST_KOD_OZETI); giren hesap/cihaz sınırsız jeton alır (en çok TEST_EN_COK hesap).
       Acil durum freni (MANKEN_GUNLUK) yalnızca ücretsiz haftalık hakkı durdurur; deneme hesabına, Plus'a ve jetona dokunmaz. */
@@ -196,7 +196,7 @@ export class Defter extends DurableObject {
       if (h.sinirsiz && tur === "manken") Object.assign(o.tur[tur], { sinir: SINIRSIZ, kalan: SINIRSIZ });   // deneme hesabı
     }
     o.odeme = this._ayar("odeme") === "1"; o.fiyat = o.odeme ? this._fiyatlar(t) : null;
-    o.davetAcik = !!h.uye && !h.kod && h.olusturma > 0 && t - h.olusturma <= 7 * GUN;   // davet kodu yalnızca yeni hesapta, bir kez
+    o.davetAcik = !!h.uye && !h.kod;   // influencer kuponu her hesapta bir kez
     return o;
   }
   _olay(kim, ad, t, deger, kod) {
@@ -293,10 +293,8 @@ export class Defter extends DurableObject {
     if (!row) return { hata: "Bu kupon bulunamadı." };
     if (row.kapali) return { hata: "Bu kupon artık geçerli değil." };   // yönetimden durduruldu; daha önce kullananların hakkı durur
     if (row.tur === "hediye") return this._hediyeKod(kim, row, t);
-    const h = this._bir("SELECT * FROM hesap WHERE kim = ?", kim);
-    if (!h) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };   // satırı olmayan üye eski hesaptır
+    const h = this._hesap(kim, t);
     if (h.kod) return { hata: h.kod === kod ? "Bu kuponu zaten kullandın." : "Hesabında zaten bir influencer kuponu var (" + h.kod + "). Hediye kodu girebilirsin." };
-    if (t - h.olusturma > 7 * GUN) return { hata: "Kupon yalnızca yeni hesaplarda geçerli." };
     const hd = this._kuponJeton(row);
     this._q("UPDATE hesap SET kod = ?, kod_at = ?, hediye = hediye + ? WHERE kim = ?", kod, t, hd, kim);
     this._olay(kim, "davet", t, null, kod);
@@ -731,14 +729,14 @@ export class Defter extends DurableObject {
     this._q("INSERT INTO kod_oran (kod, t, oran) VALUES (?, ?, ?)", kod, Date.now(), n); this._islem("kod", kod + " komisyonu %" + String(once).replace(".", ",") + " → %" + String(n).replace(".", ",")); return { ok: true, oran: n };
   }
   /* Influencer geliri (Bahadır, 27 Aralık 2026): komisyon, kodla gelen herkesin uygulama içindeki bütün satın almalarından (Plus, yenilemeler,
-     jeton) hesaplanır; Plus şartı ve süre sınırı yok. Tutar üyenin ödediğidir (KDV dahil, mağaza kesintisi düşülmez). Yalnızca gerçek gelir: test, iade, ücretsiz
+     jeton) hesaplanır; Plus şartı ve süre sınırı yok. Kupon girilmeden önceki satın alma sayılmaz (eski üye de kupon girebilir). Tutar üyenin ödediğidir (KDV dahil, mağaza kesintisi düşülmez). Yalnızca gerçek gelir: test, iade, ücretsiz
      dönem ve TL dışı satış girmez. Her harcamaya o gün geçerli yüzde uygulanır; yüzde değişince eski kazanç değişmez. */
   _kodGelir() {
-    const o = {}, kodu = {}, kisi = {}, oranlar = {}; for (const h of this._q("SELECT kim, kod FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h.kod;
+    const o = {}, kodu = {}, kisi = {}, oranlar = {}; for (const h of this._q("SELECT kim, kod, kod_at FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h;
     for (const x of this._q("SELECT kod, t, oran FROM kod_oran ORDER BY t, rowid")) (oranlar[x.kod] = oranlar[x.kod] || []).push(x);
-    for (const s of this._satislar()) if (kodu[s.kim] && s.gelir && s.para === "TRY") (kisi[s.kim] = kisi[s.kim] || []).push(s);
+    for (const s of this._satislar()) if (kodu[s.kim] && s.t >= (kodu[s.kim].kod_at || 0) && s.gelir && s.para === "TRY") (kisi[s.kim] = kisi[s.kim] || []).push(s);
     for (const [kim, l] of Object.entries(kisi)) {
-      const k = kodu[kim], x = o[k] || (o[k] = { alan: 0, harcama: 0, gelir: 0 }), O = oranlar[k] || []; x.alan++;
+      const k = kodu[kim].kod, x = o[k] || (o[k] = { alan: 0, harcama: 0, gelir: 0 }), O = oranlar[k] || []; x.alan++;
       for (const s of l) { const g = O.filter(y => y.t <= s.t).pop() || O[0]; x.harcama += s.tutar; x.gelir += s.tutar * (g ? g.oran : KOMISYON) / 100; }
     }
     const y2 = n => Math.round(n * 100) / 100;

@@ -336,7 +336,7 @@
         tablo(["Kod", "Jeton", "Durum", "Not", ""], H.map(function (h) { return ["<b>" + esc(h.kod) + "</b>", sayi(h.jeton), h.kullanildi ? "Kullanıldı" + (h.kullanim_at ? " · " + kisaGun(h.kullanim_at) : "") : h.kapali ? "Durduruldu" : "Kullanılmadı", esc(h.ad), h.kullanildi ? "" : dug(h)]; }), "Henüz hediye kodu yok.", [2, 3]) +
         '<p class="not">Her kodu yalnızca bir kişi kullanır; jeton hesabına eklenir ve süresi dolmaz.</p>';
       return o + '<div class="ayar kodyeni"><label>Influencer adı<input id="kad" maxlength="60" placeholder="ör. Ayşe" style="width:200px"></label><label>Üyeye verilen jeton<input id="kjeton" type="number" min="1" max="500" value="20"></label><label>Komisyon %<input id="koran" inputmode="decimal" maxlength="5" placeholder="ör. 20"></label><button class="btn" id="kekle">Kupon oluştur</button></div><p class="hata" id="khata" role="alert"></p>' +
-        '<p class="not">Komisyon, kuponla gelen üyelerin bütün uygulama içi satın almalarından (Plus ve jeton) hesaplanır. İade ve test sayılmaz. Yüzdeyi değiştirince yalnız sonraki harcamalar etkilenir.</p>' +
+        '<p class="not">Komisyon, kuponu giren yeni ya da eski üyelerin sonraki bütün satın almalarından (Plus ve jeton) hesaplanır. İade ve test sayılmaz. Yüzdeyi değiştirince yalnız sonraki harcamalar etkilenir.</p>' +
         (V.kodlar.length ? V.kodlar.map(function (k) {
           var y = String(k.oran).replace(".", ","), kod = esc(k.kod);
           return '<section class="infl"><div class="inflb"><h2>' + esc(k.ad || k.kod) + (k.kapali ? ' <span class="rozet">durduruldu</span>' : "") + "</h2>" + dug(k) + "</div>" +
