@@ -2502,7 +2502,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       let kay = 0; const ol = [], R = (t, b) => () => ({ top: t - kay, bottom: b - kay, left: 0, right: 390, width: 390, height: b - t }), koy = (s, f) => { const e = [...y.d.querySelectorAll(s)].pop(); if (e) e.getBoundingClientRect = f; return !!e; }, eski = y.w.scrollBy;
       y.w.scrollBy = (a, b) => { ol.push(b); kay += b; };
       const var_ = [koy(".ai-akis .aim.k", R(64, 106)), koy(".ai-akis .aim.yaziyor", R(114, 136)), koy("#app .appbar", () => ({ top: 0, bottom: 56 })), koy(".ai-yazar", () => ({ top: 422, bottom: 474 }))].every(Boolean);
-      kutu().blur(); kutu().focus(); kay = 300; await bekle(700); const geri = kay; kutu().blur(); kutu().focus(); kay = 300; y.w.dispatchEvent(new y.w.Event("touchmove")); await bekle(700);
+      kutu().blur(); kutu().focus(); kay = 300; await bekle(700); const geri = kay; kutu().blur(); kutu().focus(); kay = 300; y.w.dispatchEvent(new y.w.Event("touchmove")); y.w.dispatchEvent(new y.w.Event("resize")); y.w.innerHeight -= 40; y.w.dispatchEvent(new y.w.Event("resize")); await bekle(700);
       bak("bekleyen cevap: klavye sayfayı kaydırınca son mesaj yeniden görünür, kişinin kaydırmasına dokunulmaz", var_ && geri === 0 && kay === 300, JSON.stringify([var_, geri, kay, ol])); y.w.scrollBy = eski; }
     birak.splice(0).forEach(f => f()); await bekle(700); await y.durul();
     bak("bekleyen cevap: cevap gelince yazı durur, kendiliğinden gitmez", kutu().value === "çanta da olsun" && mesaj() === "kadın için günlük kombin", kutu().value + " · " + mesaj());
@@ -2512,6 +2512,17 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const yeni = y.d.querySelector("[data-aiyeni]"); if (yeni) tikla(yeni); await bekle(300); bak("yarım yazı: yeni sohbete taşınmaz", !!yeni && kutu().value === "", kutu().value);
     y.w.close();
   });
+  // 5c4c) "Düzenle"de mağaza seçilince pencere açık kalır; arkada yeniden kurulan kombinin parçaları pencere kapanmadan gelir (Android denemesi, 27 Aralık)
+  bolum(10, async () => { if (katVar) {
+    const y = await ac("/ai", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) }); });
+    const tik = async (sec, ms) => { const el = y.d.querySelector(sec); if (el) el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); return !!el; }, bekleyen = () => y.d.querySelectorAll(".pano .ks.bek").length;
+    const q = y.d.getElementById("aiq"); q.value = "kadın günlük kombin"; q.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(800); await y.durul();
+    const ad = fs.readdirSync(KAT).filter(f => /^[a-z]+-/.test(f) && !y.istenen.includes(f)); ad.forEach(f => GECIK.set(f, 1200));
+    try { await tik("[data-ksduz]", 300); const mod = ["tek", "altust"].find(m => { const b = y.d.querySelector('#sheet [data-kbmag="' + m + '"]'); return b && b.getAttribute("aria-disabled") !== "true"; }); await tik('#sheet [data-kbmag="' + mod + '"]', 300);
+      const once = bekleyen(); for (let i = 0; i < 24 && bekleyen(); i++) await bekle(250);
+      bak("Düzenle: mağaza seçilince arkadaki kombin pencere kapanmadan tamamlanır", !!mod && !!y.d.querySelector("#sheet .duz") && !bekleyen() && y.d.querySelectorAll(".pano .ks .pcard").length >= 2, JSON.stringify([mod, once, bekleyen(), y.d.querySelectorAll(".pano .ks").length])); } finally { ad.forEach(f => GECIK.delete(f)); }
+    y.w.close();
+  } });
   // 5c5) Yazılan her mesajı önce yapay zekâ okur (27 Aralık, api/anla.js); isteği kurallar uygular ve denetler. Cevap yoksa kurallar okur.
   bolum(25, async () => { if (katVar) {
     const istek = []; let cevap = null;

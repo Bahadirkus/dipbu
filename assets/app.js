@@ -1046,10 +1046,12 @@
     KS[name] = "load";
     const el = document.createElement("script");
     el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/katalog/" + name + ".js?v=" + katKey();
-    const yenile = () => { if (ONDEN[name]) { delete ONDEN[name]; return; } clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open")) soft(); else { if (/^(suzgec|index|adlar)$/.test(name) && FD && document.getElementById("fs-body")) fRefresh(); katLoad.t = setTimeout(pencereSonrasi, 400); } }, 180); };
+    const yenile = () => { if (ONDEN[name]) { delete ONDEN[name]; return; } clearTimeout(katLoad.t); katLoad.t = setTimeout(() => { if (!document.querySelector("#sheet.open, .sheet-open") || duzBekler()) soft(); else { if (/^(suzgec|index|adlar)$/.test(name) && FD && document.getElementById("fs-body")) fRefresh(); katLoad.t = setTimeout(pencereSonrasi, 400); } }, 180); };
     // Filtrele penceresi üç dizin dosyasını da bekleyebilir: yalnız biri dinlenince "Dipbu onaylı" listesinde "Yükleniyor…"da kalıyordu (27 Aralık 2026)
     // Dosya, pencere açıkken indiyse liste pencere kapanınca çizilir (yoksa gri kutular öyle kalıyordu)
-    const pencereSonrasi = () => { if (document.querySelector("#sheet.open, .sheet-open")) katLoad.t = setTimeout(pencereSonrasi, 400); else if (document.querySelector("#app .isk-k")) soft(); };
+    // "Düzenle" açıkken yeniden kurulan kombin arkada görünür: parçaları pencere kapanmadan gelir (27 Aralık 2026)
+    const duzBekler = () => !!document.querySelector("#sheet .duz") && !!document.querySelector("#app .pano .ks.bek");
+    const pencereSonrasi = () => { if (document.querySelector("#sheet.open, .sheet-open") && !duzBekler()) katLoad.t = setTimeout(pencereSonrasi, 400); else if (document.querySelector("#app .isk-k")) soft(); };
     el.onload = () => { KS[name] = "ok"; yenile(); };
     el.onerror = () => {
       // Dizin dosyaları bir kez yeniden denenir: anlık bağlantı kopması bütün oturumu yavaş yola düşürmesin
@@ -6573,17 +6575,18 @@
      "Kombini güncelliyorum" ekranın üstünde kalıyordu (iPhone denemesi, 27 Aralık 2026). Klavye yerleşene kadar ikisi görünür yere geri alınır.
      Kişi sayfayı kendisi kaydırırsa bırakılır. Kutunun yerini klavyeye göre --inis ayarlar. */
   (() => {
-    let zaman = 0, n = 0;
+    let zaman = 0, n = 0, birakti = false, vh = 0; const V = window.visualViewport, boy = () => Math.round(V ? V.height : window.innerHeight);
     const kutuda = () => AI.bekliyor && (document.activeElement || {}).id === "aiq", yer = s => { const e = [...document.querySelectorAll(s)].pop(); return e ? e.getBoundingClientRect() : null; };
     const adim = () => {
-      const k = yer(".ai-akis .aim.k"), y = yer(".ai-akis .aim.yaziyor"), q = yer(".ai-yazar"), u = yer("#app .appbar"); if (!kutuda() || !k || !y || !q) return;
+      const k = yer(".ai-akis .aim.k"), y = yer(".ai-akis .aim.yaziyor"), q = yer(".ai-yazar"), u = yer("#app .appbar"); if (birakti || !kutuda() || !k || !y || !q) return;
       const d = Math.round(Math.max(k.top - Math.max(0, u ? u.bottom : 0) - PANO_BOSLUK, y.bottom + PANO_BOSLUK - q.top));   // uzun mesajda bekleme satırı öncelikli
       if (Math.abs(d) > 2) window.scrollBy(0, d);
       if (--n > 0) zaman = setTimeout(adim, 150);
     };
-    const basla = () => { if (!kutuda()) return; clearTimeout(zaman); n = 7; zaman = setTimeout(adim, 200); };
-    document.addEventListener("focusin", basla); if (window.visualViewport) visualViewport.addEventListener("resize", basla); window.addEventListener("resize", basla);
-    ["touchmove", "wheel"].forEach(o => window.addEventListener(o, () => clearTimeout(zaman), { passive: true }));
+    const basla = () => { if (birakti || !kutuda()) return; clearTimeout(zaman); n = 7; zaman = setTimeout(adim, 200); };
+    const boyDegisti = () => { const b = boy(); if (Math.abs(b - vh) < 2) return; vh = b; basla(); };   // iPhone kaydırırken de "resize" gönderir, boy aynıdır
+    document.addEventListener("focusin", () => { birakti = false; vh = boy(); basla(); }); if (V) V.addEventListener("resize", boyDegisti); window.addEventListener("resize", boyDegisti);
+    ["touchmove", "wheel"].forEach(o => window.addEventListener(o, () => { birakti = true; clearTimeout(zaman); }, { passive: true }));
   })();
   // Kombinin ilk seçimi: her parçada en iyi adaylardan, bütçe payına sığan ve mağazası farklı olan
   /* Renk uyumu: bir kombinde en çok bir canlı renk (kırmızı, pembe, yeşil, sarı…); ikinci farklı canlı renk geride kalır.
