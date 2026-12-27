@@ -694,7 +694,11 @@ const kizErkekVeri = () => {
     ky.getBoundingClientRect = () => ({ top: 688 - V.offsetTop + inis(), bottom: 740 - V.offsetTop + inis(), left: 0, right: 390, width: 390, height: 52 });
     const I = [], olc = async (h, y) => { V.height = h; V.offsetTop = y; V.dispatchEvent(new Event("resize")); await bekle(120); I.push(inis()); };
     ta.focus(); await olc(500, 0); await olc(500, 344); await olc(500, 344); await olc(500, 300); await olc(844, 0);
-    bak("iPhone uygulaması: AI yazma kutusu klavyenin hemen üstünde durur, klavye kapanınca yerine döner", I.join() === "-248,96,96,52,0" && /\.klavye-i \.ai-yazar\{transform:translateY\(var\(--inis/.test(fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8")), I.join()); t.w.close();
+    bak("iPhone uygulaması: AI yazma kutusu klavyenin hemen üstünde durur, klavye kapanınca yerine döner", I.join() === "-248,96,96,52,0" && /\.klavye-i \.ai-yazar\{transform:translateY\(var\(--inis/.test(fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8")), I.join()); 
+    // Klavye kapanırken (yazma bitti, alan daha geri kaymadı) başlık görünen alanla kalır; alan dönünce yerine oturur
+    const kayY = () => kok.style.getPropertyValue("--kay"); ta.focus(); V.height = 500; V.offsetTop = 300; V.dispatchEvent(new Event("resize")); await bekle(120); const K = [kayY()];
+    ta.blur(); V.height = 844; V.offsetTop = 120; await bekle(120); K.push(kayY()); V.offsetTop = 0; await bekle(300); K.push(kayY() + kok.classList.contains("kaymis"));
+    bak("iPhone uygulaması: klavye kapanırken başlık yerinden kopmaz, kapanınca yerine oturur", K.join() === "300px,120px,0pxfalse", K.join()); t.w.close();
   });
   /* Hesap değişimi ve eskiyen kayıt (24 Aralık 2026: "yeni hesap + eski abonelik" hiç denenmemişti). Her durum gerçek akışla: kilit, avatar ve jeton hep o anki hesabındır */
   bolum(16, async () => { if (katVar) {
@@ -1955,6 +1959,8 @@ const kizErkekVeri = () => {
     bak("AI: ürünlerin altındaki “Parça ekle”den seçilen parça kombine girer, pencere kapanır", t.d.querySelectorAll(".pano .ks").length === say + 1 && !t.d.querySelector("#sheet"), ad + " " + say + " > " + t.d.querySelectorAll(".pano .ks").length);
     const ad2 = t.w.DIPBU_TEST.ai.durum().kb.slotlar.map(x => x.pc.arama).join(); await tik('.pano .ks-cik[data-kssil="' + say + '"]', 500); await t.durul();
     const cikti = t.d.querySelectorAll(".pano .ks").length === say, gb = t.d.querySelector("#toast .toast-geri"); if (gb) gb.click(); await bekle(400); await t.durul();
+    { const ts = t.d.getElementById("toast"), n1 = t.d.querySelectorAll(".pano .ks").length; await tik('.pano .ks-cik[data-kssil="' + say + '"]', 5150); const g2 = ts.querySelector(".toast-geri"), solan = ts.classList.contains("eylem") && !ts.classList.contains("show"); if (g2) g2.click(); await bekle(400); await t.durul();
+      bak("AI: “Geri al” solarken basılırsa da geri alır", solan && t.d.querySelectorAll(".pano .ks").length === n1, solan + " " + t.d.querySelectorAll(".pano .ks").length + "/" + n1); }
     bak("AI: fotoğraftaki çarpı parçayı hemen çıkarır, “Geri al” yerine koyar", cikti && !!gb && t.w.DIPBU_TEST.ai.durum().kb.slotlar.map(x => x.pc.arama).join() === ad2, cikti + " " + ad2);
     await tik('.pano .ks-cik[data-kssil="' + say + '"]', 500); await t.durul(); }
   await tik('.pano .ks-cik[data-kssil="' + n0 + '"]', 500); await t.durul();
