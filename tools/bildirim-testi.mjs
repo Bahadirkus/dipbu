@@ -125,7 +125,7 @@ try {
     const dene = async (kok, parola) => { const o = {}; for (const [yol, g] of hepsi) { const r = await fetch(kok + yol, { method: g ? "POST" : "GET", headers: Object.assign({ origin: KOKEN, "content-type": "application/json" }, parola ? { "x-dipbu-yonetim": parola } : {}), body: g ? JSON.stringify(g) : undefined }); o[yol] = r.status; await r.text(); } return o; };
     const hep403 = o => Object.keys(o).length === hepsi.length && Object.values(o).every(x => x === 403);
     const hk = [await dene(URL_, ""), await dene(URL_, "Eski-parola-artik-gecersiz-1")];
-    bak("parola: " + hakUc.map(u => "/hak/yonetim/" + u).join(", ") + " da kimliksiz ve eski parolayla 403", hakUc.join() === "ayar,fiyat,genel,genelayar,gk,gkred,hediye,kod,koddurum,kodtakip,magaza,magazalar,ozet,uye,uyegeri,uyejeton,uyeplus" && hk.every(hep403), hk);
+    bak("parola: " + hakUc.map(u => "/hak/yonetim/" + u).join(", ") + " da kimliksiz ve eski parolayla 403", hakUc.join() === "ayar,fiyat,genel,genelayar,gk,gkred,hediye,kod,koddurum,kodoran,kodtakip,magaza,magazalar,ozet,uye,uyegeri,uyejeton,uyeplus" && hk.every(hep403), hk);
     for (const [ad, ek] of [["gizli değişken yok", {}], ["gizli değişken boş", { YONETIM_PAROLA_OZETI: "" }], ["gizli değişken yok, eski YONETIM_OZETI duruyor", { YONETIM_OZETI: ESKI_OZET }], ["gizli değişkene eski biçimde özet yazılmış", { YONETIM_PAROLA_OZETI: ESKI_OZET }], ["gizli değişkene özet yerine parola yazılmış", { YONETIM_PAROLA_OZETI: PAROLA }]]) {
       const m2 = new MF.Miniflare(secenek(ek)), k = String(await m2.ready).replace(/\/$/, ""), s1 = await dene(k, PAROLA), s2 = await dene(k, ""), sg = await (await fetch(k + "/saglik")).json(); await m2.dispose();
       bak("parola: " + ad + " → doğru parolayla da kimliksiz de " + hepsi.length + " ucun hepsi 403, /saglik kapalı der", hep403(s1) && hep403(s2) && sg.yonetim.acik === false, [s1, sg.yonetim]);
@@ -145,7 +145,7 @@ try {
         return { m, is, gir: (kod, c) => is("POST", "/hak/davet", { kod }, c), durum: c => is("GET", "/hak/durum", null, c), sag: async () => (await (await fetch(k + "/saglik")).json()).kod }; };
       const x = await kur({ no: 1, YONETIM_PAROLA_OZETI: OZET, INCELEME_KOD_OZETI: I, TEST_KOD_OZETI: S });
       const i1 = await x.gir(INC.toLowerCase(), "incelemeci"), s1 = await x.gir(" " + TST + " ", "testci"), y1 = await x.gir("YANLIS-KOD-1234567890"), k1 = await x.gir("AYSE");
-      await x.is("POST", "/hak/yonetim/kod", { ad: "Ayşe", jeton: 20 }); const kay = (await x.is("GET", "/hak/yonetim/ozet")).j.kodlar.some(e => e.kod === "AYSE");
+      await x.is("POST", "/hak/yonetim/kod", { ad: "Ayşe", jeton: 20, oran: 20 }); const kay = (await x.is("GET", "/hak/yonetim/ozet")).j.kodlar.some(e => e.kod === "AYSE");
       bak("kod: yeni inceleme kodu 30 gün Plus, yeni deneme kodu sınırsız jeton açar (küçük harf ve boşluk sorun değil)", i1.st === 200 && i1.j.plus && i1.j.gun === 30 && s1.st === 200 && s1.j.sinirsiz === true && (await x.sag()).inceleme && (await x.sag()).deneme, [i1, s1]);
       bak("kod: yanlış uzun kod ve sıradan kupon hak açmaz, kupon akışı değişmedi (üye ol)", y1.st === 401 && y1.j.giris && k1.st === 401 && k1.j.giris && kay, [y1, k1]);
       const once = [(await x.durum("incelemeci")).j, (await x.durum("testci")).j]; await x.m.dispose(); let no = 2;
