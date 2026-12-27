@@ -737,15 +737,19 @@ export class Defter extends DurableObject {
      jeton) hesaplanır; Plus şartı ve süre sınırı yok. Bağlantıyla gelmeden ya da kodu girmeden önceki satın alma sayılmaz (kod_bas; 27 Aralık 2026 öncesinde bağlananlarda boş: hepsi sayılır). Tutar üyenin ödediğidir (KDV dahil, mağaza kesintisi düşülmez). Yalnızca gerçek gelir: test, iade, ücretsiz
      dönem ve TL dışı satış girmez. Her harcamaya o gün geçerli yüzde uygulanır; yüzde değişince eski kazanç değişmez. */
   _kodGelir() {
-    const o = {}, kodu = {}, kisi = {}, oranlar = {}; for (const h of this._q("SELECT kim, kod, kod_bas FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h;
+    const o = {}, kodu = {}, kisi = {}, oranlar = {}, dene = {}; for (const h of this._q("SELECT kim, kod, kod_bas FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h;
     for (const x of this._q("SELECT kod, t, oran FROM kod_oran ORDER BY t, rowid")) (oranlar[x.kod] = oranlar[x.kod] || []).push(x);
-    for (const s of this._satislar()) if (kodu[s.kim] && s.t >= (kodu[s.kim].kod_bas || 0) && s.gelir && s.para === "TRY") (kisi[s.kim] = kisi[s.kim] || []).push(s);
+    for (const s of this._satislar()) {
+      if (!kodu[s.kim] || s.t < (kodu[s.kim].kod_bas || 0)) continue;
+      if (s.test && !s.iade) { const y = dene[kodu[s.kim].kod] = dene[kodu[s.kim].kod] || { n: 0, tutar: 0 }; y.n++; if (s.para === "TRY") y.tutar += s.tutar; }   // yalnız yönetimde görünür; komisyona ve influencer sayfasına girmez
+      if (s.gelir && s.para === "TRY") (kisi[s.kim] = kisi[s.kim] || []).push(s);
+    }
     for (const [kim, l] of Object.entries(kisi)) {
       const k = kodu[kim].kod, x = o[k] || (o[k] = { alan: 0, harcama: 0, gelir: 0 }), O = oranlar[k] || []; x.alan++;
       for (const s of l) { const g = O.filter(y => y.t <= s.t).pop() || O[0]; x.harcama += s.tutar; x.gelir += s.tutar * (g ? g.oran : KOMISYON) / 100; }
     }
     const y2 = n => Math.round(n * 100) / 100;
-    return kod => { const x = o[kod] || { alan: 0, harcama: 0, gelir: 0 }, O = oranlar[kod] || [], oran = O.length ? O[O.length - 1].oran : KOMISYON; return { alan: x.alan, harcama: y2(x.harcama), gelir: y2(x.gelir), oran, degisti: O.length > 1 }; };
+    return kod => { const x = o[kod] || { alan: 0, harcama: 0, gelir: 0 }, O = oranlar[kod] || [], oran = O.length ? O[O.length - 1].oran : KOMISYON; return { alan: x.alan, harcama: y2(x.harcama), gelir: y2(x.gelir), oran, degisti: O.length > 1, test: dene[kod] ? { n: dene[kod].n, tutar: y2(dene[kod].tutar) } : null }; };
   }
   ayarYaz(ad, deger) { this._q("INSERT OR REPLACE INTO ayar (ad, deger) VALUES (?, ?)", ad, String(deger)); return this._ayar(ad); }
   ayarOku(ad) { return this._ayar(ad); }

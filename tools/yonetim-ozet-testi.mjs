@@ -235,6 +235,7 @@ try {
     APPLE["710010"] = { transactionId: "710010", productId: "plus_aylik", price: 99990, expiresDate: son }; APPLE["2000000123456799"] = { sandbox: 1, transactionId: "2000000123456799", productId: "plus_yillik", price: 699990, expiresDate: son };
     await satis(C, "ios", "plus_yillik", "2000000123456799"); await satis(C, "ios", "plus_aylik", "710010"); const kd = (await yon("ozet")).j.kodlar.find(k => k.kod === "AYSE");
     bak("influencer payı: test satın alması paya girmez", kd.harcama === 99.99 && kd.gelir === 20 && kd.oran === 20, kd);
+    { const tt = (await api("POST", "/hak/takip", { a: kd.takip })).j; bak("Kodlar: test ödemesi yönetimde ayrı görünür, influencer sayfasına gitmez", kd.test && kd.test.n >= 1 && !("test" in tt) && tt.harcama === 99.99, [kd.test, tt]); }
     { // Pay süresiz (27 Aralık 2026) ve influencer'ın takip bağlantısı: iki sayı, başka hiçbir şey; kapatılınca açılmaz
       await sql("UPDATE hesap SET kod_at = kod_at - ? WHERE kim = ?", 400 * GUN, C.kim); const L = (await yon("ozet")).j.kodlar, K = k => L.find(x => x.kod === k), uz = K("AYSE");
       bak("influencer payı: süre sınırı yok, kuponu 400 gün önce kullananın bugünkü ödemesi de girer", uz.gelir === 20 && uz.alan === 1, uz);

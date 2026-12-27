@@ -344,7 +344,7 @@
             '<dl><dt>Kupon bağlantısı</dt><dd><span class="kodlink">dipbu.app/k/' + kod + "</span> " + kop("https://dipbu.app/k/" + k.kod, "Kupon bağlantısını kopyala") + "</dd>" +
             '<dt>Influencer\'ın sayfası</dt><dd>' + (k.takip ? kop("https://dipbu.app/takip#" + k.takip, "Influencer sayfasının bağlantısını kopyala") + " " : "") + '<button class="btn line mini" data-takip="' + kod + '" data-kapali="' + (k.takip ? 1 : 0) + '">' + (k.takip ? "Kapat" : "Yeni bağlantı") + "</button></dd>" +
             '<dt><label for="oran_' + kod + '">Komisyon %</label></dt><dd><input id="oran_' + kod + '" class="oran" inputmode="decimal" maxlength="5" value="' + y + '"> <button class="btn line mini" data-oran="' + kod + '">Değiştir</button></dd></dl><p class="hata" id="ohata_' + kod + '" role="alert"></p>' +
-            '<p class="alt">Bağlantıya tıklama ' + sayi(k.tik) + " · 7 gün sonra dönen " + sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : "") + " · üyeye verilen jeton " + sayi(k.jeton) + "</p></section>";
+            '<p class="alt">Bağlantıya tıklama ' + sayi(k.tik) + " · 7 gün sonra dönen " + sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : "") + " · üyeye verilen jeton " + sayi(k.jeton) + (k.test ? "<br>Test ödemesi (toplama girmez): " + sayi(k.test.n) + " · " + tl(k.test.tutar) : "") + "</p></section>";
         }).join("") : '<p class="not">Henüz influencer kuponu yok.</p>');
     },
     test: function () {
