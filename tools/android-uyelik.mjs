@@ -46,13 +46,29 @@ export async function uyelik({ p, ok, ekran, bekle, kadar, dokun, git, say, kap,
     await cikis(); await git("#/"); await kadar(() => say("#bil-ilk"), 6000); await kap(); await urunAc(); d = await dugme(); await dokun(p, KEN); await bekle(2000); t = await sayfa(); await ekran("95-girissiz-kendinde"); ok("281 girişsiz: Kendinde gör üye ol ekranını açar", /Üye ol, ücretsiz jetonunu al/.test(t) && !/Plus/.test(t) && !PZT.test(t) && !/Plus/.test(d), d + " · " + t.slice(0, 200)); await kap();
     await durum({ jeton: 3, plus: false, dolu: false, veri: { kisiler: kisi(0) }, surum: 60 }); await giris();
   };
+  // 281: fiyat gelene kadar "…" değil parlayan boşluk; mağaza yanıt vermezse "Yeniden dene"; satın almaya basınca düğmede halka, ikinci basış sayılmaz. Satın alma vazgeçilerek biter, hiçbir ürün alınmaz
+  const yukleniyor = async () => {
+    const S = "Capacitor.Plugins.DipbuSatin", boy = () => p.js("(document.querySelector('#sheet .jt-s')||{offsetHeight:0}).offsetHeight"), bos = () => p.js("document.querySelectorAll('#sheet .fy-b:not(.fy-alt)').length"), donen = () => p.js("JSON.stringify([...document.querySelectorAll('#sheet .aliniyor')].map(b=>(b.dataset.satin||'plus')+':'+b.getAttribute('aria-busy')))"), alinan = () => p.js("window.__al.length");
+    const fiyatlar = J({ urunler: Object.keys(FIYAT).map(u => ({ urun: u, fiyat: FIYAT[u] })) }), ac = async () => { await git("#/profil"); await dokun(p, "#app [data-jeton]"); await kadar(() => say("#sheet .jt-s"), 8000); await bekle(900); };
+    await yenile(); await play(null); await p.js(`void(${S}.urunler=()=>new Promise(r=>{window.__fc=()=>r(${fiyatlar})}))`); await ac();
+    let t = await sayfa(); const b1 = await bos(), h1 = await boy(); await ekran("96-fiyat-yukleniyor"); await p.js("void __fc()"); await kadar(async () => /777,77/.test(await sayfa()), 6000); await bekle(500); const h2 = await boy(), t2 = await sayfa(); await ekran("96b-fiyat-geldi");
+    ok("281 satın alma: fiyat gelene kadar yeri yükleniyor, gelince ekran zıplamaz", b1 >= 5 && !/…|₺/.test(t.split("Fiyatlara")[0]) && !await bos() && Object.values(FIYAT).every(x => t2.includes(x.slice(1))) && Math.abs(h1 - h2) <= 4, "boşluk " + b1 + " · boy " + h1 + " → " + h2); await kap();
+    await yenile(); await play(null); await p.js(`void(${S}.urunler=()=>new Promise(()=>{}))`); await ac(); await kadar(() => say("#sheet [data-fiyat-yeni]"), 14000); t = await sayfa(); await ekran("96c-fiyat-alinamadi"); await p.js(`void(${S}.urunler=async()=>(${fiyatlar}))`); await dokun(p, "#sheet [data-fiyat-yeni]"); await kadar(async () => /777,77/.test(await sayfa()), 6000); t2 = await sayfa();
+    ok("281 satın alma: mağaza yanıt vermezse söyler, Yeniden dene ile fiyat gelir", /Fiyatlar alınamadı/.test(t) && /777,77/.test(t2) && !/alınamadı/.test(t2), t.slice(0, 160));
+    await p.js(`void(${S}.satinAl=x=>{window.__al.push(x.urun);return new Promise((_,r)=>{window.__vaz=()=>r(new Error("iptal"))})})`);
+    for (const [q, ad] of [["#sheet [data-plus-al]", "plus"], ["#sheet [data-satin=jeton_40]", "jeton_40"]]) {
+      const n0 = await alinan(); await dokun(p, q); await bekle(500); const d1 = await donen(); await ekran("97-satin-" + ad); await kadar(async () => await alinan() > n0, 15000); await dokun(p, "#sheet [data-satin=jeton_60]"); await bekle(800); const n1 = await alinan(), d2 = await donen(); await p.js("window.__tst='';void __vaz()"); await bekle(1500); const d3 = await donen(), ts = await toast();
+      ok("281 satın alma (" + ad + "): halka döner, ikinci basış sayılmaz, vazgeçince kalkar", d1 === J([ad + ":true"]) && d2 === d1 && n1 === n0 + 1 && d3 === "[]" && /Satın alma yapılmadı/.test(ts), [d1, d2, d3, "istek " + (n1 - n0), ts].join(" · "));
+    }
+    await kap(); await yenile(); await play(null);
+  };
   await p.js("localStorage.setItem('__yedek',JSON.stringify(Object.assign({},localStorage)));localStorage.removeItem('ir-uye');localStorage.removeItem('ir-hak');sessionStorage.removeItem('__sh')"); const yedek = await p.js("localStorage.getItem('__yedek')");
   try {
     await p.js("['ir-addr','ir-kisiler','ir-fav','ir-like','ir-likep','ir-kombinler','ir-sohbet','ir-ai','ir-cart','ir-foto-izin','__yedek'].forEach(k=>localStorage.removeItem(k))"); await yenile();
 
     // Yeni hesap: haftalık 3 jeton, Plus kapalı
     await durum({ jeton: 3, plus: false, veri: { kisiler: [{ id: "kdeneme", ad: "Deniz", k: "kadin", g: ["M"], a: ["38"], c: [], m: [] }] }, surum: 2 }); await play(null); ok("yeni hesap: girilir", await giris()); let t = await jeton(); await ekran("70-yeni-jeton");
-    ok("yeni hesap: 3 jeton, Plus satılır, Play'in fiyatı yazar", /3 jeton/.test(t) && !/Her pazartesi/.test(t) && /Plus'a geç/.test(t) && !/Mevcut paket|üyesisin/.test(t) && Object.values(FIYAT).every(x => t.includes(x.slice(1))), t.slice(0, 420)); await kap(); await ucretsiz(); await gez("yeni hesap");
+    ok("yeni hesap: 3 jeton, Plus satılır, Play'in fiyatı yazar", /3 jeton/.test(t) && !/Her pazartesi/.test(t) && /Plus'a geç/.test(t) && !/Mevcut paket|üyesisin/.test(t) && Object.values(FIYAT).every(x => t.includes(x.slice(1))), t.slice(0, 420)); await kap(); await ucretsiz(); await yukleniyor(); await gez("yeni hesap");
 
     // 0 jeton: Mankende gör satın alma ekranını açar
     await durum({ jeton: 0 }); await p.js("void DIPBU_TEST.hak.aktif&&0"); await yenile(); await play(null); await kadar(async () => /\b0\b/.test(await p.js("JSON.stringify((DIPBU_TEST.hak.durum()||{}).manken||{}).match(/\"kalan\":(\\d+)/)[1]")), 15000);

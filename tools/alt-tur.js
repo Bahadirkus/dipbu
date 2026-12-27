@@ -108,7 +108,7 @@ const ALT = {
     ["saten", "Saten", /\bsaten\b/]] },
   elbise: { l: [
     ["tulum", "Tulum & salopet", /\b(tulum|salopet)\b/],
-    ["etek", "Etek", /\b(etek|etegi)\b(?! detayli)/],
+    ["etek", "Etek", /\b(etek|etegi)\b(?! (detayli|uc))/],
     ["abiye", "Abiye", /\b(abiye|payetli)\b/],
     ["gomlek", "Gömlek elbise", /\bgomlek elbise\b/],
     ["mini", "Mini elbise", /\bmini\b(?! (desenli|astarli))/],

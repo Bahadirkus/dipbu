@@ -3,7 +3,7 @@
    adresinde, en az EN_AZ_BEDEN beden (çanta, kemer hariç), fiyatı son TAZE_SAAT içinde okunmuş mağaza, son 7 günde kullanılmamış ürün.
    Kombinde en çok bir desenli parça ve en çok bir canlı renk olur; toplam enCokTL'yi aşmaz. Tutmayan tarif hiç kurulmaz. */
 "use strict";
-const KAZAK_OLMAZ = /\b(panco|pelerin|yarasa|3 4|crop|kolsuz|kisa kol|kisa kollu|askili|kisa|kayik|krose|straplez|yelek|suveter|payetli|tasli)\b/;
+const KAZAK_OLMAZ = /\b(panco|pelerin|yarasa|3 4|crop|kolsuz|kisa kol|kisa kollu|askili|kisa|kayik|krose|straplez|yelek|suveter|payetli|tasli|dugmeli|degaje)\b/;   // düğmeli, degaje: 27 Aralık 2026 mankeninde kazağın düğmeleri çizilmedi
 /* Rengin sağlaması: mağazanın renk alanı kaba olabiliyor (Koton'da antrasit "siyah", taş "gri" geliyor; "gri palto" diye bej palto çıkmıştı).
    Renk, ürünün adındaki ya da adresindeki renk sözüyle de aynı olmalı; adı da adresi de renk söylemeyen ürünün rengi doğrulanamaz, seçilmez. */
 const RENK_SOZ = { siyah: /\b(siyah|black)\b/, beyaz: /\b(beyaz|ekru|krem|krema|kirik beyaz|fildisi|optik)\b/, gri: /\b(gri|antrasit|fume|grimelanj)\b/, lacivert: /\b(lacivert|navy|indigo)\b/, mavi: /\b(mavi|indigo|saks|turkuaz|petrol|kobalt|denim)\b/,
@@ -70,9 +70,9 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
       if (y && (!en || p.f - y.f > en.p.f - en.y.f)) en = { p, y }; }
     if (!en) break; secim[secim.indexOf(en.p)] = Object.assign(en.y, { _l: en.p._l, _et: en.p._et });
   }
-  /* Hedef hâlâ tutmuyorsa trendi taşımayan kaban/mont çıkar (kazak, alt ve ayakkabı kalır); hava 9 derecenin altındaysa ancak 5.000 TL aşılıyorsa çıkar (Bahadir, 27 Aralık 2026:
-     kombinler 2-3 bin TL olsun, 5.000 TL aşılmasın; kaban ile bot tek başına 3.200 TL'den başlıyor) */
-  if (top() > (hava && hava.ust < 9 ? enCokTL : hedefTL)) { const i = parca.findIndex(q => q[0] === "mont" && q[3] && !q[3].t), sicak = parca.some(q => q[0] === "triko" || q[0] === "sweat" || q[0] === "gomlek"); if (i >= 0 && sicak && secim.length > 3) secim.splice(i, 1); }
+  /* Hedef hâlâ tutmuyorsa trendi taşımayan kaban/mont çıkar, hava soğuk olsa da (kazak, alt ve ayakkabı kalır). Bahadir, 27 Aralık 2026: kombinler 2-3 bin TL olsun,
+     5.000 TL aşılmasın; mont kombini tek başına 1.500 TL pahalılaştırıyordu */
+  if (top() > hedefTL) { const i = parca.findIndex(q => q[0] === "mont" && q[3] && !q[3].t), sicak = parca.some(q => q[0] === "triko" || q[0] === "sweat" || q[0] === "gomlek"); if (i >= 0 && sicak && secim.length > 3) secim.splice(i, 1); }
   if (top() > enCokTL || desen > 1 || canli > 1) return { eksik: "bütçe " + top() };
   secim.forEach(p => { delete p._l; });
   return { cins, gun, baslik: A.r.baslik, k: A.r.o === "sik" ? "sik" : "gunluk", ortam: A.r.o || "gunluk", stil: "", moda: A.s.ad.charAt(0).toLocaleUpperCase("tr-TR") + A.s.ad.slice(1), modaCumle: A.r.moda, trend: A.s.id, tarif: A.i, parcalar: secim.map(p => { p.pc = { kategori: p.pc.kategori, arama: p._et ? p._et + " " + p.pc.arama.replace(/^\S+ /, "") : p.pc.arama, renk: p.pc.renk, yok: "", o: p.pc.o === undefined ? null : p.pc.o, m: p.pc.m, sade: 0, ana: true }; delete p._et; return p; }) };

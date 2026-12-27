@@ -14,6 +14,8 @@ const C = (ad, x, bekle) => es("kimin için: " + ad, (S.genderOf(S.cinsiyetYaz(O
 K("Kadın Kısa Kaban Kaşe Uzun Kollu Kruvaze Kemerli", "KADIN > Giyim > Mont", "mont");
 K("Kadın Uzun Pelerinli Kaşe Kaban Kuşak Kemer Detaylı Düğmeli Uzun Kollu", "KADIN > Giyim > Kaban", "mont");
 K("Kadın Midi Boy Kalem Etek Kemer Detaylı", "KADIN > Giyim > Etek", "elbise");
+// "Etek ucu" giysinin alt kenarıdır, etek değildir (M&S üstü kombinde etek diye çıkıyordu, 27 Aralık 2026)
+K("Dalgalı Etek Uçlu Üst", "Kadın > Elbise", "bluz"); K("Dalgalı Etek Uçlu Üst", "", "bluz"); K("Kadın Etek Ucu Balon Kesim Sırt Dekolteli Halter Yaka Pötikare Desenli Bluz", "", "bluz"); K("Kadın Paraşüt Elbise Halter Yaka Etek Ucu Büzgülü Cepli Batik Desenli", "", "elbise");
 K("Erkek Bebek Fermuarlı Kapüşonlu Şişme Mont Cep İçi Polarlı Uzun Kollu", "BEBEK > ERKEK BEBEK > Mont", "mont");
 K("Pilot Şapka Polar Detaylı Kulak Kapaklı", "ÇOCUK > ERKEK ÇOCUK > Şapka", "aksesuar");
 K("Kadın Şardonlu Crop Sweat Korse Detaylı", "KADIN > Giyim > Sweatshirt", "sweat");
