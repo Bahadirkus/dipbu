@@ -891,7 +891,7 @@ export class Defter extends DurableObject {
     for (const r of this._q("SELECT o.kim, COUNT(*) n, MAX(COALESCE(h.sinirsiz, 0)) s FROM olay o LEFT JOIN hesap h ON h.kim = o.kim WHERE o.ad = 'manken' AND o.t < ? AND o.kim LIKE 'u:%' GROUP BY o.kim", BAS)) { const k = kisi(r.kim); k.mankende += r.n; k.usd += r.n * GECMIS_USD; if (!r.s) k.jeton += r.n; }
     for (const s of satis) if (s.kim.startsWith("u:")) kisi(s.kim).satis.push(s);
     const uyeler = (await this.numaraVer(this.uyeListe())).map(r => { const k = kisi(r.kim), G = gelir(k.satis);
-      return Object.assign(r, { odenen: G.brut, diger: G.diger, test: G.test, tuketilen: k.jeton, mankende: k.mankende, kendinde: k.kendinde, avatar: k.avatar, usd: r6(k.usd), bedelsiz: !!r.plus && !k.satis.some(s => s.gelir && s.plus) }); });
+      return Object.assign(r, { odenen: G.brut, diger: G.diger, test: G.test, testTL: Math.round(k.satis.reduce((a, s) => a + (s.test && s.para === "TRY" ? s.tutar : 0), 0) * 100) / 100, tuketilen: k.jeton, mankende: k.mankende, kendinde: k.kendinde, avatar: k.avatar, usd: r6(k.usd), bedelsiz: !!r.plus && !k.satis.some(s => s.gelir && s.plus) }); });
     return { at: t, bas: BAS, bildir: this._bildirOzet(t), ayar: A, anlik: this.anlikDurum(t), fiyatlar: this._fiyatOzet(satis, t), uye: uyeler.length, plus: uyeler.filter(u => u.plus).length, plusBedelsiz: uyeler.filter(u => u.bedelsiz).length,
       donem: { bugun: donem(g(0)), hafta: donem(g(6)), ay: donem(g(29)), tumu: donem("") }, uyeler };
   }
@@ -1116,7 +1116,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         o.fiyatMagaza = await fiyatAnahtar(env, D); o.fiyatGoogle = await fiyatAnahtar(env, D, "google"); o.googleSatis = await googleSatisOku(env, D);   // api/magaza-fiyat.js
         o.izleme = await izlemeOzet(D);   // api/izleme.js
         return cevap(Object.assign(o, { uyeler: o.uyeler.map(r => ({ no: r.no, saglayici: r.saglayici || r.kim.slice(2).split(":")[0], kupon: r.kod || "", bakiye: (r.jeton || 0) + (r.hediye || 0), eposta: r.eposta || "", ad: r.ad || "", olusturma: r.olusturma || 0, son: r.son || 0, plus: !!r.plus, plusBitis: r.plus_bitis || 0, bedelsiz: r.bedelsiz, inceleme: !!r.inceleme_hesap, sinirsiz: !!r.sinirsiz,
-          odenen: r.odenen, diger: r.diger, test: r.test, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
+          odenen: r.odenen, diger: r.diger, test: r.test, testTL: r.testTL, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
       }
       if (yol === "/hak/yonetim/uyeler" && req.method === "GET") {
         const liste = await D.uyeListe();

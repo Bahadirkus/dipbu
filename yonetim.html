@@ -450,7 +450,7 @@
     var l = uyeSuz(), n = G.uyeler.length;
     $("uyeTablo").innerHTML = '<p class="alt" style="margin-bottom:8px">' + sayi(l.length) + (l.length !== n ? " / " + sayi(n) : "") + " üye</p>" +
       tablo(["Üye", "Üyelik", "Kayıt", "Son geliş", "Kalan jeton", "Görsel", "Ödediği", "Bize maliyeti"], l.slice(0, UN).map(function (u) {
-        var r = ['<button class="ad">' + (u.eposta ? esc(u.eposta) : "e-posta yok") + "<small>" + esc(u.ad || "–") + "</small></button>", rozetler(u), kisaGun(u.olusturma), tarih(u.son), u.sinirsiz ? "Sınırsız" : sayi(u.bakiye), sayi(gorsel(u)), tl(u.odenen) + (diger(u.diger) ? " + " + diger(u.diger) : ""), G.ayar.kur ? tl(u.usd * G.ayar.kur) : usd(u.usd)];
+        var r = ['<button class="ad">' + (u.eposta ? esc(u.eposta) : "e-posta yok") + "<small>" + esc(u.ad || "–") + "</small></button>", rozetler(u), kisaGun(u.olusturma), tarih(u.son), u.sinirsiz ? "Sınırsız" : sayi(u.bakiye), sayi(gorsel(u)), (!u.odenen && !diger(u.diger) && u.test ? "" : tl(u.odenen) + (diger(u.diger) ? " + " + diger(u.diger) : "")) + (u.test ? (u.odenen || diger(u.diger) ? "<br>" : "") + "Test " + tl(u.testTL) : ""), G.ayar.kur ? tl(u.usd * G.ayar.kur) : usd(u.usd)];
         r.ek = ' data-uye="' + esc(u.no) + '"'; return r;
       }), "Üye bulunamadı.", [1]) + (l.length > UN ? '<p style="margin:10px 0 0"><button class="btn line mini" id="dahaUye">100 üye daha göster</button></p>' : "");
   }
