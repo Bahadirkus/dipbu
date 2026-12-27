@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-27T05:50", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-27T12:26", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/yesil-erkek-pantolon-p-363693": {"im":["D25219.D388.H527-1-251017074932387.jpg","D25219.D388.H527-2-251017074932498.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-sneaker-yujen2-p-378643": {"im":["FMJYU2.FAL12.BLACK-1-260327010032584.jpg","FMJYU2.FAL12.BLACK-2-260327010033737.jpg"]},
   "https://www.jeanslab.com/bej-kadin-kapitone-ceket-p-389029": {"im":["W6YL16.W2891.C1C2-1-260807010102600.jpg","W6YL16.W2891.C1C2-2-260807010102727.jpg"]},
@@ -54,7 +54,6 @@
   "https://www.jeanslab.com/siyah-kapusonlu-kadin-sisme-mont-p-336583": {"im":["V4YL04.WF3X0.JBLK-1-241121105844279.jpg","V4YL04.WF3X0.JBLK-2-241121105844366.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-kadin-sisme-mont-p-368052": {"im":["V5BL11.WGYC2.JBLK-1-260911154921390.jpg","V5BL11.WGYC2.JBLK-2-260911154921541.jpg"]},
   "https://www.jeanslab.com/siyah-kapusonlu-erkek-sisme-mont-p-368148": {"im":["Z5BL17.WO06I.JBLK-1-251002134048023.jpg","Z5BL17.WO06I.JBLK-2-251002134048137.jpg"]},
-  "https://www.jeanslab.com/koyu-kahve-kadin-yapay-kurk-mont-p-371545": {"im":["W0BL0N.WDCH0.A11R-1-260911154923721.jpg","W0BL0N.WDCH0.A11R-2-260911154923853.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-erkek-t-shirt-p-374447": {"im":["Z6RI16.I3Z14.JBLK-1-260106102620013.jpg","Z6RI16.I3Z14.JBLK-2-260106102620073.jpg"]},
   "https://www.jeanslab.com/bej-kirmizi-cizgili-kiz-cocuk-elbise-p-386935": {"im":["A6BK07.Z1317.SM4R-1-261031010022674.jpg","A6BK07.Z1317.SM4R-2-261031010022802.jpg"]},
   "https://www.jeanslab.com/siyah-kadin-bot-ficki-p-387070": {"im":["FLFFIC.ELE10.BLKBR-1-260903010024167.jpg","FLFFIC.ELE10.BLKBR-2-260903010024266.jpg"]},
@@ -166,6 +165,7 @@
   "https://www.jeanslab.com/beyaz-baskili-kadin-t-shirt-p-345354": {"im":["V4YI21.KCDH1.G011-1-250103153704136.jpg","V4YI21.KCDH1.G011-2-250103153704215.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-kadin-t-shirt-p-361414": {"im":["V4YI09.J1314.JBLK-1-250804154009383.jpg","V4YI09.J1314.JBLK-2-250804154009476.jpg"]},
   "https://www.jeanslab.com/koyu-kahve-kadin-sneaker-berrett2-p-362709": {"im":["FLFBRT.PEL12.BROWN-1-260911154847541.jpg","FLFBRT.PEL12.BROWN-2-260911154847620.jpg"]},
+  "https://www.jeanslab.com/koyu-kahve-kadin-yapay-kurk-mont-p-371545": {"im":["W0BL0N.WDCH0.A11R-1-260911154923721.jpg","W0BL0N.WDCH0.A11R-2-260911154923853.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-erkek-t-shirt-p-374443": {"im":["Z6RI16.I3Z14.G018-1-260106102619686.jpg","Z6RI16.I3Z14.G018-2-260106102619766.jpg"]},
   "https://www.jeanslab.com/ekru-bebek-elbise-p-386925": {"im":["A6BK06.Z1316.G012-1-260924104603674.jpg","A6BK06.Z1316.G012-2-260924104603798.jpg"]},
   "https://www.jeanslab.com/siyah-kadin-loafer-beliso-p-387211": {"im":["FLTBSO.LEA14.BLACK-1-260711010037016.jpg","FLTBSO.LEA14.BLACK-2-260711010037146.jpg"]},
