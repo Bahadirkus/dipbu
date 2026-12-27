@@ -55,7 +55,7 @@ bak("seçici: görselde zor çizilen parça (simli, çorap bot) gelmez", !kur(ha
 k = kur([U("mont", "Kapüşonlu Kaban", "siyah", 1200)].concat(havuz.slice(2))); bak("seçici: adı yalnız Kaban olan ürün (parka çıkabilir) yün kaban sayılmaz", !k.parcalar);
 k = kur(havuz, null, { ust: 19, yagis: 0 }, 10000); bak("seçici: hava ılıksa kaban eklenmez", k.parcalar && k.parcalar.length === 3 && !k.parcalar.some(p => p.p === "mont"));
 bak("seçici: dosya inerken beklenir", K.sec(A, W, Object.assign(T(havuz), { aday: () => null }), "kadin", "2026-12-26", bos(), null, 10000, 7500) === null);
-bak("seçici: görseli benzemeyen trend (leopar) kullanılmaz", !K.adaylar(S, [{ id: "hayvan-deseni", cins: "kadin", kaynaklar: [] }], "kadin", "2026-12-26", bos()).length);
-const sira = K.adaylar(S, [{ id: "bordo", cins: "kadin", kaynaklar: [] }, { id: "ekose", cins: "kadin", kaynaklar: [] }], "kadin", "2026-12-26", Object.assign(bos(), { trend: { bordo: 1 } }));
-bak("seçici: bu hafta kullanılan trend sona kalır", sira.length > 2 && sira[0].s.id === "ekose" && sira[sira.length - 1].s.id === "bordo");
+bak("seçici: görseli benzemeyen trend (leopar, ekose) kullanılmaz", !K.adaylar(S, [{ id: "ekose", cins: "kadin", kaynaklar: [] }], "kadin", "2026-12-26", bos()).length && !K.adaylar(S, [{ id: "hayvan-deseni", cins: "kadin", kaynaklar: [] }], "kadin", "2026-12-26", bos()).length);
+const sira = K.adaylar(S, [{ id: "bordo", cins: "kadin", kaynaklar: [] }, { id: "kadife", cins: "kadin", kaynaklar: [] }], "kadin", "2026-12-26", Object.assign(bos(), { trend: { bordo: 1 } }));
+bak("seçici: bu hafta kullanılan trend sona kalır", sira.length > 2 && sira[0].s.id === "kadife" && sira[sira.length - 1].s.id === "bordo");
 console.log(kalan ? kalan + "/" + n + " test kaldı" : n + " test geçti"); process.exit(kalan ? 1 : 0);
