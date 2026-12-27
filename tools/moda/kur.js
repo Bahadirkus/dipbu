@@ -19,7 +19,7 @@ const KOTU = /\b(yilbasi|noel|christmas|hamile|pijama|ev giyim|cocuk|kids|outlet
    hava: { ust: gün içi en yüksek sıcaklık, yagis } ya da null · Dönüş: kombin kaydı, null (dosya iniyor) ya da false (kurulamadı) */
 function adaylar(sozluk, trendler, cins, gun, kul) {
   const ay = +gun.slice(5, 7), T = new Map(trendler.filter(t => t.cins === cins).map(t => [t.id, t])), l = [];
-  for (const s of sozluk) { const t = T.get(s.id); if (!t || !s.ay.includes(ay)) continue;
+  for (const s of sozluk) { const t = T.get(s.id); if (!t || s.cizilmez || !s.ay.includes(ay)) continue;
     ((s.kur || {})[cins] || []).forEach((r, i) => l.push({ s, t, r, i, p: (kul.trend[s.id] || 0) * 100 + (kul.tarif[s.id + i] || 0) * 40 - Math.min(5, (t.kaynaklar || []).length) * 4 + (tohum(gun + cins + s.id + i) % 30) })); }
   return l.sort((a, b) => a.p - b.p);
 }
@@ -67,9 +67,9 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
       if (y && (!en || p.f - y.f > en.p.f - en.y.f)) en = { p, y }; }
     if (!en) break; secim[secim.indexOf(en.p)] = Object.assign(en.y, { _l: en.p._l, _et: en.p._et });
   }
-  /* Hedef hâlâ tutmuyorsa trendi taşımayan kaban/mont çıkar (kazak, alt ve ayakkabı kalır); hava 9 derecenin altındaysa çıkmaz (Bahadir, 27 Aralık 2026:
+  /* Hedef hâlâ tutmuyorsa trendi taşımayan kaban/mont çıkar (kazak, alt ve ayakkabı kalır); hava 9 derecenin altındaysa ancak 5.000 TL aşılıyorsa çıkar (Bahadir, 27 Aralık 2026:
      kombinler 2-3 bin TL olsun, 5.000 TL aşılmasın; kaban ile bot tek başına 3.200 TL'den başlıyor) */
-  if (top() > hedefTL && !(hava && hava.ust < 9)) { const i = parca.findIndex(q => q[0] === "mont" && q[3] && !q[3].t), sicak = parca.some(q => q[0] === "triko" || q[0] === "sweat" || q[0] === "gomlek"); if (i >= 0 && sicak && secim.length > 3) secim.splice(i, 1); }
+  if (top() > (hava && hava.ust < 9 ? enCokTL : hedefTL)) { const i = parca.findIndex(q => q[0] === "mont" && q[3] && !q[3].t), sicak = parca.some(q => q[0] === "triko" || q[0] === "sweat" || q[0] === "gomlek"); if (i >= 0 && sicak && secim.length > 3) secim.splice(i, 1); }
   if (top() > enCokTL || desen > 1 || canli > 1) return { eksik: "bütçe " + top() };
   secim.forEach(p => { delete p._l; });
   return { cins, gun, baslik: A.r.baslik, k: A.r.o === "sik" ? "sik" : "gunluk", ortam: A.r.o || "gunluk", stil: "", moda: A.s.ad.charAt(0).toLocaleUpperCase("tr-TR") + A.s.ad.slice(1), modaCumle: A.r.moda, trend: A.s.id, tarif: A.i, parcalar: secim.map(p => { p.pc = { kategori: p.pc.kategori, arama: p._et ? p._et + " " + p.pc.arama.replace(/^\S+ /, "") : p.pc.arama, renk: p.pc.renk, yok: "", o: p.pc.o === undefined ? null : p.pc.o, m: p.pc.m, sade: 0, ana: true }; delete p._et; return p; }) };

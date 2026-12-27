@@ -1,5 +1,6 @@
 /* Moda sözlüğü: günün kombininin dayanabileceği trendler. Hangisinin güncel olduğuna bu dosya karar vermez; tools/moda/oku.js her hafta moda
    dergilerinde arar, en az iki ayrı kaynakta geçen trend yürürlüğe girer (data/moda.json). Buradaki trendin kaynağı yoksa hiç kullanılmaz.
+   cizilmez: 1: görsel modeli bu trendi ürüne benzetemiyor (27 Aralık 2026: leopar pantolon zürafa desenli çizildi), günün kombininde kullanılmaz
    id · ad (cümlede geçen hâli) · tur · ay: Türkiye'de giyileceği aylar · soz: yazıda aranacak sözler (Türkçe ve İngilizce, küçük harf, aksansız)
    kur.kadin / kur.erkek: kombin tarifleri. baslik: kombinin kısa adı · moda: dayandığı trendi anlatan cümle · o: ortam · p: parçalar
    Parça: [kategori, aranan tür, izin verilen renkler (null: aranmaz), ek]. ek.t: trendi taşıyan parça · ek.ad: ürünün adında ya da adresinde
@@ -40,7 +41,7 @@ module.exports = [
     { baslik: "Kadife akşamı", moda: "Bu kış geceye giren kadife, koyu ve sade bir kombinde kullanıldı.", o: "sik", p: [kaban([S, "gri"]), kazak([S]), ["elbise", "etek", N.concat("kirmizi", "yesil"), { t: 1, ad: /kadife/, yok: /sort|mini/ }], cizme([S])] },
     { baslik: "Kadife ceket", moda: "Bu kış geceye giren kadife, cekette koyu parçalarla eşleşti.", o: "sik", p: [["ceket", "ceket", N.concat("kirmizi", "yesil"), { t: 1, ad: /kadife/, yok: /yelek|fitilli|crop|mucevher|asimetrik/ }], ["bluz", "bluz", [S, "beyaz"], { yok: /kolsuz|askili|crop/ }], kumas([S]), topuklu([S])] },
     { baslik: "Kadife elbise", moda: "Bu kışın gece kumaşı kadife, tek parça elbisede kabanla tamamlandı.", o: "sik", p: [["elbise", "elbise", N.concat("kirmizi", "yesil"), { t: 1, ad: /kadife/, yok: /mini|askili|kolsuz|straplez|halter|slip|dekolte|transparan/ }], kaban([S, "gri"]), topuklu([S]), canta([S])] }] } },
-  { id: "hayvan-deseni", ad: "hayvan deseni", tur: "desen", ay: KIS, soz: /\bleopar|\bzebra|hayvan desen|\bleopard|animal[- ]print|yilan deris/, kur: { kadin: [
+  { id: "hayvan-deseni", ad: "hayvan deseni", tur: "desen", ay: KIS, cizilmez: 1, soz: /\bleopar|\bzebra|hayvan desen|\bleopard|animal[- ]print|yilan deris/, kur: { kadin: [
     { baslik: "Leopar etek", moda: "Yeniden öne çıkan leopar deseni, tamamı siyah parçaların arasında tek desen olarak kullanıldı.", o: "sik", p: [kaban([S]), kazak([S]), ["elbise", "etek", null, { t: 1, ad: /leopar/, desen: 1, yok: /sort|mini/ }], cizme([S])] },
     { baslik: "Leopar pantolon", moda: "Yeniden öne çıkan leopar deseni, tamamı siyah parçaların arasında tek desen olarak kullanıldı.", o: "", p: [kaban([S]), kazak([S]), ["pantolon", "pantolon", null, { t: 1, ad: /leopar/, desen: 1, yok: /pijama|sort|tayt/ }], bot([S])] }] } },
   { id: "toz-pembe", ad: "toz pembe", tur: "renk", ay: KIS.concat(9), soz: /\btoz pembe|\bpudra pembe|baby pink|bebek pembe|powder pink|pink fever|dusty pink/, kur: { kadin: [

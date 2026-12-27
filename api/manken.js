@@ -32,7 +32,7 @@ import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
 import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
-import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi } from "./renk.js"; import { coz, kes, bolge } from "./kes.js";
+import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi, ayakKaydi } from "./renk.js"; import { coz, kes, bolge } from "./kes.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "15";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (15: önü açık hırka, sweatshirt, gömlek ve kürk yakada maske düzeldi; 14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
@@ -559,7 +559,7 @@ export class Manken extends DurableObject {
           // Ürünün modele giden panodaki hücresi ile görseldeki yeri; ölçülemezse karar modelin
           let cz; const renk = u => { try { if (u.rol === "ust" && l.some(y => y.rol === "dis" || y.rol === "ceket")) return false;
             if (!urunR.has(u)) { const p = P.findIndex(x => x.includes(u)), h = hucreYeri(panoB[p], P[p].length, P[p].indexOf(u), P[p].some(y => aksMi(y.rol))); urunR.set(u, kes(coz(h.b), h.x, h.y, h.w, h.h).px); }
-            return kaydi(renkOlc(urunR.get(u), bolge(cz || (cz = coz(veri)), yer(u.rol)).px, u.rol)); } catch (e) { return false; } };
+            cz = cz || coz(veri); return u.rol === "ayak" ? ayakKaydi(urunR.get(u), cz) : kaydi(renkOlc(urunR.get(u), bolge(cz, yer(u.rol)).px, u.rol)); } catch (e) { return false; } };
           const fark = await DEN.denetle(l, T, adres(veri, "image/jpeg"), yakin, sorgu, renk); if (!fark) { o.durum = "hata"; continue; }
           o.fark = fark; if (fark.length) { o.durum = "red"; continue; }
           await sakla(veri); return o;
