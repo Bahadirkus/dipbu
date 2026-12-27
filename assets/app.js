@@ -4251,7 +4251,7 @@
         jetonSatiri(true) + "</div></section>";
     }
     if (GIRIS_BEK && GIRIS_BEK.donus) return '<section class="section" style="margin-top:18px">' + secHead("Giriş yapılıyor…") + "</section>";   // aynı sekmede dönüş: giriş arkada sürüyor
-    return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap", "Üye ol: her pazartesi " + HAFTA_HAK + " ücretsiz jeton (1 jeton = 1 Mankende gör)") +
+    return '<section class="section" style="margin-top:18px">' + secHead("Giriş yap") +
       girisDugmeleri() +
       '<p class="note">İlk girişte üye olursun. Yalnızca adını ve e-posta adresini alırız.</p>' +
       (load("ir-davet", "") ? '<p class="note davet-not">Kuponun: <b>' + esc([load("ir-davet", ""), load("ir-davet2", "")].filter(Boolean).join(", ")) + "</b>. Üye olunca hesabına eklenir.</p>" : "") + kuponForm() +
@@ -4352,7 +4352,7 @@
     const plus = is === "kendinde" || is === "plus" || /^(urun|gk):/.test(is || "");   // Kendinde gör'den gelindi: ücretsiz jeton orada geçmez, söz edilmez
     GIRIS_IS = is || null;
     openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">' + (plus ? "Giriş yap" : "Üye ol, ücretsiz jetonunu al") + "</h2>" +
-      (plus ? "<p>Dipbu Plus üyesi olduğun hesapla gir.</p>" : "<p>Her pazartesi " + HAFTA_HAK + " ücretsiz jeton (1 jeton = 1 Mankende gör).</p>") + girisDugmeleri() +
+      (plus ? "<p>Dipbu Plus üyesi olduğun hesapla gir.</p>" : "") + girisDugmeleri() +
       '<button class="btn block ghost" data-close-sheet>Şimdi değil</button></div>');
     requestAnimationFrame(() => { const sh = document.querySelector("#sheet .sheet"); if (sh) { sh.tabIndex = -1; sh.focus(); } });   // ilk düğmede odak halkası olmasın
     track("signup_prompt", {});
@@ -4402,14 +4402,13 @@
      Plus'ın aylık 100'ü + eski davet hediyesi + satın alınan jeton. Arayüzde "hak" yazmaz; yalnızca jeton sayısı. */
   const jetonSay = H => H && H.manken && typeof H.manken.kalan === "number" ? Math.max(0, H.manken.kalan) : 0;
   const jetonYaz = H => H && H.sinirsiz ? "Sınırsız" : String(jetonSay(H));   // deneme hesabı
-  const jetonYenileme = H => !H ? "" : H.sinirsiz ? "Deneme hesabı" : H.plus ? "Her ay " + ((H.manken && H.manken.sinir) || 100) + " jeton" : H.uye || UYE ? "Her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : "";
   /* Jeton ekranındaki tek küçük kaynak satırı (başka yerde ayrım yok): "100 jeton 14 Ocak'ta yenilenir · 12 jeton kalıcı",
-     Plus değilse "3 ücretsiz jeton pazartesi yenilenir · 12 jeton kalıcı". Kalıcı: satın alınan ve hediye jeton (süresi dolmaz). */
+     Plus değilse yalnız "12 jetonun süresi dolmaz"; haftalık 3 jeton yazılmaz (Bahadır, 27 Aralık). Kalıcı: satın alınan ve hediye jeton (süresi dolmaz). */
   const AY_EK = ["'ta", "'ta", "'ta", "'da", "'ta", "'da", "'da", "'ta", "'de", "'de", "'da", "'ta"];
   const tarihEkli = t => { const d = new Date(t); return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + AY_EK[d.getMonth()]; };
   function jetonKaynak(H) {
     if (!H || !H.manken || H.sinirsiz) return "";
-    const kal = Math.max(0, H.manken.ek || 0), ilk = H.plus ? ((H.manken.sinir || 100) + " jeton " + (H.manken.yenilenme ? tarihEkli(H.manken.yenilenme) + " " : "") + "yenilenir") : UYE || H.uye ? "Her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : uyelikAcik() ? "Üye olunca her pazartesi " + HAFTA_HAK + " ücretsiz jeton" : "";
+    const kal = Math.max(0, H.manken.ek || 0), ilk = H.plus ? ((H.manken.sinir || 100) + " jeton " + (H.manken.yenilenme ? tarihEkli(H.manken.yenilenme) + " " : "") + "yenilenir") : "";
     return [ilk, kal ? kal + " jetonun süresi dolmaz" : ""].filter(Boolean).join(" · ");
   }
   /* Jeton sayacı (simge + sayı): jeton harcanan her sayfanın üst çubuğunda (Dipbu AI, Kendinde gör olan ürün); üyeye ya da jetonu olana.
@@ -4422,7 +4421,7 @@
   function aiHakHtml() {
     const H = HAK && HAK.manken ? HAK : null;
     if (UYE || (H && (H.uye || H.plus || jetonSay(H)))) return "";
-    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol: haftada " + HAFTA_HAK + " kombini mankende ücretsiz gör</span></button>" : "";
+    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol, kombini mankende ücretsiz gör</span></button>" : "";
   }
 
   /* ===== Jeton ekranı (alttan açılan tek sayfa; ayrı jeton sayfası yok) =====
