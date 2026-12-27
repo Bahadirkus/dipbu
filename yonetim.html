@@ -167,7 +167,7 @@
     var Y = { mankende: "Mankende gör", kendinde: "Kendinde gör", ai: "Dipbu AI" }, N = { uygunsuz: "Uygunsuz", yanlis: "Hatalı", diger: "Diğer" };
     return tablo(["Tarih", "Yer", "Neden", "Ürünler"], B.l.map(function (r) { return [tarih(r.t), Y[r.yer] || "–", N[r.neden] || "–", r.urunler.map(esc).join("<br>") || "–"]; }), "Bildirim yok.", [1, 2, 3]);
   }
-  var KB_EK = { "bag or bag strap": "fazla çanta", scarf: "fazla atkı", hat: "fazla şapka", gloves: "eldiven", "wristband or watch": "kol saati", sunglasses: "gözlük", necklace: "kolye", "shirt collar over the neckline of a sweater": "fazla gömlek yakası" };
+  var KB_EK = { "bag or bag strap": "fazla çanta", scarf: "fazla atkı", hat: "fazla şapka", gloves: "eldiven", "wristband or watch": "kol saati", sunglasses: "gözlük", necklace: "kolye" };
   var kbFark = function (k) { return esc(k.fark.map(function (f) { return ((KB_ROL[f.rol] || "") + " " + f.ne.map(function (n) { return KB_EK[n] || n; }).join(", ")).trim(); }).join("; ")); };
   // Kombinin durumu: [renk, kısa söz, açıklama]
   function kbDurum(x) {

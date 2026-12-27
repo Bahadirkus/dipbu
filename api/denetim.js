@@ -27,7 +27,7 @@ export function tarifIstek(u, resim, urun) {   // u.rol "ek": görselin tamamın
   return sor(t + " The color is the largest (background) color of the item; color2 is the second most visible color of its pattern, or none if it is plain. Look carefully at every detail. Answer only with one JSON object: {" + s + "}", resim, 160);
 }
 const sor = (text, url, max_tokens) => ({ max_tokens, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text }, { type: "image_url", image_url: { url } }] }] });
-const EK = ["bag or bag strap", "scarf", "hat", "gloves", "wristband or watch", "sunglasses", "necklace", "shirt collar over the neckline of a sweater"], EK_ROL = { "bag or bag strap": "canta", scarf: "atki", hat: "sapka", "wristband or watch": "saat", necklace: "kolye", "shirt collar over the neckline of a sweater": "icyaka" };   // icyaka: üstün kendisi yakalı
+const EK = ["bag or bag strap", "scarf", "hat", "gloves", "wristband or watch", "sunglasses", "necklace"], EK_ROL = { "bag or bag strap": "canta", scarf: "atki", hat: "sapka", "wristband or watch": "saat", necklace: "kolye" };
 /* Üretilen görselde bakılacak yer (oranla: üst, alt, yan): model küçük görür, yaka ve bağcık yakından sorulur. Kadraj hep aynı (manken sabit).
    Dış giyimde boy bütün görselden, kalanı yakından okunur (görselTarif). */
 export const BOLGE = { dis: [0.1, 0.38, 0.2], ceket: [0.1, 0.38, 0.2], ust: [0.1, 0.42, 0.22], ayak: [0.78, 0, 0.25] };
@@ -96,6 +96,13 @@ export function kiyas(u, a, b, pantolon) {
   if (F.material && !ayni([["smooth leather", "shiny patent"]], a.material, b.material)) f.push("malzeme");
   return f;
 }
+/* Kombinde olmayan gömlek yakası: üst parçanın boynu yakından ayrı sorulur (27 Aralık 2026: canlı kadın mankende kazağın altında gömlek vardı; pazarlama projesinin 9 görsellik
+   ölçümünde sorulan 8'i de doğru). Gömlekte sorulmaz: içindeki tişört gömleğin yakası sanılabiliyor. Döner: istek ya da null (sorulacak üst yok) */
+export function katmanIstek(u, resim) {
+  if (!u || u.rol !== "ust" || u.k === "gomlek") return null;
+  return sor("This is a close-up of a person. Look only at the neckline of the " + ad(u) + ". Is the collar of another garment, such as a shirt collar, visible around the neck above the " + ad(u) + "? The collar of the open coat or jacket worn over it does not count. {\"shirt_collar\": one of [no, yes]}. Answer only with that JSON object.", resim, 60);
+}
+export function katmanCoz(yanit) { let j = yanit; if (typeof j === "string") { try { j = JSON.parse(j.slice(j.indexOf("{"), j.lastIndexOf("}") + 1)); } catch (e) { return null; } } const c = String((j || {}).shirt_collar); return /^yes$/i.test(c) ? 1 : /^no$/i.test(c) ? 0 : null; }
 /* Denetimin sürümü: kural sıkılaşınca eski onaylardan hangilerinin yeniden bakılacağı. 2: çift çanta sayılır (yalnız çantalı kombinler yeniden denetlenir).
    3: küçük fark da kabul edilmez; ayakkabının malzemesi, ince topuğu, kazaktan çıkan gömlek yakası ve görüntüden ölçülen renk de tutmalı (Bahadir, 27 Aralık 2026: "kesin benzediğine emin ol"). Eskiler geçersizdir. */
 export const SURUM = 3, gecerli = s => (s || 1) >= 3;
@@ -110,8 +117,10 @@ export async function denetle(parcalar, T, tam, yakin, sorgu, renk) {
     const r = await Promise.all(l.map(bir)); if (r.includes(null)) return null;
     const f = l.map((u, i) => ({ rol: u.rol, img: u.img, ne: r[i] })).filter(x => x.ne.length); if (f.length) return f;
   }
-  const ek = ekCoz(await sorgu(tarifIstek({ rol: "ek" }, tam)), parcalar.map(u => u.rol).concat(parcalar.some(u => u.k === "gomlek" || (T.get(u) || {}).neck === "shirt collar") ? ["icyaka"] : []));
-  return ek === null ? null : ek.length ? [{ rol: "ek", ne: ek }] : [];
+  const ust = parcalar.find(u => u.rol === "ust" && u.k !== "gomlek" && (T.get(u) || {}).neck !== "shirt collar");   // üstün kendisi yakalıysa sorulmaz
+  const [ek, yaka] = await Promise.all([sorgu(tarifIstek({ rol: "ek" }, tam)).then(y => ekCoz(y, parcalar.map(u => u.rol))), ust ? yakin("ust").then(r => sorgu(katmanIstek(ust, r))).then(katmanCoz) : 0]);
+  if (ek === null || yaka === null) return null; if (yaka) ek.push("fazla yaka");
+  return ek.length ? [{ rol: "ek", ne: ek }] : [];
 }
 /* yakin: bugünün ya da yarının kombini; güne yayma beklenmez, yalnız toplam sınır geçerlidir.
    Harcama ayarı (api/wrangler.toml): GK_DENETIM_USD toplam sınır, GK_DENETIM_BAS ve GK_DENETIM_BIT günler. Harcama güne yayılır: ay sonuna kalmadan
