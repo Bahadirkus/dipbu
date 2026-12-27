@@ -1889,7 +1889,7 @@ const kizErkekVeri = () => {
     const kur = ek => w => { w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); }, hata = [];
     const metin = t => t.d.getElementById("app").textContent, kapat = t => { hata.push(...t.hatalar); t.w.close(); };
     const p = await ac("/profil", kur()); await bekle(300);
-    bak("anlaşılır: girişte jetonun ne olduğu ve ilk girişin üyelik olduğu yazıyor", /1 jeton = 1 Mankende gör/.test(metin(p)) && /İlk girişte üye olursun/.test(metin(p)), metin(p).slice(0, 200));
+    bak("anlaşılır: girişte ilk girişin üyelik olduğu yazıyor, haftalık jeton yazmıyor (Bahadır, 27 Aralık)", !/pazartesi|1 jeton =/i.test(metin(p)) && /İlk girişte üye olursun/.test(metin(p)), metin(p).slice(0, 200));
     bak("anlaşılır: kupon mağaza kuponu sanılmıyor", /Dipbu kuponun var mı\?/.test(metin(p)) && /mağazada geçmez/.test(metin(p)));
     p.d.querySelector("[data-reset]").click(); bak("anlaşılır: silmeden önce geri alınamayacağı yazıyor", /Geri alınamaz/.test(p.d.getElementById("reset-label").textContent), p.d.getElementById("reset-label").textContent); kapat(p);
     const k = await ac("/kisi/yeni", kur()); await bekle(300);
@@ -1906,7 +1906,7 @@ const kizErkekVeri = () => {
     const o = await ac("/dipbu?d=1", kur({ "ir-kisiler": [{ id: "kx", ad: "Zeynepcan", k: "kadin", g: ["g:M"], a: [], c: [], m: [] }] })); await bekle(600);
     bak("anlaşılır: Dipbu onaylı listesinde ne demek olduğu yazıyor", /fiyatı son 30 günde düştü/.test((o.d.querySelector(".lsay") || {}).textContent || ""), (o.d.querySelector(".lsay") || {}).textContent); kapat(o);
     const a = await ac("/ai", kur()); await bekle(300);
-    bak("anlaşılır: AI sayfasındaki davet ne kazandıracağını söylüyor", /haftada 3 kombini mankende ücretsiz gör/.test(metin(a)), metin(a).slice(0, 160)); kapat(a);
+    bak("anlaşılır: AI sayfasındaki davet ne kazandıracağını söylüyor", /Üye ol, kombini mankende ücretsiz gör/.test(metin(a)), metin(a).slice(0, 160)); kapat(a);
     const W = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(W); const B = W.DEALS.find(x => x.sz && x.sz.length), D = W.DEALS.find(x => x.sz && x.sz.length && x.s !== B.s);
     const u = await ac("/dipbu", kur({ "ir-cart": [{ u: B.u, sz: B.sz[0] }] })); await bekle(400); const kart = [...u.d.querySelectorAll(".pcard")].find(e => (W.DEALS.find(x => x.u === e.dataset.pu) || { s: B.s }).s !== B.s);
     if (kart) { (kart.matches("a") ? kart : kart.querySelector("a[href]")).click(); await bekle(500); }
@@ -1949,7 +1949,7 @@ const kizErkekVeri = () => {
   bak("AI: Mankende gör düğmesi", !!t.d.querySelector(".pano [data-ksmanken]"));
   await tik("[data-ksmanken]", 300);
   // Sitede de Mankende gör çalışır; girişsiz kişiye önce üye ol ekranı açılır, istek gitmez (manken akışı 5h'de)
-  bak("AI: sitede girişsiz Mankende gör üye ol ekranını açıyor, istek gitmiyor", !!t.d.querySelector("#sheet .uyeol-s") && /Her pazartesi 3 ücretsiz jeton/.test(t.d.getElementById("sheet").textContent) && !/uygulamasını indir/.test(t.d.getElementById("sheet").textContent) && mankenIst.length === 0, (t.d.getElementById("sheet") || {}).textContent);
+  bak("AI: sitede girişsiz Mankende gör üye ol ekranını açıyor, istek gitmiyor", !!t.d.querySelector("#sheet .uyeol-s") && !/pazartesi/i.test(t.d.getElementById("sheet").textContent) && !/uygulamasını indir/.test(t.d.getElementById("sheet").textContent) && mankenIst.length === 0, (t.d.getElementById("sheet") || {}).textContent);
   const mu = t.w.DIPBU_TEST.ai.mankenUrunleri();
   // Giysiler (en çok 6) ve aksesuar türü belli olan takı/aksesuar (şapka, atkı, kemer, kolye, küpe, saat); hangisinin çizileceğine sunucu karar verir
   bak("AI: mankene gidecek parçalar fotoğraflı, giysi ve takım dahil, aksesuar yalnızca bilinen türüyle", mu.length >= 2 && mu.filter(u => !/^(sapka|atki|kemer|kolye|kupe|saat)$/.test(u.rol)).length <= 6 &&
@@ -2858,7 +2858,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       };
     };
     const u = await ac("/profil", onceU);
-    bak("üyelik: profilde Apple ve Google ile giriş", !!u.d.querySelector('[data-uye-giris="apple"]') && !!u.d.querySelector('[data-uye-giris="google"]') && /her pazartesi 3 ücretsiz jeton/.test(u.d.getElementById("app").textContent) && /Giriş yap/.test(u.d.getElementById("app").textContent));
+    bak("üyelik: profilde Apple ve Google ile giriş", !!u.d.querySelector('[data-uye-giris="apple"]') && !!u.d.querySelector('[data-uye-giris="google"]') && !/pazartesi/i.test(u.d.getElementById("app").textContent) && /Giriş yap/.test(u.d.getElementById("app").textContent));
     // Birleştirme kuralları
     const B = u.w.DIPBU_TEST.uye.birlestir;
     bak("üyelik: birleştirme (küme): bu cihazda silinen düşer, eklenen eklenir, hesaptaki kalır", JSON.stringify(B("kume", ["a", "b"], ["b", "c"], ["a", "b", "d"])) === JSON.stringify(["b", "d", "c"]), JSON.stringify(B("kume", ["a", "b"], ["b", "c"], ["a", "b", "d"])));
@@ -3137,7 +3137,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       await tikla(t, ".ai-bar .jt-pill", 300);
       const jsh = t.d.getElementById("sheet");
       bak("jeton ekranı (site, mağaza adresi yok): bakiye görünür, fiyat listesi ve “Uygulamadan satın al” yerine tek satır", !!jsh && /6 jeton/.test(jsh.textContent) && (jsh.querySelector(".jt-not") || {}).textContent === "Satın alma, uygulama yayınlanınca açılacak." && !jsh.querySelector(".jt-pk, .jt-sec, [data-satin], [data-plus-al], [data-uyg-al]"), jsh ? jsh.textContent.slice(0, 220) : "");
-      bak("jeton ekranı: tek sayı ve tek gri satır (“Her pazartesi 3 ücretsiz jeton · 4 jetonun süresi dolmaz”)", /^6 jeton$/.test(jsh.querySelector(".jt-bak h2").textContent.trim()) && jsh.querySelectorAll(".jt-bak p").length === 1 && jsh.querySelector(".jt-bak p").textContent === "Her pazartesi 3 ücretsiz jeton · 4 jetonun süresi dolmaz", jsh.querySelector(".jt-bak").textContent);
+      bak("jeton ekranı: tek sayı ve tek gri satır (“4 jetonun süresi dolmaz”), haftalık jeton yazmaz", /^6 jeton$/.test(jsh.querySelector(".jt-bak h2").textContent.trim()) && jsh.querySelectorAll(".jt-bak p").length === 1 && jsh.querySelector(".jt-bak p").textContent === "4 jetonun süresi dolmaz", jsh.querySelector(".jt-bak").textContent);
       bak("jeton ekranında kupon yok (kupon profilde, 20 Aralık 2026)", !jsh.querySelector("details.jt-kupon, [data-davet-form]"));
       bak("arayüzde “hak”, “biriken”, “devreden” yok (jeton ekranı)", !/\bhak(kı|kın|ları|kını)?\b|biriken|devreden/i.test(jsh.textContent));
       await tikla(t, "#sheet [data-close-sheet]", 300);
@@ -3285,7 +3285,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const n0 = istek.filter(i => i.yol === "/manken").length;
       await t.w.DIPBU_TEST.hak.manken({ cins: "kadin" }, MU2); await bekle(400);
       const sh = t.d.getElementById("sheet");
-      bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && /Her pazartesi 3 ücretsiz jeton/.test(sh.textContent) &&
+      bak("android (girişsiz): Mankende gör üye ol ekranını açıyor (istek gitmiyor), Apple ve Google ile giriş", !!sh && !!sh.querySelector(".uyeol-s") && !/pazartesi/i.test(sh.textContent) &&
         !!sh.querySelector('[data-uye-giris="apple"]') && !!sh.querySelector('[data-uye-giris="google"]') && istek.filter(i => i.yol === "/manken").length === n0, sh ? sh.textContent.slice(0, 160) : "ekran yok");
       await tikla(t, '#sheet [data-uye-giris="google"]', 2600);
       const u = acilan[0] ? new URL(acilan[0]) : null, st = u ? u.searchParams.get("istek") || "" : "";
