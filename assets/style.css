@@ -1502,6 +1502,15 @@ span.kb.on{cursor:default}
 .mnk-f img{display:block;width:100%;height:100%;object-fit:cover}
 .mnk-bekle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#f4f4f4;color:var(--ink-2);font-size:14px}
 .mnk-bekle p{margin:0}
+.mnk-bekle{position:relative;overflow:hidden}
+.mnk-bekle>*{position:relative;z-index:1}
+.bek-c{display:block;width:min(180px,60%);height:4px;border-radius:2px;background:#dcdce0;overflow:hidden}
+.bek-c b{display:block;height:100%;border-radius:2px;background:var(--ink);transition:width 1s linear}
+.btn.mesgul{opacity:.55;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .mnk-bekle::before{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(100deg,transparent 20%,#fff 50%,transparent 80%);animation:bekParla 1.8s ease-in-out infinite}
+  @keyframes bekParla{100%{transform:translateX(100%)}}
+}
 /* Kombindeki ürünlerin mağaza fotoğrafları (v164; eski ürün adı çiplerinin yerine): 4 parçaya kadar sığar, fazlası yana kayar */
 .mnk-sr{margin:0 0 8px;padding:0 0 2px;list-style:none;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mnk-sr::-webkit-scrollbar{display:none}
