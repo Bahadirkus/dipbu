@@ -4547,7 +4547,7 @@
   /* iPhone'da klavye açılınca sayfa kısalmaz, görünen alan aşağı kayar: üstte duran başlık saatin altına giriyordu. Klavye açıkken o kadar aşağı alınır. */
   if (PLATFORM === "ios" && window.visualViewport) {
     const V = window.visualViewport, kok = document.documentElement; let son = 0, sira = 0, inis = 0;
-    const bak = () => { sira = 0; const a = document.activeElement, yaz = !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && V.scale < 1.02, y = V.scale < 1.02 ? Math.max(0, Math.round(V.offsetTop)) : 0;   // yazma bitse de alan geri kayana kadar: başlık klavye kapanırken yerinden kopunca dokunuş arkadaki karta gidiyordu
+    const bak = () => { sira = 0; const a = document.activeElement, yaz = !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && V.scale < 1.02, y = yaz ? Math.max(0, Math.round(V.offsetTop)) : 0;
       kok.classList.toggle("klavye-i", yaz && V.height < kok.clientHeight - 150);      // alttaki menü klavyenin üstünde, ekranın ortasında kalmasın
       /* AI yazma kutusu alttaki menünün üstünde duruyordu; menü görünmezken klavyeyle arasında o kadar boşluk kalıyordu (27 Aralık 2026). Yer ölçüsü değişmez,
          kutu yalnız görüntüde klavyenin 8 px üstüne gelir. iPhone'da klavye açıkken getBoundingClientRect görünen alanın üstünden ölçer: V.offsetTop
@@ -4558,7 +4558,7 @@
       if (y === son) return; son = y; kok.classList.toggle("kaymis", y > 0); kok.style.setProperty("--kay", y + "px"); };
     const iste = () => { if (!sira) sira = requestAnimationFrame(bak); };
     V.addEventListener("resize", iste); V.addEventListener("scroll", iste); addEventListener("scroll", iste, { passive: true });
-    document.addEventListener("focusin", iste); document.addEventListener("focusout", () => [50, 150, 300, 500, 800, 1200].forEach(t => setTimeout(iste, t)));   // iPhone kapanışın sonunu her zaman haber vermiyor
+    document.addEventListener("focusin", iste); document.addEventListener("focusout", () => setTimeout(iste, 50));
   }
   /* Fiyatlar. Uygulamada YALNIZCA mağazanın (App Store / Google Play) verdiği fiyat yazılır: çekilen tutar odur; gelene kadar "…" görünür.
      Sitede yönetimden girilip yürürlüğe giren fiyat (HAK.fiyat). İndirim (üstü çizili fiyat, yüzde, tarih) yalnızca sunucudaki indirimli
@@ -7404,14 +7404,22 @@
     }
     return out;
   }
+  const SEC_BEKLE = "Seçenekler yükleniyor…";
   let SECENEK = 0, SECL = null;   // SECL: açık penceredeki parça ve ürünleri { kb, s, i, l } (seçim ürünün kendisiyle yapılır, sırayla değil)
   const secKart = (x, t, ozn, on) => '<button class="ksa' + (on ? " on" : "") + '" ' + ozn + ' aria-pressed="' + !!on + '">' + (t.img ? '<img src="' + esc(kucukGorsel(t.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "<span></span>") +
     "<b>" + esc(t.b) + "</b><small>" + esc(t.n) + "</small><em>" + tlx(t.eff) + (t.pct > 0 ? " · %" + t.pct : "") + "</em></button>";
-  const secTumAd = s => (KAT_TEKIL[s.pc.kategori] || PMAP[s.pc.kategori].name).toLocaleLowerCase("tr-TR");
+  // "Tüm … modelleri": secTumHavuz'un getirdiği ürünlerin adı (etek elbise kategorisinde durur ama yalnız etekler gelir; kemerde yalnız kemerler)
+  function secTumAd(s) {
+    const k = s.pc.kategori, rol = rolBul(s.pc), t = norm(s.pc.arama || ""), tur = turStil(k, t, t)[0];
+    const ad = k === "elbise" && rol === "alt" ? "Etek" : k === "spor" ? { alt: "Spor alt giyim", ust: "Spor üst giyim" }[rol] || "Spor takım" : k === "mont" ? "Mont ve kaban" : k === "bot" ? "Bot ve çizme" :
+      k === "pantolon" ? "Alt giyim" : ((rol === "aks" || rol === "taki") && TUR_AD[k + "|" + tur]) || KAT_TEKIL[k] || PMAP[k].name;
+    return ad.toLocaleLowerCase("tr-TR");
+  }
   async function kombinSecenek(i) {
     const kb = AI.kb, s = kb && kb.slotlar[i], sira = ++SECENEK; if (!s) return;
     const src = kbKaynak(), l = secenekListe(s, kb, src), sec = l[0] && s.sec >= 0 ? l[0] : null;
-    for (let d = 0; d < 24 && l.some(x => katCoz(x) === null); d++) { if (d === 2) toast("Seçenekler yükleniyor…"); await new Promise(r => setTimeout(r, 250)); }
+    for (let d = 0; d < 24 && l.some(x => katCoz(x) === null); d++) { if (d === 2) toast(SEC_BEKLE); await new Promise(r => setTimeout(r, 250)); }
+    toastKapat(SEC_BEKLE);   // pencerenin başlığını örtmesin
     // Beklerken başka sayfaya geçildiyse, kombin ya da parça değiştiyse pencere sonradan açılmaz (açık pencere sayfanın yenilenmesini de tutar)
     if (sira !== SECENEK || AI.kb !== kb || kb.slotlar[i] !== s || routeNow().indexOf("#/ai") !== 0) return;
     SECL = { kb, s, i, l };
@@ -7497,6 +7505,8 @@
       return { l: S.map(x => norm(x.b || "")), uy: S.slice(1).map(x => U.get(x)), enUygun: en.slice(0, 24), esMarka: new Set(es.map(x => norm(x.b || ""))).size, havuz: new Set((yuvaBul(s.pc, cins, src).tum || []).map(x => norm(x.b || ""))).size }; },
     // Panodaki parçaların gerçeği: mağaza, marka, beden, yaş (seçimler gerçekten uygulandı mı testi)
     gercek: () => { const kb = AI.kb; if (!kb) return []; const src = kbKaynak(); return kb.slotlar.map(s => { const l = slotListe(s, kb, src), x = l[Math.min(Math.max(0, s.sec || 0), l.length - 1)]; return x ? { rol: rolBul(s.pc), kat: x.p, arama: s.pc.arama, s: x.s, b: norm(x.b || ""), ad: qAd(x), tur: urunTS(x)[0], f: +x.eff || 0, beden: bedenUyar(x, kb.beden || []), yas: kb.yas ? yasUyar(x, kb.yas) : null } : null; }).filter(Boolean); },
+    // "Tüm … modelleri" yazısı ve getirdiği ürünlerin türleri
+    tum: (pc, cins) => { const s = { pc: Object.assign({ ana: true }, pc), sec: 0, u: "" }, h = secTumHavuz(s, { cins, cc: "", beden: [], mag: "", magS: "", slotlar: [s] }, kbKaynak()), m = {}; h.forEach(x => { const k = x.p + "|" + urunTS(x)[0]; m[k] = (m[k] || 0) + 1; }); return { ad: secTumAd(s), m }; },
     rol: rolBul, durum: () => AI, gonder: aiGonder, turStil, etkinlikBul, kombinDenetle, sablonKur, aiOku, parcalarBul, renkSozcuk,
     ayAyarla: a => { AY_DENEME = a; }, mevsimMetin, bedenOku, bedenAdi, yerelPlan: (t, c) => aiYerelPlan(t, c, "", "fark", 0),   // v164: mevsim ve beden testleri
     mankenUrunleri: () => AI.kb ? mankenUrunleri(AI.kb, kbKaynak()).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })) : [],
@@ -10315,6 +10325,8 @@
     const k = V.scale < 1.02 ? Math.round(innerHeight - V.height - V.offsetTop) : 0; el.style.bottom = k > 120 ? k + 16 + "px" : "";
   }
   if (window.visualViewport) ["resize", "scroll"].forEach(o => visualViewport.addEventListener(o, toastYer));
+  // İşi biten bekleme yazısı hemen kalkar (o sırada başka bir yazı çıktıysa ona dokunulmaz)
+  function toastKapat(m) { const el = document.getElementById("toast"); if (el && el.textContent === m) { clearTimeout(toastT); el.classList.remove("show"); } }
   function toast(m, geriAl) {
     const el = document.getElementById("toast"); el.textContent = m; el.classList.toggle("eylem", !!geriAl); el.classList.remove("gider");
     if (geriAl) { const b = document.createElement("button"); b.type = "button"; b.className = "toast-geri"; b.textContent = "Geri al";
