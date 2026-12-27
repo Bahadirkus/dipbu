@@ -1071,9 +1071,9 @@
     if (BIL_ZIYARET && BIL_ZIYARET.hata) BIL_ZIYARET = null;
     katYeniden(); soft();
   });
-  // Açık listenin dosyaları inmedi mi (dizin ya da o mağazanın, o kategorinin dosyası): boş liste "ürün yok" demek değildir
   // Arama eksik katalogda yapıldıysa (internet yok) "geçmiyor", "bulamadık" denmez: dizin ve arama metinleri yok, eski yolun dosyalarından biri de inmedi
   const aramaInmedi = () => !(Array.isArray(suzRows()) && adlarDurum() === true) && Object.keys(KS).some(n => KS[n] === "bad" && (n === "index" || (n.includes("-") && n.indexOf("renk-") !== 0)));
+  // Açık listenin dosyaları inmedi mi (dizin ya da o mağazanın, o kategorinin dosyası): boş liste "ürün yok" demek değildir
   const katInmedi = () => KS.index === "bad" || Object.keys(KS).some(n => KS[n] === "bad" && ((FCTX.store && n.indexOf(FCTX.store + "-") === 0) || (FCTX.cat && n.split("-")[1] === FCTX.cat)));
   let KTAZE = 0;
   function katTazele() {
@@ -7560,6 +7560,7 @@
     document.body.appendChild(el);
   }
   window.addEventListener("online", () => { if (GKS === "bad") gkIste(); });
+  document.addEventListener("click", e => { if (GKS === "bad" && e.target.closest && e.target.closest("[data-yeniden]")) { gkIste(); soft(); } });
   /* Sosyal medyada paylaşılan gönderilerin kalıcı sayfaları: dipbu.app/k/<no> (tools/sosyal/sayfa.js yazar: data/k/<no>.js, liste.js).
      Günün kombini her gün değişir; bu sayfa hep paylaşılan ürünleri gösterir. Fiyatlar her yayında tazelenir, satıştan kalkan parça yazılır. */
   const KS_K = {};
@@ -7623,6 +7624,7 @@
     if (!G) {
       if (k ? kDosya(anahtar.slice(1)) === undefined : GKS !== "bad" && !(window.GUNUN_KOMBINI && window.GUNUN_KOMBINI.gunler)) return { tab: "", html: appbarBack(ust_, geri) + '<p class="count" style="padding-top:18px">Kombin yükleniyor…</p>' };
       if (k) return { tab: "", html: appbarBack(ust_, geri) + empty("", "Bu sayfa bulunamadı", "Bağlantıyı kontrol et ya da son paylaşılanlara bak.", "#/k", "Son paylaşılanlar") };
+      if (GKS === "bad") return { tab: "", html: appbarBack("Günün kombini", "#/") + yuklenemedi("Günün kombini yüklenemedi") };   // internet yok: "hazır değil" denmez
       return { tab: "", html: appbarBack("Günün kombini", "#/") + empty("", "Bugünün kombini hazır değil", "Birazdan yeniden dene.", "#/ai", "Dipbu AI'a git") };
     }
     const cins = G.cins, urunler = k && G.tur !== "kombin", var_ = G.parcalar.filter(p => !p.yok), top = urunler ? 0 : var_.reduce((t, p) => t + (+p.f || 0), 0), mnk = gkMankenGorsel(G);
@@ -7711,10 +7713,10 @@
     FCTX = { base: "#/", store: "", cat: "", br: "", bolum: "" }; katKaynakKur(); FCTX.dizin = true; FCTX.metin = true; FCTX.qe = null;
     const F = fNorm({ q }); let l = fApply(F);
     if (FCTX.yukleniyor) return '<div class="ai-grid">' + ISK_KART.repeat(4) + "</div>";
-    const E = FCTX.qe; if (E && E.not && aramaInmedi()) return yuklenemedi("Ürünler yüklenemedi");
+    const E = FCTX.qe, yok = '<div class="ai-sec"><button class="ai-cip" data-yeniden>Yeniden dene</button></div>'; if (E && E.not && aramaInmedi()) return yok;
     l = qSirala(onerilen(l, F), E ? E.Q : qParse(q));
     const kartlar = l.slice(0, 12).map(x => { const t = katCoz(x); return t ? findCard(t) : t === null ? ISK_KART : ""; }).join("");
-    if (!kartlar && Object.keys(KS).some(n => KS[n] === "bad")) return yuklenemedi("Ürünler yüklenemedi");
+    if (!kartlar && Object.keys(KS).some(n => KS[n] === "bad")) return yok;
     return (E && E.not ? '<p class="qnot">' + E.not + "</p>" : "") + (kartlar ? '<div class="ai-grid">' + kartlar + "</div>" : "") +
       '<a class="btn line block" href="' + findsLink(F) + '">Hepsini gör (' + l.length.toLocaleString("tr-TR") + " ürün)</a>";
   }
@@ -7741,7 +7743,8 @@
       const on = !(ek && i === sonKombin) && i === sonA && m.oneriler && m.oneriler.length ? '<div class="ai-sec">' + m.oneriler.slice(0, 3).map(o => '<button class="ai-cip" data-aigonder="' + esc(o) + '">' + esc(o) + "</button>").join("") + "</div>" : "";
       /* Kombin mesajı yalnızca panoda gerçekten görünen parçaları sayar (v164): ürünler seçilirken parça listesi yazılmaz (planın
          parçaları sayılınca, ürünü bulunamayan ve panoda gösterilmeyen çanta da "seçtim" listesinde kalıyordu). */
-      const yazi = m.ozet && i === sonKombin && AI.kb ? AI.kb._ozet || (AI.kb.baslik || "Kombinin") + ": ürünleri seçiyorum…" : m.t;
+      const inmedi = i === sonUrun && ek.includes("data-yeniden");   // tek cevap: "bunları buldum" yazıp altında "yüklenemedi" denmez
+      const yazi = inmedi ? "Ürünler yüklenemedi. İnternetini denetleyip yeniden dene." : m.ozet && i === sonKombin && AI.kb ? AI.kb._ozet || (AI.kb.baslik || "Kombinin") + ": ürünleri seçiyorum…" : m.t;
       /* Panonun üstündeki "… seçtim" cümlesi listenin aynısı: ekran okuyucuya kalır, yerine kombinin neden uyduğu yazar (_neden); seçim sürerken ne yaptığı.
          Söyleyeceği başka şey varsa (bütçeye sığmayan parça, ürün bulunamadı) cümlenin kendisi görünür */
       const gizli = ek && m.ozet && i === sonKombin && AI.kb && AI.kb.slotlar.length && !/sığmadı|bulamadım/.test(yazi);
@@ -9837,7 +9840,9 @@
     const bar = app.querySelector(".appbar"), t = seenText(); if (!bar) return;
     const p = document.createElement("p"); p.className = "lsay eski-not"; p.setAttribute("role", "status");
     p.textContent = (window.DIPBU_ESKI === "iniyor" ? "Fiyatlar güncelleniyor." : "Güncel fiyatlar alınamadı.") + (t ? " Gördüklerin " + t + " tarihli." : "");
-    bar.insertAdjacentElement("afterend", p);
+    // Dipbu AI sohbeti son cevaptan açılır, sayfanın başı görünmez: uyarı ürünlerin hemen üstünde yazar
+    const urun = /^#\/ai([/?]|$)/.test(routeNow()) && [...app.querySelectorAll(".pano .pano-ic,.aim .ai-grid")].pop();
+    if (urun) urun.insertAdjacentElement("beforebegin", p); else bar.insertAdjacentElement("afterend", p);
   }
   // Güncel liste arkadan geldi (yeni) ya da durumu değişti: listeden türetilen her şey bırakılır, açık ekran yerinde yenilenir
   let ILK_TIK = "";   // tam liste gelmeden dokunulan süzgeç düğmesi: liste gelince açılır
