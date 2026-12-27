@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dipbu · Yönetim</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/yonetim.css?v=5">
+<link rel="stylesheet" href="assets/yonetim.css?v=7">
 </head>
 <body>
 <header class="ust"><div>
@@ -28,7 +28,7 @@
   "use strict";
   var API = "https://dipbu.app/api/hak/yonetim", GH = "https://api.github.com/repos/Bahadirkus/dipbu/actions/workflows/";
   // V: kullanım özeti (/ozet) · G: gelir, tüketim ve üyeler (/genel) · IS: GitHub işleri (null: alınamadı) · SG: sunucu sağlığı · YN: son feed okuması (data/yenileme.json)
-  var P = "", V = null, G = null, IS = {}, SG = null, YN = null, TU = [], DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100, FU = "";
+  var P = "", V = null, G = null, IS = {}, SG = null, YN = null, TU = [], DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100, FU = "", KSEC = "infl";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var sayi = function (n) { return (+n || 0).toLocaleString("tr-TR"); };
@@ -103,7 +103,7 @@
     return l;
   }
   // Kendiliğinden izleme (api/izleme.js): bozulan mağaza, yapay zekâ modelleri
-  var MODEL_AD = { foto: "Fotoğraf araması", yazi: "Dipbu AI", kur: "Dipbu AI kombini" };
+  var MODEL_AD = { foto: "Fotoğraf araması", yazi: "Dipbu AI", kur: "Dipbu AI kombini", anla: "Dipbu AI mesaj okuma" };
   function izlemeUyari() {
     var l = [], Z = G.izleme, B = window.BRANDS || {}; if (!Z) return l;
     var hazir = function (is, m) { return Z.sinav.some(function (x) { return x.is === is && x.yedek && x.ok && x.model !== m; }); };
@@ -145,7 +145,7 @@
     }).join("");
   }
   // --- Kombinler: her haftanın günün kombinleri, mankende görseli ve gerçek ürünle kıyasının sonucu (api/manken.js gkYonetim) ---
-  var KB = null, KBA = 0, KBH = 0;   // KBH: kaç hafta önce
+  var KB = null, KBA = 0;
   var trGun = function (t) { return new Date(t + 108e5).toISOString().slice(0, 10); };
   function kombinBak() {
     if (Date.now() - KBA < 5000) return; KBA = Date.now();
@@ -153,12 +153,10 @@
     s.src = "data/gunun-kombini.js?t=" + Date.now(); s.onload = s.onerror = son; document.head.appendChild(s);
   }
   var kbImza = function (l) { return l.map(function (p) { return p.u; }).sort().join("|"); };
-  function kombinHafta(h) {   // o haftanın yedi günü: yayındaki kombin, yoksa kayıttaki (uyan ya da son denenen)
-    var t = Date.now() - h * 7 * 864e5, pzt = Date.parse(trGun(t)), W = (window.GUNUN_KOMBINI || {}).gunler || {}, l = []; pzt -= ((new Date(pzt).getUTCDay() + 6) % 7) * 864e5;
-    for (var i = 0; i < 7; i++) { var g = new Date(pzt + i * 864e5).toISOString().slice(0, 10); ["kadin", "erkek"].forEach(function (c) {
+  function kombinGun(g) {   // o günün kadın ve erkek kombini: yayındaki, yoksa kayıttaki (uyan ya da son denenen)
+    var W = (window.GUNUN_KOMBINI || {}).gunler || {}, l = []; ["kadin", "erkek"].forEach(function (c) {
       var K = (KB.kayit || []).filter(function (x) { return x.gun === g && x.cins === c; }).sort(function (a, b) { return a.at - b.at; }), y = (W[g] || {})[c], k = y ? K.filter(function (x) { return kbImza(x.parcalar) === kbImza(y.parcalar); })[0] : K.filter(function (x) { return x.durum === "ok"; })[0] || K[K.length - 1];
-      if (!y && !k) return;
-      l.push({ gun: g, cins: c, k: k, red: K.filter(function (x) { return x.durum === "red" && x !== k; }).length, ad: y ? y.baslik : k.ad, cumle: y ? y.modaCumle : k.cumle, parcalar: y ? y.parcalar : k.parcalar }); }); }
+      if (y || k) l.push({ gun: g, cins: c, k: k, ad: y ? y.baslik : k.ad, parcalar: y ? y.parcalar : k.parcalar }); });
     return l;
   }
   var KB_ROL = { dis: "dış giyim", ceket: "ceket", ust: "üst", alt: "alt", tek: "elbise", ayak: "ayakkabı", canta: "çanta", atki: "atkı", kemer: "kemer", ek: "" };
@@ -167,18 +165,23 @@
   function bildirilen() {
     var B = G.bildir; if (!B) return "";
     var Y = { mankende: "Mankende gör", kendinde: "Kendinde gör", ai: "Dipbu AI" }, N = { uygunsuz: "Uygunsuz", yanlis: "Hatalı", diger: "Diğer" };
-    return "<h2>Bildirilen yapay zekâ sonuçları</h2>" + tablo(["Tarih", "Yer", "Neden", "Ürünler"], B.l.map(function (r) { return [tarih(r.t), Y[r.yer] || "–", N[r.neden] || "–", r.urunler.map(esc).join("<br>") || "–"]; }), "Bildirim yok.", [1, 2, 3]);
+    return tablo(["Tarih", "Yer", "Neden", "Ürünler"], B.l.map(function (r) { return [tarih(r.t), Y[r.yer] || "–", N[r.neden] || "–", r.urunler.map(esc).join("<br>") || "–"]; }), "Bildirim yok.", [1, 2, 3]);
   }
   var KB_EK = { "bag or bag strap": "fazla çanta", scarf: "fazla atkı", hat: "fazla şapka", gloves: "eldiven", "wristband or watch": "kol saati", sunglasses: "gözlük", necklace: "kolye" };
   var kbFark = function (k) { return esc(k.fark.map(function (f) { return ((KB_ROL[f.rol] || "") + " " + f.ne.map(function (n) { return KB_EK[n] || n; }).join(", ")).trim(); }).join("; ")); };
-  function kombinKart(x) {
-    var k = x.k, ok = k && k.durum === "ok", P = x.parcalar, r = ok ? API.replace("/hak/yonetim", "/manken/") + esc(k.anahtar) + ".jpg" : "";
-    var ne = ok ? '<span class="iyi">' + (k.fark && k.fark.length ? "Görselde küçük fark: " + kbFark(k) : "Görsel ürünlere uyuyor") + "</span>" : !k ? "<span>Görsel sırada</span>" : '<span class="eksi">' + (k.elle ? "Görseli kaldırdın" : "Görsel uymadı: " + kbFark(k)) + "</span>";
-    return '<div class="kombin">' + (ok ? '<a href="' + r + '" target="_blank" rel="noopener"><img src="' + r + '" loading="lazy" alt="' + esc(x.ad) + '"></a>' : '<div class="kurun">' + P.slice(0, 4).map(function (p) { return kbUrl(p.img) ? '<img src="' + kbUrl(p.img) + '" loading="lazy" alt="">' : ""; }).join("") + "</div>") +
-      "<small>" + new Date(x.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }) + ", " + (x.cins === "kadin" ? "kadın" : "erkek") + "</small><b>" + esc(x.ad) + "</b>" + (x.cumle ? "<p>" + esc(x.cumle) + "</p>" : "") + "<p>" + ne + "</p><ul>" +
-      P.map(function (p) { return "<li>" + (kbUrl(p.u) ? '<a href="' + kbUrl(p.u) + '" target="_blank" rel="noopener">' + esc(p.n) + "</a>" : esc(p.n)) + " <span>" + tl(p.f) + "</span></li>"; }).join("") + "</ul><p><b>Toplam " + tl(P.reduce(function (t, p) { return t + (+p.f || 0); }, 0)) + "</b></p>" +
-      (ok ? '<button class="btn line mini" data-kbred="' + esc([k.gun, k.cins, k.anahtar].join("|")) + '">Bu görseli kullanma</button>' : "") + "</div>";
+  // Kombinin durumu: [renk, kısa söz, açıklama]
+  function kbDurum(x) {
+    var k = x.k; if (!k) return ["", x.gun < trGun(Date.now()) ? "Görsel yok" : "Görseli hazırlanıyor", ""]; if (k.durum === "ok") return ["iyi", "Hazır", ""];
+    return ["eksi", x.gun < trGun(Date.now()) ? "Görsel yok" : "Yenisi kurulacak", k.elle ? "Görseli sen kaldırdın." : "Görselde benzemeyen: " + kbFark(k) + "."];
   }
+  function kombinKart(x, acik) {
+    var k = x.k, ok = k && k.durum === "ok", P = x.parcalar, d = kbDurum(x), r = ok ? API.replace("/hak/yonetim", "/manken/") + esc(k.anahtar) + ".jpg" : "", top = P.reduce(function (t, p) { return t + (p.yok ? 0 : +p.f || 0); }, 0);
+    var g = ok ? '<img src="' + r + '" loading="lazy" alt="' + esc(x.ad) + '">' : '<span class="kurun">' + P.slice(0, 4).map(function (p) { return kbUrl(p.img) ? '<img src="' + kbUrl(p.img) + '" loading="lazy" alt="">' : ""; }).join("") + "</span>";
+    return '<details class="kombin"' + (acik ? " open" : "") + "><summary>" + g + "<span><small>" + (x.cins === "kadin" ? "Kadın" : "Erkek") + "</small><b>" + esc(x.ad) + "</b><span>" + tl(top) + '</span><span class="' + d[0] + '">' + d[1] + "</span></span></summary>" +
+      (d[2] ? '<p class="not">' + d[2] + "</p>" : "") + "<ul>" + P.map(function (p) { return "<li>" + (kbUrl(p.u) ? '<a href="' + kbUrl(p.u) + '" target="_blank" rel="noopener">' + esc(p.n) + "</a>" : esc(p.n)) + " <span>" + (p.yok ? "Tükendi" : tl(p.f)) + "</span></li>"; }).join("") + "</ul>" +
+      (ok ? '<p><a class="btn line mini" href="' + r + '" target="_blank" rel="noopener">Görseli büyüt</a> <button class="btn line mini" data-kbred="' + esc([k.gun, k.cins, k.anahtar].join("|")) + '">Değiştir</button></p>' : "") + "</details>";
+  }
+  function kombinGunler(l, ilk) { return l.map(function (g, i) { var K = kombinGun(g); return K.length ? "<h2>" + (g === trGun(Date.now()) ? "Bugün, " : "") + new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }) + '</h2><div class="kombinler">' + K.map(function (x) { return kombinKart(x, ilk && !i); }).join("") + "</div>" : ""; }).join(""); }
   // Yalnızca bir şey yapılması gereken durumlar
   function uyarilar() {
     var l = [], A = G.ayar, k = G.kapasite, eski = magazalar().filter(function (m) { return m.t && Date.now() - m.t > 36 * 36e5; });
@@ -240,11 +243,11 @@
   function yatay(l) { var m = Math.max.apply(null, l.map(function (x) { return x[1]; }).concat(1)); return '<div class="yatay">' + l.map(function (x) { return "<span>" + esc(x[0]) + '</span><span><i style="width:' + (x[1] / m * 100).toFixed(1) + '%"></i></span><span>' + sayi(x[1]) + "</span>"; }).join("") + "</div>"; }
   var SAYFA = {
     kombin: function () {
-      var o = baslik("Kombinler", secici("kbh", [["0", "Bu hafta"], ["-1", "Gelecek hafta"], ["1", "Geçen hafta"], ["2", "2 hafta önce"], ["3", "3 hafta önce"]], String(KBH)));
-      if (!KB) return o + '<p class="not">Yükleniyor…</p>' + bildirilen();
-      var l = kombinHafta(KBH), v = (KB.kayit || []), iyi = v.filter(function (k) { return k.durum === "ok"; }).length;
-      o += '<p class="hata" id="kbhata" role="alert">' + esc(KB.hata || "") + "</p>" + (l.length ? '<div class="kombinler">' + l.map(kombinKart).join("") + "</div>" : '<p class="not">Bu haftada kombin yok.</p>');
-      return o + '<p class="not">Son 40 günde ' + sayi(v.length) + " kombin denendi, " + sayi(iyi) + " tanesinin görseli ürünlere uydu. Denetim masrafı " + usd(KB.usd) + (KB.sinir ? " / " + usd(KB.sinir) : "") + (KB.bit ? ", deneme " + gun(Date.parse(KB.bit)) + " günü biter." : ".") + "</p>" + bildirilen();
+      var o = baslik("Kombinler", ""); if (!KB) return o + '<p class="not">Yükleniyor…</p>';
+      var gecen = []; for (var i = 1; i <= 30; i++) gecen.push(trGun(Date.now() - i * 864e5)); var bugun = kombinGunler([trGun(Date.now())], 1), eski = kombinGunler(gecen);
+      var pay = KB.sinir ? Math.max(0, Math.round(100 * (1 - KB.usd / KB.sinir))) : 0;
+      return o + '<p class="hata" id="kbhata" role="alert">' + esc(KB.hata || "") + '</p><p class="not">' + (bugun ? "Her günün kombini gece, fiyat güncellemesinden sonra kurulur. " : "Bugünün kombini henüz kurulmadı; gece fiyat güncellemesinden sonra kurulur. ") + (KB.sinir ? "Görsel bütçesinden kalan: %" + sayi(pay) + (KB.bit ? ", " + gun(Date.parse(KB.bit)) + " gününe kadar" : "") + "." : "") + "</p>" +
+        bugun + (eski ? "<details><summary>Geçmiş kombinler</summary>" + eski + "</details>" : "") + (G.bildir ? "<details" + (G.bildir.hafta ? " open" : "") + "><summary>Kullanıcıların bildirdiği görseller</summary>" + bildirilen() + "</details>" : "");
     },
     ozet: function () {
       var d = DONEM === "tumu" ? "ay" : DONEM, b = V[d], p = V[ONCE[d][0]] || {}, g = G.donem[d], u = uyarilar(), od = ONCE[d][1];
@@ -303,12 +306,21 @@
     },
     kodlar: function () {
       var H = V.hediyeler || [], dug = function (k) { return '<button class="btn line mini" data-kod="' + esc(k.kod) + '" data-kapali="' + (k.kapali ? 0 : 1) + '">' + (k.kapali ? "Yeniden aç" : "Durdur") + "</button>"; };
-      return baslik("Kodlar") + '<h2>Influencer kuponları</h2><div class="ayar" style="margin-bottom:12px"><label>Ad<input id="kad" maxlength="60" placeholder="ör. Ayşe" style="width:200px"></label><label>Jeton<input id="kjeton" type="number" min="1" max="500" value="20"></label><button class="btn" id="kekle">Kupon üret</button></div><p class="hata" id="khata" role="alert"></p>' +
-        tablo(["Kupon", "Kayıt", "Jeton", "Tıklama", "7. gün dönen", "Plus geliri", "%20 pay", ""], V.kodlar.map(function (k) { return ["<b>" + esc(k.kod) + "</b> " + esc(k.ad) + (k.kapali ? ' <span class="rozet">durduruldu</span>' : "") + '<br><span class="kodlink">dipbu.app/k/' + esc(k.kod) + '</span> <button class="btn line mini" data-kopya="https://dipbu.app/k/' + esc(k.kod) + '" aria-label="Bağlantıyı kopyala">Kopyala</button>', sayi(k.kayit), sayi(k.jeton), sayi(k.tik), sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : ""), tl(k.plus_toplam), "<b>" + tl(k.pay) + "</b>", dug(k)]; }), "Henüz kupon yok.") +
-        '<p class="not">Pay: kodla gelen üyelerin ilk 6 aydaki Plus ödemelerinin %20\'si. Test, iade ve TL dışı satışlar girmez.</p>' +
-        '<h2>Hediye kodları</h2><div class="ayar" style="margin-bottom:12px"><label>Kaç kod<input id="hadet" type="number" min="1" max="50" value="1"></label><label>Kod başına jeton<input id="hjeton" type="number" min="1" max="500" value="20"></label><label>Not<input id="had" maxlength="60" placeholder="ör. çekiliş" style="width:200px"></label><button class="btn" id="hekle">Kod üret</button></div><p class="hata" id="hhata" role="alert"></p>' +
+      var kop = function (url, ad) { return '<button class="btn line mini" data-kopya="' + esc(url) + '" aria-label="' + ad + '">Kopyala</button>'; }, o = baslik("Kodlar", secici("kodsec", [["infl", "Influencer"], ["hediye", "Hediye kodları"]], KSEC));
+      if (KSEC === "hediye") return o + '<div class="ayar kodyeni"><label>Kaç kod<input id="hadet" type="number" min="1" max="50" value="1"></label><label>Kod başına jeton<input id="hjeton" type="number" min="1" max="500" value="20"></label><label>Not<input id="had" maxlength="60" placeholder="ör. çekiliş" style="width:200px"></label><button class="btn" id="hekle">Kod üret</button></div><p class="hata" id="hhata" role="alert"></p>' +
         tablo(["Kod", "Jeton", "Durum", "Not", ""], H.map(function (h) { return ["<b>" + esc(h.kod) + "</b>", sayi(h.jeton), h.kullanildi ? "Kullanıldı" + (h.kullanim_at ? " · " + kisaGun(h.kullanim_at) : "") : h.kapali ? "Durduruldu" : "Kullanılmadı", esc(h.ad), h.kullanildi ? "" : dug(h)]; }), "Henüz hediye kodu yok.", [2, 3]) +
         '<p class="not">Her kodu yalnızca bir kişi kullanır; jeton hesabına eklenir ve süresi dolmaz.</p>';
+      return o + '<div class="ayar kodyeni"><label>Influencer adı<input id="kad" maxlength="60" placeholder="ör. Ayşe" style="width:200px"></label><label>Üyeye verilen jeton<input id="kjeton" type="number" min="1" max="500" value="20"></label><label>Komisyon %<input id="koran" inputmode="decimal" maxlength="5" placeholder="ör. 20"></label><button class="btn" id="kekle">Kupon oluştur</button></div><p class="hata" id="khata" role="alert"></p>' +
+        '<p class="not">Komisyon, kuponla gelen üyelerin bütün uygulama içi satın almalarından (Plus ve jeton) hesaplanır. İade ve test sayılmaz. Yüzdeyi değiştirince yalnız sonraki harcamalar etkilenir.</p>' +
+        (V.kodlar.length ? V.kodlar.map(function (k) {
+          var y = String(k.oran).replace(".", ","), kod = esc(k.kod);
+          return '<section class="infl"><div class="inflb"><h2>' + esc(k.ad || k.kod) + (k.kapali ? ' <span class="rozet">durduruldu</span>' : "") + "</h2>" + dug(k) + "</div>" +
+            '<div class="kpi">' + kart("Toplam kişi", sayi(k.kayit), "satın alan: " + sayi(k.alan)) + kart("Toplam harcanan", tl(k.harcama)) + kart("Influencer geliri", tl(k.gelir), (k.degisti ? "şu anki komisyon %" : "komisyon %") + y) + "</div>" +
+            '<dl><dt>Kupon bağlantısı</dt><dd><span class="kodlink">dipbu.app/k/' + kod + "</span> " + kop("https://dipbu.app/k/" + k.kod, "Kupon bağlantısını kopyala") + "</dd>" +
+            '<dt>Influencer\'ın sayfası</dt><dd>' + (k.takip ? kop("https://dipbu.app/takip#" + k.takip, "Influencer sayfasının bağlantısını kopyala") + " " : "") + '<button class="btn line mini" data-takip="' + kod + '" data-kapali="' + (k.takip ? 1 : 0) + '">' + (k.takip ? "Kapat" : "Yeni bağlantı") + "</button></dd>" +
+            '<dt><label for="oran_' + kod + '">Komisyon %</label></dt><dd><input id="oran_' + kod + '" class="oran" inputmode="decimal" maxlength="5" value="' + y + '"> <button class="btn line mini" data-oran="' + kod + '">Değiştir</button></dd></dl><p class="hata" id="ohata_' + kod + '" role="alert"></p>' +
+            '<p class="alt">Bağlantıya tıklama ' + sayi(k.tik) + " · 7 gün sonra dönen " + sayi(k.d7) + (k.kayit7 ? " (" + yuzde(k.d7, k.kayit7) + ")" : "") + " · üyeye verilen jeton " + sayi(k.jeton) + "</p></section>";
+        }).join("") : '<p class="not">Henüz influencer kuponu yok.</p>');
     },
     test: function () {
       return baslik("Site testi", '<button class="btn" id="testbas"' + (T && T.calis ? " disabled" : "") + ">" + (T && !T.calis ? "Yeniden test et" : "Siteyi test et") + "</button>") +
@@ -487,13 +499,15 @@
     else if (t.id === "mdene") { MF = { adres: $("madres").value.trim(), ad: $("mad").value.trim() }; magazaIs(t, { is: "dene", adres: MF.adres, ad: MF.ad }); }
     else if (t.dataset.mis) { n = t.dataset.mis === "ekle"; if (confirm(n ? t.dataset.ad + " siteye eklensin mi? Testler geçerse ürünleri yaklaşık 20 dakikada görünür." : t.dataset.ad + " kapatılsın mı? Ürünleri listeden kalkar.")) magazaIs(t, { is: t.dataset.mis, slug: t.dataset.slug }); }
     else if (t.id === "cik") { P = ""; try { sessionStorage.removeItem("dipbu-yonetim"); } catch (x) {} location.reload(); }
-    else if (t.dataset.kbh) { KBH = +t.dataset.kbh; ciz(); }
-    else if (t.dataset.kbred) { n = t.dataset.kbred.split("|"); if (confirm("Bu görsel siteden ve sosyal medya sırasından kalksın mı? O gün için başka kombin kurulur.")) { t.disabled = true; cagir("/gkred", { gun: n[0], cins: n[1], anahtar: n[2] }).then(function (j) { KB = j; ciz(); }).catch(function (x) { $("kbhata").textContent = x.message; t.disabled = false; }); } }
+    else if (t.dataset.kbred) { n = t.dataset.kbred.split("|"); if (confirm("Bu kombin kalksın mı? Yerine yenisi kurulur.")) { t.disabled = true; cagir("/gkred", { gun: n[0], cins: n[1], anahtar: n[2] }).then(function (j) { KB = j; ciz(); }).catch(function (x) { $("kbhata").textContent = x.message; t.disabled = false; }); } }
     else if (t.dataset.fac) { FU = FU === t.dataset.fac ? "" : t.dataset.fac; ciz(); }
     else if (t.dataset.fis) fiyatIslem(t);
-    else if (t.id === "kekle") yap(t, "/kod", { ad: $("kad").value, jeton: $("kjeton").value }, "khata");
+    else if (t.id === "kekle") yap(t, "/kod", { ad: $("kad").value, jeton: $("kjeton").value, oran: $("koran").value }, "khata");
     else if (t.dataset.kopya) navigator.clipboard.writeText(t.dataset.kopya).then(function () { t.textContent = "Kopyalandı"; setTimeout(function () { t.textContent = "Kopyala"; }, 2000); }).catch(function () { prompt("Bağlantı", t.dataset.kopya); });
     else if (t.id === "hekle") yap(t, "/hediye", { adet: $("hadet").value, jeton: $("hjeton").value, ad: $("had").value }, "hhata");
+    else if (t.dataset.kodsec) { KSEC = t.dataset.kodsec; ciz(); }
+    else if (t.dataset.oran) { n = t.dataset.oran; var yo = $("oran_" + n).value.trim(); if (confirm(n + " komisyonu %" + yo + " olsun mu? Yalnız bundan sonraki harcamalara uygulanır.")) yap(t, "/kodoran", { kod: n, oran: yo }, "ohata_" + n); }
+    else if (t.dataset.takip) { n = t.dataset.kapali === "1"; if (!n || confirm(t.dataset.takip + " influencer sayfası kapatılsın mı? Verdiğin bağlantı bir daha açılmaz; istersen yenisini oluşturursun.")) yap(t, "/kodtakip", { kod: t.dataset.takip, kapali: n }, ""); }
     else if (t.dataset.kod) { n = t.dataset.kapali === "1"; if (!n || confirm(t.dataset.kod + " durdurulsun mu? Yeni kimse kullanamaz; daha önce kullananlar etkilenmez.")) yap(t, "/koddurum", { kod: t.dataset.kod, kapali: n }, ""); }
     else if (t.id === "ujver") { n = +$("uj").value.trim(); if (!Number.isInteger(n) || !n) { $("uhata").textContent = "Jeton için tam sayı yaz."; return; } if (confirm(n > 0 ? "Bu üyeye " + n + " jeton eklensin mi?" : "Bu üyeden " + -n + " jeton geri alınsın mı?")) yap(t, "/uyejeton", { no: UYE, adet: n, neden: $("un").value.trim() }, "uhata"); }
     else if (t.id === "upver") { n = +$("up").value.trim(); if (!Number.isInteger(n) || n < 1) { $("uhata").textContent = "Gün için tam sayı yaz."; return; } if (confirm("Bu üyeye " + n + " gün ödemesiz Plus verilsin mi? Ayda 100 jeton hakkı açılır.")) yap(t, "/uyeplus", { no: UYE, gun: n }, "uhata"); }

@@ -32,7 +32,7 @@ import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
 import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
-import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi } from "./renk.js"; import { coz, kes, bolge } from "./kes.js";
+import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi, ayakKaydi } from "./renk.js"; import { coz, kes, bolge } from "./kes.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "15";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (15: önü açık hırka, sweatshirt, gömlek ve kürk yakada maske düzeldi; 14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
@@ -243,15 +243,19 @@ const TEK_YER = {
   dis: "It is worn open over the plain grey top of image 0, which stays visible under it, and it keeps exactly the length and the closure (zip or buttons) shown in image 1. The plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. ",
   ayak: "They are worn on both feet and replace the white sneakers of image 0; both shoes are fully visible. The plain grey top and the plain grey trousers of image 0 stay exactly as they are. ",
   canta: "The plain grey top, the plain grey trousers and the plain white sneakers of image 0 stay exactly as they are. " };
-export function istemTek(cins, u) {
+const YAN = { ust: "trousers or skirt and the shoes", alt: "top and the shoes", tek: "shoes", takim: "shirt or top under it and the shoes", dis: "clothes under it, the trousers or skirt and the shoes", ayak: "top and the trousers or skirt" }; YAN.ceket = YAN.dis;
+const YAN_YER = { ust: "It replaces the grey top of image 0. ", alt: "It replaces the grey trousers of image 0, and its hem ends at the same height on the leg as in image 1. ", tek: "It replaces the grey top and the grey trousers of image 0. ",
+  takim: "Both its upper part and its lower part are worn; they replace the grey top and the grey trousers of image 0. ", dis: "It is worn open, and it keeps exactly the length and the closure (zip or buttons) shown in image 1. ", ayak: "They are worn on both feet and replace the white sneakers of image 0; both shoes are fully visible. " };
+export function istemTek(cins, u, yan) {
   const kim = cins === "kadin" ? "woman" : "man", a = ad(u);
   return "Fashion catalog photo edit. Image 0 shows the " + kim + " who is the model. Keep exactly this same person from image 0: same face, hair, skin tone, body, " + (eldeMi(u) ? "" : "relaxed ") +
     "standing pose facing the camera, full-body framing from the top of the head to the feet, and the same plain light grey studio background and soft lighting. The hairstyle stays exactly as in image 0. " +
-    "Only one thing changes: the person now wears the " + tarif(u) + " from image 1. " + (TEK_YER[u.rol] || TEK_YER.dis) + (u.rol === "canta" ? CANTA_YER[u.tur] || CANTA_EL : "") +
+    (yan ? "The clothes change. Most important: the" : "Only one thing changes: the") + " person now wears the " + tarif(u) + " from image 1. " + (yan ? YAN_YER[u.rol] || YAN_YER.dis : TEK_YER[u.rol] || TEK_YER.dis) + (u.rol === "canta" ? CANTA_YER[u.tur] || CANTA_EL : "") +
     "Copy the " + a + " faithfully from image 1: same colour, pattern, print, logo, fabric texture, length, fit and cut. Image 1 is the source of only the " + a + ": any other clothes, shoes, person, mannequin or background seen in image 1 are not used. " +
+    (yan ? "The right half of image 2 is the shop photo of the same " + a + " on another person. Copy from it only the rest of the outfit: the " + YAN[u.rol] + " are the same garments as in that photo, with the same colour, type and length. Anything not visible there stays as in image 0. If the person in that photo has a bare chest or belly, or wears only a bra, crop top, underwear or swimwear on top, the grey top of image 0 is kept instead. Bags, jewellery, hats and glasses in that photo are not copied. That photo never changes the person, the face, the hair, the pose or the background, and nothing covers the " + a + ". " : "") +
     "If image 1 shows the same product from several angles, it is one single product. " +
     "If the product in image 1 is cut out and placed on white, ragged edges, gaps and missing parts come from the cutting and are not part of the design; draw the product whole and clean. " +
-    "The person is fully and modestly clothed. Do not add any other garment or accessory: no hat, glasses, jewellery, watch, scarf, tie, " + (u.rol === "canta" ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
+    "The person is fully and modestly clothed. Do not add any " + (yan ? "" : "other garment or ") + "accessory: no hat, glasses, jewellery, watch, scarf, tie, " + (u.rol === "canta" ? "" : "bag, ") + "extra layer or visible undershirt. Photorealistic, sharp focus, no text, no watermark.";
 }
 const TABAN_ISTEM = {
   kadin: "Full-body studio photograph of one adult woman in her late twenties, a professional fashion catalog model with fair skin and light honey blonde hair tied back in a low bun, natural light makeup. " +
@@ -342,6 +346,38 @@ async function avatarYuzu(env, veri) {
   try {
     const b = await env.IMAGES.info(akis(veri)), H = b.height, W = b.width, yan = Math.round((W - H * YUZ_BOLGE.en) / 2); if (!(H > 600) || yan < 0) return null;
     return bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(H * YUZ_BOLGE.ust), bottom: Math.round(H * (1 - YUZ_BOLGE.ust - YUZ_BOLGE.boy)), left: yan, right: yan } }).output({ format: "image/jpeg", quality: 92 })).response());
+  } catch (e) { return null; }
+}
+/* Tek üründe yandaki giysiler (Bahadir, 27 Aralık 2026): pantolona bakan kişi üstünde mağazanın mankenindeki tişörtü görsün, gri tişörtü değil. Fotoğrafta
+   ürünü giyen biri varsa (maskesi olan ürün) fotoğrafın başsız hâli yüz panosunun sağ yarısına konur: girdi sayısı, boyutu ve ücret değişmez. Yalnız ürün
+   çekilmişse ya da yanında giysi görünmüyorsa null: kişi avatarındaki sade gri giysilerle kalır. */
+export function yanKes(rol, m) {   // fotoğrafın üstünden kesilecek oran (baş gitmesin); null: yanda giysi görünmüyor
+  if (!m || rol === "canta") return null; const { y0, y1 } = m;
+  if (rol === "alt") return y0 < 0.2 ? (y1 < 0.93 ? 0 : null) : Math.max(0.2, y0 * 0.4);   // bel çok yukarıdaysa baş zaten yok; altta ayakkabı görünüyorsa kullanılır
+  if (rol === "ayak") return y0 < 0.6 ? null : 0.2;
+  return y1 > 0.93 ? null : Math.max(0, y0);   // üst, elbise, dış giyim: yakanın üstü kesilir; altında bir şey görünmüyorsa gerek yok
+}
+/* Mankenin üstünde yalnız sütyen, büstiyer ya da hiçbir şey yoksa o görünüm kişiye taşınmaz (istemde söylemek yetmedi: 27 Aralık 2026 ölçümünde korse şortun
+   yanındaki sütyen çizildi). Altta bel üstünün, ceket ve takımda ürünün açık kalan yerinin ne kadarı ten rengi, panodan sayılır. Ten rengine yakın üst de elenir:
+   o zaman kişi sade gri üstüyle kalır. a: çözülmüş pano · h: fotoğrafın panodaki yeri { x, y, w, h } · k: üstten kesilen oran. */
+export function tenAcik(a, h, k, rol, m) {
+  const alt = rol === "alt", bas = alt || rol === "ayak" ? k : m.y0 + (m.y1 - m.y0) * 0.12, son = rol === "ayak" ? m.y0 : alt ? m.y0 + 0.01 : m.y1, pay = alt ? 0.15 : 0.3; if (!/^(alt|ayak|dis|ceket|takim)$/.test(rol)) return false;
+  let n = 0, t = 0, hep = 0;
+  for (let y = Math.max(0, Math.floor(h.y + (bas - k) / (1 - k) * h.h)); y < Math.min(a.height, h.y + (son - k) / (1 - k) * h.h); y++) for (let x = Math.max(0, Math.floor(h.x + (m.x0 + (m.x1 - m.x0) * pay) * h.w)); x < Math.min(a.width, h.x + (m.x1 - (m.x1 - m.x0) * pay) * h.w); x++) {
+    hep++; if (!alt && rol !== "ayak") { const u = (x - h.x) / h.w, v = k + (y - h.y) / h.h * (1 - k), i = Math.floor((u - m.x0) / (m.x1 - m.x0) * m.gen), j = Math.floor((v - m.y0) / (m.y1 - m.y0) * m.yuk); if (j >= m.yuk * 0.6 || m.g[Math.max(0, j) * m.gen + i]) continue; }   // ürünün kendisi sayılmaz
+    const q = (y * a.width + x) * 4, R = a.data[q], G = a.data[q + 1], B = a.data[q + 2], cb = 128 - 0.169 * R - 0.331 * G + 0.5 * B, cr = 128 + 0.5 * R - 0.419 * G - 0.081 * B; n++; if (R > 50 && R > G && G > B - 4 && cb > 85 && cb < 122 && cr > 138 && cr < 172) t++;
+  }
+  return n > 60 && n > hep * 0.08 && t / n > 0.3;
+}
+async function yuzPano(env, yuz, u, veri) {   // veri: ürünün fotoğrafı (yoksa alınır)
+  try {
+    const m = (await maskeler(env, [u]))[0], k = yanKes(u.rol, m); if (k === null) return null;
+    const ham = veri || await bayt(await gorselAl(env, u.img, u.o)), b = await env.IMAGES.info(akis(ham)); if (!b || Math.abs(b.width / b.height / m.oran - 1) > 0.02) return null;
+    const h = { width: 248, height: 496, fit: "pad", background: "#ffffff" };
+    const v = await bayt((await env.IMAGES.input(akis(b64(BEYAZ))).draw(env.IMAGES.input(akis(yuz)).transform(h), { left: 4, top: 4 }).draw(env.IMAGES.input(akis(ham)).transform({ ...h, trim: { top: Math.round(b.height * k) } }), { left: 252, top: 4 }).output({ format: "image/jpeg", quality: 88 })).response());
+    const by = b.height - Math.round(b.height * k), o = Math.min(248 / b.width, 496 / by), w = b.width * o, y = by * o;
+    if (tenAcik(coz(v), { x: 252 + (248 - w) / 2, y: 4 + (496 - y) / 2, w, h: y }, k, u.rol, m)) return null;
+    return v;
   } catch (e) { return null; }
 }
 // Bir, iki ya da dört ürünü 504x504 panoya yerleştirir: tek ürün tam pano, iki ürün yan yana (248x496), 3-4 ürün 2x2 (248x248)
@@ -500,7 +536,7 @@ export class Manken extends DurableObject {
   /* Günün kombini görseli (23 Aralık 2026): üret, gerçek ürünlerle kıyasla (api/denetim.js), uymuyorsa yeni tohumla en çok enCok kez. Yalnız uyan görsel
      saklanır. adlar: görsel adresi → ürünün mağazadaki tam adı. Döner: { durum: "ok" | "red" | "hata", deneme, fark, usd (hepsi), ekUsd (ilk görsel hariç) } */
   async gkOlustur(istek, adlar, enCok, butce) {
-    const o = { durum: "hata", deneme: 0, fark: [], usd: 0, ekUsd: 0 }; let yedek = null; if (this.isliyor) return o;
+    const o = { durum: "hata", deneme: 0, fark: [], usd: 0, ekUsd: 0 }; if (this.isliyor) return o;
     const say = (usd, ek) => { o.usd += usd; if (ek) o.ekUsd += usd; };
     this.isliyor = (async () => {
       try {
@@ -514,17 +550,20 @@ export class Manken extends DurableObject {
         const cumle = l.map(u => DEN.cumle(u, T.get(u))).join(""); l.forEach(u => { const t = DEN.turu(u, T.get(u)); if (t) u.tur = t; });
         const [tabanB, ...panoB] = await Promise.all([env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum)).taban(istek.cins, tohum), ...P.map(p => pano(env, p, BAS_KIRP_GK))]);
         const taban = await bayt((await env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response()), birim = mankenUsd(1 + panoB.length);
-        while (o.deneme < enCok && (!o.deneme || o.ekUsd + birim < butce)) {
+        const urunR = new Map(); while (o.deneme < enCok && (!o.deneme || o.ekUsd + birim < butce)) {
           let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB], undefined, () => Promise.all(P.map(p => pano(env, p, BAS_KIRP_GK, 1))), 1); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
           say(birim, o.deneme > 0); if (f.deneme > 1) say(birim * (f.deneme - 1), 1); o.deneme++;
           const veri = await jpegYap(env, f.veri), b = await env.IMAGES.info(akis(veri));
           const yakin = async rol => { const [us, al, ya] = DEN.BOLGE[rol], yan = Math.round(b.width * ya);
             return adres(await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 640 }).output({ format: "image/jpeg", quality: 88 })).response()), "image/jpeg"); };
-          const fark = await DEN.denetle(l, T, adres(veri, "image/jpeg"), yakin, sorgu); if (!fark) { o.durum = "hata"; continue; }
-          o.fark = fark; if (fark.length) { o.durum = "red"; if (!yedek && DEN.kucuk(fark)) yedek = { veri, fark }; continue; }
+          // Ürünün modele giden panodaki hücresi ile görseldeki yeri; ölçülemezse karar modelin
+          let cz; const renk = u => { try { if (u.rol === "ust" && l.some(y => y.rol === "dis" || y.rol === "ceket")) return false;
+            if (!urunR.has(u)) { const p = P.findIndex(x => x.includes(u)), h = hucreYeri(panoB[p], P[p].length, P[p].indexOf(u), P[p].some(y => aksMi(y.rol))); urunR.set(u, kes(coz(h.b), h.x, h.y, h.w, h.h).px); }
+            cz = cz || coz(veri); return u.rol === "ayak" ? ayakKaydi(urunR.get(u), cz) : kaydi(renkOlc(urunR.get(u), bolge(cz, yer(u.rol)).px, u.rol)); } catch (e) { return false; } };
+          const fark = await DEN.denetle(l, T, adres(veri, "image/jpeg"), yakin, sorgu, renk); if (!fark) { o.durum = "hata"; continue; }
+          o.fark = fark; if (fark.length) { o.durum = "red"; continue; }
           await sakla(veri); return o;
         }
-        if (yedek) { o.fark = yedek.fark; await sakla(yedek.veri); }   // hiçbiri tam uymadı: yalnız küçük farkı olan görsel kullanılır
         return o;
       } catch (e) { o.durum = "hata"; o.ayrinti = String((e && e.message) || e).slice(0, 160); return o; }
       finally { this.isliyor = null; kayit({ gkDenetim: o }); }
@@ -546,19 +585,22 @@ export class Manken extends DurableObject {
         const P = panolar(istek.urunler), tohum = TABAN_TOHUM[istek.cins];
         const tabanNes = this.env.MANKEN.get(this.env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum));
         const yy = !istek.taban || !istek.yuzEkle ? null : istek.tek ? { i: -1, yer: "Image 2" } : yuzYeri(P), yuz = yy ? await avatarYuzu(this.env, istek.taban) : null;   // Kendinde gör: yüz yakından
-        const ek = !istek.ekIstem ? "" : " " + (yuz ? istek.ekIstem.replace("{yer}", yy.yer) : istek.ekIstem.replace(/^\{yer\}[^.]*\. /, ""));
-        const panoYap = butun => [...P.map((p, i) => pano(this.env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, 0, butun)), ...(istek.tek && yuz ? [pano(this.env, [{ veri: yuz, rol: "yuz" }])] : [])];
+        // Tek ürün: fotoğraf bir kez alınır, ürün panosu ile yandaki giysiler aynı fotoğraftan
+        const u0 = P[0][0], ham = istek.tek && yuz ? gorselAl(this.env, u0.img, u0.o).then(bayt).catch(e => { e.urun = u0; throw e; }) : null, yanS = ham ? ham.then(v => yuzPano(this.env, yuz, u0, v)) : null;
+        const panoYap = butun => [...P.map((p, i) => ham ? ham.then(v => pano(this.env, [{ ...u0, veri: v }], 0, butun)) : pano(this.env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, 0, butun)), ...(istek.tek && yuz ? [yanS.then(v => v || pano(this.env, [{ veri: yuz, rol: "yuz" }]))] : [])];
         const [tabanB, ...panoB] = await Promise.all([istek.taban ? istek.taban : tabanNes.taban(istek.cins, tohum), ...panoYap()]);   // tek ürün: yüz ayrı panoda (yine en çok 3 girdi, kombinden ucuz)   // istek.taban: Kendinde gör (api/avatar.js) kişinin avatarı
         // Manken girdisi 378x504 (512'nin altı, tek kare): Cloudflare belgesine göre her girdi 512x512'den küçük olmalı — Kendinde gör'ün
         // avatarı da aynı boyutta gider (v171'deki 768x1024 bu sınırı aşıyordu, 21 Aralık 2026 geri alındı). Kendinde gör'de yalnızca
         // tohum ve ek istem farklı (avatar.js); maliyet Mankende gör'le aynı.
+        const yan = !!(yanS && await yanS); if (yan) yy.yer = "The left half of image 2";
+        const ek = !istek.ekIstem ? "" : " " + (yuz ? istek.ekIstem.replace("{yer}", yy.yer) : istek.ekIstem.replace(/^\{yer\}[^.]*\. /, ""));
         const taban = await bayt((await this.env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response());
         birim = mankenUsd(1 + panoB.length);
         const kip = this.env.KONTROL || "", urunR = new Map(), son = this.env.MODEL_KONTROL_SON || MODEL_KONTROL_SON, KN = []; let kSn = 0;
         let f, veri, nk;
         for (let d = 0; d < 3; d++) {
           const ust = d === 2, bu = ust ? manken9Usd(1 + panoB.length) : birim;
-          try { f = await flux(this.env, (istek.tek ? istemTek(istek.cins, P[0][0]) : istem(istek.cins, P)) + ek, [taban, ...panoB], d && istek.tohum !== undefined ? istek.tohum + 1000 * d : istek.tohum, () => Promise.all(panoYap(1)), 0, ust ? son : undefined); }
+          try { f = await flux(this.env, (istek.tek ? istemTek(istek.cins, P[0][0], yan) : istem(istek.cins, P)) + ek, [taban, ...panoB], d && istek.tohum !== undefined ? istek.tohum + 1000 * d : istek.tohum, () => Promise.all(panoYap(1)), 0, ust ? son : undefined); }
           catch (e) { usd += bu * ((e && e.isaret) || 0); throw e; }
           usd += bu * f.deneme; deneme += f.deneme; veri = await jpegYap(this.env, f.veri);
           if (!kip) break;
@@ -591,45 +633,48 @@ export class Manken extends DurableObject {
   }
 }
 
-/* Günün kombini görselleri sistem tarafından üretilir (worker.js scheduled, yarım saatte bir): yayındaki data/gunun-kombini.js okunur; bugünün ve
-   sonraki üç günün kombininin görseli üretilip gerçek ürünlerle kıyaslanır (gkOlustur). Uymayan kombin "red" yazılır: sıradaki site yayını (günde
-   birkaç kez) GET /manken/gk.json'dan okur ve o gün için başka kombin kurar (tools/gunun-kombini.js); bir gün için en çok GK_KOMBIN kombin denenir,
-   görseli hazır olmayan güne ileriki bir günün hazır kombini geçer. Kişinin hakkından düşmez. Uyan görselde günde ~2 görsel; günde en çok GK_GUNLUK görsel ve butce(). */
-const GK_GUN = 4, GK_DENEME = 3, GK_KOMBIN = 8, GK_GUNLUK = 20, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
+/* Günün kombini görselleri sistem tarafından üretilir (worker.js scheduled, yarım saatte bir): yayındaki data/gunun-kombini.js okunur; yalnız BUGÜNÜN
+   kombininin görseli üretilip gerçek ürünlerle kıyaslanır (gkOlustur). Uymazsa "red" yazılır ve sıradaki yedek (V.yedek) denenir; ilk uyanda durulur. Uyan yedekse ya da
+   hepsi uymadıysa "yayin" döner: site yeniden yayınlanır (api/guncelleme.js gkYayinTik), tools/gunun-kombini.js GET /manken/gk.json'dan okuyup uyanı günün kombini yapar ya da
+   yenilerini kurar; bir gün için en çok GK_KOMBIN kombin denenir. Onaylanan görsel gün boyu kalır. Kişinin hakkından düşmez. Günde en çok GK_GUNLUK görsel ve butce(). */
+const GK_DENEME = 2, GK_KOMBIN = 8, GK_GUNLUK = 20, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
 export async function gkMankenUret(env, kaynak) {
   if (!env.MANKEN || !env.IMAGES) return { atlandi: "manken kapalı" };
-  const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now()), gunler = Array.from({ length: GK_GUN }, (_, i) => tr(Date.now() + i * 864e5));
+  const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now());
   let V; try {
     const r = await fetch((kaynak || "https://dipbu.app/data/gunun-kombini.js") + "?v=" + Date.now(), { cf: { cacheTtl: 0 } });
     const t = await r.text(), i = t.indexOf("{"), j = t.lastIndexOf("}"); V = JSON.parse(t.slice(i, j + 1));
   } catch (e) { return { hata: "günün kombini okunamadı: " + String((e && e.message) || e).slice(0, 120) }; }
-  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), D = gkDen(env), eski = await D.gkListe(), sonuc = [];
-  for (const gun of gunler) for (const cins of ["kadin", "erkek"]) {
-    const G = V && V.gunler && V.gunler[gun] && V.gunler[gun][cins];
-    if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) continue;
+  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), D = gkDen(env), gun = bugun, eski = await D.gkListe(), sonuc = []; let yayin = "";
+  // Sabah olduğu hâlde bugünün kombini yayında yoksa site yeniden yayınlanır
+  if (new Date(Date.now() + 3 * 3600e3).getUTCHours() >= 6 && ["kadin", "erkek"].some(c => !((V.gunler || {})[gun] || {})[c])) yayin = "kurulmadı";
+  for (const cins of ["kadin", "erkek"]) { const ana = ((V.gunler || {})[gun] || {})[cins], ADAY = [ana, ...(((V.yedek || {})[gun] || {})[cins] || [])].filter(k => k && Array.isArray(k.mnk) && k.mnk.length > 1); let red = 0;
+   for (const G of ADAY) {
     const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img), GK_SURUM), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
     const l = eski.filter(x => x.gun === gun && x.cins === cins), v = l.find(x => x.anahtar === anahtar);
-    if (v && (v.durum === "red" || DEN.gecerli(v.s, ist.urunler.map(u => u.rol)))) { sonuc.push({ gun, cins, var: v.durum }); continue; }
-    // Başka günden bu güne geçen kombinin görseli hazırdır: kaydı bu güne de yazılır, yeniden üretilmez
-    const baska = eski.find(x => x.cins === cins && x.anahtar === anahtar && x.durum === "ok" && DEN.gecerli(x.s, ist.urunler.map(u => u.rol)));
-    if (baska) { await D.gkYaz(Object.assign({}, baska, { gun })); sonuc.push({ gun, cins, var: "ok" }); continue; }
-    if (l.filter(x => x.durum === "red").length >= GK_KOMBIN) { sonuc.push({ gun, cins, sinir: "kombin" }); continue; }
-    const kalan = DEN.butce(env, await D.gkHarca(0), bugun, gun <= gunler[1]); if (kalan < 0.003) { sonuc.push({ gun, cins, sinir: "masraf" }); continue; }
-    if (!(await sayac.bak(GK_GUNLUK))) { sonuc.push({ gun, cins, sinir: "gün" }); continue; }
+    if (v && (v.durum === "red" || DEN.gecerli(v.s, ist.urunler.map(u => u.rol)))) { sonuc.push({ gun, cins, var: v.durum }); if (v.durum === "red") { red++; continue; } if (G !== ana) yayin = "yedek"; break; }
+    if (Array.isArray(G.parcalar) && G.parcalar.some(p => p.yok)) { sonuc.push({ gun, cins, sinir: "tükendi" }); continue; }   // ürünü biten kombine görsel üretilmez
+    if ((await D.gkListe()).filter(x => x.gun === gun && x.cins === cins && x.durum === "red").length >= GK_KOMBIN) { sonuc.push({ gun, cins, sinir: "kombin" }); break; }
+    const kalan = DEN.butce(env, await D.gkHarca(0), bugun, true); if (kalan < 0.003) { sonuc.push({ gun, cins, sinir: "masraf" }); break; }
+    if (!(await sayac.bak(GK_GUNLUK))) { sonuc.push({ gun, cins, sinir: "gün" }); break; }
     const adlar = {}; G.mnk.forEach(u => { try { adlar[new URL(u.img).toString()] = u.ad; } catch (e) {} });
     // Aynı kombinin yeniden denenen ilk görseli de ek masraftır (o gün için ilk kombin değilse)
-    const s = await nes.gkOlustur(ist, adlar, gun === bugun ? GK_DENEME : GK_DENEME - 1, kalan), ek = s.ekUsd + (l.length && s.deneme ? mankenUsd(4) : 0);
+    const s = await nes.gkOlustur(ist, adlar, GK_DENEME, kalan), ek = s.ekUsd + ((l.length || red) && s.deneme ? mankenUsd(4) : 0);
     if (s.deneme) await sayac.say({ gorsel: s.deneme }); await D.gkHarca(ek);
     if (s.usd) await hakTuket(env, "", { tur: "sistem", adet: s.deneme, gorsel: s.deneme, usd: s.usd });
     if (s.durum !== "hata") { const P = Array.isArray(G.parcalar) ? G.parcalar : [], adr = i => (P.find(p => p.img === i) || {}).u;
       await D.gkYaz({ gun, cins, anahtar, s: DEN.SURUM, durum: s.durum, deneme: s.deneme, at: Date.now(), usd: s.usd, ad: G.baslik || "", moda: G.moda || "", cumle: G.modaCumle || "", toplam: P.reduce((t, p) => t + (+p.f || 0), 0),
         parcalar: P.map(p => ({ n: p.n, b: p.b, f: p.f, u: p.u, img: p.img })), fark: s.fark.map(f => ({ rol: f.rol, u: adr(f.img) || "", ne: f.ne })) }); }
     sonuc.push({ gun, cins, durum: s.durum, deneme: s.deneme, hata: s.ayrinti });
+    if (s.durum === "red") { red++; continue; } if (s.durum === "ok" && G !== ana) yayin = "yedek"; break;
+   }
+   // Hepsi uymadı: yeni kombin için hak ve para varsa site yeniden yayınlanır
+   if (ADAY.length && red === ADAY.length && (await D.gkListe()).filter(x => x.gun === gun && x.cins === cins && x.durum === "red").length < GK_KOMBIN && DEN.butce(env, await D.gkHarca(0), bugun, true) >= 0.003) yayin = yayin === "yedek" ? yayin : "uymadı";
   }
   kayit({ gk: sonuc }); await D.gkSon(sonuc.map(x => ({ gun: x.gun, cins: x.cins, sonuc: x.sinir || x.durum || x.var || "red" })));
-  return { sonuc };
+  return { sonuc, yayin };
 }
 
 // Yönetim sayfası (api/hak.js): kayıtlar ve masraf; "red": yönetici görseli beğenmedi, gösterilmez ve o gün için başka kombin kurulur

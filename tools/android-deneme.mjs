@@ -70,6 +70,8 @@ function neden() {
 async function durul() { if (process.env.CI) { const yuk = () => parseFloat(adbS("shell", "cat", "/proc/loadavg")) || 0, t = Date.now(); while (yuk() > 1.5 && Date.now() - t < 180000) await bekle(5000); console.log("    telefon duruldu: " + Math.round((Date.now() - t) / 1000) + " sn, yük " + yuk()); } }
 
 /* ---------- Uygulamanın kendisi ---------- */
+// Kayıtsız açılışta karşılama ekranı gelir: "Hepsi" seçilir, ana sayfaya geçilir
+const karsilama = async p => { if (await kadar(() => p.js("!!document.querySelector('[data-onb-gender=all]')"), 15000)) { await dokun(p, "[data-onb-gender=all]"); await bekle(1000); } };
 async function uygulama() {
   console.log("Uygulama");
   let kokYanit = ""; for (let i = 0; i < 4 && !kokYanit; i++) { kokYanit = adbS("root").trim(); await bekle(2000); }
@@ -84,6 +86,7 @@ async function uygulama() {
   const surum = await p.js("navigator.userAgent"); fs.writeFileSync(path.join(OUT, "tarayici.txt"), surum);
   ok("uygulama açılıyor", true, (surum.match(/Android [\d.]+|Chrome\/\d+/g) || []).join(" "));
   ok("eklentiler", await p.js(`["StoreCart","DipbuSatin","Browser","Share","Haptics","LocalNotifications"].every(n=>Capacitor.isPluginAvailable(n))`), await p.js("Capacitor.getPlatform()+' '+Object.keys(Capacitor.Plugins).join(',')"));
+  const kars = await kadar(() => p.js("!!document.querySelector('[data-onb-gender]')"), 20000); await bekle(2500); ok("ilk açılışta karşılama gelir, izin sorusu ondan önce çıkmaz", !!kars && await p.js("!document.querySelector('#sheet')")); await karsilama(p);
   const n = await kadar(() => p.js("document.querySelectorAll('.pcard').length"), 40000); ok("ürünler geliyor", n > 0, n + " kart");
   await bekle(2500); foto("01-ana");
   // İlk açılışta kendiliğinden gelen pencere: geri tuşu onu kapatır, sayfa kalır
@@ -160,6 +163,18 @@ async function uygulama() {
       const vardi = dk && p && await kadar(async () => (await p.js("location.hash")).includes("p=" + pid) && await p.js("!!document.querySelector('#app .it')"), 40000); foto("08b5-" + (kapat ? "kapali" : "arka")); ok("fiyat bildirimi, uygulama " + hal + ": o ürünün sayfası açılır", !!pid && vardi, p ? await p.js("location.hash") : "sayfa yok");
       adbS("shell", "cmd", "statusbar", "collapse"); await bekle(1200); tus("KEYCODE_BACK"); await bekle(1500); ok("fiyat bildirimi, uygulama " + hal + ": geri uygulamada kalır", /app\.dipbu/.test(onde()) && !(await p.js("location.hash")).includes("p=" + pid), await p.js("location.hash"));
     }
+    // Görselli bildirim (api/bildirim.js iletiKur): fotoğrafı Firebase'in kendi kodu indirir; inmezse bildirim yazıyla gelir
+    await p.js("location.hash='#/'"); const im = await kadar(() => p.js("((document.querySelector('#app .pcard .cgal img[src], #app .pcard .pimg > img[src]')||{}).src)||''"), 15000); await bekle(800); tus("KEYCODE_HOME"); await bekle(2000);
+    for (const [ad, adres, var_] of [["GorselliDeneme", im, 1], ["GorselsizDeneme", "https://dipbu.app/yok-" + Date.now() + ".jpg", 0]]) {
+      adbS("shell", "cmd", "statusbar", "collapse"); await p.js("Capacitor.Plugins.LocalNotifications.removeAllDeliveredNotifications()").catch(() => {}); await bekle(1000);
+      adbS("shell", `am broadcast -a com.google.android.c2dm.intent.RECEIVE -n ${PK}/com.google.firebase.iid.FirebaseInstanceIdReceiver --es from 1 --es google.message_id gorsel${var_} --es gcm.n.e 1 --es gcm.n.title ${ad} --es gcm.n.body Govde --es gcm.n.image '${adres}' --es yol '#/kategoriler'`);
+      const d = () => adbS("shell", "dumpsys", "notification", "--noredact").split("Archive")[0], geldi = await kadar(() => d().includes(ad), 30000, 700), resim = /BigPictureStyle|android\.picture=(?!null)/.test(d());
+      adbS("shell", "cmd", "statusbar", "expand-notifications"); await bekle(1800);
+      const ac = (ekranXml().match(/<node [^>]*content-desc="Expand"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/) || []).slice(1).map(Number); if (var_ && ac.length) { foto("08b6-kapali-hal"); adbS("shell", "input", "tap", String((ac[0] + ac[2]) / 2 | 0), String((ac[1] + ac[3]) / 2 | 0)); await bekle(1500); }   // açılmış hâli de görülsün
+      foto("08b6-" + (var_ ? "gorselli" : "gorselsiz"));
+      ok(var_ ? "görselli bildirim: ürünün fotoğrafıyla gelir" : "görselli bildirim: fotoğraf inmezse yazıyla gelir", geldi && resim === !!var_, adres);
+    }
+    adbS("shell", "cmd", "statusbar", "collapse"); await bekle(800); p.kapat(); baslat(); await bekle(2500); p = await uyg();
     // "Favorindeki kombin ucuzladı" (279): açık, arkada, kapalı; kombin AI sayfasında açılır, ucuzlayan parça işaretli. Kayıtlı kombin gerçek ürünlerden kurulur, ilk parçanın eski fiyatı yüksek yazılır
     await p.js("location.hash='#/'"); await kadar(() => p.js("!!(window.DEALS&&DEALS.length)"), 30000);
     const kb = await p.js(`(()=>{const l=[];for(const k of ["triko","pantolon","bot"]){const x=DEALS.find(x=>x.p===k&&!x.tuk&&(x.g||[]).includes("kadin"));if(x)l.push({pc:{kategori:k,renk:"",arama:""},kilit:false,u:x.u,s:x.s,img:x.img||"",n:x.n,b:x.b,f:Math.round((x.eff||x.now)*(l.length?1:1.5))})}localStorage.setItem("ir-kombinler",JSON.stringify([{id:"denemekb1",t:"Deneme kombini",cins:"kadin",butce:0,ortam:"",k:"",cc:"",at:Date.now(),slotlar:l}]));return l.map(x=>x.n+" "+x.f).join(" / ")})()`); console.log("    kayıtlı kombin: " + kb);
@@ -235,7 +250,7 @@ async function uygulama() {
 async function gez() {
   // Kayıtlar sayfadan silinir: "pm clear" çizim önbelleğini de siliyor, öykünücü (ekran kartı yok) ilk kareyi 5 saniyeden uzun çiziyor ve Android uygulamayı kapatıyor. Sıfırdan ilk açılış uygulama() içinde ayrıca denenir
   adbS("shell", "am", "force-stop", PK); await durul(); baslat(); let p = await uyg(); if (!p) { neden(); adbS("shell", "am", "force-stop", PK); baslat(); p = await uyg(); }
-  await p.js("localStorage.clear();sessionStorage.clear();(async()=>{for(const d of await indexedDB.databases())indexedDB.deleteDatabase(d.name)})()"); await bekle(1500); adbS("shell", "am", "force-stop", PK); p.kapat(); adbS("shell", "pm", "revoke", PK, "android.permission.POST_NOTIFICATIONS"); adbS("shell", "pm", "clear-permission-flags", PK, "android.permission.POST_NOTIFICATIONS", "user-set", "user-fixed"); baslat(); p = await uyg(); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
+  await p.js("localStorage.clear();sessionStorage.clear();(async()=>{for(const d of await indexedDB.databases())indexedDB.deleteDatabase(d.name)})()"); await bekle(1500); adbS("shell", "am", "force-stop", PK); p.kapat(); adbS("shell", "pm", "revoke", PK, "android.permission.POST_NOTIFICATIONS"); adbS("shell", "pm", "clear-permission-flags", PK, "android.permission.POST_NOTIFICATIONS", "user-set", "user-fixed"); baslat(); p = await uyg(); await karsilama(p); await kadar(() => p.js("document.querySelectorAll('.pcard').length>0"), 40000); await bekle(4000);
   // Galeriye bir kombin fotoğrafı konur (mağaza fotoğrafı); telefonun kendi galerisinden seçilir
   let var_ = false; try { const u = "https://ktnimg2.mncdn.com/products/" + fs.readFileSync("data/products.js", "utf8").match(/s:"koton"[^\n]*p:"elbise"[^\n]*img:"(20[^"]+\.jpg)"/)[1], r = await fetch(u); fs.writeFileSync("/tmp/kombin.jpg", Buffer.from(await r.arrayBuffer())); console.log("    fotoğraf: " + r.status + " " + r.headers.get("content-type") + " " + fs.statSync("/tmp/kombin.jpg").size + " " + u); adb("push", "/tmp/kombin.jpg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "content", "call", "--method", "scan_file", "--uri", "content://media", "--arg", "/sdcard/Pictures/kombin.jpg"); adbS("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Pictures/kombin.jpg"); await bekle(1500); console.log("    galeri: " + adbS("shell", "content", "query", "--uri", "content://media/external/images/media", "--projection", "_display_name").trim().slice(0, 120)); var_ = true; } catch (e) { console.log("    fotoğraf konamadı: " + e.message); }
   adbS("shell", "pm", "grant", PK, "android.permission.CAMERA");
