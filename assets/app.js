@@ -4942,7 +4942,7 @@
   const aiVeri = () => ({ m: AI.m.slice(-30).map(m => Object.assign({}, m, { soru: m.soru && !m.cevaplandi ? m.soru : undefined })), bil: AI.bil, ist: AI.ist || "",
     kb: AI.kb ? { baslik: AI.kb.baslik, cins: AI.kb.cins, cc: AI.kb.cc || "", butce: AI.kb.butce, ortam: AI.kb.ortam || "", k: AI.kb.k || "", kid: AI.kb.kid || undefined, ucuz: AI.kb.ucuz || 0, renkli: AI.kb.renkli || 0,
       ortamOk: AI.kb.ortam ? 1 : AI.kb.ortamOk || 0, stil: AI.kb.stil || "", beden: AI.kb.beden || undefined, mag: AI.kb.mag || "", magS: AI.kb.magS || "", mnk: AI.kb.mnk || undefined,
-      dis: AI.kb.dis || 0, olm: AI.kb.olm || undefined, olmRk: AI.kb.olmRk || undefined, marka: AI.kb.marka || undefined, yas: AI.kb.yas || undefined, tes: AI.kb.tes || undefined, nt: AI.kb.nt || undefined, stilAcik: AI.kb.stilAcik || 0, st: AI.kb.st || undefined, ist: AI.kb.ist || undefined, asil: AI.kb.asil || undefined, anla: AI.kb.anla || undefined, tz: AI.kb.tz || undefined, slotlar: AI.kb.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {}, s.elle ? { elle: 1 } : {})) } : null, stil: AI.stil });
+      dis: AI.kb.dis || 0, olm: AI.kb.olm || undefined, olmRk: AI.kb.olmRk || undefined, marka: AI.kb.marka || undefined, yas: AI.kb.yas || undefined, yasO: AI.kb.yasO || undefined, tes: AI.kb.tes || undefined, nt: AI.kb.nt || undefined, stilAcik: AI.kb.stilAcik || 0, st: AI.kb.st || undefined, ist: AI.kb.ist || undefined, asil: AI.kb.asil || undefined, anla: AI.kb.anla || undefined, tz: AI.kb.tz || undefined, slotlar: AI.kb.slotlar.map(s => Object.assign({ pc: s.pc, kilit: !!s.kilit, u: s.u || "" }, s.s && s.u ? { s: s.s } : {}, s.elle ? { elle: 1 } : {})) } : null, stil: AI.stil });
   /* Kayıtlı kombin, günün kombini (AI.gecici) yalnızca açılıp bakıldıysa sohbet sayılmaz, Geçmiş'e yazılmaz: 30 sohbeti olanda her açılış en eski
      sohbeti haber vermeden (hesaptan da) siliyordu. Kişi yazınca ya da kombini değiştirince (aiDegisti) sohbet olur. yer: yerine geçeceği eski açılış */
   const aiKaydet = () => { const v = aiVeri(); if (AI.gecici && AI.m.some(m => m.r === "k")) aiDegisti(); if (!AI.gecici) sohbetYaz(v);
@@ -5785,6 +5785,7 @@
     const t = " " + norm(text || "") + " ", P = parcalarBul(text);
     if (!P.length) return "";
     const cins = kbCins(kb), src = kbKaynak(), m = planMevsim(kb.k, kb.mevsim);
+    const bulur = pc => { if (!kombinBul(pc, cins, src).length) return false; if (kb.cins !== "cocuk") return true; kbYas(kb, src); const l = slotListe({ pc, kilit: false, u: "", sec: 0 }, kb, src), r = renkBit(pc.renk); return l.some(x => !r || !x.rk || x.rk & r); };
     const yeniPc = (p, eski) => { const pc = { kategori: p.kategori, arama: parcaTarif(p), renk: p.renk || "", yok: "", ana: eski ? eski.ana !== false : !/^(aksesuar|taki)$/.test(p.kategori), m };
       pc.o = istenenOrtam(pc, kb.ortam); if (eski && eski.sade && pc.o) pc.sade = eski.sade;
       if (eski && eski.yokN && eski.kategori === pc.kategori) { const y = eski.yokN.filter(k => !/^[xf]:/.test(k) && k !== "r:" + pc.renk && !(pc.renk && /^t:/.test(k))); if (y.length) pc.yokN = y; } return pc; };   // "büyük olmasın" sonraki renk değişikliğinde de geçerli
@@ -5798,7 +5799,7 @@
         const i = slotBul(kb, a); if (i < 0) return "Kombinde " + a.ad + " yok; istersen “" + BUYUK(b.ad) + " ekle” yaz.";
         const pc = yeniPc(b, kb.slotlar[i].pc), R = new Set(kb.slotlar.filter((s, j) => j !== i).map(s => rolBul(s.pc)));
         if (rolCakisir(rolBul(pc), R)) return BUYUK(b.ad) + " bu kombindeki başka bir parçayla çakışıyor.";
-        if (!kombinBul(pc, cins, src).length) return "Bu kombine uygun " + b.ad + " bulamadım.";
+        if (!bulur(pc)) return "Bu kombine uygun " + b.ad + " bulamadım.";
         yaz(i, pc); if (/^(takim|ceket|tek|ust|alt)$/.test(rolBul(pc))) kb.stil = ""; return BUYUK(a.ad) + " yerine " + parcaTarif(b) + " koydum.";
       }
     }
@@ -5824,7 +5825,7 @@
       if (var_) return "Kombinde zaten " + p.ad + " var; değiştirmek için “Değiştir”e dokun.";
       const pc = yeniPc(p, null), R = new Set(kb.slotlar.map(s => rolBul(s.pc)));
       if (rolCakisir(rolBul(pc), R)) return BUYUK(p.ad) + " bu kombindeki başka bir parçayla çakışıyor.";
-      if (!kombinBul(pc, cins, src).length) return "Bu kombine uygun " + p.ad + " bulamadım.";
+      if (!bulur(pc)) return "Bu kombine uygun " + p.ad + " bulamadım.";
       kb.slotlar.push({ pc, kilit: false, u: "", sec: 0, elle: 1 }); kb.sec = false;
       return ikinciRenkMi(pc, kb) ? ikinciRenkYaz(p, "ekledim") : "Kombine " + parcaTarif(p) + " ekledim.";
     }
@@ -5841,7 +5842,7 @@
       : { kategori: eski.kategori, ad: renksiz(eski.arama) || hedef.ad, kok: hedef.kok, renk: yeniRenk || eski.renk || "", renkAd: renkSonra ? rkAd : hedef.renkAd || "", nit: [...new Set(nit)].filter(n => !norm(eski.arama || "").includes(n)) };
     const pc = yeniPc(p, eski);
     if (!ikinci) { pc.o = eski.o !== undefined ? eski.o : pc.o; if (eski.sade) pc.sade = eski.sade; }
-    if (!kombinBul(pc, cins, src).length) {
+    if (!bulur(pc)) {
       // "Ayakkabı beyaz olsun": kombindeki bot türünde beyaz yoksa başka ayakkabı türü
       const y = !ikinci && hedef.kok === "ayakkabi" && yeniRenk ? ["sneaker", "ayakkabı", "loafer"].map(ad => { const q = { kategori: "ayakkabi", ad, renk: p.renk, renkAd: p.renkAd, nit: [] }; return [q, yeniPc(q, eski)]; }).find(e => kombinBul(e[1], cins, src).length && renkTuttu(e[1], kb)) : null;
       if (!y) return "Bu kombine uygun " + parcaTarif(p) + " bulamadım."; yaz(i, y[1]); return BUYUK(parcaTarif(y[0])) + " seçtim."; }
@@ -5957,7 +5958,7 @@
     const yok = YOK_MAGAZA.filter(m => new RegExp(" " + m[0] + "(?:dan|den|nin|da|de)? (?!tarz|stil|gibi|hava|esin)").test(k))   // "Zara tarzı" mağaza değil tarz isteğidir (stilBul)
       .map(m => m[1]);
     if (yok.length) out.not.push(yok[0] + " Dipbu’da yok; kombini buradaki mağazalardan kurdum.");
-    const ys = t.match(/ (\d{1,2}) yas/); if (ys && +ys[1] >= 1 && +ys[1] <= 15) out.yas = +ys[1];
+    const ys = t.match(/ (\d{1,2}) yas/); if (ys && +ys[1] >= 1 && +ys[1] <= 14) out.yas = +ys[1]; out.yas = ayYas(t) || out.yas;
     if (/\s(ucuz|ucuza|en ucuz|uygun fiyat\w*|hesapli|ekonomik|(param|butcem) (yok|az|kisitli|dar)|hic param|ogrenciyim)\s/.test(t)) out.ucuz = 1; if (/\s(renkli|rengarenk|canli)\s/.test(t)) out.renkli = 1;
     if (/\s(tesettur\w*|kapali giyim)\s/.test(t)) { out.tes = 1; out.not.push("Uzun kollu ve uzun boy ürünleri adlarına bakarak seçtim; almadan önce ürün sayfasından kontrol et."); }
     if (/\s(hamile\w*|gebe\w*)\s/.test(t)) out.not.push("Hamile giyim ürünü yeterli değil; bu kombin hamile giyimi değildir.");
@@ -5999,9 +6000,38 @@
     I.parcaMar.forEach(m => { const q = p.parcalar.find(q => q.kategori === m.kategori && norm(q.arama).includes(m.kok)) || p.parcalar.find(q => q.kategori === m.kategori); if (q) q.mar = m.m; });
     return p;
   }
-  // Çocuk bedeni yaşa uyar mı: true, false ya da null (bedeni yaş olarak yazmıyor)
-  const yasUyar = (x, yas) => { let v = null; for (const s of x.szt || []) { if (s[0] !== "c") continue; const a = norm(s.slice(2)), n = (a.match(/\d+/g) || []).map(Number); if (!n.length || /[a-z]/.test(a.replace(/yas|yrs?|ay|y|m/g, ""))) continue;
-      const k = /ay|m$/.test(a) ? 12 : 1, lo = n[0] / k, hi = n[n.length - 1] / k; if (hi > 17) continue; if (yas >= lo && yas <= hi) return true; v = false; } return v; };
+  /* Çocuk kombininin yaşı (27 Aralık 2026): bütün parçalar, ayakkabı dahil, aynı yaşa uyar. Yaş yazılmadıysa en çok ortak seçeneği olan yaş
+     seçilir (kbYas), panoda yazar, parça değişince de korunur. Bedeni yaşa çevrilemeyen ürün (XS, "8-S") kullanılmaz.
+     Ayakkabı numarası: Sporthink, Riki Kids, Zeyland ve Hugo Boss'un yaş tablolarından en az ikisinin verdiği numaralar; 13 ve 14 yaş yalnız
+     Hugo Boss'tan (13 yaş 12 ile 14'ün arası). Yaş 2'den küçükse ay / 12. */
+  const YAS_NO = [[0, 16, 17], [.25, 17, 18], [.5, 18, 19], [.75, 19, 20], [1, 20, 21], [1.5, 22, 22], [2, 23, 24], [3, 25, 26], [4, 27, 28], [5, 28, 29], [6, 30, 31], [7, 31, 32], [8, 33, 34], [9, 34, 35], [10, 35, 35], [11, 36, 36], [12, 37, 37], [13, 38, 39], [14, 39, 40]];
+  const yasNo = yas => YAS_NO.filter(e => e[0] <= yas).pop();
+  // "c:6-7 Yaş", "c:12-18 Ay", "c:6" → [alt, üst] yıl; "a:31", "a:30-31" → [alt, üst] numara; okunamayan → null
+  const BDARA = new Map();
+  const bedenAra = t => { let o = BDARA.get(t); if (o !== undefined) return o; o = null;
+    const a = t.slice(2).trim().toLocaleLowerCase("tr-TR").replace(/ş/g, "s"), m = a.match(/^(\d{1,2}(?:[.,]\d)?)(?: ?[-/ ] ?(\d{1,2}(?:[.,]\d)?))? ?(yas|yrs?|ay|y|m)?$/);
+    if (m) { const lo = +m[1].replace(",", "."), hi = +(m[2] || m[1]).replace(",", "."), ay = /^(ay|m)$/.test(m[3] || ""); if (hi >= lo) o = t[0] === "a" ? (!m[3] && lo >= 15 && hi <= 48 ? [lo, hi] : null) : t[0] === "c" ? (ay ? [lo / 12, hi / 12, 1] : hi <= 17 ? [lo, hi] : null) : null; }
+    BDARA.set(t, o); return o; };
+  // Ürün yaşa uyar mı: true, false ya da null (bedeni yaşa çevrilemiyor)
+  const yasUyar = (x, yas) => { let v = null; const n = yasNo(yas); for (const s of x.szt || []) { const r = bedenAra(s); if (!r) continue; v = false;
+      if (s[0] === "a" ? r[0] <= n[2] && r[1] >= n[1] && r[1] - r[0] <= 2 : r[2] ? yas >= r[0] && yas < r[1] : yas >= r[0] && yas <= r[1]) return true; } return v; };
+  const ayYas = t => { const m = (" " + norm(t || "") + " ").match(/ (\d{1,2}) ?ay(lik)?(?= )/), n = m ? +m[1] : 0; return n >= 1 && n <= 36 ? (n >= 24 ? Math.floor(n / 12) : n / 12) : 0; };   // "8 aylık"
+  const yasYaz = y => y < 2 ? (y >= 1.5 ? "18-24" : y >= 1 ? "12-18" : y >= .75 ? "9-12" : y >= .5 ? "6-9" : y >= .25 ? "3-6" : "0-3") + " ay" : y + " yaş";
+  // Çocuk kombinine girer mi: giysi ve ayakkabının bedeni yaşa uymalı; bedensiz çanta, atkı girer. Numara yazıldıysa ayakkabıda o geçer
+  const yasGec = (x, kb) => { if (kb.cins !== "cocuk" || !kb.yas || EVK.has(x.p)) return true; const ayk = x.p === "ayakkabi" || x.p === "bot";
+    if (ayk && (kb.beden || []).some(b => /^a:/.test(b))) return bedenUyar(x, kb.beden) === true; return yasUyar(x, kb.yas) === true || (/^(canta|aksesuar|taki)$/.test(x.p) && !(x.szt || []).length); };
+  function kbYas(kb, src) {
+    if (kb.cins !== "cocuk" || kb.yas || !kb.slotlar.length || kb.slotlar.every(s => s.u || EVK.has(s.pc.kategori))) return;
+    const bd = kb.beden || [], cins = kbCins(kb), ri = r => (r && r !== "cok" ? renkPalet().findIndex(e => e[0] === r) : -1);
+    let Y = kb.slotlar.some(s => s.pc.bebek) ? [.5, 1, 1.5] : [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    const dar = f => { const a = Y.filter(f); if (a.length) Y = a; };
+    if (bd.length) dar(y => bd.every(b => yasUyar({ szt: [b] }, y) !== false));   // yazılan numara ya da kayıtlı beden
+    const dur = kb.slotlar.filter(s => s.u || s.kilit).map(s => slotListe(s, kb, src)[Math.max(0, s.sec || 0)]).filter(Boolean); if (dur.length) dar(y => dur.every(x => yasUyar(x, y) !== false));
+    const L = kb.slotlar.filter(s => !s.u && !s.kilit).map(s => { const b = yuvaBul(s.pc, cins, src), r = b.gev && b.gev.renk ? -1 : ri(s.pc.renk); return (b.tum || b).filter(x => (r < 0 || (x.rk || 0) & (1 << r)) && (!kb.magS || kb.mag !== "tek" || x.s === kb.magS)); });
+    const S = Y.map(y => [y, L.map(l => l.reduce((n, x) => n + (yasGec(x, { cins: "cocuk", yas: y }) ? 1 : 0), 0))]), var_ = L.map((l, i) => S.some(e => e[1][i] > 0));
+    const p = e => { const n = e[1].filter((k, i) => var_[i]); return Math.min(...n, 60) * 10 + n.reduce((t, k) => t + Math.log2(1 + k), 0); };
+    kb.yas = S.reduce((a, e) => p(e) > p(a) ? e : a)[0]; kb.yasO = 1;
+  }
   // Tesettür: açık kol, açık omuz, kısa boy olmaz; elbise ve etek adında uzun boy yazmalı
   const TES_ACIK = /\b(kolsuz|askili|straplez|mini|kisa|crop|dekolte\w*|yirtmac\w*|sort|kapri|bermuda|transparan|seffaf|tul|omuz\w*|halter|bustiyer|body|atlet|sirt\w*|file|dantel\w*|bodycon|tayt|slip|v yaka)\b/;
   const tesUyar = (x, rol) => { const a = qAd(x); if (/^(ust|alt|tek|takim)$/.test(rol) && TES_ACIK.test(a)) return false; const uzunKol = /\buzun kol/.test(a), uzunBoy = /\b(uzun(?! kol)|maxi|maksi)\b/.test(a);
@@ -6016,7 +6046,7 @@
       if (kal.length) out.push(BUYUK(ve(kal.map(ad))) + " için seçtiğin beden (" + ba + ") stokta görünmüyor; “Değiştir”le başka model seçebilirsin."); }
     const m = P.filter(o => { const k = o.s.pc.mar || kb.marka; return k && !markaUyar(o.x, k); });
     if (m.length) { const g = {}; m.forEach(o => { const a = (o.s.pc.mar || kb.marka)[1]; (g[a] = g[a] || []).push(ad(o)); }); for (const a in g) out.push(BUYUK(a) + " markasında bu kombine uygun " + ve(g[a]) + " bulamadım; başka markadan seçtim."); }
-    const y = kb.yas ? P.filter(o => yasUyar(o.x, kb.yas) === false) : []; if (y.length) out.push(BUYUK(ve(y.map(ad))) + " için " + kb.yas + " yaş bedeni stokta görünmüyor.");
+    const y = kb.yas ? P.filter(o => yasUyar(o.x, kb.yas) === false) : []; if (y.length) out.push(BUYUK(ve(y.map(ad))) + " için " + yasYaz(kb.yas) + " bedeni stokta görünmüyor.");
     return out;
   }
   /* Kurulmuş kombine sonradan yazılan seçim (22 Aralık 2026): "koton'dan olsun", "M beden", "3000 TL'yi geçmesin", "topuklu olmasın",
@@ -6065,7 +6095,7 @@
     if (e.cins && (e.cins !== kb.cins || (e.cc && e.cc !== kb.cc)) && /\s(icin|yap|olsun|giyecek|kombin)/.test(t)) {
       if (e.cins === "cocuk" && !e.cc) return "";
       const eski = Object.assign({}, kb); Object.assign(kb, { cins: e.cins, cc: e.cc || "", mevsim: "", stilAcik: 0 }); AI.bil.beden = undefined; if (!plan({})) { Object.assign(kb, eski); return ""; }
-      Object.assign(kb, { beden: undefined, mag: undefined, yas: I.yas || 0, mnk: undefined }); kbYenidenSec(kb); return "Kombini " + (e.cins === "cocuk" ? (e.cc === "kiz" ? "kız çocuk" : "erkek çocuk") : CINS_AD[e.cins].toLocaleLowerCase("tr-TR")) + " için yeniden kurdum.";
+      Object.assign(kb, { beden: undefined, mag: undefined, yas: I.yas || 0, yasO: 0, mnk: undefined }); kbYenidenSec(kb); return "Kombini " + (e.cins === "cocuk" ? (e.cc === "kiz" ? "kız çocuk" : "erkek çocuk") : CINS_AD[e.cins].toLocaleLowerCase("tr-TR")) + " için yeniden kurdum.";
     }
     const bd = kb.cins === "cocuk" ? [] : bedenOku(text);
     if (bd.length) { const tr = new Set(bd.map(b => b[0])); kb.beden = (kb.beden || []).filter(b => !tr.has(b[0])).concat(bd); ad.push(bedenAdi(kb.beden) + (kb.beden.some(b => b[0] === "g") ? " beden" : "")); }
@@ -6073,14 +6103,14 @@
     if (but && !Q.min) { kb.butce = AI.bil.butce = but; ad.push(tl(but) + " bütçe"); }
     if (I.magS) { AI.bil.magS = kb.magS = I.magS; AI.bil.mag = ""; kb.mag = undefined; kb.marka = null; ad.push(BRANDS[I.magS].name + " mağazası"); }
     else if (I.marka) { kb.marka = I.marka; ad.push(I.marka[1] + " markası"); }
-    if (I.yas && kb.cins === "cocuk") { kb.yas = I.yas; ad.push(I.yas + " yaş"); }
+    if (I.yas && kb.cins === "cocuk") { kb.yas = I.yas; kb.yasO = 0; ad.push(yasYaz(I.yas)); }
     if (ad.length) { kbYenidenSec(kb); if (kb.mag === "" && kb.butce) butcePlani(kb, src); return "Kombini " + ad.join(", ") + " için yeniden seçtim."; }
     if (I.not.length && /dan|den|olsun/.test(t)) return I.not[0].replace("; kombini buradaki mağazalardan kurdum", "; kombin değişmedi");
     const rk = norm(text).split(/[^a-z0-9]+/).map(renkKelime).filter(Boolean);
     if (rk.length === 1 && DEG_FIIL.test(t) && plan({ temiz: ist.split(/\s+/).filter(w => !renkKelime(norm(w))).join(" ") + " " + RENK_TR[rk[0]] })) return "Kombini " + RENK_TR[rk[0]] + " ağırlıklı yeniden kurdum.";
     return "";
   }
-  const istekUygula = (kb, I) => { if (I.olm.length) kb.olm = I.olm; if (I.olmRk) kb.olmRk = I.olmRk; if (I.marka) kb.marka = I.marka; if (I.yas && kb.cins === "cocuk") kb.yas = I.yas; if (I.tes && kb.cins === "kadin") kb.tes = 1;
+  const istekUygula = (kb, I) => { if (I.olm.length) kb.olm = I.olm; if (I.olmRk) kb.olmRk = I.olmRk; if (I.marka) kb.marka = I.marka; if (kb.cins === "cocuk") kb.yas = ayYas(AI.sonMetin) || I.yas || 0; if (I.tes && kb.cins === "kadin") kb.tes = 1;
     if (I.ucuz) kb.ucuz = 1; if (I.renkli) kb.renkli = 1; const nt = I.not.filter(n => kb.cins === "kadin" || !/^(Uzun kollu|Hamile)/.test(n)); if (nt.length) kb.nt = nt; };
   const yerelPlanCevap = (plan) => { const l = plan.parcalar.filter(p => p.ana !== false).map(p => p.arama.toLocaleLowerCase("tr-TR")), ek = plan.parcalar.filter(p => p.ana === false).map(p => p.arama.toLocaleLowerCase("tr-TR"));
     const liste = l.length > 1 ? l.slice(0, -1).join(", ") + " ve " + l[l.length - 1] : l.join("");
@@ -6291,7 +6321,7 @@
     else { const st = norm(j.stil.join(" ")); if (/rahat|spor|sokak|genc|gunluk/.test(st) && !/^(gunluk|spor)$/.test(kb.ortam || "gunluk")) out.push(yerelDegisiklik(kb, "daha rahat olsun")); else if (/sik|klasik/.test(st) && kb.ortam !== "resmi") out.push(yerelDegisiklik(kb, "daha şık olsun")); else if (/genc|sokak/.test(st)) j.hepsi = true;
       if (/sade/.test(st)) kb.slotlar.forEach(s => { if (!s.kilit && /^(ust|tek|alt)$/.test(rolBul(s.pc)) && !(s.pc.yokN || []).includes("desenli")) s.pc = Object.assign({}, s.pc, { yokN: (s.pc.yokN || []).concat("desenli") }); });
       if (j.hepsi) { kilitle(is); kombinKaristir(kb, src); out.push(kal.length || is.length ? "Öteki parçaları değiştirdim." : "Kombini değiştirdim."); kb.slotlar.forEach(s => { if (!eskiK.get(s)) s.kilit = false; }); } }
-    const cNo = kb.cins === "cocuk" ? cocukNo(j) : ""; if (cNo) { kb.beden = (kb.beden || []).filter(b => !/^a:/.test(b)).concat(cNo); kbYenidenSec(kb); out.push("Ayakkabıyı " + cNo.slice(2) + " numara için yeniden seçtim."); }
+    const cNo = kb.cins === "cocuk" ? cocukNo(j) : ""; if (cNo) { kb.beden = (kb.beden || []).filter(b => !/^a:/.test(b)).concat(cNo); if (kb.yasO) kb.yas = 0; kbYenidenSec(kb); out.push("Ayakkabıyı " + cNo.slice(2) + " numara için yeniden seçtim."); }
     const genel = [j.butce ? j.butce + " TL bütçe" : "", j.beden.map(b => /^\d/.test(b) || /beden|numara/.test(b) ? b : b + " beden").join(" "), j.magaza ? j.magaza + "'dan olsun" : "", j.yas ? j.yas + " yaş" : ""].filter(Boolean).join(" ");
     if (genel) { const y = yerelSecim(kb, genel); if (y) out.push(y); }
     const istemez = () => j.istemez.forEach(k => {
@@ -6559,7 +6589,7 @@
       // Parçanın istenmeyen özellikleri (yerelNitelik)
       if (sl.pc.yokN) { sl.pc.yokN.forEach(k => uy(x => nitUyar(x, k))); }
       if (kb.tes) uy(x => tesUyar(x, rol_), 0);
-      if (kb.yas) uy(x => yasUyar(x, kb.yas) === true);
+      if (kb.yas && kb.cins === "cocuk") uy(x => yasGec(x, kb), 1);
       if (bd.length) { const say = ara(x => (!kos || kos(x)) && bedenUyar(x, bd) === true); if (say.length) uy(x => bedenUyar(x, bd) === true || (say.length < 3 && bedenUyar(x, bd) === null && !bedenYok(x, bd))); }
       const mr = sl.pc.mar || kb.marka; if (mr) uy(x => markaUyar(x, mr));
       // Renk istendiyse ana rengi o olanlar; iki renkli ürün ancak başkası yoksa (şablonun koyduğu renk bütçeyi zorlamaz)
@@ -6572,7 +6602,7 @@
     if (S) {
       let a = r.filter(x => x.s === S);
       // İlk 40 adayda o mağazanın ürünü yoksa mağazanın öteki uygun ürünleri (parça boşuna başka mağazaya düşmesin)
-      if (!a.length && l.tum) { const m = l.tum.filter(x => x.s === S); a = (bd.length ? bedenSec(m) : m).slice(0, 40); }
+      if (!a.length && l.tum) { const m = l.tum.filter(x => x.s === S); a = (bd.length ? bedenSec(m) : m).filter(x => sl.kilit || yasGec(x, kb)).slice(0, 40); }
       // Tek mağaza seçiliyken parça başka mağazadan gelmez: o mağazada yoksa parça gösterilmez (çekirdek zaten o mağazada:
       // mağaza yalnızca kurabiliyorsa seçilir, kurabilenMagazalar). Kilitli parça mağaza tercihinde de kalır.
       r = a;
@@ -6584,7 +6614,7 @@
     if (!kb.mag && !kb.magS) return "";
     const kendi = kb.mag === "altust" && !!kb.magS && kb.magS === AI.bil.magS;   // kişinin seçtiği mağaza: ayakkabı ve aksesuar da varsa oradan
     if (kb.mag === "altust" && !kendi && !MAG_ROL.test(rolBul(sl.pc))) return "";
-    if (kb.mag === "once" || (kendi && !MAG_ROL.test(rolBul(sl.pc)))) { const b = yuvaBul(sl.pc, kbCins(kb), src), bd = kb.beden || []; return (b.tum || b).some(x => x.s === kb.magS && (!bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd)))) ? kb.magS : ""; }
+    if (kb.mag === "once" || (kendi && !MAG_ROL.test(rolBul(sl.pc)))) { const b = yuvaBul(sl.pc, kbCins(kb), src), bd = kb.beden || []; return (b.tum || b).some(x => x.s === kb.magS && yasGec(x, kb) && (!bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd)))) ? kb.magS : ""; }
     if (kb.magS) return kb.magS;
     if (kb.mS === undefined) kb.mS = kombinMagazaSec(kb, src);
     return kb.mS;
@@ -6597,12 +6627,12 @@
   const CEKIRDEK_ROL = /^(ust|alt|tek|takim|ayak)$/, KURAN = new Map();
   function kurabilenMagazalar(kb, src, mod) {
     if (!kb.slotlar || !Array.isArray(src)) return [];
-    const bd = kb.beden || [], cins = kbCins(kb), anahtar = [mod, cins, bd.join(","), +kb.butce || 0, src.length, SUZ_T, src === SUZ ? 1 : 0, kb.slotlar.map(sl => [sl.pc.kategori, sl.pc.arama, sl.pc.renk, sl.pc.o, sl.kilit ? sl.u : ""].join("~")).join("|")].join("#");
+    const bd = kb.beden || [], cins = kbCins(kb), anahtar = [mod, cins, kb.yas || 0, bd.join(","), +kb.butce || 0, src.length, SUZ_T, src === SUZ ? 1 : 0, kb.slotlar.map(sl => [sl.pc.kategori, sl.pc.arama, sl.pc.renk, sl.pc.o, sl.kilit ? sl.u : ""].join("~")).join("|")].join("#");
     if (KURAN.has(anahtar)) return KURAN.get(anahtar);
     const magaza = sl => mod !== "altust" || MAG_ROL.test(rolBul(sl.pc));   // bu parça seçilen mağazadan mı gelmeli
     // Renk: kullanıcının yazdığı renk kesin (butceUydur da bırakmaz); şablonun rengi bütçe için bırakılabilir (butceSigdir son çare).
     // Şablon rengiyle de bütçeye sığan mağaza önce gelir (siyah ayakkabı isteyen kombine kahverengi düşmesin).
-    const aday = (sl, kesin) => { const b = yuvaBul(sl.pc, cins, src); let l = b.tum || b; if (bd.length) l = l.filter(x => bedenUyar(x, bd) !== false && !bedenYok(x, bd));
+    const aday = (sl, kesin) => { const b = yuvaBul(sl.pc, cins, src); let l = (b.tum || b).filter(x => yasGec(x, kb)); if (bd.length) l = l.filter(x => bedenUyar(x, bd) !== false && !bedenYok(x, bd));
       const ri = sl.pc.renk && sl.pc.renk !== "cok" && (kesin || !(sl.pc.sab && !sl.pc.renkIstek)) ? renkPalet().findIndex(e => e[0] === sl.pc.renk) : -1;
       return ri >= 0 ? l.filter(x => !x.rk || (x.rk & (1 << ri))) : l; };
     const enUcuzlar = (sl, kesin) => { const m = new Map(); aday(sl, kesin).forEach(x => { const f = +x.eff || 0; if (!m.has(x.s) || f < m.get(x.s)) m.set(x.s, f); }); return m; };
@@ -6741,7 +6771,7 @@
     if (k2.butce > 0) { butceSigdir(k2, src, k2.slotlar); if (kombinToplam(k2, src) > k2.butce) return false; }
     // Son denetim: renkli ya da ucuz istendiyse yapay zekânın seçimi de öyle olmalı; değilse kuralların kombini gösterilir
     const sonX = k2.slotlar.map(s => { const l = slotListe(s, k2, src); return l[Math.min(Math.max(0, s.sec || 0), l.length - 1)]; }).filter(Boolean);
-    if (sonX.some(x => !kimeUyar(x, kb.cins)) || (kb.renkli && !sonX.some(canliUrun)) || (kb.ucuz && kombinToplam(k2, src) > kombinToplam(kb, src) * 1.3)) return false;
+    if (sonX.some(x => !kimeUyar(x, kb.cins)) || (kb.renkli && !sonX.some(renkliUrun) && kb.slotlar.some(s => { const l = slotListe(s, kb, src), x = l[s.sec || 0]; return x && renkliUrun(x); })) || (kb.ucuz && kombinToplam(k2, src) > kombinToplam(kb, src) * 1.3)) return false;
     kb.slotlar = k2.slotlar; kb._dusenAd = k2._dusenAd || [];
     GORDU = gordum().filter(e => e[1] !== kb.tz); kombinGordu(kb, src);   // gösterilmeyen kural kombini "görüldü" sayılmaz
     return true;
@@ -6811,6 +6841,10 @@
   const fiyatUzak = (f, ref) => f > ref * 1.3 && f - ref > 100 ? Math.min(60, 8 + 26 * Math.log2(f / ref / 1.3)) : f < ref * 0.35 ? 4 : 0;
   const renkUzak = (x, s, kb, o, e) => { const rk = x.rk || 0, c = rk & CANLI; return s.pc.renk || kb.renkli || kb.k === "hediye" ? 0 : (c && !(c & o.canli) ? 30 : 0) + (rk ? 0 : 4) - (rk & o.renkler ? 3 : 0) - (e && rk & e.rk ? 3 : 0); };
   function kombinSec(kb, src, tohum, kilitliSabit) {   // kilitliSabit: kilitli parça slotListe'nin başında (kombinKaristir)
+    kbYas(kb, src);
+    // Bu yaşta bedeni olmayan zorunlu parçanın yerine aynı işi gören başka tür gelir (bot yoksa sneaker)
+    if (kb.cins === "cocuk" && kb.yas) kb.slotlar.forEach(s => { const r = rolBul(s.pc), Y = { ust: [["sweat", "sweatshirt"], ["tisort", "tişört"], ["triko", "kazak"]], alt: [["pantolon", "pantolon"]], tek: [["elbise", "elbise"]], ayak: [["ayakkabi", "sneaker"], ["bot", "bot"]] }[r];
+      if (!Y || s.u || s.kilit || s.pc.renkIstek || slotListe(s, kb, src).length) return; for (const [kategori, arama] of Y) { const pc = Object.assign({}, s.pc, { kategori, arama, renk: "", o: "" }); if (rolBul(pc) === r && slotListe(Object.assign({}, s, { pc }), kb, src).length) { s.pc = pc; return; } } });
     kb.slotlar.forEach(s => { if (!s.u && !s.kilit) s.uX = null; });   // yeniden seçilen parçada eski ürün listenin başında kalmaz
     const duran = tohum || kilitliSabit ? 0 : kb.slotlar.filter(s => s.u || (s.kilit && s.uX)).length, degis = duran > 0 && duran * 2 >= kb.slotlar.length, pahali = PAHALI_IS.test(" " + norm((kb === AI.kb && AI.ist) || ""));
     const TP = tohum ? null : tercihProfil();
@@ -6845,7 +6879,7 @@
         if (x.eff > tavan) p -= 1000;   // aksesuar en pahalı giysiden pahalı olmaz
         if (rbit && x.rk && !(x.rk & rbit)) p -= 150;   // istenen renk tutmuyorsa (bej yerine sarı chino) bütçe aşımından da geride
         if (!s.pc.renk) { if (c && canli && !(c & canli)) p -= 5; if (tamamlayici && (rk & renkler & ~CANLI)) p += 2; }
-        if (renkliBu && canliUrun(x)) p += 40;
+        if (renkliBu && canliUrun(x)) p += renkliUrun(x) ? 40 : 15;
         if (tohum) p += (gkTohum(tohum + "|" + si + "|" + i) % 9) * 0.5;   // günün kombini: ilk sıralardan günün tohumuyla (her gün başka, herkese aynı)
         else if (TP) { p += Math.min(2, TP.mag[x.s] || 0); if (!s.pc.renk && TP.renk && (rk & TP.renk)) p += 1; }   // kişinin sevdiği mağaza ve renkler
         const q = p - uzak(x); if (q > eq) { eq = q; ep = p; en = i; } });
@@ -7142,7 +7176,7 @@
   function magazaPlani(kb, S, src) {
     const aday = planAday(kb); if (!aday || kurabilenMagazalar(kb, src, "tek").some(o => o.s === S)) return;
     const l = src.filter(x => x.s === S), cins = kbCins(kb), bd = kb.beden || [], eski = kb.slotlar; l.mg = S; if (!l.length) return;
-    const var_ = p => { const b = kombinBul(p, cins, l), t = b.tum || b; return t.some(x => !bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd))); };
+    const var_ = p => { const b = kombinBul(p, cins, l), t = b.tum || b; return t.some(x => yasGec(x, kb) && (!bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd)))); };
     const puanli = aday.map((P, i) => { const c = P.filter(p => CEKIRDEK_ROL.test(rolBul(p))), n = c.filter(var_).length; return { P, i, n, tam: c.length > 1 && n === c.length }; });
     const dene = o => { kb.slotlar = o.i ? o.P.map(pc => ({ pc, kilit: false, u: "" })) : eski; };
     for (const o of puanli.filter(o => o.tam).slice(0, 14)) { dene(o); if (kurabilenMagazalar(kb, src, "tek").some(x => x.s === S)) return; }
@@ -7152,7 +7186,7 @@
      çeşidi kurulur; hiçbiri sığmıyorsa en ucuzu kalır ve panoda ne kadar aştığı yazar. */
   function butcePlani(kb, src) {
     const B = +kb.butce || 0, aday = B > 0 && !kb.mag && !kb.magS && planAday(kb); if (!aday) return;
-    const bd = kb.beden || [], cins = kbCins(kb), en = pc => { const b = yuvaBul(pc, cins, src); let f = Infinity; (b.tum || b).forEach(x => { if (x.eff < f && (!bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd)))) f = x.eff; }); return f; };
+    const bd = kb.beden || [], cins = kbCins(kb), en = pc => { const b = yuvaBul(pc, cins, src); let f = Infinity; (b.tum || b).forEach(x => { if (x.eff < f && yasGec(x, kb) && (!bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd)))) f = x.eff; }); return f; };
     const top = P => { const c = P.filter(p => CEKIRDEK_ROL.test(rolBul(p))); return c.length > 1 ? c.reduce((t, p) => t + en(p), 0) : Infinity; };
     let eniyi = null; for (let i = 0; i < aday.length; i++) { const t = top(aday[i]); if (t <= B) { eniyi = { i, t }; break; } if (!eniyi || t < eniyi.t) eniyi = { i, t }; }
     if (eniyi && eniyi.i && eniyi.t < Infinity) kb.slotlar = aday[eniyi.i].map(pc => ({ pc, kilit: false, u: "" }));
@@ -7220,6 +7254,7 @@
   }
   function kbYenidenSec(kb) { kb.yz = 0; kb.mS = undefined; kb.sec = false; kb._dusenAd = []; kb.slotlar.forEach(s => { if (!s.kilit) { s.u = ""; s.uOk = 0; s.uX = null; s.uAra = 0; } }); }
   // Ana rengi canlı ürün; mavi jean canlı sayılmaz
+  const renkliUrun = x => canliUrun(x) && (renkPalet()[anaRenk(x)] || [])[0] !== "mavi";   // "renkli olsun": mavi tek başına yetmez
   const canliUrun = x => { const r = (renkPalet()[anaRenk(x)] || [])[0]; return /^(mavi|yesil|kirmizi|pembe|mor|sari|turuncu)$/.test(r || "") && !(r === "mavi" && /\b(jean|denim|kot)\b/.test(qAd(x))); };
   /* Kombin gösterilmeden son denetim (27 Aralık): ürünler istenen kişiye mi, renkli istendiyse en az bir canlı parça var mı, toplam bütçeyi
      aşıyor mu. Tutmayan parçanın yerine listedeki uygun ürün geçer. Kilitli ve kayıtlı ürüne dokunulmaz. */
@@ -7227,14 +7262,14 @@
     if (kb.k === "hediye" || !kb.slotlar.length || kb.slotlar.every(s => EVK.has(s.pc.kategori))) return;
     const L = kb.slotlar.map(s => [s, slotListe(s, kb, src)]).filter(e => e[1].length && e[0].sec >= 0), al = (s, l) => l[Math.min(s.sec || 0, l.length - 1)], serbest = s => !s.kilit && !s.u, kim = x => kimeUyar(x, kb.cins);
     L.forEach(([s, l]) => { if (serbest(s) && !kim(al(s, l))) { const i = l.findIndex(kim); if (i >= 0) s.sec = i; } });
-    if (kb.renkli && !L.some(([s, l]) => canliUrun(al(s, l)))) {
+    for (const cu of kb.renkli ? [renkliUrun, canliUrun] : []) if (!L.some(([s, l]) => renkliUrun(al(s, l))) && !L.some(([s, l]) => cu(al(s, l)))) {
       const sira = ["ust", "tek", "takim", "dis", "ceket", "alt", "ayak", "canta", "aks"], bos = kb.butce > 0 ? kb.butce - kombinToplam(kb, src) : Infinity;
-      const A = []; L.filter(e => serbest(e[0]) && !e[0].pc.renkIstek).forEach(([s, l]) => { const f = +al(s, l).eff || 0, i = l.reduce((b, x, i) => canliUrun(x) && kim(x) && +x.eff - f <= bos && (b < 0 || (kb.ucuz && +x.eff < +l[b].eff)) ? i : b, -1); if (i >= 0) A.push([s, i, +l[i].eff - f, sira.indexOf(rolBul(s.pc))]); });
+      const A = []; L.filter(e => serbest(e[0]) && !e[0].pc.renkIstek).forEach(([s, l]) => { const f = +al(s, l).eff || 0, i = l.reduce((b, x, i) => cu(x) && kim(x) && +x.eff - f <= bos && (b < 0 || (kb.ucuz && +x.eff < +l[b].eff)) ? i : b, -1); if (i >= 0) A.push([s, i, +l[i].eff - f, sira.indexOf(rolBul(s.pc))]); });
       A.sort((a, b) => kb.ucuz ? a[2] - b[2] : a[3] - b[3]); if (A.length) { A[0][0].sec = A[0][1]; A[0][0].renkliOldu = 1; }
       // Şablonun rengi yüzünden canlı ürün yoksa ("beyaz gömlek") o renk bir parçada bırakılır; kullanıcının yazdığı renge dokunulmaz
       else for (const s of kb.slotlar.filter(s => serbest(s) && s.pc.renk && !s.pc.renkIstek).sort((a, b) => sira.indexOf(rolBul(a.pc)) - sira.indexOf(rolBul(b.pc)))) {
         const pc = Object.assign({}, s.pc, { renk: "", arama: renksiz(s.pc.arama) || s.pc.arama }), l = slotListe(Object.assign({}, s, { pc, sec: 0 }), kb, src), f = +(slotListe(s, kb, src)[s.sec || 0] || {}).eff || 0;
-        const i = l.reduce((b, x, i) => canliUrun(x) && kim(x) && +x.eff - f <= bos && (b < 0 || (kb.ucuz && +x.eff < +l[b].eff)) ? i : b, -1); if (i >= 0) { Object.assign(s, { pc, sec: i, renkliOldu: 1 }); break; } } }
+        const i = l.reduce((b, x, i) => cu(x) && kim(x) && +x.eff - f <= bos && (b < 0 || (kb.ucuz && +x.eff < +l[b].eff)) ? i : b, -1); if (i >= 0) { Object.assign(s, { pc, sec: i, renkliOldu: 1 }); break; } } }
     if (kb.butce > 0 && kombinToplam(kb, src) > kb.butce) butceSigdir(kb, src, kb.slotlar.filter(s => !s.kilit));
   }
   function kombinPano(kb, oneri) {
@@ -7251,7 +7286,7 @@
       butceSigdir(kb, src, yeni.filter(s => kb.slotlar.includes(s))); sonDenetim(kb, src); kombinGordu(kb, src); kb.sec = true;
       if (kb === AI.kb && Array.isArray(rows)) yzBasla(kb, src); }
     if (kb.yz) bekle = true;   // yapay zekâ adaylardan seçiyor (2-3 sn)
-    let top = 0, n = 0, eksik = 0, ucuzN = 0, yeniSecim = false; const mags = new Set(), secilen = [], stilYok = [], sepetL = [];
+    let top = 0, n = 0, eksik = 0, ucuzN = 0, yeniSecim = false; const mags = new Set(), secilen = [], stilYok = [], yasYok = [], sepetL = [];
     const kartlar = kb.slotlar.map((s, i) => {
       const ustYap = () => '<div class="ks-ust"><b>' + esc(pSlotAd(s)) + '</b><span><button class="ks-ic' + (s.kilit ? " on" : "") + '" data-kskilit="' + i + '" aria-pressed="' + !!s.kilit + '" aria-label="' + (s.kilit ? "Kilidi aç" : "Bu parçayı kilitle") + '">' + I.kilit + "</button></span></div>";
       // Parçanın türü kartın ilk satırında görünür ("Gömlek", "Kumaş pantolon"): isteğin sözünden değil, ürünün kendisinden okunur
@@ -7260,7 +7295,7 @@
       let ust = ustYap();
       if (bekle) return '<div class="ks bek">' + ust + ISK_KART + '<span class="ks-bad">' + esc(parcaEtiketi(s.pc, null)) + "</span></div>";
       const l = slotListe(s, kb, src);
-      if (!l.length) { if (s.pc.st && STIL_TANIM[s.pc.st]) stilYok.push(pSlotAd(s).toLocaleLowerCase("tr-TR")); return ""; }   // bu kişiye ve ortama (ve stile) uygun ürün yoksa parça gösterilmez
+      if (!l.length) { if (kb.cins === "cocuk" && kb.yas && !s.kilit && !EVK.has(s.pc.kategori)) yasYok.push(pSlotAd(s).toLocaleLowerCase("tr-TR")); else if (s.pc.st && STIL_TANIM[s.pc.st]) stilYok.push(pSlotAd(s).toLocaleLowerCase("tr-TR")); return ""; }   // bu kişiye ve ortama (ve stile) uygun ürün yoksa parça gösterilmez
       // Kayıtlı ya da paylaşılan kombinin ürünü: dosyası sonradan inse de seçili ürün o olur (seçim değişince u silinir)
       if (s.u && !s.uOk) { let iniyor = false; const ix = l.findIndex(x => { const t2 = katCoz(x); if (t2 === null) iniyor = true; return t2 && t2.u === s.u; });
         if (ix >= 0) { s.sec = ix; s.uOk = 1; }
@@ -7307,12 +7342,13 @@
       kbTercihHtml(kb, src) + (not ? '<p class="pano-not">' + esc(not) + "</p>" : ""));
     return '<section class="pano pano-k" aria-label="Kombin"' + (bekle ? ' aria-busy="true"' : "") + ">" +
       '<div class="pano-bas"><h2>' + esc(kb.baslik || "Kombinin") + '</h2><div class="pano-ik"><button class="icon-btn' + (kayitli ? " on" : "") + '" data-kskaydet aria-pressed="' + kayitli + '">' + I.kaydet + '<span class="sr">' + (kayitli ? "Kaydedildi, favorilerden çıkar" : "Kombini kaydet") + '</span></button><button class="icon-btn" data-kspaylas aria-label="Kombini paylaş">' + I.share + "</button></div>" +
-      "<p>" + (kb.cins ? esc(/^kisi-/.test(kbKim(kb)) ? kisiBul(kbKim(kb).slice(5)).ad : CINS_AD[kb.cins]) + " · " : "") + (bekle ? "Ürünler seçiliyor…" : eksik ? "Ürünler yükleniyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p>" +
+      "<p>" + (kb.cins ? esc(/^kisi-/.test(kbKim(kb)) ? kisiBul(kbKim(kb).slice(5)).ad : CINS_AD[kb.cins]) + " · " : "") + (kb.cins === "cocuk" && kb.yas && !bekle ? yasYaz(kb.yas) + " · " : "") + (bekle ? "Ürünler seçiliyor…" : eksik ? "Ürünler yükleniyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p>" +
       (n && !eksik ? '<p class="pano-top"><small class="sr">Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
       (kb.bildirim && n && !eksik && !bekle && !ucuzN && (KOMBINLER.find(k => k.id === kb.kid) || { slotlar: [{}] }).slotlar.every(x => kb.slotlar.some(y => y.u === x.u)) ? '<p class="qnot">Şu an fiyatı düşen parça yok.</p>' : "") +
       (magNot ? '<p class="qnot">' + esc(magNot) + "</p>" : "") +
       (bekle || !n ? "" : istekNotu(kb, secilen).map(t => '<p class="qnot">' + esc(t) + "</p>").join("")) +
       (yerineN && !bekle ? '<p class="qnot">' + yerineN + " ürün artık satışta değil, benzeriyle değiştirildi.</p>" : "") +
+      (yasYok.length && !bekle ? '<p class="qnot">' + esc(BUYUK([...new Set(yasYok)].join(", "))) + " için " + yasYaz(kb.yas) + " bedeni bulamadım; eklemedim.</p>" : "") +
       (stilYok.length && !bekle ? '<p class="qnot">' + esc(STIL_TANIM[kb.st] ? STIL_TANIM[kb.st].ad : "Bu") + " stile uyan " + esc(stilYok.join(", ")) + " bulamadım; eklemedim.</p>" : "") +
       // Daha ucuz uygun seçenek yoksa (bütçe çekirdeğe yetmiyor) "ucuzlatabilirsin" yazılmaz: veriyle desteklenmeyen öneri
       (kb.butce && top > kb.butce && !eksik ? '<p class="qnot">Toplam bütçeni ' + tl(Math.round(top - kb.butce)) + " aşıyor. " + (butceUydur(kb, src, kb.slotlar, true, true) ? 'Pahalı parçayı “Değiştir”le ucuzlatabilirsin. <button class="ai-cip ince" data-ksbutce>Bütçeye uydur</button>' : "Bu parçaların daha ucuz uygun seçeneği yok; bütçeyi artırabilirsin.") + "</p>" : "")+
@@ -7876,7 +7912,7 @@
       if (!kimeUyar(x, c || "all") || !kategoriUyar(x) || (aks ? tur && ts[0] !== tur : ts[1] === "x")) return false;
       if (c === "cocuk") { if (!(x.g || []).includes("cocuk") && !COCUK_AD.test(ad)) return false; if (kb.cc && x.cc && !ccUyar(x, kb.cc)) return false; const tx = qText(x); if (kb.cc && (kb.cc === "kiz" ? /\berkek\b/ : /\bkiz\b/).test(tx)) return false; }
       else if (COCUK_URUN.test(ad) || (karsi && karsi.test(ad) && !kendi.test(ad))) return false;
-      return !bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd));
+      return yasGec(x, kb) && (!bd.length || (bedenUyar(x, bd) !== false && !bedenYok(x, bd)));
     });
   }
   const YAZ_HEP = new RegExp([YAZ_SERT, YAZ_ALT, YAZ_AYAK].map(r => r.source).join("|"));
