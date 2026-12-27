@@ -9836,7 +9836,8 @@
   // Bildirimden, Favoriler'den ya da bir kombin sayfasından açılan Dipbu AI'da "Geri" düğmesi olur (alt menüden açılan ana sayfadır, olmaz)
   let geriIzni = () => {};      // iPhone: kenardan geri açık mı, yeniden bakılır
   const AI_GERI = new Set(); let aiGeri = false;
-  const aiAcGeri = () => { aiGeri = routeNow().indexOf("#/ai") !== 0; go("#/ai"); };
+  // Bildirimden arkadaki uygulama açılırken görünür olma olayı sonra gelir: AI görüldü sayılmazsa aiDonus açılan kombini siler
+  const aiAcGeri = () => { aiGorul(); aiGeri = routeNow().indexOf("#/ai") !== 0; go("#/ai"); };
   function damga() {
     const i = Math.max(0, stack.length - 1), n = yigNo[i] = yigNo[i] || yeniNo(), st = history.state; yigNo.length = i + 1;
     if (!st || st.n !== n) try { history.replaceState(Object.assign({}, st, { n }), ""); } catch (e) {}
@@ -10091,7 +10092,7 @@
     const ayniEkran = yol(h) === yol(current) && !baskaUrun;
     scrollPos[current] = window.scrollY; if (yigNo[son]) YER[yigNo[son]] = window.scrollY;
     const onceki = current;
-    if (onceki.indexOf("#/ai") === 0 && h.indexOf("#/ai") !== 0) aiGorul();   // yarım saat AI sayfasından çıkınca başlar
+    if ((onceki.indexOf("#/ai") === 0) !== (h.indexOf("#/ai") === 0)) aiGorul();   // yarım saat AI sayfasından çıkınca başlar
     let back = false, onceki2 = false;      // onceki2: bir önceki sayfaya bağlantıyla dönüldü (alt menü); yeni kayıttır ama yeri korunur
     if (yerine) { yerine = false; stack[Math.max(0, stack.length - 1)] = h; }   // goReplace: geçmişe kayıt eklenmedi, yığına da eklenmez
     else if (geriMi) { stack.length = yigNo.length = yer + 1; stack[yer] = h; back = true; }
