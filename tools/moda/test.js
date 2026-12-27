@@ -48,7 +48,7 @@ bak("seçici: fiyatı eski mağaza gelmez", !kur(havuz.map(u => u.kat === "bot" 
 bak("seçici: üst sınırı aşan kombin kurulmaz", !kur(havuz, null, null, 3500, 3000).parcalar);
 const topla = k => k.parcalar.reduce((t, p) => t + p.f, 0);
 k = kur(havuz, null, null, 5000, 3000); bak("seçici: hedef tutmuyorsa kaban çıkar, kazak, alt ve ayakkabı kalır", k.parcalar && k.parcalar.length === 3 && !k.parcalar.some(p => p.p === "mont") && topla(k) === 3900);
-k = kur(havuz, null, { ust: 5, yagis: 0 }, 6000, 3000); bak("seçici: hava çok soğuksa kaban kalır", k.parcalar && k.parcalar.length === 4 && kur(havuz, null, { ust: 5, yagis: 0 }, 5000, 3000).parcalar.length === 3);
+k = kur(havuz, null, { ust: 5, yagis: 0 }, 6000, 3000); bak("seçici: hava soğuk olsa da hedefi aşan kombinden kaban çıkar, hedefe sığıyorsa kalır", k.parcalar && k.parcalar.length === 3 && kur(havuz, null, { ust: 5, yagis: 0 }, 7000, 7000).parcalar.length === 4);
 k = kur(havuz.concat(U("ayakkabi", "Siyah Loafer", "siyah", 1100), U("pantolon", "Siyah Jean Ucuz", "siyah", 700)), null, null, 5000, 3000); bak("seçici: hedefin altına inene kadar ucuz ürün seçilir, bot yerine loafer olabilir", k.parcalar && topla(k) <= 3000 && k.parcalar.some(p => /Loafer/.test(p.n)), JSON.stringify(k).slice(0, 200));
 k = kur([U("mont", "Siyah Şişme Mont", "siyah", 1300)].concat(havuz.slice(1)), null, null, 6000, 6000); bak("seçici: günlük kombinde kaban yerine ucuz şişme mont gelebilir", k.parcalar && k.parcalar.some(p => /Şişme/.test(p.n)));
 bak("seçici: görselde zor çizilen parça (simli, çorap bot) gelmez", !kur(havuz.map(u => u.kat === "bot" ? U("bot", "Siyah Simli Topuklu Çorap Bot", "siyah", 1500) : u)).parcalar);

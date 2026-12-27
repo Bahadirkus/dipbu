@@ -58,13 +58,13 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   if (DENET) try { const j = JSON.parse(/^https?:/.test(DENET) ? await (await fetch(DENET, { signal: AbortSignal.timeout(15e3) })).text() : fs.readFileSync(DENET, "utf8")); red = (j.red || []).filter(x => x && Array.isArray(x.u)); hazir = (j.ok || []).filter(x => x && Array.isArray(x.u)); console.log("görseli hazır kombin: " + hazir.length + " · uymayan: " + red.length); } catch (e) { console.log("görsel denetimi okunamadı: " + String(e && e.message || e).slice(0, 100)); }
   const redMi = k => { const l = red.filter(x => x.gun === k.gun && x.cins === k.cins), i = imza(k.parcalar.map(p => p.u)); return l.length < 8 && l.some(x => imza(x.u) === i); }, kotu = new Set(red.flatMap(x => x.kotu || []));
   const hazirMi = k => !!k && hazir.some(x => x.cins === k.cins && imza(x.u) === imza(k.parcalar.map(p => p.u)));
-  const kul = (cins, gun) => { const l = gecmis.concat(adaylar.kadin.concat(adaylar.erkek).map(kayit)), yakin = l.filter(x => Math.abs(MODA.gunFark(gun, x.gun)) < 7), s = { u: new Set(yakin.flatMap(x => x.u).concat([...kotu])), ad: new Set(yakin.flatMap(x => x.ad || [])), trend: {}, tarif: {}, imza: new Set(l.concat(red).map(x => imza(x.u))) };
+  const kul = (cins, gun) => { const l = gecmis.concat(adaylar.kadin.concat(adaylar.erkek).map(kayit)), yakin = l.filter(x => Math.abs(MODA.gunFark(gun, x.gun)) < 7), s = { u: new Set(yakin.flatMap(x => x.u).concat([...kotu])), ad: new Set(yakin.flatMap(x => x.ad || [])), trend: {}, son: new Set(yakin.filter(x => x.cins === cins && Math.abs(MODA.gunFark(gun, x.gun)) < 3).map(x => x.trend)), tarif: {}, imza: new Set(l.concat(red).map(x => imza(x.u))) };
     yakin.filter(x => x.cins === cins && x.trend).forEach(x => { s.trend[x.trend] = (s.trend[x.trend] || 0) + 1; }); l.filter(x => x.cins === cins && x.trend && MODA.gunFark(gun, x.gun) < 28).forEach(x => { const t = x.trend + x.tarif; s.tarif[t] = (s.tarif[t] || 0) + 1; }); return s; };
   const trendli = async (cins, gun) => {
-    // Bu hafta kullanılmamış trendlerden hedefe yakın (YAKIN) çıkan ilk kombin; öyle bir şey yoksa bulunanların en ucuzu
+    // Önce bu hafta kullanılmamış trendler, hepsi pahalıysa üç günden eski olanlar: hedefe yakın (YAKIN) çıkan ilk kombin; öyle bir şey yoksa bulunanların en ucuzu
     const kl = kul(cins, gun), YAKIN = AY.hedefTL + 500; let en = null;
     for (const A of KUR.adaylar(SOZLUK, MODA.guncel(moda, gun), cins, gun, kl)) {
-      if (en && kl.trend[A.s.id]) break;
+      if (en && kl.son.has(A.s.id)) continue;
       let y = null; while (Date.now() - t0 < 240e3) { y = KUR.sec(A, w, T, cins, gun, kl, hava[gun], AY.enCokTL, AY.hedefTL); if (y !== null) break; await bekle(100); }
       if (!y || !y.parcalar) { if (process.env.GK_AYRINTI) console.log("  elenen:", gun, cins, A.s.id + A.i, JSON.stringify(y)); continue; } y.mnk = T.mnk(y);
       if (y.parcalar.length >= 3 && y.mnk.length >= 3 && mevsimUygun(y, gun) && !kl.imza.has(imza(y.parcalar.map(p => p.u)))) { if (toplam(y) <= YAKIN) return y; if (!en || toplam(y) < toplam(en)) en = y; continue; }
