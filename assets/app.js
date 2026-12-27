@@ -7065,7 +7065,7 @@
   }
   /* ===== Günün kombini: her gün kadın ve erkek için birer kombin =====
      Kombin yayın sırasında (tools/gunun-kombini.js) Dipbu AI'ın kendi kurallarıyla, bütün katalogla kurulur ve
-     data/gunun-kombini.js'e yazılır (7 gün). Ana sayfa katalogu indirmez: yalnızca bu küçük dosya iner. Herkes aynı gün aynı
+     data/gunun-kombini.js'e yazılır (bugün; bugünkü kurulana kadar dünkü). Ana sayfa katalogu indirmez: yalnızca bu küçük dosya iner. Herkes aynı gün aynı
      kombini görür; beden ve marka süzgeci uygulanmaz. Hangi kombin: "Kimin için" seçimi (Hepsi: kadın ve erkek).
      Mankende görseli biri ürettiyse herkese ücretsiz görünür (api/manken.js varsa). */
   const GK_GUN = [["sik", "şık kombin", "Pazar buluşması"], ["is", "iş için kombin", "Haftaya ofiste başla"], ["gunluk", "günlük kombin", "Günlük rahat"],
@@ -7111,15 +7111,17 @@
   }
   /* data/gunun-kombini.js (küçük dosya) bir kez iner; inince ekran yenilenir (pencere açıksa kapanınca). İnmezse 4 ve 8 sn sonra kendiliğinden,
      sonra ekran her çizildiğinde (ana sayfaya dönünce; en çok 15 sn'de bir) ve internet gelince yeniden istenir: kart uygulama kapanana kadar kaybolmaz. */
-  let GKS = "", GKS_T = 0, GKS_N = 0;
+  let GKS = "", GKS_T = 0, GKS_N = 0, GKS_A = 0;
   function gkVeri() {
-    if (window.GUNUN_KOMBINI) return window.GUNUN_KOMBINI;
+    const V = window.GUNUN_KOMBINI;
+    // Uygulama açıkken gün değiştiyse ya da bugünün kombini henüz kurulmamışsa dosya 10 dakikada bir yeniden istenir; o arada eldeki gösterilir
+    if (V) { if (!(V.gunler && V.gunler[gkGun()] && V.gunler[gkGun()].kadin && V.gunler[gkGun()].erkek) && GKS !== "load" && Date.now() - (GKS_A = GKS_A || Date.now()) > 6e5) gkIste(); return V; }
     if (!GKS || (GKS === "bad" && Date.now() - GKS_T > 15e3)) gkIste();
     return null;
   }
   function gkIste() {
-    GKS = "load"; const el = document.createElement("script"); el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/gunun-kombini.js?v=" + gkGun() + (GKS_N ? "&d=" + GKS_N : "");
-    el.onload = () => { GKS = "ok"; if (document.querySelector("#sheet.open, .sheet-open")) GK_YENILE = true; else soft(); };
+    GKS = "load"; GKS_A = Date.now(); const el = document.createElement("script"); el.src = (NATIVE ? "https://dipbu.app/" : "/") + "data/gunun-kombini.js?v=" + gkGun() + (GKS_N ? "&d=" + GKS_N : "") + (window.GUNUN_KOMBINI ? "&t=" + GKS_A : "");
+    el.onload = () => { GKS = "ok"; el.remove(); if (document.querySelector("#sheet.open, .sheet-open")) GK_YENILE = true; else soft(); };
     el.onerror = () => { el.remove(); GKS = "bad"; GKS_T = Date.now(); GKS_N++;
       if (GKS_N <= 2) setTimeout(() => { if (GKS === "bad") gkIste(); }, GKS_N * 4000);
       else if (/^#\/gunun-kombini/.test(routeNow()) && !document.querySelector("#sheet.open, .sheet-open")) soft(); };   // sayfası "yükleniyor"da kalmasın
@@ -7138,7 +7140,10 @@
     return undefined;
   }
   const gkBul = cins => { if (/^k\d+$/.test(cins)) return kDosya(cins.slice(1)) || null;   // "k12": paylaşılan gönderi
-    const V = gkVeri(), g = V && V.gunler && V.gunler[gkGun()]; return g && g[cins] && g[cins].parcalar && g[cins].parcalar.length >= 2 ? g[cins] : null; };
+    // Bugünün kombini gece fiyat güncellemesinden sonra kurulur; o ana kadar (ve kurulamazsa) dünkü. Yayından sonra mağazada bittiği görülen parça da tükendi sayılır (tukBak)
+    const V = gkVeri(), G = V && V.gunler && [gkGun(), gkGun(-1)].map(g => (V.gunler[g] || {})[cins]).find(k => k && k.parcalar && k.parcalar.length >= 2); if (!G) return null;
+    const bitti = p => !p.yok && ANL[p.u] && (ANL[p.u].yok || ANL[p.u].stok === false) && ANL[p.u].t > Date.parse(V.at);
+    return G.parcalar.some(bitti) ? Object.assign({}, G, { parcalar: G.parcalar.map(p => bitti(p) ? Object.assign({}, p, { yok: 1 }) : p) }) : G; };
   // Mankene gidecek parçalar (AI panosundaki mankenUrunleri ile aynı kural: aynı ürünler, aynı görsel)
   const gkMankenUrunleri = G => { const l = [];
     G.parcalar.forEach(p => { let r = rolBul(p.pc), sira = MANKEN_ROL.indexOf(r);
@@ -7149,12 +7154,14 @@
   // Görsel: bu cihazda gösterildiyse ya da başkası ürettiyse (varsa sorgusu üretim yapmaz, ücretsiz)
   const GK_MNK = {};
   var GK_YENILE = false;   // var: kapanış her an çağrılabilir (TDZ yok)
+  // Anahtarda ürünler de var: o günün kombini gün içinde değişirse eski kombinin görseli gösterilmez
+  const gkAnahtar = G => G.gun + "|" + G.cins + "|" + G.parcalar.map(p => pidOf(p.u || "")).join(".");
   const gkMankenKaydet = (anahtar, resim) => { GK_YENILE = true; const k = load("ir-gk-mnk", {}); k[anahtar] = resim; Object.keys(k).forEach(a => { if (a.slice(0, 10) < gkGun(-2)) delete k[a]; }); save("ir-gk-mnk", k); GK_MNK[anahtar] = resim;
     // Görsel gelmeden kaydedilmiş günün kombini: kapağı bu görsel olur
-    const kk = KOMBINLER.find(x => x.id === "gk-" + anahtar.replace("|", "-")); if (kk && !(kk.mnk && kk.mnk.resim)) { kk.mnk = { resim }; kombinlerKaydet(); } };
+    const kk = KOMBINLER.find(x => x.id === "gk-" + anahtar.split("|").slice(0, 2).join("-")); if (kk && !(kk.mnk && kk.mnk.resim)) { kk.mnk = { resim }; kombinlerKaydet(); } };
   function gkMankenGorsel(G) {
     if (G.no) return apiGorsel(G.gorsel) || "";   // paylaşılan gönderi: görseli kayıtta
-    const anahtar = G.gun + "|" + G.cins, kayit = load("ir-gk-mnk", {});
+    const anahtar = gkAnahtar(G), kayit = load("ir-gk-mnk", {});
     if (kayit[anahtar]) return apiGorsel(kayit[anahtar]);
     if (GK_MNK[anahtar] !== undefined) return GK_MNK[anahtar];
     const urunler = Array.isArray(G.mnk) && G.mnk.length ? G.mnk : gkMankenUrunleri(G).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })); GK_MNK[anahtar] = "";
@@ -7164,11 +7171,11 @@
   }
   function gkKart(cins) {
     const G = gkBul(cins); if (!G) return "";
-    const top = G.parcalar.reduce((t, p) => t + (+p.f || 0), 0), mnk = gkMankenGorsel(G);
+    const var_ = G.parcalar.filter(p => !p.yok), biten = G.parcalar.length - var_.length, top = var_.reduce((t, p) => t + (+p.f || 0), 0), mnk = gkMankenGorsel(G);
     const gorsel = mnk ? '<div class="gk-mnk"><img src="' + esc(mnk) + '" alt="' + esc(CINS_AD[cins]) + ' günün kombini mankende" loading="lazy" decoding="async"></div>'
       : '<div class="kk-fotolar">' + G.parcalar.slice(0, 4).map(p => "<span>" + (p.img ? '<img src="' + esc(kucukGorsel(p.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>").join("") + "</div>";
     // Kartın tamamı dokunulabilir: görsele ya da yazıya dokununca da kombin açılır (yalnızca düğme değil)
-    return '<a class="kk-kart gk-kart" href="#/gunun-kombini/' + cins + '" data-gkac="' + cins + '">' + gorsel + '<div class="kk-bilgi"><h3>' + esc(G.baslik) + "</h3><p>" + [CINS_AD[cins], G.parcalar.length + " parça", top ? tl(top) : ""].filter(Boolean).map(esc).join(" · ") + "</p>" +
+    return '<a class="kk-kart gk-kart" href="#/gunun-kombini/' + cins + '" data-gkac="' + cins + '">' + gorsel + '<div class="kk-bilgi"><h3>' + esc(G.baslik) + "</h3><p>" + [CINS_AD[cins], G.parcalar.length + " parça", biten ? biten + " tükendi" : "", top ? tl(top) : ""].filter(Boolean).map(esc).join(" · ") + "</p>" +
       '<div class="kk-dug"><span class="btn accent">Kombini aç</span></div></div></a>';
   }
   // Bölüm: kadın ya da erkek seçiliyse o, hepsi seçiliyse ikisi (yan yana kaydırılır); çocuk ve ev bölümünde yok
@@ -7192,7 +7199,7 @@
     const satir = p => { const h = !p.yok && p.u && BRANDS[p.s] && PMAP[p.p] ? "#/dipbu?p=" + (p.id || pidOf(p.u)) + "&mz=" + p.s + "&kt=" + p.p : "";
       const ic = (p.img ? '<img src="' + esc(kucukGorsel(p.img)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "<span></span>") +
         '<span class="gkp-ad"><small>' + esc(p.pc && PMAP[p.pc.kategori] ? pSlotAd({ pc: p.pc }) : (PMAP[p.p] || {}).name || "") + "</small><b>" + esc(p.b || "") + "</b> " + esc(p.n || "") + "</span>" +
-        '<span class="gkp-f">' + (p.yok ? "<small>Satışta değil</small>" : (p.old > p.f ? "<s>" + tl(p.old) + "</s>" : "") + "<b>" + tl(p.f) + "</b>") + "</span>";   // kuruşsuz: parça fiyatı yuvarlanmış saklanır (gkHazirla), eski fiyat da öyle yazılır
+        '<span class="gkp-f">' + (p.yok ? "<small>" + (k ? "Satışta değil" : "Tükendi") + "</small>" : (p.old > p.f ? "<s>" + tl(p.old) + "</s>" : "") + "<b>" + tl(p.f) + "</b>") + "</span>";   // kuruşsuz: parça fiyatı yuvarlanmış saklanır (gkHazirla), eski fiyat da öyle yazılır
       return h ? '<a class="gkp-r" href="' + h + '" data-pu="' + esc(p.u) + '">' + ic + "</a>" : '<div class="gkp-r">' + ic + "</div>"; };
     const kayitli = KOMBINLER.some(x => x.id === gkKimlik(G)), eksik = G.parcalar.length - var_.length, ken = !urunler && cins && !eksik && gkMankenUrunleri(G).length >= 2;
     if (k && !NATIVE && !window.DIPBU_UYGULAMA) uygLinkler(L => { if (L.ios || L.android) soft(); });
@@ -7231,7 +7238,7 @@
     kombinlerKaydet();
   }
   // Mankende gör ve Kendinde gör için: kombin Dipbu AI'a açılmadan kendi parçalarıyla gider (anahtar: sayfanın adresi)
-  const gkKb = (G, anahtar) => ({ cins: G.cins, gk: G.gun + "|" + G.cins, gkP: G.parcalar, G, anahtar, baslik: gkAd(G), ortam: G.ortam || "", k: G.k || "" });
+  const gkKb = (G, anahtar) => ({ cins: G.cins, gk: gkAnahtar(G), gkP: G.parcalar, G, anahtar, baslik: gkAd(G), ortam: G.ortam || "", k: G.k || "" });
   // Girişten sonra günün kombini sayfasında Kendinde gör kaldığı yerden sürer
   function gkSurdur(anahtar, n) {
     const G = gkBul(anahtar);
@@ -8558,6 +8565,7 @@
     if (v(/ (cocuk|bebek|kiz cocuk|erkek cocuk|kids|hamile|maternity|lohusa|emzirme) | \d+ (yas|ay) /)) return "";
     if (r === "canta") return v(/ (cuzdan|cuzdani|kartlik|kartligi|wallet|kalem|kalemlik|beslenme|valiz|valizi|bavul|kabin boy|trolley|kilif|kilifi|okul|kedi|kopek|evcil|makyaj|kozmetik|organizer|matara|suluk|aski|askisi|anahtarlik|saklama|hurc|termos|sogutucu)(?! detay) /) ? "" : r;
     if (r === "ayak") return v(/ (bagcik|bagcigi|tabanlik|tabanligi|bakim|kremi|boya|boyasi|sprey|spreyi|cekecek|cekecegi|firca|fircasi|panduf|patik|patigi|ev botu|ev ayakkabisi|ev terligi|corap|corabi)(?! detay) /) ? "" : r;
+    if (v(/ sekillendirici /) && !v(/ (tayt\w*|legging\w*|jean\w*|pantolon\w*|elbise\w*|etek|etegi) /)) return "";   // korse grubu iç giyim
     if (v(/ (mayo\w*|bikini\w*|tankini\w*|trikini\w*|hasema\w*|deniz(?! kabugu)|yuzme|yuzucu|swim\w*|plaj|beach\w*|pareo|sutyen\w*|bra|bralet\w*|bustiyer\w*|jartiyer\w*|kulot\w*|string|tanga|boxer|boyshort|babydoll|fantezi|jupon\w*|kombinezon\w*|body|bodysuit\w*|gecelik\w*|sabahlik\w*|pijama\w*|ic giyim|ic camasir\w*|ic etek|korse|corset|atlet|fanila) /) && !v(/ korse (detay|gorunum)\w* | atlet (elbise|detay\w*) /)) return "";
     if (v(/ \d+ (li|lu) (set|seti|paket) /) || (r === "alt" && v(/ (mikro|micro) /))) return "";
     if (v(/ (transparan|seffaf|file|fileli|sheer|see through) /)) return "";

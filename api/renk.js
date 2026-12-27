@@ -35,3 +35,12 @@ export function renkOlc(urun, gorsel, rol) {
 }
 // Renk kaymış mı: canlı renkte pay daha geniş. Açıklık çok farklıysa bakılan yer giysi değildir (kısa şortta bacak), karar verilmez
 export const kaydi = r => !!r && Math.abs(r.dl) < 45 && r.d > 11.5 + 0.04 * Math.hypot(r.u[1], r.u[2]);
+/* Ayakkabı: görselin tamamında ayakların olduğu şerit, arka plandan ayrılarak ölçülür. urun: panodaki hücre (beyaz zemin), gorsel: çizilen görselin tamamı.
+   27 Aralık 2026, 8 görsel: tutan 7'sinde uzaklık en çok 5, siyaha yakın kahve botun kızıl çizildiği görselde 8,5. Açık renk ayakkabıda karar verilmez. */
+export function ayakKaydi(urun, gorsel) {
+  const orta = l => [0, 1, 2].map(i => l.map(c => c[i]).sort((a, b) => a - b)[l.length >> 1]), topla = (p, x0, x1, y0, y1) => { const l = [], a = Math.max(1, Math.round(p.width / 250));
+    for (let y = Math.round(p.height * y0); y < p.height * y1; y += a) for (let x = Math.round(p.width * x0); x < p.width * x1; x += a) { const i = (y * p.width + x) * 4; l.push(lab(p.data[i], p.data[i + 1], p.data[i + 2])); } return l; };
+  const T = topla(urun, 0, 1, 0, 1), U = T.filter(c => c[0] < 85), B = orta(topla(gorsel, 0, 0.15, 0.8, 0.9)), S = topla(gorsel, 0.3, 0.7, 0.905, 0.955), A = S.filter(c => c[0] < B[0] - 28 || Math.hypot(c[1] - B[1], c[2] - B[2]) > 9);
+  if (U.length < T.length * 0.04 || A.length < S.length * 0.1) return false; const u = orta(U), a = orta(A); if (u[0] > 65) return false;
+  return Math.hypot(a[1] - u[1], a[2] - u[2]) > 7 + 0.04 * Math.hypot(u[1], u[2]) || Math.abs(a[0] - u[0]) > 28;
+}

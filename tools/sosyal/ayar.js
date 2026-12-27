@@ -9,6 +9,6 @@ module.exports = {
   // Video paylaşım saatinden en çok "enErken" dakika önce hazırlanır (kombin ve fiyat en güncel hâliyle), "enGec" dakikadan az kaldıysa o gün paylaşılmaz
   enErken: 100, enGec: 8,
   // Günün kombini hedefTL'nin altında kurulmaya çalışılır (tools/gunun-kombini.js), enCokTL'yi aşan paylaşılmaz
-  kombin: { hedefTL: 7500, enCokTL: 10000 },
+  kombin: { hedefTL: 3000, enCokTL: 5000 },
   enEskiSaat: 14,   // fiyat bundan eskiyse paylaşılmaz
 };
