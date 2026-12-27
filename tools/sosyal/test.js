@@ -31,9 +31,9 @@ const dene = (G, { W = V(G), d = {}, s = satir(), m = gk(G) } = {}) => S.kombinG
   t("her yuva kendi saatinden kısa süre önce hazırlanır, geç kalan atlanır", saat("13:40") === "" && saat("17:07") === "erkek" && saat("18:25") === "" && saat("19:07") === "kadin" && saat("20:25") === "" && S.yuvalar(GUN, SIMDI, true).length === 2);
   t("ürün adındaki mağaza kodu ve baştaki cinsiyet yazılmaz", S.temizAd("Kadın Siyah Koşu Eldiveni N.101.5976.001.XS") === "Siyah Koşu Eldiveni" && S.temizAd("JOF01012-040 Kadın Kolye") === "Kolye");
   t("videodaki ad: aranan parça, renk yoksa desenle", K.adi({ n: "Baklava Desenli Ekose Kalem Etek", pc: { arama: "etek" } }) === "Ekose etek" && K.adi({ n: "Triko", pc: { arama: "lacivert kazak" } }) === "Lacivert kazak");
-  t("müzik günlere göre döner, dosyası vardır, lisansı yazılıdır", new Set(["2026-12-24", "2026-12-25", "2026-12-26"].map(g => K.muzikSec(g).ad)).size === 3 && ["2026-12-24", "2026-12-25", "2026-12-26"].map(K.muzikSec).every(m => fs.existsSync(path.join(__dirname, "kalip/muzik", m.ad + ".mp3")) && m.sanatci && m.lisans && m.lisansUrl));
-  const Y = S.yazi(iyi, K.muzikSec(GUN));
-  t("açıklama: Reklam, toplam, sayfa, sanatçı; kuruş yok, sınırlar içinde", Y.startsWith("Reklam") && Y.includes("3.600 TL") && Y.includes("dipbu.app/k/1\n") && Y.includes(K.muzikSec(GUN).sanatci) && !/\d,\d\d TL/.test(Y) && Y.length < 2200 && (Y.match(/#/g) || []).length <= 5, Y);
+  t("müzik Funkula, ses dosyaları yerinde, lisansı yazılı", K.MUZIK.ad === "funkula" && ["muzik/funkula.mp3", "marka-sesi.wav"].every(f => fs.existsSync(path.join(__dirname, "kalip", f))) && K.MUZIK.lisans && K.MUZIK.lisansUrl);
+  const Y = S.yazi(iyi, K.MUZIK);
+  t("açıklama: Reklam, toplam, sayfa, sanatçı; kuruş yok, sınırlar içinde", Y.startsWith("Reklam") && Y.includes("3.600 TL") && Y.includes("dipbu.app/k/1\n") && Y.includes("Müzik: Juanitos - Funkula (kırpıldı, üstüne ses eklendi). Lisans: CC BY 2.0 FR, creativecommons.org/licenses/by/2.0/fr/") && !/\d,\d\d TL/.test(Y) && Y.length < 2200 && (Y.match(/#/g) || []).length <= 5, Y);
 
   // Buffer
   const D = fs.mkdtempSync(path.join(os.tmpdir(), "sosyal-")), B = { istek: [], yuk: 0, kanal: [{ id: "i1", service: "instagram", name: "dipbu.app", type: "business" }, { id: "t1", service: "tiktok", name: "dipbu.app", type: "account" }], olumsuz: "", durum: "sent" };
