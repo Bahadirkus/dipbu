@@ -36,13 +36,13 @@
     ["takim", /(takım elbise|smokin|damatlık)/],
     ["mont", /((?<![a-zçğıöşü])mont(u|lar|ları)?(?![a-zçğıöşü])|kaban|parka|trençkot|trenckot|yağmurluk( tulum)?|palto|manto|pardösü|pardesü|puffer|anorak|rüzgarlı[kğ]|softshell|şişme yelek|kürk(?!l[üu])|\bcoat\b|peacoat|\bpuffa\b)/],
     ["ceket", /(ceket|blazer|yele[kğ](?!en)|overshirt|panço|pelerin|kimono|shacket|\bjacket\b|\bvest\b)/],
-    ["elbise", /(elbise|(?<![a-zçğıöşü])ete[kğ]|tulum|jile|\bdress\b|\bskirt\b|jumpsuit)/],
+    ["elbise", /(elbise|(?<![a-zçğıöşü])ete[kğ](?!\s+u[cç])|tulum|jile|\bdress\b|\bskirt\b|jumpsuit)/],
     ["triko", /(kaza[kğ]|hırka|triko|süveter|\bsweater\b|\bcardigan\b|\bknit\b|\bjumper\b)/],
     ["sweat", /(sweatshirt|sweat\b|hoodie|polar)/],
     ["gomlek", /(gömle[kğ]|\bshirt\b)/],
     /* "top" Türkçede top demektir, bluz değil: sadece "crop top", "halter top" gibi kalıplarda alınır.
        "body" bodysuit'tir; "cross body"/"xbody" çantadır. "crop fit" bir kalıp adıdır, ürünün kendisi değil. */
-    ["bluz", /(bluz|crop(?!\s*fit)|(?<!cross )(?<!x)body(?!\s*(bag|çanta))\b|tunik|\bblouse\b|(crop|halter|askılı|kolsuz|straplez)\s*top\b|büstiyer|bustier|bodysuit)/],
+    ["bluz", /(bluz|ete[kğ] uçlu üst(?![a-zçğıöşü])|crop(?!\s*fit)|(?<!cross )(?<!x)body(?!\s*(bag|çanta))\b|tunik|\bblouse\b|(crop|halter|askılı|kolsuz|straplez)\s*top\b|büstiyer|bustier|bodysuit)/],
     ["tisort", /(tişört|tişort|t-shirt|tshirt|polo yaka)/],
     ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger|trousers|\bpants\b|\bshorts?\b|cargo)/]
   ];

@@ -3587,7 +3587,7 @@
     bluz: [["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik)\b/]],
     triko: [["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik)\b/], ["hirka", /\b(hirka|cardigan)\b/], ["yelek", /\byelek\b/]],
     elbise: [["hamile", /\b(hamile|maternity|lohusa)\b/], ["ev", /\b(pijama|pyjama|ev giyim|lounge|uyku|gecelik|sabahlik|jupon|kombinezon|ic etek)\b/], ["spor", /\b(sweat|sweatshirt|tisort elbise|t shirt elbise|esofman|tenis|kapusonlu|hoodie|polo elbise|track|training|running|kosu|golf|fitness|sporcu)\b/],
-      ["plaj", /\b(plaj|pareo|kaftan)\b/], ["etek", /\betek\b/], ["tulum", /\b(tulum|salopet)\b/], ["abiye", /\b(abiye|gece|saten|payet|payetli|tul(?! astar)|kokteyl|tafta|simli)\b/]],
+      ["plaj", /\b(plaj|pareo|kaftan)\b/], ["ust", /^(?!.*\b(elbise|elbisesi|tulum|salopet|etek(?! uc))\b).*\b(ust|bluz)\b/], ["etek", /\betek\b(?! uc)/], ["tulum", /\b(tulum|salopet)\b/], ["abiye", /\b(abiye|gece|saten|payet|payetli|tul(?! astar)|kokteyl|tafta|simli)\b/]],
     ayakkabi: [["krampon", /\b(krampon|hali saha|futsal)\b/], ["terlik", /\b(terlik|sandalet|parmak arasi|slide|plaj|deniz ayakkabisi|havuz|crocs)\b/], ["dolgu", /\bdolgu\b/], ["topuklu", /\b(topuklu|stiletto|abiye)\b/],
       ["outdoor", /\b(outdoor|trekking|trail|hiking|gore tex|goretex)\b/], ["spor", /\b(kosu|running|training|antrenman|basketbol|tenis|voleybol|fitness|yuruyus)\b/],
       ["sneaker", /\b(sneakers?|spor ayakkabi|spor|kalin taban)\b/], ["loafer", /\b(loafer|makosen|mokasen)\b/], ["babet", /\bbabet\b/],
@@ -3615,7 +3615,7 @@
     tisort: { ev: "x", spor: "spor", polo: "sik", baskili: "gunluk", "": "gunluk" }, sweat: { ev: "x", spor: "spor", hoodie: "gunluk", "": "gunluk" },
     triko: { ev: "x", "": "sik" }, bluz: { ev: "x", "": "sik" }, tesettur: { "": "sik" }, takim: { takim: "resmi", "": "resmi" }, malzeme: { "": "x" },
     spor: { takim: "spor", tayt: "spor", sort: "spor", esofman: "spor", sutyen: "spor", ust: "spor", ayakkabi: "x", malzeme: "x", "": "spor" },
-    elbise: { hamile: "x", ev: "x", abiye: "resmi", spor: "gunluk", plaj: "gunluk", etek: "sik", tulum: "gunluk", "": "sik" },
+    elbise: { hamile: "x", ev: "x", abiye: "resmi", spor: "gunluk", plaj: "gunluk", etek: "sik", tulum: "gunluk", ust: "x", "": "sik" },
     ayakkabi: { krampon: "spor", terlik: "gunluk", dolgu: "sik", topuklu: "resmi", outdoor: "spor", spor: "spor", sneaker: "gunluk", loafer: "sik", babet: "sik", klasik: "resmi", "": "sik" },
     bot: { ev: "x", outdoor: "spor", postal: "gunluk", cizme: "sik", chelsea: "sik", "": "sik" },
     canta: { okul: "x", evcil: "x", sirt: "gunluk", bel: "gunluk", valiz: "x", spor: "spor", evrak: "resmi", cuzdan: "x", tote: "gunluk", abiye: "resmi", el: "resmi", omuz: "sik", "": "sik" },
@@ -3625,7 +3625,7 @@
   const SET_KAT = /^(pantolon|tisort|gomlek|sweat|triko|bluz|elbise|ceket|mont|aksesuar|canta)$/, SET_RE = /\b(outfit set|sweat set|sweatshirt set|iki parca|two piece|\d+ parcali|parcali|takimi?)\b/,
     SET_DEGIL = /\b(takim elbise|takim elbisesi|takim yelegi|takim pantolon|takim pantolonu|takim ceket|takim ceketi|milli takim)\b/;
   const SPOR_SOZ = /\b(spor|sport|training|antrenman|kosu|running|fitness|gym|yoga|pilates|tenis|futbol|basketbol|voleybol|taraftar|forma|kayak|ski|outdoor|trekking|termal)\b/;
-  const HAMILE_AD = /\b(hamile|maternity|lohusa|emzirme)\b/, SPOR_ELBISE = /\b(tenis|tennis|antrenman|golf|kosu|running|training|fitness|sporcu|kayak|ski|goodmove|mountain shell)\b/;
+  const HAMILE_AD = /\b(hamile|maternity|lohusa|emzirme)\b/, SPOR_ELBISE = /\b(tenis|tennis|antrenman|golf|kosu|running|training|fitness|sporcu|kayak|ski|goodmove|mountain shell|active(?=.*\betek\b)|biker|taytli)\b/;
   function turStil(kat, ad, metin) {
     if (HAMILE_AD.test(ad)) return ["hamile", "x"];   // hangi kategoride olursa olsun (hamile tişörtü günlük kombinin ilk önerisiydi)
     if (kat === "taki" && /\b(kordon|kordonu|kayis|kayisi)\b/.test(ad)) return ["kordon", "x"];   // saat kordonu saat değildir: kombine saat diye girmez
