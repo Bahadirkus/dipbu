@@ -102,11 +102,12 @@ jobs:
           # Sipariş onayı: verilmemiş sipariş "alındı" sayılmaz (ağ yok)
           node tools/siparis-testi.js
           node tools/site/test.mjs
-          # Günün kombini (7 gün, kadın ve erkek) uygulamanın kendi kurallarıyla, bütün katalogla: data/gunun-kombini.js.
+          # Günün kombini (yalnız bugün, kadın ve erkek) uygulamanın kendi kurallarıyla, bütün katalogla: data/gunun-kombini.js.
           # Kurulamazsa boş dosya yazılır ve yayın sürer (ana sayfada o bölüm görünmez).
           # Paylaşılan gönderilerin kalıcı sayfaları (dipbu.app/k/<no>): kayıtlar "sosyal" dalında, fiyatları burada tazelenir.
           S="$RUNNER_TEMP/sosyal"; mkdir -p "$S"
           if [ -n "$(git ls-remote --heads origin sosyal)" ]; then git fetch -q --depth 1 origin sosyal && git archive FETCH_HEAD | tar -x -C "$S"; fi
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then KAT=data/katalog node tools/gunun-kombini-testi.js; fi   # hangi durumda değişir, hangisinde kalır
           # Moda trendleri (moda.yml, haftalık): "moda" dalı varsa depodaki ilk araştırmanın yerine geçer
           if [ -n "$(git ls-remote --heads origin moda)" ]; then git fetch -q --depth 1 origin moda && git show FETCH_HEAD:moda.json > "$RUNNER_TEMP/moda.json" && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1]))' "$RUNNER_TEMP/moda.json" && cp "$RUNNER_TEMP/moda.json" data/moda.json || echo "moda dalı okunamadı, depodaki araştırma kullanılır"; fi
           SAYFA="$S/sayfa" GK_ESKI=https://dipbu.app/data/gunun-kombini.js GK_DENET=https://dipbu-api.dipbu-app.workers.dev/manken/gk.json KAT=data/katalog node --max-old-space-size=4096 tools/gunun-kombini.js || echo "Günün kombini kurulamadı; bölüm gizli kalacak"

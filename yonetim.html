@@ -171,17 +171,17 @@
   var kbFark = function (k) { return esc(k.fark.map(function (f) { return ((KB_ROL[f.rol] || "") + " " + f.ne.map(function (n) { return KB_EK[n] || n; }).join(", ")).trim(); }).join("; ")); };
   // Kombinin durumu: [renk, kısa söz, açıklama]
   function kbDurum(x) {
-    var k = x.k; if (!k) return ["", x.gun < trGun(Date.now()) ? "Görsel yok" : "Görsel sırada", ""]; if (k.durum === "ok") return ["iyi", "Hazır", ""];
+    var k = x.k; if (!k) return ["", x.gun < trGun(Date.now()) ? "Görsel yok" : "Görseli hazırlanıyor", ""]; if (k.durum === "ok") return ["iyi", "Hazır", ""];
     return ["eksi", x.gun < trGun(Date.now()) ? "Görsel yok" : "Yenisi kurulacak", k.elle ? "Görseli sen kaldırdın." : "Görselde benzemeyen: " + kbFark(k) + "."];
   }
   function kombinKart(x, acik) {
-    var k = x.k, ok = k && k.durum === "ok", P = x.parcalar, d = kbDurum(x), r = ok ? API.replace("/hak/yonetim", "/manken/") + esc(k.anahtar) + ".jpg" : "", top = P.reduce(function (t, p) { return t + (+p.f || 0); }, 0);
+    var k = x.k, ok = k && k.durum === "ok", P = x.parcalar, d = kbDurum(x), r = ok ? API.replace("/hak/yonetim", "/manken/") + esc(k.anahtar) + ".jpg" : "", top = P.reduce(function (t, p) { return t + (p.yok ? 0 : +p.f || 0); }, 0);
     var g = ok ? '<img src="' + r + '" loading="lazy" alt="' + esc(x.ad) + '">' : '<span class="kurun">' + P.slice(0, 4).map(function (p) { return kbUrl(p.img) ? '<img src="' + kbUrl(p.img) + '" loading="lazy" alt="">' : ""; }).join("") + "</span>";
     return '<details class="kombin"' + (acik ? " open" : "") + "><summary>" + g + "<span><small>" + (x.cins === "kadin" ? "Kadın" : "Erkek") + "</small><b>" + esc(x.ad) + "</b><span>" + tl(top) + '</span><span class="' + d[0] + '">' + d[1] + "</span></span></summary>" +
-      (d[2] ? '<p class="not">' + d[2] + "</p>" : "") + "<ul>" + P.map(function (p) { return "<li>" + (kbUrl(p.u) ? '<a href="' + kbUrl(p.u) + '" target="_blank" rel="noopener">' + esc(p.n) + "</a>" : esc(p.n)) + " <span>" + tl(p.f) + "</span></li>"; }).join("") + "</ul>" +
+      (d[2] ? '<p class="not">' + d[2] + "</p>" : "") + "<ul>" + P.map(function (p) { return "<li>" + (kbUrl(p.u) ? '<a href="' + kbUrl(p.u) + '" target="_blank" rel="noopener">' + esc(p.n) + "</a>" : esc(p.n)) + " <span>" + (p.yok ? "Tükendi" : tl(p.f)) + "</span></li>"; }).join("") + "</ul>" +
       (ok ? '<p><a class="btn line mini" href="' + r + '" target="_blank" rel="noopener">Görseli büyüt</a> <button class="btn line mini" data-kbred="' + esc([k.gun, k.cins, k.anahtar].join("|")) + '">Değiştir</button></p>' : "") + "</details>";
   }
-  function kombinGunler(l, ilk) { return l.map(function (g, i) { var K = kombinGun(g); return K.length ? "<h2>" + (g === trGun(Date.now()) ? "Bugün, " : g === trGun(Date.now() + 864e5) ? "Yarın, " : "") + new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }) + '</h2><div class="kombinler">' + K.map(function (x) { return kombinKart(x, ilk && !i); }).join("") + "</div>" : ""; }).join(""); }
+  function kombinGunler(l, ilk) { return l.map(function (g, i) { var K = kombinGun(g); return K.length ? "<h2>" + (g === trGun(Date.now()) ? "Bugün, " : "") + new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }) + '</h2><div class="kombinler">' + K.map(function (x) { return kombinKart(x, ilk && !i); }).join("") + "</div>" : ""; }).join(""); }
   // Yalnızca bir şey yapılması gereken durumlar
   function uyarilar() {
     var l = [], A = G.ayar, k = G.kapasite, eski = magazalar().filter(function (m) { return m.t && Date.now() - m.t > 36 * 36e5; });
@@ -244,10 +244,10 @@
   var SAYFA = {
     kombin: function () {
       var o = baslik("Kombinler", ""); if (!KB) return o + '<p class="not">Yükleniyor…</p>';
-      var gunler = function (a, b) { var l = []; for (var i = a; a < b ? i <= b : i >= b; i += a < b ? 1 : -1) l.push(trGun(Date.now() + i * 864e5)); return l; }, ileri = gunler(0, 6), K = ileri.reduce(function (l, g) { return l.concat(kombinGun(g)); }, []), hazir = K.filter(function (x) { return x.k && x.k.durum === "ok"; }).length, eski = kombinGunler(gunler(-1, -30));
+      var gecen = []; for (var i = 1; i <= 30; i++) gecen.push(trGun(Date.now() - i * 864e5)); var bugun = kombinGunler([trGun(Date.now())], 1), eski = kombinGunler(gecen);
       var pay = KB.sinir ? Math.max(0, Math.round(100 * (1 - KB.usd / KB.sinir))) : 0;
-      return o + '<p class="hata" id="kbhata" role="alert">' + esc(KB.hata || "") + '</p><p class="not">' + (K.length ? "Önümüzdeki 7 günün " + sayi(K.length) + " kombini kuruldu, " + sayi(hazir) + " tanesinin görseli hazır. " : "Önümüzdeki günler için kombin yok. ") + (KB.sinir ? "Görsel bütçesinden kalan: %" + sayi(pay) + (KB.bit ? ", " + gun(Date.parse(KB.bit)) + " gününe kadar" : "") + "." : "") + "</p>" +
-        kombinGunler(ileri, 1) + (eski ? "<details><summary>Geçmiş kombinler</summary>" + eski + "</details>" : "") + (G.bildir ? "<details" + (G.bildir.hafta ? " open" : "") + "><summary>Kullanıcıların bildirdiği görseller</summary>" + bildirilen() + "</details>" : "");
+      return o + '<p class="hata" id="kbhata" role="alert">' + esc(KB.hata || "") + '</p><p class="not">' + (bugun ? "Her günün kombini gece, fiyat güncellemesinden sonra kurulur. " : "Bugünün kombini henüz kurulmadı; gece fiyat güncellemesinden sonra kurulur. ") + (KB.sinir ? "Görsel bütçesinden kalan: %" + sayi(pay) + (KB.bit ? ", " + gun(Date.parse(KB.bit)) + " gününe kadar" : "") + "." : "") + "</p>" +
+        bugun + (eski ? "<details><summary>Geçmiş kombinler</summary>" + eski + "</details>" : "") + (G.bildir ? "<details" + (G.bildir.hafta ? " open" : "") + "><summary>Kullanıcıların bildirdiği görseller</summary>" + bildirilen() + "</details>" : "");
     },
     ozet: function () {
       var d = DONEM === "tumu" ? "ay" : DONEM, b = V[d], p = V[ONCE[d][0]] || {}, g = G.donem[d], u = uyarilar(), od = ONCE[d][1];

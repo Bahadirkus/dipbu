@@ -633,45 +633,48 @@ export class Manken extends DurableObject {
   }
 }
 
-/* Günün kombini görselleri sistem tarafından üretilir (worker.js scheduled, yarım saatte bir): yayındaki data/gunun-kombini.js okunur; bugünün ve
-   sonraki üç günün kombininin görseli üretilip gerçek ürünlerle kıyaslanır (gkOlustur). Uymayan kombin "red" yazılır: sıradaki site yayını (günde
-   birkaç kez) GET /manken/gk.json'dan okur ve o gün için başka kombin kurar (tools/gunun-kombini.js); bir gün için en çok GK_KOMBIN kombin denenir,
-   görseli hazır olmayan güne ileriki bir günün hazır kombini geçer. Kişinin hakkından düşmez. Uyan görselde günde ~2 görsel; günde en çok GK_GUNLUK görsel ve butce(). */
-const GK_GUN = 4, GK_DENEME = 3, GK_KOMBIN = 8, GK_GUNLUK = 20, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
+/* Günün kombini görselleri sistem tarafından üretilir (worker.js scheduled, yarım saatte bir): yayındaki data/gunun-kombini.js okunur; yalnız BUGÜNÜN
+   kombininin görseli üretilip gerçek ürünlerle kıyaslanır (gkOlustur). Uymazsa "red" yazılır ve sıradaki yedek (V.yedek) denenir; ilk uyanda durulur. Uyan yedekse ya da
+   hepsi uymadıysa "yayin" döner: site yeniden yayınlanır (api/guncelleme.js gkYayinTik), tools/gunun-kombini.js GET /manken/gk.json'dan okuyup uyanı günün kombini yapar ya da
+   yenilerini kurar; bir gün için en çok GK_KOMBIN kombin denenir. Onaylanan görsel gün boyu kalır. Kişinin hakkından düşmez. Günde en çok GK_GUNLUK görsel ve butce(). */
+const GK_DENEME = 2, GK_KOMBIN = 8, GK_GUNLUK = 20, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
 export async function gkMankenUret(env, kaynak) {
   if (!env.MANKEN || !env.IMAGES) return { atlandi: "manken kapalı" };
-  const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now()), gunler = Array.from({ length: GK_GUN }, (_, i) => tr(Date.now() + i * 864e5));
+  const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now());
   let V; try {
     const r = await fetch((kaynak || "https://dipbu.app/data/gunun-kombini.js") + "?v=" + Date.now(), { cf: { cacheTtl: 0 } });
     const t = await r.text(), i = t.indexOf("{"), j = t.lastIndexOf("}"); V = JSON.parse(t.slice(i, j + 1));
   } catch (e) { return { hata: "günün kombini okunamadı: " + String((e && e.message) || e).slice(0, 120) }; }
-  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), D = gkDen(env), eski = await D.gkListe(), sonuc = [];
-  for (const gun of gunler) for (const cins of ["kadin", "erkek"]) {
-    const G = V && V.gunler && V.gunler[gun] && V.gunler[gun][cins];
-    if (!G || !Array.isArray(G.mnk) || G.mnk.length < 2) continue;
+  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), D = gkDen(env), gun = bugun, eski = await D.gkListe(), sonuc = []; let yayin = "";
+  // Sabah olduğu hâlde bugünün kombini yayında yoksa site yeniden yayınlanır
+  if (new Date(Date.now() + 3 * 3600e3).getUTCHours() >= 6 && ["kadin", "erkek"].some(c => !((V.gunler || {})[gun] || {})[c])) yayin = "kurulmadı";
+  for (const cins of ["kadin", "erkek"]) { const ana = ((V.gunler || {})[gun] || {})[cins], ADAY = [ana, ...(((V.yedek || {})[gun] || {})[cins] || [])].filter(k => k && Array.isArray(k.mnk) && k.mnk.length > 1); let red = 0;
+   for (const G of ADAY) {
     const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img), GK_SURUM), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
     const l = eski.filter(x => x.gun === gun && x.cins === cins), v = l.find(x => x.anahtar === anahtar);
-    if (v && (v.durum === "red" || DEN.gecerli(v.s, ist.urunler.map(u => u.rol)))) { sonuc.push({ gun, cins, var: v.durum }); continue; }
-    // Başka günden bu güne geçen kombinin görseli hazırdır: kaydı bu güne de yazılır, yeniden üretilmez
-    const baska = eski.find(x => x.cins === cins && x.anahtar === anahtar && x.durum === "ok" && DEN.gecerli(x.s, ist.urunler.map(u => u.rol)));
-    if (baska) { await D.gkYaz(Object.assign({}, baska, { gun })); sonuc.push({ gun, cins, var: "ok" }); continue; }
-    if (l.filter(x => x.durum === "red").length >= GK_KOMBIN) { sonuc.push({ gun, cins, sinir: "kombin" }); continue; }
-    const kalan = DEN.butce(env, await D.gkHarca(0), bugun, gun <= gunler[1]); if (kalan < 0.003) { sonuc.push({ gun, cins, sinir: "masraf" }); continue; }
-    if (!(await sayac.bak(GK_GUNLUK))) { sonuc.push({ gun, cins, sinir: "gün" }); continue; }
+    if (v && (v.durum === "red" || DEN.gecerli(v.s, ist.urunler.map(u => u.rol)))) { sonuc.push({ gun, cins, var: v.durum }); if (v.durum === "red") { red++; continue; } if (G !== ana) yayin = "yedek"; break; }
+    if (Array.isArray(G.parcalar) && G.parcalar.some(p => p.yok)) { sonuc.push({ gun, cins, sinir: "tükendi" }); continue; }   // ürünü biten kombine görsel üretilmez
+    if ((await D.gkListe()).filter(x => x.gun === gun && x.cins === cins && x.durum === "red").length >= GK_KOMBIN) { sonuc.push({ gun, cins, sinir: "kombin" }); break; }
+    const kalan = DEN.butce(env, await D.gkHarca(0), bugun, true); if (kalan < 0.003) { sonuc.push({ gun, cins, sinir: "masraf" }); break; }
+    if (!(await sayac.bak(GK_GUNLUK))) { sonuc.push({ gun, cins, sinir: "gün" }); break; }
     const adlar = {}; G.mnk.forEach(u => { try { adlar[new URL(u.img).toString()] = u.ad; } catch (e) {} });
     // Aynı kombinin yeniden denenen ilk görseli de ek masraftır (o gün için ilk kombin değilse)
-    const s = await nes.gkOlustur(ist, adlar, gun === bugun ? GK_DENEME : GK_DENEME - 1, kalan), ek = s.ekUsd + (l.length && s.deneme ? mankenUsd(4) : 0);
+    const s = await nes.gkOlustur(ist, adlar, GK_DENEME, kalan), ek = s.ekUsd + ((l.length || red) && s.deneme ? mankenUsd(4) : 0);
     if (s.deneme) await sayac.say({ gorsel: s.deneme }); await D.gkHarca(ek);
     if (s.usd) await hakTuket(env, "", { tur: "sistem", adet: s.deneme, gorsel: s.deneme, usd: s.usd });
     if (s.durum !== "hata") { const P = Array.isArray(G.parcalar) ? G.parcalar : [], adr = i => (P.find(p => p.img === i) || {}).u;
       await D.gkYaz({ gun, cins, anahtar, s: DEN.SURUM, durum: s.durum, deneme: s.deneme, at: Date.now(), usd: s.usd, ad: G.baslik || "", moda: G.moda || "", cumle: G.modaCumle || "", toplam: P.reduce((t, p) => t + (+p.f || 0), 0),
         parcalar: P.map(p => ({ n: p.n, b: p.b, f: p.f, u: p.u, img: p.img })), fark: s.fark.map(f => ({ rol: f.rol, u: adr(f.img) || "", ne: f.ne })) }); }
     sonuc.push({ gun, cins, durum: s.durum, deneme: s.deneme, hata: s.ayrinti });
+    if (s.durum === "red") { red++; continue; } if (s.durum === "ok" && G !== ana) yayin = "yedek"; break;
+   }
+   // Hepsi uymadı: yeni kombin için hak ve para varsa site yeniden yayınlanır
+   if (ADAY.length && red === ADAY.length && (await D.gkListe()).filter(x => x.gun === gun && x.cins === cins && x.durum === "red").length < GK_KOMBIN && DEN.butce(env, await D.gkHarca(0), bugun, true) >= 0.003) yayin = yayin === "yedek" ? yayin : "uymadı";
   }
   kayit({ gk: sonuc }); await D.gkSon(sonuc.map(x => ({ gun: x.gun, cins: x.cins, sonuc: x.sinir || x.durum || x.var || "red" })));
-  return { sonuc };
+  return { sonuc, yayin };
 }
 
 // Yönetim sayfası (api/hak.js): kayıtlar ve masraf; "red": yönetici görseli beğenmedi, gösterilmez ve o gün için başka kombin kurulur
