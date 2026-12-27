@@ -536,7 +536,7 @@ export class Manken extends DurableObject {
   /* Günün kombini görseli (23 Aralık 2026): üret, gerçek ürünlerle kıyasla (api/denetim.js), uymuyorsa yeni tohumla en çok enCok kez. Yalnız uyan görsel
      saklanır. adlar: görsel adresi → ürünün mağazadaki tam adı. Döner: { durum: "ok" | "red" | "hata", deneme, fark, usd (hepsi), ekUsd (ilk görsel hariç) } */
   async gkOlustur(istek, adlar, enCok, butce) {
-    const o = { durum: "hata", deneme: 0, fark: [], usd: 0, ekUsd: 0 }; let yedek = null; if (this.isliyor) return o;
+    const o = { durum: "hata", deneme: 0, fark: [], usd: 0, ekUsd: 0 }; if (this.isliyor) return o;
     const say = (usd, ek) => { o.usd += usd; if (ek) o.ekUsd += usd; };
     this.isliyor = (async () => {
       try {
@@ -550,17 +550,20 @@ export class Manken extends DurableObject {
         const cumle = l.map(u => DEN.cumle(u, T.get(u))).join(""); l.forEach(u => { const t = DEN.turu(u, T.get(u)); if (t) u.tur = t; });
         const [tabanB, ...panoB] = await Promise.all([env.MANKEN.get(env.MANKEN.idFromName("taban|" + TABAN_SURUM + "|" + istek.cins + "|" + tohum)).taban(istek.cins, tohum), ...P.map(p => pano(env, p, BAS_KIRP_GK))]);
         const taban = await bayt((await env.IMAGES.input(akis(tabanB)).transform({ width: 378, height: 504, fit: "cover" }).output({ format: "image/jpeg", quality: 90 })).response()), birim = mankenUsd(1 + panoB.length);
-        while (o.deneme < enCok && (!o.deneme || o.ekUsd + birim < butce)) {
+        const urunR = new Map(); while (o.deneme < enCok && (!o.deneme || o.ekUsd + birim < butce)) {
           let f; try { f = await flux(env, istem(istek.cins, P, cumle), [taban, ...panoB], undefined, () => Promise.all(P.map(p => pano(env, p, BAS_KIRP_GK, 1))), 1); } catch (e) { say(birim * ((e && e.isaret) || 0), 1); if (/3030|flagged/i.test(String(e && e.message))) { o.durum = "red"; o.fark = [{ rol: "", ne: ["görsel çıkmadı"] }]; return o; } throw e; }
           say(birim, o.deneme > 0); if (f.deneme > 1) say(birim * (f.deneme - 1), 1); o.deneme++;
           const veri = await jpegYap(env, f.veri), b = await env.IMAGES.info(akis(veri));
           const yakin = async rol => { const [us, al, ya] = DEN.BOLGE[rol], yan = Math.round(b.width * ya);
             return adres(await bayt((await env.IMAGES.input(akis(veri)).transform({ trim: { top: Math.round(b.height * us), bottom: Math.round(b.height * al), left: yan, right: yan }, width: 640 }).output({ format: "image/jpeg", quality: 88 })).response()), "image/jpeg"); };
-          const fark = await DEN.denetle(l, T, adres(veri, "image/jpeg"), yakin, sorgu); if (!fark) { o.durum = "hata"; continue; }
-          o.fark = fark; if (fark.length) { o.durum = "red"; if (!yedek && DEN.kucuk(fark)) yedek = { veri, fark }; continue; }
+          // Ürünün modele giden panodaki hücresi ile görseldeki yeri; ölçülemezse karar modelin
+          let cz; const renk = u => { try { if (u.rol === "ust" && l.some(y => y.rol === "dis" || y.rol === "ceket")) return false;
+            if (!urunR.has(u)) { const p = P.findIndex(x => x.includes(u)), h = hucreYeri(panoB[p], P[p].length, P[p].indexOf(u), P[p].some(y => aksMi(y.rol))); urunR.set(u, kes(coz(h.b), h.x, h.y, h.w, h.h).px); }
+            return kaydi(renkOlc(urunR.get(u), bolge(cz || (cz = coz(veri)), yer(u.rol)).px, u.rol)); } catch (e) { return false; } };
+          const fark = await DEN.denetle(l, T, adres(veri, "image/jpeg"), yakin, sorgu, renk); if (!fark) { o.durum = "hata"; continue; }
+          o.fark = fark; if (fark.length) { o.durum = "red"; continue; }
           await sakla(veri); return o;
         }
-        if (yedek) { o.fark = yedek.fark; await sakla(yedek.veri); }   // hiçbiri tam uymadı: yalnız küçük farkı olan görsel kullanılır
         return o;
       } catch (e) { o.durum = "hata"; o.ayrinti = String((e && e.message) || e).slice(0, 160); return o; }
       finally { this.isliyor = null; kayit({ gkDenetim: o }); }

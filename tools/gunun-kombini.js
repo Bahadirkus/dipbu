@@ -11,7 +11,7 @@ const GUN_SAYISI = 7, bekle = ms => new Promise(r => setTimeout(r, ms));
 /* Önceki yayının dosyası (GK_ESKI: adres ya da dosya yolu). Bir günün kombini ürünleri hâlâ satıştaysa korunur: gün boyu
    aynı kombin ve aynı manken görseli (sistem görseli bir kez üretir). Kombin kuralları değişince GK_KURAL artırılır;
    eski dosya başka kuralla kurulduysa korunmaz. */
-const GK_KURAL = 6, ESKI = process.env.GK_ESKI || "";
+const GK_KURAL = 7, ESKI = process.env.GK_ESKI || "";
 // Kurulamazsa boş dosya yazılır: site dosyayı bulur (404 yok), "Günün kombini" bölümü görünmez
 const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)"); fs.writeFileSync(CIKTI, "/* Günün kombini kurulamadı: " + String(neden).replace(/\*\//g, "") + " */\nwindow.GUNUN_KOMBINI = { at: \"" + new Date().toISOString() + "\", gunler: {} };\n"); };
 
@@ -64,20 +64,22 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   const kul = (cins, gun) => { const l = kayitlar(), yakin = l.filter(x => Math.abs(MODA.gunFark(gun, x.gun)) < 7), s = { u: new Set(yakin.flatMap(x => x.u).concat([...kotu])), ad: new Set(yakin.flatMap(x => x.ad || [])), trend: {}, tarif: {}, imza: new Set(l.concat(red).map(x => imza(x.u))) };
     yakin.filter(x => x.cins === cins && x.trend).forEach(x => { s.trend[x.trend] = (s.trend[x.trend] || 0) + 1; }); l.filter(x => x.cins === cins && x.trend && MODA.gunFark(gun, x.gun) < 28).forEach(x => { const t = x.trend + x.tarif; s.tarif[t] = (s.tarif[t] || 0) + 1; }); return s; };
   const trendli = async (cins, gun) => {
-    const kl = kul(cins, gun);
+    // Bu hafta kullanılmamış trendlerden hedefe yakın (YAKIN) çıkan ilk kombin; öyle bir şey yoksa bulunanların en ucuzu
+    const kl = kul(cins, gun), YAKIN = AY.hedefTL + 500; let en = null;
     for (const A of KUR.adaylar(SOZLUK, MODA.guncel(moda, gun), cins, gun, kl)) {
+      if (en && kl.trend[A.s.id]) break;
       let y = null; while (Date.now() - t0 < 240e3) { y = KUR.sec(A, w, T, cins, gun, kl, hava[gun], AY.enCokTL, AY.hedefTL); if (y !== null) break; await bekle(100); }
       if (!y || !y.parcalar) { if (process.env.GK_AYRINTI) console.log("  elenen:", gun, cins, A.s.id + A.i, JSON.stringify(y)); continue; } y.mnk = T.mnk(y);
-      if (y.parcalar.length >= 3 && y.mnk.length >= 3 && mevsimUygun(y, gun) && !kl.imza.has(imza(y.parcalar.map(p => p.u)))) return y;
+      if (y.parcalar.length >= 3 && y.mnk.length >= 3 && mevsimUygun(y, gun) && !kl.imza.has(imza(y.parcalar.map(p => p.u)))) { if (toplam(y) <= YAKIN) return y; if (!en || toplam(y) < toplam(en)) en = y; continue; }
       if (process.env.GK_AYRINTI) console.log("  elenen:", gun, cins, A.s.id + A.i, y.mnk.length < 3 ? "görsele uymuyor" : !mevsimUygun(y, gun) ? "mevsim" : "tekrar", y.parcalar.map(p => p.n).join(" | "));
     }
-    return null; };
+    return en; };
   // Önce korunacaklar yerine konur: yeni kombin, sonraki günlerin seçilmiş ürünlerini de kullanmasın
   for (let ek = 0; ek < GUN_SAYISI; ek++) { const gun = T.gun(ek); gunler[gun] = {};
     for (const cins of ["kadin", "erkek"]) {
       const E = eski && eski.gunler && eski.gunler[gun] && eski.gunler[gun][cins]; if (!E || !Array.isArray(E.parcalar) || E.parcalar.length < 3) continue;
       let g = null; while (Date.now() - t0 < 240e3) { g = T.gecerli(E); if (g !== null) break; await bekle(250); }
-      if (!g || (ek && toplam(g) > AY.enCokTL) || (ek > 1 && !MODA.guncel(moda, gun).some(t => t.id === g.trend && t.cins === cins))) continue;
+      if (!g || toplam(g) > AY.enCokTL || (ek > 1 && !MODA.guncel(moda, gun).some(t => t.id === g.trend && t.cins === cins))) continue;
       if (redMi(g)) { console.log(gun + " " + cins + ": görseli uymadı, yeniden kuruluyor (" + g.baslik + ")"); continue; }
       g.mnk = T.mnk(g); gunler[gun][cins] = g; korunan++;
     } }
@@ -99,6 +101,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
             let y = null; while (Date.now() - t0 < 240e3) { y = T.hazirla(cins, gun, n); if (y !== null) break; await bekle(100); }
             if (!y) continue; y.mnk = T.mnk(y); const s2 = sorun(y, cins, gun); if (s2 < s) { k = y; s = s2; }
           }
+          if (toplam(k) > AY.enCokTL) { console.log("UYARI: " + gun + " " + cins + " " + AY.enCokTL + " TL altında kombin yok, gösterilmiyor"); continue; }
           if (s) console.log("UYARI: " + gun + " " + cins + " kuralların hepsine uyan kombin bulunamadı (sorun puanı " + s + ")");
         }
       }

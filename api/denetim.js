@@ -11,7 +11,7 @@ const OZ = { dis: YAKA, ceket: YAKA,
   alt: { kind: ["jeans", "tailored trousers", "casual trousers", "skirt", "shorts"], cut: ["slim", "straight", "wide"], ripped: ["no", "yes"] },
   etek: { shape: ["pencil", "a-line", "pleated"], length: ["mini", "knee", "midi", "maxi"] },
   tek: { length: ["mini", "knee", "midi", "maxi"], sleeve: ["long", "short", "sleeveless"] },
-  ayak: { kind: ["ankle boot", "tall boot", "sneaker", "loafer", "heeled shoe", "sandal", "flat shoe"], laces: ["no", "yes"], heel: ["flat", "block", "high thin"] },
+  ayak: { kind: ["ankle boot", "tall boot", "sneaker", "loafer", "heeled shoe", "sandal", "flat shoe"], laces: ["no", "yes"], heel: ["flat", "block", "high thin"], material: ["smooth leather", "suede", "shiny patent", "glitter or sequins", "knit or fabric"] },
   canta: { kind: ["shoulder bag", "handbag", "backpack", "clutch"], material: ["leather", "fabric"] } };
 const DESEN = ["plain", "checked", "striped", "animal print", "floral", "fair isle or argyle", "other print"];
 const AD = { mont: "coat or jacket", ceket: "jacket", triko: "sweater", gomlek: "shirt", bluz: "blouse", tisort: "t-shirt", sweat: "sweatshirt", elbise: "dress", pantolon: "trousers", bot: "boots", ayakkabi: "shoes", canta: "bag", takim: "suit" }, AD_ROL = { atki: "scarf", kemer: "belt" };
@@ -27,7 +27,7 @@ export function tarifIstek(u, resim, urun) {   // u.rol "ek": görselin tamamın
   return sor(t + " The color is the largest (background) color of the item; color2 is the second most visible color of its pattern, or none if it is plain. Look carefully at every detail. Answer only with one JSON object: {" + s + "}", resim, 160);
 }
 const sor = (text, url, max_tokens) => ({ max_tokens, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text }, { type: "image_url", image_url: { url } }] }] });
-const EK = ["bag or bag strap", "scarf", "hat", "gloves", "wristband or watch", "sunglasses", "necklace"], EK_ROL = { "bag or bag strap": "canta", scarf: "atki", hat: "sapka", "wristband or watch": "saat", necklace: "kolye" };
+const EK = ["bag or bag strap", "scarf", "hat", "gloves", "wristband or watch", "sunglasses", "necklace", "shirt collar over the neckline of a sweater"], EK_ROL = { "bag or bag strap": "canta", scarf: "atki", hat: "sapka", "wristband or watch": "saat", necklace: "kolye", "shirt collar over the neckline of a sweater": "icyaka" };   // icyaka: üstün kendisi yakalı
 /* Üretilen görselde bakılacak yer (oranla: üst, alt, yan): model küçük görür, yaka ve bağcık yakından sorulur. Kadraj hep aynı (manken sabit).
    Dış giyimde boy bütün görselden, kalanı yakından okunur (görselTarif). */
 export const BOLGE = { dis: [0.1, 0.38, 0.2], ceket: [0.1, 0.38, 0.2], ust: [0.1, 0.42, 0.22], ayak: [0.78, 0, 0.25] };
@@ -92,27 +92,26 @@ export function kiyas(u, a, b, pantolon) {
   if (F.shape && a.shape !== b.shape && (a.shape === "pencil" || b.shape === "pencil")) f.push("kesim");
   if (F.ripped && a.ripped !== b.ripped) f.push("yırtık");
   if (F.laces && a.laces !== b.laces) f.push("bağcık");
-  if (F.heel && uzak("heel") > 1) f.push("topuk");
-  if (F.material && a.material !== b.material) f.push("malzeme");
+  if (F.heel && a.heel !== b.heel && (a.heel === "high thin" || b.heel === "high thin")) f.push("topuk");
+  if (F.material && !ayni([["smooth leather", "shiny patent"]], a.material, b.material)) f.push("malzeme");
   return f;
 }
-/* Küçük fark: rengi, deseni, türü, boyu ve yakası tutan parçada kapama, kesim, topuk, malzeme ya da bağcık; bir de kol saati ve kolye. Kombinin bütün hakkı bitince
-   yalnız küçük farkı olan görsel kullanılır (Bahadir, 25 Aralık 2026: günün kombini mankensiz kalmaz; sosyal medyada zaten gerçek ürün fotoğrafı var). */
-const KUCUK = ["kapama", "kesim", "topuk", "malzeme", "bağcık", "wristband or watch", "necklace"];
-export const kucuk = fark => fark.length === 1 && fark[0].ne.every(n => KUCUK.includes(n));
-/* Denetimin sürümü: kural sıkılaşınca eski onaylardan hangilerinin yeniden bakılacağı. 2: çift çanta sayılır (yalnız çantalı kombinler yeniden denetlenir). */
-export const SURUM = 2, gecerli = (s, roller) => (s || 1) >= (roller.includes("canta") ? 2 : 1);
+/* Denetimin sürümü: kural sıkılaşınca eski onaylardan hangilerinin yeniden bakılacağı. 2: çift çanta sayılır (yalnız çantalı kombinler yeniden denetlenir).
+   3: küçük fark da kabul edilmez; ayakkabının malzemesi, ince topuğu, kazaktan çıkan gömlek yakası ve görüntüden ölçülen renk de tutmalı (Bahadir, 27 Aralık 2026: "kesin benzediğine emin ol"). Eskiler geçersizdir. */
+export const SURUM = 3, gecerli = s => (s || 1) >= 3;
 /* Üretilen görselin bütün denetimi. En çok hatanın çıktığı parça (dış giyim) önce; önemli hata çıkınca kalanı sorulmaz. T: ürün tarifleri (Map).
    Döner: [] uyuyor · [{ rol, img, ne: [...] }] uymuyor · null: model cevap vermedi (karar yok) */
-export async function denetle(parcalar, T, tam, yakin, sorgu) {
-  const pantolon = parcalar.some(u => u.k === "pantolon"), S = r => r === "dis" || r === "ceket" ? 0 : 1, F = [];
+export async function denetle(parcalar, T, tam, yakin, sorgu, renk) {
+  // Renk önce görüntüden ölçülür (api/renk.js, ücretsiz): tonu kaymış görsel için modele hiç sorulmaz
+  if (renk) { const k = parcalar.filter(u => renk(u)); if (k.length) return k.map(u => ({ rol: u.rol, img: u.img, ne: ["renk"] })); }
+  const pantolon = parcalar.some(u => u.k === "pantolon"), S = r => r === "dis" || r === "ceket" ? 0 : 1;
   const bir = async u => { const a = await gorselTarif(u, tam, yakin, sorgu); return a ? kiyas(u, a, T.get(u)) : null; };
   for (const l of [parcalar.filter(u => !S(u.rol)), parcalar.filter(u => S(u.rol))]) {
     const r = await Promise.all(l.map(bir)); if (r.includes(null)) return null;
-    const f = l.map((u, i) => ({ rol: u.rol, img: u.img, ne: r[i] })).filter(x => x.ne.length); F.push(...f); if (F.length && !kucuk(F)) return F;
+    const f = l.map((u, i) => ({ rol: u.rol, img: u.img, ne: r[i] })).filter(x => x.ne.length); if (f.length) return f;
   }
-  const ek = ekCoz(await sorgu(tarifIstek({ rol: "ek" }, tam)), parcalar.map(u => u.rol));
-  return ek === null ? null : ek.length ? F.concat([{ rol: "ek", ne: ek }]) : F;
+  const ek = ekCoz(await sorgu(tarifIstek({ rol: "ek" }, tam)), parcalar.map(u => u.rol).concat(parcalar.some(u => u.k === "gomlek" || (T.get(u) || {}).neck === "shirt collar") ? ["icyaka"] : []));
+  return ek === null ? null : ek.length ? [{ rol: "ek", ne: ek }] : [];
 }
 /* yakin: bugünün ya da yarının kombini; güne yayma beklenmez, yalnız toplam sınır geçerlidir.
    Harcama ayarı (api/wrangler.toml): GK_DENETIM_USD toplam sınır, GK_DENETIM_BAS ve GK_DENETIM_BIT günler. Harcama güne yayılır: ay sonuna kalmadan

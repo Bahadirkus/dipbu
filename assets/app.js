@@ -7149,12 +7149,14 @@
   // Görsel: bu cihazda gösterildiyse ya da başkası ürettiyse (varsa sorgusu üretim yapmaz, ücretsiz)
   const GK_MNK = {};
   var GK_YENILE = false;   // var: kapanış her an çağrılabilir (TDZ yok)
+  // Anahtarda ürünler de var: o günün kombini gün içinde değişirse eski kombinin görseli gösterilmez
+  const gkAnahtar = G => G.gun + "|" + G.cins + "|" + G.parcalar.map(p => pidOf(p.u || "")).join(".");
   const gkMankenKaydet = (anahtar, resim) => { GK_YENILE = true; const k = load("ir-gk-mnk", {}); k[anahtar] = resim; Object.keys(k).forEach(a => { if (a.slice(0, 10) < gkGun(-2)) delete k[a]; }); save("ir-gk-mnk", k); GK_MNK[anahtar] = resim;
     // Görsel gelmeden kaydedilmiş günün kombini: kapağı bu görsel olur
-    const kk = KOMBINLER.find(x => x.id === "gk-" + anahtar.replace("|", "-")); if (kk && !(kk.mnk && kk.mnk.resim)) { kk.mnk = { resim }; kombinlerKaydet(); } };
+    const kk = KOMBINLER.find(x => x.id === "gk-" + anahtar.split("|").slice(0, 2).join("-")); if (kk && !(kk.mnk && kk.mnk.resim)) { kk.mnk = { resim }; kombinlerKaydet(); } };
   function gkMankenGorsel(G) {
     if (G.no) return apiGorsel(G.gorsel) || "";   // paylaşılan gönderi: görseli kayıtta
-    const anahtar = G.gun + "|" + G.cins, kayit = load("ir-gk-mnk", {});
+    const anahtar = gkAnahtar(G), kayit = load("ir-gk-mnk", {});
     if (kayit[anahtar]) return apiGorsel(kayit[anahtar]);
     if (GK_MNK[anahtar] !== undefined) return GK_MNK[anahtar];
     const urunler = Array.isArray(G.mnk) && G.mnk.length ? G.mnk : gkMankenUrunleri(G).map(u => ({ img: u.img, ad: u.ad, k: u.k, rol: u.rol })); GK_MNK[anahtar] = "";
@@ -7231,7 +7233,7 @@
     kombinlerKaydet();
   }
   // Mankende gör ve Kendinde gör için: kombin Dipbu AI'a açılmadan kendi parçalarıyla gider (anahtar: sayfanın adresi)
-  const gkKb = (G, anahtar) => ({ cins: G.cins, gk: G.gun + "|" + G.cins, gkP: G.parcalar, G, anahtar, baslik: gkAd(G), ortam: G.ortam || "", k: G.k || "" });
+  const gkKb = (G, anahtar) => ({ cins: G.cins, gk: gkAnahtar(G), gkP: G.parcalar, G, anahtar, baslik: gkAd(G), ortam: G.ortam || "", k: G.k || "" });
   // Girişten sonra günün kombini sayfasında Kendinde gör kaldığı yerden sürer
   function gkSurdur(anahtar, n) {
     const G = gkBul(anahtar);
