@@ -182,7 +182,7 @@ try {
   await yenile(0, 14, { a: 550, b: 350, c: 850, d: 2000 });
   let g = await calis();
   bak("güvenlik anahtarı kapalıyken yalnızca test hesabının cihazına gider", g.length === 2 && g.every(m => m.token === "tok-deneme"), g.map(m => m.token));
-  bak("kombin: 1000 → 900 (tam 100 TL ve %10) ve 3000 → 2850 (tam %5) gider; içerik ve kombin kimliği", g.some(m => m.data.kb === "k1" && m.notification.title === "Favorindeki kombin ucuzladı" && m.notification.body === "Kombin k1: 1.000 TL → 900 TL (%10)") && g.some(m => m.data.kb === "k2"), g.map(m => m.notification.body));
+  bak("kombin: 1000 → 900 (tam 100 TL ve %10) ve 3000 → 2850 (tam %5) gider; içerik ve kombin kimliği", g.some(m => m.data.kb === "k1" && m.notification.title === "Favorindeki kombinin fiyatı düştü" && m.notification.body === "Kombin k1: 1.000 TL → 900 TL (%10)") && g.some(m => m.data.kb === "k2"), g.map(m => m.notification.body));
   bak("kombin: stokta olmayan parça ve fiyatı bilinmeyen parça varsa gitmez", !g.some(m => /k3|k4/.test(m.data.kb)));
   bak("yönetim: herkese aç", (await yonet("ayar", { hedef: "herkes" })).j.hedef === "herkes");
   await yenile(0, 15, { a: 550, b: 350, c: 850, d: 2000 }); g = await calis();

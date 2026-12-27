@@ -162,7 +162,7 @@ if (process.env.ALARM_DENEME) { module.exports = { alarmKonu, alarmGruplari, pid
   const gonder = async x => {
     const id = pidOf(x.u), pct = Math.round((1 - x.simdi / x.once) * 100);
     const msg = { message: { topic: "u_" + id,
-      notification: { title: "Favorindeki ürün ucuzladı", body: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(x.simdi) + " (%" + pct + ")" },
+      notification: { title: "Favorindeki ürünün fiyatı düştü", body: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(x.simdi) + " (%" + pct + ")" },
       data: { p: id, u: x.u, s: x.s },
       android: { collapse_key: "u_" + id }, apns: { headers: { "apns-collapse-id": "u_" + id } } } };
     try { const r = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify(msg) }); r.ok ? ok++ : hata++; }

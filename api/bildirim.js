@@ -302,7 +302,7 @@ export class Bildirim extends DurableObject {
   _haber(konu, p, t) { const r = this._bir("SELECT f FROM haber WHERE konu = ? AND p = ? AND t > ?", konu, p, t - AYAR.AYNI_SAAT * 3600e3); return r ? r.f : Infinity; }
   _urunMetin(x, konu, t) {
     const f = this._f(x.p), pct = f > 0 ? (1 - f / x.once) * 100 : 0; if (!(pct >= AYAR.URUN_YUZDE) || f > this._haber(konu, x.p, t) * (1 - AYAR.URUN_YUZDE / 100)) return null;
-    return { son: [[x.p, f]], b: "Favorindeki ürün ucuzladı", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt, f, g: this._g(x.p) } };   // f: bildirimde yazan fiyat; uygulama açıldığında yükselmişse söyler
+    return { son: [[x.p, f]], b: "Favorindeki ürünün fiyatı düştü", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt, f, g: this._g(x.p) } };   // f: bildirimde yazan fiyat; uygulama açıldığında yükselmişse söyler
   }
   _alarmMetin(a, konu, t) {
     const l = a.l.map(x => Object.assign({}, x, { f: this._f(x.p) })).filter(x => x.f > 0 && x.f <= x.simdi && x.f < this._haber(konu, x.p, t)).sort((x, y) => (1 - y.f / y.once) - (1 - x.f / x.once)); if (!l.length) return null;
@@ -328,7 +328,7 @@ export class Bildirim extends DurableObject {
       if (r.son != null && !dustu(r.son, top)) continue;           // bu düşüş zaten bildirildi; ancak yine belirgin düşerse
       if (this._bir("SELECT COUNT(*) n FROM gonderi WHERE kim = ? AND tur = 'kombin' AND anahtar = ? AND gun = ?", r.kim, r.id, trGun(t)).n >= AYAR.KOMBIN_GUN) continue;
       const webUye = r.kim.startsWith("u:") && !this._bir("SELECT 1 x FROM cihaz WHERE kim = ?", r.kim);   // yalnızca siteyi kullanan üye: anlık bildirim yok, listede görür
-      const x = await this._kisiye(tk, t, "kombin", "fiyat", { kim: r.kim, anahtar: r.id, b: "Favorindeki kombin ucuzladı", m: r.ad + ": " + tl(r.taban) + " → " + tl(top) + " (%" + Math.round((1 - top / r.taban) * 100) + ")", v: { kb: r.id, g: this._kombinGorsel(r, F) }, ds: "k_" + r.id }, webUye);
+      const x = await this._kisiye(tk, t, "kombin", "fiyat", { kim: r.kim, anahtar: r.id, b: "Favorindeki kombinin fiyatı düştü", m: r.ad + ": " + tl(r.taban) + " → " + tl(top) + " (%" + Math.round((1 - top / r.taban) * 100) + ")", v: { kb: r.id, g: this._kombinGorsel(r, F) }, ds: "k_" + r.id }, webUye);
       if (x.yok) continue; gonderim++;
       if (x.ok || webUye) this._q("UPDATE kombin SET son = ? WHERE kim = ? AND id = ?", top, r.kim, r.id); else if (x.hata) hata++;
     }

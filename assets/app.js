@@ -790,7 +790,7 @@
   function bilIlkGovde() {
     const S = bilIlkSec, sw = (tur, ad, alt) => '<button class="fsr tog' + (S[tur] ? " on" : "") + '" data-bil-ilk-sec="' + tur + '" role="switch" aria-checked="' + S[tur] + '"><span class="fsr-l">' + ad + "<small>" + alt + '</small></span><i class="sw" aria-hidden="true"></i></button>';
     return '<div class="fs-body bil-ilk"><p class="push-p">Profil\'den istediğin zaman değiştirirsin.</p>' +
-      sw("fiyat", "Fiyat alarmları", "Favori ürünün ya da kombinin ucuzlayınca") + sw("kampanya", "Kampanya ve indirim bildirimleri", "Haftalık özet ve seçili kampanyalar") +
+      sw("fiyat", "Fiyat alarmları", "Favori ürününün ya da kombininin fiyatı düşünce") + sw("kampanya", "Kampanya ve indirim bildirimleri", "Haftalık özet ve seçili kampanyalar") +
       (S.kampanya ? '<div class="bil-ilk-m">' + bilKampanyaMetin() + "</div>" : "") + "</div>" +
       '<div class="fs-foot"><button class="btn accent block" data-bil-ilk-ok' + (S.fiyat || S.kampanya ? "" : " disabled") + ">" + (S.kampanya ? "Kabul ediyorum, aç" : "Devam") + '</button><button class="btn block ghost" data-close-sheet style="margin-top:8px">Şimdi değil</button></div>';
   }
@@ -905,7 +905,7 @@
     const sw = (tur, ad, alt) => '<button class="fsr tog' + (bilAcik(tur) ? " on" : "") + '" data-bil-anahtar="' + tur + '" role="switch" aria-checked="' + bilAcik(tur) + '"><span class="fsr-l">' + ad + "<small>" + alt + '</small></span><i class="sw" aria-hidden="true"></i></button>', y = bilYeni();
     return '<section class="section bil-bolum" style="margin-top:14px"><div class="p-card">' +
       '<a class="p-row' + (y ? " yeni" : "") + '" href="#/bildirimler"' + (y ? ' aria-label="Bildirimler, okunmamış var"' : "") + ">" + I.bell + "<span>Bildirimler</span>" + I.chev + "</a>" +
-      (PUSH ? sw("fiyat", "Fiyat alarmları", "Favori ürünün ya da kombinin ucuzlayınca") + sw("kampanya", "Kampanya ve indirim bildirimleri", "Haftalık özet ve seçili kampanyalar") : "") + "</div></section>";
+      (PUSH ? sw("fiyat", "Fiyat alarmları", "Favori ürününün ya da kombininin fiyatı düşünce") + sw("kampanya", "Kampanya ve indirim bildirimleri", "Haftalık özet ve seçili kampanyalar") : "") + "</div></section>";
   }
   function bilProfilCiz() { const el = document.querySelector(".bil-bolum"); if (el) el.outerHTML = bilBolum(); }
 
@@ -982,7 +982,7 @@
     if (DUSEN !== id) return; DUSEN = "";
     setTimeout(() => { if (parse(routeNow()).params.p === id) { goBack("#/favoriler"); if (KS.index !== "bad" && KS.gizli !== "bad") toast("Bu ürün artık listede yok"); } }, 0);
   }
-  function kombinAc(k) {   // "kombin ucuzladı" bildirimi: ucuzlayan parçalar panoda işaretli (kbUcuz)
+  function kombinAc(k) {   // "kombin ucuzladı" bildirimi: fiyatı düşen parçalar panoda işaretli (kbOnce)
     if (AI.kb && AI.kb.kid === k.id) { AI.odak = true; AI.kb.bildirim = 1; aiAcGeri(); return; }   // zaten açık: yine panoya kayar
     kayitliKombinAc(k, 1);   // açık olan sohbet geçmişte kalır
   }
@@ -998,7 +998,7 @@
       html: appbarBack("Bildirimler", "#/profil") + (l.length ? '<div class="bil-l">' + l.map(n => '<a class="bil-r' + (bilOkunmamis(n, Z.okundu, Z.ac) ? " yeni" : "") + '" href="' + esc(bilHref(n.v || {})) + '" data-bil="' + n.id + '"><b>' + esc(n.b) + "</b><span>" + esc(n.m) + "</span><small>" + bilZaman(n.t) + "</small></a>").join("") + "</div>"
         : Z.bek ? '<p class="count" style="padding-top:18px">Yükleniyor…</p>'
         : Z.hata ? yuklenemedi("Bildirimler yüklenemedi")
-        : empty("", "Henüz bildirimin yok", "Favorin ucuzlayınca burada görünür.", "#/", "Ürünlere göz at")) };
+        : empty("", "Henüz bildirimin yok", "Favorinin fiyatı düşünce burada görünür.", "#/", "Ürünlere göz at")) };
   }
   // iPhone, uygulama açıkken gelen bildirimi de üstte gösterir; Android göstermez, burada gösterilir (dokununca: localNotificationActionPerformed)
   function bilSerit(n) {
@@ -6776,11 +6776,17 @@
     const dus = (kb._dusenAd || []).filter(a => !l.includes(a));
     return (kb.baslik || "Kombinin") + ": " + ve(l) + " seçtim." + (dus.length ? " " + BUYUK(ve(dus)) + " bütçeye sığmadı; istersen “Düzenle”den ekle." : "");
   }
-  /* Kayıtlı kombinde ürün kaydedildiği andaki fiyatından kaç TL ucuz (0: değil). Bildirim de aynı fiyatlarla karşılaştırır. Yalnız kaydedilen
+  /* Kayıtlı kombinde ürünün fiyatı kaydedildikten sonra düştüyse kaydedildiği andaki fiyatı (0: düşmedi). Bildirim de aynı fiyatlarla karşılaştırır. Yalnız kaydedilen
      ürünün kendisi: yerine konan başka ürün işaretlenmez. */
-  function kbUcuz(kb, t) {
+  function kbOnce(kb, t) {
     const k = kb.kid && KOMBINLER.find(x => x.id === kb.kid), s = k && k.slotlar.find(x => x.u === t.u), f = s ? +s.f || 0 : 0;
-    return f - t.eff >= Math.max(1, f * 0.01) ? f - t.eff : 0;
+    return f - t.eff >= Math.max(1, f * 0.01) ? f : 0;
+  }
+  /* Ürün kartında önceki fiyat: güncel fiyatın yanında üstü çizili, kaydedildiği andaki fiyat (mağazanın eski fiyatı değil). Yüzde rozeti de
+     bu iki fiyata göre yazılır: yan yana iki sayı birbirini tutmalı. */
+  function onceliKart(html, t, f) {
+    const b = "<b>" + tlx(t.eff) + "</b></span>";
+    return html.replace(b, () => b.replace("</span>", ' <s class="ks-once">' + tlx(f) + "</s></span>")).replace(/<span class="pct fig">[\s\S]*?<\/span>/, "").replace('<button class="plike', m => '<span class="pct fig">' + fig("%" + Math.max(1, Math.round((1 - t.eff / f) * 100))) + "</span>" + m);
   }
   function kbYenidenSec(kb) { kb.yz = 0; kb.mS = undefined; kb.sec = false; kb._dusenAd = []; kb.slotlar.forEach(s => { if (!s.kilit) { s.u = ""; s.uOk = 0; s.uX = null; s.uAra = 0; } }); }
   function kombinPano(kb, oneri) {
@@ -6825,9 +6831,9 @@
       s.u = t.u; s.s = t.s; top += t.eff; n++; mags.add(t.s); secilen.push({ s, x: l[j] }); s._x = l[j]; sepetL.push({ x: t, ad: parcaEtiketi(s.pc, l[j]) });
       if (s.yerineBekle) { s.yerineU = t.u; s.yerineBekle = 0; yeniSecim = true; }
       ust = ustYap();   // etiket seçilen ürüne göre (slotEtiket)
-      const ucuz = kbUcuz(kb, t); if (ucuz) ucuzN++;
+      const once = kbOnce(kb, t), kart = findCard(t); if (once) ucuzN++;
       const fotoYok = s.fotoYok && s.fotoYok === t.img;   // Mankende gör: bu parçanın fotoğrafı mağazadan alınamadı (v163)
-      return '<div class="ks' + (s.kilit ? " kilit" : "") + (fotoYok ? " foto-yok" : "") + '">' + ust + (fotoYok ? '<p class="ks-uyari" role="status">Fotoğrafı mağazadan alınamadı</p>' : "") + findCard(t).replace('<span class="pb">', m => turYaz(l[j]) + m) + (ucuz ? '<p class="ks-ucuz">' + tl(Math.round(ucuz)) + " ucuzladı</p>" : "") +
+      return '<div class="ks' + (s.kilit ? " kilit" : "") + (fotoYok ? " foto-yok" : "") + '">' + ust + (fotoYok ? '<p class="ks-uyari" role="status">Fotoğrafı mağazadan alınamadı</p>' : "") + (once ? onceliKart(kart, t, once) : kart).replace('<span class="pb">', m => turYaz(l[j]) + m) + (once ? '<p class="ks-ucuz">Kaydettiğinden beri düştü</p>' : "") +
         '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + l.length + " seçenekten " + (j + 1) + '.</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">' + I.degis + '<span class="sr">Değiştir</span></button></div></div>';
     }).join("");
     const yerineN = kb.slotlar.filter(sl => sl.yerineU && sl.u === sl.yerineU).length;
@@ -6852,7 +6858,7 @@
       '<div class="pano-bas"><h2>' + esc(kb.baslik || "Kombinin") + '</h2><div class="pano-ik"><button class="icon-btn' + (kayitli ? " on" : "") + '" data-kskaydet>' + I.kaydet + '<span class="sr">' + (kayitli ? "Güncelle" : "Kombini kaydet") + '</span></button><button class="icon-btn" data-kspaylas aria-label="Kombini paylaş">' + I.share + "</button></div>" +
       "<p>" + (kb.cins ? esc(/^kisi-/.test(kbKim(kb)) ? kisiBul(kbKim(kb).slice(5)).ad : CINS_AD[kb.cins]) + " · " : "") + (bekle ? "Ürünler seçiliyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p>" +
       (n ? '<p class="pano-top"><small class="sr">Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
-      (kb.bildirim && n && !eksik && !bekle && !ucuzN && (KOMBINLER.find(k => k.id === kb.kid) || { slotlar: [{}] }).slotlar.every(x => kb.slotlar.some(y => y.u === x.u)) ? '<p class="qnot">Bildirimden sonra fiyatlar değişti, şu an ucuzlayan parça yok.</p>' : "") +
+      (kb.bildirim && n && !eksik && !bekle && !ucuzN && (KOMBINLER.find(k => k.id === kb.kid) || { slotlar: [{}] }).slotlar.every(x => kb.slotlar.some(y => y.u === x.u)) ? '<p class="qnot">Bildirimden sonra fiyatlar değişti, şu an fiyatı düşen parça yok.</p>' : "") +
       (magNot ? '<p class="qnot">' + esc(magNot) + "</p>" : "") +
       (bekle || !n ? "" : istekNotu(kb, secilen).map(t => '<p class="qnot">' + esc(t) + "</p>").join("")) +
       (yerineN && !bekle ? '<p class="qnot">' + yerineN + " ürün artık satışta değil, benzeriyle değiştirildi.</p>" : "") +
@@ -7954,7 +7960,7 @@
       const D = dusenler(true), l = D.l;
       body = '<div class="fsay"><p class="fcount">' + (l.length ? "<b>" + l.length + "</b> ürünün fiyatı düştü" + (D.bek ? "; diğerleri yükleniyor…" : "") : D.bek ? "Fiyatlar yükleniyor…" : "") + '</p><a class="chip on" href="#/favoriler" aria-label="Fiyatı düşenler süzgecini kaldır">Fiyatı düşenler' + I.x + "</a></div>" +
         (l.length ? '<div class="pgrid">' + l.map(x => findCard(x)).join("") + "</div>" : D.bek ? "" : inmeyen ? yuklenemedi("Favorilerin yüklenemedi")
-          : empty("", "Şu an fiyatı düşen favorin yok", "Bir favorin ucuzlayınca burada görünür.", "#/favoriler", "Bütün favorilerim"));
+          : empty("", "Şu an fiyatı düşen favorin yok", "Bir favorinin fiyatı düşünce burada görünür.", "#/favoriler", "Bütün favorilerim"));
     } else {
       const nDus = dusenler(true).l.length, say = '<p class="fcount"><b>' + liked.length + '</b> favori ürün' + (bekleyenL ? "; diğerleri yükleniyor…" : "") + "</p>";
       body = (liked.length ? (nDus ? '<div class="fsay">' + say + '<a class="chip" href="' + DUSENLER + '">Fiyatı düşenler <span class="n">' + nDus + "</span></a></div>" : say) + '<div class="pgrid">' + liked.map(x => findCard(x)).join("") + "</div>" +
