@@ -2572,6 +2572,18 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         for (const c of sonra) { await yaz(c, null); dene(c); const s = /^(\d+) yaş/.exec(c); if (kb().yas !== (s ? +s[1] : y1)) kotu.push(c + ": yaş " + y1 + " → " + kb().yas); }
         await tik("[data-kskaristir]", 400); dene("Karıştır"); }
       bak("Okuma: çocuk kombininde bütün parçalar aynı yaşa uyar, yaş panoda yazar; değiştirince, ekleyince, karıştırınca da", n >= 12 && !kotu.length, n + " · " + kotu.join(" | ")); }
+    /* Android 280 ön turu: daha önce Kadın seçen kişi "kız arkadaşımla sinemaya" yazınca sorulmadan kadın kombini kuruluyordu. Modelin alanlarında yeri olmayan
+       sözler (yanındaki kişi, tesettür, hamile, "18 aylık", yalnız ayakkabının markası) kişinin kendi cümlesinden okunur */
+    { const kotu = [], kim = () => { const m = A().durum(); return m.kb ? m.kb.cins + (m.kb.cc || "") : "sorar"; };
+      const kur = async (kayitli, q, o) => { await tik("[data-aiyeni]", 150); await yaz(kayitli === "kadin" ? "kadın günlük kombin" : "erkek günlük kombin", null); await tik("[data-aiyeni]", 150); await yaz("günlük bir kombin", J({ is: "yeni", yer: "günlük" })); await tik('[data-kurkim="' + kayitli + '"]', 500); await tik("[data-aiyeni]", 150); await yaz(q, J(Object.assign({ is: "yeni" }, o))); };
+      for (const [kayitli, q, o, bek] of [["kadin", "kız arkadaşımla sinemaya gideceğim ne giysem", { yer: "randevu" }, "sorar"], ["kadin", "hanımla akşam yemeğine gidiyoruz", { yer: "akşam yemeği", kisi: "kadin" }, "sorar"], ["erkek", "kocamla yemeğe çıkcam ne giyeyim", { yer: "akşam yemeği" }, "sorar"],
+        ["kadin", "kızımla parka gidiyoruz ne giysem", { kisi: "kiz" }, "kadin"], ["kadin", "eşimle düğüne gidiyoruz ne giysem", { yer: "düğün", kisi: "erkek" }, "kadin"], ["erkek", "anneme günlük kombin", { yer: "günlük" }, "kadin"], ["kadin", "kız arkadaşıma şık kombin", { kisi: "kadin", stil: ["şık"] }, "kadin"], ["kadin", "kızım için okul kombini", { kisi: "kiz", yer: "okul" }, "cocukkiz"],
+        ["kadin", "18 aylık kızıma kombin", { kisi: "kiz", yas: 18 }, "cocukkiz"], ["erkek", "tesettürlüyüm düğüne ne giysem", { yer: "düğün" }, "kadin"]]) {
+        await kur(kayitli, q, o); if (kim() !== bek) kotu.push(q + ": " + kim() + ", beklenen " + bek);
+        if (/tesett/.test(q) && (!kb() || !kb().tes)) kotu.push("tesettür uygulanmadı"); if (/18 ayl/.test(q) && (!kb() || kb().yas !== 1.5)) kotu.push("18 aylık: " + (kb() && kb().yas)); }
+      bak("Okuma: yanındaki kişi (“kız arkadaşımla”) kombinin sahibi sayılmaz, “kız arkadaşıma” sayılır; tesettür ve “18 aylık” kaybolmaz", !kotu.length, kotu.join(" | "));
+      await tik("[data-aiyeni]", 150); await yaz("adidas ayakkabılı spor kombin erkek", J({ is: "yeni", kisi: "erkek", stil: ["spor"], magaza: "adidas" })); bak("Okuma: “adidas ayakkabılı” yalnız ayakkabının markasıdır", kb() && !kb().marka && kb().slotlar.some(s => s.pc.mar && /adidas/.test(s.pc.mar[0])), kb() && [kb().marka, kb().slotlar.map(s => s.pc.arama + "@" + (s.pc.mar || [])[0]).join()]);
+      await tik("[data-aiyeni]", 150); await yaz("kadın ofis kombini", J({ is: "yeni", kisi: "kadin", yer: "ofis" })); await yaz("tesettüre uygun olsun", J({ stil: ["tesettür"] })); bak("Okuma: açık kombinde “tesettüre uygun olsun” aynı yer için yeniden kurar", kb().tes === 1 && kb().cins === "kadin" && /^İş/.test(kb().baslik), [kb().tes, kb().baslik]); }
     y.w.close();
   } });
   // 5d) Kombin paylaşma: panodan ve kayıtlı kombinden bağlantı; bağlantıyı açan aynı ürünlerle aynı kombini görür
