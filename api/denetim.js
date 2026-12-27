@@ -18,13 +18,16 @@ const AD = { mont: "coat or jacket", ceket: "jacket", triko: "sweater", gomlek: 
 const alan = u => u.k === "elbise" && u.rol === "alt" ? OZ.etek : OZ[u.rol] || {};
 const ad = u => u.k === "elbise" && u.rol === "alt" ? "skirt" : AD_ROL[u.rol] || AD[u.k] || "item";
 const ISINIF = { dis: "outermost coat or jacket", ceket: "jacket", ust: "top worn under the jacket or coat (or the only top)" };
+/* Görsel modelinin birebir tekrarlayamadığı ayrıntı: ürün fotoğrafında varsa kombinin görseli hiç çizilmez (adında yazan tools/moda/kur.js CIZILMEZ ile seçimde elenir) */
+const AYRINTI = ["none", "rips or holes", "embroidery", "large print or text", "stones or sequins", "lace or mesh", "patchwork or color blocks", "asymmetric cut", "fringe or ruffles"];
+const AYRINTI_SORU = "The detail is the most noticeable special decoration of the item; a small logo, normal seams, buttons, zips, pockets, laces, ribbed cuffs, knit texture and faded denim count as none. ";
 /* u: { ad, k, rol } · resim: data adresi · urun: mağaza fotoğrafı mı (yoksa üretilen manken görseli) */
 export function tarifIstek(u, resim, urun) {   // u.rol "ek": görselin tamamında kombinde olmayan aksesuar aranır
   if (u.rol === "ek") return sor("This is a full-body picture of one person. For each item, is it visible on the person? Look at the shoulders, neck, wrists, hands and waist. {" + EK.map(k => "\"" + k + "\": one of [no, yes]").join(", ") + ", \"bags\": the exact number of separate bags in the picture, one of [0, 1, 2, 3]}. Count every bag: one may hang from the shoulder while another is held in the hand. Answer only with that JSON object.", resim, 120);
   const a = ad(u), o = Object.assign({ color: RENK, color2: RENK2, pattern: DESEN }, alan(u)), s = Object.entries(o).map(([k, v]) => "\"" + k + "\": one of [" + v.join(", ") + "]").join(", ");
   const t = urun ? "This is a shop photo of one product: " + a + ", named " + JSON.stringify(String(u.ad || "").slice(0, 120)) + ". Other clothes in the photo are not the product. Describe only the " + a + "."
     : "This is a full-body picture of a person. Look only at the " + (ISINIF[u.rol] || a) + ". Describe it exactly as drawn.";
-  return sor(t + " The color is the largest (background) color of the item; color2 is the second most visible color of its pattern, or none if it is plain. Look carefully at every detail. Answer only with one JSON object: {" + s + "}", resim, 160);
+  return sor(t + " The color is the largest (background) color of the item; color2 is the second most visible color of its pattern, or none if it is plain. Look carefully at every detail. " + (urun ? AYRINTI_SORU : "") + "Answer only with one JSON object: {" + s + (urun ? ", \"detail\": one of [" + AYRINTI.join(", ") + "]" : "") + "}", resim, 180);
 }
 const sor = (text, url, max_tokens) => ({ max_tokens, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text }, { type: "image_url", image_url: { url } }] }] });
 const EK = ["bag or bag strap", "scarf", "hat", "gloves", "wristband or watch", "sunglasses", "necklace"], EK_ROL = { "bag or bag strap": "canta", scarf: "atki", hat: "sapka", "wristband or watch": "saat", necklace: "kolye" };
@@ -60,6 +63,7 @@ export function tarifCoz(u, yanit) {
   let j = yanit; if (typeof j === "string") { const a = j.indexOf("{"), b = j.lastIndexOf("}"); try { j = JSON.parse(j.slice(a, b + 1)); } catch (e) { return null; } }
   if (!j || typeof j !== "object") return null; const c = {};
   for (const [k, v] of Object.entries(Object.assign({ color: RENK, color2: RENK2, pattern: DESEN }, alan(u)))) { const d = String(j[k] === undefined ? "" : j[k]).toLowerCase().trim(); if (!v.includes(d)) return null; c[k] = d; }
+  const y = String(j.detail === undefined ? "" : j.detail).toLowerCase().trim(); if (AYRINTI.includes(y) && y !== "none") c.detail = y;
   return c;
 }
 // Üretimin istemine yazılan cümle: fotoğraftan okunan kesim (yalnız boy, yaka, kapama gibi biçim ve renk)
@@ -104,8 +108,11 @@ export function katmanIstek(u, resim) {
 }
 export function katmanCoz(yanit) { let j = yanit; if (typeof j === "string") { try { j = JSON.parse(j.slice(j.indexOf("{"), j.lastIndexOf("}") + 1)); } catch (e) { return null; } } const c = String((j || {}).shirt_collar); return /^yes$/i.test(c) ? 1 : /^no$/i.test(c) ? 0 : null; }
 /* Denetimin sürümü: kural sıkılaşınca eski onaylardan hangilerinin yeniden bakılacağı. 2: çift çanta sayılır (yalnız çantalı kombinler yeniden denetlenir).
-   3: küçük fark da kabul edilmez; ayakkabının malzemesi, ince topuğu, kazaktan çıkan gömlek yakası ve görüntüden ölçülen renk de tutmalı (Bahadir, 27 Aralık 2026: "kesin benzediğine emin ol"). Eskiler geçersizdir. */
-export const SURUM = 3, gecerli = s => (s || 1) >= 3;
+   3: küçük fark da kabul edilmez; ayakkabının malzemesi, ince topuğu, kazaktan çıkan gömlek yakası ve görüntüden ölçülen renk de tutmalı (Bahadir, 27 Aralık 2026: "kesin benzediğine emin ol"). Eskiler geçersizdir.
+   4: yırtık, nakış, büyük baskı, taş, dantel gibi birebir çizilemeyen ayrıntısı olan ürün kombine alınmaz (27 Aralık 2026: jean'de tek dizde küçük yırtık vardı, mankende iki dizde de
+   çizildi; "yırtık var mı" sorusu bunu ayıramıyor). */
+export const SURUM = 4, gecerli = s => (s || 1) >= 4;
+export const cizilmez = t => !t ? "" : t.ripped === "yes" ? "yırtık" : t.detail ? "zor ayrıntı" : "";
 /* Üretilen görselin bütün denetimi. En çok hatanın çıktığı parça (dış giyim) önce; önemli hata çıkınca kalanı sorulmaz. T: ürün tarifleri (Map).
    Döner: [] uyuyor · [{ rol, img, ne: [...] }] uymuyor · null: model cevap vermedi (karar yok) */
 export async function denetle(parcalar, T, tam, yakin, sorgu, renk) {

@@ -11,7 +11,7 @@ const { JSDOM, requestInterceptor, VirtualConsole } = J;
 const ADAY = 3, SABAH = 8, bekle = ms => new Promise(r => setTimeout(r, ms));
 /* Önceki yayının dosyası (GK_ESKI: adres ya da dosya yolu): günün kombini gün boyu aynı kalır. Kombin kuralları değişince GK_KURAL artırılır;
    görseli onaylanmamış kombin o zaman yeniden kurulur. */
-const GK_KURAL = 9, ESKI = process.env.GK_ESKI || "";
+const GK_KURAL = 10, ESKI = process.env.GK_ESKI || "";
 // Kurulamazsa boş dosya yazılır: site dosyayı bulur (404 yok), "Günün kombini" bölümü görünmez
 const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)"); fs.writeFileSync(CIKTI, "/* Günün kombini kurulamadı: " + String(neden).replace(/\*\//g, "") + " */\nwindow.GUNUN_KOMBINI = { at: \"" + new Date().toISOString() + "\", gunler: {} };\n"); };
 
