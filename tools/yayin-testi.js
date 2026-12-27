@@ -2490,6 +2490,22 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Olmasın: hiçbiri modele gitmedi, JS hatası yok", !istek.length && !y.hatalar.length, istek.length + " · " + y.hatalar.join(" · "));
     y.w.close();
   } });
+  // 5c4b) Cevap beklenirken yazılan ikinci mesaj kaybolmaz, yarım yazı yenilemede silinmez (Android denemesi, 27 Aralık)
+  bolum(8, async () => {
+    const gelen = [], birak = [], y = await ac("/ai", w => { w.DIPBU_TEST = { anla: 1 }; w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); w.fetch = (u, o) => { if (!/anla$/.test(String(u))) return Promise.resolve({ ok: false, status: 503, json: async () => ({}) }); gelen.push(JSON.parse(o.body).metin); return new Promise(r => birak.push(() => r({ ok: false, status: 503, json: async () => ({}) }))); }; });
+    const kutu = () => y.d.getElementById("aiq"), yaz = v => { const k = kutu(); k.focus(); k.value = v; k.dispatchEvent(new y.w.Event("input", { bubbles: true })); }, gonder = () => kutu().closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })), mesaj = () => y.w.DIPBU_TEST.ai.durum().m.filter(m => m.r === "k").map(m => m.t).join(" | ");
+    const tikla = e => e.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true }));
+    yaz("kadın için günlük kombin"); gonder(); await bekle(150); const bos = kutu().value === "";
+    yaz("çanta da olsun"); tikla(kutu().closest("form").querySelector("[type=submit]")); gonder(); await bekle(150);
+    bak("bekleyen cevap: ikinci mesaj gönderilince kutuda kalır, ilk mesaj kutudan çıkar", bos && gelen.length === 1 && kutu().value === "çanta da olsun", kutu().value + " · " + gelen.join(" | "));
+    birak.splice(0).forEach(f => f()); await bekle(700); await y.durul();
+    bak("bekleyen cevap: cevap gelince yazı durur, kendiliğinden gitmez", kutu().value === "çanta da olsun" && mesaj() === "kadın için günlük kombin", kutu().value + " · " + mesaj());
+    gonder(); await bekle(150); bak("bekleyen cevap: sonra gönderilen ikinci mesaj gider, kutu boşalır", gelen[1] === "çanta da olsun" && kutu().value === "", gelen.join(" | ")); birak.splice(0).forEach(f => f()); await bekle(700);
+    yaz("yarım yazı"); tikla(y.d.querySelector(".ai-akis") || y.d.getElementById("app")); kutu().blur(); const e = kutu(); y.w.DIPBU_VERI(false); await bekle(800);
+    bak("yarım yazı: boş yere dokunup kutudan çıkınca arka plan yenilemesi silmez", kutu() !== e && kutu().value === "yarım yazı", (kutu() !== e) + " · " + kutu().value);
+    const yeni = y.d.querySelector("[data-aiyeni]"); if (yeni) tikla(yeni); await bekle(300); bak("yarım yazı: yeni sohbete taşınmaz", !!yeni && kutu().value === "", kutu().value);
+    y.w.close();
+  });
   // 5c5) Yazılan her mesajı önce yapay zekâ okur (27 Aralık, api/anla.js); isteği kurallar uygular ve denetler. Cevap yoksa kurallar okur.
   bolum(25, async () => { if (katVar) {
     const istek = []; let cevap = null;
@@ -2521,11 +2537,12 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     // Kayıtlı kombin bildirimden açılınca parçalar gelene kadar eksik toplam yazmaz (Android denemesi: önce 2.800, sonra 3.800 TL)
     { await tik("[data-kskaydet]", 300); const dep = {}; for (let i = 0; i < y.w.localStorage.length; i++) { const k = y.w.localStorage.key(i); dep[k] = y.w.localStorage.getItem(k); }
       const dos = y.istenen.filter(f => /^[a-z]+-(?!.*renk)/.test(f) && !/^renk-/.test(f)), top = [], para = p => p.querySelector(".pano-top") ? p.querySelector(".pano-top").textContent : "";
-      const ilkP = A().gercek()[0], ilkD = ilkP.s + "-" + ilkP.kat; dos.forEach(f => GECIK.set(f, f.startsWith(ilkD) ? 0 : 2500));   // yalnız ilk parçanın dosyası hemen iner; dosya sırasına bakılmaz (ara sıra kalıyordu)
+      const ilkP = A().gercek()[0], ilkD = ilkP.s + "-" + ilkP.kat; dos.forEach(f => GECIK.set(f, f.startsWith(ilkD) ? 0 : 2500)); const digerU = kb().slotlar.map(x => x.u).filter(u => u !== kb().slotlar.find(x => x.s === ilkP.s && x.pc.kategori === ilkP.kat).u);
+      SAHTE.set("/data/products.js", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8") + "\n;window.DEALS=window.DEALS.filter(function(x){return " + JSON.stringify(digerU) + ".indexOf(x.u)<0});");   // yalnız ilk parçanın dosyası hemen iner; öteki parçalar ana listede de olmaz: hepsi ondaysa bir anda gelir, sınanan hâl oluşmaz
       let bek = 0;
       try { const z = await ac("/favoriler?s=kombin", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); Object.keys(dep).forEach(k => w.localStorage.setItem(k, dep[k])); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) });
           w.setInterval(() => { const p = w.document.querySelector(".pano"); if (!p) return; const b = p.querySelector(".ks.bek"), n = p.querySelectorAll(".ks:not(.bek) .pcard").length; if (b && n) bek++; if (b && para(p)) top.push("eksik " + para(p)); }, 20); });
-        const kt = z.d.querySelector("[data-kmbac]"); if (kt) kt.dispatchEvent(new z.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(3000); await z.durul(); const p = z.d.querySelector(".pano"); bak("kombin: bütün parçalar gelmeden toplam yazmaz, gelince yazar", bek > 0 && !top.length && !!p && !p.querySelector(".ks.bek") && /TL/.test(para(p)), JSON.stringify([bek, top.slice(0, 2), p && para(p), dos.length, !!kt])); z.w.close(); } finally { GECIK.clear(); } }
+        const kt = z.d.querySelector("[data-kmbac]"); if (kt) kt.dispatchEvent(new z.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(3000); await z.durul(); const p = z.d.querySelector(".pano"); bak("kombin: bütün parçalar gelmeden toplam yazmaz, gelince yazar", bek > 0 && !top.length && !!p && !p.querySelector(".ks.bek") && /TL/.test(para(p)), JSON.stringify([bek, top.slice(0, 2), p && para(p), dos.length, !!kt])); z.w.close(); } finally { GECIK.clear(); SAHTE.delete("/data/products.js"); } }
     await tik("[data-aiyeni]", 150); await yaz("oğlum 18 yaşında ona kombin", J({ is: "yeni", kisi: "oglan", yas: 18 })); bak("Okuma: 18 yaşındaki oğul için yetişkin kombini kurulur", kb().cins === "erkek", kb().cins);
     // Bahadır'ın 280 için istediği dört düzeltme (27 Aralık 15:14): yalnız yazılan parça değişir, bütçe aşılırsa söylenir, soğukta mont gelir
     const fiy = k => bul(k).f, ad4 = () => ["ust", "alt", "ayak"].map(k => (bul(k) || {}).ad).join();
@@ -2544,6 +2561,29 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
           const x = yeni[0], e = gid[0], kal = o.filter(z => z !== e).reduce((a, z) => a | z.canli, 0) | e.canli; if (x.f > e.f * 1.7 && x.f - e.f > 150) kotu.push(c + ": " + e.f + " → " + x.f); if (x.canli && !(x.canli & kal) && !/jean|denim/.test(x.ad)) kotu.push(c + ": renk " + x.ad); }
       bak("Okuma: değişen parça eskisine yakın fiyattan ve kombinin renklerinden gelir (yapay zekâyla ve onsuz)", n >= 5 && !kotu.length, n + " · " + kotu.join(" | ")); }
     { await tik("[data-aiyeni]", 150); await yaz("kadın ofis kombini", J({ is: "yeni", kisi: "kadin", yer: "ofis" })); await yaz("ayakkabı kırmızı olsun", J({ parcalar: [P("ayakkabı", "degistir", { renk: "kırmızı" })] })); bak("Okuma: yazılan renk kombinin rengine uymasa da gelir", /kirmizi|bordo/.test(bul("ayak").ad), bul("ayak").ad); }
+    // Çocuk kombini (280'in iPhone turu): sweatshirt 5-6 yaş, jean 13-14 yaş, bot 31 yan yana gelmişti. Ortak yaş uygulamanın kendi hesabından değil, bedenlerden burada yeniden bulunur
+    { const NO = { 3: [25, 26], 4: [27, 28], 5: [28, 29], 6: [30, 31], 7: [31, 32], 8: [33, 34], 9: [34, 35], 10: [35, 35], 11: [36, 36], 12: [37, 37] };
+      const uyar = (x, y) => x.szt.some(t => { const v = t.slice(2).replace(/,/g, "."), n = (v.match(/\d+(\.\d+)?/g) || []).map(Number), a = n[0], b = n[n.length - 1]; return t[0] === "a" ? /^[\d.\- /]+$/.test(v) && a <= NO[y][1] && b >= NO[y][0] : /^[\d\- /]+( Yaş)?$/.test(v) && a <= y && y <= b; });
+      const ortak = () => { const g = A().gercek().filter(x => !/^(canta|aksesuar|taki)$/.test(x.kat)); return Object.keys(NO).map(Number).filter(y => g.length > 1 && g.every(x => uyar(x, y))); }, kotu = []; let n = 0;
+      const dene = ad => { n++; const o = ortak(), y = kb().yas, ust = (y0() || {}).textContent || ""; if (!o.includes(y) || !ust.includes(y + " yaş")) kotu.push(ad + ": yaş " + y + ", ortak " + o.join() + ", " + ust); }, y0 = () => y.d.querySelector(".pano-bas p");
+      for (const [ilk, kisi, yas, ...sonra] of [["Çocuk için kombin bul renkli oslun ucuz olsun. Kız için", "kiz", 0, "ayakkabısı pembe olsun", "mont ekle"], ["kız çocuk kombini", "kiz", 0, "botu değiştir"], ["erkek çocuk kombini", "oglan", 0, "pantolon yerine eşofman altı", "9 yaşında"], ["6 yaş kız çocuk kombini", "kiz", 6, "elbise yerine pantolon"]]) {
+        await tik("[data-aiyeni]", 150); await yaz(ilk, J({ is: "yeni", kisi, yas, renkli: /renkli/.test(ilk), ucuz: /ucuz/.test(ilk) })); dene(ilk); const y1 = kb().yas; if (yas && y1 !== yas) kotu.push(ilk + ": yaş " + y1);
+        if (/renkli/.test(ilk) && !A().gercek().some(x => /^(yesil|kirmizi|pembe|mor|sari|turuncu)$/.test(x.ana))) kotu.push("renkli parça yok: " + A().gercek().map(x => x.ana).join());
+        for (const c of sonra) { await yaz(c, null); dene(c); const s = /^(\d+) yaş/.exec(c); if (kb().yas !== (s ? +s[1] : y1)) kotu.push(c + ": yaş " + y1 + " → " + kb().yas); }
+        await tik("[data-kskaristir]", 400); dene("Karıştır"); }
+      bak("Okuma: çocuk kombininde bütün parçalar aynı yaşa uyar, yaş panoda yazar; değiştirince, ekleyince, karıştırınca da", n >= 12 && !kotu.length, n + " · " + kotu.join(" | ")); }
+    /* Android 280 ön turu: daha önce Kadın seçen kişi "kız arkadaşımla sinemaya" yazınca sorulmadan kadın kombini kuruluyordu. Modelin alanlarında yeri olmayan
+       sözler (yanındaki kişi, tesettür, hamile, "18 aylık", yalnız ayakkabının markası) kişinin kendi cümlesinden okunur */
+    { const kotu = [], kim = () => { const m = A().durum(); return m.kb ? m.kb.cins + (m.kb.cc || "") : "sorar"; };
+      const kur = async (kayitli, q, o) => { await tik("[data-aiyeni]", 150); await yaz(kayitli === "kadin" ? "kadın günlük kombin" : "erkek günlük kombin", null); await tik("[data-aiyeni]", 150); await yaz("günlük bir kombin", J({ is: "yeni", yer: "günlük" })); await tik('[data-kurkim="' + kayitli + '"]', 500); await tik("[data-aiyeni]", 150); await yaz(q, J(Object.assign({ is: "yeni" }, o))); };
+      for (const [kayitli, q, o, bek] of [["kadin", "kız arkadaşımla sinemaya gideceğim ne giysem", { yer: "randevu" }, "sorar"], ["kadin", "hanımla akşam yemeğine gidiyoruz", { yer: "akşam yemeği", kisi: "kadin" }, "sorar"], ["erkek", "kocamla yemeğe çıkcam ne giyeyim", { yer: "akşam yemeği" }, "sorar"],
+        ["kadin", "kızımla parka gidiyoruz ne giysem", { kisi: "kiz" }, "kadin"], ["kadin", "eşimle düğüne gidiyoruz ne giysem", { yer: "düğün", kisi: "erkek" }, "kadin"], ["erkek", "anneme günlük kombin", { yer: "günlük" }, "kadin"], ["kadin", "kız arkadaşıma şık kombin", { kisi: "kadin", stil: ["şık"] }, "kadin"], ["kadin", "kızım için okul kombini", { kisi: "kiz", yer: "okul" }, "cocukkiz"],
+        ["kadin", "18 aylık kızıma kombin", { kisi: "kiz", yas: 18 }, "cocukkiz"], ["erkek", "tesettürlüyüm düğüne ne giysem", { yer: "düğün" }, "kadin"]]) {
+        await kur(kayitli, q, o); if (kim() !== bek) kotu.push(q + ": " + kim() + ", beklenen " + bek);
+        if (/tesett/.test(q) && (!kb() || !kb().tes)) kotu.push("tesettür uygulanmadı"); if (/18 ayl/.test(q) && (!kb() || kb().yas !== 1.5)) kotu.push("18 aylık: " + (kb() && kb().yas)); }
+      bak("Okuma: yanındaki kişi (“kız arkadaşımla”) kombinin sahibi sayılmaz, “kız arkadaşıma” sayılır; tesettür ve “18 aylık” kaybolmaz", !kotu.length, kotu.join(" | "));
+      await tik("[data-aiyeni]", 150); await yaz("adidas ayakkabılı spor kombin erkek", J({ is: "yeni", kisi: "erkek", stil: ["spor"], magaza: "adidas" })); bak("Okuma: “adidas ayakkabılı” yalnız ayakkabının markasıdır", kb() && !kb().marka && kb().slotlar.some(s => s.pc.mar && /adidas/.test(s.pc.mar[0])), kb() && [kb().marka, kb().slotlar.map(s => s.pc.arama + "@" + (s.pc.mar || [])[0]).join()]);
+      await tik("[data-aiyeni]", 150); await yaz("kadın ofis kombini", J({ is: "yeni", kisi: "kadin", yer: "ofis" })); await yaz("tesettüre uygun olsun", J({ stil: ["tesettür"] })); bak("Okuma: açık kombinde “tesettüre uygun olsun” aynı yer için yeniden kurar", kb().tes === 1 && kb().cins === "kadin" && /^İş/.test(kb().baslik), [kb().tes, kb().baslik]); }
     y.w.close();
   } });
   // 5d) Kombin paylaşma: panodan ve kayıtlı kombinden bağlantı; bağlantıyı açan aynı ürünlerle aynı kombini görür
@@ -3129,6 +3169,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       D.fnotificationReceived({ notification: { title: "Ucuzladı", body: "Gömlek", data: { yol: "#/kategoriler" } } }); await bekle(200);
       const b = ser[0] || {}; D.llocalNotificationActionPerformed({ notification: b }); await bekle(400);
       bak("android: açıkken gelen bildirim şerit olarak gösteriliyor, dokununca sayfası açılıyor", ser.length === 1 && b.title === "Ucuzladı" && b.channelId === "dipbu" && b.isExactNotification === false && /kategoriler/.test(t.w.location.href), JSON.stringify(ser) + " " + t.w.location.href);
+      // Fotoğraflı bildirim: aynı bildirime eklenir; eski pakette (işlev yokken) ve fotoğrafsızken yalnız yazı, hata yok
+      const fo = [], gel = async data => { ser.length = 0; D.fnotificationReceived({ notification: { title: "Fiyatı düştü", body: "Gömlek", data } }); await bekle(100); return ser[0] || {}; }, P = t.w.Capacitor.Plugins, G = "https://ktnimg2.mncdn.com/a.jpg";
+      const e1 = await gel({ g: G }); P.StoreCart = Object.assign(din("m"), { bildirimGorsel: async o => { fo.push(o); return { oldu: true }; } }); const e2 = await gel({ g: G }), e3 = await gel({}); P.StoreCart.bildirimGorsel = async () => { throw new Error("yok"); }; const e4 = await gel({ g: G }); delete P.StoreCart;
+      bak("android: açıkken gelen bildirime fotoğrafı eklenir, eklenemezse yazıyla kalır", [e1, e2, e3, e4].every(e => e.title === "Fiyatı düştü") && fo.length === 1 && fo[0].id === e2.id && fo[0].url === G, JSON.stringify(fo));
       bak("android satın alma ve bildirim: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · ")); t.w.close();
     } })();
     // Uygulamada satın alma: fiyat mağazadan, işlem sunucuya bildirilir, sunucu yazınca kapatılır; geri yükleme
@@ -4282,6 +4326,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       if (uyg) t.w.location.hash = "#/bildirimler"; else await tik('a[href$="/profil"]', 700); if (!uyg) await tik('a[href$="/bildirimler"]', 700); await bekle(700);
       await tik("[data-bil]", 1200); const acildi = /\/ai/.test(yer()) && /Deneme kombini/.test(t.d.getElementById("app").textContent), d1 = eski(), dug = !!t.d.querySelector(".ai-bar [data-back]");
       bak(ad + "bildirimden açılan kombin 30 sohbetin en eskisini silmez, Geri düğmesi vardır", acildi && d1 && dug, acildi + " " + d1 + " " + dug);
+      // Arkadaki uygulama bildirimle açılınca "görünür oldu" olayı sonra gelir; AI'a yarım saattir bakılmamışsa açılan kombin siliniyordu (Android denemesi, 27 Aralık)
+      await tik(".ai-bar [data-back]", 700); await bekle(200); t.w.sessionStorage.removeItem("ir-ai-ot"); { const b = t.d.querySelector("[data-bil]"); if (b) b.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); t.d.dispatchEvent(new t.w.Event("visibilitychange")); await bekle(1200); t.d.dispatchEvent(new t.w.Event("visibilitychange")); await bekle(300); }
+      bak(ad + "bildirimden açılan kombin, AI'a uzun süredir bakılmamışsa da panoda kalır", /\/ai/.test(yer()) && !!t.d.querySelector(".pano") && /Deneme kombini/.test(t.d.getElementById("app").textContent), yer() + " " + !!t.d.querySelector(".pano"));
       await tik(".ai-bar [data-back]", 700); bak(ad + "Geri düğmesi Bildirimler'e döner", /bildirimler/.test(yer()), yer());
       await tik('#tabbar [data-tab="ai"]', 700); bak(ad + "alt menüden açılan AI'da Geri düğmesi yoktur, sohbetler durur", /\/ai/.test(yer()) && !t.d.querySelector(".ai-bar [data-back]") && eski(), yer());
       await tik("[data-kskilit]", 500); bak(ad + "kombin değiştirilince sohbet olarak saklanır", H().length === 30 && H().some(s => s.kb && s.kb.kid === "kk1"), H().length + "");
