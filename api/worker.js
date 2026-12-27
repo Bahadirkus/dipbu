@@ -22,7 +22,7 @@ import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul
 import { geriTik, geriDeneOku } from "./geri.js";
 import { Manken, mankenUcu, gkMankenUret, MODEL_MANKEN } from "./manken.js";
 import { metinUsd } from "./maliyet.js";
-import { guncellemeTik, geceTik, gunduzTik, yoklaTik, guncellemeOku } from "./guncelleme.js";
+import { guncellemeTik, geceTik, gunduzTik, yoklaTik, gkYayinTik, guncellemeOku } from "./guncelleme.js";
 import { yayinBak } from "./yayin-bak.js";
 import { yapay, cagir, yanit, YEDEK, SINAV_RESIM } from "./yapay.js";   // yazı ve fotoğraf modelleri, yedekleri
 import { izlemeTik } from "./izleme.js";
@@ -245,7 +245,7 @@ export default {
     if (D && new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 37) ctx.waitUntil(izlemeTik(env, D, o => bildirimNesne(env).denemeGonder(o), izlenen(env), +new Date(event.scheduledTime || Date.now())).catch(() => {}));   // kur, model duyuruları, bozulan mağaza (api/izleme.js)
     if (D) ctx.waitUntil(appleTik(env, D).catch(() => {}));   // Apple girişini iptal anahtarı geçerli mi (api/uye.js)
     if (D) ctx.waitUntil(fiyatTik(env, D, new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 37).catch(() => {}));   // mağazadaki Plus ve jeton fiyatları (api/magaza-fiyat.js)
-    ctx.waitUntil(gkMankenUret(env)); if (D) ctx.waitUntil(D.temizle().catch(() => {}));
+    ctx.waitUntil(gkMankenUret(env).then(r => D && r.yayin ? gkYayinTik(env, D) : null).catch(() => {})); if (D) ctx.waitUntil(D.temizle().catch(() => {}));
     const B = bildirimNesne(env); if (B) ctx.waitUntil(B.tik().catch(() => {})); },   // bildirimler kendi alarmıyla çalışır; bu yedeği
   async fetch(req, env, ctx) {
     const { url, koken } = adresCoz(req), izinli = IZINLI_KOKEN.test(koken) ? koken : "";

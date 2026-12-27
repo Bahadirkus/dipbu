@@ -118,7 +118,7 @@ MANKEN_AKS_EN_COK = "2"
 # Günün kombini görselinin denetimi (api/denetim.js): bir aylık deneme. Toplam ek masraf sınırı (dolar) ve dönemi; dolunca yeni görsel üretilmez.
 # Onaylanan 0,25 doların ölçümde harcanmayan bölümü.
 KONTROL = "1"   # Mankende / Kendinde gör: çizim sonrası kontrol (api/kontrol.js). "": kapalı · "olc": yalnız kayda yazar · "1": uymayan yeniden çizilir, hiçbiri uymazsa gösterilmez
-GK_DENETIM_USD = "0.116"
+GK_DENETIM_USD = "0.1"
 GK_DENETIM_BAS = "2026-12-23"
 GK_DENETIM_BIT = "2027-01-23"
 # Giriş yapmamış cihazın haftalık Mankende gör / fotoğraf hakkı (üyenin hakkı 3). 0: haklar yalnızca üyeye.
