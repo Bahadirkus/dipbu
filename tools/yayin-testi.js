@@ -2560,6 +2560,17 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
           const x = yeni[0], e = gid[0], kal = o.filter(z => z !== e).reduce((a, z) => a | z.canli, 0) | e.canli; if (x.f > e.f * 1.7 && x.f - e.f > 150) kotu.push(c + ": " + e.f + " → " + x.f); if (x.canli && !(x.canli & kal) && !/jean|denim/.test(x.ad)) kotu.push(c + ": renk " + x.ad); }
       bak("Okuma: değişen parça eskisine yakın fiyattan ve kombinin renklerinden gelir (yapay zekâyla ve onsuz)", n >= 5 && !kotu.length, n + " · " + kotu.join(" | ")); }
     { await tik("[data-aiyeni]", 150); await yaz("kadın ofis kombini", J({ is: "yeni", kisi: "kadin", yer: "ofis" })); await yaz("ayakkabı kırmızı olsun", J({ parcalar: [P("ayakkabı", "degistir", { renk: "kırmızı" })] })); bak("Okuma: yazılan renk kombinin rengine uymasa da gelir", /kirmizi|bordo/.test(bul("ayak").ad), bul("ayak").ad); }
+    // Çocuk kombini (280'in iPhone turu): sweatshirt 5-6 yaş, jean 13-14 yaş, bot 31 yan yana gelmişti. Ortak yaş uygulamanın kendi hesabından değil, bedenlerden burada yeniden bulunur
+    { const NO = { 3: [25, 26], 4: [27, 28], 5: [28, 29], 6: [30, 31], 7: [31, 32], 8: [33, 34], 9: [34, 35], 10: [35, 35], 11: [36, 36], 12: [37, 37] };
+      const uyar = (x, y) => x.szt.some(t => { const v = t.slice(2).replace(/,/g, "."), n = (v.match(/\d+(\.\d+)?/g) || []).map(Number), a = n[0], b = n[n.length - 1]; return t[0] === "a" ? /^[\d.\- /]+$/.test(v) && a <= NO[y][1] && b >= NO[y][0] : /^[\d\- /]+( Yaş)?$/.test(v) && a <= y && y <= b; });
+      const ortak = () => { const g = A().gercek().filter(x => !/^(canta|aksesuar|taki)$/.test(x.kat)); return Object.keys(NO).map(Number).filter(y => g.length > 1 && g.every(x => uyar(x, y))); }, kotu = []; let n = 0;
+      const dene = ad => { n++; const o = ortak(), y = kb().yas, ust = (y0() || {}).textContent || ""; if (!o.includes(y) || !ust.includes(y + " yaş")) kotu.push(ad + ": yaş " + y + ", ortak " + o.join() + ", " + ust); }, y0 = () => y.d.querySelector(".pano-bas p");
+      for (const [ilk, kisi, yas, ...sonra] of [["Çocuk için kombin bul renkli oslun ucuz olsun. Kız için", "kiz", 0, "ayakkabısı pembe olsun", "mont ekle"], ["kız çocuk kombini", "kiz", 0, "botu değiştir"], ["erkek çocuk kombini", "oglan", 0, "pantolon yerine eşofman altı", "9 yaşında"], ["6 yaş kız çocuk kombini", "kiz", 6, "elbise yerine pantolon"]]) {
+        await tik("[data-aiyeni]", 150); await yaz(ilk, J({ is: "yeni", kisi, yas, renkli: /renkli/.test(ilk), ucuz: /ucuz/.test(ilk) })); dene(ilk); const y1 = kb().yas; if (yas && y1 !== yas) kotu.push(ilk + ": yaş " + y1);
+        if (/renkli/.test(ilk) && !A().gercek().some(x => /^(yesil|kirmizi|pembe|mor|sari|turuncu)$/.test(x.ana))) kotu.push("renkli parça yok: " + A().gercek().map(x => x.ana).join());
+        for (const c of sonra) { await yaz(c, null); dene(c); const s = /^(\d+) yaş/.exec(c); if (kb().yas !== (s ? +s[1] : y1)) kotu.push(c + ": yaş " + y1 + " → " + kb().yas); }
+        await tik("[data-kskaristir]", 400); dene("Karıştır"); }
+      bak("Okuma: çocuk kombininde bütün parçalar aynı yaşa uyar, yaş panoda yazar; değiştirince, ekleyince, karıştırınca da", n >= 12 && !kotu.length, n + " · " + kotu.join(" | ")); }
     y.w.close();
   } });
   // 5d) Kombin paylaşma: panodan ve kayıtlı kombinden bağlantı; bağlantıyı açan aynı ürünlerle aynı kombini görür
