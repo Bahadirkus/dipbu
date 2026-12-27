@@ -129,7 +129,7 @@ export class Defter extends DurableObject {
       "ALTER TABLE kod ADD COLUMN kullanan TEXT", "ALTER TABLE kod ADD COLUMN kullanim_at INTEGER", "ALTER TABLE hesap ADD COLUMN sinirsiz INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE hesap ADD COLUMN inceleme_hesap INTEGER NOT NULL DEFAULT 0", "ALTER TABLE kod ADD COLUMN kapali INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE hesap ADD COLUMN eposta TEXT", "ALTER TABLE hesap ADD COLUMN ad TEXT", "ALTER TABLE hesap ADD COLUMN saglayici TEXT",
-      "ALTER TABLE satin_ek ADD COLUMN bildirim INTEGER NOT NULL DEFAULT 0"]) { try { q(a); } catch (e) {} }
+      "ALTER TABLE satin_ek ADD COLUMN bildirim INTEGER NOT NULL DEFAULT 0", "ALTER TABLE kod ADD COLUMN takip TEXT"]) { try { q(a); } catch (e) {} }
     /* Bir kez: 19 Aralık 10:00-sonrası (kupon hediyesinin geçici olarak 0 olduğu saatler) influencer kuponu girip jeton alamayan
        hesaplara 20 jeton (davet hediyesi). Bayrak ayar tablosunda; ikinci kez çalışmaz. */
     try {
@@ -686,6 +686,25 @@ export class Defter extends DurableObject {
     if (r.kullanan) return { hata: "Bu hediye kodu zaten kullanılmış." };
     this._q("UPDATE kod SET kapali = ? WHERE kod = ?", kapali ? 1 : 0, kod); this._islem("kod", kod + (kapali ? " durduruldu" : " yeniden açıldı")); return { ok: true };
   }
+  /* Influencer'ın takip bağlantısı (takip.html): kod.takip, tahmin edilemeyen 128 bit anahtar. NULL: henüz üretilmedi (ozet üretir), boş: kapatıldı.
+     Yeniden açılınca yeni anahtar üretilir, eski bağlantı bir daha açılmaz. Kuponu durdurmak bağlantıyı kapatmaz. */
+  _takipYeni() { const a = new Uint8Array(16); crypto.getRandomValues(a); return hex(a); }
+  kodTakip(kod, kapali) {
+    kod = String(kod || "").trim().toUpperCase(); if (!this._bir("SELECT kod FROM kod WHERE kod = ? AND tur = 'davet'", kod)) return { hata: "Kupon bulunamadı." };
+    this._q("UPDATE kod SET takip = ? WHERE kod = ?", kapali ? "" : this._takipYeni(), kod); this._islem("kod", kod + (kapali ? " takip bağlantısı kapatıldı" : " takip bağlantısı yenilendi")); return { ok: true };
+  }
+  // Bağlantıyı açan yalnız bu kuponun iki sayısını görür; üye bilgisi, gelir ve başka kupon dönmez. Kapalı ve yanlış bağlantı aynı cevabı alır.
+  takip(a) {
+    const r = /^[0-9a-f]{32}$/.test(a) ? this._bir("SELECT kod FROM kod WHERE takip = ? AND tur = 'davet'", a) : null; if (!r) return null;
+    return { kod: r.kod, kullanan: this._bir("SELECT COUNT(*) n FROM hesap WHERE kod = ?", r.kod).n, alan: (this._kodPlus()[r.kod] || { alan: new Set() }).alan.size };
+  }
+  /* Kuponla gelen üyelerin bütün Plus ödemeleri (süre sınırı yok: Bahadır, 27 Aralık 2026) ve ödeyen üyeler. Yalnızca gerçek gelir:
+     test satın alması, iade, ücretsiz dönem ve TL dışı satış girmez (genel özetle aynı kural). */
+  _kodPlus() {
+    const o = {}, kodu = {}; for (const h of this._q("SELECT kim, kod FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h.kod;
+    for (const s of this._satislar()) { const k = kodu[s.kim]; if (!k || !s.plus || !s.gelir || s.para !== "TRY") continue; const x = o[k] || (o[k] = { tutar: 0, alan: new Set() }); x.tutar += s.tutar; x.alan.add(s.kim); }
+    return o;
+  }
   ayarYaz(ad, deger) { this._q("INSERT OR REPLACE INTO ayar (ad, deger) VALUES (?, ?)", ad, String(deger)); return this._ayar(ad); }
   ayarOku(ad) { return this._ayar(ad); }
   /* Anlık fiyat (api/anlik.js): taze okuma varsa o; yoksa mağazaya istek hakkı (engel, günlük sınır, saniyede bir). Hak verilince sayılır. */
@@ -841,16 +860,15 @@ export class Defter extends DurableObject {
     };
     // 7. gün geri dönüş: kayıttan en az 7 gün sonra yeniden gelen üyeler (kayıt olalı 7 günü geçenlerden)
     const d7 = (sart, ...b) => this._bir("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM aktif a WHERE a.kim = h.kim AND a.gun >= date(h.olusturma / 1000, 'unixepoch', '+3 hours', '+7 day')) THEN 1 ELSE 0 END), 0) d FROM hesap h WHERE h.uye = 1 AND h.olusturma <= ? " + sart, t - 7 * GUN, ...b);
-    // Influencer payı yalnızca gerçek gelirden: test satın alması, iade, ücretsiz dönem ve TL dışı satış paya girmez (genel özetle aynı kural)
-    const kodPlus = {}, kodu = {}; for (const h of this._q("SELECT kim, kod, kod_at FROM hesap WHERE kod IS NOT NULL")) kodu[h.kim] = h;
-    for (const s of this._satislar()) { const h = kodu[s.kim]; if (!h || !s.plus || !s.gelir || s.para !== "TRY") continue; const x = kodPlus[h.kod] || (kodPlus[h.kod] = [0, 0]); x[0] += s.tutar; if (s.t <= h.kod_at + 183 * GUN) x[1] += s.tutar; }
+    for (const r of this._q("SELECT kod FROM kod WHERE tur = 'davet' AND takip IS NULL")) this._q("UPDATE kod SET takip = ? WHERE kod = ?", this._takipYeni(), r.kod);
+    const kodPlus = this._kodPlus();
     const kodlar = this._q(`SELECT k.kod, k.ad, k.olusturma,
         (SELECT COUNT(*) FROM hesap h WHERE h.kod = k.kod) kayit,
         (SELECT COUNT(*) FROM hesap h WHERE h.kod = k.kod AND h.kod_at <= ?) kayit7,
         (SELECT COUNT(*) FROM hesap h WHERE h.kod = k.kod AND EXISTS (SELECT 1 FROM aktif a WHERE a.kim = h.kim AND a.gun >= date(h.kod_at / 1000, 'unixepoch', '+3 hours', '+7 day'))) d7,
         (SELECT COUNT(*) FROM olay o WHERE o.ad = 'davet_tik' AND o.kod = k.kod) tik,
-        k.kapali, k.jeton
-      FROM kod k WHERE k.tur = 'davet' ORDER BY k.olusturma DESC, k.kod`, t - 7 * GUN).map(r => { const [tum, alti] = kodPlus[r.kod] || [0, 0]; return Object.assign(r, { jeton: this._kuponJeton(r), plus_toplam: Math.round(tum * 100) / 100, plus_6ay: Math.round(alti * 100) / 100, pay: Math.round(alti * 20) / 100 }); });
+        k.kapali, k.jeton, k.takip
+      FROM kod k WHERE k.tur = 'davet' ORDER BY k.olusturma DESC, k.kod`, t - 7 * GUN).map(r => { const x = kodPlus[r.kod], tum = x ? x.tutar : 0; return Object.assign(r, { jeton: this._kuponJeton(r), alan: x ? x.alan.size : 0, plus_toplam: Math.round(tum * 100) / 100, pay: Math.round(tum * 20) / 100 }); });
     const hafta = this._q("SELECT gun, ad, COUNT(*) n FROM olay WHERE gun >= ? GROUP BY gun, ad", g(29)).reduce((o, r) => { (o[r.gun] = o[r.gun] || {})[r.ad] = r.n; return o; }, {});
     const aktifGun = this._q("SELECT gun, COUNT(*) n FROM aktif WHERE gun >= ? GROUP BY gun", g(29)).reduce((o, r) => { o[r.gun] = r.n; return o; }, {});
     /* Haftalık geri dönüş: o hafta (Pazartesi-Pazar) kaydolan üyelerden kaçı kayıttan 1, 2, 3, 4 hafta sonraki 7 günde yeniden geldi.
@@ -1071,9 +1089,15 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       if (yol === "/hak/yonetim/uyeplus" && req.method === "POST") { const r = await D.uyePlus(g.no, g.gun); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/uyegeri" && req.method === "POST") { const r = await geriIstek(env, D, g, bildirimUye); return cevap(r, r.hata ? 400 : 200, izinli); }   // api/geri.js
       if (yol === "/hak/yonetim/koddurum" && req.method === "POST") { const r = await D.kodDurum(g.kod, g.kapali === true); return cevap(r, r.hata ? 400 : 200, izinli); }
+      if (yol === "/hak/yonetim/kodtakip" && req.method === "POST") { const r = await D.kodTakip(g.kod, g.kapali === true); return cevap(r, r.hata ? 400 : 200, izinli); }
       return cevap({ hata: "yok" }, 404, izinli);
     }
     const g = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+    // Influencer'ın takip sayfası (takip.html): anahtar adrese değil gövdeye yazılır, kayıtlara düşmez
+    if (yol === "/hak/takip" && req.method === "POST") {
+      if (env.RL) { const { success } = await env.RL.limit({ key: "takip|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık açıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+      const r = await D.takip(String(g.a || "")); return cevap(r || { hata: "Bu bağlantı geçerli değil." }, r ? 200 : 404, izinli);
+    }
     const K = await kimlikBul(req, env, g);
     if (yol === "/hak/durum" && req.method === "GET") return cevap(await D.durum(K.kim, K.uye ? K.cihaz : ""), 200, izinli);
     if (yol === "/hak/bildir" && req.method === "POST") { const r = await D.bildirYaz(K.kim, g); return cevap(r, r.hata ? 400 : 200, izinli); }
