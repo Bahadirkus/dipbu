@@ -18,7 +18,33 @@
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
 		D1B0F0A1302700000000E003 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = D1B0F0A1302700000000E002 /* GoogleService-Info.plist */; };
+		D1B0F0A13027000000F0000E /* BildirimGorsel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B0F0A13027000000F00002 /* BildirimGorsel.swift */; };
+		D1B0F0A13027000000F0000F /* Bildirim.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D1B0F0A13027000000F00001 /* Bildirim.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D1B0F0A13027000000F0000A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D1B0F0A13027000000F00004;
+			remoteInfo = Bildirim;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D1B0F0A13027000000F00008 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D1B0F0A13027000000F0000F /* Bildirim.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -34,6 +60,9 @@
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		D1B0F0A1302700000000E001 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		D1B0F0A1302700000000E002 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		D1B0F0A13027000000F00001 /* Bildirim.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Bildirim.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D1B0F0A13027000000F00002 /* BildirimGorsel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BildirimGorsel.swift; sourceTree = "<group>"; };
+		D1B0F0A13027000000F00003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -45,6 +74,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D1B0F0A13027000000F00006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -52,6 +88,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
+				D1B0F0A13027000000F00010 /* Bildirim */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -60,6 +97,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				D1B0F0A13027000000F00001 /* Bildirim.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -83,6 +121,15 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		D1B0F0A13027000000F00010 /* Bildirim */ = {
+			isa = PBXGroup;
+			children = (
+				D1B0F0A13027000000F00002 /* BildirimGorsel.swift */,
+				D1B0F0A13027000000F00003 /* Info.plist */,
+			);
+			path = Bildirim;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -93,10 +140,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				D1B0F0A13027000000F00008 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				D1B0F0A13027000000F00009 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -105,6 +154,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		D1B0F0A13027000000F00004 /* Bildirim */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D1B0F0A13027000000F0000B /* Build configuration list for PBXNativeTarget "Bildirim" */;
+			buildPhases = (
+				D1B0F0A13027000000F00005 /* Sources */,
+				D1B0F0A13027000000F00006 /* Frameworks */,
+				D1B0F0A13027000000F00007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Bildirim;
+			productName = Bildirim;
+			productReference = D1B0F0A13027000000F00001 /* Bildirim.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -118,6 +184,10 @@
 					504EC3031FED79650016851F = {
 						CreatedOnToolsVersion = 9.2;
 						LastSwiftMigration = 1100;
+						ProvisioningStyle = Automatic;
+					};
+					D1B0F0A13027000000F00004 = {
+						CreatedOnToolsVersion = 16.0;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -139,6 +209,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				D1B0F0A13027000000F00004 /* Bildirim */,
 			);
 		};
 /* End PBXProject section */
@@ -157,6 +228,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D1B0F0A13027000000F00007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -171,7 +249,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D1B0F0A13027000000F00005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1B0F0A13027000000F0000E /* BildirimGorsel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D1B0F0A13027000000F00009 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D1B0F0A13027000000F00004 /* Bildirim */;
+			targetProxy = D1B0F0A13027000000F0000A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC3101FED79650016851F /* LaunchScreen.storyboard */ = {
@@ -340,6 +434,54 @@
 			};
 			name = Release;
 		};
+		D1B0F0A13027000000F0000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 225;
+				DEVELOPMENT_TEAM = FATVGSLD8H;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Bildirim/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.dipbu.bildirim;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		D1B0F0A13027000000F0000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 225;
+				DEVELOPMENT_TEAM = FATVGSLD8H;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Bildirim/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.dipbu.bildirim;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -357,6 +499,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D1B0F0A13027000000F0000B /* Build configuration list for PBXNativeTarget "Bildirim" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D1B0F0A13027000000F0000C /* Debug */,
+				D1B0F0A13027000000F0000D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

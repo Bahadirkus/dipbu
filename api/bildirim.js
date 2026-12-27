@@ -22,7 +22,12 @@
      POST /bildirim/liste     { konular: [[konu, t], …] }     son 30 günün bildirimleri ve okunma anı (konular saklanmaz)
      POST /bildirim/okundu    { t }
      GET/POST /bildirim/besleme                               ürün yenileme (imzalı; aşağıda beslemeImza)
-     /bildirim/yonetim/…                                      yönetim sayfası (x-dipbu-yonetim) */
+     GET  /bildirim/gorsel/<kimlik>.jpg                       yönetimde kampanyaya eklenen görsel (telefon indirir)
+     /bildirim/yonetim/…                                      yönetim sayfası (x-dipbu-yonetim)
+
+   Görsel: fiyat bildiriminde ürünün (kombinde en çok ucuzlayan parçanın) mağazadaki fotoğrafı, kampanyada yönetimde yüklenen görsel.
+   İletide yalnız adresi gider, telefon indirir: Android'de Firebase'in kendisi, iPhone'da uygulamanın eki (mobile/ios/App/Bildirim).
+   İnmezse ya da paket eskiyse bildirim yazıyla gelir. */
 import { DurableObject } from "cloudflare:workers";
 import { sinirda, AYAR, trGun, trHafta, trHaftaGunu, trAn, trSaat, sessizMi, etkinAn } from "./bildirim-ayar.js";
 import { kimlikBul } from "./hak.js";
@@ -45,13 +50,13 @@ export function pidOf(u) {
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
-/* Kayıtlı kombin → izlenecek hâli { id, t, at, taban, p: [pid…] }. Bir parçanın bile adresi ya da kayıt anındaki fiyatı yoksa
+/* Kayıtlı kombin → izlenecek hâli { id, t, at, taban, p: [pid…], pf: [fiyat…] }. Bir parçanın bile adresi ya da kayıt anındaki fiyatı yoksa
    toplam bilinmez: o kombin izlenmez (doğrulanamayan bildirim gönderilmez). */
 export function kombinOzet(k) {
   if (!k || !k.id || !Array.isArray(k.slotlar) || !k.slotlar.length || k.slotlar.length > 20) return null;
-  let taban = 0; const p = [];
-  for (const s of k.slotlar) { const f = +(s && s.f); if (!s || typeof s.u !== "string" || !/^https:\/\//.test(s.u) || !(f > 0) || f > 1e7) return null; taban += f; p.push(pidOf(s.u)); }
-  return { id: String(k.id).slice(0, 60), t: kisa(k.t, 60) || "Kombinin", at: +k.at || 0, taban: Math.round(taban * 100) / 100, p };
+  let taban = 0; const p = [], pf = [];
+  for (const s of k.slotlar) { const f = +(s && s.f); if (!s || typeof s.u !== "string" || !/^https:\/\//.test(s.u) || !(f > 0) || f > 1e7) return null; taban += f; p.push(pidOf(s.u)); pf.push(f); }
+  return { id: String(k.id).slice(0, 60), t: kisa(k.t, 60) || "Kombinin", at: +k.at || 0, taban: Math.round(taban * 100) / 100, p, pf };
 }
 /* Açılacak sayfa: yalnızca Dipbu'nun kendi sayfaları. "https://dipbu.app/marka/koton" ya da "/marka/koton" → "#/marka/koton" */
 export function yolTemiz(v) {
@@ -88,9 +93,22 @@ async function fcm(env, tk, ileti, yokla) {
   } catch (e) { return "hata"; }
 }
 const metinli = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== "").map(([k, v]) => [k, String(v)]));
-// iOS ve Android'e aynı içerik; aynı kümedeki (ds) yeni bildirim telefonda eskisinin yerine geçer
+/* Bildirimde görünecek fotoğraf adresi. Android 1 MB'tan büyüğünü göstermez, bazı mağazaların asıl fotoğrafı 3 MB: küçük boyu
+   verdiği denenmiş adreslerde küçüğü istenir (assets/app.js kucukGorsel ile aynı mağazalar). */
+export function gorselAdres(u) {
+  try {
+    const a = new URL(String(u || "")); if (a.protocol !== "https:" || a.href.length > 600) return "";
+    if (/\.mncdn\.com$/.test(a.host)) return a.origin + "/mnresize/600/780" + a.pathname.replace(/^\/mnresize\/[^/]+\/[^/]+\//, "/") + a.search;
+    if (a.host === "cdn.shopify.com") a.searchParams.set("width", "600");
+    if (a.host === "images.puma.com") a.pathname = a.pathname.replace(/\/w\/\d+\/h\/\d+\//, "/w/600/h/600/");
+    return a.href;
+  } catch (e) { return ""; }
+}
+const GORSEL_YOL = "https://dipbu.app/api/bildirim/gorsel/", GORSEL_EN_COK = 6e5, GORSEL_GUN = 100;   // kampanya en çok 60 gün sonraya kurulur, listede 30 gün durur
+// iOS ve Android'e aynı içerik; aynı kümedeki (ds) yeni bildirim telefonda eskisinin yerine geçer. veri.g: görsel adresi (varsa)
 const iletiKur = (hedef, b, m, veri, ds) => Object.assign({}, hedef, { notification: { title: b, body: m }, data: metinli(veri),
-  android: { collapse_key: ds.slice(0, 60) }, apns: { headers: { "apns-collapse-id": ds.slice(0, 60) } } });
+  android: Object.assign({ collapse_key: ds.slice(0, 60) }, veri.g ? { notification: { image: veri.g } } : {}),
+  apns: Object.assign({ headers: { "apns-collapse-id": ds.slice(0, 60) } }, veri.g ? { payload: { aps: { "mutable-content": 1 } } } : {}) });
 async function paralel(l, n, fn) { let i = 0; await Promise.all(Array.from({ length: Math.min(n, l.length) }, async () => { while (i < l.length) await fn(l[i++]); })); }
 
 export class Bildirim extends DurableObject {
@@ -112,6 +130,9 @@ export class Bildirim extends DurableObject {
     // haber: son bildirilen fiyat (konu ve ürün başına, bir gün durur): aynı düşüş ikinci okumada yeniden bildirilmesin
     q("CREATE TABLE IF NOT EXISTS haber (konu TEXT NOT NULL, p TEXT NOT NULL, f REAL NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (konu, p))");
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
+    q("CREATE TABLE IF NOT EXISTS gorsel (id TEXT PRIMARY KEY, veri BLOB NOT NULL, t INTEGER NOT NULL)");   // kampanya görselleri
+    // Sonradan eklenen sütunlar. fiyat.g: ürün fotoğrafı · kombin.pf: parçaların kayıt anındaki fiyatı (hangisi ucuzladı) · kampanya.g: görsel adresi
+    for (const [tb, sutun] of [["fiyat", "g"], ["kombin", "pf"], ["kampanya", "g"]]) if (!q("PRAGMA table_info(" + tb + ")").toArray().some(r => r.name === sutun)) q("ALTER TABLE " + tb + " ADD COLUMN " + sutun + " TEXT");
   }
   _q(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray(); }
   _bir(s, ...b) { return this._q(s, ...b)[0] || null; }
@@ -150,13 +171,13 @@ export class Bildirim extends DurableObject {
   fiyatKapat(kim) { this._kisi(kim); this._izin(kim, this._simdi()); if (!this._bir("SELECT 1 x FROM cihaz WHERE kim = ? AND fiyat = 1", kim)) this._q("UPDATE kisi SET fiyat_kapali = COALESCE(fiyat_kapali, ?) WHERE kim = ?", this._simdi(), kim); }
   _kombinYaz(kim, l) {
     const yeni = new Map(l.map(k => [k.id, k]));
-    for (const e of this._q("SELECT id, taban, p, at, ad FROM kombin WHERE kim = ?", kim)) {
+    for (const e of this._q("SELECT id, taban, p, pf, at, ad FROM kombin WHERE kim = ?", kim)) {
       const y = yeni.get(e.id);
       if (!y) { this._q("DELETE FROM kombin WHERE kim = ? AND id = ?", kim, e.id); continue; }
-      if (y.taban === e.taban && JSON.stringify(y.p) === e.p) { if (y.t !== e.ad) this._q("UPDATE kombin SET ad = ? WHERE kim = ? AND id = ?", y.t, kim, e.id); yeni.delete(e.id); }
+      if (y.taban === e.taban && JSON.stringify(y.p) === e.p) { if (y.t !== e.ad || !e.pf) this._q("UPDATE kombin SET ad = ?, pf = ? WHERE kim = ? AND id = ?", y.t, JSON.stringify(y.pf), kim, e.id); yeni.delete(e.id); }
     }
     // Yeni ya da yeniden kaydedilmiş kombin: taban yeni kayıttaki toplam, bildirilmiş toplam sıfırlanır
-    for (const k of yeni.values()) this._q("INSERT OR REPLACE INTO kombin (kim, id, ad, taban, p, at, son) VALUES (?, ?, ?, ?, ?, ?, NULL)", kim, k.id, k.t, k.taban, JSON.stringify(k.p), k.at);
+    for (const k of yeni.values()) this._q("INSERT OR REPLACE INTO kombin (kim, id, ad, taban, p, pf, at, son) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)", kim, k.id, k.t, k.taban, JSON.stringify(k.p), JSON.stringify(k.pf), k.at);
   }
   // Üyenin eşitlenen kombinleri (uygulama ya da site fark etmez)
   uyeKombin(kim, kombinler, deneme) { this._kisi(kim); this._q("UPDATE kisi SET deneme = ? WHERE kim = ?", deneme ? 1 : 0, kim); this._kombinYaz(kim, kombinler); return true; }
@@ -182,12 +203,12 @@ export class Bildirim extends DurableObject {
     for (const r of this._q("SELECT veri FROM kuyruk")) { const v = JSON.parse(r.veri); if (v.p) s.add(v.p); (v.l || []).forEach(x => s.add(x.p)); }
     return [...s];
   }
-  /* o: { at, fiyat: {pid: fiyat}, dusen: [{ p, u, s, n, once, simdi }], alarm: [{ konu, s, ad, b, k, l: [{ p, n, once, simdi }], cok }], dip: {...} } */
+  /* o: { at, fiyat: {pid: fiyat}, gorsel: {pid: fotoğraf adresi}, dusen: [{ p, u, s, n, once, simdi }], alarm: [{ konu, s, ad, b, k, l: [{ p, n, once, simdi }], cok }], dip: {...} } */
   async besle(o) {
     const t = this._simdi();
     this.ctx.storage.transactionSync(() => {
       this._q("DELETE FROM fiyat");
-      const l = Object.entries(o.fiyat || {}); for (let i = 0; i < l.length; i += 500) this._q("INSERT OR REPLACE INTO fiyat (pid, f) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?)", JSON.stringify(l.slice(i, i + 500)));
+      const G = o.gorsel || {}, l = Object.entries(o.fiyat || {}).map(([p, f]) => [p, f, gorselAdres(G[p])]); for (let i = 0; i < l.length; i += 500) this._q("INSERT OR REPLACE INTO fiyat (pid, f, g) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]') FROM json_each(?)", JSON.stringify(l.slice(i, i + 500)));
       this._ayarYaz("fiyat_at", Math.min(+o.at || 0, t)); this._ayarYaz("dip", JSON.stringify(o.dip || {}));
       const ekle = (konu, tur, v) => {
         const e = this._bir("SELECT veri FROM kuyruk WHERE konu = ?", konu);
@@ -204,6 +225,7 @@ export class Bildirim extends DurableObject {
     return { kuyruk: this._bir("SELECT COUNT(*) n FROM kuyruk").n, kombin: this._bir("SELECT COUNT(*) n FROM kombin").n, sessiz: sessizMi(t) };
   }
   _f(pid) { const r = this._bir("SELECT f FROM fiyat WHERE pid = ?", pid); return r ? r.f : 0; }
+  _g(pid) { const r = this._bir("SELECT g FROM fiyat WHERE pid = ?", pid); return (r && r.g) || ""; }
 
   // --- Zamanlama ---
   async alarm() { try { await this.tik(); } catch (e) { console.error(JSON.stringify({ olay: "bildirim", hata: String((e && e.message) || e).slice(0, 200) })); await this._kur(5 * DK); } }
@@ -229,7 +251,7 @@ export class Bildirim extends DurableObject {
     let kalan = 0;
     try {
       const t = this._simdi();
-      if (this._ayar("temizlik") !== trGun(t)) { this._q("DELETE FROM gonderi WHERE t < ?", t - (AYAR.LISTE_GUN + 1) * GUN); this._q("DELETE FROM cihaz WHERE t < ?", t - 270 * GUN); this._q("DELETE FROM haber WHERE t < ?", t - AYAR.AYNI_SAAT * 3600e3); this._ayarYaz("temizlik", trGun(t)); this._ayarYaz("yokla_an", t); this._ayarYaz("yokla_imlec", ""); }
+      if (this._ayar("temizlik") !== trGun(t)) { this._q("DELETE FROM gonderi WHERE t < ?", t - (AYAR.LISTE_GUN + 1) * GUN); this._q("DELETE FROM cihaz WHERE t < ?", t - 270 * GUN); this._q("DELETE FROM haber WHERE t < ?", t - AYAR.AYNI_SAAT * 3600e3); this._q("DELETE FROM gorsel WHERE t < ?", t - GORSEL_GUN * GUN); this._ayarYaz("temizlik", trGun(t)); this._ayarYaz("yokla_an", t); this._ayarYaz("yokla_imlec", ""); }
       if (!sessizMi(t) && saOku(this.env)) {
         const tk = await erisim(this.env);
         kalan += await this._kuyruk(t, tk); if (!kalan) kalan += await this._kombinler(t, tk);
@@ -280,12 +302,12 @@ export class Bildirim extends DurableObject {
   _haber(konu, p, t) { const r = this._bir("SELECT f FROM haber WHERE konu = ? AND p = ? AND t > ?", konu, p, t - AYAR.AYNI_SAAT * 3600e3); return r ? r.f : Infinity; }
   _urunMetin(x, konu, t) {
     const f = this._f(x.p), pct = f > 0 ? (1 - f / x.once) * 100 : 0; if (!(pct >= AYAR.URUN_YUZDE) || f > this._haber(konu, x.p, t) * (1 - AYAR.URUN_YUZDE / 100)) return null;
-    return { son: [[x.p, f]], b: "Favorindeki ürün ucuzladı", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt, f } };   // f: bildirimde yazan fiyat; uygulama açıldığında yükselmişse söyler
+    return { son: [[x.p, f]], b: "Favorindeki ürün ucuzladı", m: (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(f) + " (%" + Math.round(pct) + ")", v: { p: x.p, u: x.u, s: x.s, kt: x.kt, f, g: this._g(x.p) } };   // f: bildirimde yazan fiyat; uygulama açıldığında yükselmişse söyler
   }
   _alarmMetin(a, konu, t) {
     const l = a.l.map(x => Object.assign({}, x, { f: this._f(x.p) })).filter(x => x.f > 0 && x.f <= x.simdi && x.f < this._haber(konu, x.p, t)).sort((x, y) => (1 - y.f / y.once) - (1 - x.f / x.once)); if (!l.length) return null;
     const x = l[0], m = l.length === 1 ? (x.n ? x.n + ": " : "") + tl(x.once) + " → " + tl(x.f) + " (en düşük fiyat)" : l.length + (a.cok ? "+" : "") + " ürün en düşük fiyatına indi. En çok düşen: " + (x.n ? x.n + " " : "") + tl(x.f);
-    return { son: l.map(y => [y.p, y.f]), b: "Özel alarm: " + a.ad + " " + String(a.b).slice(2) + " beden", m, v: { s: a.s, b: a.b, k: a.k === "e" ? "erkek" : "kadin" } };
+    return { son: l.map(y => [y.p, y.f]), b: "Özel alarm: " + a.ad + " " + String(a.b).slice(2) + " beden", m, v: { s: a.s, b: a.b, k: a.k === "e" ? "erkek" : "kadin", g: this._g(x.p) } };
   }
 
   // --- Favori kombin (cihaza) ---
@@ -306,7 +328,7 @@ export class Bildirim extends DurableObject {
       if (r.son != null && !dustu(r.son, top)) continue;           // bu düşüş zaten bildirildi; ancak yine belirgin düşerse
       if (this._bir("SELECT COUNT(*) n FROM gonderi WHERE kim = ? AND tur = 'kombin' AND anahtar = ? AND gun = ?", r.kim, r.id, trGun(t)).n >= AYAR.KOMBIN_GUN) continue;
       const webUye = r.kim.startsWith("u:") && !this._bir("SELECT 1 x FROM cihaz WHERE kim = ?", r.kim);   // yalnızca siteyi kullanan üye: anlık bildirim yok, listede görür
-      const x = await this._kisiye(tk, t, "kombin", "fiyat", { kim: r.kim, anahtar: r.id, b: "Favorindeki kombin ucuzladı", m: r.ad + ": " + tl(r.taban) + " → " + tl(top) + " (%" + Math.round((1 - top / r.taban) * 100) + ")", v: { kb: r.id }, ds: "k_" + r.id }, webUye);
+      const x = await this._kisiye(tk, t, "kombin", "fiyat", { kim: r.kim, anahtar: r.id, b: "Favorindeki kombin ucuzladı", m: r.ad + ": " + tl(r.taban) + " → " + tl(top) + " (%" + Math.round((1 - top / r.taban) * 100) + ")", v: { kb: r.id, g: this._kombinGorsel(r, F) }, ds: "k_" + r.id }, webUye);
       if (x.yok) continue; gonderim++;
       if (x.ok || webUye) this._q("UPDATE kombin SET son = ? WHERE kim = ? AND id = ?", top, r.kim, r.id); else if (x.hata) hata++;
     }
@@ -316,7 +338,17 @@ export class Bildirim extends DurableObject {
     return 0;
   }
 
+  // En çok ucuzlayan parçanın fotoğrafı; parçaların kayıt fiyatı bilinmiyorsa (eski kayıt) ya da fotoğrafı yoksa boş
+  _kombinGorsel(r, F) {
+    const p = JSON.parse(r.p), pf = JSON.parse(r.pf || "[]"); let en = 0, g = "";
+    p.forEach((x, i) => { const d = (pf[i] || 0) - F.get(x); if (d >= 1 && d > en) { en = d; g = this._g(x); } });
+    return g;
+  }
+
   // --- Kampanya ---
+  // Yönetimde seçilen görsel (tarayıcı küçültüp JPEG yapar). Döner: telefonun indireceği adres
+  gorselYaz(veri) { const id = hex(crypto.getRandomValues(new Uint8Array(12))); this._q("INSERT INTO gorsel (id, veri, t) VALUES (?, ?, ?)", id, veri, this._simdi()); return { g: GORSEL_YOL + id + ".jpg" }; }
+  gorselOku(id) { const r = this._bir("SELECT veri FROM gorsel WHERE id = ?", id); return r ? r.veri : null; }
   // Kişi başı sınır: o gün ve son 7 günde giden kampanya + özet (test gönderimi sayılmaz)
   _sinirda(kim, t) {
     if (!AYAR.KAMPANYA_GUN && !AYAR.KAMPANYA_HAFTA) return false;
@@ -340,7 +372,7 @@ export class Bildirim extends DurableObject {
     // Yanlışlıkla iki kez gönderme: aynı yazı aynı kişilere bir gün içinde ikinci kez, ancak yönetici ayrıca onaylarsa gider
     const e = o.tekrar ? null : this._bir("SELECT zaman, durum FROM kampanya WHERE baslik = ? AND metin = ? AND hedef = ? AND durum IN ('bekliyor', 'gidiyor', 'gitti') AND ABS(zaman - ?) < ? ORDER BY id DESC LIMIT 1", o.baslik, o.metin, JSON.stringify(o.hedef), z, GUN);
     if (e) return { hata: "Aynı bildirim zaten " + (e.durum === "bekliyor" ? "planlı." : "gönderildi."), ayni: e.zaman };
-    const r = this._bir("INSERT INTO kampanya (baslik, metin, yol, hedef, zaman, durum, olusturma, deneme) VALUES (?, ?, ?, ?, ?, 'bekliyor', ?, ?) RETURNING id", o.baslik, o.metin, o.yol, JSON.stringify(o.hedef), z, t, this._herkes() ? 0 : 1);
+    const r = this._bir("INSERT INTO kampanya (baslik, metin, yol, hedef, zaman, durum, olusturma, deneme, g) VALUES (?, ?, ?, ?, ?, 'bekliyor', ?, ?, ?) RETURNING id", o.baslik, o.metin, o.yol, JSON.stringify(o.hedef), z, t, this._herkes() ? 0 : 1, o.g || "");
     await this._kur(); return { ok: true, id: r.id, zaman: z };
   }
   async kampanyaIptal(id) { const r = this._q("UPDATE kampanya SET durum = 'iptal', bitis = ? WHERE id = ? AND durum IN ('bekliyor', 'gidiyor') RETURNING id", this._simdi(), id); await this._kur(); return r.length ? { ok: true } : { hata: "Bu gönderim artık iptal edilemez." }; }
@@ -356,7 +388,7 @@ export class Bildirim extends DurableObject {
     await paralel(l, 8, async r => {
       if (this._bir("SELECT 1 x FROM gonderi WHERE kim = ? AND tur = 'kampanya' AND anahtar = ?", r.kim, "k" + k.id)) return;   // yarıda kalan partide zaten gitmiş
       if (this._sinirda(r.kim, t)) { sinir++; return; }
-      const x = await this._kisiye(tk, t, "kampanya", "kampanya", { kim: r.kim, anahtar: "k" + k.id, b: k.baslik, m: k.metin, v: { yol: k.yol }, ds: "kampanya_" + k.id });
+      const x = await this._kisiye(tk, t, "kampanya", "kampanya", { kim: r.kim, anahtar: "k" + k.id, b: k.baslik, m: k.metin, v: { yol: k.yol, g: k.g }, ds: "kampanya_" + k.id });
       if (x.ok) { kisi++; cihaz += x.ok; } else hata++;
     });
     this._q("UPDATE kampanya SET kisi = kisi + ?, cihaz = cihaz + ?, sinir = sinir + ?, hata = hata + ?, imlec = ? WHERE id = ?", kisi, cihaz, sinir, hata, l.length ? l[l.length - 1].kim : k.imlec, k.id);
@@ -369,8 +401,8 @@ export class Bildirim extends DurableObject {
     const l = this._q("SELECT DISTINCT c.kim FROM cihaz c JOIN kisi s ON s.kim = c.kim WHERE s.deneme = 1"); if (!l.length) return { hata: "Test hesabının kayıtlı cihazı yok. Uygulamada " + (this.env.INCELEME_EPOSTA || "test hesabı") + " ile giriş yapıp bildirim iznini aç." };
     const tk = await erisim(this.env), t = this._simdi(); let ok = 0, n = 0;
     for (const r of l) for (const c of this._q("SELECT cihaz, token FROM cihaz WHERE kim = ?", r.kim)) {
-      n++; const id = this._gonderi("deneme", t, { kim: r.kim, b: o.baslik, m: o.metin, v: { yol: o.yol } });
-      if (await fcm(this.env, tk, iletiKur({ token: c.token }, o.baslik, o.metin, { n: id, yol: o.yol }, "deneme_" + id)) === "ok") ok++; else this._q("DELETE FROM gonderi WHERE id = ?", id);
+      n++; const id = this._gonderi("deneme", t, { kim: r.kim, b: o.baslik, m: o.metin, v: { yol: o.yol, g: o.g } });
+      if (await fcm(this.env, tk, iletiKur({ token: c.token }, o.baslik, o.metin, { n: id, yol: o.yol, g: o.g }, "deneme_" + id)) === "ok") ok++; else this._q("DELETE FROM gonderi WHERE id = ?", id);
     }
     return ok ? { ok: true, cihaz: ok } : { hata: n + " cihaza gönderilemedi (Firebase kabul etmedi)." };
   }
@@ -399,7 +431,7 @@ export class Bildirim extends DurableObject {
       cihaz: { ios: n("SELECT COUNT(*) n FROM cihaz WHERE platform = 'ios'"), android: n("SELECT COUNT(*) n FROM cihaz WHERE platform = 'android'"), deneme: n("SELECT COUNT(*) n FROM cihaz c JOIN kisi s ON s.kim = c.kim WHERE s.deneme = 1") },
       izin: { fiyat: n("SELECT COUNT(DISTINCT kim) n FROM cihaz WHERE fiyat = 1"), kampanya: n("SELECT COUNT(DISTINCT kim) n FROM cihaz WHERE kampanya = 1") },
       son7: Object.fromEntries(this._q("SELECT tur, COUNT(*) n FROM gonderi WHERE t > ? GROUP BY tur", t - 7 * GUN).map(r => [r.tur, r.n])),
-      kampanyalar: this._q("SELECT id, baslik, metin, yol, hedef, zaman, durum, olusturma, bitis, kisi, cihaz, sinir, hata, deneme FROM kampanya ORDER BY id DESC LIMIT 100").map(r => Object.assign(r, { hedef: JSON.parse(r.hedef) })) };
+      kampanyalar: this._q("SELECT id, baslik, metin, yol, g, hedef, zaman, durum, olusturma, bitis, kisi, cihaz, sinir, hata, deneme FROM kampanya ORDER BY id DESC LIMIT 100").map(r => Object.assign(r, { hedef: JSON.parse(r.hedef) })) };
   }
   async hedefYaz(v) { this._ayarYaz("hedef", v === "herkes" ? "herkes" : "deneme"); return { hedef: this._ayar("hedef") }; }
 }
@@ -451,6 +483,13 @@ export async function bildirimIstek(req, env, url, cevap, izinli) {
       if (ham.length > 12e6) return cevap({ hata: "çok büyük" }, 413, "");
       return cevap(await B.besle(JSON.parse(ham)), 200, "");
     }
+    const gm = /^\/bildirim\/gorsel\/([0-9a-f]{24})\.jpg$/.exec(yol);
+    if (gm && req.method === "GET") {
+      const onbellek = globalThis.caches && caches.default, anahtar = GORSEL_YOL + gm[1] + ".jpg", v = onbellek && await onbellek.match(anahtar); if (v) return v;
+      const b = await B.gorselOku(gm[1]); if (!b) return new Response("yok", { status: 404 });
+      const r = new Response(b, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=2592000, immutable", "x-content-type-options": "nosniff", "access-control-allow-origin": "*" } });
+      if (onbellek) await onbellek.put(anahtar, r.clone()); return r;
+    }
     if (!izinli) return cevap({ hata: "izin yok" }, 403, "");
     if (yol.startsWith("/bildirim/yonetim/")) {
       const ret = await yonetimRet(req, env); if (ret) return cevap({ hata: ret }, 403, izinli);   // api/yonetim.js
@@ -460,9 +499,16 @@ export async function bildirimIstek(req, env, url, cevap, izinli) {
       const g = await req.json().catch(() => ({}));
       if (is === "ayar") return cevap(await B.hedefYaz(g.hedef), 200, izinli);
       if (is === "iptal") { const r = await B.kampanyaIptal(+g.id || 0); return cevap(r, r.hata ? 400 : 200, izinli); }
+      if (is === "gorsel") {
+        let b = null; try { b = Uint8Array.from(atob(String(g.veri || "").slice(0, 1e6)), c => c.charCodeAt(0)); } catch (e) {}
+        if (!b || b.length < 100 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) return cevap({ hata: "Görsel okunamadı. JPG ya da PNG seç." }, 400, izinli);
+        if (b.length > GORSEL_EN_COK) return cevap({ hata: "Görsel çok büyük." }, 413, izinli);
+        return cevap(await B.gorselYaz(b), 200, izinli);
+      }
       const h = g.hedef || {}, hedef = h.tur === "cins" && /^(kadin|erkek)$/.test(h.v) ? { tur: "cins", v: h.v } : h.tur === "magaza" && /^[a-z0-9_-]{1,40}$/i.test(h.v || "") ? { tur: "magaza", v: h.v } : h.tur === "herkes" ? { tur: "herkes" } : null;
       if (is === "say") return hedef ? cevap(await B.hedefSay(hedef, +g.zaman || 0), 200, izinli) : cevap({ hata: "Hedef seç." }, 400, izinli);
-      const o = { baslik: kisa(g.baslik, 60), metin: kisa(g.metin, 180), yol: yolTemiz(g.yol), hedef, zaman: +g.zaman || 0, tekrar: g.tekrar === true };
+      const o = { baslik: kisa(g.baslik, 60), metin: kisa(g.metin, 180), yol: yolTemiz(g.yol), hedef, zaman: +g.zaman || 0, tekrar: g.tekrar === true, g: String(g.g || "") };
+      if (o.g && !(o.g.startsWith(GORSEL_YOL) && /^[0-9a-f]{24}\.jpg$/.test(o.g.slice(GORSEL_YOL.length)))) return cevap({ hata: "Görseli yeniden seç." }, 400, izinli);
       if (!o.baslik || !o.metin) return cevap({ hata: "Başlık ve metin gerekli." }, 400, izinli);
       if (!o.yol) return cevap({ hata: "Açılacak sayfa Dipbu'nun bir sayfası olmalı (ör. /marka/koton)." }, 400, izinli);
       if (is === "deneme") { const r = await B.denemeGonder(o); return cevap(r, r.hata ? 400 : 200, izinli); }
