@@ -38,6 +38,7 @@ const YAKIN = [["black", "dark grey"], ["black", "navy"], ["black", "brown"], ["
 const renkler = s => String(s).split(/[,/&]| and /).map(x => x.trim()).filter(x => x !== "none" && RENK.includes(x));
 const yakin = (a, b) => renkler(a).some(x => renkler(b).some(y => x === y || YAKIN.some(p => p.includes(x) && p.includes(y))));
 /* a: üründeki, b: görseldeki tarif → farklı alanlar ([] = uyuyor), null: okunamadı */
+const UZUN = /jean|pantolon|tayt|jogger|e[sş]ofman alt|trouser|pants/i, KISA = /[sş]ort|short|bermuda|kapri|etek|skirt/i;
 const KAPUSON = /kap[uü][sş]on|hood/i;
 export function fark(u, roller, a, b) {
   if (!a || !b) return null; const f = [], A = ALAN[alan(u.rol, roller)], kat = ["dis", "ceket", "takim"].includes(u.rol);
@@ -57,6 +58,7 @@ export function fark(u, roller, a, b) {
     if (k === "front" && /half|belt/.test(iki)) continue;
     if (k === "length" && (Math.abs(v.indexOf(x) - v.indexOf(y)) < 2 || (A === ALAN.alt && !(a.kind === "skirt" && b.kind === "skirt")))) continue;
     if (k === "kind" && A === ALAN.alt && !/shorts|skirt/.test(iki)) continue;
+    if (k === "kind" && A === ALAN.alt && /shorts|skirt/.test(x) && UZUN.test(u.ad || "") && !KISA.test(u.ad || "")) continue;   // yakın çekim jean şort sanılıyor: ürünün adı uzun diyorsa sayılmaz
     if (k === "pattern" || k === "laces" || k === "neck") continue;   // sorulur ama karar vermez: rastgele üründe silik çizgi, bağcık ve saçın kapattığı yaka yanlış okunuyor
     if (k === "kind" && A === ALAN.canta && !/backpack/.test(iki)) continue;
     if (k === "kind" && A === ALAN.ayak && !/tall|sandal/.test(iki)) continue;

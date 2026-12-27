@@ -57,11 +57,19 @@ jobs:
         run: |
           export PATH="$RUNNER_TEMP/py/bin:$PATH" NODE_PATH="$RUNNER_TEMP/arac/node_modules" FFMPEG="$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" KROM="$(command -v google-chrome || command -v chromium)" DURUM="$RUNNER_TEMP/durum/durum.json"
           node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi"
+          echo "gun=${GUN:-$(TZ=Europe/Istanbul date +%F)}" >> "$GITHUB_OUTPUT"
           echo "red=$(cat "$RUNNER_TEMP/gonderi/red.txt")" >> "$GITHUB_OUTPUT"
           node -e 'for (const g of require(process.argv[1])) console.log(g.yazi + "\n")' "$RUNNER_TEMP/gonderi/gonderiler.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.is != 'denetle' }}
         with: { name: gonderi, path: "${{ runner.temp }}/gonderi", retention-days: 14 }
+      # Yönetim sayfası bu adlarla bulur (api/kombin-video.js); video zaten sıkıştırılmıştır
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.is != 'denetle' }}
+        with: { name: "kombin-${{ steps.uret.outputs.gun }}-erkek", path: "${{ runner.temp }}/gonderi/erkek.mp4", retention-days: 14, compression-level: 0, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.is != 'denetle' }}
+        with: { name: "kombin-${{ steps.uret.outputs.gun }}-kadin", path: "${{ runner.temp }}/gonderi/kadin.mp4", retention-days: 14, compression-level: 0, if-no-files-found: ignore }
       - name: Buffer'da zamanla
         id: gonder
         if: ${{ env.PAYLAS == '1' }}
