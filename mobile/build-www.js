@@ -13,4 +13,14 @@ const MP = path.join(__dirname, "node_modules", "@mediapipe", "tasks-vision"), M
 fs.mkdirSync(path.join(MPOUT, "wasm"), { recursive: true });
 for (const f of ["vision_bundle.mjs", "wasm/vision_wasm_internal.js", "wasm/vision_wasm_internal.wasm"]) fs.copyFileSync(path.join(MP, f), path.join(MPOUT, f));
 fs.copyFileSync(path.join(__dirname, "mp", "face_landmarker.task"), path.join(MPOUT, "face_landmarker.task"));
+// Mağaza oyunu (mobile/OYUN.md): mobile/oyun/ varsa pakete girer ve uygulamada düğmesi görünür; yoksa ikisi de yok
+const OY = path.join(__dirname, "oyun");
+if (fs.existsSync(path.join(OY, "index.html"))) {
+  fs.cpSync(OY, path.join(OUT, "assets", "oyun"), { recursive: true, filter: (src) => !/(^|[\\/])\.[^\\/]+$/.test(path.relative(OY, src)) });
+  const ix = path.join(OUT, "index.html"), eski = fs.readFileSync(ix, "utf8"), yeni = eski.replace("<head>", "<head>\n  <script>window.DIPBU_OYUN = 1;</script>");
+  if (yeni === eski) throw new Error("index.html'de <head> bulunamadı: oyun düğmesi çıkmazdı");
+  fs.writeFileSync(ix, yeni);
+  let bayt = 0; for (const d of fs.readdirSync(path.join(OUT, "assets", "oyun"), { recursive: true, withFileTypes: true })) if (d.isFile()) bayt += fs.statSync(path.join(d.parentPath || d.path, d.name)).size;
+  console.log("oyun pakete girdi:", (bayt / 1048576).toFixed(1), "MB");
+} else console.log("oyun yok: mobile/oyun/index.html bulunamadı, düğmesi de görünmez");
 console.log("www hazır:", fs.readdirSync(OUT).join(", "));
