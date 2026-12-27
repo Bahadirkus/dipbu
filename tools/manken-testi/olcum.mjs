@@ -9,7 +9,7 @@ import * as D from "../../api/denetim.js"; import * as MASKE from "../../api/mas
 const { CF_TOKEN, CF_HESAP } = process.env, KOK = path.resolve(import.meta.dirname, "../.."), EN_COK = +(process.env.EN_COK || 30);
 if (!CF_TOKEN || !CF_HESAP) { console.error("CF_TOKEN / CF_HESAP yok"); process.exit(1); }
 // Worker kodu Node'da: yalnızca Cloudflare'e özgü içe aktarmalar çıkarılır, istem/pano/üretim işlevleri olduğu gibi kullanılır
-const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nconst { maskeler, yerlestir, ortu } = globalThis.MASKE;\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM, BAS_KIRP_GK, avatarYuzu, aksMi };\n";
+const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nconst { maskeler, yerlestir, ortu } = globalThis.MASKE;\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM, BAS_KIRP_GK, avatarYuzu, yuzPano, aksMi };\n";
 globalThis.MASKE = MASKE;
 const gecici = path.join(fs.mkdtempSync("/tmp/mnk-"), "manken.mjs"); fs.writeFileSync(gecici, kaynak);
 const M = await import(pathToFileURL(gecici));
@@ -73,10 +73,10 @@ const biri = async x => {
     if (x.tek && ist.urunler) { const u = ist.urunler[0], t = M.tekTur(u.rol, u.k, x.urunler[0].ad); if (t) u.tur = t; } if (typeof ist === "string") throw new Error(ist);
     const P = M.panolar(ist.urunler, DEN), T = new Map();
     if (DEN) await Promise.all(P.flat().map(async u => { const h = x.urunler.find(y => y.img === u.img), r = await M.gorselCek(u.img, u.o); T.set(u, D.adDuzelt(h, D.tarifCoz(u, await sorgu(D.tarifIstek({ ...u, ad: h.ad }, adres(r.veri, r.tip.split(";")[0]), true))))); const y = D.turu(u, T.get(u)); if (y) u.tur = y; }));
-    const yy = !KENDI ? null : x.tek ? { i: -1, yer: "Image 2" } : M.yuzYeri(P), yuz = yy ? await M.avatarYuzu(env, tamTaban[x.cins]) : null;
-    const pano = butun => Promise.all(P.map((p, i) => M.pano(env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, DEN ? M.BAS_KIRP_GK : 0, butun)).concat(x.tek && yuz ? [M.pano(env, [{ veri: yuz, rol: "yuz" }])] : [])), B = VAR ? [] : await pano(); let den = 1;
+    const yy = !KENDI ? null : x.tek ? { i: -1, yer: "Image 2" } : M.yuzYeri(P), yuz = yy ? await M.avatarYuzu(env, tamTaban[x.cins]) : null, yanP = x.tek && yuz && !x.yansiz ? await M.yuzPano(env, yuz, P[0][0]) : null; if (yanP) yy.yer = "The left half of image 2"; if (KENDI) console.log("YAN " + x.id + " " + P[0][0].rol + " " + (yanP ? 1 : 0));
+    const pano = butun => Promise.all(P.map((p, i) => M.pano(env, yuz && i === yy.i ? p.concat([{ veri: yuz, rol: "yuz" }]) : p, DEN ? M.BAS_KIRP_GK : 0, butun)).concat(x.tek && yuz ? [yanP || M.pano(env, [{ veri: yuz, rol: "yuz" }])] : [])), B = VAR ? [] : await pano(); let den = 1;
     if (process.env.KURU) { B.forEach((b, i) => fs.writeFileSync(path.join(process.env.KURU, x.id + "-" + i + ".jpg"), b)); ok++; return; }   // yalnız panolar yazılır, model çağrılmaz
-    const t0 = Date.now(), f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(x.model ? { ...env, MODEL_MANKEN: x.model } : env, EKLE(x, x.tek ? M.istemTek(x.cins, P[0][0]) : M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : "")) + (yuz ? " " + EKI.replace("{yer}", yy.yer) : ""), [taban[x.cins], ...B], x.tohum, () => pano(1));
+    const t0 = Date.now(), f = VAR ? { veri: fs.readFileSync(path.join(KOK, "tools/manken-testi/gorsel", x.id + ".jpg")), deneme: 0 } : await M.flux(x.model ? { ...env, MODEL_MANKEN: x.model } : env, EKLE(x, x.tek ? M.istemTek(x.cins, P[0][0], !!yanP) : M.istem(x.cins, P, DEN ? P.flat().map(u => D.cumle(u, T.get(u))).join("") : "")) + (yuz ? " " + EKI.replace("{yer}", yy.yer) : ""), [taban[x.cins], ...B], x.tohum, () => pano(1));
     den = f.deneme;
     const tam = adres(f.veri, "image/jpeg"), yakin = async rol => { const m = await sharp(Buffer.from(f.veri)).metadata(), [us, al, ya] = D.BOLGE[rol];
       return adres(await sharp(Buffer.from(f.veri)).extract({ left: Math.round(m.width * ya), top: Math.round(m.height * us), width: Math.round(m.width * (1 - 2 * ya)), height: Math.round(m.height * (1 - us - al)) }).resize({ width: 640 }).jpeg({ quality: 88 }).toBuffer(), "image/jpeg"); };
@@ -86,7 +86,7 @@ const biri = async x => {
     const tek_ = /9b/.test(x.model || "") ? 0.015 + (1 + B.length) * 504 * 504 / 1048576 * 0.002 : 4 * 0.000287 + (1 + B.length) * 0.000059; usd += den * tek_; ok++;
     console.log("SURE " + x.id + " " + ((Date.now() - t0) / 1000).toFixed(1) + " sn " + (den * tek_).toFixed(5) + " $");
     if (KON) { let kotu = await kontrol(x, P, Buffer.from(f.veri), f.sade, "", B);
-      for (let d = 1; DONGU && kotu.length && d < 3; d++) { const t1 = Date.now(), m9 = d === 2, g = await M.flux(env, x.tek ? M.istemTek(x.cins, P[0][0]) : M.istem(x.cins, P), [taban[x.cins], ...B], x.tohum + 1000 * d, () => pano(1), 0, m9 ? "@cf/black-forest-labs/flux-2-klein-9b" : undefined);
+      for (let d = 1; DONGU && kotu.length && d < 3; d++) { const t1 = Date.now(), m9 = d === 2, g = await M.flux(env, x.tek ? M.istemTek(x.cins, P[0][0], !!yanP) : M.istem(x.cins, P), [taban[x.cins], ...B], x.tohum + 1000 * d, () => pano(1), 0, m9 ? "@cf/black-forest-labs/flux-2-klein-9b" : undefined);
         const u9 = g.deneme * (m9 ? 0.015 + (1 + B.length) * 504 * 504 / 1048576 * 0.002 : tek_); usd += u9; kotu = await kontrol(x, P, Buffer.from(g.veri), g.sade, "~" + (d + 1), B); console.log("TEKRAR " + x.id + "~" + (d + 1) + " " + (kotu.join() || "uygun") + " " + ((Date.now() - t1) / 1000).toFixed(1) + " sn " + u9.toFixed(5) + " $"); } }
     // Tek satır görsel: solda sonuç, sağda modele giden panolar
     const parca = [{ input: await sharp(Buffer.from(f.veri)).resize(390, 520).toBuffer(), left: 0, top: 0 }];
