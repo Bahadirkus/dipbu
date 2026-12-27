@@ -28,10 +28,11 @@ const disari = async req => {
   return new Response("beklenmeyen istek: " + u, { status: 599 });
 };
 const dosya = ad => ({ type: "ESModule", path: path.join(KOK, "api", ad), contents: fs.readFileSync(path.join(KOK, "api", ad), "utf8") });
+// tik: nesnenin kendi alarmı o sırada gönderiyorsa bitmesi beklenir (beklemezse hemen döner, test yarım gönderimi sayar)
 const giris = { type: "ESModule", path: path.join(KOK, "api", "__test.js"), contents: `
 const KAYIT = []; for (const m of ["log", "error", "warn", "info"]) { const e = console[m]; console[m] = (...a) => { KAYIT.push(a.map(String).join(" ")); }; }
 import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Manken, Defter, Avatar };
-export class BildirimT extends Bildirim { kay(ms) { this._kay = ms; return this._simdi(); } sql(s, b) { return this._q(s, ...(b || [])); } async an() { return this.ctx.storage.getAlarm(); } kayitlar() { return KAYIT; } async alarmDene() { await this.alarm(); return true; } }
+export class BildirimT extends Bildirim { kay(ms) { this._kay = ms; return this._simdi(); } sql(s, b) { return this._q(s, ...(b || [])); } async an() { return this.ctx.storage.getAlarm(); } kayitlar() { return KAYIT; } async tik() { while (this._calisiyor) await new Promise(r => setTimeout(r, 5)); return super.tik(); } async alarmDene() { await this.alarm(); return true; } }
 export default { async fetch(r, env, ctx) { if (new URL(r.url).pathname === "/__t") { const g = await r.json(); return Response.json({ r: (await env.BILDIRIM.get(env.BILDIRIM.idFromName("merkez"))[g.m](...(g.a || []))) ?? null }); } return W.fetch(r, env, ctx); }, scheduled: W.scheduled };` };
 // Parola özeti, sahibin kullandığı sayfanın kendi koduyla üretilir (tools/yonetim-parola.html): sayfa ile sunucu uyumlu mu da sınanır
 const PS = fs.readFileSync(path.join(KOK, "tools", "yonetim-parola.html"), "utf8"), SAYFA = new Function(PS.slice(PS.indexOf("/*ozet*/"), PS.indexOf("/*son*/")) + ";return { ozetUret, parolaHata, kodHata };")();
