@@ -2337,6 +2337,7 @@ html.klavye{--tabbar-h:0px}
 .klavye .tabbar,.klavye .actionbar{display:none}
 /* iPhone'da yalnız görünmez olur, ölçüler değişmez: yer değişirse iPhone yazma kutusunu klavyenin üstüne getiremiyor */
 .klavye-i .tabbar,.klavye-i .actionbar{visibility:hidden}
+.klavye-i .ai-yazar{transform:translateY(var(--inis,0px))}
 .klavye input,.klavye textarea{scroll-margin:72px 0 16px}
 
 /* Kombinin tamamını sepete ekle ve beden penceresi */
@@ -2474,6 +2475,18 @@ html.klavye{--tabbar-h:0px}
 .pano-k .pano-mnk [data-ksmanken],.pano-k .pano-sepet{background:var(--fog)}
 .pano-k .pano-sepet{min-height:48px;margin-top:8px}
 .pano-k .note{margin-top:10px}
+/* Dört parçada iki "gör" düğmesi kaydırmadan görünsün: kısa ekranda fotoğraf ve boşluklar biraz küçülür */
+@media (max-width:599px) and (max-height:900px){
+  .aim.k{margin-bottom:8px}
+  .pano.pano-k{margin-top:6px}
+  .pano-k .pano-bas{margin-bottom:6px}
+  .pano-k .pano-ic:not(.uclu){row-gap:8px}
+  .pano-k .pano-ic:not(.uclu) .ks .pimg,.pano-k .pano-ic:not(.uclu) .ks .isk-im,.pano-k .pano-ic:not(.uclu) .ks.yok .ks-yok{height:96px}
+  .pano-k .pano-ic .ks .p-price .pl{display:none}
+  .pano-k .pano-mnk{margin-top:8px}
+  .pano-k .pano-mnk .pano-manken{min-height:46px}
+}
+@media (max-width:599px) and (max-height:820px){.pano-k .pano-ic:not(.uclu) .ks .pimg,.pano-k .pano-ic:not(.uclu) .ks .isk-im,.pano-k .pano-ic:not(.uclu) .ks.yok .ks-yok{height:82px}}
 /* Ürünler gelince sırayla belirir */
 @keyframes ksBelir{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){

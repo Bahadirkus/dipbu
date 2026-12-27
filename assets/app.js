@@ -4534,9 +4534,14 @@
   }
   /* iPhone'da klavye açılınca sayfa kısalmaz, görünen alan aşağı kayar: üstte duran başlık saatin altına giriyordu. Klavye açıkken o kadar aşağı alınır. */
   if (PLATFORM === "ios" && window.visualViewport) {
-    const V = window.visualViewport, kok = document.documentElement; let son = 0, sira = 0;
+    const V = window.visualViewport, kok = document.documentElement; let son = 0, sira = 0, inis = 0;
     const bak = () => { sira = 0; const a = document.activeElement, yaz = !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && V.scale < 1.02, y = yaz ? Math.max(0, Math.round(V.offsetTop)) : 0;
       kok.classList.toggle("klavye-i", yaz && V.height < kok.clientHeight - 150);      // alttaki menü klavyenin üstünde, ekranın ortasında kalmasın
+      /* AI yazma kutusu alttaki menünün üstünde duruyordu; menü görünmezken klavyeyle arasında o kadar boşluk kalıyordu (27 Aralık 2026). Yer ölçüsü değişmez,
+         kutu yalnız görüntüde iner: iPhone alanı kaydırıp kutuyu klavyenin üstüne getirdikten sonra kalan boşluk kadar (kaymadıysa 0). */
+      const ky = yaz && a.id === "aiq" && kok.classList.contains("klavye-i") && a.closest(".ai-yazar"),
+        ni = ky ? Math.max(0, Math.min(160, Math.round(V.offsetTop + V.height - 8 - (ky.getBoundingClientRect().bottom - inis)))) : 0;
+      if (ni !== inis) { inis = ni; kok.style.setProperty("--inis", ni + "px"); }
       if (y === son) return; son = y; kok.classList.toggle("kaymis", y > 0); kok.style.setProperty("--kay", y + "px"); };
     const iste = () => { if (!sira) sira = requestAnimationFrame(bak); };
     V.addEventListener("resize", iste); V.addEventListener("scroll", iste); addEventListener("scroll", iste, { passive: true });
@@ -6590,6 +6595,7 @@
     const k = { P, ana: P.filter(p => !/^(aks|taki)$/.test(p.rol)), ayak: bir(p => p.rol === "ayak"), canta: bir(p => p.rol === "canta"),
       kemer: bir(p => /\bkemer\b/.test(p.ad)), kravat: bir(p => /\b(kravat|papyon)\b/.test(p.ad)), takim: bir(p => p.rol === "takim") };
     const uyan = cumle.filter(c => !c[1] || c[1](k)).map(c => c[0]);
+    if (kisa) while (uyan.length > 1 && uyan.join("; ").length > 72) uyan.pop();   // sohbette en çok iki satır; tamamı Düzenle'de
     const ipucu = uyan.length ? uyan.join("; ").charAt(0).toLocaleUpperCase("tr-TR") + uyan.join("; ").slice(1) + "." : "";
     // Ana parçaların renkleri (aksesuar hariç)
     const ana = secilen.filter(o => !/^(aks|taki)$/.test(rolBul(o.s.pc))).map(o => o.x.rk || 0).filter(r => r && !(r & (1 << 13)));

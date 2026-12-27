@@ -688,7 +688,13 @@ const kizErkekVeri = () => {
     k.focus(); V.height = 500; V.dispatchEvent(new Event("resize")); await bekle(120); S.push(var_());
     V.offsetTop = 0; V.dispatchEvent(new Event("scroll")); await bekle(120); S.push(var_());
     V.height = 844; V.dispatchEvent(new Event("resize")); await bekle(120); S.push(var_());
-    bak("iPhone uygulaması: klavye açıkken alttaki menü görünmez, kapanınca döner", S.join() === "false,true,true,false", S.join()); t.w.close();
+    bak("iPhone uygulaması: klavye açıkken alttaki menü görünmez, kapanınca döner", S.join() === "false,true,true,false", S.join());
+    // AI yazma kutusu klavyenin 8 px üstüne iner; yer ölçüsü değişmez, iPhone alanı kaydırmadıysa yerinde kalır (27 Aralık 2026)
+    const ky = t.d.createElement("div"), ta = t.d.createElement("textarea"), inis = () => parseInt(kok.style.getPropertyValue("--inis"), 10) || 0; ky.className = "ai-yazar"; ta.id = "aiq"; ky.appendChild(ta); t.d.body.appendChild(ky);
+    ky.getBoundingClientRect = () => ({ top: 688 + inis(), bottom: 740 + inis(), left: 0, right: 390, width: 390, height: 52 });
+    const I = [], olc = async (h, y) => { V.height = h; V.offsetTop = y; V.dispatchEvent(new Event("resize")); await bekle(120); I.push(inis()); };
+    ta.focus(); await olc(500, 0); await olc(500, 344); await olc(500, 344); await olc(500, 300); await olc(844, 0);
+    bak("iPhone uygulaması: AI yazma kutusu klavyenin hemen üstünde durur, klavye kapanınca yerine döner", I.join() === "0,96,96,52,0" && /\.klavye-i \.ai-yazar\{transform:translateY\(var\(--inis/.test(fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8")), I.join()); t.w.close();
   });
   /* Hesap değişimi ve eskiyen kayıt (24 Aralık 2026: "yeni hesap + eski abonelik" hiç denenmemişti). Her durum gerçek akışla: kilit, avatar ve jeton hep o anki hesabındır */
   bolum(16, async () => { if (katVar) {
