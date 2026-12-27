@@ -2513,7 +2513,8 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     // Kayıtlı kombin bildirimden açılınca parçalar gelene kadar eksik toplam yazmaz (Android denemesi: önce 2.800, sonra 3.800 TL)
     { await tik("[data-kskaydet]", 300); const dep = {}; for (let i = 0; i < y.w.localStorage.length; i++) { const k = y.w.localStorage.key(i); dep[k] = y.w.localStorage.getItem(k); }
       const dos = y.istenen.filter(f => /^[a-z]+-(?!.*renk)/.test(f) && !/^renk-/.test(f)), top = [], para = p => p.querySelector(".pano-top") ? p.querySelector(".pano-top").textContent : "";
-      dos.forEach((f, i) => GECIK.set(f, i % 2 ? 2500 : 0)); let bek = 0;
+      const ilkP = A().gercek()[0], ilkD = ilkP.s + "-" + ilkP.kat; dos.forEach(f => GECIK.set(f, f.startsWith(ilkD) ? 0 : 2500));   // yalnız ilk parçanın dosyası hemen iner; dosya sırasına bakılmaz (ara sıra kalıyordu)
+      let bek = 0;
       try { const z = await ac("/favoriler?s=kombin", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); Object.keys(dep).forEach(k => w.localStorage.setItem(k, dep[k])); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) });
           w.setInterval(() => { const p = w.document.querySelector(".pano"); if (!p) return; const b = p.querySelector(".ks.bek"), n = p.querySelectorAll(".ks:not(.bek) .pcard").length; if (b && n) bek++; if (b && para(p)) top.push("eksik " + para(p)); }, 20); });
         const kt = z.d.querySelector("[data-kmbac]"); if (kt) kt.dispatchEvent(new z.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(3000); await z.durul(); const p = z.d.querySelector(".pano"); bak("kombin: bütün parçalar gelmeden toplam yazmaz, gelince yazar", bek > 0 && !top.length && !!p && !p.querySelector(".ks.bek") && /TL/.test(para(p)), JSON.stringify([bek, top.slice(0, 2), p && para(p), dos.length, !!kt])); z.w.close(); } finally { GECIK.clear(); } }
