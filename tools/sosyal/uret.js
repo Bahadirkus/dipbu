@@ -1,10 +1,10 @@
 /* Günün kombini videolarını üretir: node tools/sosyal/uret.js <çıktı klasörü>
    Veri o an yayındaki siteden okunur; elle bir şey yazılmaz. Çıktı: gonderiler.json + <yuva>.mp4, <yuva>-kapak.jpg (yuva: erkek, kadin). Hiçbir yere göndermez (yayinla.js gönderir).
-   SAATLI=1: yalnızca paylaşım saati yaklaşan yuva · GUN=YYYY-AA-GG: başka gün (deneme) · SIKI=0: denemede manken denetimi aranmaz, sonuçta yazar · DURUM=<durum.json>
+   SAATLI=1: yalnızca paylaşım saati yaklaşan yuva · GUN=YYYY-AA-GG: başka gün (deneme) · DURUM=<durum.json>
    Gerekli: playwright-core, Chrome (KROM), ffmpeg (FFMPEG), python3 + numpy + Pillow. */
 "use strict";
 const fs = require("fs"), path = require("path"), S = require("./sec"), K = require("./kalip/video"), AYAR = require("./ayar"), { kayit } = require("./sayfa");
-const CIKTI = process.argv[2], SITE = "https://dipbu.app/data/", API = "https://dipbu-api.dipbu-app.workers.dev/manken", { SAATLI, SIKI } = process.env;
+const CIKTI = process.argv[2], SITE = "https://dipbu.app/data/", API = "https://dipbu-api.dipbu-app.workers.dev/manken", { SAATLI } = process.env;
 const al = async (u, o = {}) => { let h; for (let i = 0; i < 3; i++) { try { const r = await fetch(u, { ...o, headers: { "user-agent": "Mozilla/5.0 (compatible; DipbuBot/1.0; +https://dipbu.app)", ...o.headers }, signal: AbortSignal.timeout(45e3) }); if (r.ok) return r; h = new Error(r.status + " " + u.slice(0, 120)); if (r.status < 500 && r.status !== 429) break; } catch (e) { h = e; } await new Promise(c => setTimeout(c, 2000 * (i + 1))); } throw h; };
 const oku = async f => { const w = {}; new Function("window", await (await al(SITE + f + "?v=" + Date.now())).text())(w); return w; };
 // Ürünün yayındaki katalog kaydı. Bütün parçaları okunup bulunamadıysa null; okunamadıysa hata (satıştan kalktı sanılmaz)
@@ -32,8 +32,7 @@ async function manken(G) {   // yalnızca hazır görsel (varsa: 1): üretim ba�
     const W = await oku("gunun-kombini.js"), gk = (await (await al(API + "/gk.json?v=" + simdi)).json()).ok || [], tarayici = await chromium.launch(process.env.KROM ? { executablePath: process.env.KROM } : {});
     for (const y of Y) {
       const k = gun + " " + y.yuva; try {
-        let l = gk; if (SIKI === "0") l = gk.map(x => { if (x.gun === gun && x.cins === y.yuva && x.sosyal !== 1) console.log("::warning::" + k + ": manken sıkı denetimden geçmedi, gerçek paylaşımda atlanır"); return { ...x, sosyal: 1 }; });
-        const { gonderi: G, neden } = await S.kombinGonderi(W, gun, y.yuva, durum, satir, l, simdi); if (!G) { red++; console.log("::error::" + k + " paylaşılmaz: " + neden); continue; }
+        const { gonderi: G, neden } = await S.kombinGonderi(W, gun, y.yuva, durum, satir, gk, simdi); if (!G) { red++; console.log("::error::" + k + " paylaşılmaz: " + neden); continue; }
         const v = await K.video({ gun, parca: G.parca, manken: await manken(G), al, tarayici, cik: path.join(CIKTI, y.yuva + ".mp4") });
         hazir.push({ yuva: y.yuva, tur: G.tur, gun, saat: y.saat, no: G.no, u: G.u, toplam: G.toplam, yazi: S.yazi(G, K.muzikSec(gun)), yapayZeka: true, dosya: y.yuva + ".mp4", kapakSn: v.kapakSn, sayfa: kayit(G, G.no, G.mankenAdres) });
         durum = { ...durum, no: Math.max(durum.no || 0, G.no) };   // ikinci gönderi kendi numarasını alır

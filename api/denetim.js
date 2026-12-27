@@ -114,13 +114,6 @@ export async function denetle(parcalar, T, tam, yakin, sorgu) {
   const ek = ekCoz(await sorgu(tarifIstek({ rol: "ek" }, tam)), parcalar.map(u => u.rol));
   return ek === null ? null : ek.length ? F.concat([{ rol: "ek", ne: ek }]) : F;
 }
-/* Sosyal medya için sıkı denetim (27 Aralık 2026: kadın mankende kombinde olmayan gömlek yakası vardı): üst parçanın altında başka bir giysi görünüyor mu. Sitede gösterilen
-   görseli etkilemez, yalnız paylaşımı durdurur (tools/sosyal/sec.js). Gömlekte sorulmaz: içindeki tişört gömleğin yakası sanılabiliyor. Döner: istek ya da null (sorulacak üst yok) */
-export function katmanIstek(u, resim) {
-  if (!u || u.rol !== "ust" || u.k === "gomlek") return null;
-  return sor("This is a close-up of a person. Look only at the neckline of the " + ad(u) + ". Is the collar of another garment, such as a shirt collar, visible around the neck above the " + ad(u) + "? The collar of the open coat or jacket worn over it does not count. {\"shirt_collar\": one of [no, yes]}. Answer only with that JSON object.", resim, 60);
-}
-export function katmanCoz(yanit) { let j = yanit; if (typeof j === "string") { try { j = JSON.parse(j.slice(j.indexOf("{"), j.lastIndexOf("}") + 1)); } catch (e) { return null; } } const c = String((j || {}).shirt_collar); return /^yes$/i.test(c) ? 1 : /^no$/i.test(c) ? 0 : null; }
 /* yakin: bugünün ya da yarının kombini; güne yayma beklenmez, yalnız toplam sınır geçerlidir.
    Harcama ayarı (api/wrangler.toml): GK_DENETIM_USD toplam sınır, GK_DENETIM_BAS ve GK_DENETIM_BIT günler. Harcama güne yayılır: ay sonuna kalmadan
    bitmesin. Dönem ya da sınır dolunca yeni görsel üretilmez, denetlenmemiş görsel hiç gösterilmez. */

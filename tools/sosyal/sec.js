@@ -27,7 +27,7 @@ function yuvalar(gun, simdi, hepsi) {
 }
 const ozdes = (a, b) => a.length === b.length && a.every(u => b.includes(u));
 /* W.GUNUN_KOMBINI: site verisi · satir(parça): ürünün yayındaki katalog kaydı { f, at } (yoksa null: satıştan kalkmıştır)
-   manken: /manken/gk.json "ok" listesi. Döner: { gonderi } ya da { neden } */
+   manken: /manken/gk.json "ok" listesi (kombinle tam uyuşan görseller; api/denetim.js). Döner: { gonderi } ya da { neden } */
 async function kombinGonderi(W, gun, cins, durum, satir, manken, simdi = Date.now()) {
   const V = W.GUNUN_KOMBINI || {}, G = V.gunler && V.gunler[gun] && V.gunler[gun][cins], saat = t => (simdi - t) / 3600e3, red = neden => ({ neden });
   if (!(saat(Date.parse(V.at)) <= AYAR.enEskiSaat)) return red("günün kombini verisi eski");
@@ -38,8 +38,7 @@ async function kombinGonderi(W, gun, cins, durum, satir, manken, simdi = Date.no
   // Mankende videoda sayılan parçaların hepsi olmalı, fazlası olmamalı (api/denetim.js)
   if (G.parcalar.some(p => !G.mnk.some(m => m.img === p.img))) return red("mankende görünmeyen parça var");
   const M = (manken || []).filter(x => x.gun === gun && x.cins === cins && ozdes(x.u, u)).pop();
-  if (!M) return red("mankenin görseli hazır ya da denetlenmiş değil");
-  if (M.sosyal !== 1) return red(M.sosyal === 0 ? "manken kombinle tam uyuşmuyor" + (M.ne && M.ne.length ? ": " + M.ne.join(", ") : "") : "mankenin sıkı denetimi henüz yapılmadı");
+  if (!M) return red("mankenin görseli hazır değil ya da kombinle tam uyuşmuyor");
   const parca = [];
   for (const p of G.parcalar) {   // kombindeki fiyat tam liraya yuvarlıdır; katalogdaki kuruşlu fiyat onu vermiyorsa iki veri uyuşmuyordur
     const r = await satir(p), ad = p.b + " " + temizAd(p.n);

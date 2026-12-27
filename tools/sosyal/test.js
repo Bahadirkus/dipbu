@@ -6,7 +6,7 @@ const GUN = "2026-12-24", SIMDI = Date.parse(GUN + "T17:10:00+03:00");
 const pc = (rol, f, ad = "Kadın Parça") => ({ p: { b: "Marka", n: ad, f, s: "m", p: "triko", img: "https://x/" + rol + ".jpg", u: "https://x/" + rol, pc: { arama: "lacivert kazak", kategori: "triko" } }, m: { img: "https://x/" + rol + ".jpg", rol } });
 const kur = (...l) => ({ baslik: "Ofis için", parcalar: l.map(x => x.p), mnk: l.map(x => x.m) }), uygun = () => kur(pc("ust", 900), pc("alt", 1200), pc("ayak", 1500));
 const V = (G, at = GUN + "T10:30:00Z") => ({ GUNUN_KOMBINI: { at, gunler: { [GUN]: { kadin: G } } } });
-const gk = (G, o) => [{ gun: GUN, cins: "kadin", u: G.parcalar.map(p => p.u), sosyal: 1, ...o }], satir = o => async p => ({ f: p.f - .01, at: GUN + "T12:26", ...o });
+const gk = (G, o) => [{ gun: GUN, cins: "kadin", u: G.parcalar.map(p => p.u), ...o }], satir = o => async p => ({ f: p.f - .01, at: GUN + "T12:26", ...o });
 const dene = (G, { W = V(G), d = {}, s = satir(), m = gk(G) } = {}) => S.kombinGonderi(W, GUN, "kadin", d, s, m, SIMDI);
 (async () => {
   const iyi = (await dene(uygun())).gonderi; t("doğrulanan kombin: kuruş yukarı yuvarlanır, toplam parçaların toplamı", iyi && iyi.toplam === 3600 && iyi.parca[0].tam === 900 && iyi.no === 1, iyi);
@@ -18,12 +18,10 @@ const dene = (G, { W = V(G), d = {}, s = satir(), m = gk(G) } = {}) => S.kombinG
   await red("okuma tarihi yoksa paylaşılmaz", /fiyatı eski/, uygun(), { s: satir({ at: "" }) });
   await red("kombin verisi eskiyse paylaşılmaz", /verisi eski/, uygun(), { W: V(uygun(), "2026-12-23T10:00:00Z") });
   await red("bugünün kombini yoksa paylaşılmaz", /kombini yok/, uygun(), { W: { GUNUN_KOMBINI: { at: GUN + "T10:30:00Z", gunler: {} } } });
-  await red("manken görseli denetlenmemişse paylaşılmaz", /hazır ya da denetlenmiş/, uygun(), { m: [] });
-  await red("kombin değiştiyse eski mankenle paylaşılmaz", /hazır ya da denetlenmiş/, uygun(), { m: gk(uygun(), { u: ["https://x/ust", "https://x/alt", "https://x/baska"] }) });
-  await red("manken kombinle tam uyuşmuyorsa paylaşılmaz, sebebi yazar", /uyuşmuyor: fazla yaka/, uygun(), { m: gk(uygun(), { sosyal: 0, ne: ["fazla yaka"] }) });
-  await red("sıkı denetimi yapılmamış mankenle paylaşılmaz", /henüz yapılmadı/, uygun(), { m: gk(uygun(), { sosyal: undefined }) });
+  await red("manken görseli denetlenmemişse paylaşılmaz", /tam uyuşmuyor/, uygun(), { m: [] });
+  await red("kombin değiştiyse eski mankenle paylaşılmaz", /tam uyuşmuyor/, uygun(), { m: gk(uygun(), { u: ["https://x/ust", "https://x/alt", "https://x/baska"] }) });
   { const G = uygun(); G.mnk.pop(); await red("mankende olmayan parça varsa paylaşılmaz", /görünmeyen parça/, G); }
-  await red("10.000 TL üstü paylaşılmaz", /sınır 10.000 TL/, kur(pc("ust", 7500), pc("alt", 1500), pc("ayak", 1500)));
+  await red("üst sınırı aşan kombin paylaşılmaz", /sınır /, kur(pc("ust", AYAR.kombin.enCokTL), pc("alt", 1), pc("ayak", 1)));
   await red("kışın yazlık parça yok", /mevsim/, kur(pc("ust", 900, "Kısa Kollu Gömlek"), pc("alt", 1200), pc("ayak", 1500)));
   await red("kışın dış giyimsiz elbise yok", /mevsim/, kur(pc("tek", 1000), pc("ayak", 1000), pc("canta", 1000)));
   await red("üç parçadan azı videoya uymaz", /2 parça/, kur(pc("ust", 900), pc("alt", 1200)));

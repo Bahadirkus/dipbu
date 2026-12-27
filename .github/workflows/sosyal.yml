@@ -53,7 +53,7 @@ jobs:
       - name: Videoları üret
         id: uret
         if: ${{ inputs.is != 'denetle' }}
-        env: { GUN: "${{ inputs.is == 'uret' && inputs.gun || '' }}", SIKI: "${{ (github.event_name == 'pull_request' || inputs.is == 'uret') && '0' || '1' }}" }
+        env: { GUN: "${{ inputs.is == 'uret' && inputs.gun || '' }}" }
         run: |
           export PATH="$RUNNER_TEMP/py/bin:$PATH" NODE_PATH="$RUNNER_TEMP/arac/node_modules" FFMPEG="$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" KROM="$(command -v google-chrome || command -v chromium)" DURUM="$RUNNER_TEMP/durum/durum.json"
           node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi"
