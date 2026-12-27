@@ -1,0 +1,21 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><style>
+@font-face{font-family:I;font-weight:100 900;src:url(/kalip/inter-latin-opsz-normal.woff2)}
+@font-face{font-family:I;font-weight:100 900;src:url(/kalip/inter-latin-ext-opsz-normal.woff2);unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F,U+20A0-20C0}
+*{box-sizing:border-box;margin:0}body{font-family:I;background:#fff;color:#000;width:1080px;height:1920px;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.a{position:absolute}#k{position:absolute;inset:0;transform-origin:540px 900px}.b{position:absolute;left:0;width:1080px;overflow:hidden}.u{visibility:hidden;position:absolute;inset:0;border-top:8px solid #fff;background:#f4f4f4}.u>img{position:absolute;left:0;top:-8px}.d{position:absolute;left:0;top:0;width:1080px;height:100%;overflow:hidden}.d img,#f{position:absolute;left:0;width:1080px;height:1920px}
+.t{position:absolute;left:46px;transform:translateY(-50%);white-space:nowrap}.t p{font-size:34px;color:#6b6b72}.t div{font-size:42px;font-weight:600;letter-spacing:-.02em;margin-top:2px}.t b{display:block;font-size:92px;font-weight:700;letter-spacing:-.045em;line-height:1.08}
+.h{font-weight:700;letter-spacing:-.04em;line-height:1;font-size:108px;white-space:nowrap}.r{display:inline-block;background:#d6143f;color:#fff;font-weight:700;font-size:96px;letter-spacing:-.045em;line-height:1;border-radius:30px;padding:18px 30px 20px;white-space:nowrap;transform-origin:0 50%}
+</style><body><script>
+/* Akış: manken ve toplam → her vuruşta mankenin bir şeridi yana kayar, altından ürün ve fiyat açılır, toplam işler → şeritler geri kapanır, takip çağrısı. */
+const tl=v=>v.toLocaleString("tr-TR")+" TL",yum=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,4)};let V;const $=s=>[...document.querySelectorAll(s)];
+window.kur=async()=>{V=await(await fetch("veri.json")).json();document.body.innerHTML=`<div id="k"><img id="f" src="manken-tam.png" style="top:0">`+V.urunler.map((x,i)=>{const T=x.h+(x.ek||0);return`<div class="b" style="top:${x.y}px;height:${T}px"><div class="u"><img src="s-${i}.jpg"><div class="t" style="top:${x.h/2-4}px"><p>${x.b}</p><div>${x.ad}</div><b>${tl(x.f)}</b></div></div><div class="d"><img src="manken-tam.png" style="top:${-x.y}px"></div></div>`}).join("")
+ +`</div><div id="ac"><div class="a h" id="b" style="left:42px;top:236px">Günün kombini</div><div class="a" style="left:46px;top:362px"><div class="r" id="r"></div></div></div><img class="a" src="/kalip/logo.svg" style="right:46px;top:246px;height:64px"><div id="son" style="visibility:hidden"><div class="a" style="left:46px;top:226px;font-size:38px;font-weight:600;letter-spacing:-.02em">Her gün yeni kombin için takip et</div><div class="a h" style="left:42px;top:284px;font-size:100px">Dipbu'yu indir</div><div id="rz"><img class="a" src="/kalip/rozet-appstore-tr.svg" style="left:46px;top:404px;height:88px"><img class="a" src="/kalip/rozet-googleplay-tr.png" style="left:409px;top:391px;height:115px"></div></div>`;
+ await document.fonts.load("700 20px I","ığş");await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))};
+window.sar=t=>{const K=V.kapan,son=t>=K;document.getElementById("k").style.transform=`scale(${1+.07*(1-yum(t/1.1))+(son?.05*yum((t-K)/1.4):0)})`;
+ let top=0;$(".d").forEach((d,i)=>{const p=yum((t-V.an[i])/.42)*(1-yum((t-K+.0-0*i)/.36));d.style.transform=`translateX(${-1080*p}px)`;$('.u')[i].style.visibility=p>.0005?'visible':'hidden';d.style.visibility=p>.9995?"hidden":"visible";if(t>=V.an[i])top+=V.urunler[i].f;
+  const u=$(".u>img")[i];u.style.transform=`scale(${1+.1*(1-yum((t-V.an[i])/.7))})`;u.style.transformOrigin="725px 45%"});
+ const ilk=t<V.an[0];
+ document.getElementById("ac").style.visibility=son?"hidden":"visible";document.getElementById("son").style.visibility=son?"visible":"hidden";document.getElementById("rz").style.cssText=`transform:translateY(${14*(1-yum((t-K)/.35))}px)`;
+ const r=document.getElementById("r");r.textContent=tl(ilk?V.toplam:top);
+ const a=ilk?-1:Math.max(...V.an.filter(x=>x<=t),son?K:0),z=a<0?1:1+.09*(1-yum((t-a)/.3));r.style.transform=`scale(${z})`};
+</script></body></html>

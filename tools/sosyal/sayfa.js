@@ -1,5 +1,5 @@
 /* Paylaşılan gönderilerin kalıcı sayfaları: node tools/sosyal/sayfa.js <kayıt klasörü>   (her site yayınında, testler.yml)
-   Günün kombini sayfası her gün değişir; dipbu.app/k/<no> hep o gönderideki ürünleri gösterir. Kayıtları paketle.js yazar ("sosyal" dalı,
+   Günün kombini sayfası her gün değişir; dipbu.app/k/<no> hep o gönderideki ürünleri gösterir. Kayıtları yayinla.js yazar ("sosyal" dalı,
    sayfa/<no>.json), fiyatlarını tools/gunun-kombini.js tazeler. Yazılanlar: data/k/<no>.js, data/k/liste.js (son 60) ve k/<no>.html
    (başlığı ve görseli o gönderinin; içerik uygulamanın kendi ekranı: assets/app.js scrGK, scrK). KOK=<site klasörü> (denemede). */
 "use strict";
@@ -41,8 +41,7 @@ function yaz(klasor, kok = KOK) {
 }
 /* Gönderiden sayfa kaydı. Sayfada yalnızca herkese açık ürün bilgisi durur. */
 function kayit(G, no, gorsel) {
-  const parcalar = G.tur === "kombin" ? G.ham.map(p => ({ pc: p.pc, u: p.u, img: p.img, n: p.n, b: p.b, s: p.s, id: p.id, p: p.p, f: p.f, old: p.old || 0 }))
-    : G.ham.map(x => ({ u: x.u, img: x.img, n: x.n, b: x.b, s: x.s, id: x.id, p: x.p, f: Math.round(x.eff), old: x.ref ? Math.round(x.ref) : 0 }));
+  const parcalar = G.ham.map(p => ({ pc: p.pc, u: p.u, img: p.img, n: p.n, b: p.b, s: p.s, id: p.id, p: p.p, f: p.f, old: p.old || 0 }));
   return { no, tur: G.tur, gun: G.gun, cins: G.cins || "", baslik: G.baslik, k: G.k || "", ortam: G.ortam || "", stil: G.stil || "", gorsel: gorsel || "", parcalar };
 }
 module.exports = { yaz, kayit, html, toplam };
