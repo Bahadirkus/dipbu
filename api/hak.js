@@ -38,6 +38,7 @@ import { gkYonetim } from "./manken.js";
 import { magazaListe, magazaIstek } from "./magaza.js";
 import { GECMIS_USD } from "./maliyet.js";
 import { ozelKod, COK_SIK } from "./ozet.js";
+import { googleIade, googleUye, googleSatisOku } from "./google-satis.js";
 
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
@@ -105,6 +106,7 @@ export class Defter extends DurableObject {
     q("CREATE INDEX IF NOT EXISTS olay_gun ON olay (gun, ad)");
     q("CREATE TABLE IF NOT EXISTS aktif (kim TEXT NOT NULL, gun TEXT NOT NULL, PRIMARY KEY (kim, gun))");
     q("CREATE TABLE IF NOT EXISTS satin (id TEXT PRIMARY KEY, kim TEXT NOT NULL, urun TEXT NOT NULL, platform TEXT, asil TEXT, tutar REAL, para TEXT, t INTEGER, bitis INTEGER)");
+    q("CREATE TABLE IF NOT EXISTS google_bak (asil TEXT PRIMARY KEY, sonra INTEGER NOT NULL)");   // Google aboneliği bir daha ne zaman sorulacak (api/google-satis.js)
     q("CREATE TABLE IF NOT EXISTS kod_oran (kod TEXT NOT NULL, t INTEGER NOT NULL, oran REAL NOT NULL)");   // influencer komisyonu: t anından sonraki harcamalara uygulanan yüzde
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
     /* Genel özet (21 Aralık 2026): gün + üye + tür başına toplam (tek tek istek kaydı değil). kim: üye ("u:…") ya da "" (üye olmayan, silinen
@@ -464,6 +466,12 @@ export class Defter extends DurableObject {
       else if (var_) { this._satinEk(s); this._q("UPDATE satin SET bitis = ? WHERE id = ?", t, s.id); if (u.tur === "plus") this._plusKalan(kim, t); else this._q("UPDATE hesap SET jeton = MAX(0, jeton - ?) WHERE kim = ?", u.adet, kim); this._olay(kim, "iade", t, s.tutar || this._satisFiyati(s)); }
       return { ok: true, durum: durumKisa(this._durum(kim, t)) };
     }
+    if (var_ && s.platform === "android") {
+      const k = this._bir("SELECT s.bitis, e.iade FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.id = ?", s.id);
+      if (k && k.iade) return { ok: true, durum: durumKisa(this._durum(kim, t)) };   // Google, iade edilmiş siparişi abonelik sorgusunda iade diye yazmaz: işlenmiş iade geri açılmaz
+      // Ödeme beklerken Google bitişi uzatır (aynı sipariş): bu dönemde harcanan jeton uzayan döneme geçer, yeniden 100 jeton açılmaz
+      if (u.tur === "plus" && s.bitis > k.bitis) { const h = this._h(kim); if (h.plus_bitis && s.bitis > h.plus_bitis) this._kullanimTasi(kim, h.plus_bitis, kim, s.bitis, t); this._q("UPDATE satin SET bitis = ? WHERE id = ?", s.bitis, s.id); }
+    }
     this._hesap(kim, t);
     if (!var_) {
       this._q("INSERT INTO satin (id, kim, urun, platform, asil, tutar, para, t, bitis) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", s.id, kim, s.urun, s.platform || "", s.asil || s.id, s.tutar || this._satisFiyati(s), s.para || "TRY", t, s.bitis || 0);
@@ -510,7 +518,17 @@ export class Defter extends DurableObject {
   _gizliEposta(kim) { const e = String(this._h(kim).eposta || ""), i = e.indexOf("@"); return i > 0 ? e[0] + "•••" + e.slice(i) : ""; }
   // Mağaza bildirimi: işlemin asıl kimliğinden hesabı bul
   // onceki: Google paket değişince yeni belirteç verir, eskisini linkedPurchaseToken ile bildirir
-  satinUrun(asil) { const r = this._bir("SELECT urun FROM satin WHERE asil = ? ORDER BY t DESC LIMIT 1", String(asil || "")); return r ? r.urun : ""; }   // Google'ın iade bildiriminde ürün adı yazmaz
+  // Google'a sorulacak abonelikler: bitişi gelen ve sırası gelenler (kim verilirse yalnız onunkiler)
+  googleSorulacak(t, kim) {
+    return this._q(`SELECT s.asil, s.urun, MAX(s.bitis) bitis FROM satin s LEFT JOIN google_bak g ON g.asil = s.asil WHERE s.platform = 'android' AND s.urun LIKE 'plus%' ${kim ? "AND s.kim = ?" : ""}
+      GROUP BY s.asil HAVING MAX(s.bitis) > ? AND MAX(s.bitis) <= ? AND COALESCE(MAX(g.sonra), 0) <= ? ORDER BY MAX(s.bitis) DESC LIMIT 40`, ...(kim ? [this._coz(kim)] : []), t - 100 * GUN, t, t).map(r => ({ asil: r.asil, urun: r.urun, bitis: r.bitis }));
+  }
+  googleSoruldu(asil, sonra) { this._q("INSERT OR REPLACE INTO google_bak (asil, sonra) VALUES (?, ?)", asil, sonra); }
+  // Google'ın iade listesindeki siparişlerden bizde olup iadesi işlenmemişler; işlenen sayısı
+  googleIadeYaz(liste) {
+    const no = JSON.stringify(liste), l = this._q("SELECT s.id, s.kim, s.urun, s.asil FROM satin s LEFT JOIN satin_ek e ON e.id = s.id WHERE s.platform = 'android' AND COALESCE(e.iade, 0) = 0 AND s.id IN (SELECT value FROM json_each(?))", no);
+    for (const r of l) this.satinUygula(r.kim, { id: r.id, asil: r.asil, urun: r.urun, platform: "android", iade: true }, { yol: "bildirim" }); return l.length;
+  }
   satinHesabi(asil, onceki) { const r = this._bir("SELECT kim FROM satin WHERE asil = ? OR id = ? ORDER BY t DESC LIMIT 1", asil, asil); return r ? r.kim : onceki ? this.satinHesabi(onceki) : ""; }
 
   // --- Yönetim ---
@@ -1029,10 +1047,11 @@ export async function googleIslem(env, urun, belirtec) {
     const j = await al("subscriptionsv2/tokens/" + encodeURIComponent(belirtec)); if (!j) return null;
     const li = (j.lineItems || []).find(l => l.productId === urun); if (!li) return null;
     const rp = (li.autoRenewingPlan || {}).recurringPrice;   // Google bildirmezse defterdeki yürürlükteki fiyat yazılır (satinUygula)
+    if (/PENDING/.test(j.subscriptionState || "")) return null;   // ödeme henüz alınmadı
     // CANCELED: yenileme kapatılmış, ödenen süre sürüyor (bitişi expiryTime)
     const aktif = /^SUBSCRIPTION_STATE_(ACTIVE|IN_GRACE_PERIOD|CANCELED)$/.test(j.subscriptionState || "");
     if (aktif && j.acknowledgementState !== "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") await onayla("subscriptions/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec));
-    return { id: String(j.latestOrderId || belirtec), asil: belirtec, onceki: j.linkedPurchaseToken || "", urun, platform: "android", bitis: aktif ? Date.parse(li.expiryTime) || 0 : 0, tutar: rp ? (+rp.units || 0) + (rp.nanos || 0) / 1e9 : 0, para: (rp && rp.currencyCode) || "TRY", iade: /REVOKED/.test(j.subscriptionState || ""), ortam: j.testPurchase ? "test" : "canli" };
+    return { id: String(li.latestSuccessfulOrderId || j.latestOrderId || belirtec), asil: belirtec, onceki: j.linkedPurchaseToken || "", urun, platform: "android", bitis: aktif ? Date.parse(li.expiryTime) || 0 : 0, tutar: rp ? (+rp.units || 0) + (rp.nanos || 0) / 1e9 : 0, para: (rp && rp.currencyCode) || "TRY", iade: /REVOKED/.test(j.subscriptionState || ""), ortam: j.testPurchase ? "test" : "canli" };
   }
   const j = await al("products/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec)); if (!j || j.purchaseState !== 0) return j && j.purchaseState === 1 ? { id: String(j.orderId || belirtec), asil: belirtec, urun, platform: "android", iade: true } : null;
   if (j.acknowledgementState !== 1) await onayla("products/" + encodeURIComponent(urun) + "/tokens/" + encodeURIComponent(belirtec));
@@ -1068,7 +1087,8 @@ export async function hakIstek(req, env, url, cevap, izinli) {
     if (yol === "/hak/bildirim/google" && req.method === "POST") {
       if (env.GOOGLE_RTDN_ANAHTAR && url.searchParams.get("a") !== env.GOOGLE_RTDN_ANAHTAR) return cevap({ hata: "izin yok" }, 403, "");
       const j = await req.json().catch(() => ({})); let m = null; try { m = JSON.parse(atob((j.message && j.message.data) || "")); } catch (e) {}
-      const v = m && m.voidedPurchaseNotification, n = v || (m && (m.subscriptionNotification || m.oneTimeProductNotification)), urun = v ? await D.satinUrun(v.purchaseToken) : n && (n.subscriptionId || n.sku), tok = n && n.purchaseToken;
+      const n = m && (m.subscriptionNotification || m.oneTimeProductNotification), urun = n && (n.subscriptionId || n.sku), tok = n && n.purchaseToken;
+      if (m && m.voidedPurchaseNotification) await googleIade(env, D).catch(() => 0);   // iade: liste Google'dan okunur (api/google-satis.js)
       if (!urun || !tok) return cevap({ ok: true }, 200, "");
       const s = await googleIslem(env, urun, tok).catch(() => null); if (!s) return cevap({ ok: true }, 200, "");
       const kim = await D.satinHesabi(s.asil, s.onceki); if (kim) await D.satinUygula(kim, s, { yol: "bildirim" });
@@ -1084,7 +1104,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         const o = await D.genel(); await epostaTamamla(D, env, o.uyeler);
         o.kapasite = await gunlukGorsel(env); o.geri = await geriDeneOku(D);
         { const y = await guncellemeOku(D); o.guncelleme = { anahtar: !!env.GITHUB_ANAHTAR, bitis: y.bitis || 0, hata: y.hata || "", donem: y.donem || 0, n: y.n || 0, ilk: y.ilk || 0 }; }   // api/guncelleme.js
-        o.fiyatMagaza = await fiyatAnahtar(env, D); o.fiyatGoogle = await fiyatAnahtar(env, D, "google");   // api/magaza-fiyat.js
+        o.fiyatMagaza = await fiyatAnahtar(env, D); o.fiyatGoogle = await fiyatAnahtar(env, D, "google"); o.googleSatis = await googleSatisOku(env, D);   // api/magaza-fiyat.js
         o.izleme = await izlemeOzet(D);   // api/izleme.js
         return cevap(Object.assign(o, { uyeler: o.uyeler.map(r => ({ no: r.no, saglayici: r.saglayici || r.kim.slice(2).split(":")[0], kupon: r.kod || "", bakiye: (r.jeton || 0) + (r.hediye || 0), eposta: r.eposta || "", ad: r.ad || "", olusturma: r.olusturma || 0, son: r.son || 0, plus: !!r.plus, plusBitis: r.plus_bitis || 0, bedelsiz: r.bedelsiz, inceleme: !!r.inceleme_hesap, sinirsiz: !!r.sinirsiz,
           odenen: r.odenen, diger: r.diger, test: r.test, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
@@ -1121,7 +1141,10 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       const r = await D.takip(String(g.a || "")); return cevap(r || { hata: "Bu bağlantı geçerli değil." }, r ? 200 : 404, izinli);
     }
     const K = await kimlikBul(req, env, g);
-    if (yol === "/hak/durum" && req.method === "GET") return cevap(await D.durum(K.kim, K.uye ? K.cihaz : ""), 200, izinli);
+    if (yol === "/hak/durum" && req.method === "GET") {
+      const d = await D.durum(K.kim, K.uye ? K.cihaz : ""); if (d.plus || !(await googleUye(env, D, K.kim).catch(() => false))) return cevap(d, 200, izinli);
+      return cevap(await D.durum(K.kim, ""), 200, izinli);   // Google'da yenilenmiş olabilir
+    }
     if (yol === "/hak/bildir" && req.method === "POST") { const r = await D.bildirYaz(K.kim, g); return cevap(r, r.hata ? 400 : 200, izinli); }
     if (yol === "/hak/olay" && req.method === "POST") {
       const ad = String(g.ad || ""); if (!OLAY_ISTEMCI.has(ad)) return cevap({ hata: "Bilinmeyen olay." }, 400, izinli);

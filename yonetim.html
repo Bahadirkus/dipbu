@@ -196,6 +196,7 @@
     if (G.bildir && G.bildir.hafta) l.push(["kombin", "Son 7 günde bildirilen yapay zekâ sonucu", sayi(G.bildir.hafta)]);
     if (k && k.kotaDolu) l.push(["urunler", "Görsel üretilemiyor", "Cloudflare'in aylık görsel küçültme hakkı doldu"]);
     if (G.fiyatMagaza.anahtar && G.fiyatMagaza.hata) l.push(["fiyatlar", "App Store fiyatları okunamıyor", esc(G.fiyatMagaza.hata)]);
+    if ((G.googleSatis || {}).hata) l.push(["gelir", "Google Play yenileme ve iadeleri okunamıyor", esc(G.googleSatis.hata)]);
     if (G.fiyatGoogle.hata) l.push(["fiyatlar", "Google Play fiyatları okunamıyor", esc(G.fiyatGoogle.hata)]);
     G.fiyatlar.forEach(function (f) {
       var m = FM() && f.magaza; if (m && m.dis) l.push(["fiyatlar", esc(f.ad) + ": fiyat App Store Connect\'te değiştirilmiş", tl(m.dis.eski) + " yerine " + tl(m.dis.yeni)]);
