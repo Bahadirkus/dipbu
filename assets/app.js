@@ -1005,7 +1005,9 @@
   // iPhone, uygulama açıkken gelen bildirimi de üstte gösterir; Android göstermez, burada gösterilir (dokununca: localNotificationActionPerformed)
   function bilSerit(n) {
     const LN = NP.LocalNotifications; if (!LN || !(n.title || n.body)) return;
-    try { LN.schedule({ notifications: [{ id: Date.now() % 2000000000 + 1, title: n.title || "Dipbu", body: n.body || "", channelId: "dipbu", isExactNotification: false, extra: { bil: Object.assign({}, n.data) } }] }).catch(() => {}); } catch (e) {}
+    const id = Date.now() % 2000000000 + 1, g = (n.data || {}).g, SC = NP.StoreCart;
+    try { LN.schedule({ notifications: [{ id, title: n.title || "Dipbu", body: n.body || "", channelId: "dipbu", isExactNotification: false, extra: { bil: Object.assign({}, n.data) } }] })
+      .then(() => /^https:/.test(g || "") && SC && SC.bildirimGorsel ? SC.bildirimGorsel({ id, url: g }) : 0).catch(() => {}); } catch (e) {}   // eski pakette yok: bildirim yazıyla kalır
   }
   if (PUSH) {
     try {
