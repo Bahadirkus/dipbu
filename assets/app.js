@@ -1073,6 +1073,8 @@
     katYeniden(); soft();
   });
   // Açık listenin dosyaları inmedi mi (dizin ya da o mağazanın, o kategorinin dosyası): boş liste "ürün yok" demek değildir
+  // Arama eksik katalogda yapıldıysa (internet yok) "geçmiyor", "bulamadık" denmez: dizin ve arama metinleri yok, eski yolun dosyalarından biri de inmedi
+  const aramaInmedi = () => !(Array.isArray(suzRows()) && adlarDurum() === true) && Object.keys(KS).some(n => KS[n] === "bad" && (n === "index" || (n.includes("-") && n.indexOf("renk-") !== 0)));
   const katInmedi = () => KS.index === "bad" || Object.keys(KS).some(n => KS[n] === "bad" && ((FCTX.store && n.indexOf(FCTX.store + "-") === 0) || (FCTX.cat && n.split("-")[1] === FCTX.cat)));
   let KTAZE = 0;
   function katTazele() {
@@ -2257,7 +2259,8 @@
     const olcut = { ucuz: (a, b) => a.eff - b.eff || b.pct - a.pct, pahali: (a, b) => b.eff - a.eff || b.pct - a.pct, indirim: (a, b) => b.pct - a.pct || a.eff - b.eff }[sir];
     if (olcut) l = FCTX.yukleniyor ? l : tekle((FCTX.dizin && !dipBitti ? fApply(F, "sira") : l).slice().sort(olcut));
     if (sir === "yeni") l = l.slice().sort((a, b) => dusAn(b) - dusAn(a) || b.pct - a.pct);
-    const qNot = E && E.not && !FCTX.yukleniyor ? '<p class="qnot" role="status">' + E.not + (/bulamadık|Hepsi birden/.test(E.not) ? ' <button class="qnot-ai" data-aigonder="' + esc(F.q) + '">' + I.spark + "Dipbu AI'a sor</button>" : "") + "</p>" : "";
+    const inmedi = !!E && (!!E.not || !l.length) && !FCTX.yukleniyor && aramaInmedi(); if (inmedi) l = [];
+    const qNot = E && E.not && !FCTX.yukleniyor && !inmedi ? '<p class="qnot" role="status">' + E.not + (/bulamadık|Hepsi birden/.test(E.not) ? ' <button class="qnot-ai" data-aigonder="' + esc(F.q) + '">' + I.spark + "Dipbu AI'a sor</button>" : "") + "</p>" : "";
     const qSaw = Q.et.length ? '<div class="qsaw"><span class="qsaw-l">Aramanı şöyle anladım</span>' + Q.et.filter(e => !(Q.sort && sir !== Q.sort && e.indexOf("Önce ") === 0)).map(e => '<span class="qsaw-c">' + esc(e) + "</span>").join("") +   // sıralama elle değiştirildiyse aramadaki yazılmaz
       (Q.words.length ? '<span class="qsaw-w">' + Q.words.map(w => "\u201c" + esc(qGoster(w, F.q, findsRaw())) + "\u201d").join(" ") + " araması</span>" : "") + "</div>" : "";
     // Aranan şey bir mağazanın adıysa mağaza sayfasına kısa yol
@@ -2275,7 +2278,7 @@
           qKopru +
           '<p class="note">Fiyat ve stok mağazada değişebilir. <a href="#/hakkinda">İndirimi nasıl ölçüyoruz?</a></p>'
         : F.d && !FCTX.store && !FCTX.br && kapsamEv(F) && !F.q ? empty("", "Ev ürünlerinde henüz ölçülmüş düşüş yok", "Fiyatları " + EV_IZLEME + " beri ölçüyoruz.", findsLink(F, { d: 0, n: 0 }), "Bütün ev ürünleri") + qKopru
-        : katInmedi() ? yuklenemedi("Ürünler yüklenemedi")
+        : inmedi || katInmedi() ? yuklenemedi("Ürünler yüklenemedi")
         : !F.q && !fCount(F) ? (F.k !== "all" && !kapsamEv(F) ? empty("", "Bu seçimde ürün yok", "", findsLink({ k: "all" }), "Hepsini göster")
           : empty("", "Şu an ürün yok", "", "#/kategoriler", "Kategorilere dön")) + qKopru
         : empty("", "Bu seçimlere uyan ürün yok", (F.z === "g" ? "Son 24 saatte ölçümümüzle doğrulanmış düşüş yok. " : F.b.length ? "Seçtiğin beden stokta görülen ürün kalmadı. " : "") + "Bir süzgeci kaldır ya da aramayı değiştir.", findsLink({ k: F.k }), "Süzgeçleri temizle") + qKopru);
@@ -7244,8 +7247,8 @@
       kbTercihHtml(kb, src) + (not ? '<p class="pano-not">' + esc(not) + "</p>" : ""));
     return '<section class="pano pano-k" aria-label="Kombin"' + (bekle ? ' aria-busy="true"' : "") + ">" +
       '<div class="pano-bas"><h2>' + esc(kb.baslik || "Kombinin") + '</h2><div class="pano-ik"><button class="icon-btn' + (kayitli ? " on" : "") + '" data-kskaydet aria-pressed="' + kayitli + '">' + I.kaydet + '<span class="sr">' + (kayitli ? "Kaydedildi, favorilerden çıkar" : "Kombini kaydet") + '</span></button><button class="icon-btn" data-kspaylas aria-label="Kombini paylaş">' + I.share + "</button></div>" +
-      "<p>" + (kb.cins ? esc(/^kisi-/.test(kbKim(kb)) ? kisiBul(kbKim(kb).slice(5)).ad : CINS_AD[kb.cins]) + " · " : "") + (bekle ? "Ürünler seçiliyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p>" +
-      (n ? '<p class="pano-top"><small class="sr">Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
+      "<p>" + (kb.cins ? esc(/^kisi-/.test(kbKim(kb)) ? kisiBul(kbKim(kb).slice(5)).ad : CINS_AD[kb.cins]) + " · " : "") + (bekle ? "Ürünler seçiliyor…" : eksik ? "Ürünler yükleniyor…" : n + " parça" + (mags.size ? " · " + mags.size + " mağaza" : "") + (kb.butce ? " · bütçe " + tl(kb.butce) : "")) + "</p>" +
+      (n && !eksik ? '<p class="pano-top"><small class="sr">Toplam</small><b>' + tl(Math.round(top)) + "</b></p>" : "") + "</div>" +
       (kb.bildirim && n && !eksik && !bekle && !ucuzN && (KOMBINLER.find(k => k.id === kb.kid) || { slotlar: [{}] }).slotlar.every(x => kb.slotlar.some(y => y.u === x.u)) ? '<p class="qnot">Bildirimden sonra fiyatlar değişti, şu an fiyatı düşen parça yok.</p>' : "") +
       (magNot ? '<p class="qnot">' + esc(magNot) + "</p>" : "") +
       (bekle || !n ? "" : istekNotu(kb, secilen).map(t => '<p class="qnot">' + esc(t) + "</p>").join("")) +
@@ -7680,7 +7683,8 @@
     FCTX = { base: "#/", store: "", cat: "", br: "", bolum: "" }; katKaynakKur(); FCTX.dizin = true; FCTX.metin = true; FCTX.qe = null;
     const F = fNorm({ q }); let l = fApply(F);
     if (FCTX.yukleniyor) return '<div class="ai-grid">' + ISK_KART.repeat(4) + "</div>";
-    const E = FCTX.qe; l = qSirala(onerilen(l, F), E ? E.Q : qParse(q));
+    const E = FCTX.qe; if (E && E.not && aramaInmedi()) return yuklenemedi("Ürünler yüklenemedi");
+    l = qSirala(onerilen(l, F), E ? E.Q : qParse(q));
     const kartlar = l.slice(0, 12).map(x => { const t = katCoz(x); return t ? findCard(t) : t === null ? ISK_KART : ""; }).join("");
     if (!kartlar && Object.keys(KS).some(n => KS[n] === "bad")) return yuklenemedi("Ürünler yüklenemedi");
     return (E && E.not ? '<p class="qnot">' + E.not + "</p>" : "") + (kartlar ? '<div class="ai-grid">' + kartlar + "</div>" : "") +
