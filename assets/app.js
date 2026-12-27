@@ -4764,26 +4764,42 @@
   // Uygulamaya gelen bağlantı → içerideki sayfa. Yalnızca paylaşılan gönderi sayfaları; başka adres yok sayılır
   const uygYol = u => { const m = /^(?:app\.dipbu:\/\/|https:\/\/(?:www\.)?dipbu\.app\/)k(?:\/(\d{1,6}))?\/?(?:[?#].*)?$/.exec(String(u || "")); return m ? "#/k" + (m[1] ? "/" + m[1] : "") : ""; };
   // data/uygulama.js'te iki mağaza adresi de boş mu (dosya yüklenmediyse de boş sayılır)
-  function magazaYok() { const L = window.DIPBU_UYGULAMA || {}; return !/^https:\/\//.test(L.ios || "") && !/^https:\/\//.test(L.android || ""); }
+  const magazaYok = () => !uygVar(window.DIPBU_UYGULAMA || {});
+  const uygVar = L => /^https:\/\//.test(L.ios || "") || /^https:\/\//.test(L.android || "");
+  const uygMagazaAc = (m, cls) => '<button class="btn ' + cls + ' block" data-cart-ac="' + esc(m) + '">Ürünleri ' + esc(BRANDS[m].name) + " sitesinde aç</button>";
+  // İndirme düğmeleri: telefonda o telefonun mağazası, bilgisayarda karekod; adres yokken "çok yakında"
+  function uygAlt(L, magaza, kisa) {
+    const ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document), android = /Android/i.test(ua);
+    const ios_ = /^https:\/\//.test(L.ios || "") ? L.ios : "", and_ = /^https:\/\//.test(L.android || "") ? L.android : "";
+    const dug = (u, m, ad, cls) => '<a class="btn ' + cls + ' block" href="' + esc(u) + '" target="_blank" rel="noopener" data-uyg-indir="' + m + '">' + ad + "</a>";
+    let alt;
+    if (!ios_ && !and_) alt = '<p class="uyg-yakin">' + (kisa ? "Çok yakında App Store ve Google Play'de" : "Dipbu uygulaması çok yakında App Store ve Google Play'de.") + "</p>" + (magaza ? uygMagazaAc(magaza, "accent") + '<button class="btn block ghost" data-close-sheet>Kapat</button>' : '<button class="btn accent block" data-close-sheet>Tamam</button>');
+    else if (ios || android) alt = (ios && ios_ ? dug(ios_, "ios", "App Store'dan indir", "accent") : "") + (android && and_ ? dug(and_, "android", "Google Play'den indir", "accent") : "") +
+      ((ios && !ios_) || (android && !and_) ? '<p class="uyg-yakin">' + (ios ? "iPhone" : "Android") + " uygulaması çok yakında.</p>" : "") + '<button class="btn block ghost" data-close-sheet>Şimdi değil</button>';
+    else alt = '<div class="uyg-qr"><img src="/assets/indir-qr.svg" alt="dipbu.app/indir karekodu" width="148" height="148"><p>Telefonunun kamerasıyla okut</p></div>' +
+      '<p class="uyg-mg">' + [ios_ ? '<a href="' + esc(ios_) + '" target="_blank" rel="noopener" data-uyg-indir="ios">App Store</a>' : "", and_ ? '<a href="' + esc(and_) + '" target="_blank" rel="noopener" data-uyg-indir="android">Google Play</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
+      '<button class="btn block ghost" data-close-sheet>Şimdi değil</button>';
+    return alt;
+  }
+  /* Sitede Kendinde gör: giriş yoksa ya da avatar yoksa yalnız "Dipbu'yu indir" (Bahadir, 27 Aralık 2026: ayrıntı yazma). not: avatarı olan üyeye
+     tek satır neden · giris: girişten sonra dönülecek yer (undefined: giriş düğmesi yok). Avatarı olan üye giriş yapınca görselini burada da alır. */
+  async function indirPencere(not, giris) {
+    const kb = AV_KB; if (!window.DIPBU_UYGULAMA) await new Promise(r => { uygLinkler(r); setTimeout(r, 1500); });
+    if (kb !== AV_KB) return;
+    openSheet('<div class="uyg-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">Dipbu\'yu indir</h2>' + (not ? "<p>" + esc(not) + "</p>" : "") + uygAlt(window.DIPBU_UYGULAMA || {}, "", 1) +
+      (giris === undefined ? "" : '<button class="btn block ghost" data-av-giris' + (giris ? '="' + esc(giris) + '"' : "") + ">Giriş yap</button>") + "</div>");
+    hakOlay("uyg_pencere", { deger: 1 }); track("app_prompt", { neden: "kendinde" });
+  }
   // magaza: sepetteki "Ödemeye geç"ten gelindiyse o mağaza; ürünleri mağazanın sitesinde açma yolu pencerede kalır
   function uygulamaPencere(neden, kendi, magaza) {
     if (NATIVE) return;
     uygLinkler(L => {
       if (kendi && !uygUygun()) return;
-      const ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document), android = /Android/i.test(ua);
+      const ua = navigator.userAgent || "", android = /Android/i.test(ua);
       const n = (neden === "sepet" && SEPET_YALNIZ[magaza] ? ["Sepetini uygulamada hazırla", "Uygulamada sepetin hazır gelir."] : UYG_NEDEN[neden]) || ["Dipbu uygulamasını indir", "İndirimleri cebinde takip et."];
-      const ios_ = /^https:\/\//.test(L.ios || "") ? L.ios : "", and_ = /^https:\/\//.test(L.android || "") ? L.android : "";
-      const dug = (u, m, ad, cls) => '<a class="btn ' + cls + ' block" href="' + esc(u) + '" target="_blank" rel="noopener" data-uyg-indir="' + m + '">' + ad + "</a>";
-      let alt;
-      const ac = cls => '<button class="btn ' + cls + ' block" data-cart-ac="' + esc(magaza) + '">Ürünleri ' + esc(BRANDS[magaza].name) + " sitesinde aç</button>";
-      if (!ios_ && !and_) alt = '<p class="uyg-yakin">Dipbu uygulaması çok yakında App Store ve Google Play\'de.</p>' + (magaza ? ac("accent") + '<button class="btn block ghost" data-close-sheet>Kapat</button>' : '<button class="btn accent block" data-close-sheet>Tamam</button>');
-      else if (ios || android) alt = (ios && ios_ ? dug(ios_, "ios", "App Store'dan indir", "accent") : "") + (android && and_ ? dug(and_, "android", "Google Play'den indir", "accent") : "") +
-        ((ios && !ios_) || (android && !and_) ? '<p class="uyg-yakin">' + (ios ? "iPhone" : "Android") + " uygulaması çok yakında.</p>" : "") + '<button class="btn block ghost" data-close-sheet>Şimdi değil</button>';
-      else alt = '<div class="uyg-qr"><img src="/assets/indir-qr.svg" alt="dipbu.app/indir karekodu" width="148" height="148"><p>Telefonunun kamerasıyla okut</p></div>' +
-        '<p class="uyg-mg">' + [ios_ ? '<a href="' + esc(ios_) + '" target="_blank" rel="noopener" data-uyg-indir="ios">App Store</a>' : "", and_ ? '<a href="' + esc(and_) + '" target="_blank" rel="noopener" data-uyg-indir="android">Google Play</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
-        '<button class="btn block ghost" data-close-sheet>Şimdi değil</button>';
+      const alt = uygAlt(L, magaza), var_ = uygVar(L);
       openSheet('<div class="uyg-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">' + esc(n[0]) + "</h2><p>" + esc(n[1]) + "</p>" +
-        (magaza ? "" : '<ul class="uyg-l"><li>Kombinini mankende gör</li><li>Fotoğraftan kombin ve ürün bul</li>' + (android ? "" : "<li>Fiyatı düşünce bildirim al</li>") + "</ul>") + alt + (magaza && (ios_ || and_) ? ac("ghost") : "") + "</div>");
+        (magaza ? "" : '<ul class="uyg-l"><li>Kombinini mankende gör</li><li>Fotoğraftan kombin ve ürün bul</li>' + (android ? "" : "<li>Fiyatı düşünce bildirim al</li>") + "</ul>") + alt + (magaza && var_ ? uygMagazaAc(magaza, "ghost") : "") + "</div>");
       if (kendi) {   // kendiliğinden açıldı: odak pencerenin kendisinde (ilk düğmede odak halkası görünmesin)
         save("ir-uyg", Date.now());
         requestAnimationFrame(() => { const s = document.querySelector("#sheet .sheet"); if (s) { s.tabIndex = -1; s.focus(); } });
@@ -8673,16 +8689,13 @@
   }
 
   /* Kendinde gör (ve avatar) için ne gerektiği: Plus ve uygulamada avatar. Girişten önce de aynı bilgi verilir; ücretsiz jeton
-     burada geçmediği için jetondan söz edilmez. Sitede uygulama adresi yoksa "çok yakında", varsa indirme düğmesi. */
+     burada geçmediği için jetondan söz edilmez. Sitede kısa indirme ekranı (indirPencere). */
   async function avPlusPencere(ne, urun, gk) {   // gk: günün kombini sayfasından gelindi (girişten sonra oraya dönülür)
-    const kb = AI.kb;
-    if (!NATIVE && !window.DIPBU_UYGULAMA) await new Promise(r => { uygLinkler(r); setTimeout(r, 1500); });
-    if (kb !== AI.kb) return;
-    const giris = !UYE && uyelikAcik(), yok = !NATIVE && magazaYok();
-    openSheet('<div class="av-s"><h2 id="sheet-t">' + I.kilit + "<span>" + esc(ne || "Kendinde gör") + "</span></h2><p>" + (urun ? "Ürünü" : "Kombini") + " kendi avatarının üstünde görürsün. Dipbu Plus'a özel. Önce " + (NATIVE ? "yüzünü tarayıp" : "uygulamada") + " avatarını oluşturursun." +
-      (yok ? " Uygulama çok yakında App Store ve Google Play'de." : "") + "</p>" +
-      (NATIVE ? '<button class="btn accent block" data-av-plus>Dipbu Plus\'a bak</button>' : yok ? "" : '<button class="btn accent block" data-uyg-al>Uygulamayı indir</button>') +
-      (giris ? '<button class="btn line block" data-av-giris' + (urun || gk ? '="' + esc(urun ? urun.id : "gk:" + gk) + '"' : "") + '>Plus üyesiyim, giriş yap</button>' : "") +
+    const giris = !UYE && uyelikAcik(), don = urun ? urun.id : gk ? "gk:" + gk : "";
+    if (!NATIVE) { indirPencere(UYE && KISILER.some(avVar) ? "Kendinde gör Dipbu Plus'a özel." : "", giris ? don : undefined); return; }
+    openSheet('<div class="av-s"><h2 id="sheet-t">' + I.kilit + "<span>" + esc(ne || "Kendinde gör") + "</span></h2><p>" + (urun ? "Ürünü" : "Kombini") + " kendi avatarının üstünde görürsün. Dipbu Plus'a özel. Önce yüzünü tarayıp avatarını oluşturursun.</p>" +
+      '<button class="btn accent block" data-av-plus>Dipbu Plus\'a bak</button>' +
+      (giris ? '<button class="btn line block" data-av-giris' + (don ? '="' + esc(don) + '"' : "") + '>Plus üyesiyim, giriş yap</button>' : "") +
       '<button class="btn block ghost" data-close-sheet>Kapat</button></div>');
   }
 
@@ -9130,15 +9143,19 @@
     const plus = await plusBak(); dug.forEach(b => b.classList.remove("mesgul"));
     if (!plus) { avPlusPencere("", kb.tek, kb.anahtar); return; }
     const l = kbKisiler(kb);
+    if (!l.length && !NATIVE) {   // başka birinin avatarı varsa hangi avatarın eksik olduğu yazılır
+      const g = kb.tek ? kb.tek.g || [] : [kb.cins], cins = g.length === 1 ? (g[0] === "kadin" ? "kadın " : "erkek ") : "";
+      indirPencere(KISILER.some(avVar) ? "Bunun için " + cins + "avatarı gerekli." : ""); return;
+    }
     if (!l.length && kb.tek) {
       const g = kb.tek.g || [], kim = g.includes("kadin") && g.includes("erkek") ? "" : g.includes("kadin") ? "kadın " : "erkek ";
-      openSheet('<div class="av-s"><h2 id="sheet-t">Önce avatarını oluştur</h2><p>' + (NATIVE ? "Bu ürün için " + kim + "bir kişinin avatarı gerekli." : "Avatarını Dipbu uygulamasında oluştur." + (magazaYok() ? " Uygulama çok yakında App Store ve Google Play'de." : "")) + "</p>" +
-        (NATIVE ? '<button class="btn accent block" data-av-tekav>Avatar oluştur</button>' : "") + '<button class="btn block ghost" data-close-sheet>Kapat</button></div>');
+      openSheet('<div class="av-s"><h2 id="sheet-t">Önce avatarını oluştur</h2><p>Bu ürün için ' + kim + "bir kişinin avatarı gerekli.</p>" +
+        '<button class="btn accent block" data-av-tekav>Avatar oluştur</button><button class="btn block ghost" data-close-sheet>Kapat</button></div>');
       return;
     }
     if (!l.length) {
-      openSheet('<div class="av-s"><h2 id="sheet-t">Önce avatarını oluştur</h2><p>' + (NATIVE ? "Profilim → Kişilerim'de " + (kb.cins === "kadin" ? "kadın" : "erkek") + " bir kişi seç ya da ekle." : "Avatarını Dipbu uygulamasında oluştur." + (magazaYok() ? " Uygulama çok yakında App Store ve Google Play'de." : "")) + "</p>" +
-        (NATIVE ? '<button class="btn accent block" data-av-git="#/profil">Kişilerim\'e git</button>' : "") + '<button class="btn block ghost" data-close-sheet>Kapat</button></div>');
+      openSheet('<div class="av-s"><h2 id="sheet-t">Önce avatarını oluştur</h2><p>Profilim → Kişilerim\'de ' + (kb.cins === "kadin" ? "kadın" : "erkek") + " bir kişi seç ya da ekle.</p>" +
+        '<button class="btn accent block" data-av-git="#/profil">Kişilerim\'e git</button><button class="btn block ghost" data-close-sheet>Kapat</button></div>');
       return;
     }
     if (l.length === 1) { kendindeUret(kb, l[0]); return; }
