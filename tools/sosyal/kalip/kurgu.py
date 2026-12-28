@@ -7,7 +7,7 @@ def oku(ad):
     f=glob.glob(f'{S}/{ad}.*')
     if not f:sys.exit(f'HATA: ses kaydı yok: {S}/{ad}')
     y=np.frombuffer(subprocess.run([os.environ.get('FFMPEG','ffmpeg'),'-v','error','-i',f[0],'-ac','1','-ar',str(H),'-f','f32le','-'],capture_output=True,check=True).stdout,'f4').astype('f8');e=zarf(y);i=np.where(e>e.max()*.012)[0];y=y[max(0,i[0]-int(.03*H)):i[-1]+int(.12*H)].copy();y[-2400:]*=np.linspace(1,0,2400)
-    y=signal.sosfiltfilt(signal.butter(2,85,'high',fs=H,output='sos'),y);e=zarf(y);g=.12/np.sqrt((y[e>e.max()*.12]**2).mean());return np.tanh(y*g/.8)*.8   # konuşma yaklaşık -16 LUFS
+    y=signal.sosfiltfilt(signal.butter(2,85,'high',fs=H,output='sos'),y);e=zarf(y);g=.135/np.sqrt((y[e>e.max()*.12]**2).mean());return np.tanh(y*g/.8)*.8   # konuşma yaklaşık -15 LUFS; karışımda biraz iner (ses)
 def zarf(y):return np.sqrt(np.convolve(y*y,np.ones(960)/960,'same'))
 def cumle(y,k):   # en uzun k-1 sessizlikten cümle başları (sn)
     s=zarf(y)<.012;d=np.diff(np.r_[0,s,0].astype(int));a,b=np.where(d==1)[0],np.where(d==-1)[0];q=[(e-c,e) for c,e in zip(a,b) if c>H*.3 and e<len(y)-H*.3];q=sorted(sorted(q)[::-1][:k-1],key=lambda v:v[1])
@@ -28,7 +28,7 @@ FON=7.5;KISIK=2.5
 def bant(y,a,b):return signal.sosfiltfilt(signal.butter(1,[a,b],'band',fs=H,output='sos'),y,axis=0)
 z=signal.sosfiltfilt(signal.butter(1,6500,fs=H,output='sos'),z,axis=0);z=z-.45*bant(z,1800,5500)
 v=np.zeros(N);hed=np.zeros(N)
-for t,y in sesler:i=int(t*H);j=min(N,i+len(y));v[i:j]+=y[:j-i];hed[max(0,i-int(.3*H)):min(N,j+int(.5*H))]=1
+for t,y in sesler:i=int(t*H);j=min(N,i+len(y));v[i:j]+=y[:j-i]*(.12/.135);hed[max(0,i-int(.3*H)):min(N,j+int(.5*H))]=1
 ses=.12;z*=ses*10**(-FON/20)/np.sqrt((z[:int(son*H)]**2).mean());u=np.hanning(int(1.0*H));u/=u.sum();k=signal.fftconvolve(hed,u,'same').clip(0,1)[:,None];z=z*10**(-KISIK*k/20)
 p=.2;c=np.abs(z);z=np.where(c<p,z,np.sign(z)*(p+.05*np.tanh((c-p)/.05)))   # vuruşların tepesi yumuşatılır
 q=np.abs(v)>.01
