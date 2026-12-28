@@ -13,13 +13,15 @@ const DURUM = {
   "iki ürün": { l: [["koton", 2]] },
   "iki ürün, iki mağaza": { l: [["dagi", 1], ["koton", 2]], okunan: 1 },
   "üç ürün, uzun ad ve beden, 5 haneli fiyat": { l: [["hotic", 1], ["koton", 3]], uzun: 1 },
-  "beş ürün, biri stokta yok, kargo bilinmiyor": { l: [["dagi", 1], ["slazenger", 1], ["koton", 5]], yok: 1, okunan: 1 }
+  "beş ürün, biri stokta yok, kargo bilinmiyor": { l: [["dagi", 1], ["slazenger", 1], ["koton", 5]], yok: 1, okunan: 1 },
+  "beş mağaza": { l: [["puma", 1], ["ms", 2], ["jeanslab", 1], ["dagi", 1], ["koton", 3]] },
+  "sekiz mağaza, uzun adlar": { l: [["kutahyaporselen", 1], ["ms", 1], ["madamecoco", 1], ["konyalisaat", 1], ["hotic", 1], ["flo", 2], ["gap", 1], ["koton", 1]] }
 };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(KOK, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); fs.readFile(f, (e, b) => { if (e || !f.startsWith(KOK)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": TUR[path.extname(f)] || "application/octet-stream" }); r.end(b); }); });
   await new Promise(t => srv.listen(0, "127.0.0.1", t));
   const adres = "http://127.0.0.1:" + srv.address().port, w = {}; new Function("window", fs.readFileSync(path.join(KOK, "data/products.js"), "utf8"))(w);
-  const urun = (s, n) => w.DEALS.filter(x => x.s === s && (x.sz || []).length > 1).slice(0, n);
+  const urun = (s, n) => w.DEALS.filter(x => x.s === s && ((x.sz || []).length > 1 || /kutahya|madame|saat/.test(s))).slice(0, n);
   const br = await P.chromium.launch(process.env.KROM ? { executablePath: process.env.KROM, args: ["--no-sandbox"] } : process.env.CI ? { channel: "chrome" } : {}); let gecen = 0; const kalan = [];
   const bak = (ad, l) => { if (l.length) kalan.push(ad + ": " + l.slice(0, 4).join(" | ")); else gecen++; };
   const dene = async ([ekran, en, boy, ust, alt], [durum, D], olcek) => {
@@ -29,7 +31,7 @@ const DURUM = {
     pg.on("pageerror", e => hata.push(String(e)));
     await pg.route("**/*", r => r.request().url().startsWith(adres) || (GORUNTU && r.request().resourceType() === "image") ? r.continue() : r.abort());
     await pg.addInitScript(([l, a]) => { window.DIPBU_TEST = {}; const y = (k, v) => localStorage.setItem(k, JSON.stringify(v)); y("ir-onb", true); y("ir-cart", l); y("ir-addr", a); window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { StoreCart: { open: async () => {}, addListener() {} } } }; },
-      [sec.map(x => ({ u: x.u, sz: x.sz[0], n: x.n, img: x.img })), { s: 2, on: 1, v: "a1", ep: ["d@example.com"], l: [{ id: "a1", ad: "Deneme", soyad: "Test", eposta: "d@example.com", tel: "5000000000", il: "Afyonkarahisar", ilce: "Sinanpaşa", mahalle: "Merkez", adres: "Deneme Sokak No 1 Daire 1", pk: "", izin: 1 }] }]);
+      [sec.map(x => ({ u: x.u, sz: (x.sz || [])[0] || "", n: x.n, img: x.img })), { s: 2, on: 1, v: "a1", ep: ["d@example.com"], l: [{ id: "a1", ad: "Deneme", soyad: "Test", eposta: "d@example.com", tel: "5000000000", il: "Afyonkarahisar", ilce: "Sinanpaşa", mahalle: "Merkez", adres: "Deneme Sokak No 1 Daire 1", pk: "", izin: 1 }] }]);
     await pg.goto(adres + "/#/sepet"); await pg.waitForSelector(".cgroup .cprice");
     await pg.waitForFunction(n => DIPBU_TEST.sepetSatir().filter(r => r.x).length === n && !document.querySelector(".cbar b").textContent.includes("Yükleniyor"), sec.length);
     await pg.addStyleTag({ content: `:root{--font:Inter,Roboto,sans-serif!important;--display:Inter,Roboto,sans-serif!important;--safe-t:${ust}px!important;--safe-b:${alt}px!important}` });
@@ -64,6 +66,8 @@ const DURUM = {
       Y.forEach((a, i) => Y.slice(i + 1).forEach(b => { if (a.s !== b.s || a.k && b.k || a.n && a.n === b.n) return; const [x, y] = kes(a.q, b.q); if (x > 1 && y > 4) H.push("üst üste: " + a.t + " / " + b.t); }));
       const ust = e => e.getBoundingClientRect(); document.querySelectorAll("summary.csum").forEach(e => { if (ust(e).height < 48) H.push("toplam satırı dokunmak için alçak " + ust(e).height); const d = ust(e.querySelector(".cdetay")), t = ust(e); if (d.left < t.left + 60) H.push("Detay alt satıra iniyor"); });
       document.querySelectorAll(".cserit .cprice i").forEach(e => { const i = ust(e), c = ust(e.parentElement); if (i.top > c.top + 12 && i.left > c.left + 1) H.push("fiyatın altındaki yazı içeride: " + e.textContent); });
+      // Çok mağazada: düğmeler mağazanın adını yazar, kartların arası kart içindeki aralıklardan belirgin geniştir
+      const G = [...document.querySelectorAll(".cgroup.ayri")]; if (G.length > 1) G.forEach((e, i) => { const c = e.querySelector(".cstore"), ad = c ? BRANDS[c.getAttribute("href").split("/").pop()].name : ""; e.querySelectorAll(".calt .cbtn,.calt .csip").forEach(b => { if (!b.textContent.includes(ad)) H.push("düğmede mağaza adı yok: " + b.textContent); if (ust(b).height > 48) H.push("düğme yazısı alt satıra iniyor: " + b.textContent); }); if (i && ust(e).top - ust(G[i - 1]).bottom < 28) H.push("mağazaların arası dar " + ad); });
       const cb = document.querySelector(".cbar .btn"), ct = document.querySelector(".cbar-t"); { const [x, y] = kes(cb.getBoundingClientRect(), ct.getBoundingClientRect()); if (x > 0 && y > 0) H.push("alt çubukta tutar düğmeye giriyor"); }
       document.querySelectorAll(".appbar,.cbar,.tabbar").forEach(e => { const s = getComputedStyle(e); if (/rgba\(.*, 0?\.\d+\)/.test(s.backgroundColor) || s.backgroundColor === "rgba(0, 0, 0, 0)") H.push(e.className + " saydam"); });
       return [...new Set(H)];
@@ -86,7 +90,7 @@ const DURUM = {
       }
       for (const [k, o] of [["başta", 0], ["ortada", .5], ["sonda", 1]]) {
         await serit(o); await pg.evaluate(o => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * o), o); await pg.waitForTimeout(120);
-        bak(ad + (acik ? ", detay açık" : "") + ", sayfa " + k, await tara());
+        bak(ad + (acik ? ", detay açık" : "") + ", sayfa " + k, await tara()); if (k === "ortada") await cek(acik ? "orta-acik" : "orta");
       }
       bak(ad + (acik ? ", detay açık" : "") + ", sayfa sonunda her şey çubuğun üstünde", await pg.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector(".cdip")); const n = r.getBoundingClientRect().bottom, c = document.querySelector(".cbar").getBoundingClientRect().top; return n > c ? ["son satır çubuğun arkasında " + Math.round(n - c)] : []; }));
       if (acik) await cek("son");
