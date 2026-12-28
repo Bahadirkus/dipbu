@@ -1282,7 +1282,8 @@ public class DipbuGirisPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationContr
     public let jsName = "DipbuGiris"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "apple", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "google", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "google", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pencere", returnType: CAPPluginReturnPromise)
     ]
 
     private var appleCall: CAPPluginCall?
@@ -1334,6 +1335,30 @@ public class DipbuGirisPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationContr
 
     public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
         return bridge?.viewController?.view.window ?? ASPresentationAnchor()
+    }
+
+    /// Dipbu sunucusunun giriş sayfası (dipbu.app/api/uye/basla/…) sistemin giriş penceresinde açılır. Sunucu girişi bitirince
+    /// app.dipbu://giris adresine yönlendirir; sistem bunu görünce pencereyi kendisi kapatır. Adreste kimlik bilgisi taşınmaz.
+    @objc func pencere(_ call: CAPPluginCall) {
+        guard let text = call.getString("url"), let url = URL(string: text), url.scheme == "https", url.host == "dipbu.app" else {
+            call.reject("Giriş adresi geçersiz")
+            return
+        }
+        DispatchQueue.main.async {
+            if self.webSession != nil { call.reject("iptal", "cancel"); return }
+            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "app.dipbu") { [weak self] donus, error in
+                DispatchQueue.main.async {
+                    self?.webSession = nil
+                    if let donus = donus { call.resolve(["hata": donus.query?.contains("hata") ?? false]); return }
+                    if let e = error as? ASWebAuthenticationSessionError, e.code == .canceledLogin { call.reject("iptal", "cancel"); return }
+                    call.reject(error?.localizedDescription ?? "Giriş penceresi açılamadı")
+                }
+            }
+            session.presentationContextProvider = self
+            session.prefersEphemeralWebBrowserSession = false      // telefonda açık Google hesabı görünsün, parola yeniden yazılmasın
+            self.webSession = session
+            if !session.start() { self.webSession = nil; call.reject("Giriş penceresi açılamadı") }
+        }
     }
 
     @objc func google(_ call: CAPPluginCall) {
